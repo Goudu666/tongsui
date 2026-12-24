@@ -64,7 +64,7 @@
       memory: 一人一句
       bond: { sync: 2, close: 2 }
     clap:
-      text: 比谁拍得响，拍得手心通红。台上的一人领了一朵红花，你俩把手藏到了背后。
+      text: 比谁拍得响。台上少了一个人，阿姨下来找，一手一个，把拍得最响的两个都领上去了。
       memory: 比谁拍得响
       bond: { sync: 1, close: 2 }
   dissonance:
@@ -928,7 +928,7 @@
       effects: { self: { body: 2, mood: 4 }, flags: [mid_fit] }
   resonance:
     post:
-      text: 两个人都升了一级，都搬进了有窗户的那间屋。晚上下了班，隔着一条街，看得见对面那扇窗也还亮着。
+      text: 两个人都升了一级。请客定在了同一天，谁也没去成谁的。夜里隔着一条街，看得见对面那扇窗也还亮着。
       memory: 对面那扇窗
       bond: { sync: 2, close: 1 }
     home:
@@ -976,7 +976,7 @@
       memory: 鞋里的沙子
       bond: { sync: 2, close: 3 }
     mentor:
-      text: 你们各带了一个徒弟。两个年轻人在楼下碰见了，互相打听：你师父也这么爱说「我们那时候」吗？
+      text: 你们各带了一个徒弟。两个徒弟碰了头，一对才知道，师父嘴里那个「从前有个人」，就是对方的师父。
       memory: 两个徒弟
       bond: { sync: 2, close: 2 }
     rest:

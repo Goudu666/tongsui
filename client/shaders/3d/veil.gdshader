@@ -8,7 +8,7 @@ uniform float on = 0.0;
 
 void fragment() {
 	float side = 1.0 - smoothstep(0.35, 1.0, abs(UV.x - 0.5) * 2.0);
-	float up = smoothstep(0.0, 0.45, UV.y) * (1.0 - smoothstep(0.80, 0.97, UV.y));   // 往上化没；脚边先收掉，别在地上印一道
+	float up = smoothstep(0.0, 0.45, UV.y) * (1.0 - smoothstep(0.79, 0.885, UV.y));   // 往上化没；0.885 是脚底下，到那儿得收干净，不然板和地相交的地方印出一道横线
 	ALBEDO = col;
 	ALPHA = on * side * up;
 }

@@ -230,7 +230,7 @@ function growthDayEnd(s: LifeState, c: Content): number {
   if (bothAlive && s.world && (!s.world.warm || s.world.back) && s.bond.close > rb.driftFloor) {
     var drift = legacyDrift(c, s, rb.drift[t.stage] * (1 + s.bond.distance * rb.driftDistance)); // 连心
     drift *= 1 - Math.max(habitVal(c, persons.qing, "keep"), habitVal(c, persons.mei, "keep")); // 惦记人（habit.ts）：有一个人惦记着就淡得慢
-    drift = knockDrift(s, drift); // 今天隔着老远敲过、应过（knock.ts）
+    drift = Math.min(knockDrift(s, drift), farDrift(s, drift)); // 今天隔着老远敲过、应过（knock.ts），通过电话、送过一程（farther.ts）
     s.bond.close = Math.max(rb.driftFloor, Math.round((s.bond.close - drift) * 100) / 100);
   }
   var drop = close0 - s.bond.close;

@@ -1722,6 +1722,7 @@ function worldAdvance(s: LifeState, c: Content, dtSec: number, online: { [R in R
   // 对门昨天夜里走了：今天早上头一件是这个；过不到下一个日子的那天傍晚也是（last.ts）
   if (lastBegin(s, c, out)) return out;
   if (riftBegin(s, c, out)) return out; // 年三十夜里话赶话，隔几个日子又碰上（rift.ts）
+  if (farBegin(s, c, out)) return out; // 有一个在外地：晚上通个电话，或者明早又要走（farther.ts）
   if (worldMilestoneDue(s) && worldMilestone(s, c, out)) return out;
   // 一世的开头：推开家门，头一眼看见的就是 TA
   if (worldOpening(s, c, out)) return out;

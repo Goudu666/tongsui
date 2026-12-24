@@ -50,6 +50,7 @@
       requires: { flags: [fam_rich], notFlags: [fam_cut] }
       tags: [responsible]
       effects: { self: { mood: 2 }, other: { body: 1 }, bond: { close: 1 } }
+    - { id: lid, text: 竖起盒盖，挡着吃, tags: [ solitude ], effects: { self: { mood: 3, hunger: 6 }, bond: { close: -3 } } }
   resonance:
     swap:
       text: 两个饭盒推过去，又推回来。末了盖子一扣，排骨和白菜挤在一个盒里，插着两把勺。
@@ -63,6 +64,7 @@
       text: 一个先扣上了饭盒，另一个勺子还叼在嘴里，已经跟着跑出了教室。
       memory: 叼着的勺子
       bond: { sync: 3, close: 2 }
+    lid: { text: 两个盒盖都竖起来了。谁也看不见谁，光听见两边都在嚼。, memory: 竖着的盒盖, bond: { sync: 2, close: 5 } }
   dissonance:
     text: 两个饭盒挨着，两双筷子都在半空停过一回。打铃前，两个盒盖一先一后扣上了。
     bond: { close: 0 }
@@ -144,6 +146,7 @@
       requires: { flags: [fam_rich] }
       tags: [responsible]
       effects: { self: { mood: -1 }, other: { mood: 5 }, bond: { close: 1 }, flags: [rx_gp_gold] }
+    - { id: arm, text: 拿胳膊挡住，不让看, tags: [ competitive ], effects: { self: { mood: 4 }, bond: { close: -3 } } }
   resonance:
     together:
       text: 两盒蜡笔摊在一张桌上，分不清哪根是谁的。下课一数，金的那根短了一大截。
@@ -157,6 +160,7 @@
       text: 一个画冻上的海河，一个画冰上推冰车的人，两张凑一块儿，正好是一张。
       memory: 拼成一张
       bond: { sync: 3, close: 2 }
+    arm: { text: 两条胳膊都挡着。交上去一看，两张画的是同一盏灯笼。, memory: 同一盏灯笼, bond: { sync: 2, close: 5 } }
   dissonance:
     text: 后墙上，两张画中间隔着一张别人的，贴了一学期。下了课，两个人轮着绕过去看对方那张。
     bond: { close: 0 }
@@ -415,6 +419,7 @@
       text: 给二八车也上两道锁
       tags: [patient]
       effects: { self: { mood: 4 }, other: { mood: 3 } }
+    - { id: flaunt, text: 说「谁让你显摆」, requires: { flags: [ fam_poor ] }, tags: [ competitive ], effects: { self: { mood: 4 }, bond: { close: -5 } } }
   resonance:
     ride:
       text: 二八车驮着两个人，链子掉了两回。到了楼下，丢车的那个先笑出了声。
@@ -550,11 +555,11 @@
     - id: toss
       text: 跟旧东西一块儿扔了
       tags: [solitude]
-      effects: { self: { mood: -3 }, bond: { distance: 1 } }
+      effects: { self: { mood: -3 }, bond: { close: -3, distance: 1 } }
   resonance:
     toss:
       text: 两箱旧东西都搁到了楼下。半夜楼道灯亮了一回，早上箱子还在，画没了。
-      bond: { sync: 2 }
+      bond: { close: 6, sync: 2 }
     split:
       text: 一个掰，一个接。两半截都没小指甲盖大，各自揣进了上衣兜。
       memory: 两半截

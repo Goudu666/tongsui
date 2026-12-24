@@ -21,7 +21,8 @@ const USUAL := {
 const WILLOW := {"scene": "river", "x": 15.35, "gap": 1.0, "minute": 620.0, "loop": "dig"}
 const DIG := [["knock", ""], ["v:me", "over", "ta", {}, {"ta": "warm"}], ["v:ta", "over", "me", {}, {"me": "warm"}],
 	["翻过来", ""], ["放的那样", "tight", "", {}, {"me": "hear", "ta": "hear"}], ["老了再挖", "willow"], ["都这么老了", ""], ["me", "close", "me"], ["ta", "close", "ta"], ["*", "two"]]
-const PARCEL := [["knock", ""], ["v:me", "close", "me", {}, {"me": "grief"}], ["手绢", "close", "me"], ["才打开", "close", "me"], ["最底下", ""], ["不知道", "empty", "me"], ["底下压着", ""], ["#-1", "empty", "me"], ["*", "hold_it", "me"]]
+## 手绢包：东西画在空着的那一边（ui/keepsake.gd），镜头停在看东西的这张脸上，不切
+const PARCEL := [["knock", ""], ["v:me", "close", "me", {}, {"me": "grief"}], ["手绢", "close", "me", {}, {"me": "so"}], ["才打开", "close", "me"], ["三岁那年", "close", "me"], ["老相片", "close", "me"], ["一小块", "close", "me"], ["铁皮青蛙", "close", "me"], ["纸青蛙", "close", "me"], ["底下", ""], ["箭头", ""], ["不知道", "empty", "me"], ["还有一", ""], ["#-1", "empty", "me"], ["*", "empty", "me"]]
 
 ## 停电点着蜡：灯灭了，光从底下照上来
 const CANDLE := {"lamp": 0.14, "rim": [Vector3(-0.35, 0.75, -0.55), Color(1.0, 0.62, 0.28), 1.6]}
@@ -85,6 +86,32 @@ const PLAYS := {
 	"rf_last": {"set": {"scene": "street", "x": 11.5, "minute": 1040.0, "gap": 0.75}, "stand": {"me": "", "ta": ""},
 		"before": [["#0", "two", "", {}, {"me": "worry", "ta": "worry"}], ["#1", "close", "me", {}, {"me": "hear", "ta": "worry"}]],
 		"after": [["不算", "face", "ta", {}, {"me": "good", "ta": "good"}], ["me", "close", "me"], ["ta", "close", "ta"]], "tail": ["two_far", 1.0]},
+	# 有一个在外地。打电话的几场：一头一个人，镜头不离开自己这边；对方说的话，看听的人的脸
+	"fr_wind": {"set": {"scene": "", "minute": 1260.0}, "alone": true, "stand": {"me": ""},
+		"before": [["#0", "plain", "me"], ["*", "close", "me", {}, {"me": "hear"}]],
+		"after": [["你说", "close", "me", {}, {"me": "so"}], ["*", "face", "me", {}, {"me": "miss"}]], "tail": ["empty", 1.0, "me"]},
+	"fr_eight": "fr_wind",
+	"fr_topic": "fr_wind",
+	"fr_number": "fr_wind",
+	# 回来一趟的几场：明早又要走。先交代两个人站在哪，再贴近；谁把话撂下了，看没说完的那个
+	"fr_bag": {"set": {"scene": HOME, "minute": 1290.0, "gap": 0.75}, "stand": {"me": "", "ta": ""},
+		"before": [["#0", "two"], ["*", "tight"]],
+		"after": [["me", "face", "ta", {}, {"ta": "so"}], ["ta", "face", "me", {}, {"me": "so"}]], "tail": ["two_far", 1.0]},
+	"fr_photo": "fr_bag",
+	"fr_accent": "fr_bag",
+	"fr_home": {"set": {"scene": HOME, "minute": 1290.0, "gap": 0.75}, "stand": {"me": "", "ta": ""}, "gone_ta": ["睡着了"],
+		"before": [["#0", "two"], ["*", "tight"]],
+		"after": [["*", "close", "me", {}, {"me": "so"}]], "tail": ["empty", 1.5, "me"]},
+	"fr_see": {"set": {"scene": "river", "x": 9.8, "minute": 1230.0, "gap": 0.8}, "stand": {"me": "", "ta": ""},
+		"before": [["#0", "two_far"], ["*", "tight"]],
+		"after": [["me", "over", "me", {}, {"ta": "so"}], ["ta", "over", "ta", {}, {"me": "so"}]], "tail": ["two_far", 1.0]},
+	"fr_two": {"set": {"scene": "street", "x": 21.4, "minute": 1050.0, "gap": 0.9}, "stand": {"me": "", "ta": ""},
+		"before": [["#0", "two"], ["*", "tight"]],
+		"after": [["me", "over", "me", {}, {"ta": "so"}], ["ta", "over", "ta", {}, {"me": "so"}]], "tail": ["leave", 1.5]},
+	# 末班车：和当年送别那天是同一个站台、同一个机位
+	"fr_last": {"set": {"scene": "station", "x": 24.0, "minute": 1290.0, "gap": 0.95}, "stand": {"me": "", "ta": ""},
+		"before": [["#0", "wide"], ["*", "two"]],
+		"after": [["me", "over", "me", {}, {"ta": "miss"}], ["ta", "over", "ta", {}, {"me": "miss"}]], "tail": ["leave", 1.5]},
 	# TA 睡醒喊妈：贴着脸拍，别拉开。TA 去洗手了，镜头留在等着的人这边
 	"ww_mom": {"set": {"scene": HOME, "minute": 960.0, "gap": 0.7}, "stand": {"me": "", "ta": ""}, "gone_ta": ["水龙头"],
 		"before": [["#0", "tight"], ["睁开眼睛", "face", "ta"]],

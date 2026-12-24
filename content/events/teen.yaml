@@ -70,6 +70,7 @@
       text: "「画得也太难看了。」"
       tags: [adventure]
       effects: { self: { charm: 1 } }
+    - { id: never, text: 站起来说「谁跟 TA」, tags: [ competitive ], effects: { self: { mood: 4 }, bond: { close: -4 } } }
   resonance:
     erase:
       text: 你们从两头冲向黑板，两只板擦在伞把那儿撞上了。起哄声更大了。
@@ -83,6 +84,7 @@
       text: 你们俩说了同一句话。全班愣了一下，然后笑得更凶了。那把伞一直留到了下午。
       memory: 太难看的伞
       bond: { sync: 3, close: 2 }
+    never: { text: 一块儿站起来，一块儿说的，一个字不差。全班笑了一早自习。, memory: 一个字不差, bond: { sync: 2, close: 6 } }
   dissonance:
     text: 老师进门，往黑板角上看了一眼，什么也没说。两个人都坐得笔直，拿余光往对方那边瞄。
     bond: { close: -1 }
@@ -121,7 +123,7 @@
     - id: peek
       text: 翻开看一页
       tags: [adventure]
-      effects: { self: { mood: 5 } }
+      effects: { bond: { close: -4 }, self: { mood: 5 } }
     - id: back
       text: 原样还回去
       tags: [responsible]
@@ -134,7 +136,7 @@
     peek:
       text: 两个人都翻开了一页，又在同一秒合上，红着脸把本子塞回对方手里。那一页上写了什么，谁都没问。
       memory: 没问的那一页
-      bond: { sync: 3, close: 2 }
+      bond: { sync: 3, close: 10 }
     back:
       text: "「你的。」「你的。」换完本子，你们各自进了门。"
       memory: 你的
@@ -549,7 +551,7 @@
     - id: alone
       text: 先走一步
       tags: [solitude]
-      effects: { self: { mind: 1 } }
+      effects: { bond: { close: -2 }, self: { mind: 1 } }
   resonance:
     ride:
       text: 你们并排骑着，车把时不时碰一下。三年，这条路大概走了一千遍。
@@ -562,7 +564,7 @@
     alone:
       text: 你们都想先走一步，结果在早点铺门口又撞上了，手里的煎饼还烫手。
       memory: 又撞上了
-      bond: { sync: 2, close: 2 }
+      bond: { sync: 2, close: 6 }
   dissonance:
     text: 两个人前后脚进的校门，中间差了一个红灯。先到的那个在车棚里锁了半天车，煎饼还挂在车把上。
     bond: { close: -1 }
@@ -633,7 +635,7 @@
     - id: nod
       text: 点个头，进屋
       tags: [solitude]
-      effects: { self: { energy: 5 } }
+      effects: { bond: { close: -3 }, self: { energy: 5 } }
   resonance:
     talk:
       text: "「回来啦。」「嗯，回来了。」两个人同时开口，又同时闭上嘴，最后都乐了。"
@@ -646,7 +648,7 @@
     nod:
       text: 两扇门几乎同时关上。隔着门，都听见了对面放下书包的声音。
       memory: 隔着门
-      bond: { sync: 2, close: 1 }
+      bond: { sync: 2, close: 7 }
   dissonance:
     text: 楼道的灯又灭了一盏。两串钥匙在黑里响了好一阵，两扇门才先后打开。
     bond: { close: -1 }
@@ -830,7 +832,7 @@
     - id: pretend
       text: 装作没看见
       tags: [solitude]
-      effects: { self: { mood: -5 } }
+      effects: { bond: { close: -4 }, self: { mood: -5 } }
   resonance:
     call:
       text: 你们同时喊出了对方的名字，隔着栅栏都笑了。笑完，谁也不知道下一句该说什么。
@@ -843,7 +845,7 @@
     pretend:
       text: 你们都把头扭向了别处。人群散了，校门口只剩下两个背影，往两头走。
       memory: 两个背影
-      bond: { sync: 2, close: 1 }
+      bond: { sync: 2, close: 9 }
   dissonance:
     text: 学生一拨一拨从中间涌过去。等人散干净了，铁栅栏门两边，两个人都还站在原地。
     bond: { close: -1 }

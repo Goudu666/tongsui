@@ -271,7 +271,7 @@
   options:
     - { id: all, text: 一样一样都说了, tags: [ gentle ], effects: { self: { mood: 5 }, flags: [ rx_mate_told ] } }
     - { id: one, text: 就说了一样：糖饼, tags: [ patient ], effects: { self: { mood: 3 }, flags: [ rx_mate_told ] } }
-    - { id: none, text: 说「TA 不挑」, tags: [ solitude ], effects: { self: { mood: -7 }, flags: [ rx_mate_shut ] } }
+    - { id: none, text: 说「TA 不挑」, tags: [ solitude ], effects: { bond: { close: -3 }, self: { mood: -7 }, flags: [ rx_mate_shut ] } }
 
 - id: mt8_cake
   kind: solo

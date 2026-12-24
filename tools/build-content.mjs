@@ -758,7 +758,7 @@ for (const k of LATER_LINES) {
   produced.add(`born_${t.home}`);
 });
 for (let i = 0; i < (birth.tiers ?? []).length; i++) produced.add(`gap_${i}`);
-for (const f of ["p_door", "p_apart", "p_known", "p_moved_door"]) produced.add(f);
+for (const f of ["p_door", "p_apart", "p_known", "p_moved_door", "p_code"]) produced.add(f);
 const TIER_WEALTH = [0, 0, 1, 2, 2]; // 几等人家对着老的三档家境（docs/MEANS.md）
 const families = load("families.yaml").map((f) => {
   if (!birth.tiers.some((t) => t.tier === f.tier)) errors.push(`families#${f.id}: tier 要是 birth.yaml 里的一等`);

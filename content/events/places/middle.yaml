@@ -24,6 +24,7 @@
       text: 一辆车驮两个人
       tags: [adventure]
       effects: { self: { mood: 5 } }
+    - { id: good, text: 骑上好的那辆，走了, tags: [ solitude ], effects: { self: { energy: 6 }, bond: { close: -3 } } }
   resonance:
     pump:
       text: 打气筒漏气，你们轮着压了二十下，胎还是软的。阿姨看不下去，过来压了三下。
@@ -37,6 +38,7 @@
       text: 一个蹬车，一个坐后座扶着另一辆的把。歪歪扭扭到了楼下，谁也没摔。
       memory: 扶着的车把
       bond: { sync: 3, close: 2 }
+    good: { text: 两只手都按在好的那辆的车把上。最后把两辆都推回去了。, memory: 按着车把的手, bond: { sync: 2, close: 5 } }
   dissonance:
     text: 那天到家都晚了。两辆车在楼下锁在了一块儿，瘪的那个胎还是瘪的。
     bond: { close: 0 }
@@ -64,6 +66,7 @@
       text: 偷偷点一首歌
       tags: [gentle]
       effects: { self: { mood: 5 } }
+    - { id: mock, text: 对着喇叭学 TA 念错, tags: [ competitive ], effects: { self: { mood: 6 }, bond: { close: -5 } } }
   resonance:
     read:
       text: 两个人凑着一个话筒念，念到第三行同时念错。喇叭里传出了笑声。
@@ -77,6 +80,7 @@
       text: 你们都给对方点了歌，念出来是同一首。喇叭里安静了一下。
       memory: 同一首歌
       bond: { sync: 3, close: 3 }
+    mock: { text: 你学我，我学你。食堂的大师傅拿勺敲盆：「还让不让人吃饭了。」, memory: 勺敲盆, bond: { sync: 2, close: 7 } }
   dissonance:
     text: 喇叭里两样声音撞在一块儿。两只手一齐伸过去，都把自己这边关了。全校吃饭的都抬起了头。
     bond: { close: 0 }
@@ -174,6 +178,7 @@
       text: 在黑板角上写一行
       tags: [adventure]
       effects: { self: { mind: 1 } }
+    - { id: copied, text: 说「TA 当年老抄我的」, tags: [ competitive ], effects: { self: { mood: 5 }, bond: { close: -4 } } }
   resonance:
     speak:
       text: 一个讲到一半忘了词，另一个在底下张了张嘴。台下笑成一片，班主任也笑了。
@@ -187,6 +192,7 @@
       text: 黑板角上两行字，一行在上一行在下，写的都是「别怕」。
       memory: 两行别怕
       bond: { sync: 3, close: 2 }
+    copied: { text: 都说是对方抄的。底下有人举手：「老师，那是谁写的？」, memory: 那是谁写的, bond: { sync: 2, close: 6 } }
   dissonance:
     text: 下课铃一响，初三的涌出了教室。两个人隔着一走廊的书包，都伸着脖子找对方。
     bond: { close: 0 }
@@ -261,6 +267,7 @@
       text: 问他记了多少年
       tags: [patient]
       effects: { self: { mind: 1 } }
+    - { id: them, text: 说「是 TA 欠的」, tags: [ competitive ], effects: { self: { mood: 4 }, bond: { close: -3 } } }
   resonance:
     pay:
       text: 两个人一块儿掏钱，都掏的是两毛。他收了一份，另一份推回来。
@@ -274,6 +281,7 @@
       text: 他想了想，说记不清了，就记得是两个人。
       memory: 两个人
       bond: { sync: 2, close: 2 }
+    them: { text: 都说是对方欠的。老板翻开本子：「一人一毛。」, memory: 一人一毛, bond: { sync: 2, close: 5 } }
   dissonance:
     text: 老板没接话，翻出个旧本子，上头记着「两毛」。两个人凑过去看，脑袋碰在了一块儿。
     bond: { close: 0 }

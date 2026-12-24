@@ -7,6 +7,7 @@ extends Control
 const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
 const Cutin := preload("res://scripts/ui/cutin.gd")
+const Keepsake := preload("res://scripts/ui/keepsake.gd")
 
 const BAR := 118.0        ## 上下两条黑边多高
 const IN := 0.45          ## 暗下去、黑边合上
@@ -24,7 +25,7 @@ const GUARD := 0.14       ## 连着点太快的不算，别一下跳两句
 const POSES := {"s1_door": ["still", "idle"], "s4_leave": ["still", "still"], "m_wed": ["still", "still"], "s7_dig_": ["still", "still"],
 	"s7_bench_": ["still", "still"], "ls_evening_shut": ["still", "still"], "ls_morning": ["still", "still"],
 	"dq_": ["still", "still"], "tk_": ["still", "still"], "ww_": ["still", "idle"], "dk_teacher": ["still", "still"], "dk_desk": ["idle", "idle"], "dq_paper_lent": ["idle", "idle"], "dq_page_knew": ["still", "idle"], "dq_number_back": ["idle", "idle"],
-	"y_fight_": ["still", "still"], "rf_": ["still", "idle"], "rf_night": ["still", "still"], "m_reunion_": ["still", "idle"]}
+	"y_fight_": ["still", "still"], "rf_": ["still", "idle"], "rf_night": ["still", "still"], "m_reunion_": ["still", "idle"], "fr_": ["still", "still"]}
 ## 选之前的末一句，人忽然变个样子（门关上了，屋里一下子变得很大）
 const TURNS := {"s1_door": "sad"}
 ## 选之前屏幕上只有我一个人的（还没碰上 TA）
@@ -51,6 +52,9 @@ var _knock := 99.0     ## 敲过去多久了
 var _live := false     ## 真在台上演（ui/cine_ui.gd 接了镜头）；不然是两张人像
 var _figures := true   ## 两边站得出人像
 var _after := -1.0     ## 话说完了，末一个镜头还留几秒；-1 没有
+var _sake := ""        ## 手绢上这会儿摆着哪一样（ui/keepsake.gd），没有就是空
+var _sake_t := 0.0     ## 摆上来多久了
+var _cloth_t := 0.0    ## 手绢摊开多久了
 var _beats: Array = []  ## 三下各在第几秒：定过暗号的，是两个人自己的节奏（duet/knock_ui.gd）
 
 
@@ -119,6 +123,7 @@ func play(id: String, which: String, lines: Array, roles: Array, then: Callable)
 	_i = -1
 	_open = 0.0
 	_knock = 99.0
+	_sake = ""
 	on = true
 	if which == "before":
 		m.modal.set_meta("waiting_event", id)  # 断线重连回来认得出：这件事正摆着呢
@@ -237,6 +242,7 @@ func _next() -> void:
 		_strike()
 	elif line.has("v"):
 		m.juice.cue("page")
+	_keepsake(line, text)
 	if _live:
 		m.cinema.line(_i, _lines.size(), line, _who(line, text))
 	m.modal_who.light(_who(line, text))
@@ -255,6 +261,19 @@ func _who(line: Dictionary, text: String) -> String:
 		return str(m.my_role)
 	var other: String = m._other()
 	return other if text.begins_with(str(m.names.get(other, "？"))) else ""
+
+
+## 手绢包：说到里头哪一样，就摆哪一样；说别的话，手绢收起来
+func _keepsake(line: Dictionary, text: String) -> void:
+	var now := "" if line.has("v") or part != "after" or not event_id.begins_with("ls_morning") else Keepsake.kind_of(text)
+	if now == _sake:
+		return
+	if _sake == "":
+		_cloth_t = 0.0
+	_sake = now
+	_sake_t = 0.0
+	if now != "":
+		m.juice.cue("page")
 
 
 func _strike() -> void:
@@ -294,6 +313,8 @@ func _process(delta: float) -> void:
 			finish()
 			return
 	_knock += delta
+	_sake_t += delta
+	_cloth_t += delta
 	var sides := Kit.safe_sides(self)
 	_hint.size = Vector2(320, 40)
 	_hint.position = Vector2(size.x - sides.y - 48.0 - 320.0, size.y - BAR / 2.0 - 20.0)
@@ -329,6 +350,8 @@ func _draw() -> void:
 	if line.has("v"):
 		_draw_paper(text, str(line.v), str(line.get("n", "")))
 		return
+	if _sake != "":
+		_draw_sake()
 	var y := size.y - BAR - 74.0
 	if _i > 0 and not _lines[_i - 1].has("v"):
 		var k := clampf(_t / 0.25, 0.0, 1.0)
@@ -345,6 +368,14 @@ func _draw_shade(bar: float) -> void:
 	var deep := Color(P.INK, (0.55 if _live else 0.8) * shut())
 	draw_polygon(PackedVector2Array([Vector2(0, high), Vector2(size.x, high), Vector2(size.x, mid), Vector2(0, mid)]), PackedColorArray([none, none, deep, deep]))
 	draw_rect(Rect2(0, mid, size.x, low - mid), deep)
+
+
+## 手绢摊在空着的那一边，东西落在上头
+func _draw_sake() -> void:
+	var open := 1.0 - pow(1.0 - clampf(_cloth_t / 0.5, 0.0, 1.0), 3.0)
+	var k := 1.0 - pow(1.0 - clampf((_sake_t - (0.25 if _cloth_t < 0.6 else 0.0)) / 0.35, 0.0, 1.0), 3.0)
+	var x := 0.5 if _both else 0.68 if not _live or m.cinema.free_side() > 0 else 0.32
+	Keepsake.draw(self, _sake, m._other(), open, k, Vector2(size.x * x, size.y * 0.42), 0.96)
 
 
 ## 一行居中的字，从左往右一个一个显出来。shown 是出到第几个字

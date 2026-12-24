@@ -41,7 +41,7 @@
     - { id: pay, text: 等 TA 走开，替 TA 交上, cost: 12, tags: [ gentle ], effects: { self: { mood: -1 }, flags: [ rx_wt_yard_paid ] } }
     - { id: lend, text: 走过去，把钱递给 TA, cost: 12, tags: [ responsible ], effects: { self: { mood: -2 }, bond: { close: -2 }, flags: [ rx_wt_yard_lent ] } }
     - { id: sit, text: 挨着 TA 坐下，不提钱, tags: [ patient ], effects: { self: { energy: -8 }, bond: { close: 2 }, flags: [ rx_wt_yard_sat ] } }
-    - { id: leave, text: 从后门走了, tags: [ solitude ], effects: { self: { mood: -8 }, flags: [ rx_wt_yard_left ] } }
+    - { id: leave, text: 从后门走了, tags: [ solitude ], effects: { bond: { close: -4 }, self: { mood: -8 }, flags: [ rx_wt_yard_left ] } }
 
 - id: wt_yard_paid
   kind: solo
@@ -523,7 +523,7 @@
   options:
     - { id: ask, text: 去找 TA 开口, tags: [ adventure ], effects: { self: { mood: -7 }, money: 12, flags: [ rx_wt_vl_asked ] } }
     - { id: carry, text: 自己想办法, tags: [ responsible ], effects: { self: { body: -0.3, energy: -18, mood: -2 }, flags: [ rx_wt_vl_proud ] } }
-    - { id: other, text: 找别人借, tags: [ patient ], effects: { self: { charm: 0.3, mood: -4 }, money: 8, flags: [ rx_wt_vl_proud ] } }
+    - { id: other, text: 找别人借, tags: [ patient ], effects: { bond: { close: -3 }, self: { charm: 0.3, mood: -4 }, money: 8, flags: [ rx_wt_vl_proud ] } }
 
 - id: wt_vl_lend
   kind: solo
@@ -595,7 +595,7 @@
   text: TA 送来的信封你一直没数。今天数了，是 TA 半本存折。你家其实没垮。
   options:
     - { id: tell, text: 送回去，说了实话, tags: [ responsible ], effects: { self: { mood: 6 }, bond: { close: -4 }, flags: [ rx_wt_vl_true ] } }
-    - { id: keep, text: 收进抽屉，没说, tags: [ solitude ], effects: { self: { mood: -10 } } }
+    - { id: keep, text: 收进抽屉，没说, tags: [ solitude ], effects: { bond: { close: -5 }, self: { mood: -10 } } }
     - { id: more, text: 添上一倍，说是还 TA 的, cost: 20, tags: [ gentle ], effects: { self: { mood: 1 }, bond: { close: 1 } } }
 - id: wt_vl_soup
   kind: solo

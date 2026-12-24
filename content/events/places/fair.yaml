@@ -78,10 +78,12 @@
     - { id: knock, text: 弯腰敲敲那块板, tags: [ gentle ], effects: { self: { mood: 6 } } }
     - { id: feet, text: 看台上的鞋, tags: [ patient ], effects: { self: { mood: 5 } } }
     - { id: leave, text: 看一半，去吃碗面茶, tags: [ adventure ], effects: { self: { mood: 5, hunger: 12 } } }
+    - { id: noise, text: 嫌吵，自己先回了, tags: [ solitude ], effects: { self: { energy: 6 }, bond: { close: -3 } } }
   resonance:
     knock: { text: 敲了三下。里头咚咚地跑出来个孩子，一头的灰，瞪着你俩看。, memory: 一头灰的孩子, bond: { sync: 5, close: 4 } }
     feet: { text: 都低着头。旁边的人问，你们看什么呢。都说：看好人。, memory: 看好人, bond: { sync: 5, close: 4 } }
     leave: { text: 两碗面茶，转着圈喝。戏散了，碗底还剩一口，都没舍得。, memory: 碗底那一口, bond: { sync: 4, close: 4 } }
+    noise: { text: 都嫌吵，都走了。走到门口，又一块儿站住了，听完了那一段。, memory: 听完那一段, bond: { sync: 2, close: 5 } }
   dissonance: { text: 一个说这出听过，一个说没有。等唱完了才想起来，是一块儿听的。, bond: { close: 1 } }
 
 # ---- 中年以后、同等人家 ----
@@ -100,10 +102,12 @@
     - { id: run, text: "听见哨子，一块儿卷", tags: [ adventure ], effects: { self: { mood: 5, energy: -4 } } }
     - { id: one, text: "两块布并成一块", tags: [ gentle ], effects: { self: { mood: 5 } } }
     - { id: guard, text: "轮着望风", tags: [ responsible ], effects: { self: { mood: 4 } } }
+    - { id: bolt, text: 哨子一响，自己先跑, tags: [ solitude ], effects: { self: { mood: 2, energy: 4 }, bond: { close: -4 } } }
   resonance:
     run: { text: "跑到胡同里打开一看，袜子里裹着发卡，发卡里头一只袜子，单的。", memory: 裹错的包袱, bond: { sync: 5, close: 5 } }
     one: { text: "灯照得正好。买袜子的捎走了发卡，买发卡的问有没有小号的袜子。", memory: 并成一块的布, bond: { sync: 5, close: 5 } }
     guard: { text: "一个卖，一个站口子上。那天管事的没来，望风的把半条街的人都看熟了。", memory: 轮着望风, bond: { sync: 4, close: 4 } }
+    bolt: { text: 都抱起来先跑了。跑过两条街，在一条死胡同里撞上了。, memory: 死胡同, bond: { sync: 2, close: 6 } }
   dissonance: { text: "哨子一响，一个往东，一个往西。灯还亮着，底下剩了一只袜子。", bond: { close: 1 } }
 
 - id: pl_fr_park

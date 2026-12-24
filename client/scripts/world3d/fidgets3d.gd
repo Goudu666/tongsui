@@ -770,12 +770,13 @@ func _pant_up() -> Dictionary:
 	return _of({"spine": Vector3(-0.10, 0, 0.02), "chest": Vector3(-0.04, -0.06, 0.02), "neck": Vector3(-0.02, -0.04, 0), "head": Vector3(-0.08, -0.06, 0.06), "x": 0.0, "arm_r": stands._on_hip(), "cl_r": Vector3(0, 0, 0.10), "arm_l": stands._loose(), "face": {"open": 0.25, "round": 0.7, "blink": 0.55, "brow_up": 0.5, "flush": 0.45, "smile": 0.10}, "look": Vector2(0.10, 0.15)})
 
 
-## 蹲在路边：两脚平踩，胳膊肘架在膝盖上，两只手垂着，看街
+## 蹲在路边：屁股坐到脚后跟上，一只脚踩平在前、一只脚跟踮着在后，膝盖朝前收着，胳膊架在膝盖上，手垂着，看街。
+## 两脚一边一只平着叉开、大腿端平的是扎马步，没有人那样歇着
 func _crouch() -> Dictionary:
 	var H: float = f.height
-	var over := _arm("knee", Vector3(-0.030 * H, 0.110 * H, 0.050 * H), Vector3(-0.35, -0.75, 0.55), Vector3(-0.4, 0.0, -0.9), Vector3(1.0, 0.1, -0.2), "wrist", "drape")
-	return _of({"drop": 0.62, "squat": 1.0, "hips": Vector3(0.18, 0.05, 0), "spine": Vector3(0.22, -0.03, 0.02), "chest": Vector3(0.18, -0.06, 0.02), "neck": Vector3(-0.06, -0.06, 0), "head": Vector3(-0.18, -0.08, 0.05), "x": 0.0, "z": -0.040, "cl_l": Vector3(0, -0.12, 0.08), "cl_r": Vector3(0, -0.12, 0.08), "arm_l": over, "arm_r": over.duplicate(),
-		"ft_r": [1.25, 0.0, -0.01, 0.10, 0.34], "ft_l": [1.30, 0.0, 0.03, 0.0, 0.36], "face": {"smile": 0.10, "squint": 0.20, "brow_up": 0.15}, "look": Vector2(0.30, 0.05)})
+	var over := _arm("knee", Vector3(-0.045 * H, 0.060 * H, 0.060 * H), Vector3(-0.55, -0.65, 0.50), Vector3(-0.3, 0.0, -0.9), Vector3(1.0, 0.0, -0.2), "wrist", "drape")
+	return _of({"drop": 0.67, "squat": 1.0, "hips": Vector3(0.14, 0.02, 0), "spine": Vector3(0.24, -0.02, 0.02), "chest": Vector3(0.20, -0.04, 0.02), "neck": Vector3(-0.10, -0.10, 0), "head": Vector3(-0.22, -0.12, 0.05), "x": 0.0, "z": -0.050, "cl_l": Vector3(0, -0.16, 0.06), "cl_r": Vector3(0, -0.16, 0.06), "arm_l": over, "arm_r": over.duplicate(),
+		"ft_r": [0.78, 0.0, -0.075, 0.85, 0.16], "ft_l": [0.82, 0.0, 0.070, 0.0, 0.18], "face": {"smile": 0.10, "squint": 0.20, "brow_up": 0.15}, "look": Vector2(0.30, 0.05)})
 
 
 ## 起来的时候手按着膝盖借一把劲
@@ -821,6 +822,11 @@ func _do_stamp(p: Dictionary, t: float, dir: int) -> void:
 		f._add(p, "an_" + n, Vector3(-0.18 * up, 0, 0))
 		_nudge(p, n, Vector3(0, 0.014 * sin(t * 15.0 + turn) * on, 0))
 	p.x = float(p.x) + 0.012 * f.height * sin(t * 7.5) * on * dir
+
+
+## 蹲下去的时候身子转开一点：正对着镜头蹲，两条腿只看得见两个膝盖
+func _do_crouch(p: Dictionary, _t: float, dir: int) -> void:
+	p.yaw = lerpf(float(p.get("yaw", 0.0)), dir * 0.50, float(p.get("squat", 0.0)))
 
 
 func _do_pant(p: Dictionary, t: float, _dir: int) -> void:

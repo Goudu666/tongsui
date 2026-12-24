@@ -144,6 +144,8 @@ func step(delta: float, down := 0.0) -> void:
 		if _put == 0.0:
 			var o: Node3D = _f.partner
 			_put = float(WAY[kind].side) if o == null else -signf(o.global_position.x - _f.global_position.x + 0.0001)
+			if _f.duet == "" and not _f.resting:
+				_put = -float(_f._face_dir())      # 蹲下去：搁在身后，前头是膝盖和手
 		var side := _put
 		var box := body.mesh.get_aabb()
 		var k_ := _rest.basis.get_scale().x

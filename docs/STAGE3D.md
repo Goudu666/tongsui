@@ -239,7 +239,7 @@ xvfb-run -a godot --path client --audio-driver Dummy --rendering-driver opengl3 
 ```
 
 - **蒙皮和表情键按整张网格算钱。** GL Compatibility 在显卡上先把骨头和表情键算进一份新顶点（transform feedback），每一帧、每个人、整份顶点都算，画省面的那一级也一样；每个不为零的表情键再加一整遍。所以光靠自动减面省不下来，顶点得真少。
-- **人物网格导入时打包**（`client/import/person.gd` → `pack_person.gd`，摊开在 `person_pack.gd`）：一份台上用的（只留远看要的顶点），一份近看的（主角才有，头在屏幕上高过一百像素才摊开，`figure3d.gd` 的 `sharpen`）。没用上的表情键、切线去掉，整块压成 zstd。十九个人在安装包里从 100 MB 变成 31 MB。
+- **人物网格导入时打包**（`client/import/person.gd` → `pack_person.gd`，摊开在 `person_pack.gd`）：一份台上用的（只留远看要的顶点），一份近看的（主角才有，头在屏幕上高过一百像素才摊开，`figure3d.gd` 的 `sharpen`）。没用上的表情键、切线去掉，整块压成 zstd。十九个人在安装包里从 100 MB 变成 31 MB。zstd 压到 19 级（`project.godot` 的 `compression/formats/zstd/compression_level`，12-24 起）：只慢在导入那一回，解开一样快，比默认的 3 级再小一成八。改这个数以后要删掉 `.godot/imported` 里的人物重新导入。
 - **新添的人物 `.glb` 要在 `.glb.import` 里写 `import_script/path="res://import/person.gd"`**，照抄旁边那几个就行。漏了也能跑，只是又大又慢。
 - **嘴里那张网格**（口腔、牙，十几个表情键）离得远、嘴又闭着的时候不画。
 - **自动减面**：导入时每张网格都带几级省面的，`Stage3D.lod_px()` 管什么时候换：轮廓最多挪几个像素（电脑 2，手机 6；相机从 10 米挪到 6.5 米以后，手机上原来的 4 省得不够，早市回到了 47 万面）。放大了比，人和景都看不出来。脸上的零件另加 `lod_bias`，不跟着省。

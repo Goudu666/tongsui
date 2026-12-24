@@ -156,7 +156,7 @@ func _stand(pose: String, both: bool) -> void:
 		if a == null:
 			continue
 		var mine: bool = role == m.my_role
-		out.append({"role": role, "stage": str(a.stage), "season": m.world.stage3d.clothes_season(), "pose": pose, "side": -1 if mine else 1, "at": (0.2 if both else 0.27) if mine else 0.8, "big": 0.98, "wide": 1.25})
+		out.append({"role": role, "stage": str(a.stage), "season": m.world.stage3d.clothes_season(role), "pose": pose, "side": -1 if mine else 1, "at": (0.2 if both else 0.27) if mine else 0.8, "big": 0.98, "wide": 1.25})
 	m.modal_who.play(out)
 
 

@@ -1,9 +1,11 @@
 extends RefCounted
-## 随身带的东西：少年小满的书包、中年小满的公文包、中年阿蘅臂弯里的挎包、老年阿蘅拎的布兜。
+## 随身带的东西：少年小满的书包、中年小满的公文包、中年阿蘅臂弯里的挎包、老年阿蘅拎的布兜；
+## 另外六个人挎在身上、背在背后的（"worn"）样子和带子在 bags3d.gd：书包、水壶、画筒、吉他、帆布包、马扎。
 ## 涂黑了也认得出谁是谁，一半靠站姿，一半靠它们（docs/MOTION.md「涂黑了也认得出」，用 tools/shots/silhouette.gd 量）。
 ## 在外头站着、走着才带；进了屋、手上有活、撑着伞就不带。做表情、演对手戏的时候搁在脚边，完了再拎起来。
 ## 手里的东西跟着演员的左右镜像走：转个身，包就从身前倒到另一只手上。
 const Kit := preload("res://scripts/world3d/kit3d.gd")
+const Bags := preload("res://scripts/world3d/bags3d.gd")
 
 ## 谁带什么。arm 是演员的哪只手（按脸朝右写，和 acting3d.gd 一样）；at 拎在手里还是挎在臂弯；stands 是带着它的时候会换的站法
 const OF := {
@@ -11,6 +13,12 @@ const OF := {
 	"qing_middle": {"kind": "case", "arm": "r", "at": "hand", "stands": ["wide", "ease_l"]},
 	"mei_middle": {"kind": "tote", "arm": "r", "at": "elbow", "stands": ["ease_l"]},
 	"mei_old": {"kind": "sack", "arm": "l", "at": "hand", "stands": ["ease"]},
+	"qing_childhood": {"kind": "worn"},
+	"mei_childhood": {"kind": "worn"},
+	"mei_teen": {"kind": "worn"},
+	"qing_young": {"kind": "worn"},
+	"mei_young": {"kind": "worn"},
+	"qing_old": {"kind": "worn"},
 }
 ## 富贵、清贫各是什么颜色：[包身, 提手和扣子]
 const PAINT := {
@@ -34,11 +42,13 @@ var _hang := Vector2.ZERO ## 包荡着：往前后、往左右各歪多少
 var _hang_v := Vector2.ZERO
 var _straps: Array = []   ## 书包带：一边两根 [贴着的, 拽起来的]
 var _was := Vector3.INF
+var _worn: RefCounted     ## 挎着、背着的那件（bags3d.gd）
 
 
 ## 这个人有没有随身的东西，没有就是 null
 static func of(figure: Node3D) -> RefCounted:
-	return new(figure) if OF.has("%s_%s" % [figure.role, figure.stage]) else null
+	var own: Dictionary = OF.get("%s_%s" % [figure.role, figure.stage], {})
+	return new(figure) if not own.is_empty() and (own.kind != "worn" or Bags.fits(figure)) else null
 
 
 func _init(figure: Node3D) -> void:
@@ -60,6 +70,11 @@ func holding() -> bool:
 ## 占着的是演员的哪只手
 func arm() -> String:
 	return _own.get("arm", "")
+
+
+## 背着大件的时候演不了的：抱后脑勺，左手正撞在琴头上
+func clashes(what: String) -> bool:
+	return what == "nape" and _own.kind == "worn" and out() and Bags.OF.get("%s_%s" % [f.role, f.stage], "") == "guitar"
 
 
 func stands() -> Array:
@@ -89,6 +104,17 @@ func pose(p: Dictionary, dir: int) -> void:
 ## 人摆好了再放东西
 func place(delta: float, dir: int) -> void:
 	var on := out()
+	if kind == "worn":
+		if _worn == null and on:
+			_worn = Bags.wear(f, f._line_mat(false, 0.7))
+			node = _worn.body
+			_down = 0.0 if f.duet == "" else 1.0
+		if _worn != null:
+			_worn.shown = on
+			# 演对手戏（抱一下、拉手转圈）的时候搁在脚边，不然对方的胳膊穿进琴包里
+			_down = move_toward(_down, 0.0 if f.duet == "" else 1.0, delta / DOWN_T)
+			_worn.step(delta, smoothstep(0.0, 1.0, _down))
+		return
 	if node == null:
 		if not on:
 			return

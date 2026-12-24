@@ -14,7 +14,7 @@ const WAY := {
 	"satchel": {"side": -1.0, "az": 1.95, "y": -0.03, "bone": "hips", "thick": 0.050, "k": 1.12, "swing": 0.10, "band": 0.034},
 	"bottle": {"side": 1.0, "az": 1.90, "y": -0.02, "bone": "hips", "thick": 0.062, "k": 1.15, "swing": 0.16, "band": 0.022},
 	"tube": {"side": -1.0, "back": 0.52, "x": 0.02, "y": -0.13, "half": 0.40, "wide": 0.04, "bone": "chest", "thick": 0.052, "swing": 0.03, "band": 0.028, "tie": [Vector3(0, 0.24, 0.03), Vector3(0, -0.30, 0.03)]},
-	"guitar": {"side": 1.0, "back": 0.40, "x": -0.01, "y": -0.24, "half": 0.42, "wide": 0.14, "bone": "chest", "thick": 0.066, "swing": 0.03, "band": 0.046, "tie": [Vector3(0.0, 0.16, 0.05), Vector3(-0.14, -0.30, 0.05)]},
+	"guitar": {"side": 1.0, "back": 0.40, "x": -0.01, "y": -0.24, "half": 0.42, "wide": 0.14, "bone": "chest", "thick": 0.066, "swing": 0.03, "band": 0.046, "tie": [Vector3(0.0, 0.16, 0.05), Vector3(-0.196, -0.300, 0.030)]},
 	"tote": {"side": 1.0, "az": 2.10, "y": 0.10, "bone": "chest", "thick": 0.062, "swing": 0.07, "handle": [0.095, 0.150, 0.043]},
 	"stool": {"side": 1.0, "back": 0.38, "x": 0.03, "y": -0.07, "half": 0.20, "wide": 0.15, "bone": "chest", "thick": 0.034, "swing": 0.03, "band": 0.018, "tie": [Vector3(0.0, 0.18, 0.02), Vector3(-0.14, -0.17, 0.02)]},
 }
@@ -60,18 +60,21 @@ var _rush := Vector2.ZERO
 var _was := Vector3.INF
 
 
-## 给这个人挂上。没有他的、或者这身衣服还没烘过，返回 null
-static func wear(f: Node3D, line: Material = null) -> RefCounted:
-	var k: String = OF.get(f.role + "_" + f.stage, "")
-	if k == "" or f._skel == null:
-		return null
-	if _book.is_empty():
-		if not ResourceLoader.exists("res://art3d/props/bags.res"):
-			return null
+## 这个人这身衣服有没有挎的：有他的份、不是衣服自己带着的、带子烘过
+static func fits(f: Node3D) -> bool:
+	if not OF.has("%s_%s" % [f.role, f.stage]) or f.role == "folk" or f._skel == null:
+		return false
+	if _book.is_empty() and ResourceLoader.exists("res://art3d/props/bags.res"):
 		_book = (load("res://art3d/props/bags.res") as Resource).get_meta("bags")
-	if not (_book.wear as Dictionary).has(f.wearing):
+	return _book.has("wear") and (_book.wear as Dictionary).has(f.wearing)
+
+
+## 给这个人挂上，没有的返回 null
+static func wear(f: Node3D, line: Material = null) -> RefCounted:
+	if not fits(f):
 		return null
-	return (load("res://scripts/world3d/bags3d.gd") as GDScript).new(f, k, _book.wear[f.wearing], _book.body[k], line)
+	var k: String = OF["%s_%s" % [f.role, f.stage]]
+	return new(f, k, _book.wear[f.wearing], _book.body[k], line)
 
 
 func _init(f: Node3D, k: String, fit: Dictionary, mesh: ArrayMesh, line: Material) -> void:
@@ -114,9 +117,10 @@ func _init(f: Node3D, k: String, fit: Dictionary, mesh: ArrayMesh, line: Materia
 	_hang = Vector3(0, mesh.get_aabb().end.y, 0)
 
 
-## 每帧摆好骨头以后叫一次
-func step(delta: float) -> void:
+## 每帧摆好骨头以后叫一次。down 是搁在脚边几分（0 挎着，1 在地上）
+func step(delta: float, down := 0.0) -> void:
 	if not shown:
+		_was = Vector3.INF
 		return
 	var skel: Skeleton3D = _f._skel
 	var on := skel.get_bone_global_pose(_bone) * _rest
@@ -131,3 +135,10 @@ func step(delta: float) -> void:
 		_sway.x = maxf(_sway.x, 0.0) if WAY[kind].has("back") else maxf(_sway.x, -k * 0.3)
 	_was = here
 	body.transform = on * Transform3D(Basis.IDENTITY, _hang) * Transform3D(Basis.from_euler(Vector3(-_sway.x, 0, _sway.y)), Vector3.ZERO) * Transform3D(Basis.IDENTITY, -_hang)
+	strap.visible = down < 0.02
+	if down > 0.0:
+		var side := float(WAY[kind].side)
+		var box := body.mesh.get_aabb()
+		var k_ := _rest.basis.get_scale().x
+		var spot := Transform3D(Basis(Vector3.UP, side * 0.35).scaled(Vector3.ONE * k_), Vector3(side * (float(_f._spec.hip_half) * 2.2 + box.size.x * 0.5 * k_), -box.position.y * k_, -0.02))
+		body.transform = body.transform.interpolate_with(skel.get_bone_global_pose(0) * spot, down)

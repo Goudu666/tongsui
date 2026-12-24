@@ -71,7 +71,7 @@ func _run() -> void:
 			var im := vp.get_texture().get_image()
 			im.convert(Image.FORMAT_RGB8)
 			names.append(("%s_%s %s" % [w[0], w[1], s]).strip_edges())
-			masks.append(_mask(im))
+			masks.append(_mask(im, cam.unproject_position((f.j.head as Node3D).global_position + Vector3(0, 0.08, 0)).x))
 			f.free()
 	_sheet(masks)
 	var worst: Array = []
@@ -86,8 +86,8 @@ func _run() -> void:
 	quit()
 
 
-## 抠出人来，缩到 300 高，头的正中对齐。返回 260×300 的 0 / 1
-func _mask(im: Image) -> PackedByteArray:
+## 抠出人来，缩到 300 高，头这根骨头对齐（按轮廓对的话，背后探出来的琴头会把头挤偏，显得比真的不像）。返回 260×300 的 0 / 1
+func _mask(im: Image, cx: float) -> PackedByteArray:
 	var d := im.get_data()
 	var x0 := W
 	var x1 := 0
@@ -106,19 +106,6 @@ func _mask(im: Image) -> PackedByteArray:
 			y0 = mini(y0, y)
 			y1 = maxi(y1, y)
 	var k := float(y1 - y0 + 1) / 300.0
-	var sum := 0.0
-	var n := 0
-	for y in range(y0, y0 + int(60 * k)):
-		var a := -1
-		var b := -1
-		for x in range(x0, x1 + 1):
-			if on[y * W + x]:
-				a = x if a < 0 else a
-				b = x
-		if a >= 0:
-			sum += (a + b) * 0.5
-			n += 1
-	var cx := sum / maxi(n, 1)
 	var out := PackedByteArray()
 	out.resize(260 * 300)
 	for y in 300:

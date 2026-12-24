@@ -129,12 +129,12 @@ func _fit(f: Node3D, kind: String) -> Dictionary:
 	if way.has("handle"):
 		_handles(net, s, way, xf, k)
 	else:
-		_cross(net, s, way, xf, k)
+		_cross(net, s, way, xf, k, 0.017 if "winter" in str(f.wearing) else 0.005)     # 冬天的衣服一棱一棱的，动起来会顶出来
 	return {"at": xf, "strap": _skin_mesh(pts, bones, ws, torso, bone, way), "bind": mi.skin.get_bind_pose(bone)}
 
 
 ## 斜挎的带子：一个斜着的平面切过躯干，切出来的一圈绷成凸的
-func _cross(net: TriangleMesh, s: Dictionary, way: Dictionary, xf: Transform3D, k: float) -> void:
+func _cross(net: TriangleMesh, s: Dictionary, way: Dictionary, xf: Transform3D, k: float, lift: float) -> void:
 	var over: float = -float(way.side) if not way.has("back") else float(way.side)      # 哪边肩
 	var top := Vector3(over * float(s.sh_half) * 0.56, float(s.shoulder_y), 0)
 	var low := Vector3(-over * float(s.hip_half) * 1.05, float(s.hip_y) + 0.02 * k, 0)
@@ -154,7 +154,7 @@ func _cross(net: TriangleMesh, s: Dictionary, way: Dictionary, xf: Transform3D, 
 				if q.dot(d) > 0.03:
 					flat.append(Vector2(q.dot(u), q.z))
 		var hull := Geometry2D.convex_hull(flat)
-		var grown := Geometry2D.offset_polygon(hull, 0.005, Geometry2D.JOIN_ROUND)[0]
+		var grown := Geometry2D.offset_polygon(hull, lift, Geometry2D.JOIN_ROUND)[0]
 		rows.append(_even(grown, mid + n * e * half, u, way.has("back")))
 	var line: Array = []
 	for i in (rows[0] as PackedVector3Array).size():
@@ -192,7 +192,7 @@ static func _reach(line: Array, to: Vector3, first: bool) -> void:
 	var w: Vector3 = (from[1] - from[0]) * 0.5
 	for i in range(1, 6):
 		var q := c.lerp(to, i / 5.0) + Vector3(0, 0.010 * sin(PI * i / 5.0), 0)
-		var pair := [q - w * (1.0 - 0.06 * i), q + w * (1.0 - 0.06 * i)]
+		var pair := [q - w * (1.0 - 0.12 * i), q + w * (1.0 - 0.12 * i)]
 		if first:
 			line.push_front(pair)
 		else:

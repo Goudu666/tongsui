@@ -18,6 +18,8 @@ const RIM := 0.034                      ## 黑边和壳有多宽（按屏高算�
 var names := {"qing": "小满", "mei": "阿蘅"}
 var lag := 0.07                         ## 假网线单程多少秒，外加服务器一秒十回的那一下等
 var skews := {"qing": 0.0, "mei": 0.0}
+var left_one := "qing"                  ## 谁的手机摆在左边
+var note := ""                          ## 桌上写的一句：为什么看到的是这个
 var hand := -1.0                        ## 出图用的钟
 var sharp := 1.0                        ## 实景画多细
 var sky := {}
@@ -63,6 +65,10 @@ func _ready() -> void:
 		_views[r].add_child(sky[r])
 
 
+func _right() -> String:
+	return "mei" if left_one == "qing" else "qing"
+
+
 ## 两台手机并排摆在正中
 func _lay() -> void:
 	var a := SCREEN.x / SCREEN.y
@@ -72,8 +78,8 @@ func _lay() -> void:
 	var y := (size.y - h) / 2.0
 	var x := side.x + (size.x - side.x - side.y) / 2.0
 	_rects = {
-		"qing": Rect2(x - h * RIM - h * a, y, h * a, h),
-		"mei": Rect2(x + h * RIM, y, h * a, h),
+		left_one: Rect2(x - h * RIM - h * a, y, h * a, h),
+		_right(): Rect2(x + h * RIM, y, h * a, h),
 	}
 	var px := get_viewport().get_final_transform().get_scale().x if is_inside_tree() else 1.0
 	for r: String in _views:
@@ -133,8 +139,8 @@ func press(i: int, at: Vector2) -> void:
 	# 指尖按在缝上：两台都算按着了边（一个人看的时候，一根手指当两个人的）
 	if sky.qing.phase == "seam" and absf(at.x - size.x / 2.0) < 90.0 and at.y > _rects.qing.position.y and at.y < _rects.qing.end.y:
 		_touch[i] = "both"
-		sky.qing.press(i, _on("qing", Vector2(_rects.qing.end.x - 2.0, at.y)))
-		sky.mei.press(i, _on("mei", Vector2(_rects.mei.position.x + 2.0, at.y)))
+		sky[left_one].press(i, _on(left_one, Vector2(_rects[left_one].end.x - 2.0, at.y)))
+		sky[_right()].press(i, _on(_right(), Vector2(_rects[_right()].position.x + 2.0, at.y)))
 		return
 	_touch[i] = r
 	if r != "":
@@ -184,6 +190,9 @@ func _draw() -> void:
 			draw_line(Vector2(0.0, yy), Vector2(size.x, yy + sin(i + k) * 6.0), Color(0, 0, 0, 0.10), 2.0)
 	if _rects.is_empty():
 		return
+	if note != "":
+		var top: float = _rects.qing.position.y - _rects.qing.size.y * RIM
+		draw_string(P.display(), Vector2(0.0, maxf(top - 44.0, 40.0)), note, HORIZONTAL_ALIGNMENT_CENTER, size.x, P.FS_BODY, P.PAPER_HI)
 	for r: String in _rects:
 		var b: Rect2 = _rects[r]
 		var rim := b.size.y * RIM

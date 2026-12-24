@@ -35,6 +35,7 @@ func _run() -> void:
 	_clocks()
 	_meteors()
 	await _whole()
+	await _other_way()
 	await _far()
 	await _door()
 	if fails == 0:
@@ -260,6 +261,28 @@ func _whole() -> void:
 	await process_frame
 
 
+## 阿蘅的手机摆在左边：谁按哪条边就知道了
+func _other_way() -> void:
+	var p := _pair(3.0)
+	p.left_one = "mei"
+	await process_frame
+	p._lay()
+	_run_for(p, 1.5)
+	p.press(0, p.size / 2.0)          # 一台上看的时候，一根手指按在缝上当两个人的
+	_run_for(p, 1.2)
+	p.release(0, p.size / 2.0)
+	for r: String in p.sky:
+		check(p.sky[r].phase == "sky" and p.sky[r].left_role == "mei" and p.sky[r].table.side == (-1 if r == "mei" else 1), "%s 知道阿蘅在左边" % r)
+	_run_for(p, 1.0)
+	p.sky.mei._tap("lined")
+	_run_for(p, 0.4)
+	_move(p, "mei", Vector2(-80, 44), Vector2(-50, 48), 0.12)
+	_run_for(p, 0.6)
+	check(p.sky.qing.fallen.size() == 1 and p.sky.qing._where(p.sky.qing.fallen[0]).x > -60.0, "往右边的小满那儿飞")
+	p.queue_free()
+	await process_frame
+
+
 func _far() -> void:
 	var p := _pair(-12.0)
 	await process_frame
@@ -307,6 +330,15 @@ func _door() -> void:
 	check(not main.skies.stage.here, "服务器的话不当成 TA 的")
 	main.skies.on_msg({"hi": 1, "t": 3.0, "mm": [140.0, 65.0]})
 	check(main.skies.stage.here and main.skies.stage.phase == "seam", "TA 也上来了")
+	var tap := InputEventScreenTouch.new()     # 真的一根手指，从屏上一路走到台子
+	tap.pressed = true
+	tap.position = Vector2(root.get_visible_rect().size.x - 3.0, 500.0)
+	root.push_input(tap, true)
+	check(main.skies.stage.mine.e == 1, "手指按在右边那条边上，台子收得到")
+	tap = tap.duplicate()
+	tap.pressed = false
+	root.push_input(tap, true)
+	check(main.skies.stage.mine.e == 0, "抬起来也收得到")
 	main.modal.visible = true
 	await process_frame
 	await process_frame

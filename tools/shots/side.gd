@@ -11,6 +11,7 @@ var film := 0
 var from := 0.0
 var to := 999.0
 var sharp := 1.0
+var swap := false              ## --swap：阿蘅的手机摆在左边（只拍得到接上那一下）
 var pair: Control
 var t := 0.0
 var cues: Array = []
@@ -25,6 +26,7 @@ func _initialize() -> void:
 		elif a.begins_with("--film="): film = int(a.trim_prefix("--film="))
 		elif a.begins_with("--from="): from = float(a.trim_prefix("--from="))
 		elif a.begins_with("--to="): to = float(a.trim_prefix("--to="))
+		elif a == "--swap": swap = true
 		elif a.begins_with("--sharp="): sharp = float(a.trim_prefix("--sharp="))
 	DirAccess.make_dir_recursive_absolute(out)
 	_run()
@@ -125,7 +127,7 @@ func _do(e: Array) -> void:
 	if role.begins_with("edge"):
 		role = "qing" if role == "edge_q" else "mei"
 		var b: Rect2 = pair._rects[role]
-		var px := Vector2(pair.SCREEN.x - 4.0 if role == "qing" else 4.0, pair.SCREEN.y * 0.46)
+		var px := Vector2(pair.SCREEN.x - 4.0 if role == pair.left_one else 4.0, pair.SCREEN.y * 0.46)
 		tips[id] = [b.position + px / pair.SCREEN * b.size, INF]
 		if e[2] == "down": pair.sky[role].press(id, px)
 		else:
@@ -159,6 +161,7 @@ func _run() -> void:
 	pair = load("res://scripts/duet/side_pair.gd").new()
 	pair.theme = load("res://scripts/ui/kit.gd").theme()
 	pair.hand = 500.0
+	pair.left_one = "mei" if swap else "qing"
 	pair.skews = {"qing": 0.0, "mei": 37.413}     # 两台机器的钟差着半分多钟
 	pair.sharp = sharp
 	pair.set_process(false)

@@ -85,8 +85,9 @@ func _mount(s: Control) -> void:
 
 
 func _preview(why: String) -> void:
-	_mount(Pair.new(m.names))
-	m._toast(why if why != "" else "%s不在，先在一台上看看样子：手指从这块屏划到那块屏" % _ta())
+	var p := Pair.new(m.names)
+	p.note = why if why != "" else "%s不在，先在一台上看看样子：按一下中间的缝，再从这块屏甩到那块屏" % _ta()
+	_mount(p)
 
 
 ## 返回键：先收这个

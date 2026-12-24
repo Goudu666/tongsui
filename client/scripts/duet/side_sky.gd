@@ -26,7 +26,7 @@ const PAN := 27.0              ## 没碰上的时候，镜头往自己这边挪�
 const REACH_IN := 13.0         ## 手指离流星多近算按住了，格
 const NEAR_STAR := 8.0         ## 手指离一颗星多近算搭上了
 const PULSE := 0.4             ## 多久报一回钟
-const QUICK := 0.083           ## 刚进来那几秒报得勤：对钟要挑最快的那一条，条数越多挑得越准（不取整十分之一秒，好碰上服务器那一跳的各个时候）
+const QUICK := 0.083           ## 两个人都到了、还没碰指尖的时候报得勤：对钟要挑最快的那一条，条数越多挑得越准（不取整十分之一秒，好碰上服务器那一跳的各个时候）
 const BUSY := 0.12             ## 手指动着的时候多久报一回位置
 const FLASH := 0.5
 const AWAY := 6.0              ## 多久没听见对方，就当 TA 走开了
@@ -89,6 +89,7 @@ var _said_t := -9.0
 var _finger_t := -9.0
 var _heard := -1.0
 var _gone := -1.0
+var _came := -1.0              ## TA 什么时候进来的
 var _pan := PAN
 var _far := false
 var back: SideSet
@@ -216,6 +217,7 @@ func on_msg(d: Dictionary) -> void:
 		table.ta_mm = _xy(d.mm)
 	if not here:
 		here = true
+		_came = _t
 		_gone = -1.0
 		if phase == "wait":
 			phase = "seam"
@@ -680,7 +682,7 @@ func tick(delta: float) -> void:
 	_t += delta
 	if _set_todo != null:
 		_raise_set()
-	if _t - _said_t > (QUICK if not clock.good or _t < 6.0 else PULSE):
+	if _t - _said_t > (QUICK if here and (phase == "seam" or _t - _came < 6.0) else PULSE):
 		_say({} if here else {"hi": 1})
 	if here and _t - _heard > AWAY:
 		here = false

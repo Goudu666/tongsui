@@ -540,6 +540,8 @@ func _willows() -> void:
 	for p in WILLOWS:
 		var st := SurfaceTool.new()  # 一棵一个网格：镜头外的那几棵不用画，也不用投影子
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var shade := SurfaceTool.new()  # 投影子的那份粗得多：柳丝三绺里留一绺，画宽些
+		shade.begin(Mesh.PRIMITIVE_TRIANGLES)
 		var x: float = p
 		var base := Vector3(x, 0.0, -0.62)
 		var lean := _rng.randf_range(-0.25, 0.25)
@@ -564,20 +566,23 @@ func _willows() -> void:
 				var r := _rng.randf_range(0.32, 0.48)
 				var tilt := Basis(Vector3.BACK, _rng.randf_range(-0.25, 0.25)) * Basis(Vector3.UP, _rng.randf() * TAU)
 				_core(st, Vector3(r, 0.34, r), Transform3D(tilt, q), 6, 4)
+				_core(shade, Vector3(r, 0.34, r), Transform3D(tilt, q), 5, 3)
 				for side in [-1, 0, 1]:
 					var spread := Vector3(side * 0.18, 0, sin(q.x * 6.0 + side) * 0.22)
 					var len_k := 0.8 + sin(q.z * 7.0 + side * 3.6) * 0.22
 					_willow_spray(st, q + spread, ln * len_k, cos(a) * 0.3 + spread.x)
+					if side == 0:
+						_willow_shade(shade, q + spread, ln * len_k, cos(a) * 0.3 + spread.x)
 		for k in 9:
 			var a2 := TAU * float(k) / 9.0 + _rng.randf() * 0.5
 			var rr := _rng.randf_range(0.4, 1.1)
 			var c := top + Vector3(cos(a2) * rr, 0.45 + _rng.randf() * 0.45, sin(a2) * rr * 0.8 - 0.35)
-			_crown(st, c, Vector3(0.42, 0.3, 0.38) * _rng.randf_range(0.8, 1.2), 12, 0.5)
-		var mi := MeshInstance3D.new()
-		mi.mesh = st.commit()
-		mi.material_override = mat
-		add_child(mi)
-		_foliage.append([mi, mat, "willow"])
+			_crown(st, c, Vector3(0.42, 0.3, 0.38) * _rng.randf_range(0.8, 1.2), 12, 0.5, shade)
+		var tree := Node3D.new()
+		add_child(tree)
+		tree.add_child(_leaf_mesh(st, mat, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF))
+		tree.add_child(_leaf_mesh(shade, mat, GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY))
+		_foliage.append([tree, mat, "willow"])
 	_commit(self)
 
 
@@ -586,6 +591,7 @@ func _willow_spray(st: SurfaceTool, q: Vector3, ln: float, bend: float) -> void:
 	var count := maxi(6, int(ln * 11.0))
 	var phase := q.x * 13.8 + q.y * 48.2
 	var a := q
+	var from := q      # 细梗两片叶子才拐一下：弯得缓，看不出来，三角少三分之一
 	for i in count:
 		var t := float(i + 1) / count
 		var x := bend * sin(t * 2.0) + 0.042 * sin(t * 6.0 + phase)
@@ -596,7 +602,27 @@ func _willow_spray(st: SurfaceTool, q: Vector3, ln: float, bend: float) -> void:
 		var tip := b + Vector3(side * 0.16 * k, -0.24 * k, sin(phase + i) * 0.06)
 		# 根部连着细梗，叶面斜向上，接住树顶漏下来的光。
 		st.set_normal(Vector3(side * 0.5, 0.5 + sin(phase + i) * 0.4, 0.85).normalized())
-		for v in [a - l, a + l, b - l, b - l, a + l, b + l, a - l * 1.5, a + l * 1.5, tip]:
+		if i % 2 == 1 or i == count - 1:
+			for v in [from - l, from + l, b - l, b - l, from + l, b + l]:
+				st.add_vertex(v)
+			from = b
+		for v in [a - l * 1.5, a + l * 1.5, tip]:
+			st.add_vertex(v)
+		a = b
+
+
+## 影子里的一绺：四截往下收的带子，走的是同一条弯。落到地上只剩一道道晃的影，叶子分不清
+func _willow_shade(st: SurfaceTool, q: Vector3, ln: float, bend: float) -> void:
+	st.set_normal(Vector3(0, 0.5, 0.85).normalized())
+	st.set_color(Color.WHITE)
+	st.set_uv(Vector2.ZERO)
+	var a := q
+	for i in 4:
+		var t := (i + 1) / 4.0
+		var b := q + Vector3(bend * sin(t * 2.0), -ln * t, 0.0)
+		var l := Vector3(0.10 * (1.0 - t * 0.6), 0, 0)
+		var m := Vector3(0.10 * (1.0 - (t - 0.25) * 0.6), 0, 0)
+		for v in [a - m, a + m, b - l, b - l, a + m, b + l]:
 			st.add_vertex(v)
 		a = b
 

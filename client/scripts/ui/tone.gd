@@ -46,6 +46,6 @@ static func gate(ok: bool, gap: int) -> String:
 	return "relief" if gap <= 3 else "win"
 
 
-## 两个人的事：对上了 / 搭上一半 / 错过了
+## 两个人的事：对上了 / 搭上一半 / 错过了 / 选得一样可是吵翻了
 static func pair(outcome: Variant) -> String:
-	return str({"res": "warm", "miss": "miss"}.get(outcome, "good"))
+	return str({"res": "warm", "miss": "miss", "broke": "bad"}.get(outcome, "good"))

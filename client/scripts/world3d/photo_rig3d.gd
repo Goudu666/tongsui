@@ -14,7 +14,9 @@ const LENS := [20.0, 28.0, 35.0, 50.0, 85.0, 135.0]
 const Z_MIN := 0.9           ## 镜头最近到 z 多少：再往里就扎进铺子里了
 ## 默认：左右各转多少度，抬头低头，离人多近多远（米）
 const FREE := {"yaw": 38.0, "down": 24.0, "up": 12.0, "near": 1.1, "far": 13.0, "high": 5.2}
-const LIMITS := {}
+const LIMITS := {
+	"greatwall": {"high": 7.5, "far": 16.0},   # 墙外头是一整片山，站高了才看得全
+}
 
 var stage: CanvasLayer
 var mark := Vector3(0, 1.0, 0)   ## 对着哪儿

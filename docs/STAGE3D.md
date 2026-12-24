@@ -193,6 +193,25 @@ prop("stool", at, 0.0, 0.9)                      # 最后一个是放大几倍
 5. 早上、傍晚、夜里各出一张：`tools/shots/scene3d.gd -- --scene=<id> --out=/tmp/x`。夜里那张沿着整条街走一遍，人站到哪儿都得看得见脸：两盏灯之间黑成一团的，补一根 `_pole_bulb(…, HIGH_LAMP)` 或 `_street_lamp`。
 6. 改了着色器，推之前跑 `node tools/check-shaders.mjs`（`smoothstep` 的两头不许写反）和 `bash tools/ci/shader_check.sh`。
 
+### 远处是真山的图
+
+墙外、窗外要看得很远的图（长城 `greatwall3d.gd`、雪乡 `snowtown3d.gd`），底子是 `vista3d.gd`：
+
+- `hills("<名字>")` 读一片烘好的山。山脊、城墙、树写在 `tools/art/build_vista.gd` 的 `PLACES`，改了重烘：`godot --headless --path client -s ../tools/art/build_vista.gd -- --only=<名字>`，一片山六七万面、一兆，画一次。村子躺在谷底的加 `valley`，不长树的地方写 `bare`，松林写 `"tree": "pine"`。平时的镜头抬头只看得到地平线上头 0.12 的坡，所以山不用高，要往远了铺。
+- `cloud_sea(高, 左, 右, 近, 远, 列, 行)` 铺一层云海：顶点照噪声鼓成一团团，按深度化进山里。
+- 山和云不吃灯、不收影子，颜色在 `air()` 里从天上抄：换钟点、换天气、拍照借天光都跟着变。四季的山色在 `HILLS`。
+- 厚雪（`snowtown3d.gd` 的 `_cap`）：一整块往外探、边上抹圆的雪，盖屋顶、柴垛、篱笆桩都是它，只在冬天挂出来。火堆是 `flame.gdshader`，三片朝着镜头的方片。
+
+### 照得出倒影的水
+
+临水的风景（放灯的河湾 `lantern3d.gd`、花堤 `blossom3d.gd`），底子是 `shore3d.gd`（接在 `vista3d.gd` 上）：
+
+- 倒影是真搭出来的：`reflect(节点)` 把岸上的东西在水面底下翻过来再摆一份，`still_water()` 那层水把屏幕上的这一份揉皱、压暗，再加月光的碎亮。要照影子的东西先归进一个节点再 `reflect`，料是共用的，只多几次绘制。
+- `float_lamps(多少盏, 左, 右, 近, 远, 大小)` 一河的灯：三个 MultiMesh（灯、倒影、水面上那圈光），在着色器里漂和晃，脚本不动。天没黑不出来。
+- `willow(位置, 大小, 往哪歪)` 垂柳，四季换叶色，冬天剩枝子。
+- 花堤的树、花、落花都是 MultiMesh：`_tree_kit` 出一棵树的四件（枝干、春花、夏秋的叶、冬梅），`_grove` 摆一丛，换季只开关哪一件；一垄垄的花是一株一张方片（`flower_field.gdshader`），颜色和种类在 `SEASONS`。
+- 拍底图时（`parked`）对岸、倒影、灯都收起来，水换成一层平色，不然一片一片对不上。
+
 ## 标题页、雨天、剖开的屋子
 
 - 标题页（`title3d.gd` + `roof3d.gd`）和游戏里是同一份光：颜色取 `Stage3D.palette_at(分钟, 夜, 阴)`，天是 `ink_sky`，水是 `river_water`。落日画在人背后，照人的光从左前方来。对岸的城用平涂的 `far0`、`far1`、`far2`（楼身）、`fars*`（背光那面）、`farw*`（亮着的窗），一排比一排贴近天边色，由 `set_sky` 按天色上色。天色跟着《同岁》走：开头是天没亮，第 24 秒掀开的那一下太阳出来（`RISE_AT`、`hear`）。改了标题页要重拍静帧：`keyart3d.gd --only=title`，再存成 `client/art/keyart/title.jpg`。
@@ -220,7 +239,7 @@ xvfb-run -a godot --path client --audio-driver Dummy --rendering-driver opengl3 
 ```
 
 - **蒙皮和表情键按整张网格算钱。** GL Compatibility 在显卡上先把骨头和表情键算进一份新顶点（transform feedback），每一帧、每个人、整份顶点都算，画省面的那一级也一样；每个不为零的表情键再加一整遍。所以光靠自动减面省不下来，顶点得真少。
-- **人物网格导入时打包**（`client/import/person.gd` → `pack_person.gd`，摊开在 `person_pack.gd`）：一份台上用的（只留远看要的顶点），一份近看的（主角才有，头在屏幕上高过一百像素才摊开，`figure3d.gd` 的 `sharpen`）。没用上的表情键、切线去掉，整块压成 zstd。十九个人在安装包里从 100 MB 变成 31 MB。
+- **人物网格导入时打包**（`client/import/person.gd` → `pack_person.gd`，摊开在 `person_pack.gd`）：一份台上用的（只留远看要的顶点），一份近看的（主角才有，头在屏幕上高过一百像素才摊开，`figure3d.gd` 的 `sharpen`）。没用上的表情键、切线去掉，整块压成 zstd。十九个人在安装包里从 100 MB 变成 31 MB。zstd 压到 19 级（`project.godot` 的 `compression/formats/zstd/compression_level`，12-24 起）：只慢在导入那一回，解开一样快，比默认的 3 级再小一成八。改这个数以后要删掉 `.godot/imported` 里的人物重新导入。
 - **新添的人物 `.glb` 要在 `.glb.import` 里写 `import_script/path="res://import/person.gd"`**，照抄旁边那几个就行。漏了也能跑，只是又大又慢。
 - **嘴里那张网格**（口腔、牙，十几个表情键）离得远、嘴又闭着的时候不画。
 - **自动减面**：导入时每张网格都带几级省面的，`Stage3D.lod_px()` 管什么时候换：轮廓最多挪几个像素（电脑 2，手机 6；相机从 10 米挪到 6.5 米以后，手机上原来的 4 省得不够，早市回到了 47 万面）。放大了比，人和景都看不出来。脸上的零件另加 `lod_bias`，不跟着省。

@@ -210,7 +210,7 @@ function walkGo(d: nkruntime.MatchDispatcher, state: LifelineMatch, role: Role, 
   }
   if (!to) { sendError(d, sender, "没有这个地方"); return; }
   var err = walkTravel(state, role, to, WALK_ENTER);
-  if (err) sendError(d, sender, err);
+  if (err) sendError(d, sender, go === "mate" ? "TA 那儿你进不去，喊一声吧" : err);
   // 走之前路上发出去的 MOVE 还会陆续到：那是老地方的横坐标，不能拿来挪这边的人（同 EXIT）
   var xs = Number(body.seq) || 0;
   if (xs > (state.moveSeq[role] || 0)) state.moveSeq[role] = xs;

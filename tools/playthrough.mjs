@@ -562,7 +562,8 @@ function playLife(seed) {
         if (!P.walks) { P.walks = true; msgs.push(R.msg(P.presence, OP.WALK, { ready: true })); }
         if (wk.led === r) { P.plan = null; P.did = "牵着走"; continue; }
         const key = s.turn + ":" + w.slot;
-        if (!wk.lead && P.held1 !== key && !G("walkRefuse")(R.state)) { P.held1 = key; if (rand() < HOLD) { msgs.push(R.msg(P.presence, OP.WALK, { hold: true })); P.wait = 3; continue; } }
+        if (!wk.lead && P.held1 !== key && !msgs.length && !G("walkRefuse")(R.state)) { // msgs 空着：TA 这一拍没动，别伸手扑个空
+          P.held1 = key; if (rand() < HOLD) { msgs.push(R.msg(P.presence, OP.WALK, { hold: true })); P.wait = 3; continue; } }
       }
       if (P.wait > 0) { P.wait--; continue; }
       if (!P.plan) {
@@ -577,7 +578,10 @@ function playLife(seed) {
         const rt = route(s, r, a.x, a.y, target[0], target[1]);
         // 一个人赶路：TA 跟前（点牌子）、该去的地方（班上、主线、提示、床）在界面上点得到，点一下就到；自己溜达着找事做的照样走着去
         if (OP.WALK && rt && rt.exit && !plan.went && !G("walkView")(R.state).lead && ["duty", "story", "hint", "sleep", "together"].includes(plan.why)) {
-          const zone = plan.why === "together" ? "mate" : plan.walkTo && plan.linger ? "zone:" + plan.scene : plan.walkTo ? "scene:" + plan.scene : plan.spot.id;
+          // 点 TA 的牌子：认识了、TA 那儿进得去才点（TA 在自己家里，我没钥匙的进不去），不然直接去要做事的地方
+          const b = w.actors[r === "qing" ? "mei" : "qing"];
+          const reach = plan.why === "together" && s.persons[r].flags.includes("p_known") && b && route(s, r, a.x, a.y, b.x, b.y);
+          const zone = reach ? "mate" : plan.walkTo && plan.linger ? "zone:" + plan.scene : plan.walkTo ? "scene:" + plan.scene : plan.spot.id;
           plan.went = true;
           msgs.push(R.msg(P.presence, OP.WALK, { go: zone, seq: P.moveSeq }));
           P.wait = 3;

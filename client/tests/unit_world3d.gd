@@ -335,13 +335,13 @@ func _initialize() -> void:
 	# 移轴：对准人身上，不是对准墙头（地面在屏幕下半截，焦线在地面往上一点）
 	# 视线余量：往哪边走哪边多留；对门在跟前取当中；越离越远时从当中滑回来，不跳
 	var View := load("res://scripts/world/world_view.gd")
-	check(View.ahead_of(0.0, INF, 960.0) == 0.0, "没走过还没有方向，人该在正中")
-	check(View.ahead_of(1.0, INF, 960.0) > 60.0 and View.ahead_of(-1.0, INF, 960.0) < -60.0, "往哪边走，镜头该往哪边让")
-	check(View.ahead_of(1.0, INF, 960.0) < 960.0 / 6.0, "让过了三分线")
-	check(is_equal_approx(View.ahead_of(0.0, 120.0, 960.0), 60.0), "两个人在一起，镜头该对着当中")
-	var last: float = View.ahead_of(-1.0, 200.0, 960.0)
-	for g in range(200, 420, 4):
-		var now: float = View.ahead_of(-1.0, float(g), 960.0)
+	check(View.ahead_of(0.0, INF, 960.0, 970.0) == 0.0, "没走过还没有方向，人该在正中")
+	check(View.ahead_of(1.0, INF, 960.0, 970.0) > 60.0 and View.ahead_of(-1.0, INF, 960.0, 970.0) < -60.0, "往哪边走，镜头该往哪边让")
+	check(View.ahead_of(1.0, INF, 960.0, 970.0) < 960.0 / 6.0, "让过了三分线")
+	check(is_equal_approx(View.ahead_of(0.0, 120.0, 960.0, 970.0), 60.0), "两个人在一起，镜头该对着当中")
+	var last: float = View.ahead_of(-1.0, 200.0, 960.0, 970.0)
+	for g in range(200, 1000, 4):
+		var now: float = View.ahead_of(-1.0, float(g), 960.0, 970.0)
 		check(absf(now - last) < 20.0, "对门走远时镜头跳了：隔 %d 像素" % g)
 		last = now
 	# 墙缝不摆在画面当中：往人站的那间屋里挪，人还在画面里；离得远的、没有墙缝的不挪
@@ -354,12 +354,26 @@ func _initialize() -> void:
 	# 天边没有楼的那几张，名字得是真有的图
 	for id: String in Stage3D.WILD:
 		check(Stage3D.BUILDERS.has(id), "WILD 里写了一张没有的图：%s" % id)
-	# 推近：走着是整幅；站定一会儿才推；挨着的两个人都站定才推到双人那么近；牵着走一直是双人景
-	check(View.push_for(100.0, false, 0.0, 9.0) == 1.0 and View.push_for(INF, false, 0.5, 0.0) == 1.0, "还在走，镜头就推近了")
-	check(View.push_for(100.0, false, 9.0, 9.0) == View.PUSH_PAIR and View.push_for(INF, false, 9.0, 0.0) == View.PUSH_ALONE, "站定了没推近")
-	check(View.push_for(100.0, false, 9.0, 0.0) == 1.0, "对门还在走，就推近了")
+	# 远近：走着就看得清脸，跑起来退一点，挨着站定再近一点，歇久了退开看风景
+	const W := 970.0
+	check(View.push_for(INF, W, false, 0.0, 0.0, 165.0) == View.PUSH_WALK and View.push_for(100.0, W, false, 9.0, 0.0) == View.PUSH_WALK, "平常不是平常那么近")
+	check(View.push_for(INF, W, false, 0.0, 0.0, 330.0) == View.PUSH_RUN, "跑起来镜头没退")
+	check(View.push_for(100.0, W, false, 9.0, 9.0) == View.PUSH_PAIR, "挨着站定了没推近")
+	check(View.push_for(60.0, W, true, 0.0, 0.0) == View.PUSH_HAND, "牵着走不是双人景")
+	check(View.push_for(INF, W, false, 20.0, 0.0) == View.PUSH_REST and View.push_for(100.0, W, false, 20.0, 3.0) != View.PUSH_REST, "歇久了没退开，或者对门还动着就退开了")
 	check(View.still_for(5.0, 0.2, 0.02) == 5.0 and View.still_for(5.0, 0.5, 0.02) == 0.0 and View.still_for(1.0, 0.0, 0.5) == 1.5, "挪一小步镜头就退，或者走远了还不退")
-	check(View.push_for(60.0, true, 0.0, 0.0) == View.PUSH_HAND, "牵着走不是双人景")
+	# 两个人都框住：隔开几步，两边的人外头还留着空；再远慢慢松开，中间不许跳
+	var was: float = View.push_for(0.0, W, false, 0.0, 0.0)
+	for g in range(5, 1200, 5):
+		var p: float = View.push_for(g, W, false, 0.0, 0.0)
+		check(absf(p - was) < 0.03, "对门走远时镜头一下退（进）太多：隔 %d 像素 %.2f → %.2f" % [g, was, p])
+		was = p
+		if g <= 500:
+			for dir: float in [-1.0, 0.0, 1.0]:
+				var mid: float = View.ahead_of(dir, g, W / p, W)
+				check(absf(0.0 - mid) < W / p * 0.5 - 70.0 and absf(g - mid) < W / p * 0.5 - 70.0, "隔 %d 像素，有一个人贴着画面边了" % g)
+	check(View.push_for(1100.0, W, false, 0.0, 0.0) == View.PUSH_WALK, "对门走远了，镜头还没还给我")
+	check(is_equal_approx(Stage3D.WHOLE_MID, (View.VIEW_3D * 0.5 - View.FOOT_ROOM_3D) / 100.0), "WHOLE_MID 和 world_view 的取景对不上")
 	var fl := Stage3D.focus_line(760.0, 610.0, 680.0)
 	var ground_on_screen := (760.0 - 610.0) / 680.0 + 0.5
 	check(fl > 0.5 and fl < ground_on_screen and ground_on_screen - fl < 0.2, "移轴焦线 %.2f 没落在人身上（地面 %.2f）" % [fl, ground_on_screen])

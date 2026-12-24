@@ -1423,6 +1423,13 @@ func show_boughs(on: bool) -> void:
 		n.visible = on
 
 
+## 镜头往前走，这几枝跟着往前让、小一圈：在画面里还是压在顶上那一成，不会走到镜头后头去。
+## eye 相机这会儿在哪，whole 整幅的时候该在哪，near 近了几倍
+func ride_boughs(eye: Vector3, whole: Vector3, near: float) -> void:
+	for n: Node3D in _front_boughs:
+		n.transform = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE / near), eye - whole / near)
+
+
 func boughs(id: String) -> void:
 	for x: float in BOUGHS.get(id, []):
 		bough(absf(x), signf(x))

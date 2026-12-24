@@ -34,12 +34,11 @@ func _ahead(f: Node3D) -> float:
 	return (f._rel(f.j.head) * Vector3(0, 0.05, 0)).z - sh.z
 
 
-## 眼睛透过刘海（shaders/3d/anime_over.gdshaderinc）：头发自己记号、皮肤和眼白和衣服盖掉，睁眼透、闭眼和笑眯了不透。
-## 反过来让眼白记号是不行的：不透明的东西由近到远画，头发先挡住，一个号都记不上（12-24 才发现从来没透过）
+## 眼睛透过刘海（shaders/3d/anime_over.gdshaderinc）：头发柔边那一遍记号，睁眼透、闭眼和笑眯了不透。
+## 那一遍在所有实的东西画完以后，照着深度画，记上号的正好是「最前头是头发」的地方。实的料子一个都不许记（unit_shaders 看着）
 func _through(f: Node3D, parts: Dictionary, who: String) -> void:
-	for k: String in ["head", "skin", "white", "cloth"]:
-		_need("compare_always, 1;" in (parts[k].material_override as ShaderMaterial).shader.code, "%s 的 %s 没把头发记的号盖掉" % [who, k])
-	_need("compare_always, 7;" in (parts.hair.material_override as ShaderMaterial).shader.code, who + " 的头发没记号")
+	var soft := (parts.hair.material_override as ShaderMaterial).next_pass as ShaderMaterial
+	_need(soft != null and "stencil_mode write, compare_always, 7;" in soft.shader.code, who + " 的头发没记号")
 	for k: String in ["white", "iris"]:
 		var over := (parts[k].material_override as ShaderMaterial).next_pass as ShaderMaterial
 		_need("compare_equal, 7;" in over.shader.code, "%s 的 %s 不照头发的号透" % [who, k])

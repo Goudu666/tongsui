@@ -185,7 +185,7 @@
   options:
     - { id: say, text: 说「那回我该去的」, tags: [ gentle ], effects: { self: { mood: -3 }, bond: { close: 7 } } }
     - { id: gloves, text: 把手套洗净了还回去, tags: [ patient ], effects: { self: { mood: -5 }, bond: { close: 3 } } }
-    - { id: leave, text: 放下东西就走, tags: [ solitude ], effects: { self: { mood: -9 } } }
+    - { id: leave, text: 放下东西就走, tags: [ solitude ], effects: { bond: { close: -2 }, self: { mood: -9 } } }
 
 - id: dq_thanks_same
   kind: solo

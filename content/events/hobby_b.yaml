@@ -503,6 +503,7 @@
       text: 打个喷嚏再说
       tags: [solitude]
       effects: { self: { mood: 3 } }
+    - { id: unlike, text: 说「一点儿也不像」, tags: [ competitive ], effects: { self: { mood: 4 }, bond: { close: -4 } } }
   resonance:
     sneeze:
       text: 两个人一块儿打了个喷嚏。画上那条胳膊拐到了纸外头，谁看了都说像。
@@ -515,6 +516,7 @@
       text: 两张画摆在台阶上一比，都把对方画得比自己高半头。谁也不肯改。
       memory: 两张画像
       bond: { sync: 2, close: 2 }
+    unlike: { text: 都说不像。拿到楼下去问，大爷头也没抬：「这不就你俩吗。」, memory: 这不就你俩, bond: { sync: 2, close: 6 } }
   dissonance:
     text: 挂历纸上的人歪着脑袋，鼻子底下多了一道。坐着的那个拿过去，折了两折揣进兜里。
     bond: { close: 0 }

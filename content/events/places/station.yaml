@@ -71,10 +71,12 @@
     - { id: lift, text: "搭把手，把行李都举上去", tags: [ responsible ], effects: { self: { body: 0.2, mood: 4, energy: -4 } } }
     - { id: tell, text: "隔着窗户嘱咐", tags: [ gentle ], effects: { self: { mood: 3 } } }
     - { id: still, text: "站在原地，不往前挤", tags: [ patient ], effects: { self: { mood: 2 } } }
+    - { id: own, text: 只顾自家孩子, tags: [ solitude ], effects: { self: { energy: 3 }, bond: { close: -3 } } }
   resonance:
     lift: { text: "箱子和编织袋挤在一个架子上。车一动，编织袋靠住了箱子。", memory: 一个行李架, bond: { sync: 4, close: 5 } }
     tell: { text: "两边嘱咐的是一样的话。里头两个孩子对着脸，一块儿点头。", memory: 一样的嘱咐, bond: { sync: 5, close: 4 } }
     still: { text: "车走远了，两个人还站着。一个说风大，一个也说风大。", memory: 风大, bond: { sync: 5, close: 5 } }
+    own: { text: 各喊各的孩子。里头那两个早挤到了一个窗户跟前。, memory: 一个窗户跟前, bond: { sync: 2, close: 5 } }
   dissonance: { text: "一个追着车走了几步，一个早转过身去了，在擦眼镜。", bond: { close: 1 } }
 
 - id: pl_sn_queue

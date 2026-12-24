@@ -57,6 +57,7 @@
       text: 下着下着聊别的
       tags: [patient]
       effects: { self: { mood: 10 } }
+    - { id: push, text: 把棋一推，不下了, tags: [ competitive ], effects: { self: { mood: 3 }, bond: { close: -4 } } }
   resonance:
     yield:
       text: 你们都让，让到最后，棋盘上就剩俩老将对着脸。看棋的急得直跺脚。
@@ -70,6 +71,7 @@
       text: 一盘棋下了一下午，棋子没动几个。说的全是六十年前的事。
       memory: 一下午
       bond: { sync: 3, close: 3 }
+    push: { text: 一块儿推的。棋子滚了一地，猫着腰找那个「炮」，找到天黑。, memory: 找那个炮, bond: { sync: 2, close: 6 } }
   dissonance:
     text: 这盘棋，看棋的一个也没看懂。收棋盘的时候，两个人都说是对方赢了。
     bond: { close: 0 }
@@ -96,6 +98,7 @@
       text: 在岸上叫好
       tags: [gentle]
       effects: { self: { mood: 5 }, other: { mood: 5 } }
+    - { id: frail, text: 说「就你这身子骨」, tags: [ competitive ], effects: { self: { mood: 4 }, bond: { close: -4 } } }
   resonance:
     cheer:
       text: 嗓子喊哑了。水里有个老爷子冲上头喊：「别光喊，下来！」你俩一齐往后退了一步。
@@ -108,6 +111,7 @@
       text: 数到第九个，你们想起小时候在这儿看过的那拨老爷子。现在往下跳的，是同岁的人了。
       memory: 同岁的人
       bond: { sync: 3, close: 3 }
+    frail: { text: 都说对方。说完，一块儿打了个喷嚏。, memory: 一块儿的喷嚏, bond: { sync: 2, close: 6 } }
   dissonance:
     text: 上了岸的老爷子裹着大衣问：「你俩是一块儿来的？」两个人一齐点头。
     bond: { close: 1 }

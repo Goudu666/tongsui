@@ -50,6 +50,7 @@
       text: 站后排张张嘴
       tags: [patient]
       effects: { self: { mood: 4 } }
+    - { id: tune, text: 说「你跑调，别去了」, tags: [ competitive ], effects: { self: { mood: 5 }, bond: { close: -5 } } }
   resonance:
     sing:
       text: 你们一开口，调起高了。指挥没停，全队跟着往上够。
@@ -59,6 +60,7 @@
       text: 两个人站在最后一排，都只张嘴不出声，被对方看出来了。
       memory: 只张嘴
       bond: { sync: 2, close: 1 }
+    tune: { text: 「你跑调。」「你也跑调。」指挥说：「正好，就缺俩跑调的。」, memory: 缺俩跑调的, bond: { sync: 2, close: 7 } }
   dissonance:
     text: 一个唱得最响，一个在后排对口型。散了以后，两个人都夸对方唱得好。
     bond: { close: 0 }
@@ -223,6 +225,7 @@
       text: 跟他讲讲理
       tags: [competitive]
       effects: { self: { charm: 1 } }
+    - { id: legs, text: 说「TA 腿不行，不坐了」, tags: [ responsible ], effects: { self: { energy: 5 }, bond: { close: -5 } } }
   resonance:
     wear:
       text: 两件橘红的救生衣，一人一件。船蹬到湖心，谁也没舍得脱。
@@ -232,6 +235,7 @@
       text: 两个人一人一句，把租船的讲笑了。救生衣还是穿上了。
       memory: 讲笑了
       bond: { sync: 2, close: 1 }
+    legs: { text: 都指着对方的腿。租船的把两只拐棍接过去：「都行，都上。」, memory: 都行都上, bond: { sync: 2, close: 7 } }
   dissonance:
     text: 一个穿上了，一个还在讲理。船在岸边等了一刻钟。
     bond: { close: 0 }

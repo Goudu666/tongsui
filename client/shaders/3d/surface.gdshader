@@ -364,7 +364,7 @@ void fragment() {
 	float air = haze_at(wpos);  // 玻璃的底色是黑的，靠 emission 上色
 	col = mix(col, HAZE, air * (pattern == 8 ? 0.0 : 1.0));
 	emission = mix(emission, HAZE * step(0.001, dot(emission, emission)), air * (1.0 - g_night) * 0.8);
-	ALBEDO = col * (1.0 - step(0.5, emit) * step(0.4, g_night));
+	ALBEDO = grouped(col, wpos) * (1.0 - step(0.5, emit) * step(0.4, g_night));
 	ROUGHNESS = 1.0;
 	EMISSION = emission + emit_col * min(emit, 1.0) * smoothstep(0.25, 0.55, g_night);
 	dot_px = VIEWPORT_SIZE.y / 1080.0 * 5.0;

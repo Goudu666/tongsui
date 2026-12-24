@@ -4,6 +4,7 @@ extends SceneTree
 ## 影子替我选了就不演了；讣告那一页多一句；我不在了，TA 独自过的那件写成字幕。老服务器不带 drama，照旧直接弹卡。
 
 const DramaUi := preload("res://scripts/ui/drama_ui.gd")
+const Keepsake := preload("res://scripts/ui/keepsake.gd")
 const AfterMe := preload("res://scripts/ui/after_me.gd")
 
 var fails := 0
@@ -18,6 +19,28 @@ func check(ok: bool, what: String) -> void:
 
 func _init() -> void:
 	_run()
+
+
+func _keepsakes() -> void:
+	var pens: Array = (Keepsake.Pen as Script).get_script_method_list().map(func(x): return x.name)
+	var recall: Dictionary = main.content.drama.recall
+	for name: String in recall:
+		if name in ["kept", "kept_note", "slip"] or name.begins_with("left_"):
+			for o in recall[name]["as"]:
+				var text := str(recall[name]["as"][o])
+				check(pens.has("_" + Keepsake.kind_of(text)), "手绢上画得出：" + text)
+	main.drama.play("ls_morning", "after", [{"t": "你把手绢一层一层打开。"}, {"t": "一张糖纸，压得平平的。"}, {"t": "底下压着一张纸条。"}, {"t": "「我找的是你家的。」", "v": "qing"}], ["qing"], Callable())
+	var seen := [main.drama._sake]
+	for i in 3:
+		main.drama._next()
+		seen.append(main.drama._sake)
+	check(seen == ["", "wrapper", "note", ""], "说到哪一样摆哪一样：" + str(seen))
+	main.drama.stop()
+	main.modal.visible = false
+	main.drama.play("s1_door", "after", [{"t": "一张糖纸，压得平平的。"}], ["qing"], Callable())
+	check(main.drama._sake == "", "别的戏里没有手绢")
+	main.drama.stop()
+	main.modal.visible = false
 
 
 func snapshot() -> Dictionary:
@@ -159,6 +182,9 @@ func _run() -> void:
 
 	# TA 不在了，头一个早上：选完照旧等 TA，等不来，说一句，再接着演
 	await _vain()
+
+	# 手绢包：说到哪一样就摆哪一样，信念起来、演别的就收走；内容里写得出的，都得画得出
+	_keepsakes()
 
 	# 换了一页，戏跟着收
 	main.cards.on_event_started(event([{"t": "头一句"}]))

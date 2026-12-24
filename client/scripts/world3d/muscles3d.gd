@@ -31,6 +31,10 @@ const SMALL := ["mouthDimpleLeft", "mouthDimpleRight", "mouthPressLeft", "mouthP
 ## 一个键在一张网格上挪不到这么多（米），这张网格就不写它。远了头不到一百来像素高，一个像素两三毫米
 const FAR_LEAST := 0.0018
 const NEAR_LEAST := 0.0002
+## 手机上街坊的脸再宽一点：挪不到一个像素多一丝的不写（多半是眯眼，下眼皮就动那么一像素）。一位街坊省一两千个点
+const FOLK_LEAST := 0.0037
+## 会把两片嘴唇分开的键（日漫脸）
+const PARTS := ["jawOpen", "mouthTri", "mouthFunnel", "mouthPucker", "mouthGrin"]
 const STEP_FAR := 0.028    ## 远处隔多久动一回脸（秒）
 const HALF_IPD := 0.031    ## 半个瞳距（米）：看近处的东西两只眼往中间转，不会平行望远
 const FAR := 1.6           ## 平视时看多远（米）；低头看手里的东西只有半米不到
@@ -72,6 +76,7 @@ var perk := 0.0            ## 笑开时眉梢多抬几分：老了眉梢往下�
 var loud := 1.0            ## 离得远，表情往大里演几倍（motion3d.gd 按头在屏幕上多高给）：街上头只有六七十像素，照近处的分寸笑，看着就是没笑
 var hoist := 0.0           ## 张嘴笑时嘴角多提几分：小满的嘴宽，嘴角不提就是一个方口子
 var fine := true           ## 离得近，细的也写；远了只留看得见的（一个键显卡要多算一遍整张脸）
+var far_least := FAR_LEAST ## 离得远的时候，挪不到这么多（米）的键不写
 var _was_fine := true
 var _owed := 0.0            ## 攒着还没走的时间
 var _lean := 0.0           ## 哪边脸劲儿大：正 = 左
@@ -230,7 +235,7 @@ func step(delta: float, p: Dictionary, look: Vector2, blink: float, puff := 0.0)
 		_write(look.clamp(-Vector2.ONE, Vector2.ONE), clampf(blink, 0.0, 1.0), puff)
 	# 显卡是一个不为零的键算一遍整张网格：小到看不出来的一律当零，没怎么变的不重写。
 	# 同一个键在脸上挪一厘米，在眼白上只挪一丝，所以挪没挪得出来是一张网格一张网格地看
-	var least := NEAR_LEAST if fine else FAR_LEAST
+	var least := NEAR_LEAST if fine else far_least
 	if fine != _was_fine:
 		_was_fine = fine
 		_sent.clear()
@@ -261,15 +266,15 @@ func _veil() -> void:
 		m.set_shader_parameter("shut", v)
 
 
-## 台上隔着老远，嘴又闭着：口腔、牙那张网格整个不画（十几个形态键，光它就占一张脸的两成）
+## 台上隔着老远，嘴又闭着：口腔、牙那张网格整个不画（十几个形态键，光它就占一张脸的两成）。
+## 只看会张嘴的那几个键：抿着嘴笑、撇嘴的时候两片嘴唇合着，里头一个像素也露不出来
 func _inside() -> void:
+	var open := fine
+	for n: String in PARTS:
+		open = open or float(_sent.get(n, 0.0)) > 0.0
 	for q: Array in shapes:
-		var mi := q[0] as MeshInstance3D
-		if is_instance_valid(mi) and mi.name == &"mouth":
-			var open := fine
-			for n: String in q[1]:
-				open = open or float(_sent.get(n, 0.0)) > 0.08
-			mi.visible = open
+		if is_instance_valid(q[0]) and q[0].name == &"mouth":
+			(q[0] as MeshInstance3D).visible = open
 
 
 ## 网格换过了（figure3d.gd 的 sharpen）：每个键都重写一遍

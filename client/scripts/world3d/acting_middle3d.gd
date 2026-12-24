@@ -24,9 +24,9 @@ func _plays(key: String) -> Array:
 ## 小满：两脚一般宽地站着，腰杆是直的，肚子微微往前；近处那只手垂着（出门拎着包），另一只手揣兜里
 func _qing_slouch() -> Dictionary:
 	return {
-		"hips": Vector3(-0.08, 0.06, 0.04), "spine": Vector3(-0.09, -0.02, -0.04), "chest": Vector3(0.02, -0.08, -0.03), "neck": Vector3(0.02, -0.08, 0.0), "head": Vector3(0.00, -0.12, 0.0),
-		"x": 0.008, "z": 0.036, "ft_r": [1.25, 0.0, 0.020, 0.0, 0.36], "ft_l": [0.95, 0.0, -0.010, 0.0, 0.28],
-		"cl_l": Vector3(0, -0.02, 0.06), "cl_r": Vector3(0, -0.02, 0.0), "arm_l": _pocket(), "arm_r": {"sh": Vector3(0.04, 0.10, 0.22), "el": Vector3(-0.16, 0, -0.05), "hand": Vector3(-0.10, -0.25, -0.05), "grip": "hold"},
+		"hips": Vector3(-0.08, 0.06, 0.10), "spine": Vector3(-0.08, -0.02, -0.09), "chest": Vector3(0.02, -0.08, -0.07), "neck": Vector3(0.02, -0.08, 0.02), "head": Vector3(0.00, -0.12, 0.05),
+		"x": 0.020, "z": 0.046, "ft_r": [1.15, 0.0, -0.010, 0.0, 0.34], "ft_l": [1.25, 0.0, 0.040, 0.0, 0.42],
+		"cl_l": Vector3(0, -0.02, 0.06), "cl_r": Vector3(0, -0.02, 0.0), "arm_l": _pocket(), "arm_r": {"sh": Vector3(0.04, 0.10, 0.25), "el": Vector3(-0.18, 0, -0.05), "hand": Vector3(-0.10, -0.25, -0.05), "grip": "hold"},
 		"face": {"smile": 0.38, "brow_up": 0.15}, "look": Vector2(-0.22, 0.04)}
 
 

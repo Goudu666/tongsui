@@ -10,6 +10,7 @@ extends RefCounted
 const LAG := {"look": -0.09, "face": -0.03, "head": 0.03, "neck": 0.02, "hips": 0.0, "feet": 0.0, "spine": 0.03, "chest": 0.06, "cl": 0.07, "arm": 0.08, "grip": 0.10, "wrist": 0.15}
 const SACCADE := 0.26      ## 眼珠是一下扫过去的：头要转八成秒，它也只用这么久（扫视，saccade）
 const CREEP := 0.07        ## 到位以后还剩这么一成不到，用一秒多慢慢送完
+const DRIFT := 0.11        ## 到位以后脊柱和头顺着原来的方向再多走这么一截
 const FACE := ["smile", "open", "happy", "brow_up", "brow_knit", "wide", "squint", "round", "blink", "flush", "smirk", "puff", "ache", "press", "shake", "wink"]
 const MID := ["hips", "spine", "chest", "neck", "head"]
 
@@ -48,6 +49,7 @@ var resting := true        ## 待机这一轮还稳稳站着，小动作没开�
 var _slip := 0.0           ## 待机的钟停过多久
 var _was_t := 0.0
 var _keys: Dictionary = {}
+var _ways: Dictionary = {}  ## 哪只手从哪个姿势到哪个，要给多久
 
 const Faces := preload("res://scripts/world3d/faces3d.gd")
 const Fidgets := preload("res://scripts/world3d/fidgets3d.gd")
@@ -107,7 +109,7 @@ func _idle(p: Dictionary, t: float, dir: int) -> void:
 
 ## 站着的人从来没停过：重心在脚底下慢慢漂，胸往回找，头再晚一点；喘气看得出胸口和肩膀起落。
 ## 两个慢的正弦叠着，拍子对不齐，看不出在循环；两个人的拍子差一成多，站一块儿也不会一起晃
-const SWAY := {"childhood": [0.0135, 1.60, 0.040], "teen": [0.0140, 1.24, 0.036], "young": [0.0140, 1.10, 0.034], "middle": [0.0130, 0.98, 0.034], "old": [0.0115, 0.84, 0.030]}   ## [漂多远（身高的几分之几）, 多快, 喘气多深]
+const SWAY := {"childhood": [0.0135, 1.60, 0.040], "teen": [0.0140, 1.24, 0.036], "young": [0.0140, 1.10, 0.036], "middle": [0.0145, 0.98, 0.044], "old": [0.0135, 0.80, 0.050]}   ## [漂多远（身高的几分之几）, 多快, 喘气多深]
 
 func _sway(p: Dictionary, dir: int) -> void:
 	var k: Array = SWAY[f.stage]
@@ -164,12 +166,14 @@ func _pick_spot(i: float) -> Vector2:
 ## 照一张时间表摆到第 t 秒
 func perform(p: Dictionary, play_: Array, t: float, dir: int) -> void:
 	var used: Array = []
+	var from: Array = []
 	for row: Array in play_:
 		# 更早的姿势早就走完了，从最近还没走完的那一个接着算
 		if row[0] <= t + 0.1 and t - float(row[0]) - float(row[1]) > 2.6:
+			from = used.slice(-1)      # 前一个给身子留着：脊柱是从它那儿飘过来的，扔了就少飘的那一截
 			used.clear()
-		used.append([row[0], row[1], _key(row[2]), row[3]])
-	_mid(p, used, t, dir)
+		used.append([row[0], row[1], _key(row[2]), row[3], row[2]])
+	_mid(p, from + used, t, dir)
 	_feet(p, used, t, dir)
 	for n: String in ["l", "r"]:
 		_arm(p, used, t, dir, n)
@@ -197,11 +201,27 @@ static func _ease(kind: String, since: float, dur: float) -> float:
 	return u * (1.0 - CREEP) + CREEP * (1.0 - exp(-maxf(0.0, since - dur * 0.6) / 0.8))
 
 
+## 活的停顿（moving hold）：身子到了位，顺着刚才那股劲再飘一截，两三秒才飘完。飘的是脊柱和头，脚踩着、手搭着的地方不飘
+static func _glide(kind: String, since: float, dur: float) -> float:
+	return _ease(kind, since, dur) + DRIFT * (1.0 - exp(-maxf(0.0, since - dur * 0.7) / 1.5))
+
+
+## 胳膊的走法。身子可以一上来就冲（back、snap 起头就是最快），胳膊是一长串，得先跟着动起来再甩开、再收住：
+## 照身子那样走，手梢头一格就跑到每秒八九米，看着是闪过去的
+static func _swing(kind: String, since: float, dur: float) -> float:
+	if since <= 0.0 or not kind in ["back", "snap"]:
+		return _ease(kind, since, dur)
+	dur = maxf(dur, 0.22)
+	var u := clampf(since / dur, 0.0, 1.0)
+	u = smoothstep(0.0, 0.72, u) * 1.09 - 0.09 * smoothstep(0.66, 1.0, u) if kind == "back" else smoothstep(0.0, 0.80, u)
+	return u * (1.0 - CREEP) + CREEP * (1.0 - exp(-maxf(0.0, since - dur * 0.6) / 0.8))
+
+
 ## 一处的数，从头到尾一个姿势接一个姿势地走过去。late：比胯晚多少
-func _run(used: Array, t: float, late: float, get_: Callable) -> Variant:
+func _run(used: Array, t: float, late: float, get_: Callable, by := _ease) -> Variant:
 	var v: Variant = get_.call(used[0][2])
 	for i in range(1, used.size()):
-		var e := _ease(used[i][3], t - late - float(used[i][0]), used[i][1])
+		var e: float = by.call(used[i][3], t - late - float(used[i][0]), used[i][1])
 		if e == 0.0:
 			break
 		v = v + (get_.call(used[i][2]) - v) * e
@@ -210,7 +230,7 @@ func _run(used: Array, t: float, late: float, get_: Callable) -> Variant:
 
 func _mid(p: Dictionary, used: Array, t: float, dir: int) -> void:
 	for k: String in MID:
-		var v: Vector3 = _run(used, t, LAG[k], func(q: Dictionary) -> Vector3: return q.get(k, Vector3.ZERO))
+		var v: Vector3 = _run(used, t, LAG[k], func(q: Dictionary) -> Vector3: return q.get(k, Vector3.ZERO), _glide)
 		f._add(p, k, Vector3(v.x, v.y * dir, v.z * dir))
 	p.x = float(p.get("x", 0.0)) + dir * f.height * float(_run(used, t, 0.0, func(q: Dictionary) -> float: return q.get("x", 0.0)))
 	p.z = float(p.get("z", 0.0)) + f.height * float(_run(used, t, 0.0, func(q: Dictionary) -> float: return q.get("z", 0.03)))
@@ -277,15 +297,42 @@ static func _side(n: String, dir: int) -> String:
 	return n if dir > 0 else ("r" if n == "l" else "l")
 
 
+## 手走得远就走得久（Fitts 定律的意思）：时间表上写的是身子多快到，胳膊要抡大半圈的那几下，照它走就太急
+func _by_reach(used: Array, a: String) -> Array:
+	if used.size() < 2:
+		return used
+	var out := [used[0]]
+	for i in range(1, used.size()):
+		var row: Array = used[i]
+		if row[3] != "in":
+			var way: String = used[i - 1][4] + ">" + row[4] + a
+			if not _ways.has(way):
+				_ways[way] = 0.10 + 0.15 * minf(_way(_arm_of(used[i - 1][2], a), _arm_of(row[2], a)), 2.4)
+			if _ways[way] > row[1]:
+				row = [row[0], _ways[way], row[2], row[3]]
+		out.append(row)
+	return out
+
+
+## 这只手从一个姿势到另一个要抡多远，折成弧度上下的一个数
+func _way(was: Dictionary, to: Dictionary) -> float:
+	if was.has("at") != to.has("at") or was.get("on", "") != to.get("on", ""):
+		return 2.0
+	if to.has("at"):
+		return (was.at as Vector3).distance_to(to.at) * (1.0 if to.on == "head" else 3.0 / f.height)
+	return (was.get("sh", HANG.sh) as Vector3).distance_to(to.get("sh", HANG.sh))
+
+
 func _arm(p: Dictionary, used: Array, t: float, dir: int, n: String) -> void:
 	var sg := 1.0 if n == "l" else -1.0
 	var a := _side(n, dir)
 	var late: float = LAG.arm
+	used = _by_reach(used, a)
 	var flip := Vector3(1, sg, sg)
 	for k: Array in [["sh_", "sh", late], ["el_", "el", late + 0.03], ["hand_", "hand", LAG.wrist]]:
-		var v: Vector3 = _run(used, t, k[2], func(q: Dictionary) -> Vector3: return _arm_of(q, a).get(k[1], HANG[k[1]]))
+		var v: Vector3 = _run(used, t, k[2], func(q: Dictionary) -> Vector3: return _arm_of(q, a).get(k[1], HANG[k[1]]), _swing)
 		p[k[0] + n] = v * flip
-	var cl: Vector3 = _run(used, t, LAG.cl, func(q: Dictionary) -> Vector3: return q.get("cl_" + a, Vector3.ZERO))
+	var cl: Vector3 = _run(used, t, LAG.cl, func(q: Dictionary) -> Vector3: return q.get("cl_" + a, Vector3.ZERO), _swing)
 	f._add(p, "cl_" + n, cl * flip)
 	# 要够东西的手：两头都是够，就在两点之间走一条弧；一头是垂着，就把够的劲慢慢加上、退掉
 	var now := {}
@@ -293,7 +340,7 @@ func _arm(p: Dictionary, used: Array, t: float, dir: int, n: String) -> void:
 	for i in used.size():
 		var arm: Dictionary = _arm_of(used[i][2], a)
 		var since := t - late - float(used[i][0])
-		var e := 1.0 if i == 0 else _ease(used[i][3], since, used[i][1])
+		var e := 1.0 if i == 0 else _swing(used[i][3], since, used[i][1])
 		if e == 0.0:
 			break
 		if not arm.has("at"):
@@ -306,7 +353,8 @@ func _arm(p: Dictionary, used: Array, t: float, dir: int, n: String) -> void:
 			var u := clampf(since / maxf(float(used[i][1]), 0.001), 0.0, 1.0)
 			var gap: float = (to.at as Vector3).distance_to(now.at)
 			for k: String in to:
-				now[k] = (now[k] as Vector3).lerp(to[k], e)
+				# 朝向要转着过去：直着插值，走到两头相反的正当中会一下翻个面，手腕跟着甩一鞭子
+				now[k] = (now[k] as Vector3).slerp(to[k], e) if k in ["fd", "pn", "pl"] else (now[k] as Vector3).lerp(to[k], e)
 			now.at += Vector3(sg * 0.6, 0.0, 0.8) * 4.0 * u * (1.0 - u) * minf(gap * 0.22, 0.09)
 		w = lerpf(w, 1.0, clampf(e, 0.0, 1.0))
 	if w > 0.001 and not now.is_empty():
@@ -369,7 +417,7 @@ func _live_wave(p: Dictionary, t: float, dir: int) -> void:
 	var sg := 1.0 if n == "l" else -1.0
 	if f.role == "mei":
 		# 前臂从肘上甩，手腕慢半拍；越甩越小
-		var on := smoothstep(0.24, 0.36, t) * (1.0 - 0.5 * smoothstep(0.7, 1.5, t))
+		var on := smoothstep(0.34, 0.58, t) * (1.0 - 0.5 * smoothstep(0.8, 1.6, t))
 		p["el_" + n] += Vector3(0, 0, sg * 0.34 * on * sin((t - 0.30) * 14.0))
 		p["hand_" + n] += Vector3(0, 0, -sg * 0.42 * on * sin((t - 0.30) * 14.0 - 1.0))
 		f._add(p, "head", Vector3(0, 0, 0.03 * dir * on * sin((t - 0.30) * 14.0 - 0.6)))

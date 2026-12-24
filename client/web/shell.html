@@ -163,6 +163,25 @@ h1 { margin: 0; font-size: 56px; font-weight: 400; letter-spacing: 0.4em; paddin
 	}
 }());
 		</script>
+		<script>
+// 锁帧（stage3d.gd 的 _lock 写 fps，0 是不锁）。引擎自己的 max_fps 在网页里是空转着等到点，一帧没少烧电；
+// 这儿让浏览器照常叫，没到点就不往里传，中间主线程真歇着。
+(function () {
+	const B = window.TongsuiBeat = { fps: 0 };
+	const raf = window.requestAnimationFrame.bind(window);
+	let due = 0, seen = -1, go = true;
+	window.requestAnimationFrame = (f) => raf(function beat(t) {
+		if (B.fps > 0 && t !== seen) {      // 同一帧里排着几个的，一起过、一起等
+			seen = t;
+			go = t >= due - 3;      // 差三毫秒以内就算到点：屏幕的节拍和要的帧数对不齐
+			const step = 1000 / B.fps;
+			if (go) due = t - due > step ? t + step : due + step;
+		}
+		if (B.fps > 0 && !go) return raf(beat);
+		f(t);
+	});
+}());
+		</script>
 		<script src="$GODOT_URL"></script>
 		<script>
 const GODOT_CONFIG = $GODOT_CONFIG;

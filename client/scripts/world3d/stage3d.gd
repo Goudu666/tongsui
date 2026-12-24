@@ -98,10 +98,14 @@ static var auto_off := false
 ## 稳帧（pace3d.gd）这会儿定的：锁帧第几挡（0 是快的那一挡）、画质第几级（0 最好）。也记在设置里，下回开机接着用
 static var gear := 0
 static var rung := 0
+static var smooth := false      ## 菜单里点了「更顺」：手机上一直画快挡那么多帧，不歇
+static var _idle := false    ## 这会儿歇着（rest3d.gd）
+static var _gears: Array = []   ## 这台手机的几挡；头一回问完记下来，后面歇一歇、换个挡都照它
 const VIDEO_CFG := "user://video.cfg"
-const TUNE := 2             ## 画质怎么分级改过就加一：以前量出来的不作数，重新量
+const TUNE := 3             ## 画质怎么分级改过就加一：以前量出来的不作数，重新量
 ## 画质一级一级怎么降：[少画多少像素, 减面阈值放大几倍, 影子贴图几成]。先省像素，人站得近，减面留到后头
 const RUNGS := [[1.0, 1.0, 1.0], [0.85, 1.0, 1.0], [0.72, 1.3, 0.5], [0.6, 1.6, 0.5]]
+const TALL := 1080.0        ## 手机上 3D 最多画这么多行：2K 屏、平板的点密得多，再细眼睛分不出，显卡却按点数算钱。字和界面照旧按屏幕的点画
 const Pace := preload("res://scripts/world3d/pace3d.gd")
 const Vistas := preload("res://scripts/world3d/vistas.gd")
 const Heat := preload("res://scripts/world3d/heat3d.gd")
@@ -145,6 +149,7 @@ var riding: Dictionary = {}     ## 正坐在车里、正钻胡同的（ui/lift_u
 var folk_figs: Dictionary = {}  ## 街坊、路人的 2D 节点 -> Figure
 var minute := 480.0
 var night := 0.0
+var _lit := Vector2(-99.0, 0.0)  ## 眼下的光是照几点、几成黑算的
 var season := "spring"
 var means := {}
 var weather := ""
@@ -153,6 +158,7 @@ var look := "childhood"
 var _umbrella: Umbrella
 var _ball: MeshInstance3D       ## 两人对踢的那个球
 var _render_scale := 1.0
+var _covers := {}               ## 谁正把街景整个盖着（nap）
 var _lamps: Array = []          ## [OmniLight3D, 在不在镜头附近]
 var _lamp_on := 0.0             ## 路灯这会儿亮几成（天黑、阴雨）
 ## 这一刻的光（剧情镜头用）：空着就照钟点来。能写的有 key 主光色、sun 太阳往哪走（Vector3）、rim [往哪照, 颜色, 多亮]、
@@ -186,7 +192,6 @@ func _init() -> void:
 	# 跟 3D 里的东西错开十几像素，一停下又弹回去
 	process_priority = 100
 	want_3d()  # 读一下设置
-	pace.gears = gears()
 	_take_pace()
 	_build_viewports()
 	_build_world()
@@ -249,7 +254,12 @@ func _fit() -> void:
 
 ## 是不是照手机的档位画。电脑上加 -- --phone 也算，好在电脑上看手机的画面、量手机的账
 static func phone() -> bool:
-	return OS.has_feature("mobile") or "--phone" in OS.get_cmdline_user_args()
+	return handheld() or "--phone" in OS.get_cmdline_user_args()
+
+
+## 真拿在手里的：安装包，还有手机浏览器里开的网页版（引擎管那个叫 web_android、web_ios，不算 mobile）
+static func handheld() -> bool:
+	return OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios")
 
 
 static func lod_px() -> float:
@@ -260,7 +270,10 @@ func _resize() -> void:
 	var px: Vector2 = Vector2(get_tree().root.size) if is_inside_tree() else Vector2(1920, 1080)
 	if px.x < 16.0:
 		px = Vector2(1920, 1080)
-	var size := Vector2i((px * _render_scale).round())
+	var k := _render_scale
+	if phone():
+		k = minf(k, TALL * float(RUNGS[rung][0]) / px.y)
+	var size := Vector2i((px * k).round())
 	vp.size = size
 	soft_vp.size = Vector2i(maxi(4, size.x / 4), maxi(4, size.y / 4))
 	Look.size_glow(glow_vp, size)
@@ -360,8 +373,9 @@ static func _load_mode() -> void:
 	var cf := ConfigFile.new()
 	if cf.load(VIDEO_CFG) == OK:
 		mode = str(cf.get_value("video", "mode", "auto"))
+		smooth = bool(cf.get_value("video", "smooth", false))
 		if int(cf.get_value("video", "tune", 0)) == TUNE:
-			gear = clampi(int(cf.get_value("video", "gear", 0)), 0, 1)
+			gear = clampi(int(cf.get_value("video", "gear", 0)), 0, 2)
 			rung = clampi(int(cf.get_value("video", "rung", 0)), 0, RUNGS.size() - 1)
 			auto_off = bool(cf.get_value("video", "auto_off", false)) and str(cf.get_value("video", "ver", "")) == _version()
 	if not mode in ["auto", "on", "off"]:
@@ -383,6 +397,7 @@ static func set_mode(m: String, save := true) -> void:
 static func _save_mode() -> void:
 	var cf := ConfigFile.new()
 	cf.set_value("video", "mode", mode)
+	cf.set_value("video", "smooth", smooth)
 	cf.set_value("video", "auto_off", auto_off)
 	cf.set_value("video", "gear", gear)
 	cf.set_value("video", "rung", rung)
@@ -397,16 +412,51 @@ static func _version() -> String:
 
 ## 这台机器上能锁的几挡帧数。电脑、网页不锁，照 30 帧算撑不撑得住
 static func gears() -> Array:
-	return Pace.gears_for(DisplayServer.screen_get_refresh_rate()) if OS.has_feature("mobile") else [30.0]
+	if not handheld():
+		return [30.0]
+	if _gears.is_empty():
+		want_3d()
+		_gears = Pace.gears_for(DisplayServer.screen_get_refresh_rate(), smooth)
+	return _gears
 
 
 ## 把锁帧交给引擎。只锁手机；开机时也叫一回（main.gd），标题页、菜单跟着省电
 static func apply_cap() -> void:
-	if not OS.has_feature("mobile"):
+	if not handheld():
 		return
 	want_3d()
 	var g := gears()
-	Engine.max_fps = Pace.cap_for(float(g[mini(gear, g.size() - 1)]))
+	_lock(float(g[-1] if _idle else g[mini(gear, g.size() - 1)]))
+
+
+## 网页里不能用 max_fps：引擎在主线程上空转着等到点，画得少了，电一点没省。交给页面去隔着叫（web/shell.html）
+static func _lock(fps: float) -> void:
+	if OS.has_feature("web"):
+		var beat: JavaScriptObject = JavaScriptBridge.get_interface("TongsuiBeat")
+		if beat != null:
+			beat.fps = fps
+		return
+	Engine.max_fps = Pace.cap_for(fps)
+
+
+## 歇着、醒来（rest3d.gd 每帧说一声）
+static func breathe(rest: bool) -> void:
+	rest = rest and not smooth
+	if rest == _idle:
+		return
+	_idle = rest
+	apply_cap()
+
+
+## 菜单里换「更顺」和「省电」
+static func set_smooth(on: bool) -> void:
+	_load_mode()
+	smooth = on
+	gear = 0
+	_gears = []
+	_watch_gen += 1
+	_save_mode()
+	apply_cap()
 
 
 ## 稳帧：3D 开着就一直量（pace3d.gd）。先锁帧，再降画质，降到底还是太卡才退回 2D；缓过来了自己往回试。
@@ -417,14 +467,17 @@ func _watch(delta: float) -> void:
 		_take_pace()
 		_fit()
 		_resize()
-	if auto_off or mode == "off" or (mode == "on" and not OS.has_feature("mobile")):
+	if auto_off or mode == "off" or (mode == "on" and not handheld()):
 		return
+	pace.rest = _idle
 	pace.can_flat = mode == "auto"
 	var what := pace.step(delta)
 	if what == "":
 		return
 	gear = pace.gear
 	rung = pace.rung
+	if what == "beat":
+		_gears = pace.gears
 	print("[3d] 稳帧：%s，锁 %d 帧，画质第 %d 级（上一段平均 %.1f ms，最慢百分之一 %.1f ms，掉帧 %d%%）" % [what, pace.gears[gear], rung, pace.stats.get("avg", 0.0), pace.stats.get("low", 0.0), int(pace.stats.get("miss", 0.0) * 100.0)])
 	if what == "flat":
 		auto_off = true
@@ -432,7 +485,7 @@ func _watch(delta: float) -> void:
 		fell_back.emit()
 		return
 	_save_mode()
-	if what == "gear":
+	if what != "rung":
 		apply_cap()
 	else:
 		_fit()
@@ -442,7 +495,8 @@ func _watch(delta: float) -> void:
 ## 照记下来的挡位接着量
 func _take_pace() -> void:
 	var fresh := Pace.new()
-	fresh.gears = pace.gears
+	fresh.gears = gears()
+	fresh.warm_at = 2 if smooth else 1
 	fresh.last_rung = RUNGS.size() - 1
 	gear = mini(gear, fresh.gears.size() - 1)
 	fresh.gear = gear
@@ -486,17 +540,11 @@ func show_scene(sc: Dictionary) -> void:
 			_clear()
 		visible = false
 		set_process(false)
-		root3d.process_mode = Node.PROCESS_MODE_DISABLED  # 看不见的时候人偶也别每帧摆姿势
-		vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
-		soft_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
-		glow_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		_live()
 		return
 	visible = true
 	set_process(true)
-	root3d.process_mode = Node.PROCESS_MODE_INHERIT
-	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	soft_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	glow_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	_live()
 	var floors: Array = sc.get("floors", [760])
 	ground_y = float(floors[-1])
 	if id != scene_id or set3d == null:
@@ -546,6 +594,23 @@ func show_scene(sc: Dictionary) -> void:
 	if world != null:
 		_sync_camera()
 		_sync_actors(0.0)
+
+
+## 有别的东西把街景整个盖住了（双人戏、拼一片天、相册）：who 说一声，3D 就不画、人偶也不摆姿势，都掀开了才接着来
+func nap(who: String, on: bool) -> void:
+	if on:
+		_covers[who] = true
+	else:
+		_covers.erase(who)
+	_live()
+
+
+## 这会儿看得见才画
+func _live() -> void:
+	var on := visible and _covers.is_empty()
+	root3d.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
+	for v: SubViewport in [vp, soft_vp, glow_vp]:
+		v.render_target_update_mode = SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
 
 
 ## 引擎给「身上照着灯」和「没照着灯」的同一样材质各编一份着色器，用到才编：白天进的街，天一黑几十盏灯一起亮，正玩着就卡一下。
@@ -755,7 +820,8 @@ func set_time(p_minute: float, p_night: float) -> void:
 		return
 	minute = p_minute
 	night = p_night
-	_apply_time()
+	if absf(minute - _lit.x) >= 0.2 or absf(night - _lit.y) >= 0.002:   # 钟每帧都在走，光差这么一点看不出来，不用每帧重算
+		_apply_time()
 
 
 ## 一天的颜色（docs/ART_DIRECTION.md 第 5 节）：[几点, 主光, 影, 天顶, 半空, 天边, 云亮, 云影]，中间线性过渡。
@@ -796,6 +862,7 @@ static func _early(m: float) -> float:
 func _apply_time() -> void:
 	if sun == null:
 		return
+	_lit = Vector2(minute, night)
 	var t := clampf((minute - 330.0) / (1170.0 - 330.0), 0.0, 1.0)  # 5:30 日出 ~ 19:30 日落
 	var elev := sin(t * PI)
 	var rain := 1.0 if weather == "rain" else 0.0

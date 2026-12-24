@@ -27,7 +27,6 @@ var event_id := ""
 var _settling := false  ## 事情结了，台子上还在演最后那一下（main.settled）
 var locks := {}   ## 戏演完接着摆选项：哪几条走不了（服务器随事件一起说的）。丢过一回，走不了的摆成能点的，点了服务器不认
 var haptics := true   ## 测试关掉
-var _napping := false
 var instant := false  ## 截图和测试：不等台子上那一下演完
 
 
@@ -107,14 +106,8 @@ func close() -> void:
 
 ## 台子背后自己有一份实景的时候，街上那份 3D 先停着（反正全盖住了），一台机器同一时间只画一份
 func _nap(on: bool) -> void:
-	var s3: Node = m.world.stage3d if m.world != null else null
-	if on == _napping or s3 == null or on and not s3.active():
-		return
-	_napping = on
-	var mode := SubViewport.UPDATE_DISABLED if on or not s3.active() else SubViewport.UPDATE_ALWAYS
-	s3.vp.render_target_update_mode = mode
-	s3.soft_vp.render_target_update_mode = mode
-	s3.root3d.process_mode = Node.PROCESS_MODE_DISABLED if on or not s3.active() else Node.PROCESS_MODE_INHERIT
+	if m.world != null:
+		m.world.stage3d.nap("duo", on)
 
 
 func _cue(cue_name: String, db: float, pitch: float) -> void:

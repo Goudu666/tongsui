@@ -40,7 +40,7 @@ const DECK := {
 	"skirt": {"who": "mei", "at": ["teen", "young"], "w": 0.9, "len": 2.8, "rows": [[0.0, 0.32, "@skirt", "ease"], [1.6, 0.35, "@skirt_see", "back"]]},
 	"heel": {"who": "mei", "at": ["childhood", "teen"], "w": 1.0, "len": 4.0, "rows": [[0.0, 0.35, "@heel", "ease"]]},
 	"circle": {"who": "mei", "at": ["teen", "young"], "w": 1.1, "len": 4.2, "rows": [[0.0, 0.45, "@circle", "ease"]]},
-	"crouch": {"who": "qing", "at": ["teen", "young", "middle"], "when": "dry", "w": 0.8, "len": 6.6, "rows": [[0.0, 0.70, "@crouch", "ease"], [5.0, 0.95, "@crouch_up", "ease"]]},
+	"crouch": {"who": "qing", "at": ["teen", "young", "middle"], "when": "dry", "w": 0.8, "len": 7.0, "rows": [[0.0, 0.50, "@crouch_in", "ease"], [0.42, 0.75, "@crouch", "ease"], [5.4, 0.95, "@crouch_up", "ease"]]},
 	# 心情：低落的叹口气、拿脚尖蹭地、抬头望一望远处；高兴的踮着脚颠两下、自己偷着乐
 	"sigh": {"at": ALL, "when": "low", "w": 6.0, "len": 3.8, "rows": [[0.0, 0.75, "@sigh_in", "ease"], [0.95, 0.40, "@sigh_out", "ease"]]},
 	"scuff": {"at": ["childhood", "teen", "young"], "when": "low", "w": 4.0, "len": 4.4, "rows": [[0.0, 0.45, "@scuff", "ease"]]},
@@ -777,6 +777,12 @@ func _crouch() -> Dictionary:
 	var over := _arm("knee", Vector3(-0.045 * H, 0.060 * H, 0.060 * H), Vector3(-0.55, -0.65, 0.50), Vector3(-0.3, 0.0, -0.9), Vector3(1.0, 0.0, -0.2), "wrist", "drape")
 	return _of({"drop": 0.67, "squat": 1.0, "hips": Vector3(0.14, 0.02, 0), "spine": Vector3(0.24, -0.02, 0.02), "chest": Vector3(0.20, -0.04, 0.02), "neck": Vector3(-0.10, -0.10, 0), "head": Vector3(-0.22, -0.12, 0.05), "x": 0.0, "z": -0.050, "cl_l": Vector3(0, -0.16, 0.06), "cl_r": Vector3(0, -0.16, 0.06), "arm_l": over, "arm_r": over.duplicate(),
 		"ft_r": [0.78, 0.0, -0.075, 0.85, 0.16], "ft_l": [0.82, 0.0, 0.070, 0.0, 0.18], "face": {"smile": 0.10, "squint": 0.20, "brow_up": 0.15}, "look": Vector2(0.30, 0.05)})
+
+
+## 往下蹲之前先把脚收到要蹲的地方，身子往前一探；叉着腿直接往下坐，半道上就是扎马步
+func _crouch_in() -> Dictionary:
+	return _of({"drop": 0.045, "squat": 0.20, "hips": Vector3(0.16, 0.02, 0), "spine": Vector3(0.12, -0.02, 0.01), "chest": Vector3(0.10, -0.04, 0.01), "neck": Vector3(0.0, -0.06, 0), "head": Vector3(0.10, -0.08, 0.03), "x": 0.0, "z": -0.020, "arm_l": stands._loose(0.10), "arm_r": stands._loose(0.10),
+		"ft_r": [0.78, 0.0, -0.075, 0.25, 0.16], "ft_l": [0.82, 0.0, 0.070, 0.0, 0.18], "look": Vector2(0.10, -0.25)})
 
 
 ## 起来的时候手按着膝盖借一把劲

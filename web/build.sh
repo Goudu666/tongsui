@@ -22,6 +22,7 @@ python3 tools/subset_font.py
 
 echo "▶ Godot 导入 + 网页导出"
 "$godot" --headless --path client --import >/dev/null 2>&1 || true
+"$godot" --headless --path client -s "$root/tools/ci/squeeze_textures.gd" 2>&1 | grep -E "✓|ERROR" || true
 rm -f "$out"/index.*
 "$godot" --headless --path client --export-release "Web" "$out/index.html" 2>&1 | grep -E "ERROR|SCRIPT ERROR" || true
 test -f "$out/index.wasm" || { echo "导出失败：没有 index.wasm（Web 导出模板装了吗？）" >&2; exit 1; }

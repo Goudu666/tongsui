@@ -69,6 +69,7 @@ static func pack(mesh: ArrayMesh, name: String, folk := false) -> Dictionary:
 		out.far = Pack.squeeze(_thin(arrays, blends, keys, lods, start, wide))
 		out.near = Pack.squeeze_rest(_mesh(arrays, blends, keys, lods, wide), out.far, start)
 	else:
+		_far_first(arrays, blends, lods, INF)
 		out.near = Pack.squeeze(_mesh(arrays, blends, keys, lods, wide), kind == "hair")
 	if kind == "cloth" and Hem.is_skirt(mesh):
 		out.skirt = Hem.skirt_length(mesh)
@@ -116,7 +117,8 @@ static func _mesh(arrays: Array, blends: Array[Array], keys: Array[String], lods
 	return m
 
 
-## 点重新排队：从 start 那一级起头用得着的点排在最前头。这样台上那份正好是近看那份的开头一截，近看的只用存剩下的
+## 点重新排队：从 start 那一级起头用得着的点排在最前头。这样台上那份正好是近看那份的开头一截，近看的只用存剩下的。
+## 剩下的照三角头一回用到的先后排：挨着的点存在一起，压得小
 static func _far_first(arrays: Array, blends: Array[Array], lods: Dictionary, start: float) -> void:
 	var order := _used(lods, start)
 	var to := PackedInt32Array()
@@ -124,7 +126,7 @@ static func _far_first(arrays: Array, blends: Array[Array], lods: Dictionary, st
 	to.fill(-1)
 	for i in order.size():
 		to[order[i]] = i
-	for i in to.size():
+	for i in (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array) + PackedInt32Array(range(to.size())):
 		if to[i] < 0:
 			to[i] = order.size()
 			order.append(i)

@@ -78,7 +78,13 @@ sed -i -E "s|^config/version=.*|config/version=\"${VERSION_NAME}\"|" client/proj
 grep -E '^version/(code|name)=' client/export_presets.cfg
 
 step "导入资源"
-timeout 600 godot --headless --editor --quit --path client >"$OUT_DIR/import.log" 2>&1 || true
+# 平常七分钟，慢的检查机要十分钟出头。导到一半被掐掉，冒烟会报一串「模型打不开」，看不出是这里的事，所以超时单独说
+rc=0
+timeout 1500 godot --headless --editor --quit --path client >"$OUT_DIR/import.log" 2>&1 || rc=$?
+if [[ $rc -eq 124 ]]; then
+  echo "导入资源 25 分钟没走完" >&2
+  exit 1
+fi
 if grep -E "SCRIPT ERROR|Parse Error|Failed to load script" "$OUT_DIR/import.log"; then
   echo "导入时脚本报错，见上面" >&2
   exit 1

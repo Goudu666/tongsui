@@ -54,6 +54,23 @@ func _render(on: bool) -> void:
 		back.vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
 
 
+## 台子、背后的实景、里头的人：都跟着消息的钟走，不跟着这台机器一帧要画多久走
+func _step(stage, dt: float) -> void:
+	var all := [stage]
+	if stage.back != null:
+		all.append(stage.back)
+		all.append_array(stage.back.figs)
+	for n in all:
+		n.set_process(false)
+		n._process(dt)
+
+
+## 这一场自己正要拍照（「头一回牵手」结算卡上那张）
+func _posing() -> bool:
+	var st = main.duo.stage
+	return "_hold_t" in st and st.phase == "hold" and absf(st._t - st._hold_t - 6.8) < 0.6
+
+
 func _run() -> void:
 	load("res://scripts/world3d/stage3d.gd").mode = "on"  # 别因为软件渲染慢就换成平面的
 	change_scene_to_file("res://scenes/main.tscn")
@@ -97,9 +114,8 @@ func _run() -> void:
 		var dt := 1.0 / 30.0
 		if not demo:
 			dt = 0.05
-			main.duo.stage.set_process(false)  # 台子的钟和消息的钟走一样快
-			main.duo.stage._process(dt)
-			_render(shots.is_empty() or float(shots[0]) - t < 0.5)
+			_step(main.duo.stage, dt)
+			_render(shots.is_empty() or float(shots[0]) - t < 0.5 or _posing())
 		t += dt
 		while i < log.size() and float(log[i].t) <= t:
 			var e: Dictionary = log[i]
@@ -109,6 +125,27 @@ func _run() -> void:
 					main.duo.stage._msg({"ink": e.me.ink, "n": e.me.n, "r": "qing"})
 				elif e.me.has("up"):
 					main.duo.stage._msg({"up": 1, "r": "qing"})
+				elif e.me.has("beam"):  # 「认座位」：光照到哪儿
+					main.duo.stage._set_beam(e.me.beam, true)
+				elif e.me.has("tilt"):  # 「共一把伞」：伞往谁那边偏；看路的几下（躲、推、跑）等服务器回
+					main.duo.stage.tilt = float(e.me.tilt) / 100.0
+				elif e.me.has("on"):  # 「后半夜」：手指头按着没有
+					main.duo.stage._on = e.me.on
+				elif e.me.has("foot"):  # 「骑车过桥」：踩一脚、身子往哪边歪、喊、捏闸
+					main.duo.stage._stepped(int(e.me.foot))
+				elif e.me.has("lean"):
+					main.duo.stage._mine_lean = float(e.me.lean) / 100.0
+				elif e.me.has("yell"):
+					main.duo.stage.yell.qing = e.me.yell
+				elif e.me.has("brake"):
+					main.duo.stage.brake = e.me.brake
+				elif e.me.has("p") or e.me.has("down"):  # 「头一回牵手」：手指头按着、伸到哪儿、松开
+					var on: bool = e.me.get("down", true)
+					main.duo.stage._down = on
+					main.duo.stage._grip = on and e.me.has("p")
+					main.duo.stage.down.qing = on
+					if e.me.has("p"):
+						main.duo.stage.at.qing = float(e.me.p) / 100.0
 			elif main.duo.is_open():
 				main.duo.on_msg(e.d)
 		if not shots.is_empty() and t >= float(shots[0]):

@@ -26,6 +26,7 @@ const TitleItem := preload("res://scripts/ui/title_item.gd")
 const GoalPanel := preload("res://scripts/ui/goal_panel.gd")
 const LifeTime := preload("res://scripts/ui/life_time.gd")
 const NetClient := preload("res://scripts/net/lifeline_client.gd")
+const Means3D := preload("res://scripts/world3d/means3d.gd")
 const WorldView := preload("res://scripts/world/world_view.gd")
 const Stage3D := preload("res://scripts/world3d/stage3d.gd")
 const Traces := preload("res://scripts/world3d/traces3d.gd")
@@ -65,6 +66,8 @@ const Speech := preload("res://scripts/ui/speech.gd")
 var _base_content: Dictionary = {}  ## 内容原样（安装包里的，或者服务器下发的）
 var _fitted_for := ""               ## content 是照哪一对住处改的（life.abode）
 var content: Dictionary = {}
+var _means_now := {}
+var _means_key := 0
 var events_by_id: Dictionary = {}
 var families: Dictionary = {}
 var talents: Dictionary = {}
@@ -1357,6 +1360,23 @@ func _told(text: Variant) -> Variant:
 	return Near.say(text, life.get("abode")) if text is String else null
 
 
+## 两个人身上看得出的家境：穿富贵那身、清贫那身还是平常的（world3d/means3d.gd）。
+## 一季算一回，身上的标记变了（买了房、挑了衣服）再算：兜里的钱一直在动，不能花着花着当街换了一身
+func _means() -> Dictionary:
+	var persons := _dict(life.get("persons"))
+	var purse: Variant = last_world.get("money")
+	var turn := int(life.get("turn", 0))
+	var key := hash([turn, purse is Dictionary, _dict(persons.get("qing")).get("flags"), _dict(persons.get("mei")).get("flags")])
+	if key != _means_key:
+		_means_key = key
+		_means_now = {}
+		for r in ["qing", "mei"]:
+			# WORLD 还没来，不知道兜里多少：先照投的胎穿
+			var age := int(LifeTime.at(turn).age) if purse is Dictionary else 0
+			_means_now[r] = Means3D.of(_dict(persons.get(r)), float(_dict(purse).get(r, 0.0)), age, _dict(content.get("birth")))
+	return _means_now
+
+
 ## 两家的家境（屋里怎么摆）：0 清贫 1 小康 2 殷实，看投的那户人家（WEALTH_NAME 一样的读法）。
 ## 家道中落（fam_fallen）以后按小康算，和服务器 home.ts 一致
 func _home_wealth() -> Dictionary:
@@ -1427,6 +1447,7 @@ func _refresh_hud() -> void:
 			if look != world.scene_look():
 				world.set_look(_era_look())
 				fx.print_in(0.8)
+		world.stage3d.set_means(_means())
 		world.set_season(LifeTime.season_of(int(life.get("turn", 0))), int(life.get("turn", 0)))
 		world.set_home_look(_home_wealth(), Era.decade(_era_now()))
 	if offline_preview:
@@ -1713,12 +1734,11 @@ func _open_modal(width := MODAL_WIDTH, browse := false) -> void:
 ## 整屏的卡（长大、年代、开场白）右边站着谁：两个人现在的样子。对门走了就只剩我
 func _card_people() -> Array:
 	var stage := _stage_shown if world != null and _stage_shown != "" else "childhood"
-	var season := world.stage3d.clothes_season() if world != null else ""
 	var out: Array = []
 	for role in ["qing", "mei"]:
 		if role != my_role and partner_gone(_dict(last_world.get("actors")), my_role, role):
 			continue
-		out.append({"role": role, "stage": stage, "season": season, "pose": "wave" if role == my_role else "idle", "side": 1, "at": 0.67 if role == "qing" else 0.885, "big": 1.12 if role == my_role else 0.84})  # 招手那张取景远，不招手的缩一缩，两个人的头才一般大
+		out.append({"role": role, "stage": stage, "season": world.stage3d.clothes_season(role) if world != null else "", "pose": "wave" if role == my_role else "idle", "side": 1, "at": 0.67 if role == "qing" else 0.885, "big": 1.12 if role == my_role else 0.84})  # 招手那张取景远，不招手的缩一缩，两个人的头才一般大
 	return out
 
 
@@ -1733,7 +1753,7 @@ func _stand(people: Array) -> float:
 		var a: Variant = world.actors.get(role)
 		if a == null or partner_gone(_dict(last_world.get("actors")), my_role, role) and role != my_role:
 			continue
-		out.append({"role": role, "stage": str(a.stage), "season": world.stage3d.clothes_season(), "pose": str(people[i][1]), "side": -1 if role == my_role else 1, "big": 0.92})
+		out.append({"role": role, "stage": str(a.stage), "season": world.stage3d.clothes_season(role), "pose": str(people[i][1]), "side": -1 if role == my_role else 1, "big": 0.92})
 	if out.is_empty():
 		return -1.0
 	modal_who.play(out)
@@ -1972,7 +1992,7 @@ func _flush_era() -> void:
 	_met = false
 	if _gone != "":
 		var person := _dict(_dict(life.get("persons")).get(_gone))
-		pages.append(AfterMe.page(_gone, my_role, int(person.get("diedAtAge", LifeTime.at(int(life.get("turn", 0))).age)), life, names, content, world.stage3d.clothes_season() if world != null else "", _gone_words))
+		pages.append(AfterMe.page(_gone, my_role, int(person.get("diedAtAge", LifeTime.at(int(life.get("turn", 0))).age)), life, names, content, world.stage3d.clothes_season(_gone) if world != null else "", _gone_words))
 		_gone = ""
 		_gone_words = []
 	for pg in Era.pages(_era_queue, my_role, Era.decade(_era_now())):

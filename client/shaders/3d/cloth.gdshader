@@ -6,14 +6,16 @@ render_mode cull_disabled, diffuse_lambert;
 
 uniform sampler2D baked : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform vec3 pal[16];
-uniform int weave[16]; // 0 平布 1 呢子 2 牛仔 3 皮 4 灯芯绒 5 格子 6 暗花 7 毛衣 9 印花布 10 细条布，次序见 figure3d.gd 的 WEAVES
+uniform int weave[16]; // 0 平布 1 呢子 2 牛仔 3 皮 4 灯芯绒 5 格子 6 暗花 7 毛衣 9 印花布 10 细条布 11 粗花呢 12 缎子 13 补丁走针 14 洗旧的斜纹布 15 大花布 16 接过一截的裙子 17 毛皮 18 织金缎，次序见 figure3d.gd 的 WEAVES
 
 #include "hem.gdshaderinc"
 #include "backlight.gdshaderinc"
 varying flat int slot;
+varying float drop; // 离吊着它的那条边多远（COLOR.b）
 varying float sewn; // 这一件的凹凸那格里记着明线（COLOR.g）
 varying vec3 fuzz;
 varying float gloss;
+varying vec3 sleek; // 缎子：反光是宽宽的一片，带着布自己的颜色；不是缎子就是 0
 varying float laid; // 裙子前片搭在腿上的那一块：褶子挤到一起会翻面，翻过来的也当正面画
 
 float hash(vec2 p) {
@@ -53,9 +55,26 @@ vec2 plum_field(vec2 m, float soft) {
 	return plum(p, mix(0.0082, 0.0048, small), soft);
 }
 
+// 织金缎上的团花：一圈细边、一圈如意头、当中一朵八瓣的花，隔行错开，空当里点四粒小籽。返回这一点有几成金线
+float medal_field(vec2 m, float soft) {
+	vec2 cell = vec2(0.088, 0.076);
+	vec2 q = m / cell;
+	q.x += 0.5 * mod(floor(q.y), 2.0);
+	vec2 p = (fract(q) - 0.5) * cell;
+	float r = length(p);
+	float a = atan(p.y, p.x);
+	float ring = 1.0 - smoothstep(0.0009, 0.0009 + soft, abs(r - 0.0275));
+	float head = 1.0 - smoothstep(0.0011, 0.0011 + soft, abs(r - 0.0205 - 0.0032 * abs(sin(a * 4.0))));
+	float petal = 1.0 - smoothstep(-soft, soft, r - 0.0060 - 0.0072 * abs(cos(a * 4.0)));
+	float vein = 1.0 - smoothstep(0.0005, 0.0005 + soft, abs(r * sin(mod(a + 0.3927, 0.7854) - 0.3927)));
+	float seed = 1.0 - smoothstep(0.0016, 0.0016 + soft, length(abs(vec2(abs(p.x) - cell.x * 0.5, p.y)) - 0.0050));
+	return clamp(ring + head + petal * (1.0 - 0.7 * vein * step(0.004, r)) + seed, 0.0, 1.0);
+}
+
 void vertex() {
 	slot = int(COLOR.r * 16.0);
 	sewn = COLOR.g;
+	drop = COLOR.b;
 	VERTEX += hem_off(slot, COLOR.b, VERTEX, NORMAL);
 	laid = lap_drape(slot, COLOR.b, VERTEX, NORMAL);
 	lap_ground(slot, COLOR.b, VERTEX);
@@ -84,6 +103,18 @@ float cloth_height(int kind, vec2 m, float fine) {
 	if (kind == 5) { // 格子呢：细斜纹
 		return (0.5 + 0.5 * sin((m.x + m.y) * 3600.0)) * fine * 0.4 + noise(m * 700.0) * 0.5;
 	}
+	if (kind == 11) { // 粗花呢：粗纱绕成的小疙瘩，横竖交着
+		return noise(m * vec2(260.0, 420.0)) * 0.7 + noise(m * vec2(620.0, 300.0)) * 0.6 * fine;
+	}
+	if (kind == 17) {
+		return noise(m * vec2(800.0, 80.0)) * 1.2;
+	}
+	if (kind == 12 || kind == 18) {
+		return 0.3;
+	}
+	if (kind == 14) { // 洗旧的斜纹布：斜纹浅，起了一点毛
+		return abs(fract((m.x + m.y * 0.75) * 380.0) - 0.5) * 0.7 * fine + noise(m * 600.0) * 0.25;
+	}
 	if (kind == 1) {
 		return noise(m * 520.0) * 0.6 + noise(m * 1300.0) * 0.5 * fine;
 	}
@@ -94,6 +125,13 @@ void fragment() {
 	vec4 b = texture(baked, UV);
 	int kind = weave[slot];
 	vec3 c = pal[slot];
+	float joint = 1.0;
+	if (kind == 16) { // 长个子以后接过一截的裙子：下摆那五分之一是上衣剩下的布
+		joint = smoothstep(0.0012, 0.0030, abs(drop - lap_len * 0.80));
+		bool below = drop > lap_len * 0.80;
+		c = below ? pal[1] : c;
+		kind = below ? weave[1] : 14;
+	}
 	vec3 N = normalize(NORMAL);
 	// 看见里子时引擎已经把法线翻过来了，别再翻一遍：翻两遍里子永远是背光的，抬胳膊时袖子里层顶出来一点就是一块黑斑
 	// 切线从屏幕上的变化率算：兼容渲染器里蒙皮以后的 TANGENT 全朝一个方向，不能用
@@ -142,6 +180,52 @@ void fragment() {
 		float d = abs(fract(UV2.x / 0.0095) - 0.5) * 0.0095;
 		c = mix(c, pal[15], mix(0.18, 0.62 * (1.0 - smoothstep(0.0007, 0.0007 + max(px, 0.0002), d)), 1.0 - smoothstep(0.0020, 0.0045, px)));
 	}
+	c *= mix(0.62, 1.0, joint);
+	if (kind == 17) { // 毛皮：一根根顺着往下的毛，尖上亮、根上深
+		float hair = noise(UV2 * vec2(900.0, 90.0)) * 0.6 + noise(UV2 * vec2(330.0, 45.0)) * 0.4;
+		c = mix(c * 0.74, c * 1.10 + 0.03, mix(hair, 0.55, smoothstep(0.0020, 0.0060, px)));
+	}
+	if (kind == 11) { // 粗花呢：底色里织进两种杂色的纱，每隔两指一道金线
+		float a = hash(floor(UV2 * vec2(340.0, 520.0)));
+		float far = smoothstep(0.0016, 0.0045, px);
+		c = mix(c, pal[14], mix(step(0.70, a), 0.30, far) * 0.75);
+		c = mix(c, pal[15], mix(step(0.92, a), 0.08, far) * 0.75);
+		vec2 q = abs(fract(UV2 / 0.019) - 0.5) * 0.019;
+		vec2 w = 1.0 - smoothstep(vec2(0.0007), vec2(0.0007 + max(px, 0.0003)), q);
+		c = mix(c, pal[15], 0.30 * max(w.x, w.y) * (1.0 - 0.7 * far));
+	}
+	if (kind == 13) { // 补丁：一行行平针，线是浅的，行和行错开半针
+		float row = UV2.y / 0.0085;
+		float d = abs(fract(row) - 0.5) * 0.0085;
+		float dash = abs(fract(UV2.x / 0.0090 + 0.5 * floor(row)) - 0.5);
+		float w = (1.0 - smoothstep(0.0009, 0.0009 + max(px, 0.0003), d)) * (1.0 - smoothstep(0.26, 0.32, dash));
+		c = mix(c, c * 0.45 + 0.52, w * 0.85 * (1.0 - 0.75 * smoothstep(0.0020, 0.0050, px)));
+	}
+	if (kind == 14) { // 洗旧了：一块深一块浅，折过的地方更白
+		c *= 0.94 + 0.12 * noise(UV2 * vec2(16.0, 7.0));
+		c = mix(c, c * 1.20 + 0.06, smoothstep(0.05, 0.6, cav) * 0.7);
+	}
+	if (kind == 15) { // 大花布：巴掌大的牡丹，粉瓣绿叶子，铺得满
+		float soft = max(px * 0.5, 0.0002);
+		vec2 leaf = plum_field(UV2 * 0.62 + vec2(0.031, 0.027), soft);
+		vec2 big = plum_field(UV2 * 0.50, soft);
+		vec2 core = plum_field(UV2 * 1.25 + 0.013, soft);
+		c = mix(c, pal[14], 0.90 * leaf.x);
+		c = mix(c, pal[15], big.x);
+		c = mix(c, mix(pal[1], pal[15], 0.45), 0.85 * big.y);
+		c = mix(c, mix(pal[15], vec3(0.96, 0.80, 0.36), 0.7), core.y * (1.0 - big.x) * (1.0 - leaf.x) * 0.8);
+	}
+	float woven = 0.0;
+	if (kind == 18) { // 织金缎：团花是第 15 格的颜色，金线比缎面亮；裙子下摆织出一道边，跟第 10 格的滚边一个颜色
+		woven = medal_field(UV2, max(px, 0.0003)) * mix(1.0, 0.55, smoothstep(0.0020, 0.0070, px));
+		c = mix(c, pal[15], 0.72 * woven);
+		if (slot == 3) {
+			float edge = drop / lap_len;
+			float band = smoothstep(0.950, 0.953, edge) * (1.0 - smoothstep(0.980, 0.983, edge));
+			c = mix(c, pal[10], band);
+			woven *= 1.0 - band;
+		}
+	}
 	// 牛仔：棱上磨白，沟里留深；别的料子只轻轻压一点
 	float worn = kind == 2 ? 0.34 : 0.10;
 	c *= 1.0 + worn * cav;
@@ -162,8 +246,9 @@ void fragment() {
 	} else if (!FRONT_FACING) {
 		ALBEDO *= 0.90;
 	}
-	fuzz = mix(vec3(1.0), c, 0.55) * (kind == 1 ? 0.30 : kind == 7 ? 0.26 : 0.10) * ao;
+	fuzz = mix(vec3(1.0), c, 0.55) * (kind == 17 ? 0.55 : kind == 1 || kind == 11 ? 0.30 : kind == 7 ? 0.26 : 0.10) * ao;
 	gloss = kind == 3 ? 0.35 : kind == 6 ? 0.06 + 0.16 * silk : kind == 0 ? 0.05 : 0.0;
+	sleek = kind == 12 || kind == 18 ? c * (0.85 + 0.35 * woven) + 0.05 : vec3(0.0);
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 	float rim = pow(1.0 - max(0.0, dot(N, VIEW)), 3.0);
@@ -186,5 +271,5 @@ void light() {
 	DIFFUSE_LIGHT += lc * edge * ATTENUATION * vec3(0.05, -0.02, -0.01);
 	float rim = pow(1.0 - max(0.0, dot(NORMAL, VIEW)), 2.5);
 	vec3 H = normalize(LIGHT + VIEW);
-	SPECULAR_LIGHT += lc * ATTENUATION * (fuzz * rim * smoothstep(-0.3, 0.6, ndl) + gloss * pow(max(0.0, dot(NORMAL, H)), 40.0));
+	SPECULAR_LIGHT += lc * ATTENUATION * (fuzz * rim * smoothstep(-0.3, 0.6, ndl) + gloss * pow(max(0.0, dot(NORMAL, H)), 40.0) + sleek * smoothstep(-0.1, 0.5, ndl) * (0.45 * pow(max(0.0, dot(NORMAL, H)), 14.0) + 0.35 * pow(max(0.0, dot(NORMAL, H)), 70.0)));
 }

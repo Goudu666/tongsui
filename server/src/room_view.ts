@@ -175,10 +175,12 @@ function snapshot(s: LifelineMatch, role: Role) {
 /** EVENT 里发出去的那件事：要动手的事只给看得见的那一层（攥到哪一步），不带钟上的时刻和跟着数的那一位的打算。双人戏（duo.ts）只说有一场什么戏 */
 function eventView(life: LifeState, pe: PendingEvent): any {
   var duo = duoView(life, CONTENT, pe);
-  if (!pe.tandem && !duo) return pe;
+  var aside = asideView(life, CONTENT, pe);
+  if (!pe.tandem && !duo && !aside) return pe;
   var out: any = {};
   for (var k in pe) if (k !== "duo") out[k] = k === "tandem" ? tandemView(CONTENT, pe) : (pe as any)[k];
   if (duo) out.duo = duo;
+  if (aside) out.aside = aside;
   return out;
 }
 

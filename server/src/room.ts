@@ -219,6 +219,8 @@ var matchLoop: nkruntime.MatchLoopFunction<LifelineMatch> = function (ctx, logge
 interface LifelineMatch {
   lastEmoteTick?: { [R in Role]?: number };
   emoteReply?: { at: number; kind: string; turn: number; sessionId: string };
+  /** 正看着对方那张卡的（插一手，aside.ts）：看的是哪件事 */
+  looks?: { [R in Role]?: string };
 }
 
 var EMOTE_KINDS = ["wave", "joy", "shy", "five", "sad", "beckon"];
@@ -358,12 +360,13 @@ function roomCut(state: LifelineMatch, role: Role, pal: PalState): void {
 }
 
 /** 告诉替人走路的那个（或者电脑）：对门人在不在；TA 是不是正来叫我去做一件事（照着过的去找人 seek，电脑来约 invite） */
-function roomMate(state: LifelineMatch, role: Role): { here: boolean; call: string | null } {
+function roomMate(state: LifelineMatch, role: Role): PalMate {
   var you = lifeOther(role), auto = roomAutoOn(state, you);
   var them = auto ? state.autos![you]!.pal : state.pals ? state.pals[you] : null;
   var plan = them && them.plan;
   var call = plan && plan.act && (auto ? plan.why === "seek" : plan.why === "invite") ? plan.act.id : null;
-  return { here: !!state.presences[you] || state.record.solo === you, call: call };
+  var pe = state.record.life!.world ? state.record.life!.world!.event : null;
+  return { here: !!state.presences[you] || state.record.solo === you, call: call, look: !!pe && !!state.looks && state.looks[you] === pe.eventId };
 }
 
 /** 照着过的两个人里，这会儿正有一个去找另一个：n 换了才是新的一回，by 是谁去的，act 是叫 TA 做什么 */
@@ -426,6 +429,25 @@ function roomDuo(d: nkruntime.MatchDispatcher, s: LifelineMatch, msgs: DuoMsg[])
     for (var j = 0; j < msgs[i].to.length; j++) { var p = s.presences[msgs[i].to[j]]; if (p) to.push(p); }
     if (to.length) send(d, OP.DUO, msgs[i].body, to);
   }
+}
+
+/** 插一手（aside.ts）：当场告诉两边 */
+function roomAside(d: nkruntime.MatchDispatcher, s: LifelineMatch, role: Role, body: any, sender: nkruntime.Presence | null): void {
+  var life = s.record.life!, pe = life.world && life.world.event;
+  if (asideWho(life, CONTENT, pe) !== role) return; // 事情刚好结了：路上的那一下当没发生
+  var out: any = { event: pe!.eventId, by: role };
+  if (typeof body.look === "boolean") {
+    var looks = s.looks || (s.looks = {});
+    if (body.look) looks[role] = pe!.eventId; else delete looks[role];
+    out.kind = "look"; out.on = body.look;
+  } else {
+    var grab = body.grab !== undefined, err = asidePoint(life, CONTENT, role, grab ? body.grab : body.say, grab);
+    if (err) { sendError(d, sender, err); return; }
+    out.kind = grab ? "grab" : "say"; out.id = pe!.aside!.id;
+  }
+  var to: nkruntime.Presence[] = [];
+  for (var i = 0; i < ROLES.length; i++) { var p = s.presences[ROLES[i]]; if (p) to.push(p); }
+  if (to.length) send(d, OP.ASIDE, out, to);
 }
 
 /**
@@ -538,6 +560,8 @@ function roomHandle(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: 
     if (td.entry) {
       broadcastLog(dispatcher, state, dramaEntries(life, CONTENT, [td.entry]));
     }
+  } else if (op === OP.ASIDE) {
+    roomAside(dispatcher, state, role, body, sender);
   } else if (op === OP.DUO) {
     var du = duoInput(life, CONTENT, role, body, !sender);
     if (du.error) sendError(dispatcher, sender, du.error);

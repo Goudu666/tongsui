@@ -66,7 +66,7 @@ func on_event_started(data: Dictionary) -> void:
 	var pe: Dictionary = data.event
 	if not pe.roles.has(m.my_role):
 		# 开着弹窗（日结卡、自己的事件）时不说：那时提示条只能贴到顶上，正好盖住纸带；对门卡上看得见 TA 在忙
-		if not m.modal.visible:
+		if not m.aside.offer(data) and not m.modal.visible:
 			m._toast("TA 那边好像遇到了一件事……")
 		return
 	# 日结卡、结果卡（关口揭晓、上一件事的下文……）还开着：先压着，关了卡再弹（main.gd → _replay_held），别把没看完的那张盖掉
@@ -127,8 +127,9 @@ func on_event_started(data: Dictionary) -> void:
 			var b: Button = add.call(grid, "%s\n%s" % [otext, str(my_locks[oid])], func(): pass)
 			b.disabled = true
 		else:
-			add.call(grid, otext, pick.bind(oid, otext, mirror))
+			add.call(grid, otext, pick.bind(oid, otext, mirror)).set_meta("oid", oid)
 	m._gap(m.modal_body, 4)
+	m.aside.on_mine(pe)  # TA 指过哪一项（断线重连）
 
 
 ## 摆出来的选项：带标记门槛、又走不了的（不是给这户人家留的）不摆；只是钱不够的摆着，灰的。

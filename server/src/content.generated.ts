@@ -111356,7 +111356,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "4a34a92141ab",
+ "version": "80b6e066632c",
  "drama": {
   "recall": {
    "letter": {
@@ -132027,6 +132027,25 @@ var CONTENT: Content = {
      "text": "这二位，各说各的说了一辈子，倒也没耽误当对门。"
     }
    ]
+  },
+  "aside": {
+   "bond": {
+    "heed": {
+     "close": 0.5,
+     "sync": 0.5
+    },
+    "let": {
+     "close": 1,
+     "sync": 1
+    }
+   },
+   "lines": {
+    "heed": "{b}指的就是这一项，{a}听了。",
+    "defy": "{b}指的是「{x}」，{a}没听。",
+    "let": "这话是{b}抢着替{a}说的，{a}由着了。",
+    "bar": "{b}抢着说「{x}」，{a}没让。"
+   },
+   "epitaph": "{a}替{b}出过 {x} 回主意，{b}听了 {y} 回。"
   },
   "gate": {
    "pull": "{b}差 {x} 分。{a}把自己那份往这边推了推，两个人一块儿过去了。",

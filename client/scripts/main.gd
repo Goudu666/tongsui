@@ -30,6 +30,7 @@ const Stage3D := preload("res://scripts/world3d/stage3d.gd")
 const Near := preload("res://scripts/ui/near.gd")
 const ContentStore := preload("res://scripts/net/content_store.gd")
 const DuetUI := preload("res://scripts/duet/duet_ui.gd")
+const AsideUI := preload("res://scripts/duet/aside_ui.gd")
 const DuoUI := preload("res://scripts/duet/duo_ui.gd")
 const TandemUI := preload("res://scripts/duet/tandem_ui.gd")
 const WaitUI := preload("res://scripts/duet/wait_ui.gd")
@@ -145,6 +146,7 @@ var life: Dictionary = {}
 var last_world: Dictionary = {}
 var offline_preview := false
 var duet: DuetUI  ## 「接话」的界面：搭上了 / 回话（见 docs/DUET.md）
+var aside: AsideUI  ## 插一手：TA 一个人碰上的事，这边看得见、能指一项（见 docs/DUET.md 第八节）
 var duo: DuoUI  ## 双人戏：满屏的一场，两个人四只手（见 docs/DUET.md 第七节）
 var tandem: TandemUI  ## 「一二三」的界面：一人一头、数到三、等（见 docs/DUET.md 第六节）
 var waits: WaitUI  ## 在等谁、还有几秒；「你不在的时候」（duet/wait_ui.gd）
@@ -317,6 +319,8 @@ func _build_layers() -> void:
 	hud.add_child(focus)
 	after = AfterMe.new(self)
 	hud.add_child(after)
+	aside = AsideUI.new(self)
+	hud.add_child(aside)
 	goal_panel = GoalPanel.new()
 	goal_panel.visible = false
 	goal_panel.pressed.connect(info.show_goal_detail)
@@ -908,7 +912,7 @@ func _process(delta: float) -> void:
 	_pump_era(delta)
 	_refresh_partner()
 	_sweep_clock(delta)
-	if modal.visible or after.on:
+	if modal.visible or after.on or aside.showing():  # TA 那件事没完，日子停着，底下没什么可按
 		action_btn.visible = false
 		slot_btn.visible = false
 		fill_btn.visible = false
@@ -1078,6 +1082,7 @@ func _make_net() -> void:
 		net.failed.connect(func(_text: String): sealed.unsent())
 		net.tandem_beat.connect(tandem.on_beat)
 		net.duo_beat.connect(duo.on_msg)
+		net.aside_beat.connect(aside.on_beat)
 		net.emote_received.connect(gestures.receive)
 
 
@@ -1203,6 +1208,8 @@ func _resume_event(pe: Variant) -> void:
 		_held_event = {}  # 我不在的时候影子替我选完了：压着的那件已经结了
 		if modal.has_meta("waiting_event"):
 			_close_modal()
+		if pe is Dictionary:
+			aside.offer({"event": pe})
 		return
 	var mine: Variant = pe.get("mine")
 	if modal.visible and str(modal.get_meta("waiting_event", "")) == str(pe.eventId):
@@ -1319,6 +1326,7 @@ func _leave_world() -> void:
 	habits.reset()
 	sealed.reset()
 	focus.reset()
+	aside.reset()
 	after.reset()
 	_gone = ""
 	hud.partner = {}
@@ -1629,6 +1637,7 @@ func _on_world_state(data: Dictionary) -> void:
 	juice.on_world(data)
 	tandem.on_world(data)
 	duo.on_world(data)
+	aside.on_world(data)
 	waits.on_world(data)
 	promises.on_world(data)
 	lifts.on_world(data)
@@ -1801,6 +1810,7 @@ func _on_log_entries(data: Dictionary) -> void:
 			if after.on:
 				after.on_entry(e)  # 我不在了：自己的小结、心愿、习惯都不再弹，挑几样写成底下的字幕
 			continue
+		aside.on_entry(e)
 		if e.get("meet") == true and world != null and not offline_preview:
 			_met = true
 			Near.meet(life)

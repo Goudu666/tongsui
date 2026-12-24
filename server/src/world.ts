@@ -1881,6 +1881,7 @@ function worldSettle(s: LifeState, c: Content, pe: PendingEvent): LogEntry {
   var li0 = s.log.length; // lifeResolveEvent 把这一笔 push 在这儿
   var entry = lifeResolveEvent(s, c, pe);
   duetAfterEvent(s, c, pe, entry); // 猜 TA 的对错；影子替选的记一笔，等本人回话
+  asideAfter(s, c, pe, entry); // 对方指过一项、抢过话：听没听（aside.ts）
   duoAfter(s, c, pe, entry); // 挂在主线上的那场戏是怎么成的（duo.ts）
   tandemWaited(s, c, pe, entry); // 先到的那个人等了多久（tandem.ts）
   // 长卷是宿主数组（store.ts roomPlain）：push 进去的当场就导出了，上面挂的 duet/owed 要写回去，不然存档里没有

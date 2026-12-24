@@ -33,6 +33,7 @@ signal presence(data: Dictionary)
 signal again_state(data: Dictionary)  ## 再来一世：{again: {qing, mei}} 谁点了
 signal gate_pushed(data: Dictionary)  ## 投胎推门：TA 按着门还是松手了
 signal emote_received(data: Dictionary)  ## 街上打招呼。自己和对门都等服务器把人和地点一道传来
+signal aside_beat(data: Dictionary)  ## 插一手：对方正看着、指了一项、抢了话
 signal duo_beat(data: Dictionary)  ## 双人戏里的一下（服务器马上转过来的）
 signal tandem_beat(data: Dictionary)  ## 要两个人同时动手的事：谁攥住了哪头 / 谁点了第几下 / 这一回没齐（服务器马上转过来的）
 signal sealed_state(data: Dictionary)  ## 封着的一行字：几张纸各到哪一步、谁正对着纸（拆开了才有字）
@@ -806,6 +807,11 @@ func tandem_grip(end: int) -> void:
 	_send(Op.TANDEM, {"grip": end if end >= 0 else null})
 
 
+## 插一手（duet/aside_ui.gd）。事件里带着 aside 的时候才发
+func aside(body: Dictionary) -> void:
+	_send(Op.ASIDE, body)
+
+
 ## 双人戏里手上的一下（duet/duo_ui.gd）。事件里带着 duo 的时候才发
 func duo(body: Dictionary) -> void:
 	_send(Op.DUO, body)
@@ -918,5 +924,7 @@ func _on_message(op: int, text: String) -> void:
 		sealed_state.emit(data)
 	elif op == Op.DUO:
 		duo_beat.emit(data)
+	elif op == Op.ASIDE:
+		aside_beat.emit(data)
 	elif op == Op.ERROR:
 		failed.emit(str(data.get("message", "")))

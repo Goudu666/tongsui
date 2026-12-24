@@ -21,6 +21,9 @@ var PAL_NAMES: { [R in Role]: string } = { qing: "小满", mei: "阿蘅" };
 var PAL_USER_PREFIX = "pal:";
 var PAL_SLOT_IDS = ["morning", "am", "pm", "evening", "night"];
 
+/** look：对门正看着我眼前这件事（插一手，aside.ts） */
+interface PalMate { here: boolean; call: string | null; look?: boolean }
+
 interface PalState {
   role: Role;
   /** 还要等几跳再动（看字、走神、按钮按下去以后的那一下） */
@@ -43,7 +46,10 @@ interface PalState {
   /** 这一段等了对门几秒 */
   waited?: number;
   /** 对门在不在（真人连着，或者电脑坐着），和 TA 这会儿是不是正来叫我去做哪件事（房间每一跳告诉它） */
-  mate?: { here: boolean; call: string | null };
+  mate?: PalMate;
+  /** 眼前这件是你的事：TA 打算插什么手、还掂量几跳（aside.ts）；是 TA 的事、你正看着：为你多等了几跳 */
+  hint?: { id: string; grab: boolean; wait: number } | null;
+  held?: number;
   /** 照着心思过的时候，今天去找过对门几回；这一段掂量过了 */
   sought?: { turn: number; n: number };
   seekKey?: string;
@@ -891,6 +897,20 @@ function palDecide(pal: PalState, s: LifeState, c: Content): PalPlan {
   return { spot: v.spot, act: v.act, why: "variety" };
 }
 
+/** 你一个人碰上的事，TA 插不插手：多半指一项，偶尔抢一回话。照 TA 自己的性子指 */
+function palHint(pal: PalState, s: LifeState, c: Content, pe: PendingEvent, TICK: number): { id: string; grab: boolean; wait: number } | null {
+  if (asideWho(s, c, pe) !== pal.role) return null;
+  var roll = Math.random(), grab = roll < ASIDE_PAL.grab && asideMayGrab(s, pal.role);
+  if (roll >= ASIDE_PAL.grab + ASIDE_PAL.say) return null;
+  var id: string;
+  try { id = lifeShadowChoose(s, c, pe.roles[0], pe.eventId); } catch (e) { return null; }
+  if (Math.random() < 0.5) { // 一半时候按自己的主意，不顺着你平常会选的
+    var o = palPick(lifeFindEvent(c, pe.eventId).options.filter(function (x) { return !x.requires; }).concat([lifeFindOption(lifeFindEvent(c, pe.eventId), id)!]));
+    id = o.id;
+  }
+  return { id: id, grab: grab, wait: Math.round((ASIDE_PAL.look + Math.random() * ASIDE_PAL.spread) * TICK) };
+}
+
 /**
  * 每跳调一次，返回这一跳 TA 要做的事（消息号 + 消息体，和客户端发的一样）。
  * tickRate：房间一秒几跳；speed：调试快进（1 = 真人的节奏）
@@ -937,6 +957,12 @@ function palThink(pal: PalState, s: LifeState | null, c: Content, tickRate: numb
       var ev0 = palEvent(c, pe.eventId);
       var len = ((ev0 && ev0.text) || "").length;
       pal.wait = Math.round((pe.kind === "milestone" ? 8 : 3 + len / 14) * TICK);
+      pal.held = 0;
+      pal.hint = palHint(pal, s, c, pe, TICK);
+    }
+    if (pal.hint && pal.hint.wait-- <= 0) {
+      send(OP.ASIDE, pal.hint.grab ? { grab: pal.hint.id } : { say: pal.hint.id });
+      pal.hint = null;
     }
     if (pe.roles.indexOf(role) < 0 || pe.choices[role]) return out;
     // 要两个人同时动手的事（tandem.ts）：TA 不选，把手交出去——服务器照着你的拍子替 TA 数，默契越高跟得越准
@@ -949,6 +975,9 @@ function palThink(pal: PalState, s: LifeState | null, c: Content, tickRate: numb
       if (!(pe.duo && pe.duo.auto[role])) send(OP.DUO, { auto: true });
       return out;
     }
+    // 你正看着、还没指：TA 多等你一会儿
+    if (pal.wait <= 0 && !pe.aside && pal.mate && pal.mate.look && (pal.held || 0) < ASIDE_PAL.hold * TICK) { pal.held = (pal.held || 0) + 1; pal.wait = 1; }
+    if (pal.wait <= 0 && pe.aside && (pal.held || 0) >= 0) { pal.held = -1; pal.wait = Math.round(1.2 * TICK); } // 看见你盖的印了，愣一下再选
     if (pal.wait-- > 0) return out;
     var ev = palEvent(c, pe.eventId);
     if (!ev || !ev.options || !ev.options.length) return out;
@@ -976,6 +1005,10 @@ function palThink(pal: PalState, s: LifeState | null, c: Content, tickRate: numb
         var along = ok[ti].effects.tagAlong;
         if (along && along.indexOf(yourPick) >= 0 && Math.random() < Math.min(0.9, PAL_TAG_ALONG + closeNow / 250)) mine = ok[ti];
       }
+    }
+    // 你插了手：抢了话多半由着你，指了一项听不听看默契
+    if (pe.aside && Math.random() < (pe.aside.kind === "grab" ? 0.65 : 0.4) + sync / 250) {
+      for (var ai = 0; ai < ok.length; ai++) if (ok[ai].id === pe.aside.id) mine = ok[ai];
     }
     if (!mine && yourPick && Math.random() < follow) {
       for (var oi = 0; oi < ok.length; oi++) if (ok[oi].id === yourPick) mine = ok[oi];

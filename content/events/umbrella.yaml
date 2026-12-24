@@ -30,6 +30,7 @@
       requires: { flags: [fam_tailor] }
       tags: [patient]
       effects: { self: { mind: 0.4, charm: 0.3, energy: -4 }, flags: [rx_um_borrow, rx_um_hole] }
+    - { id: tug, text: 把伞往自己这边拽, tags: [ competitive ], effects: { self: { energy: 3 }, bond: { close: -3 } } }
   resonance:
     share:
       text: 伞一歪，雨就顺着一个人的脖子往里灌。走到家，两个人学会了迈同一只脚。
@@ -39,6 +40,7 @@
       text: 都说自己去还。到了街口，谁也没撒手，又一块儿跑回了学校。大爷给你俩找了两条毛巾。
       memory: 跑了个来回
       bond: { sync: 2, close: 2 }
+    tug: { text: 你拽一下，我拽一下，伞翻了过去。那天是淋着跑回家的。, memory: 翻过去的伞, bond: { sync: 2, close: 5 } }
   dissonance:
     text: 你俩走走停停。走到街口，一边的裤腿湿到膝盖，另一边的书包湿了半截。
     bond: { close: 0 }

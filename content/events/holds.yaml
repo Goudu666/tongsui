@@ -22,11 +22,11 @@
   text: 新课桌上刻了两个名字，一人刻的一个，挨着。老师拿尺子敲敲桌面：「谁起的头？没人说，全班都别放学。」
   options:
     - { id: me, text: 站起来说「是我」, tags: [ responsible ], effects: { self: { mood: -2, charm: 0.5 }, flags: [ rx_dk_me ] } }
-    - { id: ta, text: 说是 TA, tags: [ competitive ], effects: { self: { mood: -3 }, flags: [ rx_dk_told ] } }
+    - { id: ta, text: 说是 TA, tags: [ competitive ], effects: { bond: { close: -3 }, self: { mood: -3 }, flags: [ rx_dk_told ] } }
     - { id: hush, text: 低着头，不吭声, tags: [ patient ], effects: { self: { mood: -2 }, flags: [ rx_dk_hush ] } }
   resonance:
     me: { text: 两把椅子一块儿响。「是我。」「是我。」老师看看这个，看看那个，把尺子搁下了。, memory: 两把椅子, bond: { sync: 4, close: 6 }, flags: [ p_dk ] }
-    ta: { text: 两根手指头，对着指。全班都笑了。放学各走马路一边，到了楼下，谁也不先上楼。, memory: 对着指, bond: { sync: 1, close: -3 }, flags: [ p_dk ] }
+    ta: { text: 两根手指头，对着指。全班都笑了。放学各走马路一边，到了楼下，谁也不先上楼。, memory: 对着指, bond: { sync: 1, close: -1 }, flags: [ p_dk ] }
     hush: { text: 天擦黑才放学。四十个人，没有一个说的。走到半路，你捅我一下，我捅你一下。, memory: 没一个说的, bond: { sync: 3, close: 3 }, flags: [ p_dk ] }
   dissonance: { text: 在黑板边上站了一节课的，就一个人。坐着的那个，那节课一个字也没听进去。, bond: { close: -2 }, flags: [ p_dk ] }
 

@@ -190,7 +190,8 @@ func _show(a: Dictionary, rows: Dictionary, asks: int) -> void:
 	var color := P.role_color(str(m.my_role))
 	Kit.chip(box, "你不在的时候", color)
 	var days := int(a.get("days", 0))
-	m._label(box, "过了 %d 个日子，你的影子替你过着。" % days if days > 0 else "日子没走远，这件事影子替你定了。", 44)
+	var shadow: bool = rows.list.any(func(r): return r.by_shadow)
+	m._label(box, "过了 %d 个日子，你的影子替你过着。" % days if days > 0 else ("日子没走远，这件事影子替你定了。" if shadow else "日子没走远，有件事你还没听说。"), 44)
 	if not rows.list.is_empty():
 		Kit.rule(box)
 	for r in rows.list:

@@ -122,7 +122,15 @@ function tellWaits(t: TellState): { role: Role; from: Role; one: boolean }[] {
 /** 等够了：走开的按切出去算，在线不动的按关口算（wait.ts）。一个人过的，不催你 */
 function tellPatience(s: LifelineMatch, t: TellState): void {
   var waits = tellWaits(t), key = "", secs = 0, from: Role | null = null;
-  if (!tellHere(s, "qing") && !tellHere(s, "mei")) return;
+  if (!tellHere(s, "qing") && !tellHere(s, "mei")) {
+    // 房间重开以后（tellFits），进来的安装包都不懂这一套：没人会说，等一会儿就全打开，别把日子停在这儿
+    if (!s.presences.qing && !s.presences.mei) { delete s.tellHold; return; }
+    if (!s.tellHold || s.tellHold.key !== "old") { s.tellHold = { key: "old", since: s.tick }; return; }
+    if (s.tick - s.tellHold.since < HOLD_GONE * TICK_RATE) return;
+    delete s.tellHold;
+    for (var j = 0; j < t.roles.length; j++) tellGiveUp(s.record.life!, CONTENT, t.roles[j]);
+    return;
+  }
   for (var i = 0; i < waits.length && !from; i++) {
     var x = waits[i], gone = !tellHere(s, x.role);
     if (!gone && (!x.one || x.role === roomUnhurried(s))) continue;

@@ -135,6 +135,14 @@ function tellBegin(s: LifeState, c: Content, e: LogEntry, peek: { [key: string]:
   return true;
 }
 
+/** 存档里没说完的这一份还接得上：关口、说法都还在内容里，长卷上那一条也对得上 */
+function tellFits(s: LifeState, c: Content): boolean {
+  var t = s.tell!, e = s.log[t.at];
+  if (s.phase !== "life" || !s.persons || !s.persons.qing.alive || !s.persons.mei.alive || !tellGate(c, t.event) || !lifeHasEvent(c, t.event)) return false;
+  if (!e || e.kind !== "milestone" || e.turn !== t.turn || (e.events.qing || e.events.mei) !== t.event || !e.results || !t.was || !t.was.persons) return false;
+  return t.roles.every(function (r) { return !!e.results![r]; }) && t.line.every(function (x) { return !!tellHowOf(c, x.how); });
+}
+
 /** 正站在对门跟前、等对门接的那个 */
 function tellNow(t: TellState): Role | null {
   for (var i = 0; i < t.line.length; i++) if (!t.told[t.line[i].role]) return t.line[i].role;

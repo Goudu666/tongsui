@@ -86,7 +86,8 @@ function roomLeft(state: LifelineMatch, role: Role): void {
   var life = state.record.life;
   if (!life || state.record.solo || life.phase !== "life") return;
   var left = state.record.left || (state.record.left = {});
-  left[role] = { life: life.life || 1, turn: life.turn, log: life.log.length, at: Date.now() };
+  // 放榜的结果还压着（tell.ts）：那一条他还没听全，回来要是已经说破了，得让他看见
+  left[role] = { life: life.life || 1, turn: life.turn, log: life.tell ? life.tell.at : life.log.length, at: Date.now() };
 }
 
 /** 这个人回来了：他走了以后过了几天、长卷从第几条起是他没看见的。什么都没过就是 null */
@@ -94,6 +95,7 @@ function roomAway(state: LifelineMatch, role: Role): { turn: number; days: numbe
   var life = state.record.life;
   var mark = state.record.left && state.record.left[role];
   if (!life || !mark || life.phase !== "life" || mark.life !== (life.life || 1)) return null;
+  if (life.tell && mark.log >= life.tell.at) return null; // 还压着：接着说就是了
   if (life.turn <= mark.turn && life.log.length <= mark.log) return null;
   return { turn: mark.turn, days: life.turn - mark.turn, log: mark.log };
 }

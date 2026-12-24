@@ -1061,7 +1061,8 @@ func _faults() -> void:
 	_enter_state("fault_" + str(f.kind))
 	match str(f.kind):
 		"drop":
-			m.net.socket.close()
+			if m.net.socket != null:  # 正在重连的时候手里没有连接
+				m.net.socket.close()
 			await get_tree().create_timer(0.2).timeout
 		"sleep":
 			# 切后台：引擎停转，socket 没人收，回来以后系统发 RESUMED

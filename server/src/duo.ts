@@ -32,6 +32,8 @@ interface DuoState {
   lead: Role;
   /** 谁的安装包说过「我看着呢」 */
   hi: { [R in Role]?: boolean };
+  /** 没说过 hi、交给服务器替动的，跟对方说过「TA 好了」没有：不说，对方那边一直是「等 TA 看完」，点什么都不算 */
+  told?: { [R in Role]?: boolean };
   /** 服务器替着动的座位 */
   auto: { [R in Role]?: boolean };
   /** 每个人上回动手是什么时候 */
@@ -204,6 +206,13 @@ function duoAdvance(s: LifeState, c: Content, dtSec: number, online: { [R in Rol
     if (!online[r]) { duoHandOver(pe, r, true); continue; }
     if (r === unhurried) continue;
     if ((!d.hi[r] && d.held > DUO_HELLO) || Math.min(scene.owes(d, r), d.clock - d.moved[r]) > DUO_PATIENCE) duoHandOver(pe, r, true);
+  }
+  for (var j = 0; j < pe.roles.length; j++) {
+    var x = pe.roles[j];
+    if (!d.auto[x] || d.hi[x] || d.told && d.told[x]) continue;
+    d.told = d.told || {};
+    d.told[x] = true;
+    duoTell(d, lifeOther(x), { hi: x }, msgs);
   }
   var how = d.auto.qing && d.auto.mei ? scene.dice(s, c, d) : ready ? scene.step(s, c, d, dt, msgs) : null;
   var entry = how ? duoEnd(s, c, pe, how, msgs) : null;

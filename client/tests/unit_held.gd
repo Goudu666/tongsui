@@ -104,6 +104,24 @@ func _run() -> void:
 	press("嗯")
 	check(not main.modal.visible, "关了卡不再弹一张关不掉的")
 
+	# ---- 正挑着习惯（不是结果卡）：来了一件事、一条结果、一天的小结，都排在后头 ----
+	main.habits._offer = {"stat": "mind", "tier": 0, "ids": []}
+	main._open_modal()
+	main._label(main.modal_body, "养成一个习惯", 40)
+	main._primary(main.modal_body, "先不挑", main._close_modal)
+	main.cards.on_event_started(started(solo))
+	check(texts().contains("养成一个习惯") and not main._held_event.is_empty(), "挑着习惯来了一件事：压着，别顶掉\n" + texts())
+	main._on_log_entries({"entries": [after, {"turn": 56, "age": 26, "label": "26 岁", "kind": "day", "text": "这一天过去了。"}]})
+	check(texts().contains("养成一个习惯") and main._held_logs.size() == 2, "结果和收工页也排着")
+	press("先不挑")
+	check(texts().contains("拆到两点"), "合上先看结果：\n" + texts())
+	press("嗯")
+	check(main.day_card != null, "再是收工页")
+	press("下一个被记住的日子")
+	check(texts().contains(str(solo.title)), "最后才是那件事：\n" + texts())
+	main._on_world_state({"event": null, "actors": {}})
+	main._close_modal()
+
 	# ---- 压着的是关口：关了结果卡照样弹选路卡 ----
 	main._on_log_entries({"entries": [after]})
 	main.cards.on_event_started(started(gate, ["qing", "mei"]))

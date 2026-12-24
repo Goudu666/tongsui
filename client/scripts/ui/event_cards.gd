@@ -69,8 +69,8 @@ func on_event_started(data: Dictionary) -> void:
 		if not m.aside.offer(data) and not m.modal.visible:
 			m._toast("TA 那边好像遇到了一件事……")
 		return
-	# 日结卡、结果卡（关口揭晓、上一件事的下文……）还开着：先压着，关了卡再弹（main.gd → _replay_held），别把没看完的那张盖掉
-	if m.modal.visible and (m.day_card != null or m.modal.has_meta("result")) or m.keeps.busy():
+	# 手上还看着一张（收工页、结果、挑习惯……）：先压着，关了卡再弹（main.gd → _replay_held），别把没看完的那张盖掉
+	if m.reading() or m.keeps.busy():
 		m._held_event = data
 		return
 	# 家里的车把两个人接过来的（server/src/treat.ts）：车先到，再摆卡

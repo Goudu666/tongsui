@@ -1844,6 +1844,12 @@ func _keep_result() -> void:
 	modal.set_meta("result", true)
 
 
+## 正看着一张自己的卡：结果、收工页、挑习惯、定心思、说说 TA、你不在的时候、翻看的账。只有事情本身的卡（waiting_event）不算。
+## 这时候新来的事和结果都排在后头（_held_event / _held_logs），合上一张再弹一张，别顶掉
+func reading() -> bool:
+	return modal.visible and not modal.has_meta("waiting_event")
+
+
 ## 日结卡、结果卡开着时压下来的：先补结果（关口揭晓、自己那件事），再弹那件事。
 ## 那件事要是在压着的时候已经结了（TA 先选完、我掉线影子替我选了），就不弹了，不然弹出来的「等 TA」永远关不掉
 func _replay_held() -> bool:
@@ -1890,8 +1896,8 @@ func _on_log_entries(data: Dictionary) -> void:
 		if kind in ["mirror", "milestone", "solo"] and not echo:
 			if not _held_event.is_empty() and str(_dict(_held_event.get("event")).get("eventId", "")) in _dict(e.get("events")).values():
 				_held_event = {}  # 压着的那件结了
-			if modal.visible and (day_card != null or modal.has_meta("gate_only")):
-				_held_logs.append(e)  # 一天的小结还在看、只剩一条路的那道关还没按：揭晓排在后面，别把这张卡盖掉
+			if reading() or modal.visible and modal.has_meta("gate_only"):
+				_held_logs.append(e)  # 手上还看着一张、只剩一条路的那道关还没按：揭晓排在后面，别把这张卡盖掉
 				continue
 		if e.get("puppet") is Dictionary:
 			_puppet_recent.append(e)
@@ -1925,7 +1931,10 @@ func _on_log_entries(data: Dictionary) -> void:
 		elif echo:
 			duet.show_echo(e)
 		elif kind == "day":
-			_show_day(e)
+			if reading():
+				_held_logs.append(e)  # 上一张还没看完，收工页等一等
+			else:
+				_show_day(e)
 		elif kind == "era":
 			# 年代大事：「年代 · 标题」。在河畔里就排进年代卡（等关口揭晓、收工小结关了才弹，_pump_era），不在就一行字带过
 			if world != null and not offline_preview:
@@ -2019,7 +2028,7 @@ func _show_day(e: Dictionary) -> void:
 func _pump_era(delta: float) -> void:
 	if _era_queue.is_empty() and not _met and _gone == "":
 		return
-	if modal.visible or screen.visible or fx.is_busy() or keeps.busy():
+	if modal.visible or screen.visible or fx.is_busy() or keeps.busy() or knocks.busy() or sealed.mode != "":
 		_era_wait = maxf(_era_wait, 0.35)
 		return
 	_era_wait -= delta

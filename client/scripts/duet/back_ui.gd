@@ -103,7 +103,7 @@ func _landed() -> void:
 	_wait_ok = false
 	draft = []
 	_shut()
-	m._toast("贴%s了。别笑出声" % str(_on().put))
+	m._toast("%s了。别笑出声" % _where(str(_on().put)))
 	m.juice.cue("stamp", -3.0)
 	if m.world == null:
 		return
@@ -114,6 +114,10 @@ func _landed() -> void:
 	var a = m.world.me()
 	if a != null and not a.asleep and a.loop_name() == "":
 		a.play_emote("shy", 1.8)  # 捂着嘴乐：只有自己这台上演
+
+
+func _where(put: String) -> String:
+	return ("贴在 TA %s" if put == "背上" else "塞在 TA %s") % put
 
 
 ## TA 背上那张只在我这台上有。贴在兜里、药盒底下的不挂在人身上
@@ -166,7 +170,7 @@ func open() -> void:
 		return
 	var ids: Array = view.get("draws", [])
 	var draws: Array = _dict(_dict(m.content.get("prank")).get("back")).get("draws", []).filter(func(d: Dictionary) -> bool: return str(d.id) in ids)
-	page = Page.new(str(m.my_role), str(m.names.get(m._other(), "TA")), str(view.get("put", "背上")), int(view.get("points", 480)), draws, draft, bool(view.get("free", false)))
+	page = Page.new(str(m.my_role), str(m.names.get(m._other(), "TA")), _where(str(view.get("put", "背上"))), int(view.get("points", 480)), draws, draft, bool(view.get("free", false)))
 	page.stick.connect(_send)
 	page.closed.connect(_fold)
 	page.cue.connect(func(n: String, db: float) -> void: m.juice.cue(n, db))

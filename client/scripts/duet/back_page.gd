@@ -17,7 +17,7 @@ signal cue(name: String, db: float)
 
 var me := "qing"
 var them := "TA"
-var put := "背上"
+var put := "贴在 TA 背上"
 var free := false           ## 手里这张是还 TA 的
 var near := false           ## 够得着：外头每帧喂
 var points := 480
@@ -53,7 +53,11 @@ func _init(p_me: String, p_them: String, p_put: String, p_points: int, p_draws: 
 	Kit.make_primary(_go)
 	_wipe = Kit.button(self, "擦掉重画", _clear)
 	_fold = Kit.button(self, "收起来", func() -> void: closed.emit())
-	Kit.make_quiet(_fold)
+	for b: Button in [_wipe, _fold]:  # 压在黑底上的两行字
+		Kit.make_quiet(b)
+		for st in ["font_color", "font_hover_color", "font_pressed_color"]:
+			b.add_theme_color_override(st, Color(P.PAPER, 0.82 if st == "font_color" else 1.0))
+		b.add_theme_color_override("font_disabled_color", Color(P.PAPER, 0.3))
 	for b: Button in [_go, _wipe, _fold]:
 		b.autowrap_mode = TextServer.AUTOWRAP_OFF
 
@@ -78,10 +82,12 @@ func _fit() -> void:
 		_thumbs[i].size = THUMB
 		_thumbs[i].position = Vector2(x + (i % 2) * (THUMB.x + 18.0), r.position.y + floorf(i / 2.0) * (THUMB.y + 18.0))
 	var y := r.position.y + ceilf(_thumbs.size() / 2.0) * (THUMB.y + 18.0) + 14.0
-	for b: Button in [_go, _wipe, _fold]:
+	for b: Button in [_go, _fold]:
 		b.size = Vector2(THUMB.x * 2.0 + 18.0, 88.0)
 		b.position = Vector2(x, y)
-		y += 100.0
+		y += b.size.y + 14.0
+	_wipe.reset_size()
+	_wipe.position = Vector2(r.end.x - _wipe.size.x, r.end.y + 40.0)  # 笔还剩多少水的右头底下
 
 
 func used() -> int:
@@ -168,7 +174,7 @@ func _draw() -> void:
 	var r := sheet_rect()
 	r.position += Vector2(sin(_shake * 60.0) * 14.0 * _shake / 0.3, (1.0 - on) * 60.0)
 	draw_string(P.serif(), Vector2(r.position.x, r.position.y - 66.0), ("还%s一张" if free else "趁%s不留神") % them, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_TITLE, P.PAPER_HI)
-	draw_string(P.font(), Vector2(r.position.x, r.position.y - 22.0), "画点什么，贴%s。TA 那边什么都不会知道。" % put, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_LABEL, Color(P.PAPER, 0.85))
+	draw_string(P.font(), Vector2(r.position.x, r.position.y - 22.0), "画点什么，%s。TA 那边什么都不会知道。" % put, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_LABEL, Color(P.PAPER, 0.85))
 	Paper.sheet(get_canvas_item(), r, P.PAPER_HI, P.INK, P.role_color(me), Vector2(10, 12), 3.4)
 	for i in range(1, 9):
 		var y := r.position.y + i * r.size.y / 9.0

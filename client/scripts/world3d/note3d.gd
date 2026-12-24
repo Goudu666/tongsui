@@ -203,6 +203,9 @@ func _paint(p_ink: Array) -> void:
 	mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 	mat.backlight_enabled = true
 	mat.backlight = Color(0.35, 0.33, 0.30)
+	mat.emission_enabled = true  # 自己带一点亮：影子里白纸还是白纸，画的颜色不发黑
+	mat.emission_texture = mat.albedo_texture
+	mat.emission_energy_multiplier = 0.32
 	material_override = mat
 
 

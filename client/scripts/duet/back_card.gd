@@ -42,7 +42,7 @@ class Big extends Control:
 		ink = Ink.lines(x.ink)
 		who = str(x.by)
 		foot = "%s贴的，%d 岁" % [by, int(x.age)]
-		custom_minimum_size = Vector2(560, 408)
+		custom_minimum_size = Vector2(560, 428)
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func _draw() -> void:

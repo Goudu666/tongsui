@@ -146,6 +146,7 @@ func ask(what: String) -> void:
 			edit.text = str(n)
 			edit.text_changed.emit(edit.text))
 		b.autowrap_mode = TextServer.AUTOWRAP_OFF
+		b.alignment = HORIZONTAL_ALIGNMENT_CENTER
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.add_theme_font_size_override("font_size", P.FS_BODY)
 	body.add_child(edit)

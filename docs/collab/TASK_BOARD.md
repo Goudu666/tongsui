@@ -20,7 +20,7 @@
 | `protocol.gd` `VERSION` | **`11`** | `client/scripts/net/protocol.gd` | 与 `PROTOCOL_VERSION` 强制相等（`arch.test.mjs`） |
 | `protocol.gd` `MIN_SERVER` | **`6`** | `client/scripts/net/protocol.gd` | 与服务端兼容下限对应 |
 | `LIFE_VERSION` | **`12`** | `server/src/save.ts` | v11→v12 补 `abode`（两个人各生在哪张图上，`birth.ts`） |
-| `OP` 已占用编号 | `1–13`, `22–24`, `30–45` | `main.ts` / `protocol.gd` | `32 = TANDEM, 33 = EMOTE, 34 = PROMISE, 35 = HABIT, 36 = PHOTO, 37 = KNOCK, 38 = SEALED, 39 = DUO, 40 = FOCUS, 41 = GATE, 42 = ASIDE, 43 = KEEP, 44 = WALK, 45 = NATURE`（34、35、40 只有 c→s，`WORLD.promise` / `WORLD.habits` / `WORLD.photo` / `WORLD.focus` 在才发，37 看 `WORLD.knock`，38 看快照里有没有 `life.sealed`，39 看事件里有没有 `duo`，43 看快照里有没有 `life.keep`，44 看 `WORLD.walk`，45 看 `life.said`，都没有抬协议）；`sendSince` 保障旧客户端兼容 |
+| `OP` 已占用编号 | `1–13`, `22–24`, `30–45`, `47`, `48` | `main.ts` / `protocol.gd` | `32 = TANDEM, 33 = EMOTE, 34 = PROMISE, 35 = HABIT, 36 = PHOTO, 37 = KNOCK, 38 = SEALED, 39 = DUO, 40 = FOCUS, 41 = GATE, 42 = ASIDE, 43 = KEEP, 44 = WALK, 45 = NATURE, 47 = NICK, 48 = BACK`（34、35、40 只有 c→s，`WORLD.promise` / `WORLD.habits` / `WORLD.photo` / `WORLD.focus` 在才发，37 看 `WORLD.knock`，38 看快照里有没有 `life.sealed`，39 看事件里有没有 `duo`，43 看快照里有没有 `life.keep`，44 看 `WORLD.walk`，45 看 `life.said`，47、48 看收没收到过 `view`，都没有抬协议）；`sendSince` 保障旧客户端兼容 |
 | `shader_globals` | `g_wet`, `g_snow`, `g_night` | `client/project.godot` | 禁止日常 PR 运行时新增 |
 
 > **历史速查（防误读）**：`LIFE_VERSION` 独立于 `PROTOCOL_VERSION` 演进——`v2→v3`（`contentVersion`）、`v3→v4`（`growth` 字段）、`v4→v5`（`rest`/`dutyDone`/关口）、`v5→v6`（传承 `legacy`）、`v6→v7`（痕迹/记住的事）、`v7→v8`（一天五段）、`v8→v9`（出生年代与大事）、`v9→v10`（孩子 `kids: []`）、`v10→v11`（拉钩 `promises: []`）、`v11→v12`（住处 `abode`）。
@@ -43,6 +43,8 @@
 | `OP.ASIDE` | **`42`** | 插一手（[`DUET.md`](../DUET.md) 第八节，双向） | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：事件里带着可选的 `aside` 才用；要新号从 46 起，先登记 |
 | `OP.WALK` | **`44`** | 两个人一起走（[`DUET.md`](../DUET.md) 第九节，双向） | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`、不进存档：`WORLD.walk` 在才用 |
 | `OP.NATURE` | **`45`** | 性子：互相说说对方是个什么样的人（[`NATURE.md`](../NATURE.md)，双向） | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：`Person.nature`、`LifeState.said` 都是可选字段 |
+| `OP.NICK` | **`47`** | 互相起外号（[`PRANK.md`](../PRANK.md)，双向） | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：`LifeState.nick`、`PastLife.nick` 都是可选字段 |
+| `OP.BACK` | **`48`** | 背后贴条（[`PRANK.md`](../PRANK.md)，双向；纸只告诉贴的人） | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：`LifeState.back` 是可选字段，发给背着纸的那边之前摘掉 |
 | `LIFE_VERSION` | **`12`** | 投胎定家境和住处（[`BIRTH.md`](../BIRTH.md)） | `[CLAUDE]` | `DONE` | `LifeState.abode: {qing, mei}`；`v11→v12` 两人都补成 `building`，`lifeRepair` 补 `p_door` 等标记。协议不动，新字段都是可选的 |
 | `LIFE_VERSION` | **`11`** | 阶段「拉钩约定」（[`GAMEPLAY_UPGRADE.md` Spec 2](GAMEPLAY_UPGRADE.md)） | `[CLAUDE]` | `DONE` | `LifeState.promises: PromiseEntry[]`；`lifeUpgrade` 补 `v10→v11` 空数组，`lifeRepair` 处理指空的钩；影子和机器人不拉钩，同种子人生一步不差 |
 
@@ -163,6 +165,7 @@
 | `T-GP-22` | 两个人一起做的同一样事，越做越不一样（`content/together.yaml`） | `[CLAUDE]` | `content/together.yaml`, `server/src/{world,keep,types}.ts`, `tools/{build-content,text-lint,playthrough}.mjs` | 无 | `PR_OPEN` | 见 [`FOCUS.md`](../FOCUS.md) 第 8 节 |
 | `T-GP-23` | 自动过日子会腻（隔几天换换花样）；吵翻以后敲三下没人应 | `[CLAUDE]` | `server/src/{pal,knock,room_knock}.ts`, `client/scripts/duet/knock_ui.gd` | 无 | `PR_OPEN` | 见 [`FOCUS.md`](../FOCUS.md)、[`KNOCK.md`](../KNOCK.md) |
 | `T-GP-24` | 老年节奏：替 TA 了一桩心愿，挤的那几天让一让 | `[CLAUDE]` | `server/src/{wish,world,pal}.ts`, `client/scripts/ui/wish_card.gd` | 无 | `PR_OPEN` | 见 [`WISH.md`](../WISH.md)「替 TA 了一桩」 |
+| `T-GP-26` | 背后贴条、互相起外号：纸挂在 3D 人背上只有贴的人看得见，街坊憋着笑；外号进牌子、招呼、重场戏、长卷 | `[CLAUDE]` | `content/{prank,drama}.yaml`, `server/src/{back,nick,room_prank,room,room_view,sim,save,legacy,drama,main}.ts`, `client/scripts/duet/{back_*,nick_ui}.gd`, `client/scripts/world3d/{note3d,stage3d}.gd`, `client/scripts/ui/{ink_line,life_scroll}.gd`, `client/scripts/{main,world/folks}.gd` | `OP.NICK=47` / `OP.BACK=48` | `DONE` | 设计见 [`PRANK.md`](../PRANK.md)。两台真手机还没试过 |
 | `T-GP-12` | 养成不用一直点：过一道关定一回心思，日子自己过，碰上事才停 | `[CLAUDE]` | `content/focus.yaml`, `server/src/{focus,pal,room,room_view,world,sim,save,main}.ts`, `client/scripts/ui/{focus_ui,focus_card,focus_sheet,guide,event_cards}.gd`, `client/scripts/{main,action_dock}.gd`, `client/scripts/world/{actor,world_view}.gd`, `tools/{taps,focus,playthrough}.mjs` | `OP.FOCUS=40` | `DONE` | 设计和前后对比见 [`FOCUS.md`](../FOCUS.md) |
 | `T-GP-14` | 封着的一行字：八岁埋盒子、十四岁写纸条，两个真人各写一行，老了才拆 | `[CLAUDE]` | `content/sealed.yaml`, `server/src/{sealed,world,save,sim,legacy,main,room,room_view,pal}.ts`, `client/scripts/ui/{sealed_ui,sealed_paper,sealed_desk,life_scroll,ending_pages,after_me}.gd`, `docs/SEALED.md` | 无 | `DONE` | 规则见 [`SEALED.md`](../SEALED.md)；没拆的字不出服务器 |
 | `T-GP-15` | 留一天：一章过完两个人各留一天，只告诉是不是同一天，走到最后两排相片一张张翻开 | `[CLAUDE]` | `server/src/{keep,room_keep,room,room_view,sim,main}.ts`, `client/scripts/duet/keep_*.gd`, `client/scripts/ui/{ending_pages,day_album,album_page,life_scroll}.gd`, `client/scripts/main.gd` | `OP.KEEP=43` | `DONE` | 设计见 [`KEEP.md`](../KEEP.md)。`main._close_modal` 后半截拆成了 `_next_up`；相册正过着的一章先都留着 |

@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { G, C, J, fakeNakama, room, logger } from "./harness.mjs";
 
-const OP = G("OP"), TICK = 10;
+const OP = G("OP");
 let birth = 77;
 Math.random = () => { birth = (Math.imul(birth, 1664525) + 1013904223) >>> 0; return birth / 4294967296; };
 const turnAtAge = (age) => { for (let t = 0; t < 400; t++) if (G("lifeTimeAt")(t).age >= age) return t; return -1; };

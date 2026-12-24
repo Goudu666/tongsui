@@ -169,6 +169,7 @@ function lifeRepair(s: LifeState, c: Content): string[] {
       notes.push("fate.treat " + w.fate.treat + " 已不存在，作废");
       delete w.fate.treat;
     }
+    talkRepair(s, c, notes); // 商量着的那件、多排的那件（talk.ts）
     if (w.ferry) for (var fe = 0; fe < ROLES.length; fe++) {
       var fsc = w.ferry[ROLES[fe]];
       if (!fsc || c.map.scenes.some(function (x) { return x.id === fsc; })) continue;
@@ -229,6 +230,7 @@ function lifeRepair(s: LifeState, c: Content): string[] {
   promiseRepair(s, c, notes); // 拉过的钩（promise.ts）记着内容里的 id
   focusRepair(s, c, notes); // 心思（focus.ts）记着内容里的 id
   habitRepair(s, c, notes); // 养成的习惯（habit.ts）也记着内容里的 id
+  backRepair(s, c, notes); // 背后贴的条（back.ts）记着贴在哪儿
   sealedRepair(s, c, notes); // 封着的字（sealed.ts）记着是哪一种纸
 
   if (s.contentVersion !== c.version) {

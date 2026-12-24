@@ -21,6 +21,8 @@ const AfterMe := preload("res://scripts/ui/after_me.gd")
 const KnockUi := preload("res://scripts/duet/knock_ui.gd")
 const KeepUi := preload("res://scripts/duet/keep_ui.gd")
 const NatureUi := preload("res://scripts/duet/nature_ui.gd")
+const NickUi := preload("res://scripts/duet/nick_ui.gd")
+const BackUi := preload("res://scripts/duet/back_ui.gd")
 const DramaUi := preload("res://scripts/ui/drama_ui.gd")
 const Unveil := preload("res://scripts/ui/unveil.gd")
 const CineUi := preload("res://scripts/ui/cine_ui.gd")
@@ -38,6 +40,7 @@ const Traces := preload("res://scripts/world3d/traces3d.gd")
 const Near := preload("res://scripts/ui/near.gd")
 const ContentStore := preload("res://scripts/net/content_store.gd")
 const DuetUI := preload("res://scripts/duet/duet_ui.gd")
+const TalkUI := preload("res://scripts/duet/talk_ui.gd")
 const AsideUI := preload("res://scripts/duet/aside_ui.gd")
 const WalkUI := preload("res://scripts/duet/walk_ui.gd")
 const DuoUI := preload("res://scripts/duet/duo_ui.gd")
@@ -89,6 +92,8 @@ var gestures: GestureTray
 var photo_call: PhotoCall  ## 合影：叫 TA 一起、点头、底片到了洗一张（ui/photo_call.gd）
 var promises: PromiseUi  ## 拉钩：纸带底下的小签和那几张卡（ui/promise_ui.gd）
 var natures: NatureUi  ## 性子：说说 TA 是个什么样的人，翻开跟真选过的比（duet/nature_ui.gd，docs/NATURE.md）
+var nicks: NickUi    ## 互相起的外号（duet/nick_ui.gd，docs/PRANK.md）
+var backs: BackUi    ## 背后贴条：画、贴、摸、揭（duet/back_ui.gd，docs/PRANK.md）
 var keeps: KeepUi  ## 留一天：一章过完各留一天，走到最后翻开（duet/keep_ui.gd，docs/KEEP.md）
 var cinema: CineUi ## 剧情镜头（ui/cine_ui.gd，world3d/director3d.gd）：大事过后切几个镜头
 var knocks: KnockUi  ## 敲三下：按钮、定暗号、最后一回（duet/knock_ui.gd，docs/KNOCK.md）
@@ -159,13 +164,15 @@ var solo_line := false         ## 现在这条人生线是一个人过的（快�
 var world: WorldView
 var paper: ColorRect       ## 最底下那张带颗粒的纸
 var net: NetClient
-var names: Dictionary = {"qing": "青", "mei": "梅"}
+var names: Dictionary = {"qing": "青", "mei": "梅"}       ## 屏上怎么叫：起过外号的，这一世里是外号（duet/nick_ui.gd）
+var real_names: Dictionary = {"qing": "青", "mei": "梅"}  ## 本名：认长卷上的字、信、讣告、存下来的相片用它
 var my_role := "qing"
 var life: Dictionary = {}
 var last_world: Dictionary = {}
 var offline_preview := false
 var duet: DuetUI  ## 「接话」的界面：搭上了 / 回话（见 docs/DUET.md）
 var walk: WalkUI  ## 两个人一起走：按住 TA 就牵上，点 TA 的牌子就去找 TA（见 docs/DUET.md 第九节）
+var talk: TalkUI  ## 商量着来、一人半句、猜拳定（见 docs/DUET.md 第十节）
 var aside: AsideUI  ## 插一手：TA 一个人碰上的事，这边看得见、能指一项（见 docs/DUET.md 第八节）
 var skies: SideUI  ## 拼一片天（样机，docs/SIDE.md）：菜单里点开，两台手机挨着放成一片夜空
 var duo: DuoUI  ## 双人戏：满屏的一场，两个人四只手（见 docs/DUET.md 第七节）
@@ -207,6 +214,7 @@ func _ready() -> void:
 	duet = DuetUI.new(self)
 	tandem = TandemUI.new(self)
 	duo = DuoUI.new(self)
+	talk = TalkUI.new(self)
 	waits = WaitUI.new(self)
 	legacy = LegacyUI.new(self)
 	lobby = LobbyPages.new(self)
@@ -357,6 +365,11 @@ func _build_layers() -> void:
 	hud.add_child(aside)
 	walk = WalkUI.new(self)   # 排在心思后头：点地面这一下先问它（牵着的时候点地面是换我领路）
 	hud.add_child(walk)
+	backs = BackUi.new(self)
+	hud.add_child(backs)
+	nicks = NickUi.new(self)
+	add_child(nicks)
+	hud.add_child(nicks.layer())
 	goal_panel = GoalPanel.new()
 	goal_panel.visible = false
 	goal_panel.pressed.connect(info.show_goal_detail)
@@ -967,6 +980,7 @@ func _start_preview() -> void:
 	offline_preview = true
 	_set_role("qing")
 	names = {"qing": "青", "mei": "梅"}
+	real_names = names
 	life = {"turn": 0}
 	last_world = {}
 	_enter_world()
@@ -988,7 +1002,7 @@ func _process(delta: float) -> void:
 		_toast_late = ""
 		_toast(late)
 	world.watching = _other() if after.on else ""
-	world.controllable = not modal.visible and not screen.visible and not world.playing and not sysmenu.is_open() and not after.on and not knocks.busy() and not keeps.busy() and not skies.is_open() and sealed.mode == ""
+	world.controllable = not modal.visible and not screen.visible and not world.playing and not sysmenu.is_open() and not after.on and not knocks.busy() and not keeps.busy() and not backs.busy() and not skies.is_open() and sealed.mode == ""
 	_pump_era(delta)
 	_hud_mood(delta)
 	_refresh_partner()
@@ -1081,6 +1095,7 @@ func _check_say(data: Dictionary) -> void:
 	var say: Dictionary = _dict(_dict(_dict(data.get("actors")).get(_other())).get("say"))
 	if Speech.is_new(_say_seen, say):
 		var text := str(say.get("t", ""))
+		text = nicks.with_name(text, int(say.get("n", 0)))
 		_say = {"text": text, "until": Time.get_ticks_msec() + int(Speech.seconds(text) * 1000.0)}
 	_say_seen = int(say.get("n", 0))
 
@@ -1180,12 +1195,15 @@ func _make_net() -> void:
 		net.side_heard.connect(skies.on_msg)
 		net.connection_changed.connect(skies.on_line)
 		net.aside_beat.connect(aside.on_beat)
+		net.talk_state.connect(talk.on_talk)
 		net.walk_beat.connect(walk.on_beat)
 		net.emote_received.connect(gestures.receive)
 		net.photo_film.connect(photo_call.on_film)
 		net.knock_heard.connect(knocks.on_knock)
 		net.keep_changed.connect(keeps.on_keep)
 		net.nature_changed.connect(natures.on_nature)
+		net.nick_changed.connect(nicks.on_msg)
+		net.back_beat.connect(backs.on_beat)
 
 
 ## 菜单里的「回大厅」：离开这条人生线（存档在服务器上，影子替你过着），回到挑人生线的那一页
@@ -1257,10 +1275,12 @@ func _on_presence(data: Dictionary) -> void:
 # ======================================================================
 
 func _on_snapshot(data: Dictionary) -> void:
-	names = data.names
+	real_names = data.names
 	_set_role(str(data.you))
 	juice.on_snapshot(data)
+	talk.again()
 	life = data.life
+	nicks.rename()
 	DaySnap.DayAlbum.line = str(data.get("lifelineId", ""))
 	if _fit_key() != _fitted_for:
 		_fit_content(true)
@@ -1319,6 +1339,7 @@ func _resume_event(pe: Variant) -> void:
 		return
 	var mine: Variant = pe.get("mine")
 	if modal.visible and str(modal.get_meta("waiting_event", "")) == str(pe.eventId):
+		talk.resume(pe)
 		duo.resume(pe)  # 双人戏：断着的那会儿对方动了什么，要一整份回来
 		# 选是选了，消息正好断在路上：服务器那边还空着。替他再送一遍，不然两头都写着「等 TA」，谁也不动
 		if mine == null and str(modal.get_meta("chosen", "")) != "":
@@ -1400,7 +1421,7 @@ func _move_house() -> void:
 func _build_world() -> void:
 	world = WorldView.new()
 	add_child(world)
-	world.setup(content, my_role, names)
+	world.setup(content, my_role, real_names)
 	world.stage3d.visibility_changed.connect(_tuck_paper)
 	_tuck_paper()
 	var t := LifeTime.at(int(life.get("turn", 0)))
@@ -1440,6 +1461,8 @@ func _leave_world() -> void:
 	knocks.reset()
 	keeps.reset()
 	natures.reset()
+	nicks.reset()
+	backs.reset()
 	sealed.reset()
 	focus.reset()
 	aside.reset()
@@ -1778,6 +1801,7 @@ func _on_world_state(data: Dictionary) -> void:
 	tandem.on_world(data)
 	duo.on_world(data)
 	aside.on_world(data)
+	talk.on_world(data)
 	waits.on_world(data)
 	promises.on_world(data)
 	photo_call.on_world(data)
@@ -1881,7 +1905,10 @@ func _stand(people: Array) -> float:
 	modal_who.play(out)
 	var both := out.size() > 1
 	var room := ui.size.x - (960.0 if both else 640.0)
-	modal_center.offset_left = 0.0 if both else 560.0
+	# 一个人站着，卡片往另一边让
+	var left := not both and int(out[0].side) < 0
+	modal_center.offset_left = 560.0 if left else 0.0
+	modal_center.offset_right = 0.0 if both or left else -560.0
 	modal_card.custom_minimum_size.x = minf(modal_card.custom_minimum_size.x, room)
 	return room
 
@@ -1951,6 +1978,8 @@ func _replay_held() -> bool:
 		if str(held_log.get("kind", "")) == "day":
 			if not focus.skim.take_day(held_log):
 				_show_day(held_log)
+		elif str(held_log.get("kind", "")) == "back":
+			backs.reveal(held_log)
 		else:
 			cards.show_result(held_log)
 	if not modal.visible and not _held_event.is_empty():
@@ -1965,7 +1994,7 @@ func _on_log_entries(data: Dictionary) -> void:
 	data.entries = Near.say_all(data.entries, life.get("abode"), events_by_id, my_role)
 	if Traces.note(life, data.entries) and world != null:
 		world.stage3d.recall()
-	var mine_gone: bool = after.on or data.entries.any(func(x): return str(x.get("kind", "")) == "death" and AfterMe.who(x, names) == my_role)
+	var mine_gone: bool = after.on or data.entries.any(func(x): return str(x.get("kind", "")) == "death" and AfterMe.who(x, real_names) == my_role)
 	if not mine_gone:
 		juice.on_log(data.entries)
 	for e in data.entries:
@@ -2008,6 +2037,8 @@ func _on_log_entries(data: Dictionary) -> void:
 		elif kind == "promise":
 			# 拉钩（服务器 promise.ts）：拉上了、兑上了、没兑上，两个人看的是同一张卡
 			promises.on_entry(e)
+		elif kind == "back":
+			backs.on_entry(e)
 		elif kind == "habit":
 			habits.on_entry(e)
 		elif kind == "focus":
@@ -2059,7 +2090,7 @@ func _on_log_entries(data: Dictionary) -> void:
 				_toast("%s学到手了：%s" % [str(names.get(_other(), "TA")), what])
 		elif kind == "death":
 			# 离世：整屏一页，等今天的小结合上再弹（_pump_era）
-			_gone = AfterMe.who(e, names)
+			_gone = AfterMe.who(e, real_names)
 			_gone_words = DramaUi.lines_for(e, my_role)
 			_era_wait = maxf(_era_wait, 0.5)
 
@@ -2105,7 +2136,7 @@ func _show_day(e: Dictionary) -> void:
 	if desk != null:
 		_label(page, "早上，信到了。", 32, P.role_color(_other()))
 		for l in letters:
-			LetterCard.build(desk, l, names)
+			LetterCard.build(desk, l, real_names)
 		if e.get("crossed") is String:
 			_label(desk, str(e.crossed), 30, P.INK_SOFT)
 	# 有信的那天左栏最长（日结 + 关口 + 「信到了」），按钮跟在左栏底下会落到屏幕外头，
@@ -2134,11 +2165,11 @@ func _pump_era(delta: float) -> void:
 func _flush_era() -> void:
 	if _era_queue.is_empty() and not _met and _gone == "":
 		return
-	var pages: Array = [Near.met_card(content, Near.born_in(life), names)] if _met else []
+	var pages: Array = [Near.met_card(content, Near.born_in(life), real_names)] if _met else []
 	_met = false
 	if _gone != "":
 		var person := _dict(_dict(life.get("persons")).get(_gone))
-		pages.append(AfterMe.page(_gone, my_role, int(person.get("diedAtAge", LifeTime.at(int(life.get("turn", 0))).age)), life, names, content, world.stage3d.clothes_season(_gone) if world != null else "", _gone_words))
+		pages.append(AfterMe.page(_gone, my_role, int(person.get("diedAtAge", LifeTime.at(int(life.get("turn", 0))).age)), life, real_names, content, world.stage3d.clothes_season(_gone) if world != null else "", _gone_words))
 		_gone = ""
 		_gone_words = []
 	for pg in Era.pages(_era_queue, my_role, Era.decade(_era_now())):

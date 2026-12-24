@@ -23,6 +23,8 @@ const CUE_DB := {
 	"tap": -5.5, "page": -9.5, "toast": -6.5, "type": -2.5,
 	# 反馈（爽感层 ui/juice.gd、ui/reveal.gd）：算盘珠、长一点
 	"bead": -10.5, "gain": -11.5, "coin": -8.0, "cord": -8.0,
+	# 串供里咳的一声（duet/duo_alibi.gd）：要听得见、数得清
+	"cough": 1.0, "cough_mei": -5.5,
 	# 提示
 	"shake": -5.0, "bell_duet": -14.5, "error": -4.0, "door_open": -10.0, "door_close": -7.5,
 	# 结果：盖大印、够线、差一点、一个阶段过完；做选择的章、醒木

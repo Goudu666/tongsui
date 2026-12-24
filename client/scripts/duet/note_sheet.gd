@@ -1,10 +1,11 @@
 extends Control
 ## 一张传完的纸条（双人戏「传纸条」，duo_note.gd）：画、谁画的、本来是什么、先猜成了什么。结算卡上用。
-## 笔画怎么存、怎么画也在这儿，台子上和卡上是同一套。
+## 笔画怎么存、怎么画在 ui/ink_line.gd，台子上和卡上是同一套。
 
 const P := preload("res://scripts/ui/palette.gd")
 const Paper := preload("res://scripts/ui/paper.gd")
-const PAGE := Vector2(1000, 640)   ## 纸上的格子
+const Ink := preload("res://scripts/ui/ink_line.gd")
+const PAGE := Ink.PAGE
 const W := 520.0
 
 var sheet: Dictionary
@@ -23,45 +24,16 @@ func _init(p_sheet: Dictionary, p_name: String, p_taped: bool) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-static func _b36(v: int) -> String:
-	const D := "0123456789abcdefghijklmnopqrstuvwxyz"
-	return D[clampi(v, 0, 1295) / 36] + D[clampi(v, 0, 1295) % 36]
-
-
 static func encode(p: Vector2) -> String:
-	return _b36(int(round(p.x))) + _b36(int(round(p.y)))
+	return Ink.encode(p)
 
 
 static func decode(s: String) -> PackedVector2Array:
-	const D := "0123456789abcdefghijklmnopqrstuvwxyz"
-	var out := PackedVector2Array()
-	var i := 0
-	while i + 4 <= s.length():
-		out.append(Vector2(D.find(s[i]) * 36 + D.find(s[i + 1]), D.find(s[i + 2]) * 36 + D.find(s[i + 3])))
-		i += 4
-	return out
+	return Ink.decode(s)
 
 
-## 笔画：同一笔描两道，第二道细一点错开一点，像彩铅
 static func draw_ink(c: CanvasItem, ink: Array, r: Rect2, w := 9.0) -> void:
-	var k := r.size.x / PAGE.x
-	for s in ink:
-		var pts: PackedVector2Array = s.pts
-		var col := P.role_color(str(s.r))
-		if pts.size() == 1:
-			c.draw_circle(r.position + pts[0] * k, w * k * 0.8, col, true, -1.0, true)
-			continue
-		var out := PackedVector2Array()
-		for p in pts:
-			out.append(r.position + p * k)
-		if out.size() < 2:
-			continue
-		c.draw_polyline(out, col, w * k, true)
-		c.draw_circle(out[0], w * k * 0.5, col, true, -1.0, true)
-		c.draw_circle(out[out.size() - 1], w * k * 0.5, col, true, -1.0, true)
-		for i in out.size():
-			out[i] += Vector2(2.0, -2.4) * k
-		c.draw_polyline(out, Color(P.PAPER_HI, 0.28), w * k * 0.32, true)
+	Ink.draw_ink(c, ink, r, w)
 
 
 func _draw() -> void:

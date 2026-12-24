@@ -73,6 +73,7 @@ void fragment() {
 	float sat = (top - c.b) / max(top, 0.01);
 	float pale = clean * smoothstep(0.62, 0.92, top) * smoothstep(0.08, 0.18, sat) * (1.0 - smoothstep(0.30, 0.50, sat));
 	pale *= 1.0 - smoothstep(0.03, 0.10, (c.r - c.g) / max(c.r, 0.01));
+	pale *= smoothstep(-0.40, -0.15, (c.r - c.g) / max(c.r, 0.01));   // 青的、薄荷绿的也不动：把绿收到跟红一样，太阳底下的青就成了蓝
 	c.b = mix(c.b, top * 0.87, pale * 0.7);
 	c.g = mix(c.g, min(c.g, c.r * 0.97), pale);
 	// 下午四五点，日光从白走到金，半路上是柠檬黄，地和脸都发黄发青。真的夕阳是往桃色走的：黄的把绿收一点、蓝补一点；

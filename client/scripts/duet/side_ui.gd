@@ -109,6 +109,7 @@ func close() -> void:
 
 func _drop() -> void:
 	if is_open():
+		stage.set_process(false)      # 要到这一帧完才真没了：不停下，说完「走了」还会再对一回钟
 		stage.queue_free()
 	stage = null
 	real = false

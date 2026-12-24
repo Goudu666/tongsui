@@ -22,6 +22,7 @@ const SLOT_IDS := ["morning", "am", "pm", "evening", "night"]
 const INDOOR := ["building", "rental", "yard", "villa", "tongzi", "compound", "library", "store", "lane", "hotel", "bus", "arcade", "nook"]
 const TALK_DIST := 190.0
 const TALK_COOLDOWN := 24.0
+const SAY_NEAR := 620.0   ## say_near：这么近的街坊才看得见你背上有什么
 ## 给主角让地方：主角停下来（做事，或者站住看看）、和街坊叠在一块时才让；走过去不让（以前一走近就滑开 95，像被挤走）
 const GIVE_NEAR := 124.0  ## 叠得多近才算挡着（3D 的人比 2D 大三成，92 的时候肩膀还蹭着）
 const GIVE_WAIT := 0.5    ## 停下来多久之后才挪（刚到跟前不动）
@@ -294,6 +295,24 @@ func said_rect() -> Rect2:
 	return Rect2()
 
 
+## 挨着 at 的那位街坊开口说这一句（背后贴条，duet/back_ui.gd）；跟前没有人是 false
+func say_near(at: Vector2, line: String) -> bool:
+	var best: Folk = null
+	for p in _people:
+		if is_instance_valid(p) and p.visible and absf(p.position.y - at.y) < 60.0 and absf(p.position.x - at.x) < SAY_NEAR and _in_view(p) and (best == null or absf(p.position.x - at.x) < absf(best.position.x - at.x)):
+			best = p
+	if best == null:
+		return false
+	best.say(line, at.x)
+	return true
+
+
+## 站在画面里头（两边各让出一成二）：镜头推近以后，挨得近的人也可能在画面外，说了没人看见
+func _in_view(p: Node2D) -> bool:
+	var x := p.get_global_transform_with_canvas().origin.x / maxf(1.0, get_viewport_rect().size.x)
+	return x > 0.12 and x < 0.88
+
+
 ## 主角（本地玩家）在哪：街坊搭腔看这个
 func me_pos() -> Variant:
 	if world == null or world.me() == null:
@@ -356,6 +375,15 @@ class Folk extends Node2D:
 		_flip = randf() < 0.35
 		_bub_wait = randf_range(2.0, 6.0)
 
+	func say(line: String, toward: float) -> void:
+		_say = line
+		_say_t = 0.0
+		_cool = TALK_COOLDOWN
+		host.talk_until = Time.get_ticks_msec() / 1000.0 + 3.8
+		_flip = toward < position.x
+		_bub = ""
+
+
 	func _process(delta: float) -> void:
 		_t += delta
 		_left -= delta
@@ -369,12 +397,7 @@ class Folk extends Node2D:
 		if me != null and not host.world.hush and _cool <= 0.0 and now > float(host.talk_until) and absf((me as Vector2).y - position.y) < 60.0 and absf((me as Vector2).x - position.x) < TALK_DIST:
 			var said := _pick_line()
 			if said != "":
-				_say = said
-				_say_t = 0.0
-				_cool = TALK_COOLDOWN
-				host.talk_until = now + 3.8
-				_flip = (me as Vector2).x < position.x
-				_bub = ""
+				say(said, (me as Vector2).x)
 		if _say != "":
 			_say_t += delta
 			if _say_t > 3.6:

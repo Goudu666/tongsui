@@ -119,7 +119,7 @@ def boy_rich(body):
             out.append(piece("sleevecuff_" + n, gaussian_filter1d(W.cuff(S, .955, 1.0, .0032 * k), .8, axis=0), True, "inner", (2, 4)))
         return out
     return _kid(body, False, dict(shoes="loafer", relief=creased, ease=lerp([0, .15, .3, .55, .8, 1], [.008, .016, .024, .030, .030, .028])),
-                dict(stuff="wool", hem=-.035, open=.3, shut=1, meet=True, lip=True, cap=.24, nip=.4, relief=lambda s, r, W_, H: seam(s - W_ * .5) + seam(s - W_ * .22) + seam(s - W_ * .78) + stitch(H - r - .008, s), arm=lambda s, r, W_, H: seam(s - W_ * .02),
+                dict(stuff="wool", hem=-.035, open=.3, shut=1, meet=True, lip=True, cap=.14, nip=.4, relief=lambda s, r, W_, H: seam(s - W_ * .5) + seam(s - W_ * .22) + seam(s - W_ * .78) + stitch(H - r - .008, s), arm=lambda s, r, W_, H: seam(s - W_ * .02),
                      ease=lerp([0, .12, .3, .5, .85, 1], [.007, .012, .024, .030, .034, .036]), sleeve=lerp([0, .09, .18, .5, .85, 1], [.002, .006, .016, .020, .021, .020])), more,
                 lap=dict(low=.42, neck=52, lapel=True), coll=dict(wide=.074, stand=.018, fall=.034, tip=.050, gorge=.78), knit=dict(show=.55))
 
@@ -136,7 +136,7 @@ def girl_rich(body):
         out += [piece("waistbow_%d" % i, p, True, "accent", (1, 1)) for i, p in enumerate(W.bow(b, (1, 0, 0), (0, 1, .32), .150 * k, tails=2.2))]
         return out + _bows(s, .078)
     return _sash(W._young(body, True, dict(slot="top", hem=.02, neck=.010, dip=W.NECK, ease=lerp([0, .3, 1], [.005, .012, .014])),
-                    dict(ease=lerp([0, .09, .18, .4, .70, .90, 1], [.002, .008, .034, .040, .034, .012, .009]), short=.94),
+                    dict(ease=lerp([0, .09, .18, .4, .70, .90, 1], [.002, .008, .034, .040, .034, .012, .009]), short=.94, cap=.14),
                     dict(kind="skirt", rise=.10, flare=.34, pleats=18, deep=.022, slot="bottom", band="accent", sock=.86, shoes="mary", true=True), None, more))
 
 
@@ -200,7 +200,7 @@ def boy_rich_winter(body):
         out.append(piece("collar_fur", plush(gaussian_filter1d(line, 2, axis=0, mode="nearest"), .034 * k), True, "extra", (1, 1)))
         return out + W.scarf(s, C, .005)
     return _kid(body, False, dict(shoes="loafer", relief=creased, ease=lerp([0, .15, .3, .55, .8, 1], [.008, .016, .024, .030, .030, .028])),
-                dict(stuff="wool", hem=-.165, open=.3, shut=1, meet=True, lip=True, cap=.24, gravity=.7, relief=W.peacoat_relief(.076, .20), arm=lambda s, r, W_, H: seam(s - W_ * .02),
+                dict(stuff="wool", hem=-.165, open=.3, shut=1, meet=True, lip=True, cap=.14, gravity=.7, relief=W.peacoat_relief(.076, .20), arm=lambda s, r, W_, H: seam(s - W_ * .02),
                      ease=lerp([0, .12, .3, .5, .75, 1], [.009, .016, .032, .040, .052, .070]), sleeve=lerp([0, .09, .18, .5, .85, 1], [.003, .008, .020, .026, .026, .025])), more)
 
 
@@ -219,7 +219,7 @@ def girl_rich_winter(body):
         out.append(piece("collar_fur", plush(gaussian_filter1d(line, 2, axis=0, mode="nearest"), .040 * k), True, "extra", (1, 1)))
         return out + beret(s)
     return _kid(body, True, dict(kind="skirt", stuff="crepe", rise=.105, hem=1.02, flare=.30, pleats=18, deep=.023, keep=.10, shoes="boot"),
-                dict(stuff="wool", hem=-.150, open=.3, shut=1, meet=True, lip=True, cap=.24, gravity=.6, relief=lambda s, r, W_, H: seam(s - W_ * .5) + seam(s - W_ * .24) + seam(s - W_ * .76) + stitch(H - r - .010, s), arm=lambda s, r, W_, H: seam(s - W_ * .02),
+                dict(stuff="wool", hem=-.150, open=.3, shut=1, meet=True, lip=True, cap=.14, gravity=.6, relief=lambda s, r, W_, H: seam(s - W_ * .5) + seam(s - W_ * .24) + seam(s - W_ * .76) + stitch(H - r - .010, s), arm=lambda s, r, W_, H: seam(s - W_ * .02),
                      ease=lerp([0, .12, .3, .5, .75, 1], [.009, .016, .032, .040, .062, .098]), sleeve=lerp([0, .09, .18, .5, .85, 1], [.003, .008, .020, .026, .026, .024])), more)
 
 
@@ -241,7 +241,7 @@ def boy_poor(body):
     rows = [("trim", .10, .17), ("paper", .17, .205), ("accent", .30, .40), ("metal", .40, .435), ("trim", .53, .60), ("accent", .70, .79), ("paper", .79, .825)]
     arm = [("accent", .18, .26), ("paper", .26, .29), ("trim", .40, .48), ("accent", .58, .66)]
     zone = lambda r: [(c, a, b, 0, 1) for c, a, b in r]
-    return _kid(body, False, dict(shoes="sneaker", hem=-.022), dict(stuff="knit", hem=-.100, open=.3, lip=True, cap=.26, relief=lambda s, r, W_, H: .0016 * step(.034 - (H - r), .002) + .0010 * (H - r < .034) * W.bump((s / .0055) % 1 - .5, .5), arm=Y.arm_relief,
+    return _kid(body, False, dict(shoes="sneaker", hem=-.022), dict(stuff="knit", hem=-.100, open=.3, lip=True, cap=.14, relief=lambda s, r, W_, H: .0016 * step(.034 - (H - r), .002) + .0010 * (H - r < .034) * W.bump((s / .0055) % 1 - .5, .5), arm=Y.arm_relief,
                 ease=lerp([0, .12, .3, .5, .85, 1], [.009, .018, .038, .052, .060, .044]), sleeve=lerp([0, .09, .18, .5, .85, 1], [.004, .010, .026, .034, .034, .026])), more,
                 dict(coat=zone(rows), sleeve_l=zone(arm), sleeve_r=zone(arm), **let_down("ink")), lap=dict(low=.055, neck=14, lapel=False), coll=dict(SOFT, fall=.034, tip=.046))
 
@@ -261,7 +261,7 @@ def girl_poor(body):
         W_ = Y.ends(C, False, int(.10 * len(C)))
         out.append(mend(C, False, .285 * W_, .055 * k, .105 * k, .080 * k, "extra", .06, "placket_mend0"))
         return out + [knee(s, "l", .125 * k, .135 * k, "leather", .055 * k, .06), dict(knee(s, "r", .095 * k, .085 * k, "extra", .015 * k, -.06), name="legpatch2_r")] + _bows(s, .050)
-    return _kid(body, True, dict(shoes="cloth", hem=-.020), dict(stuff="wool", hem=-.095, open=.3, lip=True, cap=.26, relief=lambda s, r, W_, H: seam(s - W_ * .5) + stitch(H - r - .012, s) + stitch(np.minimum(s, W_ - s) - .012, r), arm=Y.arm_relief,
+    return _kid(body, True, dict(shoes="cloth", hem=-.020), dict(stuff="wool", hem=-.095, open=.3, lip=True, cap=.14, relief=lambda s, r, W_, H: seam(s - W_ * .5) + stitch(H - r - .012, s) + stitch(np.minimum(s, W_ - s) - .012, r), arm=Y.arm_relief,
                 ease=lerp([0, .12, .3, .5, .85, 1], [.009, .018, .038, .052, .064, .066]), sleeve=lerp([0, .09, .18, .5, .85, 1], [.004, .010, .026, .034, .034, .030])), more,
                 let_down("ink"), lap=dict(low=.060, neck=16, lapel=False), coll=dict(SOFT, fall=.046, tip=.060))
 
@@ -311,7 +311,7 @@ def boy_poor_winter(body):
         out.append(elbow(SR, "r", .100 * k, .125 * k, "leather"))
         return out + W.scarf(s, C, .005) + ushanka(s, "top", "extra")
     pad = lambda s, r, W_, H: .0005 * W.bump((r / .070) % 1 - .5, .4) + seam(s - W_ * .5) + seam(s - W_ * .27) + seam(s - W_ * .73) + stitch(H - r - .012, s)
-    return _kid(body, False, dict(shoes="sneaker", hem=-.018), dict(stuff="wool", hem=-.330, open=.3, shut=1, meet=True, lip=True, cap=.26, gravity=.8, relief=pad, arm=Y.arm_relief,
+    return _kid(body, False, dict(shoes="sneaker", hem=-.018), dict(stuff="wool", hem=-.330, open=.3, shut=1, meet=True, lip=True, cap=.14, gravity=.8, relief=pad, arm=Y.arm_relief,
                 ease=lerp([0, .12, .3, .5, .75, 1], [.012, .024, .048, .060, .076, .096]), sleeve=lerp([0, .09, .18, .5, .85, 1], [.005, .012, .030, .040, .040, .038])), more, let_down("ink"))
 
 
@@ -344,5 +344,5 @@ def girl_poor_winter(body):
             out.append(piece("sleevecuff_" + n, gaussian_filter1d(q + N * puff[..., None], .8, axis=0), True, "leather", (2, 3), relief=lambda s_, r_, W_, H_: .0012 * W.bump(np.minimum(r_, H_ - r_) - .010, .0025) + stitch(np.minimum(r_, H_ - r_) - .014, s_)))
         out += [knee(s, "l", .125 * k, .135 * k, "top", .055 * k, .06)]
         return out + _bows(s, .050) + [dict(p, slot="accent") if p["slot"] == "extra" else p for p in Y.mittens(s, C, k)]
-    return _kid(body, True, dict(shoes="cloth", hem=-.018), dict(stuff="wool", hem=-.085, open=.3, lip=True, cap=.26, puff=(pitch, .018), relief=Y.down_relief(pitch * .58), arm=Y.down_relief(pitch * .58), gravity=.6,
+    return _kid(body, True, dict(shoes="cloth", hem=-.018), dict(stuff="wool", hem=-.085, open=.3, lip=True, cap=.14, puff=(pitch, .018), relief=Y.down_relief(pitch * .58), arm=Y.down_relief(pitch * .58), gravity=.6,
                 ease=lerp([0, .12, .3, .5, .75, 1], [.011, .024, .046, .058, .062, .050]), sleeve=lerp([0, .09, .18, .5, .85, 1], [.004, .012, .028, .036, .036, .024])), more, let_down("ink"))

@@ -126,8 +126,9 @@ function snapshot(s: LifelineMatch, role: Role) {
   var view: any = {};
   for (var k in life) {
     // 封着的字（sealed.ts）一个都不许漏出去，只走 sealedView()
+    // 背后贴的条（back.ts）、起的外号（nick.ts）：各人看得见的那一份走 OP.BACK、OP.NICK（room_prank.ts），这儿一个字不带
     // duet 不原样给：里面有「对门当年猜我会选什么」，只走 duetView()
-    if (k === "rng" || k === "seed" || k === "world" || k === "duet" || k === "sealed") continue;
+    if (k === "rng" || k === "seed" || k === "world" || k === "duet" || k === "sealed" || k === "back" || k === "nick") continue;
     view[k] = (life as any)[k];
   }
   // 生在几等人家、住哪儿（birth.ts）：投胎页上头那一条、对门牌子上「TA 住哪儿」读它。只加了可选字段
@@ -165,6 +166,7 @@ function snapshot(s: LifelineMatch, role: Role) {
         hooks: promiseWarns(life, CONTENT),
         tandem: tandemView(CONTENT, w.event),
         duo: duoView(life, CONTENT, w.event),
+        talk: talkView(life, CONTENT, w.event, role),
       };
     }
     view.world = { minute: Math.floor(w.minute), slot: w.slot, ready: worldReadyView(life), playing: w.playing, rest: w.rest, actors: w.actors, event: ev, story: storyView(life, CONTENT) };
@@ -179,9 +181,10 @@ function snapshot(s: LifelineMatch, role: Role) {
 function eventView(life: LifeState, pe: PendingEvent): any {
   var duo = duoView(life, CONTENT, pe);
   var aside = asideView(life, CONTENT, pe);
-  if (!pe.tandem && !duo && !aside) return pe;
+  if (!pe.tandem && !duo && !aside && !pe.talk) return pe;
   var out: any = {};
-  for (var k in pe) if (k !== "duo") out[k] = k === "tandem" ? tandemView(CONTENT, pe) : (pe as any)[k];
+  if (pe.talk) out.talk = { kind: pe.talk.kind }; // 要商量的（talk.ts）：只说开了，细的各人一份，走 TALK
+  for (var k in pe) if (k !== "duo" && k !== "talk") out[k] = k === "tandem" ? tandemView(CONTENT, pe) : (pe as any)[k];
   if (duo) out.duo = duo;
   if (aside) out.aside = aside;
   return out;
@@ -325,6 +328,8 @@ function worldView(s: LifelineMatch) {
     // 敲三下（knock.ts）：该不该定暗号、谁起的头、定下来的节奏。有这一栏的服务器才认 KNOCK。只加了可选字段，PROTOCOL_VERSION 不动
     knock: knockView(life),
     walk: walkView(s),
+    // 商量着来（talk.ts）：有这一栏的服务器才认 TALK。只加了可选字段，PROTOCOL_VERSION 不动
+    talk: {},
     // 等谁、还有几秒影子替他定；still：日子停着（走了的那个人在看，活着的那个人不在）。只加了可选字段，PROTOCOL_VERSION 不动
     hold: holdView(s),
     still: !roomRuns(s, life) && !roomPens(s).length && !sideStill(s), // 有人对着纸写字、两个人在楼顶看天也停着，那不是「等 TA 回来」（谁在写走 SEALED 的 pen）

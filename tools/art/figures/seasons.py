@@ -402,7 +402,7 @@ def girl_childhood_autumn(body):
         for n, S in (("l", SL), ("r", SR)):
             out.append(piece("sleevecuff_" + n, gaussian_filter1d(W.cuff(S, .925, 1.0, .0040 * k), .8, axis=0), True, "trim", (3, 4), relief=lambda s_, r_, W_, H_: .0012 * W.bump((s_ / .0050) % 1 - .5, .5)))
         return out + bows(s)
-    return _kid(body, True, dict(stuff="knit", hem=-.050, open=.3, lip=True, cap=.26, relief=lambda s, r, W_, H: .0016 * step(.034 - (H - r), .002) + .0010 * (H - r < .034) * W.bump((s / .0055) % 1 - .5, .5), arm=arm_relief, coll=(dict(low=.055, neck=14, lapel=False), dict(SOFT, fall=.034, tip=.044)),
+    return _kid(body, True, dict(stuff="knit", hem=-.050, open=.3, lip=True, cap=.14, relief=lambda s, r, W_, H: .0016 * step(.034 - (H - r), .002) + .0010 * (H - r < .034) * W.bump((s / .0055) % 1 - .5, .5), arm=arm_relief, coll=(dict(low=.055, neck=14, lapel=False), dict(SOFT, fall=.034, tip=.044)),
                                  ease=lerp([0, .12, .3, .5, .85, 1], [.007, .012, .026, .036, .040, .028]), sleeve=lerp([0, .09, .18, .5, .85, 1], [.002, .006, .016, .022, .023, .016])), more, "mary")
 
 
@@ -419,7 +419,7 @@ def boy_childhood_autumn(body):
         for n, S in (("l", SL), ("r", SR)):
             out.append(piece("sleevecuff_" + n, gaussian_filter1d(W.cuff(S, .925, 1.0, .0040 * k), .8, axis=0), True, "trim", (3, 4), relief=rib))
         return out
-    return _kid(body, False, dict(stuff="wool", hem=-.035, open=.3, lip=True, cap=.26, relief=lambda s, r, W_, H: seam(s - W_ * .27) + seam(s - W_ * .73) + seam(r - .085) + .0018 * step(.034 - (H - r), .002) + .0010 * (H - r < .034) * W.bump((s / .0060) % 1 - .5, .5), arm=arm_relief, coll=(dict(low=.22, neck=40, lapel=False), dict(SOFT, gorge=.45)),
+    return _kid(body, False, dict(stuff="wool", hem=-.035, open=.3, lip=True, cap=.14, relief=lambda s, r, W_, H: seam(s - W_ * .27) + seam(s - W_ * .73) + seam(r - .085) + .0018 * step(.034 - (H - r), .002) + .0010 * (H - r < .034) * W.bump((s / .0060) % 1 - .5, .5), arm=arm_relief, coll=(dict(low=.22, neck=40, lapel=False), dict(SOFT, gorge=.45)),
                                   ease=lerp([0, .12, .3, .5, .85, 1], [.008, .013, .030, .042, .048, .032]), sleeve=lerp([0, .09, .18, .5, .85, 1], [.003, .007, .019, .026, .027, .018])), more, "sneaker")
 
 
@@ -436,7 +436,7 @@ def girl_childhood_winter(body):
         for n, S in (("l", SL), ("r", SR)):
             out.append(piece("sleevecuff_" + n, gaussian_filter1d(W.cuff(S, .925, 1.0, .0060 * k), .8, axis=0), True, "extra", (3, 4), relief=lambda s_, r_, W_, H_: .0012 * W.bump((s_ / .0050) % 1 - .5, .5)))
         return out + bows(s) + hood(s, C, trim="paper") + mittens(s, C, k)
-    return _kid(body, True, dict(stuff="wool", hem=-.075, open=.3, lip=True, cap=.26, puff=(pitch, .020), relief=down_relief(pitch * .58), arm=down_relief(pitch * .58), gravity=.6,
+    return _kid(body, True, dict(stuff="wool", hem=-.075, open=.3, lip=True, cap=.14, puff=(pitch, .020), relief=down_relief(pitch * .58), arm=down_relief(pitch * .58), gravity=.6,
                                  ease=lerp([0, .12, .3, .5, .75, 1], [.010, .020, .040, .050, .054, .040]), sleeve=lerp([0, .09, .18, .5, .85, 1], [.004, .010, .024, .032, .032, .018])), more, "mary")
 
 
@@ -459,5 +459,5 @@ def boy_childhood_winter(body):
         line = ring[6:-6] + o[6:-6] * .016 * k + np.array([0, .016 * k, 0])  # 栽绒领：一圈厚绒卷
         out.append(piece("collar_fur", fur(line[::2], .030 * k, m=18), True, "leather", (1, 1)))
         return out + W.scarf(s, C)
-    return _kid(body, False, dict(stuff="wool", hem=-.150, open=.3, lip=True, cap=.26, gravity=.7, relief=lambda s, r, W_, H: seam(s - W_ * .5) + seam(s - W_ * .27) + seam(s - W_ * .73) + stitch(H - r - .012, s) + stitch(np.abs(np.minimum(s, W_ - s) - .050), r),
+    return _kid(body, False, dict(stuff="wool", hem=-.150, open=.3, lip=True, cap=.14, gravity=.7, relief=lambda s, r, W_, H: seam(s - W_ * .5) + seam(s - W_ * .27) + seam(s - W_ * .73) + stitch(H - r - .012, s) + stitch(np.abs(np.minimum(s, W_ - s) - .050), r),
                                   arm=arm_relief, ease=lerp([0, .12, .3, .5, .75, 1], [.010, .018, .038, .048, .058, .072]), sleeve=lerp([0, .09, .18, .5, .85, 1], [.004, .010, .024, .032, .032, .030])), more, "sneaker")

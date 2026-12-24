@@ -2,6 +2,7 @@ extends SceneTree
 ## 把一条走完的人生画成长卷，存成一张 PNG（整张，不只是一屏）。
 ##   godot --path client --rendering-driver opengl3 --script ../tools/shots/scroll.gd -- --life=<life.json> --out=<长卷.png>
 ##   --album=<目录>  假装这一世留下了这些相片（<第几个日子>.jpg，按顺序贴），看相片贴在长卷上什么样
+##   --words  连拆开的那几行字、外号一起印上（存图的时候那颗钮按下去的样子）
 ## life.json 是结局时服务器给客户端的那份 life（log / memories / persons / ending）。没有显示器的机器套一层 xvfb-run。
 
 const LifeScroll := preload("res://scripts/ui/life_scroll.gd")
@@ -37,6 +38,7 @@ func _initialize() -> void:
 			LifeScroll.DayAlbum.keep(life, Image.load_from_file(album + "/" + f), ch, turn, 2, "%d 岁" % int(t.age))
 	var scroll: Control = LifeScroll.new()
 	scroll.setup(life, content, names)
+	scroll.with_words = "--words" in OS.get_cmdline_user_args()
 	root.add_child(scroll)
 	await process_frame
 	var err: Error = await scroll.save_png(out)

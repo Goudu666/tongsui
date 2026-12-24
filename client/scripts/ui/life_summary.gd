@@ -155,6 +155,8 @@ static func build(life: Dictionary, content: Dictionary, names: Dictionary) -> D
 	var hits := 0
 	for e in _list(life.get("log")):
 		if e is Dictionary and str(e.get("kind", "")) == "mirror":
+			if str(_dict(e.get("talk")).get("kind", "")) in ["agree", "fist"]:  # 商量出来的不算默契（server/src/sim.ts → lifeStats）
+				continue
 			mirrors += 1
 			if e.get("resonance") == true:
 				hits += 1

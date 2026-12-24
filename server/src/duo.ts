@@ -1,4 +1,4 @@
-// 「双人戏」：一辈子里各演一回、两个人四只手都得动的几场。这里是公用的底子，一场一个文件（duo_note.ts……）。
+// 「双人戏」：一辈子里各演一回、两个人四只手都得动的几场（串供演五回，回回是另一件事）。这里是公用的底子，一场一个文件（duo_note.ts……）。
 // 纯函数，不依赖 Nakama。设计说明见 docs/DUET.md 第七节，文案和挂在哪件事上写在 content/duo.yaml。
 //
 // 一场戏挂在一件默契事上，两种挂法：
@@ -25,6 +25,8 @@ interface DuoMsg { to: Role[]; body: any }
 
 interface DuoState {
   scene: string;
+  /** 演的是哪件事：一场戏演好几回、每回一件事的（串供）看它。老存档演到一半的没有 */
+  event?: string;
   /** 开演以来的秒。两个人都看着了（hi）才开始走；held 是等人看完开场的字等了多久 */
   clock: number;
   held: number;
@@ -90,7 +92,14 @@ function duoScene(id: string): DuoScene | null {
   if (id === "rain") return DUO_RAIN;
   if (id === "ward") return DUO_WARD;
   if (id === "stairs") return DUO_STAIRS;
+  if (id === "alibi") return DUO_ALIBI;
   return null;
+}
+
+/** 怎么成的那几段：一场演好几回的，一件事一份 */
+function duoOuts(c: Content, scene: string, eventId: string): { [out: string]: DuoOut } {
+  var def = c.duo![scene];
+  return def.cases && def.cases[eventId] ? def.cases[eventId].outs : def.outs;
 }
 
 function duoDef(c: Content, pe: PendingEvent | null | undefined): { scene: string; alone: boolean } | null {
@@ -108,7 +117,7 @@ function duoOn(c: Content, pe: PendingEvent | null | undefined): boolean {
 function duoOf(s: LifeState, c: Content, pe: PendingEvent): DuoState {
   if (!pe.duo) {
     var def = duoDef(c, pe)!;
-    var d: DuoState = { scene: def.scene, clock: 0, held: 0, lead: (s.turn + s.seed) % 2 === 0 ? "qing" : "mei", hi: {}, auto: {}, moved: { qing: 0, mei: 0 } };
+    var d: DuoState = { scene: def.scene, event: pe.eventId, clock: 0, held: 0, lead: (s.turn + s.seed) % 2 === 0 ? "qing" : "mei", hi: {}, auto: {}, moved: { qing: 0, mei: 0 } };
     pe.duo = d;
     duoScene(def.scene)!.open(s, c, d);
   }
@@ -184,7 +193,7 @@ function duoEnd(s: LifeState, c: Content, pe: PendingEvent, how: string, msgs: D
   duoTell(d, null, { over: how, keep: kept.keep }, msgs);
   d.over = how;
   if (def.alone) {
-    var o = c.duo![d.scene].outs[how];
+    var o = duoOuts(c, d.scene, pe.eventId)[how];
     for (var i = 0; i < pe.roles.length; i++) pe.choices[pe.roles[i]] = o && o.ok === false ? "off" : "on";
     return worldSettle(s, c, pe);
   }
@@ -242,7 +251,7 @@ function duoSay(s: LifeState, d: DuoState, tpl: string, words: { [k: string]: st
 /** 怎么成的那一份，落到两个人身上：关系、共同标记、一样留下来的东西。返回填好的那句话 */
 function duoApply(s: LifeState, c: Content, pe: PendingEvent, entry: LogEntry): string {
   var d = pe.duo!;
-  var o = c.duo![d.scene].outs[d.over!];
+  var o = duoOuts(c, d.scene, pe.eventId)[d.over!];
   if (!o) return "";
   lifeApplyBond(s, c, o.bond);
   lifeAddFlags(s.persons!.qing, o.flags);
@@ -263,7 +272,7 @@ function duoResolve(s: LifeState, c: Content, pe: PendingEvent, ev: LifeEvent, e
     d.over = duoScene(d.scene)!.dice(s, c, d);
     d.keep = duoScene(d.scene)!.keep(s, c, d).keep;
   }
-  var o = c.duo![pe.duo!.scene].outs[pe.duo!.over!];
+  var o = duoOuts(c, pe.duo!.scene, pe.eventId)[pe.duo!.over!];
   entry.resonance = !(o && o.ok === false);
   if (entry.resonance && s.world) s.world.warm = true;
   entry.text = duoApply(s, c, pe, entry);

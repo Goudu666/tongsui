@@ -2092,7 +2092,7 @@ def _young(body, girl, top, sleeve, bottom, over=None, extra=None, paint=None):
         for i, u in enumerate((0, 1)):  # V 领口的罗纹边
             out.append(piece("vee_%d" % i, ribbon(C, False, [(abs(u - .006), .006), (abs(u - .006), over["low"] + .01)], .014 * k, .003, n=50, m=5), False, "accent", (3, 1), flip=False))
     out.append(piece("shirt", K, True, top["slot"], (5, 4), true=True, relief=lambda s_, r_, W_, H_: stitch(H_ - r_ - .014, s_)))
-    deep = .38 if over else .30  # 套着背心的，袖子只缝到袖窿那么深
+    deep = sleeve.get("cap", .38 if over else .30)  # 套着背心的，袖子只缝到袖窿那么深；小孩的长袖要自己写浅些
     for n, q in (("l", seated(SL, K, True, deep)), ("r", seated(SR, K, True, deep))):
         out.append(piece("sleeve_" + n, q, True, top["slot"], (4, 5), cap=deep, relief=lambda s_, r_, W_, H_: stitch(H_ - r_ - .014, s_)))
     for n in "lr":

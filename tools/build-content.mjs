@@ -18,7 +18,7 @@ import { createHash } from "node:crypto";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
-import { buildDuo } from "./duo-content.mjs";
+import { buildDuo, inkOf } from "./duo-content.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dir = join(root, "content", "events");
@@ -59,7 +59,9 @@ const REMEMBERED_MAX = 19;
 
 // 每一层允许出现的字段。写错字段名（比如 require / option / effect）以前会被悄悄丢掉，
 // 事件就变成「没有条件」「没有效果」；现在直接报错。加新字段时先加到这里，再去 types.ts 和 sim.ts 里用它。
-const EVENT_KEYS = ["id", "kind", "stage", "where", "when", "hint", "seasons", "weight", "requires", "title", "text", "options", "resonance", "dissonance", "tandem", "fixed", "anyone", "arc", "treat", "text_ta"];
+const EVENT_KEYS = ["id", "kind", "stage", "where", "when", "hint", "seasons", "weight", "requires", "title", "text", "options", "resonance", "dissonance", "tandem", "fixed", "anyone", "arc", "treat", "text_ta", "talk", "ways", "memory", "wrong", "fist"];
+// 一人半句、猜拳定（server/src/talk.ts，docs/DUET.md 第十节）。「商量着来」不写在事件上，写在 talk.yaml 里按 id 挂
+const FIST_KEYS = ["go", "lose", "tie", "memory"];
 // 要两个人同时动手的默契事（server/src/tandem.ts，docs/DUET.md 第六节）：不写 options / resonance / dissonance，写 tandem
 const TANDEM_KEYS = ["thing", "ends", "call", "self", "together", "again", "apart"];
 // 两个人中间那样东西，客户端按它画（client/scripts/duet/tandem_art.gd）。加新的要两边一起加
@@ -236,6 +238,50 @@ for (const file of eventFiles) {
       ev = { ...ev, options: [{ id: "on", text: `数到三，一块儿${t.call ?? ""}`, effects: { self: t.self ?? {} } }, { id: "off", text: "没数齐" }], resonance: { on: t.together ?? { text: "" } }, dissonance: t.apart };
       delete ev.tandem;
     }
+    // 一人半句：两边的半句对得上的只有一项重着，那就是答案。猜拳定：没有选项，输了的去。都折成引擎认的选项和共鸣、错位
+    let talk = null;
+    if (ev.talk !== undefined) {
+      const tat = `${at}.talk`, tlen = (x) => [...String(x ?? "").replace(/\{[ab]\}/g, "某某")].length;
+      if (!["half", "fist"].includes(ev.talk)) errors.push(`${tat}: 是 half / fist（「商量着来」写在 talk.yaml 里）`);
+      if (ev.kind !== "mirror" || ev.where || ev.when || ev.hint || ev.weight !== undefined || ev.seasons || ev.resonance || tandem) errors.push(`${tat}: 只有 mirror 写得了；不写 where / when / hint / weight / seasons / resonance（两个人碰在一处就来，server/src/talk.ts 排日子）`);
+      if (!ev.requires?.minAge) errors.push(`${tat}: 要写 requires.minAge（按岁数摊开）`);
+      if (ev.talk === "fist") {
+        const f = ev.fist ?? {};
+        checkKeys(`${at}.fist`, f, FIST_KEYS);
+        if (ev.options || ev.dissonance || ev.ways) errors.push(`${tat}: 猜拳定的事不写 options / dissonance / ways，写 fist`);
+        for (const k of ["go", "lose", "tie"]) if (typeof f[k] !== "string" || !f[k]) errors.push(`${at}.fist.${k}: 缺少文字`);
+        if (tlen(f.go) > 8) errors.push(`${at}.fist.go: 输了的去干什么，8 个字以内`);
+        for (const k of ["lose", "tie"]) if (tlen(f[k]) > 48) errors.push(`${at}.fist.${k}: 不超过 48 个字（{a} {b} 各按两个字算）`);
+        if (!/\{b\}/.test(f.lose ?? "")) errors.push(`${at}.fist.lose: {b} 是输了的那个，得写到`);
+        if (f.memory && [...f.memory].length > 8) errors.push(`${at}.fist.memory: 不超过 8 个字`);
+        ev = { ...ev, options: [{ id: "go", text: f.go, effects: { self: { mood: 1 } } }, { id: "stay", text: "等着", effects: { self: { mood: 3 } } }],
+          resonance: { go: { text: f.tie, ...(f.memory ? { memory: f.memory } : {}) }, stay: { text: f.tie, ...(f.memory ? { memory: f.memory } : {}) } }, dissonance: { text: f.lose } };
+        talk = { talk: "fist" };
+      } else {
+        const ids = (ev.options ?? []).map((o) => o.id);
+        if (!Array.isArray(ev.ways) || ev.ways.length < 2) errors.push(`${at}.ways: 至少两问（再玩一世不是同一个答案）`);
+        const ways = (ev.ways ?? []).map((w, i) => {
+          const wat = `${at}.ways[${i}]`, h = w.halves ?? [];
+          checkKeys(wat, w, ["halves", "text"]);
+          if (h.length !== 2) errors.push(`${wat}.halves: 两个半句`);
+          for (const [j, x] of h.entries()) {
+            checkKeys(`${wat}.halves[${j}]`, x, ["text", "fits"]);
+            if (!x.text || tlen(x.text) > 16) errors.push(`${wat}.halves[${j}].text: 半句话，16 个字以内（要念出口的）`);
+            if (!Array.isArray(x.fits) || x.fits.length < 2 || x.fits.some((o) => !ids.includes(o))) errors.push(`${wat}.halves[${j}].fits: 这半句对得上哪几项，至少两项（只对得上一项就不用问 TA 了）`);
+          }
+          const key = (h[0]?.fits ?? []).filter((o) => (h[1]?.fits ?? []).includes(o));
+          if (key.length !== 1) errors.push(`${wat}: 两个半句重着的要正好一项，现在是 ${key.length} 项`);
+          if (!w.text || tlen(w.text) > 48) errors.push(`${wat}.text: 对上了的那句，48 个字以内`);
+          return { halves: h, key: key[0], text: w.text };
+        });
+        if (new Set(ways.map((w) => w.key)).size !== ways.length) errors.push(`${at}.ways: 几问的答案要不一样`);
+        if (!ev.wrong || tlen(ev.wrong) > 48) errors.push(`${at}.wrong: 两个人想到一块儿、可是错了的那句，48 个字以内`);
+        if (!ev.memory || [...ev.memory].length > 8) errors.push(`${at}.memory: 对上了留下的回忆，8 个字以内`);
+        ev = { ...ev, options: (ev.options ?? []).map((o) => ({ ...o, effects: { self: { mood: 3 } } })),
+          resonance: Object.fromEntries(ids.map((o) => [o, { text: ways.find((w) => w.key === o)?.text ?? ev.wrong, memory: ev.memory }])) };
+        talk = { talk: "half", ways, wrong: ev.wrong };
+      }
+    } else if (ev.ways || ev.memory || ev.wrong || ev.fist) errors.push(`${at}: ways / memory / wrong / fist 要和 talk 一起写`);
     if (seen.has(ev.id)) errors.push(`${at}: id 重复`);
     seen.add(ev.id);
     if (!KINDS.includes(ev.kind)) errors.push(`${at}: kind 必须是 ${KINDS.join(" / ")}`);
@@ -243,7 +289,7 @@ for (const file of eventFiles) {
     for (const s of ev.seasons ?? []) if (!SEASONS.includes(s)) errors.push(`${at}: 未知季节 ${s}`);
     if (!ev.title || !ev.text) errors.push(`${at}: 缺少 title 或 text`);
     if (ev.fixed !== undefined && (ev.fixed !== true || ms || ev.where || ev.when || ev.weight !== undefined)) errors.push(`${at}.fixed: 只能写 true，不写 where / when / weight（什么时候发生由 server/src/last.ts、rift.ts 定）`);
-    if (ev.kind === "mirror" && !ev.where && !ev.fixed) errors.push(`${at}: mirror 事件需要 where（两人同时在这个地点才会触发）`);
+    if (ev.kind === "mirror" && !ev.where && !ev.fixed && !talk) errors.push(`${at}: mirror 事件需要 where（两人同时在这个地点才会触发）`);
     if (ev.when && !(Array.isArray(ev.when) && ev.when.length === 2)) errors.push(`${at}: when 应为 [起始分钟, 结束分钟]`);
     else if (ev.when && !(typeof ev.when[0] === "number" && typeof ev.when[1] === "number" && ev.when[0] < ev.when[1])) errors.push(`${at}: when 的起始分钟要小于结束分钟`);
     if (!Array.isArray(ev.options) || ev.options.length < (ms ? 1 : 2)) errors.push(`${at}: 至少${ms ? "一" : "两"}个选项`);
@@ -449,6 +495,7 @@ for (const file of eventFiles) {
       requires: ev.requires ?? {}, title: ev.title, text: ev.text, options: ev.options,
       resonance: ev.resonance ?? null, dissonance: ev.dissonance ?? null,
       ...(tandem ? { tandem } : {}),
+      ...(talk ?? {}),
       ...(ev.anyone ? { anyone: ev.anyone } : {}),
       ...(ev.fixed ? { fixed: true } : {}),
       ...(ev.arc ? { arc: ev.arc } : {}),
@@ -637,12 +684,14 @@ const drama = { recall: {}, list: {} };
   const all = new Map([...events, ...story.events].map((e) => [e.id, e]));
   const picks = (id) => new Set((all.get(id)?.options ?? []).map((o) => o.id));
   const names = new Set(Object.keys(raw.recall ?? {}));
+  if (names.has("nick")) errors.push("drama.recall.nick: 这个名字留给外号（server/src/nick.ts）");
+  names.add("nick");
   const fill = /\{(?:me|ta)(?:\.([a-z_]+))?\}/g;
   // 查一句话：{…} 写得对不对；字数里 {me} 按两个字算，翻出来的另算
   const text = (at, t, max) => {
     if (typeof t !== "string" || !t) return errors.push(`${at}: 缺少文字`);
     for (const m of t.matchAll(fill)) if (m[1] && !names.has(m[1])) errors.push(`${at}: 没有 recall「${m[1]}」`);
-    const bare = t.replace(fill, (_, n) => (n ? "" : "某某"));
+    const bare = t.replace(fill, (_, n) => (n === "nick" ? "四个字的" : n ? "" : "某某"));
     if (/[{}]/.test(bare)) errors.push(`${at}: 花括号里只能是 me / ta / me.名字 / ta.名字（${t}）`);
     if ([...bare].length > max) errors.push(`${at}: ${[...bare].length} 字，上限 ${max}（${t}）`);
     if (/他|她/.test(bare)) errors.push(`${at}: 不写他 / 她（${t}）`);
@@ -1452,7 +1501,7 @@ const needText = (where, t, max) => {
   if (!t || typeof t !== "string") errors.push(`${where}: 缺少文字`);
   else if (len(t) > max) errors.push(`${where}: ${len(t)} 字，超过 ${max} 字（${t}）`);
 };
-checkKeys("duet.yaml", duetRaw, ["aside", "catches", "echo", "epitaph", "gate", "tandem", "wait", "walk"]);
+checkKeys("duet.yaml", duetRaw, ["aside", "catches", "echo", "epitaph", "gate", "talk", "tandem", "wait", "walk"]);
 const eventById = new Map(events.map((e) => [e.id, e]));
 for (const ev of events) ev.catches = [];
 let catchCount = 0;
@@ -1517,6 +1566,43 @@ for (const k of ["pullMemory", "moneyMemory", "reunionMemory"]) needText(`duet.g
   if (!(typeof w.close === "number" && w.close >= 0 && w.close <= 2)) errors.push("duet.wait.close: 0~2");
   needText("duet.wait.memory", w.memory, 8);
   duet.wait = { secs: w.secs ?? [15, 60, 240], lines: w.lines ?? ["", "", ""], close: w.close ?? 0, memory: w.memory ?? "" };
+}
+// 商量着来（server/src/talk.ts）：哪些事挂牌子在 talk.yaml，卡上的话和各添多少在 duet.yaml 的 talk
+{
+  const t = duetRaw.talk ?? {}, many = (k) => {
+    const list = t.lines?.[k];
+    if (!Array.isArray(list) || list.length < 2) errors.push(`duet.talk.lines.${k}: 至少两句，轮着说`);
+    else list.forEach((x, i) => needText(`duet.talk.lines.${k}[${i}]`, x, 30));
+    return list ?? [""];
+  };
+  checkKeys("duet.talk", t, ["bond", "lines", "memory", "epitaph"]);
+  checkKeys("duet.talk.bond", t.bond, ["agree", "yield", "fist", "found"]);
+  for (const k of ["agree", "yield", "fist", "found"]) checkDeltas(`duet.talk.bond.${k}`, t.bond?.[k], BOND_KEYS);
+  checkKeys("duet.talk.lines", t.lines, ["agree", "yield", "fist", "tie", "caught", "wronged", "sly", "soft"]);
+  const one = (k) => { needText(`duet.talk.lines.${k}`, t.lines?.[k], 36); return t.lines?.[k] ?? ""; };
+  needText("duet.talk.memory", t.memory, 8);
+  duet.talk = {
+    bond: { agree: t.bond?.agree ?? {}, yield: t.bond?.yield ?? {}, fist: t.bond?.fist ?? {}, found: t.bond?.found ?? {} },
+    lines: { agree: many("agree"), yield: many("yield"), fist: many("fist"), tie: many("tie"), caught: one("caught"), wronged: one("wronged"), sly: one("sly"), soft: one("soft") },
+    memory: t.memory, epitaph: duetTexts2("talk.epitaph", t.epitaph, ["gave", "fists", "sly"]),
+  };
+  const raw = load("talk.yaml") ?? {}, listed = new Set();
+  checkKeys("talk.yaml", raw, ["agree"]);
+  for (const id of Object.values(raw.agree ?? {}).flat(2)) {
+    const ev = eventById.get(id) ?? story.events.find((e) => e.id === id), at = `talk.agree#${id}`;
+    if (!ev) { errors.push(`${at}: 没有这个事件`); continue; }
+    if (listed.has(id)) errors.push(`${at}: 写了两遍`);
+    listed.add(id);
+    if (ev.kind !== "mirror" || ev.tandem || ev.talk || ev.anyone || ev.duo) { errors.push(`${at}: 只有默契事挂得了；一二三、双人戏、一人半句、猜拳、一个人选了就算数的都不行`); continue; }
+    if (ev.catches?.length) errors.push(`${at}: 有「搭上了」的事不挂（商量着来就没有一抛一接了）`);
+    for (const o of ev.options) {
+      if ((o.effects.bond.close ?? 0) < 0) errors.push(`${at}.${o.id}: 会掉亲近的选项不许商量（那一下的分量在 TA 自己转了身）`);
+      if (o.effects.goto || o.effects.tagAlong) errors.push(`${at}.${o.id}: 要出门的不挂（商量完两个人都走了，家里没人）`);
+      if (o.id === "knock") errors.push(`${at}.${o.id}: 敲三下的不挂`);
+    }
+    if (ev.options.filter((o) => !o.cost && !o.requires?.flags?.length && !o.requires?.notFlags?.length).length < 2) errors.push(`${at}: 至少两项是两个人都走得了的`);
+    ev.talk = "agree";
+  }
 }
 checkKeys("duet.aside", duetRaw.aside, ["bond", "lines", "epitaph"]);
 checkKeys("duet.walk", duetRaw.walk, ["folks"]);
@@ -2233,6 +2319,7 @@ const street = load("street.yaml");
 
 // ---------- 双人戏（duo.yaml）：一辈子各演一回的几场（tools/duo-content.mjs） ----------
 const duo = buildDuo(load("duo.yaml"), events, story.events, { errors, checkKeys, checkRequires, checkDeltas, checkPairFlags, REQ_KEYS, SELF_KEYS, BOND_KEYS, STAGES });
+for (const e of [...events, ...story.events]) if (e.talk && e.duo) errors.push(`talk.agree#${e.id}: 挂了双人戏的事不商量`);
 
 if (errors.length) {
   console.error(`内容校验失败（${errors.length} 处）：\n  - ` + errors.join("\n  - "));
@@ -2295,7 +2382,54 @@ const pal = {
 
 // 内容版本 = 内容本身的指纹。服务器在 lifeline_open 里报出它的版本，客户端发现和自己带的不一样，
 // 就用 content_get 把服务器这份下载下来用（改剧情只需要更新服务器，不用两台手机重装 APK）。
-const body = { drama, events, families, talents, map, tracks, endings, rules, checks, duet, duo, letters, heirlooms, remembered, legacy: { traces: legacyTraces, marks: legacyMarks }, atlas, story, eras, home, circle, skills: { many: skills.many, list: skills.list.map(({ lines, ...k }) => k) }, wishes, promises, habits, sealed, focus, nature, shifts, pal, birth, secrets };
+// ---------- 使坏：背后贴条、互相起外号（prank.yaml，规则在 server/src/back.ts、nick.ts，说明见 docs/PRANK.md） ----------
+const prankRaw = load("prank.yaml") ?? {};
+checkKeys("prank.yaml", prankRaw, ["back", "nick"]);
+const prank = { back: prankRaw.back ?? {}, nick: prankRaw.nick ?? {} };
+{
+  const B = prank.back, N = prank.nick, len = (t) => [...String(t ?? "")].length;
+  checkKeys("prank.yaml.back", B, ["from", "gap", "reach", "points", "mood", "pal", "places", "gone", "lost", "folks", "draws"]);
+  checkKeys("prank.yaml.nick", N, ["ages", "late", "max", "grown", "kid", "adult"]);
+  for (const [k, lo, hi] of [["from", 4, 12], ["gap", 1, 20], ["reach", 80, 320], ["points", 100, 700], ["mood", 0, 10]]) if (!(isNum(B[k]) && B[k] >= lo && B[k] <= hi)) errors.push(`prank.yaml.back.${k}: ${lo} ~ ${hi}`);
+  if (!(B.pal && isNum(B.pal.gap) && isNum(B.pal.chance))) errors.push("prank.yaml.back.pal: { gap, chance }");
+  // 一句话里 {w} {g} 各按两个字算
+  const said = (at, t, max, tags) => {
+    const bare = String(t ?? "").replace(/\{([a-z]+)\}/g, (all, n) => (tags.includes(n) ? "某某" : all));
+    if (!t || /[{}]/.test(bare)) errors.push(`${at}: 花括号里只能是 ${tags.join(" / ") || "（没有）"}`);
+    if (len(bare) > max) errors.push(`${at}: ${len(bare)} 字，上限 ${max}`);
+    if (/他|她/.test(bare)) errors.push(`${at}: 不写他 / 她`);
+  };
+  let until = B.from;
+  for (const [i, p] of (B.places ?? []).entries()) {
+    const at = `prank.yaml.back.places#${p.id ?? i}`;
+    checkKeys(at, p, ["id", "until", "put", "noon", "stay", "felt", "day"]);
+    if (!(p.until > until)) errors.push(`${at}.until: 一个比一个大`);
+    until = p.until;
+    if (!p.put || len(p.put) > 9) errors.push(`${at}.put: 1 ~ 9 字`);
+    for (const k of ["felt", "day"]) said(`${at}.${k}`, p[k], 40, ["w", "g"]);
+  }
+  if (!B.places?.length || until < 120) errors.push("prank.yaml.back.places: 最后一样要管到 120 岁往后");
+  said("prank.yaml.back.gone", B.gone, 40, ["w", "g"]);
+  said("prank.yaml.back.lost", B.lost, 40, ["w", "g", "put"]);
+  if (!(B.folks?.length >= 4)) errors.push("prank.yaml.back.folks: 至少四句");
+  for (const [i, t] of (B.folks ?? []).entries()) { said(`prank.yaml.back.folks[${i}]`, t, 16, []); if (/背|贴|纸|条/.test(t)) errors.push(`prank.yaml.back.folks[${i}]: 点破了（${t}）`); }
+  B.draws = (B.draws ?? []).map((d, i) => {
+    const at = `prank.yaml.back.draws#${d.id ?? i}`;
+    checkKeys(at, d, ["id", "text", "from", "until", "ink"]);
+    const ink = (d.ink ?? []).map((x) => inkOf(x)).map((x) => (x ? `q${x.replace(/^[qm]/, "")}` : null));
+    if (!ink.length || ink.includes(null)) errors.push(`${at}.ink: 有一笔看不懂`);
+    if (ink.reduce((n, x) => n + ((x?.length ?? 1) - 1) / 4, 0) > B.points) errors.push(`${at}.ink: 点太多，上限 ${B.points}`);
+    if (!d.text || len(d.text) > 5) errors.push(`${at}.text: 1 ~ 5 字`);
+    return { id: d.id, text: d.text, from: d.from, until: d.until, ink };
+  });
+  for (let a = B.from; a < 100; a++) if (B.draws.filter((d) => a >= d.from && a < d.until).length < 3) { errors.push(`prank.yaml.back.draws: ${a} 岁不到三样`); break; }
+  if (!N.ages?.length || !N.ages.every((a, i) => Number.isInteger(a) && a > (N.ages[i - 1] ?? 3))) errors.push("prank.yaml.nick.ages: 整数，一个比一个大");
+  if (!Array.isArray(N.late) || !N.late.every((a, i) => Number.isInteger(a) && a > (N.late[i - 1] ?? N.ages?.[0]) && !N.ages?.includes(a))) errors.push("prank.yaml.nick.late: 整数，一个比一个大，比 ages 头一个大，也别和 ages 重");
+  if (!(Number.isInteger(N.max) && N.max >= 2 && N.max <= 5)) errors.push("prank.yaml.nick.max: 2 ~ 5");
+  for (const k of ["kid", "adult"]) if (N[k]?.length !== 6 || new Set(N[k]).size !== 6 || N[k].some((t) => len(t) < 1 || len(t) > N.max)) errors.push(`prank.yaml.nick.${k}: 六个不一样的，每个最多 ${N.max} 字`);
+}
+
+const body = { drama, events, families, talents, map, tracks, endings, rules, checks, duet, duo, letters, heirlooms, remembered, legacy: { traces: legacyTraces, marks: legacyMarks }, atlas, story, eras, home, circle, skills: { many: skills.many, list: skills.list.map(({ lines, ...k }) => k) }, wishes, promises, habits, sealed, focus, nature, prank, shifts, pal, birth, secrets };
 const version = createHash("sha256").update(JSON.stringify(body)).digest("hex").slice(0, 12);
 const content = { version, ...body };
 const json = JSON.stringify(content, null, 1);

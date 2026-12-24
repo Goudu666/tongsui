@@ -597,7 +597,7 @@ func _draw_marks() -> void:
 	_go_rect = Rect2()
 	_main_rect = Rect2()
 	var world = main.world if main != null else null
-	if world == null or main.modal.visible or main.screen.visible or main.offline_preview or main.after.on or main.sealed.mode != "" or main.keeps.busy() or main.knocks.busy():
+	if world == null or main.modal.visible or main.screen.visible or main.offline_preview or main.after.on or main.sealed.mode != "" or main.keeps.busy() or main.knocks.busy() or main.backs.busy():
 		return
 	var f := P.font()
 	var xf: Transform2D = world.get_canvas_transform()

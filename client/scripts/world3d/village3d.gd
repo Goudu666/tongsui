@@ -8,6 +8,7 @@ extends "res://scripts/world3d/set3d.gd"
 ##   - creek (24.0..30.0)：浅水小河沟（river_water.gdshader）、石板小桥与水边踏石（creek_bank 27.0）
 ##   - threshing (30.0..36.0)：黄土晒场、麦秸垛、露天电影白布（threshing_ground 33.0）、远处层层青山。
 
+const Glow := preload("res://scripts/world3d/glow3d.gd")
 const WATER := preload("res://shaders/3d/river_water.gdshader")
 
 const W := 36.0
@@ -43,10 +44,11 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 	_wild_flowers()
 	_dynamic_props()
 	_era_props()
+	_winter_lanterns()
 	_creek_water()
 	set_look(look)
 	_props_in(["spring", "summer", "autumn"], [["pots_row", Vector3(13.4, 0, -1.1), 0.0, 1.1]])
-	_props_in(["winter"], [["pots_winter", Vector3(13.4, 0, -1.1), 0.0, 1.1], ["snowman", Vector3(16.5, 0, -1.15), 0.15], ["snow_heap", Vector3(7.0, 0, -1.25), 0.0, 0.9], ["snow_bank", Vector3(28.4, 0, -1.3)], ["coal_stack", Vector3(14.9, 0, -1.2)]], [[1.0, 15.6, 0.95], [23.0, 17.2, 1.25], [30.0, 37.0, 1.1]])
+	_props_in(["winter"], [["pots_winter", Vector3(13.4, 0, -1.1), 0.0, 1.1], ["snowman", Vector3(16.5, 0, -1.15), 0.15], ["snowman", Vector3(23.1, 0, -1.9), -0.2, 1.3], ["snow_heap", Vector3(7.0, 0, -1.25), 0.0, 0.9], ["snow_bank", Vector3(28.4, 0, -1.3)], ["coal_stack", Vector3(14.9, 0, -1.2)]], [[1.0, 15.6, 0.95], [23.0, 17.2, 1.25], [30.0, 37.0, 1.1]])
 	set_season(season)
 
 
@@ -205,13 +207,14 @@ func _grandma_yard(x0: float, x1: float) -> void:
 	# 院内地坪
 	bx("dirt_light", x0, x1, -0.02, 0.02, -5.8, -0.5)
 	# 红砖矮院墙（两侧围拢，正面敞开左右只留矮门垛，绝不遮挡人物）
+	# 右边那头收在 z = -2.2：再往前，门垛就立在两个人当中，像一根烟囱
 	bx("brick", x0 - 0.15, x0 + 0.15, 0.0, 1.55, -5.8, -0.75)
-	bx("brick", x1 - 0.15, x1 + 0.15, 0.0, 1.55, -5.8, -0.75)
+	bx("brick", x1 - 0.15, x1 + 0.15, 0.0, 1.25, -5.8, -2.4)
 	bx("brick", x0, x1, 0.0, 1.65, -5.95, -5.65)
 	bx("brick_dark", x0 - 0.2, x0 + 0.25, 0.0, 1.95, -0.95, -0.55)
-	bx("brick_dark", x1 - 0.25, x1 + 0.2, 0.0, 1.95, -0.95, -0.55)
+	bx("brick_dark", x1 - 0.2, x1 + 0.2, 0.0, 1.45, -2.6, -2.2)
 	bx("tile_grey", x0 - 0.26, x0 + 0.3, 1.95, 2.1, -1.0, -0.5)
-	bx("tile_grey", x1 - 0.3, x1 + 0.26, 1.95, 2.1, -1.0, -0.5)
+	bx("tile_grey", x1 - 0.26, x1 + 0.26, 1.45, 1.57, -2.66, -2.14)
 	# 院门暖灯泡
 	cyl("bulb_v", Vector3(x0 + 0.02, 2.14, -0.75), 0.045, 0.045, 0.1, 8)
 	_add_lamp(Vector3(x0 + 0.05, 2.0, -0.5), Color(1.0, 0.78, 0.45), 7.5, 1.35, 0.0)
@@ -388,7 +391,7 @@ func _trees() -> void:
 	_begin()
 	_tree(Vector3(2.9, 0.0, -2.85), 1.38, "park")
 	_tree(Vector3(-2.4, 0.0, -5.0), 1.15, "park")
-	_tree(Vector3(14.8, 0.0, -5.6), 1.12, "park")
+	_tree(Vector3(17.2, 0.0, -5.9), 1.12, "park")
 	_tree(Vector3(28.5, 0.0, -4.6), 1.08, "willow")
 	_tree(Vector3(23.9, 0.0, -6.4), 1.05, "park")
 	_tree(Vector3(37.2, 0.0, -6.0), 1.25, "park")
@@ -464,6 +467,33 @@ func _crops_and_sunflowers() -> void:
 # ======================================================================
 # 院里动态小景：晾衣绳晃动的白床单、几只小鸡（其中一只低头啄食）
 # ======================================================================
+
+## 冬天河沟边上扯一溜红灯笼：雪地里什么都是灰蓝的，得有一样东西是红的、亮的，画面才有主角
+func _winter_lanterns() -> void:
+	var fete := Node3D.new()
+	add_child(fete)
+	_begin()
+	var a := Vector3(20.9, 3.75, -2.9)
+	var b := Vector3(30.2, 3.75, -3.1)
+	for p: Vector3 in [a, b]:
+		cyl("trunk", Vector3(p.x, -0.05, p.z), 0.075, 0.05, 3.9, 7)
+	_wire(a, b, 0.55)
+	var g := Glow.new()
+	for i in 8:
+		var t := (i + 0.5) / 8.0
+		var at := a.lerp(b, t) + Vector3(0.0, -0.55 * 4.0 * t * (1.0 - t) - 0.42, 0.0)
+		var big := 1.0 + 0.18 * (i % 2)
+		tube("lantern", PackedVector3Array([at + Vector3(0, 0.24, 0) * big, at + Vector3(0, 0.12, 0) * big]), 0.12 * big, 12, 0.29 * big)
+		tube("lantern", PackedVector3Array([at + Vector3(0, 0.12, 0) * big, at + Vector3(0, -0.12, 0) * big]), 0.29 * big, 12, 0.29 * big)
+		tube("lantern", PackedVector3Array([at + Vector3(0, -0.12, 0) * big, at + Vector3(0, -0.24, 0) * big]), 0.29 * big, 12, 0.12 * big)
+		for y: float in [0.24, -0.28]:
+			cyl("straw", at + Vector3(0, y, 0) * big, 0.12 * big, 0.12 * big, 0.05, 10)
+		tube("lantern", PackedVector3Array([at + Vector3(0, -0.28, 0) * big, at + Vector3(0, -0.56, 0) * big]), 0.025, 5, 0.045)
+		g.soft(at + Vector3(0, 0, 0.32), 0.62, Color(1.0, 0.22, 0.10), 0.38)
+	fete.add_child(g.mesh())
+	_commit(fete)
+	_season_nodes.append([fete, ["winter"]])
+
 
 func _dynamic_props() -> void:
 	# 晾衣绳与白床单/蓝衬衣

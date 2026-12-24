@@ -526,11 +526,13 @@ function count(s, lag = [0, 0, 0], beat = 0.7) {
     const { R, pa } = setup();
     const L = R.life();
     L.turn = 14;
+    L.world.event = null; // 头一天一开头就是「头一回」见面（world.ts 的 worldOpening），这里不看它
+    const before = R.to(pa, OP.EVENT).length;
     L.world.fate.mirror = "t_sheet";
     L.world.slot = 1;
     const zone = C.map.zones.find((z) => z.id === "roof");
     for (const r of ["qing", "mei"]) { L.world.actors[r].x = zone.rect[0] + zone.rect[2] / 2; L.world.actors[r].y = zone.rect[1] + zone.rect[3] - 20; }
-    for (let k = 0; k < 5 && !R.to(pa, OP.EVENT).length; k++) R.loop();
+    for (let k = 0; k < 5 && R.to(pa, OP.EVENT).length === before; k++) R.loop();
     const ev = R.to(pa, OP.EVENT).at(-1).data.event;
     assert.equal(ev.eventId, "t_sheet");
     assert.equal(ev.tandem.phase, "grip");

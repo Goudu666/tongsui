@@ -23,6 +23,7 @@ const Stairs := preload("res://scripts/duet/duo_stairs.gd")
 var m: Node  ## main.gd
 var stage: Stage = null
 var event_id := ""
+var _settling := false  ## 事情结了，台子上还在演最后那一下（main.settled）
 var locks := {}   ## 戏演完接着摆选项：哪几条走不了（服务器随事件一起说的）。丢过一回，走不了的摆成能点的，点了服务器不认
 var haptics := true   ## 测试关掉
 var _napping := false
@@ -90,6 +91,7 @@ func close() -> void:
 	if stage != null and is_instance_valid(stage):
 		stage.queue_free()
 	stage = null
+	_settling = false
 	_nap(false)
 	if m.modal_card != null:
 		m.modal_card.visible = true
@@ -160,7 +162,8 @@ func on_world(data: Dictionary) -> void:
 		stage = null
 		m.modal_card.visible = true
 		return
-	if not m.modal.visible or str(m.modal.get_meta("waiting_event", "")) != event_id:
+	var on: bool = str(m.modal.get_meta("waiting_event", "")) == event_id or (_settling and m.reading() and not m.modal.has_meta("result"))
+	if not m.modal.visible or not on:
 		close()
 		return
 	var ev: Variant = data.get("event")
@@ -178,6 +181,8 @@ func finish(e: Dictionary, then: Callable) -> void:
 		then.call()
 		return
 	var held := stage
+	m.settled()
+	_settling = true
 	if not instant:
 		await m.get_tree().create_timer(Stage.FINISH_HOLD).timeout
 	if stage == held:

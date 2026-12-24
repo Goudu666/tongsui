@@ -22,6 +22,7 @@ const KnockUi := preload("res://scripts/duet/knock_ui.gd")
 const KeepUi := preload("res://scripts/duet/keep_ui.gd")
 const NatureUi := preload("res://scripts/duet/nature_ui.gd")
 const DramaUi := preload("res://scripts/ui/drama_ui.gd")
+const Unveil := preload("res://scripts/ui/unveil.gd")
 const CineUi := preload("res://scripts/ui/cine_ui.gd")
 const Hud := preload("res://scripts/ui/hud.gd")
 const Fx := preload("res://scripts/ui/fx.gd")
@@ -945,7 +946,9 @@ func _process(delta: float) -> void:
 	_pump_era(delta)
 	_refresh_partner()
 	_sweep_clock(delta)
-	if modal.visible or after.on or cinema.hiding() or aside.showing():  # TA 那件事没完，日子停着，底下没什么可按
+	var veiled := not offline_preview and Unveil.of(self) != Unveil.ALL  # 一世头一天：牌子还没露全，底下也没什么可按
+	world.hush = veiled or drama.on
+	if veiled or modal.visible or after.on or cinema.hiding() or aside.showing():  # TA 那件事没完，日子停着，底下没什么可按
 		action_btn.visible = false
 		slot_btn.visible = false
 		fill_btn.visible = false
@@ -1548,6 +1551,7 @@ func _refresh_hud() -> void:
 	hud.kid = _kid_of(my_role)
 	if world != null:
 		world.kid_age = int(hud.kid.get("age", 0)) if not hud.kid.is_empty() else -1
+	Unveil.dress(self)
 
 
 ## 某个人的孩子（WORLD actors[role].kid：{ name, age, stats, shared }，没孩子不发，见 docs/FAMILY.md）
@@ -1728,6 +1732,7 @@ func _on_world_state(data: Dictionary) -> void:
 			if bill != null:
 				bill.refresh(self, _puppet_recent)
 	var ev: Variant = data.get("event")
+	cards.on_world(ev)
 	if ev != null and modal.visible and modal.has_meta("waiting_event"):
 		var s := modal_body.get_node_or_null("Status") as Label
 		if s != null and ev.roles.has(_other()):
@@ -1865,6 +1870,12 @@ func _keep_result() -> void:
 ## 这时候新来的事和结果都排在后头（_held_event / _held_logs），合上一张再弹一张，别顶掉
 func reading() -> bool:
 	return modal.visible and not modal.has_meta("waiting_event")
+
+
+## 台子上那件事已经结了，只是还在演最后那一下、结算卡还没翻：从这会儿起就算看着结果。
+## 不说这一声，这一两秒里来的下一件事会当场弹出来，紧跟着又被翻出来的结算卡盖掉：那件事没地方选，卡死
+func settled() -> void:
+	modal.remove_meta("waiting_event")
 
 
 ## 日结卡、结果卡开着时压下来的：先补结果（关口揭晓、自己那件事），再弹那件事。

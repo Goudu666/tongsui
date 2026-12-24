@@ -18,10 +18,11 @@ const STRETCH := 900.0   ## 毫秒换成横坐标：前头宽后头窄，敲得�
 const BUMP := 0.16       ## 手在门板上停多久
 const LISTEN := 1.6      ## 听见了，手拢着耳朵这么久
 ## 底图（tools/art/knock.gd）：都在听、左边的手敲上去了、右边的手敲上去了
-const PICS := {
-	"rest": preload("res://art/keyart/knock_rest.jpg"),
-	"qing": preload("res://art/keyart/knock_qing.jpg"),
-	"mei": preload("res://art/keyart/knock_mei.jpg"),
+## 三张整屏的底图，摆出来才读、收了就还：写成 preload 的话，从开游戏到关游戏一直占着二十来兆显存
+var pics := {
+	"rest": load("res://art/keyart/knock_rest.jpg") as Texture2D,
+	"qing": load("res://art/keyart/knock_qing.jpg") as Texture2D,
+	"mei": load("res://art/keyart/knock_mei.jpg") as Texture2D,
 }
 const FUSE := 0.7        ## 两行叠成一行
 const CODE_HOLD := 7.0   ## 定下来以后不点也会自己收
@@ -203,13 +204,13 @@ func _line(at: Vector2, s: String, f: Font, fs: int, col: Color, a: float) -> vo
 
 ## 门板两边的两个孩子：左半张、右半张各换各的。谁敲，谁的手就上去一下；右边那个听见了拿手拢着耳朵
 func _picture(a: float) -> void:
-	var tex: Vector2 = PICS.rest.get_size()
+	var tex: Vector2 = pics.rest.get_size()
 	var k := maxf(size.x / tex.x, size.y / tex.y)
 	var full := tex * k
 	var at := (size - full) / 2.0
 	var heard := _t - float(_hit.qing) < LISTEN and _t - float(_hit.mei) > LISTEN
-	var left_pic: Texture2D = PICS.qing if _t - float(_hit.qing) < BUMP else PICS.rest
-	var right_pic: Texture2D = PICS.mei if _t - float(_hit.mei) < BUMP else (PICS.qing if heard else PICS.rest)
+	var left_pic: Texture2D = pics.qing if _t - float(_hit.qing) < BUMP else pics.rest
+	var right_pic: Texture2D = pics.mei if _t - float(_hit.mei) < BUMP else (pics.qing if heard else pics.rest)
 	for h in [[left_pic, 0.0], [right_pic, 0.5]]:
 		draw_texture_rect_region(h[0], Rect2(at + Vector2(full.x * h[1], 0), full * Vector2(0.5, 1.0)),
 			Rect2(tex.x * h[1], 0, tex.x * 0.5, tex.y), Color(1, 1, 1, a))

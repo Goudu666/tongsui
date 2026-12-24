@@ -20,6 +20,7 @@ var _failed := 0
 func _init() -> void:
 	_cost()
 	_card()
+	_missed()
 	_menu()
 	if _failed == 0:
 		print("✓ 一天的行动：按钮写清花多久、累多少、长什么 / 只够做一截 / 小字摆不下先拿掉精力、留住尾巴 / 孩子的关口不写爹妈的路 / 小结卡的时间条和「照这样还要几个日子」/ 点位菜单的牌子和「几点才有」/ 上课的学费和回数、纸带和收工页上的本事")
@@ -159,6 +160,21 @@ func _card() -> void:
 
 
 ## 点位菜单：菜单按 spots[].actions 的顺序列出这个人现在看得见的几件；不在钟点上的也列着、带 _late；默认是头一件现在就能做的
+## 没碰上的那天：今天怎么错过的一句、亲近淡了多少；没有这一项（老服务器、见过面的那天）就不摆
+func _missed() -> void:
+	var texts := func(e: Dictionary, me: String) -> Array:
+		var box := VBoxContainer.new()
+		DayCard.build(box, e, me, "mei" if me == "qing" else "qing", {"qing": "小满", "mei": "阿蘅"})
+		var out: Array = box.find_children("*", "Label", true, false).map(func(l: Node) -> String: return (l as Label).text)
+		box.free()
+		return out
+	var e := {"kind": "day", "missed": {"qing": {"t": "对门的灯已经黑了。", "v": 2.4}, "mei": {"t": "楼道里响起脚步声。", "v": 2.4}}}
+	var q: Array = texts.call(e, "qing")
+	_check(q.has("对门的灯已经黑了。") and q.has("没走动，亲近淡了 2。") and not q.has("楼道里响起脚步声。"), "没碰上的那天，各看各的一句：%s" % str(q))
+	_check((texts.call(e, "mei") as Array).has("楼道里响起脚步声。"), "另一块屏幕是另一句")
+	_check(not (texts.call({"kind": "day"}, "qing") as Array).any(func(t: String) -> bool: return t.contains("亲近")), "见过面的那天不提")
+
+
 func _menu() -> void:
 	const WV := preload("res://scripts/world/world_view.gd")
 	var w = WV.new()

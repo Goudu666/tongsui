@@ -64,5 +64,7 @@ for (const f of ((process.argv.find((a) => a.startsWith("--force=")) || "").slic
   roles.forEach((r, i) => { const c = G("worldChoose")(s, C, r, split(picks)[i], true); if (c.entry) entry = c.entry; });
   scenes[id] = { ...shot, entry: plain(G("dramaEntries")(s, C, [entry])[0]) };
 }
+// 影子不挑「留哪一天」，欠着的那一页会盖在戏上头：拍的是戏，别带
+for (const x of Object.values(scenes)) for (const k of ["keep", "nature"]) delete x.snapshot.life[k];
 writeFileSync(out, JSON.stringify(scenes));
 console.log(`✓ ${out}：${Object.keys(scenes).join(" ")}`);

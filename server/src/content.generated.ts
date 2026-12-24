@@ -116970,7 +116970,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "047732de5bf2",
+ "version": "5552461e7ab0",
  "drama": {
   "recall": {
    "letter": {
@@ -121358,7 +121358,365 @@ var CONTENT: Content = {
      }
     ]
    }
-  }
+  },
+  "missed": [
+   {
+    "when": "late",
+    "notFlags": [
+     "p_apart",
+     "p_married"
+    ],
+    "late": "你回来的时候，对门的灯已经黑了。",
+    "wait": "楼道里响起脚步声，是{ta}。你已经躺下了。"
+   },
+   {
+    "when": "late",
+    "notFlags": [
+     "p_apart",
+     "p_married"
+    ],
+    "late": "你放轻了脚步。对门还是咳嗽了一声。",
+    "wait": "{ta}上楼放轻了脚步。你咳嗽了一声，没开门。"
+   },
+   {
+    "when": "late",
+    "stage": [
+     "young",
+     "middle",
+     "old"
+    ],
+    "notFlags": [
+     "p_apart",
+     "p_married"
+    ],
+    "late": "门把手上挂着一兜橘子，没留条。",
+    "wait": "你敲了敲{ta}的门，没人。橘子挂在了门把手上。"
+   },
+   {
+    "when": "late",
+    "notFlags": [
+     "p_apart",
+     "p_married"
+    ],
+    "late": "晚饭的味还在楼道里，人都散了。",
+    "wait": "你在楼道里站了一会儿。{ta}家的窗户一直黑着。"
+   },
+   {
+    "when": "late",
+    "notFlags": [
+     "p_married"
+    ],
+    "late": "你想跟{ta}说句话，看了看表，太晚了。",
+    "wait": "你想跟{ta}说句话，等困了，没等着。"
+   },
+   {
+    "when": "late",
+    "flags": [
+     "p_married"
+    ],
+    "late": "饭扣在锅里。{ta}睡着了，灯给你留着。",
+    "wait": "你把饭扣在锅里，灯留着。{ta}几点回来的，不知道。"
+   },
+   {
+    "when": "late",
+    "flags": [
+     "p_married"
+    ],
+    "late": "你进屋没开灯。{ta}说了句「回来了」，翻了个身。",
+    "wait": "你听见{ta}进屋，说了句「回来了」，又睡着了。"
+   },
+   {
+    "when": "late",
+    "stage": [
+     "young",
+     "middle"
+    ],
+    "flags": [
+     "p_married"
+    ],
+    "late": "枕头边上有张条，{ta}写的：「菜钱在盒里。」",
+    "wait": "你给{ta}留了张条：「菜钱在盒里。」想添一句，没添。"
+   },
+   {
+    "when": "late",
+    "stage": [
+     "old"
+    ],
+    "flags": [
+     "p_married"
+    ],
+    "late": "桌上的药少了一格，{ta}自己吃过了。",
+    "wait": "你自己把药吃了，没等{ta}回来。"
+   },
+   {
+    "when": "late",
+    "flags": [
+     "p_apart"
+    ],
+    "notFlags": [
+     "p_married"
+    ],
+    "late": "你路过{ta}家楼下，往上看，灯黑了。",
+    "wait": "你往楼下看了两回，{ta}没来。"
+   },
+   {
+    "when": "late",
+    "flags": [
+     "p_apart"
+    ],
+    "notFlags": [
+     "p_married"
+    ],
+    "late": "早点铺收摊了。老板娘说，{ta}坐了半天，刚走。",
+    "wait": "你在早点铺坐了半天，{ta}没来。"
+   },
+   {
+    "when": "same",
+    "stage": [
+     "teen"
+    ],
+    "both": "一个早走了五分钟，一个晚走了五分钟。"
+   },
+   {
+    "when": "same",
+    "stage": [
+     "teen"
+    ],
+    "both": "作业写到睡着，谁也没去敲谁的门。"
+   },
+   {
+    "when": "same",
+    "stage": [
+     "teen"
+    ],
+    "both": "有道题留着要问{ta}，放了学没找着人。"
+   },
+   {
+    "when": "same",
+    "stage": [
+     "teen"
+    ],
+    "both": "「礼拜天去河边吗？」这话想了一天，没说。"
+   },
+   {
+    "when": "same",
+    "stage": [
+     "teen"
+    ],
+    "both": "走廊里看见{ta}了，正跟别人说话，你就没过去。"
+   },
+   {
+    "when": "same",
+    "stage": [
+     "teen"
+    ],
+    "both": "{ta}的橡皮还在你铅笔盒里，今天又忘了还。"
+   },
+   {
+    "when": "same",
+    "stage": [
+     "teen"
+    ],
+    "notFlags": [
+     "p_apart"
+    ],
+    "both": "隔壁收音机响着，你跟着哼完一首，没过去。"
+   },
+   {
+    "when": "same",
+    "stage": [
+     "young",
+     "middle"
+    ],
+    "notFlags": [
+     "p_married"
+    ],
+    "both": "碰见了。一个说「早」，一个说「早」，都赶车。"
+   },
+   {
+    "when": "same",
+    "stage": [
+     "young",
+     "middle"
+    ],
+    "notFlags": [
+     "p_married"
+    ],
+    "both": "「哪天吃个饭。」「行，哪天。」都没说是哪天。"
+   },
+   {
+    "when": "same",
+    "stage": [
+     "young",
+     "middle",
+     "old"
+    ],
+    "notFlags": [
+     "p_married"
+    ],
+    "both": "都在家，都以为对方不在。"
+   },
+   {
+    "when": "same",
+    "stage": [
+     "young",
+     "middle"
+    ],
+    "notFlags": [
+     "p_married"
+    ],
+    "both": "看见{ta}屋里亮着灯，想着明天再去。"
+   },
+   {
+    "when": "same",
+    "stage": [
+     "young",
+     "middle",
+     "old"
+    ],
+    "notFlags": [
+     "p_married"
+    ],
+    "both": "有人捎话，说{ta}问你好。你说：「挺好。」"
+   },
+   {
+    "when": "same",
+    "stage": [
+     "middle"
+    ],
+    "notFlags": [
+     "p_apart",
+     "p_married"
+    ],
+    "both": "一个拎着菜上楼，一个拎着垃圾下楼。「忙呢？」「忙。」"
+   },
+   {
+    "when": "same",
+    "stage": [
+     "middle",
+     "old"
+    ],
+    "both": "想起件事要跟{ta}说。忙到晚上，忘了是什么事。"
+   },
+   {
+    "when": "same",
+    "flags": [
+     "p_married"
+    ],
+    "both": "一张桌子吃的饭，说的都是水电费。"
+   },
+   {
+    "when": "same",
+    "flags": [
+     "p_married"
+    ],
+    "both": "一个睡下了，一个才上床。被窝是前后脚热的。"
+   },
+   {
+    "when": "same",
+    "stage": [
+     "old"
+    ],
+    "flags": [
+     "p_married"
+    ],
+    "both": "一个在里屋，一个在外屋，各问了两回「你说什么」。"
+   },
+   {
+    "when": "same",
+    "stage": [
+     "old"
+    ],
+    "notFlags": [
+     "p_apart",
+     "p_married"
+    ],
+    "both": "隔着一道墙，听的是同一段戏。"
+   },
+   {
+    "when": "same",
+    "stage": [
+     "old"
+    ],
+    "notFlags": [
+     "p_married"
+    ],
+    "both": "想下去走走，看{ta}没出来，又坐下了。"
+   },
+   {
+    "when": "same",
+    "stage": [
+     "old"
+    ],
+    "notFlags": [
+     "p_married"
+    ],
+    "both": "走到{ta}家门口，想起来这会儿在睡午觉，又回来了。"
+   },
+   {
+    "when": "far",
+    "both": "信写了一半，想不起上回说到哪儿了。"
+   },
+   {
+    "when": "far",
+    "both": "天气预报播到{ta}那边，听完才去睡。"
+   },
+   {
+    "when": "far",
+    "both": "有件好笑的事，得当面跟{ta}说才好笑。"
+   },
+   {
+    "when": "far",
+    "both": "有人问起{ta}，你说「挺好的」。想了想，好些日子没信了。"
+   },
+   {
+    "when": "far",
+    "stage": [
+     "young",
+     "middle"
+    ],
+    "both": "买了样东西，{ta}准爱吃。寄不了，自己吃了。"
+   },
+   {
+    "when": "far",
+    "both": "信箱开了两回。报纸一份，水费单一张。"
+   },
+   {
+    "when": "far",
+    "both": "街上有个人走路像{ta}，你跟了半条街。"
+   },
+   {
+    "when": "far",
+    "both": "梦见{ta}来敲门。醒了，是楼上在挪桌子。"
+   },
+   {
+    "when": "far",
+    "both": "想说的攒了一堆。写到末了，就一句「都好」。"
+   },
+   {
+    "when": "shut",
+    "both": "有人提起{ta}，你把话岔开了。"
+   },
+   {
+    "when": "shut",
+    "both": "远远看见{ta}，你换了条路走。"
+   },
+   {
+    "when": "shut",
+    "notFlags": [
+     "p_apart"
+    ],
+    "both": "听见{ta}在楼道里，你等脚步声过去才开门。"
+   },
+   {
+    "when": "shut",
+    "stage": [
+     "middle",
+     "old"
+    ],
+    "both": "翻抽屉找东西，翻着一样{ta}给的，又关上了。"
+   }
+  ]
  },
  "events": CONTENT_EVENTS_1.concat(CONTENT_EVENTS_2, CONTENT_EVENTS_3, CONTENT_EVENTS_4, CONTENT_EVENTS_5),
  "families": [

@@ -54,6 +54,7 @@ var slot_name := ""     ## 一天五段里的哪一段（早上 / 上午……�
 var playing := false
 var tag := ""           ## 日历牌色条上额外的一个词（上学日、预览）
 var note := ""          ## 日历牌底下的一行小字（网络延迟）
+var bare := false  ## 一世头一天、头一回见面还没演：什么都不摆（ui/unveil.gd）
 var needs: Dictionary = {}
 var _need_was: Dictionary = {}  ## 上一帧服务器说的数：看哪一样刚补上一截
 var _need_lit: Dictionary = {}  ## 需求 -> [还亮几秒, 从多少补起]
@@ -230,6 +231,8 @@ func right_slot_top() -> float:
 
 
 func _draw() -> void:
+	if bare:
+		return
 	var f := P.font()
 	_scrim()
 	_me(f, me_rect())

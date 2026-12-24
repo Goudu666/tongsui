@@ -527,10 +527,18 @@ func _check_songs(manifest: Dictionary) -> void:
 	SongBook.list["yard"] = {"seconds": seconds, "bpm": 100.0, "beats": 4, "bars": 16, "stems": ["drums", "base"], "place": {"scenes": ["yard"]}}
 	for k in ["drums", "base"]:
 		m._cache["songs/yard_" + k] = m._load("teen_bed", true)
+	var was: String = m._place_now
 	m.set_place("yard")
-	for i in 35:
+	for i in 50:
 		m._process(0.1)
-	_ok(m.is_playing_piece() and m._place_now == "yard", "头一回进大杂院：放那儿的歌")
+	m.set_place("")
+	for i in 100:
+		m._process(0.1)
+	_ok(m.is_playing_piece() and m._place_now == was and m._piece_target > MusicPlayer.SILENT, "只在大杂院待了五秒：正放着的不打断")
+	m.set_place("yard")
+	for i in int(MusicPlayer.PLACE_IN * 10.0) + 35:
+		m._process(0.1)
+	_ok(m.is_playing_piece() and m._place_now == "yard", "头一回进大杂院，待住了：放那儿的歌")
 	m._t = m._len
 	m._process(0.1)
 	m._rest = 0.1
@@ -542,9 +550,11 @@ func _check_songs(manifest: Dictionary) -> void:
 	m._process(0.1)
 	_ok(m.is_playing_piece() and m._piece_target > MusicPlayer.SILENT, "刚放过又回来：正放着的不打断")
 	m.set_place("")
+	for i in int(MusicPlayer.PLACE_OUT * 10.0) + 1:
+		m._process(0.1)
 	m._clock += MusicPlayer.PLACE_AGAIN
 	m.set_place("yard")
-	for i in 35:
+	for i in int(MusicPlayer.PLACE_IN * 10.0) + 35:
 		m._process(0.1)
 	_ok(m._place_now == "yard", "隔久了再来，又放那儿的歌")
 	m.set_place("")

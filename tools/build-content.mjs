@@ -622,7 +622,7 @@ const drama = { recall: {}, list: {} };
   let raw = {};
   try { raw = parse(readFileSync(join(root, "content", "drama.yaml"), "utf8"), { maxAliasCount: 400 }) ?? {}; }
   catch (e) { errors.push(`drama.yaml: 读不了（${e.message}）`); }
-  checkKeys("drama.yaml", raw, ["recall", "scenes"]);
+  checkKeys("drama.yaml", raw, ["recall", "scenes", "missed"]);
   const all = new Map([...events, ...story.events].map((e) => [e.id, e]));
   const picks = (id) => new Set((all.get(id)?.options ?? []).map((o) => o.id));
   const names = new Set(Object.keys(raw.recall ?? {}));
@@ -695,6 +695,17 @@ const drama = { recall: {}, list: {} };
     }
     drama.list[id] = out;
   }
+  // 没碰上的那天，收工那一页说的一句（server/src/missed.ts）
+  drama.missed = (raw.missed ?? []).map((l, i) => {
+    const at = `drama.missed[${i}]`;
+    checkKeys(at, l, ["when", "stage", "flags", "notFlags", "late", "wait", "both"]);
+    if (!["shut", "far", "late", "same"].includes(l.when)) errors.push(`${at}.when: shut / far / late / same`);
+    for (const s of l.stage ?? []) if (!["childhood", "teen", "young", "middle", "old"].includes(s)) errors.push(`${at}.stage: 没有 ${s}`);
+    if (l.when === "late" ? !l.late || !l.wait || l.both : !l.both || l.late || l.wait) errors.push(`${at}: late 写 late 和 wait 两句，别的只写 both`);
+    for (const k of ["late", "wait", "both"]) if (l[k] !== undefined) text(`${at}.${k}`, l[k], DRAMA_MAX.line);
+    for (const f of [...(l.flags ?? []), ...(l.notFlags ?? [])]) consumed.push([at, f]);
+    return l;
+  });
 }
 
 // ---------- 家庭 / 天赋 ----------

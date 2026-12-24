@@ -94,7 +94,8 @@ function live(seed, met, content = C, hook = () => {}) {
   const w = G("dramaAfter")(m, C, e);
   assert.ok(w.mei.some((l) => l.t.includes("绿漆掉了大半")), "手绢里是阿蘅自己三岁敲过的那扇门");
   assert.ok(w.mei.some((l) => l.t.includes("一直没拆")), "小满一直没拆那张纸条");
-  assert.deepEqual(J(w.qing.map((l) => l.t)), [`${NAMES.mei}把那个手绢包打开了。看了很久。`], "走了的那个在旁边看见");
+  assert.deepEqual(J(w.qing.map((l) => l.t)), [`${NAMES.mei}选完了，还在等你选。`, `${NAMES.mei}把那个手绢包打开了。看了很久。`], "走了的那个在旁边看见");
+  for (const [id, d] of Object.entries(D.list)) if (d.wait) assert.equal(C.events.find((x) => x.id === id).requires.alone, true, `${id}：只有 TA 不在了才等得空`);
   const dead = G("dramaAfter")(m, C, { turn: m.turn, age: 80, label: "", kind: "death", gone: "qing", events: { qing: null, mei: null }, choices: { qing: null, mei: null }, shadow: [], text: "" });
   assert.deepEqual(J(dead.qing), J(dead.mei), "讣告上那一句，两个人看的一样");
   assert.ok(dead.mei[0].t.startsWith("三岁那年，从门缝底下推过去一块糖"), dead.mei[0].t);

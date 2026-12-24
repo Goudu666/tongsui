@@ -16,7 +16,7 @@ extends CanvasLayer
 ## 服务器给了 fine（百分制带一位小数）就按它算：小时候一回只长零点几分，整数不动，
 ## 刚做完一件（did）时照样飘一张「+0.3」飞进成长账，格子底下那道「攒着的」细条往前走一截，攒满一分数字才跳。
 ## 服务器要是在 actors[role].did 里说了「刚做完哪一件」（n 递增），就拿它认搭伴和倍率；没有也照样飘。
-## 开着弹窗、过场卡的时候不飘：那些数在弹窗里另有交代（关口揭晓、当天小结）。
+## 开着弹窗、过场卡的时候不飘，飘到一半的先藏起来：那些数在弹窗里另有交代（关口揭晓、当天小结）。
 
 const P := preload("res://scripts/ui/palette.gd")
 const Money := preload("res://scripts/ui/money.gd")
@@ -565,6 +565,11 @@ func _ring(role: String) -> void:
 
 
 func _process(delta: float) -> void:
+	# 弹窗开着的时候不飘；已经飘出来、还没飞到的也先藏起来，不然正好盖住卡上的字。照样往格子里飞，数不会丢
+	var clear := not _quiet()
+	for c in get_children():
+		if c is CanvasItem and c.visible != clear:
+			c.visible = clear
 	if _shake > 0.0:
 		_shake = maxf(0.0, _shake - delta)
 		offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * 7.0 * (_shake / 0.18)

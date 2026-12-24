@@ -428,15 +428,48 @@ func _send_pick(option_id: String, option_text: String, mirror: bool) -> void:
 
 
 func pick_shown(_option_id: String, option_text: String, mirror: bool) -> void:
+	var vain := vain_line(str(m.modal.get_meta("waiting_event", ""))) != ""
 	m._clear(m.modal_body)
 	m.modal_card.custom_minimum_size.x = m.MODAL_WIDTH
 	m.modal_who.react(m.my_role, "pick")      # 旁边那个人吸口气，点一下头
 	m._label(m.modal_body, "你选了", 32, P.INK_SOFT)
 	m._label(m.modal_body, option_text, 48, P.role_color(m.my_role))
-	if mirror:
+	if vain:
+		m.modal_center.offset_left = 0.0  # 卡回到正中，摆成两个人的样子：右边是 TA 一直站的地方，空着
+	if mirror or vain:
 		Kit.rule(m.modal_body, Color(P.INK, 0.25))
 		var s: Label = m._status(m.modal_body)
 		s.text = "TA 还在想……"
+
+
+const VAIN_WAIT := 4.2    ## 「TA 还在想……」挂多久。平常影子两三秒就选完了，过了这个数就知道不对了
+const VAIN_FADE := 1.4
+const VAIN_SAY := 2.6
+
+## TA 不在了，头一个早上：选完照旧等 TA 选，等不来，说这一句（content/drama.yaml 的 wait）。别的事是空的
+func vain_line(event_id: String) -> String:
+	return str(_dict(_dict(_dict(m.content.get("drama")).get("list")).get(event_id)).get("wait", ""))
+
+
+## 自己这件事的结果到了，可卡上那句「TA 还在想……」还挂着：让它挂着，慢慢淡掉，再接着演。
+## 只有眼前这张卡是我刚按过的才等；影子替我选的、断线回来的，直接看结果
+func _wait_in_vain(e: Dictionary) -> bool:
+	var id := str(_dict(e.get("events")).get(m.my_role, ""))
+	var say := vain_line(id)
+	if say == "" or not m.modal.visible or str(m.modal.get_meta("waiting_event", "")) != id or str(m.modal.get_meta("chosen", "")) == "":
+		return false
+	var s := m.modal_body.find_child("Status", true, false) as Label
+	if s == null:
+		return false
+	m.settled()  # 从这会儿起来的事都排在后头
+	var tw := s.create_tween()  # 卡要是换了，这一行没了，它也跟着停
+	tw.tween_interval(VAIN_WAIT)
+	tw.tween_property(s, "modulate:a", 0.0, VAIN_FADE)
+	tw.tween_callback(func(): s.text = say)
+	tw.tween_property(s, "modulate:a", 1.0, 0.8)
+	tw.tween_interval(VAIN_SAY)
+	tw.tween_callback(show_result.bind(e))
+	return true
 
 
 func option_text(event_id: Variant, option_id: Variant) -> String:
@@ -464,6 +497,8 @@ static func learn_note(notes: Variant) -> String:
 
 ## 一件事结了：镜像揭晓 / 关口揭晓 / 自己那件的检定结果，TA 的就一行字带过
 func show_result(e: Dictionary) -> void:
+	if _wait_in_vain(e):
+		return
 	# 重场戏：选完再演几句，演完才是结果卡
 	var lines := DramaUi.lines_for(e, m.my_role)
 	if not lines.is_empty() and e.events.get(m.my_role) != null:

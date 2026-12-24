@@ -87,7 +87,21 @@ func _run() -> void:
 			if not cuts:
 				await _frames(4)
 				await _snap(str(id) + "_b_card")
-		main._on_log_entries({"entries": [f.entry]})
+		if not cuts and f.has("event") and main.cards.vain_line(str(id)) != "":  # TA 不在了，照旧等 TA 的那一会儿
+			var pick := str(f.entry.choices[f.me])
+			main.modal.set_meta("chosen", pick)
+			main.cards.pick_shown(pick, main.cards.option_text(id, pick), false)
+			main._on_log_entries({"entries": [f.entry]})
+			await _wait(1.2)
+			await _snap(str(id) + "_b_wait")
+			while not main.drama.on and main.modal_body.find_child("Status", true, false).text != main.cards.vain_line(str(id)):
+				await process_frame
+			await _wait(1.0)
+			await _snap(str(id) + "_b_wait_end")
+			while not main.drama.on:
+				await process_frame
+		else:
+			main._on_log_entries({"entries": [f.entry]})
 		await _drama(str(id) + "_c")
 		if cuts:
 			main._held_logs.clear()

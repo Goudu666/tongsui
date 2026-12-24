@@ -26,7 +26,7 @@ varying float tall;   // 这一点离人脚下多高（米）
 float aside(vec4 w, vec3 t, vec2 p) {
 	if (w.w <= 0.0) return 0.0;
 	vec2 d = (p - w.xy) / w.w;
-	float f = d.y > 0.0 ? mix(t.y, t.x, smoothstep(0.1, 0.6, d.y)) : mix(t.z, t.y, smoothstep(-0.6, -0.1, d.y));
+	float f = d.y > 0.0 ? mix(t.y, t.x, smoothstep(0.0, 0.8, d.y)) : mix(t.z, t.y, smoothstep(-0.95, 0.0, d.y));
 	return exp(-dot(d, d) * 1.2) * (1.0 - 2.0 * smoothstep(0.30, 0.62, f)) * apart;
 }
 
@@ -57,8 +57,11 @@ void fragment() {
 	float a = aside(who[0], tone_a, at);
 	float b = aside(who[1], tone_b, at);
 	float move = (a * abs(a) + b * abs(b)) / max(abs(a) + abs(b), 0.001);   // 两个人一深一浅，各管各的那一团，当中慢慢换；本来就亮的不再提，不然雪地发白
+	move *= smoothstep(0.0, 0.14, tall);   // 贴着地的那一截不动，不然地上一道横线，像蒙了雾
 	float l = dot(c, LUMA);
-	c = move > 0.0 ? c + (1.0 - c) * move * smoothstep(0.0, 0.25, l) * (1.0 - 0.8 * smoothstep(0.45, 0.80, l)) : c * (1.0 + move * 1.6);
+	float up = (1.0 - l) * move * smoothstep(0.0, 0.25, l) * (1.0 - 0.8 * smoothstep(0.45, 0.80, l));
+	// 提亮多半是按比例提（颜色还在），只掺一点白：全掺白就成了一层雾
+	c = move > 0.0 ? mix(c * (1.0 + up / max(l, 0.05)), c + up, 0.35) : c * (1.0 + move * 1.6);
 	ALBEDO = c;
 	ALPHA = on;
 }

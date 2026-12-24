@@ -758,7 +758,7 @@
       memory: 烫手的白薯
       bond: { sync: 3, close: 3 }
     steal:
-      text: 两只手同时伸向炉盖，爷爷的炉钩子「当」地敲了一下：「俩小馋猫。」最大的那块还是给了你们。
+      text: 两只手同时伸向炉盖，爷爷的炉钩子「当」地敲了一下：「俩小馋猫。」掰开一看，芯儿还是生的。
       memory: 俩小馋猫
       bond: { sync: 3, close: 2 }
     persimmon:

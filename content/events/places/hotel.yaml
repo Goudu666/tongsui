@@ -16,7 +16,7 @@
     - { id: rush, text: "松开手，再抢一把", tags: [ competitive ], effects: { self: { mood: 5, energy: -3 } } }
     - { id: snatch, text: 使劲一拽，归自己, tags: [ competitive ], effects: { self: { mood: 4 }, bond: { close: -3 } } }
   resonance:
-    half: { text: "水果糖硬，咬了三口才开。一半大，一半小，都说自己那半甜。", memory: 咬开的喜糖, bond: { sync: 5, close: 4 } }
+    half: { text: "水果糖硬，咬了三口才开。摊开手心一看，两半糖，一颗牙。", memory: 咬开的喜糖, bond: { sync: 5, close: 4 } }
     paper: { text: "糖一会儿就化了。糖纸夹在课本里，红的，一学期都没褪。", memory: 夹着的糖纸, bond: { sync: 5, close: 3 } }
     rush: { text: "两个人四只手，抢了一兜。蹲在台阶边上数，数出来三颗是石子儿。", memory: 三颗石子儿, bond: { sync: 4, close: 4 } }
     snatch: { text: 都使劲一拽。糖飞出去了，让第三个孩子捡走了。, memory: 飞出去的糖, bond: { sync: 2, close: 5 } }

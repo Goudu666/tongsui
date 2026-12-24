@@ -16,7 +16,7 @@
     - { id: eat, text: 自己吃了, tags: [ patient ], effects: { self: { hunger: 8, mood: 2 } } }
   resonance:
     small: { text: "两块馒头落在了一处。小猴一手抓一块，看看左边，又看看右边。", memory: 两手的馒头, bond: { sync: 5, close: 4 } }
-    king: { text: "大猴也咧了嘴。两个人吓得一块儿往后蹦，踩了别人的脚。", memory: 大猴咧了嘴, bond: { sync: 4, close: 3 } }
+    king: { text: "大猴也咧了嘴。两个人吓得一块儿往后蹦，馒头脱了手，正滚到大猴跟前。", memory: 大猴咧了嘴, bond: { sync: 4, close: 3 } }
     eat: { text: "一人一口，吃完了。山上那只还蹲着看，两个人把空手摊开，给它看了看。", memory: 蹲着的两只, bond: { sync: 4, close: 4 } }
   dissonance: { text: 一个扔高了，一个扔低了，大猴下来，都捡走了。, bond: { close: 1 } }
 

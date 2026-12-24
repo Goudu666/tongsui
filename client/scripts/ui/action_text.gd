@@ -124,6 +124,8 @@ static func duration_text(mins: float) -> String:
 
 ## 不在钟点上的那件：按钮上写几点开始
 static func late_text(act: Dictionary) -> String:
+	if act.has("_from"):
+		return "还没到点，%s 开始" % P.clock(float(act._from))
 	var hours: Variant = _dict(act.get("requires")).get("hours")
 	if hours is Array and hours.size() == 2:
 		return "%s–%s 才有" % [P.clock(float(hours[0])), P.clock(float(hours[1]))]

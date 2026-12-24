@@ -1355,7 +1355,11 @@ func action_of(spot: Dictionary, want := "", menu_fallback := true) -> Dictionar
 
 
 ## 不点菜单时服务器会做的那一件（menu 的事不算）：按钮按下去要不要带上「点的是哪件」靠它比（main.gd 的 first）
+## 上学上班没到点也算头一件：服务器不管钟点，先轮到它再回「还没到点」。这儿照着认，早到的人点别的事才会带上点的是哪件
 func head_of(spot: Dictionary) -> Dictionary:
+	for a in actions_of(spot):
+		if not bool(a.get("menu", false)) and (bool(a.get("duty", false)) or not bool(a.get("_late", false))):
+			return a
 	return action_of(spot, "", false)
 
 
@@ -1375,6 +1379,10 @@ func actions_of(spot: Dictionary) -> Array:
 			if not d.is_empty() and str(d.get("spot", "")) == str(spot.id):
 				var mine := act.duplicate()
 				mine["label"] = str(d.get("label", act.get("label", "")))
+				var from := int((d.get("slots", [slot]) as Array)[0])
+				if slot < from:  # 没到上课上班的那一段：灰着，写几点开始，别等按了才说
+					mine["_late"] = true
+					mine["_from"] = SLOTS[from][0]
 				for k in ["until", "money", "energy"]:
 					mine[k] = d.get(k)
 				out.append(mine)
@@ -1383,6 +1391,9 @@ func actions_of(spot: Dictionary) -> Array:
 					var alt := act.duplicate()
 					alt.merge(way as Dictionary, true)
 					alt["menu"] = true
+					if slot < from:
+						alt["_late"] = true
+						alt["_from"] = SLOTS[from][0]
 					out.append(alt)
 			continue
 		var rq: Dictionary = act.get("requires", {})
@@ -1531,6 +1542,7 @@ func draw_marks(c: CanvasItem) -> void:
 		var aim := goal_stat(act)  ## 这儿能长关口要看的那一项
 		if is_duty:
 			var from: int = int((duty.get("slots", [slot]) as Array)[0])
+			label = str(duty.get("label", label))  # 没到点的时候 act 是这儿眼下能做的别的事，牌子照样写上班
 			label += " · %s" % ("现在" if from <= slot else str(SLOTS[from][2]))
 		elif aim != "":
 			label += " · 长" + aim

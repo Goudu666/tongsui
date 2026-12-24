@@ -754,6 +754,21 @@ function playLife(seed) {
   rep.skills = s.persons ? Object.fromEntries(["qing", "mei"].map((r) => [r, s.persons[r].flags.filter((f) => f.startsWith("sk_"))])) : {};
   if (LIFE_OUT) writeFileSync(LIFE_OUT, JSON.stringify(s));
   rep.end = rep.end || { phase: s.phase, died: s.persons && Object.fromEntries(["qing", "mei"].map((r) => [r, s.persons[r].diedAtAge])), ending: s.ending && s.ending.pair, turns: s.turn };
+  // 节奏（docs/PACE.md）：同一天里上一张牌放下几秒又弹一张、一口气连着几张、满的日子和空的日子
+  rep.pace = { tight: 0, runs: 0, full: 0, empty: 0 };
+  {
+    let run = 1;
+    const perDay = {};
+    rep.beats.forEach((b, k) => {
+      perDay[b.turn] = (perDay[b.turn] || 0) + 1;
+      const was = rep.beats[k - 1];
+      const gap = was && was.turn === b.turn ? b.at - was.at - was.sec : Infinity;
+      if (gap < 4) rep.pace.tight++;
+      run = gap < 8 ? run + 1 : 1;
+      if (run === 3) rep.pace.runs++;
+    });
+    for (const d of rep.days) { const n = perDay[d.turn] || 0; if (!n) rep.pace.empty++; if (n >= 5) rep.pace.full++; }
+  }
   // 章耗时
   for (const d of rep.days) {
     const ch = G("storyChapterAt")(C, G("lifeTimeAt")(d.turn).age);
@@ -807,6 +822,7 @@ for (let i = 0; i < LIVES; i++) {
   for (const [ch, v] of Object.entries(rep.chapters)) console.log(`  第 ${ch} 章：${v.days} 个日子，${fmt(v.sec)}（一天 ${fmt(v.sec / v.days)}）${actsLine(rep.acts[ch])}`);
   const idle = rep.days.flatMap((d) => d.slots.flatMap((x) => Object.values(x.did))).reduce((m, k) => { const kk = String(k).split(":")[0]; m[kk] = (m[kk] || 0) + 1; return m; }, {});
   console.log(`  两件事之间最久 ${fmt(rep.gapMax.sec)}（${rep.gapMax.age} 岁）；超过三分钟没事的 ${rep.gaps.length} 回 ${rep.gaps.slice(0, 8).map((g) => g.age + "岁" + fmt(g.sec)).join(" ")}`);
+  console.log(`  节奏：不到四秒又弹一张 ${rep.pace.tight} 回，连着三张以上 ${rep.pace.runs} 回；一天五张以上的 ${rep.pace.full} 天，一张没有的 ${rep.pace.empty} 天`);
   const lens = rep.days.map((d) => d.slots.length);
   const hist = [1, 2, 3, 4, 5].map((n) => lens.filter((x) => x === n).length);
   const byStage = {};
@@ -847,6 +863,8 @@ if (CHECK) {
     });
     if (gotMust < wantMust) bad.push(`seed ${r.seed} 躲不过的主线只走了 ${gotMust}/${wantMust} 件`);
     if (beats.size < want - (AUTO ? 2 : 1)) bad.push(`seed ${r.seed} 主线只走了 ${beats.size}/${want} 件（后走的那个活到 ${lastAge}），错过太多`);
+    if (AUTO && r.ticks / TICK > 110 * 60) bad.push(`seed ${r.seed} 一世 ${fmt(r.ticks / TICK)}，太长（docs/PACE.md）`);
+    if (AUTO && r.pace.tight > 10) bad.push(`seed ${r.seed} 牌子挨着弹了 ${r.pace.tight} 回（docs/PACE.md）`);
     if (r.again !== "roll") bad.push(`seed ${r.seed} 再来一世没进投胎：${r.again}`);
   }
   if (bad.length) { console.error("✗ 通关：\n  " + bad.join("\n  ")); process.exit(1); }

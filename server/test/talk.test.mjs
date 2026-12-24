@@ -324,7 +324,7 @@ function open(solo) {
   R.join([qing, mei]);
   R.loop([R.msg(qing, OP.ROLL, { confirm: true }), R.msg(mei, OP.ROLL, { confirm: true })]);
   const quiet = () => assert.equal((logger.lines || []).filter((x) => /error/i.test(JSON.stringify(x))).length, 0, "房间里没有抛过错：" + JSON.stringify(logger.lines).slice(0, 400));
-  const start = (id) => { const w = R.life().world; w.event = null; w.fate = { mirror: null, qing: null, mei: null, side: id }; w.done = w.done.filter((x) => x !== id); R.life().turn = turnAtAge(8); w.slot = 2; w.minute = G("SLOTS")[2][0]; for (const r of ROLES) Object.assign(w.actors[r], { action: null, spot: null, until: null, asleep: false }); w.ready = {}; w.playing = false; w.actors.mei.x = w.actors.qing.x + 40; w.actors.mei.y = w.actors.qing.y; R.life().log = []; for (let i = 0; i < 5 && !(R.life().world.event); i++) R.loop([]); assert.equal(R.life().world.event?.eventId, id); };
+  const start = (id) => { const w = R.life().world; w.event = null; delete w.breath; w.fate = { mirror: null, qing: null, mei: null, side: id }; w.done = w.done.filter((x) => x !== id); R.life().turn = turnAtAge(8); w.slot = 2; w.minute = G("SLOTS")[2][0]; for (const r of ROLES) Object.assign(w.actors[r], { action: null, spot: null, until: null, asleep: false }); w.ready = {}; w.playing = false; w.actors.mei.x = w.actors.qing.x + 40; w.actors.mei.y = w.actors.qing.y; R.life().log = []; for (let i = 0; i < 5 && !(R.life().world.event); i++) R.loop([]); assert.equal(R.life().world.event?.eventId, id); };
   R.loop([R.msg(qing, OP.TALK, { ready: true })]);
   start(FIST[0].id);
   assert.equal(R.life().world.event.talk, undefined, "有一边的安装包不认得，不开");

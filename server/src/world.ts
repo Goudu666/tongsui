@@ -281,6 +281,7 @@ function worldReady(s: LifeState, role: Role): boolean {
 
 /** 新的一段：这一段的打算、顺手的事、一件一件做的记录都清掉 */
 function worldSlotReset(w: WorldState) {
+  delete w.breath; // 一段在眼前过去了，也算歇过一口气（breath.ts）
   w.ready = {};
   w.quick = [];
   w.wait = 0;
@@ -384,7 +385,7 @@ function worldStartDay(s: LifeState, c: Content) {
     var chance = lone ? 1 : t.stage === "old" && msDue && story.mirror ? 0 : focusSolo(c, persons[role]);
     if (solos.length > 0 && lifeRand(s) < chance) {
       var pick = lifePickWeighted(s, solos, function (e) { return lone && e.requires && e.requires.alone ? e.weight * 3 : e.weight; })!;
-      fate[role] = pick.id;
+      if (lone || breathKeep(s, story, msDue, fate, role, pick)) fate[role] = pick.id;
     }
     // 一辈子的线（arc.ts）：和上面抽的那件各走各的，傍晚来
     var step = arcToday(s, c, role, mayMeet);
@@ -1720,6 +1721,7 @@ function worldAdvance(s: LifeState, c: Content, dtSec: number, online: { [R in R
     else tandemAdvance(s, c, dtSec, online, unhurried, out);
     return out;
   }
+  breathStep(w, dtSec);
   if (w.playing) return worldPlay(s, c, dtSec, out);
   var roles = worldAliveRoles(s);
 
@@ -1727,7 +1729,7 @@ function worldAdvance(s: LifeState, c: Content, dtSec: number, online: { [R in R
   // 对门昨天夜里走了：今天早上头一件是这个；过不到下一个日子的那天傍晚也是（last.ts）
   if (lastBegin(s, c, out)) return out;
   if (riftBegin(s, c, out)) return out; // 年三十夜里话赶话，隔几个日子又碰上（rift.ts）
-  if (farBegin(s, c, out)) return out; // 有一个在外地：晚上通个电话，或者明早又要走（farther.ts）
+  if (!breathShort(w) && farBegin(s, c, out)) return out; // 有一个在外地：晚上通个电话，或者明早又要走（farther.ts）
   if (worldMilestoneDue(s) && worldMilestone(s, c, out)) return out;
   // 一世的开头：推开家门，头一眼看见的就是 TA
   if (worldOpening(s, c, out)) return out;
@@ -1868,7 +1870,9 @@ function worldFate(s: LifeState, c: Content, online: { [R in Role]: boolean }, o
   var w = s.world!;
   var roles = worldAliveRoles(s);
   // 一世的头一天只有头一回见面这一件：见完面接着问心思放哪儿，别让不相干的小事插在中间（worldOpening）。随机的事从第二天起再来
-  var calm = s.turn === 0;
+  // 刚过完一件的，也先歇口气（breath.ts）：两个人的事歇得短，一个人的小事歇得长
+  var calm = s.turn === 0 || breathHold(s, c, true);
+  var still = calm || breathHold(s, c, false);
   if (w.fate.mirror && w.done.indexOf(w.fate.mirror) < 0 && (!(storyOnly || calm) || storyFindEvent(c, w.fate.mirror))) {
     var mev = lifeFindEvent(c, w.fate.mirror);
     // 在线的人要自己走到那里；离线的影子只要没睡着，就会被「叫过来」
@@ -1903,7 +1907,9 @@ function worldFate(s: LifeState, c: Content, online: { [R in Role]: boolean }, o
     if (!id || w.done.indexOf(id) >= 0) continue;
     var sev = lifeFindEvent(c, id);
     var st = storyIs(sev);
-    if ((storyOnly || calm) && !st) continue;
+    if ((storyOnly || still) && !st) continue;
+    // 一辈子的线今天也轮到了：到了它来的钟点，随机的小事让它
+    if (!st && w.slot >= ARC_SLOT && w.fate.arc && w.fate.arc[role] && w.done.indexOf(w.fate.arc[role]!) < 0) continue;
     var ok = st || sev.where ? storyHere(c, sev, w.actors[role]) : true;
     // 影子刚替他定了这一段（主线那张图上的事）：撤下来去过主线
     var idle = worldIdle(w.actors[role]) || (storyOnly && !online[role] && !w.actors[role]!.asleep && w.actors[role]!.from === w.slot);
@@ -1984,6 +1990,7 @@ function worldSettle(s: LifeState, c: Content, pe: PendingEvent): LogEntry {
   if (s.log.length > li0) s.log[li0] = entry;
   w.done.push(pe.eventId);
   w.event = null;
+  breathTake(w);
   if (w.slot >= SLOTS.length - 1) treatHome(s, c); // 末一段才过完的，当场送回去（treat.ts）
   outsideAfterEvent(s, c, pe); // 选了出门的（goto）、跟着对门去的（tagAlong）：送到那张图上（outside.ts）
   sealedAfterEvent(s, c, pe); // 埋了盒子、夹了纸条：摆出纸来写；挖出来了：拆（sealed.ts）

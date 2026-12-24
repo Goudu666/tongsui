@@ -762,7 +762,7 @@
       memory: 俩小馋猫
       bond: { sync: 3, close: 2 }
     persimmon:
-      text: 冻柿子泡在凉水盆里，外头慢慢结了一层冰壳。你们守着盆等了半个钟头，一人嘬了一个。
+      text: 冻柿子泡在凉水里，慢慢结了一层冰壳。一人嘬了一个，舌头都木了，白薯什么味儿没尝出来。
       memory: 冰壳柿子
       bond: { sync: 3, close: 2 }
   dissonance:

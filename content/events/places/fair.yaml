@@ -35,7 +35,7 @@
   resonance:
     stamp: { text: 跺着跺着，头顶上停了。一张大花脸从缝里倒着伸进来：「我说怎么多了两双脚。」, memory: 倒着的花脸, bond: { sync: 4, close: 3 } }
     peek: { text: 从缝里只看得见鞋。红的是好人，黑的是坏人。散了戏才知道，是一个人换着穿的。, memory: 看鞋认人, bond: { sync: 3, close: 3 } }
-    bead: { text: 找着三颗，绿的。一人一颗，剩下那颗又塞回了缝里，说好明年来拿。, memory: 缝里那颗珠子, bond: { sync: 3, close: 4 } }
+    bead: { text: 找着三颗，绿的。一人一颗，剩下那颗塞回缝里，说好明年来拿。到了明年，戏台搭在了街那头。, memory: 缝里那颗珠子, bond: { sync: 3, close: 4 } }
   dissonance: { text: 大人在外头喊名字，一个从左边钻出去，一个从右边钻出去，都是一头的灰。, bond: { close: 1 } }
 
 - id: pl_fr_sugar

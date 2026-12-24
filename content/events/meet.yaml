@@ -511,7 +511,7 @@
     - { id: away, text: 哪家也不去，自己过, tags: [ adventure ], effects: { self: { mood: 2 } } }
     - { id: own, text: 各回各的，不争了, tags: [ solitude ], effects: { self: { mood: 3, energy: 3 }, bond: { close: -4 } } }
   resonance:
-    small: { text: 胳膊碰胳膊地包了二百个。大桌子那边送来一箱虾，压在了白菜底下。, memory: 二百个饺子, bond: { sync: 3, close: 3 } }
+    small: { text: 胳膊碰胳膊地包了二百个。到了八点，大桌子那边的人端着虾，全挤过来了。, memory: 二百个饺子, bond: { sync: 3, close: 3 } }
     big: { text: 转盘转了一晚上。临走，兜里让人塞了一饭盒饺子，是屋子小的那边托人捎来的。, memory: 捎来的饭盒, bond: { sync: 3, close: 3 } }
     both: { text: 两位老太太抢一块案板。擀到半夜，一个说你这皮薄，一个说你这馅香。, memory: 抢着的案板, bond: { sync: 4, close: 5 } }
     away: { text: 电视开着，下了两碗方便面。十二点，两部电话一齐响了，谁也不接谁那部。, memory: 两碗面, bond: { sync: 3, close: 3 } }
@@ -1233,7 +1233,7 @@
     - { id: blind, text: 蒙上眼，猜走到哪家了, tags: [ adventure ], effects: { self: { mood: 6 } } }
     - { id: away, text: 说「咱别在这儿待着」, tags: [ solitude ], effects: { self: { mood: 3 }, bond: { close: -3 } } }
   resonance:
-    taste: { text: "从东头尝到西头，家里还没盛饭，两个人先都饱了。", memory: 东头到西头, bond: { sync: 3, close: 3 } }
+    taste: { text: "从东头尝到西头，两个人都饱了。回家一掀锅盖，是给客人现包的饺子。", memory: 东头到西头, bond: { sync: 3, close: 3 } }
     fan: { text: "扇出两张黑脸。端锅的大婶瞅了瞅：「哪个是咱们楼的？」", memory: 两张黑脸, bond: { sync: 4, close: 3 } }
     blind: { text: "走了个来回，就猜错一家。那家今天没开火，热的是剩菜。", memory: 蒙眼猜饭, bond: { sync: 4, close: 3 } }
     away: { text: 都这么说。说完谁也没动：旁边那口锅刚揭开，炸的是丸子。, memory: 刚揭开的锅, bond: { sync: 2, close: 5 } }

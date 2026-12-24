@@ -215,7 +215,8 @@
 | `T-CNT-22` | 亲口告诉 TA：小升初、中考、高考、复读、找事由、站住脚，结果先只有自己看得见；四种说法、每种四样接法，接了纸才在 TA 那儿打开 | `[CLAUDE]` | `content/tell.yaml`, `server/src/{tell,room_tell}.ts`, `client/scripts/duet/{tell_ui,tell_paper}.gd`, `docs/TELL.md` | 无 | `DONE` | 消息 49，不抬协议、不抬存档版本；一世 5.5 回，量法见 [`TELL.md`](../TELL.md) 第七节 |
 | `T-CNT-24` | 常碰上的事，末了都拐个弯：照三十六世里出现的次数从上往下读，改了四十处结尾，只动词，不动选项和数值 | `[CLAUDE]` | `content/story.yaml`, `content/events/**` | `T-CNT-23` | `DONE` | 写法和怎么挑在 `docs/DRAMA.md` 第二节 |
 | `T-CNT-25` | 第二世不重样：上一世谁先拿家什这一世换人，双人戏每场多一处头一世没有的（描上辈子的画、桥上的坎、要灭的灯、领路的猫、漏的旧伞、换过来守、换我扶你），串供抽没问过的题，见过的老事少来，没让 TA 看着的画带过去 | `[CLAUDE]` | `server/src/{again,duo*,talk,back,legacy,world}.ts`, `client/scripts/duet/**`, `content/{duo,prank}.yaml`, `tools/twice.mjs`, `docs/DUET.md` | 无 | `DONE` | 写法和数字在 `docs/DUET.md` 第十一节。协议、存档版本没动 |
-| `T-CNT-26` | 过大关的当天夜里：成家、落脚、升迁、孩子上学那天，在外地的那个打不打这个电话，回来的那个这顿饭怎么吃，九场；平常回来一趟再添五场；两句伤人的老了收回来 | `[CLAUDE]` | `content/events/far.yaml`, `content/drama.yaml`, `server/src/farther.ts`, `client/scripts/world3d/cine_plan.gd`, `server/test/farther.test.mjs` | `T-CNT-24` | `REVIEW` | 规矩和数字在 `docs/DRAMA.md` 第十一节；一天淡多少的规则没动，不动协议和存档版本 |
+| `T-CNT-26` | 过大关的当天夜里：成家、落脚、升迁、孩子上学那天，在外地的那个打不打这个电话，回来的那个这顿饭怎么吃，九场；平常回来一趟再添五场；两句伤人的老了收回来 | `[CLAUDE]` | `content/events/far.yaml`, `content/drama.yaml`, `server/src/farther.ts`, `client/scripts/world3d/cine_plan.gd`, `server/test/farther.test.mjs` | `T-CNT-24` | `DONE` | 规矩和数字在 `docs/DRAMA.md` 第十一节；一天淡多少的规则没动，不动协议和存档版本 |
+| `T-CNT-28` | 选了一样的，也得变点什么：在外地那二十六场里五十四处选到一块儿、各说各的结尾，加上别处常碰上的十三处，只动词 | `[CLAUDE]` | `content/events/**`, `content/story.yaml` | `T-CNT-26` | `REVIEW` | 写法在 `docs/DRAMA.md` 第二节；选项和数值没动 |
 | `T-CNT-10` | 五种出身各想要一样、怕一样，和别人成家的那位爱人是个人；隔着两个人的秘密，走完了一起看 | `[CLAUDE]` | `content/events/{wants,mate}.yaml`, `content/after/{wants,mate}.yaml`, `content/secrets.yaml`, `server/src/{arc,secret}.ts`, `client/scripts/ui/secret_card.gd`, `docs/WANTS.md` | 无 | `DONE` | 引擎先合（#233），内容跟着；不动协议和存档版本 |
 
 ---

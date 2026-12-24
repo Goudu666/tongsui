@@ -305,6 +305,12 @@ recall:
   unasked_day:
     from: [ fr_two ]
     as: { after: 那年在楼底下，你说的是「改天」。 }
+  unasked_night:
+    from: [ fg_night ]
+    as: { early: 那年后半夜的电话，你说有会。那个会，开的什么来着？ }
+  unasked_key:
+    from: [ fg_key ]
+    as: { small: 抽屉里那把多配的钥匙，还是新的。你说过，别来了。 }
   # 最难听的那句实话：自己三岁那天做了什么，这会儿怎么说
   blunt:
     from: *first
@@ -850,7 +856,7 @@ scenes:
       - &kn_both { meHas: [ rx_kn_last ], taHas: [ rx_kn_last ], say: "昨天夜里，{ta}敲了三下。你回了三下。" }
       - &kn_ta { meNot: [ rx_kn_last ], taHas: [ rx_kn_last ], say: "昨天夜里，{ta}敲了三下。你想着，明天再回。" }
       - &kn_me { meHas: [ rx_kn_last ], taNot: [ rx_kn_last ], say: 昨天夜里，你敲了三下。那边没应。 }
-      - &left_unasked { any: [ "{me.unasked_heard}", "{me.unasked_slow}", "{me.unasked_call}", "{me.unasked_day}" ] }
+      - &left_unasked { any: [ "{me.unasked_heard}", "{me.unasked_slow}", "{me.unasked_night}", "{me.unasked_call}", "{me.unasked_key}", "{me.unasked_day}" ] }
       - "{ta.eve}"
       - "{ta.plate}"
     after:
@@ -1772,6 +1778,92 @@ scenes:
     after:
       - { same: false, me: { go: 「下回再说。」你没回头。走得快，省得堵车。 } }
       - { same: false, ta: { go: "「下回再说。」{ta}转了身。你那半句还没说完。" } }
+  fr_sleep:
+    before:
+      - 箱子摞到了窗台。最底下那只，是搬家没拆过的。
+    after:
+      - { same: false, me: { fuss: 「不用麻烦了。」你说。省得折腾到半夜。 } }
+      - { same: false, ta: { fuss: "「不用麻烦了。」{ta}说。你手里的钥匙转了半圈。" } }
+  fr_table:
+    before:
+      - 盘子还是那几个，边上磕掉一块的也在。
+    after:
+      - { same: false, me: { call: 「你们先吃。」你说。谈成了，回来菜都凉了。 } }
+      - { same: false, ta: { call: "「你们先吃。」{ta}出去了。你把鱼肚子那块留了出来。" } }
+  fr_look:
+    before:
+      - 先认出来的，是走路的样子。
+    after:
+      - { same: false, me: { grand: 「洋气了啊。」你说。自己先笑了。 } }
+      - { same: false, ta: { grand: "「洋气了啊。」{ta}说。你把袖子往上挽了挽。" } }
+  fr_envelope:
+    before:
+      - 信封是用过的，翻了个面，又糊上的。
+    after:
+      - { same: false, me: { note: 「那写张条吧。」你说。心里踏实了。 } }
+      - { same: false, ta: { note: "「那写张条吧。」{ta}说。你把笔帽拧开了，没说话。" } }
+  fr_lock:
+    before:
+      - 后座上那块垫子，还是小时候缝的。
+    after:
+      - { same: false, me: { sell: 「当废铁卖了吧。」你说。腾出来一块地方。 } }
+      - { same: false, ta: { sell: "「当废铁卖了吧。」{ta}说。你把铃铛拧下来，揣进了兜。" } }
+  # 过大关的当天夜里
+  fg_wed:
+    before:
+      - 今天这个电话，比平常晚了一个钟头。
+    after:
+      - { same: false, me: { nice: 「挺好的。」你说。挂得挺快。 } }
+      - { same: false, ta: { nice: "「挺好的。」{ta}说。你刚说了个「我」字。" } }
+  fg_key:
+    before:
+      - 新配的，齿上还有毛刺。
+    after:
+      - { same: false, me: { small: 「地方小，别来了。」你说。钥匙拨到了一边。 } }
+      - { same: false, ta: { small: "「地方小，别来了。」{ta}说。你问了一半的路，不问了。" } }
+  fg_night:
+    before:
+      - 响到第二声，就接了。
+      - 那头先喘了口气，没说话。
+    after:
+      - { same: false, me: { early: 「明早还有会。」你说。躺下，一觉到天亮。 } }
+      - { same: false, ta: { early: "「明早还有会。」{ta}说。「没事，没事。」你说。" } }
+  fg_rise:
+    before:
+      - 都下班晚了。衬衫最上头那颗扣子，都还扣着。
+    after:
+      - { same: false, me: { same: 「还那样。」你说。省得一句一句解释。 } }
+      - { same: false, ta: { same: "「还那样。」{ta}说。你兜里那句道喜，没掏出来。" } }
+  fg_home:
+    before:
+      - 碗底下垫着张报纸，是前天的。
+    after:
+      - { same: false, me: { wait: 「不是说了别等吗。」你说。省得再说今天的事。 } }
+      - { same: false, ta: { wait: "「不是说了别等吗。」{ta}说。你把饭端回了厨房。" } }
+  fg_far:
+    before:
+      - 响了九下，才接。
+    after:
+      - { same: false, me: { busy: 「你忙你的。」你说。今天也累了，倒头就睡。 } }
+      - { same: false, ta: { busy: "「你忙你的。」{ta}说。你刚把电视关小，挂了。" } }
+  fg_bag:
+    before:
+      - 书包上挂着个小布老虎，一只眼红，一只眼蓝。
+    after:
+      - { same: false, me: { off: 「我先走了，累了。」你说。沾枕头就着了。 } }
+      - { same: false, ta: { off: "「我先走了，累了。」{ta}说。你把书包抱了起来。" } }
+  fg_busy:
+    before:
+      - 嘟，嘟，嘟。
+    after:
+      - { same: false, me: { later: 你把灯关了。电话后来响没响，没听见。 } }
+      - { same: false, ta: { later: 响了十来声，没人接。你撂下，又拿了起来。 } }
+  fg_kid:
+    before:
+      - 踢远了，又跑过去踢回来。
+    after:
+      - { same: false, me: { hush: 「这事你不懂。」你说。说完，自己也没往下说。 } }
+      - { same: false, ta: { hush: "「这事你不懂。」{ta}说。你点了点头。" } }
   rf_last:
     before:
       - 小时候一人一块的那种。如今不好找了。

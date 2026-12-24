@@ -176,6 +176,19 @@ func _scene_draw() -> void:
 	pass
 
 
+## 实景画不了的时候，平着画的那一份
+func _draw_flat() -> void:
+	pass
+
+
+## 实景还没立起来：开场那张纸底下先是一片墨，别闪一下平面图又换成实景。纸都翻过去了还没好，就先照平的演
+func _draw_wait() -> void:
+	if _set_todo != null and not opened:
+		draw_rect(Rect2(Vector2.ZERO, size), P.INK)
+	else:
+		_draw_flat()
+
+
 func _press(_at: Vector2) -> void:
 	pass
 

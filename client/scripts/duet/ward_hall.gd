@@ -25,6 +25,8 @@ var _blanket: Node3D
 var _sunup: SpotLight3D
 var _gap_light: OmniLight3D
 var _dawn := 0.0
+const FACE_FILL := 0.36         ## 夜里补在两个人脸上的那一道
+var _face: DirectionalLight3D
 var _ambient := Color.BLACK
 var _day := 1.0
 
@@ -158,6 +160,14 @@ func _apply_light() -> void:
 		o.omni_attenuation = 0.9
 		o.position = Vector3(one[0], one[1], SEAT_Z + float(one[2]))
 		root3d.add_child(o)
+	# 皮肤只吃平行光才白得回来（anime_skin 里灯泡那一份偏黄、还收着亮）：脸上单给一道，只照人，走廊照样黑着
+	_face = DirectionalLight3D.new()
+	_face.light_color = Color("#DDE8DC")
+	_face.light_energy = FACE_FILL
+	_face.light_cull_mask = Stage3D.FIG_LAYER
+	_face.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
+	root3d.add_child(_face)
+	_face.look_at_from_position(Vector3.ZERO, Vector3(0.45, -0.25, -1.0), Vector3.UP)
 
 
 func give_cup(to: String) -> void:
@@ -180,9 +190,10 @@ func daybreak(p_blanket: bool) -> void:
 
 func _process(delta: float) -> void:
 	_dawn = move_toward(_dawn, 1.0 if dawn else clampf((night - 0.86) / 0.14, 0.0, 1.0) * 0.45, delta * 0.4)
-	_sunup.light_energy = 1.0 * _dawn
+	_sunup.light_energy = 0.62 * _dawn
 	sun.light_color = Color("#FFB878")
-	sun.light_energy = _day * 0.42 * _dawn
+	sun.light_energy = _day * 0.32 * _dawn
+	_face.light_energy = FACE_FILL * maxf(0.0, 1.0 - 1.6 * _dawn)   # 天亮有天亮的光，这一道让开，不然脸上发白
 	env.ambient_light_color = _ambient.lerp(Color("#B9A6A8"), 0.55 * _dawn)
 	door = maxf(0.0, door - delta * 0.35)
 	_gap_light.light_energy = 2.6 * minf(1.0, door * 2.0)

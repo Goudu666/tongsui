@@ -139,6 +139,7 @@ var _pinned: Button = null         ## 这张卡要按的那个钮
 var toast: PanelContainer
 var toast_label: Label
 var _toast_tween: Tween
+var _toast_late := ""  ## 重场戏、双人戏演着的时候来的那句（只留最后一句），演完了再出
 var _toast_box := Vector2.ZERO  ## 提示条这一回的大小
 var _toast_at := "mid"          ## 提示条这会儿摆在哪：mid 下半截正中 / top 屏幕顶上（开着弹窗）/ corner 左下角（在河畔里走着）
 var _toast_drop := 0.0
@@ -810,6 +811,9 @@ func _toast(text: String) -> void:
 	if after != null and after.on:
 		after.say(text)  # 看着 TA 过的那几年：底下就一条字幕，不再叠一张小纸条
 		return
+	if drama.on or duo.is_open():
+		_toast_late = text  # 正演着呢：演完再说，别贴在两个人脸上
+		return
 	toast_label.text = text
 	_toast_fit()
 	if _toast_tween:
@@ -823,6 +827,14 @@ func _toast(text: String) -> void:
 	_toast_tween.set_parallel(false)
 	_toast_tween.tween_interval(2.6)
 	_toast_tween.tween_property(toast, "modulate:a", 0.0, 0.6)
+
+
+## 整屏的一场要开了：还挂着的那张小纸条马上收，不然正贴在两个人的脸上
+func hush_toast() -> void:
+	if _toast_tween:
+		_toast_tween.kill()
+	_toast_tween = create_tween()
+	_toast_tween.tween_property(toast, "modulate:a", 0.0, 0.15)
 
 
 func _role_text(role: String) -> String:
@@ -941,6 +953,10 @@ func _process(delta: float) -> void:
 		_preview_minute = fmod(_preview_minute + delta * 4.0 - 390.0, 930.0) + 390.0
 		hud.minute = _preview_minute
 		world.set_minute(_preview_minute)
+	if _toast_late != "" and not drama.on and not duo.is_open():
+		var late := _toast_late
+		_toast_late = ""
+		_toast(late)
 	world.watching = _other() if after.on else ""
 	world.controllable = not modal.visible and not screen.visible and not world.playing and not sysmenu.is_open() and not after.on and not knocks.busy() and not keeps.busy() and sealed.mode == ""
 	_pump_era(delta)

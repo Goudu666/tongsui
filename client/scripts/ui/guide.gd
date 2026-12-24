@@ -542,7 +542,7 @@ func _place_tip() -> void:
 	var sz := _tip.get_combined_minimum_size()
 	if _tip.size != sz:
 		_tip.size = sz
-	var at := Vector2((view.x - sz.x) / 2.0, view.y * 0.42)
+	var at := Vector2((view.x - sz.x) / 2.0, 266.0)  # 顶上那两排牌子下面、人头顶上面：摆到半腰就盖住正在走的那个人的脸
 	match str(TIPS[_tip_id][1]):
 		"act":
 			var b: Control = main.action_btn

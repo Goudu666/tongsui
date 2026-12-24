@@ -140,6 +140,7 @@ func play(id: String, which: String, lines: Array, roles: Array, then: Callable)
 	else:
 		_stand(pose, roles.size() > 1 and not alone)
 	_hush(true)
+	m.hush_toast()
 	_next()
 	_hit.grab_focus.call_deferred()
 

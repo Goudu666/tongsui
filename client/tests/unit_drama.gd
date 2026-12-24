@@ -88,9 +88,14 @@ func _run() -> void:
 	main._on_log_entries({"entries": [entry("day", {"text": "一天过完了。", "day": {}})]})
 	main.cards.on_event_started(event([]))
 	check(main.drama.on and main._held_logs.size() == 1 and not main._held_event.is_empty(), "演着的时候来的排在后头")
+	var shown: String = main.toast_label.text
+	main._toast("小满到了公园，在等你。")
+	check(main.toast_label.text == shown and main._toast_late != "", "演着的时候小纸条先不出")
 	await process_frame
 	await process_frame
 	check(through() == 3, "三句演完")
+	await process_frame
+	check(main.toast_label.text == "小满到了公园，在等你。" and main._toast_late == "", "演完了再出")
 	check(main.modal.visible and main.modal.has_meta("result") and main._held_logs.size() == 1, "先是结果卡，小结还排着")
 	main._close_modal()
 	check(main.day_card != null and main._held_logs.is_empty(), "关了结果卡是小结")

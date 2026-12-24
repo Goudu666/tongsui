@@ -164,6 +164,7 @@ var stage := "childhood"
 var needs: Dictionary = {}       ## 我的饱腹 / 精力 / 心情 / 清洁（world_view 从 WORLD.needs 喂；闲着时冒气泡用）
 var face_to := 0                 ## 0 按走的方向；2 朝右 3 朝左（搭伴面对面、碰面招手时 world_view 设）
 var neighbor: Node2D  ## 对门也在跟前时，头顶两个气泡往两边让
+var no_tag := false              ## 底下已经有一条字幕写着是谁（ui/after_me.gd）：脚下的名字不画，免得压掉半截
 var quiet_label := false         ## 搭伴挨着做同一件事：「一起……中」只让一个人写（world_view 设）
 var tag_k := 1.0                 ## 名字牌缩到几成（world_view.gd 按镜头远近给，屏幕上总是一般大小）
 var tag_dx := 0.0                ## 两人挨得太近时名字牌往两边让一让（画布坐标）
@@ -650,7 +651,8 @@ func _draw_over(cv: CanvasItem) -> void:
 	var c := P.role_color(role)
 	# 实时 3D 的人偶比 2D 精灵高两成（stage3d.FIG_SCALE），头发还蓬出去一截：字和气泡跟着抬，别盖在脸上
 	var head := -_height() * (BODY_3D_K if body_3d else 1.0) / maxf(scale.x, 0.01) - (24.0 if body_3d else 14.0)
-	_name_tag(cv, c)
+	if not no_tag:
+		_name_tag(cv, c)
 	if asleep:
 		_text(cv, "z z", Vector2(34, head + 30 + sin(_t * 2.0) * 6.0), 28, P.INK_SOFT)
 	elif action_label != "" and not quiet_label:

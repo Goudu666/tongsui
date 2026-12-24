@@ -282,7 +282,7 @@ func _next() -> int:
 
 func _scene_draw() -> void:
 	if back == null:
-		_draw_flat()
+		_draw_wait()
 	_draw_rain()
 	if not both_ready():
 		return

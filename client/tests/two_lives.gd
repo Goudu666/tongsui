@@ -14,6 +14,7 @@ extends Node
 ##   --solo=qing|mei      一个人过（电脑陪着），一个进程就行；--name=<名字> 给自己起名
 ##   --stage3d            无头也把 3D 舞台搭起来：剧情镜头照切，查得出镜头和别的东西抢屏幕
 ##   --shots=<目录>       关键的几屏存图（要真渲染器）
+##   --film=<秒>          不管在干什么，每隔这么多秒也存一张：镜头、双人戏、换季都在卡片以外，光存卡片看不见
 
 const Main := preload("res://scenes/main.tscn")
 const Guide := preload("res://scripts/ui/guide.gd")
@@ -32,6 +33,8 @@ var rng := RandomNumberGenerator.new()
 var trace: FileAccess
 var faults: Array = []
 var shots := ""
+var film := 0.0
+var _film_at := 0.0
 var t0 := 0
 
 var _tick := 0.0
@@ -103,6 +106,7 @@ func _ready() -> void:
 	until = int(_arg("until", "9999"))
 	think = float(_arg("think", "0.4"))
 	shots = _arg("shots")
+	film = float(_arg("film", "0"))
 	_again = _has("again")
 	rng.seed = int(_arg("seed", "1")) * 2 + (0 if bot == "qing" else 1)
 	if _arg("trace") != "":
@@ -316,6 +320,9 @@ func _process(delta: float) -> void:
 	if _done:
 		return
 	_hook()
+	if film > 0.0 and _now() - _film_at > film:
+		_film_at = _now()
+		_shot("film_" + _state)
 	if m.tandem.is_open() and not _busy_fault:
 		_do_tandem()
 	if m.knocks.busy() and not _busy_fault:

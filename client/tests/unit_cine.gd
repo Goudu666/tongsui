@@ -96,6 +96,16 @@ func _run() -> void:
 	d.drama_line(0, 3, {"t": "「老了是多老？」"}, "")
 	var kid: Dictionary = d._now.duplicate()
 	check(d.shot == "willow" and w.stage3d.figures.qing.loop == "dig", "柳树底下，两个人蹲着挖")
+	var figs: Dictionary = w.stage3d.figures
+	w.stage3d._duet_wait = 0.0
+	for i in 12:
+		w.stage3d._sync_actors(0.1)
+	check(figs.qing.chat > 0.9 and figs.mei.chat > 0.9, "说着话，铲子停下，脸抬起来")
+	check(figs.qing.duet == "" and figs.mei.duet == "", "演着重场戏，两个人不自己闹起来")
+	d.drama_line(1, 3, {"t": "你背过身去写。"}, "")
+	for i in 12:
+		w.stage3d._sync_actors(0.1)
+	check(figs.qing.chat < 0.1, "没人说话，接着挖")
 	d.drama_close()
 	check(w.stage3d.scene_id == here and w.stage3d.cast.is_empty() and not w.stage3d.hush and absf(w.stage3d.minute - clock) < 5.0 and w.stage3d.lens == null, "景、人、钟点、路人都还回去")
 	check(not w.stage3d.figures.qing.calm and not w.stage3d.figures.qing.posed, "神气还回去，小动作照做")

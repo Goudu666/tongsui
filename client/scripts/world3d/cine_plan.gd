@@ -7,6 +7,7 @@ extends RefCounted
 ##       认什么："#0" 第几句，"#-1" 末一句，"me" / "ta" 说的是谁，"v:me" / "v:ta" 谁写的信，"knock" 敲三下，"*" 都行，别的就是句子里有这几个字
 ##       镜头写 "" 是不切，接着上一个拍。神气是 {me: …, ta: …}
 ##   hide_ta 说到这几个字 TA 才露面；gone_ta 说到这几个字 TA 走开了
+##   both    这件事只问我一个人，可是 TA 就在跟前：两个人都请上来
 ##   up      选完以后站起来了，不再挖
 ##   tail    演完了再留一个镜头：[镜头, 几小节, 对着谁, 临时改几个数]
 ## 没写的照 USUAL。为什么这么切，见 docs/CINEMA.md
@@ -24,6 +25,8 @@ const DIG := [["knock", ""], ["v:me", "over", "ta", {}, {"ta": "warm"}], ["v:ta"
 ## 手绢包：东西画在空着的那一边（ui/keepsake.gd），镜头停在看东西的这张脸上，不切
 const PARCEL := [["knock", ""], ["v:me", "close", "me", {}, {"me": "grief"}], ["手绢", "close", "me", {}, {"me": "so"}], ["才打开", "close", "me"], ["三岁那年", "close", "me"], ["老相片", "close", "me"], ["一小块", "close", "me"], ["铁皮青蛙", "close", "me"], ["纸青蛙", "close", "me"], ["底下", ""], ["箭头", ""], ["不知道", "empty", "me"], ["还有一", ""], ["#-1", "empty", "me"], ["*", "empty", "me"]]
 
+## 蹲着、低着头的人：镜头放到脸底下往上看，不然只拍得到头顶
+const LOOK_UP := {"pitch": -9.0}
 ## 停电点着蜡：灯灭了，光从底下照上来
 const CANDLE := {"lamp": 0.14, "rim": [Vector3(-0.35, 0.75, -0.55), Color(1.0, 0.62, 0.28), 1.6]}
 
@@ -31,18 +34,19 @@ const PLAYS := {
 	# 三岁，隔着两扇门。全程在孩子眼睛那么高，屋子大，人小
 	"s1_door": {"set": {"scene": HOME, "minute": 560.0}, "alone": true, "stand": {"me": ""},
 		"before": [["#0", "kid_room", "me"], ["#1", ""], ["#2", "kid_far", "me", {}, {"me": "worry"}]],
-		"after": [["me", "face", "me", {}, {"me": "hear"}], ["ta", "close", "me", {}, {"me": "hear"}], ["*", "kid_room", "me", {}, {"me": "good"}]]},
+		"after": [["me", "face", "me", {}, {"me": "hear"}], ["ta", "kid_room", "me", {}, {"me": "hear"}], ["*", "close", "me", {}, {"me": "good"}]]},
 	# 三岁，排队买早点。先看一个攥着衣角缩着的；「攥错人了」那一句，头一回两个人都在画面里
 	"s1_meet": {"set": {"scene": "street", "x": 5.4, "minute": 530.0, "gap": 0.62}, "folks": true, "stand": {"me": "clutch", "ta": ""},
 		"before": [["#0", "wide", "", {"head": 56, "put": [-0.10, -0.30]}], ["#1", "close", "me", {}, {"me": "clutch", "ta": "clutch"}], ["#2", "tight", "", {}, {"me": "miss", "ta": "clutch"}]],
 		"after": [["me", "close", "me"], ["ta", "close", "ta", {}, {"me": "glad", "ta": "glad"}], ["老板娘", "low", "", {}, {"me": "good", "ta": "good"}], ["*", "tight"]]},
 	"s2_capsule": {"set": WILLOW, "stand": {},
-		"before": [["#0", "willow"], ["*", ""]],
-		"after": [["写的什么", "willow"], ["老了你就", ""], ["me", "close", "me", {}, {"me": "hear"}], ["ta", "close", "ta", {}, {"ta": "hear"}]]},
+		# 头一眼是那个五十年后还要再来的机位；说到「头发都白了」就凑到跟前，从底下看两张低着的脸
+		"before": [["#0", "willow"], ["#1", "two", "", LOOK_UP], ["*", "tight", "", LOOK_UP]],
+		"after": [["写的什么", "tight", "", LOOK_UP], ["老了你就", "willow"], ["me", "close", "me", {}, {"me": "hear"}], ["ta", "close", "ta", {}, {"ta": "hear"}]]},
 	"s3_note": {"set": {"scene": ""}, "stand": {"me": "", "ta": ""}, "hide_ta": ["碰上"],
 		"after": [["碰上", "two", "", {}, {"ta": "worry"}], ["#0", "close", "me", {}, {"me": "hear"}], ["又怕", ""], ["*", "empty", "me"]]},
 	# 送别：谁说了「别走」，就看着谁等回话。最后车开了，人不动
-	"s4_leave_apart": {"set": {"scene": "station", "x": 24.0, "minute": 1050.0, "gap": 0.95}, "stand": {"me": "", "ta": ""},
+	"s4_leave_apart": {"set": {"scene": "station", "x": 23.3, "minute": 1050.0, "gap": 0.95}, "stand": {"me": "", "ta": ""},
 		"before": [["#0", "wide"], ["*", "two"]], "after": "s4_leave", "tail": ["leave", 1.5]},
 	"s4_leave": {"set": {"scene": "street", "x": 21.4, "minute": 500.0, "gap": 0.95}, "stand": {"me": "", "ta": ""},
 		"before": [["#0", "wide"], ["*", "leave", "", {"push": -0.03}]],
@@ -60,7 +64,11 @@ const PLAYS := {
 	"m_gaokao": {"set": {"scene": "street", "x": 21.4, "minute": 1060.0, "gap": 0.9}, "stand": {"me": "", "ta": ""},
 		"before": [["#0", "two"], ["#1", ""], ["*", "tight"]],
 		"after": [["煎饼果子", "leave", "", {}, {"me": "so", "ta": "so"}], ["me", "close", "me", {}, {"me": "hear"}], ["ta", "close", "ta", {}, {"ta": "hear"}]], "tail": ["leave", 1.5]},
-	"mk_school": {"set": {"scene": "street", "x": 9.0, "minute": 450.0, "gap": 0.9}, "stand": {"me": "", "ta": ""},
+	# 老师拿尺子问是谁：站在黑板跟前，谁站起来了、谁低着头，看脸
+	"dk_who": {"set": {"scene": "primary", "x": 10.9, "minute": 620.0, "gap": 0.85}, "both": true, "stand": {"me": "worry", "ta": "worry"},
+		"before": [["#0", "two"], ["*", "tight"]],
+		"after": [["是我", "face", "me"], ["me", "over", "me"], ["ta", "over", "ta"], ["一节课", "two"], ["*", "tight"]], "tail": ["two", 1.0]},
+	"mk_school": {"set": {"scene": "primary", "x": 5.6, "minute": 450.0, "gap": 0.9}, "stand": {"me": "", "ta": ""},
 		"before": [["*", "wide", "", {"head": 60}]], "after": [["#0", "two"], ["*", "tight", "", {}, {"me": "good", "ta": "good"}]]},
 	"mk_": {"set": {"scene": HOME, "minute": 1150.0, "gap": 0.75}, "stand": {"me": "", "ta": ""},
 		"before": [["#0", "two"], ["me", "close", "me"], ["ta", "close", "ta"], ["桌子底下", "tight", "", {}, {"me": "good", "ta": "good"}]],
@@ -86,6 +94,20 @@ const PLAYS := {
 	"rf_last": {"set": {"scene": "street", "x": 11.5, "minute": 1040.0, "gap": 0.75}, "stand": {"me": "", "ta": ""},
 		"before": [["#0", "two", "", {}, {"me": "worry", "ta": "worry"}], ["#1", "close", "me", {}, {"me": "hear", "ta": "worry"}]],
 		"after": [["不算", "face", "ta", {}, {"me": "good", "ta": "good"}], ["me", "close", "me"], ["ta", "close", "ta"]], "tail": ["two_far", 1.0]},
+	# 押题卷：TA 站在门口等着，两个人都看得见
+	"dq_paper": {"set": {"scene": HOME, "minute": 1170.0, "gap": 1.1}, "both": true, "stand": {"me": "", "ta": ""},
+		"before": [["#0", "two", "", {}, {"ta": "hear"}], ["#1", "over", "ta"]],
+		"after": [["看三遍", "close", "me", {}, {"me": "good"}], ["没做完", "over", "ta", {}, {"ta": "hear"}], ["*", "close", "me", {}, {"me": "so"}]]},
+	"dq_paper_done": {"set": {"scene": "", "gap": 0.8}, "both": true, "stand": {"me": "", "ta": ""},
+		"after": [["吃了", "close", "ta", {}, {"ta": "hear"}], ["静了", "tight", "", {}, {"me": "so", "ta": "so"}], ["也笑", "close", "ta", {}, {"ta": "good"}], ["*", "two"]]},
+	# 专家号就一个：医院走廊，天刚亮。攥着号的先看见的是自己的手，再抬头才看见 TA
+	"dq_number": {"set": {"scene": "hospital", "x": 12.6, "minute": 470.0, "gap": 1.0}, "both": true, "stand": {"me": "", "ta": ""},
+		"before": [["#0", "close", "me", {}, {"me": "worry"}], ["先看见", "close", "ta", {}, {"ta": "hear"}], ["*", "two"]],
+		"after": [["没回头", "close", "me", {}, {"me": "so"}], ["扣子", "close", "ta", {}, {"ta": "so"}], ["排着玩", "over", "me"], ["攥得", "close", "ta", {}, {"ta": "hear"}], ["*", "two_far"]]},
+	"dq_number_back": {"set": {"scene": "hospital", "x": 12.6, "minute": 430.0, "gap": 0.8}, "both": true, "stand": {"me": "", "ta": ""},
+		"after": [["低头看", "close", "ta", {}, {"ta": "hear"}], ["玩的？", "over", "ta"], ["玩的", "face", "me", {}, {"me": "good"}], ["没说破", "close", "ta", {}, {"ta": "warm"}], ["*", "tight", "", {}, {"me": "warm", "ta": "warm"}]]},
+	"dq_number_mine": {"set": {"scene": "hospital", "x": 12.6, "minute": 430.0, "gap": 0.8}, "both": true, "stand": {"me": "", "ta": ""},
+		"after": [["还早呢", "two"], ["我没事", "close", "ta", {}, {"ta": "good"}], ["睡着了", "tight", "", {}, {"me": "warm"}], ["*", "close", "me", {}, {"me": "hear"}]]},
 	# 有一个在外地。打电话的几场：一头一个人，镜头不离开自己这边；对方说的话，看听的人的脸
 	"fr_wind": {"set": {"scene": "", "minute": 1260.0}, "alone": true, "stand": {"me": ""},
 		"before": [["#0", "plain", "me"], ["*", "close", "me", {}, {"me": "hear"}]],
@@ -109,7 +131,7 @@ const PLAYS := {
 		"before": [["#0", "two"], ["*", "tight"]],
 		"after": [["me", "over", "me", {}, {"ta": "so"}], ["ta", "over", "ta", {}, {"me": "so"}]], "tail": ["leave", 1.5]},
 	# 末班车：和当年送别那天是同一个站台、同一个机位
-	"fr_last": {"set": {"scene": "station", "x": 24.0, "minute": 1290.0, "gap": 0.95}, "stand": {"me": "", "ta": ""},
+	"fr_last": {"set": {"scene": "station", "x": 23.3, "minute": 1290.0, "gap": 0.95}, "stand": {"me": "", "ta": ""},
 		"before": [["#0", "wide"], ["*", "two"]],
 		"after": [["me", "over", "me", {}, {"ta": "miss"}], ["ta", "over", "ta", {}, {"me": "miss"}]], "tail": ["leave", 1.5]},
 	# TA 睡醒喊妈：贴着脸拍，别拉开。TA 去洗手了，镜头留在等着的人这边

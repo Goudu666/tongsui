@@ -252,6 +252,7 @@ func drama_open(id: String, part: String, both: bool) -> bool:
 		_end()
 	_play = Plan.play_of(id)
 	_part = part
+	both = both or bool(_play.get("both", false))   # 只问我一个人，可是 TA 就站在跟前
 	var place := _find_set(_play.get("set", {}))
 	if place.is_empty() or both and not _play.get("alone", false) and str(place.scene) == str(world.scene.id) and not stage.figures.has("mei"):
 		return false
@@ -273,11 +274,15 @@ func drama_line(i: int, n: int, line: Dictionary, who: String) -> bool:
 			_gone("ta", true)
 	if not feel.is_empty():
 		_feel(feel)
+	# 手里干着活的（挖着坑）：说话的时候停一停，抬起脸来
+	var chat := str(line.get("t", "")).begins_with("「")
+	for r: String in stage.cast:
+		stage.cast[r].chat = chat
 	var kind := str(got[0])
 	if kind == "" or kind == shot and _order(str(got[1])) == _roles:
 		return false
 	# 人刚换了个神气，头还没转过去：照转过去以后的样子取景，别切过去又歪
-	if not feel.is_empty():
+	if not feel.is_empty() or chat:
 		_settle(0.5)
 	cut(kind, str(got[1]), got[2])
 	return true
@@ -333,7 +338,11 @@ func _dress(place: Dictionary, both: bool) -> void:
 		_aired = true
 		stage.moment = want.get("light", {})
 		var m := float(want.minute)
-		stage.borrow_air({"minute": m, "night": stage.night_at(m), "weather": "" if want.has("x") else stage.weather})
+		var air := {"minute": m, "night": stage.night_at(m), "weather": "" if want.has("x") else stage.weather}
+		if str(want.get("scene", "")) == Plan.HOME:   # 在家里：外头照样积着雪，可是别下到脸上来
+			air.weather = ""
+			air.today = stage.today
+		stage.borrow_air(air)
 	stage.hush = not _play.get("folks", false)
 	var gap := float(want.get("gap", 0.95)) * (0.8 if world.me().stage == "childhood" else 1.0)
 	var stand: Dictionary = _play.get("stand", {})

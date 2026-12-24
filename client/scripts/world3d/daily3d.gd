@@ -182,12 +182,12 @@ func _dig(p: Dictionary, t: float, dir: int) -> void:
 	f._crouch(p, 1.0, f.stage == "old")
 	p.yaw = dir * deg_to_rad(38.0)
 	var sg := -1.0 if dir > 0 else 1.0        # 靠镜头那只手拿铲子
-	var u := fmod(t, 5.6)
+	var u: float = fmod(t, 5.6) * (1.0 - f.chat)     # 说话的时候铲子停在土里
 	var pat := smoothstep(4.0, 4.3, u) * (1.0 - smoothstep(5.2, 5.6, u))
 	var c := fmod(u, 1.33) / 1.33 if u < 4.0 else 0.0
 	var down := _beat(c, 0.05, 0.28, 0.36, 0.55)
 	var over := _beat(c, 0.50, 0.72, 0.80, 0.98)
-	f._bend(p, 0.42 + 0.14 * down, sg * -0.12 * over, 0.0, 0.1)
+	f._bend(p, 0.42 + 0.14 * down - 0.22 * f.chat, sg * -0.12 * over, 0.0, 0.1)
 	var at := Vector3(sg * (0.060 + 0.090 * over) * H, (0.135 - 0.050 * down + 0.060 * over) * H, (0.285 - 0.02 * over) * H)
 	at = at.lerp(Vector3(sg * 0.075 * H, (0.150 - 0.030 * absf(sin(t * 9.0))) * H, 0.290 * H), pat)
 	if f.stage != "childhood":
@@ -199,7 +199,8 @@ func _dig(p: Dictionary, t: float, dir: int) -> void:
 	p.prop = "scoop"
 	p.prop_at = at
 	p.prop_rot = Vector3(0.95 - 0.55 * over + 0.3 * pat, 0, sg * 0.9 * over)
-	p.look = Vector2(0.0, -0.55)
+	p.look = Vector2(0.0, lerpf(-0.55, 0.12, f.chat))
+	_add(p, "head", Vector3(-0.32 * f.chat, 0, 0))
 	p.smile = 0.45 + 0.3 * pat
 	p.brow_up = 0.35
 	p.round = 0.35 * down

@@ -3,6 +3,7 @@ extends Control
 ## 复用地图上的 Figure，包括关节动画、衣物、眨眼和辫子的惯性。转的是整个人，不动灯和镜头。
 
 const Figure := preload("res://scripts/world3d/figure3d.gd")
+const Look := preload("res://scripts/world3d/look3d.gd")
 const Kit := preload("res://scripts/world3d/kit3d.gd")
 const Drama := preload("res://scripts/world3d/drama3d.gd")
 const POSES := ["idle", "walk", "wave", "read", "kite", "sing", "shy", "joy", "sad", "eat", "exercise", "still"]
@@ -125,6 +126,12 @@ func _light(shade: Color, lit: Color) -> void:
 	_lit = lit
 	_env.ambient_light_color = shade
 	_sun.light_color = Color(lit.r - shade.r, lit.g - shade.g, lit.b - shade.b)
+	_skin_light()
+
+
+func _skin_light() -> void:
+	if _person != null:
+		_person.sunlit(Look.sun_skin(_sun.light_color, _env.ambient_light_color, _lit, 720.0, 0.0))
 
 
 ## 现在这一帧，透明底
@@ -148,6 +155,7 @@ func show_model(role: String, stage: String, pose: String, close: bool, season :
 		_person = Figure.new()
 		_view.add_child(_person)
 		_person.build(role, stage, {"season": season})
+		_skin_light()
 		_gaze = Vector2.ZERO
 		# 这里要先走一步，再按动画的朝向修正转台。关掉 Figure 自己的那次更新。
 		_person.set_process(false)

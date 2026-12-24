@@ -7,7 +7,7 @@ const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
 const Hud := preload("res://scripts/ui/hud.gd")
 const Card := preload("res://scripts/ui/promise_card.gd")
-const TAG_GAP := 12.0
+const TagRow := preload("res://scripts/ui/tag_row.gd")
 const PULSE := 1.6
 const CARD_W := 1240.0
 const BOX := "PromiseOffer"
@@ -84,16 +84,13 @@ func _process(delta: float) -> void:
 		tag.queue_redraw()
 
 
-## 贴在主线小签的右边（没有主线小签就贴在零花钱右边）
+## 字写全了多宽（怎么排在 ui/tag_row.gd）
+func tag_w() -> float:
+	return Hud.TAG_H + P.font().get_string_size(_text, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_CAPTION).x + 30.0
+
+
 func _place() -> void:
-	var hud: Hud = m.hud
-	var anchor: Rect2 = hud.story_rect if not hud.story.is_empty() and hud.story_rect.size.x > 0.0 else hud.money_rect
-	var f := P.font()
-	var w := Hud.TAG_H + f.get_string_size(_text, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_CAPTION).x + 30.0
-	tag.size = Vector2(w, Hud.TAG_H)
-	var x := anchor.end.x + TAG_GAP
-	var limit: float = hud.strip_rect().end.x
-	tag.position = Vector2(minf(x, maxf(anchor.position.x, limit - w)), anchor.position.y) if x + w <= limit else Vector2(anchor.position.x, anchor.end.y + TAG_GAP)
+	TagRow.lay(m)
 
 
 func _draw_tag() -> void:
@@ -106,7 +103,8 @@ func _draw_tag() -> void:
 	var f := P.font()
 	var gw := f.get_string_size("钩", HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_CAPTION).x
 	tag.draw_string(f, Vector2((Hud.TAG_H - gw) / 2.0, 30), "钩", HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_CAPTION, P.PAPER_HI)
-	Kit.text(tag, Vector2(Hud.TAG_H + 15, 30), _text, P.FS_CAPTION, P.INK)
+	if not TagRow.tiny(tag):
+		Kit.text(tag, Vector2(Hud.TAG_H + 15, 30), _text, P.FS_CAPTION, P.INK)
 
 
 ## 点开挑钩的卡

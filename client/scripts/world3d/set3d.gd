@@ -1240,7 +1240,7 @@ func _core(st: SurfaceTool, r: Vector3, xf: Transform3D, seg: int, rings: int) -
 ## 一团叶子：里头一个深色的芯，朝镜头这半边插一圈叶片。叶片的法线用团的朝向，整团才分得出亮暗两块
 ## shade：另记一份给阴影图，叶片照抄，芯粗一档
 func _crown(st: SurfaceTool, c: Vector3, r: Vector3, cards: int, size: float, shade: SurfaceTool = null, far := false) -> void:
-	_core(st, r * 0.86, Transform3D(Basis(), c), 6 if far else 10, 4 if far else 7)
+	_core(st, r * 0.86, Transform3D(Basis(), c), 6 if far else 8, 4 if far else 6)      # 芯子外头插满了叶片，边又被着色器啃成毛的，八棱看不出来
 	var into := [st] if shade == null else [st, shade]
 	if shade != null:
 		_core(shade, r * 0.86, Transform3D(Basis(), c), 6, 4)
@@ -1261,6 +1261,10 @@ func _crown(st: SurfaceTool, c: Vector3, r: Vector3, cards: int, size: float, sh
 		var tint := Color(_rng.randf(), 0, 0)
 		var q := [at - right * h - up * h, at + right * h - up * h, at + right * h + up * h, at - right * h + up * h]
 		var uv := [Vector2(2, 0), Vector2(3, 0), Vector2(3, 1), Vector2(2, 1)]
+		if shade != null and i % 2 == 1:      # 影子里只要叶片的一半：芯是实的，叶片只管把影子的边弄毛
+			into = [st]
+		elif shade != null:
+			into = [st, shade]
 		for k in [0, 2, 1, 0, 3, 2]:
 			for t: SurfaceTool in into:
 				t.set_color(tint)
@@ -1415,12 +1419,20 @@ const BOUGHS := {
 }
 
 var _front_boughs: Array = []
+var _bare: Array = []        ## 前景枝子的木头：冬天叶子没了，剩一根棍儿飘在天上，也收起来
 
 
 ## 镜头被别人接管的时候（拍照、剧情）收起来：机位一往前，这几枝就怼在脸上。树影留着
 func show_boughs(on: bool) -> void:
 	for n: Node3D in _front_boughs:
-		n.visible = on
+		n.visible = on and not (_season_now == "winter" and n in _bare)
+
+
+## 镜头往前走，这几枝跟着往前让、小一圈：在画面里还是压在顶上那一成，不会走到镜头后头去。
+## eye 相机这会儿在哪，whole 整幅的时候该在哪，near 近了几倍
+func ride_boughs(eye: Vector3, whole: Vector3, near: float) -> void:
+	for n: Node3D in _front_boughs:
+		n.transform = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE / near), eye - whole / near)
 
 
 func boughs(id: String) -> void:
@@ -1429,7 +1441,7 @@ func boughs(id: String) -> void:
 
 
 ## 镜头跟前探进来的一枝（前景）：从画面顶上垂下来一截，暗的，压住最近的那一层，后头就显得深。
-## 只占顶上一成多，不挡人；冬天剩光杆。shade 是头顶上看不见的那棵：只投影子，树影落在墙上地上
+## 只占顶上一成多，不挡人；冬天不要（只剩一根棍儿）。shade 是头顶上看不见的那棵：只投影子，树影落在墙上地上
 func bough(x: float, side := 1.0, shade := true, z := 3.1) -> void:
 	var holder := Node3D.new()
 	holder.name = "bough"
@@ -1452,6 +1464,7 @@ func bough(x: float, side := 1.0, shade := true, z := 3.1) -> void:
 	var front := _leaf_mesh(st, mat, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	holder.add_child(front)
 	_front_boughs.append_array([stem, front])
+	_bare.append(stem)
 	if shade:
 		st = SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)

@@ -271,6 +271,7 @@ func _game(shots: Array) -> void:
 	main.names = {"qing": "", "mei": ""}
 	await _frames(4)
 	var w: Node = main.world
+	w.push_lock = 1.0   # 机位都是照整幅定的
 	var rig := Rig.new()
 	root.add_child(rig)
 	for s in shots:

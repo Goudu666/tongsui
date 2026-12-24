@@ -12,8 +12,10 @@ extends RefCounted
 
 const Pack := preload("res://scripts/world3d/person_pack.gd")
 const Hem := preload("res://scripts/world3d/hem3d.gd")
-## far 从多粗的那一级起头：省下来的轮廓最多挪这么多（米）。脸留得细，衣服大头朝下
-const FAR := {"cloth": 0.0100, "hair": 0.0100, "": 0.0045}
+const ThinHair := preload("res://import/thin_hair.gd")
+## far 从多粗的那一级起头：省下来的轮廓最多挪这么多（米）。脸留得细，衣服大头朝下。头发的几级另算（thin_hair.gd），
+## 这儿写的是它的第二级：发片挪不到两毫米
+const FAR := {"cloth": 0.0100, "hair": 0.0120, "": 0.0045}
 ## 日漫脸不写的形态键（muscles3d.gd 的 _write_flat）
 const IDLE_KEYS := ["mouthLowerDownLeft", "mouthLowerDownRight", "mouthStretchLeft", "mouthStretchRight", "mouthUpperUpLeft", "mouthUpperUpRight"]
 const STILL := 0.00005      ## 一个形态键最多只挪这么多（米），在这张网格上就当它不动
@@ -45,7 +47,7 @@ static func pack(mesh: ArrayMesh, name: String, folk := false) -> Dictionary:
 		b[Mesh.ARRAY_VERTEX] = _snap(b[Mesh.ARRAY_VERTEX])
 		keys.append(key)
 		blends.append(b)
-	var lods := _lods(mesh)
+	var lods := ThinHair.levels(arrays) if kind == "hair" else _lods(mesh)
 	var wide := mesh.surface_get_format(0) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS
 	var out := {"keys": keys}
 	var from := float(FAR.get(kind, FAR[""]))

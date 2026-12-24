@@ -61,6 +61,7 @@
 | `T-VIS-06` | 显影管线 | `[CLAUDE]` | 独立新文件（三遍可分离 XDoG + 青梅挂网套印） | 无 | `DONE` | #122 已合入，#128 使用于街景留影 |
 | `T-VIS-07` | 将 `#122` 显影管线接入游戏回忆卡/长卷界面 | `[CLAUDE]` | `client/scripts/main.gd`, `client/scripts/ui/**`, `client/shaders/xdog.gdshader` | `#122`, `#124` | `TODO` | 已接入街景留影，长卷回忆卡待接 |
 | `T-VIS-08` | 剧情镜头：约定、和好、分开、重场戏、头一回到一个地方切成真正的镜头，切在音乐的小节头上 | `[CLAUDE]` | `client/scripts/world3d/{shots3d,director3d,cine_plan}.gd`, `client/scripts/ui/{cine_ui,drama_ui}.gd`, `tools/shots/cine.gd` | 无 | `DONE` | 见 [`CINEMA.md`](../CINEMA.md)。不动协议、不动存档 |
+| `T-VIS-09` | 平常走路也看得清脸：头占画面从 6.7% 到 10.4%，镜头往前走、两个人都框住、歇久了退开看风景 | `[CLAUDE]` | `client/scripts/world/world_view.gd`（`PUSH_*`）, `client/scripts/world3d/stage3d.gd`（`usual_eye`）, `tools/shots/walkcam.gd` | `T-VIS-08` | `DONE` | 规矩在 `docs/STAGE3D.md`「平常就看得清脸」 |
 
 ---
 
@@ -87,7 +88,9 @@
 | `T-MOD-18` | 第三次打分挑出来的三处：白头发在树荫里不再发蓝；画筒插画纸、放下时横躺；马扎不再从脖子后头戳出来 | `[CC]` | `client/shaders/3d/hair_card.gdshaderinc`、`client/scripts/world3d/bags3d.gd`、`tools/art/bags.gd`、`client/art3d/props/bags.res` | `T-MOD-17` | `DONE` | 协议和存档不变 |
 | `T-MOD-19` | 衣服逆光的亮边不再碎成白点子，抬胳膊时胳肢窝不再翻出一块白；白天太阳底下的脸有血色 | `[CC]` | `client/shaders/3d/{cloth,anime_skin}.gdshader` | `T-MOD-18` | `DONE` | 协议和存档不变。做法见 [`CHARACTERS_ANIME.md`](../CHARACTERS_ANIME.md) |
 | `T-MOD-20` | 中年两位三身衣服重裁袖窿，抬胳膊不再扯出一片布 | `[CC]` | `client/art3d/humans/{qing_middle,mei_middle,qing_middle_winter}_{wear.glb,cloth.webp}`、`tools/art/figures/{wardrobe,seasons}.py` | `T-MOD-19` | `DONE` | 协议和存档不变。做法见 [`CHARACTERS_HAIR_CLOTH.md`](../CHARACTERS_HAIR_CLOTH.md) |
-| `T-MOD-21` | 少年、中年阿蘅和老年小满换轮廓：膝盖长的百褶裙、束腰 A 字大衣、前进帽 | `[CC]` | `client/art3d/humans/{mei_teen,mei_middle,qing_old}_{wear.glb,cloth.webp}`、`client/art3d/humans/wear.json`、`client/art3d/props/bags.res`、`tools/art/figures/{wardrobe,looks}.py` | `T-MOD-20` | `PR_OPEN` | 协议和存档都没动 |
+| `T-MOD-21` | 少年、中年阿蘅和老年小满换轮廓：膝盖长的百褶裙、束腰 A 字大衣、前进帽 | `[CC]` | `client/art3d/humans/{mei_teen,mei_middle,qing_old}_{wear.glb,cloth.webp}`、`client/art3d/humans/wear.json`、`client/art3d/props/bags.res`、`tools/art/figures/{wardrobe,looks}.py` | `T-MOD-20` | `DONE` | 协议和存档都没动 |
+| `T-MOD-22` | 眼睛有神、头发亮块化开、每张图的脸都有血色；几个岁数的体型拉开 | `[CC]` | `client/scripts/world3d/{build3d,figure3d,look3d,stage3d,portrait_stage,title3d}.gd`、`client/shaders/3d/{anime_eye.gdshaderinc,anime_skin.gdshader,hair_card.gdshaderinc}`、`tools/art/bags.gd`、`client/tests/unit_world3d.gd` | `T-MOD-21` | `DONE` | 协议和存档都没动 |
+| `T-MOD-23` | 童年两个人的衣服一深一浅，不再化进墙里 | `[CC]` | `client/art3d/humans/wear.json`、`tools/art/figures/looks.py` | `T-MOD-22` | `PR_OPEN` | 只改色号，模型没动 |
 | `T-UI-01` | 界面重做：老楼里的纸、手画墨线、宋体标题、弹窗站人、翻纸转场（长卷和一生回放随后） | `[CLAUDE]` | `client/scripts/ui/**`、`client/scripts/action_dock.gd`、`client/scripts/main.gd`、`client/shaders/print_in.gdshader`、`tools/shots/face.gd`、`tools/{fetch_addons.sh,subset_font.py}` | `docs/ART_DIRECTION.md` | `IN_PROGRESS` | #166 已合入（整套画法、长卷、回放、人物册）；#176 已合入（投胎头一屏「落在哪家」、长卷卷首和一生小结写两家出身、揭晓和默契的卡站人）；第三批：一天一张相片、相册贴回长卷、「怎么玩」换成相册。12-22 晚上这些文件请先别动 |
 | `T-UI-02` | 网页单机版从投胎通关到结局和再来一世，看不懂的、断掉的、难看的当场修：离世那一页、自己先走以后看着 TA 过、只剩一条路的关口、单机能当梅、长卡的按钮钉在下沿 | `[CLAUDE]` | `client/scripts/ui/{after_me,event_cards,reveal,lobby_pages,near,guide,fx}.gd`、`client/scripts/{main,action_dock}.gd`、`client/scripts/world/world_view.gd`、`server/src/{room,rpc,pal,sim,wish,world}.ts` | 无 | `PR_OPEN` | 协议、存档版本都不动：讣告条目多一个可选的 `gone`，`lifeline_create` 多一个可选的 `role`。规矩在 `docs/UI.md`「只剩一条路的关口、离世那一页」和 `docs/PAL.md` 第七节 |
 

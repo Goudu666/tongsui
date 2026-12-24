@@ -10,7 +10,7 @@ const Kit := preload("res://scripts/ui/kit.gd")
 const Hud := preload("res://scripts/ui/hud.gd")
 const Sheet := preload("res://scripts/ui/sealed_paper.gd")
 const Desk := preload("res://scripts/ui/sealed_desk.gd")
-const TAG_GAP := 12.0
+const TagRow := preload("res://scripts/ui/tag_row.gd")
 const LEAD := 0.7        ## 卡都关了以后再等这么久才递纸
 const LETTER := 0.17     ## 拆开以后一个字隔多久显出来
 const WORDS := {
@@ -209,17 +209,13 @@ func _tag_text(todo: Dictionary) -> String:
 	return "%s写的，还没拆" % _their_name() if str(todo.get("st", "")) == "dug" else str(WORDS[str(todo.get("k", "box"))].tag)
 
 
-## 贴在主线、拉钩、习惯、心思那排小签后头；放不下就另起一行
+## 字写全了多宽（怎么排在 ui/tag_row.gd）
+func tag_w() -> float:
+	return Hud.TAG_H + P.display().get_string_size(_tag_text(_todo()), HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_CAPTION).x + 30.0
+
+
 func _place() -> void:
-	var hud: Hud = m.hud
-	var anchor: Rect2 = hud.story_rect if not hud.story.is_empty() and hud.story_rect.size.x > 0.0 else hud.money_rect
-	for t in [m.promises.tag, m.habits.tag, m.focus.tag]:
-		if t.visible:
-			anchor = Rect2(t.position, t.size)
-	var w := Hud.TAG_H + P.display().get_string_size(_tag_text(_todo()), HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_CAPTION).x + 30.0
-	tag.size = Vector2(w, Hud.TAG_H)
-	var x := anchor.end.x + TAG_GAP
-	tag.position = Vector2(x, anchor.position.y) if x + w <= hud.strip_rect().end.x else Vector2(hud.strip_rect().position.x, anchor.end.y + TAG_GAP)
+	TagRow.lay(m)
 
 
 func _draw_tag() -> void:
@@ -231,7 +227,8 @@ func _draw_tag() -> void:
 	tag.draw_rect(r, Color(c, 0.18))
 	tag.draw_rect(r, c, false, 2.2)
 	tag.draw_polyline(PackedVector2Array([r.position, r.position + Vector2(r.size.x / 2.0, r.size.y * 0.55), Vector2(r.end.x, r.position.y)]), c, 2.2, true)
-	Kit.text(tag, Vector2(h + 6.0, 31), _tag_text(_todo()), P.FS_CAPTION, P.INK, false, -1.0, P.display())
+	if not TagRow.tiny(tag):
+		Kit.text(tag, Vector2(h + 6.0, 31), _tag_text(_todo()), P.FS_CAPTION, P.INK, false, -1.0, P.display())
 
 
 # ---------------------------------------------------------------- 开、合 ----

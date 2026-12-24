@@ -23,6 +23,7 @@ const Look := preload("res://scripts/world3d/look3d.gd")
 const Mood := preload("res://scripts/world3d/mood3d.gd")
 const Cine := preload("res://scripts/world3d/cine3d.gd")
 const Traces := preload("res://scripts/world3d/traces3d.gd")
+const Weld := preload("res://scripts/world3d/weld3d.gd")
 
 ## 每张图的搭法脚本用到再读（builder()）：所有图的脚本一起解析太慢，标题页一张也用不上
 const BUILDERS := {
@@ -84,6 +85,7 @@ static var _builders := {}
 const DIST := 6.5    ## 相机离人走的那条线多远（米）
 const BACK := Vector2(3.5, 1.05)   ## stand_back 退到头：远几米、高几米（不退的话车占满半屏，轮子被画面底边切掉）
 const LIFT := 0.5    ## 相机比取景框中心高多少（米）：看得见地面的进深
+const WHOLE_MID := 1.545  ## 整幅的时候，画面正中离地多高（米；world_view 的 VIEW_3D 一半减去 FOOT_ROOM_3D）
 const NEAR := 0.5
 const FIG_SCALE := 1.3  ## 人比房子放大一点（微缩模型里人偶总是偏大，脸才看得清；2D 精灵放大 1.5）  改了要同步 actor.gd 的 BODY_3D_K（头顶的字）
 ## 总开关：关掉就全走 2D（单测、性能探针、对比截图用）
@@ -507,6 +509,7 @@ func show_scene(sc: Dictionary) -> void:
 			if set3d.has_method("boughs"):
 				set3d.boughs(id)
 			set3d.harden()
+			Weld.weld(set3d, set3d._hard)
 			_sets[id] = set3d
 			# 刚搭了一张新图（头一回编它的 shader、建阴影图），这几秒不算：出生在楼里，一开局下楼正撞上测速窗口，
 			# 搭街那几帧几百毫秒就能把平均拉过线、退回 2D 还记进设置
@@ -850,6 +853,9 @@ func _apply_time() -> void:
 		set3d.set_beams(sun.light_color, clear * lerpf(1.0, 0.45, elev), clear * smoothstep(930.0, 1080.0, minute), _lamp_on)
 	if set3d != null and set3d.has_method("air"):  # 自己有一套天光的图（山顶、河灯）：最后由它改
 		set3d.air(self)
+	_sun_skin = Look.sun_skin(sun.light_color, env.ambient_light_color, key, minute, night)
+	for f in figures.values() + folk_figs.values():
+		f.sunlit(_sun_skin)
 	veil_col = (pal[0] as Color).lerp(pal[4], 0.45).lerp((pal[3] as Color).lerp(Color.WHITE, 0.45), night)
 	veil_on = 0.12 if age == "childhood" else 0.27 + 0.13 * night   # 小孩的衣服亮，后头垫亮了反而糊在一起；夜里墙黑，大人的深色裤子要多垫一点
 	if post != null:
@@ -914,13 +920,19 @@ func _apply_lamps() -> void:
 		light.light_energy = on * float(light.get_meta("energy", 1.6))
 
 
-## 平时那台镜头站在哪（eye）、画面正中是哪一点（at，Z = 0 的面上）。剧情镜头还镜头的时候也要问它
+## 平时那台镜头站在哪（eye）、画面正中是哪一点（at，Z = 0 的面上）。剧情镜头还镜头的时候也要问它。
+## 推近是人往前走，不是拧变焦：取景框小几成，相机就近几成，张角不变。人大了，远处的楼和天在画面里还是原来那么大，只裁掉贴着人的那一圈
 func usual_eye() -> Dictionary:
 	var center: Vector2 = (world.camera as Camera2D).get_screen_center_position()
 	var at := to3d(center)
 	var own: Dictionary = set3d.eye if set3d != null and "eye" in set3d else {}
-	return {"at": at, "eye": at + Vector3(cine.side + float(own.get("side", 0.0)), LIFT + cine.lift + float(own.get("lift", 0.0)) + BACK.y * stand_back,
-		DIST + cine.dist + float(own.get("dist", 0.0)) + BACK.x * stand_back)}
+	var off := Vector3(cine.side + float(own.get("side", 0.0)), LIFT + cine.lift + float(own.get("lift", 0.0)), DIST + cine.dist + float(own.get("dist", 0.0)))
+	return {"at": at, "eye": at + off / closeness() + Vector3(0.0, BACK.y, BACK.x) * stand_back}
+
+
+## 镜头比整幅近几倍（world_view 的 _push）
+func closeness() -> float:
+	return world.closeness() if world != null and world.has_method("closeness") else 1.0
 
 
 ## 一盏灯离画面当中多远（楼里上下两层都有灯，高低也算）
@@ -948,6 +960,8 @@ func _sync_camera() -> void:
 	var off: Vector3 = from.eye - from.at
 	cam.position = from.eye
 	cam.rotation = Vector3.ZERO
+	if set3d != null and set3d.has_method("ride_boughs"):
+		set3d.ride_boughs(from.eye, Vector3(from.eye.x, WHOLE_MID + LIFT, DIST), closeness())
 	cam.size = view.y / 100.0 * NEAR / off.z
 	cam.frustum_offset = Vector2(-off.x, -off.y) * NEAR / off.z
 	# 移轴对准自己站的那一层（楼里两层：在楼顶就对楼顶）
@@ -1011,6 +1025,7 @@ func _sync_actors(delta: float) -> void:
 			f.scale = Vector3.ONE * FIG_SCALE
 			f.build(r, a.stage, {"season": clothes_season(r)})
 			figures[r] = f
+			f.sunlit(_sun_skin)
 		f.visible = a.visible and not riding.has(r)
 		_glide(r, a, f, delta)
 		f.heading = INF
@@ -1111,6 +1126,7 @@ const VEIL_BACK := 0.55                ## 立在人后头多远（米）
 const VEIL_SIZE := Vector2(9.0, 2.6)   ## 宽几米，高是大人身高的几倍
 var _veil: MeshInstance3D
 var veil_col := Color.WHITE
+var _sun_skin: Array = Look.FACE_NIGHT    ## 太阳那份光照在皮肤上收几成，亮面、暗面各一份（look3d.gd 的 sun_skin）
 var veil_on := 0.0
 
 func _sync_veil() -> void:
@@ -1413,6 +1429,7 @@ func _sync_folks() -> void:
 			var kin: Dictionary = n.look if "look" in n else {}  # 家里人：手上做什么跟着时辰走（kin.gd）
 			f.set_meta("work", str(kin.work) if kin.has("work") else str(FOLK_WORK.get(str(n.get("id")) if "id" in n else "", "gaze")))
 			folk_figs[n] = f
+			f.sunlit(_sun_skin)
 		var x: float = n.position.x
 		var walker: bool = "speed" in n
 		var walking := false
@@ -1426,7 +1443,8 @@ func _sync_folks() -> void:
 			f.phase = fmod(float(n._phase) / 8.0, 1.0)
 			# 后道、前道都走在人跟前那一溜空地上（z 0.4~1.1）：人身后 -1.15~-0.23 摆满了摊子、桌凳、冰柜、
 			# 邮筒、树，原来后道放在 -0.75 正好从这些东西里头穿过去；再往前是路灯杆（1.14 起）
-			z = 0.6 if n.position.y < ground_y else 0.92
+			# 镜头走近了，前头这两道也往里收，不然路过的人比主角大出一圈
+			z = (0.6 if n.position.y < ground_y else 0.92) / closeness()
 			# 两道只隔三十来厘米：后道的人偶小一号（和 2D 里一样），迎面对穿时肩膀不打架，也读得出前后
 			f.scale = Vector3.ONE * FIG_SCALE * (0.9 if n.position.y < ground_y else 1.0)
 		elif "_flip" in n:

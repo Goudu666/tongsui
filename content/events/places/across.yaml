@@ -346,7 +346,7 @@
   where: factory
   when: [480, 930]
   hint: 老厂的烟囱还立着。
-  weight: 2
+  weight: 6
   title: 烟囱
   text: 老厂拆了，烟囱留着，底下围了一圈栏杆。
   options:

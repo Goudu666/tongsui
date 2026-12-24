@@ -12,6 +12,8 @@ class FakeNet extends "res://scripts/net/lifeline_client.gd":
 var out_dir := "user://shots_tandem"
 var main: Node
 var _tick := 0
+var only := ""  ## --things=t_rope,t_car：只拍这几件；--things 拍全部，前头的不拍
+var things := false
 var demo := false  ## 录演示：只走到头一张结算卡，不存图
 
 
@@ -19,6 +21,9 @@ func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--out="):
 			out_dir = a.trim_prefix("--out=")
+		if a.begins_with("--things"):
+			things = true
+			only = a.trim_prefix("--things").trim_prefix("=")
 		if a == "--demo":
 			demo = true
 	DirAccess.make_dir_recursive_absolute(out_dir)
@@ -89,6 +94,10 @@ func _run() -> void:
 	main.net = FakeNet.new()
 	var ui = main.tandem
 	ui.haptics = false
+	if things:
+		await _things()
+		quit(0)
+		return
 
 	# 0. 等：阿蘅先到了，在等你
 	_world(null, {"role": "mei", "sec": 0, "at": "胡同口"})
@@ -178,11 +187,21 @@ func _run() -> void:
 	main._close_modal()
 	await _wait(0.3)
 
-	# 9. 六样东西各一张（都停在数到第二下）
-	for other in ["t_sheet", "t_desk", "t_bike", "t_washer", "t_pot"]:
-		main.cards.on_event_started({"event": _pe(other, _tandem("count", {"qing": 0, "mei": 1}, {"qing": 2, "mei": 2}))})
+	await _things()
+	quit(0)
+
+
+## 每样东西两张：数到第二下、齐了那一下
+func _things() -> void:
+	for ev in main.content.events:
+		if not ev.get("tandem") is Dictionary or (only != "" and not only.split(",").has(ev.id)):
+			continue
+		main.cards.on_event_started({"event": _pe(ev.id, _tandem("count", {"qing": 0, "mei": 1}, {"qing": 2, "mei": 2}))})
 		await _wait(0.9)
-		await _snap("t20_thing_" + other.trim_prefix("t_"))
+		await _snap("t20_thing_" + ev.id.trim_prefix("t_"))
+		main.tandem.stage.taps = {"qing": 3, "mei": 3}
+		main.tandem.stage.finish(true)
+		await _wait(0.7)
+		await _snap("t21_done_" + ev.id.trim_prefix("t_"))
 		main._close_modal()
 		await _wait(0.3)
-	quit(0)

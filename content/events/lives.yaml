@@ -622,7 +622,7 @@
 - id: lv_old_stall
   kind: solo
   stage: old
-  weight: 3
+  weight: 30   # 要自己摆过摊的才有：3 的时候四千五百世一回没轮上，摆过的人等于白摆
   requires: { flags: [own_stall] }
   title: 最后一锅
   text: 摊子交出去那天，你在灶前站到火灭了。

@@ -135,7 +135,7 @@
   where: shop
   when: [780, 1110]
   hint: 冰柜的压缩机响了一声。
-  weight: 2
+  weight: 6
   title: 门口的冰柜
   text: 小卖部改成了便利店。冰柜换了个新的，还摆在门口老地方。
   options:

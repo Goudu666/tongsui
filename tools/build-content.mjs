@@ -64,8 +64,8 @@ const EVENT_KEYS = ["id", "kind", "stage", "where", "when", "hint", "seasons", "
 const FIST_KEYS = ["go", "lose", "tie", "memory"];
 // 要两个人同时动手的默契事（server/src/tandem.ts，docs/DUET.md 第六节）：不写 options / resonance / dissonance，写 tandem
 const TANDEM_KEYS = ["thing", "ends", "call", "self", "together", "again", "apart"];
-// 两个人中间那样东西，客户端按它画（client/scripts/duet/tandem_art.gd）。加新的要两边一起加
-const TANDEM_THINGS = ["basket", "sheet", "desk", "bike", "box", "pot"];
+// 两个人中间那样东西，客户端按它画（client/scripts/duet/tandem_art.gd 和 tandem_stage.gd）。加新的要两边一起加
+const TANDEM_THINGS = ["basket", "sheet", "desk", "bike", "box", "pot", "rope", "bucket", "swing", "cart", "banner", "mat", "twist", "car", "tree", "round", "hands"];
 // 关口（kind: milestone）多出来的字段，见 content/events/milestones.yaml 文件头
 const MILESTONE_KEYS = [...EVENT_KEYS, "age", "score", "swing", "grades", "kidAge", "withStory", "expect"];
 const MILESTONE_OPTION_KEYS = ["id", "text", "tags", "effects", "min", "score", "cost", "requires", "lock", "joins", "hide", "lockBy", "homePays"];

@@ -82,7 +82,7 @@
   where: river
   when: [420, 720]
   hint: 河面上冒着白气。
-  weight: 2
+  weight: 6
   title: 冬泳的人
   text: 河面冒着白气，一拨老爷子光着膀子往水里跳。你俩站在栏杆边。
   options:
@@ -122,7 +122,7 @@
   where: breakfast
   when: [390, 600]
   hint: 鏊子上滋啦一声。
-  weight: 2
+  weight: 6
   requires: { notFlags: [zhou_dough, fam_breakfast] }
   title: 老样子
   text: 摊主是当年那家的孙子，鬓角白了。他没问，直接磕了俩鸡蛋。
@@ -162,7 +162,7 @@
   where: roof
   when: [900, 1140]
   hint: 楼顶有鸽哨响。
-  weight: 60   # 要小时候两人一起养过小灰、又都活到老：2 → 6 → 60，6 的时候五百世才碰上一回，养过的人等于白养
+  weight: 60   # 要小时候两人一起养过小灰、又都活到老：老了两个人的空日子没几个，6 的时候养过的三百多世里只出一两回，养过的人等于白养
   requires: { flags: [p_pigeon] }
   title: 灰鸽子
   text: 鸽哨一响，你俩都抬头。新楼顶那群里有一只灰的，翅膀尖儿白。

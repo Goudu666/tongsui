@@ -281,4 +281,27 @@ for (const scene of Object.keys(EVENT)) {
   assert.ok(W(["a"], "a") > 0 && W(["a"], "a") < 0.2, "少来，不是不来");
 }
 
-console.log("✓ 第二世不重样：换手、七处小岔、串供不重题、旧纸条、掷一回也走得到、那一页记了什么、见过的让开");
+// ---------- 一二三：排满了剩下的留给下一世，接着那一世先排没演过的，一件不重 ----------
+{
+  const thing = (stage) => C.events.filter((e) => e.stage === stage && e.tandem), quota = G("TALK_QUOTA");
+  for (const stage of ["childhood", "teen", "young", "middle"]) {
+    const all = thing(stage), n = quota[stage].tandem, t = G("lifeTimeAt")(0), seen = {};
+    assert.ok(all.length >= n * 3, `${stage} 的一二三要备够三世：${all.length} 件，一世排 ${n}`);
+    const at = { ...t, stage };
+    for (let i = 0; i < n; i++) seen[all[i].id] = true;
+    assert.ok(all.every((e) => !G("tandemLoose")(e)), `${stage} 的有保底，随机那一格不抽`);
+    assert.equal(G("tandemToday")(life(1), C, { ...at, age: G("TALK_UNTIL")[stage] }, seen, () => true), null, `${stage} 排满了就不再来`);
+    // 接着那一世：到了这个年纪的末尾，不管种子，排的都是没演过的
+    for (let seed = 1; seed <= 30; seed++) {
+      const s = life(seed, LG({ did: all.slice(0, n).map((e) => e.id) })), now = {};
+      for (let i = 0; i < n; i++) {
+        const id = G("tandemToday")(s, C, { ...at, age: G("TALK_UNTIL")[stage] }, now, () => true);
+        assert.ok(id && !seen[id] && !now[id], `${stage} 第 ${i + 1} 件：${id}`);
+        now[id] = true;
+      }
+    }
+  }
+  assert.ok(thing("old").every((e) => G("tandemLoose")(e)), "老年不保底，照旧随机碰");
+}
+
+console.log("✓ 第二世不重样：一二三不重、换手、七处小岔、串供不重题、旧纸条、掷一回也走得到、那一页记了什么、见过的让开");

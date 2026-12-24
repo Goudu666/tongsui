@@ -208,7 +208,7 @@
   stage: old
   where: alley
   hint: 楼门口的太阳正好。
-  weight: 2
+  weight: 6
   title: 两只马扎
   text: 楼门口晒太阳，两只马扎挨着。谁家孩子跑过去，带起一阵风。
   options:

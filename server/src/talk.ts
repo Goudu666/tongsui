@@ -50,7 +50,7 @@ var TALK_BOOST = 2;
 
 /** 每个年纪排几件「一人半句」、几件「猜拳定」；一二三保底几件。老了不保：没有主线的日子就那么一两个，占了它别的老事就没处来了 */
 var TALK_QUOTA: { [stage: string]: { half: number; fist: number; tandem: number } } = {
-  childhood: { half: 3, fist: 2, tandem: 2 },
+  childhood: { half: 3, fist: 2, tandem: 1 },
   teen: { half: 2, fist: 1, tandem: 1 },
   young: { half: 1, fist: 1, tandem: 1 },
   middle: { half: 1, fist: 2, tandem: 1 },
@@ -635,6 +635,11 @@ function talkDue(s: LifeState, c: Content, t: TimeInfo, seen: { [id: string]: bo
 /** 「一二三」保底（world.ts 的 worldStartDay）：一个年纪一件，占的是没有主线、没有关口的那一格；随机抽的话一世碰不上一件 */
 function tandemToday(s: LifeState, c: Content, t: TimeInfo, seen: { [id: string]: boolean }, ok: (e: LifeEvent) => boolean): string | null {
   return talkDue(s, c, t, seen, "tandem", (TALK_QUOTA[t.stage] || { tandem: 0 }).tandem, function (e) { return !!e.tandem; }, ok);
+}
+
+/** 随机那一格抽不抽得到「一二三」：有保底的年纪不抽，排满了剩下的留给下一世，也不占别的老事的份。老年不保底，照旧随机碰 */
+function tandemLoose(e: LifeEvent): boolean {
+  return !e.tandem || !(TALK_QUOTA[e.stage] || { tandem: 0 }).tandem;
 }
 
 /** 多出来的那一件：一人半句、猜拳定。不看地方，两个人碰在一处、手上都没事就来（talkNow） */

@@ -5,6 +5,7 @@ extends Control
 
 const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
+const Things := preload("res://scripts/duet/tandem_things.gd")
 
 signal grip_pressed(end: int)
 signal tapped
@@ -207,26 +208,30 @@ func _draw() -> void:
 	var w := size.x
 	var cx := w / 2.0
 	var ground := _ground()
-	var lift := _lift() * 46.0
+	var lift := Things.move(str(def.get("thing", ""))) * _lift()  # 抬的往上，拔河往后，推车往前
 	# 地：一条墨线，两头不顶格
 	draw_line(Vector2(w * 0.06, ground), Vector2(w * 0.94, ground + 1.0), Color(P.INK, 0.55), 2.0, true)
 	# 东西：歪的时候绕着中间转
-	var pivot := Vector2(cx, ground - 60.0 - lift)
+	var pivot := Vector2(cx, ground - 60.0) + lift
 	draw_set_transform(pivot, _tilt(), Vector2.ONE)
-	var hl := _hand_at(0) - pivot + Vector2(0, -lift)
-	var hr := _hand_at(1) - pivot + Vector2(0, -lift)
-	_draw_thing(str(def.get("thing", "")), hl, hr, 60.0)
+	var hl := _hand_at(0) - pivot + lift
+	var hr := _hand_at(1) - pivot + lift
+	if Things.has(str(def.get("thing", ""))):
+		set_meta("tandem_base", Transform2D(_tilt(), pivot))
+		Things.draw(self, str(def.thing), hl, hr, 60.0, _lift(), _t)
+	else:
+		_draw_thing(str(def.get("thing", "")), hl, hr, 60.0)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	# 两头
 	for end in 2:
 		_draw_end(end, lift)
-	_draw_caption(lift)
+	_draw_caption()
 
 
 ## 一头：空着是一圈虚线，攥住了是那个人的圆；底下是这头的名字和数到第几下
-func _draw_end(end: int, lift: float) -> void:
+func _draw_end(end: int, lift: Vector2) -> void:
 	var f := P.font()
-	var at := _hand_at(end) + Vector2(0, -lift)
+	var at := _hand_at(end) + lift
 	var holder := ""
 	for role in ["qing", "mei"]:
 		if int(ends[role]) == end:
@@ -283,7 +288,7 @@ func _draw_end(end: int, lift: float) -> void:
 
 
 ## 台子顶上那一行大字：一 二 三（点到第几下）/ 差了半拍 / 起
-func _draw_caption(_lift: float) -> void:
+func _draw_caption() -> void:
 	var f := P.font()
 	var cx := size.x / 2.0
 	var base := 104.0  # 大字的基线

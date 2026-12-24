@@ -104,6 +104,7 @@ func _idle(p: Dictionary, t: float, dir: int) -> void:
 	_shape(p, dir, 1.0 - _own_body(u - deck.start))
 	perform(p, deck.rows, u, dir)
 	_sink = 0.0
+	_apart = 1.0
 	var since: float = u - deck.start
 	_peer(p, since, dir)
 	_live_idle(p, float(deck.WAS[deck.now]) + since if deck.now in deck.WAS and since > 0.0 else 0.0, dir)
@@ -111,17 +112,22 @@ func _idle(p: Dictionary, t: float, dir: int) -> void:
 
 
 ## 各人的身形：换哪种站法、演哪一出小动作，这一层都垫在底下。站法再多，底子一样，涂黑了还是同一个人。
-## yaw 朝镜头转开几度（平常 28；别小于 18，再小转身就凑不够倒脚的角度，两只脚会在地上滑，见 motion3d.gd 的 _step_turn）；hips、spine、chest、neck、head 往哪边弯；sink 膝盖常弯着几分（腿长的几分之几）；z 重心前后
+## yaw 朝镜头转开几度（平常 28；别小于 18，再小转身就凑不够倒脚的角度，两只脚会在地上滑，见 motion3d.gd 的 _step_turn）；hips、spine、chest、neck、head 往哪边弯；sink 膝盖常弯着几分（腿长的几分之几）；z 重心前后；apart 两脚站多开（站法里写的几倍）。
+## 改之前先看 docs/MOTION.md「涂黑了也认得出」：十个人要一起算，单改一个常常撞上另一个
 const FORM := {
+	"qing_childhood": {"yaw": 28.0, "apart": 1.4},          # 叉着腿站，小孩的神气
+	"mei_childhood": {"yaw": 28.0, "hips": Vector3(0, 0, -0.10), "spine": Vector3(0, 0, 0.12), "chest": Vector3(0, 0, 0.06), "x": -0.022},          # 身子往一边歪着，站不直
+	"qing_teen": {"yaw": 28.0, "hips": Vector3(0, 0, -0.10), "spine": Vector3(0, 0, 0.12), "chest": Vector3(0, 0, 0.06), "x": -0.012, "z": -0.008},          # 重心靠在镜头这边的腿上，上身懒懒地歪过去
 	"mei_teen": {"yaw": 50.0, "hips": Vector3(0, 0, 0.12), "spine": Vector3(0, 0, -0.14), "chest": Vector3(0, 0, -0.08), "head": Vector3(0, 0, 0.10), "x": 0.026},          # 侧着身站，胯往后头那条腿上一送
-	"qing_young": {"yaw": 18.0, "hips": Vector3(0, 0, 0.09), "spine": Vector3(0, 0, -0.11), "chest": Vector3(0, 0, -0.07), "head": Vector3(0, 0, 0.09), "x": 0.020, "z": -0.011},        # 正对着人，歪着胯，肩膀往回找
-	"qing_middle": {"yaw": 18.0, "hips": Vector3(0.04, 0, 0.07), "spine": Vector3(0.05, 0, -0.08), "chest": Vector3(0.10, 0, -0.05), "head": Vector3(-0.10, 0, 0.06), "x": 0.014, "sink": 0.030, "z": -0.010},   # 坐了半辈子办公桌：肩往前扣，脖子往前伸
-	"mei_middle": {"yaw": 46.0, "hips": Vector3(-0.02, 0, 0), "spine": Vector3(-0.04, 0, 0), "chest": Vector3(-0.07, 0, 0), "neck": Vector3(0.04, 0, 0), "head": Vector3(0.04, 0, 0), "z": 0.006},   # 侧着身，腰背是直的
+	"qing_young": {"yaw": 18.0, "hips": Vector3(0, 0, 0.14), "spine": Vector3(0, 0, -0.17), "chest": Vector3(0, 0, -0.09), "head": Vector3(0, 0, 0.09), "x": 0.027, "z": -0.015},        # 正对着人，歪着胯，肩膀往回找
+	"qing_middle": {"yaw": 18.0, "hips": Vector3(0.04, 0, 0.07), "spine": Vector3(0.05, 0, -0.08), "chest": Vector3(0.10, 0, -0.05), "head": Vector3(-0.10, 0, 0.06), "x": 0.014, "sink": 0.030, "z": -0.010, "apart": 1.5},   # 坐了半辈子办公桌：肩往前扣，脖子往前伸
+	"mei_middle": {"yaw": 46.0, "hips": Vector3(-0.05, 0, 0), "spine": Vector3(-0.08, 0, 0), "chest": Vector3(-0.10, 0, 0), "neck": Vector3(0.04, 0, 0), "head": Vector3(0.09, 0, 0), "z": 0.013},   # 侧着身，腰背是直的
 	"qing_old": {"yaw": 48.0, "hips": Vector3(0.05, 0, 0), "spine": Vector3(0.10, 0, 0), "chest": Vector3(0.18, 0, 0), "neck": Vector3(0.02, 0, 0), "head": Vector3(-0.18, 0, 0), "sink": 0.028, "z": -0.012},   # 驼了，膝盖伸不直，脸抬着看人
-	"mei_old": {"yaw": 18.0, "hips": Vector3(-0.04, 0, 0), "spine": Vector3(-0.06, 0, 0), "chest": Vector3(-0.07, 0, 0), "neck": Vector3(0.04, 0, 0), "head": Vector3(0.03, 0, 0), "z": 0.008},   # 一辈子腰板挺着，正对着人
+	"mei_old": {"yaw": 18.0, "hips": Vector3(-0.04, 0, 0), "spine": Vector3(-0.06, 0, 0), "chest": Vector3(-0.07, 0, 0), "neck": Vector3(0.04, 0, 0), "head": Vector3(0.03, 0, 0), "z": 0.008, "apart": 1.5},   # 一辈子腰板挺着，正对着人
 }
 var form: Dictionary = {}
 var _sink := 0.0
+var _apart := 1.0      ## 两脚站多开：站法里写的几倍
 
 ## 蹲下去、伸懒腰自己管整个身子：这两出演着的时候身形让开
 func _own_body(since: float) -> float:
@@ -146,6 +152,7 @@ func _shape(p: Dictionary, dir: int, k := 1.0) -> void:
 	p.x = float(p.get("x", 0.0)) + dir * f.height * float(form.get("x", 0.0)) * k
 	p.z = float(p.get("z", 0.0)) + f.height * float(form.get("z", 0.0)) * k
 	_sink = float(form.get("sink", 0.0)) * k
+	_apart = lerpf(1.0, float(form.get("apart", 1.0)), k)
 
 
 ## 站着的人从来没停过：重心在脚底下慢慢漂，胸往回找，头再晚一点；喘气看得出胸口和肩膀起落。
@@ -329,7 +336,8 @@ func _feet(p: Dictionary, used: Array, t: float, dir: int) -> void:
 			if maxf(from[1], to[1]) < 0.005:
 				now[1] += 4.0 * u * (1.0 - u) * clampf(gap * 0.30, 0.0, 0.010 if lone and _aloft(used[i][2]) else 0.035)
 			from = now
-		feet.append([side, Vector3(side * from[0] * hh, from[1] * H, from[2] * H), from[3], from[4]])
+		var out: float = maxf(from[0], minf(from[0] * _apart, 1.5))      # 本来就叉得很开的站法不再往外加；别着脚站的（负数）不动
+		feet.append([side, Vector3(side * out * hh, from[1] * H, from[2] * H), from[3], from[4]])
 	var drop := _mix(used, _shares(used, t, 0.0), "drop")
 	if f._turn_u >= 0.0:
 		# 原地转身：身子先沉一下，两只脚一前一后倒过去

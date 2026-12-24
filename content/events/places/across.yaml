@@ -190,6 +190,7 @@
       text: 要两双筷子
       tags: [gentle]
       effects: { self: { mood: 5 } }
+    - { id: wrong, text: 大声说「你拿错了」, tags: [ competitive ], effects: { self: { mood: 4 }, bond: { close: -4 } } }
   resonance:
     ask:
       text: 服务员说从外往里拿。你们同时拿起最外头那把，是汤勺。
@@ -203,6 +204,7 @@
       text: 服务员愣了一下，真拿来了两双。牛排切好了夹着吃，吃得挺好。
       memory: 两双筷子
       bond: { sync: 3, close: 2 }
+    wrong: { text: 一块儿说的，拿的是同一把。邻桌的低下头，也悄悄换了一把。, memory: 邻桌也换了, bond: { sync: 2, close: 6 } }
   dissonance:
     text: 刀叉碰着盘子响了一顿饭。账单来了，两个人都抢着去拿，看完都没吭声。
     bond: { close: 0 }

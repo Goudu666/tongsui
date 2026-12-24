@@ -208,9 +208,10 @@ function live(seed, met, content = C, hook = () => {}) {
   did(mended, "rf_night", "sharp", "sharp");
   mark(G("dramaAfter")(mended, C, { turn: mended.turn, kind: "mirror", events: { qing: "rf_door", mei: "rf_door" }, choices: { qing: "knock", mei: "open" } }));
   // 在外地那些年撇下的，老了才说出来（一样一样单拿）：半句话在长椅上，没接的电话在一个人的早上
-  for (const [name, id] of [["half", "s7_bench"], ["unasked_call", "ls_morning"], ["unasked_day", "ls_morning"]]) for (const l of past(name)) {
+  for (const [name, id] of [["half", "s7_bench"], ...["heard", "slow", "call", "day"].map((x) => [`unasked_${x}`, "ls_morning"]), ...["give", "bag", "letter", "phone", "owed", "red"].map((x) => [`left_${x}`, "ls_morning"])]) for (const l of past(name)) {
     const s = lifeAt(72, 5); did(s, ...l);
     mark(id === "s7_bench" ? G("dramaAfter")(s, C, { turn: s.turn, kind: "mirror", events: { qing: id, mei: id }, choices: { qing: "note", mei: "note" } }) : G("dramaBefore")(s, C, { eventId: id, kind: "solo", roles: ["qing"], choices: {}, shadow: [] }));
+    if (id === "ls_morning") mark(G("dramaAfter")(s, C, { turn: s.turn, kind: "solo", events: { qing: id, mei: null }, choices: { qing: "open", mei: null } }));
   }
   assert.deepEqual(quiet, [], "每件重场戏都有话说");
   // 最后一晚敲没敲（knock.ts 的 rx_kn_last），第二天早上照实说；谁都没敲就不提
@@ -250,7 +251,7 @@ function live(seed, met, content = C, hook = () => {}) {
   }
   // 一块儿把门摔上的，补也只补到「还是远了一点」：客户端看这个数认出是吵翻了，不写「共鸣」、不放圆满的那句（outcome.gd）
   for (const ev of C.story.events.concat(C.events)) for (const [k, r] of Object.entries(ev.resonance || {})) if ((r.flags || []).includes("p_estranged")) assert.ok((r.bond || {}).close < 0, `${ev.id}.${k}：吵翻了，不能算共鸣`);
-  assert.ok(n >= 130, `会伤到人的选项有 ${n} 个`);
+  assert.ok(n >= 175, `会伤到人的选项有 ${n} 个`);
   console.log(`✓ 重场戏：主线和小事里 ${n} 个选项会伤到人，两块屏幕上都看得见`);
 }
 

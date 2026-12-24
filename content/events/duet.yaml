@@ -67,6 +67,7 @@
       text: 抱起球就跑
       tags: [adventure]
       effects: { self: { body: 1, mood: 3 } }
+    - { id: point, text: 说「是 TA 踢的」, tags: [ competitive ], effects: { self: { mood: 3 }, bond: { close: -5 } } }
   resonance:
     own:
       text: 你俩并排站在门口。老太太看了半天：「一块玻璃，来俩认的。得，一人半块。」
@@ -80,6 +81,7 @@
       text: 你俩跑出去两条街才停下。球忘在老太太窗根底下了，上头写着俩人的名字。
       memory: 写着名字的球
       bond: { sync: 3, close: 2 }
+    point: { text: 你指他，他指你。老太太一人发了一把扫帚：「都扫。」, memory: 一人一把扫帚, bond: { sync: 2, close: 7 } }
   dissonance:
     text: 那个窟窿拿报纸糊上了。两个人各去窗根底下转了一圈，一个赶在早上，一个赶在傍晚。
     bond: { close: 0 }
@@ -222,6 +224,7 @@
       text: 该回了
       tags: [responsible]
       effects: { self: { energy: 5 } }
+    - { id: heard, text: 说「讲过八百遍了」, tags: [ competitive ], effects: { self: { mood: 4 }, bond: { close: -5 } } }
   resonance:
     talk:
       text: 俩人同时开的口，说的是同一件事。说完了，都没想起来是哪年的事。
@@ -235,6 +238,7 @@
       text: 你俩一块儿扶着门框起来，一块儿「哎哟」了一声。
       memory: 一声哎哟
       bond: { sync: 3, close: 2 }
+    heard: { text: 「讲过八百遍了。」都这么说。说完，又从头讲了一遍。, memory: 第八百零一遍, bond: { sync: 2, close: 7 } }
   dissonance:
     text: 那天是各回各家的。第二天一早，先到的那个，把两只马扎都摆好了。
     bond: { close: 0 }

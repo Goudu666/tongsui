@@ -80,10 +80,12 @@
     - { id: swap, text: 换着戴戴, tags: [ adventure ], effects: { self: { mood: 5 } } }
     - { id: read, text: 小声念给TA听, tags: [ gentle ], effects: { self: { mood: 6 } } }
     - { id: nap, text: 趴下睡一会儿, tags: [ patient ], effects: { self: { energy: 12 } } }
+    - { id: noisy, text: 说「你翻书太响」, tags: [ competitive ], effects: { self: { mood: 3 }, bond: { close: -3 } } }
   resonance:
     swap: { text: 换过来，看得一样清楚。又换回去，都觉得自己那副好。, memory: 一样的度数, bond: { sync: 4, close: 3 } }
     read: { text: 念到一半，那头接了下去。旁边的孩子竖起指头：嘘。, memory: 嘘, bond: { sync: 5, close: 4 } }
     nap: { text: 醒的时候，一人身上搭着一件管理员的外套。, memory: 管理员的外套, bond: { sync: 4, close: 4 } }
+    noisy: { text: 都嫌对方响。管理员走过来：「二位，就你们响。」, memory: 就你们响, bond: { sync: 2, close: 5 } }
   dissonance: { text: 一个睡着了，一个替着翻页，怕人说占座。, bond: { close: 1 } }
 
 # ---- 中年以后、同等人家 ----
@@ -102,10 +104,12 @@
     - { id: turn, text: "一人看一页", tags: [ patient ], effects: { self: { mood: 5 } } }
     - { id: aloud, text: "小声念出来", tags: [ gentle ], effects: { self: { mind: 0.1, mood: 4 } } }
     - { id: slip, text: "夹张条，约下回", tags: [ responsible ], effects: { self: { mood: 6 } } }
+    - { id: hold, text: 按住了，自己先看, tags: [ competitive ], effects: { self: { mood: 5 }, bond: { close: -3 } } }
   resonance:
     turn: { text: "一个看得快，一个看得慢。快的那个就看窗户，等着翻。", memory: 等着翻的页, bond: { sync: 5, close: 5 } }
     aloud: { text: "念了两行，邻座的老头也把椅子往这边挪了挪。", memory: 挪过来的椅子, bond: { sync: 4, close: 5 } }
     slip: { text: "条上写着礼拜三。下礼拜三，条还在，两个人也在。", memory: 礼拜三, bond: { sync: 5, close: 6 } }
+    hold: { text: 都按着不松。书从当中开了线，一人手里半本。, memory: 一人半本, bond: { sync: 2, close: 5 } }
   dissonance: { text: "都说「您先看」。让了三回，书让一个小孩儿抽走了。", bond: { close: 1 } }
 
 - id: pl_lb_donate

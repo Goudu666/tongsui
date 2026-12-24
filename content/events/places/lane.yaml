@@ -34,10 +34,12 @@
     - { id: free, text: "让师傅一块儿找平", tags: [ gentle ], effects: { self: { mood: 5 } } }
     - { id: mirror, text: "两面镜子对着照那道沟", tags: [ adventure ], effects: { self: { mood: 6 } } }
     - { id: hat, text: "剃完，合着戴一顶帽子", tags: [ patient ], effects: { self: { charm: 0.2, mood: 4 } } }
+    - { id: dog, text: 说「跟狗啃的似的」, tags: [ competitive ], effects: { self: { mood: 5 }, bond: { close: -4 } } }
   resonance:
     free: { text: "师傅说，剃一个是剃，剃两个也是剃。出门，两个后脑勺一样青。", memory: 一样青的后脑勺, bond: { sync: 5, close: 4 } }
     mirror: { text: "镜子里头还有镜子，一道沟，照出来几十道。", memory: 几十道沟, bond: { sync: 5, close: 3 } }
     hat: { text: "查头发那天，帽子在两个书包里倒了四回手。", memory: 倒手的帽子, bond: { sync: 5, close: 4 } }
+    dog: { text: 「跟狗啃的似的。」说的都是对方。师傅把推子一搁：「两位，都坐好。」, memory: 两位都坐好, bond: { sync: 2, close: 6 } }
   dissonance: { text: "推子嗡嗡响。一个在椅子上不敢回头，一个在门口摸着后脑勺走了。", bond: { close: 1 } }
 
 - id: pl_ln_bath

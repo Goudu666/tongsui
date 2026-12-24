@@ -6,9 +6,7 @@ const OP = G("OP");
 const T = C.tell;
 const ROLES = ["qing", "mei"];
 const qing = { userId: "user-a", sessionId: "sa" }, mei = { userId: "user-b", sessionId: "sb" };
-const P = { qing, mei };
 const turnAtAge = (age) => { for (let t = 0; t < 400; t++) if (G("lifeTimeAt")(t).age === age) return t; return -1; };
-const gradeOf = (x) => x && x.grade;
 
 // ---------- 词都在：怎么说 × 怎么接 × 过没过 × 在哪儿，一句不缺 ----------
 for (const h of T.hows) for (const res of h.when === "any" ? ["ok", "bad"] : [h.when]) for (const place of ["teen", "young", "far"]) {

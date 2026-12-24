@@ -135,8 +135,39 @@ func _run() -> void:
 	main.fx._busy_card = false  # 进世界时排着的章首卡，这里不看
 	ui._process(0.1)
 	check(sent({"hold": false}) == 1, "翻过去了，接着走")
+	_skims(on)
 	print("✓ unit_focus" if fails == 0 else "✗ unit_focus：%d 处不对" % fails)
 	quit(0 if fails == 0 else 1)
+
+
+## 剪接的日子（ui/skim_ui.gd）：一下子挪远了才扫色版，一天过完落相片、不弹收工页
+func _skims(on: Dictionary) -> void:
+	var skim: Control = main.focus.skim
+	check(skim.get_parent() == main.ui and skim.get_index() < main.hud.get_index(), "铺在 HUD 底下，不盖按钮")
+	var stride := float(main.world.map.stride)
+	var put := func(x: float, floor_i: int, slot: int, skims: bool) -> void:
+		var w: Dictionary = main.last_world.duplicate(true)
+		w.merge({"tick": int(w.tick) + 2, "slot": slot, "skim": skims, "focus": {"qing": on, "mei": {}}, "actors": {"qing": {"x": x, "y": stride * floor_i + 700.0}}}, true)
+		main._on_world_state(w)
+	put.call(600.0, 1, 0, false)
+	check(not skim.on and skim._wipe < 0.0 and main.world.lag == 0.0, "不剪的日子什么都不变")
+	put.call(640.0, 1, 0, true)
+	check(skim.on and skim._wipe < 0.0 and main.world.lag > 0.0, "走着过去的不扫")
+	put.call(900.0, 2, 1, true)
+	check(skim._wipe >= 0.0 and skim._when == "上午" and skim._place == str(main.world.scene_at(stride * 2.0 + 700.0).name), "切过去：扫一下，写上哪儿")
+	skim._process(1.0)
+	check(skim._wipe < 0.0, "扫完就没了")
+	var turn := int(main.life.get("turn", 0))
+	var e := {"kind": "day", "turn": turn, "age": 7, "label": "7 岁 · 立秋", "text": "这一天过去了。", "gains": {"qing": {"body": 0.4, "mind": 0.1}}, "events": {}, "choices": {}, "shadow": []}
+	main._on_log_entries({"entries": [e]})
+	check(not main.modal.visible and skim._pile.size() == 1 and skim._pile[0].gain == "体魄 +4", "收工页不弹，落一张相片")
+	put.call(900.0, 2, 1, false)
+	skim._process(skim.PILE_KEEP + 1.0)
+	check(skim._pile.is_empty(), "慢下来了，这一摞收走")
+	e.turn = turn + 1
+	main._on_log_entries({"entries": [e]})
+	check(main.modal.visible, "慢慢过的那天照旧翻收工页")
+	main._close_modal()
 
 
 func _cards(content: Dictionary) -> void:

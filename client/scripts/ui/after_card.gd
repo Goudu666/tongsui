@@ -50,7 +50,7 @@ static func line(got: Variant) -> String:
 
 
 ## 往 parent 里摆：页眉（哪一天 · 哪件事）、选的那一项、下文、变了什么
-static func build(parent: Container, e: Dictionary, me: String, title: String, option_text: String) -> void:
+static func build(parent: Container, e: Dictionary, me: String, title: String, option_text: String, nature := "") -> void:
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 16)
 	parent.add_child(head)
@@ -63,18 +63,20 @@ static func build(parent: Container, e: Dictionary, me: String, title: String, o
 	Kit.label(parent, str(e.get("text", "")), 44, P.INK)
 	if e.get("aside") is Dictionary:  # 对方插过手：听没听（duet/aside_ui.gd）
 		Kit.label(parent, str(e.aside.get("line", "")), P.FS_BODY, P.role_color(str(e.aside.get("by", me))))
-	add_tags(parent, mine(e, me), me)
+	add_tags(parent, mine(e, me), me, nature)
 
 
 ## 变了什么的那排小签（检定的结果卡也用）
-static func add_tags(parent: Container, got: Variant, me: String) -> void:
+static func add_tags(parent: Container, got: Variant, me: String, nature := "") -> void:
 	var list := tags(got)
-	if list.is_empty():
+	if list.is_empty() and nature == "":
 		return
 	var row := HFlowContainer.new()
 	row.add_theme_constant_override("h_separation", 12)
 	row.add_theme_constant_override("v_separation", 8)
 	parent.add_child(row)
+	if nature != "":  # 这一项写着哪样性子（docs/NATURE.md）：一回一回攒下来，就是「你是个什么样的人」
+		Kit.chip(row, nature, P.INK, P.FS_LABEL)
 	for t in list:
 		Kit.chip(row, str(t.text), P.role_color(me) if bool(t.up) else P.INK_SOFT, P.FS_LABEL)
 

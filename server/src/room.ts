@@ -397,6 +397,27 @@ function roomCut(state: LifelineMatch, role: Role, pal: PalState, enter: number)
   if (to) walkTravel(state, role, to, enter);
 }
 
+/** 今天剪着过（skim.ts）：日子得是两边都在自己过。有一个人想自己走，就照常的快慢 */
+function roomSkims(state: LifelineMatch, life: LifeState): boolean {
+  if (!skimDay(life, CONTENT)) return false;
+  for (var i = 0; i < ROLES.length; i++) if (state.record.solo !== ROLES[i] && !roomAutoOn(state, ROLES[i])) return false;
+  return true;
+}
+
+/** 替座位想事的那一份快慢：剪着过的日子掂量得快，眼前摆着事的时候照常 */
+function roomPalSpeed(state: LifelineMatch, life: LifeState): number {
+  var base = roomSpeed(state, life);
+  return !life.world!.event && roomSkims(state, life) ? Math.max(base, SKIM_SPEED) : base;
+}
+
+/** 剪着过的日子，要动身就直接切到跟前。锁着过不去、去找人说话、牵着手的，照常走。剪掉了返回 true */
+function roomSkip(state: LifelineMatch, life: LifeState, role: Role, pal: PalState, op: number): boolean {
+  if ((op !== OP.MOVE && op !== OP.EXIT) || !pal.plan || pal.plan.find || (state.walk && state.walk.pair) || !roomSkims(state, life)) return false;
+  var a = life.world!.actors[role]!, x = a.x, y = a.y;
+  roomCut(state, role, pal, SKIM_ENTER);
+  return a.x !== x || a.y !== y;
+}
+
 /** 告诉替人走路的那个（或者电脑）：对门人在不在；TA 是不是正来叫我去做一件事（照着过的去找人 seek，电脑来约 invite） */
 function roomMate(state: LifelineMatch, role: Role): PalMate {
   var you = lifeOther(role), auto = roomAutoOn(state, you);
@@ -428,13 +449,14 @@ function roomAuto(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: nk
   a.pal.mate = roomMate(state, role);
   var ops: PalOp[] = [];
   try {
-    ops = palThink(a.pal, life, CONTENT, TICK_RATE, roomSpeed(state, life));
+    ops = palThink(a.pal, life, CONTENT, TICK_RATE, roomPalSpeed(state, life));
   } catch (e) {
     logger.warn("lifeline %s: auto %s: %s", state.lifelineId, role, String(e));
     a.pal.plan = null;
   }
   for (var i = 0; i < ops.length; i++) {
-    if (ops[i].op === OP.EXIT) {
+    if (roomSkip(state, life, role, a.pal, ops[i].op)) a.legs = 0;
+    else if (ops[i].op === OP.EXIT) {
       if (!worldExit(life, CONTENT, role, ops[i].body.exit)) roomCut(state, role, a.pal, state.walk && state.walk.pair ? AUTO_ENTER : AUTO_ENTER_ONE);
       a.legs = 0;
     } else if (ops[i].op === OP.MOVE) {
@@ -574,6 +596,8 @@ function roomHandle(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: 
     walkHandle(nk, logger, dispatcher, state, role, body, sender);
   } else if (op === OP.KNOCK) {
     knockHear(dispatcher, state, role, body, sender);
+  } else if (op === OP.NATURE) {
+    natureHear(dispatcher, state, role, body, sender);
   } else if (op === OP.KEEP) {
     keepHear(nk, logger, dispatcher, state, role, body, sender);
   } else if (op === OP.FOCUS) {
@@ -743,6 +767,7 @@ var lifelineLoop: nkruntime.MatchLoopFunction<LifelineMatch> = function (ctx, lo
   if (state.photo) photoTick(state);
   knockTick(dispatcher, state);
   keepTick(nk, logger, dispatcher, state);
+  natureTick(dispatcher, state);
 
   // 电脑陪着的座位（一个人过；调试自动驾驶连真人那个座位也走）：真人在房间里才动
   if (state.pals) {
@@ -759,12 +784,12 @@ var lifelineLoop: nkruntime.MatchLoopFunction<LifelineMatch> = function (ctx, lo
       var ops: PalOp[] = [];
       try {
         pal.mate = roomMate(state, palRole);
-        ops = palThink(pal, life, CONTENT, TICK_RATE, roomSpeed(state, life));
+        ops = palThink(pal, life, CONTENT, TICK_RATE, life.world ? roomPalSpeed(state, life) : roomSpeed(state, life));
       } catch (e) {
         logger.warn("lifeline %s: pal %s: %s", state.lifelineId, palRole, String(e));
         pal.plan = null;
       }
-      for (var oi = 0; oi < ops.length; oi++) roomHandle(nk, logger, dispatcher, state, palRole, ops[oi].op, ops[oi].body, null);
+      for (var oi = 0; oi < ops.length; oi++) if (!roomSkip(state, life, palRole, pal, ops[oi].op)) roomHandle(nk, logger, dispatcher, state, palRole, ops[oi].op, ops[oi].body, null);
       life = state.record.life!;
     }
   }

@@ -126,7 +126,20 @@ const led = (r) => J(G("walkView")(r.state));
 
 // ---------- 4. 日子自己过着的：挨着就会牵上，换着领；松过手，今天就算了 ----------
 {
-  const { r, qa, ma, say, told } = pair(10);
+  // 十岁、没有要紧事的那天是剪着过的（skim.ts）：换地方直接切过去，不牵
+  const { r } = pair(10);
+  const s = r.life();
+  s.bond.close = 100;
+  for (const k of ["qing", "mei"]) G("focusPick")(s, C, k, G("focusCan")(s, C, k)[0].id || G("focusCan")(s, C, k)[0]);
+  s.turn += 1;
+  G("worldStartDay")(s, C);
+  quiet(s);
+  stand(r, 1000, 1080);
+  assert.ok(G("roomSkims")(r.state, s), "这天该剪着过");
+  for (let k = 0; k < 20; k++) { r.state.walk.tried = -1; r.loop(); assert.deepEqual(led(r), {}, "剪着过的日子不自己牵"); if (r.life().world.event || !G("roomSkims")(r.state, s)) break; stand(r, 1000, 1080); }
+}
+{
+  const { r, qa, ma, say, told } = pair(14);
   const s = r.life();
   s.bond.close = 100;
   for (const k of ["qing", "mei"]) { const pick = G("focusCan")(s, C, k)[0]; assert.ok(!G("focusPick")(s, C, k, pick.id || pick).error); }

@@ -166,6 +166,7 @@ function walkTick(d: nkruntime.MatchDispatcher, state: LifelineMatch): void {
 function walkDrift(d: nkruntime.MatchDispatcher, state: LifelineMatch): void {
   var life = state.record.life!, w = life.world!, st = walkOf(state), key = roomSlotNo(life);
   if (st.pair || st.tried === key || st.quiet === life.turn || w.slot >= SLOTS.length - 1) return;
+  if (roomSkims(state, life)) return; // 剪着过的日子换地方是切过去的，牵上手反倒没路可走；要慢慢过的那天再牵
   if (!walkSelf(state, "qing") || !walkSelf(state, "mei") || walkRefuse(state)) return;
   st.tried = key;
   var dq = worldDutyOpen(life, CONTENT, "qing"), dm = worldDutyOpen(life, CONTENT, "mei");

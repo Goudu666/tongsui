@@ -133,6 +133,7 @@ function snapshot(s: LifelineMatch, role: Role) {
   // 生在几等人家、住哪儿（birth.ts）：投胎页上头那一条、对门牌子上「TA 住哪儿」读它。只加了可选字段
   view.rolls = rollsView(life);
   view.knock = knockOf(life); // 敲三下（knock.ts）：投胎那会儿还没有 WORLD，安装包看这一栏知道这台服务器认 KNOCK、隔壁小床敲过没有
+  view.said = natureView(life, role); // 性子（nature.ts）：TA 说了我什么，两个人都说了才给
   view.keep = keepView(life, role); // 留一天（keep.ts）：TA 留的是哪天，走完了才给
   view.abode = { qing: birthHomeOf(life, "qing"), mei: birthHomeOf(life, "mei") };
   if (life.phase !== "roll") view.duet = duetView(life, role);
@@ -311,6 +312,8 @@ function worldView(s: LifelineMatch) {
     habits: { qing: habitView(life, CONTENT, "qing"), mei: habitView(life, CONTENT, "mei") },
     // 心思（focus.ts）：各自定的是哪样、这会儿日子是不是自己在过、该不该重新定。只加了可选字段，PROTOCOL_VERSION 不动
     focus: { qing: focusView(life, CONTENT, "qing", roomAutoOn(s, "qing"), roomAsk(s, "qing"), roomSeek(s)), mei: focusView(life, CONTENT, "mei", roomAutoOn(s, "mei"), roomAsk(s, "mei"), roomSeek(s)) },
+    // 剪接（skim.ts）：这会儿是不是剪着过。只加了可选字段，PROTOCOL_VERSION 不动
+    skim: roomSkims(s, life),
     // 叫车、抄近路（lift.ts）：各自会哪一种，这一段里谁刚叫过。只加了可选字段，PROTOCOL_VERSION 不动
     lift: liftView(life, CONTENT),
     // 等（tandem.ts）：今天那件默契事谁先到了地方、等了多久。没人在等就是 null

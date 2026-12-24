@@ -4,6 +4,7 @@ extends RefCounted
 ## 引擎自己存场景是四千字节一块地压，形态键一份份差不多的点压不下去；这里整张网格一口气压（zstd），小一大半。
 
 const KEY := &"pack"
+const REACH := &"reach"     ## 摊开的网格上记着：{形态键名: 推满了最远的点挪几米}
 
 
 static func squeeze(mesh: ArrayMesh) -> Array:
@@ -46,6 +47,10 @@ static func open(pack: Dictionary, which := "near") -> ArrayMesh:
 	for k: String in pack.keys:
 		m.add_blend_shape(k)
 	m.set("_surfaces", [s])
+	var reach := {}
+	for i in (pack.get("reach", []) as PackedFloat32Array).size():
+		reach[pack.keys[i]] = pack.reach[i]
+	m.set_meta(REACH, reach)
 	return m
 
 

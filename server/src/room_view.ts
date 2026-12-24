@@ -334,6 +334,6 @@ function worldView(s: LifelineMatch) {
     talk: {},
     // 等谁、还有几秒影子替他定；still：日子停着（走了的那个人在看，活着的那个人不在）。只加了可选字段，PROTOCOL_VERSION 不动
     hold: holdView(s),
-    still: !s.record.life!.tell && !roomRuns(s, life) && !roomPens(s).length, // 有人对着纸写字也停着，那不是「等 TA 回来」（谁在写走 SEALED 的 pen）
+    still: !s.record.life!.tell && !roomRuns(s, life) && !roomPens(s).length && !sideStill(s), // 有人对着纸写字、两个人在楼顶看天也停着，那不是「等 TA 回来」（谁在写走 SEALED 的 pen）
   };
 }

@@ -127,6 +127,7 @@ APK 连哪台服务器、怎么配正式签名，见 [docs/DEPLOY.md](docs/DEPLO
 `bash web/build.sh`（要装 Godot 4.7.2 和它的 Web 导出模板）出 `build/web/`：服务器规则（`server/build/index.js`，和 Nakama 上跑的是同一份）
 直接在页面里跑（`web/local.js`：假 Nakama + 存档进 localStorage），对门由电脑陪着过（从 `tools/playthrough.mjs` 的机器人改来，会过来和你搭伴、按时去赶主线）。
 标题页上多一个「一个人过」。本地试：`cd build/web && python3 -m http.server`；任何静态托管都能放（不带线程，不需要跨源隔离头）。
+游戏包切成一块块（`web/stream.mjs`）：开门只下头四十来 MB，剩下的在后台边玩边下；玩到的还没下来就当场取，画面顿一下。开门要哪些文件写在 `web/first.txt`，标题页、投胎那几屏换了东西就 `node web/trace.mjs build/web` 重录一遍。
 要放到单个文件有大小上限的地方（比如 claude.ai 的 Artifact，单个二进制 15 MB），先 `node web/split.mjs build/web <输出>`：大文件压缩后切块，外壳里的加载器自己拼回去。
 
 想把游戏装进一个网页，运行 `node web/portable.mjs build/web build/同岁.html`。请用支持 WebGL 2 和 DecompressionStream 的近期桌面浏览器打开。浏览器若限制本地文件，请改用上面的静态服务器。存档跟随浏览器及站点地址。

@@ -37,6 +37,7 @@ signal emote_received(data: Dictionary)  ## 街上打招呼。自己和对门都
 signal aside_beat(data: Dictionary)  ## 插一手：对方正看着、指了一项、抢了话
 signal talk_state(data: Dictionary)  ## 商量着来：我这一头看得见的那一份（duet/talk_ui.gd）
 signal walk_beat(data: Dictionary)   ## 牵上了、被拉去做什么、松开了（duet/walk_ui.gd）
+signal side_heard(data: Dictionary)  ## 拼一片天：对门的话，或服务器自己的一句（带 srv）
 signal duo_beat(data: Dictionary)  ## 双人戏里的一下（服务器马上转过来的）
 signal tandem_beat(data: Dictionary)  ## 要两个人同时动手的事：谁攥住了哪头 / 谁点了第几下 / 这一回没齐（服务器马上转过来的）
 signal knock_heard(data: Dictionary)  ## 敲三下：对门的一下，或者三下敲完算什么
@@ -845,6 +846,11 @@ func talk(body: Dictionary) -> void:
 	_send(Op.TALK, body)
 
 
+## 拼一片天（duet/side_ui.gd）：点开了才发
+func side(body: Dictionary) -> void:
+	_send(Op.SIDE, body)
+
+
 ## 双人戏里手上的一下（duet/duo_ui.gd）。事件里带着 duo 的时候才发
 func duo(body: Dictionary) -> void:
 	_send(Op.DUO, body)
@@ -996,6 +1002,8 @@ func _on_message(op: int, text: String) -> void:
 		aside_beat.emit(data)
 	elif op == Op.TALK:
 		talk_state.emit(data)
+	elif op == Op.SIDE:
+		side_heard.emit(data)
 	elif op == Op.WALK:
 		walk_beat.emit(data)
 	elif op == Op.ERROR:

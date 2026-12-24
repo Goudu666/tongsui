@@ -6,6 +6,7 @@
 //   node web/split.mjs <网页版目录> <输出目录>
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, readdirSync, rmSync } from "node:fs";
 import { gzipSync } from "node:zlib";
+import { wholePck } from "./stream.mjs";
 
 const [src, out] = process.argv.slice(2);
 if (!src || !out) { console.error("用法：node web/split.mjs <网页版目录> <输出目录>"); process.exit(1); }
@@ -14,7 +15,7 @@ rmSync(out, { recursive: true, force: true });
 mkdirSync(`${out}/parts`, { recursive: true });
 const parts = {};
 for (const [name, type] of [["index.wasm", "application/wasm"], ["index.pck", "application/octet-stream"]]) {
-  const gz = gzipSync(readFileSync(`${src}/${name}`), { level: 9 });
+  const gz = gzipSync(name === "index.pck" ? wholePck(src) : readFileSync(`${src}/${name}`), { level: 9 });
   const chunks = [];
   for (let i = 0, n = 0; i < gz.length; i += CHUNK, n++) {
     const file = `parts/${name.replace(".", "-")}-${n}.wasm`; // 托管方认 .wasm 这个后缀（二进制原样传），里面其实是 gzip 的一块
@@ -26,9 +27,10 @@ for (const [name, type] of [["index.wasm", "application/wasm"], ["index.pck", "a
 }
 writeFileSync(`${out}/parts.js`, `window.TONGSUI_PARTS = ${JSON.stringify(parts)};\n`);
 for (const f of readdirSync(src)) {
-  if (["index.wasm", "index.pck", "parts.js"].includes(f) || f.endsWith(".html")) continue;
+  if (["index.wasm", "index.pck", "parts.js", "stream.js", "pck"].includes(f) || f.endsWith(".html")) continue;
   copyFileSync(`${src}/${f}`, `${out}/${f}`);
 }
+writeFileSync(`${out}/stream.js`, "window.TONGSUI_STREAM = null;\n");  // 这一份整包下，不走边玩边下
 const html = readFileSync(`${src}/index.html`, "utf8")
   .replace(/<!DOCTYPE html>\s*/i, "")
   .replace(/<\/?html[^>]*>\s*/gi, "")

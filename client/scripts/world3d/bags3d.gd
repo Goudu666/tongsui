@@ -150,4 +150,6 @@ func step(delta: float, down := 0.0) -> void:
 		var spot := Transform3D(Basis(Vector3.UP, side * 0.35).scaled(Vector3.ONE * k_), Vector3(side * (float(_f._spec.hip_half) * 2.2 + box.size.x * 0.5 * k_), -box.position.y * k_, -0.02))
 		if WAY[kind].has("lay"):
 			spot = Transform3D((Basis(Vector3.UP, side * 0.45) * Basis(Vector3.BACK, -side * PI / 2.0)).scaled(Vector3.ONE * k_), Vector3(side * (float(_f._spec.hip_half) * 1.6 + box.size.y * 0.5 * k_), box.size.x * 0.5 * k_, 0.06))
+		if _f.resting:
+			spot.origin.z += 0.25 * float(_f.height)      # 坐着的时候搁在脚前头，不塞进椅子底下
 		body.transform = body.transform.interpolate_with(skel.get_bone_global_pose(0) * spot, down)

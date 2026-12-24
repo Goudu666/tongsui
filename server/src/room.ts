@@ -111,6 +111,7 @@ var matchJoin: nkruntime.MatchJoinFunction<LifelineMatch> = function (ctx, logge
     delete state.lastMoveTick[role];
     delete state.leftAt[role];
     if (state.pen) delete state.pen[role];
+    sideLeave(dispatcher, state, role);
     if (state.walk) { state.walk.pair = null; delete state.walk.ready[role]; }
     if (state.talkReady) delete state.talkReady[role];
     if (state.autos) delete state.autos[role]; // 新进门的：照着过的从头来，那张没关的卡也不算数了
@@ -148,6 +149,7 @@ var matchLeave: nkruntime.MatchLeaveFunction<LifelineMatch> = function (ctx, log
     var role = roleOf(state.record, presences[i].userId);
     if (role && state.presences[role] && state.presences[role]!.sessionId === presences[i].sessionId) {
       delete state.presences[role];
+      sideLeave(dispatcher, state, role);
       state.leftAt[role] = tick;
       roomLeft(state, role);
     }
@@ -609,6 +611,8 @@ function roomHandle(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: 
     keepHear(nk, logger, dispatcher, state, role, body, sender);
   } else if (op === OP.FOCUS) {
     roomFocus(dispatcher, state, role, body, sender);
+  } else if (op === OP.SIDE) {
+    sideHear(dispatcher, state, role, body);
   } else if (op === OP.PHOTO) {
     photoRoom(dispatcher, state, role, body, sender);
   } else if (op === OP.HABIT) {
@@ -700,9 +704,9 @@ function sealedPush(d: nkruntime.MatchDispatcher, state: LifelineMatch): void {
   send(d, OP.SEALED, { list: list || [], pen: roomPens(state) });
 }
 
-/** 这一跳日子走不走（wait.ts 的 waitRuns；有人正对着纸写字、拆信，停着等他） */
+/** 这一跳日子走不走（wait.ts 的 waitRuns；有人正对着纸写字、拆信，停着等他；两个人都在楼顶看天，也停着） */
 function roomRuns(state: LifelineMatch, life: LifeState): boolean {
-  if (roomPens(state).length || life.tell) return false; // 正等着人亲口说（tell.ts），也停着
+  if (roomPens(state).length || sideStill(state) || life.tell) return false; // 正等着人亲口说（tell.ts），也停着
   var here = online(state);
   var gone = 0;
   if ((here.qing || here.mei) && life.persons) {

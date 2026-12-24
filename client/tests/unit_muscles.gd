@@ -21,6 +21,24 @@ func _hold(p: Dictionary, look := Vector2.ZERO, blink := 0.0, secs := 2.0) -> Di
 	return m.out
 
 
+## 一张带两个键的小网格；reach：推满了各挪几米
+func _patch(reach: Dictionary) -> MeshInstance3D:
+	var m := ArrayMesh.new()
+	for k: String in reach:
+		m.add_blend_shape(k)
+	var a := []
+	a.resize(Mesh.ARRAY_MAX)
+	a[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3.ZERO, Vector3.RIGHT, Vector3.UP])
+	var key := []
+	key.resize(3)
+	key[0] = a[Mesh.ARRAY_VERTEX]
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [key, key])
+	m.set_meta(Muscles.Pack.REACH, reach)
+	var mi := MeshInstance3D.new()
+	mi.mesh = m
+	return mi
+
+
 ## 眼裂还剩几成（1 = 平常睁着）：各个键占掉多少，见 muscles3d.gd 的 LID
 func _slit(o: Dictionary) -> float:
 	var l: Dictionary = Muscles.LID
@@ -86,5 +104,17 @@ func _initialize() -> void:
 		g.step(1.0 / 60.0, {}, Vector2(0.0, -1.0), 0.0)
 	var near: float = g.eye_turn(-1.0).y - g.eye_turn(1.0).y
 	check(far > 0.02 and near > far * 2.0, "两眼没往中间收：远 %.3f 近 %.3f" % [far, near])
+	# 一个键显卡要把整张网格多算一遍：嘴角在脸上挪一厘米，在眼白上只挪一丝，眼白那张就不写；走近了再补上
+	var face := _patch({"eyeBlinkLeft": 0.015, "mouthSmileLeft": 0.013})
+	var white := _patch({"eyeBlinkLeft": 0.015, "mouthSmileLeft": 0.0009})
+	var q := Muscles.find([face, white])
+	for on: bool in [false, true]:
+		q.fine = on
+		for i in 60:
+			q.step(1.0 / 60.0, {"smile": 1.0}, Vector2.ZERO, 0.0)
+		check(face.get_blend_shape_value(1) > 0.5, "脸上的嘴角该动")
+		check((white.get_blend_shape_value(1) > 0.5) == on, "眼白上的嘴角键，%s" % ("近了该写" if on else "远了不该写"))
+	face.free()
+	white.free()
 	print("unit_muscles ", "全过" if failed == 0 else "%d 处不对" % failed)
 	quit(1 if failed > 0 else 0)

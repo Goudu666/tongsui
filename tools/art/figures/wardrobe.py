@@ -1623,13 +1623,13 @@ def glasses(b, slot="ink", wide=.0265, tall=.0195, square=3.2, wire=.0013, drop=
     return out
 
 
-def flat_cap(b, slot="trim", rise=1.0, back=.0):
-    """前进帽：扁扁的帽身前头压着一块短檐，八片布在顶上收到一颗扣子。照头的大小裁，b["skull"] 是头心和半径。"""
+def flat_cap(b, slot="trim", rise=1.0, big=1.0):
+    """前进帽：扁扁的帽身前头压着一块短檐，八片布在顶上收到一颗扣子。照头的大小裁；头发蓬的人给 big，不然鬓角从帽身里钻出来。"""
     v, eye = np.asarray(b["head"], float), np.asarray(b["eye"], float)
     q = v[v[:, 1] > eye[1] + .012]                    # 眉毛往上的那半个脑袋：多宽、多深、多高，帽子照着它裁
     half, deep = np.abs(q[:, 0]).max(), np.ptp(q[:, 2]) / 2
     c = np.array([0, eye[1] + .012, (q[:, 2].max() + q[:, 2].min()) / 2])
-    R = np.array([half, (v[:, 1].max() - c[1]), deep]) * 1.03
+    R = np.array([half, (v[:, 1].max() - c[1]), deep]) * 1.03 * big
     n, m = 72, 17
     az = np.linspace(-np.pi, np.pi, n + 1)
     co, si = np.cos(az), np.sin(az)                   # 0 朝前
@@ -1697,8 +1697,8 @@ def boy_old(body, wrap=True, also=None, paint=None):
     """老年小满：四个兜的中山装扣得整齐，青围巾，深裤，布鞋。wrap=False 不围围巾，就是一身工装。"""
     def more(s, C, K, SL, SR):
         return (scarf(s, C) if wrap else []) + (also(s, C, K, SL, SR) if also else [])
-    return _suit(body, False, dict(TROUSERS, shoes="cloth"), dict(hem=-.020, dip=.045, ease=lerp([0, 1], [.004, .008])),
-                 dict(stuff="wool", hem=-.075, open=.3, lip=True, cap=.24, relief=tunic_relief, ease=lerp([0, .12, .3, .5, .75, 1], [.006, .009, .024, .034, .040, .048]), sleeve=lerp([0, .09, .18, .5, .9, 1], [.002, .004, .012, .016, .017, .019])),
+    return _suit(body, False, dict(TROUSERS, shoes="cloth", ease=lerp([0, .15, .3, .55, .8, 1], [.006, .016, .030, .048, .054, .056])), dict(hem=-.020, dip=.045, ease=lerp([0, 1], [.004, .008])),
+                 dict(stuff="wool", hem=-.115, open=.3, lip=True, cap=.24, relief=tunic_relief, ease=lerp([0, .12, .3, .5, .75, 1], [.006, .009, .026, .040, .052, .068]), sleeve=lerp([0, .09, .18, .5, .9, 1], [.002, .004, .012, .016, .017, .019])),
                  dict(low=.03, neck=9, lapel=False), dict(wide=.02, stand=.026, fall=.040, tip=.052, gorge=.97, notch=.003, soft=True), ("inner",), more, paint)
 
 
@@ -1736,11 +1736,11 @@ def scarf(s, C, up=0.0):
 
 
 def girl_middle(body):
-    """中年阿蘅：驼色收腰大衣到大腿，深棕皮腰带，梅红高领，深色长裤，皮鞋。
-    原来是过膝的长风衣，裤腿一迈就从下摆里戳出来。"""
+    """中年阿蘅：驼色收腰大衣到大腿，深棕皮腰带，梅红高领，深色窄腿长裤，皮鞋。
+    大衣是 A 字的：腰里勒紧，下摆张开，涂黑了和别人直上直下的外套分得开；下摆有富余，迈步时裤腿也不会戳出来。"""
     def more(s, C, K, SL, SR):
         k = s.H / 1.64
-        B = girdle(C, .528, .572, .0055)
+        B = girdle(C, .503, .545, .0055)
         out = [piece("belt", B, True, "leather", (1, 4), relief=lambda s, r, W, H: stitch(np.minimum(r, H - r) - .004, s))]
         c = Cloth(B, True)
         m = B.shape[1] - 5
@@ -1760,9 +1760,9 @@ def girl_middle(body):
         for n_, S in (("l", SL), ("r", SR)):  # 袖口一道襻
             out.append(piece("sleevecuff_" + n_, gaussian_filter1d(cuff(S, .84, .90, .0045), .8, axis=0), True, "trim", (2, 5), relief=lambda s_, r_, W_, H_: stitch(np.minimum(r_, H_ - r_) - .004, s_)))
         return out + hairstick(s, "side")
-    return _suit(body, True, dict(TROUSERS, shoes="pump", stuff="crepe", rise=.115, gravity=2.0, ease=lerp([0, .15, .3, .55, .8, 1], [.003, .008, .016, .024, .030, .034])),
+    return _suit(body, True, dict(TROUSERS, shoes="pump", stuff="crepe", rise=.115, gravity=2.0, ease=lerp([0, .15, .3, .55, .8, 1], [.003, .006, .010, .013, .015, .016])),
                  dict(hem=.09, dip=.020, roll=.076, ease=lerp([0, .3, .6, .95, 1], [.006, .007, .009, .013, .010])),
-                 dict(stuff="crepe", hem=-.200, open=6.0, lip=True, cap=.24, tie=.55, pocket=(.125, .70), buttons=(.31, .43), ease=lerp([0, .11, .24, .38, .48, .55, .65, .82, 1], [.006, .008, .017, .021, .014, .006, .022, .038, .052]), sleeve=lerp([0, .09, .18, .5, .9, 1], [.001, .003, .009, .012, .012, .014])),
+                 dict(stuff="crepe", hem=-.262, open=6.0, lip=True, cap=.24, tie=.525, pocket=(.125, .70), buttons=(.28, .39), ease=lerp([0, .11, .24, .38, .48, .55, .65, .82, 1], [.006, .008, .015, .017, .011, .004, .040, .082, .118]), sleeve=lerp([0, .09, .18, .5, .9, 1], [.001, .003, .009, .012, .012, .014])),
                  dict(low=.45, neck=60), dict(wide=.082, stand=.026, fall=.044, tip=.060), ("accent",), more)
 
 
@@ -2175,7 +2175,7 @@ def girl_teen(body):
         at = head_at(s, 180, 45, .58)
         return out + [piece("hairbow_%d" % i, q, True, "accent", (1, 1)) for i, q in enumerate(bow(at + np.array([0, .012, -.012]), (1, 0, 0), (0, .9, -.5), .070))]
     return _young(body, True, dict(slot="inner", hem=.01, neck=.010, dip=NECK, ease=lerp([0, .3, 1], [.005, .009, .010])), dict(ease=lerp([0, .09, .18, .4, .50, .55, 1], [.002, .003, .009, .014, .012, .007, .006])),
-                  dict(kind="skirt", rise=.105, flare=.15, pleats=24, slot="bottom", sock=.86, shoes="loafer"),
+                  dict(kind="skirt", rise=.105, flare=.27, pleats=22, deep=.017, long=1.05, slot="bottom", sock=.86, shoes="loafer"),
                   dict(hem=.045, neck=34, low=.36), more,
                   dict(coat=[("inner", .872, .884, 0, 1), ("accent", .894, .902, 0, 1)]))
 

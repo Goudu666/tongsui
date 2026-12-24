@@ -77,6 +77,7 @@ func _play(stage: String, key: String) -> void:
 	var what := key.get_slice("_", 1)
 	var f := _build(role, what, 1, stage)
 	var other := _build(role, what, -1, stage)
+	f._seed = 0.1 + 0.05 * hash(stage + key) / 4294967296.0 * 97.0    # 钉死：平时按节点号取，赶上喘气晃得最开的那一刻，量镜像会差出一毫米，时红时绿
 	other._seed = f._seed
 	if what == "idle":           # 小动作一出一出地量在 unit_moves.gd，这儿只管站着
 		for g: Node3D in [f, other]:

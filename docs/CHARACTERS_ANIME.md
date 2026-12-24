@@ -16,6 +16,16 @@ xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/sho
 
 主角五个岁数、街坊九个人都在仓库里。街坊先 `--form` 出衣架，再 `dress.py`，再 `--game`，和主角一样走三步；他们从主角那一档岁数的脸捏起，脸型、眼、鼻、眉、体型各走各的（`cast.py` 的 `FOLK`，第 4 节），布料贴图小一档。眼镜是 `looks.py` 里的 `glasses=dict(…)`，前进帽是 `cap=dict()`；季节衣服里也要写上，不然一换季帽子就没了。
 
+只改发型不用重做衣服：
+
+```bash
+python3 tools/art/figures/rehair.py mei_old qing_old          # 照 looks.py 重梳，换进现成的 _wear.glb，衣服一个点不动，一个人两秒
+python3 tools/art/figures/rehair.py mei_young --press         # 发卡、头绳按回头发上（每一身都过，按过的不再动）
+python3 tools/art/figures/taper.py --repin top 头心 头半径 文件...   # 老年阿蘅的簪子跟着髻走；戴帽子的几身用 --hat 放大，别让头发钻出来
+```
+
+头发每个人只存一份（平常那身的 `_wear.glb` 里），四季、家境都用它。
+
 | 文件 | 管什么 |
 | --- | --- |
 | `cast.py` | 名单：脸型、五官、身材、眼线眉毛的笔触、岁数的那几条线 |
@@ -45,7 +55,7 @@ xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/sho
 | **天使环**（angel ring） | 高光照球上从头顶往下的走向走，绕头连成一圈，上下沿照每根丝错开 | 同上，`round_t` |
 | **四分之三侧的外轮廓** | 眉尾鼓、眼窝凹、颧骨再鼓、到腮收，起伏两毫米上下；不捏的话远的那边是一条直线，脸就是个蛋。孩子只用一半（`contour`） | `head.py` |
 | **锥形裤**（tapered leg） | 布是照腿往外撑的，小腿多粗裤子就多粗，正面看是两根柱子。落完布再往中线收：膝盖收到 .87，裤脚收到 .74，碰着鞋就停 | `tools/art/figures/taper.py`，`looks.py` 的 `taper` |
-| **剪影**（silhouette） | 小满头顶一撮呆毛（`tuft_`，越小越翘，中年起服帖了）；少年的头发短碎、往外支棱（`crest`），青年是狼尾，耳后和后颈留长往外撇（`wolf`）；少年阿蘅马尾甩到一边；中年阿蘅一把侧马尾搭在右肩（`low_chignon(tail=True)`），老年阿蘅头顶盘圆髻、横插红簪子（`top_bun`）；小满中年起往后梳。衣服也要分开：少年小满的校服敞着、下摆往外甩（`flung`），裤腿鼓、裤脚有松紧（`gathered`），青年那身短而贴 | `groom.py` 的 `boy_tousled girl_high low_chignon swept_side` |
+| **剪影**（silhouette） | 小满头顶一撮呆毛（`tuft_`，越小越翘，中年起服帖了）；少年的头发短碎、往外支棱（`crest`），青年是狼尾，耳后和后颈留长往外撇（`wolf`），头顶也支棱几束；少年阿蘅马尾先翘过头顶再落到一边；青年阿蘅两侧往下放宽、梢头外翘（`girl_lob` 的 `air`）；中年阿蘅一把侧马尾搭在右肩（`low_chignon(tail=True)`），老年阿蘅头顶高高盘个圆髻、横插红簪子（`top_bun`）；小满中年往后梳、前头拱起一道（`swept_side` 的 `peak`），老年两鬓蓬松（`puff`）。全身最像的一对 0.64，过线；**只看头（头顶往下 14%）最像的一对 0.90，目标 0.75，没到**：脸占了大半，几个人下巴以上还是圆顶。衣服也要分开：少年小满的校服敞着、下摆往外甩（`flung`），裤腿鼓、裤脚有松紧（`gathered`），青年那身短而贴 | `groom.py` 的 `boy_tousled girl_high low_chignon swept_side` |
 
 读过的资料：[《真·女神转生 V》的角色](https://cgworld.jp/article/unique-characters-and-demons-aimed-at-reproducing-the-original-illustrations-shin-megami-tensei-v.html)（法线修过再烘、头发高光从球面法线来）、[《灵魂骇客 2》的技术站](https://sites.google.com/view/soulhackers2techfeature/home)（明暗图、描边粗细）、[眼形怎么分性格](https://tips.clip-studio.com/zh-tw/articles/6515?org=1)。
 

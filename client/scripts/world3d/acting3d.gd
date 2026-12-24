@@ -8,6 +8,7 @@ extends RefCounted
 
 ## 每一处比胯晚多少秒动。负的是抢在前头
 const LAG := {"look": -0.09, "face": -0.03, "head": 0.03, "neck": 0.02, "hips": 0.0, "feet": 0.0, "spine": 0.03, "chest": 0.06, "cl": 0.07, "arm": 0.08, "grip": 0.10, "wrist": 0.15}
+const SACCADE := 0.26      ## 眼珠是一下扫过去的：头要转八成秒，它也只用这么久（扫视，saccade）
 const CREEP := 0.07        ## 到位以后还剩这么一成不到，用一秒多慢慢送完
 const FACE := ["smile", "open", "happy", "brow_up", "brow_knit", "wide", "squint", "round", "blink", "flush", "smirk", "puff", "ache", "press", "shake", "wink"]
 const MID := ["hips", "spine", "chest", "neck", "head"]
@@ -337,7 +338,9 @@ func _face(p: Dictionary, used: Array, t: float, dir: int) -> void:
 	for k: String in FACE:
 		p[k] = _run(used, t, LAG.face if k.begins_with("brow") else LAG.face + 0.05, func(q: Dictionary) -> float: return q.face.get(k, 0.0))
 	p.smirk = float(p.smirk) * dir
-	var l: Vector2 = _run(used, t, LAG.look, func(q: Dictionary) -> Vector2: return q.get("look", Vector2.ZERO))
+	# 眼珠不跟着头慢慢挪。正瞟着反方向时，挪得一样慢就会被头追平
+	var quick := used.map(func(row: Array) -> Array: return [row[0], minf(row[1], SACCADE), row[2], row[3]])
+	var l: Vector2 = _run(quick, t, LAG.look, func(q: Dictionary) -> Vector2: return q.get("look", Vector2.ZERO))
 	p.look = Vector2(l.x * dir, l.y)
 
 

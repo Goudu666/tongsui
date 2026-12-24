@@ -365,6 +365,8 @@
 
 **TA 不在**：影子跟着在场的那个指；猜拳影子随手出；半句话自己亮在这边。晾着的不等人：60 秒都没动静，后指的跟着先指的。
 
+**后来**：一辈子猜了几回、谁赢得多，老了那一把说破；剩一个人的时候，这三样还会想起来。写法在 `docs/DRAMA.md` 第三节。
+
 **实现**：规则在 `server/src/talk.ts`（纯函数，状态全在 `PendingEvent.talk`、`WorldState.fate.side`、`DuetState.talk`），房间那一半在 `room_talk.ts`，电脑对门在 `pal.ts`。
 消息是 `OP.TALK = 46`：c→s `{ready}` `{point}` `{give}` `{fist}` `{say}` `{hold, sly}` `{cry}`；s→c 是 `talkView`，变了才发，两个人各收各的一份，对方攥着什么、半句话、一人半句选了哪项，不到时候不在里头。
 `WORLD` 里有 `talk` 的服务器才认；两边的安装包都说过 `ready` 才开，有一边旧就照旧各选各的。没有抬协议和存档版本。

@@ -460,6 +460,8 @@ function tandemResolve(s: LifeState, c: Content, pe: PendingEvent, ev: LifeEvent
   entry.resonance = ok;
   if (ok) {
     if (s.world) s.world.warm = true;
+    lifeAddFlags(s.persons!.qing, ["p_tandem"]);
+    lifeAddFlags(s.persons!.mei, ["p_tandem"]);
     var first = ev.resonance && ev.resonance.on;
     var res = out === "again" && def.again ? def.again : first;
     if (res) {

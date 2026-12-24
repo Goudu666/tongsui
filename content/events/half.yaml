@@ -25,7 +25,7 @@
     - { id: sugar, text: 一袋白糖 }
   ways:
     - halves: [{ text: 是黑的，拿瓶子装, fits: [soy, vinegar] }, { text: 是咸的, fits: [soy, salt] }]
-      text: 酱油买对了。瓶子还抱在怀里，就闻见锅里的鱼了。
+      text: 酱油买对了。跑到楼门口就闻见了，鱼已经出锅，拿醋烧的。
     - halves: [{ text: 是白的，一粒一粒的, fits: [salt, sugar] }, { text: 不是咸的, fits: [vinegar, sugar] }]
       text: 白糖买对了。纸袋角上漏了一点，一路上两个人轮着拿手指头接。
   wrong: 拎回去，家里人举着看了半天，说：「也行吧，先搁着。」又跑了一趟。
@@ -69,7 +69,7 @@
     - halves: [{ text: 是个双数, fits: [two, six] }, { text: 比四大, fits: [five, six, nine] }]
       text: 刚好唱到片头曲。两个人挤在一张马扎上，从头看到尾，谁也没眨眼。
     - halves: [{ text: 是个单数, fits: [five, nine] }, { text: 比七小, fits: [two, five, six] }]
-      text: 拧过去正赶上开头。两个人跟着唱，唱得比电视里还响。
+      text: 拧过去正唱片头曲。唱完，停电了。后头那一集，是两个人自己编着演完的。
   wrong: 拧过去，是个人在讲怎么养猪。等拧回来，已经演完了。
   dissonance: { text: 一个往左拧，一个往右拧，旋钮掉下来了。 }
   memory: 片头曲
@@ -153,7 +153,7 @@
     - { id: thu_english, text: 礼拜四考英语 }
   ways:
     - halves: [{ text: 是礼拜二, fits: [tue_math, tue_english] }, { text: 是英语, fits: [tue_english, thu_english] }]
-      text: 全班就你俩背了单词。交卷的时候，都没敢笑出声。
+      text: 全班就你俩背了单词。卷子发下来，老师说，今天先考默写课文。
     - halves: [{ text: 是礼拜四, fits: [thu_math, thu_english] }, { text: 是数学, fits: [tue_math, thu_math] }]
       text: 头天晚上刚对过那道大题。卷子一翻，两个人在两排上都坐直了。
   wrong: 一块儿复习错了。两张卷子，错得一模一样，老师看了好几眼。
@@ -197,7 +197,7 @@
     - { id: low_door, text: 下排靠门那个 }
   ways:
     - halves: [{ text: 是上排, fits: [up_wall, up_door] }, { text: 靠门, fits: [up_door, low_door] }]
-      text: 门一拉开，两个包挨着，跟放进去的时候一个样。
+      text: 门一拉开，里头是空的。管理员探出头来：「等你俩半天了，包在我这儿。」
     - halves: [{ text: 是下排, fits: [low_wall, low_door] }, { text: 靠墙, fits: [up_wall, low_wall] }]
       text: 蹲下一拧就开了。里头除了两个包，还有早上忘拿的那兜橘子。
   wrong: 拧了半天打不开。管理员过来，看看条子，又看看你俩。

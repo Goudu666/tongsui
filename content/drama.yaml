@@ -1433,6 +1433,25 @@ scenes:
       - { same: false, me: { own: 你站在树底下。水瓶上的字看了一上午。 } }
       - { same: false, ta: { own: "{ta}站到那边树底下去了。两瓶水都晒热了。" } }
 
+  # 猜了一辈子拳，老了那一把：输得多的那个，早知道对方爱出什么。
+  # fist_fav 是历来爱出的那一手，fist_lead 是一辈子赢得多的那个才有（都是 server/src/talk.ts 数出来的）
+  fs_seat: &fist_old
+    after:
+      - { if: "{ta.fist_lead}{ta.fist_fav}", say: "「你啊，一辈子爱出{ta.fist_fav}。」你说。" }
+      - { if: "{ta.fist_lead}{ta.fist_fav}", say: "「知道你还老输？」{ta}说。" }
+      - { if: "{ta.fist_lead}{ta.fist_fav}", say: 你没接话。 }
+      - { if: "{me.fist_lead}{me.fist_fav}", say: "「你啊，一辈子爱出{me.fist_fav}。」{ta}说。" }
+      - { if: "{me.fist_lead}{me.fist_fav}", say: 「知道你还老输？」你说。 }
+      - { if: "{me.fist_lead}{me.fist_fav}", say: "{ta}没接话。" }
+  fs_stool: *fist_old
+  fs_paper: *fist_old
+  # 剩一个人了，那三样还照着两个人的规矩来。走了的那位屏上看得见
+  o_alone_fist:
+    watch: { hands: "{ta}左手跟右手猜拳，三把都一样。", lose: "{ta}冲着你这边，出了个输的。", leave: "{ta}往门口看了两回，没下楼。" }
+  o_alone_half:
+    watch: { ask: "{ta}冲着空椅子问了一声，自己答了。", shop: "药店的人问，家里没人记着吗。{ta}说：「有。」", lid: "{ta}翻过药盒盖，看见了你写的那行小字。" }
+  o_alone_tandem:
+    watch: { count: "{ta}数到三，花盆没动。「你没使劲。」{ta}说。", call: "小伙子一只手端走了花盆。{ta}在旁边数了三下。", stay: "夜里，{ta}披着衣裳出来，给花盖了张报纸。" }
   # 第十批：老了以后不耐烦的那几句，和前头没读到的小事
   d_broken_window:
     after:

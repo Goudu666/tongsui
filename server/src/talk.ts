@@ -38,6 +38,12 @@ var FIST_TIES = 3;
 var FIST_BOOK = 4;
 var FIST_HIST = 24;
 var FIST_HANDS: FistHand[] = ["rock", "cut", "wrap"];
+/** 嘴里怎么叫 */
+var FIST_NAMES: { [H in FistHand]: string } = { rock: "锤", cut: "剪子", wrap: "包袱" };
+/** 出过这么多把，才说得出「一辈子爱出什么」 */
+var FIST_KNOWN = 8;
+/** 猜过几回以后，剩一个人的时候会想起来（标记 p_fist，content/events/old.yaml 的 o_alone_fist） */
+var FIST_MISS = 3;
 
 /** 随机那一格里，要商量的比「不要商量」的容易来这么多 */
 var TALK_BOOST = 2;
@@ -479,7 +485,7 @@ function talkResolve(s: LifeState, c: Content, pe: PendingEvent, ev: LifeEvent, 
     if (ok) {
       var res = ev.resonance && ev.resonance[way.key];
       entry.text = way.text;
-      both(rules.bond.found, res ? res.flags : []);
+      both(rules.bond.found, ["p_half"].concat(res ? res.flags : []));
       if (res) remember(res.memory);
     } else if (same) entry.text = ev.wrong || "";
     else { entry.text = ev.dissonance!.text; both(ev.dissonance!.bond, ev.dissonance!.flags); }
@@ -494,7 +500,7 @@ function talkResolve(s: LifeState, c: Content, pe: PendingEvent, ev: LifeEvent, 
     info.how = win ? "fist" : "tie";
     entry.text = win ? duetFill(ev.dissonance!.text, vars(win)) : ev.resonance!.go.text;
     if (win) { info.by = win; remember(ev.resonance!.stay && ev.resonance!.stay.memory); } else remember(ev.resonance!.go.memory);
-    both(rules.bond.fist, []);
+    both(rules.bond.fist, !pe.shadow.length && fistCount(s) + 1 >= FIST_MISS ? ["p_fist"] : []);
   } else {
     var hit = ev.resonance && ev.resonance[pe.choices.qing!];
     entry.text = hit ? hit.text : "";
@@ -581,6 +587,17 @@ function fistFav(hist: FistHand[]): { hand: FistHand; n: number } | null {
     if (k > n) { best = FIST_HANDS[i]; n = k; twin = false; } else if (k === n) twin = true;
   }
   return best && !twin ? { hand: best, n: n } : null;
+}
+
+/** 两个人都在、真猜过几回：照长卷数，旧安装包一步到位的也算 */
+function fistCount(s: LifeState): number {
+  return s.log.filter(function (e) { return !!e.talk && (e.talk.how === "fist" || e.talk.how === "tie") && !e.shadow.length; }).length;
+}
+
+/** 老了那一把里说得出来的（drama.ts）：这个人历来爱出哪一手、是不是赢得多的那个。猜得少、说不准的不说 */
+function fistRecall(s: LifeState, role: Role): { fav: string; lead: boolean } | null {
+  var a = talkTally(s), fav = a.hist[role].length >= FIST_KNOWN ? fistFav(a.hist[role]) : null;
+  return fav ? { fav: FIST_NAMES[fav.hand], lead: a.win[role] >= a.win[lifeOther(role)] + 2 } : null;
 }
 
 /** 这会儿还欠着动作的人（wait.ts 数着等他）：猜拳自己有钟，不在这儿数 */

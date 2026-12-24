@@ -25598,7 +25598,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
    }
   },
   "dissonance": {
-   "text": "{b}趴下钻进去，出来一脑袋灰。{a}伸手给掸了掸，越掸越花。",
+   "text": "{b}趴下钻进去，举着一只不认识的球出来了。{a}叹了口气，自己也钻了进去。",
    "bond": {},
    "flags": []
   },
@@ -25662,7 +25662,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
    }
   },
   "dissonance": {
-   "text": "{a}把最后那点儿吃了，棍儿归{b}。{b}嗦了半天，说还有味儿。",
+   "text": "{a}刚张嘴，那点儿冰掉地上了。棍儿归{b}，嗦了半天，说还有味儿。",
    "bond": {},
    "flags": []
   },
@@ -25724,7 +25724,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
    }
   },
   "dissonance": {
-   "text": "{b}进去半天没出来。出来的时候，手里攥着毽子，嘴里含着块糖。{a}张着嘴等。",
+   "text": "{b}出来的时候，嘴里含着块糖，毽子忘了拿。{a}自己又去敲了一回，也含着糖出来了。",
    "bond": {},
    "flags": []
   },
@@ -25786,7 +25786,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
    }
   },
   "dissonance": {
-   "text": "{b}走前头，一步一咳嗽。{a}在后头揪着衣裳，踩掉了{b}一只鞋。",
+   "text": "{b}走前头，一步一咳嗽。走到三楼来电了，回头一看，{a}还在二楼摸墙。",
    "bond": {},
    "flags": []
   },
@@ -26034,7 +26034,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
    }
   },
   "dissonance": {
-   "text": "{b}去结的账。{a}在后头跟着说：「下回还猜。」",
+   "text": "{b}认了，一摸兜，没带钱。{a}去结的。{b}在后头说：「下回还猜。」",
    "bond": {},
    "flags": []
   },
@@ -26160,7 +26160,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
    }
   },
   "dissonance": {
-   "text": "{b}顶着个塑料袋跑下去的。回来一身水，{a}举着毛巾在门口等着。",
+   "text": "{b}跑下去了，又原样拎了回来：垃圾站锁着门。{a}举着毛巾，笑得直不起腰。",
    "bond": {},
    "flags": []
   },
@@ -26472,7 +26472,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
    }
   },
   "dissonance": {
-   "text": "{b}坐下了，一路嘟囔：「赢了的才该坐。」{a}扶着杆子，站得笔直。",
+   "text": "{b}坐下了。下一站上来个抱孩子的，{b}又站起来了。两个人一人扶着一根杆子。",
    "bond": {},
    "flags": []
   },
@@ -33113,7 +33113,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   ],
   "resonance": {
    "soy": {
-    "text": "酱油买对了。瓶子还抱在怀里，就闻见锅里的鱼了。",
+    "text": "酱油买对了。跑到楼门口就闻见了，鱼已经出锅，拿醋烧的。",
     "memory": "只记得半句",
     "bond": {},
     "flags": []
@@ -33162,7 +33162,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
      }
     ],
     "key": "soy",
-    "text": "酱油买对了。瓶子还抱在怀里，就闻见锅里的鱼了。"
+    "text": "酱油买对了。跑到楼门口就闻见了，鱼已经出锅，拿醋烧的。"
    },
    {
     "halves": [
@@ -33409,7 +33409,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
     "flags": []
    },
    "five": {
-    "text": "拧过去正赶上开头。两个人跟着唱，唱得比电视里还响。",
+    "text": "拧过去正唱片头曲。唱完，停电了。后头那一集，是两个人自己编着演完的。",
     "memory": "片头曲",
     "bond": {},
     "flags": []
@@ -33474,7 +33474,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
      }
     ],
     "key": "five",
-    "text": "拧过去正赶上开头。两个人跟着唱，唱得比电视里还响。"
+    "text": "拧过去正唱片头曲。唱完，停电了。后头那一集，是两个人自己编着演完的。"
    }
   ],
   "wrong": "拧过去，是个人在讲怎么养猪。等拧回来，已经演完了。",
@@ -33991,7 +33991,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
     "flags": []
    },
    "tue_english": {
-    "text": "全班就你俩背了单词。交卷的时候，都没敢笑出声。",
+    "text": "全班就你俩背了单词。卷子发下来，老师说，今天先考默写课文。",
     "memory": "半块黑板",
     "bond": {},
     "flags": []
@@ -34034,7 +34034,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
      }
     ],
     "key": "tue_english",
-    "text": "全班就你俩背了单词。交卷的时候，都没敢笑出声。"
+    "text": "全班就你俩背了单词。卷子发下来，老师说，今天先考默写课文。"
    },
    {
     "halves": [
@@ -34281,7 +34281,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
     "flags": []
    },
    "up_door": {
-    "text": "门一拉开，两个包挨着，跟放进去的时候一个样。",
+    "text": "门一拉开，里头是空的。管理员探出头来：「等你俩半天了，包在我这儿。」",
     "memory": "淋花的条子",
     "bond": {},
     "flags": []
@@ -34324,7 +34324,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
      }
     ],
     "key": "up_door",
-    "text": "门一拉开，两个包挨着，跟放进去的时候一个样。"
+    "text": "门一拉开，里头是空的。管理员探出头来：「等你俩半天了，包在我这儿。」"
    },
    {
     "halves": [
@@ -80266,6 +80266,226 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "catches": []
  },
  {
+  "id": "o_alone_fist",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 4,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "alone": true,
+   "flags": [
+    "p_fist"
+   ]
+  },
+  "title": "谁下去",
+  "text": "报纸到了，在楼下信箱里。三层楼。没人跟你猜了。",
+  "options": [
+   {
+    "id": "hands",
+    "text": "左手跟右手猜一把",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5,
+      "energy": -5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "左手出了锤，右手也出了锤。三把都一样。你下楼去了。"
+   },
+   {
+    "id": "lose",
+    "text": "冲着对门，出一个",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 3,
+      "energy": -5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "你出了个输的。走到二楼歇了歇，回头看了一眼。"
+   },
+   {
+    "id": "leave",
+    "text": "今天不看报了",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": -4,
+      "energy": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "天黑了，楼上的孩子给捎上来了。你给了一块糖。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "catches": []
+ },
+ {
+  "id": "o_alone_half",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 4,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "alone": true,
+   "flags": [
+    "p_half"
+   ]
+  },
+  "title": "剩下半句",
+  "text": "药掉出来一片，是天黑了吃的。饭前饭后，一直是 TA 记着。",
+  "options": [
+   {
+    "id": "ask",
+    "text": "照样问一声",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": -3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "等了一会儿，你学着 TA 的口气，答了一句。"
+   },
+   {
+    "id": "shop",
+    "text": "拿去药店问",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "energy": -5,
+      "body": 0.3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "人家问：「家里没人记着吗？」你说：「有。」"
+   },
+   {
+    "id": "lid",
+    "text": "找支笔，记在药盒上",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5,
+      "mind": 0.3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "盖子翻过来，里头早写着了。是 TA 的字。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "catches": []
+ },
+ {
+  "id": "o_alone_tandem",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 4,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "alone": true,
+   "flags": [
+    "p_tandem"
+   ]
+  },
+  "title": "数到三",
+  "text": "门口那盆花该搬进屋了。你在这边蹲下，那边空着。",
+  "options": [
+   {
+    "id": "count",
+    "text": "一，二，三",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": -2,
+      "energy": -8,
+      "body": 0.3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "数到三，花盆没动。你说：「你没使劲。」"
+   },
+   {
+    "id": "call",
+    "text": "喊楼上的小伙子",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "小伙子一只手就端进去了。你在旁边，还是数了三下。"
+   },
+   {
+    "id": "stay",
+    "text": "让它在外头吧",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": -3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "夜里下了霜。你又披上衣裳出去，给它盖了张报纸。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "catches": []
+ },
+ {
   "id": "o_capsule",
   "kind": "mirror",
   "stage": "old",
@@ -88169,7 +88389,9 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "resonance": null,
   "dissonance": null,
   "catches": []
- },
+ }
+];
+var CONTENT_EVENTS_4: Content["events"] = [
  {
   "id": "sv_last_lap",
   "kind": "solo",
@@ -88442,9 +88664,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "resonance": null,
   "dissonance": null,
   "catches": []
- }
-];
-var CONTENT_EVENTS_4: Content["events"] = [
+ },
  {
   "id": "f_head_handover",
   "kind": "solo",
@@ -110427,8 +110647,8 @@ var CONTENT_EVENTS_4: Content["events"] = [
   ],
   "resonance": {
    "free": {
-    "text": "没分出来。两个人一块儿坐到了那篮鸡蛋边上，差一拃。",
-    "memory": "差一拃的鸡蛋",
+    "text": "没分出来。一个急刹车，两个人一块儿坐进了那篮鸡蛋里。",
+    "memory": "一篮鸡蛋",
     "bond": {
      "sync": 4,
      "close": 4
@@ -111162,7 +111382,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   ],
   "resonance": {
    "rabbit": {
-    "text": "两个圈一块儿飞出去，在兔子头顶上撞了一下，都掉了。摊主看了看，把兔子拿起来，又放下了。",
+    "text": "两个圈在兔子头顶上撞了一下，都掉了。摊主拿起来一看，耳朵磕掉一块：「归你俩了。」",
     "memory": "半空撞上的圈",
     "bond": {
      "sync": 3,
@@ -111273,7 +111493,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
     "flags": []
    },
    "peek": {
-    "text": "从缝里只看得见鞋。红的是好人，黑的是坏人，争了一下午。",
+    "text": "从缝里只看得见鞋。红的是好人，黑的是坏人。散了戏才知道，是一个人换着穿的。",
     "memory": "看鞋认人",
     "bond": {
      "sync": 3,
@@ -115267,7 +115487,9 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "resonance": null,
   "dissonance": null,
   "catches": []
- },
+ }
+];
+var CONTENT_EVENTS_5: Content["events"] = [
  {
   "id": "pl_lb_umbrella",
   "kind": "mirror",
@@ -115650,9 +115872,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
    "flags": []
   },
   "catches": []
- }
-];
-var CONTENT_EVENTS_5: Content["events"] = [
+ },
  {
   "id": "pl_lb_donate",
   "kind": "mirror",
@@ -124716,7 +124936,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "9afa91eab6fb",
+ "version": "4f27af9738b3",
  "drama": {
   "recall": {
    "letter": {
@@ -130115,6 +130335,111 @@ var CONTENT: Content = {
       }
      }
     ]
+   },
+   "fs_seat": {
+    "after": [
+     {
+      "if": "{ta.fist_lead}{ta.fist_fav}",
+      "say": "「你啊，一辈子爱出{ta.fist_fav}。」你说。"
+     },
+     {
+      "if": "{ta.fist_lead}{ta.fist_fav}",
+      "say": "「知道你还老输？」{ta}说。"
+     },
+     {
+      "if": "{ta.fist_lead}{ta.fist_fav}",
+      "say": "你没接话。"
+     },
+     {
+      "if": "{me.fist_lead}{me.fist_fav}",
+      "say": "「你啊，一辈子爱出{me.fist_fav}。」{ta}说。"
+     },
+     {
+      "if": "{me.fist_lead}{me.fist_fav}",
+      "say": "「知道你还老输？」你说。"
+     },
+     {
+      "if": "{me.fist_lead}{me.fist_fav}",
+      "say": "{ta}没接话。"
+     }
+    ]
+   },
+   "fs_stool": {
+    "after": [
+     {
+      "if": "{ta.fist_lead}{ta.fist_fav}",
+      "say": "「你啊，一辈子爱出{ta.fist_fav}。」你说。"
+     },
+     {
+      "if": "{ta.fist_lead}{ta.fist_fav}",
+      "say": "「知道你还老输？」{ta}说。"
+     },
+     {
+      "if": "{ta.fist_lead}{ta.fist_fav}",
+      "say": "你没接话。"
+     },
+     {
+      "if": "{me.fist_lead}{me.fist_fav}",
+      "say": "「你啊，一辈子爱出{me.fist_fav}。」{ta}说。"
+     },
+     {
+      "if": "{me.fist_lead}{me.fist_fav}",
+      "say": "「知道你还老输？」你说。"
+     },
+     {
+      "if": "{me.fist_lead}{me.fist_fav}",
+      "say": "{ta}没接话。"
+     }
+    ]
+   },
+   "fs_paper": {
+    "after": [
+     {
+      "if": "{ta.fist_lead}{ta.fist_fav}",
+      "say": "「你啊，一辈子爱出{ta.fist_fav}。」你说。"
+     },
+     {
+      "if": "{ta.fist_lead}{ta.fist_fav}",
+      "say": "「知道你还老输？」{ta}说。"
+     },
+     {
+      "if": "{ta.fist_lead}{ta.fist_fav}",
+      "say": "你没接话。"
+     },
+     {
+      "if": "{me.fist_lead}{me.fist_fav}",
+      "say": "「你啊，一辈子爱出{me.fist_fav}。」{ta}说。"
+     },
+     {
+      "if": "{me.fist_lead}{me.fist_fav}",
+      "say": "「知道你还老输？」你说。"
+     },
+     {
+      "if": "{me.fist_lead}{me.fist_fav}",
+      "say": "{ta}没接话。"
+     }
+    ]
+   },
+   "o_alone_fist": {
+    "watch": {
+     "hands": "{ta}左手跟右手猜拳，三把都一样。",
+     "lose": "{ta}冲着你这边，出了个输的。",
+     "leave": "{ta}往门口看了两回，没下楼。"
+    }
+   },
+   "o_alone_half": {
+    "watch": {
+     "ask": "{ta}冲着空椅子问了一声，自己答了。",
+     "shop": "药店的人问，家里没人记着吗。{ta}说：「有。」",
+     "lid": "{ta}翻过药盒盖，看见了你写的那行小字。"
+    }
+   },
+   "o_alone_tandem": {
+    "watch": {
+     "count": "{ta}数到三，花盆没动。「你没使劲。」{ta}说。",
+     "call": "小伙子一只手端走了花盆。{ta}在旁边数了三下。",
+     "stay": "夜里，{ta}披着衣裳出来，给花盖了张报纸。"
+    }
    },
    "d_broken_window": {
     "after": [
@@ -156119,7 +156444,7 @@ var CONTENT: Content = {
     ],
     "resonance": {
      "line": {
-      "text": "排到了。老板娘接过鸡蛋，在鏊子边上一磕：「又是你们俩。」",
+      "text": "排到了。老板娘接过鸡蛋一磕，是煮熟的，笑得直不起腰：「又是你们俩。」",
       "memory": "又是你们俩",
       "bond": {
        "sync": 2,
@@ -164565,7 +164890,7 @@ var CONTENT: Content = {
      }
     },
     "dissonance": {
-     "text": "一个早上看见了，一个晚上才看见。第二天红纸让雨打湿了，字还认得清。",
+     "text": "一个早上看见了，没说。一个晚上才看见，站在底下问：「你早知道了吧？」",
      "bond": {
       "close": 0
      },

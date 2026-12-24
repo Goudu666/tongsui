@@ -182,6 +182,8 @@ function live(seed, met, content = C, hook = () => {}) {
       for (const l of PAST) did(s, ...l[i % l.length]);
       did(s, ...(i % 3 ? [boxes[0][0], "letter", "letter"] : boxes[(i / 3) % boxes.length]));
       s.persons.qing.flags.push("p_promise");
+      // 猜了一辈子拳：谁赢得多、爱出什么，轮着来
+      G("talkBook")(s, (a) => { const w = i % 2 ? "qing" : "mei"; a.fists = 9; a.win = { qing: 2, mei: 2, [w]: 7 }; a.hist = { qing: Array(8).fill("rock"), mei: Array(8).fill("wrap") }; });
       if (id === "death") { mark(G("dramaAfter")(s, C, { turn: s.turn, kind: "death", gone: i % 2 ? "qing" : "mei", events: {}, choices: {} })); lines++; continue; }
       const roles = ev.kind === "solo" ? ["qing"] : ROLES;
       if (ev.kind === "solo" && i % 2) s.persons.mei.alive = false; // 一半是走了的在旁边看着，一半是 TA 在另一头

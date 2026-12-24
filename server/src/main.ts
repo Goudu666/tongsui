@@ -88,7 +88,7 @@ var OP = {
   FOCUS: 40, // c→s { id } 定心思 | { on } 日子自己过 / 自己来 | { mine } 这一段归我 / 接着照过 | { join: true } 岔口上点了过去 | { hold } 正看着一张卡，先别走（focus.ts、room.ts 的 roomFocus）。都在 WORLD 的 focus 里；旧服务器没有这一栏，安装包就不发
   KEEP: 43, // c→s { ch, turn } 这一章留这天，留下不改；s→c { list } 各人看得见的那一份（keep.ts 的 KeepView，TA 留的哪天走完了才有），谁留了就重发一回。没有抬协议：快照的 life.keep 有才发，旧安装包不认这个号，看不见而已
   ASIDE: 42, // 插一手（aside.ts）。c→s { look } 正看着 TA 那张卡 / 收起来了 | { say: 选项 id } 指一项 | { grab: 选项 id } 替 TA 说了。s→c { event, by, kind: look|say|grab, id, on }，两边都收。没有抬协议：事件里带着 aside 的服务器才认，不认识 42 的安装包当没看见
-  NATURE: 44, // c→s { at, word } 说对门是个什么样的人；s→c { list } 各人看得见的那一份（nature.ts 的 NatureView，都说了才翻开）。没有抬协议：快照的 life.said 是可选字段，旧安装包不认这个号，看不见而已
+  NATURE: 45, // c→s { at, word } 说对门是个什么样的人；s→c { list } 各人看得见的那一份（nature.ts 的 NatureView，都说了才翻开）。没有抬协议：快照的 life.said 是可选字段，旧安装包不认这个号，看不见而已
   DUO: 39, // 双人戏（duo.ts）。c→s { hi: true } 台子摆好了，回一整份；其余一场一个样（传纸条：{ pick } | { ink, n } | { up } | { guess } | { tell }）。s→c { full } 换幕时的整份 | { over, keep } 演完了 | 对方的每一下。没有抬协议：事件里带着 duo 的服务器才认，说过 hi 的安装包才收
   GATE: 41, // c→s { on } 投胎「推门」（ui/birth_page.gd）：我按着门 / 松手了；s→c { role, on } 只转给另一个人。不进存档，推多久都不改家境。没有抬协议：旧服务器的 home 没有 gate，安装包就不发
 };

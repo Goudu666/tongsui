@@ -20,7 +20,7 @@
 | `protocol.gd` `VERSION` | **`11`** | `client/scripts/net/protocol.gd` | 与 `PROTOCOL_VERSION` 强制相等（`arch.test.mjs`） |
 | `protocol.gd` `MIN_SERVER` | **`6`** | `client/scripts/net/protocol.gd` | 与服务端兼容下限对应 |
 | `LIFE_VERSION` | **`12`** | `server/src/save.ts` | v11→v12 补 `abode`（两个人各生在哪张图上，`birth.ts`） |
-| `OP` 已占用编号 | `1–13`, `22–24`, `30–44` | `main.ts` / `protocol.gd` | `32 = TANDEM, 33 = EMOTE, 34 = PROMISE, 35 = HABIT, 36 = PHOTO, 37 = KNOCK, 38 = SEALED, 39 = DUO, 40 = FOCUS, 41 = GATE, 42 = ASIDE, 43 = KEEP, 44 = NATURE`（34、35、40 只有 c→s，`WORLD.promise` / `WORLD.habits` / `WORLD.photo` / `WORLD.focus` 在才发，37 看 `WORLD.knock`，38 看快照里有没有 `life.sealed`，39 看事件里有没有 `duo`，43 看快照里有没有 `life.keep`，44 看 `life.said`，都没有抬协议）；`sendSince` 保障旧客户端兼容 |
+| `OP` 已占用编号 | `1–13`, `22–24`, `30–45` | `main.ts` / `protocol.gd` | `32 = TANDEM, 33 = EMOTE, 34 = PROMISE, 35 = HABIT, 36 = PHOTO, 37 = KNOCK, 38 = SEALED, 39 = DUO, 40 = FOCUS, 41 = GATE, 42 = ASIDE, 43 = KEEP, 44 = WALK（PR 267）, 45 = NATURE`（34、35、40 只有 c→s，`WORLD.promise` / `WORLD.habits` / `WORLD.photo` / `WORLD.focus` 在才发，37 看 `WORLD.knock`，38 看快照里有没有 `life.sealed`，39 看事件里有没有 `duo`，43 看快照里有没有 `life.keep`，45 看 `life.said`，都没有抬协议）；`sendSince` 保障旧客户端兼容 |
 | `shader_globals` | `g_wet`, `g_snow`, `g_night` | `client/project.godot` | 禁止日常 PR 运行时新增 |
 
 > **历史速查（防误读）**：`LIFE_VERSION` 独立于 `PROTOCOL_VERSION` 演进——`v2→v3`（`contentVersion`）、`v3→v4`（`growth` 字段）、`v4→v5`（`rest`/`dutyDone`/关口）、`v5→v6`（传承 `legacy`）、`v6→v7`（痕迹/记住的事）、`v7→v8`（一天五段）、`v8→v9`（出生年代与大事）、`v9→v10`（孩子 `kids: []`）、`v10→v11`（拉钩 `promises: []`）、`v11→v12`（住处 `abode`）。
@@ -40,8 +40,8 @@
 | `OP.DUO` | **`39`** | 双人戏（[`DUET.md`](../DUET.md) 第七节，双向） | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：事件里带着可选的 `duo` 才用 |
 | `OP.GATE` | **`41`** | 投胎推门：按着、松手转给对门（不进存档，没有抬协议） | `[CLAUDE]` | `DONE` | `server/src/room.ts` |
 | `OP.KEEP` | **`43`** | 留一天（[`KEEP.md`](../KEEP.md)，c→s `{ch, turn}`，s→c `{list}`） | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：`LifeState.keep` 是可选字段，快照里有才发 |
-| `OP.ASIDE` | **`42`** | 插一手（[`DUET.md`](../DUET.md) 第八节，双向） | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：事件里带着可选的 `aside` 才用；要新号从 45 起，先登记 |
-| `OP.NATURE` | **`44`** | 性子：互相说说对方是个什么样的人（[`NATURE.md`](../NATURE.md)，双向） | `[CLAUDE]` | `PR_OPEN` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：`Person.nature`、`LifeState.said` 都是可选字段 |
+| `OP.ASIDE` | **`42`** | 插一手（[`DUET.md`](../DUET.md) 第八节，双向） | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：事件里带着可选的 `aside` 才用；要新号从 46 起，先登记 |
+| `OP.NATURE` | **`45`** | 性子：互相说说对方是个什么样的人（[`NATURE.md`](../NATURE.md)，双向） | `[CLAUDE]` | `PR_OPEN` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：`Person.nature`、`LifeState.said` 都是可选字段 |
 | `LIFE_VERSION` | **`12`** | 投胎定家境和住处（[`BIRTH.md`](../BIRTH.md)） | `[CLAUDE]` | `DONE` | `LifeState.abode: {qing, mei}`；`v11→v12` 两人都补成 `building`，`lifeRepair` 补 `p_door` 等标记。协议不动，新字段都是可选的 |
 | `LIFE_VERSION` | **`11`** | 阶段「拉钩约定」（[`GAMEPLAY_UPGRADE.md` Spec 2](GAMEPLAY_UPGRADE.md)） | `[CLAUDE]` | `DONE` | `LifeState.promises: PromiseEntry[]`；`lifeUpgrade` 补 `v10→v11` 空数组，`lifeRepair` 处理指空的钩；影子和机器人不拉钩，同种子人生一步不差 |
 

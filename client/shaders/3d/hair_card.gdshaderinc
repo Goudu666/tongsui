@@ -102,6 +102,9 @@ void fragment() {
 	hair_t = normalize(round_t + T * dot(T, round_t) * 0.18); // 横着梳的丝和经线垂直，分不出正反：乘夹角，不取正负号，不然耳朵后头齐刷刷断一道
 	hair_k = vec3((tx.r - 0.5) * mix(0.35, 1.3, fine) + (UV2.x - 0.5) * mix(0.14, 0.05, away), mix(ao, 0.35 + 0.65 * ao, away) * (1.0 - bare) * mix(0.25, 1.0, step(0.05, COLOR.b)), mix(tx.r, 0.5, away));
 #ifdef SOFT
+	if (a < 0.02) {
+		discard;                                  // 发片上空着的地方不记号
+	}
 	ALPHA = a * step(a, 0.5) * 1.6;
 #else
 	ALPHA = a;

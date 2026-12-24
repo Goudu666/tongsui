@@ -1728,6 +1728,7 @@ func _on_world_state(data: Dictionary) -> void:
 			if bill != null:
 				bill.refresh(self, _puppet_recent)
 	var ev: Variant = data.get("event")
+	cards.on_world(ev)
 	if ev != null and modal.visible and modal.has_meta("waiting_event"):
 		var s := modal_body.get_node_or_null("Status") as Label
 		if s != null and ev.roles.has(_other()):
@@ -1865,6 +1866,12 @@ func _keep_result() -> void:
 ## 这时候新来的事和结果都排在后头（_held_event / _held_logs），合上一张再弹一张，别顶掉
 func reading() -> bool:
 	return modal.visible and not modal.has_meta("waiting_event")
+
+
+## 台子上那件事已经结了，只是还在演最后那一下、结算卡还没翻：从这会儿起就算看着结果。
+## 不说这一声，这一两秒里来的下一件事会当场弹出来，紧跟着又被翻出来的结算卡盖掉：那件事没地方选，卡死
+func settled() -> void:
+	modal.remove_meta("waiting_event")
 
 
 ## 日结卡、结果卡开着时压下来的：先补结果（关口揭晓、自己那件事），再弹那件事。

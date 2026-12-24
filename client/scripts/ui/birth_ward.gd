@@ -8,10 +8,11 @@ extends Control
 const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
 const Mark := preload("res://scripts/duet/knock_mark.gd")
-const PICS := {
-	"rest": preload("res://art/keyart/ward_rest.jpg"),
-	"qing": preload("res://art/keyart/ward_qing.jpg"),
-	"mei": preload("res://art/keyart/ward_mei.jpg"),
+## 三张整屏的底图，摆出来才读、收了就还：写成 preload 的话，从开游戏到关游戏一直占着二十来兆显存
+var pics := {
+	"rest": load("res://art/keyart/ward_rest.jpg") as Texture2D,
+	"qing": load("res://art/keyart/ward_qing.jpg") as Texture2D,
+	"mei": load("res://art/keyart/ward_mei.jpg") as Texture2D,
 }
 
 signal struck
@@ -134,7 +135,7 @@ func words() -> Array:
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color("#05060b"))
 	var fade := 1.0 - (clampf(_since / OUT, 0.0, 1.0) if step == "out" else 0.0)
-	var tex: Vector2 = PICS.rest.get_size()
+	var tex: Vector2 = pics.rest.get_size()
 	var k := maxf(size.x / tex.x, size.y / tex.y) * (1.0 + 0.035 * clampf(_t / 24.0, 0.0, 1.0))  # 一直慢慢往里推
 	var full := tex * k
 	var at := (size - full) / 2.0
@@ -144,7 +145,7 @@ func _draw() -> void:
 		var since: float = _t - float(_hit[role])
 		var up: bool = since < BUMP or (step == "light" and (role == me or has_other))
 		var l := clampf(_level + 0.34 * glow * glow, 0.0, 1.0) * fade
-		draw_texture_rect_region(PICS[role] if up else PICS.rest, Rect2(at + Vector2(full.x * off, 0), full * Vector2(0.5, 1.0)),
+		draw_texture_rect_region(pics[role] if up else pics.rest, Rect2(at + Vector2(full.x * off, 0), full * Vector2(0.5, 1.0)),
 			Rect2(tex.x * off, 0, tex.x * 0.5, tex.y), Color(l, l, l))
 	# 声音是从哪边来的：黑里荡开的几圈
 	for role in Mark.ROLES:

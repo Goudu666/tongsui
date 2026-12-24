@@ -122,7 +122,7 @@ func _one(s: Dictionary) -> void:
 			a.position.x += a.going * dt
 			a._phase += float(s.v) * dt / float(a.STRIDE.get(a.stage, 110.0)) * 8.0
 		w.camera.position.x = me.position.x
-		w._two_shot(dt)
+		w._push_in(dt)
 		st._sync_actors(dt)
 		for f: Node3D in st.figures.values():
 			f.animate(dt)

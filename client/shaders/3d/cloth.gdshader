@@ -15,6 +15,8 @@ varying flat int slot;
 varying float drop; // 离吊着它的那条边多远（COLOR.b）
 varying float sewn; // 这一件的凹凸那格里记着明线（COLOR.g）
 varying vec3 fuzz;
+varying vec3 form; // 没加褶子的那个法线：逆光的亮边照身子的形走，照褶子走会碎成一片白点子
+varying float open_to; // 这一处朝外敞着几成，褶子沟里没有亮边
 varying float gloss;
 varying vec3 sleek; // 缎子：反光是宽宽的一片，带着布自己的颜色；不是缎子就是 0
 varying float laid; // 裙子前片搭在腿上的那一块：褶子挤到一起会翻面，翻过来的也当正面画
@@ -134,6 +136,7 @@ void fragment() {
 		kind = below ? weave[1] : 14;
 	}
 	vec3 N = normalize(NORMAL);
+	form = N;
 	// 看见里子时引擎已经把法线翻过来了，别再翻一遍：翻两遍里子永远是背光的，抬胳膊时袖子里层顶出来一点就是一块黑斑
 	// 切线从屏幕上的变化率算：兼容渲染器里蒙皮以后的 TANGENT 全朝一个方向，不能用
 	vec3 px1 = dFdx(VERTEX);
@@ -239,6 +242,9 @@ void fragment() {
 	// 线的颜色：牛仔是橘黄的粗线，别的料子比布浅一点
 	c = mix(c, kind == 2 ? vec3(0.80, 0.52, 0.24) : c * 1.35 + 0.07, thread * 0.85);
 	float ao = pow(b.b, 1.35);
+	// 抬起胳膊，胳肢窝的布被扯平了，顶点上的法线还侧着，会亮出一整块白：拿三角面自己的朝向再把一道关
+	float facing = abs(dot(normalize(cross(px1, px2)), VIEW));
+	open_to = smoothstep(0.35, 0.75, b.b) * (1.0 - smoothstep(0.45, 0.72, facing));
 	// AO 不是抹黑：沟里的光是布和布之间来回弹过的，偏暖、更浓
 	vec3 deep = c * c * 0.9 + c * 0.12;
 	ALBEDO = mix(deep, c, clamp(ao * 1.08, 0.0, 1.0));
@@ -258,7 +264,7 @@ void fragment() {
 
 void light() {
 	float back = backlit(LIGHT_IS_DIRECTIONAL, LIGHT, VIEW_MATRIX[2].xyz);
-	SPECULAR_LIGHT += edge_glow(LIGHT_COLOR / PI, NORMAL, VIEW, LIGHT, ATTENUATION, back, 0.10);
+	SPECULAR_LIGHT += edge_glow(LIGHT_COLOR / PI, normalize(form), VIEW, LIGHT, ATTENUATION, back, 0.10) * open_to * mix(0.35, 1.0, ATTENUATION); // 胳肢窝里自己挡着自己的地方别亮
 	vec3 lc = LIGHT_COLOR / PI * (1.0 - back);
 	if (!LIGHT_IS_DIRECTIONAL) {
 		lc = lc / max(1.0, max(lc.r, max(lc.g, lc.b)));

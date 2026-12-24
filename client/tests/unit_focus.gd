@@ -62,7 +62,8 @@ func _run() -> void:
 	# 旧服务器不发：什么都不露面
 	world({})
 	check(not ui.tag.visible and not ui.auto() and not ui.lent(), "旧服务器：小签不露面")
-	# 该定了：开头让人看清醒在哪儿，再递卡
+	# 该定了：开头让人看清醒在哪儿，再递卡（头一天的牌子一样一样露，小签那时候还不摆，见 unit_unveil.gd）
+	main.life["turn"] = 1
 	var due := {"id": null, "due": true, "on": true, "auto": false, "x": 0, "can": ["study", "body", "people", "you", "free"], "aim": {}, "last": null, "ask": null}
 	world(due, {"id": "body", "due": false})
 	check(ui.tag.visible and ui._tag_text() == "定个心思", "小签提醒该定了")

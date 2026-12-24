@@ -2,7 +2,7 @@ extends Control
 ## 两个人一起走（规则在 server/src/room_walk.ts，设计见 docs/DUET.md 第九节）。
 ## 按住 TA 一小会儿就牵上：一个领着、一个跟着，步子一样快，过门、坐车、做事都一块儿。跟着的点一下地面就换自己领，TA 牌子上那张小签随时松手。
 ## TA 不在跟前：点右上 TA 的牌子，直接到 TA 那儿。该去的地方（贴边的箭头、出口底下挂着的提示）也是点一下就到，路上几张图不用一张一张走。
-## 牵着的时候镜头推近（world_view 的 _two_shot）、街坊冲着两个人说话（folks.gd）、手牵着手走（motion3d.gd）。
+## 牵着的时候镜头推近（world_view 的 _push_in）、街坊冲着两个人说话（folks.gd）、手牵着手走（motion3d.gd）。
 
 const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")

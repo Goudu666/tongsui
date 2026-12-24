@@ -17,6 +17,7 @@ const KEY = process.env.NAKAMA_KEY || "defaultkey";
 const PROTOCOL = 11; // 和 main.ts 的 PROTOCOL_VERSION 一起改（arch.test.mjs 的契约测试会比对）
 const OP = { SNAPSHOT: 1, ROLL: 2, ROLL_STATE: 3, MOVE: 4, ACT: 5, CHOOSE: 6, WORLD: 7, EVENT: 8, ERROR: 9, LOG: 10, PRESENCE: 11, PING: 12, PONG: 13, PASS: 22, CANCEL: 23, EXIT: 24, ECHO: 30, AGAIN: 31, TANDEM: 32, EMOTE: 33, PROMISE: 34, HABIT: 35, PHOTO: 36, KNOCK: 37, SEALED: 38, DUO: 39, FOCUS: 40, GATE: 41, ASIDE: 42, KEEP: 43, WALK: 44, NATURE: 45 };
 const run = Date.now().toString(36);
+const bundled = JSON.parse(readFileSync(new URL("../../client/data/content.json", import.meta.url), "utf8"));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const dec = new TextDecoder();
 
@@ -115,8 +116,21 @@ qing.send(OP.PING, { t });
 const pong = await qing.wait(OP.PONG, (d) => d.t === t);
 console.log(`✓ 心跳：往返 ${Date.now() - t} ms，服务器 tick ${pong.tick}`);
 
+// 4.5 一世的开头：推开门就是头一回见面（docs/FOCUS.md 第 8 节）。两个人都选了，人才能走动
+{
+  const met = await qing.wait(OP.WORLD, (d) => d.event);
+  const same = await mei.wait(OP.WORLD, (d) => d.event);
+  assert.equal(same.event.eventId, met.event.eventId, "两台手机头一件事是同一回见面");
+  const story = bundled.story.events.find((e) => e.id === met.event.eventId);
+  assert.ok(story && story.chapter === 1 && story.beat === 1, `头一件事该是主线第一拍，实际 ${met.event.eventId}`);
+  for (const p of [qing, mei]) p.send(OP.CHOOSE, { optionId: story.options[0].id });
+  const over = await qing.wait(OP.WORLD, (d) => d.tick > met.tick && !d.event);
+  await mei.wait(OP.WORLD, (d) => d.tick >= over.tick);
+  console.log(`✓ 开头：两台手机一落地就是同一回见面（${story.id}）`);
+}
+
 // 5. 青走动，梅在 WORLD 里看到；服务器回执序号
-const start = lifeM.life.world.actors.qing;
+const start = mei.inbox.filter((m) => m.op === OP.WORLD).at(-1).data.actors.qing;
 for (let i = 0; i < 5; i++) qing.send(OP.EMOTE, { kind: "wave", role: "mei", map: "fake", x: -1 });
 const wave = await qing.wait(OP.EMOTE);
 assert.equal(wave.role, "qing");
@@ -233,7 +247,6 @@ for (;;) {
   if (part.done) { assert.equal(text.length, part.total); break; }
   assert.ok(part.chunk.length > 0 && parts < 50);
 }
-const bundled = JSON.parse(readFileSync(new URL("../../client/data/content.json", import.meta.url), "utf8"));
 assert.deepEqual(JSON.parse(text), bundled, "从服务器下载的内容要和 client/data/content.json 一模一样");
 console.log(`✓ 版本握手：服务器协议 ${info.protocol} / 旧安装包被拦下 / 内容 ${info.content} 分 ${parts} 块下载，${text.length} 字符，与安装包一致`);
 

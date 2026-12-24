@@ -80,7 +80,8 @@ void fragment() {
 		vec2 e = abs(fract(q + 0.5) - 0.5) * step_m;
 		float odd = mod(floor(q.x + 0.5) + floor(q.y + 0.5), 2.0);
 		g = grain_at(p, vec2(kind == 4 ? 1.6 : 1.1), kind == 4 ? G_ENAMEL : G_STONE);
-		c *= 1.0 + (g.b - 0.5) * 2.0;
+		float show = mix(0.25, 0.9, smoothstep(0.54, 0.74, broad.b * 0.6 + dirt.r * 0.4));   // 大片的地静着，几处才看得出一格一格（同 surface.gdshader 的方砖）
+		c *= 1.0 + (g.b - 0.5) * 2.0 * mix(0.5, 1.0, show);
 		if (kind == 4) {
 			c = mix(c, c * 0.62, odd);
 			c = mix(c, vec3(0.88, 0.64, 0.38), 1.0 - smoothstep(0.050 - aa, 0.050 + aa, e.x + e.y));
@@ -95,7 +96,7 @@ void fragment() {
 			}
 			c *= 1.0 + 0.16 * (speck(floor(q + 0.5)) - 0.6);
 			c *= 1.0 - (kind == 3 ? 0.16 * odd : 0.0);
-			c = mix(c, c * 0.50, stroke(min(e.x, e.y), 0.016, aa));
+			c = mix(c, c * 0.50, stroke(min(e.x, e.y), 0.016, aa) * show);
 		}
 		c *= mix(0.88, 1.08, broad.g * 0.6 + dirt.r * 0.4);
 		nn = (g.rg * 2.0 - 1.0) * 0.6;

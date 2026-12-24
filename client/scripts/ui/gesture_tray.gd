@@ -77,7 +77,7 @@ func dismiss() -> bool:
 func _allowed() -> bool:
 	if m.world == null or m.offline_preview or m.net == null or not m.net.can_emote():
 		return false
-	if not m.hud.visible or m.modal.visible or m.screen.visible or m.sysmenu.is_open() or m.fx.is_busy() or m.banner.visible:
+	if not m.hud.visible or m.hud.bare or m.modal.visible or m.screen.visible or m.sysmenu.is_open() or m.fx.is_busy() or m.banner.visible:
 		return false
 	if int(m.legacy.protocols.get(m._other(), 0)) < Op.EMOTE_SINCE:
 		return false

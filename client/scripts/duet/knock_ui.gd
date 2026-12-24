@@ -23,6 +23,7 @@ signal knocked(i: int)  ## 我敲了第几下（0 到 2）
 
 const GAP_MIN := 90      ## 毫秒。和服务器的 KNOCK_GAP 一个数：再短是手抖
 const GAP_MAX := 1600    ## 再长就不是一回了，从头敲
+const SLOW := 1500       ## 产房和定暗号的时候敲得慢的：当中那一段按这么长算
 const LAG := 180         ## 对门头一下到了先等这么久再响
 const REST := 700        ## 敲完三下歇一口气，连点不算下一回
 const CALM := 0.7        ## 街上安静了这么多秒才摆定暗号的那一场
@@ -165,12 +166,28 @@ func _medium() -> String:
 # 我敲
 # ----------------------------------------------------------------------
 
+## 产房和定暗号说的是「快慢随你」：一下一下试着敲的也算三下，不从头数。
+## 服务器那边隔久了就当没敲过，把前面几下按「慢三下」重报一遍
+func _catch_up(now: int, send: bool) -> void:
+	var lag := now - SLOW - int(_mine[-1])
+	for j in _mine.size():
+		_mine[j] = int(_mine[j]) + lag
+		if send and m.net != null:
+			m.net.knock(j, int(_mine[j]) - int(_mine[0]))
+		if stage != null:
+			stage.beat(m.my_role, j, int(_mine[j]) - int(_mine[0]))
+
+
 ## 收一下。返回第几下（0 到 2），不算就是 -1。send 为 false 只在自己手上响
 func tap(sound: String, send := true) -> int:
 	var now := _now()
 	if now < _shut:
 		return -1
-	if _mine.is_empty() or now - int(_mine[-1]) > GAP_MAX:
+	var late := not _mine.is_empty() and now - int(_mine[-1]) > GAP_MAX
+	if late and (ward != null or stage != null):
+		_catch_up(now, send)
+		_mine.append(now)
+	elif late or _mine.is_empty():
 		_mine = [now]
 	elif now - int(_mine[-1]) < GAP_MIN:
 		return -1
@@ -271,7 +288,7 @@ func hand_over(option_text: String, then: Callable) -> void:
 func _pad_tap(pad: Pad) -> void:
 	var i := tap("knock_wood", supported and not code.is_empty())
 	if i >= 0:
-		pad.beat(i + 1)
+		pad.beat(pad.n + 1)  # 隔得久了，暗号那边从头数；卡片上说了「快慢随你」，已经敲下的不收回去
 
 
 # ----------------------------------------------------------------------
@@ -581,7 +598,7 @@ func _handle_shown() -> bool:
 		return false
 	if _gone_me():
 		return last == ""
-	return m.hud.visible and not m.gestures.tray.visible and Near.known(m.life)
+	return m.hud.visible and not m.gestures.tray.visible and not m.aside.showing() and Near.known(m.life)  # TA 碰上事的那张纸（ui/aside_ui.gd）就摊在这底下
 
 
 func _process(delta: float) -> void:

@@ -173,7 +173,9 @@ static func one_roof(life: Dictionary, age: int) -> bool:
 ## 头一回认识的那张墨卡：[[字, 字号, 颜色], …]（fx.era_cards 的写法）
 static func met_card(content: Dictionary, abode: Variant, names: Dictionary) -> Array:
 	var who := func(r: String) -> String: return "%s的%s" % [place_of(content, abode, r), str(names.get(r, P.ROLE_NAME[r]))]
+	var homes: Array = ["qing", "mei"].map(func(r: String) -> Dictionary: return {"art": "home_" + home_of(abode, r), "cap": who.call(r), "from": [0.0, 0.0, 1.0]})
 	return [
+		["@photos", 0, homes],
 		["头一回", 36, Color(P.PAPER, 0.7)],
 		["认识了", 132, P.PAPER],
 		[who.call("qing"), 38, P.QING.lightened(0.22)],

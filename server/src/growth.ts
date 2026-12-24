@@ -216,8 +216,9 @@ function growthAgingRate(table: number[][], age: number): number {
   return rate;
 }
 
-/** 在 s.turn 还没 +1 的时候调用：记下今天的心情，亲近变淡，岁数不饶人 */
-function growthDayEnd(s: LifeState, c: Content) {
+/** 在 s.turn 还没 +1 的时候调用：记下今天的心情，亲近变淡，岁数不饶人。返回今天亲近淡了多少 */
+function growthDayEnd(s: LifeState, c: Content): number {
+  var close0 = s.bond.close;
   var t = lifeTimeAt(s.turn);
   var years = growthYearsPerTurn(s.turn);
   var persons = s.persons!;
@@ -232,6 +233,7 @@ function growthDayEnd(s: LifeState, c: Content) {
     drift = knockDrift(s, drift); // 今天隔着老远敲过、应过（knock.ts）
     s.bond.close = Math.max(rb.driftFloor, Math.round((s.bond.close - drift) * 100) / 100);
   }
+  var drop = close0 - s.bond.close;
 
   for (var i = 0; i < ROLES.length; i++) {
     var p = persons[ROLES[i]];
@@ -248,6 +250,7 @@ function growthDayEnd(s: LifeState, c: Content) {
     if (dm > 0) p.stats.mind = lifeClamp(Math.round((p.stats.mind - dm) * 1000) / 1000, 0, 10);
     p.active = { body: false, mind: false };
   }
+  return drop;
 }
 
 // ---------- 寿命 ----------

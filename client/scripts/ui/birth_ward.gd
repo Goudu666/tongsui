@@ -24,6 +24,7 @@ const GLOW := 0.7        ## 敲一下，那半边亮一下
 const BUMP := 0.22       ## 小拳头举多久
 const LEVELS := [0.17, 0.36, 0.62, 1.0]  ## 我敲了几下，屋里多亮
 const IDLE_HINT := 7.0
+const NUDGE := 1.8       ## 敲了一两下停住这么久：说一声还差几下
 const GIVE_UP := 40.0    ## 一直不敲（手机放下了）：自己亮起来往下走
 const LOOK := 5.2        ## 灯亮了看多久
 const OUT := 0.9
@@ -125,7 +126,7 @@ func words() -> Array:
 			if not has_other and mine == 0:
 				return ["隔壁那张小床，还没动静。", "你先敲三下，TA 一来就听见。"]
 			if mine > 0:
-				return ["", ""]
+				return [["还差两下。", "还差一下。"][mine - 1] if mine < 3 and _t - float(_hit[me]) > NUDGE else "", ""]
 			return ["隔壁小床，有人敲了三下。" if not echo else "隔壁敲了三下。这段，好像在哪儿敲过。", "点哪儿都行，敲三下。" if _since > IDLE_HINT else "你也敲三下。"]
 		"light":
 			return ["同一座城，同一年，同一间产房。", "你们俩头一回说话，就是这三下。"]
@@ -158,6 +159,8 @@ func _draw() -> void:
 	# 字垫一条暗，月光底下也看得清
 	var a := clampf((_since - (0.5 if step == "light" else 0.0)) / 0.7, 0.0, 1.0) * fade
 	var w2 := words()
+	if step == "answer" and mine > 0:
+		a = clampf((_t - float(_hit[me]) - NUDGE) / 0.5, 0.0, 1.0) * fade
 	if step == "dark":
 		var da := clampf((_t - 0.5) / 0.7, 0.0, 1.0) * clampf((FIRST + 0.5 - _t) / 0.6, 0.0, 1.0)
 		_line(size.y * 0.52, place, P.serif(), P.FS_H, Color(P.PAPER, 0.85 * da))

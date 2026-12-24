@@ -5,6 +5,7 @@ render_mode cull_disabled, specular_disabled;
 #include "set_light.gdshaderinc"
 
 uniform sampler2D sheet : filter_linear_mipmap;
+uniform float lamp_k = 1.0;  // 灯照在人身上打几折：灯就在跟前、又调得很亮的地方（投胎那两扇门），脸会晒成一片
 varying float dot_px;
 
 void fragment() {
@@ -20,6 +21,6 @@ void light() {
 	if (LIGHT_IS_DIRECTIONAL) {
 		DIFFUSE_LIGHT += lc * shadow_edge(ATTENUATION, FRAGCOORD.xy, dot_px);
 	} else {
-		DIFFUSE_LIGHT = max(DIFFUSE_LIGHT, lamp_lit(lc, 0.7, ATTENUATION, FRAGCOORD.xy, dot_px));
+		DIFFUSE_LIGHT = max(DIFFUSE_LIGHT, lamp_lit(lc, 0.7, ATTENUATION, FRAGCOORD.xy, dot_px) * lamp_k);
 	}
 }

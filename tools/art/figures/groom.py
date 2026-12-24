@@ -827,9 +827,10 @@ def girl_young(sc, seed=5, long=1.0):
 BOY, FRINGE, EDGE, BACK, INNER, PINS = range(0, 114), range(114, 130), range(130, 172), range(172, 183), range(183, 196), (199, 200)
 
 
-def boy_tousled(sc, seed=3, cut=None, bend=None, front=44, temple=32, nape=1.0, rise=None, tuft_=.64):
+def boy_tousled(sc, seed=3, cut=None, bend=None, front=44, temple=32, nape=1.0, rise=None, tuft_=.64, crest=0.0, wolf=0.0):
     """小满：成束的碎短发。几个岁数都是这一头，cut(束的序号) 剪到几成，bend 把刘海往哪边拨，front、temple 发际线多高，nape 后颈那排留多长。
     tuft_ 头顶那撮压不下去的呆毛翘多高（头半径的几成）：涂黑了、离远了，一眼也认得出是他；越小越翘，长大慢慢服帖了。
+    crest 头顶一圈短的往外支棱多少（十来岁，刚睡醒）；wolf 耳后和后颈留长、往外撇多少（二十来岁，狼尾）：几个岁数涂黑了要分得开。
     rise 偏分的那条线（度）：沿着发际线起几束，先往上立一下再往两边倒，盖住露出来的发根。"""
     g = Groom(sc, hairline(front=front, temple=temple, burn=-6, ear=14, nape=-38), seed)
     g.crowd = 90.0
@@ -850,6 +851,17 @@ def boy_tousled(sc, seed=3, cut=None, bend=None, front=44, temple=32, nape=1.0, 
         q = 1 if a > rise else -1
         f, z = front - (1 if a in gap else 3) - .12 * abs(a - rise), abs(a - rise)
         g.lock(g.path([(a, f, .02), (a + 5 * q, f + 9, .10), (a + 20 * q, f + 9, .19), (a + 37 * q, f - 4, .20), (a + 48 * q, f - 21 - .25 * z, .16), (a + 52 * q, f - 33 - .3 * z, .13)], clear=.05), .13, thick=.36, root=.40, belly=.42, tip=.70, layer=.75, split=2, stray=1, spread=.4)
+    if crest:
+        for e0, e1, off, row in ((70, 34, .0, np.arange(50, 320, 30)), (52, 12, -.02, np.arange(66, 300, 26))):
+            for i, a in enumerate(row):
+                k, q = crest * r.uniform(.8, 1.15), (1 if i % 2 else -1) * 6
+                g.lock(g.path([(a, e0, .12), (a + q * .3, e0 * .7 + e1 * .3, .25 + off), (a + q, e0 * .4 + e1 * .6, .29 + off + .08 * k), (a + q * 1.7, e0 * .15 + e1 * .85, .29 + off + .26 * k), (a + q * 2.4, e1 + 1, .28 + off + .50 * k)], 13, clear=.06), .19, thick=.42, root=.5, belly=.42, tip=.75, layer=.7, split=2, stray=0, spread=.35)
+                g.parts[-1]["uv2"][:, 1] *= .6
+    if wolf:
+        for sd in (1, -1):
+            for a, e0, e1, w, k in ((88, 28, -12, .19, .66), (106, 26, -30, .23, .92), (126, 14, -42, .24, 1.0), (149, 4, -50, .22, .72)):
+                k *= wolf * r.uniform(.9, 1.1)
+                g.lock(g.path([(a * sd, e0, .12), (a * sd, e0 * .5 + e1 * .5 + 4, .21), (a * sd, e0 * .2 + e1 * .8, .24 + .12 * k), ((a - 3) * sd, e1 - 1, .26 + .36 * k), ((a - 7) * sd, e1 + 1, .28 + .66 * k)], 15, clear=.05), w, thick=.40, root=.45, belly=.55, tip=.62, layer=.65, split=1, stray=0, spread=.20)
     if tuft_:                                         # 从发旋起，先直着立起来，先往他左边倒，梢头再拐到前头（拐一下，哪个角度看都不是一根棍），梢头又往上挑一点；旁边陪一小撮短的
         k = tuft_
         for a, h, w, x in ((0, 1.0, .105, 1.0), (14, .58, .075, -.7)):

@@ -606,7 +606,7 @@
   where: lobby
   when: [ 480, 720 ]
   hint: 取药的窗口排着队。
-  weight: 10
+  weight: 40
   requires: { flags: [ p_apart ], gap: [ 2, 4 ] }
   title: 一个队
   text: 取药的窗口，一个队。坐什么车来的，都得站着等。
@@ -628,7 +628,7 @@
   where: lake_path
   when: [ 390, 1110 ]
   hint: 湖边长椅上有人争起来了。
-  weight: 14
+  weight: 28
   requires: { flags: [ p_apart ] }
   title: 头一回
   text: 争头一回见面是哪天。一个说下着小雨，一个说大太阳。
@@ -855,7 +855,7 @@
   where: alley
   when: [ 420, 1080 ]
   hint: 两个老人站在一扇旧门跟前。
-  weight: 9
+  weight: 30
   requires: { flags: [ p_apart ], gap: [ 2, 4 ] }
   title: 去看看
   text: 认识了一辈子，还没进过对方小时候那间屋。今天去看看。
@@ -921,7 +921,7 @@
   where: river
   when: [ 480, 1080 ]
   hint: 栏杆上靠着两根拐棍。
-  weight: 9
+  weight: 30
   requires: { flags: [ p_apart ], gap: [ 2, 4 ], minClose: 10 }
   title: 两根拐棍
   text: 一根红木的，一根是拖把杆锯的，并排靠在栏杆上。

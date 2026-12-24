@@ -99,7 +99,7 @@ function collect(C) {
   const U = [];
   const add = (src, id, meta, fields) => U.push({ key: `${src}:${id}`, src, id, ...meta, fields: fields.filter((f) => typeof f.text === "string" && f.text.trim()) });
   const evFields = (e) => {
-    const fs = [{ f: "hint", role: "hint", text: e.hint }, { f: "title", role: "title", text: e.title }, { f: "text", role: "text", text: e.text }];
+    const fs = [{ f: "hint", role: "hint", text: e.hint }, { f: "title", role: "title", text: e.title }, { f: "text", role: "text", text: e.text }, { f: "text_ta", role: "text", text: e.textTa }];
     if (e.next) fs.push({ f: "next", role: "next", text: e.next });
     for (const o of e.options ?? []) {
       fs.push({ f: `options.${o.id}`, role: "option", text: o.text });

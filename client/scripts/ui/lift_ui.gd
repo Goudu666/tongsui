@@ -16,6 +16,8 @@ const GAP := 12.0
 const PULSE := 1.6
 const COME := 1.6  ## 家里的车来接（fetched）：最多等这么久图换过去，换不过去也先把车演了
 const CARD := 0.55 ## 两个人下了车，站一站再摆卡
+const NO_ROAD := ["greatwall", "snowtown", "seaside", "lantern", "station"]  ## 车开不上去的图：下车那一段不演，人直接站在那儿
+const VIEW := 2.2 ## 专门跑去看的风景：先让人看两眼再摆卡
 const LOST := 3.0  ## 车等了这么久服务器还没把人挪过去：没去成，人下来
 
 var m: Node
@@ -33,6 +35,7 @@ var _driver: Node3D
 var _then := Callable()   ## 家里的车把两个人接过来了：演完了叫它摆卡（空：没有这回事）
 var _come := ""           ## 接到哪张图
 var _come_wait := 0.0
+var _out := ""            ## 接出来以后还在的那张图：从这儿一下子回了家，是车送的
 var _ta_at := Vector2.INF ## 上一条 WORLD 里 TA 在我这张图上的位置（不在就是 INF）
 
 
@@ -54,6 +57,7 @@ func reset() -> void:
 	_on_key = ""
 	_by = ""
 	_then = Callable()
+	_out = ""
 	_wait = 0.0
 	_ride = null
 	_driver = null
@@ -163,6 +167,7 @@ func _process(delta: float) -> void:
 		if _come_wait > 0.0 and (_here() == _come or _come_wait > COME):
 			_come_wait = -INF  # 只演一回，等演完了叫
 			_get_off()
+	_sent_home()
 	if _by == "" or m.world == null:
 		return
 	_wait += delta
@@ -345,20 +350,37 @@ func fetched(data: Dictionary, card: Callable) -> bool:
 		if str(z.id) == str(_dict(m.events_by_id.get(data.event.eventId)).get("where", "")):
 			_come = str(z.scene)
 	_come_wait = 0.0
+	tag.visible = false
+	if _come in NO_ROAD:
+		m._toast(("一块儿赶到了%s" if _come == "station" else "说走就走，到%s了") % _place(_come))
+		return true
 	for r: String in data.event.roles:
 		_stage().riding[r] = true
-	tag.visible = false
 	m._toast("有车来，接你们俩")
 	return true
 
 
+## 接去的地方远，过完那件事的下一段车把人送回自己的床边（treat.ts → treatHome）：说一声，不然人忽然就在家了
+func _sent_home() -> void:
+	if _out == "" or m.world == null or _then.is_valid() or _here() == _out:
+		return
+	var walked: bool = m.content.map.exits.any(func(ex: Dictionary) -> bool: return str(ex.scene) == _out and str(ex.to) == _here())
+	_out = ""
+	if not walked and _by == "" and int(m.last_world.get("slot", 0)) > 0:  # 第二天早上在自己床上醒来的不算
+		m._toast("天晚了，车把你送回来了")
+
+
 func _get_off() -> void:
+	_out = _come if _here() == _come else ""
 	var off := func() -> void:
 		if _stage() != null:
 			_stage().riding.clear()
-		get_tree().create_timer(CARD).timeout.connect(_deal)
+		get_tree().create_timer(VIEW if _come in NO_ROAD and _come != "station" else CARD).timeout.connect(_deal)
 	if _stage() == null or m.world.me() == null:
 		_deal()
+		return
+	if _come in NO_ROAD:
+		off.call()
 		return
 	_ride_node().drop("car", m.world.me().position.x / 100.0, off)
 	_sound("car", false)

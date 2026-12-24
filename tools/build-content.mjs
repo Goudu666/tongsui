@@ -59,7 +59,7 @@ const REMEMBERED_MAX = 19;
 
 // 每一层允许出现的字段。写错字段名（比如 require / option / effect）以前会被悄悄丢掉，
 // 事件就变成「没有条件」「没有效果」；现在直接报错。加新字段时先加到这里，再去 types.ts 和 sim.ts 里用它。
-const EVENT_KEYS = ["id", "kind", "stage", "where", "when", "hint", "seasons", "weight", "requires", "title", "text", "options", "resonance", "dissonance", "tandem", "fixed", "arc", "treat"];
+const EVENT_KEYS = ["id", "kind", "stage", "where", "when", "hint", "seasons", "weight", "requires", "title", "text", "options", "resonance", "dissonance", "tandem", "fixed", "arc", "treat", "text_ta"];
 // 要两个人同时动手的默契事（server/src/tandem.ts，docs/DUET.md 第六节）：不写 options / resonance / dissonance，写 tandem
 const TANDEM_KEYS = ["thing", "ends", "call", "self", "together", "again", "apart"];
 // 两个人中间那样东西，客户端按它画（client/scripts/duet/tandem_art.gd）。加新的要两边一起加
@@ -297,10 +297,13 @@ for (const file of eventFiles) {
     }
     // treat：头等人家安排的（server/src/treat.ts）。不抢随机池，两个人一块儿被接过去
     if (ev.treat !== undefined) {
-      if (ev.treat !== true || ev.kind !== "mirror" || !ev.where) errors.push(`${at}.treat: 只能写 true，只有两个人的事（mirror）写得了，要写 where（车开到哪儿）`);
+      if ((ev.treat !== true && ev.treat !== "free") || ev.kind !== "mirror" || !ev.where) errors.push(`${at}.treat: 只能写 true 或 free（不花谁的钱），只有两个人的事（mirror）写得了，要写 where（车开到哪儿）`);
       if (ev.hint || ev.weight !== undefined) errors.push(`${at}.treat: 不写 hint / weight（人不用找，也不抽）`);
       if (!ev.requires?.minAge) errors.push(`${at}.treat: 要写 requires.minAge（按岁数摊开）`);
+      const both = [...(ev.requires?.notFlags ?? []), ...(ev.requires?.either?.notFlags ?? [])];
+      if (both.some((f) => f === "fam_cut" || f === "fam_fallen")) errors.push(`${at}.treat: 不写 fam_cut / fam_fallen，谁摆得起由 server/src/treat.ts 的 treatPaid 按各人自己的标记判`);
     }
+    if (ev.text_ta !== undefined && (!ev.treat || typeof ev.text_ta !== "string")) errors.push(`${at}.text_ta: 只有 treat 写得了，是摆给不是头等人家的那一个看的正文`);
     if (ev.seasons?.length && ev.stage !== "childhood") errors.push(`${at}: 只有童年有季节，${ev.stage} 不要写 seasons`);
     const optionIds = new Set();
     for (const o of ev.options ?? []) {
@@ -438,7 +441,7 @@ for (const file of eventFiles) {
       ...(tandem ? { tandem } : {}),
       ...(ev.fixed ? { fixed: true } : {}),
       ...(ev.arc ? { arc: ev.arc } : {}),
-      ...(ev.treat ? { treat: true } : {}),
+      ...(ev.treat ? { treat: true } : {}), ...(ev.treat === "free" ? { treatFree: true } : {}), ...(ev.text_ta ? { textTa: ev.text_ta } : {}),
       ...(ms ? { ...(ev.kidAge !== undefined ? { kidAge: ev.kidAge } : { age: ev.age }), score: ev.score ?? {}, swing: !!ev.swing, grades: ev.grades ?? [], ...(ev.withStory ? { withStory: true } : {}), ...(ev.expect ? { expect: ev.expect } : {}) } : {}),
     });
   }

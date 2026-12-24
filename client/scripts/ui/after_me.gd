@@ -119,7 +119,9 @@ func say(text: String) -> void:
 ## 看着的时候来的长卷条目：都不弹卡，挑几样写成字幕
 func on_entry(e: Dictionary) -> void:
 	# TA 独自过的那一件，我在旁边看见的（content/drama.yaml 的 watch）：插到最前头说
-	for w in DramaUi.lines_for(e, str(m.my_role)):
+	var seen := DramaUi.lines_for(e, str(m.my_role))
+	seen.reverse()  # 一句一句往最前头插，先说的后插
+	for w in seen:
 		_queue.push_front(str(w.t))
 	match str(e.get("kind", "")):
 		"day":

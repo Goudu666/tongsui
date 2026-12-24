@@ -47,7 +47,8 @@ interface DramaItem {
 }
 /** 从前选过什么，现在怎么说。键是选项 id，或者「事件.选项」（窄的先认）；"*" 是选了哪样都行；"_" 是没经过那件事 */
 interface DramaRecall { from: string[]; as: { [pick: string]: string } }
-interface Drama { before?: DramaItem[]; after?: DramaItem[]; /** 已经走了的那个人在旁边看见的 */ watch?: { [option: string]: string };
+interface Drama { before?: DramaItem[]; after?: DramaItem[]; /** 已经走了的那个人在旁边看见的 */ watch?: { [option: string]: string | string[] };
+  /** TA 不在了，头一个早上：选完照旧等 TA 选，等不来，说这一句（只有客户端用，ui/event_cards.gd） */ wait?: string;
   /** 各自的事（solo）：TA 那边不知道是什么事，只看见这一句（提示条，不演） */ other?: { [option: string]: string } }
 interface DramaContent { recall: { [name: string]: DramaRecall }; list: { [event: string]: Drama } }
 interface Content { drama?: DramaContent }

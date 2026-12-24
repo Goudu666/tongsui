@@ -9,7 +9,7 @@ class FakeNet extends "res://scripts/net/lifeline_client.gd":
 
 
 var out_dir := "user://shots_aside"
-var id := ""
+var id := "c_first_fight"  # 大孩子笑话他跟对门混在一块儿
 var main: Node
 
 
@@ -31,6 +31,7 @@ func _snap(name: String, wait := 0.9) -> void:
 
 
 func _run() -> void:
+	load("res://scripts/world3d/stage3d.gd").set_mode("on", false)  # 软件渲染慢，别让自动模式退回 2D
 	main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await create_timer(0.5).timeout
@@ -45,8 +46,6 @@ func _run() -> void:
 		if c.has_method("skip"):
 			c.skip()
 	await create_timer(4.0).timeout
-	if id == "":
-		id = main.events_by_id.values().filter(func(e): return e.get("kind") == "solo" and e.options.size() == 3)[4].id
 	var ids: Array = main.events_by_id[id].options.map(func(o): return str(o.id))
 	var pe := {"eventId": id, "kind": "solo", "roles": ["mei"], "choices": {}, "shadow": [], "aside": {"by": "qing", "grab": true}}
 	main.cards.on_event_started({"event": pe})
@@ -67,7 +66,7 @@ func _run() -> void:
 	await _snap("aside6")
 	var text: String = main.cards.option_text(id, ids[1])
 	main.cards._show_after({"turn": 20, "age": 8, "label": "8 岁 · 秋", "kind": "solo", "events": {"qing": id, "mei": null}, "choices": {"qing": ids[0], "mei": null}, "shadow": [], "resonance": null,
-		"text": "一直攥到化没了，手心黏了一下午。", "got": {"qing": {"mood": 4, "charm": 0.8}},
+		"text": "你回了一句嘴，声音不大，巷子里都听见了。", "got": {"qing": {"mood": 4, "charm": 0.8}},
 		"aside": {"by": "mei", "kind": "grab", "id": ids[1], "heed": false, "line": "阿蘅抢着说「%s」，小满没让。" % text}})
 	await _snap("aside7", 0.6)
 	quit()

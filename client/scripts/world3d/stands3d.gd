@@ -159,7 +159,7 @@ func _nape() -> Dictionary:
 ## 两只手拎着裙边往外扯，低头看脚尖
 func _hem() -> Dictionary:
 	var hip: float = f._spec.hip_half
-	var h := {"on": "hips", "at": Vector3(hip * 2.05, -0.070 * f.height, hip * 0.35), "fd": Vector3(0.55, -0.82, 0.10), "pn": Vector3(-0.75, -0.45, -0.3), "pl": Vector3(0.9, 0.1, -0.7), "point": "palm", "grip": "pinch"}
+	var h := {"on": "hips", "at": Vector3(hip * 1.95, -0.115 * f.height, hip * 0.45), "fd": Vector3(0.10, -0.98, 0.15), "pn": Vector3(-0.75, -0.45, -0.3), "pl": Vector3(0.9, 0.1, -0.7), "point": "palm", "grip": "pinch"}
 	return _of({"hips": Vector3(0.0, 0.10, 0.06), "spine": Vector3(-0.03, -0.04, -0.05), "head": Vector3(0.10, -0.10, 0.09), "x": 0.010, "arm_l": h, "arm_r": h.duplicate(), "ft_r": [0.55, 0.0, 0.050, 0.20, 0.20], "ft_l": [0.35, 0.0, 0.0, 0.0, 0.14], "look": Vector2(0.05, -0.25)})
 
 

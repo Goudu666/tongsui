@@ -262,7 +262,8 @@ func _process(_delta: float) -> void:
 		close_studio()
 	# 定暗号、最后一回（duet/knock_ui.gd）整屏都是那一件事，也让开
 	var knocks: Variant = main.get("knocks")
-	var hushed: bool = knocks != null and (knocks.busy() or knocks.hushed())
+	var keeps: Variant = main.get("keeps")  # 章末挑相片（duet/keep_ui.gd）也是
+	var hushed: bool = knocks != null and (knocks.busy() or knocks.hushed()) or keeps != null and keeps.busy()
 	button.visible = not is_open() and not (modal != null and modal.visible) and page not in ["scroll", "portraits"] and not hushed \
 			and not (main.get("sealed") != null and main.sealed.mode != "")
 	var top := BUTTON_TOP_WORLD if _in_world() and main.get("offline_preview") != true else BUTTON_TOP_MENU

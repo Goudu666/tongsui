@@ -275,7 +275,7 @@ func _process(delta: float) -> void:
 	_since_tip += delta
 	if _tip.visible:
 		# 弹窗（事件、关口）压上来时纸条先让开、计时停住，弹窗关了再接着显示：不然纸条正好盖在事件的字上
-		var covered: bool = main != null and (main.modal.visible or main.after.on or main.knocks.busy() or main.sealed.mode != "")
+		var covered: bool = main != null and (main.modal.visible or main.after.on or main.knocks.busy() or main.keeps.busy() or main.sealed.mode != "")
 		# 让开的时候也别挡手：纸条这层（4）在弹窗（1）上面，透明了还接着吃点击，正好吞掉底下选项的第一下
 		_tip.mouse_filter = Control.MOUSE_FILTER_IGNORE if covered else Control.MOUSE_FILTER_STOP
 		if covered:
@@ -313,7 +313,7 @@ func _process(delta: float) -> void:
 		_last_turn = turn
 	# 进了新的一章（没和「长大了」并成一张的：6 岁、45 岁）
 	var ch := chapter_at(LifeTimeAge.age(turn))
-	if ch > 0 and ch != _seen_chapter and not main.fx.is_busy():
+	if ch > 0 and ch != _seen_chapter and not main.fx.is_busy() and not main.keeps.busy():
 		_seen_chapter = ch
 		_chapter_card(ch, "%d 岁" % LifeTimeAge.age(turn))
 	_follow_story(world, w)
@@ -413,7 +413,7 @@ static func _route(map: Dictionary, from: Vector2, scene_id: String, shut: Dicti
 # ---------- 第一次 ----------
 
 func _first_times(world, w: Dictionary) -> void:
-	if not _first_life or main.fx.is_busy() or main.knocks.busy():
+	if not _first_life or main.fx.is_busy() or main.knocks.busy() or main.keeps.busy():
 		return
 	if main.modal.visible:  # 头一道关口那句话在关口卡里头（gate_note）
 		return
@@ -581,7 +581,7 @@ func _draw_marks() -> void:
 	_go_rect = Rect2()
 	_main_rect = Rect2()
 	var world = main.world if main != null else null
-	if world == null or main.modal.visible or main.screen.visible or main.offline_preview or main.after.on or main.sealed.mode != "":
+	if world == null or main.modal.visible or main.screen.visible or main.offline_preview or main.after.on or main.sealed.mode != "" or main.keeps.busy() or main.knocks.busy():
 		return
 	var f := P.font()
 	var xf: Transform2D = world.get_canvas_transform()

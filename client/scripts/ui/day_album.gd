@@ -5,11 +5,13 @@ extends RefCounted
 ##   index.json：[{ f 文件名, ch 第几章, turn 第几个日子, worth 要紧几分, label 「11 岁 · 立秋」 }]
 
 const ROOT := "user://album"
-const PER := 3
+const PER := 3            ## 正过着的这一章先都留着：章末要摆几天出来挑（duet/keep_ui.gd），过完了再收成这么几张
+const MOST := 24          ## 一章最长也就这么多个日子
 const LIVES := 6
 const SIZE := Vector2i(800, 450)
 
 static var line := ""        ## 现在在哪条人生线里（main.gd 收到快照时写）
+static var held: Dictionary = {}  ## 「留一天」摆出来过的那些日子（turn → 是不是我留的那天）：不丢，走到最后要翻开对着看
 static var _tex: Dictionary = {}  ## 读过的相片。要攥在手里：画完之前放掉，画出来是一块白
 
 
@@ -62,13 +64,16 @@ static func over(all: Array) -> Array:
 	var chapters := {}
 	for p in all:
 		chapters.get_or_add(int(p.ch), []).append(p)
+	var now: int = chapters.keys().max() if not chapters.is_empty() else 0
 	for ch in chapters:
 		var mine: Array = chapters[ch]
 		mine.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.turn) < int(b.turn))
-		while mine.size() > PER:
+		while mine.size() > (MOST if ch == now else PER) and mine.any(func(p: Dictionary) -> bool: return not held.has(int(p.turn))):
 			var least := INF
 			var drop := 0
 			for i in mine.size():
+				if held.has(int(mine[i].turn)):
+					continue
 				var gap := 1000.0
 				if i > 0:
 					gap = minf(gap, float(mine[i].turn) - float(mine[i - 1].turn))

@@ -250,6 +250,8 @@ func _act(phase: String, page: String) -> void:
 			"scroll":
 				await _snap("%03d_scroll" % _shot_n)
 				await _press_text(["往下看"])
+			"keeps":
+				await _press_text(["往下看"])
 			"ending":
 				_ended += 1
 				await _snap("%03d_ending_%d" % [_shot_n, _ended])

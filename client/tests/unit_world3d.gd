@@ -364,6 +364,15 @@ func _initialize() -> void:
 	check(View.push_for(60.0, W, true, 0.0, 0.0) == View.PUSH_HAND, "牵着走不是双人景")
 	check(View.push_for(INF, W, false, 20.0, 0.0) == View.PUSH_REST and View.push_for(100.0, W, false, 20.0, 3.0) != View.PUSH_REST, "歇久了没退开，或者对门还动着就退开了")
 	check(View.still_for(5.0, 0.2, 0.02) == 5.0 and View.still_for(5.0, 0.5, 0.02) == 0.0 and View.still_for(1.0, 0.0, 0.5) == 1.5, "挪一小步镜头就退，或者走远了还不退")
+	# 人身后虚一层：平常走路虚；看风景的图、走到取景点跟前、站着看什么的时候背景要清楚
+	var park := {"id": "park", "floors": [760]}
+	check(Stage3D.back_soft(park, Vector2(1700, 760), ""), "平常走在公园里，身后没虚")
+	check(not Stage3D.back_soft(park, Vector2(1490, 760), ""), "站在取景点「湖边的栏杆」跟前，背景还虚着")
+	check(Stage3D.back_open(View.PUSH_REST) == 0.0 and Stage3D.back_open(1.0) == 0.0 and Stage3D.back_open(View.PUSH_WALK) == 1.0, "歇着看风景、刚到一个地方那一眼，背景还虚着")
+	check(not Stage3D.back_soft(park, Vector2(1700, 760), "gaze"), "人站着看风景，背景还虚着")
+	for id: String in Stage3D.SCENIC:
+		check(Stage3D.BUILDERS.has(id), "SCENIC 里写了一张没有的图：%s" % id)
+		check(not Stage3D.back_soft({"id": id, "floors": [760]}, Vector2(-9999, 760), ""), "看风景的图，背景虚着：%s" % id)
 	# 两个人都框住：隔开几步，两边的人外头还留着空；再远慢慢松开，中间不许跳
 	var was: float = View.push_for(0.0, W, false, 0.0, 0.0)
 	for g in range(5, 1200, 5):

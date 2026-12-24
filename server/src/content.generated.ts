@@ -73073,7 +73073,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "mirror",
   "stage": "middle",
   "seasons": [],
-  "weight": 12,
+  "weight": 30,
   "where": "hallway",
   "when": [
    390,
@@ -73082,7 +73082,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "hint": "楼道里有人捎来一把钥匙。",
   "requires": {
    "minAge": 33,
-   "maxAge": 42,
+   "maxAge": 57,
    "either": {
     "flags": [
      "saw_village"
@@ -111356,7 +111356,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "80b6e066632c",
+ "version": "c9d4d0855b1e",
  "drama": {
   "recall": {
    "letter": {

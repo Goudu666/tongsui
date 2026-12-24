@@ -131,8 +131,8 @@ function duetAfterEvent(s: LifeState, c: Content, pe: PendingEvent, entry: LogEn
   var d = duetOf(s);
   var info: any = entry.duet || (entry.duet = { outcome: entry.resonance ? "res" : "miss" });
   // 影子替选的：这句话先悬着，等本人回来接（两个人都是影子就算了，没人在场）。
-  // 要动手的事（tandem.ts）不欠：那一下是数出来的，回来没法补答
-  if (pe.shadow.length === 1 && !entry.tandem) {
+  // 要动手的事（tandem.ts、duo.ts 里整件事就是一场戏的）不欠：那一下是数出来的，回来没法补答
+  if (pe.shadow.length === 1 && !entry.tandem && !entry.duo) {
     var sr = pe.shadow[0], other = lifeOther(sr);
     // 整条换掉、不在原地 push / shift：真 Nakama 上存档是 Goja 宿主对象，原地改长短会留下空位（见 duetOwedOf）
     var grown = duetOwedOf(d, sr).concat([{

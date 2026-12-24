@@ -72,6 +72,8 @@ func slot_mine_text() -> String:
 
 
 func on_world(_data: Dictionary) -> void:
+	if m.sealed.mode != "":
+		return  # 正写着字、拆着信：日子停着等，别在这会儿催
 	var h := hold()
 	if h.is_empty() or str(h.get("role", "")) != str(m.my_role):
 		_said = ""

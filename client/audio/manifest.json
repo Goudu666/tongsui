@@ -2073,6 +2073,66 @@
    "peak": -4.0,
    "bytes": 16851
   },
+  "sfx/gate_beat.ogg": {
+   "seconds": 1.434,
+   "lufs": -15.6,
+   "peak": -4.0,
+   "bytes": 16680
+  },
+  "sfx/gate_glow.ogg": {
+   "seconds": 2.905,
+   "lufs": -14.2,
+   "peak": -4.0,
+   "bytes": 33262
+  },
+  "sfx/gate_gold.ogg": {
+   "seconds": 4.057,
+   "lufs": -20.2,
+   "peak": -4.0,
+   "bytes": 49634
+  },
+  "sfx/gate_hush.ogg": {
+   "seconds": 0.42,
+   "lufs": -14.3,
+   "peak": -4.0,
+   "bytes": 8129
+  },
+  "sfx/gate_open.ogg": {
+   "seconds": 3.33,
+   "lufs": -19.2,
+   "peak": -4.0,
+   "bytes": 45025
+  },
+  "sfx/gate_open_top.ogg": {
+   "seconds": 3.888,
+   "lufs": -17.1,
+   "peak": -4.0,
+   "bytes": 50828
+  },
+  "sfx/gate_open_yard.ogg": {
+   "seconds": 2.099,
+   "lufs": -17.2,
+   "peak": -4.0,
+   "bytes": 29948
+  },
+  "sfx/gate_push.ogg": {
+   "seconds": 1.445,
+   "lufs": -23.3,
+   "peak": -4.0,
+   "bytes": 26467
+  },
+  "sfx/gate_rush.ogg": {
+   "seconds": 0.6,
+   "lufs": -14.0,
+   "peak": -4.0,
+   "bytes": 9673
+  },
+  "sfx/gate_top.ogg": {
+   "seconds": 5.315,
+   "lufs": -17.5,
+   "peak": -4.0,
+   "bytes": 69104
+  },
   "sfx/miss.ogg": {
    "seconds": 2.029,
    "lufs": -12.9,

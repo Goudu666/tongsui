@@ -19,6 +19,7 @@ const P := preload("res://scripts/ui/palette.gd")
 const Money := preload("res://scripts/ui/money.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
 const Paper := preload("res://scripts/ui/paper.gd")
+const SealedPaper := preload("res://scripts/ui/sealed_paper.gd")
 const PageBack := preload("res://scripts/ui/page_back.gd")
 const LifeTime := preload("res://scripts/ui/life_time.gd")
 const Era := preload("res://scripts/ui/era.gd")
@@ -30,6 +31,7 @@ const HEIGHT := 880.0
 const LEFT := 420.0        ## 卷首（标题）占的宽度，第一站之前
 const STEP := 340.0        ## 相邻两站之间的距离
 const TAIL := 900.0        ## 卷尾（结局、题词）占的宽度
+const TAIL_SLIP := 640.0   ## 再往右：小时候封着、老了才拆的那几行字，一栏两张（docs/SEALED.md）
 const TAIL_ART := 340.0    ## 卷尾右边再贴一张画（最后一章的河边）占的宽度
 const MID := 440.0         ## 两条线中间那条看不见的轴
 const SEP_START := 30.0    ## 还没过第一关：两扇对着的门
@@ -90,6 +92,7 @@ static func build(life: Dictionary, content: Dictionary) -> Dictionary:
 	var homes: Array = []  # 家里添了样东西（kind "home"，content/home.yaml）：纸的下沿掐一道小记号
 	var promises: Array = []  # 拉过的钩（kind "promise"，服务器 promise.ts）：{ id, made 拉钩那天, turn 了结那天（还开着是 -1）, state, title, note }
 	var counts := {"days": 0, "together": 0, "same": 0, "apart": 0, "memories": _list(life.get("memories")).size()}
+	var slips: Array = []  # 拆开过的那几行字（kind "sealed"，服务器 sealed.ts）
 	var last := 0
 	for e in _list(life.get("log")):
 		var turn := int(e.get("turn", 0))
@@ -128,6 +131,10 @@ static func build(life: Dictionary, content: Dictionary) -> Dictionary:
 							promises[k].state = "kept" if str(pi.get("state", "")) == "kept" else "missed"
 							promises[k].note = str(e.get("text", ""))
 							break
+			"sealed":
+				var sl := _dict(e.get("sealed"))
+				if str(sl.get("from", "")) in ROLES and str(sl.get("text", "")) != "":
+					slips.append({"k": str(sl.get("k", "box")), "from": str(sl.from), "text": str(sl.text), "wrote": int(sl.get("wrote", 8)), "opened": int(e.get("age", 0)), "past": sl.get("past") == true})
 			"day":
 				counts.days += 1
 				last = maxi(last, turn)
@@ -190,7 +197,7 @@ static func build(life: Dictionary, content: Dictionary) -> Dictionary:
 				var nm := str(_dict(_dict(life.get("persons")).get(r)).get("name", P.ROLE_NAME[r]))
 				lives[r] = {"title": str(it.title), "text": name_in(str(it.text), nm)}
 	var close := float(life.get("bond", {}).get("close", 0.0)) if life.get("bond") is Dictionary else 0.0
-	return {"last": last, "close": close, "stations": stations, "stitches": stitches, "memories": memories, "deaths": deaths, "pair": pair, "lives": lives, "counts": counts, "eras": eras, "homes": homes, "promises": promises, "born": _born(life, content), "life": {"life": int(life.get("life", 1))}}
+	return {"last": last, "close": close, "stations": stations, "stitches": stitches, "memories": memories, "deaths": deaths, "pair": pair, "lives": lives, "counts": counts, "eras": eras, "homes": homes, "promises": promises, "slips": slips, "born": _born(life, content), "life": {"life": int(life.get("life", 1))}}
 
 
 ## 内容里的 {name}（后头习惯空一格）换成名字：名字末尾是字母数字才留那一格（server/src/sim.ts 的 nameIn）
@@ -260,8 +267,9 @@ func setup(life: Dictionary, content: Dictionary, p_names: Dictionary) -> void:
 	# 卷尾：最后一个人走的那一年，或者最后一个日子
 	var end_turn := float(model.last) + 1.0
 	_anchors.append({"turn": maxf(end_turn, float(_anchors[-1].turn) + 1.0), "x": x + STEP})
-	custom_minimum_size = Vector2(x + STEP + TAIL + (TAIL_ART if _art(7) != null else 0.0), HEIGHT)
+	custom_minimum_size = Vector2(x + STEP + TAIL + _art_width() + ceilf(model.slips.size() / 2.0) * TAIL_SLIP, HEIGHT)
 	size = custom_minimum_size
+	_lay_slips(true)
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS  # 相片缩得小，不带 mipmap 就全是麻点
 	_arrange(content)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -299,6 +307,7 @@ const MAX_TEXTURE := 4096
 
 ## 把整张长卷存成一张图（不只是屏幕上露出来的那一段）。要在场景树里调用。
 ## 卷比 MAX_TEXTURE 宽就按比例缩着画；拿不回图、写不进去都老实返回错误
+## with_words：封着的那几行字印不印上去。不印就画成折着的
 func save_png(path: String) -> Error:
 	var full := custom_minimum_size
 	if full.x < 1.0 or full.y < 1.0 or not is_inside_tree():
@@ -318,6 +327,7 @@ func save_png(path: String) -> Error:
 	copy._pics = _pics
 	copy.custom_minimum_size = full
 	copy.size = full
+	copy._lay_slips(with_words)
 	vp.add_child(copy)
 	add_child(vp)
 	# 等两帧让它画完。不等 RenderingServer.frame_post_draw：没有显卡的环境里那个信号不来，会一直等下去
@@ -1044,7 +1054,7 @@ func _draw_ends(f: Font) -> void:
 ## 卷尾：两个人的结局、各自的一生、题词。回放时一段一段印（tail_at）
 func _draw_tail(f: Font) -> void:
 	var x := float(_anchors[-1].x) + 110.0
-	if not _seen(x, TAIL + TAIL_ART + 420.0):
+	if not _seen(x, TAIL + TAIL_ART + ceilf(model.slips.size() / 2.0) * TAIL_SLIP + 420.0):
 		return
 	var width := TAIL - 190.0
 	var y := 150.0
@@ -1079,6 +1089,42 @@ func _draw_tail(f: Font) -> void:
 	if art != null:
 		var aa := _tail_alpha("art")
 		_photo(art, Rect2(x + width + 60.0, 110.0, 290.0, 400.0), "河边", aa, 0.02, lerpf(1.1, 1.0, aa))
+	for i in _slips.size():
+		var sa := _tail_alpha("art")
+		var it: Dictionary = model.slips[i]
+		_slips[i].modulate.a = sa
+		var mid := _slips[i].position + _slips[i].size / 2.0
+		var said := "%s%s，%s岁写，%s岁拆" % ["上一世的" if bool(it.past) else "", str(names.get(str(it.from), "")), SealedPaper.years(int(it.wrote)), SealedPaper.years(int(it.opened))]
+		_text(f, mid + Vector2(0, SealedPaper.H * SLIP_K / 2.0 + 32.0), said, 24, Color(P.INK_MID, sa))
+
+
+const SLIP_K := 0.55
+var with_words := false    ## 存图的时候把那几行字也印上（ending_pages.gd 那颗钮说了算）
+var _slips: Array[Control] = []
+
+
+func _art_width() -> float:
+	return TAIL_ART if _art(7) != null else 0.0
+
+
+## 卷尾最右边：两个人小时候写的那几行，一栏两张
+func _lay_slips(words: bool) -> void:
+	for c in _slips:
+		c.queue_free()
+	_slips.clear()
+	var left := float(_anchors[-1].x) + 110.0 + TAIL - 190.0 + _art_width() + 40.0
+	for i in model.slips.size():
+		var it: Dictionary = model.slips[i]
+		var s := SealedPaper.new(str(it.k), str(it.from), str(names.get("mei" if str(it.from) == "qing" else "qing", "")))
+		s.old = 1.0
+		s.text = str(it.text)
+		s.fold = 0.0 if words else 1.0
+		s.scale = Vector2(SLIP_K, SLIP_K)
+		s.rotation = -0.012 if i % 2 == 0 else 0.014
+		var mid := Vector2(left + (floorf(i / 2.0) + 0.5) * TAIL_SLIP - 20.0, 210.0 + (i % 2) * 300.0)
+		s.position = mid - s.size / 2.0
+		add_child(s)
+		_slips.append(s)
 
 
 ## 第几章的画（res://art/keyart/ch{N}.jpg；没有就是 null，卷照常画）。

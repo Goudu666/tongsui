@@ -63,6 +63,7 @@ for (const [who, rows] of Object.entries(sides)) {
   const off = rows.filter((r) => r.k === "press" && r.off);
   if (off.length) bad.push([false, `${who}：按钮在屏幕外头 ${off.length} 回：${[...new Set(off.map((r) => r.text))].slice(0, 5).join(" ／ ")}`]);
   for (const r of rows.filter((r) => r.k === "stuck")) bad.push([false, `${who}：卡死 ${key(r).slice(0, 600)}`]);
+  for (const r of rows.filter((r) => r.k === "leak")) bad.push([false, `${who}：${r.text}`]);
   const said = {};
   for (const r of rows.filter((r) => r.k === "failed")) said[r.text] = (said[r.text] || 0) + 1;
   for (const [t, n] of Object.entries(said)) note.push(`${who} 看到「${t}」${n} 回`);

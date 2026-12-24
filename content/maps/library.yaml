@@ -26,6 +26,10 @@ npcs:
     at: 1510
     slots: [ am, pm, evening ]
     lines:
+      rich:
+        - 您家捐的那柜子书，头一本给您留着呢。
+      poor:
+        - 闭馆了也不赶你，写完再走，灯我留着。
       childhood:
         - 手洗了没有？翻书别蘸唾沫。
         - 轻点儿走，地板响。

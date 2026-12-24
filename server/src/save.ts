@@ -212,6 +212,7 @@ function lifeRepair(s: LifeState, c: Content): string[] {
   promiseRepair(s, c, notes); // 拉过的钩（promise.ts）记着内容里的 id
   focusRepair(s, c, notes); // 心思（focus.ts）记着内容里的 id
   habitRepair(s, c, notes); // 养成的习惯（habit.ts）也记着内容里的 id
+  sealedRepair(s, c, notes); // 封着的字（sealed.ts）记着是哪一种纸
 
   if (s.contentVersion !== c.version) {
     if (notes.length === 0 && s.contentVersion) notes.push("内容 " + s.contentVersion + " → " + c.version + "，存档不用改");

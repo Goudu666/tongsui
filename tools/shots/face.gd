@@ -196,10 +196,12 @@ func _roll(birth := false) -> void:
 	main.life = {"phase": "roll", "turn": 0}
 	var fams: Array = main.content.families
 	var tals: Array = main.content.talents
+	var poor: Dictionary = fams.filter(func(f: Dictionary) -> bool: return int(f.tier) == 0)[0]
+	var rich: Dictionary = fams.filter(func(f: Dictionary) -> bool: return int(f.tier) == 4)[0]
 	main.names = {"qing": "小满", "mei": "阿蘅"}
 	main.life = {"phase": "roll", "turn": 0, "cohort": {"id": "c60", "name": "六十年代", "note": "粮本和户口本夹在一块儿，全楼就一台电视。"}, "rolls": {
-		"qing": {"familyId": fams[0].id, "talentId": tals[0].id, "stats": {"body": 6, "mind": 8, "charm": 4, "luck": 7}, "confirmed": false, "rerollsLeft": 2},
-		"mei": {"familyId": fams[1].id, "talentId": tals[1].id, "stats": {"body": 5, "mind": 5, "charm": 9, "luck": 3}, "confirmed": true, "rerollsLeft": 0}}}
+		"qing": {"familyId": poor.id, "talentId": tals[0].id, "stats": {"body": 6, "mind": 8, "charm": 4, "luck": 7}, "confirmed": false, "rerollsLeft": 2},
+		"mei": {"familyId": rich.id, "talentId": tals[1].id, "stats": {"body": 5, "mind": 5, "charm": 9, "luck": 3}, "confirmed": true, "rerollsLeft": 0}}}
 	main.life.rolls.qing["home"] = {"tier": 0, "rank": "末等", "name": "赤贫", "place": "大杂院", "map": "yard", "line": "一间小房住一家人，下雨天拿盆接水。"}
 	main.life.rolls.mei["home"] = {"tier": 4, "rank": "头等", "name": "富贵", "place": "小洋楼", "map": "villa", "line": "三层小楼带花园，做饭的阿姨先叫你吃。"}
 	main.roll.show_roll()
@@ -210,12 +212,15 @@ func _roll(birth := false) -> void:
 		await _wait(0.4)
 	var page: Variant = main.roll.birth  # 上一回那张已经放掉了，不能写死类型
 	if birth:
-		for at in [1.2, 3.4, 8.0]:  # 棋子还在跳、我落稳了、两个人都定了
-			page.set_process(false)
-			page._t = at
-			page.queue_redraw()
+		# 按住往里推，一段一段出：两扇门、金光从门缝里炸出来、门开了、「富贵」、两家并排
+		page.set_process(false)
+		var want := {"door": 1.2, "gold": 11.2, "open": 12.2, "rich": 15.6, "both": 20.5}
+		for id in want:
+			while page._t < want[id]:
+				page._me(page._t > 0.8)
+				page.advance(1.0 / 30.0)
 			await _wait(0.2)
-			await _snap("birth_%d" % roundi(at))
+			await _snap("birth_" + id)
 	if is_instance_valid(page):
 		page.queue_free()
 	await _wait(1.0)

@@ -360,7 +360,8 @@ func _process(delta: float) -> void:
 		if _turn >= until:
 			_finish(true, "过到第 %d 天" % _turn)
 			return
-		_do_world()
+		if not m.focus.auto():  # 照着心思过的时候人不用动
+			_do_world()
 
 
 func _do_page(btns: Array) -> void:
@@ -465,8 +466,18 @@ func _do_card(btns: Array) -> void:
 		return
 	if btns.is_empty() or _now() - _card_at < think * rng.randf_range(0.6, 1.4):
 		return
-	var b: Button = btns[rng.randi_range(0, btns.size() - 1)]
 	_card_sig = ""
+	# 票和纸条是自己画的（BaseButton），上头那张单子里没有：说说 TA 每回都说；心思带着 --auto 才定，不带就一直自己走
+	var drawn: Node = m.modal_body.get_node_or_null("Words")
+	if drawn == null and _has("auto"):
+		drawn = m.modal_body.get_node_or_null(m.focus.BOX)
+	var slips: Array = drawn.find_children("*", "BaseButton", true, false).filter(func(n): return not n is Button) if drawn != null else []
+	if not slips.is_empty():
+		var one: BaseButton = slips[rng.randi_range(0, slips.size() - 1)]
+		_say("press", {"text": one.accessibility_name, "off": false, "why": "", "page": m._page_id})
+		one.pressed.emit()
+		return
+	var b: Button = btns[rng.randi_range(0, btns.size() - 1)]
 	_press(b)
 
 

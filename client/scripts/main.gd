@@ -20,6 +20,7 @@ const FocusUi := preload("res://scripts/ui/focus_ui.gd")
 const AfterMe := preload("res://scripts/ui/after_me.gd")
 const KnockUi := preload("res://scripts/duet/knock_ui.gd")
 const KeepUi := preload("res://scripts/duet/keep_ui.gd")
+const NatureUi := preload("res://scripts/duet/nature_ui.gd")
 const DramaUi := preload("res://scripts/ui/drama_ui.gd")
 const CineUi := preload("res://scripts/ui/cine_ui.gd")
 const Hud := preload("res://scripts/ui/hud.gd")
@@ -37,6 +38,7 @@ const Near := preload("res://scripts/ui/near.gd")
 const ContentStore := preload("res://scripts/net/content_store.gd")
 const DuetUI := preload("res://scripts/duet/duet_ui.gd")
 const AsideUI := preload("res://scripts/duet/aside_ui.gd")
+const WalkUI := preload("res://scripts/duet/walk_ui.gd")
 const DuoUI := preload("res://scripts/duet/duo_ui.gd")
 const TandemUI := preload("res://scripts/duet/tandem_ui.gd")
 const WaitUI := preload("res://scripts/duet/wait_ui.gd")
@@ -84,6 +86,7 @@ var hud: Hud
 var gestures: GestureTray
 var photo_call: PhotoCall  ## 合影：叫 TA 一起、点头、底片到了洗一张（ui/photo_call.gd）
 var promises: PromiseUi  ## 拉钩：纸带底下的小签和那几张卡（ui/promise_ui.gd）
+var natures: NatureUi  ## 性子：说说 TA 是个什么样的人，翻开跟真选过的比（duet/nature_ui.gd，docs/NATURE.md）
 var keeps: KeepUi  ## 留一天：一章过完各留一天，走到最后翻开（duet/keep_ui.gd，docs/KEEP.md）
 var cinema: CineUi ## 剧情镜头（ui/cine_ui.gd，world3d/director3d.gd）：大事过后切几个镜头
 var knocks: KnockUi  ## 敲三下：按钮、定暗号、最后一回（duet/knock_ui.gd，docs/KNOCK.md）
@@ -158,6 +161,7 @@ var life: Dictionary = {}
 var last_world: Dictionary = {}
 var offline_preview := false
 var duet: DuetUI  ## 「接话」的界面：搭上了 / 回话（见 docs/DUET.md）
+var walk: WalkUI  ## 两个人一起走：按住 TA 就牵上，点 TA 的牌子就去找 TA（见 docs/DUET.md 第九节）
 var aside: AsideUI  ## 插一手：TA 一个人碰上的事，这边看得见、能指一项（见 docs/DUET.md 第八节）
 var duo: DuoUI  ## 双人戏：满屏的一场，两个人四只手（见 docs/DUET.md 第七节）
 var tandem: TandemUI  ## 「一二三」的界面：一人一头、数到三、等（见 docs/DUET.md 第六节）
@@ -335,6 +339,8 @@ func _build_layers() -> void:
 	hud.add_child(after)
 	aside = AsideUI.new(self)
 	hud.add_child(aside)
+	walk = WalkUI.new(self)   # 排在心思后头：点地面这一下先问它（牵着的时候点地面是换我领路）
+	hud.add_child(walk)
 	goal_panel = GoalPanel.new()
 	goal_panel.visible = false
 	goal_panel.pressed.connect(info.show_goal_detail)
@@ -510,6 +516,8 @@ func _build_layers() -> void:
 	ui.add_child(knocks)
 	keeps = KeepUi.new(self)
 	ui.add_child(keeps)
+	natures = NatureUi.new(self)
+	add_child(natures)
 	toast_label = Kit.label(toast, "", 34, P.INK, HORIZONTAL_ALIGNMENT_CENTER)
 
 	# 断线提示：左下角一条（顶上是 HUD，右下是行动按钮）
@@ -1108,10 +1116,12 @@ func _make_net() -> void:
 		net.tandem_beat.connect(tandem.on_beat)
 		net.duo_beat.connect(duo.on_msg)
 		net.aside_beat.connect(aside.on_beat)
+		net.walk_beat.connect(walk.on_beat)
 		net.emote_received.connect(gestures.receive)
 		net.photo_film.connect(photo_call.on_film)
 		net.knock_heard.connect(knocks.on_knock)
 		net.keep_changed.connect(keeps.on_keep)
+		net.nature_changed.connect(natures.on_nature)
 
 
 ## 菜单里的「回大厅」：离开这条人生线（存档在服务器上，影子替你过着），回到挑人生线的那一页
@@ -1194,6 +1204,7 @@ func _on_snapshot(data: Dictionary) -> void:
 	var entries: Array = life.log if life.get("log") is Array else []
 	_puppet_recent = entries.filter(func(e): return e is Dictionary and e.get("puppet") is Dictionary).slice(-2)
 	keeps.on_life(life)
+	natures.on_life(life)
 	_partner_online = bool(data.online[_other()])
 	solo_line = data.get("solo") == true
 	legacy.on_protocols(data.get("protocols"))
@@ -1360,9 +1371,11 @@ func _leave_world() -> void:
 	habits.reset()
 	knocks.reset()
 	keeps.reset()
+	natures.reset()
 	sealed.reset()
 	focus.reset()
 	aside.reset()
+	walk.reset()
 	after.reset()
 	_gone = ""
 	hud.partner = {}
@@ -1571,6 +1584,8 @@ func _refresh_partner() -> void:
 	elif other.action_label != "":
 		big = other.action_label
 		small = ("和你搭伴 · " if other.together else "") + where
+	if walk.on():
+		small = "和你牵着手 · " + where
 	if decided:
 		small = "定了 · " + small
 	var color := P.role_color(_other())
@@ -1592,7 +1607,7 @@ func _refresh_partner() -> void:
 		their_name = "还不认识"
 		big = "有个同岁的人"
 		small = "住" + Near.place_of(content, abode, _other())
-	hud.partner = {"name": their_name, "color": color, "online": online, "big": big, "small": small}
+	hud.partner = {"name": their_name, "color": color, "online": online, "big": big, "small": small, "go": walk.word()}
 	# 走出画面了：沿着「屏幕中心 → TA」这条线，贴到边上
 	var said := "" if _say.is_empty() or modal.visible or Time.get_ticks_msec() > int(_say.get("until", 0)) else str(_say.get("text", ""))
 	if elsewhere:
@@ -1700,6 +1715,7 @@ func _on_world_state(data: Dictionary) -> void:
 	lifts.on_world(data)
 	habits.on_world(data)
 	knocks.on_world(data)
+	walk.on_world(data)
 	focus.on_world(data)
 	if world != null:
 		world.apply_world(data)
@@ -1925,7 +1941,8 @@ func _on_log_entries(data: Dictionary) -> void:
 		elif echo:
 			duet.show_echo(e)
 		elif kind == "day":
-			_show_day(e)
+			if not focus.skim.take_day(e):  # 剪着过的那天不弹收工页，相片落在旁边（ui/skim_ui.gd）
+				_show_day(e)
 		elif kind == "era":
 			# 年代大事：「年代 · 标题」。在河畔里就排进年代卡（等关口揭晓、收工小结关了才弹，_pump_era），不在就一行字带过
 			if world != null and not offline_preview:

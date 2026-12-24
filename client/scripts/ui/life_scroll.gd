@@ -15,6 +15,7 @@ extends Control
 ## 纸自己决定哪些东西已经印上去、刚印上去的那一下怎么弹。平时 pen 是负数，整张都印好了，和回放无关。
 
 const KnockMark := preload("res://scripts/duet/knock_mark.gd")
+const NatureUi := preload("res://scripts/duet/nature_ui.gd")
 const Near := preload("res://scripts/ui/near.gd")
 const P := preload("res://scripts/ui/palette.gd")
 const Money := preload("res://scripts/ui/money.gd")
@@ -133,6 +134,13 @@ static func build(life: Dictionary, content: Dictionary) -> Dictionary:
 							promises[k].state = "kept" if str(pi.get("state", "")) == "kept" else "missed"
 							promises[k].note = str(e.get("text", ""))
 							break
+			"nature":
+				# 互相说过对方是个什么样的人（服务器 nature.ts）：各掐一道，写 TA 说我的那个词
+				var na := _dict(e.get("nature"))
+				for r in ROLES:
+					var said := NatureUi.word(content, str(na.get("mei" if r == "qing" else "qing", "")))
+					if not said.is_empty():
+						homes.append({"turn": turn, "role": r, "name": str(said.name)})
 			"knock":
 				var kn := _dict(e.get("knock"))
 				if KnockMark.gaps_of(kn).size() == 2:

@@ -21,8 +21,8 @@ var PAL_NAMES: { [R in Role]: string } = { qing: "小满", mei: "阿蘅" };
 var PAL_USER_PREFIX = "pal:";
 var PAL_SLOT_IDS = ["morning", "am", "pm", "evening", "night"];
 
-/** look：对门正看着我眼前这件事（插一手，aside.ts） */
-interface PalMate { here: boolean; call: string | null; look?: boolean }
+/** look：对门正看着我眼前这件事（插一手，aside.ts）；hand：两个人正牵着（room_walk.ts） */
+interface PalMate { here: boolean; call: string | null; look?: boolean; hand?: boolean }
 
 interface PalState {
   role: Role;
@@ -527,6 +527,11 @@ function palFocus(pal: PalState, s: LifeState, c: Content, far: (x: number, y: n
   }
   var purse = Math.max(0, p.money);
   var free = palMenu(s, c, role, function (act) { return !act.duty && !act.sleep && !act.quick && !act.buys && !act.puppet && (!act.learns || f.kind === "craft") && -act.money <= purse * (act.learns ? 1 : AUTO_SPEND); });
+  // 牵着手呢：先在两个人都做得了的里头挑，只要里头有对得上心思的
+  if (pal.mate && pal.mate.hand) {
+    var two = free.filter(function (x) { return !x.act.kid && !x.act.learns && palBoth(s, c, you, x); });
+    if (two.length && (f.kind === "you" || f.kind === "free" || two.some(function (x) { return focusServes(f, x.act); }))) free = two;
+  }
   // 对门在做的事：对得上我的心思、跟着 TA 过的、谁心里搁着的，一定过去；别的碰运气
   var partner = s.persons![you].alive ? w.actors[you] : null;
   var yours = partner ? palYourThing(pal, s, c) : null;
@@ -1114,12 +1119,12 @@ function palThink(pal: PalState, s: LifeState | null, c: Content, tickRate: numb
   }
   if (!pal.plan) pal.plan = palDecide(pal, s, c);
   var plan = pal.plan;
-  if (plan.why === "wait") { pal.plan = null; pal.wait = Math.round(TICK); return out; } // 等对门先动（palFocus）
+  if (plan.why === "wait") { pal.plan = null; pal.wait = Math.round(pal.ask && pal.ask.left > 0 ? tickRate : TICK); return out; } // 等对门先动、等你答「过去吗」（palFocus）：等你答的那几秒不快进
   if (plan.find) {
     // 约你：同一层上先走到你跟前再开口；不在一层、你走开了追不上，就隔着说（牌子上看得见）
     var ya = w.actors[you];
     var near = palRules(c).invite.near;
-    plan.findLeft = (plan.findLeft === undefined ? Math.round(7 * tickRate) : plan.findLeft) - 1;
+    plan.findLeft = (plan.findLeft === undefined ? Math.round(7 * TICK) : plan.findLeft) - 1;
     if (ya && ya.y === a.y && Math.abs(ya.x - a.x) > near && plan.findLeft > 0 && !youReady) {
       var gx = ya.x + (a.x > ya.x ? near - 20 : 20 - near);
       var st0 = palPace(gx - a.x) / tickRate;

@@ -35,7 +35,7 @@
 | [CAREER.md](CAREER.md) | `sim.ts`（路线和关口）、`shift.ts` | 职业：入了行以后往上走的两级台阶；上班日怎么上（照常、加班、请半天假） |
 | [SKILLS.md](SKILLS.md) | `skill.ts` | 本事：成年以后一样一样学到手的东西 |
 | [FAMILY.md](FAMILY.md) | `family.ts` | 成家和下一代 |
-| [DUET.md](DUET.md) | `duet.ts`、`pull.ts` | 两个人之间：接话、回话、关口上拉一把 |
+| [DUET.md](DUET.md) | `duet.ts`、`pull.ts`、`duo.ts`、`aside.ts`、`room_walk.ts` | 两个人之间：接话、回话、关口上拉一把 |
 | [KNOCK.md](KNOCK.md) | `knock.ts`、`room_knock.ts` | 敲三下：两个人自己编的一段暗号，从产房敲到最后 |
 | [KEEP.md](KEEP.md) | `keep.ts`、`room_keep.ts` | 留一天：一章过完两个人各留一天，只告诉是不是同一天，走到最后翻开对着看 |
 | [BIRTH.md](BIRTH.md) | `birth.ts` | 投胎定家境：五等人家各住各的，在公共地方碰面，认识了才上得了门 |
@@ -43,6 +43,7 @@
 | [DRAMA.md](DRAMA.md) | `drama.ts`、`last.ts` | 重场戏：主线最重的几件事怎么一句一句演，小时候埋的话老了怎么收回来；先走的那个人的傍晚和早上 |
 | [WANTS.md](WANTS.md) | `arc.ts`、`secret.ts` | 一辈子的线和没告诉 TA 的事：跨几十年、隔着两个人的剧情怎么接上，瞒着的事对方看见多少 |
 | [HABIT.md](HABIT.md) | `habit.ts` | 习惯：属性过一道坎挑一个，跟一辈子，养得越久越灵 |
+| [NATURE.md](NATURE.md) | `nature.ts` | 性子：每回选什么都算数，十岁、二十四岁、五十岁互相说说对方是个什么样的人，翻开跟真选过的比 |
 | [FOCUS.md](FOCUS.md) | `focus.ts` | 心思：过一道关定一回这几年图什么，日子照着它自己过，碰上事才停 |
 | [PROMISE.md](PROMISE.md) | `promise.ts` | 拉钩：每个阶段和对门拉一回钩，到了岁数兑不兑得上都记进长卷 |
 | [SEALED.md](SEALED.md) | `sealed.ts` | 封着的一行字：小时候两个人真写的，老了才拆 |

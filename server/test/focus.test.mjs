@@ -222,6 +222,60 @@ function pair(age = 8) {
   assert.equal(r.loop(), true);
 }
 
+// ---------- 6b. 剪接（skim.ts）：小时候没有要紧事的日子快快过去 ----------
+{
+  const day = (age, more = 1) => { const s = lifeAt(age); s.turn += more; G("worldStartDay")(s, C); s.world.fate = { mirror: null, qing: null, mei: null }; delete s.world.trip; return s; };
+  const skims = (s) => G("skimDay")(s, C);
+  assert.equal(skims(day(7)), true, "七岁的平常日子剪着过");
+  assert.equal(skims(day(6, 0)), false, "一段的头一天慢慢过");
+  assert.equal(skims(day(9, -1)), false, "一段的最后一天也慢慢过：收工页后头要问留哪天");
+  assert.equal(skims(day(C.focus.skim)), false, "大了一个日子顶半年往上，不剪");
+  const gate = day(7);
+  gate.world.fate.milestone = "m_x";
+  assert.equal(skims(gate), false, "过关口的日子不剪");
+  gate.world.done.push("m_x");
+  assert.equal(skims(gate), true, "关口过完了，剩下的半天照剪");
+  const beat = day(7);
+  const story = C.story.events.find((e) => e.kind === "mirror");
+  beat.world.fate.mirror = story.id;
+  assert.equal(skims(beat), false, "有主线的日子不剪");
+  const out = day(7);
+  out.world.trip = { qing: "river" };
+  assert.equal(skims(out), false, "出了门的日子不剪");
+  const one = day(7);
+  one.persons.mei.alive = false;
+  assert.equal(skims(one), false, "只剩一个人的日子不剪");
+
+  // 房间里：两个人都照着过才剪；同一天，剪着过的快一半不止，做的事一件不少
+  const live = (skim) => {
+    birth = 97;
+    const was = C.focus.skim;
+    C.focus.skim = skim;
+    const { r, qa, ma, world, loop } = pair(7);
+    r.life().turn++;
+    G("worldStartDay")(r.life(), C);
+    loop([r.msg(qa, OP.FOCUS, { id: "body" }), r.msg(ma, OP.FOCUS, { id: "you" })]);
+    loop(); loop();
+    const said = world(qa).skim;
+    const turn = r.life().turn;
+    let n = 0;
+    while (r.life().turn === turn && n++ < 400 * TICK) loop();
+    const e = r.to(qa, OP.LOG).flatMap((m) => m.data.entries || []).filter((x) => x.kind === "day").pop();
+    C.focus.skim = was;
+    return { said, secs: n / TICK, mins: e.spent.qing.reduce((a, x) => a + x.t - x.f, 0), r, qa, ma, loop };
+  };
+  const slow = live(0), fast = live(12);
+  assert.equal(slow.said, false);
+  assert.equal(fast.said, true, "客户端知道今天剪着过");
+  assert.ok(fast.secs < slow.secs * 0.6, `剪着过 ${fast.secs} 秒，照常 ${slow.secs} 秒`);
+  assert.ok(fast.mins >= slow.mins * 0.8, `正经事没少做：${fast.mins} 对 ${slow.mins} 分钟`);
+  const { r, qa } = fast;
+  if (G("roomSkims")(r.state, r.life())) {
+    r.loop([r.msg(qa, OP.FOCUS, { mine: true })]);
+    assert.equal(G("roomSkims")(r.state, r.life()), false, "有一个人想自己走：照常的快慢");
+  }
+}
+
 // ---------- 7. 岔口：TA 在做别的事，问一声 ----------
 {
   const s = lifeAt(9);
@@ -249,20 +303,21 @@ function pair(age = 8) {
   const { r, qa, ma, world, loop } = pair();
   r.life().bond.close = 100;
   loop([r.msg(qa, OP.FOCUS, { id: "study" }), r.msg(ma, OP.FOCUS, { id: "body" })]);
-  let sought = 0, met = 0, last = null, shown = false;
+  let sought = 0, met = 0, last = null, shown = false, told = 0, held = 0;
   for (let day = 0; day < 6; day++) {
     const turn = r.life().turn;
     r.life().bond.close = 100;
     for (let n = 0; r.life().turn === turn && n < 400 * TICK; n++) {
       loop();
       const seek = G("roomSeek")(r.state);
-      if (seek && (!last || seek.n !== last.n)) { sought++; last = seek; shown = false; }
+      if (seek && (!last || seek.n !== last.n)) { sought++; last = seek; shown = false; held = 0; }
       if (!seek || shown) continue;
+      assert.ok(++held <= 3, "叫人的那一声送到了两边"); // 一叫就碰上了的（两个人本来挨着）来不及发，不算
       const heard = world(ma).focus.mei.seek; // WORLD 一秒五回，晚一两跳才到
-      if (heard && heard.n === seek.n) { shown = true; assert.deepEqual(J(heard), J(world(qa).focus.qing.seek), "两边都看得见是谁来叫谁"); }
+      if (heard && heard.n === seek.n) { shown = true; told++; assert.deepEqual(J(heard), J(world(qa).focus.qing.seek), "两边都看得见是谁来叫谁"); }
     }
   }
-  assert.ok(shown, "叫人的那一声送到了两边");
+  assert.ok(told >= 5, "叫人的那一声送到了两边：" + told);
   met = r.life().log.filter((e) => e.kind === "together").length;
   assert.ok(sought >= 4 && met >= 4, `六天里去找了 ${sought} 回，搭伴 ${met} 回`);
   assert.ok(sought <= 6 * 2 * F.seek.perDay, "一天就那么几回");

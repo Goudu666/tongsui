@@ -18620,7 +18620,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "effects": {
      "self": {
       "energy": -10,
-      "mood": 5
+      "mood": 8
      },
      "other": {},
      "bond": {},
@@ -73088,7 +73088,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "mirror",
   "stage": "old",
   "seasons": [],
-  "weight": 6,
+  "weight": 20,
   "where": "hallway",
   "when": [
    900,
@@ -115578,7 +115578,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "5514fd9bdca1",
+ "version": "d0210653add6",
  "drama": {
   "recall": {
    "letter": {
@@ -139587,6 +139587,42 @@ var CONTENT: Content = {
     }
    ]
   },
+  "walk": {
+   "folks": {
+    "childhood": [
+     "慢点儿跑，后头那个跟不上了。",
+     "两个人就剩两只手闲着，冰棍怎么拿？",
+     "手拉手，过马路也别松开。",
+     "又是你们俩。谁的作业写完了？",
+     "跑什么？前头又没有发糖的。"
+    ],
+    "teen": [
+     "还牵着呢？你们班主任刚打这儿过去。",
+     "看见我脸红什么，我又不告诉你们妈。",
+     "这条路就这么长，你们俩能走一个钟头。",
+     "书包都歪到后背去了，光顾着说话。"
+    ],
+    "young": [
+     "走路看道，别光看人。",
+     "路这么宽，你们俩非得踩一块砖。",
+     "有人牵着，手套都省了一副。",
+     "刚才喊你们俩三声，一个都没听见。"
+    ],
+    "middle": [
+     "这岁数还牵着。我们家那位过马路都不等我。",
+     "买把葱还得两个人来？",
+     "年轻的都没你们俩黏糊。",
+     "慢慢走，楼又不会跑。"
+    ],
+    "old": [
+     "你们俩，到底是谁搀着谁呢？",
+     "不着急，我给你们看着车。",
+     "从前你们俩打这儿跑过去，一阵风似的。",
+     "走了一辈子的路，还没走够？",
+     "慢点儿好，慢点儿能多走会儿。"
+    ]
+   }
+  },
   "aside": {
    "bond": {
     "heed": {
@@ -140170,6 +140206,49 @@ var CONTENT: Content = {
    "intro": {
     "title": "后半夜",
     "text": "里头刚睡安稳，两个人出来，坐在走廊的长椅上。灯隔一盏亮一盏，开水房还有热水。"
+   }
+  },
+  "stairs": {
+   "outs": {
+    "one": {
+     "text": "一口气下来的。到了门口才松开手，{a}的袖子上攥出一把褶子。",
+     "memory": "袖子上的褶子",
+     "bond": {
+      "sync": 3,
+      "close": 1
+     },
+     "flags": []
+    },
+    "rest": {
+     "text": "歇了{n}回才到楼下。{b}说起从前的事，{a}说记得，其实记岔了。",
+     "memory": "缓台上那一会儿",
+     "bond": {
+      "sync": 1,
+      "close": 3
+     },
+     "flags": []
+    },
+    "fast": {
+     "text": "{a}走着走着就快了，一回头，{b}还在上头。又上去接。",
+     "memory": "回头那两级",
+     "bond": {
+      "close": 3
+     },
+     "flags": []
+    },
+    "wall": {
+     "text": "{b}说不用扶，摸着墙自己下。最后几级，手还是搭上来了。",
+     "memory": "最后几级",
+     "bond": {
+      "sync": 1,
+      "close": 2
+     },
+     "flags": []
+    }
+   },
+   "intro": {
+    "title": "下楼",
+    "text": "早上是一块儿出的门。三层楼梯，灯一会儿一灭。"
    }
   }
  },
@@ -156608,6 +156687,10 @@ var CONTENT: Content = {
       "close": 0
      },
      "flags": []
+    },
+    "duo": {
+     "scene": "stairs",
+     "alone": false
     }
    },
    {
@@ -156987,6 +157070,10 @@ var CONTENT: Content = {
       "close": 0
      },
      "flags": []
+    },
+    "duo": {
+     "scene": "stairs",
+     "alone": false
     }
    },
    {
@@ -161746,6 +161833,7 @@ var CONTENT: Content = {
    "chance": 0.2,
    "close": 0.4
   },
+  "skim": 12,
   "list": [
    {
     "id": "study",
@@ -161933,6 +162021,62 @@ var CONTENT: Content = {
     ],
     "low": 0,
     "on": "今天去哪儿，出了门才知道。"
+   }
+  ]
+ },
+ "nature": {
+  "ages": [
+   10,
+   24,
+   50
+  ],
+  "least": 6,
+  "right": {
+   "close": 3,
+   "sync": 3
+  },
+  "list": [
+   {
+    "id": "adventure",
+    "name": "胆子大",
+    "line": "门锁着，就去找窗户",
+    "could": "能闯一闯的时候",
+    "did": "闯了"
+   },
+   {
+    "id": "gentle",
+    "name": "心软",
+    "line": "自己的事放一放，先顾别人",
+    "could": "能心软的时候",
+    "did": "软了"
+   },
+   {
+    "id": "responsible",
+    "name": "肯扛事",
+    "line": "出了事，先往自己身上揽",
+    "could": "有事要扛的时候",
+    "did": "扛了"
+   },
+   {
+    "id": "patient",
+    "name": "沉得住气",
+    "line": "天大的事，也一步一步来",
+    "could": "急也没用的时候",
+    "did": "沉住了气"
+   },
+   {
+    "id": "competitive",
+    "name": "不服输",
+    "line": "要做，就做得比别人好",
+    "could": "能争一争的时候",
+    "did": "争了"
+   },
+   {
+    "id": "solitude",
+    "name": "爱一个人待着",
+    "line": "自己跟自己，也有很多话",
+    "could": "能一个人待着的时候",
+    "did": "一个人待着了"
    }
   ]
  },

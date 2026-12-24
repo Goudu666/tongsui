@@ -268,6 +268,7 @@ const AHEAD_NEAR := 0.05   ## 两个人在一起时少留一点
 const AHEAD_HOLD := 0.45   ## 新方向走满这么久才算数
 const AHEAD_EASE := 1.5    ## 挪得多快
 const AHEAD_PAIR := 360.0  ## 对门离这么近算在一起
+const AHEAD_CATCH := 0.85  ## 镜头的平滑会落在人后头一截，走起来正好把余量抵光：补回来这几成
 var _ahead := 0.0
 var _ahead_dir := 0.0
 var _ahead_t := 0.0
@@ -576,7 +577,7 @@ func _process(delta: float) -> void:
 				other.net_target = buf.sample(render_t)
 	var seen := eye()
 	_look_ahead(delta, seen)
-	camera.position.x = seen.position.x + _ahead
+	camera.position.x = seen.position.x + _ahead + seen.going * AHEAD_CATCH / camera.position_smoothing_speed
 	if not _taking_photo:
 		_follow_floor(delta)
 	_enter_scene(scene_at(seen.position.y))

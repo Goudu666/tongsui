@@ -26,6 +26,7 @@ varying vec3 hair_k;
 varying vec3 round_n;     // 整颗头当一个球的法线：远了用它，一束束的沟不再各自发亮发暗
 varying vec3 round_t;     // 那颗球上从头顶往下走的方向：天使环照它走，一圈是连着的
 varying float hair_lock;  // 这一束的号，-0.5..0.5
+varying float hair_edge;   // 这一束自己的面朝镜头几成：亮边要它也侧着才算
 varying float hair_far; // 离远了几成：一根根的深浅、偏移都收掉，只留大块和一圈高光，不然缩小以后全是白噪点
 
 void vertex() {
@@ -92,6 +93,7 @@ void fragment() {
 	if (!FRONT_FACING) {
 		NORMAL = -NORMAL; // 背面也按朝外算，片子两面一个样
 	}
+	hair_edge = max(dot(NORMAL, VIEW), 0.0);
 	// 法线传递（normal transfer）：明暗照整颗头那个球算，一束束自己的鼓只留四成。各算各的，亮块就碎成一格一格
 	NORMAL = normalize(mix(NORMAL, normalize(round_n), mix(0.62, 1.0, away)));
 	SPECULAR = 0.0;
@@ -115,7 +117,11 @@ float strand_spec(vec3 T, vec3 H, float power) {
 void light() {
 	float back = backlit(LIGHT_IS_DIRECTIONAL, LIGHT, VIEW_MATRIX[2].xyz);
 	// 逆光的亮边：一窄条，跟着一束束的鼓断开。照整颗球算、又宽，黑头发会亮出一大块，像染了一片黄
-	SPECULAR_LIGHT += edge_glow(LIGHT_COLOR / PI, NORMAL, VIEW, LIGHT, ATTENUATION, back, 0.05) * mix(0.55, 0.9, hair_k.z);
+	// 远了 NORMAL 就是那颗球的，垂在两边的一整片都算侧着：要这一束自己的面也侧过去才亮，再封个顶、带上发色，不然像戴了个白头盔
+	vec3 edge = LIGHT_COLOR / PI * back;
+	edge *= min(1.0, 0.62 / max(dot(edge, vec3(0.30, 0.55, 0.15)), 0.001));
+	edge *= mix(vec3(1.0), ALBEDO / max(max(ALBEDO.r, max(ALBEDO.g, ALBEDO.b)), 0.02), 0.45);
+	SPECULAR_LIGHT += edge_glow(edge, NORMAL, VIEW, LIGHT, ATTENUATION, 1.0, 0.0) * (1.0 - smoothstep(0.30, 0.62, hair_edge)) * mix(0.55, 0.9, hair_k.z);
 	vec3 lc = LIGHT_COLOR / PI * (1.0 - back);
 	float ndl = dot(NORMAL, LIGHT);
 	float att = ATTENUATION * mix(0.28, 1.0, smoothstep(0.2, 0.4, SPECULAR_AMOUNT)); // 夜里给脸补的那盏（stage3d.gd 的 fill，高光 0.2）头发只吃三成，不然黑头发照成灰的

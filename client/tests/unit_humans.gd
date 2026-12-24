@@ -1,6 +1,7 @@
 extends SceneTree
 ## 第二套和第三套人物（docs/HUMANS.md、docs/CHARACTERS_ANIME.md）：默认就用，`-- --figures=old` 切回旧的；五个岁数都读得进来，头发、衣服、骨头都对得上，动一动不出错。
 const Figure := preload("res://scripts/world3d/figure3d.gd")
+const Pack := preload("res://scripts/world3d/person_pack.gd")
 var bad := 0
 
 
@@ -14,6 +15,8 @@ func _build(role: String, stage: String, more := {}) -> Node3D:
 	var f: Node3D = Figure.new()
 	root.add_child(f)
 	f.build(role, stage, more)
+	# 动作的起点平时按对象编号取：测试里多建一个对象就换一处，童年阿蘅 97 处里有 2 处正赶上小动作、头多探两毫米。钉住
+	f._seed = 0.1 + float(role.length()) * 1.3 + float(stage.length()) * 0.7
 	f.set_process(false)
 	return f
 
@@ -29,6 +32,44 @@ func _parts(f: Node3D) -> Dictionary:
 func _ahead(f: Node3D) -> float:
 	var sh: Vector3 = (f._rel(f.j.sh_l).origin + f._rel(f.j.sh_r).origin) * 0.5
 	return (f._rel(f.j.head) * Vector3(0, 0.05, 0)).z - sh.z
+
+
+## 眼睛透过刘海（shaders/3d/anime_over.gdshaderinc）：头发自己记号、皮肤和眼白和衣服盖掉，睁眼透、闭眼和笑眯了不透。
+## 反过来让眼白记号是不行的：不透明的东西由近到远画，头发先挡住，一个号都记不上（12-24 才发现从来没透过）
+func _through(f: Node3D, parts: Dictionary, who: String) -> void:
+	for k: String in ["head", "skin", "white", "cloth"]:
+		_need("compare_always, 1;" in (parts[k].material_override as ShaderMaterial).shader.code, "%s 的 %s 没把头发记的号盖掉" % [who, k])
+	_need("compare_always, 7;" in (parts.hair.material_override as ShaderMaterial).shader.code, who + " 的头发没记号")
+	for k: String in ["white", "iris"]:
+		var over := (parts[k].material_override as ShaderMaterial).next_pass as ShaderMaterial
+		_need("compare_equal, 7;" in over.shader.code, "%s 的 %s 不照头发的号透" % [who, k])
+		for c: Array in [[{}, 0.0, 0.0, 0.1], [{}, 1.0, 0.8, 1.0], [{"happy": 1.0, "smile": 1.0}, 0.0, 0.8, 1.0]]:
+			f.muscles.step(5.0, c[0], Vector2.ZERO, c[1])
+			var v := float(over.get_shader_parameter("shut"))
+			_need(v >= c[2] and v <= c[3], "%s 的 %s，眼睛闭了 %.2f，该在 %.1f 到 %.1f" % [who, k, v, c[2], c[3]])
+	f.muscles.step(5.0, {}, Vector2.ZERO, 0.0)
+
+
+## 省面的那几级，没有哪一片一头在左手一头在右手
+func _hands(id: String) -> void:
+	var s: Node = (load("res://art3d/humans/%s.glb" % id) as PackedScene).instantiate()
+	var pack: Dictionary = s.find_child("skin", true, false).get_meta(Pack.KEY)
+	s.free()
+	for which: String in ["near", "far"]:
+		if not pack.has(which):
+			continue
+		var m := Pack.open(pack, which)
+		var v: PackedVector3Array = m.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var wide := 2 if v.size() <= 65536 else 4
+		for l: Dictionary in RenderingServer.mesh_get_surface(m.get_rid(), 0).get("lods", []):
+			var idx: PackedByteArray = l.index_data
+			var torn := 0
+			for t in range(0, idx.size() - wide * 3 + 1, wide * 3):
+				var x := [0.0, 0.0, 0.0]
+				for q in 3:
+					x[q] = v[idx.decode_u16(t + q * 2) if wide == 2 else idx.decode_u32(t + q * 4)].x
+				torn += int(x.max() - x.min() > 0.25)
+			_need(torn == 0, "%s 的皮肤（%s）省到 %d 面时有 %d 片横跨两只手；模型是旧脚本导的就删掉 .godot/imported 重导" % [id, which, idx.size() / wide / 3, torn])
 
 
 func _initialize() -> void:
@@ -56,6 +97,8 @@ func _initialize() -> void:
 			for k: String in ["mouthGrin", "mouthHe", "browInnerUp"]:
 				_need(not f.find_children("*", "MeshInstance3D", true, false).filter(func(mi: MeshInstance3D) -> bool: return mi.find_blend_shape_by_name(k) >= 0).is_empty(), "%s %s 没有 %s" % [role, stage, k])
 			_need(parts.head.find_blend_shape_by_name("eyeBlinkLeft") >= 0, "%s %s 不会眨眼" % [role, stage])
+			_through(f, parts, "%s %s" % [role, stage])
+			_hands("%s_%s" % [role, stage])
 			for i in 30:
 				f.animate(0.05)
 			_need(f.height > (1.0 if stage == "childhood" else 1.4), "%s %s 的身高不对" % [role, stage])

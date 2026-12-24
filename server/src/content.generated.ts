@@ -115284,10 +115284,68 @@ var CONTENT_EVENTS_5: Content["events"] = [
    "scene": "rain",
    "alone": true
   }
+ },
+ {
+  "id": "u_stairs",
+  "kind": "mirror",
+  "stage": "old",
+  "seasons": [],
+  "weight": 1,
+  "where": null,
+  "when": [
+   540,
+   1080
+  ],
+  "hint": null,
+  "requires": {
+   "minAge": 68,
+   "maxAge": 84,
+   "notFlags": [
+    "p_estranged"
+   ]
+  },
+  "title": "下楼",
+  "text": "外头太阳好，说好下去坐坐。三层楼梯，灯一会儿一灭。",
+  "options": [
+   {
+    "id": "on",
+    "text": "两个人一块儿",
+    "tags": [],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "off",
+    "text": "没弄成",
+    "tags": [],
+    "effects": {
+     "self": {},
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {},
+  "dissonance": {
+   "text": "",
+   "bond": {},
+   "flags": []
+  },
+  "duo": {
+   "scene": "stairs",
+   "alone": true
+  }
  }
 ];
 var CONTENT: Content = {
- "version": "97ef376f453b",
+ "version": "c355f386d4d2",
  "drama": {
   "recall": {
    "letter": {
@@ -138622,6 +138680,45 @@ var CONTENT: Content = {
    "intro": {
     "title": "后半夜",
     "text": "里头刚睡安稳，两个人出来，坐在走廊的长椅上。灯隔一盏亮一盏，开水房还有热水。"
+   }
+  },
+  "stairs": {
+   "outs": {
+    "one": {
+     "text": "一口气下来的。到了门口才松开手，{a}的袖子上攥出一把褶子。",
+     "memory": "袖子上的褶子",
+     "bond": {
+      "sync": 3,
+      "close": 1
+     },
+     "flags": []
+    },
+    "rest": {
+     "text": "歇了{n}回才到楼下。{b}说起从前的事，{a}说记得，其实记岔了。",
+     "memory": "缓台上那一会儿",
+     "bond": {
+      "sync": 1,
+      "close": 3
+     },
+     "flags": []
+    },
+    "fast": {
+     "text": "{a}走着走着就快了，一回头，{b}还在上头。又上去接。",
+     "memory": "回头那两级",
+     "bond": {
+      "close": 3
+     },
+     "flags": []
+    },
+    "wall": {
+     "text": "{b}说不用扶，摸着墙自己下。最后几级，手还是搭上来了。",
+     "memory": "最后几级",
+     "bond": {
+      "sync": 1,
+      "close": 2
+     },
+     "flags": []
+    }
    }
   }
  },

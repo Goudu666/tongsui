@@ -13,6 +13,7 @@ extends CanvasLayer
 ## 哪张图有 3D：BUILDERS（每张图都有，一张一个 *3d.gd，都从 set3d.gd 派生；12-22 起的新图从 place3d.gd 派生）。
 
 const Figure := preload("res://scripts/world3d/figure3d.gd")
+const Note3D := preload("res://scripts/world3d/note3d.gd")
 const Contacts := preload("res://scripts/world3d/contacts3d.gd")
 const Umbrella := preload("res://scripts/world3d/shared_umbrella.gd")
 const Kit := preload("res://scripts/world3d/kit3d.gd")
@@ -23,6 +24,7 @@ const Look := preload("res://scripts/world3d/look3d.gd")
 const Mood := preload("res://scripts/world3d/mood3d.gd")
 const Cine := preload("res://scripts/world3d/cine3d.gd")
 const Traces := preload("res://scripts/world3d/traces3d.gd")
+const Weld := preload("res://scripts/world3d/weld3d.gd")
 
 ## 每张图的搭法脚本用到再读（builder()）：所有图的脚本一起解析太慢，标题页一张也用不上
 const BUILDERS := {
@@ -84,6 +86,7 @@ static var _builders := {}
 const DIST := 6.5    ## 相机离人走的那条线多远（米）
 const BACK := Vector2(3.5, 1.05)   ## stand_back 退到头：远几米、高几米（不退的话车占满半屏，轮子被画面底边切掉）
 const LIFT := 0.5    ## 相机比取景框中心高多少（米）：看得见地面的进深
+const WHOLE_MID := 1.545  ## 整幅的时候，画面正中离地多高（米；world_view 的 VIEW_3D 一半减去 FOOT_ROOM_3D）
 const NEAR := 0.5
 const FIG_SCALE := 1.3  ## 人比房子放大一点（微缩模型里人偶总是偏大，脸才看得清；2D 精灵放大 1.5）  改了要同步 actor.gd 的 BODY_3D_K（头顶的字）
 ## 总开关：关掉就全走 2D（单测、性能探针、对比截图用）
@@ -100,6 +103,7 @@ const TUNE := 2             ## 画质怎么分级改过就加一：以前量出�
 ## 画质一级一级怎么降：[少画多少像素, 减面阈值放大几倍, 影子贴图几成]。先省像素，人站得近，减面留到后头
 const RUNGS := [[1.0, 1.0, 1.0], [0.85, 1.0, 1.0], [0.72, 1.3, 0.5], [0.6, 1.6, 0.5]]
 const Pace := preload("res://scripts/world3d/pace3d.gd")
+const Vistas := preload("res://scripts/world3d/vistas.gd")
 const Heat := preload("res://scripts/world3d/heat3d.gd")
 ## 菜单里每选一次画面就加一：该从头再量一回（set_mode 是静态的，碰不到舞台上的计数）
 static var _watch_gen := 0
@@ -135,6 +139,7 @@ const KEEP_SETS := 3            ## 最多留几张搭好的图（楼下、楼里
 var scene_id := ""
 var ground_y := 760.0           ## 这张图最下一层地面（世界 y）
 var figures: Dictionary = {}    ## role -> Figure
+var notes: Dictionary = {}      ## role -> 我贴在 TA 背上那张的笔画（duet/back_ui.gd）；TA 的手机上永远是空的
 var stand_back := 0.0          ## 车、墙从镜头跟前过（ride3d.gd）：镜头退几步给它让地方，0 不退、1 退到头
 var riding: Dictionary = {}     ## 正坐在车里、正钻胡同的（ui/lift_ui.gd）：人先不画
 var folk_figs: Dictionary = {}  ## 街坊、路人的 2D 节点 -> Figure
@@ -507,7 +512,9 @@ func show_scene(sc: Dictionary) -> void:
 			if set3d.has_method("boughs"):
 				set3d.boughs(id)
 			set3d.harden()
+			Weld.weld(set3d, set3d._hard)
 			_sets[id] = set3d
+			_prime_lamps()
 			# 刚搭了一张新图（头一回编它的 shader、建阴影图），这几秒不算：出生在楼里，一开局下楼正撞上测速窗口，
 			# 搭街那几帧几百毫秒就能把平均拉过线、退回 2D 还记进设置
 			pace.restart()
@@ -539,6 +546,24 @@ func show_scene(sc: Dictionary) -> void:
 	if world != null:
 		_sync_camera()
 		_sync_actors(0.0)
+
+
+## 引擎给「身上照着灯」和「没照着灯」的同一样材质各编一份着色器，用到才编：白天进的街，天一黑几十盏灯一起亮，正玩着就卡一下。
+## 刚搭好的头三帧挂一盏罩得住全场、暗得看不见的灯，趁着换图的工夫把有灯的那份也编了
+func _prime_lamps() -> void:
+	var l := OmniLight3D.new()
+	l.omni_range = 80.0
+	l.light_energy = 0.0001
+	l.shadow_enabled = false
+	l.position = Vector3(cam.position.x, 2.0, 2.0)
+	root3d.add_child(l)
+	if not is_inside_tree():
+		l.queue_free()
+		return
+	for i in 3:
+		await get_tree().process_frame
+	if is_instance_valid(l):
+		l.queue_free()
 
 
 ## 地方记得他们（traces3d.gd）：照手上这份人生，把两个人一起做过的事留下的痕迹摆到现在这张图上。账没变就不动
@@ -587,6 +612,8 @@ func _clear() -> void:
 
 
 func _free_folks() -> void:
+	_seat_of.clear()
+	_up.clear()
 	for f in folk_figs.values():
 		f.queue_free()
 	folk_figs.clear()
@@ -850,6 +877,9 @@ func _apply_time() -> void:
 		set3d.set_beams(sun.light_color, clear * lerpf(1.0, 0.45, elev), clear * smoothstep(930.0, 1080.0, minute), _lamp_on)
 	if set3d != null and set3d.has_method("air"):  # 自己有一套天光的图（山顶、河灯）：最后由它改
 		set3d.air(self)
+	_sun_skin = Look.sun_skin(sun.light_color, env.ambient_light_color, key, minute, night)
+	for f in figures.values() + folk_figs.values():
+		f.sunlit(_sun_skin)
 	veil_col = (pal[0] as Color).lerp(pal[4], 0.45).lerp((pal[3] as Color).lerp(Color.WHITE, 0.45), night)
 	veil_on = 0.12 if age == "childhood" else 0.27 + 0.13 * night   # 小孩的衣服亮，后头垫亮了反而糊在一起；夜里墙黑，大人的深色裤子要多垫一点
 	if post != null:
@@ -914,13 +944,19 @@ func _apply_lamps() -> void:
 		light.light_energy = on * float(light.get_meta("energy", 1.6))
 
 
-## 平时那台镜头站在哪（eye）、画面正中是哪一点（at，Z = 0 的面上）。剧情镜头还镜头的时候也要问它
+## 平时那台镜头站在哪（eye）、画面正中是哪一点（at，Z = 0 的面上）。剧情镜头还镜头的时候也要问它。
+## 推近是人往前走，不是拧变焦：取景框小几成，相机就近几成，张角不变。人大了，远处的楼和天在画面里还是原来那么大，只裁掉贴着人的那一圈
 func usual_eye() -> Dictionary:
 	var center: Vector2 = (world.camera as Camera2D).get_screen_center_position()
 	var at := to3d(center)
 	var own: Dictionary = set3d.eye if set3d != null and "eye" in set3d else {}
-	return {"at": at, "eye": at + Vector3(cine.side + float(own.get("side", 0.0)), LIFT + cine.lift + float(own.get("lift", 0.0)) + BACK.y * stand_back,
-		DIST + cine.dist + float(own.get("dist", 0.0)) + BACK.x * stand_back)}
+	var off := Vector3(cine.side + float(own.get("side", 0.0)), LIFT + cine.lift + float(own.get("lift", 0.0)), DIST + cine.dist + float(own.get("dist", 0.0)))
+	return {"at": at, "eye": at + off / closeness() + Vector3(0.0, BACK.y, BACK.x) * stand_back}
+
+
+## 镜头比整幅近几倍（world_view 的 _push）
+func closeness() -> float:
+	return world.closeness() if world != null and world.has_method("closeness") else 1.0
 
 
 ## 一盏灯离画面当中多远（楼里上下两层都有灯，高低也算）
@@ -934,7 +970,10 @@ func _sync_camera() -> void:
 		set3d.show_boughs(lens == null)
 	if lens != null:
 		lens.aim(cam)
+		vp.mesh_lod_threshold = lod_px()
 		return
+	# 手机上镜头推近了也还用整幅时的那一级：平常走路近一倍半，照像素算人和景一屏就多出五六万面，放大了比看不出差别；推拉的时候也不会一级一级地跳
+	vp.mesh_lod_threshold = lod_px() * (closeness() if phone() else 1.0)
 	if cam.projection != Camera3D.PROJECTION_FRUSTUM:  # 刚从别人手里接回来
 		cam.projection = Camera3D.PROJECTION_FRUSTUM
 		cam.near = NEAR
@@ -948,6 +987,8 @@ func _sync_camera() -> void:
 	var off: Vector3 = from.eye - from.at
 	cam.position = from.eye
 	cam.rotation = Vector3.ZERO
+	if set3d != null and set3d.has_method("ride_boughs"):
+		set3d.ride_boughs(from.eye, Vector3(from.eye.x, WHOLE_MID + LIFT, DIST), closeness())
 	cam.size = view.y / 100.0 * NEAR / off.z
 	cam.frustum_offset = Vector2(-off.x, -off.y) * NEAR / off.z
 	# 移轴对准自己站的那一层（楼里两层：在楼顶就对楼顶）
@@ -1011,8 +1052,12 @@ func _sync_actors(delta: float) -> void:
 			f.scale = Vector3.ONE * FIG_SCALE
 			f.build(r, a.stage, {"season": clothes_season(r)})
 			figures[r] = f
+			f.sunlit(_sun_skin)
 		f.visible = a.visible and not riding.has(r)
-		_glide(r, a, f, delta)
+		if (cast.get(r, {}) as Dictionary).has("walk"):
+			f.position = f.follow(cast[r].at, delta, true)    # 戏里走过来的（director3d.gd 挪 at）：脚步照真走了多少迈
+		else:
+			_glide(r, a, f, delta)
 		f.heading = INF
 		f.face_to = 0 if a.face_to == 0 else (1 if a.face_to == 2 else -1)
 		var lp: String = a._loop
@@ -1035,6 +1080,10 @@ func _sync_actors(delta: float) -> void:
 			f.rotation.y = float(part.get("turn", 0.0))
 			f.visible = not part.get("gone", false)
 			f.calm = part.get("calm", false)
+			f.chat = move_toward(f.chat, 1.0 if part.get("chat", false) else 0.0, delta * 3.0)
+		f.resting = _rests(r, a, f, delta, lp == "" and not posed and part.is_empty())
+		if f.resting:
+			lp = "gaze"
 		if f.loop != lp:
 			f.loop_t = 0.0
 		f.loop = lp
@@ -1055,8 +1104,9 @@ func _sync_actors(delta: float) -> void:
 		f.tired = clampf((32.0 - float(a.needs.get("energy", 60.0))) / 26.0, 0.0, 1.0)
 		_take_seat(r, a, f, delta)
 		if part.has("at"):
-			f.walking = false
-			f.position = part.at
+			if not part.has("walk"):
+				f.walking = false
+				f.position = part.at
 			f.place = {}
 			var mate: Dictionary = cast.get("mei" if r == "qing" else "qing", {})
 			var two: bool = mate.has("at") and not mate.get("gone", false)
@@ -1074,6 +1124,7 @@ func _sync_actors(delta: float) -> void:
 					if absf(dx) > 12.0 and absf(dx) < 280.0:
 						look_p = clampf(dx / 90.0, -1.0, 1.0) * (1.0 - clampf((absf(dx) - 140.0) / 160.0, 0.0, 0.6))
 		f.look_partner = look_p
+		Note3D.sync(f, notes.get(r, []))
 		if lp == "pass":
 			f.pass_phase = a._pass_phase()
 	var q: Node3D = figures.get("qing")
@@ -1098,10 +1149,104 @@ func _sync_actors(delta: float) -> void:
 		for r: String in figures:
 			figures[r].calm = false
 			figures[r].posed = false
+			figures[r].chat = 0.0
 	_was_cast = not cast.is_empty()
 	_sync_ball()
 	_sync_umbrella(delta)
 	_sync_veil()
+	_sync_back(delta)
+
+
+## 人身后虚一层（back_lens.gdshader，浅景深、明暗归拢）：后景糊成大块，人和脚底下的地不动。
+## 镜头越近越虚，和真镜头一样；退到整幅（刚到一个地方那一眼、歇久了看风景）就全清楚。别人接管镜头（拍照、剧情）时歇着，他们有自己的虚实。
+## 游戏得经得起逛风景截图：海边、河边和四处新风景（SCENIC）、走到取景点跟前（vistas.gd）、人站着看什么（gaze）的时候收掉，背景全清楚。
+## 多读一次画面、多铺一屏，所以手机上少取几个点，画质降到最后两级就不要了。拍图、量画面要关掉它：命令行加 --no-back-lens
+const BACK_LENS := preload("res://shaders/3d/back_lens.gdshader")
+const TONE := preload("res://shaders/3d/figure_tone.gdshader")
+const TONE_AT := [0.9, 0.6, 0.4]       ## 量人身上哪几处有多深：头、上身、大腿根（人高的几成）。再往下，走路时两腿分开，取到的是后头的墙
+const BACK_AT := 0.6                   ## 立在人后头多远（米）
+const BACK_PX := Vector2(3.6, 5.2)     ## 虚的圆半径（1080 高的像素）：镜头近到 BACK_RUN 倍、BACK_NEAR 倍的时候
+const BACK_GATHER := 0.35
+const BACK_APART := 0.35               ## 照衣服深浅，背后往反的方向让多少
+const BACK_RUN := 1.3
+const BACK_NEAR := 1.84                ## 小孩那么近
+const BACK_FADE := 1.2                 ## 收掉、回来各走几秒
+const SCENIC := ["seaside", "river", "greatwall", "lantern", "snowtown", "blossom"]
+static var back_lens := not "--no-back-lens" in OS.get_cmdline_user_args()
+var _back: MeshInstance3D
+var _tone_vp: SubViewport
+var _tone_n := 0                       ## 量了几帧：头几帧当场换，后头慢慢跟
+var _back_k := -1.0                    ## 这会儿开几成（-1 还没开过：头一帧不渐变）
+
+func _sync_back(delta: float) -> void:
+	var f: Node3D = figures.get(world.my_role)
+	if _back == null:
+		_back = MeshInstance3D.new()
+		var quad := QuadMesh.new()
+		quad.size = Vector2(400, 200)
+		_back.mesh = quad
+		_back.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var m := ShaderMaterial.new()
+		m.shader = BACK_LENS
+		m.render_priority = -7   # 紧跟在描边（-8）后头：身后的线盖掉，光柱、热气、玻璃、招牌字还在它上面
+		m.set_shader_parameter("gather", BACK_GATHER)
+		_tone_vp = SubViewport.new()
+		_tone_vp.size = Vector2i(3, 2)
+		_tone_vp.disable_3d = true
+		_tone_vp.use_hdr_2d = true   # 每帧只盖上去一点点，八位的颜色存不下，会停在半路
+		_tone_vp.render_target_clear_mode = SubViewport.CLEAR_MODE_NEVER
+		var dab := ColorRect.new()
+		dab.size = Vector2(3, 2)
+		var dm := ShaderMaterial.new()
+		dm.shader = TONE
+		dm.set_shader_parameter("soft", soft_vp.get_texture())
+		dab.material = dm
+		_tone_vp.add_child(dab)
+		add_child(_tone_vp)
+		m.set_shader_parameter("tones", _tone_vp.get_texture())
+		m.set_shader_parameter("taps", 6 if phone() else 10)
+		m.set_shader_parameter("soft", soft_vp.get_texture())
+		_back.material_override = m
+		root3d.add_child(_back)
+	var me = world.me() if world.has_method("me") else null
+	var want := 1.0 if me != null and back_soft(world.scene, me.position, me.loop_name()) else 0.0
+	_back_k = want if _back_k < 0.0 or Cine.steady else move_toward(_back_k, want, delta / BACK_FADE)
+	var on := smoothstep(0.0, 1.0, _back_k) * back_open(closeness())
+	_back.visible = back_lens and f != null and f.visible and lens == null and rung < 2 and on > 0.0
+	_tone_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS if _back.visible else SubViewport.UPDATE_DISABLED
+	if not _back.visible:
+		_tone_n = 0
+		return
+	_back.position = Vector3(_between() / 100.0, f.position.y, f.position.z - BACK_AT)
+	var m := _back.material_override as ShaderMaterial
+	m.set_shader_parameter("px", clampf(remap(closeness(), BACK_RUN, BACK_NEAR, BACK_PX.x, BACK_PX.y), BACK_PX.x, BACK_PX.y))
+	m.set_shader_parameter("on", on)
+	var who: Array[Vector4] = []
+	var at := PackedVector2Array()
+	var size := Vector2(vp.size)
+	for r: String in ["qing", "mei"]:
+		var g: Node3D = figures.get(r)
+		var tall := (1.15 if age == "childhood" else 1.7) * FIG_SCALE
+		var there := g != null and g.visible
+		who.append(Vector4(g.position.x, g.position.y + tall * 0.6, g.position.z, tall * 0.6) if there else Vector4.ZERO)
+		for y: float in TONE_AT:
+			at.append(cam.unproject_position(g.position + Vector3(0.0, tall * y, 0.0)) / size if there else Vector2(0.5, 0.5))
+	m.set_shader_parameter("who", who)
+	m.set_shader_parameter("apart", BACK_APART)
+	var tm := (_tone_vp.get_child(0) as ColorRect).material as ShaderMaterial
+	tm.set_shader_parameter("at", at)
+	tm.set_shader_parameter("keep", 1.0 if _tone_n < 4 else 1.0 - exp(-delta / 0.9))
+	_tone_n += 1
+
+
+## 照镜头远近开几成：退到 1.17 倍以内（world_view 的 PUSH_REST 是 1.15）全收掉，跑着的那么近就开足
+static func back_open(near: float) -> float:
+	return smoothstep(1.17, BACK_RUN, near)
+
+
+## 身后该不该虚：看风景的地方、看风景的时候不虚
+static func back_soft(sc: Dictionary, pos: Vector2, doing: String) -> bool:
+	return not str(sc.id) in SCENIC and doing != "gaze" and Vistas.at(sc, pos).is_empty()
 
 
 ## 人背后垫一层薄气（veil.gdshader，空气透视）：人和背后的墙差不多深浅的时候，边认得出来。
@@ -1111,6 +1256,7 @@ const VEIL_BACK := 0.55                ## 立在人后头多远（米）
 const VEIL_SIZE := Vector2(9.0, 2.6)   ## 宽几米，高是大人身高的几倍
 var _veil: MeshInstance3D
 var veil_col := Color.WHITE
+var _sun_skin: Array = Look.FACE_NIGHT    ## 太阳那份光照在皮肤上收几成，亮面、暗面各一份（look3d.gd 的 sun_skin）
 var veil_on := 0.0
 
 func _sync_veil() -> void:
@@ -1180,7 +1326,7 @@ func _duet(q: Node3D, m: Node3D, near: bool, delta: float) -> void:
 	if not pose.is_empty():
 		_hold_duet(q, m, near, delta)
 		return
-	var free := near and absf(q.position.y - m.position.y) < 0.1
+	var free := near and cast.is_empty() and absf(q.position.y - m.position.y) < 0.1     # 演着重场戏，两个人别自己闹起来
 	for f: Node3D in [q, m]:
 		free = free and f.visible and f.loop == "" and f.emote == "" and not f.asleep and not f.umbrella and f.umbrella_side == 0
 	for r: String in ["qing", "mei"]:
@@ -1230,6 +1376,11 @@ func _hold_duet(q: Node3D, m: Node3D, near: bool, delta: float) -> void:
 		f.duet_n = 0          # 谁先动手、猜拳谁赢定死：合影时两台机器洗出来才是同一张
 
 
+## 这一出两个人站多远（米）
+func duet_gap(name: String) -> float:
+	return Duo.gap(name, figures.qing.stage) * (figures.qing.height + figures.mei.height) * 0.5 * FIG_SCALE
+
+
 func _duet_gap(q: Node3D, m: Node3D) -> float:
 	return Duo.gap(_duet_name, q.stage) * (q.height + m.height) * 0.5 * FIG_SCALE
 
@@ -1246,6 +1397,40 @@ func _glide(r: String, a: Node2D, f: Node3D, delta: float) -> void:
 
 ## 做事时把人从走路那条线领到家具跟前（contacts3d 的表）：迈几步走过去，坐下；事做完了再走回来。
 ## 2D 那边的站位不动，只挪 3D 小人，所以联机、存档、名字牌都不受影响
+## 歇脚：没事做、站了 REST_AFTER 秒，跟前有长椅、栏杆就自己过去坐下、倚着；一动、一招手、一开口就起来。只是看着的样子，不算在做事。
+const REST_AFTER := 6.0
+var _idle_for := {}      ## 谁站了多久
+var _seat_of := {}       ## 谁歇在哪（Contacts.rest 给的），坐下就不换了，TA 走了我也接着坐
+var _up := {}            ## 从长椅上站起来招手的：就站在椅子跟前，不必先走回路上
+func _resting(r: String) -> bool:
+	return _seat_of.has(r)
+
+
+func _rests(r: String, a: Node2D, f: Node3D, delta: float, free: bool) -> bool:
+	if a.walking or a._loop != "":
+		_up.erase(r)
+	free = free and a.visible and not a.walking and not a.asleep and a._emote == "" and a.face_to == 0 and not bool(world.get("paired"))
+	free = free and (_ask == "" or _ask_left <= 0.0)      # 点了名要抱一下、敲三下：起来
+	free = free and absf(f.position.y) < 0.2 and not f.umbrella and f.umbrella_side == 0 and (not weather in ["rain", "snow"] or scene_id in INDOOR_SETS)
+	if not free:
+		if _seat_of.erase(r) and a._emote != "":
+			_up[r] = (_off.get(r, Vector3.ZERO) as Vector3) + Vector3(0.0, 0.0, 0.40)
+		_idle_for[r] = -1.2 if r == "mei" else 0.0      # 两个人别一齐动身
+		return false
+	_idle_for[r] = float(_idle_for.get(r, 0.0)) + delta
+	if _duet_name != "":      # 正演着对手戏，让它演完再过去坐
+		return false
+	if not _seat_of.has(r) and float(_idle_for[r]) > REST_AFTER:
+		var to := "mei" if r == "qing" else "qing"
+		var o: Node2D = world.actors.get(to)
+		var by: float = o.position.x / 100.0 if o != null and o.visible and absf(o.position.x - a.position.x) < 260.0 else INF
+		var got := Contacts.rest(scene_id, f.position.x, by, (_seat_of[to] as Dictionary).at if is_finite(by) and _seat_of.has(to) else Vector3.INF)
+		if not got.is_empty():
+			_seat_of[r] = got
+			_up.erase(r)
+	return _seat_of.has(r)
+
+
 const SEAT_WALK := 1.9   ## 走去座位多快（米/秒）
 var _off: Dictionary = {}   ## role -> 这会儿离走路那条线多远
 
@@ -1260,10 +1445,12 @@ func _take_seat(r: String, a: Node2D, f: Node3D, delta: float) -> void:
 		if o != null and o.visible and not o.walking and not o.asleep and absf(o.position.y - a.position.y) < 20.0 and absf(o.position.x - a.position.x) < 260.0:
 			other_x = o.position.x / 100.0
 			his = str(o._loop)
-		var got := Contacts.at(scene_id, f.loop, line.x, other_x, his)
+		var got: Dictionary = _seat_of[r] if _resting(r) else Contacts.at(scene_id, f.loop, line.x, other_x, his)
 		if not got.is_empty():
 			want = (got.at as Vector3) - Vector3(line.x, 0.0, line.z)
 			place = got.place
+	elif _up.has(r) and _duet_name == "" and a.visible and not a.asleep:
+		want = _up[r]
 	elif _duet_name != "" and figures.has("qing") and figures.has("mei"):
 		# 演对手戏：两个人各让一半，凑到合适的远近
 		var ox := to3d(world.actors["mei" if r == "qing" else "qing"].position).x
@@ -1413,6 +1600,7 @@ func _sync_folks() -> void:
 			var kin: Dictionary = n.look if "look" in n else {}  # 家里人：手上做什么跟着时辰走（kin.gd）
 			f.set_meta("work", str(kin.work) if kin.has("work") else str(FOLK_WORK.get(str(n.get("id")) if "id" in n else "", "gaze")))
 			folk_figs[n] = f
+			f.sunlit(_sun_skin)
 		var x: float = n.position.x
 		var walker: bool = "speed" in n
 		var walking := false
@@ -1426,7 +1614,8 @@ func _sync_folks() -> void:
 			f.phase = fmod(float(n._phase) / 8.0, 1.0)
 			# 后道、前道都走在人跟前那一溜空地上（z 0.4~1.1）：人身后 -1.15~-0.23 摆满了摊子、桌凳、冰柜、
 			# 邮筒、树，原来后道放在 -0.75 正好从这些东西里头穿过去；再往前是路灯杆（1.14 起）
-			z = 0.6 if n.position.y < ground_y else 0.92
+			# 镜头走近了，前头这两道也往里收，不然路过的人比主角大出一圈
+			z = (0.6 if n.position.y < ground_y else 0.92) / closeness()
 			# 两道只隔三十来厘米：后道的人偶小一号（和 2D 里一样），迎面对穿时肩膀不打架，也读得出前后
 			f.scale = Vector3.ONE * FIG_SCALE * (0.9 if n.position.y < ground_y else 1.0)
 		elif "_flip" in n:

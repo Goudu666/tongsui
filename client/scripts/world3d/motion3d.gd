@@ -44,6 +44,7 @@ var face_to := 0           ## 0 照走的方向；1 朝右 -1 朝左（搭伴面
 var loop := ""             ## ACT_LOOP 里的名字 / sit / wave / busy；"" 没在做事
 var loop_t := 0.0
 var calm := false          ## 站着的时候不带笑，也不做小动作（送别、一个人的早上，portrait_stage.gd 的 still）
+var chat := 0.0           ## 手里干着活、正和人说话：活停一停，脸抬起来（剧情镜头给，0 到 1；现在只有挖坑认它）
 var posed := false         ## 半身人像里站着：蹲下看蚂蚁、转圈这种会掉出画外的不做
 var emote := ""            ## joy / sad / five / shy / wave
 var emote_t := 0.0
@@ -73,6 +74,7 @@ var duet_t := 0.0          ## 演到第几秒，两边同一个数
 var duet_n := 0            ## 第几回了：谁先动手、猜拳谁赢，按它定
 var tidy := false          ## 拍照（stage3d.pose）：腾不出手的那只包不搁在脚边，收到画面外头去
 var air := {}              ## 这会儿的光景：季节、天气、夜里、在不在屋里、饿不饿累不累。待机小动作照它挑
+var resting := false      ## 没事做，自己过去坐着、倚着歇会儿（stage3d 的 _rests）：背的包搁在脚边
 var duo_t := -1.0             ## 两个人挨着、手上都有活，已经多久了；两边同一个钟，对得上眼（stage3d 喂）。负数 = 没在一块儿
 
 var speed := -1.0          ## 这会儿走多快（小人自己的坐标，米每秒，stage3d 喂）。负数 = 不知道，照各岁数定死的步长走
@@ -81,10 +83,11 @@ var tired := 0.0          ## 累了几分（0 到 1）
 var felt := 0.0           ## 心情慢慢变过来的那个数：姿势、步子、脸都照它
 var push := 0.0            ## 往前加速（正）还是在刹（负），米每秒方：起步身子先探出去，刹车往后坐
 var _runs := false         ## 这会儿是走还是跑（_gear 定）
+var _off := 9.0            ## 迈开步多久了：起步先把胯挪到吃重的那条腿上，脚才离地
+var _off_left := false     ## 起步那一下左脚踩着没有
 var _settle := 9.0         ## 站住多久了：最后那半步怎么收
 var _lead := 1.0           ## 站住时哪只脚落在后头，先收它：1 左 -1 右
 
-var _vel: Dictionary = {}  ## 弹簧现在的速度，键和 _pose 一样
 var _state := ""           ## 走 / 哪套动作 / 哪种情绪：换了就重新起一次过渡
 var _relax := false        ## 刚演完一出，往平常站姿收：手松松地落回来，别一下跳回去
 var _drop := false         ## 刚站住：迈到一半的腿、甩着的胳膊慢慢收，别一帧里就站成平常的样子
@@ -214,11 +217,14 @@ func animate(delta: float) -> void:
 	_gear()
 	var state := "zzz" if asleep else (("run" if _runs else "walk") if walking else ("do:" + loop + live if loop != "" else ("em:" + emote if emote != "" or duet == "" else "duo:" + duet)))
 	_settle += delta
+	_off += delta
 	if state != _state:
 		if _state in ["walk", "run"] and not walking and not asleep:
 			_settle = 0.0
 			_lead = 1.0 if fmod(phase, 1.0) > 0.5 else -1.0
 		_relax = _state.length() > 3 and _state.begins_with("em:") and (state == "em:" or not state.begins_with("em:"))
+		if walking and not _state in ["", "walk", "run", "zzz"]:
+			_relax = true
 		if _relax:
 			_debt_t = 0.0
 		_drop = state == "em:" and _state in ["walk", "run"]
@@ -434,6 +440,90 @@ const SPRING := {
 }
 
 
+## 弹簧的账一格一格排成定长数组，姿势里的名字只在头一回见着时查一遍（_slot），往后按格子号走：
+## 一个人一帧六十来个名字，每个名字在几张字典里来回查，比算弹簧本身还贵。
+## _pose 照旧每帧写一份（别处按名字读它），所以要删一个名字得走 _let_go，清空得走 _clear_springs，光动 _pose 账就对不上了
+const IDLE := 1       ## 不过弹簧（yaw、own_…）
+const ARM := 2        ## 算胳膊
+const LEG := 4        ## 算腿和胯
+const BY_HAND := 8    ## 手的 IK，权重不到就直接去新的
+const LIVE := 16      ## 已经有数了
+const VEC := 32
+var _row: Dictionary = {}                 ## 名字 → 第几格
+var _names := PackedStringArray()
+var _bits := PackedInt32Array()
+var _gate := PackedInt32Array()           ## 管着这只手的那个 IK 权重在第几格
+var _turns: Array[Node3D] = []            ## 这个名字是哪个关节，不是关节就空着
+var _met := PackedInt32Array()            ## 哪一帧还见过它
+var _lap_n := 0
+var _x := PackedVector3Array()            ## 现在到哪了、多快。角度、位置是一份，单个的数是一份
+var _v := PackedVector3Array()
+var _xf := PackedFloat64Array()
+var _vf := PackedFloat64Array()
+var _om0 := PackedFloat64Array()          ## 自己的弹簧：追得多快、阻尼
+var _ze0 := PackedFloat64Array()
+var _om := PackedFloat64Array()           ## 照这一帧的松紧折好的
+var _damp := PackedFloat64Array()
+var _tight := -1.0
+
+
+func _slot(key: String) -> int:
+	if _row.has(key):
+		return _row[key]
+	var head := key.get_slice("_", 0)
+	var own: Array = SPRING.get(key, SPRING.get(head, [13.0, 0.9]))
+	var i := _names.size()
+	_row[key] = i
+	_names.append(key)
+	_bits.append((IDLE if key in ["yaw", "spin"] or key.begins_with("own_") else 0)
+		| (ARM if head in ["sh", "el", "cl", "hand", "w", "ik"] else 0)
+		| (LEG if head in ["hips", "x", "y", "z", "th", "kn", "an", "ft"] else 0)
+		| (BY_HAND if head == "ik" else 0))
+	_gate.append(-1)
+	_turns.append(j.get(key))
+	_met.append(-1)
+	_x.append(Vector3.ZERO)
+	_v.append(Vector3.ZERO)
+	_xf.append(0.0)
+	_vf.append(0.0)
+	_om0.append(own[0])
+	_ze0.append(own[1])
+	_om.append(0.0)
+	_damp.append(0.0)
+	_tune(i)
+	if head == "ik":
+		_gate[i] = _slot("w_" + key[-1])
+	return i
+
+
+## 照这一帧的松紧折一遍这一格的弹簧
+func _tune(i: int) -> void:
+	var om := lerpf(_om0[i], maxf(34.0, _om0[i]), _tight)
+	_damp[i] = 2.0 * lerpf(_ze0[i], 0.95, _tight) * om
+	_om[i] = om * om
+
+
+## 这个名字不要了，下回再来当新的
+func _let_go(key: String) -> void:
+	_pose.erase(key)
+	if _row.has(key):
+		_bits[_row[key]] &= ~LIVE
+
+
+func _clear_springs() -> void:
+	_pose.clear()
+	_row.clear()
+	_turns.clear()
+	for a: Variant in [_names, _bits, _gate, _met, _x, _v, _xf, _vf, _om0, _ze0, _om, _damp]:
+		a.clear()
+
+
+## 这个名字现在多快（单测看手停稳了没有）
+func speed_of(key: String) -> float:
+	var i: int = _row.get(key, -1)
+	return 0.0 if i < 0 else _v[i].length() if _bits[i] & VEC else absf(_vf[i])
+
+
 func _spring(p: Dictionary, delta: float) -> void:
 	# 刚换动作时照弹簧走（有过渡、有过头）；换完以后跟紧，不然敲键盘、颠球这种快动作会被抹平
 	var tight := smoothstep(0.30, 0.95, _since)
@@ -446,54 +536,87 @@ func _spring(p: Dictionary, delta: float) -> void:
 	var kl := 1.0 - exp(-delta * lerpf(14.0, 240.0, smoothstep(0.10, 0.45, _since))) if walking else k
 	var n := maxi(1, int(ceil(delta / 0.02)))
 	var dt := delta / n
-	for key: String in _pose:
-		if not p.has(key) and _pose[key] is Vector3:
-			p[key] = Vector3.ZERO
+	var tg := minf(tight, loose) if _drop else tight
+	if tg != _tight:
+		_tight = tg
+		for i in _names.size():
+			_tune(i)
 	if not p.has("squat"):
 		p.squat = 0.0
-	for w in ["w_l", "w_r"]:
-		if not p.has(w):
-			p[w] = 0.0
+	for w: String in ["l", "r"]:
+		if not p.has("w_" + w):
 			# 手松开以后，IK 的那几个量留在原处，等权重退到 0
-			for q in ["at", "fd", "pn", "pl", "of"]:
-				var key := "ik_%s_%s" % [q, w[2]]
-				if _pose.has(key):
-					p[key] = _pose[key]
-	for key: String in p:
-		var v: Variant = p[key]
-		var vec := v is Vector3
-		if not vec and not (v is float) or key in ["yaw", "spin"] or key.begins_with("own_"):
-			continue
-		if not _pose.has(key):
-			_pose[key] = v
-			_vel[key] = Vector3.ZERO if vec else 0.0
-			continue
-		if key.begins_with("ik_") and float(_pose.get("w_" + key[-1], 0.0)) < 0.02:
-			_pose[key] = v
-			_vel[key] = Vector3.ZERO
-			continue
-		if walking or stiff:
-			_pose[key] = lerp(_pose[key], v, kl if key.get_slice("_", 0) in ["hips", "x", "y", "z", "th", "kn", "an", "ft"] else k)
-			_vel[key] = Vector3.ZERO if vec else 0.0
-			continue
-		if _relax and _since < 0.6 and key.get_slice("_", 0) in ["sh", "el", "cl", "hand", "w", "ik"]:
-			_pose[key] = v      # 这几节直接去新姿势，中间差的那一截由 _carry_over 慢慢还
-			_vel[key] = Vector3.ZERO if vec else 0.0
-			continue
-		var sp: Array = SPRING.get(key, SPRING.get(key.get_slice("_", 0), [13.0, 0.9]))
-		var tg := minf(tight, loose) if _drop else tight
-		var om := lerpf(sp[0], maxf(34.0, sp[0]), tg)
-		var ze := lerpf(sp[1], 0.95, tg)
-		var x: Variant = _pose[key]
-		var vv: Variant = _vel[key]
-		for i in n:
-			vv += ((v - x) * om * om - vv * 2.0 * ze * om) * dt
-			x += vv * dt
-		_pose[key] = x
-		_vel[key] = vv
-	for key: String in _pose:
-		if j.has(key):
-			(j[key] as Node3D).rotation = _pose[key]
+			for q: String in ["ik_at_", "ik_fd_", "ik_pn_", "ik_pl_", "ik_of_"]:
+				if _pose.has(q + w):
+					p[q + w] = _pose[q + w]
+			p["w_" + w] = 0.0
+	var skip := ARM if _relax and not stiff and _since < 0.6 else 0      # 这几节直接去新姿势，中间差的那一截由 _carry_over 慢慢还。迈步也一样：手上的事没做完就走，手是一路放下来的
+	var follow_up := walking or stiff
+	_lap_n += 1
+	var todo := p.keys()
+	for lap in 2:
+		for key: String in todo:
+			var to: Variant = p[key]
+			var kind := typeof(to)
+			if kind != TYPE_VECTOR3 and kind != TYPE_FLOAT:
+				continue
+			var i: int = _row.get(key, -1)
+			if i < 0:
+				i = _slot(key)
+			var bits := _bits[i]
+			if bits & IDLE:
+				continue
+			_met[i] = _lap_n
+			var jump := (bits & LIVE) == 0 or (bits & skip) != 0 or ((bits & BY_HAND) != 0 and _xf[_gate[i]] < 0.02)
+			if kind == TYPE_VECTOR3:
+				var x: Vector3 = to
+				if jump:
+					_bits[i] = bits | LIVE | VEC
+					_v[i] = Vector3.ZERO
+				elif follow_up:
+					x = _x[i].lerp(x, kl if bits & LEG else k)
+					_v[i] = Vector3.ZERO
+				else:
+					var goal := x
+					var om := _om[i]
+					var damp := _damp[i]
+					var v := _v[i]
+					x = _x[i]
+					for step in n:
+						v += ((goal - x) * om - v * damp) * dt
+						x += v * dt
+					_v[i] = v
+				_x[i] = x
+				_pose[key] = x
+				if _turns[i] != null:
+					_turns[i].rotation = x
+			else:
+				var x: float = to
+				if jump:
+					_bits[i] = bits | LIVE
+					_vf[i] = 0.0
+				elif follow_up:
+					x = lerpf(_xf[i], x, kl if bits & LEG else k)
+					_vf[i] = 0.0
+				else:
+					var goal := x
+					var om := _om[i]
+					var damp := _damp[i]
+					var v := _vf[i]
+					x = _xf[i]
+					for step in n:
+						v += ((goal - x) * om - v * damp) * dt
+						x += v * dt
+					_vf[i] = v
+				_xf[i] = x
+				_pose[key] = x
+		if lap == 0:
+			# 上一帧有、这一帧没提到的角度：回到零
+			todo = []
+			for i in _names.size():
+				if _met[i] != _lap_n and _bits[i] & VEC and _bits[i] & LIVE:
+					p[_names[i]] = Vector3.ZERO
+					todo.append(_names[i])
 
 
 # ======================================================================
@@ -522,6 +645,25 @@ func _hand(p: Dictionary, sg: float, at: Vector3, fingers: Vector3, palm: Vector
 	p["ik_of_" + n] = Vector3(of.x * -sg, of.y, of.z) * float(_spec.hand)
 	p["w_" + n] = w
 	p["grip_" + n] = grip
+
+
+## 手本来就搁在一处（叉着腰、插着兜），要挪到另一处：两处之间走一条往外鼓的弧，不先松开再重新够
+func _hand_over(p: Dictionary, sg: float, at: Vector3, fingers: Vector3, palm: Vector3, pole: Vector3, point: String, grip: String, e: float) -> void:
+	var n := "l" if sg > 0.0 else "r"
+	if float(p.get("w_" + n, 0.0)) < 0.5:
+		_hand(p, sg, at, fingers, palm, pole, point, grip, e)
+		return
+	var was := {}
+	for q: String in ["at", "fd", "pn", "pl", "of"]:
+		was[q] = p["ik_%s_%s" % [q, n]]
+	var held: String = p.get("grip_" + n, grip)
+	_hand(p, sg, at, fingers, palm, pole, point, grip)
+	for q: String in was:
+		var key := "ik_%s_%s" % [q, n]
+		p[key] = (was[q] as Vector3).slerp(p[key], e) if q in ["fd", "pn", "pl"] else (was[q] as Vector3).lerp(p[key], e)
+	p["ik_at_" + n] += Vector3(sg * 0.6, 0.0, 0.8) * 4.0 * e * (1.0 - e) * minf((was.at as Vector3).distance_to(at) * 0.22, 0.09)
+	if e < 0.5:
+		p["grip_" + n] = held
 
 
 ## 这只胳膊不用 IK 了，照关节角来
@@ -686,7 +828,7 @@ func _carry_over(delta: float) -> void:
 
 ## 胳膊一帧里最多转这么多：手从头顶落回腰上时，两种摆法之间差着大半圈，插值会抄近道翻过去，看着就是手闪了一下
 var _flip_was: Dictionary = {}
-const ARM_MAX := 20.0     ## 弧度每秒。使劲攥拳往下一拽也就十五六
+const ARM_MAX := 11.0     ## 弧度每秒，手梢约合每秒七米。再快就看不出是怎么过去的，只看见手闪了一下
 
 func _no_flip(delta: float) -> void:
 	for n: String in ["sh_l", "sh_r", "el_l", "el_r", "hand_l", "hand_r"]:
@@ -1035,7 +1177,7 @@ func _stand(p: Dictionary, w: float, home := 1.0, wide := 1.0) -> void:
 	if stage == "middle":
 		big *= 0.7
 	var roll := w * big
-	p.x = float(p.get("x", 0.0)) + w * hh * (0.16 if kid or old else 0.34)
+	p.x = float(p.get("x", 0.0)) + w * hh * ((0.42 if role == "folk" and muscles != null else 0.16) if old else (0.16 if kid else 0.34))
 	# 人站着重心落在脚踝前头、脚心上（unit_balance.gd 量的），不是压在脚后跟上往后倒
 	p.z = float(p.get("z", 0.0)) + {"childhood": 0.022, "old": 0.0}.get(stage, 0.030) * height
 	_add(p, "hips", Vector3(0.0, -w * 0.07, roll))
@@ -1242,6 +1384,16 @@ func _tipsy(a: float) -> float:
 	return 0.10 * sin(a - 0.6) + 0.20 * sin(_t * 1.7 + _seed) * _beat(fmod(_t + _seed, 4.6), 1.6, 2.1, 2.9, 3.5)
 
 
+## 起步那一下（预备姿势调整 APA）：0.1 秒里胯挪到支撑腿上、身子沉一点往前探，另一只脚才离地；一步走完就没了。
+## 返回 [胯往左挪多少（身高的几分之几）, 左脚还踩着几成, 右脚还踩着几成, 这一下有多重]
+func _set_off() -> Array:
+	if _off > 0.45:
+		return [0.0, 0.0, 0.0, 0.0]
+	var e := smoothstep(0.0, 0.10, _off) * (1.0 - smoothstep(0.14, 0.42, _off))
+	var stay := 1.0 - smoothstep(0.03, 0.12, _off)
+	return [(0.016 if _off_left else -0.016) * e, 0.0 if _off_left else stay, stay if _off_left else 0.0, e]
+
+
 ## 走路。contact：脚跟着地，两腿撑到最开；down：膝盖接住，身子最低；passing：一条腿撑直，另一条折着过去；up：前脚掌蹬起，身子最高。
 ## 胯和肩反着拧；胳膊慢半拍，手腕再慢半拍；头稳着。
 func _pose_walk(p: Dictionary, face_dir: int) -> void:
@@ -1254,7 +1406,8 @@ func _pose_walk(p: Dictionary, face_dir: int) -> void:
 	var C := _stride_len() / (1.0 if is_finite(heading) else sin(absf(float(p.yaw))))
 	var a := phase * TAU
 	var sway := sin(a - TAU * 0.05)
-	p.x = float(g.sway) * height * sway
+	var off := _set_off()
+	p.x = (float(g.sway) * sway + float(off[0])) * height
 	p.z = float(g.ahead) * height   # 身子走在脚前头：后腿蹬得出去，大腿才往后伸得开；不然像坐着走
 	var roll := float(g.roll) * sway
 	var yw := -float(g.pyaw) * cos(a)
@@ -1267,7 +1420,7 @@ func _pose_walk(p: Dictionary, face_dir: int) -> void:
 	for i in 2:
 		var sg := 1.0 if i == 0 else -1.0
 		var u := fmod(phase + 0.5 * float(i), 1.0)
-		var f := _foot_track(u, C, g)
+		var f := _foot_track(u, C, g) * Vector3(1.0, 1.0 - float(off[1 + i]), 1.0 - float(off[1 + i]))
 		var fx: float = _leg_at(sg).x * float(g.width)
 		var jt := hb * _leg_at(sg) + Vector3(float(p.x), 0, 0)
 		var dx: float = fx - jt.x
@@ -1287,13 +1440,13 @@ func _pose_walk(p: Dictionary, face_dir: int) -> void:
 	# 腿一直绷到底的话，身子会照圆弧上下颠七八厘米；真人在最高的地方膝盖松一点，把它削平到五厘米上下
 	var low := _walk_low(C, g, reach)
 	h = low + (h - low) * float(g.bounce)
-	h -= dip * float(g.dip) * L
+	h -= (dip * float(g.dip) + 0.012 * float(off[3])) * L
 	p.y = h - L
 	for i in 2:
 		var f: Vector4 = feet[i]
 		_leg_ik(p, "l" if i == 0 else "r", 1.0 if i == 0 else -1.0, Vector3(f.x, s.ankle + f.z, f.y), f.w, float(g.toe_out))
 	# 上身：胸反着胯拧、反着歪；落地那一下胸往前沉一点、慢一拍
-	var lean := float(g.lean)
+	var lean := float(g.lean) + 0.09 * float(off[3])
 	var tw := (float(g.shoulder) + float(g.pyaw)) * cos(a - TAU * 0.02)
 	_add(p, "spine", Vector3(lean * 0.5 - float(g.tuck), tw * 0.35, -roll * 0.65))
 	_add(p, "chest", Vector3(lean * 0.5 + 0.022 * cos(2.0 * a - 1.0), tw * 0.65, -roll * 0.75))
@@ -1530,11 +1683,15 @@ func _pose_idle(p: Dictionary, face_dir: int) -> void:
 		# 小孩站不住：两条腿倒来倒去，还踮脚
 		w = home * clampf(sin(_t * 0.8 + _seed) * 1.7, -1.0, 1.0)
 		w *= 1.5 - 0.5 * w * w
+	elif stage == "old" and muscles != null and role == "folk":   # 老街坊：八九秒倒一次腿，慢慢挪过去，站一会儿再挪回来
+		w = 0.72 * home * (1.0 - 2.0 * smoothstep(-0.55, 0.55, sin(_t * 0.36 + _seed * 3.0)))
 	elif stage == "old":
 		w = 0.5 * sin(_t * 0.33 + _seed)
 	else:
 		# 站久了松一下，再压回去
 		w *= 1.0 - 0.55 * smoothstep(0.80, 0.97, sin(_t * 0.27 + _seed * 2.0))
+		if muscles != null and role == "folk":   # 街坊换腿：十几秒倒一次，慢慢倒过去，歇一阵再倒回来
+			w *= 1.0 - 1.7 * smoothstep(0.25, 0.75, sin(_t * 0.42 + _seed * 3.0))
 	p.smile = 0.08 if quiet else (0.42 if kid or girl else 0.25)
 	if muscles != null and role == "folk":
 		p.smile = 0.55          # 街坊的眉眼平白看着发苦，见人带三分笑
@@ -1631,6 +1788,9 @@ func _hang(p: Dictionary, sg: float, w: float) -> void:
 
 ## 站久了的小动作，十来秒一次：小孩踮脚，少年挠后脖颈，姑娘别头发，青年看表，中年揉腰，老人捶腿
 func _fidget(p: Dictionary, _w: float) -> void:
+	if muscles != null and role == "folk":
+		_folk_habit(p)
+		return
 	var T := 12.5
 	var t := fmod(_t + _seed * 3.7, T)
 	var e := smoothstep(0.0, 0.55, t) * (1.0 - smoothstep(2.3, 3.0, t))
@@ -1675,6 +1835,144 @@ func _fidget(p: Dictionary, _w: float) -> void:
 			_add(p, "spine", Vector3(0.05, 0, 0.05) * e)
 			key = "w_l"
 	p[key] = maxf(float(p.get(key, 0.0)), e)
+
+
+## 街坊各有各的习惯动作，站在一块儿也看得出谁是谁：[多久来一回, [[哪一样, 做多久], ...]]，几样轮着来；各人的钟再错开，不会一起动手
+const HABIT := {
+	"folk_man": [9.0, [["watch", 4.2], ["peer", 4.6]]], "folk_worker": [9.5, [["cap", 3.6], ["brow", 3.8]]], "folk_uncle": [7.2, [["belly", 4.6], ["step", 5.6], ["waist", 5.0], ["peer", 5.2]]],
+	"folk_woman": [8.6, [["hair", 3.4], ["peer", 4.2]]], "folk_aunt": [8.6, [["shoulder", 4.4], ["peer", 4.6]]],
+	"folk_granny": [7.4, [["smooth", 4.8], ["step", 5.8], ["thigh", 5.0], ["peer", 5.4]]], "folk_grandpa": [7.4, [["chin", 5.2], ["step", 5.8], ["waist", 5.2], ["peer", 5.6]]],
+	"folk_boy": [7.5, [["scratch", 2.8]]], "folk_girl": [7.0, [["twist", 3.4]]],
+}
+
+func _folk_habit(p: Dictionary) -> void:
+	if umbrella_side != 0 or umbrella:
+		return
+	var who := str(look.get("model", ""))
+	if not HABIT.has(who):
+		return
+	var T: float = float(HABIT[who][0]) * (0.88 + 0.24 * fmod(_seed * 7.3, 1.0))
+	var lap := (_t + _seed * 5.3) / T
+	var row: Array = HABIT[who][1][int(lap) % HABIT[who][1].size()]
+	var t := fposmod(lap, 1.0) * T
+	var long: float = row[1]
+	var slow := 0.95 if stage == "old" else (0.75 if stage == "middle" else 0.60)
+	var e := smoothstep(0.0, slow, t) * (1.0 - smoothstep(long - slow, long, t))
+	if e < 0.005:
+		return
+	var H := height
+	var hip: float = _spec.hip_half
+	var tor: float = _spec.torso
+	var sg := float(dir)      # 动离镜头远的那只手，朝左朝右是镜像
+	var u := clampf(t / long, 0.0, 1.0)
+	match str(row[0]):
+		"watch":
+			# 抬腕看表，看完往路口望一眼
+			var up := smoothstep(0.50, 0.68, u)
+			_hand_over(p, sg, _on_chest(Vector3(sg * 0.02 * H, (-0.02 - 0.03 * up) * H, 0.155 * H)), Vector3(-sg * 0.92, 0.10, 0.25), Vector3(0.0, -1.0, 0.15), Vector3(sg, -0.5, 0.0), "wrist", "fist", e)
+			_add(p, "neck", Vector3(lerpf(0.26, -0.04, up), sg * lerpf(0.10, -0.30, up), 0.0) * e)
+			_add(p, "chest", Vector3(0.05, -sg * 0.16 * up, 0.0) * e)
+			p.look = Vector2(-sg * 0.4 * up, lerpf(-0.7, 0.1, up)) * e
+		"cap":
+			# 捏着帽檐挪一挪，腰往后一挺
+			_hand_over(p, sg, _on_head(Vector3(sg * 0.42, 0.62 + 0.10 * sin(u * TAU * 2.0), 1.22)), Vector3(-sg * 0.80, 0.50, 0.10), Vector3(-sg * 0.1, -0.35, -0.95), Vector3(sg, -0.45, 0.2), "pinch", "pinch", e)
+			_add(p, "spine", Vector3(-0.10, 0.0, 0.0) * e)
+			_add(p, "neck", Vector3(-0.06, 0.0, sg * 0.10) * e)
+			p.squint = 0.5 * e
+		"belly":
+			# 拍拍肚子，左右看看
+			var pat := maxf(0.0, sin(t * 7.0)) * 0.016 * H * smoothstep(0.2, 0.3, u) * (1.0 - smoothstep(0.65, 0.75, u))
+			_hand_over(p, sg, _on_hips(Vector3(sg * 0.012 * H, 0.105 * H, hip + 0.050 * H + pat)), Vector3(-sg * 0.92, 0.12, 0.10), Vector3(0.0, 0.0, -1.0), Vector3(sg, -0.5, -0.1), "palm", "flat", e)
+			_add(p, "spine", Vector3(-0.11, 0.0, 0.0) * e)
+			_add(p, "neck", Vector3(-0.02, 0.32 * sin(u * TAU), 0.0) * e)
+			p.smile = lerpf(float(p.smile), 0.8, e)
+		"hair":
+			# 把头发别到耳后，头往那边偏
+			var go := smoothstep(0.25, 0.60, u)
+			_hand_over(p, sg, _on_head(Vector3(sg * 0.80, lerpf(0.05, -0.20, go), lerpf(0.75, 0.10, go))), Vector3(-sg * 0.35, 0.55, -0.75), Vector3(-sg * 0.9, 0.0, -0.3), Vector3(sg * 0.7, -1.0, 0.35), "tips", "drape", e)
+			_add(p, "neck", Vector3(0.05, 0.0, sg * 0.12) * e)
+			_add(p, "chest", Vector3(0.0, sg * 0.08, 0.0) * e)
+			p.look = Vector2(-sg * 0.25, -0.25) * e
+		"shoulder":
+			# 捶肩膀：拳头搭到对面肩上，一下一下
+			var beat := (sin(PI * fmod(t * 1.9, 1.0) / 0.7) if fmod(t * 1.9, 1.0) < 0.7 else 0.0) * 0.022 * H * smoothstep(0.2, 0.3, u) * (1.0 - smoothstep(0.68, 0.78, u))
+			_hand_over(p, sg, _on_chest(Vector3(-sg * hip * 0.92, tor * 0.36 + beat, hip * 0.62)), Vector3(-sg * 0.80, 0.45, -0.40), Vector3(-sg * 0.10, -0.75, -0.65), Vector3(sg, -0.45, 0.35), "palm", "fist", e)
+			_add(p, "neck", Vector3(0.05, 0.0, sg * 0.18) * e)
+			_add(p, "chest", Vector3(0.04, -sg * 0.06, 0.0) * e)
+			p.squint = 0.45 * e
+		"smooth":
+			# 抻抻前襟：两只手从肚子上往下抹平，低头看看
+			var y := lerpf(0.150, 0.015, smoothstep(0.28, 0.66, u))
+			for s: float in [1.0, -1.0]:
+				_hand_over(p, s, _on_hips(Vector3(s * hip * 0.42, y * H, hip + 0.055 * H)), Vector3(-s * 0.35, -0.92, 0.05), Vector3(-s * 0.10, 0.0, -1.0), Vector3(s, -0.2, -0.3), "palm", "flat", e)
+			_add(p, "chest", Vector3(0.10, 0.0, 0.0) * e)
+			_add(p, "neck", Vector3(0.20, 0.0, 0.0) * e)
+			p.look = Vector2(0.0, -0.6) * e
+		"chin":
+			# 捋下巴，身子往后仰着打量
+			var rub := sin(t * 3.4) * 0.10
+			_hand_over(p, sg, _on_head(Vector3(sg * 0.10, -1.36 + rub, 1.06)), Vector3(-sg * 0.45, 0.88, 0.05), Vector3(-sg * 0.35, 0.1, -0.95), Vector3(sg * 0.6, -1.0, 0.1), "tips", "cup", e)
+			_add(p, "spine", Vector3(-0.09, 0.0, 0.0) * e)
+			_add(p, "neck", Vector3(-0.05, 0.20 * sin(u * TAU * 0.8), sg * 0.05) * e)
+			p.squint = 0.35 * e
+		"peer":
+			# 街口有动静：身子跟着转过去瞧，瞧一会儿，再慢慢转回来看另一边
+			var see := sg * (smoothstep(0.05, 0.38, u) - 1.55 * smoothstep(0.52, 0.86, u))
+			p.x = float(p.get("x", 0.0)) + see * hip * 0.30 * e
+			p.z = float(p.get("z", 0.0)) + absf(see) * 0.012 * H * e
+			_add(p, "hips", Vector3(0.0, 0.16 * see, 0.0) * e)
+			_add(p, "spine", Vector3(0.05, 0.12 * see, 0.0) * e)
+			_add(p, "chest", Vector3(0.0, 0.17 * see, 0.0) * e)
+			_add(p, "neck", Vector3(0.07 * absf(see), 0.42 * see, 0.0) * e)
+			p.look = Vector2(0.35 * see, 0.05) * e
+		"step":
+			# 站麻了，挪半步：重心先让开，脚抬起来搁到斜前头，压上去歇一会儿，再收回来
+			var side := -sg
+			var go := smoothstep(0.14, 0.30, u) - smoothstep(0.70, 0.86, u)
+			var lift := 4.0 * go * (1.0 - go)
+			p.x = side * hip * (0.55 * go - 0.50 * lift)
+			p.y = 0.0
+			p.z = (0.030 * go) * H
+			_plant(p, [[side, Vector3(side * hip * (0.80 + 0.30 * go), 0.022 * H * lift, 0.085 * H * go), 0.10 * lift, 0.32 + 0.12 * go], [-side, Vector3(-side * hip * 0.80, 0.0, 0.0), 0.0, 0.32]], 0.972)
+			_add(p, "spine", Vector3(0.05 * lift, 0.0, side * 0.07 * lift))
+			_add(p, "neck", Vector3(0.16 * lift, 0.0, 0.0))
+			p.look = Vector2(side * 0.2, -0.5) * lift
+		"waist":
+			# 一只手托着后腰揉，揉着揉着腰往后一挺
+			var knead := sin(t * 3.6) * 0.016 * H
+			var arch := smoothstep(0.42, 0.60, u) * (1.0 - smoothstep(0.76, 0.90, u))
+			_hand_over(p, sg, _on_hips(Vector3(sg * (hip * 0.72), 0.080 * H + knead, -(hip * 0.95 + 0.012 * H))), Vector3(-sg * 0.55, -0.80, 0.0), Vector3(0.0, 0.1, 1.0), Vector3(sg, 0.1, -0.6), "palm", "flat", e)
+			_add(p, "hips", Vector3(-0.07 * arch, 0.0, 0.0) * e)
+			_add(p, "spine", Vector3(0.03 - 0.16 * arch, 0.0, sg * 0.05) * e)
+			_add(p, "neck", Vector3(-0.08 * arch, 0.0, sg * 0.08) * e)
+			p.squint = 0.5 * arch * e
+		"thigh":
+			# 欠着身子捶大腿
+			var knock := absf(sin(t * 5.0)) * 0.026 * H * smoothstep(0.18, 0.28, u) * (1.0 - smoothstep(0.70, 0.80, u))
+			_hand_over(p, sg, _on_hips(Vector3(sg * (hip * 1.12) + sg * knock, -0.045 * H, 0.030 * H)), Vector3(-sg * 0.30, -0.80, 0.50), Vector3(-sg, 0.0, 0.0), Vector3(sg, 0.2, -0.4), "palm", "fist", e)
+			_add(p, "spine", Vector3(0.13, 0.0, -sg * 0.07) * e)
+			_add(p, "neck", Vector3(-0.05, sg * 0.10, 0.0) * e)
+			p.look = Vector2(sg * 0.15, -0.4) * e
+		"brow":
+			# 手背抹一把脑门上的汗
+			var wipe := smoothstep(0.28, 0.62, u)
+			_hand_over(p, sg, _on_head(Vector3(sg * lerpf(-0.45, 0.62, wipe), 0.16, 1.16 - 0.22 * wipe)), Vector3(-sg * 0.92, 0.36, 0.05), Vector3(0.0, 0.1, 1.0), Vector3(sg, -0.5, 0.2), "wrist", "relax", e)
+			_add(p, "neck", Vector3(0.10, 0.0, -sg * 0.10) * e)
+			p.squint = 0.6 * e
+		"scratch":
+			# 挠后脑勺，另一条腿不老实
+			var rub := sin(t * 11.0) * 0.012 * H
+			_hand_over(p, sg, _on_head(Vector3(sg * 0.45, 0.20, -1.02)) + Vector3(rub, 0, 0), Vector3(-sg * 0.75, 0.45, -0.3), Vector3(0.0, 0.0, 1.0), Vector3(sg, 0.25, 0.2), "palm", "drape", e)
+			_add(p, "neck", Vector3(0.10, 0.0, sg * 0.14) * e)
+			p.smile = lerpf(float(p.smile), 0.9, e)
+		"twist":
+			# 背着手拧着身子晃，裙子跟着甩
+			var turn := sin(t * 3.7)
+			for s: float in [1.0, -1.0]:
+				_hand_over(p, s, _on_hips(Vector3(s * 0.012 * H, -0.030 * H, -(hip + 0.030 * H))), Vector3(-s * 0.45, -0.85, 0.05), Vector3(-s * 0.3, 0.1, -1.0), Vector3(s * 0.8, 0.0, -0.8), "palm", "hold", e)
+			_add(p, "hips", Vector3(0.0, 0.22 * turn, 0.0) * e)
+			_add(p, "chest", Vector3(-0.05, 0.16 * sin(t * 3.7 - 0.5), 0.0) * e)
+			_add(p, "neck", Vector3(0.0, -0.20 * turn, 0.06) * e)
 
 
 ## 这一帧走路用的那套数：走着的时候十分之一秒重算一次就够（心情、天气变得慢）
@@ -1821,7 +2119,11 @@ func follow(at: Vector3, delta: float, moving: bool, snap := false) -> Vector3:
 	speed = absf(_go_v) / sc
 	var on := not snap and (moving or speed > 0.22 and walking)
 	if on and not walking:
-		phase = 0.30 if phase > 0.5 else 0.80   # 起步：没吃重的那只脚先提
+		# 起步：没吃重的那只脚先提。胯偏在哪边，哪条腿就吃着重；差不多居中就照上回停下来的脚
+		var on_l := float(_pose.get("x", 0.0))
+		_off_left = on_l > 0.0 if absf(on_l) > 0.006 * height else phase > 0.5
+		phase = (0.17 if _runs else 0.20) + (0.0 if _off_left else 0.5)
+		_off = 0.0
 	walking = on
 	if delta > 0.0:
 		push = lerpf(push, (_go_v - was) / delta * dir / sc, 1.0 - exp(-delta * 24.0))
@@ -1892,7 +2194,8 @@ func _pose_run(p: Dictionary, face_dir: int) -> void:
 	var a := phase * TAU
 	var mid := TAU * duty * 0.5   # 左脚踩实的那一刻
 	var sway := cos(a - mid)      # +1 身子压在左脚上
-	p.x = 0.007 * height * sway
+	var off := _set_off()
+	p.x = (0.007 * sway + float(off[0])) * height
 	p.z = 0.030 * height
 	var yw := -float(g.pyaw) * cos(a)
 	var roll := float(g.roll) * sway * (1.5 if girl else 1.0)
@@ -1904,7 +2207,7 @@ func _pose_run(p: Dictionary, face_dir: int) -> void:
 	for i in 2:
 		var sg := 1.0 if i == 0 else -1.0
 		var u := fmod(phase + 0.5 * float(i), 1.0)
-		var f := _run_track(u, C, duty, kick, knee)
+		var f := _run_track(u, C, duty, kick, knee) * Vector3(1.0, 1.0 - float(off[1 + i]), 1.0 - float(off[1 + i]))
 		var fx: float = _leg_at(sg).x * float(g.width) * (0.5 if girl else 1.0)
 		var jt := hb * _leg_at(sg) + Vector3(float(p.x), 0, 0)
 		if u < duty:
@@ -3203,8 +3506,7 @@ func _place_props(p: Dictionary) -> void:
 	_place_own(p)
 	for key in ["prop_at", "prop_rot", "pen_at", "stick_at", "stick_tip"]:
 		if not p.has(key) or (p[key] == Vector3.ZERO and want == ""):
-			_pose.erase(key)
-			_vel.erase(key)
+			_let_go(key)
 
 
 ## 自己带的家什：马扎、打字机小桌、脚踏风琴、当棋桌的木箱。没有现成家具的地方，人也不坐在空气上、不敲空气
@@ -3300,15 +3602,34 @@ func _fig_xf(n: Node3D) -> Transform3D:
 	return xf
 
 
+## 每根骨头要拧回去多少，按序号排好：一帧几十根，别每帧按名字找爹、求逆
+var _twist_up: Array[Basis] = []
+var _twist_back: Array[Basis] = []
+var _bone_at := PackedVector3Array()
+
+func _untwist() -> void:
+	_twist_up.clear()
+	_twist_back.clear()
+	_bone_at.resize(_bones.size())
+	for n: Node3D in _bones:
+		_twist_up.append(_twist.get(n.get_parent().name, Basis.IDENTITY))
+		_twist_back.append((_twist.get(n.name, Basis.IDENTITY) as Basis).inverse())
+
+
 ## 骨头跟着关节走。骨架整个按身高缩放过，位置要折回去。长短不变的关节只在头一回放位置
 func _pose_bones() -> void:
 	var k: float = _skel.scale.x
+	if not _set_bones:
+		_untwist()
 	for i in _bones.size():
 		var n: Node3D = _bones[i]
 		if not _twist.is_empty():
-			var up: Basis = _twist.get(n.get_parent().name, Basis.IDENTITY)
-			_skel.set_bone_pose_position(i, up * n.position / k)
-			_skel.set_bone_pose_rotation(i, (up * n.basis * (_twist[n.name] as Basis).inverse()).get_rotation_quaternion())
+			var up := _twist_up[i]
+			var at := n.position
+			if not _set_bones or at != _bone_at[i]:      # 除了胯，骨头接在哪儿几乎不变
+				_bone_at[i] = at
+				_skel.set_bone_pose_position(i, up * at / k)
+			_skel.set_bone_pose_rotation(i, (up * n.basis * _twist_back[i]).get_rotation_quaternion())
 			continue
 		if not _set_bones or i == 1 or n.name.begins_with("kb_") or n.name.begins_with("eb_"):
 			_skel.set_bone_pose_position(i, n.position / k)

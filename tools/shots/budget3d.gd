@@ -2,8 +2,9 @@ extends SceneTree
 ## 手机的账：每张图一屏多少面、多少次绘制、显卡每帧要算多少个蒙皮的点、网格和贴图各占多少显存、搭图要多久、
 ## 一帧里脚本自己花多少毫秒。帧率在软件渲染器上没有意义，这些数在哪台机器上量都一样（毫秒数除外，看相对的）。
 ##   xvfb-run -a godot --path client --rendering-driver opengl3 --resolution 1920x1080 \
-##     -s ../tools/shots/budget3d.gd -- --phone [--scene=street,market] [--minute=600] [--shot=/tmp/看图]
+##     -s ../tools/shots/budget3d.gd -- --phone [--quick] [--scene=street,market] [--minute=600] [--shot=/tmp/看图]
 ## 不写 --scene 就把 29 张图都量一遍。--phone 是照手机的档位（docs/STAGE3D.md「手机上」）。
+## --quick 只数不看：3D 缩到八分之一画（减面、头多大照原来的尺寸算，数出来一样），没有显卡的机器上快好几倍。
 ## 超了预算的后头标一个「!」，有一项超了退出码就是 1。
 const Stage3D := preload("res://scripts/world3d/stage3d.gd")
 ## 一屏的预算（手机档）：面、绘制次数、蒙皮的点、贴图 MB、网格 MB。按最挤的早市算：五个人同框，正好都在做表情
@@ -11,6 +12,7 @@ const CAP := {"tris": 420000, "draws": 700, "skin": 160000, "tex": 200, "mesh": 
 var scenes: Array = []
 var minute := 600.0
 var shot := ""
+var quick := false
 
 
 func _initialize() -> void:
@@ -21,6 +23,8 @@ func _initialize() -> void:
 			minute = float(a.trim_prefix("--minute="))
 		elif a.begins_with("--shot="):
 			shot = a.trim_prefix("--shot=")
+		elif a == "--quick":
+			quick = true
 	_run()
 
 
@@ -37,6 +41,9 @@ func _run() -> void:
 	var w: Node = main.world
 	main.hud.visible = false
 	w.set_stage("young")
+	if quick:
+		w.stage3d.vp.scaling_3d_scale = 0.125
+		w.stage3d.vp.msaa_3d = Viewport.MSAA_DISABLED
 	if scenes.is_empty():
 		scenes = Stage3D.BUILDERS.keys()
 	if shot != "":
@@ -58,6 +65,7 @@ func _run() -> void:
 		w._enter_scene(sc)
 		var built := (Time.get_ticks_usec() - t0) / 1000.0
 		w._frame_camera(sc)
+		w.settle_camera()   # 走着的时候那么近
 		w.camera.reset_smoothing()
 		var t1 := Time.get_ticks_usec()
 		await process_frame

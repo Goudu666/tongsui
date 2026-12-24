@@ -220,7 +220,8 @@ const shown = (o, why) => !(o.hide && why === (o.lock || "这条路不是给你�
 // ---------- 3. 考场公平：清贫人家专心念书，中考比殷实人家不上心的强 ----------
 // 同样的机器人活法，只换人家：殷实人家不上心，比不过清贫人家专心念书；殷实人家专心念书，花钱的路是给差一口气的人留的
 {
-  const N = 12;
+  // 十二条里清贫那一组只有 24 个人，一个人就是四个点：12-24 日子里多排了两个人的事，随机数一挪就从差 21 个点抽成差 15 个点。放到 36 条，改前差 24 个点、改后差 21 个点
+  const N = 36;
   const both = (qf, mf) => (s) => { s.rolls.qing.familyId = qf; s.rolls.mei.familyId = mf; };
   const run = (way, qf, mf) => { const out = []; for (let seed = 1; seed <= N; seed++) out.push(live(seed * 104729, WAYS[way], 16, climb, both(qf, mf)).marks); return out; };
   const reach = (marks, opts) => { const ps = marks.flatMap((m) => Object.values(m.m_senior || {})); return ps.filter((p) => opts.some((o) => p.open.includes(o))).length / ps.length; };

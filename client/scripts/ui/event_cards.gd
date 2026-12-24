@@ -124,6 +124,7 @@ func on_event_started(data: Dictionary) -> void:
 	if not lines.is_empty():
 		var rest := data.duplicate()
 		rest.erase("drama")
+		m.duo.close()  # 断线重连先照快照把双人戏的台子搭上了：先收了，演完这几句再搭
 		m.drama.play(str(pe.eventId), "before", lines, pe.roles, on_event_started.bind(rest))
 		return
 	var ev: Dictionary = m.events_by_id.get(pe.eventId, {})
@@ -132,11 +133,15 @@ func on_event_started(data: Dictionary) -> void:
 		m.world.stage3d.cine.beat()   # 主线、人生关口：卡后头的街和天慢慢压过来
 	_dealt = data
 	if pe.kind == "milestone":
-		_show_milestone(pe, ev, _dict(data.get("locks", pe.get("locks"))), _dict(data.get("pulls", pe.get("pulls"))), _dict(data.get("costs", pe.get("costs"))), _dict(data.get("hooks", pe.get("hooks"))))
+		_show_milestone(pe, ev, _dict(data.get("locks", pe.get("locks"))), _dict(data.get("pulls", pe.get("pulls"))), _dict(data.get("costs", pe.get("costs"))), _dict(data.get("hooks", pe.get("hooks"))), bool(data.get("tell", pe.get("tell", false))))
 		return
 	# 要两个人同时动手的事：不摆选项，摆台子（一人一头，数到三）
 	if TandemUI.handles(pe, ev):
 		m.tandem.show(pe, ev)
+		return
+	# 商量着来、一人半句、猜拳定：两边都开着口，有自己的一张卡
+	if m.talk.handles(pe):
+		m.talk.show(pe, ev)
 		return
 	# 双人戏：满屏的一场，演完了再说选什么
 	if DuoUI.handles(pe):
@@ -214,7 +219,7 @@ static func milestone_options(ev: Dictionary, locks: Dictionary) -> Array:
 ## 人生关口：够不着的路是灰的，写着差多少；够得着的路上写着对门走不走得了。
 ## 这是整个游戏里最重的一次选择：分数是平时一天天攒的，路是自己挑的，可以为了对门走低的那条。
 ## costs：每条路要掏多少钱（服务器 lifeMilestoneCosts，旧服务器没有）。走得了的路上写一行「要花 …」
-func _show_milestone(pe: Dictionary, ev: Dictionary, locks: Dictionary, pulls: Dictionary = {}, costs: Dictionary = {}, hooks: Dictionary = {}) -> void:
+func _show_milestone(pe: Dictionary, ev: Dictionary, locks: Dictionary, pulls: Dictionary = {}, costs: Dictionary = {}, hooks: Dictionary = {}, hush := false) -> void:
 	m._flush_era()  # 同一天来的年代大事先弹，盖在关口上面：先知道线为什么挪了，再选路
 	var both: bool = pe.roles.has(m._other())
 	var opts: Array = milestone_options(ev, _dict(locks.get(m.my_role)))
@@ -235,7 +240,7 @@ func _show_milestone(pe: Dictionary, ev: Dictionary, locks: Dictionary, pulls: D
 	head.add_theme_constant_override("separation", 16)
 	m.modal_body.add_child(head)
 	Kit.chip(head, "人生关口", P.INK)
-	var sub: Label = m._label(head, "各选各的，可以商量" if both else "这一关只有你过", P.FS_LABEL, P.INK_MID)
+	var sub: Label = m._label(head, ("分数只有自己看得见" if hush else "各选各的，可以商量") if both else "这一关只有你过", P.FS_LABEL, P.INK_MID)
 	sub.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	sub.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	sub.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -290,10 +295,10 @@ func _show_milestone(pe: Dictionary, ev: Dictionary, locks: Dictionary, pulls: D
 			var note := cost_line(float(my_costs.get(oid, 0.0))) + hook_line(str(my_hooks.get(oid, "")))
 			if their_pulls.has(oid):
 				note += "\n" + Pull.theirs(_dict(their_pulls[oid]), their_name)
-			elif both and gated:
+			elif both and gated and not hush:  # 一会儿要亲口说的，TA 够不够得着先不告诉你
 				note += ("\n%s 够不着这条" if their_locks.has(oid) else "\n%s 也走得了") % their_name
 			b = m._option(grid, otext + note, _pick_only.bind(otext, both) if only else _pick_path.bind(oid, otext, both))
-		_path_ruler(b, my_goal, their_goal, pe, oid, my_locks.has(oid), their_locks.has(oid), opts.size() > 6)
+		_path_ruler(b, my_goal, their_goal, pe, oid, my_locks.has(oid), their_locks.has(oid), opts.size() > 6, hush)
 	m._gap(m.modal_body, 4)
 
 
@@ -350,7 +355,7 @@ func head_when(head: HBoxContainer) -> void:
 ## lifeGoal 的 have 不带发挥，这里补上 swing；再以锁为准夹一下：锁着的点不过旗，没锁的点不落在旗前。
 ## compact：路多（超过 6 条）时票不另加高，尺子压进票底下一窄条，只给字让出这一条
 func _path_ruler(b: Button, my_goal: Dictionary, their_goal: Dictionary, pe: Dictionary, option_id: String,
-		locked: bool, their_locked: bool, compact: bool) -> void:
+		locked: bool, their_locked: bool, compact: bool, hush := false) -> void:
 	var event_id := str(pe.get("eventId", ""))
 	if str(my_goal.get("id", "")) != event_id:
 		return
@@ -364,7 +369,7 @@ func _path_ruler(b: Button, my_goal: Dictionary, their_goal: Dictionary, pe: Dic
 	if str(line.get("by", "")).contains("亲近"):  # 看亲近原数的线不算发挥（sim.ts lifeScoreRaw）
 		swing = {}
 	line["have"] = path_have(float(line.get("have", 0)), float(swing.get(m.my_role, 0.0)), float(line.need), locked)
-	var theirs := GoalPanel.their_have(their_goal if str(their_goal.get("id", "")) == event_id else null, option_id)
+	var theirs := GoalPanel.their_have(their_goal if str(their_goal.get("id", "")) == event_id and not hush else null, option_id)
 	if theirs >= 0.0:
 		theirs = path_have(theirs, float(swing.get(m._other(), 0.0)), float(line.need), their_locked)
 	var r := PathRuler.new(line, theirs, P.role_color(m.my_role), P.role_color(m._other()), b.disabled)
@@ -499,6 +504,9 @@ static func learn_note(notes: Variant) -> String:
 func show_result(e: Dictionary) -> void:
 	if _wait_in_vain(e):
 		return
+	if e.get("hush") == true:
+		m.tells.begin(e)  # 结果还压着：先看自己的，再亲口去说（duet/tell_ui.gd）
+		return
 	# 重场戏：选完再演几句，演完才是结果卡
 	var lines := DramaUi.lines_for(e, m.my_role)
 	if not lines.is_empty() and e.events.get(m.my_role) != null:
@@ -564,6 +572,11 @@ func open_pair(outcome: Variant, knew: Variant = null, pose := "idle", small := 
 	return box
 
 
+## 还压着的那一条（只有我自己的结果），底下挑怎么跟 TA 说（duet/tell_ui.gd 叫）
+func show_result_card(e: Dictionary) -> void:
+	_show_milestone_result(e)
+
+
 ## 关口揭晓：每个人考了多少、走上了哪条路；两个人都过这一关时，同路是两个圆叠住，分开走是各在一边
 func _show_milestone_result(e: Dictionary) -> void:
 	var results: Dictionary = _dict(e.get("results"))
@@ -575,9 +588,10 @@ func _show_milestone_result(e: Dictionary) -> void:
 	var ev: Dictionary = m.events_by_id.get(e.events[m.my_role], {})
 	var both := results.size() == 2
 	var same: bool = e.get("resonance") == true  # 一个人过的关是 null
+	var hush: bool = e.get("hush") == true
 	var has_line := false
 	for o in ev.get("options", []):
-		if o.has("min"):
+		if o.has("min") and e.get("told") == null:  # 亲口说过了的，分已经看过了，不再从头数一遍
 			has_line = true
 	# 只有一条路、也没有成绩可说的关（上小学、退休）：不弹卡，一行字带过
 	if ev.get("options", []).size() <= 1:
@@ -597,11 +611,11 @@ func _show_milestone_result(e: Dictionary) -> void:
 	head.add_theme_constant_override("separation", 16)
 	box.add_child(head)
 	# 两个人都只剩一条路的关，服务器不等人选，当场就揭晓；收工卡看久了，那张选路的卡也会被跳过去。没见过那张卡的，先说清是什么事
-	if _gate_seen != str(ev.get("id", "")) and str(ev.get("text", "")) != "":
+	if _gate_seen != str(ev.get("id", "")) and str(ev.get("text", "")) != "" and e.get("told") == null:
 		m._label(box, str(ev.text), P.FS_LABEL, P.INK_MID)
 	_gate_seen = ""
 	var kid_gate := ev.has("kidAge")  # 孩子的关口（kid_gates.yaml）：分是孩子的，路是爹妈替孩子选的
-	Kit.chip(head, ("同路" if same else "各走各的") if both else ("孩子的关口" if kid_gate else "人生关口"), P.OVERLAP if same else P.INK)
+	Kit.chip(head, "只有你看得见" if hush else ("同路" if same else "各走各的") if both else ("孩子的关口" if kid_gate else "人生关口"), P.OVERLAP if same else P.INK)
 	var when: Label = m._label(head, "%s · %s" % [str(e.label), str(ev.get("title", ""))], 30, P.INK_SOFT)
 	when.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	# 揭晓：两个人的分同时往上数（ui/reveal.gd），数完了才露出各自走了哪条路、这一关的那句话
@@ -701,7 +715,13 @@ func _show_milestone_result(e: Dictionary) -> void:
 		if not reveals.is_empty():
 			from.modulate.a = 0.0
 			late.append(from)
-	m._pin(m._primary(box, "往下过", m._close_modal))
+	if hush:
+		for c: CanvasItem in m.tells.ask_row(box):
+			if not reveals.is_empty():
+				c.modulate.a = 0.0
+				late.append(c)
+	else:
+		m._pin(m._primary(box, "往下过", m._close_modal))
 	m._gap(m.modal_body, 4)
 	if reveals.is_empty():
 		return
@@ -748,6 +768,9 @@ func show_mirror_result(e: Dictionary) -> void:
 		return
 	if e.get("duo") is Dictionary and not e.duo.has("line"):
 		m.duo.finish(e, m.duo.show_result.bind(e))
+		return
+	if e.get("talk") is Dictionary:
+		m.talk.show_result(e)
 		return
 	m.duet.show_result(e)
 

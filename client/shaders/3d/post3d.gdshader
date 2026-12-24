@@ -31,6 +31,7 @@ uniform float punch = 0.0;         // 反差
 uniform float vivid = 1.0;         // 颜色多浓
 uniform float gain = 1.0;          // 整体亮多少
 uniform float clean = 0.0;         // 白天的白收回来几成
+uniform float ripe = 0.0;          // 半下午的柠檬黄往桃色收几成
 uniform float corner_soft = 0.0;   // 四角暗多少
 uniform float pool = 0.0;          // 离人远的地方收多少（0 关）
 uniform float pool_x = 0.5;        // 人在屏幕上的左右位置（高低用 focus_y）
@@ -72,8 +73,15 @@ void fragment() {
 	float sat = (top - c.b) / max(top, 0.01);
 	float pale = clean * smoothstep(0.62, 0.92, top) * smoothstep(0.08, 0.18, sat) * (1.0 - smoothstep(0.30, 0.50, sat));
 	pale *= 1.0 - smoothstep(0.03, 0.10, (c.r - c.g) / max(c.r, 0.01));
+	pale *= smoothstep(-0.40, -0.15, (c.r - c.g) / max(c.r, 0.01));   // 青的、薄荷绿的也不动：把绿收到跟红一样，太阳底下的青就成了蓝
 	c.b = mix(c.b, top * 0.87, pale * 0.7);
 	c.g = mix(c.g, min(c.g, c.r * 0.97), pale);
+	// 下午四五点，日光从白走到金，半路上是柠檬黄，地和脸都发黄发青。真的夕阳是往桃色走的：黄的把绿收一点、蓝补一点；
+	// 红的、绿的（砖、树叶）不动
+	float lean = (c.r - c.g) / max(c.r, 0.01);
+	float lemon = ripe * smoothstep(0.10, 0.25, sat) * smoothstep(0.30, 0.60, top) * smoothstep(-0.08, 0.0, lean) * (1.0 - smoothstep(0.14, 0.26, lean));
+	c.g = mix(c.g, min(c.g, c.r * 0.84), lemon * 0.75);
+	c.b = mix(c.b, max(c.b, c.r * 0.60), lemon * 0.75);
 	vec2 v = abs(uv - 0.5) * 2.0;
 	c *= 1.0 - corner_soft * smoothstep(0.55, 1.75, dot(v, v));
 	float t = smoothstep(1.28, 1.95, v.x + v.y) * corner;

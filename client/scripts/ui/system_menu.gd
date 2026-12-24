@@ -46,6 +46,7 @@ var studio: PhotoStudio
 var _vista := ""                ## 站在哪个取景点跟前（world3d/vistas.gd），写在相机钮底下
 var album: AlbumPage             ## 翻开的相册（album_page.gd）
 var _album_tag: AlbumTag        ## 左边那张相片：这一世最近留下的一张，点开是相册。一张也没有就不摆
+var _sky_tag: Button            ## 左边下头：拼一片天（样机，duet/side_ui.gd）
 var _dim: Control
 var _hid_hud := false            ## 开菜单时把 HUD 藏了，关的时候要放回来
 var _back_art: PageBack          ## 褪淡的世界和站着的我
@@ -82,6 +83,13 @@ func _ready() -> void:
 	_album_tag.visible = false
 	_album_tag.pressed.connect(open_album.bind(false))
 	add_child(_album_tag)
+	_sky_tag = Kit.button(self, "拼一片天（试做）", func() -> void: _then(main.skies.open))
+	_sky_tag.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_sky_tag.anchor_top = 1.0
+	_sky_tag.anchor_bottom = 1.0
+	_sky_tag.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_sky_tag.offset_bottom = -372.0       # 相册底下、两个人的名字上头
+	_sky_tag.visible = false
 	_sheet = Kit.card(Kit.accent, 36.0, true, 12.0)
 	_sheet.anchor_left = 1.0
 	_sheet.anchor_right = 1.0
@@ -164,21 +172,16 @@ func _sniff_vista() -> void:
 	var now := ""
 	if main != null and main.world != null and camera_button.visible and main.world.stage3d != null and main.world.stage3d.active():
 		var w: Node = main.world
-		var fl: Array = w.scene.get("floors", [])
 		var me: Node2D = w.me()
-		if me != null and not fl.is_empty():
-			var at := 0
-			for i in fl.size():
-				if absf(float(fl[i]) - me.position.y) < absf(float(fl[at]) - me.position.y):
-					at = i
-			now = str(Vistas.near(str(w.scene.id), me.position.x, at, fl.size() - 1).get("n", ""))
+		if me != null:
+			now = str(Vistas.at(w.scene, me.position).get("n", ""))
 	if now != _vista:
 		_vista = now
 		camera_button.queue_redraw()
 
 
 func _can_shoot() -> bool:
-	return _in_world() and not _open and not _sheet.visible and not main.modal.visible and not main.fx.is_busy()
+	return _in_world() and not (main.get("skies") != null and main.skies.is_open()) and not _open and not _sheet.visible and not main.modal.visible and not main.fx.is_busy()
 
 
 func _open_studio() -> void:
@@ -263,10 +266,14 @@ func _process(_delta: float) -> void:
 	# 定暗号、最后一回（duet/knock_ui.gd）整屏都是那一件事，也让开
 	var knocks: Variant = main.get("knocks")
 	var keeps: Variant = main.get("keeps")  # 章末挑相片（duet/keep_ui.gd）也是
-	var hushed: bool = knocks != null and (knocks.busy() or knocks.hushed()) or keeps != null and keeps.busy()
+	var backs: Variant = main.get("backs")  # 画条的那一页（duet/back_ui.gd）也是
+	var hushed: bool = knocks != null and (knocks.busy() or knocks.hushed()) or keeps != null and keeps.busy() or backs != null and backs.busy() \
+			or main.get("skies") != null and main.skies.is_open()
 	button.visible = not is_open() and not (modal != null and modal.visible) and page not in ["scroll", "portraits"] and not hushed \
 			and not (main.get("sealed") != null and main.sealed.mode != "")
-	var top := BUTTON_TOP_WORLD if _in_world() and main.get("offline_preview") != true else BUTTON_TOP_MENU
+	var top := BUTTON_TOP_MENU
+	if _in_world() and main.get("offline_preview") != true:
+		top = main.hud.right_slot_top() if main.get("hud") != null else BUTTON_TOP_WORLD
 	var edge := -32.0 - Kit.safe_sides(button).y  # 刘海在右边时让开（和 HUD 的 SIDE 对齐）
 	button.offset_left = edge - BUTTON_SIZE.x
 	button.offset_right = edge
@@ -316,6 +323,9 @@ func _back() -> void:
 		_toggled_at = Time.get_ticks_msec() / 1000.0
 		main._close_modal()
 		return
+	if main != null and main.get("skies") != null and main.skies.dismiss():
+		_toggled_at = Time.get_ticks_msec() / 1000.0
+		return
 	if studio != null:
 		_toggled_at = Time.get_ticks_msec() / 1000.0
 		close_studio()
@@ -358,6 +368,9 @@ func open() -> void:
 	_info.set("t", 0.0)
 	_info.set_process(true)
 	_album_tag.visible = _mode() != "page" and _album_tag.fill(main.life)
+	_sky_tag.visible = _mode() != "page" and main.get("skies") != null
+	_sky_tag.offset_left = 66.0 + Kit.safe_sides(_info).x
+	_sky_tag.theme = _sheet.theme
 	_album_tag.position = Vector2(66.0 + Kit.safe_sides(_info).x, 250.0)
 	if _mode() != "page":
 		var me := str(main.get("my_role"))
@@ -393,6 +406,7 @@ func close() -> void:
 	_tween.tween_property(_dim, "modulate:a", 0.0, P.T_FAST)
 	_info.visible = false
 	_album_tag.visible = false
+	_sky_tag.visible = false
 	_back_art.stop()
 	_tween.tween_property(_sheet, "position:x", _sheet.position.x + SHEET_W * 0.7, P.T_BASE).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	_tween.chain().tween_callback(_hide_all)
@@ -409,6 +423,7 @@ func _hide_all() -> void:
 	_dim.visible = false
 	_info.visible = false
 	_album_tag.visible = false
+	_sky_tag.visible = false
 	_back_art.stop()
 	_sheet.visible = false
 	_sheet.rotation = 0.0

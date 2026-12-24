@@ -9,11 +9,14 @@ extends Node
 ##   --seed=<数>          选什么、往哪儿走
 ##   --again              走完以后两个人都点「再来一世」，重新投胎再停
 ##   --faults=drop@5,sleep:20@9,lobby:15@14,idle:40@18   第几天出什么岔子（写 @gone 是两个人里走了一个以后）：
+##       @agree、@half、@fist、@tell、@alibi、@nick、@page、@back：头一回碰上这一样、正做着的时候出（商量着来、一人半句、猜拳、亲口说、串供、起外号、正写纸条、TA 背着我贴的纸）。
+##       一回只出一样，下回再碰上出下一样；--pile 是全堆在头一回上
 ##       drop 硬断 socket；sleep 切后台几秒；lobby 回大厅待几秒再进来；idle 人放下手机（连着线，什么也不按）；quit 直接退出（退出码 7）
 ##   --resume             接着上回那条线（同一个 --device 再开一回：隔天再上）
 ##   --solo=qing|mei      一个人过（电脑陪着），一个进程就行；--name=<名字> 给自己起名
 ##   --stage3d            无头也把 3D 舞台搭起来：剧情镜头照切，查得出镜头和别的东西抢屏幕
 ##   --shots=<目录>       关键的几屏存图（要真渲染器）
+##   --film=<秒>          不管在干什么，每隔这么多秒也存一张：镜头、双人戏、换季都在卡片以外，光存卡片看不见
 
 const Main := preload("res://scenes/main.tscn")
 const Guide := preload("res://scripts/ui/guide.gd")
@@ -32,11 +35,14 @@ var rng := RandomNumberGenerator.new()
 var trace: FileAccess
 var faults: Array = []
 var shots := ""
+var film := 0.0
+var _film_at := 0.0
 var t0 := 0
 
 var _tick := 0.0
 var _hooked: Node = null
 var _card_sig := ""
+var _tell_tag := ""
 var _card_at := 0.0
 var _turn := -1
 var _plan := {}        ## 这一段打算做什么 { slot, turn, kind, until }
@@ -59,10 +65,18 @@ var _taps := 0
 var _shot_n := 0
 var _again := false
 var _voted := false
+var _prank_at := 0.0
+var _prank_on := false
+var _prank_tips := 0
+var _prank_key := ""
 var _sealed_step := ""
 var _sealed_shot := ""
 var _sealed_at := 0.0
 var _lobby_at := -99.0
+var _talk_at := 0.0
+var _talk_key := ""
+var _alibi_key := ""
+var _hit_on := ""      ## 这一回已经出过岔子了：等它过去，下回碰上再出下一样
 
 
 func _arg(key: String, fallback := "") -> String:
@@ -103,6 +117,7 @@ func _ready() -> void:
 	until = int(_arg("until", "9999"))
 	think = float(_arg("think", "0.4"))
 	shots = _arg("shots")
+	film = float(_arg("film", "0"))
 	_again = _has("again")
 	rng.seed = int(_arg("seed", "1")) * 2 + (0 if bot == "qing" else 1)
 	if _arg("trace") != "":
@@ -111,7 +126,7 @@ func _ready() -> void:
 	for f in _arg("faults").split(",", false):
 		var at := f.split("@")
 		var what := at[0].split(":")
-		faults.append({"kind": what[0], "secs": float(what[1]) if what.size() > 1 else 0.0, "turn": GONE if at[1] == "gone" else int(at[1])})
+		faults.append({"kind": what[0], "secs": float(what[1]) if what.size() > 1 else 0.0, "turn": GONE if at[1] == "gone" else int(at[1]), "on": "" if at[1] == "gone" or at[1].is_valid_int() else at[1]})
 	m = Main.instantiate()
 	add_child(m)
 	add_child(Probe.new(m, func(k: String, d: Dictionary):
@@ -144,6 +159,7 @@ func _hook() -> void:
 	m.net.snapshot.connect(_on_snapshot)
 	m.net.world_state.connect(_on_world)
 	m.net.log_entries.connect(_on_log)
+	m.net.tell_changed.connect(_on_tell)
 	m.net.event_started.connect(func(d: Dictionary): _say("event", {"id": str(d.event.eventId), "roles": d.event.roles, "ek": str(d.event.kind)}))
 	m.net.failed.connect(func(t: String): _say("failed", {"text": t}))
 	m.net.connection_changed.connect(func(on: bool): _say("conn", {"on": on}))
@@ -196,6 +212,9 @@ func _bare(e: Dictionary) -> Dictionary:
 		out["tandem"] = e.tandem.get("out")
 	if e.get("sealed") is Dictionary:
 		out["sealed"] = e.sealed
+	for key in ["talk", "told", "back", "nick", "nicks"]:
+		if e.has(key):
+			out[key] = e[key]
 	if e.get("duo") is Dictionary:
 		out["duo"] = [e.duo.get("scene"), e.duo.get("out"), e.duo.get("keep")]
 	for key in ["wish", "promise", "habit", "skill", "home"]:
@@ -206,7 +225,22 @@ func _bare(e: Dictionary) -> Dictionary:
 
 func _on_log(d: Dictionary) -> void:
 	for e in d.entries:
+		if e.get("hush") == true:
+			_check_hush(e)  # 压着的那一条两边本来就不一样，等都说完了再对
+			continue
 		_say("log", {"e": _bare(e), "text": str(e.get("text", ""))})
+
+
+## 还没说出口的，对门的分和路一个字都不许有
+func _check_hush(e: Dictionary) -> void:
+	for k: String in ["results", "choices"]:
+		if (e.get(k, {}) as Dictionary).get(m._other()) != null:
+			_say("leak", {"text": "还没说就看见了 TA 的 %s：%s" % [k, str(e.get("events"))]})
+
+
+func _on_tell(d: Dictionary) -> void:
+	if d.get("done") is Dictionary:
+		_on_log({"entries": [d.done]})
 
 
 func _enter_state(s: String) -> void:
@@ -217,6 +251,8 @@ func _enter_state(s: String) -> void:
 		_spent[_state] = snappedf(float(_spent.get(_state, 0.0)) + dt, 0.01)
 		if dt > 3.0 and _state.begins_with("wait"):
 			_say("waited", {"what": _state, "secs": snappedf(dt, 0.1)})
+		elif dt > 40.0 and not _state in ["free", "playing", "after"] and not _state.begins_with("fault"):
+			_say("slow", {"what": _state, "secs": snappedf(dt, 0.1)})
 	_state = s
 	_state_at = _now()
 
@@ -233,17 +269,23 @@ func _where_am_i(btns: Array) -> String:
 		return "sealed"
 	if m.fx.is_busy():
 		return "card"
+	if m.tells.on:
+		return "tell_" + str(m.tells.step)
 	if m.after.on:
 		return "after"
 	if m.knocks.busy():
 		return "knock"
 	if m.keeps.busy():
 		return "keep"
+	if m.backs.busy():
+		return "prank"
 	if m.modal.visible:
 		if m.tandem.is_open():
 			return "tandem"
 		if m.duo.is_open():
-			return "duo"
+			return "duo" if m.duo.stage.both_ready() else "wait_duo"
+		if m.talk.is_open():
+			return _talk_state()
 		if btns.is_empty():
 			return "wait_choice" if m.modal.has_meta("waiting_event") else "wait_modal"
 		return "modal"
@@ -256,6 +298,35 @@ func _where_am_i(btns: Array) -> String:
 		"decided", "full", "busy":
 			return "wait_slot"
 	return "free"
+
+
+## 商量着来：我指了、TA 还没指，就是在等 TA
+func _talk_state() -> String:
+	var st: Dictionary = m.talk.state
+	if m.talk._built == "fist":
+		var f: Variant = st.get("fist")
+		return "wait_fist" if f is Dictionary and str(f.get("phase")) == "hold" and f.get("mine") != null and f.get("held") != true else "talk_fist"
+	if m.talk._built == "half":
+		return "wait_half" if st.get("pick") != null and str(st.pick) != "" else "talk_half"
+	var pt: Dictionary = st.get("point", {}) if st.get("point") is Dictionary else {}
+	return "wait_agree" if pt.get(m.my_role) != null and pt.get(m._other()) == null else "talk_agree"
+
+
+## 眼前正玩着哪一样
+func _with() -> String:
+	if m.talk.is_open():
+		return str(m.talk._built)
+	if m.tells.on:
+		return "tell"
+	if m.duo.is_open():
+		return "alibi" if m.duo.event_id.begins_with("u_alibi") and m.duo.stage.both_ready() else "duo"
+	if m.backs.page != null:
+		return "page"
+	if m.modal.visible and m.modal_body.get_node_or_null("Nicks") != null:
+		return "nick"
+	if m.backs.view.get("on", null) != null:
+		return "back"
+	return ""
 
 
 # ---------------------------------------------------------------- 手 ----
@@ -316,6 +387,9 @@ func _process(delta: float) -> void:
 	if _done:
 		return
 	_hook()
+	if film > 0.0 and _now() - _film_at > film:
+		_film_at = _now()
+		_shot("film_" + _state)
 	if m.tandem.is_open() and not _busy_fault:
 		_do_tandem()
 	if m.knocks.busy() and not _busy_fault:
@@ -324,8 +398,12 @@ func _process(delta: float) -> void:
 		_do_keep()
 	if m.sealed.mode != "" and not _busy_fault:
 		_do_sealed()
+	if not _busy_fault:
+		_do_prank()
 	if m.duo.is_open() and not _busy_fault:
 		_do_duo()
+	if m.talk.is_open() and not _busy_fault:
+		_do_talk()
 	_tick += delta
 	if _tick < LOOK:
 		return
@@ -338,7 +416,7 @@ func _process(delta: float) -> void:
 		btns = _buttons(m.modal_card)
 	if not _busy_fault:
 		_enter_state(_where_am_i(btns.filter(func(b): return m._page_id != "roll" or _face(b).contains("出生")) if m.screen.visible else btns))
-	var now := "%s|%s|%s|%s|%s|%s" % [_turn, m._page_id, _state, m.last_world.get("slot"), m.last_world.get("playing"), _card_sig + str(m.drama._i if m.drama.on else -1)]
+	var now := "%s|%s|%s|%s|%s|%s" % [_turn, m._page_id, _state, m.last_world.get("slot"), m.last_world.get("playing"), _card_sig + str(m.drama._i if m.drama.on else -1) + m.tells.step]
 	if m.after.on:
 		now += "|%d" % int(m.last_world.get("minute", 0))  # 看着 TA 过：钟在走就不算卡
 	if m.waits.still() != _still:
@@ -362,6 +440,9 @@ func _process(delta: float) -> void:
 	if m.drama.on:  # 重场戏：一句一句点过去
 		m.drama.tap()
 		return
+	if m.tells.on:
+		_do_tell()
+		return
 	if m.keeps.busy():
 		return
 	if m.screen.visible:
@@ -374,6 +455,22 @@ func _process(delta: float) -> void:
 			return
 		if not m.focus.auto():  # 照着心思过的时候人不用动
 			_do_world()
+
+
+## 亲口告诉 TA：TA 走过来了就挑一样接，别的一句一句点过去
+func _do_tell() -> void:
+	var t: Control = m.tells
+	var tag := "%s_%s" % [t.view.get("id", ""), t.step]
+	if tag != _tell_tag:
+		_tell_tag = tag
+		_say("tell", {"id": str(t.view.get("id", "")), "step": t.step, "line": t._said, "told": (t.view.get("told", {}) as Dictionary).keys()})
+		_shot("tell_" + tag)
+	var can := _buttons(t._row)
+	if t.step == "come":
+		if not can.is_empty():
+			_press(can[rng.randi() % can.size()], "tell")
+		return
+	t.tap()
 
 
 func _do_page(btns: Array) -> void:
@@ -483,7 +580,7 @@ func _once(key: String, f: Callable) -> void:
 
 
 func _do_card(btns: Array) -> void:
-	if m.tandem.is_open() or m.duo.is_open():
+	if m.tandem.is_open() or m.duo.is_open() or m.talk.is_open():
 		return
 	var text := _modal_text()
 	if text != _card_sig:
@@ -504,6 +601,12 @@ func _do_card(btns: Array) -> void:
 		var one: BaseButton = slips[rng.randi_range(0, slips.size() - 1)]
 		_say("press", {"text": one.accessibility_name, "off": false, "why": "", "page": m._page_id})
 		one.pressed.emit()
+		return
+	# 起外号：先挑一个现成的，再按「就叫这个」
+	var nicks: Node = m.modal_body.get_node_or_null("Nicks")
+	if nicks != null:
+		var picked := str(m.modal_body.get_node("NickEdit").text) != ""
+		_press(btns.filter(func(x: Button) -> bool: return x.text == "就叫这个")[0] if picked else nicks.get_child(rng.randi_range(0, nicks.get_child_count() - 1)), "nick")
 		return
 	var b: Button = btns[rng.randi_range(0, btns.size() - 1)]
 	_press(b)
@@ -583,6 +686,35 @@ func _do_knock() -> void:
 			m.knocks._strike()
 
 
+## 使坏：TA 身边露出那一角纸，三回里点一回，拿一张现成的贴上；街坊说了怪话，摸一把后背
+func _do_prank() -> void:
+	var ui: Node = m.backs
+	if ui.page != null:
+		if _prank_at == 0.0:
+			_prank_at = _now()
+			ui.page._take(ui.page.draws[rng.randi_range(0, ui.page.draws.size() - 1)])
+			_shot("prank_draw")
+		elif _now() - _prank_at > think + 0.4:
+			_prank_at = 0.0
+			_press(ui.page._go, "prank")
+		return
+	var on: bool = not ui._on().is_empty()
+	if on != _prank_on:
+		_prank_on = on
+		_say("prank", {"on": on})
+		if on:
+			_shot("prank_on")
+	if ui._tips != _prank_tips:
+		_prank_tips = ui._tips
+		if m.world != null and ui._clear():
+			ui.feel()
+	var key := "%s|%s" % [_turn, m.last_world.get("slot")]
+	if ui.tab.visible and _prank_key != key:
+		_prank_key = key
+		if rng.randf() < 0.34 or not ui.draft.is_empty():
+			_press(ui.tab, "prank")
+
+
 ## 一章过完，各留一天：看一会儿，随手挑一张；知道是不是同一天了就收
 func _do_keep() -> void:
 	var p = m.keeps.page
@@ -618,6 +750,9 @@ func _do_duo() -> void:
 		return
 	if m.duo.event_id == "u_torch":
 		_do_torch(st)
+		return
+	if m.duo.event_id.begins_with("u_alibi"):
+		_do_alibi(st)
 		return
 	if m.duo.event_id.begins_with("s6_ward"):
 		_do_ward(st)
@@ -694,6 +829,66 @@ func _do_torch(st) -> void:
 	for i in 12:
 		if _torch_order(i) == want:
 			st._press(st.desk_at(i))
+
+
+## 「串供」：蹲着咳一声、点「走吧」；分开问的时候挑一张，有时候先咳两声；对口供翻自己那张
+func _do_alibi(st) -> void:
+	var key := "%s%d" % [st.phase, st.n]
+	if key != _alibi_key:
+		_alibi_key = key
+		_say("alibi", {"event": m.duo.event_id, "phase": st.phase, "n": st.n})
+		_shot("alibi_" + key)
+		return
+	if st.can_cough() and rng.randf() < 0.25:
+		st._press(st._cough_rect().get_center())
+	elif st.phase == "huddle" and not st.went[st.my_role]:
+		st._press(st._go_rect().get_center())
+	elif st.phase == "ask" and st.mine < 0:
+		st._press(st._slip_rect(rng.randi_range(0, 2)).get_center())
+	elif st.phase == "match" and not st._turned(st.my_role):
+		st._press(st.size / 2.0)
+
+
+## 商量着来、一人半句、猜拳：指一项；说不拢就听 TA 的、猜拳或者改主意；猜拳出手，偶尔慢半拍，看见 TA 慢了喊一声
+func _do_talk() -> void:
+	var ui: RefCounted = m.talk
+	var st: Dictionary = ui.state
+	var f: Dictionary = st.fist if st.get("fist") is Dictionary else {}
+	var key := "%s|%s|%s|%s|%s" % [ui.event_id, ui._built, st.get("point"), f.get("phase"), f.get("round")]
+	if key != _talk_key:
+		_talk_key = key
+		_talk_at = _now() + (0.4 if str(f.get("phase", "")) in ["sly", "show"] else maxf(think, 0.4) * rng.randf_range(0.7, 1.6))
+		_say("talk", {"id": ui.event_id, "kind": ui._built, "point": st.get("point"), "phase": f.get("phase"), "round": f.get("round"), "late": f.get("late")})
+		_shot("talk_" + str(ui._built))
+		return
+	if _now() < _talk_at:
+		return
+	_talk_at = _now() + maxf(1.0, think)
+	var can := _buttons(m.modal_body)
+	if can.is_empty():
+		return
+	if ui._built == "fist":
+		var hands := can.filter(func(b): return b.has_meta("hand"))
+		if hands.is_empty():
+			if rng.randf() < 0.3:
+				_press(can[0], "cry")
+		elif str(f.get("phase", "hold")) == "sly" or f.get("mine") == null or str(f.mine) == "":
+			var sly := can.filter(func(b): return b.name == "Sly")
+			if not sly.is_empty() and not ui._sly and rng.randf() < 0.3:
+				_press(sly[0], "sly")
+			_press(hands[rng.randi() % hands.size()], "fist")
+		return
+	var opts := can.filter(func(b): return b.has_meta("oid"))
+	var rest := can.filter(func(b): return not b.has_meta("oid"))
+	if ui._built == "half":
+		if (st.get("pick") == null or str(st.pick) == "") and not opts.is_empty():
+			_press(opts[rng.randi() % opts.size()], "half")
+		return
+	var pt: Dictionary = st.point if st.get("point") is Dictionary else {}
+	if not rest.is_empty() and rng.randf() < 0.7:
+		_press(rest[rng.randi() % rest.size()], "agree")
+	elif not opts.is_empty() and (pt.get(m.my_role) == null or pt.get(m._other()) != null):
+		_press(opts[rng.randi() % opts.size()], "agree")
 
 
 ## 「后半夜」：按着守着，TA 困了递水、睡着了盖上；睡过去了缓一会儿再按醒
@@ -833,21 +1028,41 @@ func _faults() -> void:
 		return
 	if _has("resume") and not _resumed:
 		_resumed = true  # 接着上回：上回那个进程里出过的岔子不再出一遍
-		faults = faults.filter(func(x): return int(x.turn) > _turn and not (int(x.turn) == GONE and _someone_gone()))
+		faults = faults.filter(func(x): return str(x.on) != "" or int(x.turn) > _turn and not (int(x.turn) == GONE and _someone_gone()))
 		return
-	if int(faults[0].turn) == GONE:
+	var hit := -1
+	var doing := _with()
+	if doing != _hit_on and (doing != "" or _state in ["free", "playing", "wait_slot"]):
+		_hit_on = ""
+	for i in faults.size():
+		if str(faults[i].on) != "" and str(faults[i].on) == doing and _hit_on == "":
+			hit = i
+			break
+	if hit >= 0:
+		faults.push_front(faults.pop_at(hit))
+		_hit_on = "" if _has("pile") else doing
+	elif str(faults[0].on) != "":
+		var plain := faults.filter(func(x): return str(x.on) == "")
+		if plain.is_empty():
+			return
+		faults.erase(plain[0])
+		faults.push_front(plain[0])
+	if hit >= 0:
+		pass
+	elif int(faults[0].turn) == GONE:
 		if not _someone_gone():
 			return
 	elif _turn < int(faults[0].turn):
 		return
 	var f: Dictionary = faults.pop_front()
 	_busy_fault = true
-	_say("fault", f)
-	_log("出岔子：%s %s" % [f.kind, f.secs])
+	_say("fault", f.merged({"doing": doing}))
+	_log("出岔子：%s %s %s" % [f.kind, f.secs, doing])
 	_enter_state("fault_" + str(f.kind))
 	match str(f.kind):
 		"drop":
-			m.net.socket.close()
+			if m.net.socket != null:  # 正在重连的时候手里没有连接
+				m.net.socket.close()
 			await get_tree().create_timer(0.2).timeout
 		"sleep":
 			# 切后台：引擎停转，socket 没人收，回来以后系统发 RESUMED

@@ -42,6 +42,8 @@ void vertex() {
 		vec2 out_dir = normalize(VERTEX.xz + vec2(0.0001));
 		float inward = min(0.0, dot(off.xz, out_dir));
 		off.xz -= out_dir * inward * 0.85;
+		// 歪着头，耳朵前头那绺会横着荡到脸上：盖住眼睛，中段埋进腮帮子，只剩发梢戳出一小块三角。脸前头的只许左右挪两成半
+		off.x *= mix(1.0, 0.25, smoothstep(-0.03, 0.03, VERTEX.z));
 		VERTEX += off;
 	}
 	vec3 ball = VERTEX - vec3(0.0, 0.09, 0.0);
@@ -100,8 +102,11 @@ void fragment() {
 	ROUGHNESS = 1.0;
 	// 贴头皮的底不吃高光：它是平的一片，亮起来像在发际线上箍了一条灰带子
 	hair_t = normalize(round_t + T * dot(T, round_t) * 0.18); // 横着梳的丝和经线垂直，分不出正反：乘夹角，不取正负号，不然耳朵后头齐刷刷断一道
-	hair_k = vec3((tx.r - 0.5) * mix(0.0, 1.0, fine) + (UV2.x - 0.5) * mix(0.14, 0.05, away), mix(ao, 0.35 + 0.65 * ao, away) * (1.0 - bare) * mix(0.25, 1.0, step(0.05, COLOR.b)), mix(tx.r, 0.5, away));
+	hair_k = vec3((tx.r - 0.5) * mix(0.35, 1.3, fine) + (UV2.x - 0.5) * mix(0.14, 0.05, away), mix(ao, 0.35 + 0.65 * ao, away) * (1.0 - bare) * mix(0.25, 1.0, step(0.05, COLOR.b)), mix(tx.r, 0.5, away));
 #ifdef SOFT
+	if (a < 0.02) {
+		discard;                                  // 发片上空着的地方不记号
+	}
 	ALPHA = a * step(a, 0.5) * 1.6;
 #else
 	ALPHA = a;
@@ -130,7 +135,7 @@ void light() {
 	}
 	// 三档明暗，边是收紧的：和脸上那一刀合得上。交界不照网格走，顺着一束束的号错开，切出来是一缕一缕的
 	float cutline = ndl + (hair_lock * 0.20 + (hair_k.z - 0.5) * 0.22) * (1.0 - hair_far * 0.8);
-	float wrap = 0.62 * smoothstep(-0.02, 0.10, cutline) + 0.38 * smoothstep(0.44, 0.56, cutline);
+	float wrap = 0.62 * smoothstep(-0.03, 0.11, cutline) + 0.38 * smoothstep(0.30, 0.70, cutline);
 	float lum = wrap * att;
 	if (LIGHT_IS_DIRECTIONAL) {
 		// 影子的颜色偏蓝，乘在白头发上就成了一头蓝黑，老人看着像中年：浅色的头发照不到太阳也留几成主光（和皮肤的 SKIN_SHADE 一个道理）
@@ -147,7 +152,7 @@ void light() {
 	float s2 = strand_spec(T2, H, gloss * 0.22);
 	// 天使环（angel ring）：高光只有一圈，边是利落的，上下沿顺着每根丝错开，像拿笔点出来的；不要铺一片雾
 	float ring = smoothstep(0.52, 0.60, s1) * mix(1.0, 0.55, hair_far);
-	float under = smoothstep(0.50, 0.62, s2) * (1.0 - ring);
+	float under = smoothstep(0.25, 0.85, s2) * (1.0 - ring);
 	float lit = (LIGHT_IS_DIRECTIONAL ? 1.0 : 0.45) * att * smoothstep(0.02, 0.16, cutline) * hair_k.y * mix(1.0, hair_k.y, 0.4);
 	// 太阳的份额是「主光减影色」，偏黄；高光映的是天，只取它有多亮
 	vec3 sky = mix(vec3(dot(lc, vec3(0.34))), lc, 0.25) * 1.5;

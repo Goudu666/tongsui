@@ -221,7 +221,12 @@ static func at(scene: String, loop: String, x: float, other_x := INF, other_loop
 		k = 0 if x <= other_x else 1
 	elif absf(x - float(slots[1][0])) < absf(x - float(slots[0][0])):
 		k = 1
-	var c: Array = slots[k]
+	return _seat(best, k)
+
+
+## 第 k 个座位：坐哪、朝哪、多高
+static func _seat(best: Dictionary, k: int) -> Dictionary:
+	var c: Array = best.slots[k]
 	var place := {"yaw": deg_to_rad(float(c[2]))}
 	if best.has("seat"):
 		place.seat = best.seat
@@ -236,12 +241,34 @@ static func at(scene: String, loop: String, x: float, other_x := INF, other_loop
 	return {"at": pos, "place": place}
 
 
-static func _find(scene: String, loop: String, x: float, mid: float) -> Dictionary:
+## 歇脚（stage3d 的 _rests）：没事做、站久了，跟前有现成的长椅、栏杆就过去。
+## 要坐得开的：不带桌子、不用自己拿马扎、脸大致朝镜头
+static func restable(s: Dictionary) -> bool:
+	if not (s.has("seat") or s.has("rail")) or s.has("table") or s.has("own") or s.has("only"):
+		return false
+	return absf(float(s.slots[0][2])) <= 45.0 and absf(float(s.slots[1][2])) <= 45.0
+
+
+## 跟前哪儿能歇着。other_x：对门站在哪（不在跟前给 INF），给 TA 留着靠 TA 的那个座；
+## his：TA 已经坐下的地方，我坐 TA 旁边，站得稍远一点也过去
+static func rest(scene: String, x: float, other_x := INF, his := Vector3.INF) -> Dictionary:
+	var with := his.is_finite()
+	var best := _find(scene, "", x, (x + his.x) * 0.5 if with else x, true)
+	if best.is_empty():
+		return {}
+	var a: float = best.slots[0][0]
+	var b: float = best.slots[1][0]
+	if with and minf(absf(his.x - a), absf(his.x - b)) < 0.05:
+		return _seat(best, 1 if absf(his.x - a) < 0.05 else 0)
+	return _seat(best, (0 if x <= other_x else 1) if is_finite(other_x) else (0 if absf(x - a) <= absf(x - b) else 1))
+
+
+static func _find(scene: String, loop: String, x: float, mid: float, idle := false) -> Dictionary:
 	var best := {}
 	var near := INF
 	for s: Dictionary in SPOTS.get(scene, []):
 		var d := minf(absf(x - float(s.x)), absf(mid - float(s.x)))
-		if loop in s.loops and d <= float(s.reach) and d < near:
+		if (restable(s) if idle else loop in s.loops) and d <= float(s.reach) and d < near:
 			near = d
 			best = s
 	return best

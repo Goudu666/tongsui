@@ -34,10 +34,12 @@
     - { id: step, text: 俩人都穿上走两步, tags: [ adventure ], effects: { self: { mood: 5 } } }
     - { id: old, text: 说还是旧的跟脚, tags: [ patient ], effects: { self: { mood: 3 } } }
     - { id: lace, text: 就买副鞋带, cost: 0.5, tags: [ gentle ], effects: { self: { mood: 5 } } }
+    - { id: hurry, text: 催「不就一双鞋吗」, tags: [ competitive ], effects: { self: { energy: 4 }, bond: { close: -4 } } }
   resonance:
     step: { text: "四只新鞋，在镜子跟前走了个来回，一齐吱吱地响。", memory: 吱吱响的新鞋, bond: { sync: 4, close: 4 } }
     old: { text: "一块儿说的。出了大门，两双旧鞋，踩着一个点儿下的台阶。", memory: 跟脚的旧鞋, bond: { sync: 5, close: 4 } }
     lace: { text: "一副拆成两根，一人一根。那个学期，两只左脚的鞋带是红的。", memory: 一人一根鞋带, bond: { sync: 5, close: 5 } }
+    hurry: { text: 都催。催完了，又都坐下，把旧鞋的鞋带重新系了一遍。, memory: 重系的鞋带, bond: { sync: 2, close: 6 } }
   dissonance: { text: 售货员只问那一个包不包。包好了，另一个已经在楼梯口等着了。, bond: { close: 1 } }
 
 - id: pl_sr_coat

@@ -337,7 +337,7 @@ func _description() -> Dictionary:
 		var center: Vector2 = a.global_position - Vector2(0, a._height() * 0.5)
 		var on_screen: Vector2 = world.get_canvas_transform() * center
 		if a.is_visible_in_tree() and frame(size).has_point(on_screen):
-			in_frame.append(a.display_name)
+			in_frame.append(str(main.real_names.get(role, "")))
 			xs.append(on_screen.x)
 	_swap = xs.size() == 2 and xs[0] > xs[1]
 	return PhotoStory.describe(world.scene, main.life, main.content, in_frame, main.offline_preview, world.me().position)

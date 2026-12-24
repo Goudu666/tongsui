@@ -4,11 +4,39 @@ extends RefCounted
 ## 引擎自己存场景是四千字节一块地压，形态键一份份差不多的点压不下去；这里整张网格一口气压（zstd），小一大半。
 
 const KEY := &"pack"
+const SPARE := 0xC0007FFF   ## 没人用的切线统一写这个数（朝前）
+const REACH := &"reach"     ## 摊开的网格上记着：{形态键名: 推满了最远的点挪几米}
 
 
-static func squeeze(mesh: ArrayMesh) -> Array:
-	var raw := var_to_bytes((mesh.get("_surfaces") as Array)[0])
+## strands：头发的切线是发丝走向，着色器要用，留着
+static func squeeze(mesh: ArrayMesh, strands := false) -> Array:
+	var s: Dictionary = (mesh.get("_surfaces") as Array)[0]
+	_calm(s, mesh.get_blend_shape_count(), strands)
+	var raw := var_to_bytes(s)
 	return [raw.size(), raw.compress(FileAccess.COMPRESSION_ZSTD)]
+
+
+## 压之前把看不出来的零头抹平，不然全是压不动的乱数。
+## 法线收到十位一格（差不到十分之一度）。切线引擎一定要占四个字节，不给它就自己照法线编一份；除了头发没人用，全写成一个数
+static func _calm(s: Dictionary, shapes: int, strands: bool) -> void:
+	var n := int(s.vertex_count)
+	for k: String in ["vertex_data", "blend_shapes"]:
+		if not s.has(k):
+			continue
+		var b: PackedByteArray = s[k]
+		var rows := _rows(k, s, shapes)
+		var i := 0
+		for r in rows.size():
+			var w := rows[r]
+			if r % 2 == 1 and w >= 4:
+				for v in n:
+					var at := i + v * w
+					b.encode_u16(at, mini(65535, (b.decode_u16(at) + 32) & 0xFFC0))
+					b.encode_u16(at + 2, mini(65535, (b.decode_u16(at + 2) + 32) & 0xFFC0))
+					if w >= 8 and not strands:
+						b.encode_u32(at + 4, SPARE)
+			i += n * w
+		s[k] = b
 
 
 ## 近看的那份只存台上那份里没有的：点已经排好队，台上那份是它的开头一截（pack_person.gd 的 _far_first）；
@@ -16,6 +44,7 @@ static func squeeze(mesh: ArrayMesh) -> Array:
 static func squeeze_rest(mesh: ArrayMesh, far: Array, start: float) -> Array:
 	var shapes := mesh.get_blend_shape_count()
 	var s: Dictionary = (mesh.get("_surfaces") as Array)[0]
+	_calm(s, shapes, false)
 	var f: Dictionary = _unpack(far)
 	for k: String in ["vertex_data", "blend_shapes", "attribute_data", "skin_data"]:
 		if s.has(k):
@@ -46,6 +75,10 @@ static func open(pack: Dictionary, which := "near") -> ArrayMesh:
 	for k: String in pack.keys:
 		m.add_blend_shape(k)
 	m.set("_surfaces", [s])
+	var reach := {}
+	for i in (pack.get("reach", []) as PackedFloat32Array).size():
+		reach[pack.keys[i]] = pack.reach[i]
+	m.set_meta(REACH, reach)
 	return m
 
 

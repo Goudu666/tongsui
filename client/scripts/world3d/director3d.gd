@@ -73,6 +73,7 @@ var _start := Vector2.ZERO
 var _drama := false
 var _play := {}                  ## 正演的这一出（cine_plan.gd）
 var _part := ""
+var _aside := ""         ## 念信的时候让出画面的那个人（"me" / "ta"）
 var _moved := false              ## 换过景：演完要换回来
 var _aired := false              ## 借过钟点
 var _act := 0                    ## 派了几回戏：换一回神气加一，小人从头演
@@ -252,6 +253,7 @@ func drama_open(id: String, part: String, both: bool) -> bool:
 		_end()
 	_play = Plan.play_of(id)
 	_part = part
+	both = both or bool(_play.get("both", false))   # 只问我一个人，可是 TA 就站在跟前
 	var place := _find_set(_play.get("set", {}))
 	if place.is_empty() or both and not _play.get("alone", false) and str(place.scene) == str(world.scene.id) and not stage.figures.has("mei"):
 		return false
@@ -273,11 +275,19 @@ func drama_line(i: int, n: int, line: Dictionary, who: String) -> bool:
 			_gone("ta", true)
 	if not feel.is_empty():
 		_feel(feel)
+	# 手里干着活的（挖着坑）：说话的时候停一停，抬起脸来
+	var chat := str(line.get("t", "")).begins_with("「")
+	for r: String in stage.cast:
+		stage.cast[r].chat = chat
 	var kind := str(got[0])
+	# 念信：纸摊在空着的那半边，另一个人先让出画面，念完再回来
+	if kind == "" and _aside != "" and not line.has("v"):
+		kind = "tight"
+	var moved := kind != "" and _step_aside(("ta" if str(got[1]) == "me" else "me") if kind == "read" else "")
 	if kind == "" or kind == shot and _order(str(got[1])) == _roles:
 		return false
 	# 人刚换了个神气，头还没转过去：照转过去以后的样子取景，别切过去又歪
-	if not feel.is_empty():
+	if not feel.is_empty() or chat or moved:
 		_settle(0.5)
 	cut(kind, str(got[1]), got[2])
 	return true
@@ -288,6 +298,8 @@ func drama_tail() -> float:
 	var t: Array = _play.get("tail", []) if _drama and _part == "after" else []
 	if t.is_empty():
 		return 0.0
+	if _step_aside(""):
+		_settle(0.5)
 	cut(str(t[0]), str(t[2]) if t.size() > 2 else "", t[3] if t.size() > 3 else {})
 	return _hold(float(t[1]))
 
@@ -295,6 +307,101 @@ func drama_tail() -> float:
 func drama_close() -> void:
 	if _drama:
 		_end()
+
+
+# ---------------------------------------------------------------- 亲口告诉 TA（duet/tell_ui.gd）----
+
+const WALK_IN := 3.3             ## 从几米外走过来：画面外头刚好
+var _walker := ""
+var _walk_to := 0.0
+var _walk_mps := 0.0
+var _walk_left := 0.0           ## 最多再走几秒：小人让东西绊住了，也别让人干等
+var _slip: MeshInstance3D = null  ## 手里攥着的那张纸
+
+## who 从画外走到跟前：镜头架在两个人站定的地方不动，等人走进来。alone 是打电话，只有我一个人。拍不了返回 false
+func tell_open(who: String, alone: bool, mps: float) -> bool:
+	if not drama_open("tell_far" if alone else "tell", "before", not alone):
+		return false
+	if alone:
+		cut("plain", "me")
+		return true
+	cut("two")
+	var r := _role(who)
+	var p: Dictionary = stage.cast.get(r, {})
+	if not p.is_empty():
+		_walker = r
+		_walk_to = p.at.x
+		_walk_mps = mps
+		_walk_left = WALK_IN / mps + 1.0
+		p.walk = true
+		p.at.x -= WALK_IN * float(p.dir)
+		stage.figures[r].follow(p.at, 0.0, false, true)
+	return true
+
+
+func walking_in() -> bool:
+	return _walker != ""
+
+
+## 站定了：换神气、换镜头。kind 是 "" 就不切；duet 是两个人一块儿演的那一出（duo3d.gd），站到合适的远近
+func tell_shot(kind: String, who: String, feel: Dictionary, more := {}, duet := "") -> void:
+	if not _drama:
+		return
+	_arrive()
+	_feel(feel)
+	if duet != "" and stage.cast.size() == 2:
+		var gap: float = stage.duet_gap(duet) * 0.5
+		var mid: float = (stage.cast.qing.at.x + stage.cast.mei.at.x) * 0.5
+		_feel({"me": "", "ta": ""})
+		stage.cast.qing.at.x = mid - gap
+		stage.cast.mei.at.x = mid + gap
+		stage.ask_duet(duet)
+		stage.duet_hold = 3.2             # 抱住了就不松手，等这一场收了
+	_settle(0.4)
+	if kind != "":
+		cut(kind, who, more)
+
+
+## 手里那张纸：谁拿着；"" 是收起来
+func tell_slip(who: String, folded := false) -> void:
+	if _slip != null and is_instance_valid(_slip):
+		_slip.queue_free()
+	_slip = null
+	var f: Node3D = stage.figures.get(_role(who)) if who != "" else null
+	if f == null or not f.j.has("hand_r"):
+		return
+	_slip = MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(0.065, 0.075) if folded else Vector2(0.15, 0.20)
+	_slip.mesh = q
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color("#f7f1e2")
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.roughness = 1.0
+	_slip.material_override = mat
+	(f.j.hand_r as Node3D).add_child(_slip)
+	_slip.position = Vector3(0.0, -0.085 if folded else -0.11, 0.02)
+
+
+func _arrive() -> void:
+	if _walker == "":
+		return
+	var p: Dictionary = stage.cast.get(_walker, {})
+	_walker = ""
+	if not p.is_empty():
+		p.erase("walk")
+		p.at.x = _walk_to
+
+
+func _walk_on(delta: float) -> void:
+	var p: Dictionary = stage.cast.get(_walker, {})
+	if p.is_empty():
+		_walker = ""
+		return
+	p.at.x = move_toward(p.at.x, _walk_to, _walk_mps * delta)
+	_walk_left -= delta
+	if _walk_left <= 0.0 or absf(p.at.x - _walk_to) < 0.01 and absf(stage.figures[_walker].position.x - _walk_to) < 0.06:
+		_arrive()
 
 
 func _role(who: String) -> String:
@@ -333,7 +440,11 @@ func _dress(place: Dictionary, both: bool) -> void:
 		_aired = true
 		stage.moment = want.get("light", {})
 		var m := float(want.minute)
-		stage.borrow_air({"minute": m, "night": stage.night_at(m), "weather": "" if want.has("x") else stage.weather})
+		var air := {"minute": m, "night": stage.night_at(m), "weather": "" if want.has("x") else stage.weather}
+		if str(want.get("scene", "")) == Plan.HOME:   # 在家里：外头照样积着雪，可是别下到脸上来
+			air.weather = ""
+			air.today = stage.today
+		stage.borrow_air(air)
 	stage.hush = not _play.get("folks", false)
 	var gap := float(want.get("gap", 0.95)) * (0.8 if world.me().stage == "childhood" else 1.0)
 	var stand: Dictionary = _play.get("stand", {})
@@ -346,6 +457,7 @@ func _dress(place: Dictionary, both: bool) -> void:
 		parts[r] = {"at": Vector3(x, float(place.y), 0.0 if who == "me" else -0.08), "dir": 1 if left else -1, "loop": busy,
 			"emote": str(stand.get(who, "")), "calm": stand.get(who, "") == "", "n": _act, "gone": who == "ta" and not both}
 	stage.cast = parts
+	_aside = ""
 	_settle(1.2)
 
 
@@ -357,6 +469,18 @@ func _feel(feel: Dictionary) -> void:
 			p.emote = str(feel[who])
 			p.n = _act
 			p.calm = p.emote == ""
+
+
+## 念信的时候谁先让出画面（"" 是都回来）。本来就不在跟前的不管。返回有没有人进出
+func _step_aside(who: String) -> bool:
+	if who == _aside or _aside == "" and _is_gone(who):
+		return false
+	if _aside != "":
+		_gone(_aside, false)
+	if who != "":
+		_gone(who, true)
+	_aside = who
+	return true
 
 
 func _gone(who: String, yes: bool) -> void:
@@ -380,6 +504,8 @@ func _settle(secs: float) -> void:
 
 ## 收景：人、钟点、图都还回去
 func _strike() -> void:
+	_walker = ""
+	tell_slip("")
 	if not _play.is_empty() or _moved or _aired:
 		stage.cast = {}
 		stage.hush = false
@@ -503,6 +629,8 @@ func _process(delta: float) -> void:
 		return
 	stage.rim.light_energy = minf(stage.rim.light_energy, RIM)
 	_t += delta
+	if _walker != "":
+		_walk_on(delta)
 	if not _drama:
 		var me: Node2D = world.me()
 		if me.walking or me.position.distance_to(_start) > 30.0:

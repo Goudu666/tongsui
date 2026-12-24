@@ -19,6 +19,7 @@ const Torch := preload("res://scripts/duet/duo_torch.gd")
 const Rain := preload("res://scripts/duet/duo_rain.gd")
 const Ward := preload("res://scripts/duet/duo_ward.gd")
 const Stairs := preload("res://scripts/duet/duo_stairs.gd")
+const Alibi := preload("res://scripts/duet/duo_alibi.gd")
 
 var m: Node  ## main.gd
 var stage: Stage = null
@@ -57,11 +58,14 @@ func _make(scene: String, ev: Dictionary) -> Stage:
 			return Ward.new(m.my_role, m.names, title, text)
 		"stairs":
 			return Stairs.new(m.my_role, m.names, title, text)
+		"alibi":
+			var one: Dictionary = _dict(_dict(_dict(_dict(m.content.get("duo")).get(scene)).get("cases")).get(str(ev.get("id", ""))))
+			return Alibi.new(m.my_role, m.names, title, text, one, int(_dict(ev.get("requires")).get("minAge", 8)))
 	return null
 
 
 static func handles(pe: Dictionary) -> bool:
-	return pe.get("duo") is Dictionary and pe.duo.get("over") == null and str(pe.duo.get("scene", "")) in ["note", "hands", "bike", "torch", "rain", "ward", "stairs"]
+	return pe.get("duo") is Dictionary and pe.duo.get("over") == null and str(pe.duo.get("scene", "")) in ["note", "hands", "bike", "torch", "rain", "ward", "stairs", "alibi"]
 
 
 func is_open() -> bool:
@@ -75,6 +79,7 @@ func show(pe: Dictionary, ev: Dictionary) -> void:
 	m._open_modal(m.MODAL_WIDE)
 	m.modal.set_meta("waiting_event", pe.eventId)
 	m.modal_card.visible = false
+	m.hush_toast()
 	stage = _make(str(pe.duo.scene), ev)
 	stage.solo = bool(m.solo_line)
 	if m.world != null:
@@ -220,6 +225,8 @@ func show_result(e: Dictionary) -> void:
 			Torch.result(box, _dict(d.get("keep")), m.names)
 		"rain":
 			Rain.result(box, _dict(d.get("keep")), m.names)
+		"alibi":
+			Alibi.result(box, _dict(d.get("keep")), m.names)
 	m._label(box, str(e.text), 44, P.OVERLAP if ok else P.INK)
 	var waited: Variant = e.get("waited")
 	if waited is Dictionary and waited.get("line") is String:

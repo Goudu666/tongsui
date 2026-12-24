@@ -117,5 +117,36 @@ func _init() -> void:
 	check(lc.last_move_seq() == 2 and lc.sent_position(2) == Vector2(199, 720), "快照到了接着报，报的是快照以后的位置")
 	lc.free()
 
+	_later.call_deferred()
+
+
+## 要等几帧的
+func _later() -> void:
+	await process_frame
+	await _lost_before_first_look()
 	print("✓ 联机零件单测通过" if fails == 0 else "✗ %d 项失败" % fails)
 	quit(1 if fails > 0 else 0)
+
+
+## 重连刚发起就切了后台，回来头一眼看见的就是「已经断了」：也得有个回话。没有的话重连永远停在「等连上」那一步，
+## 牌子上一直写着正在重连，再也回不去（12-24 两个模拟客户端撞上的）
+func _lost_before_first_look() -> void:
+	var tcp := TCPServer.new()
+	tcp.listen(0, "127.0.0.1")
+	var ad := NakamaSocketAdapter.new()
+	ad.process_mode = Node.PROCESS_MODE_DISABLED
+	root.add_child(ad)
+	var sock := NakamaSocket.new(ad, "127.0.0.1", tcp.get_local_port(), "ws")
+	var said: Array = []
+	var ask := func() -> void: said.append(await sock.connect_async(NakamaSession.new("a.e30.c"), false, 60))
+	ask.call()
+	for i in 20:
+		await create_timer(0.02).timeout
+		if tcp.is_connection_available():
+			tcp.take_connection().disconnect_from_host()
+	tcp.stop()
+	await create_timer(0.1).timeout
+	ad.process_mode = Node.PROCESS_MODE_INHERIT
+	await create_timer(1.0).timeout
+	check(said.size() == 1 and said[0].is_exception(), "连接在头一眼以前就断了：照样回话，不挂着")
+	ad.queue_free()

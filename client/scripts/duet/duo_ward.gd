@@ -212,7 +212,7 @@ func _scene_tick(delta: float) -> void:
 
 func _scene_draw() -> void:
 	if back == null:
-		_draw_flat()
+		_draw_wait()
 	if not both_ready():
 		return
 	_draw_lids()

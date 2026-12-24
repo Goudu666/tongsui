@@ -185,7 +185,7 @@
   options:
     - { id: say, text: 说「那回我该去的」, tags: [ gentle ], effects: { self: { mood: -3 }, bond: { close: 7 } } }
     - { id: gloves, text: 把手套洗净了还回去, tags: [ patient ], effects: { self: { mood: -5 }, bond: { close: 3 } } }
-    - { id: leave, text: 放下东西就走, tags: [ solitude ], effects: { self: { mood: -9 } } }
+    - { id: leave, text: 放下东西就走, tags: [ solitude ], effects: { bond: { close: -2 }, self: { mood: -9 } } }
 
 - id: dq_thanks_same
   kind: solo
@@ -270,11 +270,11 @@
   options:
     - { id: count, text: 掏出本子，对对账, tags: [ responsible ], effects: { self: { mood: -6 } } }
     - { id: candy, text: 问「吃糖吗」, tags: [ gentle ], effects: { self: { mood: 2 } } }
-    - { id: go, text: 系上扣子就走, tags: [ solitude ], effects: { self: { mood: -8 } } }
+    - { id: go, text: 系上扣子就走, tags: [ solitude ], effects: { bond: { close: -3 }, self: { mood: -8 } } }
   resonance:
     count: { text: 一笔一笔对下来，都对，一分不差。对完了，本子合上，两个人忽然没话了。, memory: 一分不差, bond: { sync: 1, close: -8 }, flags: [ p_estranged, p_fight_money ] }
     candy: { text: 「吃糖吗？」「吃。」两只手都从兜里掏出来一把，是刚才屋里那盘的，一样的糖纸。, memory: 一样的糖纸, bond: { sync: 4, close: 5 } }
-    go: { text: 各走各的。雪地上两行脚印，越岔越开。, memory: 两行脚印, bond: { sync: 1, close: -8 }, flags: [ p_estranged, p_fight_money ] }
+    go: { text: 各走各的。雪地上两行脚印，越岔越开。, memory: 两行脚印, bond: { sync: 1, close: -2 }, flags: [ p_estranged, p_fight_money ] }
   dissonance: { text: 「你怕我还不上？」「我说了吗？」声音都不大。楼上有人推开窗户，又轻轻关上了。, bond: { close: -6 }, flags: [ p_estranged, p_fight_money ] }
 
 - id: y_fight_words
@@ -290,11 +290,11 @@
   options:
     - { id: heard, text: 说「听见了」, tags: [ adventure ], effects: { self: { mood: 3 } } }
     - { id: drunk, text: 说「喝多了」, tags: [ patient ], effects: { self: { mood: -4 } } }
-    - { id: go, text: 推上车就走, tags: [ solitude ], effects: { self: { mood: -8 } } }
+    - { id: go, text: 推上车就走, tags: [ solitude ], effects: { bond: { close: -3 }, self: { mood: -8 } } }
   resonance:
     heard: { text: 「听见了。」「我知道你听见了。」锁开了，又锁上。两个人站到看车的来撵。, memory: 站到来撵, bond: { sync: 3, close: 6 }, flags: [ p_words_out ] }
     drunk: { text: 「喝多了。」「我也喝多了。」两辆车一前一后骑出去，到路口，一个往左，一个往右。, memory: 路口, bond: { sync: 1, close: -3 } }
-    go: { text: 两辆车的脚蹬子别在一块儿，拽了半天才拽开。拽开了，各骑各的。, memory: 别住的脚蹬子, bond: { sync: 1, close: -8 }, flags: [ p_estranged, p_fight_words ] }
+    go: { text: 两辆车的脚蹬子别在一块儿，拽了半天才拽开。拽开了，各骑各的。, memory: 别住的脚蹬子, bond: { sync: 1, close: -2 }, flags: [ p_estranged, p_fight_words ] }
   dissonance: { text: 一个话还没说完，一个已经把车推出去了。车铃响了一下，不知道是谁碰的。, bond: { close: -6 }, flags: [ p_estranged, p_fight_words ] }
 
 # ===================== 和好，认的是那一桩 =====================
@@ -311,11 +311,11 @@
   options:
     - { id: egg, text: 推过去一个鸡蛋, tags: [ gentle ], effects: { self: { mood: 5 } } }
     - { id: say, text: 先提那年的名单, tags: [ responsible ], effects: { self: { mood: 3 } } }
-    - { id: eat, text: 低头喝完就走, tags: [ solitude ], effects: { self: { mood: -5 } } }
+    - { id: eat, text: 低头喝完就走, tags: [ solitude ], effects: { bond: { close: -3 }, self: { mood: -5 } } }
   resonance:
     egg: { text: 两个鸡蛋推到桌当中，碰了一下，都磕出一道纹。「葱花还多放？」「多放。」, memory: 磕出一道纹, bond: { sync: 4, close: 8 }, flags: [ p_reunited ] }
     say: { text: 「那年头一名是你。」「我知道。浆子凉了。」又要了两碗热的，坐到老板来收桌子。, memory: 两碗热的, bond: { sync: 4, close: 9 }, flags: [ p_reunited ] }
-    eat: { text: 喝得一个比一个快。钱压在碗底下，两份，每份都够两个人的。, memory: 碗底下的钱, bond: { close: 1 } }
+    eat: { text: 喝得一个比一个快。钱压在碗底下，两份，每份都够两个人的。, memory: 碗底下的钱, bond: { close: 7 } }
   dissonance: { text: 一个刚张嘴，一个已经站起来了。凳子碰倒了，两个人一块儿弯腰去扶。, bond: { close: 2 } }
 
 - id: m_reunion_money
@@ -331,11 +331,11 @@
   options:
     - { id: count, text: 坐下，当面数一遍, tags: [ responsible ], effects: { self: { mood: 3 } } }
     - { id: push, text: 按住那块砖, tags: [ adventure ], effects: { self: { mood: 5 } } }
-    - { id: leave, text: 装没看见，走了, tags: [ solitude ], effects: { self: { mood: -5 } } }
+    - { id: leave, text: 装没看见，走了, tags: [ solitude ], effects: { bond: { close: -3 }, self: { mood: -5 } } }
   resonance:
     count: { text: 一张一张数完，一分不差。「清了？」「清了。」「那走吧，喝碗馄饨。」, memory: 清了, bond: { sync: 4, close: 9 }, flags: [ p_reunited ] }
     push: { text: 两只手都按在砖上，冻得通红。「你还压上瘾了。」信封后来谁也没拿，请看河的老头喝了酒。, memory: 按在砖上, bond: { sync: 4, close: 8 }, flags: [ p_reunited ] }
-    leave: { text: 第二天石凳上只剩半块砖。往后年年还有一个信封，年年都没再撞上。, memory: 没再撞上, bond: { close: 1 } }
+    leave: { text: 第二天石凳上只剩半块砖。往后年年还有一个信封，年年都没再撞上。, memory: 没再撞上, bond: { close: 7 } }
   dissonance: { text: 信封推过来推过去，掉进了河边的雪里。一个蹲下去捡，一个已经走到桥上了。, bond: { close: 2 } }
 
 - id: m_reunion_words
@@ -351,11 +351,11 @@
   options:
     - { id: turn, text: 回过头, tags: [ gentle ], effects: { self: { mood: 5 } } }
     - { id: word, text: 提起那年那句话, tags: [ adventure ], effects: { self: { mood: 4 } } }
-    - { id: on, text: 接着往前走, tags: [ solitude ], effects: { self: { mood: -6 } } }
+    - { id: on, text: 接着往前走, tags: [ solitude ], effects: { bond: { close: -3 }, self: { mood: -6 } } }
   resonance:
     turn: { text: 一块儿回的头，都等着对方先说。桥底下过去了两条船。「吃了吗？」「吃了。」, memory: 两条船, bond: { sync: 4, close: 8 }, flags: [ p_reunited ] }
     word: { text: 「那年那句……」「听见了。那年就听见了。」栏杆冰手，谁也没把手拿开。, memory: 栏杆冰手, bond: { sync: 4, close: 9 }, flags: [ p_reunited ] }
-    on: { text: 脚步又响起来，一头一个。走到桥头，两边都停了。, memory: 站在桥头, bond: { close: 1 } }
+    on: { text: 脚步又响起来，一头一个。走到桥头，两边都停了。, memory: 站在桥头, bond: { close: 7 } }
   dissonance: { text: 一个回了头，看见的是背影。那背影一步是一步，不像是赶路。, bond: { close: 2 } }
 
 # ===================== 说了，没接 =====================

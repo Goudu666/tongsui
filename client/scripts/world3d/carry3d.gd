@@ -10,9 +10,9 @@ const Bags := preload("res://scripts/world3d/bags3d.gd")
 ## 谁带什么。arm 是演员的哪只手（按脸朝右写，和 acting3d.gd 一样）；at 拎在手里还是挎在臂弯；stands 是带着它的时候会换的站法
 const OF := {
 	"qing_teen": {"kind": "pack"},
-	"qing_middle": {"kind": "case", "arm": "r", "at": "hand", "stands": ["wide", "ease_l"]},
-	"mei_middle": {"kind": "tote", "arm": "r", "at": "elbow", "stands": ["ease_l"]},
-	"mei_old": {"kind": "sack", "arm": "l", "at": "hand", "stands": ["ease"]},
+	"qing_middle": {"kind": "case", "arm": "r", "at": "hand", "stands": ["wide", "lapel", "prop"]},
+	"mei_middle": {"kind": "tote", "arm": "r", "at": "elbow", "stands": ["ease_l", "prop"]},
+	"mei_old": {"kind": "sack", "arm": "l", "at": "hand", "stands": ["stoop", "rest"]},
 	"qing_childhood": {"kind": "worn"},
 	"mei_childhood": {"kind": "worn"},
 	"mei_teen": {"kind": "worn"},
@@ -59,12 +59,17 @@ func _init(figure: Node3D) -> void:
 
 ## 这会儿带不带着
 func out() -> bool:
-	return not f.asleep and f.loop == "" and not f.umbrella and f.umbrella_side == 0 and not f.posed and not bool(f.air.get("inside", false))
+	return not f.asleep and (f.loop == "" or f.resting and kind != "pack") and not f.umbrella and f.umbrella_side == 0 and not f.posed and not bool(f.air.get("inside", false))
 
 
 ## 手里真拎着（书包背在背上，不占手）
 func holding() -> bool:
-	return _own.has("arm") and out() and f.emote == "" and f.duet == ""
+	return _own.has("arm") and out() and f.emote == "" and not aside()
+
+
+## 该搁在脚边了：演对手戏，或者坐下歇着
+func aside() -> bool:
+	return f.duet != "" or f.resting and not f.walking
 
 
 ## 占着的是演员的哪只手
@@ -108,11 +113,11 @@ func place(delta: float, dir: int) -> void:
 		if _worn == null and on:
 			_worn = Bags.wear(f, f._line_mat(false, 0.7))
 			node = _worn.body
-			_down = 0.0 if f.duet == "" else 1.0
+			_down = 1.0 if aside() else 0.0
 		if _worn != null:
 			_worn.shown = on
 			# 演对手戏（抱一下、拉手转圈）的时候搁在脚边，不然对方的胳膊穿进琴包里
-			_down = move_toward(_down, 0.0 if f.duet == "" else 1.0, delta / DOWN_T)
+			_down = move_toward(_down, 1.0 if aside() else 0.0, delta / DOWN_T)
 			_worn.step(delta, smoothstep(0.0, 1.0, _down))
 			_worn.body.visible = on and not (f.tidy and _down > 0.0)
 		return
@@ -137,7 +142,7 @@ func place(delta: float, dir: int) -> void:
 	var at: Vector3 = _hold(-1.0).lerp(_hold(1.0), u)
 	at.z += 4.0 * u * (1.0 - u) * 0.10 * f.height          # 倒手从身前过
 	var lay := smoothstep(0.0, 1.0, _down)
-	var spot := Vector3(want * (float(f._spec.hip_half) * 2.4 + 0.05 * f.height), float(node.get_meta("tall")), 0.03 * f.height)
+	var spot := Vector3(want * (float(f._spec.hip_half) * 2.4 + 0.05 * f.height), float(node.get_meta("tall")), (0.25 if f.resting else 0.03) * f.height)
 	at = at.lerp(spot, lay)
 	# 荡：手往哪边走，包就往后拖着
 	if _was != Vector3.INF and delta > 0.0:
@@ -196,20 +201,92 @@ func _pts(list: Array, H: float) -> PackedVector3Array:
 	return out_
 
 
-## 双肩包：背在背上，两根带子从肩膀前头绕下去
+## 双肩包：贴着后背，两根扁带子翻过肩头、顺着胸口下来，从胳肢窝底下绕回包底。
+## 带子的走法是照少年小满几身衣服的面量出来的（胸口坐标，按身高算）
 func _build_pack(body: Material, trim: Material, H: float, _means: String) -> void:
-	var chest: Transform3D = f._rel(f.j.chest)
-	var sh: Vector3 = chest.affine_inverse() * f._rel(f.j.sh_l).origin
-	var x := absf(sh.x) / H
-	var y := sh.y / H
-	f._mesh(node, Kit.loft(_rings([[-0.165, 0.076, 0.036], [-0.152, 0.098, 0.054], [0.000, 0.100, 0.056], [0.050, 0.084, 0.044], [0.066, 0.046, 0.020]], H), 14, true, true), body, Vector3(0, y - 0.030, -0.128) * H)
-	f._mesh(node, Kit.loft(_rings([[-0.045, 0.062, 0.018], [0.030, 0.065, 0.020], [0.040, 0.058, 0.014]], H), 12, true, true), trim, Vector3(0, y - 0.130, -0.178) * H)
+	var at := Vector3(0, 0.050, -0.092)
+	f._mesh(node, _pouch(Vector3(0.094, 0.112, 0.050) * H, 0.46), body, at * H)
+	f._mesh(node, _pouch(Vector3(0.076, 0.046, 0.017) * H, 0.40), body, (at + Vector3(0, -0.052, -0.052)) * H)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# 拉链顺着包口拱过去，前兜一道横的，顶上一个提手
+	Kit.tube_into(st, _curve([Vector3(-0.0965, -0.010, -0.016), Vector3(-0.0905, 0.062, -0.018), Vector3(-0.0700, 0.101, -0.018), Vector3(0, 0.1125, -0.018), Vector3(0.0700, 0.101, -0.018), Vector3(0.0905, 0.062, -0.018), Vector3(0.0965, -0.010, -0.016)], at, H, 28), 0.0032 * H, 5)
+	Kit.tube_into(st, _curve([Vector3(-0.074, -0.026, -0.060), Vector3(-0.040, -0.022, -0.070), Vector3(0.040, -0.022, -0.070), Vector3(0.074, -0.026, -0.060)], at, H, 12), 0.0030 * H, 5)
+	Kit.tube_into(st, _curve([Vector3(-0.020, 0.106, 0.026), Vector3(-0.016, 0.130, 0.026), Vector3(0.016, 0.130, 0.026), Vector3(0.020, 0.106, 0.026)], at, H, 12), 0.0042 * H, 5)
+	f._mesh(node, st.commit(), trim)
+	f._mesh(node, Kit.box(Vector3(0.050, 0.013, 0.006) * H), f._toon(Color("#3E9486")), (at + Vector3(0, -0.058, -0.068)) * H)      # 小满身上那一点青
 	# 带子一边两根：贴着胸口的，和被手拽起来的。手到了才换成拽起来的那根（_tug）
 	for sg: float in [1.0, -1.0]:
-		var top := [Vector3(sg * x * 0.50, y + 0.012, -0.085), Vector3(sg * x * 0.56, y + 0.048, -0.020), Vector3(sg * x * 0.60, y + 0.026, 0.056)]
-		var tight: Array = top + [Vector3(sg * x * 0.68, y - 0.060, 0.092), Vector3(sg * x * 0.92, y - 0.130, 0.050), Vector3(sg * x * 0.70, y - 0.150, -0.080)]
-		var pulled: Array = top + [Vector3(sg * x * 0.74, y - 0.070, 0.112), Vector3(sg * GRIP.x, GRIP.y, GRIP.z), Vector3(sg * x * 0.92, y - 0.165, 0.070), Vector3(sg * x * 0.70, y - 0.160, -0.080)]
-		_straps.append([f._mesh(node, Kit.tube(_pts(tight, H), 0.0120 * H, 6), trim), f._mesh(node, Kit.tube(_pts(pulled, H), 0.0110 * H, 6), trim)])
+		var top := [Vector3(0.052, 0.140, -0.052), Vector3(0.066, 0.184, -0.026), Vector3(0.070, 0.195, 0.008), Vector3(0.068, 0.176, 0.044)]
+		var low := [Vector3(0.094, -0.046, 0.044), Vector3(0.098, -0.056, 0.002), Vector3(0.076, -0.052, -0.054)]
+		var tight: Array = top + [Vector3(0.066, 0.130, 0.080), Vector3(0.065, 0.080, 0.092), Vector3(0.068, 0.030, 0.090), Vector3(0.078, -0.014, 0.074)] + low
+		var pulled: Array = top + [Vector3(0.068, 0.134, 0.084), Vector3(0.073, 0.090, 0.112), GRIP, Vector3(0.085, 0.002, 0.106), Vector3(0.090, -0.028, 0.072)] + low
+		_straps.append([f._mesh(node, _band(tight, sg, H), trim), f._mesh(node, _band(pulled, sg, H), trim)])
+
+
+## 装了东西的软包：四角圆，上下收口。r 是半宽、半高、半厚，pw 越小越方
+static func _pouch(r: Vector3, pw: float) -> ArrayMesh:
+	const N := 24
+	const ROWS := 12
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in ROWS + 1:
+		var a := lerpf(-PI / 2.0, PI / 2.0, float(i) / ROWS)
+		var wide := pow(maxf(cos(a), 0.0), 0.42)
+		var sag := 1.0 + 0.05 * (1.0 - float(i) / ROWS)          # 底下坠一点
+		for k in N:
+			var t := TAU * k / N
+			st.set_smooth_group(0)
+			st.add_vertex(Vector3(signf(sin(t)) * pow(absf(sin(t)), pw) * r.x * wide * sag, signf(sin(a)) * pow(absf(sin(a)), 0.80) * r.y, signf(cos(t)) * pow(absf(cos(t)), pw) * r.z * wide * sag))
+	for i in ROWS:
+		for k in N:
+			var a := i * N + k
+			var b := i * N + (k + 1) % N
+			for q: int in [a, a + N, b, b, a + N, b + N]:
+				st.add_index(q)
+	st.generate_normals()
+	return st.commit()
+
+
+## 过这几个点的一条顺滑的弯，匀成 n 截
+static func _curve(list: Array, off: Vector3, H: float, n: int) -> PackedVector3Array:
+	var c := Curve3D.new()
+	for i in list.size():
+		var t: Vector3 = ((list[mini(i + 1, list.size() - 1)] as Vector3) - (list[maxi(i - 1, 0)] as Vector3)) / 6.0
+		c.add_point(((list[i] as Vector3) + off) * H, -t * H, t * H)
+	var out_ := PackedVector3Array()
+	for i in n + 1:
+		out_.append(c.sample_baked(c.get_baked_length() * i / n, true))
+	return out_
+
+
+## 扁织带：宽面贴着身子。sg 是哪一边（点都按左边写）
+static func _band(list: Array, sg: float, H: float) -> ArrayMesh:
+	const N := 34
+	const EDGE := 8
+	var way := _curve(list, Vector3.ZERO, H, N)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in N + 1:
+		var p := way[i]
+		var go := (way[mini(i + 1, N)] - way[maxi(i - 1, 0)]).normalized()
+		var out_ := (p - Vector3(0, minf(p.y, 0.125 * H), 0.020 * H)) * Vector3(0.45, 1, 1)      # 从身子当中往外
+		out_ = (out_ - go * out_.dot(go)).normalized()
+		var across := go.cross(out_)
+		var half := (0.0135 - 0.0045 * smoothstep(0.62, 0.72, float(i) / N)) * H               # 肩上那截宽，底下是细带子
+		for k in EDGE:
+			var t := TAU * k / EDGE
+			var q := p + across * signf(cos(t)) * pow(absf(cos(t)), 0.5) * half + out_ * sin(t) * 0.0034 * H
+			st.set_smooth_group(0)
+			st.add_vertex(q * Vector3(sg, 1, 1))
+	for i in N:
+		for k in EDGE:
+			var a := i * EDGE + k
+			var b := i * EDGE + (k + 1) % EDGE
+			for q: int in ([a, b, a + EDGE, b, b + EDGE, a + EDGE] if sg > 0.0 else [a, a + EDGE, b, b, a + EDGE, b + EDGE]):
+				st.add_index(q)
+	st.generate_normals()
+	return st.commit()
 
 
 ## 哪只手拽着带子，那一边的带子就跟着手绷起来

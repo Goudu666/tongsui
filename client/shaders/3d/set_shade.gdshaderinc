@@ -30,12 +30,17 @@ void light() {
 	if (LIGHT_IS_DIRECTIONAL) {
 		// 屋里：光从（看不见的）前墙那几扇窗斜进来，窗棂的影子落在后墙、家具、地上
 		float gobo = 1.0;
+		// 人身后的墙和东西：影子边是虚的，明暗差也小一档。画面里的线有一大半是影子边，全都利落，人就埋进去了
+		float back = smoothstep(0.7, 2.8, -wpos.z);
 		if (in_room > 0.5) {
 			vec3 l = normalize(mat3(INV_VIEW_MATRIX) * LIGHT);
 			vec2 q = wpos.xy + l.xy * (1.3 - wpos.z) / max(l.z, 0.1);
-			gobo = window_light(q, 0.6 * max(fwidth(q.x), fwidth(q.y)));
+			gobo = window_light(q, 0.6 * max(fwidth(q.x), fwidth(q.y)) + 0.16 * back);   // 窗棂离得越远，影子边越虚
 		}
-		DIFFUSE_LIGHT += lc * gobo * sun_lit(ndl, ATTENUATION, FRAGCOORD.xy, dot_px);
+		float lit = sun_lit(ndl, ATTENUATION, FRAGCOORD.xy, dot_px);
+		lit = mix(lit, ink_step(0.05, ndl) * smoothstep(0.05, 0.95, ATTENUATION), back) * gobo;
+		lit = mix(lit, 0.62 * ink_step(0.05, ndl), 0.34 * back);
+		DIFFUSE_LIGHT += lc * lit;
 	} else {
 		// 几盏灯的圈叠在一块不越叠越白：取最亮的那盏
 		DIFFUSE_LIGHT = max(DIFFUSE_LIGHT, lamp_lit(lc, ndl, ATTENUATION, FRAGCOORD.xy, dot_px));

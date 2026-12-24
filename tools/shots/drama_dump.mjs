@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 给 tools/shots/drama.gd 准备重场戏：影子过几辈子，每件重场戏头一回碰上的时候，把当时的局面、EVENT、LOG 原样记下来。
-// 用法：npm run content && npm run server:build && node tools/shots/drama_dump.mjs <输出.json> [几世，默认 6] [--only=s7_dig,ls_] [--force=y_fight_quota:27:why/why:rx_quota_hid/rx_quota_knew+rx_quota_paper]
+// 用法：npm run content && npm run server:build && node tools/shots/drama_dump.mjs <输出.json> [几世，默认 6] [--only=s7_dig,ls_] [--nick] [--force=y_fight_quota:27:why/why:rx_quota_hid/rx_quota_knew+rx_quota_paper]
 //   --force 影子自己走不到一块儿去的（吵翻、和好）：到了这个岁数直接摆上。逗号隔开几件，每件是 事件:岁数:小满选的/阿蘅选的:小满身上的标记/阿蘅身上的:哪张图@第几段（可以不写）
 import { writeFileSync } from "node:fs";
 import { G, C, fakeNakama, room } from "../../server/test/harness.mjs";
@@ -21,6 +21,7 @@ const want = (id) => C.drama.list[id] && !scenes[id] && (!only.length || only.so
 for (let i = 0; i < lives; i++) {
   const s = G("lifeCreate")((i + 1) * 7919, C, undefined, undefined, i % 2 === 1);
   for (const r of ["qing", "mei"]) G("lifeConfirm")(s, C, r, { qing: "小满", mei: "阿蘅" });
+  if (process.argv.includes("--nick")) s.nick = { qing: { n: "大个儿", st: "ok", at: 6, asked: 26 }, mei: { n: "门牙", st: "ok", at: 6, asked: 26 } }; // 主线里喊外号的那几处
   R.state.record.life = s;
   let open = null;
   let guard = 0;

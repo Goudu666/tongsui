@@ -164,6 +164,7 @@ var stage := "childhood"
 var needs: Dictionary = {}       ## 我的饱腹 / 精力 / 心情 / 清洁（world_view 从 WORLD.needs 喂；闲着时冒气泡用）
 var face_to := 0                 ## 0 按走的方向；2 朝右 3 朝左（搭伴面对面、碰面招手时 world_view 设）
 var neighbor: Node2D  ## 对门也在跟前时，头顶两个气泡往两边让
+var no_tag := false              ## 底下已经有一条字幕写着是谁（ui/after_me.gd）：脚下的名字不画，免得压掉半截
 var quiet_label := false         ## 搭伴挨着做同一件事：「一起……中」只让一个人写（world_view 设）
 var tag_k := 1.0                 ## 名字牌缩到几成（world_view.gd 按镜头远近给，屏幕上总是一般大小）
 var tag_dx := 0.0                ## 两人挨得太近时名字牌往两边让一让（画布坐标）
@@ -171,6 +172,7 @@ var fig_dx := 0.0                ## 3D 小人比这个节点落后多少（世�
 var label_dx := 0.0              ## 「一起……中」挪到两人中间写
 var label_dy := 0.0              ## 两人挨着各做各的：一个人的那行字抬高一行，不叠在一起
 ## 兼容旧接口：直接设目标 = 走直线过去
+var far_k := 1.0                ## 这一下点得算多远（world_view 点地的时候给镜头近了几倍）：点在画面边上就是催他跑，不管镜头近不近
 var walk_target := Vector2.ZERO:
 	set(v):
 		walk_target = v
@@ -297,7 +299,7 @@ func nudge(step: Vector2) -> void:
 
 ## 起步那一下定挡：这一趟多远。路上改了主意接着算；离得不远又紧跟着点一下，就是催他快点
 func _set_off(to: Vector2) -> void:
-	var gap := position.distance_to(to)
+	var gap := position.distance_to(to) * far_k
 	var far: Array = PACE[stage].far
 	var g := 2 if gap > float(far[1]) else (1 if gap > float(far[0]) else 0)
 	if not _path.is_empty() and gap > 30.0 and signf(to.x - position.x) == signf(_path[_path.size() - 1].x - position.x):
@@ -650,7 +652,8 @@ func _draw_over(cv: CanvasItem) -> void:
 	var c := P.role_color(role)
 	# 实时 3D 的人偶比 2D 精灵高两成（stage3d.FIG_SCALE），头发还蓬出去一截：字和气泡跟着抬，别盖在脸上
 	var head := -_height() * (BODY_3D_K if body_3d else 1.0) / maxf(scale.x, 0.01) - (24.0 if body_3d else 14.0)
-	_name_tag(cv, c)
+	if not no_tag:
+		_name_tag(cv, c)
 	if asleep:
 		_text(cv, "z z", Vector2(34, head + 30 + sin(_t * 2.0) * 6.0), 28, P.INK_SOFT)
 	elif action_label != "" and not quiet_label:
@@ -684,7 +687,8 @@ func _draw_bubbles(cv: CanvasItem, head: float, c: Color) -> void:
 
 
 func _doing_text() -> String:
-	return ("一起" if together else "") + action_label + "中…"
+	var tail := "…" if action_label.contains("，") else "中…"  # 「上学，回来帮家里收摊」这种半句话后头接不了「中」
+	return ("一起" if together else "") + action_label + tail
 
 
 const NAME_FS := 26

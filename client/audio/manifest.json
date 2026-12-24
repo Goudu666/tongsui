@@ -2037,6 +2037,18 @@
    "peak": -4.0,
    "bytes": 9858
   },
+  "sfx/cough.ogg": {
+   "seconds": 0.55,
+   "lufs": -16.5,
+   "peak": -4.0,
+   "bytes": 9385
+  },
+  "sfx/cough_mei.ogg": {
+   "seconds": 0.514,
+   "lufs": -9.9,
+   "peak": -4.0,
+   "bytes": 8260
+  },
   "sfx/day_end.ogg": {
    "seconds": 3.922,
    "lufs": -16.7,
@@ -2072,42 +2084,6 @@
    "lufs": -14.6,
    "peak": -4.0,
    "bytes": 16851
-  },
-  "sfx/knock_bell.ogg": {
-   "seconds": 1.861,
-   "lufs": -14.8,
-   "peak": -4.0,
-   "bytes": 14705
-  },
-  "sfx/knock_buzz.ogg": {
-   "seconds": 0.554,
-   "lufs": -16.7,
-   "peak": -4.0,
-   "bytes": 9842
-  },
-  "sfx/knock_crib.ogg": {
-   "seconds": 0.764,
-   "lufs": -25.5,
-   "peak": -4.0,
-   "bytes": 13956
-  },
-  "sfx/knock_pipe.ogg": {
-   "seconds": 2.311,
-   "lufs": -19.0,
-   "peak": -4.0,
-   "bytes": 30454
-  },
-  "sfx/knock_ring.ogg": {
-   "seconds": 1.159,
-   "lufs": -13.9,
-   "peak": -4.0,
-   "bytes": 16747
-  },
-  "sfx/knock_wood.ogg": {
-   "seconds": 0.568,
-   "lufs": -22.5,
-   "peak": -4.0,
-   "bytes": 10638
   },
   "sfx/gate_beat.ogg": {
    "seconds": 1.434,
@@ -2168,6 +2144,42 @@
    "lufs": -17.5,
    "peak": -4.0,
    "bytes": 69104
+  },
+  "sfx/knock_bell.ogg": {
+   "seconds": 1.861,
+   "lufs": -14.8,
+   "peak": -4.0,
+   "bytes": 14705
+  },
+  "sfx/knock_buzz.ogg": {
+   "seconds": 0.554,
+   "lufs": -16.7,
+   "peak": -4.0,
+   "bytes": 9842
+  },
+  "sfx/knock_crib.ogg": {
+   "seconds": 0.764,
+   "lufs": -25.5,
+   "peak": -4.0,
+   "bytes": 13956
+  },
+  "sfx/knock_pipe.ogg": {
+   "seconds": 2.311,
+   "lufs": -19.0,
+   "peak": -4.0,
+   "bytes": 30454
+  },
+  "sfx/knock_ring.ogg": {
+   "seconds": 1.159,
+   "lufs": -13.9,
+   "peak": -4.0,
+   "bytes": 16747
+  },
+  "sfx/knock_wood.ogg": {
+   "seconds": 0.568,
+   "lufs": -22.5,
+   "peak": -4.0,
+   "bytes": 10638
   },
   "sfx/miss.ogg": {
    "seconds": 2.029,

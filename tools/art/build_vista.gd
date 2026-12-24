@@ -1,5 +1,5 @@
 extends SceneTree
-## 远山：算好一整片山、山上的树、盘在山脊上的城墙，烘成一张网格存起来（client/art3d/vista/<名字>.res），游戏里直接读，手机上不用现算。
+## 远山：算好一整片山、山上的树、盘在山脊上的城墙，竖着切成一条条存起来（client/art3d/vista/<名字>.res，一个 MeshLibrary），游戏里直接读，手机上不用现算。
 ##   godot --headless --path client -s ../tools/art/build_vista.gd [-- --only=greatwall]
 ## 每片山写成几道山脊（一串 [x, z, 高]，米；镜头在 z = 10 朝 -z 看），中间是谷，谷底交给云海。
 ## 顶点颜色是给着色器的数（vista_land.gdshader）：r 树有多密，g 岩石几成，b 沟里暗几成，a 是山 1 / 城墙 0.5 / 树 0。
@@ -45,6 +45,7 @@ const PLACES := {
 		"walls": [], "trees": 620, "bare": [[-10.0, -58.0, 60.0]],
 	},
 }
+const TILE := 47.0      ## 一条多宽（米）：整片山是一件的话，镜头外的那大半也得交给显卡算
 var fbm := FastNoiseLite.new()
 var only := ""
 
@@ -179,7 +180,7 @@ func _bake(id: String, p: Dictionary) -> void:
 		mesh.surface_set_name(2, "wall")
 	var path := "res://art3d/vista/%s.res" % id
 	DirAccess.make_dir_recursive_absolute("res://art3d/vista")
-	ResourceSaver.save(mesh, path, ResourceSaver.FLAG_COMPRESS)
+	ResourceSaver.save(_tiles(mesh), path, ResourceSaver.FLAG_COMPRESS)
 	var tris := 0
 	for i in mesh.get_surface_count():
 		tris += mesh.surface_get_array_index_len(i) / 3 if mesh.surface_get_array_index_len(i) > 0 else mesh.surface_get_array_len(i) / 3
@@ -304,3 +305,32 @@ func _box(st: SurfaceTool, c: Vector3, size: Vector3, b: Basis, skew: float, ton
 	for f: Array in [[4, 6, 7, 5], [1, 3, 2, 0], [5, 7, 3, 1], [0, 2, 6, 4], [6, 2, 3, 7]]:
 		for k: int in [f[0], f[1], f[2], f[0], f[2], f[3]]:
 			st.add_vertex(v[k])
+
+
+## 竖着切：一个三角归它中心所在的那一条。山、树、城墙是同一种料，一条里并成一件，重合的点并掉
+static func _tiles(mesh: ArrayMesh) -> MeshLibrary:
+	var cut := {}
+	for s in mesh.get_surface_count():
+		var a := mesh.surface_get_arrays(s)
+		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var n: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+		var c: PackedColorArray = a[Mesh.ARRAY_COLOR]
+		var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(v.size()))
+		for t in range(0, idx.size(), 3):
+			var k := floori((v[idx[t]].x + v[idx[t + 1]].x + v[idx[t + 2]].x) / 3.0 / TILE)
+			if not cut.has(k):
+				var st := SurfaceTool.new()
+				st.begin(Mesh.PRIMITIVE_TRIANGLES)
+				cut[k] = st
+			for i in 3:
+				cut[k].set_normal(n[idx[t + i]])
+				cut[k].set_color(c[idx[t + i]])
+				cut[k].add_vertex(v[idx[t + i]])
+	var lib := MeshLibrary.new()
+	var keys := cut.keys()
+	keys.sort()
+	for k: int in keys:
+		(cut[k] as SurfaceTool).index()
+		lib.create_item(lib.get_item_list().size())
+		lib.set_item_mesh(lib.get_item_list().size() - 1, (cut[k] as SurfaceTool).commit())
+	return lib

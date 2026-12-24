@@ -315,7 +315,7 @@ func _washroom() -> void:
 	bowl(Vector3(16.6, 0.82, zb + 0.55), 0.17, 0.1, Color("#efe6d2"), Color("#b9d6da"))
 	for i in 3:
 		lathe(Vector3(14.3 + i * 0.14, 0.83, zb + 0.68), [[0.03, 0.0], [0.035, 0.08]], [Color("#5a86b8"), Color("#efe6d2"), Color("#7fa35a")][i], 7)
-	_label("节约用水", Vector3(15.7, 1.85, zb + 0.04), 0.0095, Color("#a83a38"))
+	_label("节约用水", Vector3(14.75, 1.98, zb + 0.04), 0.0095, Color("#a83a38"))
 	b(16.65, 17.35, 1.75, 2.5, zb, zb + 0.02, Color("#9fc0cc"))
 	b(16.6, 17.4, 1.7, 1.75, zb, zb + 0.08, DADO)
 	b(16.98, 17.02, 1.75, 2.5, zb + 0.02, zb + 0.05, DADO)
@@ -331,8 +331,8 @@ func _washroom() -> void:
 	rod([Vector3(17.8, 0.95, -5.45), Vector3(20.6, 0.95 + 0.17 * 9.3, -5.45)], 0.035, DADO.darkened(0.2), 6)
 	for i in 9:
 		rod([Vector3(17.95 + i * 0.3, 0.17 * i, -5.45), Vector3(17.95 + i * 0.3, 1.0 + 0.17 * i, -5.45)], 0.012, IRON, 4)
-	prism(arc(18.6, 2.35, 0.3, 0.3, 20, 0.0, TAU - 0.3), -6.99, -6.98, RED, Transform3D.IDENTITY, "flat")
-	_label("3", Vector3(18.6, 2.35, -6.97), 0.0125, Color("#fff3d6"))
+	prism(arc(18.6, 3.0, 0.3, 0.3, 20, 0.0, TAU - 0.3), -6.99, -6.98, RED, Transform3D.IDENTITY, "flat")
+	_label("3", Vector3(18.6, 3.0, -6.97), 0.0125, Color("#fff3d6"))
 	b(19.6, 20.5, 1.95, 2.8, -7.0, -6.98, Color("#9fc0cc"))
 	b(20.03, 20.07, 1.95, 2.8, -6.98, -6.95, DADO)
 

@@ -158,6 +158,7 @@
       text: 等来水再说
       tags: [patient]
       effects: { self: { mood: 3 } }
+    - { id: mine, text: 只拎自己家的, tags: [ solitude ], effects: { self: { energy: 5 }, bond: { close: -3 } } }
   resonance:
     carry:
       text: 你们一前一后拎到三楼，才发现拎的都是对方家的桶。
@@ -171,6 +172,7 @@
       text: 你们两家的桶排在最后，挨着。来水的时候，天已经黑了。
       memory: 挨着的桶
       bond: { sync: 2, close: 1 }
+    mine: { text: 各拎各的。水洒了一路，到三楼，两只桶都剩了半桶。, memory: 两个半桶, bond: { sync: 2, close: 5 } }
   dissonance:
     text: 楼梯湿了一整天。两个人在楼梯上碰见好几回，回回都侧身让对方，回回让到了同一边。
     bond: { close: 0 }

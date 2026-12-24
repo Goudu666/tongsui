@@ -164,6 +164,54 @@ function live(seed, met, content = C, hook = () => {}) {
   console.log("✓ 重场戏：年轻时候说的，孩子过关、自己退休的时候又说起来");
 }
 
+// ---------- 2 之四. 外号：主线里走得到的地方，一个人喊、另一个人听，不靠选中哪一项 ----------
+{
+  const NICK = { qing: { n: "大个儿", st: "ok", at: 6, asked: 6 }, mei: { n: "门牙", st: "ok", at: 6, asked: 6 } };
+  const before = (s, id) => J(G("dramaBefore")(s, C, { eventId: id, kind: "mirror", roles: ROLES, choices: {}, shadow: [] }) || {});
+  const named = (seed) => { const s = lifeAt(70, seed); s.nick = NICK; return s; };
+  const s = named(10), t = named(11);
+  // 喊的那块屏上是「你喊了 TA」，听的那块屏上是「TA 喊了你」；换一世，换一个人先喊
+  for (const [life, caller, hearer] of [[s, "qing", "mei"], [t, "mei", "qing"]]) {
+    const v = before(life, "s3_bridge");
+    assert.ok(v[caller][0].t.includes(`你喊了一声「${NICK[hearer].n}」`), v[caller][0].t);
+    assert.ok(v[hearer][0].t.includes(`${NAMES[caller]}喊了一声「${NICK[hearer].n}」`), v[hearer][0].t);
+    const b = after(life, "s7_bench", "sit", "count"); // 长椅轮到另一个人喊
+    assert.deepEqual(b[hearer].slice(-3), [`你喊了一声：「${NICK[caller].n}。」`, `「哎。」${NAMES[caller]}说。`, "「没事，就叫叫你。」"]);
+    assert.deepEqual(b[caller].slice(-3), [`${NAMES[hearer]}喊了一声：「${NICK[caller].n}。」`, "「哎。」你说。", "「没事，就叫叫你。」"]);
+  }
+  // 说了「别走」的那回不喊；没寄的信要说出来的那夜不喊；起身就走的不喊
+  assert.ok(has(after(s, "s4_leave", "wave", "give").qing, "拐弯了"));
+  assert.ok(!has(after(s, "s4_leave", "stay", "give").qing, "拐弯了"));
+  assert.ok(before(s, "s6_ward").qing[0].t.includes("你眯一会儿"));
+  const letter = named(10);
+  did(letter, "s4_letter_away", "unsent", null);
+  assert.deepEqual(before(letter, "s6_ward"), {});
+  assert.ok(!has(after(s, "s7_bench_shut", "leave", "sit").mei, "隔着一条长椅"));
+  // 闹翻那一夜改喊大名，和好那天外号回来；扭头走了的不喊
+  const night = after(s, "rf_night", "sharp", "swallow");
+  assert.equal(night.qing[0], `你头一回没喊「门牙」，喊的是「${NAMES.mei}」。`);
+  assert.equal(night.mei[1], `${NAMES.qing}头一回没喊「门牙」，喊的是「${NAMES.mei}」。`);
+  for (const [id, yes, no] of [["rf_queue", "tug", "back"], ["rf_door", "knock", "back"], ["rf_last", "half", "back"]]) {
+    assert.equal(after(s, id, yes, yes).qing.at(-1), "你又喊上「门牙」了。");
+    assert.equal(after(s, id, yes, yes).mei.at(-1), `${NAMES.qing}又喊你「门牙」了。`);
+    assert.ok(!has(after(s, id, yes, no).qing, "又喊"), id);
+  }
+  // TA 不在了，还是喊了一声；走了的那个在旁边听见的是自己的外号
+  const gone = named(10);
+  gone.persons.mei.alive = false;
+  const alone = after(gone, "s7_bench_willow_alone", "sit", null);
+  assert.ok(alone.qing[0].includes("你喊了一声「门牙」") && alone.mei[0].includes("喊了一声「门牙」") && !alone.mei[0].startsWith("你"), JSON.stringify(alone));
+  // 没起过的，一个字不多；只有一个人有外号的，喊没有的那个就不出声
+  const bare = lifeAt(70, 10);
+  assert.deepEqual([before(bare, "s3_bridge"), before(bare, "s7_dig").qing.map((l) => l.t)], [{}, ["「还挖得动吗？」", "「你说呢。」"]]);
+  assert.ok(!has(after(bare, "s7_bench", "sit", "sit").qing, "哎"));
+  bare.nick = { qing: NICK.qing };
+  assert.deepEqual(before(bare, "s3_bridge"), {});
+  // 头一个早上、讣告上，不许出现外号
+  for (const id of Object.keys(D.list).filter((x) => x === "death" || x.startsWith("ls_morning"))) assert.ok(!JSON.stringify(D.list[id]).includes(".nick"), id);
+  console.log("✓ 重场戏：外号在要紧的时候喊得出来，两块屏幕一个喊、一个听");
+}
+
 // ---------- 3. 内容里的每一句：两个人把每种选法都走一遍，都说得出来，没有空洞，长短合适 ----------
 {
   const said = new Set();
@@ -182,6 +230,9 @@ function live(seed, met, content = C, hook = () => {}) {
       for (const l of PAST) did(s, ...l[i % l.length]);
       did(s, ...(i % 3 ? [boxes[0][0], "letter", "letter"] : boxes[(i / 3) % boxes.length]));
       s.persons.qing.flags.push("p_promise");
+      // 猜了一辈子拳：谁赢得多、爱出什么，轮着来
+      G("talkBook")(s, (a) => { const w = i % 2 ? "qing" : "mei"; a.fists = 9; a.win = { qing: 2, mei: 2, [w]: 7 }; a.hist = { qing: Array(8).fill("rock"), mei: Array(8).fill("wrap") }; });
+      if (i % 2) s.nick = { qing: { n: "大个儿", st: "ok", at: 6, asked: 6 }, mei: { n: "门牙", st: "ok", at: 6, asked: 6 } }; // 一半起过外号：有几件只有起过的才有话
       if (id === "death") { mark(G("dramaAfter")(s, C, { turn: s.turn, kind: "death", gone: i % 2 ? "qing" : "mei", events: {}, choices: {} })); lines++; continue; }
       const roles = ev.kind === "solo" ? ["qing"] : ROLES;
       if (ev.kind === "solo" && i % 2) s.persons.mei.alive = false; // 一半是走了的在旁边看着，一半是 TA 在另一头
@@ -207,6 +258,12 @@ function live(seed, met, content = C, hook = () => {}) {
   const mended = lifeAt(27, 5);
   did(mended, "rf_night", "sharp", "sharp");
   mark(G("dramaAfter")(mended, C, { turn: mended.turn, kind: "mirror", events: { qing: "rf_door", mei: "rf_door" }, choices: { qing: "knock", mei: "open" } }));
+  // 在外地那些年撇下的，老了才说出来（一样一样单拿）：半句话在长椅上，没接的电话在一个人的早上
+  for (const [name, id] of [["half", "s7_bench"], ...["heard", "slow", "call", "day"].map((x) => [`unasked_${x}`, "ls_morning"]), ...["give", "bag", "letter", "phone", "owed", "red"].map((x) => [`left_${x}`, "ls_morning"])]) for (const l of past(name)) {
+    const s = lifeAt(72, 5); did(s, ...l);
+    mark(id === "s7_bench" ? G("dramaAfter")(s, C, { turn: s.turn, kind: "mirror", events: { qing: id, mei: id }, choices: { qing: "note", mei: "note" } }) : G("dramaBefore")(s, C, { eventId: id, kind: "solo", roles: ["qing"], choices: {}, shadow: [] }));
+    if (id === "ls_morning") mark(G("dramaAfter")(s, C, { turn: s.turn, kind: "solo", events: { qing: id, mei: null }, choices: { qing: "open", mei: null } }));
+  }
   assert.deepEqual(quiet, [], "每件重场戏都有话说");
   // 最后一晚敲没敲（knock.ts 的 rx_kn_last），第二天早上照实说；谁都没敲就不提
   for (const [mine, theirs, line] of [[true, true, "你回了三下。"], [false, true, "你想着，明天再回。"], [true, false, "那边没应。"], [false, false, ""]]) {
@@ -229,11 +286,10 @@ function live(seed, met, content = C, hook = () => {}) {
 
 // ---------- 主线里伤人的那几样：选了，两块屏幕上都看得见是谁做了什么 ----------
 {
-  // 随机的小事里，也这么写的那几件（docs/DRAMA.md 第七节）
-  const PLACES = C.events.filter((e) => e.kind === "mirror" && D.list[e.id] && /^(pl_|mt_same_pill|o_promise)/.test(e.id));
-  assert.ok(PLACES.length >= 13);
+  // 随机的小事里，两个人的那些全算（docs/DRAMA.md 第七节）
+  const SMALL = C.events.filter((e) => e.kind === "mirror");
   let n = 0;
-  for (const ev of C.story.events.concat(PLACES)) for (const o of ev.options) {
+  for (const ev of C.story.events.concat(SMALL)) for (const o of ev.options) {
     if (!((o.effects.bond || {}).close < 0)) continue;
     n++;
     const solo = ev.kind === "solo", s = lifeAt(40);
@@ -244,7 +300,9 @@ function live(seed, met, content = C, hook = () => {}) {
     }
     if (!solo) assert.ok(ev.resonance && ev.resonance[o.id] || (o.requires && o.requires.flags), `${ev.id}.${o.id}：两个人都这么选，得有同路的那一段`);
   }
-  assert.ok(n >= 65, `会伤到人的选项有 ${n} 个`);
+  // 一块儿把门摔上的，补也只补到「还是远了一点」：客户端看这个数认出是吵翻了，不写「共鸣」、不放圆满的那句（outcome.gd）
+  for (const ev of C.story.events.concat(C.events)) for (const [k, r] of Object.entries(ev.resonance || {})) if ((r.flags || []).includes("p_estranged")) assert.ok((r.bond || {}).close < 0, `${ev.id}.${k}：吵翻了，不能算共鸣`);
+  assert.ok(n >= 175, `会伤到人的选项有 ${n} 个`);
   console.log(`✓ 重场戏：主线和小事里 ${n} 个选项会伤到人，两块屏幕上都看得见`);
 }
 

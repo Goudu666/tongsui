@@ -1,0 +1,314 @@
+# 一人半句：同一件事，两个人手里各有半句话，不念给 TA 听谁也猜不准（规则在 server/src/talk.ts，说明见 docs/DUET.md 第十节）。
+#
+# 这几件不看地方，不进随机池：两个人碰在一处、手上都没事就来，一个年纪排几件写在 talk.ts 的 TALK_QUOTA。
+#   ways    几问。halves 是两个半句：text 要念出口的（16 个字以内），fits 是这半句对得上的几项（至少两项）。
+#           两边重着的正好一项，那就是答案；答案由 build-content 自己算，不用写。text 是对上了的那句
+#   wrong   两个人选成一样、可是错了的
+#   dissonance  两个人选得不一样的
+#   memory  对上了留下的那样东西（8 个字以内）
+# 两问的答案不一样，头半句在谁手里也轮着来：再玩一世不是同一道题。
+# 写法：四项摆成两行两列，一个人知道是哪一行，一个人知道是哪一列。
+
+# ---------- 小时候 ----------
+
+- id: hf_errand
+  kind: mirror
+  stage: childhood
+  talk: half
+  requires: { minAge: 4 }
+  title: 买什么来着
+  text: 家里让下楼买一样东西。走到小卖部柜台跟前，两个人都只记得半句。
+  options:
+    - { id: soy, text: 一瓶酱油 }
+    - { id: vinegar, text: 一瓶醋 }
+    - { id: salt, text: 一袋盐 }
+    - { id: sugar, text: 一袋白糖 }
+  ways:
+    - halves: [{ text: 是黑的，拿瓶子装, fits: [soy, vinegar] }, { text: 是咸的, fits: [soy, salt] }]
+      text: 酱油买对了。跑到楼门口就闻见了，鱼已经出锅，拿醋烧的。
+    - halves: [{ text: 是白的，一粒一粒的, fits: [salt, sugar] }, { text: 不是咸的, fits: [vinegar, sugar] }]
+      text: 白糖买对了。纸袋角上漏了一点，一路上两个人轮着拿手指头接。
+  wrong: 拎回去，家里人举着看了半天，说：「也行吧，先搁着。」又跑了一趟。
+  dissonance: { text: 一人买了一样。家里人接过去，笑得直不起腰。 }
+  memory: 只记得半句
+
+- id: hf_candy
+  kind: mirror
+  stage: childhood
+  talk: half
+  requires: { minAge: 5 }
+  title: 糖藏哪儿了
+  text: 年货里那包糖让大人藏起来了。一个瞄见了一眼，一个听见了一声。
+  options:
+    - { id: tin, text: 柜子顶上的铁盒 }
+    - { id: basket, text: 门框上挂的竹篮 }
+    - { id: jar, text: 床底下的铁桶 }
+    - { id: quilt, text: 被垛里头 }
+  ways:
+    - halves: [{ text: 放的时候踩了凳子, fits: [tin, basket] }, { text: 听见铁盖子响了, fits: [tin, jar] }]
+      text: 铁盒里压着一张纸条：「一人一块，多了没有。」两个人真就一人拿了一块。
+    - halves: [{ text: 放的时候没踩凳子, fits: [jar, quilt] }, { text: 一点儿响动都没有, fits: [basket, quilt] }]
+      text: 手伸进被垛，摸着了。两个人蒙在被子底下，一人含了一块，谁也没说话。
+  wrong: 翻了个底朝天，没有。大人站在门口看着，那包糖就在手里拎着。
+  dissonance: { text: 一人翻一头，翻得叮当响，把大人翻醒了。 }
+  memory: 一人一块
+
+- id: hf_channel
+  kind: mirror
+  stage: childhood
+  talk: half
+  requires: { minAge: 6 }
+  title: 几频道
+  text: 昨天说好了，今天接着看动画片。几频道，两个人一人记着一半。
+  options:
+    - { id: two, text: 二频道 }
+    - { id: five, text: 五频道 }
+    - { id: six, text: 六频道 }
+    - { id: nine, text: 九频道 }
+  ways:
+    - halves: [{ text: 是个双数, fits: [two, six] }, { text: 比四大, fits: [five, six, nine] }]
+      text: 刚好唱到片头曲。两个人挤在一张马扎上，从头看到尾，谁也没眨眼。
+    - halves: [{ text: 是个单数, fits: [five, nine] }, { text: 比七小, fits: [two, five, six] }]
+      text: 拧过去正唱片头曲。唱完，停电了。后头那一集，是两个人自己编着演完的。
+  wrong: 拧过去，是个人在讲怎么养猪。等拧回来，已经演完了。
+  dissonance: { text: 一个往左拧，一个往右拧，旋钮掉下来了。 }
+  memory: 片头曲
+
+- id: hf_bring
+  kind: mirror
+  stage: childhood
+  talk: half
+  requires: { minAge: 7 }
+  title: 明天带什么
+  text: 放学时候，老师说明天要带一样东西。底下太吵，一人听见半句。
+  options:
+    - { id: leaf, text: 一片树叶 }
+    - { id: stone, text: 一块石头 }
+    - { id: button, text: 一颗扣子 }
+    - { id: cloth, text: 一块碎布 }
+  ways:
+    - halves: [{ text: 楼底下就捡得着, fits: [leaf, stone] }, { text: 软的，能剪开, fits: [leaf, cloth] }]
+      text: 两片叶子一样大。老师给贴在了一张纸上，底下写了两个名字。
+    - halves: [{ text: 得跟家里大人要, fits: [button, cloth] }, { text: 硬的，剪不动, fits: [stone, button] }]
+      text: 一颗红的，一颗蓝的，缝成了一个布老虎的两只眼睛。
+  wrong: 全班就你俩带错了。站在后头互相看了一眼，憋着没敢笑。
+  dissonance: { text: 一个带对了，一个带错了。带对的那个举着手说：「我们俩合用一个。」 }
+  memory: 两个名字
+
+- id: hf_pigeon
+  kind: mirror
+  stage: childhood
+  talk: half
+  requires: { minAge: 8 }
+  title: 鸽子落哪儿了
+  text: 楼顶少了一只鸽子。一个看见它往哪边飞，一个看见它落在什么上头。
+  options:
+    - { id: willow, text: 河边那棵柳树 }
+    - { id: pier, text: 河边的石头桥墩 }
+    - { id: pole, text: 厂门口的木头杆子 }
+    - { id: chimney, text: 厂里的砖烟囱 }
+  ways:
+    - halves: [{ text: 往河边飞的, fits: [willow, pier] }, { text: 落在木头上了, fits: [willow, pole] }]
+      text: 就在柳树杈上，歪着头往下看。吹了声口哨，它落在两个人当中了。
+    - halves: [{ text: 往厂子那边飞的, fits: [pole, chimney] }, { text: 落在砖头石头上了, fits: [pier, chimney] }]
+      text: 烟囱根底下，一地它掉的灰毛。喊了两声，它从梯子上蹦下来了。
+  wrong: 找到天黑也没找着。回到楼顶，它早在笼子里站着了。
+  dissonance: { text: 一个往东找，一个往西找，各喊各的。末了是它自己飞回来的。 }
+  memory: 一声口哨
+
+# ---------- 十几岁 ----------
+
+- id: hf_where
+  kind: mirror
+  stage: teen
+  talk: half
+  requires: { minAge: 12 }
+  title: 在哪儿等
+  text: 电话串了线，说好在哪儿碰头，一人听清半句，电话就断了。
+  options:
+    - { id: near_stop, text: 桥这头的站牌 }
+    - { id: near_post, text: 桥这头的邮筒 }
+    - { id: far_stop, text: 桥那头的站牌 }
+    - { id: far_post, text: 桥那头的邮筒 }
+  ways:
+    - halves: [{ text: 在桥这头, fits: [near_stop, near_post] }, { text: 有个站牌, fits: [near_stop, far_stop] }]
+      text: 两个人从两边跑过来，差点在站牌底下撞上。
+    - halves: [{ text: 得过了桥, fits: [far_stop, far_post] }, { text: 是个绿的邮筒, fits: [near_post, far_post] }]
+      text: 绿邮筒边上，一人靠一边，都说自己刚到。
+  wrong: 地方记错了，可错到了一处。站了半天，都觉得自己没错。
+  dissonance: { text: 一个在这头等，一个在那头等，等到桥上的灯都亮了。 }
+  memory: 桥头的站牌
+
+- id: hf_quiz
+  kind: mirror
+  stage: teen
+  talk: half
+  requires: { minAge: 13 }
+  title: 半块黑板
+  text: 小考考什么，老师写在黑板角上，让值日的擦了。一人记着半行。
+  options:
+    - { id: tue_math, text: 礼拜二考数学 }
+    - { id: tue_english, text: 礼拜二考英语 }
+    - { id: thu_math, text: 礼拜四考数学 }
+    - { id: thu_english, text: 礼拜四考英语 }
+  ways:
+    - halves: [{ text: 是礼拜二, fits: [tue_math, tue_english] }, { text: 是英语, fits: [tue_english, thu_english] }]
+      text: 全班就你俩背了单词。卷子发下来，老师说，今天先考默写课文。
+    - halves: [{ text: 是礼拜四, fits: [thu_math, thu_english] }, { text: 是数学, fits: [tue_math, thu_math] }]
+      text: 头天晚上刚对过那道大题。卷子一翻，两个人在两排上都坐直了。
+  wrong: 一块儿复习错了。两张卷子，错得一模一样，老师看了好几眼。
+  dissonance: { text: 一个复习了这门，一个复习了那门。考完对了对，一块儿叹了口气。 }
+  memory: 半块黑板
+
+- id: hf_song
+  kind: mirror
+  stage: teen
+  talk: half
+  requires: { minAge: 15 }
+  title: 哪盘磁带
+  text: 音像店里放了一首歌，走到门口就放完了。一人记住了一样。
+  options:
+    - { id: her_blue, text: 蓝封皮，女的唱的 }
+    - { id: her_red, text: 红封皮，女的唱的 }
+    - { id: him_blue, text: 蓝封皮，男的唱的 }
+    - { id: him_red, text: 红封皮，男的唱的 }
+  ways:
+    - halves: [{ text: 是个女的唱的, fits: [her_blue, her_red] }, { text: 封皮是蓝的, fits: [her_blue, him_blue] }]
+      text: 一副耳机一人一只，从街口听到楼底下，又从头听了一遍。
+    - halves: [{ text: 是个男的唱的, fits: [him_blue, him_red] }, { text: 封皮是红的, fits: [her_red, him_red] }]
+      text: 就是这首。一人一只耳机，线不够长，走路只好挨着走。
+  wrong: 买回来一放，是教广播体操的。听了一个暑假，都会做了。
+  dissonance: { text: 一人买了一盘，都不是。换着听了一个夏天。 }
+  memory: 一人一只耳机
+
+# ---------- 青年 ----------
+
+- id: hf_locker
+  kind: mirror
+  stage: young
+  talk: half
+  requires: { minAge: 19 }
+  title: 几号柜
+  text: 包存在车站的柜子里，条子让雨淋花了，一人认得出半行。
+  options:
+    - { id: up_wall, text: 上排靠墙那个 }
+    - { id: up_door, text: 上排靠门那个 }
+    - { id: low_wall, text: 下排靠墙那个 }
+    - { id: low_door, text: 下排靠门那个 }
+  ways:
+    - halves: [{ text: 是上排, fits: [up_wall, up_door] }, { text: 靠门, fits: [up_door, low_door] }]
+      text: 门一拉开，里头是空的。管理员探出头来：「等你俩半天了，包在我这儿。」
+    - halves: [{ text: 是下排, fits: [low_wall, low_door] }, { text: 靠墙, fits: [up_wall, low_wall] }]
+      text: 蹲下一拧就开了。里头除了两个包，还有早上忘拿的那兜橘子。
+  wrong: 拧了半天打不开。管理员过来，看看条子，又看看你俩。
+  dissonance: { text: 一人守着一个柜子拧，谁也没拧开。 }
+  memory: 淋花的条子
+
+- id: hf_feast
+  kind: mirror
+  stage: young
+  talk: half
+  requires: { minAge: 23 }
+  title: 几号楼几门
+  text: 去吃喜酒，请帖忘在家里。几号楼、几门，一人记着一个数。
+  options:
+    - { id: three_two, text: 三号楼二门 }
+    - { id: three_four, text: 三号楼四门 }
+    - { id: five_two, text: 五号楼二门 }
+    - { id: five_four, text: 五号楼四门 }
+  ways:
+    - halves: [{ text: 是三号楼, fits: [three_two, three_four] }, { text: 是四门, fits: [three_four, five_four] }]
+      text: 门一开，满屋子的人一块儿喊：「就等你俩了！」
+    - halves: [{ text: 是五号楼, fits: [five_two, five_four] }, { text: 是二门, fits: [three_two, five_two] }]
+      text: 楼梯上就听见碰杯了。推门进去，正好留着两个挨着的座。
+  wrong: 敲开了，也在办喜事。坐下吃了两口才发现，新郎不认识。
+  dissonance: { text: 一个上了这个门，一个上了那个门，隔着楼道窗户互相招手。 }
+  memory: 就等你俩了
+
+# ---------- 中年 ----------
+
+- id: hf_recheck
+  kind: mirror
+  stage: middle
+  talk: half
+  requires: { minAge: 31 }
+  title: 哪天复查
+  text: 老人哪天复查，大夫说的时候，一个在缴费，一个在扶人。
+  options:
+    - { id: tue_am, text: 礼拜二上午 }
+    - { id: tue_pm, text: 礼拜二下午 }
+    - { id: thu_am, text: 礼拜四上午 }
+    - { id: thu_pm, text: 礼拜四下午 }
+  ways:
+    - halves: [{ text: 是礼拜四, fits: [thu_am, thu_pm] }, { text: 得空着肚子去, fits: [tue_am, thu_am] }]
+      text: 头一个号。出来天还早，三个人在医院门口喝了碗豆浆。
+    - halves: [{ text: 是礼拜二, fits: [tue_am, tue_pm] }, { text: 吃了中午饭再去, fits: [tue_pm, thu_pm] }]
+      text: 去了正好叫到号。大夫说挺好，老人把这两个字念了一路。
+  wrong: 去错了日子。大夫说来都来了，顺手给量了个血压。
+  dissonance: { text: 一个请了这天假，一个请了那天假。两天都陪着去了一趟。 }
+  memory: 头一个号
+
+- id: hf_key
+  kind: mirror
+  stage: middle
+  talk: half
+  requires: { minAge: 39 }
+  title: 钥匙在哪儿
+  text: 老屋的门锁上了，备用钥匙搁哪儿，一个记得放的，一个记得挪过。
+  options:
+    - { id: lintel, text: 门框上头 }
+    - { id: mat, text: 门口垫子底下 }
+    - { id: shed_top, text: 车棚顶上 }
+    - { id: saddle, text: 旧车的车座底下 }
+  ways:
+    - halves: [{ text: 就在门口，没拿远, fits: [lintel, mat] }, { text: 得弯腰才够得着, fits: [mat, saddle] }]
+      text: 掀开垫子，钥匙底下压着张字条，是老人的字：「又忘了吧。」
+    - halves: [{ text: 不在楼上, fits: [shed_top, saddle] }, { text: 得踮起脚, fits: [lintel, shed_top] }]
+      text: 踮着脚摸了一手灰，摸着了。钥匙上还拴着当年那截红毛线。
+  wrong: 摸了一手灰，没有。两个人坐在楼梯上，等开锁的来。
+  dissonance: { text: 一人翻一处，都没有。末了发现窗户没关。 }
+  memory: 又忘了吧
+
+# ---------- 老了 ----------
+
+- id: hf_name
+  kind: mirror
+  stage: old
+  talk: half
+  requires: { minAge: 61 }
+  title: 叫什么来着
+  text: 过去一个人，冲你俩点了点头。认识，名字一人想起一半。
+  options:
+    - { id: liu_watch, text: 修表的老刘 }
+    - { id: liu_gym, text: 教体育的老刘 }
+    - { id: ma_watch, text: 修表的老马 }
+    - { id: ma_gym, text: 教体育的老马 }
+  ways:
+    - halves: [{ text: 姓马, fits: [ma_watch, ma_gym] }, { text: 从前教体育的, fits: [liu_gym, ma_gym] }]
+      text: 喊了一声，那人站住了，回头就是一嗓子：「立正！」
+    - halves: [{ text: 姓刘, fits: [liu_watch, liu_gym] }, { text: 从前修表的, fits: [liu_watch, ma_watch] }]
+      text: 喊了一声，那人回过头，先看了看你俩手腕上的表。
+  wrong: 喊错了。那人摆摆手，也想不起来你俩叫什么。
+  dissonance: { text: 一个喊这个，一个喊那个。那人左右看看，走了。 }
+  memory: 喊住的那个人
+
+- id: hf_pill
+  kind: mirror
+  stage: old
+  talk: half
+  requires: { minAge: 66 }
+  title: 掉出来的一片
+  text: 药盒掉在地上，捡起来一片，该搁哪一格，一人记着一半。
+  options:
+    - { id: before_am, text: 早饭前那格 }
+    - { id: after_noon, text: 午饭后那格 }
+    - { id: after_eve, text: 晚饭后那格 }
+    - { id: before_bed, text: 临睡前那格 }
+  ways:
+    - halves: [{ text: 是白天吃的, fits: [before_am, after_noon] }, { text: 得空着肚子吃, fits: [before_am, before_bed] }]
+      text: 搁回去了，一格不差。盖上盖子，又打开数了一遍。
+    - halves: [{ text: 天黑了才吃, fits: [after_eve, before_bed] }, { text: 吃饱了再吃, fits: [after_noon, after_eve] }]
+      text: 搁对了。一个倒水，一个数片，配合得跟药房似的。
+  wrong: 说得都挺有把握。拿去药店一问，人家说不是这格。
+  dissonance: { text: 一人说一格，谁也不服谁。末了拿去药店，让人家给分的。 }
+  memory: 一格不差

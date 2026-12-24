@@ -8,8 +8,8 @@ from __future__ import annotations
 import numpy as np
 
 from . import amb, foley, inst
-from .dsp import (Mix, bp, bursts, fade, glue, level, lp, midi, modal, moving_band, reverb, rng_for, sec, softclip,
-                  swell, to_stereo, trim, white)
+from .dsp import (SR, Mix, bp, bursts, fade, glue, level, lp, midi, modal, moving_band, reson, reverb, rng_for, sec, softclip,
+                  swell, times, to_stereo, trim, white)
 from .music import P
 
 
@@ -406,7 +406,31 @@ def gate_top():
     return reverb(softclip(mx.buf, 1.1), 2.6, 0.26, 5000, 75)
 
 
+# 咳嗽：[嗓子多粗（赫兹）, 几处共鸣（频率、多尖、多响）, 中间那口气多长, 收尾多长, 嘶声, 嗓子里的颤]
+# 数是照机器耳朵（ear.py）一轮一轮试出来的：头一版它只听成「说话」，这一版头两名是打喷嚏和咳嗽
+COUGH = {
+    "cough": (135.0, ((745, 7.5, 1.19), (1610, 6.5, 1.21), (3760, 0.63, 0.16)), 0.286, 0.25, 0.14, 0.43),
+    "cough_mei": (235.0, ((720, 5.5, 0.96), (1666, 4.2, 0.96), (6950, 2.8, 0.88)), 0.184, 0.21, 0.055, 0.10),
+}
+
+
+def cough(name: str):
+    """「串供」里咳的一声：气猛地冲开嗓子，在胸口和嘴里嗡一下，往下收。一下就是一声，数得清几下。"""
+    f0, form, mid, tail, hiss, flap = COUGH[name]
+    rng = rng_for(name)
+    n = sec(0.55)
+    t = times(n)
+    air = white(n, rng)
+    y = sum(reson(air, f, q) * g for f, q, g in form)
+    y = y / np.abs(y).max() + bp(air, 1500, 7600) * hiss * np.exp(-t / 0.28)
+    y *= np.interp(t, [0, 0.016, 0.046, mid, mid + tail], [0, 1, 0.9, 0.49, 0])
+    ph = np.cumsum(np.interp(t, [0, 0.04, mid + tail], [f0 * 1.6, f0 * 1.15, f0 * 0.6])) / SR
+    y *= 1 - flap + flap * 1.6 * np.maximum(0, 1 - (ph % 1) * 5)
+    return softclip(fade(y, 0.001, 0.05), 1.0 if name == "cough" else 3.0)
+
+
 UI = {
+    "cough": lambda: cough("cough"), "cough_mei": lambda: cough("cough_mei"),
     "gate_push": gate_push, "gate_glow": gate_glow, "gate_hush": gate_hush, "gate_gold": gate_gold, "gate_open_yard": gate_open_yard,
     "gate_open": gate_open, "gate_open_top": gate_open_top, "gate_rush": gate_rush, "gate_beat": gate_beat, "gate_top": gate_top,
     "gain": gain, "bead": bead, "seal": seal, "pass": passed, "miss": missed, "settle": settle,

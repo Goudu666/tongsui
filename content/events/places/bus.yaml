@@ -35,7 +35,7 @@
     - { id: hand, text: "拉着手站", tags: [ gentle ], effects: { self: { mood: 5 } } }
     - { id: guess, text: "猜下个路口往哪边转", tags: [ patient ], effects: { self: { mood: 4, mind: 0.2 } } }
   resonance:
-    free: { text: "没分出来。两个人一块儿坐到了那篮鸡蛋边上，差一拃。", memory: 差一拃的鸡蛋, bond: { sync: 4, close: 4 } }
+    free: { text: "没分出来。一个急刹车，两个人一块儿坐进了那篮鸡蛋里。", memory: 一篮鸡蛋, bond: { sync: 4, close: 4 } }
     hand: { text: "一转，人没倒，换了个边。左边的成了右边的。", memory: 换了个边, bond: { sync: 5, close: 5 } }
     guess: { text: "都说左。车没拐，直着开过去了，两个人还是往左歪了一下。", memory: 往左歪一下, bond: { sync: 5, close: 3 } }
   dissonance: { text: "路口到了，一个抓着栏杆，一个抓着大人的衣角。转过去，谁也看不见谁了。", bond: { close: 1 } }
@@ -96,8 +96,10 @@
     - { id: share, text: "坐一个座，一人一半", tags: [ gentle ], effects: { self: { mood: 6 } } }
     - { id: stand, text: "都说不坐，站得住", tags: [ competitive ], effects: { self: { mood: 4, body: 0.1 } } }
     - { id: loop, text: "坐到头，不下车", tags: [ patient ], effects: { self: { mood: 5 } } }
+    - { id: sit, text: 自己先坐下了, tags: [ solitude ], effects: { self: { energy: 6 }, bond: { close: -3 } } }
   resonance:
     share: { text: "一人悬着半边。拐弯的时候，谁也没敢松手。", memory: 一人半个座, bond: { sync: 5, close: 5 } }
     stand: { text: "站了一站地，一块儿坐下了。", memory: 站了一站地, bond: { sync: 5, close: 4 } }
     loop: { text: "哪一站都有个说头。说到终点，还差两站没说完。", memory: 没说完的站, bond: { sync: 5, close: 5 } }
+    sit: { text: 一块儿坐下去的，卡住了。一车的人帮着往起拽。, memory: 卡住了, bond: { sync: 2, close: 5 } }
   dissonance: { text: "一个让人扶到前头，一个让人扶到后头，隔着一车人点了点头。", bond: { close: 1 } }

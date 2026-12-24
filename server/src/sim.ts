@@ -797,6 +797,12 @@ function lifeShadowSkips(o: EventOption, p: Person): boolean {
   return o.effects.flags.indexOf("retake") >= 0 && !lifeHasFlag(p, "gaokao_bad");
 }
 
+/** 选了就跟对门远一截的那种（字面上看得见，docs/DRAMA.md 第七节） */
+function lifeOptionHurts(o: EventOption): boolean {
+  var b = o.effects && o.effects.bond;
+  return !!(b && (b.close || 0) < 0);
+}
+
 function lifeShadowChoose(s: LifeState, c: Content, role: Role, eventId: string): string {
   var ev = lifeFindEvent(c, eventId);
   var tags = s.persons![role].tags;
@@ -820,8 +826,11 @@ function lifeShadowChoose(s: LifeState, c: Content, role: Role, eventId: string)
   // 影子不出门（outside.ts）：带 goto / tagAlong 的项，还有别的能选就不选
   var gated = lifeGated(ev);
   var open = ev.options.filter(function (x) { return !gated || !lifeOptionLock(ev, x, me, swing, lifePairBond(s, role)); });
+  // 伤人的话得本人说：人不在的时候，影子不替他把对门推开（只有伤人的可选才选它）。关口照旧按路选，那是一辈子的事
+  var kind = ev.kind === "milestone" ? [] : ev.options.filter(function (x) { return !lifeOptionHurts(x) && !(ev.anyone && ev.anyone[x.id]); });
   for (var i = 0; i < ev.options.length; i++) {
     var o = ev.options[i];
+    if (kind.length && kind.indexOf(o) < 0) continue;
     // 关口：走不了的路影子也不能替他选。够得着的路里，影子偏向线最高的那条（人往高处走），再看性格
     if (gated && lifeOptionLock(ev, o, me, swing, lifePairBond(s, role))) continue;
     if (outsideShadowStays(o, open)) continue;
@@ -967,14 +976,17 @@ function lifeResolveEvent(s: LifeState, c: Content, pe: PendingEvent): LogEntry 
       }
     }
     if (pe.shadow.indexOf(role) < 0) {
-      natureCount(c, ev, o, me);
-      for (var j = 0; j < o.tags.length; j++) me.tags[o.tags[j]] = (me.tags[o.tags[j]] || 0) + 1;
+      var own = talkOwn(pe, ev, role, o); // 商量定的，照自己头一回指的那项记（talk.ts）
+      if (own) {
+        natureCount(c, ev, own, me);
+        for (var j = 0; j < own.tags.length; j++) me.tags[own.tags[j]] = (me.tags[own.tags[j]] || 0) + 1;
+      }
     }
   }
   // 默契事件：选得不一样、但一个抛一个接，duet.ts 按「搭上了」结算，就不走下面的共鸣 / 错位了。
   // 关口：两个人都过这一关时，走了同一条路算共鸣，分开走算错位（关口不接「搭上了」和猜 TA）
   // 要两个人同时动手的事（tandem.ts）：齐没齐在那边已经定了，这儿只管记；整件事就是一场双人戏的（duo.ts）也一样
-  if ((pe.kind === "mirror" && !tandemResolve(s, c, pe, ev, entry) && !duoResolve(s, c, pe, ev, entry) && !duetCatch(s, c, pe, ev, entry)) || (pe.kind === "milestone" && pe.roles.length === 2)) {
+  if ((pe.kind === "mirror" && !talkResolve(s, c, pe, ev, entry) && !tandemResolve(s, c, pe, ev, entry) && !duoResolve(s, c, pe, ev, entry) && !duetCatch(s, c, pe, ev, entry)) || (pe.kind === "milestone" && pe.roles.length === 2)) {
     if (lifeRoad(ev, pe.choices.qing!) === lifeRoad(ev, pe.choices.mei!)) {
       entry.resonance = true;
       if (s.world) s.world.warm = true;
@@ -1097,6 +1109,7 @@ function lifeEndDay(s: LifeState, c: Content): LogEntry[] {
   // 长卷是宿主数组（见 store.ts roomPlain），push 进去的那一份当场就导出了，之后改 summary 进不了存档
   var si0 = s.log.length;
   s.log.push(summary);
+  backNight(s, c, out); // 夜里脱了衣服，才看见背上那张纸（back.ts）
 
   s.turn += 1;
   knockDawn(s);
@@ -1154,6 +1167,7 @@ function lifeEndDay(s: LifeState, c: Content): LogEntry[] {
     s.ending = lifeEnding(s, c);
     legacyAbsorb(s, c); // 记进传承：各自留下了什么，街坊记住了什么
     atlasAbsorb(s, c); // 差一点就……；这一世的结局记进图鉴
+    backLast(s, c, out); // 贴在身上、到最后也没看着的那张（back.ts）
     sealedLast(s, c); // 小时候封着、到这会儿也没挖着的那几行字，翻出来
     var end = lifeEntry(s, "end", lifeEndingText(s, c, s.ending) + promiseEndingText(s) + sealedEndingText(s) + wishEndingText(s, c) + lifeEpitaph(s));
     out.push(end);
@@ -1174,7 +1188,7 @@ function lifeStats(s: LifeState): { mirrors: number; hits: number; rate: number;
   var mirrors = 0, hits = 0, together = 0;
   for (var i = 0; i < s.log.length; i++) {
     var e = s.log[i];
-    if (e.kind === "mirror") { mirrors++; if (e.resonance) hits++; }
+    if (e.kind === "mirror" && !(e.talk && e.talk.kind !== "half")) { mirrors++; if (e.resonance) hits++; } // 商量出来的、猜拳定的不算默契（talk.ts）
     if (e.kind === "together") together++;
   }
   return { mirrors: mirrors, hits: hits, rate: mirrors > 0 ? Math.round((hits / mirrors) * 100) : 0, together: together };

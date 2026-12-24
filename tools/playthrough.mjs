@@ -3,7 +3,7 @@
 // 发的是客户端会发的消息（MOVE 一跳一步地走过去、EXIT 换图、ACT、PASS、CHOOSE），所以量出来的是「真人大概要玩多久」。
 // 用来找：卡死（一段过不去）、空转（一段又一段没事可做）、主线断档（很久碰不上一件主线）、报错（服务器回 ERROR）。
 //
-// 用法：npm run server:build && node tools/playthrough.mjs [几世，默认 3] [--seed=1] [--json=out.json] [--quiet]
+// 用法：npm run server:build && node tools/playthrough.mjs [几世，默认 3] [--seed=1] [--json=out.json] [--life=life.json] [--quiet]
 //   PERSONA=careful|casual  careful：照着纸带上的「下一件事」走、能搭伴就搭伴；casual：一半时候随便逛、常常「就这么过」
 //   AWAY=20:26              梅在第 20~26 个日子掉线（影子替她过），回来接着玩
 //   TAPS=1                  数按了多少下（tools/taps.mjs 用）：每个日子、每个人，按类别记在 --json 的 days[].taps 里
@@ -24,6 +24,7 @@ import { G, C, J, fakeNakama, room, logger } from "../server/test/harness.mjs";
 const args = process.argv.slice(2);
 const LIVES = Number(args.find((a) => /^\d+$/.test(a)) || 3);
 const SEED0 = Number((args.find((a) => a.startsWith("--seed=")) || "--seed=1").slice(7));
+const LIFE_OUT = (args.find((a) => a.startsWith("--life=")) || "").slice(7); // 走到结局的那份 life，给 tools/shots/scroll.gd 画长卷
 const JSON_OUT = (args.find((a) => a.startsWith("--json=")) || "").slice(7);
 const QUIET = args.includes("--quiet");
 const CHECK = args.includes("--check"); // 当测试用：卡住、服务器回错、房间出错、主线没走完、再来一世进不了投胎，就退出码 1
@@ -41,6 +42,7 @@ const SNAP = !!process.env.SNAP;
 const TAPS = !!process.env.TAPS;
 const AUTO = Number(process.env.AUTO || (args.includes("--auto") ? 1 : 0));
 const HOLD = Number(process.env.HOLD || 0.5); // 挨着、手上没事的时候，一段里伸手去牵 TA 的机会（自己上手玩的时候；docs/DUET.md 第九节）
+const TEASE = Number(process.env.TEASE || 0.35); // 挨着、使得了坏的一天里，真去贴一张的机会（docs/PRANK.md）。是假设，不是真人数据
 const FOCUS = (process.env.FOCUS || "").split(":");
 // LEARN=1：认真的人照着纸带上的提示去学本事（content/skills.yaml）。要点菜单才看得见课，所以和 MENU=1 一起用
 const LEARN = !!process.env.LEARN;
@@ -57,7 +59,9 @@ const WALK = 360 * 0.95; // 一秒走多少（world.ts WALK_SPEED，略慢一点
 const SLOTS = ["morning", "am", "pm", "evening", "night"];
 const SLOT_ZH = ["早上", "上午", "下午", "傍晚", "晚上"];
 /** 真人手速（秒）：定一段干什么、读一件事、读关口、看一天的结算 */
-const THINK = { slot: 3, quick: 1.2, event: 4, perChar: 1 / 9, milestone: 12, dayEnd: 3, roll: 8, once: 2, duo: 40 };
+const THINK = { slot: 3, quick: 1.2, event: 4, perChar: 1 / 9, milestone: 12, dayEnd: 3, roll: 8, once: 2, duo: 40,
+  // 亲口告诉 TA（docs/TELL.md）：看完自己的分再挑怎么说、走过去、挑怎么接、看纸打开
+  tellHow: 9, tellWalk: 3, tellTake: 5, tellRead: 6 };
 
 const actionOf = new Map(C.map.actions.map((a) => [a.id, a]));
 const sceneOf = new Map(C.map.scenes.map((s) => [s.id, s]));
@@ -311,7 +315,7 @@ function playLife(seed) {
 
   const rep = {
     seed, persona: PERSONA, ticks: 0, stroll: { t: 0, same: 0, near: 0, solo: 0, duo: 0 }, pull: { offered: 0 }, pullSeen: [], days: [], story: [], noWay: new Set(), errors: {}, stalls: [], stuck: [], events: { story: 0, milestone: 0, mirror: 0, solo: 0, check: 0 },
-    firstHour: null, beats: [], gapMax: { sec: 0 }, gaps: [], hintMismatch: [], chapters: {}, together: 0, forced: 0, end: null, families: {},
+    firstHour: null, beats: [], tells: [], gapMax: { sec: 0 }, gaps: [], hintMismatch: [], chapters: {}, together: 0, forced: 0, end: null, families: {},
   };
   const seconds = () => rep.ticks / TICK;
   rep.kids = {};
@@ -347,8 +351,44 @@ function playLife(seed) {
       else if (m.opCode === OP.FOCUS && body.join) tap(role, "join");
     }
   };
+  // 使坏（server/src/room_prank.ts）：外号起一个、认一个；挨着的时候贴一张；街坊说了半句，一半时候摸摸后背。
+  // 掷的是自己的数，不搅乱上面那一串；画一张的工夫没算进时间里
+  let luck = (seed * 48271) % 2147483647 || 1;
+  const dice = () => (luck = (luck * 48271) % 2147483647) / 2147483647;
+  const mood = { qing: {}, mei: {} };
+  rep.prank = { can: { qing: [], mei: [] }, heard: 0, called: [] };
+  const pranks = (L) => {
+    const out = [];
+    if (!C.prank || !L || L.phase !== "life" || !L.world || rep.ticks % 5) return out;
+    for (const P of Object.values(players)) {
+      const r = P.role, st = mood[r], day = L.turn;
+      if (!P.online || !L.persons[r].alive) continue;
+      const v = G("nickView")(L, C, r), todo = v && (v.answer ? "answer" : v.ask);
+      if (!todo) st.nick = null;
+      else if (st.nick === undefined || st.nick === null) st.nick = rep.ticks + 60;
+      else if (rep.ticks >= st.nick) { st.nick = null; out.push(R.msg(P.presence, OP.NICK, v.answer ? { yes: v.theirs.last || dice() < 0.7 } : { n: todo === "still" ? null : v.list.filter((x) => !v.mine || x !== v.mine.n)[Math.floor(dice() * 5)] })); }
+      const free = !G("backRefuse")(L, C, r) && !!(L.back && L.back.free && L.back.free[r]);
+      if (!G("backRefuse")(L, C, r)) {
+        if (rep.prank.can[r].at(-1) !== day) rep.prank.can[r].push(day);
+        if (st.day !== day) { st.day = day; if (dice() < (free ? 0.8 : TEASE)) out.push(R.msg(P.presence, OP.BACK, { ink: C.prank.back.draws[0].ink })); }
+      }
+      if (st.feel) { st.feel = false; if (!L.world.event && dice() < 0.5) out.push(R.msg(P.presence, OP.BACK, { feel: true })); }
+    }
+    return out;
+  };
+  const prankHear = (m) => {
+    if (m.op === OP.BACK && m.data.say !== undefined && m.to) { const P = Object.values(players).find((x) => m.to.includes(x.presence.sessionId)); if (P && P.role === m.data.who) { mood[P.role].feel = true; rep.prank.heard++; } }
+    const L = R.life();
+    // 重场戏里喊外号：一件事记一回（两块屏幕各听各的，只记一句），哪件事、几岁
+    if (L && L.nick && (m.op === OP.EVENT || m.op === OP.LOG)) for (const e of m.op === OP.EVENT ? [m.data] : m.data.entries || []) {
+      const l = ["qing", "mei"].flatMap((r) => (e.drama && e.drama[r]) || []).find((x) => ["qing", "mei"].some((r) => G("nickName")(L, r) && x.t.includes(G("nickName")(L, r))));
+      const id = l && (m.op === OP.EVENT ? L.world.event && L.world.event.eventId : e.events.qing || e.events.mei);
+      if (l && !rep.prank.called.some((x) => x.id === id && x.turn === L.turn)) rep.prank.called.push({ id, turn: L.turn, age: G("lifeAgeAt")(L.turn), t: l.t });
+    }
+  };
   const step = (msgs = []) => {
     const L = R.state.record.life;
+    msgs = msgs.concat(pranks(L));
     if (TAPS && msgs.length && L && L.phase === "life") countTaps(msgs, L);
     if (KIDS && L && L.phase === "life" && G("lifeTimeAt")(L.turn).age >= 28 && !L.persons.qing.flags.includes("has_kid")) {
       for (const r of ["qing", "mei"]) G("lifeAddFlags")(L.persons[r], ["has_kid"]);
@@ -383,6 +423,7 @@ function playLife(seed) {
         const key = `${who ? who.role : "all"}: ${m.data.message}`;
         rep.errors[key] = (rep.errors[key] || 0) + 1;
       }
+      prankHear(m);
       if (m.op === OP.LOG) for (const e of m.data.entries || []) if (e.type === "together" || e.kind === "together") rep.together++;
     }
     return ok;
@@ -427,10 +468,44 @@ function playLife(seed) {
   assert.equal(life0.phase, "life", "两个人都定了应该开始过日子");
   for (const r of ["qing", "mei"]) rep.families[r] = life0.persons[r].familyId + "/" + life0.persons[r].talentId;
 
+  /**
+   * 商量着来的一下（server/src/talk.ts）。两个人坐在一块儿：读完卡指一项，说不拢的说两句，一半让、一半猜拳；半句话念给 TA 听，九成对得上。
+   * 每一步的工夫是估的：开口商量三到六秒，攥个拳头一到两秒半
+   */
+  function talkBot(s, pe, P, msgs, beat) {
+    const t = pe.talk, r = P.role, you = r === "qing" ? "mei" : "qing", ev = evOf(pe.eventId), f = t.fist;
+    const say = (body) => { msgs.push(R.msg(P.presence, OP.TALK, body)); };
+    beat.talk = t.kind;
+    if (f) { beat.play = true; beat.rounds = f.round; }
+    const step = f ? "f" + f.phase + f.round : (t.point[you] || "") + ">" + (t.point[r] || "");
+    if (!P.talk || P.talk.step !== step) {
+      const first = P.talk && P.talk.step === "" ? P.talk.wait : 0;
+      P.talk = { step, wait: first + Math.round((f ? 1 + rand() * 1.5 : t.kind === "half" ? 3 + rand() * 3 : first ? 0 : 3 + rand() * 3) * TICK) };
+    }
+    P.card = 2 * TICK;
+    if (P.talk.wait-- > 0) return;
+    P.talk.wait = 5 * TICK;
+    if (f) {
+      if (f.phase === "hold" && !f.hands[r]) say({ hold: pick(["rock", "cut", "wrap"]), sly: rand() < 0.15 });
+      else if (f.phase === "sly" && f.sly === r) say({ hold: ["rock", "cut", "wrap"].find((h) => G("fistBeats")(h, f.hands[you]) > 0) });
+      else if (f.phase === "sly" && rand() < 0.5) say({ cry: true });
+      return;
+    }
+    if (t.kind === "half") { if (!t.point[r]) say({ point: rand() < 0.95 ? ev.ways[t.way].key : pick(ev.options).id }); return; }
+    if (!t.point[r]) {
+      const ok = ev.options.filter((o) => G("talkMay")(s, ev, o.id));
+      say({ point: t.point[you] && rand() < 0.4 ? t.point[you] : pick(ok).id });
+    } else if (t.point[you] && t.point[you] !== t.point[r]) say(rand() < 0.5 ? { give: true } : { fist: true });
+  }
+
   let lastTurn = -1, dayStart = 0, daySlots = [], lastSlot = -1, slotStart = 0, lastEventAt = 0;
   let curEvent = null, eventSince = 0, dayStory = [], prevEnergy = 0;
   let lastSegs = {}; // 这一天各自做过的事（world.ts 的 segs，翻日子就清）
   let aside = null; // 没轮到的那个人打算说的一句
+  if (OP.TELL) step(["qing", "mei"].map((r) => R.msg(players[r].presence, OP.TELL, { hi: true })));
+  let tell = null; // 正在说的这一道关：{ row, due }
+  let tellRng = seed * 31 + 7; // 自己一串随机数：别挪了别处的
+  const tellPick = (list) => { tellRng = (tellRng * 1103515245 + 12345) % 2147483648; return list[Math.floor((tellRng / 2147483648) * list.length)]; };
   const MAX_TICKS = 6 * 3600 * TICK; // 六个钟头还没完就算卡住了
   while (rep.ticks < MAX_TICKS) {
     const s = R.life();
@@ -480,6 +555,26 @@ function playLife(seed) {
     }
 
     const msgs = [];
+    // 商量着来（server/src/talk.ts）：认得的安装包进门先说一声
+    if (OP.TALK) for (const P of Object.values(players)) { if (!P.online) P.talks = false; else if (!P.talks) { P.talks = true; msgs.push(R.msg(P.presence, OP.TALK, { ready: true })); } }
+    // 放榜了：结果压着，各自去说（server/src/tell.ts）
+    if (s.tell) {
+      const x = s.tell, now = G("tellNow")(x);
+      if (!tell) { tell = { row: { id: x.event, turn: s.turn, age: t.age, roles: [...x.roles], far: x.place === "far", ok: { ...x.ok }, line: [], sec: 0 }, due: THINK.tellHow * TICK }; rep.tells.push(tell.row); }
+      tell.row.sec += 1 / TICK;
+      if (tell.due-- <= 0) {
+        for (const r of x.roles) if (!G("tellPicked")(x, r) && players[r].online) msgs.push(R.msg(players[r].presence, OP.TELL, { how: tellPick(G("tellHows")(C, x, r)).id }));
+        if (now && !msgs.length) {
+          const h = G("tellHowOf")(C, G("tellPicked")(x, now)), to = now === "qing" ? "mei" : "qing", take = tellPick(G("tellTakes")(x, h));
+          if (players[to].online) msgs.push(R.msg(players[to].presence, OP.TELL, { take }));
+          tell.row.line.push([now, h.id, take]);
+          tell.due = (THINK.tellRead + THINK.tellTake) * TICK;
+        } else tell.due = (THINK.tellWalk + THINK.tellTake) * TICK;
+      }
+      step(msgs);
+      if (!R.life().tell) { for (const P of Object.values(players)) P.wait = Math.max(P.wait, THINK.tellRead * TICK); tell = null; }
+      continue;
+    }
     // 事件
     if (w.event) {
       const pe = w.event;
@@ -506,7 +601,8 @@ function playLife(seed) {
         for (const r of pe.roles) players[r].wait = Math.round((pe.kind === "milestone" ? THINK.milestone : THINK.event + len * THINK.perChar) * TICK);
         // 两个人动手的（一二三、双人戏）：机器人不会画也不会数，照真人演一场的工夫等着，再把手交给服务器
         if (ev.duo) for (const r of pe.roles) players[r].wait += THINK.duo * TICK;
-        rep.beats[rep.beats.length - 1].play = !!(ev.duo || ev.tandem);
+        rep.beats[rep.beats.length - 1].play = !!(ev.duo || ev.tandem || ev.talk === "fist");
+        if (pe.talk) for (const r of pe.roles) players[r].talk = { step: "", wait: players[r].wait };
         // 插一手（server/src/aside.ts）：没轮到的那个人读得和本人一样快，多半想得出一句；比本人慢了就没说上。认真的人八成开口，随便的四成
         const by = G("asideWho")(s, C, pe);
         aside = by && players[by].online && rand() < (PERSONA === "careful" ? 0.8 : 0.4) ? { by, wait: Math.round((THINK.event / 2 + len * THINK.perChar + rand() * 4) * TICK) } : null;
@@ -521,9 +617,10 @@ function playLife(seed) {
         }
         aside = null;
       }
+      if (pe.talk) for (const r of pe.roles) if (players[r].online) talkBot(s, pe, players[r], msgs, rep.beats[rep.beats.length - 1]);
       for (const r of pe.roles) {
         const P = players[r];
-        if (!P.online || pe.choices[r]) continue;
+        if (!P.online || pe.choices[r] || pe.talk) continue;
         if (P.wait > 0) { P.wait--; continue; }
         const ev = evOf(pe.eventId);
         const locks = (G("lifeMilestoneLocks")(s, C) || {})[r] || {};
@@ -655,6 +752,7 @@ function playLife(seed) {
   const s = R.life();
   if (lastTurn >= 0) rep.days.push({ ...(SNAP ? { snap: snapGoals(s) } : {}), ...dayTaps(), turn: lastTurn, sec: seconds() - dayStart, slots: daySlots });
   rep.skills = s.persons ? Object.fromEntries(["qing", "mei"].map((r) => [r, s.persons[r].flags.filter((f) => f.startsWith("sk_"))])) : {};
+  if (LIFE_OUT) writeFileSync(LIFE_OUT, JSON.stringify(s));
   rep.end = rep.end || { phase: s.phase, died: s.persons && Object.fromEntries(["qing", "mei"].map((r) => [r, s.persons[r].diedAtAge])), ending: s.ending && s.ending.pair, turns: s.turn };
   // 章耗时
   for (const d of rep.days) {
@@ -677,7 +775,7 @@ function playLife(seed) {
   rep.pull.pulled = rep.gates.filter((g) => g.gate && (g.gate.pull || g.gate.pay)).length;
   rep.pull.missed = rep.gates.filter((g) => g.gate && g.gate.miss).length;
   rep.pull.reunion = rep.gates.filter((g) => g.gate && g.gate.reunion).length;
-  rep.log = (s.log || []).map((e) => ({ kind: e.kind, act: e.act, text: e.kind === "together" ? e.text : undefined, turn: e.turn, age: e.age, events: e.events, resonance: e.resonance, shadow: e.shadow, tandem: e.tandem, waited: e.waited, wish: e.wish }));
+  rep.log = (s.log || []).map((e) => ({ kind: e.kind, act: e.act, text: e.kind === "together" ? e.text : undefined, turn: e.turn, age: e.age, events: e.events, resonance: e.resonance, shadow: e.shadow, tandem: e.tandem, waited: e.waited, wish: e.wish, back: e.back && { by: e.back.by, how: e.back.how, place: e.back.place, rev: e.back.rev }, nick: e.nick }));
   rep.pull.pairGates = (s.log || []).filter((e) => e.kind === "milestone" && e.results && e.results.qing && e.results.mei).length;
   delete rep.pullSeen;
   // 「再来一世」：两个人都点，换成新的一世的投胎

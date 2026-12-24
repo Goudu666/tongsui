@@ -3,7 +3,6 @@ shader_type spatial;
 // baked：RG 切线空间法线，B AO，A 凹凸。UV2 是布面上的米数，拿来铺纹路。COLOR.b 是离吊着它的那条边多远（米），下摆和裤脚要晃就用它。COLOR.r 是颜色格（和 figure.gdshader 的 pal 一样）。
 // 明暗交界是一段软过渡，不是一刀硬边；背光的边上有一圈绒光（fuzz），呢子和毛衣重，牛仔轻。
 render_mode cull_disabled, diffuse_lambert;
-stencil_mode write, compare_always, 1;  // 帽檐盖掉头发记的号，见 anime_over.gdshaderinc
 
 uniform sampler2D baked : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform vec3 pal[16];
@@ -245,6 +244,12 @@ void fragment() {
 	// 抬起胳膊，胳肢窝的布被扯平了，顶点上的法线还侧着，会亮出一整块白：拿三角面自己的朝向再把一道关
 	float facing = abs(dot(normalize(cross(px1, px2)), VIEW));
 	open_to = smoothstep(0.35, 0.75, b.b) * (1.0 - smoothstep(0.45, 0.72, facing));
+	// 还有扯长了的：UV2 是裁的时候的米数，和现在的长短一比就知道。扯到一倍半的布是胳肢窝里拉开的一片，亮边照它走就碎成白渣
+	vec2 m1 = dFdx(UV2);
+	vec2 m2 = dFdy(UV2);
+	float cell = max(abs(m1.x * m2.y - m2.x * m1.y), 1e-12) * length(MODEL_MATRIX[1].xyz);
+	float grown = max(length(px1 * m2.y - px2 * m1.y), length(px2 * m1.x - px1 * m2.x)) / cell;
+	open_to *= 1.0 - smoothstep(1.34, 1.64, grown);
 	// AO 不是抹黑：沟里的光是布和布之间来回弹过的，偏暖、更浓
 	vec3 deep = c * c * 0.9 + c * 0.12;
 	ALBEDO = mix(deep, c, clamp(ao * 1.08, 0.0, 1.0));

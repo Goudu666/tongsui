@@ -7,6 +7,7 @@ extends Node
 const ABOARD := ["bus"]   ## 镜头自己也在屋里（车上）的图：剖面跟前也算屋里，雨和落叶一片都不撒
 const Looks := preload("res://scripts/ui/photo_looks.gd")
 const Air := preload("res://scripts/world3d/photo_air3d.gd")
+const Figure := preload("res://scripts/world3d/figure3d.gd")
 const COC := preload("res://shaders/3d/photo_coc.gdshader")
 const DOF := preload("res://shaders/3d/photo_dof.gdshader")
 const BLUR_MAX := 0.03       ## 最多虚到画面高的百分之三
@@ -75,6 +76,7 @@ func _init(p_stage: CanvasLayer) -> void:
 	air = Air.new()
 	stage.root3d.add_child(air)
 	_see_through(true)
+	Figure.solid_lines(true, stage.root3d)
 	_dof = ShaderMaterial.new()
 	_dof.shader = DOF
 	_dof.set_shader_parameter("limit", BLUR_MAX)
@@ -136,6 +138,7 @@ func close() -> void:
 	_dome.queue_free()
 	air.queue_free()
 	_see_through(false)
+	Figure.solid_lines(false, stage.root3d)
 	stage.post.set_shader_parameter("sharp", stage.vp.get_texture())
 	if stage.lens == self:
 		stage.lens = null

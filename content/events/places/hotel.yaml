@@ -14,10 +14,12 @@
     - { id: half, text: "咬开，一人一半", tags: [ gentle ], effects: { self: { mood: 6 } } }
     - { id: paper, text: "糖归一个，糖纸归一个", tags: [ patient ], effects: { self: { mood: 4 } } }
     - { id: rush, text: "松开手，再抢一把", tags: [ competitive ], effects: { self: { mood: 5, energy: -3 } } }
+    - { id: snatch, text: 使劲一拽，归自己, tags: [ competitive ], effects: { self: { mood: 4 }, bond: { close: -3 } } }
   resonance:
     half: { text: "水果糖硬，咬了三口才开。一半大，一半小，都说自己那半甜。", memory: 咬开的喜糖, bond: { sync: 5, close: 4 } }
     paper: { text: "糖一会儿就化了。糖纸夹在课本里，红的，一学期都没褪。", memory: 夹着的糖纸, bond: { sync: 5, close: 3 } }
     rush: { text: "两个人四只手，抢了一兜。蹲在台阶边上数，数出来三颗是石子儿。", memory: 三颗石子儿, bond: { sync: 4, close: 4 } }
+    snatch: { text: 都使劲一拽。糖飞出去了，让第三个孩子捡走了。, memory: 飞出去的糖, bond: { sync: 2, close: 5 } }
   dissonance: { text: "上头有人喊开席了。手一松，那块糖滚下了台阶，让一只皮鞋踩住了。", bond: { close: 1 } }
 
 - id: pl_ht_kids
@@ -76,10 +78,12 @@
     - { id: one, text: "一人戴一只", tags: [ gentle ], effects: { self: { mood: 4 } } }
     - { id: turn, text: "刷二十个换一回", tags: [ patient ], effects: { self: { mood: 3 } } }
     - { id: race, text: "都不戴，看谁先刷完", tags: [ competitive ], effects: { self: { body: 0.3, mood: 4, energy: -5 } } }
+    - { id: hog, text: 先戴上，不摘了, tags: [ solitude ], effects: { self: { mood: 3, energy: 4 }, bond: { close: -4 } } }
   resonance:
     one: { text: "戴手套的那只手洗，光着的那只手递。干到半夜，倒成了最快的一对。", memory: 一人一只手套, bond: { sync: 5, close: 5 } }
     turn: { text: "数到十八就有人喊二十。喊的是没戴手套的那个，谁也没戳穿。", memory: 十八当二十, bond: { sync: 4, close: 5 } }
     race: { text: "两个人四只手，通红。领钱的时候，票子都捏不住。", memory: 通红的手, bond: { sync: 4, close: 4 } }
+    hog: { text: 一人拽着一头，扯成了两半。一人半副，都漏水。, memory: 半副手套, bond: { sync: 2, close: 6 } }
   dissonance: { text: "一个分去了择菜，一个留在水池边。收工领钱，一前一后，厚薄一样。", bond: { close: 1 } }
 
 - id: pl_ht_fish
@@ -170,10 +174,12 @@
     - { id: first, text: "装作头一回见", tags: [ adventure ], effects: { self: { mood: 7 } } }
     - { id: fish, text: "借口去后厨看鱼", tags: [ solitude ], effects: { self: { mood: 5 } } }
     - { id: eat, text: "低头，把菜吃完", tags: [ patient ], effects: { self: { mood: 3, hunger: 12 } } }
+    - { id: regret, text: 说「早知道不来了」, tags: [ competitive ], effects: { self: { mood: 4 }, bond: { close: -4 } } }
   resonance:
     first: { text: "「您贵姓？」「免贵。」大人们直点头，桌子底下，两只脚都快踩肿了。", memory: 免贵, bond: { sync: 6, close: 4 } }
     fish: { text: "在水池边站了二十分钟。掌勺的说，鱼早上桌了，你们看什么呢。", memory: 早上桌的鱼, bond: { sync: 5, close: 5 } }
     eat: { text: "八个菜，吃了个精光。大人说，看来是都愿意。", memory: 八个空盘, bond: { sync: 5, close: 4 } }
+    regret: { text: 一块儿说的。两家大人的筷子，都停在了半空。, memory: 停住的筷子, bond: { sync: 2, close: 6 } }
   dissonance: { text: "一个说得直冒汗，一个数着桌布上的花。散了席，两家大人都说，再看看。", bond: { close: 1 } }
 
 - id: pl_ht_greens
@@ -190,8 +196,10 @@
     - { id: sit, text: "坐下一块儿择", tags: [ patient ], effects: { self: { mood: 4 } } }
     - { id: scale, text: "秤杆抬高一点", tags: [ gentle ], effects: { self: { charm: 0.2, mood: 3 } } }
     - { id: water, text: "倒一茶缸热水", tags: [ responsible ], effects: { self: { mood: 5 } } }
+    - { id: weigh, text: 低头过秤，没相认, tags: [ solitude ], effects: { self: { mood: 2, energy: 3 }, bond: { close: -4 } } }
   resonance:
     sit: { text: "一个掐头，一个去尾，一筐豆角。说的都是哪家的孩子多高了。", memory: 一筐豆角, bond: { sync: 4, close: 5 } }
     scale: { text: "送的多给了二两，收的多记了二两。月底一对，正好四两。", memory: 正好四两, bond: { sync: 5, close: 5 } }
     water: { text: "茶缸上印着厂名。两只手捂着，谁也没往那上头看。", memory: 印厂名的茶缸, bond: { sync: 4, close: 5 } }
+    weigh: { text: 都低着头。一捆芹菜递过来，递过去，递了三回。, memory: 递了三回的芹菜, bond: { sync: 2, close: 6 } }
   dissonance: { text: "掌勺的在里头催。菜卸了，条子签了，三轮车又蹬走了。", bond: { close: 1 } }

@@ -30,7 +30,7 @@ side() {
     sleep "${AWAY:-20}"
     n=$((n + 1))
     more="--resume"
-    extra="${extra//quit@+([a-z0-9])/}"
+    extra="${extra/quit@+([a-z0-9])/}"  # 出过的那一回划掉，后头还写着的下回再出
   done
 }
 shopt -s extglob

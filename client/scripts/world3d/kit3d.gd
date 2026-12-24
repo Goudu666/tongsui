@@ -234,8 +234,9 @@ static func _quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector
 
 ## 椭球用：法线按椭球解析算（比 generate_normals 光滑）
 static func _quad_n(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, r: Vector3) -> void:
-	for p in [a, b, c, a, c, d]:
-		var v: Vector3 = p
+	# 顶上、底下那一圈并成了一点，少一个三角
+	var tris := [a, c, d] if a.is_equal_approx(b) else ([a, b, c] if c.is_equal_approx(d) else [a, b, c, a, c, d])
+	for v: Vector3 in tris:
 		st.set_normal(Vector3(v.x / (r.x * r.x), v.y / (r.y * r.y), v.z / (r.z * r.z)).normalized())
 		st.add_vertex(v)
 

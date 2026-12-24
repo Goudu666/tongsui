@@ -32,7 +32,7 @@ const SHOTS := [
 		"turn_to": {"qing": 25.0, "mei": -30.0}, "cam": Vector3(0.5, 0.8, 4.2), "aim": Vector3(0.0, 0.85, 0.0), "fov": 32.0},
 	# 三 过桥：海河边的栏杆，傍晚
 	{"name": "ch3", "scene": "river", "floor": 0, "x": 1300, "gap": 105, "minute": 1135, "stage": "teen", "season": "summer", "turn": 0,
-		"me": "rail_talk", "other": "rail_talk", "turn_to": {"qing": 50.0, "mei": -45.0}, "cam": Vector3(-1.0, 1.55, 4.6), "aim": Vector3(0.2, 1.05, -0.6), "fov": 32.0},
+		"me": "rail_talk", "other": "rail_talk", "face": {"qing": "smile", "mei": "smile"}, "turn_to": {"qing": 50.0, "mei": -45.0}, "cam": Vector3(-1.0, 1.55, 4.6), "aim": Vector3(0.2, 1.05, -0.6), "fov": 32.0},
 	# 四 远近：冬天傍晚下着雪，楼下车站，一个人搬着箱子要走
 	{"name": "ch4", "scene": "street", "floor": 0, "x": 410, "gap": 130, "minute": 1150, "stage": "young", "season": "winter", "turn": 0,
 		"me": "help_out", "mood": 0.0, "face": {"qing": "miss_you", "mei": "hold_tears"}, "turn_to": {"mei": -35.0}, "cam": Vector3(0.7, 1.0, 5.0), "aim": Vector3(0.0, 1.1, 0.0), "fov": 32.0},
@@ -271,6 +271,7 @@ func _game(shots: Array) -> void:
 	main.names = {"qing": "", "mei": ""}
 	await _frames(4)
 	var w: Node = main.world
+	w.push_lock = 1.0   # 机位都是照整幅定的
 	var rig := Rig.new()
 	root.add_child(rig)
 	for s in shots:

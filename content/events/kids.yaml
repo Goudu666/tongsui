@@ -451,7 +451,7 @@
     - id: home
       text: 拽回家，各管各的
       tags: [responsible]
-      effects: { self: { mood: -3 } }
+      effects: { bond: { close: -3 }, self: { mood: -3 } }
     - id: talk
       text: 让两个孩子把话说开
       tags: [patient]
@@ -468,7 +468,7 @@
     talk:
       text: 你俩一人揪着一个领子，谁也没撒手。两个孩子低着头嘟囔了半天，扑哧一声，一块儿笑了。
       memory: 扑哧一声
-      bond: { sync: 3, close: 3 }
+      bond: { sync: 3, close: 9 }
     check:
       text: 两个人蹲下来，一个看膝盖，一个看胳膊。看完了，换过来又看一遍。
       memory: 换过来看
@@ -500,6 +500,7 @@
       text: 在楼门口等
       tags: [patient]
       effects: { self: { mood: -2 } }
+    - { id: led, text: 说「准是那一个带的头」, tags: [ competitive ], effects: { self: { mood: 2 }, bond: { close: -5 } } }
   resonance:
     roof:
       text: 楼顶上，两个孩子守着鸽子棚，一人手里攥着一把玉米粒。手电一照，谁也没跑。
@@ -515,6 +516,7 @@
       text: 你俩在楼门口站着，胳膊上各搭一件外套。快十点，路口晃过来两个影子。
       memory: 两个影子
       bond: { sync: 3, close: 2 }
+    led: { text: 「准是那一个带的头。」楼门后头钻出来两个：「我俩商量的。」, memory: 我俩商量的, bond: { sync: 2, close: 7 } }
   dissonance:
     text: 快十点，四个人总算在楼下凑齐了。外套都披在孩子身上，手电一照，对门的满头是汗。
     bond: { close: 0 }
@@ -542,6 +544,7 @@
       text: 替对门家孩子付了
       tags: [adventure]
       effects: { self: { mood: 3 }, other: { mood: 3 } }
+    - { id: avoid, text: 说「少跟那家玩」, tags: [ solitude ], effects: { self: { mood: 3 }, bond: { close: -5 } } }
   resonance:
     smooth:
       text: 两个大人同时开口，一句话撞在一块儿。前头两个孩子没忍住，回头看了一眼。
@@ -556,6 +559,7 @@
       text: 你俩同时掏钱，各替对方家的孩子付了。两个孩子扭头看了一眼，又转回去，耳朵红了。
       memory: 耳朵红了
       bond: { sync: 4, close: 3 }
+    avoid: { text: 一块儿说的。前头两个孩子听见了，倒先拉上了手。, memory: 先拉上的手, bond: { sync: 2, close: 7 } }
   dissonance:
     text: 队往前挪了一步。前头两个孩子谁也不回头，你俩在后头，看的都是对方家的那个。
     bond: { close: 0 }
@@ -578,7 +582,7 @@
     - id: own
       text: 各站各的
       tags: [solitude]
-      effects: { self: { mood: 1 } }
+      effects: { bond: { close: -2 }, self: { mood: 1 } }
     - id: food
       text: 去买两份早点
       tags: [responsible]
@@ -591,7 +595,7 @@
     own:
       text: 隔着一棵树，你俩各站各的，谁也没看谁。打铃的时候，一块儿踮了一下脚。
       memory: 踮了一下脚
-      bond: { sync: 3, close: 1 }
+      bond: { sync: 3, close: 5 }
     food:
       text: 两个人拎着早点回来，撞了个对脸。打开一看，买的是一样的。
       memory: 四份早点

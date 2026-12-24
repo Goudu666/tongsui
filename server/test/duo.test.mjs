@@ -932,6 +932,240 @@ const line = (pts) => pts.map(([x, y]) => b36(x) + b36(y)).join("");
   }
 }
 
+// ---------- 串供：一辈子五场，两个人分开问 ----------
+{
+  const cases = C.duo.alibi.cases, ids = Object.keys(cases);
+  assert.equal(ids.length, 5);
+  /** 摆好一场，两边都看完了开场的字。pals 是电脑替着动的 */
+  const begin = (id, seed = 91, pals = [], prep = () => {}) => {
+    const s = life(seed);
+    prep(s);
+    const pe = put(s, id);
+    G("duoView")(s, C, pe);
+    for (const r of pals) G("duoHandOver")(pe, r, false);
+    for (const r of ["qing", "mei"]) if (!pals.includes(r)) send(s, r, { hi: true });
+    return [s, pe, pe.duo.alibi];
+  };
+  const inside = (s) => { for (const r of ["qing", "mei"]) send(s, r, { go: 1 }); };
+  /** 两个人照 picks（三对）答完，再一句一句翻完 */
+  const play = (s, pe, picks) => {
+    const w = pe.duo.alibi, msgs = [];
+    inside(s);
+    for (const [q, m] of picks) { send(s, "qing", { say: q }); send(s, "mei", { say: m }); msgs.push(...run(s, 1.8).msgs); }
+    assert.equal(w.phase, "match");
+    let entries = [];
+    for (let k = 0; k < 3; k++) { for (const r of ["qing", "mei"]) msgs.push(...send(s, r, { flip: 1 }).msgs); const t = run(s, 3.6); msgs.push(...t.msgs); }
+    entries = run(s, 5).entries;
+    return { msgs, entry: entries.find((e) => e.duo) };
+  };
+
+  // 对词儿：各听见一道，不是同一道；对方听见的、第三道，都不发给我
+  for (const id of ids) {
+    const [s, pe, w] = begin(id);
+    const seen = {};
+    for (const r of ["qing", "mei"]) seen[r] = send(s, r, { hi: true }).msgs[0].body.full;
+    assert.equal(seen.qing.heard, w.asks[w.heard.qing].q);
+    assert.notEqual(w.heard.qing, w.heard.mei);
+    for (const r of ["qing", "mei"]) for (let n = 0; n < 3; n++) if (n !== w.heard[r]) assert.ok(!JSON.stringify(seen[r]).includes(w.asks[n].q), `${id}：${r} 不该看见第 ${n + 1} 道`);
+    assert.equal(seen.qing.plan, undefined, "两个真人：说法自己开口商量，屏幕上不摆");
+    assert.equal(seen.qing.who.qing, cases[id].who.qing);
+    run(s, 60);
+    assert.equal(w.phase, "huddle", "商量多久都不催");
+    send(s, "qing", { go: 1 });
+    assert.equal(w.phase, "huddle", "一个人说走不算");
+    send(s, "mei", { go: 1 });
+    assert.equal(w.phase, "ask");
+    assert.ok(!pe.duo.over);
+  }
+
+  // 分开问：两边同一道、纸片先后一样；答了什么不漏；说出去收不回来
+  {
+    const [s, pe, w] = begin("u_alibi_ball");
+    inside(s);
+    const kick = w.asks.findIndex((a) => a.id === "kick");
+    assert.ok(kick >= 0, "「最后一脚谁踢的」非问不可");
+    const view = (r) => send(s, r, { hi: true }).msgs[0].body.full;
+    for (let n = 0; n < 3; n++) {
+      const q = view("qing"), m = view("mei");
+      assert.equal(q.q, m.q);
+      if (n === kick) {
+        const at = w.asks[n].slips.findIndex((x) => x.of === "qing");
+        assert.equal(q.slips[at], "我踢的");
+        assert.equal(m.slips[at], NAMES.qing + "踢的", "同一张纸片，两个人嘴里的说法");
+      }
+      const said = send(s, "qing", { say: 2 }).msgs;
+      near(said, [{ to: ["qing", "mei"], body: { ans: "qing" } }], "只说答了，不说答的什么");
+      near(send(s, "qing", { say: 0 }).msgs, [], "说出去的话收不回来");
+      assert.equal(w.ans.qing[n], 2);
+      const peek = view("mei");
+      assert.ok(peek.done.qing && peek.mine === -1 && !JSON.stringify(peek).includes('"ans"'));
+      near(send(s, "mei", { say: 7 }).msgs, [], "没有这张");
+      send(s, "mei", { say: 1 });
+      run(s, 1.8);
+    }
+    // 对口供：没翻开的看不见
+    const m = view("mei");
+    assert.equal(m.phase, "match");
+    near(m.rows.map((x) => x.a), [{}, {}, {}]);
+    const one = send(s, "qing", { flip: 1 }).msgs[0].body;
+    near(Object.keys(one.now.a), ["qing"]);
+    assert.equal(one.now.same, undefined);
+    const two = send(s, "mei", { flip: 1 }).msgs[0].body;
+    assert.equal(two.now.same, false);
+    assert.ok(two.now.line);
+    assert.ok(!pe.duo.over);
+  }
+
+  // 咳嗽：一下一声，数着来；隔一阵算另一回；第二回大人起疑，第三回端水，从此咳不成了；换一道题重新数
+  {
+    const [s, , w] = begin("u_alibi_class");
+    near(send(s, "mei", { cough: 1 }).msgs.map((m) => m.body), [{ cough: 1, r: "mei" }], "楼道里也咳得，那是在对暗号");
+    run(s, 3);
+    inside(s);
+    assert.equal(w.cough.mei.used, 0, "楼道里咳的不算");
+    const hack = (r) => { const t = send(s, r, { cough: 1 }).msgs.map((m) => m.body); run(s, 0.5); return t; };
+    near([hack("qing"), hack("qing")].flat(), [{ cough: 1, r: "qing" }, { cough: 2, r: "qing" }]);
+    run(s, 2);
+    const again = hack("qing");
+    assert.equal(again[0].sus, 1);
+    assert.equal(again[1].cough, 1, "另一阵，从一数起");
+    run(s, 2);
+    near(hack("qing").map((x) => x.sus), [2], "水端来了，这一声咽回去了");
+    near(hack("qing"), []);
+    assert.equal(send(s, "qing", { hi: true }).msgs[0].body.full.wet, true);
+    assert.equal(hack("mei")[0].cough, 1, "TA 还咳得");
+    for (let i = 0; i < 9; i++) hack("mei");
+    assert.equal(w.cough.mei.n, 6, "一阵最多六声");
+  }
+
+  // 四种收场都到得了；一句没对上的亲近给得最多；长卷里留着两份口供
+  {
+    const close = {};
+    for (const [out, picks] of [["all", [[0, 0], [1, 1], [2, 2]]], ["two", [[0, 0], [1, 1], [2, 0]]], ["one", [[0, 0], [1, 2], [2, 0]]], ["none", [[0, 1], [1, 2], [2, 0]]]]) for (const id of ids) {
+      const [s, pe] = begin(id);
+      const { entry, msgs } = play(s, pe, picks);
+      assert.equal(entry.duo.out, out, id);
+      assert.equal(entry.text, cases[id].outs[out].text);
+      assert.equal(entry.duo.keep.rows.length, 3);
+      assert.equal(entry.duo.keep.event, id);
+const words = [entry.text, ...entry.duo.keep.rows.flatMap((x) => [x.q, x.a.qing, x.a.mei]), ...msgs.filter((m) => m.body.now?.line).map((m) => m.body.now.line)];
+      for (const t of words) assert.ok(t && !/[{}]|undefined|null|NaN/.test(t), `${id}：${t}`);
+      close[out] = (cases[id].outs[out].bond || {}).close || 0;
+      const lines = msgs.filter((m) => m.body.now && m.body.now.same).map((m) => m.body.now.line);
+      assert.equal(new Set(lines).size, lines.length, "对上了几句，大人几句话不重样");
+      assert.ok(close.none === undefined || close.none >= close.all);
+    }
+  }
+
+  // 都抢着认、都往对方身上推：大人各有各的话
+  {
+    const row = (q, m) => {
+      const [s, , w] = begin("u_alibi_ball");
+      inside(s);
+      const k = w.asks.findIndex((a) => a.id === "kick"), at = (r) => w.asks[k].slips.findIndex((x) => x.of === r);
+      for (let n = 0; n < 3; n++) { send(s, "qing", { say: n === k ? at(q) : 2 }); send(s, "mei", { say: n === k ? at(m) : 2 }); run(s, 1.8); }
+      for (let n = 0; n < k; n++) { for (const r of ["qing", "mei"]) send(s, r, { flip: 1 }); run(s, 3.6); }
+      send(s, "qing", { flip: 1 });
+      return [send(s, "mei", { flip: 1 }).msgs[0].body.now, w.asks[k]];
+    };
+    const [both, a] = row("qing", "mei"), [blame, b] = row("mei", "qing");
+    assert.equal(both.line, a.mine);
+    near(both.a, { qing: "我踢的", mei: "我踢的" }, "字一样，说的不是一个人");
+    assert.equal(both.same, false);
+    assert.equal(blame.line, b.blame);
+  }
+
+  // 老了那场：问的是这一世真演过的；最后一道是七岁那道原题，当年各说的什么摆在旁边
+  {
+    const past = (s) => {
+      const add = (scene, id, keep) => s.log.push({ turn: 3, age: 7, label: "", kind: "mirror", text: "", events: { qing: id, mei: id }, choices: {}, resonance: true, duo: { scene, out: "x", keep } });
+      add("alibi", "u_alibi_ball", { rows: [{ id: "kick", q: "", a: { qing: "我踢的", mei: "我踢的" }, same: false }] });
+      for (const x of ["bike", "torch", "rain"]) add(x, "u_" + x);
+    };
+    const [s, pe, w] = begin("u_alibi_memory", 92, [], past);
+    assert.equal(w.asks[2].id, "kick");
+    near(w.asks[2].then, { qing: "我踢的", mei: "我踢的" });
+    const { entry, msgs } = play(s, pe, [[0, 0], [1, 1], [0, 0]]);
+    assert.equal(entry.duo.out, "all");
+    near(entry.duo.keep.rows[2].then, { qing: "我踢的", mei: "我踢的" });
+    near(msgs.filter((m) => m.body.now && m.body.row === 2).at(-1).body.now.then, { qing: "我踢的", mei: "我踢的" });
+    // 长卷是空的（老存档）：照样凑得出三道
+    const [, , bare] = begin("u_alibi_memory", 93, [], (x) => { x.log.length = 0; });
+    assert.equal(new Set(bare.asks.map((x) => x.q)).size, 3);
+    for (const x of bare.asks) assert.equal(new Set(x.slips.map((y) => JSON.stringify(y))).size, 3);
+  }
+
+  // 电脑对门：自己听见的那道点给它看，它也说一声；说好的多半照着说；你咳几声它跟第几张；它咳的你数得出来
+  {
+    let kept = 0, followed = 0, asked = 0, n = 0;
+    for (let seed = 1; seed <= 40; seed++) for (const [me, pal] of [["qing", "mei"], ["mei", "qing"]]) {
+      const [s, , w] = begin(ids[seed % 4], seed, [pal]);
+      const f = send(s, me, { hi: true }).msgs[0].body.full;
+      assert.equal(f.plan.length, 3);
+      send(s, me, { tell: 2 });
+      assert.ok(run(s, 3).msgs.some((m) => m.body.says && m.to[0] === me && m.body.says.slip));
+      send(s, me, { go: 1 });
+      run(s, 1.2);
+      assert.equal(w.phase, "ask");
+      for (let k = 0; k < 3; k++) {
+        const told = w.heard[me] === k ? w.told[me] : w.heard[pal] === k ? w.told[pal] : undefined;
+        if (told === undefined) { for (let i = 0; i < 2; i++) { send(s, me, { cough: 1 }); run(s, 0.4); } asked++; }
+        run(s, 6, { until: () => w.ans[pal].length > k });
+        if (told === undefined) { if (w.ans[pal][k] === 1) followed++; } else { n++; if (w.ans[pal][k] === told) kept++; }
+        send(s, me, { say: told ?? 1 });
+        run(s, 2);
+      }
+      const end = run(s, 50);
+      assert.ok(end.entries.some((e) => e.duo), "对面替着翻，自己不翻也走得完");
+      assert.equal(s.world.event, null);
+    }
+    assert.ok(kept / n > 0.8 && kept < n, `说好的它照着说 ${kept}/${n}，偶尔说秃噜`);
+    assert.ok(followed / asked > 0.9, `听得懂咳嗽 ${followed}/${asked}`);
+    let told = 0, right = 0;
+    for (let seed = 1; seed <= 60; seed++) {
+      const [s, , w] = begin("u_alibi_class", seed, ["mei"]);
+      send(s, "qing", { go: 1 });
+      run(s, 1.2);
+      while (w.phase === "ask") {
+        const k = w.n;
+        let c = 0;
+        if (w.heard.qing !== k && w.heard.mei !== k) for (const m of run(s, 14, { until: () => w.ans.mei.length > k }).msgs) if (m.body.cough) c = m.body.cough;
+        if (c && w.ans.mei.length > k) { told++; if (w.ans.mei[k] === c - 1) right++; }
+        send(s, "qing", { say: c ? c - 1 : 0 });
+        run(s, 6, { until: () => w.n !== k || w.phase !== "ask" });
+      }
+    }
+    assert.ok(told > 8 && right === told, `它咳几声就是第几张：${right}/${told}`);
+  }
+
+  // 一个人不动：钟等着；掉线了替上；两边都不在，掷一回，四样都有
+  {
+    const [s, pe, w] = begin("u_alibi_ball");
+    inside(s);
+    send(s, "qing", { say: 0 });
+    run(s, 20);
+    assert.equal(w.ans.mei.length, 0, "对面还在想，不替他答");
+    const t = run(s, 120, { online: { qing: true, mei: false } });
+    assert.ok(t.entries.length || s.world.event === null || pe.duo.over || w.ans.mei.length > 0, "掉线了，有人替他说下去");
+    const outs = new Set();
+    for (let seed = 1; seed <= 80; seed++) {
+      const y = life(seed), p = put(y, ids[seed % 5]);
+      run(y, 0.3, { online: { qing: false, mei: false } });
+      outs.add(p.duo.over);
+    }
+    assert.equal(outs.size, 4, [...outs].join());
+  }
+  // 中途存盘再读回来，接着演的是同一场
+  {
+    const [s] = begin("u_alibi_teacher");
+    inside(s);
+    const y = J(s);
+    for (const x of [s, y]) { G("duoInput")(x, C, "qing", { say: 1 }); G("duoInput")(x, C, "mei", { say: 1 }); run(x, 2); }
+    assert.equal(JSON.stringify(s), JSON.stringify(y));
+  }
+}
+
+console.log("✓ 双人戏：串供（各听见一道、答了什么不漏、咳嗽、四种收场、老了那道原题、电脑对门听得懂咳嗽）");
 console.log("✓ 双人戏：下楼（谁扶谁看腿脚、一前一后、拽了一下、灯、膝盖、歇着说起从前、捶腿、电脑对门）");
 console.log("✓ 双人戏：后半夜（松手就睡、递水、盖衣服、护士的话各听各的、多出来的毯子、电脑对门）");
 console.log("✓ 双人戏：共一把伞（偏给谁谁不淋、推回去、水坑、来车、换手、檐下才看见、收了伞跑、电脑对门）");

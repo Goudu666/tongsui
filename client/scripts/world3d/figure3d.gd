@@ -8,11 +8,14 @@ extends "res://scripts/world3d/motion3d.gd"
 ## 画风见 docs/ART_DIRECTION.md。
 
 const Kit := preload("res://scripts/world3d/kit3d.gd")
+const Build := preload("res://scripts/world3d/build3d.gd")
 const Pack := preload("res://scripts/world3d/person_pack.gd")
 const BODY := preload("res://shaders/3d/figure.gdshader")
 const FACE := preload("res://shaders/3d/figure_face.gdshader")
 const HAIR := preload("res://shaders/3d/figure_hair.gdshader")
 const LINE := preload("res://shaders/3d/figure_line.gdshader")
+const LINE_SOLID := preload("res://shaders/3d/figure_line_solid.gdshader")
+static var _solid := false     ## 描边这会儿用的是哪一份（solid_lines）
 
 ## 模型在哪。出图脚本可以指到别的目录（刚捏好、还没导入的）。
 static var dir_path := "res://art3d/figures/"
@@ -21,6 +24,7 @@ static var dir_path := "res://art3d/figures/"
 static var humans: bool = not "--figures=old" in OS.get_cmdline_user_args() and bool(ProjectSettings.get_setting("tongsui/figures/humans", true))
 const HUMANS := "res://art3d/humans/"
 var sharp := false             ## 身上这会儿是不是近看的那份网格
+var _limb_mat: ShaderMaterial = null   ## 日漫那套的手、脖子
 var _anime := false            ## 身上是日漫脸那套材质
 var _seen: Array[ShaderMaterial] = []  ## 眼白、虹膜透过刘海的那一遍
 var _packs := {}               ## 网格名 -> 打好的包（两份都有的才在里头）
@@ -34,7 +38,7 @@ const HEIGHT := {"childhood": 1.12, "teen": 1.52, "young": 1.72, "middle": 1.70,
 
 ## 头放大几成。镜头离人远，一颗头在屏幕上只有六七十个像素，照原来的头身比（大人七头二）五官糊成一片、剪影也撑不起来，放大到六头半上下。
 ## 小孩本来就是五头身，不动。放的是头那根骨头，脖子、头发、眼镜跟着走，衣服不用重做。
-const HEAD_BIG := {"teen": 1.06, "young": 1.10, "middle": 1.12, "old": 1.12}
+const HEAD_BIG := {"teen": 1.08, "young": 1.10, "middle": 1.12, "old": 1.12}
 
 ## 颜色格：和 tools/art/figures/fig.py 的 SLOTS 一一对应
 const WEAVES := ["", "wool", "denim", "leather", "cord", "check", "floral", "knit", "quilt", "print", "pin", "tweed", "satin", "sashiko", "twill", "peony", "pieced", "fur", "brocade"]  ## 料子，次序和 figure.gdshader 的 weave 对上
@@ -67,8 +71,7 @@ func build(p_role: String, p_stage: String, p_look: Dictionary = {}) -> void:
 		c.queue_free()
 	j.clear()
 	props.clear()
-	_pose.clear()
-	_vel.clear()
+	_clear_springs()
 	_seed = 0.0
 	_state = ""
 	_set_bones = false
@@ -249,6 +252,7 @@ static func _read(id: String, season := "") -> Dictionary:
 		for k: String in ["skin", "normal", "mask", "iris", "ink"]:
 			m["tex_" + k] = _picture(home.path_join("%s_%s" % [id, k]), from_res)
 		m.lut = load("res://art3d/figures/skin_lut.png")
+		m.lid = _lid(m)
 		var wear := _wear_of(home, id, from_res, meta.joints, m)
 		m.hair = wear.hair
 		var packs := {}                                # 衣服的包跟着衣服走，换季一起让出来
@@ -266,6 +270,15 @@ static func _read(id: String, season := "") -> Dictionary:
 	m.fringe = load(png) if from_res else ImageTexture.create_from_image(Image.load_from_file(png))
 	scene.free()
 	return m
+
+
+## 上眼皮压到虹膜的哪儿：1 是顶，0 是正中。窄眼睛只露下半截，瞳孔和高光都藏在眼皮底下，着色器照这个数把花样往下收
+static func _lid(m: Dictionary) -> float:
+	if not (m.get("white") is Mesh and m.get("iris") is Mesh):
+		return 0.9
+	var iris: AABB = (m.iris as Mesh).get_aabb()
+	var white: AABB = (m.white as Mesh).get_aabb()
+	return clampf((white.end.y - iris.get_center().y) / maxf(iris.size.y * 0.5, 0.0001), 0.2, 1.0)
 
 
 ## 这个人这个季节穿哪一身：有 <名字>_<季节>_wear.glb 就穿那身，没有就还是平常那身（返回名字本身）。春秋同一身，都叫 autumn。
@@ -476,8 +489,11 @@ static func _picture(path: String, from_res: bool) -> Texture2D:
 ## 半写实的人（新底模）：所有网格都蒙在同一副骨架上，脸靠形态键动（muscles3d.gd）
 func _assemble_human(m: Dictionary) -> void:
 	var meta: Dictionary = m.meta
-	_spec = meta.spec.duplicate()
-	_fit = Rig.fit(_spec, meta.joints)
+	var who := "%s_%s" % [role, stage]
+	var shaped := Build.rig(who, meta.spec, meta.joints)
+	_spec = shaped[0]
+	var joints: Dictionary = shaped[1]
+	_fit = Rig.fit(_spec, joints)
 	_fit.flat = bool(meta.get("anime", false))
 	# 街坊同一个模型高矮差一点：整个人按比例缩放。两位主角的身高是捏的时候定的
 	height = float(look.get("height", _spec.height))
@@ -492,7 +508,7 @@ func _assemble_human(m: Dictionary) -> void:
 	_spec.big = big
 	_spec.hr *= big
 	_spec.head_c = (_spec.head_c as Array).map(func(x: float) -> float: return x * big)
-	var rig := Rig.straighten(m.bones, meta.joints)
+	var rig := Rig.straighten(m.bones, joints)
 	_twist = rig.twist
 	_skel = Skeleton3D.new()
 	_skel.name = "skeleton"
@@ -513,7 +529,7 @@ func _assemble_human(m: Dictionary) -> void:
 		var mi := MeshInstance3D.new()
 		mi.name = q[0]
 		mi.mesh = q[1]
-		mi.skin = q[2]
+		mi.skin = Build.skin(who, q[2], meta.joints)
 		mi.skeleton = NodePath("..")
 		mi.material_override = mats.get(q[0])
 		mi.custom_aabb = AABB(Vector3(-0.9, -0.1, -0.9), Vector3(1.8, height + 0.6, 1.8))
@@ -627,7 +643,7 @@ func _anime_mats(m: Dictionary) -> Dictionary:
 	var ink: Texture2D = m.tex_ink
 	var dark := _vec(Color(str(look_.hair)).darkened(0.45))
 	var line := {"ink_tex": ink, "col": dark}
-	var mats := {"head": skin, "skin": limb, "white": make.call("anime_white", {}), "iris": make.call("anime_eye", {"iris_tex": m.tex_iris}, 3),
+	var mats := {"head": skin, "skin": limb, "white": make.call("anime_white", {}), "iris": make.call("anime_eye", {"iris_tex": m.tex_iris, "lid": m.get("lid", 0.9), "ripe": {"middle": 0.3, "old": 0.8}.get(stage, 0.0)}, 3),
 		"line": make.call("anime_ink", line.merged({"pick": Vector3(1, 0, 0), "thin_warm": 0.75}), 4), "lash": make.call("anime_ink", line.merged({"pick": Vector3(0, 1, 0)}), 5),
 		"brow": make.call("anime_ink", {"ink_tex": ink, "pick": Vector3(0, 0, 1), "col": _vec(look_.brow)}, 5),
 		"mouth": make.call("anime_mouth", {})}
@@ -649,9 +665,18 @@ func _anime_mats(m: Dictionary) -> Dictionary:
 	limb.next_pass = skin.next_pass
 	mats.bare = limb
 	skin_mat = skin
+	_limb_mat = limb
 	eye_mat = mats.iris
 	_dress(m, mats)
 	return mats
+
+
+## 太阳照在皮肤上收几成（look3d.gd 的 sun_skin），脸和手一起
+func sunlit(k: Array) -> void:
+	for mat: ShaderMaterial in [skin_mat, _limb_mat]:
+		if mat != null:
+			mat.set_shader_parameter("sun_skin", k[0])
+			mat.set_shader_parameter("sun_shade", k[1])
 
 
 func _dress(m: Dictionary, mats: Dictionary) -> void:
@@ -759,9 +784,25 @@ func _assemble(m: Dictionary) -> void:
 		_tails.append([t, signf(piv.x) if absf(piv.x) > 0.02 else 0.0])
 
 
+## 描边排在半透明那一队的最前头：不透明的都画完了就轮到它，玻璃、薄气、眼睛再盖上来
+const LINE_FIRST := -20
+
+
+## 拍照的景深要读深度，那时候描边得算不透明的，不然人的边会跟着背景虚掉（photo_rig3d.gd 开关）。under 底下的人都换
+static func solid_lines(on: bool, under: Node) -> void:
+	_solid = on
+	for mi: MeshInstance3D in under.find_children("*", "MeshInstance3D", true, false):
+		var m: Material = mi.material_override
+		while m != null:
+			if m is ShaderMaterial and (m as ShaderMaterial).shader in [LINE, LINE_SOLID]:
+				(m as ShaderMaterial).shader = LINE_SOLID if on else LINE
+			m = m.next_pass
+
+
 func _line_mat(body: bool, scale := 1.0, col := Color("#14121A")) -> ShaderMaterial:
 	var o := ShaderMaterial.new()
-	o.shader = LINE
+	o.shader = LINE_SOLID if _solid else LINE
+	o.render_priority = LINE_FIRST
 	o.set_shader_parameter("body", 1.0 if body else 0.0)
 	o.set_shader_parameter("scale", scale)
 	o.set_shader_parameter("col", Vector3(col.r, col.g, col.b))
@@ -770,7 +811,8 @@ func _line_mat(body: bool, scale := 1.0, col := Color("#14121A")) -> ShaderMater
 		o.set_shader_parameter("px", Vector2(1.2, 4.0))
 	elif not _anime:  # 日漫脸那套不要外头那圈浅边：远看像印歪了
 		var cut := ShaderMaterial.new()
-		cut.shader = LINE
+		cut.shader = o.shader
+		cut.render_priority = LINE_FIRST
 		cut.set_shader_parameter("rim", 0.55)
 		cut.set_shader_parameter("body", 1.0 if body else 0.0)
 		cut.set_shader_parameter("col", Vector3(0.62, 0.58, 0.58))

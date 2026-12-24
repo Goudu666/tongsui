@@ -189,7 +189,7 @@
     - id: no
       text: 说不认识
       tags: [solitude]
-      effects: { self: { mood: -5 }, bond: { distance: 1 } }
+      effects: { self: { mood: -5 }, bond: { distance: 1, close: -3 } }
     - id: go
       text: 拉着走了
       tags: [adventure]
@@ -197,7 +197,7 @@
   resonance:
     no:
       text: 里头的说不认识，外头的也说不认识。老师把窗户关上了。回家的路，一前一后。
-      bond: { sync: 1 }
+      bond: { sync: 1, close: 4 }
     same:
       text: 老师多搬了一把凳子。往后放了学，琴凳上坐两个人，学费记在一个人的账上。
       memory: 琴凳上两个人
@@ -232,7 +232,7 @@
       text: 自己听
       tags: [competitive]
       cost: 6
-      effects: { self: { mind: 0.5 } }
+      effects: { bond: { close: -3 }, self: { mind: 0.5 } }
     - id: no
       text: 不用，我自己能行
       tags: [solitude]

@@ -64,7 +64,26 @@ func _hud() -> void:
 			_check(strip.size.x <= Hud.STRIP_MAX, "%s：关口纸带超过了最宽" % tag)
 			_check(hud.right_slot_top() >= partner.end.y, "%s：音量按钮的位置压住了对门的牌" % tag)
 			_check(is_equal_approx(hud.stats_top() + Hud.STATS_H, cal.end.y), "%s：成长账要正好落在我的牌最下面一截" % tag)
+			_slim(hud, tag, size.x - notch)
 			hud.free()
+
+
+## 日子自己过的时候收成一行：三块还是不叠、上沿对齐，小签跟在同一行里，按钮跟着往上挪
+func _slim(hud: Hud, tag: String, edge: float) -> void:
+	var open_top := hud.right_slot_top()
+	hud.slim = true
+	var cal := hud.me_rect()
+	var strip := hud.strip_rect()
+	var partner := hud.them_rect()
+	_check(strip.position.x >= cal.end.x + 8.0 and partner.end.x <= edge, "%s 收着：三块叠了或者压到刘海" % tag)
+	_check(cal.end.y <= 100.0 and strip.end.y == cal.end.y and partner.end.y == cal.end.y, "%s 收着：应是薄薄一行，底边对齐" % tag)
+	_check(hud.tags_at().y >= cal.position.y and hud.tags_at().y + Hud.TAG_H <= cal.end.y and hud.tags_at().x >= strip.end.x + 8.0, "%s 收着：小签应在关口那条右边、同一行" % tag)
+	_check(hud.tags_room() >= 200.0, "%s 收着：小签只剩 %d 宽" % [tag, int(hud.tags_room())])
+	_check(hud.right_slot_top() < open_top and hud.right_slot_top() >= partner.end.y, "%s 收着：按钮应跟着往上挪、不压牌子" % tag)
+	_check(hud.low_rect().size.x == 0.0, "%s 收着：没有见底的不该冒出需求那一条" % tag)
+	hud.needs = {"hunger": 5}
+	_check(hud.low_rect().position.y >= cal.end.y and hud.left_end() == hud.low_rect().end.y, "%s 收着：饿了要在「我」底下冒出来" % tag)
+	_check(partner.encloses(hud.bond_rect()), "%s 收着：两个圆跑出了对门的牌" % tag)
 
 
 func _options() -> void:

@@ -1209,6 +1209,7 @@ func _build_autumn(parent: Node3D) -> void:
 	lbl.shaded = true
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl.line_spacing = -8.0
+	lbl.alpha_cut = Label3D.ALPHA_CUT_DISCARD   # 在人身后，跟着虚（set3d._label）
 	cart.add_child(lbl)
 
 	# 栗子锅的热气

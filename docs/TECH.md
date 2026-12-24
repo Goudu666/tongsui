@@ -74,7 +74,9 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 | `room_knock.ts` | 壳：敲三下在房间里的那一半，一下一下转给对门、电脑那一位怎么应 | [KNOCK.md](KNOCK.md) |
 | `room_walk.ts` | 壳：两个人一起走，谁领着谁、一块儿过门、去找 TA 直接到（不进存档） | [DUET.md](DUET.md) 第九节 |
 | `room_keep.ts` | 壳：留一天在房间里的那一半，变了就把各人看得见的那一份发给各人、电脑那一位什么时候留 | [KEEP.md](KEEP.md) |
+| `room_prank.ts` | 壳：贴条和外号在房间里的那一半，街坊那半句、电脑那一位怎么使坏 | [PRANK.md](PRANK.md) |
 | `room_nature.ts` | 壳：性子在房间里的那一半，电脑那一位怎么说你 | [NATURE.md](NATURE.md) |
+| `room_side.ts` | 壳：拼一片天（样机），把一边的话原样转给另一边，两个人都在就让日子停着 | [SIDE.md](SIDE.md) |
 | `sim.ts` | 人生层：投胎、事件结算、一天结束、生老病死、路线和关口 | [GDD.md](GDD.md) |
 | `world.ts` | 一天之内的实时世界：一天五段、走动限速、行动、需求、同框、地点触发事件、影子 | [GDD.md](GDD.md) |
 | `birth.ts` | 投胎定家境：几等人家、住哪张图、认识了没有、别人家进不进得去、醒来时的饿和零花 | [BIRTH.md](BIRTH.md) |
@@ -90,6 +92,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 | `lift.ts` | 捎一程：富贵人家叫车、穷人家抄近路、上 TA 刚叫的那一趟 | [BIRTH.md](BIRTH.md) 第十节 |
 | `promise.ts` | 拉钩：每个阶段摆哪几个钩、伸手和拉上、到了岁数兑不兑得上。不吃随机数，对别的规则只读 | [PROMISE.md](PROMISE.md) |
 | `sealed.ts` | 封着的一行字：小时候两个人各写一行，老了才拆。摆纸、封、挖、拆、带进下一世，封着的时候发出去的都不带字 | [SEALED.md](SEALED.md) |
+| `back.ts`、`nick.ts` | 背后贴条、互相起外号：贴在哪儿、怎么揭、谁看得见什么。房间那一半在 `room_prank.ts` | [PRANK.md](PRANK.md) |
 | `nature.ts` | 性子：选项的 `tags` 摆过几回、选了几回，互相说说、翻开作证。房间那一半在 `room_nature.ts` | [NATURE.md](NATURE.md) |
 | `skim.ts` | 剪接：小时候没有要紧事的日子剪着过，今天剪不剪。怎么剪在 `room.ts` 的 `roomSkims` / `roomSkip` | [FOCUS.md](FOCUS.md) 第 7 节 |
 | `focus.ts` | 心思：过一道关定一回这几年图什么，劲头怎么攒，照这样过下一道关能到几分。空下来挑什么做在 `pal.ts` 的 `palFocus`，替人走路在 `room.ts` 的 `roomAuto` | [FOCUS.md](FOCUS.md) |
@@ -148,12 +151,15 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 | 37 KNOCK | 双向 | 敲三下（`knock.ts`，设计见 docs/KNOCK.md）。c→s `{i, o}` 第几下、离头一下多少毫秒，`{ready: true}`；s→c `{role, i, o}` 只给对门，`{role, done: true, what, gaps, …}` 两边都给。没有抬协议：`WORLD.knock` 和快照的 `life.knock` 在才发 |
 | 43 KEEP | 双向 | 留一天（`keep.ts`，设计见 docs/KEEP.md）。c→s `{ch, turn}` 这一章留这天，留下不改；s→c `{list}` 各人看得见的那一份（`KeepView`），谁留了就重发一回。快照的 `life.keep` 有才发，没有抬协议 |
 | 45 NATURE | 双向 | 性子（`nature.ts`，设计见 docs/NATURE.md）。c→s `{at, word}` 说对门是哪一样；s→c `{list: [{at, age, mine, ta, open}]}` 各人看得见的那一份，两个人都说了 `open` 才有。快照的 `life.said` 是可选字段 |
+| 47 NICK | 双向 | 互相起外号（`nick.ts`，设计见 docs/PRANK.md）。c→s `{n}` 起一个，`{n: null}` 先不起或还这么叫，`{yes}` 认不认；s→c `{view}` 各人看得见的那一份（`NickView`），变了才发。收到过 `view` 才发，没有抬协议 |
+| 48 BACK | 双向 | 背后贴条（`back.ts`，设计见 docs/PRANK.md）。c→s `{ink}` 贴上去，`{feel: true}` 摸摸后背；s→c `{view}` 只说「我贴的那张」（`BackView`），`{no}` 贴不上，`{none, again}` 没摸着，`{say, who}` 街坊那半句。背着纸的那边从来收不到纸的事 |
 | 38 SEALED | 双向 | 封着的一行字（`sealed.ts`，设计见 docs/SEALED.md）。c→s `{hold}` 纸摊开 / 收了，`{k, text}` 封上，`{k, n, read: true}` 拆开；s→c `{list, pen}` 几张纸各到哪一步、谁正对着纸，变了才发。没拆的卡不带字。`SNAPSHOT.life.sealed` 是同一份 `list`；没有这一栏的旧服务器，安装包就不发这条 |
 | 40 FOCUS | c→s | 心思（`focus.ts`，设计见 docs/FOCUS.md），一回带一个键：`{id}` 定心思；`{on}` 往后日子自己过 / 都自己来；`{mine}` 这一段归我 / 交回去；`{join}` 岔口上过去找 TA；`{hold}` 正看着卡，先别往下走。定下来是一条 LOG（`kind: "focus"`，带 `focus {role, id, name}`）。摆得出哪几样、是不是正照着过在 `WORLD.focus` 里（可选字段）；旧服务器不发这一栏，安装包就不发这条消息。照着过的时候服务器不认这个座位的 MOVE |
 | 39 DUO | 双向 | 双人戏（`duo.ts`，设计见 docs/DUET.md 第七节）。c→s `{hi: true}` 台子摆好了；其余一场一个样，传纸条是 `{pick}` 挑词、`{ink, n}` 一截笔画（n = 1 是新起一笔）、`{up: 1}` 抬笔、`{guess}`、`{tell: 1}`；头一回牵手是 `{p}` 手伸到哪儿（0 到 160，100 是正当中）、`{down}` 按着没有、`{squeeze: 1}` 捏一下；骑车过桥是 `{foot: 0｜1}` 踩哪只脚、`{lean}` 身子往哪边歪（-100 到 100）、`{off}` 下来推 / 坐回去、`{push: 1}`、`{brake}`、`{yell}`；认座位是 `{beam: [列, 行]}` 光照哪儿（乘了 100）、`{read}` 念第几张桌子的号、`{face: 1}` 往对方脸上晃、`{go}` 往第几张走；共一把伞是 `{tilt}` 伞往哪边偏（-100 全给马路那边，100 全给铺子那边）、`{step: ±1}` 往旁边让一步（1 往马路边）、`{nudge: 1}` 把伞推回去、`{run}` 不打了 / 反悔；后半夜是 `{on}` 按着（醒着）/ 松了、`{give: 1}` 递一杯水或者盖衣服。s→c 只发给说过 hi 的连接：`{full}` 换幕时的整份（各看各的，猜的人看不到词）、对方的每一下、`{over, keep}` 演完了。协议不抬：`EVENT`、快照、`WORLD.event` 里带着 `duo` 的服务器才认 |
 | 41 GATE | 双向 | 投胎推门。上行 `{on}`（按着门 / 松手），下行 `{role,on}` 只转给另一个人；只在投胎那一段收，不进存档，不改家境。`rolls[role].home.gate` 为真安装包才发，没有抬协议 |
 | 42 ASIDE | 双向 | 插一手（`aside.ts`，设计见 docs/DUET.md 第八节）。上行 `{look}`（正看着 TA 那张卡 / 收起来）、`{say: 选项}`（指一项）、`{grab: 选项}`（替 TA 说了），下行 `{event, by, kind: look/say/grab, id/on}` 两边都收。`EVENT` 和快照的 `event` 带着 `aside: {by, grab, kind?, id?}` 才发，没有抬协议 |
 | 44 WALK | 双向 | 两个人一起走（`room_walk.ts`，[DUET.md](DUET.md) 第九节）。c→s `{ready}` 我这台会牵手 / `{hold}` 按住 TA / `{take}` 换我领着 / `{off}` 松手 / `{go: "mate" 或点位 id 或 "zone:<地方>" 或 "scene:<图>", seq}` 一个人赶路，直接到；s→c `{kind: hold / drift / pull / off, by, act, why}`，只发给说过 `ready` 的。`WORLD.walk` 是 `{lead, n, led}`，没牵着是空的，有这一栏的服务器才认，没有抬协议 |
+| 50 SIDE | 双向 | 拼一片天，样机（`room_side.ts`，[SIDE.md](SIDE.md)）。c→s `{hi}` 点开了、`{bye}` 走了，别的原样转给对门；s→c 对门的原话，或服务器自己的 `{srv: wait｜none｜busy｜call｜off}`。不进存档，没有抬协议：旧服务器不认，安装包等四秒就换成一台上看的 |
 
 - 事件进行中时钟暂停；有人没选时等他多久、什么时候由影子代选，见下面「两个人过一辈子」。
 - 时钟只在两个人都定下这一段以后才走（`worldPlay`，现实 1 秒 = 90 分钟），过完一段停在下一段的开头。一段里的行动按 `Actor.scale = 段长 × daily.slotUse ÷ 行动分钟数` 一次结算；顺手的事（`quick: true`）当场结算，不占这一段。
@@ -188,6 +194,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 nakama … --runtime.env TONGSUI_DEBUG=1 --runtime.env TONGSUI_SPEED=8   # 调试快进，不然一辈子要一个多钟头
 bash tools/two_lives.sh --think=0.3 --again                            # 顺着走完，再来一世
 MEI="--faults=drop@2,sleep:60@4,lobby:30@6,idle:120@7,quit@9" bash tools/two_lives.sh   # 断线、切后台、回大厅、放着不动、退出再开
+QING="--faults=drop@fist,quit@tell" MEI="--faults=sleep:20@agree,drop@alibi" bash tools/two_lives.sh --auto   # 专挑正玩着这一样的时候出岔子
 ```
 
 两个进程在一台机器上，网络和手都是假的：手机真机上的切后台、发热、两只手的反应，它看不出来。

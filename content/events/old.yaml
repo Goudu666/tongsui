@@ -57,6 +57,7 @@
       text: 下着下着聊别的
       tags: [patient]
       effects: { self: { mood: 10 } }
+    - { id: push, text: 把棋一推，不下了, tags: [ competitive ], effects: { self: { mood: 3 }, bond: { close: -4 } } }
   resonance:
     yield:
       text: 你们都让，让到最后，棋盘上就剩俩老将对着脸。看棋的急得直跺脚。
@@ -70,6 +71,7 @@
       text: 一盘棋下了一下午，棋子没动几个。说的全是六十年前的事。
       memory: 一下午
       bond: { sync: 3, close: 3 }
+    push: { text: 一块儿推的。棋子滚了一地，猫着腰找那个「炮」，找到天黑。, memory: 找那个炮, bond: { sync: 2, close: 6 } }
   dissonance:
     text: 这盘棋，看棋的一个也没看懂。收棋盘的时候，两个人都说是对方赢了。
     bond: { close: 0 }
@@ -96,6 +98,7 @@
       text: 在岸上叫好
       tags: [gentle]
       effects: { self: { mood: 5 }, other: { mood: 5 } }
+    - { id: frail, text: 说「就你这身子骨」, tags: [ competitive ], effects: { self: { mood: 4 }, bond: { close: -4 } } }
   resonance:
     cheer:
       text: 嗓子喊哑了。水里有个老爷子冲上头喊：「别光喊，下来！」你俩一齐往后退了一步。
@@ -108,6 +111,7 @@
       text: 数到第九个，你们想起小时候在这儿看过的那拨老爷子。现在往下跳的，是同岁的人了。
       memory: 同岁的人
       bond: { sync: 3, close: 3 }
+    frail: { text: 都说对方。说完，一块儿打了个喷嚏。, memory: 一块儿的喷嚏, bond: { sync: 2, close: 6 } }
   dissonance:
     text: 上了岸的老爷子裹着大衣问：「你俩是一块儿来的？」两个人一齐点头。
     bond: { close: 1 }
@@ -317,6 +321,71 @@
       text: 就让它淡着
       tags: [solitude]
       effects: { self: { mood: -5 } }
+
+# 两个人才玩得起来的那三样（猜拳、一人半句、一二三），剩一个人的时候。真玩过的才来：
+# p_fist 猜过三回拳以上，p_half 对上过一回，p_tandem 数齐过一回（talk.ts、tandem.ts 打的）
+- id: o_alone_fist
+  kind: solo
+  stage: old
+  weight: 4
+  requires: { alone: true, flags: [ p_fist ] }
+  title: 谁下去
+  text: 报纸到了，在楼下信箱里。三层楼。没人跟你猜了。
+  options:
+    - id: hands
+      text: 左手跟右手猜一把
+      tags: [patient]
+      effects: { self: { mood: 5, energy: -5 } }
+    - id: lose
+      text: 冲着对门，出一个
+      tags: [gentle]
+      effects: { self: { mood: 3, energy: -5 } }
+    - id: leave
+      text: 今天不看报了
+      tags: [solitude]
+      effects: { self: { mood: -4, energy: 3 } }
+
+- id: o_alone_half
+  kind: solo
+  stage: old
+  weight: 4
+  requires: { alone: true, flags: [ p_half ] }
+  title: 剩下半句
+  text: 药掉出来一片，是天黑了吃的。饭前饭后，一直是 TA 记着。
+  options:
+    - id: ask
+      text: 照样问一声
+      tags: [gentle]
+      effects: { self: { mood: -3 } }
+    - id: shop
+      text: 拿去药店问
+      tags: [responsible]
+      effects: { self: { energy: -5, body: 0.3 } }
+    - id: lid
+      text: 找支笔，记在药盒上
+      tags: [patient]
+      effects: { self: { mood: 5, mind: 0.3 } }
+
+- id: o_alone_tandem
+  kind: solo
+  stage: old
+  weight: 4
+  requires: { alone: true, flags: [ p_tandem ] }
+  title: 数到三
+  text: 门口那盆花该搬进屋了。你在这边蹲下，那边空着。
+  options:
+    - id: count
+      text: 一，二，三
+      tags: [adventure]
+      effects: { self: { mood: -2, energy: -8, body: 0.3 } }
+    - id: call
+      text: 喊楼上的小伙子
+      tags: [responsible]
+      effects: { self: { mood: 4 } }
+    - id: stay
+      text: 让它在外头吧
+      tags: [solitude]
+      effects: { self: { mood: -3 } }
 
 # 主线第七章 s7_dig 用 replaces 顶替它（随机池里不再出现），留着这件给 replaces 读
 - id: o_capsule

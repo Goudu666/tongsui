@@ -102,6 +102,12 @@ func _quiet() -> bool:
 		return true
 	if main.fx != null and main.fx.is_busy():
 		return true
+	var keeps: Variant = main.get("keeps")  # 章末留一天（duet/keep_ui.gd）：整屏就那几张相片
+	if keeps != null and keeps.busy():
+		return true
+	var page: Variant = main.get("screen")  # 整页的（结局长卷、「一生」、翻相片）：街上飘的不跟过去
+	if page is CanvasItem and page.visible:
+		return true
 	var dc: Variant = main.get("day_card")  # 「一天行动循环」线程的当天小结（ui/day_card.gd）
 	if dc is CanvasItem and is_instance_valid(dc) and dc.visible:
 		return true
@@ -182,7 +188,7 @@ func on_log(entries: Array) -> void:
 			"together":
 				c["tg"] = int(c.get("tg", 0)) + 1
 			"mirror":
-				if e.get("resonance") == true:
+				if e.get("resonance") == true and str(_dict(e.get("talk")).get("kind", "half")) == "half":  # 商量好的不是默契
 					c["res"] = int(c.get("res", 0)) + 1
 			"milestone":
 				var results := _dict(e.get("results"))
@@ -372,6 +378,7 @@ func _pop_circle(role: String, tags: Array, delay: float) -> void:
 		# 大印靠左盖：右边那一条随时会滑出「TA 碰上事了」，盖在上头两样都看不清
 		start.x = clampf(start.x, tag.size.x / 2.0 + 24.0, vw.x - tag.size.x / 2.0 - ((Aside.WIDTH + 60.0) if tie else 24.0))
 		start.y = clampf(start.y, 420.0, vw.y - 200.0)
+		start = _seat(tag, start)
 		var t0 := delay + i * 0.22
 		tag.play(start, null, t0, func(): pass)
 		if tie:
@@ -380,6 +387,20 @@ func _pop_circle(role: String, tags: Array, delay: float) -> void:
 			tw.tween_callback(func():
 				cue("seal", -6.0)
 				_shake = maxf(_shake, 0.1))
+
+
+## 前一拨还没走的小签、大印占着的地方不再盖上去：往下挪到空处（顶到上限的时候几张会落在同一处）
+func _seat(tag: Tag, at: Vector2) -> Vector2:
+	for turn in 6:
+		var hit := false
+		for c in get_children():
+			if c is Tag and c != tag and c.seat.intersects(Rect2(at - tag.size / 2.0, tag.size)):
+				at.y = c.seat.end.y + tag.size.y / 2.0 + 8.0
+				hit = true
+		if not hit:
+			break
+	tag.seat = Rect2(at - tag.size / 2.0, tag.size)
+	return at
 
 
 func _head(role: String) -> Variant:
@@ -411,6 +432,8 @@ func _target(key: String) -> Variant:
 	var hud: Variant = main.hud
 	if hud == null:
 		return null
+	if hud.get("slim") == true and key not in ["close", "sync"]:
+		return hud.me_rect().get_center() + hud.global_position  # 牌子收着：都落进「我」那一小条
 	if key == "money" and hud.get("money_rect") is Rect2 and hud.money_rect.size.x > 0.0:
 		return hud.money_rect.get_center() + hud.global_position
 	if key in ["close", "sync"] and hud.has_method("bond_rect"):
@@ -459,6 +482,7 @@ func _pop_items(role: String, items: Array, delay: float, fly: bool) -> void:
 		var vw: Vector2 = main.ui.size
 		start.x = clampf(start.x, tag.size.x / 2.0 + 24.0, vw.x - tag.size.x / 2.0 - 24.0)
 		start.y = clampf(start.y, 420.0, vw.y - 200.0)
+		start = _seat(tag, start)
 		var target: Variant = _target(key) if fly and up else null
 		var strip: Variant = main.get("stat_strip")
 		var t0 := delay + i * 0.14
@@ -575,10 +599,6 @@ func _process(delta: float) -> void:
 		offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * 7.0 * (_shake / 0.18)
 	elif offset != Vector2.ZERO:
 		offset = Vector2.ZERO
-	var card: bool = main.modal != null and main.modal.visible
-	for c in get_children():  # 飘到一半弹出卡来：别压在卡的字上（该落的数照落）
-		if c is Tag or c is Stamp:
-			c.visible = not card
 	_save_t += delta
 	if _dirty and _save_t > 3.0:
 		_save()
@@ -713,6 +733,7 @@ class Tag extends Control:
 	var bit := false  ## 零点几分：字小一号
 	var tie := false  ## 门路：墨色重影、里头再勾一道细框，像盖了一方长条印
 	var linger := 0.0 ## 不飞的那种多停一会儿
+	var seat := Rect2()  ## 冒出来的地方（_seat）
 	var _box := Vector2.ZERO
 
 	func _init() -> void:

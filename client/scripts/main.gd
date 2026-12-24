@@ -20,7 +20,10 @@ const FocusUi := preload("res://scripts/ui/focus_ui.gd")
 const AfterMe := preload("res://scripts/ui/after_me.gd")
 const KnockUi := preload("res://scripts/duet/knock_ui.gd")
 const KeepUi := preload("res://scripts/duet/keep_ui.gd")
+const TellUi := preload("res://scripts/duet/tell_ui.gd")
 const NatureUi := preload("res://scripts/duet/nature_ui.gd")
+const NickUi := preload("res://scripts/duet/nick_ui.gd")
+const BackUi := preload("res://scripts/duet/back_ui.gd")
 const DramaUi := preload("res://scripts/ui/drama_ui.gd")
 const Unveil := preload("res://scripts/ui/unveil.gd")
 const CineUi := preload("res://scripts/ui/cine_ui.gd")
@@ -38,9 +41,11 @@ const Traces := preload("res://scripts/world3d/traces3d.gd")
 const Near := preload("res://scripts/ui/near.gd")
 const ContentStore := preload("res://scripts/net/content_store.gd")
 const DuetUI := preload("res://scripts/duet/duet_ui.gd")
+const TalkUI := preload("res://scripts/duet/talk_ui.gd")
 const AsideUI := preload("res://scripts/duet/aside_ui.gd")
 const WalkUI := preload("res://scripts/duet/walk_ui.gd")
 const DuoUI := preload("res://scripts/duet/duo_ui.gd")
+const SideUI := preload("res://scripts/duet/side_ui.gd")
 const TandemUI := preload("res://scripts/duet/tandem_ui.gd")
 const WaitUI := preload("res://scripts/duet/wait_ui.gd")
 const LetterCard := preload("res://scripts/ui/letter_card.gd")
@@ -87,7 +92,10 @@ var hud: Hud
 var gestures: GestureTray
 var photo_call: PhotoCall  ## 合影：叫 TA 一起、点头、底片到了洗一张（ui/photo_call.gd）
 var promises: PromiseUi  ## 拉钩：纸带底下的小签和那几张卡（ui/promise_ui.gd）
+var tells: TellUi  ## 亲口告诉 TA：放榜那天结果先只有自己看得见（duet/tell_ui.gd，docs/TELL.md）
 var natures: NatureUi  ## 性子：说说 TA 是个什么样的人，翻开跟真选过的比（duet/nature_ui.gd，docs/NATURE.md）
+var nicks: NickUi    ## 互相起的外号（duet/nick_ui.gd，docs/PRANK.md）
+var backs: BackUi    ## 背后贴条：画、贴、摸、揭（duet/back_ui.gd，docs/PRANK.md）
 var keeps: KeepUi  ## 留一天：一章过完各留一天，走到最后翻开（duet/keep_ui.gd，docs/KEEP.md）
 var cinema: CineUi ## 剧情镜头（ui/cine_ui.gd，world3d/director3d.gd）：大事过后切几个镜头
 var knocks: KnockUi  ## 敲三下：按钮、定暗号、最后一回（duet/knock_ui.gd，docs/KNOCK.md）
@@ -139,6 +147,7 @@ var _pinned: Button = null         ## 这张卡要按的那个钮
 var toast: PanelContainer
 var toast_label: Label
 var _toast_tween: Tween
+var _toast_late := ""  ## 重场戏、双人戏演着的时候来的那句（只留最后一句），演完了再出
 var _toast_box := Vector2.ZERO  ## 提示条这一回的大小
 var _toast_at := "mid"          ## 提示条这会儿摆在哪：mid 下半截正中 / top 屏幕顶上（开着弹窗）/ corner 左下角（在河畔里走着）
 var _toast_drop := 0.0
@@ -155,15 +164,19 @@ var banner: Label        ## 顶部「连接断了，正在重连」
 var solo_line := false         ## 现在这条人生线是一个人过的（快照里的 solo）：回大厅回到一个人过那页
 
 var world: WorldView
+var paper: ColorRect       ## 最底下那张带颗粒的纸
 var net: NetClient
-var names: Dictionary = {"qing": "青", "mei": "梅"}
+var names: Dictionary = {"qing": "青", "mei": "梅"}       ## 屏上怎么叫：起过外号的，这一世里是外号（duet/nick_ui.gd）
+var real_names: Dictionary = {"qing": "青", "mei": "梅"}  ## 本名：认长卷上的字、信、讣告、存下来的相片用它
 var my_role := "qing"
 var life: Dictionary = {}
 var last_world: Dictionary = {}
 var offline_preview := false
 var duet: DuetUI  ## 「接话」的界面：搭上了 / 回话（见 docs/DUET.md）
 var walk: WalkUI  ## 两个人一起走：按住 TA 就牵上，点 TA 的牌子就去找 TA（见 docs/DUET.md 第九节）
+var talk: TalkUI  ## 商量着来、一人半句、猜拳定（见 docs/DUET.md 第十节）
 var aside: AsideUI  ## 插一手：TA 一个人碰上的事，这边看得见、能指一项（见 docs/DUET.md 第八节）
+var skies: SideUI  ## 拼一片天（样机，docs/SIDE.md）：菜单里点开，两台手机挨着放成一片夜空
 var duo: DuoUI  ## 双人戏：满屏的一场，两个人四只手（见 docs/DUET.md 第七节）
 var tandem: TandemUI  ## 「一二三」的界面：一人一头、数到三、等（见 docs/DUET.md 第六节）
 var waits: WaitUI  ## 在等谁、还有几秒；「你不在的时候」（duet/wait_ui.gd）
@@ -176,6 +189,8 @@ var cards: EventCards  ## 事件和关口的那几张卡：选择框、选路卡
 var info: InfoCards  ## 自己点开看的三张卡：下一道关、成长账、本事（ui/info_cards.gd）
 var guide: Guide  ## 开局引导：章首卡、主线路标、头几天的小纸条（ui/guide.gd）
 var juice: Juice  ## 爽感层：做完一件事的飘字、搭伴的印、成长账（ui/juice.gd）
+var hud_tap: Control       ## 收着的「我」那一小条：点一下摊开
+var _hud_open := 0.0       ## 还摊开几秒
 var stat_strip: StatStrip  ## HUD 左边四个圆表底下的成长账：体魄 / 心智 / 魅力（点开看成长曲线）
 var sysmenu: SystemMenu  ## 菜单：右上角的小按钮 / 返回键 / Esc（音量、回大厅、回标题、退出，ui/system_menu.gd）
 var _preview_minute := 390.0
@@ -188,6 +203,8 @@ const MODAL_WIDE := 1500.0    ## 选项并排、左右分栏的弹窗
 const ACTION_SIZE := Vector2(600, 120)
 const SLOT_SIZE := Vector2(264, 120)
 const FILL_SIZE := Vector2(264, 120)
+const MINE_SIZE := Vector2(440, 96)  ## 日子自己过的时候那颗「我来」：小一号
+const HUD_OPEN := 9.0      ## 点开收着的牌子，摊开这么多秒
 const DOCK_GAP := 20.0      ## 行动按钮和两个次要按钮之间
 const DOCK_BOTTOM := 36.0   ## 离屏幕下沿
 const MENU_WIDTH := 1300.0 ## 那排牌子最宽摆这么多（靠右对齐，从行动按钮右边往左排）
@@ -199,6 +216,7 @@ func _ready() -> void:
 	duet = DuetUI.new(self)
 	tandem = TandemUI.new(self)
 	duo = DuoUI.new(self)
+	talk = TalkUI.new(self)
 	waits = WaitUI.new(self)
 	legacy = LegacyUI.new(self)
 	lobby = LobbyPages.new(self)
@@ -213,6 +231,8 @@ func _ready() -> void:
 	sysmenu = SystemMenu.new()
 	sysmenu.main = self
 	add_child(sysmenu)
+	skies = SideUI.new(self)
+	add_child(skies)
 	photo_call = PhotoCall.new(self)
 	sysmenu.add_child(photo_call)  # 跟取景框一层：正拿着相机也看得见 TA 在叫
 	_show_title()
@@ -273,11 +293,16 @@ func _other() -> String:
 # 层级与小部件
 # ======================================================================
 
+## 3D 的街景铺满全屏、不透明，底下这张纸一点看不见，显卡却整屏照算一遍：铺满的时候收起来
+func _tuck_paper() -> void:
+	paper.visible = world == null or not world.stage3d.visible
+
+
 func _build_layers() -> void:
 	var bg := CanvasLayer.new()
 	bg.layer = -10
 	add_child(bg)
-	var paper := ColorRect.new()
+	paper = ColorRect.new()
 	paper.color = P.PAPER
 	paper.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -342,6 +367,11 @@ func _build_layers() -> void:
 	hud.add_child(aside)
 	walk = WalkUI.new(self)   # 排在心思后头：点地面这一下先问它（牵着的时候点地面是换我领路）
 	hud.add_child(walk)
+	backs = BackUi.new(self)
+	hud.add_child(backs)
+	nicks = NickUi.new(self)
+	add_child(nicks)
+	hud.add_child(nicks.layer())
 	goal_panel = GoalPanel.new()
 	goal_panel.visible = false
 	goal_panel.pressed.connect(info.show_goal_detail)
@@ -350,6 +380,17 @@ func _build_layers() -> void:
 	stat_strip.visible = false
 	stat_strip.pressed.connect(habits.show_page)
 	hud.add_child(stat_strip)
+	# 牌子收着的时候，左上那一小条点一下就摊开（_hud_mood）
+	hud_tap = Control.new()
+	hud_tap.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	hud_tap.accessibility_name = "摊开看看"
+	hud_tap.visible = false
+	hud_tap.gui_input.connect(func(e: InputEvent):
+		if (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) or (e is InputEventScreenTouch and e.pressed):
+			hud_tap.accept_event()
+			_hud_open = HUD_OPEN
+			juice.cue("page", -8.0))
+	hud.add_child(hud_tap)
 	# 行动按钮：右下角，右手拇指够得着。两行字自己摆（按钮本身不带字）
 	action_btn = Button.new()
 	action_btn.anchor_left = 1.0
@@ -459,6 +500,8 @@ func _build_layers() -> void:
 	ui.move_child(cinema, modal.get_index())   # 黑边在按钮上头、卡片底下
 	drama = DramaUi.new(self)
 	modal.add_child(drama.back())
+	tells = TellUi.new(self)
+	modal.add_child(tells.back())
 	modal_who = Cutin.new()
 	modal.add_child(modal_who)
 	modal_center = CenterContainer.new()
@@ -495,6 +538,7 @@ func _build_layers() -> void:
 	modal_scroll.add_child(pad)
 	pad.add_child(modal_body)
 	modal.add_child(drama)
+	modal.add_child(tells)
 	modal_body.minimum_size_changed.connect(_fit_modal)
 	ui.resized.connect(_fit_modal)
 
@@ -663,11 +707,16 @@ func _layout_hud() -> void:
 	var strip := hud.strip_rect()
 	goal_panel.position = strip.position
 	goal_panel.size = strip.size
+	goal_panel.slim = hud.slim
+	hud_tap.position = hud.me_rect().position
+	hud_tap.size = hud.me_rect().size
+	hud_tap.visible = hud.slim
 	stat_strip.position = Vector2(hud.left(), hud.stats_top())
 	action_btn.offset_right = -Hud.SIDE - inset.y
-	action_btn.offset_left = action_btn.offset_right - ACTION_SIZE.x
+	var big := MINE_SIZE if str(action_btn.get_meta("mode", "")) == "mine" else ACTION_SIZE
+	action_btn.offset_left = action_btn.offset_right - big.x
 	action_btn.offset_bottom = -DOCK_BOTTOM
-	action_btn.offset_top = action_btn.offset_bottom - ACTION_SIZE.y
+	action_btn.offset_top = action_btn.offset_bottom - big.y
 	menu_box.offset_right = action_btn.offset_right
 	menu_box.offset_left = action_btn.offset_right - MENU_WIDTH
 	menu_box.offset_bottom = action_btn.offset_top - DOCK_GAP
@@ -810,6 +859,9 @@ func _toast(text: String) -> void:
 	if after != null and after.on:
 		after.say(text)  # 看着 TA 过的那几年：底下就一条字幕，不再叠一张小纸条
 		return
+	if drama.on or tells.on or duo.is_open():
+		_toast_late = text  # 正演着呢：演完再说，别贴在两个人脸上
+		return
 	toast_label.text = text
 	_toast_fit()
 	if _toast_tween:
@@ -823,6 +875,14 @@ func _toast(text: String) -> void:
 	_toast_tween.set_parallel(false)
 	_toast_tween.tween_interval(2.6)
 	_toast_tween.tween_property(toast, "modulate:a", 0.0, 0.6)
+
+
+## 整屏的一场要开了：还挂着的那张小纸条马上收，不然正贴在两个人的脸上
+func hush_toast() -> void:
+	if _toast_tween:
+		_toast_tween.kill()
+	_toast_tween = create_tween()
+	_toast_tween.tween_property(toast, "modulate:a", 0.0, 0.15)
 
 
 func _role_text(role: String) -> String:
@@ -925,6 +985,7 @@ func _start_preview() -> void:
 	offline_preview = true
 	_set_role("qing")
 	names = {"qing": "青", "mei": "梅"}
+	real_names = names
 	life = {"turn": 0}
 	last_world = {}
 	_enter_world()
@@ -941,13 +1002,18 @@ func _process(delta: float) -> void:
 		_preview_minute = fmod(_preview_minute + delta * 4.0 - 390.0, 930.0) + 390.0
 		hud.minute = _preview_minute
 		world.set_minute(_preview_minute)
+	if _toast_late != "" and not drama.on and not tells.on and not duo.is_open():
+		var late := _toast_late
+		_toast_late = ""
+		_toast(late)
 	world.watching = _other() if after.on else ""
-	world.controllable = not modal.visible and not screen.visible and not world.playing and not sysmenu.is_open() and not after.on and not knocks.busy() and not keeps.busy() and sealed.mode == ""
+	world.controllable = not modal.visible and not screen.visible and not world.playing and not sysmenu.is_open() and not after.on and not knocks.busy() and not keeps.busy() and not backs.busy() and not skies.is_open() and sealed.mode == ""
 	_pump_era(delta)
+	_hud_mood(delta)
 	_refresh_partner()
 	_sweep_clock(delta)
 	var veiled := not offline_preview and Unveil.of(self) != Unveil.ALL  # 一世头一天：牌子还没露全，底下也没什么可按
-	world.hush = veiled or drama.on
+	world.hush = veiled or drama.on or tells.on
 	if veiled or modal.visible or after.on or cinema.hiding() or aside.showing():  # TA 那件事没完，日子停着，底下没什么可按
 		action_btn.visible = false
 		slot_btn.visible = false
@@ -980,6 +1046,18 @@ func _process(delta: float) -> void:
 			dock.show_spot_action()
 			dock.set_slot_btn()
 			dock.place_slot_btn()
+
+
+## 牌子收着还是摊开。日子照着心思自己过的时候没什么要拿主意的：三块牌子收成一行，街和人让出来；
+## 自己动手、等着定心思、点开看的那几秒、头一天牌子还没露全的时候摊开（docs/UI.md「收着和摊开」）
+func _hud_mood(delta: float) -> void:
+	_hud_open = maxf(0.0, _hud_open - delta)
+	var slim := not offline_preview and not after.on and _hud_open <= 0.0 and focus.auto() and not focus.due() and Unveil.of(self) == Unveil.ALL
+	if slim == hud.slim:
+		return
+	hud.slim = slim
+	_layout_hud()
+	stat_strip.visible = not slim and not stat_strip.stats.is_empty() and hud.visible
 
 
 ## 断线提示条最宽 740，但别压到底下那排按钮：16:9 的屏上会盖住「就这么过」左头的暂停记号
@@ -1022,6 +1100,7 @@ func _check_say(data: Dictionary) -> void:
 	var say: Dictionary = _dict(_dict(_dict(data.get("actors")).get(_other())).get("say"))
 	if Speech.is_new(_say_seen, say):
 		var text := str(say.get("t", ""))
+		text = nicks.with_name(text, int(say.get("n", 0)))
 		_say = {"text": text, "until": Time.get_ticks_msec() + int(Speech.seconds(text) * 1000.0)}
 	_say_seen = int(say.get("n", 0))
 
@@ -1079,7 +1158,7 @@ static func slot_left(actor: Dictionary, slot: int, slot_use: float) -> float:
 func _ping_text() -> String:
 	if net == null or offline_preview or net.rtt_ms < 300.0:
 		return ""
-	return "网络有点慢 · %d ms" % int(net.rtt_ms)
+	return "网有点慢"
 
 
 
@@ -1118,13 +1197,19 @@ func _make_net() -> void:
 		net.failed.connect(func(_text: String): sealed.unsent())
 		net.tandem_beat.connect(tandem.on_beat)
 		net.duo_beat.connect(duo.on_msg)
+		net.side_heard.connect(skies.on_msg)
+		net.connection_changed.connect(skies.on_line)
 		net.aside_beat.connect(aside.on_beat)
+		net.talk_state.connect(talk.on_talk)
 		net.walk_beat.connect(walk.on_beat)
 		net.emote_received.connect(gestures.receive)
 		net.photo_film.connect(photo_call.on_film)
 		net.knock_heard.connect(knocks.on_knock)
 		net.keep_changed.connect(keeps.on_keep)
 		net.nature_changed.connect(natures.on_nature)
+		net.nick_changed.connect(nicks.on_msg)
+		net.back_beat.connect(backs.on_beat)
+		net.tell_changed.connect(tells.on_tell)
 
 
 ## 菜单里的「回大厅」：离开这条人生线（存档在服务器上，影子替你过着），回到挑人生线的那一页
@@ -1196,10 +1281,12 @@ func _on_presence(data: Dictionary) -> void:
 # ======================================================================
 
 func _on_snapshot(data: Dictionary) -> void:
-	names = data.names
+	real_names = data.names
 	_set_role(str(data.you))
 	juice.on_snapshot(data)
+	talk.again()
 	life = data.life
+	nicks.rename()
 	DaySnap.DayAlbum.line = str(data.get("lifelineId", ""))
 	if _fit_key() != _fitted_for:
 		_fit_content(true)
@@ -1209,6 +1296,7 @@ func _on_snapshot(data: Dictionary) -> void:
 	_puppet_recent = entries.filter(func(e): return e is Dictionary and e.get("puppet") is Dictionary).slice(-2)
 	keeps.on_life(life)
 	natures.on_life(life)
+	tells.on_life(life)
 	_partner_online = bool(data.online[_other()])
 	solo_line = data.get("solo") == true
 	legacy.on_protocols(data.get("protocols"))
@@ -1258,6 +1346,7 @@ func _resume_event(pe: Variant) -> void:
 		return
 	var mine: Variant = pe.get("mine")
 	if modal.visible and str(modal.get_meta("waiting_event", "")) == str(pe.eventId):
+		talk.resume(pe)
 		duo.resume(pe)  # 双人戏：断着的那会儿对方动了什么，要一整份回来
 		# 选是选了，消息正好断在路上：服务器那边还空着。替他再送一遍，不然两头都写着「等 TA」，谁也不动
 		if mine == null and str(modal.get_meta("chosen", "")) != "":
@@ -1339,7 +1428,9 @@ func _move_house() -> void:
 func _build_world() -> void:
 	world = WorldView.new()
 	add_child(world)
-	world.setup(content, my_role, names)
+	world.setup(content, my_role, real_names)
+	world.stage3d.visibility_changed.connect(_tuck_paper)
+	_tuck_paper()
 	var t := LifeTime.at(int(life.get("turn", 0)))
 	_stage_shown = str(t.stage)
 	world.set_stage(_stage_shown)
@@ -1367,6 +1458,7 @@ func _leave_world() -> void:
 	if world != null:
 		world.queue_free()
 		world = null
+	_tuck_paper()
 	hud.visible = false
 	gestures.reset()
 	promises.reset()
@@ -1376,6 +1468,9 @@ func _leave_world() -> void:
 	knocks.reset()
 	keeps.reset()
 	natures.reset()
+	nicks.reset()
+	backs.reset()
+	tells.reset()
 	sealed.reset()
 	focus.reset()
 	aside.reset()
@@ -1543,7 +1638,7 @@ func _refresh_hud() -> void:
 	stat_strip.fine = _dict(_dict(last_world.get("fine")).get(my_role))
 	stat_strip.color = P.role_color(my_role)
 	stat_strip.set_habits(content, _dict(_dict(last_world.get("habits")).get(my_role)))
-	stat_strip.visible = not my_stats.is_empty() and hud.visible
+	stat_strip.visible = not my_stats.is_empty() and hud.visible and not hud.slim
 	hud.bond = last_world.get("bond", life.get("bond", {}))
 	world.bond_close = float(hud.bond.get("close", 0.0))
 	var st: Dictionary = _dict(last_world.get("story"))
@@ -1621,7 +1716,7 @@ func _refresh_partner() -> void:
 		if said != "":
 			var card := hud.them_rect()
 			# 相机、菜单和打招呼都在牌子下沿，纸条再让一行
-			var top := hud.right_slot_top() + SystemMenu.BUTTON_SIZE.y + 6.0 + (KnockUi.HANDLE.y + 8.0 if knocks.handle.visible else 0.0)  # 「敲三下」那颗按钮底下
+			var top := hud.right_slot_top() + SystemMenu.BUTTON_SIZE.y + 6.0
 			if gestures.tray.visible:
 				top += gestures.tray.get_rect().end.y - SystemMenu.BUTTON_SIZE.y
 			var keep := Rect2(0, 0, card.end.x + Speech.MARGIN, ui.size.y)
@@ -1639,7 +1734,7 @@ func _refresh_partner() -> void:
 				head = cinema.over_head(_other())
 			hud.speech = {"text": said, "at": head.round(), "side": Vector2.UP, "color": color}
 		return
-	var box_top := maxf(hud.stats_top() + StatStrip.SIZE.y, hud.kid_rect().end.y) + 24.0  # 让开左上的成长账、孩子的小牌
+	var box_top := hud.left_end() + 24.0  # 让开左上的牌子
 	var box := Rect2(70.0 + hud.inset.x, box_top, ui.size.x - 140.0 - hud.inset.x - hud.inset.y, ui.size.y - 70.0 - box_top)
 	var c := view.get_center()
 	var d := at - c
@@ -1670,6 +1765,7 @@ func _refresh_goal(my_track: Dictionary) -> void:
 	goal_panel.visible = last_world.has("goals") and hud.visible
 	goal_panel.goal = goals.get(my_role)
 	goal_panel.their_goal = goals.get(_other())
+	goal_panel.hush = tells.hides(goal_panel.their_goal)
 	goal_panel.alone = partner_gone(_dict(last_world.get("actors")), my_role, _other())
 	goal_panel.my_color = P.role_color(my_role)
 	goal_panel.their_color = P.role_color(_other())
@@ -1714,6 +1810,7 @@ func _on_world_state(data: Dictionary) -> void:
 	tandem.on_world(data)
 	duo.on_world(data)
 	aside.on_world(data)
+	talk.on_world(data)
 	waits.on_world(data)
 	promises.on_world(data)
 	photo_call.on_world(data)
@@ -1748,6 +1845,7 @@ func _on_world_state(data: Dictionary) -> void:
 ## browse：自己点开看的卡（下一道关、成长账、本事），返回键就合上；别的卡要按卡上的按钮
 func _open_modal(width := MODAL_WIDTH, browse := false) -> void:
 	drama.stop()  # 正演着又有卡要弹：卡要紧，戏收掉
+	tells.stop()
 	day_card = null
 	_clear(modal_body)
 	modal.set_meta("browse", browse)
@@ -1817,7 +1915,10 @@ func _stand(people: Array) -> float:
 	modal_who.play(out)
 	var both := out.size() > 1
 	var room := ui.size.x - (960.0 if both else 640.0)
-	modal_center.offset_left = 0.0 if both else 560.0
+	# 一个人站着，卡片往另一边让
+	var left := not both and int(out[0].side) < 0
+	modal_center.offset_left = 560.0 if left else 0.0
+	modal_center.offset_right = 0.0 if both or left else -560.0
 	modal_card.custom_minimum_size.x = minf(modal_card.custom_minimum_size.x, room)
 	return room
 
@@ -1835,6 +1936,7 @@ func _bring_home() -> void:
 func _close_modal() -> void:
 	modal.set_meta("turns", false)
 	drama.stop()
+	tells.stop()
 	modal.visible = false
 	day_card = null
 	if modal.has_meta("waiting_event"):
@@ -1887,6 +1989,8 @@ func _replay_held() -> bool:
 		if str(held_log.get("kind", "")) == "day":
 			if not focus.skim.take_day(held_log):
 				_show_day(held_log)
+		elif str(held_log.get("kind", "")) == "back":
+			backs.reveal(held_log)
 		else:
 			cards.show_result(held_log)
 	if not modal.visible and not _held_event.is_empty():
@@ -1901,7 +2005,7 @@ func _on_log_entries(data: Dictionary) -> void:
 	data.entries = Near.say_all(data.entries, life.get("abode"), events_by_id, my_role)
 	if Traces.note(life, data.entries) and world != null:
 		world.stage3d.recall()
-	var mine_gone: bool = after.on or data.entries.any(func(x): return str(x.get("kind", "")) == "death" and AfterMe.who(x, names) == my_role)
+	var mine_gone: bool = after.on or data.entries.any(func(x): return str(x.get("kind", "")) == "death" and AfterMe.who(x, real_names) == my_role)
 	if not mine_gone:
 		juice.on_log(data.entries)
 	for e in data.entries:
@@ -1944,6 +2048,8 @@ func _on_log_entries(data: Dictionary) -> void:
 		elif kind == "promise":
 			# 拉钩（服务器 promise.ts）：拉上了、兑上了、没兑上，两个人看的是同一张卡
 			promises.on_entry(e)
+		elif kind == "back":
+			backs.on_entry(e)
 		elif kind == "habit":
 			habits.on_entry(e)
 		elif kind == "focus":
@@ -1995,7 +2101,7 @@ func _on_log_entries(data: Dictionary) -> void:
 				_toast("%s学到手了：%s" % [str(names.get(_other(), "TA")), what])
 		elif kind == "death":
 			# 离世：整屏一页，等今天的小结合上再弹（_pump_era）
-			_gone = AfterMe.who(e, names)
+			_gone = AfterMe.who(e, real_names)
 			_gone_words = DramaUi.lines_for(e, my_role)
 			_era_wait = maxf(_era_wait, 0.5)
 
@@ -2041,7 +2147,7 @@ func _show_day(e: Dictionary) -> void:
 	if desk != null:
 		_label(page, "早上，信到了。", 32, P.role_color(_other()))
 		for l in letters:
-			LetterCard.build(desk, l, names)
+			LetterCard.build(desk, l, real_names)
 		if e.get("crossed") is String:
 			_label(desk, str(e.crossed), 30, P.INK_SOFT)
 	# 有信的那天左栏最长（日结 + 关口 + 「信到了」），按钮跟在左栏底下会落到屏幕外头，
@@ -2070,11 +2176,11 @@ func _pump_era(delta: float) -> void:
 func _flush_era() -> void:
 	if _era_queue.is_empty() and not _met and _gone == "":
 		return
-	var pages: Array = [Near.met_card(content, Near.born_in(life), names)] if _met else []
+	var pages: Array = [Near.met_card(content, Near.born_in(life), real_names)] if _met else []
 	_met = false
 	if _gone != "":
 		var person := _dict(_dict(life.get("persons")).get(_gone))
-		pages.append(AfterMe.page(_gone, my_role, int(person.get("diedAtAge", LifeTime.at(int(life.get("turn", 0))).age)), life, names, content, world.stage3d.clothes_season(_gone) if world != null else "", _gone_words))
+		pages.append(AfterMe.page(_gone, my_role, int(person.get("diedAtAge", LifeTime.at(int(life.get("turn", 0))).age)), life, real_names, content, world.stage3d.clothes_season(_gone) if world != null else "", _gone_words))
 		_gone = ""
 		_gone_words = []
 	for pg in Era.pages(_era_queue, my_role, Era.decade(_era_now())):

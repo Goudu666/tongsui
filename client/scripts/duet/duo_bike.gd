@@ -302,7 +302,7 @@ func _push_state() -> void:
 
 func _scene_draw() -> void:
 	if back == null:
-		_draw_flat()
+		_draw_wait()
 	elif (back as Ride).blink > 0.0:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(NIGHT, minf(1.0, (back as Ride).blink * 1.5)))
 	if not both_ready():
@@ -419,7 +419,7 @@ func _draw_yells() -> void:
 		var fs := int(66 + 26.0 * clampf(v / 3.4, 0.0, 1.0))
 		var s := "啊——" if r == rider else "啊啊啊——"
 		var tw := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-		var at := _head_at(r) + Vector2(40.0 if r == rider else -tw - 40.0, -20.0)
+		var at := _head_at(r) + (Vector2(120.0, 40.0) if r == rider else Vector2(-tw - 40.0, -20.0))
 		at = at.clamp(Vector2(40, 230), size - Vector2(tw + 40.0, 320))
 		draw_set_transform(at + Vector2(sin(_t * 51.0), cos(_t * 43.0)) * 4.0, -0.07 if r == rider else 0.06)
 		draw_string_outline(f, Vector2.ZERO, s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 22, P.PAPER_HI)
@@ -431,7 +431,7 @@ func _draw_words() -> void:
 	if ending != "":
 		_seal(size * Vector2(0.5, 0.42), str(SEALS.get(ending, "")), P.MEI if ending == "crash" else P.OVERLAP, over_t, 130)
 		return
-	var y := 0.235
+	var y := 0.205   # 压在表盘底下、骑车那个人的头发上头
 	if _crash_t >= 0.0:
 		return
 	if phase == "swap":

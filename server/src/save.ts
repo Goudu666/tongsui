@@ -141,6 +141,9 @@ function lifeRepair(s: LifeState, c: Content): string[] {
     }
   }
 
+  // 房间散了，没说完的结果接着压：两个人一起放下手机吃个饭，回来还得听 TA 亲口说。对不上内容的放开，长卷上那一条本来就是全的（tell.ts）
+  if (s.tell && !tellFits(s, c)) { notes.push("tell " + s.tell.event + " 对不上，放开"); delete s.tell; }
+
   // 住的那张图没了：搬回老楼
   if (s.abode) for (var ab = 0; ab < ROLES.length; ab++) {
     if (lifeHasId(c.map.scenes, s.abode[ROLES[ab]])) continue;
@@ -169,6 +172,7 @@ function lifeRepair(s: LifeState, c: Content): string[] {
       notes.push("fate.treat " + w.fate.treat + " 已不存在，作废");
       delete w.fate.treat;
     }
+    talkRepair(s, c, notes); // 商量着的那件、多排的那件（talk.ts）
     if (w.ferry) for (var fe = 0; fe < ROLES.length; fe++) {
       var fsc = w.ferry[ROLES[fe]];
       if (!fsc || c.map.scenes.some(function (x) { return x.id === fsc; })) continue;
@@ -229,6 +233,7 @@ function lifeRepair(s: LifeState, c: Content): string[] {
   promiseRepair(s, c, notes); // 拉过的钩（promise.ts）记着内容里的 id
   focusRepair(s, c, notes); // 心思（focus.ts）记着内容里的 id
   habitRepair(s, c, notes); // 养成的习惯（habit.ts）也记着内容里的 id
+  backRepair(s, c, notes); // 背后贴的条（back.ts）记着贴在哪儿
   sealedRepair(s, c, notes); // 封着的字（sealed.ts）记着是哪一种纸
 
   if (s.contentVersion !== c.version) {

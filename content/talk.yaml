@@ -1,0 +1,42 @@
+# 商量着来：哪些默契事不用「不要商量」，改成两个人指到同一项才算数（规则在 server/src/talk.ts，说明见 docs/DUET.md 第十节）。
+#
+# 挂的是一起去哪儿、吃什么、先放哪个这类：两个人平常就会凑着头商量的。没写在这儿的，照旧各选各的。
+# 不挂的（tools/build-content.mjs 会拦前四样）：
+#   有一项会掉亲近的、要出门的（goto）、敲三下的、有「搭上了」的；
+#   带重场戏的、吵翻了或者疏远了的变体、让不让 TA 这种一商量就没意思的、五道关口。
+# 「一人半句」和「猜拳定」不在这儿，写在 events/half.yaml、events/fist.yaml 里。
+
+agree:
+  story: [s2_names, s4_stray_letter, s5_one_door, s5_apart_wed, s5_school_names, s5_school_empty, s6_cabbage, s6_cabbage_wed, s2_road_apart]
+
+  childhood:
+    - [pl_fr_ring, pl_fr_under, pl_bs_disc, pl_bs_hood, pl_lb_table, pl_ln_inch, pl_sn_platform_ticket, pl_sr_water, pl_sr_train]
+    - [pl_zo_monkey, pl_ac_bath, pl_ac_corridor, pl_gm_coin, pl_ht_kids, pl_pr_board, pl_sea_night, pl_vil_movie]
+    - [c_stove_bikeshop, c_stray_cat, c_wall_names, c_spring_kite, c_xiaohui, c_xiaohui_gone]
+    - [mt_scale, mt_pigeon, mt_two_ways, mt_parents_meet, mt_visit_yard, mt_visit_villa, mt_two_cars]
+    - [j_ear, j_movie, j_dough_figure, j_cabbage, gp_rope, gp_lamp, gp_subscribe]
+    - [f_xu_ships, f_head_keys, f_ma_names, f_meng_ride, f_liu_freezer, f_tal_pigeon_shoulder, f_tal_stubborn_kite]
+    - [hb_fish_hold, hb_fix_lamp, ha_cr_night, km_paper, l_wall_old_names, l_capsule_found, l_door_marks]
+    - [rj_vl_candy, rj_vl_bikes, rj_vl_zoo]
+
+  teen:
+    - [mt_candle, mt_meeting_row]
+    - [f_chen_old_bike, gp_mag, l_stone_table, t_netcafe_door, t_roof_fireworks, t_highrise]
+    - [pl_ac_escalator, pl_ln_bath, pl_bd_blackout, pl_pr_hoop, pl_rv_horn, pl_st_chess]
+    - [rj_vl_coins, rj_vl_piano, rj_vl_screen]
+
+  young:
+    - [y_chuyi_breakfast, y_grandpa_retire, gp_flyer, um_shop]
+    - [pl_ff_wheel, pl_pr_desks, pl_rv_veil, pl_sea_flag, pl_sea_pier_back, pl_st_books]
+    - [rj_vl_sky, rj_vl_lamps, rj_vl_key, rj_vl_band, rj_vl_trunk]
+
+  middle:
+    - [mt_mr_moon, mt_mr_letters, mt_mr_light, mw_pram]
+    - [m_breakfast_third, m_demolish, pl_bd_bulb, pl_cn_replay, pl_nh_swing, pl_rv_proof, pl_vil_field_back, pl_vil_ground_back, pl_zo_elephant]
+    - [rj_vl_boat, rj_vl_street, rj_vl_store, rj_vl_water, rj_vl_fire, rj_vl_sea, rj_vl_train, rj_vl_carpet, rj_vl_toy, rj_vl_wall, rj_vl_driver]
+
+  old:
+    - [o_capsule, o_pigeon_roof]
+    - [pl_ac_chimney, pl_gm_two, pl_fr_park, pl_ht_last, pl_ln_negative, pl_lb_donate]
+    - [pl_nh_scallion, pl_pk_water, pl_st_bench, pl_rv_paint]
+    - [rj_vl_ride_old, rj_vl_train_old]

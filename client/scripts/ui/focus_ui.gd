@@ -12,7 +12,7 @@ const Sheet := preload("res://scripts/ui/focus_sheet.gd")
 const Skim := preload("res://scripts/ui/skim_ui.gd")
 const Unveil := preload("res://scripts/ui/unveil.gd")
 const Seals := preload("res://scripts/ui/habit_sheet.gd")
-const TAG_GAP := 12.0
+const TagRow := preload("res://scripts/ui/tag_row.gd")
 const LEAD := 1.6      ## 一天开头等这么久再递卡（先看清醒在哪儿）
 const BOX := "FocusPick"
 
@@ -189,7 +189,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## 有东西盖着街面：卡、菜单、过场、相机
 func _covered() -> bool:
-	return m.modal.visible or m.sealed.mode != "" or m.screen.visible or m.sysmenu.is_open() or m.fx.is_busy() or m.knocks.busy() or m.keeps.busy() or (m.world != null and m.world.taking_photo())
+	return m.modal.visible or m.sealed.mode != "" or m.screen.visible or m.sysmenu.is_open() or m.fx.is_busy() or m.knocks.busy() or m.keeps.busy() or m.backs.busy() or (m.world != null and m.world.taking_photo())
 
 
 func _process(delta: float) -> void:
@@ -274,18 +274,14 @@ func _tag_text() -> String:
 	return "定个心思" if _due else Card.name_of(Card.find(m.content, str(_view.get("id", ""))), _stage())
 
 
-## 贴在拉钩、习惯那排小签的右边；放不下就另起一行
+## 字写全了多宽（怎么排在 ui/tag_row.gd）
+func tag_w() -> float:
+	return Hud.TAG_H + P.display().get_string_size(_tag_text(), HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_CAPTION).x + 30.0
+
+
 func _place() -> void:
-	var hud: Hud = m.hud
-	var anchor: Rect2 = hud.story_rect if not hud.story.is_empty() and hud.story_rect.size.x > 0.0 else hud.money_rect
-	for t in [m.promises.tag, m.habits.tag]:
-		if t.visible:
-			anchor = Rect2(t.position, t.size)
-	var w := Hud.TAG_H + P.display().get_string_size(_tag_text(), HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_CAPTION).x + 30.0
-	tag.size = Vector2(w, Hud.TAG_H)
 	tag.accessibility_name = "心思：" + _tag_text()
-	var x := anchor.end.x + TAG_GAP
-	tag.position = Vector2(x, anchor.position.y) if x + w <= hud.strip_rect().end.x else Vector2(hud.strip_rect().position.x, anchor.end.y + TAG_GAP)
+	TagRow.lay(m)
 
 
 func _draw_tag() -> void:
@@ -294,7 +290,8 @@ func _draw_tag() -> void:
 	var h := Hud.TAG_H
 	Seals.draw_seal(tag, Vector2(h / 2.0 + 4.0, h / 2.0), 16.0, "定" if _due else Card.mark(Card.find(m.content, str(_view.get("id", "")))), _color())
 	tag.draw_set_transform(Vector2.ZERO)
-	Kit.text(tag, Vector2(h + 12.0, 31), _tag_text(), P.FS_CAPTION, P.INK, false, -1.0, P.display())
+	if not TagRow.tiny(tag):
+		Kit.text(tag, Vector2(h + 12.0, 31), _tag_text(), P.FS_CAPTION, P.INK, false, -1.0, P.display())
 
 
 # ---------- 定心思的那张卡 ----------

@@ -673,7 +673,7 @@ const drama = { recall: {}, list: {} };
   };
   for (const [id, sc] of Object.entries(raw.scenes ?? {})) {
     const at = `drama.${id}`;
-    checkKeys(at, sc, ["before", "after", "watch", "other"]);
+    checkKeys(at, sc, ["before", "wait", "after", "watch", "other"]);
     if (id !== "death" && !all.has(id)) errors.push(`${at}: 没有这件事`);
     // 几个变体共用一份的：选项写在哪个变体上都算数
     const shared = Object.entries(raw.scenes).filter(([, o]) => o === sc || (o.after && o.after === sc.after) || (o.before && o.before === sc.before)).map(([k]) => k);
@@ -684,11 +684,17 @@ const drama = { recall: {}, list: {} };
       if (sc[part].length > DRAMA_MAX.lines) errors.push(`${at}.${part}: ${sc[part].length} 条，超过 ${DRAMA_MAX.lines} 条`);
       out[part] = sc[part].map((it, i) => item(`${at}.${part}[${i}]`, it, part === "after" ? opts : null));
     }
-    if (sc.watch) { for (const [o, v] of Object.entries(sc.watch)) { if (!opts.has(o)) errors.push(`${at}.watch: 没有选项 ${o}`); text(`${at}.watch.${o}`, v, DRAMA_MAX.line); } out.watch = sc.watch; }
+    if (sc.watch) { for (const [o, v] of Object.entries(sc.watch)) { if (!opts.has(o)) errors.push(`${at}.watch: 没有选项 ${o}`); for (const line of [].concat(v)) text(`${at}.watch.${o}`, line, DRAMA_MAX.line); } out.watch = sc.watch; }
     if (sc.other) {
       if (all.get(id)?.kind !== "solo") errors.push(`${at}.other: 只有各自的事（solo）才有「TA 那边看见的」`);
       for (const [o, v] of Object.entries(sc.other)) { if (!opts.has(o)) errors.push(`${at}.other: 没有选项 ${o}`); text(`${at}.other.${o}`, v, DRAMA_MAX.line); }
       out.other = sc.other;
+    }
+    if (sc.wait !== undefined) {
+      // 界面等 TA 选、等不来（client/scripts/ui/event_cards.gd）：只有 TA 不在了、自己一个人过的那件事才有
+      if (!(all.get(id)?.kind === "solo" && all.get(id)?.requires?.alone === true)) errors.push(`${at}.wait: 只有 TA 不在了（requires.alone: true）的 solo 才等得空`);
+      text(`${at}.wait`, sc.wait, DRAMA_MAX.line);
+      out.wait = sc.wait;
     }
     drama.list[id] = out;
   }

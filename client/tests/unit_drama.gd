@@ -63,6 +63,48 @@ func buttons() -> Array:
 	return main.modal_card.find_children("*", "Button", true, false).filter(func(b): return not b.is_queued_for_deletion())
 
 
+func status() -> Label:
+	return main.modal_body.find_children("Status", "Label", true, false).filter(func(l): return not l.is_queued_for_deletion()).front()
+
+
+func _vain() -> void:
+	var pe := {"eventId": "ls_morning_wed", "kind": "solo", "roles": ["qing"], "choices": {}, "chosen": {"qing": false}, "shadow": []}
+	var done := entry("solo", {"events": {"qing": "ls_morning_wed", "mei": null}, "choices": {"qing": "cook", "mei": null}, "text": "", "drama": {"qing": [{"t": "菜热了两回。"}]}})
+	main.cards.on_event_started({"event": pe, "locks": {}})
+	main.modal.set_meta("chosen", "cook")
+	main.cards.pick_shown("cook", "先把那半盘菜热了", false)
+	check(status().text == "TA 还在想……", "TA 不在了，卡上照旧写 TA 还在想")
+	main._on_log_entries({"entries": [done]})
+	check(not main.drama.on and main.reading(), "结果到了也先等着，这会儿来的事排在后头")
+	main._on_log_entries({"entries": [entry("day", {"text": "一天过完了。", "day": {}})]})
+	check(main._held_logs.size() == 1, "小结排着")
+	Engine.time_scale = 40.0
+	var said := false
+	for i in 900:
+		await process_frame
+		if main.drama.on:
+			break
+		said = said or status().text == "不用等了。"
+	Engine.time_scale = 1.0
+	check(said and main.drama.on and main.drama.part == "after", "等不来，说一句，接着演")
+	through()
+	main._held_logs.clear()
+	main._close_modal()
+	# 影子替我选的：我没按过，不等
+	main.cards.on_event_started({"event": pe, "locks": {}})
+	main._on_log_entries({"entries": [done.duplicate(true)]})
+	check(main.drama.on, "影子替我选的，直接演")
+	through()
+	main._close_modal()
+	# 平常自己的事不等
+	check(main.cards.vain_line("t_cabbage") == "", "别的事没有这一句")
+	# 走了的那个人看着：先是等，再是 TA 做了什么
+	main.after._queue.clear()
+	main.after.on_entry(entry("solo", {"events": {"mei": "ls_morning_wed"}, "drama": {"qing": [{"t": "一"}, {"t": "二"}]}}))
+	check(main.after._queue.slice(0, 2) == ["一", "二"], "几句字幕按先后来：%s" % [main.after._queue])
+	main.after._queue.clear()
+
+
 func _run() -> void:
 	main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
@@ -109,6 +151,9 @@ func _run() -> void:
 	check(not main.drama.on and buttons().size() >= 5, "不带话的直接弹卡")
 	main._close_modal()
 	check(DramaUi.lines_for({"drama": null}, "qing").is_empty() and DramaUi.lines_for({"drama": {"mei": [{"t": "x"}]}}, "qing").is_empty(), "没有给我的话就是空的")
+
+	# TA 不在了，头一个早上：选完照旧等 TA，等不来，说一句，再接着演
+	await _vain()
 
 	# 换了一页，戏跟着收
 	main.cards.on_event_started(event([{"t": "头一句"}]))

@@ -104,10 +104,10 @@ pair:
     requires: { flags: [fam_rich, fam_poor], minClose: 50 }
   # 岔路（随机事件 rx_ 标记，只打在走那条路的人身上；这里看两人并集）：一个人走了另一条路，对门还在
   # 排在「老朋友」前面：走的那条路是一辈子的事，比「处得好」更认得出这一对（排在后头时好几种 1500 世里只轮到一两回）
-  # 去海那边干活、留在了那边
+  # 去海那边干活，干到退休才回来（六十岁以后没有差事了，人就住回这边，world.ts 的 worldHomeBed）
   - id: e_sea
     title: 海那边
-    text: 一个去了海那边，扎下了根。隔些日子来个电话，问河边那棵柳树还在不在。
+    text: 一个去了海那边，一去大半辈子。隔些日子来个电话，问河边那棵柳树还在不在。退了休，拎着箱子自己来看了。
     requires: { flags: [rx_fa_sea_stay], minClose: 30, notFlags: [p_married, p_estranged] }
   # 一辈子跑长途大车
   - id: e_truck
@@ -455,7 +455,7 @@ lives:
     requires: { flags: [rx_fa_sea, came_back] }
   - id: l_fa_sea_stay
     title: 一抽屉存根
-    text: "{name} 在海那边干了大半辈子，汇款单的存根攒了一抽屉。过年托人捎话回来，头一句问早点铺还开不开。"
+    text: "{name} 在海那边干了大半辈子，汇款单的存根攒了一抽屉。退了休才回来，头一天早上，先去看早点铺还开不开。"
     requires: { flags: [rx_fa_sea_stay], notFlags: [came_back] }
 
   # ---- 岔路：换一种活法（content/events/fork_ways.yaml）：唱的、写的、半路改了行的 ----

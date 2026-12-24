@@ -88,7 +88,7 @@ riddles:
   l_fa_truck_long: 开了一辈子大车。
   l_fa_truck_off: 跑过几年大车，又下来了。
   l_fa_sea_home: 去海那边干过活，又回来了。
-  l_fa_sea_stay: 去海那边干活，留在了那边。
+  l_fa_sea_stay: 去海那边干活，干到退休才回来。
   # 岔路：换一种活法（fork_ways.endings.yaml）
   l_fw_sing_out: 唱了一辈子，晚会年年请。
   l_fw_sing_small: 茶馆里，周六晚上唱两段。

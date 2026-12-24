@@ -74,6 +74,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 | `room_knock.ts` | 壳：敲三下在房间里的那一半，一下一下转给对门、电脑那一位怎么应 | [KNOCK.md](KNOCK.md) |
 | `room_walk.ts` | 壳：两个人一起走，谁领着谁、一块儿过门、去找 TA 直接到（不进存档） | [DUET.md](DUET.md) 第九节 |
 | `room_keep.ts` | 壳：留一天在房间里的那一半，变了就把各人看得见的那一份发给各人、电脑那一位什么时候留 | [KEEP.md](KEEP.md) |
+| `room_nature.ts` | 壳：性子在房间里的那一半，电脑那一位怎么说你 | [NATURE.md](NATURE.md) |
 | `sim.ts` | 人生层：投胎、事件结算、一天结束、生老病死、路线和关口 | [GDD.md](GDD.md) |
 | `world.ts` | 一天之内的实时世界：一天五段、走动限速、行动、需求、同框、地点触发事件、影子 | [GDD.md](GDD.md) |
 | `birth.ts` | 投胎定家境：几等人家、住哪张图、认识了没有、别人家进不进得去、醒来时的饿和零花 | [BIRTH.md](BIRTH.md) |
@@ -89,6 +90,8 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 | `lift.ts` | 捎一程：富贵人家叫车、穷人家抄近路、上 TA 刚叫的那一趟 | [BIRTH.md](BIRTH.md) 第十节 |
 | `promise.ts` | 拉钩：每个阶段摆哪几个钩、伸手和拉上、到了岁数兑不兑得上。不吃随机数，对别的规则只读 | [PROMISE.md](PROMISE.md) |
 | `sealed.ts` | 封着的一行字：小时候两个人各写一行，老了才拆。摆纸、封、挖、拆、带进下一世，封着的时候发出去的都不带字 | [SEALED.md](SEALED.md) |
+| `nature.ts` | 性子：选项的 `tags` 摆过几回、选了几回，互相说说、翻开作证。房间那一半在 `room_nature.ts` | [NATURE.md](NATURE.md) |
+| `skim.ts` | 剪接：小时候没有要紧事的日子剪着过，今天剪不剪。怎么剪在 `room.ts` 的 `roomSkims` / `roomSkip` | [FOCUS.md](FOCUS.md) 第 7 节 |
 | `focus.ts` | 心思：过一道关定一回这几年图什么，劲头怎么攒，照这样过下一道关能到几分。空下来挑什么做在 `pal.ts` 的 `palFocus`，替人走路在 `room.ts` 的 `roomAuto` | [FOCUS.md](FOCUS.md) |
 | `legacy.ts` `atlas.ts` | 传承：老物件、再来一世、住户本、结局图鉴和「差一点」 | [LEGACY.md](LEGACY.md) |
 | `save.ts` | 存档的结构升级（`LIFE_VERSION`）和内容修复 | 本文「存档」 |
@@ -144,6 +147,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 | 34 PROMISE | c→s | `{id}` 伸手拉钩（`promise.ts`，设计见 docs/PROMISE.md）：`id` 是伸哪一个，`null` 是把手收回去。两个人伸了同一个就拉上，结果是一条 LOG（`kind: "promise"`，带 `promise {id, title, state, due, by, made}`）。这会儿摆着哪几个钩、各伸了哪个在 `WORLD.promise` 里；旧服务器不发这一栏，安装包就不发这条消息 |
 | 37 KNOCK | 双向 | 敲三下（`knock.ts`，设计见 docs/KNOCK.md）。c→s `{i, o}` 第几下、离头一下多少毫秒，`{ready: true}`；s→c `{role, i, o}` 只给对门，`{role, done: true, what, gaps, …}` 两边都给。没有抬协议：`WORLD.knock` 和快照的 `life.knock` 在才发 |
 | 43 KEEP | 双向 | 留一天（`keep.ts`，设计见 docs/KEEP.md）。c→s `{ch, turn}` 这一章留这天，留下不改；s→c `{list}` 各人看得见的那一份（`KeepView`），谁留了就重发一回。快照的 `life.keep` 有才发，没有抬协议 |
+| 45 NATURE | 双向 | 性子（`nature.ts`，设计见 docs/NATURE.md）。c→s `{at, word}` 说对门是哪一样；s→c `{list: [{at, age, mine, ta, open}]}` 各人看得见的那一份，两个人都说了 `open` 才有。快照的 `life.said` 是可选字段 |
 | 38 SEALED | 双向 | 封着的一行字（`sealed.ts`，设计见 docs/SEALED.md）。c→s `{hold}` 纸摊开 / 收了，`{k, text}` 封上，`{k, n, read: true}` 拆开；s→c `{list, pen}` 几张纸各到哪一步、谁正对着纸，变了才发。没拆的卡不带字。`SNAPSHOT.life.sealed` 是同一份 `list`；没有这一栏的旧服务器，安装包就不发这条 |
 | 40 FOCUS | c→s | 心思（`focus.ts`，设计见 docs/FOCUS.md），一回带一个键：`{id}` 定心思；`{on}` 往后日子自己过 / 都自己来；`{mine}` 这一段归我 / 交回去；`{join}` 岔口上过去找 TA；`{hold}` 正看着卡，先别往下走。定下来是一条 LOG（`kind: "focus"`，带 `focus {role, id, name}`）。摆得出哪几样、是不是正照着过在 `WORLD.focus` 里（可选字段）；旧服务器不发这一栏，安装包就不发这条消息。照着过的时候服务器不认这个座位的 MOVE |
 | 39 DUO | 双向 | 双人戏（`duo.ts`，设计见 docs/DUET.md 第七节）。c→s `{hi: true}` 台子摆好了；其余一场一个样，传纸条是 `{pick}` 挑词、`{ink, n}` 一截笔画（n = 1 是新起一笔）、`{up: 1}` 抬笔、`{guess}`、`{tell: 1}`；头一回牵手是 `{p}` 手伸到哪儿（0 到 160，100 是正当中）、`{down}` 按着没有、`{squeeze: 1}` 捏一下；骑车过桥是 `{foot: 0｜1}` 踩哪只脚、`{lean}` 身子往哪边歪（-100 到 100）、`{off}` 下来推 / 坐回去、`{push: 1}`、`{brake}`、`{yell}`；认座位是 `{beam: [列, 行]}` 光照哪儿（乘了 100）、`{read}` 念第几张桌子的号、`{face: 1}` 往对方脸上晃、`{go}` 往第几张走；共一把伞是 `{tilt}` 伞往哪边偏（-100 全给马路那边，100 全给铺子那边）、`{step: ±1}` 往旁边让一步（1 往马路边）、`{nudge: 1}` 把伞推回去、`{run}` 不打了 / 反悔；后半夜是 `{on}` 按着（醒着）/ 松了、`{give: 1}` 递一杯水或者盖衣服。s→c 只发给说过 hi 的连接：`{full}` 换幕时的整份（各看各的，猜的人看不到词）、对方的每一下、`{over, keep}` 演完了。协议不抬：`EVENT`、快照、`WORLD.event` 里带着 `duo` 的服务器才认 |

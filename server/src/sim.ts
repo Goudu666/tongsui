@@ -961,6 +961,7 @@ function lifeResolveEvent(s: LifeState, c: Content, pe: PendingEvent): LogEntry 
       }
     }
     if (pe.shadow.indexOf(role) < 0) {
+      natureCount(c, ev, o, me);
       for (var j = 0; j < o.tags.length; j++) me.tags[o.tags[j]] = (me.tags[o.tags[j]] || 0) + 1;
     }
   }
@@ -1153,6 +1154,7 @@ function lifeEndDay(s: LifeState, c: Content): LogEntry[] {
     wishSync(s, c, out); // 六十岁那天早上：心里还搁着几桩事（wish.ts）
     worldStartDay(s, c);
   }
+  natureSync(s, c); // 到了岁数，互相说说对方是个什么样的人（nature.ts）
   keepSync(s, c, prevAge); // 一章过完，摆几天出来各留一天（keep.ts）
   return out;
 }

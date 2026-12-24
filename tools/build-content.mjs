@@ -1870,12 +1870,31 @@ const sealed = { max: sealedRaw.max, mood: sealedRaw.mood, moodAlone: sealedRaw.
   }
 }
 
+// ---------- 性子（nature.yaml，规则在 server/src/nature.ts，说明见 docs/NATURE.md） ----------
+
+const natureRaw = load("nature.yaml") ?? {};
+checkKeys("nature.yaml", natureRaw, ["ages", "least", "right", "list"]);
+const nature = { ages: natureRaw.ages ?? [], least: natureRaw.least, right: natureRaw.right, list: natureRaw.list ?? [] };
+{
+  const used = new Set([...events, ...story.events].flatMap((e) => (e.options ?? []).flatMap((o) => o.tags)));
+  if (!nature.ages.length || !nature.ages.every((a, i) => Number.isInteger(a) && a > (nature.ages[i - 1] ?? 3))) errors.push("nature.yaml.ages: 整数，一个比一个大");
+  if (!(Number.isInteger(nature.least) && nature.least >= 3)) errors.push("nature.yaml.least: 不小于 3 的整数");
+  if (!(nature.right && isNum(nature.right.close) && isNum(nature.right.sync))) errors.push("nature.yaml.right: { close, sync }");
+  for (const [i, d] of nature.list.entries()) {
+    const at = `nature#${d.id ?? i}`;
+    checkKeys(at, d, ["id", "name", "line", "could", "did"]);
+    if (!used.has(d.id)) errors.push(`${at}: 没有哪个选项写着这样性子`);
+    for (const [k, most] of [["name", 6], ["line", 14], ["could", 12], ["did", 7]]) if (!(typeof d[k] === "string" && d[k] && [...d[k]].length <= most)) errors.push(`${at}.${k}: 一句，${most} 字以内`);
+  }
+  for (const t of used) if (!nature.list.some((d) => d.id === t)) errors.push(`nature.yaml: 选项里写着的性子 ${t} 没有登记`);
+}
+
 // ---------- 心思（focus.yaml，规则在 server/src/focus.ts，说明见 docs/FOCUS.md） ----------
 const FOCUS_KINDS = ["stat", "earn", "craft", "kid", "you", "free"];
 const FOCUS_MARKS = ["mind", "body", "charm", "luck", "mood", "energy", "money", "close", "skill", "kid"];
 const focusRaw = load("focus.yaml") ?? {};
-checkKeys("focus.yaml", focusRaw, ["ages", "grow", "max", "pact", "night", "keep", "seek", "list"]);
-const focus = { ages: focusRaw.ages ?? [], grow: focusRaw.grow, max: focusRaw.max, pact: focusRaw.pact, night: focusRaw.night, keep: focusRaw.keep, seek: focusRaw.seek, list: [] };
+checkKeys("focus.yaml", focusRaw, ["ages", "grow", "max", "pact", "night", "keep", "seek", "skim", "list"]);
+const focus = { ages: focusRaw.ages ?? [], grow: focusRaw.grow, max: focusRaw.max, pact: focusRaw.pact, night: focusRaw.night, keep: focusRaw.keep, seek: focusRaw.seek, skim: focusRaw.skim, list: [] };
 {
   const text = (at, v, max) => {
     if (!v || typeof v !== "string") return errors.push(`${at}: 缺少文字`);
@@ -1889,6 +1908,7 @@ const focus = { ages: focusRaw.ages ?? [], grow: focusRaw.grow, max: focusRaw.ma
   if (!(Number.isInteger(focus.keep) && focus.keep > 0)) errors.push("focus.yaml.keep: 正整数");
   const sk = focus.seek ?? {};
   if (!(Number.isInteger(sk.perDay) && sk.perDay >= 0 && isNum(sk.chance) && isNum(sk.close) && sk.chance >= 0 && sk.close >= 0 && sk.chance + sk.close <= 1)) errors.push("focus.yaml.seek: perDay 整数，chance + close 不超过 1");
+  if (!(Number.isInteger(focus.skim) && focus.skim >= 0 && focus.skim <= 18)) errors.push("focus.yaml.skim: 0 ~ 18 的整数（再大，大半辈子都剪掉了）");
   for (const [i, f] of (focusRaw.list ?? []).entries()) {
     const at = `focus#${f.id ?? i}`;
     checkKeys(at, f, ["id", "kind", "stat", "name", "do", "cost", "up", "down", "low", "way", "age", "flags", "on"]);
@@ -2220,7 +2240,7 @@ const pal = {
 
 // 内容版本 = 内容本身的指纹。服务器在 lifeline_open 里报出它的版本，客户端发现和自己带的不一样，
 // 就用 content_get 把服务器这份下载下来用（改剧情只需要更新服务器，不用两台手机重装 APK）。
-const body = { drama, events, families, talents, map, tracks, endings, rules, checks, duet, duo, letters, heirlooms, remembered, legacy: { traces: legacyTraces, marks: legacyMarks }, atlas, story, eras, home, circle, skills: { many: skills.many, list: skills.list.map(({ lines, ...k }) => k) }, wishes, promises, habits, sealed, focus, shifts, pal, birth, secrets };
+const body = { drama, events, families, talents, map, tracks, endings, rules, checks, duet, duo, letters, heirlooms, remembered, legacy: { traces: legacyTraces, marks: legacyMarks }, atlas, story, eras, home, circle, skills: { many: skills.many, list: skills.list.map(({ lines, ...k }) => k) }, wishes, promises, habits, sealed, focus, nature, shifts, pal, birth, secrets };
 const version = createHash("sha256").update(JSON.stringify(body)).digest("hex").slice(0, 12);
 const content = { version, ...body };
 const json = JSON.stringify(content, null, 1);

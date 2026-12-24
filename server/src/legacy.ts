@@ -489,7 +489,10 @@ function legacyAgainReady(s: LifeState): boolean {
  */
 function legacyRebirth(s: LifeState, c: Content): LifeState {
   var seed = Math.floor(lifeRand(s) * 0x7fffffff);
-  return lifeCreate(seed, c, legacyOf(s), eraRebirthCohort(c, seed, s.cohort), true); // 下一世换一个年代生（era.ts）
+  var next = lifeCreate(seed, c, legacyOf(s), eraRebirthCohort(c, seed, s.cohort), true); // 下一世换一个年代生（era.ts）
+  var slips = sealedCarry(s); // 埋着没拆的字还在河边（sealed.ts）
+  if (slips.length) next.sealed = slips;
+  return next;
 }
 
 // ---------- 三种藏着的天赋（growth.ts 里各一两行）----------

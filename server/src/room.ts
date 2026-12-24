@@ -110,6 +110,7 @@ var matchJoin: nkruntime.MatchJoinFunction<LifelineMatch> = function (ctx, logge
     delete state.moveSeq[role];
     delete state.lastMoveTick[role];
     delete state.leftAt[role];
+    if (state.pen) delete state.pen[role];
     if (state.autos) delete state.autos[role]; // 新进门的：照着过的从头来，那张没关的卡也不算数了
     // 影子正替他做事的话，停下来把身体还给他
     if (state.record.life) worldReclaim(state.record.life, role);
@@ -398,6 +399,15 @@ function roomTookOver(state: LifelineMatch, role: Role, op: number): boolean {
   return op !== OP.CANCEL; // 撤回已经撤过了
 }
 
+/** 双人戏里的一下（duo.ts）：马上转给说过「我看着呢」的那几个 */
+function roomDuo(d: nkruntime.MatchDispatcher, s: LifelineMatch, msgs: DuoMsg[]): void {
+  for (var i = 0; i < msgs.length; i++) {
+    var to: nkruntime.Presence[] = [];
+    for (var j = 0; j < msgs[i].to.length; j++) { var p = s.presences[msgs[i].to[j]]; if (p) to.push(p); }
+    if (to.length) send(d, OP.DUO, msgs[i].body, to);
+  }
+}
+
 /**
  * 一条房间消息（客户端发来的，或者电脑陪着的座位想做的）：按消息号交给规则。
  * sender 是真人的连接；电脑的座位是 null（出错不用回话，TA 下一跳自己换主意）
@@ -457,6 +467,9 @@ function roomHandle(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: 
       // 走之前路上发出去的 MOVE 还会陆续到：那是上一张图里的横坐标，不能拿来挪这边的人
       var xs = Number(body.seq) || 0;
       if (xs > (state.moveSeq[role] || 0)) state.moveSeq[role] = xs;
+      // 一个人过：叫了车、抄了近路，电脑陪着的那个跟着一块儿去
+      var ride = state.record.solo;
+      if (ride && ride !== role && liftIs(String(body.exit)) && body.exit !== "lift") worldExit(life, CONTENT, ride, "lift");
     }
   } else if (op === OP.ECHO) {
     var echo = duetEcho(life, CONTENT, role, Number(body.turn), body.optionId);
@@ -464,6 +477,9 @@ function roomHandle(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: 
     if (echo.entry) broadcastLog(dispatcher, state, [echo.entry]);
   } else if (op === OP.EMOTE) {
     emoteSend(dispatcher, state, role, body.kind, sender);
+  } else if (op === OP.GATE) {
+    var mate = state.presences[lifeOther(role)];
+    if (life.phase === "roll" && mate) send(dispatcher, OP.GATE, { role: role, on: body.on === true }, [mate]);
   } else if (op === OP.PROMISE) {
     if (life.phase !== "life") { sendError(dispatcher, sender, "这会儿没有钩可拉"); return; }
     var pr = promisePick(life, CONTENT, role, typeof body.id === "string" ? body.id : null);
@@ -477,6 +493,20 @@ function roomHandle(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: 
     var hp = habitPick(life, CONTENT, role, String(body.id));
     if (hp.error) sendError(dispatcher, sender, hp.error);
     if (hp.entry) broadcastLog(dispatcher, state, [hp.entry]);
+  } else if (op === OP.SEALED) {
+    if (body.hold !== undefined) {
+      var pen = state.pen || (state.pen = {});
+      if (body.hold !== true) delete pen[role];
+      else if (pen[role] === undefined && sealedBusy(life, CONTENT, role)) pen[role] = tick;
+    } else if (body.read) {
+      var sr = sealedRead(life, CONTENT, role, body.k, body.n);
+      if (sr.error) sendError(dispatcher, sender, sr.error);
+      if (sr.entry) broadcastLog(dispatcher, state, [sr.entry]);
+    } else {
+      var sw = sealedWrite(life, CONTENT, role, body.k, body.text);
+      if (sw) sendError(dispatcher, sender, sw);
+      else save(nk, logger, state, tick); // 真人打的字，掉了就没有第二份：当场存
+    }
   } else if (op === OP.TANDEM) {
     // 点的那一下按安装包报的时刻算（它估的房间钟，秒）：折成「多少秒以前」，报得离谱的按刚到算
     var ago = 0;
@@ -490,6 +520,11 @@ function roomHandle(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: 
     if (td.entry) {
       broadcastLog(dispatcher, state, dramaEntries(life, CONTENT, [td.entry]));
     }
+  } else if (op === OP.DUO) {
+    var du = duoInput(life, CONTENT, role, body, !sender);
+    if (du.error) sendError(dispatcher, sender, du.error);
+    roomDuo(dispatcher, state, du.msgs);
+    if (du.entry) broadcastLog(dispatcher, state, dramaEntries(life, CONTENT, [du.entry]));
   } else if (op === OP.AGAIN) {
     if (life.phase !== "ended") { sendError(dispatcher, sender, "这一世还没走完"); return; }
     // 票记在存档里（重连、重启、回滚都不丢），变了就马上存一次；换世在下面，两票齐了就换。
@@ -522,8 +557,26 @@ function roomHurry(state: LifelineMatch, life: LifeState, pal: Role): boolean {
   return life.persons[pal].alive && !you.alive && lifeAgeAt(life.turn) - (you.diedAtAge || 0) >= GONE_WATCH_YEARS;
 }
 
-/** 这一跳日子走不走（wait.ts 的 waitRuns） */
+/** 对着一张纸最多停这么久（秒）：写完、合上就接着走；手机放桌上了也不能一直停着 */
+var SEALED_HOLD = 120;
+/** 正对着纸的人。不在场、过了时候的不算 */
+function roomPens(state: LifelineMatch): Role[] {
+  return ROLES.filter(function (r) { return !!state.presences[r] && !!state.pen && state.pen[r] !== undefined && state.tick - state.pen[r]! < SEALED_HOLD * TICK_RATE; });
+}
+
+/** 几张纸到哪一步了：变了就告诉两边。封着的字不在里头（sealedView） */
+function sealedPush(d: nkruntime.MatchDispatcher, state: LifelineMatch): void {
+  var life = state.record.life!;
+  var list = life.sealed && life.sealed.length ? sealedView(life, CONTENT) : null;
+  var now = list ? JSON.stringify({ list: list, pen: roomPens(state) }) : "";
+  if (now === (state.sealedSent || "")) return;
+  state.sealedSent = now;
+  send(d, OP.SEALED, { list: list || [], pen: roomPens(state) });
+}
+
+/** 这一跳日子走不走（wait.ts 的 waitRuns；有人正对着纸写字、拆信，停着等他） */
 function roomRuns(state: LifelineMatch, life: LifeState): boolean {
+  if (roomPens(state).length) return false;
   var here = online(state);
   var gone = 0;
   if ((here.qing || here.mei) && life.persons) {
@@ -646,7 +699,8 @@ var lifelineLoop: nkruntime.MatchLoopFunction<LifelineMatch> = function (ctx, lo
         }
       }
       var t = worldAdvance(life, CONTENT, roomSpeed(state, life) / TICK_RATE, steering(state), roomUnhurried(state));
-      if (t.started) send(dispatcher, OP.EVENT, { event: eventView(t.started), locks: lifeMilestoneLocks(life, CONTENT), pulls: lifeMilestonePulls(life, CONTENT), costs: lifeMilestoneCosts(life, CONTENT), hooks: promiseWarns(life, CONTENT), drama: dramaBefore(life, CONTENT, t.started) || undefined });
+      if (t.started) send(dispatcher, OP.EVENT, { event: eventView(life, t.started), locks: lifeMilestoneLocks(life, CONTENT), pulls: lifeMilestonePulls(life, CONTENT), costs: lifeMilestoneCosts(life, CONTENT), hooks: promiseWarns(life, CONTENT), drama: dramaBefore(life, CONTENT, t.started) || undefined });
+      if (t.duo) roomDuo(dispatcher, state, t.duo);
       if (t.beats) for (var tb = 0; tb < t.beats.length; tb++) sendSince(dispatcher, state, TANDEM_SINCE_PROTOCOL, OP.TANDEM, t.beats[tb]);
       broadcastLog(dispatcher, state, dramaEntries(life, CONTENT, t.entries));
       if (t.dayEnded) {
@@ -656,6 +710,8 @@ var lifelineLoop: nkruntime.MatchLoopFunction<LifelineMatch> = function (ctx, lo
     }
     if (tick % WORLD_BROADCAST_EVERY === 0 && life.world) worldDelta.send(dispatcher, state, worldView(state));
   }
+
+  sealedPush(dispatcher, state);
 
   if (tick - state.lastSaveTick >= SAVE_EVERY_SECONDS * TICK_RATE) save(nk, logger, state, tick);
 

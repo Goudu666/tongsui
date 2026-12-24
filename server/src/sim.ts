@@ -966,8 +966,8 @@ function lifeResolveEvent(s: LifeState, c: Content, pe: PendingEvent): LogEntry 
   }
   // 默契事件：选得不一样、但一个抛一个接，duet.ts 按「搭上了」结算，就不走下面的共鸣 / 错位了。
   // 关口：两个人都过这一关时，走了同一条路算共鸣，分开走算错位（关口不接「搭上了」和猜 TA）
-  // 要两个人同时动手的事（tandem.ts）：齐没齐在那边已经定了，这儿只管记
-  if ((pe.kind === "mirror" && !tandemResolve(s, c, pe, ev, entry) && !duetCatch(s, c, pe, ev, entry)) || (pe.kind === "milestone" && pe.roles.length === 2)) {
+  // 要两个人同时动手的事（tandem.ts）：齐没齐在那边已经定了，这儿只管记；整件事就是一场双人戏的（duo.ts）也一样
+  if ((pe.kind === "mirror" && !tandemResolve(s, c, pe, ev, entry) && !duoResolve(s, c, pe, ev, entry) && !duetCatch(s, c, pe, ev, entry)) || (pe.kind === "milestone" && pe.roles.length === 2)) {
     if (lifeRoad(ev, pe.choices.qing!) === lifeRoad(ev, pe.choices.mei!)) {
       entry.resonance = true;
       if (s.world) s.world.warm = true;
@@ -1143,7 +1143,8 @@ function lifeEndDay(s: LifeState, c: Content): LogEntry[] {
     s.ending = lifeEnding(s, c);
     legacyAbsorb(s, c); // 记进传承：各自留下了什么，街坊记住了什么
     atlasAbsorb(s, c); // 差一点就……；这一世的结局记进图鉴
-    var end = lifeEntry(s, "end", lifeEndingText(s, c, s.ending) + promiseEndingText(s) + wishEndingText(s, c) + lifeEpitaph(s));
+    sealedLast(s, c); // 小时候封着、到这会儿也没挖着的那几行字，翻出来
+    var end = lifeEntry(s, "end", lifeEndingText(s, c, s.ending) + promiseEndingText(s) + sealedEndingText(s) + wishEndingText(s, c) + lifeEpitaph(s));
     out.push(end);
     s.log.push(end);
   } else {

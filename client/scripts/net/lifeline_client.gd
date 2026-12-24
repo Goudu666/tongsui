@@ -31,9 +31,12 @@ signal event_started(data: Dictionary)
 signal log_entries(data: Dictionary)
 signal presence(data: Dictionary)
 signal again_state(data: Dictionary)  ## 再来一世：{again: {qing, mei}} 谁点了
+signal gate_pushed(data: Dictionary)  ## 投胎推门：TA 按着门还是松手了
 signal emote_received(data: Dictionary)  ## 街上打招呼。自己和对门都等服务器把人和地点一道传来
+signal duo_beat(data: Dictionary)  ## 双人戏里的一下（服务器马上转过来的）
 signal tandem_beat(data: Dictionary)  ## 要两个人同时动手的事：谁攥住了哪头 / 谁点了第几下 / 这一回没齐（服务器马上转过来的）
 signal knock_heard(data: Dictionary)  ## 敲三下：对门的一下，或者三下敲完算什么
+signal sealed_state(data: Dictionary)  ## 封着的一行字：几张纸各到哪一步、谁正对着纸（拆开了才有字）
 signal past_life(life_no: int, page: Variant)  ## 住户本：某一世那一页（lifeline_past 给的）；读不到是 null
 
 const Config := preload("res://scripts/net/config.gd")
@@ -769,6 +772,26 @@ func send_promise(promise_id := "") -> void:
 	_send(Op.PROMISE, {"id": promise_id if promise_id != "" else null})
 
 
+## 封着的一行字（服务器 sealed.ts）：写上，封死
+func seal_line(kind: String, text: String) -> void:
+	_send(Op.SEALED, {"k": kind, "text": text})
+
+
+## 拆开对方写的那张；n 是哪一世写的
+func read_line(kind: String, n: int) -> void:
+	_send(Op.SEALED, {"k": kind, "n": n, "read": true})
+
+
+## 有张纸摊在眼前（写字、拆信）：日子停着等
+func hold_line(on: bool) -> void:
+	_send(Op.SEALED, {"hold": on})
+
+
+## 投胎推门：我按着、松手了（快照的 home.gate 为真才发）
+func send_gate(on: bool) -> void:
+	_send(Op.GATE, {"on": on})
+
+
 ## 过了一道坎，挑一个习惯（服务器 habit.ts）。摆着（WORLD 的 habits.offer）的时候才发
 func send_habit(habit_id: String) -> void:
 	_send(Op.HABIT, {"id": habit_id})
@@ -782,6 +805,11 @@ func send_focus(body: Dictionary) -> void:
 ## 要两个人同时动手的事：攥住一头（0 / 1），-1 是松手
 func tandem_grip(end: int) -> void:
 	_send(Op.TANDEM, {"grip": end if end >= 0 else null})
+
+
+## 双人戏里手上的一下（duet/duo_ui.gd）。事件里带着 duo 的时候才发
+func duo(body: Dictionary) -> void:
+	_send(Op.DUO, body)
 
 
 ## 点一下。带上这一下的时刻（估的房间钟，秒）：服务器按它比两个人的第三下，不被每秒十跳量成 100 毫秒一格
@@ -893,9 +921,15 @@ func _on_message(op: int, text: String) -> void:
 		again_state.emit(data)
 	elif op == Op.EMOTE:
 		emote_received.emit(data)
+	elif op == Op.GATE:
+		gate_pushed.emit(data)
 	elif op == Op.TANDEM:
 		tandem_beat.emit(data)
 	elif op == Op.KNOCK:
 		knock_heard.emit(data)
+	elif op == Op.SEALED:
+		sealed_state.emit(data)
+	elif op == Op.DUO:
+		duo_beat.emit(data)
 	elif op == Op.ERROR:
 		failed.emit(str(data.get("message", "")))

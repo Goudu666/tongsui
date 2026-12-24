@@ -29,7 +29,7 @@ spots:
   - { id: tongzi_corner_mei, at: 2720, area: tongzi_mei, actions: [ piano, hm_pc, hm_pc_game, buy_pc ], owner: mei }
   - { id: tongzi_basin_mei, at: 2622, area: tongzi_mei, actions: [ wash ], owner: mei }
   - { id: tongzi_knock, at: 940, area: tongzi_hall, actions: [ knock ] }
-  - { id: tongzi_stove, at: 1180, area: tongzi_hall, actions: [ chat, coal ] }
+  - { id: tongzi_stove, at: 1180, area: tongzi_hall, actions: [ chat, coal, pr_feast ] }
   # 水房：排着队接水，聊两句
   - { id: tongzi_tap, at: 1560, area: tongzi_hall, actions: [ chat ] }
   # 楼道里亮，孩子都搬小桌子出来写作业

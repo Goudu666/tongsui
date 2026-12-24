@@ -767,6 +767,7 @@ def girl_young(sc, seed=5, long=1.0):
     外层短、里层长，走一道缓的弯，发梢往里扣。"""
     g = Groom(sc, hairline(front=47, temple=35, burn=-4, ear=4, nape=-36), seed)
     r = g.r
+    # air：两侧蓬开多少。从太阳穴往下一路放宽，正面是个 A 字，和别人的圆顶分得开
     g.cap(band=lambda az: np.interp(np.abs(az), [0, 40, 62, 93, 120, 180], [6, 7, 11, 12, 10, 10]))
     g.seam([(6, 50), (6, 62), (7, 72), (12, 82)], .028)
     # 每根领路的发丝：贴着头下来，过了耳朵往外鼓一点，到锁骨往里收成一个弯（C 字内扣）
@@ -928,7 +929,7 @@ def ridge(g, fan, low):
         g.parts[-1]["uv2"][:, 1] *= .1
 
 
-def girl_lob(sc, seed=5):
+def girl_lob(sc, seed=5, air=.7):
     """阿蘅二十来岁：两千年前后时兴的外翘中长发（flipped-out lob）。刘海成束往她右边斜，两鬓各一束长的收着脸；
     身后顺着后脑下来，到脖子收进去，齐肩的地方一束束往外翘；她左边别到耳后，两根红发卡交叉别着。"""
     g = Groom(sc, hairline(front=46, temple=36, burn=2, ear=8, nape=-34), seed)
@@ -947,10 +948,10 @@ def girl_lob(sc, seed=5):
         return f
     g.borrow(EDGE, split=0, stray=0, ao=.7)
     g.borrow(INNER, bell(.84, .34, 1.3, .74), split=1, stray=1, ao=.72, wide=1.3, blunt=.9, cut=lambda k: .60 + r.uniform(-.03, .03))
-    g.borrow(BACK, bell(1.0, .46, 1.25, .60), split=3, stray=2, wide=1.2, blunt=.8, cut=lambda k: .585 + r.uniform(-.035, .035))
+    g.borrow(BACK, bell(1.0 + .20 * air, .46 + .08 * air, 1.25, .60), split=3, stray=2, wide=1.2, blunt=.8, cut=lambda k: .585 + r.uniform(-.035, .035))
     # 两侧：接住刘海和身后那片中间的缝。右边盖着耳朵，左边绕到耳后
     for a, y, k, fl, w in ((-80, -1.62, 1.02, .34, .24), (-97, -1.78, 1.02, .38, .27), (96, -1.70, 1.05, .38, .25), (108, -1.80, 1.02, .38, .26)):
-        g.lock(g.path([(a * .2, 86, .05), (a * .75, 72, .15), (a, 50, .17), (a, 24, .15), round_(a, -.30, 1.10), round_(a, -.80, 1.06), round_(a, -1.25, k * .97), round_(a, (y - 1.25) / 2 - .05, k + fl * .35), round_(a, y, k + fl * 1.3)], 20), w, thick=.35, root=.5, belly=.6, layer=.5, split=3, stray=3)
+        g.lock(g.path([(a * .2, 86, .05), (a * .75, 72, .15), (a, 50, .17), (a, 24, .15), round_(a, -.30, 1.10), round_(a, -.80, 1.06 + .24 * air), round_(a, -1.25, k * .97 + .22 * air), round_(a, (y - 1.25) / 2 - .05, k + fl * .35 + .22 * air), round_(a, y, k + fl * 1.3 + .30 * air)], 20), w, thick=.35, root=.5, belly=.6, layer=.5, split=3, stray=3)
     crown(g, ((104, .24), (128, .24), (256, .24), (232, .24)), (.15, .13, .15, .155, .11, .10))
     crown(g, ((148, .20), (180, .26), (212, .20)), (.17, .15, .165, .17, .115, .10))
     g.borrow(FRINGE, sweep(20), split=2, stray=2, wide=1.05)
@@ -1124,7 +1125,8 @@ def girl_high(sc, seed=11):
         comb_locks(g, COMB_UP, sd)
         temple_lock(g, sd)
     # 马尾甩到她左边肩膀外头：正面看也露着，涂黑了和别的岁数分得开
-    tuft(g, [(0, .66, -.86), (.05, .80, -1.14), (.26, .78, -1.42), (.62, .44, -1.52), (.92, -.14, -1.42), (1.10, -.78, -1.26), (1.20, -1.30, -1.14), (1.34, -1.70, -1.14)], [.12, .20, .32, .41, .43, .38, .28, .16], n=10, flip=.10)
+    # 先往上翘过头顶再落下来：头的轮廓一边高一边低，不是个圆顶
+    tuft(g, [(0, .70, -.86), (.12, 1.06, -1.06), (.46, 1.30, -1.14), (.92, 1.12, -1.10), (1.26, .56, -1.04), (1.40, -.16, -1.00), (1.42, -.88, -.98), (1.60, -1.46, -.98)], [.12, .22, .34, .41, .42, .36, .27, .15], n=10, flip=.10)
     ridge(g, ((180, .24), (152, .24), (208, .24), (124, .22), (236, .22), (100, .18), (260, .18)), 46)
     g.borrow(FRINGE, sweep(20), split=2, stray=2, wide=1.05)
     return g.done()
@@ -1332,7 +1334,7 @@ COMB_TOP = [  # 从额头、两鬓、后颈往上拢，收到头顶后头
     [(179, -33, .02), (179, -14, .08), (179, 7, .10), (179, 27, .12), (180, 45, .14)]]
 
 
-def top_bun(sc, seed=8, size=.50, front=44):
+def top_bun(sc, seed=8, size=.62, front=44, at=66.0):
     """阿蘅老了：头发全往上拢，头顶后头盘一个圆髻，正面看也冒出来，涂黑了一眼认得。鬓角松松落一绺，额前垂一小缕。"""
     g = Groom(sc, hairline(front=front, temple=36, burn=2, ear=8, nape=-34), seed)
     g.crowd = 90.0
@@ -1342,7 +1344,7 @@ def top_bun(sc, seed=8, size=.50, front=44):
         g.lock(g.path([(20 * sd, 62, .05), (38 * sd, 54, .19), (54 * sd, 34, .20), (64 * sd, 10, .15), round_(68 * sd, -.40, 1.00), round_(66 * sd, -.78, 1.00)], 17, clear=.05), .12, thick=.4, root=.5, belly=.5, layer=.7, split=2, stray=0, lift=.05)
     g.lock(g.path([(0, front, .02), (0, front + 15, .17), (0, 80, .21), (180, 76, .20), (180, 62, .16)], 15, clear=.08), .24, thick=.3, root=.5, belly=.4, tip=.55, layer=.6, split=1, stray=0, spread=.25)
     g.lock(g.path([(-8, 56, .04), (-6, 58, .16), (4, 46, .20), (24, 32, .18), (44, 14, .15), (56, -4, .14)], 15, clear=.05), .11, thick=.42, root=.4, belly=.5, layer=.8, split=2, stray=0, lift=.05)
-    B = np.asarray(sc.skin(np.array([180.0]), np.array([58.0]), .22)).reshape(-1, 3)[0]   # 髻心：从头皮往外量，后脑勺不是圆的
+    B = np.asarray(sc.skin(np.array([180.0]), np.array([at]), .30)).reshape(-1, 3)[0]   # 髻心：从头皮往外量，后脑勺不是圆的
     coil(g, B, size, flat=.80, ax=(0, .80, -.60))
     return g.done()
 
@@ -1392,7 +1394,7 @@ def low_chignon(sc, seed=5, front=45, tail=False):
     return g.done()
 
 
-def swept_side(sc, seed=7, front=41, long=1.25, loose=.45, part=24):
+def swept_side(sc, seed=7, front=41, long=1.25, loose=.45, part=24, peak=0.0, puff=0.0):
     """中年往后的小满：三七分往后拢，额头亮出来，前头拱起一道，梢头还是他那几束不服帖的尖；两边顺着梳到耳后，鬓角利落。
     束要大、要少、都朝一个方向走：窄的多了，亮块碎成一格一格，像贴了一头瓦。"""
     g = Groom(sc, hairline(front=front, temple=front - 12, burn=-8, ear=12, nape=-34), seed)
@@ -1421,11 +1423,16 @@ def swept_side(sc, seed=7, front=41, long=1.25, loose=.45, part=24):
         for x in np.linspace(-wide, wide, n) + r.uniform(-1.5, 1.5, n):
             z = min(abs(x - part * .4) / 74, 1)             # 越往两边越矮、越贴
             h = .06 + (.24 * (1 - z ** 1.5) + .03) * long + off
+            u = peak * np.exp(-((x - part * .3) / 42) ** 2)     # 前头那道多拱起来多少，过了头顶就收
             d = 9 * (1 if x < part else -.7) * (1 - z)
             f0 = edge(x) + 5 * k
             t = lambda q: f0 + (160 - f0) * q
-            g.lock(g.path([lane(x, f0, .02 + off * .5), lane(x - d * .2, t(.09), h * .66), lane(x - d * .6, t(.22), h), lane(x - d, t(.42), h * .92), lane(x - d * .8, t(.64), h * .72 + .02), lane(x - d * .4, t(.84), h * .45 + .05), lane(x * .96, 162, .10 + off)], 19, clear=.05),
-                   w, thick=.34, root=.62, belly=.36, tip=.50, layer=.55 + .2 * k, split=1 if k else 0, stray=0, lift=.02, spread=.25)
+            g.lock(g.path([lane(x, f0, .02 + off * .5), lane(x - d * .2, t(.09), h * .66 + u * .75), lane(x - d * .6, t(.22), h + u), lane(x - d, t(.42), h * .92 + u * .55), lane(x - d * .8, t(.64), h * .72 + .02), lane(x - d * .4, t(.84), h * .45 + .05), lane(x * .96, 162, .10 + off)], 19, clear=.05),
+                   w * (1 + .8 * u), thick=.34, root=.62, belly=.36, tip=.50, layer=.55 + .2 * k, split=1 if k else 0, stray=0, lift=.02, spread=.25)
+    if puff:                                          # 两鬓蓬松：从太阳穴横着往后拢，盖住耳朵尖，在耳朵上头鼓出去，梢头收到后脑
+        for sd in (1, -1):
+            for e0, e1, h, w in ((46, 26, .26, .30), (34, 12, .36, .32), (22, -2, .40, .30), (12, -16, .34, .26)):
+                g.lock(g.path([(58 * sd, e0 + 4, .06), (72 * sd, e0 + 2, .10 + .62 * h * puff), (92 * sd, e0 * .7 + e1 * .3, .10 + h * puff), (114 * sd, e0 * .4 + e1 * .6, .10 + .80 * h * puff), (136 * sd, e1, .16), (152 * sd, e1 - 4, .11)], 17, clear=.05), w, thick=.40, root=.40, belly=.60, tip=.55, layer=.68, split=1, stray=0, spread=.14)
     # 不服帖的几绺：分缝那儿起，拱起来再搭到额头上，长的一束停在眉梢
     for a0, dn, w, x in ((-4, 1.0, .19, 1.0), (-11, .60, .16, 1.25)):
         g.lock(g.path([(part + a0, front + 8, .04), (part + a0 - 6 * x, front + 15, .26 * long), (part + a0 - 20 * x, front + 4, .32 * long), (part + a0 - 34 * x, front - 14 * dn, .26), (part + a0 - 44 * x, front - 14 - 34 * loose * dn, .18)], 15, clear=.06), w, thick=.42, root=.4, belly=.5, tip=.85, layer=.85, split=2, stray=0, lift=.07)

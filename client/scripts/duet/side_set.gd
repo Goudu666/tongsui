@@ -55,6 +55,8 @@ func _build_set() -> void:
 		f.reparent(bed, false)
 		f.position = Vector3.ZERO
 		f.turn_speed = 100.0
+		if f.bag != null and f.bag.node != null:
+			f.bag.node.visible = false     # 躺下了，水壶搁一边（小满的书包缝在衣服上，挎着）
 		f.bag = null
 		f.posed = true
 		f._shadow.visible = false      # 脚底下那团影子是站着的人用的
@@ -65,8 +67,6 @@ func _build_set() -> void:
 	_star.light_energy = 0.0
 	root3d.add_child(_star)
 	arrange(str(shot.figs_left))
-
-
 	for b: Array in set3d.birds:   # 半夜的鸽子回窝了
 		(b[0] as Node3D).visible = false
 	if set3d.kite != null:      # 河边那只风筝收了：天上这只要两个人自己连

@@ -88,6 +88,12 @@ function story(seed, choose, rerolls = 0, near = 0.5, legacy = undefined, skip =
       settle({ eventId: ev.id, kind: "solo", roles: [r], choices: { [r]: choose(s, r, ev) }, shadow: [] });
       seen.push(r + ":" + ev.id);
     }
+    // 头等人家安排的（treat.ts）：主线过完了，车把两个人接过去
+    if (fate.treat && alive.length === 2 && !w.done.includes(fate.treat)) {
+      const ev = byId.get(fate.treat);
+      settle({ eventId: ev.id, kind: "mirror", roles: ["qing", "mei"], choices: { qing: choose(s, "qing", ev), mei: choose(s, "mei", ev) }, shadow: [] });
+      seen.push("pair:" + ev.id);
+    }
     // 一辈子的线（arc.ts）：照 worldFate 的样子排在当天那几件后头；早上排好了、对方今天先走了一步的，这一版不来
     for (const r of alive) {
       const id = fate.arc && fate.arc[r];
@@ -261,6 +267,7 @@ const lifeEnd = new Map(C.endings.lives.map((e) => [e.id, 0]));
 // 一世的结局 = 两人的结局 × 各自的一生小结（两人不分先后）
 const combos = new Set();
 const flagsSeen = new Map();
+let luckyLives = 0; // 走的时候运气还在 9 以上的人
 const trackSeen = new Set(); // 40 岁时走在哪条路上
 let turns = 0, evs = 0, mems = 0;
 // 三世一串：第二、三世带着上一世的传承投胎，隔世的事才遇得到。
@@ -301,6 +308,7 @@ for (let seed = 1; seed <= LIVES; seed++) {
     lifeEnd.set(s.ending.lives[r], lifeEnd.get(s.ending.lives[r]) + 1);
     for (const f of s.persons[r].flags) flagsSeen.set(f, (flagsSeen.get(f) ?? 0) + 1);
     for (const v of Object.values(s.persons[r].stats)) assert.ok(v >= 0 && v <= 10);
+    if (s.persons[r].stats.luck >= 9) luckyLives++;
   }
   const end = s.log.at(-1);
   assert.equal(end.kind, "end");
@@ -357,8 +365,11 @@ for (let seed = 1; seed <= LIVES; seed++) {
   }
   // 离了、分开住以后从别处听说那位爱人（mate.yaml 的 mt8_*_gone）：三位里碰上哪一位再乘上离婚，同样不靠抽样，钉住那位认得出来
   const mateGone = (id) => /^mt8_\w+_gone$/.test(id) && C.events.some((e) => e.arc === "mate.1" && e.options.every((o) => byId.get(id).requires.flags.every((f) => o.effects.flags.includes(f))));
+  // 饭店翻修前最后一天（pl_ht_last）：年轻时在那道弹簧门跟前碰上过的，一百世里三四个，老了两个人的事又少，
+  // 主线上 1000 世、这边 2500 世里 0 到 1 回（分量加了也是）。钉住那个标记有人带着走完过一世，不靠抽样
+  const doorRare = (id) => id === "pl_ht_last" && byId.get(id).requires.flags.every((f) => (flagsSeen.get(f) ?? 0) > 0);
   // fixed 的（events/last.yaml）不进池子，什么时候来由 last.ts 定，drama.test 钉着
-  let never = [...hit].filter(([id, n]) => n === 0 && !byId.get(id).fixed && !focusedEvents.has(id) && !waits(id) && !tripBack(id) && !kidsRare(byId.get(id).requires?.flags) && !splitRare(byId.get(id).requires?.flags) && !mateGone(id)).map(([id]) => id);
+  let never = [...hit].filter(([id, n]) => n === 0 && !byId.get(id).fixed && !focusedEvents.has(id) && !waits(id) && !tripBack(id) && !kidsRare(byId.get(id).requires?.flags) && !splitRare(byId.get(id).requires?.flags) && !mateGone(id) && !doorRare(id)).map(([id]) => id);
   // 补抽：1500 条里落空的事件，接着往下过（种子接着往后排，三世一串的规矩照旧），只看它们出没出现，别的数不动。
   // 内容一加池子就宽一点，本来 1500 条里只有两三回的事跟着随机数落到 0：各自的 PR 都绿，合到一起就红
   // （12-20 一天里三回：#119 合进来 kd_dark、t_gate_dropout 落空，加四张图的事件 kd_queue、cr_away_note 落空）。
@@ -388,7 +399,15 @@ for (let seed = 1; seed <= LIVES; seed++) {
     return e.id === id && fl.every((f) => (flagsSeen.get(f) ?? 0) > 0) && G("lifePairEndingOk")(both, e, { rate: 60, together: 0 });
   };
   // 楼顶影戏班只能在地图上点到。puppet.test.mjs 通过真实行动走到 e_puppet 和三张个人小结。
-  const deadPair = [...pairEnd].filter(([id, n]) => n === 0 && !focusedPairs.has(id) && !legRare(id) && !sameYear(id) && id !== "e_puppet" && (APART || id !== "e_garlic")).map(([id]) => id);
+  let deadPair = [...pairEnd].filter(([id, n]) => n === 0 && !focusedPairs.has(id) && !legRare(id) && !sameYear(id) && id !== "e_puppet" && (APART || id !== "e_garlic")).map(([id]) => id);
+  // 和上面的事件一样补抽：「坐一晚上」「桥两头」这样的结局一千世里两三回，1500 条里本来就会偶尔落到 0
+  const latePair = [];
+  for (let seed = LIVES + 1; deadPair.length > 0 && seed <= LIVES + MORE; seed++) {
+    const got = oneLife(seed).s.ending.pair;
+    if (deadPair.includes(got)) latePair.push(`${got}（第 ${seed} 条）`);
+    deadPair = deadPair.filter((id) => id !== got);
+  }
+  if (latePair.length) console.log(`  补抽结局：${latePair.join("、")}`);
   assert.deepEqual(deadPair, [], `走不到的结局：${deadPair.join(", ")}`);
   // 高寿的小结（长寿、冬泳的老人）靠的是一辈子吃好睡好心情好，这里不模拟过日子，放在 growth.test.mjs 里测
   const needsLongLife = new Set(C.endings.lives.filter((e) => (e.requires.minDiedAge ?? 0) >= 85).map((e) => e.id));
@@ -459,6 +478,15 @@ for (let seed = 1; seed <= LIVES; seed++) {
     const p = { flags: [flag], stats: { body: 5, mind: 5, charm: 5, luck: 5 }, diedAtAge: 75 };
     assert.equal(C.endings.lives.find((e) => G("lifeLifeEndingOk")(p, e)).id, id, `只带着 ${flag} 的人，一生小结是它`);
     sampledRare.add(id);
+  }
+  // 「好运气」（l_koi）：运气 9 以上的兜底小结，成家、本事、剧情里的线全排在前头。剧情第二、三批和四处新地方合到一起，1500 条里落到 0。
+  // 照上面的办法：真有人把运气带到最后，别的什么都没轮上的人一生小结就是它
+  {
+    assert.ok(luckyLives > 0, "有人走的时候运气还在 9 以上");
+    const p = { flags: [], stats: { body: 5, mind: 5, charm: 5, luck: 9 }, diedAtAge: 75 };
+    assert.equal(C.endings.lives.find((e) => G("lifeLifeEndingOk")(p, e)).id, "l_koi", "只剩好运气的人，一生小结是「好运气」");
+    sampledRare.add("l_koi");
+    console.log(`  好运气：${luckyLives} 个人把运气带到最后`);
   }
   // 「又走了一步」（l_fh_split_again）：离了那一支的半路「fh_split_after」里再成家。12-09 又加了五件「用得上」，这一支也落到 0，照样按链条钉着
   {

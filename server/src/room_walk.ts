@@ -123,6 +123,7 @@ function walkAct(nk: nkruntime.Nakama, logger: nkruntime.Logger, d: nkruntime.Ma
 /** 每一跳：跟着的那个挨过去；领着的过了门，一块儿过 */
 function walkTick(d: nkruntime.MatchDispatcher, state: LifelineMatch): void {
   var life = state.record.life!, w = life.world, st = state.walk;
+  if (photoStill(state)) return; // 站好了等着按快门：谁也不挪
   if (life.phase === "life" && w) walkDrift(d, state);
   if (!st || !st.pair) return;
   var p = st.pair;

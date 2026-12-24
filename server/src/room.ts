@@ -267,6 +267,52 @@ function emoteAnswer(d: nkruntime.MatchDispatcher, s: LifelineMatch): void {
   if (human && human.sessionId === pending.sessionId) emoteShow(d, s, pal, pending.kind);
 }
 
+// ---------- 合影（photo.ts，docs/UI.md「拍照模式」） ----------
+
+/** 记在房间上，不进存档：重进房间就当没叫过 */
+interface LifelineMatch { photo?: PhotoAsk | null; photoShot?: number }
+
+function photoRoom(d: nkruntime.MatchDispatcher, s: LifelineMatch, role: Role, body: any, sender: nkruntime.Presence | null): void {
+  var life = s.record.life!, other = lifeOther(role);
+  if (body.ask !== undefined) {
+    if (s.record.solo !== other && !s.presences[other]) { sendError(d, sender, "TA 这会儿不在"); return; }
+    var got = photoCall(s.photo || null, life, CONTENT, role, body.ask, s.tick);
+    s.photo = got.ph;
+    if (got.error) sendError(d, sender, got.error);
+  } else if (typeof body.yes === "boolean") {
+    s.photo = photoAnswer(s.photo || null, role, body.yes, s.tick);
+  } else if (body.film !== undefined) {
+    var ph = s.photo;
+    if (!ph || ph.st !== "yes" || ph.by !== role) return; // 正好散了：他自己那张已经洗好了，不用报错
+    if (s.photoShot !== undefined && s.tick - s.photoShot < TICK_RATE) return;
+    var film = photoFilm(body.film, ph);
+    if (!film) { sendError(d, sender, "底片坏了，对门没洗出来"); return; }
+    s.photoShot = s.tick;
+    s.photo = { by: ph.by, pose: ph.pose, map: ph.map, st: "yes", at: s.tick, turn: ph.turn };
+    var to = s.presences[other];
+    if (to) send(d, OP.PHOTO, { by: role, film: film }, [to]);
+  }
+}
+
+/** 站好了等着按快门：这一会儿两个人都别自己走开 */
+function photoStill(s: LifelineMatch): boolean {
+  return !!s.photo && s.photo.st !== "no";
+}
+
+function photoTick(s: LifelineMatch): void {
+  var ph = s.photo;
+  if (!ph) return;
+  var here = online(s), life = s.record.life!;
+  if (!here.qing || !here.mei) { s.photo = null; return; }
+  ph = photoKeep(ph, life, CONTENT, s.tick, TICK_RATE);
+  var pal = s.record.solo;
+  if (ph && pal && ph.st === "ask" && ph.by !== pal && s.tick - ph.at >= PHOTO_PAL * TICK_RATE) {
+    ph = photoAnswer(ph, pal, true, s.tick);
+    if (s.pals && s.pals[pal]) palSay(s.pals[pal]!, life, CONTENT, "photo_yes", null);
+  }
+  s.photo = ph;
+}
+
 // ---------- 照着心思过（focus.ts，docs/FOCUS.md） ----------
 
 /**
@@ -376,7 +422,7 @@ function roomAuto(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: nk
   var life = state.record.life!;
   if (!roomAutoOn(state, role)) return;
   var a = roomAutoOf(state, role), w = life.world!;
-  if (a.hold || w.event || walkHeld(state, role)) return;
+  if (a.hold || w.event || photoStill(state) || walkHeld(state, role)) return;
   // 两个人定的是同一样，对门又真的坐在那儿（照着过的、或者电脑）：等 TA 先挑，好凑成搭伴
   a.pal.pact = focusPact(life) && (roomAutoOn(state, lifeOther(role)) || state.record.solo === lifeOther(role));
   a.pal.mate = roomMate(state, role);
@@ -530,6 +576,8 @@ function roomHandle(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: 
     knockHear(dispatcher, state, role, body, sender);
   } else if (op === OP.FOCUS) {
     roomFocus(dispatcher, state, role, body, sender);
+  } else if (op === OP.PHOTO) {
+    photoRoom(dispatcher, state, role, body, sender);
   } else if (op === OP.HABIT) {
     var hp = habitPick(life, CONTENT, role, String(body.id));
     if (hp.error) sendError(dispatcher, sender, hp.error);
@@ -690,6 +738,7 @@ var lifelineLoop: nkruntime.MatchLoopFunction<LifelineMatch> = function (ctx, lo
   }
 
   if (state.emoteReply) emoteAnswer(dispatcher, state);
+  if (state.photo) photoTick(state);
   knockTick(dispatcher, state);
 
   // 电脑陪着的座位（一个人过；调试自动驾驶连真人那个座位也走）：真人在房间里才动
@@ -698,7 +747,8 @@ var lifelineLoop: nkruntime.MatchLoopFunction<LifelineMatch> = function (ctx, lo
       var palRole = pr0 as Role;
       var pal = state.pals[palRole]!;
       var human = state.record.solo ? lifeOther(state.record.solo) : palRole;
-      if (!state.presences[human] || walkHeld(state, palRole)) continue;
+      if (!state.presences[human]) continue;
+      if (photoStill(state) || walkHeld(state, palRole)) continue;
       if (roomHurry(state, life, palRole)) {
         if (!worldReady(life, palRole)) worldPass(life, CONTENT, palRole);
         continue;

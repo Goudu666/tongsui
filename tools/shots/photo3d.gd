@@ -4,9 +4,12 @@ extends SceneTree
 ##     --out=/tmp/p --shots=photos.json [--only=a,b]
 ## photos.json：[{"name":"p1", "scene":"park", "x":900, "gap":90, "minute":1080, "stage":"young", "season":"autumn", "weather":"", "turn":0,
 ##   "frame":{"y":20, "p":5, "d":6, "l":35, "r":0, "b":0.4, "f":0}, "up":1.1, "turn_to":[0, 0], "pose":{"duet":"hands","t":3.2}}]
+## --vistas[=park,river]：不给底片，把取景点（vistas.gd）一个个拍出来，文件名是 <图>_<第几个>。
 ##   up 镜头对着离地几米；aim [x, y, z] 直接给对准的点（米）；turn_to 两个人各转多少度（0 正对镜头，180 背对）；空镜头 gap 写 null、alone true。
 const Stage3D := preload("res://scripts/world3d/stage3d.gd")
 const Rig := preload("res://scripts/world3d/photo_rig3d.gd")
+const Vistas := preload("res://scripts/world3d/vistas.gd")
+const Finder := preload("res://scripts/ui/photo_finder.gd")
 const Light := preload("res://scripts/world/print_light.gd")
 var out := "/tmp/p"
 var path := ""
@@ -21,6 +24,28 @@ func _initialize() -> void:
 		elif a.begins_with("--only="): only = a.trim_prefix("--only=").split(",")
 	DirAccess.make_dir_recursive_absolute(out)
 	_run()
+
+
+func _vistas() -> Array:
+	var want: Array = []
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--vistas="):
+			want = Array(a.trim_prefix("--vistas=").split(","))
+	var out_list: Array = []
+	for id: String in Vistas.SPOTS:
+		if not want.is_empty() and not id in want:
+			continue
+		var i := 0
+		for v: Dictionary in Vistas.of(id):
+			i += 1
+			var side := [[0.0, 0.0], [70.0, -70.0], [180.0, 180.0]]
+			var s := {"name": "%s_%d" % [id, i], "scene": id, "x": v.x, "gap": Vistas.GAP, "minute": v.m, "weather": v.w, "season": v.s if v.s != "" else "spring", "up": v.up,
+				"frame": {"y": v.y, "p": v.p, "d": v.d, "l": v.l, "b": v.b, "k": v.k, "r": 0.0, "f": 0.0}, "pose": Finder.POSES[int(v.pose)],
+				"turn_to": [side[int(v.turn[0])][0], side[int(v.turn[1])][1]]}
+			if int(v.floor) >= 0:
+				s.floor = v.floor
+			out_list.append(s)
+	return out_list
 
 
 func _frames(n: int) -> void:
@@ -41,7 +66,7 @@ func _run() -> void:
 	main.hud.visible = false
 	var rig := Rig.new(st)
 	st.add_child(rig)
-	for s: Dictionary in JSON.parse_string(FileAccess.get_file_as_string(path)):
+	for s: Dictionary in (_vistas() if path == "" else JSON.parse_string(FileAccess.get_file_as_string(path))):
 		if not only.is_empty() and not str(s.name) in only:
 			continue
 		var sc: Dictionary = w.scenes[str(s.scene)]

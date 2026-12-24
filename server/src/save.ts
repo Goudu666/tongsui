@@ -165,6 +165,10 @@ function lifeRepair(s: LifeState, c: Content): string[] {
       notes.push("fate.arc." + ROLES[fa] + " " + aid + " 已不存在，作废");
       delete w.fate.arc[ROLES[fa]];
     }
+    if (w.fate.treat && !lifeHasEvent(c, w.fate.treat)) {
+      notes.push("fate.treat " + w.fate.treat + " 已不存在，作废");
+      delete w.fate.treat;
+    }
     if (w.fate.force) w.fate.force = w.fate.force.filter(function (id) { return lifeHasEvent(c, id); });
     if (w.event) {
       if (!lifeHasEvent(c, w.event.eventId)) {

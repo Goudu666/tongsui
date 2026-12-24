@@ -64,6 +64,7 @@ func mesh(day := 0.0, gain := 1.0) -> MeshInstance3D:
 	m.shader = SHADER
 	m.set_shader_parameter("day", day)
 	m.set_shader_parameter("gain", gain)
+	mi.set_meta("gain", gain)   # 停电的时候跟着灯一起暗（set3d.dim_bulbs）
 	mi.material_override = m
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return mi

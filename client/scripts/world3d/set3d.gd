@@ -920,6 +920,9 @@ func dim_bulbs(k: float) -> void:
 		var g: Array = extra_glow.get(key, GLOW.get(key, []))
 		if _mats.has(key) and not g.is_empty():
 			(_mats[key] as ShaderMaterial).set_shader_parameter("emit", float(g[0]) * k)
+	for n in get_children():   # 灯边上的光晕（glow3d.gd）：灯灭了晕也得灭
+		if n.has_meta("gain"):
+			((n as MeshInstance3D).material_override as ShaderMaterial).set_shader_parameter("gain", float(n.get_meta("gain")) * k)
 
 
 ## sun：太阳光（主光色减影色）；day、dusk、lamp 各亮几成

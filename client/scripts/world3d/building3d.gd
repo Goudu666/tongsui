@@ -13,6 +13,7 @@ extends "res://scripts/world3d/set3d.gd"
 ## 年代：楼道门（木门→防盗门）、堆的东西、小广告、楼顶的天线 / 太阳能 / 鸽子棚、小孩的课桌。
 
 const HomeLife := preload("res://scripts/world/home_life.gd")
+const Glow := preload("res://scripts/world3d/glow3d.gd")
 const PuppetShow := preload("res://scripts/ui/puppet_show.gd")
 const W := 32.0       ## 图宽；梅家 x = W − 青家 x
 const ZB := -2.6      ## 后墙前脸
@@ -237,6 +238,20 @@ func _ink(x: float, y: float, z: float, w: float, h: float, col: Color, top := C
 	for p in [Vector2.ZERO, Vector2.ONE, Vector2.RIGHT, Vector2.ZERO, Vector2.DOWN, Vector2.ONE]:
 		st.set_color(top if p.y > 0.0 and top.a > 0.0 else col)
 		st.add_vertex(Vector3(x + w * p.x, y + h * p.y, z))
+
+
+## 夜里灯亮着的样子：吊灯、台灯、日光灯各一团晕，光洇在墙上、落在桌子前头的地上，窗里进来一点冷的
+func _night_glow(role: String) -> void:
+	var at := func(x: float) -> float: return x if role == "qing" else W - x
+	var amber := Color(1.0, 0.70, 0.36)
+	var g := Glow.new()
+	g.soft(Vector3(at.call(8.0), 3.34, -0.9), 0.42, amber, 0.9)
+	g.wash(Vector3(at.call(8.0), 3.75, ZB + 0.3), 1.7, amber, 0.24)   # 往上收：洇到窗上，夜就不蓝了
+	g.pool(Vector3(at.call(8.0), 0.014, 0.0), 1.4, -1.6, 0.2, amber, 0.20)
+	g.soft(Vector3(at.call(4.58), 1.06, -0.92), 0.32, amber, 0.95)
+	g.wash(Vector3(at.call(4.3), 1.15, ZB + 0.3), 1.2, amber, 0.32)
+	g.wash(Vector3(at.call(3.2), 3.55, ZB + 0.2), 1.0, Color(0.70, 0.88, 1.0), 0.26)
+	add_child(g.mesh())
 
 
 ## 灯（家里的灯按青家坐标给，梅家翻过来）
@@ -520,10 +535,11 @@ func _home(role: String) -> void:
 	_wall_bits(acc)
 	_commit(root)
 	_fix_shadows(root)
-	# 灯：饭桌上头的吊灯、后墙上的日光灯、书桌上的台灯
-	_lamp_at(role, Vector3(8.0, 2.7, -0.5), Color(1.0, 0.86, 0.66), 8.0, 1.8)
-	_lamp_at(role, Vector3(2.8, 2.7, -0.6), Color(1.0, 0.88, 0.70), 7.5, 1.1)
-	_lamp_at(role, Vector3(4.55, 1.0, -0.85), Color(1.0, 0.8, 0.55), 2.6, 0.9)
+	# 灯：饭桌上头的吊灯是主灯，黄的；后墙上的日光灯青白、让着它；书桌上的台灯自己亮一小片
+	_lamp_at(role, Vector3(8.0, 2.7, -0.5), Color(1.0, 0.82, 0.58), 8.0, 1.9)
+	_lamp_at(role, Vector3(2.8, 2.7, -0.6), Color(0.86, 0.92, 0.94), 7.5, 0.75)
+	_lamp_at(role, Vector3(4.55, 1.0, -0.85), Color(1.0, 0.76, 0.48), 3.4, 1.5)
+	_night_glow(role)
 	# 小孩的课桌（青年起：两个人自己的孩子在这儿写作业）
 	_begin()
 	var kx := 6.6

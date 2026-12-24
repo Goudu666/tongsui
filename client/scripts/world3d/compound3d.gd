@@ -2,6 +2,7 @@ extends "res://scripts/world3d/place3d.gd"
 ## 单位大院（content/maps/compound.yaml，宽 46 米）：殷实的那一档。围墙里头什么都有，不用上街。
 ##   0..12 青家（两室一厅：客厅、书桌、里屋）、12..34 院子（红砖楼、光荣榜、篮球架、大门和传达室）、34..46 梅家（翻过来）。
 
+const Glow := preload("res://scripts/world3d/glow3d.gd")
 const W := 46.0
 const ROOM := 12.0
 const ZB := -2.8
@@ -161,7 +162,7 @@ func _home(role: String) -> void:
 	b(11.32, 11.78, 2.05, 2.75, ZB, ZB + 0.24, Color("#f3f0e6"))
 	f(11.42, 11.68, 2.2, 2.26, ZB + 0.24, RED)
 	b(11.24, 11.4, 0.98, 1.2, ZB + 0.02, ZB + 0.05, acc.lightened(0.35))
-	# 吊灯
+	# 吊灯（夜里的晕在 _night_glow，挪了两头一起挪）
 	rod([Vector3(8.3, CEIL, -1.2), Vector3(8.3, 2.95, -1.2)], 0.01, BRASS, 4)
 	for i in 5:
 		var a := TAU * i / 5.0
@@ -447,13 +448,32 @@ func _season() -> void:
 	_season_nodes.append([part("cabbage"), ["winter"]])
 
 
+## 夜里灯亮着的样子：客厅的吊灯、书桌上的绿台灯、床头灯各一团晕，光洇在墙上、落在地上
+func _night_glow() -> void:
+	var amber := Color(1.0, 0.70, 0.36)
+	var g := Glow.new()
+	for side in [0.0, 1.0]:
+		var at := func(x: float) -> float: return x if side == 0.0 else W - x
+		for i in 5:
+			var a := TAU * i / 5.0
+			g.soft(Vector3(at.call(8.3 + cos(a) * 0.32), 2.78, -1.1 + sin(a) * 0.32), 0.2, amber, 0.55)
+		g.wash(Vector3(at.call(8.2), 3.1, ZB + 0.3), 1.5, amber, 0.20)
+		g.pool(Vector3(at.call(8.3), 0.022, 0.0), 1.4, -1.2, 0.2, amber, 0.18)
+		g.soft(Vector3(at.call(2.86), 0.84, -2.28), 0.34, amber, 0.8)
+		g.wash(Vector3(at.call(2.9), 1.1, ZB + 0.25), 1.1, amber, 0.28)
+		g.soft(Vector3(at.call(5.32), 1.08, -2.2), 0.3, amber, 0.95)
+		g.wash(Vector3(at.call(5.5), 1.25, ZB + 0.25), 1.2, amber, 0.26)
+	add_child(g.mesh())
+
+
 func _lights() -> void:
+	_night_glow()
 	for side in [0.0, 1.0]:
 		var m := func(x: float) -> float:
 			return x if side == 0.0 else W - x
 		_add_lamp(Vector3(m.call(2.6), 1.6, -1.7), Color(1.0, 0.82, 0.56), 3.4, 1.2, 0.2)
-		_add_lamp(Vector3(m.call(5.4), 1.4, -1.6), Color(1.0, 0.86, 0.6), 2.8, 1.1, 0.2)
-		_flood(Vector3(m.call(7.9), 2.75, 0.1), Color(1.0, 0.87, 0.64), 6.4, 1.4, 0.3)
+		_add_lamp(Vector3(m.call(5.4), 1.4, -1.6), Color(1.0, 0.76, 0.48), 3.2, 1.5, 0.2)
+		_flood(Vector3(m.call(7.9), 2.75, 0.1), Color(1.0, 0.84, 0.60), 6.4, 1.2, 0.3)
 		_add_lamp(Vector3(m.call(10.9), 2.4, -1.0), Color(1.0, 0.86, 0.62), 3.4, 1.2, 0.2)
 	for x in [28.2, 32.0]:
 		_flood(Vector3(x, 3.2, 0.3), Color(1.0, 0.84, 0.58), 6.7, 1.4)

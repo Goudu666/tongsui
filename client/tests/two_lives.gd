@@ -46,11 +46,15 @@ var _busy_fault := false
 var _resumed := false
 var _still := false
 var _done := false
+var _duo_at := 0.0
 var _tap_at := 0.0
 var _taps := 0
 var _shot_n := 0
 var _again := false
 var _voted := false
+var _sealed_step := ""
+var _sealed_shot := ""
+var _sealed_at := 0.0
 var _lobby_at := -99.0
 
 
@@ -129,6 +133,7 @@ func _hook() -> void:
 	m.net.event_started.connect(func(d: Dictionary): _say("event", {"id": str(d.event.eventId), "roles": d.event.roles, "ek": str(d.event.kind)}))
 	m.net.failed.connect(func(t: String): _say("failed", {"text": t}))
 	m.net.connection_changed.connect(func(on: bool): _say("conn", {"on": on}))
+	m.net.sealed_state.connect(_on_sealed)
 	m.net.presence.connect(func(d: Dictionary): _say("presence", {"online": d.online}))
 
 
@@ -175,6 +180,10 @@ func _bare(e: Dictionary) -> Dictionary:
 			out[key] = e[key]
 	if e.get("tandem") is Dictionary:
 		out["tandem"] = e.tandem.get("out")
+	if e.get("sealed") is Dictionary:
+		out["sealed"] = e.sealed
+	if e.get("duo") is Dictionary:
+		out["duo"] = [e.duo.get("scene"), e.duo.get("out"), e.duo.get("keep")]
 	for key in ["wish", "promise", "habit", "skill", "home"]:
 		if e.get(key) is Dictionary:
 			out[key] = str(e[key].get("id", e[key].get("name", ""))) + str(e[key].get("role", ""))
@@ -206,6 +215,8 @@ func _where_am_i(btns: Array) -> String:
 		return "wait_page_" + str(m._page_id) if btns.is_empty() else "page"
 	if m.world == null:
 		return "none"
+	if m.sealed.mode != "":
+		return "sealed"
 	if m.fx.is_busy():
 		return "card"
 	if m.after.on:
@@ -213,6 +224,8 @@ func _where_am_i(btns: Array) -> String:
 	if m.modal.visible:
 		if m.tandem.is_open():
 			return "tandem"
+		if m.duo.is_open():
+			return "duo"
 		if btns.is_empty():
 			return "wait_choice" if m.modal.has_meta("waiting_event") else "wait_modal"
 		return "modal"
@@ -287,6 +300,10 @@ func _process(delta: float) -> void:
 	_hook()
 	if m.tandem.is_open() and not _busy_fault:
 		_do_tandem()
+	if m.sealed.mode != "" and not _busy_fault:
+		_do_sealed()
+	if m.duo.is_open() and not _busy_fault:
+		_do_duo()
 	_tick += delta
 	if _tick < LOOK:
 		return
@@ -314,7 +331,7 @@ func _process(delta: float) -> void:
 		_say("stuck", {"state": _state, "text": _modal_text() if m.modal.visible else "", "world": JSON.stringify(m.last_world.get("event")), "ready": m.last_world.get("ready")})
 		_finish(false, "卡死：%s 停了 %d 秒 %s" % [_state, int(STUCK), _modal_text() if m.modal.visible else ""])
 		return
-	if _busy_fault:
+	if _busy_fault or m.sealed.mode != "":
 		return
 	if m.fx.is_busy():
 		if m.fx.has_method("dismiss"):
@@ -344,10 +361,13 @@ func _do_page(btns: Array) -> void:
 	if _now() - float(_pressed.at) < maxf(think, 0.5):
 		return
 	if page == "roll" and is_instance_valid(m.roll.birth) and not m.roll.birth.is_queued_for_deletion():
-		var tap := InputEventMouseButton.new()  # 投胎的头一屏盖在外头，点一下过去
+		var tap := InputEventMouseButton.new()  # 投胎的头一屏盖在外头，按住推门，推开了点一下过去
 		tap.button_index = MOUSE_BUTTON_LEFT
 		tap.pressed = true
 		m.roll.birth._gui_input(tap)
+		if m.roll.birth.phase != "push":  # 推着门就按住不放，看着、摆着的时候一下一下点
+			tap.pressed = false
+			m.roll.birth._gui_input(tap)
 		return
 	match page:
 		"title":
@@ -416,7 +436,7 @@ func _once(key: String, f: Callable) -> void:
 
 
 func _do_card(btns: Array) -> void:
-	if m.tandem.is_open():
+	if m.tandem.is_open() or m.duo.is_open():
 		return
 	var text := _modal_text()
 	if text != _card_sig:
@@ -430,6 +450,47 @@ func _do_card(btns: Array) -> void:
 	var b: Button = btns[rng.randi_range(0, btns.size() - 1)]
 	_card_sig = ""
 	_press(b)
+
+
+## 封着的纸：只记到哪一步。还没拆的那张要是带了字，就是漏了
+func _on_sealed(d: Dictionary) -> void:
+	for c in d.list:
+		if str(c.st) != "read" and c.has("text"):
+			_say("leak", {"text": "封着的字漏出来了：%s" % str(c)})
+	_say("sealed", {"list": d.list, "pen": d.pen})
+
+
+## 写一行（自己编一句，看得出是谁哪天写的），封上；老了拆开，抹掉墨，看完收好
+func _do_sealed() -> void:
+	var ui: Node = m.sealed
+	var key := "%s_%s" % [ui.mode, ui.kind]
+	if _sealed_step != key:
+		_sealed_step = key
+		_sealed_at = _now()
+		_shot("sealed_" + key)
+		return
+	if ui._moving or _now() - _sealed_at < maxf(think, 0.5):
+		return
+	match str(ui.mode):
+		"write":
+			if not ui._sent:
+				ui._edit.text = "%s第%d天写的" % [bot, _turn]
+				ui._on_typed(ui._edit.text)
+				_press(ui._go)
+		"sealed":
+			_press(ui._go)
+		"read":
+			if not ui._touched:
+				ui._unfold()
+			elif ui._opened and ui._go != null:
+				if _now() - _sealed_at > think + 12.0 and _sealed_shot != key:
+					_sealed_shot = key
+					_shot("sealed_both_" + ui.kind)
+				if _now() - _sealed_at > think + 14.0:
+					_press(ui._go)
+			elif ui.kind == "note":
+				var at: Vector2 = ui._mine.position + Vector2(60.0 + fmod(_now() * 900.0, 900.0), 276.0)
+				ui._rub(at, at + Vector2(40, 0))
 
 
 func _do_tandem() -> void:
@@ -446,6 +507,34 @@ func _do_tandem() -> void:
 			m.tandem._on_grip(0 if bot == "qing" else 1)
 	else:
 		m.tandem._on_tap()
+
+
+## 双人戏：点掉开场那张纸，轮到画就画两笔，轮到猜就挨个猜（真的走台子上的手指头）
+func _do_duo() -> void:
+	var st = m.duo.stage
+	if _now() - _duo_at < maxf(0.6, think * 0.5):
+		return
+	_duo_at = _now()
+	if not st.opened:
+		st.skip_intro()
+		return
+	if not st.both_ready() or st.ending != "":
+		return
+	var at := Vector2.INF
+	if st.phase == "pick" and st._mine():
+		at = st._pick_rect(rng.randi_range(0, 2)).get_center()
+	elif st.phase == "draw" and not st._mine():
+		for i in st.tiles.size():
+			if not st.wrong.has(i) and at == Vector2.INF:
+				at = st._tile_rect(i).get_center()
+	elif st.phase == "draw" and st.look == 0:
+		var r: Rect2 = st._page()
+		at = r.position + r.size * Vector2(rng.randf_range(0.2, 0.8), rng.randf_range(0.2, 0.8))
+	if at == Vector2.INF:
+		return
+	st._press(at)
+	st._drag(at + Vector2(40, 30))
+	st._release(at + Vector2(40, 30))
 
 
 ## 走到河畔里的一段：去碰今天的事、去上学上班、就近做点什么、就这么过

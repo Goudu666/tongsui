@@ -326,7 +326,7 @@ const wageOf = (p, age) => G("worldWage")(C, p, G("lifeTrack")(C, p, age).duty, 
   const tmp = mkdtempSync(join(tmpdir(), "tongsui-career-"));
   try {
     mkdirSync(join(tmp, "tools"));
-    cpSync(join(repo, "tools", "build-content.mjs"), join(tmp, "tools", "build-content.mjs"));
+    for (const f of ["build-content.mjs", "duo-content.mjs"]) cpSync(join(repo, "tools", f), join(tmp, "tools", f));
     cpSync(join(repo, "content"), join(tmp, "content"), { recursive: true });
     mkdirSync(join(tmp, "client", "data"), { recursive: true });
     mkdirSync(join(tmp, "client", "art", "street"), { recursive: true });

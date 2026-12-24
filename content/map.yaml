@@ -170,6 +170,140 @@ actions:
     needs: { mood: 10, energy: 4 }
     together: { needs: { mood: 8 }, bond: { close: 2 }, text: 出来的时候头发还冒着热气，两个人一人一瓶汽水，坐在厂门口晾着。 }
 
+  # ---- 头等人家才有的（docs/BIRTH.md 第十节）：单纯享福，样样带得上 TA（bring），花的是你家的。家里不管了、败了就没有 ----
+  - id: vl_ride
+    label: 坐自家的车兜一圈
+    minutes: 60
+    bring: true
+    requires: { minAge: 5, flags: [born_villa], notFlags: [fam_cut, fam_fallen] }
+    needs: { mood: 16, energy: 2 }
+    together: { needs: { mood: 8 }, bond: { close: 1 }, text: 两扇车窗都摇下来，两只手伸出去兜风。司机没吭声，又多绕了一圈。 }
+  - id: vl_hide
+    label: 满楼捉迷藏
+    minutes: 60
+    bring: true
+    requires: { minAge: 5, maxAge: 12, flags: [born_villa], notFlags: [fam_cut, fam_fallen] }
+    needs: { mood: 18, energy: -6 }
+    stats: { body: 0.1 }
+    together: { needs: { mood: 8 }, bond: { close: 1 }, text: 三层楼，十一间屋，数到一百才许找。TA 藏在钢琴底下，笑出了声。 }
+  - id: vl_sweets
+    label: 打开那一柜子糖
+    menu: true
+    minutes: 45
+    bring: true
+    requires: { minAge: 5, maxAge: 14, flags: [born_villa], notFlags: [fam_cut, fam_fallen] }
+    needs: { mood: 16, hunger: 8 }
+    together: { needs: { mood: 8 }, bond: { close: 1 }, text: 玻璃纸拆了一地。一人捏一张对着灯看，屋子一会儿是红的，一会儿是绿的。 }
+  - id: vl_morning
+    label: 让厨房摆一桌早点
+    menu: true
+    quick: true
+    minutes: 20
+    requires: { minAge: 5, hours: [390, 600], flags: [born_villa], notFlags: [fam_cut, fam_fallen] }
+    needs: { mood: 8, hunger: 45 }
+  - id: vl_film
+    label: 包一场电影
+    menu: true
+    minutes: 100
+    money: -10
+    bring: true
+    requires: { minAge: 8, flags: [born_villa], notFlags: [fam_cut, fam_fallen] }
+    needs: { mood: 20 }
+    together: { needs: { mood: 8 }, bond: { close: 1, sync: 1 }, text: 放映员问从哪儿放起。三百个座位就坐了两个人，还是挨着坐的。 }
+  - id: vl_night
+    label: 包下关了门的游乐场
+    menu: true
+    minutes: 90
+    money: -12
+    bring: true
+    requires: { minAge: 6, hours: [1080, 1290], flags: [born_villa], notFlags: [fam_cut, fam_fallen] }
+    needs: { mood: 22 }
+    together: { needs: { mood: 8 }, bond: { close: 1, sync: 1 }, text: 整座游乐场的灯都给你俩开着。轮子停在最高的地方，没人催着下来。 }
+  - id: vl_elephant
+    label: 跟着饲养员进象房
+    menu: true
+    minutes: 60
+    money: -5
+    bring: true
+    requires: { minAge: 5, maxAge: 17, flags: [born_villa], notFlags: [fam_cut, fam_fallen] }
+    needs: { mood: 18 }
+    together: { needs: { mood: 8 }, bond: { close: 1 }, text: 大象的鼻子先闻了闻你，又闻了闻 TA，把两根香蕉都卷走了。 }
+  - id: vl_outfit
+    label: 一人做一身新的
+    menu: true
+    minutes: 60
+    money: -12
+    bring: true
+    requires: { minAge: 13, flags: [born_villa], notFlags: [fam_cut, fam_fallen] }
+    needs: { mood: 14 }
+    stats: { charm: 0.3 }
+    together: { needs: { mood: 8 }, bond: { close: 1 }, text: 两个人从试衣间里一块儿出来，对着同一面镜子。售货员说，这两身像是一套。 }
+  - id: vl_treat
+    label: 请一屋子人吃饭
+    menu: true
+    minutes: 90
+    money: -15
+    bring: true
+    requires: { minAge: 15, hours: [660, 1260], flags: [born_villa], notFlags: [fam_cut, fam_fallen] }
+    needs: { mood: 16, hunger: 40 }
+    stats: { charm: 0.3 }
+    together: { needs: { mood: 8 }, bond: { close: 1 }, text: 一屋子人都站起来举杯。你把头一杯递给了 TA。 }
+  - id: vl_dance
+    label: 在花园里开舞会
+    minutes: 90
+    money: -6
+    bring: true
+    requires: { minAge: 15, hours: [1080, 1350], flags: [born_villa], notFlags: [fam_cut, fam_fallen] }
+    needs: { mood: 20, energy: -4 }
+    stats: { charm: 0.3 }
+    together: { needs: { mood: 8 }, bond: { close: 1, sync: 1 }, text: 挂了一院子的灯。放到最后一张唱片，就剩你俩还没走。 }
+  - id: vl_sparks
+    label: 在花园里放烟花
+    menu: true
+    minutes: 60
+    money: -8
+    bring: true
+    requires: { minAge: 8, hours: [1080, 1350], flags: [born_villa], notFlags: [fam_cut, fam_fallen] }
+    needs: { mood: 20 }
+    together: { needs: { mood: 8 }, bond: { close: 1, sync: 1 }, text: 最大的那个留到最后。两只手捏着一根香，一块儿去点。 }
+  - id: vl_drive
+    label: 自己开车出城转转
+    menu: true
+    minutes: 120
+    money: -3
+    bring: true
+    requires: { minAge: 20, flags: [born_villa], notFlags: [fam_cut, fam_fallen] }
+    needs: { mood: 20, energy: -4 }
+    together: { needs: { mood: 8 }, bond: { close: 1, sync: 1 }, text: 出了城，路上一辆车也没有。TA 把收音机拧到最响，两个人一路唱到加油站。 }
+
+  # ---- 穷人家孩子的招（docs/BIRTH.md 第十节）：不花钱，也都带得上 TA ----
+  - id: pr_sneak
+    label: 从侧门溜进去看后半场
+    menu: true
+    minutes: 50
+    bring: true
+    requires: { minAge: 7, maxAge: 21, flags: [fam_poor] }
+    needs: { mood: 14, energy: -2 }
+    together: { needs: { mood: 8 }, bond: { close: 1, sync: 1 }, text: 前半场演了什么，出来以后一人编了一个。编得都比真的热闹。 }
+  - id: pr_scrap
+    label: 在旧货堆里捡漏
+    menu: true
+    minutes: 60
+    money: 2
+    bring: true
+    requires: { minAge: 7, flags: [fam_poor] }
+    needs: { mood: 10, energy: -6 }
+    stats: { mind: 0.15 }
+    together: { needs: { mood: 8 }, bond: { close: 1 }, text: 翻出一台不响的收音机。一个拆，一个记螺丝，天黑的时候它自己唱起来了。 }
+  - id: pr_feast
+    label: 一家端一个菜，凑一桌
+    menu: true
+    minutes: 60
+    bring: true
+    requires: { minAge: 5, hours: [1020, 1290], flags: [fam_poor] }
+    needs: { mood: 14, hunger: 35 }
+    together: { needs: { mood: 8 }, bond: { close: 1 }, text: 凑出来十一个菜。板凳不够，你俩坐一条，谁站起来另一个就得扶住。 }
+
   # ---- 魅力 ----
   - id: chat
     label: 跟街坊聊会儿

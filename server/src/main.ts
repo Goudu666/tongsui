@@ -81,12 +81,15 @@ var OP = {
   TANDEM: 32, // c→s { grip: 0 | 1 | null } 攥住一头 / 松手，或 { tap: true, t } 点一下（t 是安装包估的房间时刻，秒）  s→c { role, grip } | { role, tap, round } | { miss, round } | { bump, grip } 马上转给两边（tandem.ts）
   EMOTE: 33, // c→s { kind }，s→c { role, kind, map, x, tick } 街上打招呼（room.ts 的 emoteSend）
   PROMISE: 34, // c→s { id } 伸手拉钩（promise.ts）：id 是伸哪一个，null 是把手收回去。拉上了走 LOG；摆着的钩和各伸了哪个在 WORLD 的 promise 里。旧服务器的 WORLD 没有这一栏，安装包就不发
+  SEALED: 38, // c→s { k, text } 写上封死 | { k, n, read: true } 拆对方那张 | { hold: 有纸摊在眼前没有 }；s→c { list, pen } 几张纸各到哪一步、谁正对着纸（sealed.ts）。没有抬协议：快照里带 life.sealed 的服务器才认，旧安装包收到不认识的消息号不理
   HABIT: 35, // c→s { id } 挑一个习惯（habit.ts）：WORLD 的 habits[role].offer 摆着的时候才收。挑好了走 LOG（kind "habit"）。没有抬协议：旧服务器的 WORLD 没有这一栏，安装包就不发
   PHOTO: 36, // c→s { ask: 姿势 } 叫 TA 一起拍、换姿势 | { yes } 点头 / 摇头、不拍了 | { film } 按了快门，底片给对门  s→c { by, film } 照着洗一张（photo.ts）。叫没叫、应没应在 WORLD 的 photo 里；旧服务器没有这一栏，安装包就不发
   FOCUS: 40, // c→s { id } 定心思 | { on } 日子自己过 / 自己来 | { mine } 这一段归我 / 接着照过 | { join: true } 岔口上点了过去 | { hold } 正看着一张卡，先别走（focus.ts、room.ts 的 roomFocus）。都在 WORLD 的 focus 里；旧服务器没有这一栏，安装包就不发
+  DUO: 39, // 双人戏（duo.ts）。c→s { hi: true } 台子摆好了，回一整份；其余一场一个样（传纸条：{ pick } | { ink, n } | { up } | { guess } | { tell }）。s→c { full } 换幕时的整份 | { over, keep } 演完了 | 对方的每一下。没有抬协议：事件里带着 duo 的服务器才认，说过 hi 的安装包才收
+  GATE: 41, // c→s { on } 投胎「推门」（ui/birth_page.gd）：我按着门 / 松手了；s→c { role, on } 只转给另一个人。不进存档，推多久都不改家境。没有抬协议：旧服务器的 home 没有 gate，安装包就不发
 };
 /** c→s 的消息号：只有这些会被处理，其余的回一个 ERROR */
-var CLIENT_OPS = [OP.ROLL, OP.MOVE, OP.ACT, OP.CHOOSE, OP.PING, OP.PASS, OP.CANCEL, OP.EXIT, OP.ECHO, OP.AGAIN, OP.TANDEM, OP.EMOTE, OP.PROMISE, OP.HABIT, OP.PHOTO, OP.FOCUS];
+var CLIENT_OPS = [OP.ROLL, OP.MOVE, OP.ACT, OP.CHOOSE, OP.PING, OP.PASS, OP.CANCEL, OP.EXIT, OP.ECHO, OP.AGAIN, OP.TANDEM, OP.EMOTE, OP.PROMISE, OP.HABIT, OP.PHOTO, OP.SEALED, OP.FOCUS, OP.DUO, OP.GATE];
 
 interface LifelineRecord {
   id: string;
@@ -138,6 +141,10 @@ interface LifelineMatch {
   protocols: { [R in Role]?: number };
   /** 电脑陪着的座位（一个人过、调试自动驾驶）：这一跳要想的事。连接状态，不进存档；房间重拉 TA 从头想 */
   pals?: { [R in Role]?: PalState };
+  /** 谁正对着一张纸（写字、拆信），从哪一跳起。日子停着等他，最多 SEALED_HOLD 秒。连接状态，不进存档 */
+  pen?: { [R in Role]?: number };
+  /** 上一回发出去的 SEALED，变了才再发 */
+  sealedSent?: string;
   /** 调试快进（TONGSUI_DEBUG + TONGSUI_SPEED）：日子过得快几倍。1 = 正常 */
   speed?: number;
 }

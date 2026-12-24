@@ -41,7 +41,7 @@ function waitRuns(s: LifeState, here: { [R in Role]: boolean }, goneMs: number):
  */
 function waitEvent(s: LifeState, c: Content, here: { [R in Role]: boolean }, seen: { [R in Role]?: boolean }, unhurried: Role | null): EventHold | null {
   var pe = s.world && s.world.event;
-  if (!pe || tandemIs(c, pe)) return null;
+  if (!pe || tandemIs(c, pe) || duoOn(c, pe)) return null;
   var missing = pe.roles.filter(function (r) { return !pe!.choices[r]; });
   if (missing.length === 0) return null;
   var gate = pe.kind === "milestone";

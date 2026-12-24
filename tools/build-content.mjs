@@ -4,6 +4,7 @@
 //   server/src/content.generated.ts  服务端结算（Nakama JS 运行时不方便读文件，直接内联）
 // 另有 after/*.yaml：自己那件事选了以后的下文，挂到选项的 after 上（docs/AFTER.md）；
 // duet.yaml：两个人之间一抛一接的内容（搭上了 / 回话），挂到事件的 catches 和 content.duet 上；
+// duo.yaml：双人戏（一辈子各演一回、四只手都得动的几场），折成默契事件或挂到主线上（tools/duo-content.mjs）；
 // letters.yaml：分在两张图上的两个人写的信（content.letters，规则在 server/src/post.ts）
 // 包含：events/*.yaml 剧情事件、families.yaml 家庭、talents.yaml 天赋、map.yaml 地图与行动、endings.yaml 结局
 // 传承（server/src/legacy.ts）：heirlooms.yaml 老物件、remembered.yaml 街坊记住的事、events/legacy.yaml 隔世的事
@@ -17,6 +18,7 @@ import { createHash } from "node:crypto";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
+import { buildDuo } from "./duo-content.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dir = join(root, "content", "events");
@@ -679,7 +681,13 @@ const drama = { recall: {}, list: {} };
 const load = (f) => parse(readFileSync(join(root, "content", f), "utf8"));
 // 五等人家（birth.yaml，docs/BIRTH.md）：生在几等、住哪张图，投胎那一刻定
 const birth = load("birth.yaml");
-checkKeys("birth.yaml", birth, ["tiers", "later"]);
+checkKeys("birth.yaml", birth, ["tiers", "later", "lift"]);
+for (const [k, l] of Object.entries(birth.lift ?? {})) {
+  if (!["car", "lane"].includes(k)) errors.push(`birth.lift.${k}: 只有 car / lane`);
+  checkKeys(`birth.lift.${k}`, l, ["label", "flags", "notFlags", "minAge", "to", "stops"]);
+  if (!l.label || l.label.length > 4) errors.push(`birth.lift.${k}.label: 必填，不过 4 个字`);
+  for (const f of [...(l.flags ?? []), ...(l.notFlags ?? [])]) consumed.push([`birth.lift.${k}`, f]);
+}
 checkKeys("birth.later", birth.later, ["minAge", "assets", "lines"]);
 const LATER_LINES = ["far_up", "up", "same", "down", "far_down"];
 checkKeys("birth.later.lines", birth.later.lines, LATER_LINES);
@@ -689,13 +697,15 @@ for (const k of LATER_LINES) {
 }
 (birth.tiers ?? []).forEach((t, i) => {
   const at = `birth.tiers#${t.tier}`;
-  checkKeys(at, t, ["tier", "rank", "name", "home", "place", "line", "weight", "worth", "wake", "allowance"]);
+  checkKeys(at, t, ["tier", "rank", "name", "home", "place", "line", "shots", "perks", "weight", "worth", "wake", "allowance"]);
   if (!(i === 0 ? t.worth === 0 : t.worth > birth.tiers[i - 1].worth)) errors.push(`${at}.worth: 第一等写 0，往上一等比一等高`);
   checkKeys(`${at}.allowance`, t.allowance, STAGES);
   checkDeltas(`${at}.wake`, t.wake, NEED_KEYS);
   if (t.tier !== i) errors.push(`${at}: tier 从 0 往上一个挨一个写（这儿该是 ${i}）`);
   if (!(t.weight > 0)) errors.push(`${at}.weight: 要是正数`);
   for (const [k, n] of [["rank", 2], ["name", 4], ["place", 8], ["line", 24]]) if (!t[k] || t[k].length > n) errors.push(`${at}.${k}: 必填，不过 ${n} 个字`);
+  if ((t.shots ?? []).length !== 3 || t.shots.some((x) => typeof x !== "string" || x.length > 16)) errors.push(`${at}.shots: 推开门看见的三眼，三句，每句不过 16 个字`);
+  if ((t.perks ?? []).length !== 3 || t.perks.some((x) => !x.name || x.name.length > 4 || !x.text || x.text.length > 18)) errors.push(`${at}.perks: 这家的三样招，name 不过 4 个字，text 不过 18 个字`);
   produced.add(`tier${t.tier}`); // server/src/birth.ts → birthMark
   produced.add(`born_${t.home}`);
 });
@@ -1252,6 +1262,10 @@ for (let i = 0; i < exits.length; i++) {
       errors.push(`maps/${a.scene}.yaml: 出口 ${a.id} 和 ${b.id} 只隔 ${Math.abs(a.at[0] - b.at[0])}，至少要 ${EXIT_GAP}（两个都够得着）`);
   }
 }
+for (const [k, l] of Object.entries(birth.lift ?? {})) {
+  for (const id of l.to ?? []) if (!exits.some((e) => e.to === id)) errors.push(`birth.lift.${k}.to: 没有一个出口通到 "${id}"`);
+  for (const [id, x] of Object.entries(l.stops ?? {})) if (!(l.to ?? []).includes(id) || !isNum(x)) errors.push(`birth.lift.${k}.stops.${id}: 要是 to 里有的图，配一个横坐标`);
+}
 for (const t of birth.tiers) {
   const sc = sceneById.get(t.home);
   if (!sc) { console.warn(`! birth.tiers#${t.tier}：还没有 ${t.home} 这张图，投到这一等的先住老楼`); continue; }
@@ -1787,6 +1801,52 @@ const habits = { tiers: habitsRaw.tiers ?? [], years: habitsRaw.years ?? [], cap
   }
 }
 
+// ---------- 封着的一行字（sealed.yaml，规则在 server/src/sealed.ts，说明见 docs/SEALED.md） ----------
+const sealedRaw = load("sealed.yaml") ?? {};
+checkKeys("sealed.yaml", sealedRaw, ["max", "mood", "moodAlone", "close", "past", "pastStay", "pastBoost", "kinds"]);
+const sealed = { max: sealedRaw.max, mood: sealedRaw.mood, moodAlone: sealedRaw.moodAlone, close: sealedRaw.close, past: sealedRaw.past ?? [], pastStay: sealedRaw.pastStay ?? [], pastBoost: sealedRaw.pastBoost, kinds: {} };
+{
+  const S = "sealed.yaml";
+  if (!(Number.isInteger(sealed.max) && sealed.max >= 10 && sealed.max <= 20)) errors.push(`${S}.max: 一行最多几个字（10 ~ 20：信纸上画的是两排田字格，一排十个）`);
+  for (const [k, hi] of [["mood", 20], ["moodAlone", 20], ["close", 5]]) if (!(isNum(sealed[k]) && sealed[k] >= 0 && sealed[k] <= hi)) errors.push(`${S}.${k}: 0 ~ ${hi}`);
+  if (!(isNum(sealed.pastBoost) && sealed.pastBoost >= 1 && sealed.pastBoost <= 50)) errors.push(`${S}.pastBoost: 权重乘几（1 ~ 50）`);
+  for (const id of sealed.past) {
+    const ev = events.find((e) => e.id === id);
+    if (!ev || ev.kind !== "mirror") errors.push(`${S}.past: "${id}" 要是一件两个人的事`);
+    else for (const o of sealed.pastStay) if (!ev.options.some((x) => x.id === o)) errors.push(`${S}.pastStay: ${id} 没有选项 "${o}"`);
+  }
+  for (const k of ["box", "note"]) if (!sealedRaw.kinds?.[k]) errors.push(`${S}.kinds: 少了 ${k}（客户端给这两种各画了一张纸）`);
+  for (const [k, r] of Object.entries(sealedRaw.kinds ?? {})) {
+    const at = `${S}.kinds.${k}`;
+    checkKeys(at, r, ["flag", "wrote", "from", "until", "dig", "stay", "memory", "mine", "pal"]);
+    checkKeys(`${at}.dig`, r.dig ?? {}, ["chapter", "beat", "events"]);
+    if (!produced.has(r.flag)) errors.push(`${at}.flag: 没有任何事会打上 "${r.flag}"，这张纸永远摆不出来`);
+    if (!/^p_sl_/.test(r.wrote ?? "")) errors.push(`${at}.wrote: 写了字的人身上的标记，p_sl_ 开头`);
+    produced.add(r.wrote); // 规则打的（sealed.ts 的 sealedWrite），内容里可以读
+    if (!(Number.isInteger(r.from) && Number.isInteger(r.until) && r.from < r.until)) errors.push(`${at}: from、until 是岁数，from 在前`);
+    const dig = story.events.filter((e) => e.chapter === r.dig?.chapter && e.beat === r.dig?.beat).map((e) => e.id);
+    if (!dig.length) errors.push(`${at}.dig: 主线没有第 ${r.dig?.chapter} 章第 ${r.dig?.beat} 件`);
+    for (const p of r.dig?.events ?? []) for (const e of [...story.events, ...events]) if (e.id.startsWith(p) && !dig.includes(e.id)) dig.push(e.id);
+    for (const o of r.stay ?? []) if (!story.events.some((e) => dig.includes(e.id) && e.options.some((x) => x.id === o))) errors.push(`${at}.stay: 拆信的那几件里没有选项 "${o}"`);
+    const line = (w, t) => {
+      if (typeof t !== "string" || !t.trim()) return errors.push(`${w}: 要是一句话`);
+      if ([...t].length > sealed.max) errors.push(`${w}: ${[...t].length} 字，超过 ${sealed.max} 字（${t}）`);
+      if (/[他她]/.test(t)) errors.push(`${w}: 不写他 / 她（${t}）`);
+    };
+    if ((r.mine ?? []).length < 6 || r.mine.length % 3) errors.push(`${at}.mine: 现成的句子至少六句，三句一摆，个数是三的倍数`);
+    (r.mine ?? []).forEach((t, i) => line(`${at}.mine[${i}]`, t));
+    if ((r.pal ?? []).filter((x) => !(x.flags ?? []).length).length < 3) errors.push(`${at}.pal: 不挑人家的至少三句`);
+    const pals = (r.pal ?? []).map((x, i) => {
+      checkKeys(`${at}.pal[${i}]`, x, ["text", "flags"]);
+      line(`${at}.pal[${i}]`, x.text);
+      for (const f of x.flags ?? []) consumed.push([`${at}.pal[${i}]`, f]);
+      return { text: x.text, flags: x.flags ?? [] };
+    });
+    if ([...(r.memory ?? "")].length < 2 || [...r.memory].length > 8) errors.push(`${at}.memory: 2 ~ 8 字`);
+    sealed.kinds[k] = { flag: r.flag, wrote: r.wrote, from: r.from, until: r.until, dig, stay: r.stay ?? [], memory: r.memory, mine: r.mine ?? [], pal: pals };
+  }
+}
+
 // ---------- 心思（focus.yaml，规则在 server/src/focus.ts，说明见 docs/FOCUS.md） ----------
 const FOCUS_KINDS = ["stat", "earn", "craft", "kid", "you", "free"];
 const FOCUS_MARKS = ["mind", "body", "charm", "luck", "mood", "energy", "money", "close", "skill", "kid"];
@@ -2071,6 +2131,9 @@ const street = load("street.yaml");
   }
 }
 
+// ---------- 双人戏（duo.yaml）：一辈子各演一回的几场（tools/duo-content.mjs） ----------
+const duo = buildDuo(load("duo.yaml"), events, story.events, { errors, checkKeys, checkRequires, checkDeltas, checkPairFlags, REQ_KEYS, SELF_KEYS, BOND_KEYS, STAGES });
+
 if (errors.length) {
   console.error(`内容校验失败（${errors.length} 处）：\n  - ` + errors.join("\n  - "));
   process.exit(1);
@@ -2132,7 +2195,7 @@ const pal = {
 
 // 内容版本 = 内容本身的指纹。服务器在 lifeline_open 里报出它的版本，客户端发现和自己带的不一样，
 // 就用 content_get 把服务器这份下载下来用（改剧情只需要更新服务器，不用两台手机重装 APK）。
-const body = { drama, events, families, talents, map, tracks, endings, rules, checks, duet, letters, heirlooms, remembered, legacy: { traces: legacyTraces, marks: legacyMarks }, atlas, story, eras, home, circle, skills: { many: skills.many, list: skills.list.map(({ lines, ...k }) => k) }, wishes, promises, habits, focus, shifts, pal, birth, secrets };
+const body = { drama, events, families, talents, map, tracks, endings, rules, checks, duet, duo, letters, heirlooms, remembered, legacy: { traces: legacyTraces, marks: legacyMarks }, atlas, story, eras, home, circle, skills: { many: skills.many, list: skills.list.map(({ lines, ...k }) => k) }, wishes, promises, habits, sealed, focus, shifts, pal, birth, secrets };
 const version = createHash("sha256").update(JSON.stringify(body)).digest("hex").slice(0, 12);
 const content = { version, ...body };
 const json = JSON.stringify(content, null, 1);

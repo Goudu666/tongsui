@@ -104,6 +104,10 @@ const ACTION_LOOP := {
 	"side_books": "write", "side_translate": "write", "side_typing": "type", "side_overhaul": "fix", "side_feast": "cook",
 	"learn_brush": "brush", "learn_music": "piano", "learn_music_tea": "sing", "learn_abacus": "write", "learn_run": "exercise",
 	"side_couplets": "brush", "side_music": "sing",
+	# 头等人家才有的享福事、穷人家孩子的招（docs/BIRTH.md 第十节）
+	"vl_ride": "gaze", "vl_hide": "hop", "vl_sweets": "eat", "vl_morning": "eat", "vl_film": "gaze", "vl_night": "gaze",
+	"vl_elephant": "eat", "vl_outfit": "gaze", "vl_treat": "eat", "vl_dance": "exercise", "vl_sparks": "gaze", "vl_drive": "type",
+	"pr_sneak": "gaze", "pr_scrap": "fix", "pr_feast": "eat",
 }
 ## 上学 / 上班（duty）按在哪个点上：坐办公桌敲电脑、修车铺修车、早点铺出摊…（没写的就招手进门）
 const DUTY_LOOP := {

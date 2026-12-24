@@ -2230,12 +2230,12 @@ var CONTENT_EVENTS_1: Content["events"] = [
   "kind": "solo",
   "stage": "childhood",
   "seasons": [],
-  "weight": 6,
+  "weight": 2,
   "where": null,
   "when": null,
   "hint": null,
   "requires": {
-   "minAge": 5,
+   "minAge": 9,
    "maxAge": 11,
    "flags": [
     "born_villa"
@@ -2304,12 +2304,12 @@ var CONTENT_EVENTS_1: Content["events"] = [
   "kind": "solo",
   "stage": "childhood",
   "seasons": [],
-  "weight": 6,
+  "weight": 2,
   "where": null,
   "when": null,
   "hint": null,
   "requires": {
-   "minAge": 6,
+   "minAge": 9,
    "maxAge": 11,
    "flags": [
     "born_villa"
@@ -2377,12 +2377,12 @@ var CONTENT_EVENTS_1: Content["events"] = [
   "kind": "solo",
   "stage": "childhood",
   "seasons": [],
-  "weight": 5,
+  "weight": 2,
   "where": null,
   "when": null,
   "hint": null,
   "requires": {
-   "minAge": 6,
+   "minAge": 9,
    "maxAge": 11,
    "flags": [
     "born_villa"
@@ -2454,12 +2454,12 @@ var CONTENT_EVENTS_1: Content["events"] = [
    "summer",
    "autumn"
   ],
-  "weight": 5,
+  "weight": 2,
   "where": null,
   "when": null,
   "hint": null,
   "requires": {
-   "minAge": 5,
+   "minAge": 9,
    "maxAge": 11,
    "flags": [
     "born_villa"
@@ -76702,6 +76702,1151 @@ var CONTENT_EVENTS_3: Content["events"] = [
   ]
  },
  {
+  "id": "rj_vl_zoo",
+  "kind": "mirror",
+  "stage": "childhood",
+  "seasons": [],
+  "weight": 18,
+  "where": "elephant_yard",
+  "when": [
+   900,
+   1290
+  ],
+  "hint": "关门铃响过了，看门的还在招手。",
+  "requires": {
+   "minAge": 6,
+   "maxAge": 11,
+   "flags": [
+    "p_apart",
+    "born_villa"
+   ],
+   "notFlags": [
+    "fam_cut"
+   ]
+  },
+  "title": "关了门以后",
+  "text": "动物园的铃响过了，人都往外走。大铁门留了条缝，看门的冲你俩招手：「打过招呼了，里头就你们两个。」",
+  "options": [
+   {
+    "id": "train",
+    "text": "坐小火车，转到不想转",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 12
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "feed",
+    "text": "抱一筐叶子喂长颈鹿",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 11,
+      "charm": 0.3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "shout",
+    "text": "冲着狮子喊一嗓子",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 12,
+      "charm": 0.3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "train": {
+    "text": "转了九圈。开车的问还转不转，两个人一块儿喊：「转！」",
+    "memory": "第十圈",
+    "bond": {
+     "sync": 4,
+     "close": 5
+    },
+    "flags": [
+     "p_vl_zoo"
+    ]
+   },
+   "feed": {
+    "text": "长颈鹿低下头，舌头是紫的，卷走一片，又卷走一片。一筐叶子，全是你俩喂的。",
+    "memory": "紫舌头",
+    "bond": {
+     "sync": 4,
+     "close": 5
+    },
+    "flags": [
+     "p_vl_zoo"
+    ]
+   },
+   "shout": {
+    "text": "喊一嗓子，狮子回一声。再喊，再回。满院的灯，是给你俩开着的。",
+    "memory": "狮子回了一声",
+    "bond": {
+     "sync": 4,
+     "close": 5
+    },
+    "flags": [
+     "p_vl_zoo"
+    ]
+   }
+  },
+  "dissonance": {
+   "text": "一个往东跑，一个往西跑，隔着三排笼子喊对方来看。没有别人，使劲喊。",
+   "bond": {
+    "close": 2
+   },
+   "flags": [
+    "p_vl_zoo"
+   ]
+  },
+  "catches": []
+ },
+ {
+  "id": "rj_vl_candy",
+  "kind": "mirror",
+  "stage": "childhood",
+  "seasons": [],
+  "weight": 18,
+  "where": "villa_garden",
+  "when": [
+   720,
+   1260
+  ],
+  "hint": "阿姨站在台阶上，拎着一串钥匙。",
+  "requires": {
+   "minAge": 6,
+   "maxAge": 11,
+   "flags": [
+    "p_apart",
+    "born_villa"
+   ],
+   "notFlags": [
+    "fam_cut"
+   ]
+  },
+  "title": "一柜子糖",
+  "text": "小洋楼二楼，柜门一拉开，从上到下全是糖，玻璃纸的，印外国字的。阿姨说：「今儿不数，吃多少拿多少。」",
+  "options": [
+   {
+    "id": "taste",
+    "text": "一样尝一颗",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 10,
+      "hunger": 10
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "roll",
+    "text": "倒在地毯上，躺上去",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 12
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "fill",
+    "text": "装满兜，上街去发",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 10,
+      "charm": 0.5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "taste": {
+    "text": "尝到第二十三样，舌头都蓝了。对着大镜子伸出来，比谁的更蓝。",
+    "memory": "蓝舌头",
+    "bond": {
+     "sync": 4,
+     "close": 4
+    },
+    "flags": [
+     "p_vl_candy"
+    ]
+   },
+   "roll": {
+    "text": "地毯上铺了厚厚一层，躺上去哗啦啦响。爬起来，头发里还往下掉糖。",
+    "memory": "哗啦啦响",
+    "bond": {
+     "sync": 4,
+     "close": 5
+    },
+    "flags": [
+     "p_vl_candy"
+    ]
+   },
+   "fill": {
+    "text": "四个裤兜，两顶帽子，全满了。走一步掉一颗，后头跟了一条街的孩子。",
+    "memory": "一条街的孩子",
+    "bond": {
+     "sync": 4,
+     "close": 5
+    },
+    "flags": [
+     "p_vl_candy"
+    ]
+   }
+  },
+  "dissonance": {
+   "text": "一个还在挑，一个已经抱了满怀。回头看看柜子，一点没见少。",
+   "bond": {
+    "close": 2
+   },
+   "flags": [
+    "p_vl_candy"
+   ]
+  },
+  "catches": []
+ },
+ {
+  "id": "rj_vl_bikes",
+  "kind": "mirror",
+  "stage": "childhood",
+  "seasons": [],
+  "weight": 18,
+  "where": "villa_road",
+  "when": [
+   720,
+   1200
+  ],
+  "hint": "门口停着一溜系红绸子的新车。",
+  "requires": {
+   "minAge": 7,
+   "maxAge": 11,
+   "flags": [
+    "p_apart",
+    "born_villa"
+   ],
+   "notFlags": [
+    "fam_cut"
+   ]
+  },
+  "title": "一人一辆",
+  "text": "小洋楼里过生日。铁门一开，门口停着一溜新自行车，车把上都系着红绸子。来的孩子，一人一辆。",
+  "options": [
+   {
+    "id": "lead",
+    "text": "打头，骑到桥那边去",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 12,
+      "body": 0.3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "pick",
+    "text": "先挑两辆挨着的",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 10
+     },
+     "other": {
+      "mood": 4
+     },
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "bell",
+    "text": "按住车铃不撒手",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 12
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "lead": {
+    "text": "你俩打头，后头跟着一溜。上了桥，铃响成一片，桥上的人都停下来看。",
+    "memory": "打头那两辆",
+    "bond": {
+     "sync": 4,
+     "close": 5
+    },
+    "flags": [
+     "p_vl_bikes"
+    ]
+   },
+   "pick": {
+    "text": "挑中的两辆，车牌号挨着，就差一个数。那天骑到天黑，谁也没下来过。",
+    "memory": "差一个数",
+    "bond": {
+     "sync": 4,
+     "close": 5
+    },
+    "flags": [
+     "p_vl_bikes"
+    ]
+   },
+   "bell": {
+    "text": "十几个车铃一块儿响。整条街的窗户，一扇一扇都推开了。",
+    "memory": "整条街的窗户",
+    "bond": {
+     "sync": 4,
+     "close": 4
+    },
+    "flags": [
+     "p_vl_bikes"
+    ]
+   }
+  },
+  "dissonance": {
+   "text": "一个骑出去老远，又掉头回来喊：「快点儿！」红绸子在后头飘得笔直。",
+   "bond": {
+    "close": 2
+   },
+   "flags": [
+    "p_vl_bikes"
+   ]
+  },
+  "catches": []
+ },
+ {
+  "id": "rj_vl_screen",
+  "kind": "mirror",
+  "stage": "teen",
+  "seasons": [],
+  "weight": 64,
+  "where": "villa_garden",
+  "when": [
+   1080,
+   1380
+  ],
+  "hint": "花园里支起了一块大白布。",
+  "requires": {
+   "minAge": 13,
+   "maxAge": 17,
+   "flags": [
+    "p_apart",
+    "born_villa"
+   ],
+   "notFlags": [
+    "fam_cut"
+   ]
+  },
+  "title": "花园里的电影",
+  "text": "花园里支了块大白布，放映机是从电影院借来的，连放映员也一块儿来了。二十把藤椅，头一排空着两把。",
+  "options": [
+   {
+    "id": "front",
+    "text": "坐头一排，仰着脖子看",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 11
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "back",
+    "text": "绕到白布后头看反的",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 12
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "voice",
+    "text": "把声音关了，自己配音",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 12,
+      "charm": 0.3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "front": {
+    "text": "片子放完，天上全是星星。放映员收机器收得很慢，谁也没催。",
+    "memory": "头一排的藤椅",
+    "bond": {
+     "sync": 4,
+     "close": 5
+    },
+    "flags": []
+   },
+   "back": {
+    "text": "从后头看，人都是左手吃饭，字全是反的。你俩看完了一整场，一个字也没认错。",
+    "memory": "白布后头",
+    "bond": {
+     "sync": 5,
+     "close": 5
+    },
+    "flags": []
+   },
+   "voice": {
+    "text": "将军让你配成了卖冰棍的，公主让 TA 配成了查票的。二十把藤椅笑倒了一半。",
+    "memory": "卖冰棍的将军",
+    "bond": {
+     "sync": 5,
+     "close": 4
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "一个坐着看，一个钻到白布后头去了。中间隔着一层光，两个影子叠在一块儿。",
+   "bond": {
+    "close": 2
+   },
+   "flags": []
+  },
+  "catches": []
+ },
+ {
+  "id": "rj_vl_piano",
+  "kind": "mirror",
+  "stage": "teen",
+  "seasons": [],
+  "weight": 58,
+  "where": "villa_garden",
+  "when": [
+   900,
+   1260
+  ],
+  "hint": "六个人抬着一架琴往外走。",
+  "requires": {
+   "minAge": 14,
+   "maxAge": 17,
+   "flags": [
+    "p_apart",
+    "born_villa"
+   ],
+   "notFlags": [
+    "fam_cut"
+   ]
+  },
+  "title": "搬到草地上的琴",
+  "text": "你说在屋里弹没意思，家里就把三角钢琴搬到了草地上。六个人抬了一下午，琴腿下头垫着四块地毯。",
+  "options": [
+   {
+    "id": "four",
+    "text": "四只手一块儿弹",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 11,
+      "charm": 0.3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "loud",
+    "text": "专挑最响的弹",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 12
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "under",
+    "text": "躺到琴底下听",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": 11
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "four": {
+    "text": "弹错了七处，错在一块儿，听着跟对的一样。墙外头有人鼓掌。",
+    "memory": "错在一块儿",
+    "bond": {
+     "sync": 5,
+     "close": 4
+    },
+    "flags": []
+   },
+   "loud": {
+    "text": "半条马路的狗都叫起来了。弹到最后一个音，两个人的手都麻了。",
+    "memory": "半条马路的狗",
+    "bond": {
+     "sync": 4,
+     "close": 4
+    },
+    "flags": []
+   },
+   "under": {
+    "text": "修琴的师傅试了一个音，声音是从草里长出来的，后背都跟着响。",
+    "memory": "琴底下的草",
+    "bond": {
+     "sync": 4,
+     "close": 5
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "一个在上头弹，一个在底下拿脚打拍子。拍子对不上，谁也不改。",
+   "bond": {
+    "close": 2
+   },
+   "flags": []
+  },
+  "catches": []
+ },
+ {
+  "id": "rj_vl_key",
+  "kind": "mirror",
+  "stage": "young",
+  "seasons": [],
+  "weight": 40,
+  "where": "villa_road",
+  "when": [
+   540,
+   1260
+  ],
+  "hint": "门口停着一辆没上牌子的新车。",
+  "requires": {
+   "minAge": 21,
+   "maxAge": 28,
+   "flags": [
+    "p_apart",
+    "born_villa"
+   ],
+   "notFlags": [
+    "fam_cut"
+   ]
+  },
+  "title": "新车钥匙",
+  "text": "新车停在梧桐树底下，座位上的塑料布还没撕。钥匙从二楼窗户扔下来，正好落在两个人中间。",
+  "options": [
+   {
+    "id": "sea",
+    "text": "开到看得见海的地方",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 13,
+      "energy": -6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "give",
+    "text": "把钥匙递过去，让 TA 先开",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 10
+     },
+     "other": {
+      "mood": 6
+     },
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "loop",
+    "text": "绕着全城开三圈",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 13
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "sea": {
+    "text": "开到半夜才看见海。车灯照着浪，座位上的塑料布还是没舍得撕。",
+    "memory": "塑料布没撕",
+    "bond": {
+     "sync": 4,
+     "close": 6
+    },
+    "flags": []
+   },
+   "give": {
+    "text": "钥匙推过来推过去，谁都说让对方先。最后一人握一半方向盘，在院里挪了三米。",
+    "memory": "三米",
+    "bond": {
+     "sync": 5,
+     "close": 5
+    },
+    "flags": []
+   },
+   "loop": {
+    "text": "早点铺、学校、茶社，挨个按了一声喇叭。第三圈，全街都出来冲车招手。",
+    "memory": "第三圈",
+    "bond": {
+     "sync": 4,
+     "close": 5
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "一个说往东，一个说往西。车在路口停了一会儿，去吃了碗馄饨。",
+   "bond": {
+    "close": 2
+   },
+   "flags": []
+  },
+  "catches": []
+ },
+ {
+  "id": "rj_vl_band",
+  "kind": "mirror",
+  "stage": "young",
+  "seasons": [],
+  "weight": 40,
+  "where": "hotel_hall",
+  "when": [
+   1020,
+   1320
+  ],
+  "hint": "饭店前厅清了场，乐队坐好了。",
+  "requires": {
+   "minAge": 22,
+   "maxAge": 29,
+   "flags": [
+    "p_apart",
+    "born_villa"
+   ],
+   "notFlags": [
+    "fam_cut"
+   ]
+  },
+  "title": "就两位客人",
+  "text": "河口饭店的前厅清了场，八个人的乐队，十二张桌子。领班翻开本子念：「今儿晚上，就两位客人。」",
+  "options": [
+   {
+    "id": "dance",
+    "text": "去空地上跳一支",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 13,
+      "charm": 0.3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "all",
+    "text": "菜单从头点到尾",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 12,
+      "hunger": 30
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "stage",
+    "text": "上台去跟乐队唱",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 14,
+      "energy": -4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "dance": {
+    "text": "十二张桌子都空着，地方大得很，两个人还是只用了一块地砖那么大。",
+    "memory": "一块地砖",
+    "bond": {
+     "sync": 5,
+     "close": 6
+    },
+    "flags": []
+   },
+   "all": {
+    "text": "四十一道菜，一道尝一口。吃到第三十道，都把腰带松了一个扣。",
+    "memory": "第三十道",
+    "bond": {
+     "sync": 4,
+     "close": 5
+    },
+    "flags": []
+   },
+   "stage": {
+    "text": "唱跑了调，乐队跟着一块儿跑。拉琴的老头笑得弓都拿不住。",
+    "memory": "跟着跑调",
+    "bond": {
+     "sync": 5,
+     "close": 5
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "一个在台上唱，一个在底下吃。唱完一首，底下敲着碗喊再来一个。",
+   "bond": {
+    "close": 2
+   },
+   "flags": []
+  },
+  "catches": []
+ },
+ {
+  "id": "rj_vl_boat",
+  "kind": "mirror",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 54,
+  "where": "river",
+  "when": [
+   960,
+   1290
+  ],
+  "hint": "河边靠着一条挂满灯的船。",
+  "requires": {
+   "minAge": 32,
+   "maxAge": 57,
+   "flags": [
+    "p_apart",
+    "born_villa"
+   ],
+   "notFlags": [
+    "fam_cut",
+    "fam_fallen"
+   ]
+  },
+  "title": "一条船",
+  "text": "游船今儿不卖票，让人整条包下来了。船头到船尾挂着灯，船老大站在跳板边上，伸手扶你俩上船。",
+  "options": [
+   {
+    "id": "roof",
+    "text": "爬到船顶上坐着",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 12
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "wheel",
+    "text": "跟船老大讨舵把一把",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 13,
+      "energy": -3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "slow",
+    "text": "叫他开慢点，再慢点",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 11
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "roof": {
+    "text": "过铁桥的时候得低头。两个人一块儿趴下，桥从后背上过去了。",
+    "memory": "桥从背上过",
+    "bond": {
+     "sync": 5,
+     "close": 5
+    },
+    "flags": []
+   },
+   "wheel": {
+    "text": "一人把一边，船在河当中画了个圈。岸上钓鱼的都站起来看。",
+    "memory": "河当中的圈",
+    "bond": {
+     "sync": 5,
+     "close": 4
+    },
+    "flags": []
+   },
+   "slow": {
+    "text": "慢到水草都跟得上。从头一座桥到末一座桥，走了一个晚上。",
+    "memory": "走了一个晚上",
+    "bond": {
+     "sync": 4,
+     "close": 6
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "一个在船头，一个在船尾，隔着一船的灯，喊话靠船老大往返传。",
+   "bond": {
+    "close": 2
+   },
+   "flags": []
+  },
+  "catches": []
+ },
+ {
+  "id": "rj_vl_street",
+  "kind": "mirror",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 48,
+  "where": "alley",
+  "when": [
+   600,
+   1200
+  ],
+  "hint": "街上摆开了一长溜圆桌。",
+  "requires": {
+   "minAge": 36,
+   "maxAge": 57,
+   "flags": [
+    "p_apart",
+    "born_villa"
+   ],
+   "notFlags": [
+    "fam_cut",
+    "fam_fallen"
+   ]
+  },
+  "title": "十六桌",
+  "text": "河畔里摆了十六桌，饭店的大师傅在街心支灶。不是谁结婚，就是你说了句「想跟大伙儿吃顿饭」。",
+  "options": [
+   {
+    "id": "round",
+    "text": "一桌一桌敬过去",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mood": 11,
+      "charm": 0.3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "kids",
+    "text": "坐到小孩那桌去",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 12,
+      "hunger": 25
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "ladle",
+    "text": "抢过大勺炒一个菜",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 12
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "round": {
+    "text": "敬到第九桌，杯子里早换成了白水。你俩谁也没说破，接着碰。",
+    "memory": "第九桌的白水",
+    "bond": {
+     "sync": 5,
+     "close": 4
+    },
+    "flags": []
+   },
+   "kids": {
+    "text": "两个大人挤在小板凳上，跟一桌孩子划拳。输了的钻桌子，你俩都钻了。",
+    "memory": "都钻了桌子",
+    "bond": {
+     "sync": 4,
+     "close": 5
+    },
+    "flags": []
+   },
+   "ladle": {
+    "text": "一个颠勺，一个放盐，盐放了两回。十六桌都说好，喝了一晚上的水。",
+    "memory": "放了两回盐",
+    "bond": {
+     "sync": 5,
+     "close": 5
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "一个在街这头敬酒，一个在那头陪老人说话。隔着十六桌，举了一下杯。",
+   "bond": {
+    "close": 2
+   },
+   "flags": []
+  },
+  "catches": []
+ },
+ {
+  "id": "rj_vl_ride_old",
+  "kind": "mirror",
+  "stage": "old",
+  "seasons": [],
+  "weight": 130,
+  "where": "villa_road",
+  "when": [
+   540,
+   1140
+  ],
+  "hint": "擦得锃亮的老车，车门开着。",
+  "requires": {
+   "minAge": 60,
+   "flags": [
+    "p_apart",
+    "born_villa"
+   ],
+   "notFlags": [
+    "fam_cut",
+    "fam_fallen"
+   ]
+  },
+  "title": "老车",
+  "text": "小时候那辆黑车又开出来了。开车的是老司机的儿子，问去哪儿。",
+  "options": [
+   {
+    "id": "school",
+    "text": "去小学门口等放学",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 11
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "round",
+    "text": "哪儿也不去，就转",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": 10,
+      "energy": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "fast",
+    "text": "开快点，窗户摇下来",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 12
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "school": {
+    "text": "铃响了，孩子涌出来。你俩数了数，没一个认识的。",
+    "memory": "等了一回放学",
+    "bond": {
+     "sync": 4,
+     "close": 5
+    },
+    "flags": []
+   },
+   "round": {
+    "text": "转到第三圈，两个人都睡着了。司机没叫醒，接着转。",
+    "memory": "第三圈睡着了",
+    "bond": {
+     "sync": 5,
+     "close": 5
+    },
+    "flags": []
+   },
+   "fast": {
+    "text": "风把两顶帽子都吹跑了。司机要去捡，两个人一起喊：「开！」",
+    "memory": "两顶帽子",
+    "bond": {
+     "sync": 5,
+     "close": 5
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "一个指东，一个指西。司机笑了，说跟我爸讲的一样。",
+   "bond": {
+    "close": 2
+   },
+   "flags": []
+  },
+  "catches": []
+ },
+ {
   "id": "sh_list",
   "kind": "solo",
   "stage": "young",
@@ -80457,7 +81602,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 5,
+  "weight": 14,
   "where": "roof",
   "when": null,
   "hint": "楼顶过了一群鸽子。",
@@ -83897,7 +85042,9 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "resonance": null,
   "dissonance": null,
   "catches": []
- },
+ }
+];
+var CONTENT_EVENTS_4: Content["events"] = [
  {
   "id": "t_family_trouble_rich",
   "kind": "solo",
@@ -84783,9 +85930,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "resonance": null,
   "dissonance": null,
   "catches": []
- }
-];
-var CONTENT_EVENTS_4: Content["events"] = [
+ },
  {
   "id": "tp_passbook",
   "kind": "solo",
@@ -103116,7 +104261,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "mirror",
   "stage": "teen",
   "seasons": [],
-  "weight": 9,
+  "weight": 20,
   "where": "hotel_kitchen",
   "when": [
    660,
@@ -103226,7 +104371,9 @@ var CONTENT_EVENTS_4: Content["events"] = [
    "bond": {
     "close": 1
    },
-   "flags": []
+   "flags": [
+    "p_ht_door"
+   ]
   },
   "catches": []
  },
@@ -103456,7 +104603,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "mirror",
   "stage": "old",
   "seasons": [],
-  "weight": 40,
+  "weight": 45,
   "where": "hotel_hall",
   "when": [
    600,
@@ -105223,7 +106370,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "mirror",
   "stage": "old",
   "seasons": [],
-  "weight": 9,
+  "weight": 36,
   "where": "lib_steps",
   "when": [
    540,
@@ -110214,7 +111361,9 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "resonance": null,
   "dissonance": null,
   "catches": []
- },
+ }
+];
+var CONTENT_EVENTS_5: Content["events"] = [
  {
   "id": "pl_sea_angler",
   "kind": "solo",
@@ -111133,9 +112282,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
    "flags": []
   },
   "catches": []
- }
-];
-var CONTENT_EVENTS_5: Content["events"] = [
+ },
  {
   "id": "pl_sn_queue",
   "kind": "solo",
@@ -113446,10 +114593,65 @@ var CONTENT_EVENTS_5: Content["events"] = [
    "flags": []
   },
   "catches": []
+ },
+ {
+  "id": "u_note",
+  "kind": "mirror",
+  "stage": "childhood",
+  "seasons": [],
+  "weight": 1,
+  "where": null,
+  "when": [
+   480,
+   720
+  ],
+  "hint": null,
+  "requires": {
+   "minAge": 8,
+   "maxAge": 10
+  },
+  "title": "传纸条",
+  "text": "第三节课，老师转过身去抄题，抄了半黑板。一张纸条从桌子底下推过来，角上写着一个字：猜。",
+  "options": [
+   {
+    "id": "on",
+    "text": "两个人一块儿",
+    "tags": [],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "off",
+    "text": "没弄成",
+    "tags": [],
+    "effects": {
+     "self": {},
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {},
+  "dissonance": {
+   "text": "",
+   "bond": {},
+   "flags": []
+  },
+  "duo": {
+   "scene": "note",
+   "alone": true
+  }
  }
 ];
 var CONTENT: Content = {
- "version": "8f5582a83f2a",
+ "version": "85a5ccd62a9b",
  "drama": {
   "recall": {
    "letter": {
@@ -117292,6 +118494,550 @@ var CONTENT: Content = {
     },
     "bring": true,
     "menu": false
+   },
+   {
+    "id": "vl_ride",
+    "label": "坐自家的车兜一圈",
+    "minutes": 60,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 5,
+     "flags": [
+      "born_villa"
+     ],
+     "notFlags": [
+      "fam_cut",
+      "fam_fallen"
+     ]
+    },
+    "needs": {
+     "mood": 16,
+     "energy": 2
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 8
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "两扇车窗都摇下来，两只手伸出去兜风。司机没吭声，又多绕了一圈。"
+    },
+    "bring": true,
+    "menu": false
+   },
+   {
+    "id": "vl_hide",
+    "label": "满楼捉迷藏",
+    "minutes": 60,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 5,
+     "maxAge": 12,
+     "flags": [
+      "born_villa"
+     ],
+     "notFlags": [
+      "fam_cut",
+      "fam_fallen"
+     ]
+    },
+    "needs": {
+     "mood": 18,
+     "energy": -6
+    },
+    "stats": {
+     "body": 0.1
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 8
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "三层楼，十一间屋，数到一百才许找。TA 藏在钢琴底下，笑出了声。"
+    },
+    "bring": true,
+    "menu": false
+   },
+   {
+    "id": "vl_sweets",
+    "label": "打开那一柜子糖",
+    "minutes": 45,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 5,
+     "maxAge": 14,
+     "flags": [
+      "born_villa"
+     ],
+     "notFlags": [
+      "fam_cut",
+      "fam_fallen"
+     ]
+    },
+    "needs": {
+     "mood": 16,
+     "hunger": 8
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 8
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "玻璃纸拆了一地。一人捏一张对着灯看，屋子一会儿是红的，一会儿是绿的。"
+    },
+    "bring": true,
+    "menu": true
+   },
+   {
+    "id": "vl_morning",
+    "label": "让厨房摆一桌早点",
+    "minutes": 20,
+    "quick": true,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 5,
+     "hours": [
+      390,
+      600
+     ],
+     "flags": [
+      "born_villa"
+     ],
+     "notFlags": [
+      "fam_cut",
+      "fam_fallen"
+     ]
+    },
+    "needs": {
+     "mood": 8,
+     "hunger": 45
+    },
+    "stats": {},
+    "money": 0,
+    "together": null,
+    "bring": false,
+    "menu": true
+   },
+   {
+    "id": "vl_film",
+    "label": "包一场电影",
+    "minutes": 100,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 8,
+     "flags": [
+      "born_villa"
+     ],
+     "notFlags": [
+      "fam_cut",
+      "fam_fallen"
+     ]
+    },
+    "needs": {
+     "mood": 20
+    },
+    "stats": {},
+    "money": -10,
+    "together": {
+     "needs": {
+      "mood": 8
+     },
+     "bond": {
+      "close": 1,
+      "sync": 1
+     },
+     "text": "放映员问从哪儿放起。三百个座位就坐了两个人，还是挨着坐的。"
+    },
+    "bring": true,
+    "menu": true
+   },
+   {
+    "id": "vl_night",
+    "label": "包下关了门的游乐场",
+    "minutes": 90,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 6,
+     "hours": [
+      1080,
+      1290
+     ],
+     "flags": [
+      "born_villa"
+     ],
+     "notFlags": [
+      "fam_cut",
+      "fam_fallen"
+     ]
+    },
+    "needs": {
+     "mood": 22
+    },
+    "stats": {},
+    "money": -12,
+    "together": {
+     "needs": {
+      "mood": 8
+     },
+     "bond": {
+      "close": 1,
+      "sync": 1
+     },
+     "text": "整座游乐场的灯都给你俩开着。轮子停在最高的地方，没人催着下来。"
+    },
+    "bring": true,
+    "menu": true
+   },
+   {
+    "id": "vl_elephant",
+    "label": "跟着饲养员进象房",
+    "minutes": 60,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 5,
+     "maxAge": 17,
+     "flags": [
+      "born_villa"
+     ],
+     "notFlags": [
+      "fam_cut",
+      "fam_fallen"
+     ]
+    },
+    "needs": {
+     "mood": 18
+    },
+    "stats": {},
+    "money": -5,
+    "together": {
+     "needs": {
+      "mood": 8
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "大象的鼻子先闻了闻你，又闻了闻 TA，把两根香蕉都卷走了。"
+    },
+    "bring": true,
+    "menu": true
+   },
+   {
+    "id": "vl_outfit",
+    "label": "一人做一身新的",
+    "minutes": 60,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 13,
+     "flags": [
+      "born_villa"
+     ],
+     "notFlags": [
+      "fam_cut",
+      "fam_fallen"
+     ]
+    },
+    "needs": {
+     "mood": 14
+    },
+    "stats": {
+     "charm": 0.3
+    },
+    "money": -12,
+    "together": {
+     "needs": {
+      "mood": 8
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "两个人从试衣间里一块儿出来，对着同一面镜子。售货员说，这两身像是一套。"
+    },
+    "bring": true,
+    "menu": true
+   },
+   {
+    "id": "vl_treat",
+    "label": "请一屋子人吃饭",
+    "minutes": 90,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 15,
+     "hours": [
+      660,
+      1260
+     ],
+     "flags": [
+      "born_villa"
+     ],
+     "notFlags": [
+      "fam_cut",
+      "fam_fallen"
+     ]
+    },
+    "needs": {
+     "mood": 16,
+     "hunger": 40
+    },
+    "stats": {
+     "charm": 0.3
+    },
+    "money": -15,
+    "together": {
+     "needs": {
+      "mood": 8
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "一屋子人都站起来举杯。你把头一杯递给了 TA。"
+    },
+    "bring": true,
+    "menu": true
+   },
+   {
+    "id": "vl_dance",
+    "label": "在花园里开舞会",
+    "minutes": 90,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 15,
+     "hours": [
+      1080,
+      1350
+     ],
+     "flags": [
+      "born_villa"
+     ],
+     "notFlags": [
+      "fam_cut",
+      "fam_fallen"
+     ]
+    },
+    "needs": {
+     "mood": 20,
+     "energy": -4
+    },
+    "stats": {
+     "charm": 0.3
+    },
+    "money": -6,
+    "together": {
+     "needs": {
+      "mood": 8
+     },
+     "bond": {
+      "close": 1,
+      "sync": 1
+     },
+     "text": "挂了一院子的灯。放到最后一张唱片，就剩你俩还没走。"
+    },
+    "bring": true,
+    "menu": false
+   },
+   {
+    "id": "vl_sparks",
+    "label": "在花园里放烟花",
+    "minutes": 60,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 8,
+     "hours": [
+      1080,
+      1350
+     ],
+     "flags": [
+      "born_villa"
+     ],
+     "notFlags": [
+      "fam_cut",
+      "fam_fallen"
+     ]
+    },
+    "needs": {
+     "mood": 20
+    },
+    "stats": {},
+    "money": -8,
+    "together": {
+     "needs": {
+      "mood": 8
+     },
+     "bond": {
+      "close": 1,
+      "sync": 1
+     },
+     "text": "最大的那个留到最后。两只手捏着一根香，一块儿去点。"
+    },
+    "bring": true,
+    "menu": true
+   },
+   {
+    "id": "vl_drive",
+    "label": "自己开车出城转转",
+    "minutes": 120,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 20,
+     "flags": [
+      "born_villa"
+     ],
+     "notFlags": [
+      "fam_cut",
+      "fam_fallen"
+     ]
+    },
+    "needs": {
+     "mood": 20,
+     "energy": -4
+    },
+    "stats": {},
+    "money": -3,
+    "together": {
+     "needs": {
+      "mood": 8
+     },
+     "bond": {
+      "close": 1,
+      "sync": 1
+     },
+     "text": "出了城，路上一辆车也没有。TA 把收音机拧到最响，两个人一路唱到加油站。"
+    },
+    "bring": true,
+    "menu": true
+   },
+   {
+    "id": "pr_sneak",
+    "label": "从侧门溜进去看后半场",
+    "minutes": 50,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 7,
+     "maxAge": 21,
+     "flags": [
+      "fam_poor"
+     ]
+    },
+    "needs": {
+     "mood": 14,
+     "energy": -2
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 8
+     },
+     "bond": {
+      "close": 1,
+      "sync": 1
+     },
+     "text": "前半场演了什么，出来以后一人编了一个。编得都比真的热闹。"
+    },
+    "bring": true,
+    "menu": true
+   },
+   {
+    "id": "pr_scrap",
+    "label": "在旧货堆里捡漏",
+    "minutes": 60,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 7,
+     "flags": [
+      "fam_poor"
+     ]
+    },
+    "needs": {
+     "mood": 10,
+     "energy": -6
+    },
+    "stats": {
+     "mind": 0.15
+    },
+    "money": 2,
+    "together": {
+     "needs": {
+      "mood": 8
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "翻出一台不响的收音机。一个拆，一个记螺丝，天黑的时候它自己唱起来了。"
+    },
+    "bring": true,
+    "menu": true
+   },
+   {
+    "id": "pr_feast",
+    "label": "一家端一个菜，凑一桌",
+    "minutes": 60,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 5,
+     "hours": [
+      1020,
+      1290
+     ],
+     "flags": [
+      "fam_poor"
+     ]
+    },
+    "needs": {
+     "mood": 14,
+     "hunger": 35
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 8
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "凑出来十一个菜。板凳不够，你俩坐一条，谁站起来另一个就得扶住。"
+    },
+    "bring": true,
+    "menu": true
    },
    {
     "id": "chat",
@@ -126433,7 +128179,8 @@ var CONTENT: Content = {
     ],
     "actions": [
      "chat",
-     "read"
+     "read",
+     "pr_sneak"
     ],
     "action": "chat"
    },
@@ -126446,7 +128193,8 @@ var CONTENT: Content = {
      38760
     ],
     "actions": [
-     "film"
+     "film",
+     "vl_film"
     ],
     "action": "film"
    },
@@ -126863,7 +128611,8 @@ var CONTENT: Content = {
      40760
     ],
     "actions": [
-     "wheel_ride"
+     "wheel_ride",
+     "vl_night"
     ],
     "action": "wheel_ride"
    },
@@ -127000,7 +128749,8 @@ var CONTENT: Content = {
      52760
     ],
     "actions": [
-     "feast"
+     "feast",
+     "vl_treat"
     ],
     "action": "feast"
    },
@@ -127302,7 +129052,8 @@ var CONTENT: Content = {
      22760
     ],
     "actions": [
-     "scrap_sell"
+     "scrap_sell",
+     "pr_scrap"
     ],
     "action": "scrap_sell"
    },
@@ -128128,7 +129879,8 @@ var CONTENT: Content = {
      48760
     ],
     "actions": [
-     "cloth_look"
+     "cloth_look",
+     "vl_outfit"
     ],
     "action": "cloth_look"
    },
@@ -128588,7 +130340,8 @@ var CONTENT: Content = {
     ],
     "actions": [
      "chat",
-     "coal"
+     "coal",
+     "pr_feast"
     ],
     "action": "chat"
    },
@@ -128725,7 +130478,9 @@ var CONTENT: Content = {
      "hm_console",
      "hm_piece",
      "buy_console",
-     "learn_cook"
+     "learn_cook",
+     "vl_sweets",
+     "vl_morning"
     ],
     "action": "eat"
    },
@@ -128819,7 +130574,9 @@ var CONTENT: Content = {
      "hm_console",
      "hm_piece",
      "buy_console",
-     "learn_cook"
+     "learn_cook",
+     "vl_sweets",
+     "vl_morning"
     ],
     "action": "eat"
    },
@@ -128858,12 +130615,13 @@ var CONTENT: Content = {
      30760
     ],
     "actions": [
+     "vl_dance",
      "read",
      "study",
      "chat",
      "sketch"
     ],
-    "action": "read"
+    "action": "vl_dance"
    },
    {
     "id": "villa_flowers",
@@ -128874,10 +130632,12 @@ var CONTENT: Content = {
      30760
     ],
     "actions": [
+     "vl_hide",
      "chat",
-     "flowers"
+     "flowers",
+     "vl_sparks"
     ],
-    "action": "chat"
+    "action": "vl_hide"
    },
    {
     "id": "villa_curb",
@@ -128888,10 +130648,12 @@ var CONTENT: Content = {
      30760
     ],
     "actions": [
+     "vl_ride",
      "chat",
-     "play_alley"
+     "play_alley",
+     "vl_drive"
     ],
-    "action": "chat"
+    "action": "vl_ride"
    },
    {
     "id": "yard_bed",
@@ -129182,7 +130944,8 @@ var CONTENT: Content = {
     ],
     "actions": [
      "chat",
-     "coal"
+     "coal",
+     "pr_feast"
     ],
     "action": "chat"
    },
@@ -129281,7 +131044,8 @@ var CONTENT: Content = {
     ],
     "actions": [
      "elephant_feed",
-     "sketch"
+     "sketch",
+     "vl_elephant"
     ],
     "action": "elephant_feed"
    },
@@ -135636,6 +137400,329 @@ var CONTENT: Content = {
    ],
    "close": 1,
    "memory": "等来的人"
+  }
+ },
+ "duo": {
+  "note": {
+   "outs": {
+    "quick": {
+     "text": "一张{x}，一张{y}，都是一眼猜着的。下课铃响了，纸条折了四折，两个人抢着往自己铅笔盒里塞。",
+     "memory": "铅笔盒里的画",
+     "bond": {
+      "sync": 3,
+      "close": 1
+     },
+     "flags": []
+    },
+    "wrong": {
+     "text": "明明画的是{w}，先猜成了{z}。画的那个趴在桌上，肩膀直抖。",
+     "memory": "猜岔了的画",
+     "bond": {
+      "sync": 2,
+      "close": 2
+     },
+     "flags": []
+    },
+    "told": {
+     "text": "那张{t}到底没猜着，凑到耳朵边上才说出来。纸条翻过去，重看了一遍。",
+     "memory": "耳朵边上的话",
+     "bond": {
+      "close": 2
+     },
+     "flags": []
+    },
+    "caught": {
+     "text": "粉笔头正打在{c}的手背上。纸条叫老师收走，贴在黑板边上，全班猜了一个礼拜。",
+     "memory": "黑板边上的画",
+     "bond": {
+      "sync": 1,
+      "close": 2
+     },
+     "flags": []
+    }
+   },
+   "words": [
+    {
+     "id": "@",
+     "text": "TA",
+     "ink": [
+      "qdw3mei3of43ufp43g84fgq4vh55ehi5zhs6mhy7ai27zi28ohy9dhsa2hiaph6bagqbsg9c8fqclf5cuejd0dxd2dad0cpcvc4cmbkc9b3btanbbabaqa1a39u9f9r8q9q819u7ba06na960am5fb14wbi4gc244cm3ud83odv3meh3o",
+      "q9i649k5l9s52a34laj45b23sbp3hce39d534dw32en34fe39g33hgq3sh945hp4li052i85lia64",
+      "qc87kck7tck8cc78kbv8abx7rca7k",
+      "qfk7kfw7tfw8cfj8kf78af97rfm7k",
+      "qfja7f8aoenb0dwb4d5b0ckaoc9a7",
+      "qa06e9v739q7s9l8h9g969da099au96bo",
+      "qhs6ehx73i27si78hic96ifa0ijauimbo"
+     ]
+    },
+    {
+     "id": "popsicle",
+     "text": "冰棍",
+     "ink": [
+      "qb4c8b4bjb4aub4a5b49gb48rb482b47db46ob45zb45abe4qbo46by3mcl3fd939dw32ej39f73ffu3mg446ge4qgo5ago5zgo6ogo7dgo82go8rgo9ggoa5goaugobjgoc8fzc8fac8elc8dwc8d7c8cic8btc8b4c8",
+      "qdcc8dcd0dcdsdcekdcfcdcg4dwg4egg4egfcegekegdsegd0egc8",
+      "qcs5acs60cs6pcs7fcs85cs8vcs9kcsaa",
+      "qf05af060f06pf07ff085f08vf09kf0aa"
+     ]
+    },
+    {
+     "id": "bike",
+     "text": "自行车",
+     "ink": [
+      "q8c8m908o9n8wa897aq9nb5a6bgarbmbeboc2blcqbdddb0dxakefa1et9ff38sf984fa7gf66uex69ek5se35fdj55cx51ca51bl56ay5fac5t9s6a9b6u8z7h8q858m8t8n",
+      "qjg8mk48okr8wlc97lu9nm9a6mkarmqbemsc2mpcqmhddm4dxloefl5etkjf3jwf9j8faikf6hyexhdekgwe3gjdjg9cxg5cag5blgaaygjacgx9she9bhy8zil8qj98mjx8n",
+      "q8cby8rbc96ap9la3a09gaf8uau87b97lbo6ycd6yd26ydr6yeg6yf56yfu6ygj6yh86ygt7lge87fz8ufk9gf5a3eqapebbcdwbyd7bycibybtbyb4byafby9qby91by8cby",
+      "qdwbydmbcdcapd2a3cs9gci8uc887by7lbo6ybe69b45k",
+      "qa05kar5kbh5kc85k",
+      "qjgbyj7baiyamip9yig9ai78mhy7yhp7ahg6mh75ygy5ag450fa4qeq5a"
+     ]
+    },
+    {
+     "id": "cabbage",
+     "text": "大白菜",
+     "ink": [
+      "qdw7ieh7kf27rfm81g48fgj8xgx9ih7a5heauhhbkhicahed0h7dpgxecgkexg5fffnfuf4g5ejgbdygedcgccrg6c8fwbqfibaf0awegamdtafd4abceaaboadayaka9au9lb690bm8ic483cn7sd77ldt7iee7k",
+      "q9lau95ae8q9u8f97878i837r827085698c5i8m4v8z499e3s9w3faf36az32bj33c33acl3ld240dg4k",
+      "qec4keq40f73lfp3ag933gt32hd36hw3fie3sit49j64vjg5ijn69jq70jp7rjl8ijd97j29uinaei7au",
+      "qba6fb55qb451b84cbg3obt33c82mcr29db21dw1yeh21f129fk2mfz33gc3ogk4cgo51gn5qgi6f",
+      "qdwfkdweudwe5dwdfdwcqdwc0dwbbdwaldw9wdw96",
+      "qdwcsdic6d4bkcqayccacby9q",
+      "qdwcseac6eobkf2ayfgacfu9q"
+     ]
+    },
+    {
+     "id": "cat",
+     "text": "小猫",
+     "ink": [
+      "qbo3mce3od33vdq45ea4keq51f15lf866fa6sf67eey7yel8he38ydi9bcu9kc59pbf9qap9ma19e9f928w8n8i84887k836z836d885r8i578x4p9g49a23yaq3qbg3mc63n",
+      "q8m508p4b8r3m8u2x8w289e2n9v32ad3hau3w",
+      "qci3wd03hdh32dz2neg28ej2xel3meo4beq50",
+      "qaf5yaq66ap6nae6ua46la564ah5y",
+      "qcx5yd866d76ncw6ucm6lcn64cz5y",
+      "qbe7nby7nbo82be7n",
+      "q8c787n736y6y696t5k6o",
+      "q8c7x7n816y8569885k8c",
+      "qf078fp73ge6yh36ths6o",
+      "qf07xfp81ge85h388hs8c",
+      "q9tbxa0beabawaqagb9a1bw9pck9gdb9ae296eu96fl9agc9gh09phna1i6agilawiwbej3bx",
+      "q9qd2agd2b6d2bwd2cnd2ddd2e3d2etd2fjd2g9d2h0d2hqd2igd2j6d2",
+      "qj6csjvcdkkbyl9bjlyb4m1afm39qm691m88c"
+     ]
+    },
+    {
+     "id": "fish",
+     "text": "鱼",
+     "ink": [
+      "qc85ad35bdx5feq5kfh5sg762gt6ehd6rhu76i77lig82il8jim91ij9iic9zi0afhmauh3b8giblfubvf3c4ebcbdhcfcncibsciaxcfa4cb9cc48lbv7xbk7cb86uau6fae649y5x9h5u905v8i61816a7l6n75746q7n6d8a62905s9r5kak5ebf5bc95ad45b",
+      "qic8wiw8hjg82k07nkk78l46tlo6em85zms5kmo68mk6wmg7kmc88m88wmc9kmga8mkawmobkmsc8m8btlobel4azkkakk0a5jg9qiw9bic8w",
+      "q8w7o987v988a8v8g8j888l7u8y7o",
+      "qb46ebi6jbu6zc37nc78gc79cc3a5buatbib9b4be",
+      "qd25adf4qdr46e43meg32ev3rfa4gfp55g45u"
+     ]
+    },
+    {
+     "id": "sun",
+     "text": "太阳",
+     "ink": [
+      "qdw5aek5cf75jfs5tgb67gr6ph479hd7vhh8jhi96hd9uh5aggtb1gdbjfubxf9c8encfdzcidbcgcocac2c0bjbmb3b5apalag9zab9caa8oae81am7eax6ubd6bbv5wcg5ld35ddq5aee5b",
+      "qdw46dw3cdw2idw1o",
+      "qdwdmdwegdwfadwg4",
+      "q968w8h8w7s8w738w6e8w",
+      "qim8wjb8wk08wkp8wle8w",
+      "qak5ka3539l4l94448m3m",
+      "qh85khq53i74lip44j63m",
+      "qakc8a3cq9ld794dp8me6",
+      "qh8c8hqcqi7d7ipdpj6e6"
+     ]
+    },
+    {
+     "id": "umbrella",
+     "text": "雨伞",
+     "ink": [
+      "q6e8c6f7q6j756q6k6z607a5g7o4y834g8l40953m9q39ad2yb12pbq2hcf2cd629dw28em29fd2cg22hgr2phf2yi239in3mj740jp4gk44yki5gkt60l26kl975ld7qle8c",
+      "q6e8c71827p7s8c7i8y7s9j82a58car82be7sc07icn7sd982dw8cej82f57sfs7ige7sh182hn8ci982iu7sjg7ik37skr82le8c",
+      "qdw28dw2ydw3ndw4ddw52dw5sdw6hdw77dw7wdw8mdw9cdwa1dwardwbgdwc6dwcvdwdldweadwf0dmfkdcg4csg4c8g4btf5"
+     ]
+    },
+    {
+     "id": "glasses",
+     "text": "眼镜",
+     "ink": [
+      "q9q64ah66b66cbu6nce70cu7hd580db8kdc95d69pcwa8chapbxb3babealbl9ubo94bn8ebh7qb775au6oae6c9v669b648r68866i7n6w767f6r826f8r689h64a865",
+      "qi264it66ji6ck66nkq70l67hlh80ln8klo95li9pl8a8ktapk9b3jmbeixbli6bohgbngqbhg2b7fhauf0aeeo9vei9beg8rek86eu7nf876fr6rge6fh368ht64ik65",
+      "qdc8mdw87eg8m",
+      "q648m5i8c4v82497s3m7i3c87328w",
+      "qlo8mmb8cmx82nk7so67iog87oq8w"
+     ]
+    },
+    {
+     "id": "house",
+     "text": "房子",
+     "ink": [
+      "q7s8c7s937s9u7sal7sbc7sc37scu7sdl7sec7sf37sfu8ifu98fu9yfuaofubdfuc3fuctfudjfue9fuezfufpfugffuh4fuhufuikfujafuk0fuk0f3k0eck0dlk0cuk0c3k0bck0alk09uk093k08c",
+      "q648m6o86787r7s7b8c6v8w6f9g60a05kak54b44pbo49c83tcs3ddc2ydw2ieg2yf03dfk3tg449go4ph854hs5kic60iw6fjg6vk07bkk7rl486lo8mkz8mk98mjk8miu8mi58mhf8mgq8mg08mfb8mel8mdw8md78mch8mbs8mb28mad8m9n8m8y8m888m7j8m6t8m648m",
+      "qcifucif5ciegcidrcid2cicdcibod7bodwboelbofabofacdfad2fadrfaegfaf5fafu",
+      "q8wa09na0ada0b4a0b4arb4bhb4c8adc89nc88wc88wbh8war8wa0",
+      "qgoa0hfa0i5a0iwa0iwariwbhiwc8i5c8hfc8goc8gobhgoargoa0"
+     ]
+    },
+    {
+     "id": "kite",
+     "text": "风筝",
+     "ink": [
+      "qdw1oef28ey2sfg3cfz3wgi4gh150hj5ki264hn6oh878gt7sge8cfz8wfk9gf5a0eqakebb4dwbodhb4d2akcna0c89gbt8wbe8caz7sak78a56o9q64a95kas50ba4gbt3wcc3ccv2sdd28dw1o",
+      "qdw1odw2edw33dw3tdw4jdw59dw5ydw6odw7edw83dw8tdw9jdwa9dwaydwbo",
+      "q9q64af64b464bt64ci64d764dw64el64fa64fz64go64hd64i264",
+      "qdwbodjc8d5cscsdcdcdpdwe3egegdzexdjfdd2fudrgeeggy"
+     ]
+    },
+    {
+     "id": "bulb",
+     "text": "灯泡",
+     "ink": [
+      "qb89var9ead8va28a9u7o9r719q6d9u5qa153ac4iaq3zb63ibp34ca2tcx2mdk2ie82iev2mfi2tg334gm3ih23zhg4ihr53hy5qi26di171hy7ohq8ahf8vh19egk9v",
+      "qb99vbfajbmb7bsbubyci",
+      "qgj9vgdajg7b7g0bufuci",
+      "qbycicqcidicieacif2cifucifudcfue6fuf0f2f0eaf0dif0cqf0byf0bye6bydcbyci",
+      "qbydccqdcdidceadcf2dcfudc",
+      "qbye6cqe6die6eae6f2e6fue6",
+      "qci8ccs7ld26vdc64dp6ve37leg8ceq7lf06vfa64"
+     ]
+    },
+    {
+     "id": "egg",
+     "text": "荷包蛋",
+     "ink": [
+      "q789g7g8s7o847w7g846s8c64905y9o5sac5mb05gbo5acd4vd24gdr41eg3mf23wfn46g94ggv4qhg50i25aii5uiy6eje6yju7ika82kg8qkm9eksa2kyaql4bekgbqjsc2j4ceigcqhsd2h3dhgedwfpebf0eqecegdoe6d0dwccdmbodcb0daacd89od690d48cd284cc7wbm7oaw7ga6789g",
+      "qdw73em76f97hfr7wg48gg993g69qfwaafeasesb3e3b9ddb7cpazc5akbra1bk9fbk8sbt87c87pct7bdi74e874"
+     ]
+    },
+    {
+     "id": "tanghulu",
+     "text": "糖葫芦",
+     "ink": [
+      "qhs20if25iy2ija31je3oj94biv4tib55ho58h252gk4ng943g63ggd2ugs2chd22i021",
+      "qfk4dg74igq4vh25eh661h16ogn76g37ifg7leu7fec70e16gdy5te557ek4pf54ffs4e",
+      "qdc6qdz6vei78eu7rey8eet91ef9jdv9vd89ycm9sc49dbt8tbq86bx7kcc72cx6sdk6r",
+      "qb493br98ca9lcma4cqarclbec7bwbnc8b0cbaec59wbq9lb69iaj9p9xa49fap95bc94",
+      "qa0by9hci8zd28gdm7ye67feq6xfa6efu"
+     ]
+    },
+    {
+     "id": "key",
+     "text": "钥匙",
+     "ink": [
+      "q825k8q5m9d5u9y65ag6lav74b67pbc8cbe90bb9ob3abaqavaabd9rbr95c18ic77uc876c46kbv5zbi5ib155ah4v9v4r984r8j4w7w557a5j6q60696k5x775o7v5k8j5l",
+      "q827n8p7t958a9b8y949k8ma07za57c9x6x9f6t8r72857l7q887n",
+      "qbe8wc48wcu8wdk8wea8wf08wfq8wgg8wh68whw8wim8wjc8wk28wks8wli8wm88w",
+      "qjg8wjg9qjgakjgbe",
+      "qle8wle9jlea7leau"
+     ]
+    },
+    {
+     "id": "scissors",
+     "text": "剪子",
+     "ink": [
+      "q8wb99kbda5boamc5awcrazdfaue2aiena1f39ffd8rff83f97jex74ee6vds6td470ch7dbx7wbi8iba96ba",
+      "q8w2n9k2ra532am3jaw45az4tau5gai61a16h9f6r8r6t836n7j6b745s6v566t4i703v7d3b7w2w8i2o962o",
+      "qakbyb6blbsb9ceawd0ajdna7e99uev9ifh95g38sgp8ghb83hx7qij7ej571js6pke6cl05zlm5nm85a",
+      "qak64b76hbv6uci76d57jdt7weg89f38lfr8yge9bh19ohpa1icadizaqjnb3kabgkxbsllc5m8ci"
+     ]
+    },
+    {
+     "id": "worm",
+     "text": "蚯蚓",
+     "ink": [
+      "q46b44laf509q5f915u8c6h8c758c7s8c87918m9q91af9gb4a3bearbobebybwbccdapcva3dc9gdr8ze68hel80f07ifn7sgb82gy8chb91hn9qi0aficb4izbejnbokabyksbel9aulraam89qmp99n58tnm8c"
+     ]
+    },
+    {
+     "id": "fart",
+     "text": "放屁",
+     "ink": [
+      "qdrbyd5c8cicfbucib6chaicc9wc49bbr8sbc8cau7zaa7q9o7k907i8c7k7o7q707z6e8c5u8s5c9b4x9w4kai4cb647bu46ci49d54gdr4q",
+      "qboa0cia2daa7e1afepaqfab3frbjg4c0gbcjged2gbdlg4e4frelfaf1epfee1fp",
+      "qegaafaaag4aa",
+      "qic91j197jh9mjka6j8aoimayhwaxhcakh3a1h99iht94ii91",
+      "qku7nll7sm685mh8nmg98m39qlha2kqa5k09zjg9lj692j98hjo80kb7pl27n",
+      "qnw5poo5tpb64ps6lpz75pv7ppi87ow8ko58rnd8pmn8gm481lu7ilu6xm56emp5zne5ro65q"
+     ]
+    },
+    {
+     "id": "tree",
+     "text": "大树",
+     "ink": [
+      "qcsg4ctffcveqcwe1cxdccycnd0byd1b9d2ak",
+      "qfag4f9fff8eqf6e1f5dcf4cnf3byf1b9f0ak",
+      "qc8ahblapawaua6at9hap8uag8aa37t9n7h947a8j787y7c7d7l6t7z6b8h5w925l9q5daf5ab55c",
+      "q9s5j9q4z9t4fa13wad3eau2xbe2kc229cr22di1yea1yf122fq29ge2kgy2xhf3ehr3whz4fi24zi05j",
+      "qgx5chn5aic5dj05ljl5wk36bkh6tkq7dku7yks8jkl94k99njsa3j8agilaphwath6aughapfuah",
+      "qc8aud0audsauekaufcaug4au"
+     ]
+    },
+    {
+     "id": "melon",
+     "text": "西瓜",
+     "ink": [
+      "qdw3men3nfd3rg33wgs44hg4ei24qim54j55jjl60jz6ikb71kk7mkq86kt8sku9dkr9ykmajkeb4k4bnjqc6jbcnitd3i9dihnduh0e5gcedfmekeweoe5eqdfeqcoenbyeib9ebale29ydq9ddd8tcz8cci7xc07lbh7bay74ad6z9s6y966z8l74807b7f7k6v7x6c8b5v8t5e9c4z9x4mak4bb841bx3ucn3pdd3ne43mev3o",
+      "qdw3mdh4bd250cn5pc86ecb73cd7scg8hci96cg9vcdakcbb9c8bycncnd2dcdhe1dweq",
+      "qdw3md83zcj4cbv4pb751aj5e9u5r9664916w8w7n8r8f8m968r9y8wap91bh96c89uclajcyb7dbbvdncje0d8eddweq",
+      "qdw3mek3zf94cfx4pgl51h95ehy5rim64ir6wiw7nj18fj696j19yiwapirbhimc8hyclh9cygldbfxdnf9e0ekeddweq",
+      "qdw3me62xeg28f023fk1y"
+     ]
+    },
+    {
+     "id": "train",
+     "text": "火车",
+     "ink": [
+      "q5kdc5kcl5kbv5kb45kad5k9n5k8w5k855k7f5k6o696o6y6o7n6o8c6o916o9q6oaf6ob46ob47fb485b48wb49nb4adb4b4b4bvb4clb4dcafdc9qdc91dc8cdc7ndc6ydc69dc5kdc",
+      "qb496bt96cj96d896dx96en96fc96g196gr96hg96i596iv96jk96k996kz96lo96lo9vloaklob9lobylocnlodckzdck9dcjkdcivdci5dchgdcgrdcg1dcfcdcendcdxdcd8dccjdcbtdcb4dc",
+      "qjg96jg8fjg7njg6wjg64k064kk64kk6wkk7nkk8fkk96",
+      "q82ci8qco98d49gds9ceg8xez8bf97mf872eu6qe96pdl70cz7lcl89ci",
+      "qdccie0coeid4eqdsemege7ezdlf9cwf8cceuc0e9bzdlcaczcvcldjci",
+      "qimcijacojsd4k0dsjwegjhezivf9i6f8hmeuhae9h9dlhkczi5clitci",
+      "ql43hlw3nme42mh4mm454lf5ekm5djz50jq4hjx3ykj3klb3h",
+      "qnm1ooe1tp026pa2op538on3nnx3vn33umf3km033m02jmd22n11qnu1o",
+      "q6o827g8287828z829q829q8t9q9j9qaa8zaa87aa7gaa6oaa6o9j6o8t6o82"
+     ]
+    },
+    {
+     "id": "snow",
+     "text": "雪人",
+     "ink": [
+      "qdw7sel7ufa7zfy87gk8ih38whl9chz9viaafiib0ilbmimc9iicviadghze1hlejh4f0gkfefyfpfbfxemg2dxg4d8g2cjfybvfqb9feapf1a8ek9te29idi9bcw97ca96bo9ab29hag9s9wa69dan8xb78jbt87cg7zd57udu7sek7t",
+      "qdw2iel2lf82tft36ga3ogl49gs4wgt5jgn67gc6sfx7afd7peq7ye182dc80cp7tc37hbm70b96gb15taz55b34ibd3wbs3dcb2ycx2odm2ieb2j",
+      "qcx4id44md44ucw4ycq4tcr4lcy4i",
+      "qev4if24mf24ueu4yeo4tep4lew4i",
+      "qdw5fej5kf55pfs5uge5zfk61eq62dw64",
+      "q9gau8uad899x7n9g718z6g8j5u82",
+      "qicauiyadjj9xk59gkr8zlc8jly82",
+      "qdwame3aqe3aydvb2dpaxdqapdxam",
+      "qdwcae3cee3cmdvcqdpcldqcddxca"
+     ]
+    },
+    {
+     "id": "thunder",
+     "text": "打雷",
+     "ink": [
+      "q6e786b6l675x645a6o4v784g7s418c3m8z3r9l3wa841au46be3rby3cci2xd22idu2nel2sfd2xg432go3jh83zhs4gih4gj64gjv4gkk4gl153lh5rly6elh6vl17bkk7sjv7sj57sig7shq7sh17sgb7sfm7sew7se77sdh7scs7sc27sbd7san7s9y7s987s8j7s7t7s747s6e7s6e78",
+      "qf082em8me796dt9qdfaad1aucmbec8byd2bydwbyeqbyeccjdzd5dldqd7ebctewcgfic2g3bogo"
+     ]
+    },
+    {
+     "id": "snot",
+     "text": "流鼻涕",
+     "ink": [
+      "qdw1oej1pf61tfs20ge29gy2lhh2zhz3fif3xis4hj452jd5ojk6bjo6zjq7njp8cjm90jg9nj8aaixawikbgi5bzhocgh6cugmd7g1dhfedoesdte5dwdhdvcudsc8dnbmdeb1d4ahcr9zcb9jbu94bb8saq8ia48a9h858u8285827h856t8a658h5i8r4w934b9h3s9x3aaf2vaz2ibk27c51ycs1sdf1pe21oep1q",
+      "qbo5mc05vc06ebn6mbb6cbd5tbq5m",
+      "qg45mgg5vgg6eg36mfr6cft5tg65m",
+      "qdw6odm7bdc7zd28mdw8meq8m",
+      "qdh8wdf9ndeaddcb4dhbydmcs",
+      "qeb8wec9leeaaefazegboedcfe9d5e6dw",
+      "qbyc8cqc8dic8eac8f2c8fuc8"
+     ]
+    }
+   ]
   }
  },
  "letters": {
@@ -156844,6 +158931,162 @@ var CONTENT: Content = {
    }
   ]
  },
+ "sealed": {
+  "max": 20,
+  "mood": 10,
+  "moodAlone": 4,
+  "close": 2,
+  "past": [
+   "l_capsule_found"
+  ],
+  "pastStay": [
+   "bury",
+   "add"
+  ],
+  "pastBoost": 12,
+  "kinds": {
+   "box": {
+    "flag": "p_capsule",
+    "wrote": "p_sl_box",
+    "from": 8,
+    "until": 12,
+    "dig": [
+     "s7_dig_shut",
+     "s7_dig_cold",
+     "s7_dig",
+     "s7_dig_none",
+     "s7_dig_alone",
+     "s7_dig_none_alone"
+    ],
+    "stay": [
+     "rebury",
+     "leave"
+    ],
+    "memory": "盒子里的一行字",
+    "mine": [
+     "你老了也得跟我玩",
+     "弹球是我拿的，不是丢的",
+     "你要是先拆的，就等等我",
+     "等你老了，还坐我旁边",
+     "那天是我先哭的，你别说出去",
+     "你还欠我半块橡皮",
+     "最亮的那张画片，留给你了",
+     "你掉的那颗牙，我替你埋了",
+     "我长大了挣钱，给你买冰棍"
+    ],
+    "pal": [
+     {
+      "text": "我数到一百了，你怎么还没来",
+      "flags": []
+     },
+     {
+      "text": "你一笑，我就忘了写作业",
+      "flags": []
+     },
+     {
+      "text": "跑步那回，我让着你的",
+      "flags": []
+     },
+     {
+      "text": "冰棍我舔过一口才给你的",
+      "flags": []
+     },
+     {
+      "text": "老了你走不动，我背你",
+      "flags": []
+     },
+     {
+      "text": "我妈说人会老，我不信，你信吗",
+      "flags": []
+     },
+     {
+      "text": "下回还埋第三棵，你别找错了",
+      "flags": []
+     },
+     {
+      "text": "我怕你搬走，没敢跟你说",
+      "flags": []
+     },
+     {
+      "text": "我想住你们家那样的，就一天",
+      "flags": [
+       "born_yard"
+      ]
+     },
+     {
+      "text": "我家玩具多，可没人跟我玩",
+      "flags": [
+       "born_villa"
+      ]
+     }
+    ]
+   },
+   "note": {
+    "flag": "p_note",
+    "wrote": "p_sl_note",
+    "from": 12,
+    "until": 18,
+    "dig": [
+     "s7_bench_apart_far",
+     "s7_bench_apart_knock_alone",
+     "s7_bench_shut",
+     "s7_bench_far",
+     "s7_bench_cold",
+     "s7_bench",
+     "s7_bench_note_alone",
+     "s7_bench_knock_alone",
+     "s7_bench_willow_alone",
+     "s7_bench_alone",
+     "ls_morning_wed",
+     "ls_morning_shut",
+     "ls_morning"
+    ],
+    "stay": [],
+    "memory": "纸条最底下那行",
+    "mine": [
+     "你考哪儿，我就考哪儿",
+     "上课我看的不是黑板",
+     "那把伞，我是特意带的",
+     "第三题我是故意写错的",
+     "要是考不上，你还理我吗",
+     "借书是假的",
+     "你换了座位，我脖子疼",
+     "往后你跟别人好，先告诉我",
+     "我怕毕业"
+    ],
+    "pal": [
+     {
+      "text": "答案是抄的，这句不是",
+      "flags": []
+     },
+     {
+      "text": "你手冷那回，我差点握住",
+      "flags": []
+     },
+     {
+      "text": "我数过，你这学期笑了四十一回",
+      "flags": []
+     },
+     {
+      "text": "你走以后，我坐过你那把椅子",
+      "flags": []
+     },
+     {
+      "text": "你要走远，先告诉我，别让我猜",
+      "flags": []
+     },
+     {
+      "text": "我不想光当同学了",
+      "flags": []
+     },
+     {
+      "text": "等老了，我再告诉你一遍",
+      "flags": []
+     }
+    ]
+   }
+  }
+ },
  "focus": {
   "ages": [
    3,
@@ -157216,6 +159459,25 @@ var CONTENT: Content = {
     "home": "yard",
     "place": "大杂院",
     "line": "一间小房住一家人，下雨天拿盆接水。",
+    "shots": [
+     "一根水管，全院排着队接",
+     "你爸的三轮，后斗归你坐",
+     "炉子上的水，开了一天"
+    ],
+    "perks": [
+     {
+      "name": "抄近路",
+      "text": "翻墙钻胡同，比汽车先到"
+     },
+     {
+      "name": "溜后门",
+      "text": "电影院侧门没锁，后半场不花钱"
+     },
+     {
+      "name": "凑一桌",
+      "text": "全院一家端一个菜，十一个菜"
+     }
+    ],
     "weight": 15,
     "worth": 0,
     "wake": {
@@ -157231,6 +159493,25 @@ var CONTENT: Content = {
     "home": "tongzi",
     "place": "筒子楼",
     "line": "一层二十户，做饭在楼道，洗脸排队。",
+    "shots": [
+     "二十户做饭，闻得出谁家炖肉",
+     "上下铺，上头那层归你",
+     "楼梯口下棋，谁赢了谁让座"
+    ],
+    "perks": [
+     {
+      "name": "抄近路",
+      "text": "哪堵墙矮、哪个院通着，都知道"
+     },
+     {
+      "name": "捡漏",
+      "text": "旧货堆里翻得出会唱歌的收音机"
+     },
+     {
+      "name": "凑一桌",
+      "text": "一层楼端着碗串门，带 TA 一个"
+     }
+    ],
     "weight": 24,
     "worth": 120,
     "wake": {
@@ -157245,6 +159526,25 @@ var CONTENT: Content = {
     "home": "building",
     "place": "河畔里老楼",
     "line": "三楼两间屋，饿不着，也不敢乱花。",
+    "shots": [
+     "楼顶有鸽子，傍晚都往回飞",
+     "家里有台电视，邻居搬凳子来看",
+     "门对门，喊一声就出来"
+    ],
+    "perks": [
+     {
+      "name": "近",
+      "text": "学校、茶社、早点铺，下楼就是"
+     },
+     {
+      "name": "楼顶",
+      "text": "鸽子棚就在头顶上"
+     },
+     {
+      "name": "底子",
+      "text": "爸妈替你攒着一笔钱"
+     }
+    ],
     "weight": 30,
     "worth": 200,
     "wake": {},
@@ -157257,6 +159557,25 @@ var CONTENT: Content = {
     "home": "compound",
     "place": "单位大院",
     "line": "门口有人站岗，家里有暖气有电话。",
+    "shots": [
+     "大门口有传达室，进来要登记",
+     "院里能打球，吉普停在树底下",
+     "沙发、暖气、一部红电话"
+    ],
+    "perks": [
+     {
+      "name": "学本事",
+      "text": "学琴、游泳、补习，带上 TA，钱你出"
+     },
+     {
+      "name": "包座",
+      "text": "茶社头一排有你家一张桌"
+     },
+     {
+      "name": "门路",
+      "text": "爸妈一个电话，多一条路"
+     }
+    ],
     "weight": 20,
     "worth": 310,
     "wake": {
@@ -157274,11 +159593,30 @@ var CONTENT: Content = {
     "home": "villa",
     "place": "小洋楼",
     "line": "三层小楼带花园，做饭的阿姨先叫你吃。",
+    "shots": [
+     "黑色小汽车，司机等在门口",
+     "三角钢琴，盖子支着",
+     "吊灯底下，长桌子摆好了"
+    ],
+    "perks": [
+     {
+      "name": "叫车",
+      "text": "招手就走，先去接 TA"
+     },
+     {
+      "name": "包场",
+      "text": "电影院、游乐场，只给你俩开"
+     },
+     {
+      "name": "排场",
+      "text": "请一屋子人，舞会开在自家花园"
+     }
+    ],
     "weight": 11,
     "worth": 440,
     "wake": {
-     "mood": 4,
-     "energy": 4
+     "mood": 8,
+     "energy": 6
     },
     "allowance": {
      "childhood": 1,
@@ -157287,6 +159625,90 @@ var CONTENT: Content = {
     }
    }
   ],
+  "lift": {
+   "car": {
+    "stops": {
+     "cinema": 1150,
+     "fair": 620,
+     "funfair": 620,
+     "store": 700,
+     "hotel": 600,
+     "hospital": 500,
+     "primary": 560,
+     "middle": 560,
+     "street": 1100,
+     "zoo": 700,
+     "library": 600,
+     "river": 2400,
+     "arcade": 480
+    },
+    "label": "叫车",
+    "flags": [
+     "born_villa"
+    ],
+    "notFlags": [
+     "fam_cut",
+     "fam_fallen"
+    ],
+    "minAge": 5,
+    "to": [
+     "villa",
+     "street",
+     "river",
+     "park",
+     "library",
+     "across",
+     "fair",
+     "cinema",
+     "funfair",
+     "arcade",
+     "store",
+     "zoo",
+     "hotel",
+     "station",
+     "primary",
+     "middle",
+     "building",
+     "compound",
+     "tongzi",
+     "yard",
+     "newhome",
+     "hospital"
+    ]
+   },
+   "lane": {
+    "stops": {
+     "cinema": 1150,
+     "fair": 620,
+     "primary": 560,
+     "middle": 560,
+     "street": 1100,
+     "library": 600,
+     "river": 2400,
+     "market": 600,
+     "lane": 1500
+    },
+    "label": "抄近路",
+    "flags": [
+     "fam_poor"
+    ],
+    "minAge": 5,
+    "to": [
+     "yard",
+     "tongzi",
+     "building",
+     "street",
+     "river",
+     "market",
+     "lane",
+     "primary",
+     "middle",
+     "fair",
+     "cinema",
+     "library"
+    ]
+   }
+  },
   "later": {
    "minAge": 45,
    "assets": {

@@ -18,6 +18,7 @@ const Near := preload("res://scripts/ui/near.gd")
 const Hud := preload("res://scripts/ui/hud.gd")
 const Resonance := preload("res://scripts/ui/resonance.gd")
 const GoalPanel := preload("res://scripts/ui/goal_panel.gd")
+const DuoUI := preload("res://scripts/duet/duo_ui.gd")
 const TandemUI := preload("res://scripts/duet/tandem_ui.gd")
 const AfterCard := preload("res://scripts/ui/after_card.gd")
 const WishCard := preload("res://scripts/ui/wish_card.gd")
@@ -89,6 +90,10 @@ func on_event_started(data: Dictionary) -> void:
 	# 要两个人同时动手的事：不摆选项，摆台子（一人一头，数到三）
 	if TandemUI.handles(pe, ev):
 		m.tandem.show(pe, ev)
+		return
+	# 双人戏：满屏的一场，演完了再说选什么
+	if DuoUI.handles(pe):
+		m.duo.show(pe, ev)
 		return
 	# 主线的选项有门槛：家里给不了的那条不摆出来，积蓄不够的灰着写差多少（服务器在 locks 里说）
 	var my_locks: Dictionary = _dict(_dict(data.get("locks", pe.get("locks"))).get(m.my_role))
@@ -647,6 +652,9 @@ func show_mirror_result(e: Dictionary) -> void:
 	# 要动手的事：台子上先演完那一下（东西起来 / 歪在那儿），再翻结算卡
 	if e.get("tandem") is Dictionary:
 		m.tandem.finish(e, m.tandem.show_result.bind(e))
+		return
+	if e.get("duo") is Dictionary and not e.duo.has("line"):
+		m.duo.finish(e, m.duo.show_result.bind(e))
 		return
 	m.duet.show_result(e)
 

@@ -10,18 +10,22 @@ const Paper := preload("res://scripts/ui/paper.gd")
 const H := 158.0
 const TIERS := 5
 
-var rows: Array = []  ## [{ who, color, home }]，左边是我
+var rows: Array = []  ## [{ who, color, home, fam }]，左边是我；fam 是哪一户
 var _t := 0.0
 
 
 ## rolls 里有 home 才有这一条
-static func of(rolls: Dictionary, names: Dictionary, me: String, other: String) -> Array:
+static func of(rolls: Dictionary, names: Dictionary, me: String, other: String, families: Array = []) -> Array:
 	var out: Array = []
 	for role in [me, other]:
 		var r: Variant = rolls.get(role)
 		if not r is Dictionary or not (r as Dictionary).get("home") is Dictionary:
 			return []
-		out.append({"who": str(names.get(role, P.ROLE_NAME[role])), "color": P.role_color(role), "home": r.home})
+		var fam := ""
+		for f in families:
+			if str(f.id) == str(r.get("familyId", "")):
+				fam = str(f.name)
+		out.append({"who": str(names.get(role, P.ROLE_NAME[role])), "color": P.role_color(role), "home": r.home, "fam": fam})
 	return out
 
 

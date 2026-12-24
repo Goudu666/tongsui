@@ -28,6 +28,10 @@ npcs:
     at: 220
     eras: [ childhood, teen, young, middle ]
     lines:
+      rich:
+        - 车停这边，这块地儿给你家留着。
+      poor:
+        - 又是翻墙来的吧？裤子上全是灰，我没看见。
       childhood:
         - 跑什么，又没人追你。
         - 你是三楼那家的吧？我认得你。

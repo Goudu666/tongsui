@@ -78,6 +78,7 @@ const SLANT_SETS := ["building", "hospital", "rental", "newhome", "yard", "villa
 const CLASS_SETS := ["primary", "middle"]  ## 一半操场一半教室：太阳放低一点，照得进教室
 static var _builders := {}
 const DIST := 6.5    ## 相机离人走的那条线多远（米）
+const BACK := Vector2(3.5, 1.05)   ## stand_back 退到头：远几米、高几米（不退的话车占满半屏，轮子被画面底边切掉）
 const LIFT := 0.5    ## 相机比取景框中心高多少（米）：看得见地面的进深
 const NEAR := 0.5
 const FIG_SCALE := 1.3  ## 人比房子放大一点（微缩模型里人偶总是偏大，脸才看得清；2D 精灵放大 1.5）  改了要同步 actor.gd 的 BODY_3D_K（头顶的字）
@@ -129,6 +130,8 @@ const KEEP_SETS := 3            ## 最多留几张搭好的图（楼下、楼里
 var scene_id := ""
 var ground_y := 760.0           ## 这张图最下一层地面（世界 y）
 var figures: Dictionary = {}    ## role -> Figure
+var stand_back := 0.0          ## 车、墙从镜头跟前过（ride3d.gd）：镜头退几步给它让地方，0 不退、1 退到头
+var riding: Dictionary = {}     ## 正坐在车里、正钻胡同的（ui/lift_ui.gd）：人先不画
 var folk_figs: Dictionary = {}  ## 街坊、路人的 2D 节点 -> Figure
 var minute := 480.0
 var night := 0.0
@@ -712,11 +715,11 @@ func _apply_time() -> void:
 		sun.light_energy *= 1.0 - 0.6 * night  # 屋里开着灯，地上的月光只留淡淡几道
 	sun.shadow_opacity = 1.0
 	env.ambient_light_color = shade
-	# 逆光的时候正脸朝着暗处，夜里站得离灯远也看不清脸：镜头这边补一点光，只照人
+	# 逆光的时候正脸朝着暗处，夜里站得离灯远也看不清脸：镜头这边补一点光，只照人（FIG_LAYER）。夜里脸得是画面里最亮的那一块，不能比身后的墙还暗
 	var behind := clampf(dir.z * 1.4, 0.0, 1.0) * (1.0 - night)
 	fill.visible = behind + night > 0.01
-	fill.light_color = key.lerp(Color("#ffd9c4"), 0.5).lerp(Color("#c3c8ee"), night)
-	fill.light_energy = 0.42 * behind + 0.26 * night
+	fill.light_color = key.lerp(Color("#ffd9c4"), 0.5).lerp(Color(1.0, 0.86, 0.74), night)
+	fill.light_energy = 0.42 * behind + 0.42 * night
 	var edge: Array = moment.get("rim", Look.rim(dir, key, minute, night, overcast))
 	rim.visible = true
 	rim.look_at_from_position(Vector3.ZERO, edge[0], Vector3.UP)
@@ -799,8 +802,8 @@ func _sync_camera() -> void:
 	var cx := center.x / 100.0
 	var cy := (ground_y - center.y) / 100.0
 	var own: Dictionary = set3d.eye if set3d != null and "eye" in set3d else {}
-	var lift: float = LIFT + cine.lift + float(own.get("lift", 0.0))
-	var dist: float = DIST + cine.dist + float(own.get("dist", 0.0))
+	var lift: float = LIFT + cine.lift + float(own.get("lift", 0.0)) + BACK.y * stand_back
+	var dist: float = DIST + cine.dist + float(own.get("dist", 0.0)) + BACK.x * stand_back
 	var side: float = cine.side + float(own.get("side", 0.0))
 	cam.position = Vector3(cx + side, cy + lift, dist)
 	cam.rotation = Vector3.ZERO
@@ -854,7 +857,7 @@ func _sync_actors(delta: float) -> void:
 			f.scale = Vector3.ONE * FIG_SCALE
 			f.build(r, a.stage, {"season": clothes_season()})
 			figures[r] = f
-		f.visible = a.visible
+		f.visible = a.visible and not riding.has(r)
 		_glide(r, a, f, delta)
 		f.heading = INF
 		f.face_to = 0 if a.face_to == 0 else (1 if a.face_to == 2 else -1)
@@ -908,6 +911,7 @@ func _sync_actors(delta: float) -> void:
 		q.duo_t = maxf(q.duo_t, 0.0) + delta if both else -1.0
 		m.duo_t = q.duo_t
 		_duet(q, m, near, delta)
+		_faces.tick(delta, q, m, near, _duet_name != "")
 	_sync_ball()
 	_sync_umbrella(delta)
 
@@ -915,6 +919,8 @@ func _sync_actors(delta: float) -> void:
 ## 两个人站着没事、挨得近：等几秒，凑一块儿演一出（duo3d.gd），演完歇一阵再来。先走到合适的远近再开演；谁动一下就散。
 ## 只在自己这台上演着看，不走服务器
 const Duo := preload("res://scripts/world3d/duo3d.gd")
+const Regard := preload("res://scripts/world3d/regard3d.gd")
+var _faces := Regard.new()      ## 两个人的脸怎么互相接
 var _duet_name := ""
 var _duet_t := 0.0
 var _duet_wait := 3.5
@@ -1272,15 +1278,15 @@ const FOLK_WORK := {
 }
 ## 每种身段：岁数、身高（米）、上衣几种颜色、下装几种颜色。青和梅只留给两位主角，街坊一律收着
 const FOLK_LOOK := {
-	"man": ["middle", 1.70, ["#5A6478", "#6B5A4C", "#4E5B55", "#746C5E", "#4A4657"], ["#3B3C46", "#4A4440", "#34405A"]],
-	"worker": ["middle", 1.70, ["#3F5876", "#4F5B4A", "#5B5F69"], ["#38465C", "#3D4438", "#3B3C46"]],
-	"uncle": ["old", 1.66, ["#EFE9DC", "#D8D3C6"], ["#4F5B52", "#46506A", "#6B5A4C"]],
-	"woman": ["young", 1.60, ["#B9A78C", "#8C9AA8", "#C7B7B0", "#94876F", "#7E7390"], ["#4A4356", "#3B3C46", "#5A4A44"]],
-	"aunt": ["middle", 1.58, ["#7C6A84", "#6E7F8E", "#8E6E5E", "#6C7A66"], ["#3E3B48", "#3A3A3E"]],
-	"granny": ["old", 1.50, ["#5E4C5E", "#5A5648", "#46505E"], ["#34323C", "#3A3630"]],
-	"grandpa": ["old", 1.60, ["#75684F", "#5B6470", "#5E5550"], ["#3C3D46", "#43403C"]],
-	"boy": ["childhood", 1.15, ["#C9A15A", "#7F93A6", "#A9805E"], ["#4B5666", "#5A5248"]],
-	"girl": ["childhood", 1.12, ["#D8CDB6", "#B7A3B0", "#C9A15A"], ["#6E7F8E", "#7A6A5E"]],
+	"man": ["middle", 1.70, ["#52688A", "#7C604B", "#4C6A58", "#8E7850", "#5A4A76"], ["#56504E", "#4A4440", "#34405A"]],
+	"worker": ["middle", 1.70, ["#587A9E", "#56704A", "#6A6E7C"], ["#3A4A66", "#3D4A38", "#3B3C46"]],
+	"uncle": ["old", 1.66, ["#7E8468", "#6A7C92", "#93785A"], ["#5C7452", "#4A5C86", "#86603E"]],
+	"woman": ["young", 1.60, ["#E2C480", "#8CA8C8", "#E0B0A0", "#A89A58", "#9A86B8"], ["#4C4A74", "#3B3C46", "#6A4A40"]],
+	"aunt": ["middle", 1.58, ["#9371A0", "#6B8AA8", "#B07C5C", "#74905A"], ["#3E3B48", "#3A3A3E"]],
+	"granny": ["old", 1.50, ["#6F4F70", "#6E6438", "#44587A"], ["#34323C", "#3A3630"]],
+	"grandpa": ["old", 1.60, ["#A98255", "#5E7488", "#786252"], ["#494A5A", "#43403C"]],
+	"boy": ["childhood", 1.15, ["#EDBB67", "#74A0C4", "#C07A4A"], ["#4C6A92", "#6A5A48"]],
+	"girl": ["childhood", 1.12, ["#F3E9D2", "#D8B0C4", "#EDBB67"], ["#6E91B8", "#8A6A5A"]],
 }
 ## 屋里热，一年到头穿背心短裤的
 const VEST_ALL_YEAR := ["bath_uncle"]
@@ -1301,11 +1307,11 @@ func _folk_look(n: Variant, walker := "") -> Dictionary:
 	var kin: Dictionary = n.look if "look" in n else {}
 	if not kin.is_empty():
 		kind = str(kin.kind)
-	if kind == "uncle" and season != "summer" and id not in VEST_ALL_YEAR:
-		kind = "grandpa"  # 岁数对得上；原来那副身子是背心加短裤，别的季节穿出来就是大冬天光膀子
 	var row: Array = FOLK_LOOK[kind]
 	var top := Color(str(row[2][rng.randi() % row[2].size()]))
 	var wear := "autumn" if season == "winter" and not kin.is_empty() else clothes_season()  # 家里人在自己家，不穿大衣
+	if id in VEST_ALL_YEAR:
+		wear = "summer"
 	var thin := wear == "summer" and Figure.outfit("folk_" + kind, wear) != "folk_" + kind
 	if thin:
 		top = top.lerp(Color("#F4EEE1"), 0.62)  # 夏天的薄衣裳洗得发白，还认得出是谁爱穿的那个颜色
@@ -1322,6 +1328,20 @@ func _folk_look(n: Variant, walker := "") -> Dictionary:
 		"pal": pal,
 		"stance": {"man": "pockets", "grandpa": "behind", "granny": "clasp", "aunt": "", "woman": ["clasp", ""][rng.randi() % 2], "uncle": ["behind", "arms"][rng.randi() % 2]}.get(kind, ""),
 	}
+
+
+## 站在 x（米）那儿候着的司机：黑制服，两手背着（ui/lift_ui.gd）
+func attendant(x: float) -> Node3D:
+	var lk := _folk_look({"id": "villa_driver"})
+	lk.pal = {"top": "#23222b", "trim": "#c9a45c", "bottom": "#23222b"}
+	lk.stance = "behind"
+	lk.thrift = phone()
+	var f := Figure.new()
+	root3d.add_child(f)
+	f.scale = Vector3.ONE * FIG_SCALE
+	f.build("folk", str(lk.stage), lk)
+	f.position = Vector3(x, 0.0, -0.5)
+	return f
 
 
 ## 截图、对比用：画面里有没有 3D

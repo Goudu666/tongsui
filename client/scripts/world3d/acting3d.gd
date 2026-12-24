@@ -178,7 +178,7 @@ func perform(p: Dictionary, play_: Array, t: float, dir: int) -> void:
 	for n: String in ["l", "r"]:
 		_arm(p, used, t, dir, n)
 	_face(p, used, t, dir)
-	var squat: float = _run(used, t, 0.0, func(q: Dictionary) -> float: return q.get("squat", 0.0))
+	var squat := _mix(used, _shares(used, t, 0.0), "squat")
 	if squat > 0.01:
 		p.squat = squat
 
@@ -217,23 +217,40 @@ static func _swing(kind: String, since: float, dur: float) -> float:
 	return u * (1.0 - CREEP) + CREEP * (1.0 - exp(-maxf(0.0, since - dur * 0.6) / 0.8))
 
 
-## 一处的数，从头到尾一个姿势接一个姿势地走过去。late：比胯晚多少
-func _run(used: Array, t: float, late: float, get_: Callable, by := _ease) -> Variant:
-	var v: Variant = get_.call(used[0][2])
+## 从头到尾一个姿势接一个姿势地走过去，这一刻各占几成。late：比胯晚多少。同一个 late 的几处合用一份，不用一处一处重走
+static func _shares(used: Array, t: float, late: float, by := _ease) -> PackedFloat64Array:
+	var out := PackedFloat64Array([1.0])
 	for i in range(1, used.size()):
 		var e: float = by.call(used[i][3], t - late - float(used[i][0]), used[i][1])
 		if e == 0.0:
 			break
-		v = v + (get_.call(used[i][2]) - v) * e
+		for q in i:
+			out[q] *= 1.0 - e
+		out.append(e)
+	return out
+
+
+static func _mix3(used: Array, share: PackedFloat64Array, key: String) -> Vector3:
+	var v := Vector3.ZERO
+	for i in share.size():
+		v += (used[i][2].get(key, Vector3.ZERO) as Vector3) * share[i]
+	return v
+
+
+static func _mix(used: Array, share: PackedFloat64Array, key: String, none := 0.0) -> float:
+	var v := 0.0
+	for i in share.size():
+		v += float(used[i][2].get(key, none)) * share[i]
 	return v
 
 
 func _mid(p: Dictionary, used: Array, t: float, dir: int) -> void:
 	for k: String in MID:
-		var v: Vector3 = _run(used, t, LAG[k], func(q: Dictionary) -> Vector3: return q.get(k, Vector3.ZERO), _glide)
+		var v := _mix3(used, _shares(used, t, LAG[k], _glide), k)
 		f._add(p, k, Vector3(v.x, v.y * dir, v.z * dir))
-	p.x = float(p.get("x", 0.0)) + dir * f.height * float(_run(used, t, 0.0, func(q: Dictionary) -> float: return q.get("x", 0.0)))
-	p.z = float(p.get("z", 0.0)) + f.height * float(_run(used, t, 0.0, func(q: Dictionary) -> float: return q.get("z", 0.03)))
+	var share := _shares(used, t, 0.0)
+	p.x = float(p.get("x", 0.0)) + dir * f.height * _mix(used, share, "x")
+	p.z = float(p.get("z", 0.0)) + f.height * _mix(used, share, "z", 0.03)
 
 
 ## 脚：挪窝要先提起来再放下，不在地上拖
@@ -271,7 +288,7 @@ func _feet(p: Dictionary, used: Array, t: float, dir: int) -> void:
 				now[1] += 4.0 * u * (1.0 - u) * clampf(gap * 0.30, 0.0, 0.010 if lone and _aloft(used[i][2]) else 0.035)
 			from = now
 		feet.append([side, Vector3(side * from[0] * hh, from[1] * H, from[2] * H), from[3], from[4]])
-	var drop: float = _run(used, t, 0.0, func(q: Dictionary) -> float: return q.get("drop", 0.0))
+	var drop := _mix(used, _shares(used, t, 0.0), "drop")
 	if f._turn_u >= 0.0:
 		# 原地转身：身子先沉一下，两只脚一前一后倒过去
 		drop += 0.035 * sin(PI * f._turn_u)
@@ -329,16 +346,19 @@ func _arm(p: Dictionary, used: Array, t: float, dir: int, n: String) -> void:
 	var late: float = LAG.arm
 	used = _by_reach(used, a)
 	var flip := Vector3(1, sg, sg)
+	var arms: Array = used.map(func(row: Array) -> Dictionary: return _arm_of(row[2], a))
 	for k: Array in [["sh_", "sh", late], ["el_", "el", late + 0.03], ["hand_", "hand", LAG.wrist]]:
-		var v: Vector3 = _run(used, t, k[2], func(q: Dictionary) -> Vector3: return _arm_of(q, a).get(k[1], HANG[k[1]]), _swing)
+		var share := _shares(used, t, k[2], _swing)
+		var v := Vector3.ZERO
+		for i in share.size():
+			v += (arms[i].get(k[1], HANG[k[1]]) as Vector3) * share[i]
 		p[k[0] + n] = v * flip
-	var cl: Vector3 = _run(used, t, LAG.cl, func(q: Dictionary) -> Vector3: return q.get("cl_" + a, Vector3.ZERO), _swing)
-	f._add(p, "cl_" + n, cl * flip)
+	f._add(p, "cl_" + n, _mix3(used, _shares(used, t, LAG.cl, _swing), "cl_" + a) * flip)
 	# 要够东西的手：两头都是够，就在两点之间走一条弧；一头是垂着，就把够的劲慢慢加上、退掉
 	var now := {}
 	var w := 0.0
 	for i in used.size():
-		var arm: Dictionary = _arm_of(used[i][2], a)
+		var arm: Dictionary = arms[i]
 		var since := t - late - float(used[i][0])
 		var e := 1.0 if i == 0 else _swing(used[i][3], since, used[i][1])
 		if e == 0.0:
@@ -363,7 +383,7 @@ func _arm(p: Dictionary, used: Array, t: float, dir: int, n: String) -> void:
 		p["w_" + n] = w
 	for i in range(used.size() - 1, -1, -1):
 		if i == 0 or _ease(used[i][3], t - float(LAG.grip) - float(used[i][0]), used[i][1]) > 0.35:
-			p["grip_" + n] = _arm_of(used[i][2], a).get("grip", "relax")
+			p["grip_" + n] = arms[i].get("grip", "relax")
 			break
 
 
@@ -383,12 +403,21 @@ func _reach(arm: Dictionary, sg: float) -> Dictionary:
 
 
 func _face(p: Dictionary, used: Array, t: float, dir: int) -> void:
+	var brow := _shares(used, t, LAG.face)
+	var rest := _shares(used, t, LAG.face + 0.05)
 	for k: String in FACE:
-		p[k] = _run(used, t, LAG.face if k.begins_with("brow") else LAG.face + 0.05, func(q: Dictionary) -> float: return q.face.get(k, 0.0))
+		var share := brow if k.begins_with("brow") else rest
+		var v := 0.0
+		for i in share.size():
+			v += float(used[i][2].face.get(k, 0.0)) * share[i]
+		p[k] = v
 	p.smirk = float(p.smirk) * dir
 	# 眼珠不跟着头慢慢挪。正瞟着反方向时，挪得一样慢就会被头追平
 	var quick := used.map(func(row: Array) -> Array: return [row[0], minf(row[1], SACCADE), row[2], row[3]])
-	var l: Vector2 = _run(quick, t, LAG.look, func(q: Dictionary) -> Vector2: return q.get("look", Vector2.ZERO))
+	var glance := _shares(quick, t, LAG.look)
+	var l := Vector2.ZERO
+	for i in glance.size():
+		l += (quick[i][2].get("look", Vector2.ZERO) as Vector2) * glance[i]
 	p.look = Vector2(l.x * dir, l.y)
 
 

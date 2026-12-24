@@ -637,13 +637,13 @@ func _round_back() -> Dictionary:
 
 ## 站久了原地倒两步：一只脚挪开、站实，另一只再跟过来
 func _pace_a() -> Dictionary:
-	return _of({"hips": Vector3(-0.02, 0.06, 0.08), "spine": Vector3(-0.02, 0.0, -0.06), "chest": Vector3(0.05, -0.05, -0.04), "head": Vector3(0.03, -0.06, 0.03), "x": 0.045, "z": 0.030,
-		"ft_r": [0.90, 0.0, 0.085, 0.0, 0.30], "ft_l": [0.55, 0.0, 0.030, 0.0, 0.18], "look": Vector2(0.10, -0.25)})
+	return _of({"hips": Vector3(-0.02, 0.06, 0.13), "spine": Vector3(-0.02, 0.0, -0.10), "chest": Vector3(0.05, -0.05, -0.07), "head": Vector3(0.03, -0.06, 0.05), "x": 0.050, "z": 0.030,
+		"ft_r": [1.20, 0.0, 0.085, 0.0, 0.36], "ft_l": [0.55, 0.0, 0.030, 0.0, 0.18], "look": Vector2(0.10, -0.25)})
 
 
 func _pace_b() -> Dictionary:
-	return _of({"hips": Vector3(-0.02, 0.02, -0.08), "spine": Vector3(-0.02, 0.0, 0.06), "chest": Vector3(0.04, -0.03, 0.04), "head": Vector3(-0.02, -0.04, -0.03), "x": -0.045, "z": 0.024,
-		"ft_r": [0.50, 0.0, -0.020, 0.0, 0.18], "ft_l": [0.95, 0.0, -0.040, 0.0, 0.32], "look": Vector2(0.20, 0.08)})
+	return _of({"hips": Vector3(-0.02, 0.02, -0.13), "spine": Vector3(-0.02, 0.0, 0.10), "chest": Vector3(0.04, -0.03, 0.07), "head": Vector3(-0.02, -0.04, -0.05), "x": -0.050, "z": 0.024,
+		"ft_r": [0.50, 0.0, -0.020, 0.0, 0.18], "ft_l": [1.30, 0.0, -0.030, 0.0, 0.40], "look": Vector2(0.20, 0.08)})
 
 
 ## 摸兜找钥匙：先拍裤兜，没有；再摸胸口，低头想一想；想起来了，还是在裤兜里
@@ -716,20 +716,24 @@ func _salute() -> Dictionary:
 
 ## 踮脚望：先沉一下，脚跟一抬，脖子伸长；没看见，落下来，再扭头看看另一边
 func _tiptoe_in() -> Dictionary:
-	return _of({"drop": 0.022, "chest": Vector3(0.10, 0.04, 0.0), "neck": Vector3(0.05, 0.06, 0), "head": Vector3(0.02, 0.10, 0.0), "x": 0.0, "z": 0.036, "ft_r": [0.55, 0.0, 0.0, 0.0, 0.12], "ft_l": [0.60, 0.0, 0.015, 0.0, 0.12], "look": Vector2(0.30, 0.0)})
+	var apart := 1.0 if f.stage == "middle" else 0.55
+	return _of({"drop": 0.022, "chest": Vector3(0.10, 0.04, 0.0), "neck": Vector3(0.05, 0.06, 0), "head": Vector3(0.02, 0.10, 0.0), "x": 0.0, "z": 0.036, "ft_r": [apart, 0.0, 0.0, 0.0, 0.12], "ft_l": [apart + 0.05, 0.0, 0.015, 0.0, 0.12], "look": Vector2(0.30, 0.0)})
 
 
 func _tiptoe() -> Dictionary:
+	var apart := 1.0 if f.stage == "middle" else 0.55
 	return _of({"hips": Vector3(-0.02, 0.02, 0.0), "spine": Vector3(-0.08, 0.04, 0.0), "chest": Vector3(-0.02, 0.12, 0.0), "neck": Vector3(-0.02, 0.18, 0), "head": Vector3(-0.04, 0.22, 0.04), "x": 0.0, "z": 0.052, "cl_l": Vector3(0, 0, 0.06), "cl_r": Vector3(0, 0, 0.06),
-		"ft_r": [0.55, 0.0, 0.0, 0.52, 0.12], "ft_l": [0.60, 0.0, 0.015, 0.50, 0.12], "face": {"brow_up": 0.65, "round": 0.25, "wide": 0.25, "smile": 0.15}, "look": Vector2(0.35, 0.10)})
+		"ft_r": [apart, 0.0, 0.0, 0.52, 0.12], "ft_l": [apart + 0.05, 0.0, 0.015, 0.50, 0.12], "face": {"brow_up": 0.65, "round": 0.25, "wide": 0.25, "smile": 0.15}, "look": Vector2(0.35, 0.10)})
 
 
 func _tiptoe_down() -> Dictionary:
-	return _of({"drop": 0.020, "chest": Vector3(0.10, 0.06, 0.0), "neck": Vector3(0.05, 0.10, 0), "head": Vector3(0.06, 0.12, 0.05), "x": 0.0, "z": 0.034, "ft_r": [0.55, 0.0, 0.0, 0.0, 0.12], "ft_l": [0.60, 0.0, 0.015, 0.0, 0.12], "face": {"brow_up": 0.25, "smile": -0.10}, "look": Vector2(0.25, -0.15)})
+	var apart := 1.0 if f.stage == "middle" else 0.55
+	return _of({"drop": 0.020, "chest": Vector3(0.10, 0.06, 0.0), "neck": Vector3(0.05, 0.10, 0), "head": Vector3(0.06, 0.12, 0.05), "x": 0.0, "z": 0.034, "ft_r": [apart, 0.0, 0.0, 0.0, 0.12], "ft_l": [apart + 0.05, 0.0, 0.015, 0.0, 0.12], "face": {"brow_up": 0.25, "smile": -0.10}, "look": Vector2(0.25, -0.15)})
 
 
 func _tiptoe_back() -> Dictionary:
-	return _of({"chest": Vector3(0.04, -0.14, 0.0), "neck": Vector3(0.0, -0.20, 0), "head": Vector3(-0.02, -0.26, -0.05), "x": 0.0, "ft_r": [0.55, 0.0, 0.0, 0.0, 0.12], "ft_l": [0.60, 0.0, 0.015, 0.0, 0.12], "face": {"brow_up": 0.40, "smile": 0.05}, "look": Vector2(-0.35, 0.05)})
+	var apart := 1.0 if f.stage == "middle" else 0.55
+	return _of({"chest": Vector3(0.04, -0.14, 0.0), "neck": Vector3(0.0, -0.20, 0), "head": Vector3(-0.02, -0.26, -0.05), "x": 0.0, "ft_r": [apart, 0.0, 0.0, 0.0, 0.12], "ft_l": [apart + 0.05, 0.0, 0.015, 0.0, 0.12], "face": {"brow_up": 0.40, "smile": 0.05}, "look": Vector2(-0.35, 0.05)})
 
 
 ## 脚尖画圈：等他、不好意思。手背在后头，重心全在后腿，前脚尖点着地慢慢画

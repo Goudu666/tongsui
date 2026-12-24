@@ -43,6 +43,7 @@
 | `OP.ASIDE` | **`42`** | 插一手（[`DUET.md`](../DUET.md) 第八节，双向） | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：事件里带着可选的 `aside` 才用；要新号从 46 起，先登记 |
 | `OP.WALK` | **`44`** | 两个人一起走（[`DUET.md`](../DUET.md) 第九节，双向） | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`、不进存档：`WORLD.walk` 在才用 |
 | `OP.NATURE` | **`45`** | 性子：互相说说对方是个什么样的人（[`NATURE.md`](../NATURE.md)，双向） | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：`Person.nature`、`LifeState.said` 都是可选字段 |
+| `OP.SIDE` | **`50`** | 两台手机拼一片天（样机，`docs/SIDE.md`，双向）：指尖在缝上碰一下、对时、流星、连线。只转给对门，记在房间上，不进存档 | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：服务器回了 `hi` 才算认得，旧服务器不回，点开四秒没回音就换成一台机器上看两半的样子。46 到 49 留给「商量着来」「起外号」「背后贴条」「亲口告诉 TA」（建议号，动手的线自己来登记） |
 | `LIFE_VERSION` | **`12`** | 投胎定家境和住处（[`BIRTH.md`](../BIRTH.md)） | `[CLAUDE]` | `DONE` | `LifeState.abode: {qing, mei}`；`v11→v12` 两人都补成 `building`，`lifeRepair` 补 `p_door` 等标记。协议不动，新字段都是可选的 |
 | `LIFE_VERSION` | **`11`** | 阶段「拉钩约定」（[`GAMEPLAY_UPGRADE.md` Spec 2](GAMEPLAY_UPGRADE.md)） | `[CLAUDE]` | `DONE` | `LifeState.promises: PromiseEntry[]`；`lifeUpgrade` 补 `v10→v11` 空数组，`lifeRepair` 处理指空的钩；影子和机器人不拉钩，同种子人生一步不差 |
 
@@ -88,7 +89,9 @@
 | `T-MOD-19` | 衣服逆光的亮边不再碎成白点子，抬胳膊时胳肢窝不再翻出一块白；白天太阳底下的脸有血色 | `[CC]` | `client/shaders/3d/{cloth,anime_skin}.gdshader` | `T-MOD-18` | `DONE` | 协议和存档不变。做法见 [`CHARACTERS_ANIME.md`](../CHARACTERS_ANIME.md) |
 | `T-MOD-20` | 中年两位三身衣服重裁袖窿，抬胳膊不再扯出一片布 | `[CC]` | `client/art3d/humans/{qing_middle,mei_middle,qing_middle_winter}_{wear.glb,cloth.webp}`、`tools/art/figures/{wardrobe,seasons}.py` | `T-MOD-19` | `DONE` | 协议和存档不变。做法见 [`CHARACTERS_HAIR_CLOTH.md`](../CHARACTERS_HAIR_CLOTH.md) |
 | `T-MOD-21` | 少年、中年阿蘅和老年小满换轮廓：膝盖长的百褶裙、束腰 A 字大衣、前进帽 | `[CC]` | `client/art3d/humans/{mei_teen,mei_middle,qing_old}_{wear.glb,cloth.webp}`、`client/art3d/humans/wear.json`、`client/art3d/props/bags.res`、`tools/art/figures/{wardrobe,looks}.py` | `T-MOD-20` | `DONE` | 协议和存档都没动 |
-| `T-MOD-22` | 眼睛有神、头发亮块化开、每张图的脸都有血色；几个岁数的体型拉开 | `[CC]` | `client/scripts/world3d/{build3d,figure3d,look3d,stage3d,portrait_stage,title3d}.gd`、`client/shaders/3d/{anime_eye.gdshaderinc,anime_skin.gdshader,hair_card.gdshaderinc}`、`tools/art/bags.gd`、`client/tests/unit_world3d.gd` | `T-MOD-21` | `PR_OPEN` | 协议和存档都没动 |
+| `T-MOD-22` | 眼睛有神、头发亮块化开、每张图的脸都有血色；几个岁数的体型拉开 | `[CC]` | `client/scripts/world3d/{build3d,figure3d,look3d,stage3d,portrait_stage,title3d}.gd`、`client/shaders/3d/{anime_eye.gdshaderinc,anime_skin.gdshader,hair_card.gdshaderinc}`、`tools/art/bags.gd`、`client/tests/unit_world3d.gd` | `T-MOD-21` | `DONE` | 协议和存档都没动 |
+| `T-MOD-23` | 童年两个人的衣服一深一浅，不再化进墙里 | `[CC]` | `client/art3d/humans/wear.json`、`tools/art/figures/looks.py` | `T-MOD-22` | `DONE` | 只改色号，模型没动 |
+| `T-MOD-24` | 少年小满的双肩包重做，中老年的眼睛压深 | `[CC]` | `client/scripts/world3d/{carry3d,figure3d}.gd`、`client/shaders/3d/anime_eye.gdshaderinc` | `T-MOD-23` | `PR_OPEN` | 协议和存档都没动 |
 | `T-UI-01` | 界面重做：老楼里的纸、手画墨线、宋体标题、弹窗站人、翻纸转场（长卷和一生回放随后） | `[CLAUDE]` | `client/scripts/ui/**`、`client/scripts/action_dock.gd`、`client/scripts/main.gd`、`client/shaders/print_in.gdshader`、`tools/shots/face.gd`、`tools/{fetch_addons.sh,subset_font.py}` | `docs/ART_DIRECTION.md` | `IN_PROGRESS` | #166 已合入（整套画法、长卷、回放、人物册）；#176 已合入（投胎头一屏「落在哪家」、长卷卷首和一生小结写两家出身、揭晓和默契的卡站人）；第三批：一天一张相片、相册贴回长卷、「怎么玩」换成相册。12-22 晚上这些文件请先别动 |
 | `T-UI-02` | 网页单机版从投胎通关到结局和再来一世，看不懂的、断掉的、难看的当场修：离世那一页、自己先走以后看着 TA 过、只剩一条路的关口、单机能当梅、长卡的按钮钉在下沿 | `[CLAUDE]` | `client/scripts/ui/{after_me,event_cards,reveal,lobby_pages,near,guide,fx}.gd`、`client/scripts/{main,action_dock}.gd`、`client/scripts/world/world_view.gd`、`server/src/{room,rpc,pal,sim,wish,world}.ts` | 无 | `PR_OPEN` | 协议、存档版本都不动：讣告条目多一个可选的 `gone`，`lifeline_create` 多一个可选的 `role`。规矩在 `docs/UI.md`「只剩一条路的关口、离世那一页」和 `docs/PAL.md` 第七节 |
 
@@ -171,6 +174,7 @@
 | `T-GP-16` | 两个人一起走：按住 TA 牵上，一块儿过门、一块儿做事；去找 TA 直接到；镜头推近成双人景 | `[CLAUDE]` | `server/src/{room_walk,room,room_view,pal,main}.ts`, `content/duet.yaml`, `client/scripts/duet/walk_ui.gd`, `client/scripts/world/{world_view,actor,folks}.gd`, `client/scripts/world3d/{stage3d,motion3d}.gd`, `docs/DUET.md` | `OP.WALK=44` | `DONE` | 规则见 [`DUET.md`](../DUET.md) 第九节；不进存档 |
 | `T-GP-09` | 打磨核心玩法：选了要有下文、钱要像钱、后半生的心愿、对门的电脑像个人 | `[CLAUDE]` | `content/**`, `client/data/content.json`, `server/src/{content.generated,main}.ts`, `client/scripts/{main,ui/**}.gd` 等（98 文件） | 无 | `DONE` | 随 #126 合入 |
 | `T-GP-20` | 双人戏：八场各用一次的动手（中间六场：传纸条、头一回牵手、自行车后座、停电手电、共一把伞、病房走廊；老年一场下楼），之后是「插一手」 | `[CLAUDE]` | `server/src/duo*.ts`, `client/scripts/duet/{duo_*,note_*}.gd`, `content/duo.yaml`, `tools/duo-content.mjs` | 无 | `IN_PROGRESS` | 一场一条 PR，底子和传纸条先到（[`DUET.md`](../DUET.md) 第七节）；头尾两场「敲三下」归核心玩法那条线 |
+| `T-GP-25` | 两台手机拼一片天（样机）：两台手机挨着放，两块屏接成一整片夜空，流星飞过缝到 TA 那台，一只风筝一人连一半。单独一个场景，从菜单里「试做」进，不进主线 | `[CLAUDE]` | `server/src/room_side.ts`（新）、`server/src/{main,room}.ts` 各一处、`client/scripts/duet/side_*.gd`（新）、`client/scripts/ui/system_menu.gd` 一颗钮、`client/scripts/main.gd` 接线几行、`tools/shots/side.gd`（新）、`tools/net_side.sh`（新） | 无 | `DONE` | 协议和存档不变。真手机没试过，合进去以后要两台真手机答三个问题：毫米准不准、流星看着是不是一颗、两个人会不会自己把手机挪到一起 |
 
 ---
 

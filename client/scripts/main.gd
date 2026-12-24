@@ -41,6 +41,7 @@ const DuetUI := preload("res://scripts/duet/duet_ui.gd")
 const AsideUI := preload("res://scripts/duet/aside_ui.gd")
 const WalkUI := preload("res://scripts/duet/walk_ui.gd")
 const DuoUI := preload("res://scripts/duet/duo_ui.gd")
+const SideUI := preload("res://scripts/duet/side_ui.gd")
 const TandemUI := preload("res://scripts/duet/tandem_ui.gd")
 const WaitUI := preload("res://scripts/duet/wait_ui.gd")
 const LetterCard := preload("res://scripts/ui/letter_card.gd")
@@ -156,6 +157,7 @@ var banner: Label        ## 顶部「连接断了，正在重连」
 var solo_line := false         ## 现在这条人生线是一个人过的（快照里的 solo）：回大厅回到一个人过那页
 
 var world: WorldView
+var paper: ColorRect       ## 最底下那张带颗粒的纸
 var net: NetClient
 var names: Dictionary = {"qing": "青", "mei": "梅"}
 var my_role := "qing"
@@ -165,6 +167,7 @@ var offline_preview := false
 var duet: DuetUI  ## 「接话」的界面：搭上了 / 回话（见 docs/DUET.md）
 var walk: WalkUI  ## 两个人一起走：按住 TA 就牵上，点 TA 的牌子就去找 TA（见 docs/DUET.md 第九节）
 var aside: AsideUI  ## 插一手：TA 一个人碰上的事，这边看得见、能指一项（见 docs/DUET.md 第八节）
+var skies: SideUI  ## 拼一片天（样机，docs/SIDE.md）：菜单里点开，两台手机挨着放成一片夜空
 var duo: DuoUI  ## 双人戏：满屏的一场，两个人四只手（见 docs/DUET.md 第七节）
 var tandem: TandemUI  ## 「一二三」的界面：一人一头、数到三、等（见 docs/DUET.md 第六节）
 var waits: WaitUI  ## 在等谁、还有几秒；「你不在的时候」（duet/wait_ui.gd）
@@ -177,6 +180,8 @@ var cards: EventCards  ## 事件和关口的那几张卡：选择框、选路卡
 var info: InfoCards  ## 自己点开看的三张卡：下一道关、成长账、本事（ui/info_cards.gd）
 var guide: Guide  ## 开局引导：章首卡、主线路标、头几天的小纸条（ui/guide.gd）
 var juice: Juice  ## 爽感层：做完一件事的飘字、搭伴的印、成长账（ui/juice.gd）
+var hud_tap: Control       ## 收着的「我」那一小条：点一下摊开
+var _hud_open := 0.0       ## 还摊开几秒
 var stat_strip: StatStrip  ## HUD 左边四个圆表底下的成长账：体魄 / 心智 / 魅力（点开看成长曲线）
 var sysmenu: SystemMenu  ## 菜单：右上角的小按钮 / 返回键 / Esc（音量、回大厅、回标题、退出，ui/system_menu.gd）
 var _preview_minute := 390.0
@@ -189,6 +194,8 @@ const MODAL_WIDE := 1500.0    ## 选项并排、左右分栏的弹窗
 const ACTION_SIZE := Vector2(600, 120)
 const SLOT_SIZE := Vector2(264, 120)
 const FILL_SIZE := Vector2(264, 120)
+const MINE_SIZE := Vector2(440, 96)  ## 日子自己过的时候那颗「我来」：小一号
+const HUD_OPEN := 9.0      ## 点开收着的牌子，摊开这么多秒
 const DOCK_GAP := 20.0      ## 行动按钮和两个次要按钮之间
 const DOCK_BOTTOM := 36.0   ## 离屏幕下沿
 const MENU_WIDTH := 1300.0 ## 那排牌子最宽摆这么多（靠右对齐，从行动按钮右边往左排）
@@ -214,6 +221,8 @@ func _ready() -> void:
 	sysmenu = SystemMenu.new()
 	sysmenu.main = self
 	add_child(sysmenu)
+	skies = SideUI.new(self)
+	add_child(skies)
 	photo_call = PhotoCall.new(self)
 	sysmenu.add_child(photo_call)  # 跟取景框一层：正拿着相机也看得见 TA 在叫
 	_show_title()
@@ -274,11 +283,16 @@ func _other() -> String:
 # 层级与小部件
 # ======================================================================
 
+## 3D 的街景铺满全屏、不透明，底下这张纸一点看不见，显卡却整屏照算一遍：铺满的时候收起来
+func _tuck_paper() -> void:
+	paper.visible = world == null or not world.stage3d.visible
+
+
 func _build_layers() -> void:
 	var bg := CanvasLayer.new()
 	bg.layer = -10
 	add_child(bg)
-	var paper := ColorRect.new()
+	paper = ColorRect.new()
 	paper.color = P.PAPER
 	paper.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -351,6 +365,17 @@ func _build_layers() -> void:
 	stat_strip.visible = false
 	stat_strip.pressed.connect(habits.show_page)
 	hud.add_child(stat_strip)
+	# 牌子收着的时候，左上那一小条点一下就摊开（_hud_mood）
+	hud_tap = Control.new()
+	hud_tap.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	hud_tap.accessibility_name = "摊开看看"
+	hud_tap.visible = false
+	hud_tap.gui_input.connect(func(e: InputEvent):
+		if (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) or (e is InputEventScreenTouch and e.pressed):
+			hud_tap.accept_event()
+			_hud_open = HUD_OPEN
+			juice.cue("page", -8.0))
+	hud.add_child(hud_tap)
 	# 行动按钮：右下角，右手拇指够得着。两行字自己摆（按钮本身不带字）
 	action_btn = Button.new()
 	action_btn.anchor_left = 1.0
@@ -664,11 +689,16 @@ func _layout_hud() -> void:
 	var strip := hud.strip_rect()
 	goal_panel.position = strip.position
 	goal_panel.size = strip.size
+	goal_panel.slim = hud.slim
+	hud_tap.position = hud.me_rect().position
+	hud_tap.size = hud.me_rect().size
+	hud_tap.visible = hud.slim
 	stat_strip.position = Vector2(hud.left(), hud.stats_top())
 	action_btn.offset_right = -Hud.SIDE - inset.y
-	action_btn.offset_left = action_btn.offset_right - ACTION_SIZE.x
+	var big := MINE_SIZE if str(action_btn.get_meta("mode", "")) == "mine" else ACTION_SIZE
+	action_btn.offset_left = action_btn.offset_right - big.x
 	action_btn.offset_bottom = -DOCK_BOTTOM
-	action_btn.offset_top = action_btn.offset_bottom - ACTION_SIZE.y
+	action_btn.offset_top = action_btn.offset_bottom - big.y
 	menu_box.offset_right = action_btn.offset_right
 	menu_box.offset_left = action_btn.offset_right - MENU_WIDTH
 	menu_box.offset_bottom = action_btn.offset_top - DOCK_GAP
@@ -958,8 +988,9 @@ func _process(delta: float) -> void:
 		_toast_late = ""
 		_toast(late)
 	world.watching = _other() if after.on else ""
-	world.controllable = not modal.visible and not screen.visible and not world.playing and not sysmenu.is_open() and not after.on and not knocks.busy() and not keeps.busy() and sealed.mode == ""
+	world.controllable = not modal.visible and not screen.visible and not world.playing and not sysmenu.is_open() and not after.on and not knocks.busy() and not keeps.busy() and not skies.is_open() and sealed.mode == ""
 	_pump_era(delta)
+	_hud_mood(delta)
 	_refresh_partner()
 	_sweep_clock(delta)
 	var veiled := not offline_preview and Unveil.of(self) != Unveil.ALL  # 一世头一天：牌子还没露全，底下也没什么可按
@@ -996,6 +1027,18 @@ func _process(delta: float) -> void:
 			dock.show_spot_action()
 			dock.set_slot_btn()
 			dock.place_slot_btn()
+
+
+## 牌子收着还是摊开。日子照着心思自己过的时候没什么要拿主意的：三块牌子收成一行，街和人让出来；
+## 自己动手、等着定心思、点开看的那几秒、头一天牌子还没露全的时候摊开（docs/UI.md「收着和摊开」）
+func _hud_mood(delta: float) -> void:
+	_hud_open = maxf(0.0, _hud_open - delta)
+	var slim := not offline_preview and not after.on and _hud_open <= 0.0 and focus.auto() and not focus.due() and Unveil.of(self) == Unveil.ALL
+	if slim == hud.slim:
+		return
+	hud.slim = slim
+	_layout_hud()
+	stat_strip.visible = not slim and not stat_strip.stats.is_empty() and hud.visible
 
 
 ## 断线提示条最宽 740，但别压到底下那排按钮：16:9 的屏上会盖住「就这么过」左头的暂停记号
@@ -1095,7 +1138,7 @@ static func slot_left(actor: Dictionary, slot: int, slot_use: float) -> float:
 func _ping_text() -> String:
 	if net == null or offline_preview or net.rtt_ms < 300.0:
 		return ""
-	return "网络有点慢 · %d ms" % int(net.rtt_ms)
+	return "网有点慢"
 
 
 
@@ -1134,6 +1177,8 @@ func _make_net() -> void:
 		net.failed.connect(func(_text: String): sealed.unsent())
 		net.tandem_beat.connect(tandem.on_beat)
 		net.duo_beat.connect(duo.on_msg)
+		net.side_heard.connect(skies.on_msg)
+		net.connection_changed.connect(skies.on_line)
 		net.aside_beat.connect(aside.on_beat)
 		net.walk_beat.connect(walk.on_beat)
 		net.emote_received.connect(gestures.receive)
@@ -1356,6 +1401,8 @@ func _build_world() -> void:
 	world = WorldView.new()
 	add_child(world)
 	world.setup(content, my_role, names)
+	world.stage3d.visibility_changed.connect(_tuck_paper)
+	_tuck_paper()
 	var t := LifeTime.at(int(life.get("turn", 0)))
 	_stage_shown = str(t.stage)
 	world.set_stage(_stage_shown)
@@ -1383,6 +1430,7 @@ func _leave_world() -> void:
 	if world != null:
 		world.queue_free()
 		world = null
+	_tuck_paper()
 	hud.visible = false
 	gestures.reset()
 	promises.reset()
@@ -1559,7 +1607,7 @@ func _refresh_hud() -> void:
 	stat_strip.fine = _dict(_dict(last_world.get("fine")).get(my_role))
 	stat_strip.color = P.role_color(my_role)
 	stat_strip.set_habits(content, _dict(_dict(last_world.get("habits")).get(my_role)))
-	stat_strip.visible = not my_stats.is_empty() and hud.visible
+	stat_strip.visible = not my_stats.is_empty() and hud.visible and not hud.slim
 	hud.bond = last_world.get("bond", life.get("bond", {}))
 	world.bond_close = float(hud.bond.get("close", 0.0))
 	var st: Dictionary = _dict(last_world.get("story"))
@@ -1637,7 +1685,7 @@ func _refresh_partner() -> void:
 		if said != "":
 			var card := hud.them_rect()
 			# 相机、菜单和打招呼都在牌子下沿，纸条再让一行
-			var top := hud.right_slot_top() + SystemMenu.BUTTON_SIZE.y + 6.0 + (KnockUi.HANDLE.y + 8.0 if knocks.handle.visible else 0.0)  # 「敲三下」那颗按钮底下
+			var top := hud.right_slot_top() + SystemMenu.BUTTON_SIZE.y + 6.0
 			if gestures.tray.visible:
 				top += gestures.tray.get_rect().end.y - SystemMenu.BUTTON_SIZE.y
 			var keep := Rect2(0, 0, card.end.x + Speech.MARGIN, ui.size.y)
@@ -1655,7 +1703,7 @@ func _refresh_partner() -> void:
 				head = cinema.over_head(_other())
 			hud.speech = {"text": said, "at": head.round(), "side": Vector2.UP, "color": color}
 		return
-	var box_top := maxf(hud.stats_top() + StatStrip.SIZE.y, hud.kid_rect().end.y) + 24.0  # 让开左上的成长账、孩子的小牌
+	var box_top := hud.left_end() + 24.0  # 让开左上的牌子
 	var box := Rect2(70.0 + hud.inset.x, box_top, ui.size.x - 140.0 - hud.inset.x - hud.inset.y, ui.size.y - 70.0 - box_top)
 	var c := view.get_center()
 	var d := at - c

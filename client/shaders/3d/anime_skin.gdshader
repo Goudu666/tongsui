@@ -96,6 +96,8 @@ void fragment() {
 	EMISSION = own_glow(col * vec3(0.10, 0.085, 0.09) * rim * k.g * (own > 0.5 ? 1.0 : 0.35) + col * vec3(0.14, 0.10, 0.08) * g_night + vec3(0.62, 0.68, 0.74) * wet.y);
 }
 
+const vec3 SUN_SKIN = vec3(0.92, 0.48, 0.60);
+
 void light() {
 	float back = backlit(LIGHT_IS_DIRECTIONAL, LIGHT, VIEW_MATRIX[2].xyz);
 	SPECULAR_LIGHT += edge_glow(LIGHT_COLOR / PI, NORMAL, VIEW, LIGHT, ATTENUATION, back, 0.3);
@@ -110,7 +112,8 @@ void light() {
 		lit *= mix(1.0, smoothstep(0.35, 0.65, ATTENUATION), 0.55);
 		float band = lit * (1.0 - lit) * 4.0;
 		vec3 c = mix(SKIN_SHADE * 0.92, vec3(1.0), lit) + seep * band * 0.35;
-		DIFFUSE_LIGHT += key * c;
+		// 太阳是黄的，肤色本来就浅，乘完红绿两格一起顶满，脸就成了一张淡黄的纸：绿和蓝收一点，留住血色。傍晚的光已经是橙的，不用再收
+		DIFFUSE_LIGHT += key * c * mix(vec3(1.0), SUN_SKIN, lit * smoothstep(0.62, 0.95, key.g / max(key.r, 0.001)));
 		SPECULAR_LIGHT += key * k.b * lit * 0.42;
 	} else {
 		// 灯是橙的，脸跟着暖三四成就够；几盏叠上来收着亮。屋里的环境光偏紫，灯这一份多给点红，脸才有血色

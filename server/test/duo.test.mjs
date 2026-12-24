@@ -790,7 +790,7 @@ const line = (pts) => pts.map(([x, y]) => b36(x) + b36(y)).join("");
     const s = life(seed);
     for (const r of ["qing", "mei"]) s.persons[r].stats.body = body[r];
     s.memories.push({ title: "一只纸船", eventId: "x", turn: 1, age: 8.5, vivid: 3 }, { title: "老了的事", eventId: "x", turn: 99, age: 72, vivid: 3 });
-    const pe = put(s, "u_stairs");
+    const pe = put(s, "s7_park");
     for (const r of ["qing", "mei"]) auto.includes(r) ? G("duoInput")(s, C, r, { auto: true }, true) : send(s, r, { hi: true });
     return [s, pe, pe.duo.stairs];
   };
@@ -871,8 +871,11 @@ const line = (pts) => pts.map(([x, y]) => b36(x) + b36(y)).join("");
     while (!pe.duo.over && pe.duo.clock < 200) { send(s, "mei", { tap: 1 }); if (w.knee > 0.8) run(s, 4); down(s, "qing", "mei"); }
     assert.equal(pe.duo.over, "rest");
     near(pe.duo.keep.rests.length, 1);
+    // 演完接着选公园那几个选项，结算卡上多一句
+    const pick = G("lifeFindEvent")(C, "s7_park").options[0].id;
+    for (const r of ["qing", "mei"]) G("worldChoose")(s, C, r, pick);
     const e = s.log[s.log.length - 1];
-    assert.ok(e.duo.scene === "stairs" && e.text.includes("歇了一回") && e.text.includes(NAMES.mei + "说起"), e.text);
+    assert.ok(e.duo.scene === "stairs" && e.duo.line.includes("歇了一回") && e.duo.line.includes(NAMES.mei + "说起"), e.duo.line);
   }
   // 扶着墙下的、走快了的
   {
@@ -897,9 +900,9 @@ const line = (pts) => pts.map(([x, y]) => b36(x) + b36(y)).join("");
   {
     const outs = new Set();
     for (let seed = 1; seed <= 60; seed++) {
-      const y = life(seed); put(y, "u_stairs");
+      const y = life(seed), pe = put(y, "s7_park");
       run(y, 0.3, { online: { qing: false, mei: false } });
-      outs.add(y.log[y.log.length - 1].duo.out);
+      outs.add(pe.duo.over);
     }
     assert.equal(outs.size, 4, [...outs].join());
   }

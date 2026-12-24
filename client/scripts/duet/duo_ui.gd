@@ -213,8 +213,6 @@ func show_result(e: Dictionary) -> void:
 			Torch.result(box, _dict(d.get("keep")), m.names)
 		"rain":
 			Rain.result(box, _dict(d.get("keep")), m.names)
-		"stairs":
-			Stairs.result(box, _dict(d.get("keep")), m.names)
 	m._label(box, str(e.text), 44, P.OVERLAP if ok else P.INK)
 	var waited: Variant = e.get("waited")
 	if waited is Dictionary and waited.get("line") is String:
@@ -223,10 +221,15 @@ func show_result(e: Dictionary) -> void:
 	m._primary(box, "嗯", m._close_modal)
 
 
-## 挂在主线上的，留下来的那样东西（结算卡最底下）：眼下只有「后半夜」有
+## 挂在主线上的，留下来的那样东西（结算卡最底下）：「后半夜」谁睡了哪几段、「下楼」在哪一层歇的
 func keepsake(box: Container, d: Dictionary) -> void:
-	if str(d.get("scene", "")) == "ward" and d.get("keep") is Dictionary:
-		Ward.result(box, d.keep, m.names)
+	if not d.get("keep") is Dictionary:
+		return
+	match str(d.get("scene", "")):
+		"ward":
+			Ward.result(box, d.keep, m.names)
+		"stairs":
+			Stairs.result(box, d.keep, m.names)
 
 
 ## 影子替谁动的手

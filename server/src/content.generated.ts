@@ -73088,7 +73088,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "mirror",
   "stage": "old",
   "seasons": [],
-  "weight": 6,
+  "weight": 20,
   "where": "hallway",
   "when": [
    900,
@@ -115575,68 +115575,10 @@ var CONTENT_EVENTS_5: Content["events"] = [
    "scene": "rain",
    "alone": true
   }
- },
- {
-  "id": "u_stairs",
-  "kind": "mirror",
-  "stage": "old",
-  "seasons": [],
-  "weight": 1,
-  "where": null,
-  "when": [
-   540,
-   1080
-  ],
-  "hint": null,
-  "requires": {
-   "minAge": 68,
-   "maxAge": 84,
-   "notFlags": [
-    "p_estranged"
-   ]
-  },
-  "title": "下楼",
-  "text": "外头太阳好，说好下去坐坐。三层楼梯，灯一会儿一灭。",
-  "options": [
-   {
-    "id": "on",
-    "text": "两个人一块儿",
-    "tags": [],
-    "effects": {
-     "self": {
-      "mood": 5
-     },
-     "other": {},
-     "bond": {},
-     "flags": []
-    }
-   },
-   {
-    "id": "off",
-    "text": "没弄成",
-    "tags": [],
-    "effects": {
-     "self": {},
-     "other": {},
-     "bond": {},
-     "flags": []
-    }
-   }
-  ],
-  "resonance": {},
-  "dissonance": {
-   "text": "",
-   "bond": {},
-   "flags": []
-  },
-  "duo": {
-   "scene": "stairs",
-   "alone": true
-  }
  }
 ];
 var CONTENT: Content = {
- "version": "b145a8c15eab",
+ "version": "d0210653add6",
  "drama": {
   "recall": {
    "letter": {
@@ -140303,6 +140245,10 @@ var CONTENT: Content = {
      },
      "flags": []
     }
+   },
+   "intro": {
+    "title": "下楼",
+    "text": "早上是一块儿出的门。三层楼梯，灯一会儿一灭。"
    }
   }
  },
@@ -156741,6 +156687,10 @@ var CONTENT: Content = {
       "close": 0
      },
      "flags": []
+    },
+    "duo": {
+     "scene": "stairs",
+     "alone": false
     }
    },
    {
@@ -157120,6 +157070,10 @@ var CONTENT: Content = {
       "close": 0
      },
      "flags": []
+    },
+    "duo": {
+     "scene": "stairs",
+     "alone": false
     }
    },
    {

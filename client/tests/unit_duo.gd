@@ -549,7 +549,7 @@ func _stairs() -> void:
 			"n": {"qing": 0, "mei": 0}, "on": {"qing": false, "mei": false}, "sit": false, "flight": 6, "all": 18, "rests": [], "s": [100, 12]}
 		f.merge(more, true)
 		return {"full": f}
-	var pe := {"eventId": "u_stairs", "kind": "mirror", "roles": ["qing", "mei"], "choices": {}, "shadow": [], "duo": {"scene": "stairs", "alone": true, "lead": "mei", "over": null}}
+	var pe := {"eventId": "s7_park", "kind": "mirror", "roles": ["qing", "mei"], "choices": {}, "shadow": [], "duo": {"scene": "stairs", "alone": false, "lead": "mei", "over": null}}
 	main.cards.on_event_started({"event": pe})
 	await process_frame
 	var st = main.duo.stage
@@ -622,11 +622,15 @@ func _stairs() -> void:
 	await process_frame
 	main.duo.instant = true
 	main.duo.on_msg({"over": "rest", "keep": keep})
-	var e := {"turn": 110, "age": 70, "label": "70 岁", "kind": "mirror", "minute": 700, "events": {"qing": "u_stairs", "mei": "u_stairs"},
-		"choices": {"qing": "on", "mei": "on"}, "shadow": [], "resonance": true, "text": "歇了两回才到楼下。",
-		"duo": {"scene": "stairs", "out": "rest", "lead": "mei", "auto": [], "keep": keep}}
+	await process_frame
+	await process_frame
+	check(not main.duo.is_open() and not main.modal_card.find_children("*", "Button", true, false).is_empty(), "到了公园，接着是原来那几个选项")
+	var opts: Array = main.events_by_id["s7_park"].options
+	var e := {"turn": 110, "age": 70, "label": "70 岁", "kind": "mirror", "minute": 700, "events": {"qing": "s7_park", "mei": "s7_park"},
+		"choices": {"qing": opts[0].id, "mei": opts[1].id}, "shadow": [], "resonance": true, "text": "一圈走下来，谁也没数步数。",
+		"duo": {"scene": "stairs", "out": "rest", "lead": "mei", "auto": [], "line": "歇了两回才到楼下。", "keep": keep}}
 	main._on_log_entries({"entries": [e]})
 	await process_frame
 	await process_frame
-	check(not main.duo.is_open() and texts().contains("歇了两回"), "台子收了，结算卡在")
+	check(texts().contains("歇了两回"), "结算卡上多一句怎么下来的")
 	main._close_modal()

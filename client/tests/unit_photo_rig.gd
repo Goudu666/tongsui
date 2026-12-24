@@ -56,7 +56,7 @@ func _run() -> void:
 	# 公园里下雪就飘雪；公交车里镜头也在车上，一片都不落
 	st.weather = "snow"
 	rig.aim(st.cam)
-	var out := rig.air.kind
+	var out: String = rig.air.kind
 	st.scene_id = "bus"
 	rig.aim(st.cam)
 	ok(out == "snow" and rig.air.kind == "", "车厢里下起雪来了，或者公园里没下")

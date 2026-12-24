@@ -112,7 +112,7 @@
   where: lib_steps
   when: [ 540, 1080 ]
   hint: 图书馆台阶上摞着旧书。
-  weight: 9
+  weight: 36   # 要的标记少见，轻了几千条人生里也会一次碰不上
   requires: { flags: [ p_apart, born_compound, born_villa ] }
   title: 两家的书
   text: "两家的旧书都捐了，摞在台阶上，分不出哪本是哪家的。"

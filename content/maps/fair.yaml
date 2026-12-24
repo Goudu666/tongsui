@@ -29,6 +29,10 @@ npcs:
     at: 1110
     slots: [ am, pm, evening, night ]
     lines:
+      rich:
+        - 不用转了，龙凤给您画一对，一人一个。
+      poor:
+        - 画坏的这个归你，就断了根须子，一样甜。
       childhood:
         - 转吧。转着龙，给你画条大的。
         - 哈口气就化，拿稳了走。

@@ -566,11 +566,11 @@ func bystander(at: Vector3, h: float, top: Color, _bottom: Color, hair := Color(
 
 
 ## 人群图里的一个人。at 是脚底，h 是站直了多高；from 是只要这么高往上的那一截（窗户里、椅背后头露出来的）；
-## turn 是 0 随便、1 照原样、-1 照镜子（ride 那两格原样朝右坐）
-func person(kind: String, at: Vector3, h: float, top := Color.WHITE, from := 0.0, turn := 0) -> void:
-	var pick: Array = CROWD[kind]
+## turn 是 0 随便、1 照原样、-1 照镜子（ride 那两格原样朝右坐）；face 是非要哪一格不可（得脸朝着镜头的时候）
+func person(kind: String, at: Vector3, h: float, top := Color.WHITE, from := 0.0, turn := 0, face := -1) -> void:
+	var pick: Array = CROWD[kind] if face < 0 else [face]
 	var n := int(absf(at.x * 7.3 + at.z * 13.1 + h * 5.0))
-	if int(pick[n % pick.size()]) == _last_face:
+	if face < 0 and int(pick[n % pick.size()]) == _last_face:
 		n += 1  # 挨着的两个别是同一张
 	var cell: int = pick[n % pick.size()]
 	_last_face = cell

@@ -11,6 +11,8 @@ adb shell wm size 720x1280
 adb shell settings put secure immersive_mode_confirmations confirmed   # 「正在全屏显示」的系统提示会盖住画面、抢走焦点
 adb logcat -G 16M; adb logcat -c
 adb install -r "$apk" || exit 1
+# 刚开机、刚改屏幕大小、刚装完包，系统还在一条条发通知；等它静下来再打开，省得界面刚起来就被系统重建
+timeout 60 adb shell am wait-for-broadcast-idle >/dev/null 2>&1 || echo "       系统一分钟还没静下来，照样打开"
 t0=$(date +%s)
 adb shell monkey -p "$pkg" -c android.intent.category.LAUNCHER 1 >/dev/null
 seen=0; bad=""; peak=0
@@ -41,6 +43,14 @@ while :; do
   if (( $(date +%s) - t0 > 900 )); then bad="十五分钟没走完"; break; fi
 done
 adb logcat -d -v brief >"$out/logcat.txt"
+if [[ "$bad" == 程序没了* ]]; then
+  # 只看报错那几级看不出是谁关的：把系统记的界面起落（重建、销毁、杀进程）和引擎最后几十行都打出来
+  echo "::group::程序是怎么没的"
+  adb logcat -d -b events -v time | grep -E "$pkg|configuration_changed" | cut -c1-260 | tail -40
+  echo "----"
+  adb logcat -d -v time | grep -E "[VDIWEF]/(godot|Godot|GodotActivity|ActivityManager|ActivityTaskManager|AndroidRuntime|libc|DEBUG|lowmemorykiller)" | cut -c1-260 | tail -80
+  echo "::endgroup::"
+fi
 # 拍屏和引擎自己那一帧各缩小一份打进日志（产物的下载地址有的机器连不上，日志总看得到），顺手查是不是真有画面。
 # 取出来：tools/ci/tour_shots.py <日志文件> <目录>
 python3 -c 'import PIL' 2>/dev/null || pip install -q pillow --break-system-packages >/dev/null 2>&1

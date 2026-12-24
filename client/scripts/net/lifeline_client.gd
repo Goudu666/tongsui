@@ -41,6 +41,7 @@ signal side_heard(data: Dictionary)  ## 拼一片天：对门的话，或服务�
 signal duo_beat(data: Dictionary)  ## 双人戏里的一下（服务器马上转过来的）
 signal tandem_beat(data: Dictionary)  ## 要两个人同时动手的事：谁攥住了哪头 / 谁点了第几下 / 这一回没齐（服务器马上转过来的）
 signal knock_heard(data: Dictionary)  ## 敲三下：对门的一下，或者三下敲完算什么
+signal tell_changed(data: Dictionary)    ## 亲口告诉 TA：谁说了、谁接了、都说完了
 signal nature_changed(data: Dictionary)  ## 性子：该说说 TA 了、谁说过了、都说了翻开
 signal nick_changed(data: Dictionary)  ## 起外号：该谁说了、叫什么了（duet/nick_ui.gd）
 signal back_beat(data: Dictionary)     ## 背后贴条：我那张怎么样了、街坊那半句（duet/back_ui.gd）
@@ -895,6 +896,11 @@ func back(body: Dictionary) -> void:
 	_send(Op.BACK, body)
 
 
+## 亲口告诉 TA（服务器 tell.ts）：{hi: true} 我这台懂 | {how} 怎么说 | {take} 怎么接
+func tell(body: Dictionary) -> void:
+	_send(Op.TELL, body)
+
+
 ## 住户本：读这条人生线上走完的某一世（服务器挑过的那几样）。
 ## 读不到就发 null，不弹错：老服务器没有这个接口，界面照着快照里的小传画就行
 func fetch_past(life_no: int) -> void:
@@ -1000,6 +1006,8 @@ func _on_message(op: int, text: String) -> void:
 		nick_changed.emit(data)
 	elif op == Op.BACK:
 		back_beat.emit(data)
+	elif op == Op.TELL:
+		tell_changed.emit(data)
 	elif op == Op.KEEP:
 		keep_changed.emit(data)
 	elif op == Op.SEALED:

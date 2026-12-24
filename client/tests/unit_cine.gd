@@ -143,6 +143,8 @@ func _tables() -> void:
 		for cut: Array in Director.PLANS[k].cuts:
 			check(Shots.has(str(cut[0])), "PLANS.%s 的镜头 %s 没有" % [k, cut[0]])
 	for k: String in Plan.PLAYS:
+		if k in ["tell", "tell_far"]:
+			continue  # 亲口告诉 TA：谁来演由那一道关定（client/tests/unit_tell.gd）
 		check((c.drama.list as Dictionary).keys().any(func(id: String) -> bool: return id.begins_with(k)), "PLAYS.%s 对不上哪件重场戏" % k)
 		var p := Plan.play_of(k)
 		var at := str(p.set.get("scene", ""))

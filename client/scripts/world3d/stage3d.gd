@@ -1054,7 +1054,10 @@ func _sync_actors(delta: float) -> void:
 			figures[r] = f
 			f.sunlit(_sun_skin)
 		f.visible = a.visible and not riding.has(r)
-		_glide(r, a, f, delta)
+		if (cast.get(r, {}) as Dictionary).has("walk"):
+			f.position = f.follow(cast[r].at, delta, true)    # 戏里走过来的（director3d.gd 挪 at）：脚步照真走了多少迈
+		else:
+			_glide(r, a, f, delta)
 		f.heading = INF
 		f.face_to = 0 if a.face_to == 0 else (1 if a.face_to == 2 else -1)
 		var lp: String = a._loop
@@ -1101,8 +1104,9 @@ func _sync_actors(delta: float) -> void:
 		f.tired = clampf((32.0 - float(a.needs.get("energy", 60.0))) / 26.0, 0.0, 1.0)
 		_take_seat(r, a, f, delta)
 		if part.has("at"):
-			f.walking = false
-			f.position = part.at
+			if not part.has("walk"):
+				f.walking = false
+				f.position = part.at
 			f.place = {}
 			var mate: Dictionary = cast.get("mei" if r == "qing" else "qing", {})
 			var two: bool = mate.has("at") and not mate.get("gone", false)
@@ -1333,6 +1337,11 @@ func _hold_duet(q: Node3D, m: Node3D, near: bool, delta: float) -> void:
 		f.duet_t = _duet_t
 		f.tidy = true
 		f.duet_n = 0          # 谁先动手、猜拳谁赢定死：合影时两台机器洗出来才是同一张
+
+
+## 这一出两个人站多远（米）
+func duet_gap(name: String) -> float:
+	return Duo.gap(name, figures.qing.stage) * (figures.qing.height + figures.mei.height) * 0.5 * FIG_SCALE
 
 
 func _duet_gap(q: Node3D, m: Node3D) -> float:

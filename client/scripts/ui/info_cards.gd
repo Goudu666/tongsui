@@ -37,7 +37,7 @@ func show_goal_detail() -> void:
 		return
 	var goals: Dictionary = _dict(m.last_world.get("goals"))
 	var mine: Variant = goals.get(m.my_role)
-	var theirs: Variant = goals.get(m._other())
+	var theirs: Variant = goals.get(m._other()) if not m.tells.hides(goals.get(m._other())) else null  # 放榜那天等 TA 亲口说
 	var stats: Dictionary = _dict(m.last_world.get("stats"))
 	var my_c := P.role_color(m.my_role)
 	var their_c := P.role_color(m._other())

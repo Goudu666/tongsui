@@ -20,6 +20,7 @@ const FocusUi := preload("res://scripts/ui/focus_ui.gd")
 const AfterMe := preload("res://scripts/ui/after_me.gd")
 const KnockUi := preload("res://scripts/duet/knock_ui.gd")
 const KeepUi := preload("res://scripts/duet/keep_ui.gd")
+const TellUi := preload("res://scripts/duet/tell_ui.gd")
 const NatureUi := preload("res://scripts/duet/nature_ui.gd")
 const NickUi := preload("res://scripts/duet/nick_ui.gd")
 const BackUi := preload("res://scripts/duet/back_ui.gd")
@@ -91,6 +92,7 @@ var hud: Hud
 var gestures: GestureTray
 var photo_call: PhotoCall  ## 合影：叫 TA 一起、点头、底片到了洗一张（ui/photo_call.gd）
 var promises: PromiseUi  ## 拉钩：纸带底下的小签和那几张卡（ui/promise_ui.gd）
+var tells: TellUi  ## 亲口告诉 TA：放榜那天结果先只有自己看得见（duet/tell_ui.gd，docs/TELL.md）
 var natures: NatureUi  ## 性子：说说 TA 是个什么样的人，翻开跟真选过的比（duet/nature_ui.gd，docs/NATURE.md）
 var nicks: NickUi    ## 互相起的外号（duet/nick_ui.gd，docs/PRANK.md）
 var backs: BackUi    ## 背后贴条：画、贴、摸、揭（duet/back_ui.gd，docs/PRANK.md）
@@ -498,6 +500,8 @@ func _build_layers() -> void:
 	ui.move_child(cinema, modal.get_index())   # 黑边在按钮上头、卡片底下
 	drama = DramaUi.new(self)
 	modal.add_child(drama.back())
+	tells = TellUi.new(self)
+	modal.add_child(tells.back())
 	modal_who = Cutin.new()
 	modal.add_child(modal_who)
 	modal_center = CenterContainer.new()
@@ -534,6 +538,7 @@ func _build_layers() -> void:
 	modal_scroll.add_child(pad)
 	pad.add_child(modal_body)
 	modal.add_child(drama)
+	modal.add_child(tells)
 	modal_body.minimum_size_changed.connect(_fit_modal)
 	ui.resized.connect(_fit_modal)
 
@@ -854,7 +859,7 @@ func _toast(text: String) -> void:
 	if after != null and after.on:
 		after.say(text)  # 看着 TA 过的那几年：底下就一条字幕，不再叠一张小纸条
 		return
-	if drama.on or duo.is_open():
+	if drama.on or tells.on or duo.is_open():
 		_toast_late = text  # 正演着呢：演完再说，别贴在两个人脸上
 		return
 	toast_label.text = text
@@ -997,7 +1002,7 @@ func _process(delta: float) -> void:
 		_preview_minute = fmod(_preview_minute + delta * 4.0 - 390.0, 930.0) + 390.0
 		hud.minute = _preview_minute
 		world.set_minute(_preview_minute)
-	if _toast_late != "" and not drama.on and not duo.is_open():
+	if _toast_late != "" and not drama.on and not tells.on and not duo.is_open():
 		var late := _toast_late
 		_toast_late = ""
 		_toast(late)
@@ -1008,7 +1013,7 @@ func _process(delta: float) -> void:
 	_refresh_partner()
 	_sweep_clock(delta)
 	var veiled := not offline_preview and Unveil.of(self) != Unveil.ALL  # 一世头一天：牌子还没露全，底下也没什么可按
-	world.hush = veiled or drama.on
+	world.hush = veiled or drama.on or tells.on
 	if veiled or modal.visible or after.on or cinema.hiding() or aside.showing():  # TA 那件事没完，日子停着，底下没什么可按
 		action_btn.visible = false
 		slot_btn.visible = false
@@ -1204,6 +1209,7 @@ func _make_net() -> void:
 		net.nature_changed.connect(natures.on_nature)
 		net.nick_changed.connect(nicks.on_msg)
 		net.back_beat.connect(backs.on_beat)
+		net.tell_changed.connect(tells.on_tell)
 
 
 ## 菜单里的「回大厅」：离开这条人生线（存档在服务器上，影子替你过着），回到挑人生线的那一页
@@ -1290,6 +1296,7 @@ func _on_snapshot(data: Dictionary) -> void:
 	_puppet_recent = entries.filter(func(e): return e is Dictionary and e.get("puppet") is Dictionary).slice(-2)
 	keeps.on_life(life)
 	natures.on_life(life)
+	tells.on_life(life)
 	_partner_online = bool(data.online[_other()])
 	solo_line = data.get("solo") == true
 	legacy.on_protocols(data.get("protocols"))
@@ -1463,6 +1470,7 @@ func _leave_world() -> void:
 	natures.reset()
 	nicks.reset()
 	backs.reset()
+	tells.reset()
 	sealed.reset()
 	focus.reset()
 	aside.reset()
@@ -1757,6 +1765,7 @@ func _refresh_goal(my_track: Dictionary) -> void:
 	goal_panel.visible = last_world.has("goals") and hud.visible
 	goal_panel.goal = goals.get(my_role)
 	goal_panel.their_goal = goals.get(_other())
+	goal_panel.hush = tells.hides(goal_panel.their_goal)
 	goal_panel.alone = partner_gone(_dict(last_world.get("actors")), my_role, _other())
 	goal_panel.my_color = P.role_color(my_role)
 	goal_panel.their_color = P.role_color(_other())
@@ -1836,6 +1845,7 @@ func _on_world_state(data: Dictionary) -> void:
 ## browse：自己点开看的卡（下一道关、成长账、本事），返回键就合上；别的卡要按卡上的按钮
 func _open_modal(width := MODAL_WIDTH, browse := false) -> void:
 	drama.stop()  # 正演着又有卡要弹：卡要紧，戏收掉
+	tells.stop()
 	day_card = null
 	_clear(modal_body)
 	modal.set_meta("browse", browse)
@@ -1926,6 +1936,7 @@ func _bring_home() -> void:
 func _close_modal() -> void:
 	modal.set_meta("turns", false)
 	drama.stop()
+	tells.stop()
 	modal.visible = false
 	day_card = null
 	if modal.has_meta("waiting_event"):

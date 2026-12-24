@@ -332,7 +332,7 @@ func _draw_words() -> void:
 	var y := 0.90
 	var ta := who(other())
 	if owed != "" and _phase_t < 7.0 and not asleep[other()]:
-		_banner("上辈子是你守的。困了就睡，这回有%s" % ta if owed == my_role else "上辈子%s守了一宿。这回你来守" % ta, P.OVERLAP, 0.79)
+		_banner("上辈子是你守的。困了就睡，这回有%s" % ta if owed == my_role else "上辈子%s守了一宿。这回你来守" % ta, P.OVERLAP, 0.10)
 	if not _on:
 		_banner("手指头按着，就是醒着", P.INK, y)
 	elif asleep[other()] and not coat[other()]:

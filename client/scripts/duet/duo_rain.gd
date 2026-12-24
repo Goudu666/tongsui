@@ -584,7 +584,7 @@ func _draw_words() -> void:
 	elif near and not _mine() and _in_way(way[i]):
 		_banner("前头有水坑", P.INK, y)
 	elif leak != "" and _mine() and not _turned and _phase_t > 1.2:
-		_banner("补丁漏在%s肩上。伞转一转，换到那边去" % ("你" if leak == my_role else who(leak)), P.OVERLAP, y)
+		_banner("补丁漏在你这边，%s淋不着" % who(other()) if leak == my_role else "补丁漏在%s肩上。伞转一转，漏到自己这边" % who(leak), P.OVERLAP, y)
 	elif leak == my_role and not _mine() and _phase_t < 6.0:
 		_banner("补丁漏在你肩上，叫%s转一转" % who(holder), P.OVERLAP, y)
 	elif _phase_t < 4.5:

@@ -430,7 +430,9 @@ func _draw_words() -> void:
 	elif _cat_to >= 0 and to < 0:
 		_banner("猫蹲在哪张上，就照哪张" if _mine() else "跟着猫走，点它蹲的那张", P.OVERLAP, y)
 	elif _mine():
-		if _read_n == 0:
+		if _cat_to >= 0:
+			_banner("给%s照着路" % who(other()), P.INK, y)
+		elif _read_n == 0:
 			_banner("点一张桌子，照着念给%s听" % who(other()), P.INK, y)
 		elif _read_n == 1:
 			_banner("再念一张", P.INK, y)

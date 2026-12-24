@@ -1687,7 +1687,7 @@ def boy_middle(body):
             out.append(piece("zip_%d" % i, ribbon(C, False, [(.004 if u == 0 else .996, .10), (.004 if u == 0 else .996, .99)], .010, .002), False, "metal", (4, 2), flip=False, relief=lambda s, r, W, H: .0014 * bump((r / .0042) % 1 - .5, .4)))
         return out
     return _suit(body, False, dict(TROUSERS, shoes="derby", relief=jean_relief, ease=lerp([0, .15, .3, .55, .8, 1], [.004, .009, .013, .019, .022, .023])), dict(hem=.072, dip=.046, ease=lerp([0, .3, .6, .95, 1], [.007, .010, .016, .024, .018])),
-                 dict(stuff="wool", hem=.012, open=10.0, lip=True, relief=jacket_relief, arm=lambda s, r, W, H: seam(s - W * .02) + .0020 * step(.045 - (H - r), .003) + .0012 * (H - r < .043) * bump((s / .0085) % 1 - .5, .5),
+                 dict(stuff="wool", hem=.012, open=10.0, lip=True, cap=.24, relief=jacket_relief, arm=lambda s, r, W, H: seam(s - W * .02) + .0020 * step(.045 - (H - r), .003) + .0012 * (H - r < .043) * bump((s / .0085) % 1 - .5, .5),
                       ease=lerp([0, .12, .3, .5, .85, 1], [.006, .008, .024, .036, .040, .020]), sleeve=lerp([0, .09, .18, .5, .85, 1], [.002, .004, .012, .017, .017, .008])),
                  dict(low=.12, neck=46, lapel=False), dict(wide=.03, stand=.026, fall=.044, tip=.066, gorge=.97, notch=.004, soft=True), ("accent",), more,
                  dict(knit=[("inner", 0, .030, .472, .528)], neckband=[("inner", 0, 1, .472, .528)]))  # 领子中间露出来的是衬衫，不是毛衣
@@ -1762,7 +1762,7 @@ def girl_middle(body):
         return out + hairstick(s, "side")
     return _suit(body, True, dict(TROUSERS, shoes="pump", stuff="crepe", rise=.115, gravity=2.0, ease=lerp([0, .15, .3, .55, .8, 1], [.003, .008, .016, .024, .030, .034])),
                  dict(hem=.09, dip=.020, roll=.076, ease=lerp([0, .3, .6, .95, 1], [.006, .007, .009, .013, .010])),
-                 dict(stuff="crepe", hem=-.200, open=6.0, lip=True, tie=.55, pocket=(.125, .70), buttons=(.31, .43), ease=lerp([0, .11, .24, .38, .48, .55, .65, .82, 1], [.006, .008, .017, .021, .014, .006, .022, .038, .052]), sleeve=lerp([0, .09, .18, .5, .9, 1], [.001, .003, .009, .012, .012, .014])),
+                 dict(stuff="crepe", hem=-.200, open=6.0, lip=True, cap=.24, tie=.55, pocket=(.125, .70), buttons=(.31, .43), ease=lerp([0, .11, .24, .38, .48, .55, .65, .82, 1], [.006, .008, .017, .021, .014, .006, .022, .038, .052]), sleeve=lerp([0, .09, .18, .5, .9, 1], [.001, .003, .009, .012, .012, .014])),
                  dict(low=.45, neck=60), dict(wide=.082, stand=.026, fall=.044, tip=.060), ("accent",), more)
 
 

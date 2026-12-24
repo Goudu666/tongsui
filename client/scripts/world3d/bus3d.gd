@@ -657,7 +657,7 @@ static func ride_at(t: float) -> float:
 
 ## 路边扫进来的灯不让着主灯
 func lamp_share(at: Vector3) -> float:
-	return 1.0 if at.z > 2.0 else super.lamp_share(at)
+	return 1.0 if at.z > 2.0 or absf(at.x - 10.05) < 0.1 else super.lamp_share(at)
 
 
 func _roll(delta: float) -> void:
@@ -704,10 +704,12 @@ func set_look(p_look: String) -> void:
 		(_labels.fare as Label3D).text = {"childhood": "票价 五角", "teen": "票价 五角", "middle": "票价 两元", "old": "上车刷卡"}.get(p_look, "票价 一元")
 
 
-## 夜里：售票台和后门各一盏暖的是主灯，车头车尾压暗；路灯一盏一盏扫过去
+## 夜里：售票台和后门各一盏暖的是主灯，圆盘上头一盏小的接着，车头车尾压暗；路灯一盏一盏扫过去
 func _lights() -> void:
 	_add_lamp(Vector3(7.0, 3.1, 0.35), Color(1.0, 0.80, 0.50), 5.4, 2.0)
 	_add_lamp(Vector3(12.3, 3.1, 0.35), Color(1.0, 0.80, 0.50), 5.4, 2.0)
+	# 两盏当中是折棚，照不到，人站在圆盘上半张画面全黑：圆盘上头再挂一盏小的，暗一档
+	_add_lamp(Vector3(10.05, 2.9, 0.3), Color(0.86, 0.66, 0.42), 4.6, 1.5)
 	_add_lamp(Vector3(1.3, 1.5, -1.2), Color(0.20, 0.42, 0.40), 2.6, 1.2)
 	_add_lamp(Vector3(17.4, 2.8, 0.2), Color(0.46, 0.36, 0.30), 4.6, 1.6)
 	for i in 2:

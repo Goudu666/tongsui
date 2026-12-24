@@ -89,6 +89,8 @@ void fragment() {
 	vec4 broad = grain_at(uv + 1.7, vec2(17.0), G_DIRT); // 远看的深浅：一面墙不是一个颜色
 	vec4 g = vec4(0.5);
 	vec2 nn = vec2(0.0);       // 起伏
+	// 人前头朝着镜头的面（路沿、楼板断面、墙基）：压在画面最底下，只要一块颜色，不要花
+	float sill = floor_face ? 0.0 : step(0.9, wpos.z) * step(wpos.y, ground_y + 0.02);
 	float cut = 0.0;           // 缝：往里凹，光进不去
 	float rim = 0.0;           // 磨亮的边角
 	float worn = 0.0;          // 这种料边角磨不磨得亮
@@ -100,8 +102,9 @@ void fragment() {
 		float rnd = hash(vec2(bx, row) + 3.0);
 		float far_k = clamp(cell.y / (aa * 5.0), 0.0, 1.0);  // 远了一块块就不分了
 		// 墙要让眼睛歇一歇：大片只看得出淡淡的缝，东一块西一块才露出一砖一砖的花（照着美术片背景的画法）
-		float show = smoothstep(0.52, 0.72, broad.b * 0.55 + dirt.r * 0.45);
+		float show = smoothstep(0.52, 0.72, broad.b * 0.55 + dirt.r * 0.45) * (1.0 - sill);
 		float busy = mix(0.30, 1.0, show);
+		g = mix(g, vec4(0.5, 0.5, 0.5, 1.0), 0.6 * sill);
 		col *= 1.0 + (g.b - 0.5) * mix(0.9, 2.0, show);
 		col *= 1.0 - (0.10 + vary) * step(1.0 - vary * 0.6, rnd) * far_k * busy;
 		col = mix(col, mix(col, col_b, 0.34), step(rnd, vary * 0.34) * far_k * show);
@@ -119,27 +122,31 @@ void fragment() {
 		vec2 e = min(f, 1.0 - f) * cell;
 		vec2 id = floor(q);
 		float rnd = hash(id + 1.7);
-		col *= 1.0 + (g.b - 0.5) * 1.2;
-		col *= 1.0 + (rnd - 0.55) * vary * 1.2;
+		// 脚下占着画面三分之一：缝画满了，整张图就没有歇眼的地方。大片只留淡淡的影子，东一块西一块才看得出一格一格
+		float show = mix(0.55, 1.0, smoothstep(0.50, 0.72, broad.b * 0.6 + dirt.r * 0.4));
+		show *= 1.0 - 0.75 * sill;
+		if (floor_face) show = mix(0.16, 0.85, smoothstep(0.56, 0.74, broad.b * 0.62 + dirt.r * 0.38));
+		col *= 1.0 + (g.b - 0.5) * 1.2 * show;
+		col *= 1.0 + (rnd - 0.55) * vary * 1.2 * mix(0.6, 1.0, show);
 		col *= mix(0.90, 1.06, dirt.r);
 		float chip = 0.006 * step(0.80, dirt.g);
 		float d = min(e.x, e.y) - chip;
-		float gap = stroke(max(d, 0.0), 0.018, aa);
+		float gap = stroke(max(d, 0.0), 0.018, aa) * show;
 		col = mix(col, mix(col_b * 0.55, vec3(0.30, 0.33, 0.20), 0.35 * step(0.72, dirt.g)), gap);
 		// 磨圆的边：朝着光的那两边亮，另外两边暗
-		float lip = (1.0 - smoothstep(0.010, 0.030, d)) * (1.0 - gap) * clamp(0.02 / aa, 0.0, 1.0);
-		nn = (g.rg * 2.0 - 1.0) * 0.8;
+		float lip = (1.0 - smoothstep(0.010, 0.030, d)) * (1.0 - gap) * clamp(0.02 / aa, 0.0, 1.0) * show;
+		nn = (g.rg * 2.0 - 1.0) * 0.8 * show;
 		if (e.x < e.y) nn.x += (f.x < 0.5 ? -1.0 : 1.0) * 0.40 * lip;
 		else nn.y += (f.y < 0.5 ? -1.0 : 1.0) * 0.40 * lip;
 	} else if (pattern == 3) {
 		// 柏油：石子露着，几块补丁颜色深，边上一道缝
 		g = grain_at(uv, vec2(1.1), G_ASPHALT);
-		col *= 1.0 + (g.b - 0.5) * 2.0;
+		col *= 1.0 + (g.b - 0.5) * 0.9;
 		float patch = broad.r;
 		col *= 1.0 - 0.20 * step(0.62, patch);
 		col *= 1.0 - 0.40 * stroke(abs(patch - 0.62) * 2.4, 0.03, aa * 2.0);
 		col *= mix(0.92, 1.08, dirt.r);
-		nn = (g.rg * 2.0 - 1.0) * 0.8;
+		nn = (g.rg * 2.0 - 1.0) * 0.4;
 	} else if (pattern == 4 || pattern == 10) {
 		// 木板：竖的（门、板墙）或横的（雨搭、地板）。一块板取一段木纹，板和板之间一道缝
 		vec2 q = pattern == 4 ? uv : uv.yx;
@@ -171,20 +178,20 @@ void fragment() {
 		vec4 spot = grain_at(uv + broad.b * 0.4, vec2(1.9), G_DIRT);   // 小块的锈，几处才有
 		float rust = smoothstep(0.80 - grime * 0.10, 0.88 - grime * 0.10, spot.r * 0.7 + spot.g * 0.2 + broad.g * 0.14);
 		rust = max(rust, 0.8 * smoothstep(0.80, 0.95, spot.a) * step(0.55, broad.g));
-		col = mix(col, mix(vec3(0.46, 0.24, 0.15), vec3(0.30, 0.15, 0.11), dirt.b), rust * 0.85);
+		col = mix(col, mix(vec3(0.46, 0.24, 0.15), vec3(0.30, 0.15, 0.11), dirt.b), rust * (wnrm.y < -0.5 ? 0.28 : 0.85));   // 棚顶底下的锈淡些：那儿该是一片安静的
 		nn = (g.rg * 2.0 - 1.0) * 0.5;
 		nn.x += cos(w) * 0.55 * near;
 	} else if (pattern == 6) {
 		// 抹灰墙：抹痕、细裂纹；大片深浅不匀，掉了皮的露出底下那层，边上一道阴影
 		g = grain_at(uv, vec2(2.4), G_PLASTER);
-		float shabby = smoothstep(0.1, 0.6, grime);   // 屋里的墙（grime 小）只留抹痕
+		float shabby = smoothstep(0.1, 0.6, grime) * (1.0 - 0.8 * sill);   // 屋里的墙（grime 小）只留抹痕
 		col *= 1.0 + (g.b - 0.5) * mix(0.8, 1.8, shabby);
 		col *= mix(mix(0.965, 0.91, shabby), 1.045, broad.r) * mix(mix(0.985, 0.955, shabby), 1.03, dirt.g);
 		float bite = 1.0 - 0.055 * step(0.4, grime) - 0.10 * grime * grime;
 		float peel = dirt.r * 0.82 + dirt.g * 0.18 + (broad.g - 0.62) * 0.24;   // 大图那层压一压：同一块印子不会隔几米又来一次
 		float off = smoothstep(bite, bite + 0.012, peel) * step(0.35, grime) * (floor_face ? 0.35 : 1.0);  // 地上的不算掉皮，只是一块印子
 		float lip = smoothstep(bite - 0.02, bite, peel) * (1.0 - off) * step(0.35, grime);
-		col = mix(col, col * vec3(0.76, 0.70, 0.67), off);
+		col = mix(col, col * vec3(0.84, 0.79, 0.76), off);   // 看得出是老墙就行，别比人抢眼
 		col *= 1.0 + 0.10 * lip;
 		nn = (g.rg * 2.0 - 1.0) * mix(0.4, 0.8, shabby);
 	} else if (pattern == 7) {
@@ -243,10 +250,11 @@ void fragment() {
 		float near = clamp(cell.x / (aa * 5.0), 0.0, 1.0);
 		g = grain_at(uv, vec2(1.1), G_STONE);
 		float rnd = hash(floor(vec2(w, uv.y / cell.y)));
-		col *= 1.0 + (g.b - 0.5) * 2.0;
-		col *= 1.0 + (rnd - 0.5) * 0.26 * near;
-		col *= 1.0 - 0.30 * smoothstep(0.35, 0.85, abs(fract(w) - 0.42) * 2.0) * near;
-		col = mix(col, INK, 0.60 * stroke(min(row, 1.0 - row) * cell.y, 0.03, aa));
+		float show = mix(0.35, 1.0, smoothstep(0.50, 0.72, broad.b * 0.6 + dirt.r * 0.4));   // 屋顶也一样：大片只见瓦垄，几处才看得出一片片
+		col *= 1.0 + (g.b - 0.5) * 2.0 * show;
+		col *= 1.0 + (rnd - 0.5) * 0.26 * near * show;
+		col *= 1.0 - 0.30 * smoothstep(0.35, 0.85, abs(fract(w) - 0.42) * 2.0) * near * mix(0.6, 1.0, show);
+		col = mix(col, INK, 0.60 * stroke(min(row, 1.0 - row) * cell.y, 0.03, aa) * show);
 		col = mix(col, vec3(0.33, 0.38, 0.24), 0.5 * step(0.84, dirt.r) * step(0.4, dirt.b));
 		nn = (g.rg * 2.0 - 1.0) * 0.6;
 		nn.x += (fract(w) - 0.42) * 0.9 * near;

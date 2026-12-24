@@ -360,7 +360,7 @@ def boy_middle_winter(body):
                 out.append(piece("sleevebtn%d_%s" % (i, n), W.stud(q, (.68 if n == "l" else .32) * ends(S, True, -8), -(.022 + .020 * i) * k, .0070 * k, .0035), True, "metal", (1, 1), flat=True))
         return out + W.scarf(s, C)
     return W._suit(body, False, dict(W.TROUSERS, shoes="derby", relief=W.jean_relief, ease=lerp([0, .15, .3, .55, .8, 1], [.004, .009, .013, .019, .022, .023])), dict(hem=.02, dip=.046, show=.55, ease=lerp([0, .3, .6, .95, 1], [.006, .008, .012, .016, .012])),
-                   dict(stuff="wool", hem=-.200, open=.3, lip=True, hold=.45, nip=.55, gravity=.7, slack=1.0, pocket=(.125, .50), buttons=(), ease=lerp([0, .12, .3, .48, .7, 1], [.006, .010, .024, .026, .034, .050]), sleeve=lerp([0, .09, .18, .5, .9, 1], [.002, .004, .011, .014, .014, .015])),
+                   dict(stuff="wool", hem=-.200, open=.3, lip=True, cap=.24, hold=.45, nip=.55, gravity=.7, slack=1.0, pocket=(.125, .50), buttons=(), ease=lerp([0, .12, .3, .48, .7, 1], [.006, .010, .024, .026, .034, .050]), sleeve=lerp([0, .09, .18, .5, .9, 1], [.002, .004, .011, .014, .014, .015])),
                    dict(low=.34, neck=60), dict(wide=.082, stand=.026, fall=.044, tip=.062), ("inner",), more)
 
 

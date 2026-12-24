@@ -12,6 +12,8 @@ const SHOW := {
 	"hear": {"rows": [[0.10, 0.16, "%notice", "snap"], [0.80, 0.45, "%lean", "ease"], [2.60, 0.55, "%mull", "back"], [6.60, 0.60, "%mull_up", "ease"], [9.40, 0.50, "%lean", "ease"], [12.0, 0.55, "%mull", "ease"]], "loop": [3.6, 13.4]},
 	# 不是好事：肩膀先提起来，手找个地方抓着，眼睛躲开又回来
 	"worry": {"rows": [[0.10, 0.14, "%notice", "snap"], [0.70, 0.40, "%guard", "ease"], [3.60, 0.60, "%guard_off", "ease"], [6.40, 0.45, "%guard", "ease"]], "loop": [1.6, 7.9]},
+	# 小孩攥着衣角：两只手揪在肚子前头，头埋下去，隔一会儿抬起眼睛看看
+	"clutch": {"rows": [[0.0, 0.0, "%clutch", "ease"], [2.20, 0.35, "%clutch_up", "ease"], [4.40, 0.50, "%clutch", "ease"]], "loop": [0.6, 6.4]},
 	# 好事：眼睛一亮
 	"glad": {"rows": [[0.08, 0.14, "%notice", "snap"], [0.55, 0.30, "%bright", "back"], [4.20, 0.50, "%lean_glad", "ease"], [7.60, 0.40, "%bright", "ease"]], "loop": [1.5, 9.0]},
 	# 挑好了：吸口气，点一下头，定住
@@ -195,6 +197,19 @@ func _guard_off() -> Dictionary:
 func _qing_guard() -> Dictionary:
 	return _of({"spine": Vector3(-0.04, -0.04, 0.05), "chest": Vector3(0.18, -0.04, 0.06), "neck": Vector3(0.04, 0.06, 0.0), "head": Vector3(0.05, 0.06, 0.06), "cl_l": Vector3(0, -0.10, 0.18), "cl_r": Vector3(0, -0.02, 0.24), "arm_r": _to_nape(),
 		"face": {"brow_knit": 0.60, "brow_up": 0.20, "smile": -0.35, "squint": 0.18}, "look": Vector2(0.44, -0.12)})
+
+
+## 攥着衣角：两只拳头并在衣摆那儿，肩膀往里收，两只脚尖对着
+func _clutch() -> Dictionary:
+	var hip: float = f._spec.hip_half
+	var fist := _arm("hips", Vector3(hip * 0.30, 0.045 * f.height, hip * 1.62), Vector3(-0.55, -0.80, 0.15), Vector3(-0.15, 0.1, -1.0), Vector3(1.0, -0.5, -0.5), "grip", "fist")
+	return _of({"hips": Vector3(0.02, 0.0, 0.0), "spine": Vector3(0.04, 0.0, 0.0), "chest": Vector3(0.14, 0.0, 0.0), "neck": Vector3(0.08, 0.02, 0.0), "head": Vector3(0.10, 0.02, 0.05), "cl_l": Vector3(0, -0.16, 0.14), "cl_r": Vector3(0, -0.16, 0.14), "arm_l": fist, "arm_r": fist.duplicate(),
+		"ft_r": [0.30, 0.0, 0.0, 0.0, -0.10], "ft_l": [0.30, 0.0, 0.0, 0.0, -0.10],
+		"face": {"brow_up": 0.70, "brow_knit": 0.10, "smile": -0.20, "ache": 0.35}, "look": Vector2(0.10, -0.40)})
+
+
+func _clutch_up() -> Dictionary:
+	return _on("clutch", {"neck": Vector3(-0.02, 0.04, 0.0), "head": Vector3(-0.08, 0.06, 0.08), "face": {"brow_up": 0.90, "wide": 0.35, "smile": -0.10}, "look": Vector2(0.20, 0.35)})
 
 
 ## 眼睛一亮

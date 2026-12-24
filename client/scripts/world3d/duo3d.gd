@@ -4,16 +4,16 @@ extends RefCounted
 ## 手碰手、手碰衣裳的地方都按对方身上那一点现算（f._on_mate），个子不一样也碰得上。
 ## 只是看着热闹：不走服务器，不影响数值，谁一迈步就散
 
-## at 哪几个岁数；gap 两人站多近（几分之几个身高）；look 站法：face 面对面、side 肩并肩；len 多长；close 默契里的「亲近」到多少才有；w 多常见
+## at 哪几个岁数；gap 两人站多近（几分之几个身高，也可以一个岁数一个数：年轻人瘦，得挨得更近才挽得上）；look 站法：face 面对面、side 肩并肩；len 多长；close 默契里的「亲近」到多少才有；w 多常见
 const SHOW := {
 	"clap": {"at": ["childhood"], "gap": 0.50, "look": "face", "len": 7.6, "w": 1.4},
 	"rps": {"at": ["childhood", "teen", "young"], "gap": 0.62, "look": "face", "len": 5.4, "w": 1.0},
-	"whisper": {"at": ["childhood", "teen", "young"], "gap": 0.31, "look": "side", "len": 6.4, "w": 1.0, "close": 25},
+	"whisper": {"at": ["childhood", "teen", "young"], "gap": {"childhood": 0.275, "teen": 0.31, "young": 0.205}, "look": "side", "len": 6.4, "w": 1.0, "close": 25},
 	"bump": {"at": ["teen", "young"], "gap": 0.33, "look": "side", "len": 5.2, "w": 1.1, "close": 25},
 	"collar": {"at": ["young", "middle", "old"], "gap": 0.30, "look": "face", "len": 5.6, "w": 1.0, "close": 45},
 	"hands": {"at": ["young", "middle", "old"], "gap": 0.36, "look": "side", "len": 7.5, "w": 0.9, "close": 60},
-	"arm": {"at": ["middle", "old"], "gap": 0.24, "look": "side", "len": 7.5, "w": 1.2, "close": 55},
-	"pinky": {"at": [], "gap": 0.52, "look": "face", "len": 5.0, "w": 0.0},   # 只在真拉上钩的时候演
+	"arm": {"at": ["young", "middle", "old"], "gap": {"young": 0.158, "middle": 0.205, "old": 0.215}, "look": "side", "len": 7.5, "w": 1.2, "close": 55},
+	"pinky": {"at": [], "gap": {"childhood": 0.40, "old": 0.47, "middle": 0.42, "teen": 0.38, "young": 0.38}, "look": "face", "len": 5.0, "w": 0.0},   # 只在真拉上钩的时候演
 }
 
 var a: RefCounted
@@ -38,6 +38,11 @@ static func pick(stage: String, close: float, last: String, roll: float) -> Stri
 		if roll * sum <= q[1]:
 			return q[0]
 	return ""
+
+
+static func gap(what: String, stage: String) -> float:
+	var g: Variant = SHOW[what].gap
+	return float((g as Dictionary).get(stage, (g as Dictionary).values()[0])) if g is Dictionary else float(g)
 
 
 func play(p: Dictionary, what: String, t: float, _dir: int) -> void:
@@ -224,22 +229,22 @@ func _whisper(p: Dictionary, t: float, dir: int) -> void:
 	var teller := _first()
 	var H: float = f.height
 	if teller:
-		_side(p, dir, lerpf(20.0, 58.0, on))
+		_side(p, dir, lerpf(20.0, 74.0, on))
 	else:
 		_side(p, dir, 14.0)
 	_body(p, [[3.7, 0.16, "ha_in", "in"], [3.88, 0.22, "ha", "back"]] if t > 3.7 else [], t, dir)
 	if on > 0.0:
 		var gap: float = f.partner.height - H
 		if teller:
-			f._add(p, "spine", Vector3(0.10, 0, 0) * on)
+			f._add(p, "spine", Vector3(0.16, 0, 0) * on)
 			f._add(p, "chest", Vector3(0.10, 0, 0) * on)
-			f._add(p, "neck", Vector3(-0.10, 0.10 * dir, 0) * on)
+			f._add(p, "neck", Vector3(-0.12, 0.10 * dir, 0) * on)
 			f._add(p, "head", Vector3(clampf(-gap * 1.2, -0.25, 0.2), 0.05 * dir, 0) * on)
 			p.y = float(p.y) + clampf(gap * 0.35, 0.0, 0.03) * on
 			var n := "r" if dir > 0 else "l"
 			var sg := 1.0 if n == "l" else -1.0
 			# 靠镜头那只手拢在嘴边：看得见手，看不见嘴
-			f._hand(p, sg, f._on_head(Vector3(sg * 0.62, -0.72, 1.36)), Vector3(-sg * 0.10, 0.80, 0.55), Vector3(-sg, 0.0, -0.10), Vector3(sg, -1.0, 0.1), "palm", "flat", on)
+			f._hand(p, sg, f._on_head(Vector3(sg * 0.62, -1.27, 1.38)), Vector3(-sg * 0.05, 0.86, 0.50), Vector3(-sg, 0.0, -0.30), Vector3(sg, -1.0, 0.1), "palm", "flat", on)
 			var syl := absf(sin(t * 10.5)) * on
 			p.open = 0.30 * syl
 			p.smile = 0.45
@@ -397,25 +402,29 @@ func _arm(p: Dictionary, t: float, dir: int) -> void:
 	var sway := 0.020 * sin(t * 1.7)
 	f._add(p, "spine", Vector3(0, 0, sway))
 	f._add(p, "head", Vector3(0, 0, -sway))
+	var H: float = f.height
 	if f.role == "qing":
+		# 里头那条胳膊弯着横在肚子前头，肘往外支一点，给她留出穿过去的空
 		var hip: float = f._spec.hip_half
-		f._hand(p, sg, f._on_hips(Vector3(sg * hip * 0.42, 0.150 * f.height, hip + 0.085 * f.height)), Vector3(-sg * 0.85, 0.12, 0.35), Vector3(-sg * 0.1, -0.35, -1.0), Vector3(sg, -0.55, -0.35), "palm", "relax", on)
+		f._hand(p, sg, f._on_hips(Vector3(sg * hip * 0.10, 0.135 * H, hip + 0.050 * H)), Vector3(-sg * 0.95, 0.10, 0.15), Vector3(0, -0.15, -1.0), Vector3(sg, -0.75, -0.55), "palm", "hold", on)
 		var pat: float = a._span(t, 2.4, 2.8, 5.6, 6.1)
 		var tap: float = absf(sin((t - 2.9) * 4.6)) * a._span(t, 2.9, 3.0, 4.6, 4.9)
 		if pat > 0.0:
-			var there: Vector3 = f._on_hips(Vector3(sg * hip * 0.86, (0.190 + 0.020 * tap) * f.height, hip + 0.100 * f.height))
-			f._hand(p, -sg, there, Vector3(sg * 0.90, -0.10, 0.10), Vector3(0, -0.75, -0.65), Vector3(-sg, -0.6, 0.0), "palm", "flat", pat)
+			var there: Vector3 = _crook(f, sg) + Vector3(-sg * 0.018, 0.034 + 0.018 * tap, 0.040) * H
+			f._hand(p, -sg, there, Vector3(sg * 0.90, 0.05, 0.05), Vector3(0, -0.70, -0.70), Vector3(-sg, -0.9, 0.0), "palm", "flat", pat)
 		var see: float = a._span(t, 2.2, 2.6, 5.2, 5.8)
 		_look(p, dir, 0.60 * see, 0.15)
 		p.smile = lerpf(float(p.smile), 0.9, see)
 		p.happy = 0.45 * see
 		return
-	# 两只手搭在他前臂上：里头那只从他胳膊弯里穿过去，外头那只搭上来
-	var el := Vector3(-sg * float(f.partner._spec.hip_half) * 1.10, 0.155 * f.partner.height, float(f.partner._spec.hip_half) + 0.030 * f.height)
-	var grab: Vector3 = f._on_mate("hips", el)
-	f._hand(p, sg, grab + Vector3(0, -0.004, 0.030) * float(f.height), Vector3(sg * 0.80, 0.05, 0.55), Vector3(0.0, -0.35, -0.95), Vector3(sg * 0.3, -0.9, -0.6), "palm", "drape", on)
-	f._hand(p, -sg, grab + Vector3(-sg * 0.030, 0.030, 0.012) * float(f.height), Vector3(sg * 0.92, 0.10, 0.25), Vector3(0.0, -0.70, -0.70), Vector3(-sg, -0.8, 0.1), "palm", "drape", on)
-	var lean: float = a._span(t, 1.3, 2.1, 6.3, 6.9)
+	# 里头那只手从他胳膊和身子当中穿出来，搭在他前臂上；外头那只扶着他的上臂
+	var mate: Node3D = f.partner
+	var crook := _to_me(_crook(mate, -sg))
+	var side := "l" if sg < 0.0 else "r"
+	var up: Vector3 = _to_me((mate._rel(mate.j["sh_" + side]).origin as Vector3).lerp(mate._rel(mate.j["el_" + side]).origin, 0.72))
+	f._hand(p, sg, crook + Vector3(0, 0.024, 0.012) * H, Vector3(sg * 0.45, -0.30, 0.85), Vector3(0.0, -0.90, -0.40), Vector3(-sg * 0.2, -0.6, -1.0), "palm", "drape", on)
+	f._hand(p, -sg, up + Vector3(-sg * 0.012, 0.012, 0.050) * H, Vector3(sg * 0.88, 0.42, 0.0), Vector3(0.0, 0.0, -1.0), Vector3(-sg, -0.45, 0.75), "palm", "drape", on)
+	var lean: float = a._span(t, 1.3, 2.1, 6.3, 6.9) * (1.5 if f.stage == "young" else 1.0)
 	f._add(p, "spine", Vector3(0, 0, -0.05 * dir * lean))
 	f._add(p, "chest", Vector3(0, 0, -0.05 * dir * lean))
 	f._add(p, "neck", Vector3(0, 0, -0.08 * dir * lean))
@@ -425,26 +434,38 @@ func _arm(p: Dictionary, t: float, dir: int) -> void:
 	p.brow_up = 0.35
 
 
+## 这个人这条前臂上、靠近胳膊弯的那一点（他自己的 root 坐标）
+func _crook(who: Node3D, sg: float) -> Vector3:
+	var n := "l" if sg > 0.0 else "r"
+	return (who._rel(who.j["el_" + n]).origin as Vector3).lerp(who._rel(who.j["hand_" + n]).origin, 0.42)
+
+
+## 对方 root 坐标里的一点 → 我的 root 坐标
+func _to_me(at: Vector3) -> Vector3:
+	return (f.j.root as Node3D).global_transform.affine_inverse() * ((f.partner.j.root as Node3D).global_transform * at)
+
+
 # ======================================================================
 # 拉钩：小拇指勾小拇指，上下晃三下，大拇指再一盖。一百年不许变
 # ======================================================================
 
 func _pinky(p: Dictionary, t: float, dir: int) -> void:
-	_side(p, dir, 54.0)
+	# 身子侧够了再伸手：侧得少，靠镜头的胳膊要从胸前横过去，上臂扎进身子里，看着像断了一截。脸再转回来一点给人看
+	p.yaw = dir * deg_to_rad(64.0)
 	_body(p, [], t, dir)
-	var n := "r" if dir > 0 else "l"
-	var sg := 1.0 if n == "l" else -1.0
+	var sg := -float(dir)
 	var out := smoothstep(0.25, 0.60, t) * (1.0 - smoothstep(4.3, 4.7, t))
 	var hook := smoothstep(0.75, 0.95, t)
 	var shake: float = sin((t - 1.1) * TAU / 0.62) * a._span(t, 1.10, 1.25, 2.75, 2.96)
 	var stamp: float = a._span(t, 3.05, 3.20, 4.2, 4.4)
 	var fwd := _dir(p, Vector3(dir, 0, 0))
-	var at: Vector3 = _mid(p, 0.66) + Vector3(0, 0.030 * f.height * shake, 0) - fwd * (0.035 + 0.05 * (1.0 - hook)) * f.height
-	f._hand(p, sg, at, (fwd * 0.55 + Vector3(0, 0.55 + 0.5 * stamp, 0)).normalized(), Vector3(-sg, 0, 0.05), Vector3(sg, -1.0, -0.2), "palm", "pinky", out)
+	var at: Vector3 = _mid(p, 0.73) + Vector3(0, (0.030 * shake + (0.003 if f.role == "qing" else -0.003)) * f.height, 0) - fwd * (0.0275 + 0.05 * (1.0 - hook)) * f.height
+	f._hand(p, sg, at, (fwd * 0.92 + Vector3(0, 0.22 + 0.16 * stamp, 0)).normalized(), Vector3(-sg, 0, 0.05), Vector3(sg, -1.0, -0.2), "palm", "pinky", out)
 	f._add(p, "spine", Vector3(0.06, 0, 0) * out)
 	f._add(p, "chest", Vector3(0.03 - 0.03 * shake, 0, 0) * out)
 	f._add(p, "head", Vector3(0.05 * shake, 0, -0.06 * dir * out))
-	_look(p, dir, 0.35, 0.35 * (1.0 - stamp) * out)
+	f._add(p, "neck", Vector3(0, -0.24 * dir, 0) * out)
+	_look(p, dir, 0.20, (0.35 if f.role == "qing" else 0.12) * (1.0 - stamp) * out)
 	p.smile = lerpf(0.45, 0.95, stamp)
 	p.happy = 0.75 * stamp
 	p.brow_up = 0.45

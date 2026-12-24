@@ -1022,7 +1022,7 @@ function lifeEndDay(s: LifeState, c: Content): LogEntry[] {
   var summary = lifeEntry(s, "day", "");
   var parts: string[] = [];
   // 记下今天的心气，亲近变淡，岁数不饶人（要赶在下面「心情回归日常」之前）
-  growthDayEnd(s, c);
+  var missed = missedView(s, c, growthDayEnd(s, c)); // 没碰上的那天，两边各说一句（missed.ts）。趁今天还没翻过去
   focusDayEnd(s, c); // 今天照着心思过没有（focus.ts）
   kidDayEnd(s, c); // 孩子不押也自己长一点（family.ts）
   kidSync(s, c);
@@ -1126,13 +1126,14 @@ function lifeEndDay(s: LifeState, c: Content): LogEntry[] {
   s.log[si0] = summary; // goal、post 挂好了，写回长卷（见上面 si0）
   // 今天的时间花在了哪：只发给客户端的那一份带上，长卷里那一份不带（一辈子七十几天，存档不用背着）
   // 兜里净多了多少（money）也一样只给客户端
-  if (w.segs || cashAny) {
+  if (w.segs || cashAny || missed) {
     var si = out.indexOf(summary);
     if (si >= 0) {
       var copy: any = {};
       for (var ck in summary) copy[ck] = (summary as any)[ck];
       if (w.segs) copy.spent = w.segs;
       if (cashAny) copy.money = cash;
+      if (missed) copy.missed = missed;
       out[si] = copy as LogEntry;
     }
   }

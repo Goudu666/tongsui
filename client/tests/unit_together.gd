@@ -114,7 +114,7 @@ func _run() -> void:
 	world({}, 1500, 1556)
 	check(not ui.on() and not w.paired and not w.led and not w.street.together, "松开了")
 	for i in 40:
-		w._two_shot(0.1)
+		w._push_in(0.1)
 	check(is_equal_approx(w.camera.zoom.x, zoom), "镜头退回原样 %f %f" % [w.camera.zoom.x, zoom])
 
 	# ---------- 去找 TA、直接到 ----------

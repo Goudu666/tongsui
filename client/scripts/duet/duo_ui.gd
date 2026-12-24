@@ -23,6 +23,7 @@ const Stairs := preload("res://scripts/duet/duo_stairs.gd")
 var m: Node  ## main.gd
 var stage: Stage = null
 var event_id := ""
+var locks := {}   ## 戏演完接着摆选项：哪几条走不了（服务器随事件一起说的）。丢过一回，走不了的摆成能点的，点了服务器不认
 var haptics := true   ## 测试关掉
 var _napping := false
 var instant := false  ## 截图和测试：不等台子上那一下演完
@@ -69,6 +70,7 @@ func is_open() -> bool:
 func show(pe: Dictionary, ev: Dictionary) -> void:
 	close()
 	event_id = str(pe.eventId)
+	locks = pe.get("locks") if pe.get("locks") is Dictionary else {}
 	m._open_modal(m.MODAL_WIDE)
 	m.modal.set_meta("waiting_event", pe.eventId)
 	m.modal_card.visible = false
@@ -132,7 +134,7 @@ func on_msg(d: Dictionary) -> void:
 				pe.merge(now, true)
 			pe.erase("duo")
 			close()
-			m.cards.on_event_started({"event": pe})
+			m.cards.on_event_started({"event": pe, "locks": locks})
 
 
 ## 断线重连，台子还摆着：漏掉的那几下问服务器要一整份；断着的时候已经演完了的，补上收场

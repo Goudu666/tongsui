@@ -166,6 +166,23 @@ const line = (pts) => pts.map(([x, y]) => b36(x) + b36(y)).join("");
   assert.ok(knew / tried > 0.75, `画得像，TA 多半一眼猜着（${knew}/${tried}，蒙的话是 ${blind.toFixed(0)}）`);
 }
 
+// ---------- 一个人过：一直画不停手，电脑也会猜，不会把日子停在这儿 ----------
+{
+  const s = life(5);
+  const pe = put(s, "u_note");
+  const a = G("duoView")(s, C, pe).lead;
+  send(s, a, { hi: true });
+  G("duoHandOver")(pe, other(a), false);
+  send(s, a, { pick: 0 });
+  const n = pe.duo.note;
+  n.next = 1e9;
+  for (let i = 0; i < 160 && n.phase === "draw"; i++) { // 一秒两笔，乱涂
+    send(s, a, { ink: line([[100 + (i * 37) % 800, 100 + (i * 53) % 400], [130 + (i * 37) % 800, 160 + (i * 53) % 400]]), n: 1 });
+    run(s, 0.5, { unhurried: a });
+  }
+  assert.equal(n.phase, "show", "涂了八十秒，TA 总得猜出个结果");
+}
+
 // ---------- 不在场、不动、旧安装包 ----------
 {
   // 都不在：掷一回就过去
@@ -197,6 +214,13 @@ const line = (pts) => pts.map(([x, y]) => b36(x) + b36(y)).join("");
   send(s4, "qing", { hi: true });
   run(s4, 32, { unhurried: "qing" });
   assert.ok(pe4.duo.auto.mei && !pe4.duo.auto.qing);
+  // 手交给服务器的那个人没说过 hi：得告诉先到的那边 TA 好了，不然那边一直写着「等 TA 看完」，点什么都不算
+  const s5 = life(9);
+  put(s5, "u_note");
+  const first = send(s5, "qing", { hi: true }).msgs[0].body.full;
+  assert.ok(!first.ready.mei, "你手快，TA 还没好");
+  const told = run(s5, 32).msgs.filter((m) => m.body.hi);
+  near(told, [{ to: ["qing"], body: { hi: "mei" } }], "说一回就够");
 }
 
 // ---------- 命运排得上、一辈子一回 ----------

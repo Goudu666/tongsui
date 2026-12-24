@@ -11,10 +11,13 @@ extends SceneTree
 
 const Title3D := preload("res://scripts/world3d/title3d.gd")
 const Stage3D := preload("res://scripts/world3d/stage3d.gd")
+const Faces := preload("res://scripts/world3d/faces3d.gd")
+const Regard := preload("res://scripts/world3d/regard3d.gd")
 
 ## 镜头：cam = 相机相对两个人脚底中点的位置（米），aim = 看向哪儿（相对同一点），fov 竖直视角。
 ## x = 我在 2D 图上的位置，gap = 对门离我多远（null = 只有我），floor = 第几层（图上从上往下），
 ## me / other = 两个人在做的事（map.yaml 的行动 id，决定演哪套动作）。
+## face = 两个人各是什么脸（faces3d.gd 的 BOOK），没写就是浅笑。游戏里的脸是随机演的，照片要点名，不然离别那张会抽到大笑。
 const SHOTS := [
 	# 标题页的静帧是天还没亮的那一刻（活的 3D 从这儿接着亮）；title_up 是太阳出来以后，商店图用
 	{"name": "title", "title": true, "rise": 0.0},
@@ -32,13 +35,13 @@ const SHOTS := [
 		"me": "rail_talk", "other": "rail_talk", "turn_to": {"qing": 50.0, "mei": -45.0}, "cam": Vector3(-1.0, 1.55, 4.6), "aim": Vector3(0.2, 1.05, -0.6), "fov": 32.0},
 	# 四 远近：冬天傍晚下着雪，楼下车站，一个人搬着箱子要走
 	{"name": "ch4", "scene": "street", "floor": 0, "x": 410, "gap": 130, "minute": 1150, "stage": "young", "season": "winter", "turn": 0,
-		"me": "help_out", "mood": 0.0, "turn_to": {"mei": -35.0}, "cam": Vector3(0.7, 1.0, 5.0), "aim": Vector3(0.0, 1.1, 0.0), "fov": 32.0},
+		"me": "help_out", "mood": 0.0, "face": {"qing": "miss_you", "mei": "hold_tears"}, "turn_to": {"mei": -35.0}, "cam": Vector3(0.7, 1.0, 5.0), "aim": Vector3(0.0, 1.1, 0.0), "fov": 32.0},
 	# 五 安家：楼道里，晚上，两家门口说话
 	{"name": "ch5", "scene": "building", "floor": 1, "x": 1560, "gap": 120, "minute": 1150, "stage": "middle", "season": "spring", "turn": 0,
-		"me": "chat", "other": "chat", "cam": Vector3(-0.5, 1.0, 4.6), "aim": Vector3(0.0, 1.1, 0.0), "fov": 33.0},
+		"me": "chat", "other": "chat", "face": {"qing": "smile", "mei": "smile"}, "cam": Vector3(-0.5, 1.0, 4.6), "aim": Vector3(0.0, 1.1, 0.0), "fov": 33.0},
 	# 六 半辈子：早点铺，夏天早上
 	{"name": "ch6", "scene": "street", "floor": 0, "x": 520, "gap": 125, "minute": 430, "stage": "middle", "season": "summer", "turn": 0,
-		"me": "chat", "other": "chat", "cam": Vector3(0.6, 1.0, 4.8), "aim": Vector3(0.0, 0.98, 0.0), "fov": 33.0},
+		"me": "chat", "other": "chat", "face": {"qing": "smile", "mei": "smile"}, "cam": Vector3(0.6, 1.0, 4.8), "aim": Vector3(0.0, 0.98, 0.0), "fov": 33.0},
 	# 七 河边：老了，秋天傍晚钓鱼
 	{"name": "ch7", "scene": "river", "floor": 0, "x": 1960, "gap": 120, "minute": 1135, "stage": "old", "season": "autumn", "turn": 0,
 		"me": "fish", "other": "walk_river", "cam": Vector3(-0.9, 1.6, 4.8), "aim": Vector3(0.2, 1.0, -0.4), "fov": 33.0},
@@ -312,6 +315,7 @@ func _game(shots: Array) -> void:
 			st.layer = -1 if hud else 100  # 3D 那层盖住所有 2D（名字牌、气泡、互动点）
 			if st.vp != null:
 				st.vp.msaa_3d = Viewport.MSAA_8X
+			st._faces = Posed.new(s.get("face", {}))
 		rig.stage = st
 		rig.shot = s
 		# 游戏里原样拍的那张：2D 镜头推近一点（3D 跟着 2D 镜头走）
@@ -374,3 +378,18 @@ func _hide_ui(w: Node, keep: bool) -> void:
 		main.hud.tag = ""
 		for r in ["qing", "mei"]:
 			w.actors[r].display_name = main.names[r]
+
+
+## 两个人的脸钉住：点了什么脸就一直是什么脸（换掉 stage3d 那份随机演的）
+class Posed extends Regard:
+	var face := {}
+
+	func _init(face_: Dictionary) -> void:
+		super(1)
+		face = face_
+
+	func tick(_delta: float, q: Node3D, m: Node3D, _near: bool, _busy := false) -> void:
+		for f: Node3D in [q, m]:
+			var o := m if f == q else q
+			f.regard = {"mix": Faces.blend([[str(face.get(f.role, "soft")), 1.0]], f.stage, f.role), "w": 1.0,
+				"dir": 1 if o.position.x > f.position.x else -1, "body": 0.6, "eyes": 0.6, "turn": 0.2, "pair": true}

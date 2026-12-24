@@ -19,7 +19,7 @@ func _init(p_sheet: Dictionary, p_name: String, p_taped: bool) -> void:
 	taped = p_taped
 	said = "%s画的%s" % [p_name, str(sheet.get("word", ""))]
 	for s in sheet.get("ink", []):
-		_lines.append({"r": "qing" if str(s).begins_with("q") else "mei", "pts": decode(str(s).substr(1))})
+		_lines.append(line_of(str(s)))
 	custom_minimum_size = Vector2(W, W * PAGE.y / PAGE.x + 112.0)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
@@ -30,6 +30,24 @@ static func encode(p: Vector2) -> String:
 
 static func decode(s: String) -> PackedVector2Array:
 	return Ink.decode(s)
+
+
+## 存着的一笔：头一个字母是谁画的，后头是点
+static func line_of(s: String) -> Dictionary:
+	return {"r": "qing" if s.begins_with("q") else "mei", "pts": decode(s.substr(1))}
+
+
+## 透出来的印子：不分谁画的，一个颜色
+static func draw_ghost(c: CanvasItem, ink: Array, r: Rect2, color: Color, w := 13.0) -> void:
+	var k := r.size / PAGE
+	for line: Dictionary in ink:
+		var pts := PackedVector2Array()
+		for p: Vector2 in line.pts:
+			pts.append(r.position + p * k)
+		if pts.size() == 1:
+			c.draw_circle(pts[0], w * 0.5, color, true, -1.0, true)
+		elif pts.size() > 1:
+			c.draw_polyline(pts, color, w, true)
 
 
 static func draw_ink(c: CanvasItem, ink: Array, r: Rect2, w := 9.0) -> void:

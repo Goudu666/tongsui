@@ -8,6 +8,8 @@
 // 服务器替着动（auto）的时候：画的照 content/duo.yaml 里的样子一笔一笔画，偶尔没听见粉笔停了；猜的真看你画的是什么：
 // 拿你的笔画和八张纸片上的样子比（点云比对，见 noteApart），像谁猜谁，所以画得好 TA 真猜得着，画岔了 TA 真会猜岔。
 //
+// 上一世传过的（d.again）：头一张的三个词里有一个是上回那张，挑了它，纸背面透出上回的印子，照着描就是；对方那边看不见。
+//
 // 纸是 1000 × 640 的格子。一笔存成一串字：头一个字母是谁画的（q / m），后面四个字一个点，x、y 各两位三十六进制。
 
 var NOTE_W = 1000;
@@ -68,6 +70,8 @@ interface NoteState {
   who: Role | null;
   /** 传完的那几张 */
   done: NoteSheet[];
+  /** 上一世头一张画的：哪个词、怎么画的 */
+  old?: { word: string; ink: string[] };
   /** 替着画的那一位：第几笔、笔画上走了多远；替着猜的那一位：什么时候开口 */
   auto: { stroke: number; at: number; hold: number; guess: number; asked: boolean; brave: boolean };
 }
@@ -119,7 +123,9 @@ function noteFresh(s: LifeState, c: Content, d: DuoState, turn: number) {
   n.turn = turn;
   n.phase = "pick";
   n.since = d.clock;
-  n.picks = noteDraw(s, noteDraw(s, pool, NOTE_PICKS - 1).concat(["@" + lifeOther(noteDrawer(d))]), NOTE_PICKS);
+  var must = ["@" + lifeOther(noteDrawer(d))];
+  if (!turn && n.old && must.indexOf(n.old.word) < 0) must.push(n.old.word);
+  n.picks = noteDraw(s, noteDraw(s, pool.filter(function (id) { return must.indexOf(id) < 0; }), NOTE_PICKS - must.length).concat(must), NOTE_PICKS);
   n.word = "";
   n.tiles = [];
   n.wrong = [];
@@ -129,6 +135,17 @@ function noteFresh(s: LifeState, c: Content, d: DuoState, turn: number) {
   n.inkAt = d.clock;
   n.auto = { stroke: 0, at: 0, hold: d.clock + NOTE_AUTO_THINK, guess: 0, asked: false, brave: false };
   d.moved = { qing: d.clock, mei: d.clock };
+}
+
+/** 替着挑：有上一世那张，一半时候挑它 */
+function noteAutoPick(s: LifeState, n: NoteState): number {
+  var old = !n.turn && n.old ? n.picks.indexOf(n.old.word) : -1;
+  return old >= 0 && lifeRand(s) < 0.5 ? old : Math.floor(lifeRand(s) * n.picks.length);
+}
+
+/** 这会儿画的正是上一世那张 */
+function noteSame(n: NoteState): boolean {
+  return !n.turn && !!n.old && n.word === n.old.word;
 }
 
 function notePick(s: LifeState, c: Content, d: DuoState, i: number, out: DuoMsg[]) {
@@ -290,7 +307,7 @@ function noteLike(c: Content, d: DuoState): [number, number] {
 function noteAutoDraw(s: LifeState, c: Content, d: DuoState, role: Role, dt: number, out: DuoMsg[]) {
   var n = d.note!;
   if (n.phase === "pick") {
-    if (d.clock - n.since > NOTE_AUTO_THINK) notePick(s, c, d, Math.floor(lifeRand(s) * n.picks.length), out);
+    if (d.clock - n.since > NOTE_AUTO_THINK) notePick(s, c, d, noteAutoPick(s, n), out);
     return;
   }
   if (n.phase !== "draw" || (n.look > 0 && !n.auto.brave) || d.clock < n.auto.hold) return;
@@ -342,6 +359,9 @@ var DUO_NOTE: DuoScene = {
       turn: 0, phase: "pick", since: 0, picks: [], word: "", tiles: [], wrong: [], ink: [], pen: { qing: -1, mei: -1 }, points: 0, inkAt: 0,
       look: 0, next: 9, caught: 0, who: null, done: [], auto: { stroke: 0, at: 0, hold: 0, guess: 0, asked: false, brave: false },
     };
+    var past = againDuo(s, "note"), id = past && past.word;
+    if (id === "@") d.note.old = { word: "@" + lifeOther(d.lead), ink: past!.ink || [] };
+    else if (id && noteWord(c, id).id === id) d.note.old = { word: id, ink: past!.ink || [] };
     noteFresh(s, c, d, 0);
   },
 
@@ -385,6 +405,9 @@ var DUO_NOTE: DuoScene = {
       word: (mine || open) && n.word ? say(n.word) : "",
       tiles: n.tiles.map(say), wrong: n.wrong, ink: n.ink, look: n.look, caught: n.caught,
       how: open ? n.done[n.done.length - 1].how : "",
+      // 上一世那张：三个词里是哪一个、纸背面的印子。猜的人等亮出来了才看得见
+      mark: mine && n.phase === "pick" && !n.turn && n.old ? n.picks.indexOf(n.old.word) : -1,
+      old: noteSame(n) && (mine || open) ? n.old!.ink : [],
     };
   },
 
@@ -400,7 +423,7 @@ var DUO_NOTE: DuoScene = {
     var n = d.note!;
     while (n.done.length < 2) {
       if (n.phase === "show" || n.done.length > n.turn) noteFresh(s, c, d, 1);
-      if (n.phase === "pick") notePick(s, c, d, Math.floor(lifeRand(s) * n.picks.length), []);
+      if (n.phase === "pick") notePick(s, c, d, noteAutoPick(s, n), []);
       var miss: number[] = [];
       for (var i = 0; i < n.tiles.length && miss.length < 2; i++) if (n.tiles[i] !== n.word && lifeRand(s) > 0.6 + 0.35 * tandemShare(s, c)) miss.push(i);
       n.wrong = miss;
@@ -415,7 +438,7 @@ var DUO_NOTE: DuoScene = {
     var say = function (id: string) { return noteText(s, c, id); };
     var keep = {
       caught: n.caught, who: n.who,
-      sheets: n.done.map(function (x) { return { by: x.by, word: say(x.word), ink: x.ink, wrong: x.wrong.map(say), how: x.how }; }),
+      sheets: n.done.map(function (x) { return { by: x.by, id: x.word, word: say(x.word), ink: x.ink, wrong: x.wrong.map(say), how: x.how }; }),
     };
     var words: { [k: string]: string } = { x: n.done.length ? say(n.done[0].word) : "", y: n.done.length > 1 ? say(n.done[1].word) : "", z: "", w: "" };
     // z：头一回猜岔成了什么；w：那一张本来画的是什么；c：谁叫老师看见的
@@ -426,9 +449,10 @@ var DUO_NOTE: DuoScene = {
   },
 };
 
-/** 怎么成的：叫老师收走了 / 有一张是凑到耳朵边上说的 / 都是一眼猜着 / 猜岔过 */
+/** 怎么成的：叫老师收走了 / 又是上一世那张，还猜着了 / 有一张是凑到耳朵边上说的 / 都是一眼猜着 / 猜岔过 */
 function noteHow(n: NoteState): string {
   if (n.caught) return "caught";
+  if (n.old && n.done[0].word === n.old.word && n.done[0].how === "got") return "same";
   if (n.done.some(function (x) { return x.how === "told"; })) return "told";
   return n.done.every(function (x) { return !x.wrong.length; }) ? "quick" : "wrong";
 }

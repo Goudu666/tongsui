@@ -84,7 +84,9 @@ function prankFolks(d: nkruntime.MatchDispatcher, s: LifelineMatch, life: LifeSt
 
 /** 电脑那一位画什么：老了只画花和心 */
 function prankPalDraw(life: LifeState, pal: Role): string[] {
-  var ids = backView(life, CONTENT, pal)!.draws, list = CONTENT.prank!.back.draws.filter(function (x) { return ids.indexOf(x.id) >= 0; });
+  var v = backView(life, CONTENT, pal)!, ids = v.draws;
+  if (v.past) return v.past.ink; // 上辈子那张还在手里，先贴它
+  var list = CONTENT.prank!.back.draws.filter(function (x) { return ids.indexOf(x.id) >= 0; });
   return list[knockDice(life, 71, list.length)].ink;
 }
 

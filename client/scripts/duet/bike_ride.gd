@@ -26,6 +26,9 @@ var brake := false
 var down_t := -1.0             ## 摔了多久
 var pushed := 0.0              ## 刚推了一把
 var blink := 0.0
+var _hop := 0.0                ## 离地还剩多久
+var _hop_all := 1.0
+var _jolt := false
 
 var _rig: Node3D
 var _bike: Node3D
@@ -113,8 +116,20 @@ func step() -> void:
 	_turn_to += PI
 
 
+## 过坎：secs 是离地多久；0 是没飞起来，哐当一下
+func bump(secs: float) -> void:
+	_hop_all = secs if secs > 0.0 else 0.22
+	_hop = _hop_all
+	_jolt = secs <= 0.0
+	shake = 1.0 if _jolt else 0.0
+
+
 func _process(delta: float) -> void:
 	_cut += delta
+	if _hop > 0.0:
+		_hop = maxf(0.0, _hop - delta)
+		if _hop == 0.0 and not _jolt:
+			shake = 0.7   # 落下来
 	blink = maxf(0.0, blink - delta * 3.0)
 	pushed = maxf(0.0, pushed - delta * 3.0)
 	if down_t >= 0.0:
@@ -130,7 +145,9 @@ func _process(delta: float) -> void:
 	_tilt = lerpf(_tilt, dab * 0.30 if dab != 0.0 else tilt * 0.36, 1.0 - exp(-12.0 * delta))
 	_lean = lerpf(_lean, lean, 1.0 - exp(-10.0 * delta))
 	_off_k = move_toward(_off_k, 1.0 if off else 0.0, delta * 4.0)
-	_rig.position = Vector3(_x, 0.0, Z)
+	var fly := 1.0 - _hop / _hop_all if _hop > 0.0 else 0.0
+	_rig.position = Vector3(_x, (0.08 if _jolt else 0.62) * sin(PI * fly), Z)
+	_rig.rotation.z = (0.05 if _jolt else 0.20) * sin(TAU * fly)   # 车头先扬起来，再往下扎
 	_rig.rotation.x = 0.0 if down_t >= 0.0 else _tilt
 	_bike.rotation.x = 1.38 if down_t >= 0.0 else 0.0
 	_bike.position = Vector3(0.55, 0.06, -0.75) if down_t >= 0.0 else Vector3.ZERO
@@ -158,6 +175,9 @@ func _faces() -> void:
 			var late := down_t > 1.1
 			f.feel = {"smile": 1.0, "happy": 1.0, "open": 0.6} if late else {"smile": 0.0, "brow_up": 1.0, "wide": 0.8, "open": 0.3}
 			f.head_to = Vector3(-0.05, (0.7 if front else -0.6) if late else 0.0, 0.0)
+		elif _hop > 0.0 and not _jolt:
+			f.feel = {"smile": 1.0, "open": 1.0, "wide": 0.8, "brow_up": 1.0}
+			f.head_to = Vector3(-0.28, 0.0, 0.0)
 		elif yell[n]:
 			f.feel = {"smile": 1.0, "open": 1.0, "happy": 0.6}
 			f.head_to = Vector3(-0.22, 0.0, 0.0)

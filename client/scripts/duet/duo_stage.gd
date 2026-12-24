@@ -23,6 +23,8 @@ var names: Dictionary = {}
 var head := ""                         ## 事件的标题和那段字（开场那张纸上）
 var text := ""
 var season := ""                       ## 这会儿穿哪个季节的衣服（街上什么样这儿什么样）
+var hint := ""                         ## 上一世演过的：开场那张纸底下多的一句，这回哪儿不一样（content/duo.yaml 的 again）
+var again := false                     ## 上一世演过这一场（server/src/again.ts）
 var solo := false                      ## 一个人过：对面是电脑，不是影子
 
 var opened := false                    ## 开场的字看完了
@@ -118,6 +120,7 @@ func on_msg(d: Dictionary) -> void:
 	if d.get("full") is Dictionary:
 		var f: Dictionary = d.full
 		lead = str(f.get("lead", lead))
+		again = bool(f.get("again", again))
 		for r in ["qing", "mei"]:
 			ready_by[r] = bool(_dict(f.get("ready")).get(r, false))
 			auto[r] = bool(_dict(f.get("auto")).get(r, false))
@@ -250,12 +253,17 @@ func _draw_intro(k: float) -> void:
 	var w := minf(1120.0, size.x - 160.0)
 	var f := P.font()
 	var body := f.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, w - 128.0, P.FS_H).y
-	var h := 250.0 + body
+	var more := 0.0 if hint == "" else f.get_multiline_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, w - 128.0, P.FS_H).y + 34.0
+	var h := 250.0 + body + more
 	var rest := (size.y - h) / 2.0
 	var at := Vector2((size.x - w) / 2.0, lerpf(size.y + 40.0, rest, born) - (1.0 - ease(k, 0.35)) * (rest + h + 60.0))
 	Paper.sheet(get_canvas_item(), Rect2(at, Vector2(w, h)), P.PAPER_HI, P.INK, P.role_color(my_role), Vector2(9, 10), 4.0)
 	draw_string(P.serif(), at + Vector2(64, 118), head, HORIZONTAL_ALIGNMENT_LEFT, -1, 84, P.INK)
 	draw_multiline_string(f, at + Vector2(64, 176 + f.get_ascent(P.FS_H) - 12.0), text, HORIZONTAL_ALIGNMENT_LEFT, w - 128.0, P.FS_H, -1, P.INK_MID)
+	if hint != "":
+		var y := at.y + 176.0 + body + 8.0
+		draw_line(Vector2(at.x + 64.0, y), Vector2(at.x + 124.0, y), P.OVERLAP, 5.0)
+		draw_multiline_string(f, Vector2(at.x + 64.0, y + 26.0 + f.get_ascent(P.FS_H) - 12.0), hint, HORIZONTAL_ALIGNMENT_LEFT, w - 128.0, P.FS_H, -1, P.OVERLAP)
 	if not opened:
 		var pulse := 0.55 + 0.45 * sin(_t * 3.4)
 		Kit.text(self, at + Vector2(w - 64, h - 34), "点一下，开始", P.FS_LABEL, Color(P.role_color(my_role), pulse), true)

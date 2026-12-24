@@ -104,6 +104,11 @@ func _process(delta: float) -> void:
 		_pulse = 0.0
 		return
 	position = Vector2(m.hud.right() - Hud.THEM_W, m.hud.right_slot_top())
+	# 「敲三下」也在这一排：有它的时候这颗只留小手
+	var w: float = Menu.BUTTON_SIZE.x if m.knocks != null and m.knocks.handle.visible else HANDLE_W
+	if handle.size.x != w:
+		handle.size.x = w
+		handle.queue_redraw()
 	handle.disabled = _wait > 0.0 or m.world.me().asleep
 	if handle.disabled:
 		dismiss()
@@ -205,6 +210,10 @@ func _draw_handle() -> void:
 	Kit.draw_sheet(handle, r, Kit.accent, 3 if down else 6, paper)
 	var ink := P.INK_MID if handle.disabled else P.INK
 	var ctr := r.get_center()
+	if handle.size.x < HANDLE_W:
+		Bubble.draw(handle, "wave", ctr, 20, Kit.accent, 0.25, 1.0)
+		_draw_wait(r)
+		return
 	Bubble.draw(handle, "wave", Vector2(ctr.x - 80, ctr.y), 20, Kit.accent, 0.25, 1.0)
 	Kit.text(handle, ctr + Vector2(-44, 11), "收起来" if down else "打招呼", P.FS_LABEL, ink)
 	if _keys:
@@ -214,6 +223,11 @@ func _draw_handle() -> void:
 		var at := ctr + Vector2(80, 0)
 		var dy := 6.0 if not down else -6.0
 		handle.draw_polyline(PackedVector2Array([at + Vector2(-10, -dy), at + Vector2(0, dy), at + Vector2(10, -dy)]), ink, 3.5, true)
+	_draw_wait(r)
+
+
+## 刚发过一下：底下一条线走满了才能再发
+func _draw_wait(r: Rect2) -> void:
 	if _wait > 0.0:
 		handle.draw_rect(Rect2(r.position + Vector2(1, r.size.y - 6), Vector2((r.size.x - 2) * (1.0 - _wait / COOLDOWN), 4)), Kit.accent)
 

@@ -205,17 +205,26 @@ func _ensure_session() -> bool:
 	else:
 		s = await client.authenticate_device_async(_device_id())
 	if s.is_exception():
-		failed.emit("登录失败：%s" % _err_text(s.get_exception()))
+		failed.emit(_told("登录失败", s.get_exception()))
 		return false
 	session = s
 	_save_session()
 	return true
 
 
+const OFFLINE := "连不上服务器。看看网，过一会儿再试"
+
+
+## 「登录失败：……」。压根没连上的只说没连上，前头不再套一层
+func _told(what: String, ex) -> String:
+	var why := _err_text(ex)
+	return why if why == OFFLINE else "%s：%s" % [what, why]
+
+
 func _err_text(ex) -> String:
 	var msg := str(ex.message) if ex != null else ""
 	if msg.is_empty() or "connect" in msg.to_lower() or "timeout" in msg.to_lower():
-		return "连不上服务器（%s）" % Config.url()
+		return OFFLINE
 	return err_clean(msg)
 
 
@@ -274,7 +283,7 @@ func recovery_code() -> String:
 	var code := _new_code()
 	var r = await client.link_custom_async(session, RECOVERY_PREFIX + code)
 	if r.is_exception():
-		failed.emit("生成找回码失败：%s" % _err_text(r.get_exception()))
+		failed.emit(_told("生成找回码失败", r.get_exception()))
 		return ""
 	_save_recovery(code)
 	return code
@@ -291,7 +300,7 @@ func recover(code: String) -> void:
 		return
 	var s = await client.authenticate_custom_async(RECOVERY_PREFIX + c, null, false)
 	if s.is_exception():
-		recovered.emit(false, "找回码不对（%s）" % _err_text(s.get_exception()))
+		recovered.emit(false, _told("找回码不对", s.get_exception()))
 		return
 	session = s
 	_save_session()
@@ -340,7 +349,7 @@ func _open_socket() -> bool:
 			failed.emit("连接失败，再试一次")
 			_drop_socket()
 			return false
-		failed.emit("连接失败：%s" % _err_text(conn.get_exception()))
+		failed.emit(_told("连接失败", conn.get_exception()))
 		_drop_socket()
 		return false
 	connected = true
@@ -591,7 +600,7 @@ func open_lifeline(id: String, quiet := false) -> bool:
 	_joining = 0.0
 	if m.is_exception():
 		match_id = ""
-		failed.emit("进入房间失败：%s" % _err_text(m.get_exception()))
+		failed.emit(_told("进入房间失败", m.get_exception()))
 		return false
 	return true
 

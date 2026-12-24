@@ -282,6 +282,10 @@ func _process(delta: float) -> void:
 		_tip.mouse_filter = Control.MOUSE_FILTER_IGNORE if covered else Control.MOUSE_FILTER_STOP
 		if covered:
 			_tip.modulate.a = 0.0
+		elif _over_speech():
+			# 街坊正说着话、话就在纸条底下：先让人把话说完，计时也停着
+			_tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_tip.modulate.a = maxf(0.0, _tip.modulate.a - delta * 5.0)
 		else:
 			_tip.modulate.a = minf(1.0, _tip.modulate.a + delta * 4.0)
 			_tip_t += delta
@@ -536,13 +540,21 @@ func _hide_tip() -> void:
 	_since_tip = 0.0
 
 
+## 街上正说着的那句话是不是在纸条底下
+func _over_speech() -> bool:
+	if main.world == null or main.world.street == null:
+		return false
+	var said: Rect2 = main.world.street.said_rect()
+	return said.has_area() and (main.world.get_canvas_transform() * said).intersects(_tip.get_rect().grow(8.0))
+
+
 func _place_tip() -> void:
 	var view: Vector2 = main.ui.size
 	# 头一回排版时字还没量宽，卡片会被撑得很高，而且 PanelContainer 不会自己缩回去：每帧按最小尺寸重设
 	var sz := _tip.get_combined_minimum_size()
 	if _tip.size != sz:
 		_tip.size = sz
-	var at := Vector2((view.x - sz.x) / 2.0, 266.0)  # 顶上那两排牌子下面、人头顶上面：摆到半腰就盖住正在走的那个人的脸
+	var at := Vector2((view.x - sz.x) / 2.0, main.hud.tags_at().y + 44.0 + 22.0)  # 紧贴着顶上那排小签（收着、摊开都跟着走）：摆到半腰就盖住人的脸
 	match str(TIPS[_tip_id][1]):
 		"act":
 			var b: Control = main.action_btn
@@ -555,13 +567,13 @@ func _place_tip() -> void:
 			var r: Rect2 = main.hud.story_rect
 			at = Vector2(clampf(r.position.x, 40.0, view.x - sz.x - 40.0), r.end.y + 26.0)
 		"partner":
-			# 「敲三下」那颗按钮也在 TA 的牌底下（duet/knock_ui.gd），纸条让到它下面
-			at = Vector2(view.x - sz.x - 40.0 - main.hud.inset.y, main.knocks.handle.get_rect().end.y + 20.0 if main.knocks.handle.visible else 300.0)
+			# TA 的牌底下那一排按钮，纸条让到它下面
+			at = Vector2(view.x - sz.x - 40.0 - main.hud.inset.y, main.hud.right_slot_top() + 88.0 + 20.0)
 		"goal":
 			var g: Rect2 = main.hud.strip_rect()
-			at = Vector2(clampf(g.get_center().x - sz.x / 2.0, 40.0, view.x - sz.x - 40.0), g.end.y + 80.0)
-		"top":
-			at = Vector2((view.x - sz.x) / 2.0, 300.0)
+			at = Vector2(clampf(g.get_center().x - sz.x / 2.0, 40.0, view.x - sz.x - 40.0), main.hud.tags_at().y + 44.0 + 22.0)
+	if at.y < main.tandem.early_end() and str(TIPS[_tip_id][1]) != "partner":
+		at.y = main.tandem.early_end() + 16.0
 	_tip.position = at.round()
 	_tip.rotation = -0.01
 
@@ -613,7 +625,9 @@ func _draw_marks() -> void:
 		# 到了那张图，还没到那一段：头顶上写一句（脚下有名牌，叠在一块儿两行都看不清）
 		var me = world.me()
 		if me != null and me.visible:
-			var at: Vector2 = xf * (me.position - Vector2(0, me._height() + 26.0))
+			# 3D 的人比 2D 高（Actor.BODY_3D_K），头上还可能挂着「……中」那行字：都让开，别盖在脸上
+			var up: float = me._height() * (me.BODY_3D_K if me.body_3d else 1.0) + (50.0 if me.body_3d else 26.0) + (54.0 if me.action_label != "" else 0.0)
+			var at: Vector2 = xf * (me.position - Vector2(0, up))
 			_tag(f, at, "到了%s就在这儿" % SLOT_NAME[int(_target.slot)])
 
 
@@ -656,7 +670,7 @@ static func duty_seat(view: Rect2, at: Vector2, taken: Array, inset: Vector2) ->
 		return {}
 	var c := edge_center(view, at, inset)
 	for step in [0.0, 90.0, -90.0, 180.0, -180.0]:
-		var p := Vector2(c.x, clampf(c.y + float(step), 300.0, view.size.y - 200.0))
+		var p := Vector2(c.x, clampf(c.y + float(step), 360.0, view.size.y - 200.0))
 		var free := true
 		for t in taken:
 			if (t as Vector2).distance_to(p) < 90.0:

@@ -6,6 +6,7 @@ extends RefCounted
 ##   透光（bloom）：灯、窗、晚霞漫一圈；白天只留一点，傍晚和夜里才放开；
 ##   一头来的光（light wash）：太阳那一角染上一层。人就在光里头了，不是光照在一张画上。
 
+const Mood := preload("res://scripts/world3d/mood3d.gd")
 const GLOW := preload("res://shaders/3d/glow_far.gdshader")
 
 ## [几点, 透光, 透光的颜色, 染色, 染多浓, 暗处偏, 亮处偏, 反差, 浓淡, 亮度, 四角]
@@ -41,9 +42,9 @@ static func dusk(minute: float) -> float:
 
 
 ## 照光比把影色调亮或压暗：颜色还是那个颜色。阴天没有主次，夜里归夜里的那一套
-static func shade_for(id: String, key: Color, shade: Color, minute: float, night: float, wet: float, forced := 0.0) -> Color:
+static func shade_for(id: String, key: Color, shade: Color, minute: float, night: float, wet: float, forced := 0.0, times := 1.0, dull := 1.8) -> Color:
 	var r: Array = RATIO.get(id, RATIO_OUT)
-	var ratio := lerpf(lerpf(float(r[0]), float(r[1]), dusk(minute)), 1.8, wet)
+	var ratio := lerpf(lerpf(float(r[0]), float(r[1]), dusk(minute)) * times, dull, wet)
 	if forced > 0.0:
 		ratio = forced
 	var want := key.get_luminance() / pow(ratio, 1.0 / 2.2)
@@ -103,16 +104,18 @@ static func _col(v: Variant) -> Color:
 
 
 ## inside：大半是屋里。光从窗户来，不从屏幕那一角整片染
-static func dress(post: ShaderMaterial, minute: float, night: float, wet: float, inside := false) -> void:
+static func dress(post: ShaderMaterial, minute: float, night: float, wet: float, inside := false, vivid := 1.0, lean := [], lit := 1.0) -> void:
 	var g := at(minute, night, wet)
-	post.set_shader_parameter("glow", float(g[1]) * (0.75 if inside else 1.0))
+	if lean.size() == 2:
+		Mood.grade(g, lean[0], lean[1])
+	post.set_shader_parameter("glow", float(g[1]) * (0.75 if inside else 1.0) * lit)
 	post.set_shader_parameter("glow_col", g[2])
 	post.set_shader_parameter("wash_col", g[3])
 	post.set_shader_parameter("wash", float(g[4]) * (0.55 if inside else 1.0))
 	post.set_shader_parameter("cool", g[5])
 	post.set_shader_parameter("warm", g[6])
 	post.set_shader_parameter("punch", g[7])
-	post.set_shader_parameter("vivid", g[8])
+	post.set_shader_parameter("vivid", float(g[8]) * vivid)
 	post.set_shader_parameter("gain", g[9])
 	post.set_shader_parameter("corner_soft", g[10])
 

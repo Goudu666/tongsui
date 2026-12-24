@@ -200,12 +200,17 @@ func _run() -> void:
 	check(main.modal.has_meta("gate_only") and texts().contains(str(gate.title)) and buttons().size() == gate.options.size(), "一条路也把整张选路卡摆出来：%d 张票" % buttons().size())
 	main._on_log_entries({"entries": [reveal]})
 	check(main.modal.has_meta("gate_only") and main._held_logs.size() == 1, "没按之前揭晓压着")
+	main.cards.on_event_started(started(solo))
+	check(main.modal.has_meta("gate_only") and texts().contains(str(gate.title)) and not main._held_event.is_empty(), "TA 选完就来了下一件：我这张没按，揭晓没看，先排着\n" + texts())
 	for b in buttons():
 		if not b.disabled and str(b.text).split("\n")[0] == str(main.cards.option_text(gate.id, open_path)):
 			b.pressed.emit()
 			break
 	check(main.modal.visible and texts().contains("两个人各走各的那一步"), "按了才揭晓：\n" + texts())
 	press("往下过")
+	check(texts().contains(str(solo.title)), "揭晓看完才是下一件：\n" + texts())
+	main._on_world_state({"event": null, "actors": {}})
+	main._close_modal()
 
 	if fails == 0:
 		print("✓ 结果卡没看完，新来的事先压着：关口揭晓、自己那件事的下文 / 关了才弹 / 压着的时候结了就不弹 / 选项卡照旧让路 / 头一道关的那句在卡里 / 关口上要花的钱写在路票和揭晓卡上")

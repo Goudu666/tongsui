@@ -88,7 +88,8 @@ func on_event_started(data: Dictionary) -> void:
 			m._toast("TA 那边好像遇到了一件事……")
 		return
 	# 手上还看着一张（收工页、结果、挑习惯……）：先压着，关了卡再弹（main.gd → _replay_held），别把没看完的那张盖掉
-	if m.reading() or m.keeps.busy():
+	# 只剩一条路的关口也一样：TA 选完就揭晓了，我这张还摆着没按（揭晓在后头压着），新来的事得排在揭晓后面
+	if m.reading() or m.keeps.busy() or (m.modal.visible and m.modal.has_meta("gate_only") and str(m.modal.get_meta("waiting_event", "")) != str(pe.eventId)):
 		m._held_event = data
 		return
 	# 家里的车把两个人接过来的（server/src/treat.ts）：车先到，再摆卡

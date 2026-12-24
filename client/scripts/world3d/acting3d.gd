@@ -537,8 +537,9 @@ func _key(name: String) -> Dictionary:
 			_keys[name] = show.key(name.substr(1))
 		else:
 			_keys[name] = call("_%s_%s" % [f.role, name])
-		if Faces.POSE.has(name):
-			_keys[name].face = Faces.of(Faces.POSE[name], f.stage, f.role)     # 脸照表情册来
+		var mien := Faces.pose(name, f.role)
+		if mien != "":
+			_keys[name].face = Faces.of(mien, f.stage, f.role)     # 脸照表情册来
 	return _keys[name]
 
 

@@ -1,5 +1,5 @@
 {
- "version": "532bb6c381aa",
+ "version": "8a5e03cb4e32",
  "drama": {
   "recall": {
    "letter": {
@@ -121896,7 +121896,7 @@
    "kind": "mirror",
    "stage": "old",
    "seasons": [],
-   "weight": 10,
+   "weight": 24,
    "where": "bus_front",
    "when": [
     480,
@@ -126026,7 +126026,7 @@
    "kind": "mirror",
    "stage": "old",
    "seasons": [],
-   "weight": 9,
+   "weight": 30,
    "where": "lane_barber",
    "when": [
     480,

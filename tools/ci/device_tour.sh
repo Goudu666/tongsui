@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 在一台开着的安卓设备（CI 里是模拟器）上装包、走一圈（client/tests/device_tour.gd）：每到一处拍屏、量内存，
-# 街上那一站切到后台二十秒再回来。最后没走完、闪退、脚本或着色器报错、内存过线，都算失败。
+# 街上那一站切到后台二十秒再回来，早市那一站换系统主题色（换壁纸就会这样）、开粗体字、调大字号。最后没走完、闪退、脚本或着色器报错、内存过线，都算失败。
 #   bash tools/ci/device_tour.sh <apk> <存东西的目录>
 set -uo pipefail
 apk="$1"; out="$2"; pkg="${3:-com.goudu.tongsui}"
@@ -34,6 +34,17 @@ while :; do
         adb shell monkey -p "$pkg" -c android.intent.category.LAUNCHER 1 >/dev/null
         sleep 4; adb exec-out screencap -p >"$out/street_back.png"
       fi
+      if [[ "$name" == market ]]; then
+        echo "       换系统主题色、开粗体字、调大字号"
+        was="$(adb shell pidof "$pkg")"
+        adb shell "settings put secure theme_customization_overlay_packages '{\"android.theme.customization.system_palette\":\"FF5722\",\"android.theme.customization.accent_color\":\"FF5722\",\"android.theme.customization.color_source\":\"preset\"}'"
+        adb shell settings put secure font_weight_adjustment 300
+        adb shell settings put system font_scale 1.3
+        sleep 8
+        if [[ -z "$was" || "$(adb shell pidof "$pkg")" != "$was" ]] || adb logcat -d -b events | grep -q "wm_relaunch.*$pkg"; then
+          bad="程序没了：改了系统设置，游戏被拆了重建（清单里的 configChanges，见 tools/ci/android_template.py）"; break 2
+        fi
+      fi
     fi
   done
   grep -q '\[tour\].*DONE' "$out/logcat.txt" && break
@@ -41,6 +52,14 @@ while :; do
   if (( $(date +%s) - t0 > 900 )); then bad="十五分钟没走完"; break; fi
 done
 adb logcat -d -v brief >"$out/logcat.txt"
+if [[ "$bad" == 程序没了* ]]; then
+  # 只看报错那几级看不出是谁关的：把系统记的界面起落（重建、销毁、杀进程）和引擎最后几十行都打出来
+  echo "::group::程序是怎么没的"
+  adb logcat -d -b events -v time | grep -E "$pkg|configuration_changed" | cut -c1-260 | tail -40
+  echo "----"
+  adb logcat -d -v time | grep -E "[VDIWEF]/(godot|Godot|GodotActivity|ActivityManager|ActivityTaskManager|AndroidRuntime|libc|DEBUG|lowmemorykiller)" | cut -c1-260 | tail -80
+  echo "::endgroup::"
+fi
 # 拍屏和引擎自己那一帧各缩小一份打进日志（产物的下载地址有的机器连不上，日志总看得到），顺手查是不是真有画面。
 # 取出来：tools/ci/tour_shots.py <日志文件> <目录>
 python3 -c 'import PIL' 2>/dev/null || pip install -q pillow --break-system-packages >/dev/null 2>&1

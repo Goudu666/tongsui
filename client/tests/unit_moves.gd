@@ -162,7 +162,7 @@ func _duos(q: Node3D, g: Node3D, stage: String) -> void:
 		if not (stage in d.at or name == "pinky"):
 			continue
 		for turn in 2:
-			var gap: float = float(d.gap) * (q.height + g.height) * 0.5
+			var gap: float = Duo.gap(name, stage) * (q.height + g.height) * 0.5
 			q.position = Vector3(-gap * 0.5, 0, 0)
 			g.position = Vector3(gap * 0.5, 0, 0)
 			var mq := {}

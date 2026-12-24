@@ -173,7 +173,7 @@ func _run() -> void:
 func _duo(name: String, stage: String, label: String, fps: int) -> void:
 	const Duo := preload("res://scripts/world3d/duo3d.gd")
 	var pair := [_person("qing:" + stage, "idle"), _person("mei:" + stage, "idle")]
-	var gap: float = float(Duo.SHOW[name].gap) * (pair[0].height + pair[1].height) * 0.5
+	var gap: float = Duo.gap(name, stage) * (pair[0].height + pair[1].height) * 0.5
 	for i in 2:
 		var f: Node3D = pair[i]
 		var o: Node3D = pair[1 - i]

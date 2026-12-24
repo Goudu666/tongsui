@@ -48,6 +48,20 @@ func _fetched(c: Dictionary) -> void:
 	main.last_world["event"] = null
 	main.lifts._deal()
 	check(dealt.size() == 1, "车还没停稳那件事就结了：不摆了")
+	var far := {"eventId": "rj_vl_wall", "kind": "mirror", "roles": ["qing", "mei"], "ride": true}
+	main.last_world["event"] = far
+	check(main.lifts.fetched({"event": far}, card) and main.lifts._stage().riding.is_empty(), "长城上车开不上去：不演车，人直接站在那儿")
+	main.lifts._deal()
+	check(dealt.size() == 2, "卡照样摆")
+
+
+## 护着人的那几件两个人各看各的
+func _two_sides(c: Dictionary) -> void:
+	var Cards := preload("res://scripts/ui/event_cards.gd")
+	var ev: Dictionary = c.events.filter(func(e: Dictionary) -> bool: return e.id == "rj_vl_train")[0]
+	check("你打了一个电话" in Cards.body_text(ev, ["born_villa"]), "头等人家那一头：你打了一个电话")
+	check("TA 打了一个电话" in Cards.body_text(ev, ["born_yard"]), "另一头：TA 打了一个电话")
+	check(Cards.body_text(ev, null) == str(ev.textTa) and Cards.body_text({"text": "一样"}, null) == "一样", "没写两份的看一样的")
 
 
 func _run() -> void:
@@ -93,6 +107,7 @@ func _run() -> void:
 				ride._tw.custom_step(0.05)
 		check(seen[0] and not n.visible, "%s：让开了，人露出来，自己收起来" % by)
 	ride.free()
+	_two_sides(c)
 	await _fetched(c)
 	print("unit_lift: ok" if fails == 0 else "unit_lift: %d 处不对" % fails)
 	quit(0 if fails == 0 else 1)

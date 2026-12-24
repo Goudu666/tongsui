@@ -10,6 +10,7 @@ extends "res://scripts/world3d/set3d.gd"
 
 const FZ := -1.6      ## 店面前脸（比河畔里的街退后一点：人行道宽）
 const CURB := 1.6
+const Glow := preload("res://scripts/world3d/glow3d.gd")
 
 var _season := "autumn"
 var _t := 0.0
@@ -36,9 +37,17 @@ func build(sc: Dictionary, p_look: String, season: String) -> void:
 		"metal_yellow": [0, "#d9a531", "#000000", Vector2.ONE, 0.5, 0.2, 0.3, 0.0, 0.3],
 		"granite": [6, "#8e8a86", "#000000", Vector2.ONE, 0.7, 0.4, 0.2, 0.08, 0.0],
 		"plaster_cream": [6, "#e3d6b8", "#000000", Vector2.ONE, 0.9, 0.6, 0.5, 0.1, 0.0],
+		"mall_stone": [2, "#e3d3b4", "#bfae90", Vector2(1.2, 0.62), 0.8, 0.35, 0.12, 0.05, 0.0],
+		"mall_in": [0, "#ecd9b4", "#000000", Vector2.ONE, 0.9, 0.1, 0.0, 0.0, 0.0],
+		"mall_floor": [2, "#dcc9a6", "#b39d78", Vector2(0.9, 0.9), 0.8, 0.2, 0.05, 0.05, 0.0],
+		"mall_wall": [0, "#e8cfa6", "#000000", Vector2.ONE, 0.9, 0.1, 0.0, 0.0, 0.0],
+		"mall_brass": [0, "#c99a4c", "#000000", Vector2.ONE, 0.5, 0.1, 0.0, 0.0, 0.4],
+		"mall_wine": [0, "#7a2230", "#000000", Vector2.ONE, 0.6, 0.1, 0.0, 0.0, 0.0],
+		"mall_green": [0, "#2f5a4c", "#000000", Vector2.ONE, 0.6, 0.2, 0.05, 0.0, 0.0],
+		"mall_lamp": [0, "#fff0cf", "#000000", Vector2.ONE, 0.9, 0.0, 0.0, 0.0, 0.0],
 		"pool": [0, "#6fb3c8", "#000000", Vector2.ONE, 0.1, 0.0, 0.0, 0.0, 0.0],
 	}
-	extra_glow = {"screen": [2.2, "#9fd3ff"]}
+	extra_glow = {"screen": [0.7, "#5f8fd0"], "mall_lamp": [0.8, "#ffd9a0"], "mall_wall": [0.46, "#e08a48"], "mall_in": [0.36, "#c8783c"], "mall_floor": [0.30, "#b86a34"]}
 	extra_mats["screen"] = [0, "#283c55", "#000000", Vector2.ONE, 0.3, 0.0, 0.0, 0.0, 0.0]
 	_begin()
 	_ground()
@@ -75,10 +84,10 @@ func _props() -> void:
 	prop("scooter", Vector3(16.3, 0, -1.0))
 	prop("bicycle", Vector3(22.6, 0, -1.1), -0.06)
 	prop("bicycle", Vector3(23.5, 0, -1.25), 0.1)
-	prop("vending", Vector3(29.0, 0, -1.2))
-	prop("scooter", Vector3(33.6, 0, -1.0), 3.2)
+	prop("vending", Vector3(20.6, 0, -1.2))
+	prop("scooter", Vector3(37.4, 0, -1.0), 3.2)
 	prop("trash_bins", Vector3(36.2, 0, -1.2))
-	prop("boxes", Vector3(38.0, 0, -1.2))
+	prop("boxes", Vector3(38.6, 0, -1.2))
 	prop("bicycle", Vector3(44.0, 0, -1.1))
 	prop("cat_sit", Vector3(13.4, 0, -0.9), 0.3)
 	# 会动的小东西（critters3d.gd）
@@ -289,69 +298,165 @@ func _key_school(x0: float, x1: float) -> void:
 ## 商场：四层，一层整排橱窗、中间转门；里头看得见滚梯；楼上是窗带。店招按年代换（set_look）
 func _mall(x0: float, x1: float) -> void:
 	var z := FZ
+	var e1 := 33.2            # 商场到这儿，右头一截是西餐馆
 	var d0 := 30.0
 	var d1 := 32.4
-	upper_floors("tile_white", x0, x1, FLOOR_H + 0.6, 3, z, z - 14.0, 2.0, 2.4, 0.55, FLOOR_H + 0.5)
-	var holes: Array = []
-	var wins: Array = []
-	var wx := x0 + 0.4
-	while wx < x1 - 0.4:
-		var ww := 2.4
-		if wx + ww > d0 and wx < d1:
-			wx = d1 + 0.2
-			continue
-		ww = minf(ww, x1 - 0.4 - wx)
-		if ww > 0.8:
-			wins.append(Rect2(wx, 0.45, ww, 2.6))
-		wx += ww + 0.25
-	holes.append_array(wins)
-	holes.append(Rect2(d0, 0.0, d1 - d0, 3.0))
-	wall("granite", x0, x1, 0.0, FLOOR_H + 0.6, z, 0.35, holes)
-	_room(x0 + 0.35, x1 - 0.35, 0.0, FLOOR_H + 0.5, z, 6.5, "plaster", "pavers")
-	# 橱窗：玻璃、里头的模特和货
-	for r in wins:
-		var rr: Rect2 = r
-		bx("vitrine", rr.position.x, rr.end.x, rr.position.y, rr.end.y, z - 0.25, z - 0.24)
-		bx("chrome", rr.position.x - 0.03, rr.end.x + 0.03, rr.position.y - 0.06, rr.position.y, z - 0.3, z + 0.02)
-		bx("wood_light", rr.position.x + 0.05, rr.end.x - 0.05, 0.0, 0.45, z - 1.1, z - 0.3)
-		var mx := rr.position.x + 0.5
-		while mx < rr.end.x - 0.3:
-			var c: Color = [Color("#c9473c"), Color("#e9e1cf"), Color("#3f5f8a"), Color("#d9a531"), Color("#6b3c5b")][_rng.randi() % 5]
-			_mannequin(Vector3(mx, 0.45, z - 0.7), c, int(mx * 10.0) % 2 == 0)
-			mx += 0.8
-	# 门：玻璃门、门头雨搭
-	bx("vitrine", d0 + 0.1, d1 - 0.1, 0.0, 2.9, z - 0.3, z - 0.28)
-	bx("chrome", (d0 + d1) / 2.0 - 0.02, (d0 + d1) / 2.0 + 0.02, 0.0, 2.9, z - 0.29, z - 0.26)
-	bx("granite", d0 - 0.4, d1 + 0.4, 0.0, 0.12, z, z + 1.0)
-	bx("metal_white", d0 - 0.8, d1 + 0.8, 3.0, 3.12, z, z + 1.6)
-	# 里头：一部斜着上去的滚梯、柜台
-	var es := Transform3D(Basis(Vector3.FORWARD, -0.55), Vector3(d1 + 1.6, 1.8, z - 4.0))
-	Kit.box_into(_tool("chrome"), Vector3(4.2, 0.12, 1.0), es)
-	Kit.box_into(_tool("metal"), Vector3(4.2, 0.05, 0.9), es.translated_local(Vector3(0, 0.08, 0)))
-	for cxp in [x0 + 1.0, x0 + 3.2, x1 - 3.0]:
-		bx("vitrine", cxp, cxp + 1.6, 0.0, 0.95, z - 3.0, z - 2.5)
-		bx("wood_light", cxp, cxp + 1.6, 0.95, 1.0, z - 3.02, z - 2.48)
-	# 店堂里：吊着的长条灯、减价的旗子、几排衣裳、门口两盆绿植
-	for lx in [x0 + 1.4, x0 + 4.0, d1 + 0.9, x1 - 2.2]:
-		bx("lamp", lx, lx + 1.3, FLOOR_H + 0.05, FLOOR_H + 0.12, z - 3.2, z - 3.0)
-	for i in 5:
-		var fx := x0 + 1.6 + i * 1.75
-		bx("sign_red" if i % 2 == 0 else "metal_yellow", fx, fx + 0.42, 2.35, 3.05, z - 1.9, z - 1.88)
-	for rk in [[x0 + 1.8, z - 2.0], [x0 + 3.0, z - 4.2], [d1 + 1.0, z - 2.1], [x1 - 1.9, z - 3.8]]:
-		prop("clothes_rack", Vector3(rk[0], 0, rk[1]))
-	prop("monstera", Vector3(d0 + 0.35, 0, z - 0.9))
-	prop("monstera", Vector3(d1 - 0.35, 0, z - 0.9), 1.2)
-	# 大招牌：红底金字，横在一二层之间
-	bx("sign_red", x0 + 1.0, x1 - 1.0, FLOOR_H + 0.62, FLOOR_H + 1.5, z + 0.02, z + 0.12)
-	_labels["mall"] = _label("百 货 大 楼", Vector3((x0 + x1) / 2.0, FLOOR_H + 1.06, z + 0.125), 0.016, Color("#f3d98a"))
-	# 西餐馆（右头）：小一块招牌、门口一盆树
-	bx("sign_ink", x1 - 3.0, x1 - 0.6, 2.9, 3.3, z + 0.02, z + 0.08)
-	_labels["west"] = _label("西餐", Vector3(x1 - 1.8, 3.1, z + 0.085), 0.0075, Color("#e7c56a"))
-	cyl("plaster_grey", Vector3(x1 - 0.4, 0, -0.9), 0.3, 0.25, 0.55, 12)
-	_tree(Vector3(x1 - 0.4, 0.55, -0.9), 0.45, "huai")
-	# 两盏就照满（兼容渲染器一个物件最多吃八盏灯，这一段还有路灯、书店、小吃摊）
-	_add_lamp(Vector3(x0 + 2.8, 2.9, z - 3.2), Color(1.0, 0.88, 0.68), 8.5, 3.2, 0.35)
-	_add_lamp(Vector3(x1 - 3.2, 2.9, z - 3.2), Color(1.0, 0.88, 0.68), 8.5, 3.2, 0.35)
+	upper_floors("mall_stone", x0, x1, FLOOR_H + 1.55, 2, z, z - 14.0, 2.0, 2.4, 0.55, FLOOR_H + 1.4)
+	# 门脸：奶油色的石头柱子，柱子当中一整面玻璃，看得进里头两层高的大厅
+	var piers := [x0, 28.05, d0 - 0.32, d1 + 0.1, e1]
+	for k in piers.size():
+		var px: float = piers[k]
+		var w := 0.34 if k > 0 else 0.62
+		bx("mall_stone", px, px + w, 0.0, 3.62, z - 0.4, z + 0.10)
+		bx("granite", px - 0.03, px + w + 0.03, 0.0, 0.34, z - 0.4, z + 0.14)
+		bx("mall_brass", px + 0.05, px + w - 0.05, 3.42, 3.47, z + 0.10, z + 0.12)
+	bx("mall_stone", x0, x1, 3.62, FLOOR_H + 1.55, z - 0.4, z + 0.10)
+	bx("mall_brass", x0, x1, 3.60, 3.66, z + 0.10, z + 0.14)
+	for r: Array in [[x0 + 0.62, 28.05], [28.39, d0 - 0.32], [d1 + 0.44, e1]]:
+		var a: float = r[0]
+		var c: float = r[1]
+		bx("mall_stone", a, c, 0.0, 0.42, z - 0.4, z)
+		bx("vitrine", a, c, 0.42, 3.62, z - 0.25, z - 0.24)
+		bx("mall_brass", a, c, 0.42, 0.47, z - 0.27, z - 0.2)
+		bx("mall_brass", a, c, 2.86, 2.90, z - 0.27, z - 0.2)
+		bx("wood_light", a, c, 0.0, 0.45, z - 1.1, z - 0.4)
+		var mx := a + 0.42
+		while mx < c - 0.3:
+			_mannequin(Vector3(mx, 0.45, z - 0.72), [Color("#c9473c"), Color("#efe6d2"), Color("#3f5f8a"), Color("#d9a531"), Color("#7a4a6b")][int(mx * 7.0) % 5], int(mx * 10.0) % 2 == 0)
+			mx += 0.86
+	# 大厅
+	var back := z - 8.6
+	_dry(Vector3(x0 + 0.3, -0.05, back), Vector3(x1 - 0.3, 5.2, z))
+	bx("mall_floor", x0 + 0.3, x1 - 0.3, -0.02, 0.006, back, z)
+	bx("mall_wall", x0 + 0.3, x1 - 0.3, 0.0, 5.4, back - 0.1, back)
+	bx("mall_wall", x0 + 0.2, x0 + 0.3, 0.0, 5.4, back, z - 0.4)
+	bx("mall_wall", e1 + 0.1, e1 + 0.2, 0.0, 5.4, back, z - 0.4)
+	bx("mall_wall", x0 + 0.3, x1 - 0.3, 5.2, 5.3, back, z - 0.4)
+	# 二层的回廊：一道楼板、玻璃栏板、铜扶手，后头还是铺子
+	bx("mall_in", x0 + 0.3, e1 + 0.1, 2.72, 3.0, back, z - 6.2)
+	bx("mall_brass", x0 + 0.3, e1 + 0.1, 2.70, 2.75, z - 6.2, z - 6.16)
+	bx("mall_brass", x0 + 0.3, e1 + 0.1, 3.86, 3.92, z - 6.24, z - 6.16)
+	bx("vitrine", x0 + 0.3, e1 + 0.1, 3.0, 3.86, z - 6.21, z - 6.2)
+	# 一层三家铺子、二层三家：门框、货架上一格格的货
+	for f in 2:
+		var y := 3.0 * f
+		for k in 3:
+			var bx0 := x0 + 0.55 + k * 2.12
+			bx("mall_brass", bx0 - 0.04, bx0 + 1.94, y + 2.18, y + 2.24, back + 0.01, back + 0.1)
+			for e: float in [bx0 - 0.04, bx0 + 1.88]:
+				bx("mall_brass", e, e + 0.06, y, y + 2.2, back + 0.01, back + 0.1)
+			for sh in 4:
+				bx("wood_light", bx0, bx0 + 1.86, y + 0.45 + sh * 0.44, y + 0.48 + sh * 0.44, back + 0.02, back + 0.22)
+				for g in 7:
+					if (g * 3 + sh * 5 + k) % 6 == 0:
+						continue
+					var gh := 0.14 + 0.05 * float((g + sh * 2 + k) % 4)
+					bx("goods", bx0 + 0.08 + g * 0.255, bx0 + 0.26 + g * 0.255, y + 0.48 + sh * 0.44, y + 0.48 + sh * 0.44 + gh, back + 0.04, back + 0.2,
+						[Color("#c9473c"), Color("#efe6d2"), Color("#d9a531"), Color("#3f7f78"), Color("#8a5a7a"), Color("#e6a18a")][(g + sh + k * 2) % 6])
+	# 两根圆柱、扶梯斜着上二楼
+	for cxp: float in [28.4, 32.6]:
+		cyl("mall_in", Vector3(cxp, 0.0, z - 5.6), 0.24, 0.24, 5.2, 18)
+		cyl("mall_brass", Vector3(cxp, 0.0, z - 5.6), 0.3, 0.3, 0.14, 18)
+	for side: float in [z - 3.1, z - 4.2]:
+		var run := Transform3D(Basis(Vector3.BACK, 0.60), Vector3(30.55, 1.72, side))
+		Kit.box_into(_tool("mall_in"), Vector3(4.6, 0.5, 0.06), run)
+		Kit.box_into(_tool("vitrine"), Vector3(4.6, 0.5, 0.03), run.translated_local(Vector3(0, 0.5, 0)))
+		Kit.box_into(_tool("rubber"), Vector3(4.7, 0.07, 0.09), run.translated_local(Vector3(0, 0.78, 0)))
+	for i in 13:
+		bx("chrome", 28.75 + i * 0.285, 29.05 + i * 0.285, 0.18 + i * 0.196, 0.24 + i * 0.196, z - 4.2, z - 3.1)
+	# 挂着的一串圆灯，高高低低
+	for i in 9:
+		var at := Vector3(27.6 + i * 0.62, 3.45 + 0.42 * float((i * 4) % 5) / 4.0, z - 2.2 - 0.9 * float((i * 7) % 4) / 3.0)
+		tube("mall_brass", PackedVector3Array([at, Vector3(at.x, 5.2, at.z)]), 0.008, 4)
+		var b := MeshInstance3D.new()
+		b.mesh = Kit.ellipsoid(Vector3.ONE * (0.12 + 0.03 * (i % 3)), 12, 8)
+		b.material_override = _mat("mall_lamp")
+		b.position = at
+		b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(b)
+	prop("monstera", Vector3(d0 + 0.3, 0, z - 1.0), 0.0, 1.1)
+	prop("monstera", Vector3(d1 - 0.25, 0, z - 1.0), 1.2, 1.1)
+	# 门：两扇玻璃门开着一扇，门头一片铜边的雨搭，底下一排小灯
+	bx("mall_brass", d0 + 0.02, d0 + 0.07, 0.0, 2.9, z - 0.3, z - 0.22)
+	bx("mall_brass", d1 + 0.05, d1 + 0.1, 0.0, 2.9, z - 0.3, z - 0.22)
+	bx("vitrine", d0 + 0.07, d0 + 0.8, 0.0, 2.86, z - 0.3, z - 0.28)
+	bx("vitrine", d1 - 0.68, d1 + 0.05, 0.0, 2.86, z - 0.3, z - 0.28)
+	bx("vitrine", d0 + 0.05, d1 + 0.05, 2.95, 3.62, z - 0.3, z - 0.28)
+	bx("granite", d0 - 0.4, d1 + 0.5, 0.0, 0.1, z, z + 0.9)
+	bx("mall_brass", d0 - 0.7, d1 + 0.8, 2.92, 3.02, z, z + 1.35)
+	for i in 6:
+		bx("mall_lamp", d0 - 0.4 + i * 0.58, d0 - 0.24 + i * 0.58, 2.905, 2.92, z + 0.75, z + 0.95)
+	# 招牌：酒红的一块，金边金字；两头露着石头墙，不再满墙通红
+	var s0 := 27.9
+	var s1 := 32.6
+	bx("mall_wine", s0, s1, 3.80, 4.56, z + 0.10, z + 0.22)
+	for e: Array in [[s0, s1, 3.80, 3.84], [s0, s1, 4.52, 4.56], [s0, s0 + 0.04, 3.80, 4.56], [s1 - 0.04, s1, 3.80, 4.56]]:
+		bx("mall_brass", e[0], e[1], e[2], e[3], z + 0.22, z + 0.25)
+	_labels["mall"] = _label("百 货 大 楼", Vector3((s0 + s1) / 2.0, 4.18, z + 0.235), 0.0135, Color("#ffdf9a"))
+	_restaurant(e1 + 0.34, x1)
+	_mall_night(x0, e1, d0, d1)
+
+
+## 西餐馆：墨绿的木头门脸、条纹雨棚，窗里一张张铺白桌布的小桌，一桌一盏小灯
+func _restaurant(x0: float, x1: float) -> void:
+	var z := FZ
+	bx("mall_green", x0, x1, 0.0, 0.62, z - 0.3, z + 0.12)
+	bx("mall_green", x0, x1, 2.62, 3.60, z - 0.3, z + 0.12)
+	for px: float in [x0, x0 + 1.02, x1 - 0.16]:
+		bx("mall_green", px, px + 0.14, 0.0, 2.7, z - 0.3, z + 0.14)
+	bx("vitrine", x0 + 0.1, x1 - 0.1, 0.0, 2.62, z - 0.2, z - 0.19)
+	bx("mall_wall", x0, x1, 0.0, 3.4, z - 3.3, z - 3.2)
+	bx("wood", x0, x1, 0.0, 1.0, z - 3.2, z - 3.14)
+	for k in 2:   # 墙上两幅小画
+		var px := x0 + 0.55 + k * 1.25
+		bx("mall_brass", px, px + 0.66, 1.45, 2.05, z - 3.2, z - 3.16)
+		bx("goods", px + 0.06, px + 0.60, 1.51, 1.99, z - 3.16, z - 3.15, [Color("#7d9a8c"), Color("#c98a5e")][k])
+	for k in 2:
+		var tx := x0 + 1.55 + k * 0.95
+		cyl("paint", Vector3(tx, 0.0, z - 1.1 - 0.9 * k), 0.36, 0.33, 0.76, 14)
+		cyl("mall_brass", Vector3(tx, 0.76, z - 1.1 - 0.9 * k), 0.05, 0.02, 0.2, 8)
+		cyl("mall_lamp", Vector3(tx, 0.95, z - 1.1 - 0.9 * k), 0.1, 0.05, 0.12, 10)
+	# 条纹雨棚
+	var n := 9
+	for i in n:
+		var w := (x1 - x0) / n
+		bc("goods", Vector3(x0 + (i + 0.5) * w, 2.72, z + 0.52), Vector3(w, 0.03, 0.98), 0.0, 0.42, Color("#8f2f38") if i % 2 == 0 else Color("#f1e7d2"))
+		bx("goods", x0 + i * w, x0 + (i + 1) * w, 2.36, 2.52, z + 0.95, z + 0.97, Color("#8f2f38") if i % 2 == 0 else Color("#f1e7d2"))
+	_labels["west"] = _label("西餐", Vector3((x0 + x1) / 2.0, 3.32, z + 0.135), 0.0082, Color("#f0d084"))
+	# 门口一对小铜盆，种着修圆的树
+	for tx: float in [x0 + 0.12, x1 - 0.12]:
+		cyl("mall_brass", Vector3(tx, 0, z + 0.42), 0.16, 0.2, 0.36, 12)
+		_hedge(Vector3(tx, 0.36, z + 0.42), 0.36, 0.5)
+
+
+## 大厅白天也开着灯：一层暖的铺在里头，人站在门口，背后是亮的。夜里整面玻璃亮出来，拖到湿地砖上
+func _mall_night(x0: float, e1: float, d0: float, d1: float) -> void:
+	var z := FZ
+	var warm := Color(1.0, 0.74, 0.44)
+	var g := Glow.new()
+	g.panel(x0 + 0.35, e1 + 0.05, 0.02, 2.66, z - 8.5, warm, 0.5)
+	g.panel(x0 + 0.35, e1 + 0.05, 3.02, 5.15, z - 8.5, Color(1.0, 0.70, 0.50), 0.42)
+	for k in 3:
+		g.panel(x0 + 0.55 + k * 2.12, x0 + 2.41 + k * 2.12, 0.05, 2.15, z - 8.36, [Color(1.0, 0.62, 0.40), Color(0.98, 0.78, 0.48), Color(0.72, 0.80, 0.62)][k], 0.36)
+	# 屋里的空气也是暖的：从玻璃到后墙隔两层，近处的淡、远处的浓
+	g.panel(x0 + 0.35, e1 + 0.05, 0.0, 5.15, z - 4.6, warm, 0.20)
+	g.panel(x0 + 0.35, e1 + 0.05, 0.0, 5.15, z - 1.3, warm, 0.13)
+	for i in 9:
+		g.soft(Vector3(27.6 + i * 0.62, 3.45 + 0.42 * float((i * 4) % 5) / 4.0, z - 2.1 - 0.9 * float((i * 7) % 4) / 3.0), 0.85, warm, 0.40)
+	g.pool(Vector3((x0 + e1) * 0.5, 0.012, 0), 3.0, z - 8.0, z - 0.4, warm, 0.40)
+	g.panel(e1 + 0.44, 36.4, 0.0, 2.6, z - 3.1, Color(1.0, 0.60, 0.30), 0.42)
+	g.panel(e1 + 0.44, 36.4, 0.0, 2.6, z - 0.5, Color(1.0, 0.60, 0.30), 0.14)
+	g.soft(Vector3(35.0, 1.5, z - 1.4), 1.3, Color(1.0, 0.66, 0.34), 0.45)
+	add_child(g.mesh(0.72))
+	var n := Glow.new()
+	n.pool(Vector3((d0 + d1) * 0.5, 0.012, 0), 2.6, z + 0.1, CURB - 0.05, warm, 0.42)
+	n.pool(Vector3(28.4, 0.012, 0), 1.3, z + 0.1, CURB - 0.05, warm, 0.30)
+	n.pool(Vector3(35.0, 0.012, 0), 1.2, z + 0.1, CURB - 0.05, Color(1.0, 0.58, 0.28), 0.42)
+	n.panel(27.94, 32.56, 3.84, 4.52, z + 0.226, Color(0.62, 0.14, 0.16), 0.12)
+	n.soft(Vector3(30.25, 4.18, z + 0.3), 3.6, Color(1.0, 0.50, 0.30), 0.12)
+	add_child(n.mesh())
+	_add_lamp(Vector3(d0 + 1.2, 2.75, 0.9), Color(1.0, 0.82, 0.56), 5.4, 1.7, 0.0, HIGH_LAMP)
+	_add_lamp(Vector3(35.0, 2.3, 0.5), Color(1.0, 0.76, 0.46), 4.0, 1.4)
 
 
 ## 橱窗里的模特：有腰有肩，一半穿裙子一半穿裤子
@@ -451,7 +556,7 @@ func _university(x0: float, x1: float) -> void:
 
 ## 电线杆没有了，换成高杆路灯（过了桥，街上干净）；行道树
 func _poles() -> void:
-	for lx in [-4.0, 11.0, 20.0, 28.0, 37.6, 48.5]:  # 躲开站人的地方（澡堂 8、商场门口、大学门口 44.5）
+	for lx in [-4.0, 11.0, 20.0, 26.9, 36.9, 48.5]:  # 躲开站人的地方（澡堂 8、商场门口、大学门口 44.5）
 		var at := Vector3(lx, 0, -0.45)  # 立在人身后，别挡在镜头前
 		cyl("metal", at, 0.06, 0.042, 5.2, 8)
 		cyl("metal", at, 0.14, 0.13, 0.1, 10)
@@ -1263,8 +1368,8 @@ func tick(delta: float, cam_x: float) -> void:
 	if _screen_mat != null:
 		var shimmer: float = 0.5 + 0.5 * sin(_t * 1.7)
 		var sparkle: float = 0.5 + 0.5 * sin(_t * 4.1)
-		_screen_mat.set_shader_parameter("emit", 1.85 + 0.45 * shimmer + 0.18 * sparkle)
-		_screen_mat.set_shader_parameter("emit_col", Color("#8ec8ff").lerp(Color("#b6e6ff"), shimmer))
+		_screen_mat.set_shader_parameter("emit", 0.62 + 0.14 * shimmer + 0.05 * sparkle)
+		_screen_mat.set_shader_parameter("emit_col", Color("#4a7fd0").lerp(Color("#d0609a"), shimmer))
 	for sb in _screen_bands:
 		var mi: MeshInstance3D = sb[0]
 		var ph: float = float(sb[2])

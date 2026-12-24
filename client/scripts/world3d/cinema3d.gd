@@ -9,6 +9,8 @@ const TEAL := Color("#2f7f78")
 const WINE := Color("#8c2f3a")
 const GOLD := Color("#d8a548")
 const FACE := -3.0      ## 影院门脸
+const Glow := preload("res://scripts/world3d/glow3d.gd")
+const DIM_LAYER := 4    ## 门脸的墙单放一层：雨篷底下的灯不照它，夜里墙沉下去，招牌才跳得出来
 const RINK_L := 17.0
 const RINK_R := 32.6
 const RINK_B := -7.2
@@ -16,6 +18,7 @@ const RINK_B := -7.2
 var _skaters: Array = []   ## [Node3D, 圈心, 横半径, 纵半径, 快慢, 起手]
 var _bulbs: Array = []     ## 跑马灯：两组轮着亮
 var _run_t := 0.0
+var _spots: Array = []     ## 镜面球打出来的光点：[Node3D, 一圈多宽]，慢慢往一边走
 
 
 func build(_sc: Dictionary, p_look: String, season: String) -> void:
@@ -30,10 +33,13 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 	open_dry.append(_dry_lo.size())
 	_dry(Vector3(RINK_L, -0.05, RINK_B - 0.4), Vector3(RINK_R, 4.6, -0.7))
 	_dry(Vector3(4.6, -0.05, FACE - 3.0), Vector3(11.0, 2.7, FACE + 0.1))
+	eye = {"lift": -0.7, "dist": 1.2}   # 镜头放低，从下往上看：招牌大，人在底下
 	_begin()
 	_ground()
 	_front()
-	part("cinema")
+	for c in part("cinema").get_children():
+		if str(c.name) == "facade":
+			(c as VisualInstance3D).layers = DIM_LAYER
 	_begin()
 	_posters()
 	_street_bits()
@@ -47,6 +53,7 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 	_far()
 	part("far", false)
 	_season()
+	_night()
 	_lights()
 	set_look(look)
 	set_season(season)
@@ -81,25 +88,33 @@ func _front() -> void:
 	for p in [[1.5, 4.0], [11.9, 14.3]]:
 		for k in 3:
 			b(p[0], p[1], 3.7 + k * 0.3, 3.8 + k * 0.3, z, z + 0.06, TEAL)
-	# 大门：五扇玻璃弹簧门，里头亮着厅，看得见楼梯和红地毯
-	b(4.9, 10.7, -0.02, 0.3, -6.0, z + 0.02, Color("#c6bda9"))
-	b(4.9, 10.7, 0.3, 2.72, -6.05, -6.0, Color("#b8483e"))
-	b(4.85, 4.9, 0.0, 2.72, -6.0, z, CREAM)
-	b(10.7, 10.75, 0.0, 2.72, -6.0, z, CREAM)
-	bx("flat", 6.9, 8.7, 0.3, 0.312, -6.0, z, WINE)
-	for i in 6:
-		b(6.7, 8.9, 0.3 + i * 0.2, 0.5 + i * 0.2, -5.9 + i * 0.0, -4.9 - i * 0.18, CREAM)
-		b(6.9, 8.7, 0.5 + i * 0.2, 0.515 + i * 0.2, -5.9, -4.9 - i * 0.18, WINE)
-	bx("glow", 5.1, 10.5, 2.64, 2.7, -5.4, -3.6, Color("#ffdf9c"))
+	# 大门：五扇玻璃弹簧门，门里整个大厅亮着：红地毯顺着大楼梯上去，两边两根柱子，挂着剧照
+	b(4.9, 10.7, -0.02, 0.3, -7.4, z + 0.02, Color("#c6bda9"))
+	b(4.9, 10.7, 0.3, 2.74, -7.45, -7.4, Color("#c9793f"))
+	b(4.85, 4.9, 0.0, 2.74, -7.4, z, CREAM)
+	b(10.7, 10.75, 0.0, 2.74, -7.4, z, CREAM)
+	b(4.9, 10.7, 2.7, 2.76, -7.4, z, Color("#e6c894"))
+	bx("flat", 6.9, 8.7, 0.3, 0.312, -5.2, z, WINE)
+	for i in 8:
+		var zf := -5.2 - i * 0.22
+		b(6.3, 9.3, 0.3 + i * 0.17, 0.47 + i * 0.17, -7.4, zf, Color("#e7d8b8"))
+		b(6.95, 8.65, 0.3 + i * 0.17, 0.476 + i * 0.17, zf - 0.22, zf + 0.012, WINE.lightened(0.05 + 0.05 * (i % 2)))
+	for x in [6.3, 9.3]:
+		rod([Vector3(x, 1.0, -5.1), Vector3(x, 2.3, -6.8)], 0.035, GOLD, 6)
+		for i in 5:
+			rod([Vector3(x, 0.35 + i * 0.3, -5.15 - i * 0.4), Vector3(x, 1.03 + i * 0.3, -5.15 - i * 0.4)], 0.018, GOLD, 5)
+	for x in [5.75, 9.85]:
+		cyl("c", Vector3(x, 0.3, -5.0), 0.17, 0.15, 2.42, 14, Color("#f0e0bd"))
+		cyl("c", Vector3(x, 0.3, -5.0), 0.22, 0.22, 0.12, 14, GOLD)
+	for x in [5.2, 10.4]:
+		_poster(x, 1.55, 0.5, 0.8, -7.38, 0 if x < 8.0 else 2)
 	for i in 6:
 		var x := 4.95 + i * 1.14
-		b(x - 0.05, x + 0.05, 0.3, 2.72, z - 0.14, z - 0.06, Color("#6b3a2c"))
+		b(x - 0.045, x + 0.045, 0.3, 2.74, z - 0.14, z - 0.06, Color("#7a4530"))
 		if i < 5:
-			for y in [0.34, 1.22, 2.6]:
-				b(x, x + 1.14, y, y + 0.08, z - 0.13, z - 0.07, Color("#6b3a2c"))
-			b(x + 0.98, x + 1.02, 1.0, 1.6, z - 0.06, z - 0.02, GOLD)
-			if i in [0, 4]:
-				bx("glass", x + 0.05, x + 1.09, 0.42, 2.6, z - 0.12, z - 0.1, Color(0.3, 0.4 + 0.1 * i, 0.5))
+			for y in [0.32, 2.62]:
+				b(x, x + 1.14, y, y + 0.08, z - 0.13, z - 0.07, Color("#7a4530"))
+			b(x + 0.5, x + 0.58, 0.95, 1.5, z - 0.06, z - 0.02, GOLD)
 	# 台阶：三级，两头矮墙，坐得下人
 	for i in 3:
 		bx("terrazzo", 4.4 - i * 0.0, 11.2, 0.0, 0.3 - i * 0.1, z, z + 0.35 + i * 0.32)
@@ -132,7 +147,7 @@ func _front() -> void:
 	b(4.3, 11.3, 2.8, 3.46, z, z + 1.35, CREAM)
 	b(4.22, 11.38, 2.74, 2.82, z, z + 1.42, WINE)
 	b(4.22, 11.38, 3.44, 3.52, z, z + 1.42, WINE)
-	bx("glow", 4.42, 11.18, 2.88, 3.38, z + 1.35, z + 1.358, Color("#f6ecd0"))
+	b(4.42, 11.18, 2.88, 3.38, z + 1.35, z + 1.358, Color("#f6ecd0"))
 	_labels.marquee = _label("河 口 电 影 院", Vector3(7.8, 3.13, z + 1.37), 0.0118, WINE)
 	for i in 6:
 		bx("glow", 4.8 + i * 1.12, 5.3 + i * 1.12, 2.725, 2.742, z + 0.5, z + 1.0, Color("#ffe6ad"))
@@ -374,6 +389,9 @@ func tick(delta: float, cam_x: float) -> void:
 		# 脸朝着往前滑的方向，身子往圈里歪一点
 		n.rotation.y = atan2(-sin(a) * float(s[2]), cos(a) * float(s[3]))
 		n.rotation.z = 0.1
+	for e: Array in _spots:   # 一圈走完正好接上，两份挨着摆
+		var span: float = e[1]
+		(e[0] as Node3D).position.x = fposmod(_run_t * 0.5 * signf(span), absf(span))
 	var k := int(_run_t * 2.5) % 2
 	for i in _bulbs.size():
 		(_bulbs[i] as Node3D).visible = i == k
@@ -402,19 +420,75 @@ func _season() -> void:
 	_season_nodes.append([part("flowers"), ["spring", "summer"]])
 
 
+## 夜里自己亮的东西：招牌、大厅、窗口、一圈跑马灯，还有它们拖在湿地上的倒影；旱冰场里镜面球打出来的光点
+func _night() -> void:
+	var z := FACE
+	var g := Glow.new()
+	var warm := Color(1.0, 0.72, 0.38)
+	g.panel(4.42, 11.18, 2.88, 3.38, z + 1.362, Color(1.0, 0.84, 0.56), 0.78)
+	g.soft(Vector3(7.8, 3.13, z + 1.3), 5.2, warm, 0.34)
+	for i in 6:
+		g.panel(4.8 + i * 1.12, 5.3 + i * 1.12, 2.2, 2.72, z + 0.6, warm, 0.10)
+	g.panel(4.9, 10.7, 0.3, 2.72, -7.36, Color(1.0, 0.64, 0.30), 0.62)
+	g.panel(4.95, 10.65, 0.34, 2.68, z - 0.16, Color(1.0, 0.66, 0.36), 0.20)
+	g.soft(Vector3(7.8, 2.0, -6.0), 3.0, Color(1.0, 0.76, 0.44), 0.5)
+	for i in 24:   # 跑马灯一圈的光晕，灯自己还是轮着亮
+		for y in [2.78, 3.48]:
+			g.soft(Vector3(4.45 + i * 0.2965, y, z + 1.47), 0.13, Color(1.0, 0.78, 0.40), 0.8)
+	g.panel(2.06, 2.84, 3.0, 6.05, z + 0.405, Color(0.92, 0.16, 0.20), 0.62)
+	g.soft(Vector3(2.45, 4.5, z + 0.36), 2.6, Color(0.95, 0.20, 0.24), 0.30)
+	g.panel(11.75, 12.95, 1.0, 2.05, z - 0.76, Color(1.0, 0.70, 0.36), 0.62)
+	g.panel(11.8, 12.9, 2.2, 2.56, z + 0.062, Color(0.16, 0.62, 0.56), 0.6)
+	# 倒影：便道上一块，马路上几道长的
+	g.pool(Vector3(7.8, 0.012, 0), 3.6, -1.7, 1.45, warm, 0.34)
+	for e: Array in [[7.8, 3.2, warm, 0.50], [5.0, 0.7, Color(1.0, 0.80, 0.5), 0.5], [10.6, 0.7, Color(1.0, 0.80, 0.5), 0.5], [2.45, 0.55, Color(1.0, 0.16, 0.22), 0.8], [12.4, 0.5, Color(1.0, 0.70, 0.38), 0.55], [16.75, 0.5, Color(1.0, 0.80, 0.55), 0.6], [21.6, 1.8, Color(1.0, 0.25, 0.60), 0.5], [28.8, 1.8, Color(0.16, 0.72, 0.80), 0.5]]:
+		g.pool(Vector3(e[0], -0.055, 0), e[1], 1.95, 6.4, e[2], e[3])
+	# 旱冰场的地：两种颜色各占一头
+	g.pool(Vector3(20.8, 0.03, 0), 2.6, RINK_B + 0.1, -1.0, Color(1.0, 0.20, 0.56), 0.5)
+	g.pool(Vector3(29.4, 0.03, 0), 2.6, RINK_B + 0.1, -1.0, Color(0.10, 0.70, 0.80), 0.5)
+	g.panel(21.7, 28.1, 3.05, 3.8, RINK_B + 0.13, Color(0.62, 0.10, 0.34), 0.5)
+	g.soft(Vector3(24.9, 3.42, RINK_B + 0.3), 4.2, Color(1.0, 0.24, 0.54), 0.30)
+	g.soft(Vector3(30.2, 3.42, -3.2), 1.5, Color(0.80, 0.90, 1.0), 0.4)
+	add_child(g.mesh())
+	# 镜面球的光点：墙上一层、地上一层，各往一边走
+	for layer in 2:
+		var n := Node3D.new()
+		n.name = "spots_%d" % layer
+		add_child(n)
+		var span := RINK_R - RINK_L
+		var s := Glow.new()
+		for i in 34:
+			var x := RINK_L + span * fposmod(i * 0.6180, 1.0)
+			var col: Color = [Color(0.80, 0.86, 1.0), Color(1.0, 0.62, 0.80), Color(0.60, 1.0, 0.94)][i % 3]
+			for k in 2:
+				if layer == 0:
+					s.disc(Vector3(x - k * span, 0.7 + 3.3 * fposmod(i * 0.377, 1.0), RINK_B + 0.16), 0.07 + 0.03 * (i % 3), col, 0.5)
+				else:
+					s.pool(Vector3(x - k * span, 0.035, 0), 0.10, -6.8 + 5.6 * fposmod(i * 0.377, 1.0), -6.5 + 5.6 * fposmod(i * 0.377, 1.0), col, 0.9)
+		var mi := s.mesh()
+		(mi.material_override as ShaderMaterial).set_shader_parameter("keep_x", Vector2(RINK_L, RINK_R))
+		n.add_child(mi)
+		_spots.append([n, span * (1.0 if layer == 0 else -1.0)])
+
+
+## 夜里天上的月光收掉大半：招牌底下才亮
+func air(st: Node) -> void:
+	st.sun.light_energy *= 1.0 - 0.75 * st.night
+	st.env.ambient_light_color = (st.env.ambient_light_color as Color).lerp(Color("#1c1a3e"), 0.35 * st.night)
+
+
 func _lights() -> void:
-	for x in [5.8, 7.8, 9.8]:
-		_add_lamp(Vector3(x, 2.4, FACE + 0.75), Color(1.0, 0.84, 0.56), 3.6, 1.5)
-	_add_lamp(Vector3(7.8, 2.2, -4.6), Color(1.0, 0.82, 0.56), 4.4, 1.5, 0.6)
-	_add_lamp(Vector3(12.4, 2.3, -2.0), Color(1.0, 0.82, 0.56), 3.0, 1.3)
-	_add_lamp(Vector3(2.4, 2.9, -1.9), Color(0.45, 0.95, 0.82), 3.4, 1.0)
-	_add_lamp(Vector3(14.7, 2.4, -1.6), Color(1.0, 0.86, 0.62), 2.8, 1.1)
-	_add_lamp(Vector3(18.7, 2.6, -1.6), Color(1.0, 0.82, 0.56), 3.4, 1.4, 0.4)
-	_add_lamp(Vector3(21.6, 2.6, -4.6), Color(1.0, 0.46, 0.6), 6.0, 1.6, 0.35)
-	_add_lamp(Vector3(24.9, 2.4, -3.2), Color(1.0, 0.86, 0.62), 6.2, 1.7, 0.35)
-	_add_lamp(Vector3(28.4, 2.6, -4.6), Color(0.42, 0.92, 0.82), 6.0, 1.6, 0.35)
-	for x in [5.2, 11.0]:  # 雨搭底下那排灯照到台阶下头
-		_flood(Vector3(x, 2.4, 1.0), Color(1.0, 0.84, 0.58), 4.4, 1.1)
-	_flood(Vector3(23.4, 2.5, -0.3), Color(1.0, 0.84, 0.58), 5.5, 1.2)
-	_flood(Vector3(28.6, 2.5, -0.3), Color(1.0, 0.84, 0.58), 5.5, 1.2)
+	# 影院：主灯只有雨篷底下这一盏，人站在光里；海报、窗口、推车各有一小团，别的都黑着
+	_flood(Vector3(7.8, 2.95, 1.1), Color(1.0, 0.80, 0.50), 5.4, 1.6)
+	_add_lamp(Vector3(3.5, 3.0, -2.2), Color(1.0, 0.72, 0.42), 2.7, 1.3)
+	_add_lamp(Vector3(12.6, 2.0, -1.6), Color(1.0, 0.74, 0.42), 2.5, 1.3)
+	_add_lamp(Vector3(14.7, 2.5, -1.9), Color(0.62, 0.52, 0.42), 2.6, 1.1)
+	_add_lamp(Vector3(18.7, 2.6, -1.4), Color(1.0, 0.78, 0.48), 3.0, 1.4, 0.4)
+	# 旱冰场：品红、青两盏对着打，当中留一块黑，栏杆边上一盏照脸
+	_add_lamp(Vector3(21.2, 2.7, -4.4), Color(1.0, 0.31, 0.63), 5.6, 1.7, 0.3)
+	_add_lamp(Vector3(29.6, 2.7, -4.4), Color(0.18, 0.80, 0.86), 5.6, 1.7, 0.3)
+	_flood(Vector3(24.4, 2.9, 1.0), Color(1.0, 0.70, 0.58), 4.6, 1.3)
+	_flood(Vector3(29.8, 2.9, 1.0), Color(0.72, 0.80, 0.86), 3.8, 1.1)
+	for l in lamps:
+		(l[0] as OmniLight3D).light_cull_mask = ~DIM_LAYER
 	(_mat("glass_far") as ShaderMaterial).set_shader_parameter("lit_chance", 0.65)

@@ -11,6 +11,7 @@ extends "res://scripts/world3d/set3d.gd"
 ## 没有任何河面；新楼、冷灰铺装、盲道、陌生霓虹，与老街红砖海河形成鲜明反差。
 
 const W := 40.0
+const Glow := preload("res://scripts/world3d/glow3d.gd")
 const MAX_LAMPS := 8    ## 兼容渲染器单物体最多吃 8 盏灯
 
 var _beacons: Array = []        ## [MeshInstance3D, 相位]（高楼顶与塔吊尖微弱红点）
@@ -27,12 +28,17 @@ var _ginkgos: Array = []        ## [MeshInstance3D, 基准位置, 相位, 下落
 var _fireflies: Array = []      ## [MeshInstance3D, 基准位置, 相位, 漂移幅度]
 var _firefly_mats: Array = []   ## [StandardMaterial3D]（共用萤火虫材质）
 var _winter_light_mats: Array = [] ## [StandardMaterial3D]（冬季串灯交替微闪）
+var _traffic: Array = []        ## [Node3D, 每秒几米（正的往右）, 隔多远重一遍]：高架上的车流
+var _avenue: Array = []         ## [Node3D, 每秒几米（正的朝镜头）, 隔多远重一遍]：大马路上的车流
+var _screens: Array = []        ## 楼上大屏的两层颜色，轮着亮
 var _t := 0.0
 
 
 func build(_sc: Dictionary, p_look: String, season: String) -> void:
 	_rng.seed = 20261220
 	look = p_look
+	# 镜头放低、挪近：人还是一样大，后头的楼看上去高出一大截（stage3d.gd 认这个）
+	eye = {"lift": -0.45, "dist": -1.1}
 	_materials()
 	_begin()
 	_ground()
@@ -42,12 +48,15 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 	_worksite(25.7, 34.0)
 	_post(34.0, 40.0)
 	_skyline()
+	_expressway()
 	_trees_and_planters()
 	_street_lamps()
 	_props()
 	_commit(self)
 	_era_layers()
 	_viaduct_and_train()
+	_cars()
+	_city_glow()
 	_tower_crane()
 	_market_steam()
 	_season_props()
@@ -91,6 +100,15 @@ func _materials() -> void:
 		"office_glass": [8, "#22384e", "#000000", Vector2(1.0, 1.85), 0.06, 0.0, 0.0, 0.0, 0.0],
 		"far_tower_a": [6, "#7a8899", "#000000", Vector2.ONE, 0.9, 0.2, 0.15, 0.06, 0.0],
 		"far_tower_b": [6, "#5c6a7a", "#000000", Vector2.ONE, 0.92, 0.2, 0.15, 0.06, 0.0],
+		# 远近三层楼：近的深、远的淡
+		"city_near": [8, "#2f4a66", "#000000", Vector2(1.0, 1.7), 0.06, 0.0, 0.0, 0.0, 0.0],
+		"city_near_rib": [0, "#7d8ea4", "#000000", Vector2.ONE, 0.8, 0.1, 0.0, 0.0, 0.0],
+		"city_mid": [8, "#4a6c8c", "#000000", Vector2(1.3, 2.2), 0.06, 0.0, 0.0, 0.0, 0.0],
+		"city_mid_rib": [0, "#93a6bb", "#000000", Vector2.ONE, 0.8, 0.1, 0.0, 0.0, 0.0],
+		"city_far": [8, "#7c9ab6", "#000000", Vector2(2.0, 3.4), 0.06, 0.0, 0.0, 0.0, 0.0],
+		"city_far_rib": [0, "#b3c4d4", "#000000", Vector2.ONE, 0.8, 0.1, 0.0, 0.0, 0.0],
+		"clock": [0, "#f6ead0", "#000000", Vector2.ONE, 0.6, 0.0, 0.0, 0.0, 0.0],
+		"campus_brick": [1, "#9a5648", "#c0ab98", Vector2(0.24, 0.065), 0.88, 0.8, 0.3, 0.12, 0.0],
 		"roller": [5, "#9aa3ad", "#000000", Vector2(0.09, 0.09), 0.6, 0.6, 0.35, 0.05, 0.2],
 		"lobby_wall": [0, "#e9e1d2", "#000000", Vector2.ONE, 0.6, 0.0, 0.0, 0.0, 0.0],
 		"tarp": [0, "#ffffff", "#000000", Vector2.ONE, 0.92, 0.35, 0.25, 0.08, 0.0],
@@ -116,6 +134,8 @@ func _materials() -> void:
 		"neon_amber": [3.4, "#ffaf45"],
 		"neon_mint": [2.8, "#45e6a4"],
 		"post_win": [2.1, "#ffca78"],
+		"clock": [0.9, "#ffd890"],
+		"lobby_wall": [0.42, "#c98a54"],
 		"beacon_red": [3.8, "#ff3b30"],
 	}
 	# 宿舍暖光逐格亮，写字楼整齐冷白微暖灯带
@@ -125,6 +145,9 @@ func _materials() -> void:
 	var og: ShaderMaterial = _mat("office_glass")
 	og.set_shader_parameter("lit_chance", 0.72)
 	og.set_shader_parameter("lit_col", Color("#d2e8ff"))
+	for c: Array in [["city_near", 0.46, "#ffd9a0"], ["city_mid", 0.5, "#e6dcc4"], ["city_far", 0.42, "#bcd4ee"]]:
+		(_mat(c[0]) as ShaderMaterial).set_shader_parameter("lit_chance", c[1])
+		(_mat(c[0]) as ShaderMaterial).set_shader_parameter("lit_col", Color(str(c[2])))
 	for k: String in ["neon_cyan", "neon_pink", "neon_amber"]:
 		var nm: ShaderMaterial = _mat(k)
 		_neon_mats.append([nm, float(extra_glow[k][0]), float(_neon_mats.size()) * 1.7])
@@ -141,6 +164,7 @@ func _ground() -> void:
 	bx("tactile", -8.0, 48.0, 0.0, 0.009, 0.92, 1.16)
 	bx("curb", -12.0, 52.0, -0.22, 0.06, 1.55, 1.82)
 	bx("asphalt", -12.0, 52.0, -0.32, -0.14, 1.82, 26.0)
+	bx("asphalt", -60.0, 100.0, -0.4, -0.06, -110.0, -14.0)
 	# 现代白虚线与前景防撞短柱
 	var lx := -8.0
 	while lx < 48.0:
@@ -193,10 +217,6 @@ func _station(x0: float, x1: float) -> void:
 	for i in 5:
 		bx("paper", 0.84, 1.46, 1.02 + i * 0.14, 1.09 + i * 0.14, -2.52, -2.5)
 	_modern_bench(Vector3(2.75, 0.0, -1.65))
-	# 远处高架桥横梁（无河，是现代公路高架）
-	bx("concrete", -12.0, 14.0, 5.4, 6.25, -18.5, -14.0)
-	for gx: float in [-6.0, 3.0, 11.0]:
-		bx("concrete", gx - 0.55, gx + 0.55, 0.0, 5.4, -17.0, -15.6)
 	# 驾校报名亭（away_drive = 4.5）
 	bx("steel_pale", 4.12, 5.68, 0.0, 2.45, -2.8, -2.72)
 	for wx: float in [4.12, 5.6]:
@@ -227,26 +247,14 @@ func _station(x0: float, x1: float) -> void:
 func _campus(x0: float, x1: float) -> void:
 	# 校园地面略抬清爽浅石砖
 	bx("mod_tile", x0, x1, -0.1, 0.006, -12.0, -0.4)
-	# 现代高大宿舍楼（7 层，夜间格子窗逐格亮起）
-	var dx0 := 6.6
-	var dx1 := 15.8
-	var dz := -6.2
-	var floors := 7
-	var fh := 2.65
-	var top_y := floors * fh
-	bx("dorm_wall", dx0, dx1, 0.0, top_y, dz - 5.2, dz)
-	for f in floors:
-		var fy: float = float(f) * fh
-		bx("dorm_band", dx0 - 0.04, dx1 + 0.04, fy, fy + 0.28, dz, dz + 0.14)
-		var wx := dx0 + 0.45
-		while wx < dx1 - 0.85:
-			# 每扇窗写随机顶点色，surface.gdshader 逐格亮起暖灯
-			bx("dorm_glass", wx, wx + 0.82, fy + 0.62, fy + 1.88, dz, dz + 0.05, Color(_rng.randf(), _rng.randf(), _rng.randf()))
-			bx("steel_pale", wx - 0.03, wx + 0.85, fy + 0.56, fy + 0.62, dz, dz + 0.09)
-			wx += 1.25
-	bx("steel_dark", dx0 - 0.08, dx1 + 0.08, top_y, top_y + 0.48, dz - 5.25, dz + 0.12)
-	# 宿舍楼顶水箱
-	bx("steel_pale", dx0 + 1.6, dx0 + 3.4, top_y + 0.48, top_y + 1.9, dz - 3.6, dz - 1.8)
+	# 两翼的宿舍楼让到两边，当中一条直道通到图书馆：从校门里头望进去是有深处的
+	_dorm(1.8, 6.9, -13.0, 3)
+	_dorm(13.9, 18.9, -13.0, 3)
+	_library(10.4, -12.4)
+	bx("mod_tile_dark", 9.2, 11.6, 0.006, 0.012, -12.2, -2.2)
+	for hz: float in [-4.4, -7.0]:
+		for hx: float in [8.75, 12.05]:
+			_hedge(Vector3(hx, 0.05, hz), 0.9, 0.5)
 	# 球场篮球架（away_field = 8.2）
 	bx("court_blue", 6.55, 9.15, 0.008, 0.016, -4.6, -1.05)
 	bx("court_red", 7.15, 8.55, 0.012, 0.02, -4.1, -1.55)
@@ -312,24 +320,19 @@ func _market(x0: float, x1: float) -> void:
 	_dry(Vector3(x0 + 0.15, -0.05, -2.95), Vector3(x1 - 0.15, 3.0, -0.35))
 	# 微潮深色夜市区地砖
 	bx("wet_tile", x0, x1, -0.08, 0.008, -4.6, 1.32)
-	# 后方两栋贴着霓虹广告牌的现代公寓楼（中间在 to_rental = 20.8 留出回出租屋的窄巷口！）
+	# 摊子后头只有一溜一层的小门脸，矮矮的一条；城在它们后头直着拔上去
 	for seg: Array in [[16.0, 20.0], [21.6, 25.7]]:
-		var ax0: float = float(seg[0])
-		var ax1: float = float(seg[1])
-		bx("far_tower_b", ax0, ax1, 0.0, 12.2, -9.8, -4.4)
-		for f in 4:
-			var fy: float = 3.2 + float(f) * 2.2
-			var wx := ax0 + 0.45
-			while wx < ax1 - 0.9:
-				bx("dorm_glass", wx, wx + 0.88, fy, fy + 1.25, -4.4, -4.35, Color(_rng.randf(), _rng.randf(), _rng.randf()))
-				wx += 1.4
+		bx("far_tower_b", float(seg[0]), float(seg[1]), 0.0, 3.0, -7.4, -4.4)
+		bx("steel_dark", float(seg[0]) - 0.05, float(seg[1]) + 0.05, 3.0, 3.12, -7.45, -4.3)
+		for k in 3:
+			var tx := float(seg[0]) + 0.6 + k * 1.35
+			cyl("steel_pale", Vector3(tx, 3.12, -5.6), 0.26, 0.26, 0.5, 10)
 	# 巷口门额（to_rental = 20.8）
 	bx("steel_dark", 20.05, 21.55, 2.75, 3.18, -3.5, -3.32)
 	bx("neon_pink", 20.1, 21.5, 2.72, 2.76, -3.34, -3.3)
 	_label("↑ 住处巷口", Vector3(20.8, 2.97, -3.3), 0.0044, Color("#ffe6ef"))
 	# 巷子深处一点微弱暖灯影（从 z=-4.6 起，避免和夜市 wet_tile 同高重叠闪面）
 	bx("mod_tile_dark", 20.0, 21.6, -0.08, 0.008, -11.0, -4.6)
-	bx("bulb_warm", 20.72, 20.88, 2.65, 2.8, -6.8, -6.65)
 	# 彩色夜市摊棚（避开 20.0..21.6 的巷口）
 	_stall_canopy(16.2, 18.1, Color("#e05e56"))
 	_stall_canopy(18.15, 20.0, Color("#3a9ab2"))
@@ -347,10 +350,10 @@ func _market(x0: float, x1: float) -> void:
 		prop("stool", Vector3(sx, 0.0, -0.83), 0.0, 0.822)
 	_shop_backs()
 	# 认不全的现代竖向霓虹灯牌（几何抽象块 + 陌生单字感，呼应「招牌认不全」）
-	_neon_sign(Vector3(16.9, 4.9, -4.1), Vector3(0.75, 2.3, 0.18), "neon_cyan", "南\n港")
-	_neon_sign(Vector3(19.1, 5.4, -4.1), Vector3(0.68, 2.7, 0.18), "neon_pink", "夜\n酒")
-	_neon_sign(Vector3(22.3, 5.2, -4.1), Vector3(0.78, 2.5, 0.18), "neon_amber", "新\n亭")
-	_neon_sign(Vector3(24.6, 4.6, -4.1), Vector3(0.66, 2.1, 0.18), "neon_mint", "卤\n坊")
+	_neon_sign(Vector3(16.6, 4.1, -4.25), Vector3(0.62, 1.9, 0.14), "neon_cyan", "南\n港", Color("#a8f4ff"))
+	_neon_sign(Vector3(18.5, 3.75, -4.25), Vector3(0.56, 1.2, 0.14), "neon_pink", "夜\n宵", Color("#ffb4cc"))
+	_neon_sign(Vector3(23.9, 3.75, -4.25), Vector3(0.56, 1.2, 0.14), "neon_mint", "卤\n坊", Color("#b8ffdc"))
+	_neon_sign(Vector3(25.2, 4.2, -4.25), Vector3(0.66, 2.1, 0.14), "neon_amber", "新\n亭", Color("#ffdf9e"))
 	# 悬空暖色串灯（两道轻弧电线挂满灯泡）
 	for z_line: float in [-0.78, -2.05]:
 		var a := Vector3(16.1, 3.65 if z_line > -1.2 else 3.85, z_line)
@@ -400,10 +403,15 @@ func _stall_canopy(x0: float, x1: float, col: Color) -> void:
 	bx("tarp", x0, x1, 2.24, 2.42, -0.52, -0.49, col.darkened(0.18))
 
 
-func _neon_sign(at: Vector3, size: Vector3, glow_key: String, txt: String) -> void:
-	bx("steel_dark", at.x - size.x * 0.55, at.x + size.x * 0.55, at.y - size.y * 0.52, at.y + size.y * 0.52, at.z - size.z * 0.5, at.z + size.z * 0.5)
-	bx(glow_key, at.x - size.x * 0.46, at.x + size.x * 0.46, at.y - size.y * 0.45, at.y + size.y * 0.45, at.z + size.z * 0.48, at.z + size.z * 0.54)
-	_label(txt, at + Vector3(0.0, 0.0, size.z * 0.58), 0.0056, Color("#1a1e28"))
+func _neon_sign(at: Vector3, size: Vector3, glow_key: String, txt: String, col: Color) -> void:
+	# 黑底的牌子，一圈细灯管，字自己亮
+	bx("steel_dark", at.x - size.x * 0.5, at.x + size.x * 0.5, at.y - size.y * 0.5, at.y + size.y * 0.5, at.z - size.z * 0.5, at.z + size.z * 0.5)
+	var z := at.z + size.z * 0.5
+	for e: float in [-0.44, 0.44]:
+		bx(glow_key, at.x + size.x * e - 0.016, at.x + size.x * e + 0.016, at.y - size.y * 0.46, at.y + size.y * 0.46, z, z + 0.03)
+		bx(glow_key, at.x - size.x * 0.44, at.x + size.x * 0.44, at.y + size.y * 0.46 * signf(e) - 0.016, at.y + size.y * 0.46 * signf(e) + 0.016, z, z + 0.03)
+	cyl("steel_dark", Vector3(at.x, at.y - size.y * 0.5 - 0.6, at.z), 0.04, 0.04, 0.6, 6)
+	_label(txt, Vector3(at.x, at.y, z + 0.035), 0.0072, col)
 
 
 # ======================================================================
@@ -415,28 +423,16 @@ func _worksite(x0: float, x1: float) -> void:
 	open_dry.append(_dry_lo.size())
 	_dry(Vector3(27.4, -0.05, -3.65), Vector3(32.4, 3.35, -0.45))
 	bx("mod_tile", x0, x1, -0.08, 0.008, -10.0, -0.35)
-	# 整排一样的玻璃幕墙写字楼
+	# 底下一层大堂，上头是退到后头去的一栋塔：站在门口，楼在背后直着上去
 	var ox0 := 26.25
 	var ox1 := 33.55
 	var oz := -3.6
-	var oh := 17.5
-	bx("office_wall", ox0, ox1, 3.2, oh, oz - 6.6, oz)
+	bx("office_wall", ox0, ox1, 3.2, 3.95, oz - 6.6, oz)
 	bx("office_wall", ox0, ox0 + 0.45, 0.0, 3.2, oz - 6.6, oz)
 	bx("office_wall", ox1 - 0.45, ox1, 0.0, 3.2, oz - 6.6, oz)
+	bx("steel_dark", ox0 - 0.06, ox1 + 0.06, 3.95, 4.08, oz - 6.65, oz + 0.1)
 	_lobby(ox0 + 0.45, ox1 - 0.45, oz)
-	# 整齐竖向银灰窗棂与反光玻璃格子
-	var mx := ox0 + 0.35
-	while mx < ox1 - 0.3:
-		bx("steel_pale", mx - 0.045, mx + 0.045, 3.2, oh, oz, oz + 0.08)
-		mx += 1.15
-	for f in 6:
-		var fy: float = 3.55 + float(f) * 2.25
-		bx("steel_pale", ox0, ox1, fy - 0.14, fy, oz, oz + 0.1)
-		var gx := ox0 + 0.4
-		while gx < ox1 - 1.1:
-			bx("office_glass", gx, gx + 1.02, fy, fy + 1.98, oz, oz + 0.04, Color(_rng.randf(), _rng.randf(), _rng.randf()))
-			gx += 1.15
-	bx("steel_dark", ox0 - 0.06, ox1 + 0.06, oh, oh + 0.55, oz - 6.65, oz + 0.12)
+	_tower(27.5, 32.3, 34.0, -8.6, "city_near", 0.8, "neon_cyan")
 	# 门厅玻璃大门与悬挑雨棚（away_work = 29.9）
 	bx("steel_dark", 27.4, 32.4, 3.16, 3.38, oz, -0.45)
 	bx("shopglass", 27.55, 32.25, 3.12, 3.16, oz, -0.52)
@@ -492,8 +488,9 @@ func _lobby(x0: float, x1: float, z: float) -> void:
 func _post(x0: float, x1: float) -> void:
 	bx("mod_tile", x0, x1 + 6.0, -0.08, 0.008, -10.0, -0.35)
 	# 简洁奶油绿邮局立面
-	bx("post_wall", 34.4, 41.2, 2.75, 4.75, -7.8, -3.45)
-	wall("post_wall", 34.4, 41.2, 0.0, 4.75, -3.2, 0.25, [Rect2(34.95, 0.85, 1.6, 1.8), Rect2(37.85, 0.85, 1.6, 1.8)])
+	bx("post_wall", 34.4, 41.2, 2.75, 3.5, -7.8, -3.45)
+	bx("post_green", 34.3, 41.3, 3.5, 3.62, -7.9, -3.0)
+	wall("post_wall", 34.4, 41.2, 0.0, 3.5, -3.2, 0.25, [Rect2(34.95, 0.85, 1.6, 1.8), Rect2(37.85, 0.85, 1.6, 1.8)])
 	# 屋里：柜台、包裹架、墙上的地图
 	_dry(Vector3(34.4, -0.05, -6.2), Vector3(41.2, 2.75, -3.2))
 	bx("post_win", 34.4, 41.2, 0.0, 2.75, -6.2, -6.1)
@@ -504,9 +501,9 @@ func _post(x0: float, x1: float) -> void:
 	prop("parcel_shelf", Vector3(38.65, 0.0, -5.75), 0.0, 1.02)
 	for sx: float in [35.1, 38.1, 39.1]:
 		bx("sign_ink", sx, sx + 0.24, 1.08, 1.3, -4.7, -4.62)
-	bx("post_green", 34.3, 41.3, 3.35, 4.05, -3.22, -3.02)
+	bx("post_green", 34.3, 41.3, 2.84, 3.36, -3.22, -3.02)
 	bx("post_green", 34.3, 41.3, 0.0, 0.52, -3.22, -3.08)
-	_label("邮 政  POST", Vector3(37.4, 3.7, -2.99), 0.006, Color("#f7f4e8"))
+	_label("邮 政  POST", Vector3(37.4, 3.1, -2.99), 0.0052, Color("#f7f4e8"))
 	# 暖黄玻璃窗与门
 	for wx: float in [34.95, 37.85]:
 		bx("vitrine", wx, wx + 1.6, 0.85, 2.65, -3.3, -3.29)
@@ -533,8 +530,8 @@ func _post(x0: float, x1: float) -> void:
 	bx("steel_dark", 36.6, 36.9, 3.16, 3.22, -1.1, -0.8)
 	# 邮局旁小长椅
 	_modern_bench(Vector3(38.45, 0.0, -1.18))
-	_add_lamp(Vector3(36.78, 2.8, -0.92), Color(1.0, 0.78, 0.44), 8.5, 2.35, 0.25)
-	_add_lamp(Vector3(38.5, 2.5, -2.5), Color(1.0, 0.82, 0.52), 6.0, 1.35, 0.18)
+	_add_lamp(Vector3(36.78, 2.8, -0.72), Color(0.98, 0.72, 0.44), 6.4, 1.8, 0.25)
+	_add_lamp(Vector3(38.7, 2.4, -1.6), Color(0.86, 0.60, 0.36), 3.6, 1.0, 0.18)
 
 
 func _modern_bench(at: Vector3) -> void:
@@ -550,34 +547,215 @@ func _modern_bench(at: Vector3) -> void:
 # 远景城市天际线（新楼密集，没有河）
 # ======================================================================
 
+## 一栋楼：玻璃的身子、竖着的棱、顶上收一圈。近的深、远的淡（颜色见 city_*）
+func _tower(x0: float, x1: float, h: float, z: float, key: String, fin: float, crown := "") -> void:
+	var d := minf(x1 - x0, 8.0)
+	bx(key, x0, x1, 0.0, h, z - d, z)
+	var n := maxi(2, roundi((x1 - x0) / fin))
+	for i in n + 1:
+		var fx := lerpf(x0, x1, float(i) / n)
+		bx(key + "_rib", fx - 0.05 * fin, fx + 0.05 * fin, 0.0, h + 0.4, z, z + 0.16 * fin)
+	var y := 3.4 * fin
+	while y < h:
+		bx(key + "_rib", x0, x1, y - 0.05 * fin, y + 0.06 * fin, z, z + 0.08 * fin)
+		y += 3.4 * fin
+	bx(key + "_rib", x0 - 0.1, x1 + 0.1, h, h + 0.6 * fin, z - d - 0.1, z + 0.2 * fin)
+	if crown != "":
+		bx(crown, x0, x1, h - 0.5 * fin, h - 0.25 * fin, z + 0.18 * fin, z + 0.24 * fin)
+
+
+func _beacon(at: Vector3, r: float) -> void:
+	var b := MeshInstance3D.new()
+	b.mesh = Kit.ellipsoid(Vector3.ONE * r, 8, 6)
+	b.material_override = _mat("beacon_red")
+	b.position = at
+	add_child(b)
+	_beacons.append([b, _rng.randf() * TAU])
+
+
+## 城：三层。近的一层矮、一栋一栋隔得开，中间漏出后头；第二层是正经的高楼；最远的几栋顶到画面上头去。
+## 夜市的巷口正对着一条大马路（x 20.8），两边的楼往当中收，一直收到看不见
 func _skyline() -> void:
-	# 第一排远楼退至 Z = -27.5 后方，给 Z = -24.0 的高架通勤电车留出通透天际线
-	var rows := [[-27.5, 22.0, 32.0], [-39.5, 28.0, 44.0], [-53.0, 34.0, 56.0]]
-	for r_idx: int in rows.size():
-		var row: Array = rows[r_idx]
-		var bz: float = float(row[0])
-		var x := -16.0 + float(r_idx) * 5.0
-		while x < 58.0:
-			var w: float = _rng.randf_range(6.5, 11.5)
-			var h: float = _rng.randf_range(float(row[1]), float(row[2]))
-			var key: String = "far_tower_a" if _rng.randf() < 0.5 else "far_tower_b"
-			bx(key, x, x + w, 0.0, h, bz - 7.5, bz)
-			bx("steel_dark", x - 0.05, x + w + 0.05, h, h + 0.5, bz - 7.55, bz + 0.05)
-			var fy := 2.4
-			while fy < h - 2.0:
-				var wx := x + 0.65
-				while wx < x + w - 1.1:
-					bx("office_glass" if r_idx == 1 else "glass_far", wx, wx + 0.85, fy, fy + 1.35, bz, bz + 0.05, Color(_rng.randf(), _rng.randf(), _rng.randf()))
-					wx += 1.55
-				fy += 2.6
-			if _rng.randf() < 0.45:
-				var b_mi := MeshInstance3D.new()
-				b_mi.mesh = Kit.ellipsoid(Vector3(0.18, 0.18, 0.18), 8, 6)
-				b_mi.material_override = _mat("beacon_red")
-				b_mi.position = Vector3(x + w * 0.5, h + 0.72, bz - 2.0)
-				add_child(b_mi)
-				_beacons.append([b_mi, _rng.randf() * TAU])
-			x += w + _rng.randf_range(1.2, 4.2)
+	# 近：六七层的居民楼、办公楼
+	for b: Array in [[-14.0, -7.0, 9.0], [-4.5, 0.5, 12.5], [2.6, 6.6, 7.5], [13.4, 17.2, 11.0], [24.6, 27.2, 13.5], [33.6, 37.0, 9.5], [39.2, 44.6, 13.0], [47.0, 54.0, 10.0]]:
+		_tower(b[0], b[1], b[2], -31.0, "city_near", 1.0)
+	# 中：两行夹着大马路往远处去
+	for k in 4:
+		var z := -40.0 - k * 13.0
+		var h := 17.0 + 6.0 * float((k * 3) % 4)
+		_tower(12.6 - k * 0.5, 18.0 - k * 0.1, h, z, "city_mid", 1.3, ["neon_cyan", "", "neon_amber", ""][k])
+		_tower(23.6 + k * 0.1, 29.4 + k * 0.6, h + 5.0 - 3.0 * k, z - 4.0, "city_mid", 1.3, ["", "neon_pink", "", "neon_cyan"][k])
+	for b: Array in [[-24.0, -15.0, 20.0, ""], [-10.0, -3.0, 27.0, "neon_amber"], [1.0, 6.4, 19.0, ""], [33.0, 39.0, 24.0, ""], [43.5, 50.0, 30.0, "neon_cyan"], [56.0, 64.0, 21.0, ""]]:
+		_tower(b[0], b[1], b[2], -52.0, "city_mid", 1.3, b[3])
+	# 远：两栋一样的，和一栋最高的，尖上一根针
+	_tower(-6.0, 1.0, 42.0, -92.0, "city_far", 2.0, "neon_cyan")
+	_tower(4.0, 11.0, 42.0, -92.0, "city_far", 2.0, "neon_cyan")
+	_beacon(Vector3(-2.5, 43.6, -91.0), 0.4)
+	_beacon(Vector3(7.5, 43.6, -91.0), 0.4)
+	for k in 4:   # 一节比一节细
+		_tower(36.0 + k * 1.1, 47.0 - k * 1.1, 26.0 + k * 9.0, -94.0 - k * 1.0, "city_far", 2.0, "neon_amber" if k % 2 else "")
+	cyl("city_far_rib", Vector3(41.5, 53.0, -98.0), 0.7, 0.1, 14.0, 8)
+	_beacon(Vector3(41.5, 60.0, -96.0), 0.45)
+	_tower(58.0, 68.0, 36.0, -92.0, "city_far", 2.0)
+	_tower(-34.0, -20.0, 30.0, -92.0, "city_far", 2.0)
+
+
+## 横过半空的高架快速路：整张图从左到右一道，车一直不断
+func _expressway() -> void:
+	const Y := 7.3
+	bx("concrete", -40.0, 80.0, Y - 0.55, Y, -18.6, -15.4)
+	bx("mod_tile", -40.0, 80.0, Y, Y + 0.42, -15.5, -15.36)
+	bx("steel_pale", -40.0, 80.0, Y + 0.56, Y + 0.6, -15.45, -15.41)
+	var px := -34.0
+	while px < 80.0:
+		bx("concrete", px - 0.5, px + 0.5, -0.1, Y - 1.1, -17.6, -16.4)
+		bx("concrete", px - 1.5, px + 1.5, Y - 1.1, Y - 0.5, -18.3, -15.7)
+		px += 12.4
+	px = -36.0
+	while px < 80.0:   # 高架上的灯杆
+		cyl("steel_dark", Vector3(px, Y + 0.4, -15.42), 0.05, 0.035, 2.6, 6)
+		bx("steel_dark", px - 0.03, px + 0.9, Y + 2.96, Y + 3.0, -15.45, -15.39)
+		bx("bulb_warm", px + 0.45, px + 0.9, Y + 2.92, Y + 2.96, -15.47, -15.37)
+		px += 7.75
+
+
+func _dorm(x0: float, x1: float, z: float, floors: int) -> void:
+	var fh := 2.65
+	var top := floors * fh
+	bx("dorm_wall", x0, x1, 0.0, top, z - 5.0, z)
+	for f in floors:
+		var fy := f * fh
+		bx("dorm_band", x0 - 0.04, x1 + 0.04, fy, fy + 0.24, z, z + 0.14)
+		var n := int((x1 - x0 - 0.3) / 1.25)
+		var a := (x0 + x1 - n * 1.25) * 0.5 + 0.2
+		for i in n:
+			var wx := a + i * 1.25
+			bx("dorm_glass", wx, wx + 0.86, fy + 0.62, fy + 1.98, z, z + 0.05, Color(_rng.randf(), _rng.randf(), _rng.randf()))
+			bx("steel_pale", wx - 0.03, wx + 0.89, fy + 0.56, fy + 0.62, z, z + 0.09)
+	bx("steel_dark", x0 - 0.08, x1 + 0.08, top, top + 0.4, z - 5.05, z + 0.12)
+
+
+## 图书馆：正对校门。三级台阶、六根柱子、当中一座钟楼，窗里的灯一直亮到半夜
+func _library(cx: float, z: float) -> void:
+	for k in 3:
+		bx("dorm_wall", cx - 3.2 + k * 0.12, cx + 3.2 - k * 0.12, 0.0, 0.16 * (k + 1), z, z + 1.7 - k * 0.3)
+	bx("campus_brick", cx - 3.3, cx + 3.3, 0.0, 5.0, z - 4.0, z)
+	for i in 5:
+		var wx := cx - 2.72 + i * 1.18
+		bx("post_win", wx, wx + 0.72, 0.9, 3.9, z, z + 0.04)
+		bx("campus_brick", wx + 0.33, wx + 0.39, 0.9, 3.9, z + 0.04, z + 0.07)
+		bx("campus_brick", wx, wx + 0.72, 2.3, 2.38, z + 0.04, z + 0.07)
+	for i in 6:
+		cyl("dorm_wall", Vector3(cx - 2.95 + i * 1.18, 0.48, z + 0.8), 0.15, 0.13, 3.7, 12)
+	bx("dorm_wall", cx - 3.4, cx + 3.4, 4.15, 4.7, z - 0.1, z + 1.1)
+	bx("dorm_wall", cx - 3.4, cx + 3.4, 5.0, 5.2, z - 4.1, z + 0.1)
+	bx("campus_brick", cx - 0.95, cx + 0.95, 4.7, 7.6, z - 1.6, z + 0.3)
+	bx("dorm_wall", cx - 1.08, cx + 1.08, 7.6, 7.85, z - 1.75, z + 0.43)
+	bx("campus_brick", cx - 0.7, cx + 0.7, 7.85, 8.6, z - 1.4, z + 0.05)
+	var face := Transform3D(Basis(), Vector3(cx, 6.35, z + 0.3))
+	for d: Array in [[0.76, 0.05, "dorm_wall"], [0.64, 0.09, "clock"]]:
+		var mi := MeshInstance3D.new()
+		mi.mesh = Kit.ellipsoid(Vector3(d[0], d[0], d[1]), 28, 10)
+		mi.material_override = _mat(d[2])
+		mi.position = face.origin
+		add_child(mi)
+	bc("steel_dark", face.origin + Vector3(0.0, 0.2, 0.11), Vector3(0.06, 0.44, 0.02))
+	bc("steel_dark", face.origin + Vector3(0.13, 0.0, 0.11), Vector3(0.3, 0.06, 0.02))
+
+
+## 高架上、大马路上的车：搭一段、隔一段重一遍，挪着走就是一条不断的车流
+func _cars() -> void:
+	var paint := [Color("#d8dde2"), Color("#30363f"), Color("#a83a34"), Color("#3a628e"), Color("#d6a43a"), Color("#eceae4")]
+	for way: Array in [[-16.1, 7.5, 24.0], [-17.7, -9.0, 27.0]]:
+		var n := Node3D.new()
+		add_child(n)
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var g := Glow.new()
+		var face := signf(way[1])
+		for lap in 6:
+			for c: Array in [[0.0, 1.0], [5.2, 1.0], [8.9, 1.5], [14.0, 1.0], [19.4, 1.15]]:
+				var x: float = -48.0 + lap * float(way[2]) + float(c[0])
+				var tall: float = c[1]
+				st.set_color(paint[int(c[0] * 1.7 + (3 if face > 0 else 0)) % 6])
+				Kit.box_into(st, Vector3(1.9 * tall, 0.42 * tall, 0.8), Transform3D(Basis(), Vector3(x, 7.62, way[0])))
+				Kit.box_into(st, Vector3(1.1 * tall, 0.36 * tall, 0.7), Transform3D(Basis(), Vector3(x - 0.1 * face, 7.62 + 0.38 * tall, way[0])))
+				var front := x + face * 0.95 * tall
+				g.soft(Vector3(front + 0.1 * face, 7.86, way[0] + 0.5), 0.55, Color(1.0, 0.92, 0.72), 0.9)
+				g.soft(Vector3(x - face * 0.95 * tall, 7.86, way[0] + 0.5), 0.34, Color(1.0, 0.22, 0.14), 0.9)
+		st.generate_normals()
+		var m := StandardMaterial3D.new()
+		m.vertex_color_use_as_albedo = true
+		m.vertex_color_is_srgb = true
+		m.roughness = 0.6
+		_add_mesh(n, st.commit(), m, Vector3.ZERO)
+		n.add_child(g.mesh())
+		_traffic.append([n, way[1], way[2]])
+	# 巷口望出去那条大马路：过来的一溜白灯，过去的一溜红灯
+	for way: Array in [[19.4, 6.0, Color(1.0, 0.90, 0.66)], [22.2, -7.0, Color(1.0, 0.20, 0.12)]]:
+		var n := Node3D.new()
+		add_child(n)
+		var g := Glow.new()
+		for k in 11:
+			for lane in 2:
+				var at := Vector3(float(way[0]) + (lane - 0.5) * 1.5, 0.75, -26.0 - k * 8.0 - lane * 3.4)
+				for e: float in [-0.42, 0.42]:
+					g.soft(at + Vector3(e, 0, 0), 0.42, way[2], 1.0)
+		n.add_child(g.mesh())
+		_avenue.append([n, way[1], 8.0])
+
+
+## 夜里这座城的光：摊子的颜色铺在潮地上，信筒边上一小团暖的，楼上一块大屏，远处的灯虚成一个个圆
+func _city_glow() -> void:
+	var g := Glow.new()
+	for c: Array in [[17.15, Color(1.0, 0.58, 0.24)], [19.05, Color(0.30, 0.86, 0.62)], [22.55, Color(1.0, 0.62, 0.26)], [24.5, Color(1.0, 0.36, 0.56)]]:
+		g.pool(Vector3(c[0], 0.013, 0), 0.8, -0.5, 1.28, c[1], 0.50)
+		g.soft(Vector3(c[0], 2.03, -0.5), 1.0, c[1], 0.28)
+	for i in 11:
+		var u := (i + 0.5) / 11.0
+		g.soft(Vector3(lerpf(16.1, 25.5, u), 3.65 - 0.38 * 4.0 * u * (1.0 - u) - 0.03, -0.74), 0.34, Color(1.0, 0.78, 0.44), 0.55)
+	for sgn: Array in [[16.6, 4.1, Color(0.2, 0.75, 0.9)], [18.5, 3.75, Color(1.0, 0.3, 0.5)], [23.9, 3.75, Color(0.25, 0.85, 0.6)], [25.2, 4.2, Color(1.0, 0.65, 0.25)]]:
+		g.soft(Vector3(sgn[0], sgn[1], -4.1), 1.3, sgn[2], 0.30)
+	# 邮局：全城最暖的一点
+	g.soft(Vector3(36.75, 2.98, -0.8), 1.0, Color(1.0, 0.66, 0.36), 0.36)
+	g.pool(Vector3(36.8, 0.013, 0), 1.3, -0.7, 1.28, Color(1.0, 0.64, 0.28), 0.5)
+	# 大堂、校门
+	g.pool(Vector3(29.9, 0.013, 0), 2.4, -3.4, 1.28, Color(0.62, 0.82, 1.0), 0.34)
+	g.pool(Vector3(10.4, 0.014, 0), 1.3, -10.5, 1.28, Color(1.0, 0.70, 0.38), 0.42)
+	g.soft(Vector3(10.4, 6.35, -11.9), 2.2, Color(1.0, 0.72, 0.38), 0.4)
+	g.pool(Vector3(2.0, 0.013, 0), 1.9, -3.6, 1.28, Color(0.55, 0.80, 1.0), 0.34)
+	# 大马路两边的路灯，一对一对往远处收
+	for k in 9:
+		for x: float in [17.9, 23.7]:
+			g.soft(Vector3(x, 5.2, -24.0 - k * 9.0), 0.7 + 0.05 * k, Color(1.0, 0.70, 0.36), 0.8)
+	# 高架上那一溜灯
+	var px := -36.0
+	while px < 80.0:
+		g.soft(Vector3(px + 0.68, 10.2, -15.3), 0.9, Color(1.0, 0.70, 0.36), 0.6)
+		px += 7.75
+	# 远处的灯火虚成圆
+	for i in 70:
+		var z := _deco.randf_range(-66.0, -26.0)
+		g.disc(Vector3(_deco.randf_range(-22.0, 62.0), _deco.randf_range(0.6, 5.5), z), _deco.randf_range(0.18, 0.5), [Color(1.0, 0.68, 0.34), Color(1.0, 0.42, 0.30), Color(0.46, 0.78, 1.0), Color(1.0, 0.86, 0.6)][i % 4], _deco.randf_range(0.25, 0.6))
+	add_child(g.mesh())
+	# 大堂和邮局里头白天也开着灯：门脸在阴里，屋里是亮的
+	var d := Glow.new()
+	d.panel(26.75, 33.05, 0.05, 3.1, -6.7, Color(1.0, 0.72, 0.42), 0.5)
+	d.panel(26.75, 33.05, 0.0, 3.1, -4.1, Color(1.0, 0.76, 0.50), 0.16)
+	d.panel(34.6, 41.0, 0.1, 2.7, -5.9, Color(1.0, 0.66, 0.34), 0.42)
+	d.panel(34.95, 39.45, 0.85, 2.65, -3.5, Color(1.0, 0.70, 0.40), 0.14)
+	add_child(d.mesh(0.8))
+	# 楼上的大屏：两层颜色轮着亮
+	for c: Array in [[Color(0.16, 0.62, 0.95), Color(0.75, 0.25, 0.72)], [Color(1.0, 0.45, 0.30), Color(0.95, 0.72, 0.30)]]:
+		var s := Glow.new()
+		for at: Array in [[24.9, 26.9, 6.4, 11.4, -30.7], [39.7, 44.1, 7.6, 11.6, -30.7], [-3.9, -0.1, 7.6, 11.4, -30.7]]:
+			for k in 4:
+				var y0: float = lerpf(at[2], at[3], k / 4.0)
+				var y1: float = lerpf(at[2], at[3], (k + 1) / 4.0)
+				s.panel(at[0], at[1], y0, y1, at[4], (c[0] as Color).lerp(c[1], k / 3.0), 0.9)
+		var mi := s.mesh(0.25)
+		add_child(mi)
+		_screens.append(mi.material_override)
 
 
 # ======================================================================
@@ -589,7 +767,7 @@ func _era_layers() -> void:
 	var early := Node3D.new()
 	add_child(early)
 	_begin()
-	bx("mod_tile_dark", 27.6, 32.2, 18.0, 19.2, -9.0, -7.8)
+	bx("mod_tile_dark", 27.6, 32.2, 34.0, 35.2, -10.0, -8.8)
 	_commit(early, false)
 	_era_nodes.append([early, 0, 1])
 
@@ -597,15 +775,14 @@ func _era_layers() -> void:
 	var modern := Node3D.new()
 	add_child(modern)
 	_begin()
-	bx("office_wall", 14.5, 22.8, 0.0, 42.0, -34.0, -26.0)
-	bx("neon_cyan", 14.6, 22.7, 41.3, 41.7, -26.0, -25.85)
-	bx("office_wall", 32.0, 40.5, 0.0, 38.0, -33.0, -26.0)
-	bx("neon_amber", 32.1, 40.4, 37.3, 37.7, -26.0, -25.85)
+	# 后来又起来的两栋，比原先的都高
+	_tower(8.6, 13.0, 34.0, -66.0, "city_mid", 1.3, "neon_cyan")
+	_tower(30.2, 34.6, 31.0, -44.0, "city_mid", 1.3, "neon_amber")
 	# 宿舍楼外机逐层加密
-	for f in 5:
-		var fy: float = 2.65 + float(f) * 2.65 + 0.35
-		for ax: float in [7.7, 10.2, 12.7, 15.2]:
-			bx("metal_white", ax, ax + 0.45, fy, fy + 0.32, -6.2, -5.98)
+	for f in 3:
+		var fy: float = float(f) * 2.65 + 0.3
+		for ax: float in [3.2, 5.7, 15.3, 17.8]:
+			bx("metal_white", ax, ax + 0.45, fy, fy + 0.32, -13.0, -12.78)
 	_commit(modern, false)
 	_era_nodes.append([modern, 2, 4])
 
@@ -615,9 +792,9 @@ func _era_layers() -> void:
 # ======================================================================
 
 func _trees_and_planters() -> void:
-	for tx: float in [6.9, 16.0, 25.65, 34.05, 39.45]:
-		_tree(Vector3(tx, 0.0, -1.65), _rng.randf_range(0.75, 0.92), "cherry" if absf(tx - 16.0) < 0.01 else "tree")
-	for hx: float in [6.3, 13.7, 26.8, 33.4, 39.0]:
+	for tx: float in [6.1, 15.95, 40.4]:
+		_tree(Vector3(tx, 0.0, -1.65), _rng.randf_range(0.62, 0.74), "cherry" if absf(tx - 16.0) < 0.01 else "tree")
+	for hx: float in [6.3, 13.7, 33.4, 39.0]:
 		_hedge(Vector3(hx, 0.32, -1.2), 1.15, 0.36)
 
 
@@ -627,7 +804,7 @@ func _market_steam() -> void:
 
 
 func _street_lamps() -> void:
-	for lx: float in [3.2, 13.6, 19.6, 28.0, 34.4]:
+	for lx: float in [3.2, 13.6, 25.9, 33.9]:
 		_street_lamp(Vector3(lx, 0.0, -0.42))  # 退到人身后，别挡在镜头前
 
 
@@ -643,9 +820,9 @@ func _add_mesh(parent: Node3D, mesh: Mesh, mat: Material, pos: Vector3, rot := V
 
 
 func _viaduct_and_train() -> void:
-	# 新海诚式高架桥与 4 节银蓝通勤电车（Z = -24.0，轨面 Y = 4.80，桥墩稳扎地面，无点光源）
+	# 新海诚式高架桥与 4 节银蓝通勤电车（Z = -24.0，轨面 Y = 5.90，桥墩稳扎地面，无点光源）
 	const VZ := -24.0
-	const VY := 4.80
+	const VY := 5.90
 	var via_root := Node3D.new()
 	add_child(via_root)
 
@@ -736,9 +913,9 @@ func _viaduct_and_train() -> void:
 
 
 func _tower_crane() -> void:
-	# 写字楼后侧的黄色桁架塔吊（X = 35.8, Z = -14.6），慢速左右摆臂，完全避开写字楼与高架桥
-	var crane_base := Vector3(35.8, 0.0, -14.6)
-	var mast_h := 11.2
+	# 写字楼后侧的黄色桁架塔吊（X = 34.6, Z = -21，在高架和轻轨当中），慢速左右摆臂，完全避开写字楼与高架桥
+	var crane_base := Vector3(34.6, 0.0, -21.0)
+	var mast_h := 14.0
 	var yellow_mat := Kit.mat(Color("#e0aa2e"), 0.55, 0.25)
 	var dark_mat := Kit.mat(Color("#363d46"), 0.5, 0.45)
 	var concrete_mat := Kit.mat(Color("#969a9f"), 0.88)
@@ -751,7 +928,7 @@ func _tower_crane() -> void:
 		for cz: float in [-0.32, 0.32]:
 			Kit.box_into(mast_st, Vector3(0.10, mast_h, 0.10), Transform3D(Basis(), crane_base + Vector3(cx, mast_h * 0.5, cz)))
 	var bay_h := 1.4
-	for bi: int in 8:
+	for bi: int in 10:
 		var y0: float = float(bi) * bay_h
 		var y1: float = y0 + bay_h
 		Kit.box_into(mast_st, Vector3(0.68, 0.07, 0.07), Transform3D(Basis(), crane_base + Vector3(0.0, y1, 0.32)))
@@ -895,7 +1072,7 @@ func _season_props() -> void:
 		[Vector3(0.15, 3.38, -0.18), Vector3(3.95, 3.38, -0.18), 10],
 		[Vector3(9.05, 4.08, -1.36), Vector3(11.75, 4.08, -1.36), 8],
 		[Vector3(27.55, 3.12, -0.44), Vector3(32.25, 3.12, -0.44), 12],
-		[Vector3(34.50, 3.32, -2.99), Vector3(40.90, 3.32, -2.99), 14],
+		[Vector3(34.50, 3.46, -2.97), Vector3(40.90, 3.46, -2.97), 14],
 	]
 	for run: Array in string_runs:
 		var pa: Vector3 = run[0] as Vector3
@@ -971,6 +1148,12 @@ func tick(delta: float, cam_x: float) -> void:
 		if _train_head_mat != null:
 			var hk: float = lerpf(0.95, 1.42, lamp_on)
 			_train_head_mat.albedo_color = Color(1.0 * hk, 0.96 * hk, 0.78 * hk)
+	for c: Array in _traffic:
+		(c[0] as Node3D).position.x = fposmod(_t * float(c[1]), float(c[2]))
+	for c: Array in _avenue:
+		(c[0] as Node3D).position.z = fposmod(_t * float(c[1]), float(c[2]))
+	for i in _screens.size():
+		(_screens[i] as ShaderMaterial).set_shader_parameter("gain", 0.5 + 0.5 * sin(_t * 0.5 + i * PI))
 	# 写字楼后侧塔吊臂架慢速摆动
 	if _crane_pivot != null:
 		_crane_pivot.rotation.y = -0.14 + sin(_t * 0.22) * 0.28

@@ -210,6 +210,13 @@ function lifeRepair(s: LifeState, c: Content): string[] {
     }
   }
 
+  // 一起做过的事（world.ts 的 worldTrace）：行动没了，那处痕迹也就没了
+  for (var tr in s.traces || {}) {
+    if (lifeHasId(c.map.actions, tr)) continue;
+    notes.push("traces." + tr + " 已不存在，抹掉");
+    delete s.traces![tr];
+  }
+
   eraRepair(s, c, notes); // 出生年代、发生过的年代大事（era.ts）
   duetRepair(s, c, notes); // 欠着没回的话（duet.ts）也记着事件和选项的 id
   legacyRepair(s, c, notes); // 攒下的老物件（legacy.ts）记着内容里的 id

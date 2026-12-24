@@ -41,6 +41,11 @@ xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/sho
 | **眼透**（目透け） | 刘海盖住眼睛，也照样画得出眉眼：眼白先画，在模板缓冲里记下「眼睛睁开、没被眼皮挡住的地方」；头发画完以后，眉眼再画一遍，深度往镜头挪六厘米半，只露六成。闭着眼不会透出眼珠，头转过去就淡掉 | `anime_over.gdshaderinc`、`anime_*_over.gdshader`，先后在 `figure3d.gd` 的 `_anime_mats()` |
 | **角色专用光** | 夜里、屋里给人单独补一盏，脸得比身后的墙亮；头发只吃三成，不然黑发照成灰的 | `stage3d.gd` 的 `fill`、`hair_card.gdshaderinc` 的 `light()` |
 | **头身比** | 头在屏幕上只有六七十个像素，大人的头放大一成多（七头二变六头半）。放的是头那根骨头，头发跟着，衣服不用重做 | `figure3d.gd` 的 `HEAD_BIG` |
+| **法线传递**（normal transfer） | 头发的明暗、高光照「整颗头当一个球」的法线算，一束束自己的鼓只留四成。各束各算，亮块就碎成一格一格 | `hair_card.gdshaderinc` 的 `round_n` |
+| **天使环**（angel ring） | 高光照球上从头顶往下的走向走，绕头连成一圈，上下沿照每根丝错开 | 同上，`round_t` |
+| **四分之三侧的外轮廓** | 眉尾鼓、眼窝凹、颧骨再鼓、到腮收，起伏两毫米上下；不捏的话远的那边是一条直线，脸就是个蛋。孩子只用一半（`contour`） | `head.py` |
+| **锥形裤**（tapered leg） | 布是照腿往外撑的，小腿多粗裤子就多粗，正面看是两根柱子。落完布再往中线收：膝盖收到 .87，裤脚收到 .74，碰着鞋就停 | `tools/art/figures/taper.py`，`looks.py` 的 `taper` |
+| **剪影**（silhouette） | 小满头顶一撮呆毛（`tuft_`，越小越翘，中年起服帖了）；少年的头发短碎、往外支棱（`crest`），青年是狼尾，耳后和后颈留长往外撇（`wolf`）；少年阿蘅马尾甩到一边；中年阿蘅一把侧马尾搭在右肩（`low_chignon(tail=True)`），老年阿蘅头顶盘圆髻、横插红簪子（`top_bun`）；小满中年起往后梳。衣服也要分开：少年小满的校服敞着、下摆往外甩（`flung`），裤腿鼓、裤脚有松紧（`gathered`），青年那身短而贴 | `groom.py` 的 `boy_tousled girl_high low_chignon swept_side` |
 
 读过的资料：[《真·女神转生 V》的角色](https://cgworld.jp/article/unique-characters-and-demons-aimed-at-reproducing-the-original-illustrations-shin-megami-tensei-v.html)（法线修过再烘、头发高光从球面法线来）、[《灵魂骇客 2》的技术站](https://sites.google.com/view/soulhackers2techfeature/home)（明暗图、描边粗细）、[眼形怎么分性格](https://tips.clip-studio.com/zh-tw/articles/6515?org=1)。
 
@@ -79,6 +84,19 @@ xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/sho
 - 大红和青绿是两个主角的记号，街坊不用。
 
 ## 5. 坑
+
+- 张大嘴时下牙只剩两头的尖，从嘴角戳出来像獠牙：`anime_mouth.gdshader` 里整排下牙不画。
+- 髻心、马尾的根从头皮往外量（`sc.skin(az, el, off)`），别拿一个球去猜：后脑勺往后鼓，照球摆的髻整个埋在头里。换了发型，簪子也要挪：新做衣服看 `wardrobe.py` 的 `STICK`，做好的 `*_wear.glb` 用 `taper.py --repin`，季节衣服每身都有一根。
+- 头放大一成以后，中年阿蘅的下巴从高领里戳出来：`taper.py --collar` 把高领前头往下压（`looks.py` 的 `collar`，`dress.py` 新做的会自己压）。领子底下的皮肤是删掉的，前头压到八成就到头了，再低会露出一圈碎边。
+- 张大嘴时腔从下唇底下戳出来，像嘴角挂着血：`anime_mouth.gdshader` 的 `vertex()` 顺着视线把嘴里头往后让几毫米，画面上的位置不动。
+- 往后梳的头发，束要大、要少、都朝一个方向走（`groom.py` 的 `swept_side`：`lane` 绕着左右那根轴走，`edge` 找发际线）。窄束一多、各朝各的，亮块就碎成一格一格，像贴了一头瓦。
+- 高光那一圈照整颗头的法线算，不照每束自己的；横着梳的丝和经线垂直，取正负号会在耳朵后头齐刷刷断一道，要乘夹角。贴头皮的底不吃高光，不然发际线上像箍了一条灰带子。
+- 头皮（`draw.py`）：头发贴着的地方涂成发根的颜色，发束之间开了缝也不露肉色。要往里收六毫米，不然额头上描出一道黑边。改了头型或头发，`make.py --wear` 要重出一遍皮肤贴图。
+- 立领开口低的（老年阿蘅），歪头时领子里露空：`cast.py` 的 `nape` 多留几圈脖子的皮。
+- `taper.py` 直接改做好的 `*_wear.glb`，**同一个文件只跑一次**，跑两次会收两遍；用 `dress.py` 新做的已经收过。
+- 敞着穿的外套：落完布两襟会自己合到正中，甚至搭过去，`_suit` 的 `fling=(胸口, 下摆)` 按左右两片裁片各往自己那边推，别按点在左边右边来分。开得太大，揣在兜里的手指头会从里头露出来，下摆二十七度是上限。
+- 裤脚有松紧的（`rib`）别走 `hem_on`：那一步是把裤脚搭在鞋面上，箍口会歪成一片舌头。提上去以后脚踝没有皮肤，要补一截袜子（`legsock_`），袜口塞进裤脚里。
+- 上了岁数的人，眉头高低、法令纹、眼睑一起往下，凑起来就是苦相：老了也留一个朝上的嘴角，`frown` 归零。
 
 - **眼透靠画的先后**：脸、眼白、头发按 `render_priority` 画。引擎的深度预画（`rendering/driver/depth_prepass`）会先把头发的深度写好，眼白就记不上号，所以在 `project.godot` 里关了；手机显卡本来就不走那一遍。
 

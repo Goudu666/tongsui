@@ -123,7 +123,7 @@ def girl_middle_rich(body):
         for n, S in (("l", SL), ("r", SR)):
             out.append(piece("sleevecuff_" + n, gaussian_filter1d(W.cuff(S, .955, 1.0, .0030), .8, axis=0), True, "trim", (2, 4)))
         out.append(piece("strap_pearl", pearls(necklace(K, True, .030, .250 * k, .0062), .0044 * k, 60), True, "paper", (1, 1), flat=True))
-        return out + stole(K, k) + W.hairstick(s, -.30)
+        return out + stole(K, k) + W.hairstick(s, "side")
     return _qipao(body, more, .86, lerp([0, .09, .18, .5, .86, 1], [.001, .003, .008, .010, .014, .014]))
 
 
@@ -144,7 +144,7 @@ def boy_middle_rich_winter(body):
 
 def girl_middle_rich_winter(body):
     """中年阿蘅冬天的富贵一身：长到大腿的貂皮大衣，领子袖口都是蓬的，底下露一截酒红的裙子，红皮靴，红簪子。"""
-    out = R.girl_young_rich_winter(body, hat=lambda s: W.hairstick(s, -.30))
+    out = R.girl_young_rich_winter(body, hat=lambda s: W.hairstick(s, "side"))
     return [p for p in out if not p["name"].startswith("placket_flap")]
 
 
@@ -157,7 +157,7 @@ def boy_middle_poor(body):
 
 def girl_middle_poor(body):
     """中年阿蘅的穷人家一身：旧毛线拆了重织的开衫，碎花套袖，膝盖补着花布，黑布鞋，红簪子。"""
-    return R.girl_young_poor(body, hair=lambda s: W.hairstick(s, -.30))
+    return R.girl_young_poor(body, hair=lambda s: W.hairstick(s, "side"))
 
 
 def boy_middle_poor_summer(body):
@@ -167,7 +167,7 @@ def boy_middle_poor_summer(body):
 
 def girl_middle_poor_summer(body):
     """中年阿蘅夏天的穷人家一身：洗淡了的碎花短袖衫，藏蓝布裙接过一截，黑布鞋，红簪子。"""
-    return R.girl_young_poor_summer(body, hair=lambda s: W.hairstick(s, -.30))
+    return R.girl_young_poor_summer(body, hair=lambda s: W.hairstick(s, "side"))
 
 
 def boy_middle_poor_winter(body):
@@ -177,7 +177,7 @@ def boy_middle_poor_winter(body):
 
 def girl_middle_poor_winter(body):
     """中年阿蘅冬天的穷人家一身：小碎花的棉袄，立领盘扣，蓝布套袖，红毛线围巾，厚棉裤。"""
-    return R.girl_young_poor_winter(body, hair=lambda s: W.hairstick(s, -.30))
+    return R.girl_young_poor_winter(body, hair=lambda s: W.hairstick(s, "side"))
 
 
 # —————————————————————————— 老年 · 富贵

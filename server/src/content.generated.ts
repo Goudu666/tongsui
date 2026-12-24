@@ -104049,7 +104049,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "mirror",
   "stage": "old",
   "seasons": [],
-  "weight": 8,
+  "weight": 26,
   "where": "ward_hall",
   "when": [
    540,
@@ -114942,7 +114942,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "9fd84eb0f6e7",
+ "version": "225bbbad7bbf",
  "drama": {
   "recall": {
    "letter": {

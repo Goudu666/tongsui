@@ -249,7 +249,7 @@
   where: ward_hall
   when: [540, 900]
   hint: 走廊里有人在叠一张单子。
-  weight: 8
+  weight: 26
   title: 两张化验单
   text: 走廊的塑料椅上，你们各攥着一张化验单，都没先开口问。
   options:

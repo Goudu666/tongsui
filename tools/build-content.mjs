@@ -674,7 +674,7 @@ const story = { chapters: [], events: [] };
 // ---------- 重场戏（content/drama.yaml，docs/DRAMA.md）：选之前、选完以后一句一句演的话 ----------
 // 话在服务器上拼（server/src/drama.ts）。这里把光写一句的整成 { say }，查选项、recall 名字写没写错
 const DRAMA_MAX = { line: 30, letter: 48, lines: 14 };
-const DRAMA_ITEM_KEYS = ["say", "any", "me", "ta", "pair", "both", "same", "near", "either", "mine", "flags", "notFlags", "meHas", "taHas", "meNot", "taNot", "if", "voice", "by", "twin", "cue"];
+const DRAMA_ITEM_KEYS = ["say", "any", "me", "ta", "pair", "both", "same", "near", "either", "mine", "flags", "notFlags", "meHas", "taHas", "meNot", "taNot", "if", "voice", "by", "twin", "cue", "none", "unless", "call"];
 const drama = { recall: {}, list: {} };
 {
   let raw = {};
@@ -716,7 +716,7 @@ const drama = { recall: {}, list: {} };
     if (typeof it === "string") it = { say: it };
     if (!it || typeof it !== "object") { errors.push(`${at}: 是一句话，或者 { say / any / me / ta / pair … }`); return {}; }
     checkKeys(at, it, DRAMA_ITEM_KEYS);
-    if (["say", "any", "me", "ta", "pair"].filter((k) => it[k] !== undefined).length !== 1) errors.push(`${at}: say / any / me / ta / pair 正好写一样`);
+    if (["say", "any", "me", "ta", "pair", "call"].filter((k) => it[k] !== undefined).length !== 1) errors.push(`${at}: say / any / me / ta / pair / call 正好写一样`);
     const opt = (o, where) => { if (!opts || !opts.has(o)) errors.push(`${where}: 没有选项 ${o}`); };
     const out = { ...it };
     for (const k of ["both", "same", "near"]) if (it[k] !== undefined && typeof it[k] !== "boolean") errors.push(`${at}.${k}: 只能是 true / false`);
@@ -729,7 +729,16 @@ const drama = { recall: {}, list: {} };
       for (const x of k === "pair" ? o.split("/") : [o]) opt(x, `${at}.${k}`);
       for (const line of [].concat(v)) text(`${at}.${k}.${o}`, line, DRAMA_MAX.line);
     }
-    for (const k of ["either", "mine"]) for (const o of it[k] ?? []) opt(o, `${at}.${k}`);
+    if (it.call !== undefined) {
+      const { by, me, ta } = it.call ?? {};
+      checkKeys(`${at}.call`, it.call, ["by", "me", "ta"]);
+      if (![0, 1].includes(by)) errors.push(`${at}.call.by: 只能是 0 / 1`);
+      if (!me || !ta) errors.push(`${at}.call: 喊的（me）和听的（ta）都要写`);
+      for (const [k, v] of [["me", me], ["ta", ta]]) for (const line of [].concat(v ?? [])) text(`${at}.call.${k}`, line, DRAMA_MAX.line);
+    }
+    for (const x of [].concat(it.unless ?? [])) text(`${at}.unless`, x, DRAMA_MAX.line);
+    if (it.unless !== undefined && !Array.isArray(it.unless)) errors.push(`${at}.unless: 写成一串`);
+    for (const k of ["either", "mine", "none"]) for (const o of it[k] ?? []) opt(o, `${at}.${k}`);
     for (const f of [...(it.flags ?? []), ...(it.notFlags ?? []), ...(it.meHas ?? []), ...(it.taHas ?? []), ...(it.meNot ?? []), ...(it.taNot ?? [])]) consumed.push([at, f]);
     if (it.voice !== undefined && !["me", "ta"].includes(it.voice)) errors.push(`${at}.voice: 只能是 me / ta`);
     return out;

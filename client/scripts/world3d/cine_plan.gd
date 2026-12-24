@@ -43,6 +43,9 @@ const PLAYS := {
 		# 头一眼是那个五十年后还要再来的机位；说到「头发都白了」就凑到跟前，从底下看两张低着的脸
 		"before": [["#0", "willow"], ["#1", "two", "", LOOK_UP], ["*", "tight", "", LOOK_UP]],
 		"after": [["写的什么", "tight", "", LOOK_UP], ["老了你就", "willow"], ["me", "close", "me", {}, {"me": "hear"}], ["ta", "close", "ta", {}, {"ta": "hear"}]]},
+	# 十二岁，站在桥当中。风大，喊的那一声要连桥一块儿看见
+	"s3_bridge": {"set": {"scene": "river", "x": 30.6, "minute": 1130.0, "gap": 0.8}, "stand": {"me": "", "ta": ""},
+		"before": [["*", "two_far", "", {}, {"me": "good", "ta": "good"}]]},
 	"s3_note": {"set": {"scene": ""}, "stand": {"me": "", "ta": ""}, "hide_ta": ["碰上"],
 		"after": [["碰上", "two", "", {}, {"ta": "worry"}], ["#0", "close", "me", {}, {"me": "hear"}], ["又怕", ""], ["*", "empty", "me"]]},
 	# 送别：谁说了「别走」，就看着谁等回话。最后车开了，人不动
@@ -50,7 +53,7 @@ const PLAYS := {
 		"before": [["#0", "wide"], ["*", "two"]], "after": "s4_leave", "tail": ["leave", 1.5]},
 	"s4_leave": {"set": {"scene": "street", "x": 21.4, "minute": 500.0, "gap": 0.95}, "stand": {"me": "", "ta": ""},
 		"before": [["#0", "wide"], ["*", "leave", "", {"push": -0.03}]],
-		"after": [["「别走。」", "face", "me", {}, {"me": "so"}], ["你说什么", "over", "me"], ["路上慢点", "over", "ta"], ["me", "over", "me"], ["ta", "over", "ta"]],
+		"after": [["拐弯了", "leave", "", {"push": -0.03}], ["「别走。」", "face", "me", {}, {"me": "so"}], ["你说什么", "over", "me"], ["路上慢点", "over", "ta"], ["me", "over", "me"], ["ta", "over", "ta"]],
 		"tail": ["leave", 1.5]},
 	"m_wed": {"set": {"scene": ""}, "stand": {"me": "", "ta": ""},
 		"before": [["#0", "close", "me", {}, {"me": "hear"}], ["*", ""]],
@@ -141,14 +144,25 @@ const PLAYS := {
 	"ww_mom": {"set": {"scene": HOME, "minute": 960.0, "gap": 0.7}, "stand": {"me": "", "ta": ""}, "gone_ta": ["水龙头"],
 		"before": [["#0", "tight"], ["睁开眼睛", "face", "ta"]],
 		"after": [["哎", "face", "ta", {}, {"ta": "good"}], ["把手洗了", ""], ["水龙头", "empty", "me"], ["又看了一会儿", "face", "ta"], ["你啊", ""], ["没松开", "close", "me"], ["又睡着了", "tight"], ["你的手麻了", "close", "me"], ["妈", "face", "me", {}, {"me": "good"}]]},
+	# 守夜：两张床当间，背后是窗外的河
+	"s6_ward": {"set": {"scene": "hospital", "x": 23.6, "minute": 1300.0, "gap": 0.8}, "stand": {"me": "", "ta": ""},
+		"before": [["*", "tight", "", {}, {"me": "warm", "ta": "warm"}]]},
+	"s6_ward_apart_gap": {"set": {"scene": "hospital", "x": 12.6, "minute": 1300.0, "gap": 0.8}, "stand": {"me": "", "ta": ""},
+		"before": [["*", "tight", "", {}, {"me": "warm", "ta": "warm"}]]},
 	"s7_dig_alone": {"set": WILLOW, "up": true, "alone": true, "stand": {},
 		"before": [["*", "willow"]],
 		"after": [["knock", ""], ["v:ta", "read", "me", {}, {"me": "grief"}], ["翻过来", ""], ["耳朵", ""], ["放的那样", "hold_it", "me"], ["#0", "willow"], ["*", "empty", "me"]], "tail": ["willow", 1.0]},
 	"s7_dig": {"set": WILLOW, "up": true, "stand": {}, "before": [["#0", "willow"], ["*", ""]], "after": DIG},
 	"s7_bench_note_alone": {"set": {"scene": "river", "x": 5.6, "minute": 1115.0, "loop": "gaze"}, "alone": true, "stand": {},
 		"before": [["*", "empty", "me"]], "after": [["v:ta", "read", "me", {}, {"me": "grief"}], ["空的那一半", "empty", "me"], ["*", "hold_it", "me"]], "tail": ["empty", 1.5, "me"]},
+	# TA 不在了，还是喊了一声。喊完镜头停在空着的那一边
+	"s7_bench_alone": {"set": {"scene": "river", "x": 5.6, "minute": 1115.0, "loop": "gaze"}, "alone": true, "stand": {},
+		"after": [["*", "empty", "me"]], "tail": ["empty", 1.5, "me"]},
+	"s7_bench_knock_alone": "s7_bench_alone",
+	"s7_bench_willow_alone": "s7_bench_alone",
+	"s7_bench_apart_knock_alone": "s7_bench_alone",
 	"s7_bench": {"set": {"scene": "river", "x": 5.6, "minute": 1115.0, "gap": 0.76, "loop": "gaze"}, "stand": {},
-		"after": [["v:me", "read", "ta"], ["v:ta", "read", "me"], ["#0", "two"], ["*", "tight"]], "tail": ["plain", 1.5]},
+		"after": [["v:me", "read", "ta"], ["v:ta", "read", "me"], ["就叫叫你", "tight", "", {}, {"me": "warm", "ta": "warm"}], ["#0", "two"], ["*", "tight"]], "tail": ["plain", 1.5]},
 	# 最后一个傍晚：一个平平常常的全景，不推、不切。玩的人不该察觉这是最后一回
 	"ls_evening_wed": {"set": {"scene": HOME, "minute": 1170.0, "gap": 0.7}, "stand": {}, "before": [["*", "plain"]], "after": [["#0", "plain"], ["*", ""]]},
 	"ls_evening": {"set": {"scene": "river", "x": 9.8, "minute": 1100.0, "gap": 0.7}, "stand": {}, "before": [["*", "plain"]], "after": [["#0", "plain"], ["*", ""]]},

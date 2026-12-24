@@ -8,9 +8,14 @@
 #   near: true             两个人都在河畔里住着，出门碰得上
 #   if: "{ta.xx}"          翻得出这一样才说（这一句里自己用不着它）
 #   any: [ … ]             从上往下，头一条说得出来的
+#   none: [ 选项 ]         谁也没选这几样才说
+#   unless: [ "{ta.xx}" ]  这里头有一样翻得出来，就不说
+#   call: { by, me, ta }   一个人喊，另一个人听：喊的那块屏上说 me，听的那块屏上说 ta。by 写 0 / 1，两个人轮着喊（哪个先，一世一个样）
 #   voice: me / ta         这是谁写的（信、纸条），用那个人的颜色
 #   cue: knock             这一句响什么。写着「敲了三下」的不用写，自己会响
 # 句子里：{me} {ta} 是名字；{me.xx} {ta.xx} 去 recall 里翻这个人从前选过什么。有一处翻不出来，这一句就不说。
+#
+# {me.nick} {ta.nick} 是对面给起的外号：没起过的，这一句不说。主线里大约十年喊一回，再添先看 docs/PRANK.md 第三节的表。
 #
 # recall 的话都从「那个人自己」看：{ta.letter} 里头的 {ta} 就是你。
 #   键：选项 id，或者「事件.选项」（先认窄的）；"*" 选了哪样都行；_ 没经过那件事
@@ -400,6 +405,13 @@ scenes:
       - { say: 「老了你就知道了。」, either: [ letter, marble, watch, coins, packet ] }
   s2_capsule_watch_coin: *capsule_scene
 
+  # ---------- 过桥（十二岁） ----------
+  s3_bridge: &bridge
+    before:
+      - { call: { by: 0, me: "桥当中风大。你喊了一声「{ta.nick}」，喊完自己先笑了。", ta: "桥当中风大。{ta}喊了一声「{me.nick}」，喊完自己先笑了。" } }
+  s3_bridge_apart: *bridge
+  s3_bridge_villa: *bridge
+
   # ---------- 一张纸条（十四岁） ----------
   s3_note: &note_scene
     after:
@@ -432,6 +444,7 @@ scenes:
           wave: "{ta}摆了摆手，嘴动了一下，没出声。"
       - { say: 「你说什么？」, either: [ stay ] }
       - { say: 「没什么。路上慢点。」, either: [ stay ] }
+      - { none: [ stay ], call: { by: 1, me: "车拐弯了，你还在喊：「{ta.nick}！」", ta: "车拐弯了，还听得见{ta}在喊：「{me.nick}！」" } }
   s4_leave_far: *leave
   s4_leave_army: *leave
   s4_leave_gone: *leave
@@ -483,7 +496,7 @@ scenes:
   # ---------- 挖盒子（六十五岁） ----------
   s7_dig: &dig
     before:
-      - 「还挖得动吗？」
+      - { any: [ { call: { by: 0, me: "你问：「{ta.nick}，还挖得动吗？」", ta: "{ta}问：「{me.nick}，还挖得动吗？」" } }, 「还挖得动吗？」 ] }
       - 「你说呢。」
     after:
       - pair: { rest/rest: 歇够了，盒盖才撬开。, rest/open: 歇够了，盒盖才撬开。, open/rest: 歇够了，盒盖才撬开。, rebury/open: "你想埋回去。{ta}已经撬开了。", rebury/rest: "你想埋回去。{ta}说，看一眼再埋。", open/rebury: "{ta}想埋回去。你已经撬开了。", rest/rebury: "{ta}想埋回去。你说，看一眼再埋。" }
@@ -536,6 +549,8 @@ scenes:
       - { either: [ note ], voice: ta, by: 那时候的, say: "{ta.note}" }
       - { either: [ note ], if: "{me.note}", say: "{ta}也念了一行。是你写的。" }
       - { either: [ note ], voice: me, by: 那时候的, say: "{me.note}" }
+      # 叫了一辈子，末了这一声没有事。永远放在最后一句
+      - { call: { by: 1, me: [ "你喊了一声：「{ta.nick}。」", "「哎。」{ta}说。", 「没事，就叫叫你。」 ], ta: [ "{ta}喊了一声：「{me.nick}。」", 「哎。」你说。, 「没事，就叫叫你。」 ] } }
   s7_bench_cold:
     after:
       - { same: false, me: { leave: 你站起来走了。走到路口，灯才亮齐。 } }
@@ -551,6 +566,18 @@ scenes:
       - { if: "{ta.note}", say: 底下的铅笔字，一个一个认得出来。 }
       - { voice: ta, by: 那时候的, say: "{ta.note}" }
       - { if: "{ta.note}", say: 你冲着长椅空的那一半，念了一遍。 }
+  # TA 不在了，那一声还是喊了。走了的那个在旁边，听见的是自己的外号
+  s7_bench_knock_alone: &bench_call
+    after: &call_out
+      - "你喊了一声「{ta.nick}」。喊完，往旁边挪了挪。"
+    watch: { knock: &called "{ta}冲着河喊了一声「{me.nick}」。喊完，往旁边挪了挪。", listen: *called, sit: *called, hook: *called }
+  s7_bench_apart_knock_alone: *bench_call
+  s7_bench_willow_alone:
+    after: *call_out
+    watch: { sit: *called, tree: *called, hook: *called }
+  s7_bench_alone:
+    after: *call_out
+    watch: { sit: *called, knock: *called, hook: *called, middle: *called }
 
   # ---------- 推开的那一下 ----------
   # 主线里转身走、划清界线的那几样：各自屏幕上只多一两句，说的是手上的事。选得不一样才说；
@@ -568,10 +595,12 @@ scenes:
     after:
       - { same: false, me: { split: 绿灯一亮，你先骑过去了，没回头。 } }
       - { same: false, ta: { split: "绿灯一亮，{ta}先骑过去了。你的话刚起了个头。" } }
+      - { none: [ split ], call: { by: 1, me: "绿灯亮了。你骑出去一截，又回头喊了一声「{ta.nick}」。", ta: "绿灯亮了。{ta}骑出去一截，又回头喊了一声「{me.nick}」。" } }
   s4_stay_apart:
     after:
       - { same: false, me: { split: "「走了。」你说。{ta}碗里还有半碗。" } }
       - { same: false, ta: { split: "「走了。」{ta}说。你碗里还有半碗。" } }
+      - { none: [ split ], call: { by: 1, me: "走到街口，你又回头喊了一声「{ta.nick}」，嘴里还嚼着。", ta: "走到街口，{ta}又回头喊了一声「{me.nick}」，嘴里还嚼着。" } }
   s4_menu: &menu
     after:
       - { same: false, me: { split: [ 你数出一半钱，搁在盘子里，一分不差。, "「算这么清。」{ta}说。" ] } }
@@ -642,8 +671,16 @@ scenes:
     after:
       - { same: false, me: { work: 你看了一眼表，走了。 } }
       - { same: false, ta: { work: "人堆那头少了一个。{ta}已经走到路口了。" } }
+  s5_school_names: &yard
+    after:
+      - { call: { by: 0, me: "你在操场这头喊了一声「{ta.nick}」。好几个人回头。", ta: "{ta}在操场那头喊了一声「{me.nick}」。好几个人回头。" } }
+  s5_school_empty: *yard
+  s5_empty_names:
+    after:
+      - &echo { call: { by: 0, me: "你冲着空楼道喊了一声「{ta.nick}」。楼道跟着喊了一声。", ta: "{ta}冲着空楼道喊了一声「{me.nick}」。楼道跟着喊了一声。" } }
   s5_empty:
     after:
+      - *echo
       - { same: false, me: { close: 你把门带上了。「走吧。」你说。 } }
       - { same: false, ta: { close: "「走吧。」{ta}说，人已经下到二楼了。" } }
   s5_empty_shut:
@@ -652,6 +689,8 @@ scenes:
       - { same: false, ta: { close: 对面的门带上了。脚步声一级一级下去，没停。 } }
   # 换了单间：剩下的那张床上，老人醒了要找人
   s6_ward: &ward
+    before: &nap
+      - { unless: [ "{me.unsent}", "{ta.unsent}" ], call: { by: 1, me: "后半夜。「{ta.nick}。」你压低了嗓子，「你眯一会儿。」", ta: "后半夜。「{me.nick}。」{ta}压低了嗓子，「你眯一会儿。」" } }
     after:
       - { same: false, me: { single: [ 当晚，你家老人的床推去了单间。, 后半夜老人醒了，问你：「那屋的人呢？」 ] } }
       - { same: false, ta: { single: [ 当晚，靠窗那张床推走了，被子也没留下。, 后半夜你家老人醒了，看着那块空地：「人呢？」 ] } }
@@ -663,6 +702,9 @@ scenes:
       - { either: [ talk ], if: "{ta.unsent}", say: "「忘了。」{ta}说。" }
   s6_ward_means: *ward
   s6_ward_far: *ward
+  s6_ward_gone: &ward_nap
+    before: *nap
+  s6_ward_apart_gap: *ward_nap
   s6_ward_gone_shut:
     after:
       - { same: false, me: { out: 你去了走廊。门没关严，漏出来一条光。 } }
@@ -690,12 +732,18 @@ scenes:
     after:
       - { same: false, me: { faster: 你走快了几步。再往湖那边找，找不着人了。 } }
       - { same: false, ta: { faster: 湖那边那个走快了。你慢了下来。 } }
-  s7_bench_shut: &bench_leave
+  s7_bench_shut:
     after:
+      - { none: [ leave ], call: { by: 1, me: "隔着一条长椅，你喊了一声「{ta.nick}」。好些年没这么叫了。", ta: "隔着一条长椅，{ta}喊了一声「{me.nick}」。好些年没人这么叫了。" } }
       - { same: false, me: { leave: 你站起来走了。走到路口，灯才亮齐。 } }
       - { same: false, ta: { leave: "{ta}站起来走了。灯亮齐了，就你一个人看。" } }
-  s7_bench_far: *bench_leave
-  s7_bench_apart_far: *bench_leave
+  # 好些年没见，名字想不起来，外号想起来了
+  s7_bench_far: &bench_far
+    after:
+      - { none: [ leave ], call: { by: 1, me: "你看了{ta}半天：「你是……{ta.nick}。」", ta: "{ta}看了你半天：「你是……{me.nick}。」" } }
+      - { same: false, me: { leave: 你站起来走了。走到路口，灯才亮齐。 } }
+      - { same: false, ta: { leave: "{ta}站起来走了。灯亮齐了，就你一个人看。" } }
+  s7_bench_apart_far: *bench_far
 
   # ---------- 小事里推开的那一下 ----------
   # 随机碰上的小事，大半还是轻松的；这几件多了一样省事、有面子、可是把人撇下的
@@ -1178,8 +1226,9 @@ scenes:
       - "{ta}说：{me.sore_door}"
       - { say: "你说：{ta.sore_door}", twin: 你说：「你还说我。」 }
     after:
-      - me: { sharp: "你说：{me.blunt}", swallow: 话到嘴边，你咽回去了。, sorry: 「对不住。」你说。, up: 你掉头走了。脚底下全是红纸。 }
-      - ta: { sharp: "{ta}说：{ta.blunt}", swallow: "{ta}张了张嘴，又闭上了。", sorry: "「对不住。」{ta}说。", up: "{ta}掉头走了，走得很快。" }
+      # 起过外号的，这一夜改喊大名；和好那天外号再回来
+      - me: { sharp: [ "你头一回没喊「{ta.nick}」，喊的是「{ta}」。", "你说：{me.blunt}" ], swallow: 话到嘴边，你咽回去了。, sorry: 「对不住。」你说。, up: 你掉头走了。脚底下全是红纸。 }
+      - ta: { sharp: [ "{ta}头一回没喊「{me.nick}」，喊的是「{me}」。", "{ta}说：{ta.blunt}" ], swallow: "{ta}张了张嘴，又闭上了。", sorry: "「对不住。」{ta}说。", up: "{ta}掉头走了，走得很快。" }
       - { either: [ sharp ], say: 对岸还有人在放炮。响一声，亮一下。 }
   rf_queue:
     before:
@@ -1193,6 +1242,7 @@ scenes:
       - { any: [ { ta: { call: "{ta}喊了一声。喊的是「{me.nick}」。" } }, { ta: { call: "{ta}喊了一声。喊的是小名。" } } ] }
       - ta: { tug: &unsay_ta "{ta}说：{ta.unsay}", buy: *unsay_ta, call: *unsay_ta }
       - me: { tug: &unsay_me "你说：{me.unsay}", buy: *unsay_me, call: *unsay_me }
+      - { none: [ call, back ], call: { by: 0, me: "你又喊上「{ta.nick}」了。", ta: "{ta}又喊你「{me.nick}」了。" } }
   rf_door:
     before:
       - { near: true, say: 好些日子了。听见那边的脚步，就晚一会儿出门。 }
@@ -1203,6 +1253,7 @@ scenes:
       - ta: { knock: 对面，三下。, candy: 对面门缝底下，推出来一块糖。, open: 对面的门开了。, back: 对面那条光灭了。 }
       - ta: { knock: *unsay_ta, candy: *unsay_ta, open: *unsay_ta }
       - me: { knock: *unsay_me, candy: *unsay_me, open: *unsay_me }
+      - { none: [ back ], call: { by: 0, me: "你又喊上「{ta.nick}」了。", ta: "{ta}又喊你「{me.nick}」了。" } }
   # 第九批：从头读了一遍两个人的小事，字面上本来就把人撇下的，两块屏幕上都看得见
   mt_forty:
     after:
@@ -1713,6 +1764,7 @@ scenes:
       - { any: [ { ta: { name: "{ta}喊了一声。喊的是「{me.nick}」。" } }, { ta: { name: "{ta}喊了一声。喊的是小名。" } } ] }
       - ta: { half: *unsay_ta, give: *unsay_ta, name: *unsay_ta }
       - me: { half: *unsay_me, give: *unsay_me, name: *unsay_me }
+      - { none: [ name, back ], call: { by: 0, me: "你又喊上「{ta.nick}」了。", ta: "{ta}又喊你「{me.nick}」了。" } }
 
   # ---------- 关口：年轻时候在表上写了什么，孩子写的时候又说起来 ----------
   # 中考：六点。十五岁说的那句，孩子中考那年又说一回，退休第二天早上还醒着

@@ -124716,7 +124716,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "9afa91eab6fb",
+ "version": "e350c2564a1b",
  "drama": {
   "recall": {
    "letter": {
@@ -125588,6 +125588,39 @@ var CONTENT: Content = {
      }
     ]
    },
+   "s3_bridge": {
+    "before": [
+     {
+      "call": {
+       "by": 0,
+       "me": "桥当中风大。你喊了一声「{ta.nick}」，喊完自己先笑了。",
+       "ta": "桥当中风大。{ta}喊了一声「{me.nick}」，喊完自己先笑了。"
+      }
+     }
+    ]
+   },
+   "s3_bridge_apart": {
+    "before": [
+     {
+      "call": {
+       "by": 0,
+       "me": "桥当中风大。你喊了一声「{ta.nick}」，喊完自己先笑了。",
+       "ta": "桥当中风大。{ta}喊了一声「{me.nick}」，喊完自己先笑了。"
+      }
+     }
+    ]
+   },
+   "s3_bridge_villa": {
+    "before": [
+     {
+      "call": {
+       "by": 0,
+       "me": "桥当中风大。你喊了一声「{ta.nick}」，喊完自己先笑了。",
+       "ta": "桥当中风大。{ta}喊了一声「{me.nick}」，喊完自己先笑了。"
+      }
+     }
+    ]
+   },
    "s3_note": {
     "after": [
      {
@@ -125706,6 +125739,16 @@ var CONTENT: Content = {
       "either": [
        "stay"
       ]
+     },
+     {
+      "none": [
+       "stay"
+      ],
+      "call": {
+       "by": 1,
+       "me": "车拐弯了，你还在喊：「{ta.nick}！」",
+       "ta": "车拐弯了，还听得见{ta}在喊：「{me.nick}！」"
+      }
      }
     ]
    },
@@ -125746,6 +125789,16 @@ var CONTENT: Content = {
       "either": [
        "stay"
       ]
+     },
+     {
+      "none": [
+       "stay"
+      ],
+      "call": {
+       "by": 1,
+       "me": "车拐弯了，你还在喊：「{ta.nick}！」",
+       "ta": "车拐弯了，还听得见{ta}在喊：「{me.nick}！」"
+      }
      }
     ]
    },
@@ -125786,6 +125839,16 @@ var CONTENT: Content = {
       "either": [
        "stay"
       ]
+     },
+     {
+      "none": [
+       "stay"
+      ],
+      "call": {
+       "by": 1,
+       "me": "车拐弯了，你还在喊：「{ta.nick}！」",
+       "ta": "车拐弯了，还听得见{ta}在喊：「{me.nick}！」"
+      }
      }
     ]
    },
@@ -125826,6 +125889,16 @@ var CONTENT: Content = {
       "either": [
        "stay"
       ]
+     },
+     {
+      "none": [
+       "stay"
+      ],
+      "call": {
+       "by": 1,
+       "me": "车拐弯了，你还在喊：「{ta.nick}！」",
+       "ta": "车拐弯了，还听得见{ta}在喊：「{me.nick}！」"
+      }
      }
     ]
    },
@@ -125866,6 +125939,16 @@ var CONTENT: Content = {
       "either": [
        "stay"
       ]
+     },
+     {
+      "none": [
+       "stay"
+      ],
+      "call": {
+       "by": 1,
+       "me": "车拐弯了，你还在喊：「{ta.nick}！」",
+       "ta": "车拐弯了，还听得见{ta}在喊：「{me.nick}！」"
+      }
      }
     ]
    },
@@ -125986,7 +126069,18 @@ var CONTENT: Content = {
    "s7_dig": {
     "before": [
      {
-      "say": "「还挖得动吗？」"
+      "any": [
+       {
+        "call": {
+         "by": 0,
+         "me": "你问：「{ta.nick}，还挖得动吗？」",
+         "ta": "{ta}问：「{me.nick}，还挖得动吗？」"
+        }
+       },
+       {
+        "say": "「还挖得动吗？」"
+       }
+      ]
      },
      {
       "say": "「你说呢。」"
@@ -126273,6 +126367,21 @@ var CONTENT: Content = {
       "voice": "me",
       "by": "那时候的",
       "say": "{me.note}"
+     },
+     {
+      "call": {
+       "by": 1,
+       "me": [
+        "你喊了一声：「{ta.nick}。」",
+        "「哎。」{ta}说。",
+        "「没事，就叫叫你。」"
+       ],
+       "ta": [
+        "{ta}喊了一声：「{me.nick}。」",
+        "「哎。」你说。",
+        "「没事，就叫叫你。」"
+       ]
+      }
      }
     ]
    },
@@ -126344,6 +126453,57 @@ var CONTENT: Content = {
      }
     ]
    },
+   "s7_bench_knock_alone": {
+    "after": [
+     {
+      "say": "你喊了一声「{ta.nick}」。喊完，往旁边挪了挪。"
+     }
+    ],
+    "watch": {
+     "knock": "{ta}冲着河喊了一声「{me.nick}」。喊完，往旁边挪了挪。",
+     "listen": "{ta}冲着河喊了一声「{me.nick}」。喊完，往旁边挪了挪。",
+     "sit": "{ta}冲着河喊了一声「{me.nick}」。喊完，往旁边挪了挪。",
+     "hook": "{ta}冲着河喊了一声「{me.nick}」。喊完，往旁边挪了挪。"
+    }
+   },
+   "s7_bench_apart_knock_alone": {
+    "after": [
+     {
+      "say": "你喊了一声「{ta.nick}」。喊完，往旁边挪了挪。"
+     }
+    ],
+    "watch": {
+     "knock": "{ta}冲着河喊了一声「{me.nick}」。喊完，往旁边挪了挪。",
+     "listen": "{ta}冲着河喊了一声「{me.nick}」。喊完，往旁边挪了挪。",
+     "sit": "{ta}冲着河喊了一声「{me.nick}」。喊完，往旁边挪了挪。",
+     "hook": "{ta}冲着河喊了一声「{me.nick}」。喊完，往旁边挪了挪。"
+    }
+   },
+   "s7_bench_willow_alone": {
+    "after": [
+     {
+      "say": "你喊了一声「{ta.nick}」。喊完，往旁边挪了挪。"
+     }
+    ],
+    "watch": {
+     "sit": "{ta}冲着河喊了一声「{me.nick}」。喊完，往旁边挪了挪。",
+     "tree": "{ta}冲着河喊了一声「{me.nick}」。喊完，往旁边挪了挪。",
+     "hook": "{ta}冲着河喊了一声「{me.nick}」。喊完，往旁边挪了挪。"
+    }
+   },
+   "s7_bench_alone": {
+    "after": [
+     {
+      "say": "你喊了一声「{ta.nick}」。喊完，往旁边挪了挪。"
+     }
+    ],
+    "watch": {
+     "sit": "{ta}冲着河喊了一声「{me.nick}」。喊完，往旁边挪了挪。",
+     "knock": "{ta}冲着河喊了一声「{me.nick}」。喊完，往旁边挪了挪。",
+     "hook": "{ta}冲着河喊了一声「{me.nick}」。喊完，往旁边挪了挪。",
+     "middle": "{ta}冲着河喊了一声「{me.nick}」。喊完，往旁边挪了挪。"
+    }
+   },
    "s2_road": {
     "after": [
      {
@@ -126411,6 +126571,16 @@ var CONTENT: Content = {
       "ta": {
        "split": "绿灯一亮，{ta}先骑过去了。你的话刚起了个头。"
       }
+     },
+     {
+      "none": [
+       "split"
+      ],
+      "call": {
+       "by": 1,
+       "me": "绿灯亮了。你骑出去一截，又回头喊了一声「{ta.nick}」。",
+       "ta": "绿灯亮了。{ta}骑出去一截，又回头喊了一声「{me.nick}」。"
+      }
      }
     ]
    },
@@ -126426,6 +126596,16 @@ var CONTENT: Content = {
       "same": false,
       "ta": {
        "split": "「走了。」{ta}说。你碗里还有半碗。"
+      }
+     },
+     {
+      "none": [
+       "split"
+      ],
+      "call": {
+       "by": 1,
+       "me": "走到街口，你又回头喊了一声「{ta.nick}」，嘴里还嚼着。",
+       "ta": "走到街口，{ta}又回头喊了一声「{me.nick}」，嘴里还嚼着。"
       }
      }
     ]
@@ -126768,8 +126948,48 @@ var CONTENT: Content = {
      }
     ]
    },
+   "s5_school_names": {
+    "after": [
+     {
+      "call": {
+       "by": 0,
+       "me": "你在操场这头喊了一声「{ta.nick}」。好几个人回头。",
+       "ta": "{ta}在操场那头喊了一声「{me.nick}」。好几个人回头。"
+      }
+     }
+    ]
+   },
+   "s5_school_empty": {
+    "after": [
+     {
+      "call": {
+       "by": 0,
+       "me": "你在操场这头喊了一声「{ta.nick}」。好几个人回头。",
+       "ta": "{ta}在操场那头喊了一声「{me.nick}」。好几个人回头。"
+      }
+     }
+    ]
+   },
+   "s5_empty_names": {
+    "after": [
+     {
+      "call": {
+       "by": 0,
+       "me": "你冲着空楼道喊了一声「{ta.nick}」。楼道跟着喊了一声。",
+       "ta": "{ta}冲着空楼道喊了一声「{me.nick}」。楼道跟着喊了一声。"
+      }
+     }
+    ]
+   },
    "s5_empty": {
     "after": [
+     {
+      "call": {
+       "by": 0,
+       "me": "你冲着空楼道喊了一声「{ta.nick}」。楼道跟着喊了一声。",
+       "ta": "{ta}冲着空楼道喊了一声「{me.nick}」。楼道跟着喊了一声。"
+      }
+     },
      {
       "same": false,
       "me": {
@@ -126801,6 +127021,19 @@ var CONTENT: Content = {
     ]
    },
    "s6_ward": {
+    "before": [
+     {
+      "unless": [
+       "{me.unsent}",
+       "{ta.unsent}"
+      ],
+      "call": {
+       "by": 1,
+       "me": "后半夜。「{ta.nick}。」你压低了嗓子，「你眯一会儿。」",
+       "ta": "后半夜。「{me.nick}。」{ta}压低了嗓子，「你眯一会儿。」"
+      }
+     }
+    ],
     "after": [
      {
       "same": false,
@@ -126865,6 +127098,19 @@ var CONTENT: Content = {
     ]
    },
    "s6_ward_means": {
+    "before": [
+     {
+      "unless": [
+       "{me.unsent}",
+       "{ta.unsent}"
+      ],
+      "call": {
+       "by": 1,
+       "me": "后半夜。「{ta.nick}。」你压低了嗓子，「你眯一会儿。」",
+       "ta": "后半夜。「{me.nick}。」{ta}压低了嗓子，「你眯一会儿。」"
+      }
+     }
+    ],
     "after": [
      {
       "same": false,
@@ -126929,6 +127175,19 @@ var CONTENT: Content = {
     ]
    },
    "s6_ward_far": {
+    "before": [
+     {
+      "unless": [
+       "{me.unsent}",
+       "{ta.unsent}"
+      ],
+      "call": {
+       "by": 1,
+       "me": "后半夜。「{ta.nick}。」你压低了嗓子，「你眯一会儿。」",
+       "ta": "后半夜。「{me.nick}。」{ta}压低了嗓子，「你眯一会儿。」"
+      }
+     }
+    ],
     "after": [
      {
       "same": false,
@@ -126989,6 +127248,36 @@ var CONTENT: Content = {
       ],
       "if": "{ta.unsent}",
       "say": "「忘了。」{ta}说。"
+     }
+    ]
+   },
+   "s6_ward_gone": {
+    "before": [
+     {
+      "unless": [
+       "{me.unsent}",
+       "{ta.unsent}"
+      ],
+      "call": {
+       "by": 1,
+       "me": "后半夜。「{ta.nick}。」你压低了嗓子，「你眯一会儿。」",
+       "ta": "后半夜。「{me.nick}。」{ta}压低了嗓子，「你眯一会儿。」"
+      }
+     }
+    ]
+   },
+   "s6_ward_apart_gap": {
+    "before": [
+     {
+      "unless": [
+       "{me.unsent}",
+       "{ta.unsent}"
+      ],
+      "call": {
+       "by": 1,
+       "me": "后半夜。「{ta.nick}。」你压低了嗓子，「你眯一会儿。」",
+       "ta": "后半夜。「{me.nick}。」{ta}压低了嗓子，「你眯一会儿。」"
+      }
      }
     ]
    },
@@ -127139,6 +127428,16 @@ var CONTENT: Content = {
    "s7_bench_shut": {
     "after": [
      {
+      "none": [
+       "leave"
+      ],
+      "call": {
+       "by": 1,
+       "me": "隔着一条长椅，你喊了一声「{ta.nick}」。好些年没这么叫了。",
+       "ta": "隔着一条长椅，{ta}喊了一声「{me.nick}」。好些年没人这么叫了。"
+      }
+     },
+     {
       "same": false,
       "me": {
        "leave": "你站起来走了。走到路口，灯才亮齐。"
@@ -127155,6 +127454,16 @@ var CONTENT: Content = {
    "s7_bench_far": {
     "after": [
      {
+      "none": [
+       "leave"
+      ],
+      "call": {
+       "by": 1,
+       "me": "你看了{ta}半天：「你是……{ta.nick}。」",
+       "ta": "{ta}看了你半天：「你是……{me.nick}。」"
+      }
+     },
+     {
       "same": false,
       "me": {
        "leave": "你站起来走了。走到路口，灯才亮齐。"
@@ -127170,6 +127479,16 @@ var CONTENT: Content = {
    },
    "s7_bench_apart_far": {
     "after": [
+     {
+      "none": [
+       "leave"
+      ],
+      "call": {
+       "by": 1,
+       "me": "你看了{ta}半天：「你是……{ta.nick}。」",
+       "ta": "{ta}看了你半天：「你是……{me.nick}。」"
+      }
+     },
      {
       "same": false,
       "me": {
@@ -129064,7 +129383,10 @@ var CONTENT: Content = {
     "after": [
      {
       "me": {
-       "sharp": "你说：{me.blunt}",
+       "sharp": [
+        "你头一回没喊「{ta.nick}」，喊的是「{ta}」。",
+        "你说：{me.blunt}"
+       ],
        "swallow": "话到嘴边，你咽回去了。",
        "sorry": "「对不住。」你说。",
        "up": "你掉头走了。脚底下全是红纸。"
@@ -129072,7 +129394,10 @@ var CONTENT: Content = {
      },
      {
       "ta": {
-       "sharp": "{ta}说：{ta.blunt}",
+       "sharp": [
+        "{ta}头一回没喊「{me.nick}」，喊的是「{me}」。",
+        "{ta}说：{ta.blunt}"
+       ],
        "swallow": "{ta}张了张嘴，又闭上了。",
        "sorry": "「对不住。」{ta}说。",
        "up": "{ta}掉头走了，走得很快。"
@@ -129162,6 +129487,17 @@ var CONTENT: Content = {
        "buy": "你说：{me.unsay}",
        "call": "你说：{me.unsay}"
       }
+     },
+     {
+      "none": [
+       "call",
+       "back"
+      ],
+      "call": {
+       "by": 0,
+       "me": "你又喊上「{ta.nick}」了。",
+       "ta": "{ta}又喊你「{me.nick}」了。"
+      }
      }
     ]
    },
@@ -129208,6 +129544,16 @@ var CONTENT: Content = {
        "knock": "你说：{me.unsay}",
        "candy": "你说：{me.unsay}",
        "open": "你说：{me.unsay}"
+      }
+     },
+     {
+      "none": [
+       "back"
+      ],
+      "call": {
+       "by": 0,
+       "me": "你又喊上「{ta.nick}」了。",
+       "ta": "{ta}又喊你「{me.nick}」了。"
       }
      }
     ]
@@ -131237,6 +131583,17 @@ var CONTENT: Content = {
        "half": "你说：{me.unsay}",
        "give": "你说：{me.unsay}",
        "name": "你说：{me.unsay}"
+      }
+     },
+     {
+      "none": [
+       "name",
+       "back"
+      ],
+      "call": {
+       "by": 0,
+       "me": "你又喊上「{ta.nick}」了。",
+       "ta": "{ta}又喊你「{me.nick}」了。"
       }
      }
     ]

@@ -205,12 +205,12 @@
    "shine": "#B9C2D6"
   },
   "pal": {
-   "top": "#333A57",
-   "trim": "#2B314B",
-   "inner": "#EFE9DC",
-   "paper": "#EDE7DA",
+   "top": "#EDEBE2",
+   "trim": "#24304F",
+   "inner": "#5FB3A4",
+   "paper": "#2B3658",
    "accent": "#3E9486",
-   "bottom": "#333A57",
+   "bottom": "#2B3658",
    "metal": "#A8A49A",
    "shoes": "#E4DFD2",
    "sole": "#EFEBE2",
@@ -253,9 +253,9 @@
    "shine": "#B9C2D6"
   },
   "pal": {
-   "top": "#EFE9DC",
-   "stripe": "#3E8E80",
-   "accent": "#3E8E80",
+   "top": "#2B7B79",
+   "stripe": "#EFE9DC",
+   "accent": "#EFE9DC",
    "bottom": "#39415E",
    "shoes": "#E4DFD2",
    "sole": "#EFEBE2",
@@ -1605,10 +1605,10 @@
  },
  "qing_teen_poor": {
   "pal": {
-   "top": "#5E6A88",
+   "top": "#DAD6CA",
    "trim": "#4E5976",
-   "inner": "#EFE9DC",
-   "paper": "#DDD8CB",
+   "inner": "#6E9F95",
+   "paper": "#4E5976",
    "accent": "#4E9C8E",
    "bottom": "#5E6A88",
    "metal": "#A8A49A",

@@ -2,8 +2,9 @@
 // 把重场戏读出来：几对影子各过一辈子，碰上重场戏就照玩的人看见的顺序打出来（选之前的几句、卡、选了什么、选完的几句）。
 // 改 content/drama.yaml 以后先读一遍：一句一句单看都对，连起来不一定顺（docs/DRAMA.md）。
 //
-// 用法：npm run content && npm run server:build && node tools/drama.mjs [几世，默认 2] [--seed=1] [--as=qing|mei|both] [--only=ls_morning] [--stat]
+// 用法：npm run content && npm run server:build && node tools/drama.mjs [几世，默认 2] [--seed=1] [--as=qing|mei|both] [--only=ls_morning] [--stat] [--nick]
 //   --only   只打 id 以它开头的事（逗号隔开几样）
+//   --nick   两个人一出生就有外号（影子自己不起），读主线里喊外号的那几处
 //   --stat   不打字，只数每件重场戏出现了几回、平均几句，和一句都没说出来过的内容
 import { readFileSync } from "node:fs";
 import { loadEngine } from "./engine.mjs";
@@ -15,6 +16,7 @@ const SEED = Number(opt("seed", 1));
 const AS = opt("as", "qing") === "both" ? ["qing", "mei"] : [opt("as", "qing")];
 const ONLY = opt("only", "").split(",").filter(Boolean);
 const STAT = args.includes("--stat");
+const NICK = args.includes("--nick");
 
 const G = loadEngine(readFileSync(new URL("../server/build/index.js", import.meta.url), "utf8"), { console, JSON, Math });
 const C = G("CONTENT");
@@ -32,6 +34,7 @@ const count = (id, part, view) => {
 for (let i = 0; i < LIVES; i++) {
   const s = G("lifeCreate")((SEED + i) * 7919, C, undefined, undefined, i % 2 === 1); // 单数的几世照投胎来（多半不住对门）
   for (const r of ["qing", "mei"]) G("lifeConfirm")(s, C, r, { qing: "阿蘅", mei: "小满" });
+  if (NICK) s.nick = { qing: { n: "大个儿", st: "ok", at: 6, asked: 26 }, mei: { n: "门牙", st: "ok", at: 6, asked: 26 } };
   if (!STAT) console.log(`\n════════ 种子 ${SEED + i}：${s.abode ? `${s.abode.qing} / ${s.abode.mei}` : "对门"} ════════`);
   let guard = 0;
   while (s.phase !== "ended" && guard++ < 1e6) {

@@ -268,6 +268,9 @@ func drama_line(i: int, n: int, line: Dictionary, who: String) -> bool:
 	var feel: Dictionary = got[3]
 	for k: String in _play.get("hide_ta", []):
 		_gone("ta", not str(line.get("t", "")).contains(k) and (i == 0 or _is_gone("ta")))
+	for k: String in _play.get("gone_ta", []):
+		if str(line.get("t", "")).contains(k):
+			_gone("ta", true)
 	if not feel.is_empty():
 		_feel(feel)
 	var kind := str(got[0])

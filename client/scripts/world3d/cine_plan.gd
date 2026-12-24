@@ -6,6 +6,7 @@ extends RefCounted
 ##   before / after  从上往下找头一条对得上的：[认什么, 镜头, 对着谁, 临时改几个数, 换什么神气]
 ##       认什么："#0" 第几句，"#-1" 末一句，"me" / "ta" 说的是谁，"v:me" / "v:ta" 谁写的信，"knock" 敲三下，"*" 都行，别的就是句子里有这几个字
 ##       镜头写 "" 是不切，接着上一个拍。神气是 {me: …, ta: …}
+##   hide_ta 说到这几个字 TA 才露面；gone_ta 说到这几个字 TA 走开了
 ##   up      选完以后站起来了，不再挖
 ##   tail    演完了再留一个镜头：[镜头, 几小节, 对着谁, 临时改几个数]
 ## 没写的照 USUAL。为什么这么切，见 docs/CINEMA.md
@@ -52,7 +53,7 @@ const PLAYS := {
 		"before": [["#0", "two_far"], ["兜里", "close", "me", {}, {"me": "worry"}], ["今晚话少", "close", "ta", {}, {"ta": "so"}], ["风筝", "over", "ta"]],
 		"after": [["洒在桌上", "tight"], ["没喝", "tight"], ["me", "over", "ta", {}, {"ta": "so"}], ["ta", "over", "me", {}, {"me": "so"}], ["磨白了", "close", "me", {}, {"me": "hear"}]], "tail": ["two_far", 1.0]},
 	# TA 睡醒喊妈：贴着脸拍，别拉开。TA 去洗手了，镜头留在等着的人这边
-	"ww_mom": {"set": {"scene": HOME, "minute": 960.0, "gap": 0.7}, "stand": {"me": "", "ta": ""}, "hide_ta": ["水龙头"],
+	"ww_mom": {"set": {"scene": HOME, "minute": 960.0, "gap": 0.7}, "stand": {"me": "", "ta": ""}, "gone_ta": ["水龙头"],
 		"before": [["#0", "tight"], ["睁开眼睛", "face", "ta"]],
 		"after": [["哎", "face", "ta", {}, {"ta": "good"}], ["把手洗了", ""], ["水龙头", "empty", "me"], ["又看了一会儿", "face", "ta"], ["你啊", ""], ["没松开", "close", "me"], ["又睡着了", "tight"], ["你的手麻了", "close", "me"], ["妈", "face", "me", {}, {"me": "good"}]]},
 	"s7_dig_alone": {"set": WILLOW, "up": true, "alone": true, "stand": {},

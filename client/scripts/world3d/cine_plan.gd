@@ -82,7 +82,7 @@ const PLAYS := {
 		"before": [["#0", "plain", "me"], ["#1", "close", "me", {}, {"me": "hear"}]],
 		"after": [["knock", ""], ["灭了", "empty", "me"], ["不算", "face", "me", {}, {"me": "good"}], ["me", "close", "me"], ["*", "face", "me", {}, {"me": "hear"}]], "tail": ["plain", 1.0, "me"]},
 	"rf_last": {"set": {"scene": "street", "x": 11.5, "minute": 1040.0, "gap": 0.75}, "stand": {"me": "", "ta": ""},
-		"before": [["#0", "two"], ["#1", "close", "me", {}, {"me": "hear"}]],
+		"before": [["#0", "two", "", {}, {"me": "worry", "ta": "worry"}], ["#1", "close", "me", {}, {"me": "hear", "ta": "worry"}]],
 		"after": [["不算", "face", "ta", {}, {"me": "good", "ta": "good"}], ["me", "close", "me"], ["ta", "close", "ta"]], "tail": ["two_far", 1.0]},
 	# TA 睡醒喊妈：贴着脸拍，别拉开。TA 去洗手了，镜头留在等着的人这边
 	"ww_mom": {"set": {"scene": HOME, "minute": 960.0, "gap": 0.7}, "stand": {"me": "", "ta": ""}, "gone_ta": ["水龙头"],

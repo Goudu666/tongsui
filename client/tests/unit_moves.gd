@@ -6,7 +6,7 @@ const Figure := preload("res://scripts/world3d/figure3d.gd")
 const Fidgets := preload("res://scripts/world3d/fidgets3d.gd")
 const Duo := preload("res://scripts/world3d/duo3d.gd")
 const DT := 1.0 / 30.0
-const STAGES := ["childhood", "teen", "young", "middle", "old"]
+const STAGES := ["childhood", "teen", "young", "middle", "old"]   ## --stage= 只量一个
 const HOPS := ["spin", "hop", "jog"]          # 本来就要离地的
 var bad := 0
 var say := false
@@ -75,16 +75,21 @@ func _skew(a: Node3D, b: Node3D) -> float:
 	return worst
 
 
+## 哪几个岁数归这一份量。动作多了，一份跑完快要两分钟，后两个岁数分给 unit_moves_late.gd
+func _part() -> Array:
+	return ["childhood", "teen", "young"]
+
+
 func _initialize() -> void:
 	await process_frame
 	say = "--say" in OS.get_cmdline_user_args()
 	Figure.humans = true
-	var only := ""
+	var only := _part()
 	for s in OS.get_cmdline_user_args():
 		if s.begins_with("--stage="):
-			only = s.get_slice("=", 1)
+			only = [s.get_slice("=", 1)]
 	for stage: String in STAGES:
-		if only != "" and stage != only:
+		if stage not in only:
 			continue
 		var who := {}
 		for role: String in ["qing", "mei"]:

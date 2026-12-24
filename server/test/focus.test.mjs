@@ -184,6 +184,7 @@ function pair(age = 8) {
   const mid = at();
   loop([r.msg(qa, OP.MOVE, { x: mid.x + 400, y: mid.y, seq: 1 })]);
   assert.ok(Math.abs(at().x - mid.x) < 60, "照着过的时候，走路的旧包不认");
+  while (r.life().world.playing) loop(); // 正过着的那一段不算：等到下一段开头再上手，不靠走路快慢碰巧赶上
   loop([r.msg(qa, OP.FOCUS, { mine: true })]);
   const slot = r.life().world.slot, own = at();
   assert.equal(G("roomAutoOn")(r.state, "qing"), false);

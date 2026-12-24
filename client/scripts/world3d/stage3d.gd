@@ -904,9 +904,30 @@ func _sync_actors(delta: float) -> void:
 		q.duo_t = maxf(q.duo_t, 0.0) + delta if both else -1.0
 		m.duo_t = q.duo_t
 		_duet(q, m, near, delta)
+		_abreast_now(q, m, near, delta)
 		_faces.tick(delta, q, m, near, _duet_name != "")
 	_sync_ball()
 	_sync_umbrella(delta)
+
+
+## 两个人朝一个方向挨着走：不排成一条线，横着隔开三四十厘米（放在景深上，侧面看才分得出两个人）；
+## 步子一阵齐、一阵散，齐的时候挨着的那两条腿一起迈（两个人的步子差半步）。
+## 街上量过的情侣就是这么走的：横着隔六十厘米、前后错三十，牵手时四成时间踩在一个点上（出处见 docs/MOTION.md「并肩」）
+const ABREAST := 0.36
+var _abreast := 0.0
+var _step_t := 0.0
+
+func _abreast_now(q: Node3D, m: Node3D, near: bool, delta: float) -> void:
+	var both: bool = near and q.walking and m.walking and q.dir == m.dir and absf(q.position.y - m.position.y) < 0.1
+	_abreast = move_toward(_abreast, 1.0 if both else 0.0, delta * (1.6 if both else 0.9))
+	if not both:
+		_step_t = 0.0
+		return
+	_step_t += delta
+	if fmod(_step_t, 8.0) < 4.5 and absf(q.speed - m.speed) < 0.35:
+		var gap := wrapf(m.phase + 0.5 - q.phase, -0.5, 0.5)
+		q.phase = fposmod(q.phase + clampf(gap, -0.04 * delta, 0.04 * delta), 1.0)     # 一秒只挪百分之四步，脚看不出滑
+		m.phase = fposmod(m.phase - clampf(gap, -0.04 * delta, 0.04 * delta), 1.0)
 
 
 ## 两个人站着没事、挨得近：等几秒，凑一块儿演一出（duo3d.gd），演完歇一阵再来。先走到合适的远近再开演；谁动一下就散。
@@ -986,7 +1007,9 @@ func _duet_gap(q: Node3D, m: Node3D) -> float:
 
 ## 3D 小人跟着 2D 的位置走（motion3d 的 follow）。落后的那一截告诉 2D，名字牌、气泡跟着人走
 func _glide(r: String, a: Node2D, f: Node3D, delta: float) -> void:
-	var at := to3d(a.position, 0.0 if r == world.my_role else -0.08)
+	# 并排走：我往镜头这边让一步，TA 往里让一点（再往里就要踩着坐在铺子门口的街坊了）
+	var apart := ABREAST * smoothstep(0.0, 1.0, _abreast)
+	var at := to3d(a.position, 0.6 * apart if r == world.my_role else -0.08 - 0.4 * apart)
 	f.dir = -1 if a._dir == 3 else 1
 	f.position = f.follow(at, delta, a.walking, not a.visible or a.asleep)
 	a.fig_dx = (f.position.x - at.x) * 100.0

@@ -188,6 +188,11 @@ function palIsUser(userId: string | null | undefined): boolean {
   return !!userId && userId.indexOf(PAL_USER_PREFIX) === 0;
 }
 
+// 离得远就跑，剩下两三步远走着到：客户端那边的人也是这么走的（client/scripts/world/actor.gd 的 PACE）
+function palPace(gap: number): number {
+  return Math.abs(gap) > 260 ? WALK_SPEED * 0.9 : 165;
+}
+
 function palNew(role: Role, tickRate: number, hands?: boolean): PalState {
   return { role: role, wait: 3 * tickRate, plan: null, moveSeq: 0, tried: {}, slotKey: "", evKey: "", joinedYou: false, rollAt: -1, againSent: false, hands: !!hands };
 }
@@ -1080,7 +1085,7 @@ function palThink(pal: PalState, s: LifeState | null, c: Content, tickRate: numb
     plan.findLeft = (plan.findLeft === undefined ? Math.round(7 * tickRate) : plan.findLeft) - 1;
     if (ya && ya.y === a.y && Math.abs(ya.x - a.x) > near && plan.findLeft > 0 && !youReady) {
       var gx = ya.x + (a.x > ya.x ? near - 20 : 20 - near);
-      var st0 = WALK_SPEED * 0.9 / tickRate;
+      var st0 = palPace(gx - a.x) / tickRate;
       send(OP.MOVE, { x: Math.round(a.x + (gx > a.x ? 1 : -1) * Math.min(st0, Math.abs(gx - a.x))), y: a.y, seq: ++pal.moveSeq });
       return out;
     }
@@ -1093,7 +1098,7 @@ function palThink(pal: PalState, s: LifeState | null, c: Content, tickRate: numb
     var rt = palRoute(s, c, role, a.x, a.y, target[0], target[1]);
     if (!rt) { pal.plan = { pass: true, why: "no-route" }; return out; }
     if (Math.abs(a.x - rt.x) > 4) {
-      var step = WALK_SPEED * 0.9 / tickRate; // 走路不快进：服务器按真实的时间限速
+      var step = palPace(rt.x - a.x) / tickRate; // 走路不快进：服务器按真实的时间限速
       var nx = a.x + (rt.x > a.x ? 1 : -1) * Math.min(step, Math.abs(rt.x - a.x));
       send(OP.MOVE, { x: Math.round(nx), y: a.y, seq: ++pal.moveSeq });
       return out;

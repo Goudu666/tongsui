@@ -65,8 +65,8 @@
 
 | 看着哪儿不对 | 专业叫法 | 怎么改 |
 | --- | --- | --- |
-| 走着走着两条腿倒腾成了轮子 | 步频（cadence）、步长（stride length） | 游戏里走速一直是 330 像素一秒，合 2.54 米。原来步长写死，青年一秒倒腾 2.75 个来回，老人 4.2 个。`_natural_stride` 改成按速度算步长 |
-| 该跑的速度还在走 | 弗劳德数（Froude number，v²/gL） | `_gear`：过 0.52 换成跑，低于 0.36 换回走，中间留一段免得来回跳 |
+| 走着走着两条腿倒腾成了轮子 | 步频（cadence）、步长（stride length） | 快跑是 330 像素一秒，合 2.54 米（分三挡见「走法」）。原来步长写死，青年一秒倒腾 2.75 个来回，老人 4.2 个。`_natural_stride` 改成按速度算步长 |
+| 该跑的速度还在走 | 弗劳德数（Froude number，v²/gL） | `_gear`：过 0.47 换成跑，低于 0.34 换回走，中间留一段免得来回跳 |
 | 跑起来像快走 | 腾空期（flight phase）、触地占比（duty factor） | `RUN`：每个岁数两只脚都离地的时间不一样，少年最长，中年最短；老人不跑，只是走快些 |
 | 一按就到全速，一松就钉住 | 起步（gait initiation）、停步、惯性 | `follow`：人追着目标点走，临界阻尼，不过冲。`_momentum` 按加速度让身子前倾、后仰，停稳后再补一小步 |
 | 往回转时闪过一张站着的姿势 | 过渡（transition） | 掉头那一下还算在走，不回待机 |
@@ -246,6 +246,36 @@ xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/sho
 
 一出演完收回平常站姿，手原来一帧能跳 62 厘米。混合两套姿势会插出半路的怪样子，所以用惯性化（inertialization，《战争机器 4》的办法，只读过摘要）：胳膊立刻照新姿势摆好，再把换的那一刻差的那一截叠回去，照五次曲线还清（`_carry_over`）。
 
+## 走法
+
+原来去哪儿都是一个速度，330 像素一秒，折成人自己的尺寸是 2.54 米：除了老人，谁都是跑着去买冰棍的，各人的走法等于没人看见。现在（`actor.gd` 的 `PACE`、`walks3d.gd`）：
+
+- **三挡。** 几步远走着去，远一点小跑，再远快跑；走着的时候半秒里再点一下，就是催一下，提一挡。跑到离终点 90 像素收步，走着到。对象（或另一位玩家）的角色离得远也会跑着跟（`pal.ts` 的 `palPace`）。最快仍是 330，服务器限速没变。
+- **一个人一套走法。** `BASE`：平常走多快 `v`、步子多长 `k`、手怎么放 `carry`（甩着、插兜、背着、揪书包带、翘着手、抱着后脑勺、张着胳膊踩砖缝，一趟换一种；看图加 `--carry=nape`）。
+- **往上叠。** `OVER`：高兴、难过、累、冷、雪地、下雨，按几分往上乘。
+- 速度和步频照真人；身子的角度放大一点，不然镜头这么远看不出来。
+
+| 行话 | 意思 | 真人 | 现在（`unit_walk -- --say`） |
+| --- | --- | --- | --- |
+| 步频 cadence | 一分钟几步 | 青年 115，七八岁 131，老人 103 到 112 | 青年 111、112，童年 135、138，老人 108、112 |
+| 步幅 stride length | 同一只脚两次着地隔多远 | 约身高的八成 | 身高的 74% 到 80% |
+| 头颠 vertical bob | 走一步头上下多少 | 41 毫米，难过 28，开心 38 | 28 到 48 毫米 |
+| 步宽 step width | 两脚横着隔多远 | 8 到 10 厘米 | 4 到 10 厘米（中老年小满原来 28 到 30） |
+| 摆臂 arm swing | 胳膊前后一共多少度 | 三十多岁 53，五十多岁 42，六十以上 36 | 青年 58，中年 40，老人 32 |
+| 腾空 flight | 跑起来身子往下落的加速度 | 9.8，由重力定 | 9.7 到 14.6 米每二次方秒 |
+
+### 站
+
+待机分三层：呼吸和眼睛一直在动；站法隔一阵换一种，重心也换一条腿；小动作偶尔来一出。`stands3d.gd` 里十个人一共三十种站法（抱胳膊、叉腰、背手、绞手、拽袖子、内八、踩着线、手撑后腰……），`fidgets3d.gd` 演完一出就换。跑久了停下来先喘（`pant`）。
+
+### 转身
+
+原地转身的次序是头、胸、胯、外侧脚、另一只脚（`PIVOT`）。原来是整个人像唱片一样转过去。
+
+### 并肩
+
+两个人往一个方向走：快的照慢的步子走；一个往镜头让、一个往里让，不叠成一个人；一阵齐步、一阵各走各的；走着走着看对方一眼（`_walk_with`）。挨着站的时候不同时演同一出小动作。
+
 ## 量过的数（2026-12-24，`tests/unit_acts.gd`、`/mnt/project-files/scorecard/tools/moves.gd`）
 
 | 量什么 | 改前 | 改后 |
@@ -293,6 +323,7 @@ xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/sho
 # 小动作、对手戏、日常各看一出：fid-名字@谁:岁数、duo-名字@岁数（--turn= 换谁先手）、日常直接写名字
 xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/shots/motion3d.gd -- \
   --out=/tmp/m --cols=6 --step=0.5 --t0=0.8 --jobs="fid-stretch@qing:young;duo-clap@childhood;taiji@mei:old"
+# 站法：st-名字@谁:岁数，例 st-arms@mei:young
 # 看跑步：--skit 里写 run、back；--pace=2.54 是游戏里的走速
 ```
 
@@ -306,7 +337,7 @@ xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/sho
   "dolly": [[0, 5.0, 512, 1.36], [4.5, 5.4, 512, 1.38], [4.51, 13, 490, 1.62], [13, 13.4, 490, 1.62]]}]
 ```
 
-测试：`unit_moves`（小动作、对手戏、日常一出一出演完：脚不陷不飘、手碰得到、左右镜像；跑步的步频、腾空、脚滑不滑、停下来不倒退；`--say` 打出每一出的数和最坏的那一秒，`--stage=young` 只量一个岁数）、`unit_acting`（两个人偷看对方的先后、每一出演得完、脚不陷不飘、手碰得到、停住了还在动、左右镜像、眼睛比头先到）、`unit_contacts`（坐面、桌面、手落得准不准，街坊都有营生）、`unit_balance`（重心）、`unit_gait`（走路的角度）、`unit_muscles`（表情联动）、`unit_hair`（头发怎么垂）、`unit_world3d`。
+测试：`unit_moves`（小动作、对手戏、日常一出一出演完：脚不陷不飘、手碰得到、左右镜像；跑步的步频、腾空、脚滑不滑、停下来不倒退；`--say` 打出每一出的数和最坏的那一秒，`--stage=young` 只量一个岁数）、`unit_walk`（三挡、步频步宽摆臂、转身次序、三十种站法、两人不撞动作）、`unit_acting`（两个人偷看对方的先后、每一出演得完、脚不陷不飘、手碰得到、停住了还在动、左右镜像、眼睛比头先到）、`unit_contacts`（坐面、桌面、手落得准不准，街坊都有营生）、`unit_balance`（重心）、`unit_gait`（走路的角度）、`unit_muscles`（表情联动）、`unit_hair`（头发怎么垂）、`unit_world3d`。
 
 换过模型文件以后先跑一遍 `godot --headless --path client --import`，不然测试读的是上一次导入的旧骨架，量出来的数是假的。
 
@@ -336,6 +367,10 @@ xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/sho
 - 松着的手：静止时指根弯 29 到 42 度、中节 42 到 50 度、末节 35 到 40 度，手垂着时被重力拉直一些：[Neff 和 Seidel 2006](https://www.cs.ucdavis.edu/~neff/papers/amdo_06_NeffSeidel.pdf)，只量了一个人。
 - 嘴角能走多远：328 个健康人的三维照片，十六岁以上女 9.27、男 9.42 毫米（抿嘴笑到最大）：[PMC9911205](https://pmc.ncbi.nlm.nih.gov/articles/PMC9911205)。放宽两成多是我们自己定的。
 - 眼裂随岁数：20 到 39 岁 9.29、40 到 59 岁 8.70、60 到 79 岁 8.52 毫米：[PMC10371930](https://pmc.ncbi.nlm.nih.gov/articles/PMC10371930)。
+- 走路：五到三十岁的步频步幅 [PMC7388584](https://pmc.ncbi.nlm.nih.gov/articles/PMC7388584)；七十岁以上 [PMC3104090](https://pmc.ncbi.nlm.nih.gov/articles/PMC3104090)；摆臂随岁数 [PMC4549059](https://pmc.ncbi.nlm.nih.gov/articles/PMC4549059)；难过、开心怎么改走路 [Michalak 等 2009](https://scispace.com/pdf/embodiment-of-sadness-and-depression-gait-patterns-11q6y2qsvq.pdf)。
+- 站：250 个人、1810 个站姿 [Smith《The Act of Standing》](https://actaorthop.org/actao/article/download/30890/35778/84435)。
+- 转身谁先动：[LJMU 的论文](https://researchonline.ljmu.ac.uk/id/eprint/14838/3/The%20Effect%20of%20Different%20Turn%20Speeds%20on%20Whole-Body%20Coordination%20in%20Younger%20and%20Older%20Healthy%20Adults.pdf)。
+- 两个人并肩：一千多对人的距离和速度 [arXiv 1703.02672](https://arxiv.org/pdf/1703.02672)；牵手走 [Frontiers 2018](https://www.frontiersin.org/journals/physiology/articles/10.3389/fphys.2018.00179/full)；陪恋人走会慢 [PMC3806777](https://pmc.ncbi.nlm.nih.gov/articles/PMC3806777)。
 - 手指分组、手腕不要笔直：[AnimSchool](https://blog.animschool.edu/?p=1069)。
 - 走路四个关键姿势：[walk cycle](https://cgg.mff.cuni.cz/~semancik/localcopy/research/walking/walking.htm)。
 - 走路的角度：膝盖摆动时弯到 65 度、蹬离前髋往后伸 15 到 30 度，[密苏里大学的讲义](https://www.medicine.missouri.edu/sites/default/files/pm-r/2020_Normal_Gait.pdf)；重心上下约 5 厘米，[俄克拉荷马大学的讲义](https://ouhsc.edu/bserdac/dthompso/web/gait/knmatics/gait.htm)。

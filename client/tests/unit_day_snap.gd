@@ -53,13 +53,23 @@ class FakeWorld extends Node:
 		return actors.qing
 
 
+class FakePeople extends RefCounted:
+	var on: Array = []
+
+	func pictures() -> Array:
+		return on
+
+
 class FakeMain extends Node:
 	var world := FakeWorld.new()
+	var modal := Control.new()
+	var modal_who := FakePeople.new()
 	var my_role := "qing"
 	var day_card: Control = null
 
 	func _init() -> void:
 		add_child(world)
+		add_child(modal)
 
 
 func check(ok: bool, what: String) -> void:
@@ -108,11 +118,29 @@ func _initialize() -> void:
 		var at: Vector2 = main.world.stage3d.cam.unproject_position(main.world.stage3d.to3d(Vector2(x, 700))) / Vector2(1600, 900)
 		check(both.has_point(at), "TA 就在旁边：两个人都框进来")
 
+	# 两个人一起碰上的事：合影最要紧，背景虚掉，两个人一左一右
+	main.modal_who.on = [PlaceholderTexture2D.new()]
+	s.pair()
+	run.call(2.0)
+	check(s.score == 3 and not s._soft.visible, "只站着一个人的卡不照合影")
+	main.modal_who.on = [PlaceholderTexture2D.new(), PlaceholderTexture2D.new()]
+	s.pair()
+	run.call(0.4)
+	check(s.score == 3, "人还没站开，不急着照")
+	run.call(0.4)
+	check(s.score == 4 and s._soft.visible and s._two[0].visible and s._two[0].position.x < s._two[1].position.x, "一起碰上的事照合影，一左一右")
+	me.together = true
+	me.action_label = "跳皮筋"
+	run.call(2.0)
+	check(s.score == 4 and s._two[0].visible, "有了合影，后来一起做的不换它")
+	s.snap(4)
+	check(not s._soft.visible and not s._two[1].visible, "照平常的相片时把合影那一层收起来")
+
 	check(s.photo() != null, "收工的卡拿得到相片")
 	main.day_card = Control.new()
 	me.together = true
 	run.call(2.0)
-	check(s.score == 3 and s._shown, "卡开着：贴着的那张不许换")
+	check(s.score == 4 and s._shown, "卡开着：贴着的那张不许换")
 	main.day_card.free()
 	main.day_card = null
 	run.call(0.1)

@@ -464,6 +464,7 @@ func open_pair(outcome: Variant, knew: Variant = null, pose := "idle", small := 
 	if Cutin.ok():
 		m._open_modal(REVEAL_W)
 		m._stand([[m.my_role, pose], [m._other(), pose]])
+		m.snaps.pair()
 		if small > 0.0:
 			box.add_child(Resonance.new(outcome, knew, small))
 	else:

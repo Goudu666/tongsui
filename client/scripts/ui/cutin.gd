@@ -125,5 +125,12 @@ func place() -> void:
 			(_stages[str(who.role)] as Control).position = _home(who)
 
 
+## 正站着的人现在的样子，从左到右。合影（ui/day_snap.gd）拿去贴在当时那地方前头
+func pictures() -> Array:
+	var out := _people.filter(func(w: Dictionary) -> bool: return _stages.has(str(w.role)))
+	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a.get("side", -1)) < float(b.get("side", -1)))
+	return out.map(func(w: Dictionary) -> Texture2D: return _stages[str(w.role)].picture())
+
+
 func clear() -> void:
 	play([])

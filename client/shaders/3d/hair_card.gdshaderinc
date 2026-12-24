@@ -24,6 +24,7 @@ varying vec3 across;
 varying vec3 hair_t;
 varying vec3 hair_k;
 varying vec3 round_n;     // 整颗头当一个球的法线：远了用它，一束束的沟不再各自发亮发暗
+varying float hair_lock;  // 这一束的号，-0.5..0.5
 varying float hair_far; // 离远了几成：一根根的深浅、偏移都收掉，只留大块和一圈高光，不然缩小以后全是白噪点
 
 void vertex() {
@@ -41,7 +42,9 @@ void vertex() {
 		off.xz -= out_dir * inward * 0.85;
 		VERTEX += off;
 	}
-	round_n = normalize((MODELVIEW_MATRIX * vec4(VERTEX - vec3(0.0, 0.09, 0.0), 0.0)).xyz);
+	vec3 ball = VERTEX - vec3(0.0, 0.09, 0.0);
+	ball.y = max(ball.y, -0.25 * length(ball.xz)); // 垂下来的（马尾、胡子）当成竖着的柱子，不朝地
+	round_n = normalize((MODELVIEW_MATRIX * vec4(ball, 0.0)).xyz);
 	strand = normalize((MODELVIEW_MATRIX * vec4(TANGENT, 0.0)).xyz);
 	across = normalize(cross(normalize((MODELVIEW_MATRIX * vec4(NORMAL, 0.0)).xyz), strand));
 	// 太阳投影的时候整个人顺着光往后退一截，自己身上不落碎影（和身子一样）
@@ -70,9 +73,10 @@ void fragment() {
 	c = mix(c, tip, 0.65 * smoothstep(0.45, 1.0, along));
 	float away = smoothstep(0.6, 2.0, mip);
 	hair_far = away;
+	hair_lock = UV2.x - 0.5;
 	a *= 1.0 - away * step(0.95, COLOR.b);        // 飞出来的单丝，远了比一个像素还细，只会闪
 	c *= 1.0 + (UV2.x - 0.5) * mix(0.24, 0.08, away);
-	c *= 1.0 + (tx.r - 0.5) * 0.55 * fine;
+	c *= 1.0 + (tx.r - 0.5) * 0.34 * fine;
 	float deep = mix(0.72, tx.b, 0.45 + 0.55 * fine);
 	float ao = mix(COLOR.r, 0.35 + 0.65 * COLOR.r, away) * mix(0.50, 1.0, mix(deep, 0.86, away)); // 远了，束和束之间的沟别压得太黑，不然一头的细黑线
 	float bare = smoothstep(0.35, 0.85, 1.0 - COLOR.a);
@@ -83,7 +87,7 @@ void fragment() {
 	if (!FRONT_FACING) {
 		NORMAL = -NORMAL; // 背面也按朝外算，片子两面一个样
 	}
-	NORMAL = normalize(mix(NORMAL, round_n, 0.8 * away));
+	NORMAL = normalize(mix(NORMAL, round_n, away));
 	SPECULAR = 0.0;
 	ROUGHNESS = 1.0;
 	hair_t = T;
@@ -106,22 +110,24 @@ void light() {
 	SPECULAR_LIGHT += edge_glow(LIGHT_COLOR / PI, round_n, VIEW, LIGHT, ATTENUATION, back, 0.7);
 	vec3 lc = LIGHT_COLOR / PI * (1.0 - back);
 	float ndl = dot(NORMAL, LIGHT);
-	float att = ATTENUATION;
+	float att = ATTENUATION * mix(0.28, 1.0, smoothstep(0.2, 0.4, SPECULAR_AMOUNT)); // 夜里给脸补的那盏（stage3d.gd 的 fill，高光 0.2）头发只吃三成，不然黑头发照成灰的
 	if (!LIGHT_IS_DIRECTIONAL) {
 		lc = lc / max(1.0, max(lc.r, max(lc.g, lc.b))) * 0.55; // 屋里三四盏灯叠上来，黑头发会照成灰的
 	}
-	// 头发透光，明暗交界是软的；再压一层三档的，和脸上的一刀明暗合得上
-	float wrap = mix(smoothstep(-0.35, 0.95, ndl), 0.6 * smoothstep(-0.04, 0.12, ndl) + 0.4 * smoothstep(0.40, 0.60, ndl), 0.5);
+	// 三档明暗，边是收紧的：和脸上那一刀合得上。交界不照网格走，顺着一束束的号错开，切出来是一缕一缕的
+	float cutline = ndl + (hair_lock * 0.34 + (hair_k.z - 0.5) * 0.22) * (1.0 - hair_far * 0.8);
+	float wrap = 0.62 * smoothstep(-0.02, 0.10, cutline) + 0.38 * smoothstep(0.44, 0.56, cutline);
 	DIFFUSE_LIGHT += lc * wrap * att;
 	vec3 H = normalize(LIGHT + VIEW);
-	vec3 T1 = normalize(hair_t + NORMAL * (-0.10 + hair_k.x * 0.30));
+	vec3 T1 = normalize(hair_t + NORMAL * (-0.10 + hair_k.x * 0.42));
 	vec3 T2 = normalize(hair_t + NORMAL * (0.16 + hair_k.x * 0.36));
 	float s1 = strand_spec(T1, H, gloss);
-	float s2 = strand_spec(T2, H, gloss * 0.22) * (0.35 + 0.9 * hair_k.z);
-	// 天使环（angel ring）：头一道高光收成一圈有边的亮带，顺着每根丝的偏移长短不齐
-	float ring = smoothstep(0.30, 0.62, s1) * mix(1.0, 0.45, hair_far);
-	float lit = (LIGHT_IS_DIRECTIONAL ? 1.0 : 0.45) * att * smoothstep(-0.10, 0.45, ndl) * hair_k.y * hair_k.y;
+	float s2 = strand_spec(T2, H, gloss * 0.22);
+	// 天使环（angel ring）：高光只有一圈，边是利落的，上下沿顺着每根丝错开，像拿笔点出来的；不要铺一片雾
+	float ring = smoothstep(0.52, 0.60, s1) * mix(1.0, 0.55, hair_far);
+	float under = smoothstep(0.50, 0.62, s2) * (1.0 - ring);
+	float lit = (LIGHT_IS_DIRECTIONAL ? 1.0 : 0.45) * att * smoothstep(0.02, 0.16, cutline) * hair_k.y * hair_k.y;
 	// 太阳的份额是「主光减影色」，偏黄；高光映的是天，只取它有多亮
 	vec3 sky = mix(vec3(dot(lc, vec3(0.34))), lc, 0.25) * 1.5;
-	SPECULAR_LIGHT += sky * lit * (shine * (s1 * 0.25 + ring * 0.55) + glow * s2 * 0.75);
+	SPECULAR_LIGHT += sky * lit * (shine * ring * 0.62 + glow * under * 0.30);
 }

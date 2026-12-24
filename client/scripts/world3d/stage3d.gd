@@ -705,11 +705,11 @@ func _apply_time() -> void:
 		sun.light_energy *= 1.0 - 0.6 * night  # 屋里开着灯，地上的月光只留淡淡几道
 	sun.shadow_opacity = 1.0
 	env.ambient_light_color = shade
-	# 逆光的时候正脸朝着暗处，夜里站得离灯远也看不清脸：镜头这边补一点光，只照人
+	# 逆光的时候正脸朝着暗处，夜里站得离灯远也看不清脸：镜头这边补一点光，只照人（FIG_LAYER）。夜里脸得是画面里最亮的那一块，不能比身后的墙还暗
 	var behind := clampf(dir.z * 1.4, 0.0, 1.0) * (1.0 - night)
 	fill.visible = behind + night > 0.01
-	fill.light_color = key.lerp(Color("#ffd9c4"), 0.5).lerp(Color("#c3c8ee"), night)
-	fill.light_energy = 0.42 * behind + 0.26 * night
+	fill.light_color = key.lerp(Color("#ffd9c4"), 0.5).lerp(Color(1.0, 0.86, 0.74), night)
+	fill.light_energy = 0.42 * behind + 0.42 * night
 	var edge: Array = moment.get("rim", Look.rim(dir, key, minute, night, overcast))
 	rim.visible = true
 	rim.look_at_from_position(Vector3.ZERO, edge[0], Vector3.UP)
@@ -902,6 +902,7 @@ func _sync_actors(delta: float) -> void:
 		m.duo_t = q.duo_t
 		_duet(q, m, near, delta)
 		_abreast_now(q, m, near, delta)
+		_faces.tick(delta, q, m, near, _duet_name != "")
 	_sync_ball()
 	_sync_umbrella(delta)
 
@@ -929,6 +930,8 @@ func _abreast_now(q: Node3D, m: Node3D, near: bool, delta: float) -> void:
 ## 两个人站着没事、挨得近：等几秒，凑一块儿演一出（duo3d.gd），演完歇一阵再来。先走到合适的远近再开演；谁动一下就散。
 ## 只在自己这台上演着看，不走服务器
 const Duo := preload("res://scripts/world3d/duo3d.gd")
+const Regard := preload("res://scripts/world3d/regard3d.gd")
+var _faces := Regard.new()      ## 两个人的脸怎么互相接
 var _duet_name := ""
 var _duet_t := 0.0
 var _duet_wait := 3.5
@@ -1288,15 +1291,15 @@ const FOLK_WORK := {
 }
 ## 每种身段：岁数、身高（米）、上衣几种颜色、下装几种颜色。青和梅只留给两位主角，街坊一律收着
 const FOLK_LOOK := {
-	"man": ["middle", 1.70, ["#5A6478", "#6B5A4C", "#4E5B55", "#746C5E", "#4A4657"], ["#3B3C46", "#4A4440", "#34405A"]],
-	"worker": ["middle", 1.70, ["#3F5876", "#4F5B4A", "#5B5F69"], ["#38465C", "#3D4438", "#3B3C46"]],
-	"uncle": ["old", 1.66, ["#EFE9DC", "#D8D3C6"], ["#4F5B52", "#46506A", "#6B5A4C"]],
-	"woman": ["young", 1.60, ["#B9A78C", "#8C9AA8", "#C7B7B0", "#94876F", "#7E7390"], ["#4A4356", "#3B3C46", "#5A4A44"]],
-	"aunt": ["middle", 1.58, ["#7C6A84", "#6E7F8E", "#8E6E5E", "#6C7A66"], ["#3E3B48", "#3A3A3E"]],
-	"granny": ["old", 1.50, ["#5E4C5E", "#5A5648", "#46505E"], ["#34323C", "#3A3630"]],
-	"grandpa": ["old", 1.60, ["#75684F", "#5B6470", "#5E5550"], ["#3C3D46", "#43403C"]],
-	"boy": ["childhood", 1.15, ["#C9A15A", "#7F93A6", "#A9805E"], ["#4B5666", "#5A5248"]],
-	"girl": ["childhood", 1.12, ["#D8CDB6", "#B7A3B0", "#C9A15A"], ["#6E7F8E", "#7A6A5E"]],
+	"man": ["middle", 1.70, ["#52688A", "#7C604B", "#4C6A58", "#8E7850", "#5A4A76"], ["#56504E", "#4A4440", "#34405A"]],
+	"worker": ["middle", 1.70, ["#587A9E", "#56704A", "#6A6E7C"], ["#3A4A66", "#3D4A38", "#3B3C46"]],
+	"uncle": ["old", 1.66, ["#7E8468", "#6A7C92", "#93785A"], ["#5C7452", "#4A5C86", "#86603E"]],
+	"woman": ["young", 1.60, ["#E2C480", "#8CA8C8", "#E0B0A0", "#A89A58", "#9A86B8"], ["#4C4A74", "#3B3C46", "#6A4A40"]],
+	"aunt": ["middle", 1.58, ["#9371A0", "#6B8AA8", "#B07C5C", "#74905A"], ["#3E3B48", "#3A3A3E"]],
+	"granny": ["old", 1.50, ["#6F4F70", "#6E6438", "#44587A"], ["#34323C", "#3A3630"]],
+	"grandpa": ["old", 1.60, ["#A98255", "#5E7488", "#786252"], ["#494A5A", "#43403C"]],
+	"boy": ["childhood", 1.15, ["#EDBB67", "#74A0C4", "#C07A4A"], ["#4C6A92", "#6A5A48"]],
+	"girl": ["childhood", 1.12, ["#F3E9D2", "#D8B0C4", "#EDBB67"], ["#6E91B8", "#8A6A5A"]],
 }
 ## 屋里热，一年到头穿背心短裤的
 const VEST_ALL_YEAR := ["bath_uncle"]
@@ -1317,11 +1320,11 @@ func _folk_look(n: Variant, walker := "") -> Dictionary:
 	var kin: Dictionary = n.look if "look" in n else {}
 	if not kin.is_empty():
 		kind = str(kin.kind)
-	if kind == "uncle" and season != "summer" and id not in VEST_ALL_YEAR:
-		kind = "grandpa"  # 岁数对得上；原来那副身子是背心加短裤，别的季节穿出来就是大冬天光膀子
 	var row: Array = FOLK_LOOK[kind]
 	var top := Color(str(row[2][rng.randi() % row[2].size()]))
 	var wear := "autumn" if season == "winter" and not kin.is_empty() else clothes_season()  # 家里人在自己家，不穿大衣
+	if id in VEST_ALL_YEAR:
+		wear = "summer"
 	var thin := wear == "summer" and Figure.outfit("folk_" + kind, wear) != "folk_" + kind
 	if thin:
 		top = top.lerp(Color("#F4EEE1"), 0.62)  # 夏天的薄衣裳洗得发白，还认得出是谁爱穿的那个颜色

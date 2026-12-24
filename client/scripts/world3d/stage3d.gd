@@ -1077,6 +1077,7 @@ func _sync_actors(delta: float) -> void:
 			f.rotation.y = float(part.get("turn", 0.0))
 			f.visible = not part.get("gone", false)
 			f.calm = part.get("calm", false)
+			f.chat = move_toward(f.chat, 1.0 if part.get("chat", false) else 0.0, delta * 3.0)
 		f.resting = _rests(r, a, f, delta, lp == "" and not posed and part.is_empty())
 		if f.resting:
 			lp = "gaze"
@@ -1144,6 +1145,7 @@ func _sync_actors(delta: float) -> void:
 		for r: String in figures:
 			figures[r].calm = false
 			figures[r].posed = false
+			figures[r].chat = 0.0
 	_was_cast = not cast.is_empty()
 	_sync_ball()
 	_sync_umbrella(delta)
@@ -1283,7 +1285,7 @@ func _duet(q: Node3D, m: Node3D, near: bool, delta: float) -> void:
 	if not pose.is_empty():
 		_hold_duet(q, m, near, delta)
 		return
-	var free := near and absf(q.position.y - m.position.y) < 0.1
+	var free := near and cast.is_empty() and absf(q.position.y - m.position.y) < 0.1     # 演着重场戏，两个人别自己闹起来
 	for f: Node3D in [q, m]:
 		free = free and f.visible and f.loop == "" and f.emote == "" and not f.asleep and not f.umbrella and f.umbrella_side == 0
 	for r: String in ["qing", "mei"]:

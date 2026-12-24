@@ -31,12 +31,14 @@ const TABLE := {
 	# 双人中近景：两个人说话
 	"two": {"head": 138, "mm": 50.0, "yaw": -14.0, "pitch": 1.5, "put": [0.0, 0.26], "who": "pair", "push": 0.012, "blur": 0.35},
 	"two_far": {"head": 122, "mm": 50.0, "yaw": 16.0, "pitch": 2.0, "put": [0.0, 0.22], "who": "pair", "push": 0.010, "blur": 0.30},
-	"tight": {"head": 225, "mm": 85.0, "yaw": -8.0, "pitch": 1.0, "put": [0.0, 0.14], "who": "pair", "push": 0.010, "blur": 0.45},
+	"tight": {"head": 225, "mm": 85.0, "yaw": -8.0, "pitch": 1.0, "put": [0.0, 0.14], "who": "pair", "push": 0.010, "blur": 0.55},
 	# 近景、特写：一张脸，看的那边多留一点空（视线空间）
-	"close": {"head": 240, "mm": 75.0, "face": true, "pitch": 1.0, "put": [0.24, 0.16], "who": "one", "push": 0.014, "blur": 0.55},
-	"face": {"head": 340, "mm": 85.0, "face": true, "pitch": 0.5, "put": [0.20, 0.06], "who": "one", "push": 0.010, "blur": 0.60},
+	"close": {"head": 240, "mm": 75.0, "face": true, "pitch": 1.0, "put": [0.24, 0.16], "who": "one", "push": 0.014, "blur": 0.68},
+	# 念信、摊开手绢：人往边上靠，空着的大半边摆纸。两个人都在的，写信的那个先让出画面（director3d.gd 的 _aside）
+	"read": {"head": 230, "mm": 75.0, "face": true, "pitch": 1.0, "put": [0.46, 0.14], "who": "one", "push": 0.010, "blur": 0.68},
+	"face": {"head": 340, "mm": 85.0, "face": true, "pitch": 0.5, "put": [0.20, 0.06], "who": "one", "push": 0.010, "blur": 0.75},
 	# 过肩：从一个人的肩膀后头看另一个人
-	"over": {"head": 225, "mm": 50.0, "over": true, "put": [0.30, 0.14], "who": "one", "push": 0.008, "blur": 0.50},
+	"over": {"head": 225, "mm": 50.0, "over": true, "put": [0.30, 0.14], "who": "one", "push": 0.008, "blur": 0.60},
 	# 手：小指头勾上、盒子递过去
 	"hands": {"span": 0.62, "mm": 85.0, "yaw": -10.0, "pitch": 9.0, "put": [0.0, 0.0], "who": "hands", "push": 0.02, "blur": 0.55},
 	# 空出来的那一半：人站在一边，另一边留给不在的那个

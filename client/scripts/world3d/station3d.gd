@@ -44,7 +44,7 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 	var green := part("train_green")
 	_era_nodes.append([green, 0, 2])
 	# 车厢牌：硬座在这头，卧铺在那头（跟着绿皮车一起换掉）
-	for p in [[22.2, "硬 座 车"], [33.4, "卧 铺 车"]]:
+	for p in [[21.5, "硬 座 车"], [33.4, "卧 铺 车"]]:
 		_label(p[1], Vector3(p[0], 2.2, TRAIN_Z + 1.3), 0.0056, Color("#2b2a33")).reparent(green, false)
 	_begin()
 	_white_train()
@@ -311,7 +311,7 @@ func _green_train() -> void:
 	_coach(29.0, 37.6, true)
 	for x in [26.1, 28.8]:
 		b(x - 0.2, x + 0.2, 0.0, 2.3, TRAIN_Z - 1.1, TRAIN_Z + 0.9, Color("#26282a"))
-	for p in [[22.2], [33.4]]:
+	for p in [[21.5], [33.4]]:
 		b(p[0] - 0.55, p[0] + 0.55, 2.06, 2.34, TRAIN_Z + 1.25, TRAIN_Z + 1.28, Color("#f6f1e2"))
 
 

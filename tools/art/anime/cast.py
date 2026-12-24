@@ -55,9 +55,9 @@ def pen(c, thick=1, lash=1, brow=1, wing=True, tips=True, calm=0):
 STAGES = {
     "childhood": dict(
         mei=dict(tall=1.12, heads=5.1, skin="#FDE6DA", blush=.95, lip="#E08A84", rest=dict(mouthSmileLeft=.34, mouthSmileRight=.34),
-                 face=dict(cheek=1.09, jaw=1.13, chin_side=1.13, chin=1.12, long=-8.0, eye_w=1.06, eye_h=1.10, eye_low=1.12, iris=1.10, tilt=4, eye_y=-2, nose_y=2.5, nose_z=-3.5, mouth_y=2.5, mouth_w=.86, ear=.55, brow_y=0), mole=(52, -19)),
+                 face=dict(cheek=1.09, jaw=1.13, chin_side=1.13, chin=1.12, long=-8.0, eye_w=1.06, eye_h=1.10, eye_low=1.12, iris=1.10, tilt=4, eye_y=-2, nose_y=2.5, nose_z=-3.5, mouth_y=2.5, mouth_w=.86, ear=.55, brow_y=0, contour=.5), mole=(52, -19)),
         qing=dict(tall=1.14, heads=5.1, skin="#FAE1D0", blush=.80, lip="#D98E80", rest=dict(mouthSmileLeft=.40, mouthSmileRight=.20),
-                  face=dict(cheek=1.08, jaw=1.12, chin_side=1.12, chin=1.10, long=-11, eye_w=1.04, eye_h=1.20, eye_low=1.12, iris=1.08, tilt=1, eye_y=-3, nose_y=3.5, nose_z=-6, mouth_y=5, mouth_w=.62, ear=.55, brow_y=1)),
+                  face=dict(cheek=1.08, jaw=1.12, chin_side=1.12, chin=1.10, long=-11, eye_w=1.04, eye_h=1.20, eye_low=1.12, iris=1.08, tilt=1, eye_y=-3, nose_y=3.5, nose_z=-6, mouth_y=5, mouth_w=.62, ear=.55, brow_y=1, contour=.5)),
         pen=dict(thick=.86, lash=.7, brow=.72, wing=False, tips=False), him=dict(wing=None, thick=.72, lash=0, brow=.62), calm=(38, 74)),
     "teen": dict(
         mei=dict(tall=1.52, heads=6.5, blush=.80, lip="#E07C78", face=dict(cheek=1.03, jaw=1.0, chin_side=.95, chin=.94, long=-2.0, eye_w=1.07, eye_h=1.02, eye_low=1.02, iris=1.0, nose_z=-2.0, mouth_w=.95)),
@@ -66,15 +66,15 @@ STAGES = {
     "middle": dict(
         mei=dict(tall=1.64, heads=7.35, skin="#F3D6C5", lip="#C8625F", blush=.35, lines=dict(laugh=.30, laugh_long=.62, bag=.26), rest=dict(mouthSmileLeft=.22, mouthSmileRight=.22),
                  face=dict(cheek=.985, jaw=.965, chin_side=.95, chin=.96, long=4.5, eye_w=.99, eye_h=.70, eye_low=.78, iris=.80, tilt=4, nose_z=0, nose_y=-1.5, mouth_y=0, mouth_w=1.10, brow_y=.5)),
-        qing=dict(tall=1.74, heads=7.35, skin="#E9C6AF", shade="#BC7B69", blush=.0, lip="#B77468", rest=dict(mouthSmileLeft=.34, mouthSmileRight=.22), lines=dict(laugh=.42, laugh_long=.72, bag=.36, frown=.28),
-                  face=dict(cheek=.99, jaw=1.03, chin_side=1.06, chin=1.10, long=7.0, eye_w=.96, eye_h=.60, eye_low=.70, iris=.74, tilt=1, nose_z=0, nose_y=0, mouth_y=1, mouth_w=.80, brow_y=0)),
-        pen=dict(thick=.86, lash=.65, brow=1.05, wing=False), him=dict(wing=None, thick=.80, lash=0, brow=1.18), calm=(34, 60)),
+        qing=dict(tall=1.74, heads=7.35, skin="#E9C6AF", shade="#BC7B69", blush=.0, lip="#B77468", rest=dict(mouthSmileLeft=.52, mouthSmileRight=.38), lines=dict(laugh=.26, laugh_long=.50, bag=.18, frown=0),
+                  face=dict(cheek=.99, jaw=1.03, chin_side=1.06, chin=1.10, long=7.0, eye_w=.98, eye_h=.72, eye_low=.80, iris=.82, tilt=3, nose_z=0, nose_y=0, mouth_y=1, mouth_w=.80, brow_y=1)),
+        pen=dict(thick=.86, lash=.65, brow=1.05, wing=False), him=dict(wing=None, thick=.80, lash=0, brow=1.10), calm=(34, 54)),
     "old": dict(
-        mei=dict(tall=1.55, heads=6.9, skin="#EACBB8", shade="#BE8273", lip="#B9706A", blush=.45, hair="#8E8683", brow="#8F827E", lines=dict(laugh=.62, laugh_long=1.0, bag=.50, crow=.50, fore=.32, jowl=.30), rest=dict(mouthSmileLeft=.30, mouthSmileRight=.30),
+        mei=dict(tall=1.55, heads=6.9, nape=5, skin="#EACBB8", shade="#BE8273", lip="#B9706A", blush=.45, hair="#8E8683", brow="#8F827E", lines=dict(laugh=.62, laugh_long=1.0, bag=.50, crow=.50, fore=.32, jowl=.30), rest=dict(mouthSmileLeft=.30, mouthSmileRight=.30),
                  face=dict(cheek=1.0, jaw=1.03, chin_side=1.0, chin=.98, long=1.5, eye_w=.97, eye_h=.62, eye_low=.72, iris=.78, tilt=-1, droop=2.2, nose_z=.5, nose_y=-3, mouth_y=-.5, mouth_w=1.06, brow_y=.5, ear=.70)),
-        qing=dict(tall=1.64, heads=6.95, skin="#E0B99F", shade="#AE705F", blush=.10, lip="#A9695F", hair="#9A9796", brow="#8B8784", rest=dict(mouthSmileLeft=.40, mouthSmileRight=.32), lines=dict(laugh=.70, laugh_long=1.0, bag=.58, crow=.52, fore=.45, jowl=.36, frown=.34),
-                  face=dict(cheek=.98, jaw=1.06, chin_side=1.09, chin=1.12, long=6.5, eye_w=.94, eye_h=.50, eye_low=.62, iris=.68, tilt=-2, droop=2.4, nose_z=.5, nose_y=-1, mouth_y=.5, mouth_w=.80, brow_y=-1, ear=.66)),
-        pen=dict(thick=.66, lash=.0, brow=1.0, wing=False, tips=False), him=dict(wing=None, thick=.62, brow=1.15), calm=(40, 56)),
+        qing=dict(tall=1.64, heads=6.95, skin="#E0B99F", shade="#AE705F", blush=.10, lip="#A9695F", hair="#9A9796", brow="#8B8784", rest=dict(mouthSmileLeft=.72, mouthSmileRight=.64, eyeHappyLeft=.22, eyeHappyRight=.22), lines=dict(laugh=.46, laugh_long=.80, bag=.34, crow=.60, fore=.24, jowl=.14, frown=0),
+                  face=dict(cheek=.98, jaw=1.06, chin_side=1.09, chin=1.12, long=6.5, eye_w=.96, eye_h=.62, eye_low=.74, iris=.76, tilt=0, droop=1.6, nose_z=.5, nose_y=-1, mouth_y=.5, mouth_w=.80, brow_y=2, ear=.66)),
+        pen=dict(thick=.66, lash=.0, brow=1.0, wing=False, tips=False), him=dict(wing=None, thick=.62, brow=1.0), calm=(40, 66)),
 }
 for _s, _a in STAGES.items():
     for _w in "mei", "qing":

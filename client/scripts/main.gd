@@ -1166,6 +1166,7 @@ func _on_net_failed(text: String) -> void:
 		_set_status(text)
 	else:
 		_toast(text)
+		cards.on_refused()
 
 
 var _partner_online: Variant = null

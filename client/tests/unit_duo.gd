@@ -266,8 +266,8 @@ func _bike() -> void:
 			"s": [0, 0, 0, 0], "foot": -1, "off": false, "brake": false, "up": 20, "down": 26, "crash": false, "yell": {"qing": false, "mei": false}}
 		f.merge(more, true)
 		return {"full": f}
-	var pe := {"eventId": "s3_bridge", "kind": "mirror", "roles": ["qing", "mei"], "choices": {}, "shadow": [], "duo": {"scene": "bike", "alone": false, "lead": "qing", "over": null}}
-	main.cards.on_event_started({"event": pe})
+	var pe := {"eventId": "s3_bridge_villa", "kind": "mirror", "roles": ["qing", "mei"], "choices": {}, "shadow": [], "duo": {"scene": "bike", "alone": false, "lead": "qing", "over": null}}
+	main.cards.on_event_started({"event": pe, "locks": {"qing": {"taxi": "这条路不是给你留的"}, "mei": {}}})
 	await process_frame
 	var st = main.duo.stage
 	check(st is Bike and st.head == "骑车过桥", "摆出来的是「骑车过桥」，开场那张纸写自己的")
@@ -330,7 +330,9 @@ func _bike() -> void:
 	await process_frame
 	await process_frame
 	check(not main.duo.is_open() and main.modal_card.visible, "台子收了，接着是原来那几个选项")
-	check(not main.modal_card.find_children("*", "Button", true, false).is_empty(), "选项摆出来了")
+	var opts: Array = main.modal_card.find_children("*", "Button", true, false).map(func(b): return str(b.text))
+	check(not opts.is_empty(), "选项摆出来了")
+	check(not opts.any(func(x): return x.contains("小出租")), "不是给我家留的那条，演完戏也不许摆成能点的：%s" % [opts])
 	main._close_modal()
 
 

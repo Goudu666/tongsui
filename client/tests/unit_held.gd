@@ -122,6 +122,23 @@ func _run() -> void:
 	main._on_world_state({"event": null, "actors": {}})
 	main._close_modal()
 
+	# ---- 选了一项，服务器没认：选项摆回来，不留在「你选了……」等一辈子 ----
+	main.cards.on_event_started(started(mirror, ["qing", "mei"]))
+	press(str(mirror.options[0].text))
+	check(texts().contains("你选了"), "选了：\n" + texts())
+	main._on_world_state({"event": {"eventId": mirror.id, "kind": "mirror", "roles": ["qing", "mei"], "chosen": {"qing": false, "mei": true}}, "actors": {}})
+	main._on_net_failed("这条路现在走不了")
+	await create_timer(1.3).timeout
+	check(not texts().contains("你选了") and texts().contains(str(mirror.title)), "没认：选项摆回来了\n" + texts())
+	# 认了的（那句「不行」说的是别的事）不动
+	press(str(mirror.options[0].text))
+	main._on_world_state({"event": {"eventId": mirror.id, "kind": "mirror", "roles": ["qing", "mei"], "chosen": {"qing": true, "mei": false}}, "actors": {}})
+	main._on_net_failed("走近一点")
+	await create_timer(1.3).timeout
+	check(texts().contains("你选了"), "认了的不重摆")
+	main._on_world_state({"event": null, "actors": {}})
+	main._close_modal()
+
 	# ---- 压着的是关口：关了结果卡照样弹选路卡 ----
 	main._on_log_entries({"entries": [after]})
 	main.cards.on_event_started(started(gate, ["qing", "mei"]))

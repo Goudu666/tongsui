@@ -184,7 +184,8 @@
 | `T-CNT-12` | 两头都疼的：课桌上的名字（老师问谁起的头）、后天的票（TA 家老人让救护车拉走）、喊错的那一声（八十岁打盹醒来喊了声妈），各自后来的账 | `[CLAUDE]` | `content/events/holds.yaml`, `content/{drama,duet,secrets}.yaml`, `content/after/*.yaml` | `T-CNT-11` | `DONE` | 写法在 `docs/DRAMA.md` 第六节。协议、存档没动 |
 | `T-CNT-14` | 推开的那一下：主线里 52 个选项选了会伤人（原来一个也没有），两块屏幕上都看得见是谁做了什么；同一间病房多一条「托人换个单间」；课桌当中那道线、没寄的那封信老了说起来 | `[CLAUDE]` | `content/{story,drama}.yaml`, `server/test/drama.test.mjs`, `docs/DRAMA.md` | `T-CNT-12` | `DONE` | 写法在 `docs/DRAMA.md` 第七节。协议、存档没动 |
 | `T-CNT-15` | 小事里推开的那一下：柜台、弹簧门、剩菜、末班车、两张化验单等 14 件，各多一样省事、有面子、把人撇下的；没给看的化验单走了以后翻出来 | `[CLAUDE]` | `content/events/{meet,old}.yaml`, `content/events/places/*.yaml`, `content/{drama,story}.yaml` | `T-CNT-14` | `DONE` | 写法在 `docs/DRAMA.md` 第七节。协议、存档没动 |
-| `T-CNT-16` | 关口上的话：中考、高考、退休、孩子的四道关，年轻时候说的那句，孩子过关和退休第二天又说起来；补上 40 来条两个人选完以后空着的结果，构建时查 | `[CLAUDE]` | `content/drama.yaml`, `content/events/{kid_gates,milestones,career}.yaml` 等, `server/src/drama.ts`, `tools/build-content.mjs`, `docs/DRAMA.md` | `T-CNT-15` | `REVIEW` | 写法在 `docs/DRAMA.md` 第八节。协议、存档没动 |
+| `T-CNT-16` | 关口上的话：中考、高考、退休、孩子的四道关，年轻时候说的那句，孩子过关和退休第二天又说起来；补上 40 来条两个人选完以后空着的结果，构建时查 | `[CLAUDE]` | `content/drama.yaml`, `content/events/{kid_gates,milestones,career}.yaml` 等, `server/src/drama.ts`, `tools/build-content.mjs`, `docs/DRAMA.md` | `T-CNT-15` | `DONE` | 写法在 `docs/DRAMA.md` 第八节。协议、存档没动 |
+| `T-CNT-17` | 关口几场的分镜（退休第二天站回五岁买早点的机位）；一整天没说上话、亲近淡下去的那天，收工页两边各说一句是怎么错过的 | `[CLAUDE]` | `client/scripts/world3d/cine_plan.gd`, `client/scripts/ui/day_card.gd`, `content/drama.yaml`, `server/src/{missed,growth,sim}.ts`, `tools/shots/drama_dump.mjs` | `T-CNT-16` | `REVIEW` | 写法在 `docs/DRAMA.md` 第九节。协议、存档、数值没动 |
 | `T-CNT-10` | 五种出身各想要一样、怕一样，和别人成家的那位爱人是个人；隔着两个人的秘密，走完了一起看 | `[CLAUDE]` | `content/events/{wants,mate}.yaml`, `content/after/{wants,mate}.yaml`, `content/secrets.yaml`, `server/src/{arc,secret}.ts`, `client/scripts/ui/secret_card.gd`, `docs/WANTS.md` | 无 | `DONE` | 引擎先合（#233），内容跟着；不动协议和存档版本 |
 
 ---

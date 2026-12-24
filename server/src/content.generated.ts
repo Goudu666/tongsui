@@ -76746,9 +76746,6 @@ var CONTENT_EVENTS_3: Content["events"] = [
    "flags": [
     "p_apart",
     "born_villa"
-   ],
-   "notFlags": [
-    "fam_cut"
    ]
   },
   "title": "关了门以后",
@@ -76867,9 +76864,6 @@ var CONTENT_EVENTS_3: Content["events"] = [
    "flags": [
     "p_apart",
     "born_villa"
-   ],
-   "notFlags": [
-    "fam_cut"
    ]
   },
   "title": "一柜子糖",
@@ -76988,9 +76982,6 @@ var CONTENT_EVENTS_3: Content["events"] = [
    "flags": [
     "p_apart",
     "born_villa"
-   ],
-   "notFlags": [
-    "fam_cut"
    ]
   },
   "title": "一人一辆",
@@ -77110,9 +77101,6 @@ var CONTENT_EVENTS_3: Content["events"] = [
    "flags": [
     "p_apart",
     "born_villa"
-   ],
-   "notFlags": [
-    "fam_cut"
    ]
   },
   "title": "花园里的电影",
@@ -77222,9 +77210,6 @@ var CONTENT_EVENTS_3: Content["events"] = [
    "flags": [
     "p_apart",
     "born_villa"
-   ],
-   "notFlags": [
-    "fam_cut"
    ]
   },
   "title": "搬到草地上的琴",
@@ -77314,6 +77299,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
    "flags": []
   },
   "treat": true,
+  "textTa": "TA 说在屋里弹没意思，家里就把三角钢琴搬到了草地上。六个人抬了一下午，琴腿下头垫着四块地毯。",
   "catches": []
  },
  {
@@ -77334,9 +77320,6 @@ var CONTENT_EVENTS_3: Content["events"] = [
    "flags": [
     "p_apart",
     "born_villa"
-   ],
-   "notFlags": [
-    "fam_cut"
    ]
   },
   "title": "一脸盆游戏币",
@@ -77447,9 +77430,6 @@ var CONTENT_EVENTS_3: Content["events"] = [
    "flags": [
     "p_apart",
     "born_villa"
-   ],
-   "notFlags": [
-    "fam_cut"
    ]
   },
   "title": "新车钥匙",
@@ -77561,9 +77541,6 @@ var CONTENT_EVENTS_3: Content["events"] = [
    "flags": [
     "p_apart",
     "born_villa"
-   ],
-   "notFlags": [
-    "fam_cut"
    ]
   },
   "title": "就两位客人",
@@ -77675,9 +77652,6 @@ var CONTENT_EVENTS_3: Content["events"] = [
    "flags": [
     "p_apart",
     "born_villa"
-   ],
-   "notFlags": [
-    "fam_cut"
    ]
   },
   "title": "一船烟火",
@@ -77770,6 +77744,226 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "catches": []
  },
  {
+  "id": "rj_vl_trunk",
+  "kind": "mirror",
+  "stage": "young",
+  "seasons": [],
+  "weight": 1,
+  "where": "market",
+  "when": [
+   1080,
+   1320
+  ],
+  "hint": null,
+  "requires": {
+   "minAge": 18,
+   "maxAge": 29,
+   "flags": [
+    "p_apart",
+    "born_villa"
+   ]
+  },
+  "title": "八个保温桶",
+  "text": "天黑了，楼底下停着一辆河畔里开来的车。后备箱一掀，八个保温桶码得整整齐齐，汤还烫嘴。",
+  "options": [
+   {
+    "id": "eat",
+    "text": "就着后备箱吃",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 12,
+      "hunger": 30
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "call",
+    "text": "把一层楼的人都叫下来",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mood": 12,
+      "charm": 0.3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "drive",
+    "text": "端着碗上车，去看夜景",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 13
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "eat": {
+    "text": "四个钟头的路，鱼一块没碎。你俩蹲在车后头，八个桶全见了底。",
+    "memory": "鱼一块没碎",
+    "bond": {
+     "sync": 2,
+     "close": 4
+    },
+    "flags": []
+   },
+   "call": {
+    "text": "下来了二十多个人，有拿碗的，有拿脸盆的。最后一勺汤，给了看大门的。",
+    "memory": "拿脸盆的",
+    "bond": {
+     "sync": 2,
+     "close": 3
+    },
+    "flags": []
+   },
+   "drive": {
+    "text": "车开得慢，碗里的汤一滴没洒。这座城的灯，头一回是两个人一块儿看的。",
+    "memory": "一滴没洒",
+    "bond": {
+     "sync": 3,
+     "close": 3
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "一个说趁热吃，一个说先转过来，看看瘦了没有。看完了，汤正好不烫嘴。",
+   "bond": {
+    "close": 2
+   },
+   "flags": []
+  },
+  "treat": true,
+  "catches": []
+ },
+ {
+  "id": "rj_vl_lamps",
+  "kind": "mirror",
+  "stage": "young",
+  "seasons": [],
+  "weight": 1,
+  "where": "bay_steps",
+  "when": [
+   1080,
+   1320
+  ],
+  "hint": null,
+  "requires": {
+   "minAge": 20,
+   "maxAge": 29,
+   "flags": [
+    "p_apart",
+    "born_villa"
+   ]
+  },
+  "title": "三百盏",
+  "text": "河湾的石阶上码着三百盏纸灯。扎灯的说今天不卖给别人：「有人全要了，叫你们俩放着玩。」",
+  "options": [
+   {
+    "id": "all",
+    "text": "一口气全点上",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 13,
+      "energy": -3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "write",
+    "text": "一盏写一个字",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 12
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "share",
+    "text": "见人就送一盏",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 12,
+      "charm": 0.3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "all": {
+    "text": "点到第一百盏，蜡烛换了四根。河湾亮得能看清对岸的门牌号。",
+    "memory": "对岸的门牌号",
+    "bond": {
+     "sync": 2,
+     "close": 3
+    },
+    "flags": []
+   },
+   "write": {
+    "text": "写到一百多盏没字可写了，开始画王八。漂得最远的那一盏，就是王八。",
+    "memory": "漂得最远的王八",
+    "bond": {
+     "sync": 3,
+     "close": 4
+    },
+    "flags": []
+   },
+   "share": {
+    "text": "石阶上站满了人，数一二三，一块儿松手。河面上找不着一块黑的地方。",
+    "memory": "一块儿松手",
+    "bond": {
+     "sync": 2,
+     "close": 4
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "一个在上头点，一个在下头放，点的比放的快。石阶上的灯排起了队。",
+   "bond": {
+    "close": 2
+   },
+   "flags": []
+  },
+  "treat": true,
+  "catches": []
+ },
+ {
   "id": "rj_vl_boat",
   "kind": "mirror",
   "stage": "middle",
@@ -77787,10 +77981,6 @@ var CONTENT_EVENTS_3: Content["events"] = [
    "flags": [
     "p_apart",
     "born_villa"
-   ],
-   "notFlags": [
-    "fam_cut",
-    "fam_fallen"
    ]
   },
   "title": "一条船",
@@ -77900,10 +78090,6 @@ var CONTENT_EVENTS_3: Content["events"] = [
    "flags": [
     "p_apart",
     "born_villa"
-   ],
-   "notFlags": [
-    "fam_cut",
-    "fam_fallen"
    ]
   },
   "title": "十六桌",
@@ -77994,6 +78180,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
    "flags": []
   },
   "treat": true,
+  "textTa": "河畔里摆了十六桌，饭店的大师傅在街心支灶。就因为 TA 说了句「想跟大伙儿吃顿饭」。",
   "catches": []
  },
  {
@@ -78014,10 +78201,6 @@ var CONTENT_EVENTS_3: Content["events"] = [
    "flags": [
     "p_apart",
     "born_villa"
-   ],
-   "notFlags": [
-    "fam_cut",
-    "fam_fallen"
    ]
   },
   "title": "大楼关了门",
@@ -78108,6 +78291,902 @@ var CONTENT_EVENTS_3: Content["events"] = [
    "flags": []
   },
   "treat": true,
+  "catches": []
+ },
+ {
+  "id": "rj_vl_water",
+  "kind": "mirror",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 1,
+  "where": "alley",
+  "when": [
+   960,
+   1230
+  ],
+  "hint": null,
+  "requires": {
+   "minAge": 31,
+   "maxAge": 58,
+   "flags": [
+    "p_apart",
+    "born_villa"
+   ]
+  },
+  "title": "三十个师傅",
+  "text": "老楼的水停了三天，TA 跑了五趟没人管。你打了一个电话，来了六辆车，三十个师傅。",
+  "options": [
+   {
+    "id": "tap",
+    "text": "挨家去开水龙头",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mood": 12
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "noodle",
+    "text": "支口锅，给师傅们下面",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 12,
+      "charm": 0.3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "shovel",
+    "text": "挽起袖子一块儿挖",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 13,
+      "energy": -4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "tap": {
+    "text": "开到第四家，水哗的一下来了。楼上楼下都在喊，有人端着盆唱起来了。",
+    "memory": "端着盆唱",
+    "bond": {
+     "sync": 2,
+     "close": 3
+    },
+    "flags": []
+   },
+   "noodle": {
+    "text": "三十碗面，用的是刚来的头一锅水。师傅们蹲了一溜，都说这楼的水甜。",
+    "memory": "头一锅水",
+    "bond": {
+     "sync": 2,
+     "close": 4
+    },
+    "flags": []
+   },
+   "shovel": {
+    "text": "他们挖一头，你俩挖一头。水通的那一下，两个人从头湿到脚。",
+    "memory": "从头湿到脚",
+    "bond": {
+     "sync": 3,
+     "close": 3
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "一个在井口递扳手，一个在楼顶上喊来没来。喊到第六遍，底下喊回来：「来了！」",
+   "bond": {
+    "close": 2
+   },
+   "flags": []
+  },
+  "treat": true,
+  "textTa": "老楼的水停了三天，你跑了五趟没人管。TA 打了一个电话，来了六辆车，三十个师傅。",
+  "catches": []
+ },
+ {
+  "id": "rj_vl_train",
+  "kind": "mirror",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 1,
+  "where": "platform",
+  "when": [
+   1080,
+   1320
+  ],
+  "hint": null,
+  "requires": {
+   "minAge": 32,
+   "maxAge": 58,
+   "flags": [
+    "p_apart",
+    "born_villa"
+   ]
+  },
+  "title": "加开的一列",
+  "text": "末班车开走了，TA 有急事要赶路。你打了一个电话，站上又挂出一列，十二节，就坐两个人。",
+  "options": [
+   {
+    "id": "walk",
+    "text": "从头一节坐到末一节",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 12
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "cab",
+    "text": "去车头，拉一下汽笛",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 13
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "dark",
+    "text": "把灯都关了，看窗外",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": 11,
+      "energy": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "walk": {
+    "text": "一节坐一会儿，坐到末一节天就亮了。急的那件事，赶上了。",
+    "memory": "坐到末一节",
+    "bond": {
+     "sync": 2,
+     "close": 4
+    },
+    "flags": []
+   },
+   "cab": {
+    "text": "汽笛拉了三下，沿路的狗全叫了。急的那件事，早到了一个钟头。",
+    "memory": "拉了三下汽笛",
+    "bond": {
+     "sync": 2,
+     "close": 3
+    },
+    "flags": []
+   },
+   "dark": {
+    "text": "灯一关，外头的麦地反倒亮了，月亮跟着车跑。急的那件事，睡一觉就到。",
+    "memory": "跟着车跑的月亮",
+    "bond": {
+     "sync": 3,
+     "close": 3
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "一个在头一节，一个在末一节。列车员来回传话，传了两站地。",
+   "bond": {
+    "close": 2
+   },
+   "flags": []
+  },
+  "treat": true,
+  "textTa": "末班车开走了，你有急事要赶路。TA 打了一个电话，站上又挂出一列，十二节，就坐两个人。",
+  "catches": []
+ },
+ {
+  "id": "rj_vl_carpet",
+  "kind": "mirror",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 1,
+  "where": "hotel_door",
+  "when": [
+   1080,
+   1290
+  ],
+  "hint": null,
+  "requires": {
+   "minAge": 30,
+   "maxAge": 55,
+   "flags": [
+    "p_apart",
+    "born_villa"
+   ],
+   "either": {
+    "flags": [
+     "fam_poor"
+    ],
+    "notFlags": [
+     "born_villa"
+    ]
+   }
+  },
+  "title": "红毯铺到马路边",
+  "text": "TA 在这门口让人拦过，嫌衣裳旧。第二天你带 TA 来，红毯铺到了马路边，全体站成两排。",
+  "options": [
+   {
+    "id": "same",
+    "text": "还穿昨天那身，进去",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 14
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "slow",
+    "text": "慢慢走，走到头再走一遍",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 13
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "crowd",
+    "text": "把看热闹的都叫上来走",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 12,
+      "charm": 0.4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "same": {
+    "text": "看门的把腰弯到了底。你俩坐了正当中那一桌，要了两碗阳春面。",
+    "memory": "正当中那一桌",
+    "bond": {
+     "sync": 3,
+     "close": 3
+    },
+    "flags": []
+   },
+   "slow": {
+    "text": "从马路边到前厅，一百零八步。第二遍走得慢，走出了一百二十步。",
+    "memory": "一百二十步",
+    "bond": {
+     "sync": 2,
+     "close": 4
+    },
+    "flags": []
+   },
+   "crowd": {
+    "text": "卖报的，蹬三轮的，刚放学的，排着队上来走。经理鼓掌鼓得手都红了。",
+    "memory": "排着队走红毯",
+    "bond": {
+     "sync": 2,
+     "close": 3
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "一个大步往里走，一个在后头鞋带开了。两排人站得笔直，等着把鞋带系好。",
+   "bond": {
+    "close": 2
+   },
+   "flags": []
+  },
+  "treat": true,
+  "textTa": "你在这门口让人拦过，嫌衣裳旧。第二天 TA 带你来，红毯铺到了马路边，全体站成两排。",
+  "catches": []
+ },
+ {
+  "id": "rj_vl_toy",
+  "kind": "mirror",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 1,
+  "where": "store_front",
+  "when": [
+   1020,
+   1260
+  ],
+  "hint": null,
+  "requires": {
+   "minAge": 33,
+   "maxAge": 58,
+   "flags": [
+    "p_apart",
+    "born_villa"
+   ],
+   "either": {
+    "notFlags": [
+     "born_villa"
+    ]
+   }
+  },
+  "title": "铁皮火车头",
+  "text": "TA 小时候在这橱窗跟前站过一下午，看一个铁皮火车头。你托人找了三年，找着了。",
+  "options": [
+   {
+    "id": "wind",
+    "text": "拧上弦，放地上跑",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 13
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "back",
+    "text": "摆回橱窗里，再看一下午",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 12
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "pocket",
+    "text": "揣进怀里就走",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": 12
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "wind": {
+    "text": "弦还紧着。火车头绕了一圈，撞在两双皮鞋当中，轱辘还在转。",
+    "memory": "两双皮鞋当中",
+    "bond": {
+     "sync": 2,
+     "close": 4
+    },
+    "flags": []
+   },
+   "back": {
+    "text": "两个大人贴着玻璃站着，按出两个鼻子印。售货员问了三回，要不要拿出来。",
+    "memory": "两个鼻子印",
+    "bond": {
+     "sync": 3,
+     "close": 4
+    },
+    "flags": []
+   },
+   "pocket": {
+    "text": "揣了一路，硌得慌，谁问都说没什么。走到桥上，两个人一块儿笑了。",
+    "memory": "揣了一路",
+    "bond": {
+     "sync": 2,
+     "close": 4
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "一个说得摆着，一个说得玩。火车头搁在窗台上，一人拧了半圈弦。",
+   "bond": {
+    "close": 2
+   },
+   "flags": []
+  },
+  "treat": true,
+  "textTa": "你小时候在这橱窗跟前站过一下午，看一个铁皮火车头。TA 托人找了三年，找着了。",
+  "catches": []
+ },
+ {
+  "id": "rj_vl_wall",
+  "kind": "mirror",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 1,
+  "where": "wall_high",
+  "when": [
+   1080,
+   1230
+  ],
+  "hint": null,
+  "requires": {
+   "minAge": 32,
+   "maxAge": 56,
+   "flags": [
+    "p_apart",
+    "born_villa"
+   ]
+  },
+  "title": "说走就走",
+  "text": "中午说了一句想看长城的落日。傍晚，两家老小都站在上头了，太阳还有一竿子高。",
+  "options": [
+   {
+    "id": "top",
+    "text": "比谁先到顶",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 13,
+      "body": 0.2
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "shout",
+    "text": "冲着山喊名字",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 13
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "sit",
+    "text": "挨着坐下，看它落",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 12
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "top": {
+    "text": "跑到一半，两个人扶着墙喘。后头的老人背着手，从旁边走过去了。",
+    "memory": "背着手的老人",
+    "bond": {
+     "sync": 2,
+     "close": 3
+    },
+    "flags": []
+   },
+   "shout": {
+    "text": "喊一声，山回一声。你的名字和 TA 的名字，在山那头碰到了一块儿。",
+    "memory": "碰到一块儿的名字",
+    "bond": {
+     "sync": 3,
+     "close": 4
+    },
+    "flags": []
+   },
+   "sit": {
+    "text": "太阳落下去用了十一分钟。瓜子递了一圈，又递回来，还剩半包。",
+    "memory": "十一分钟",
+    "bond": {
+     "sync": 2,
+     "close": 4
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "一个在这座敌楼，一个在那座敌楼。隔着一道山梁挥胳膊，看不清是谁，也挥。",
+   "bond": {
+    "close": 2
+   },
+   "flags": []
+  },
+  "treat": true,
+  "catches": []
+ },
+ {
+  "id": "rj_vl_fire",
+  "kind": "mirror",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 1,
+  "where": "snow_yard",
+  "when": [
+   1080,
+   1320
+  ],
+  "hint": null,
+  "requires": {
+   "minAge": 34,
+   "maxAge": 57,
+   "flags": [
+    "p_apart",
+    "born_villa"
+   ]
+  },
+  "title": "没听过的村子",
+  "text": "收音机里念到一个没听过的村子。车掉了个头，天黑的时候，你俩坐在那村的火堆边上。",
+  "options": [
+   {
+    "id": "potato",
+    "text": "往火里埋几个土豆",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 12,
+      "hunger": 20
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "stars",
+    "text": "躺在柴火垛上数星星",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": 12,
+      "energy": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "dance",
+    "text": "跟着老乡围着火转圈",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 13
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "potato": {
+    "text": "土豆扒出来，皮是黑的，心是沙的。两张嘴都黑了一圈，谁也没告诉谁。",
+    "memory": "黑了一圈的嘴",
+    "bond": {
+     "sync": 2,
+     "close": 4
+    },
+    "flags": []
+   },
+   "stars": {
+    "text": "数到四百多颗，有一个睡着了。另一个替两个人往下数，数到了七百。",
+    "memory": "替两个人数",
+    "bond": {
+     "sync": 3,
+     "close": 4
+    },
+    "flags": []
+   },
+   "dance": {
+    "text": "转了二十圈，分不清哪边是来的路。老乡往火里又添了三根木头。",
+    "memory": "二十圈",
+    "bond": {
+     "sync": 2,
+     "close": 3
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "一个烤前胸，一个烤后背。过一会儿互相看一眼，一块儿翻个面。",
+   "bond": {
+    "close": 2
+   },
+   "flags": []
+  },
+  "treat": true,
+  "catches": []
+ },
+ {
+  "id": "rj_vl_sea",
+  "kind": "mirror",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 1,
+  "where": "sand",
+  "when": [
+   900,
+   1260
+  ],
+  "hint": null,
+  "requires": {
+   "minAge": 30,
+   "maxAge": 57,
+   "flags": [
+    "p_apart",
+    "born_villa"
+   ],
+   "either": {
+    "notFlags": [
+     "saw_sea"
+    ]
+   }
+  },
+  "title": "还没见过海",
+  "text": "饭桌上说漏了嘴：这么大了，还没见过海。碗还没收，车就开了，停下来脚底下全是沙子。",
+  "options": [
+   {
+    "id": "run",
+    "text": "鞋一扔，跑进去",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 14,
+      "energy": -3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "taste",
+    "text": "尝一口，是不是咸的",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 13
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "shell",
+    "text": "捡贝壳，捡满一兜",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 12
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "run": {
+    "text": "水凉得两个人一块儿叫出来。跑进去，又跑出来，裤腿湿到了膝盖上头。",
+    "memory": "一块儿叫出来",
+    "bond": {
+     "sync": 2,
+     "close": 4
+    },
+    "flags": []
+   },
+   "taste": {
+    "text": "一人尝了一口，咸的。又尝了一口，还是咸的。笑得鞋让浪卷走了一只。",
+    "memory": "卷走的一只鞋",
+    "bond": {
+     "sync": 2,
+     "close": 4
+    },
+    "flags": []
+   },
+   "shell": {
+    "text": "捡了一兜，挑来挑去，最后一人留了一个，合上，是同一个的两半。",
+    "memory": "同一个的两半",
+    "bond": {
+     "sync": 3,
+     "close": 4
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "一个往水里走，一个在岸上提着两双鞋。浪来了，提鞋的那个也湿了。",
+   "bond": {
+    "close": 2
+   },
+   "flags": []
+  },
+  "treat": true,
+  "catches": []
+ },
+ {
+  "id": "rj_vl_driver",
+  "kind": "mirror",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 1,
+  "where": "alley",
+  "when": [
+   960,
+   1260
+  ],
+  "hint": null,
+  "requires": {
+   "minAge": 31,
+   "maxAge": 58,
+   "flags": [
+    "p_apart",
+    "born_villa",
+    "fam_cut"
+   ]
+  },
+  "title": "今天歇班",
+  "text": "巷口停着小时候那辆黑车。老司机说今天他歇班，车是借的：「跟从前一样，先送谁？」",
+  "options": [
+   {
+    "id": "route",
+    "text": "照从前的路走一遍",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 12
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "swap",
+    "text": "请他坐后头，咱们开",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 12
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "stop",
+    "text": "停在河边，三个人坐会儿",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 12
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "route": {
+    "text": "小学，电影院，桥头，一站没落。他还记得，谁在哪一站睡着过。",
+    "memory": "一站没落",
+    "bond": {
+     "sync": 2,
+     "close": 4
+    },
+    "flags": []
+   },
+   "swap": {
+    "text": "他在后座坐得笔直，两只手没处放。过了第二个路口，他说：「稳。」",
+    "memory": "后座上的老司机",
+    "bond": {
+     "sync": 3,
+     "close": 3
+    },
+    "flags": []
+   },
+   "stop": {
+    "text": "他从兜里摸出两块糖，玻璃纸的，捂化了。谁也没说破，一人一块吃了。",
+    "memory": "捂化了的糖",
+    "bond": {
+     "sync": 2,
+     "close": 4
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "一个说送到门口就行，一个说再坐一会儿。他把车开得比走路还慢。",
+   "bond": {
+    "close": 2
+   },
+   "flags": []
+  },
+  "treat": true,
+  "treatFree": true,
   "catches": []
  },
  {
@@ -78216,6 +79295,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
    "flags": []
   },
   "treat": true,
+  "treatFree": true,
   "catches": []
  },
  {
@@ -78235,10 +79315,6 @@ var CONTENT_EVENTS_3: Content["events"] = [
    "flags": [
     "p_apart",
     "born_villa"
-   ],
-   "notFlags": [
-    "fam_cut",
-    "fam_fallen"
    ]
   },
   "title": "花园里的小火车",
@@ -84246,7 +85322,9 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "resonance": null,
   "dissonance": null,
   "catches": []
- },
+ }
+];
+var CONTENT_EVENTS_4: Content["events"] = [
  {
   "id": "t_roof_fireworks",
   "kind": "mirror",
@@ -85188,9 +86266,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
    "flags": []
   },
   "catches": []
- }
-];
-var CONTENT_EVENTS_4: Content["events"] = [
+ },
  {
   "id": "t_ball_game",
   "kind": "solo",
@@ -110899,7 +111975,9 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "resonance": null,
   "dissonance": null,
   "catches": []
- },
+ }
+];
+var CONTENT_EVENTS_5: Content["events"] = [
  {
   "id": "pl_rt_leak",
   "kind": "solo",
@@ -111682,9 +112760,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
    "flags": []
   },
   "catches": []
- }
-];
-var CONTENT_EVENTS_5: Content["events"] = [
+ },
  {
   "id": "pl_rv_runner",
   "kind": "solo",
@@ -115578,7 +116654,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "d0210653add6",
+ "version": "1296f031cb18",
  "drama": {
   "recall": {
    "letter": {

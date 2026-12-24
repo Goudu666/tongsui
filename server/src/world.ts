@@ -345,9 +345,11 @@ function worldStartDay(s: LifeState, c: Content) {
   if (persons.qing.alive && persons.mei.alive) {
     var both = persons.qing.flags.concat(persons.mei.flags);
     // requires.either 按各人自己的标记判（outside.ts）：三档人家的「夏天」，两个人里有一个是那一档的就行
-    var meetBoth = function (e: LifeEvent): boolean { return birthEventHere(s, c, e, ROLES) && lifeEligible(e, t, both, seen, together) && outsideEither(e, [persons.qing.flags, persons.mei.flags]) && reach(e, "qing") && reach(e, "mei"); };
+    var suits = function (e: LifeEvent): boolean { return birthEventHere(s, c, e, ROLES) && lifeEligible(e, t, both, seen, together) && outsideEither(e, [persons.qing.flags, persons.mei.flags]); };
+    var open = function (e: LifeEvent): boolean { return reach(e, "qing") && reach(e, "mei"); };
+    var meetBoth = function (e: LifeEvent): boolean { return suits(e) && open(e); };
     // 家里安排的（treat.ts）：和下面抽的那件各走各的。自己过关口的那天不排；孩子的关口是早上的事，傍晚照样来
-    var treat = msDue ? null : treatToday(s, c, t, seen, meetBoth);
+    var treat = msDue ? null : treatToday(s, c, t, seen, suits, open);
     if (treat) fate.treat = treat;
     var mirrors = c.events.filter(function (e) { return e.kind === "mirror" && !e.duo && !e.treat && meetBoth(e); });
     // 运气好的两个人，命运准备的事也多一点
@@ -1673,6 +1675,7 @@ function worldPlay(s: LifeState, c: Content, dtSec: number, out: WorldTick): Wor
     return out;
   }
   w.slot += 1;
+  treatHome(s, c); // 接出来的人，车送回去（treat.ts）
   return out;
 }
 
@@ -1915,6 +1918,7 @@ function worldSettle(s: LifeState, c: Content, pe: PendingEvent): LogEntry {
   if (s.log.length > li0) s.log[li0] = entry;
   w.done.push(pe.eventId);
   w.event = null;
+  if (w.slot >= SLOTS.length - 1) treatHome(s, c); // 末一段才过完的，当场送回去（treat.ts）
   outsideAfterEvent(s, c, pe); // 选了出门的（goto）、跟着对门去的（tagAlong）：送到那张图上（outside.ts）
   sealedAfterEvent(s, c, pe); // 埋了盒子、夹了纸条：摆出纸来写；挖出来了：拆（sealed.ts）
   storyAfter(s, c, pe.eventId); // 过完一件主线，同一天后面的段还能接着排下一件

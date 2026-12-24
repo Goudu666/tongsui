@@ -1153,6 +1153,7 @@ function lifeEndDay(s: LifeState, c: Content): LogEntry[] {
     wishSync(s, c, out); // 六十岁那天早上：心里还搁着几桩事（wish.ts）
     worldStartDay(s, c);
   }
+  keepSync(s, c, prevAge); // 一章过完，摆几天出来各留一天（keep.ts）
   return out;
 }
 

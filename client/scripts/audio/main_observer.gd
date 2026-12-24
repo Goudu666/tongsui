@@ -31,7 +31,7 @@ const WEATHER_READS := ["kind"]
 ## 监听的联机信号（scripts/net/lifeline_client.gd）
 const SIGNALS := ["snapshot", "world_state", "event_started", "log_entries", "presence", "failed"]
 ## 页面名（main._page_id）→ 配乐的场景。没列出来的页面都算 title
-const PAGE_SCENE := {"roll": "roll", "scroll": "ending", "ending": "ending"}
+const PAGE_SCENE := {"roll": "roll", "scroll": "ending", "keeps": "ending", "ending": "ending"}
 ## 按钮的音效种类。优先读按钮的 meta "sfx"（tap / back / shake / birth / option / none）；
 ## 没有 meta 的按下面这几个字认，认不出来就是普通的 tap
 const TEXT_KINDS := [["重新投胎", "shake"], ["出生吧", "birth"], ["返回", "back"], ["回大厅", "back"]]

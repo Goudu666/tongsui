@@ -51,8 +51,9 @@ static func pages_of(life: Dictionary, content: Dictionary) -> Array:
 		var intro := str(c.get("intro", ""))
 		var head := {"head": "第%s章" % NUM[i], "title": title, "intro": intro,
 			"ages": "%d 岁起" % int(ages[0]) if int(ages[1]) > 120 else "%d 到 %d 岁" % [int(ages[0]), int(ages[1])]}
-		if not mine.is_empty():
-			out.append(head.merged({"photos": mine.map(func(p: Dictionary) -> Dictionary: return {"tex": DayAlbum.texture(life, p), "cap": str(p.get("label", ""))})}))
+		for k in range(0, mine.size(), 3):
+			out.append(head.merged({"photos": mine.slice(k, k + 3).map(func(p: Dictionary) -> Dictionary:
+				return {"tex": DayAlbum.texture(life, p), "cap": str(p.get("label", "")) + (" · 我留的" if DayAlbum.held.get(int(p.turn), false) else "")})}))
 		for k in range(0, snaps.size(), 3):
 			out.append(head.merged({"intro": "自己按的快门。", "photos": snaps.slice(k, k + 3).map(func(p: Dictionary) -> Dictionary: return {"tex": SnapAlbum.texture(p), "cap": str(p.get("label", "")), "snap": p})}))
 	return out

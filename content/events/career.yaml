@@ -200,6 +200,15 @@
       tags: [patient]
       effects: { self: { mood: 3 } }
   resonance:
+    to_desk:
+      text: 夜大一个班，隔着三排。考上那年，两个人在机关的楼梯上碰见了，一个上，一个下。
+      bond: { sync: 2 }
+    to_trade:
+      text: 辞职那天，两个人在街口碰上了，手里都拎着单位的脸盆。往后得自己吆喝了。
+      bond: { sync: 2 }
+    to_craft:
+      text: 二十好几了，又当学徒。两个人的手上，同一个地方磨出了泡。
+      bond: { sync: 2 }
     up_desk:
       text: 那年两个人都往上走了一步。晚上在楼道里碰见，谁也没提，各自多买了一瓶汽水。
       memory: 多买的汽水
@@ -405,6 +414,9 @@
       tags: [gentle]
       effects: { self: { mood: 4 } }
   resonance:
+    poach:
+      text: 两个人同一个月换了东家。头一天上班，都走到老单位门口了，才想起来往回拐。
+      bond: { sync: 2 }
     top_desk:
       text: 两个人都挑上了大梁。饭桌上的话越来越少，电话铃一响，两家一起抬头。
       memory: 一起抬头

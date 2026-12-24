@@ -72,6 +72,9 @@
       tags: [solitude]
       effects: { self: { mood: -5 } }
   resonance:
+    leave:
+      text: 绕出去十几步，两个人又一块儿折回来。暖气片后头空了，猫已经让车铺抱走了。
+      bond: { sync: 2, close: 1 }
     hide:
       text: 纸箱塞进暖气片后头，你俩轮流从家里揣馒头下来。猫叫「暖暖」。
       memory: 暖暖
@@ -275,6 +278,9 @@
       tags: [solitude]
       effects: { self: { mood: 3 } }
   resonance:
+    watch:
+      text: 两个人仰着脖子看到天黑。别人的风筝收了线，脖子一时低不下来。
+      bond: { sync: 2, close: 1 }
     buy:
       text: 沙燕飞得比铁桥还高的时候，线在两个人手里攥着，谁也不肯先撒手。
       memory: 两个人的线
@@ -356,6 +362,9 @@
       tags: [solitude]
       effects: { self: { mood: -3 } }
   resonance:
+    skip:
+      text: 都说家里不让养。爷爷把箱盖合上，留了一道缝。两个人上楼，谁也没走快。
+      bond: { sync: 2, close: 1 }
     raise:
       text: 你们给它起名叫「小灰」。一个管喂小米，一个管换水，鸽子笼的钥匙一人一把。
       memory: 两把钥匙
@@ -395,6 +404,9 @@
       tags: [solitude]
       effects: { self: { mood: -5 } }
   resonance:
+    away:
+      text: 两扇门一前一后关上了。车在楼下响了一声，两扇窗户又一前一后开了条缝。
+      bond: { sync: 2, close: 1 }
     hook:
       text: 「拉钩上吊，一百年不许变。」说好了，长大了也住对门。谁变谁是小狗。
       memory: 一百年不许变
@@ -435,6 +447,9 @@
       tags: [responsible]
       effects: { self: { mind: 1 }, other: { mood: -5 } }
   resonance:
+    tell:
+      text: 两个人一路喊着跑回去。大人赶到，水里的早跑光了，就剩你们俩站在岸上挨说。
+      bond: { sync: 2, close: 1 }
     jump:
       text: 刚扑腾了两下，岸上就有人喊「谁家孩子！」你们湿着裤衩一路往家跑，鞋还在河边。
       memory: 落在河边的鞋
@@ -620,6 +635,9 @@
       tags: [solitude]
       effects: { self: { mood: -5 } }
   resonance:
+    nothing:
+      text: 放学铃响了，谁也没说话。第二天那张桌子空着，你俩一上午没往那边看。
+      bond: { sync: 2, close: 1 }
     gift:
       text: 你们一人塞给他一张画片。小胖说南方没人拍这个，攥在手里不撒开。
       memory: 去南方的画片
@@ -692,6 +710,9 @@
       tags: [solitude]
       effects: { self: { mood: -10 }, flags: [rx_r5_xiaohui_lost] }
   resonance:
+    shut:
+      text: 笼门关上，过了一会儿，又让谁拨开了。第二天问起来，两个人都说不是自己。
+      bond: { sync: 2, close: 1 }
     wait:
       text: 天黑透了，你们冻得直跺脚。远处忽然响了一声鸽哨，很轻，很远，不知道是不是它。
       memory: 远处的鸽哨

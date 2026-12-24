@@ -124,6 +124,45 @@ function live(seed, met, content = C, hook = () => {}) {
   console.log("✓ 重场戏：各看各的，谁知道什么就说什么");
 }
 
+// ---------- 2 之三. 关口上的话：自己当年说的，孩子过关、自己退休的时候又说起来 ----------
+{
+  const s = lifeAt(48);
+  did(s, "s2_road", "hand", "race");
+  did(s, "s1_breakfast", "line", "half");
+  // 走同一条路的（joins）算一样，和结果卡一个口径：都上重点，就没有「那我六点也醒」
+  assert.ok(!has(after(s, "m_senior", "far", "nod").qing, "六点也醒"), "都过桥，不说这一句");
+  assert.deepEqual(after(s, "m_senior", "paid", "near").mei, [`${NAMES.qing}说：「七点打铃，六点就得过桥。」`, "你说：「那我六点也醒。」"], "一个过桥，一个不用");
+  did(s, "m_senior", "far", "near");
+  const gk = after(s, "m_gaokao", "away", "work");
+  assert.ok(has(gk.qing, "你说：「一天一夜。坐着坐着就到了。」") && has(gk.mei, `${NAMES.qing}说：「一天一夜。坐着坐着就到了。」`), "十八岁说的，两边都听见");
+  assert.ok(has(gk.mei, "你问：「那边有煎饼果子吗？」"), "留下的那个问的");
+  did(s, "m_gaokao", "away", "work");
+
+  const before = (id, roles) => J(Object.fromEntries(Object.entries(G("dramaBefore")(s, C, { eventId: id, kind: "milestone", roles, choices: {}, shadow: [] }) || {}).map(([r, l]) => [r, l.map((x) => x.t)])));
+  // 没成一家的：各家孩子各家的关，不提 TA
+  const alone = before("mk_gaokao", ["mei"]).mei;
+  assert.deepEqual(alone, ["孩子问：「你那年填的哪儿？」", "你说：「垫桌子腿了。」", "孩子弯腰往桌子底下看了一眼。桌子早换过两张了。"]);
+  for (const r of ROLES) s.persons[r].flags.push("p_married");
+  const kid = before("mk_gaokao", ROLES);
+  assert.ok(has(kid.qing, `${NAMES.mei}说：「垫桌子腿了。」`) && has(kid.qing, "桌子早换过两张了"), "两口子：两个人都照实答");
+  const go = after(s, "mk_gaokao", "away", "away");
+  assert.deepEqual([go.qing, go.mei], [["孩子说：「坐着坐着就到了。」", "那年这话是你说的。"], ["孩子说：「坐着坐着就到了。」", `那年这话是${NAMES.qing}说的。`]]);
+  assert.ok(!has(after(s, "mk_gaokao", "away", "uni").qing, "孩子说"), "两个人说的不是一个地方，孩子自己写，不替他说");
+  assert.ok(has(after(s, "mk_senior", "key", "key").mei, "这话你十五岁那年说过"), "孩子中考，六点又说一回");
+  assert.ok(has(after(s, "mk_school", "near", "key").mei, "一巴掌拍上了铁栏杆"), "孩子头一天上学，走的是爹妈那年的样子");
+
+  // 退休第二天早上：在一处的碰得上，一个在外地的不说
+  const out = after(s, "m_retire", "rest", "mentor");
+  assert.ok(has(out.mei, "你说：「六点就醒。上学那会儿落下的。」") && has(out.qing, `${NAMES.mei}把一套掰成两半`), out.qing.join("\n"));
+  s.persons.qing.flags.push("p_estranged");
+  assert.deepEqual(after(s, "m_retire", "rest", "rest").qing, [`第二天早上六点，早点铺排着队。${NAMES.mei}也在，隔着三个人。`], "断了来往的，就这一句");
+  s.persons.qing.flags.push("p_reunited");
+  assert.ok(has(after(s, "m_retire", "rest", "rest").qing, "谁也没提当中那些年。"), "和好了的");
+  s.persons.mei.alive = false;
+  assert.equal(after(s, "m_retire", "rest", null).qing, undefined, "TA 不在了，不说两个人");
+  console.log("✓ 重场戏：年轻时候说的，孩子过关、自己退休的时候又说起来");
+}
+
 // ---------- 3. 内容里的每一句：两个人把每种选法都走一遍，都说得出来，没有空洞，长短合适 ----------
 {
   const said = new Set();
@@ -131,7 +170,7 @@ function live(seed, met, content = C, hook = () => {}) {
   const opts = (id) => (G("lifeFindEvent")(C, id) || { options: [] }).options.map((o) => o.id);
   // 从前的事：同一件里挑两样（两个人各一样），i 往前走，几件事的搭配错开着轮
   const past = (name) => D.recall[name].from.flatMap((id) => opts(id).map((o, k, l) => [id, o, l[(k + 1) % l.length]]));
-  const PAST = [past("told"), past("note"), past("note_dim"), past("eve"), past("stay"), past("line"), past("unsent"), past("slip")];
+  const PAST = [past("told"), past("note"), past("note_dim"), past("eve"), past("stay"), past("line"), past("unsent"), past("slip"), past("gate"), past("six_far"), past("form"), past("bf")];
   const boxes = past("box_in");
   const quiet = [];
   for (const id of Object.keys(D.list)) {
@@ -148,6 +187,8 @@ function live(seed, met, content = C, hook = () => {}) {
       // 只有一个人知道的那几句：标记这回在这边，下回在那边
       const known = [...new Set((D.list[id].before || []).concat(D.list[id].after || []).flatMap((x) => (x.meHas || []).concat(x.taHas || [])))];
       known.forEach((f, k) => s.persons[ROLES[(i + k) % 2]].flags.push(f));
+      // 成了家的才说的那几句（孩子的关口）：一半的时候成了家
+      if (i % 4 > 1 && id.startsWith("mk_")) for (const r of ROLES) s.persons[r].flags.push("p_married");
       const pre = G("dramaBefore")(s, C, { eventId: id, kind: ev.kind, roles, choices: {}, shadow: [] });
       mark(pre);
       lines += pre ? 1 : 0;

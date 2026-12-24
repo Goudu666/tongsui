@@ -102,7 +102,7 @@ func on_world(data: Dictionary) -> void:
 		_wait = LEAD
 	_due = due
 	if m.world != null:
-		m.world.led = auto()
+		m.world.led = auto() or m.walk.following()
 	tag.visible = not _view.is_empty() and (due or _view.get("id") != null)
 	if tag.visible:
 		_place()
@@ -144,7 +144,7 @@ func take() -> void:
 		return
 	_mine_until = Time.get_ticks_msec() + 900
 	if m.world != null:
-		m.world.led = false
+		m.world.led = m.walk.following()
 
 
 func give_back() -> void:

@@ -22,7 +22,7 @@ const script = fileURLToPath(new URL("./playthrough.mjs", import.meta.url));
 export const KINDS = {
   gate: ["关口选路", "think"], event: ["事情里选一样", "think"], pick: ["定心思、挑习惯", "think"], do: ["挑一件事做", "think"], pass: ["这一段歇着", "think"],
   again: ["同一件事再按一回", "chore"], duty: ["去上学、上班", "chore"], sleep: ["睡觉", "chore"], quick: ["吃饭", "chore"],
-  mine: ["把这一段要回来", "think"], join: ["岔口上过去找 TA", "think"],
+  mine: ["把这一段要回来", "think"], join: ["岔口上过去找 TA", "think"], hold: ["牵上 TA、松手", "think"],
   walk: ["推着人走一截", "chore"], exit: ["出门、换图", "chore"], close: ["合上结果卡", "chore"], day: ["翻过收工页", "chore"],
 };
 

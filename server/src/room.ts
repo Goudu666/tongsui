@@ -111,6 +111,7 @@ var matchJoin: nkruntime.MatchJoinFunction<LifelineMatch> = function (ctx, logge
     delete state.lastMoveTick[role];
     delete state.leftAt[role];
     if (state.pen) delete state.pen[role];
+    if (state.walk) { state.walk.pair = null; delete state.walk.ready[role]; }
     if (state.autos) delete state.autos[role]; // 新进门的：照着过的从头来，那张没关的卡也不算数了
     // 影子正替他做事的话，停下来把身体还给他
     if (state.record.life) worldReclaim(state.record.life, role);
@@ -333,8 +334,10 @@ function roomFocus(dispatcher: nkruntime.MatchDispatcher, state: LifelineMatch, 
   }
 }
 
-/** 照着过的人走这么久（秒）还没走到门口，就剪掉；剪到地方，离要去的点位还有这么远（像素，走三秒） */
-var AUTO_LEG = 3;
+/** 照着过的人走这么久（秒）还没走到门口，就剪掉；剪到地方，离要去的点位还有这么远（像素，走三秒）。一个人赶路的短一截，两个人牵着的长一截 */
+var AUTO_LEG = 1;
+var AUTO_LEG_TWO = 5;
+var AUTO_ENTER_ONE = 300;
 /** 照着过的一段少长这么多：人自己过得去，可自己上手的那一段总要更值（不然谁还插手） */
 var AUTO_KEEN = 0.9;
 var AUTO_ENTER = 1000;
@@ -343,30 +346,19 @@ var AUTO_ENTER = 1000;
  * 省略（电影里的剪接）：照着过的人出了门，中间路过的几张图不一张一张走给人看，直接到要去的那一张。
  * 规矩一条不省：每个出口照样过 worldExit（锁着的过不去、坐车过桥照样花这一段的时间）。想看路上的，自己走
  */
-function roomCut(state: LifelineMatch, role: Role, pal: PalState): void {
-  var life = state.record.life!, a = life.world!.actors[role], plan = pal.plan;
-  var to = plan && (plan.spot ? plan.spot.at : plan.walkTo);
-  if (!a || !to) return;
-  for (var n = 0; n < 16; n++) {
-    var rt = palRoute(life, CONTENT, role, a.x, a.y, to[0], to[1]);
-    if (!rt) return;
-    if (!rt.exit) {
-      if (Math.abs(a.x - rt.x) > AUTO_ENTER) a.x = rt.x + (a.x > rt.x ? AUTO_ENTER : -AUTO_ENTER);
-      return;
-    }
-    a.x = rt.x;
-    if (worldExit(life, CONTENT, role, rt.exit.id)) return;
-  }
+function roomCut(state: LifelineMatch, role: Role, pal: PalState, enter: number): void {
+  var plan = pal.plan, to = plan && (plan.spot ? plan.spot.at : plan.walkTo);
+  if (to) walkTravel(state, role, to, enter);
 }
 
 /** 告诉替人走路的那个（或者电脑）：对门人在不在；TA 是不是正来叫我去做一件事（照着过的去找人 seek，电脑来约 invite） */
 function roomMate(state: LifelineMatch, role: Role): PalMate {
   var you = lifeOther(role), auto = roomAutoOn(state, you);
-  var them = auto ? state.autos![you]!.pal : state.pals ? state.pals[you] : null;
+  var them = auto ? roomAutoOf(state, you).pal : state.pals ? state.pals[you] : null;
   var plan = them && them.plan;
   var call = plan && plan.act && (auto ? plan.why === "seek" : plan.why === "invite") ? plan.act.id : null;
   var pe = state.record.life!.world ? state.record.life!.world!.event : null;
-  return { here: !!state.presences[you] || state.record.solo === you, call: call, look: !!pe && !!state.looks && state.looks[you] === pe.eventId };
+  return { here: !!state.presences[you] || state.record.solo === you, call: call, look: !!pe && !!state.looks && state.looks[you] === pe.eventId, hand: !!state.walk && !!state.walk.pair };
 }
 
 /** 照着过的两个人里，这会儿正有一个去找另一个：n 换了才是新的一回，by 是谁去的，act 是叫 TA 做什么 */
@@ -384,7 +376,7 @@ function roomAuto(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: nk
   var life = state.record.life!;
   if (!roomAutoOn(state, role)) return;
   var a = roomAutoOf(state, role), w = life.world!;
-  if (a.hold || w.event) return;
+  if (a.hold || w.event || walkHeld(state, role)) return;
   // 两个人定的是同一样，对门又真的坐在那儿（照着过的、或者电脑）：等 TA 先挑，好凑成搭伴
   a.pal.pact = focusPact(life) && (roomAutoOn(state, lifeOther(role)) || state.record.solo === lifeOther(role));
   a.pal.mate = roomMate(state, role);
@@ -397,14 +389,16 @@ function roomAuto(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: nk
   }
   for (var i = 0; i < ops.length; i++) {
     if (ops[i].op === OP.EXIT) {
-      if (!worldExit(life, CONTENT, role, ops[i].body.exit)) roomCut(state, role, a.pal);
+      if (!worldExit(life, CONTENT, role, ops[i].body.exit)) roomCut(state, role, a.pal, state.walk && state.walk.pair ? AUTO_ENTER : AUTO_ENTER_ONE);
       a.legs = 0;
     } else if (ops[i].op === OP.MOVE) {
-      worldMove(life, CONTENT, role, ops[i].body.x, ops[i].body.y, 1 / TICK_RATE);
-      if (++a.legs % (AUTO_LEG * TICK_RATE)) continue;
-      // 门口还远着：剪过去。就在这张图里的，一路走给人看
+      var with2 = !!(state.walk && state.walk.pair), me0 = life.world!.actors[role]!, mx = ops[i].body.x;
+      if (with2 && lifeAgeAt(life.turn) >= WALK_OLD_AGE) mx = me0.x + Math.max(-WALK_OLD_SPEED / TICK_RATE, Math.min(WALK_OLD_SPEED / TICK_RATE, mx - me0.x)); // 老了搀着，慢下来
+      worldMove(life, CONTENT, role, mx, ops[i].body.y, 1 / TICK_RATE);
+      if (++a.legs % ((with2 ? AUTO_LEG_TWO : AUTO_LEG) * TICK_RATE)) continue;
+      // 门口还远着：剪过去。两个人牵着的，在这张图里一路走给人看；一个人赶路没什么可看，走出几步就到跟前
       var plan = a.pal.plan, to = plan && (plan.spot ? plan.spot.at : plan.walkTo);
-      if (to && to[1] !== life.world!.actors[role]!.y) roomCut(state, role, a.pal);
+      if (to && (!with2 || to[1] !== me0.y)) roomCut(state, role, a.pal, with2 ? AUTO_ENTER : AUTO_ENTER_ONE);
     }
     else roomHandle(nk, logger, dispatcher, state, role, ops[i].op, ops[i].body, null);
     if (ops[i].op !== OP.MOVE) a.legs = 0;
@@ -476,6 +470,7 @@ function roomHandle(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: 
       }
     }
   } else if (op === OP.MOVE) {
+    if (walkHeld(state, role)) return; // 被牵着走：路上的旧包
     var seq = Number(body.seq) || 0;
     var lastSeq = state.moveSeq[role] || 0;
     if (seq > 0 && seq <= lastSeq) return; // 乱序或重复的旧包
@@ -490,6 +485,7 @@ function roomHandle(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: 
     if (res.error) sendError(dispatcher, sender, res.error);
     if (res.together) broadcastLog(dispatcher, state, [res.together]);
     if (res.logs && res.logs.length) broadcastLog(dispatcher, state, res.logs); // 攒钱买回来的东西（home.ts）
+    if (!res.error) walkAct(nk, logger, dispatcher, state, role, body); // 牵着手的：另一个跟着做
   } else if (op === OP.CHOOSE) {
     var ch = worldChoose(life, CONTENT, role, String(body.optionId), false);
     if (ch.error) sendError(dispatcher, sender, ch.error);
@@ -506,6 +502,7 @@ function roomHandle(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: 
     var xe = worldExit(life, CONTENT, role, String(body.exit));
     if (xe) sendError(dispatcher, sender, xe);
     else {
+      if (state.walk && state.walk.pair) state.walk.pair.lead = role; // 牵着手的：谁先迈出门，谁领着
       // 走之前路上发出去的 MOVE 还会陆续到：那是上一张图里的横坐标，不能拿来挪这边的人
       var xs = Number(body.seq) || 0;
       if (xs > (state.moveSeq[role] || 0)) state.moveSeq[role] = xs;
@@ -527,6 +524,8 @@ function roomHandle(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: 
     var pr = promisePick(life, CONTENT, role, typeof body.id === "string" ? body.id : null);
     if (pr.error) sendError(dispatcher, sender, pr.error);
     if (pr.entry) broadcastLog(dispatcher, state, [pr.entry]);
+  } else if (op === OP.WALK) {
+    walkHandle(nk, logger, dispatcher, state, role, body, sender);
   } else if (op === OP.KNOCK) {
     knockHear(dispatcher, state, role, body, sender);
   } else if (op === OP.FOCUS) {
@@ -699,7 +698,7 @@ var lifelineLoop: nkruntime.MatchLoopFunction<LifelineMatch> = function (ctx, lo
       var palRole = pr0 as Role;
       var pal = state.pals[palRole]!;
       var human = state.record.solo ? lifeOther(state.record.solo) : palRole;
-      if (!state.presences[human]) continue;
+      if (!state.presences[human] || walkHeld(state, palRole)) continue;
       if (roomHurry(state, life, palRole)) {
         if (!worldReady(life, palRole)) worldPass(life, CONTENT, palRole);
         continue;
@@ -718,6 +717,7 @@ var lifelineLoop: nkruntime.MatchLoopFunction<LifelineMatch> = function (ctx, lo
   }
 
   for (var au = 0; au < ROLES.length; au++) roomAuto(nk, logger, dispatcher, state, ROLES[au]);
+  walkTick(dispatcher, state);
   life = state.record.life!;
 
   // 两个人都点了「再来一世」：先把走完的这一世归档，再在同一份存档上换成新的一世，像翻天那样马上存。

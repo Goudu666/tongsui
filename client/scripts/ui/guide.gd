@@ -114,9 +114,11 @@ func _ready() -> void:
 	_marks.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_marks.draw.connect(_draw_marks)
 	root.add_child(_marks)
-	_go_hit = _hit_area(root, func(): main.world.walk_to_aim())
+	_go_hit = _hit_area(root, func():
+		if not main.walk.go_aim():
+			main.world.walk_to_aim())
 	_main_hit = _hit_area(root, func():
-		if not _route_exit.is_empty():
+		if not _route_exit.is_empty() and not main.walk.go("scene:" + str(_target.get("scene", ""))):
 			main.world.walk_to_x(float(_route_exit.at[0])))
 	_tip = Kit.card(P.INK, 24.0, false, 6.0)
 	_tip.mouse_filter = Control.MOUSE_FILTER_STOP

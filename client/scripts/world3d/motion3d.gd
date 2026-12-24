@@ -246,6 +246,9 @@ func animate(delta: float) -> void:
 		p.hand_r = Vector3(0.10, 0.0, 0.0)
 		p.grip_r = "hold"
 		p.umb_on = true
+	_hold_k = move_toward(_hold_k, 1.0 if hand != "" and umbrella_side == 0 and not umbrella and not asleep and emote == "" else 0.0, delta * 3.2)
+	if _hold_k > 0.0 and mate.is_finite() and partner != null:
+		_pose_hand(p, smoothstep(0.0, 1.0, _hold_k))
 	if absf(look_partner) > 0.02 and duet == "" and not asleep and not walking and loop == "" and emote == "":
 		# 空闲站立时，眼睛先看过去，头跟过去一半，肩膀再带一点
 		var own := float(regard.get("w", 0.0))      # 脸上正演着一段，眼睛归那一段
@@ -3076,6 +3079,55 @@ func _pose_hop(p: Dictionary, t: float) -> void:
 func umbrella_grip() -> Vector3:
 	var hand: Node3D = j.hand_l if umbrella_side > 0 else j.hand_r
 	return transform * _local_of(hand, Vector3(-0.22 * umbrella_side, -0.93, 0.05) * float(_spec.hand))
+
+
+## 和 TA 牵着（stage3d 说的）：pull 小时候拽着跑，hold 手牵手，arm 老了一个架着胳膊、一个搀着；"" 没牵
+var hand := ""
+var _hold_k := 0.0
+var _hold_how := "hold"
+
+## 两个人的手落在同一个点上（世界里的，两边各自换算成自己的坐标），跟着他的步子一块儿前后荡。
+## 隔一阵看 TA 一眼，两个人错开着看，偶尔对上
+func _pose_hand(p: Dictionary, w: float) -> void:
+	if hand != "":
+		_hold_how = hand
+	var his: Node3D = self if role == "qing" else partner
+	var hers: Node3D = partner if role == "qing" else self
+	var gap: Vector3 = hers.position - his.position
+	var k := scale.x
+	var tall := minf(height, float(partner.height)) * k
+	var go := Vector3(float(his.dir), 0.0, 0.0)
+	var beat := sin(float(his.phase) * TAU) if walking else 0.0
+	var at := his.position + gap * 0.5
+	var to := _here(p, mate - position)
+	var sg := 1.0 if to.x >= 0.0 else -1.0
+	var fd := Vector3(sg * 0.12, -1.0, 0.10)
+	var pn := Vector3(sg, 0.0, 0.15)
+	var pole := Vector3(sg * 0.6, 0.1, -1.0)
+	var grip := "hold"
+	if _hold_how == "arm":
+		at = his.position + gap * 0.52 + go * 0.17 * tall + Vector3.UP * (0.585 * tall)
+		if role == "qing":
+			fd = Vector3(-sg * 0.35, 0.10, 0.95)
+			pn = Vector3(-sg * 0.9, -0.3, 0.0)
+			grip = "fist"
+		else:
+			at += Vector3.UP * 0.028 * tall
+			fd = Vector3(sg * 0.85, -0.10, 0.45)
+			pn = Vector3(0.0, -1.0, 0.0)
+	elif _hold_how == "pull":
+		at += go * (0.03 + 0.05 * beat) * tall + Vector3.UP * (0.545 + 0.03 * absf(beat)) * tall
+		fd = Vector3(sg * 0.65, -0.55, 0.10)
+	else:
+		at += go * (0.05 + 0.05 * beat) * tall + Vector3.UP * (0.500 + 0.010 * absf(beat)) * tall
+	var mine := _here(p, at - position) - Vector3(sg * 0.014 * height, 0.0, 0.0)
+	_hand(p, sg, mine, fd, pn, pole, "palm", grip, w)
+	var turn := fmod(_t + (0.0 if role == "qing" else 2.7), 6.4)
+	var see := smoothstep(0.0, 0.5, turn) * (1.0 - smoothstep(1.5, 2.1, turn)) * w
+	_add(p, "neck", Vector3(0.0, sg * 0.30 * see, 0.0))
+	_add(p, "head", Vector3(0.0, sg * 0.26 * see, 0.0))
+	p.look = (p.get("look", Vector2.ZERO) as Vector2).lerp(Vector2(sg * 0.6, 0.04), see)
+	p.smile = maxf(float(p.get("smile", 0.0)), 0.35 * w + 0.35 * see)
 
 
 func _pose_umbrella(p: Dictionary) -> void:

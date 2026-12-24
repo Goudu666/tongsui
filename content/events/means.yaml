@@ -195,6 +195,9 @@
       tags: [adventure]
       effects: { self: { body: 1, mood: 2 } }
   resonance:
+    no:
+      text: 里头的说不认识，外头的也说不认识。老师把窗户关上了。回家的路，一前一后。
+      bond: { sync: 1 }
     same:
       text: 老师多搬了一把凳子。往后放了学，琴凳上坐两个人，学费记在一个人的账上。
       memory: 琴凳上两个人

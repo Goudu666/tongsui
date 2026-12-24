@@ -821,7 +821,8 @@ var lifelineLoop: nkruntime.MatchLoopFunction<LifelineMatch> = function (ctx, lo
           if (state.presences[tr] && (state.protocols[tr] || 0) < TANDEM_SINCE_PROTOCOL && !tandemOf(w.event).auto[tr]) tandemHandOver(w.event, tr, false);
         }
       }
-      var t = worldAdvance(life, CONTENT, roomSpeed(state, life) / TICK_RATE, steering(state), roomUnhurried(state));
+      // 有事摆着的时候不快进：双人戏、一二三的钟得和真人的手一样快
+      var t = worldAdvance(life, CONTENT, (w.event ? 1 : roomSpeed(state, life)) / TICK_RATE, steering(state), roomUnhurried(state));
       if (t.started) send(dispatcher, OP.EVENT, { event: eventView(life, t.started), locks: lifeMilestoneLocks(life, CONTENT), pulls: lifeMilestonePulls(life, CONTENT), costs: lifeMilestoneCosts(life, CONTENT), hooks: promiseWarns(life, CONTENT), drama: dramaBefore(life, CONTENT, t.started) || undefined });
       if (t.duo) roomDuo(dispatcher, state, t.duo);
       if (t.beats) for (var tb = 0; tb < t.beats.length; tb++) sendSince(dispatcher, state, TANDEM_SINCE_PROTOCOL, OP.TANDEM, t.beats[tb]);

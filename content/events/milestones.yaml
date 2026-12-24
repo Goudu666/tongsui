@@ -64,7 +64,7 @@
       memory: 一人一句
       bond: { sync: 2, close: 2 }
     clap:
-      text: 两个小板凳挨着。台上唱什么你们都没听，光顾着比谁拍得响。
+      text: 比谁拍得响，拍得手心通红。台上的一人领了一朵红花，你俩把手藏到了背后。
       memory: 比谁拍得响
       bond: { sync: 1, close: 2 }
   dissonance:
@@ -473,7 +473,7 @@
       memory: 两双新鞋
       bond: { sync: 2, close: 2 }
   dissonance:
-    text: 一个去车站，一个去上工。同一个早上出的门，往两头走的。
+    text: 同一个早上出的门，一个背着铺盖，一个拎着饭盒。走到街口，往两头去了。
     bond: { close: -3 }
 
 # 十九岁：再考一回（复读了的人，m_gaokao 的 retake）。路和高考一样，不能再复读。
@@ -530,6 +530,12 @@
       tags: [responsible]
       effects: { flags: [work_early] }
   resonance:
+    abroad:
+      text: 晚了一年，两家的箱子过秤，都超了二斤。打开一看，是一样的酱菜。
+      bond: { sync: 3, close: 2 }
+    army:
+      text: 去年送人的是你们俩。今年红花别了两回才别正，你们俩在车上，街坊在底下。
+      bond: { sync: 3, close: 2 }
     away:
       text: 晚了一年的两张火车票。站台上没人送，你们自己对了对表。
       memory: 晚一年的票

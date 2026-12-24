@@ -11,14 +11,19 @@ extends Node
 ##   --faults=drop@5,sleep:20@9,lobby:15@14,idle:40@18   第几天出什么岔子（写 @gone 是两个人里走了一个以后）：
 ##       drop 硬断 socket；sleep 切后台几秒；lobby 回大厅待几秒再进来；idle 人放下手机（连着线，什么也不按）；quit 直接退出（退出码 7）
 ##   --resume             接着上回那条线（同一个 --device 再开一回：隔天再上）
+##   --solo=qing|mei      一个人过（电脑陪着），一个进程就行；--name=<名字> 给自己起名
+##   --stage3d            无头也把 3D 舞台搭起来：剧情镜头照切，查得出镜头和别的东西抢屏幕
 ##   --shots=<目录>       关键的几屏存图（要真渲染器）
 
 const Main := preload("res://scenes/main.tscn")
 const Guide := preload("res://scripts/ui/guide.gd")
+const Probe := preload("res://tests/clash_probe.gd")
+const Stage3D := preload("res://scripts/world3d/stage3d.gd")
 const LOOK := 0.1
 const STUCK := 150.0  ## 两边都不动这么久（现实里的秒）就算卡死
 
 var bot := "qing"
+var solo := ""
 var codefile := ""
 var until := 9999
 var think := 0.4
@@ -90,7 +95,10 @@ func _log(s: String) -> void:
 
 func _ready() -> void:
 	t0 = Time.get_ticks_msec()
-	bot = _arg("bot", "qing")
+	solo = _arg("solo")
+	bot = solo if solo != "" else _arg("bot", "qing")
+	if _has("stage3d"):
+		Stage3D.set_mode("on", false)
 	codefile = _arg("codefile", "/tmp/tongsui-two-code")
 	until = int(_arg("until", "9999"))
 	think = float(_arg("think", "0.4"))
@@ -106,6 +114,10 @@ func _ready() -> void:
 		faults.append({"kind": what[0], "secs": float(what[1]) if what.size() > 1 else 0.0, "turn": GONE if at[1] == "gone" else int(at[1])})
 	m = Main.instantiate()
 	add_child(m)
+	add_child(Probe.new(m, func(k: String, d: Dictionary):
+		_say(k, d)
+		if k == "clash":
+			_shot("clash")))
 	_say("start", {"resume": _has("resume")})
 
 
@@ -384,7 +396,21 @@ func _do_page(btns: Array) -> void:
 		return
 	match page:
 		"title":
-			_once("online", func(): m.lobby.show_online())
+			_once("online", m.lobby.show_solo if solo != "" else m.lobby.show_online)
+		"solo":
+			if m.lobby._solo_role != solo:
+				for b in btns:
+					if _face(b) == ("当阿蘅" if solo == "mei" else "当小满"):
+						_once("who", func(): _press(b))
+				return
+			for b in btns:
+				if _face(b) == "从三岁开始":
+					_once("new", func():
+						if _arg("name") != "":
+							for e in m.screen.find_children("*", "LineEdit", true, false):
+								if str(e.placeholder_text).begins_with("你的名字"):
+									e.text = _arg("name")
+						_press(b))
 		"online":
 			var last: String = m.net.last_lifeline() if m.net != null else ""
 			if (_has("resume") or _pressed.has("back") or _turn >= 0) and last != "":
@@ -408,6 +434,8 @@ func _do_page(btns: Array) -> void:
 							for e in m.screen.find_children("*", "LineEdit", true, false):
 								if str(e.placeholder_text).contains("配对码"):
 									e.text = code
+								elif _arg("name") != "" and str(e.placeholder_text).begins_with("你的名字"):
+									e.text = _arg("name")
 							_press(b))
 		"roll":
 			for b in btns:
@@ -603,7 +631,9 @@ func _do_duo() -> void:
 		for i in st.tiles.size():
 			if not st.wrong.has(i) and at == Vector2.INF:
 				at = st._tile_rect(i).get_center()
-	elif st.phase == "draw" and st.look == 0:
+	elif st.phase == "draw" and st._phase_t > 14.0:
+		at = st._tell_rect().get_center()  # 乱画的没人猜得出，凑过去说
+	elif st.phase == "draw" and st.look == 0 and st._phase_t < 8.0:
 		var r: Rect2 = st._page()
 		at = r.position + r.size * Vector2(rng.randf_range(0.2, 0.8), rng.randf_range(0.2, 0.8))
 	if at == Vector2.INF:

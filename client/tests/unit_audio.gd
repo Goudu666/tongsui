@@ -429,6 +429,12 @@ func _check_song_list() -> void:
 			_ok(SongBook.section_at(s, "chorus") > 0.0, "新歌 %s 没写副歌从哪儿起" % id)
 	for f in SongBook.shorts:
 		_ok(load("%s%s.ogg" % [SongBook.DIR, f]) is AudioStream, "新歌里短的 %s 缺了" % f)
+	# 安装包里不带老的那套（export_presets.cfg），所以老的有的，新歌一首都不能少
+	for file in DirAccess.get_files_at(MusicPlayer.DIR):
+		var old := file.get_basename()
+		if file.get_extension() != "ogg" or SongBook.shorts.has(old):
+			continue
+		_ok(SongBook.list.has(old.get_slice("_", 0)), "老的那套有 %s，新歌里没有：装到手机上这儿就没声音了" % old)
 
 
 ## 新歌怎么放。拿老素材冒充一首（塞进播放器的缓存里），不管新歌写没写好都能测

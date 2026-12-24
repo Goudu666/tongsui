@@ -97,6 +97,9 @@
       tags: [gentle]
       effects: { self: { mood: 5 }, other: { mood: 5 } }
   resonance:
+    cheer:
+      text: 嗓子喊哑了。水里有个老爷子冲上头喊：「别光喊，下来！」你俩一齐往后退了一步。
+      bond: { sync: 2 }
     jump:
       text: 你们俩一人挨了家里一顿数落，鼻涕流了三天。
       memory: 三天的鼻涕

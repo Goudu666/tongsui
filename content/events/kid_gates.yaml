@@ -31,6 +31,8 @@
     near:
       text: 学校就在拐角。放学的时候，你们俩一个在楼下，一个在窗口。
       bond: { close: 1 }
+  dissonance:
+    text: 回家路上，两个大人说的不是一所学校。孩子走在当中，低着头数地上的格子。
 
 - id: mk_junior
   kind: milestone
@@ -58,6 +60,8 @@
     near:
       text: 新书包挂在门后头。你们俩说，近点好，早上能多睡一会儿。
       bond: { close: 1 }
+  dissonance:
+    text: 一个说重点好，一个说近点好。门后头有人咳嗽了一声：孩子都听见了。
 
 - id: mk_senior
   kind: milestone
@@ -93,6 +97,8 @@
     trade:
       text: 你们俩去看了那间修车的车间。孩子蹲在一辆拆开的车跟前，站起来的时候腿都麻了。
       bond: { close: 1 }
+  dissonance:
+    text: 两个大人各有各的主意。饭端上来，孩子就着两头的话，吃了三碗。
 
 - id: mk_gaokao
   kind: milestone
@@ -141,3 +147,5 @@
     work:
       text: 孩子上工头一天，你们俩一个递饭盒，一个递手套。
       bond: { close: 1 }
+  dissonance:
+    text: 两个大人说的不是一个地方。孩子把笔帽扣上，说：「我自己写吧。」

@@ -8,15 +8,15 @@ const OF := {"qing_childhood": "satchel", "mei_childhood": "bottle", "mei_teen":
 ## 这几身衣服做的时候就带着书包，不再挂一只
 const OWN := ["qing_childhood"]
 
-## 怎么挂。side：+1 在自己左边、-1 右边。挎在胯边的：az 从正前往边上转多少，y 离胯高多少；背在背后的：back 往 side 那边歪多少，half、wide 是半长半宽，tie 是带子两头拴在哪。
+## 怎么挂。side：+1 在自己左边、-1 右边。挎在胯边的：az 从正前往边上转多少，y 离胯高多少；背在背后的：back 往 side 那边歪多少，half、wide 是半长半宽，tie 是带子两头拴在哪；lay 的放下时横躺着（一根圆筒立着像路桩）。
 ## bone 挂在哪根骨头，thick 半厚，k 个头再乘一道，swing 走路时摆多大
 const WAY := {
 	"satchel": {"side": -1.0, "az": 1.95, "y": -0.03, "bone": "hips", "thick": 0.050, "k": 1.12, "swing": 0.10, "band": 0.034},
 	"bottle": {"side": 1.0, "az": 1.90, "y": -0.02, "bone": "hips", "thick": 0.062, "k": 1.15, "swing": 0.16, "band": 0.022},
-	"tube": {"side": -1.0, "back": 0.52, "x": 0.02, "y": -0.13, "half": 0.40, "wide": 0.04, "bone": "chest", "thick": 0.052, "swing": 0.03, "band": 0.028, "tie": [Vector3(0, 0.24, 0.03), Vector3(0, -0.30, 0.03)]},
+	"tube": {"side": -1.0, "back": 0.86, "x": 0.0, "y": -0.22, "lay": true, "half": 0.40, "wide": 0.04, "bone": "chest", "thick": 0.052, "swing": 0.03, "band": 0.028, "tie": [Vector3(0, 0.24, 0.03), Vector3(0, -0.30, 0.03)]},
 	"guitar": {"side": 1.0, "back": 0.40, "x": -0.01, "y": -0.24, "half": 0.42, "wide": 0.14, "bone": "chest", "thick": 0.066, "swing": 0.03, "band": 0.046, "tie": [Vector3(0.0, 0.16, 0.05), Vector3(-0.196, -0.300, 0.030)]},
 	"tote": {"side": 1.0, "az": 2.10, "y": 0.10, "bone": "chest", "thick": 0.062, "swing": 0.07, "handle": [0.095, 0.150, 0.043]},
-	"stool": {"side": 1.0, "back": 0.38, "x": 0.03, "y": -0.07, "half": 0.20, "wide": 0.15, "bone": "chest", "thick": 0.034, "swing": 0.03, "band": 0.018, "tie": [Vector3(0.0, 0.18, 0.02), Vector3(-0.14, -0.17, 0.02)]},
+	"stool": {"side": 1.0, "back": 0.38, "x": 0.03, "y": -0.155, "half": 0.20, "wide": 0.15, "bone": "chest", "thick": 0.034, "swing": 0.03, "band": 0.018, "tie": [Vector3(0.0, 0.18, 0.02), Vector3(-0.14, -0.17, 0.02)]},
 }
 
 ## 颜色：1 主料 2 副料 3 带子 4 扣子 5 点缀。富贵、清贫另有一套，没写的用平常那套
@@ -27,9 +27,9 @@ const TONE := {
 	"bottle": ["#D9485F", "#F4EEE1", "#F0D9A8", "#F4EEE1", "#F0C24B"],
 	"bottle_rich": ["#E7A9B8", "#FFF6EC", "#C2566F", "#E0B860", "#D9485F"],
 	"bottle_poor": ["#7D8A5B", "#A8A384", "#6B6A4C", "#B9B4A2", "#C0503F"],
-	"tube": ["#D8C5A0", "#33303B", "#4A3A3E", "#8F8A92", "#D9485F"],
-	"tube_rich": ["#5B2E33", "#2B2A33", "#7A4526", "#E0B860", "#D9485F"],
-	"tube_poor": ["#B9A683", "#6E6456", "#7D6F58", "#8F8A92", "#B4564E"],
+	"tube": ["#C2505E", "#4A3546", "#4A3A3E", "#F4EEE1", "#F0C24B"],
+	"tube_rich": ["#6E2C38", "#C99A4A", "#7A4526", "#FBF6EA", "#E0B860"],
+	"tube_poor": ["#B08D66", "#6E5A48", "#7D6F58", "#EFE6D2", "#B4564E"],
 	"guitar": ["#2C3140", "#3A4256", "#1F2330", "#A9AEB8", "#2E8B7A"],
 	"guitar_rich": ["#5A3A28", "#6E4932", "#3A2620", "#E0B860", "#2E8B7A"],
 	"guitar_poor": ["#4E5560", "#5E6672", "#3C424C", "#8B8F96", "#5E9486"],
@@ -148,4 +148,6 @@ func step(delta: float, down := 0.0) -> void:
 		var box := body.mesh.get_aabb()
 		var k_ := _rest.basis.get_scale().x
 		var spot := Transform3D(Basis(Vector3.UP, side * 0.35).scaled(Vector3.ONE * k_), Vector3(side * (float(_f._spec.hip_half) * 2.2 + box.size.x * 0.5 * k_), -box.position.y * k_, -0.02))
+		if WAY[kind].has("lay"):
+			spot = Transform3D((Basis(Vector3.UP, side * 0.45) * Basis(Vector3.BACK, -side * PI / 2.0)).scaled(Vector3.ONE * k_), Vector3(side * (float(_f._spec.hip_half) * 1.6 + box.size.y * 0.5 * k_), box.size.x * 0.5 * k_, 0.06))
 		body.transform = body.transform.interpolate_with(skel.get_bone_global_pose(0) * spot, down)

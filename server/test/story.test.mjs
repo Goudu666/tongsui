@@ -261,6 +261,7 @@ const lifeEnd = new Map(C.endings.lives.map((e) => [e.id, 0]));
 // 一世的结局 = 两人的结局 × 各自的一生小结（两人不分先后）
 const combos = new Set();
 const flagsSeen = new Map();
+let luckyLives = 0; // 走的时候运气还在 9 以上的人
 const trackSeen = new Set(); // 40 岁时走在哪条路上
 let turns = 0, evs = 0, mems = 0;
 // 三世一串：第二、三世带着上一世的传承投胎，隔世的事才遇得到。
@@ -301,6 +302,7 @@ for (let seed = 1; seed <= LIVES; seed++) {
     lifeEnd.set(s.ending.lives[r], lifeEnd.get(s.ending.lives[r]) + 1);
     for (const f of s.persons[r].flags) flagsSeen.set(f, (flagsSeen.get(f) ?? 0) + 1);
     for (const v of Object.values(s.persons[r].stats)) assert.ok(v >= 0 && v <= 10);
+    if (s.persons[r].stats.luck >= 9) luckyLives++;
   }
   const end = s.log.at(-1);
   assert.equal(end.kind, "end");
@@ -470,6 +472,15 @@ for (let seed = 1; seed <= LIVES; seed++) {
     const p = { flags: [flag], stats: { body: 5, mind: 5, charm: 5, luck: 5 }, diedAtAge: 75 };
     assert.equal(C.endings.lives.find((e) => G("lifeLifeEndingOk")(p, e)).id, id, `只带着 ${flag} 的人，一生小结是它`);
     sampledRare.add(id);
+  }
+  // 「好运气」（l_koi）：运气 9 以上的兜底小结，成家、本事、剧情里的线全排在前头。剧情第二、三批和四处新地方合到一起，1500 条里落到 0。
+  // 照上面的办法：真有人把运气带到最后，别的什么都没轮上的人一生小结就是它
+  {
+    assert.ok(luckyLives > 0, "有人走的时候运气还在 9 以上");
+    const p = { flags: [], stats: { body: 5, mind: 5, charm: 5, luck: 9 }, diedAtAge: 75 };
+    assert.equal(C.endings.lives.find((e) => G("lifeLifeEndingOk")(p, e)).id, "l_koi", "只剩好运气的人，一生小结是「好运气」");
+    sampledRare.add("l_koi");
+    console.log(`  好运气：${luckyLives} 个人把运气带到最后`);
   }
   // 「又走了一步」（l_fh_split_again）：离了那一支的半路「fh_split_after」里再成家。12-09 又加了五件「用得上」，这一支也落到 0，照样按链条钉着
   {

@@ -556,7 +556,7 @@ function playLife(seed) {
         }
       }
       if (G("worldReady")(s, r)) continue;
-      // 一起走（walk.ts）：牵着的时候跟着的那个不用推；挨着、手上又没事，一段里有 HOLD 这么大的机会伸手去牵
+      // 一起走（room_walk.ts）：牵着的时候跟着的那个不用推；挨着、手上又没事，一段里有 HOLD 这么大的机会伸手去牵
       if (OP.WALK) {
         const wk = G("walkView")(R.state);
         if (!P.walks) { P.walks = true; msgs.push(R.msg(P.presence, OP.WALK, { ready: true })); }

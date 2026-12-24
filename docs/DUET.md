@@ -247,7 +247,7 @@
 
 ### 九、一起走：按住 TA，就牵上了
 
-走路原来是各走各的：一辈子两个人在同一张图上只有三分之一的时间，一个人在路上走着占三分之一。规则在 `server/src/walk.ts`，界面在 `client/scripts/duet/walk_ui.gd`。
+走路原来是各走各的：一辈子两个人在同一张图上只有三分之一的时间，一个人在路上走着占三分之一。规则在 `server/src/room_walk.ts`，界面在 `client/scripts/duet/walk_ui.gd`。
 
 ![一起走：小时候拽着跑、放学、年轻时在桥上、中年买菜回来、老了挽着；按住 TA 那一圈、牌子上写着「去找」](img/walk.jpg)
 

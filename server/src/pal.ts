@@ -21,7 +21,7 @@ var PAL_NAMES: { [R in Role]: string } = { qing: "小满", mei: "阿蘅" };
 var PAL_USER_PREFIX = "pal:";
 var PAL_SLOT_IDS = ["morning", "am", "pm", "evening", "night"];
 
-/** look：对门正看着我眼前这件事（插一手，aside.ts）；hand：两个人正牵着（walk.ts） */
+/** look：对门正看着我眼前这件事（插一手，aside.ts）；hand：两个人正牵着（room_walk.ts） */
 interface PalMate { here: boolean; call: string | null; look?: boolean; hand?: boolean }
 
 interface PalState {

@@ -35,7 +35,7 @@
 | [CAREER.md](CAREER.md) | `sim.ts`（路线和关口）、`shift.ts` | 职业：入了行以后往上走的两级台阶；上班日怎么上（照常、加班、请半天假） |
 | [SKILLS.md](SKILLS.md) | `skill.ts` | 本事：成年以后一样一样学到手的东西 |
 | [FAMILY.md](FAMILY.md) | `family.ts` | 成家和下一代 |
-| [DUET.md](DUET.md) | `duet.ts`、`pull.ts` | 两个人之间：接话、回话、关口上拉一把 |
+| [DUET.md](DUET.md) | `duet.ts`、`pull.ts`、`duo.ts`、`aside.ts`、`room_walk.ts` | 两个人之间：接话、回话、关口上拉一把 |
 | [KNOCK.md](KNOCK.md) | `knock.ts`、`room_knock.ts` | 敲三下：两个人自己编的一段暗号，从产房敲到最后 |
 | [BIRTH.md](BIRTH.md) | `birth.ts` | 投胎定家境：五等人家各住各的，在公共地方碰面，认识了才上得了门 |
 | [MEET.md](MEET.md) | `content/events/{meet,born}.yaml`、`story.yaml` | 不同家境的人生和相遇：不住一处的主线怎么写、在哪儿碰上、四种住处各自的事 |

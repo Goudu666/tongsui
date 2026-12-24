@@ -1,5 +1,5 @@
 extends SceneTree
-## 两个人一起走（server/src/walk.ts、duet/walk_ui.gd）的截图：五个年纪牵着走、按住 TA 那一圈、TA 的牌子上写着「去找」。
+## 两个人一起走（server/src/room_walk.ts、duet/walk_ui.gd）的截图：五个年纪牵着走、按住 TA 那一圈、TA 的牌子上写着「去找」。
 ##   xvfb-run -a godot --path client --rendering-driver opengl3 --resolution 1920x1080 -s ../tools/shots/walk.gd -- --out=<目录> [--only=walk1,walk5] [--close]
 ## 不联网：喂和服务器一样结构的 WORLD。走路是一格一格推出来的（软件渲染慢，等不起真走）。--close：镜头再推近，看手对没对上。
 

@@ -172,7 +172,8 @@ function walkDrift(d: nkruntime.MatchDispatcher, state: LifelineMatch): void {
     if ((dq && w.slot >= worldDutySlots(dq)[0]) || (dm && w.slot >= worldDutySlots(dm)[0])) return;
   }
   var close = (life.bond && life.bond.close) || 0;
-  if (Math.random() >= WALK_DRIFT + (WALK_DRIFT_CLOSE * close) / 100) return;
+  // 照这一世的随机数算一个，不往前拨它：牵不牵手不该把后面抽到的事换掉
+  if (lifeRand({ rng: (life.rng + key * 7919) >>> 0 }) >= WALK_DRIFT + (WALK_DRIFT_CLOSE * close) / 100) return;
   walkJoin(state, key % 2 ? "qing" : "mei"); // 一段换一个领着：两个人的心思都照顾到
   walkTell(d, state, { kind: "drift", by: st.pair!.lead });
 }

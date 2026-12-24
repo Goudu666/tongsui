@@ -9,7 +9,7 @@
   where: hallway
   when: [900, 1260]
   hint: 楼道里有人在说搬家。
-  weight: 20
+  weight: 60
   requires: { flags: [p_promise], maxDistance: 1 }
   title: 还住对门
   text: 家里人说，该搬去离他们近点。新楼的楼道里，两扇门还对着。
@@ -41,7 +41,7 @@
   where: alley
   when: [600, 1080]
   hint: 树荫底下摆开了棋盘。
-  weight: 2
+  weight: 8
   title: 一盘棋
   text: 楼下树荫里一盘象棋。看棋的比下棋的多，没一个闭着嘴的。
   options:
@@ -162,7 +162,7 @@
   where: roof
   when: [900, 1140]
   hint: 楼顶有鸽哨响。
-  weight: 6   # 要小时候两人一起养过小灰、又都活到老：2 在 1500 世里只出一回，养过的人等于白养
+  weight: 60   # 要小时候两人一起养过小灰、又都活到老：2 → 6 → 60，6 的时候五百世才碰上一回，养过的人等于白养
   requires: { flags: [p_pigeon] }
   title: 灰鸽子
   text: 鸽哨一响，你俩都抬头。新楼顶那群里有一只灰的，翅膀尖儿白。

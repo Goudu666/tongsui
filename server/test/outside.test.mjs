@@ -316,6 +316,7 @@ function happen(s, id, choices, shadow = []) {
     const e = ev(f);
     if (e.when) { s.world.slot = G("worldSlotAt")(e.when[0]); s.world.minute = Math.max(e.when[0], 390); }
     const out = { entries: [], started: null, dayEnded: false };
+    delete s.world.breath; // 刚过完去海边那件，口气歇完了
     G("worldFate")(s, C, { qing: true, mei: true }, out, false);
     if (out.started && out.started.eventId === f) fired = true;
   }

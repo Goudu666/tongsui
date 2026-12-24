@@ -81250,7 +81250,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "mirror",
   "stage": "old",
   "seasons": [],
-  "weight": 20,
+  "weight": 60,
   "where": "hallway",
   "when": [
    900,
@@ -81334,7 +81334,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "mirror",
   "stage": "old",
   "seasons": [],
-  "weight": 2,
+  "weight": 8,
   "where": "alley",
   "when": [
    600,
@@ -81695,7 +81695,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "mirror",
   "stage": "old",
   "seasons": [],
-  "weight": 6,
+  "weight": 60,
   "where": "roof",
   "when": [
    900,
@@ -126887,7 +126887,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "5a166c1a2da1",
+ "version": "9f3430aa16ab",
  "drama": {
   "recall": {
    "letter": {

@@ -48,6 +48,7 @@
 | [NATURE.md](NATURE.md) | `nature.ts` | 性子：每回选什么都算数，十岁、二十四岁、五十岁互相说说对方是个什么样的人，翻开跟真选过的比 |
 | [TELL.md](TELL.md) | `tell.ts`、`room_tell.ts` | 亲口告诉 TA：放榜那几道关，结果先只有自己看得见，怎么说由自己、怎么接由 TA |
 | [FOCUS.md](FOCUS.md) | `focus.ts` | 心思：过一道关定一回这几年图什么，日子照着它自己过，碰上事才停 |
+| [PACE.md](PACE.md) | `breath.ts` | 节奏：两张牌之间歇口气，满的日子少塞小事，一世多长、怎么量 |
 | [PROMISE.md](PROMISE.md) | `promise.ts` | 拉钩：每个阶段和对门拉一回钩，到了岁数兑不兑得上都记进长卷 |
 | [SEALED.md](SEALED.md) | `sealed.ts` | 封着的一行字：小时候两个人真写的，老了才拆 |
 | [ERAS.md](ERAS.md) | `era.ts` | 年代大事：出生年代怎么挪关口线和工钱（也是改 `eras.yaml` 的手册） |

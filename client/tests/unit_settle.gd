@@ -37,7 +37,7 @@ func _initialize() -> void:
 	Figure.humans = true
 	seed(7)
 	# 站一分钟：[谁, 几乎没动的时间最多占几成]
-	for row: Array in [["mei:old", 0.60], ["qing:old", 0.60], ["mei:middle", 0.60], ["qing:middle", 0.62], ["mei:young", 0.55], ["folk_aunt:middle", 0.65], ["folk_granny:old", 0.78]]:
+	for row: Array in [["mei:old", 0.60], ["qing:old", 0.60], ["mei:middle", 0.60], ["qing:middle", 0.62], ["mei:young", 0.55], ["folk_aunt:middle", 0.65], ["folk_granny:old", 0.60], ["folk_grandpa:old", 0.60], ["folk_uncle:old", 0.60]]:
 		_stand(row[0], row[1])
 	for who: String in ["qing:young", "mei:young", "mei:teen", "mei:old"]:
 		_leave(who)

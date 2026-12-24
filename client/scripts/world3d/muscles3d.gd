@@ -47,6 +47,8 @@ var lid: Dictionary = LID  ## 这张脸的眼皮账
 var turn := 1.0           ## 眼珠转角打几折
 var grin := 1.0            ## 嘴角的键打几折
 var _shut := 0.0           ## 这一帧眼睛闭上几分
+var seen: Array[ShaderMaterial] = []  ## 透过刘海的那一遍眼白、虹膜：闭眼、笑眯了就不许透（anime_over.gdshaderinc）
+var _hid := -1.0           ## 上回告诉它闭了几分
 var awake := 0.0           ## 醒着时上眼皮平白提多少：捏小了的眼睛靠它睁到这个岁数该有的大小
 var out: Dictionary = {}   ## 形态键名 -> 这一帧多大
 var eyes := Vector2.ZERO   ## 眼珠这一帧转多少（弧度）：x 往本人左手，y 往上
@@ -209,6 +211,7 @@ func step(delta: float, p: Dictionary, look: Vector2, blink: float, puff := 0.0)
 			var rnd := clampf(float(p.get("round", 0.0)), 0.0, 1.0)
 			_said = Vector3(open, rnd, open * (1.0 - rnd) * float(sin(_t * 7.0) > 0.0))
 		_write_flat(look.clamp(-Vector2.ONE, Vector2.ONE), clampf(blink, 0.0, 1.0))
+		_veil()
 	else:
 		_write(look.clamp(-Vector2.ONE, Vector2.ONE), clampf(blink, 0.0, 1.0), puff)
 	# 显卡是一个不为零的键算一遍整张脸：小到看不出来的一律当零，没怎么变的不重写
@@ -225,6 +228,18 @@ func step(delta: float, p: Dictionary, look: Vector2, blink: float, puff := 0.0)
 	if _gape:
 		_gape = false
 		_inside()
+
+
+## 两只眼里闭得多的那只说了算：挤眼的时候另一只少透一会儿，看不出来
+func _veil() -> void:
+	var v := 0.0
+	for s: String in ["Left", "Right"]:
+		v = maxf(v, maxf(float(out.get("eyeBlink" + s, 0.0)), float(out.get("eyeHappy" + s, 0.0))))
+	if absf(v - _hid) < 0.02:
+		return
+	_hid = v
+	for m in seen:
+		m.set_shader_parameter("shut", v)
 
 
 ## 台上隔着老远，嘴又闭着：口腔、牙那张网格整个不画（十几个形态键，光它就占一张脸的两成）

@@ -20,7 +20,7 @@
 | `protocol.gd` `VERSION` | **`11`** | `client/scripts/net/protocol.gd` | 与 `PROTOCOL_VERSION` 强制相等（`arch.test.mjs`） |
 | `protocol.gd` `MIN_SERVER` | **`6`** | `client/scripts/net/protocol.gd` | 与服务端兼容下限对应 |
 | `LIFE_VERSION` | **`12`** | `server/src/save.ts` | v11→v12 补 `abode`（两个人各生在哪张图上，`birth.ts`） |
-| `OP` 已占用编号 | `1–13`, `22–24`, `30–41` | `main.ts` / `protocol.gd` | `32 = TANDEM, 33 = EMOTE, 34 = PROMISE, 35 = HABIT, 36 = PHOTO, 37 = KNOCK, 38 = SEALED, 39 = DUO, 40 = FOCUS, 41 = GATE`（34、35、40 只有 c→s，`WORLD.promise` / `WORLD.habits` / `WORLD.photo` / `WORLD.focus` 在才发，37 看 `WORLD.knock`，38 看快照里有没有 `life.sealed`，39 看事件里有没有 `duo`，都没有抬协议）；`sendSince` 保障旧客户端兼容 |
+| `OP` 已占用编号 | `1–13`, `22–24`, `30–42` | `main.ts` / `protocol.gd` | `32 = TANDEM, 33 = EMOTE, 34 = PROMISE, 35 = HABIT, 36 = PHOTO, 37 = KNOCK, 38 = SEALED, 39 = DUO, 40 = FOCUS, 41 = GATE, 42 = ASIDE`（34、35、40 只有 c→s，`WORLD.promise` / `WORLD.habits` / `WORLD.photo` / `WORLD.focus` 在才发，37 看 `WORLD.knock`，38 看快照里有没有 `life.sealed`，39 看事件里有没有 `duo`，都没有抬协议）；`sendSince` 保障旧客户端兼容 |
 | `shader_globals` | `g_wet`, `g_snow`, `g_night` | `client/project.godot` | 禁止日常 PR 运行时新增 |
 
 > **历史速查（防误读）**：`LIFE_VERSION` 独立于 `PROTOCOL_VERSION` 演进——`v2→v3`（`contentVersion`）、`v3→v4`（`growth` 字段）、`v4→v5`（`rest`/`dutyDone`/关口）、`v5→v6`（传承 `legacy`）、`v6→v7`（痕迹/记住的事）、`v7→v8`（一天五段）、`v8→v9`（出生年代与大事）、`v9→v10`（孩子 `kids: []`）、`v10→v11`（拉钩 `promises: []`）、`v11→v12`（住处 `abode`）。
@@ -39,6 +39,7 @@
 | `OP.FOCUS` | **`40`** | 定心思、日子自己过（[`FOCUS.md`](../FOCUS.md)，c→s `{id｜on｜mine｜join｜hold}`） | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：`WORLD.focus`、`Person.focus / focused` 都是可选字段 |
 | `OP.DUO` | **`39`** | 双人戏（[`DUET.md`](../DUET.md) 第七节，双向） | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：事件里带着可选的 `duo` 才用 |
 | `OP.GATE` | **`41`** | 投胎推门：按着、松手转给对门（不进存档，没有抬协议） | `[CLAUDE]` | `DONE` | `server/src/room.ts` |
+| `OP.ASIDE` | **`42`** | 插一手（[`DUET.md`](../DUET.md) 第八节，双向） | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：事件里带着可选的 `aside` 才用；要新号从 43 起，先登记 |
 | `LIFE_VERSION` | **`12`** | 投胎定家境和住处（[`BIRTH.md`](../BIRTH.md)） | `[CLAUDE]` | `DONE` | `LifeState.abode: {qing, mei}`；`v11→v12` 两人都补成 `building`，`lifeRepair` 补 `p_door` 等标记。协议不动，新字段都是可选的 |
 | `LIFE_VERSION` | **`11`** | 阶段「拉钩约定」（[`GAMEPLAY_UPGRADE.md` Spec 2](GAMEPLAY_UPGRADE.md)） | `[CLAUDE]` | `DONE` | `LifeState.promises: PromiseEntry[]`；`lifeUpgrade` 补 `v10→v11` 空数组，`lifeRepair` 处理指空的钩；影子和机器人不拉钩，同种子人生一步不差 |
 
@@ -74,7 +75,7 @@
 | `T-MOD-09` | 第三套人物：日漫脸的美少年、美少女接在第二套的身子上，成束的头发，讲究细节的衣服，表情和性格动作 | `[CC]` | `tools/art/anime/**`、`client/art3d/humans/**`、`client/shaders/3d/{anime_*,hair_card*,cloth,hem,figure_line}.*`、`client/scripts/world3d/{figure3d,muscles3d,motion3d,acting3d}.gd` | `T-MOD-08` | `DONE` | 12-23 起游戏里默认用这套，安装包和网页版都带；`-- --figures=old` 切回旧的。手机上卡了先降一档再退 2D，真机帧率还没量。做法见 [`CHARACTERS_ANIME.md`](../CHARACTERS_ANIME.md) |
 | `T-MOD-10` | 动作：跑步和起停、待机小动作、双人对手戏（含拉钩）、各处的日常 | `[CC]` | `client/scripts/world3d/{motion3d,fidgets3d,duo3d,daily3d,acting3d,stage3d}.gd`、`client/tests/unit_moves.gd` | `T-MOD-09` | `DONE` | 协议和存档不变。做法见 [`MOTION.md`](../MOTION.md) |
 | `T-MOD-11` | 动作第二批：关键时刻的表演、心情写在身上、收手和脚滑，走跑三挡、三十种站法、转身和并肩 | `[CC]` | `client/scripts/world3d/{drama3d,motion3d,fidgets3d,acting3d,portrait_stage,walks3d,stands3d}.gd`、`client/scripts/world/actor.gd` 的 `PACE`、`server/src/pal.ts` 的 `palPace`、`client/tests/{unit_acts,unit_walk}.gd` | `T-MOD-10` | `PR_OPEN` | 协议和存档不变。做法见 [`MOTION.md`](../MOTION.md) |
-| `T-MOD-12` | 人物第二、三轮打磨：街坊九个人各有各的脸、头发、体型；眉眼透过刘海；头放大一成；夜里脸光；头发三档明暗 | `[CC]` | `tools/art/{anime,figures,human}/**`、`client/art3d/{humans,crowd}/**`、`client/shaders/3d/{anime_*,hair_card*,cloth}.*`、`client/scripts/world3d/{figure3d,stage3d}.gd` | `T-MOD-09` | `PR_OPEN` | 诊断见 12-24 的人物读书笔记。第三轮：头发高光连成一圈，裤腿收窄，侧脸轮廓，两位主角中年、老年换发型，小满的呆毛；少年小满校服敞着穿、裤脚收口，青年小满狼尾 |
+| `T-MOD-12` | 人物第二、三轮打磨：街坊九个人各有各的脸、头发、体型；眉眼透过刘海；头放大一成；夜里脸光；头发三档明暗 | `[CC]` | `tools/art/{anime,figures,human}/**`、`client/art3d/{humans,crowd}/**`、`client/shaders/3d/{anime_*,hair_card*,cloth}.*`、`client/scripts/world3d/{figure3d,stage3d}.gd` | `T-MOD-09` | `PR_OPEN` | 诊断见 12-24 的人物读书笔记。第三轮：头发高光连成一圈，裤腿收窄，侧脸轮廓，两位主角中年、老年换发型，小满的呆毛；少年小满校服敞着穿、裤脚收口，青年小满狼尾。第四轮（打分复测挑出来的）：眉眼真的透过刘海、逆光头发不再像白盔、冷得抱着自己时两条胳膊不对穿 |
 | `T-UI-01` | 界面重做：老楼里的纸、手画墨线、宋体标题、弹窗站人、翻纸转场（长卷和一生回放随后） | `[CLAUDE]` | `client/scripts/ui/**`、`client/scripts/action_dock.gd`、`client/scripts/main.gd`、`client/shaders/print_in.gdshader`、`tools/shots/face.gd`、`tools/{fetch_addons.sh,subset_font.py}` | `docs/ART_DIRECTION.md` | `IN_PROGRESS` | #166 已合入（整套画法、长卷、回放、人物册）；#176 已合入（投胎头一屏「落在哪家」、长卷卷首和一生小结写两家出身、揭晓和默契的卡站人）；第三批：一天一张相片、相册贴回长卷、「怎么玩」换成相册。12-22 晚上这些文件请先别动 |
 | `T-UI-02` | 网页单机版从投胎通关到结局和再来一世，看不懂的、断掉的、难看的当场修：离世那一页、自己先走以后看着 TA 过、只剩一条路的关口、单机能当梅、长卡的按钮钉在下沿 | `[CLAUDE]` | `client/scripts/ui/{after_me,event_cards,reveal,lobby_pages,near,guide,fx}.gd`、`client/scripts/{main,action_dock}.gd`、`client/scripts/world/world_view.gd`、`server/src/{room,rpc,pal,sim,wish,world}.ts` | 无 | `PR_OPEN` | 协议、存档版本都不动：讣告条目多一个可选的 `gone`，`lifeline_create` 多一个可选的 `role`。规矩在 `docs/UI.md`「只剩一条路的关口、离世那一页」和 `docs/PAL.md` 第七节 |
 

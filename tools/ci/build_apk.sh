@@ -37,6 +37,10 @@ if ! command -v curl >/dev/null || ! python3 -c 'import fontTools' 2>/dev/null; 
   apt-get update -qq && apt-get install -y -qq --no-install-recommends curl ca-certificates python3-fonttools >/dev/null
 fi
 
+step "安卓模板：系统设置变了不重建界面"
+# 换壁纸、改字体大小时系统会把开着的界面拆了重建，Godot 一拆就整个退出：在模板的清单里写明这些变化自己接着
+python3 tools/ci/android_template.py ~/.local/share/godot/export_templates/"${GODOT_VERSION}.stable"/android_{debug,release}.apk
+
 step "nakama-godot 插件 + 界面字体"
 if [[ ! -d client/addons/com.heroiclabs.nakama || ! -f client/fonts/LXGWWenKai-Regular.ttf || ! -f client/fonts/ChillRoundF.ttf || ! -f tools/.fonts/NotoSerifSC-wght.ttf ]]; then
   bash tools/fetch_addons.sh
@@ -74,7 +78,13 @@ sed -i -E "s|^config/version=.*|config/version=\"${VERSION_NAME}\"|" client/proj
 grep -E '^version/(code|name)=' client/export_presets.cfg
 
 step "导入资源"
-timeout 600 godot --headless --editor --quit --path client >"$OUT_DIR/import.log" 2>&1 || true
+# 平常七分钟，慢的检查机要十分钟出头。导到一半被掐掉，冒烟会报一串「模型打不开」，看不出是这里的事，所以超时单独说
+rc=0
+timeout 1500 godot --headless --editor --quit --path client >"$OUT_DIR/import.log" 2>&1 || rc=$?
+if [[ $rc -eq 124 ]]; then
+  echo "导入资源 25 分钟没走完" >&2
+  exit 1
+fi
 if grep -E "SCRIPT ERROR|Parse Error|Failed to load script" "$OUT_DIR/import.log"; then
   echo "导入时脚本报错，见上面" >&2
   exit 1
@@ -117,6 +127,7 @@ BT="$(ls -d /usr/lib/android-sdk/build-tools/* 2>/dev/null | sort -V | tail -1)"
 "$BT/apksigner" verify --print-certs "$APK" | tee "$OUT_DIR/signature.txt"
 "$BT/aapt" dump badging "$APK" | grep -E "^package:|^application-label:|^sdkVersion|^targetSdkVersion" || true
 SIZE="$(du -h "$APK" | cut -f1)"
+python3 tools/ci/android_template.py --check "$APK"
 CERT="$(grep -m1 'SHA-256' "$OUT_DIR/signature.txt" | sed 's/.*: //')"
 
 echo

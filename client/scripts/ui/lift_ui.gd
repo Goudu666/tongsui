@@ -14,6 +14,8 @@ const CARD_W := 1640.0
 const BOX := "LiftPlaces"
 const GAP := 12.0
 const PULSE := 1.6
+const COME := 1.6  ## 家里的车来接（fetched）：最多等这么久图换过去，换不过去也先把车演了
+const CARD := 0.55 ## 两个人下了车，站一站再摆卡
 const LOST := 3.0  ## 车等了这么久服务器还没把人挪过去：没去成，人下来
 
 var m: Node
@@ -28,6 +30,9 @@ var _to := ""
 var _wait := 0.0
 var _ride: Ride
 var _driver: Node3D
+var _then := Callable()   ## 家里的车把两个人接过来了：演完了叫它摆卡（空：没有这回事）
+var _come := ""           ## 接到哪张图
+var _come_wait := 0.0
 var _ta_at := Vector2.INF ## 上一条 WORLD 里 TA 在我这张图上的位置（不在就是 INF）
 
 
@@ -48,6 +53,7 @@ func reset() -> void:
 	_on = {}
 	_on_key = ""
 	_by = ""
+	_then = Callable()
 	_wait = 0.0
 	_ride = null
 	_driver = null
@@ -103,7 +109,7 @@ func _joinable() -> bool:
 func _retag() -> void:
 	var me: Node2D = m.world.me()
 	var free: bool = me != null and me.visible and not m.world.playing and me.action_label == "" and not me.asleep
-	tag.visible = free and _by == "" and (_can != "" or _joinable())
+	tag.visible = free and _by == "" and not _then.is_valid() and (_can != "" or _joinable())
 	if not tag.visible:
 		return
 	if _joinable():
@@ -152,6 +158,11 @@ func _process(delta: float) -> void:
 		tag.queue_redraw()
 	if tag.visible:
 		_fit()
+	if _then.is_valid() and m.world != null:
+		_come_wait += delta
+		if _come_wait > 0.0 and (_here() == _come or _come_wait > COME):
+			_come_wait = -INF  # 只演一回，等演完了叫
+			_get_off()
 	if _by == "" or m.world == null:
 		return
 	_wait += delta
@@ -318,6 +329,52 @@ func _arrive() -> void:
 func _drop_here() -> void:
 	_to = _here()
 	_arrive()
+
+
+## 家里的车把两个人接过来了（server/src/treat.ts，事件带着 ride）：车先到、两个人下车，再摆那张卡。
+## 接手了返回 true，演完用不带 ride 的那份再叫一遍 card；平面画面演不了车、正开着别的卡，返回 false 照常摆卡
+func fetched(data: Dictionary, card: Callable) -> bool:
+	if not bool(data.event.get("ride", false)) or _stage() == null or m.modal.visible or _then.is_valid():
+		return false
+	var rest := data.duplicate()
+	rest.event = data.event.duplicate()
+	rest.event.erase("ride")
+	_then = card.bind(rest)
+	_come = ""
+	for z in m.content.map.zones:
+		if str(z.id) == str(_dict(m.events_by_id.get(data.event.eventId)).get("where", "")):
+			_come = str(z.scene)
+	_come_wait = 0.0
+	for r: String in data.event.roles:
+		_stage().riding[r] = true
+	tag.visible = false
+	m._toast("有车来，接你们俩")
+	return true
+
+
+func _get_off() -> void:
+	var off := func() -> void:
+		if _stage() != null:
+			_stage().riding.clear()
+		get_tree().create_timer(CARD).timeout.connect(_deal)
+	if _stage() == null or m.world.me() == null:
+		_deal()
+		return
+	_ride_node().drop("car", m.world.me().position.x / 100.0, off)
+	_sound("car", false)
+
+
+## 摆卡。这几秒里那件事要是已经结了（影子替我选了），就不摆了
+func _deal() -> void:
+	var card := _then
+	_then = Callable()
+	if m.world == null or not card.is_valid():
+		return
+	if _stage() != null:
+		_stage().riding.clear()
+	var live: Variant = m.last_world.get("event")
+	if live is Dictionary and str(live.get("eventId", "")) == str(card.get_bound_arguments()[0].event.eventId):
+		card.call()
 
 
 ## 坐车来的这一段，司机在车门那儿候着

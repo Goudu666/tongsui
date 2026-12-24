@@ -377,6 +377,7 @@ function playLife(seed) {
 
   let lastTurn = -1, dayStart = 0, daySlots = [], lastSlot = -1, slotStart = 0, lastEventAt = 0;
   let curEvent = null, eventSince = 0, dayStory = [], prevEnergy = 0;
+  let aside = null; // 没轮到的那个人打算说的一句
   const MAX_TICKS = 6 * 3600 * TICK; // 六个钟头还没完就算卡住了
   while (rep.ticks < MAX_TICKS) {
     const s = R.life();
@@ -450,6 +451,19 @@ function playLife(seed) {
         // 两个人动手的（一二三、双人戏）：机器人不会画也不会数，照真人演一场的工夫等着，再把手交给服务器
         if (ev.duo) for (const r of pe.roles) players[r].wait += THINK.duo * TICK;
         rep.beats[rep.beats.length - 1].play = !!(ev.duo || ev.tandem);
+        // 插一手（server/src/aside.ts）：没轮到的那个人读得和本人一样快，多半想得出一句；比本人慢了就没说上。认真的人八成开口，随便的四成
+        const by = G("asideWho")(s, C, pe);
+        aside = by && players[by].online && rand() < (PERSONA === "careful" ? 0.8 : 0.4) ? { by, wait: Math.round((THINK.event / 2 + len * THINK.perChar + rand() * 4) * TICK) } : null;
+      }
+      if (aside && aside.wait-- <= 0) {
+        const can = evOf(pe.eventId).options.filter((o) => !o.requires && !o.cost);
+        const grab = rand() < 0.1 && G("asideMayGrab")(s, aside.by);
+        if (can.length) {
+          msgs.push(R.msg(players[aside.by].presence, OP.ASIDE, { [grab ? "grab" : "say"]: pick(can).id }));
+          rep.beats[rep.beats.length - 1].hand = true;
+          players[pe.roles[0]].wait += TICK; // 看见了，愣一下
+        }
+        aside = null;
       }
       for (const r of pe.roles) {
         const P = players[r];
@@ -474,6 +488,7 @@ function playLife(seed) {
         let o = null;
         if (PERSONA === "careful" && mine.length) o = ev.options.find((x) => x.id === mine[0]);
         else if (PERSONA === "careful" && theirs.length) o = ev.options.find((x) => x.id === theirs[0]);
+        if (pe.aside && rand() < 0.5) o = ok.find((x) => x.id === pe.aside.id) || null; // TA 指了一项：一半时候听
         // 默契事件：认真的两个人六成选到一块儿（先选第一个能选的）
         if (!o) o = PERSONA === "careful" && rand() < 0.6 ? ok[0] : pick(ok.length ? ok : ev.options);
         msgs.push(R.msg(P.presence, OP.CHOOSE, { optionId: o.id }));

@@ -66,18 +66,21 @@ func _show_scroll(replay := false) -> void:
 	bar.add_theme_constant_override("separation", 26)
 	bar.alignment = BoxContainer.ALIGNMENT_END
 	m.screen.add_child(bar)
-	var hint: Label = m._label(bar, "拖着看。两条线并成一条的地方，是你们走了同一条路。", 30, P.INK_SOFT)
+	var hint: Label = m._label(bar, "拖着看。两条线并成一条的地方，是你们走了同一条路。" if view.get_meta("scroll").model.slips.is_empty() else "拖着看。", 30, P.INK_SOFT)
 	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hint.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	hint.autowrap_mode = TextServer.AUTOWRAP_OFF
 	if not LifeScroll.DayAlbum.list(m.life).is_empty() or not LifeScroll.SnapAlbum.of_life(LifeScroll.DayAlbum.line, int(m.life.get("life", 1))).is_empty():
 		m._quiet(bar, "翻相册", m.sysmenu.open_album.bind(false))
 	m._quiet(bar, "再放一遍", func(): _play_scroll(view))
-	m._quiet(bar, "存成一张图", func(): _save_scroll(view.get_meta("scroll")))
+	var paper: LifeScroll = view.get_meta("scroll")
+	m._quiet(bar, "存成一张图", _save_scroll.bind(paper, false))
+	if not paper.model.slips.is_empty():
+		m._quiet(bar, "连那两行字一起存", _save_scroll.bind(paper, true))  # 写给对方的话，印不印到图上由人挑
 	for b in bar.get_children():
 		if b is Button:
 			b.autowrap_mode = TextServer.AUTOWRAP_OFF  # 「存成一张图」折成两行就比旁边的高一头
-	m._primary(bar, "往下看", show_keeps)
+	m._primary(bar, "往下看", show_keeps).autowrap_mode = TextServer.AUTOWRAP_OFF
 	if replay:
 		_play_scroll(view)
 
@@ -143,7 +146,8 @@ func _play_scroll(view: ScrollContainer) -> void:
 
 
 ## 把整张长卷存进相册
-func _save_scroll(scroll: Control) -> void:
+func _save_scroll(scroll: LifeScroll, words: bool) -> void:
+	scroll.with_words = words
 	save_picture(scroll, "长卷", "scroll")
 
 
@@ -226,6 +230,7 @@ func show_ending_page() -> void:
 	else:
 		m._primary(left, "回到标题", m._show_title)
 	m.legacy.left_behind(right)
+	m.sealed.ending_button(left)
 	# 右栏底下空着的地方：这一世的相册，点开一章一页
 	var tag: Button = m.sysmenu.AlbumTag.new()
 	if tag.fill(m.life):

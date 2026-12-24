@@ -78,12 +78,17 @@ for (const e of C.story?.events || []) {
 const worldPickAction = G("worldPickAction"), worldDutyOpen = G("worldDutyOpen"), lifeOptionLock = G("lifeOptionLock");
 // 机器人想做的事是按「哪一类」说的：念书在小时候是翻小人书、长大了是看书；河边小时候放风筝、大了是走一圈
 const KIN = { study: ["study", "picture_book", "read"], play_river: ["play_river", "walk_river", "ball"], play_alley: ["play_alley", "chat"] };
+// 每处住处都有一张「我的床、我的饭桌」（zone.owner），TA 家那张、老楼那张也写着 qing / mei。要问一声这个人到底用不用得了：
+// 以前拿到头一张就走，住小洋楼、大院、筒子楼的机器人一直去够别人家的桌子，够不着，一辈子没在家吃过几顿饭、睡过几觉，
+// 平均心情平白低好几分（12-24 查出来的）
+const usable = (s, role, sp) => !worldCanAct(s, C, role, sp.id, true);
 const spotFor = (s, action, role) => {
   const ids = KIN[action] || [action];
   let any = null;
   for (const sp of C.map.spots) {
     const act = worldPickAction(s, C, role, sp).act;
     if (!act || !ids.includes(act.id)) continue;
+    if (!usable(s, role, sp)) continue;
     const z = zoneOf.get(sp.zone);
     if (z.owner === role) return sp;
     if (!z.owner && !any) any = sp;
@@ -105,6 +110,21 @@ function tryAct(s, role, action) {
 
 // 一天五段（world.ts 的 SLOTS）：走路不花时间，机器人每段定一件事；顺手的事（吃、洗、敲门）做完接着定
 const worldOverlaps = G("worldOverlaps"), worldDutySlots = G("worldDutySlots"), worldReady = G("worldReady"), worldPass = G("worldPass");
+
+// 各家自己的乐子（map.yaml 里 requires.flags 写着 born_villa / fam_poor 的那些，docs/BIRTH.md 第十节）：挂在菜单里，要点名才做
+const TREATS = C.map.actions.filter((a) => (a.requires?.flags || []).some((f) => f === "born_villa" || f === "fam_poor") && !a.quick).map((a) => a.id);
+/** 想玩的时候四回里有一回玩自家的：这会儿做得了的里头随便挑一样 */
+function tryTreat(s, role, R) {
+  const can = [];
+  for (const sp of C.map.spots) for (const id of sp.actions) if (TREATS.includes(id) && !worldCanAct(s, C, role, sp.id, true, id)) can.push([sp, id]);
+  if (!can.length) return false;
+  const [sp, id] = can[Math.floor(R() * can.length)];
+  const a = s.world.actors[role], was = [a.x, a.y];
+  a.x = sp.at[0]; a.y = sp.at[1];
+  if (!worldAct(s, C, role, sp.id, true, id).error) return true;
+  [a.x, a.y] = was;
+  return false;
+}
 
 /** 机器人在空闲时决定做什么。返回 true 表示开始了一个行动（或原地等事件） */
 function botStep(s, role, bot, pairing, R, day) {
@@ -166,6 +186,7 @@ function botStep(s, role, bot, pairing, R, day) {
   else if (bot === "earner") want = r < 0.65 ? "work" : r < 0.85 ? PLAY[Math.floor(R() * 3)] : "study";
   else if (bot === "homebody") want = r < 0.35 ? "knock" : r < 0.55 ? "study" : r < 0.7 ? "wash" : "eat";
   else want = r < 0.3 ? "study" : r < 0.7 ? PLAY[Math.floor(R() * 3)] : r < 0.85 ? "work" : "knock";
+  if (PLAY.includes(want) && TREATS.length && R() < 0.25 && tryTreat(s, role, R)) return true;
   if (tryAct(s, role, want)) return true;
   if (tryAct(s, role, PLAY[Math.floor(R() * 3)])) return true;
   if (tryAct(s, role, "knock")) return true;

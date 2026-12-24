@@ -29,6 +29,9 @@ const CUE_DB := {
 	"pass": -4.0, "seal": -1.0, "settle": -4.0, "miss": -9.5, "stamp": 2.0, "xingmu": -6.0,
 	# 敲三下（docs/KNOCK.md）：一下一声，对门那边传来的比自己手底下的响
 	"knock_crib": -7.0, "knock_wood": -2.0, "knock_pipe": -6.0, "knock_bell": -12.0, "knock_ring": -12.0, "knock_buzz": -6.0,
+	# 投胎推门（ui/birth_page.gd）：越往上越响，头等那两下是全游戏最响的
+	"gate_push": -6.0, "gate_glow": -7.0, "gate_hush": -6.0, "gate_gold": -1.0, "gate_open_yard": -4.0, "gate_open": -3.0,
+	"gate_open_top": -2.0, "gate_rush": -8.0, "gate_beat": -3.5, "gate_top": -1.5,
 	# 仪式
 	"birth": -2.5, "day_end": -6.0, "death": -6.5,
 	# 行动（audio_director.act 另外再 -4）

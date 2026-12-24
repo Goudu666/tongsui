@@ -354,8 +354,8 @@
 - id: bd_v_table
   kind: solo
   stage: childhood
-  weight: 6
-  requires: { minAge: 5, maxAge: 11, flags: [ born_villa ] }
+  weight: 2
+  requires: { minAge: 9, maxAge: 11, flags: [ born_villa ] }
   title: 一张长桌子
   text: 饭桌能坐十二个人，今晚坐了一个。阿姨把菜一样一样端上来，摆在离你最近的那一头，站在后头等着。
   options:
@@ -365,8 +365,8 @@
 - id: bd_v_driver
   kind: solo
   stage: childhood
-  weight: 6
-  requires: { minAge: 6, maxAge: 11, flags: [ born_villa ] }
+  weight: 2
+  requires: { minAge: 9, maxAge: 11, flags: [ born_villa ] }
   title: 司机叔叔
   text: 接你放学的叔叔，车里压着一张照片，是个跟你一般大的孩子。他说那孩子放学自己走，五里地。
   options:
@@ -376,8 +376,8 @@
 - id: bd_v_guests
   kind: solo
   stage: childhood
-  weight: 5
-  requires: { minAge: 6, maxAge: 11, flags: [ born_villa ] }
+  weight: 2
+  requires: { minAge: 9, maxAge: 11, flags: [ born_villa ] }
   title: 下来弹一个
   text: 楼下来了客人。你爸在楼梯口喊：「下来，给叔叔伯伯弹一个。」客厅里坐着七八个人，烟雾腾腾的。
   options:
@@ -388,8 +388,8 @@
   kind: solo
   stage: childhood
   seasons: [ summer, autumn ]
-  weight: 5
-  requires: { minAge: 5, maxAge: 11, flags: [ born_villa ] }
+  weight: 2
+  requires: { minAge: 9, maxAge: 11, flags: [ born_villa ] }
   title: 墙外头的皮球
   text: 一只皮球从墙外头飞进来，滚到草地当中。墙外头有人喊：「劳驾，扔出来！」听声音，不止三个孩子。
   options:

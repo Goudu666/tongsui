@@ -276,7 +276,11 @@ func _giggle() -> Dictionary:
 ## 伸懒腰：先缩一下，两只手扣在头顶往上抻，脚跟都踮起来了；再往一边弯；一松劲，胳膊掉下来
 func _up_arm() -> Dictionary:
 	# 胳膊有多长就抻多高：小孩胳膊短、头大，两只手只够到头顶上一点
-	return _arm("head", Vector3(0.10, {"childhood": 1.75, "teen": 2.75}.get(f.stage, 2.95 if not _girl() else 2.65), -0.05), Vector3(-0.70, 0.70, 0.0), Vector3(0.0, 1.0, 0.1), Vector3(1.0, 0.1, 0.25), "palm", "flat")
+	var y: float = {"childhood": 1.75, "teen": 2.75}.get(f.stage, 2.95 if not _girl() else 2.65)
+	# 这个高度是拿头当尺子量的。画出来的头放大了，胳膊可没跟着长，得按原来的尺子算回去
+	var low := float(f._spec.head_c[1]) / (float(f._spec.hr) * 1.15) - 0.087
+	y = (y + low) / float(f._spec.get("big", 1.0)) - low
+	return _arm("head", Vector3(0.10, y, -0.05), Vector3(-0.70, 0.70, 0.0), Vector3(0.0, 1.0, 0.1), Vector3(1.0, 0.1, 0.25), "palm", "flat")
 
 
 func _reach_in() -> Dictionary:

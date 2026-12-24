@@ -6,6 +6,7 @@ extends SceneTree
 ## --face=brow_up:1,wide:1：直接拧脸上的表情零件（名字见 figure_face.gdshader）。
 ## --id：站直正视的证件照，配 --yaw=0,40,86 和 --smile=0.5。
 ## --season=summer：穿哪个季节的衣服，没有那一身的还穿平常的。
+## --plain：纯绿底、没有地，拿来抠剪影。
 ## --folk：街坊（who 写模型名，folk_xxx）。
 const Figure := preload("res://scripts/world3d/figure3d.gd")
 var opt := {"out": "/tmp/fig", "pose": "idle", "who": "", "dir": "", "yaw": "", "name": "", "phase": "", "size": "1920x1080", "t": "0.8"}
@@ -36,6 +37,8 @@ func _run() -> void:
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color("#d8735a") if evening else Color("#cfc6b4")
+	if opt.has("plain"):
+		env.background_color = Color(0.0, 1.0, 0.0)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = shade
 	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
@@ -57,6 +60,7 @@ func _run() -> void:
 	fm.albedo_color = Color("#a89c88")
 	fm.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 	floor.material_override = fm
+	floor.visible = not opt.has("plain")
 	vp.add_child(floor)
 	var who: Array = []
 	if opt.who == "":
@@ -70,7 +74,7 @@ func _run() -> void:
 	if turn:
 		who = [who[0], who[0], who[0], who[0]]
 	var close := opt.has("close")
-	var gap := 0.50 if close else 0.86
+	var gap := (0.36 if opt.has("id") else 0.50) if close else 0.86
 	var figs: Array = []
 	for i in who.size():
 		var f := Figure.new()
@@ -113,7 +117,7 @@ func _run() -> void:
 	var span := maxf(tall * 1.22, gap * (who.size() + 0.15) / aspect)
 	var mid := span * 0.5 - tall * 0.09
 	if close:
-		span = maxf(0.40 if opt.has("id") else 0.52, (0.33 if opt.has("id") else gap) * who.size() / aspect)
+		span = maxf(0.40 if opt.has("id") else 0.52, gap * who.size() / aspect)
 		mid = tall - span * (0.42 if opt.has("id") else 0.36)
 	cam.fov = 14.0
 	var dist := span * 0.5 / tan(deg_to_rad(7.0))

@@ -5,10 +5,11 @@ extends SceneTree
 ## shots.json：[{"name":"b01", "x":520, "floor":1, "minute":480, "stage":"childhood", "season":"spring", "turn":0,
 ##               "gap":120, "other_floor":1, "me":"study", "other":"", "wealth":[1,2], "items":["tv","books"], "decade":"八十年代"}]
 ##   "clean": true 只要屋子：没有人、没有字和点位（投胎页「落在哪家」那五张相片 client/art/keyart/home_*.jpg 就是这么拍的，名单在 tools/shots/homes.json）。
+##   "nobody": true 主角不在（街坊和路人还在）：投胎「推门」进去看见的那几张（client/art/keyart/birth_*.jpg，名单在 tools/shots/births.json）。
 ##   没给 --shots 就按这张图的宽度从左到右均匀拍五张（白天、傍晚、夜里轮着）。
 ##   wealth / items / decade 只在楼里有用：两家的家境、两家各有什么（同一份给两家）、年代名。
 ## --film=15：不拍单张，每张录 secs 秒（默认 6），看人怎么走过去、坐下、动手。
-##   录像可以排戏："cues": [{"t":0.5, "who":"mei", "walk":150, "secs":1.4}, {"t":2, "who":"qing", "emote":"wave", "secs":1.4}, {"t":4, "who":"mei", "face":-1}, {"t":5, "who":"qing", "loop":"talk"}, {"t":6, "who":"qing", "do":"huqin"}, {"t":7, "who":"mei", "duet":"clap"}, {"t":8, "who":"mei", "fid":"stretch"}]
+##   录像可以排戏："cues": [{"t":0.5, "who":"mei", "walk":150, "secs":1.4}, {"t":2, "who":"qing", "emote":"wave", "secs":1.4}, {"t":4, "who":"mei", "face":-1}, {"t":5, "who":"qing", "loop":"talk"}, {"t":6, "who":"qing", "do":"huqin"}, {"t":7, "who":"mei", "duet":"clap"}, {"t":8, "who":"mei", "fid":"stretch"}, {"t":9, "who":"mei", "arc":"caught"}]
 ##   walk 走多少像素（负的往左），emote 演哪一出，face 朝哪边（1 右 -1 左，0 不管），loop 做着什么（"" 停下）。
 ##   "bare": true 只要 3D 那层（名字牌、点位牌、气泡都盖掉），人还在。
 ##   "zoom": 1.8 镜头推近几倍，"aim": [x, 离地几米] 对准哪，写成 [[秒, 几倍, x, 离地几米], …] 的 "dolly" 就是推拉。
@@ -112,6 +113,7 @@ func _cue(st: Node, cues: Array, t: float) -> void:
 		if c.has("emote"):
 			if on:
 				a._emote = str(c.emote)
+				a.emote_n += int(just)
 			elif t >= at + secs and t - 1.0 / film < at + secs:
 				a._emote = ""
 		if c.has("face") and just:
@@ -127,6 +129,16 @@ func _cue(st: Node, cues: Array, t: float) -> void:
 			st.ask_duet(str(c.duet))
 			st._duet_wait = 0.0
 			st._duet_n = int(c.get("turn", st._duet_n))
+		if c.has("arc") and just:            # 两个人互相变脸，who 起头（regard3d.gd）；"quiet" 就是谁也别演
+			if c.arc == "quiet":
+				st._faces._wait = 1e6
+				st._duet_wait = 1e6
+				for o: Node2D in w.actors.values():
+					o._emote = ""                # 一进图会互相招手，收了
+			else:
+				st._faces.ask(str(c.arc), str(c.who))
+		if c.has("mood") and just:           # 这会儿心情（0 到 100），身子和脸都照它
+			a.needs["mood"] = float(c.mood)
 		if c.has("fid") and just:            # 站着的小动作（fidgets3d.gd）
 			var f: Node3D = st.figures[c.who]
 			f._actor().deck.only(str(c.fid), f._since * f._actor().pace)
@@ -150,7 +162,9 @@ func _dolly(st: Node, s: Dictionary, t: float) -> void:
 	if s.get("follow", false):           # 跟拍：dolly 里的 x 当成「比两个人中间偏多少」
 		k = k.duplicate()
 		k[2] = float(k[2]) + (st.figures.qing.position.x + st.figures.mei.position.x) * 50.0
-	cam.position = Vector3(float(k[2]) / 100.0, float(k[3]) + st.LIFT, cam.position.z)
+	# 移轴镜头：相机偏在取景框外头多少，每张图不一样，从 frustum_offset 倒着算
+	var off: Vector2 = cam.frustum_offset * cam.position.z / st.NEAR
+	cam.position = Vector3(float(k[2]) / 100.0 - off.x, float(k[3]) - off.y, cam.position.z)
 	cam.size /= float(k[1])
 
 
@@ -237,7 +251,7 @@ func _run() -> void:
 				if c is CanvasItem:
 					c.visible = false
 		var clean := bool(s.get("clean", false))
-		me.visible = not clean
+		me.visible = not clean and not bool(s.get("nobody", false))
 		if w.stage3d != null and lod > 0.0:
 			w.stage3d.vp.mesh_lod_threshold = lod
 		if w.stage3d != null:
@@ -251,6 +265,9 @@ func _run() -> void:
 			await _film(w.stage3d, s)
 			continue
 		_settle(w.stage3d, float(s.get("wait", 2.6)))
+		if (s.has("zoom") or s.has("dolly")) and w.stage3d.active():  # 推近了拍：舞台自己每帧要把镜头摆回去，先停下
+			w.stage3d.set_process(false)
+			_dolly(w.stage3d, s, 0.0)
 		await _frames(2)
 		await RenderingServer.frame_post_draw
 		var img := root.get_texture().get_image()
@@ -259,6 +276,7 @@ func _run() -> void:
 		print("%s：%d 面，%d 次绘制，贴图 %d MB" % [s.name, info.call(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), info.call(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), info.call(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) / 1048576])
 		if "--tex" in OS.get_cmdline_user_args():  # 贴图账：谁最占显存
 			_ledger(w.stage3d)
+		w.stage3d.set_process(true)
 		print("shot ", s.name, " 3d=", w.stage3d.active())
 		if perf:
 			for on in [true, false]:

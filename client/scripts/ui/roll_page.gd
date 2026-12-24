@@ -57,7 +57,7 @@ func show_roll() -> void:
 	var mine: Dictionary = m.life.rolls[m.my_role]
 	var theirs: Dictionary = m.life.rolls[m._other()]
 	# 顶上通栏：户口簿，两家的家境（定死的）；底下才是能重抽的
-	var homes := HomeStrip.of(m.life.rolls, m.names, m.my_role, m._other())
+	var homes := HomeStrip.of(m.life.rolls, m.names, m.my_role, m._other(), m.content.get("families", []))
 	if not homes.is_empty():
 		m._gap(m.body, 2)  # 头一行的条子歪着一点，别让滚动区的上沿切着
 		_cohort_head(m.body)
@@ -138,11 +138,21 @@ func _show_birth(homes: Array) -> void:
 	if is_instance_valid(birth):
 		birth.queue_free()
 	birth = BirthPage.new()
-	birth.setup(homes)
+	birth.setup(homes, int(m.life.get("life", 1)) > 1)
 	birth.hold = func() -> bool: return m.fx.is_busy() or m.knocks.ward != null
 	birth.gone = func() -> bool: return m._page_id != "roll" or not m.screen.visible
 	birth.sound = m.juice.cue
+	birth.burst = m.juice.burst
+	if bool(homes[0].home.get("gate", false)) and bool(homes[1].home.get("gate", false)) and m.net != null:
+		birth.tell = m.net.send_gate
+		if not m.net.gate_pushed.is_connected(_on_gate):
+			m.net.gate_pushed.connect(_on_gate)
 	m.screen.add_sibling(birth)  # 盖住这一页，压在弹窗和提示条底下
+
+
+func _on_gate(data: Dictionary) -> void:
+	if is_instance_valid(birth):
+		birth.ta_push(bool(data.get("on", false)))
 
 
 ## 这一世两个人生在哪个年代（服务器 life.cohort）：同一年生，一个名字、一句小字。老服务器不发就不写

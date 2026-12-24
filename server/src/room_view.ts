@@ -125,8 +125,9 @@ function snapshot(s: LifelineMatch, role: Role) {
   var life = s.record.life!;
   var view: any = {};
   for (var k in life) {
+    // 封着的字（sealed.ts）一个都不许漏出去，只走 sealedView()
     // duet 不原样给：里面有「对门当年猜我会选什么」，只走 duetView()
-    if (k === "rng" || k === "seed" || k === "world" || k === "duet") continue;
+    if (k === "rng" || k === "seed" || k === "world" || k === "duet" || k === "sealed") continue;
     view[k] = (life as any)[k];
   }
   // 生在几等人家、住哪儿（birth.ts）：投胎页上头那一条、对门牌子上「TA 住哪儿」读它。只加了可选字段
@@ -135,6 +136,7 @@ function snapshot(s: LifelineMatch, role: Role) {
   view.keep = keepView(life, role); // 留一天（keep.ts）：TA 留的是哪天，走完了才给
   view.abode = { qing: birthHomeOf(life, "qing"), mei: birthHomeOf(life, "mei") };
   if (life.phase !== "roll") view.duet = duetView(life, role);
+  view.sealed = sealedView(life, CONTENT);
   // 出生年代和现在是哪个年代（era.ts）：给人看的名字，不给年份
   var ev0 = eraView(life, CONTENT);
   view.cohort = ev0.cohort;
@@ -161,6 +163,7 @@ function snapshot(s: LifelineMatch, role: Role) {
         costs: lifeMilestoneCosts(life, CONTENT),
         hooks: promiseWarns(life, CONTENT),
         tandem: tandemView(CONTENT, w.event),
+        duo: duoView(life, CONTENT, w.event),
       };
     }
     view.world = { minute: Math.floor(w.minute), slot: w.slot, ready: worldReadyView(life), playing: w.playing, rest: w.rest, actors: w.actors, event: ev, story: storyView(life, CONTENT) };
@@ -171,11 +174,13 @@ function snapshot(s: LifelineMatch, role: Role) {
   return { lifelineId: s.lifelineId, names: s.record.names, life: view, you: role, online: online(s), protocols: protocols(s), tick: s.tick, solo: !!s.record.solo };
 }
 
-/** EVENT 里发出去的那件事：要动手的事只给看得见的那一层（攥到哪一步），不带钟上的时刻和跟着数的那一位的打算 */
-function eventView(pe: PendingEvent): any {
-  if (!pe.tandem) return pe;
+/** EVENT 里发出去的那件事：要动手的事只给看得见的那一层（攥到哪一步），不带钟上的时刻和跟着数的那一位的打算。双人戏（duo.ts）只说有一场什么戏 */
+function eventView(life: LifeState, pe: PendingEvent): any {
+  var duo = duoView(life, CONTENT, pe);
+  if (!pe.tandem && !duo) return pe;
   var out: any = {};
-  for (var k in pe) out[k] = k === "tandem" ? tandemView(CONTENT, pe) : (pe as any)[k];
+  for (var k in pe) if (k !== "duo") out[k] = k === "tandem" ? tandemView(CONTENT, pe) : (pe as any)[k];
+  if (duo) out.duo = duo;
   return out;
 }
 
@@ -285,7 +290,7 @@ function worldView(s: LifelineMatch) {
     hints.push(hv);
   }
   // tandem：要两个人同时动手的事攥到哪一步、各数了几下（tandem.ts）；不是那种事就是 null
-  var ev = w.event ? { eventId: w.event.eventId, kind: w.event.kind, roles: w.event.roles, chosen: { qing: !!w.event.choices.qing, mei: !!w.event.choices.mei }, tandem: tandemView(CONTENT, w.event) } : null;
+  var ev = w.event ? { eventId: w.event.eventId, kind: w.event.kind, roles: w.event.roles, chosen: { qing: !!w.event.choices.qing, mei: !!w.event.choices.mei }, tandem: tandemView(CONTENT, w.event), duo: duoView(life, CONTENT, w.event) } : null;
   // tick：服务器时间轴（每秒 TICK_RATE 跳），客户端按它做插值缓冲
   // bond 一项一项写：局面里的对象每一跳键的先后不一定（goja 里是 Go 的 map），原样交出去 worldDelta 会当成变了
   return {
@@ -304,6 +309,8 @@ function worldView(s: LifelineMatch) {
     habits: { qing: habitView(life, CONTENT, "qing"), mei: habitView(life, CONTENT, "mei") },
     // 心思（focus.ts）：各自定的是哪样、这会儿日子是不是自己在过、该不该重新定。只加了可选字段，PROTOCOL_VERSION 不动
     focus: { qing: focusView(life, CONTENT, "qing", roomAutoOn(s, "qing"), roomAsk(s, "qing")), mei: focusView(life, CONTENT, "mei", roomAutoOn(s, "mei"), roomAsk(s, "mei")) },
+    // 叫车、抄近路（lift.ts）：各自会哪一种，这一段里谁刚叫过。只加了可选字段，PROTOCOL_VERSION 不动
+    lift: liftView(life, CONTENT),
     // 等（tandem.ts）：今天那件默契事谁先到了地方、等了多久。没人在等就是 null
     early: tandemEarlyView(life, CONTENT),
     // 拉钩（promise.ts）：这会儿摆着的钩、各伸了哪一个，拉上了还没到岁数的。没有就是 null。只加了可选字段，PROTOCOL_VERSION 不动
@@ -312,6 +319,6 @@ function worldView(s: LifelineMatch) {
     knock: knockView(life),
     // 等谁、还有几秒影子替他定；still：日子停着（走了的那个人在看，活着的那个人不在）。只加了可选字段，PROTOCOL_VERSION 不动
     hold: holdView(s),
-    still: !roomRuns(s, life),
+    still: !roomRuns(s, life) && !roomPens(s).length, // 有人对着纸写字也停着，那不是「等 TA 回来」（谁在写走 SEALED 的 pen）
   };
 }

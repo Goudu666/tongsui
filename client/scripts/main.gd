@@ -12,7 +12,9 @@ const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
 const GestureTray := preload("res://scripts/ui/gesture_tray.gd")
 const PromiseUi := preload("res://scripts/ui/promise_ui.gd")
+const LiftUi := preload("res://scripts/ui/lift_ui.gd")
 const HabitUi := preload("res://scripts/ui/habit_ui.gd")
+const SealedUi := preload("res://scripts/ui/sealed_ui.gd")
 const FocusUi := preload("res://scripts/ui/focus_ui.gd")
 const AfterMe := preload("res://scripts/ui/after_me.gd")
 const KnockUi := preload("res://scripts/duet/knock_ui.gd")
@@ -30,6 +32,7 @@ const Stage3D := preload("res://scripts/world3d/stage3d.gd")
 const Near := preload("res://scripts/ui/near.gd")
 const ContentStore := preload("res://scripts/net/content_store.gd")
 const DuetUI := preload("res://scripts/duet/duet_ui.gd")
+const DuoUI := preload("res://scripts/duet/duo_ui.gd")
 const TandemUI := preload("res://scripts/duet/tandem_ui.gd")
 const WaitUI := preload("res://scripts/duet/wait_ui.gd")
 const LetterCard := preload("res://scripts/ui/letter_card.gd")
@@ -77,7 +80,9 @@ var keeps: KeepUi  ## 留一天：一章过完各留一天，走到最后翻开�
 var knocks: KnockUi  ## 敲三下：按钮、定暗号、最后一回（duet/knock_ui.gd，docs/KNOCK.md）
 var drama: DramaUi  ## 重场戏：弹卡之前、选完以后一句一句演的那几句（ui/drama_ui.gd）
 var after: AfterMe  ## 人走了以后：离世那一页、我先走了看着 TA 过的那几年（ui/after_me.gd）
+var sealed: SealedUi  ## 封着的一行字：小时候写、老了拆（ui/sealed_ui.gd）
 var focus: FocusUi  ## 心思：过一道关定一回这几年图什么，日子照着它自己过（ui/focus_ui.gd）
+var lifts: LiftUi  ## 叫车、抄近路、上 TA 的车（ui/lift_ui.gd）
 var habits: HabitUi  ## 习惯：过一道坎挑一个，和「这个人」那一页（ui/habit_ui.gd）
 var goal_panel: GoalPanel  ## 下一个人生关口（HUD 里日历牌下面那条纸带，点开看全部的线）
 var action_btn: Button
@@ -144,6 +149,7 @@ var life: Dictionary = {}
 var last_world: Dictionary = {}
 var offline_preview := false
 var duet: DuetUI  ## 「接话」的界面：搭上了 / 回话（见 docs/DUET.md）
+var duo: DuoUI  ## 双人戏：满屏的一场，两个人四只手（见 docs/DUET.md 第七节）
 var tandem: TandemUI  ## 「一二三」的界面：一人一头、数到三、等（见 docs/DUET.md 第六节）
 var waits: WaitUI  ## 在等谁、还有几秒；「你不在的时候」（duet/wait_ui.gd）
 var legacy: LegacyUI  ## 传承的界面：投胎页的老物件、结局页的再来一世（见 docs/LEGACY.md）
@@ -177,6 +183,7 @@ const TOAST_ANCHOR := 0.72  ## 整页上提示条在屏高这么多的地方（�
 func _ready() -> void:
 	duet = DuetUI.new(self)
 	tandem = TandemUI.new(self)
+	duo = DuoUI.new(self)
 	waits = WaitUI.new(self)
 	legacy = LegacyUI.new(self)
 	lobby = LobbyPages.new(self)
@@ -304,8 +311,12 @@ func _build_layers() -> void:
 	snaps = DaySnap.new(self)
 	add_child(snaps)
 	hud.add_child(promises)
+	lifts = LiftUi.new(self)
+	hud.add_child(lifts)
 	habits = HabitUi.new(self)
 	hud.add_child(habits)
+	sealed = SealedUi.new(self)
+	hud.add_child(sealed)
 	focus = FocusUi.new(self)
 	hud.add_child(focus)
 	after = AfterMe.new(self)
@@ -459,6 +470,8 @@ func _build_layers() -> void:
 	modal.add_child(drama)
 	modal_body.minimum_size_changed.connect(_fit_modal)
 	ui.resized.connect(_fit_modal)
+
+	ui.add_child(sealed.stage)  # 盖在弹窗上头：写字、拆信的时候整屏就这一张纸
 
 	# 提示条：一张贴歪的小纸条
 	toast = Kit.card(Kit.accent, 26.0, false, 6.0)
@@ -900,7 +913,7 @@ func _process(delta: float) -> void:
 		hud.minute = _preview_minute
 		world.set_minute(_preview_minute)
 	world.watching = _other() if after.on else ""
-	world.controllable = not modal.visible and not screen.visible and not world.playing and not sysmenu.is_open() and not after.on and not knocks.busy() and not keeps.busy()
+	world.controllable = not modal.visible and not screen.visible and not world.playing and not sysmenu.is_open() and not after.on and not knocks.busy() and not keeps.busy() and sealed.mode == ""
 	_pump_era(delta)
 	_refresh_partner()
 	_sweep_clock(delta)
@@ -1070,7 +1083,10 @@ func _make_net() -> void:
 		net.log_entries.connect(_on_log_entries)
 		net.presence.connect(_on_presence)
 		net.again_state.connect(legacy.on_again)
+		net.sealed_state.connect(sealed.on_state)
+		net.failed.connect(func(_text: String): sealed.unsent())
 		net.tandem_beat.connect(tandem.on_beat)
+		net.duo_beat.connect(duo.on_msg)
 		net.emote_received.connect(gestures.receive)
 		net.knock_heard.connect(knocks.on_knock)
 		net.keep_changed.connect(keeps.on_keep)
@@ -1183,10 +1199,12 @@ func _on_snapshot(data: Dictionary) -> void:
 			_refresh_hud()
 			if AfterMe.watching(life, my_role):
 				return
+			sealed.on_snapshot(life)
 			waits.on_snapshot(data)  # 我不在的时候过了什么，先说一遍
 			duet.on_snapshot()  # 影子替我选过的，现在问我
 		"ended":
 			after.reset()
+			sealed.on_snapshot(life)
 			_gone = ""  # 两个人都走了：直接放一生，离世那一页不再单独弹
 			ending.show_ending()
 
@@ -1200,6 +1218,7 @@ func _resume_event(pe: Variant) -> void:
 		return
 	var mine: Variant = pe.get("mine")
 	if modal.visible and str(modal.get_meta("waiting_event", "")) == str(pe.eventId):
+		duo.resume(pe)  # 双人戏：断着的那会儿对方动了什么，要一整份回来
 		# 选是选了，消息正好断在路上：服务器那边还空着。替他再送一遍，不然两头都写着「等 TA」，谁也不动
 		if mine == null and str(modal.get_meta("chosen", "")) != "":
 			net.choose(str(modal.get_meta("chosen")))
@@ -1308,9 +1327,11 @@ func _leave_world() -> void:
 	hud.visible = false
 	gestures.reset()
 	promises.reset()
+	lifts.reset()
 	habits.reset()
 	knocks.reset()
 	keeps.reset()
+	sealed.reset()
 	focus.reset()
 	after.reset()
 	_gone = ""
@@ -1621,8 +1642,10 @@ func _on_world_state(data: Dictionary) -> void:
 			_held_event = {}
 	juice.on_world(data)
 	tandem.on_world(data)
+	duo.on_world(data)
 	waits.on_world(data)
 	promises.on_world(data)
+	lifts.on_world(data)
 	habits.on_world(data)
 	knocks.on_world(data)
 	focus.on_world(data)

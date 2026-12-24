@@ -113,7 +113,7 @@ func take_turn(then: Callable) -> bool:
 
 
 func _process(_delta: float) -> void:
-	if _want and page == null and not m.fx.is_busy() and not m.screen.visible:
+	if _want and page == null and not m.fx.is_busy() and not m.screen.visible and m.sealed.mode == "":
 		_want = false
 		open(owed())
 	elif _want and m.screen.visible:

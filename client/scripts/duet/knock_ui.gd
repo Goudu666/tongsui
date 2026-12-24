@@ -572,7 +572,8 @@ func on_world(data: Dictionary) -> void:
 ## 街上什么都没盖着
 func _clear_view() -> bool:
 	return m.world != null and not m.offline_preview and m.net != null and not m.modal.visible and not m.screen.visible \
-		and not m.sysmenu.is_open() and not m.fx.is_busy() and not m.banner.visible
+		and not m.sysmenu.is_open() and not m.fx.is_busy() and not m.banner.visible \
+		and m.sealed.mode == "" and not m.duo.is_open()
 
 
 func _handle_shown() -> bool:

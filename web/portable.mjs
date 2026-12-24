@@ -5,6 +5,7 @@ import { createWriteStream, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { gzipSync } from "node:zlib";
 import { pipeline } from "node:stream/promises";
+import { wholePck } from "./stream.mjs";
 
 const [src, out] = process.argv.slice(2);
 if (!src || !out || !out.endsWith(".html") || resolve(out) === resolve(src, "index.html")) {
@@ -52,6 +53,7 @@ async function portableFetch(file, options) {
 let html = read("index.html").toString();
 html = html.replace(/href="(index[.\w-]+\.png)"/g, (_, name) => `href="${dataUrl(name, "image/png")}"`);
 html = replace(html, '<script src="parts.js"></script>', "");
+html = replace(html, '<script src="stream.js"></script>', "");      // 一个文件全在里头，不走边玩边下
 html = replace(html, '<script src="tongsui-local.js"></script>', script(read("tongsui-local.js").toString()));
 let engine = read("index.js").toString();
 // AudioWorklet.addModule 自己加载脚本，不经过 fetch。
@@ -65,7 +67,7 @@ if (!after || extra !== undefined) throw new Error("找不到唯一的 index.js 
 function* page() {
   yield before;
   for (const file of ["index.wasm", "index.pck"]) {
-    const bytes = gzipSync(read(file), { level: 9 });
+    const bytes = gzipSync(file === "index.pck" ? wholePck(src) : read(file), { level: 9 });
     const chunk = 768 * 1024;
     for (let i = 0; i < bytes.length; i += chunk) {
       const data = bytes.subarray(i, i + chunk).toString("base64");

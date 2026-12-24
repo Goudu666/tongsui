@@ -1113,18 +1113,30 @@ func begin_exit() -> void:
 		me().walk_target = me().position
 
 
+var _spots_of: Array = []
+var _spots_at := PackedVector2Array()
+
+
 ## 离自己最近、够得着、现在有事可做的互动点
 func nearest_spot() -> Dictionary:
 	var a := me()
 	if a == null or not a.visible or a.action_label != "" or a.asleep or playing:
 		return {}
+	if not is_same(_spots_of, map.spots):      # 一帧问好几回，几百个点位的坐标先摊平
+		_spots_of = map.spots
+		_spots_at.clear()
+		for sp in _spots_of:
+			_spots_at.append(Vector2(sp.at[0], sp.at[1]))
 	var best: Dictionary = {}
 	var best_d := SPOT_RADIUS
-	for sp in map.spots:
-		var d := a.position.distance_to(Vector2(sp.at[0], sp.at[1]))
-		if d < best_d and not action_of(sp).is_empty():
+	var here := a.position
+	for i in _spots_at.size():
+		if absf(_spots_at[i].x - here.x) >= best_d:
+			continue
+		var d := here.distance_to(_spots_at[i])
+		if d < best_d and not action_of(_spots_of[i]).is_empty():
 			best_d = d
-			best = sp
+			best = _spots_of[i]
 	return best
 
 

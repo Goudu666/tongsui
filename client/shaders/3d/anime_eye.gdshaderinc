@@ -6,6 +6,7 @@
 uniform sampler2D iris_tex : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform float glint = 1.0;
 uniform float lid = 0.9;              // 上眼皮压到虹膜的哪儿（figure3d.gd 的 _lid）：窄眼睛只露下半截，花样和高光都收进露着的那一截里
+uniform float ripe : hint_range(0.0, 1.0) = 0.0;   // 上了岁数：眼睛窄，露着的一小截还是亮红亮青就像发炎，压深、收一点艳
 uniform float tear : hint_range(0.0, 1.0) = 0.0;
 global uniform float g_night;
 
@@ -29,7 +30,7 @@ void fragment() {
 	vec4 t = texture(iris_tex, clamp(vec2(q.x, -q.y) * 0.5 + 0.5, 0.0, 1.0));
 	float aa = fwidth(p.y) * 1.2;
 	vec3 c = t.rgb;
-	c = max(mix(vec3(dot(c, vec3(0.30, 0.55, 0.15))), c, 1.22), vec3(0.0));   // 太阳底下颜色会被冲淡，先浓一点
+	c = max(mix(vec3(dot(c, vec3(0.30, 0.55, 0.15))), c, 1.22 - 0.42 * ripe), vec3(0.0)) * (1.0 - 0.34 * ripe);   // 太阳底下颜色会被冲淡，先浓一点
 	vec2 sway = tear * vec2(0.045 * sin(TIME * 9.0) + 0.02 * sin(TIME * 23.0), 0.035 * sin(TIME * 11.0 + 1.0));   // 含着泪：高光在水面上晃
 	p += sway;
 	float top = (0.38 + 1.0) / fit - 1.0;                     // 大高光的高度

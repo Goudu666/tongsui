@@ -590,6 +590,8 @@ func _clear() -> void:
 
 
 func _free_folks() -> void:
+	_seat_of.clear()
+	_up.clear()
 	for f in folk_figs.values():
 		f.queue_free()
 	folk_figs.clear()
@@ -946,7 +948,10 @@ func _sync_camera() -> void:
 		set3d.show_boughs(lens == null)
 	if lens != null:
 		lens.aim(cam)
+		vp.mesh_lod_threshold = lod_px()
 		return
+	# 手机上镜头推近了也还用整幅时的那一级：平常走路近一倍半，照像素算人和景一屏就多出五六万面，放大了比看不出差别；推拉的时候也不会一级一级地跳
+	vp.mesh_lod_threshold = lod_px() * (closeness() if phone() else 1.0)
 	if cam.projection != Camera3D.PROJECTION_FRUSTUM:  # 刚从别人手里接回来
 		cam.projection = Camera3D.PROJECTION_FRUSTUM
 		cam.near = NEAR
@@ -1050,6 +1055,9 @@ func _sync_actors(delta: float) -> void:
 			f.rotation.y = float(part.get("turn", 0.0))
 			f.visible = not part.get("gone", false)
 			f.calm = part.get("calm", false)
+		f.resting = _rests(r, a, f, delta, lp == "" and not posed and part.is_empty())
+		if f.resting:
+			lp = "gaze"
 		if f.loop != lp:
 			f.loop_t = 0.0
 		f.loop = lp
@@ -1262,6 +1270,40 @@ func _glide(r: String, a: Node2D, f: Node3D, delta: float) -> void:
 
 ## 做事时把人从走路那条线领到家具跟前（contacts3d 的表）：迈几步走过去，坐下；事做完了再走回来。
 ## 2D 那边的站位不动，只挪 3D 小人，所以联机、存档、名字牌都不受影响
+## 歇脚：没事做、站了 REST_AFTER 秒，跟前有长椅、栏杆就自己过去坐下、倚着；一动、一招手、一开口就起来。只是看着的样子，不算在做事。
+const REST_AFTER := 6.0
+var _idle_for := {}      ## 谁站了多久
+var _seat_of := {}       ## 谁歇在哪（Contacts.rest 给的），坐下就不换了，TA 走了我也接着坐
+var _up := {}            ## 从长椅上站起来招手的：就站在椅子跟前，不必先走回路上
+func _resting(r: String) -> bool:
+	return _seat_of.has(r)
+
+
+func _rests(r: String, a: Node2D, f: Node3D, delta: float, free: bool) -> bool:
+	if a.walking or a._loop != "":
+		_up.erase(r)
+	free = free and a.visible and not a.walking and not a.asleep and a._emote == "" and a.face_to == 0 and not bool(world.get("paired"))
+	free = free and (_ask == "" or _ask_left <= 0.0)      # 点了名要抱一下、敲三下：起来
+	free = free and absf(f.position.y) < 0.2 and not f.umbrella and f.umbrella_side == 0 and (not weather in ["rain", "snow"] or scene_id in INDOOR_SETS)
+	if not free:
+		if _seat_of.erase(r) and a._emote != "":
+			_up[r] = (_off.get(r, Vector3.ZERO) as Vector3) + Vector3(0.0, 0.0, 0.40)
+		_idle_for[r] = -1.2 if r == "mei" else 0.0      # 两个人别一齐动身
+		return false
+	_idle_for[r] = float(_idle_for.get(r, 0.0)) + delta
+	if _duet_name != "":      # 正演着对手戏，让它演完再过去坐
+		return false
+	if not _seat_of.has(r) and float(_idle_for[r]) > REST_AFTER:
+		var to := "mei" if r == "qing" else "qing"
+		var o: Node2D = world.actors.get(to)
+		var by: float = o.position.x / 100.0 if o != null and o.visible and absf(o.position.x - a.position.x) < 260.0 else INF
+		var got := Contacts.rest(scene_id, f.position.x, by, (_seat_of[to] as Dictionary).at if is_finite(by) and _seat_of.has(to) else Vector3.INF)
+		if not got.is_empty():
+			_seat_of[r] = got
+			_up.erase(r)
+	return _seat_of.has(r)
+
+
 const SEAT_WALK := 1.9   ## 走去座位多快（米/秒）
 var _off: Dictionary = {}   ## role -> 这会儿离走路那条线多远
 
@@ -1276,10 +1318,12 @@ func _take_seat(r: String, a: Node2D, f: Node3D, delta: float) -> void:
 		if o != null and o.visible and not o.walking and not o.asleep and absf(o.position.y - a.position.y) < 20.0 and absf(o.position.x - a.position.x) < 260.0:
 			other_x = o.position.x / 100.0
 			his = str(o._loop)
-		var got := Contacts.at(scene_id, f.loop, line.x, other_x, his)
+		var got: Dictionary = _seat_of[r] if _resting(r) else Contacts.at(scene_id, f.loop, line.x, other_x, his)
 		if not got.is_empty():
 			want = (got.at as Vector3) - Vector3(line.x, 0.0, line.z)
 			place = got.place
+	elif _up.has(r) and _duet_name == "" and a.visible and not a.asleep:
+		want = _up[r]
 	elif _duet_name != "" and figures.has("qing") and figures.has("mei"):
 		# 演对手戏：两个人各让一半，凑到合适的远近
 		var ox := to3d(world.actors["mei" if r == "qing" else "qing"].position).x

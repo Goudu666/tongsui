@@ -7,6 +7,7 @@ extends RefCounted
 ##   不齐  左右脸劲儿不一样大，松着的时候也有一点点动静
 ## 怎么来的、看过哪些资料：docs/MOTION.md
 
+const Pack := preload("res://scripts/world3d/person_pack.gd")
 const SIDES := ["Left", "Right"]
 
 ## 每块肌肉起、落要多久（秒，走完六成多）。眉毛、眼皮快，嘴角慢，落比起慢
@@ -27,6 +28,9 @@ const GRIN := 0.0115
 ## 脸在屏幕上只有几十个像素高的时候看不出来的几个键，远了就不写
 const SMALL := ["mouthDimpleLeft", "mouthDimpleRight", "mouthPressLeft", "mouthPressRight", "mouthStretchLeft", "mouthStretchRight", "mouthShrugUpper",
 	"noseSneerLeft", "noseSneerRight", "eyeLookOutLeft", "eyeLookOutRight", "eyeLookInLeft", "eyeLookInRight", "eyeLookUpLeft", "eyeLookUpRight"]
+## 一个键在一张网格上挪不到这么多（米），这张网格就不写它。远了头不到一百来像素高，一个像素两三毫米
+const FAR_LEAST := 0.0018
+const NEAR_LEAST := 0.0002
 const HALF_IPD := 0.031    ## 半个瞳距（米）：看近处的东西两只眼往中间转，不会平行望远
 const FAR := 1.6           ## 平视时看多远（米）；低头看手里的东西只有半米不到
 const NEAR := 0.42
@@ -42,7 +46,7 @@ const FLAP := 1.0 / 12.0   ## 嘴形停多久换一次（秒）：日本动画�
 var flat := false          ## 是不是日漫脸
 var _flap_t := 0.0
 var _said := Vector3.ZERO  ## 这一格嘴形：张多大、圆几分、尖几分
-var shapes: Array = []     ## [网格, {形态键名: 序号}]
+var shapes: Array = []     ## [网格, {形态键名: 序号}, {形态键名: 推满了在这张网格上最远挪几米}]
 var lid: Dictionary = LID  ## 这张脸的眼皮账
 var turn := 1.0           ## 眼珠转角打几折
 var grin := 1.0            ## 嘴角的键打几折
@@ -67,6 +71,7 @@ var perk := 0.0            ## 笑开时眉梢多抬几分：老了眉梢往下�
 var loud := 1.0            ## 离得远，表情往大里演几倍（motion3d.gd 按头在屏幕上多高给）：街上头只有六七十像素，照近处的分寸笑，看着就是没笑
 var hoist := 0.0           ## 张嘴笑时嘴角多提几分：小满的嘴宽，嘴角不提就是一个方口子
 var fine := true           ## 离得近，细的也写；远了只留看得见的（一个键显卡要多算一遍整张脸）
+var _was_fine := true
 var _lean := 0.0           ## 哪边脸劲儿大：正 = 左
 var _t := 0.0
 var _smirk := 0.0          ## 只挑一边：正的是左边嘴角、右边眉毛（交叉着才俏皮），负的反过来
@@ -95,7 +100,7 @@ static func find(meshes: Array, seed_ := 0, meta := {}) -> RefCounted:
 		for i in mi.get_blend_shape_count():
 			names[str((mi.mesh as ArrayMesh).get_blend_shape_name(i))] = i
 		if names.has("jawOpen") or names.has("eyeBlinkLeft"):
-			got.append([mi, names])
+			got.append([mi, names, mi.mesh.get_meta(Pack.REACH, {})])
 	if got.is_empty():
 		return null
 	var m: RefCounted = load("res://scripts/world3d/muscles3d.gd").new()
@@ -214,7 +219,12 @@ func step(delta: float, p: Dictionary, look: Vector2, blink: float, puff := 0.0)
 		_veil()
 	else:
 		_write(look.clamp(-Vector2.ONE, Vector2.ONE), clampf(blink, 0.0, 1.0), puff)
-	# 显卡是一个不为零的键算一遍整张脸：小到看不出来的一律当零，没怎么变的不重写
+	# 显卡是一个不为零的键算一遍整张网格：小到看不出来的一律当零，没怎么变的不重写。
+	# 同一个键在脸上挪一厘米，在眼白上只挪一丝，所以挪没挪得出来是一张网格一张网格地看
+	var least := NEAR_LEAST if fine else FAR_LEAST
+	if fine != _was_fine:
+		_was_fine = fine
+		_sent.clear()
 	for n: String in out:
 		var v := float(out[n]) if absf(out[n]) > (0.012 if fine else 0.05) and (fine or not n in SMALL) else 0.0
 		if absf(v - float(_sent.get(n, -1.0))) < 0.004 and (v > 0.0 or float(_sent.get(n, -1.0)) == 0.0):
@@ -222,7 +232,7 @@ func step(delta: float, p: Dictionary, look: Vector2, blink: float, puff := 0.0)
 		_sent[n] = v
 		for q: Array in shapes:
 			if is_instance_valid(q[0]) and q[1].has(n):
-				(q[0] as MeshInstance3D).set_blend_shape_value(q[1][n], v)
+				(q[0] as MeshInstance3D).set_blend_shape_value(q[1][n], v if absf(v) * float(q[2].get(n, 1.0)) > least else 0.0)
 				if flat and q[0].name == &"mouth":
 					_gape = true
 	if _gape:

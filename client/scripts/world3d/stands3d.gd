@@ -7,9 +7,9 @@ extends RefCounted
 const OF := {
 	"qing_childhood": ["akimbo", "line", "wide"], "mei_childhood": ["clasp", "toes", "line"],
 	"qing_teen": ["arms", "ease", "tuck"], "mei_teen": ["clasp", "elbow", "ease"],
-	"qing_young": ["arms", "tuck", "wide"], "mei_young": ["arms", "clasp", "back", "elbow"],
-	"qing_middle": ["akimbo", "back", "arms"], "mei_middle": ["clasp", "arms", "hip"],
-	"qing_old": ["waist", "clasp", "wide"], "mei_old": ["back", "waist"],
+	"qing_young": ["arms", "tuck", "wide"], "mei_young": ["arms", "clasp", "elbow"],
+	"qing_middle": ["akimbo", "wide", "arms"], "mei_middle": ["clasp", "arms", "hip"],
+	"qing_old": ["waist", "akimbo", "wide"], "mei_old": ["back", "waist"],
 }
 
 var a: RefCounted   ## 演员（acting3d.gd 或它的子类）

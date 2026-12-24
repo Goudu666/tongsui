@@ -219,6 +219,8 @@ func animate(delta: float) -> void:
 			_settle = 0.0
 			_lead = 1.0 if fmod(phase, 1.0) > 0.5 else -1.0
 		_relax = _state.length() > 3 and _state.begins_with("em:") and (state == "em:" or not state.begins_with("em:"))
+		if walking and not _state in ["", "walk", "run", "zzz"]:
+			_relax = true
 		if _relax:
 			_debt_t = 0.0
 		_drop = state == "em:" and _state in ["walk", "run"]
@@ -472,12 +474,12 @@ func _spring(p: Dictionary, delta: float) -> void:
 			_pose[key] = v
 			_vel[key] = Vector3.ZERO
 			continue
-		if walking or stiff:
-			_pose[key] = lerp(_pose[key], v, kl if key.get_slice("_", 0) in ["hips", "x", "y", "z", "th", "kn", "an", "ft"] else k)
+		if _relax and not stiff and _since < 0.6 and key.get_slice("_", 0) in ["sh", "el", "cl", "hand", "w", "ik"]:
+			_pose[key] = v      # 这几节直接去新姿势，中间差的那一截由 _carry_over 慢慢还。迈步也一样：手上的事没做完就走，手是一路放下来的
 			_vel[key] = Vector3.ZERO if vec else 0.0
 			continue
-		if _relax and _since < 0.6 and key.get_slice("_", 0) in ["sh", "el", "cl", "hand", "w", "ik"]:
-			_pose[key] = v      # 这几节直接去新姿势，中间差的那一截由 _carry_over 慢慢还
+		if walking or stiff:
+			_pose[key] = lerp(_pose[key], v, kl if key.get_slice("_", 0) in ["hips", "x", "y", "z", "th", "kn", "an", "ft"] else k)
 			_vel[key] = Vector3.ZERO if vec else 0.0
 			continue
 		var sp: Array = SPRING.get(key, SPRING.get(key.get_slice("_", 0), [13.0, 0.9]))
@@ -522,6 +524,25 @@ func _hand(p: Dictionary, sg: float, at: Vector3, fingers: Vector3, palm: Vector
 	p["ik_of_" + n] = Vector3(of.x * -sg, of.y, of.z) * float(_spec.hand)
 	p["w_" + n] = w
 	p["grip_" + n] = grip
+
+
+## 手本来就搁在一处（叉着腰、插着兜），要挪到另一处：两处之间走一条往外鼓的弧，不先松开再重新够
+func _hand_over(p: Dictionary, sg: float, at: Vector3, fingers: Vector3, palm: Vector3, pole: Vector3, point: String, grip: String, e: float) -> void:
+	var n := "l" if sg > 0.0 else "r"
+	if float(p.get("w_" + n, 0.0)) < 0.5:
+		_hand(p, sg, at, fingers, palm, pole, point, grip, e)
+		return
+	var was := {}
+	for q: String in ["at", "fd", "pn", "pl", "of"]:
+		was[q] = p["ik_%s_%s" % [q, n]]
+	var held: String = p.get("grip_" + n, grip)
+	_hand(p, sg, at, fingers, palm, pole, point, grip)
+	for q: String in was:
+		var key := "ik_%s_%s" % [q, n]
+		p[key] = (was[q] as Vector3).slerp(p[key], e) if q in ["fd", "pn", "pl"] else (was[q] as Vector3).lerp(p[key], e)
+	p["ik_at_" + n] += Vector3(sg * 0.6, 0.0, 0.8) * 4.0 * e * (1.0 - e) * minf((was.at as Vector3).distance_to(at) * 0.22, 0.09)
+	if e < 0.5:
+		p["grip_" + n] = held
 
 
 ## 这只胳膊不用 IK 了，照关节角来
@@ -686,7 +707,7 @@ func _carry_over(delta: float) -> void:
 
 ## 胳膊一帧里最多转这么多：手从头顶落回腰上时，两种摆法之间差着大半圈，插值会抄近道翻过去，看着就是手闪了一下
 var _flip_was: Dictionary = {}
-const ARM_MAX := 20.0     ## 弧度每秒。使劲攥拳往下一拽也就十五六
+const ARM_MAX := 11.0     ## 弧度每秒，手梢约合每秒七米。再快就看不出是怎么过去的，只看见手闪了一下
 
 func _no_flip(delta: float) -> void:
 	for n: String in ["sh_l", "sh_r", "el_l", "el_r", "hand_l", "hand_r"]:
@@ -1535,6 +1556,8 @@ func _pose_idle(p: Dictionary, face_dir: int) -> void:
 	else:
 		# 站久了松一下，再压回去
 		w *= 1.0 - 0.55 * smoothstep(0.80, 0.97, sin(_t * 0.27 + _seed * 2.0))
+		if muscles != null and role == "folk":   # 街坊换腿：十几秒倒一次，慢慢倒过去，歇一阵再倒回来
+			w *= 1.0 - 1.7 * smoothstep(0.25, 0.75, sin(_t * 0.42 + _seed * 3.0))
 	p.smile = 0.08 if quiet else (0.42 if kid or girl else 0.25)
 	if muscles != null and role == "folk":
 		p.smile = 0.55          # 街坊的眉眼平白看着发苦，见人带三分笑
@@ -1631,6 +1654,9 @@ func _hang(p: Dictionary, sg: float, w: float) -> void:
 
 ## 站久了的小动作，十来秒一次：小孩踮脚，少年挠后脖颈，姑娘别头发，青年看表，中年揉腰，老人捶腿
 func _fidget(p: Dictionary, _w: float) -> void:
+	if muscles != null and role == "folk":
+		_folk_habit(p)
+		return
 	var T := 12.5
 	var t := fmod(_t + _seed * 3.7, T)
 	var e := smoothstep(0.0, 0.55, t) * (1.0 - smoothstep(2.3, 3.0, t))
@@ -1675,6 +1701,95 @@ func _fidget(p: Dictionary, _w: float) -> void:
 			_add(p, "spine", Vector3(0.05, 0, 0.05) * e)
 			key = "w_l"
 	p[key] = maxf(float(p.get(key, 0.0)), e)
+
+
+## 街坊一人一样自己的习惯动作，站在一块儿也看得出谁是谁：[多久来一回, 做多久]，各人的钟再错开，不会一起动手
+const HABIT := {
+	"folk_man": [9.5, 4.2], "folk_worker": [10.5, 3.6], "folk_uncle": [9.0, 4.4], "folk_woman": [10.0, 3.4], "folk_aunt": [9.0, 4.4],
+	"folk_granny": [10.0, 4.8], "folk_grandpa": [10.5, 5.2], "folk_boy": [7.5, 2.8], "folk_girl": [7.0, 3.4],
+}
+
+func _folk_habit(p: Dictionary) -> void:
+	if umbrella_side != 0 or umbrella:
+		return
+	var who := str(look.get("model", ""))
+	var row: Array = HABIT.get(who, [10.0, 3.6])
+	var T: float = float(row[0]) * (0.88 + 0.24 * fmod(_seed * 7.3, 1.0))
+	var t := fmod(_t + _seed * 5.3, T)
+	var long: float = row[1]
+	var slow := 0.95 if stage == "old" else (0.75 if stage == "middle" else 0.60)
+	var e := smoothstep(0.0, slow, t) * (1.0 - smoothstep(long - slow, long, t))
+	if e < 0.005:
+		return
+	var H := height
+	var hip: float = _spec.hip_half
+	var tor: float = _spec.torso
+	var sg := float(dir)      # 动离镜头远的那只手，朝左朝右是镜像
+	var u := clampf(t / long, 0.0, 1.0)
+	match who:
+		"folk_man":
+			# 抬腕看表，看完往路口望一眼
+			var up := smoothstep(0.50, 0.68, u)
+			_hand_over(p, sg, _on_chest(Vector3(sg * 0.02 * H, (-0.02 - 0.03 * up) * H, 0.155 * H)), Vector3(-sg * 0.92, 0.10, 0.25), Vector3(0.0, -1.0, 0.15), Vector3(sg, -0.5, 0.0), "wrist", "fist", e)
+			_add(p, "neck", Vector3(lerpf(0.26, -0.04, up), sg * lerpf(0.10, -0.30, up), 0.0) * e)
+			_add(p, "chest", Vector3(0.05, -sg * 0.16 * up, 0.0) * e)
+			p.look = Vector2(-sg * 0.4 * up, lerpf(-0.7, 0.1, up)) * e
+		"folk_worker":
+			# 捏着帽檐挪一挪，腰往后一挺
+			_hand_over(p, sg, _on_head(Vector3(sg * 0.42, 0.62 + 0.10 * sin(u * TAU * 2.0), 1.22)), Vector3(-sg * 0.80, 0.50, 0.10), Vector3(-sg * 0.1, -0.35, -0.95), Vector3(sg, -0.45, 0.2), "pinch", "pinch", e)
+			_add(p, "spine", Vector3(-0.10, 0.0, 0.0) * e)
+			_add(p, "neck", Vector3(-0.06, 0.0, sg * 0.10) * e)
+			p.squint = 0.5 * e
+		"folk_uncle":
+			# 拍拍肚子，左右看看
+			var pat := maxf(0.0, sin(t * 7.0)) * 0.016 * H * smoothstep(0.2, 0.3, u) * (1.0 - smoothstep(0.65, 0.75, u))
+			_hand_over(p, sg, _on_hips(Vector3(sg * 0.012 * H, 0.105 * H, hip + 0.050 * H + pat)), Vector3(-sg * 0.92, 0.12, 0.10), Vector3(0.0, 0.0, -1.0), Vector3(sg, -0.5, -0.1), "palm", "flat", e)
+			_add(p, "spine", Vector3(-0.11, 0.0, 0.0) * e)
+			_add(p, "neck", Vector3(-0.02, 0.32 * sin(u * TAU), 0.0) * e)
+			p.smile = lerpf(float(p.smile), 0.8, e)
+		"folk_woman":
+			# 把头发别到耳后，头往那边偏
+			var go := smoothstep(0.25, 0.60, u)
+			_hand_over(p, sg, _on_head(Vector3(sg * 0.80, lerpf(0.05, -0.20, go), lerpf(0.75, 0.10, go))), Vector3(-sg * 0.35, 0.55, -0.75), Vector3(-sg * 0.9, 0.0, -0.3), Vector3(sg * 0.7, -1.0, 0.35), "tips", "drape", e)
+			_add(p, "neck", Vector3(0.05, 0.0, sg * 0.12) * e)
+			_add(p, "chest", Vector3(0.0, sg * 0.08, 0.0) * e)
+			p.look = Vector2(-sg * 0.25, -0.25) * e
+		"folk_aunt":
+			# 捶肩膀：拳头搭到对面肩上，一下一下
+			var beat := (sin(PI * fmod(t * 1.9, 1.0) / 0.7) if fmod(t * 1.9, 1.0) < 0.7 else 0.0) * 0.022 * H * smoothstep(0.2, 0.3, u) * (1.0 - smoothstep(0.68, 0.78, u))
+			_hand_over(p, sg, _on_chest(Vector3(-sg * hip * 0.92, tor * 0.36 + beat, hip * 0.62)), Vector3(-sg * 0.80, 0.45, -0.40), Vector3(-sg * 0.10, -0.75, -0.65), Vector3(sg, -0.45, 0.35), "palm", "fist", e)
+			_add(p, "neck", Vector3(0.05, 0.0, sg * 0.18) * e)
+			_add(p, "chest", Vector3(0.04, -sg * 0.06, 0.0) * e)
+			p.squint = 0.45 * e
+		"folk_granny":
+			# 抻抻前襟：两只手从肚子上往下抹平，低头看看
+			var y := lerpf(0.150, 0.015, smoothstep(0.28, 0.66, u))
+			for s: float in [1.0, -1.0]:
+				_hand_over(p, s, _on_hips(Vector3(s * hip * 0.42, y * H, hip + 0.055 * H)), Vector3(-s * 0.35, -0.92, 0.05), Vector3(-s * 0.10, 0.0, -1.0), Vector3(s, -0.2, -0.3), "palm", "flat", e)
+			_add(p, "chest", Vector3(0.10, 0.0, 0.0) * e)
+			_add(p, "neck", Vector3(0.20, 0.0, 0.0) * e)
+			p.look = Vector2(0.0, -0.6) * e
+		"folk_grandpa":
+			# 捋下巴，身子往后仰着打量
+			var rub := sin(t * 3.4) * 0.10
+			_hand_over(p, sg, _on_head(Vector3(sg * 0.10, -1.36 + rub, 1.06)), Vector3(-sg * 0.45, 0.88, 0.05), Vector3(-sg * 0.35, 0.1, -0.95), Vector3(sg * 0.6, -1.0, 0.1), "tips", "cup", e)
+			_add(p, "spine", Vector3(-0.09, 0.0, 0.0) * e)
+			_add(p, "neck", Vector3(-0.05, 0.20 * sin(u * TAU * 0.8), sg * 0.05) * e)
+			p.squint = 0.35 * e
+		"folk_boy":
+			# 挠后脑勺，另一条腿不老实
+			var rub := sin(t * 11.0) * 0.012 * H
+			_hand_over(p, sg, _on_head(Vector3(sg * 0.45, 0.20, -1.02)) + Vector3(rub, 0, 0), Vector3(-sg * 0.75, 0.45, -0.3), Vector3(0.0, 0.0, 1.0), Vector3(sg, 0.25, 0.2), "palm", "drape", e)
+			_add(p, "neck", Vector3(0.10, 0.0, sg * 0.14) * e)
+			p.smile = lerpf(float(p.smile), 0.9, e)
+		"folk_girl":
+			# 背着手拧着身子晃，裙子跟着甩
+			var turn := sin(t * 3.7)
+			for s: float in [1.0, -1.0]:
+				_hand_over(p, s, _on_hips(Vector3(s * 0.012 * H, -0.030 * H, -(hip + 0.030 * H))), Vector3(-s * 0.45, -0.85, 0.05), Vector3(-s * 0.3, 0.1, -1.0), Vector3(s * 0.8, 0.0, -0.8), "palm", "hold", e)
+			_add(p, "hips", Vector3(0.0, 0.22 * turn, 0.0) * e)
+			_add(p, "chest", Vector3(-0.05, 0.16 * sin(t * 3.7 - 0.5), 0.0) * e)
+			_add(p, "neck", Vector3(0.0, -0.20 * turn, 0.06) * e)
 
 
 ## 这一帧走路用的那套数：走着的时候十分之一秒重算一次就够（心情、天气变得慢）

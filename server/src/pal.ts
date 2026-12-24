@@ -42,6 +42,11 @@ interface PalState {
   pact?: boolean;
   /** 这一段等了对门几秒 */
   waited?: number;
+  /** 对门在不在（真人连着，或者电脑坐着），和 TA 这会儿是不是正来叫我去做哪件事（房间每一跳告诉它） */
+  mate?: { here: boolean; call: string | null };
+  /** 照着心思过的时候，今天去找过对门几回；这一段掂量过了 */
+  sought?: { turn: number; n: number };
+  seekKey?: string;
   /** 岔口：TA 正做着一件跟我心思不沾边的事，问一声过不过去。n 递增才是新的一问，left 还等几秒，yes 人点了过去；days 今天问过几回 */
   ask?: { n: number; turn: number; times: number; label: string; left: number; yes: boolean };
   /** 今天空下来做过的那几件：换着花样来 */
@@ -487,6 +492,8 @@ var AUTO_WAIT_PACT = 8;
 /** 对门正做着一件搭得上的事、可跟我的心思不沾边：停下来问人这么久（秒），一天最多问几回。不理就各忙各的 */
 var AUTO_ASK = 5;
 var AUTO_ASKS = 2;
+/** TA 说了一块儿去，等 TA 走到、动起手来，最多这么久（秒） */
+var AUTO_WAIT_CALL = 25;
 /** 自己拿的主意，一回最多花兜里这么多成 */
 var AUTO_SPEND = 0.05;
 
@@ -497,10 +504,10 @@ var AUTO_SPEND = 0.05;
 function palFocus(pal: PalState, s: LifeState, c: Content, far: (x: number, y: number) => number): PalPlan {
   var role = pal.role, w = s.world!, p = s.persons![role], you = lifeOther(role);
   var f = focusOf(c, p)!;
-  var go = function (o: { spot: Spot; act: Action; want?: string }, why: string): PalPlan {
+  var go = function (o: { spot: Spot; act: Action; want?: string }, why: string, find?: boolean): PalPlan {
     var had = pal.did && pal.did.turn === s.turn ? pal.did.acts : [];
     pal.did = { turn: s.turn, acts: had.concat([o.act.id]) };
-    return { spot: o.spot, act: o.act, why: why, want: o.want };
+    return { spot: o.spot, act: o.act, why: why, want: o.want, find: find };
   };
   // 累了就睡；晚上那一段还有精神，接着做正经事（不然上班的人一天到晚没有自己的工夫）
   if (p.needs.energy < 15 || (w.slot === SLOTS.length - 1 && p.needs.energy < c.focus!.night)) {
@@ -513,7 +520,7 @@ function palFocus(pal: PalState, s: LifeState, c: Content, far: (x: number, y: n
   var partner = s.persons![you].alive ? w.actors[you] : null;
   var yours = partner ? palYourThing(pal, s, c) : null;
   if (yours && !pal.joinedYou && (yours.act.learns ? focusServes(f, yours.act) : true) && -yours.act.money <= purse) {
-    var sure = f.kind === "you" || focusServes(f, yours.act) || wishWants(s, c, you, yours.act.id, true) || wishWants(s, c, role, yours.act.id);
+    var sure = f.kind === "you" || palCalled(pal, yours.act.id) || focusServes(f, yours.act) || wishWants(s, c, you, yours.act.id, true) || wishWants(s, c, role, yours.act.id);
     var ask = pal.ask, same = ask && ask.left > 0;
     if (sure || (ask && ask.yes)) { if (ask) pal.ask = palAsked(ask, 0); return go(yours, "together"); }
     if (same) { pal.ask = palAsked(ask!, ask!.left - 1); if (pal.ask.left > 0) return { why: "wait" }; }
@@ -524,11 +531,15 @@ function palFocus(pal: PalState, s: LifeState, c: Content, far: (x: number, y: n
     pal.joinedYou = true; // 看过了，这一段各忙各的
   }
   if (!yours && partner && !partner.asleep && !postApart(s, c, role) && !worldReady(s, you)) {
+    // TA 正来叫我：等着，一块儿去
+    if (palCalled(pal) && (pal.waited || 0) < AUTO_WAIT_CALL) { pal.waited = (pal.waited || 0) + 1; return { why: "wait" }; }
     var cap = f.kind === "you" ? AUTO_WAIT_YOU : pal.pact && role === "mei" ? AUTO_WAIT_PACT : 0;
     // 两个人都是「跟 TA 一块儿」：小满先挑，阿蘅跟着
     if (cap && !(f.kind === "you" && pal.pact && role === "qing") && (pal.waited || 0) < cap) { pal.waited = (pal.waited || 0) + 1; return { why: "wait" }; }
   }
   if (!free.length) return { pass: true, why: "nothing" };
+  var hunt = !yours && partner && !partner.asleep ? palSeek(pal, s, c, f, free) : null;
+  if (hunt) return go({ spot: hunt.spot!, act: hunt.act as Action }, "seek", hunt.find);
   if (p.needs.mood < f.low) {
     var fun = palNearest(free.filter(function (x) { return (x.act.needs.mood || 0) >= 8; }), far);
     if (fun) return go(fun, "fun");
@@ -577,6 +588,43 @@ function palFocus(pal: PalState, s: LifeState, c: Content, far: (x: number, y: n
   var top = palClose(other.length ? other : near, far).sort(function (x, y) { return gain(y) - gain(x); });
   // 多半做最长进的那几件里近的，隔三差五换一件：天天坐在同一张桌子前，看的人先闷了
   return go(Math.random() < 0.7 ? palNearest(fresh(top.slice(0, 4)), far)! : palPick(fresh(top)), "focus");
+}
+
+/** 对门正来叫我（去做 actId 这件事；不写就是随便哪件） */
+function palCalled(pal: PalState, actId?: string): boolean {
+  var call = pal.mate && pal.mate.call;
+  return !!call && (!actId || call === actId);
+}
+
+/**
+ * 去找 TA（content/focus.yaml 的 seek）：各忙各的人，一天里也有一两回放下手里的，走过去叫上对门一起做一件事。越亲近去得越勤。
+ * 挑的是两个人都做得了、搭得上伴的：最好两个人的心思都沾边，再是沾我的、沾 TA 的，都不沾就挑个解闷的。
+ * 只在 TA 这一段也闲着、人真的在的时候去；叫的是影子没有意思
+ */
+function palSeek(pal: PalState, s: LifeState, c: Content, f: FocusDef, free: { spot: Spot; act: Action; want?: string }[]): PalPlan | null {
+  var rule = c.focus!.seek, w = s.world!, role = pal.role, you = lifeOther(role);
+  if (!rule || !pal.auto || !pal.mate || !pal.mate.here || w.slot >= SLOTS.length - 1) return null;
+  if (worldReady(s, you) || postApart(s, c, role)) return null;
+  var duty = worldDutyOpen(s, c, you);
+  if (duty && w.slot >= worldDutySlots(duty)[0]) return null; // TA 这一段该去上学上班
+  var n = pal.sought && pal.sought.turn === s.turn ? pal.sought.n : 0;
+  if (n >= rule.perDay) return null;
+  var close = (s.bond && s.bond.close) || 0;
+  if (pal.seekKey === s.turn + ":" + w.slot) return null; // 一段掂量一回
+  pal.seekKey = s.turn + ":" + w.slot;
+  if (Math.random() >= rule.chance + (rule.close * close) / 100) return null;
+  var theirs = focusOf(c, s.persons![you]);
+  var score = function (x: { act: Action }): number {
+    return (focusServes(f, x.act) ? 2 : 0) + (theirs && focusServes(theirs, x.act) ? 2 : 0) + ((x.act.needs.mood || 0) >= 6 ? 1 : 0);
+  };
+  var pool = free.filter(function (x) { return !!x.act.together && !x.act.kid && !x.want && w.done.indexOf("together:" + x.act.id) < 0 && score(x) > 0 && palBoth(s, c, you, x); });
+  if (!pool.length) return null;
+  var top = pool.reduce(function (m, x) { return Math.max(m, score(x)); }, 0);
+  var ya = w.actors[you]!;
+  var best = palClose(pool.filter(function (x) { return score(x) === top; }), palReach(s, c, you, ya));
+  pal.sought = { turn: s.turn, n: n + 1 };
+  var pick = palPick(best);
+  return { spot: pick.spot, act: pick.act, why: "seek", find: true };
 }
 
 function palPick<T>(list: T[]): T {
@@ -778,9 +826,11 @@ function palDecide(pal: PalState, s: LifeState, c: Content): PalPlan {
   }
   // 5. 你在做正经事：多半过来一起
   var yours = palYourThing(pal, s, c);
+  // 你（照着心思过）正来叫 TA：等着，一块儿去
+  if (!yours && palCalled(pal) && !worldReady(s, lifeOther(role)) && (pal.waited || 0) < AUTO_WAIT_CALL) { pal.waited = (pal.waited || 0) + 1; return { why: "wait" }; }
   // 楼顶影戏班缺人手，或是你惦记的两人心愿、TA 自己的心愿：一定来
   var wished = !!yours && (wishWants(s, c, lifeOther(role), yours.act.id, true) || wishWants(s, c, role, yours.act.id));
-  if (yours && (yours.act.puppet || wished || Math.random() < 0.8)) {
+  if (yours && (yours.act.puppet || wished || palCalled(pal, yours.act.id) || Math.random() < 0.8)) {
     pal.joinedYou = true;
     if (Math.random() < PAL_JOIN_SAYS) palSay(pal, s, c, "join", null, true);
     return { spot: yours.spot, act: yours.act, why: "together" };
@@ -994,7 +1044,7 @@ function palThink(pal: PalState, s: LifeState | null, c: Content, tickRate: numb
     var yt = palYourThingIfFree(pal, s, c);
     if (!yt || (yt.spot.id === a.spot && yt.act.id === a.action)) return out;
     pal.swapKey = slotKey; // 看见了：跟不跟就掂量这一回
-    var must = !!yt.act.puppet || wishWants(s, c, you, yt.act.id, true) || wishWants(s, c, role, yt.act.id);
+    var must = !!yt.act.puppet || palCalled(pal, yt.act.id) || wishWants(s, c, you, yt.act.id, true) || wishWants(s, c, role, yt.act.id);
     if (must || Math.random() < palRules(c).follow[yieldAs]) {
       send(OP.CANCEL, {});
       palSay(pal, s, c, "join", null);
@@ -1012,7 +1062,7 @@ function palThink(pal: PalState, s: LifeState | null, c: Content, tickRate: numb
     var yours = palYourThing(pal, s, c);
     if (yours && !(pal.plan.spot && pal.plan.spot.id === yours.spot.id && (pal.plan.act as any).id === yours.act.id)) {
       var wished2 = wishWants(s, c, you, yours.act.id, true) || wishWants(s, c, role, yours.act.id);
-      if (yours.act.puppet || wished2 || Math.random() < PAL_YIELD_WALKING) {
+      if (yours.act.puppet || wished2 || palCalled(pal, yours.act.id) || Math.random() < PAL_YIELD_WALKING) {
         pal.plan = { spot: yours.spot, act: yours.act, why: "together" };
         if (Math.random() < PAL_JOIN_SAYS) palSay(pal, s, c, "join", null, true);
       }

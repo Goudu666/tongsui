@@ -111356,7 +111356,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "12434708ad7d",
+ "version": "34cea7beed0a",
  "drama": {
   "recall": {
    "letter": {
@@ -153729,6 +153729,11 @@ var CONTENT: Content = {
   "pact": 2,
   "night": 40,
   "keep": 3,
+  "seek": {
+   "perDay": 2,
+   "chance": 0.2,
+   "close": 0.4
+  },
   "list": [
    {
     "id": "study",

@@ -357,6 +357,25 @@ function roomCut(state: LifelineMatch, role: Role, pal: PalState): void {
   }
 }
 
+/** 告诉替人走路的那个（或者电脑）：对门人在不在；TA 是不是正来叫我去做一件事（照着过的去找人 seek，电脑来约 invite） */
+function roomMate(state: LifelineMatch, role: Role): { here: boolean; call: string | null } {
+  var you = lifeOther(role), auto = roomAutoOn(state, you);
+  var them = auto ? state.autos![you]!.pal : state.pals ? state.pals[you] : null;
+  var plan = them && them.plan;
+  var call = plan && plan.act && (auto ? plan.why === "seek" : plan.why === "invite") ? plan.act.id : null;
+  return { here: !!state.presences[you] || state.record.solo === you, call: call };
+}
+
+/** 照着过的两个人里，这会儿正有一个去找另一个：n 换了才是新的一回，by 是谁去的，act 是叫 TA 做什么 */
+function roomSeek(state: LifelineMatch): { n: number; by: Role; act: string } | null {
+  var life = state.record.life!;
+  for (var i = 0; i < ROLES.length; i++) {
+    var a = state.autos && state.autos[ROLES[i]], plan = a && a.pal.plan;
+    if (plan && plan.why === "seek" && plan.act && roomAutoOn(state, ROLES[i])) return { n: roomSlotNo(life) * 2 + i, by: ROLES[i], act: (plan.act as Action).label };
+  }
+  return null;
+}
+
 /** 照着过的座位这一跳走一步。走的是和真人一样的规矩；走路不经过 MOVE 的序号（那是客户端自己的账） */
 function roomAuto(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: nkruntime.MatchDispatcher, state: LifelineMatch, role: Role): void {
   var life = state.record.life!;
@@ -365,6 +384,7 @@ function roomAuto(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: nk
   if (a.hold || w.event) return;
   // 两个人定的是同一样，对门又真的坐在那儿（照着过的、或者电脑）：等 TA 先挑，好凑成搭伴
   a.pal.pact = focusPact(life) && (roomAutoOn(state, lifeOther(role)) || state.record.solo === lifeOther(role));
+  a.pal.mate = roomMate(state, role);
   var ops: PalOp[] = [];
   try {
     ops = palThink(a.pal, life, CONTENT, TICK_RATE, roomSpeed(state, life));
@@ -659,6 +679,7 @@ var lifelineLoop: nkruntime.MatchLoopFunction<LifelineMatch> = function (ctx, lo
       }
       var ops: PalOp[] = [];
       try {
+        pal.mate = roomMate(state, palRole);
         ops = palThink(pal, life, CONTENT, TICK_RATE, roomSpeed(state, life));
       } catch (e) {
         logger.warn("lifeline %s: pal %s: %s", state.lifelineId, palRole, String(e));

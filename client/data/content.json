@@ -1,5 +1,5 @@
 {
- "version": "12434708ad7d",
+ "version": "34cea7beed0a",
  "drama": {
   "recall": {
    "letter": {
@@ -153719,6 +153719,11 @@
   "pact": 2,
   "night": 40,
   "keep": 3,
+  "seek": {
+   "perDay": 2,
+   "chance": 0.2,
+   "close": 0.4
+  },
   "list": [
    {
     "id": "study",

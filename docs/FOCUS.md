@@ -156,3 +156,17 @@
 - 不想定心思的人把卡合上就是，牌子马上摆全，日子自己走。
 - 教学纸条都收在两行以内，照着心思过的时候只讲「日子自己往下过」和「顶上那条是下一道关口」。
 - 看着的测试：`server/test/opening.test.mjs`、`client/tests/unit_unveil.gd`。
+
+### 同一样事，越做越不一样
+
+心思放在 TA 身上的童年，到十岁两个人要一起做 44 到 92 回事，原来每样事只写了一句：跳皮筋那句能重复十九回，看到第三回就知道是机器在说。
+
+常做的十七样现在在 [`content/together.yaml`](../content/together.yaml) 里各有几句到十几句，挑这个岁数能说的里头说得最少的那句（`world.ts` 的 `worldTogetherLine`）。
+有几句接着上一回（柱子上划的那两道，过几年矮了一截），有几句大了、老了才说。
+
+| 同四世（种子 5 到 8，照着心思过） | 改之前 | 改之后 |
+| --- | --- | --- |
+| 到十岁，不同的句子占几成 | 7–13 句 / 44–92 句 | 37–53 句 / 44–92 句 |
+| 同一句最多重复 | 十九回上下（四世平均） | 3 回 |
+
+再量：`AUTO=1 node tools/playthrough.mjs 1 --seed=5 --json=out.json`，数 `log` 里 `kind: together` 的 `text`。看着的测试是 `server/test/together.test.mjs`。

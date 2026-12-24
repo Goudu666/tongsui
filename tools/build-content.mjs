@@ -111,7 +111,7 @@ const DAY_FROM = 390, DAY_TO = 1320; // 一天从 06:30 到 22:00（server/src/w
 const AREA_HEIGHT = 400; // 地点在世界坐标里的框：地面往上这么高（判定「人在不在这儿」用，美术不看它）
 const ACTION_KEYS = ["id", "label", "minutes", "quick", "sleep", "duty", "requires", "needs", "stats", "money", "together", "bring", "menu", "kid", "buys", "tie", "learns", "learnFree", "puppet"];
 const ACTION_REQ_KEYS = ["minAge", "maxAge", "owner", "hours", "flags", "notFlags", "kidAge", "home"];
-const TOGETHER_KEYS = ["needs", "bond", "text"];
+const TOGETHER_KEYS = ["needs", "bond", "text", "more"];
 // 规则代码（server/src/sim.ts、world.ts）里按名字写死的行动和标记：影子靠这些行动过日子，天赋效果靠这些标记生效。
 // 在内容里改名或删掉它们，规则会悄悄失效，所以在这里钉住。
 const ENGINE_ACTIONS = ["puppet_cut", "puppet_voice", "puppet_show", "puppet_return", "puppet_finish", "eat", "eat_out", "sleep", "duty", "wash", "knock", "play_roof", "letter"];
@@ -1300,6 +1300,23 @@ map.stride = SCENE_STRIDE;
 map.size = [Math.max(...scenes.map((s) => s.width)), (Math.max(...scenes.map((s) => s.index)) + 1) * SCENE_STRIDE];
 map.spawn = { qing: bedOf("qing")?.at, mei: bedOf("mei")?.at };
 const zoneIds = new Set(zones.map((z) => z.id));
+// 搭伴往后几回说的句子（together.yaml）：挂到 action.together.more 上
+const togetherMore = load("together.yaml") ?? {};
+for (const [id, lines] of Object.entries(togetherMore)) {
+  const a = map.actions.find((x) => x.id === id);
+  if (!a?.together?.text) { errors.push(`together.yaml: ${id} 在 map.yaml 里没有 together.text`); continue; }
+  const seen = new Set([a.together.text]);
+  a.together.more = (Array.isArray(lines) ? lines : []).map((l, i) => {
+    const o = typeof l === "string" ? { text: l } : l ?? {};
+    checkKeys(`together.yaml#${id}[${i}]`, o, ["from", "to", "text"]);
+    if (typeof o.text !== "string" || !o.text.trim()) errors.push(`together.yaml#${id}[${i}]: 要有 text`);
+    if (seen.has(o.text)) errors.push(`together.yaml#${id}[${i}]: 和前面重了`);
+    seen.add(o.text);
+    const lo = Math.max(o.from ?? 3, a.requires?.minAge ?? 3), hi = Math.min(o.to ?? 99, a.requires?.maxAge ?? 99);
+    if (lo > hi) errors.push(`together.yaml#${id}[${i}]: 这个岁数做不了这件事，说不到`);
+    return { text: o.text, ...(o.from !== undefined ? { from: o.from } : {}), ...(o.to !== undefined ? { to: o.to } : {}) };
+  });
+}
 map.actions = map.actions.map((a) => {
   checkKeys(`map.actions#${a.id}`, a, ACTION_KEYS);
   checkKeys(`map.actions#${a.id}.requires`, a.requires, ACTION_REQ_KEYS);
@@ -1386,7 +1403,7 @@ map.actions = map.actions.map((a) => {
   return {
     id: a.id, label: a.label, minutes: a.minutes ?? 0, quick: !!a.quick, sleep: !!a.sleep, duty: !!a.duty,
     requires: a.requires ?? {}, needs: a.needs ?? {}, stats: a.stats ?? {}, money: a.money ?? 0,
-    together: a.together ? { needs: a.together.needs ?? {}, bond: a.together.bond ?? {}, text: a.together.text ?? "" } : null,
+    together: a.together ? { needs: a.together.needs ?? {}, bond: a.together.bond ?? {}, text: a.together.text ?? "", ...(a.together.more ? { more: a.together.more } : {}) } : null,
     bring: !!a.bring, menu: !!a.menu,
     ...(a.kid ? { kid: a.kid } : {}),
     ...(a.buys ? { buys: a.buys } : {}),

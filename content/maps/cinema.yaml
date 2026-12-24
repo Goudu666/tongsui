@@ -18,8 +18,8 @@ exits:
 
 spots:
   - { id: cinema_poster, at: 330, area: cinema_door, actions: [ poster_look ] }
-  - { id: cinema_steps, at: 780, area: cinema_door, actions: [ chat, read ] }
-  - { id: cinema_ticket, at: 1160, area: cinema_door, actions: [ film ] }
+  - { id: cinema_steps, at: 780, area: cinema_door, actions: [ chat, read, pr_sneak ] }
+  - { id: cinema_ticket, at: 1160, area: cinema_door, actions: [ film, vl_film ] }
   - { id: rink_counter, at: 1960, area: rink, actions: [ skate ] }
   - { id: rink_rail, at: 2350, area: rink, actions: [ rink_watch, rail_talk ] }
 
@@ -29,6 +29,11 @@ npcs:
     at: 1010
     slots: [ am, pm, evening, night ]
     lines:
+      rich:
+        - 您家来过电话了，头一排正中间给您留着。
+        - 今儿包场？那我把灯都给您开开。
+      poor:
+        - 侧门没插。后半场才开始，猫着腰进去。
       childhood:
         - 一米一以下不要票。站直了，别踮脚。
       teen:

@@ -3,10 +3,13 @@ extends SceneTree
 ##   xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/shots/muscles.gd -- --out=/tmp/f.png --who=mei_young [--dir=模型目录] [--yaw=20] [--only=笑,难过]
 ## 录成连续帧：--film=24（一秒几帧）--hold=1.4（一种表情停几秒），--out 给目录；头会跟着转一点，头发也在动。
 ## --part=0/4：四个进程分着拍，动作照样一帧帧算，只画轮到自己的；已经有的不重画，断了接着拍。
+## --book：拍表情册（faces3d.gd）里的脸，--only 写它们的代号或中文名。
+## --raw="mouthHe=1;mouthHe=0.5,mouthSmileLeft=0.6"：不算表情，直接把形态键推到这些数，看每个键长什么样、掺在一起是什么。
 ## 表情写成姿势里那几个数（smile、open、brow_up……），再加 look（看哪）、lid（眼皮合几分）。
 
 const Figure := preload("res://scripts/world3d/figure3d.gd")
 const Mannequin := preload("mannequin.gd")
+const Faces := preload("res://scripts/world3d/faces3d.gd")
 const FACES := [
 	["松着", {}], ["浅笑", {"smile": 0.35}], ["真笑", {"smile": 0.8, "squint": 0.1}], ["大笑", {"smile": 1.0, "open": 0.75, "brow_up": 0.3}],
 	["难过", {"smile": -0.8, "brow_up": 0.6, "look": Vector2(0.1, -0.5)}], ["要哭", {"smile": -1.0, "brow_up": 0.9, "brow_knit": 0.5, "open": 0.2}], ["惊讶", {"wide": 0.8, "brow_up": 1.0, "open": 0.5}], ["生气", {"brow_knit": 1.0, "wide": 0.25, "squint": 0.3, "smile": -0.25}],
@@ -19,7 +22,7 @@ var opt := {"out": "/tmp/f.png", "who": "mei_young", "dir": "", "yaw": "18", "on
 
 func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
-		var kv := a.trim_prefix("--").split("=")
+		var kv := a.trim_prefix("--").split("=", true, 1)
 		opt[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	_run()
 
@@ -75,22 +78,53 @@ func _run() -> void:
 	cam.fov = 14.0
 	var y: float = f._rel(f.j.head).origin.y + 0.055
 	cam.look_at_from_position(Vector3(0, y, 0.29 * 0.5 / tan(deg_to_rad(7.0))), Vector3(0, y, 0))
-	var pick: Array = FACES.filter(func(q: Array) -> bool: return opt.only == "" or q[0] in str(opt.only).split(","))
+	var all: Array = FACES
+	if opt.has("book"):
+		all = Faces.BOOK.keys().map(func(id: String) -> Array:
+			var p := Faces.of(id, f.stage, f.role)
+			p.look = Faces.BOOK[id].get("look", Vector2.ZERO)
+			p.lid = float(p.get("blink", 0.0))
+			p.tilt = Faces.BOOK[id].get("head", Vector3.ZERO)
+			return [id, p])
+	if opt.has("raw"):
+		opt.only = ""
+		all = Array(str(opt.raw).split(";")).map(func(q: String) -> Array: return [q, {}])
+	var pick: Array = all.filter(func(q: Array) -> bool: return opt.only == "" or q[0] in str(opt.only).split(","))
 	if int(opt.film) > 0:
 		await _film(f, vp, pick)
 		quit()
 		return
 	var cols := mini(int(opt.cols), pick.size())
 	var sheet := Image.create(vp.size.x * cols, vp.size.y * int(ceil(pick.size() / float(cols))), false, Image.FORMAT_RGB8)
+	var rest: Basis = (f.j.head as Node3D).basis
+	vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	for i in pick.size():
 		var p: Dictionary = pick[i][1]
 		for n in 90:
 			f.muscles.step(1.0 / 30.0, p, p.get("look", Vector2.ZERO), float(p.get("lid", 0.0)))
 		for n: String in ["eye_l", "eye_r"]:
 			(f.j[n] as Node3D).rotation = f.muscles.eye_turn(1.0 if n == "eye_l" else -1.0)
+		var tilt: Vector3 = p.get("tilt", Vector3.ZERO)
+		(f.j.head as Node3D).basis = rest * Basis.from_euler(tilt)
+		if f.skin_mat != null:
+			f.skin_mat.set_shader_parameter("flush", float(p.get("flush", 0.0)))
+			f.skin_mat.set_shader_parameter("pale", float(p.get("pale", 0.0)))
+			f.skin_mat.set_shader_parameter("tear", float(p.get("tear", 0.0)))
+			f.skin_mat.set_shader_parameter("drip", Vector2(0.62, 0.30) if float(p.get("tear", 0.0)) > 0.62 else Vector2.ZERO)
+			if f.eye_mat != null:
+				f.eye_mat.set_shader_parameter("tear", float(p.get("tear", 0.0)))
+		if opt.has("raw"):
+			for q: Array in f.muscles.shapes:
+				for n: String in q[1]:
+					(q[0] as MeshInstance3D).set_blend_shape_value(q[1][n], float(f.muscles.out.get(n, 0.0)))
+			for kv: String in str(pick[i][0]).split(","):
+				for q: Array in f.muscles.shapes:
+					if q[1].has(kv.get_slice("=", 0)):
+						(q[0] as MeshInstance3D).set_blend_shape_value(q[1][kv.get_slice("=", 0)], float(kv.get_slice("=", 1)))
+			f.muscles._sent.clear()
 		f._pose_bones()
-		for n in 2:
-			await process_frame
+		vp.render_target_update_mode = SubViewport.UPDATE_ONCE     # 一种脸只画一格，软件渲染才等得起
+		await process_frame
 		await RenderingServer.frame_post_draw
 		var im := vp.get_texture().get_image()
 		im.convert(Image.FORMAT_RGB8)

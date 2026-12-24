@@ -75,11 +75,11 @@ function live(seed, met, content = C, hook = () => {}) {
   assert.equal(both.filter((l) => l.includes("三岁那回是我敲的")).length, 1, both.join("\n"));
   assert.ok(both.includes("你写的也是这几个字，一个不差。"));
 
-  // 两个真人小时候自己写了字：兜底的信不念，让给他自己写的那一张
+  // 两个真人小时候自己写了字：兜底的信两封都不念，接着拆真的那两张（sealed.ts）
   s.persons.qing.flags.push("p_sl_box");
   v = after(s, "s7_dig", "open", "open");
   assert.ok(!has(v.mei, "那块糖"), "小满自己写过，兜底的那封不念");
-  assert.ok(has(v.qing, "三岁那回是我敲的"), "阿蘅没写，她那封照念");
+  assert.ok(!has(v.qing, "三岁那回是我敲的"), "阿蘅没写：接着拆开的是一张白纸，前头不能先念一封她的信");
   s.persons.qing.flags.pop();
 
   // 没埋过盒子的（中途才认识的老存档）：翻不出来的句子整句不说，不留空

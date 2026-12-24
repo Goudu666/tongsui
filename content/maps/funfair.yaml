@@ -17,7 +17,7 @@ spots:
   - { id: funfair_rail, at: 280, area: funfair_gate, actions: [ fence_watch ] }
   - { id: funfair_horse, at: 1660, area: wheel, actions: [ merry_ride ] }
   - { id: funfair_candy, at: 2060, area: wheel, actions: [ cotton_candy ] }
-  - { id: funfair_wheel, at: 2600, area: wheel, actions: [ wheel_ride ] }
+  - { id: funfair_wheel, at: 2600, area: wheel, actions: [ wheel_ride, vl_night ] }
   - { id: funfair_gun, at: 3130, area: wheel, actions: [ balloon_shoot ] }
 
 npcs:
@@ -26,6 +26,11 @@ npcs:
     at: 1070
     slots: [ am, pm, evening, night ]
     lines:
+      rich:
+        - 您不用排，跟我走旁边这个门。
+        - 今儿想坐几回坐几回，票我不撕。
+      poor:
+        - 末一趟没人坐，空着也是转，上来吧。
       childhood:
         - 一个人一张。抱着的不算。
         - 在外头看不要钱，别把脑袋卡栏杆里。

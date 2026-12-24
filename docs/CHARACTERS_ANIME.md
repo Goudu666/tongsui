@@ -14,7 +14,7 @@ python3 tools/art/anime/make.py mei_young --wear /tmp/wear --game               
 xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/shots/figures3d.gd -- --who=mei:young --id --close --yaw=40
 ```
 
-主角五个岁数、街坊九个人都在仓库里。街坊先 `--form` 出衣架，再 `dress.py`，再 `--game`，和主角一样走三步；他们的脸是主角那一档岁数的脸换脸型、肤色和眉眼（`cast.py` 的 `FOLK`），眼睛统一深棕，布料贴图小一档。各人有各人的记号：上班族黑框眼镜、爷爷金丝圆眼镜（`wardrobe.py` 的 `glasses()`，在 `looks.py` 里给一个 `glasses=dict(…)` 就戴上），师傅和大叔有胡茬。
+主角五个岁数、街坊九个人都在仓库里。街坊先 `--form` 出衣架，再 `dress.py`，再 `--game`，和主角一样走三步；他们从主角那一档岁数的脸捏起，脸型、眼、鼻、眉、体型各走各的（`cast.py` 的 `FOLK`，第 4 节），布料贴图小一档。眼镜是 `looks.py` 里的 `glasses=dict(…)`，前进帽是 `cap=dict()`；季节衣服里也要写上，不然一换季帽子就没了。
 
 | 文件 | 管什么 |
 | --- | --- |
@@ -38,6 +38,9 @@ xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/sho
 | **焦散**（caustic） | 虹膜下半一弯最亮，是光从对面折进来的；上半压睫毛的影，再加两块高光 | `draw.py` 的 `iris()` |
 | **描边避开夹角** | 下巴和脖子的夹角里，描边会从皮肤里戳出来，像一撮胡子。`UV2.y` 标出不描的地方 | `figure_line.gdshader` 的 `cut` |
 | **刘海的影** | 从脸上每个点朝光打射线，碰上头发就在影里，算一次存进贴图 | `draw.py` 的 `fringe()` |
+| **眼透**（目透け） | 刘海盖住眼睛，也照样画得出眉眼：眼白先画，在模板缓冲里记下「眼睛睁开、没被眼皮挡住的地方」；头发画完以后，眉眼再画一遍，深度往镜头挪六厘米半，只露六成。闭着眼不会透出眼珠，头转过去就淡掉 | `anime_over.gdshaderinc`、`anime_*_over.gdshader`，先后在 `figure3d.gd` 的 `_anime_mats()` |
+| **角色专用光** | 夜里、屋里给人单独补一盏，脸得比身后的墙亮；头发只吃三成，不然黑发照成灰的 | `stage3d.gd` 的 `fill`、`hair_card.gdshaderinc` 的 `light()` |
+| **头身比** | 头在屏幕上只有六七十个像素，大人的头放大一成多（七头二变六头半）。放的是头那根骨头，头发跟着，衣服不用重做 | `figure3d.gd` 的 `HEAD_BIG` |
 
 读过的资料：[《真·女神转生 V》的角色](https://cgworld.jp/article/unique-characters-and-demons-aimed-at-reproducing-the-original-illustrations-shin-megami-tensei-v.html)（法线修过再烘、头发高光从球面法线来）、[《灵魂骇客 2》的技术站](https://sites.google.com/view/soulhackers2techfeature/home)（明暗图、描边粗细）、[眼形怎么分性格](https://tips.clip-studio.com/zh-tw/articles/6515?org=1)。
 
@@ -55,7 +58,29 @@ xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/sho
 
 岁数改的是比例，记号都留着。小孩眼大脸短（五头身）；大人眼窄脸长；老人眼尾往下带，只画法令、眼袋、鱼尾、抬头纹几笔（`cast.py` 的 `lines`），不铺皱纹。
 
-## 4. 坑
+## 4. 街坊：九个人九个样
+
+先定这是个什么人，脸型、眼、鼻、眉、体型、头发一起往那边推；全涂黑了也要认得出。
+
+| 谁 | 脸 | 头发 | 身子 | 颜色 |
+| --- | --- | --- | --- | --- |
+| 上班族 `man` | 瘦长，单眼皮往下耷，黑框眼镜 | 偏分 | 窄肩 | 藏青夹克，芥末黄毛衣 |
+| 师傅 `worker` | 方下巴，浓平眉，蒜头鼻，胡茬 | 推子寸头，前进帽 | 宽肩粗脖子 | 工装蓝 |
+| 大叔 `uncle` | 圆，笑得眼睛只剩两道弯，红鼻头 | 谢顶，几缕搭过去 | 肚子 | 白汗衫，绿短裤 |
+| 老爷子 `grandpa` | 长脸凹腮，长寿眉，金丝圆眼镜 | 只剩一圈，山羊胡 | 瘦 | 驼色开衫 |
+| 年轻女的 `woman` | 小圆脸，下垂眼 | 八字刘海，低马尾 | | 黄格子，蓝裙 |
+| 大姨 `aunt` | 满月脸，细挑眉，口红 | 烫头 | 厚实 | 紫碎花 |
+| 老太太 `granny` | 眯着笑的两道弯 | 盘髻 | 小 | 紫棉背心，淡蓝袖子 |
+| 小胖子 `boy` | 腮帮子鼓着，脸上贴创可贴 | 锅盖头，一根翘着 | 小肚子 | 橙黄条纹 |
+| 小丫头 `girl` | 圆脸大眼 | 哪吒头 | | 背带裙 |
+
+- 头发都在 `groom.py` 最后一段：`buzz bald goatee perm swept_bun curtain_tail bowl two_buns`。
+- 体型是 `cast.py` 的 `figure`（`belly` 肚子，`shoulder` 负数是加宽）和 `slope`（锁骨往下放几度，底模端着肩）。**动了体型，头发、衣服、季节衣服都要重做**，远处的人群三张也要重拍。
+- 大红和青绿是两个主角的记号，街坊不用。
+
+## 5. 坑
+
+- **眼透靠画的先后**：脸、眼白、头发按 `render_priority` 画。引擎的深度预画（`rendering/driver/depth_prepass`）会先把头发的深度写好，眼白就记不上号，所以在 `project.godot` 里关了；手机显卡本来就不走那一遍。
 
 - **眉头压低就是凶**：街坊的眉借的是小满的，眉头低。`pen(calm=…)` 抬眉头：66 上下还是凶，70 到 75 平和，过了 95 就成了愁眉。
 - **看见里子的地方别再翻法线**：引擎对背面已经翻过一次，着色器里再翻一次，里子永远背光；抬胳膊时袖子里层顶出来一点，就是一块黑斑（`cloth.gdshader`）。

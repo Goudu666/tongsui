@@ -20,7 +20,7 @@
 | `protocol.gd` `VERSION` | **`11`** | `client/scripts/net/protocol.gd` | 与 `PROTOCOL_VERSION` 强制相等（`arch.test.mjs`） |
 | `protocol.gd` `MIN_SERVER` | **`6`** | `client/scripts/net/protocol.gd` | 与服务端兼容下限对应 |
 | `LIFE_VERSION` | **`12`** | `server/src/save.ts` | v11→v12 补 `abode`（两个人各生在哪张图上，`birth.ts`） |
-| `OP` 已占用编号 | `1–13`, `22–24`, `30–35`, `40` | `main.ts` / `protocol.gd` | `32 = TANDEM, 33 = EMOTE, 34 = PROMISE, 35 = HABIT, 40 = FOCUS`（后三个只有 c→s，`WORLD.promise` / `WORLD.habits` / `WORLD.focus` 在才发，没有抬协议）；`sendSince` 保障旧客户端兼容 |
+| `OP` 已占用编号 | `1–13`, `22–24`, `30–35`, `38–41` | `main.ts` / `protocol.gd` | `32 = TANDEM, 33 = EMOTE, 34 = PROMISE, 35 = HABIT, 38 = SEALED, 39 = DUO, 40 = FOCUS, 41 = GATE`（34、35、40 只有 c→s，`WORLD.promise` / `WORLD.habits` / `WORLD.focus` 在才发，38 看快照里有没有 `life.sealed`，39 看事件里有没有 `duo`，都没有抬协议）；`sendSince` 保障旧客户端兼容 |
 | `shader_globals` | `g_wet`, `g_snow`, `g_night` | `client/project.godot` | 禁止日常 PR 运行时新增 |
 
 > **历史速查（防误读）**：`LIFE_VERSION` 独立于 `PROTOCOL_VERSION` 演进——`v2→v3`（`contentVersion`）、`v3→v4`（`growth` 字段）、`v4→v5`（`rest`/`dutyDone`/关口）、`v5→v6`（传承 `legacy`）、`v6→v7`（痕迹/记住的事）、`v7→v8`（一天五段）、`v8→v9`（出生年代与大事）、`v9→v10`（孩子 `kids: []`）、`v10→v11`（拉钩 `promises: []`）、`v11→v12`（住处 `abode`）。
@@ -34,8 +34,11 @@
 | `OP.PROMISE` | **`34`** | 拉钩约定（[`PROMISE.md`](../PROMISE.md)，c→s `{id}`） | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`：摆着的钩在 `WORLD.promise`（可选字段），旧服务器不发，新客户端就不发 34 |
 | `OP.HABIT` | **`35`** | 挑习惯（[`HABIT.md`](../HABIT.md)，c→s `{id}`） | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：`WORLD.habits`、`Person.habits` 都是可选字段 |
 | `OP.PHOTO` | **`36`** | 合影：谁按了快门，把「底片」（镜头、钟点、姿势几个数）发给对方，两台机器各洗一张；存档里留一份（可选字段） | `[CLAUDE]` | `IN_PROGRESS` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：照 `HABIT` 的办法，WORLD 带着才发 |
-| `OP` 预留段 | `37–39` | 12-24 起已有主：`37` 敲门打招呼、`38` 写信、`39` 两个人多一起玩的轻互动 | `[CLAUDE]` | `RESERVED` | 各线合入时把自己那行写全 |
+| `OP.SEALED` | **`38`** | 封着的一行字（[`SEALED.md`](../SEALED.md)，双向） | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：`LifeState.sealed` 是可选字段；快照里没有这一栏，客户端就不发 38 |
 | `OP.FOCUS` | **`40`** | 定心思、日子自己过（[`FOCUS.md`](../FOCUS.md)，c→s `{id｜on｜mine｜join｜hold}`） | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：`WORLD.focus`、`Person.focus / focused` 都是可选字段 |
+| `OP.DUO` | **`39`** | 双人戏（[`DUET.md`](../DUET.md) 第七节，双向） | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：事件里带着可选的 `duo` 才用 |
+| `OP.GATE` | **`41`** | 投胎推门：按着、松手转给对门（不进存档，没有抬协议） | `[CLAUDE]` | `DONE` | `server/src/room.ts` |
+| `OP` 预留段 | `37` | 12-24 起已有主：敲三下（PR 248） | `[CLAUDE]` | `RESERVED` | 要新号从 42 起，先登记 |
 | `LIFE_VERSION` | **`12`** | 投胎定家境和住处（[`BIRTH.md`](../BIRTH.md)） | `[CLAUDE]` | `DONE` | `LifeState.abode: {qing, mei}`；`v11→v12` 两人都补成 `building`，`lifeRepair` 补 `p_door` 等标记。协议不动，新字段都是可选的 |
 | `LIFE_VERSION` | **`11`** | 阶段「拉钩约定」（[`GAMEPLAY_UPGRADE.md` Spec 2](GAMEPLAY_UPGRADE.md)） | `[CLAUDE]` | `DONE` | `LifeState.promises: PromiseEntry[]`；`lifeUpgrade` 补 `v10→v11` 空数组，`lifeRepair` 处理指空的钩；影子和机器人不拉钩，同种子人生一步不差 |
 
@@ -70,6 +73,8 @@
 | `T-MOD-09` | 第三套人物：日漫脸的美少年、美少女接在第二套的身子上，成束的头发，讲究细节的衣服，表情和性格动作 | `[CC]` | `tools/art/anime/**`、`client/art3d/humans/**`、`client/shaders/3d/{anime_*,hair_card*,cloth,hem,figure_line}.*`、`client/scripts/world3d/{figure3d,muscles3d,motion3d,acting3d}.gd` | `T-MOD-08` | `DONE` | 12-23 起游戏里默认用这套，安装包和网页版都带；`-- --figures=old` 切回旧的。手机上卡了先降一档再退 2D，真机帧率还没量。做法见 [`CHARACTERS_ANIME.md`](../CHARACTERS_ANIME.md) |
 | `T-MOD-10` | 动作：跑步和起停、待机小动作、双人对手戏（含拉钩）、各处的日常 | `[CC]` | `client/scripts/world3d/{motion3d,fidgets3d,duo3d,daily3d,acting3d,stage3d}.gd`、`client/tests/unit_moves.gd` | `T-MOD-09` | `DONE` | 只动客户端的样子，协议和存档不变。做法见 [`MOTION.md`](../MOTION.md) |
 | `T-MOD-11` | 动作第二批：关键时刻的表演、心情写在身上、收手和脚滑，随后是走跑分档和更多站姿 | `[CC]` | `client/scripts/world3d/{drama3d,motion3d,fidgets3d,acting3d,portrait_stage}.gd`、`client/scripts/ui/{tone,cutin}.gd`、`client/tests/unit_acts.gd` | `T-MOD-10` | `PR_OPEN` | 只动客户端的样子，协议和存档不变。做法见 [`MOTION.md`](../MOTION.md) |
+| `T-MOD-11` | 人物第二轮打磨：街坊九个人各有各的脸、头发、体型；眉眼透过刘海；头放大一成；夜里脸光；头发三档明暗 | `[CC]` | `tools/art/{anime,figures,human}/**`、`client/art3d/{humans,crowd}/**`、`client/shaders/3d/{anime_*,hair_card*,cloth}.*`、`client/scripts/world3d/{figure3d,stage3d}.gd` | `T-MOD-09` | `PR_OPEN` | 诊断见 12-24 的人物读书笔记。接下来是中年、老年两位主角的发型和裤型 |
+| `T-MOD-10` | 动作：跑步和起停、待机小动作、双人对手戏（含拉钩）、各处的日常 | `[CC]` | `client/scripts/world3d/{motion3d,fidgets3d,duo3d,daily3d,acting3d,stage3d}.gd`、`client/tests/unit_moves.gd` | `T-MOD-09` | `PR_OPEN` | 只动客户端的样子，协议和存档不变。做法见 [`MOTION.md`](../MOTION.md) |
 | `T-UI-01` | 界面重做：老楼里的纸、手画墨线、宋体标题、弹窗站人、翻纸转场（长卷和一生回放随后） | `[CLAUDE]` | `client/scripts/ui/**`、`client/scripts/action_dock.gd`、`client/scripts/main.gd`、`client/shaders/print_in.gdshader`、`tools/shots/face.gd`、`tools/{fetch_addons.sh,subset_font.py}` | `docs/ART_DIRECTION.md` | `IN_PROGRESS` | #166 已合入（整套画法、长卷、回放、人物册）；#176 已合入（投胎头一屏「落在哪家」、长卷卷首和一生小结写两家出身、揭晓和默契的卡站人）；第三批：一天一张相片、相册贴回长卷、「怎么玩」换成相册。12-22 晚上这些文件请先别动 |
 | `T-UI-02` | 网页单机版从投胎通关到结局和再来一世，看不懂的、断掉的、难看的当场修：离世那一页、自己先走以后看着 TA 过、只剩一条路的关口、单机能当梅、长卡的按钮钉在下沿 | `[CLAUDE]` | `client/scripts/ui/{after_me,event_cards,reveal,lobby_pages,near,guide,fx}.gd`、`client/scripts/{main,action_dock}.gd`、`client/scripts/world/world_view.gd`、`server/src/{room,rpc,pal,sim,wish,world}.ts` | 无 | `PR_OPEN` | 协议、存档版本都不动：讣告条目多一个可选的 `gone`，`lifeline_create` 多一个可选的 `role`。规矩在 `docs/UI.md`「只剩一条路的关口、离世那一页」和 `docs/PAL.md` 第七节 |
 
@@ -120,7 +125,7 @@
 | `T-AUD-07` | 配乐换成真乐器（谱子不动），加听音模型 `ear.py` | `[CLAUDE]` | `tools/audio/**`, `client/audio/music/**`, `docs/AUDIO.md` | 无 | `DONE` | 随登记这一行的 PR 合入。音色库 MIT，见 `client/audio/LICENSE.md`；没有人耳听过，等 `T-AUD-06` |
 | `T-AUD-08` | 29 张图的声景重做：现场音乐、左右远近、各处的回声（含 `T-AUD-02`、`T-AUD-03`） | `[CLAUDE]` | `tools/audio/tongsui_audio/**`, `client/audio/{amb,soundscape.json}`, `client/scripts/audio/**` | `T-AUD-07` | `DONE` | 随登记这一行的 PR 合入。没有人耳听过，等 `T-AUD-06` |
 | `T-AUD-09` | 动作拟音和分地面的脚步，脚步对上人物步态 | `[CLAUDE]` | `tools/audio/tongsui_audio/**`, `client/audio/sfx/**`, `client/scripts/audio/**` | `T-AUD-08` | `DONE` | 和上一条同一个 PR。只读 `motion3d.gd` 的步态相位，不改它 |
-| `T-AUD-10` | 现代流行的新配乐：八首歌 + 投胎抽到富贵那一段。先接好两套配乐和换歌，歌写好一首进一首 | `[CLAUDE]` | `client/audio/songs/**`, `client/scripts/audio/**`, `client/scripts/ui/{life_replay_timeline,life_replay,system_menu}.gd`, `tools/audio/{pack_songs.py,songs/**}` | `T-AUD-07` | `DOING` | 做法见 `docs/AUDIO.md` 第 7 节「两套配乐」 |
+| `T-AUD-10` | 现代流行的新配乐：十四首歌加四十五段短的，菜单里能换回老的 | `[CLAUDE]` | `client/audio/songs/**`, `client/scripts/audio/**`, `client/scripts/ui/{life_replay_timeline,life_replay,system_menu}.gd`, `tools/audio/{pack_songs.py,songs/**}` | `T-AUD-07` | `DONE` | 做法见 `docs/AUDIO.md` 第 7 节「两套配乐」。没有人耳听过，等 `T-AUD-06`；Goudu 选定以后再定老的那套要不要从安装包里拿掉 |
 
 ---
 
@@ -139,7 +144,9 @@
 | `T-GP-10` | 投胎定家境：五等人家各住各的，在公共地方碰面 | `[CLAUDE]` | `content/{birth,families}.yaml`, `server/src/{birth,sim,world,story,outside,home,promise,pal,save,room_view}.ts`, `client/scripts/ui/near.gd`, `server/test/birth.test.mjs` | 无 | `DONE` | 设计见 [`BIRTH.md`](../BIRTH.md)。会动 `worldStartDay` / `worldSceneLock` / `worldHomeBed`（和 `[CODEX]` 共管），12-22 晚上认领 |
 | `T-GP-11` | 习惯：属性过 60 / 75 / 88 三道坎各挑一个，养十年、三十年长一档 | `[CLAUDE]` | `content/habits.yaml`, `server/src/{habit,world,growth,sim,skill,circle,pull,pal,save,room,room_view}.ts`, `client/scripts/ui/{habit_ui,habit_card,stat_strip,juice}.gd`, `tools/habits.mjs` | `OP.HABIT=35` | `DONE` | 设计见 [`HABIT.md`](../HABIT.md)。`worldEfficiency` / `worldBoost` / `worldPayFee` 的签名多了 `c` |
 | `T-GP-12` | 养成不用一直点：过一道关定一回心思，日子自己过，碰上事才停 | `[CLAUDE]` | `content/focus.yaml`, `server/src/{focus,pal,room,room_view,world,sim,save,main}.ts`, `client/scripts/ui/{focus_ui,focus_card,focus_sheet,guide,event_cards}.gd`, `client/scripts/{main,action_dock}.gd`, `client/scripts/world/{actor,world_view}.gd`, `tools/{taps,focus,playthrough}.mjs` | `OP.FOCUS=40` | `DONE` | 设计和前后对比见 [`FOCUS.md`](../FOCUS.md) |
+| `T-GP-14` | 封着的一行字：八岁埋盒子、十四岁写纸条，两个真人各写一行，老了才拆 | `[CLAUDE]` | `content/sealed.yaml`, `server/src/{sealed,world,save,sim,legacy,main,room,room_view,pal}.ts`, `client/scripts/ui/{sealed_ui,sealed_paper,sealed_desk,life_scroll,ending_pages,after_me}.gd`, `docs/SEALED.md` | 无 | `DONE` | 规则见 [`SEALED.md`](../SEALED.md)；没拆的字不出服务器 |
 | `T-GP-09` | 打磨核心玩法：选了要有下文、钱要像钱、后半生的心愿、对门的电脑像个人 | `[CLAUDE]` | `content/**`, `client/data/content.json`, `server/src/{content.generated,main}.ts`, `client/scripts/{main,ui/**}.gd` 等（98 文件） | 无 | `DONE` | 随 #126 合入 |
+| `T-GP-20` | 双人戏：八场各用一次的动手（中间六场：传纸条、头一回牵手、自行车后座、停电手电、共一把伞、病房走廊），之后是「插一手」 | `[CLAUDE]` | `server/src/duo*.ts`, `client/scripts/duet/{duo_*,note_*}.gd`, `content/duo.yaml`, `tools/duo-content.mjs` | 无 | `IN_PROGRESS` | 一场一条 PR，底子和传纸条先到（[`DUET.md`](../DUET.md) 第七节）；头尾两场「敲三下」归核心玩法那条线 |
 
 ---
 

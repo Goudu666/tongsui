@@ -1,0 +1,283 @@
+// 双人戏的测试（src/duo.ts 的底子、src/duo_note.ts 传纸条）。设计见 docs/DUET.md 第七节。
+import assert from "node:assert/strict";
+import { G, C, J, fakeNakama, room } from "./harness.mjs";
+
+const ON = { qing: true, mei: true };
+const NAMES = { qing: "小满", mei: "阿宁" };
+const alone = C.events.filter((e) => e.duo);
+const other = (r) => (r === "qing" ? "mei" : "qing");
+const near = (a, b, m) => assert.deepEqual(a === undefined ? a : J(a), b === undefined ? b : J(b), m);
+
+function life(seed = 23) {
+  const s = G("lifeCreate")(seed, C);
+  G("lifeConfirm")(s, C, "qing", NAMES);
+  G("lifeConfirm")(s, C, "mei", NAMES);
+  s.world.fate = { mirror: null, qing: null, mei: null };
+  return s;
+}
+const put = (s, eventId) => {
+  s.world.event = { eventId, kind: "mirror", roles: ["qing", "mei"], choices: {}, shadow: [] };
+  return s.world.event;
+};
+const send = (s, role, body) => G("duoInput")(s, C, role, body);
+/** 往前走 sec 秒；until 为真就停。返回转出去的话和结算 */
+function run(s, sec, { online = ON, unhurried = null, until = () => false } = {}) {
+  const msgs = [], entries = [];
+  for (let i = 0; i < Math.round(sec * 10) && s.world.event && !until(); i++) {
+    const t = G("worldAdvance")(s, C, 0.1, online, unhurried);
+    msgs.push(...(t.duo ?? []));
+    entries.push(...t.entries);
+  }
+  return { msgs, entries };
+}
+const b36 = (v) => v.toString(36).padStart(2, "0");
+const line = (pts) => pts.map(([x, y]) => b36(x) + b36(y)).join("");
+
+// ---------- 内容 ----------
+{
+  assert.ok(alone.length >= 1, "有整件事就是一场戏的");
+  for (const e of alone) {
+    assert.ok(G("duoScene")(e.duo.scene), `${e.id} 的那一场服务器会演`);
+    assert.ok(C.duo[e.duo.scene], `${e.id} 有文案`);
+  }
+}
+
+// ---------- 传纸条：两个真人 ----------
+{
+  const s = life();
+  const pe = put(s, "u_note");
+  const v = G("duoView")(s, C, pe);
+  assert.equal(v.scene, "note");
+  assert.equal(v.over, null);
+  const a = v.lead, b = other(a);
+  const full = send(s, a, { hi: true }).msgs[0];
+  run(s, 5);
+  assert.equal(pe.duo.clock, 0, "另一个人还在看开场的字：钟不走");
+  near(full.to, [a]);
+  assert.equal(full.body.full.picks.length, 3, "画的人看见三个词");
+  assert.ok(full.body.full.picks.includes(NAMES[b]), "头一张里总有一个是画 TA");
+  const theirs = send(s, b, { hi: true }).msgs.find((m) => m.body.full).body.full;
+  near(theirs.picks, [], "猜的人看不见那三个词");
+  send(s, b, { pick: 0 });
+  assert.equal(pe.duo.note.phase, "pick", "猜的人挑不了词");
+  const picked = send(s, a, { pick: 1 }).msgs;
+  assert.equal(picked.length, 2, "换幕：一人一份");
+  const forB = picked.find((m) => m.to[0] === b).body.full, forA = picked.find((m) => m.to[0] === a).body.full;
+  assert.equal(forB.word, "", "画的是什么不告诉猜的人");
+  assert.ok(forA.word && forB.tiles.includes(forA.word) && forB.tiles.length === 8);
+  assert.ok(forB.tiles.includes(NAMES.qing) && forB.tiles.includes(NAMES.mei));
+  // 一笔一笔：只转给对面；猜的人也能往上添
+  const ink = send(s, a, { ink: line([[100, 100], [200, 200]]), n: 1 }).msgs;
+  near(ink, [{ to: [b], body: { ink: line([[100, 100], [200, 200]]), r: a, n: 1 } }]);
+  send(s, a, { ink: line([[300, 300]]) });
+  send(s, b, { ink: line([[900, 100]]), n: 1 });
+  send(s, a, { ink: line([[400, 300]]) });
+  near(pe.duo.note.ink, [a[0] + line([[100, 100], [200, 200], [300, 300], [400, 300]]), b[0] + line([[900, 100]])], "两个人的笔各是各的，不串");
+  send(s, a, { ink: "~~~~zzzz", n: 1 });
+  assert.ok(pe.duo.note.ink.every((x) => /^[qm]([0-9a-z]{4})+$/.test(x)), "乱发的点不进纸");
+  // 猜错一张、猜对
+  const right = forB.tiles.indexOf(forA.word), wrong = right === 0 ? 1 : 0;
+  near(send(s, b, { guess: wrong }).msgs, [{ to: ["qing", "mei"], body: { wrong } }]);
+  assert.equal(send(s, a, { guess: right }).msgs.length, 0, "画的人不能自己猜");
+  const got = send(s, b, { guess: right }).msgs;
+  assert.equal(got.find((m) => m.to[0] === b).body.full.word, forA.word, "猜着了，亮出来");
+  // 换手
+  const next = run(s, 4).msgs.filter((m) => m.body.full);
+  assert.ok(next.some((m) => m.to[0] === b && m.body.full.picks.length === 3), "换另一个人画");
+  assert.equal(pe.duo.note.turn, 1);
+  send(s, b, { pick: 0 });
+  send(s, b, { ink: line([[100, 100], [200, 200]]), n: 1 });
+  send(s, a, { guess: pe.duo.note.tiles.indexOf(pe.duo.note.word) });
+  const end = run(s, 5);
+  assert.equal(end.entries.length, 1, "演完就结");
+  const e = end.entries[0];
+  assert.equal(s.world.event, null);
+  assert.equal(e.duo.out, "wrong", "猜岔过一回");
+  assert.equal(e.resonance, true);
+  assert.equal(e.duo.keep.sheets.length, 2);
+  assert.equal(e.duo.keep.sheets[0].wrong[0], forB.tiles[wrong]);
+  assert.ok(e.text.includes(forA.word) && !/[{}]/.test(e.text), e.text);
+  assert.ok(end.msgs.some((m) => m.body.over === "wrong"));
+  near(s.log.at(-1), e, "长卷里存着");
+  near(J(s), s, "过得了存档");
+  assert.ok(s.memories.some((m) => m.eventId === "u_note"));
+}
+
+// ---------- 老师回头：笔还在走就叫他看见 ----------
+{
+  const s = life(5);
+  const pe = put(s, "u_note");
+  const a = G("duoView")(s, C, pe).lead, b = other(a);
+  send(s, a, { hi: true }); send(s, b, { hi: true });
+  send(s, a, { pick: 0 });
+  send(s, a, { ink: line([[100, 100]]), n: 1 });
+  const looks = run(s, 30, { until: () => pe.duo.note.look === 2 }).msgs.map((m) => m.body.look).filter((x) => x !== undefined);
+  near(looks, [1, 2], "先停粉笔，再转身");
+  send(s, a, { ink: line([[110, 100]]) });
+  assert.equal(pe.duo.note.caught, 0, "刚转过来那一下不算");
+  run(s, 1);
+  const hit = send(s, b, { ink: line([[500, 100]]), n: 1 }).msgs;
+  assert.ok(hit.some((m) => m.body.caught === b), "猜的人在添笔画也算");
+  assert.equal(pe.duo.note.who, b);
+  for (let i = 0; i < 2; i++) {
+    const n = pe.duo.note, by = i === 0 ? a : b;
+    if (n.phase === "pick") send(s, by, { pick: 0 });
+    send(s, by, { ink: line([[10, 10]]), n: 1 });
+    send(s, other(by), { guess: n.tiles.indexOf(n.word) });
+    var end = run(s, 4);
+  }
+  assert.equal(end.entries[0].duo.out, "caught");
+  assert.ok(end.entries[0].text.includes(NAMES[b]));
+}
+
+// ---------- 一个人过：电脑对门照样子画、真看着你画的猜 ----------
+{
+  let knew = 0, tried = 0, blind = 0;
+  for (let seed = 1; seed <= 24; seed++) {
+    const s = life(seed);
+    const pe = put(s, "u_note");
+    const a = G("duoView")(s, C, pe).lead, b = other(a); // a 是真人
+    send(s, a, { hi: true });
+    G("duoHandOver")(pe, b, false);
+    send(s, a, { pick: seed % 3 });
+    const n = pe.duo.note;
+    const word = C.duo.note.words.find((w) => w.id === (n.word[0] === "@" ? "@" : n.word));
+    // 照样子画，歪一点、小一点
+    for (const st of word.ink) {
+      const pts = [];
+      for (let i = 1; i < st.length; i += 4) pts.push([Math.round(120 + parseInt(st.substr(i, 2), 36) * 0.6 + ((i * 7 + seed * 13) % 23) - 11), Math.round(60 + parseInt(st.substr(i + 2, 2), 36) * 0.65 + ((i * 5 + seed * 3) % 23) - 11)]);
+      for (let i = 0; i < pts.length; i += 40) send(s, a, { ink: line(pts.slice(i, i + 40)), n: i ? 0 : 1 });
+      send(s, a, { up: 1 });
+    }
+    n.next = 1e9; // 老师先别回头
+    run(s, 60, { unhurried: a, until: () => n.phase !== "draw" });
+    assert.equal(n.phase, "show", "电脑对门总会猜出来");
+    tried++;
+    if (!n.wrong.length) knew++;
+    blind += 1 / 8;
+    // 换 TA 画：一笔一笔来，画得完
+    run(s, 60, { unhurried: a, until: () => n.turn === 1 && n.phase === "draw" && n.auto.stroke >= C.duo.note.words.find((w) => w.id === (n.word[0] === "@" ? "@" : n.word)).ink.length });
+    assert.ok(n.points > 20 && n.points <= 700, `TA 画了 ${n.points} 个点`);
+    send(s, a, { guess: n.tiles.indexOf(n.word) });
+    const end = run(s, 6, { unhurried: a });
+    assert.equal(end.entries.length, 1);
+    near(end.entries[0].shadow, [], "电脑对门不是影子");
+  }
+  assert.ok(knew / tried > 0.75, `画得像，TA 多半一眼猜着（${knew}/${tried}，蒙的话是 ${blind.toFixed(0)}）`);
+}
+
+// ---------- 不在场、不动、旧安装包 ----------
+{
+  // 都不在：掷一回就过去
+  const s = life(9);
+  put(s, "u_note");
+  const e = run(s, 1, { online: { qing: false, mei: false } }).entries[0];
+  assert.equal(e.duo.keep.sheets.length, 2);
+  near([...e.shadow].sort(), ["mei", "qing"]);
+  // 一个不在：影子陪着演；他回来了座位还给他
+  const s2 = life(9);
+  const pe = put(s2, "u_note");
+  send(s2, "qing", { hi: true });
+  run(s2, 1, { online: { qing: true, mei: false } });
+  near(pe.shadow, ["mei"]);
+  send(s2, "mei", { hi: true });
+  near(pe.shadow, []);
+  assert.ok(!pe.duo.auto.mei);
+  // 旧安装包：看见的是普通的卡，选了就把手交出去；两个都是旧的，当场结
+  const s3 = life(9);
+  put(s3, "u_note");
+  assert.equal(G("worldChoose")(s3, C, "qing", "on", false).entry, null);
+  assert.ok(s3.world.event.duo.auto.qing);
+  const r3 = G("worldChoose")(s3, C, "mei", "on", false);
+  assert.equal(r3.entry.kind, "mirror");
+  assert.equal(r3.entry.shadow.length, 0);
+  // 在线却半天没动静：先替他动着；一个人过的那个真人不催
+  const s4 = life(9);
+  const pe4 = put(s4, "u_note");
+  send(s4, "qing", { hi: true });
+  run(s4, 32, { unhurried: "qing" });
+  assert.ok(pe4.duo.auto.mei && !pe4.duo.auto.qing);
+}
+
+// ---------- 命运排得上、一辈子一回 ----------
+{
+  let placed = 0;
+  const ages = new Set();
+  for (let seed = 1; seed <= 12; seed++) {
+    const s = life(seed);
+    for (let t = 0; t < 48 && s.phase === "life"; t++) {
+      const f = s.world.fate;
+      if (f.mirror === "u_note") {
+        placed++;
+        ages.add(s.turn);
+        put(s, "u_note");
+        run(s, 1, { online: { qing: false, mei: false } });
+      } else if (f.mirror || f.milestone) { // 主线、别的事照样过掉，不然天天让给它
+        const ev = G("lifeFindEvent")(C, f.mirror || f.milestone);
+        s.world.event = { eventId: ev.id, kind: ev.kind, roles: ["qing", "mei"], choices: {}, shadow: [] };
+        for (const r of ["qing", "mei"]) G("worldChoose")(s, C, r, G("lifeShadowChoose")(s, C, r, ev.id), true);
+      }
+      G("lifeEndDay")(s, C);
+    }
+  }
+  assert.equal(placed, 12, "每一世都排得上，而且只排一回");
+  assert.ok(ages.size > 1, "不是每一世都在同一天");
+}
+
+// ---------- 电脑对门：一上来就把手交给服务器，不替这场戏选选项 ----------
+{
+  const s = life();
+  const pe = put(s, "u_note");
+  const ops = G("palThink")(G("palNew")("mei", 10), s, C, 10);
+  near(ops, [{ op: G("OP").DUO, body: { auto: true } }]);
+  G("duoInput")(s, C, "mei", ops[0].body, true);
+  near(pe.duo.auto, { mei: true });
+  near(pe.shadow, [], "它不是影子");
+  near(pe.choices, {});
+  assert.equal(G("palThink")(G("palNew")("mei", 10), s, C, 10).length, 0, "交过了就不再说");
+}
+
+// ---------- 真房间：两个连接，各看各的 ----------
+{
+  const OP = G("OP"), NEW = { protocol: String(G("PROTOCOL_VERSION")) };
+  const { nk, rpc } = fakeNakama();
+  const line0 = rpc("rpcLifelineCreate", "user-a", { name: "小满" });
+  rpc("rpcLifelineJoin", "user-b", { code: line0.code, name: "阿宁" });
+  const R = room(nk, rpc("rpcLifelineOpen", "user-a", { lifelineId: line0.lifelineId }).matchId);
+  const pa = { userId: "user-a", sessionId: "sa" }, pb = { userId: "user-b", sessionId: "sb" };
+  R.attempt(pa, NEW); R.join([pa]);
+  R.attempt(pb, NEW); R.join([pb]);
+  R.loop([R.msg(pa, OP.ROLL, { confirm: true }), R.msg(pb, OP.ROLL, { confirm: true })]);
+  R.life().world.fate = { mirror: null, qing: null, mei: null };
+  put(R.life(), "u_note");
+  R.loop([R.msg(pa, OP.DUO, { hi: true })]);
+  assert.equal(R.to(pa, OP.DUO).length, 1);
+  assert.equal(R.to(pb, OP.DUO).length, 0, "没说过 hi 的不发");
+  R.loop([R.msg(pb, OP.DUO, { hi: true })]);
+  const lead = R.life().world.event.duo.lead, [pl, po] = lead === "qing" ? [pa, pb] : [pb, pa];
+  assert.equal(R.to(pl, OP.DUO).filter((m) => m.data.full).at(-1).data.full.picks.length, 3);
+  assert.equal(R.to(po, OP.DUO).filter((m) => m.data.full).at(-1).data.full.picks.length, 0);
+  R.loop([R.msg(pl, OP.DUO, { pick: 0 })]);
+  R.loop([R.msg(pl, OP.DUO, { ink: line([[100, 100], [140, 120]]), n: 1 })]);
+  near(R.to(po, OP.DUO).at(-1).data, { ink: line([[100, 100], [140, 120]]), r: lead, n: 1 });
+  // 重连：快照里说有一场什么戏，再 hi 一回拿到纸上已经画了的。画的是什么不从 WORLD、快照里漏
+  R.join([po]);
+  const snap = R.to(po, OP.SNAPSHOT).at(-1).data.life.world.event;
+  near(snap.duo, { scene: "note", alone: true, lead, over: null });
+  R.loop([R.msg(po, OP.DUO, { hi: true })]);
+  const again = R.to(po, OP.DUO).filter((m) => m.data.full).at(-1).data.full;
+  assert.equal(again.ink.length, 1);
+  assert.equal(again.word, "");
+  for (let i = 0; i < 3; i++) R.loop();
+  const world = [...R.to(po, OP.WORLD)].reverse().find((m) => m.data.event).data.event;
+  near(world.duo, snap.duo);
+  // 乱发一通不出事
+  for (const junk of [{}, { pick: "x" }, { guess: 99 }, { guess: null }, { ink: {} }, { ink: "é".repeat(9999), n: 1 }, { up: 1, tell: 0 }]) assert.ok(R.loop([R.msg(pa, OP.DUO, junk), R.msg(pb, OP.DUO, junk)]));
+  // auto 只有电脑陪着的座位能说：安装包发来的不认
+  R.loop([R.msg(pa, OP.DUO, { auto: true })]);
+  near(R.life().world.event.duo.auto, {});
+  R.life().world.event = null;
+  assert.ok(R.loop([R.msg(pa, OP.DUO, { hi: true })]), "戏演完了才到的一下不算错");
+}
+
+console.log("✓ 双人戏：传纸条（两个人、影子、电脑对门、旧安装包、老师回头、排日子）");

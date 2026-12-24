@@ -19,6 +19,10 @@ interface BirthTier {
   home: string;
   place: string;
   line: string;
+  /** 投胎推开门以后看见的三眼，一眼一句（配 client/art/keyart/birth_<图>_1~3.jpg） */
+  shots: string[];
+  /** 这家有什么招，三样（推门以后写在两家底下） */
+  perks: { name: string; text: string }[];
   weight: number;
   worth: number;
   wake: Partial<Needs>;
@@ -27,7 +31,7 @@ interface BirthTier {
 
 /** 走的时候落到哪一等（birth.yaml 的 later） */
 interface BirthLater { minAge: number; assets: { [flag: string]: number }; lines: { [move: string]: string } }
-interface Content { birth: { tiers: BirthTier[]; later: BirthLater } }
+interface Content { birth: { tiers: BirthTier[]; later: BirthLater; lift?: { [kind: string]: LiftRule } } }
 interface EndingResult {
   /** 走的时候的家境是第几等（0~4）。走得早的不论，没有这个人；老存档整个没有 */
   later?: { [R in Role]?: number };
@@ -215,9 +219,9 @@ function birthLaterText(s: LifeState, c: Content, role: Role, later: number): st
 }
 
 /** 投胎页上头那一条（SNAPSHOT 的 rolls[role].home）：几等人家、住哪儿、家里什么样 */
-function birthView(s: LifeState, c: Content, role: Role): { tier: number; rank: string; name: string; place: string; line: string; map: string } {
+function birthView(s: LifeState, c: Content, role: Role): { tier: number; rank: string; name: string; place: string; line: string; map: string; shots: string[]; perks: { name: string; text: string }[]; gate: boolean } {
   var t = birthFamilyTier(c, s.rolls[role].familyId), map = birthHomeOf(s, role), at = t;
   // 真住的那张图和这一等的住处不是一处（那张图还没画、老存档）：住处写真住的那儿
   for (var i = 0; i < c.birth.tiers.length; i++) if (c.birth.tiers[i].home === map) at = c.birth.tiers[i];
-  return { tier: t.tier, rank: t.rank, name: t.name, place: at.place, line: at.line, map: map };
+  return { tier: t.tier, rank: t.rank, name: t.name, place: at.place, line: at.line, map: map, shots: at.shots, perks: at.perks, gate: true };
 }

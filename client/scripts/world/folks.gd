@@ -32,6 +32,7 @@ const BACK_WAIT := 1.2    ## 人走了等一下再踱回原处
 
 var world: Node = null        ## world_view（拿主角的位置）
 var stage := "childhood"
+var standing := ""  ## 我是富贵人家的（rich）、穷人家的（poor）还是都不是：街坊搭的话不一样（ui/lift_ui.gd 照服务器说的填）
 var minute := 480.0
 var night := 0.0
 var scene: Dictionary = {}
@@ -449,6 +450,10 @@ class Folk extends Node2D:
 	func _pick_line() -> String:
 		var host_stage: String = host.stage if host != null else "childhood"
 		var pool: Variant = lines.get(host_stage, lines.get("default", []))
+		# 看人下菜碟：富贵人家的、穷人家的，两回里有一回说专给他们的那句（maps/*.yaml 的 lines.rich / poor）
+		var own: Variant = lines.get(host.standing, []) if host != null and host.standing != "" else []
+		if own is Array and not (own as Array).is_empty() and randf() < 0.5:
+			pool = own
 		if not pool is Array or (pool as Array).is_empty():
 			return ""
 		return str(pool[randi() % pool.size()])

@@ -108,6 +108,11 @@ static func serif() -> Font:
 	return _face(SERIF_PATH, [BLACK_PATH, BODY_PATH, ROUND_FONT_PATH, FONT_PATH])
 
 
+## 手写的字（信、纸条）：霞鹜文楷，GB2312 全收，玩家自己打的字也写得出
+static func hand() -> Font:
+	return _face(FONT_PATH, [ROUND_FONT_PATH])  # 别把正文那套挂上：正文自己就拿文楷垫底，会绕成一圈
+
+
 ## 大号数字（年纪、分数、钱）
 static func num() -> Font:
 	return _face(NUM_PATH, [BLACK_PATH, BODY_PATH, FONT_PATH])

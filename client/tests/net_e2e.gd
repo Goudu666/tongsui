@@ -4,6 +4,7 @@ extends Node
 ##   梅：godot --headless --path client res://tests/net_e2e.tscn -- --device=e2e-m --bot=mei  --codefile=/tmp/code
 ## 一般用 tools/net_e2e.sh 一起启动。流程：
 ##   青开线写配对码 → 梅读码加入 → 青收到通知自动进屋 → 两人投胎 → 同框，各自走到地图上的一个点
+##   （一落地先是头一回见面，两边都选了才走得动）
 ##   → 梅中途把 socket 硬断（模拟切网络），靠自动重连回来 → 两人互相看到对方停在对的位置
 ##   → 统计对方角色在画面上的移动是否平滑（插值缓冲）
 
@@ -21,6 +22,9 @@ var reconnects := 0
 var lost := 0
 var t0 := 0.0
 var born := {}  ## 两人落地时站在哪儿（头一张进了人生的快照）
+var met := false  ## 头一回见面过完了没有（一世的开头，docs/FOCUS.md 第 8 节）：没过完人走不动
+var picked := ""  ## 那一回见面的 id：选过了
+var landed: Dictionary = {}  ## 落地那张快照：见完面从它接着往下走
 var remote_trace: Array = []  ## 对方在我画面上的位置（每帧）
 
 
@@ -95,6 +99,10 @@ func _on_snapshot(d: Dictionary) -> void:
 		phase = "roll"
 		net.confirm_roll()
 	elif ph == "life":
+		if not met:
+			phase = "头一回见面"
+			landed = d
+			return
 		if born.is_empty():
 			for role in ["qing", "mei"]:
 				var a: Dictionary = d.life.world.actors[role]
@@ -112,8 +120,27 @@ func _on_snapshot(d: Dictionary) -> void:
 
 
 func _on_world(d: Dictionary) -> void:
+	if not met:
+		_meet(d)
+		return
 	if world != null:
 		world.apply_world(d)
+
+
+## 头一回见面：选头一项。两边都选完、事收了，从这会儿站的地方开始走
+func _meet(d: Dictionary) -> void:
+	var ev = d.get("event")
+	if ev is Dictionary:
+		if picked != str(ev.eventId):
+			picked = str(ev.eventId)
+			for e: Dictionary in content.story.events:
+				if str(e.id) == picked:
+					net.choose(str(e.options[0].id))
+	elif picked != "":
+		met = true
+		_log("头一回见面过完了：" + picked)
+		landed.life.world.actors = d.actors.duplicate(true)
+		_on_snapshot(landed)
 
 
 ## 各走到哪儿。投胎分住处：两家都在老楼，就在楼里碰头、各站一边；不在老楼的，在自己家那张图里走一样远。

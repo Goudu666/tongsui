@@ -1836,8 +1836,8 @@ function worldOpening(s: LifeState, c: Content, out: WorldTick): boolean {
 function worldFate(s: LifeState, c: Content, online: { [R in Role]: boolean }, out: WorldTick, storyOnly: boolean): boolean {
   var w = s.world!;
   var roles = worldAliveRoles(s);
-  // 一世的头一个早上：人刚落地，先让他看看屋里、走两步、按一回，随机的事从上午起再来（主线照常）
-  var calm = s.turn === 0 && w.slot === 0;
+  // 一世的头一天只有头一回见面这一件：见完面接着问心思放哪儿，别让不相干的小事插在中间（worldOpening）。随机的事从第二天起再来
+  var calm = s.turn === 0;
   if (w.fate.mirror && w.done.indexOf(w.fate.mirror) < 0 && (!(storyOnly || calm) || storyFindEvent(c, w.fate.mirror))) {
     var mev = lifeFindEvent(c, w.fate.mirror);
     // 在线的人要自己走到那里；离线的影子只要没睡着，就会被「叫过来」
@@ -1891,7 +1891,7 @@ function worldFate(s: LifeState, c: Content, online: { [R in Role]: boolean }, o
     return true;
   }
   // 一辈子的线（arc.ts）：排在当天那几件后头，人闲着就来
-  for (var ar = 0; ar < roles.length && w.fate.arc && !storyOnly; ar++) {
+  for (var ar = 0; ar < roles.length && w.fate.arc && !storyOnly && !calm; ar++) {
     var arole = roles[ar];
     var aid = w.fate.arc[arole];
     if (!aid || w.done.indexOf(aid) >= 0 || !worldIdle(w.actors[arole])) continue;

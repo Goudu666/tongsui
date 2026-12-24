@@ -34,6 +34,8 @@ for (let seed = 1; seed <= 60; seed++) {
   for (const r of ROLES) G("worldChoose")(s, C, r, ev.options[0].id, false);
   assert.equal(s.world.event, null);
   assert.ok(ROLES.every((r) => s.persons[r].flags.includes("p_known")), "认识了");
+  s.world.fate.qing = s.world.fate.mei = "c_rainy_day"; // 这一天本来还排着别的事：不许插在见面和心思中间
+  assert.equal(G("worldAdvance")(s, C, 0.1, ON).started, null, "见完面接着就是问心思，没有别的事抢在前头");
   for (const r of ROLES) assert.equal(G("focusDue")(s, C, r), true, "认识了就问心思放哪儿");
   assert.equal(G("focusPick")(s, C, "qing", "you").error, undefined);
   assert.equal(G("skimDay")(s, C), true, "剩下半天剪过去");

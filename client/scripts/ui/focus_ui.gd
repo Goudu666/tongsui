@@ -10,6 +10,7 @@ const Hud := preload("res://scripts/ui/hud.gd")
 const Card := preload("res://scripts/ui/focus_card.gd")
 const Sheet := preload("res://scripts/ui/focus_sheet.gd")
 const Skim := preload("res://scripts/ui/skim_ui.gd")
+const Unveil := preload("res://scripts/ui/unveil.gd")
 const Seals := preload("res://scripts/ui/habit_sheet.gd")
 const TAG_GAP := 12.0
 const LEAD := 1.6      ## 一天开头等这么久再递卡（先看清醒在哪儿）
@@ -123,7 +124,7 @@ func on_world(data: Dictionary) -> void:
 	_due = due
 	if m.world != null:
 		m.world.led = auto() or m.walk.following()
-	tag.visible = not _view.is_empty() and (due or _view.get("id") != null)
+	tag.visible = not _view.is_empty() and (due or _view.get("id") != null) and Unveil.of(m) == Unveil.ALL
 	if tag.visible:
 		_place()
 		tag.queue_redraw()

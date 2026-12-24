@@ -54,6 +54,8 @@ interface KnockOut {
   same?: boolean;
   /** 和上一世那段一样 */
   again?: boolean;
+  /** 吵翻了还没和好：那边听得见，暖不回来 */
+  shut?: boolean;
   entry?: LogEntry;
 }
 
@@ -166,6 +168,7 @@ function knockPhrase(s: LifeState, c: Content, role: Role, gaps: KnockGaps, answ
     lifeAddFlags(persons[role], [KNOCK_LAST_FLAG]);
     knockSet(s, { eve: s.turn });
   }
+  if (knockShut(s)) return { what: "hi", gaps: gaps, answer: answering, same: knockSame(gaps, k.code.gaps), shut: true };
   if (answering) {
     knockSet(s, { both: k.both + 1 });
     if (k.day !== s.turn) {
@@ -174,6 +177,12 @@ function knockPhrase(s: LifeState, c: Content, role: Role, gaps: KnockGaps, answ
     }
   }
   return { what: "hi", gaps: gaps, answer: answering, same: knockSame(gaps, k.code.gaps) };
+}
+
+/** 吵翻了，还没和好（p_estranged 打在谁身上都算，和好了打 p_reunited） */
+function knockShut(s: LifeState): boolean {
+  var q = s.persons!.qing.flags, m = s.persons!.mei.flags;
+  return (q.indexOf("p_estranged") >= 0 || m.indexOf("p_estranged") >= 0) && q.indexOf("p_reunited") < 0 && m.indexOf("p_reunited") < 0;
 }
 
 /** 今天傍晚是不是那一件（last.ts 排的 ls_evening*），而且已经过完了 */

@@ -299,6 +299,20 @@ function pair(age = 8) {
   assert.equal(go.act.id, play.act.id);
 }
 
+// ---------- 7¼. 会腻：近来做得多的，差不多的里头先挑别的 ----------
+{
+  const pal = G("palNew")("qing", TICK, true);
+  for (let i = 0; i < 4; i++) pal.worn = G("palWear")(pal, 10, "rope");
+  pal.worn = G("palWear")(pal, 10, "kite");
+  assert.equal(G("palTired")(pal, 10, "rope"), 4);
+  assert.equal(G("palTired")(pal, 10, "swim"), 0, "没做过的是新鲜的");
+  assert.ok(G("palTired")(pal, 12, "rope") < 2, "隔两天就淡了一半");
+  const list = ["rope", "kite", "swim"].map((id) => ({ act: { id } }));
+  for (let i = 0; i < 50; i++) assert.equal(G("palLeastTired")(pal, 10, list).act.id, "swim");
+  const later = G("palWear")(pal, 30, "swim");
+  assert.deepEqual({ ...later.n }, { swim: 1 }, "很久没做的就忘了");
+}
+
 // ---------- 7½. 各忙各的，也会去找对方 ----------
 {
   // 两个人心思不一样，都照着过：有一个放下手里的去叫，另一个等着，一块儿去，算搭伴

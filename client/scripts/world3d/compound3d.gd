@@ -169,9 +169,9 @@ func _home(role: String) -> void:
 		lathe(Vector3(8.3 + cos(a) * 0.32, 2.72, -1.2 + sin(a) * 0.32), [[0.09, 0.0], [0.04, 0.16]], Color("#fff1cf"), 9, "glow")
 	# 门边的墙、门框
 	bx(ns("paperwall"), ROOM, ROOM + 0.3, 0.0, CEIL, ZB, -1.0)
-	bx(ns("redbrick"), ROOM + 0.02, ROOM + 0.3, 2.3, CEIL + 0.7, -1.0, ZF)
+	bx(ns("redbrick"), ROOM + 0.02, ROOM + 0.3, 2.3, CEIL + 0.7, -1.0, -0.7)   # 过梁只到人身后，别横在人头顶上
 	b(ROOM - 0.04, ROOM + 0.34, 0.0, 2.3, -1.06, -0.94, OAK)
-	b(ROOM - 0.04, ROOM + 0.34, 2.24, 2.36, -1.06, ZF, OAK)
+	b(ROOM - 0.04, ROOM + 0.34, 2.24, 2.36, -1.06, -0.68, OAK)
 	part_in(root, "room")
 	_begin()
 	prop("tv_stand", Vector3(6.75, 0.0, -1.15), 0.5, 0.8)

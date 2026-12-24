@@ -251,6 +251,8 @@ static func _read(id: String, season := "") -> Dictionary:
 	if bool(meta.get("human", false)):
 		for k: String in ["skin", "normal", "mask", "iris", "ink"]:
 			m["tex_" + k] = _picture(home.path_join("%s_%s" % [id, k]), from_res)
+		if m.tex_iris == null:                         # 主角一辈子一双眼睛，五个岁数用同一张（mei_iris、qing_iris）；街坊没有自己的用 folk_iris
+			m.tex_iris = _picture(home.path_join(id.get_slice("_", 0) + "_iris"), from_res)
 		m.lut = load("res://art3d/figures/skin_lut.png")
 		m.lid = _lid(m)
 		var wear := _wear_of(home, id, from_res, meta.joints, m)

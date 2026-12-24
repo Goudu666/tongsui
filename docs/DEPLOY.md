@@ -137,7 +137,7 @@ bash tools/make_release_keystore.sh --gh   # 装了 gh CLI：生成后直接写�
 
 **把 `~/tongsui-keys` 备份到网盘或 U 盘**，永远不要提交到 git。
 
-没配 Secrets 时，CI 用仓库里公开的调试签名（`tools/ci/debug.keystore`），每次出的调试包之间也能互相覆盖安装，自己测试足够；但调试包和正式包之间不能覆盖。
+没配 Secrets 时，CI 用仓库里公开的调试签名（`tools/ci/debug.keystore`），每次出的包之间也能互相覆盖安装，自己测试足够（引擎用的是正式版，只有签名是调试的）；但调试包和正式包之间不能覆盖。
 
 ### APK 连哪台服务器
 

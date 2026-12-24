@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c6b5jtepot07k"
-path="res://.godot/imported/qing_old_iris.webp-da9b69fe2b124607a1b026c3d697151b.ctex"
+uid="uid://b7kbdl2wllrp3"
+path="res://.godot/imported/mei_iris.webp-f7389a8bfba521f31b996d3799bf4462.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art3d/humans/qing_old_iris.webp"
-dest_files=["res://.godot/imported/qing_old_iris.webp-da9b69fe2b124607a1b026c3d697151b.ctex"]
+source_file="res://art3d/humans/mei_iris.webp"
+dest_files=["res://.godot/imported/mei_iris.webp-f7389a8bfba521f31b996d3799bf4462.ctex"]
 
 [params]
 

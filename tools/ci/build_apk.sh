@@ -90,6 +90,9 @@ if grep -E "SCRIPT ERROR|Parse Error|Failed to load script" "$OUT_DIR/import.log
   exit 1
 fi
 
+step "贴图再压紧一遍（像素不变）"
+timeout 600 godot --headless --path client -s "$ROOT/tools/ci/squeeze_textures.gd" 2>&1 | grep -E "✓|ERROR" || true
+
 step "无头冒烟测试"
 set +e
 timeout 120 godot --headless --path client res://tests/smoke.tscn 2>&1 | grep -v -e fontconfig -e "Nakama : DEBUG" | tee "$OUT_DIR/smoke.log"
@@ -112,12 +115,13 @@ if [[ -n "${ANDROID_KEYSTORE_BASE64:-}" ]]; then
   godot --headless --path client --export-release "Android" "$APK" 2>&1 | grep -vE "^ADDING:|fontconfig" || true
   rm -f "$KS"
 else
-  export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$ROOT/tools/ci/debug.keystore"
-  export GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey
-  export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android
+  # 签名还用仓库里那把调试钥匙（换了钥匙，装过旧包的手机就得先卸载），引擎用正式版的：小四兆，脚本跑得也快
+  export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$ROOT/tools/ci/debug.keystore"
+  export GODOT_ANDROID_KEYSTORE_RELEASE_USER=androiddebugkey
+  export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=android
   SIGNING=debug
   APK="$OUT_DIR/tongsui-${VERSION_NAME}-debug.apk"
-  godot --headless --path client --export-debug "Android" "$APK" 2>&1 | grep -vE "^ADDING:|fontconfig" || true
+  godot --headless --path client --export-release "Android" "$APK" 2>&1 | grep -vE "^ADDING:|fontconfig" || true
 fi
 [[ -s "$APK" ]] || { echo "没有导出 APK" >&2; exit 1; }
 rm -f "$APK.idsig"

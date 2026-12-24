@@ -840,6 +840,8 @@ func _apply_time() -> void:
 	_lamp_on = clampf(maxf((night - 0.15) / 0.45 + overcast * (0.75 if scene_id in SLANT_SETS else 0.4), early * 0.4), 0.0, 1.0)
 	_lamp_on = float(moment.get("lamp", _lamp_on))
 	_apply_lamps()
+	if set3d != null and set3d.has_method("dim_bulbs"):
+		set3d.dim_bulbs(float(moment.get("lamp", 1.0)))
 	if set3d != null and "neon_lift" in set3d:
 		set3d.neon_lift = 0.85 + 0.55 * _swell
 	if set3d != null and set3d.has_method("set_sky_tint"):

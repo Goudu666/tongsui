@@ -1,7 +1,7 @@
 extends RefCounted
 ## 重场戏的分镜：content/drama.yaml 里的每一句，对着谁、用哪个镜头。话一个字不改，只管怎么拍。
 ## 一出戏（PLAYS 里的一条，按事件 id 的开头认）：
-##   set     在哪儿拍：{scene, x（米）, minute, gap（米）, loop（坐着、挖着）}。scene 写 "home" 是自己家，"" 是人现在站的地方
+##   set     在哪儿拍：{scene, x（米）, minute, gap（米）, loop（坐着、挖着）, light（stage3d.gd 的 moment，和 minute 一块儿写）}。scene 写 "home" 是自己家，"" 是人现在站的地方
 ##   stand   两个人平时什么神气 {me, ta}：drama3d.gd 的那几出，"" 是平常站着不带笑
 ##   before / after  从上往下找头一条对得上的：[认什么, 镜头, 对着谁, 临时改几个数, 换什么神气]
 ##       认什么："#0" 第几句，"#-1" 末一句，"me" / "ta" 说的是谁，"v:me" / "v:ta" 谁写的信，"knock" 敲三下，"*" 都行，别的就是句子里有这几个字
@@ -22,6 +22,9 @@ const WILLOW := {"scene": "river", "x": 15.35, "gap": 1.0, "minute": 620.0, "loo
 const DIG := [["knock", ""], ["v:me", "over", "ta", {}, {"ta": "warm"}], ["v:ta", "over", "me", {}, {"me": "warm"}],
 	["翻过来", ""], ["放的那样", "tight", "", {}, {"me": "hear", "ta": "hear"}], ["老了再挖", "willow"], ["都这么老了", ""], ["me", "close", "me"], ["ta", "close", "ta"], ["*", "two"]]
 const PARCEL := [["knock", ""], ["v:me", "close", "me", {}, {"me": "grief"}], ["手绢", "close", "me"], ["才打开", "close", "me"], ["最底下", ""], ["不知道", "empty", "me"], ["底下压着", ""], ["#-1", "empty", "me"], ["*", "hold_it", "me"]]
+
+## 停电点着蜡：灯灭了，光从底下照上来
+const CANDLE := {"lamp": 0.14, "rim": [Vector3(-0.35, 0.75, -0.55), Color(1.0, 0.62, 0.28), 1.6]}
 
 const PLAYS := {
 	# 三岁，隔着两扇门。全程在孩子眼睛那么高，屋子大，人小
@@ -67,7 +70,7 @@ const PLAYS := {
 		"before": [["#0", "two_far"], ["兜里", "close", "me", {}, {"me": "worry"}], ["今晚话少", "close", "ta", {}, {"ta": "so"}], ["风筝", "over", "ta"]],
 		"after": [["洒在桌上", "tight"], ["没喝", "tight"], ["me", "over", "ta", {}, {"ta": "so"}], ["ta", "over", "me", {}, {"me": "so"}], ["磨白了", "close", "me", {}, {"me": "hear"}]], "tail": ["two_far", 1.0]},
 	# 年三十夜里翻旧账：谁挨了说就看着谁。翻到三岁那句退开，两个人在满地红纸当中站着；那句实话出了口，看听的那个人
-	"rf_night": {"set": {"scene": "", "gap": 0.8}, "stand": {"me": "", "ta": ""},
+	"rf_night": {"set": {"scene": "", "gap": 0.8, "minute": 1335.0}, "stand": {"me": "", "ta": ""},
 		"before": [["#0", "two_far"], ["三岁那天", "two_far"], ["ta", "over", "me", {}, {"me": "hear", "ta": "so"}], ["me", "over", "ta", {}, {"ta": "hear", "me": "so"}]],
 		"after": [["放炮", "two_far"], ["咽回去", "close", "me", {}, {"me": "worry"}], ["闭上了", "close", "ta", {}, {"ta": "worry"}], ["掉头走了", "two_far"], ["me", "face", "ta", {}, {"ta": "bad"}], ["ta", "face", "me", {}, {"me": "bad"}]], "tail": ["two_far", 1.5]},
 	# 又是那条队：起手和三岁那天是同一个机位
@@ -75,7 +78,7 @@ const PLAYS := {
 		"before": [["#0", "two_far"], ["#1", "wide", "", {"head": 56, "put": [-0.10, -0.30]}]],
 		"after": [["没攥错", "tight", "", {}, {"me": "warm", "ta": "warm"}], ["不算", "face", "ta", {}, {"me": "good", "ta": "good"}], ["me", "close", "me"], ["ta", "close", "ta"]], "tail": ["low", 1.5]},
 	# 停电：跟三岁那天一样，镜头只在自己这一边
-	"rf_door": {"set": {"scene": HOME, "minute": 1290.0}, "alone": true, "stand": {"me": ""},
+	"rf_door": {"set": {"scene": HOME, "minute": 1290.0, "light": CANDLE}, "alone": true, "stand": {"me": ""},
 		"before": [["#0", "plain", "me"], ["#1", "close", "me", {}, {"me": "hear"}]],
 		"after": [["knock", ""], ["灭了", "empty", "me"], ["不算", "face", "me", {}, {"me": "good"}], ["me", "close", "me"], ["*", "face", "me", {}, {"me": "hear"}]], "tail": ["plain", 1.0, "me"]},
 	"rf_last": {"set": {"scene": "street", "x": 11.5, "minute": 1040.0, "gap": 0.75}, "stand": {"me": "", "ta": ""},

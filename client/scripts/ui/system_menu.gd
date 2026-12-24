@@ -266,7 +266,8 @@ func _process(_delta: float) -> void:
 	# 定暗号、最后一回（duet/knock_ui.gd）整屏都是那一件事，也让开
 	var knocks: Variant = main.get("knocks")
 	var keeps: Variant = main.get("keeps")  # 章末挑相片（duet/keep_ui.gd）也是
-	var hushed: bool = knocks != null and (knocks.busy() or knocks.hushed()) or keeps != null and keeps.busy() \
+	var backs: Variant = main.get("backs")  # 画条的那一页（duet/back_ui.gd）也是
+	var hushed: bool = knocks != null and (knocks.busy() or knocks.hushed()) or keeps != null and keeps.busy() or backs != null and backs.busy() \
 			or main.get("skies") != null and main.skies.is_open()
 	button.visible = not is_open() and not (modal != null and modal.visible) and page not in ["scroll", "portraits"] and not hushed \
 			and not (main.get("sealed") != null and main.sealed.mode != "")

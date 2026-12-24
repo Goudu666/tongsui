@@ -89,6 +89,8 @@ var OP = {
   KEEP: 43, // c→s { ch, turn } 这一章留这天，留下不改；s→c { list } 各人看得见的那一份（keep.ts 的 KeepView，TA 留的哪天走完了才有），谁留了就重发一回。没有抬协议：快照的 life.keep 有才发，旧安装包不认这个号，看不见而已
   ASIDE: 42, // 插一手（aside.ts）。c→s { look } 正看着 TA 那张卡 / 收起来了 | { say: 选项 id } 指一项 | { grab: 选项 id } 替 TA 说了。s→c { event, by, kind: look|say|grab, id, on }，两边都收。没有抬协议：事件里带着 aside 的服务器才认，不认识 42 的安装包当没看见
   NATURE: 45, // c→s { at, word } 说对门是个什么样的人；s→c { list } 各人看得见的那一份（nature.ts 的 NatureView，都说了才翻开）。没有抬协议：快照的 life.said 是可选字段，旧安装包不认这个号，看不见而已
+  NICK: 47, // 互相起外号（nick.ts，docs/PRANK.md）。c→s { n: 外号 | null } 起一个 / 先不起、还这么叫 | { yes } 行吧 / 不许叫；s→c { view } 各人看得见的那一份，变了就重发。没有抬协议：收到过 47 的安装包才发，旧安装包不认这个号，看不见而已
+  BACK: 48, // 背后贴条（back.ts，docs/PRANK.md）。c→s { ink: [笔画] } 贴上去 | { feel: true } 摸摸后背；s→c { view } 只说自己贴的那张 | { no: 为什么 } 没贴上 | { none, again } 什么也没摸着 | { say, who } 街坊说了半句。背着纸的那一位什么都收不到。没有抬协议：同上
   WALK: 44, // 两个人一起走（room_walk.ts）。c→s { ready } 我这台会牵手 | { hold } 按住 TA | { take } 换我领着 | { off } 松手 | { go: "mate"|点位|"zone:<地方>"|"scene:<图>", seq } 一个人赶路，直接到；s→c { kind: hold|drift|pull|off, by, act, why } 只发给说过 ready 的。没有抬协议：WORLD 里有 walk 的服务器才认
   DUO: 39, // 双人戏（duo.ts）。c→s { hi: true } 台子摆好了，回一整份；其余一场一个样（传纸条：{ pick } | { ink, n } | { up } | { guess } | { tell }）。s→c { full } 换幕时的整份 | { over, keep } 演完了 | 对方的每一下。没有抬协议：事件里带着 duo 的服务器才认，说过 hi 的安装包才收
   TALK: 46, // 商量着来（talk.ts、room_talk.ts）。c→s { ready } 我这台会商量 | { point: 选项 id } 指一项 | { give } 听 TA 的 | { fist } 不服，猜拳 | { say } 把我那半句念给 TA | { hold: rock|cut|wrap|null, sly? } 攥个什么 | { cry } 喊「赖皮」；s→c 各人看得见的那一份（talkView），变了就发。没有抬协议：WORLD 里有 talk 的服务器才认，说过 ready 的才收，两边都 ready 才开
@@ -96,7 +98,7 @@ var OP = {
   GATE: 41, // c→s { on } 投胎「推门」（ui/birth_page.gd）：我按着门 / 松手了；s→c { role, on } 只转给另一个人。不进存档，推多久都不改家境。没有抬协议：旧服务器的 home 没有 gate，安装包就不发
 };
 /** c→s 的消息号：只有这些会被处理，其余的回一个 ERROR */
-var CLIENT_OPS = [OP.ROLL, OP.MOVE, OP.ACT, OP.CHOOSE, OP.PING, OP.PASS, OP.CANCEL, OP.EXIT, OP.ECHO, OP.AGAIN, OP.TANDEM, OP.EMOTE, OP.PROMISE, OP.HABIT, OP.PHOTO, OP.KNOCK, OP.SEALED, OP.FOCUS, OP.DUO, OP.GATE, OP.ASIDE, OP.KEEP, OP.WALK, OP.NATURE, OP.TALK, OP.SIDE];
+var CLIENT_OPS = [OP.ROLL, OP.MOVE, OP.ACT, OP.CHOOSE, OP.PING, OP.PASS, OP.CANCEL, OP.EXIT, OP.ECHO, OP.AGAIN, OP.TANDEM, OP.EMOTE, OP.PROMISE, OP.HABIT, OP.PHOTO, OP.KNOCK, OP.SEALED, OP.FOCUS, OP.DUO, OP.GATE, OP.ASIDE, OP.KEEP, OP.WALK, OP.NATURE, OP.TALK, OP.NICK, OP.BACK, OP.SIDE];
 
 interface LifelineRecord {
   id: string;

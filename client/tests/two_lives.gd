@@ -62,6 +62,10 @@ var _taps := 0
 var _shot_n := 0
 var _again := false
 var _voted := false
+var _prank_at := 0.0
+var _prank_on := false
+var _prank_tips := 0
+var _prank_key := ""
 var _sealed_step := ""
 var _sealed_shot := ""
 var _sealed_at := 0.0
@@ -243,6 +247,8 @@ func _where_am_i(btns: Array) -> String:
 		return "knock"
 	if m.keeps.busy():
 		return "keep"
+	if m.backs.busy():
+		return "prank"
 	if m.modal.visible:
 		if m.tandem.is_open():
 			return "tandem"
@@ -331,6 +337,8 @@ func _process(delta: float) -> void:
 		_do_keep()
 	if m.sealed.mode != "" and not _busy_fault:
 		_do_sealed()
+	if not _busy_fault:
+		_do_prank()
 	if m.duo.is_open() and not _busy_fault:
 		_do_duo()
 	_tick += delta
@@ -512,6 +520,12 @@ func _do_card(btns: Array) -> void:
 		_say("press", {"text": one.accessibility_name, "off": false, "why": "", "page": m._page_id})
 		one.pressed.emit()
 		return
+	# 起外号：先挑一个现成的，再按「就叫这个」
+	var nicks: Node = m.modal_body.get_node_or_null("Nicks")
+	if nicks != null:
+		var picked := str(m.modal_body.get_node("NickEdit").text) != ""
+		_press(btns.filter(func(x: Button) -> bool: return x.text == "就叫这个")[0] if picked else nicks.get_child(rng.randi_range(0, nicks.get_child_count() - 1)), "nick")
+		return
 	var b: Button = btns[rng.randi_range(0, btns.size() - 1)]
 	_press(b)
 
@@ -588,6 +602,35 @@ func _do_knock() -> void:
 		if _now() - _knock_at > (0.28 if m.knocks._mine.size() == 1 else 0.6):
 			_knock_at = _now()
 			m.knocks._strike()
+
+
+## 使坏：TA 身边露出那一角纸，三回里点一回，拿一张现成的贴上；街坊说了怪话，摸一把后背
+func _do_prank() -> void:
+	var ui: Node = m.backs
+	if ui.page != null:
+		if _prank_at == 0.0:
+			_prank_at = _now()
+			ui.page._take(ui.page.draws[rng.randi_range(0, ui.page.draws.size() - 1)])
+			_shot("prank_draw")
+		elif _now() - _prank_at > think + 0.4:
+			_prank_at = 0.0
+			_press(ui.page._go, "prank")
+		return
+	var on: bool = not ui._on().is_empty()
+	if on != _prank_on:
+		_prank_on = on
+		_say("prank", {"on": on})
+		if on:
+			_shot("prank_on")
+	if ui._tips != _prank_tips:
+		_prank_tips = ui._tips
+		if m.world != null and ui._clear():
+			ui.feel()
+	var key := "%s|%s" % [_turn, m.last_world.get("slot")]
+	if ui.tab.visible and _prank_key != key:
+		_prank_key = key
+		if rng.randf() < 0.34 or not ui.draft.is_empty():
+			_press(ui.tab, "prank")
 
 
 ## 一章过完，各留一天：看一会儿，随手挑一张；知道是不是同一天了就收

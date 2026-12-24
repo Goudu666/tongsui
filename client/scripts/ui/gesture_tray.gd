@@ -184,6 +184,8 @@ func receive(data: Dictionary) -> void:
 			actor.face_to = 2 if actor.position.x <= other.position.x else 3
 		actor.play_emote("wave" if kind == "beckon" else kind, PULSE)
 	actor.bubble(GLYPHS[i], 1.85)
+	if kind in ["wave", "beckon"]:
+		m.nicks.call_out(role)
 	m.juice.cue("bell_duet", -4.0 if mine else -1.0, 1.18 if kind == "beckon" else 1.0)
 
 

@@ -18,7 +18,7 @@ import { createHash } from "node:crypto";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
-import { buildDuo } from "./duo-content.mjs";
+import { buildDuo, inkOf } from "./duo-content.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dir = join(root, "content", "events");
@@ -684,12 +684,14 @@ const drama = { recall: {}, list: {} };
   const all = new Map([...events, ...story.events].map((e) => [e.id, e]));
   const picks = (id) => new Set((all.get(id)?.options ?? []).map((o) => o.id));
   const names = new Set(Object.keys(raw.recall ?? {}));
+  if (names.has("nick")) errors.push("drama.recall.nick: 这个名字留给外号（server/src/nick.ts）");
+  names.add("nick");
   const fill = /\{(?:me|ta)(?:\.([a-z_]+))?\}/g;
   // 查一句话：{…} 写得对不对；字数里 {me} 按两个字算，翻出来的另算
   const text = (at, t, max) => {
     if (typeof t !== "string" || !t) return errors.push(`${at}: 缺少文字`);
     for (const m of t.matchAll(fill)) if (m[1] && !names.has(m[1])) errors.push(`${at}: 没有 recall「${m[1]}」`);
-    const bare = t.replace(fill, (_, n) => (n ? "" : "某某"));
+    const bare = t.replace(fill, (_, n) => (n === "nick" ? "四个字的" : n ? "" : "某某"));
     if (/[{}]/.test(bare)) errors.push(`${at}: 花括号里只能是 me / ta / me.名字 / ta.名字（${t}）`);
     if ([...bare].length > max) errors.push(`${at}: ${[...bare].length} 字，上限 ${max}（${t}）`);
     if (/他|她/.test(bare)) errors.push(`${at}: 不写他 / 她（${t}）`);
@@ -2380,7 +2382,54 @@ const pal = {
 
 // 内容版本 = 内容本身的指纹。服务器在 lifeline_open 里报出它的版本，客户端发现和自己带的不一样，
 // 就用 content_get 把服务器这份下载下来用（改剧情只需要更新服务器，不用两台手机重装 APK）。
-const body = { drama, events, families, talents, map, tracks, endings, rules, checks, duet, duo, letters, heirlooms, remembered, legacy: { traces: legacyTraces, marks: legacyMarks }, atlas, story, eras, home, circle, skills: { many: skills.many, list: skills.list.map(({ lines, ...k }) => k) }, wishes, promises, habits, sealed, focus, nature, shifts, pal, birth, secrets };
+// ---------- 使坏：背后贴条、互相起外号（prank.yaml，规则在 server/src/back.ts、nick.ts，说明见 docs/PRANK.md） ----------
+const prankRaw = load("prank.yaml") ?? {};
+checkKeys("prank.yaml", prankRaw, ["back", "nick"]);
+const prank = { back: prankRaw.back ?? {}, nick: prankRaw.nick ?? {} };
+{
+  const B = prank.back, N = prank.nick, len = (t) => [...String(t ?? "")].length;
+  checkKeys("prank.yaml.back", B, ["from", "gap", "reach", "points", "mood", "pal", "places", "gone", "lost", "folks", "draws"]);
+  checkKeys("prank.yaml.nick", N, ["ages", "late", "max", "grown", "kid", "adult"]);
+  for (const [k, lo, hi] of [["from", 4, 12], ["gap", 1, 20], ["reach", 80, 320], ["points", 100, 700], ["mood", 0, 10]]) if (!(isNum(B[k]) && B[k] >= lo && B[k] <= hi)) errors.push(`prank.yaml.back.${k}: ${lo} ~ ${hi}`);
+  if (!(B.pal && isNum(B.pal.gap) && isNum(B.pal.chance))) errors.push("prank.yaml.back.pal: { gap, chance }");
+  // 一句话里 {w} {g} 各按两个字算
+  const said = (at, t, max, tags) => {
+    const bare = String(t ?? "").replace(/\{([a-z]+)\}/g, (all, n) => (tags.includes(n) ? "某某" : all));
+    if (!t || /[{}]/.test(bare)) errors.push(`${at}: 花括号里只能是 ${tags.join(" / ") || "（没有）"}`);
+    if (len(bare) > max) errors.push(`${at}: ${len(bare)} 字，上限 ${max}`);
+    if (/他|她/.test(bare)) errors.push(`${at}: 不写他 / 她`);
+  };
+  let until = B.from;
+  for (const [i, p] of (B.places ?? []).entries()) {
+    const at = `prank.yaml.back.places#${p.id ?? i}`;
+    checkKeys(at, p, ["id", "until", "put", "noon", "stay", "felt", "day"]);
+    if (!(p.until > until)) errors.push(`${at}.until: 一个比一个大`);
+    until = p.until;
+    if (!p.put || len(p.put) > 9) errors.push(`${at}.put: 1 ~ 9 字`);
+    for (const k of ["felt", "day"]) said(`${at}.${k}`, p[k], 40, ["w", "g"]);
+  }
+  if (!B.places?.length || until < 120) errors.push("prank.yaml.back.places: 最后一样要管到 120 岁往后");
+  said("prank.yaml.back.gone", B.gone, 40, ["w", "g"]);
+  said("prank.yaml.back.lost", B.lost, 40, ["w", "g", "put"]);
+  if (!(B.folks?.length >= 4)) errors.push("prank.yaml.back.folks: 至少四句");
+  for (const [i, t] of (B.folks ?? []).entries()) { said(`prank.yaml.back.folks[${i}]`, t, 16, []); if (/背|贴|纸|条/.test(t)) errors.push(`prank.yaml.back.folks[${i}]: 点破了（${t}）`); }
+  B.draws = (B.draws ?? []).map((d, i) => {
+    const at = `prank.yaml.back.draws#${d.id ?? i}`;
+    checkKeys(at, d, ["id", "text", "from", "until", "ink"]);
+    const ink = (d.ink ?? []).map((x) => inkOf(x)).map((x) => (x ? `q${x.replace(/^[qm]/, "")}` : null));
+    if (!ink.length || ink.includes(null)) errors.push(`${at}.ink: 有一笔看不懂`);
+    if (ink.reduce((n, x) => n + ((x?.length ?? 1) - 1) / 4, 0) > B.points) errors.push(`${at}.ink: 点太多，上限 ${B.points}`);
+    if (!d.text || len(d.text) > 5) errors.push(`${at}.text: 1 ~ 5 字`);
+    return { id: d.id, text: d.text, from: d.from, until: d.until, ink };
+  });
+  for (let a = B.from; a < 100; a++) if (B.draws.filter((d) => a >= d.from && a < d.until).length < 3) { errors.push(`prank.yaml.back.draws: ${a} 岁不到三样`); break; }
+  if (!N.ages?.length || !N.ages.every((a, i) => Number.isInteger(a) && a > (N.ages[i - 1] ?? 3))) errors.push("prank.yaml.nick.ages: 整数，一个比一个大");
+  if (!Array.isArray(N.late) || !N.late.every((a, i) => Number.isInteger(a) && a > (N.late[i - 1] ?? N.ages?.[0]) && !N.ages?.includes(a))) errors.push("prank.yaml.nick.late: 整数，一个比一个大，比 ages 头一个大，也别和 ages 重");
+  if (!(Number.isInteger(N.max) && N.max >= 2 && N.max <= 5)) errors.push("prank.yaml.nick.max: 2 ~ 5");
+  for (const k of ["kid", "adult"]) if (N[k]?.length !== 6 || new Set(N[k]).size !== 6 || N[k].some((t) => len(t) < 1 || len(t) > N.max)) errors.push(`prank.yaml.nick.${k}: 六个不一样的，每个最多 ${N.max} 字`);
+}
+
+const body = { drama, events, families, talents, map, tracks, endings, rules, checks, duet, duo, letters, heirlooms, remembered, legacy: { traces: legacyTraces, marks: legacyMarks }, atlas, story, eras, home, circle, skills: { many: skills.many, list: skills.list.map(({ lines, ...k }) => k) }, wishes, promises, habits, sealed, focus, nature, prank, shifts, pal, birth, secrets };
 const version = createHash("sha256").update(JSON.stringify(body)).digest("hex").slice(0, 12);
 const content = { version, ...body };
 const json = JSON.stringify(content, null, 1);

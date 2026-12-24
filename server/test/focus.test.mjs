@@ -221,6 +221,7 @@ function pair(age = 8) {
   const skims = (s) => G("skimDay")(s, C);
   assert.equal(skims(day(7)), true, "七岁的平常日子剪着过");
   assert.equal(skims(day(6, 0)), false, "一段的头一天慢慢过");
+  assert.equal(skims(day(9, -1)), false, "一段的最后一天也慢慢过：收工页后头要问留哪天");
   assert.equal(skims(day(C.focus.skim)), false, "大了一个日子顶半年往上，不剪");
   const gate = day(7);
   gate.world.fate.milestone = "m_x";

@@ -13,18 +13,22 @@ var SKIM_SPEED = 3;
 /** 剪到离要去的地方这么近（像素）：看得见人走最后一步，坐下来 */
 var SKIM_ENTER = 130;
 
-/** 新的一段从今天起头（定心思的岁数，focus.yaml 的 ages）：头一天慢慢过，看清人长大了、换了什么地方 */
-function skimOpening(s: LifeState, c: Content): boolean {
-  return s.turn < 1 || focusSpan(c, lifeAgeAt(s.turn)) !== focusSpan(c, lifeAgeAt(s.turn - 1));
+/**
+ * 一段（定心思的岁数，focus.yaml 的 ages）的头一天和最后一天慢慢过：头一天看清人长大了、换了什么地方；
+ * 最后一天要翻收工页，章末「留一天」（keep.ts）接在它后头问
+ */
+function skimEdge(s: LifeState, c: Content): boolean {
+  var span = function (turn: number) { return focusSpan(c, lifeAgeAt(turn)); };
+  return s.turn < 1 || span(s.turn) !== span(s.turn - 1) || span(s.turn) !== span(s.turn + 1);
 }
 
 /**
- * 今天这会儿剪不剪。要紧的不剪：一段的头一天、今天的关口、今天的主线（过完了，剩下的半天照剪）、出了门的日子、只剩一个人的日子。
+ * 今天这会儿剪不剪。要紧的不剪：一段的头尾两天、今天的关口、今天的主线（过完了，剩下的半天照剪）、出了门的日子、只剩一个人的日子。
  * 日子是不是自己在过、有没有人想自己来，是房间的事（roomSkims）
  */
 function skimDay(s: LifeState, c: Content): boolean {
   if (!c.focus || !c.focus.skim || s.phase !== "life" || !s.world || !s.persons) return false;
-  if (lifeAgeAt(s.turn) >= c.focus.skim || skimOpening(s, c) || worldMilestoneDue(s) || worldStoryPending(s, c)) return false;
+  if (lifeAgeAt(s.turn) >= c.focus.skim || skimEdge(s, c) || worldMilestoneDue(s) || worldStoryPending(s, c)) return false;
   var w = s.world, view = storyView(s, c);
   for (var i = 0; i < ROLES.length; i++) {
     var r = ROLES[i];

@@ -360,6 +360,14 @@ func _initialize() -> void:
 	check(View.push_for(100.0, false, 9.0, 0.0) == 1.0, "对门还在走，就推近了")
 	check(View.still_for(5.0, 0.2, 0.02) == 5.0 and View.still_for(5.0, 0.5, 0.02) == 0.0 and View.still_for(1.0, 0.0, 0.5) == 1.5, "挪一小步镜头就退，或者走远了还不退")
 	check(View.push_for(60.0, true, 0.0, 0.0) == View.PUSH_HAND, "牵着走不是双人景")
+	# 人身后虚一层：平常走路虚；看风景的图、走到取景点跟前、站着看什么的时候背景要清楚
+	var park := {"id": "park", "floors": [760]}
+	check(Stage3D.back_soft(park, Vector2(1700, 760), ""), "平常走在公园里，身后没虚")
+	check(not Stage3D.back_soft(park, Vector2(1490, 760), ""), "站在取景点「湖边的栏杆」跟前，背景还虚着")
+	check(not Stage3D.back_soft(park, Vector2(1700, 760), "gaze"), "人站着看风景，背景还虚着")
+	for id: String in Stage3D.SCENIC:
+		check(Stage3D.BUILDERS.has(id), "SCENIC 里写了一张没有的图：%s" % id)
+		check(not Stage3D.back_soft({"id": id, "floors": [760]}, Vector2(-9999, 760), ""), "看风景的图，背景虚着：%s" % id)
 	var fl := Stage3D.focus_line(760.0, 610.0, 680.0)
 	var ground_on_screen := (760.0 - 610.0) / 680.0 + 0.5
 	check(fl > 0.5 and fl < ground_on_screen and ground_on_screen - fl < 0.2, "移轴焦线 %.2f 没落在人身上（地面 %.2f）" % [fl, ground_on_screen])

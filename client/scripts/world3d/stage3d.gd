@@ -100,6 +100,7 @@ const TUNE := 2             ## 画质怎么分级改过就加一：以前量出�
 ## 画质一级一级怎么降：[少画多少像素, 减面阈值放大几倍, 影子贴图几成]。先省像素，人站得近，减面留到后头
 const RUNGS := [[1.0, 1.0, 1.0], [0.85, 1.0, 1.0], [0.72, 1.3, 0.5], [0.6, 1.6, 0.5]]
 const Pace := preload("res://scripts/world3d/pace3d.gd")
+const Vistas := preload("res://scripts/world3d/vistas.gd")
 const Heat := preload("res://scripts/world3d/heat3d.gd")
 ## 菜单里每选一次画面就加一：该从头再量一回（set_mode 是静态的，碰不到舞台上的计数）
 static var _watch_gen := 0
@@ -944,6 +945,8 @@ func _sync_camera() -> void:
 		return
 	var center: Vector2 = c2.get_screen_center_position()
 	var view: Vector2 = world.get_viewport_rect().size / c2.zoom
+	var whole = world.get("_zoom0")
+	_near = c2.zoom.x / whole if whole is float and whole > 0.0 else 1.0
 	var from := usual_eye()
 	var off: Vector3 = from.eye - from.at
 	cam.position = from.eye
@@ -1102,6 +1105,56 @@ func _sync_actors(delta: float) -> void:
 	_sync_ball()
 	_sync_umbrella(delta)
 	_sync_veil()
+	_sync_back(delta)
+
+
+## 人身后虚一层（back_lens.gdshader，浅景深、明暗归拢）：后景糊成大块，人和脚底下的地不动。
+## 镜头越近越虚，和真镜头一样；整幅的时候只虚一点点，风景还看得清。别人接管镜头（拍照、剧情）时歇着，他们有自己的虚实。
+## 游戏得经得起逛风景截图：海边、河边和四处新风景（SCENIC）、走到取景点跟前（vistas.gd）、人站着看什么（gaze）的时候收掉，背景全清楚。
+## 多读一次画面、多铺一屏，所以手机上少取几个点，画质降到最后两级就不要了。拍图、量画面要关掉它：命令行加 --no-back-lens
+const BACK_LENS := preload("res://shaders/3d/back_lens.gdshader")
+const BACK_AT := 0.6                   ## 立在人后头多远（米）
+const BACK_PX := Vector2(2.4, 4.8)     ## 虚的圆半径（1080 高的像素）：整幅、推到 BACK_NEAR 倍
+const BACK_GATHER := 0.35
+const BACK_NEAR := 1.5
+const BACK_FADE := 1.2                 ## 收掉、回来各走几秒
+const SCENIC := ["seaside", "river", "greatwall", "lantern", "snowtown", "blossom"]
+static var back_lens := not "--no-back-lens" in OS.get_cmdline_user_args()
+var _back: MeshInstance3D
+var _back_k := -1.0                    ## 这会儿开几成（-1 还没开过：头一帧不渐变）
+var _near := 1.0                       ## 镜头比整幅近几倍（_sync_camera 量的）
+
+func _sync_back(delta: float) -> void:
+	var f: Node3D = figures.get(world.my_role)
+	if _back == null:
+		_back = MeshInstance3D.new()
+		var quad := QuadMesh.new()
+		quad.size = Vector2(400, 200)
+		_back.mesh = quad
+		_back.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var m := ShaderMaterial.new()
+		m.shader = BACK_LENS
+		m.render_priority = -7   # 紧跟在描边（-8）后头：身后的线盖掉，光柱、热气、玻璃、招牌字还在它上面
+		m.set_shader_parameter("gather", BACK_GATHER)
+		m.set_shader_parameter("taps", 6 if phone() else 10)
+		m.set_shader_parameter("soft", soft_vp.get_texture())
+		_back.material_override = m
+		root3d.add_child(_back)
+	var me = world.me() if world.has_method("me") else null
+	var want := 1.0 if me != null and back_soft(world.scene, me.position, me.loop_name()) else 0.0
+	_back_k = want if _back_k < 0.0 or Cine.steady else move_toward(_back_k, want, delta / BACK_FADE)
+	_back.visible = back_lens and f != null and f.visible and lens == null and rung < 2 and _back_k > 0.0
+	if not _back.visible:
+		return
+	_back.position = Vector3(_between() / 100.0, f.position.y, f.position.z - BACK_AT)
+	var m := _back.material_override as ShaderMaterial
+	m.set_shader_parameter("px", remap(clampf(_near, 1.0, BACK_NEAR), 1.0, BACK_NEAR, BACK_PX.x, BACK_PX.y))
+	m.set_shader_parameter("on", smoothstep(0.0, 1.0, _back_k))
+
+
+## 身后该不该虚：看风景的地方、看风景的时候不虚
+static func back_soft(sc: Dictionary, pos: Vector2, doing: String) -> bool:
+	return not str(sc.id) in SCENIC and doing != "gaze" and Vistas.at(sc, pos).is_empty()
 
 
 ## 人背后垫一层薄气（veil.gdshader，空气透视）：人和背后的墙差不多深浅的时候，边认得出来。

@@ -164,14 +164,9 @@ func _sniff_vista() -> void:
 	var now := ""
 	if main != null and main.world != null and camera_button.visible and main.world.stage3d != null and main.world.stage3d.active():
 		var w: Node = main.world
-		var fl: Array = w.scene.get("floors", [])
 		var me: Node2D = w.me()
-		if me != null and not fl.is_empty():
-			var at := 0
-			for i in fl.size():
-				if absf(float(fl[i]) - me.position.y) < absf(float(fl[at]) - me.position.y):
-					at = i
-			now = str(Vistas.near(str(w.scene.id), me.position.x, at, fl.size() - 1).get("n", ""))
+		if me != null:
+			now = str(Vistas.at(w.scene, me.position).get("n", ""))
 	if now != _vista:
 		_vista = now
 		camera_button.queue_redraw()

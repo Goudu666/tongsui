@@ -1170,6 +1170,8 @@ func _label(text: String, at: Vector3, px: float, col: Color) -> Label3D:
 	l.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.line_spacing = -8.0
+	if at.z < -0.6:   # 人身后的字要不透明，身后那层虚（stage3d._sync_back）才带得上它，不然墙虚了字还浮在上头
+		l.alpha_cut = Label3D.ALPHA_CUT_DISCARD
 	add_child(l)
 	return l
 

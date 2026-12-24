@@ -500,6 +500,7 @@
       text: 在楼门口等
       tags: [patient]
       effects: { self: { mood: -2 } }
+    - { id: led, text: 说「准是那一个带的头」, tags: [ competitive ], effects: { self: { mood: 2 }, bond: { close: -5 } } }
   resonance:
     roof:
       text: 楼顶上，两个孩子守着鸽子棚，一人手里攥着一把玉米粒。手电一照，谁也没跑。
@@ -515,6 +516,7 @@
       text: 你俩在楼门口站着，胳膊上各搭一件外套。快十点，路口晃过来两个影子。
       memory: 两个影子
       bond: { sync: 3, close: 2 }
+    led: { text: 「准是那一个带的头。」楼门后头钻出来两个：「我俩商量的。」, memory: 我俩商量的, bond: { sync: 2, close: 7 } }
   dissonance:
     text: 快十点，四个人总算在楼下凑齐了。外套都披在孩子身上，手电一照，对门的满头是汗。
     bond: { close: 0 }

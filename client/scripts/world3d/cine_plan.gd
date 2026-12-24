@@ -21,7 +21,8 @@ const USUAL := {
 const WILLOW := {"scene": "river", "x": 15.35, "gap": 1.0, "minute": 620.0, "loop": "dig"}
 const DIG := [["knock", ""], ["v:me", "over", "ta", {}, {"ta": "warm"}], ["v:ta", "over", "me", {}, {"me": "warm"}],
 	["翻过来", ""], ["放的那样", "tight", "", {}, {"me": "hear", "ta": "hear"}], ["老了再挖", "willow"], ["都这么老了", ""], ["me", "close", "me"], ["ta", "close", "ta"], ["*", "two"]]
-const PARCEL := [["knock", ""], ["v:me", "close", "me", {}, {"me": "grief"}], ["手绢", "close", "me"], ["才打开", "close", "me"], ["最底下", ""], ["不知道", "empty", "me"], ["底下压着", ""], ["#-1", "empty", "me"], ["*", "hold_it", "me"]]
+## 手绢包：东西画在空着的那一边（ui/keepsake.gd），镜头停在看东西的这张脸上，不切
+const PARCEL := [["knock", ""], ["v:me", "close", "me", {}, {"me": "grief"}], ["手绢", "close", "me", {}, {"me": "so"}], ["才打开", "close", "me"], ["三岁那年", "close", "me"], ["老相片", "close", "me"], ["一小块", "close", "me"], ["铁皮青蛙", "close", "me"], ["纸青蛙", "close", "me"], ["底下", ""], ["箭头", ""], ["不知道", "empty", "me"], ["还有一", ""], ["#-1", "empty", "me"], ["*", "empty", "me"]]
 
 ## 停电点着蜡：灯灭了，光从底下照上来
 const CANDLE := {"lamp": 0.14, "rim": [Vector3(-0.35, 0.75, -0.55), Color(1.0, 0.62, 0.28), 1.6]}

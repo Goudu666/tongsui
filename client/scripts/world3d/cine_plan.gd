@@ -43,6 +43,9 @@ const PLAYS := {
 		# 头一眼是那个五十年后还要再来的机位；说到「头发都白了」就凑到跟前，从底下看两张低着的脸
 		"before": [["#0", "willow"], ["#1", "two", "", LOOK_UP], ["*", "tight", "", LOOK_UP]],
 		"after": [["写的什么", "tight", "", LOOK_UP], ["老了你就", "willow"], ["me", "close", "me", {}, {"me": "hear"}], ["ta", "close", "ta", {}, {"ta": "hear"}]]},
+	# 十二岁，桥头。风大，喊的那一声要连桥一块儿看见
+	"s3_bridge": {"set": {"scene": "across", "x": 2.6, "minute": 1120.0, "gap": 0.8}, "stand": {"me": "", "ta": ""},
+		"before": [["*", "wide", "", {"head": 56}, {"me": "good", "ta": "good"}]]},
 	"s3_note": {"set": {"scene": ""}, "stand": {"me": "", "ta": ""}, "hide_ta": ["碰上"],
 		"after": [["碰上", "two", "", {}, {"ta": "worry"}], ["#0", "close", "me", {}, {"me": "hear"}], ["又怕", ""], ["*", "empty", "me"]]},
 	# 送别：谁说了「别走」，就看着谁等回话。最后车开了，人不动
@@ -50,7 +53,7 @@ const PLAYS := {
 		"before": [["#0", "wide"], ["*", "two"]], "after": "s4_leave", "tail": ["leave", 1.5]},
 	"s4_leave": {"set": {"scene": "street", "x": 21.4, "minute": 500.0, "gap": 0.95}, "stand": {"me": "", "ta": ""},
 		"before": [["#0", "wide"], ["*", "leave", "", {"push": -0.03}]],
-		"after": [["「别走。」", "face", "me", {}, {"me": "so"}], ["你说什么", "over", "me"], ["路上慢点", "over", "ta"], ["me", "over", "me"], ["ta", "over", "ta"]],
+		"after": [["拐弯了", "leave", "", {"push": -0.03}], ["「别走。」", "face", "me", {}, {"me": "so"}], ["你说什么", "over", "me"], ["路上慢点", "over", "ta"], ["me", "over", "me"], ["ta", "over", "ta"]],
 		"tail": ["leave", 1.5]},
 	"m_wed": {"set": {"scene": ""}, "stand": {"me": "", "ta": ""},
 		"before": [["#0", "close", "me", {}, {"me": "hear"}], ["*", ""]],
@@ -144,8 +147,14 @@ const PLAYS := {
 	"s7_dig": {"set": WILLOW, "up": true, "stand": {}, "before": [["#0", "willow"], ["*", ""]], "after": DIG},
 	"s7_bench_note_alone": {"set": {"scene": "river", "x": 5.6, "minute": 1115.0, "loop": "gaze"}, "alone": true, "stand": {},
 		"before": [["*", "empty", "me"]], "after": [["v:ta", "read", "me", {}, {"me": "grief"}], ["空的那一半", "empty", "me"], ["*", "hold_it", "me"]], "tail": ["empty", 1.5, "me"]},
+	# TA 不在了，还是喊了一声。喊完镜头停在空着的那一边
+	"s7_bench_alone": {"set": {"scene": "river", "x": 5.6, "minute": 1115.0, "loop": "gaze"}, "alone": true, "stand": {},
+		"after": [["*", "empty", "me"]], "tail": ["empty", 1.5, "me"]},
+	"s7_bench_knock_alone": "s7_bench_alone",
+	"s7_bench_willow_alone": "s7_bench_alone",
+	"s7_bench_apart_knock_alone": "s7_bench_alone",
 	"s7_bench": {"set": {"scene": "river", "x": 5.6, "minute": 1115.0, "gap": 0.76, "loop": "gaze"}, "stand": {},
-		"after": [["v:me", "read", "ta"], ["v:ta", "read", "me"], ["#0", "two"], ["*", "tight"]], "tail": ["plain", 1.5]},
+		"after": [["v:me", "read", "ta"], ["v:ta", "read", "me"], ["就叫叫你", "tight", "", {}, {"me": "warm", "ta": "warm"}], ["#0", "two"], ["*", "tight"]], "tail": ["plain", 1.5]},
 	# 最后一个傍晚：一个平平常常的全景，不推、不切。玩的人不该察觉这是最后一回
 	"ls_evening_wed": {"set": {"scene": HOME, "minute": 1170.0, "gap": 0.7}, "stand": {}, "before": [["*", "plain"]], "after": [["#0", "plain"], ["*", ""]]},
 	"ls_evening": {"set": {"scene": "river", "x": 9.8, "minute": 1100.0, "gap": 0.7}, "stand": {}, "before": [["*", "plain"]], "after": [["#0", "plain"], ["*", ""]]},

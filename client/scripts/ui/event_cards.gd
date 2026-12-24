@@ -124,6 +124,7 @@ func on_event_started(data: Dictionary) -> void:
 	if not lines.is_empty():
 		var rest := data.duplicate()
 		rest.erase("drama")
+		m.duo.close()  # 断线重连先照快照把双人戏的台子搭上了：先收了，演完这几句再搭
 		m.drama.play(str(pe.eventId), "before", lines, pe.roles, on_event_started.bind(rest))
 		return
 	var ev: Dictionary = m.events_by_id.get(pe.eventId, {})

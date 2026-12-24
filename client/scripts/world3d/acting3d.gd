@@ -64,6 +64,7 @@ static func knows(role: String, stage: String, what: String) -> bool:
 func _init(figure: Node3D) -> void:
 	f = figure
 	deck = Fidgets.new(self)
+	form = FORM.get("%s_%s" % [f.role, f.stage], {})
 	duo = Duo.new(self)
 	show = Drama.new(self)
 
@@ -100,11 +101,51 @@ func _idle(p: Dictionary, t: float, dir: int) -> void:
 	var u: float = deck.tick(t - _slip)
 	resting = u < deck.start - 0.05
 	_sway(p, dir)
+	_shape(p, dir, 1.0 - _own_body(u - deck.start))
 	perform(p, deck.rows, u, dir)
+	_sink = 0.0
 	var since: float = u - deck.start
 	_peer(p, since, dir)
 	_live_idle(p, float(deck.WAS[deck.now]) + since if deck.now in deck.WAS and since > 0.0 else 0.0, dir)
 	deck.live(p, since, dir)
+
+
+## 各人的身形：换哪种站法、演哪一出小动作，这一层都垫在底下。站法再多，底子一样，涂黑了还是同一个人。
+## yaw 朝镜头转开几度（平常 28；别小于 18，再小转身就凑不够倒脚的角度，两只脚会在地上滑，见 motion3d.gd 的 _step_turn）；hips、spine、chest、neck、head 往哪边弯；sink 膝盖常弯着几分（腿长的几分之几）；z 重心前后
+const FORM := {
+	"mei_teen": {"yaw": 50.0, "hips": Vector3(0, 0, 0.12), "spine": Vector3(0, 0, -0.14), "chest": Vector3(0, 0, -0.08), "head": Vector3(0, 0, 0.10), "x": 0.026},          # 侧着身站，胯往后头那条腿上一送
+	"qing_young": {"yaw": 18.0, "hips": Vector3(0, 0, 0.09), "spine": Vector3(0, 0, -0.11), "chest": Vector3(0, 0, -0.07), "head": Vector3(0, 0, 0.09), "x": 0.020, "z": -0.011},        # 正对着人，歪着胯，肩膀往回找
+	"qing_middle": {"yaw": 18.0, "hips": Vector3(0.04, 0, 0.07), "spine": Vector3(0.05, 0, -0.08), "chest": Vector3(0.10, 0, -0.05), "head": Vector3(-0.10, 0, 0.06), "x": 0.014, "sink": 0.030, "z": -0.010},   # 坐了半辈子办公桌：肩往前扣，脖子往前伸
+	"mei_middle": {"yaw": 46.0, "hips": Vector3(-0.02, 0, 0), "spine": Vector3(-0.04, 0, 0), "chest": Vector3(-0.07, 0, 0), "neck": Vector3(0.04, 0, 0), "head": Vector3(0.04, 0, 0), "z": 0.006},   # 侧着身，腰背是直的
+	"qing_old": {"yaw": 48.0, "hips": Vector3(0.05, 0, 0), "spine": Vector3(0.10, 0, 0), "chest": Vector3(0.18, 0, 0), "neck": Vector3(0.02, 0, 0), "head": Vector3(-0.18, 0, 0), "sink": 0.028, "z": -0.012},   # 驼了，膝盖伸不直，脸抬着看人
+	"mei_old": {"yaw": 18.0, "hips": Vector3(-0.04, 0, 0), "spine": Vector3(-0.06, 0, 0), "chest": Vector3(-0.07, 0, 0), "neck": Vector3(0.04, 0, 0), "head": Vector3(0.03, 0, 0), "z": 0.008},   # 一辈子腰板挺着，正对着人
+}
+var form: Dictionary = {}
+var _sink := 0.0
+
+## 蹲下去、伸懒腰自己管整个身子：这两出演着的时候身形让开
+func _own_body(since: float) -> float:
+	if deck.now != "crouch" and deck.now != "stretch":
+		return 0.0
+	var secs := float(deck.DECK[deck.now].len)
+	return _span(since, -0.1, 0.35, secs - 0.2, secs + 0.5)
+
+
+## k 身形露几成
+func _shape(p: Dictionary, dir: int, k := 1.0) -> void:
+	if form.is_empty():
+		return
+	var turned := deg_to_rad(float(form.yaw) - 28.0) * k
+	p.yaw = lerpf(float(p.get("yaw", 0.0)), dir * deg_to_rad(float(form.yaw)), k)
+	f._add(p, "neck", Vector3(0, -dir * turned * 0.40, 0))      # 身子多转开的，脖子和头各找回来四成，脸还朝着镜头
+	f._add(p, "head", Vector3(0, -dir * turned * 0.40, 0))
+	for n: String in MID:
+		if form.has(n):
+			var v: Vector3 = form[n]
+			f._add(p, n, Vector3(v.x, v.y * dir, v.z * dir) * k)
+	p.x = float(p.get("x", 0.0)) + dir * f.height * float(form.get("x", 0.0)) * k
+	p.z = float(p.get("z", 0.0)) + f.height * float(form.get("z", 0.0)) * k
+	_sink = float(form.get("sink", 0.0)) * k
 
 
 ## 站着的人从来没停过：重心在脚底下慢慢漂，胸往回找，头再晚一点；喘气看得出胸口和肩膀起落。
@@ -249,7 +290,8 @@ func _mid(p: Dictionary, used: Array, t: float, dir: int) -> void:
 		var v := _mix3(used, _shares(used, t, LAG[k], _glide), k)
 		f._add(p, k, Vector3(v.x, v.y * dir, v.z * dir))
 	var share := _shares(used, t, 0.0)
-	p.x = float(p.get("x", 0.0)) + dir * f.height * _mix(used, share, "x")
+	# 蹲着的时候胯不左右晃：膝盖折得紧，胯偏出三厘米，大腿就得横着甩出去才够得着脚
+	p.x = float(p.get("x", 0.0)) * (1.0 - _mix(used, share, "squat")) + dir * f.height * _mix(used, share, "x")
 	p.z = float(p.get("z", 0.0)) + f.height * _mix(used, share, "z", 0.03)
 
 
@@ -296,6 +338,7 @@ func _feet(p: Dictionary, used: Array, t: float, dir: int) -> void:
 			var u := clampf(f._turn_u * 1.7 - (0.0 if (i == 0) == (dir > 0) else 0.7), 0.0, 1.0)
 			feet[i][1].y += 4.0 * u * (1.0 - u) * 0.040 * H
 			feet[i][2] += 4.0 * u * (1.0 - u) * 0.35
+	drop += _sink * maxf(0.0, 1.0 - drop * 4.0)      # 已经蹲下去的不再往下加
 	f._plant(p, feet, 0.996, maxf(0.0, drop) * (f._spec.thigh + f._spec.shin))
 
 

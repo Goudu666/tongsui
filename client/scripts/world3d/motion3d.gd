@@ -87,7 +87,6 @@ var _off_left := false     ## 起步那一下左脚踩着没有
 var _settle := 9.0         ## 站住多久了：最后那半步怎么收
 var _lead := 1.0           ## 站住时哪只脚落在后头，先收它：1 左 -1 右
 
-var _vel: Dictionary = {}  ## 弹簧现在的速度，键和 _pose 一样
 var _state := ""           ## 走 / 哪套动作 / 哪种情绪：换了就重新起一次过渡
 var _relax := false        ## 刚演完一出，往平常站姿收：手松松地落回来，别一下跳回去
 var _drop := false         ## 刚站住：迈到一半的腿、甩着的胳膊慢慢收，别一帧里就站成平常的样子
@@ -440,15 +439,88 @@ const SPRING := {
 }
 
 
-## 姿势里每个名字归哪一类，头一回见着算一次记下来：[要不要过弹簧, 管着它的 IK 权重（没有是空的）, 算不算胳膊, 算不算腿和胯, 弹簧]
-static var _sorts: Dictionary = {}
+## 弹簧的账一格一格排成定长数组，姿势里的名字只在头一回见着时查一遍（_slot），往后按格子号走：
+## 一个人一帧六十来个名字，每个名字在几张字典里来回查，比算弹簧本身还贵。
+## _pose 照旧每帧写一份（别处按名字读它），所以要删一个名字得走 _let_go，清空得走 _clear_springs，光动 _pose 账就对不上了
+const IDLE := 1       ## 不过弹簧（yaw、own_…）
+const ARM := 2        ## 算胳膊
+const LEG := 4        ## 算腿和胯
+const BY_HAND := 8    ## 手的 IK，权重不到就直接去新的
+const LIVE := 16      ## 已经有数了
+const VEC := 32
+var _row: Dictionary = {}                 ## 名字 → 第几格
+var _names := PackedStringArray()
+var _bits := PackedInt32Array()
+var _gate := PackedInt32Array()           ## 管着这只手的那个 IK 权重在第几格
+var _turns: Array[Node3D] = []            ## 这个名字是哪个关节，不是关节就空着
+var _met := PackedInt32Array()            ## 哪一帧还见过它
+var _lap_n := 0
+var _x := PackedVector3Array()            ## 现在到哪了、多快。角度、位置是一份，单个的数是一份
+var _v := PackedVector3Array()
+var _xf := PackedFloat64Array()
+var _vf := PackedFloat64Array()
+var _om0 := PackedFloat64Array()          ## 自己的弹簧：追得多快、阻尼
+var _ze0 := PackedFloat64Array()
+var _om := PackedFloat64Array()           ## 照这一帧的松紧折好的
+var _damp := PackedFloat64Array()
+var _tight := -1.0
 
-static func _sort_of(key: String) -> Array:
+
+func _slot(key: String) -> int:
+	if _row.has(key):
+		return _row[key]
 	var head := key.get_slice("_", 0)
-	var row := [not (key in ["yaw", "spin"] or key.begins_with("own_")), "w_" + key[-1] if key.begins_with("ik_") else "", head in ["sh", "el", "cl", "hand", "w", "ik"],
-		head in ["hips", "x", "y", "z", "th", "kn", "an", "ft"], SPRING.get(key, SPRING.get(head, [13.0, 0.9]))]
-	_sorts[key] = row
-	return row
+	var own: Array = SPRING.get(key, SPRING.get(head, [13.0, 0.9]))
+	var i := _names.size()
+	_row[key] = i
+	_names.append(key)
+	_bits.append((IDLE if key in ["yaw", "spin"] or key.begins_with("own_") else 0)
+		| (ARM if head in ["sh", "el", "cl", "hand", "w", "ik"] else 0)
+		| (LEG if head in ["hips", "x", "y", "z", "th", "kn", "an", "ft"] else 0)
+		| (BY_HAND if head == "ik" else 0))
+	_gate.append(-1)
+	_turns.append(j.get(key))
+	_met.append(-1)
+	_x.append(Vector3.ZERO)
+	_v.append(Vector3.ZERO)
+	_xf.append(0.0)
+	_vf.append(0.0)
+	_om0.append(own[0])
+	_ze0.append(own[1])
+	_om.append(0.0)
+	_damp.append(0.0)
+	_tune(i)
+	if head == "ik":
+		_gate[i] = _slot("w_" + key[-1])
+	return i
+
+
+## 照这一帧的松紧折一遍这一格的弹簧
+func _tune(i: int) -> void:
+	var om := lerpf(_om0[i], maxf(34.0, _om0[i]), _tight)
+	_damp[i] = 2.0 * lerpf(_ze0[i], 0.95, _tight) * om
+	_om[i] = om * om
+
+
+## 这个名字不要了，下回再来当新的
+func _let_go(key: String) -> void:
+	_pose.erase(key)
+	if _row.has(key):
+		_bits[_row[key]] &= ~LIVE
+
+
+func _clear_springs() -> void:
+	_pose.clear()
+	_row.clear()
+	_turns.clear()
+	for a: Variant in [_names, _bits, _gate, _met, _x, _v, _xf, _vf, _om0, _ze0, _om, _damp]:
+		a.clear()
+
+
+## 这个名字现在多快（单测看手停稳了没有）
+func speed_of(key: String) -> float:
+	var i: int = _row.get(key, -1)
+	return 0.0 if i < 0 else _v[i].length() if _bits[i] & VEC else absf(_vf[i])
 
 
 func _spring(p: Dictionary, delta: float) -> void:
@@ -463,68 +535,87 @@ func _spring(p: Dictionary, delta: float) -> void:
 	var kl := 1.0 - exp(-delta * lerpf(14.0, 240.0, smoothstep(0.10, 0.45, _since))) if walking else k
 	var n := maxi(1, int(ceil(delta / 0.02)))
 	var dt := delta / n
-	for key: String in _pose:
-		if not p.has(key) and _pose[key] is Vector3:
-			p[key] = Vector3.ZERO
+	var tg := minf(tight, loose) if _drop else tight
+	if tg != _tight:
+		_tight = tg
+		for i in _names.size():
+			_tune(i)
 	if not p.has("squat"):
 		p.squat = 0.0
-	for w in ["w_l", "w_r"]:
-		if not p.has(w):
-			p[w] = 0.0
+	for w: String in ["l", "r"]:
+		if not p.has("w_" + w):
 			# 手松开以后，IK 的那几个量留在原处，等权重退到 0
-			for q in ["at", "fd", "pn", "pl", "of"]:
-				var key := "ik_%s_%s" % [q, w[2]]
-				if _pose.has(key):
-					p[key] = _pose[key]
-	var arms := _relax and not stiff and _since < 0.6
-	var tg := minf(tight, loose) if _drop else tight
-	for key: String in p:
-		var v: Variant = p[key]
-		var vec := v is Vector3
-		if not vec and not (v is float):
-			continue
-		var sort: Array = _sorts[key] if _sorts.has(key) else _sort_of(key)
-		if not sort[0]:
-			continue
-		if not _pose.has(key):
-			_pose[key] = v
-			_vel[key] = Vector3.ZERO if vec else 0.0
-			continue
-		if sort[1] != "" and float(_pose.get(sort[1], 0.0)) < 0.02:
-			_pose[key] = v
-			_vel[key] = Vector3.ZERO
-			continue
-		if arms and sort[2]:
-			_pose[key] = v      # 这几节直接去新姿势，中间差的那一截由 _carry_over 慢慢还。迈步也一样：手上的事没做完就走，手是一路放下来的
-			_vel[key] = Vector3.ZERO if vec else 0.0
-			continue
-		if walking or stiff:
-			_pose[key] = lerp(_pose[key], v, kl if sort[3] else k)
-			_vel[key] = Vector3.ZERO if vec else 0.0
-			continue
-		var om := lerpf(sort[4][0], maxf(34.0, sort[4][0]), tg)
-		var damp := 2.0 * lerpf(sort[4][1], 0.95, tg) * om
-		om *= om
-		if vec:
-			var x: Vector3 = _pose[key]
-			var vv: Vector3 = _vel[key]
-			var to: Vector3 = v
-			for i in n:
-				vv += ((to - x) * om - vv * damp) * dt
-				x += vv * dt
-			_pose[key] = x
-			_vel[key] = vv
-		else:
-			var x: float = _pose[key]
-			var vv: float = _vel[key]
-			for i in n:
-				vv += ((v - x) * om - vv * damp) * dt
-				x += vv * dt
-			_pose[key] = x
-			_vel[key] = vv
-	for key: String in _pose:
-		if j.has(key):
-			(j[key] as Node3D).rotation = _pose[key]
+			for q: String in ["ik_at_", "ik_fd_", "ik_pn_", "ik_pl_", "ik_of_"]:
+				if _pose.has(q + w):
+					p[q + w] = _pose[q + w]
+			p["w_" + w] = 0.0
+	var skip := ARM if _relax and not stiff and _since < 0.6 else 0      # 这几节直接去新姿势，中间差的那一截由 _carry_over 慢慢还。迈步也一样：手上的事没做完就走，手是一路放下来的
+	var follow_up := walking or stiff
+	_lap_n += 1
+	var todo := p.keys()
+	for lap in 2:
+		for key: String in todo:
+			var to: Variant = p[key]
+			var kind := typeof(to)
+			if kind != TYPE_VECTOR3 and kind != TYPE_FLOAT:
+				continue
+			var i: int = _row.get(key, -1)
+			if i < 0:
+				i = _slot(key)
+			var bits := _bits[i]
+			if bits & IDLE:
+				continue
+			_met[i] = _lap_n
+			var jump := (bits & LIVE) == 0 or (bits & skip) != 0 or ((bits & BY_HAND) != 0 and _xf[_gate[i]] < 0.02)
+			if kind == TYPE_VECTOR3:
+				var x: Vector3 = to
+				if jump:
+					_bits[i] = bits | LIVE | VEC
+					_v[i] = Vector3.ZERO
+				elif follow_up:
+					x = _x[i].lerp(x, kl if bits & LEG else k)
+					_v[i] = Vector3.ZERO
+				else:
+					var goal := x
+					var om := _om[i]
+					var damp := _damp[i]
+					var v := _v[i]
+					x = _x[i]
+					for step in n:
+						v += ((goal - x) * om - v * damp) * dt
+						x += v * dt
+					_v[i] = v
+				_x[i] = x
+				_pose[key] = x
+				if _turns[i] != null:
+					_turns[i].rotation = x
+			else:
+				var x: float = to
+				if jump:
+					_bits[i] = bits | LIVE
+					_vf[i] = 0.0
+				elif follow_up:
+					x = lerpf(_xf[i], x, kl if bits & LEG else k)
+					_vf[i] = 0.0
+				else:
+					var goal := x
+					var om := _om[i]
+					var damp := _damp[i]
+					var v := _vf[i]
+					x = _xf[i]
+					for step in n:
+						v += ((goal - x) * om - v * damp) * dt
+						x += v * dt
+					_vf[i] = v
+				_xf[i] = x
+				_pose[key] = x
+		if lap == 0:
+			# 上一帧有、这一帧没提到的角度：回到零
+			todo = []
+			for i in _names.size():
+				if _met[i] != _lap_n and _bits[i] & VEC and _bits[i] & LIVE:
+					p[_names[i]] = Vector3.ZERO
+					todo.append(_names[i])
 
 
 # ======================================================================
@@ -3414,8 +3505,7 @@ func _place_props(p: Dictionary) -> void:
 	_place_own(p)
 	for key in ["prop_at", "prop_rot", "pen_at", "stick_at", "stick_tip"]:
 		if not p.has(key) or (p[key] == Vector3.ZERO and want == ""):
-			_pose.erase(key)
-			_vel.erase(key)
+			_let_go(key)
 
 
 ## 自己带的家什：马扎、打字机小桌、脚踏风琴、当棋桌的木箱。没有现成家具的地方，人也不坐在空气上、不敲空气
@@ -3511,15 +3601,34 @@ func _fig_xf(n: Node3D) -> Transform3D:
 	return xf
 
 
+## 每根骨头要拧回去多少，按序号排好：一帧几十根，别每帧按名字找爹、求逆
+var _twist_up: Array[Basis] = []
+var _twist_back: Array[Basis] = []
+var _bone_at := PackedVector3Array()
+
+func _untwist() -> void:
+	_twist_up.clear()
+	_twist_back.clear()
+	_bone_at.resize(_bones.size())
+	for n: Node3D in _bones:
+		_twist_up.append(_twist.get(n.get_parent().name, Basis.IDENTITY))
+		_twist_back.append((_twist.get(n.name, Basis.IDENTITY) as Basis).inverse())
+
+
 ## 骨头跟着关节走。骨架整个按身高缩放过，位置要折回去。长短不变的关节只在头一回放位置
 func _pose_bones() -> void:
 	var k: float = _skel.scale.x
+	if not _set_bones:
+		_untwist()
 	for i in _bones.size():
 		var n: Node3D = _bones[i]
 		if not _twist.is_empty():
-			var up: Basis = _twist.get(n.get_parent().name, Basis.IDENTITY)
-			_skel.set_bone_pose_position(i, up * n.position / k)
-			_skel.set_bone_pose_rotation(i, (up * n.basis * (_twist[n.name] as Basis).inverse()).get_rotation_quaternion())
+			var up := _twist_up[i]
+			var at := n.position
+			if not _set_bones or at != _bone_at[i]:      # 除了胯，骨头接在哪儿几乎不变
+				_bone_at[i] = at
+				_skel.set_bone_pose_position(i, up * at / k)
+			_skel.set_bone_pose_rotation(i, (up * n.basis * _twist_back[i]).get_rotation_quaternion())
 			continue
 		if not _set_bones or i == 1 or n.name.begins_with("kb_") or n.name.begins_with("eb_"):
 			_skel.set_bone_pose_position(i, n.position / k)

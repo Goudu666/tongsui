@@ -1085,12 +1085,11 @@ func nearest_exit() -> Dictionary:
 	var best: Dictionary = {}
 	var best_d := SPOT_RADIUS
 	for ex in map.get("exits", []):
-		if absf(float(ex.at[1]) - a.position.y) > 1.0 or vacant(ex):
-			continue
 		var d := absf(float(ex.at[0]) - a.position.x)
-		if d < best_d:
-			best_d = d
-			best = ex
+		if d >= best_d or absf(float(ex.at[1]) - a.position.y) > 1.0 or vacant(ex):
+			continue
+		best_d = d
+		best = ex
 	return best
 
 

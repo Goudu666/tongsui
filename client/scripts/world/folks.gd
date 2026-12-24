@@ -299,12 +299,18 @@ func said_rect() -> Rect2:
 func say_near(at: Vector2, line: String) -> bool:
 	var best: Folk = null
 	for p in _people:
-		if is_instance_valid(p) and p.visible and absf(p.position.y - at.y) < 60.0 and absf(p.position.x - at.x) < SAY_NEAR and (best == null or absf(p.position.x - at.x) < absf(best.position.x - at.x)):
+		if is_instance_valid(p) and p.visible and absf(p.position.y - at.y) < 60.0 and absf(p.position.x - at.x) < SAY_NEAR and _in_view(p) and (best == null or absf(p.position.x - at.x) < absf(best.position.x - at.x)):
 			best = p
 	if best == null:
 		return false
 	best.say(line, at.x)
 	return true
+
+
+## 站在画面里头（两边各让出一成二）：镜头推近以后，挨得近的人也可能在画面外，说了没人看见
+func _in_view(p: Node2D) -> bool:
+	var x := p.get_global_transform_with_canvas().origin.x / maxf(1.0, get_viewport_rect().size.x)
+	return x > 0.12 and x < 0.88
 
 
 ## 主角（本地玩家）在哪：街坊搭腔看这个

@@ -23,6 +23,7 @@ const Look := preload("res://scripts/world3d/look3d.gd")
 const Mood := preload("res://scripts/world3d/mood3d.gd")
 const Cine := preload("res://scripts/world3d/cine3d.gd")
 const Traces := preload("res://scripts/world3d/traces3d.gd")
+const Weld := preload("res://scripts/world3d/weld3d.gd")
 
 ## 每张图的搭法脚本用到再读（builder()）：所有图的脚本一起解析太慢，标题页一张也用不上
 const BUILDERS := {
@@ -507,6 +508,7 @@ func show_scene(sc: Dictionary) -> void:
 			if set3d.has_method("boughs"):
 				set3d.boughs(id)
 			set3d.harden()
+			Weld.weld(set3d, set3d._hard)
 			_sets[id] = set3d
 			# 刚搭了一张新图（头一回编它的 shader、建阴影图），这几秒不算：出生在楼里，一开局下楼正撞上测速窗口，
 			# 搭街那几帧几百毫秒就能把平均拉过线、退回 2D 还记进设置

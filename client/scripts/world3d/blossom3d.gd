@@ -174,9 +174,13 @@ func _tree_kit(salt: int, full: float) -> Dictionary:
 	puffs.append([top + Vector3(-0.55, 1.45, 0.2), 0.66])
 	var crown := SurfaceTool.new()
 	crown.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var shade: SurfaceTool = null      # 投影子的那份粗一档。远处的树影子落在看不见的地方，不投
+	if full > 0.8:
+		shade = SurfaceTool.new()
+		shade.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for p: Array in puffs:
 		var rr: float = p[1] * _rng.randf_range(0.92, 1.12)
-		_crown(crown, p[0], Vector3(rr * 1.12, rr * 0.78, rr), int(24 * full), 0.60, null, full < 0.8)
+		_crown(crown, p[0], Vector3(rr * 1.12, rr * 0.78, rr), int(24 * full), 0.60, shade, full < 0.8)
 	# 冬天的梅：一朵一片，顺着小枝子长
 	var plum := SurfaceTool.new()
 	plum.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -194,7 +198,7 @@ func _tree_kit(salt: int, full: float) -> Dictionary:
 				plum.set_normal(Vector3(0, 0.5, 0.85))
 				plum.set_uv(uv[k])
 				plum.add_vertex(c4[k])
-	return {"wood": wood.commit(), "crown": crown.commit(), "plum": plum.commit()}
+	return {"wood": wood.commit(), "crown": crown.commit(), "plum": plum.commit(), "shade": shade.commit() if shade != null else null}
 
 
 ## 摆一丛：list = [[位置, 大小, 朝向, 用哪棵], …]
@@ -206,7 +210,10 @@ func _grove(nm: String, list: Array, kits: Array, shadows: bool) -> Node3D:
 		var mine: Array = list.filter(func(t: Array) -> bool: return int(t[3]) == k)
 		if mine.is_empty():
 			continue
-		for piece: Array in [["wood", "wood", _mat("c")], ["bloom", "crown", _bloom], ["leaf", "crown", _leaf], ["plum", "plum", _plum]]:
+		var pieces := [["wood", "wood", _mat("c")], ["bloom", "crown", _bloom], ["leaf", "crown", _leaf], ["plum", "plum", _plum]]
+		if shadows:
+			pieces.append_array([["bloom", "shade", _bloom], ["leaf", "shade", _leaf]])
+		for piece: Array in pieces:
 			var mm := MultiMesh.new()
 			mm.transform_format = MultiMesh.TRANSFORM_3D
 			mm.mesh = kits[k][piece[1]]
@@ -218,7 +225,10 @@ func _grove(nm: String, list: Array, kits: Array, shadows: bool) -> Node3D:
 			mi.set_meta("piece", piece[0])
 			mi.multimesh = mm
 			mi.material_override = piece[2]
-			if not shadows or piece[0] == "plum":
+			if piece[1] == "shade":
+				mi.name += "_shade"
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+			elif not shadows or piece[0] != "wood":
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			root.add_child(mi)
 	_groves.append(root)

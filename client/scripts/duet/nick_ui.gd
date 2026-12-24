@@ -123,7 +123,7 @@ func ask(what: String) -> void:
 	m._open_modal(m.MODAL_WIDE, false)
 	var body: Container = m.modal_body
 	var head: String = {"new": "给%s起个外号" % ta, "redo": "%s不许你叫「%s」" % [ta, now], "still": "还叫 TA「%s」吗" % now}[what]
-	var sub: String = {"new": "叫上了就是一辈子。TA 能顶回来一次。", "redo": "再起一个。这回 TA 说什么也得认。", "still": "叫了二十年了。换一个，TA 还能顶回来一次。"}[what]
+	var sub: String = {"new": "叫上了就是一辈子。TA 能顶回来一次。", "redo": "再起一个。这回 TA 说什么也得认。", "still": "叫了这么些年了。要是换一个，TA 还能顶回来一次。"}[what]
 	Kit.title(body, head, P.FS_TITLE, color)
 	Kit.label(body, sub, P.FS_LABEL, P.INK_MID)
 	var edit := LineEdit.new()
@@ -153,22 +153,31 @@ func ask(what: String) -> void:
 	body.add_child(grid)
 	if str(view.get("past", "")) != "":
 		Kit.label(body, "上辈子，你叫 TA「%s」。" % str(view.past), P.FS_LABEL, P.INK_SOFT)
-	var go: Button = m._primary(body, "就叫这个", func() -> void:
+	var still := what == "still"  # 问还叫不叫的那回：没动就是还这么叫，写了新的才是换
+	var go: Button = m._primary(body, "还这么叫" if still else "就叫这个", func() -> void:
 		var n := edit.text.strip_edges()
-		if n == "":
+		if n == "" or n == now:
+			if still:
+				_say({"n": null})
+				m._close_modal()
 			return
 		_say({"n": n})
 		m._close_modal()
 		if what != "redo":
 			m._toast("喊了一声「%s」，看 TA 认不认" % n))
-	go.disabled = true
-	edit.text_changed.connect(func(t: String) -> void: go.disabled = t.strip_edges() == "" or t.strip_edges() == now)
+	go.disabled = not still
+	edit.text_changed.connect(func(t: String) -> void:
+		var same := t.strip_edges() == "" or t.strip_edges() == now
+		go.disabled = same and not still
+		if still:
+			go.text = "还这么叫" if same else "就叫这个")
 	edit.text_submitted.connect(func(_t: String) -> void:
 		if not go.disabled:
 			go.pressed.emit())
-	m._quiet(body, "还这么叫" if what == "still" else ("算了，还叫本名" if what == "redo" else "先叫着本名"), func() -> void:
-		_say({"n": null})
-		m._close_modal())
+	if not still:
+		m._quiet(body, "算了，还叫本名" if what == "redo" else "先叫着本名", func() -> void:
+			_say({"n": null})
+			m._close_modal())
 	m.juice.cue("pass", -8.0)
 
 

@@ -149,6 +149,7 @@ func _hook() -> void:
 	m.net.snapshot.connect(_on_snapshot)
 	m.net.world_state.connect(_on_world)
 	m.net.log_entries.connect(_on_log)
+	m.net.tell_changed.connect(_on_tell)
 	m.net.event_started.connect(func(d: Dictionary): _say("event", {"id": str(d.event.eventId), "roles": d.event.roles, "ek": str(d.event.kind)}))
 	m.net.failed.connect(func(t: String): _say("failed", {"text": t}))
 	m.net.connection_changed.connect(func(on: bool): _say("conn", {"on": on}))
@@ -211,7 +212,22 @@ func _bare(e: Dictionary) -> Dictionary:
 
 func _on_log(d: Dictionary) -> void:
 	for e in d.entries:
+		if e.get("hush") == true:
+			_check_hush(e)  # 压着的那一条两边本来就不一样，等都说完了再对
+			continue
 		_say("log", {"e": _bare(e), "text": str(e.get("text", ""))})
+
+
+## 还没说出口的，对门的分和路一个字都不许有
+func _check_hush(e: Dictionary) -> void:
+	for k: String in ["results", "choices"]:
+		if (e.get(k, {}) as Dictionary).get(m._other()) != null:
+			_say("leak", {"text": "还没说就看见了 TA 的 %s：%s" % [k, str(e.get("events"))]})
+
+
+func _on_tell(d: Dictionary) -> void:
+	if d.get("done") is Dictionary:
+		_on_log({"entries": [d.done]})
 
 
 func _enter_state(s: String) -> void:

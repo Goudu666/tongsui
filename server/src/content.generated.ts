@@ -73073,7 +73073,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "mirror",
   "stage": "middle",
   "seasons": [],
-  "weight": 12,
+  "weight": 30,
   "where": "hallway",
   "when": [
    390,
@@ -73082,7 +73082,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "hint": "楼道里有人捎来一把钥匙。",
   "requires": {
    "minAge": 33,
-   "maxAge": 42,
+   "maxAge": 57,
    "either": {
     "flags": [
      "saw_village"
@@ -111356,7 +111356,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "78c8bca61853",
+ "version": "6e91521534f8",
  "drama": {
   "recall": {
    "letter": {
@@ -132045,7 +132045,7 @@ var CONTENT: Content = {
     ],
     "young": [
      "走路看道，别光看人。",
-     "小时候就这么牵着，现在还这么牵着。",
+     "路这么宽，你们俩非得踩一块砖。",
      "有人牵着，手套都省了一副。",
      "刚才喊你们俩三声，一个都没听见。"
     ],

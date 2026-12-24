@@ -154,5 +154,10 @@ while (s.world.event && !pe.duo.over && t < 240) {
   take(r.duo || []);
   entry = r.entries[0] || entry;
 }
+// 挂在主线上的：演完还要选，两个人都点头一项，才有结算卡
+if (s.world.event && pe.duo.over) {
+  for (const r of ["qing", "mei"]) G("worldChoose")(s, C, r, ev.options[0].id);
+  entry = s.log.at(-1);
+}
 writeFileSync(out, JSON.stringify({ event: ev.id, duo: start, log, entry, secs: +t.toFixed(1) }));
 console.log(`${ev.id}：${t.toFixed(0)} 秒，${log.length} 条，怎么成的：${pe.duo.over}`);

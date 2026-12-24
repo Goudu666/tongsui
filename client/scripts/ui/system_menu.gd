@@ -232,7 +232,7 @@ func _process(_delta: float) -> void:
 	# 弹窗（事件、结算）出来的时候让开；人生长卷那一页整屏都是那张纸，也让开；菜单开着就不用它了
 	if studio != null and not _can_shoot():
 		close_studio()
-	button.visible = not is_open() and not (modal != null and modal.visible) and page not in ["scroll", "portraits"]
+	button.visible = not is_open() and not (modal != null and modal.visible) and page not in ["scroll", "portraits"] and not (main.get("sealed") != null and main.sealed.mode != "")
 	var top := BUTTON_TOP_WORLD if _in_world() and main.get("offline_preview") != true else BUTTON_TOP_MENU
 	var edge := -32.0 - Kit.safe_sides(button).y  # 刘海在右边时让开（和 HUD 的 SIDE 对齐）
 	button.offset_left = edge - BUTTON_SIZE.x
@@ -268,6 +268,9 @@ func _notification(what: int) -> void:
 
 ## 全屏的卡（年代卡、长大的成绩单）盖着的时候，返回键是「看完了」，不是开菜单
 func _back() -> void:
+	if main != null and main.get("sealed") != null and main.sealed.dismiss():
+		_toggled_at = Time.get_ticks_msec() / 1000.0
+		return
 	if main != null and main.get("gestures") != null and main.gestures.dismiss():
 		_toggled_at = Time.get_ticks_msec() / 1000.0
 		return

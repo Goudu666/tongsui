@@ -274,7 +274,7 @@ func _process(delta: float) -> void:
 	_since_tip += delta
 	if _tip.visible:
 		# 弹窗（事件、关口）压上来时纸条先让开、计时停住，弹窗关了再接着显示：不然纸条正好盖在事件的字上
-		var covered: bool = main != null and (main.modal.visible or main.after.on)
+		var covered: bool = main != null and (main.modal.visible or main.after.on or main.sealed.mode != "")
 		# 让开的时候也别挡手：纸条这层（4）在弹窗（1）上面，透明了还接着吃点击，正好吞掉底下选项的第一下
 		_tip.mouse_filter = Control.MOUSE_FILTER_IGNORE if covered else Control.MOUSE_FILTER_STOP
 		if covered:
@@ -577,7 +577,7 @@ func _draw_marks() -> void:
 	_go_rect = Rect2()
 	_main_rect = Rect2()
 	var world = main.world if main != null else null
-	if world == null or main.modal.visible or main.screen.visible or main.offline_preview or main.after.on:
+	if world == null or main.modal.visible or main.screen.visible or main.offline_preview or main.after.on or main.sealed.mode != "":
 		return
 	var f := P.font()
 	var xf: Transform2D = world.get_canvas_transform()

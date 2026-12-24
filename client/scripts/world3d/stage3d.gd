@@ -71,6 +71,7 @@ const SLANT_SETS := ["building", "hospital", "rental", "newhome", "yard", "villa
 const CLASS_SETS := ["primary", "middle"]  ## 一半操场一半教室：太阳放低一点，照得进教室
 static var _builders := {}
 const DIST := 6.5    ## 相机离人走的那条线多远（米）
+const BACK := Vector2(3.5, 1.05)   ## stand_back 退到头：远几米、高几米（不退的话车占满半屏，轮子被画面底边切掉）
 const LIFT := 0.5    ## 相机比取景框中心高多少（米）：看得见地面的进深
 const NEAR := 0.5
 const FIG_SCALE := 1.3  ## 人比房子放大一点（微缩模型里人偶总是偏大，脸才看得清；2D 精灵放大 1.5）  改了要同步 actor.gd 的 BODY_3D_K（头顶的字）
@@ -122,6 +123,8 @@ const KEEP_SETS := 3            ## 最多留几张搭好的图（楼下、楼里
 var scene_id := ""
 var ground_y := 760.0           ## 这张图最下一层地面（世界 y）
 var figures: Dictionary = {}    ## role -> Figure
+var stand_back := 0.0          ## 车、墙从镜头跟前过（ride3d.gd）：镜头退几步给它让地方，0 不退、1 退到头
+var riding: Dictionary = {}     ## 正坐在车里、正钻胡同的（ui/lift_ui.gd）：人先不画
 var folk_figs: Dictionary = {}  ## 街坊、路人的 2D 节点 -> Figure
 var minute := 480.0
 var night := 0.0
@@ -803,8 +806,8 @@ func _sync_camera() -> void:
 	var cx := center.x / 100.0
 	var cy := (ground_y - center.y) / 100.0
 	var own: Dictionary = set3d.eye if set3d != null and "eye" in set3d else {}
-	var lift: float = LIFT + cine.lift + float(own.get("lift", 0.0))
-	var dist: float = DIST + cine.dist + float(own.get("dist", 0.0))
+	var lift: float = LIFT + cine.lift + float(own.get("lift", 0.0)) + BACK.y * stand_back
+	var dist: float = DIST + cine.dist + float(own.get("dist", 0.0)) + BACK.x * stand_back
 	var side: float = cine.side + float(own.get("side", 0.0))
 	cam.position = Vector3(cx + side, cy + lift, dist)
 	cam.rotation = Vector3.ZERO
@@ -858,7 +861,7 @@ func _sync_actors(delta: float) -> void:
 			f.scale = Vector3.ONE * FIG_SCALE
 			f.build(r, a.stage, {"season": clothes_season(r)})
 			figures[r] = f
-		f.visible = a.visible
+		f.visible = a.visible and not riding.has(r)
 		_glide(r, a, f, delta)
 		f.heading = INF
 		f.face_to = 0 if a.face_to == 0 else (1 if a.face_to == 2 else -1)
@@ -912,9 +915,30 @@ func _sync_actors(delta: float) -> void:
 		q.duo_t = maxf(q.duo_t, 0.0) + delta if both else -1.0
 		m.duo_t = q.duo_t
 		_duet(q, m, near, delta)
+		_abreast_now(q, m, near, delta)
 		_faces.tick(delta, q, m, near, _duet_name != "")
 	_sync_ball()
 	_sync_umbrella(delta)
+
+
+## 两个人朝一个方向挨着走：不排成一条线，横着隔开三四十厘米（放在景深上，侧面看才分得出两个人）；
+## 步子一阵齐、一阵散，齐的时候挨着的那两条腿一起迈（两个人的步子差半步）。
+## 街上量过的情侣就是这么走的：横着隔六十厘米、前后错三十，牵手时四成时间踩在一个点上（出处见 docs/MOTION.md「并肩」）
+const ABREAST := 0.36
+var _abreast := 0.0
+var _step_t := 0.0
+
+func _abreast_now(q: Node3D, m: Node3D, near: bool, delta: float) -> void:
+	var both: bool = near and q.walking and m.walking and q.dir == m.dir and absf(q.position.y - m.position.y) < 0.1
+	_abreast = move_toward(_abreast, 1.0 if both else 0.0, delta * (1.6 if both else 0.9))
+	if not both:
+		_step_t = 0.0
+		return
+	_step_t += delta
+	if fmod(_step_t, 8.0) < 4.5 and absf(q.speed - m.speed) < 0.35:
+		var gap := wrapf(m.phase + 0.5 - q.phase, -0.5, 0.5)
+		q.phase = fposmod(q.phase + clampf(gap, -0.04 * delta, 0.04 * delta), 1.0)     # 一秒只挪百分之四步，脚看不出滑
+		m.phase = fposmod(m.phase - clampf(gap, -0.04 * delta, 0.04 * delta), 1.0)
 
 
 ## 两个人站着没事、挨得近：等几秒，凑一块儿演一出（duo3d.gd），演完歇一阵再来。先走到合适的远近再开演；谁动一下就散。
@@ -994,7 +1018,9 @@ func _duet_gap(q: Node3D, m: Node3D) -> float:
 
 ## 3D 小人跟着 2D 的位置走（motion3d 的 follow）。落后的那一截告诉 2D，名字牌、气泡跟着人走
 func _glide(r: String, a: Node2D, f: Node3D, delta: float) -> void:
-	var at := to3d(a.position, 0.0 if r == world.my_role else -0.08)
+	# 并排走：我往镜头这边让一步，TA 往里让一点（再往里就要踩着坐在铺子门口的街坊了）
+	var apart := ABREAST * smoothstep(0.0, 1.0, _abreast)
+	var at := to3d(a.position, 0.6 * apart if r == world.my_role else -0.08 - 0.4 * apart)
 	f.dir = -1 if a._dir == 3 else 1
 	f.position = f.follow(at, delta, a.walking, not a.visible or a.asleep)
 	a.fig_dx = (f.position.x - at.x) * 100.0
@@ -1329,6 +1355,20 @@ func _folk_look(n: Variant, walker := "") -> Dictionary:
 		"pal": pal,
 		"stance": {"man": "pockets", "grandpa": "behind", "granny": "clasp", "aunt": "", "woman": ["clasp", ""][rng.randi() % 2], "uncle": ["behind", "arms"][rng.randi() % 2]}.get(kind, ""),
 	}
+
+
+## 站在 x（米）那儿候着的司机：黑制服，两手背着（ui/lift_ui.gd）
+func attendant(x: float) -> Node3D:
+	var lk := _folk_look({"id": "villa_driver"})
+	lk.pal = {"top": "#23222b", "trim": "#c9a45c", "bottom": "#23222b"}
+	lk.stance = "behind"
+	lk.thrift = phone()
+	var f := Figure.new()
+	root3d.add_child(f)
+	f.scale = Vector3.ONE * FIG_SCALE
+	f.build("folk", str(lk.stage), lk)
+	f.position = Vector3(x, 0.0, -0.5)
+	return f
 
 
 ## 截图、对比用：画面里有没有 3D

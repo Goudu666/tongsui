@@ -9,7 +9,7 @@ import numpy as np
 
 from . import amb, foley, inst
 from .dsp import (Mix, bp, bursts, fade, glue, level, lp, midi, modal, moving_band, reverb, rng_for, sec, softclip,
-                  to_stereo, trim, white)
+                  swell, to_stereo, trim, white)
 from .music import P
 
 
@@ -272,7 +272,143 @@ def settle():
     return reverb(mx.buf, 1.8, 0.26, 4500, 49)
 
 
+# ---- 投胎「推门」（client/scripts/ui/birth_page.gd）。门是木头门，光是铜铃，头等是堂鼓加大锣 ----
+
+def _drum(vel: float = 1.0, f: float = 72.0) -> np.ndarray:
+    """堂鼓：皮子往下松一点，边上带一声木头。"""
+    n = sec(0.9)
+    t = np.linspace(0, 0.9, n, endpoint=False)
+    y = np.sin(2 * np.pi * (f * t + f * 0.6 * 0.05 * (1 - np.exp(-t / 0.05)))) * np.exp(-t / 0.22)
+    y += modal(n, [f * 1.59, f * 2.14, f * 2.92, 410], [0.16, 0.1, 0.07, 0.02], [0.5, 0.35, 0.2, 0.25])
+    k = sec(0.012)
+    y[:k] += lp(white(k, rng_for("drum")), 2600) * np.linspace(1, 0, k) ** 2 * 0.6
+    return fade(softclip(y * 1.4 * vel, 1.2), 0.0005, 0.05)
+
+
+def _gong(vel: float = 1.0, dur: float = 3.4) -> np.ndarray:
+    """大锣：一群不成整数倍的分音，高的慢慢才上来（「哐——」后头那一口气）。"""
+    rng = rng_for("gong")
+    n = sec(dur)
+    t = np.linspace(0, dur, n, endpoint=False)
+    y = np.zeros(n)
+    for i, r in enumerate([1.0, 1.52, 2.03, 2.71, 3.36, 4.17, 5.43, 6.79]):
+        f = 118.0 * r
+        rise = 1 - np.exp(-t / (0.012 + 0.03 * i))
+        for det in (-0.7, 0.9):
+            y += np.sin(2 * np.pi * (f + det) * t + rng.uniform(0, 6)) * np.exp(-t / (1.5 / (1 + 0.22 * i))) * rise * 0.5 / (1 + 0.45 * i)
+    wash = bp(white(n, rng), 900, 4200) * np.exp(-t / 0.55) * (1 - np.exp(-t / 0.05)) * 0.16
+    return fade((y + wash) * vel, 0.001, 0.2)
+
+
+def gate_push():
+    """推一扇老木门：门轴吃着劲，吱——呀，底下一声闷的。"""
+    rng = rng_for("gate_push")
+    mx = Mix(1.4)
+    mx.add(foley._creak(rng, 0.95, 95.0, 420.0), 0.03, 0.75)
+    mx.add(foley._creak(rng, 0.5, 140.0, 640.0), 0.42, 0.35, pan=0.15)
+    mx.add(modal(sec(0.4), [84, 133, 260], [0.09, 0.05, 0.03], [1.0, 0.5, 0.25], rng, 0.006), 0.0, 0.8)
+    return reverb(mx.buf, 0.9, 0.18, 2800, 61)
+
+
+def gate_glow():
+    """门缝里亮了：一颗铜铃，底下一口气托着。二等再亮一截时引擎里抬五度。"""
+    rng = rng_for("gate_glow")
+    mx = Mix(2.4)
+    n = sec(1.1)
+    mx.add(lp(white(n, rng), 1400) * swell(n, 0.35, 1.6) * 0.16, 0.0, 1.0)
+    mx.add(_bell(P(1, 1), 0.8, 0.6), 0.02, 0.6, pan=-0.1)
+    mx.add(_bell(P(5, 1), 0.8, 0.4), 0.10, 0.4, pan=0.2)
+    return reverb(mx.buf, 1.6, 0.28, 4200, 63)
+
+
+def gate_hush():
+    """头等前头那半秒：声音全往门缝里抽走，断在最响的地方。"""
+    rng = rng_for("gate_hush")
+    n = sec(0.42)
+    u = np.linspace(0, 1, n)
+    y = moving_band(n, rng, 500, 3200, 3.0, q=1.4) * u ** 3
+    y += np.sin(2 * np.pi * np.cumsum(60 + 90 * u ** 2) / (n / 0.42)) * u ** 2 * 0.5
+    return fade(y, 0.01, 0.006)
+
+
+def gate_gold():
+    """金光从门缝里炸出来：一声锣，铃一把撒开往上跑，后头碎碎的一片亮。"""
+    rng = rng_for("gate_gold")
+    mx = Mix(4.2)
+    mx.add(_drum(1.0, 62.0), 0.0, 0.9)
+    mx.add(_gong(0.8, 3.2), 0.0, 0.6)
+    for i, (d, o) in enumerate([(1, 1), (3, 1), (5, 1), (1, 2), (3, 2), (5, 2), (1, 3)]):
+        mx.add(_bell(P(d, o), 1.0, 0.7), 0.02 + i * 0.045, 0.42, pan=-0.45 + 0.15 * i)
+    for i in range(26):
+        mx.add(_bell(P(int(rng.choice([1, 3, 5, 6])), 3), 0.2, 0.3), 0.4 + rng.uniform(0, 1) ** 1.4 * 1.8, 0.10 * rng.uniform(0.4, 1.0), pan=rng.uniform(-0.8, 0.8))
+    return reverb(mx.buf, 2.4, 0.26, 5200, 65)
+
+
+def _gate_swing(rng, heavy: float) -> Mix:
+    mx = Mix(3.6)
+    mx.add(foley._creak(rng, 0.55, 150.0 - 60.0 * heavy, 700.0 - 260.0 * heavy), 0.0, 0.6)
+    for at, pan in ((0.34, -0.4), (0.41, 0.4)):  # 两扇门碰到墙
+        mx.add(modal(sec(0.5), [150 - 50 * heavy, 244 - 60 * heavy, 520], [0.08 + 0.05 * heavy, 0.05, 0.02], [1.0, 0.6, 0.3], rng, 0.003), at, 0.6 + 0.3 * heavy, pan=pan)
+    return mx
+
+
+def gate_open_yard():
+    """穷人家的门：没锁，一推就开。木琴三个音往上，像谁在院里喊了一声「来啦」。"""
+    mx = _gate_swing(rng_for("gate_open_yard"), 0.0)
+    for i, (d, o) in enumerate([(3, 0), (5, 0), (1, 1)]):
+        mx.add(_bar(P(d, o), 0.6, 0.8), 0.40 + i * 0.13, 0.7, pan=-0.2 + 0.2 * i)
+    return reverb(mx.buf, 1.0, 0.16, 3600, 67)
+
+
+def gate_open():
+    """中间三等：门沉一些，木琴上头加铃。"""
+    mx = _gate_swing(rng_for("gate_open"), 0.55)
+    for i, (d, o) in enumerate([(1, 0), (3, 0), (5, 0), (1, 1), (3, 1)]):
+        mx.add(_bar(P(d, o), 0.8, 0.8), 0.40 + i * 0.1, 0.55, pan=-0.3 + 0.15 * i)
+        mx.add(_bell(P(d, o + 1), 0.9, 0.5), 0.41 + i * 0.1, 0.3, pan=0.3 - 0.15 * i)
+    return reverb(mx.buf, 1.6, 0.22, 4400, 69)
+
+
+def gate_open_top():
+    """头等：两扇大门轰地撞在墙上，堂鼓紧着三下。"""
+    mx = _gate_swing(rng_for("gate_open_top"), 1.0)
+    for at, v in ((0.0, 0.7), (0.34, 1.0), (0.41, 0.8)):
+        mx.add(_drum(v, 64.0), at, 0.9)
+    mx.add(_gong(0.7, 2.6), 0.34, 0.5)
+    return reverb(softclip(mx.buf * 1.1, 1.1), 1.9, 0.22, 4600, 71)
+
+
+def gate_rush():
+    """人往门里冲：一阵风从耳朵边过去。"""
+    rng = rng_for("gate_rush")
+    n = sec(0.6)
+    u = np.linspace(0, 1, n)
+    return moving_band(n, rng, 350, 2600, 2.0, q=1.1) * np.sin(np.pi * u ** 1.6) ** 1.4
+
+
+def gate_beat():
+    """看一眼，一下鼓。"""
+    return reverb(to_stereo(_drum(1.0, 74.0)), 0.8, 0.14, 3000, 73)
+
+
+def gate_top():
+    """「富贵」砸下来：大锣、堂鼓、印，铃铺成一个亮的和弦，后头撒一把钢镚儿。"""
+    rng = rng_for("gate_top")
+    mx = Mix(5.2)
+    mx.add(_gong(1.0, 4.2), 0.0, 0.8)
+    mx.add(_drum(1.0, 58.0), 0.0, 1.0)
+    mx.add(_drum(0.8, 70.0), 0.16, 0.7)
+    for i, (d, o) in enumerate([(1, 0), (5, 0), (1, 1), (3, 1), (5, 1), (1, 2), (3, 2)]):
+        mx.add(_bell(P(d, o), 2.0, 0.7), 0.02 + i * 0.02, 0.36, pan=-0.45 + 0.15 * i)
+    for i in range(30):
+        f = rng.uniform(3000, 5600)
+        mx.add(modal(sec(0.2), [f, f * 1.51], [0.05, 0.03], [1.0, 0.5], rng, 0.0008), 0.5 + rng.uniform(0, 1) ** 1.3 * 2.0, 0.09 * rng.uniform(0.3, 1.0), pan=rng.uniform(-0.8, 0.8))
+    return reverb(softclip(mx.buf, 1.1), 2.6, 0.26, 5000, 75)
+
+
 UI = {
+    "gate_push": gate_push, "gate_glow": gate_glow, "gate_hush": gate_hush, "gate_gold": gate_gold, "gate_open_yard": gate_open_yard,
+    "gate_open": gate_open, "gate_open_top": gate_open_top, "gate_rush": gate_rush, "gate_beat": gate_beat, "gate_top": gate_top,
     "gain": gain, "bead": bead, "seal": seal, "pass": passed, "miss": missed, "settle": settle,
     "tap": tap, "page": page, "toast": toast, "error": error, "type": key_tick, "shake": shake, "xingmu": xingmu,
     "stamp": stamp, "cord": cord, "coin": coin, "birth": birth, "day_end": day_end, "death": death,

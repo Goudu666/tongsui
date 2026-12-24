@@ -70,6 +70,8 @@ interface PalState {
   vow?: PalVow;
   /** 习惯（habit.ts）：摆着的是哪道坎的、还琢磨几跳。每回整条换掉 */
   habit?: { k: string; wait: number };
+  /** 封着的一行字（sealed.ts）：眼前是哪张纸、还琢磨几跳。每回整条换掉 */
+  slip?: { k: string; wait: number };
 }
 
 interface PalSay { n: number; k: string; t: string }
@@ -179,6 +181,11 @@ function palUserId(lifelineId: string): string {
 
 function palIsUser(userId: string | null | undefined): boolean {
   return !!userId && userId.indexOf(PAL_USER_PREFIX) === 0;
+}
+
+// 离得远就跑，剩下两三步远走着到：客户端那边的人也是这么走的（client/scripts/world/actor.gd 的 PACE）
+function palPace(gap: number): number {
+  return Math.abs(gap) > 260 ? WALK_SPEED * 0.9 : 165;
 }
 
 function palNew(role: Role, tickRate: number, hands?: boolean): PalState {
@@ -431,6 +438,23 @@ function palHabit(pal: PalState, s: LifeState, c: Content, TICK: number, send: (
     if (best === null || o < bo) { best = id; bo = o; }
   }
   if (best) send(OP.HABIT, { id: best });
+}
+
+/** 写字、拆信之前 TA 琢磨这么久（秒） */
+var PAL_SEALED_LOOK = 7;
+
+/** 封着的一行字（sealed.ts）：摆着纸 TA 也写一句；挖出来了，TA 也拆你写的那张。走完一世以后还会把没拆的拆了 */
+function palSealed(pal: PalState, s: LifeState, c: Content, TICK: number, send: (op: number, body: any) => void): void {
+  var todo: SealedSlip | null = null;
+  var list = sealedList(s);
+  for (var i = 0; i < list.length && !todo; i++) if (sealedMayRead(s, list[i], pal.role) || (list[i].from === pal.role && sealedCan(s, c, list[i]))) todo = list[i];
+  if (!todo) { if (pal.slip) pal.slip = undefined; return; }
+  var key = todo.k + todo.n + todo.st;
+  if (!pal.slip || pal.slip.k !== key) { pal.slip = { k: key, wait: Math.round((PAL_SEALED_LOOK + Math.random() * 5) * TICK) }; return; }
+  if (pal.slip.wait > 0) { pal.slip = { k: key, wait: pal.slip.wait - 1 }; return; }
+  if (todo.st === "dug") send(OP.SEALED, { k: todo.k, n: todo.n, read: true });
+  else send(OP.SEALED, { k: todo.k, text: sealedPalLine(s, c, pal.role, todo.k) });
+  pal.slip = undefined;
 }
 
 function palAsked(a: { n: number; turn: number; times: number; label: string; left: number; yes: boolean }, left: number) {
@@ -841,6 +865,7 @@ function palThink(pal: PalState, s: LifeState | null, c: Content, tickRate: numb
   pal.rollAt = -1;
   if (s.phase === "ended") {
     if (pal.hands) return out;
+    palSealed(pal, s, c, TICK, send);
     var other0 = lifeOther(role);
     // 你点了「再来一世」，TA 也点；你收回，TA 的票还在（等你再点）
     if (s.again && s.again[other0] && !s.again[role] && !pal.againSent) { send(OP.AGAIN, { yes: true }); pal.againSent = true; }
@@ -850,6 +875,7 @@ function palThink(pal: PalState, s: LifeState | null, c: Content, tickRate: numb
   var w = s.world;
   var person = s.persons[role];
   if (!person || !person.alive) return out;
+  if (!pal.hands) palSealed(pal, s, c, TICK, send); // 封着的一行字：写自己那张，拆你那张。下一件事已经摆上来了也不耽误
 
   // 事件：看完字再选；默契事件里，默契越高越可能和你想到一块儿去
   if (w.event) {
@@ -866,6 +892,11 @@ function palThink(pal: PalState, s: LifeState | null, c: Content, tickRate: numb
     // 要两个人同时动手的事（tandem.ts）：TA 不选，把手交出去——服务器照着你的拍子替 TA 数，默契越高跟得越准
     if (tandemIs(c, pe)) {
       if (!(pe.tandem && pe.tandem.auto[role])) send(OP.CHOOSE, { optionId: "on" });
+      return out;
+    }
+    // 双人戏（duo.ts）：一样把手交出去，服务器替 TA 演（画、猜、扶车把）。演完了还有选项的，往下照常自己选
+    if (duoOn(c, pe)) {
+      if (!(pe.duo && pe.duo.auto[role])) send(OP.DUO, { auto: true });
       return out;
     }
     if (pal.wait-- > 0) return out;
@@ -1004,7 +1035,7 @@ function palThink(pal: PalState, s: LifeState | null, c: Content, tickRate: numb
     plan.findLeft = (plan.findLeft === undefined ? Math.round(7 * tickRate) : plan.findLeft) - 1;
     if (ya && ya.y === a.y && Math.abs(ya.x - a.x) > near && plan.findLeft > 0 && !youReady) {
       var gx = ya.x + (a.x > ya.x ? near - 20 : 20 - near);
-      var st0 = WALK_SPEED * 0.9 / tickRate;
+      var st0 = palPace(gx - a.x) / tickRate;
       send(OP.MOVE, { x: Math.round(a.x + (gx > a.x ? 1 : -1) * Math.min(st0, Math.abs(gx - a.x))), y: a.y, seq: ++pal.moveSeq });
       return out;
     }
@@ -1017,7 +1048,7 @@ function palThink(pal: PalState, s: LifeState | null, c: Content, tickRate: numb
     var rt = palRoute(s, c, role, a.x, a.y, target[0], target[1]);
     if (!rt) { pal.plan = { pass: true, why: "no-route" }; return out; }
     if (Math.abs(a.x - rt.x) > 4) {
-      var step = WALK_SPEED * 0.9 / tickRate; // 走路不快进：服务器按真实的时间限速
+      var step = palPace(rt.x - a.x) / tickRate; // 走路不快进：服务器按真实的时间限速
       var nx = a.x + (rt.x > a.x ? 1 : -1) * Math.min(step, Math.abs(rt.x - a.x));
       send(OP.MOVE, { x: Math.round(nx), y: a.y, seq: ++pal.moveSeq });
       return out;

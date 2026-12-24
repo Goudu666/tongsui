@@ -59,8 +59,9 @@ function dramaPicked(s: LifeState, role: Role, from: string[]): { id: string; pi
 function dramaRecall(s: LifeState, c: Content, name: string, role: Role, depth: number): string | null {
   var rc = c.drama!.recall[name];
   if (!rc || depth > DRAMA_DEPTH) return null;
-  // 这个人小时候真写了字的（两个真人各写一行、老了才拆那套）：兜底的信不念，让给他自己写的
-  if (DRAMA_SEALED[name] && lifeHasFlag(s.persons![role], DRAMA_SEALED[name])) return null;
+  // 小时候真写了字的（sealed.ts）：兜底的信不念，让给他自己写的。只有一个人写了，两张也都让开：
+  // 没写的那张拆开是白纸，前头要是刚念过一封他的信，就对不上了
+  if (DRAMA_SEALED[name] && ROLES.some(function (r) { return lifeHasFlag(s.persons![r], DRAMA_SEALED[name]); })) return null;
   var got = dramaPicked(s, role, rc.from);
   var raw = got ? rc.as[got.id + "." + got.pick] || rc.as[got.pick] || rc.as["*"] : rc.as._;
   return raw ? dramaFill(s, c, raw, role, depth + 1) : null;

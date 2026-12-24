@@ -20,18 +20,18 @@ spots:
   - { id: villa_desk_qing, at: 540, area: villa_qing, actions: [ picture_book, study, read, hm_books, hm_tape, buy_tape, learn_brush ], owner: qing }
   - { id: villa_kid_desk_qing, at: 690, area: villa_qing, actions: [ kid_homework ], owner: qing }
   - { id: villa_corner_qing, at: 860, area: villa_qing, actions: [ piano, hm_pc, hm_pc_game, buy_pc ], owner: qing }
-  - { id: villa_table_qing, at: 1150, area: villa_qing, actions: [ eat, hm_milk, hm_tv, hm_radio, hm_console, hm_piece, buy_console, learn_cook ], owner: qing }
+  - { id: villa_table_qing, at: 1150, area: villa_qing, actions: [ eat, hm_milk, hm_tv, hm_radio, hm_console, hm_piece, buy_console, learn_cook, vl_sweets, vl_morning ], owner: qing }
   - { id: villa_basin_qing, at: 1490, area: villa_qing, actions: [ wash ], owner: qing }
   - { id: villa_bed_mei, at: 4900, area: villa_mei, actions: [ sleep ], owner: mei }
   - { id: villa_desk_mei, at: 4560, area: villa_mei, actions: [ picture_book, study, read, hm_books, hm_tape, buy_tape, learn_brush ], owner: mei }
   - { id: villa_kid_desk_mei, at: 4410, area: villa_mei, actions: [ kid_homework ], owner: mei }
   - { id: villa_corner_mei, at: 4240, area: villa_mei, actions: [ piano, hm_pc, hm_pc_game, buy_pc ], owner: mei }
-  - { id: villa_table_mei, at: 3950, area: villa_mei, actions: [ eat, hm_milk, hm_tv, hm_radio, hm_console, hm_piece, buy_console, learn_cook ], owner: mei }
+  - { id: villa_table_mei, at: 3950, area: villa_mei, actions: [ eat, hm_milk, hm_tv, hm_radio, hm_console, hm_piece, buy_console, learn_cook, vl_sweets, vl_morning ], owner: mei }
   - { id: villa_basin_mei, at: 3610, area: villa_mei, actions: [ wash ], owner: mei }
   - { id: villa_bell, at: 2560, area: villa_garden, actions: [ knock ] }
-  - { id: villa_bench, at: 1900, area: villa_garden, actions: [ read, study, chat, sketch ] }
-  - { id: villa_flowers, at: 2280, area: villa_garden, actions: [ chat, flowers ] }
-  - { id: villa_curb, at: 2780, area: villa_road, actions: [ chat, play_alley ] }
+  - { id: villa_bench, at: 1900, area: villa_garden, actions: [ vl_dance, read, study, chat, sketch ] }
+  - { id: villa_flowers, at: 2280, area: villa_garden, actions: [ vl_hide, chat, flowers, vl_sparks ] }
+  - { id: villa_curb, at: 2780, area: villa_road, actions: [ vl_ride, chat, play_alley, vl_drive ] }
 
 npcs:
   - id: villa_gardener
@@ -39,6 +39,9 @@ npcs:
     at: 2150
     slots: [ am, pm ]
     lines:
+      rich:
+        - 您屋里那瓶花，我早上刚换的。
+        - 想在哪儿搭秋千？您指个地方。
       childhood:
         - 月季有刺，看看就行，别上手。
         - 喷水池里有三条鱼，找着了吗？

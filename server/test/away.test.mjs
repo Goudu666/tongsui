@@ -257,8 +257,9 @@ const standExit = (s, r, id) => { const e = exit(id); s.world.actors[r].x = e.at
       G("worldStartDay")(s, C);
       const w = s.world, id = w.fate.mirror;
       if (!id || G("storyFindEvent")(C, id) || G("outsideFar")(s, C, "qing") === G("outsideFar")(s, C, "mei")) continue;
+      // 双人戏（牵手、共一把伞）没写在哪儿：外头那个回来，两个人都在河畔里
       const where = C.map.zones.find((z) => z.id === G("lifeFindEvent")(C, id).where);
-      const far = !!C.map.scenes.find((x) => x.id === where.scene).far;
+      const far = !!where && !!C.map.scenes.find((x) => x.id === where.scene).far;
       const sides = ["qing", "mei"].map((r) => G("worldFarAt")(C, w.actors[r]));
       if (w.fate.milestone) { gate++; assert.deepEqual(J(sides), [true, false], "考试、报到那天各在各的地方"); continue; }
       assert.deepEqual(J(sides), [far, far], `${id} 出在哪一片，两个人就在哪一片醒来`);

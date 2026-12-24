@@ -177,10 +177,12 @@ function snapshot(s: LifelineMatch, role: Role) {
 /** EVENT 里发出去的那件事：要动手的事只给看得见的那一层（攥到哪一步），不带钟上的时刻和跟着数的那一位的打算。双人戏（duo.ts）只说有一场什么戏 */
 function eventView(life: LifeState, pe: PendingEvent): any {
   var duo = duoView(life, CONTENT, pe);
-  if (!pe.tandem && !duo) return pe;
+  var aside = asideView(life, CONTENT, pe);
+  if (!pe.tandem && !duo && !aside) return pe;
   var out: any = {};
   for (var k in pe) if (k !== "duo") out[k] = k === "tandem" ? tandemView(CONTENT, pe) : (pe as any)[k];
   if (duo) out.duo = duo;
+  if (aside) out.aside = aside;
   return out;
 }
 
@@ -308,7 +310,7 @@ function worldView(s: LifelineMatch) {
     // 习惯（habit.ts）：各自养成了哪些、这会儿该挑哪一道坎的。只加了可选字段，PROTOCOL_VERSION 不动
     habits: { qing: habitView(life, CONTENT, "qing"), mei: habitView(life, CONTENT, "mei") },
     // 心思（focus.ts）：各自定的是哪样、这会儿日子是不是自己在过、该不该重新定。只加了可选字段，PROTOCOL_VERSION 不动
-    focus: { qing: focusView(life, CONTENT, "qing", roomAutoOn(s, "qing"), roomAsk(s, "qing")), mei: focusView(life, CONTENT, "mei", roomAutoOn(s, "mei"), roomAsk(s, "mei")) },
+    focus: { qing: focusView(life, CONTENT, "qing", roomAutoOn(s, "qing"), roomAsk(s, "qing"), roomSeek(s)), mei: focusView(life, CONTENT, "mei", roomAutoOn(s, "mei"), roomAsk(s, "mei"), roomSeek(s)) },
     // 叫车、抄近路（lift.ts）：各自会哪一种，这一段里谁刚叫过。只加了可选字段，PROTOCOL_VERSION 不动
     lift: liftView(life, CONTENT),
     // 等（tandem.ts）：今天那件默契事谁先到了地方、等了多久。没人在等就是 null

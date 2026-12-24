@@ -219,6 +219,8 @@ var matchLoop: nkruntime.MatchLoopFunction<LifelineMatch> = function (ctx, logge
 interface LifelineMatch {
   lastEmoteTick?: { [R in Role]?: number };
   emoteReply?: { at: number; kind: string; turn: number; sessionId: string };
+  /** 正看着对方那张卡的（插一手，aside.ts）：看的是哪件事 */
+  looks?: { [R in Role]?: string };
 }
 
 var EMOTE_KINDS = ["wave", "joy", "shy", "five", "sad", "beckon"];
@@ -403,6 +405,26 @@ function roomCut(state: LifelineMatch, role: Role, pal: PalState): void {
   }
 }
 
+/** 告诉替人走路的那个（或者电脑）：对门人在不在；TA 是不是正来叫我去做一件事（照着过的去找人 seek，电脑来约 invite） */
+function roomMate(state: LifelineMatch, role: Role): PalMate {
+  var you = lifeOther(role), auto = roomAutoOn(state, you);
+  var them = auto ? roomAutoOf(state, you).pal : state.pals ? state.pals[you] : null;
+  var plan = them && them.plan;
+  var call = plan && plan.act && (auto ? plan.why === "seek" : plan.why === "invite") ? plan.act.id : null;
+  var pe = state.record.life!.world ? state.record.life!.world!.event : null;
+  return { here: !!state.presences[you] || state.record.solo === you, call: call, look: !!pe && !!state.looks && state.looks[you] === pe.eventId };
+}
+
+/** 照着过的两个人里，这会儿正有一个去找另一个：n 换了才是新的一回，by 是谁去的，act 是叫 TA 做什么 */
+function roomSeek(state: LifelineMatch): { n: number; by: Role; act: string } | null {
+  var life = state.record.life!;
+  for (var i = 0; i < ROLES.length; i++) {
+    var a = state.autos && state.autos[ROLES[i]], plan = a && a.pal.plan;
+    if (plan && plan.why === "seek" && plan.act && roomAutoOn(state, ROLES[i])) return { n: roomSlotNo(life) * 2 + i, by: ROLES[i], act: (plan.act as Action).label };
+  }
+  return null;
+}
+
 /** 照着过的座位这一跳走一步。走的是和真人一样的规矩；走路不经过 MOVE 的序号（那是客户端自己的账） */
 function roomAuto(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: nkruntime.MatchDispatcher, state: LifelineMatch, role: Role): void {
   var life = state.record.life!;
@@ -411,6 +433,7 @@ function roomAuto(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: nk
   if (a.hold || w.event || photoStill(state)) return;
   // 两个人定的是同一样，对门又真的坐在那儿（照着过的、或者电脑）：等 TA 先挑，好凑成搭伴
   a.pal.pact = focusPact(life) && (roomAutoOn(state, lifeOther(role)) || state.record.solo === lifeOther(role));
+  a.pal.mate = roomMate(state, role);
   var ops: PalOp[] = [];
   try {
     ops = palThink(a.pal, life, CONTENT, TICK_RATE, roomSpeed(state, life));
@@ -452,6 +475,25 @@ function roomDuo(d: nkruntime.MatchDispatcher, s: LifelineMatch, msgs: DuoMsg[])
     for (var j = 0; j < msgs[i].to.length; j++) { var p = s.presences[msgs[i].to[j]]; if (p) to.push(p); }
     if (to.length) send(d, OP.DUO, msgs[i].body, to);
   }
+}
+
+/** 插一手（aside.ts）：当场告诉两边 */
+function roomAside(d: nkruntime.MatchDispatcher, s: LifelineMatch, role: Role, body: any, sender: nkruntime.Presence | null): void {
+  var life = s.record.life!, pe = life.world && life.world.event;
+  if (asideWho(life, CONTENT, pe) !== role) return; // 事情刚好结了：路上的那一下当没发生
+  var out: any = { event: pe!.eventId, by: role };
+  if (typeof body.look === "boolean") {
+    var looks = s.looks || (s.looks = {});
+    if (body.look) looks[role] = pe!.eventId; else delete looks[role];
+    out.kind = "look"; out.on = body.look;
+  } else {
+    var grab = body.grab !== undefined, err = asidePoint(life, CONTENT, role, grab ? body.grab : body.say, grab);
+    if (err) { sendError(d, sender, err); return; }
+    out.kind = grab ? "grab" : "say"; out.id = pe!.aside!.id;
+  }
+  var to: nkruntime.Presence[] = [];
+  for (var i = 0; i < ROLES.length; i++) { var p = s.presences[ROLES[i]]; if (p) to.push(p); }
+  if (to.length) send(d, OP.ASIDE, out, to);
 }
 
 /**
@@ -570,6 +612,8 @@ function roomHandle(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: 
     if (td.entry) {
       broadcastLog(dispatcher, state, dramaEntries(life, CONTENT, [td.entry]));
     }
+  } else if (op === OP.ASIDE) {
+    roomAside(dispatcher, state, role, body, sender);
   } else if (op === OP.DUO) {
     var du = duoInput(life, CONTENT, role, body, !sender);
     if (du.error) sendError(dispatcher, sender, du.error);
@@ -715,6 +759,7 @@ var lifelineLoop: nkruntime.MatchLoopFunction<LifelineMatch> = function (ctx, lo
       }
       var ops: PalOp[] = [];
       try {
+        pal.mate = roomMate(state, palRole);
         ops = palThink(pal, life, CONTENT, TICK_RATE, roomSpeed(state, life));
       } catch (e) {
         logger.warn("lifeline %s: pal %s: %s", state.lifelineId, palRole, String(e));

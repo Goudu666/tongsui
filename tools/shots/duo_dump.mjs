@@ -1,5 +1,5 @@
 // 双人戏的一场从头走到尾，把发给一个人的消息连同时刻存下来，给 tools/shots/duo.gd 照着放。
-//   node tools/shots/duo_dump.mjs <场：note> <输出.json> [--seed=3] [--catch]
+//   node tools/shots/duo_dump.mjs <场：note / hands / bike / torch / rain / ward> <输出.json> [--seed=3] [--catch]
 // 真人那一边（青）由这个脚本动手，对门是电脑（服务器替着动），走的是真的规则（server/build）。
 import { readFileSync, writeFileSync } from "node:fs";
 import { loadEngine } from "../engine.mjs";
@@ -11,7 +11,7 @@ const C = G("CONTENT"), NAMES = { qing: "小满", mei: "阿蘅" }, me = "qing", 
 const s = G("lifeCreate")(seed, C);
 for (const r of ["qing", "mei"]) G("lifeConfirm")(s, C, r, NAMES);
 const ev = C.events.find((e) => e.duo && e.duo.scene === scene) || C.story.events.find((e) => e.duo && e.duo.scene === scene);
-s.turn = 20;
+s.turn = 20 + (process.argv.includes("--other") ? 1 : 0); // --other：换另一个人拿头一样家什
 const pe = (s.world.event = { eventId: ev.id, kind: "mirror", roles: ["qing", "mei"], choices: {}, shadow: [] });
 const log = [];
 let t = 0;
@@ -44,6 +44,82 @@ const HANDS = {
         say({ guess: guessed++ ? right : (right + 3) % 8 });
         wait = 3;
       }
+    };
+  },
+  /** 青：趁黑往前伸，亮了收；牵上以后一直按着，--drop 是走几步就松 */
+  hands() {
+    let p = 0, wait = 1.5, down = false;
+    return () => {
+      const h = pe.duo.hands;
+      if (h.phase === "hold") {
+        if (h.held > 3 && h.squeeze.qing < 1 || h.held > 7 && h.squeeze.qing < 2) say({ down: true, squeeze: 1 }); if (process.argv.includes("--drop") && h.held > 5 && down) { down = false; say({ down: false }); } return; }
+      if (pe.duo.clock < h.stun[me]) { p = h.at[me] * 100; wait = 0.5; return; }
+      if ((wait -= 0.1) > 0) return;
+      if (h.lit) { if (!process.argv.includes("--shy") && down) { down = false; p = 0; say({ down: false }); } return; }
+      if (h.at.qing + h.at.mei >= 1.9) return;
+      p = Math.min(120, p + 5);
+      down = true;
+      say({ p: Math.round(p) });
+    };
+  },
+  /** 青：蹬车的左右换着踩、下坡一直喊；坐后座的往回正。--slow 踩得慢，--brake 捏着闸 */
+  bike() {
+    let foot = 0, wait = 0.5, shout = false, braking = false;
+    return () => {
+      const b = pe.duo.bike, rider = (b.phase === "up" ? pe.duo.lead : pe.duo.lead === "qing" ? "mei" : "qing") === me;
+      if (b.phase === "swap" || pe.duo.clock < b.rest) return;
+      if (b.phase === "down" && !shout && b.pos > 4) { shout = true; say({ yell: true }); }
+      if (b.phase === "down" && rider && process.argv.includes("--brake") && !braking) { braking = true; say({ brake: true }); }
+      if ((wait -= 0.1) > 0) return;
+      if (rider && b.phase === "up") { say({ foot }); foot = 1 - foot; wait = process.argv.includes("--slow") ? 0.6 : 0.3; }
+      if (!rider) { say({ lean: Math.round(Math.max(-1, Math.min(1, -b.tilt * 1.6)) * 100) }); wait = 0.2; }
+    };
+  },
+  /** 青：打手电的一张一张照着念，中间往对门脸上晃一下；找座位的听够两个号就走，--blind 是不等光就走 */
+  torch() {
+    let wait = 1, k = 0, faced = false;
+    const near = (t, i) => Math.hypot(t.beam[0] - (i % 4), t.beam[1] - Math.floor(i / 4)) < 0.75;
+    return () => {
+      const t = pe.duo.torch, holder = (t.turn === 0 ? pe.duo.lead : pe.duo.lead === "qing" ? "mei" : "qing") === me;
+      if (t.phase !== "find" || t.to >= 0 || (wait -= 0.1) > 0) return;
+      const want = t.want[holder ? pal : me];
+      if (!holder) {
+        if (process.argv.includes("--blind") ? k++ < 1 : false) { say({ go: (want + 5) % 12 }); wait = 1; } else if (t.said.length >= 2 && near(t, want)) { say({ go: want }); wait = 1; }
+        return;
+      }
+      const list = [5, 2, want], to = list[Math.min(t.said.length, 2)];
+      if (!faced && t.said.length === 1) { faced = true; say({ face: 1 }); wait = 1.2; return; }
+      const dx = (to % 4) - t.beam[0], dy = Math.floor(to / 4) - t.beam[1], far = Math.hypot(dx, dy), go = Math.min(1, 0.25 / Math.max(far, 0.01));
+      if (far > 0.05) say({ beam: [Math.round((t.beam[0] + dx * go) * 100), Math.round((t.beam[1] + dy * go) * 100)] });
+      else if (!t.said.includes(to)) { say({ read: to }); wait = 0.8; }
+    };
+  },
+  /** 青：举伞的往对门那边偏，车来了挡一下；看路的绕水坑。--run 走一截就不打了，--wade 不绕 */
+  rain() {
+    let n = 0;
+    return () => {
+      const r = pe.duo.rain, holder = (r.turn === 0 ? pe.duo.lead : pe.duo.lead === "qing" ? "mei" : "qing") === me;
+      if (r.phase !== "walk") return;
+      if (process.argv.includes("--run") && r.pos > 9 && !r.run[me]) say({ run: true });
+      const next = r.way.find((w) => !w.done), near = next && next.x - r.pos < 1.8 ? next : null;
+      if (n++ % 2) return;
+      if (holder) { const want = near && near.car ? -80 : 60, now = r.tilt * 100; if (Math.abs(want - now) > 4) say({ tilt: Math.round(now + Math.max(-16, Math.min(16, want - now))) }); return; }
+      if (near && near.at && !process.argv.includes("--wade") && near.at.includes(r.lane)) { const free = [0, 1, 2].filter((l) => !near.at.includes(l)).sort((a, b) => Math.abs(a - r.lane) - Math.abs(b - r.lane))[0]; if (pe.duo.clock - r.stepAt > 0.4) say({ step: free > r.lane ? 1 : -1 }); }
+      const lean = Math.max(-1, Math.min(1, r.tilt + r.nudge + r.gust));
+      if (lean < -0.45 && n % 120 === 1) say({ nudge: 1 });
+    };
+  },
+  /** 青：按着守着，看对门困了递一杯水，睡着了给盖上；--doze 自己先睡，--both 都睡过去 */
+  ward() {
+    let on = null, wait = 2;
+    const press = (v) => { if (on !== v) { on = v; say({ on: v }); } };
+    return () => {
+      const w = pe.duo.ward, mine = w[me], ta = w[pal];
+      if (w.phase !== "night") return;
+      if (process.argv.includes("--both") ? pe.duo.clock > 14 : process.argv.includes("--doze") && pe.duo.clock > 9 && pe.duo.clock < 30) { press(false); return; }
+      if (mine.asleep) { if (pe.duo.clock - mine.since > 6) { on = null; press(true); } return; }
+      press(true);
+      if ((wait -= 0.1) <= 0 && (ta.asleep ? !ta.coat && pe.duo.clock - ta.since > 2 : ta.tired > 0.6)) { say({ give: 1 }); wait = 4; }
     };
   },
 };

@@ -61,6 +61,8 @@ static func build(parent: Container, e: Dictionary, me: String, title: String, o
 		Kit.label(parent, option_text, P.FS_BODY, P.INK_MID)
 	Kit.rule(parent, Color(P.INK, 0.25))
 	Kit.label(parent, str(e.get("text", "")), 44, P.INK)
+	if e.get("aside") is Dictionary:  # 对方插过手：听没听（duet/aside_ui.gd）
+		Kit.label(parent, str(e.aside.get("line", "")), P.FS_BODY, P.role_color(str(e.aside.get("by", me))))
 	add_tags(parent, mine(e, me), me)
 
 

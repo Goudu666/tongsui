@@ -1395,7 +1395,7 @@ const needText = (where, t, max) => {
   if (!t || typeof t !== "string") errors.push(`${where}: 缺少文字`);
   else if (len(t) > max) errors.push(`${where}: ${len(t)} 字，超过 ${max} 字（${t}）`);
 };
-checkKeys("duet.yaml", duetRaw, ["catches", "echo", "epitaph", "gate", "tandem", "wait"]);
+checkKeys("duet.yaml", duetRaw, ["aside", "catches", "echo", "epitaph", "gate", "tandem", "wait"]);
 const eventById = new Map(events.map((e) => [e.id, e]));
 for (const ev of events) ev.catches = [];
 let catchCount = 0;
@@ -1436,6 +1436,8 @@ const duet = {
   echo: duetTexts("echo", ["ask", "res", "catch", "miss", "like", "unlike", "knew", "kept", "told"]),
   epitaph: duetTexts("epitaph", ["know", "shadow"]),
   // 关口上的拉一把 / 没拉上 / 重逢（server/src/pull.ts）。回忆的名字和搭上了一样 8 字以内
+  // 插一手（server/src/aside.ts）
+  aside: { bond: duetRaw.aside?.bond ?? {}, lines: duetTexts2("aside.lines", duetRaw.aside?.lines, ["heed", "defy", "let", "bar"]), epitaph: duetRaw.aside?.epitaph },
   gate: duetTexts("gate", ["pull", "money", "miss", "reunion", "pullMemory", "moneyMemory", "reunionMemory"]),
 };
 for (const k of ["pullMemory", "moneyMemory", "reunionMemory"]) needText(`duet.gate.${k}`, duet.gate[k], 8);
@@ -1457,6 +1459,9 @@ for (const k of ["pullMemory", "moneyMemory", "reunionMemory"]) needText(`duet.g
   needText("duet.wait.memory", w.memory, 8);
   duet.wait = { secs: w.secs ?? [15, 60, 240], lines: w.lines ?? ["", "", ""], close: w.close ?? 0, memory: w.memory ?? "" };
 }
+checkKeys("duet.aside", duetRaw.aside, ["bond", "lines", "epitaph"]);
+needText("duet.aside.epitaph", duet.aside.epitaph, 40);
+for (const k of ["heed", "let"]) checkDeltas(`duet.aside.bond.${k}`, duet.aside.bond[k], BOND_KEYS);
 duet.epitaph.last = (duetRaw.epitaph?.last ?? []).map((l, i) => {
   needText(`duet.epitaph.last[${i}]`, l.text, 40);
   if (typeof l.minRate !== "number") errors.push(`duet.epitaph.last[${i}]: 需要 minRate`);
@@ -1859,8 +1864,8 @@ const sealed = { max: sealedRaw.max, mood: sealedRaw.mood, moodAlone: sealedRaw.
 const FOCUS_KINDS = ["stat", "earn", "craft", "kid", "you", "free"];
 const FOCUS_MARKS = ["mind", "body", "charm", "luck", "mood", "energy", "money", "close", "skill", "kid"];
 const focusRaw = load("focus.yaml") ?? {};
-checkKeys("focus.yaml", focusRaw, ["ages", "grow", "max", "pact", "night", "keep", "list"]);
-const focus = { ages: focusRaw.ages ?? [], grow: focusRaw.grow, max: focusRaw.max, pact: focusRaw.pact, night: focusRaw.night, keep: focusRaw.keep, list: [] };
+checkKeys("focus.yaml", focusRaw, ["ages", "grow", "max", "pact", "night", "keep", "seek", "list"]);
+const focus = { ages: focusRaw.ages ?? [], grow: focusRaw.grow, max: focusRaw.max, pact: focusRaw.pact, night: focusRaw.night, keep: focusRaw.keep, seek: focusRaw.seek, list: [] };
 {
   const text = (at, v, max) => {
     if (!v || typeof v !== "string") return errors.push(`${at}: 缺少文字`);
@@ -1872,6 +1877,8 @@ const focus = { ages: focusRaw.ages ?? [], grow: focusRaw.grow, max: focusRaw.ma
   if (!(Number.isInteger(focus.pact) && focus.pact >= 1 && focus.pact <= 3)) errors.push("focus.yaml.pact: 1 ~ 3 的整数");
   if (!(isNum(focus.night) && focus.night >= 15 && focus.night <= 90)) errors.push("focus.yaml.night: 15 ~ 90");
   if (!(Number.isInteger(focus.keep) && focus.keep > 0)) errors.push("focus.yaml.keep: 正整数");
+  const sk = focus.seek ?? {};
+  if (!(Number.isInteger(sk.perDay) && sk.perDay >= 0 && isNum(sk.chance) && isNum(sk.close) && sk.chance >= 0 && sk.close >= 0 && sk.chance + sk.close <= 1)) errors.push("focus.yaml.seek: perDay 整数，chance + close 不超过 1");
   for (const [i, f] of (focusRaw.list ?? []).entries()) {
     const at = `focus#${f.id ?? i}`;
     checkKeys(at, f, ["id", "kind", "stat", "name", "do", "cost", "up", "down", "low", "way", "age", "flags", "on"]);

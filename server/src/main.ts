@@ -86,12 +86,13 @@ var OP = {
   HABIT: 35, // c→s { id } 挑一个习惯（habit.ts）：WORLD 的 habits[role].offer 摆着的时候才收。挑好了走 LOG（kind "habit"）。没有抬协议：旧服务器的 WORLD 没有这一栏，安装包就不发
   PHOTO: 36, // c→s { ask: 姿势 } 叫 TA 一起拍、换姿势 | { yes } 点头 / 摇头、不拍了 | { film } 按了快门，底片给对门  s→c { by, film } 照着洗一张（photo.ts）。叫没叫、应没应在 WORLD 的 photo 里；旧服务器没有这一栏，安装包就不发
   FOCUS: 40, // c→s { id } 定心思 | { on } 日子自己过 / 自己来 | { mine } 这一段归我 / 接着照过 | { join: true } 岔口上点了过去 | { hold } 正看着一张卡，先别走（focus.ts、room.ts 的 roomFocus）。都在 WORLD 的 focus 里；旧服务器没有这一栏，安装包就不发
-  KEEP: 42, // c→s { ch, turn } 这一章留这天，留下不改；s→c { list } 各人看得见的那一份（keep.ts 的 KeepView，TA 留的哪天走完了才有），谁留了就重发一回。没有抬协议：快照的 life.keep 有才发，旧安装包不认这个号，看不见而已
+  KEEP: 43, // c→s { ch, turn } 这一章留这天，留下不改；s→c { list } 各人看得见的那一份（keep.ts 的 KeepView，TA 留的哪天走完了才有），谁留了就重发一回。没有抬协议：快照的 life.keep 有才发，旧安装包不认这个号，看不见而已
+  ASIDE: 42, // 插一手（aside.ts）。c→s { look } 正看着 TA 那张卡 / 收起来了 | { say: 选项 id } 指一项 | { grab: 选项 id } 替 TA 说了。s→c { event, by, kind: look|say|grab, id, on }，两边都收。没有抬协议：事件里带着 aside 的服务器才认，不认识 42 的安装包当没看见
   DUO: 39, // 双人戏（duo.ts）。c→s { hi: true } 台子摆好了，回一整份；其余一场一个样（传纸条：{ pick } | { ink, n } | { up } | { guess } | { tell }）。s→c { full } 换幕时的整份 | { over, keep } 演完了 | 对方的每一下。没有抬协议：事件里带着 duo 的服务器才认，说过 hi 的安装包才收
   GATE: 41, // c→s { on } 投胎「推门」（ui/birth_page.gd）：我按着门 / 松手了；s→c { role, on } 只转给另一个人。不进存档，推多久都不改家境。没有抬协议：旧服务器的 home 没有 gate，安装包就不发
 };
 /** c→s 的消息号：只有这些会被处理，其余的回一个 ERROR */
-var CLIENT_OPS = [OP.ROLL, OP.MOVE, OP.ACT, OP.CHOOSE, OP.PING, OP.PASS, OP.CANCEL, OP.EXIT, OP.ECHO, OP.AGAIN, OP.TANDEM, OP.EMOTE, OP.PROMISE, OP.HABIT, OP.PHOTO, OP.KNOCK, OP.SEALED, OP.FOCUS, OP.DUO, OP.GATE, OP.KEEP];
+var CLIENT_OPS = [OP.ROLL, OP.MOVE, OP.ACT, OP.CHOOSE, OP.PING, OP.PASS, OP.CANCEL, OP.EXIT, OP.ECHO, OP.AGAIN, OP.TANDEM, OP.EMOTE, OP.PROMISE, OP.HABIT, OP.PHOTO, OP.KNOCK, OP.SEALED, OP.FOCUS, OP.DUO, OP.GATE, OP.ASIDE, OP.KEEP];
 
 interface LifelineRecord {
   id: string;

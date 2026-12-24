@@ -15,7 +15,7 @@ void fragment() {
 	ALBEDO = skin_night(c, g_night * 0.4) * 0.94;
 	EMISSION = own_glow(c * 0.05);
 #ifdef OVER
-	ALPHA = seen(NORMAL, VIEW);
+	ALPHA = seen(NORMAL, VIEW) * FAINT;
 #endif
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;

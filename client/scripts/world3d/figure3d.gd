@@ -22,6 +22,7 @@ static var humans: bool = not "--figures=old" in OS.get_cmdline_user_args() and 
 const HUMANS := "res://art3d/humans/"
 var sharp := false             ## 身上这会儿是不是近看的那份网格
 var _anime := false            ## 身上是日漫脸那套材质
+var _seen: Array[ShaderMaterial] = []  ## 眼白、虹膜透过刘海的那一遍
 var _packs := {}               ## 网格名 -> 打好的包（两份都有的才在里头）
 var _worn := {}                ## 网格名 -> 身上的 MeshInstance3D
 static var _models := {}  ## 名字 → {meta, body, face, hair, tails, skin, fringe}，网格大家共用，材质一人一份
@@ -94,6 +95,7 @@ func build(p_role: String, p_stage: String, p_look: Dictionary = {}) -> void:
 	_twist = {}
 	_fit = {}
 	_anime = false
+	_seen = []
 	_upright = null
 	_eye_at = {}
 	hair = null
@@ -105,6 +107,7 @@ func build(p_role: String, p_stage: String, p_look: Dictionary = {}) -> void:
 	_layers(self)
 	muscles = Muscles.find(find_children("*", "MeshInstance3D", true, false), hash(role + stage), (model.meta as Dictionary).merged({"stage": stage}))
 	if muscles != null:
+		muscles.seen = _seen
 		if role == "qing":
 			muscles.calm = {"childhood": 0.2, "teen": 0.6, "middle": 0.0, "old": 0.0}.get(stage, 0.75)      # 中年往后眉是平的，再松就成了愁眉
 			muscles.bow = {"childhood": 0.12, "middle": 0.12, "teen": 0.75, "young": 1.05}.get(stage, 0.0)
@@ -626,15 +629,16 @@ func _anime_mats(m: Dictionary) -> Dictionary:
 		"line": make.call("anime_ink", line.merged({"pick": Vector3(1, 0, 0), "thin_warm": 0.75}), 4), "lash": make.call("anime_ink", line.merged({"pick": Vector3(0, 1, 0)}), 5),
 		"brow": make.call("anime_ink", {"ink_tex": ink, "pick": Vector3(0, 0, 1), "col": _vec(look_.brow)}, 5),
 		"mouth": make.call("anime_mouth", {})}
-	# 画的先后：脸、眼白、头发。眼白在头发之前记下「眼睛睁开的地方」，眉眼再透过刘海画一遍（anime_over.gdshaderinc）
-	skin.render_priority = -3
-	mats.white.render_priority = -2
+	# 眉眼透过刘海再画一遍（anime_over.gdshaderinc）
+	_seen = []
 	for part: String in ["white", "iris", "line", "lash", "brow"]:
 		var base: ShaderMaterial = mats[part]
 		var over := base.duplicate() as ShaderMaterial
 		over.shader = load("res://shaders/3d/%s_over.gdshader" % base.shader.resource_path.get_file().get_basename())
 		over.render_priority = {"white": 1, "iris": 2}.get(part, 6)  # 透出来的眼白、虹膜垫在本来那份底下，没被挡的地方颜色不变
 		base.next_pass = over
+		if part in ["white", "iris"]:
+			_seen.append(over)
 	if m.has("locks"):
 		mats.locks = _hair_mat({"hair": look_.hair, "hair_dark": Color(str(look_.hair)).darkened(0.45), "shine": Color(str(look_.hair)).lightened(0.35)})
 	skin.next_pass = _line_mat(false, 0.40, Color("#6A3A34"))

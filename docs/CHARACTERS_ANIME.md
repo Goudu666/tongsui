@@ -38,7 +38,7 @@ xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/sho
 | **焦散**（caustic） | 虹膜下半一弯最亮，是光从对面折进来的；上半压睫毛的影，再加两块高光 | `draw.py` 的 `iris()` |
 | **描边避开夹角** | 下巴和脖子的夹角里，描边会从皮肤里戳出来，像一撮胡子。`UV2.y` 标出不描的地方 | `figure_line.gdshader` 的 `cut` |
 | **刘海的影** | 从脸上每个点朝光打射线，碰上头发就在影里，算一次存进贴图 | `draw.py` 的 `fringe()` |
-| **眼透**（目透け） | 刘海盖住眼睛，也照样画得出眉眼：眼白先画，在模板缓冲里记下「眼睛睁开、没被眼皮挡住的地方」；头发画完以后，眉眼再画一遍，深度往镜头挪六厘米半，只露六成。闭着眼不会透出眼珠，头转过去就淡掉 | `anime_over.gdshaderinc`、`anime_*_over.gdshader`，先后在 `figure3d.gd` 的 `_anime_mats()` |
+| **眼透**（目透け） | 刘海盖住眼睛，也照样画得出眉眼：头发画的时候在模板缓冲里记个号（7），皮肤、眼白、衣服画的时候把号盖成 1，所以最后还留着 7 的，就是「挡在最前面的是头发」的地方。眉眼在那里再画一遍，深度往镜头挪六厘米半，眼珠露六成、眼白再淡些。闭眼、笑眯了就收掉（`shut`，由 `muscles3d.gd` 每帧喂），头转过去就淡掉 | `anime_over.gdshaderinc`、`anime_*_over.gdshader`，记号在 `hair_card`、`anime_skin`、`anime_white`、`cloth` 四个 `.gdshader` |
 | **角色专用光** | 夜里、屋里给人单独补一盏，脸得比身后的墙亮；头发只吃三成，不然黑发照成灰的 | `stage3d.gd` 的 `fill`、`hair_card.gdshaderinc` 的 `light()` |
 | **头身比** | 头在屏幕上只有六七十个像素，大人的头放大一成多（七头二变六头半）。放的是头那根骨头，头发跟着，衣服不用重做 | `figure3d.gd` 的 `HEAD_BIG` |
 | **法线传递**（normal transfer） | 头发的明暗、高光照「整颗头当一个球」的法线算，一束束自己的鼓只留四成。各束各算，亮块就碎成一格一格 | `hair_card.gdshaderinc` 的 `round_n` |
@@ -98,7 +98,8 @@ xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/sho
 - 裤脚有松紧的（`rib`）别走 `hem_on`：那一步是把裤脚搭在鞋面上，箍口会歪成一片舌头。提上去以后脚踝没有皮肤，要补一截袜子（`legsock_`），袜口塞进裤脚里。
 - 上了岁数的人，眉头高低、法令纹、眼睑一起往下，凑起来就是苦相：老了也留一个朝上的嘴角，`frown` 归零。
 
-- **眼透靠画的先后**：脸、眼白、头发按 `render_priority` 画。引擎的深度预画（`rendering/driver/depth_prepass`）会先把头发的深度写好，眼白就记不上号，所以在 `project.godot` 里关了；手机显卡本来就不走那一遍。
+- **眼透别让眼睛去记号**：不透明的东西由近到远画，`render_priority` 在它们之间不管用。头发离镜头近，先画、先写深度，后头的眼白过不了深度，一个号都记不上（第二、三轮就是这么写的，12-24 量出来刘海底下从来没透过）。所以反过来，头发自己记。`project.godot` 里关着深度预画（`rendering/driver/depth_prepass`），别打开。新添一种会挡在头发前面的料子（帽子、手套），着色器里也要写 `stencil_mode write, compare_always, 1;`，不然眼睛会透到它上头。
+- **头发的轮廓光只描边**：远看一束头发只有几个像素，顺过的法线整片都算侧面，逆光一打就是一顶白盔。`hair_card.gdshaderinc` 要这一束自己的面也侧过去才亮（`hair_edge`），亮度封顶 0.62，还带着发色。
 
 - **眉头压低就是凶**：街坊的眉借的是小满的，眉头低。`pen(calm=…)` 抬眉头：66 上下还是凶，70 到 75 平和，过了 95 就成了愁眉。
 - **看见里子的地方别再翻法线**：引擎对背面已经翻过一次，着色器里再翻一次，里子永远背光；抬胳膊时袖子里层顶出来一点，就是一块黑斑（`cloth.gdshader`）。

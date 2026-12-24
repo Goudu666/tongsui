@@ -612,8 +612,12 @@ func _circle() -> Dictionary:
 
 ## 冷：耸着肩，两只手搓着胳膊，两只脚来回倒
 func _stamp() -> Dictionary:
-	var hug := _arm("chest", Vector3(-float(f._spec.hip_half) * 0.80, float(f._spec.torso) * 0.12, float(f._spec.hip_half) * 0.88), Vector3(-0.90, 0.36, -0.15), Vector3(-0.1, 0.0, -1.0), Vector3(1.0, -1.0, 0.25), "palm", "flat")
-	return _of({"drop": 0.012, "hips": Vector3(0.0, 0.05, 0.0), "spine": Vector3(0.05, 0, 0), "chest": Vector3(0.16, -0.08, 0), "neck": Vector3(0.06, -0.06, 0), "head": Vector3(0.0, -0.08, 0.04), "x": 0.0, "z": 0.030, "cl_l": Vector3(0, -0.12, 0.24), "cl_r": Vector3(0, -0.12, 0.24), "arm_l": hug, "arm_r": hug.duplicate(),
+	# 一条胳膊在外头、一条在里头，手指顺着对面的上臂往后包。两只手给同一个位置的话，两条小臂正好对穿，袖子越厚越显
+	var hip: float = f._spec.hip_half
+	var tor: float = f._spec.torso
+	var out := _arm("chest", Vector3(-hip * 0.86, tor * 0.20, hip * 1.02), Vector3(-0.72, 0.30, -0.62), Vector3(-0.55, 0.0, -0.83), Vector3(1.0, -0.6, 0.35), "palm", "drape")
+	var inner := _arm("chest", Vector3(-hip * 0.80, -tor * 0.13, hip * 0.55), Vector3(-0.80, 0.10, -0.60), Vector3(-0.45, 0.0, -0.88), Vector3(1.0, -1.0, 0.15), "palm", "drape")
+	return _of({"drop": 0.012, "hips": Vector3(0.0, 0.05, 0.0), "spine": Vector3(0.05, 0, 0), "chest": Vector3(0.16, -0.08, 0), "neck": Vector3(0.06, -0.06, 0), "head": Vector3(0.0, -0.08, 0.04), "x": 0.0, "z": 0.030, "cl_l": Vector3(0, -0.12, 0.24), "cl_r": Vector3(0, -0.12, 0.24), "arm_l": inner, "arm_r": out,
 		"ft_r": [0.50, 0.0, 0.0, 0.0, 0.10], "ft_l": [0.50, 0.0, 0.0, 0.0, 0.10], "face": {"smile": 0.0, "squint": 0.45, "brow_up": 0.35, "round": 0.4, "open": 0.10, "flush": 0.35}, "look": Vector2(0.10, 0.0)})
 
 

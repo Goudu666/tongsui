@@ -4,6 +4,13 @@ render_mode cull_disabled;
 #include "ink.gdshaderinc"
 #include "backlight.gdshaderinc"
 
+void vertex() {
+	// 顺着视线往里让几毫米（画面上的位置不动，只改远近）：张大嘴时腔从下唇底下戳出来，像嘴角挂着血；腔让得最多，也不压住牙
+	vec4 eye = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
+	eye.xyz += normalize(eye.xyz) * (UV.y > 0.5 ? 0.010 : (UV.x > 0.5 ? 0.007 : 0.005));
+	POSITION = PROJECTION_MATRIX * eye;
+}
+
 void fragment() {
 	// 下牙不画：张嘴大笑时只剩两头的尖，从嘴角戳出来像獠牙。日漫的嘴本来也只画一排上牙
 	if (UV.x < 0.5 && UV.y > 0.25 && UV.y < 0.5) {

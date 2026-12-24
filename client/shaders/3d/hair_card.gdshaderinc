@@ -96,8 +96,9 @@ void fragment() {
 	NORMAL = normalize(mix(NORMAL, normalize(round_n), mix(0.62, 1.0, away)));
 	SPECULAR = 0.0;
 	ROUGHNESS = 1.0;
-	hair_t = normalize(mix(T * sign(dot(T, round_t) + 0.0001), round_t, 0.70));
-	hair_k = vec3((tx.r - 0.5) * mix(0.0, 1.0, fine) + (UV2.x - 0.5) * mix(0.35, 0.08, away), mix(ao, 0.35 + 0.65 * ao, away) * (1.0 - bare), mix(tx.r, 0.5, away));
+	// 贴头皮的底不吃高光：它是平的一片，亮起来像在发际线上箍了一条灰带子
+	hair_t = normalize(round_t + T * dot(T, round_t) * 0.18); // 横着梳的丝和经线垂直，分不出正反：乘夹角，不取正负号，不然耳朵后头齐刷刷断一道
+	hair_k = vec3((tx.r - 0.5) * mix(0.0, 1.0, fine) + (UV2.x - 0.5) * mix(0.14, 0.05, away), mix(ao, 0.35 + 0.65 * ao, away) * (1.0 - bare) * mix(0.25, 1.0, step(0.05, COLOR.b)), mix(tx.r, 0.5, away));
 #ifdef SOFT
 	ALPHA = a * step(a, 0.5) * 1.6;
 #else
@@ -126,14 +127,15 @@ void light() {
 	float wrap = 0.62 * smoothstep(-0.02, 0.10, cutline) + 0.38 * smoothstep(0.44, 0.56, cutline);
 	DIFFUSE_LIGHT += lc * wrap * att;
 	vec3 H = normalize(LIGHT + VIEW);
-	vec3 T1 = normalize(hair_t + NORMAL * (-0.10 + hair_k.x * 0.42));
-	vec3 T2 = normalize(hair_t + NORMAL * (0.16 + hair_k.x * 0.36));
+	vec3 N = normalize(mix(NORMAL, round_n, 0.75)); // 高光那一圈照整颗头走，一束束的鼓只留一成：不然梳到后头去的头发，亮块各亮各的，碎成一格一格
+	vec3 T1 = normalize(hair_t + N * (-0.10 + hair_k.x * 0.42));
+	vec3 T2 = normalize(hair_t + N * (0.16 + hair_k.x * 0.36));
 	float s1 = strand_spec(T1, H, gloss);
 	float s2 = strand_spec(T2, H, gloss * 0.22);
 	// 天使环（angel ring）：高光只有一圈，边是利落的，上下沿顺着每根丝错开，像拿笔点出来的；不要铺一片雾
 	float ring = smoothstep(0.52, 0.60, s1) * mix(1.0, 0.55, hair_far);
 	float under = smoothstep(0.50, 0.62, s2) * (1.0 - ring);
-	float lit = (LIGHT_IS_DIRECTIONAL ? 1.0 : 0.45) * att * smoothstep(0.02, 0.16, cutline) * hair_k.y * hair_k.y;
+	float lit = (LIGHT_IS_DIRECTIONAL ? 1.0 : 0.45) * att * smoothstep(0.02, 0.16, cutline) * hair_k.y * mix(1.0, hair_k.y, 0.4);
 	// 太阳的份额是「主光减影色」，偏黄；高光映的是天，只取它有多亮
 	vec3 sky = mix(vec3(dot(lc, vec3(0.34))), lc, 0.25) * 1.5;
 	SPECULAR_LIGHT += sky * lit * (shine * ring * 0.62 + glow * under * 0.30);

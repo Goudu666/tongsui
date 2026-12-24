@@ -112,6 +112,7 @@ var matchJoin: nkruntime.MatchJoinFunction<LifelineMatch> = function (ctx, logge
     delete state.leftAt[role];
     if (state.pen) delete state.pen[role];
     if (state.walk) { state.walk.pair = null; delete state.walk.ready[role]; }
+    if (state.talkReady) delete state.talkReady[role];
     if (state.autos) delete state.autos[role]; // 新进门的：照着过的从头来，那张没关的卡也不算数了
     // 影子正替他做事的话，停下来把身体还给他
     if (state.record.life) worldReclaim(state.record.life, role);
@@ -641,6 +642,8 @@ function roomHandle(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: 
     if (td.entry) {
       broadcastLog(dispatcher, state, dramaEntries(life, CONTENT, [td.entry]));
     }
+  } else if (op === OP.TALK) {
+    talkHear(dispatcher, state, role, body, sender);
   } else if (op === OP.ASIDE) {
     roomAside(dispatcher, state, role, body, sender);
   } else if (op === OP.DUO) {
@@ -832,6 +835,7 @@ var lifelineLoop: nkruntime.MatchLoopFunction<LifelineMatch> = function (ctx, lo
       var peek = tellBefore(state); // 只剩一条路的关口不摆卡，当场就结
       var t = worldAdvance(life, CONTENT, (w.event ? 1 : roomSpeed(state, life)) / TICK_RATE, steering(state), roomUnhurried(state));
       tellCatch(state, t.entries, peek);
+      if (t.started) talkBegin(state, t.started);
       if (t.started && !tellCard(dispatcher, state, t.started)) send(dispatcher, OP.EVENT, { event: eventView(life, t.started), locks: lifeMilestoneLocks(life, CONTENT), pulls: lifeMilestonePulls(life, CONTENT), costs: lifeMilestoneCosts(life, CONTENT), hooks: promiseWarns(life, CONTENT), drama: dramaBefore(life, CONTENT, t.started) || undefined });
       if (t.duo) roomDuo(dispatcher, state, t.duo);
       if (t.beats) for (var tb = 0; tb < t.beats.length; tb++) sendSince(dispatcher, state, TANDEM_SINCE_PROTOCOL, OP.TANDEM, t.beats[tb]);
@@ -845,6 +849,7 @@ var lifelineLoop: nkruntime.MatchLoopFunction<LifelineMatch> = function (ctx, lo
   }
 
   sealedPush(dispatcher, state);
+  talkTell(dispatcher, state);
 
   if (tick - state.lastSaveTick >= SAVE_EVERY_SECONDS * TICK_RATE) save(nk, logger, state, tick);
 

@@ -225,7 +225,8 @@ function simulate(seed, cfg) {
     if (w.event) {
       const ev = eventOf.get(w.event.eventId);
       const pe = w.event;
-      if (pe.kind === "mirror" && R() < cfg.agree) {
+      if (ev.talk && pe.kind === "mirror") G("talkDice")(s, C); // 商量着来、一人半句、猜拳（server/src/talk.ts）：一步到位
+      else if (pe.kind === "mirror" && R() < cfg.agree) {
         const o = botChoose(s, "qing", ev, cfg.style, R);
         worldChoose(s, C, "qing", o, false);
         worldChoose(s, C, "mei", o, false);

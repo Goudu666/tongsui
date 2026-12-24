@@ -290,6 +290,10 @@ class Seal extends Control:
 	var ink: Color
 	var big: bool
 	var t := 0.0
+	var off := 0.0:       ## 同一项上不止一枚（商量着来，duet/talk_ui.gd）：往左让开这么多
+		set(v):
+			off = v
+			queue_redraw()
 
 	func _init(w: String, c: Color, b: bool) -> void:
 		word = w
@@ -297,6 +301,11 @@ class Seal extends Control:
 		big = b
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	## 有多宽（票矮的时候字小一号）
+	func wide() -> float:
+		var fs := (30 if big else 24) if size.y < 90.0 else (34 if big else 28)
+		return P.display().get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 28.0
 
 	func _process(delta: float) -> void:
 		t += delta
@@ -313,7 +322,7 @@ class Seal extends Control:
 		var grow := lerpf(1.9, 1.0, 1.0 - pow(1.0 - k, 3.0))
 		var box := Vector2(w + 28.0, fs + 20.0)
 		# 盖在右上角，压着边：不挡选项的字
-		draw_set_transform(Vector2(size.x - box.x * 0.5 - 10.0, -4.0 if small else 6.0), -0.07, Vector2.ONE * grow)
+		draw_set_transform(Vector2(size.x - box.x * 0.5 - 10.0 - off, -4.0 if small else 6.0), -0.07, Vector2.ONE * grow)
 		var r := Rect2(-box * 0.5, box)
 		draw_rect(r, Color(P.PAPER_HI, 0.96 * k))
 		draw_rect(r, Color(ink, k), false, 4.0)

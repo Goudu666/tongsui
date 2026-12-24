@@ -429,6 +429,36 @@ function playLife(seed) {
   assert.equal(life0.phase, "life", "两个人都定了应该开始过日子");
   for (const r of ["qing", "mei"]) rep.families[r] = life0.persons[r].familyId + "/" + life0.persons[r].talentId;
 
+  /**
+   * 商量着来的一下（server/src/talk.ts）。两个人坐在一块儿：读完卡指一项，说不拢的说两句，一半让、一半猜拳；半句话念给 TA 听，九成对得上。
+   * 每一步的工夫是估的：开口商量三到六秒，攥个拳头一到两秒半
+   */
+  function talkBot(s, pe, P, msgs, beat) {
+    const t = pe.talk, r = P.role, you = r === "qing" ? "mei" : "qing", ev = evOf(pe.eventId), f = t.fist;
+    const say = (body) => { msgs.push(R.msg(P.presence, OP.TALK, body)); };
+    beat.talk = t.kind;
+    if (f) { beat.play = true; beat.rounds = f.round; }
+    const step = f ? "f" + f.phase + f.round : (t.point[you] || "") + ">" + (t.point[r] || "");
+    if (!P.talk || P.talk.step !== step) {
+      const first = P.talk && P.talk.step === "" ? P.talk.wait : 0;
+      P.talk = { step, wait: first + Math.round((f ? 1 + rand() * 1.5 : t.kind === "half" ? 3 + rand() * 3 : first ? 0 : 3 + rand() * 3) * TICK) };
+    }
+    P.card = 2 * TICK;
+    if (P.talk.wait-- > 0) return;
+    P.talk.wait = 5 * TICK;
+    if (f) {
+      if (f.phase === "hold" && !f.hands[r]) say({ hold: pick(["rock", "cut", "wrap"]), sly: rand() < 0.15 });
+      else if (f.phase === "sly" && f.sly === r) say({ hold: ["rock", "cut", "wrap"].find((h) => G("fistBeats")(h, f.hands[you]) > 0) });
+      else if (f.phase === "sly" && rand() < 0.5) say({ cry: true });
+      return;
+    }
+    if (t.kind === "half") { if (!t.point[r]) say({ point: rand() < 0.95 ? ev.ways[t.way].key : pick(ev.options).id }); return; }
+    if (!t.point[r]) {
+      const ok = ev.options.filter((o) => G("talkMay")(s, ev, o.id));
+      say({ point: t.point[you] && rand() < 0.4 ? t.point[you] : pick(ok).id });
+    } else if (t.point[you] && t.point[you] !== t.point[r]) say(rand() < 0.5 ? { give: true } : { fist: true });
+  }
+
   let lastTurn = -1, dayStart = 0, daySlots = [], lastSlot = -1, slotStart = 0, lastEventAt = 0;
   let curEvent = null, eventSince = 0, dayStory = [], prevEnergy = 0;
   let lastSegs = {}; // 这一天各自做过的事（world.ts 的 segs，翻日子就清）
@@ -486,6 +516,8 @@ function playLife(seed) {
     }
 
     const msgs = [];
+    // 商量着来（server/src/talk.ts）：认得的安装包进门先说一声
+    if (OP.TALK) for (const P of Object.values(players)) { if (!P.online) P.talks = false; else if (!P.talks) { P.talks = true; msgs.push(R.msg(P.presence, OP.TALK, { ready: true })); } }
     // 放榜了：结果压着，各自去说（server/src/tell.ts）
     if (s.tell) {
       const x = s.tell, now = G("tellNow")(x);
@@ -530,7 +562,8 @@ function playLife(seed) {
         for (const r of pe.roles) players[r].wait = Math.round((pe.kind === "milestone" ? THINK.milestone : THINK.event + len * THINK.perChar) * TICK);
         // 两个人动手的（一二三、双人戏）：机器人不会画也不会数，照真人演一场的工夫等着，再把手交给服务器
         if (ev.duo) for (const r of pe.roles) players[r].wait += THINK.duo * TICK;
-        rep.beats[rep.beats.length - 1].play = !!(ev.duo || ev.tandem);
+        rep.beats[rep.beats.length - 1].play = !!(ev.duo || ev.tandem || ev.talk === "fist");
+        if (pe.talk) for (const r of pe.roles) players[r].talk = { step: "", wait: players[r].wait };
         // 插一手（server/src/aside.ts）：没轮到的那个人读得和本人一样快，多半想得出一句；比本人慢了就没说上。认真的人八成开口，随便的四成
         const by = G("asideWho")(s, C, pe);
         aside = by && players[by].online && rand() < (PERSONA === "careful" ? 0.8 : 0.4) ? { by, wait: Math.round((THINK.event / 2 + len * THINK.perChar + rand() * 4) * TICK) } : null;
@@ -545,9 +578,10 @@ function playLife(seed) {
         }
         aside = null;
       }
+      if (pe.talk) for (const r of pe.roles) if (players[r].online) talkBot(s, pe, players[r], msgs, rep.beats[rep.beats.length - 1]);
       for (const r of pe.roles) {
         const P = players[r];
-        if (!P.online || pe.choices[r]) continue;
+        if (!P.online || pe.choices[r] || pe.talk) continue;
         if (P.wait > 0) { P.wait--; continue; }
         const ev = evOf(pe.eventId);
         const locks = (G("lifeMilestoneLocks")(s, C) || {})[r] || {};

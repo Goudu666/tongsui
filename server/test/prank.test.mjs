@@ -162,7 +162,7 @@ const back = (name, ...a) => G(name)(...a);
   assert.deepEqual(J(G("nickKeep")(s)), { mei: "👾门牙", qing: "三分钟" });
   assert.deepEqual(J(s), JSON.parse(JSON.stringify(J(s))));
 }
-// 先不起的，这一岁不再问，二十六岁再问；顶回来也不换了的，就没有
+// 先不起的，这一岁不再问，十二岁、十八岁、二十六岁各再问一回；顶回来也不换了的，就没有。起了的，那两回不打扰
 {
   const s = toAge(life(), 7);
   G("nickGive")(s, C, "qing", null);
@@ -171,8 +171,18 @@ const back = (name, ...a) => G(name)(...a);
   G("nickAnswer")(s, "qing", false);
   G("nickGive")(s, C, "mei", null);
   assert.equal(G("nickName")(s, "qing"), "");
+  const asks = () => ROLES.map((r) => G("nickAsk")(s, C, r));
+  assert.deepEqual(asks(), [null, null]);
+  toAge(s, N.late[0]);
+  assert.deepEqual(asks(), ["new", "new"]);
+  G("nickGive")(s, C, "qing", "糖罐儿");
+  G("nickAnswer")(s, "mei", true);
+  G("nickGive")(s, C, "mei", null);
+  assert.deepEqual(asks(), [null, null]);
+  toAge(s, N.late[1]);
+  assert.deepEqual(asks(), [null, "new"]);
   toAge(s, N.ages[1]);
-  assert.deepEqual(ROLES.map((r) => G("nickAsk")(s, C, r)), ["new", "new"]);
+  assert.deepEqual(asks(), ["still", "new"]);
 }
 
 // ---------- 房间：背着纸的那个人，发给 TA 的每个字节里都找不着 ----------

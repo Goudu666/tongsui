@@ -2304,7 +2304,7 @@ const prank = { back: prankRaw.back ?? {}, nick: prankRaw.nick ?? {} };
 {
   const B = prank.back, N = prank.nick, len = (t) => [...String(t ?? "")].length;
   checkKeys("prank.yaml.back", B, ["from", "gap", "reach", "points", "mood", "pal", "places", "gone", "lost", "folks", "draws"]);
-  checkKeys("prank.yaml.nick", N, ["ages", "max", "grown", "kid", "adult"]);
+  checkKeys("prank.yaml.nick", N, ["ages", "late", "max", "grown", "kid", "adult"]);
   for (const [k, lo, hi] of [["from", 4, 12], ["gap", 1, 20], ["reach", 80, 320], ["points", 100, 700], ["mood", 0, 10]]) if (!(isNum(B[k]) && B[k] >= lo && B[k] <= hi)) errors.push(`prank.yaml.back.${k}: ${lo} ~ ${hi}`);
   if (!(B.pal && isNum(B.pal.gap) && isNum(B.pal.chance))) errors.push("prank.yaml.back.pal: { gap, chance }");
   // 一句话里 {w} {g} 各按两个字算
@@ -2339,6 +2339,7 @@ const prank = { back: prankRaw.back ?? {}, nick: prankRaw.nick ?? {} };
   });
   for (let a = B.from; a < 100; a++) if (B.draws.filter((d) => a >= d.from && a < d.until).length < 3) { errors.push(`prank.yaml.back.draws: ${a} 岁不到三样`); break; }
   if (!N.ages?.length || !N.ages.every((a, i) => Number.isInteger(a) && a > (N.ages[i - 1] ?? 3))) errors.push("prank.yaml.nick.ages: 整数，一个比一个大");
+  if (!Array.isArray(N.late) || !N.late.every((a, i) => Number.isInteger(a) && a > (N.late[i - 1] ?? N.ages?.[0]) && !N.ages?.includes(a))) errors.push("prank.yaml.nick.late: 整数，一个比一个大，比 ages 头一个大，也别和 ages 重");
   if (!(Number.isInteger(N.max) && N.max >= 2 && N.max <= 5)) errors.push("prank.yaml.nick.max: 2 ~ 5");
   for (const k of ["kid", "adult"]) if (N[k]?.length !== 6 || new Set(N[k]).size !== 6 || N[k].some((t) => len(t) < 1 || len(t) > N.max)) errors.push(`prank.yaml.nick.${k}: 六个不一样的，每个最多 ${N.max} 字`);
 }

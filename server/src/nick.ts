@@ -6,7 +6,7 @@
 // 记在 LifeState.nick，键是被叫的那个人。可选字段，旧存档没有就是没起过，不升存档版本。整条换掉，不就地改。
 // 只有本人起得了（OP.NICK）：没起的人生一步不差，不吃 s.rng，不动属性、亲近。
 
-interface NickContent { ages: number[]; max: number; grown: number; kid: string[]; adult: string[] }
+interface NickContent { ages: number[]; late: number[]; max: number; grown: number; kid: string[]; adult: string[] }
 
 interface NickName {
   /** 叫什么。空的是还没起（只有 skip） */
@@ -19,7 +19,7 @@ interface NickName {
   vetoed?: boolean;
   /** 从前叫过的，换掉了 */
   was?: string[];
-  /** 问到第几回了（ages 里的岁数）：起了、说了「还这么叫」、说了「先不起」都算问过 */
+  /** 问到第几回了（ages、late 里的岁数）：起了、说了「还这么叫」、说了「先不起」都算问过 */
   asked: number;
 }
 
@@ -53,18 +53,19 @@ function nickPut(s: LifeState, who: Role, x: NickName): void {
   s.nick = next;
 }
 
-/** 到今天该问到哪一回了（ages 里不超过今天的最大那个）；还不到、不认识、有人不在了、正吵翻着是 0 */
-function nickDue(s: LifeState, c: Content): number {
+/** 到今天该问到哪一回了（ages 里不超过今天的最大那个；bare 是还没起的，late 也算）；还不到、不认识、有人不在了、正吵翻着是 0 */
+function nickDue(s: LifeState, c: Content, bare?: boolean): number {
   if (!c.prank || s.phase !== "life" || !s.persons) return 0;
   var q = s.persons.qing, m = s.persons.mei, age = lifeAgeAt(s.turn), due = 0;
   if (!q.alive || !m.alive || !lifeHasFlag(q, "p_known") || knockShut(s)) return 0;
-  for (var i = 0; i < c.prank.nick.ages.length; i++) if (age >= c.prank.nick.ages[i]) due = c.prank.nick.ages[i];
+  var ages = bare ? c.prank.nick.ages.concat(c.prank.nick.late) : c.prank.nick.ages;
+  for (var i = 0; i < ages.length; i++) if (age >= ages[i] && ages[i] > due) due = ages[i];
   return due;
 }
 
 /** 这会儿该这个人说什么 */
 function nickAsk(s: LifeState, c: Content, giver: Role): NickView["ask"] {
-  var due = nickDue(s, c), x = nickOf(s, lifeOther(giver));
+  var x = nickOf(s, lifeOther(giver)), due = nickDue(s, c, !x || !x.n);
   if (!due) return null;
   if (!x) return "new";
   if (x.st === "no") return "redo";
@@ -74,7 +75,7 @@ function nickAsk(s: LifeState, c: Content, giver: Role): NickView["ask"] {
 
 /** 起一个（或者换一个）。n 是 null：先不起 / 还这么叫 */
 function nickGive(s: LifeState, c: Content, giver: Role, raw: unknown): { error?: string; entry?: LogEntry } {
-  var ask = nickAsk(s, c, giver), who = lifeOther(giver), x = nickOf(s, who), due = nickDue(s, c);
+  var ask = nickAsk(s, c, giver), who = lifeOther(giver), x = nickOf(s, who), due = nickDue(s, c, !x || !x.n);
   if (!ask) return { error: "这会儿不用起" };
   if (raw === null) {
     if (ask === "redo") { // 顶回来了，也不换了：有从前叫惯的就还叫那个，没有就算了

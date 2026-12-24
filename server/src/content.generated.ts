@@ -121210,7 +121210,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "1aaaa643b1b2",
+ "version": "4e642e13d872",
  "drama": {
   "recall": {
    "letter": {
@@ -171907,6 +171907,10 @@ var CONTENT: Content = {
    "ages": [
     6,
     26
+   ],
+   "late": [
+    12,
+    18
    ],
    "max": 4,
    "grown": 18,

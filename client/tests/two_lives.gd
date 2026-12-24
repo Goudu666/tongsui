@@ -522,8 +522,9 @@ func _do_card(btns: Array) -> void:
 		return
 	# 起外号：先挑一个现成的，再按「就叫这个」
 	var nicks: Node = m.modal_body.get_node_or_null("Nicks")
-	if nicks != null and str(m.modal_body.get_node("NickEdit").text) == "":
-		_press(nicks.get_child(rng.randi_range(0, nicks.get_child_count() - 1)), "nick")
+	if nicks != null:
+		var picked := str(m.modal_body.get_node("NickEdit").text) != ""
+		_press(btns.filter(func(x: Button) -> bool: return x.text == "就叫这个")[0] if picked else nicks.get_child(rng.randi_range(0, nicks.get_child_count() - 1)), "nick")
 		return
 	var b: Button = btns[rng.randi_range(0, btns.size() - 1)]
 	_press(b)

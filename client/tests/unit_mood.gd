@@ -58,6 +58,13 @@ func _initialize() -> void:
 	check(Look.pool_for(1100.0, 0.0, true) > Look.pool_for(1300.0, 1.0, true), "夜里该收得最少")
 	check(Look.pool_for(600.0, 0.0, false) < Look.pool_for(600.0, 0.0, true) * 0.5, "屋外不该收得和屋里一样重")
 
+	# 夜里两边勾边：另一道从对面来、颜色两样；白天的街上没有，游戏厅白天也有
+	var first: Array = Look.rim(Vector3(0.6, -0.4, -0.6), Color.WHITE, 1300.0, 1.0, 0.0, 0.0)
+	var second: Array = Look.rim_b(first[0], 1.0, 0.0)
+	check(signf(second[0].x) == -signf(first[0].x) and second[0].z > 0.0, "第二道光该从身后另一边来")
+	check(first[1].b > first[1].r and second[1].r > second[1].b, "夜里两道光该一冷一暖")
+	check(Look.rim_b(first[0], 0.0, 0.0)[2] == 0.0 and Look.rim_b(first[0], 0.0, 1.0)[2] > 1.0, "白天的街上不该有第二道光，游戏厅该有")
+
 	# 副歌：踩着头一拍起，段落里是满的，出去一小节落回去；没有副歌的歌不动
 	var song := {"bpm": 120.0, "beats": 4, "seconds": 40.0, "sections": [{"name": "verse", "bar": 0}, {"name": "chorus", "bar": 8}, {"name": "outro", "bar": 16}]}
 	for at: Array in [[8.0, 0.0], [16.0, 0.0], [17.1, 1.0], [31.0, 1.0], [34.1, 0.0]]:

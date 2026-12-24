@@ -138,6 +138,10 @@ func on_event_started(data: Dictionary) -> void:
 	if TandemUI.handles(pe, ev):
 		m.tandem.show(pe, ev)
 		return
+	# 商量着来、一人半句、猜拳定：两边都开着口，有自己的一张卡
+	if m.talk.handles(pe):
+		m.talk.show(pe, ev)
+		return
 	# 双人戏：满屏的一场，演完了再说选什么
 	if DuoUI.handles(pe):
 		var stage_pe := pe.duplicate()
@@ -748,6 +752,9 @@ func show_mirror_result(e: Dictionary) -> void:
 		return
 	if e.get("duo") is Dictionary and not e.duo.has("line"):
 		m.duo.finish(e, m.duo.show_result.bind(e))
+		return
+	if e.get("talk") is Dictionary:
+		m.talk.show_result(e)
 		return
 	m.duet.show_result(e)
 

@@ -19,7 +19,8 @@ const FAR := {"cloth": 0.0100, "hair": 0.0120, "": 0.0045}
 ## 日漫脸不写的形态键（muscles3d.gd 的 _write_flat）
 const IDLE_KEYS := ["mouthLowerDownLeft", "mouthLowerDownRight", "mouthStretchLeft", "mouthStretchRight", "mouthUpperUpLeft", "mouthUpperUpRight"]
 const STILL := 0.00005      ## 一个形态键最多只挪这么多（米），在这张网格上就当它不动
-const GRID := 1.0 / 32768.0 ## 点的位置收到这么细的格子上（0.03 毫米），看不出来，压得下去
+const GRID := 1.0 / 32768.0 ## 点的位置收到这么细的格子上（0.03 毫米），看不出来，压得下去。皮不能再粗：_hide.json 照这一格认点
+const WIDE_GRID := 1.0 / 8192.0 ## 衣服、头发点最多，收到 0.12 毫米
 
 
 static func pack(mesh: ArrayMesh, name: String, folk := false) -> Dictionary:
@@ -27,7 +28,8 @@ static func pack(mesh: ArrayMesh, name: String, folk := false) -> Dictionary:
 	var arrays := mesh.surface_get_arrays(0)
 	if kind != "hair":
 		arrays[Mesh.ARRAY_TANGENT] = null
-	arrays[Mesh.ARRAY_VERTEX] = _snap(arrays[Mesh.ARRAY_VERTEX])
+	var grid := WIDE_GRID if kind in ["cloth", "hair"] else GRID
+	arrays[Mesh.ARRAY_VERTEX] = _snap(arrays[Mesh.ARRAY_VERTEX], grid)
 	for k in [Mesh.ARRAY_TEX_UV, Mesh.ARRAY_TEX_UV2]:
 		var uv: PackedVector2Array = arrays[k]
 		for i in uv.size():
@@ -48,7 +50,7 @@ static func pack(mesh: ArrayMesh, name: String, folk := false) -> Dictionary:
 		for k in b.size():
 			if k != Mesh.ARRAY_VERTEX and k != Mesh.ARRAY_NORMAL:
 				b[k] = null
-		b[Mesh.ARRAY_VERTEX] = _snap(b[Mesh.ARRAY_VERTEX])
+		b[Mesh.ARRAY_VERTEX] = _snap(b[Mesh.ARRAY_VERTEX], grid)
 		keys.append(key)
 		reach.append(far)
 		blends.append(b)
@@ -61,21 +63,21 @@ static func pack(mesh: ArrayMesh, name: String, folk := false) -> Dictionary:
 		if d <= from:
 			start = maxf(start, d)
 	if start > 0.0 and folk:                 # 街坊不近看，只留台上那份
-		out.far = Pack.squeeze(_thin(arrays, blends, keys, lods, start, wide))
+		out.far = Pack.squeeze(_thin(arrays, blends, keys, lods, start, wide), kind == "hair")
 	elif start > 0.0 and kind != "hair":     # 头发不蒙皮，没用到的点本来就不算；主角的只存一份
 		_far_first(arrays, blends, lods, start)
 		out.far = Pack.squeeze(_thin(arrays, blends, keys, lods, start, wide))
 		out.near = Pack.squeeze_rest(_mesh(arrays, blends, keys, lods, wide), out.far, start)
 	else:
-		out.near = Pack.squeeze(_mesh(arrays, blends, keys, lods, wide))
+		out.near = Pack.squeeze(_mesh(arrays, blends, keys, lods, wide), kind == "hair")
 	if kind == "cloth" and Hem.is_skirt(mesh):
 		out.skirt = Hem.skirt_length(mesh)
 	return out
 
 
-static func _snap(v: PackedVector3Array) -> PackedVector3Array:
+static func _snap(v: PackedVector3Array, grid: float) -> PackedVector3Array:
 	for i in v.size():
-		v[i] = v[i].snapped(Vector3.ONE * GRID)
+		v[i] = v[i].snapped(Vector3.ONE * grid)
 	return v
 
 

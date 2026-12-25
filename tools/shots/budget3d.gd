@@ -88,6 +88,11 @@ func _run() -> void:
 			var a := Time.get_ticks_usec()
 			await RenderingServer.frame_pre_draw
 			script_ms += (Time.get_ticks_usec() - a) / 1000.0
+		for f: Node3D in st.folk_figs.values():
+			if Stage3D.phone() and f._worn.has("cloth") and not f._packs.has("cloth"):
+				print("✗ 街坊的模型是旧脚本导的，蒙皮点会多数两万：跑 tools/ci/import_cache.sh check，再重新导入")
+				over = true
+				break
 		var info := RenderingServer.get_rendering_info
 		var now := {
 			"tris": info.call(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), "draws": info.call(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),

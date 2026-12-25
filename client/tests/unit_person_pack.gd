@@ -59,8 +59,11 @@ func _round_trip() -> int:
 ## 手机上街坊只摊开前头一截点（Pack.open 的 from）：画出来的三角得和整份里那一级一个不差，点得真少了
 func _lean(who: String, key: String, pack: Dictionary) -> int:
 	var from: float = Figure.LEAN.get(key, 0.0)
-	if from <= 0.0 or not pack.has("steps"):     # 冬天、夏天多露的那几块皮本来就没有更粗的一级
+	if from <= 0.0 or key == "bare":     # 冬天、夏天多露的那几块皮本来就没有更粗的一级
 		return 0
+	if not pack.has("steps"):
+		printerr("✗ %s 的 %s 是旧脚本导的，手机上街坊的点一个也没省：跑 tools/ci/import_cache.sh check，再重新导入" % [who, key])
+		return 1
 	var all := Pack.open(pack)
 	var thin := Pack.open(pack, "far", from)
 	var s: Dictionary = (all.get("_surfaces") as Array)[0]

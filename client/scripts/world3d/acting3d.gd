@@ -115,12 +115,13 @@ func _idle(p: Dictionary, t: float, dir: int) -> void:
 ## yaw 朝镜头转开几度（平常 28；别小于 18，再小转身就凑不够倒脚的角度，两只脚会在地上滑，见 motion3d.gd 的 _step_turn）；hips、spine、chest、neck、head 往哪边弯；sink 膝盖常弯着几分（腿长的几分之几）；z 重心前后；apart 两脚站多开（站法里写的几倍）。
 ## 改之前先看 docs/MOTION.md「涂黑了也认得出」：十个人要一起算，单改一个常常撞上另一个
 const FORM := {
-	"qing_childhood": {"yaw": 28.0, "apart": 1.4},          # 叉着腿站，小孩的神气
+	"qing_childhood": {"yaw": 18.0, "hips": Vector3(0, 0, -0.10), "spine": Vector3(0, 0, 0.12), "chest": Vector3(0, 0, 0.06), "x": -0.016, "z": 0.010, "apart": 1.4},          # 叉着腿站，小孩的神气
 	"mei_childhood": {"yaw": 28.0, "hips": Vector3(0, 0, -0.10), "spine": Vector3(0, 0, 0.12), "chest": Vector3(0, 0, 0.06), "x": -0.022},          # 身子往一边歪着，站不直
-	"qing_teen": {"yaw": 28.0, "hips": Vector3(0, 0, -0.10), "spine": Vector3(0, 0, 0.12), "chest": Vector3(0, 0, 0.06), "x": -0.012, "z": -0.008},          # 重心靠在镜头这边的腿上，上身懒懒地歪过去
+	"qing_teen": {"yaw": 48.0, "hips": Vector3(0, 0, -0.10), "spine": Vector3(0, 0, 0.12), "chest": Vector3(0, 0, 0.06), "x": -0.012, "z": -0.008, "apart": 1.6},          # 侧着身叉开脚，重心靠在镜头这边的腿上，上身懒懒地歪过去
 	"mei_teen": {"yaw": 50.0, "hips": Vector3(0, 0, 0.12), "spine": Vector3(0, 0, -0.14), "chest": Vector3(0, 0, -0.08), "head": Vector3(0, 0, 0.10), "x": 0.026},          # 侧着身站，胯往后头那条腿上一送
 	"qing_young": {"yaw": 18.0, "hips": Vector3(0, 0, 0.14), "spine": Vector3(0, 0, -0.17), "chest": Vector3(0, 0, -0.09), "head": Vector3(0, 0, 0.09), "x": 0.027, "z": -0.015},        # 正对着人，歪着胯，肩膀往回找
-	"qing_middle": {"yaw": 18.0, "hips": Vector3(0.04, 0, 0.07), "spine": Vector3(0.05, 0, -0.08), "chest": Vector3(0.10, 0, -0.05), "head": Vector3(-0.10, 0, 0.06), "x": 0.014, "sink": 0.030, "z": -0.010, "apart": 1.5},   # 坐了半辈子办公桌：肩往前扣，脖子往前伸
+	"mei_young": {"yaw": 22.0, "apart": 1.6},          # 正对着人，站得大大方方
+	"qing_middle": {"yaw": 18.0, "hips": Vector3(0.04, 0, 0.11), "spine": Vector3(0.05, 0, -0.13), "chest": Vector3(0.10, 0, -0.075), "head": Vector3(-0.10, 0, 0.07), "x": 0.022, "sink": 0.030, "z": -0.010, "apart": 1.6},   # 坐了半辈子办公桌：肩往前扣，脖子往前伸
 	"mei_middle": {"yaw": 46.0, "hips": Vector3(-0.05, 0, 0), "spine": Vector3(-0.08, 0, 0), "chest": Vector3(-0.10, 0, 0), "neck": Vector3(0.04, 0, 0), "head": Vector3(0.09, 0, 0), "z": 0.013},   # 侧着身，腰背是直的
 	"qing_old": {"yaw": 48.0, "hips": Vector3(0.05, 0, 0), "spine": Vector3(0.10, 0, 0), "chest": Vector3(0.18, 0, 0), "neck": Vector3(0.02, 0, 0), "head": Vector3(-0.18, 0, 0), "sink": 0.028, "z": -0.012},   # 驼了，膝盖伸不直，脸抬着看人
 	"mei_old": {"yaw": 18.0, "hips": Vector3(-0.04, 0, 0), "spine": Vector3(-0.06, 0, 0), "chest": Vector3(-0.07, 0, 0), "neck": Vector3(0.04, 0, 0), "head": Vector3(0.03, 0, 0), "z": 0.008, "apart": 1.5},   # 一辈子腰板挺着，正对着人

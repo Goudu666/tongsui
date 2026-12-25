@@ -112,7 +112,7 @@
   where: lane_barber
   when: [ 480, 1080 ]
   hint: 理发馆的推子又响了。
-  weight: 9
+  weight: 30
   requires: { flags: [ p_apart ] }
   title: 一把椅子
   text: "理发馆就剩一把椅子了。剃头师傅也老了，手有点抖。"

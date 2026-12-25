@@ -88,7 +88,7 @@
   where: bus_front
   when: [ 480, 1080 ]
   hint: 8 路车慢慢靠了站。
-  weight: 10
+  weight: 24
   requires: { minAge: 65, flags: [ p_apart ] }
   title: 滴，老年卡
   text: "机器报了两声「老年卡」。一车的人，站起来四五个。"

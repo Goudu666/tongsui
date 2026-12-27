@@ -1582,9 +1582,9 @@ const folk = load("folk.yaml") ?? {};
   const at = "folk.yaml", F = folk, num = (x, lo, hi) => typeof x === "number" && x >= lo && x <= hi;
   const text = (w, t, max) => { if (typeof t !== "string" || !t.trim() || [...t].length > max) errors.push(`${w}: 1 ~ ${max} 个字（${t}）`); else if (/她|(?<!吉)他/.test(t)) errors.push(`${w}: 不写他 / 她，直接写名字（${t}）`); };
   const ages = (w, a) => { if (!(Array.isArray(a) && a.length === 2 && a[0] >= 3 && a[1] >= a[0])) errors.push(`${w}: [几岁起, 到几岁]`); };
-  checkKeys(at, F, ["at", "names", "keep", "year", "dawn", "call", "round", "cap", "lose", "coach", "cold", "beats", "spats", "peace", "folks"]);
+  checkKeys(at, F, ["at", "names", "keep", "year", "dawn", "call", "round", "cap", "lose", "mark", "coach", "cold", "beats", "spats", "peace", "folks"]);
   if (!(F.at?.length === 5 && F.names?.length === 5 && F.at[0] === 0 && F.at.every((x, i) => !i || x > F.at[i - 1]) && F.at[4] <= 100)) errors.push(`${at}: at、names 各五层，at 一层比一层高`);
-  for (const [k, lo, hi] of [["keep", 1, 4], ["year", 0, 20], ["dawn", 0, 10], ["call", 0, 5], ["round", 0, 5], ["cap", 0, 60], ["lose", 0, 5], ["coach", 1, 1.3], ["cold", 1, 10]]) if (!num(F[k], lo, hi)) errors.push(`${at}.${k}: ${lo} ~ ${hi}`);
+  for (const [k, lo, hi] of [["keep", 1, 4], ["year", 0, 20], ["dawn", 0, 10], ["call", 0, 5], ["round", 0, 5], ["cap", 0, 60], ["lose", 0, 5], ["mark", 0, 15], ["coach", 1, 1.3], ["cold", 1, 10]]) if (!num(F[k], lo, hi)) errors.push(`${at}.${k}: ${lo} ~ ${hi}`);
   const byId = new Map((F.folks ?? []).map((f) => [f.id, f]));
   const marks = new Map((F.folks ?? []).map((f) => [f.id, new Set([...(f.turns ?? []).flatMap((t) => t.set ?? []), "away"])]));
   const known = (w, who, list) => { for (const m of list ?? []) if (!marks.get(who)?.has(m)) errors.push(`${w}: ${who} 身上不会有记号 "${m}"`); };
@@ -1605,13 +1605,16 @@ const folk = load("folk.yaml") ?? {};
   };
   for (const f of F.folks ?? []) {
     const w = `${at}#${f.id}`;
-    checkKeys(w, f, ["id", "name", "kin", "old", "sex", "born", "since", "npc", "temper", "want", "meets", "top", "fond", "lines", "gives", "mems", "turns", "calls", "days", "says", "asks"]);
+    checkKeys(w, f, ["id", "name", "kin", "old", "sex", "born", "since", "npc", "temper", "want", "meets", "top", "fond", "lines", "gives", "mems", "bye", "turns", "calls", "days", "says", "asks"]);
     if (!/^[a-z]+$/.test(f.id ?? "")) errors.push(`${w}: id 只用小写字母（标记 fk_<id>_… 靠它拆）`);
     for (const [k, max] of [["name", 4], ["kin", 10], ["want", 12], ["meets", 40]]) text(`${w}.${k}`, f[k], max);
     if (!["m", "f"].includes(f.sex) || !num(f.born, -60, 70) || !num(f.since, 3, 60)) errors.push(`${w}: sex m / f，born 大几岁，since 几岁认得`);
     if (f.temper?.length !== 3) errors.push(`${w}.temper: 三个词`);
     for (const x of f.fond ?? []) if (!pursuits.list.some((k) => k.id === x)) errors.push(`${w}.fond: 没有这样爱好 "${x}"`);
     for (const [k, t] of Object.entries(f.mems ?? {})) { text(`${w}.mems.${k}`, t, 16); produced.add(`fk_${f.id}_${k}`); if (!/^[a-z]+$/.test(k)) errors.push(`${w}.mems.${k}: 只用小写字母`); }
+    checkKeys(`${w}.bye`, f.bye ?? {}, ["near", "far", "gone"]);
+    const last = Math.min(...(f.turns ?? []).filter((t) => t.end).map((t) => t.age[1]), 200); // 最晚几岁走：六十五以前一定走的，来送不了
+    for (const k of [...(last > 65 ? ["near", "far"] : []), ...((f.turns ?? []).some((t) => t.end) ? ["gone"] : [])]) text(`${w}.bye.${k}`, f.bye?.[k], 22);
     for (const lv of [2, 3, 4]) {
       const g = f.gives?.[lv];
       produced.add(`fk_${f.id}_${lv}`);

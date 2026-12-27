@@ -477,7 +477,7 @@ var FREE_QUIET = [240, 120];
 function freeVisit(s: LifeState, c: Content, busy: Role[]): void {
   var f = s.free!, age = lifeAgeAt(s.turn), P = c.pursuits!;
   f.nextVisit = FREE_QUIET[0] + freeRand(s) * FREE_QUIET[1];
-  var doing = busy.filter(function (r) { return f.who[r]!.st === "do"; });
+  var doing = busy.filter(function (r) { return !!f.who[r] && f.who[r]!.st === "do"; }); // 这一跳里刚停了手的（受伤、做不了了）不算
   if (!doing.length) { f.nextVisit = 60; return; }
   // 一半是口子那边的（街坊楼下喊一声、家里的灯坏了）：只跟一个人说
   var who = doing[Math.floor(freeRand(s) * doing.length)], theirs = lifeParts().reduce(function (out: { text: string; mood?: number; spark?: boolean }[], p) { return out.concat(p.visits ? p.visits(s, c, who) : []); }, [])

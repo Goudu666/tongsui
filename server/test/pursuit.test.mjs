@@ -321,6 +321,17 @@ const anyone = P.list.find((k) => k.ages[0] <= 8 && first(k.id).anywhere && Obje
   assert.equal(G("freePlace")(s, C, "qing", w).sp, "river_rail", "人在河边就在河边弹");
 }
 
+// ---------- 3g2. 一轮做完伤着了停了手，同一跳又轮到来人：不抛错（真房间里会退回上一次存档） ----------
+{
+  const s = lifeAt(25), way = first(anyone.id).id;
+  G("freeDo")(s, C, "qing", anyone.id, way);
+  for (let i = 0; i < 400 && s.free.who.qing.st !== "do"; i++) G("freeTick")(s, C, 0.6, 0.2, 3);
+  Object.assign(s.free.who.qing, { id: "没有的", m: 60 }); // 这一步 freeStep 会让他停手
+  s.free.nextVisit = 0.01;
+  G("freeTick")(s, C, 0.6, 0.2, 3);
+  assert.ok(!s.free.who.qing, "停了手，日子照走");
+}
+
 // ---------- 3h. 口子（parts.ts）：借街坊那个口子接一个假的，走一遍每个钩子 ----------
 {
   const part = G("PART_FOLK"), was = { ...part }, seen = { tick: 0, night: 0, round: 0, dawn: 0, picked: [] };

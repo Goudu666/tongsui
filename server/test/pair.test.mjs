@@ -385,6 +385,11 @@ const pick = (s, r, i) => assert.equal(G("freeAskPick")(s, C, r, i), null);
     assert.match(said(s, "give").at(-1).t, /「(夜班车|胡同口的动静)」/);
   }
   s.works = [];
+  // 起过外号的，屏上叫外号；记进长卷的还是本名
+  s.nick = { mei: { n: "夜猫子", st: "ok", at: 1 } };
+  assert.match(G("pairWords")(s, "{a}看{b}", "qing"), /看夜猫子$/);
+  assert.ok(!G("pairWords")(s, "{a}看{b}", "qing", true).includes("夜猫子"));
+  delete s.nick;
   // 好几天没等来就不催了；存档里点的那样没了就撤
   s.pair.t = {};
   assert.equal(hear(s, "mei", { want: J(G("pairWishes")(s, C, "mei"))[0] }), null);

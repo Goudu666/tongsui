@@ -171,9 +171,12 @@ function pairReady(P: PairState, k: string): boolean {
   return !(P.t[k] > 0);
 }
 
-/** 字里头的 {a} {b} 换成名字：a 是动手的那个 */
-function pairWords(s: LifeState, t: string, a: Role): string {
-  return t.split("{a}").join(s.persons![a].name).split("{b}").join(s.persons![lifeOther(a)].name);
+/** 屏上怎么叫：起过外号的叫外号，和右上角那块牌子一样（docs/PRANK.md 第三节） */
+function pairNick(s: LifeState, r: Role): string { return nickName(s, r) || s.persons![r].name; }
+
+/** 字里头的 {a} {b} 换成名字：a 是动手的那个。book 是记进长卷的，写本名 */
+function pairWords(s: LifeState, t: string, a: Role, book?: boolean): string {
+  return t.split("{a}").join(book ? s.persons![a].name : pairNick(s, a)).split("{b}").join(book ? s.persons![lifeOther(a)].name : pairNick(s, lifeOther(a)));
 }
 
 function pairSay(s: LifeState, k: string, text: string, a: Role, to?: Role): void {
@@ -387,7 +390,7 @@ function pairNamed(s: LifeState, c: Content): void {
   }
   pairClose(s, c, 2);
   pairClock(P, "lead", c.pursuits!.pair.numbers.again * (pairSelf(s, "qing") || pairSelf(s, "mei") ? 2 : 1)); // 电脑陪着的歇久一点，少问一个人几句
-  var e = lifeEntry(s, "pursuit", pairWords(s, "{a}和{b}合着做成了一件：" + j.name + "，一人起了半个名字，叫《" + title + "》。", lead));
+  var e = lifeEntry(s, "pursuit", pairWords(s, "{a}和{b}合着做成了一件：" + j.name + "，一人起了半个名字，叫《" + title + "》。", lead, true));
   pairLog(s, e);
   pairGain(s, c, "done");
   pairSay(s, "named", title + "|" + j.name + "|" + g.a, lead); // 名字、是件什么、前半个谁起的
@@ -808,7 +811,7 @@ function pairOpen(s: LifeState, c: Content, role: Role, i: number): void {
   pairClock(P, "g_" + b.by, c.pursuits!.pair.numbers.gift * PAIR_OWE);
   pairSay(s, "kept", k.back, b.by, b.by);
   pairGain(s, c, "gift");
-  var e = lifeEntry(s, "pursuit", pairWords(s, "早上，{b}在枕头边发现{a}给做的一样东西：" + g.open.replace(/你/g, "{b}"), b.by));
+  var e = lifeEntry(s, "pursuit", pairWords(s, "早上，{b}在枕头边发现{a}给做的一样东西：" + g.open.replace(/你/g, "{b}"), b.by, true));
   pairLog(s, e);
 }
 
@@ -934,7 +937,7 @@ function pairBring(s: LifeState, c: Content, role: Role, def: PursuitDef, t: Pur
   text = text.replace(/「?\{w\}」?/, pairQuote(title));
   pairSay(s, "give", text, role);
   P.news[P.news.length - 1].by = role;
-  pairLog(s, lifeEntry(s, "pursuit", pairWords(s, text, role)));
+  pairLog(s, lifeEntry(s, "pursuit", pairWords(s, text, role, true)));
   lifeApplySelf(s.persons![you], { mood: 20 });
   lifeApplySelf(s.persons![role], { mood: 10 });
   pairClose(s, c, c.pursuits!.pair.numbers.close);
@@ -1093,7 +1096,7 @@ function pairDawn(s: LifeState, c: Content): void {
 function pairAsks(s: LifeState, c: Content, role: Role): FreeAskDef[] {
   var P = s.pair, f = s.free, out: FreeAskDef[] = [], you = lifeOther(role);
   if (!P || !f || !pairBoth(s) || pairSelf(s, role)) return out;
-  var X = c.pursuits!.pair, name = s.persons![you].name, opt = function (label: string): FreeAskOption { return { label: label, text: "" }; };
+  var X = c.pursuits!.pair, name = pairNick(s, you), opt = function (label: string): FreeAskOption { return { label: label, text: "" }; };
   var push = function (id: string, text: string, keys: string[], now: 0 | 1 | 2, wait?: number) { var a: FreeAskDef = { id: id, text: pairWords(s, text, you), options: keys.map(opt) }; if (now) a.now = true; if (now === 2 && (!pairSelf(s, you) || !!P!.naming || !!P!.owe)) a.ta = true; if (wait) a.wait = wait; out.push(a); };
   var g = P.naming, o = P.offer;
   if (g && (role === g.a ? g.ph : g.pt) === undefined) {
@@ -1230,7 +1233,7 @@ function pairAims(s: LifeState, c: Content, role: Role): AimDef[] {
   if (j) {
     var need = pairNeedAll(j), have = P.joint ? pairSum(P.joint.parts) : need;
     if (P.joint) need = pairSum(P.joint.need);
-    out.push({ id: "pr_joint_" + j.id, span: "now", name: "和" + s.persons![lifeOther(role)].name + "做成" + j.name, have: have, need: need, done: "做成了" + j.name, told: true });
+    out.push({ id: "pr_joint_" + j.id, span: "now", name: "和" + pairNick(s, lifeOther(role)) + "做成" + j.name, have: have, need: need, done: "做成了" + j.name, told: true });
   }
   for (var i = 0; i < PAIR_STEPS.length; i++) {
     var step = PAIR_STEPS[i];

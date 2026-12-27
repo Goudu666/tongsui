@@ -10,19 +10,22 @@ extends Node
 ##   下水游泳   蹦进去、手入水、打水、蹬水、扎猛子、泼水、歇着踩水，照 swim3d.gd 溅起来的水走；呛了一口会咳
 ##   手上的活（motion3d.gd 的那几套循环，_hands 里一样一段）：炒菜的铲子和颠锅、扳子、搓衣服、写字的笔、键盘、粉笔、毛笔、棋子、
 ##          搬箱子、鱼咬钩、按快门、浇花剪枝、铲土，都是手到了那一下才响，不再隔十秒放同一小段
-##   过日子的活（做饭、和面、炖汤、养花）在 chore_sound.gd；干活挣钱的（砌墙、锉活、站柜台、管账、查房）在 trade_sound.gd
+##   过日子的活（做饭、和面、炖汤、养花）在 chore_sound.gd；干活挣钱的（砌墙、锉活、站柜台、管账、查房）在 trade_sound.gd；
+##          消遣（下棋、照相、暗房、写毛笔字、地书、搂着跳）在 leisure_sound.gd
 ##   跑步   原地颠着的脚步，歇下来喘两口        颠球、拍球   球碰着脚、碰着地的那一下
 ## 观察者（main_observer.gd）每帧喂 watch()。素材：sfx/work_*.ogg（真录音）、sfx/play_*.ogg（tools/audio/songs/practice.py，唱的是真人的嗓子）。
 ## 两个人都在弹的时候只放一个人的（自己的先），两段同一支曲子速度不同，叠着听是乱的。
 
 const Chores := preload("res://scripts/audio/chore_sound.gd")
 const Trades := preload("res://scripts/audio/trade_sound.gd")
+const Leisure := preload("res://scripts/audio/leisure_sound.gd")
 const SFX_DIR := "res://audio/sfx/"
 ## 这几样自己出声，观察者就不再放行动音了（借来的动作带着借来的声音：练吉他会响二胡）
 const OWN := ["pore", "strum", "keys", "draw", "laps", "juggle", "dribble", "rally", "birdie", "swim", "sing", "lead", "score", "huqin",
 	"recite", "chalk", "tell", "lab", "pen", "mural",
 	"wok", "dough", "soup", "garden", "prune", "repot",
-	"mason", "filing", "till", "books", "ward"]
+	"mason", "filing", "till", "books", "ward",
+	"board", "lens", "tray", "ink", "water", "waltz", "sway", "dance", "pad"]
 ## 手上的活：哪套动作 → 原来放哪几条行动音的才归这儿管（一套动作借给好多件事：买东西也是「抱着」，不该响箱子）；空的是都管
 const HANDS := {"cook": [], "chalk": [], "camera": [], "wash": ["act_wash"], "fix": ["act_work"], "write": ["act_study"], "type": ["act_typing", "act_stamp"],
 	"brush": ["act_brush"], "chess": ["act_chess"], "carry": ["act_heave", "act_sweep"], "fish": ["act_fish", "act_wade"], "busy": ["act_water"], "dig": ["act_water", "act_sand"]}
@@ -34,6 +37,10 @@ const LOOP_DB := {"work_pencil": -12.0, "work_brush": -12.0, "work_tread": -15.0
 ## 羽毛球打出去的是哪种球：[响的是什么, 多响]。录音棚里量过，杀球比吊球响二十分贝（docs/AUDIO_STUDY.md），游戏里收成八分贝，轻的也听得见
 const SHOTS := {"smash": ["work_smash_", -5.0], "clear": ["work_clear_", -8.0], "lift": ["work_clear_", -9.5], "serve": ["work_clear_", -10.0], "drive": ["work_clear_", -7.5],
 	"high": ["work_clear_", -9.0], "drop": ["work_tap_", -12.0], "tap": ["work_tap_", -13.0]}
+const SHOOT_FROM := 0.45               ## 投篮：头一个球第几秒起手，一个球几秒，第几秒出手、第几秒接回来（pursuit3d.gd 的 _shot）
+const SHOOT := 2.35
+const LET := 0.92
+const CAUGHT := 1.70
 const LATE := 0.055                   ## 画出来的球拍比单子上慢这么多（birdie3d.gd 的 LAG）
 const HUSH := {"strum": ["flub", "tune"], "keys": ["flub", "page"], "draw": ["measure", "lean", "dip", "smudge"],
 	"sing": ["crack", "learn", "bow"], "lead": ["cutoff"], "huqin": ["flub", "train"], "score": ["hum", "strike", "count", "aha"]}   ## 演到这几出，手不在弦上、纸上
@@ -64,6 +71,7 @@ var playing := 0.0                    ## 琴声多响（0~1）：配乐照它让
 
 var _chores := Chores.new(self)        ## 做饭养花
 var _trades := Trades.new(self)        ## 干活挣钱的
+var _leisure := Leisure.new(self)      ## 消遣的
 var _was := {}                        ## 角色 → 上一帧：{what, t, …}
 var _tune: AudioStreamPlayer
 var _tune_id := ""
@@ -86,6 +94,11 @@ func _ready() -> void:
 ## 这个人手上的事是不是这儿出声
 func owns(fig: Object, act := "") -> bool:
 	if fig == null or not is_instance_valid(fig):
+		return false
+	var live := str(fig.get("live"))
+	if live in Leisure.DUO and not Leisure.embraced(fig):
+		return false
+	if live == "dance" and not Leisure.trots(fig, str(ways.get(str(fig.get("role")), ""))):
 		return false
 	return bool(fig.get("jogging")) or not bool(fig.get("walking")) and (str(fig.get("live")) in OWN or _craft(fig, act) != "")
 
@@ -137,6 +150,14 @@ func watch(figs: Dictionary, me: String, where: Dictionary, gain: Dictionary, de
 					scratch = _chores.play(r, what, r == me, g, fig, t, skill, trick, st, where[r])
 				"mason", "filing", "till", "books", "ward":
 					scratch = _trades.play(what, r == me, g, fig, t, skill, trick, st)
+				"board", "lens", "tray", "ink", "water":
+					_leisure.play(r, what, r == me, g, fig, t, skill, trick, st, where[r], str(ways.get(r, "")))
+				"waltz", "sway", "dance", "pad":
+					var at := _leisure.dance(r, what, r == me, g, fig, st, where[r])
+					if by == "" or r == me:
+						by = r
+						_dance_tune(at, r == me, g, delta)
+						_tune_by = r
 				"laps":
 					_laps(r, r == me, g, fig, t, trick, st, where[r])
 				"dribble":
@@ -244,6 +265,15 @@ func _dribble(mine: bool, g: float, fig: Object, t: float, skill: float, trick: 
 	if st.has("k") and k != int(st.k) and not trick in ["spin", "wipe", "slip", "shoot"]:
 		_hit("work_ball_" + ["a", "b", "c"][randi() % 3], mine, g, -9.0 - (3.0 if trick == "low" else 0.0))
 	st.k = k
+	var u := _since(fig, "dribble", t)
+	var was := float(st.get("u", u))
+	if trick == "shoot" and u > was and u - was < 0.5:      # 连投两个：手指头把球拨上去，球落回两只手里
+		for from: float in [SHOOT_FROM, SHOOT_FROM + SHOOT]:
+			if was < from + LET and u >= from + LET:
+				_hit("work_whoosh", mine, g, -25.0, 1.3)
+			elif was < from + CAUGHT and u >= from + CAUGHT:
+				_hit("work_slap", mine, g, -19.0, 0.8)
+	st.u = u
 
 
 func _juggle(mine: bool, g: float, fig: Object, t: float, st: Dictionary) -> void:
@@ -629,6 +659,7 @@ func _pick_tune(what: String, kind: String, skill: float, trick: String, mine: b
 		if s == null:
 			return
 		_tune_id = id
+		_tune.pitch_scale = 1.0
 		_drilled = 0.0
 		_tune.stream = s
 		_tune.volume_db = -45.0 if song == "" else PLAY_DB - 12.0
@@ -638,6 +669,42 @@ func _pick_tune(what: String, kind: String, skill: float, trick: String, mine: b
 	_drilled += delta
 	_tune.bus = "Steps" if mine else "Theirs"
 	_fade_tune(PLAY_DB + (0.0 if mine else THEIRS_DB) + linear_to_db(g) - (20.0 if trick in HUSH[what] else 0.0), delta)
+
+
+## 搂着跳的那支：at 是 [哪条, 该放到第几秒, 放多快]（leisure_sound.gd），空的是还没起步。半道上撞见的从半道放起；末了一个长音自己散掉
+func _dance_tune(at: Array, mine: bool, g: float, delta: float) -> void:
+	var dancing: bool = _tune_id.get_slice("_", 0) in ["waltz", "sway", "radio", "pad"]
+	var scape: Variant = audio.get("scape")
+	if scape != null and float(scape.get("music_near")) > 0.4:           # 广场上喇叭正放着：跳人家那支，不抢
+		_fade_tune(-60.0, delta)
+		return
+	if at.is_empty():
+		if not dancing:
+			_fade_tune(-60.0, delta)
+		return
+	if not dancing and _tune.playing and _tune.volume_db > -45.0:       # 先把琴声收下去
+		_fade_tune(-60.0, delta)
+		return
+	if at[0] != _tune_id or not _tune.playing:
+		var s := audio._load(at[0]) as AudioStream
+		if s == null or float(at[1]) > s.get_length() - 1.0:
+			return
+		if s is AudioStreamOggVorbis:
+			(s as AudioStreamOggVorbis).loop = at[0] == Leisure.FOX or Leisure.PAD.has(at[0])
+		_tune_id = at[0]
+		_tune.stream = s
+		_tune.volume_db = -20.0 if float(at[1]) > 0.5 else Leisure.TUNE_DB
+		_tune.play(at[1])
+	elif _far(_tune.get_playback_position(), at[1], _tune.stream.get_length()):      # 卡了一下、切出去又回来：跟回步子上
+		_tune.seek(at[1])
+	_tune.pitch_scale = at[2]
+	_tune.bus = "Steps" if mine else "Theirs"
+	_fade_tune(Leisure.TUNE_DB + (0.0 if mine else THEIRS_DB) + linear_to_db(g), delta)
+
+
+static func _far(a: float, b: float, long: float) -> bool:
+	var d := absf(a - b)
+	return minf(d, long - d) > 0.35
 
 
 func _fade_tune(to: float, delta: float) -> void:

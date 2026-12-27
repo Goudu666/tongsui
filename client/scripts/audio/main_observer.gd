@@ -363,6 +363,8 @@ func _process(delta: float) -> void:
 			_watch_feet(str(r), fig, pos, r == me, gain if actor.visible else 0.0, delta)
 		elif moved > 0.0 and moved < 80.0 and bool(actor.get("walking")) and actor.visible:
 			audio.step(str(r), pos, moved, r == me, gain)
+	var part: Variant = life.get("part_work")
+	audio.scape.keep_shops(part if part is Dictionary else {})
 	var works: Variant = life.get("works")
 	audio.work.written(works if works is Array else [])
 	audio.work.watch(figures, me, spots, near, delta, _acts)

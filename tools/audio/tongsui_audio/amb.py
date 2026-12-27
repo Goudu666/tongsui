@@ -952,9 +952,9 @@ WIDE = ("firecracker", "thunder_a", "thunder_b", "leaf_a", "leaf_b", "flap", "gu
 
 
 # 只有真录音、没有合成版的：大学里的粉笔、烧瓶、咳嗽，研究所的排风；草原、漓江、月牙泉
-REAL_LOOPS = ("vent_lab", "steppe_wind", "dune_wind", "brook", "bamboo_rustle")
+REAL_LOOPS = ("vent_lab", "steppe_wind", "dune_wind", "brook", "bamboo_rustle", "pot_boil")
 REAL_SHOTS = ("chalk_a", "chalk_b", "chalk_c", "flask_a", "flask_b", "flask_c", "lab_bubble", "cough_far",
-              "horse_a", "horse_far", "horse_chew", "sheep_a", "sheep_b", "sheep_c", "camel_bell_a", "camel_bell_b", "ice_a", "ice_b", "sand_slide_a", "sand_slide_b",
+              "horse_a", "horse_far", "horse_chew", "sheep_a", "sheep_b", "sheep_c", "camel_bell_a", "camel_bell_b", "ice_a", "ice_b", "sand_slide_a", "sand_slide_b", "pencil_a", "pencil_b", "charcoal", "guitar_try_a", "guitar_try_b",
               "duck_a", "duck_b", "raft_a", "raft_b", "fish_a", "bamboo_knock_a", "bamboo_knock_b")
 LOOPS = {**field.use(LOOPS), **{k: partial(field.clip, k) for k in REAL_LOOPS}}
 SHOTS = {**field.use(SHOTS), **{k: partial(field.clip, k) for k in REAL_SHOTS}}

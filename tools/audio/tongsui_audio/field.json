@@ -342,5 +342,11 @@
  "work_knead_b": {"id": "326954", "set": "dev", "by": "BuddyGuyTrask", "title": "Various Slaps.wav", "sha": "7b88e1f88301e2dea2857dd55199e722ae7bc6bff0295ce795f3b1d575827215", "cut": [11.06, 0.4], "hp": 70, "lp": 1200, "rate": 0.62, "lufs": -22.0},
  "work_pin_a": {"id": "100400", "set": "dev", "by": "vnss", "title": "_boat_ prow_contact_small.wav", "sha": "1b0cf72a4061236523c330597fd1902cae32880b14ecb1381b3968c36b85c7f7", "cut": [24.85, 0.6], "hp": 120, "lp": 3500, "in": 0.06, "lufs": -22.0},
  "work_pin_b": {"id": "100400", "set": "dev", "by": "vnss", "title": "_boat_ prow_contact_small.wav", "sha": "1b0cf72a4061236523c330597fd1902cae32880b14ecb1381b3968c36b85c7f7", "cut": [25.5, 0.6], "hp": 120, "lp": 3500, "in": 0.06, "lufs": -22.0},
- "work_bubble": {"id": "371075", "set": "dev", "by": "Iamgiorgio", "title": "A4_nero_vrazei.mp3", "sha": "e9a87026b34b07eba96d08931547dd57045459e873632d094506366ba1f5101d", "cut": [0.1, 6.5], "hp": 120, "join": 0.8}
+ "work_bubble": {"id": "371075", "set": "dev", "by": "Iamgiorgio", "title": "A4_nero_vrazei.mp3", "sha": "e9a87026b34b07eba96d08931547dd57045459e873632d094506366ba1f5101d", "cut": [0.1, 6.5], "hp": 120, "join": 0.8},
+ "pencil_a": {"id": "337089", "set": "dev", "by": "Anthousai", "title": "writing - pencil 01.wav", "sha": "4d4e0f03edc403405cbb084ff1f7996c6e748665a07ba380e0f963ebf6187011", "cut": [3.0, 2.2], "hp": 250, "in": 0.1, "lufs": -22.0},
+ "pencil_b": {"id": "337089", "set": "dev", "by": "Anthousai", "title": "writing - pencil 01.wav", "sha": "4d4e0f03edc403405cbb084ff1f7996c6e748665a07ba380e0f963ebf6187011", "cut": [7.5, 2.6], "hp": 250, "in": 0.1, "lufs": -22.0},
+ "charcoal": {"id": "365892", "set": "dev", "by": "rui_aires", "title": "writing_charcoal_board.wav", "sha": "db88de2d0d2aabd0133a34500cc39e7ab54eaf7a4cf1fabb6b7b375437ca8550", "cut": [4.0, 2.4], "hp": 150, "lp": 5200, "in": 0.1, "lufs": -22.0},
+ "pot_boil": {"id": "371075", "set": "dev", "by": "Iamgiorgio", "title": "A4_nero_vrazei.mp3", "sha": "e9a87026b34b07eba96d08931547dd57045459e873632d094506366ba1f5101d", "cut": [0.1, 6.5], "hp": 120, "join": 0.8},
+ "guitar_try_a": {"id": "8460", "set": "dev", "by": "SpeedY", "title": "Asus_thin_strs_OK.wav", "sha": "483ef07c7e17b719c4d5dc2edb80b023838f40abb1db8da42c3b1a54568e1f28", "cut": [0, 2.8], "hp": 90, "lufs": -22.0},
+ "guitar_try_b": {"id": "8553", "set": "dev", "by": "SpeedY", "title": "A7th_thin_strs.wav", "sha": "f355ca607215ced8c7bd7d26fe40b1e32f1aef907258ad795e3a8fd4eeb89653", "cut": [0, 2.8], "hp": 90, "lufs": -22.0}
 }

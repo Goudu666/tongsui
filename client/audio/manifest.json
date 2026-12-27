@@ -205,6 +205,12 @@
    "peak": -3.4,
    "bytes": 23458
   },
+  "amb/charcoal.ogg": {
+   "seconds": 2.4,
+   "lufs": -22.1,
+   "peak": -3.7,
+   "bytes": 22332
+  },
   "amb/chop_a.ogg": {
    "seconds": 1.337,
    "lufs": -21.6,
@@ -457,6 +463,18 @@
    "peak": -14.7,
    "loop": true,
    "bytes": 166732
+  },
+  "amb/guitar_try_a.ogg": {
+   "seconds": 2.8,
+   "lufs": -22.0,
+   "peak": -4.2,
+   "bytes": 22044
+  },
+  "amb/guitar_try_b.ogg": {
+   "seconds": 2.8,
+   "lufs": -22.0,
+   "peak": -4.3,
+   "bytes": 21842
   },
   "amb/gull_a.ogg": {
    "seconds": 3.0,
@@ -793,6 +811,18 @@
    "loop": true,
    "bytes": 193413
   },
+  "amb/pencil_a.ogg": {
+   "seconds": 2.2,
+   "lufs": -22.3,
+   "peak": -3.6,
+   "bytes": 21886
+  },
+  "amb/pencil_b.ogg": {
+   "seconds": 2.6,
+   "lufs": -22.4,
+   "peak": -3.4,
+   "bytes": 25263
+  },
   "amb/phone.ogg": {
    "seconds": 4.07,
    "lufs": -15.7,
@@ -828,6 +858,13 @@
    "lufs": -24.2,
    "peak": -13.6,
    "bytes": 18135
+  },
+  "amb/pot_boil.ogg": {
+   "seconds": 5.7,
+   "lufs": -28.0,
+   "peak": -5.2,
+   "loop": true,
+   "bytes": 64925
   },
   "amb/printer.ogg": {
    "seconds": 3.07,

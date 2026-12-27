@@ -27,6 +27,7 @@ const PAN_WIDTH := 950.0        ## 偏出这么多像素（半个屏幕）就到
 const PAN_MAX := 0.8            ## 不推到底：戴耳机时一只耳朵全空很难受
 const FAR_LEN := 1150.0         ## 每远这么多像素，高频的截止点掉到 1/e
 const WALL := 0.35              ## 隔着墙，截止点再乘这么多
+const OWN_ZONE := {"qing": "own_left", "mei": "own_right"}     ## 谁的铺子在哪边（world3d/ownshop3d.gd 的 AT）
 const STAGES := ["child", "teen", "young", "middle", "old"]
 
 var table: Dictionary = {}
@@ -46,6 +47,7 @@ var _clock := 0.0
 var _zw: Dictionary = {}        ## 按 reach 缓存的地点分量。挪动超过 STIR 才重算：每帧把所有地方过十几遍，曾占早市脚本的四分之一
 var _zw_at := Vector2.INF       ## 上回算的时候人在哪儿
 const STIR := 8.0               ## 像素，不到十厘米：音量差不出一个听得见的数，底下还有一层慢慢靠过去
+var shops := {}                 ## 自己的店：哪一片地方 → 开的是哪种店（观察者照 WORLD.part_work 递来）。声景表里写 shop_<哪种店>
 var _weather := ""
 var _weather_db: Dictionary = {}
 var _spots: Dictionary = {}     ## 点位 id -> 位置
@@ -164,6 +166,8 @@ func zone_weights(pos: Vector2, reach: float) -> Dictionary:
 		var d := Vector2(maxf(maxf(r.position.x - pos.x, pos.x - r.end.x), 0.0), maxf(maxf(r.position.y - pos.y, pos.y - r.end.y), 0.0)).length()
 		var v := clampf(1.0 - d / reach, 0.0, 1.0)
 		w[z.id] = v * v
+		if shops.has(z.id):
+			w[shops[z.id]] = maxf(v * v, float(w.get(shops[z.id], 0.0)))
 		if z.id in _indoor:
 			inside = maxf(inside, clampf(1.0 - d / 90.0, 0.0, 1.0))
 	w["in"] = inside
@@ -221,7 +225,7 @@ func _roam(cfg: Dictionary, pos: Vector2) -> Vector2:
 	var best := 0.0
 	var rect := Rect2(pos - Vector2(900.0, 0.0), Vector2(1800.0, 1.0))
 	for z in _zones:
-		var w := float(cfg.zones.get(z.id, 0.0)) * float(zw.get(z.id, 0.0))
+		var w := maxf(float(cfg.zones.get(z.id, 0.0)), float(cfg.zones.get(shops.get(z.id, ""), 0.0))) * float(zw.get(z.id, 0.0))
 		if w > best:
 			best = w
 			rect = z.rect
@@ -278,6 +282,19 @@ func _weight(cfg: Dictionary, pos: Vector2, minute: float, stage_i: int, season:
 			continue
 		best = maxf(best, float(cfg.zones[zid]) * float(zw.get(zid, 0.0)))
 	return f * best
+
+
+## 换了店、开张、关门。part 是 WORLD.part_work；两个人一起守一间的，在店主那边
+func keep_shops(part: Dictionary) -> void:
+	var now := {}
+	for role: String in OWN_ZONE:
+		var v: Variant = part.get(role)
+		var s: Variant = (v as Dictionary).get("shop") if v is Dictionary else null
+		if s is Dictionary and not bool((s as Dictionary).get("ta", false)) and str((s as Dictionary).get("k", "")) != "":
+			now[OWN_ZONE[role]] = "shop_" + str((s as Dictionary).k)
+	if now != shops:
+		shops = now
+		_zw_at = Vector2.INF
 
 
 const EVERY := 0.06     ## 隔这么久才算一回（秒）：几十条声音各该多响，每帧重算听不出差别，手机上白白费电

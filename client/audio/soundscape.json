@@ -10,6 +10,7 @@
   "seasons：只在这些季节响。every：单发声大约隔几秒响一次。at：到点就响（游戏分钟）。db：音量微调。",
   "weather：只在这些天气响；not_weather：这些天气不响；weather_gain：这个天气乘多少（单发既更少也更轻）。天气是 rain / snow / catkin / leaf，屋里的图（楼里、出租屋、医院、筒子楼、图书馆）没有天气。",
   "weather_db：这个天气整体压几 dB（写了 weather 的天气声自己不压）。sway：[秒, 最低]，一阵大一阵小。",
+  "shop_<哪种店>：自己的店（content/shops.yaml）开的是这一种才响，青的在左边那间、梅的在右边那间。",
   "far：离城远的地方（长城、海边、乡下、雪乡、草原、漓江、月牙泉）。那儿的 out 只算写了 wild 的声音（风、虫、雨、雪、麻雀），城里的车、喇叭、学校的铃传不过去。"
  ],
  "indoor": ["cam_hall", "cam_lab", "yard_qing", "nook_left", "yard_mei", "nook_right", "tongzi_qing", "tongzi_mei", "compound_qing", "compound_mei", "villa_qing", "villa_mei", "tongzi_hall", "tongzi_stair", "lib_room", "station_hall", "store_hall", "store_ice", "lane_barber", "lane_bath", "hotel_hall", "hotel_kitchen", "bus_front", "bus_rear", "arcade_hall", "arcade_net", "home_qing", "home_mei", "hallway", "shop", "teahouse", "classroom", "middle_class", "radio_room", "mall", "bookstore", "office", "post", "flat", "landing", "rent_room", "rent_hall", "lobby", "ward_hall", "ward", "own_left", "own_right"],
@@ -94,7 +95,14 @@
   {"file": "brook", "zones": {"step_yurt": 0.15, "step_fire": 1.0, "step_ovoo": 0.25}, "reach": 520, "seasons": ["spring", "summer", "autumn"], "stages": [1, 1, 1, 1, 1], "db": -13},
   {"file": "stove", "zones": {"step_fire": 1.0}, "from": ["step_hearth"], "ref": 450, "reach": 300, "not_weather": ["rain"], "stages": [1, 1, 1, 1, 1], "db": -9},
   {"file": "bamboo_rustle", "zones": {"li_bamboo": 1.0, "li_pier": 0.35, "li_stall": 0.15}, "reach": 520, "sway": [19, 0.25], "stages": [1, 1, 1, 1, 1], "db": -13},
-  {"file": "dune_wind", "zones": {"du_gate": 0.8, "du_shade": 0.55, "du_lake": 0.5, "du_slope": 1.0}, "reach": 700, "sway": [31, 0.35], "stages": [1, 1, 1, 1, 1], "db": -8}
+  {"file": "dune_wind", "zones": {"du_gate": 0.8, "du_shade": 0.55, "du_lake": 0.5, "du_slope": 1.0}, "reach": 700, "sway": [31, 0.35], "stages": [1, 1, 1, 1, 1], "db": -8},
+  {"file": "freezer", "zones": {"shop_grocer": 1.0}, "from": ["own_counter_qing", "own_counter_mei"], "ref": 450, "reach": 160, "stages": [1, 1, 1, 1, 1], "db": -13},
+  {"file": "pot_boil", "zones": {"shop_noodle": 1.0}, "from": ["own_counter_qing", "own_counter_mei"], "ref": 500, "reach": 220, "hours": [[480, 1260]], "stages": [1, 1, 1, 1, 1], "db": -12},
+  {"file": "crowd_hall", "zones": {"shop_noodle": 0.45, "shop_books": 0.12, "shop_music": 0.12}, "reach": 160, "hours": [[660, 840], [1020, 1230]], "stages": [1, 1, 1, 1, 1], "db": -13},
+  {"file": "pages", "zones": {"shop_books": 1.0, "shop_tutor": 0.4}, "reach": 120, "stages": [1, 1, 1, 1, 1], "db": -10},
+  {"file": "mus_practice", "zones": {"shop_music": 1.0}, "from": ["own_counter_qing", "own_counter_mei"], "ref": 700, "music": true, "reach": 160, "hours": [[600, 720], [900, 1140]], "stages": [1, 1, 1, 1, 1], "db": -10},
+  {"file": "ward_hush", "zones": {"shop_clinic": 0.7}, "reach": 120, "stages": [1, 1, 1, 1, 1], "db": -15},
+  {"file": "clock", "zones": {"shop_books": 0.7, "shop_repair": 1.0, "shop_studio": 0.6, "shop_clinic": 0.6}, "reach": 120, "stages": [1, 1, 1, 1, 1], "db": -13}
  ],
  "shots": [
   {"files": ["marble", "chair_up", "thump_up"], "zones": {"home_qing": 1.0, "home_mei": 1.0, "compound_qing": 1.0, "compound_mei": 1.0, "flat": 1.0, "rent_room": 1.0, "tongzi_qing": 1.0, "tongzi_mei": 1.0}, "reach": 120, "every": [35, 90], "stages": [1, 1, 1, 0.8, 0.8], "db": -12.5},
@@ -188,6 +196,19 @@
   {"files": ["bamboo_knock_a", "bamboo_knock_b"], "zones": {"li_bamboo": 1.0, "li_pier": 0.4}, "reach": 420, "every": [12, 30], "stages": [1, 1, 1, 1, 1], "db": -19},
   {"files": ["camel_bell_a", "camel_bell_b"], "zones": {"du_gate": 0.25, "du_shade": 0.45, "du_lake": 0.4, "du_slope": 1.0}, "from": ["du_camel"], "ref": 900, "reach": 620, "hours": [[360, 1170]], "every": [7, 18], "stages": [1, 1, 1, 1, 1], "db": -15},
   {"files": ["ice_a", "ice_b"], "zones": {"du_shade": 1.0, "du_gate": 0.2, "du_lake": 0.15}, "from": ["du_table"], "ref": 450, "reach": 260, "hours": [[480, 1170]], "every": [9, 22], "stages": [1, 1, 1, 1, 1], "db": -17},
-  {"files": ["sand_slide_a", "sand_slide_b"], "zones": {"du_slope": 1.0, "du_lake": 0.25}, "from": ["du_board"], "ref": 600, "reach": 420, "hours": [[360, 1170]], "every": [10, 26], "stages": [1, 1, 1, 1, 1], "db": -17}
+  {"files": ["sand_slide_a", "sand_slide_b"], "zones": {"du_slope": 1.0, "du_lake": 0.25}, "from": ["du_board"], "ref": 600, "reach": 420, "hours": [[360, 1170]], "every": [10, 26], "stages": [1, 1, 1, 1, 1], "db": -17},
+  {"files": ["coins_a", "coins_b"], "zones": {"shop_grocer": 1.0, "shop_noodle": 0.6, "shop_books": 0.5, "shop_sports": 0.6}, "from": ["own_counter_qing", "own_counter_mei"], "ref": 450, "reach": 220, "hours": [[480, 1260]], "every": [14, 36], "stages": [1, 1, 1, 1, 1], "db": -18},
+  {"files": ["bottles", "scale_tick"], "zones": {"shop_grocer": 1.0}, "from": ["own_counter_qing", "own_counter_mei"], "ref": 450, "reach": 220, "hours": [[480, 1260]], "every": [9, 24], "stages": [1, 1, 1, 1, 1], "db": -16},
+  {"files": ["wok_a", "wok_b", "scrape"], "zones": {"shop_noodle": 1.0}, "from": ["own_counter_qing", "own_counter_mei"], "ref": 450, "reach": 220, "hours": [[480, 1260]], "every": [5, 13], "stages": [1, 1, 1, 1, 1], "db": -14},
+  {"files": ["bowl", "dish_a", "dish_b", "dish_c"], "zones": {"shop_noodle": 1.0}, "from": ["own_table_qing", "own_table_mei"], "ref": 450, "reach": 220, "hours": [[480, 1260]], "every": [5, 12], "stages": [1, 1, 1, 1, 1], "db": -15},
+  {"files": ["pencil_a", "pencil_b"], "zones": {"shop_studio": 1.0, "shop_tutor": 1.0}, "from": ["own_table_qing", "own_table_mei"], "ref": 450, "reach": 220, "hours": [[480, 1260]], "every": [5, 12], "stages": [1, 1, 1, 1, 1], "db": -17},
+  {"files": ["guitar_try_a", "guitar_try_b"], "zones": {"shop_music": 1.0}, "from": ["own_table_qing", "own_table_mei"], "ref": 450, "reach": 220, "hours": [[480, 1260]], "every": [9, 24], "stages": [1, 1, 1, 1, 1], "db": -17},
+  {"files": ["charcoal"], "zones": {"shop_studio": 0.7}, "from": ["own_table_qing", "own_table_mei"], "ref": 450, "reach": 220, "hours": [[480, 1260]], "every": [14, 34], "stages": [1, 1, 1, 1, 1], "db": -19},
+  {"files": ["ratchet", "hammer", "rasp", "pump"], "zones": {"shop_repair": 1.0}, "from": ["own_counter_qing", "own_counter_mei"], "ref": 450, "reach": 220, "hours": [[480, 1260]], "every": [6, 15], "stages": [1, 1, 1, 1, 1], "db": -16},
+  {"files": ["pingpong", "bball_bounce"], "zones": {"shop_sports": 1.0}, "from": ["own_table_qing", "own_table_mei"], "ref": 450, "reach": 220, "hours": [[480, 1260]], "every": [12, 28], "stages": [1, 1, 1, 1, 1], "db": -15},
+  {"files": ["chalk_a", "chalk_b", "chalk_c"], "zones": {"shop_tutor": 1.0}, "from": ["own_counter_qing", "own_counter_mei"], "ref": 450, "reach": 220, "hours": [[480, 1260]], "every": [5, 13], "stages": [1, 1, 1, 1, 1], "db": -17},
+  {"files": ["kid_a", "kid_b", "kid_c"], "zones": {"shop_tutor": 0.6}, "from": ["own_table_qing", "own_table_mei"], "ref": 450, "reach": 220, "hours": [[480, 1260]], "every": [20, 48], "stages": [1, 1, 1, 1, 1], "db": -20},
+  {"files": ["flask_a", "flask_c", "scissors_a"], "zones": {"shop_clinic": 1.0}, "from": ["own_counter_qing", "own_counter_mei"], "ref": 450, "reach": 220, "hours": [[480, 1260]], "every": [10, 24], "stages": [1, 1, 1, 1, 1], "db": -19},
+  {"files": ["cough_far"], "zones": {"shop_clinic": 1.0}, "from": ["own_table_qing", "own_table_mei"], "ref": 450, "reach": 220, "hours": [[480, 1260]], "every": [26, 60], "stages": [1, 1, 1, 1, 1], "db": -19}
  ]
 }

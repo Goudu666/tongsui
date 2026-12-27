@@ -37,7 +37,7 @@ def build():
             continue
         for k in np.arange(0, du, 2):
             bs += [(b + k, .7, r2, .92), (b + k + 1, .4, r2, .7), (b + k + 1.5, .4, r2 + (12 if r2 < 33 else 0), .75)]
-    s.put("base", "bass", pbass(s, bs, dirt=1.5), -16.5)
+    s.put("base", "bass", pbass(s, bs, dirt=1.5), -13.5)
     # 弹拨：长短短、长短短，马蹄的点子
     pk = []
     for b, du, r, h, nm in ch:
@@ -49,8 +49,8 @@ def build():
             for x, j, v in ((0, 0, .8), (.5, 1 + i % 2, .55), (.75, 2, .62)):
                 pk.append((b + i + x, .5, up[j % len(up)], v))
     lute = font(s.notes(pk, "pk"), s.n, 0, 106)
-    s.put("base", "lute", verb(pan(peak(hp(lute, 110), 2400, .8, 2), -.4), .9, .14), -19)
-    s.put("base", "guitar", verb(pan(wood(s, strum(bars_of(ch, set(range(V1, OUT))), "D.DU.UDU", .6), "gt"), .45), .8, .12), -22)
+    s.put("base", "lute", verb(pan(peak(hp(lute, 110), 2400, .8, 2), -.4), .9, .14), -16)
+    s.put("base", "guitar", verb(pan(wood(s, strum(bars_of(ch, set(range(V1, OUT))), "D.DU.UDU", .6), "gt"), .45), .8, .12), -19)
     pw = strum(bars_of(ch, cho), "D...D...", .8, strings=(0, 3))
     s.put("base", "crunch", verb(guitars(s, pw, "cr", "crunch", .5, .9, -2), .9, .12), -25)
     dro = [(b, du * .99, m, .5) for b, du, _, h, _ in ch for m in h[-3:]]
@@ -60,11 +60,11 @@ def build():
     m = L(VM, B(V1), vel=.75) + L(CM, B(CH1), vel=.85) + L([(0, 3, 3, 1), (3, .5, 5, 1), (3.5, 4, 6, 1), (8, 1, 5, 1), (9, .5, 3, 1), (9.5, 2, 2, 1), (12, 3.5, 2, 1)], B(BRK), vel=.85) + L(CM, B(CH2), vel=.9) + L([(0, 5, 1, 1)], B(OUT), vel=.7)
     low = [(a, d, mm - 12, v) for a, d, mm, v in q]
     fd = norm_(bow(s, low, "mk", 42, 0, 2, .01)) + .6 * norm_(bow(s, low, "mf", 110, 0, 1, .014)) + .35 * norm_(bow(s, q, "mh", 40, 0, 0, .012))
-    s.put("qing", "q", verb(pan(comp(peak(fd, 1200, .8, 2), -20, 2.5, .01, .12), -.1), 1.8, .22), -16.5)
+    s.put("qing", "q", verb(pan(comp(peak(fd, 1200, .8, 2), -20, 2.5, .01, .12), -.1), 1.8, .22), -19.5)
     N = s.notes(m, "m", late=.012)
     v = norm_(st(sing([(a, d, mm - 12, vv, *r) for a, d, mm, vv, *r in N], s.n, ("a", "o", "ua"), seed=77, man=True))) + .4 * norm_(st(sing(N, s.n, ("a", "o"), seed=78)))
-    s.put("mei", "m", verb(pingpong(pan(comp(peak(hp(v, 160), 2800, .8, 2), -20, 3, .008, .1), .12), s.t(.75), .3, .16), 2.2, .26), -16.5)
-    s.put("he", "low", verb(pan(bow(s, under(CQ + CM, B(CH1)) + under(CQ + CM, B(CH2)), "va", 41), .35), 1.8, .26), -24)
+    s.put("mei", "m", verb(pingpong(pan(comp(peak(hp(v, 160), 2800, .8, 2), -20, 3, .008, .1), .12), s.t(.75), .3, .16), 2.2, .26), -19.5)
+    s.put("he", "low", verb(pan(bow(s, under(CQ + CM, B(CH1)) + under(CQ + CM, B(CH2)), "va", 41), .35), 1.8, .26), -21)
     s.warm(3, -2, 2)
     s.arc([(0, -2.5), (V1, -1.5), (CH1, 0), (BRK, -2.5), (CH2, .4), (OUT, 0)])
     s.bloom([(CH1, BRK), (CH2, OUT)], 2.5, 1, 1)

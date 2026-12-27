@@ -34,6 +34,8 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 	_ground()
 	_gate()
 	part("gate")
+	for x in [3.75, 6.25]:
+		lantern(Vector3(x, 2.62, -2.2), 1.35)
 	_begin()
 	_monkey_hill()
 	part("hill")
@@ -127,6 +129,10 @@ func _gate() -> void:
 	awning(7.85, 9.25, 2.12, -1.95, -0.95, 0.3, [Color("#e8a03c"), CREAM], 0.2)
 	b(8.2, 8.9, 1.15, 1.4, -1.09, -1.06, CREAM)
 	_label("喂 大 象", Vector3(8.55, 1.275, -1.05), 0.0048, Color("#b8482c"))
+	# 进门一头石象，在两根门垛当中看着人
+	b(3.9, 6.1, 0.0, 0.7, -4.5, -3.35, STONE)
+	b(3.8, 6.2, 0.7, 0.8, -4.6, -3.25, STONE_D)
+	prop("elephant_stone", Vector3(5.0, 0.8, -3.95), 0.2, 1.15)
 	_tree(Vector3(-0.8, 0.0, -4.6), 1.5, "huai")
 	_tree(Vector3(9.9, 0.0, -5.2), 1.4, "huai")
 
@@ -393,6 +399,26 @@ func _far() -> void:
 
 
 func _season() -> void:
+	# 冬天门口有个铁桶烤红薯，灰白的天里就这一处是热的
+	_begin()
+	prop("barrel_stove", Vector3(7.35, 0.0, -1.35), 0.3, 1.0)
+	for i in 6:
+		var a := i * 1.05
+		ell(Vector3(7.35 + cos(a) * 0.19, 0.88, -1.35 + sin(a) * 0.19), Vector3(0.09, 0.05, 0.055), Color("#b0563a") if i % 2 else Color("#c56a3e"), 8, 5)
+	ell(Vector3(7.35, 0.86, -1.35), Vector3(0.12, 0.03, 0.12), Color("#ff8a3c"), 10, 5, "ember")
+	# 炉门开着，里头一膛火
+	bx("flat", 7.22, 7.48, 0.18, 0.44, -1.075, -1.045, Color("#ff7a2e"))
+	bx("flat", 7.28, 7.42, 0.18, 0.34, -1.045, -1.04, Color("#ffd27a"))
+	b(7.0, 7.7, 1.28, 1.56, -1.72, -1.69, Color("#c8463c"))
+	rod([Vector3(7.06, 0.0, -1.72), Vector3(7.06, 1.6, -1.72)], 0.018, WOOD, 5)
+	rod([Vector3(7.64, 0.0, -1.72), Vector3(7.64, 1.6, -1.72)], 0.018, WOOD, 5)
+	var hot := part("sweet_potato")
+	var sign_ := _label("烤红薯", Vector3(7.35, 1.42, -1.685), 0.0042, Color("#ffe9b8"))
+	sign_.reparent(hot, false)
+	vapor(Vector3(7.35, 0.9, -1.3), 0.6, 1.1, Color(0.98, 0.96, 0.93), 0.8, 0.3, hot)
+	_add_lamp(Vector3(7.35, 0.7, -0.7), Color(1.0, 0.62, 0.30), 2.6, 1.3, 0.75)
+	(lamps[-1][0] as Node3D).reparent(hot, false)
+	_season_nodes.append([hot, ["winter"]])
 	_begin()
 	for i in 12:
 		prop("bloom_pink" if i % 2 else "bloom_gold", Vector3(3.6 + i * 0.26, 0.0, -3.2), 0.5 * i, 0.9)

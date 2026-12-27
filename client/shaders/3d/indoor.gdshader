@@ -18,6 +18,7 @@ varying vec3 axis;
 varying vec3 wnrm;
 
 void vertex() {
+	if (IN_SHADOW_PASS && COLOR.a < 0.75) VERTEX = vec3(0.0, -50.0, 0.0);   // 细条不落影（kit3d.gd 的 THIN）
 	point = VERTEX;
 	axis = abs(NORMAL);
 	wnrm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);

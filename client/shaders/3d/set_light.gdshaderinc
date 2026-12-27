@@ -6,7 +6,7 @@
 // 空气：越远的楼和树越往天色里化，前后就拉开了。掺在底色里，夜里、傍晚照旧跟着那个时段的光走
 const vec3 HAZE = vec3(0.70, 0.76, 0.80);
 float haze_at(vec3 world) {
-	return 0.68 * smoothstep(3.0, 46.0, -world.z);
+	return 0.32 * smoothstep(1.8, 10.0, -world.z) + 0.44 * smoothstep(8.0, 46.0, -world.z);
 }
 
 // 跟前那一条（路沿、马路、花池）：压在画面最底下，收成一块沉的，眼睛才往人身上去，不往边上跑（docs/SCENE_CRAFT.md「四边压暗」）
@@ -29,9 +29,18 @@ float hush(vec3 world) {
 	return 1.0 - (1.0 - off) * (1.0 - 0.60 * smoothstep(1.9, 3.3, world.y));
 }
 
+// 云影：天上的云在人身后落下大块的影子，一屏里有一片亮、一片暗，人站的那条线总在太阳里（舞台上叫让开主角的光）。
+// 顺着太阳的方向落：地上和墙上接得起来。慢慢地飘。to_sun 是世界里朝太阳的方向，返回照到几成
+float cloud_cover(vec3 world, vec3 to_sun) {
+	vec2 q = world.xz - to_sun.xz * (world.y / max(to_sun.y, 0.35));
+	q.x += TIME * 0.05;
+	float s = sin(q.x * 0.46 + 1.3 + 1.1 * sin(q.y * 0.42)) + 0.55 * sin(q.x * 0.93 - q.y * 0.61 + 2.0);
+	return 1.0 - 0.80 * smoothstep(-0.22, 0.10, s) * smoothstep(0.9, 2.4, -world.z) * (1.0 - smoothstep(26.0, 44.0, -world.z));
+}
+
 // 投影边缘：阴影图自己糊出来的那一圈，换成一格格的网点。a 是照到几成
 float shadow_edge(float a, vec2 frag, float px) {
-	float tone = 1.0 - smoothstep(0.08, 0.82, a);
+	float tone = 1.0 - smoothstep(0.30, 0.62, a);   // 只留贴着边的一窄条：以前半影有多宽就点多宽，影子一多，地上全是点子
 	return (1.0 - ink_dots(frag, px, tone) * step(0.02, tone)) * step(tone, 0.93);
 }
 

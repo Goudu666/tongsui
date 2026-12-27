@@ -48,6 +48,10 @@ SCANS = {
     "armchair_old": ("chinese_armchair", 900, 1, 0, 1.0, [], "#8a3a2e"),
     "drum_stool": ("chinese_stool", 500, 1, 0, 1.0, [], "#9a4a36"),
     "lifebuoy": ("lifebuoy", 1500, 2, 0, 1.0, [], ""),
+    "elephant_stone": ("carved_wooden_elephant", 1100, 1, 0, 15.0, [], "#b9b4a8"),
+    "barrel_stove": ("barrel_stove", 1300, 2, 0, 1.0, [], "#5a5450"),
+    "tea_table_old": ("chinese_tea_table", 700, 1, 0, 1.0, [], "#7e3b2c"),
+    "duck_toy": ("rubber_duck_toy", 500, 2, 0, 1.0, [], "#f0b93a"),
 }
 
 

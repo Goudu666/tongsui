@@ -53,8 +53,12 @@
 | `armchair_old` | [chinese_armchair](https://polyhaven.com/a/chinese_armchair) |
 | `drum_stool` | [chinese_stool](https://polyhaven.com/a/chinese_stool) |
 | `lifebuoy` | [lifebuoy](https://polyhaven.com/a/lifebuoy) |
+| `elephant_stone` | [carved_wooden_elephant](https://polyhaven.com/a/carved_wooden_elephant)（巴掌大的木雕，放大十五倍当石像） |
+| `barrel_stove` | [barrel_stove](https://polyhaven.com/a/barrel_stove) |
+| `tea_table_old` | [chinese_tea_table](https://polyhaven.com/a/chinese_tea_table) |
+| `duck_toy` | [rubber_duck_toy](https://polyhaven.com/a/rubber_duck_toy) |
 
-试过没用的：一匹瓷马、一只酒桶，减面以后碎成一块块的，看不出是什么。
+试过没用的：一匹瓷马、一只酒桶，减面以后碎成一块块的，看不出是什么。一门老炮（`cannon_01`），零件太多，减到五千多面就减不动了，一件顶别的四五件，没要。
 
 ### 天空
 

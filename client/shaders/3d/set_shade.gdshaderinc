@@ -39,7 +39,8 @@ void light() {
 		}
 		float lit = sun_lit(ndl, ATTENUATION, FRAGCOORD.xy, dot_px);
 		lit = mix(lit, ink_step(0.05, ndl) * smoothstep(0.05, 0.95, ATTENUATION), back) * gobo;
-		lit = mix(lit, 0.62 * ink_step(0.05, ndl), 0.34 * back);
+		lit = mix(lit, 0.62 * ink_step(0.05, ndl), 0.16 * back);   // 大片的明暗交给云影（cloud_cover），这里只收一点
+		if (in_room < 0.5) lit *= cloud_cover(wpos, mat3(INV_VIEW_MATRIX) * LIGHT);
 		DIFFUSE_LIGHT += lc * lit;
 	} else {
 		// 几盏灯的圈叠在一块不越叠越白：取最亮的那盏

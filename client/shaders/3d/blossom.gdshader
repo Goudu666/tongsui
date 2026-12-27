@@ -105,7 +105,7 @@ void light() {
 	float ndl = dot(NORMAL, LIGHT);
 	vec3 lc = LIGHT_COLOR / PI;
 	if (LIGHT_IS_DIRECTIONAL) {
-		DIFFUSE_LIGHT += lc * ink_step(0.02, ndl);
+		DIFFUSE_LIGHT += lc * ink_step(0.02, ndl) * cloud_cover(wpos, mat3(INV_VIEW_MATRIX) * LIGHT);
 	} else {
 		DIFFUSE_LIGHT = max(DIFFUSE_LIGHT, lamp_lit(lc, ndl, ATTENUATION, FRAGCOORD.xy, dot_px, 0.0) * 0.8);
 	}

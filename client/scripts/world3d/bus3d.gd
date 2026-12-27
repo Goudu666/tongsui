@@ -18,7 +18,7 @@ const DOORS := [5.6, 14.4]
 const ROAD := -0.82
 const REDB := Color("#b5402f")
 const CREAMB := Color("#f0e4c6")
-const FLOOR := Color("#7f6a56")
+const FLOOR := Color("#8a978c")      ## 灰绿的胶皮地板：以前是棕的，早晚的光一照，整个车厢都是一锅酱
 const NEAR_LAYER := 4
 const GREENV := Color("#3f7562")
 const RAIL := Color("#d9b04c")
@@ -90,8 +90,8 @@ func _body() -> void:
 		var x0: float = e[0]
 		var x1: float = e[1]
 		b(x0, x1, -0.12, 0.0, ZW, ZN, FLOOR)
-		for i in int((x1 - x0) / 0.36):   # 木条地板的缝
-			f3(x0 + 0.2 + i * 0.36, x0 + 0.215 + i * 0.36, ZW, ZN, FLOOR.darkened(0.3), 0.001)
+		for i in int((x1 - x0) / 1.44):   # 胶皮一卷宽一道缝
+			f3(x0 + 0.7 + i * 1.44, x0 + 0.712 + i * 1.44, ZW, ZN, FLOOR.darkened(0.2), 0.001)
 		# 走道当中一条磨亮的
 		f3(x0 + 0.1, x1 - 0.1, -0.5, 0.42, FLOOR.lightened(0.10), 0.0006)
 		_side(x0, x1)
@@ -225,13 +225,13 @@ func _seats() -> void:
 	_label("请勿将头手伸出窗外", Vector3(16.5, 3.13, ZW + 0.03), 0.0042, GREENV)
 
 
-func _seat(x: float, rows := [-1.98, -1.52], wood := WOOD_L) -> void:
+func _seat(x: float, rows := [-1.98, -1.52], wood := Color("#4f8fa0")) -> void:
 	var near: float = float(rows[1]) + 0.18
 	for z: float in rows:
-		for i in 4:
-			b(x - 0.22 + i * 0.11, x - 0.13 + i * 0.11, 0.42, 0.46, z - 0.2, z + 0.2, wood)
-		for i in 4:
-			b(x + 0.22, x + 0.26, 0.58 + i * 0.15, 0.7 + i * 0.15, z - 0.2, z + 0.2, wood)
+		# 坐垫、靠背各是一整块，靠背顶上一道扶手：一条条木条，一车厢都是横道
+		b(x - 0.22, x + 0.21, 0.41, 0.47, z - 0.2, z + 0.2, wood)
+		b(x + 0.22, x + 0.26, 0.60, 1.14, z - 0.2, z + 0.2, wood)
+		b(x + 0.21, x + 0.27, 1.14, 1.20, z - 0.2, z + 0.2, wood.darkened(0.25))
 	rod([Vector3(x - 0.2, 0.0, near), Vector3(x - 0.2, 0.42, near), Vector3(x + 0.23, 0.42, near), Vector3(x + 0.28, 1.2, near), Vector3(x + 0.28, 1.2, float(rows[0]) - 0.18)], 0.022, IRON, 6)
 	pole(Vector3(x + 0.2, 0.0, near), 0.022, 0.42, IRON, 0.022, 6)
 
@@ -339,7 +339,7 @@ func _near_side() -> void:
 		_near.append([_near_layer(part("near_pole", false, Vector3(x, 0.0, 0.0))), x, 1.3, 0.62, 0.0])
 	for x: float in [1.2, 4.3, 8.95, 14.7, 18.3]:
 		_begin()
-		_seat(0.0, [1.95, 2.4], WOOD)
+		_seat(0.0, [1.95, 2.4], Color("#3f7183"))
 		_near.append([_near_layer(part("near_seat", false, Vector3(x, 0.0, 0.0))), x, 2.2, 0.85, 0.0])
 	var i := 0
 	for x: float in [1.9, 3.9, 7.35, 8.55, 11.3, 13.35, 15.35, 17.85]:   # 躲开后头墙上的字

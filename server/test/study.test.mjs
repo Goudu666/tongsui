@@ -227,9 +227,10 @@ const rounds = (s, r, way, n, each) => {
 
   const back = C.events.filter((e) => /^sd_/.test(e.id) && e.weight < 1);
   assert.ok(back.length >= 23 && back.every((e) => e.arc && e.kind === "solo"), "都挂在 arc 上，一定来");
-  const others = C.events.filter((e) => e.arc && !/^(sd|sp)_/.test(e.id)); // 体育的（sp_）也是让着别人的，和念书的一样重，抽着来
-  assert.ok(C.events.filter((e) => e.arc && /^sp_/.test(e.id)).every((e) => e.weight >= 0.5), "体育的不比念书的更靠后");
-  assert.ok(others.every((e) => e.weight >= 1), "别的线同一天先来，不给念书的挤掉");
+  // 爱好和工作的往事都让着爱人、心愿那些长线（0.5），彼此一样重，抽着来；别的线都在念书的前头
+  const soft = (e) => /^(sd|sp|wj|wk)_/.test(e.id) || /^(pb|rb|past|mu|lv|sport|job)/.test(e.arc);
+  const others = C.events.filter((e) => e.arc && !soft(e));
+  assert.ok(others.length && others.every((e) => e.weight >= 1), "别的线同一天先来，不给念书的挤掉：" + others.filter((e) => e.weight < 1).map((e) => e.id).join(" "));
   console.log(`✓ 往后回来的：${back.length} 件，老师送的那本书从二十来岁问到七十岁，说的是同一本`);
 }
 

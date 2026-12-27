@@ -15,7 +15,7 @@
   kind: solo
   arc: jobshop.1
   stage: young
-  weight: 2
+  weight: 0.5
   requires: { minAge: 23, maxAge: 29, flags: [wk_open], notFlags: [shop_closed] }
   title: 少了一块
   text: 夜里一场大风，招牌刮走半边。早上来的人站在门口念，念出来的是另一家店。
@@ -37,7 +37,7 @@
   kind: solo
   arc: jobshop.2
   stage: middle
-  weight: 2
+  weight: 0.5
   requires: { minAge: 30, maxAge: 54, flags: [wk_open], notFlags: [shop_closed] }
   title: 半夜拍门
   text: 后半夜有人拍门板，要的东西你这儿从来不卖。门缝里看，是个抱着孩子的人。
@@ -59,7 +59,7 @@
   kind: solo
   arc: jobgoods.1
   stage: middle
-  weight: 2
+  weight: 0.5
   requires: { minAge: 30, maxAge: 57, flags: [wk_goods], notFlags: [shop_closed] }
   title: 上了报
   text: 报上登了你的店，豆腐块大小。电话响了一上午，头一个打来的，说地址印错了。
@@ -81,7 +81,7 @@
   kind: solo
   arc: jobshop.3
   stage: old
-  weight: 2
+  weight: 0.5
   requires: { minAge: 62, maxAge: 76, flags: [wk_open], notFlags: [shop_closed] }
   title: 上门板
   text: 末一天。老主顾一个个进来，手里都没空着。
@@ -103,7 +103,7 @@
   kind: solo
   arc: jobshop.4
   stage: old
-  weight: 2
+  weight: 0.5
   requires: { minAge: 66, maxAge: 84, flags: [rx_wj_heir] }
   title: 换了灯
   text: 伙计把店里的灯换成了白的，柜台也挪了。你站在从前站的地方。
@@ -123,7 +123,7 @@
   kind: solo
   arc: jobtwo.1
   stage: middle
-  weight: 3
+  weight: 0.5
   requires: { minAge: 30, maxAge: 56, flags: [wk_two], notFlags: [p_estranged, shop_closed] }
   title: 两个价
   text: 同一样东西，你说一个价，TA 说一个价。买东西的人看看你，又看看柜台那头。
@@ -146,7 +146,7 @@
   kind: solo
   arc: jobtwo.2
   stage: old
-  weight: 3
+  weight: 0.5
   requires: { minAge: 62, maxAge: 78, flags: [wk_two], notFlags: [p_estranged] }
   title: 旧账本
   text: 翻出头一年的账本。一页你的字，一页 TA 的字。
@@ -166,7 +166,7 @@
   kind: solo
   arc: jobrival.1
   stage: middle
-  weight: 2
+  weight: 0.5
   requires: { minAge: 31, maxAge: 55, flags: [wk_rival] }
   title: 楼下那个人
   text: 跟你争了这些年的那个人明天要调走。今晚站在你家楼下，拎着两瓶酒，没上来。
@@ -188,7 +188,7 @@
   kind: solo
   arc: jobrival.2
   stage: old
-  weight: 2
+  weight: 0.5
   requires: { minAge: 60, maxAge: 76, flags: [rx_wj_rival] }
   title: 对面坐下来的
   text: 公园里摆着棋。对面坐下一个人，先咳了一声。
@@ -212,7 +212,7 @@
   kind: solo
   arc: jobpal.1
   stage: middle
-  weight: 2
+  weight: 0.5
   requires: { minAge: 31, maxAge: 57, flags: [wk_pal] }
   title: 主桌
   text: 老搭档嫁闺女，非让你坐主桌。司仪念错了，念成是你家的喜事，底下鼓了掌。
@@ -235,7 +235,7 @@
   kind: solo
   arc: jobpal.2
   stage: old
-  weight: 2
+  weight: 0.5
   requires: { minAge: 60, maxAge: 74, flags: [wk_pal] }
   title: 两把椅子
   text: 单位要拆了。老搭档打电话来，问那两把椅子要不要。
@@ -255,7 +255,7 @@
   kind: solo
   arc: jobstar.1
   stage: middle
-  weight: 1
+  weight: 0.5
   requires: { minAge: 30, maxAge: 52, flags: [wk_star3] }
   title: 光荣榜
   text: 你的照片贴在大门口，进门的人都看得见。第三天早上，照片上多了两撇胡子。
@@ -277,7 +277,7 @@
   kind: solo
   arc: joblead.1
   stage: middle
-  weight: 3
+  weight: 0.5
   requires: { minAge: 31, maxAge: 55, flags: [wk_lead], notFlags: [laid_off, no_job] }
   title: 少一个
   text: 上头给了张单子，说你手底下的人要少一个。那栏空着，等你填。
@@ -304,7 +304,7 @@
   kind: solo
   arc: joblead.2
   stage: old
-  weight: 3
+  weight: 0.5
   requires: { minAge: 60, maxAge: 76, flags: [rx_wj_kept] }
   title: 一屋子人
   text: 开门，外头站了七八个，都喊你当年的职位。
@@ -322,7 +322,7 @@
   kind: solo
   arc: jobhand.1
   stage: middle
-  weight: 3
+  weight: 0.5
   requires: { minAge: 31, maxAge: 55, flags: [wk_hand], notFlags: [laid_off, no_job] }
   title: 一张车票
   text: 外地来的人把车票搁在你桌上，说那边等着你这双手。票是单程的。
@@ -344,7 +344,7 @@
   kind: solo
   arc: jobhand.2
   stage: old
-  weight: 3
+  weight: 0.5
   requires: { minAge: 60, maxAge: 76, flags: [wk_hand] }
   title: 最后一件
   text: 手抖了。桌上还剩一件，答应过人家的。
@@ -368,7 +368,7 @@
   kind: solo
   arc: jobtaught.1
   stage: old
-  weight: 2
+  weight: 0.5
   requires: { minAge: 64, maxAge: 82, flags: [wk_taught] }
   title: 一楼道的鞋
   text: 过年，教过的人一个带一个来了。鞋脱在外头，摆到了三楼。
@@ -386,7 +386,7 @@
   kind: solo
   arc: jobmoved.1
   stage: middle
-  weight: 1
+  weight: 0.5
   requires: { minAge: 32, maxAge: 57, flags: [wk_moved] }
   title: 从前那一行
   text: 路过从前干活的地方，里头有个年轻人，手上那个动作不对。你站住了。
@@ -408,7 +408,7 @@
   kind: solo
   arc: jobbig.1
   stage: middle
-  weight: 2
+  weight: 0.5
   requires: { minAge: 32, maxAge: 57, flags: [wk_big], notFlags: [shop_closed] }
   title: 第三块招牌
   text: 写招牌的师傅写到第三块，说你这个字越写越顺了，问要不要把头一块也换成新的。
@@ -430,7 +430,7 @@
   kind: solo
   arc: jobgoods.2
   stage: old
-  weight: 2
+  weight: 0.5
   requires: { minAge: 62, maxAge: 82, flags: [wk_regular] }
   title: 老样子
   text: 从前的熟客在街上叫住你，张口就说，老样子。
@@ -448,7 +448,7 @@
   kind: solo
   arc: jobgreat.1
   stage: middle
-  weight: 2
+  weight: 0.5
   requires: { minAge: 34, maxAge: 57, flags: [wk_great], work: { tag: great, old: 2 } }
   title: 打听的人
   text: 有个生人一路打听过来，问「{work}」是谁经手的。街坊朝你这边指了指。
@@ -470,7 +470,7 @@
   kind: solo
   arc: jobgreat.2
   stage: old
-  weight: 3
+  weight: 0.5
   requires: { minAge: 62, maxAge: 84, flags: [wk_great], work: { tag: great, old: 8 } }
   title: 那一回
   text: 有人提起「{work}」，说那一回自己也在。你看了看那张脸。
@@ -488,7 +488,7 @@
   kind: solo
   arc: joblet.1
   stage: middle
-  weight: 2
+  weight: 0.5
   requires: { minAge: 34, maxAge: 57, flags: [wk_let] }
   title: 放走的那个
   text: 当年放走的那个来了，身后也带着三个人。四个人站成一排，等你说话。
@@ -506,7 +506,7 @@
   kind: solo
   arc: jobcrew.1
   stage: old
-  weight: 3
+  weight: 0.5
   requires: { minAge: 62, maxAge: 82, flags: [wk_crew] }
   title: 三把椅子
   text: 你带出来的三个人约好了一块来，进门为坐哪把椅子争了起来。
@@ -524,7 +524,7 @@
   kind: solo
   arc: jobhard.1
   stage: old
-  weight: 3
+  weight: 0.5
   requires: { minAge: 62, maxAge: 82, flags: [wk_hard] }
   title: 送上门的
   text: 有个孩子敲门，说大人都弄不了。手里是一只不响的哨子。

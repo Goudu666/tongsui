@@ -23,7 +23,7 @@ function chain(rq, before, seen = new Set()) {
 }
 
 // 练爱好碰上的「一定来」的事给别的长线（爱人、想要的那样东西，默认 1）让路：排在前头会把它们挤断（docs/WANTS.md）
-const pushy = C.events.filter((e) => e.arc && /^(pb|rb|past|mu|lv|sport)/.test(e.arc) && e.weight >= 1);
+const pushy = C.events.filter((e) => e.arc && /^(pb|rb|past|mu|lv|sport|job)/.test(e.arc) && e.weight >= 1 && !/^sp_(b_|.*_kit_o$)/.test(e.id)); // 体育末了那几件（老了才有，窗口窄）照原样，走不走得到由 sport_back.test 钉着
 assert.equal(pushy.map((e) => e.id).join(" "), "", "爱好的 arc 写 weight: 0.5");
 
 let n = 0;

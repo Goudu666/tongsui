@@ -44,7 +44,33 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 	_season_props()
 	set_look(look)
 	_props_in(["winter"], [["snowman", Vector3(17.6, 0, -1.25), -0.2, 1.05], ["snow_heap", Vector3(4.2, 0, -1.2), 0.0, 0.9], ["snow_bank", Vector3(29.0, 0, -1.2)]], [[2.0, 16.6, 1.0], [27.0, 18.6, 0.85]])
+	# 冬天水边和广场后头几株红梅，灯杆上挂灯笼：过年了
+	Plum.plant(self, [[Vector3(15.6, 0, -2.2), 1.05, 0.2], [Vector3(25.2, 0, -3.3), 1.25, 2.7], [Vector3(28.6, 0, -3.6), 1.15, 0.6], [Vector3(31.6, 0, -4.4), 1.3, 1.9]])
+	_year_lanterns()
 	set_season(season)
+
+
+## 过年灯杆上挂的红灯笼，一根杆子两只
+func _year_lanterns() -> void:
+	var nd := Node3D.new()
+	add_child(nd)
+	_begin()
+	for x: float in [13.7, 16.7, 24.4, 29.5, 32.8]:
+		var z := -1.52 if x < 17.5 else -2.35
+		bx("iron_fence", x - 0.42, x + 0.42, 2.86, 2.89, z - 0.015, z + 0.015)
+		for s: float in [-0.36, 0.36]:
+			var c := Vector3(x + s, 2.60, z)
+			for y: float in [-0.17, 0.15]:
+				cyl("brass", c + Vector3(0, y, 0), 0.07, 0.07, 0.03, 8)
+			cyl("brass", c - Vector3(0, 0.36, 0), 0.035, 0.012, 0.18, 6)
+			var g := MeshInstance3D.new()
+			g.mesh = Kit.ellipsoid(Vector3(0.20, 0.165, 0.20), 14, 9)
+			g.material_override = _mat("lantern")
+			g.position = c
+			g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			nd.add_child(g)
+	_commit(nd, false)
+	_by_season.append([nd, ["winter"]])
 
 
 ## Blender 做的街上小件（set3d.prop）

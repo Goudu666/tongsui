@@ -55,6 +55,9 @@ SCANS = {
     "microscope": ("vintage_microscope", 1400, 3, 0, 1.0, [], ""),
     "bust": ("marble_bust_01", 1300, 1, 0, 1.0, [], "#d9d2c2"),
     "board_stand": ("standing_chalkboard_01", 900, 3, 0, 1.0, [], ""),
+    "lantern_wood": ("wooden_lantern_01", 900, 3, 0, 1.0, [], ""),
+    "basket_flat": ("wicker_basket_02", 1000, 1, 0, 1.0, [], "#c79c5e"),
+    "bucket_wood": ("wooden_bucket_01", 800, 2, 0, 1.0, [], ""),
 }
 
 

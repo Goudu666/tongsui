@@ -1,0 +1,35 @@
+# 读书（线：read）。字段说明见 docs/PURSUITS.md 第 2 节
+- id: read
+  name: 读书
+  ages: [5, 120]
+  counts: [lib_read, read_store, hm_books, borrow_book]
+  ranks: { 1: 坐得住了, 2: 一页不落, 3: 啃完一整本, 4: 会挑书了, 5: 书架满了, 6: 读得出好坏, 7: 有人来借书, 8: 能给人讲, 9: 自己也写, 10: 一屋子的书 }
+  ways:
+    - id: rd_page
+      name: 看会儿书
+      lv: 0
+      spots: ["@desk", lib_seat]
+      anywhere: true
+      like: lib_read
+      stats: { mind: 0.3 }
+      needs: { energy: -4, mood: 2 }
+      says:
+        raw: [这个字念什么来着, 又看串行了, 先看看还剩几页]
+        good: [这一段写得真好, 再看一章就睡, 原来是这么回事]
+        mate: [你看这一句, 你那本好看吗]
+      makes:
+        - { id: comic, title: 一本小人书, rounds: 3, text: 翻到最后一页，又从头翻了一遍。 }
+        - { id: tales, title: 一本民间故事, rounds: 5, lv: 1, text: 合上书，夜里不太敢去厕所了。 }
+        - { id: novel, title: 一部厚小说, rounds: 8, lv: 3, feat: true, text: 看完了。坐着没动，天已经黑透了。 }
+        - { id: more, title: 又一本书, rounds: 6, lv: 2, again: true, text: 又看完一本，插回架子上。 }
+    - id: rd_note
+      name: 抄几段下来
+      lv: 5
+      spots: ["@desk", lib_seat]
+      like: study
+      stats: { mind: 0.36 }
+      needs: { energy: -5, mood: 2 }
+      xp: 1.15
+      says: { raw: [抄得手酸, 这本子快写满了], good: [抄一遍才算读过, 这句得留着] }
+      makes:
+        - { id: notebook, title: 一本摘抄, rounds: 8, again: true, text: 一个本子抄满了，扉页写上了名字。 }

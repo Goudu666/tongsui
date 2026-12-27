@@ -1,0 +1,421 @@
+// 爱好（content/pursuits/*.yaml，说明见 docs/PURSUITS.md）：一轮值多少熟练度、几级、长多少能力值、做出了什么。纯函数，不依赖 Nakama。
+//
+// 一轮一轮怎么来（走过去、饿了吃、困了睡、几点了）归 free.ts；这儿只管「做完一轮，这个人身上变了什么」。
+// 平常日子里做的那几件（counts）也算练，在 world.ts 结算那件事的时候顺手记一笔（pursuitCount）。
+//
+// 记在 Person.pursuits（可选字段，用到时才建）。升级是标记 pu_<爱好>_<级>，一辈子都在，事件、关口、结局直接认。
+
+interface PursuitMake {
+  id: string; title: string; text: string; rounds: number; lv: number;
+  requires: { minAge?: number; maxAge?: number; flags?: string[]; notFlags?: string[] };
+  steps?: string[]; with?: string[]; money?: number; feat?: boolean; again?: boolean; flags?: string[]; tag?: string;
+}
+
+interface PursuitWay {
+  id: string; name: string; lv: number; spots: string[]; anywhere: boolean;
+  /** 借哪件行动的动作和声音 */
+  like: string;
+  requires: { minAge?: number; maxAge?: number; flags?: string[]; notFlags?: string[] };
+  lock?: string;
+  who?: "solo" | "duo";
+  stats: Partial<Stats>; needs: Partial<Needs>; money: number; xp: number;
+  says: { raw: string[]; good: string[]; mate?: string[] };
+  makes: PursuitMake[];
+}
+
+interface PursuitDef {
+  id: string; line: "study" | "read" | "music" | "paint" | "sport"; name: string; ages: [number, number];
+  requires: { flags?: string[]; notFlags?: string[] };
+  counts: string[]; ranks: string[]; ways: PursuitWay[];
+}
+
+interface PursuitContent {
+  xp: number[]; round: number; caps: [number, number][]; auto: number; autoTop: number; grow: number; growLv: number; close: number; levelStat: number; duo: number;
+  spark: { chance: number; rounds: number; x: number };
+  pay: number[]; works: number;
+  visits: { line?: string; ages?: [number, number]; text: string; mood?: number; spark?: boolean }[];
+  list: PursuitDef[];
+}
+
+interface Content { pursuits?: PursuitContent }
+
+/** 一样爱好练到哪儿了。xp 熟练度；n 亲手来过几轮；lv 上回算的是几级（封着的时候比熟练度该有的低） */
+interface PursuitEntry {
+  xp: number; n: number; lv: number; from: number;
+  /** 手上那样东西做到第几轮了，做成过的有哪些（again 的记回数） */
+  wip?: { [makeId: string]: number };
+  done?: { [makeId: string]: number };
+  /** 各条线自己的一格（PursuitCtx.own），存成一段文字：对象太多，房间一秒十跳都要拷一遍（store.ts 的 roomPlain） */
+  own?: string;
+}
+
+/** 停下来练的这个岁数里已经长了多少（到 grow 就只长手艺），挣了多少 */
+interface PursuitYear { age: number; body: number; mind: number; charm: number; close: number; money: number }
+
+interface PursuitWork { id: number; p: string; m: string; by: Role; with: boolean; age: number; turn: number; title: string; q: number; tag?: string; at: string }
+
+interface Person { pursuits?: { [id: string]: PursuitEntry }; pursuitYear?: PursuitYear }
+interface LifeState { works?: PursuitWork[] }
+interface Legacy { works?: { life: number; p: string; by: Role; with: boolean; name: string; age: number; title: string; q: number; tag?: string }[] }
+interface LogEntry { pursuit?: { role: Role; id: string; name: string; lv?: number; rank?: string; work?: string } }
+
+interface PursuitCtx { s: LifeState; c: Content; role: Role; id: string; way: PursuitWay; lv: number; age: number; duo: boolean; nth: number; own: any }
+interface PursuitMade { title: string; text: string; won?: boolean; money?: number; feat?: boolean; xp?: number; tag?: string; flags?: string[] }
+interface PursuitHooks { round?(x: PursuitCtx): { made?: PursuitMade; say?: string; stop?: string } | null }
+
+/** 做完一轮，给人看的 */
+interface PursuitTurn {
+  xp: number; s: Partial<Stats>; money: number;
+  /** 升了几级就是新的级数和叫法；open 是新开的做法 */
+  lv?: number; rank?: string; open?: string[];
+  /** 熟练度够了，岁数压着 */
+  held?: boolean;
+  /** 这个岁数能力值长够了 */
+  full?: boolean;
+  step?: string; made?: { title: string; text: string; q: number; with: boolean; won?: boolean };
+  say?: string; stop?: string;
+}
+
+var PURSUIT_PREFIX = "pu_";
+var PURSUIT_OWN_MAX = 48000;
+/** 一轮最多长掉剩下空间的几成 */
+var PURSUIT_EASE = 0.07;
+/** 能一直出的那种东西，单子上一样只留最好的几件 */
+var PURSUIT_SAME = 6;
+
+function pursuitFind(c: Content, id: string | null | undefined): PursuitDef | null {
+  var list = c.pursuits && id ? c.pursuits.list : [];
+  for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+  return null;
+}
+
+function pursuitWay(def: PursuitDef, id: string | null | undefined): PursuitWay | null {
+  for (var i = 0; i < def.ways.length; i++) if (def.ways[i].id === id) return def.ways[i];
+  return null;
+}
+
+function pursuitOf(p: Person, id: string): PursuitEntry | null {
+  return (p.pursuits && p.pursuits[id]) || null;
+}
+
+function pursuitLv(p: Person, id: string): number {
+  var e = pursuitOf(p, id);
+  return e ? e.lv : 0;
+}
+
+/** 熟练度该有几级（不看岁数） */
+function pursuitLevelOf(c: Content, xp: number): number {
+  var t = c.pursuits!.xp, n = 0;
+  while (n < t.length && xp >= t[n]) n++;
+  return n;
+}
+
+function pursuitCap(c: Content, age: number): number {
+  var caps = c.pursuits!.caps;
+  for (var i = 0; i < caps.length; i++) if (age < caps[i][0]) return caps[i][1];
+  return 10;
+}
+
+/** 离下一级走了几成（0～100） */
+function pursuitPct(c: Content, e: PursuitEntry): number {
+  var t = c.pursuits!.xp;
+  if (e.lv >= t.length) return 100;
+  var lo = e.lv > 0 ? t[e.lv - 1] : 0;
+  return Math.floor(lifeClamp((e.xp - lo) / (t[e.lv] - lo), 0, 1) * 100);
+}
+
+function pursuitMeets(p: Person, age: number, rq: PursuitWay["requires"]): boolean {
+  if (rq.minAge !== undefined && age < rq.minAge) return false;
+  if (rq.maxAge !== undefined && age > rq.maxAge) return false;
+  return lifeHasAll(p.flags, rq.flags) && lifeHasNone(p.flags, rq.notFlags);
+}
+
+/** 这个人这会儿做不做得了这种做法。做不了返回给人看的原因 */
+function pursuitCant(s: LifeState, c: Content, role: Role, def: PursuitDef, way: PursuitWay): string | null {
+  var p = s.persons![role], age = lifeAgeAt(s.turn);
+  if (age < def.ages[0]) return "还太小了，" + def.ages[0] + " 岁再说";
+  if (age > def.ages[1]) return "身子骨不许了";
+  if (!pursuitMeets(p, age, def.requires)) return "这样还轮不到你";
+  if (pursuitLv(p, def.id) < way.lv) return way.lv + " 级才会";
+  if (!pursuitMeets(p, age, way.requires)) return way.lock || "这会儿做不了";
+  return null;
+}
+
+/** 整条赋值，不往局面里的对象上就地加键 */
+function pursuitPut(p: Person, id: string, e: PursuitEntry): void {
+  var all: { [id: string]: PursuitEntry } = {};
+  for (var k in p.pursuits || {}) all[k] = p.pursuits![k];
+  all[id] = e;
+  p.pursuits = all;
+}
+
+function pursuitCopy<T>(m: { [k: string]: T } | undefined): { [k: string]: T } {
+  var out: { [k: string]: T } = {};
+  for (var k in m || {}) out[k] = m![k];
+  return out;
+}
+
+/** 停下来练的这个岁数的账：换了岁数从头记 */
+function pursuitYear(p: Person, age: number): PursuitYear {
+  if (!p.pursuitYear || p.pursuitYear.age !== age) p.pursuitYear = { age: age, body: 0, mind: 0, charm: 0, close: 0, money: 0 };
+  return p.pursuitYear;
+}
+
+function pursuitHooks(line: string): PursuitHooks {
+  if (line === "music") return PURSUIT_MUSIC;
+  if (line === "study") return PURSUIT_STUDY;
+  if (line === "read") return PURSUIT_READ;
+  if (line === "paint") return PURSUIT_PAINT;
+  return PURSUIT_SPORT;
+}
+
+function pursuitOwn(e: PursuitEntry): any {
+  try { return e.own ? JSON.parse(e.own) : {}; } catch (x) { return {}; }
+}
+
+/**
+ * 记熟练度、看升没升级。top 是这一笔最多能把人推到几级（平常日子里做的事有个顶）。
+ * 升了：打标记、最长的那项能力另加一点；3、5、7、10 级进长卷
+ */
+function pursuitGain(s: LifeState, c: Content, role: Role, def: PursuitDef, xp: number, top: number, out: PursuitTurn): LogEntry[] {
+  var P = c.pursuits!, p = s.persons![role], age = lifeAgeAt(s.turn), was = pursuitOf(p, def.id), logs: LogEntry[] = [];
+  var e: PursuitEntry = { xp: 0, n: 0, lv: 0, from: age };
+  for (var k in was || {}) (e as any)[k] = (was as any)[k];
+  if (top < 10) xp = Math.max(0, Math.min(xp, P.xp[top] - 1 - e.xp)); // 平常日子里做的，攒到顶上那一级就不再往前推
+  e.xp = Math.round((e.xp + xp) * 10) / 10;
+  var full = pursuitLevelOf(c, e.xp), lv = Math.max(e.lv, Math.min(full, pursuitCap(c, age)));
+  if (full > lv) out.held = true;
+  for (var n = e.lv + 1; n <= lv; n++) {
+    lifeAddFlags(p, [PURSUIT_PREFIX + def.id + "_" + n]);
+    if (n === 5 || n === 8) lifeAddFlags(p, ["pl_" + def.line + "_" + n]);
+  }
+  if (lv > e.lv) {
+    var best: StatKey = "mind", bv = -1, sum: any = {};
+    def.ways.forEach(function (w) { for (var sk in w.stats) { sum[sk] = (sum[sk] || 0) + (w.stats as any)[sk]; if (sum[sk] > bv) { bv = sum[sk]; best = sk as StatKey; } } });
+    var before = p.stats[best];
+    if (top >= 10) { // 只有停下来练的才另加：平常做事该长多少，成长规则已经算过了
+      p.stats[best] = lifeClamp(Math.round((before + P.levelStat * (lv - e.lv)) * 1000) / 1000, 0, 10);
+      out.s[best] = Math.round(((out.s[best] || 0) + p.stats[best] - before) * 1000) / 1000;
+    }
+    out.lv = lv;
+    out.rank = def.ranks[lv - 1];
+    out.open = def.ways.filter(function (w) { return w.lv > e.lv && w.lv <= lv && pursuitMeets(p, age, w.requires); }).map(function (w) { return w.name; });
+    var mark = [10, 7, 5, 3].filter(function (m) { return m <= lv && m > e.lv; })[0];
+    if (mark) {
+      var g = lifeEntry(s, "pursuit", def.name + "练到第 " + mark + " 级，" + def.ranks[mark - 1] + "。");
+      g.pursuit = { role: role, id: def.id, name: def.name, lv: mark, rank: def.ranks[mark - 1] };
+      s.log.push(g);
+      logs.push(g);
+    }
+    e.lv = lv;
+  }
+  pursuitPut(p, def.id, e);
+  return logs;
+}
+
+/** 手上轮到哪样东西：照写的先后，头一样够得着、没做成过的；都做成了就在 again 的里头挑做得最少的 */
+function pursuitNext(s: LifeState, role: Role, way: PursuitWay, e: PursuitEntry): PursuitMake | null {
+  var p = s.persons![role], age = lifeAgeAt(s.turn), best: PursuitMake | null = null;
+  for (var i = 0; i < way.makes.length; i++) {
+    var m = way.makes[i], n = (e.done && e.done[m.id]) || 0;
+    if (m.lv > e.lv || !pursuitMeets(p, age, m.requires)) continue;
+    if (!m.again) { if (!n) return m; continue; }
+    if (!best || n < ((e.done && e.done[best.id]) || 0)) best = m;
+  }
+  return best;
+}
+
+/** 两个人凑着做的：TA 这会儿正做的（爱好 id、做法 id）对得上没有 */
+function pursuitWithOk(m: PursuitMake, way: PursuitWay, mate: { id: string; way: string } | null): boolean {
+  if (!m.with) return false;
+  if (!mate) return false;
+  return m.with.indexOf(mate.way) >= 0 || m.with.indexOf(mate.id) >= 0 || (m.with.indexOf("same") >= 0 && mate.way === way.id);
+}
+
+/** 留一件作品。一直能出的（again）一样只留最好的几件；整张单子满了，先丢分数最低的 */
+function pursuitKeep(s: LifeState, c: Content, w: PursuitWork): void {
+  var list = (s.works || []).concat([w]);
+  var same = list.filter(function (x) { return x.by === w.by && x.p === w.p && x.m === w.m && !!x.m; });
+  if (same.length > PURSUIT_SAME) {
+    var worst = same.reduce(function (a, b) { return b.q < a.q ? b : a; });
+    list = list.filter(function (x) { return x !== worst; });
+  }
+  if (list.length > c.pursuits!.works) {
+    var low = 0;
+    for (var i = 1; i < list.length - 1; i++) if (list[i].q < list[low].q) low = i;
+    list = list.filter(function (x, i) { return i !== low; });
+  }
+  s.works = list;
+}
+
+/** 挣的钱按这一个日子封顶，超出的只给一成 */
+function pursuitPay(c: Content, p: Person, yr: PursuitYear, lv: number, money: number): number {
+  if (money <= 0) { var cost = Math.min(p.money, -money); p.money = Math.round((p.money - cost) * 10) / 10; return -cost; }
+  var room = Math.max(0, c.pursuits!.pay[lv] - yr.money), got = Math.round((Math.min(money, room) + Math.max(0, money - room) * 0.1) * 10) / 10;
+  yr.money = Math.round((yr.money + got) * 10) / 10;
+  p.money = Math.round((p.money + got) * 10) / 10;
+  return got;
+}
+
+/**
+ * 做完一轮。spark 是灵感乘的数；mate 是 TA 这会儿在做什么；at 是作品上记的地方；nth 是这一坐第几轮（从 0 数）
+ */
+function pursuitRound(s: LifeState, c: Content, role: Role, def: PursuitDef, way: PursuitWay, o: { spark: number; mate: { id: string; way: string } | null; nth: number; at: string; last?: string }): { t: PursuitTurn; logs: LogEntry[] } {
+  var P = c.pursuits!, p = s.persons![role], age = lifeAgeAt(s.turn), yr = pursuitYear(p, age);
+  var duo = !!o.mate && o.mate.id === def.id && way.who !== "solo", eff = worldEfficiency(c, p), lv0 = pursuitLv(p, def.id);
+  var t: PursuitTurn = { xp: 0, s: {}, money: 0 }, logs: LogEntry[] = [], k: string;
+
+  // 口子（pursuit_<线>.ts）先说
+  var hooks = pursuitHooks(def.line), e0 = pursuitOf(p, def.id), own = e0 ? pursuitOwn(e0) : {}, said: ReturnType<NonNullable<PursuitHooks["round"]>> = null;
+  if (hooks.round) said = hooks.round({ s: s, c: c, role: role, id: def.id, way: way, lv: lv0, age: age, duo: duo, nth: o.nth, own: own });
+
+  // 能力值：和平常做事一样的成长规则，一个岁数里封顶
+  for (k in way.stats) {
+    var sk = k as "body" | "mind" | "charm", left = P.grow + P.growLv * Math.floor(lv0 / 3) - yr[sk];
+    if (left <= 0.02) { t.full = true; continue; }
+    var was = p.stats[sk];
+    lifeApplySelf(p, (function () { var d: any = {}; d[sk] = (way.stats as any)[sk] * eff; return d; })(), growthCtx(s, c, "action", true));
+    var got = Math.min(p.stats[sk] - was, left * PURSUIT_EASE); // 越靠近这个岁数的顶长得越慢：头一阵长得快，往后一直有，二十来分钟才到
+    p.stats[sk] = Math.round((was + got) * 1000) / 1000;
+    yr[sk] = Math.round((yr[sk] + got) * 1000) / 1000;
+    if (got > 0) (t.s as any)[sk] = Math.round(got * 1000) / 1000;
+  }
+
+  // 熟练度
+  t.xp = Math.round(P.round * way.xp * eff * o.spark * (duo ? P.duo : 1) * ((said && said.made && said.made.xp) || 1) * 10) / 10;
+  logs = logs.concat(pursuitGain(s, c, role, def, t.xp, 10, t));
+  var e = pursuitCopy(pursuitOf(p, def.id) as any) as any as PursuitEntry;
+  e.n = (e.n || 0) + 1;
+  if (hooks.round) { var text = JSON.stringify(own); if (text.length <= PURSUIT_OWN_MAX) e.own = text; }
+
+  // 手上那样东西
+  var made: PursuitMade | null = (said && said.made) || null, mid = "", withTa = duo && !!made;
+  if (!made) {
+    var m = pursuitNext(s, role, way, e), ok = !!m && (!m.with || pursuitWithOk(m, way, o.mate));
+    if (m && !ok) { m = null; for (var mi = 0; mi < way.makes.length && !m; mi++) { var mm = way.makes[mi]; if (!mm.with && mm.lv <= e.lv && pursuitMeets(p, age, mm.requires) && (mm.again || !(e.done && e.done[mm.id]))) m = mm; } }
+    if (m) {
+      var n = ((e.wip && e.wip[m.id]) || 0) + 1, wip = pursuitCopy(e.wip);
+      if (m.steps) {
+        var a = Math.floor(((n - 1) * m.steps.length) / m.rounds), b = Math.floor((n * m.steps.length) / m.rounds);
+        if (b > a) t.step = m.steps[b - 1];
+      }
+      if (n >= m.rounds) {
+        delete wip[m.id];
+        var done = pursuitCopy(e.done);
+        done[m.id] = (done[m.id] || 0) + 1;
+        e.done = done;
+        made = { title: m.title, text: m.text, money: m.money, feat: m.feat, tag: m.tag, flags: m.flags };
+        mid = m.id; withTa = !!m.with || duo;
+        if (!m.again) lifeAddFlags(p, ["pm_" + def.id + "_" + m.id]);
+      } else wip[m.id] = n;
+      e.wip = wip;
+    }
+  }
+  pursuitPut(p, def.id, e);
+  if (made) {
+    var q = Math.round(lifeClamp(28 + e.lv * 6 + (eff - 0.9) * 30 + (freeRand(s) - 0.5) * 20, 5, 100));
+    if (made.flags) lifeAddFlags(p, made.flags);
+    if (made.won !== false) {
+      var last = s.works && s.works.length ? s.works[s.works.length - 1].id : 0;
+      var work: PursuitWork = { id: last + 1, p: def.id, m: mid, by: role, with: withTa, age: age, turn: s.turn, title: made.title, q: q, at: o.at };
+      if (made.tag) work.tag = made.tag;
+      pursuitKeep(s, c, work);
+    }
+    t.made = { title: made.title, text: made.text, q: q, with: withTa };
+    if (made.won !== undefined) t.made.won = made.won;
+    if (made.feat) {
+      var g = lifeEntry(s, "pursuit", made.text);
+      g.pursuit = { role: role, id: def.id, name: def.name, work: made.title };
+      s.log.push(g);
+      logs.push(g);
+    }
+  }
+  var money = way.money + ((made && made.money) || 0);
+  if (money) t.money = pursuitPay(c, p, yr, e.lv, money);
+
+  // 两个人做同一样：亲近
+  if (duo && yr.close < P.close) {
+    var bc = s.bond.close;
+    lifeApplyBond(s, c, { close: 0.4 });
+    yr.close = Math.round((yr.close + Math.max(0.05, s.bond.close - bc)) * 100) / 100;
+  }
+
+  // 头上冒的话：有步子、有成的就不抢话
+  if (said && said.say) t.say = said.say;
+  else if (!t.step && !t.made) {
+    var says = duo && way.says.mate && freeRand(s) < 0.4 ? way.says.mate : e.lv < way.lv + 2 ? way.says.raw : way.says.good;
+    if (says.length > 1) says = says.filter(function (x) { return x !== o.last; }); // 不连着说同一句
+    t.say = says[Math.floor(freeRand(s) * says.length)];
+  }
+  if (said && said.stop) t.stop = said.stop;
+  return { t: t, logs: logs };
+}
+
+/** 平常日子里做了 counts 里的事：记一笔。times 是做了几遍 */
+function pursuitCount(s: LifeState, c: Content, role: Role, act: Action, times: number): LogEntry[] {
+  if (!c.pursuits || !(times > 0) || act.duty || act.sleep) return [];
+  for (var i = 0; i < c.pursuits.list.length; i++) {
+    var def = c.pursuits.list[i];
+    if (def.counts.indexOf(act.id) < 0) continue;
+    return pursuitGain(s, c, role, def, c.pursuits.auto * Math.min(times, 3), c.pursuits.autoTop, { xp: 0, s: {}, money: 0 });
+  }
+  return [];
+}
+
+/** WORLD 里的那一份：各样几级、离下一级几成、是不是岁数压着、手上那样东西做到几成 */
+function pursuitView(s: LifeState, c: Content, role: Role): { [id: string]: [number, number, number] } {
+  var out: { [id: string]: [number, number, number] } = {}, p = s.persons![role];
+  if (!c.pursuits || !p.pursuits) return out;
+  for (var i = 0; i < c.pursuits.list.length; i++) {
+    var id = c.pursuits.list[i].id, e = p.pursuits[id];
+    if (e) out[id] = [e.lv, pursuitPct(c, e), pursuitLevelOf(c, e.xp) > e.lv ? 1 : 0];
+  }
+  return out;
+}
+
+/** 发出去的快照不带各条线自己的一格 */
+function pursuitSight(persons: LifeState["persons"]): LifeState["persons"] {
+  if (!persons || (!persons.qing.pursuits && !persons.mei.pursuits)) return persons;
+  var out: any = {};
+  for (var i = 0; i < ROLES.length; i++) {
+    var p: any = pursuitCopy(persons[ROLES[i]] as any);
+    if (p.pursuits) {
+      var all: any = {};
+      for (var k in p.pursuits) { all[k] = pursuitCopy(p.pursuits[k]); delete all[k].own; }
+      p.pursuits = all;
+    }
+    out[ROLES[i]] = p;
+  }
+  return out;
+}
+
+/** 走完一世：挑最好的六件记进传承，一直翻得到 */
+function pursuitCarry(s: LifeState): void {
+  if (!s.works || !s.works.length || !s.persons) return;
+  var lg = legacyOf(s), life = s.life || 1;
+  if (lg.works && lg.works.some(function (w) { return w.life === life; })) return;
+  var best = s.works.slice().sort(function (a, b) { return b.q - a.q || a.id - b.id; }).slice(0, 6);
+  lg.works = (lg.works || []).concat(best.map(function (w) {
+    var out: any = { life: life, p: w.p, by: w.by, with: w.with, name: s.persons![w.by].name, age: w.age, title: w.title, q: w.q };
+    if (w.tag) out.tag = w.tag;
+    return out;
+  })).slice(-120);
+}
+
+/** 内容修复（save.ts 的 lifeRepair）：已经没有的爱好摘掉 */
+function pursuitRepair(s: LifeState, c: Content, notes: string[]): void {
+  for (var r = 0; r < ROLES.length && s.persons; r++) {
+    var p = s.persons[ROLES[r]], all: { [id: string]: PursuitEntry } = {}, gone = false;
+    if (!p || !p.pursuits) continue;
+    for (var id in p.pursuits) {
+      if (pursuitFind(c, id)) all[id] = p.pursuits[id];
+      else { gone = true; notes.push("persons." + ROLES[r] + " 的爱好 " + id + " 已不存在，摘掉"); }
+    }
+    if (gone) p.pursuits = all;
+  }
+  if (s.works) {
+    var kept = s.works.filter(function (w) { return !!pursuitFind(c, w.p); });
+    if (kept.length < s.works.length) { notes.push("作品里有 " + (s.works.length - kept.length) + " 件的爱好已不存在，收走"); s.works = kept; }
+  }
+  freeRepair(s, c, notes);
+}

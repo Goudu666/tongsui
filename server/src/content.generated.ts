@@ -127734,7 +127734,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "8a5e03cb4e32",
+ "version": "bbf4e279db6a",
  "drama": {
   "recall": {
    "letter": {
@@ -181120,5 +181120,886 @@ var CONTENT: Content = {
    ],
    "line": "{ta}的爱人来打听过{ta}爱吃什么。{name}说不挑，说完又追下楼去。"
   }
- ]
+ ],
+ "pursuits": {
+  "xp": [
+   30,
+   90,
+   180,
+   310,
+   480,
+   710,
+   1010,
+   1410,
+   1940,
+   2640
+  ],
+  "round": 10,
+  "caps": [
+   [
+    12,
+    5
+   ],
+   [
+    18,
+    8
+   ]
+  ],
+  "auto": 20,
+  "autoTop": 6,
+  "grow": 0.6,
+  "growLv": 0.15,
+  "close": 4,
+  "levelStat": 0.08,
+  "duo": 1.25,
+  "spark": {
+   "chance": 0.12,
+   "rounds": 4,
+   "x": 1.4
+  },
+  "pay": [
+   0,
+   0,
+   0,
+   2,
+   4,
+   6,
+   10,
+   16,
+   24,
+   36,
+   50
+  ],
+  "works": 160,
+  "visits": [
+   {
+    "text": "窗外下起雨来，屋里更静了",
+    "mood": 4
+   },
+   {
+    "text": "楼下有人喊吃饭，喊的不是你",
+    "mood": 3
+   },
+   {
+    "text": "邻居端来一碗绿豆汤",
+    "mood": 6
+   },
+   {
+    "text": "停电了，点了根蜡烛接着来",
+    "spark": true
+   },
+   {
+    "text": "一只猫蹲在旁边看了半天",
+    "mood": 6
+   },
+   {
+    "text": "收音机里放了首老歌",
+    "mood": 4
+   },
+   {
+    "ages": [
+     3,
+     17
+    ],
+    "text": "妈妈推开门看了一眼，又带上了",
+    "mood": 3
+   },
+   {
+    "ages": [
+     22,
+     60
+    ],
+    "text": "手机响了两声，没去管它",
+    "mood": 3
+   },
+   {
+    "line": "music",
+    "text": "楼上有人跟着哼了两句",
+    "spark": true
+   },
+   {
+    "line": "music",
+    "text": "路过的小孩站住不走了",
+    "mood": 6
+   },
+   {
+    "line": "study",
+    "text": "这道题忽然想通了",
+    "spark": true
+   },
+   {
+    "line": "study",
+    "text": "桌角多了一杯热牛奶",
+    "mood": 5
+   },
+   {
+    "line": "read",
+    "text": "书里掉出一张旧车票",
+    "spark": true
+   },
+   {
+    "line": "read",
+    "text": "看到一句话，抬头想了半天",
+    "spark": true
+   },
+   {
+    "line": "paint",
+    "text": "光从窗户斜着进来，正好",
+    "spark": true
+   },
+   {
+    "line": "paint",
+    "text": "颜料蹭到了鼻子上",
+    "mood": 5
+   },
+   {
+    "line": "sport",
+    "text": "起风了，凉快",
+    "mood": 5
+   },
+   {
+    "line": "sport",
+    "text": "场边有人叫了声好",
+    "spark": true
+   }
+  ],
+  "list": [
+   {
+    "id": "study",
+    "line": "study",
+    "name": "学习",
+    "ages": [
+     6,
+     120
+    ],
+    "requires": {},
+    "counts": [
+     "study",
+     "club_math",
+     "tutor"
+    ],
+    "ranks": [
+     "坐得住了",
+     "作业写得完",
+     "错题会改了",
+     "上课听得懂",
+     "老师记住你了",
+     "能给人讲题",
+     "年级里有名",
+     "啃得动难题",
+     "自己找题做",
+     "一门学问在身"
+    ],
+    "ways": [
+     {
+      "id": "st_home",
+      "name": "写作业",
+      "lv": 0,
+      "spots": [
+       "office_desk",
+       "away_desk",
+       "desk_qing",
+       "kid_desk_qing",
+       "desk_mei",
+       "kid_desk_mei",
+       "compound_desk_qing",
+       "compound_kid_desk_qing",
+       "compound_desk_mei",
+       "compound_kid_desk_mei",
+       "middle_desk",
+       "new_desk",
+       "kid_new_desk",
+       "nook_desk_qing",
+       "nook_desk_mei",
+       "class_desk",
+       "rent_desk",
+       "tongzi_desk_qing",
+       "tongzi_kid_desk_qing",
+       "tongzi_desk_mei",
+       "tongzi_kid_desk_mei",
+       "villa_desk_qing",
+       "villa_kid_desk_qing",
+       "villa_desk_mei",
+       "villa_kid_desk_mei",
+       "yard_desk_qing",
+       "yard_kid_desk_qing",
+       "yard_desk_mei",
+       "yard_kid_desk_mei",
+       "lib_seat"
+      ],
+      "anywhere": true,
+      "like": "study",
+      "requires": {},
+      "stats": {
+       "mind": 0.34
+      },
+      "needs": {
+       "energy": -5,
+       "mood": -1
+      },
+      "money": 0,
+      "xp": 1,
+      "says": {
+       "raw": [
+        "这题怎么又错了",
+        "橡皮都擦黑了",
+        "还有三道"
+       ],
+       "good": [
+        "这道换个法子更快",
+        "做完这页就歇",
+        "原来考的是这个"
+       ],
+       "mate": [
+        "你第三题得多少",
+        "别抄，自己想想"
+       ]
+      },
+      "makes": [
+       {
+        "id": "page",
+        "title": "写完的一本作业",
+        "text": "最后一页写完，合上，压在铅笔盒底下。",
+        "rounds": 4,
+        "lv": 0,
+        "requires": {}
+       },
+       {
+        "id": "wrong",
+        "title": "一本错题本",
+        "text": "错过的题抄了一整本，再看都会了。",
+        "rounds": 8,
+        "lv": 3,
+        "requires": {}
+       },
+       {
+        "id": "more",
+        "title": "又一套题",
+        "text": "又做完一套，对了答案，红笔没用上几回。",
+        "rounds": 6,
+        "lv": 1,
+        "requires": {},
+        "again": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "read",
+    "line": "read",
+    "name": "读书",
+    "ages": [
+     5,
+     120
+    ],
+    "requires": {},
+    "counts": [
+     "lib_read",
+     "read_store",
+     "hm_books",
+     "borrow_book"
+    ],
+    "ranks": [
+     "坐得住了",
+     "一页不落",
+     "啃完一整本",
+     "会挑书了",
+     "书架满了",
+     "读得出好坏",
+     "有人来借书",
+     "能给人讲",
+     "自己也写",
+     "一屋子的书"
+    ],
+    "ways": [
+     {
+      "id": "rd_page",
+      "name": "看会儿书",
+      "lv": 0,
+      "spots": [
+       "office_desk",
+       "away_desk",
+       "desk_qing",
+       "kid_desk_qing",
+       "desk_mei",
+       "kid_desk_mei",
+       "compound_desk_qing",
+       "compound_kid_desk_qing",
+       "compound_desk_mei",
+       "compound_kid_desk_mei",
+       "middle_desk",
+       "new_desk",
+       "kid_new_desk",
+       "nook_desk_qing",
+       "nook_desk_mei",
+       "class_desk",
+       "rent_desk",
+       "tongzi_desk_qing",
+       "tongzi_kid_desk_qing",
+       "tongzi_desk_mei",
+       "tongzi_kid_desk_mei",
+       "villa_desk_qing",
+       "villa_kid_desk_qing",
+       "villa_desk_mei",
+       "villa_kid_desk_mei",
+       "yard_desk_qing",
+       "yard_kid_desk_qing",
+       "yard_desk_mei",
+       "yard_kid_desk_mei",
+       "lib_seat"
+      ],
+      "anywhere": true,
+      "like": "lib_read",
+      "requires": {},
+      "stats": {
+       "mind": 0.3
+      },
+      "needs": {
+       "energy": -4,
+       "mood": 2
+      },
+      "money": 0,
+      "xp": 1,
+      "says": {
+       "raw": [
+        "这个字念什么来着",
+        "又看串行了",
+        "先看看还剩几页"
+       ],
+       "good": [
+        "这一段写得真好",
+        "再看一章就睡",
+        "原来是这么回事"
+       ],
+       "mate": [
+        "你看这一句",
+        "你那本好看吗"
+       ]
+      },
+      "makes": [
+       {
+        "id": "comic",
+        "title": "一本小人书",
+        "text": "翻到最后一页，又从头翻了一遍。",
+        "rounds": 3,
+        "lv": 0,
+        "requires": {}
+       },
+       {
+        "id": "tales",
+        "title": "一本民间故事",
+        "text": "合上书，夜里不太敢去厕所了。",
+        "rounds": 5,
+        "lv": 1,
+        "requires": {}
+       },
+       {
+        "id": "novel",
+        "title": "一部厚小说",
+        "text": "看完了。坐着没动，天已经黑透了。",
+        "rounds": 8,
+        "lv": 3,
+        "requires": {},
+        "feat": true
+       },
+       {
+        "id": "more",
+        "title": "又一本书",
+        "text": "又看完一本，插回架子上。",
+        "rounds": 6,
+        "lv": 2,
+        "requires": {},
+        "again": true
+       }
+      ]
+     },
+     {
+      "id": "rd_note",
+      "name": "抄几段下来",
+      "lv": 5,
+      "spots": [
+       "office_desk",
+       "away_desk",
+       "desk_qing",
+       "kid_desk_qing",
+       "desk_mei",
+       "kid_desk_mei",
+       "compound_desk_qing",
+       "compound_kid_desk_qing",
+       "compound_desk_mei",
+       "compound_kid_desk_mei",
+       "middle_desk",
+       "new_desk",
+       "kid_new_desk",
+       "nook_desk_qing",
+       "nook_desk_mei",
+       "class_desk",
+       "rent_desk",
+       "tongzi_desk_qing",
+       "tongzi_kid_desk_qing",
+       "tongzi_desk_mei",
+       "tongzi_kid_desk_mei",
+       "villa_desk_qing",
+       "villa_kid_desk_qing",
+       "villa_desk_mei",
+       "villa_kid_desk_mei",
+       "yard_desk_qing",
+       "yard_kid_desk_qing",
+       "yard_desk_mei",
+       "yard_kid_desk_mei",
+       "lib_seat"
+      ],
+      "anywhere": false,
+      "like": "study",
+      "requires": {},
+      "stats": {
+       "mind": 0.36
+      },
+      "needs": {
+       "energy": -5,
+       "mood": 2
+      },
+      "money": 0,
+      "xp": 1.15,
+      "says": {
+       "raw": [
+        "抄得手酸",
+        "这本子快写满了"
+       ],
+       "good": [
+        "抄一遍才算读过",
+        "这句得留着"
+       ]
+      },
+      "makes": [
+       {
+        "id": "notebook",
+        "title": "一本摘抄",
+        "text": "一个本子抄满了，扉页写上了名字。",
+        "rounds": 8,
+        "lv": 5,
+        "requires": {},
+        "again": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "guitar",
+    "line": "music",
+    "name": "吉他",
+    "ages": [
+     6,
+     120
+    ],
+    "requires": {},
+    "counts": [],
+    "ranks": [
+     "按得响了",
+     "会三个和弦",
+     "能弹一整首",
+     "边弹边唱",
+     "楼下有人听",
+     "会扒歌了",
+     "上得了台",
+     "自己写歌",
+     "歌有人唱",
+     "一把琴一辈子"
+    ],
+    "ways": [
+     {
+      "id": "mu_gt_chord",
+      "name": "练和弦",
+      "lv": 0,
+      "spots": [
+       "corner_qing",
+       "corner_mei",
+       "compound_corner_qing",
+       "compound_corner_mei",
+       "hotel_corner",
+       "tongzi_corner_qing",
+       "tongzi_corner_mei",
+       "villa_corner_qing",
+       "villa_corner_mei",
+       "yard_corner_qing",
+       "yard_corner_mei"
+      ],
+      "anywhere": true,
+      "like": "huqin",
+      "requires": {},
+      "stats": {
+       "charm": 0.22,
+       "mind": 0.08
+      },
+      "needs": {
+       "energy": -4,
+       "mood": 3
+      },
+      "money": 0,
+      "xp": 1,
+      "says": {
+       "raw": [
+        "手指头疼",
+        "这根弦怎么不响",
+        "隔壁关窗户了"
+       ],
+       "good": [
+        "换得越来越顺了",
+        "这个音对了"
+       ],
+       "mate": [
+        "你数拍子，我来弹"
+       ]
+      },
+      "makes": [
+       {
+        "id": "first",
+        "title": "头一首曲子",
+        "text": "磕磕绊绊弹到了最后一个音，没停。",
+        "rounds": 4,
+        "lv": 0,
+        "requires": {},
+        "tag": "cover"
+       },
+       {
+        "id": "tune",
+        "title": "又一首曲子",
+        "text": "这一首也能从头弹到尾了。",
+        "rounds": 6,
+        "lv": 2,
+        "requires": {},
+        "again": true,
+        "tag": "cover"
+       }
+      ]
+     },
+     {
+      "id": "mu_gt_sing",
+      "name": "边弹边唱",
+      "lv": 4,
+      "spots": [
+       "corner_qing",
+       "corner_mei",
+       "compound_corner_qing",
+       "compound_corner_mei",
+       "hotel_corner",
+       "tongzi_corner_qing",
+       "tongzi_corner_mei",
+       "villa_corner_qing",
+       "villa_corner_mei",
+       "yard_corner_qing",
+       "yard_corner_mei"
+      ],
+      "anywhere": true,
+      "like": "perform",
+      "requires": {},
+      "stats": {
+       "charm": 0.32
+      },
+      "needs": {
+       "energy": -5,
+       "mood": 5
+      },
+      "money": 0,
+      "xp": 1.15,
+      "says": {
+       "raw": [
+        "唱着唱着手停了",
+        "起高了"
+       ],
+       "good": [
+        "再来一首",
+        "楼下有人停住了"
+       ]
+      },
+      "makes": [
+       {
+        "id": "song",
+        "title": "一首会唱的歌",
+        "text": "唱完了，楼下有人鼓了两下掌。",
+        "rounds": 6,
+        "lv": 4,
+        "requires": {},
+        "again": true,
+        "tag": "cover"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "paint",
+    "line": "paint",
+    "name": "画画",
+    "ages": [
+     4,
+     120
+    ],
+    "requires": {},
+    "counts": [
+     "sketch"
+    ],
+    "ranks": [
+     "会拿笔了",
+     "画得圆了",
+     "看得出是谁",
+     "会调颜色",
+     "能挂起来",
+     "有自己的颜色",
+     "有人来求画",
+     "办得了画展",
+     "画里有话",
+     "一辈子在画"
+    ],
+    "ways": [
+     {
+      "id": "pt_doodle",
+      "name": "随便画画",
+      "lv": 0,
+      "spots": [
+       "office_desk",
+       "away_desk",
+       "desk_qing",
+       "kid_desk_qing",
+       "desk_mei",
+       "kid_desk_mei",
+       "compound_desk_qing",
+       "compound_kid_desk_qing",
+       "compound_desk_mei",
+       "compound_kid_desk_mei",
+       "middle_desk",
+       "new_desk",
+       "kid_new_desk",
+       "nook_desk_qing",
+       "nook_desk_mei",
+       "class_desk",
+       "rent_desk",
+       "tongzi_desk_qing",
+       "tongzi_kid_desk_qing",
+       "tongzi_desk_mei",
+       "tongzi_kid_desk_mei",
+       "villa_desk_qing",
+       "villa_kid_desk_qing",
+       "villa_desk_mei",
+       "villa_kid_desk_mei",
+       "yard_desk_qing",
+       "yard_kid_desk_qing",
+       "yard_desk_mei",
+       "yard_kid_desk_mei",
+       "river_rail"
+      ],
+      "anywhere": true,
+      "like": "sketch",
+      "requires": {},
+      "stats": {
+       "mind": 0.12,
+       "charm": 0.18
+      },
+      "needs": {
+       "energy": -4,
+       "mood": 4
+      },
+      "money": 0,
+      "xp": 1,
+      "says": {
+       "raw": [
+        "这是匹马，真的",
+        "又画歪了",
+        "橡皮呢"
+       ],
+       "good": [
+        "这块再暗一点",
+        "光在这边",
+        "先别动它"
+       ],
+       "mate": [
+        "别动，画着你呢",
+        "你来填这块颜色"
+       ]
+      },
+      "makes": [
+       {
+        "id": "sun",
+        "title": "有笑脸的太阳",
+        "text": "太阳画了两只眼睛，还戴了副眼镜。",
+        "rounds": 3,
+        "lv": 0,
+        "requires": {},
+        "tag": "crayon"
+       },
+       {
+        "id": "page",
+        "title": "一张画",
+        "text": "退后两步看了看，在角上签了个名。",
+        "rounds": 5,
+        "lv": 1,
+        "requires": {},
+        "again": true,
+        "tag": "sheet"
+       }
+      ]
+     },
+     {
+      "id": "pt_color",
+      "name": "上颜色",
+      "lv": 4,
+      "spots": [
+       "office_desk",
+       "away_desk",
+       "desk_qing",
+       "kid_desk_qing",
+       "desk_mei",
+       "kid_desk_mei",
+       "compound_desk_qing",
+       "compound_kid_desk_qing",
+       "compound_desk_mei",
+       "compound_kid_desk_mei",
+       "middle_desk",
+       "new_desk",
+       "kid_new_desk",
+       "nook_desk_qing",
+       "nook_desk_mei",
+       "class_desk",
+       "rent_desk",
+       "tongzi_desk_qing",
+       "tongzi_kid_desk_qing",
+       "tongzi_desk_mei",
+       "tongzi_kid_desk_mei",
+       "villa_desk_qing",
+       "villa_kid_desk_qing",
+       "villa_desk_mei",
+       "villa_kid_desk_mei",
+       "yard_desk_qing",
+       "yard_kid_desk_qing",
+       "yard_desk_mei",
+       "yard_kid_desk_mei",
+       "river_rail"
+      ],
+      "anywhere": false,
+      "like": "sketch",
+      "requires": {},
+      "stats": {
+       "mind": 0.14,
+       "charm": 0.24
+      },
+      "needs": {
+       "energy": -5,
+       "mood": 5
+      },
+      "money": 0,
+      "xp": 1.15,
+      "says": {
+       "raw": [
+        "水又放多了",
+        "颜色混成泥了"
+       ],
+       "good": [
+        "这个绿对了",
+        "留一点白"
+       ]
+      },
+      "makes": [
+       {
+        "id": "water",
+        "title": "一张水彩",
+        "text": "等它干的工夫，两只手都不敢乱放。",
+        "rounds": 7,
+        "lv": 4,
+        "requires": {},
+        "again": true,
+        "tag": "watercolor"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "pingpong",
+    "line": "sport",
+    "name": "乒乓球",
+    "ages": [
+     6,
+     90
+    ],
+    "requires": {},
+    "counts": [],
+    "ranks": [
+     "会发球了",
+     "接得住了",
+     "楼里能打几个",
+     "会搓球了",
+     "街道上有名",
+     "有了绝招",
+     "区里挂号",
+     "市里打过",
+     "有人专程来",
+     "一辈子的手"
+    ],
+    "ways": [
+     {
+      "id": "sp_pp_wall",
+      "name": "对着墙打",
+      "lv": 0,
+      "spots": [
+       "school_yard",
+       "middle_yard",
+       "away_field",
+       "square_ground"
+      ],
+      "anywhere": true,
+      "like": "laps",
+      "requires": {},
+      "stats": {
+       "body": 0.3
+      },
+      "needs": {
+       "energy": -7,
+       "mood": 4
+      },
+      "money": 0,
+      "xp": 1,
+      "says": {
+       "raw": [
+        "球又滚沟里了",
+        "怎么老打飞",
+        "捡球比打球累"
+       ],
+       "good": [
+        "一百个没断",
+        "手腕松一点",
+        "再来一百个"
+       ],
+       "mate": [
+        "你发球",
+        "这个不算，重来"
+       ]
+      },
+      "makes": [
+       {
+        "id": "hundred",
+        "title": "连着一百个",
+        "text": "数到一百，一个没掉，嗓子都数哑了。",
+        "rounds": 4,
+        "lv": 0,
+        "requires": {},
+        "tag": "record"
+       },
+       {
+        "id": "again",
+        "title": "自己的新纪录",
+        "text": "又比上回多了几个，拿粉笔写在墙上。",
+        "rounds": 8,
+        "lv": 1,
+        "requires": {},
+        "again": true,
+        "tag": "record"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
 };

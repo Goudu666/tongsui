@@ -1,0 +1,21 @@
+# 体育（线：sport）。字段说明见 docs/PURSUITS.md 第 2 节
+- id: pingpong
+  name: 乒乓球
+  ages: [6, 90]
+  ranks: { 1: 会发球了, 2: 接得住了, 3: 楼里能打几个, 4: 会搓球了, 5: 街道上有名, 6: 有了绝招, 7: 区里挂号, 8: 市里打过, 9: 有人专程来, 10: 一辈子的手 }
+  ways:
+    - id: sp_pp_wall
+      name: 对着墙打
+      lv: 0
+      spots: [school_yard, middle_yard, away_field, square_ground]
+      anywhere: true
+      like: laps
+      stats: { body: 0.3 }
+      needs: { energy: -7, mood: 4 }
+      says:
+        raw: [球又滚沟里了, 怎么老打飞, 捡球比打球累]
+        good: [一百个没断, 手腕松一点, 再来一百个]
+        mate: [你发球, 这个不算，重来]
+      makes:
+        - { id: hundred, title: 连着一百个, rounds: 4, tag: record, text: 数到一百，一个没掉，嗓子都数哑了。 }
+        - { id: again, title: 自己的新纪录, rounds: 8, lv: 1, again: true, tag: record, text: 又比上回多了几个，拿粉笔写在墙上。 }

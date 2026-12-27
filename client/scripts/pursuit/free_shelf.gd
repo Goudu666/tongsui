@@ -15,7 +15,7 @@ const COLS := 4
 const WIDE_COLS := 5
 const GAP := 10.0
 ## 没碰过的照这个先后摆：头八样一条线一样，看着就想点的在前头。没写的照内容里的先后跟在后头
-const LURE := ["guitar", "work", "paint", "basketball", "cook", "read", "visit", "study", "sing", "photo", "football", "grow", "run", "piano", "chess", "swim", "badminton", "pingpong", "huqin"]
+const LURE := ["guitar", "work", "paint", "basketball", "cook", "read", "visit", "study", "sing", "photo", "football", "grow", "dance", "run", "piano", "chess", "ink", "swim", "badminton", "pingpong", "huqin"]
 
 
 ## 摆哪几张：[爱好, 几级那一行, 点了是不是翻页]。工作十三行收成一张，写着自己干的那行
@@ -23,7 +23,7 @@ static func cards(ui: Control) -> Array:
 	var out: Array = []
 	var pages := {}
 	for h in ui._hobbies():
-		var line := T.line(ui.m.content, str(h.line))
+		var line := T.line(ui.m.content, T.shelf_of(h))
 		if str(line.get("page", "")) == "":
 			out.append([h, T.row(ui.mine, str(h.id)), not T.ways(h, T.level(ui.mine, str(h.id)), ui._age(), ui._flags()).any(func(w): return w[1] == "")])
 		elif not pages.has(line.id):
@@ -75,10 +75,10 @@ static func fill(ui: Control, box: VBoxContainer) -> void:
 	for it in shown:
 		var h: Dictionary = it[0]
 		var id := str(h.id)
-		var card := Card.new(h, T.line(ui.m.content, str(h.line)), it[1], c, str(ui._me().get("id", "")) == id, _sub(ui, it), 212.0 if shown.size() <= COLS * 2 else 160.0 if grid.columns == COLS else 146.0)
+		var card := Card.new(h, T.line(ui.m.content, T.shelf_of(h)), it[1], c, str(ui._me().get("id", "")) == id, _sub(ui, it), 212.0 if shown.size() <= COLS * 2 else 160.0 if grid.columns == COLS else 146.0)
 		card.pressed.connect(func():
 			if it[2]:
-				ui.look(str(h.line), id)
+				ui.look(T.shelf_of(h), id)
 			else:
 				ui._choose(id, T.MIX))
 		grid.add_child(card)
@@ -86,7 +86,7 @@ static func fill(ui: Control, box: VBoxContainer) -> void:
 			var b := More.new(c, str(h.get("more", "做法")))
 			b.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
 			b.offset_left = -card.strip_w()
-			b.pressed.connect(func(): ui.look(str(h.line), id))
+			b.pressed.connect(func(): ui.look(T.shelf_of(h), id))
 			card.add_child(b)
 		card.modulate.a = 0.0
 		card.create_tween().tween_property(card, "modulate:a", 1.0, 0.12).set_delay(0.02 + i * 0.02)

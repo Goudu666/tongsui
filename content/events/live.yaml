@@ -462,3 +462,269 @@
     - { id: laugh, text: 说个笑话，笑的时候按, tags: [gentle], effects: { self: { mood: 4 }, other: { mood: 8 }, bond: { close: 3 }, flags: [rx_lv_later] } }
     - { id: two, text: 上了定时，坐过去一块儿照, tags: [adventure], effects: { self: { mood: 7 }, other: { mood: 8 }, bond: { close: 3 }, flags: [rx_lv_later] } }
     - { id: empty, text: 说没胶卷了，明年吧, tags: [patient], effects: { self: { mood: 2 }, other: { mood: 3 }, bond: { close: 2 } } }
+
+# ======================== 书法 ========================
+# 线：抄的那封信 lv_ik_pen [rx_lv_ikpen] → lv_ik_wed 那封信的喜帖；头一块招牌 [ik_sign] → lv_ik_sign 换下来的匾 [rx_lv_iksign] → lv_ik_back 又挂回去了
+
+- id: lv_ik_board
+  kind: solo
+  stage: childhood
+  weight: 10
+  arc: lvink.1
+  requires: { minAge: 7, maxAge: 11, flags: [pu_ink_1] }
+  title: 黑板报的题头
+  text: 黑板报缺一行大字，全班都回头看你。凳子上又摞了一张凳子，你踩上去，底下有八只手扶着。
+  options:
+    - { id: big, text: 写满，一个字一尺高, tags: [competitive], effects: { self: { charm: 0.6, mood: 6 } } }
+    - { id: slow, text: 先拿铅笔打格子, tags: [patient], effects: { self: { mind: 0.5, mood: 5 } } }
+    - { id: share, text: 留一个字给扶凳子的写, tags: [gentle], effects: { self: { charm: 0.4, mood: 7 } } }
+
+- id: lv_ik_layer
+  kind: solo
+  stage: teen
+  weight: 10
+  arc: lvink.2
+  requires: { minAge: 12, maxAge: 17, work: { p: ink, tag: fu } }
+  title: 没揭的那张
+  text: 楼上换新门，奶奶不让扔旧门板。你从前写的那张福字还在上头，红的褪成了粉的。
+  options:
+    - { id: new, text: 当场再写一张新的, tags: [responsible], effects: { self: { charm: 0.5, mood: 6 } } }
+    - { id: saw, text: 帮着把那块板子锯下来, tags: [gentle], effects: { self: { body: 0.3, mood: 7 } } }
+    - { id: red, text: 脸红了，说那会儿写得丑, tags: [solitude], effects: { self: { mind: 0.3, mood: 5 } } }
+
+- id: lv_ik_pen
+  kind: solo
+  stage: teen
+  weight: 10
+  arc: lvink.3
+  requires: { minAge: 13, maxAge: 17, flags: [pu_ink_3] }
+  title: 替人写的信
+  text: 同桌塞来一张信纸，说自己的字拿不出手，求你抄一封信，给隔壁班的。
+  options:
+    - { id: copy, text: 一个字不改，抄, tags: [patient], effects: { self: { mind: 0.3, mood: 5 }, flags: [rx_lv_ikpen] } }
+    - { id: teach, text: 教同桌自己写, tags: [responsible], effects: { self: { charm: 0.5, mood: 5 }, flags: [rx_lv_ikpen] } }
+    - { id: blot, text: 抄完，故意滴一滴墨, tags: [adventure], effects: { self: { charm: 0.3, mood: 8 }, flags: [rx_lv_ikpen] } }
+
+- id: lv_ik_wed
+  kind: solo
+  stage: young
+  weight: 10
+  arc: lvink.4
+  requires: { minAge: 23, maxAge: 29, flags: [rx_lv_ikpen] }
+  title: 那封信的喜帖
+  text: 当年求你抄信的同桌来了，抱着一沓红帖子。新人是隔壁班那位，说帖子还得你写。
+  options:
+    - { id: all, text: 八十张，一张一张写, tags: [patient], effects: { self: { charm: 0.6, mood: 6, energy: -8 } } }
+    - { id: one, text: 写一张，剩下的让同桌抄, tags: [adventure], effects: { self: { charm: 0.4, mood: 8 } } }
+    - { id: ask, text: 先问那封信还在不在, tags: [gentle], effects: { self: { mood: 9 } } }
+
+- id: lv_ik_name
+  kind: solo
+  stage: young
+  weight: 10
+  arc: lvink.5
+  requires: { minAge: 19, maxAge: 29, alone: false, notFlags: [p_estranged], work: { p: ink, by: ta } }
+  title: 一张纸的你
+  text: TA 桌上垫碗的那张旧纸，翻过来，密密麻麻写的都是你的名字，越往后写得越好。
+  options:
+    - { id: back, text: 照原样翻过去，碗也放好, tags: [gentle], effects: { self: { mood: 8 }, bond: { close: 2 } } }
+    - { id: add, text: 拿笔在末尾添上 TA 的名字, tags: [adventure], effects: { self: { mood: 6 }, other: { mood: 8 }, bond: { close: 3 } } }
+    - { id: point, text: 指着一个说，这个少一笔, tags: [competitive], effects: { self: { mood: 7 }, other: { mood: 4 }, bond: { close: 2 } } }
+
+- id: lv_ik_stone
+  kind: solo
+  stage: middle
+  weight: 10
+  arc: lvink.6
+  requires: { minAge: 38, maxAge: 59, flags: [pu_ink_5] }
+  title: 请你写的名字
+  text: 楼里走了一位老街坊。家里人来，说碑上的名字，生前交代过，要你写。
+  options:
+    - { id: slow, text: 关上门，写了一夜, tags: [patient], effects: { self: { mind: 0.5, mood: -2 } } }
+    - { id: light, text: 写成跟平常签收条那样, tags: [gentle], effects: { self: { charm: 0.4, mood: 3 } } }
+    - { id: gone, text: 去了那片坡地，照着风写, tags: [solitude], effects: { self: { mind: 0.4, mood: 2 } } }
+
+- id: lv_ik_sign
+  kind: solo
+  stage: middle
+  weight: 10
+  arc: lvink.7
+  requires: { minAge: 32, maxAge: 57, flags: [ik_sign] }
+  title: 换下来的匾
+  text: 你写头一块招牌的那家要换灯箱，旧匾靠在墙根，老板问你要不要。
+  options:
+    - { id: keep, text: 扛回家，当床板, tags: [gentle], effects: { self: { mood: 7, energy: -5 }, flags: [rx_lv_iksign] } }
+    - { id: lamp, text: 灯箱上的字，也给写了, tags: [competitive], effects: { self: { charm: 0.6, mood: 6 }, flags: [rx_lv_iksign] } }
+    - { id: leave, text: 说留着吧，挂在后厨, tags: [patient], effects: { self: { charm: 0.3, mood: 6 }, flags: [rx_lv_iksign] } }
+
+- id: lv_ik_back
+  kind: solo
+  stage: old
+  weight: 10
+  arc: lvink.8
+  requires: { minAge: 60, maxAge: 95, flags: [rx_lv_iksign] }
+  title: 又挂回去了
+  text: 那家铺子传给了孙女。灯箱摘了，旧匾又挂了回去。
+  options:
+    - { id: look, text: 站在马路对过看一会儿, tags: [solitude], effects: { self: { mood: 9 } } }
+    - { id: gold, text: 补一遍掉了的金粉, tags: [responsible], effects: { self: { charm: 0.4, mood: 7 } } }
+    - { id: eat, text: 进去吃碗面，不说是谁写的, tags: [patient], effects: { self: { mood: 8 } } }
+
+- id: lv_ik_shake
+  kind: solo
+  stage: old
+  weight: 10
+  arc: lvink.9
+  requires: { minAge: 62, maxAge: 95, flags: [pu_ink_4] }
+  title: 横成了波浪
+  text: 手抖了，一横写成了波浪。孩子说，像河。
+  options:
+    - { id: river, text: 那就再写一条河, tags: [adventure], effects: { self: { mind: 0.4, mood: 9 } } }
+    - { id: two, text: 两只手一块儿攥着写, tags: [competitive], effects: { self: { mind: 0.3, mood: 5 } } }
+    - { id: kid, text: 笔递过去，你写我看, tags: [gentle], effects: { self: { mood: 8, charm: 0.3 } } }
+
+- id: lv_ik_peel
+  kind: solo
+  stage: old
+  weight: 10
+  arc: lvink.10
+  requires: { minAge: 66, maxAge: 95, flags: [ik_door] }
+  title: 门框上的红纸
+  text: 老楼刷墙，门框上揭下来厚厚一沓红纸，全是你的字。
+  options:
+    - { id: count, text: 一层一层揭，数一数, tags: [patient], effects: { self: { mood: 8 }, flags: [rx_lv_layers] } }
+    - { id: stay, text: 说这一块别刷, tags: [competitive], effects: { self: { mood: 8 }, flags: [rx_lv_layers] } }
+    - { id: new, text: 揭干净，今天就写新的, tags: [responsible], effects: { self: { charm: 0.3, mood: 7 }, flags: [rx_lv_layers] } }
+
+# ======================== 跳舞 ========================
+# 线：磨出来的膝盖 lv_dn_knee [rx_lv_knee] → lv_dn_chair 椅子上的舞；站在门外的学生 [dn_heir] → lv_dn_ticket；踩的那一脚 [dn_owe] → lv_dn_wed
+
+- id: lv_dn_june
+  kind: solo
+  stage: childhood
+  weight: 10
+  arc: lvdance.1
+  requires: { minAge: 6, maxAge: 11, flags: [pu_dance_1] }
+  title: 缺一个跳舞的
+  text: 六一的节目缺一个人，跳小白兔。老师拿着两只纸耳朵，在走廊里问谁会。
+  options:
+    - { id: go, text: 抢过耳朵就戴上, tags: [competitive], effects: { self: { charm: 0.6, mood: 7 } } }
+    - { id: pull, text: 拉上后头那个一块儿去, tags: [gentle], effects: { self: { charm: 0.4, mood: 6 } } }
+    - { id: tree, text: 说我演树行不行, tags: [solitude], effects: { self: { mind: 0.4, mood: 5 } } }
+
+- id: lv_dn_mop
+  kind: solo
+  stage: teen
+  weight: 10
+  arc: lvdance.2
+  requires: { minAge: 12, maxAge: 17, flags: [pu_dance_2] }
+  title: 跟墩布跳
+  text: 值日就剩你一个，喇叭里放着歌，你跟墩布跳上了。一回头，窗户外头一排脑袋。
+  options:
+    - { id: bow, text: 扶着墩布，谢个幕, tags: [adventure], effects: { self: { charm: 0.6, mood: 8 } } }
+    - { id: on, text: 装没看见，跳完, tags: [solitude], effects: { self: { mind: 0.3, mood: 6 } } }
+    - { id: in, text: 一人发一把墩布, tags: [competitive], effects: { self: { charm: 0.5, mood: 9 } } }
+
+- id: lv_dn_shoes
+  kind: solo
+  stage: teen
+  weight: 10
+  arc: lvdance.3
+  requires: { minAge: 13, maxAge: 17, flags: [pu_dance_3] }
+  title: 磨穿的白鞋
+  text: 白球鞋的前脚掌磨穿了。早上起来，鞋里多了一双厚鞋垫，针脚密密的，没人认账。
+  options:
+    - { id: wear, text: 穿上就转了一圈, tags: [gentle], effects: { self: { mood: 8, body: 0.3 } } }
+    - { id: gate, text: 舍不得踩，揣着去学校, tags: [solitude], effects: { self: { mood: 6, mind: 0.2 } } }
+    - { id: ask, text: 饭桌上说，鞋垫有点硬, tags: [competitive], effects: { self: { charm: 0.3, mood: 6 } } }
+
+- id: lv_dn_wed
+  kind: solo
+  stage: young
+  weight: 10
+  arc: lvdance.4
+  requires: { minAge: 20, maxAge: 29, alone: false, notFlags: [p_estranged], flags: [dn_owe] }
+  title: 喜宴上的空地
+  text: 朋友的喜宴，乐队起了头，没人下场。TA 在桌子底下踩了你一脚，说，去不去。
+  options:
+    - { id: go, text: 拉着 TA 走到当中, tags: [adventure], effects: { self: { mood: 8 }, other: { mood: 6 }, bond: { close: 2 }, flags: [rx_lv_dnwed] } }
+    - { id: foot, text: 踩回去，说你先, tags: [competitive], effects: { self: { mood: 7 }, other: { mood: 5 }, bond: { close: 2 }, flags: [rx_lv_dnwed] } }
+    - { id: door, text: 说这儿人多，去外头, tags: [gentle], effects: { self: { mood: 7 }, other: { mood: 7 }, bond: { close: 3 }, flags: [rx_lv_dnwed] } }
+
+- id: lv_dn_bus
+  kind: solo
+  stage: young
+  weight: 10
+  arc: lvdance.5
+  requires: { minAge: 19, maxAge: 29, flags: [pu_dance_4] }
+  title: 末班车上
+  text: 末班车就剩你和司机。车里放着一首快歌，司机从镜子里看了你一眼，把声音拧大了。
+  options:
+    - { id: pole, text: 扶着杆子就跳, tags: [adventure], effects: { self: { charm: 0.5, mood: 9 } } }
+    - { id: foot, text: 坐着，脚尖跟着点, tags: [solitude], effects: { self: { mood: 7, mind: 0.2 } } }
+    - { id: name, text: 问，这首叫什么, tags: [gentle], effects: { self: { charm: 0.4, mood: 6 } } }
+
+- id: lv_dn_dark
+  kind: solo
+  stage: middle
+  weight: 10
+  arc: lvdance.6
+  requires: { minAge: 33, maxAge: 56, alone: false, notFlags: [p_estranged], flags: [pu_dance_3] }
+  title: 停电的楼道
+  text: 停电了，楼道里伸手不见五指。黑处有人哼了两句从前的曲子，是 TA。
+  options:
+    - { id: hand, text: 把手伸过去, tags: [gentle], effects: { self: { mood: 9 }, other: { mood: 8 }, bond: { close: 3 } } }
+    - { id: hum, text: 接着往下哼, tags: [patient], effects: { self: { mood: 7 }, other: { mood: 7 }, bond: { close: 2 } } }
+    - { id: wrong, text: 说，你起高了, tags: [competitive], effects: { self: { mood: 7 }, other: { mood: 5 }, bond: { close: 2 } } }
+
+- id: lv_dn_knee
+  kind: solo
+  stage: middle
+  weight: 10
+  arc: lvdance.7
+  requires: { minAge: 42, maxAge: 58, flags: [pu_dance_4] }
+  title: 膝盖响了
+  text: 转到第三圈，膝盖咯噔一声。大夫说，跳可以，别转。
+  options:
+    - { id: slow, text: 那就改跳慢的, tags: [patient], effects: { self: { mind: 0.4, mood: 5 }, flags: [rx_lv_knee] } }
+    - { id: arm, text: 脚不转，胳膊转, tags: [adventure], effects: { self: { charm: 0.4, mood: 7 }, flags: [rx_lv_knee] } }
+    - { id: one, text: 再转末一圈, tags: [competitive], effects: { self: { mood: 8, body: -0.3 }, flags: [rx_lv_knee] } }
+
+- id: lv_dn_ticket
+  kind: solo
+  stage: middle
+  weight: 10
+  arc: lvdance.8
+  requires: { minAge: 30, maxAge: 59, flags: [dn_heir] }
+  title: 寄来的戏票
+  text: 站在门外的那个学生，寄来两张票。座位是头一排，票背面写着：老师，门开着。
+  options:
+    - { id: go, text: 穿上最好的那双鞋去, tags: [gentle], effects: { self: { mood: 10, charm: 0.3 } } }
+    - { id: back, text: 坐到末一排去看, tags: [solitude], effects: { self: { mood: 8, mind: 0.3 } } }
+    - { id: kid, text: 带上现在班里最怕生的那个, tags: [responsible], effects: { self: { charm: 0.5, mood: 8 } } }
+
+- id: lv_dn_chair
+  kind: solo
+  stage: old
+  weight: 10
+  arc: lvdance.9
+  requires: { minAge: 62, maxAge: 95, flags: [rx_lv_knee] }
+  title: 椅子上的舞
+  text: 音乐一响，你坐在椅子上，脚尖先动了。
+  options:
+    - { id: sit, text: 就坐着，跳完, tags: [patient], effects: { self: { mood: 9, charm: 0.3 } } }
+    - { id: up, text: 扶着椅背站起来, tags: [adventure], effects: { self: { mood: 8, body: 0.2 } } }
+    - { id: hand, text: 伸手，等人来拉, tags: [gentle], effects: { self: { mood: 9 } } }
+
+- id: lv_dn_tile
+  kind: solo
+  stage: old
+  weight: 10
+  arc: lvdance.10
+  requires: { minAge: 65, maxAge: 95, alone: false, notFlags: [p_estranged], flags: [pu_dance_5] }
+  title: 磨白的地砖
+  text: 厨房当中有两块地砖，磨得比别处白。
+  options:
+    - { id: step, text: 拉 TA 站上去，再磨磨, tags: [gentle], effects: { self: { mood: 9 }, other: { mood: 9 }, bond: { close: 3 }, flags: [rx_lv_tile] } }
+    - { id: ask, text: 问 TA，这是怎么磨的, tags: [adventure], effects: { self: { mood: 7 }, other: { mood: 7 }, bond: { close: 2 }, flags: [rx_lv_tile] } }
+    - { id: keep, text: 修地的来了，说这两块别换, tags: [competitive], effects: { self: { mood: 8 }, bond: { close: 2 }, flags: [rx_lv_tile] } }

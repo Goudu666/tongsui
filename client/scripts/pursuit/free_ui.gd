@@ -999,7 +999,7 @@ func _show_made(d: Dictionary) -> void:
 	var h := T.hobby(m.content, str(d.id))
 	var pic: Control = null
 	var wide := Bits.Made.W
-	if (str(h.get("line", "")) == "paint" or str(d.id) == "photo") and d.made.get("work") is Dictionary and ResourceLoader.exists(PAINT_ART):
+	if (str(h.get("line", "")) == "paint" or str(d.id) in ["photo", "ink"]) and d.made.get("work") is Dictionary and ResourceLoader.exists(PAINT_ART):
 		var art: GDScript = load(PAINT_ART)
 		var works: Variant = m.life.get("works")
 		var old: Dictionary = art.before(works if works is Array else [], d.made.work)

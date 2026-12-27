@@ -52,6 +52,17 @@ pair:
     apart: { text: 那张以后用的照片，照的时候说是先备着。后来摆在桌上，笑着的，缺一颗牙。桌上的饭，还是盛两碗。 }
     requires: { flags: [rx_lv_later, pu_cook_5], minClose: 45 }
 
+  - id: e_lv_half
+    title: 一人半副
+    text: 两家门当间那副春联，一边一种字。先是一边胖一边瘦，后来越写越像。末了一年，路过的都当是一个人写的。
+    apart: { text: 两家门当间那副春联，一边一种字。有一年只贴出来半副，另外半边空着，那圈旧红印还在。谁也没去补。 }
+    requires: { flags: [ik_pair, rx_lv_layers], minClose: 45 }
+  - id: e_lv_tile
+    title: 两块磨白的砖
+    text: 厨房当中两块地砖，磨得比别处白。没有音乐，锅咕嘟咕嘟地响，两个人站着晃一晃，就算跳过一支了。
+    apart: { text: 厨房当中两块地砖，磨得比别处白。后来一个人站在上头等水开，脚尖还往外让半步，像怕踩着谁。 }
+    requires: { flags: [rx_lv_tile, dn_paid], minClose: 45 }
+
   # 自己上楼顶排出来的戏。六十岁以后在同一段里又搭过一回台
   - id: e_puppet
     title: 往后走半步
@@ -709,6 +720,14 @@ lives:
     title: 没在照片里
     text: "{name} 照了一辈子相，自己没有几张。后来有人把那些照片一张一张排开，才看出来，{name} 一直站在每一张的对面。"
     requires: { flags: [pu_photo_10] }
+  - id: l_lv_ink
+    title: 门上的字
+    text: "{name} 写了一辈子字，没几张在自己家。一栋楼的门上，几条街的招牌上，抬头就是。有人不认识 {name}，认识那一捺。"
+    requires: { flags: [pu_ink_8] }
+  - id: l_lv_dance
+    title: 脚尖还在动
+    text: "{name} 跳了一辈子舞，从收音机跟前跳到台上，又跳回厨房里。后来坐着的时候多了，音乐一响，看脚尖就知道是 {name}。"
+    requires: { flags: [pu_dance_8] }
   - id: l_lv_days
     title: 会过日子
     text: "{name} 没干过什么惊天动地的事。菜做得香，花开得旺，棋下得慢，照片洗得清楚。街坊提起来，说，那是个会过日子的人。"

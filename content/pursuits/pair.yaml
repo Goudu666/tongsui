@@ -274,7 +274,7 @@ joints:
     ages: [10, 120]
     parts:
       - { name: 试菜, by: [cook], need: 8, steps: ["{a}试了三回，头两回都喂了自己", "{a}把盐减了一半，{b}说刚好", "{a}添了一道，说是从小就想吃的"] }
-      - { name: 记下来, by: [read, study, paint, photo], need: 7, steps: ["{a}记的是：盐少许，火看着办", "{a}在油点子上画了个圈，当插图", "{a}在末一页留了一行空"] }
+      - { name: 记下来, by: [read, study, paint, ink, photo], need: 7, steps: ["{a}记的是：盐少许，火看着办", "{a}在油点子上画了个圈，当插图", "{a}在末一页留了一行空"] }
     text: 封面沾了一个油手印，谁也不肯认。
     later: 楼下饭馆添了一道菜，老板说，是照《{t}》做的
     heads: [少放盐的, 油点子的, 喂过自己的, 火看着办的, 两人份的, 不外传的]
@@ -284,7 +284,7 @@ joints:
     ages: [6, 120]
     parts:
       - { name: 养着, by: [grow], need: 8, steps: ["{a}数过了，发了七棵芽", "{a}把高的挪后头，矮的挪前头", "开了头一朵，{a}没喊，等{b}自己看见"] }
-      - { name: 布置, by: [paint, photo, read, study], need: 6, steps: ["{a}给每盆写了个名牌，字比花大", "{a}在空罐头盒上添了一圈边"] }
+      - { name: 布置, by: [paint, ink, photo, read, study], need: 6, steps: ["{a}给每盆写了个名牌，字比花大", "{a}在空罐头盒上添了一圈边"] }
     text: 楼下的人抬头看了一会儿，问是谁家过节。
     later: 当年《{t}》分出去的那棵苗，在三楼窗台上开了
     heads: [晒太阳的, 忘了浇水的, 罐头盒的, 朝南的, 只开三天的, 招蜜蜂的]
@@ -294,7 +294,7 @@ joints:
     ages: [16, 120]
     parts:
       - { name: 做菜, by: [cook], need: 10, steps: ["{a}从早上切到中午，手都是葱味", "{a}借了三家的锅，锅底写着门牌号", "末一道端上来，{a}才想起自己没吃"] }
-      - { name: 热闹, by: [music, sport, chess, photo], need: 7, steps: ["{a}先把孩子们拢到一块儿", "{a}闹到一半，对门的爷爷也下来了"] }
+      - { name: 热闹, by: [music, sport, dance, chess, photo], need: 7, steps: ["{a}先把孩子们拢到一块儿", "{a}闹到一半，对门的爷爷也下来了"] }
     text: 盘子收了三摞，凳子还回去的时候，少了一张，又多了两张。
     later: 有人来还凳子，说是《{t}》那天借走的
     heads: [没坐下的, 借来锅的, 全楼都来的, 吃到半夜的, 多出两张凳子的, 洗不完碗的]
@@ -324,7 +324,7 @@ joints:
     ages: [8, 120]
     parts:
       - { name: 坐庄, by: [chess], need: 8, steps: ["{a}头一天坐到天黑，来了一个问路的", "{a}赢了三盘，故意输了一盘", "{a}认识了一个下棋不说话的老头"] }
-      - { name: 张罗, by: [paint, cook, read, study, photo, grow], need: 6, steps: ["{a}拿木板写了块牌子：输了不许哭", "{a}送来一壶水，三个杯子"] }
+      - { name: 张罗, by: [paint, ink, cook, read, study, photo, grow], need: 6, steps: ["{a}拿木板写了块牌子：输了不许哭", "{a}送来一壶水，三个杯子"] }
     text: 下了一阵雨，没一个人走。有人撑着伞，伞全撑在棋盘上。
     later: 楼下新来的不认识人，倒认识《{t}》，说是听棋友讲的
     heads: [不许悔棋的, 差一步的, 伞底下的, 输了不哭的, 天黑了的, 围了三层的]
@@ -593,6 +593,8 @@ gifts:
   - { id: wrist, name: 一副护腕, by: [sport], need: 7, peek: ["{a}拿绳子量了量你的手腕，说没事", 包里有半截松紧带], open: 一副护腕，里头那面缝着两个字：慢点。 }
   - { id: shoe, name: 一双刷白了的旧球鞋, by: [sport], need: 6, peek: [窗台上晾着一双鞋，用纸包着, "{a}满手的白粉"], open: 你那双旧球鞋，刷得雪白，鞋带换了新的。 }
   - { id: medal, name: 把奖牌改成 TA 的, by: [sport], ages: [9, 120], need: 8, peek: ["{a}在拿砂纸磨什么", 抽屉里那块奖牌不见了], open: 一块奖牌，名字磨掉了，刻的是你的。背面写着：陪练第一名。 }
+  - { id: scroll, name: 一张写给 TA 的字, by: [ink], ages: [8, 120], need: 7, peek: ["{a}的袖口上有墨", 门后头晾着一张纸，脸朝着墙], open: 卷着的一张字，写的是你说过的一句话，你自己都忘了。 }
+  - { id: steps, name: 一支只给 TA 的舞, by: [dance], ages: [8, 120], need: 7, peek: ["{a}一个人在屋里数拍子", 地板上有粉笔画的脚印], open: 灯一关一开，一支舞，两分钟。末一步停在你跟前，手伸着。 }
   - { id: lunch, name: 一盒明天的饭, by: [cook], need: 6, peek: ["{a}洗了两个饭盒", 锅里比平常多一份], open: 一盒饭，码得整整齐齐，盖子里贴着纸条：热两分钟。 }
   - { id: pot, name: 一盆为 TA 养的花, by: [grow], need: 7, peek: ["{a}把一盆花往背后藏", 窗台上空出一个圆印子], open: 一盆刚打苞的花，盆底写着你的名字，字朝着墙。 }
   - { id: board, name: 一副自己磨的棋, by: [chess], ages: [10, 120], need: 9, peek: [地上有一层细木粉, "{a}数来数去，说少一个兵"], open: 一副木头棋，少的那个兵拿纽扣顶着，说是你最爱扣的那颗。 }

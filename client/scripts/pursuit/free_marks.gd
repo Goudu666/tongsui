@@ -3,7 +3,7 @@ extends RefCounted
 ## at 是圆心，r 是半径。没画过的退回一个字的印（那条线的 mark）
 
 const P := preload("res://scripts/ui/palette.gd")
-const Kinds := ["study", "work", "read", "guitar", "piano", "sing", "huqin", "paint", "pingpong", "badminton", "run", "basketball", "football", "swim", "cook", "grow", "chess", "photo", "visit"]
+const Kinds := ["study", "work", "read", "guitar", "piano", "sing", "huqin", "paint", "pingpong", "badminton", "run", "basketball", "football", "swim", "cook", "grow", "chess", "photo", "visit", "ink", "dance"]
 
 
 static func draw(c: CanvasItem, id: String, at: Vector2, r: float, color: Color, ink := P.INK) -> void:
@@ -161,7 +161,19 @@ static func draw(c: CanvasItem, id: String, at: Vector2, r: float, color: Color,
 				pen.arc(Vector2(0.42 * s, 0.7), 0.46, PI, TAU, ink, k)
 			pen.line([[-0.95, 0.7], [0.95, 0.7]], ink, k)
 			pen.line([[-0.1, -0.85], [0.0, -0.68], [0.1, -0.85]], ink, k)
-
+		"ink":  # 一支毛笔，底下刚写的一捺
+			pen.fill([[-0.5, 0.0], [-0.18, 0.3], [-0.6, 0.62], [-0.86, 0.72], [-0.74, 0.44]], slip, color)
+			pen.line([[-0.5, 0.0], [-0.18, 0.3], [-0.6, 0.62], [-0.86, 0.72], [-0.74, 0.44], [-0.5, 0.0]], ink, k)
+			pen.line([[-0.34, 0.14], [0.72, -0.9]], ink, k * 2.4)
+			pen.line([[-0.34, 0.76], [0.2, 0.62], [0.62, 0.8], [0.94, 0.72]], ink, k * 2.2)
+		"dance":  # 踮着脚，一手扬起来，裙子转开
+			pen.disc(Vector2(0.06, -0.68), 0.18, slip, color)
+			pen.arc(Vector2(0.06, -0.68), 0.18, 0, TAU, ink, k)
+			pen.fill([[0.0, -0.1], [0.62, 0.3], [0.1, 0.42], [-0.56, 0.34]], slip, color)
+			pen.line([[0.04, -0.46], [0.0, -0.1], [0.62, 0.3], [0.1, 0.42], [-0.56, 0.34], [0.0, -0.1]], ink, k * 1.2)
+			pen.line([[-0.8, -0.16], [-0.42, -0.22], [0.04, -0.4], [0.46, -0.56], [0.66, -0.94]], ink, k * 1.5)
+			pen.line([[0.02, 0.42], [0.04, 0.94]], ink, k * 1.6)
+			pen.line([[0.14, 0.42], [0.56, 0.62], [0.36, 0.84]], ink, k * 1.6)
 
 
 ## 图都照圆心是原点、半径是 1 来写，落笔的时候换算过去。不用画布的缩放：抗锯齿那圈毛边会跟着放大，糊成一团

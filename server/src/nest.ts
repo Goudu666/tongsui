@@ -436,7 +436,7 @@ function nestHang(s: LifeState, c: Content, role: Role): void {
   var may = (s.works || []).filter(function (w) { var d = pursuitFind(c, w.p); return w.by === role && !!d && nestKind(d) !== ""; });
   if (o.pin !== undefined && may.some(function (w) { return w.id === o.pin; })) out.push(o.pin);
   may.sort(function (a, b) { return b.q - a.q || b.id - a.id; }).forEach(function (w) {
-    var line = pursuitFind(c, w.p)!.line;
+    var d = pursuitFind(c, w.p)!, line = d.line + nestKind(d); // 照片和字都是过日子这条线的，各挂各的
     if (out.length >= NEST_HANG || out.indexOf(w.id) >= 0 || (seen[line] || 0) >= 2) return;
     seen[line] = (seen[line] || 0) + 1;
     out.push(w.id);
@@ -444,9 +444,9 @@ function nestHang(s: LifeState, c: Content, role: Role): void {
   o.hang = out;
 }
 
-/** 这样爱好做出来的东西怎么上墙：画 pic、相片 photo、奖状 award、海报 bill、写的 page。上不了墙的（饭菜、花）是空的 */
+/** 这样爱好做出来的东西怎么上墙：画 pic、相片 photo、字 ink、奖状 award、海报 bill、写的 page。上不了墙的（饭菜、花）是空的 */
 function nestKind(d: PursuitDef): string {
-  if (d.id === "photo") return "photo";
+  if (d.id === "photo" || d.id === "ink") return d.id;
   return ({ paint: "pic", sport: "award", study: "award", music: "bill", read: "page" } as { [line: string]: string })[d.line] || "";
 }
 

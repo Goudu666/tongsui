@@ -112,6 +112,28 @@ makes:
     - { way: gr_sit, title: "{when}闻见的香", rounds: 6, text: "不知哪盆开了。{who}在楼底下也闻见了，抬头找。" }
     - { way: gr_sell, title: "{who}买走的一盆", rounds: 6, tag: plant, text: "挑了半天，要了最歪的那盆，说跟{place}那棵树一个样。" }
     - { way: gr_teach, title: "救活{who}那盆", rounds: 6, text: "抱来的时候就剩一根杆。{when}冒了芽，{who}差点哭了。" }
+  ink:
+    - { way: ik_trace, title: "写{thing}的一张", rounds: 4, tag: trace, ink: [日月水火山石田土人口手足], text: "最后剩一格，画了个{thing}。{who}说，这个字好认。" }
+    - { way: ik_water, title: "{place}的水字", rounds: 4, keep: false, text: "{who}念了一遍，念到末了那个字，已经干了。" }
+    - { way: ik_copy, title: "{when}临的一页", rounds: 5, tag: tie, ink: [寒来暑往秋收冬藏, 清风徐来水波不兴], text: "{who}借去看，还回来的时候，纸边上多了一个指头印。" }
+    - { way: ik_spring, title: "{who}家的福字", rounds: 4, tag: fu, ink: [福, 春, 喜], text: "从{place}一路举着回去的，见人就说，墨还没干。" }
+    - { way: ik_fan, title: "送{who}的扇子", rounds: 5, tag: fan, ink: [清风徐来, 不急, 好风], text: "{when}还拿着扇。问冷不冷，说，看字呢。" }
+    - { way: ik_give, title: "{who}家门上的", rounds: 5, tag: couplet, ink: [天增岁月人增寿|春满乾坤福满门|四季长安, 向阳门第春常在|积善人家庆有余|万象更新, 粗茶淡饭有真味|旧友老邻是故人|常来坐坐], text: "贴上去，{who}退到楼梯口看，又上来，拿{thing}压了压边。" }
+    - { way: ik_shop, title: "{place}的牌子", rounds: 6, tag: board, ink: [借光, 常来, 小心台阶, 慢慢走, 有热水], text: "{when}挂上去的。{who}说，字一挂，那儿像有人管了。" }
+    - { way: ik_big, title: "{when}的大字", rounds: 6, tag: scroll, ink: [山高水长, 自在, 静, 龙], text: "晾在{place}，{who}绕着走了三圈，怕踩着。" }
+    - { way: ik_run, title: "{when}的一张草", rounds: 6, tag: scroll, ink: [小楼一夜听春雨, 莫听穿林打叶声, 晓看天色暮看云], text: "写完念给{who}听，{who}说，写的是这个啊，我当是{thing}。" }
+    - { way: ik_teach, title: "{who}写的头一个", rounds: 5, tag: trace, ink: [好好好好好好], text: "手比笔杆还硬。写完举到{place}去，给人看了一圈。" }
+  dance:
+    - { way: dn_radio, title: "{when}扭的一段", rounds: 4, keep: false, text: "收音机里在讲{thing}。{who}上来问，讲{thing}也能跳啊。" }
+    - { way: dn_count, title: "走到{place}的八拍", rounds: 4, keep: false, text: "一步没乱。{who}在后头走，也踩上了，自己没觉着。" }
+    - { way: dn_two, title: "{when}的一支", rounds: 5, keep: false, text: "{who}在{place}放收音机，两个人听见了，就地跳完了。" }
+    - { way: dn_glass, title: "跟{who}学的一下", rounds: 5, keep: false, text: "{who}弯腰搬{thing}，那一下好看。你对着玻璃练了一晚上。" }
+    - { way: dn_hall, title: "跟{who}跳的一支", rounds: 5, keep: false, text: "{who}一步三晃，说腿脚不行，曲子一快，转得比谁都圆。" }
+    - { way: dn_street, title: "{place}的一段", rounds: 5, keep: false, text: "{when}，人都围过来。{who}把{thing}搁下，腾出手来拍巴掌。" }
+    - { way: dn_square, title: "带{who}入队", rounds: 5, keep: false, text: "站了三晚末一排，第四晚往前挪了一排，还穿了双新鞋。" }
+    - { way: dn_stage, title: "在{place}的一场", rounds: 7, keep: false, text: "台子是现搭的。{who}坐头一排，膝盖上搁着{thing}。" }
+    - { way: dn_make, title: "舞《{thing}》", rounds: 7, tag: dance, text: "看{who}摆弄{thing}看出来的。跳完，{who}说，我有这么好看吗。" }
+    - { way: dn_teach, title: "{who}学会的一步", rounds: 6, keep: false, text: "学了七天就这一步。{when}在{place}，看见{who}一个人在走。" }
   chess:
     - { way: ch_look, title: "{when}看的一盘", rounds: 5, text: "{who}对着个生人下，棋盘边上搁着{thing}，谁也没碰。" }
     - { way: ch_self, title: "{thing}上摆的一盘", rounds: 5, text: "没有棋盘，拿{thing}比划的。自己赢了自己，不知道该不该高兴。" }

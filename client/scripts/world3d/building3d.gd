@@ -25,6 +25,7 @@ const ACC := {"qing": Color("#3f7d68"), "mei": Color("#b54a3e")}
 const HOLE := Rect2(14.95, -2.6, 2.05, 1.5)   ## 楼梯口（x, z 的范围）：x 14.95~17.0，z -2.6~-1.1
 const HATCH := Rect2(16.95, -2.6, 0.9, 0.75)  ## 屋顶板上的检修口（铁梯子上去）
 
+var _couplet := {}       ## 门上那副春联的三张字：谁家 → [上联, 下联, 横批]
 var _items: Dictionary = {}     ## "role/键@样子" -> Node3D
 var _shown: Dictionary = {}     ## role -> 现在摆着的键单（含样子）
 var _grow: Array = []           ## [节点, 已经长了几秒, x 方向（梅家 -1）]
@@ -888,8 +889,10 @@ func _hall_doors() -> void:
 			var l := _label(_vert(str(lines[k])), Vector3(cx, 1.28, ZB + 0.02), 0.0026, Color("#1d1a18"))
 			l.line_spacing = 0.0
 			l.reparent(keep, false)
+			_couplet[role] = _couplet.get(role, []) + [l]
 		var hp := _label("吉祥如意" if role == "qing" else "四季平安", Vector3(dx, 2.29, ZB + 0.008), 0.0025, Color("#1d1a18"))
 		hp.reparent(keep, false)
+		_couplet[role].append(hp)
 		# 木门：刷漆、上下两块门芯板、把手；门上倒贴一个福
 		var old := Node3D.new()
 		add_child(old)
@@ -1060,6 +1063,18 @@ func _hall_era() -> void:
 			n.add_child(nn)
 			_commit(nn)
 		_era_nodes.append([n, e, e])
+
+
+## 门上换成自己写的那一副：上联、下联、横批，字用毛笔字。写过春联的人，年年上楼看见的是自己的字
+func paste(role: String, bits: PackedStringArray, brush: Array) -> void:
+	var on: Array = _couplet.get(role, [])
+	if on.size() < 3 or bits.size() < 3:
+		return
+	for i in 3:
+		var l: Label3D = on[i]
+		l.font = brush[i]
+		l.text = _vert(bits[i]) if i < 2 else bits[i]
+		l.pixel_size = 0.0031 if i < 2 else 0.0030
 
 
 ## 竖排的字（春联）：一个字一行

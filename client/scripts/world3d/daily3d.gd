@@ -36,6 +36,9 @@ const WAYS := {
 	"ck_noodle": "dough", "ck_soup": "soup", "ck_jar": "soup", "chef": "wok", "ck_shop": "wok",
 	"grow": "garden", "gr_water": "garden", "gr_two": "garden", "gr_teach": "garden", "gr_prune": "prune", "gr_pot": "repot", "gr_split": "repot", "gr_sprout": "garden", "gr_seed": "garden",
 	"teach": "chalk", "art": "mural", "office": "pen",
+	# 写字借坐在桌前拿笔写的那套，水写在地上、写大字照借来的行动；跳舞照年纪挑（_dance），厨房里慢慢晃的走云手
+	"ink": "pen", "ik_water": "", "ik_big": "", "ik_shop": "mural", "ik_teach": "chalk", "ik_one": "score",
+	"dance": "dance", "dn_make": "score", "dn_slow": "taiji", "dn_stage": "dance",
 }
 const ALL := ["jog", "taiji", "dance", "skate", "dig", "toss", "feed", "drink", "candy", "photo", "cheer", "huqin", "pore", "strum", "keys", "draw", "laps", "juggle", "dribble", "rally", "birdie", "sing", "lead", "score", "recite", "chalk", "tell", "lab", "pen", "mural", "wok", "dough", "soup", "garden", "prune", "repot", "swim"]
 

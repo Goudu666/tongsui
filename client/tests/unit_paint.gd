@@ -2,6 +2,7 @@ extends SceneTree
 ## 画画的成品（scripts/pursuit/paint_art.gd）里不用显卡就能查的那几条：每件东西落在什么画材上、手艺怎么算、画的是谁、
 ## 内容里写的 tag 和坐着的人都认得、没有显卡时安安静静给空。画出来好不好看用 tools/shots/paint.gd 看。
 const Art := preload("res://scripts/pursuit/paint_art.gd")
+const Ink := preload("res://scripts/ui/ink_art.gd")
 const Keepsake := preload("res://scripts/pursuit/keepsake.gd")
 const Stage3D := preload("res://scripts/world3d/stage3d.gd")
 var bad := 0
@@ -47,6 +48,24 @@ func _run() -> void:
 	for k: String in Art.POSED:
 		ok(ids.has(k), "坐着照的「%s」内容里没有了" % k)
 	ok(not Art.is_photo({"m": "ta", "tag": "portrait"}), "画的像不是照片")
+	# 写的字（ui/ink_art.gd）：进作品单子的每一张都知道写什么、写在什么上头；三种毛笔字里都有这些字；春联上下联一样长
+	var ink: Dictionary = (raw.pursuits.list as Array).filter(func(k: Dictionary) -> bool: return k.id == "ink")[0]
+	var faces: Array = ["kai", "xing", "cao"].map(func(f: String) -> Font: return load(Ink.FACES % f))
+	for way: Dictionary in ink.ways:
+		for m: Dictionary in way.makes:
+			if m.get("keep", true) == false:
+				continue
+			ok(Ink.SIZE.has(str(m.get("tag", ""))), "%s 写在「%s」上头，不认得" % [m.id, m.get("tag", "")])
+			ok(Art.size_of({"p": "ink", "tag": m.tag}) == Ink.SIZE[m.tag], "%s 的卡跟纸一样大" % m.id)
+			for i in m.ink.size():
+				var say: String = Ink.text_of(raw, {"id": i, "p": "ink", "m": m.id})
+				ok(say == str(m.ink[i]), "%s 第 %d 张写的是「%s」" % [m.id, i, m.ink[i]])
+				if m.tag == "couplet":
+					var bits := say.split("|")
+					ok(bits.size() == 3 and bits[0].length() == bits[1].length(), "%s 上下联不一样长" % say)
+				for ch in say.replace("|", ""):
+					for f: Font in faces:
+						ok(f.has_char(ch.unicode_at(0)), "毛笔字里没有「%s」" % ch)
 	# 隔几年回同一个地方照的：和头一张并排，只认自己照的、同一处的
 	var spot := func(id: int, m: String, by: String, age: int) -> Dictionary: return {"id": id, "p": "photo", "m": m, "by": by, "age": age, "tag": "photo"}
 	var roll := [spot.call(1, "place", "mei", 18), spot.call(2, "place", "qing", 20), spot.call(3, "placeone", "qing", 21), spot.call(4, "roll", "qing", 12)]

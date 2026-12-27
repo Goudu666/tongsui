@@ -29,6 +29,11 @@ static func line(content: Dictionary, id: String) -> Dictionary:
 	return {}
 
 
+## 这样爱好在按钮页摆在哪条线底下：书法摆在画画那栏、跳舞摆在音乐那栏，别的就是自己那条线
+static func shelf_of(h: Dictionary) -> String:
+	return str(h.get("shelf", h.get("line", "")))
+
+
 static func hobbies(content: Dictionary) -> Array:
 	return list(dict(content.get("pursuits")).get("list"))
 

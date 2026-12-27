@@ -349,7 +349,7 @@ func _tell(x: Dictionary) -> void:
 	var up := ""
 	if x.has("rank") and (mine or bool(now.get("shared", false))):
 		up = str(T.dict(T.list(_nest().get("ranks"))[int(x.rank)]).get("name", ""))
-	_cards.append([head, name if name != "" else up, str(x.get("text", "")), str(d.get("id", "")), up if name != "" else "", P.role_color(str(x.get("by", x.role)))])
+	_cards.append([head, name if name != "" else up, str(x.get("text", "")) if mine or kind == "chip" or not by_me else str(d.get("does", "")) + "。", str(d.get("id", "")), up if name != "" else "", P.role_color(str(x.get("by", x.role)))])
 
 
 func tick(_delta: float) -> void:
@@ -456,7 +456,7 @@ class _Thing extends BaseButton:
 		while fs > P.FS_CAPTION and Ink.width(P.serif(), str(d.name), fs) > w:
 			fs -= 1
 		Kit.text(self, Vector2(x, r.position.y + 46.0), str(d.name), fs, P.INK if not shut else P.INK_MID, false, w, P.serif())
-		var tag := Money.text(part.price(role, d))
+		var tag := Money.text(float(d.price) if shut else part.price(role, d))
 		if own:
 			tag = "在屋里了"
 		var tw := Ink.width(P.display(), tag, P.FS_CAPTION) + 20.0
@@ -610,5 +610,5 @@ func _home_nice(d: Dictionary) -> String:
 	if top != "":
 		return "%s +%d%%" % [top, roundi(v * 100.0)]
 	if d.has("house"):
-		return "旧房抵掉了" if price(_me(), d) < float(d.price) and not _hers else "东西跟着搬"
+		return "旧房抵掉了" if price(_me(), d) < float(d.price) and not _hers and why(_me(), str(d.id)) == "" else "东西跟着搬"
 	return "屋里 +%d 分" % int(d.nice)

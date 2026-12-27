@@ -138455,7 +138455,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "bc2247bc909a",
+ "version": "5e8277faf0a3",
  "drama": {
   "recall": {
    "letter": {
@@ -190407,7 +190407,7 @@ var CONTENT: Content = {
   ],
   "gift": [
    "{ta}让人送来的。拆开是{a}，纸条上就两个字：给你。",
-   "门口放着{a}，{ta}躲在楼梯拐角看你拆。",
+   "门口放着{a}。{ta}躲在拐角，等着听拆纸的响动。",
    "{ta}说顺路买的。{a}可一点也不顺路。"
   ],
   "chip": "{ta}往你攒的那份钱里添了一把：差得不多了。"

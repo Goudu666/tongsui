@@ -14,6 +14,7 @@ extends Node
 ##       drop 硬断 socket；sleep 切后台几秒；lobby 回大厅待几秒再进来；idle 人放下手机（连着线，什么也不按）；quit 直接退出（退出码 7）
 ##   --hobby=<第几天>:<过几天>[:<爱好>[:<做法>]]   到那天就停下来做爱好（docs/PURSUITS.md），岁数停着过这么多天再接着往前；不写爱好就随便挑一样，不写做法就挑摆在最后的那种
 ##   --join               TA 叫我一起、叫我过去听，都答应（不写就随手点）
+##   --nest[=house,wall]  停着的日子里隔一会儿翻开「家」：点一样，再点底下那几个按键里的一个（攒、买、送、添、卖、搬家）；写了就只翻那几格
 ##   --resume             接着上回那条线（同一个 --device 再开一回：隔天再上）
 ##   --solo=qing|mei      一个人过（电脑陪着），一个进程就行；--name=<名字> 给自己起名
 ##   --stage3d            无头也把 3D 舞台搭起来：剧情镜头照切，查得出镜头和别的东西抢屏幕
@@ -79,6 +80,7 @@ var _lobby_at := -99.0
 var _talk_at := 0.0
 var _talk_key := ""
 var _alibi_key := ""
+const HomePage := preload("res://scripts/pursuit/parts/home.gd")
 var _hobby := {}       ## 停下来做爱好：{ turn 哪天起, days 过几天, id 哪样, at 上回按的时候, done }
 var _hit_on := ""      ## 这一回已经出过岔子了：等它过去，下回碰上再出下一样
 
@@ -469,8 +471,48 @@ func _process(delta: float) -> void:
 
 
 ## 停下来做爱好：点开、挑一张票，往后就看着；卡住了挑个办法，天数够了接着往前过。返回 true 是这会儿归它管
+## 「家」那一页（pursuit/parts/home.gd）：隔十来秒翻开点一样；翻开着的时候先办它。返回这会儿是不是在忙这个
+func _do_nest(h: Control) -> bool:
+	var shops: Array = Array(_arg("nest").split(",", false)) if _arg("nest") != "" else HomePage.SHOPS.map(func(x: Array) -> String: return x[0])
+	if not (_has("nest") or _arg("nest") != "") or not h.on():
+		return false
+	var open: bool = m.modal.visible and h._page == "home"
+	if _now() - float(_hobby.get("nest", 0.0)) < 1.0 + think:
+		return open
+	if not open and (m.modal.visible or _now() - float(_hobby.get("nest", 0.0)) < 12.0):
+		return false
+	_hobby["nest"] = _now()
+	var part: RefCounted = h.part("home")
+	if part == null or part.tab().is_empty():
+		_say("nest", {"none": m.last_world.keys()})
+		return false
+	if not open:
+		h.open()
+		h._page = "home"
+		part._shop = str(shops[rng.randi_range(0, shops.size() - 1)])
+		part._hers = rng.randf() < 0.3 and part._shop != "house"
+		part._pick = ""
+		h.refill()
+		return true
+	var all: Array = m.modal_body.find_children("*", "BaseButton", true, false).filter(func(b: Node) -> bool: return not b.is_queued_for_deletion())
+	var acts: Array = all.filter(func(b: Node) -> bool: return b is HomePage._Act)
+	var things: Array = all.filter(func(b: Node) -> bool: return b is HomePage._Thing or b is HomePage._Frame)
+	if not acts.is_empty():
+		var a: BaseButton = acts[rng.randi_range(0, acts.size() - 1)]
+		_say("nest", {"act": a.title, "thing": part._pick, "money": part._money(), "page": part._shop, "hers": part._hers})
+		a.pressed.emit()
+		_shot("nest")
+	elif not things.is_empty() and rng.randf() < 0.8:
+		things[rng.randi_range(0, things.size() - 1)].pressed.emit()
+	else:
+		m._close_modal()
+	return true
+
+
 func _do_hobby() -> bool:
 	var h: Control = m.hobby
+	if _do_nest(h):
+		return true
 	var page: bool = m.modal.visible and m.modal_body.has_node(h.BOX)
 	if h.on() and not page:
 		_hobby_log(h)

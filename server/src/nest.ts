@@ -34,6 +34,8 @@ interface NestOwn {
   jar?: number; drip?: number;
   /** 这个人自己来定过：替自己过日子的时候别再替他花钱 */
   mine?: boolean;
+  /** 上回送 TA 东西是哪一天 */
+  gave?: number;
 }
 interface NestNews { n: number; role: Role; kind: "buy" | "gift" | "chip" | "rank" | "sold" | "pass" | "move"; id?: string; by?: Role; text: string; amt?: number; /** 刚升到第几等；跟着搬东西一起升的，up 是那一等的一句 */ rank?: number; up?: string }
 interface LifeState { nest?: { [R in Role]: NestOwn } & { /** 最近四件，客户端照 n 认哪件没说过 */ news?: NestNews[] } }
@@ -211,7 +213,9 @@ function nestArrive(s: LifeState, c: Content, role: Role, d: NestDef, by: Role):
     text = c.nest!.gift[(o.got.length + s.turn) % c.nest!.gift.length].split("{ta}").join(ta).split("{a}").join(d.name);
     lifeAddFlags(p, ["nest_gifted"]);
     lifeAddFlags(s.persons![by], ["nest_gift"]);
-    lifeApplyBond(s, c, { close: Math.min(4, 1 + d.price / 12) });
+    var giver = nestOf(s)[by];
+    lifeApplyBond(s, c, { close: giver.gave === s.turn ? 0.4 : Math.min(4, 1 + d.price / 12) }); // 头一样最窝心，一口气送一车不顶用
+    giver.gave = s.turn;
   }
   lifeApplySelf(p, { mood: Math.min(14, 4 + d.nice) });
   var e = lifeEntry(s, "home", text);

@@ -1437,7 +1437,7 @@ const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项:
       if (["make", "count", "lvs"].filter((x) => a[x]).length !== 1) errors.push(`${z}: make / count / lvs 挑一种写`);
       const made = pursuits.list.find((x) => x.id === a.make?.[0])?.ways.flatMap((y) => y.makes).find((m) => m.id === a.make[1]);
       if (a.make && (!made || made.again || made.with)) errors.push(`${z}.make: [爱好, 做出来的那一样]，要一个人做得成、只做一回的`);
-      if (a.count) { checkKeys(`${z}.count`, a.count, ["tag", "p", "line", "with", "n"]); if (!num(a.count.n, 2, 160)) errors.push(`${z}.count.n: 2 ~ 160`); }
+      if (a.count) { checkKeys(`${z}.count`, a.count, ["tag", "p", "line", "with", "n", "ages"]); if (a.count.ages ? a.count.n || !num(a.count.ages, 3, 30) : !num(a.count.n, 2, 160)) errors.push(`${z}.count: n 2 ~ 160，或者 ages 3 ~ 30`); }
       if (a.lvs) { checkKeys(`${z}.lvs`, a.lvs, ["n", "lv"]); if (!num(a.lvs.n, 1, 8) || !num(a.lvs.lv, 1, 10)) errors.push(`${z}.lvs: { n: 几样, lv: 几级 }`); }
     }
     for (const id of natures) if (!num(A.tempers?.[id]?.stay, 2, 40)) errors.push(`${w}.tempers.${id}: 六样性子都要写，stay 2 ~ 40`);

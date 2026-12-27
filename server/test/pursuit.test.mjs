@@ -359,18 +359,32 @@ const anyone = P.list.find((k) => k.ages[0] <= 8 && first(k.id).anywhere && Obje
   top(s, "guitar"); tick(s, 5);
   const pool = G("partReply")(s, C, "qing", { part: "aims", list: true });
   assert.ok(SPANS.every((k) => pool[k].length <= 6) && pool.life.length >= 3);
-  assert.equal(G("partHear")(s, C, "qing", { part: "aims", span: "life", id: "al_wall" }), null, "点哪样挂哪样");
+  assert.equal(G("partHear")(s, C, "qing", { part: "aims", span: "life", id: "al_show" }), null, "点哪样挂哪样");
   assert.ok(G("partHear")(s, C, "qing", { part: "aims", span: "life", id: "没有的" }) && G("partHear")(s, C, "qing", { part: "aims", span: "x" }), "没有的挑不了");
   top(s, "read"); tick(s, 400);
-  assert.deepEqual([p().aims.life.id, p().aims.life.mine], ["al_wall", true], "自己挑的不会被换掉");
-  const xp = { xp: P.xp[6], n: 9, lv: 7, from: 20, over: 7, wip: {}, done: {} };
+  assert.deepEqual([p().aims.life.id, p().aims.life.mine], ["al_show", true], "自己挑的不会被换掉");
+  const need = G("aimMake")(P.list.find((k) => k.id === "paint"), "show"), lv = Math.max(need.way.lv, need.make.lv), xp = { xp: P.xp[lv - 1], n: 9, lv, from: 20, over: lv, wip: {}, done: {} };
   p().pursuits = { ...p().pursuits, paint: xp }; tick(s, 3);
   assert.ok(p().aims.life.have / p().aims.life.need > 0.7, "练到能做就过了一大半");
-  p().pursuits = { ...p().pursuits, paint: { ...xp, done: { wall: 1 } } };
+  p().pursuits = { ...p().pursuits, paint: { ...xp, done: { show: 1 } } };
   const logs = tick(s, 3), hit = logs.find((l) => l.pursuit?.aim);
-  assert.ok(hit && hit.text === P.aims.life.find((a) => a.id === "al_wall").done && s.log.includes(hit), "做成那天进长卷");
-  assert.ok(p().flags.includes("al_wall") && p().aims.life.id !== "al_wall" && !p().aims.life.mine);
-  assert.ok(!G("partReply")(s, C, "qing", { part: "aims" }).life.some((r) => r[0] === "al_wall"), "做成过的不再冒出来");
+  assert.ok(hit && hit.text === P.aims.life.find((a) => a.id === "al_show").done && s.log.includes(hit), "做成那天进长卷");
+  assert.ok(p().flags.includes("al_show") && p().aims.life.id !== "al_show" && !p().aims.life.mine);
+  assert.ok(!G("partReply")(s, C, "qing", { part: "aims" }).life.some((r) => r[0] === "al_show"), "做成过的不再冒出来");
+  // 这辈子的事坐一下午做不完：从头做起要一个钟头往上，或者得跨好些个岁数
+  {
+    const x = lifeAt(20);
+    for (const a of P.aims.life) { const r = G("aimRead")(x, C, "qing", a.id, 0, []); assert.ok(a.count?.ages ? r.left === undefined && r.unit === `0/${a.count.ages}` : r.need >= 180, `${a.id}：从头做起只要 ${Math.round(r.need)} 轮`); }
+    const river = () => G("aimRead")(x, C, "qing", "al_river", 0, []);
+    for (const [age, unit] of [[20, "1/8"], [20, "1/8"], [23, "2/8"]]) {
+      x.turn = turnAtAge(age); G("worldStartDay")(x, C);
+      assert.equal(G("freeDo")(x, C, "qing", "swim", "sp_sw_dip"), null);
+      pass(x, 930); G("freeEnd")(x, C);
+      assert.equal(river().unit, unit, "一个岁数只算一回");
+    }
+    x.turn = turnAtAge(75);
+    assert.equal(river(), null, "剩下的岁数不够了，不提");
+  }
   // 内容改了：悬着的摘掉
   p().aims = { ...p().aims, years: { ...p().aims.years, id: "mk:没有的:x" } };
   const notes = []; G("PART_AIMS").repair(s, C, notes);

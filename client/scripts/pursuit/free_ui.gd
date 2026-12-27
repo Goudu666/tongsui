@@ -316,8 +316,12 @@ func _bye() -> void:
 	for r in T.list(_sum.get("rows")):
 		var up := "%d 级" % int(r[4]) if int(r[4]) <= int(r[3]) else ("从头练到 %d 级" % int(r[4]) if int(r[3]) == 0 else "%d 级到 %d 级" % [int(r[3]), int(r[4])])
 		rows.append([str(T.hobby(m.content, str(r[0])).get("name", "")), up + ("，做成 %d 样" % int(r[2]) if int(r[2]) > 0 else "")])
-	var aim: Variant = part("aims").mine().get("years")
-	drop(Bits.Bye.new(_color(), int(_sum.get("days", 1)), rows, "%s，%d%%" % [str(aim[1]), int(aim[2])] if aim is Array else ""), 8.0)
+	var near: Variant = part("aims").mine().get("years")
+	var life: Variant = part("aims").mine().get("life")
+	var aim := "%s，%d%%" % [str(near[1]), int(near[2])] if near is Array else ""
+	if life is Array and int(life[3]) < 0 and str(life[4]) != "":  # 按岁数算的：往前过才有下一格，正是这会儿该提的
+		aim = "%s，数到 %s 了" % [str(life[1]), str(life[4])]
+	drop(Bits.Bye.new(_color(), int(_sum.get("days", 1)), rows, aim), 8.0)
 	_sum = {}
 
 

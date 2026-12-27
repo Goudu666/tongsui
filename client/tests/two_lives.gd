@@ -512,7 +512,7 @@ func _do_hobby() -> bool:
 		else:
 			var t: BaseButton = tickets[-1]  # 够得着的里头最难的那种
 			for b in tickets:
-				if b.title == str(h.T.way(h.T.hobby(m.content, h._pick), str(_hobby.way)).get("name", "-")):
+				if b.title == ("轮着来" if str(_hobby.way) == h.T.MIX else str(h.T.way(h.T.hobby(m.content, h._pick), str(_hobby.way)).get("name", "-"))):
 					t = b
 			_say("hobby", {"pick": h._pick, "way": t.title})
 			_log("停下来：%s，%s" % [h._pick, t.title])

@@ -51,6 +51,8 @@ interface PursuitEntry {
   /** 手上那样东西做到第几轮了，做成过的有哪些（again 的记回数） */
   wip?: { [makeId: string]: number };
   done?: { [makeId: string]: number };
+  /** 哪几个岁数做成过东西；both 是两个人一起做成的 */
+  ages?: number[]; both?: number[];
   /** 各条线自己的一格（PursuitCtx.own），存成一段文字：对象太多，房间一秒十跳都要拷一遍（store.ts 的 roomPlain） */
   own?: string;
 }
@@ -283,6 +285,10 @@ function pursuitWithOk(m: PursuitMake, way: PursuitWay, mate: { id: string; way:
   return m.with.indexOf(mate.way) >= 0 || m.with.indexOf(mate.id) >= 0 || (m.with.indexOf("same") >= 0 && mate.way === way.id);
 }
 
+function pursuitAge(was: number[] | undefined, age: number): number[] {
+  return was && was.indexOf(age) >= 0 ? was : (was || []).concat([age]);
+}
+
 /** 留一件作品。一直能出的（again）一样只留最好的几件；整张单子满了，先丢分数最低的 */
 function pursuitKeep(s: LifeState, c: Content, w: PursuitWork): void {
   var list = (s.works || []).concat([w]);
@@ -364,6 +370,10 @@ function pursuitRound(s: LifeState, c: Content, role: Role, def: PursuitDef, way
       } else wip[m.id] = n;
       e.wip = wip;
     }
+  }
+  if (made) {
+    e.ages = pursuitAge(e.ages, age);
+    if (withTa) e.both = pursuitAge(e.both, age);
   }
   pursuitPut(p, def.id, e);
   if (made) {

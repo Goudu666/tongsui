@@ -55,12 +55,12 @@ func _spot(id: String) -> Array:
 
 ## 盼头：和服务器 part_aims.ts 的 view、reply 一个样子
 const AIMS := {
-	"qing": {"now": ["lv:guitar:4", "再练一级：边弹边唱", 62, 6, "", ["guitar", "mu_gt_chord"], 0], "years": ["mk:guitar:request", "吉他：点来点去那一首", 38, 21, "", ["guitar", "mu_gt_busk"], 0], "life": ["al_songs", "写够十首自己的歌", 84, 130, "2/10", ["guitar", "mu_gt_chord"], 1]},
+	"qing": {"now": ["lv:guitar:4", "再练一级：边弹边唱", 62, 6, "", ["guitar", "mu_gt_chord"], 0], "years": ["mk:guitar:request", "吉他：点来点去那一首", 38, 21, "", ["guitar", "mu_gt_busk"], 0], "life": ["al_songs", "写够二十首自己的歌", 58, 130, "7/20", ["guitar", "mu_gt_chord"], 1]},
 	"mei": {"now": ["wip:read:car", "八号车厢", 70, 3, "", ["read", "rd_novel"], 0], "years": ["mk:read:board", "读书：黑板报一角", 20, 40, "", ["read", "rd_novel"], 0], "life": ["al_tongsui", "写完一本《同岁》", 12, 300, "", ["read", "rd_novel"], 0]}}
 const AIM_POOL := {
 	"now": [["wip:paint:postman", "传达室的大爷", 66, 2, "", ["paint", "pt_face"], 0], ["wip:guitar:callus", "左手的茧", 60, 2, "", ["guitar", "mu_gt_chord"], 0], ["lv:paint:5", "再练一级：画歌的封面", 71, 5, "", ["paint", "pt_face"], 0], ["lv:read:2", "再练一级：看小说", 20, 6, "", ["read", "rd_know"], 0]],
 	"years": [["mk:paint:opening", "画画：头一天出摊", 30, 38, "", ["paint", "pt_face"], 0], ["lv:guitar:5", "吉他 5 级：弹给 TA 听", 22, 24, "", ["guitar", "mu_gt_busk"], 0], ["mk:read:night", "读书：夜班", 12, 21, "", ["read", "rd_know"], 0]],
-	"life": [["al_shed", "带一支自己的乐队", 11, 170, "", ["guitar", "mu_gt_busk"], 0], ["al_wall", "街角有一面自己的墙", 28, 77, "", ["paint", "pt_face"], 0], ["al_everyone", "画下全楼的人", 19, 120, "", ["paint", "pt_face"], 0], ["al_both", "两个人做成十二样", 8, 88, "1/12", null, 0], ["al_five", "样样都会一点", 34, 90, "", ["read", "rd_know"], 0], ["al_tongsui", "写完一本《同岁》", 3, 250, "", ["read", "rd_know"], 0]]}
+	"life": [["al_shed", "带一支自己的乐队", 11, 170, "", ["guitar", "mu_gt_busk"], 0], ["al_wall", "十二个岁数都画过", 25, -1, "3/12", ["paint", "pt_face"], 0], ["al_everyone", "给二十个人画过像", 19, 120, "3/20", ["paint", "pt_face"], 0], ["al_both", "两个人做成二十四样", 8, 176, "2/24", null, 0], ["al_five", "六样都拿得起来", 34, 160, "", ["read", "rd_know"], 0], ["al_tongsui", "写完一本《同岁》", 3, 250, "", ["read", "rd_know"], 0]]}
 var aims := {}
 var ta_off := 150   ## TA 站在我旁边多远
 
@@ -153,7 +153,7 @@ func _run() -> void:
 		await _snap("aims")
 		main._close_modal()
 		await _wait(0.4)
-		aims = {"qing": AIMS.qing.merged({"hit": [1, "life", "写够十首自己的歌", "第十首写完了，从头弹到尾，正好一顿饭的工夫。", "带一支自己的乐队"]})}
+		aims = {"qing": AIMS.qing.merged({"hit": [1, "life", "写够二十首自己的歌", "第二十首写完了，正好录满两盘磁带，A 面 B 面都没空着。", "带一支自己的乐队"]})}
 		_world(_doing(), "huqin", at)
 		await _wait(1.0)
 		await _snap("aim_hit")

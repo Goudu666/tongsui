@@ -97,8 +97,8 @@ func _process(delta: float) -> void:
 	if what == "" or what + str(view.get("theirs")) == _done:
 		_lead = LEAD
 		return
-	if m.focus._covered() or m.drama.on or m.last_world.get("event") is Dictionary or not m._held_event.is_empty() or m.backs.busy():
-		_lead = maxf(_lead, REST)
+	if m.focus._covered() or m.hobby.on() or m.drama.on or m.last_world.get("event") is Dictionary or not m._held_event.is_empty() or m.backs.busy():
+		_lead = maxf(_lead, REST)  # 岁数停着做爱好的时候也不问：别拿卡盖住人
 		return
 	_lead -= delta
 	if _lead > 0.0:

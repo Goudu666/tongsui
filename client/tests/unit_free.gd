@@ -173,6 +173,15 @@ func _run() -> void:
 	main.guide._process(0.1)
 	check(main.guide._tip.modulate.a == 0.0, "停下来做爱好：小纸条让开")
 	main.guide._tip.visible = false
+	# 性子、外号那两张要我说一句的卡也等一等：别在他正练着的时候盖上来
+	main.natures.list = [{"at": 19, "mine": null, "ta": true}]
+	main.nicks.view = {"ask": "new", "answer": false, "mine": null, "theirs": null, "list": [], "max": 4}
+	for i in 40:
+		main.natures._process(0.5)
+		main.nicks._process(0.5)
+	check(not main.modal.visible, "正练着，不拿卡来问")
+	main.natures.reset()
+	main.nicks.reset()
 	ui._shown.pressed.emit()
 	check(sent({"do": "zz_flute", "way": "zz_street"}) == 1, "点升级那张，换成新开的做法")
 	world(doing({"k": 2, "last": {"xp": 12.0, "s": {}}}), {"zz_flute": [2, 3, 0]})

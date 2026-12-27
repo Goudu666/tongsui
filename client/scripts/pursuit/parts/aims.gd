@@ -15,7 +15,7 @@ const FLASH := 3.0        ## 「成了」在那一行上停几秒
 
 var board: Board
 var pool: Dictionary = {}  ## 能挑的：{ now: [一行, …], … }
-var _hit := -1
+var _hit := {}             ## 各人成到第几回了
 var _asked := -10.0
 var _t := 0.0
 var _next := 0.0
@@ -38,26 +38,25 @@ func tab() -> Dictionary:
 
 func on_state(was: Dictionary) -> void:
 	board.put(rows(mine()), ui._color())
-	var hit: Variant = now.get("hit")
-	if not hit is Array:
-		_hit = 0 if now.has(str(ui.m.my_role)) else -1
+	for r in [str(ui.m.my_role), ui._other()]:
+		var hit: Variant = T.dict(now.get(r)).get("hit")
+		var n := int(hit[0]) if hit is Array else 0
+		if n > int(_hit.get(r, 0)) and _hit.has(r) and not was.is_empty():  # 刚进来的时候那一回是老的
+			_done(r, hit)
+		_hit[r] = n
+
+
+func _done(r: String, hit: Array) -> void:
+	var span := str(hit[1])
+	if r != str(ui.m.my_role):
+		if span != "now":
+			ui.m._toast("%s%s想做的，成了：%s" % [ui._name(), SPAN_NAME[span], str(hit[2])])
 		return
-	var n := int(hit[0])
-	if n == _hit:
-		return
-	var fresh := _hit >= 0 and not was.is_empty()  # 刚进来的时候那一回是老的
-	_hit = n
-	if not fresh:
-		return
-	if str(hit[1]) != str(ui.m.my_role):
-		if str(hit[2]) != "now":
-			ui.m._toast("%s%s想做的，成了：%s" % [ui._name(), SPAN_NAME[hit[2]], str(hit[3])])
-		return
-	board.done(SPANS.find(str(hit[2])), str(hit[3]))
-	if str(hit[2]) == "now":
+	board.done(SPANS.find(span), str(hit[2]))
+	if span == "now":
 		ui.m.juice.cue("coin", -10.0)
 	else:
-		ui.drop(Hit.new(ui._color(), str(hit[2]), str(hit[3]), str(hit[4]), str(hit[5])), 7.0 if str(hit[2]) == "life" else 5.0)
+		ui.drop(Hit.new(ui._color(), span, str(hit[2]), str(hit[3]), str(hit[4])), 7.0 if span == "life" else 5.0)
 
 
 ## 三行：[哪一格, 叫什么, 几成, 右头写什么, 快了没有]

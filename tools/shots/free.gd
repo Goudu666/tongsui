@@ -74,7 +74,7 @@ func _world(free: Dictionary, act: Variant = null, spot := "", ta: Variant = nul
 		"tracks": {"qing": {"id": "high", "label": "上高中"}, "mei": {"id": "high", "label": "上高中"}},
 		"free": free, "pursuit": {"qing": pursuit, "mei": {"guitar": [5, 10, 0], "read": [2, 0, 0]}}}
 	if not free.is_empty():
-		w["part_aims"] = AIMS.merged(aims)
+		w["part_aims"] = AIMS.merged(aims, true)
 	main._on_world_state(w)
 
 
@@ -153,7 +153,7 @@ func _run() -> void:
 		await _snap("aims")
 		main._close_modal()
 		await _wait(0.4)
-		aims = {"hit": [1, "qing", "life", "写够十首自己的歌", "第十首写完了，从头弹到尾，正好一顿饭的工夫。", "带一支自己的乐队"]}
+		aims = {"qing": AIMS.qing.merged({"hit": [1, "life", "写够十首自己的歌", "第十首写完了，从头弹到尾，正好一顿饭的工夫。", "带一支自己的乐队"]})}
 		_world(_doing(), "huqin", at)
 		await _wait(1.0)
 		await _snap("aim_hit")

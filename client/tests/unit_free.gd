@@ -71,9 +71,9 @@ func _aims(ui: Control) -> void:
 	check(sent({"part": "aims", "span": "life", "id": "al_wall"}) == 1, "点一下就换成它")
 	main._close_modal()
 	ui._queue = []
-	world(doing(), {"zz_flute": [2, 40, 0]}, {"part_aims": {"qing": row, "mei": {}, "hit": [1, "qing", "now", "再练一级：跟乐队", "", ""]}})
+	world(doing(), {"zz_flute": [2, 40, 0]}, {"part_aims": {"qing": row.merged({"hit": [1, "now", "再练一级：跟乐队", "", ""]}), "mei": {}}})
 	check(a.board._flash == 0 and ui._queue.is_empty(), "眼前的成了：在那一行上亮一下，不摆卡")
-	world(doing(), {"zz_flute": [2, 40, 0]}, {"part_aims": {"qing": row, "mei": {}, "hit": [2, "qing", "life", "写够十首自己的歌", "写完了", "画一面墙"]}})
+	world(doing(), {"zz_flute": [2, 40, 0]}, {"part_aims": {"qing": row.merged({"hit": [2, "life", "写够十首自己的歌", "写完了", "画一面墙"]}), "mei": {}}})
 	check(ui._queue.size() == 1 and ui._queue[0][0] == "card", "这辈子的成了：升上来一张")
 	ui._queue[0][1].free()
 	ui._queue = []

@@ -17,8 +17,8 @@ interface Person {
 }
 interface FreeState {
   aimT?: number;
-  /** 刚做成的那样：n 是第几回，next 是补上来的 */
-  aimed?: { n: number; role: Role; span: AimSpan; name: string; done: string; next: string };
+  /** 各人刚做成的那样：n 是第几回，next 是补上来的 */
+  aimed?: { [r in Role]?: { n: number; span: AimSpan; name: string; done: string; next: string } };
 }
 
 var AIM_SPANS: AimSpan[] = ["now", "years", "life"];
@@ -234,7 +234,8 @@ function aimSync(s: LifeState, c: Content, role: Role): LogEntry[] {
       var pool = aimPool(s, c, role, span, theirs);
       a = pool.filter(function (x) { return x.id !== stale; })[0] || pool[0] || null;
       if (a && cur) a.on = cur;
-      if (a && s.free && s.free.aimed && s.free.aimed.role === role && s.free.aimed.span === span && !s.free.aimed.next) s.free.aimed.next = a.name;
+      var hit = s.free && s.free.aimed && s.free.aimed[role];
+      if (a && hit && hit.span === span && !hit.next) hit.next = a.name;
     }
     aimSet(p, span, a);
   });
@@ -243,7 +244,12 @@ function aimSync(s: LifeState, c: Content, role: Role): LogEntry[] {
 
 function aimHit(s: LifeState, role: Role, span: AimSpan, a: AimPick): LogEntry[] {
   var p = s.persons![role], f = s.free;
-  if (f) f.aimed = { n: (f.aimed ? f.aimed.n : 0) + 1, role: role, span: span, name: a.name, done: a.done, next: "" };
+  if (f) {
+    var ta = lifeOther(role), was = f.aimed || {}, now: FreeState["aimed"] = {};
+    if (was[ta]) now![ta] = was[ta];
+    now![role] = { n: (was[role] ? was[role]!.n : 0) + 1, span: span, name: a.name, done: a.done, next: "" };
+    f.aimed = now;
+  }
   lifeApplySelf(p, { mood: span === "life" ? 25 : span === "years" ? 12 : 4 });
   if (span === "now") return [];
   p.aimed = (p.aimed || []).concat([a.id]).slice(-AIM_KEEP);
@@ -281,10 +287,10 @@ var PART_AIMS: LifePart = {
       var p = s.persons![r], row: any = {};
       if (!p || !p.alive || !p.aims) return;
       AIM_SPANS.forEach(function (k) { if (p.aims![k]) row[k] = aimRow(p.aims![k]); });
+      var hit = s.free && s.free.aimed && s.free.aimed[r];
+      if (hit) row.hit = [hit.n, hit.span, hit.name, hit.done, hit.next];
       out[r] = row;
     });
-    var hit = s.free && s.free.aimed;
-    if (hit) out.hit = [hit.n, hit.role, hit.span, hit.name, hit.done, hit.next];
     return out;
   },
   hear: function (s, c, role, body) {

@@ -344,7 +344,7 @@ const anyone = P.list.find((k) => k.ages[0] <= 8 && first(k.id).anywhere && Obje
       n++; if (SPANS.every((k) => row[k])) all++;
       for (const k of SPANS) if (row[k]) { assert.ok(row[k][1].length <= 18 && row[k][2] >= 0 && row[k][2] <= 99, row[k].join()); if (row[k][5]) assert.equal(G("pursuitCant")(s, C, "qing", P.list.find((x) => x.id === row[k][5][0]), P.list.find((x) => x.id === row[k][5][0]).ways.find((w) => w.id === row[k][5][1])), null, "点一下就去的，去得了"); }
       if (row.now && row.years) assert.notEqual(row.now[0], row.years[0]);
-      if (v.hit && v.hit[0] !== was) { was = v.hit[0]; if (v.hit[1] === "qing") { hits++; assert.ok(v.hit[5] || v.hit[2] === "now", "成一样，马上有下一样"); } }
+      if (row.hit && row.hit[0] !== was) { was = row.hit[0]; hits++; assert.ok(row.hit[4] || row.hit[1] === "now", "成一样，马上有下一样"); }
       const e = s.persons.qing.pursuits?.[id];
       if (e?.lv > lv) { lv = e.lv; top(s, id); }
       if (s.free.who.qing?.id === id && e?.wall && !e.wall.how) G("wallChoose")(s, C, "qing", "grind");

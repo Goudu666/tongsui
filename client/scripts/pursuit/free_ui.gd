@@ -18,6 +18,7 @@ const Kit := preload("res://scripts/ui/kit.gd")
 const Speech := preload("res://scripts/ui/speech.gd")
 const Director := preload("res://scripts/world3d/director3d.gd")
 const Unveil := preload("res://scripts/ui/unveil.gd")
+const RoamPhoto := preload("res://scripts/pursuit/roam_photo.gd")
 const T := preload("res://scripts/pursuit/free_text.gd")
 const Bits := preload("res://scripts/pursuit/free_bits.gd")
 const Money := preload("res://scripts/ui/money.gd")
@@ -25,8 +26,10 @@ const Ink := preload("res://scripts/pursuit/free_ink.gd")
 const Keepsake := preload("res://scripts/pursuit/keepsake.gd")
 const PAINT_ART := "res://scripts/pursuit/paint_art.gd"  ## 画出来的那张长什么样（读书画画那条线的），没有就只写字
 const BOX := "FreePick"
-const PARTS := ["aims", "pair", "work", "home", "folk"]  ## 几个口子，各在 parts/<名>.gd（part.gd）
+const PARTS := ["aims", "pair", "work", "home", "folk", "master"]  ## 几个口子，各在 parts/<名>.gd（part.gd）
 const NOTES := 3           ## 顶上那条底下最多再摆几张小签
+const TELL_GAP := 18.0     ## 两张小纸条至少隔几秒
+const TELL_OLD := 50.0
 const KEY := Vector2(250, 104)
 const ENTRY := Vector2(236, 104)
 const BOTTOM := 36.0
@@ -88,6 +91,10 @@ var _queue: Array = []             ## 等着落下来的横幅、小卡
 var _shown: Control = null
 var _t := 0.0
 var _was_on := false
+var camera: Control
+var _tells: Array = []              ## 等着落下来的小纸条 [写什么, 响哪一声, 什么时候来的]
+var _tell_at := 0.0
+var _sent := -10.0                  ## 上回点了什么：点出来的回话不排队
 var _told := false                 ## 头一回停下来说一声岁数不走
 
 
@@ -120,6 +127,8 @@ func _init(main: Node) -> void:
 		add_child(notes[i])
 	for c in [strip, making, later, entry, stop_key, swap_key, go_key, speeds, ask_box] + notes:
 		c.visible = false
+	camera = RoamPhoto.new(m)
+	add_child(camera)
 	for k in PARTS:
 		var p: RefCounted = load("res://scripts/pursuit/parts/%s.gd" % k).new()
 		p.ui = self
@@ -146,6 +155,7 @@ func reset() -> void:
 	_last = []
 	_call = {}
 	_queue = []
+	_tells = []
 	_ask_sig = ""
 	_was_on = false
 	_visit = -1
@@ -241,8 +251,34 @@ func send(body: Dictionary) -> void:
 
 
 func _send(body: Dictionary) -> void:
+	if not body.has("here"):
+		_sent = _t
 	if m.net != null:
 		m.net.pursuit(body)
+
+
+## 底下那张小纸条，几个口子都从这儿说：停下来的日子里一张一张来，隔 TELL_GAP 秒；等过了 TELL_OLD 秒的不说了。
+## 自己刚点出来的回话马上说
+func tell(text: String, cue := "") -> void:
+	if not on() or _t - _sent < 3.0:
+		_tell_now(text, cue)
+	else:
+		_tells.append([text, cue, _t])
+
+
+func _tell_now(text: String, cue: String) -> void:
+	_tell_at = _t + TELL_GAP
+	m._toast(text)
+	if cue != "":
+		m.juice.cue(cue, -8.0)
+
+
+func _tell_next() -> void:
+	_tells = _tells.filter(func(x: Array) -> bool: return _t - float(x[2]) < TELL_OLD)
+	if _tells.is_empty() or _t < _tell_at or m.modal.visible or m.screen.visible or m.fx.is_busy():
+		return
+	var one: Array = _tells.pop_front()
+	_tell_now(str(one[0]), str(one[1]))
 
 
 # ---------- 服务器来的 ----------
@@ -314,6 +350,7 @@ func _leave() -> void:
 	_step = ""
 	_call = {}
 	_queue = []
+	_tells = []
 	if is_instance_valid(_shown):
 		_shown.queue_free()
 	_shown = null
@@ -335,6 +372,21 @@ func _bye() -> void:
 		aim = "%s，数到 %s 了" % [str(life[1]), str(life[4])]
 	drop(Bits.Bye.new(_color(), int(_sum.get("days", 1)), rows, aim), 8.0)
 	_sum = {}
+
+
+## 关了游戏又回来：手上那样自己练到哪儿了
+func _away(d: Dictionary) -> void:
+	var a := int(d.get("lv0", 0))
+	var b := int(d.get("lv", 0))
+	var row := [str(T.hobby(m.content, str(d.get("id", ""))).get("name", "")), "%d 级到 %d 级" % [a, b] if b > a and a > 0 else ("从头练到 %d 级" % b if b > a else "%d 级，又练了 %d 轮" % [b, int(d.get("n", 0))])]
+	drop(Bits.Away.new(_color(), int(d.get("hours", 0)), row, T.list(d.get("made")), int(d.get("more", 0))), 12.0)
+
+
+## 头一回带着手上的活去一个地方：坐稳了自动留一张
+func _snap_here(delta: float) -> void:
+	var got: Dictionary = await camera.watch(delta, state, T.roam_name(m.content, str(state.get("roam", ""))))
+	if not got.is_empty():
+		drop(Bits.Print.new(_color(), got.img, str(got.name)), 7.0)
 
 
 ## 过了一轮：飘字、头上冒一句、升级、做成了东西
@@ -366,7 +418,7 @@ func _hear_round(role: String, d: Dictionary, fine: Dictionary) -> void:
 		_queue.append(["made", {"id": str(d.id), "made": last.made}])
 	if bool(last.get("full", false)) and not bool(_lv_was.get("full", false)):
 		_lv_was["full"] = true
-		m._toast("%d 岁能长的都长够了。再练是练手艺，明年又能长" % _age())
+		tell("%d 岁能长的都长够了。再练是练手艺，明年又能长" % _age())
 	elif not bool(last.get("full", false)):
 		_lv_was["full"] = false
 
@@ -388,7 +440,7 @@ func _hear_visit() -> void:
 		return
 	_visit = int(v.n)
 	if str(v.get("role", m.my_role)) == str(m.my_role):  # 有人来问、答完的那一句，只给答的人看
-		m._toast(str(v.text))
+		tell(str(v.text))
 
 
 func _hear_why() -> void:
@@ -419,13 +471,16 @@ func on_entry(e: Dictionary) -> void:
 	elif p.is_empty():
 		m._toast(str(e.get("text", "")))
 	elif str(p.get("role", "")) != str(m.my_role):
-		m._toast("%s：%s" % [_name(), str(e.get("text", ""))])
+		tell("%s：%s" % [_name(), str(e.get("text", ""))])
 
 
 func on_msg(data: Dictionary) -> void:
 	if data.has("part"):
 		if part(str(data.part)) != null:
 			part(str(data.part)).on_reply(T.dict(data.get("reply")))
+		return
+	if data.has("away"):
+		_away(T.dict(data.away))
 		return
 	if data.has("done"):
 		_sum = T.dict(data.done)
@@ -587,6 +642,8 @@ func _process(delta: float) -> void:
 	var clear: bool = not m.modal.visible and not m.screen.visible
 	entry.visible = clear and _entry_ok()
 	var live := on() and clear
+	if live and state.has("roam"):
+		_snap_here(delta)
 	for c in [strip, stop_key, swap_key, go_key, speeds]:
 		c.visible = live
 	ask_box.visible = clear and ask_box.get_child_count() > 0
@@ -607,6 +664,7 @@ func _process(delta: float) -> void:
 	else:
 		for c in [making, later] + notes:
 			c.visible = false
+	_tell_next()
 	_drop_next()
 	queue_redraw()
 
@@ -652,7 +710,8 @@ func _lay(delta: float) -> void:
 	strip.lv = int(row[0])
 	strip.rank = _rank(h, int(row[0])) if not h.is_empty() else ""
 	if row.size() > 3 and int(row[3]) > 0:
-		strip.rank = "功夫第 %d 层" % int(row[3])
+		var called: String = part("master").style()
+		strip.rank = "功夫第 %d 层" % int(row[3]) if called == "" else "%s，%d 层功夫" % [called, int(row[3])]
 	strip.sub = "右下角挑" if h.is_empty() else (T.grown(m.content, _age()) if int(row[2]) == 1 else T.pct_text(row))
 	if str(me.get("st", "")) == "do":  # 正做着：离下一级还要几分钟；叫法和「下一级会什么」轮着写
 		var left := T.eta(m.content, row, _min, T.gain_of(m.content, w, T.dict(me.get("last"))), int(state.get("spd", 3)))
@@ -670,7 +729,7 @@ func _lay(delta: float) -> void:
 	strip.tag = "%s伤着，再养 %d 轮" % hurt if hurt.size() == 2 else ("灵感来了" if int(me.get("spark", 0)) > 0 else "")
 	strip.tag_bad = hurt.size() == 2
 	var vs := T.list(me.get("vs"))
-	strip.tail = "和%s %d 比 %d" % [_name(), int(vs[0]), int(vs[1])] if vs.size() == 2 else "第 %d 天" % int(state.get("day", 1))
+	strip.tail = "和%s %d 比 %d" % [_name(), int(vs[0]), int(vs[1])] if vs.size() == 2 else "第 %d 天" % int(state.get("day", 1)) + ("，" + T.roam_name(m.content, str(state.roam)) if state.has("roam") else "")
 	strip.idle = me.is_empty()
 	strip.t = _t
 	strip.queue_redraw()
@@ -1174,8 +1233,11 @@ func _choose(id: String, way: String) -> void:
 	m.juice.cue("seal", -4.0)
 
 
-## 去哪儿做，和服务器 free.ts 的 freePlace 一个挑法：这张图上有就在这儿，没有就回今晚睡的那处家，再没有才去外头
+## 去哪儿做，和服务器 free.ts 的 freePlace 一个挑法：今天出了门、这一种带得走，就在那儿；这张图上有就在这儿，没有就回今晚睡的那处家，再没有才去外头
 func _place(w: Dictionary) -> String:
+	var out_at := str(state.get("roam", ""))
+	if T.roams(m.content, _pick, w, out_at):
+		return "就在" + T.roam_name(m.content, out_at)
 	var spots := T.list(w.get("spots"))
 	if spots.is_empty():
 		return "在哪儿都行"

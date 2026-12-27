@@ -135,9 +135,7 @@ func tick(delta: float) -> void:
 	if not _line.is_empty() and _t >= _next:
 		var one: Array = _line.pop_front()
 		_next = _t + 2.6
-		ui.m._toast(one[0])
-		if one[1] != "":
-			ui.m.juice.cue(one[1], -8.0)
+		ui.tell(one[0], one[1])
 
 
 ## 输了挂牌子的：牌子挂在胸前，跟着人走，两台机器上都看得见

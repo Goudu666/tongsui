@@ -274,7 +274,7 @@ func tick(delta: float) -> void:
 	_news.sort_custom(func(a, b): return a[0] > b[0])
 	if _told != _age():
 		_told = _age()
-		ui.m._toast(str(_news[0][1]))
+		ui.tell(str(_news[0][1]))
 	_news.clear()
 
 

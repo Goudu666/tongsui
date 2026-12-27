@@ -315,7 +315,7 @@ func on_state(_was: Dictionary) -> void:
 		_half = ""
 	elif int(n.pct) >= 50 and int(n.pct) < 95 and _half != str(n.title) and not _was.is_empty():
 		_half = str(n.title)
-		ui.m._toast("%s，过半了" % n.title)
+		ui.tell("%s，过半了" % n.title)
 	if ui.m.modal.visible and ui._page == key and ui.m.modal_body.get_node_or_null(NodePath(ui.BOX)) != null:
 		ui.refill()
 
@@ -342,11 +342,11 @@ func _tell(x: Dictionary) -> void:
 		return
 	if not mine and not by_me and not bool(now.get("shared", false)):
 		if kind == "move":
-			ui.m._toast("%s搬家了：%s" % [who, name])
+			ui.tell("%s搬家了：%s" % [who, name])
 		if kind == "buy":
-			ui.m._toast("%s屋里添了%s" % [who, name])
+			ui.tell("%s屋里添了%s" % [who, name])
 		elif kind == "rank":
-			ui.m._toast("%s的屋子：%s" % [who, str(_rank(_you()).get("name", ""))])
+			ui.tell("%s的屋子：%s" % [who, str(_rank(_you()).get("name", ""))])
 		return
 	var head := {"buy": "搬回来了", "gift": "%s送来的" % who, "pass": "%s搬过来的" % who, "chip": "%s添了 %s" % [who, Money.text(float(x.get("amt", 0)))], "rank": "屋里"}.get(kind, "") as String
 	if by_me and kind != "buy":

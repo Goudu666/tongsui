@@ -134,31 +134,95 @@ makes:
   visit:
     - { way: fk_all_sit, title: "{who}家的新闻", rounds: 5, text: "说是{when}的事，传到{place}已经换了三个样。" }
     - { way: fk_all_sit, title: "{who}说的一段", rounds: 5, text: "从{place}说起，绕了一大圈，末了是来借{thing}的。" }
+    - { way: fk_all_sit, title: "{when}那回事", rounds: 5, text: "三个人记得三个样。争到路灯亮了，去问{who}，又多出一个样。" }
+    - { way: fk_all_sit, title: "{who}要办的喜事", rounds: 5, text: "礼拜几还没定，菜先定了八个。你数了数，院里的凳子不够。" }
     - { way: fk_ding_fish, title: "{when}的鱼漂", rounds: 6, text: "半天没动。丁大爷说，等着就是钓鱼。钓上来个{thing}。" }
+    - { way: fk_ding_fish, title: "{who}也来钓鱼", rounds: 6, text: "带的是{thing}，没带竿。丁大爷看了看，把自己那根递了过去。" }
+    - { way: fk_ding_fish, title: "{when}的空桶", rounds: 6, text: "一条没上来。丁大爷说鱼也得过日子，收竿，走{place}那条道回去。" }
     - { way: fk_he_shop, title: "{who}的头", rounds: 5, text: "贺师傅剪着，说着{place}的事。你扫地，扫出一枚{thing}。" }
     - { way: fk_he_shop, title: "{when}的满座", rounds: 5, text: "三个人等一把椅子。{who}说不急，一等等到了天黑。" }
+    - { way: fk_he_shop, title: "{when}扫的一地", rounds: 5, text: "扫了四回。{who}剪完舍不得走，靠着椅子睡着了。" }
     - { way: fk_tian_veg, title: "{when}的一筐菜", rounds: 5, text: "择到底下，翻出个{thing}。田壮说，那是上回丢的。" }
+    - { way: fk_tian_veg, title: "分给{who}的一把葱", rounds: 5, text: "葱买多了。田壮让你送一把去，换回来一个{thing}，说先借着使。" }
+    - { way: fk_tian_veg, title: "{when}剥的一碗蒜", rounds: 5, text: "剥到后来，两个人闻着自己的手笑。田壮说这叫手艺人的味儿。" }
     - { way: fk_wei_brag, title: "拿{thing}发财", rounds: 6, text: "魏来说要在{place}卖{thing}，算了一晚上，赔的。" }
     - { way: fk_wei_brag, title: "{when}的主意", rounds: 6, text: "魏来说得站起来了，{who}听完，问晚饭吃了没有。" }
+    - { way: fk_wei_brag, title: "包给{who}的一股", rounds: 6, text: "魏来画了张股份纸，写着{who}占一成。{who}拿它垫了桌脚。" }
     - { way: fk_fang_walk, title: "{when}的夜路", rounds: 6, text: "走到{place}，方小雨说了句什么，正好有车过去，没听清。" }
     - { way: fk_fang_walk, title: "{place}那盏路灯", rounds: 6, text: "忽明忽暗的。方小雨在底下站了站，说像在眨眼睛。" }
+    - { way: fk_fang_walk, title: "{when}听来的脚步", rounds: 6, text: "后头有人跟着，两个人越走越快。回头一看，是{who}，也怕黑。" }
     - { way: fk_qin_sing, title: "{place}的一嗓子", rounds: 6, text: "秦燕对着{place}喊了一声，{who}在那头应了。" }
+    - { way: fk_qin_sing, title: "{who}点的一首", rounds: 6, text: "秦燕只会前半截，后半截现编的。{who}说，对，就是这个词。" }
+    - { way: fk_qin_sing, title: "{when}的高音", rounds: 6, text: "头一回没上去，第二回上去了。{place}那头有人叫了声好。" }
     - { way: fk_duan_box, title: "一箱{thing}", rounds: 6, text: "段飞说送到{place}，抬了四层楼。{who}开的门，给了两个橘子。" }
     - { way: fk_duan_box, title: "{who}等着的一件", rounds: 6, text: "拆开是个{thing}。人家当场就用上了，非留你们坐一会儿。" }
-    - { way: fk_tian_hall, title: "{who}坐的那桌", rounds: 6, text: "{when}来的，要了碗热的。走的时候把{thing}落下了，追出去还的。" }
+    - { way: fk_duan_box, title: "{who}家的一大件", rounds: 6, text: "拐弯那儿卡住了，你们俩退了三回。门开了，说，搬错楼了。" }
+    - { way: fk_tian_hall, title: "{who}坐的那桌", rounds: 6, text: "{when}来的，要了碗热的。走的时候留下个{thing}，说店里用得着。" }
     - { way: fk_tian_hall, title: "{when}的头一锅", rounds: 6, text: "头一锅归了{who}。人家吃完没走，坐着看你们忙到打烊。" }
     - { way: fk_tian_hall, title: "{who}带来的一桌人", rounds: 6, text: "从{place}带来八个，凳子不够，有两个坐着面口袋吃的。" }
     - { way: fk_tian_hall, title: "赊给{who}的一碗", rounds: 6, text: "说好{when}还。到了日子，拎来一个{thing}，田壮说抵了。" }
     - { way: fk_wei_haul, title: "一车{thing}", rounds: 6, text: "跟魏来拉到{place}，{when}才回。路上唱了一道。" }
+    - { way: fk_wei_haul, title: "{place}卸的货", rounds: 6, text: "数来数去多出一个{thing}。魏来绕回去还了，多跑了四十里。" }
+    - { way: fk_wei_haul, title: "捎上{who}的一段", rounds: 6, text: "{who}去{place}，搭了一段。下车塞给魏来两个热鸡蛋。" }
     - { way: fk_he_blade, title: "给{who}刮的脸", rounds: 7, text: "贺师傅站在后头看，一句没说。刮完了，把{thing}递给你。" }
+    - { way: fk_he_blade, title: "{when}剪的一个头", rounds: 7, text: "{who}点名叫你剪。剪完照了半天镜子，说，下回还找你。" }
+    - { way: fk_he_blade, title: "{who}缺的一绺", rounds: 7, text: "剪豁了。贺师傅接过去，两剪子圆回来，本人一点没看出来。" }
     - { way: fk_duan_ride, title: "送到{place}的一单", rounds: 6, text: "收件的是{who}，里头是个{thing}。说等了三个月。" }
+    - { way: fk_duan_ride, title: "{when}的末一单", rounds: 6, text: "{who}在门口等着，手里端着碗热的，说送货的人先吃。" }
+    - { way: fk_duan_ride, title: "送错了的{thing}", rounds: 6, text: "{who}打开就笑了，说不是我的，可我喜欢。段飞把它要回来了。" }
     - { way: fk_tian_dish, title: "菜名叫《{when}》", rounds: 6, text: "田壮起的。{who}尝了，说名字比菜好，菜也行。" }
+    - { way: fk_tian_dish, title: "给{who}做的一道", rounds: 6, text: "{who}牙不好，田壮炖了一下午。端上去，筷子一碰就开了。" }
+    - { way: fk_tian_dish, title: "{place}口味的面", rounds: 6, text: "田壮说吃着像{place}。你又吃了一口，还真是。" }
     - { way: fk_all_dump, title: "端给{who}的一碗", rounds: 6, text: "碗还回来的时候，里头搁着个{thing}。" }
+    - { way: fk_all_dump, title: "{when}的饺子", rounds: 6, text: "皮厚了，没人说。{who}多要了一碗，说就爱吃厚的。" }
+    - { way: fk_all_dump, title: "{who}换来的一碗", rounds: 6, text: "你端去白菜的，人家回你韭菜的。两家的馅，各说各的好。" }
     - { way: fk_dong_fix, title: "{who}送来的{thing}", rounds: 6, text: "冬冬围着转了三圈，拍了一下，好了。说不收钱，收一个故事。" }
+    - { way: fk_dong_fix, title: "修不好的{thing}", rounds: 6, text: "冬冬说它是累了，让它歇一晚上。第二天，自己好了。" }
+    - { way: fk_dong_fix, title: "{thing}里的一封信", rounds: 6, text: "拆开后盖，里头夹着张纸，写的是{who}收。你们俩送去的。" }
     - { way: fk_dong_wheel, title: "骑到{place}", rounds: 6, text: "冬冬骑，你在后头走。到了，冬冬说歇会儿，等的是你。" }
+    - { way: fk_dong_wheel, title: "{when}的一圈", rounds: 6, text: "冬冬一边骑一边报站：{place}到了，下车的往后走。" }
+    - { way: fk_dong_wheel, title: "差点撞上{who}", rounds: 6, text: "车把一歪，停在人家脚跟前。{who}说，刹得好。" }
     - { way: fk_bai_ladder, title: "{place}的那块招牌", rounds: 6, text: "风大，写了两回。{who}在底下念出来，念对了。" }
+    - { way: fk_bai_ladder, title: "给{who}写的门牌", rounds: 6, text: "四个数字写了一下午。白叔说，天天要看的字，马虎不得。" }
+    - { way: fk_bai_ladder, title: "{when}描的旧字", rounds: 6, text: "{place}的老字淡了。白叔照着旧道描，一笔也没给它改。" }
     - { way: fk_bai_face, title: "手里拿着{thing}的你", rounds: 6, text: "白叔嫌你两只手没处放，塞给你一个{thing}。画出来还挺像样。" }
+    - { way: fk_bai_face, title: "{when}画的你", rounds: 6, text: "光走得快，白叔画得也快。画完一看，窗户比你画得细。" }
+    - { way: fk_bai_face, title: "和{who}挤一张", rounds: 6, text: "本来只画你，{who}路过，非要进来。白叔说，那得加钱。" }
     - { way: fk_bai_wall, title: "墙上的{who}", rounds: 6, text: "照着真人画的，手里添了个{thing}。本人来看了，说胖了。" }
+    - { way: fk_bai_wall, title: "{when}补的一笔", rounds: 6, text: "雨冲掉一块。白叔调了三回，说颜色对了，日子不对。" }
+    - { way: fk_bai_wall, title: "画上去的{place}", rounds: 6, text: "如今的{place}不是这样了。{who}站着看了半天，说，就是这样的。" }
     - { way: fk_ma_watch, title: "{when}的那一趟", rounds: 6, text: "从{place}游回来，快了两秒。马教练让你再看一眼表。" }
+    - { way: fk_ma_watch, title: "{who}下水那天", rounds: 6, text: "说就泡泡脚，末了游了一个来回。你报的数，马教练给多说了两秒。" }
+    - { way: fk_ma_watch, title: "{when}的表", rounds: 6, text: "水上看不清人，你听着水声按的。马教练说，听出来的更准。" }
     - { way: fk_ma_team, title: "{when}的加练", rounds: 6, text: "岸上站着{who}，抱着六条毛巾，一条也没递错。" }
+    - { way: fk_ma_team, title: "{who}来当啦啦队", rounds: 6, text: "喊了一下午，喊错了名字。六个小的都以为喊的是自己。" }
+    - { way: fk_ma_team, title: "{when}丢的一只鞋", rounds: 6, text: "六个人，十一只鞋。找到天黑，在{place}找着了。" }
     - { way: fk_ma_slow, title: "{who}也来憋气", rounds: 6, text: "头一回下池子，抱着个{thing}不撒手。憋了三下，笑场了。" }
+    - { way: fk_ma_slow, title: "{when}的一口气", rounds: 6, text: "水底下一点声儿没有。上来的时候，马教练正数到你的岁数。" }
+    - { way: fk_ma_slow, title: "比{who}多一秒", rounds: 6, text: "两个人都说自己赢了。马教练把表揣起来，说没看清。" }
+    - { way: fk_miao_play, title: "{place}的藏猫猫", rounds: 5, text: "苗苗数到一百，漏了三十几。你藏得太好，最后是自己走出来的。" }
+    - { way: fk_miao_play, title: "拿{thing}过家家", rounds: 5, text: "{thing}当了一下午的锅。你吃了六碗，碗里是树叶。" }
+    - { way: fk_miao_play, title: "苗苗画的{who}", rounds: 5, text: "头有身子两个大，手里举着{thing}。苗苗说，像吧。" }
+    - { way: fk_yuan_book, title: "书里夹的{when}", rounds: 6, text: "一片叶子，背面写着日子。袁老师看了一会儿，又夹回去了。" }
+    - { way: fk_yuan_book, title: "{who}还的一本", rounds: 6, text: "借了十来年，包着新书皮。袁老师翻到折角那页，说你看到这儿了。" }
+    - { way: fk_yuan_book, title: "借给{who}的一本", rounds: 6, text: "袁老师挑了三本，又放回去两本。说这本字大，在{place}也能看。" }
+    - { way: fk_ding_chess, title: "{who}支的招", rounds: 6, text: "支了三招，输了三招。丁大爷给搬了把凳子，说您坐远点儿看。" }
+    - { way: fk_ding_chess, title: "{when}的残局", rounds: 6, text: "下到看不见棋子，拿粉笔把位置画在地上。第二天接着下完了。" }
+    - { way: fk_ding_chess, title: "跟{who}的一盘", rounds: 6, text: "丁大爷让你替一盘。赢了半子，丁大爷比你先站起来。" }
+    - { way: fk_fang_meal, title: "{when}的一盒饭", rounds: 6, text: "方小雨吃到一半让人叫走了。回来凉了，照样吃完了。" }
+    - { way: fk_fang_meal, title: "{who}捎的橘子", rounds: 6, text: "听说你去送饭，{who}装了一兜，叫带上。方小雨分给了一走廊的人。" }
+    - { way: fk_fang_meal, title: "{when}没送到的饭", rounds: 6, text: "没等着人，压了张纸条。第二天饭盒洗干净了，纸条上多了个笑脸。" }
+    - { way: fk_miao_talk, title: "{when}说的话", rounds: 6, text: "苗苗说了半天别人的事，说完问，你怎么不问是谁。" }
+    - { way: fk_miao_talk, title: "{place}坐的一会儿", rounds: 6, text: "谁也没说话。苗苗站起来拍拍土，说好多了。" }
+    - { way: fk_miao_talk, title: "留在{place}的一封", rounds: 6, text: "苗苗念给你听，念到一半不念了，折成一只船，没寄。" }
+    - { way: fk_yuan_read, title: "{who}寄来的信", rounds: 6, text: "错字有三个，你照着念。袁老师听出来两个，笑着说，还是老毛病。" }
+    - { way: fk_yuan_read, title: "{when}到的一封", rounds: 6, text: "开头写着老师您好。念到这儿，袁老师让你再念一遍。" }
+    - { way: fk_yuan_read, title: "{place}的一张相片", rounds: 6, text: "信里夹着的。袁老师拿放大镜看了半天，叫出了名字。" }
+    - { way: fk_qin_stage, title: "{when}的那一场", rounds: 6, text: "停了一回电，秦燕没停。{who}打着手电，照了半首歌。" }
+    - { way: fk_qin_stage, title: "给{who}留的座", rounds: 6, text: "头一排空着一把，谁来都说有人。唱到第三首，人来了。" }
+    - { way: fk_qin_stage, title: "在{place}搭的台", rounds: 6, text: "两张桌子一拼。{who}在底下扶着桌腿，听完了一整场。" }
+    - { way: fk_all_table, title: "{when}的一桌", rounds: 7, text: "一家端一个菜，端来六盘拍黄瓜。{who}说，败火。" }
+    - { way: fk_all_table, title: "{who}说的祝酒词", rounds: 7, text: "从{place}说到{when}，说到菜凉了。大伙儿鼓掌，好开吃。" }
+    - { way: fk_all_table, title: "{who}尝的一盘", rounds: 7, text: "谁也不承认是自己做的。{who}尝了一口，也不问了。" }
+    - { way: fk_all_photo, title: "{when}的合影", rounds: 7, text: "喊到三，{who}打了个喷嚏。这一张，谁都说照得最好。" }
+    - { way: fk_all_photo, title: "{place}前头那张", rounds: 7, text: "个儿高的蹲着，个儿矮的站凳子。{who}抱着个{thing}，不肯放下。" }

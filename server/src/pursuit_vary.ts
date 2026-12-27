@@ -14,7 +14,7 @@ function varyFill(s: LifeState, c: Content, role: Role, make: PursuitMake, nth: 
   return text.replace(/\{(\w+)\}/g, function (all, slot) {
     var list = c.pursuits!.slots[slot];
     return list ? list[(aimHash(s.seed + role + make.id + slot) + nth * VARY_STEP) % list.length] : all;
-  });
+  }).replace(/的的/g, "的"); // 赊给「卖花的」的一碗
 }
 
 /** 话里、小岔子里的空，掷骰子当场填：说过就算，不用记 */

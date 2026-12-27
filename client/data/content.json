@@ -1,5 +1,5 @@
 {
- "version": "267546946dd4",
+ "version": "8fde2dd5e32d",
  "drama": {
   "recall": {
    "letter": {
@@ -248793,6 +248793,26 @@
         "requires": {},
         "again": true,
         "vary": true
+       },
+       {
+        "id": "v_fk_all_sit2",
+        "title": "{when}那回事",
+        "text": "三个人记得三个样。争到路灯亮了，去问{who}，又多出一个样。",
+        "rounds": 5,
+        "lv": 0,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_fk_all_sit3",
+        "title": "{who}要办的喜事",
+        "text": "礼拜几还没定，菜先定了八个。你数了数，院里的凳子不够。",
+        "rounds": 5,
+        "lv": 0,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -248876,6 +248896,26 @@
         "id": "v_fk_ding_fish",
         "title": "{when}的鱼漂",
         "text": "半天没动。丁大爷说，等着就是钓鱼。钓上来个{thing}。",
+        "rounds": 6,
+        "lv": 0,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_fk_ding_fish1",
+        "title": "{who}也来钓鱼",
+        "text": "带的是{thing}，没带竿。丁大爷看了看，把自己那根递了过去。",
+        "rounds": 6,
+        "lv": 0,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_fk_ding_fish2",
+        "title": "{when}的空桶",
+        "text": "一条没上来。丁大爷说鱼也得过日子，收竿，走{place}那条道回去。",
         "rounds": 6,
         "lv": 0,
         "requires": {},
@@ -248978,6 +249018,16 @@
         "requires": {},
         "again": true,
         "vary": true
+       },
+       {
+        "id": "v_fk_he_shop2",
+        "title": "{when}扫的一地",
+        "text": "扫了四回。{who}剪完舍不得走，靠着椅子睡着了。",
+        "rounds": 5,
+        "lv": 0,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -249064,6 +249114,26 @@
         "id": "v_fk_tian_veg",
         "title": "{when}的一筐菜",
         "text": "择到底下，翻出个{thing}。田壮说，那是上回丢的。",
+        "rounds": 5,
+        "lv": 0,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_fk_tian_veg1",
+        "title": "分给{who}的一把葱",
+        "text": "葱买多了。田壮让你送一把去，换回来一个{thing}，说先借着使。",
+        "rounds": 5,
+        "lv": 0,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_fk_tian_veg2",
+        "title": "{when}剥的一碗蒜",
+        "text": "剥到后来，两个人闻着自己的手笑。田壮说这叫手艺人的味儿。",
         "rounds": 5,
         "lv": 0,
         "requires": {},
@@ -249166,6 +249236,16 @@
         "requires": {},
         "again": true,
         "vary": true
+       },
+       {
+        "id": "v_fk_wei_brag2",
+        "title": "包给{who}的一股",
+        "text": "魏来画了张股份纸，写着{who}占一成。{who}拿它垫了桌脚。",
+        "rounds": 6,
+        "lv": 0,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -249232,6 +249312,36 @@
         "rounds": 7,
         "lv": 0,
         "requires": {}
+       },
+       {
+        "id": "v_fk_miao_play",
+        "title": "{place}的藏猫猫",
+        "text": "苗苗数到一百，漏了三十几。你藏得太好，最后是自己走出来的。",
+        "rounds": 5,
+        "lv": 0,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_fk_miao_play1",
+        "title": "拿{thing}过家家",
+        "text": "{thing}当了一下午的锅。你吃了六碗，碗里是树叶。",
+        "rounds": 5,
+        "lv": 0,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_fk_miao_play2",
+        "title": "苗苗画的{who}",
+        "text": "头有身子两个大，手里举着{thing}。苗苗说，像吧。",
+        "rounds": 5,
+        "lv": 0,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -249350,6 +249460,26 @@
         "requires": {},
         "again": true,
         "vary": true
+       },
+       {
+        "id": "v_fk_dong_fix1",
+        "title": "修不好的{thing}",
+        "text": "冬冬说它是累了，让它歇一晚上。第二天，自己好了。",
+        "rounds": 6,
+        "lv": 0,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_fk_dong_fix2",
+        "title": "{thing}里的一封信",
+        "text": "拆开后盖，里头夹着张纸，写的是{who}收。你们俩送去的。",
+        "rounds": 6,
+        "lv": 0,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -249441,6 +249571,26 @@
         "requires": {},
         "again": true,
         "vary": true
+       },
+       {
+        "id": "v_fk_bai_ladder1",
+        "title": "给{who}写的门牌",
+        "text": "四个数字写了一下午。白叔说，天天要看的字，马虎不得。",
+        "rounds": 6,
+        "lv": 1,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_fk_bai_ladder2",
+        "title": "{when}描的旧字",
+        "text": "{place}的老字淡了。白叔照着旧道描，一笔也没给它改。",
+        "rounds": 6,
+        "lv": 1,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -249518,6 +249668,26 @@
         "id": "v_fk_ma_watch",
         "title": "{when}的那一趟",
         "text": "从{place}游回来，快了两秒。马教练让你再看一眼表。",
+        "rounds": 6,
+        "lv": 1,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_fk_ma_watch1",
+        "title": "{who}下水那天",
+        "text": "说就泡泡脚，末了游了一个来回。你报的数，马教练给多说了两秒。",
+        "rounds": 6,
+        "lv": 1,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_fk_ma_watch2",
+        "title": "{when}的表",
+        "text": "水上看不清人，你听着水声按的。马教练说，听出来的更准。",
         "rounds": 6,
         "lv": 1,
         "requires": {},
@@ -249613,6 +249783,16 @@
         "requires": {},
         "again": true,
         "vary": true
+       },
+       {
+        "id": "v_fk_fang_walk2",
+        "title": "{when}听来的脚步",
+        "text": "后头有人跟着，两个人越走越快。回头一看，是{who}，也怕黑。",
+        "rounds": 6,
+        "lv": 1,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -249702,6 +249882,36 @@
         "rounds": 8,
         "lv": 3,
         "requires": {}
+       },
+       {
+        "id": "v_fk_yuan_book",
+        "title": "书里夹的{when}",
+        "text": "一片叶子，背面写着日子。袁老师看了一会儿，又夹回去了。",
+        "rounds": 6,
+        "lv": 1,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_fk_yuan_book1",
+        "title": "{who}还的一本",
+        "text": "借了十来年，包着新书皮。袁老师翻到折角那页，说你看到这儿了。",
+        "rounds": 6,
+        "lv": 1,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_fk_yuan_book2",
+        "title": "借给{who}的一本",
+        "text": "袁老师挑了三本，又放回去两本。说这本字大，在{place}也能看。",
+        "rounds": 6,
+        "lv": 1,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -249782,6 +249992,26 @@
         "requires": {},
         "again": true,
         "vary": true
+       },
+       {
+        "id": "v_fk_qin_sing1",
+        "title": "{who}点的一首",
+        "text": "秦燕只会前半截，后半截现编的。{who}说，对，就是这个词。",
+        "rounds": 6,
+        "lv": 2,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_fk_qin_sing2",
+        "title": "{when}的高音",
+        "text": "头一回没上去，第二回上去了。{place}那头有人叫了声好。",
+        "rounds": 6,
+        "lv": 2,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -249844,6 +250074,36 @@
         "lv": 4,
         "requires": {},
         "feat": true
+       },
+       {
+        "id": "v_fk_ding_chess",
+        "title": "{who}支的招",
+        "text": "支了三招，输了三招。丁大爷给搬了把凳子，说您坐远点儿看。",
+        "rounds": 6,
+        "lv": 2,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_fk_ding_chess1",
+        "title": "{when}的残局",
+        "text": "下到看不见棋子，拿粉笔把位置画在地上。第二天接着下完了。",
+        "rounds": 6,
+        "lv": 2,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_fk_ding_chess2",
+        "title": "跟{who}的一盘",
+        "text": "丁大爷让你替一盘。赢了半子，丁大爷比你先站起来。",
+        "rounds": 6,
+        "lv": 2,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -249922,6 +250182,26 @@
         "id": "v_fk_dong_wheel",
         "title": "骑到{place}",
         "text": "冬冬骑，你在后头走。到了，冬冬说歇会儿，等的是你。",
+        "rounds": 6,
+        "lv": 2,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_fk_dong_wheel1",
+        "title": "{when}的一圈",
+        "text": "冬冬一边骑一边报站：{place}到了，下车的往后走。",
+        "rounds": 6,
+        "lv": 2,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_fk_dong_wheel2",
+        "title": "差点撞上{who}",
+        "text": "车把一歪，停在人家脚跟前。{who}说，刹得好。",
         "rounds": 6,
         "lv": 2,
         "requires": {},
@@ -250026,6 +250306,16 @@
         "requires": {},
         "again": true,
         "vary": true
+       },
+       {
+        "id": "v_fk_duan_box2",
+        "title": "{who}家的一大件",
+        "text": "拐弯那儿卡住了，你们俩退了三回。门开了，说，搬错楼了。",
+        "rounds": 6,
+        "lv": 2,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -250116,6 +250406,26 @@
         "requires": {},
         "again": true,
         "vary": true
+       },
+       {
+        "id": "v_fk_bai_face1",
+        "title": "{when}画的你",
+        "text": "光走得快，白叔画得也快。画完一看，窗户比你画得细。",
+        "rounds": 6,
+        "lv": 3,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_fk_bai_face2",
+        "title": "和{who}挤一张",
+        "text": "本来只画你，{who}路过，非要进来。白叔说，那得加钱。",
+        "rounds": 6,
+        "lv": 3,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -250199,7 +250509,7 @@
        {
         "id": "v_fk_tian_hall",
         "title": "{who}坐的那桌",
-        "text": "{when}来的，要了碗热的。走的时候把{thing}落下了，追出去还的。",
+        "text": "{when}来的，要了碗热的。走的时候留下个{thing}，说店里用得着。",
         "rounds": 6,
         "lv": 3,
         "requires": {},
@@ -250324,6 +250634,26 @@
         "requires": {},
         "again": true,
         "vary": true
+       },
+       {
+        "id": "v_fk_ma_team1",
+        "title": "{who}来当啦啦队",
+        "text": "喊了一下午，喊错了名字。六个小的都以为喊的是自己。",
+        "rounds": 6,
+        "lv": 4,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_fk_ma_team2",
+        "title": "{when}丢的一只鞋",
+        "text": "六个人，十一只鞋。找到天黑，在{place}找着了。",
+        "rounds": 6,
+        "lv": 4,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -250406,6 +250736,26 @@
         "requires": {},
         "again": true,
         "vary": true
+       },
+       {
+        "id": "v_fk_wei_haul1",
+        "title": "{place}卸的货",
+        "text": "数来数去多出一个{thing}。魏来绕回去还了，多跑了四十里。",
+        "rounds": 6,
+        "lv": 4,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_fk_wei_haul2",
+        "title": "捎上{who}的一段",
+        "text": "{who}去{place}，搭了一段。下车塞给魏来两个热鸡蛋。",
+        "rounds": 6,
+        "lv": 4,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -250483,6 +250833,26 @@
         "id": "v_fk_he_blade",
         "title": "给{who}刮的脸",
         "text": "贺师傅站在后头看，一句没说。刮完了，把{thing}递给你。",
+        "rounds": 7,
+        "lv": 4,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_fk_he_blade1",
+        "title": "{when}剪的一个头",
+        "text": "{who}点名叫你剪。剪完照了半天镜子，说，下回还找你。",
+        "rounds": 7,
+        "lv": 4,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_fk_he_blade2",
+        "title": "{who}缺的一绺",
+        "text": "剪豁了。贺师傅接过去，两剪子圆回来，本人一点没看出来。",
         "rounds": 7,
         "lv": 4,
         "requires": {},
@@ -250571,6 +250941,36 @@
         "rounds": 9,
         "lv": 6,
         "requires": {}
+       },
+       {
+        "id": "v_fk_fang_meal",
+        "title": "{when}的一盒饭",
+        "text": "方小雨吃到一半让人叫走了。回来凉了，照样吃完了。",
+        "rounds": 6,
+        "lv": 5,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_fk_fang_meal1",
+        "title": "{who}捎的橘子",
+        "text": "听说你去送饭，{who}装了一兜，叫带上。方小雨分给了一走廊的人。",
+        "rounds": 6,
+        "lv": 5,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_fk_fang_meal2",
+        "title": "{when}没送到的饭",
+        "text": "没等着人，压了张纸条。第二天饭盒洗干净了，纸条上多了个笑脸。",
+        "rounds": 6,
+        "lv": 5,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -250650,6 +251050,26 @@
         "id": "v_fk_bai_wall",
         "title": "墙上的{who}",
         "text": "照着真人画的，手里添了个{thing}。本人来看了，说胖了。",
+        "rounds": 6,
+        "lv": 5,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_fk_bai_wall1",
+        "title": "{when}补的一笔",
+        "text": "雨冲掉一块。白叔调了三回，说颜色对了，日子不对。",
+        "rounds": 6,
+        "lv": 5,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_fk_bai_wall2",
+        "title": "画上去的{place}",
+        "text": "如今的{place}不是这样了。{who}站着看了半天，说，就是这样的。",
         "rounds": 6,
         "lv": 5,
         "requires": {},
@@ -250755,6 +251175,36 @@
          "今天苗苗没回头。走出去老远，举起手摆了摆。",
          "路口的灯换了三回，话还没说完。"
         ]
+       },
+       {
+        "id": "v_fk_miao_talk",
+        "title": "{when}说的话",
+        "text": "苗苗说了半天别人的事，说完问，你怎么不问是谁。",
+        "rounds": 6,
+        "lv": 5,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_fk_miao_talk1",
+        "title": "{place}坐的一会儿",
+        "text": "谁也没说话。苗苗站起来拍拍土，说好多了。",
+        "rounds": 6,
+        "lv": 5,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_fk_miao_talk2",
+        "title": "留在{place}的一封",
+        "text": "苗苗念给你听，念到一半不念了，折成一只船，没寄。",
+        "rounds": 6,
+        "lv": 5,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -250831,6 +251281,36 @@
         "lv": 7,
         "requires": {},
         "feat": true
+       },
+       {
+        "id": "v_fk_yuan_read",
+        "title": "{who}寄来的信",
+        "text": "错字有三个，你照着念。袁老师听出来两个，笑着说，还是老毛病。",
+        "rounds": 6,
+        "lv": 6,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_fk_yuan_read1",
+        "title": "{when}到的一封",
+        "text": "开头写着老师您好。念到这儿，袁老师让你再念一遍。",
+        "rounds": 6,
+        "lv": 6,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_fk_yuan_read2",
+        "title": "{place}的一张相片",
+        "text": "信里夹着的。袁老师拿放大镜看了半天，叫出了名字。",
+        "rounds": 6,
+        "lv": 6,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -250913,6 +251393,26 @@
         "requires": {},
         "again": true,
         "vary": true
+       },
+       {
+        "id": "v_fk_ma_slow1",
+        "title": "{when}的一口气",
+        "text": "水底下一点声儿没有。上来的时候，马教练正数到你的岁数。",
+        "rounds": 6,
+        "lv": 6,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_fk_ma_slow2",
+        "title": "比{who}多一秒",
+        "text": "两个人都说自己赢了。马教练把表揣起来，说没看清。",
+        "rounds": 6,
+        "lv": 6,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -250990,6 +251490,26 @@
         "id": "v_fk_duan_ride",
         "title": "送到{place}的一单",
         "text": "收件的是{who}，里头是个{thing}。说等了三个月。",
+        "rounds": 6,
+        "lv": 6,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_fk_duan_ride1",
+        "title": "{when}的末一单",
+        "text": "{who}在门口等着，手里端着碗热的，说送货的人先吃。",
+        "rounds": 6,
+        "lv": 6,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_fk_duan_ride2",
+        "title": "送错了的{thing}",
+        "text": "{who}打开就笑了，说不是我的，可我喜欢。段飞把它要回来了。",
         "rounds": 6,
         "lv": 6,
         "requires": {},
@@ -251094,6 +251614,26 @@
         "requires": {},
         "again": true,
         "vary": true
+       },
+       {
+        "id": "v_fk_tian_dish1",
+        "title": "给{who}做的一道",
+        "text": "{who}牙不好，田壮炖了一下午。端上去，筷子一碰就开了。",
+        "rounds": 6,
+        "lv": 7,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_fk_tian_dish2",
+        "title": "{place}口味的面",
+        "text": "田壮说吃着像{place}。你又吃了一口，还真是。",
+        "rounds": 6,
+        "lv": 7,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -251173,6 +251713,36 @@
           "text": "凳子不够，后头的人站着。秦燕出来看了一眼，又回去喝了口水。"
          }
         ]
+       },
+       {
+        "id": "v_fk_qin_stage",
+        "title": "{when}的那一场",
+        "text": "停了一回电，秦燕没停。{who}打着手电，照了半首歌。",
+        "rounds": 6,
+        "lv": 7,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_fk_qin_stage1",
+        "title": "给{who}留的座",
+        "text": "头一排空着一把，谁来都说有人。唱到第三首，人来了。",
+        "rounds": 6,
+        "lv": 7,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_fk_qin_stage2",
+        "title": "在{place}搭的台",
+        "text": "两张桌子一拼。{who}在底下扶着桌腿，听完了一整场。",
+        "rounds": 6,
+        "lv": 7,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -251252,6 +251822,26 @@
         "requires": {},
         "again": true,
         "vary": true
+       },
+       {
+        "id": "v_fk_all_dump1",
+        "title": "{when}的饺子",
+        "text": "皮厚了，没人说。{who}多要了一碗，说就爱吃厚的。",
+        "rounds": 6,
+        "lv": 8,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_fk_all_dump2",
+        "title": "{who}换来的一碗",
+        "text": "你端去白菜的，人家回你韭菜的。两家的馅，各说各的好。",
+        "rounds": 6,
+        "lv": 8,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -251313,6 +251903,36 @@
          "今天椅子上搁着一顶帽子，散了席，也没人动。",
          "酒倒满了，风吹了一晚上，少了一指头。"
         ]
+       },
+       {
+        "id": "v_fk_all_table",
+        "title": "{when}的一桌",
+        "text": "一家端一个菜，端来六盘拍黄瓜。{who}说，败火。",
+        "rounds": 7,
+        "lv": 9,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_fk_all_table1",
+        "title": "{who}说的祝酒词",
+        "text": "从{place}说到{when}，说到菜凉了。大伙儿鼓掌，好开吃。",
+        "rounds": 7,
+        "lv": 9,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_fk_all_table2",
+        "title": "{who}尝的一盘",
+        "text": "谁也不承认是自己做的。{who}尝了一口，也不问了。",
+        "rounds": 7,
+        "lv": 9,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -251372,6 +251992,26 @@
          "今年个子最高的站到了后排，去年还抱在怀里。",
          "今年下雨，伞底下照的，脸都挤在一块儿。"
         ]
+       },
+       {
+        "id": "v_fk_all_photo",
+        "title": "{when}的合影",
+        "text": "喊到三，{who}打了个喷嚏。这一张，谁都说照得最好。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_fk_all_photo1",
+        "title": "{place}前头那张",
+        "text": "个儿高的蹲着，个儿矮的站凳子。{who}抱着个{thing}，不肯放下。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      }

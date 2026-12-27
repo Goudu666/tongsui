@@ -255,6 +255,13 @@ const anyone = P.list.find((k) => k.ages[0] <= 8 && first(k.id).anywhere && Obje
     }
   }
   assert.deepEqual([...stuck], [], "没地方做，给 spots 添一处");
+  // 票上写「家里」的就在家做：不在家、这张图上又没有，回今晚睡的那处家，不去外头找更近的
+  const s = lifeAt(14), a = s.world.actors.qing, w = P.list.flatMap((k) => k.ways).find((x) => x.id === "mu_gt_ask");
+  const river = C.map.spots.find((x) => x.id === "river_rail"), stop = C.map.spots.find((x) => x.id === "class_desk");
+  [a.x, a.y] = stop.at;
+  assert.match(G("freePlace")(s, C, "qing", w).sp, /corner_qing$/, "放了学回家弹");
+  [a.x, a.y] = river.at;
+  assert.equal(G("freePlace")(s, C, "qing", w).sp, "river_rail", "人在河边就在河边弹");
 }
 
 // ---------- 3f. 节奏：不闷、不啰嗦、问话八九分钟一回（tools/freebeat.mjs 量全套） ----------

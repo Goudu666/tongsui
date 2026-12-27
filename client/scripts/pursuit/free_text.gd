@@ -251,6 +251,23 @@ static func stars(q: int) -> int:
 	return clampi(int(round(q / 20.0)), 1, 5)
 
 
+## 家里的点位写成哪儿；不是家里的返回空的
+static func home_spot(id: String, line := "") -> String:
+	if id.contains("desk_"):
+		return "家里，书桌跟前"
+	if not id.contains("corner_"):
+		return ""
+	return "家里，放琴的那个角" if line == "music" else "家里，空着的那个角"
+
+
+## 岁数压着的那一级，几岁上得去（common.yaml 的 caps：[几岁以前, 封在几级]）
+static func grown(content: Dictionary, age: int) -> String:
+	for c in list(dict(content.get("pursuits")).get("caps")):
+		if age < int(c[0]):
+			return "%d 岁才上得去" % int(c[0])
+	return "长大了才上得去"
+
+
 ## 底下那句「离下一级」
 static func pct_text(r: Array) -> String:
 	if int(r[0]) >= TOP:

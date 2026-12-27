@@ -46,7 +46,7 @@
     - id: mu_gt_busk         # 五条线放一起也不能重，带自己的前缀（st_ rd_ mu_ pt_ sp_）
       name: 楼下弹给人听     # 按钮上的字，七个以内
       lv: 5                  # 几级做得了，0 到 10。至少有一种是 0
-      spots: ["@corner"]     # 去哪儿做：点位 id，或者 "@desk"（各家的书桌）"@corner"（各家放大件的那个角）。挑最近的一个
+      spots: ["@corner"]     # 去哪儿做：点位 id，或者 "@desk"（各家的书桌）"@corner"（各家放大件的那个角）。这张图上有就用这张图的，没有就回今晚睡的那处家，再没有挑最近的
       anywhere: true         # 可选：那几处都去不了的时候，站在哪儿就在哪儿做
       like: huqin            # 借 map.yaml 里哪件行动的动作和声音
       requires: { minAge, maxAge, flags, notFlags }   # 可选

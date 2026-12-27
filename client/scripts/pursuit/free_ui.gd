@@ -540,7 +540,7 @@ func _lay(delta: float) -> void:
 	strip.rank = T.rank(h, int(row[0])) if not h.is_empty() else ""
 	if row.size() > 3 and int(row[3]) > 0:
 		strip.rank = "功夫第 %d 层" % int(row[3])
-	strip.sub = T.pct_text(row) if not h.is_empty() else "右下角挑"
+	strip.sub = "右下角挑" if h.is_empty() else (T.grown(m.content, _age()) if int(row[2]) == 1 else T.pct_text(row))
 	if str(me.get("st", "")) == "do":  # 正做着：离下一级还要几分钟；叫法和「下一级会什么」轮着写
 		var left := T.eta(m.content, row, _min, T.gain_of(m.content, w, T.dict(me.get("last"))), int(state.get("spd", 3)))
 		if left != "":
@@ -812,7 +812,7 @@ func _fill() -> void:
 	var hob := T.hobby(m.content, _pick)
 	var row := T.row(mine, _pick)
 	var lv := int(row[0])
-	var prog := _Progress.new(c, row, str(hob.get("name", "")), T.rank(hob, lv), T.next_open(hob, lv, _age(), _flags()), T.row(theirs, _pick) if _ta_here() else [], _name())
+	var prog := _Progress.new(c, row, str(hob.get("name", "")), T.rank(hob, lv), T.next_open(hob, lv, _age(), _flags()), T.row(theirs, _pick) if _ta_here() else [], _name(), T.grown(m.content, _age()) if int(row[2]) == 1 else T.pct_text(row))
 	box.add_child(prog)
 	var grid := GridContainer.new()
 	grid.columns = 4
@@ -912,20 +912,32 @@ func _choose(id: String, way: String) -> void:
 	m.juice.cue("seal", -4.0)
 
 
-## 去哪儿做：家里的桌子、外头的哪一片
+## 去哪儿做，和服务器 free.ts 的 freePlace 一个挑法：这张图上有就在这儿，没有就回今晚睡的那处家，再没有才去外头
 func _place(w: Dictionary) -> String:
 	var spots := T.list(w.get("spots"))
 	if spots.is_empty():
 		return "在哪儿都行"
-	var ids := " ".join(PackedStringArray(spots))
-	if ids.contains("desk_"):
-		return "家里，书桌跟前"
-	if ids.contains("corner_"):
-		return "家里，放琴的那个角"
-	for sp in m.world.map.spots:
-		if str(sp.id) == str(spots[0]):
-			return "去" + m.world.place_name(Vector2(float(sp.at[0]), float(sp.at[1])), str(m.my_role))
-	return ""
+	var here := str(m.world.scene.get("id", ""))
+	var bed: Dictionary = m.world._spot(str(m.world.beds.get(str(m.my_role), "")))
+	var mine_at := str(bed.get("scene", ""))
+	var home := ""
+	var out := ""
+	for id in spots:
+		var sp: Dictionary = m.world._spot(str(id))
+		if sp.is_empty():
+			continue
+		var where: String = m.world.place_name(Vector2(float(sp.at[0]), float(sp.at[1])), str(m.my_role))
+		var inside := T.home_spot(str(id), _line)
+		if inside != "" and where != "家里":
+			continue  # 对门家的，或者谁也不住的那处
+		var at := str(sp.get("scene", ""))
+		if at == here:
+			return inside if inside != "" and (at == mine_at or mine_at == "") else "就在" + where
+		if at == mine_at or (mine_at == "" and inside != ""):
+			home = inside if inside != "" else "家里"
+		elif inside == "" and out == "":
+			out = where
+	return home if home != "" else ("去" + out if out != "" else "哪儿近去哪儿")
 
 
 ## 挑好哪一样以后那一行：几级、怎么叫、条、再往上开什么、TA 几级
@@ -938,8 +950,9 @@ class _Progress extends Control:
 	var next: Array = []
 	var ta: Array = []
 	var ta_name := ""
+	var left := ""   ## 离下一级还差多少，或者几岁才上得去
 
-	func _init(c: Color, r: Array, name: String, called: String, up: Array, partner: Array, who: String) -> void:
+	func _init(c: Color, r: Array, name: String, called: String, up: Array, partner: Array, who: String, gap: String) -> void:
 		color = c
 		row = r
 		head = name
@@ -947,6 +960,7 @@ class _Progress extends Control:
 		next = up
 		ta = partner
 		ta_name = who
+		left = gap
 		custom_minimum_size = Vector2(0, 96)
 		size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -961,7 +975,7 @@ class _Progress extends Control:
 			Kit.text(self, Vector2(right, 36.0), "%s %d 级" % [ta_name, int(ta[0])], P.FS_CAPTION, P.INK_MID, true, -1.0, P.display())
 		var bar := Rect2(92.0, 58.0, size.x * 0.42, 20.0)
 		Ink.draw_bar(self, bar, 1.0 if int(row[2]) == 1 or int(row[0]) >= T.TOP and row.size() < 4 else float(row[1]) / 100.0, color)
-		Kit.text(self, Vector2(bar.end.x + 18.0, 77.0), T.pct_text(row), P.FS_CAPTION, P.INK, false, -1.0, P.display())
+		Kit.text(self, Vector2(bar.end.x + 18.0, 77.0), left, P.FS_CAPTION, P.INK, false, -1.0, P.display())
 		if not next.is_empty():
 			var say := "%d 级会：%s" % [int(next[0]), "、".join(PackedStringArray(next[1]))]
 			Kit.text(self, Vector2(right, 77.0), say, P.FS_CAPTION, P.INK_MID, true, -1.0)

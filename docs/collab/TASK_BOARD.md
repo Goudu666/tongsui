@@ -68,6 +68,7 @@
 | `T-VIS-08` | 剧情镜头：约定、和好、分开、重场戏、头一回到一个地方切成真正的镜头，切在音乐的小节头上 | `[CLAUDE]` | `client/scripts/world3d/{shots3d,director3d,cine_plan}.gd`, `client/scripts/ui/{cine_ui,drama_ui}.gd`, `tools/shots/cine.gd` | 无 | `DONE` | 见 [`CINEMA.md`](../CINEMA.md)。不动协议、不动存档 |
 | `T-VIS-09` | 平常走路也看得清脸：头占画面从 6.7% 到 10.4%，镜头往前走、两个人都框住、歇久了退开看风景 | `[CLAUDE]` | `client/scripts/world/world_view.gd`（`PUSH_*`）, `client/scripts/world3d/stage3d.gd`（`usual_eye`）, `tools/shots/walkcam.gd` | `T-VIS-08` | `DONE` | 规矩在 `docs/STAGE3D.md`「平常就看得清脸」 |
 | `T-VIS-36` | **给 Pt.2 的单子**：体育的动作。现在借的是现成的：乒乓球借体校训练，篮球借踢球，游泳借下河学游泳。想要：乒乓球挥拍（正手、反手、弯腰捡球）、篮球（拍球、投篮）、跑步按等级三副样子（喘、匀、轻）、水里的蛙泳和自由泳；手生和手熟两副样子（看 `WORLD.pursuit` 的级数）；手里的家什：球拍、篮球、足球、泳镜 | `[CLAUDE]` Pt.2 | `client/scripts/world3d/motion3d.gd`, `content/map.yaml`（各练法的 `like`） | `T-GP-36` | `OPEN` | 做好一样，把 `content/pursuits/sport.yaml` 里那几种练法的 `like` 换过去就行 |
+| `T-VIS-37` | **给 Pt.2 的单子**：关掉 3D 以后练琴的样子。12-27 用网页版从头走了几世看见的（云端没有显卡，自动退成平面小人）：练吉他手底下是一架钢琴，写歌、教孩子弹是空着手唱；有一回事件卡上的人只来得及画出头，身子晚一拍（只碰见一次，没查实） | Tongsui Pt.2 | `client/scripts/world/actor.gd`（`ACTION_LOOP` 那张表、平面小人的道具） | `T-MOD-27` | `TODO` | 立体的那套是对的，吉他抱得住，看过图。平面小人按 `like` 找姿势，没有吉他这一样；要么添一把吉他，要么学 `daily3d.gd` 的 `WAYS` 按做法认。不急，只有关了 3D 和很慢的机器上才看得见 |
 
 ---
 
@@ -258,3 +259,4 @@
 | `T-ENG-17` | 安装包减肥，画面不变：人物网格换压法（54 → 32 MB，点和面一个数都不差），贴图无损重压，重复的虹膜只留一份，包里的引擎换正式版 | `[CLAUDE]` | `client/scripts/world3d/person_pack.gd`, `client/import/pack_person.gd`, `tools/ci/{build_apk.sh,squeeze_textures.gd}`, `web/build.sh` | 无 | `DONE` | 278.5 MB 起；到 200 MB 还差的写在 `docs/STAGE3D.md`「手机上」 |
 | `T-ENG-18` | 手机玩着少发热：没人碰的时候画 30 帧，手机浏览器认得出是手机，整页盖住街景就停 3D，菜单里看得见电池几度、一小时掉多少 | `[CLAUDE]` | `client/scripts/world3d/{rest3d,pace3d,heat3d,stage3d}.gd`, `client/scripts/ui/system_menu.gd`, `client/web/shell.html` | 无 | `DONE` | 起因是 Goudu 说两台高端机都明显发热；真机省多少要看菜单里那句 |
 | `T-ENG-19` | 人多的地方少费显卡：手机上街坊只算画得到的那一截点，嘴没张开不算口腔，早市从 10.6 万压到 7 万上下 | `[CLAUDE]` | `client/import/pack_person.gd`, `client/scripts/world3d/{person_pack,figure3d,muscles3d}.gd` | T-ENG-18 | `DONE` | 主角的样子没动；动了导入脚本，拉下来要把人物模型重新导入一遍 |
+| `T-ENG-20` | 停下来过的日子接着主线从头走到尾：一头扎进吉他、一路念书念到教授，各走几世，加乱点和一百多回断线重连。修走查出来的：岁数停着还拿箭头催上学、小纸条盖住人、长到几岁才升得上去没写明、去哪儿练写得和真去的不一样、升级那张的叫法被裁掉一个字 | `[CLAUDE]` | `server/src/free.ts`（`freePlace`）, `client/scripts/pursuit/{free_ui,free_text,free_bits}.gd`, `client/scripts/ui/guide.gd` | `T-GP-32` | `DONE` | 练的地方：眼前这张图上有就在眼前，没有就回今晚睡的那个家，再没有才找最近的。要 Pt.2 帮忙的在 `T-VIS-37` |

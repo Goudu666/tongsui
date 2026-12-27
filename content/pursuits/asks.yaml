@@ -159,3 +159,21 @@
   options:
     - { label: 接了坐一会儿, text: 汗落下去，听人说了会儿这片场子的旧事。, mood: 10 }
     - { label: 喝一口接着来, text: 最后这一组，比头一组还利索。, xp: 13 }
+- id: ak_folk_stool
+  line: folk
+  text: 隔壁大妈塞给你一把瓜子，让你坐下。
+  options:
+    - { label: 坐下嗑瓜子, text: 嗑了一地，听完了一整条街的事。, mood: 10 }
+    - { label: 抓一把带走, text: 边走边嗑，见一个人分一把。, xp: 13 }
+- id: ak_folk_carry
+  line: folk
+  text: 有人扛着煤气罐上楼，歇在二层。
+  options:
+    - { label: 搭把手, text: 两个人抬到五层，那家的门为你开了一回。, xp: 16 }
+    - { label: 在后头托着, text: 你说左那边说右，笑得差点松手。, mood: 10 }
+- id: ak_folk_quarrel
+  line: folk
+  text: 楼下两家为一根晾衣绳吵起来了。
+  options:
+    - { label: 去把绳子接长, text: 接了三尺。两家的被子晾在了一根绳上。, xp: 14 }
+    - { label: 端两碗水过去, text: 喝完水，谁也想不起刚才吵到哪句了。, mood: 9 }

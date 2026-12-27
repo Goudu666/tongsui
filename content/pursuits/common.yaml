@@ -27,6 +27,7 @@ lines:
   - { id: paint, name: 画画, mark: 画 }
   - { id: sport, name: 体育, mark: 动 }
   - { id: live, name: 过日子, mark: 日 }
+  - { id: folk, name: 街坊, mark: 邻, corner: 灶台边, page: folk }
 xp: [30, 90, 180, 310, 480, 710, 1010, 1410, 1940, 2640]
 ring: 300      # 十级往上没有级了，走的是功夫：再攒这么多熟练度算一层，没有顶
 round: 10
@@ -89,6 +90,12 @@ walls:
       grind: 一天做了好几回，摸着门道了
       ask: 人家随手比划了一下，明白了
       leave: 搁了两天再动手，顺当多了
+    folk:
+      stuck: 坐了半天，总隔着一层客气
+      wait: 不知哪一回，说话不带「您」了
+      grind: 天天去，去成了自家人
+      ask: 有人领着你，挨家认了一遍门
+      leave: 两天没去，人家上门来找你了
 visits:
   - { text: 窗外下起雨来，屋里更静了, mood: 4 }
   - { text: 楼下有人喊吃饭，喊的不是你, mood: 3 }

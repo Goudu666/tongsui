@@ -1970,7 +1970,9 @@ func _folk_look(n: Variant, walker := "") -> Dictionary:
 		kind = str(kin.kind)
 	var row: Array = FOLK_LOOK[kind]
 	var top := Color(str(row[2][rng.randi() % row[2].size()]))
-	var wear := "autumn" if season == "winter" and not kin.is_empty() else clothes_season()  # 家里人在自己家，不穿大衣
+	if str(kin.get("top", "")) != "":
+		top = Color(str(kin.top))  # 有名有姓的街坊：一辈子爱穿那个颜色（content/folk.yaml）
+	var wear := "autumn" if season == "winter" and not kin.is_empty() and str(kin.get("top", "")) == "" else clothes_season()  # 家里人在自己家，不穿大衣
 	if id in VEST_ALL_YEAR:
 		wear = "summer"
 	var thin := wear == "summer" and Figure.outfit("folk_" + kind, wear) != "folk_" + kind

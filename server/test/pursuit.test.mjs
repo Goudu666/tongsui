@@ -33,7 +33,7 @@ const anyone = P.list.find((k) => k.ages[0] <= 8 && first(k.id).anywhere && Obje
 {
   assert.equal(OP.PURSUIT, 51);
   assert.ok(Array.from(G("CLIENT_OPS")).includes(51));
-  assert.deepEqual([...new Set(P.list.map((k) => k.line))].sort(), ["music", "paint", "read", "sport", "study"], "五条线都有");
+  assert.deepEqual([...new Set(P.list.map((k) => k.line))].sort(), ["folk", "music", "paint", "read", "sport", "study"], "六条线都有");
   const ways = P.list.flatMap((k) => k.ways.map((w) => w.id));
   assert.equal(new Set(ways).size, ways.length, "做法的 id 不重");
   for (const k of P.list) for (const w of k.ways) assert.ok(w.spots.length || w.anywhere, `${w.id}：有地方做`);

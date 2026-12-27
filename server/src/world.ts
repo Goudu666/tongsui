@@ -383,7 +383,7 @@ function worldStartDay(s: LifeState, c: Content) {
     // 一辈子的线（arc.ts）：和下面抽的那件各走各的，傍晚来。先排它：今天有它，小事就算多排了一样
     var step = arcToday(s, c, role, mayMeet);
     if (step) { if (!fate.arc) fate.arc = {}; fate.arc[role] = step; }
-    var solos = c.events.filter(function (e) { return !e.arc && mayMeet(e); });
+    var solos = c.events.filter(function (e) { return !e.arc && !e.folk && mayMeet(e); });
     // 六十岁以后五年才一个日子：两个人都在的那两三天，关口、主线已经够满，各自的小事让一让；对门走了以后的日子，每天必有一件，先说那几件跟 TA 有关的
     var lone = t.stage === "old" && ctx.alone;
     var chance = lone ? 1 : t.stage === "old" && msDue && story.mirror ? 0 : focusSolo(c, persons[role]);
@@ -392,6 +392,9 @@ function worldStartDay(s: LifeState, c: Content) {
       // 满的日子，抽到的不一定留（breath.ts）。六十岁以后不减：五年才一个日子，减了那几件就一辈子轮不到
       if (t.stage === "old" || breathKeep(s, c, story, msDue, fate, role, pick)) fate[role] = pick.id;
     }
+    // 街坊朋友的事（folk.ts）：不多挤。谁都碰得上、也没下文的小事换成它；今天本来空着的，也来
+    var held = fate[role] ? lifeFindEvent(c, fate[role]!) : null;
+    if (held ? !(held.requires.flags || []).length && !breathLeads(held) : breathCrowd(s, story, msDue, fate, role) <= FOLK_ROOM + (t.stage === "childhood" ? 1 : 0)) fate[role] = folkToday(s, c, role, mayMeet) || fate[role];
   }
 
   // 主线今天在另一片上（在外地念书的人，过年那天的楼里、临走那天的楼下）：这一天就在那一片醒来——放假回来了、要走的那天还在家。

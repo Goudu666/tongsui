@@ -33,7 +33,9 @@ const anyone = P.list.find((k) => k.ages[0] <= 8 && first(k.id).anywhere && Obje
 {
   assert.equal(OP.PURSUIT, 51);
   assert.ok(Array.from(G("CLIENT_OPS")).includes(51));
-  assert.deepEqual([...new Set(P.list.map((k) => k.line))].sort(), ["music", "paint", "read", "sport", "study", "work"], "六条线都有");
+  const lines = new Set(P.list.map((k) => k.line));
+  for (const line of ["music", "paint", "read", "sport", "study", "live", "work"]) assert.ok(lines.has(line), `${line} 这条线有东西练`);
+  for (const line of lines) assert.ok(P.lines.some((l) => l.id === line), `${line} 在按钮页那一排里`);
   const ways = P.list.flatMap((k) => k.ways.map((w) => w.id));
   assert.equal(new Set(ways).size, ways.length, "做法的 id 不重");
   for (const k of P.list) for (const w of k.ways) assert.ok(w.spots.length || w.anywhere, `${w.id}：有地方做`);
@@ -353,6 +355,18 @@ const anyone = P.list.find((k) => k.ages[0] <= 8 && first(k.id).anywhere && Obje
     assert.ok(all / n >= 0.95, `${age} 岁 ${id}：三样都在的时候占 ${Math.round((all / n) * 100)}%`);
     assert.ok(hits >= 4, `${age} 岁 ${id}：二十五分钟里成了 ${hits} 样`);
     assert.deepEqual(J(JSON.parse(JSON.stringify(s))), J(s));
+  }
+  // 要等几年的：一环一环数，日子到了就轮到它；活不到那天的不提
+  {
+    const s = lifeAt(30, 5), p = s.persons.qing, read = (id) => G("aimRead")(s, C, "qing", id, 0, []);
+    const far = read("al_tree");
+    assert.ok(far.have === 0 && far.unit === "要过 21 年" && far.do[0] === "grow", JSON.stringify(far));
+    p.pursuits = { grow: { lv: 4, xp: P.xp[3], done: { sapling: 1 }, at: { sapling: 28 }, wip: {} } };
+    const near = read("al_tree"), bud = read("mk:grow:treeflower");
+    assert.ok(near.unit === "要过 19 年" && near.have / near.need > 0.1 && bud.unit === "再过 1 年" && bud.have < bud.need, JSON.stringify([near, bud]));
+    assert.ok(G("aimIds")(s, C, "qing", "years", []).includes("mk:grow:treeflower") && !G("aimIds")(s, C, "qing", "years", []).some((x) => /treefruit|treetall/.test(x)), "前一环没成，后一环不提");
+    const old = lifeAt(72, 5);
+    assert.equal(G("aimRead")(old, C, "qing", "al_rail", 0, []), null, "照不满三十年的不提");
   }
   // 自己挑的：换了事做也留着，做成了进长卷、打标记、不再冒出来
   const s = lifeAt(30, 9), p = () => s.persons.qing;

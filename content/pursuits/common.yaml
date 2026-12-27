@@ -89,6 +89,31 @@ walls:
       grind: 一天做了好几回，摸着门道了
       ask: 人家随手比划了一下，明白了
       leave: 搁了两天再动手，顺当多了
+  pursuits:
+    cook:
+      stuck: 尝了七八回，总差一点，差在哪儿说不上
+      wait: 锅里响声一变，手自己把火关了
+      grind: 一天炒了四盘一样的，第四盘对了
+      ask: 人家没说话，把你手里的火拧小了
+      leave: 两天没进厨房，一拿铲子，顺了
+    grow:
+      stuck: 水也浇了，太阳也晒了，就是不长
+      wait: 早上一看，土里拱出个小尖
+      grind: 换了土，换了盆，换了窗台，活了
+      ask: 人家拿手指头捅了捅土，说，渴着点
+      leave: 两天没管它，它自己直起来了
+    chess:
+      stuck: 走到第十来步，眼前就一团雾
+      wait: 忽然看见了，后头三步都亮着
+      grind: 一盘棋摆了二十遍，摆通了
+      ask: 人家倒回去一步，说，你先看这儿
+      leave: 两天没碰棋子，再坐下，雾散了
+    photo:
+      stuck: 照出来都对，就是没意思
+      wait: 没举相机，先站着看，看见了
+      grind: 照了三卷，末一张，成了
+      ask: 人家说，再往前走两步，就两步
+      leave: 两天没带相机，满眼都是照片
 visits:
   - { home: true, text: 窗外下起雨来，屋里更静了, mood: 4 }
   - { home: true, text: 楼下有人喊吃饭，喊的不是你, mood: 3 }
@@ -233,6 +258,20 @@ visits:
   - { p: basketball, text: 球在筐上转了三圈，才掉进去, mood: 5 }
   - { p: football, text: 球踢开了谁家的门，没人骂, mood: 5 }
   - { p: swim, text: 一条小鱼从胳膊底下过去了, mood: 6 }
+  - { line: live, text: 晾着的床单鼓起来，像有人在里头, mood: 4 }
+  - { p: cook, text: 楼上探出头来问，做什么呢，这么香, mood: 7 }
+  - { p: cook, text: 蒸汽糊了窗户，画了个笑脸, mood: 5 }
+  - { p: cook, text: 想起小时候一个味儿，手跟着动了, spark: true }
+  - { p: grow, text: 一只蜜蜂进来转了一圈，记住了路, mood: 6 }
+  - { p: grow, text: 昨天还没有的一片叶子，今天有了, spark: true }
+  - { p: grow, text: 泥里翻出一颗玻璃球，不知谁的, mood: 5 }
+  - { p: chess, text: 风把棋盘吹走了一个角，拿茶碗压上, mood: 4 }
+  - { p: chess, text: 看棋的人里，有个小孩一直点头, mood: 5 }
+  - { p: chess, text: 刚才那步，忽然想明白了, spark: true }
+  - { p: photo, text: 云过去了，墙上一下子有了影子, spark: true }
+  - { p: photo, text: 有人冲镜头招手，招完才看清不认识, mood: 7 }
+  - { p: photo, text: 猫在屋檐上站住，等你照完才走, spark: true }
+
 # 头上冒的话里当场拼的那一份（server/src/pursuit_echo.ts）：{work} 做过的一样、{hours} 练了多少个钟头、{ta} 对门的名字、{way} TA 正做的、{hobby} 和 {lv} TA 做哪样几级。when 几点到几点
 echoes:
   - { text: "{work}那回，也是这么个天。" }

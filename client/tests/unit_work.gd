@@ -115,27 +115,27 @@ func _run() -> void:
 	offer("后厨").pressed.emit()
 	await process_frame
 	await process_frame
-	check(page.sure == ["hire", "cook"] and sent({"part": "work", "hire": "cook"}) == 0, "头一下只问，不换")
+	check(page.sure == ["hire", "chef"] and sent({"part": "work", "hire": "chef"}) == 0, "头一下只问，不换")
 	await press("再想想")
 	check(page.sure.is_empty() and all(Papers.Offer).size() >= 13, "再想想，回到十三行")
 	offer("后厨").pressed.emit()
 	await process_frame
 	await process_frame
 	await press("去报到")
-	check(sent({"part": "work", "hire": "cook"}) == 1, "第二下去报到")
-	check(main.net.sent.any(func(s): return str(s[1].get("do", "")) == "cook"), "报到完接着就干上")
+	check(sent({"part": "work", "hire": "chef"}) == 1, "第二下去报到")
+	check(main.net.sent.any(func(s): return str(s[1].get("do", "")) == "chef"), "报到完接着就干上")
 	check(not main.modal.visible, "页自己合上")
 
 	# 有工作的：工牌、交代的活
 	var job := {"id": "office", "lv": 8, "title": "科长", "path": "hand", "r": [6, 8, 3], "foe": 7, "rev": 12, "perf": 74, "stars": 2, "task": ["wk_of_draft", 1, 3]}
-	await world({"qing": job, "mei": {"id": "cook", "lv": 4}}, {"office": [8, 45, 0]}, ["job_desk"])
+	await world({"qing": job, "mei": {"id": "chef", "lv": 4}}, {"office": [8, 45, 0]}, ["job_desk"])
 	check(page.tab_at == "" and main.modal_body.find_children("*", "Control", true, false).any(func(c): return is_instance_of(c, Papers.Badge)), "有工作的头一眼是工牌")
 	check(page.rank("office", 8, job) == str(page.career("office").fork.hand.ranks[0]) and page.line_sub() == "坐办公室", "挑了钻手艺的，八级叫另一套名字")
 	check(all(Papers.Task).size() == 1, "交代的活摆出来")
 	check(all(Bits.WayTicket).size() >= 6, "这一行的干法都在底下")
 	all(Papers.Task)[0].pressed.emit()
 	check(sent({"do": "office", "way": "wk_of_draft"}) == 1, "点交代的那张，直接去干")
-	check(page.lock({"id": "cook", "line": "work"}, {}) == "你不干这一行" and page.lock({"id": "guitar", "line": "music"}, {}) == "", "别的行当做不了，爱好照旧")
+	check(page.lock({"id": "chef", "line": "work"}, {}) == "你不干这一行" and page.lock({"id": "guitar", "line": "music"}, {}) == "", "别的行当做不了，爱好照旧")
 
 	# 开店
 	await world({"qing": job}, {"office": [8, 45, 0], "read": [5, 0, 0]}, ["job_desk", "pu_read_5"], 0.0)
@@ -162,9 +162,9 @@ func _run() -> void:
 	await press("一起守着")
 	check(sent({"part": "work", "join": true}) == 1, "去 TA 店里一起守着")
 	# 自己的店：老手艺还能接着练
-	await world({"qing": {"id": "shop", "lv": 5, "r": [4, 9, 6], "rev": 5, "perf": 100, "stars": 4, "shop": {"k": "noodle", "sign": "满蘅记面馆", "goods": 2, "guests": 1184, "ta": false}}}, {"shop": [5, 1, 0], "cook": [6, 1, 0]}, ["own_shop"])
+	await world({"qing": {"id": "shop", "lv": 5, "r": [4, 9, 6], "rev": 5, "perf": 100, "stars": 4, "shop": {"k": "noodle", "sign": "满蘅记面馆", "goods": 2, "guests": 1184, "ta": false}}}, {"shop": [5, 1, 0], "chef": [6, 1, 0]}, ["own_shop"])
 	check(page.line_sub() == "满蘅记面馆" and all(Bits.Pick).any(func(b): return b.title == "后厨"), "开着面馆，后厨照样能练")
-	check(page.lock({"id": "cook", "line": "work"}, {}) == "" and page.lock({"id": "med", "line": "work"}, {}) != "", "只接着那一样")
+	check(page.lock({"id": "chef", "line": "work"}, {}) == "" and page.lock({"id": "med", "line": "work"}, {}) != "", "只接着那一样")
 
 	# 做学问的
 	await world({"qing": {"why": "study"}}, {"study": [8, 0, 0]}, ["phd"])

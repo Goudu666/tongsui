@@ -25,9 +25,9 @@
 - id: noodle
   name: 面馆
   sign: "{字}记面馆"
-  need: { any: [pu_cook_4, sk_cook], say: 后厨四级，或者会做饭 }
+  need: { any: [pu_chef_4, sk_cook], say: 后厨四级，或者会做饭 }
   cost: 30
-  also: cook
+  also: chef
   goods:
     - [头一锅汤, 骨头熬到后半夜，汤是白的。早上推门的人先吸了一下鼻子。]
     - [手擀面, 案板响了一上午。有人专门站在窗外看你抻。]

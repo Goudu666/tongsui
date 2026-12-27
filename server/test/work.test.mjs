@@ -53,7 +53,7 @@ function rounds(s, id, way, n, on = () => {}) {
   assert.equal(cant(s, "med"), "你不干这一行");
   assert.equal(cant(lifeAt(40, { flags: ["no_job"] }), "craft"), "先找份工作");
   // 每一行的路和工钱跟着标记走，升一级路也换一条、工钱高一截
-  for (const id of ["cook", "news", "art", "coach", "med"]) {
+  for (const id of ["chef", "news", "art", "coach", "med"]) {
     const pay = [[], ["rank1"], ["rank1", "rank2"]].map((up, i) => { const t = track(lifeAt(40, { flags: [...J(career(id).flags), ...up] })); assert.equal(t.id, `job_${id}${["", "_r1", "_r2"][i]}`); return t.duty.money; });
     assert.ok(pay[0] < pay[1] && pay[1] < pay[2], `${id} 升一级多挣一截：${pay}`);
   }
@@ -73,7 +73,7 @@ function rounds(s, id, way, n, on = () => {}) {
   assert.equal(track(s).id, "job_news", "第二天就去报馆上班");
   assert.equal(G("pursuitLv")(p, "news"), 2, "读书的底子，起步高两级");
   assert.deepEqual(J(p.job.was ?? []), [], "没停下来干过的，不算有老同事");
-  assert.equal(hear(s, { hire: "cook" }), null);
+  assert.equal(hear(s, { hire: "chef" }), null);
   assert.deepEqual(J(p.job.was), ["news"]);
   assert.ok(G("PART_WORK").visits.call(null, Object.assign(s, { free: s.free ?? { who: {} } }), C, "qing").some((v) => v.text.includes("老段")), "从前的搭档捎话来");
   // 掉过头回去，级数还在
@@ -81,16 +81,16 @@ function rounds(s, id, way, n, on = () => {}) {
   assert.equal(hear(s, { hire: "news" }), null);
   assert.equal(G("pursuitLv")(p, "news"), 2);
   // 在念书的、太小的换不了
-  assert.match(hear(lifeAt(25, { flags: ["grad"] }), { hire: "cook" }), /念书/);
-  assert.match(hear(lifeAt(18), { hire: "cook" }), /22/);
+  assert.match(hear(lifeAt(25, { flags: ["grad"] }), { hire: "chef" }), /念书/);
+  assert.match(hear(lifeAt(18), { hire: "chef" }), /22/);
   console.log("✓ 换一行：门槛、起步、摘干净、老搭档还认得");
 }
 
 // ---------- 3. 开店、两个人守一间 ----------
 {
-  const s = lifeAt(32, { flags: ["job_cook"], lv: { cook: 6 }, money: 50 }), p = s.persons.qing, noodle = W.shops.find((k) => k.id === "noodle");
+  const s = lifeAt(32, { flags: ["job_cook"], lv: { chef: 6 }, money: 50 }), p = s.persons.qing, noodle = W.shops.find((k) => k.id === "noodle");
   assert.equal(hear(s, { open: "clinic" }), "医院六级");
-  assert.equal(hear(lifeAt(32, { flags: ["job_cook"], lv: { cook: 6 }, money: 3 }), { open: "noodle" }), "本钱还差一点");
+  assert.equal(hear(lifeAt(32, { flags: ["job_cook"], lv: { chef: 6 }, money: 3 }), { open: "noodle" }), "本钱还差一点");
   assert.equal(hear(lifeAt(32, { flags: ["left_city", "sk_cook"], money: 90 }), { open: "noodle" }), "人在外地，回来再开");
   assert.equal(hear(s, { open: "noodle" }), null);
   assert.equal(p.money, 50 - noodle.cost);
@@ -99,7 +99,7 @@ function rounds(s, id, way, n, on = () => {}) {
   const sign = G("careerSign")(s, C, "qing");
   assert.equal(sign, p.name.slice(-1) + "记面馆");
   assert.ok(s.log.at(-1).text.includes(sign) || s.log.some((e) => e.text.includes(sign)), "长卷上记着哪天开的张");
-  assert.equal(G("pursuitCant")(s, C, "qing", hob("cook"), hob("cook").ways[0]), null, "面馆里照样颠勺");
+  assert.equal(G("pursuitCant")(s, C, "qing", hob("chef"), hob("chef").ways[0]), null, "面馆里照样颠勺");
   assert.equal(hear(s, { open: "grocer" }), "先守好这一间");
   // TA 来一起守
   const before = s.bond.close;
@@ -114,7 +114,7 @@ function rounds(s, id, way, n, on = () => {}) {
   assert.ok(G("careerTill")(s, "mei").guests > 100 && G("careerTill")(s, "mei") === p.job.shop, "账记在一本上");
   // 换走了，店就没了；JSON 往返一字不差
   assert.deepEqual(J(s.persons.qing.job), JSON.parse(JSON.stringify(s.persons.qing.job)));
-  assert.equal(hear(s, { hire: "cook" }), null);
+  assert.equal(hear(s, { hire: "chef" }), null);
   assert.ok(!p.flags.includes("own_shop") && !p.job.shop);
   assert.equal(G("careerJoin")(lifeAt(30, { flags: ["job_desk"] }), C, "qing"), "TA 还没有店");
   console.log(`✓ 开店：「${sign}」开张、两个人的字、招牌货、客人，账记在一处`);
@@ -193,7 +193,7 @@ function rounds(s, id, way, n, on = () => {}) {
 
 // ---------- 7. 盼头、存档修复 ----------
 {
-  const s = lifeAt(30, { flags: ["job_cook", "sk_cook"], lv: { cook: 5 }, money: 20 }), aims = J(G("PART_WORK").aims(s, C, "qing"));
+  const s = lifeAt(30, { flags: ["job_cook", "sk_cook"], lv: { chef: 5 }, money: 20 }), aims = J(G("PART_WORK").aims(s, C, "qing"));
   assert.deepEqual(aims.map((a) => a.span), ["now", "years", "life", "years"]);
   assert.ok(aims.every((a) => a.name && a.need > 0 && a.have <= a.need && a.done));
   assert.ok(aims.some((a) => a.id === "wk_shop"));

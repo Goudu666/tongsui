@@ -1,7 +1,7 @@
 extends SceneTree
 ## 爱好的界面快照（docs/PURSUITS.md）：入口、挑的那页、做着的样子、过一轮飘的字、升级、做成东西、TA 想走。
 ##   xvfb-run -a -s "-screen 0 2600x1300x24" godot --path client --rendering-driver opengl3 --resolution 1920x1080 --fixed-fps 60 \
-##     --script res://../tools/shots/free.gd -- --out=<目录> [--flat] [--notch=96] [--only=entry,pick,doing,round,level,made,paint,ask,wall,ring,knock,home,pingpong,badminton,sing,huqin,idle,work]
+##     --script res://../tools/shots/free.gd -- --out=<目录> [--flat] [--notch=96] [--only=entry,pick,doing,round,level,made,paint,ask,wall,ring,knock,home,pingpong,badminton,sing,huqin,idle,work,cook,grow,chess,photo]
 ## 数据是假的，形状和服务器发来的一样；爱好和做法是真内容。
 
 var out_dir := "user://shots"
@@ -86,9 +86,9 @@ func _world(free: Dictionary, act: Variant = null, spot := "", ta: Variant = nul
 func _work() -> void:
 	main.world.age = 29
 	main.life.persons.qing.merge({"flags": ["uni", "job_desk", "rank1", "pl_music_5", "pu_study_5", "sk_cook", "pu_read_5"], "money": 34.0}, true)
-	pursuit = {"office": [6, 45, 0], "guitar": [6, 20, 0], "read": [5, 10, 0], "study": [5, 2, 0], "shop": [5, 30, 0], "cook": [6, 40, 0]}
+	pursuit = {"office": [6, 45, 0], "guitar": [6, 20, 0], "read": [5, 10, 0], "study": [5, 2, 0], "shop": [5, 30, 0], "chef": [6, 40, 0]}
 	var office := {"id": "office", "lv": 6, "title": "拿得了主意", "r": [6, 8, 3], "foe": 7, "rev": 12, "perf": 74, "stars": 2, "grade": "good", "task": ["wk_of_draft", 1, 3]}
-	var ta := {"id": "cook", "lv": 4, "title": "能炒员工饭了", "r": [3, 5, 4], "foe": 4, "rev": 20, "perf": 40}
+	var ta := {"id": "chef", "lv": 4, "title": "能炒员工饭了", "r": [3, 5, 4], "foe": 4, "rev": 20, "perf": 40}
 	part_work = {"qing": office, "mei": ta}
 	var f := _doing(null, 7)
 	f.who.qing.merge({"id": "office", "way": "wk_of_books", "make": ["平了的一本账", 40, 8]}, true)
@@ -104,7 +104,7 @@ func _work() -> void:
 	await _wait(0.8)
 	await _snap("work_page")
 	var w: RefCounted = h.part("work")
-	for x in [["jobs", []], ["shops", []], ["jobs", ["hire", "cook"]]]:
+	for x in [["jobs", []], ["shops", []], ["jobs", ["hire", "chef"]]]:
 		w.tab_at = x[0]
 		w.sure = x[1]
 		h._fill()
@@ -323,6 +323,37 @@ func _run() -> void:
 		await _snap(d[0])
 	if _wants("work"):
 		await _work()
+	# 过日子那四样：手上在做的、旁边等着日子的，照片那样连成品一起
+	for d: Array in [
+		["cook", "ck_fry", "cook", "table_qing", {"xp": 14.0, "s": {"charm": 0.04}, "money": 0, "say": "锅气上来了"}, ["酸辣土豆丝", 60, 5], ["十年的那坛酒", 7]],
+		["grow", "gr_pot", "flowers", "corner_qing", {"xp": 14.0, "s": {}, "money": 0, "say": "昨天还没有这片叶子"}, ["垂到地上的吊兰", 40, 5], ["头一朵茉莉", 1]],
+		["chess", "ch_table", "chess", "chess_table", {"xp": 14.0, "s": {"mind": 0.05}, "money": 0, "made": {"title": "2 比 1 赢楼下葛大爷", "text": "葛大爷把让你的那个车捡起来，擦了擦，放回棋盘上了。", "q": 60, "with": false, "won": true}}, null, []],
+		["photo", "ph_ta", "chat", "river_rail", {"xp": 14.0, "s": {}, "money": 0, "made": {"title": "隔了五年的那张", "text": "栏杆换了漆。那棵柳树还是歪的。", "q": 84, "with": false,
+			"work": {"id": 14, "p": "photo", "m": "placefive", "by": "qing", "with": false, "age": 30, "turn": 60, "title": "隔了五年的那张", "q": 84, "tag": "photo", "at": ""}}}, null, ["隔了十年的那张", 5]]]:
+		if not _wants(d[0]):
+			continue
+		pursuit[d[0]] = [6, 40, 0]
+		var on := _doing(null, 8)
+		on.who.qing.merge({"id": d[0], "way": d[1], "make": d[5]}, true)
+		if not d[6].is_empty():
+			on.who.qing["wait"] = d[6]
+		if d[0] == "photo":  # TA 站好了让我照
+			on.who.mei = {"id": "photo", "way": "ph_ta", "st": "hear", "m": 0, "n": 0, "k": 0, "spark": 0, "last": null}
+		ta_off = -170
+		for i in 3:
+			_world(on, d[2], d[3], "listen" if d[0] == "photo" else null)
+			await _wait(0.6)
+		on.who.qing.k = 9
+		if d[4].get("made", {}).has("work"):
+			d[4].made.work.at = "%s|%d|autumn|1010|1" % [main.world.scene.id, _spot(d[3])[0]]
+		on.who.qing.last = d[4]
+		_world(on, d[2], d[3], "listen" if d[0] == "photo" else null)
+		await _wait(1.0)
+		for i in 12:
+			await process_frame
+		await _wait(1.6)
+		await _snap(d[0])
+		await _wait(6.0)
 	if _wants("idle"):
 		var g := _doing(null, 7)
 		g.who.erase("qing")

@@ -16,7 +16,7 @@ function lifeAt(age, sd = 11) {
   G("freeStart")(s);
   return s;
 }
-const wayOf = (id) => defs.flatMap((d) => d.ways).find((w) => w.id === id);
+const wayOf = (id) => C.pursuits.list.flatMap((d) => d.ways).find((w) => w.id === id);
 const ask = (s, id, way, lv, more = {}) => G("sportRound")({ s, c: C, role: "qing", id, way: wayOf(way), lv, age: G("lifeAgeAt")(s.turn), duo: false, nth: 0, own: {}, ...more });
 const rested = (s) => { for (const r of ROLES) { s.persons[r].needs.energy = 80; G("sportWell")(C, s.persons[r]); } };
 
@@ -33,6 +33,7 @@ const rested = (s) => { for (const r of ROLES) { s.persons[r].needs.energy = 80;
   // 每场比赛，做得了它的岁数里都有对手
   for (const [id, m] of Object.entries(S.matches)) {
     const w = wayOf(id), d = defs.find((k) => k.ways.includes(w));
+    if (!d) { assert.ok(C.pursuits.list.some((k) => G("SPORT_MIND").includes(k.id) && k.ways.some((y) => y.id === id)), `${id}：是下棋的（live.test 管）`); continue; }
     const lo = Math.max(d.ages[0], w.requires.minAge ?? 0, 14), hi = Math.min(d.ages[1], w.requires.maxAge ?? 99, 50);
     for (let a = lo; a <= hi; a++) assert.ok(m.foes.some((f) => { const x = S.foes.find((k) => k.id === f); return a >= x.when[0] && a <= x.when[1]; }), `${w.name} ${a} 岁碰得上人`);
   }
@@ -162,7 +163,7 @@ for (const [id, way] of [["pingpong", "sp_pp_yard"], ["run", "sp_rn_five"], ["ba
       assert.ok(titles.indexOf("来了个" + kid.name) < titles.findIndex((x) => x.endsWith("输给" + kid.name)), `${kid.name} 先来，后赢你`);
       assert.ok(titles.findIndex((x) => x.endsWith("输给" + kid.name)) < titles.indexOf("教出来的" + kid.name), `${kid.name} 赢了你才走`);
     }
-    assert.ok(p.flags.includes("sp_taught"));
+    assert.ok(p.flags.includes(G("SPORT_MIND").includes(sport) ? "cs_taught" : "sp_taught"));
     for (let i = 0; i < 12; i++) { rested(s); const r = ask(s, sport, k.way, 10); if (r?.made) titles.push(r.made.title); }
     assert.ok(titles.some((x) => x.endsWith("回来了")), "都教出来以后有人回来看看");
   }

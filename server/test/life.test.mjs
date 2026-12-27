@@ -109,6 +109,7 @@ import { G, C, J, fakeNakama, room } from "./harness.mjs";
   assert.equal(s.persons.qing.money, 8);
   assert.equal(w.actors.qing.action, null, "顺手的事当场做完");
   assert.match(G("worldAct")(s, C, "qing", "breakfast_stall").error, /过/, "一段里同一件顺手的事只做一回");
+  assert.equal(G("worldQuickDone")(w, "qing").length, 1, "做过哪几件发给手机，按钮好灰掉");
   assert.equal(w.minute, 390, "顺手的事不花时间");
   // 一段：两个人都定了才过。坐在同一张书桌前翻小人书 = 搭伴
   for (const r of ["qing", "mei"]) put(r, "desk_qing");

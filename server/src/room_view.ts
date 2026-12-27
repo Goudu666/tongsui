@@ -263,6 +263,9 @@ function worldView(s: LifelineMatch) {
     // say：电脑陪着的那个人刚说的一句（pal.ts，一个人过才有）。n 变了才是新的一句。只加了可选字段，PROTOCOL_VERSION 不动
     var said = a && s.pals ? palSayView(s.pals[r]) : null;
     if (said) actors[r].say = said;
+    // qk：这一段里做过的顺手事（吃饭、买煎饼），一段一回，客户端拿它把按钮灰掉。没有就不发，PROTOCOL_VERSION 不动
+    var qk = a ? worldQuickDone(w, r) : [];
+    if (qk.length) actors[r].qk = qk;
     var p = life.persons![r];
     needs[r] = { hunger: r1(p.needs.hunger), energy: r1(p.needs.energy), mood: r1(p.needs.mood), clean: r1(p.needs.clean) };
     money[r] = p.money;

@@ -50,6 +50,10 @@ func _cost() -> void:
 	_check(ActionText.duty_cost({"until": 720, "money": 9.1, "energy": -8.4}) == ["到 12:00", "挣 9 块", "精力 -8"], "半天假写几点、挣多少、多累")
 	_check(ActionText.duty_cost({"until": 1110}) == ["到 18:30"], "老服务器不发钱和累，只写几点")
 	_check(ActionDock.head_off({}) and ActionDock.head_off({"id": "chess", "_late": true}) and not ActionDock.head_off({"id": "duty", "duty": true}), "头一件是上班，大按钮就写上班")
+	# 顺手的事一段只做一回：做过了、饱着，按钮上就写明白，别让人按了才知道
+	var bun := {"id": "breakfast", "quick": true, "needs": {"hunger": 30}}
+	_check(ActionDock.quick_off(bun, null, 40.0) == "" and ActionDock.quick_off({"id": "read"}, ["read"], 95.0) == "", "没做过、不是顺手的事：照旧能按")
+	_check(ActionDock.quick_off(bun, ["breakfast"], 40.0).begins_with("刚做过") and ActionDock.quick_off(bun, ["wash"], 95.0) == "还不饿", "做过了、饱着：写明缘由")
 	var plain_menu := [{"id": "duty", "duty": true}, {"id": "tutor", "_late": true}, {"id": "eat_out"}]
 	_check(ActionDock.menu_picks(plain_menu).map(func(a): return a.id) == ["tutor", "eat_out"], "上学那天牌子照旧，上学不摆")
 	var ways := [{"id": "duty", "duty": true}, {"id": "duty:push", "duty": true, "menu": true}, {"id": "duty:half", "duty": true, "menu": true}, {"id": "tutor", "_late": true}, {"id": "eat_out"}]

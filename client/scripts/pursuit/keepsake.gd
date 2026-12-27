@@ -1,5 +1,6 @@
 extends Control
-## 几十年后又碰上的那一件，摆在事情的卡上：画是当年画的那一张（paint_card.gd），书是那本书的书皮，诗和文章是一页稿纸，歌是一页谱子。
+## 几十年后又碰上的那一件，摆在事情的卡上：画是当年画的那一张（paint_card.gd），书是那本书的书皮，诗和文章是一页稿纸，歌是一页谱子；
+## 老对手是一页记分的账，两行「正」字（server/src/sport_back.ts），赢过的那一场是一张自己写的条子。
 ## 隔的年头越多越旧：颜色退了，角卷了，留着水印。服务器在事情里带 piece（server/src/pursuit_work.ts 的 workPiece），没带就不摆。
 ##
 ##   Keepsake.beside(卡身子, 标题, 字号, 正文, piece, 现在几岁)   左边标题和正文、右边那一件
@@ -15,6 +16,7 @@ const LEAF := Vector2(232, 292)
 const PIC := Vector2(400, 300)      ## 画最宽、最高
 const COVERS := [Color("#2F7F78"), Color("#B8434F"), Color("#C98F2B"), Color("#4A5D86"), Color("#6B4A6E"), Color("#5E7A4B")]
 const FADED := Color("#CDBFA3")
+const TALLY_MAX := 25     ## 一行画得下五个「正」
 const RULE := Color(0.72, 0.30, 0.28, 0.30)
 const WORDS := {"河边": "tide", "码头": "tide", "桥": "across", "站台": "car", "电车": "car", "停电": "tiger", "半夜": "night", "电影院": "night", "钟": "clock", "晌午": "clock", "月圆": "sky", "楼顶": "sky",
 	"楼梯": "floors", "邮": "rivermail", "传达室": "rivermail", "锅炉": "home", "早点": "home", "搪瓷缸": "home", "椅": "wood", "公园": "tree", "开春": "tree", "菜市场": "sand", "粮店": "sand", "后门": "tongsui", "胡同": "ustwo", "雪": "slow", "布鞋": "slow"}
@@ -232,8 +234,13 @@ func _leaf(r: Rect2) -> void:
 		fs -= 2
 	draw_string(f, r.position + Vector2(18, 26 + f.get_ascent(fs) * 0.8), name, HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 36.0, fs, ink)
 	var top := r.position.y + 78.0
-	if str(piece.get("tag", "")) == "song":
+	var tag := str(piece.get("tag", ""))
+	if tag == "song":
 		_staves(r, top, ink)
+	elif tag == "foe":
+		_tally(r, top, ink)
+	elif tag in ["cup", "beat"]:
+		_underline(r, top, ink)
 	else:
 		_cells(r, top, ink)
 	# 对折过的印子
@@ -281,3 +288,35 @@ func _staves(r: Rect2, top: float, ink: Color) -> void:
 			draw_circle(at, 4.6, ink, h % 4 != 0, 1.6 if h % 4 == 0 else -1.0, true)
 			var up := at.y > y + 12.0
 			draw_line(at + Vector2(4.2 if up else -4.2, 0), at + Vector2(4.2 if up else -4.2, -24 if up else 24), ink, 1.7, true)
+
+
+## 记分的账：「我」一行、「TA」一行，五回一个「正」。画不下的写在末尾：几回
+func _tally(r: Rect2, top: float, ink: Color) -> void:
+	var won: Array = piece.get("won", [0, 0])
+	var f := P.hand()
+	for row in 2:
+		var y := top + row * 100.0
+		var n := int(won[row]) if row < won.size() else 0
+		var pen := ink if row == 0 else P.MEI.lerp(P.INK_SOFT, worn() * 0.5)
+		draw_line(Vector2(r.position.x + 18, y + 92), Vector2(r.end.x - 18, y + 92), RULE, 1.2)
+		draw_string(f, Vector2(r.position.x + 20, y + 26), "我" if row == 0 else "TA", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, pen)
+		draw_string(f, Vector2(r.position.x + 20, y + 26), "%d 回" % n, HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 42.0, 24, pen)
+		for i in mini(n, TALLY_MAX):
+			_stroke(Vector2(r.position.x + 22.0 + (i / 5) * 38.0, y + 42.0), i % 5, pen, i / 5)
+
+
+## 「正」字的第几笔，三十见方
+func _stroke(at: Vector2, i: int, ink: Color, seed: int) -> void:
+	var j := float((_seed >> (seed % 8)) % 3) - 1.0  # 一个字和一个字不一样齐
+	var a: Vector2 = [Vector2(3, 3), Vector2(15, 3), Vector2(15, 15), Vector2(6, 13), Vector2(0, 29)][i]
+	var b: Vector2 = [Vector2(28, 2), Vector2(15, 29), Vector2(26, 14), Vector2(6, 29), Vector2(31, 28)][i]
+	draw_line(at + a + Vector2(j, 0), at + b + Vector2(j, j), ink, 2.6, true)
+
+
+## 自己写的条子：底下三道杠，头一道描过
+func _underline(r: Rect2, top: float, ink: Color) -> void:
+	for i in 3:
+		var y := top - 14.0 + i * 11.0
+		draw_line(Vector2(r.position.x + 26 + i * 5, y), Vector2(r.end.x - 24 - i * 9, y - 3 + (_seed >> i) % 5), P.MEI.lerp(P.INK_SOFT, worn() * 0.4), 3.4 if i == 0 else 2.2, true)
+	for i in 3:
+		_scrawl(Vector2(r.end.x - 86 + i * 24, r.end.y - 34), 7.5, ink, 90 + i)  # 角上记的日子

@@ -344,7 +344,7 @@
   arc: sportleg.2
   kind: solo
   stage: old
-  weight: 2
+  weight: 0.5
   requires: { flags: [rx_sp_brace] }
   title: 三楼
   text: 上三楼歇了两回。歇的时候，手还在空着比划。
@@ -362,7 +362,7 @@
   arc: sportage.2
   kind: solo
   stage: old
-  weight: 2
+  weight: 0.5
   requires: { flags: [rx_sp_slow] }
   title: 没挪步
   text: 小伙子跑了一身汗，你没挪过步。小伙子问，您练的哪门功夫？
@@ -380,7 +380,7 @@
   arc: sportgive.1
   kind: solo
   stage: old
-  weight: 2
+  weight: 1
   requires: { minAge: 62, flags: [pl_sport_5] }
   title: 柜顶那套
   text: 柜顶那套家什拿下来擦了擦。楼下有个孩子，正拿木板子凑合。
@@ -420,7 +420,7 @@
   arc: sportcup.1
   kind: solo
   stage: old
-  weight: 2
+  weight: 0.5
   requires: { flags: [sp_cup] }
   title: 门后头的钩
   text: 奖牌挂了几十年，绳子糟了，掉下来滚到床底下。
@@ -438,7 +438,7 @@
   arc: sportpupil.1
   kind: solo
   stage: old
-  weight: 2
+  weight: 1
   requires: { flags: [sp_taught] }
   title: 学你的那下
   text: 场上有个孩子，动作跟你一模一样。一问，师傅是你教的。

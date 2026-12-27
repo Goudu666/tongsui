@@ -372,7 +372,7 @@ function worldStartDay(s: LifeState, c: Content) {
     var role = ROLES[j];
     if (!persons[role].alive) continue;
     var flags = persons[role].flags;
-    var ctx: EligibleCtx = { bond: s.bond, alone: !persons[lifeOther(role)].alive, ta: persons[lifeOther(role)].flags, works: s.works, role: role };
+    var ctx: EligibleCtx = { bond: s.bond, alone: !persons[lifeOther(role)].alive, ta: persons[lifeOther(role)].flags, works: s.works, role: role, who: whoAsk(s, c, role) };
     var myKid = kidAgeFor(s, role);
     if (myKid !== null) ctx.kidAge = myKid;
     // solo 按人算：对门遇到过的事，你也可能遇到（但同一天两人不会是同一件）

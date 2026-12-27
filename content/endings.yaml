@@ -803,6 +803,10 @@ lives:
     title: 回程票
     text: "{name} 年轻时去省队试训过三天，回程票一直夹在本子里。后来在楼下打了一辈子，谁来都能上场。"
     requires: { flags: [rx_sp_cut, pl_sport_8] }
+  - id: l_sp_shoe
+    title: 湿着的鞋
+    text: "{name} 二十来岁下河拽上来过一个孩子，鞋都没脱。后来那孩子也教人游泳，头一堂课总先讲这双鞋。"
+    requires: { flags: [rx_sp_sw_shoe] }
   - id: l_sp_gave
     title: 说好是借的
     text: "{name} 练了一辈子，老了把那套家什借给楼下一个孩子。那孩子后来也长大了，每回来都说，还没还您呢。"
@@ -815,6 +819,14 @@ lives:
     title: 四十二公里
     text: "{name} 跑完过四十二公里，不止一回。门后头挂着一排奖牌，开门关门都叮当响。"
     requires: { flags: [sp_mara, pl_sport_8] }
+  - id: l_sp_draw
+    title: 三十年一场
+    text: "{name} 十几岁那年有一场没分出输赢，欠了三十来年，那个人又找上门来，接着比完了。谁赢的，两个人都不说。"
+    requires: { flags: [rx_sp_draw, pl_sport_8, rx_sp_book] }
+  - id: l_sp_owing
+    title: 还差一场
+    text: "{name} 跟人欠着一场，从十几岁欠到头发白。碰见了都说改天，改天了一辈子，谁也没舍得把它打完。"
+    requires: { flags: [rx_sp_owing, pl_sport_8] }
   - id: l_sp_stop
     title: 场边的凳子
     text: "{name} 练到半道伤了两回，大夫说停就停了。后来天天还下楼，坐在场边，球滚过来就给踢回去。"

@@ -191,7 +191,7 @@ function outsideFateThere(s: LifeState, c: Content, role: Role, sc: Scene) {
   for (var d = 0; d < w.done.length; d++) mine[w.done[d]] = true;
   var other = lifeOther(role);
   if (w.fate[other]) mine[w.fate[other]!] = true; // 同一天两人不会是同一件
-  var ctx: EligibleCtx = { bond: s.bond, alone: !persons[other].alive, ta: persons[other].flags, works: s.works, role: role };
+  var ctx: EligibleCtx = { bond: s.bond, alone: !persons[other].alive, ta: persons[other].flags, works: s.works, role: role, who: whoAsk(s, c, role) };
   var ka = kidAgeFor(s, role);
   if (ka !== null) ctx.kidAge = ka;
   var here = c.events.filter(function (e) {

@@ -100,7 +100,7 @@ for (const k of music) {
   assert.ok(!log.text.includes("{work}"));
   s.works = [];
   assert.equal(G("eventView")(s, pe("mu_y_rope")).work, "从前那个", "那一件给挤掉了，话还说得通");
-  for (const e of C.events) if (JSON.stringify([e.text, e.options, e.resonance, e.dissonance]).includes("{work}")) assert.ok(e.requires.work, e.id);
+  for (const e of C.events) if (JSON.stringify([e.text, e.options, e.resonance, e.dissonance]).includes("{work}")) assert.ok(e.requires.work || e.requires.who, e.id);
   // 一辈子回来的不总是同一首
   s.works = ["甲", "乙", "丙", "丁"].map((x, i) => song(i + 1, x, "qing", 18));
   const names = new Set(["mu_y_paper", "mu_y_rope", "mu_m_young", "mu_m_stall", "mu_m_party"].map((id) => { s.turn = turnAtAge(40); return G("eventView")(s, pe(id)).work; }));

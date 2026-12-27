@@ -35,7 +35,7 @@ const BOND_KEYS = ["sync", "close", "distance"];
 const TAGS = ["gentle", "adventure", "solitude", "responsible", "competitive", "patient"];
 // either（门外的世界，server/src/outside.ts）：{ flags?, notFlags? }，两个人里至少一个人自己满足（mirror 靠它按家境分开；solo 就是这个人自己）
 // local（server/src/outside.ts → outsideLocal）：true 只给住在河畔里的人，false 只给住在外地的（在外地念书、上班、当兵）
-const REQ_KEYS = ["minAge", "maxAge", "flags", "notFlags", "minClose", "maxClose", "minSync", "maxSync", "minDistance", "maxDistance", "alone", "kidAge", "either", "local", "tier", "gap", "near", "ta", "work"];
+const REQ_KEYS = ["minAge", "maxAge", "flags", "notFlags", "minClose", "maxClose", "minSync", "maxSync", "minDistance", "maxDistance", "alone", "kidAge", "either", "local", "tier", "gap", "near", "ta", "work", "who"];
 const PAIR_REQ_KEYS = ["flags", "notFlags", "minClose", "maxClose", "minSync", "maxSync", "minDistance", "maxDistance", "minMemories", "maxMemories", "minRate", "maxRate", "minTogether"];
 const LIFE_REQ_KEYS = ["flags", "notFlags", "stats", "minDiedAge", "maxDiedAge"];
 // 老物件的条件比一生小结多两样（server/src/legacy.ts → legacyPersonOk）
@@ -142,6 +142,7 @@ function checkKeys(where, obj, allowed) {
   for (const k of Object.keys(obj)) if (!allowed.includes(k)) errors.push(`${where}: 未知字段 "${k}"（可用：${allowed.join(", ")}）`);
 }
 
+const whoNeeds = []; // [在哪儿写的, requires.who]：体育读完了再查有没有这个对手
 const workNeeds = []; // [在哪儿写的, requires.work]：爱好读完了再查有没有这种作品
 function checkRequires(where, rq, allowed) {
   if (rq == null) return;
@@ -182,6 +183,14 @@ function checkRequires(where, rq, allowed) {
       if (v.old !== undefined && !(Number.isInteger(v.old) && v.old >= 0 && v.old <= 80)) errors.push(`${where}.requires.work.old: 过了几年，0 ~ 80 的整数`);
       if (v.tag !== undefined && ![].concat(v.tag).every((x) => typeof x === "string" && /^[a-z]+$/.test(x))) errors.push(`${where}.requires.work.tag: 一类，或者几类的列表`);
       workNeeds.push([where, v]);
+    } else if (k === "who") {
+      // 老对手、徒弟（server/src/sport_back.ts）：正文里的 {who} 换成那个人的名字
+      if (v == null || typeof v !== "object" || Array.isArray(v)) { errors.push(`${where}.requires.who: 应为 { p, id, pupil, years, apart, games, seen }`); continue; }
+      checkKeys(`${where}.requires.who`, v, ["p", "id", "pupil", "years", "apart", "games", "seen", "peer", "gone"]);
+      for (const t of ["pupil", "peer", "gone"]) if (v[t] !== undefined && v[t] !== true) errors.push(`${where}.requires.who.${t}: 只能写 true`);
+      if (v.pupil && (v.id || v.years || v.games || v.seen || v.peer || v.gone)) errors.push(`${where}.requires.who: 徒弟只认 p 和 apart`);
+      for (const n of ["years", "apart", "games"]) if (v[n] !== undefined && !(Number.isInteger(v[n]) && v[n] >= 1 && v[n] <= 70)) errors.push(`${where}.requires.who.${n}: 1 ~ 70 的整数`);
+      whoNeeds.push([where, v]);
     } else if (k === "either") {
       if (v == null || typeof v !== "object" || Array.isArray(v)) { errors.push(`${where}.requires.either: 应为 { flags?, notFlags? }`); continue; }
       for (const ek of Object.keys(v)) if (ek !== "flags" && ek !== "notFlags") errors.push(`${where}.requires.either: 未知条件 "${ek}"（可用：flags, notFlags）`);
@@ -1566,12 +1575,23 @@ const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项:
   for (const [z, id] of nears) if (id !== "hear" && !byId.has(id)) errors.push(`${z}: 写 hear（TA 坐在旁边听），或者 TA 那会儿该做的那样爱好的 id（"${id}" 没有）`);
   for (const [w, v] of workNeeds) {
     const from = pursuits.list.filter((k) => !v.p || k.id === v.p).flatMap((k) => k.ways.flatMap((y) => y.makes));
+    if (v.tag && [].concat(v.tag).every((t) => ["cup", "beat", "pupil"].includes(t)) && (!v.p || byId.get(v.p)?.line === "sport")) continue; // 头名、头一回赢了谁、教出来的徒弟是当场算出来的（server/src/sport.ts）
     if (["great", "hard"].includes(v.tag) && !v.p) continue; // 大活、难题是规则做出来的（content/greats.yaml、forks.yaml）
     if (!from.some((m) => (!v.m || m.id === v.m) && (!v.tag || [].concat(v.tag).includes(m.tag)))) errors.push(`${w}.requires.work: 没有哪样爱好做得出这种东西（${JSON.stringify(v)}）`);
   }
   for (const e of events) { const from = e.requires?.work?.seen; if (from !== undefined && !events.some((x) => x.id === from && x.requires?.work)) errors.push(`${e.file ?? "events"}#${e.id}.requires.work.seen: 要写一件认作品的事的 id（"${from}" 不是）`); }
+  for (const e of events) { // {who} 往后走作品那条路：一件事只认一样，写成 {work}
+    const said = JSON.stringify([e.text, e.options]).includes("{who}"), rq = e.requires ?? {};
+    if (JSON.stringify([e.title, e.hint, e.resonance, e.dissonance]).includes("{who}")) errors.push(`${e.file ?? "events"}#${e.id}: {who} 只写在正文、选项和下文里`);
+    if (rq.who && (rq.work || e.kind !== "solo")) errors.push(`${e.file ?? "events"}#${e.id}.requires.who: 只有自己那件事能写，不和 work 一起写`);
+    if (said && !rq.who) errors.push(`${e.file ?? "events"}#${e.id}: 用了 {who} 就要写 requires.who`);
+    if (JSON.stringify(e.text).includes("{work}") && rq.who) errors.push(`${e.file ?? "events"}#${e.id}: 说的是人，写 {who}`);
+    if (rq.who) { e.text = e.text.replaceAll("{who}", "{work}"); for (const o of e.options) { o.text = o.text.replaceAll("{who}", "{work}"); if (o.after) o.after = o.after.replaceAll("{who}", "{work}"); } }
+    const from = rq.who?.seen;
+    if (from !== undefined && !events.some((x) => x.id === from && x.requires?.who)) errors.push(`${e.file ?? "events"}#${e.id}.requires.who.seen: 要写一件认老对手的事的 id（"${from}" 不是）`);
+  }
   const holds = (t) => JSON.stringify(t ?? "").includes("{work}");
-  for (const e of events) if (!e.requires?.work && holds([e.text, e.options, e.resonance, e.dissonance])) errors.push(`${e.file ?? "events"}#${e.id}: 用了 {work} 就要写 requires.work`);
+  for (const e of events) if (!e.requires?.work && !e.requires?.who && holds([e.text, e.options, e.resonance, e.dissonance])) errors.push(`${e.file ?? "events"}#${e.id}: 用了 {work} 就要写 requires.work`);
   for (const e of events) if (holds(e.title) || holds(e.hint)) errors.push(`${e.file ?? "events"}#${e.id}: 标题和提示里不写 {work}`);
   checkPair(pursuits.pair, pursuits.list, PURSUIT_LINES, errors);
   { // 十级往上（master.yaml）：跟着学的、点名来要的、叫法
@@ -2582,6 +2602,10 @@ const sport = { pupils: {}, bits: {}, matches: {}, foes: [], drills: {}, hurts: 
     if (!(Array.isArray(f.when) && f.when.length === 2 && f.when[0] < f.when[1])) errors.push(`${at}.when: [几岁, 几岁]`);
     for (const k of ["meet", "win", "lose", "first", "back"]) needText(`${at}.${k}`, f[k], 40);
     sport.foes.push({ ...f, team: !!f.team, young: !!f.young, pair: !!f.pair, steady: !!f.steady });
+  }
+  for (const [w, v] of whoNeeds) { // 事件认的老对手（requires.who）
+    if (v.p !== undefined && (!SPORTS.has(v.p) || MINDS.includes(v.p))) errors.push(`${w}.requires.who.p: 没有这样运动`);
+    for (const id of [].concat(v.id ?? [])) if (!foeIds.has(id) || (v.p && foeIds.get(id).sport !== v.p)) errors.push(`${w}.requires.who.id: 没有对手 "${id}"，或者不是这样运动的`);
   }
   const met = new Set();
   for (const [sp, ms] of Object.entries(sportRaw.matches ?? {})) for (const [way, m] of Object.entries(ms ?? {})) {

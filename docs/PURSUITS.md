@@ -226,6 +226,7 @@ interface PursuitCtx { s: LifeState; c: Content; role: Role; id: string; way: Pu
 - 升一级打 `pu_<id>_<级>`，一直留着。一条线里最高的那样到 2 级（会一点了）、5 级、8 级，打 `pl_<线>_2`、`pl_<线>_5`、`pl_<线>_8`。做成一样东西打 `pm_<爱好>_<东西>`（`again` 的不打）。
 - 事件、关口、结局的 `requires.flags` 直接认这些。事件写在各自的 `content/events/<线>.yaml`。
 - **叫得出作品的名字**：事件写 `requires.work: { tag: song, old: 5 }`，单子上有对得上的才来；正文、选项、下文、共鸣里的 `{work}` 换成那件的名字，书名号自己写（`《{work}》`）。标题和提示里不能写。
+- **叫得出人的名字**：体育的老对手、徒弟写 `requires.who`，正文里写 `{who}`（[`SPORT.md`](SPORT.md) 第 8 节）。编内容时写成 `{work}`，往后走同一条路，客户端不分两种。
   | 条件 | 意思 |
   | --- | --- |
   | `p` `m` | 哪样爱好、做的是哪一样（`makes` 的 id，要和 `p` 一起写） |

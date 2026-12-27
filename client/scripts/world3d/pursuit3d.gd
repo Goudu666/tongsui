@@ -22,7 +22,7 @@ const WORK := {"pore": [6.0, 11.0], "strum": [6.0, 11.0], "keys": [6.0, 10.0], "
 var f: Node3D
 var _plan := {}          ## 哪件事 → 排好的花样 [[从第几秒, 几秒, 名字], …]，只留眼前这几出
 var _dice := RandomNumberGenerator.new()
-var _bag := {}           ## 洗好还没发完的牌
+var _bag := {}           ## 哪件事 → 刚演过的两出
 var _hits: Array = []    ## 颠球：一脚一脚排好的 {t, sg, by, at, len}
 
 
@@ -79,12 +79,13 @@ func _now(what: String, t: float) -> Dictionary:
 	return {"name": "", "u": 0.0, "len": 1.0, "e": 0.0}
 
 
-## 发一张：这一轮没出过的里头按本事加权抽，出完了再洗
+## 发一张：按本事加权抽，刚演过的两出不抽。以前是一轮里每出都发一遍再洗，生手和熟手演的花样就差不多了
 func _deal(what: String) -> Array:
 	var deck: Dictionary = DECK[what]
-	var left: Array = _bag.get(what, [])
-	if left.is_empty():
-		left = deck.keys().filter(func(n: String) -> bool: return _suits(what, n) and _odds(deck[n]) > 0.05)
+	var can: Array = deck.keys().filter(func(n: String) -> bool: return _suits(what, n) and _odds(deck[n]) > 0.05)
+	var last: Array = _bag.get(what, [])
+	last = last.slice(maxi(0, last.size() - mini(2, can.size() - 1)))
+	var left: Array = can.filter(func(n: String) -> bool: return not n in last)
 	var sum := 0.0
 	for n: String in left:
 		sum += _odds(deck[n])
@@ -95,8 +96,7 @@ func _deal(what: String) -> Array:
 		if at <= 0.0:
 			got = n
 			break
-	left.erase(got)
-	_bag[what] = left
+	_bag[what] = last + [got]
 	return [float(deck[got][0]), got]
 
 
@@ -611,9 +611,9 @@ func _draw(p: Dictionary, t: float, dir: int) -> void:
 			_add(p, "neck", Vector3(0.22 * go, -side * 0.30 * go + 0.10 * go, 0))
 			p.look = (p.look as Vector2).lerp(Vector2(0.10, -0.68), go)
 		"smudge":
-			# 拿手背蹭了蹭鼻子，蹭上一道颜色还不知道
-			var rub := _beat(u, 0.3, 0.8, 1.9, 2.6)
-			var nose: Vector3 = _lips() + Vector3(-0.030 + 0.010 * sin(u * 11.0), 0.030, 0.026) * H
+			# 拿手背蹭了蹭脸颊，蹭上一道颜色还不知道
+			var rub := _beat(u, 0.3, 0.8, 1.6, 2.2)
+			var nose: Vector3 = _lips() + Vector3(-0.058 + 0.008 * sin(u * 11.0), 0.030, -0.006) * H
 			_to(p, -1.0, rub, nose, Vector3(0.70, 0.55, 0.10), Vector3(0.10, -0.10, 1.0), Vector3(-1.0, -0.6, 0.2), "palm", "pinch")
 			hold = hold.lerp(nose + Vector3(-0.01, 0.02, 0.02) * H, rub)
 			tip = tip.lerp(nose + Vector3(-0.055, 0.075, 0.04) * H, rub)
@@ -663,9 +663,9 @@ func roam(delta: float, dir: int, reach := TRACK.x) -> Dictionary:
 		var here := fposmod(_lap_s, around * 0.5)              # 半圈一样：半条直道、一个弯、半条直道
 		var most := slow if here > half and here < half + bend else sqrt(slow * slow + 6.0 * (fposmod(half - here, around * 0.5)))
 		var left := _laps_left * around - _lap_s
-		_lap_v = move_toward(_lap_v, minf(minf(pace, most), sqrt(4.4 * maxf(left, 0.01))), delta * 3.4)
+		_lap_v = move_toward(_lap_v, minf(minf(pace, most), sqrt(4.4 * maxf(left, 0.0004))), delta * 3.4)
 		_lap_s += _lap_v * delta
-		if left < 0.04:
+		if left < 0.003:
 			_lap_s = 0.0
 			_lap_v = 0.0
 			_breath = 0.0
@@ -713,6 +713,7 @@ func _laps(p: Dictionary, t: float, dir: int) -> void:
 		f._runs = true
 		f.phase = fmod(t * (1.35 if not _kid() else 1.6), 1.0)
 		f._pose_run(p, dir)
+		p.y = float(p.y) + 0.005 * H      # 原地颠着没有往前冲的劲，落脚轻一点
 		f.speed = was[0]
 		f._runs = was[1]
 		f.phase = was[2]
@@ -727,10 +728,10 @@ func _laps(p: Dictionary, t: float, dir: int) -> void:
 		"pant":
 			# 撑着膝盖大口喘
 			f._stand(p, 0.0, -fd, 1.45)
-			f._bend(p, (0.72 + 0.05 * puff) * e, 0.0, 0.0, -0.35)
+			f._bend(p, (0.82 + 0.05 * puff) * e, 0.0, 0.0, -0.35)
 			f._dip(p, 0.030 * H * e)
 			for sg: float in [1.0, -1.0]:
-				_to(p, sg, maxf(e, 0.01), Vector3(sg * float(f._spec.hip_half) * 1.15, float(f._spec.shin) + float(f._spec.ankle) + 0.035 * H, 0.085 * H), Vector3(-sg * 0.15, -0.75, 0.55), Vector3(-sg * 0.1, -0.55, -0.75), Vector3(sg * 1.0, 0.3, -0.5), "palm", "drape")
+				_to(p, sg, maxf(e, 0.01), Vector3(sg * float(f._spec.hip_half) * 1.15, float(f._spec.shin) + float(f._spec.ankle) + 0.070 * H, 0.080 * H), Vector3(-sg * 0.15, -0.75, 0.55), Vector3(-sg * 0.1, -0.55, -0.75), Vector3(sg * 1.0, 0.3, -0.5), "palm", "drape")
 			_add(p, "neck", Vector3(-0.30 * _beat(u, 2.8, 3.3, 4.6, 5.1), 0, 0))
 			p.open = 0.55 * puff
 			p.squint = 0.4 * e
@@ -743,9 +744,9 @@ func _laps(p: Dictionary, t: float, dir: int) -> void:
 			var d := _beat(w, 0.1, 0.7, half - 0.5, half - 0.02)
 			var bob := 0.12 * sin(w * 7.0) * d
 			f._plant(p, [[leg, Vector3(leg * float(f._spec.hip_half) * 0.8, 0, 0.17 * H * d), 0.0, 0.05], [-leg, Vector3(-leg * float(f._spec.hip_half) * 0.8, 0, -0.17 * H * d), 0.55 * d, 0.05]], 0.99, (0.13 + bob * 0.25) * d * float(f._spec.thigh + f._spec.shin))
-			f._bend(p, 0.10 * d, 0.0, 0.0, 0.2)
+			f._bend(p, 0.30 * d, 0.0, 0.0, 0.0)
 			for sg: float in [1.0, -1.0]:
-				_to(p, sg, maxf(d, 0.01), f._on_knee("l" if leg > 0.0 else "r", Vector3(sg * 0.012 * H, 0.055 * H, float(f._spec.leg_r) * 1.15)), Vector3(-sg * 0.6, -0.35, 0.65), Vector3(-sg * 0.1, -0.85, -0.45), Vector3(sg, 0.1, -0.4), "palm", "drape")
+				_to(p, sg, maxf(d, 0.01), f._on_knee("l" if leg > 0.0 else "r", Vector3(sg * 0.012 * H, 0.105 * H, float(f._spec.leg_r) * 1.20)), Vector3(-sg * 0.6, -0.35, 0.65), Vector3(-sg * 0.1, -0.85, -0.45), Vector3(sg, 0.1, -0.4), "palm", "drape")
 			p.brow_knit = 0.2 * d
 		"wipe":
 			# 抬胳膊拿袖子抹一把汗，叉着腰看前头
@@ -977,7 +978,7 @@ func _dribble(p: Dictionary, t: float, dir: int) -> void:
 	f._plant(p, [[near, Vector3(near * hh * wide * 0.8, 0, -0.045 * H), 0.0, 0.22], [-near, Vector3(-near * hh * wide * 0.8, 0, 0.055 * H), 0.0, 0.22]], 0.99, crouch * float(s.thigh + s.shin))
 	f._bend(p, (0.20 + 0.14 * low) * (1.0 - 0.6 * held), near * 0.12 * (1.0 - held), 0.0, -0.3)
 	# 球从手底下出去、落地、再回到手里：手按着它走 0 到 .16 和 .84 到 1，中间归重力
-	var top := lerpf(float(f._hip_y) + 0.020 * H, float(f._hip_y) * 0.62, low)
+	var top := lerpf(float(f._hip_y) + 0.020 * H, float(f._hip_y) * (0.74 if skirt else 0.62), low)
 	var y: float
 	if c < 0.16:
 		y = top - 0.055 * H * pow(c / 0.16, 2.0)

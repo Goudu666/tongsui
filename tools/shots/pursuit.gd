@@ -36,6 +36,13 @@ const SHOTS := [
 	["solve", "compound", 1500, 1000, "young", "autumn", 200, "study", "", "st_field"],
 	["lab", "library", 1500, 900, "young", "autumn", 200, "study", "", "st_project"],
 	["mural", "compound", 1500, 1000, "young", "autumn", 200, "study", "", "pt_wall"],
+	["cook", "building", 800, 1100, "middle", "winter", 60, "cook", "cook"],
+	["stall", "street", 600, 420, "middle", "spring", 60, "cook", "cook"],
+	["nook", "nook", 1540, 1100, "young", "autumn", 90, "cook", "cook"],
+	["noodle", "newhome", 510, 1080, "young", "winter", 170, "learn_cook", "learn_cook", "ck_noodle"],
+	["stew", "nook", 1540, 1140, "old", "winter", 150, "learn_cook", "", "ck_soup"],
+	["bloom", "compound", 1500, 600, "young", "spring", 190, "flowers", "flowers", "gr_water"],
+	["prune", "villa", 1500, 960, "teen", "summer", 190, "flowers", "", "gr_prune"],
 	["old", "park", 2750, 480, "old", "spring", 170, "run_dawn", "sketch"],
 ]
 var opt := {"out": "/tmp/pu", "only": "", "at": "3,6,9", "wide": "960", "skill": "", "push": "0"}

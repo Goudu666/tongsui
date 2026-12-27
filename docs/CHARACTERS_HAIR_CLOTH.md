@@ -446,6 +446,6 @@ xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/sho
 python3 tools/art/figures/swim.py qing_teen mei_teen qing_childhood mei_childhood --base 底模目录 --out 输出目录
 ```
 
-输出目录里要先有 `qing_young_swim_wear.glb` 和 `_cloth.png`。泳衣不挂包（`figure3d.gd` 里 season 是 `swim` 就不背），十身连贴图一共 6.8 MB，用到才读。
+输出目录里要先有 `qing_young_swim_wear.glb` 和 `_cloth.png`。泳衣不挂包（`figure3d.gd` 里 season 是 `swim` 就不背），十身连贴图一共 6.5 MB，用到才读。四个小的和青年小满共用一张布的图：`wear.json` 里那一身写 `"cloth": "qing_young_swim"`，不另存。
 
 **马尾梢**：`tuft(neat=True)` 贴图只用到一成六（以前三成六），小束少岔开，长短更齐；两鬓那束也收了。同一刻同一个角度拍的近景，毛边：斜侧 40.3 → 33.4，背后 43.7 → 41.6，另一边 36.0 → 36.3（没变）。§9 里的 65.8 是另一刻拍的，头发正好甩开，不能和这个比。头型没动。

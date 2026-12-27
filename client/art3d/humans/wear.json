@@ -2246,7 +2246,8 @@
    "sole": "#232B49",
    "socks": "#232B49"
   },
-  "weave": {}
+  "weave": {},
+  "cloth": "qing_young_swim"
  },
  "mei_young_swim": {
   "pal": {
@@ -2285,7 +2286,8 @@
    "sole": "#28304E",
    "socks": "#28304E"
   },
-  "weave": {}
+  "weave": {},
+  "cloth": "qing_young_swim"
  },
  "mei_old_swim": {
   "pal": {
@@ -2311,7 +2313,8 @@
    "sole": "#2F3A5C",
    "socks": "#2F3A5C"
   },
-  "weave": {}
+  "weave": {},
+  "cloth": "qing_young_swim"
  },
  "qing_childhood_swim": {
   "pal": {
@@ -2324,6 +2327,7 @@
    "sole": "#2C3654",
    "socks": "#2C3654"
   },
-  "weave": {}
+  "weave": {},
+  "cloth": "qing_young_swim"
  }
 }

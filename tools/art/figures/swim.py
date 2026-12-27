@@ -88,7 +88,6 @@ def main():
     import argparse
     import json
     import os
-    import shutil
 
     import dress
     import glb
@@ -118,9 +117,8 @@ def main():
         hid, bare = dress.shown(s, game["skin"], game["head"], np.nonzero(over[s["t"]].all(1))[0])
         glb.write(os.path.join(o.out, who + "_wear.glb"), B, [("cloth", m)] + ([("bare", bare)] if bare else []), {})
         json.dump(dress.spots(game["skin"], hid), open(os.path.join(o.out, who + "_hide.json"), "w"), separators=(",", ":"))
-        shutil.copy(os.path.join(o.out, o.donor + "_swim_cloth.png"), os.path.join(o.out, who + "_cloth.png"))
         x = looks.LOOKS[who]
-        dress.install(who, own, o.out, o.game, dict(pal=x["pal"], weave=x["weave"]), x["tex"])
+        dress.install(who, own, o.out, o.game, dict(pal=x["pal"], weave=x["weave"], cloth=o.donor + "_swim"), x["tex"])
         print("%s 盖住 %d 面皮，补上 %d 面" % (who, len(hid), len(bare["t"]) if bare else 0))
 
 

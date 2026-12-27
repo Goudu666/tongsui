@@ -428,7 +428,7 @@ static func _wear_of(home: String, id: String, from_res: bool, joints: Dictionar
 				out.hair = {"mesh": _mesh_of(mi, "hair", model), "tones": look.hair, "cards": _picture(home.path_join("hair_cards"), from_res)}
 			"cloth":
 				out.cloth = {"mesh": _mesh_of(mi, "cloth", model), "skirt": _skirt(mi), "skin": _skin_by_name(mi.skin, sk, joints), "pal": look.pal, "weave": look.weave, "under": look.get("under", []),
-					"baked": _picture(home.path_join(id + "_cloth"), from_res)}
+					"baked": _picture(home.path_join(str(look.get("cloth", id)) + "_cloth"), from_res)}      # wear.json 写了 cloth 的，布的图和那一身共用
 			"bare":
 				out.bare = [_mesh_of(mi, "bare", model), _skin_by_name(mi.skin, sk, joints)]
 	scene.free()

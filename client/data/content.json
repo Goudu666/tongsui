@@ -1,5 +1,5 @@
 {
- "version": "ab5b0bc5b2f2",
+ "version": "0bb7eac3dc13",
  "drama": {
   "recall": {
    "letter": {
@@ -9462,6 +9462,10 @@
    "when": null,
    "hint": null,
    "requires": {
+    "notFlags": [
+     "grad",
+     "phd"
+    ],
     "minAge": 22,
     "maxAge": 29,
     "flags": [
@@ -10057,7 +10061,9 @@
      "left_city",
      "no_job",
      "rx_quota_took",
-     "rx_quota_back"
+     "rx_quota_back",
+     "grad",
+     "phd"
     ]
    },
    "title": "一个名额",
@@ -10946,7 +10952,9 @@
      "born_villa"
     ],
     "notFlags": [
-     "no_job"
+     "no_job",
+     "grad",
+     "phd"
     ]
    },
    "title": "头一份工钱",
@@ -12493,7 +12501,10 @@
      "own_shop",
      "own_stall",
      "no_job",
-     "laid_off"
+     "laid_off",
+     "grad",
+     "phd",
+     "job_lab"
     ]
    },
    "title": "站住脚",
@@ -13041,6 +13052,8 @@
        "job_labor",
        "job_succeed",
        "job_odd",
+       "job_univ",
+       "job_lab",
        "rank1",
        "rank2"
       ]
@@ -13103,6 +13116,8 @@
        "job_labor",
        "job_succeed",
        "job_odd",
+       "job_univ",
+       "job_lab",
        "rank1",
        "rank2"
       ]
@@ -13168,6 +13183,8 @@
        "job_labor",
        "job_succeed",
        "job_odd",
+       "job_univ",
+       "job_lab",
        "rank1",
        "rank2"
       ]
@@ -13741,6 +13758,111 @@
      ]
     },
     {
+     "id": "ac_univ",
+     "text": "评上副教授",
+     "score": {
+      "mind": 0.8,
+      "charm": 0.2
+     },
+     "min": 8.9,
+     "requires": {
+      "flags": [
+       "job_univ"
+      ],
+      "notFlags": [
+       "own_shop",
+       "own_stall",
+       "no_job",
+       "laid_off",
+       "rank2"
+      ]
+     },
+     "lock": "不是你这一行",
+     "hide": true,
+     "joins": "top_desk",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {
+       "close": -3
+      },
+      "flags": [
+       "rank2"
+      ]
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "pu_study_9"
+       ],
+       "d": -0.2
+      },
+      {
+       "flags": [
+        "pu_study_10"
+       ],
+       "d": -0.2
+      }
+     ]
+    },
+    {
+     "id": "ac_lab",
+     "text": "评上副研究员",
+     "score": {
+      "mind": 1
+     },
+     "min": 9.6,
+     "requires": {
+      "flags": [
+       "job_lab"
+      ],
+      "notFlags": [
+       "own_shop",
+       "own_stall",
+       "no_job",
+       "laid_off",
+       "rank2"
+      ]
+     },
+     "lock": "不是你这一行",
+     "hide": true,
+     "joins": "top_desk",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {
+       "close": -3
+      },
+      "flags": [
+       "rank2"
+      ]
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "pu_study_9"
+       ],
+       "d": -0.1
+      },
+      {
+       "flags": [
+        "pu_study_10"
+       ],
+       "d": -0.1
+      }
+     ]
+    },
+    {
      "id": "study",
      "text": "进修两年，评了上去",
      "score": {
@@ -13798,7 +13920,9 @@
        "own_shop",
        "own_stall",
        "no_job",
-       "laid_off"
+       "laid_off",
+       "job_univ",
+       "job_lab"
       ]
      },
      "lock": "这一步你用不着",
@@ -18368,7 +18492,9 @@
      "own_shop",
      "own_stall",
      "no_job",
-     "laid_off"
+     "laid_off",
+     "grad",
+     "phd"
     ]
    },
    "title": "玻璃板底下",
@@ -19767,7 +19893,9 @@
      "p_estranged",
      "p_married",
      "rx_bd_quota",
-     "rx_bd_went"
+     "rx_bd_went",
+     "grad",
+     "phd"
     ],
     "gap": [
      2,
@@ -19870,7 +19998,9 @@
     "maxAge": 29,
     "notFlags": [
      "left_city",
-     "p_estranged"
+     "p_estranged",
+     "grad",
+     "phd"
     ],
     "ta": {
      "flags": [
@@ -25867,7 +25997,9 @@
      "own_stall",
      "laid_off",
      "no_job",
-     "quit_job"
+     "quit_job",
+     "grad",
+     "phd"
     ]
    },
    "title": "停薪留职",
@@ -37493,7 +37625,9 @@
      "job_pull",
      "job_teach",
      "rx_fa_truck",
-     "rx_fa_north"
+     "rx_fa_north",
+     "grad",
+     "phd"
     ]
    },
    "title": "三年的合同",
@@ -45218,7 +45352,9 @@
      "quit_job",
      "left_city",
      "laid_off",
-     "no_job"
+     "no_job",
+     "grad",
+     "phd"
     ]
    },
    "title": "一块鱼",
@@ -45249,6 +45385,8 @@
        "job_labor",
        "job_succeed",
        "job_odd",
+       "job_univ",
+       "job_lab",
        "rank1",
        "rank2"
       ]
@@ -45394,7 +45532,9 @@
      "quit_job",
      "left_city",
      "laid_off",
-     "no_job"
+     "no_job",
+     "grad",
+     "phd"
     ]
    },
    "title": "厂办",
@@ -45425,6 +45565,8 @@
        "job_labor",
        "job_succeed",
        "job_odd",
+       "job_univ",
+       "job_lab",
        "rank1",
        "rank2"
       ]
@@ -45570,7 +45712,9 @@
      "quit_job",
      "left_city",
      "laid_off",
-     "no_job"
+     "no_job",
+     "grad",
+     "phd"
     ]
    },
    "title": "画册",
@@ -45601,6 +45745,8 @@
        "job_labor",
        "job_succeed",
        "job_odd",
+       "job_univ",
+       "job_lab",
        "rank1",
        "rank2"
       ]
@@ -45747,7 +45893,9 @@
      "quit_job",
      "left_city",
      "laid_off",
-     "no_job"
+     "no_job",
+     "grad",
+     "phd"
     ]
    },
    "title": "盖着的琴",
@@ -45778,6 +45926,8 @@
        "job_labor",
        "job_succeed",
        "job_odd",
+       "job_univ",
+       "job_lab",
        "rank1",
        "rank2"
       ]
@@ -51185,7 +51335,9 @@
      "own_shop",
      "own_stall",
      "p_estranged",
-     "p_married"
+     "p_married",
+     "grad",
+     "phd"
     ],
     "minClose": 25,
     "ta": {
@@ -70777,7 +70929,9 @@
     "notFlags": [
      "fam_cut",
      "own_shop",
-     "left_city"
+     "left_city",
+     "grad",
+     "phd"
     ]
    },
    "title": "本钱",
@@ -70859,7 +71013,9 @@
      "fam_rich",
      "fam_poor",
      "own_shop",
-     "left_city"
+     "left_city",
+     "grad",
+     "phd"
     ]
    },
    "title": "柜底的存折",
@@ -77919,7 +78075,9 @@
      4
     ],
     "notFlags": [
-     "no_job"
+     "no_job",
+     "grad",
+     "phd"
     ]
    },
    "title": "头一份工钱",
@@ -78314,7 +78472,9 @@
     ],
     "notFlags": [
      "left_city",
-     "no_job"
+     "no_job",
+     "grad",
+     "phd"
     ]
    },
    "title": "同一栋楼",
@@ -81897,7 +82057,9 @@
      "own_stall",
      "laid_off",
      "no_job",
-     "left_city"
+     "left_city",
+     "job_univ",
+     "job_lab"
     ]
    },
    "title": "名单上",
@@ -83298,6 +83460,12 @@
         "sk_run"
        ],
        "d": -0.2
+      },
+      {
+       "flags": [
+        "pu_study_7"
+       ],
+       "d": -0.1
       }
      ]
     },
@@ -83604,7 +83772,8 @@
        "distance": 2
       },
       "flags": [
-       "uni_away"
+       "uni_away",
+       "uni"
       ],
       "flagsIf": [
        {
@@ -83638,6 +83807,18 @@
         "sk_english"
        ],
        "d": -0.2
+      },
+      {
+       "flags": [
+        "pu_study_7"
+       ],
+       "d": -0.1
+      },
+      {
+       "flags": [
+        "pu_study_8"
+       ],
+       "d": -0.1
       }
      ]
     },
@@ -83671,7 +83852,8 @@
        "distance": 3
       },
       "flags": [
-       "uni_abroad"
+       "uni_abroad",
+       "uni"
       ]
      },
      "flagLocks": [
@@ -83693,7 +83875,8 @@
       "other": {},
       "bond": {},
       "flags": [
-       "uni_near"
+       "uni_near",
+       "uni"
       ],
       "flagsIf": [
        {
@@ -84002,7 +84185,8 @@
        "distance": 2
       },
       "flags": [
-       "uni_away"
+       "uni_away",
+       "uni"
       ],
       "flagsIf": [
        {
@@ -84036,6 +84220,18 @@
         "sk_english"
        ],
        "d": -0.2
+      },
+      {
+       "flags": [
+        "pu_study_7"
+       ],
+       "d": -0.1
+      },
+      {
+       "flags": [
+        "pu_study_8"
+       ],
+       "d": -0.1
       }
      ]
     },
@@ -84069,7 +84265,8 @@
        "distance": 3
       },
       "flags": [
-       "uni_abroad"
+       "uni_abroad",
+       "uni"
       ]
      },
      "flagLocks": [
@@ -84091,7 +84288,8 @@
       "other": {},
       "bond": {},
       "flags": [
-       "uni_near"
+       "uni_near",
+       "uni"
       ],
       "flagsIf": [
        {
@@ -84489,6 +84687,55 @@
      }
     },
     {
+     "id": "grad",
+     "text": "接着念，考研究生",
+     "score": {
+      "mind": 1
+     },
+     "min": 9.2,
+     "requires": {
+      "flags": [
+       "uni",
+       "pu_study_5"
+      ]
+     },
+     "lock": "没念过大学",
+     "lockBy": {
+      "uni": "学习要到五级"
+     },
+     "hide": true,
+     "tags": [
+      "patient",
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4
+      },
+      "other": {},
+      "bond": {
+       "close": -3
+      },
+      "flags": [
+       "grad"
+      ]
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "pu_study_7"
+       ],
+       "d": -0.1
+      },
+      {
+       "flags": [
+        "pu_study_8"
+       ],
+       "d": -0.1
+      }
+     ]
+    },
+    {
      "id": "teach",
      "text": "回小学教书",
      "score": {
@@ -84750,6 +84997,15 @@
      "memory": "同一趟早班车",
      "bond": {
       "sync": 2,
+      "close": 2
+     },
+     "flags": []
+    },
+    "grad": {
+     "text": "录取的红纸贴在校门口，两个名字隔着一行。你们把纸从头看到尾，又从尾看到头。",
+     "memory": "隔着一行的名字",
+     "bond": {
+      "sync": 3,
       "close": 2
      },
      "flags": []
@@ -85523,6 +85779,101 @@
       {
        "flags": [
         "sk_ledger"
+       ],
+       "d": -0.2
+      }
+     ]
+    },
+    {
+     "id": "prof",
+     "text": "评教授",
+     "score": {
+      "mind": 0.8,
+      "charm": 0.2
+     },
+     "min": 9,
+     "requires": {
+      "flags": [
+       "job_univ",
+       "rank2"
+      ],
+      "notFlags": [
+       "own_shop",
+       "own_stall",
+       "no_job",
+       "laid_off"
+      ]
+     },
+     "lock": "不是你这一行",
+     "hide": true,
+     "joins": "post",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mood": 8
+      },
+      "other": {},
+      "bond": {
+       "close": -3
+      },
+      "flags": [
+       "mid_post",
+       "prof"
+      ]
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "pu_study_10"
+       ],
+       "d": -0.3
+      }
+     ]
+    },
+    {
+     "id": "prof_lab",
+     "text": "评研究员",
+     "score": {
+      "mind": 1
+     },
+     "min": 9.7,
+     "requires": {
+      "flags": [
+       "job_lab",
+       "rank2"
+      ],
+      "notFlags": [
+       "own_shop",
+       "own_stall",
+       "no_job",
+       "laid_off"
+      ]
+     },
+     "lock": "不是你这一行",
+     "hide": true,
+     "joins": "post",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mood": 8
+      },
+      "other": {},
+      "bond": {
+       "close": -3
+      },
+      "flags": [
+       "mid_post",
+       "prof"
+      ]
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "pu_study_10"
        ],
        "d": -0.2
       }
@@ -90276,7 +90627,9 @@
      "own_shop",
      "own_stall",
      "no_job",
-     "laid_off"
+     "laid_off",
+     "grad",
+     "phd"
     ]
    },
    "title": "一兜螃蟹",
@@ -90386,7 +90739,9 @@
      "own_shop",
      "own_stall",
      "no_job",
-     "laid_off"
+     "laid_off",
+     "grad",
+     "phd"
     ]
    },
    "title": "论筐卖",
@@ -103204,7 +103559,9 @@
      "own_shop",
      "own_stall",
      "no_job",
-     "laid_off"
+     "laid_off",
+     "grad",
+     "phd"
     ]
    },
    "title": "一柜子旧账",
@@ -103294,7 +103651,9 @@
      "laid_off",
      "uni_away",
      "uni_near",
-     "uni_abroad"
+     "uni_abroad",
+     "job_univ",
+     "job_lab"
     ]
    },
    "title": "进修半年",
@@ -105951,6 +106310,2887 @@
     },
     "flags": []
    },
+   "catches": []
+  },
+  {
+   "id": "sd_red",
+   "kind": "solo",
+   "stage": "childhood",
+   "seasons": [],
+   "weight": 1,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 8,
+    "maxAge": 11,
+    "flags": [
+     "pu_study_3"
+    ]
+   },
+   "title": "榜底下",
+   "text": "期末的红榜贴出来了，头一行是你的名字。第二行叫沈舟，正站在榜底下，看了很久。",
+   "options": [
+    {
+     "id": "stand",
+     "text": "也站过去，一块儿看",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.4,
+       "mood": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "沈舟忽然问：「末一道你怎么算的？」你蹲下，拿石子写在地上。"
+    },
+    {
+     "id": "run",
+     "text": "一路跑回家告诉大人",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mood": 8
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "你妈正炒菜，听完把火关小了。那天晚上多了一盘炒鸡蛋。"
+    },
+    {
+     "id": "more",
+     "text": "掉头回教室，再做一页",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.5,
+       "mood": -2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "教室里还有一个人没走。沈舟抬头看见你，又低下头去写。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "study.1",
+   "catches": []
+  },
+  {
+   "id": "sd_glasses",
+   "kind": "solo",
+   "stage": "teen",
+   "seasons": [],
+   "weight": 1,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 12,
+    "maxAge": 16,
+    "flags": [
+     "pu_study_4"
+    ]
+   },
+   "title": "最底下那行",
+   "text": "黑板上的字糊成了一片。配眼镜的师傅让你念最底下那行，你念得很响，念的是上头那行。",
+   "options": [
+    {
+     "id": "black",
+     "text": "挑最便宜的那副黑框",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.4,
+       "charm": -0.2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "戴上出了门，头一回看清对面楼顶晾着几件衣裳。"
+    },
+    {
+     "id": "thin",
+     "text": "挑那副细边的",
+     "cost": 6,
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.3,
+       "charm": 0.3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "同桌盯着你看了半节课，说像变了个人。"
+    },
+    {
+     "id": "front",
+     "text": "先不配，搬到头一排坐",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": -2,
+       "mind": 0.2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "粉笔灰落了一袖子。老师说话带的唾沫星子，也归你。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "glasses.1",
+   "catches": []
+  },
+  {
+   "id": "sd_downstairs",
+   "kind": "solo",
+   "stage": "teen",
+   "seasons": [],
+   "weight": 1,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "near": true,
+    "minAge": 13,
+    "maxAge": 17,
+    "flags": [
+     "pu_study_4",
+     "p_known"
+    ],
+    "notFlags": [
+     "p_estranged"
+    ]
+   },
+   "title": "两短一长",
+   "text": "卷子还剩两张。楼下有人按车铃，两短一长，是 TA。今晚河边放露天电影，就这一场。",
+   "options": [
+    {
+     "id": "go",
+     "text": "合上卷子，跑下楼",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 9,
+       "mind": -0.2
+      },
+      "other": {},
+      "bond": {
+       "close": 3
+      },
+      "flags": []
+     },
+     "after": "银幕叫风吹得鼓起来，人脸都是歪的。两张卷子早上补的。"
+    },
+    {
+     "id": "wait",
+     "text": "推开窗喊：等我一刻钟",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.2,
+       "mood": 3
+      },
+      "other": {},
+      "bond": {
+       "close": 1
+      },
+      "flags": []
+     },
+     "after": "楼下的车铃隔一会儿响一下，替你数着。电影没了头十分钟。"
+    },
+    {
+     "id": "shut",
+     "text": "把窗户关上，接着写",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.6,
+       "mood": -5
+      },
+      "other": {},
+      "bond": {
+       "close": -2
+      },
+      "flags": []
+     },
+     "after": "车铃又响了一回，走远了。末一道大题，你做对了。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "study.2",
+   "catches": []
+  },
+  {
+   "id": "sd_notes",
+   "kind": "solo",
+   "stage": "teen",
+   "seasons": [],
+   "weight": 1,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 14,
+    "maxAge": 17,
+    "flags": [
+     "pu_study_5"
+    ]
+   },
+   "title": "三处红字",
+   "text": "沈舟借走你的笔记，隔天还了回来。里头多了三处红字，改的都是你的错。",
+   "options": [
+    {
+     "id": "trade",
+     "text": "把沈舟的也借来，找一处",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.6
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "sd_shen"
+      ]
+     },
+     "after": "翻到半夜，找着一处。第二天还本子，沈舟看了一眼，脸红了。"
+    },
+    {
+     "id": "sit",
+     "text": "往旁边挪了挪，让出半张桌",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.5,
+       "mood": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "sd_shen"
+      ]
+     },
+     "after": "半张桌子坐到毕业。橡皮是合买的，一人一半。"
+    },
+    {
+     "id": "copy",
+     "text": "重抄一本，红字也抄上",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.5,
+       "energy": -6
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "sd_shen"
+      ]
+     },
+     "after": "新本子上，红字比黑字还好认。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "shen.1",
+   "catches": []
+  },
+  {
+   "id": "sd_one",
+   "kind": "solo",
+   "stage": "teen",
+   "seasons": [],
+   "weight": 1,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 16,
+    "maxAge": 17,
+    "flags": [
+     "pu_study_6"
+    ]
+   },
+   "title": "凌晨一点",
+   "text": "整栋楼就剩你这一盏灯。字在纸上爬。你妈端着一碗面站在门口，站了一会儿，没敲门。",
+   "options": [
+    {
+     "id": "sleep",
+     "text": "把面吃了，关灯睡觉",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 7,
+       "energy": 8
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "你妈把灯绳拉灭，端着空碗，摸着黑走的。"
+    },
+    {
+     "id": "again",
+     "text": "把面吃了，再写一张",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.6,
+       "energy": -22,
+       "mood": -6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "天亮的时候，脸上印着半道算术题。"
+    },
+    {
+     "id": "ask",
+     "text": "问你妈：考不上怎么办",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4,
+       "charm": 0.3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "你妈想了想，说：「考不上，就回家吃饭。」"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "midnight.1",
+   "catches": []
+  },
+  {
+   "id": "sd_bell",
+   "kind": "solo",
+   "stage": "teen",
+   "seasons": [],
+   "weight": 1,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 13,
+    "maxAge": 16,
+    "notFlags": [
+     "pu_study_3"
+    ]
+   },
+   "title": "哑了的电铃",
+   "text": "名次出来，你挪到了最后一排。这天电铃哑了，你仰头看了两节课，看出来断的是哪根线。",
+   "options": [
+    {
+     "id": "fix",
+     "text": "踩上桌子，把线接上",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "body": 0.4,
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "st_hands"
+      ],
+      "learn": {
+       "grade": 1
+      }
+     },
+     "after": "铃响了，全校都往外跑。那天下课早了八分钟。"
+    },
+    {
+     "id": "tell",
+     "text": "下了课去告诉校工",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.4,
+       "mood": 2
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "st_hands"
+      ]
+     },
+     "after": "校工踩着梯子，你在底下扶着，递了一下午钳子。"
+    },
+    {
+     "id": "book",
+     "text": "不看了，把书翻开",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.5,
+       "mood": -3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "翻开是第三课。老师讲到第十一课了。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "hands.1",
+   "catches": []
+  },
+  {
+   "id": "sd_window",
+   "kind": "solo",
+   "stage": "teen",
+   "seasons": [],
+   "weight": 1,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "near": true,
+    "minAge": 14,
+    "maxAge": 17,
+    "flags": [
+     "p_known"
+    ],
+    "notFlags": [
+     "p_estranged"
+    ],
+    "ta": {
+     "flags": [
+      "pu_study_5"
+     ]
+    }
+   },
+   "title": "没灭的灯",
+   "text": "夜里起来喝水，TA 那扇窗还亮着。TA 趴在桌上，一动不动，笔还攥在手里。",
+   "options": [
+    {
+     "id": "stone",
+     "text": "往窗上扔一颗小石子",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4
+      },
+      "other": {},
+      "bond": {
+       "close": 2
+      },
+      "flags": []
+     },
+     "after": "TA 猛地坐直了，往窗外看了半天，冲你比了个拳头。"
+    },
+    {
+     "id": "milk",
+     "text": "焐一袋热奶，挂在 TA 门上",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "energy": -5
+      },
+      "other": {},
+      "bond": {
+       "close": 3
+      },
+      "flags": []
+     },
+     "after": "第二天，空袋子洗干净了，挂在你家门上。"
+    },
+    {
+     "id": "light",
+     "text": "也点上灯，陪着坐一会儿",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.3,
+       "energy": -8
+      },
+      "other": {},
+      "bond": {
+       "close": 2
+      },
+      "flags": []
+     },
+     "after": "两扇窗亮到一点。那边先灭的。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "lamp_ta.1",
+   "catches": []
+  },
+  {
+   "id": "sd_major",
+   "kind": "solo",
+   "stage": "young",
+   "seasons": [],
+   "weight": 1,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 19,
+    "maxAge": 20,
+    "flags": [
+     "uni"
+    ]
+   },
+   "title": "五间屋子",
+   "text": "分专业的表明天交。走廊里五间屋子都亮着灯，你从头走到尾，又走了回来。",
+   "options": [
+    {
+     "id": "math",
+     "text": "数学：一块写满的黑板",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.5
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "maj_math"
+      ]
+     },
+     "after": "头一堂课，先生写了一黑板，回头说：这些都不用记。"
+    },
+    {
+     "id": "star",
+     "text": "天文：楼顶的望远镜",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.4,
+       "mood": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "maj_star"
+      ]
+     },
+     "after": "望远镜看着的那一块天，你认出了小时候楼顶上那三颗。"
+    },
+    {
+     "id": "bridge",
+     "text": "造桥：一桌子小木桥",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.3,
+       "body": 0.2
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "maj_bridge"
+      ]
+     },
+     "after": "头一座木桥，放到第四块砖塌了。你捡起来看断在哪儿。"
+    },
+    {
+     "id": "med",
+     "text": "学医：一排白大褂",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.3,
+       "charm": 0.2
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "maj_med"
+      ]
+     },
+     "after": "白大褂袖子长一截，你挽了两道。"
+    },
+    {
+     "id": "word",
+     "text": "古文字：一箱竹简",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.5
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "maj_word"
+      ]
+     },
+     "after": "头一片拓片上，八个字，先生说认得五个就算好的。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "field.1",
+   "catches": []
+  },
+  {
+   "id": "sd_dinner",
+   "kind": "solo",
+   "stage": "young",
+   "seasons": [],
+   "weight": 1,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 23,
+    "maxAge": 24,
+    "flags": [
+     "grad"
+    ]
+   },
+   "title": "轮到你说",
+   "text": "同学聚会，一人一句，说年底发了多少。快轮到你了。你那点津贴，刚够吃饭。",
+   "options": [
+    {
+     "id": "joke",
+     "text": "说：我那儿管饱",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.5,
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "一桌人都笑了。散场，有人往你包里塞了两个馒头。"
+    },
+    {
+     "id": "tea",
+     "text": "站起来，给大伙倒茶",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.3,
+       "mood": -2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "茶倒了一圈，话头转到了别处。"
+    },
+    {
+     "id": "book",
+     "text": "说起正在做的那道题",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.5,
+       "mood": -4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "说到一半，桌上静了。只有一个人问：后来呢？"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "grad.1",
+   "catches": []
+  },
+  {
+   "id": "sd_letter",
+   "kind": "solo",
+   "stage": "young",
+   "seasons": [],
+   "weight": 1,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 24,
+    "maxAge": 28,
+    "flags": [
+     "phd",
+     "p_known"
+    ],
+    "notFlags": [
+     "p_estranged"
+    ]
+   },
+   "title": "今天寄出去",
+   "text": "审稿的信到了，今天就得改完寄走。今天也是 TA 生日，位子上礼拜就订好了。",
+   "options": [
+    {
+     "id": "go",
+     "text": "去吃饭，信明天再说",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6,
+       "mind": -0.2
+      },
+      "other": {},
+      "bond": {
+       "close": 4
+      },
+      "flags": []
+     },
+     "after": "蛋糕切开，TA 把写着字的那块给了你。信晚寄了一天，也收了。"
+    },
+    {
+     "id": "late",
+     "text": "改完再去，晚到两个钟头",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.3,
+       "energy": -10
+      },
+      "other": {},
+      "bond": {
+       "close": -1
+      },
+      "flags": []
+     },
+     "after": "菜热过两回。TA 说不饿，把你那份又添了一勺。"
+    },
+    {
+     "id": "call",
+     "text": "打电话，说去不了了",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.5,
+       "mood": -7
+      },
+      "other": {},
+      "bond": {
+       "close": -4
+      },
+      "flags": []
+     },
+     "after": "那头说没事。你听见有人在数碗筷，数少了一副。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "birthday.1",
+   "catches": []
+  },
+  {
+   "id": "sd_third",
+   "kind": "solo",
+   "stage": "young",
+   "seasons": [],
+   "weight": 1,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 26,
+    "maxAge": 28,
+    "flags": [
+     "phd"
+    ]
+   },
+   "title": "第三年",
+   "text": "机器又坏了，三个月的数全作废。导师递过来一杯水，说也有人念到这儿就不念了，不丢人。",
+   "options": [
+    {
+     "id": "again",
+     "text": "把机器拆开，从头再来",
+     "tags": [
+      "patient",
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.5,
+       "mood": -6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "坏的是一颗小螺丝。你把它搁在火柴盒里，留着。"
+    },
+    {
+     "id": "ta",
+     "text": "骑车去找 TA，坐了一晚上",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 9,
+       "mind": -0.1
+      },
+      "other": {},
+      "bond": {
+       "close": 3
+      },
+      "flags": []
+     },
+     "after": "TA 一句没劝，煮了两回挂面。天亮你骑车回了学校。"
+    },
+    {
+     "id": "quit",
+     "text": "不念了，去中学教书",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "job_teach",
+       "rank1",
+       "sd_quit"
+      ],
+      "drop": [
+       "phd"
+      ]
+     },
+     "after": "收拾东西那天，机器自己又转起来了。你听了一会儿，关了灯。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "grad.2",
+   "catches": []
+  },
+  {
+   "id": "sd_shop",
+   "kind": "solo",
+   "stage": "young",
+   "seasons": [],
+   "weight": 1,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 23,
+    "maxAge": 29,
+    "flags": [
+     "sd_shen"
+    ],
+    "notFlags": [
+     "left_city"
+    ]
+   },
+   "title": "沈舟的书店",
+   "text": "沈舟开了间书店，就在桥头。见了你，头一句是：「高三那道题，我后来做出来了。」",
+   "options": [
+    {
+     "id": "show",
+     "text": "说：写给我看看",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.5,
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "sd_shen_shop"
+      ]
+     },
+     "after": "三行。你当年写了两页半。"
+    },
+    {
+     "id": "buy",
+     "text": "挑了两本书，没还价",
+     "cost": 2,
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.3,
+       "mood": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "sd_shen_shop"
+      ]
+     },
+     "after": "沈舟把书包好，又往里塞了支红笔。"
+    },
+    {
+     "id": "bus",
+     "text": "说改天来，赶车去了",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": -3
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "sd_shen_shop"
+      ]
+     },
+     "after": "车上往回看，沈舟还在门口，正把一摞书搬出来晒。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "shen.2",
+   "catches": []
+  },
+  {
+   "id": "sd_lunchbox",
+   "kind": "solo",
+   "stage": "young",
+   "seasons": [],
+   "weight": 1,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "near": true,
+    "minAge": 26,
+    "maxAge": 29,
+    "flags": [
+     "p_known"
+    ],
+    "notFlags": [
+     "p_estranged",
+     "left_city"
+    ],
+    "ta": {
+     "flags": [
+      "phd"
+     ]
+    }
+   },
+   "title": "十一点的楼",
+   "text": "TA 说忙完这阵子就好。夜里十一点，实验楼还亮着一层，你手里的饭盒快凉了。",
+   "options": [
+    {
+     "id": "up",
+     "text": "上楼，看着 TA 吃完",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "energy": -8,
+       "mood": 3
+      },
+      "other": {},
+      "bond": {
+       "close": 4
+      },
+      "flags": [
+       "sd_fed"
+      ]
+     },
+     "after": "TA 吃得很快，吃完才问：你吃了没有？"
+    },
+    {
+     "id": "guard",
+     "text": "交给看门的，走了",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": -1
+      },
+      "other": {},
+      "bond": {
+       "close": 2
+      },
+      "flags": [
+       "sd_fed"
+      ]
+     },
+     "after": "第二天饭盒还回来，里头搁着两个橘子。"
+    },
+    {
+     "id": "eat",
+     "text": "坐在台阶上，自己吃了",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": -4
+      },
+      "other": {},
+      "bond": {
+       "close": -2
+      },
+      "flags": []
+     },
+     "after": "饭是凉的。楼上那层灯，到你走也没灭。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "supper_ta.1",
+   "catches": []
+  },
+  {
+   "id": "sd_chalk",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 1,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 30,
+    "maxAge": 36,
+    "flags": [
+     "job_univ"
+    ]
+   },
+   "title": "头一堂课",
+   "text": "台下一百二十个人。你转过身写头一个字，粉笔断了。后排有人笑出了声。",
+   "options": [
+    {
+     "id": "joke",
+     "text": "说：它比我还紧张",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.5,
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "笑声更大了。后来那年，他们管你的课叫断粉笔。"
+    },
+    {
+     "id": "half",
+     "text": "捏着半截，接着写",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.4,
+       "mood": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "写完一黑板，手里那截只剩个尖。没人再出声。"
+    },
+    {
+     "id": "call",
+     "text": "请后排那位上来写",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.3,
+       "mood": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "那孩子写了三行，全对。下了课来问你收不收学生。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "chalk.1",
+   "catches": []
+  },
+  {
+   "id": "sd_rain",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 1,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 39,
+    "maxAge": 48,
+    "flags": [
+     "scholar"
+    ]
+   },
+   "title": "六十页纸",
+   "text": "大雨天，一个孩子抱着包演算纸来敲门，鞋里全是水。六十页，头一页就错了一处。",
+   "options": [
+    {
+     "id": "read",
+     "text": "留下吃饭，一页一页看完",
+     "tags": [
+      "patient",
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "energy": -12,
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "sd_student"
+      ]
+     },
+     "after": "看到半夜。末一页比头一页好了很多，你在那儿画了个圈。"
+    },
+    {
+     "id": "ring",
+     "text": "圈出那处错，请回去再算",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "sd_student"
+      ]
+     },
+     "after": "天晴了，又来了。这回是八十页。"
+    },
+    {
+     "id": "busy",
+     "text": "收下，搁在那一摞底下",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.2,
+       "mood": -4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "过了半年翻出来，头一页让茶杯印了个圈。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "student.1",
+   "catches": []
+  },
+  {
+   "id": "sd_f_math",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 1,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 42,
+    "maxAge": 57,
+    "flags": [
+     "scholar",
+     "maj_math"
+    ]
+   },
+   "title": "那道题",
+   "text": "那道题搁了二十年。今天早上刷着牙，它自己通了。满嘴泡沫，你找不着笔。",
+   "options": [
+    {
+     "id": "mirror",
+     "text": "拿手指写在镜子上",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.4,
+       "mood": 14
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "st_field"
+      ]
+     },
+     "after": "写满一面镜子。水汽一散，全没了，好在记住了。"
+    },
+    {
+     "id": "call",
+     "text": "给 TA 打电话，从头念",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 12
+      },
+      "other": {},
+      "bond": {
+       "close": 3
+      },
+      "flags": [
+       "st_field"
+      ]
+     },
+     "after": "念了二十分钟。TA 一个字没听懂，说：再念一遍。"
+    },
+    {
+     "id": "slow",
+     "text": "漱完口，坐下慢慢写",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.6,
+       "mood": 9
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "st_field"
+      ]
+     },
+     "after": "九页纸。写到末一行，粥早凉了。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "field.2",
+   "catches": []
+  },
+  {
+   "id": "sd_f_star",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 1,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 42,
+    "maxAge": 57,
+    "flags": [
+     "scholar",
+     "maj_star"
+    ]
+   },
+   "title": "名字那一栏",
+   "text": "有一颗很暗的星，表上没有，是你头一个看见的。登记的单子还空着一栏：名字。",
+   "options": [
+    {
+     "id": "ta",
+     "text": "填上 TA 的小名",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 12
+      },
+      "other": {},
+      "bond": {
+       "close": 4
+      },
+      "flags": [
+       "st_field",
+       "sd_star_ta"
+      ]
+     },
+     "after": "寄单子的时候，柜台问是什么意思。你说，是一个人。"
+    },
+    {
+     "id": "street",
+     "text": "填上小时候那条街",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 12,
+       "charm": 0.2
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "st_field"
+      ]
+     },
+     "after": "那条街前年就拆了。现在挂在天上。"
+    },
+    {
+     "id": "number",
+     "text": "空着，用编号就行",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.5,
+       "mood": 8
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "st_field"
+      ]
+     },
+     "after": "一串七个数。你记得比自家电话还牢。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "field.2",
+   "catches": []
+  },
+  {
+   "id": "sd_f_bridge",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 1,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 42,
+    "maxAge": 57,
+    "flags": [
+     "scholar",
+     "maj_bridge"
+    ]
+   },
+   "title": "头一辆车",
+   "text": "你画的那座桥，今天通车。头一辆开上去的，是一辆驮着白菜的三轮。",
+   "options": [
+    {
+     "id": "walk",
+     "text": "拉上 TA，走一个来回",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 12
+      },
+      "other": {},
+      "bond": {
+       "close": 4
+      },
+      "flags": [
+       "st_field"
+      ]
+     },
+     "after": "走到当中，TA 跺了跺脚，说：挺结实。"
+    },
+    {
+     "id": "under",
+     "text": "站到桥底下，听车响",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.4,
+       "mood": 9
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "st_field"
+      ]
+     },
+     "after": "每过一辆，桥就低低地哼一声。你数了四十多辆。"
+    },
+    {
+     "id": "push",
+     "text": "过去帮着推了一把",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "body": 0.2,
+       "mood": 11
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "st_field"
+      ]
+     },
+     "after": "蹬三轮的谢了你，问这桥是谁修的。你说不知道。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "field.2",
+   "catches": []
+  },
+  {
+   "id": "sd_f_med",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 1,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 42,
+    "maxAge": 57,
+    "flags": [
+     "scholar",
+     "maj_med"
+    ]
+   },
+   "title": "最后一个号",
+   "text": "晚上七点，就剩最后一个号。推门进来的，是小学教你算术的老师，没认出你。",
+   "options": [
+    {
+     "id": "call",
+     "text": "站起来，叫了声老师",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.3,
+       "mood": 10
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "st_field"
+      ]
+     },
+     "after": "老师看了你半天，说：你小时候，六七老写成四十八。"
+    },
+    {
+     "id": "look",
+     "text": "先看病，看完了再说",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.4,
+       "mood": 8
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "st_field"
+      ]
+     },
+     "after": "看完病，你把当年那张满分卷子的事说了，老师笑出了声。"
+    },
+    {
+     "id": "count",
+     "text": "开药时，念了句乘法口诀",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 12
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "st_field"
+      ]
+     },
+     "after": "念到六七，老师接了一句：四十二。然后抬起了头。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "field.2",
+   "catches": []
+  },
+  {
+   "id": "sd_f_word",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 1,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 42,
+    "maxAge": 57,
+    "flags": [
+     "scholar",
+     "maj_word"
+    ]
+   },
+   "title": "两个方框",
+   "text": "竹简上有个没人认得的字：两个方框，挨着。看了三年，今天你认出来了，是「邻」。",
+   "options": [
+    {
+     "id": "ta",
+     "text": "抄下来，头一个拿给 TA 看",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 12
+      },
+      "other": {},
+      "bond": {
+       "close": 4
+      },
+      "flags": [
+       "st_field"
+      ]
+     },
+     "after": "TA 看了一眼说：这不就是咱们两家吗。"
+    },
+    {
+     "id": "page",
+     "text": "写成一页纸，寄出去",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.5,
+       "mood": 9
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "st_field"
+      ]
+     },
+     "after": "回信只有一行：同意。底下五位先生都签了名。"
+    },
+    {
+     "id": "look",
+     "text": "关上门，又看了一晚上",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.4,
+       "mood": 9
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "st_field"
+      ]
+     },
+     "after": "天亮了。两个方框，挨着，挨了两千年。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "field.2",
+   "catches": []
+  },
+  {
+   "id": "sd_f_book",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 1,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 38,
+    "maxAge": 54,
+    "flags": [
+     "uni"
+    ],
+    "notFlags": [
+     "scholar",
+     "left_city"
+    ]
+   },
+   "title": "折着的一页",
+   "text": "箱底翻出大学的课本。有一页折着角，旁边是你自己的字：以后再想。",
+   "options": [
+    {
+     "id": "sit",
+     "text": "坐在地上，接着往下想",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.6,
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "想到天黑，想通了一半。角没抚平，又折上了。"
+    },
+    {
+     "id": "give",
+     "text": "送给楼里念书的孩子",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.3,
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "孩子来还书，那一页底下多了一行：我想出来了。"
+    },
+    {
+     "id": "back",
+     "text": "把角抚平，搁了回去",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": -2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "箱子搬上了柜顶。底下那几个字，你晚上还记得。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "field.2",
+   "catches": []
+  },
+  {
+   "id": "sd_late_form",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 1,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 30,
+    "maxAge": 42,
+    "notFlags": [
+     "uni",
+     "left_city"
+    ]
+   },
+   "title": "揣了半个月",
+   "text": "末班车上，邻座在背单词，头发都花白了。成人高考的报名表，你在兜里揣了半个月。",
+   "options": [
+    {
+     "id": "sign",
+     "text": "明天就去交表",
+     "cost": 4,
+     "tags": [
+      "adventure",
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4,
+       "energy": -6
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "sd_late_try"
+      ]
+     },
+     "after": "收表的问：给孩子报？你说：给我自己。"
+    },
+    {
+     "id": "ask",
+     "text": "问邻座：您考第几回了",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.3,
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "sd_late_try"
+      ]
+     },
+     "after": "那人伸出三个手指头，冲你笑了。你下车就去找了邮筒。"
+    },
+    {
+     "id": "keep",
+     "text": "往兜里又塞了塞",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": -4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "到站了。表在兜里，折痕都磨毛了。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "late.1",
+   "catches": []
+  },
+  {
+   "id": "sd_late_exam",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 1,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 33,
+    "maxAge": 48,
+    "flags": [
+     "sd_late_try"
+    ]
+   },
+   "title": "矮桌子",
+   "text": "考场借的是小学的教室。桌子矮，膝盖顶着桌斗。斜前头那位戴着老花镜。",
+   "options": [
+    {
+     "id": "slow",
+     "text": "从头一道，挨着往下写",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.5,
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "late_uni"
+      ]
+     }
+    },
+    {
+     "id": "known",
+     "text": "先挑会的写",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.4,
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "late_uni"
+      ]
+     }
+    },
+    {
+     "id": "leave",
+     "text": "坐了一会儿，交了白卷",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": -8
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "小学的铃响了，跟从前一个声。你站在操场上听完了。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "late.2",
+   "catches": []
+  },
+  {
+   "id": "sd_late_photo",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 1,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 39,
+    "maxAge": 57,
+    "flags": [
+     "late_uni"
+    ]
+   },
+   "title": "照毕业照",
+   "text": "班里你岁数第二大。帽子小了一号，扣不住。照相的喊：家里来人的，都站进来！",
+   "options": [
+    {
+     "id": "ta",
+     "text": "把 TA 拉进来，站当中",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 12
+      },
+      "other": {},
+      "bond": {
+       "close": 4
+      },
+      "flags": [
+       "sd_grad_cap"
+      ]
+     },
+     "after": "照片洗出来，帽子歪在你头上，TA 的手还在帮着扶。"
+    },
+    {
+     "id": "old",
+     "text": "帽子摘下来，给老人戴上",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 12
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "sd_grad_cap"
+      ]
+     },
+     "after": "老人戴着帽子不肯摘，坐了一路公共汽车。"
+    },
+    {
+     "id": "solo",
+     "text": "一个人站直了，照了一张",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": 9
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "sd_grad_cap"
+      ]
+     },
+     "after": "你给当年的班主任寄了一张。回信就一个字：好。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "late.3",
+   "catches": []
+  },
+  {
+   "id": "sd_bell_back",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 1,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 36,
+    "maxAge": 54,
+    "flags": [
+     "st_hands"
+    ],
+    "notFlags": [
+     "left_city"
+    ]
+   },
+   "title": "那口铃",
+   "text": "母校要拆了，电铃没人要。拧开盖子，里头还是你当年缠的那圈黑胶布。",
+   "options": [
+    {
+     "id": "home",
+     "text": "抱回家，挂在门后",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 7
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "st_bell"
+      ]
+     },
+     "after": "有人按门铃，你家响的是上课铃。"
+    },
+    {
+     "id": "ring",
+     "text": "接上电，再响一回",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 9
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "st_bell"
+      ]
+     },
+     "after": "空操场上响了足足一分钟。看工地的跑出来，以为几点了。"
+    },
+    {
+     "id": "leave",
+     "text": "盖子拧好，留在墙上",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": 2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "推土机是礼拜三来的。你绕了别的路。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "hands.2",
+   "catches": []
+  },
+  {
+   "id": "sd_thanks",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 1,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 42,
+    "maxAge": 57,
+    "flags": [
+     "p_known"
+    ],
+    "notFlags": [
+     "p_estranged"
+    ],
+    "ta": {
+     "flags": [
+      "scholar"
+     ]
+    }
+   },
+   "title": "砖头厚的书",
+   "text": "TA 的书印出来了，砖头那么厚，你一页也看不懂。翻到末尾那页，上头有你的名字。",
+   "options": [
+    {
+     "id": "read",
+     "text": "从头看起，看不懂也看",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.4,
+       "mood": 6
+      },
+      "other": {},
+      "bond": {
+       "close": 4
+      },
+      "flags": []
+     },
+     "after": "一天三页，看了一冬天。书签是一张旧电影票。"
+    },
+    {
+     "id": "tease",
+     "text": "打电话：有个字印错了",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 7
+      },
+      "other": {},
+      "bond": {
+       "close": 3
+      },
+      "flags": []
+     },
+     "after": "那头急着问哪一页。你说：我的名字，少写了一点。"
+    },
+    {
+     "id": "shelf",
+     "text": "摆在一进门就看见的地方",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {
+       "close": 3
+      },
+      "flags": []
+     },
+     "after": "来了客人先问，你就说：写的什么不知道，末尾那个是我。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "thanks_ta.1",
+   "catches": []
+  },
+  {
+   "id": "sd_box",
+   "kind": "solo",
+   "stage": "old",
+   "seasons": [],
+   "weight": 1,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 60,
+    "maxAge": 74,
+    "flags": [
+     "sd_shen_shop"
+    ]
+   },
+   "title": "沈舟的一箱书",
+   "text": "书店关张，沈舟给你留了一箱。最上头是你高中的笔记。",
+   "options": [
+    {
+     "id": "red",
+     "text": "找出那三处红字",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 8
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "红墨水褪成了粉的，字还在。"
+    },
+    {
+     "id": "chess",
+     "text": "拉沈舟去楼下下棋",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 9,
+       "charm": 0.2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "头一盘，沈舟赢了。沈舟说，扯平了。"
+    },
+    {
+     "id": "sit",
+     "text": "坐在空店里，喝完一壶茶",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "书架空了，墙上留着一格一格的白印子。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "shen.3",
+   "catches": []
+  },
+  {
+   "id": "sd_drawer",
+   "kind": "solo",
+   "stage": "old",
+   "seasons": [],
+   "weight": 1,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 60,
+    "maxAge": 70,
+    "flags": [
+     "scholar"
+    ]
+   },
+   "title": "一截粉笔",
+   "text": "办公室要腾出来了。抽屉最里头，还有一截粉笔。",
+   "options": [
+    {
+     "id": "write",
+     "text": "去空教室，写满一黑板",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 9
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "写完没擦。第二天进来的学生，抄了一早上。"
+    },
+    {
+     "id": "take",
+     "text": "拿手绢包上，带走",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "后来洗手绢，盆里的水白了。"
+    },
+    {
+     "id": "leave",
+     "text": "留给下一位",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5,
+       "charm": 0.2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "旁边搁了张纸条：这块黑板，左上角写不上字。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "chalk.2",
+   "catches": []
+  },
+  {
+   "id": "sd_student_back",
+   "kind": "solo",
+   "stage": "old",
+   "seasons": [],
+   "weight": 1,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 60,
+    "maxAge": 80,
+    "flags": [
+     "sd_student"
+    ]
+   },
+   "title": "又来敲门",
+   "text": "当年那个淋雨的孩子来了，也有了白头发，抱着一本厚书。",
+   "options": [
+    {
+     "id": "err",
+     "text": "翻到头一页，找错",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.3,
+       "mood": 9
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "找了半个钟头，没找着。学生说：您再看看，我留了一处。"
+    },
+    {
+     "id": "eat",
+     "text": "先留下吃饭",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 10
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "饭桌上，讲的还是六十页纸里的事。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "student.2",
+   "catches": []
+  },
+  {
+   "id": "sd_front",
+   "kind": "solo",
+   "stage": "old",
+   "seasons": [],
+   "weight": 1,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 60,
+    "maxAge": 72,
+    "notFlags": [
+     "scholar"
+    ]
+   },
+   "title": "头一排",
+   "text": "老年大学头一堂课，座位随便坐。头一排全空着。",
+   "options": [
+    {
+     "id": "front",
+     "text": "坐头一排，正当中",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.4,
+       "mood": 8
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "先生点名，点到你，你站起来答的到。"
+    },
+    {
+     "id": "back",
+     "text": "还是坐最后一排",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "坐下才看见，后排早坐满了。"
+    },
+    {
+     "id": "two",
+     "text": "占两个座，等 TA",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {},
+      "bond": {
+       "close": 2
+      },
+      "flags": []
+     },
+     "after": "TA 来晚了一刻钟，先生让两个人都站着听了一段。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "oldclass.1",
+   "catches": []
+  },
+  {
+   "id": "m_grad",
+   "kind": "milestone",
+   "stage": "young",
+   "seasons": [],
+   "weight": 1,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "flags": [
+     "grad"
+    ]
+   },
+   "title": "研究生毕业",
+   "text": "论文装订好了，三本，蓝皮。导师把一张表推过来：接着往下念，还是出去做事？",
+   "options": [
+    {
+     "id": "phd",
+     "text": "接着念，读博士",
+     "min": 9.4,
+     "tags": [
+      "patient",
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mood": 3
+      },
+      "other": {},
+      "bond": {
+       "close": -4
+      },
+      "flags": [
+       "ms",
+       "phd"
+      ],
+      "drop": [
+       "grad"
+      ]
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "pu_study_8"
+       ],
+       "d": -0.1
+      },
+      {
+       "flags": [
+        "pu_study_9"
+       ],
+       "d": -0.1
+      }
+     ]
+    },
+    {
+     "id": "lab",
+     "text": "进研究所",
+     "min": 9.2,
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4
+      },
+      "other": {},
+      "bond": {
+       "close": -3
+      },
+      "flags": [
+       "ms",
+       "scholar",
+       "job_lab"
+      ],
+      "drop": [
+       "grad"
+      ]
+     }
+    },
+    {
+     "id": "desk",
+     "text": "考进机关，坐办公室",
+     "min": 8.3,
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {},
+      "other": {},
+      "bond": {},
+      "flags": [
+       "ms",
+       "job_desk"
+      ],
+      "drop": [
+       "grad"
+      ]
+     }
+    },
+    {
+     "id": "teach",
+     "text": "去中学教书",
+     "score": {
+      "mind": 0.6,
+      "charm": 0.4
+     },
+     "min": 6.6,
+     "tags": [
+      "patient",
+      "gentle"
+     ],
+     "effects": {
+      "self": {},
+      "other": {},
+      "bond": {},
+      "flags": [
+       "ms",
+       "job_teach"
+      ],
+      "drop": [
+       "grad"
+      ]
+     }
+    },
+    {
+     "id": "odd",
+     "text": "先歇一歇，打点零工",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "ms",
+       "job_odd"
+      ],
+      "drop": [
+       "grad"
+      ]
+     }
+    }
+   ],
+   "resonance": {
+    "phd": {
+     "text": "两张表交到同一个窗口。老师盖完章抬头看了一眼：「你们俩，还没念够？」",
+     "memory": "还没念够",
+     "bond": {
+      "sync": 3,
+      "close": 2
+     },
+     "flags": []
+    },
+    "lab": {
+     "text": "研究所在河东，两个人分在两层楼。中午打饭，谁先到谁占靠窗那张桌。",
+     "memory": "靠窗那张桌",
+     "bond": {
+      "sync": 3,
+      "close": 2
+     },
+     "flags": []
+    },
+    "desk": {
+     "text": "考场里前后座。交了卷出来，两个人都没对答案，先去吃了碗面。",
+     "memory": "没对的答案",
+     "bond": {
+      "sync": 2,
+      "close": 2
+     },
+     "flags": []
+    },
+    "teach": {
+     "text": "同一所中学，一个教数学，一个教语文。学生在黑板上把你们俩的名字写在了一块儿。",
+     "memory": "黑板上的名字",
+     "bond": {
+      "sync": 3,
+      "close": 2
+     },
+     "flags": []
+    },
+    "odd": {
+     "text": "念了十九年书，头一个没有课的礼拜一。你们在河边坐了一上午，数过去了几条船。",
+     "memory": "没有课的礼拜一",
+     "bond": {
+      "sync": 2,
+      "close": 2
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "一个往楼里走，一个往校门外走。走出去的那个回头看了一眼，楼上的灯已经亮了。",
+    "bond": {
+     "close": -2
+    },
+    "flags": []
+   },
+   "age": 25,
+   "score": {
+    "mind": 1
+   },
+   "swing": false,
+   "grades": [],
+   "withStory": true,
+   "catches": []
+  },
+  {
+   "id": "m_phd",
+   "kind": "milestone",
+   "stage": "young",
+   "seasons": [],
+   "weight": 1,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "flags": [
+     "phd"
+    ]
+   },
+   "title": "答辩",
+   "text": "长桌那头坐着五位先生。头一位翻到第七页，抬起头：「这个数，你从哪儿来的？」",
+   "options": [
+    {
+     "id": "stay",
+     "text": "留校，站上讲台",
+     "score": {
+      "mind": 0.8,
+      "charm": 0.2
+     },
+     "min": 8.9,
+     "tags": [
+      "patient",
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mood": 8
+      },
+      "other": {},
+      "bond": {
+       "close": -3
+      },
+      "flags": [
+       "scholar",
+       "job_univ"
+      ],
+      "drop": [
+       "phd"
+      ]
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "pu_study_8"
+       ],
+       "d": -0.1
+      },
+      {
+       "flags": [
+        "pu_study_9"
+       ],
+       "d": -0.2
+      }
+     ]
+    },
+    {
+     "id": "lab",
+     "text": "进研究所",
+     "min": 9.5,
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {
+       "close": -4
+      },
+      "flags": [
+       "scholar",
+       "job_lab"
+      ],
+      "drop": [
+       "phd"
+      ]
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "pu_study_9"
+       ],
+       "d": -0.1
+      }
+     ]
+    },
+    {
+     "id": "desk",
+     "text": "考进机关，坐办公室",
+     "min": 8.3,
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mood": 2
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "job_desk",
+       "rank1"
+      ],
+      "drop": [
+       "phd"
+      ]
+     }
+    },
+    {
+     "id": "teach",
+     "text": "去中学教书",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "job_teach",
+       "rank1"
+      ],
+      "drop": [
+       "phd"
+      ]
+     }
+    }
+   ],
+   "resonance": {
+    "stay": {
+     "text": "头一堂课，教室挨着。讲到一半，两边同时安静了，隔着墙听见对方在写粉笔字。",
+     "memory": "隔着墙的粉笔声",
+     "bond": {
+      "sync": 3,
+      "close": 2
+     },
+     "flags": []
+    },
+    "lab": {
+     "text": "报到那天领了两件白大褂，都大一号。袖子挽了三道，拍了张合影。",
+     "memory": "大一号的白大褂",
+     "bond": {
+      "sync": 3,
+      "close": 2
+     },
+     "flags": []
+    },
+    "desk": {
+     "text": "两个念到头的人，坐进了同一层楼。打水的时候碰上，都笑了一下。",
+     "memory": "打水的时候",
+     "bond": {
+      "sync": 2,
+      "close": 2
+     },
+     "flags": []
+    },
+    "teach": {
+     "text": "两个人都回了中学。校门口卖烤山芋的还认得你们，一人挑了个最大的。",
+     "memory": "最大的烤山芋",
+     "bond": {
+      "sync": 3,
+      "close": 2
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "答辩完那顿饭，两个人说好了吃涮肉。一个说往后，一个说从前，说到锅都烧干了。",
+    "bond": {
+     "close": -2
+    },
+    "flags": []
+   },
+   "age": 29,
+   "score": {
+    "mind": 1
+   },
+   "swing": true,
+   "grades": [
+    {
+     "min": 9.4,
+     "label": "五位先生都站起来了",
+     "flags": [
+      "dr",
+      "dr_top"
+     ]
+    },
+    {
+     "min": 8.6,
+     "label": "过了",
+     "flags": [
+      "dr"
+     ]
+    },
+    {
+     "min": 0,
+     "label": "再改一年",
+     "flags": [
+      "dr_late"
+     ]
+    }
+   ],
+   "withStory": true,
    "catches": []
   },
   {
@@ -112817,7 +116057,9 @@
     ],
     "notFlags": [
      "no_job",
-     "laid_off"
+     "laid_off",
+     "grad",
+     "phd"
     ]
    },
    "title": "多出来的那点",
@@ -115105,7 +118347,9 @@
      "no_job",
      "laid_off",
      "left_city",
-     "seat_pull"
+     "seat_pull",
+     "grad",
+     "phd"
     ]
    },
    "title": "调令",
@@ -115183,7 +118427,9 @@
     ],
     "notFlags": [
      "left_city",
-     "no_job"
+     "no_job",
+     "grad",
+     "phd"
     ]
    },
    "title": "一个月的饭钱",
@@ -118271,7 +121517,9 @@
      "no_job",
      "laid_off",
      "job_trade",
-     "job_odd"
+     "job_odd",
+     "job_univ",
+     "job_lab"
     ]
    },
    "title": "理由一栏",
@@ -118969,7 +122217,9 @@
      "stayed",
      "own_shop",
      "own_stall",
-     "p_married"
+     "p_married",
+     "grad",
+     "phd"
     ],
     "ta": {
      "flags": [
@@ -122835,7 +126085,9 @@
      "own_shop",
      "own_stall",
      "no_job",
-     "laid_off"
+     "laid_off",
+     "grad",
+     "phd"
     ],
     "local": true
    },
@@ -122922,7 +126174,9 @@
      "own_shop",
      "own_stall",
      "no_job",
-     "laid_off"
+     "laid_off",
+     "grad",
+     "phd"
     ]
    },
    "title": "年终那顿饭",
@@ -123351,7 +126605,9 @@
      "own_shop",
      "own_stall",
      "no_job",
-     "laid_off"
+     "laid_off",
+     "grad",
+     "phd"
     ]
    },
    "title": "门后的衬衫",
@@ -123505,7 +126761,9 @@
     "minAge": 22,
     "notFlags": [
      "left_city",
-     "stayed"
+     "stayed",
+     "grad",
+     "phd"
     ]
    },
    "title": "另一座城市",
@@ -125565,7 +128823,9 @@
      "job_trade",
      "job_craft",
      "job_succeed",
-     "dropout"
+     "dropout",
+     "grad",
+     "phd"
     ]
    },
    "title": "抽屉里的信",
@@ -160143,6 +163403,67 @@
    }
   },
   {
+   "id": "phd",
+   "label": "读博士",
+   "requires": {
+    "minAge": 22,
+    "maxAge": 59,
+    "flags": [
+     "phd"
+    ]
+   },
+   "group": null,
+   "duty": {
+    "label": "去实验室",
+    "spot": "uni_gate",
+    "arrive": [
+     420,
+     540
+    ],
+    "until": 1170,
+    "needs": {
+     "hunger": 25,
+     "energy": -22,
+     "mood": -3
+    },
+    "stats": {
+     "mind": 0.42
+    },
+    "money": 9
+   }
+  },
+  {
+   "id": "grad",
+   "label": "念研究生",
+   "requires": {
+    "minAge": 22,
+    "maxAge": 59,
+    "flags": [
+     "grad"
+    ]
+   },
+   "group": null,
+   "duty": {
+    "label": "去上课",
+    "spot": "uni_gate",
+    "arrive": [
+     420,
+     540
+    ],
+    "until": 1080,
+    "needs": {
+     "hunger": 25,
+     "energy": -18,
+     "mood": -1
+    },
+    "stats": {
+     "mind": 0.4,
+     "charm": 0.05
+    },
+    "money": 6
+   }
+  },
+  {
    "id": "job_away_r2",
    "label": "在外地 · 带一摊事",
    "requires": {
@@ -160511,6 +163832,187 @@
     },
     "stats": {},
     "money": 18
+   }
+  },
+  {
+   "id": "job_univ_r3",
+   "label": "在大学教书 · 教授",
+   "requires": {
+    "minAge": 22,
+    "maxAge": 59,
+    "flags": [
+     "job_univ",
+     "prof"
+    ]
+   },
+   "group": "job_univ",
+   "duty": {
+    "label": "去上课",
+    "spot": "uni_gate",
+    "arrive": [
+     450,
+     570
+    ],
+    "until": 1050,
+    "needs": {
+     "hunger": 25,
+     "energy": -18
+    },
+    "stats": {
+     "mind": 0.14,
+     "charm": 0.1
+    },
+    "money": 29
+   }
+  },
+  {
+   "id": "job_univ_r2",
+   "label": "在大学教书 · 副教授",
+   "requires": {
+    "minAge": 22,
+    "maxAge": 59,
+    "flags": [
+     "job_univ",
+     "rank2"
+    ]
+   },
+   "group": "job_univ",
+   "duty": {
+    "label": "去上课",
+    "spot": "uni_gate",
+    "arrive": [
+     450,
+     570
+    ],
+    "until": 1050,
+    "needs": {
+     "hunger": 25,
+     "energy": -20
+    },
+    "stats": {
+     "mind": 0.14,
+     "charm": 0.08
+    },
+    "money": 29
+   }
+  },
+  {
+   "id": "job_univ",
+   "label": "在大学教书",
+   "requires": {
+    "minAge": 22,
+    "maxAge": 59,
+    "flags": [
+     "job_univ"
+    ]
+   },
+   "group": null,
+   "duty": {
+    "label": "去上课",
+    "spot": "uni_gate",
+    "arrive": [
+     450,
+     570
+    ],
+    "until": 1050,
+    "needs": {
+     "hunger": 25,
+     "energy": -20
+    },
+    "stats": {
+     "mind": 0.14,
+     "charm": 0.07
+    },
+    "money": 21
+   }
+  },
+  {
+   "id": "job_lab_r3",
+   "label": "在研究所 · 研究员",
+   "requires": {
+    "minAge": 22,
+    "maxAge": 59,
+    "flags": [
+     "job_lab",
+     "prof"
+    ]
+   },
+   "group": "job_lab",
+   "duty": {
+    "label": "过桥去所里",
+    "spot": "office_desk",
+    "arrive": [
+     420,
+     540
+    ],
+    "until": 1110,
+    "needs": {
+     "hunger": 25,
+     "energy": -20
+    },
+    "stats": {
+     "mind": 0.17
+    },
+    "money": 30
+   }
+  },
+  {
+   "id": "job_lab_r2",
+   "label": "在研究所 · 副研究员",
+   "requires": {
+    "minAge": 22,
+    "maxAge": 59,
+    "flags": [
+     "job_lab",
+     "rank2"
+    ]
+   },
+   "group": "job_lab",
+   "duty": {
+    "label": "过桥去所里",
+    "spot": "office_desk",
+    "arrive": [
+     420,
+     540
+    ],
+    "until": 1110,
+    "needs": {
+     "hunger": 25,
+     "energy": -22
+    },
+    "stats": {
+     "mind": 0.17
+    },
+    "money": 30
+   }
+  },
+  {
+   "id": "job_lab",
+   "label": "在研究所",
+   "requires": {
+    "minAge": 22,
+    "maxAge": 59,
+    "flags": [
+     "job_lab"
+    ]
+   },
+   "group": null,
+   "duty": {
+    "label": "过桥去所里",
+    "spot": "office_desk",
+    "arrive": [
+     420,
+     540
+    ],
+    "until": 1110,
+    "needs": {
+     "hunger": 25,
+     "energy": -22
+    },
+    "stats": {
+     "mind": 0.17
+    },
+    "money": 21
    }
   },
   {
@@ -161446,6 +164948,42 @@
     }
    },
    {
+    "id": "e_star",
+    "title": "没有月亮的晚上",
+    "text": "有一颗很暗的星，登记的是对门的小名。没有月亮的晚上，两个人搬着椅子上楼顶找，十回有八回找不着。",
+    "requires": {
+     "flags": [
+      "sd_star_ta"
+     ],
+     "minClose": 30,
+     "notFlags": [
+      "p_estranged"
+     ]
+    },
+    "apart": {
+     "text": "有一颗很暗的星，登记的是另一个人的小名。没有月亮的晚上，两个人搬着椅子去河边找，十回有八回找不着。"
+    }
+   },
+   {
+    "id": "e_lunchbox",
+    "title": "还饭盒",
+    "text": "一个念书念到三十岁，实验楼的灯总是末一个灭。那几年的晚饭，是对门装在饭盒里送来的。后来还了一辈子饭盒。",
+    "requires": {
+     "flags": [
+      "scholar",
+      "sd_fed"
+     ],
+     "minClose": 40,
+     "notFlags": [
+      "p_married",
+      "p_estranged"
+     ]
+    },
+    "apart": {
+     "text": "一个念书念到三十岁，实验楼的灯总是末一个灭。那几年的晚饭，是另一个骑着车送来的。后来还了一辈子饭盒。"
+    }
+   },
+   {
     "id": "e_book",
     "title": "头一本",
     "text": "一个自费印了本书，头一本送到了对门。扉页上一个字没写，对门翻了一宿。",
@@ -161983,6 +165521,123 @@
      "flags": [
       "puppet_finish"
      ]
+    }
+   },
+   {
+    "id": "l_field_math",
+    "title": "九页纸",
+    "text": "{name} 留下一道题的解法，九页纸。后来的学生嫌长，改成了三页。原稿头一行，沾着一点牙膏。",
+    "requires": {
+     "flags": [
+      "st_field",
+      "maj_math"
+     ]
+    }
+   },
+   {
+    "id": "l_field_star",
+    "title": "一颗暗星",
+    "text": "有一颗星是 {name} 头一个看见的。很暗，得等没有月亮的晚上，还得有人指给你。",
+    "requires": {
+     "flags": [
+      "st_field",
+      "maj_star"
+     ]
+    }
+   },
+   {
+    "id": "l_field_bridge",
+    "title": "过桥的人",
+    "text": "{name} 画的桥上，天天有人过。没人知道是谁画的，都知道走到当中，跺跺脚，挺结实。",
+    "requires": {
+     "flags": [
+      "st_field",
+      "maj_bridge"
+     ]
+    }
+   },
+   {
+    "id": "l_field_med",
+    "title": "多出来的号",
+    "text": "挂号处的人说，{name} 的号总比别人多五个。那五个，都是下了班以后看的。",
+    "requires": {
+     "flags": [
+      "st_field",
+      "maj_med"
+     ]
+    }
+   },
+   {
+    "id": "l_field_word",
+    "title": "两个方框",
+    "text": "{name} 一辈子认出来四个字。头一个是「邻」：两个方框，挨着。",
+    "requires": {
+     "flags": [
+      "st_field",
+      "maj_word"
+     ]
+    }
+   },
+   {
+    "id": "l_prof",
+    "title": "末一堂课",
+    "text": "{name} 讲完末一堂课，拿起板擦。底下有个学生喊：先别擦。黑板就那么留了三天。",
+    "requires": {
+     "flags": [
+      "prof"
+     ],
+     "minDiedAge": 60
+    }
+   },
+   {
+    "id": "l_lab",
+    "title": "靠窗的座",
+    "text": "{name} 在图书馆靠窗那个座，坐了几十年。管书的换了四个，都知道那儿不用占。",
+    "requires": {
+     "flags": [
+      "scholar"
+     ]
+    }
+   },
+   {
+    "id": "l_late_uni",
+    "title": "扣不住的帽子",
+    "text": "{name} 四十来岁照的毕业照，帽子小了一号。那张相片一直摆在头里，比结婚照还靠前。",
+    "requires": {
+     "flags": [
+      "sd_grad_cap"
+     ]
+    }
+   },
+   {
+    "id": "l_quit",
+    "title": "第四章",
+    "text": "{name} 的抽屉里有本没写完的论文，停在第四章。学生翻出来问，就说：后头的归你们了。",
+    "requires": {
+     "flags": [
+      "sd_quit"
+     ]
+    }
+   },
+   {
+    "id": "l_zikao",
+    "title": "二十张小纸",
+    "text": "{name} 没进过一天大学的门。二十张合格证用皮筋捆着，搬了四回家，一张没丢。",
+    "requires": {
+     "flags": [
+      "sd_zk_ba"
+     ]
+    }
+   },
+   {
+    "id": "l_bell",
+    "title": "上课铃",
+    "text": "{name} 家的门铃是一口旧电铃。一按，楼上楼下的孩子都往外跑，以为下课了。",
+    "requires": {
+     "flags": [
+      "st_bell"
+     ],
+     "minDiedAge": 60
     }
    },
    {
@@ -164273,6 +167928,36 @@
     "flags": [
      "rx_fy_cook_back"
     ]
+   }
+  },
+  {
+   "event": "sd_late_exam",
+   "option": "slow",
+   "stat": "mind",
+   "dc": 7,
+   "pass": "通知书寄到单位，传达室的人举着，从楼底下喊到楼上。",
+   "fail": {
+    "text": "差了九分。准考证夹在书里，没扔。",
+    "self": {
+     "mind": 0.4,
+     "mood": -4
+    },
+    "flags": []
+   }
+  },
+  {
+   "event": "sd_late_exam",
+   "option": "known",
+   "stat": "mind",
+   "dc": 6.6,
+   "pass": "过线两分。你拿尺子比着那一行，又看了一遍。",
+   "fail": {
+    "text": "末一道大题没来得及写。铃响的时候，笔还没停。",
+    "self": {
+     "mind": 0.3,
+     "mood": -4
+    },
+    "flags": []
    }
   },
   {
@@ -166681,6 +170366,8 @@
    "e_puppet": "少时开过锣，白头又同台。",
    "e_two_names_book": "一个写，一个画，做成一本。",
    "e_white_hair": "成了一家，到老还亲。",
+   "e_star": "天上有一颗，叫 TA 的小名。",
+   "e_lunchbox": "那几年，晚饭是装在饭盒里送来的。",
    "e_garlic": "门第不一样，成了一家。",
    "e_dinner_table": "成了一家，吵也吵不散。",
    "e_confidant": "没成一家，做了一辈子的老朋友。",
@@ -166729,6 +170416,17 @@
    "l_rp_show": "画了一辈子，挂出来一回。",
    "l_puppet_paid": "跑过堂会，老了回楼顶。",
    "l_puppet_teacher": "教过徒弟，老了回楼顶。",
+   "l_field_math": "一道题，搁了二十年。",
+   "l_field_star": "头一个看见了一样很暗的东西。",
+   "l_field_bridge": "画了一座桥，天天有人过。",
+   "l_field_med": "下了班，还有五个号。",
+   "l_field_word": "认出了一个没人认得的字。",
+   "l_prof": "书念到了头，又讲了几十年。",
+   "l_lab": "念书念了一辈子，没念够。",
+   "l_quit": "念到第三年，不念了。",
+   "l_zikao": "没进过大学的门，念完了大学。",
+   "l_late_uni": "三四十岁，又考了一回大学。",
+   "l_bell": "书没念进去，修好过一样东西。",
    "l_puppet_late": "小时候戏没演成，老了补上。",
    "l_two_shops": "半路辞了事由，开了第二家铺子。",
    "l_restart": "丢了饭碗，又在楼下支起摊。",
@@ -166859,6 +170557,13 @@
    "pm_paint_show": "把画挂出来一回",
    "pm_paint_pupil": "收一个学画的徒弟",
    "puppet_return": "六十岁再唱一回楼顶那出戏",
+   "uni": "考上一所大学",
+   "grad": "念过大学再考一回",
+   "scholar": "留在学堂里做学问",
+   "prof": "四十五岁评上教授",
+   "st_field": "做成那一门学问",
+   "st_hands": "修好学校的电铃",
+   "sd_late_try": "三十多岁交那张报名表",
    "sk_many": "学到手六样本事",
    "sk_license": "考下一本驾照",
    "sk_cook": "学会做一手好菜",
@@ -187894,7 +191599,8 @@
    "m_gaokao",
    "m_retake",
    "m_job",
-   "m_rise"
+   "m_rise",
+   "m_phd"
   ],
   "gain": {
    "close": 1,
@@ -188346,6 +192052,22 @@
    "job_odd": {
     "push": "多揽一趟",
     "half": "干半天"
+   },
+   "grad": {
+    "push": "留在资料室",
+    "half": "逃半天课"
+   },
+   "phd": {
+    "push": "守着机器过夜",
+    "half": "请半天假"
+   },
+   "job_univ": {
+    "push": "留下改论文",
+    "half": "调开下午的课"
+   },
+   "job_lab": {
+    "push": "再做一组",
+    "half": "请半天假"
    },
    "job_away": {
     "push": "多顶一班",
@@ -189124,7 +192846,7 @@
    {
     "id": "study",
     "line": "study",
-    "name": "学习",
+    "name": "好好学习",
     "ages": [
      6,
      120
@@ -189133,11 +192855,13 @@
     "counts": [
      "study",
      "club_math",
-     "tutor"
+     "class_help",
+     "tutor",
+     "night_class"
     ],
     "ranks": [
      "坐得住了",
-     "作业写得完",
+     "字写得齐了",
      "错题会改了",
      "上课听得懂",
      "老师记住你了",
@@ -189150,7 +192874,149 @@
     "ways": [
      {
       "id": "st_home",
-      "name": "写作业",
+      "name": "做功课",
+      "lv": 0,
+      "spots": [
+       "office_desk",
+       "away_desk",
+       "desk_qing",
+       "kid_desk_qing",
+       "desk_mei",
+       "kid_desk_mei",
+       "compound_desk_qing",
+       "compound_kid_desk_qing",
+       "compound_desk_mei",
+       "compound_kid_desk_mei",
+       "middle_desk",
+       "new_desk",
+       "kid_new_desk",
+       "nook_desk_qing",
+       "nook_desk_mei",
+       "class_desk",
+       "rent_desk",
+       "tongzi_desk_qing",
+       "tongzi_kid_desk_qing",
+       "tongzi_desk_mei",
+       "tongzi_kid_desk_mei",
+       "villa_desk_qing",
+       "villa_kid_desk_qing",
+       "villa_desk_mei",
+       "villa_kid_desk_mei",
+       "yard_desk_qing",
+       "yard_kid_desk_qing",
+       "yard_desk_mei",
+       "yard_kid_desk_mei"
+      ],
+      "anywhere": true,
+      "like": "study",
+      "requires": {},
+      "stats": {
+       "mind": 0.34
+      },
+      "needs": {
+       "energy": -5,
+       "mood": -1
+      },
+      "money": 0,
+      "xp": 1,
+      "says": {
+       "raw": [
+        "这题怎么又错了",
+        "橡皮都擦黑了",
+        "还有三道",
+        "铅笔又断了",
+        "这个字念什么来着",
+        "写错行了，重来"
+       ],
+       "good": [
+        "这道换个法子更快",
+        "做完这页就歇",
+        "原来考的是这个",
+        "草稿纸正反都写满了",
+        "这回没用橡皮",
+        "末一道也会了"
+       ],
+       "mate": [
+        "你第三题得多少",
+        "别抄，自己想想",
+        "橡皮借我",
+        "咱俩错的是同一道"
+       ]
+      },
+      "makes": [
+       {
+        "id": "page",
+        "title": "写完的一本功课",
+        "text": "最后一页写完，合上，压在铅笔盒底下。",
+        "rounds": 3,
+        "lv": 0,
+        "requires": {}
+       },
+       {
+        "id": "flower",
+        "title": "五朵小红花",
+        "text": "作业本封皮里贴了一排，数了两遍，五朵。",
+        "rounds": 5,
+        "lv": 1,
+        "requires": {
+         "maxAge": 11
+        }
+       },
+       {
+        "id": "stub",
+        "title": "一把铅笔头",
+        "text": "用到捏不住的铅笔头，攒了一铁盒，舍不得扔。",
+        "rounds": 10,
+        "lv": 2,
+        "requires": {}
+       },
+       {
+        "id": "summer",
+        "title": "一本暑假作业",
+        "text": "开学头天夜里写完的，日期是一天补一天填上去的。",
+        "rounds": 8,
+        "lv": 3,
+        "requires": {
+         "maxAge": 17
+        },
+        "steps": [
+         "头三天写了一半",
+         "中间二十天，一页没动",
+         "后三天，写到半夜"
+        ]
+       },
+       {
+        "id": "more",
+        "title": "又一套题",
+        "text": "又做完一套，对了答案，红笔没用上几回。",
+        "rounds": 6,
+        "lv": 1,
+        "requires": {},
+        "again": true
+       },
+       {
+        "id": "fast",
+        "title": "比上回早做完的一套",
+        "text": "撂下笔看钟，比上回早了一刻钟。",
+        "rounds": 6,
+        "lv": 1,
+        "requires": {},
+        "again": true
+       },
+       {
+        "id": "pages",
+        "title": "写满正反的草稿纸",
+        "text": "横着写完竖着写，对着灯看，哪一行都认得。",
+        "rounds": 5,
+        "lv": 0,
+        "requires": {},
+        "again": true
+       }
+      ]
+     },
+     {
+      "id": "st_self",
+      "name": "自己找书学",
       "lv": 0,
       "spots": [
        "office_desk",
@@ -189186,41 +193052,324 @@
       ],
       "anywhere": true,
       "like": "study",
-      "requires": {},
+      "requires": {
+       "minAge": 18
+      },
       "stats": {
-       "mind": 0.34
+       "mind": 0.32
       },
       "needs": {
        "energy": -5,
-       "mood": -1
+       "mood": 1
       },
       "money": 0,
       "xp": 1,
       "says": {
        "raw": [
-        "这题怎么又错了",
-        "橡皮都擦黑了",
-        "还有三道"
+        "这一页看了三遍",
+        "当年上课讲过的",
+        "眼睛都花了",
+        "先从头一章看起",
+        "这个词得查查"
        ],
        "good": [
-        "这道换个法子更快",
-        "做完这页就歇",
-        "原来考的是这个"
+        "原来是这么回事",
+        "这本比那本讲得明白",
+        "再看一章就睡",
+        "这句得记下来",
+        "隔了二十年，又会了"
        ],
        "mate": [
-        "你第三题得多少",
-        "别抄，自己想想"
+        "你看到第几页了",
+        "这段你给我讲讲",
+        "水在你那边"
        ]
       },
       "makes": [
        {
-        "id": "page",
-        "title": "写完的一本作业",
-        "text": "最后一页写完，合上，压在铅笔盒底下。",
-        "rounds": 4,
+        "id": "notebook",
+        "title": "记满的一本",
+        "text": "最后一页没地方写了，接着写到了封皮里头。",
+        "rounds": 6,
         "lv": 0,
         "requires": {}
        },
+       {
+        "id": "second",
+        "title": "又记满的一本",
+        "text": "本子又记满一个，和前头几本摞在一起。",
+        "rounds": 8,
+        "lv": 2,
+        "requires": {},
+        "again": true
+       },
+       {
+        "id": "mark",
+        "title": "折了角的一本书",
+        "text": "要紧的地方都折了角，合上以后厚了一圈。",
+        "rounds": 7,
+        "lv": 1,
+        "requires": {},
+        "again": true
+       },
+       {
+        "id": "late",
+        "title": "亮到半夜的一盏灯",
+        "text": "看到最后一段才抬头，对面楼的窗户全黑了。",
+        "rounds": 6,
+        "lv": 0,
+        "requires": {},
+        "again": true
+       }
+      ]
+     },
+     {
+      "id": "st_recite",
+      "name": "早起背书",
+      "lv": 1,
+      "spots": [
+       "lib_step",
+       "compound_bench"
+      ],
+      "anywhere": true,
+      "like": "read",
+      "requires": {},
+      "stats": {
+       "mind": 0.28,
+       "charm": 0.06
+      },
+      "needs": {
+       "energy": -6
+      },
+      "money": 0,
+      "xp": 1.05,
+      "says": {
+       "raw": [
+        "背到第三段又忘了",
+        "上句是什么来着",
+        "天还没亮透",
+        "再来一遍",
+        "捂上，重背"
+       ],
+       "good": [
+        "这一篇顺下来了",
+        "倒着也能背",
+        "走一圈，正好一篇",
+        "鸟都比我起得晚",
+        "声音大了点"
+       ],
+       "mate": [
+        "你说上句，我接下句",
+        "你漏了一句",
+        "比比谁先背完"
+       ]
+      },
+      "makes": [
+       {
+        "id": "poem",
+        "title": "背下的一百首",
+        "text": "从床头背到楼下，一百首，一首没落。",
+        "rounds": 8,
+        "lv": 1,
+        "requires": {}
+       },
+       {
+        "id": "words",
+        "title": "一盒单词卡",
+        "text": "正面写词，背面写意思。盒子是装皮鞋的。",
+        "rounds": 10,
+        "lv": 3,
+        "requires": {}
+       },
+       {
+        "id": "long",
+        "title": "又背下一篇",
+        "text": "合上书，从头到尾，一个磕巴没打。",
+        "rounds": 5,
+        "lv": 1,
+        "requires": {},
+        "again": true
+       },
+       {
+        "id": "walk",
+        "title": "走着背下来的一篇",
+        "text": "绕着楼走了三圈，走完，也背完了。",
+        "rounds": 4,
+        "lv": 1,
+        "requires": {},
+        "again": true
+       },
+       {
+        "id": "frost",
+        "title": "背到天亮的一早上",
+        "text": "嘴里的白气散了，路灯一盏一盏灭了。",
+        "rounds": 6,
+        "lv": 3,
+        "requires": {},
+        "again": true
+       }
+      ]
+     },
+     {
+      "id": "st_ask",
+      "name": "追着老师问",
+      "lv": 2,
+      "spots": [
+       "class_board",
+       "middle_desk",
+       "uni_gate"
+      ],
+      "anywhere": true,
+      "like": "class_help",
+      "requires": {
+       "maxAge": 29
+      },
+      "stats": {
+       "mind": 0.3,
+       "charm": 0.12
+      },
+      "needs": {
+       "energy": -5,
+       "mood": 1
+      },
+      "money": 0,
+      "xp": 1,
+      "says": {
+       "raw": [
+        "不好意思，又来了",
+        "我还是没听懂",
+        "您再讲一遍行吗",
+        "这步怎么来的",
+        "攥着本子，没敢敲门"
+       ],
+       "good": [
+        "老师也想了一会儿",
+        "我还有一种做法",
+        "问到走廊里去了",
+        "老师把茶缸往边上挪了挪",
+        "下课铃响了三遍了"
+       ],
+       "mate": [
+        "你先问",
+        "我问的就是你那道"
+       ]
+      },
+      "makes": [
+       {
+        "id": "why",
+        "title": "一页问号",
+        "text": "问一个划一个，划到底，又添了两个。",
+        "rounds": 5,
+        "lv": 2,
+        "requires": {}
+       },
+       {
+        "id": "gift",
+        "title": "老师送的一本书",
+        "text": "扉页上写着老师的名字，日期比你岁数还大。",
+        "rounds": 9,
+        "lv": 4,
+        "requires": {}
+       },
+       {
+        "id": "again",
+        "title": "又问明白一道",
+        "text": "老师说，这道题问得好。粉笔灰拍了你一肩膀。",
+        "rounds": 5,
+        "lv": 2,
+        "requires": {},
+        "again": true
+       },
+       {
+        "id": "stand",
+        "title": "站着听完的一道题",
+        "text": "说好就问一句，一问一答，水壶都凉了。",
+        "rounds": 4,
+        "lv": 2,
+        "requires": {},
+        "again": true
+       },
+       {
+        "id": "back",
+        "title": "老师反问的一句",
+        "text": "老师没答，先问你怎么想。你想了一路。",
+        "rounds": 7,
+        "lv": 3,
+        "requires": {},
+        "again": true
+       }
+      ]
+     },
+     {
+      "id": "st_wrong",
+      "name": "抄错题",
+      "lv": 3,
+      "spots": [
+       "office_desk",
+       "away_desk",
+       "desk_qing",
+       "kid_desk_qing",
+       "desk_mei",
+       "kid_desk_mei",
+       "compound_desk_qing",
+       "compound_kid_desk_qing",
+       "compound_desk_mei",
+       "compound_kid_desk_mei",
+       "middle_desk",
+       "new_desk",
+       "kid_new_desk",
+       "nook_desk_qing",
+       "nook_desk_mei",
+       "class_desk",
+       "rent_desk",
+       "tongzi_desk_qing",
+       "tongzi_kid_desk_qing",
+       "tongzi_desk_mei",
+       "tongzi_kid_desk_mei",
+       "villa_desk_qing",
+       "villa_kid_desk_qing",
+       "villa_desk_mei",
+       "villa_kid_desk_mei",
+       "yard_desk_qing",
+       "yard_kid_desk_qing",
+       "yard_desk_mei",
+       "yard_kid_desk_mei",
+       "lib_seat_b"
+      ],
+      "anywhere": true,
+      "like": "study",
+      "requires": {},
+      "stats": {
+       "mind": 0.36
+      },
+      "needs": {
+       "energy": -4,
+       "mood": -1
+      },
+      "money": 0,
+      "xp": 1.15,
+      "says": {
+       "raw": [
+        "又是这道",
+        "上回也错在这儿",
+        "红笔没水了",
+        "看着都会，一写就错",
+        "这一类得单抄一页"
+       ],
+       "good": [
+        "这一类不会再错了",
+        "出题的就爱在这儿挖坑",
+        "先看问的是什么",
+        "一眼看出来了",
+        "这本比课本还厚"
+       ],
+       "mate": [
+        "你错的那道我也错过",
+        "换着看看",
+        "你这字，我都不认得"
+       ]
+      },
+      "makes": [
        {
         "id": "wrong",
         "title": "一本错题本",
@@ -189230,11 +193379,1105 @@
         "requires": {}
        },
        {
-        "id": "more",
-        "title": "又一套题",
-        "text": "又做完一套，对了答案，红笔没用上几回。",
+        "id": "lend",
+        "title": "传遍全班的本子",
+        "text": "错题本借出去，转了一圈回来，多了七个人的字。",
+        "rounds": 10,
+        "lv": 5,
+        "requires": {
+         "maxAge": 18
+        }
+       },
+       {
+        "id": "thin",
+        "title": "越抄越薄的一本",
+        "text": "这一本比上一本薄了一半，没那么多可错的了。",
+        "rounds": 8,
+        "lv": 4,
+        "requires": {},
+        "again": true
+       },
+       {
+        "id": "gone",
+        "title": "划掉的一类错题",
+        "text": "这一类连着三回没错，整页折起来，不看了。",
         "rounds": 6,
-        "lv": 1,
+        "lv": 3,
+        "requires": {},
+        "again": true
+       },
+       {
+        "id": "red",
+        "title": "用完的一瓶红墨水",
+        "text": "瓶底晃一晃，没声了。错的也快抄完了。",
+        "rounds": 10,
+        "lv": 5,
+        "requires": {},
+        "again": true
+       }
+      ]
+     },
+     {
+      "id": "st_paper",
+      "name": "掐表做卷子",
+      "lv": 4,
+      "spots": [
+       "office_desk",
+       "away_desk",
+       "desk_qing",
+       "kid_desk_qing",
+       "desk_mei",
+       "kid_desk_mei",
+       "compound_desk_qing",
+       "compound_kid_desk_qing",
+       "compound_desk_mei",
+       "compound_kid_desk_mei",
+       "middle_desk",
+       "new_desk",
+       "kid_new_desk",
+       "nook_desk_qing",
+       "nook_desk_mei",
+       "class_desk",
+       "rent_desk",
+       "tongzi_desk_qing",
+       "tongzi_kid_desk_qing",
+       "tongzi_desk_mei",
+       "tongzi_kid_desk_mei",
+       "villa_desk_qing",
+       "villa_kid_desk_qing",
+       "villa_desk_mei",
+       "villa_kid_desk_mei",
+       "yard_desk_qing",
+       "yard_kid_desk_qing",
+       "yard_desk_mei",
+       "yard_kid_desk_mei",
+       "lib_seat"
+      ],
+      "anywhere": true,
+      "like": "study",
+      "requires": {
+       "minAge": 9,
+       "maxAge": 19
+      },
+      "stats": {
+       "mind": 0.4
+      },
+      "needs": {
+       "energy": -7,
+       "mood": -3
+      },
+      "money": 0,
+      "xp": 1.3,
+      "says": {
+       "raw": [
+        "时间到了，还差一道",
+        "手心都出汗了",
+        "别看表，别看表",
+        "先跳过去",
+        "涂错了一格"
+       ],
+       "good": [
+        "提前八分钟",
+        "从后往前做",
+        "检查一遍",
+        "这套出得没意思",
+        "表停了，我没停"
+       ],
+       "mate": [
+        "预备，开始",
+        "你剩几分钟",
+        "对答案不？"
+       ]
+      },
+      "makes": [
+       {
+        "id": "stack",
+        "title": "半人高的卷子",
+        "text": "靠墙摞着，跟桌子一边高，拿来垫暖壶正好。",
+        "rounds": 12,
+        "lv": 4,
+        "requires": {}
+       },
+       {
+        "id": "full",
+        "title": "一张满分卷子",
+        "text": "一百分。老师把分数写得比名字还大。",
+        "rounds": 14,
+        "lv": 6,
+        "requires": {},
+        "feat": true
+       },
+       {
+        "id": "pens",
+        "title": "用完的笔芯",
+        "text": "拿皮筋又捆了一把，掂一掂，有点分量了。",
+        "rounds": 8,
+        "lv": 4,
+        "requires": {},
+        "again": true
+       },
+       {
+        "id": "ontime",
+        "title": "掐着钟做完的一套",
+        "text": "离打铃还有两分钟，名字看了两遍，写对了。",
+        "rounds": 5,
+        "lv": 4,
+        "requires": {},
+        "again": true
+       },
+       {
+        "id": "last",
+        "title": "做出来的压轴题",
+        "text": "最后一问空了三回，这回写满了。",
+        "rounds": 9,
+        "lv": 6,
+        "requires": {},
+        "again": true
+       }
+      ]
+     },
+     {
+      "id": "st_teach",
+      "name": "给 TA 讲题",
+      "lv": 5,
+      "spots": [
+       "office_desk",
+       "away_desk",
+       "desk_qing",
+       "kid_desk_qing",
+       "desk_mei",
+       "kid_desk_mei",
+       "compound_desk_qing",
+       "compound_kid_desk_qing",
+       "compound_desk_mei",
+       "compound_kid_desk_mei",
+       "middle_desk",
+       "new_desk",
+       "kid_new_desk",
+       "nook_desk_qing",
+       "nook_desk_mei",
+       "class_desk",
+       "rent_desk",
+       "tongzi_desk_qing",
+       "tongzi_kid_desk_qing",
+       "tongzi_desk_mei",
+       "tongzi_kid_desk_mei",
+       "villa_desk_qing",
+       "villa_kid_desk_qing",
+       "villa_desk_mei",
+       "villa_kid_desk_mei",
+       "yard_desk_qing",
+       "yard_kid_desk_qing",
+       "yard_desk_mei",
+       "yard_kid_desk_mei"
+      ],
+      "anywhere": true,
+      "like": "class_help",
+      "requires": {},
+      "who": "duo",
+      "stats": {
+       "mind": 0.26,
+       "charm": 0.28
+      },
+      "needs": {
+       "energy": -4,
+       "mood": 4
+      },
+      "money": 0,
+      "xp": 1.1,
+      "says": {
+       "raw": [
+        "你先别急着点头",
+        "我再画个图",
+        "不是这儿，是这儿",
+        "我讲快了？",
+        "要不咱从头来"
+       ],
+       "good": [
+        "你自己说一遍我听听",
+        "对，就是这么回事",
+        "换个数你再算",
+        "讲着讲着我也明白了",
+        "你比我讲得好"
+       ],
+       "mate": [
+        "你笑什么，听着",
+        "懂了没有？真懂了？",
+        "下一道你讲给我听",
+        "吃口东西再讲"
+       ]
+      },
+      "makes": [
+       {
+        "id": "draw",
+        "title": "画满箭头的草稿",
+        "text": "一张草稿纸，两种笔迹，箭头指来指去，就两个人看得懂。",
+        "rounds": 5,
+        "lv": 5,
+        "requires": {}
+       },
+       {
+        "id": "swap",
+        "title": "换着讲的一章",
+        "text": "你讲单数题，TA 讲双数题。讲到末一道，两个人抢着讲。",
+        "rounds": 10,
+        "lv": 6,
+        "requires": {}
+       },
+       {
+        "id": "got",
+        "title": "讲通的一道题",
+        "text": "TA 拿过笔，自己从头写了一遍，写对了。",
+        "rounds": 4,
+        "lv": 5,
+        "requires": {},
+        "again": true
+       },
+       {
+        "id": "laugh",
+        "title": "讲岔了的一道题",
+        "text": "讲到一半发现自己错了。两个人对着看，都乐了。",
+        "rounds": 4,
+        "lv": 5,
+        "requires": {},
+        "again": true
+       },
+       {
+        "id": "sketch",
+        "title": "给 TA 画的一张图",
+        "text": "画了个歪歪扭扭的三角，TA 说，这回看懂了。",
+        "rounds": 6,
+        "lv": 5,
+        "requires": {},
+        "again": true
+       }
+      ]
+     },
+     {
+      "id": "st_zikao",
+      "name": "自学考试",
+      "lv": 4,
+      "spots": [
+       "lib_seat",
+       "uni_night",
+       "office_desk",
+       "away_desk",
+       "desk_qing",
+       "kid_desk_qing",
+       "desk_mei",
+       "kid_desk_mei",
+       "compound_desk_qing",
+       "compound_kid_desk_qing",
+       "compound_desk_mei",
+       "compound_kid_desk_mei",
+       "middle_desk",
+       "new_desk",
+       "kid_new_desk",
+       "nook_desk_qing",
+       "nook_desk_mei",
+       "class_desk",
+       "rent_desk",
+       "tongzi_desk_qing",
+       "tongzi_kid_desk_qing",
+       "tongzi_desk_mei",
+       "tongzi_kid_desk_mei",
+       "villa_desk_qing",
+       "villa_kid_desk_qing",
+       "villa_desk_mei",
+       "villa_kid_desk_mei",
+       "yard_desk_qing",
+       "yard_kid_desk_qing",
+       "yard_desk_mei",
+       "yard_kid_desk_mei"
+      ],
+      "anywhere": true,
+      "like": "night_class",
+      "requires": {
+       "minAge": 18,
+       "notFlags": [
+        "uni_away",
+        "uni_near",
+        "uni_abroad"
+       ]
+      },
+      "stats": {
+       "mind": 0.36
+      },
+      "needs": {
+       "energy": -7,
+       "mood": -2
+      },
+      "money": 0,
+      "xp": 1.2,
+      "says": {
+       "raw": [
+        "白天的活儿还没缓过来",
+        "书上全是油印子",
+        "一门一门来",
+        "准考证别丢了",
+        "这门去年差两分"
+       ],
+       "good": [
+        "又划掉一门",
+        "末班车上也能看两页",
+        "考场我都认得路了",
+        "还剩四门",
+        "站着也能背"
+       ],
+       "mate": [
+        "你考哪门",
+        "我先替你占个座"
+       ]
+      },
+      "makes": [
+       {
+        "id": "zk1",
+        "title": "头一张合格证",
+        "text": "巴掌大一张纸，盖着红章。你夹进户口本里了。",
+        "rounds": 5,
+        "lv": 4,
+        "requires": {}
+       },
+       {
+        "id": "zk2",
+        "title": "专科文凭",
+        "text": "十二张小纸，换来一个红皮本子。",
+        "rounds": 16,
+        "lv": 4,
+        "requires": {},
+        "steps": [
+         "第三门，过了",
+         "第五门差两分，明年再来",
+         "第五门，过了",
+         "剩末一门",
+         "一共十二门，考了十五回"
+        ],
+        "feat": true,
+        "flags": [
+         "sd_zk"
+        ]
+       },
+       {
+        "id": "zk3",
+        "title": "本科文凭",
+        "text": "没进过一天校门，念完了大学。你把本子在水龙头底下擦了擦手才接。",
+        "rounds": 26,
+        "lv": 5,
+        "requires": {},
+        "steps": [
+         "又领了一张报名表",
+         "末班车上背完一本",
+         "考场换了，你差点走错",
+         "外语考了三回",
+         "论文写在饭桌上",
+         "答辩那天借了件白衬衫"
+        ],
+        "feat": true,
+        "flags": [
+         "uni",
+         "sd_zk_ba"
+        ]
+       },
+       {
+        "id": "zk4",
+        "title": "又一张合格证",
+        "text": "考着玩的一门，也过了。",
+        "rounds": 8,
+        "lv": 4,
+        "requires": {},
+        "again": true
+       },
+       {
+        "id": "night",
+        "title": "上完班看的一章",
+        "text": "工作服还没换，先把这一章看完了。",
+        "rounds": 5,
+        "lv": 4,
+        "requires": {},
+        "again": true
+       },
+       {
+        "id": "bus",
+        "title": "车上背完的一册",
+        "text": "坐过了两站，往回走的时候又背了一遍。",
+        "rounds": 7,
+        "lv": 4,
+        "requires": {},
+        "again": true
+       }
+      ]
+     },
+     {
+      "id": "st_hard",
+      "name": "啃难题",
+      "lv": 6,
+      "spots": [
+       "office_desk",
+       "away_desk",
+       "desk_qing",
+       "kid_desk_qing",
+       "desk_mei",
+       "kid_desk_mei",
+       "compound_desk_qing",
+       "compound_kid_desk_qing",
+       "compound_desk_mei",
+       "compound_kid_desk_mei",
+       "middle_desk",
+       "new_desk",
+       "kid_new_desk",
+       "nook_desk_qing",
+       "nook_desk_mei",
+       "class_desk",
+       "rent_desk",
+       "tongzi_desk_qing",
+       "tongzi_kid_desk_qing",
+       "tongzi_desk_mei",
+       "tongzi_kid_desk_mei",
+       "villa_desk_qing",
+       "villa_kid_desk_qing",
+       "villa_desk_mei",
+       "villa_kid_desk_mei",
+       "yard_desk_qing",
+       "yard_kid_desk_qing",
+       "yard_desk_mei",
+       "yard_kid_desk_mei",
+       "school_gate",
+       "lib_seat_b"
+      ],
+      "anywhere": true,
+      "like": "club_math",
+      "requires": {},
+      "stats": {
+       "mind": 0.46
+      },
+      "needs": {
+       "energy": -8,
+       "mood": -3
+      },
+      "money": 0,
+      "xp": 1.4,
+      "says": {
+       "raw": [
+        "两个钟头，一行没写",
+        "这条路也不通",
+        "先放放",
+        "出题的是人吗",
+        "又绕回来了"
+       ],
+       "good": [
+        "辅助线在这儿",
+        "从结果往回推",
+        "有门儿了",
+        "先别说话",
+        "这道题真漂亮"
+       ],
+       "mate": [
+        "你那条路通了没有",
+        "别告诉我答案",
+        "分头走，看谁先到"
+       ]
+      },
+      "makes": [
+       {
+        "id": "one",
+        "title": "啃了三天的一道题",
+        "text": "答案就一行。前头扔了十一张纸。",
+        "rounds": 6,
+        "lv": 6,
+        "requires": {},
+        "steps": [
+         "头一天，一行没写",
+         "第二天，写了一页，全划了",
+         "第三天，睡醒了，会了"
+        ]
+       },
+       {
+        "id": "city",
+        "title": "市里竞赛的奖状",
+        "text": "考场在河对岸，坐了十站车。回来奖状卷成筒，举着没敢折。",
+        "rounds": 12,
+        "lv": 7,
+        "requires": {
+         "maxAge": 18
+        },
+        "feat": true
+       },
+       {
+        "id": "proof",
+        "title": "自己想出的证法",
+        "text": "比书上短四行。老师抄在黑板上，写了你的名字。",
+        "rounds": 14,
+        "lv": 8,
+        "requires": {},
+        "feat": true
+       },
+       {
+        "id": "next",
+        "title": "又啃下一道",
+        "text": "合上笔帽，窗外都亮了。",
+        "rounds": 6,
+        "lv": 6,
+        "requires": {},
+        "again": true
+       },
+       {
+        "id": "tried",
+        "title": "试错的第九条路",
+        "text": "走不通也记下来，省得下回再走一遍。",
+        "rounds": 7,
+        "lv": 6,
+        "requires": {},
+        "again": true
+       },
+       {
+        "id": "short",
+        "title": "三行写完的解法",
+        "text": "头一回写了两页，今儿早上醒来，三行就够。",
+        "rounds": 9,
+        "lv": 6,
+        "requires": {},
+        "again": true
+       }
+      ]
+     },
+     {
+      "id": "st_project",
+      "name": "跟导师做课题",
+      "lv": 6,
+      "spots": [
+       "uni_gate",
+       "lib_papers"
+      ],
+      "anywhere": true,
+      "like": "study",
+      "requires": {
+       "minAge": 19,
+       "flags": [
+        "uni"
+       ]
+      },
+      "lock": "上了大学才有",
+      "stats": {
+       "mind": 0.42,
+       "charm": 0.05
+      },
+      "needs": {
+       "energy": -8,
+       "mood": -1
+      },
+      "money": 0.2,
+      "xp": 1.3,
+      "says": {
+       "raw": [
+        "数对不上，重做",
+        "又记错一列",
+        "先把瓶子刷了",
+        "导师又问进度了",
+        "说明书是外文的"
+       ],
+       "good": [
+        "这条线，拐弯了",
+        "再重复一遍看看",
+        "导师站在后头没说话",
+        "机器今天听话",
+        "这个数没人见过"
+       ],
+       "mate": [
+        "你记数，我看表",
+        "你那组怎么样"
+       ]
+      },
+      "makes": [
+       {
+        "id": "log",
+        "title": "一本实验记录",
+        "text": "三百多页，咖啡印子两个，涂改过的地方都签了日子。",
+        "rounds": 8,
+        "lv": 6,
+        "requires": {}
+       },
+       {
+        "id": "third",
+        "title": "排在第三的名字",
+        "text": "杂志寄到了，三个名字，你在末一个。你翻开给楼下看门的瞧。",
+        "rounds": 12,
+        "lv": 7,
+        "requires": {},
+        "feat": true
+       },
+       {
+        "id": "data",
+        "title": "又一组数",
+        "text": "抄进表里，这一行没有划掉。",
+        "rounds": 7,
+        "lv": 6,
+        "requires": {},
+        "again": true
+       },
+       {
+        "id": "fail",
+        "title": "没做成的一回",
+        "text": "又没成。日子、天气、哪一步，都记上。",
+        "rounds": 5,
+        "lv": 6,
+        "requires": {},
+        "again": true
+       },
+       {
+        "id": "repeat",
+        "title": "对得上的第三遍",
+        "text": "三遍都是这个数。你把椅子往后一推，站起来了。",
+        "rounds": 9,
+        "lv": 6,
+        "requires": {},
+        "again": true
+       }
+      ]
+     },
+     {
+      "id": "st_write",
+      "name": "写论文",
+      "lv": 7,
+      "spots": [
+       "office_desk",
+       "away_desk",
+       "desk_qing",
+       "kid_desk_qing",
+       "desk_mei",
+       "kid_desk_mei",
+       "compound_desk_qing",
+       "compound_kid_desk_qing",
+       "compound_desk_mei",
+       "compound_kid_desk_mei",
+       "middle_desk",
+       "new_desk",
+       "kid_new_desk",
+       "nook_desk_qing",
+       "nook_desk_mei",
+       "class_desk",
+       "rent_desk",
+       "tongzi_desk_qing",
+       "tongzi_kid_desk_qing",
+       "tongzi_desk_mei",
+       "tongzi_kid_desk_mei",
+       "villa_desk_qing",
+       "villa_kid_desk_qing",
+       "villa_desk_mei",
+       "villa_kid_desk_mei",
+       "yard_desk_qing",
+       "yard_kid_desk_qing",
+       "yard_desk_mei",
+       "yard_kid_desk_mei",
+       "lib_seat",
+       "uni_gate"
+      ],
+      "anywhere": true,
+      "like": "study",
+      "requires": {
+       "minAge": 20,
+       "flags": [
+        "uni"
+       ]
+      },
+      "lock": "上了大学才有",
+      "stats": {
+       "mind": 0.44
+      },
+      "needs": {
+       "energy": -8,
+       "mood": -2
+      },
+      "money": 0,
+      "xp": 1.4,
+      "says": {
+       "raw": [
+        "头一句写了一上午",
+        "删了三段",
+        "参考文献排错了",
+        "这句是废话",
+        "题目还没想好"
+       ],
+       "good": [
+        "这一段立住了",
+        "图画得比字清楚",
+        "再砍一页",
+        "末一句有了",
+        "念一遍，顺"
+       ],
+       "mate": [
+        "你替我看看这句通不通",
+        "你当审稿的，我念"
+       ]
+      },
+      "makes": [
+       {
+        "id": "draft",
+        "title": "一摞草稿",
+        "text": "从一稿到七稿，拿夹子夹着，厚得合不上。",
+        "rounds": 9,
+        "lv": 7,
+        "requires": {},
+        "again": true
+       },
+       {
+        "id": "cut",
+        "title": "删掉的三千字",
+        "text": "舍不得，另存了一份。读一遍，是顺多了。",
+        "rounds": 6,
+        "lv": 7,
+        "requires": {},
+        "again": true
+       },
+       {
+        "id": "cite",
+        "title": "核完的一页出处",
+        "text": "一条一条找着原书对，有一条差了一年，改了。",
+        "rounds": 7,
+        "lv": 7,
+        "requires": {},
+        "again": true
+       }
+      ]
+     },
+     {
+      "id": "st_field",
+      "name": "钻自己的题",
+      "lv": 8,
+      "spots": [
+       "office_desk",
+       "away_desk",
+       "desk_qing",
+       "kid_desk_qing",
+       "desk_mei",
+       "kid_desk_mei",
+       "compound_desk_qing",
+       "compound_kid_desk_qing",
+       "compound_desk_mei",
+       "compound_kid_desk_mei",
+       "middle_desk",
+       "new_desk",
+       "kid_new_desk",
+       "nook_desk_qing",
+       "nook_desk_mei",
+       "class_desk",
+       "rent_desk",
+       "tongzi_desk_qing",
+       "tongzi_kid_desk_qing",
+       "tongzi_desk_mei",
+       "tongzi_kid_desk_mei",
+       "villa_desk_qing",
+       "villa_kid_desk_qing",
+       "villa_desk_mei",
+       "villa_kid_desk_mei",
+       "yard_desk_qing",
+       "yard_kid_desk_qing",
+       "yard_desk_mei",
+       "yard_kid_desk_mei",
+       "lib_seat",
+       "uni_gate"
+      ],
+      "anywhere": true,
+      "like": "club_math",
+      "requires": {
+       "minAge": 16
+      },
+      "stats": {
+       "mind": 0.5
+      },
+      "needs": {
+       "energy": -8
+      },
+      "money": 0,
+      "xp": 1.5,
+      "says": {
+       "raw": [
+        "没人做过，没处抄",
+        "问谁都摇头",
+        "换个问法",
+        "笔记第一页写着：为什么",
+        "走路也在想"
+       ],
+       "good": [
+        "快了",
+        "这儿有个口子",
+        "原来得倒过来看",
+        "十年前那页笔记用上了",
+        "吃饭的时候想通了一半"
+       ],
+       "mate": [
+        "你别笑，我说正经的",
+        "说给你听听，说着说着就通了"
+       ]
+      },
+      "makes": [
+       {
+        "id": "q",
+        "title": "自己提的头一个问题",
+        "text": "写在台历背面。查遍了，还没有人问过。",
+        "rounds": 6,
+        "lv": 8,
+        "requires": {}
+       },
+       {
+        "id": "math",
+        "title": "九页纸的证明",
+        "text": "九页。末一行写完，你把笔帽扣上，出去走了一圈。",
+        "rounds": 40,
+        "lv": 9,
+        "requires": {
+         "flags": [
+          "maj_math"
+         ]
+        },
+        "steps": [
+         "先证了一个小的",
+         "第二步卡了一年",
+         "沈舟来信，提了一句",
+         "绕过去了",
+         "又塌了，从第二步重来",
+         "剩末一个情形",
+         "对上了"
+        ],
+        "feat": true
+       },
+       {
+        "id": "star",
+        "title": "一本星星的账",
+        "text": "三千个晚上，一晚一行。有一颗星，隔四年亮一回。",
+        "rounds": 40,
+        "lv": 9,
+        "requires": {
+         "flags": [
+          "maj_star"
+         ]
+        },
+        "steps": [
+         "记了头一百个晚上",
+         "阴天，补前头的表",
+         "有一颗，亮得不对",
+         "接着记",
+         "镜片磨坏了两块",
+         "周期出来了",
+         "四年零二十天"
+        ],
+        "feat": true
+       },
+       {
+        "id": "bridge",
+        "title": "一座桥的图纸",
+        "text": "六十张蓝图。末一张右下角，有你的名字。",
+        "rounds": 40,
+        "lv": 9,
+        "requires": {
+         "flags": [
+          "maj_bridge"
+         ]
+        },
+        "steps": [
+         "去河边量了水",
+         "头一稿，太重",
+         "第三稿，风一吹就晃",
+         "拿筷子搭了一个",
+         "桥墩往东挪了两米",
+         "晒图，一共六十张",
+         "盖了章"
+        ],
+        "feat": true
+       },
+       {
+        "id": "med",
+        "title": "三百份病历",
+        "text": "三百个人，后来都有了名字。有七个，药换对了。",
+        "rounds": 40,
+        "lv": 9,
+        "requires": {
+         "flags": [
+          "maj_med"
+         ]
+        },
+        "steps": [
+         "抄了五十份",
+         "有七个人，不一样",
+         "又去问了那七个人",
+         "都住在河边",
+         "换了一种药",
+         "睡得着了",
+         "写成一篇"
+        ],
+        "feat": true
+       },
+       {
+        "id": "word",
+        "title": "一本认字的书",
+        "text": "三百本，卖了四十本。有人从很远的地方写信来，问第七页。",
+        "rounds": 40,
+        "lv": 9,
+        "requires": {
+         "flags": [
+          "maj_word"
+         ]
+        },
+        "steps": [
+         "拓片铺了一地",
+         "认出一个「水」",
+         "有一个，两边是手",
+         "错了两年，改过来",
+         "字典里没有，自己添上",
+         "一个字配一页",
+         "印出来，三百本"
+        ],
+        "feat": true
+       },
+       {
+        "id": "own",
+        "title": "又想通一处",
+        "text": "想通了就写一页，抽屉里又厚了一点。",
+        "rounds": 9,
+        "lv": 8,
+        "requires": {},
+        "again": true
+       },
+       {
+        "id": "talk",
+        "title": "散会路上说的一句",
+        "text": "同行追上来问了一句，两个人在路灯底下站了半天。",
+        "rounds": 6,
+        "lv": 8,
+        "requires": {},
+        "again": true
+       },
+       {
+        "id": "far",
+        "title": "外地寄来的一封信",
+        "text": "没见过面的人，把你那篇从头到尾问了一遍。",
+        "rounds": 10,
+        "lv": 8,
+        "requires": {},
+        "again": true
+       }
+      ]
+     },
+     {
+      "id": "st_mentor",
+      "name": "带学生",
+      "lv": 10,
+      "spots": [
+       "uni_gate",
+       "lib_seat",
+       "office_desk",
+       "away_desk",
+       "desk_qing",
+       "kid_desk_qing",
+       "desk_mei",
+       "kid_desk_mei",
+       "compound_desk_qing",
+       "compound_kid_desk_qing",
+       "compound_desk_mei",
+       "compound_kid_desk_mei",
+       "middle_desk",
+       "new_desk",
+       "kid_new_desk",
+       "nook_desk_qing",
+       "nook_desk_mei",
+       "class_desk",
+       "rent_desk",
+       "tongzi_desk_qing",
+       "tongzi_kid_desk_qing",
+       "tongzi_desk_mei",
+       "tongzi_kid_desk_mei",
+       "villa_desk_qing",
+       "villa_kid_desk_qing",
+       "villa_desk_mei",
+       "villa_kid_desk_mei",
+       "yard_desk_qing",
+       "yard_kid_desk_qing",
+       "yard_desk_mei",
+       "yard_kid_desk_mei"
+      ],
+      "anywhere": true,
+      "like": "class_help",
+      "requires": {
+       "minAge": 26
+      },
+      "stats": {
+       "mind": 0.3,
+       "charm": 0.35
+      },
+      "needs": {
+       "energy": -6,
+       "mood": 4
+      },
+      "money": 1,
+      "xp": 1.2,
+      "says": {
+       "raw": [
+        "你先说你的，我听着",
+        "这儿跳了一步",
+        "别怕，画错了擦",
+        "我当年也卡在这儿"
+       ],
+       "good": [
+        "这个我也没想到",
+        "回去写下来，下礼拜给我看",
+        "你讲，我坐底下",
+        "这题归你了"
+       ],
+       "mate": [
+        "你那个学生，我看行",
+        "咱俩一人带一半"
+       ]
+      },
+      "makes": [
+       {
+        "id": "first",
+        "title": "头一个出师的学生",
+        "text": "学生上台讲，你坐末一排。讲完了，先往你这儿看。",
+        "rounds": 12,
+        "lv": 10,
+        "requires": {},
+        "feat": true
+       },
+       {
+        "id": "letter",
+        "title": "一封信",
+        "text": "信是从很远的地方寄来的，开头写着：老师，那道题我做出来了。",
+        "rounds": 10,
+        "lv": 10,
+        "requires": {}
+       },
+       {
+        "id": "three",
+        "title": "一张合影",
+        "text": "三排人，你坐当中。站着的，都比你高了。",
+        "rounds": 16,
+        "lv": 10,
+        "requires": {},
+        "feat": true
+       },
+       {
+        "id": "next2",
+        "title": "又送走一个",
+        "text": "送到校门口。桌上留着一本还给你的书。",
+        "rounds": 10,
+        "lv": 10,
+        "requires": {},
+        "again": true
+       },
+       {
+        "id": "fix",
+        "title": "改满红字的一稿",
+        "text": "改得比原文还长。末尾补了一句，写得不错。",
+        "rounds": 6,
+        "lv": 10,
+        "requires": {},
+        "again": true
+       },
+       {
+        "id": "visit",
+        "title": "回来看你的学生",
+        "text": "坐了半个钟头，临走把你桌上的茶续上了。",
+        "rounds": 9,
+        "lv": 10,
         "requires": {},
         "again": true
        }

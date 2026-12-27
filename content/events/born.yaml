@@ -209,7 +209,7 @@
   kind: solo
   stage: young
   weight: 6
-  requires: { minAge: 22, maxAge: 29, flags: [ born_tongzi ] }
+  requires: { notFlags: [grad, phd], minAge: 22, maxAge: 29, flags: [ born_tongzi ] }
   title: 工作服的味儿
   text: 新单位的同事凑过来闻了闻你的外套：「怎么一股炒菜味儿？」走廊里挂了一宿，家家的菜都在上头。
   options:
@@ -299,7 +299,7 @@
   kind: solo
   stage: young
   weight: 8
-  requires: { minAge: 25, maxAge: 29, flags: [ born_compound ], notFlags: [ fam_cut, left_city, no_job, rx_quota_took, rx_quota_back ] }
+  requires: { minAge: 25, maxAge: 29, flags: [ born_compound ], notFlags: [fam_cut, left_city, no_job, rx_quota_took, rx_quota_back, grad, phd] }
   title: 一个名额
   text: 单位有一个进修的名额，考试你排第三。晚上你爸放下电话，说：「名单上，你在头一个。」
   options:
@@ -433,7 +433,7 @@
   kind: solo
   stage: young
   weight: 6
-  requires: { minAge: 22, maxAge: 28, flags: [ born_villa ], notFlags: [ no_job ] }
+  requires: { minAge: 22, maxAge: 28, flags: [ born_villa ], notFlags: [no_job, grad, phd] }
   title: 头一份工钱
   text: 头一个月的工钱，薄薄一个信封。家里一顿饭吃得比它多。你数了两遍，一分不差。
   options:

@@ -5,7 +5,7 @@
   kind: solo
   stage: young
   weight: 3
-  requires: { minAge: 23, maxAge: 29, flags: [era_xiahai], notFlags: [job_trade, job_craft, job_labor, job_odd, left_city, own_shop, own_stall, laid_off, no_job, quit_job] }
+  requires: { minAge: 23, maxAge: 29, flags: [era_xiahai], notFlags: [job_trade, job_craft, job_labor, job_odd, left_city, own_shop, own_stall, laid_off, no_job, quit_job, grad, phd] }
   title: 停薪留职
   text: 同屋的老同事办了停薪留职，在街口盘了个门脸卖衣裳。他来找你：缺个合伙的。
   options:

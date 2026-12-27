@@ -349,7 +349,21 @@ for (let seed = 1; seed <= LIVES; seed++) {
   // 爱好练到几级（pu_）、做成的东西（pm_）、好好学习那条线走到几级（pl_，content/pursuits）也一样：要点一下、一回一回做下去才有，这里不做。
   // 做不做得到由 pursuit.test 兜着，读这些标记的事和结局走不走得到由 read_paint.test 这样各条线自己的测试兜着
   const NO_PROMISE = ["x_promises_kept"];
-  const held = (flags) => (flags ?? []).some((f) => PENDING.includes(f) || NO_MONEY.includes(f) || NO_PROMISE.includes(f) || /^(sk|sh|pu|pm|pl)_/.test(f));
+  // 往下接着的标记也算：做的时候口子里发的（gives），和每一处发它的地方都要上面那些才走得进去的（学习五级才考得了研，考了研才有 grad、ms、scholar）
+  const clicked = new Set(C.pursuits.list.flatMap((k) => [...(k.gives ?? []), ...k.ways.flatMap((w) => w.makes.flatMap((m) => m.flags ?? []))]));
+  {
+    const by = new Map(), needs = (rq) => (rq?.flags ?? []).some((f) => /^(pu|pm|pl)_/.test(f) || clicked.has(f));
+    const put = (e, o, flags) => { for (const f of flags ?? []) by.set(f, [...(by.get(f) ?? []), [e, o]]); };
+    for (const e of [...C.events, ...C.story.events]) {
+      for (const o of e.options) put(e, o, [...(o.effects?.flags ?? []), ...(o.check?.success?.flags ?? []), ...(o.check?.fail?.flags ?? [])]);
+      for (const r of [...Object.values(e.resonance ?? {}), e.dissonance]) put(e, null, r?.flags);
+    }
+    for (let grew = true; grew;) {
+      grew = false;
+      for (const [f, from] of by) if (!clicked.has(f) && from.every(([e, o]) => needs(e.requires) || needs(o?.requires))) { clicked.add(f); grew = true; }
+    }
+  }
+  const held = (flags) => (flags ?? []).some((f) => PENDING.includes(f) || NO_MONEY.includes(f) || NO_PROMISE.includes(f) || /^(sk|sh|pu|pm|pl)_/.test(f) || clicked.has(f));
   // 事情出在哪张图上，那张图得去得了：新房小区要先买上房（scene 的 unlock），这里也走不到
   const sceneHeld = (where) => {
     if (!where) return false;

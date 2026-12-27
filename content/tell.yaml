@@ -14,7 +14,7 @@
 #
 # {a} 是说的人，{b} 是接的人，两块屏幕上是同一段字。「纸」是成绩单、录取通知、调令，哪道关都念得通；不写考没考上，只写过没过。
 
-gates: [m_junior, m_senior, m_gaokao, m_retake, m_job, m_rise]
+gates: [m_junior, m_senior, m_gaokao, m_retake, m_job, m_rise, m_phd]
 gain: { close: 1, ok: { from: 4, to: 4 }, bad: { from: 9, to: 4 } }
 
 hows:

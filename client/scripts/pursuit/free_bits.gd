@@ -9,6 +9,7 @@ extends RefCounted
 ##   Speeds     快慢三档
 ##   LevelUp    升级那一下：几级、怎么叫、开了什么
 ##   Kept       攒下的一样东西（「攒下的」那一页）
+##   Bye        接着往前过那一下：停了几天、各样练到哪儿、还惦记着什么
 ##   Made       做成了一样东西：从左边递进来的一张小卡
 
 const P := preload("res://scripts/ui/palette.gd")
@@ -337,6 +338,39 @@ class LevelUp extends BaseButton:
 			return
 		Kit.text(self, Vector2(x, 114.0), "会了：" + "、".join(PackedStringArray(open)), P.FS_LABEL, P.INK, false, size.x - x - 24.0)
 		Kit.text(self, Vector2(x, 152.0), (over + "。" if over != "" else "") + "点一下，换成%s" % str(open[0]), P.FS_CAPTION, P.INK_MID, false, size.x - x - 24.0)
+
+
+class Bye extends BaseButton:
+	const W := 760.0
+	var color := P.QING
+	var days := 1
+	var rows: Array = []   ## [叫什么, 练到哪儿]
+	var aim := ""
+
+	func _init(c: Color, n: int, r: Array, left: String) -> void:
+		color = c
+		days = n
+		rows = r
+		aim = left
+		size = Vector2(W, 96.0 + rows.size() * 44.0 + (46.0 if aim != "" else 0.0))
+		focus_mode = Control.FOCUS_NONE
+		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		accessibility_name = "停了 %d 天" % days
+		pressed.connect(queue_free)
+
+	func _draw() -> void:
+		Paper.sheet(get_canvas_item(), Rect2(Vector2.ZERO, size), P.PAPER_HI, P.INK, color, Vector2(7, 9), 4.0)
+		Paper.tape(self, Vector2(size.x / 2.0, 0.0), 150.0)
+		Kit.text(self, Vector2(32.0, 60.0), "停了 %d 天" % days, P.FS_H, P.INK, false, -1.0, P.serif())
+		Kit.text(self, Vector2(W - 32.0, 58.0), "岁数接着走", P.FS_CAPTION, P.INK_MID, true)
+		var y := 108.0
+		for r in rows:
+			Kit.text(self, Vector2(32.0, y), str(r[0]), P.FS_LABEL, P.INK, false, -1.0, P.display())
+			Kit.text(self, Vector2(W - 32.0, y), str(r[1]), P.FS_LABEL, color, true, -1.0, P.display())
+			y += 44.0
+		if aim != "":
+			Kit.hair(self, Vector2(32.0, y - 24.0), Vector2(W - 32.0, y - 24.0))
+			Kit.text(self, Vector2(32.0, y + 12.0), "还惦记着 " + aim, P.FS_CAPTION, P.INK_MID, false, W - 64.0)
 
 
 ## 攒下的一样：票面朝上摆着，看看，点不动

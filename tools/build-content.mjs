@@ -1275,7 +1275,7 @@ const PURSUIT_REQ_KEYS = ["minAge", "maxAge", "flags", "notFlags"];
 const PURSUIT_ANCHORS = { "@desk": /(^|_)desk(_|$)/, "@corner": /(^|_)corner(_|$)/ }; // 各家的书桌、各家放大件的那个角
 const pursuitRaw = load("pursuits/common.yaml") ?? {};
 const PURSUIT_LINES = (pursuitRaw.lines ?? []).map((l) => l.id); // 按钮页照这个先后摆，一条线一个同名的文件
-const pursuits = { ...pursuitRaw, asks: load("pursuits/asks.yaml") ?? [], list: [] };
+const pursuits = { ...pursuitRaw, asks: load("pursuits/asks.yaml") ?? [], aims: load("pursuits/aims.yaml") ?? {}, list: [] };
 const pursuitSpots = []; // [在哪儿写的, 做法, 点位选择]
 const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项: -几分 } }]，关口读完再编
 {
@@ -1415,6 +1415,27 @@ const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项:
     }
     if (line === "sport") for (const f of ["sp_hurt", "sp_scar", "sp_rival", "sp_beat", "sp_cup", "sp_cup_city", "sp_mara", "sp_vs", "sp_ten", "sp_taught", "inj_wrist", "inj_shoulder", "inj_knee", "inj_ankle"]) produced.add(f); // server/src/sport.ts 打的
     for (const lv of [2, 5, 8]) produced.add(`pl_${line}_${lv}`);
+  }
+  {
+    const A = pursuits.aims, w = "pursuits/aims.yaml", ids = new Set(), natures = (load("nature.yaml")?.list ?? []).map((x) => x.id);
+    const lean = (z, o) => { for (const [l, v] of Object.entries(o ?? {})) if (!PURSUIT_LINES.includes(l) || !num(v, 0, 1)) errors.push(`${z}.${l}: 哪条线偏爱几分，0 ~ 1`); };
+    checkKeys(w, A, ["life", "tempers", "talents"]);
+    for (const a of A.life ?? []) {
+      const z = `${w}#${a.id}`;
+      checkKeys(z, a, ["id", "name", "done", "make", "count", "lvs"]);
+      if (!/^al_[a-z_]+$/.test(a.id ?? "") || ids.has(a.id)) errors.push(`${z}: id 要写 al_ 开头，不许重`);
+      ids.add(a.id);
+      word(`${z}.name`, a.name, 11);
+      word(`${z}.done`, a.done, 40);
+      if (["make", "count", "lvs"].filter((x) => a[x]).length !== 1) errors.push(`${z}: make / count / lvs 挑一种写`);
+      const made = pursuits.list.find((x) => x.id === a.make?.[0])?.ways.flatMap((y) => y.makes).find((m) => m.id === a.make[1]);
+      if (a.make && (!made || made.again || made.with)) errors.push(`${z}.make: [爱好, 做出来的那一样]，要一个人做得成、只做一回的`);
+      if (a.count) { checkKeys(`${z}.count`, a.count, ["tag", "p", "line", "with", "n"]); if (!num(a.count.n, 2, 160)) errors.push(`${z}.count.n: 2 ~ 160`); }
+      if (a.lvs) { checkKeys(`${z}.lvs`, a.lvs, ["n", "lv"]); if (!num(a.lvs.n, 1, 8) || !num(a.lvs.lv, 1, 10)) errors.push(`${z}.lvs: { n: 几样, lv: 几级 }`); }
+    }
+    for (const id of natures) if (!num(A.tempers?.[id]?.stay, 2, 40)) errors.push(`${w}.tempers.${id}: 六样性子都要写，stay 2 ~ 40`);
+    for (const [id, x] of Object.entries(A.tempers ?? {})) { if (!natures.includes(id)) errors.push(`${w}.tempers: 没有性子 "${id}"`); checkKeys(`${w}.tempers.${id}`, x, ["stay", "lines"]); lean(`${w}.tempers.${id}.lines`, x.lines); }
+    for (const [id, x] of Object.entries(A.talents ?? {})) lean(`${w}.talents.${id}`, x);
   }
   const lineOf = (x) => x.line ?? pursuits.list.find((k) => k.id === x.p)?.line;
   for (const line of PURSUIT_LINES) if (pursuits.list.some((k) => k.line === line) && pursuits.asks.filter((a) => lineOf(a) === line).length < 3) errors.push(`pursuits/asks.yaml: ${line} 至少三件`);

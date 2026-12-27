@@ -124,7 +124,7 @@ function freeAskPick(s: LifeState, c: Content, role: Role, at: number): string |
 function freeAskView(s: LifeState, c: Content): any {
   var k = s.free && s.free.knock, a = k && freeAskOf(s, c, k.id);
   if (!k || !a) return null;
-  var out: any = { role: k.role, id: a.id, text: a.text, options: a.options.map(function (o) { return o.money && o.money < 0 ? o.label + " · 花 " + -o.money : o.label; }) };
+  var out: any = { role: k.role, id: a.id, text: a.text, options: a.options.map(function (o) { return o.money && o.money < 0 ? o.label + " · 花 " + moneyText(-o.money, moneyGrown(s)) : o.label; }) };
   if (k.part) out.part = k.part;
   if (a.who) out.who = a.who;
   return out;

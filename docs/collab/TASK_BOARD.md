@@ -69,6 +69,7 @@
 | `T-VIS-09` | 平常走路也看得清脸：头占画面从 6.7% 到 10.4%，镜头往前走、两个人都框住、歇久了退开看风景 | `[CLAUDE]` | `client/scripts/world/world_view.gd`（`PUSH_*`）, `client/scripts/world3d/stage3d.gd`（`usual_eye`）, `tools/shots/walkcam.gd` | `T-VIS-08` | `DONE` | 规矩在 `docs/STAGE3D.md`「平常就看得清脸」 |
 | `T-VIS-36` | **给 Pt.2 的单子**：体育的动作。现在借的是现成的：乒乓球借体校训练，篮球借踢球，游泳借下河学游泳。想要：乒乓球挥拍（正手、反手、弯腰捡球）、篮球（拍球、投篮）、跑步按等级三副样子（喘、匀、轻）、水里的蛙泳和自由泳；手生和手熟两副样子（看 `WORLD.pursuit` 的级数）；手里的家什：球拍、篮球、足球、泳镜 | `[CLAUDE]` Pt.2 | `client/scripts/world3d/motion3d.gd`, `content/map.yaml`（各练法的 `like`） | `T-GP-36` | `IN_PROGRESS` | 做好一样，把 `content/pursuits/sport.yaml` 里那几种练法的 `like` 换过去就行。**12-27 Pt.2**：乒乓球、篮球、足球、跑步在 `T-MOD-27/28`，下水游泳和羽毛球在 `T-MOD-33`，都按级数分生熟，`like` 不换也认得（`daily3d.gd` 的 `WAYS` 先按做法、再按爱好的 id 查）。还差投篮和泳镜。羽毛球这样爱好已加（id `badminton`，`T-GP-36`）。**还想要**：打羽毛球的声音（拍弦砰的一声、球落地），现在借的是 `club_sport` 的 |
 | `T-VIS-37` | **给 Pt.2 的单子**：关掉 3D 以后练琴的样子。12-27 用网页版从头走了几世看见的（云端没有显卡，自动退成平面小人）：练吉他手底下是一架钢琴，写歌、教孩子弹是空着手唱；有一回事件卡上的人只来得及画出头，身子晚一拍（只碰见一次，没查实） | Tongsui Pt.2 | `client/scripts/world/actor.gd`（`ACTION_LOOP` 那张表、平面小人的道具） | `T-MOD-27` | `TODO` | 立体的那套是对的，吉他抱得住，看过图。平面小人按 `like` 找姿势，没有吉他这一样；要么添一把吉他，要么学 `daily3d.gd` 的 `WAYS` 按做法认。不急，只有关了 3D 和很慢的机器上才看得见 |
+| `T-VIS-38` | **给 Pt.2 的单子**：干活的动作。十三行现在借现成的：写材料、打字借写作业，招呼客人、开会借聊天，搬砖卸货借扛麻包，画海报借写生，看病借聊天。想要：炒菜颠勺、切菜、擀面；踩梯子砌墙；蹲着修车；站讲台写板书；听诊、量血压；举着相机采访；吹哨带队；柜台后头收钱找钱、上门板、挂招牌。场景想要：报馆一间屋、医院走廊和诊室、后厨灶台、自己店里头（九种，招牌上的字由服务器给，`part_work.<谁>.shop.sign`） | Tongsui Pt.2 | `client/scripts/world3d/daily3d.gd`（`WAYS` 按做法认，做法 id 在 `content/pursuits/work.yaml`） | `T-CNT-31` | `TODO` | 按级数换衣裳也行（工作服、白大褂、厨师帽）。先做后厨、医院、自己的店最显眼 |
 
 ---
 
@@ -239,6 +240,7 @@
 | `T-CNT-28` | 选了一样的，也得变点什么：在外地那二十六场里五十四处选到一块儿、各说各的结尾，加上别处常碰上的十三处，只动词 | `[CLAUDE]` | `content/events/**`, `content/story.yaml` | `T-CNT-26` | `DONE` | 写法在 `docs/DRAMA.md` 第二节；选项和数值没动 |
 | `T-CNT-29` | 从前埋下的，别让满的日子挤掉：收从前那一笔的小事一定留，平常日子先轮到它；没有下文的再少留一点，一世不变长 | `[CLAUDE]` | `server/src/{breath,world}.ts`, `server/test/breath.test.mjs`, `docs/PACE.md` | `T-GP-29` | `REVIEW` | 一世收回的伏笔 7.8 到 10.9 条，量法在 `docs/PACE.md` 第三节 |
 | `T-CNT-30` | 好好学习这条人生路：考研、读博、答辩、留校或进研究所、评教授；三十件念书人的事、十三种结局；学习十级，考试排名次、投稿会退；没赶上大学的能自考、三四十岁再考 | `[CLAUDE]` | `content/pursuits/study.yaml`, `content/events/{study,study_gates,milestones,career}.yaml`, `content/{tracks,shifts,endings,atlas}.yaml`, `server/src/pursuit_study.ts`, `docs/STUDY.md` | 爱好公共层（PR 351） | `REVIEW` | 协议、存档不变。要 Pt.2 帮忙的：写作业以外的念书动作（站着背书、黑板前讲题、实验台前记数）、大学教室和研究所里头的样子，现在借的是写作业的动作和大学门口 |
+| `T-CNT-31` | 工作干得出名堂：十三行各十级、每行上司搭档对头三个人各八件（第二回说的是上回那件）、考评、今天交代的活、六级分带人和钻手艺、换一行、九种店能两个人守；十八件干活干出来的事、五个结局；主线添后厨、报馆、美工、教练、医院五行 | `[CLAUDE]` | `content/pursuits/work.yaml`, `content/{careers,shops}.yaml`, `content/events/jobs.yaml`, `server/src/{career,part_work,pursuit_job}.ts`, `client/scripts/pursuit/{work_bits.gd,parts/work.gd}`, `docs/WORK.md` | 自由日子的口子（PR 374） | `REVIEW` | 协议、存档不变（`Person.job` 可选，旧档没有照样过） |
 | `T-CNT-10` | 五种出身各想要一样、怕一样，和别人成家的那位爱人是个人；隔着两个人的秘密，走完了一起看 | `[CLAUDE]` | `content/events/{wants,mate}.yaml`, `content/after/{wants,mate}.yaml`, `content/secrets.yaml`, `server/src/{arc,secret}.ts`, `client/scripts/ui/secret_card.gd`, `docs/WANTS.md` | 无 | `DONE` | 引擎先合（#233），内容跟着；不动协议和存档版本 |
 
 ---

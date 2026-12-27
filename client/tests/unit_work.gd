@@ -130,7 +130,7 @@ func _run() -> void:
 	var job := {"id": "office", "lv": 8, "title": "科长", "path": "hand", "r": [6, 8, 3], "foe": 7, "rev": 12, "perf": 74, "stars": 2, "task": ["wk_of_draft", 1, 3]}
 	await world({"qing": job, "mei": {"id": "cook", "lv": 4}}, {"office": [8, 45, 0]}, ["job_desk"])
 	check(page.tab_at == "" and main.modal_body.find_children("*", "Control", true, false).any(func(c): return is_instance_of(c, Papers.Badge)), "有工作的头一眼是工牌")
-	check(page.line_sub() == str(page.career("office").fork.hand.ranks[0]), "挑了钻手艺的，八级叫另一套名字")
+	check(page.rank("office", 8, job) == str(page.career("office").fork.hand.ranks[0]) and page.line_sub() == "坐办公室", "挑了钻手艺的，八级叫另一套名字")
 	check(all(Papers.Task).size() == 1, "交代的活摆出来")
 	check(all(Bits.WayTicket).size() >= 6, "这一行的干法都在底下")
 	all(Papers.Task)[0].pressed.emit()

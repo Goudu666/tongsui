@@ -56,7 +56,8 @@ func rank(id: String, lv: int, d: Dictionary) -> String:
 func line_sub() -> String:
 	var d := mine()
 	if d.has("id"):
-		return _trade(d) if d.has("shop") else rank(str(d.id), int(d.get("lv", 0)), d)
+		var r := rank(str(d.id), int(d.get("lv", 0)), d)
+		return _trade(d) if d.has("shop") or r.length() > 4 else r  # 签上只写得下四个字
 	return "做学问去了" if str(d.get("why", "")) == "study" else "还没着落"
 
 

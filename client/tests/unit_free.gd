@@ -266,7 +266,7 @@ func _run() -> void:
 	world(hard, {"zz_flute": [3, 91, 0]})
 	ui._process(0.1)
 	check(ui.ask_box.get_child_count() == 4 and ui.strip.sub.contains("6 轮"), "卡住了：三个办法，条上写还要几轮")
-	check(str(ui.ask_box.get_child(2).text).contains("花 8"), "找人教要多少钱写在按钮上")
+	check(str(ui.ask_box.get_child(2).text).contains("花 " + load("res://scripts/ui/money.gd").text(8.0)), "找人教要多少钱写在按钮上")
 	(ui.ask_box.get_child(1) as Button).pressed.emit()
 	check(sent({"wall": "grind"}) == 1 and ui.ask_box.get_child_count() == 0, "点了就收")
 	hard.who.qing.wall["how"] = "grind"

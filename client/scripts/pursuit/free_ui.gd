@@ -20,6 +20,7 @@ const Director := preload("res://scripts/world3d/director3d.gd")
 const Unveil := preload("res://scripts/ui/unveil.gd")
 const T := preload("res://scripts/pursuit/free_text.gd")
 const Bits := preload("res://scripts/pursuit/free_bits.gd")
+const Money := preload("res://scripts/ui/money.gd")
 const Ink := preload("res://scripts/pursuit/free_ink.gd")
 const PAINT_ART := "res://scripts/pursuit/paint_art.gd"  ## 画出来的那张长什么样（读书画画那条线的），没有就只写字
 const BOX := "FreePick"
@@ -449,7 +450,7 @@ func _asks() -> void:
 	elif asking:
 		line = str(wall.get("text", ""))
 		var fee := int(wall.get("fee", 0))
-		var who := "问问%s" % _name() if bool(wall.get("ta", false)) else ("找人教 · 花 %d" % fee if fee > 0 else "找大人问")
+		var who := "问问%s" % _name() if bool(wall.get("ta", false)) else ("找人教 · 花 " + Money.text(fee) if fee > 0 else "找大人问")
 		keys = [["再磨磨", func(): _pass_wall("grind")], [who, func(): _pass_wall("ask")], ["搁两天", func(): _pass_wall("leave")]]
 	elif not knock.is_empty():
 		m.juice.cue("page", -8.0)

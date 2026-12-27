@@ -286,6 +286,11 @@ void fragment() {
 		}
 		worn = 1.0;
 	}
+	float still = pattern == 8 ? 0.0 : hush(wpos);
+	vec3 plain = (pattern == 7 ? mix(col_a, col_b, 0.45) : mix(col_a, col_b, pattern == 1 || pattern == 4 || pattern == 10 ? 0.16 : 0.0)) * mix(0.92, 1.04, broad.r);
+	if (pattern == 0) plain *= COLOR.rgb;
+	col = mix(col, plain, still * (pattern == 7 ? 0.45 : 1.0));
+	nn *= 1.0 - still;
 	float out_k = dry_n > 0 ? outdoor(wpos) : 1.0;
 	in_room = 1.0 - out_k;
 	vec3 bn = wnrm;
@@ -312,7 +317,7 @@ void fragment() {
 		float damp = (1.0 - smoothstep(0.0, 0.30 + 0.55 * dirt.r, h)) * step(-0.05, h);
 		col *= 1.0 - (0.16 + 0.26 * grime) * damp;
 		col *= 1.0 - 0.34 * (1.0 - smoothstep(0.0, 0.10, h)) * step(-0.05, h);
-		col *= 1.0 - 0.24 * grime * smoothstep(0.76, 0.96, dirt.a) * (1.0 - in_room);
+		col *= 1.0 - 0.17 * grime * (1.0 - still) * smoothstep(0.76, 0.96, dirt.a) * (1.0 - in_room);
 	}
 	bn = normalize(bn + (tu * nn.x + tv * nn.y) * mix(0.55, 1.0, clamp(relief, 0.0, 1.0)));
 	// 背光的那一块也有高低：朝上的接着天光亮一点，缝里暗

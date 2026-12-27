@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """场景的细纹：砖、抹灰、石料、柏油、木纹、漆面、脏、帆布，八层一张，四边都接得上。
+除了「脏」，每层都取自真东西的扫描（Poly Haven，CC0，名单在 SCANS），只留深浅和起伏，颜色还归各场景自己定。
 
-    python3 tools/art/build_grain.py            # 写 client/art3d/grain/grain.png（4×2 格，每格 512）
+    python3 tools/art/build_grain.py            # 写 client/art3d/grain/grain.png（4×2 格，每格 512）。头一回会下 40 MB 扫描图，存在 ~/.cache/tongsui-scans
     python3 tools/art/build_grain.py /tmp/看     # 另外把每层放大存一份，给人看
 
 每层四个通道（surface.gdshader、indoor.gdshader 取）：
@@ -9,14 +10,17 @@
     B    深浅（0.5 是原色，往上亮、往下暗）
     A    高低，或者这一层自己的遮罩：砖 1 缝 0；漆面磕掉的地方 1；脏那层是往下淌的水印
 脏那层（6）没有法线，四个通道是四种大小的噪声，着色器拿来代替现算的 noise。
-只用 numpy。种子写死，重跑一遍逐字节相同。
+用 numpy 和 PIL。种子写死，重跑一遍一样。
 """
+import json
 import os
 import struct
+import subprocess
 import sys
 import zlib
 
 import numpy as np
+from PIL import Image, ImageFilter
 
 N = 512
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -86,121 +90,117 @@ def pack(height, tone, mask, bump):
     return np.concatenate([n * 0.5 + 0.5, np.clip(tone, 0, 1)[..., None], np.clip(mask, 0, 1)[..., None]], -1)
 
 
+# 层 → 扫描图。https://polyhaven.com/a/<名字>，许可 CC0 1.0（docs/ASSETS.md 有出处）
+SCANS = {"brick": "red_brick_03", "plaster": "painted_plaster_wall", "stone": "concrete_floor_worn_001", "asphalt": "asphalt_04",
+         "wood": "wood_table_worn", "enamel": "green_metal_rust", "canvas": "rough_linen"}
+CACHE = os.path.expanduser("~/.cache/tongsui-scans")
+
+
+def scan(name, kind):
+    """一张扫描图，0..1。kind：Diffuse 颜色、nor_gl 法线、Displacement 高低"""
+    path = os.path.join(CACHE, "%s_%s.jpg" % (name, kind))
+    if not os.path.exists(path):
+        os.makedirs(CACHE, exist_ok=True)
+        ask = ["curl", "-sSf", "-m", "120", "-A", "asset-fetch/1.0"]
+        files = json.loads(subprocess.check_output(ask + ["https://api.polyhaven.com/files/" + name]))
+        subprocess.check_call(ask + [files[kind]["1k"]["jpg"]["url"], "-o", path])
+    return Image.open(path)
+
+
+def blur_free(a, r):
+    """随便多大的图都能糊一下（blur 只认 N×N）"""
+    im = Image.fromarray(np.uint8(np.clip(a, 0, 1) * 255)).filter(ImageFilter.GaussianBlur(r))
+    return np.asarray(im, float) / 255
+
+
+def shrink(im, turn=False):
+    im = im.convert("RGB").resize((N, N), Image.LANCZOS)
+    return np.asarray(im.transpose(Image.ROTATE_90) if turn else im, float) / 255
+
+
+def from_scan(name, tone_std, bump_std, mask, turn=False, flat=60.0, fine=0.7):
+    """一层：B 是去掉大片色差的深浅，RG 是扫描的法线，力气都调到定好的大小。
+    flat：比这还宽的明暗摊平（不然一格一格重复看得出来）；fine：最细的那点颗粒留几成，留满了远看就是一片麻"""
+    rgb = shrink(scan(name, "Diffuse"), turn)
+    lum = rgb @ np.array([0.30, 0.56, 0.14])
+    t = lum - blur(lum, flat)
+    soft = blur(t, 1.2)
+    t = soft + (t - soft) * fine
+    t = np.clip(t / t.std(), -3.2, 3.2)
+    n = shrink(scan(name, "nor_gl"), turn)[..., :2] * 2 - 1
+    if turn:                       # 图逆着转了九十度，法线也得跟着转
+        n = np.stack([-n[..., 1], n[..., 0]], -1)
+    n = n - n.mean((0, 1))
+    n = np.clip(n / n.std() * bump_std, -0.6, 0.6)
+    return np.concatenate([n * 0.5 + 0.5, (0.5 + t * tone_std)[..., None], np.clip(mask(t, rgb), 0, 1)[..., None]], -1)
+
+
 def brick():
-    # 横 8 块、竖 16 皮：一块 64×32 像素（0.24×0.065 米）
+    """横 8 块、竖 16 皮：一块 64×32 像素（0.24×0.065 米），排法要和 surface.gdshader 对得上，所以砖缝自己排，
+    每一块的面从扫描的砖墙上剪：找得到整块不带缝的地方就剪一块，缝里填扫描的灰"""
+    name = SCANS["brick"]
+    src = np.asarray(scan(name, "Diffuse").convert("RGB").resize((768, 768), Image.LANCZOS), float) / 255
+    high = np.asarray(scan(name, "Displacement").convert("L").resize((768, 768), Image.LANCZOS), float) / 255
+    nor = np.asarray(scan(name, "nor_gl").convert("RGB").resize((768, 768), Image.LANCZOS), float)[..., :2] / 255 * 2 - 1
+    lum = src @ np.array([0.30, 0.56, 0.14])
+    face = high > np.percentile(high, 38)
+    w, h = 70, 38
+    acc = np.pad(np.cumsum(np.cumsum(face, 0), 1), ((1, 0), (1, 0)))
+    full = (acc[h:, w:] - acc[:-h, w:] - acc[h:, :-w] + acc[:-h, :-w]) / (w * h)
+    # 剪的那一块里不能带着缝：缝比砖浅，最亮的那点和中间色差得越少越好
+    glare = np.lib.stride_tricks.sliding_window_view(blur_free(lum, 2), (h, w))[::4, ::4]
+    glare = np.percentile(glare.reshape(*glare.shape[:2], -1), 97, axis=2) - np.median(glare.reshape(*glare.shape[:2], -1), axis=2)
+    cost = glare + (1 - full[::4, ::4]) * 0.5
+    spots = np.argwhere(cost < np.percentile(cost, 4)) * 4
     warp_x = cloud(5) * 1.0 + cloud(1.6) * 0.5
     warp_y = cloud(5) * 1.0 + cloud(1.6) * 0.5
     y = (YY + warp_y) % N
     row = np.floor(y / 32).astype(int) % 16
     x = (XX + warp_x + (row % 2) * 32) % N
     col = np.floor(x / 64).astype(int) % 8
+    pick = spots[rng.integers(0, len(spots), (16, 8))]
+    sy = (pick[row, col, 0] + 3 + y % 32).astype(int)
+    sx = (pick[row, col, 1] + 3 + x % 64).astype(int)
+    skin = lum[sy, sx]
+    each = np.array([[lum[p[0]:p[0] + h, p[1]:p[1] + w].mean() for p in r] for r in pick])
+    each = (each - each.mean()) / (each.std() + 1e-6)
+    fine = skin - blur(skin, 14)
     shift = rng.uniform(-1.4, 1.4, (16, 8))
     ex = np.minimum(x % 64, 64 - x % 64) * 1.875   # 换算成同样的毫米数
     ey = np.minimum(y % 32, 32 - y % 32) + shift[row, col]
-    edge = np.minimum(ex, ey)
+    edge = np.minimum(ex, ey) + (blur(fine, 1.0) / fine.std()) * 0.9   # 边不是尺子画的
     body = step(2.2, 4.6, edge)
     crown = step(2.0, 9.0, edge)
-    each = rng.standard_normal((16, 8))[row, col]
-    tilt_x = rng.uniform(-1, 1, (16, 8))[row, col] * ((x % 64) / 64 - 0.5)
-    tilt_y = rng.uniform(-1, 1, (16, 8))[row, col] * ((y % 32) / 32 - 0.5)
-    pits = step(1.7, 2.5, cloud(1.3)) * body
-    grit = cloud(0.7)
-    h = body * 3.0 + crown * 1.1 + (tilt_x + tilt_y) * 1.3 * body - pits * 1.5 + grit * 0.10 + cloud(4) * 0.18
-    tone = 0.5 + body * (each * 0.052 + cloud(9) * 0.022 + grit * 0.020 - pits * 0.16) + (1 - body) * (grit * 0.05)
-    # 砖面上一道道拉坯的浅痕、几块泛白的碱
-    tone += body * 0.018 * cloud(14, 0.8)
-    salt = step(0.9, 2.2, fract_cloud(26)) * step(0.2, 1.0, cloud(1.2))
-    tone += salt * 0.10
-    return pack(h, tone, body, 0.55)
+    out = pack(body * 3.0 + crown * 1.1 + cloud(0.8) * 0.1, np.full((N, N), 0.5), body, 0.55)
+    dent = nor[sy, sx] - nor.mean((0, 1))
+    out[..., :2] = np.clip(out[..., :2] + dent / nor.std() * 0.030 * body[..., None], 0, 1)
+    out[..., 2] = np.clip(0.5 + body * (each[row, col] * 0.045 + np.clip(fine / fine.std(), -3, 3) * 0.022) + (1 - body) * cloud(1.0) * 0.03, 0, 1)
+    return out
 
 
 def plaster():
-    trowel = cloud(26, 5) * 0.8 + cloud(9, 2.2) * 0.45
-    sand = cloud(0.75)
-    d1, d2, _ = cells(26)
-    line = d2 - d1 + cloud(3) * 2.4 + cloud(1.2) * 0.9
-    crack = (1 - step(0.4, 1.7, np.abs(line))) * step(0.35, 1.1, fract_cloud(46))
-    pits = step(2.2, 2.9, cloud(1.0))
-    h = trowel * 0.9 + sand * 0.22 - crack * 2.2 - pits * 1.2
-    tone = 0.5 + trowel * 0.018 + sand * 0.016 - crack * 0.24 - pits * 0.10 + fract_cloud(40) * 0.020
-    return pack(h, tone, norm(trowel + sand * 0.3), 0.50)
+    return from_scan(SCANS["plaster"], 0.030, 0.100, lambda t, c: 0.5 + blur(t, 2.0) * 0.2)
 
 
 def stone():
-    # 水泥、方砖：石子、气孔、磨过的面
-    d1, d2, who = cells(900)
-    size = rng.random(900)[who]
-    chip = step(0.0, 2.5, (2.0 + size * 5.0) - d1)
-    shade = rng.standard_normal(900)[who]
-    pits = step(1.9, 2.6, cloud(1.1))
-    sand = cloud(0.7)
-    h = chip * 0.35 + sand * 0.28 - pits * 1.6 + cloud(18) * 1.0
-    tone = 0.5 + chip * shade * 0.040 + sand * 0.026 - pits * 0.13 + fract_cloud(60) * 0.026
-    return pack(h, tone, norm(cloud(3) + sand * 0.4), 0.50)
+    return from_scan(SCANS["stone"], 0.034, 0.100, lambda t, c: 0.5 + blur(t, 2.0) * 0.2)
 
 
 def asphalt():
-    d1, d2, who = cells(2600)
-    shade = rng.standard_normal(2600)[who]
-    dome = np.clip(1 - d1 / 6.0, 0, 1)
-    sand = cloud(0.7)
-    h = dome * 2.0 + sand * 0.25
-    tone = 0.5 + (dome - 0.45) * 0.17 + shade * 0.050 + sand * 0.02 + fract_cloud(60) * 0.02
-    tone += (shade > 1.6) * step(0.4, 0.7, dome) * 0.18
-    return pack(h, tone, dome, 0.60)
+    return from_scan(SCANS["asphalt"], 0.060, 0.130, lambda t, c: 0.3 + t * 0.12)
 
 
 def wood():
-    # 木纹顺着 v 走。横 512 = 0.5 米，竖 512 = 2 米
-    bend = blur(rng.standard_normal((N, N)), 40, 90)
-    bend = bend / bend.std() * 9.0
-    x = XX + bend
-    knots = np.zeros((N, N))
-    for _ in range(5):
-        kx, ky, r = rng.random() * N, rng.random() * N, rng.uniform(7, 13)
-        dx = (XX - kx + N / 2) % N - N / 2
-        dy = ((YY - ky + N / 2) % N - N / 2) * 1.7
-        d = np.hypot(dx, dy)
-        x += np.sign(dx) * 26 * np.exp(-d / (r * 2.2))
-        knots = np.maximum(knots, np.exp(-(d / r) ** 2))
-    # 年轮的疏密：一圈一圈，频率取整才接得上边
-    ring = np.zeros((N, N))
-    for f, k in ((9, 0.6), (17, 0.8), (31, 0.6), (53, 0.4)):
-        ring += k * np.sin(2 * np.pi * (f * x / N + rng.random()) + cloud(60, 160) * 0.8)
-    ring /= ring.std()
-    fibre = cloud(0.7, 26)
-    pore = step(1.5, 2.4, cloud(0.8, 9))
-    dark = step(0.55, 1.7, ring)
-    h = -dark * 0.9 - pore * 1.2 + fibre * 0.30 - knots * 1.5
-    tone = 0.5 + ring * -0.034 + fibre * 0.026 - pore * 0.10 - knots * 0.20 + fract_cloud(70) * 0.02
-    return pack(h, tone, np.clip(dark * 0.7 + knots, 0, 1), 0.42)
+    # 木纹顺着 v 走（扫描是横的，转过来）。遮罩是深色的年轮
+    return from_scan(SCANS["wood"], 0.050, 0.070, lambda t, c: step(0.5, 2.2, -blur(t, 0.8)), turn=True, flat=80.0)
 
 
 def enamel():
-    # 漆面、搪瓷、铁皮：橘皮纹、细划痕、磕掉的几点
-    peel = cloud(5) * 0.6 + cloud(2.2) * 0.35
-    scratch = np.zeros((N, N))
-    for _ in range(70):
-        x0, y0 = rng.random(2) * N
-        ang = rng.normal(0.5, 0.7)
-        ln = rng.uniform(20, 130)
-        k = rng.uniform(0.25, 1.0)
-        n = int(ln * 2)
-        t = np.linspace(0, ln, n)
-        px = x0 + np.cos(ang) * t + np.sin(t / ln * 3) * 3
-        py = y0 + np.sin(ang) * t
-        w = k * np.sin(np.linspace(0, np.pi, n))
-        ix, iy = np.floor(px).astype(int), np.floor(py).astype(int)
-        fx, fy = px - ix, py - iy
-        for ox, oy, a in ((0, 0, (1 - fx) * (1 - fy)), (1, 0, fx * (1 - fy)), (0, 1, (1 - fx) * fy), (1, 1, fx * fy)):
-            np.maximum.at(scratch, ((iy + oy) % N, (ix + ox) % N), w * a)
-    chip_field = cloud(3.2) + cloud(1.3) * 0.45
-    chip = step(2.75, 3.05, chip_field)
-    ring = step(2.45, 2.75, chip_field) - chip
-    dust = cloud(0.8)
-    h = peel * 0.45 - scratch * 0.9 - chip * 2.2 + dust * 0.05
-    tone = 0.5 + peel * 0.010 + scratch * 0.13 + ring * 0.08 - chip * 0.05 + dust * 0.012 + fract_cloud(70) * 0.024
-    return pack(h, tone, chip, 0.42)
+    # 漆面、搪瓷、铁皮：磕掉漆、露出锈的地方当遮罩
+    def rust(t, c):
+        warm = c[..., 0] - c[..., 1]
+        return step(0.02, 0.10, warm - np.median(warm))
+    return from_scan(SCANS["enamel"], 0.024, 0.045, rust, fine=0.6)
 
 
 def dirt():
@@ -217,16 +217,7 @@ def dirt():
 
 
 def canvas():
-    # 帆布、油毡、瓦：经纬线，粗布的疙瘩。64 根一格
-    u = np.sin(2 * np.pi * 64 * XX / N)
-    v = np.sin(2 * np.pi * 64 * YY / N)
-    over = np.sign(np.sin(2 * np.pi * 32 * XX / N) * np.sin(2 * np.pi * 32 * YY / N))
-    weave = np.where(over > 0, np.abs(u), np.abs(v))
-    slub = cloud(12, 1.0) * 0.5 + cloud(1.0, 12) * 0.5
-    fold = cloud(60, 22)
-    h = weave * 0.8 + slub * 0.35 + fold * 2.2
-    tone = 0.5 + (weave - 0.6) * 0.07 + slub * 0.030 + fold * 0.020
-    return pack(h, tone, norm(slub), 0.45)
+    return from_scan(SCANS["canvas"], 0.036, 0.100, lambda t, c: 0.5 + blur(t, 3.0) * 0.3)
 
 
 def save(path, a):

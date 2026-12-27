@@ -6,15 +6,20 @@
 // 空气：越远的楼和树越往天色里化，前后就拉开了。掺在底色里，夜里、傍晚照旧跟着那个时段的光走
 const vec3 HAZE = vec3(0.70, 0.76, 0.80);
 float haze_at(vec3 world) {
-	return 0.66 * smoothstep(7.0, 60.0, -world.z);
+	return 0.68 * smoothstep(3.0, 46.0, -world.z);
 }
 
 // 明度分组：人身后那一层自己的深浅收拢，往一个中间的灰靠，颜色不变。背景归成一档，人才在另一档跳得出来
-const float GROUP = 0.46;
+const float GROUP = 0.54;
 vec3 grouped(vec3 col, vec3 world) {
 	float l = max(dot(col, vec3(0.30, 0.56, 0.14)), 0.02);
 	float back = smoothstep(0.7, 2.8, -world.z);
 	return col * clamp(mix(l, 0.46, GROUP * back) / l, 0.6, 3.0);
+}
+
+// 聚拢：细节留在人身边。越往后、越往人头顶上去，料子上的花纹越淡，墙就是一整块颜色，眼睛才有地方歇（docs/SCENE_CRAFT.md「歇眼」）。回收掉几成
+float hush(vec3 world) {
+	return 1.0 - (1.0 - 0.66 * smoothstep(0.8, 3.2, -world.z)) * (1.0 - 0.60 * smoothstep(1.9, 3.3, world.y));
 }
 
 // 投影边缘：阴影图自己糊出来的那一圈，换成一格格的网点。a 是照到几成

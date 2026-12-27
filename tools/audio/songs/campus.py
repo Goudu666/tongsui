@@ -40,7 +40,7 @@ def build():
                groove([2, 3], {"h": "4.4.4.4."}), groove([CH1 - 1], {"k": "8..5....", "s": "..8..568", "h": "6565...."}),
                {"c": [(B(b), .5) for b in (CH1, CH2)], "k": [(B(BRK), .8), (B(OUT), .7)], "s": [(B(BRK + 2) - 1, .6), (B(BRK + 2) - .5, .8)]})
     s.kicks = sorted(x for x, _ in ev["k"])
-    s.put("drums", "kit", lp(comp(drums(s, ev, room=.08, rt=.3, squash=.6), -20, 5, .003, .09), 8800), -17.5)
+    s.put("drums", "kit", lp(comp(drums(s, ev, room=.08, rt=.3, squash=.6), -20, 5, .003, .09), 8800), -14.5)
 
     bs = []
     for i, (b, du, r, h, nm) in enumerate(ch):
@@ -52,20 +52,20 @@ def build():
             bs += [(b, 1.3, r2, .9), (b + 1.5, .4, r2 + 7 if r2 < 36 else r2 - 5, .65), (b + 2, .9, r2, .8), (b + 3, .4, r2 + 12 if r2 < 34 else r2, .7), (b + 3.5, .4, nx + (12 if nx < 30 else 0) + (2 if nx < r2 else -2), .6)]
         else:
             bs += [(b, 1.8, r2, .85), (b + 2.5, .4, r2, .5), (b + 3, .8, r2 + 7 if r2 < 36 else r2 - 5, .65)]
-    s.put("base", "bass", pbass(s, bs, dirt=1.3), -16)
+    s.put("base", "bass", pbass(s, bs, dirt=1.3), -13)
 
     # 两把吉他：左边分解和弦，右边高把位答一句，都过合唱效果器
     gl = picking(bars_of(ch, set(range(0, BARS))), "b.324.23", .62, .5, 2.4)
     gr = picking(bars_of(ch, set(range(2, OUT))), "..1.2.1.", .5, .5, 1.8)
     L1 = chorus(st(amp(di(s, gl, "gl", .55, 0), "clean", -2)), .0028, .9, .5)
     R1 = chorus(st(amp(di(s, [(a, d, m + 12, v, *r) for a, d, m, v, *r in gr], "gr", .6, 1), "clean", -2, 1)), .0028, .7, .5)
-    s.put("base", "gtr_l", verb(pan(lp(L1, 9500), -.65), 1.1, .15), -20.5)
-    s.put("base", "gtr_r", verb(pan(lp(R1, 9500), .65), 1.4, .2), -24.5)
+    s.put("base", "gtr_l", verb(pan(lp(L1, 9500), -.65), 1.1, .15), -23.5)
+    s.put("base", "gtr_r", verb(pan(lp(R1, 9500), .65), 1.4, .2), -27.5)
     em = norm_(font(s.notes([(a, d, m, v) for a, d, m, v, *_ in gl], "em"), s.n, 0, 27))
-    s.put("base", "gtr_real", verb(pan(chorus(em, .002, .8, .4), -.35), 1.1, .14), -22)
-    s.put("base", "strum", verb(pan(chorus(st(amp(di(s, strum(bars_of(ch, cho), "D..uD.xU", .6, strings=(1, 5)), "st", .5, 2), "clean", 0)), .002, .8, .4), .4), .9, .12), -25)
+    s.put("base", "gtr_real", verb(pan(chorus(em, .002, .8, .4), -.35), 1.1, .14), -19)
+    s.put("base", "strum", verb(pan(chorus(st(amp(di(s, strum(bars_of(ch, cho), "D..uD.xU", .6, strings=(1, 5)), "st", .5, 2), "clean", 0)), .002, .8, .4), .4), .9, .12), -28)
     ep = [(b, du * .97, m, .5) for b, du, _, h, _ in ch for m in h[-3:]]
-    s.put("base", "rhodes", verb(lp(font(s.notes(ep, "ep"), s.n, 0, 4), 5000), 1.6, .25), -25)
+    s.put("base", "rhodes", verb(lp(font(s.notes(ep, "ep"), s.n, 0, 4), 5000), 1.6, .25), -22)
 
     q = L([(2, .5, 3, 0), (2.5, .5, 5, 0), (3, 2.5, 6, 0)], 0, vel=.55) + L(VQ, B(V1), vel=.68) + L(CQ, B(CH1), vel=.8) + L([(0, .5, 3, 0), (.5, .5, 5, 0), (1, 2.5, 6, 0)], B(BRK), vel=.6) + L(CQ, B(CH2), vel=.85) + L([(0, 1, 2, 1), (1, 1, 1, 1), (2, 1.75, 5, 0), (4, 3, 3, 0)], B(OUT), vel=.55)
     m = L([(8, .5, 2, 1), (8.5, .5, 1, 1), (9, 2.5, 6, 0)], 0, vel=.55) + L(VM, B(V1), vel=.7) + L(CM, B(CH1), vel=.8) + L(CM2, B(CH2), vel=.85)
@@ -74,9 +74,9 @@ def build():
     qx = comp(peak(hp(qx, 170), 2600, .8, 2), -20, 3, .006, .1)
     s.put("qing", "q", verb(pingpong(pan(qx, -.12), .1, .0, .16, n=1), 1.2, .16), -16.6)
     mx = comp(peak(hp(hush(s, m, "m", 61), 190), 2900, .8, 2.5), -20, 3, .006, .1)
-    s.put("mei", "m", verb(pingpong(mx, .1, .0, .16, n=1), 1.3, .18), -18)
+    s.put("mei", "m", verb(pingpong(mx, .1, .0, .16, n=1), 1.3, .18), -21)
     hm = under(CQ + CM, B(CH1)) + under(CQ + CM2[:8], B(CH2))
-    s.put("he", "v", verb(pan(hush(s, hm, "h", 83, ("u", "u", "o")), .3), 1.8, .26), -24)
+    s.put("he", "v", verb(pan(hush(s, hm, "h", 83, ("u", "u", "o")), .3), 1.8, .26), -27)
     layers.tails(s, ch, q + m, (0, 9), -31, lo=79)
     s.warm(3, -2, 1)
     s.arc([(0, -2), (V1, -2), (CH1, 0), (BRK, -3), (CH2, .4), (OUT, -3)])

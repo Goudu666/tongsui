@@ -8,6 +8,8 @@
 #   岁数：sp_m_uncle（中年）→ rx_sp_slow；老伤 sp_m_film → rx_sp_stop / rx_sp_brace / rx_sp_slow → 老年 sp_o_stairs、sp_o_slow
 #   传下去：sp_m_kid → rx_sp_kid → sp_m_kid_win；老年 sp_o_give → rx_sp_gave
 #   老对手：sp_m_last → rx_sp_last → 老年 sp_o_rival
+#   徒弟：十级带徒弟，头一个教出来（sp_taught，server/src/sport.ts 打）→ 老年 sp_o_pupil
+#   要紧的写了 arc（server/src/arc.ts）：不进随机池，够条件的那天傍晚一定来。练了的人不看运气
 #   两个人：sp_d_rain（操场）、sp_d_tally（楼下，互相比过十回的）
 # 和体校那条链（fork_teen.yaml 的 fy_sport_*）两不相干：那条是教练来挑人，这条是自己练出来的；走了体校的不再碰上选拔。
 
@@ -82,10 +84,10 @@
       effects: { self: { charm: 0.5, mood: 4, energy: -8 } }
 
 - id: sp_t_pick
+  arc: sport.1
   kind: solo
   stage: teen
-  weight: 40
-  hint: 场边有个人站了三天。
+  weight: 2
   requires: { minAge: 13, maxAge: 17, flags: [pl_sport_5], notFlags: [rx_fy_sport, dropout] }
   title: 一张表
   text: 场边那个人看了三天，没说过话。第四天掏出一张表，区队的，姓名那栏空着。
@@ -112,10 +114,10 @@
 # ======================== 青年 ========================
 
 - id: sp_y_call
+  arc: sport.2
   kind: solo
   stage: young
-  weight: 50
-  hint: 传达室有人喊接电话。
+  weight: 2
   requires: { minAge: 18, maxAge: 23, flags: [rx_sp_squad], notFlags: [uni_away, uni_abroad, army, left_city] }
   title: 礼拜三报到
   text: 省队的电话打到传达室，让你礼拜三去试训，自己带鞋。看门的把听筒捂着，冲你直点头。
@@ -180,10 +182,10 @@
 # ======================== 中年 ========================
 
 - id: sp_m_shirt
+  arc: sport.3
   kind: solo
   stage: middle
-  weight: 60
-  hint: 走廊里新人在喊号。
+  weight: 2
   requires: { minAge: 30, maxAge: 45, flags: [rx_sp_pro] }
   title: 交背心
   text: 队里来了一拨十六七的。管器材的摊开手，你把背心叠好递过去，号码朝上。
@@ -203,10 +205,10 @@
       effects: { self: { mind: 0.4, mood: -2 }, money: 2, flags: [rx_sp_plain] }
 
 - id: sp_m_uncle
+  arc: sportage.1
   kind: solo
   stage: middle
-  weight: 20
-  hint: 场边搁着一排书包。
+  weight: 2
   requires: { minAge: 34, maxAge: 50, flags: [pl_sport_5] }
   title: 老师傅
   text: 场上换了一拨人，没一个比你大。有人喊「老师傅传我」，你回头找，喊的是你。
@@ -226,10 +228,10 @@
       effects: { self: { charm: 0.6, mood: 4 } }
 
 - id: sp_m_film
+  arc: sportleg.1
   kind: solo
   stage: middle
-  weight: 50
-  hint: 灯箱上插着张片子。
+  weight: 2
   requires: { minAge: 30, maxAge: 57, flags: [sp_scar] }
   title: 片子
   text: 大夫拿笔帽点着片子上那条缝，说还这么练，往后上楼得歇着上。问你听没听见。
@@ -249,10 +251,10 @@
       effects: { self: { mind: 0.4, mood: 1 }, flags: [rx_sp_slow] }
 
 - id: sp_m_kid
+  arc: sportkid.1
   kind: solo
   stage: middle
-  weight: 20
-  hint: 门后头那样东西不见了。
+  weight: 2
   requires: { kidAge: [6, 12], flags: [pl_sport_5] }
   title: 拿反了
   text: 孩子把你那套家什翻出来了，拿反了，站在屋当中，学你的样子哈了口气。
@@ -271,10 +273,10 @@
       effects: { self: { mind: 0.3, mood: -1 } }
 
 - id: sp_m_kid_win
+  arc: sportkid.2
   kind: solo
   stage: middle
-  weight: 50
-  hint: 孩子的鞋比你的大一号。
+  weight: 2
   requires: { kidAge: [13, 22], flags: [rx_sp_kid] }
   title: 孩子赢了
   text: 孩子头一回赢了你。没喊，也没蹦，走过来问你渴不渴。
@@ -293,10 +295,10 @@
       effects: { self: { mood: 5 }, other: { mood: 4 }, bond: { close: 1 } }
 
 - id: sp_m_last
+  arc: sportfoe.1
   kind: solo
   stage: middle
-  weight: 40
-  hint: 楼下有人喊你名字。
+  weight: 2
   requires: { minAge: 40, maxAge: 57, flags: [sp_rival], notFlags: [left_city] }
   title: 最后一场
   text: 跟你比了半辈子的那位来了，扶着腰，说大夫不让动了。问你今天有没有空。
@@ -317,10 +319,10 @@
 # ======================== 老年 ========================
 
 - id: sp_o_stairs
+  arc: sportleg.2
   kind: solo
   stage: old
-  weight: 50
-  hint: 护具晾在窗台上。
+  weight: 2
   requires: { flags: [rx_sp_brace] }
   title: 三楼
   text: 上三楼歇了两回。歇的时候，手还在空着比划。
@@ -335,10 +337,10 @@
       effects: { self: { body: 0.2, mood: 5, energy: -5 } }
 
 - id: sp_o_slow
+  arc: sportage.2
   kind: solo
   stage: old
-  weight: 45
-  hint: 小伙子的背心湿透了。
+  weight: 2
   requires: { flags: [rx_sp_slow] }
   title: 没挪步
   text: 小伙子跑了一身汗，你没挪过步。小伙子问，您练的哪门功夫？
@@ -353,10 +355,10 @@
       effects: { self: { mind: 0.3, mood: 4 } }
 
 - id: sp_o_give
+  arc: sportgive.1
   kind: solo
   stage: old
-  weight: 35
-  hint: 柜顶上落了一层灰。
+  weight: 2
   requires: { minAge: 62, flags: [pl_sport_5] }
   title: 柜顶那套
   text: 柜顶那套家什拿下来擦了擦。楼下有个孩子，正拿木板子凑合。
@@ -375,10 +377,10 @@
       effects: { self: { body: 0.4, mood: 5, energy: -8 } }
 
 - id: sp_o_rival
+  arc: sportfoe.2
   kind: solo
   stage: old
-  weight: 50
-  hint: 场边多了一把凳子。
+  weight: 2
   requires: { flags: [rx_sp_last] }
   title: 旁边那位
   text: 你俩坐场边看人打。那位说，这球换我就赢了。你说，换你也输。
@@ -393,10 +395,10 @@
       effects: { self: { body: 0.3, mood: 4 } }
 
 - id: sp_o_medal
+  arc: sportcup.1
   kind: solo
   stage: old
-  weight: 35
-  hint: 抽屉里叮当响了一声。
+  weight: 2
   requires: { flags: [sp_cup] }
   title: 门后头的钩
   text: 奖牌挂了几十年，绳子糟了，掉下来滚到床底下。
@@ -409,6 +411,28 @@
       text: 拿给对门看哪年的
       tags: [gentle]
       effects: { self: { mood: 4 }, other: { mood: 3 }, bond: { close: 1 } }
+
+- id: sp_o_pupil
+  arc: sportpupil.1
+  kind: solo
+  stage: old
+  weight: 2
+  requires: { flags: [sp_taught] }
+  title: 学你的那下
+  text: 场上有个孩子，动作跟你一模一样。一问，师傅是你教的。
+  options:
+    - id: fix
+      text: 说你师傅那下就不对
+      tags: [competitive]
+      effects: { self: { charm: 0.4, mood: 6 } }
+    - id: quiet
+      text: 没说，看完了那一场
+      tags: [solitude]
+      effects: { self: { mind: 0.3, mood: 6 } }
+    - id: call
+      text: 回去给徒弟打了个电话
+      tags: [gentle]
+      effects: { self: { charm: 0.3, mood: 5 } }
 
 # ======================== 两个人 ========================
 

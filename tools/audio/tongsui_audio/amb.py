@@ -9,6 +9,8 @@
 """
 from __future__ import annotations
 
+from functools import partial
+
 import numpy as np
 
 from . import field, inst, mat, places
@@ -949,7 +951,11 @@ WIDE = ("firecracker", "thunder_a", "thunder_b", "leaf_a", "leaf_b", "flap", "gu
         "tea_laugh", "tea_clap", "whistle_a", "whistle_b", "snow_step_a", "snow_step_b")
 
 
-LOOPS, SHOTS = field.use(LOOPS), field.use(SHOTS)
+# 只有真录音、没有合成版的：大学里的粉笔、烧瓶、咳嗽，研究所的排风
+REAL_LOOPS = ("vent_lab",)
+REAL_SHOTS = ("chalk_a", "chalk_b", "chalk_c", "flask_a", "flask_b", "flask_c", "lab_bubble", "cough")
+LOOPS = {**field.use(LOOPS), **{k: partial(field.clip, k) for k in REAL_LOOPS}}
+SHOTS = {**field.use(SHOTS), **{k: partial(field.clip, k) for k in REAL_SHOTS}}
 
 
 def render_loop(name: str) -> np.ndarray:

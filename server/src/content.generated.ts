@@ -112793,7 +112793,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
    "minAge": 21,
    "maxAge": 29,
    "flags": [
-    "pu_study_6"
+    "pu_study_7"
    ],
    "notFlags": [
     "left_city"
@@ -114725,7 +114725,8 @@ var CONTENT_EVENTS_4: Content["events"] = [
    "minAge": 45,
    "maxAge": 57,
    "flags": [
-    "sd_shen"
+    "sd_shen",
+    "pu_study_7"
    ]
   },
   "title": "有什么用",
@@ -115092,7 +115093,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
    ],
    "ta": {
     "flags": [
-     "pu_study_5"
+     "pu_study_7"
     ]
    }
   },
@@ -115721,7 +115722,8 @@ var CONTENT_EVENTS_5: Content["events"] = [
    "minAge": 77,
    "maxAge": 95,
    "flags": [
-    "sd_shen"
+    "sd_shen",
+    "pu_study_7"
    ]
   },
   "title": "末一道",
@@ -153572,7 +153574,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "aa796afe7172",
+ "version": "8cc74743ae8c",
  "drama": {
   "recall": {
    "letter": {

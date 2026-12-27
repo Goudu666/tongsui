@@ -11,6 +11,7 @@
 #   sheets、errbook、mybook、paper、pupil  .1 是二十来岁到五十来岁又碰上，.2 是老了再碰上，说的是同一件
 #   shencall.1～3 沈舟半夜的电话 → 领着孩子来 → 不认得人了，还记得末一道
 #   backrow、award、proof、asked、draft  后排那位、垫抽屉的奖状、黑板上的证法、谁头一个问的、两种笔迹
+#   都要停下来念过（作品单子、st_*，或者 pu_study_7：平常写作业最多到六级），不念的人一辈子和原来一样。
 #   这些都写 weight: 0.5（不写是 1，大的先来）：同一天有想要的那样东西、三位爱人那几条线的步子，让它们先来，这些补空着的日子。
 #   *_ta         TA 那一头：对门亮着的灯、凉了的饭盒、书末尾的名字
 #
@@ -214,7 +215,7 @@
   weight: 0.5
   arc: backrow.1
   stage: young
-  requires: { minAge: 21, maxAge: 29, flags: [ pu_study_6 ], notFlags: [ left_city ] }
+  requires: { minAge: 21, maxAge: 29, flags: [ pu_study_7 ], notFlags: [ left_city ] }
   title: 后排那位
   text: 当年坐你后排的开了修车铺，补完胎不收钱，说那会儿考试，全靠看你胳膊肘底下。
   options:
@@ -521,7 +522,7 @@
   weight: 0.5
   arc: shencall.2
   stage: middle
-  requires: { minAge: 45, maxAge: 57, flags: [ sd_shen ] }
+  requires: { minAge: 45, maxAge: 57, flags: [ sd_shen, pu_study_7 ] }
   title: 有什么用
   text: 沈舟领着孩子来串门，把孩子往前一推：「你问这位，念书到底有什么用。」
   options:
@@ -585,7 +586,7 @@
   weight: 0.5
   arc: lamp_ta.2
   stage: old
-  requires: { near: true, alone: false, minAge: 60, maxAge: 80, flags: [ p_known ], notFlags: [ p_estranged ], ta: { flags: [ pu_study_5 ] } }
+  requires: { near: true, alone: false, minAge: 60, maxAge: 80, flags: [ p_known ], notFlags: [ p_estranged ], ta: { flags: [ pu_study_7 ] } }
   title: 那扇窗
   text: 三点了，TA 那扇窗又亮着。趴着的样子，跟十几岁时一样。
   options:
@@ -689,7 +690,7 @@
   weight: 0.5
   arc: shencall.3
   stage: old
-  requires: { minAge: 77, maxAge: 95, flags: [ sd_shen ] }
+  requires: { minAge: 77, maxAge: 95, flags: [ sd_shen, pu_study_7 ] }
   title: 末一道
   text: 沈舟不大认得人了，见了你张口就问：「末一道，你怎么算的？」
   options:

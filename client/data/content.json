@@ -1,5 +1,5 @@
 {
- "version": "aa796afe7172",
+ "version": "8cc74743ae8c",
  "drama": {
   "recall": {
    "letter": {
@@ -120957,7 +120957,7 @@
     "minAge": 21,
     "maxAge": 29,
     "flags": [
-     "pu_study_6"
+     "pu_study_7"
     ],
     "notFlags": [
      "left_city"
@@ -122889,7 +122889,8 @@
     "minAge": 45,
     "maxAge": 57,
     "flags": [
-     "sd_shen"
+     "sd_shen",
+     "pu_study_7"
     ]
    },
    "title": "有什么用",
@@ -123256,7 +123257,7 @@
     ],
     "ta": {
      "flags": [
-      "pu_study_5"
+      "pu_study_7"
      ]
     }
    },
@@ -123883,7 +123884,8 @@
     "minAge": 77,
     "maxAge": 95,
     "flags": [
-     "sd_shen"
+     "sd_shen",
+     "pu_study_7"
     ]
    },
    "title": "末一道",

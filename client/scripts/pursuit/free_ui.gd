@@ -672,8 +672,8 @@ func _show_level(d: Dictionary) -> void:
 	var b := Bits.LevelUp.new(_color(), str(h.get("name", "")), int(d.lv), str(d.rank), d.open, str(d.get("over", "")), int(d.get("ring", 0)))
 	_shown = b
 	add_child(b)
-	# 贴着底边、两排按钮中间升上来：摆上头正好盖住两张脸
-	var at := Vector2((size.x - b.size.x) / 2.0, (ask_box.position.y - 12.0 if ask_box.visible else size.y - BOTTOM) - b.size.y)
+	# 贴着底边、左右两边按钮的正当中升上来，谁也不压：摆上头正好盖住两张脸
+	var at := Vector2((go_key.position.x + go_key.size.x + swap_key.position.x - b.size.x) / 2.0, (ask_box.position.y - 12.0 if ask_box.visible else size.y - BOTTOM) - b.size.y)
 	b.position = at + Vector2(0, 60)
 	b.modulate.a = 0.0
 	b.pressed.connect(func():

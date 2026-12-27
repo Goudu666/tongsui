@@ -165,6 +165,8 @@ func _run() -> void:
 				cut.append(up.accessibility_name)
 			up.free()
 	check(cut.is_empty(), "升级那张写不全：%s" % str(cut))
+	var bar: Rect2 = ui._shown.get_rect()
+	check(bar.position.x > ui.go_key.get_rect().end.x and bar.end.x < ui.swap_key.position.x, "升级那张在两边按钮当中，谁也不压")
 	# 头一世的小纸条讲的都是往前过日子：岁数停着的时候让开，也不出新的
 	main.guide._tip.visible = true
 	main.guide._tip_id = "auto"

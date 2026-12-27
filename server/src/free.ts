@@ -144,13 +144,17 @@ function freeTravel(s: LifeState, c: Content, role: Role, to: [number, number], 
   return "那儿现在去不了";
 }
 
+/** 孩子上课的地方：大人只在没有别处可去的时候才去 */
+var FREE_CLASS = ["classroom", "middle_class"];
+
 /** 这种做法去哪儿做：够得着的点位里最近的；一处都去不了、又写了 anywhere 的，就地 */
 function freePlace(s: LifeState, c: Content, role: Role, way: PursuitWay): { sp: string | null; to: [number, number] } | null {
-  var a = s.world!.actors[role]!, far = palReach(s, c, role, a), best: Spot | null = null, bd = Infinity;
+  var a = s.world!.actors[role]!, far = palReach(s, c, role, a), best: Spot | null = null, bd = Infinity, grown = lifeAgeAt(s.turn) > 22;
   for (var i = 0; i < way.spots.length; i++) {
     var sp = palSpotOf(c, way.spots[i]), z = sp && palZoneOf(c, sp.zone), sc = sp && palSceneOf(c, sp.scene);
     if (!sp || !z || !sc || birthZoneShut(s, z, role) || (worldSceneAt(c, a.y) !== sc && worldSceneLock(s, c, sc, role))) continue;
     var d = far(sp.at[0], sp.at[1]);
+    if (grown && FREE_CLASS.indexOf(sp.zone) >= 0) d += 1e7;
     if (d < bd) { bd = d; best = sp; }
   }
   if (best) return { sp: best.id, to: [best.at[0], best.at[1]] };

@@ -215,6 +215,24 @@ const anyone = P.list.find((k) => k.ages[0] <= 8 && first(k.id).anywhere && Obje
   assert.ok(!s.free.knock, "删了的问话撤掉");
 }
 
+// ---------- 3g. 列表上能点的，就去得了：各种家境、各个岁数都有地方做 ----------
+{
+  const stuck = new Set();
+  for (const age of [7, 10, 14, 20, 30, 50, 68]) for (const sd of [1, 2, 3, 4, 5, 6]) {
+    const s = G("lifeCreate")(sd, C);
+    for (const r of ROLES) G("lifeConfirm")(s, C, r, NAMES);
+    s.turn = turnAtAge(age);
+    G("worldStartDay")(s, C);
+    for (const k of P.list) for (const w of k.ways) {
+      if (age < k.ages[0] || age > k.ages[1] || age < (w.requires.minAge ?? 0) || age > (w.requires.maxAge ?? 200)) continue;
+      const at = G("freePlace")(s, C, "qing", w);
+      if (!at) stuck.add(`${w.id}（${age} 岁）`);
+      else if (age > 22 && w.spots.length > 1 && w.id.startsWith("mu_pn")) assert.ok(!/^class_|^middle_desk/.test(at.sp ?? ""), "大人不去占小学的琴");
+    }
+  }
+  assert.deepEqual([...stuck], [], "没地方做，给 spots 添一处");
+}
+
 // ---------- 3f. 节奏：不闷、不啰嗦、问话八九分钟一回（tools/freebeat.mjs 量全套） ----------
 {
   const s = lifeAt(25), SEC = 45 * 60, asks = [], beats = [0], said = {};

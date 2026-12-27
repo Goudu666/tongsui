@@ -138376,7 +138376,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "3e4fd7980c1a",
+ "version": "ce44ca9f15e9",
  "drama": {
   "recall": {
    "letter": {
@@ -199268,7 +199268,9 @@ var CONTENT: Content = {
       "name": "弹音阶",
       "lv": 0,
       "spots": [
-       "palace_piano"
+       "palace_piano",
+       "class_desk",
+       "middle_desk"
       ],
       "anywhere": false,
       "like": "piano",
@@ -199364,7 +199366,9 @@ var CONTENT: Content = {
       "name": "学一支曲子",
       "lv": 1,
       "spots": [
-       "palace_piano"
+       "palace_piano",
+       "class_desk",
+       "middle_desk"
       ],
       "anywhere": false,
       "like": "piano",
@@ -199504,7 +199508,9 @@ var CONTENT: Content = {
       "name": "弹会儿听来的",
       "lv": 2,
       "spots": [
-       "palace_piano"
+       "palace_piano",
+       "class_desk",
+       "middle_desk"
       ],
       "anywhere": false,
       "like": "piano",
@@ -199587,7 +199593,9 @@ var CONTENT: Content = {
       "name": "开着窗户弹",
       "lv": 3,
       "spots": [
-       "palace_piano"
+       "palace_piano",
+       "class_desk",
+       "middle_desk"
       ],
       "anywhere": false,
       "like": "piano",
@@ -199678,7 +199686,9 @@ var CONTENT: Content = {
       "lv": 4,
       "spots": [
        "radio_mic",
-       "pavilion_choir"
+       "pavilion_choir",
+       "class_desk",
+       "middle_desk"
       ],
       "anywhere": false,
       "like": "choir",
@@ -199761,7 +199771,9 @@ var CONTENT: Content = {
       "name": "弹给 TA 听",
       "lv": 5,
       "spots": [
-       "palace_piano"
+       "palace_piano",
+       "class_desk",
+       "middle_desk"
       ],
       "anywhere": false,
       "like": "piano",
@@ -199862,7 +199874,9 @@ var CONTENT: Content = {
       "name": "谱一支曲子",
       "lv": 6,
       "spots": [
-       "palace_piano"
+       "palace_piano",
+       "class_desk",
+       "middle_desk"
       ],
       "anywhere": false,
       "like": "piano",
@@ -200055,7 +200069,9 @@ var CONTENT: Content = {
       "name": "谱 TA 的词",
       "lv": 6,
       "spots": [
-       "palace_piano"
+       "palace_piano",
+       "class_desk",
+       "middle_desk"
       ],
       "anywhere": false,
       "like": "piano",
@@ -201827,7 +201843,10 @@ var CONTENT: Content = {
       "name": "带街坊合唱",
       "lv": 10,
       "spots": [
-       "pavilion_choir"
+       "pavilion_choir",
+       "middle_yard",
+       "tongzi_play",
+       "yard_step"
       ],
       "anywhere": false,
       "like": "choir",
@@ -205153,14 +205172,39 @@ var CONTENT: Content = {
        "raw": [
         "球又滚沟里去了。",
         "墙比我打得好。",
-        "这下打着自己脑门。"
+        "这下打着自己脑门。",
+        "球滚下水道边上了。",
+        "墙比我接得好。",
+        "拍子打着自己手了。"
        ],
        "good": [
         "五十一，五十二。",
-        "墙上这块白是我打的。"
+        "墙上这块白是我打的。",
+        "墙今天有点慢。",
+        "左一下，右一下。",
+        "这块砖弹得正。",
+        "换反手，再来五十。"
        ]
       },
       "makes": [
+       {
+        "id": "tape",
+        "title": "缠了胶布的拍子",
+        "text": "拍柄松了，缠了三圈胶布，握着粗了一点，反倒稳。",
+        "rounds": 7,
+        "lv": 0,
+        "requires": {},
+        "again": true
+       },
+       {
+        "id": "kid_wall",
+        "title": "来了个跟着数的",
+        "text": "楼下的孩子蹲在边上替你数，数到二十九，又从二十数起。",
+        "rounds": 9,
+        "lv": 0,
+        "requires": {},
+        "again": true
+       },
        {
         "id": "hundred",
         "title": "一百个没断",
@@ -205318,7 +205362,8 @@ var CONTENT: Content = {
       "lv": 6,
       "spots": [
        "compound_table",
-       "palace_pool"
+       "palace_pool",
+       "school_yard"
       ],
       "anywhere": false,
       "like": "club_sport",
@@ -205365,7 +205410,8 @@ var CONTENT: Content = {
       "lv": 4,
       "spots": [
        "compound_table",
-       "palace_pool"
+       "palace_pool",
+       "school_yard"
       ],
       "anywhere": false,
       "like": "club_sport",
@@ -205421,7 +205467,10 @@ var CONTENT: Content = {
       "name": "打街道比赛",
       "lv": 5,
       "spots": [
-       "compound_table"
+       "compound_table",
+       "school_yard",
+       "square_ground",
+       "away_field"
       ],
       "anywhere": false,
       "like": "club_sport",
@@ -205461,7 +205510,8 @@ var CONTENT: Content = {
       "lv": 6,
       "spots": [
        "palace_pool",
-       "compound_table"
+       "compound_table",
+       "school_yard"
       ],
       "anywhere": false,
       "like": "club_sport",
@@ -205552,7 +205602,8 @@ var CONTENT: Content = {
       "spots": [
        "compound_table",
        "palace_pool",
-       "square_ground"
+       "square_ground",
+       "school_yard"
       ],
       "anywhere": false,
       "like": "learn_taiji",
@@ -205736,11 +205787,18 @@ var CONTENT: Content = {
        "raw": [
         "鞋带开了，正好歇会儿。",
         "狗比我先到。",
-        "肚子左边疼。"
+        "肚子左边疼。",
+        "岔气了，岔气了。",
+        "鞋里进了颗石子。",
+        "谁家的饭这么香。"
        ],
        "good": [
         "热热身。",
-        "这一圈不算数。"
+        "这一圈不算数。",
+        "换个方向再来一圈。",
+        "这回没看表。",
+        "风在后头推着。",
+        "拐弯那儿快一点。"
        ]
       },
       "makes": [
@@ -206334,11 +206392,18 @@ var CONTENT: Content = {
        "raw": [
         "球砸脚面上了。",
         "拍着拍着跟球跑了。",
-        "楼上让我别拍了。"
+        "楼上让我别拍了。",
+        "球没气了吧。",
+        "拍着拍着就高了。",
+        "手心都黑了。"
        ],
        "good": [
         "左手，右手。",
-        "不看球也丢不了。"
+        "不看球也丢不了。",
+        "蹲低点，再低点。",
+        "胯底下过去了。",
+        "两只手轮着来。",
+        "球听话了。"
        ]
       },
       "makes": [
@@ -206468,7 +206533,8 @@ var CONTENT: Content = {
       "spots": [
        "compound_table",
        "middle_yard",
-       "away_field"
+       "away_field",
+       "school_yard"
       ],
       "anywhere": false,
       "like": "ball",
@@ -206517,7 +206583,8 @@ var CONTENT: Content = {
       "spots": [
        "middle_yard",
        "compound_table",
-       "away_field"
+       "away_field",
+       "school_yard"
       ],
       "anywhere": false,
       "like": "ball",
@@ -206559,7 +206626,8 @@ var CONTENT: Content = {
       "spots": [
        "compound_table",
        "middle_yard",
-       "away_field"
+       "away_field",
+       "school_yard"
       ],
       "anywhere": false,
       "like": "ball",
@@ -206650,7 +206718,8 @@ var CONTENT: Content = {
       "spots": [
        "middle_yard",
        "compound_table",
-       "away_field"
+       "away_field",
+       "school_yard"
       ],
       "anywhere": false,
       "like": "ball",
@@ -206749,7 +206818,8 @@ var CONTENT: Content = {
       "lv": 8,
       "spots": [
        "compound_table",
-       "middle_yard"
+       "middle_yard",
+       "school_yard"
       ],
       "anywhere": false,
       "like": "ball",
@@ -206933,11 +207003,18 @@ var CONTENT: Content = {
        "raw": [
         "鞋比球飞得远。",
         "书包往左挪，门大点。",
-        "球钻煤堆里了。"
+        "球钻煤堆里了。",
+        "球上房了。",
+        "谁家晾的被单。",
+        "踢着自己脚后跟了。"
        ],
        "good": [
         "车来了，停一下。",
-        "踢墙上弹回来算传球。"
+        "踢墙上弹回来算传球。",
+        "拿脚底下踩住。",
+        "墙根那儿有个弯。",
+        "让一步，再过去。",
+        "脚背听响。"
        ]
       },
       "makes": [
@@ -207125,7 +207202,8 @@ var CONTENT: Content = {
       "lv": 4,
       "spots": [
        "middle_yard",
-       "away_field"
+       "away_field",
+       "school_yard"
       ],
       "anywhere": false,
       "like": "ball",
@@ -207267,7 +207345,8 @@ var CONTENT: Content = {
       "lv": 6,
       "spots": [
        "middle_yard",
-       "away_field"
+       "away_field",
+       "school_yard"
       ],
       "anywhere": false,
       "like": "ball",
@@ -207359,7 +207438,8 @@ var CONTENT: Content = {
       "spots": [
        "middle_yard",
        "garden_path",
-       "compound_table"
+       "compound_table",
+       "school_yard"
       ],
       "anywhere": false,
       "like": "walk_river",
@@ -207545,11 +207625,18 @@ var CONTENT: Content = {
        "raw": [
         "鼻子里全是水。",
         "三秒。这回三秒。",
-        "谁摸我脚？是草。"
+        "谁摸我脚？是草。",
+        "耳朵里咕噜咕噜的。",
+        "水进嘴里了。",
+        "我还没准备好。"
        ],
        "good": [
         "底下真静。",
-        "数到六十了。"
+        "数到六十了。",
+        "底下能看见自己的手。",
+        "心跳听得真清楚。",
+        "再下去一回。",
+        "这回没捏鼻子。"
        ]
       },
       "makes": [
@@ -207892,7 +207979,8 @@ var CONTENT: Content = {
       "lv": 6,
       "spots": [
        "palace_pool",
-       "sea_swim"
+       "sea_swim",
+       "river_bank"
       ],
       "anywhere": false,
       "like": "learn_swim",
@@ -207948,7 +208036,8 @@ var CONTENT: Content = {
       "name": "游区里比赛",
       "lv": 7,
       "spots": [
-       "palace_pool"
+       "palace_pool",
+       "river_bank"
       ],
       "anywhere": false,
       "like": "learn_swim",

@@ -157,7 +157,7 @@ class Pick extends BaseButton:
 	func _draw() -> void:
 		var r := Rect2(Vector2(2, 4), size - Vector2(8, 12))
 		Paper.sheet(get_canvas_item(), r, P.INK if on else P.PAPER_HI, P.INK, color if on else P.SHADE, Vector2(3, 4), 2.6)
-		var x := r.position.x + 18.0
+		var x := r.position.x + (18.0 if lv > 0 else (r.size.x - Ink.width(P.display(), title, P.FS_LABEL)) / 2.0)
 		x += Kit.text(self, Vector2(x, r.get_center().y + 11.0), title, P.FS_LABEL, P.PAPER_HI if on else P.INK, false, -1.0, P.display()) + 12.0
 		if lv > 0:
 			Ink.draw_level(self, Vector2(x + 16.0, r.get_center().y), 17.0, lv, color, 0.0)

@@ -151775,7 +151775,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "ac4b7ca5c531",
+ "version": "571dca9d53cb",
  "drama": {
   "recall": {
    "letter": {
@@ -216137,7 +216137,7 @@ var CONTENT: Content = {
      ],
      [
       "练完陪我走走",
-      "「{w}」练完了，{a}擦擦汗，陪{b}绕着走了两圈"
+      "「{w}」。{a}高兴完了擦擦汗，陪{b}绕着走了两圈"
      ],
      [
       "赢一场给我看",
@@ -216149,7 +216149,7 @@ var CONTENT: Content = {
      ],
      [
       "教我一招",
-      "{a}练完「{w}」，手把手教了{b}一招，教了八遍"
+      "「{w}」。{a}歇都没歇，手把手教了{b}一招，教了八遍"
      ]
     ],
     "study": [
@@ -216203,7 +216203,7 @@ var CONTENT: Content = {
      ],
      [
       "带我去看看",
-      "{a}带{b}去看了「{w}」，一路上走在前头"
+      "{a}带{b}去了上班的地方，指着说，「{w}」就是在这儿成的"
      ],
      [
       "早点忙完陪我",

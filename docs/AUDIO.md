@@ -443,7 +443,7 @@ godot --headless --path client -s res://tests/audio_capture.gd -- --out=/tmp/t.w
 
 全部声音由 `tools/audio/` 的 Python 代码生成。配乐的乐器取自录下来的音色库（`sampler.py`）；
 环境音和音效是一件件材料搭出来的（`mat.py`：敲木头瓷器铁皮、气泡、水流、摩擦、发动机、人声），洗碗、水龙头是真录音（`recordings/`）。
-12-27 起，鸡鸭猫狗、虫鸟、雨、水、海、车、门铃、脚步这些世上真有的声音，换成了 FSD50K 里标 CC0 的录音（`tongsui_audio/field.py`，哪条用在哪儿在 `field.json`）；新歌的乐器和人声也是真录音（`songs/live.py`、`songs/voice.py`）。为什么这么改、拿什么判断好坏，见 [`AUDIO_STUDY.md`](AUDIO_STUDY.md)。混响是卷积一个合成出来的房间。详见 [tools/audio/README.md](../tools/audio/README.md)。
+12-27 起，鸡鸭猫狗、虫鸟、雨、水、海、车、门铃、脚步、人群、车铃、锅碗、澡堂、工地这些世上真有的声音，换成了 FSD50K 里标 CC0 的录音（`tongsui_audio/field.py`，哪条用在哪儿在 `field.json`）；新歌的乐器和人声也是真录音（`songs/live.py`、`songs/voice.py`）。为什么这么改、拿什么判断好坏，见 [`AUDIO_STUDY.md`](AUDIO_STUDY.md)。混响是卷积一个合成出来的房间。详见 [tools/audio/README.md](../tools/audio/README.md)。
 
 - 旋律、编曲、声景均为《同岁》原创，随仓库同一授权。**用到的别人的录音只有 `client/audio/LICENSE.md` 里列的那些**，加新的先核实许可、写进那份文件。
   口诀「小皮球，架脚踢」是民间童谣，这里只借了它的说话节奏，音高是新写的。

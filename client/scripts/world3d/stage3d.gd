@@ -29,6 +29,7 @@ const Strung := preload("res://scripts/world3d/pair3d.gd")
 const Weld := preload("res://scripts/world3d/weld3d.gd")
 const Pool := preload("res://scripts/world3d/pool3d.gd")
 const Chores := preload("res://scripts/world3d/chores3d.gd")
+const Trades := preload("res://scripts/world3d/trades3d.gd")
 
 ## 每张图的搭法脚本用到再读（builder()）：所有图的脚本一起解析太慢，标题页一张也用不上
 const BUILDERS := {
@@ -1601,14 +1602,14 @@ func _take_seat(r: String, a: Node2D, f: Node3D, delta: float) -> void:
 		if o != null and o.visible and not o.walking and not o.asleep and absf(o.position.y - a.position.y) < 20.0 and absf(o.position.x - a.position.x) < 260.0:
 			other_x = o.position.x / 100.0
 			his = str(o._loop)
-		var got: Dictionary = _seat_of[r] if ground and _resting(r) else Contacts.at(scene_id, f.loop, line.x, other_x, his) if ground else {}
+		var got: Dictionary = _seat_of[r] if ground and _resting(r) else Contacts.at(scene_id, f.loop, line.x, other_x, his) if ground and not _live_of(r, str(a.doing)) in Trades.OWN else {}
 		if not got.is_empty():
 			want = (got.at as Vector3) - Vector3(line.x, 0.0, line.z)
 			place = got.place
-		elif is_finite(other_x) and _live_of(r, str(a.doing)) in Chores.ALL and _live_of(str(o.role), str(o.doing)) in Chores.ALL and (not ground or Contacts.at(scene_id, his, other_x, line.x, f.loop).is_empty()):
+		elif is_finite(other_x) and _room_of(r, str(a.doing)) > 0.0 and _room_of(str(o.role), str(o.doing)) > 0.0 and (not ground or _live_of(str(o.role), str(o.doing)) in Trades.OWN or Contacts.at(scene_id, his, other_x, line.x, f.loop).is_empty()):
 			# 各人跟前各有一张台子、一个花架：往两边让，别叠在一块
 			var right := line.x > other_x or line.x == other_x and r == "mei"
-			want.x = maxf(Chores.ROOM - absf(line.x - other_x), 0.0) * (0.5 if right else -0.5)
+			want.x = maxf(maxf(_room_of(r, str(a.doing)), _room_of(str(o.role), str(o.doing))) - absf(line.x - other_x), 0.0) * (0.5 if right else -0.5)
 	elif _up.has(r) and _duet_name == "" and a.visible and not a.asleep:
 		want = _up[r]
 	elif _duet_name != "" and figures.has("qing") and figures.has("mei"):
@@ -1632,6 +1633,11 @@ func _take_seat(r: String, a: Node2D, f: Node3D, delta: float) -> void:
 		off = to
 	_off[r] = off
 	f.place = place
+	# 自己带着台子、墙、花架的，占住跟前一块地：路过的人绕开走（_sync_folks）
+	if a.visible and not f.walking and place.is_empty() and f.loop != "" and _room_of(r, str(a.doing)) > 0.0:
+		_stands[r] = line.x + off.x
+	else:
+		_stands.erase(r)
 	f.position = line + off
 
 
@@ -1640,6 +1646,12 @@ func _live_of(r: String, doing: String) -> String:
 	var now := _hobby(r)
 	var base := str(Figure.Daily.LIVE.get(doing, ""))
 	return str(Figure.Daily.WAYS.get(str(now.get("way", "")), Figure.Daily.WAYS.get(str(now.get("id", "")), base)))
+
+
+## 这件事自己带着台子、墙的，两个人要隔开多远（米）；不带就是 0
+func _room_of(r: String, doing: String) -> float:
+	var live := _live_of(r, doing)
+	return Chores.ROOM if live in Chores.ALL else Trades.ROOM if live in Trades.WIDE else 0.0
 
 
 ## 手上熟不熟，0 生手到 1 老手：爱好看几级，上课看上到第几回，学会了的本事算熟，别的算一般
@@ -1840,6 +1852,8 @@ func _exit_tree() -> void:
 	Figure.settle()
 
 
+var _stands := {}         ## 谁带着台子干活：站在哪（世界 x，米）
+
 ## 街坊、路人：2D 那边照旧管谁在、干活还是歇着、往哪边让；这里只换成 3D 小人
 func _sync_folks() -> void:
 	var street = world.street
@@ -1890,6 +1904,9 @@ func _sync_folks() -> void:
 			# 邮筒、树，原来后道放在 -0.75 正好从这些东西里头穿过去；再往前是路灯杆（1.14 起）
 			# 镜头走近了，前头这两道也往里收，不然路过的人比主角大出一圈
 			z = (0.6 if n.position.y < ground_y else 0.92) / closeness()
+			var here := to3d(Vector2(x, ground_y)).x
+			for r: String in _stands:
+				z = lerpf(z, maxf(z, 1.02 if n.position.y < ground_y else 1.14), 1.0 - smoothstep(0.75, 1.70, absf(here - float(_stands[r]))))
 			# 两道只隔三十来厘米：后道的人偶小一号（和 2D 里一样），迎面对穿时肩膀不打架，也读得出前后
 			f.scale = Vector3.ONE * FIG_SCALE * (0.9 if n.position.y < ground_y else 1.0)
 		elif "_flip" in n:
@@ -2033,7 +2050,7 @@ func _folk_look(n: Variant, walker := "") -> Dictionary:
 	elif kind == "girl" and wear != "winter":
 		pal.top = pal.bottom  # 背带裙上下是一块布
 	return {
-		"model": "folk_" + kind, "season": wear, "stage": row[0], "girl": kind in ["woman", "aunt", "granny", "girl"], "old": row[0] == "old",
+		"model": str(kin.face) if str(kin.get("face", "")) != "" else "folk_" + kind, "season": wear, "stage": row[0], "girl": kind in ["woman", "aunt", "granny", "girl"], "old": row[0] == "old",
 		"height": float(kin.height) if float(kin.get("height", 0.0)) > 0.0 else float(row[1]) * rng.randf_range(0.965, 1.035),
 		"pal": pal,
 		"stance": {"man": "pockets", "grandpa": "behind", "granny": "clasp", "aunt": "", "woman": ["clasp", ""][rng.randi() % 2], "uncle": ["behind", "arms"][rng.randi() % 2]}.get(kind, ""),

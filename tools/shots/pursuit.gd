@@ -44,6 +44,10 @@ const SHOTS := [
 	["bloom", "compound", 1500, 600, "young", "spring", 190, "flowers", "flowers", "gr_water"],
 	["prune", "villa", 1500, 960, "teen", "summer", 190, "flowers", "", "gr_prune"],
 	["old", "park", 2750, 480, "old", "spring", 170, "run_dawn", "sketch"],
+	["wall", "away", 2990, 900, "young", "autumn", 200, "work", "work", "wk_bd_wall"],
+	["bench", "street", 2710, 600, "middle", "winter", 200, "work", "side_fix", "wk_cr_order"],
+	["shop", "street", 1080, 1080, "middle", "spring", 200, "stall_sell", "stall_sell", "wk_sh_pair"],
+	["ward", "hospital", 2330, 1140, "young", "winter", 120, "accompany", "accompany", "wk_md_night"],
 ]
 var opt := {"out": "/tmp/pu", "only": "", "at": "3,6,9", "wide": "960", "skill": "", "push": "0"}
 

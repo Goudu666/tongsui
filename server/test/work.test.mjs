@@ -239,7 +239,7 @@ function rounds(s, id, way, n, on = () => {}) {
   // 一直能做的那几样换着说，说完一圈才回头
   for (const k of W.careers) for (const y of hob(k.id).ways) for (const m of y.makes.filter((x) => x.again)) {
     const n = m.also.length + 1, texts = Array.from({ length: n }, (_, i) => G("pursuitTold")(m, i + 1).text);
-    assert.ok(n >= (y.lv >= 8 ? 6 : 3) && new Set(texts).size === n && G("pursuitTold")(m, n + 1) === m.text, `${y.id}.${m.id} 有 ${n} 句轮着说`);
+    assert.ok(n >= (y.lv >= 8 ? 6 : 3) && new Set(texts).size === n && G("pursuitTold")(m, n + 1).text === m.text, `${y.id}.${m.id} 有 ${n} 句轮着说`);
   }
   // 挣钱：一小时净攒六十到两百，家里的价目照它定
   const e = lifeAt(33, { flags: ["job_cook"], lv: { chef: 5 }, money: 0 });

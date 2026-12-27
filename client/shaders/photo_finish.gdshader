@@ -108,7 +108,7 @@ void fragment() {
 
 	if (fault == 2) {              // 后盖没扣严
 		float side = hash(vec2(5.0)) > 0.5 ? UV.x : 1.0 - UV.x;
-		float leak = smoothstep(0.42, 0.0, side + (noise(vec2(UV.y * 3.0, 2.0)) - 0.5) * 0.30) * bad;
+		float leak = (1.0 - smoothstep(0.0, 0.42, side + (noise(vec2(UV.y * 3.0, 2.0)) - 0.5) * 0.30)) * bad;
 		vec3 hot = medium == 7 ? vec3(0.98, 0.96, 0.92) : mix(vec3(0.98, 0.36, 0.12), vec3(1.0, 0.86, 0.52), leak);
 		res = 1.0 - (1.0 - res) * (1.0 - hot * leak * 0.95);
 	} else if (fault == 3) {       // 手指头：离得太近，糊成一团肉色

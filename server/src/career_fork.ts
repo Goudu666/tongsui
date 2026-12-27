@@ -22,8 +22,8 @@ var JOB_CREW = { every: 7, grow: 4, out: 10, good: 2, bad: 1, pick: 1, idle: 26,
 /** 头一件隔几轮来、往后隔几轮、没成的隔几轮再来；一件干几轮；各要几级；头一回的把握，多一级、多试一回、拉上对头各加多少 */
 var JOB_HARD = { first: 10, every: 22, again: 14, work: 9, lv: [6, 7, 8, 9], p: 0.42, up: 0.1, tries: 0.24, foe: 0.24 };
 
-var CREW_GOOD = ["{人}回来了，步子轻得很，先喝了一大杯水", "{人}办得比交代的还多出一点", "那边捎话来，下回还要{人}", "{人}干完了，在门口站着等你看", "{人}回来没说话，把活往你跟前一推"];
-var CREW_BAD = ["{人}站在门口没进来。你倒了杯水端过去", "{人}办砸了一半，你陪着补到天黑", "{人}说，再来一回。你说，行", "那边没说什么，{人}自己念叨了一路"];
+var CREW_GOOD = ["{人}回来了，步子轻得很，先喝了一大杯水", "{人}办得比交代的还多出一点", "那边捎话来，下回还要{人}", "{人}干完了，在门口站着等你看", "{人}回来没说话，把活往你跟前一推", "{人}一路小跑回来的，鞋带都散了", "{人}把干完的数给你听，数到一半笑了", "{人}说办好了，说得挺轻，耳朵是红的", "有人在外头夸{人}，{人}装没听见", "{人}多跑了一趟，把人家的也捎上了", "{人}没等你问，先把经过说了一遍"];
+var CREW_BAD = ["{人}站在门口没进来。你倒了杯水端过去", "{人}办砸了一半，你陪着补到天黑", "{人}说，再来一回。你说，行", "那边没说什么，{人}自己念叨了一路", "{人}忘带了一样，来回跑了三趟", "{人}把哪儿错了写在手心上，给你看", "{人}中午没吃饭，你给留了一份"];
 var CREW_IDLE = ["{人}好些天没派出去，把桌子擦了两遍", "{人}老往你这边看", "{人}把鞋带系好，又解开了"];
 
 function careerDid(p: Person, key: string): boolean {
@@ -216,4 +216,44 @@ function careerOff(s: LifeState, c: Content, role: Role, k: CareerDef, j: Career
   j.off.k++;
   lifeApplySelf(s.persons![role], { mood: 8 });
   return { head: "退下来以后", title: JOB_OFF_AT[j.off.k - 1], text: k.off[j.off.k].split("{人}").join(j.off.who), feat: j.off.k === k.off.length - 1, keep: false, xp: 2 };
+}
+
+// ---------- 干活碰上的老熟人（docs/WORK.md 第 3d 节，内容在 content/known.yaml） ----------
+interface CareerDef { known: { who: string; says: string[] }[] }
+interface CareerJob { /** 上回碰上老熟人是第几轮 */ met?: number }
+interface Person { /** 老熟人："med0" 来过几回、头一回那年你几岁。换了行当再回来还认得 */ known?: { [key: string]: number[] } }
+
+/** 头一回要干几轮、往后隔几轮；第几回要离头一回几年 */
+var JOB_KNOWN = { first: 16, every: 20, years: [0, 0, 4, 12, 24] };
+var JOB_KNOWN_AT = ["头一回见", "又来了", "隔了几年", "好些年没见", "还记得"];
+
+/** 过一轮：到日子的来一位，来得少的先来 */
+function careerKnown(s: LifeState, role: Role, k: CareerDef, j: CareerJob): PursuitMade | null {
+  var p = s.persons![role], age = lifeAgeAt(s.turn), all = p.known || {};
+  if (j.n - (j.met || 0) < (j.met ? JOB_KNOWN.every : JOB_KNOWN.first)) return null;
+  var due = [0, 1].filter(function (i) {
+    var x = all[k.id + i];
+    return !x || (x[0] < JOB_KNOWN.years.length && age - x[1] >= JOB_KNOWN.years[x[0]]);
+  }).sort(function (a, b) { return (all[k.id + a] || [0])[0] - (all[k.id + b] || [0])[0]; });
+  if (!due.length) return null;
+  var key = k.id + due[0], was = all[key] || [0, age], next: { [key: string]: number[] } = {};
+  for (var o in all) next[o] = all[o];
+  next[key] = [was[0] + 1, was[1]];
+  p.known = next;
+  j.met = j.n;
+  lifeApplySelf(p, { mood: 6 });
+  return { head: JOB_KNOWN_AT[was[0]], title: k.known[due[0]].who, text: k.known[due[0]].says[was[0]], feat: was[0] === JOB_KNOWN.years.length - 1, keep: false, xp: 1.6 };
+}
+
+/** 履历那页看的：哪一行的第几位，来过几回 */
+function careerKnownSee(p: Person): (string | number)[][] {
+  var all = p.known || {};
+  return Object.keys(all).map(function (o) { return [o.slice(0, -1), +o.slice(-1), all[o][0]]; });
+}
+
+/** 读旧档：没有了的那行，老熟人也摘掉 */
+function careerKnownFix(c: Content, all: { [key: string]: number[] }): { [key: string]: number[] } {
+  var out: { [key: string]: number[] } = {};
+  for (var o in all) if (careerFind(c, o.slice(0, -1))) out[o] = all[o];
+  return out;
 }

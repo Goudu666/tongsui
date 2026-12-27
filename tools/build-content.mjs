@@ -1579,8 +1579,8 @@ const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项:
   for (const it of nest.items) for (const k of Object.keys(it.x ?? {})) if (!known.has(k)) console.warn(`! nest.items#${it.id}.x.${k}：还没有这样爱好，先不起作用`);
 }
 }
-// 工作（careers.yaml、shops.yaml、pupils.yaml、greats.yaml、forks.yaml）：校验在 tools/content-work.mjs
-const work = readWork({ careers: load("careers.yaml") ?? [], shops: load("shops.yaml") ?? [], pupils: load("pupils.yaml") ?? [], greats: load("greats.yaml") ?? {}, forks: load("forks.yaml") ?? {}, pursuits: pursuits.list, produced, errors, checkKeys });
+// 工作（careers.yaml、shops.yaml、pupils.yaml、greats.yaml、forks.yaml、known.yaml）：校验在 tools/content-work.mjs
+const work = readWork({ careers: load("careers.yaml") ?? [], shops: load("shops.yaml") ?? [], pupils: load("pupils.yaml") ?? [], greats: load("greats.yaml") ?? {}, forks: load("forks.yaml") ?? {}, known: load("known.yaml") ?? {}, pursuits: pursuits.list, produced, errors, checkKeys });
 // ---------- 街坊朋友（folk.yaml，规则在 server/src/folk.ts，说明见 docs/FOLK.md） ----------
 const folk = load("folk.yaml") ?? {};
 {

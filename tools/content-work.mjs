@@ -8,7 +8,7 @@ const GIVES = ["wk_lead", "wk_hand", "wk_star", "wk_star3", "wk_pal", "wk_rival"
 /** 句尾没标点的补一个句号（清单里写着省事） */
 const dot = (t) => (typeof t === "string" && !/[。？！…]$/.test(t) ? t + "。" : t);
 
-export function readWork({ careers, shops, pupils, greats, forks, pursuits, produced, errors, checkKeys }) {
+export function readWork({ careers, shops, pupils, greats, forks, known, pursuits, produced, errors, checkKeys }) {
   const jobs = pursuits.filter((p) => p.line === "work"), wayOf = new Map(jobs.map((p) => [p.id, new Set(p.ways.map((w) => w.id))])), ids = new Set(pursuits.map((p) => p.id));
   const word = (at, t, max) => {
     if (typeof t !== "string" || !t.trim() || [...t].length > max) errors.push(`${at}: 1 ~ ${max} 个字（${t}）`);
@@ -69,6 +69,19 @@ export function readWork({ careers, shops, pupils, greats, forks, pursuits, prod
     };
     return { crew: rows("crew", 3, [2, 30, 40, 40]), hard: rows("hard", 4, [8, 30, 30, 40]), off: (f.off ?? []).map(dot) };
   };
+  // 干活碰上的老熟人：一行两位，一人五回（known.yaml）
+  const knownOf = (id) => {
+    const list = known[id] ?? [];
+    if (list.length !== 2) errors.push(`known.yaml#${id}: 两位`);
+    return list.map((x, i) => {
+      const at = `known.yaml#${id}[${i}]`;
+      checkKeys(at, x, ["who", "says"]);
+      word(`${at}.who`, x.who, 6);
+      if (x.says?.length !== 5) errors.push(`${at}.says: 五回`);
+      return { who: x.who, says: (x.says ?? []).map((t, j) => (word(`${at}.says[${j}]`, t, 40), dot(t))) };
+    });
+  };
+  for (const id of Object.keys(known)) if (!wayOf.has(id)) errors.push(`known.yaml: 没有这一行 "${id}"`);
   for (const id of Object.keys(forks)) if (!wayOf.has(id)) errors.push(`forks.yaml: 没有这一行 "${id}"`);
   for (const id of Object.keys(greats)) if (!wayOf.has(id)) errors.push(`greats.yaml: 没有这一行 "${id}"`);
   const seen = new Set();
@@ -131,7 +144,7 @@ export function readWork({ careers, shops, pupils, greats, forks, pursuits, prod
       return { who: b.who, lv: b.lv, text: text.map(dot), a: side(`${z}.a`, b.a), b: side(`${z}.b`, b.b) };
     });
     if (count.mate < 2 || count.foe < 2 || count.boss < 2) errors.push(`${at}.beats: 三个人各至少来两回`);
-    return { id: k.id, flags: k.flags, ...(k.all ? { all: true } : {}), need: need(`${at}.need`, k.need), kin: k.kin ?? [], in: k.in, out: k.out, people: k.people, review: { name: k.review?.name, good: dot(k.review?.good), fair: dot(k.review?.fair), poor: dot(k.review?.poor) }, seat: (k.seat ?? []).map((x, i) => (i ? dot(x) : x)), fork, ways: k.ways, small: k.small, days, beats, greats: greatsOf(k.id), ...forkOf(k.id) };
+    return { id: k.id, flags: k.flags, ...(k.all ? { all: true } : {}), need: need(`${at}.need`, k.need), kin: k.kin ?? [], in: k.in, out: k.out, people: k.people, review: { name: k.review?.name, good: dot(k.review?.good), fair: dot(k.review?.fair), poor: dot(k.review?.poor) }, seat: (k.seat ?? []).map((x, i) => (i ? dot(x) : x)), fork, ways: k.ways, small: k.small, days, beats, greats: greatsOf(k.id), ...forkOf(k.id), known: knownOf(k.id) };
   });
   for (const p of jobs) if (!seen.has(p.id)) errors.push(`careers.yaml: 少了 "${p.id}"（pursuits/work.yaml 里有这一行）`);
   const kinds = new Set();

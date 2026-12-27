@@ -111,6 +111,7 @@ func _work() -> void:
 	await _wait(0.8)
 	await _snap("work_page")
 	var w: RefCounted = h.part("work")
+	part_work.qing["known"] = [["office", 0, 5], ["office", 1, 3], ["build", 0, 2]]
 	for x in [["jobs", []], ["shops", []], ["past", []], ["jobs", ["hire", "chef"]]]:
 		w.tab_at = x[0]
 		w.sure = x[1]
@@ -149,6 +150,24 @@ func _fork() -> void:
 		await _wait(0.6)
 		await _snap("work_" + x[0])
 		main._close_modal()
+
+
+	# 六十岁退下来：头一个是接班的
+	main.world.age = 63
+	main.life.persons.qing.merge({"flags": ["job_craft"], "money": 34.0}, true)
+	pursuit = {"craft": [9, 45, 0]}
+	part_work = {"qing": {"id": "craft", "lv": 9, "title": "一条街的老师傅", "path": "lead", "r": [8, 8, 5], "stars": 4, "off": ["小墩", 2], "crew": {"at": [4, 3, 3], "pts": [100, 80, 70], "go": 0, "pick": 0, "say": "小墩把你那把锉刀还回来了，刃磨过了。"}}}
+	var g := _doing(null, 7)
+	g.who.qing.merge({"id": "craft", "way": "wk_cr_file"}, true)
+	_world(g, "study", "office_desk")
+	await _wait(0.4)
+	h._line = "work"
+	h.open()
+	h._line = "work"
+	h._fill()
+	await _wait(0.6)
+	await _snap("work_off")
+	main._close_modal()
 
 
 ## 自己的店：刚开张、做大一步、做到头

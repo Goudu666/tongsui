@@ -295,6 +295,12 @@ func _past(box: VBoxContainer) -> void:
 	var done := T.list(d.get("done"))
 	var tried := careers().filter(func(c): return T.level(ui.mine, str(c.id)) > 0).size()
 	Kit.label(box, "十三行干过 %d 行，二十六件大活做成 %d 件。%s" % [tried, done.size(), "大活干到七级就有人来问" if done.is_empty() else "做成的都在作品单子上"], P.FS_LABEL, P.INK_MID)
+	# 干活碰上的老熟人：各来过几回、上回说到哪儿。来得多的在前头
+	var known := T.list(d.get("known")).duplicate()
+	known.sort_custom(func(a, b): return int(a[2]) > int(b[2]))
+	for x in known.slice(0, 4):
+		var who := T.dict(T.list(career(str(x[0])).get("known"))[int(x[1])])
+		box.add_child(Papers.Known.new(ui._color(), {"mark": MARKS.get(str(x[0]), "工"), "who": str(who.who), "n": int(x[2]), "say": str(who.says[int(x[2]) - 1])}))
 	var grid := _grid(box)
 	var order: Array = range(careers().size()).map(func(i): return [-T.level(ui.mine, str(careers()[i].id)), i])  # 干得久的排前头
 	order.sort()

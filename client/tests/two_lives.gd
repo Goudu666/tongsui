@@ -14,8 +14,11 @@ extends Node
 ##       drop 硬断 socket；sleep 切后台几秒；lobby 回大厅待几秒再进来；idle 人放下手机（连着线，什么也不按）；quit 直接退出（退出码 7）
 ##   --pair                     停着的时候隔一阵翻开「和 TA」那一页点一样：合做、打赌、搭把手、偷偷做（docs/PAIR.md）
 ##   --hobby=<第几天>:<过几天>[:<爱好>[:<做法>]]   到那天就停下来做爱好（docs/PURSUITS.md），岁数停着过这么多天再接着往前；不写爱好就随便挑一样，不写做法就挑摆在最后的那种
+##                              几回用加号连着写：--hobby=3:2:guitar+20:2:cook+40:3
+##   --pages              停着的日子里隔一会儿翻开爱好那页里随便一个签（工作、街坊、盼头……），随手点一样
 ##   --join               TA 叫我一起、叫我过去听，都答应（不写就随手点）
 ##   --nest[=house,wall]  停着的日子里隔一会儿翻开「家」：点一样，再点底下那几个按键里的一个（攒、买、送、添、卖、搬家）；写了就只翻那几格
+##   --folk[=tian,ding]   停着的日子里隔一会儿翻开「街坊」：点开一位，再点「常走动」、去串个门、全翻开里的一个（docs/FOLK.md）；写了就只点那几位
 ##   --resume             接着上回那条线（同一个 --device 再开一回：隔天再上）
 ##   --solo=qing|mei      一个人过（电脑陪着），一个进程就行；--name=<名字> 给自己起名
 ##   --stage3d            无头也把 3D 舞台搭起来：剧情镜头照切，查得出镜头和别的东西抢屏幕
@@ -85,7 +88,9 @@ var _alibi_key := ""
 var life := {}          ## 画存哪儿要问是第几辈子（paint_art.gd）
 var _pair := {}        ## --pair：看到第几条了、上回翻那一页是什么时候、翻到第几个签
 const HomePage := preload("res://scripts/pursuit/parts/home.gd")
+const FolkPage := preload("res://scripts/pursuit/parts/folk.gd")
 var _hobby := {}       ## 停下来做爱好：{ turn 哪天起, days 过几天, id 哪样, at 上回按的时候, done }
+var _stops: Array = [] ## --hobby 后头还没轮到的那几回
 var _hit_on := ""      ## 这一回已经出过岔子了：等它过去，下回碰上再出下一样
 
 
@@ -130,9 +135,8 @@ func _ready() -> void:
 	film = float(_arg("film", "0"))
 	_again = _has("again")
 	rng.seed = int(_arg("seed", "1")) * 2 + (0 if bot == "qing" else 1)
-	if _arg("hobby") != "":
-		var hb := (_arg("hobby") + ":::").split(":")
-		_hobby = {"turn": int(hb[0]), "days": maxi(1, int(hb[1])), "id": hb[2], "way": hb[3], "at": 0.0, "done": false, "seen": ""}
+	_stops = Array(_arg("hobby").split("+", false))
+	_next_stop()
 	if _arg("trace") != "":
 		trace = FileAccess.open(_arg("trace"), FileAccess.READ_WRITE if _has("resume") and FileAccess.file_exists(_arg("trace")) else FileAccess.WRITE)
 		trace.seek_end()
@@ -474,6 +478,43 @@ func _process(delta: float) -> void:
 			_do_world()
 
 
+## --hobby 写了好几回的：换到下一回
+func _next_stop() -> void:
+	if _stops.is_empty():
+		return
+	var hb := (str(_stops.pop_front()) + ":::").split(":")
+	_hobby = {"turn": int(hb[0]), "days": maxi(1, int(hb[1])), "id": hb[2], "way": hb[3], "at": 0.0, "done": false, "seen": ""}
+
+
+## --pages：隔十来秒翻开一个签，点一样看得见的，再合上。返回 true 是这一下归它
+func _do_pages(h: Control) -> bool:
+	if not _has("pages") or not h.on():
+		return false
+	var open: bool = m.modal.visible and m.modal_body.has_node(h.BOX) and int(_hobby.get("leaf", 0)) > 0
+	if _now() - float(_hobby.get("turned", 0.0)) < (1.0 + think if open else 15.0):
+		return open
+	if not open and (m.modal.visible or h.ask_box.visible or h._me().is_empty()):
+		return false
+	_hobby["turned"] = _now()
+	if not open:
+		_hobby["leaf"] = 4
+		h.open(["work", "aims", "pair", "home", ""][rng.randi_range(0, 4)])
+		if h._page == "" and rng.randf() < 0.6:
+			h._line = "folk"
+			h._fill()
+		return true
+	_hobby.leaf = int(_hobby.leaf) - 1
+	var keys: Array = m.modal_body.find_children("*", "BaseButton", true, false).filter(func(b): return b.is_visible_in_tree() and not b.disabled and not b.is_queued_for_deletion())
+	if int(_hobby.leaf) <= 0 or keys.is_empty():
+		_hobby["leaf"] = 0
+		m._close_modal()
+		return true
+	var key: BaseButton = keys[rng.randi_range(0, keys.size() - 1)]
+	_say("leaf", {"page": h._page, "line": h._line, "key": str(key.get("title")) if key.get("title") != null else (_face(key) if key is Button else key.accessibility_name)})
+	key.pressed.emit()
+	return true
+
+
 ## 停下来做爱好：点开、挑一张票，往后就看着；卡住了挑个办法，天数够了接着往前过。返回 true 是这会儿归它管
 ## 「家」那一页（pursuit/parts/home.gd）：隔十来秒翻开点一样；翻开着的时候先办它。返回这会儿是不是在忙这个
 func _do_nest(h: Control) -> bool:
@@ -513,10 +554,46 @@ func _do_nest(h: Control) -> bool:
 	return true
 
 
+## 「街坊」那一页（pursuit/parts/folk.gd）：隔十来秒翻开，点一位，再点那一位身上的一样
+func _do_folk(h: Control) -> bool:
+	if not (_has("folk") or _arg("folk") != "") or not h.on():
+		return false
+	var open: bool = m.modal.visible and h._page == "" and h._line == "folk" and m.modal_body.has_node(h.BOX)
+	if _now() - float(_hobby.get("folk", 0.0)) < 1.0 + think:
+		return open
+	if not open and (m.modal.visible or _now() - float(_hobby.get("folk", 0.0)) < 12.0):
+		return false
+	_hobby["folk"] = _now()
+	var part: RefCounted = h.part("folk")
+	if part == null or part._met().is_empty():
+		_say("folk", {"none": m.last_world.keys()})
+		return false
+	var ids: Array = Array(_arg("folk").split(",", false)) if _arg("folk") != "" else part._met().map(func(d: Dictionary) -> String: return str(d.id))
+	if not open:
+		h.open()
+		h._page = ""
+		h._pick = "visit"
+		h._line = "folk"
+		part._go(str(ids[rng.randi_range(0, ids.size() - 1)]))
+		_shot("folk")
+		return true
+	var acts: Array = m.modal_body.find_children("*", "BaseButton", true, false).filter(func(b: Node) -> bool: return not b.is_queued_for_deletion() and not b.disabled and (b is FolkPage.Bits.Key or b is FolkPage.Bits.WayTicket))
+	if acts.is_empty() or rng.randf() < 0.3:
+		m._close_modal()
+		return true
+	var a: BaseButton = acts[rng.randi_range(0, acts.size() - 1)]
+	_say("folk", {"who": part._pick, "act": "way" if a is FolkPage.Bits.WayTicket else "keep", "tie": part._tie(part._pick)})
+	a.pressed.emit()
+	_shot("folk")
+	return true
+
+
 func _do_hobby() -> bool:
 	var h: Control = m.hobby
-	if _do_nest(h):
+	if _do_nest(h) or _do_folk(h) or _do_pages(h):
 		return true
+	if bool(_hobby.get("done", false)) and not h.on() and not _stops.is_empty():
+		_next_stop()
 	var page: bool = m.modal.visible and m.modal_body.has_node(h.BOX)
 	if h.on() and not page:
 		_hobby_log(h)
@@ -579,6 +656,10 @@ func _do_hobby() -> bool:
 			_hobby.done = true
 			_log("接着往前过，停了 %d 天" % int(h.state.day))
 			h.go_key.pressed.emit()
+		elif str(_hobby.id) != "" and not bool(_hobby.get("swap", false)) and not h._me().is_empty() and str(h._me().get("id", "")) != str(_hobby.id):  # 接着的是上回那样：换成要看的
+			_hobby.at = _now()
+			_hobby["swap"] = true
+			h._send({"stop": true})
 		elif h._me().is_empty() and _now() - float(_hobby.at) > 4.0:  # 叫停了、搁下了：再挑一样
 			_hobby.at = _now()
 			h.open()
@@ -587,6 +668,10 @@ func _do_hobby() -> bool:
 		return false
 	if _now() - float(_hobby.at) > 4.0:
 		_hobby.at = _now()
+		_hobby["tries"] = int(_hobby.get("tries", 0)) + 1
+		if int(_hobby.tries) > 6:  # 点名要的那样这个岁数做不了：这一回算了
+			_hobby.done = true
+			return false
 		h.entry.pressed.emit()
 	return true
 
@@ -604,7 +689,7 @@ func _do_pair(h: Control) -> bool:
 	if m.modal.visible and h._page == "pair" and m.modal_body.has_node(h.BOX):
 		if _now() - float(_pair.at) > 2.0 + think:
 			_pair.at = _now()
-			var can: Array = m.modal_body.find_children("*", "BaseButton", true, false).filter(func(b): return b is PairBits.Card or (b is Button and not b.text in ["先搁下这件", "不做这样了", "接着手上的", "✓ 挨着做", "各做各的"]))
+			var can: Array = m.modal_body.find_children("*", "BaseButton", true, false).filter(func(b): return b is PairBits.Card or (b is Button and not b.text in ["先搁下这件", "不做这样了", "接着手上的", "✓ 挨着做", "各做各的"])).filter(func(b): return str(_hobby.get("id", "")) == "" or not str(b.get("title")).begins_with("去添"))  # 点了名要看哪样，就别换走
 			_shot("page_" + str(q._tab))
 			if can.is_empty():
 				m._close_modal()

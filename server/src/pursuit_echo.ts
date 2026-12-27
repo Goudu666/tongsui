@@ -2,8 +2,8 @@
 // 写死的话听几个钟头就听完了，这一份跟着这个人走：做得越多，想得起来的越多。句子在 content/pursuits/common.yaml 的 echoes。
 
 interface PursuitContent {
-  /** when 是这会儿几点到几点。{work} 做过的一样、{hours} 练了多少个钟头、{ta} 对门的名字、{way} TA 正做的、{hobby} TA 做的那样爱好、{lv} TA 几级 */
-  echoes: { line?: string; when?: [number, number]; ages?: [number, number]; text: string }[];
+  /** not 是哪几条线不说这句（串门的不说「搁在柜子上」）。when 是这会儿几点到几点。{work} 做过的一样、{hours} 练了多少个钟头、{ta} 对门的名字、{way} TA 正做的、{hobby} TA 做的那样爱好、{lv} TA 几级 */
+  echoes: { line?: string; not?: string[]; when?: [number, number]; ages?: [number, number]; text: string }[];
 }
 
 /** 几级起才有得想 */
@@ -27,7 +27,7 @@ function echoSay(s: LifeState, c: Content, role: Role, def: PursuitDef, e: Pursu
   var works = (s.works || []).filter(function (w) { return w.by === role && w.p === def.id; }).slice(-ECHO_WORKS);
   var ta = f.who[you], td = ta && !ta.hear && ta.st === "do" && freeAlive(s, you) ? pursuitFind(c, ta.id) : null, tw = td && pursuitWay(td, ta!.way);
   var can = c.pursuits!.echoes.filter(function (x) {
-    if ((x.line && x.line !== def.line) || (x.when && (hour < x.when[0] || hour >= x.when[1])) || (x.ages && (age < x.ages[0] || age > x.ages[1]))) return false;
+    if ((x.line && x.line !== def.line) || (x.not && x.not.indexOf(def.line) >= 0) || (x.when && (hour < x.when[0] || hour >= x.when[1])) || (x.ages && (age < x.ages[0] || age > x.ages[1]))) return false;
     if (x.text.indexOf("{work}") >= 0 && !works.length) return false;
     if (/\{(ta|way|hobby|lv)\}/.test(x.text) && (!tw || (x.text.indexOf("{lv}") >= 0 && !pursuitLv(s.persons![you], td!.id)))) return false;
     return x.text.indexOf("{hours}") < 0 || e.n >= 50;

@@ -1267,7 +1267,7 @@ function lifeEndingText(s: LifeState, c: Content, e: EndingResult): string {
     var le = lifeFind(c.endings.lives, e.lives[ROLES[r]]);
     out += p.name + " ·「" + le.title + "」" + nameIn(le.text, p.name);
     var later = e.later && e.later[ROLES[r]];
-    out += (typeof later === "number" ? birthLaterText(s, c, ROLES[r], later) : "") + "\n";
+    out += (typeof later === "number" ? birthLaterText(s, c, ROLES[r], later) : "") + nestKeepText(s, c, ROLES[r]) + "\n";
   }
   return out;
 }

@@ -28,6 +28,7 @@ const Nest := preload("res://scripts/world3d/nest3d.gd")
 const Strung := preload("res://scripts/world3d/pair3d.gd")
 const Weld := preload("res://scripts/world3d/weld3d.gd")
 const Pool := preload("res://scripts/world3d/pool3d.gd")
+const Chores := preload("res://scripts/world3d/chores3d.gd")
 
 ## 每张图的搭法脚本用到再读（builder()）：所有图的脚本一起解析太慢，标题页一张也用不上
 const BUILDERS := {
@@ -153,6 +154,9 @@ var _strung: Dictionary = {}    ## 两个人合着做成的那几样夹在谁家
 var ground_y := 760.0           ## 这张图最下一层地面（世界 y）
 var figures: Dictionary = {}    ## role -> Figure
 var notes: Dictionary = {}      ## role -> 我贴在 TA 背上那张的笔画（duet/back_ui.gd）；TA 的手机上永远是空的
+const LINE_LOOK := 6.0         ## 绳子上新夹了一样，退开看几秒
+var look_wide := 0.0           ## 还要退开看几秒（world_view.gd 的 _push_want）
+var _strung_seen := ""
 var stand_back := 0.0          ## 车、墙从镜头跟前过（ride3d.gd）：镜头退几步给它让地方，0 不退、1 退到头
 var riding: Dictionary = {}     ## 正坐在车里、正钻胡同的（ui/lift_ui.gd）：人先不画
 var folk_figs: Dictionary = {}  ## 街坊、路人的 2D 节点 -> Figure
@@ -663,7 +667,13 @@ func nest(part: Dictionary, fresh := "") -> void:
 ## 两个人合着做成的，夹在屋里的绳子上（pair3d.gd）：来了新的一份、换了图都来一趟，没变就不动
 func strung(line: Dictionary) -> void:
 	_strung = line
-	Strung.put(set3d, scene_id, line)
+	var ids := Strung.put(set3d, scene_id, line)
+	var all: Array = (line.get("ids", []) as Array).slice(-Strung.MOST)
+	if _strung_seen == "" and all.size() > 1:   # 才进来：早先挂着的不算新的
+		_strung_seen = str(all)
+	if not ids.is_empty() and str(ids) != _strung_seen:   # 新夹上去一样：退开几步，让人看见它挂在哪儿
+		_strung_seen = str(ids)
+		look_wide = LINE_LOOK
 
 
 ## 2D 的雨雪不该落进去的框（世界坐标像素）：只有敞着前脸的屋里（set3d.open_dry，学校教室剖面、车棚）。
@@ -1015,6 +1025,7 @@ func _process(delta: float) -> void:
 	var now := Time.get_ticks_usec()
 	_watch((now - _last_us) / 1000000.0 if _last_us > 0 else delta)
 	_last_us = now
+	look_wide = maxf(0.0, look_wide - delta)
 	_feel_heat(delta)
 	if lens != null:   # 凑近了拍，勾边的光得收着：平时那么亮是给小小的人看的，近了黑头发会照成白头发
 		rim.light_energy = minf(rim.light_energy, 0.75)
@@ -1579,17 +1590,22 @@ func _take_seat(r: String, a: Node2D, f: Node3D, delta: float) -> void:
 	var line := f.position
 	var want := Vector3.ZERO
 	var place := {}
-	if a.visible and not f.walking and not a.asleep and f.loop != "" and f.loop != "pass" and absf(line.y) < 0.2:
+	var ground := absf(line.y) < 0.2       # 座位、灶台都摆在平地上，楼上和台阶上没有
+	if a.visible and not f.walking and not a.asleep and f.loop != "" and f.loop != "pass" and (ground or _duet_name == "" and not _up.has(r)):
 		var other_x := INF
 		var o: Node2D = world.actors.get("mei" if r == "qing" else "qing")
 		var his := ""
 		if o != null and o.visible and not o.walking and not o.asleep and absf(o.position.y - a.position.y) < 20.0 and absf(o.position.x - a.position.x) < 260.0:
 			other_x = o.position.x / 100.0
 			his = str(o._loop)
-		var got: Dictionary = _seat_of[r] if _resting(r) else Contacts.at(scene_id, f.loop, line.x, other_x, his)
+		var got: Dictionary = _seat_of[r] if ground and _resting(r) else Contacts.at(scene_id, f.loop, line.x, other_x, his) if ground else {}
 		if not got.is_empty():
 			want = (got.at as Vector3) - Vector3(line.x, 0.0, line.z)
 			place = got.place
+		elif is_finite(other_x) and _live_of(r, str(a.doing)) in Chores.ALL and _live_of(str(o.role), str(o.doing)) in Chores.ALL and (not ground or Contacts.at(scene_id, his, other_x, line.x, f.loop).is_empty()):
+			# 各人跟前各有一张台子、一个花架：往两边让，别叠在一块
+			var right := line.x > other_x or line.x == other_x and r == "mei"
+			want.x = maxf(Chores.ROOM - absf(line.x - other_x), 0.0) * (0.5 if right else -0.5)
 	elif _up.has(r) and _duet_name == "" and a.visible and not a.asleep:
 		want = _up[r]
 	elif _duet_name != "" and figures.has("qing") and figures.has("mei"):

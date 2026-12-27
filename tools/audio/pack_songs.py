@@ -5,7 +5,7 @@
     python3 tools/audio/pack_songs.py --check                   # 只查已经在仓库里的歌单
 
 一首歌的目录里：song.json，和 mix.flac（title / roll / ending）、
-drums / base / qing / mei / he / night.flac（五个年纪；第二首在 song.json 里写 age，可以没有 night）或者 drums / base.flac（地方的歌，别的名字都算，song.json 里要写 place）。短的放 shorts/<名字>.flac（名字和老的那套一样：
+drums / base / qing / mei / he / night.flac（五个年纪；第二首在 song.json 里写 age，可以没有 night；夜里的歌写 night：[哪几个年纪]，只要 base / qing / mei / he）或者 drums / base.flac（地方的歌，别的名字都算，song.json 里要写 place）。短的放 shorts/<名字>.flac（名字和老的那套一样：
 young_pass、grow_teen……，还有投胎抽到上两等人家的 rich）。wav 也行。
 
 做的事：查分轨一样长、整数小节、段落在小节里、全开的响度；整首一起推到 −20 LUFS（分轨之间的比例不动）；
@@ -36,7 +36,7 @@ SHORT_DB = -1.0                        # 短的交来约 −17，一起压 1 dB 
 RICH_DB = -2.0                         # rich 交来 −16
 PEAK = -1.5                            # 真峰值不过这个数
 PARTS = ("child", "teen", "young", "middle", "old", "close")
-BUDGET_MB = 40.0
+BUDGET_MB = 53.0
 
 
 def find(folder: Path, name: str) -> Path | None:
@@ -70,7 +70,9 @@ def problems(sid: str, s: dict) -> list[str]:
     names = [x["name"] for x in s.get("sections", [])]
     if "age" in s and s["age"] not in STAGES:
         bad.append("age 只能是五个年纪里的：%s" % s["age"])
-    if sid not in STAGES + SINGLES and "age" not in s:
+    if "night" in s and (not s["night"] or set(s["night"]) - set(STAGES)):
+        bad.append("night 要写是哪几个年纪的夜里：%s" % s["night"])
+    if sid not in STAGES + SINGLES and "age" not in s and "night" not in s:
         bad += place_problems(s.get("place", {}))
     if (sid in STAGES or "age" in s) and "chorus" not in names:
         bad.append("没有写副歌（chorus）从第几小节起，过线和长大时进不来")
@@ -108,14 +110,14 @@ def pack(folder: Path, sid: str) -> tuple[dict, dict[str, tuple[np.ndarray, floa
         p = find(folder, n)
         if p is not None:
             parts[n] = read_audio(p)
-    need = {"mix"} if single else {"base", "qing", "mei"} if sid in STAGES or "age" in meta else {"base", "drums"}
+    need = {"mix"} if single else {"base", "qing", "mei"} if sid in STAGES or "age" in meta or "night" in meta else {"base", "drums"}
     if need - set(parts):
         raise SystemExit("%s 缺文件：%s" % (sid, sorted(need - set(parts))))
     lens = {n: len(x) for n, x in parts.items()}
     if len(set(lens.values())) != 1:
         raise SystemExit("%s 的分轨不一样长（采样数）：%s" % (sid, lens))
     g = gain_for(sum(two(x) for x in parts.values()), LOUD.get(sid, -20.0))
-    song = {k: meta[k] for k in ("name", "bpm", "beats", "key", "bars", "sections", "hits", "age", "place", "credits") if k in meta}
+    song = {k: meta[k] for k in ("name", "bpm", "beats", "key", "bars", "sections", "hits", "age", "night", "place", "credits") if k in meta}
     song["seconds"] = round(next(iter(lens.values())) / SR, 4)
     song["stems"] = [] if single else list(parts)
     bad = problems(sid, song)

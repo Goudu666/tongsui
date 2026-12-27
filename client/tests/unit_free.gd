@@ -90,8 +90,40 @@ func _bye(ui: Control) -> void:
 	check(ui._queue.size() == 1 and ui._queue[0][1].rows == [["笛子", "从头练到 2 级，做成 2 样"]], "接着往前过：摆一张，写停了几天、练到哪儿")
 	ui._queue[0][1].free()
 	ui._queue = []
+	ui.on_msg({"away": {"id": "zz_flute", "n": 30, "lv0": 1, "lv": 2, "hours": 5, "made": ["头一支曲子"], "more": 0}})
+	check(ui._queue.size() == 1 and ui._queue[0][1].row == ["笛子", "1 级到 2 级"] and ui._queue[0][1].made == ["头一支曲子"], "关了游戏又回来：手上那样练到哪儿了")
+	ui._queue[0][1].free()
+	ui._queue = []
 	world(doing({"last": {"xp": 1.0, "s": {}, "full": true}}), {"zz_flute": [2, 40, 0]})
 	check(ui._ahead() == "本事长满了，往前又能长", "长满了，说一声往前走又有得长")
+
+
+## 小纸条一张一张来；自己点出来的回话不排队；十级往上顶上挂着叫法
+func _tells(ui: Control) -> void:
+	world(doing(), {"zz_flute": [10, 40, 0, 4]}, {"part_master": {"qing": {"style": "桥头那一派", "kid": ["小椿", 64]}, "mei": {}}})
+	ui._process(0.1)
+	check(ui.strip.rank == "桥头那一派，4 层功夫", "叫法挂在几层功夫前头：" + ui.strip.rank)
+	check(ui.notes.any(func(n): return n.visible and "小椿" in n.title and n.pct == 64), "跟着学的那位有一张小签")
+	ui._tells = []
+	ui._sent = -10.0
+	ui._tell_at = 0.0
+	ui._t += 100.0
+	ui.tell("头一句")
+	ui.tell("第二句")
+	ui._tell_next()
+	ui._tell_next()
+	check(main.toast_label.text == "头一句" and ui._tells.size() == 1, "一张一张来")
+	ui._t += ui.TELL_GAP + 1.0
+	ui._tell_next()
+	check(main.toast_label.text == "第二句", "歇够了再落下一张")
+	ui.tell("过了气的")
+	ui._t += ui.TELL_OLD + 1.0
+	ui._tell_next()
+	check(main.toast_label.text == "第二句" and ui._tells.is_empty(), "等太久的不说了")
+	ui.send({"spd": 3})
+	ui.tell("点出来的")
+	check(main.toast_label.text == "点出来的", "自己点出来的马上说")
+	world(doing(), {"zz_flute": [2, 40, 0]}, {"part_master": {"qing": {}, "mei": {}}})
 
 
 func _parts(ui: Control) -> void:
@@ -350,10 +382,30 @@ func _run() -> void:
 	f["ask"] = {"by": "mei", "left": 3, "more": 2}
 	world(f, {"zz_flute": [2, 3, 0]})
 	check(ui.ask_box.get_child_count() == 3, "TA 想走：再待三天、现在就走")
+	# 升级那张已经贴着底边摆出来了，问话才到：往上让，别盖住要点的按钮
+	ui._queue = []
+	ui.ask_box.visible = false
+	ui._show_level({"id": "zz_flute", "lv": 2, "rank": "成调了", "open": []})
+	await create_timer(0.5).timeout
+	for i in 60:
+		ui._process(0.05)
+	check(ui.ask_box.visible and ui._shown.get_rect().end.y < ui.ask_box.position.y, "升级那张让开问话的按钮：%s / %s" % [ui._shown.get_rect(), ui.ask_box.get_rect()])
 	(ui.ask_box.get_child(1) as Button).pressed.emit()
 	check(sent({"stay": true}) == 1, "再待三天")
 	world({}, {"zz_flute": [2, 3, 0]})
 	check(not ui.on() and main.world.minute < 600.0 and ui.ask_box.get_child_count() == 0, "接着往前过了：钟回到冻着的那一天")
+	# 「停了几天」那张摆着的时候，「就这么过」那一排已经回来了：站到它们上头
+	if is_instance_valid(ui._shown):
+		ui._shown.free()
+	ui._queue = []
+	ui._sum = {"days": 2, "rows": [["zz_flute", "zz_blow", 1, 2, 3]]}
+	ui._bye()
+	ui._process(0.05)
+	await create_timer(0.5).timeout
+	for i in 60:
+		ui._process(0.05)
+	check(ui._shown is Bits.Bye and ui._shown.get_rect().end.y < main.slot_btn.position.y, "停了几天那张不压底下的按钮：%s / %s" % [ui._shown.get_rect(), main.slot_btn.get_rect()])
+	ui._shown.free()
 	ui.on_msg({"ask": "duo", "by": "mei", "id": "zz_flute", "way": "zz_blow"})
 	check(ui.ask_box.get_child_count() == 3, "TA 叫我一起")
 	(ui.ask_box.get_child(1) as Button).pressed.emit()
@@ -378,6 +430,7 @@ func _run() -> void:
 			check(not r.intersects(face), "「%s」没盖住脸" % words)
 			check(not r.intersects(Rect2(32, 28, 352, 296)), "「%s」没压着左上角的牌子" % words)
 	_aims(ui)
+	_tells(ui)
 	_bye(ui)
 	_parts(ui)
 	main._leave_world()

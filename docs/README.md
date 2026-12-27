@@ -39,6 +39,8 @@
 | [KNOCK.md](KNOCK.md) | `knock.ts`、`room_knock.ts` | 敲三下：两个人自己编的一段暗号，从产房敲到最后 |
 | [KEEP.md](KEEP.md) | `keep.ts`、`room_keep.ts` | 留一天：一章过完两个人各留一天，只告诉是不是同一天，走到最后翻开对着看 |
 | [PURSUITS.md](PURSUITS.md) | `pursuit.ts` `free.ts` | 爱好：点一下就一直做下去，岁数停在这一年 |
+| [MUSIC.md](MUSIC.md) | `pursuit_music.ts` `pursuit_work.ts` | 音乐这条路：四样乐器各十级，写过的歌后来怎么回来，一辈子怎么跟着变 |
+| [STUDY.md](STUDY.md) | `pursuit_study.ts` | 好好学习：从红榜念到教授，考试排名次、投稿、考研读博，没赶上的三四十岁再考 |
 | [READ_PAINT.md](READ_PAINT.md) | `pursuits/read.yaml` `paint.yaml` `paint_art.gd` | 读书和画画两条路：十级各开什么、画怎么真画出来、往后几十年怎么找回来 |
 | [SPORT.md](SPORT.md) | `sport.ts` | 体育：比赛照本事当场算、记得上回的对手、伤和老伤、两个人一辈子的账 |
 | [SIDE.md](SIDE.md) | `room_side.ts` | 拼一片天（样机，没进主线）：两台手机挨着放，接成一整片夜空 |
@@ -76,6 +78,8 @@
 | [HUMANS.md](HUMANS.md) | 动人物的人 | 半写实的人怎么捏：底模和许可、量脸的标准、皮肤和眼睛的做法 |
 | [MOTION.md](MOTION.md) | 动人物动作、表情的人 | 毛病、专业叫法、怎么改；站姿、手、走路、接触点、面部肌肉；怎么拍、怎么量 |
 | [STAGE3D.md](STAGE3D.md) | 动 3D 场景的人 | 光和料的约定、Blender 道具怎么做怎么摆、新开一张图要改哪几处 |
+| [SCENE_CRAFT.md](SCENE_CRAFT.md) | 改场景画面的人 | 从构图、光影的书里拿来的几条，截图打分的七个数各是什么、多少算好 |
+| [ASSETS.md](ASSETS.md) | 要加外来素材的人 | 用了哪些外来的材质和模型，从哪来、什么许可 |
 | [CINEMA.md](CINEMA.md) | 动剧情镜头的人 | 什么时候切镜头、镜头表、怎么切在拍子上、加一个时刻要写哪几行 |
 | [../tools/art/README.md](../tools/art/README.md) | 做美术的人 | 美术生成器：孔版套色怎么「印」出来 |
 | [../tools/audio/README.md](../tools/audio/README.md) | 做声音的人 | 声音怎么合成 |

@@ -317,8 +317,8 @@ function eraLineWhy(c: Content, o: EventOption, flags: string[], raw: boolean): 
     var el = o.eraLines[i];
     if (!lifeHasAll(flags, el.flags)) continue;
     var sk = skillOfFlag(c, el.flags[0]); // 本事挪的线（skill.ts）：「驾照 -4」
-    var title = sk ? sk.name : "";
-    if (!sk) for (var j = 0; j < c.eras.events.length; j++) if (c.eras.events[j].flags.indexOf(el.flags[0]) >= 0) title = c.eras.events[j].title;
+    var title = sk ? sk.name : pursuitLineName(c, el.flags[0]); // 爱好练到几级挪的线（pursuit.ts）：「学习 7 级 -2」
+    if (!title) for (var j = 0; j < c.eras.events.length; j++) if (c.eras.events[j].flags.indexOf(el.flags[0]) >= 0) title = c.eras.events[j].title;
     var d = raw ? Math.round(el.d) : Math.round(el.d * 10);
     if (title && d) parts.push(title + " " + (d > 0 ? "+" : "") + d);
   }

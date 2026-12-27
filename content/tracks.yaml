@@ -228,6 +228,16 @@
   requires: { minAge: 18, maxAge: 21 }
   duty: { label: 上班, spot: bike_bench, arrive: [450, 570], until: 1020, needs: { energy: -22 }, stats: { body: 0.19 }, money: 12 }
 
+# ---- 22~28 接着念书（docs/STUDY.md）：考上研究生的（m_job 的 grad）、读博士的（m_grad 的 phd）。不领工钱，领一点津贴 ----
+- id: phd
+  label: 读博士
+  requires: { minAge: 22, maxAge: 59, flags: [phd] }
+  duty: { label: 去实验室, spot: uni_gate, arrive: [420, 540], until: 1170, needs: { hunger: 25, energy: -22, mood: -3 }, stats: { mind: 0.42 }, money: 9 }
+- id: grad
+  label: 念研究生
+  requires: { minAge: 22, maxAge: 59, flags: [grad] }
+  duty: { label: 去上课, spot: uni_gate, arrive: [420, 540], until: 1080, needs: { hunger: 25, energy: -18, mood: -1 }, stats: { mind: 0.4, charm: 0.05 }, money: 6 }
+
 # ---- 22~59 工作 ----
 # 升了级的路排在原来那份工前头（content/events/career.yaml 的两道升迁关打 rank1 / rank2）：路的名字换了，工钱涨一截
 - id: job_away_r2
@@ -289,6 +299,35 @@
   label: 托关系进的单位
   requires: { minAge: 22, maxAge: 59, flags: [job_pull] }
   duty: { label: 过桥上班, spot: office_desk, arrive: [450, 540], until: 1050, needs: { hunger: 25, energy: -18, mood: -2 }, money: 18 }
+# 大学里教书、研究所里做学问（docs/STUDY.md）：二十五、二十九岁进去，三十六岁评副高，四十五岁评正高（prof，工钱再乘的那一下是 mid_post）
+- id: job_univ_r3
+  label: 在大学教书 · 教授
+  group: job_univ
+  requires: { minAge: 22, maxAge: 59, flags: [job_univ, prof] }
+  duty: { label: 去上课, spot: uni_gate, arrive: [450, 570], until: 1050, needs: { hunger: 25, energy: -18 }, stats: { mind: 0.14, charm: 0.1 }, money: 29 }
+- id: job_univ_r2
+  label: 在大学教书 · 副教授
+  group: job_univ
+  requires: { minAge: 22, maxAge: 59, flags: [job_univ, rank2] }
+  duty: { label: 去上课, spot: uni_gate, arrive: [450, 570], until: 1050, needs: { hunger: 25, energy: -20 }, stats: { mind: 0.14, charm: 0.08 }, money: 29 }
+- id: job_univ
+  label: 在大学教书
+  requires: { minAge: 22, maxAge: 59, flags: [job_univ] }
+  duty: { label: 去上课, spot: uni_gate, arrive: [450, 570], until: 1050, needs: { hunger: 25, energy: -20 }, stats: { mind: 0.14, charm: 0.07 }, money: 21 }
+- id: job_lab_r3
+  label: 在研究所 · 研究员
+  group: job_lab
+  requires: { minAge: 22, maxAge: 59, flags: [job_lab, prof] }
+  duty: { label: 过桥去所里, spot: office_desk, arrive: [420, 540], until: 1110, needs: { hunger: 25, energy: -20 }, stats: { mind: 0.17 }, money: 30 }
+- id: job_lab_r2
+  label: 在研究所 · 副研究员
+  group: job_lab
+  requires: { minAge: 22, maxAge: 59, flags: [job_lab, rank2] }
+  duty: { label: 过桥去所里, spot: office_desk, arrive: [420, 540], until: 1110, needs: { hunger: 25, energy: -22 }, stats: { mind: 0.17 }, money: 30 }
+- id: job_lab
+  label: 在研究所
+  requires: { minAge: 22, maxAge: 59, flags: [job_lab] }
+  duty: { label: 过桥去所里, spot: office_desk, arrive: [420, 540], until: 1110, needs: { hunger: 25, energy: -22 }, stats: { mind: 0.17 }, money: 21 }
 - id: job_teach_r2
   label: 教书 · 教研组长
   group: job_teach
@@ -360,6 +399,22 @@
   label: 在厂里上班
   requires: { minAge: 22, maxAge: 59, flags: [job_succeed] }
   duty: { label: 过桥上班, spot: river_bridge, arrive: [420, 480], until: 1020, needs: { hunger: 25, energy: -24 }, stats: { body: 0.07 }, money: 14 }
+# 拿琴吃饭的（m_job 的 gigs，docs/MUSIC.md）：和打零工一条路，长的是魅力，出门晚
+- id: job_gigs_r2
+  label: 跑场子 · 自己领一个班子
+  group: job_odd
+  requires: { minAge: 22, maxAge: 59, flags: [job_odd, mu_pro, rank2] }
+  duty: { label: 去场子排练, spot: river_bridge, arrive: [540, 660], until: 960, needs: { energy: -20 }, stats: { charm: 0.12 }, money: 16 }
+- id: job_gigs_r1
+  label: 跑场子 · 海报上有名字
+  group: job_odd
+  requires: { minAge: 22, maxAge: 59, flags: [job_odd, mu_pro, rank1] }
+  duty: { label: 去场子排练, spot: river_bridge, arrive: [540, 660], until: 960, needs: { energy: -20 }, stats: { charm: 0.09 }, money: 12 }
+- id: job_gigs
+  label: 跟着班子跑场
+  group: job_odd
+  requires: { minAge: 22, maxAge: 59, flags: [job_odd, mu_pro] }
+  duty: { label: 去场子排练, spot: river_bridge, arrive: [540, 660], until: 960, needs: { energy: -20 }, stats: { charm: 0.08 }, money: 7 }
 - id: job_odd_r2
   label: 打零工 · 带几个人干
   group: job_odd

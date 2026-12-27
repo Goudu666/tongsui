@@ -207,8 +207,7 @@ func _gatehouse() -> void:
 	for lx in [0.84, 1.2]:
 		for lz in [-0.72, -0.44]:
 			bx("bamboo", lx - 0.015, lx + 0.015, 0.0, 0.38, lz - 0.015, lz + 0.015)
-	cyl("goods", Vector3(1.32, 0, -0.62), 0.065, 0.06, 0.32, 10, Color("#c9483c"))
-	cyl("chrome", Vector3(1.32, 0.32, -0.62), 0.03, 0.03, 0.04, 8)
+	prop("thermos_old", Vector3(1.34, 0.0, -0.58), 0.2, 1.15)
 	# 房檐下一盏灯：夜里整个学校就这儿亮着
 	_lamp_wall(Vector3(1.75, 2.45, zf + 0.1))
 
@@ -428,6 +427,7 @@ func _living() -> void:
 	prop("pothos", Vector3(17.5, Y0 + 1.02, ZB + 0.2), 0.2)
 	prop("trash_bins", Vector3(19.25, 0.0, -3.4), 0.15)
 	prop("crates", Vector3(18.95, 0.0, -1.6), 0.3, 0.8)
+	prop("football_old", Vector3(20.3, 0.0, -1.0), 0.6)
 	var blooms := ["bloom_pink", "bloom_gold", "bloom_white", "bloom_violet"]
 	var x := 0.7
 	var i := 0
@@ -681,15 +681,16 @@ func _era_parts() -> void:
 	_bike(Vector3(7.1, 0, -2.05), 0.1, false, "sign_red")
 	_commit(_era_node(0, 0))
 	_begin()
+	prop("payphone", Vector3(1.0, 1.0, -0.62), 0.0, 0.85)   # 传达室墙上的投币电话，后来大家都有手机，就拆了
 	_ebike(Vector3(5.6, 0, -1.05), Color("#e8e6e0"))
 	_ebike(Vector3(6.75, 0, -1.7), Color("#3f6c9a"))
 	_bike(Vector3(7.0, 0, -2.15), 0.06, false, "metal")
 	_commit(_era_node(1, 1))
 	_begin()
-	_car(4.3, 7.65, -1.45, Color("#6e2a2a"))
+	prop("car_cover", Vector3(5.95, 0.0, -1.5), 0.04)   # 接孩子的来得早，罩子还没掀
 	_commit(_era_node(2, 2))
 	_begin()
-	_car(4.3, 7.65, -1.45, Color("#d8d8d4"))
+	prop("car_cover", Vector3(6.15, 0.0, -1.5), PI - 0.03)
 	_commit(_era_node(3, 3))
 	_begin()
 	_oldie(4.55, -1.55, 1.68, Color("#3f4a5a"), Color("#2f2f33"), Color("#c9c6c0"), true)
@@ -805,38 +806,6 @@ func _ebike(at: Vector3, col: Color) -> void:
 	tube("metal", PackedVector3Array([at + Vector3(0.5, 0.92, -0.3), at + Vector3(0.5, 0.95, 0.3)]), 0.015, 5)
 	bc("metal", at + Vector3(0.62, 0.82, 0), Vector3(0.18, 0.15, 0.24))
 	bc("goods", at + Vector3(-0.66, 0.78, 0), Vector3(0.28, 0.22, 0.3), 0.0, 0.0, Color("#2b2a33"))
-
-
-## 轿车：车身、车舱（玻璃）、车顶、四个轮子、前后灯
-func _car(x0: float, x1: float, zc: float, col: Color) -> void:
-	var w := 0.78
-	bx("carpaint", x0 + 0.05, x1 - 0.05, 0.3, 0.78, zc - w, zc + w, col)
-	bx("carpaint", x0, x1, 0.32, 0.62, zc - w + 0.02, zc + w - 0.02, col)
-	# 车身腰线一道深色、门把手
-	bx("rubber", x0 + 0.02, x1 - 0.02, 0.6, 0.625, zc - w - 0.005, zc + w + 0.005)
-	# 车舱：玻璃，前后挡风斜着
-	var c0 := x0 + 0.85
-	var c1 := x1 - 1.15
-	bx("glass", c0, c1, 0.78, 1.18, zc - w + 0.1, zc + w - 0.1, Color(0.0, 0.4, 0.6))
-	Kit.box_into(_tool("glass"), Vector3(0.5, 0.04, w * 2.0 - 0.22), Transform3D(Basis(Vector3.BACK, deg_to_rad(-48.0)), Vector3(c1 + 0.18, 0.98, zc)), Color(0.0, 0.4, 0.6))
-	Kit.box_into(_tool("glass"), Vector3(0.45, 0.04, w * 2.0 - 0.22), Transform3D(Basis(Vector3.BACK, deg_to_rad(52.0)), Vector3(c0 - 0.15, 0.98, zc)), Color(0.0, 0.4, 0.6))
-	bx("carpaint", c0 - 0.05, c1 + 0.05, 1.18, 1.24, zc - w + 0.12, zc + w - 0.12, col)
-	# 车门的柱子
-	bx("carpaint", (c0 + c1) / 2.0 - 0.04, (c0 + c1) / 2.0 + 0.04, 0.78, 1.18, zc - w + 0.09, zc + w - 0.09, col)
-	# 轮子
-	for wx in [x0 + 0.65, x1 - 0.7]:
-		for wz in [zc - w + 0.1, zc + w - 0.1]:
-			_ring_b("rubber", Vector3(wx, 0.27, wz), 0.19, 0.085, Basis())
-			bc("chrome", Vector3(wx, 0.27, wz + (0.06 if wz > zc else -0.06)), Vector3(0.2, 0.2, 0.02))
-	# 前后灯、保险杠
-	bx("paint", x1 - 0.02, x1 + 0.01, 0.55, 0.64, zc - w + 0.1, zc - w + 0.38)
-	bx("paint", x1 - 0.02, x1 + 0.01, 0.55, 0.64, zc + w - 0.38, zc + w - 0.1)
-	bx("sign_red", x0 - 0.01, x0 + 0.02, 0.58, 0.68, zc - w + 0.08, zc - w + 0.34)
-	bx("sign_red", x0 - 0.01, x0 + 0.02, 0.58, 0.68, zc + w - 0.34, zc + w - 0.08)
-	bx("rubber", x0 - 0.04, x0 + 0.1, 0.3, 0.42, zc - w + 0.02, zc + w - 0.02)
-	bx("rubber", x1 - 0.1, x1 + 0.04, 0.3, 0.42, zc - w + 0.02, zc + w - 0.02)
-	# 车牌（不写字）
-	bx("goods", x1 + 0.03, x1 + 0.04, 0.42, 0.52, zc - 0.2, zc + 0.2, Color("#2f5a9a"))
 
 
 ## 一个等孙辈的老人（静物）：裤子、外套、胳膊背在后头、脑袋、帽子或白头发

@@ -23,4 +23,8 @@ jobs:
   job_labor: { push: 多顶一班, half: 上半天工 }
   job_succeed: { push: 多顶一班, half: 倒半天班 }
   job_odd: { push: 多揽一趟, half: 干半天 }
+  grad: { push: 留在资料室, half: 逃半天课 }
+  phd: { push: 守着机器过夜, half: 请半天假 }
+  job_univ: { push: 留下改论文, half: 调开下午的课 }
+  job_lab: { push: 再做一组, half: 请半天假 }
   job_away: { push: 多顶一班, half: 请半天假 }

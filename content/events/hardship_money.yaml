@@ -22,14 +22,14 @@
   kind: solo
   stage: young
   weight: 25
-  requires: { minAge: 23, maxAge: 29, flags: [fam_rich, exp_book], notFlags: [fam_cut, job_desk, job_teach, own_shop, quit_job, left_city, laid_off, no_job] }
+  requires: { minAge: 23, maxAge: 29, flags: [fam_rich, exp_book], notFlags: [fam_cut, job_desk, job_teach, own_shop, quit_job, left_city, laid_off, no_job, grad, phd] }
   title: 一块鱼
   text: 过年回家，你妈问起单位里的事。你说了在干什么，她点点头，给你夹了块鱼，一顿饭没再开口。
   options:
     - id: yield
       text: 让家里托人进学校
       tags: [responsible]
-      effects: { self: { mood: -5 }, drop: [job_desk, job_pull, job_teach, job_trade, job_craft, job_labor, job_succeed, job_odd, rank1, rank2], flags: [job_teach, switched] }
+      effects: { self: { mood: -5 }, drop: [job_desk, job_pull, job_teach, job_trade, job_craft, job_labor, job_succeed, job_odd, job_univ, job_lab, rank1, rank2], flags: [job_teach, switched] }
     - id: firm
       text: 说这活儿是自己挑的
       tags: [competitive]
@@ -59,14 +59,14 @@
   kind: solo
   stage: young
   weight: 25
-  requires: { minAge: 23, maxAge: 29, flags: [fam_rich, exp_pull], notFlags: [fam_cut, job_desk, job_pull, own_shop, quit_job, left_city, laid_off, no_job] }
+  requires: { minAge: 23, maxAge: 29, flags: [fam_rich, exp_pull], notFlags: [fam_cut, job_desk, job_pull, own_shop, quit_job, left_city, laid_off, no_job, grad, phd] }
   title: 厂办
   text: 你爸托人在厂办给你留了个位子，你没去。他在门口碰上你，问了句吃了没，就进去了。
   options:
     - id: yield
       text: 去厂办报到
       tags: [responsible]
-      effects: { self: { mood: -5 }, drop: [job_desk, job_pull, job_teach, job_trade, job_craft, job_labor, job_succeed, job_odd, rank1, rank2], flags: [job_pull, switched] }
+      effects: { self: { mood: -5 }, drop: [job_desk, job_pull, job_teach, job_trade, job_craft, job_labor, job_succeed, job_odd, job_univ, job_lab, rank1, rank2], flags: [job_pull, switched] }
     - id: firm
       text: 跟他说不去了
       tags: [competitive]
@@ -96,14 +96,14 @@
   kind: solo
   stage: young
   weight: 25
-  requires: { minAge: 23, maxAge: 29, flags: [fam_rich, exp_abroad], notFlags: [fam_cut, job_desk, job_pull, own_shop, quit_job, left_city, laid_off, no_job] }
+  requires: { minAge: 23, maxAge: 29, flags: [fam_rich, exp_abroad], notFlags: [fam_cut, job_desk, job_pull, own_shop, quit_job, left_city, laid_off, no_job, grad, phd] }
   title: 画册
   text: 你爸跑船回来，听说你在干什么，没多问。走之前把一本外国港口的画册搁在你桌上。
   options:
     - id: yield
       text: 托他的朋友进外贸公司
       tags: [responsible]
-      effects: { self: { mood: -5 }, drop: [job_desk, job_pull, job_teach, job_trade, job_craft, job_labor, job_succeed, job_odd, rank1, rank2], flags: [job_pull, switched] }
+      effects: { self: { mood: -5 }, drop: [job_desk, job_pull, job_teach, job_trade, job_craft, job_labor, job_succeed, job_odd, job_univ, job_lab, rank1, rank2], flags: [job_pull, switched] }
     - id: firm
       text: 跟他说就干这个了
       tags: [competitive]
@@ -133,14 +133,14 @@
   kind: solo
   stage: young
   weight: 25
-  requires: { minAge: 23, maxAge: 29, flags: [fam_rich, exp_art], notFlags: [fam_cut, job_desk, job_teach, job_pull, own_shop, quit_job, left_city, laid_off, no_job] }
+  requires: { minAge: 23, maxAge: 29, flags: [fam_rich, exp_art], notFlags: [fam_cut, job_desk, job_teach, job_pull, own_shop, quit_job, left_city, laid_off, no_job, grad, phd] }
   title: 盖着的琴
   text: 你妈托人在少年宫找了个教琴的差事，问你去不去。家里那架琴还在，盖着块布。
   options:
     - id: yield
       text: 去少年宫教琴
       tags: [responsible]
-      effects: { self: { mood: -5 }, drop: [job_desk, job_pull, job_teach, job_trade, job_craft, job_labor, job_succeed, job_odd, rank1, rank2], flags: [job_teach, switched] }
+      effects: { self: { mood: -5 }, drop: [job_desk, job_pull, job_teach, job_trade, job_craft, job_labor, job_succeed, job_odd, job_univ, job_lab, rank1, rank2], flags: [job_teach, switched] }
     - id: firm
       text: 说不去了
       tags: [competitive]

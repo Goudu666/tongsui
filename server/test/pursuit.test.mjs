@@ -98,6 +98,123 @@ const anyone = P.list.find((k) => k.ages[0] <= 8 && first(k.id).anywhere && Obje
   assert.ok(s.persons.qing.flags.includes(`pu_${id}_${cap + 1}`));
 }
 
+// ---------- 3b. 坎：四级跟前卡一回，不点也过得去；三样办法 ----------
+{
+  const W = P.walls, id = anyone.id, lv = W.at[0], text = W.lines[anyone.line];
+  /** 停在坎跟前 */
+  const at = (money = 500, age = 20) => {
+    const s = lifeAt(age);
+    s.persons.qing.money = money;
+    G("freeDo")(s, C, "qing", id, first(id).id);
+    s.persons.qing.pursuits = { [id]: { xp: P.xp[lv - 1] - 15, n: 5, lv: lv - 1, from: 18 } };
+    for (let i = 0; i < 400 && !s.persons.qing.pursuits[id].wall; i++) G("freeTick")(s, C, 5, 0.2, 3);
+    return s;
+  };
+  /** 过几轮升上去 */
+  const until = (s) => {
+    const k = s.free.who.qing.k;
+    for (let i = 0; i < 4000 && s.persons.qing.pursuits[id].lv < lv; i++) G("freeTick")(s, C, 5, 0.2, 3);
+    assert.equal(s.persons.qing.pursuits[id].lv, lv, "过去了");
+    assert.equal(s.persons.qing.pursuits[id].wall, undefined);
+    return s.free.who.qing.k - k;
+  };
+  const view = (s) => G("freeView")(s, C).who.qing.wall;
+
+  const s = at(), xp = s.persons.qing.pursuits[id].xp;
+  assert.ok(xp < P.xp[lv - 1] && xp >= P.xp[lv - 2] + (P.xp[lv - 1] - P.xp[lv - 2]) * 0.9, "停在九成");
+  assert.equal(view(s).text, text.stuck);
+  assert.equal(view(s).fee, W.fee * lv);
+  G("freeTick")(s, C, 5, 0.2, 3);
+  const rounds = until(s);
+  assert.ok(rounds >= W.rounds - 2 && rounds <= W.rounds, `不点也过：${rounds} 轮`);
+  assert.equal(s.free.who.qing.last.over.text, text.wait);
+
+  const grind = at();
+  assert.equal(G("wallChoose")(grind, C, "qing", "grind"), null);
+  assert.ok(until(grind) <= Math.ceil(W.rounds / 2) && grind.free.who.qing.last.over.text === text.grind, "再磨磨快一半");
+
+  const ask = at(), had = ask.persons.qing.money;
+  assert.equal(G("wallChoose")(ask, C, "qing", "ask"), null);
+  assert.equal(ask.persons.qing.money, had - W.fee * lv, "交学费");
+  assert.ok(until(ask) <= 1 && ask.free.who.qing.last.over.text === text.ask);
+  assert.match(G("wallChoose")(at(0), C, "qing", "ask"), /学费/);
+  assert.equal(view(at(0, 15)).fee, 0, "没成年的问大人，不要钱");
+  const ta = at(0);
+  ta.persons.mei.pursuits = { [id]: { xp: P.xp[lv - 1], n: 1, lv, from: 10 } };
+  assert.ok(view(ta).ta && G("wallChoose")(ta, C, "qing", "ask") === null, "TA 会，就问 TA");
+
+  const leave = at(), other = P.list.find((k) => k.id !== id && k.ages[0] <= 20 && first(k.id).anywhere);
+  assert.equal(G("wallChoose")(leave, C, "qing", "leave"), null);
+  assert.equal(leave.free.who.qing, undefined, "搁下了");
+  G("freeDo")(leave, C, "qing", other.id, first(other.id).id);
+  pass(leave, 2 * 930 + 60);
+  G("freeDo")(leave, C, "qing", id, first(id).id);
+  assert.ok(until(leave) <= 1 && leave.free.who.qing.last.over.text === text.leave, "两天以后回来，头一轮就过");
+
+  const two = J(at());
+  assert.deepEqual(J(JSON.parse(JSON.stringify(two))), two);
+  assert.equal(G("wallChoose")(at(), C, "qing", "nope"), "没有这个办法");
+}
+
+// ---------- 3c. 顶上那两级才开的做法，手也会熟 ----------
+{
+  const k = P.list.find((x) => x.line !== "sport" && x.ways.some((w) => w.lv >= 9 && w.who !== "duo")), way = k && k.ways.find((w) => w.lv >= 9 && w.who !== "duo");
+  if (way) {
+    const s = lifeAt(50), said = (nth) => new Set(Array.from({ length: 30 }, () => G("pursuitRound")(s, C, "qing", k, way, { spark: 1, mate: null, nth, at: "" }).t.say).filter(Boolean));
+    s.persons.qing.pursuits = { [k.id]: { xp: P.xp[9], n: 5, lv: 10, from: 18 } };
+    assert.ok([...said(0)].every((x) => way.says.raw.includes(x)) && [...said(20)].every((x) => way.says.good.includes(x)), "头几轮手生，往后就熟了");
+  }
+}
+
+// ---------- 3d. TA 比我强两级，坐一块儿就算带我 ----------
+{
+  const id = anyone.id, way = first(id), xp = (lv) => {
+    const s = lifeAt(30);
+    s.persons.mei.pursuits = { [id]: { xp: lv ? P.xp[lv - 1] : 0, n: 1, lv, from: 10 } };
+    return G("pursuitRound")(s, C, "qing", anyone, way, { spark: 1, mate: { id, way: way.id }, nth: 0, at: "" }).t.xp;
+  };
+  assert.ok(Math.abs(xp(2) / xp(1) - P.teach / P.duo) < 0.02, "高两级才算带");
+}
+
+// ---------- 3e. 做着做着有人来问一句 ----------
+{
+  const s = lifeAt(30), logs = [];
+  G("freeDo")(s, C, "qing", anyone.id, first(anyone.id).id);
+  s.free.who.qing.st = "do";
+  s.free.nextKnock = 1;
+  const rng = s.rng;
+  G("freeAskTick")(s, C, 2);
+  const k = s.free.knock, a = P.asks.find((x) => x.id === k.id);
+  assert.equal(k.role, "qing", "替自己过的那个不问");
+  assert.ok(!a.line || a.line === anyone.line);
+  assert.deepEqual(J(G("freeAskView")(s, C)).options.length, 2);
+  assert.equal(G("freeAskPick")(s, C, "mei", 0, logs), null);
+  assert.ok(s.free.knock, "不是问 TA 的，TA 答不了");
+  G("freeAskPick")(s, C, "qing", 9, logs);
+  assert.ok(s.free.knock, "没有第十样");
+  for (const x of P.asks) for (const i of [0, 1]) {
+    const t = lifeAt(30), o = x.options[i];
+    G("freeDo")(t, C, "qing", anyone.id, first(anyone.id).id);
+    t.free.knock = { n: 1, id: x.id, role: "qing", left: 9 };
+    t.persons.qing.money = 0;
+    const err = G("freeAskPick")(t, C, "qing", i, logs);
+    if (o.money < 0) { assert.match(err, /不够/); assert.ok(t.free.knock, "钱不够，还能挑另一样"); continue; }
+    assert.equal(err, null);
+    assert.ok(!t.free.knock && t.free.visit.text === o.text && t.free.visit.role === "qing");
+    if (o.money) assert.equal(t.persons.qing.money, o.money);
+    if (o.xp) assert.ok(t.persons.qing.pursuits[anyone.id].xp > 0);
+  }
+  G("freeAskTick")(s, C, 9999);
+  assert.ok(!s.free.knock, "不答就过去了");
+  assert.deepEqual(s.rng, rng, "主线的骰子没动");
+  let n = 0;
+  for (let i = 0; i < 40; i++) { s.free.nextKnock = 0; G("freeAskTick")(s, C, 1); if (s.free.knock) { n++; assert.ok(!s.free.knocked.slice(0, -1).includes(s.free.knock.id), "近来问过的不再问"); delete s.free.knock; } }
+  assert.ok(n > 20);
+  s.free.knock = { n: 1, id: "ak_gone", role: "qing", left: 9 };
+  G("lifeRepair")(s, C);
+  assert.ok(!s.free.knock, "删了的问话撤掉");
+}
+
 // ---------- 4. 主线那一天原样放回去 ----------
 {
   const s = lifeAt(16), before = J(s);

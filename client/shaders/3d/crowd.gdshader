@@ -7,11 +7,17 @@ render_mode cull_disabled, specular_disabled;
 uniform sampler2D sheet : filter_linear_mipmap;
 uniform float lamp_k = 1.0;  // 灯照在人身上打几折：灯就在跟前、又调得很亮的地方（投胎那两扇门），脸会晒成一片
 varying float dot_px;
+varying vec3 at;
+
+void vertex() {
+	at = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
 
 void fragment() {
 	vec4 t = texture(sheet, UV);
 	if (t.a < 0.5) discard;
-	ALBEDO = t.rgb * COLOR.rgb;
+	// 和身后的墙归成一档：是一群人的影子，不跟前头的两个人抢
+	ALBEDO = grouped(t.rgb * COLOR.rgb, at);
 	ROUGHNESS = 1.0;
 	dot_px = VIEWPORT_SIZE.y / 1080.0 * 5.0;
 }

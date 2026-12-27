@@ -363,6 +363,21 @@
   pass: 有一桌问这菜谁炒的，老板往后厨一指。
   fail: { text: 敬到第三桌，客人说菜咸了。老板把勺又收了回去。, self: { mood: -5 }, flags: [rx_fy_cook_back] }
 
+# ---------- 三四十岁再考一回大学（content/events/study.yaml 的 sd_late_exam） ----------
+- event: sd_late_exam
+  option: slow
+  stat: mind
+  dc: 7
+  pass: 通知书寄到单位，传达室的人举着，从楼底下喊到楼上。
+  fail: { text: 差了九分。准考证夹在书里，没扔。, self: { mind: 0.4, mood: -4 }, flags: [] }
+
+- event: sd_late_exam
+  option: known
+  stat: mind
+  dc: 6.6
+  pass: 过线两分。你拿尺子比着那一行，又看了一遍。
+  fail: { text: 末一道大题没来得及写。铃响的时候，笔还没停。, self: { mind: 0.3, mood: -4 }, flags: [] }
+
 # ---------- 体育这条路（events/sport.yaml，docs/SPORT.md） ----------
 - event: sp_t_baton
   option: burst

@@ -65,6 +65,7 @@ func _props() -> void:
 	prop("trash_bins", Vector3(31.0, 0, -0.8), 0.0, 0.95)
 	prop("bird_cage", Vector3(33.0, 2.35, -0.7))
 	prop("chess_table", Vector3(36.9, 0, -0.55))
+	prop("tyre", Vector3(27.6, 0, -0.95), 0.2)
 	prop("trike", Vector3(42.0, 0, -0.8))
 	prop("bicycle", Vector3(44.4, 0, -0.8))
 	# 会动的小东西（critters3d.gd）

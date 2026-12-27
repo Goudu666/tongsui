@@ -1,0 +1,924 @@
+extends Control
+## 爱好（docs/PURSUITS.md）：点一样，角色就一直做下去，熟练度、等级、能力值跟着涨，岁数停在这儿，直到喊停。
+## 没有要动手的小游戏：这里只有「挑哪样」「停」「换」「接着往前过」，别的都是看着它涨。
+##
+## 数据全在 WORLD：free（停着没有、第几天、几点、谁在做什么、刚过的那一轮长了什么）和 pursuit（各样几级、离下一级几成）。
+## 服务器在 server/src/free.ts、room_free.ts。没有 free 这一栏的服务器不认消息 51，入口就不摆。
+##
+## main.gd 在这几处叫它：
+##   _on_world_state    → bend（把街上的钟换成停下来这边的钟）、on_world
+##   _process           → on() 的时候底下那排按钮让给这里
+##   _shown_minute 等   → on()
+##   _on_log_entries    → on_entry（kind "pursuit"）
+##   net.pursuit_heard  → on_msg（TA 叫我一起）
+## 别处：focus_ui.gd 的 led、tag_row.gd（小签收起来）、juice.gd 的 _target("pursuit")
+
+const P := preload("res://scripts/ui/palette.gd")
+const Kit := preload("res://scripts/ui/kit.gd")
+const Speech := preload("res://scripts/ui/speech.gd")
+const Unveil := preload("res://scripts/ui/unveil.gd")
+const T := preload("res://scripts/pursuit/free_text.gd")
+const Bits := preload("res://scripts/pursuit/free_bits.gd")
+const Ink := preload("res://scripts/pursuit/free_ink.gd")
+const PAINT_ART := "res://scripts/pursuit/paint_art.gd"  ## 画出来的那张长什么样（读书画画那条线的），没有就只写字
+const BOX := "FreePick"
+const KEY := Vector2(250, 104)
+const ENTRY := Vector2(236, 104)
+const BOTTOM := 36.0
+const GAP := 18.0
+const SIDE := 32.0
+const ART_H := 340.0
+const LEVEL_SECS := 6.5
+const MADE_SECS := 6.0
+const STEP_SECS := 9.0
+const FEW := 8             ## 挑的那页先摆几种做法：两排，底下的按钮不用翻
+const STUCK_SECS := 40.0
+const SAY_AFTER := 1.7    ## 飘的数字先走，话后冒，别叠在一处
+
+var m: Node                        ## main.gd
+var state: Dictionary = {}          ## WORLD 的 free。{} 是没停下来
+var mine: Dictionary = {}          ## 我的爱好 id -> [几级, 几成, 压着没有]
+var theirs: Dictionary = {}
+var known := false                 ## 服务器认得 51
+
+var entry: Bits.Key
+var strip: Bits.Strip
+var making: Bits.Making
+var stop_key: Bits.Key
+var swap_key: Bits.Key
+var go_key: Bits.Key
+var speeds: Bits.Speeds
+var ask_box: HBoxContainer
+
+var _line := ""                    ## 挑的那页停在哪条线、哪一样
+var _pick := ""
+var _last: Array = []              ## 上回做的 [爱好, 做法]：停下来以后「接着弹」
+var _with := false                 ## 叫上 TA
+var _k := {}                       ## role -> 看到第几轮了
+var _min := 0.0                    ## 这一轮过了几分钟（自己接着往下数）
+var _bar := 0.0
+var _bar_of := ""
+var _hot := 0.0
+var _say := {}                     ## role -> { text, until }
+var _step := ""
+var _step_until := 0.0
+var _visit := -1
+var _lv_was := {}
+var _why := ""
+var _ask_sig := ""
+var _answered := ""  # 刚答过的那一件，等服务器撤掉
+var _all := false                  ## 挑的那页：做法全摆出来了
+var _stuck := ""                   ## 正卡在哪样、几级跟前，还没挑怎么过
+var _stuck_until := 0.0
+var _call: Dictionary = {}         ## TA 叫我一起：{ id, way, until }
+var _queue: Array = []             ## 等着落下来的横幅、小卡
+var _shown: Control = null
+var _t := 0.0
+var _was_on := false
+var _told := false                 ## 头一回停下来说一声岁数不走
+
+
+func _init(main: Node) -> void:
+	m = main
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	strip = Bits.Strip.new()
+	add_child(strip)
+	making = Bits.Making.new()
+	add_child(making)
+	entry = Bits.Key.new("paper", open)
+	add_child(entry)
+	stop_key = Bits.Key.new("paper", _on_stop)
+	add_child(stop_key)
+	swap_key = Bits.Key.new("paper", open)
+	add_child(swap_key)
+	go_key = Bits.Key.new("paper", _on_go)
+	add_child(go_key)
+	speeds = Bits.Speeds.new()
+	speeds.picked.connect(func(v: int): _send({"spd": v}))
+	add_child(speeds)
+	ask_box = HBoxContainer.new()
+	ask_box.add_theme_constant_override("separation", 16)
+	add_child(ask_box)
+	for c in [strip, making, entry, stop_key, swap_key, go_key, speeds, ask_box]:
+		c.visible = false
+
+
+func reset() -> void:
+	state = {}
+	mine = {}
+	theirs = {}
+	known = false
+	_k = {}
+	_say = {}
+	_lv_was = {}
+	_last = []
+	_call = {}
+	_queue = []
+	_ask_sig = ""
+	_was_on = false
+	_visit = -1
+	if is_instance_valid(_shown):
+		_shown.queue_free()
+	_shown = null
+	for c in [strip, making, entry, stop_key, swap_key, go_key, speeds, ask_box]:
+		c.visible = false
+
+
+# ---------- 问它的 ----------
+
+## 岁数停着没有
+func on() -> bool:
+	return state.has("day")
+
+
+## 我手上正做着（或者睡了）：人由服务器领着，我不报位置
+func leads() -> bool:
+	return on() and (not _me().is_empty() or bool(state.get("night", false)))
+
+
+func minute() -> float:
+	return float(state.get("min", 720))
+
+
+## 头顶上那行字写做法的名字，别写借来的那件动作的（WORLD 的 act 是 way.like）
+func labels() -> Dictionary:
+	var out := {}
+	for r in T.dict(state.get("who")):
+		if str(state.who[r].get("st", "")) == "do":
+			out[r] = T.doing(m.content, state.who[r])
+	return out
+
+
+func bar_at() -> Vector2:
+	return strip.position + strip.bar_rect().position + Vector2(strip.bar_rect().size.x * _bar, 10.0)
+
+
+func _me() -> Dictionary:
+	return T.dict(T.dict(state.get("who")).get(str(m.my_role)))
+
+
+func _ta() -> Dictionary:
+	return T.dict(T.dict(state.get("who")).get(_other()))
+
+
+func _other() -> String:
+	return "mei" if str(m.my_role) == "qing" else "qing"
+
+
+func _name() -> String:
+	return str(m.names.get(_other(), "TA"))
+
+
+func _color() -> Color:
+	return P.role_color(str(m.my_role))
+
+
+func _age() -> int:
+	return int(m.world.age) if m.world != null else 0
+
+
+func _flags() -> Array:
+	return T.list(T.dict(T.dict(m.life.get("persons")).get(str(m.my_role))).get("flags")) if m.life is Dictionary else []
+
+
+func _ta_here() -> bool:
+	return T.dict(m.last_world.get("actors")).get(_other()) != null and not m.partner_gone(T.dict(m.last_world.get("actors")), m.my_role, _other())
+
+
+func _hobbies() -> Array:
+	return T.hobbies(m.content).filter(func(h): return T.shown(h, _age(), _flags()))
+
+
+func _send(body: Dictionary) -> void:
+	if m.net != null:
+		m.net.pursuit(body)
+
+
+# ---------- 服务器来的 ----------
+
+## 停着的时候，街上的钟、灯、人都照这边的钟走。改的是拷贝，WORLD 本来写的是冻着的那一天
+func bend(data: Dictionary) -> Dictionary:
+	var f := T.dict(data.get("free"))
+	if not f.has("day"):
+		return data
+	var out := data.duplicate()
+	out["minute"] = float(f.get("min", 720))
+	if m.world != null:
+		out["slot"] = m.world.slot_at(float(out.minute))
+	out["playing"] = false
+	return out
+
+
+func on_world(data: Dictionary) -> void:
+	known = data.has("free")
+	var was_day := int(state.get("day", 0))
+	state = T.dict(data.get("free"))
+	var p := T.dict(data.get("pursuit"))
+	mine = T.dict(p.get(str(m.my_role)))
+	theirs = T.dict(p.get(_other()))
+	if on() and not _was_on:
+		_enter()
+	elif not on() and _was_on:
+		_leave()
+	elif on() and int(state.day) > was_day and was_day > 0:
+		m.juice.cue("page", -8.0)
+	_was_on = on()
+	if m.world != null:
+		m.world.doing_names = labels()
+		m.world.free_now = state
+		m.world.pursuit = p
+		m.world.bar_says = str(m.my_role) if on() else ""
+	var me := _me()
+	if not me.is_empty():
+		_last = [str(me.id), str(me.way)]
+		if str(me.st) == "do":
+			_min = maxf(_min, float(me.get("m", 0))) if int(me.get("k", 0)) == int(_k.get(m.my_role, -1)) else float(me.get("m", 0))
+	for r in T.dict(state.get("who")):
+		_hear_round(str(r), state.who[r], T.dict(T.dict(data.get("fine")).get(r)))
+	_hear_visit()
+	_hear_why()
+	_hear_levels()
+	_asks()
+
+
+func _enter() -> void:
+	_k = {}
+	_visit = int(T.dict(state.get("visit")).get("n", 0))
+	for r in T.dict(state.get("who")):
+		_k[r] = int(state.who[r].get("k", 0))  # 刚进来：以前那几轮别再飘一遍
+	if not _told:
+		_told = true
+		m._toast("岁数停在这儿了。做多久都行，想接着往前过，按左下角")
+
+
+func _leave() -> void:
+	_say = {}
+	_step = ""
+	_call = {}
+	_queue = []
+	if is_instance_valid(_shown):
+		_shown.queue_free()
+	_shown = null
+
+
+## 过了一轮：飘字、头上冒一句、升级、做成了东西
+func _hear_round(role: String, d: Dictionary, fine: Dictionary) -> void:
+	var k := int(d.get("k", 0))
+	var seen := int(_k.get(role, 0))
+	_k[role] = k
+	if k == seen or not d.get("last") is Dictionary:
+		return
+	var last: Dictionary = d.last
+	if str(last.get("say", "")) != "":
+		var from := _t + SAY_AFTER
+		_say[role] = {"text": str(last.say), "from": from, "until": from + Speech.seconds(str(last.say))}
+	if role != str(m.my_role):
+		return
+	_min = float(d.get("m", 0))
+	if not m.modal.visible:
+		_hot = 1.0
+		m.juice._pop_items(role, T.floats(last, fine), 0.0, true)
+	if str(last.get("step", "")) != "":
+		_step = str(last.step)
+		_step_until = _t + STEP_SECS
+	if last.get("lv") != null:
+		_queue.append(["lv", {"id": str(d.id), "lv": int(last.lv), "rank": str(last.get("rank", "")), "over": str(T.dict(last.get("over")).get("text", "")), "open": T.list(last.get("open"))}])
+	if last.get("made") is Dictionary:
+		_keep(last.made.get("work"))
+		_queue.append(["made", {"id": str(d.id), "made": last.made}])
+	if bool(last.get("full", false)) and not bool(_lv_was.get("full", false)):
+		_lv_was["full"] = true
+		m._toast("%d 岁能长的都长够了。再练是练手艺，明年又能长" % _age())
+	elif not bool(last.get("full", false)):
+		_lv_was["full"] = false
+
+
+## 刚做成的那件先记进手上这份人生：快照要等进出河畔里才来，票上数「做成几样」等不了
+func _keep(w: Variant) -> void:
+	if not w is Dictionary or not m.life is Dictionary:
+		return
+	var all: Array = T.list(m.life.get("works")).duplicate()
+	if all.any(func(x): return x is Dictionary and int(x.get("id", -1)) == int(w.id)):
+		return
+	all.append(w)
+	m.life["works"] = all
+
+
+func _hear_visit() -> void:
+	var v := T.dict(state.get("visit"))
+	if v.is_empty() or int(v.n) == _visit:
+		return
+	_visit = int(v.n)
+	if str(v.get("role", m.my_role)) == str(m.my_role):  # 有人来问、答完的那一句，只给答的人看
+		m._toast(str(v.text))
+
+
+func _hear_why() -> void:
+	var w := str(T.dict(state.get("why")).get(str(m.my_role), ""))
+	if w != "" and w != _why:
+		m._toast(w)
+	_why = w
+
+
+## 平常日子里做着做着也升级（counts）：一行字带过
+func _hear_levels() -> void:
+	for id in mine:
+		var lv := T.level(mine, id)
+		var was: Variant = _lv_was.get(id)
+		_lv_was[id] = lv
+		if was == null or lv <= int(was) or on():
+			continue
+		m._toast("%s %d 级了，%s" % [str(T.hobby(m.content, id).get("name", "")), lv, T.rank(T.hobby(m.content, id), lv)])
+
+
+## 长卷来了一条：TA 练到了几级、做成了什么；收场那一句两个人都看
+func on_entry(e: Dictionary) -> void:
+	var p := T.dict(e.get("pursuit"))
+	if p.is_empty():
+		m._toast(str(e.get("text", "")))
+	elif str(p.get("role", "")) != str(m.my_role):
+		m._toast("%s：%s" % [_name(), str(e.get("text", ""))])
+
+
+func on_msg(data: Dictionary) -> void:
+	if str(data.get("ask", "")) == "duo" and str(data.get("by", "")) != str(m.my_role):
+		_call = {"id": str(data.get("id", "")), "way": str(data.get("way", "")), "until": _t + 25.0}
+		m.juice.cue("bell_duet", -4.0)
+		_ask_sig = ""
+		_asks()
+
+
+# ---------- 两个人商量 ----------
+
+func _asks() -> void:
+	var a := T.dict(state.get("ask"))
+	if not _call.is_empty() and (_t > float(_call.until) or str(_me().get("id", "")) == str(_call.id)):
+		_call = {}
+	# 坎（wall.ts）：不点也会过去，问一阵子就收，别一直占着底边
+	var wall := T.dict(_me().get("wall")) if on() else {}
+	var stuck := "" if wall.is_empty() or wall.has("how") else "%s%d" % [_me().id, int(wall.lv)]
+	if stuck != _stuck:
+		_stuck = stuck
+		_stuck_until = _t + STUCK_SECS
+		if stuck != "":
+			m.juice.cue("page", -8.0)
+	var asking := stuck != "" and _t < _stuck_until
+	# 有人来问一句（free_ask.ts）：服务器自己数着，过了时候就撤。坎还问着就先让坎
+	var knock := T.dict(state.get("knock")) if on() and not asking else {}
+	if str(knock.get("role", "")) != str(m.my_role) or str(knock.get("id", "")) == _answered:
+		knock = {}
+	if T.dict(state.get("knock")).is_empty():
+		_answered = ""
+	var sig := "%s|%s|%s|%s|%s" % [a, _call.get("id", ""), on(), asking, knock.get("id", "")]
+	if sig == _ask_sig:
+		return
+	_ask_sig = sig
+	for c in ask_box.get_children():
+		ask_box.remove_child(c)
+		c.queue_free()
+	var line := ""
+	var keys: Array = []
+	if not _call.is_empty():
+		var h := T.hobby(m.content, str(_call.id))
+		line = "%s在%s，叫你一起" % [_name(), str(h.get("name", ""))]
+		keys = [["坐下一起", func(): _join()], ["这会儿不了", func(): _call = {}; _asks()]]
+	elif not a.is_empty():
+		var left := int(a.get("left", 0))
+		var when := "再过 %d 天就走" % left if left > 0 else "今晚就走"
+		if str(a.get("by", "")) == str(m.my_role):
+			line = "跟%s说了，%s" % [_name(), when]
+			keys = [["不急着走", func(): _send({"go": false})]]
+		else:
+			line = "%s想接着往前过，%s" % [_name(), when]
+			keys = [["现在就走", func(): _send({"go": true})]]
+			if int(a.get("more", 0)) > 0:
+				keys.push_front(["再待三天", func(): _send({"stay": true})])
+	elif asking:
+		line = str(wall.get("text", ""))
+		var fee := int(wall.get("fee", 0))
+		var who := "问问%s" % _name() if bool(wall.get("ta", false)) else ("找人教 · 花 %d" % fee if fee > 0 else "找大人问")
+		keys = [["再磨磨", func(): _pass_wall("grind")], [who, func(): _pass_wall("ask")], ["搁两天", func(): _pass_wall("leave")]]
+	elif not knock.is_empty():
+		m.juice.cue("page", -8.0)
+		line = str(knock.get("text", ""))
+		var opts := T.list(knock.get("options"))
+		for i in opts.size():
+			keys.append([str(opts[i]), _answer.bind(str(knock.id), i)])
+	ask_box.visible = line != ""
+	if line == "":
+		return
+	var card := Kit.card(_color() if (asking or not knock.is_empty()) and _call.is_empty() and a.is_empty() else P.role_color(_other()), 22.0, false, 5.0)
+	ask_box.add_child(card)
+	var l := Kit.label(card, line, P.FS_LABEL, P.INK)
+	l.autowrap_mode = TextServer.AUTOWRAP_OFF
+	for k in keys:
+		var b := Kit.button(ask_box, str(k[0]), k[1])
+		b.autowrap_mode = TextServer.AUTOWRAP_OFF
+		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+
+
+func _answer(id: String, i: int) -> void:
+	_answered = id
+	_send({"pick": i})
+	_asks()
+
+
+func _pass_wall(how: String) -> void:
+	_send({"wall": how})
+	_stuck_until = 0.0
+	_asks()
+	if how == "leave":
+		m._toast("搁两天再来，先做点别的")
+		open()
+
+
+## TA 叫我：我会的那种做法里最高的一种坐下；TA 那种我做得了就一样
+func _join() -> void:
+	var h := T.hobby(m.content, str(_call.get("id", "")))
+	var lv := T.level(mine, str(h.get("id", "")))
+	var pick := ""
+	for row in T.ways(h, lv, _age(), _flags()):
+		if row[1] == "" and (pick == "" or str(row[0].id) == str(_call.way)):
+			pick = str(row[0].id)
+	_call = {}
+	if pick == "":
+		m._toast("这样我还做不来")
+	else:
+		_send({"do": str(h.id), "way": pick, "duo": true})
+	_asks()
+
+
+# ---------- 按钮 ----------
+
+func _on_stop() -> void:
+	if not _me().is_empty():
+		_send({"stop": true})
+	elif not _last.is_empty():
+		_send({"do": _last[0], "way": _last[1]})
+	else:
+		open()
+
+
+func _on_go() -> void:
+	_send({"go": true})
+	m.juice.cue("page", -6.0)
+
+
+## 入口摆不摆：在河畔里、认得 51、这个岁数有得挑、眼前没有别的事
+func _entry_ok() -> bool:
+	return known and not on() and not m.offline_preview and Unveil.of(m) == Unveil.ALL and not m.after.on \
+		and not m.cinema.hiding() and not m.aside.showing() and not m.banner.visible and not _hobbies().is_empty()
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	if m.world == null or not m.hud.visible:
+		return
+	var clear: bool = not m.modal.visible and not m.screen.visible
+	entry.visible = clear and _entry_ok()
+	var live := on() and clear
+	for c in [strip, stop_key, swap_key, go_key, speeds]:
+		c.visible = live
+	ask_box.visible = clear and ask_box.get_child_count() > 0
+	if entry.visible:
+		_lay_entry()
+	if ask_box.visible:
+		ask_box.reset_size()  # 刚加进去那一下字还没排版，量出来是一竖条的高
+		ask_box.position = Vector2((size.x - ask_box.size.x) / 2.0, size.y - BOTTOM - KEY.y - ask_box.size.y - 34.0)
+		if speeds.visible and ask_box.position.x + ask_box.size.x > speeds.position.x - 16.0:
+			ask_box.position.y = speeds.position.y - ask_box.size.y - 16.0  # 话长的压到快慢那一排了，往上让
+		if (not _call.is_empty() and _t > float(_call.until)) or (_stuck != "" and _stuck_until > 0.0 and _t > _stuck_until):
+			_stuck_until = 0.0
+			_asks()
+	if live:
+		_lay(delta)
+	else:
+		making.visible = false
+	_drop_next()
+	queue_redraw()
+
+
+func _lay_entry() -> void:
+	var inset := Kit.safe_sides(self)
+	entry.size = ENTRY
+	entry.position = Vector2(SIDE + inset.x, size.y - BOTTOM - ENTRY.y)
+	var want := str(state.get("want", ""))
+	if want == str(m.my_role):
+		entry.put("爱好", "手上这件完了就去", _color(), "paper")
+	else:
+		entry.put("爱好", "停下来学点什么" if mine.is_empty() else "挑一样一直做", _color(), "paper")
+
+
+func _lay(delta: float) -> void:
+	var inset := Kit.safe_sides(self)
+	var r: Rect2 = m.hud.strip_rect()
+	strip.position = r.position
+	strip.size = r.size
+	var me := _me()
+	var id := str(me.get("id", _last[0] if not _last.is_empty() else ""))
+	var h := T.hobby(m.content, id)
+	var w := T.way(h, str(me.get("way", "")))
+	var row := T.row(mine, id)
+	if str(me.get("st", "")) == "do" and not bool(state.get("night", false)):
+		_min = minf(60.0, _min + delta * float(state.get("spd", 3)))
+	var target := T.bar(m.content, row, _min if not me.is_empty() else 0.0, T.gain_of(m.content, w, T.dict(me.get("last"))))
+	var of := "%s%d" % [id, int(row[0])]
+	if of != _bar_of:
+		_bar_of = of
+		_bar = target if not me.is_empty() else float(row[1]) / 100.0
+	_bar = maxf(_bar, target) if not me.is_empty() else maxf(_bar, 0.0)  # 只往前爬：服务器的几成是往下取整的
+	_hot = maxf(0.0, _hot - delta * 0.9)
+	strip.color = _color()
+	strip.head = str(h.get("name", "挑一样"))
+	strip.doing = T.doing(m.content, me) if not me.is_empty() else ("停着手" if id != "" else "")
+	strip.lv = int(row[0])
+	strip.rank = T.rank(h, int(row[0])) if not h.is_empty() else ""
+	strip.sub = T.pct_text(row) if not h.is_empty() else "右下角挑"
+	if str(me.get("st", "")) == "do":  # 正做着：离下一级还要几分钟；叫法和「下一级会什么」轮着写
+		var left := T.eta(m.content, row, _min, T.gain_of(m.content, w, T.dict(me.get("last"))), int(state.get("spd", 3)))
+		if left != "":
+			strip.sub = "%d 级，%s" % [int(row[0]) + 1, left]
+		var next := T.next_open(h, int(row[0]), _age(), _flags())
+		if not next.is_empty() and fmod(_t, 14.0) > 7.0:
+			strip.rank = "%d 级会：%s" % [int(next[0]), str(next[1][0])]
+	var wall := T.dict(me.get("wall"))
+	if not wall.is_empty():
+		strip.sub = "卡住了，再有 %d 轮" % int(wall.get("left", 1))
+	strip.k = _bar
+	strip.hot = _hot
+	var hurt := T.list(me.get("hurt"))
+	strip.tag = "%s伤着，再养 %d 轮" % hurt if hurt.size() == 2 else ("灵感来了" if int(me.get("spark", 0)) > 0 else "")
+	strip.tag_bad = hurt.size() == 2
+	var vs := T.list(me.get("vs"))
+	strip.tail = "和%s %d 比 %d" % [_name(), int(vs[0]), int(vs[1])] if vs.size() == 2 else "第 %d 天" % int(state.get("day", 1))
+	strip.idle = me.is_empty()
+	strip.t = _t
+	strip.queue_redraw()
+	# 手上那样东西
+	var mk: Variant = me.get("make")
+	making.visible = mk is Array and mk.size() >= 2
+	if making.visible:
+		making.color = _color()
+		making.title = "手上 · " + str(mk[0])
+		making.pct = int(mk[1])
+		making.step = _step if _t < _step_until else ""
+		var at: Vector2 = m.hud.tags_at() + Vector2(m.hud.lead_w(true), 0)
+		making.position = at
+		making.size = Vector2(making.want_w(r.end.x - at.x), Bits.Making.H)
+		making.queue_redraw()
+	# 右下角三颗、上头快慢
+	var right := size.x - SIDE - inset.y
+	var y := size.y - BOTTOM - KEY.y
+	var idle := me.is_empty()
+	stop_key.size = Vector2(KEY.x + 40.0, KEY.y)
+	stop_key.position = Vector2(right - stop_key.size.x, y)
+	if not idle:
+		stop_key.put("停下", "手上这样先放一放", _color(), "paper")
+	elif not _last.is_empty():
+		stop_key.put("接着做", strip.head, _color(), "primary")
+	else:
+		stop_key.put("挑一样", "", _color(), "primary")
+	swap_key.size = KEY
+	swap_key.position = Vector2(stop_key.position.x - GAP - KEY.x, y)
+	swap_key.put("换一样", "手上的会留着", _color(), "paper")
+	go_key.size = Vector2(KEY.x + 40.0, KEY.y)
+	go_key.position = Vector2(SIDE + inset.x, y)
+	var waiting := str(T.dict(state.get("ask")).get("by", "")) == str(m.my_role)
+	go_key.put("接着往前过", "在等%s" % _name() if waiting else "%d 岁的日子还在等你" % _age(), _color(), "paper")
+	go_key.disabled = waiting
+	speeds.position = Vector2(right - speeds.size.x, y - GAP - speeds.size.y)
+	if speeds.now != int(state.get("spd", 3)) or speeds.color != _color():
+		speeds.now = int(state.get("spd", 3))
+		speeds.color = _color()
+		speeds.queue_redraw()
+
+
+## 头上冒的那句。隔着图的不画
+func _draw() -> void:
+	if not on() or m.world == null or m.modal.visible or m.screen.visible or bool(state.get("night", false)):
+		return
+	var view := Rect2(Vector2(0, m.hud.strip_rect().end.y + 60.0), size - Vector2(0, m.hud.strip_rect().end.y + 60.0 + KEY.y + BOTTOM))
+	for r in _say:
+		if _t < float(_say[r].from) or _t > float(_say[r].until):
+			continue
+		var at: Variant = m.juice._head(r)
+		if not at is Vector2 or at.x < 0.0 or at.x > size.x:
+			continue
+		var mate: Variant = m.juice._head(_other() if r == str(m.my_role) else str(m.my_role))
+		var dx := 0.0
+		if mate is Vector2 and absf(mate.x - at.x) < 460.0:
+			dx = -120.0 if at.x <= mate.x else 120.0
+		Speech.draw(self, P.font(), str(_say[r].text), (at + Vector2(dx, -34.0)).round(), view, P.role_color(r))
+
+
+# ---------- 升级、做成了 ----------
+
+func _drop_next() -> void:
+	if is_instance_valid(_shown) or _queue.is_empty() or m.modal.visible or m.screen.visible or m.fx.is_busy():
+		return
+	var it: Array = _queue.pop_front()
+	if it[0] == "lv":
+		_show_level(it[1])
+	else:
+		_show_made(it[1])
+
+
+func _show_level(d: Dictionary) -> void:
+	var h := T.hobby(m.content, str(d.id))
+	var b := Bits.LevelUp.new(_color(), str(h.get("name", "")), int(d.lv), str(d.rank), d.open, str(d.get("over", "")))
+	_shown = b
+	add_child(b)
+	# 贴着底边、两排按钮中间升上来：摆上头正好盖住两张脸
+	var at := Vector2((size.x - b.size.x) / 2.0, (ask_box.position.y - 12.0 if ask_box.visible else size.y - BOTTOM) - b.size.y)
+	b.position = at + Vector2(0, 60)
+	b.modulate.a = 0.0
+	b.pressed.connect(func():
+		var to := ""
+		for w in T.list(h.get("ways")):
+			if not d.open.is_empty() and str(w.name) == str(d.open[0]):
+				to = str(w.id)
+		if to != "" and on():
+			_send({"do": str(d.id), "way": to})
+		_go_away(b, 0.0))
+	var tw := b.create_tween()
+	tw.tween_property(b, "modulate:a", 1.0, 0.12)
+	tw.parallel().tween_property(b, "position", at, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_method(func(v: float): b.stamp = v; b.queue_redraw(), 0.0, 1.0, 0.26).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	tw.tween_callback(func(): m.juice.cue("stamp", -6.0))
+	if m.tandem != null:
+		m.tandem.buzz(30)
+	m.juice.cue("settle", -6.0)
+	_go_away(b, LEVEL_SECS)
+
+
+func _show_made(d: Dictionary) -> void:
+	var h := T.hobby(m.content, str(d.id))
+	var pic: Control = null
+	if str(h.get("line", "")) == "paint" and d.made.get("work") is Dictionary and ResourceLoader.exists(PAINT_ART):
+		pic = Control.new()
+		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var hung: Control = load(PAINT_ART).show_on(pic, d.made.work, false)
+		var full := hung.get_combined_minimum_size()
+		hung.size = full
+		var k := minf((Bits.Made.W - 28.0) / full.x, ART_H / full.y)  # 横的顶满宽，竖的（画像）顶满高
+		pic.scale = Vector2(k, k)
+		pic.position = Vector2((Bits.Made.W - full.x * k) / 2.0, 16.0)
+		pic.size = full
+	var b := Bits.Made.new(_color(), d.made, _name(), pic.size.y * pic.scale.y if pic != null else 0.0)
+	_shown = b
+	add_child(b)
+	if pic != null:
+		b.add_child(pic)
+	var at := Vector2(SIDE + Kit.safe_sides(self).x, clampf(m.hud.left_end() + 26.0, 0.0, size.y - BOTTOM - KEY.y - b.size.y - 24.0))
+	b.position = at + Vector2(-Bits.Made.W - 60.0, 0)
+	b.rotation = -0.02
+	var tw := b.create_tween()
+	tw.tween_property(b, "position", at, 0.42).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	m.juice.cue("coin" if d.made.get("won") == true else "seal", -6.0)
+	_go_away(b, MADE_SECS + (5.0 if pic != null else 0.0))  # 画要现画，露出来还得一会儿
+
+
+func _go_away(c: Control, after: float) -> void:
+	var tw := c.create_tween()
+	tw.tween_interval(after)
+	tw.tween_property(c, "modulate:a", 0.0, 0.3)
+	tw.tween_callback(c.queue_free)
+
+
+# ---------- 挑哪一样 ----------
+
+func open() -> void:
+	if m.modal.visible or m.world == null or m.offline_preview:
+		return
+	var list := _hobbies()
+	if list.is_empty():
+		return
+	var me := _me()
+	if not me.is_empty():
+		_pick = str(me.id)
+	elif not _last.is_empty():
+		_pick = str(_last[0])
+	if not list.any(func(h): return str(h.id) == _pick):
+		_pick = _best(list)
+	_line = str(T.hobby(m.content, _pick).get("line", ""))
+	_all = false
+	m._open_modal(m.MODAL_WIDE, true)
+	_fill()
+	m.juice.cue("page", -8.0)
+
+
+## 头一回打开停在哪：练得最久的那样；都没碰过就头一样
+func _best(list: Array) -> String:
+	var out := str(list[0].id)
+	var top := -1.0
+	for h in list:
+		var r := T.row(mine, str(h.id))
+		var v := float(r[0]) + float(r[1]) / 100.0
+		if v > top + 0.0001 and v > 0.0:
+			top = v
+			out = str(h.id)
+	return out
+
+
+func _fill() -> void:
+	m._clear(m.modal_body)
+	var box := VBoxContainer.new()
+	box.name = BOX
+	box.add_theme_constant_override("separation", 8)
+	m.modal_body.add_child(box)
+	var c := _color()
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 22)
+	box.add_child(head)
+	Kit.title(head, "想做点什么", 54, c)
+	var why := Kit.label(head, "点一样就一直做下去，本事跟着涨。岁数停在这儿，做多久都行", P.FS_LABEL, P.INK_MID, HORIZONTAL_ALIGNMENT_RIGHT)
+	why.size_flags_vertical = Control.SIZE_SHRINK_END
+	why.size_flags_stretch_ratio = 2.2
+	var list := _hobbies()
+	var tabs := HBoxContainer.new()
+	tabs.add_theme_constant_override("separation", 10)
+	box.add_child(tabs)
+	for line in T.LINES:
+		var its := list.filter(func(h): return str(h.line) == line)
+		if its.is_empty():
+			continue
+		var top: Dictionary = its[0]
+		for h in its:
+			if T.level(mine, str(h.id)) > T.level(mine, str(top.id)):
+				top = h
+		var lv := T.level(mine, str(top.id))
+		var t := Bits.Tab.new(T.LINE_MARK[line], T.LINE_NAME[line], "%s %d 级" % [str(top.name), lv] if lv > 0 else "还没碰过", c, line == _line)
+		t.pressed.connect(func():
+			_line = line
+			_pick = _best(its)
+			_fill.call_deferred())
+		tabs.add_child(t)
+	var here := list.filter(func(h): return str(h.line) == _line)
+	if here.size() > 1:
+		var flow := HFlowContainer.new()
+		flow.add_theme_constant_override("h_separation", 10)
+		flow.add_theme_constant_override("v_separation", 4)
+		box.add_child(flow)
+		for h in here:
+			var b := Bits.Pick.new(str(h.name), T.level(mine, str(h.id)), c, str(h.id) == _pick)
+			b.pressed.connect(func():
+				_pick = str(h.id)
+				_fill.call_deferred())
+			flow.add_child(b)
+	var hob := T.hobby(m.content, _pick)
+	var row := T.row(mine, _pick)
+	var lv := int(row[0])
+	var prog := _Progress.new(c, row, str(hob.get("name", "")), T.rank(hob, lv), T.next_open(hob, lv, _age(), _flags()), T.row(theirs, _pick) if _ta_here() else [], _name())
+	box.add_child(prog)
+	var grid := GridContainer.new()
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 2)
+	box.add_child(grid)
+	var me := _me()
+	var works: Array = T.list(m.life.get("works")) if m.life is Dictionary else []
+	var i := 0
+	var rows := T.order(T.ways(hob, lv, _age(), _flags()), str(me.get("way", "")))
+	for it in rows.slice(0, rows.size() if _all else FEW):
+		var w: Dictionary = it[0]
+		var doing := str(me.get("way", "")) == str(w.id)
+		var mk: Variant = me.get("make")
+		var t := Bits.WayTicket.new(w, str(it[1]), _place(w), "手上 · %s %d%%" % [str(mk[0]), int(mk[1])] if doing and mk is Array else T.makes_text(T.makes(w, works, str(m.my_role), _pick)), c, doing)
+		t.pressed.connect(_choose.bind(_pick, str(w.id)))
+		grid.add_child(t)
+		t.modulate.a = 0.0
+		t.create_tween().tween_property(t, "modulate:a", 1.0, 0.12).set_delay(0.03 + i * 0.03)
+		i += 1
+	while i < 4:  # 不到一排的也按四格宽摆，别一张票撑满整行
+		var pad := Control.new()
+		pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		grid.add_child(pad)
+		i += 1
+	var foot := HBoxContainer.new()
+	foot.add_theme_constant_override("separation", 20)
+	box.add_child(foot)
+	if _ta_here():
+		m._button(foot, ("✓ " if _with else "") + "叫上%s一起" % _name(), func():
+			_with = not _with
+			_fill.call_deferred())
+	if rows.size() > FEW and not _all:
+		m._quiet(foot, "全部 %d 种" % rows.size(), func():
+			_all = true
+			_fill.call_deferred())
+	var kept := _kept()
+	if not kept.is_empty():
+		m._quiet(foot, "攒下的 %d 样" % kept.size(), _shelf)
+	m._quiet(foot, "先不了" if not on() else "接着手上的", m._close_modal)
+
+
+func _kept() -> Array:
+	if not m.life is Dictionary:
+		return []
+	return T.shelf(T.list(m.life.get("works")), T.list(T.dict(m.life.get("legacy")).get("works")))
+
+
+## 攒下的：这辈子、上几辈子做成的东西，两个人的都在
+func _shelf() -> void:
+	m._clear(m.modal_body)
+	m.modal_scroll.scroll_vertical = 0
+	var box := VBoxContainer.new()
+	box.name = BOX
+	box.add_theme_constant_override("separation", 12)
+	m.modal_body.add_child(box)
+	Kit.title(box, "攒下的", 54, _color())
+	var kept := _kept()
+	var top := 0
+	for it in kept:
+		if int(it.work.get("life", 0)) == 0:
+			top = maxi(top, int(it.work.get("q", 0)))
+	var grid := GridContainer.new()
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 2)
+	box.add_child(grid)
+	var marked := false
+	for it in kept:
+		var w: Dictionary = it.work
+		var by := str(w.get("by", m.my_role))
+		var line := "%s · %d 岁" % [str(T.hobby(m.content, str(w.p)).get("name", "")), int(w.get("age", 0))]
+		if int(w.get("life", 0)) > 0:
+			line = "第 %d 世 · %d 岁" % [int(w.life), int(w.get("age", 0))]
+		elif bool(w.get("with", false)):
+			line += " · 一起做的"
+		elif int(it.n) > 1:
+			line += " · %d 回" % int(it.n)
+		var best: bool = not marked and int(w.get("life", 0)) == 0 and int(w.get("q", 0)) == top
+		marked = marked or best
+		grid.add_child(Bits.Kept.new(P.role_color(by), str(w.title), line, T.stars(int(w.get("q", 60))), best))
+	for i in posmod(-kept.size(), 4):
+		var pad := Control.new()
+		pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		grid.add_child(pad)
+	m._quiet(box, "回去挑", _fill)
+
+
+func _choose(id: String, way: String) -> void:
+	_last = [id, way]
+	var body := {"do": id, "way": way}
+	if _with:
+		body["duo"] = true
+	_with = false
+	_send(body)
+	m._close_modal()
+	m.juice.cue("seal", -4.0)
+
+
+## 去哪儿做：家里的桌子、外头的哪一片
+func _place(w: Dictionary) -> String:
+	var spots := T.list(w.get("spots"))
+	if spots.is_empty():
+		return "在哪儿都行"
+	var ids := " ".join(PackedStringArray(spots))
+	if ids.contains("desk_"):
+		return "家里，书桌跟前"
+	if ids.contains("corner_"):
+		return "家里，放琴的那个角"
+	for sp in m.world.map.spots:
+		if str(sp.id) == str(spots[0]):
+			return "去" + m.world.place_name(Vector2(float(sp.at[0]), float(sp.at[1])), str(m.my_role))
+	return ""
+
+
+## 挑好哪一样以后那一行：几级、怎么叫、条、再往上开什么、TA 几级
+class _Progress extends Control:
+	const Paper := preload("res://scripts/ui/paper.gd")
+	var color := P.QING
+	var row: Array = []
+	var head := ""
+	var rank := ""
+	var next: Array = []
+	var ta: Array = []
+	var ta_name := ""
+
+	func _init(c: Color, r: Array, name: String, called: String, up: Array, partner: Array, who: String) -> void:
+		color = c
+		row = r
+		head = name
+		rank = called
+		next = up
+		ta = partner
+		ta_name = who
+		custom_minimum_size = Vector2(0, 96)
+		size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		Ink.draw_level(self, Vector2(42.0, 46.0), 34.0, int(row[0]), color)
+		var x := 92.0
+		x += Kit.text(self, Vector2(x, 38.0), head, P.FS_H, P.INK, false, -1.0, P.serif()) + 14.0
+		Kit.text(self, Vector2(x, 36.0), rank, P.FS_LABEL, P.INK_MID)
+		var right := size.x - 8.0
+		if not ta.is_empty() and int(ta[0]) > 0:
+			Kit.text(self, Vector2(right, 36.0), "%s %d 级" % [ta_name, int(ta[0])], P.FS_CAPTION, P.INK_MID, true, -1.0, P.display())
+		var bar := Rect2(92.0, 58.0, size.x * 0.42, 20.0)
+		Ink.draw_bar(self, bar, 1.0 if int(row[2]) == 1 or int(row[0]) >= T.TOP else float(row[1]) / 100.0, color)
+		Kit.text(self, Vector2(bar.end.x + 18.0, 77.0), T.pct_text(row), P.FS_CAPTION, P.INK, false, -1.0, P.display())
+		if not next.is_empty():
+			var say := "%d 级会：%s" % [int(next[0]), "、".join(PackedStringArray(next[1]))]
+			Kit.text(self, Vector2(right, 77.0), say, P.FS_CAPTION, P.INK_MID, true, -1.0)

@@ -623,6 +623,4 @@ func tick(delta: float, cam_x: float) -> void:
 	# 同步小河沟天色（空安全）
 	if stage != null and _water_mat != null and stage.sky != null:
 		var sk: ShaderMaterial = stage.sky
-		_water_mat.set_shader_parameter("sky_hor", sk.get_shader_parameter("horizon"))
-		_water_mat.set_shader_parameter("sky_top", sk.get_shader_parameter("zenith"))
-		_water_mat.set_shader_parameter("sun_dir", sk.get_shader_parameter("sun_dir"))
+		Sky3D.pour(_water_mat, sk)

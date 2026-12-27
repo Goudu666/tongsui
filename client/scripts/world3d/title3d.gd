@@ -18,7 +18,7 @@ const Kit3 := preload("res://scripts/world3d/kit3d.gd")
 const BLUR := preload("res://shaders/3d/blur_down.gdshader")
 const Look := preload("res://scripts/world3d/look3d.gd")
 const POST := preload("res://shaders/3d/post3d.gdshader")
-const SKY := preload("res://shaders/3d/ink_sky.gdshader")
+const Sky3D := preload("res://scripts/world3d/sky3d.gd")
 
 const SLOW_MS := 45.0         ## 平均一帧超过这么久算太卡（和 stage3d 同一个门槛）
 const WATCH_SKIP := 1.5
@@ -40,6 +40,7 @@ const TITLE := {
 	# 天上的太阳在哪个方向（从人看过去）：两个人中间偏左，贴着对岸的楼顶；key 是照人的光往哪边走
 	"sun": Vector3(0.335, 0.088, -0.938), "disc_r": 0.062, "sky_height": 0.20,
 	"key": Vector3(0.74, -0.34, -0.58), "lift": 0.16, "windows": 0.42,
+	"clouds": Vector2(0.20, 1.75),   # 云多少、从云图的哪儿铺起：人坐在天前头，头边上留空。天没亮的时候只有淡淡一层，太阳出来才亮起来
 	"tilt": 0.0,
 	"fig_scale": 1.12,
 	"leaves": true,
@@ -189,8 +190,7 @@ func _build_world(mobile: bool) -> void:
 	vp.add_child(root3d)
 	env = Environment.new()
 	env.background_mode = Environment.BG_SKY
-	sky = ShaderMaterial.new()
-	sky.shader = SKY
+	sky = Sky3D.material()
 	var sk := Sky.new()
 	sk.sky_material = sky
 	sk.radiance_size = Sky.RADIANCE_SIZE_64
@@ -320,9 +320,10 @@ func _apply_light() -> void:
 	var disc: Vector3 = (shot.get("sun", Vector3(0.3, 0.1, -1.0)) as Vector3).normalized()
 	if dawn:
 		disc = (disc + Vector3(0.0, -0.13 * pow(1.0 - rise, 1.5), 0.0)).normalized()   # 从对岸楼顶底下升上来
+	var clouds: Vector2 = shot.get("clouds", Vector2(0.36, 0.0))
 	for kv in [["zenith", pal[2]], ["mid", pal[3]], ["horizon", pal[4]], ["cloud_col", pal[5]], ["cloud_shadow", pal[6]],
 			["disc_col", Color("#ffe9a8").lerp(Color("#f6f1e6"), night).lerp(pal[3], overcast)], ["night_k", night * (1.0 - overcast)],
-			["cloud_amt", 0.36 + overcast * 0.4], ["sun_dir", disc], ["disc_r", float(shot.get("disc_r", 0.05))],
+			["cloud_amt", clouds.x * (lerpf(0.3, 1.0, rise) if dawn else 1.0) + overcast * 0.4], ["cloud_at", clouds.y], ["sun_dir", disc], ["disc_r", float(shot.get("disc_r", 0.05))],
 			["sky_height", float(shot.get("sky_height", 0.2))]]:
 		sky.set_shader_parameter(kv[0], kv[1])
 	RenderingServer.global_shader_parameter_set("g_wet", 1.0 if weather == "rain" else 0.0)
@@ -334,6 +335,7 @@ func _apply_light() -> void:
 		set3d.set_sky_tint((pal[3] as Color).lerp(pal[2], 0.35))
 	if set3d != null and set3d.has_method("set_sky"):
 		set3d.set_sky(pal, disc, night)
+		Sky3D.pour(set3d.water.material_override, sky)
 	_apply_lamps(clampf((night - 0.1) / 0.4 + overcast * 0.4, 0.0, 1.0))
 	post.set_shader_parameter("halo", 0.3 * night)
 	post.set_shader_parameter("tilt", float(shot.get("tilt", 0.0)))

@@ -19,7 +19,7 @@ const Umbrella := preload("res://scripts/world3d/shared_umbrella.gd")
 const Kit := preload("res://scripts/world3d/kit3d.gd")
 const BLUR := preload("res://shaders/3d/blur_down.gdshader")
 const POST := preload("res://shaders/3d/post3d.gdshader")
-const SKY := preload("res://shaders/3d/ink_sky.gdshader")
+const Sky3D := preload("res://scripts/world3d/sky3d.gd")
 const Look := preload("res://scripts/world3d/look3d.gd")
 const Mood := preload("res://scripts/world3d/mood3d.gd")
 const Cine := preload("res://scripts/world3d/cine3d.gd")
@@ -291,8 +291,7 @@ func _build_world() -> void:
 	vp.add_child(root3d)
 	env = Environment.new()
 	env.background_mode = Environment.BG_SKY
-	sky = ShaderMaterial.new()
-	sky.shader = SKY
+	sky = Sky3D.material()
 	var sk := Sky.new()
 	sk.sky_material = sky
 	sk.radiance_size = Sky.RADIANCE_SIZE_64
@@ -806,6 +805,7 @@ func snow_cover() -> float:
 
 
 func _apply_season() -> void:
+	Sky3D.place(sky, scene_id + season)
 	RenderingServer.global_shader_parameter_set("g_wet", 1.0 if weather == "rain" else 0.0)
 	RenderingServer.global_shader_parameter_set("g_snow", snow_cover())
 	if set3d != null and set3d.has_method("set_season"):
@@ -920,7 +920,7 @@ func _apply_time() -> void:
 	sky.set_shader_parameter("cloud_shadow", pal[6])
 	sky.set_shader_parameter("disc_col", Color("#f6f1e6").lerp(Color("#ffdf8c"), smoothstep(900.0, 1000.0, minute) * (1.0 - night)).lerp(pal[3], overcast))
 	sky.set_shader_parameter("night_k", night * (1.0 - overcast))
-	sky.set_shader_parameter("cloud_amt", 0.36 + overcast * 0.4)
+	sky.set_shader_parameter("cloud_amt", lerpf(0.36, 0.28, night) + overcast * 0.4)   # 夜里云少一点，天上留给星星和灯
 	# 镜头朝 -Z，主灯从镜头后照人。天空把同一段日弧投在前方，水面也用这条弧线。
 	var low := smoothstep(900.0, 1080.0, minute)
 	var disc := Vector3(lerpf(-0.20, 0.17, t), lerpf(0.15, 0.055, low), -1.0)

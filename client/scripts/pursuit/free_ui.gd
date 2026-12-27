@@ -16,6 +16,7 @@ extends Control
 const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
 const Speech := preload("res://scripts/ui/speech.gd")
+const Director := preload("res://scripts/world3d/director3d.gd")
 const Unveil := preload("res://scripts/ui/unveil.gd")
 const T := preload("res://scripts/pursuit/free_text.gd")
 const Bits := preload("res://scripts/pursuit/free_bits.gd")
@@ -33,6 +34,7 @@ const MADE_SECS := 6.0
 const STEP_SECS := 9.0
 const FEW := 8             ## 挑的那页先摆几种做法：两排，底下的按钮不用翻
 const STUCK_SECS := 40.0
+const HEAD_R := 0.20       ## 脑袋连头发多大（米，照 stage3d.FIG_SCALE 放大过的）
 const SAY_AFTER := 1.7    ## 飘的数字先走，话后冒，别叠在一处
 
 var m: Node                        ## main.gd
@@ -613,7 +615,44 @@ func _draw() -> void:
 		var dx := 0.0
 		if mate is Vector2 and absf(mate.x - at.x) < 460.0:
 			dx = -120.0 if at.x <= mate.x else 120.0
-		Speech.draw(self, P.font(), str(_say[r].text), (at + Vector2(dx, -34.0)).round(), view, P.role_color(r))
+		var text := str(_say[r].text)
+		var need := Speech.size_of(P.font(), text)
+		var face := _face(r)
+		if face.size.x > 0.0 and face.position.y - 10.0 - Speech.TAIL - need.y >= view.position.y + Speech.MARGIN:
+			at = Vector2(face.get_center().x, face.position.y - 10.0)  # 坐着的：头上有地方，就挨着头顶
+		elif face.size.x > 0.0:
+			# 站着的大人头顶挨着顶上那几条，照旧摆就盖住脸：挪到脸旁边，背着 TA 的那一侧
+			var left: bool = mate is Vector2 and at.x <= mate.x
+			var side := beside(face, need, view, left, m.hud.strip_rect(), m.hud.left_end(), m.hud.right_slot_top() + 80.0)
+			Speech.draw(self, P.font(), text, side[0], side[1], P.role_color(r), Vector2.LEFT if left else Vector2.RIGHT)
+			continue
+		else:
+			at += Vector2(dx, -34.0)
+		Speech.draw(self, P.font(), text, at.round(), view, P.role_color(r))
+
+
+## 脸在屏幕哪儿（问 3D 里那个人的头骨，坐着站着都准）；没有 3D 的机器上是空的
+func _face(role: String) -> Rect2:
+	var st: Variant = m.world.stage3d
+	if st == null or not st.active() or not st.figures.has(role) or not st.figures[role].visible:
+		return Rect2()
+	var mid: Vector3 = Director.head_of(st.figures[role])
+	var k := size / Vector2(st.vp.size)
+	var c: Vector2 = st.cam.unproject_position(mid) * k
+	var up: Vector2 = st.cam.unproject_position(mid + Vector3.UP * HEAD_R) * k
+	var half := c.distance_to(up)
+	return Rect2(c - Vector2(half, half), Vector2(half, half) * 2.0)
+
+
+## 话摆在脸旁边：[尖儿指哪一点, 能摆的地方]。要是会压着角上的牌子（left_card、right_card 是它们的下沿），就降到牌子底下去
+static func beside(face: Rect2, need: Vector2, view: Rect2, left: bool, strip: Rect2, left_card: float, right_card: float) -> Array:
+	var at := Vector2(face.position.x - 6.0 if left else face.end.x + 6.0, face.get_center().y).round()
+	var over := at.x - Speech.TAIL - need.x < strip.position.x if left else at.x + Speech.TAIL + need.x > strip.end.x
+	var room := view
+	if over:
+		room.position.y = maxf(view.position.y, (left_card if left else right_card) - Speech.MARGIN + 8.0)
+		room.size.y = view.end.y - room.position.y
+	return [at, room]
 
 
 # ---------- 升级、做成了 ----------

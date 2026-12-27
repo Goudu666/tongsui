@@ -83,7 +83,12 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 func _materials() -> void:
 	extra_mats = {
 		"wall_pure": [6, "#f4f1ea", "#000000", Vector2.ONE, 0.92, 0.25, 0.08, 0.03, 0.0],
-		"wall_lobby": [6, "#e8e6df", "#000000", Vector2.ONE, 0.88, 0.3, 0.12, 0.04, 0.0],
+		"wall_bed": [6, "#8db4ae", "#000000", Vector2.ONE, 0.92, 0.25, 0.08, 0.03, 0.0],
+		"wall_dine": [6, "#f3dcab", "#000000", Vector2.ONE, 0.92, 0.25, 0.08, 0.03, 0.0],
+		"wall_study": [6, "#e6b08c", "#000000", Vector2.ONE, 0.92, 0.25, 0.08, 0.03, 0.0],
+		"wall_kid": [6, "#a9d3e2", "#000000", Vector2.ONE, 0.92, 0.25, 0.08, 0.03, 0.0],
+		"wall_stone": [2, "#a9805f", "#7d5a42", Vector2(0.9, 0.52), 0.5, 0.4, 0.06, 0.1, 0.0],
+		"wall_lobby": [6, "#ecdcbd", "#000000", Vector2.ONE, 0.88, 0.3, 0.12, 0.04, 0.0],
 		"facade_new": [2, "#dfd9cc", "#bbb4a6", Vector2(0.8, 0.45), 0.78, 0.6, 0.14, 0.05, 0.0],
 		"oak_floor": [10, "#d8c19d", "#bfa37b", Vector2(0.16, 1.4), 0.46, 0.45, 0.05, 0.08, 0.0],
 		"balcony_tile": [2, "#ddd8ce", "#b7b0a4", Vector2(0.35, 0.35), 0.55, 0.45, 0.1, 0.05, 0.0],
@@ -178,6 +183,10 @@ func _flat_room() -> void:
 	bx("wall_pure", 0.0, 9.75, 0.0, CEIL, ZB - 0.22, ZB)
 	bx("wood_light", 0.0, 9.75, 0.0, 0.12, ZB, ZB + 0.025)
 	bx("wall_pure", 0.0, 9.75, CEIL - 0.08, CEIL, ZB, ZB + 0.05)
+	# 一家人各占一块颜色：卧室灰绿、餐厨奶黄、书桌杏红、孩子那角天蓝，墙上贴着山和太阳
+	for c: Array in [["wall_bed", 0.0, 3.5], ["wall_dine", 3.5, 6.36], ["wall_study", 6.36, 8.3], ["wall_kid", 8.3, 9.75]]:
+		bx(c[0], c[1], c[2], 0.12, CEIL - 0.08, ZB, ZB + 0.006)
+	_mural()
 	# 卧室与客厅之间的浅木格栅隔断（透气不遮人）
 	bx("wood_light", 3.45, 3.55, 0.0, 0.06, ZB, -1.15)
 	bx("wood_light", 3.45, 3.55, CEIL - 0.12, CEIL, ZB, -1.15)
@@ -308,8 +317,29 @@ func _flat_room() -> void:
 	prop("snake_plant", Vector3(11.95, 0.03, -2.3))
 	prop("laundry_rack", Vector3(11.12, 0.03, -1.75), 0.0, 0.95)
 	# 小绿水壶
-	cyl("sage_cloth", Vector3(11.02, 0.03, -2.18), 0.085, 0.07, 0.18, 8)
-	tube("sage_cloth", PackedVector3Array([Vector3(11.09, 0.1, -2.18), Vector3(11.22, 0.22, -2.18)]), 0.014, 5)
+	prop("watering_can", Vector3(10.75, 0.03, -2.1), 0.2)
+
+
+## 孩子那角的墙贴：两层山、一个太阳、两朵云
+func _mural() -> void:
+	var z := ZB + 0.008
+	_sticker(Vector3(9.36, 2.62, z), 0.25, 0.25, Color("#f7c65b"))
+	_sticker(Vector3(8.95, 0.12, z + 0.002), 0.64, 1.18, Color("#7fb59a"), PI)
+	_sticker(Vector3(9.36, 0.12, z + 0.004), 0.38, 0.86, Color("#5a9a86"), PI)
+	_sticker(Vector3(8.62, 0.12, z + 0.006), 0.31, 0.70, Color("#e08a6c"), PI)
+	for c: Array in [[8.72, 2.94, 1.0], [9.12, 2.28, 0.72]]:
+		for b: Array in [[-0.14, 0.0, 0.11], [0.0, 0.05, 0.15], [0.15, 0.0, 0.12]]:
+			_sticker(Vector3(float(c[0]) + float(b[0]) * float(c[2]), float(c[1]) + float(b[1]) * float(c[2]), z + 0.004), float(b[2]) * float(c[2]), float(b[2]) * float(c[2]), Color("#f8f4ea"))
+
+
+## 贴在后墙上的一块色：整圆，或者 sweep = PI 的半圆（平边在下）
+func _sticker(c: Vector3, rx: float, ry: float, col: Color, sweep := TAU) -> void:
+	var st := _tool("mark")
+	var n := 28
+	for i in n:
+		var a := sweep * i / n
+		var b := sweep * (i + 1) / n
+		_tri(st, c, c + Vector3(cos(b) * rx, sin(b) * ry, 0.0), c + Vector3(cos(a) * rx, sin(a) * ry, 0.0), Vector3.BACK, col)
 
 
 func _legacy_shelf_items() -> void:
@@ -371,6 +401,8 @@ func _balcony_curtain() -> void:
 func _landing_hall() -> void:
 	bx("terrazzo_new", 12.45, 16.8, -0.02, 0.008, ZB, ZF)
 	bx("wall_lobby", 12.46, 16.78, 0.0, CEIL, ZB - 0.22, ZB)
+	bx("wall_stone", 12.46, 16.78, 0.14, 1.32, ZB, ZB + 0.012)
+	bx("wood_light", 12.46, 16.78, 1.32, 1.37, ZB, ZB + 0.03)
 	bx("slab_trim", 12.46, 16.78, 0.0, 0.14, ZB, ZB + 0.03)
 	# 中央不锈钢电梯门（14.6）与红数显「12」
 	bx("slab_trim", 13.86, 15.34, 0.0, 2.48, ZB, ZB + 0.06)
@@ -750,6 +782,4 @@ func tick(delta: float, cam_x: float) -> void:
 	# 阳台外的水面和海河共用同一片天空。
 	if stage != null and _water_mat != null and stage.sky != null:
 		var sk: ShaderMaterial = stage.sky
-		_water_mat.set_shader_parameter("sky_hor", sk.get_shader_parameter("horizon"))
-		_water_mat.set_shader_parameter("sky_top", sk.get_shader_parameter("zenith"))
-		_water_mat.set_shader_parameter("sun_dir", sk.get_shader_parameter("sun_dir"))
+		Sky3D.pour(_water_mat, sk)

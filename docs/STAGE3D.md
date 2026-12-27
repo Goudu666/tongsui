@@ -11,7 +11,7 @@ GL Compatibility **不转线性**。实测 `ALBEDO = vec3(0.5)` 出来就是 `#8
 - 环境光 = 这个时段的**影色**；太阳 `LIGHT_COLOR / PI` = **主光色 − 影色**。
 - 暗面 = 底色 × 影色；亮面 = 底色 × 主光色。两块之间是硬边，影子边上一条网点。
 - 色调映射 LINEAR，引擎自带的雾、辉光、调色都不开：天色化远处在 `haze_at`，透光和调色在成片那一遍（下面「成片」）。
-- 路灯、台灯是一圈一圈的亮块（`set_light.gdshaderinc` 的 `lamp_lit`）。几盏叠在一起取最亮的，不相加，不然中间全白。
+- 路灯、台灯是一圈一圈的亮块（`set_light.gdshaderinc` 的 `lamp_lit`）。几盏叠在一起取最亮的，不相加，不然中间全白。圈边上的网点只留一窄条，再往外是一层淡下去的光；以前一直点到灯够得着的尽头，傍晚灯刚亮，整片地都蒙着点子。
 - 灯挂得高过 4 米，`_add_lamp` 的末一个参数给 `HIGH_LAMP`。默认的衰减到 4 米就掉到 0.30 的硬边以下，地上只剩一圈网点，等于没开灯（12-22 以前街上和河对岸的路灯都是这样）。
 - 路灯杆立在人身后（z -0.4 左右，灯臂伸到前头），别立在马路牙子上：杆子离镜头近，又粗又黑，正好挡在人脸上。
 - 早晚灯和天光一起亮：傍晚 17:20 到 18:20 店里、家里、窗户陆续亮到四五成，天黑再开足；早上 7:00 到 7:50 陆续关（`stage3d._early`）。太阳和灯加在一起（引擎在一遍里算完；只有**开影子**的灯才每盏真多画一遍，所以灯一律不开影子），所以早上那阵太阳收一半、傍晚收两成，不然窗光照到的墙会冲成柠檬黄。
@@ -131,10 +131,20 @@ GL Compatibility **不转线性**。实测 `ALBEDO = vec3(0.5)` 出来就是 `#8
 - 树冠靠大块的亮暗说话，一片片叶子的花收着点（`foliage.gdshader`）。
 - 描边分轻重（`hull.gdshader`）：人这一层是浓墨，往后退到两米多就只剩两成。背景和人勾得一样重，人就埋进去了。
 - 棚顶底下的锈、墙上掉的皮压着反差（`surface.gdshader`），看得出是老地方就行。
-- 人身后的东西明暗往中间收（画画里叫明度分组）：最黑和最白留给人。收多少是 `set_light.gdshaderinc` 的 `GROUP`，树冠只收一半；`set_shade.gdshaderinc` 里同一段距离的影子边放虚、太阳的明暗差也收一档。`GROUP` 0.40 到 0.46 看着刚好，0.52 空地更多，可树发灰、百货墙上那片太阳没了。单把描边关掉、单把影子边放虚都量过，空格子都只多不到一个百分点，根子是背景自己的明暗差。
+- 人身后的东西明暗往中间收（画画里叫明度分组）：最黑和最白留给人。收多少是 `set_light.gdshaderinc` 的 `GROUP`，树冠只收一半；`set_shade.gdshaderinc` 里同一段距离的影子边放虚、太阳的明暗差也收一档。12-27 起是 0.54：以前 0.52 会让树发灰、百货墙上那片太阳没了，现在花纹先收掉（`hush`），明暗再收就不用那么狠地压太阳。单把描边关掉、单把影子边放虚都量过，空格子都只多不到一个百分点，根子是背景自己的明暗差。
+- 花纹随远近、高低变淡（`set_light.gdshaderinc` 的 `hush`）：人身后 0.8 米起收，3.2 米收到头；人前头的地 0.35 米起收，1.5 米收到头；人头顶往上再收一道。砖缝、抹痕、雨水印子都归它管，条纹布只收一半，玻璃不收。远处的人（`crowd.gdshader`）和身后的墙归成一档。
 - 人站的地方背后，牌子、旗子、墙上的字下沿抬到 2.6 米以上，或者挪开。冬天前景的枝子不留光杆，不然是一根断棍飘在天上。
 
+给截图打分用 `tools/shots/score.py`，七个数各是什么、多少算好见 [SCENE_CRAFT.md](SCENE_CRAFT.md)。它的「歇眼」比这里说的留白量得严，两个数不能直接比。
+
 随手抽一批站位来拍：不写是走着的时候那么近；`--as-played` 是站定了一会儿那样，停在墙缝旁边、再近一点；`--whole` 是整幅，和 12-24 以前的图比用它。
+
+### 天和水
+
+- 云是一张画好的图 `client/art3d/sky/clouds.png`（`python3 tools/art/build_clouds.py`），存的是受光、厚薄，不存颜色；颜色在 `clouds.gdshaderinc` 里照这个钟点的 `cloud_col`、`cloud_shadow` 现配。以前每个像素现算噪声，换成取图以后整屏的天在软件显卡上从 120 毫秒降到 72 毫秒（1080 高，单独量）。
+- 天都从 `sky3d.gd` 拿：`material()` 新建，`place(天, 名字)` 给每张图、每一季挑一段不同的云，`pour(水, 天)` 把同一片天倒给水面。
+- 河和海照的就是头上这片天（`river_water.gdshader`）。单看水面从 24 毫秒涨到 42 毫秒；整张图算下来天和水一抵，和以前分不出。
+- 云多少是 `cloud_amt`：晴天白天 0.36，夜里 0.28，阴天往上加。标题页人站在天前头，单独压低。
 
 ### 天边别断
 
@@ -191,11 +201,11 @@ GL Compatibility **不转线性**。实测 `ALBEDO = vec3(0.5)` 出来就是 `#8
 
 12-23 起每一块颜色里头都是真料子：砖有缝有缺角，灰墙有抹痕、裂纹、掉皮，木头有木纹，漆面有划痕，边角磨亮，墙根返潮。光还是照到和没照到两块、硬边，细纹只在每一块里头出深浅，不加第三档灰。
 
-- 全部细纹是一张八层的贴图 `client/art3d/grain/grain.png`（砖、抹灰、石、柏油、木、漆、脏、帆布，每层 512），`python3 tools/art/build_grain.py` 生成。它是 `surface`、`indoor`、`vapor` 三份着色器的**默认贴图**，一共 11 MB，不加面、不加材质。取法在 `grain.gdshaderinc` 的 `grain_at(面上的米数, 一格多少米, 哪层)`。
+- 全部细纹是一张八层的贴图 `client/art3d/grain/grain.png`（砖、抹灰、石、柏油、木、漆、脏、帆布，每层 512），`python3 tools/art/build_grain.py` 生成。12-27 起除了「脏」，七层都取自实拍扫描的材质（[ASSETS.md](ASSETS.md)），只要起伏，不要颜色。它是 `surface`、`indoor`、`vapor` 三份着色器的**默认贴图**，一共 11 MB，不加面、不加材质。取法在 `grain.gdshaderinc` 的 `grain_at(面上的米数, 一格多少米, 哪层)`。
 - 派生的图写了 `_init()` 就要先 `super()`，默认贴图是在 `set3d.gd` 的 `_init()` 里挂的，漏了整张图发白。
 - `bx` 出来的盒子，每个面的 UV 是 4 到 5，着色器拿它算离边多远，画倒角的亮边。自己写网格时 UV 别落进这个范围。
 - 大块的印子（锈、掉皮）用脏那层 17 米一格的一档压一压，不然每隔四米同一块印子又来一次。
-- 远处的墙和树往天色里化（`set_light.gdshaderinc` 的 `haze_at`，z = -9 起，-44 到头），前后才拉得开。
+- 远处的墙和树往天色里化（`set_light.gdshaderinc` 的 `haze_at`，z = -3 起，-46 到头），前后才拉得开。
 
 ### 落地的影
 
@@ -271,6 +281,24 @@ prop("stool", at, 0.0, 0.9)                      # 最后一个是放大几倍
 \* 挂墙上，原点在贴墙那面。† 原点在顶上，往下挂。
 
 加一件：在 `build_props.py` 写一个 `@prop` 函数，跑上面三条，把 `props.res` 一起提交。要动样子也改脚本，别改 `.res`。几条线同时加道具，就各写各的脚本、各装各的 `.res`，在 `set3d.gd` 的 `PROP_LIBS` 里加一行路径。
+
+实拍模型减面来的另有一库 `scans.res`，摆法一样，用同一个 `prop()`：
+
+| 类 | 名字 |
+| --- | --- |
+| 街上 | `car_cover`（盖着车罩的小汽车，长 4 米） `payphone`†（投币电话） `hand_truck` `tyre` `bin_metal` `bench_park` `wet_sign` |
+| 屋里 | `tv_color` `thermos_old` `cash_register` `barber_chair` `watering_can` `cat_stone`（石头猫） |
+| 随身、玩的 | `boombox` `suitcase_old` `suitcase_tan` `football_old` `chair_plastic` `chair_plastic_red` |
+
+† 挂墙上，原点在底下正中，自己量好离墙多远。
+
+```bash
+pip install trimesh fast-simplification scipy pillow
+python3 tools/art/build_scans.py                            # 自己下原件，写 tools/art/out/scans.json
+godot --headless --path client -s ../tools/art/pack_props.gd -- --in=$PWD/tools/art/out/scans.json --out=res://art3d/props/scans.res
+```
+
+加一件：在 `build_scans.py` 的 `SCANS` 加一行（留多少面、几种颜色、染成什么），再到 [ASSETS.md](ASSETS.md) 记来源。小件留 500 到 1000 面。零件多的（放映机、藤筐）减下来会碎，不如用 Blender 手搭。
 
 ## 新开一张图
 

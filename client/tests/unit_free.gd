@@ -227,6 +227,17 @@ func _run() -> void:
 	check(sent({"do": "zz_flute", "way": "zz_blow", "duo": true}) == 1, "坐下一起")
 	ui._process(0.1)
 	check(ui.entry.visible, "入口又回来了")
+	# 站着做的，话摆在脸旁边：不盖脸，不压角上的牌子
+	var face := Rect2(660, 200, 150, 150)
+	var strip := Rect2(404, 28, 1016, 112)
+	var room := Rect2(0, 200, 1920, 740)
+	for words in ["听", "《敲三下》又弹了一遍", "这一句唱给楼上的，也唱给楼下的，都听听"]:
+		for left in [true, false]:
+			var need: Vector2 = ui.Speech.size_of(ui.P.font(), words)
+			var put: Array = ui.beside(face, need, room, left, strip, 324.0, 284.0)
+			var r: Rect2 = ui.Speech.rect_at(put[0], need, put[1], Vector2.LEFT if left else Vector2.RIGHT)
+			check(not r.intersects(face), "「%s」没盖住脸" % words)
+			check(not r.intersects(Rect2(32, 28, 352, 296)), "「%s」没压着左上角的牌子" % words)
 	main._leave_world()
 	check(not ui.on() and not ui.entry.visible, "离开河畔里都收掉")
 	if fails == 0:

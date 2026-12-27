@@ -1,8 +1,12 @@
 shader_type sky;
-// 天（docs/ART_DIRECTION.md 第 5 节）：从天边到头顶三个颜色慢慢过；云是一朵朵摞起来的，顶上接着光、底下发沉，边上毛；高处几丝卷云；
-// 太阳、月亮是一张圆纸片，外头一圈淡的光。
+// 天（docs/ART_DIRECTION.md 第 5 节）：从天边到头顶三个颜色慢慢过；云是画好的一张贴图铺三层（clouds.gdshaderinc），太阳从哪儿来就从哪儿亮；
+// 太阳、月亮是一张圆纸片。太阳低了，天边漫开一大片光，往上散几道。
 // 颜色全由 stage3d 按时段给，sRGB 原值。辐照度不用天空算（环境光是定死的影色），所以立方体贴图那一遍只画底色。
 #include "ink.gdshaderinc"
+#include "clouds.gdshaderinc"
+
+uniform sampler2D cloud_tex : filter_linear_mipmap, repeat_enable, hint_default_transparent;   // sky3d.gd 挂上
+uniform float cloud_at = 0.0;      // 从云图的哪儿铺起：换个地方、换一天，头顶的云不是同一朵
 
 uniform vec3 zenith : source_color = vec3(0.16, 0.42, 0.86);
 uniform vec3 mid : source_color = vec3(0.42, 0.68, 0.95);
@@ -29,30 +33,6 @@ float noise2(vec2 p) {
 	f = f * f * (3.0 - 2.0 * f);
 	return mix(mix(hash2(i), hash2(i + vec2(1.0, 0.0)), f.x), mix(hash2(i + vec2(0.0, 1.0)), hash2(i + vec2(1.0, 1.0)), f.x), f.y);
 }
-// 一朵朵圆头摞起来的云：格子里撒圆，底下切平。返回离云边多远（正 = 在云里）
-float puffs(vec2 p, float seed) {
-	float best = -1.0;
-	vec2 cell = floor(p);
-	for (int y = -1; y <= 0; y++) {
-		for (int x = -2; x <= 2; x++) {
-			vec2 c = cell + vec2(float(x), float(y));
-			if (c.y < 0.0) continue;   // 底在地平线以下的不画，不然露出来的半截被齐齐切断
-			float r = hash2(c + seed);
-			if (r > cloud_amt) continue;
-			vec2 at = c + vec2(0.5 + 0.3 * (hash2(c + seed + 3.0) - 0.5), 0.12 + 0.3 * hash2(c + seed + 5.0));
-			vec2 q = p - at;
-			for (int k = 0; k < 5; k++) {
-				float fk = float(k);
-				float rr = mix(0.16, 0.34, hash2(c + fk * 1.7 + seed)) * (1.0 - 0.22 * abs(fk - 2.0));
-				vec2 o = vec2((fk - 2.0) * 0.30, rr * 0.55);
-				float d = rr - length((q - o) * vec2(0.82, 1.0));
-				best = max(best, min(d, q.y * 1.4));
-			}
-		}
-	}
-	return best;
-}
-
 // 天边的远楼。返回 x = 这一格楼多高，y = 这栋楼的随机数。宽窄不一，栋和栋之间留缝
 vec2 block(float u, float seed) {
 	float id = floor(u);
@@ -90,45 +70,36 @@ void sky() {
 			vec2 sp = vec2(az, d.y) * 15.0;
 			vec2 cell = floor(sp);
 			float s = mix(0.05, 0.15, pow(hash2(cell + 7.0), 3.0));
-			vec2 at = vec2(hash2(cell + 11.0), hash2(cell + 19.0)) * 0.6 + 0.2;
-			vec2 f = abs(fract(sp) - at);
+			vec2 spot = vec2(hash2(cell + 11.0), hash2(cell + 19.0)) * 0.6 + 0.2;
+			vec2 f = abs(fract(sp) - spot);
 			float star = step(sqrt(f.x) + sqrt(f.y), sqrt(s)) * step(0.70, hash2(cell + 2.0)) * step(0.12, h);
 			c = mix(c, PAPER, star * mix(0.55, 0.95, smoothstep(0.06, 0.12, s)));
 		}
-		// 日月：一张圆纸片
-		vec2 q = vec2(az - sd.x / max(-sd.z, 0.05), d.y / max(-d.z, 0.05) - sd.y / max(-sd.z, 0.05));
-		float disc = 1.0 - smoothstep(disc_r - aa, disc_r + aa, length(q));
-		c = mix(c, disc_col, 0.30 * exp(-max(length(q) - disc_r, 0.0) * 9.0) * (1.0 - 0.5 * night_k));
-		c = mix(c, disc_col, disc);
-		// 卷云：高处几丝，斜着拉长
-		{
-			vec2 cp = vec2(az * 2.2 + d.y * 5.0 + TIME * 0.002, d.y * 26.0 - az * 1.5);
-			float wisp = noise2(cp) * 0.55 + noise2(cp * vec2(2.3, 2.9) + 7.0) * 0.30 + noise2(cp * vec2(6.0, 5.0)) * 0.15;
-			float room = noise2(vec2(az * 1.3 + 5.0, d.y * 5.0));
-			c = mix(c, mix(cloud_col, mid, 0.25), 0.55 * smoothstep(0.50, 0.85, wisp) * smoothstep(0.35, 0.75, room) * smoothstep(0.25, 0.7, h) * (1.0 - night_k * 0.6));
-		}
-		// 云：远的一层小、压着天边；近的一层大
-		float t = TIME * 0.006;
-		if (cloud_amt > 0.02 && h > 0.0) {
-			for (int k = 0; k < 2; k++) {
-				float far = 1.0 - float(k);
-				float sc = mix(3.0, 6.5, far) * 0.2 / max(sky_height, 0.05);
-				vec2 p = vec2(az * sc * 0.72 + t * (1.0 + float(k)) + 13.0 * float(k), d.y * sc - mix(0.55, 0.10, far));
-				// 边上毛一点：拿噪声把查的位置推一推
-				vec2 ragged = vec2(noise2(p * 7.0), noise2(p * 7.0 + 31.0)) - 0.5;
-				ragged += (vec2(noise2(p * 19.0), noise2(p * 19.0 + 13.0)) - 0.5) * 0.45;
-				vec2 pw = p + ragged * 0.085;
-				float edge = puffs(pw, 17.0 * float(k) + 4.0);
-				float w = aa * sc;
-				float body = smoothstep(-w, w + 0.022, edge);
-				// 往光那边（右上）探一步：还在云里就是背光的，越往里越沉；三档颜色，档和档之间软一点
-				float inner = puffs(pw + vec2(0.09, 0.10), 17.0 * float(k) + 4.0);
-				float dark = smoothstep(-0.02, 0.16, inner) * 0.75 + smoothstep(0.10, 0.30, inner) * 0.25;
-				vec3 lit = mix(cloud_col, PAPER, 0.35 * (1.0 - night_k));
-				vec3 cc = mix(lit, cloud_shadow, dark * 0.85);
-				cc = mix(cc, mix(cloud_shadow, horizon, 0.45), 0.55 * (1.0 - smoothstep(0.0, 0.10, edge)) * step(0.0, inner) * 0.6);
-				cc = mix(cc, mid, 0.35 * far);
-				c = mix(c, cc, body);
+		// 日月：一张圆纸片。太阳低的时候，天边横着漫开一大片，再往上散几道光
+		vec2 at = vec2(az, d.y / max(-d.z, 0.35));
+		vec2 sun = vec2(sd.x, sd.y) / max(-sd.z, 0.05);
+		float low = (1.0 - smoothstep(0.07, 0.13, sun.y)) * (1.0 - night_k);
+		float dull = smoothstep(0.42, 0.70, cloud_amt);      // 阴天：看不见太阳，云连成片
+		vec2 q = at - sun;
+		float far_off = length(q);
+		c = mix(c, disc_col, low * (1.0 - dull) * 0.62 * exp(-length(q * vec2(0.62, 1.9)) * 4.2));
+		float ray = noise2(vec2(atan(q.x, q.y + 0.03) * 5.5, TIME * 0.02)) * noise2(vec2(atan(q.x, q.y + 0.03) * 13.0 + 7.0, 3.0));
+		c = mix(c, disc_col, low * (1.0 - dull) * 0.40 * smoothstep(0.22, 0.55, ray) * exp(-far_off * 2.4) * smoothstep(0.05, 0.16, far_off) * smoothstep(-0.03, 0.03, q.y));
+		float disc = 1.0 - smoothstep(disc_r - aa, disc_r + aa, far_off);
+		c = mix(c, disc_col, 0.30 * exp(-max(far_off - disc_r, 0.0) * 9.0) * (1.0 - 0.5 * night_k) * (1.0 - dull * 0.7));
+		c = mix(c, disc_col, disc * (1.0 - dull * 0.85));
+		if (cloud_amt > 0.02 && d.y > -0.02) {
+			float t = TIME * 0.0016 + cloud_at;
+			float k = clamp(cloud_amt * 2.8, 0.0, 1.0);
+			vec4 w = cloud_row(cloud_tex, at, t * 0.6, 2.6, 0.05, ROW_HIGH, sun, low, cloud_col, mix(cloud_shadow, mid, 0.55), disc_col);
+			c = mix(c, w.rgb, w.a * k * 0.60 * (1.0 - night_k * 0.5));
+			w = cloud_row(cloud_tex, at, t + 0.4, 1.45, -0.012, ROW_FAR, sun, low, cloud_col, cloud_shadow, disc_col);
+			c = mix(c, mix(w.rgb, horizon, 0.42 - 0.25 * smoothstep(0.0, 0.10, at.y)), w.a * k * 0.92);
+			w = cloud_row(cloud_tex, at, t * 1.7, 2.0, 0.035, ROW_NEAR, sun, low, cloud_col, cloud_shadow, disc_col);
+			c = mix(c, w.rgb, w.a * k * (1.0 - dull * 0.5));
+			if (dull > 0.0) {   // 阴天：一床压低的云，大团深大团浅
+				float sheet = noise2(vec2(az * 1.6 + t * 3.0, d.y * 9.0)) * 0.6 + noise2(vec2(az * 4.0 + t * 5.0, d.y * 24.0 + 5.0)) * 0.4;
+				c = mix(c, mix(cloud_shadow, cloud_col, smoothstep(0.30, 0.72, sheet)), dull * 0.72 * smoothstep(-0.05, 0.30, h));
 			}
 		}
 		// 往下看过了天边：越低越沉，不是一整块平的

@@ -12,6 +12,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from . import live
 from .engine import *
 from .real import body, loose, norm_, pluck
 from .theme import L
@@ -200,6 +201,8 @@ def one_shot(name, semis=0.0):
 def drums(s, ev, key="kit", tune=0.0, room=.22, rt=.5, squash=.35, bright=0.0, only=None):
     """一整套鼓一起录。ev: {件: [(拍, 力度), …]}，件的名字见 LAYERS，另有 t1 t2 t3（音色库的通鼓）、sh 沙锤、tb 铃鼓。
     轻的和重的是两段不同的录音，不是一段调音量；踩镲一合，前面开着的就断。"""
+    if live.ready():
+        return live_drums(s, {k: v for k, v in ev.items() if not only or k in only}, key, room, rt, squash, bright, tune)
     g = rng(s.name, key)
     out = s.buf()
     hats = sorted((bt, k, v) for k in ("h", "hh", "o") for bt, v in ev.get(k, []))
@@ -231,6 +234,21 @@ def drums(s, ev, key="kit", tune=0.0, room=.22, rt=.5, squash=.35, bright=0.0, o
     q = comp(norm_(y), -26, 6, .004, .09)                           # 并一条压狠的：鼓皮的余音和屋子都出来
     y = norm_(y) + squash * norm_(q)
     y = shelf(peak(peak(y, 380, .9, -1.5), 72, .9, 3.5), 4500, -3)
+    return shelf(y, 7000, bright) if bright else y
+
+
+def live_drums(s, ev, key, room, rt, squash, bright, tune):
+    """真录音的那一套（live.kit），照流行歌的规矩收拾：底鼓底下垫一颗短的正弦、上头提出鼓槌声，军鼓提鼓皮和沙带，镲片往前请，再并一条压狠的。"""
+    k, sn, top = live.kit(s, ev, key, room)
+    r = 2 ** (tune / 12)
+    sub = s.hits(ev.get("k", []), lp(kick(47 * r, 120 * r, .03, .17, .05, 1.4), 900), key + "sub", human=0)
+    k = peak(peak(shelf(peak(hp(k, 34), 88, 1.2, -4), 2500, 9), 300, .9, -4), 3600, .9, 5)
+    k = k + sub * .5 * np.abs(k).max() / max(1e-9, np.abs(sub).max())
+    sn = shelf(peak(peak(hp(sn, 95), 210, .9, 1.5), 620, 1.0, -3), 3800, 8)
+    top = shelf(hp(top, 90 if any(x in ev for x in ("t1", "t2", "t3")) else 260), 6000, 3)
+    out = k * db(-3) + sn * db(1) + top * db(8)
+    y = norm_(out) + (norm_(verb(out, rt, 1.0, 8000, .012, 180, 31, only=True)) * room * .35 if room > .3 else 0)
+    y = norm_(y) + squash * .8 * norm_(comp(norm_(y), -26, 6, .004, .09))
     return shelf(y, 7000, bright) if bright else y
 
 
@@ -277,6 +295,10 @@ def leslie(x, hz_):
 def pbass(s, seq, key="pb", prog=33, dirt=1.6, pick=.25):
     """乐队的贝斯：录音的身子，弦的音头，过小电子管箱子，留一点中频给手机。"""
     N = loose(s.notes(seq, key), key, .003, .06)
+    if live.ready():
+        x = norm_(comp(norm_(hp(font(N, s.n, 0, prog).mean(1), 34)), -22, 3.5, .012, .12))
+        g = norm_(hp(amp(lp(x.mean(1), 4000), "chump"), 300))
+        return st(peak(peak(norm_(sat(x, 1 + .2 * dirt).mean(1)) + .22 * g, 78, .8, 2), 250, .9, -1.5))
     x = norm_(font(N, s.n, 0, prog)) + pick * norm_(pluck(N, s.n, key, .14, 2600, .3, 2.6, .05, .6, .05, (5, 0, 1), .0, seed=5))
     x = sat(comp(norm_(hp(x, 34)), -20, 3.5, .012, .12), dirt)
     m = x.mean(1)

@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from . import amb, foley, inst
+from . import amb, field, foley, inst
 from .dsp import (SR, Mix, bp, bursts, fade, glue, level, lp, midi, modal, moving_band, reson, reverb, rng_for, sec, softclip,
                   swell, times, to_stereo, trim, white)
 from .music import P
@@ -442,6 +442,7 @@ UI = {
 # 行动（act_<名字>）和脚步在 foley.py；睡觉是拉灯，上学是电铃
 ACTIONS = {**foley.ACTIONS, "sleep": cord, "school": lambda: amb.school_bell(True)}
 STEPS = foley.STEPS
+WORK = {k: v for k, v in field.use({k: None for k in field.CLIPS if k.startswith("work_")}).items() if v}      # 一直做一件事（client/scripts/audio/work_sound.gd）：翻书、铅笔、拍球……
 
 PEAKS = {"tap": -8, "page": -12, "toast": -10, "type": -16, "error": -8, "stamp": -6, "coin": -10}
 # 脚步按响度对齐（不然走起来一步轻一步重），峰值不过 -6。
@@ -451,16 +452,18 @@ STEP_LUFS = {"brick": -23.0, "asphalt": -23.0, "dirt": -23.5, "gravel": -23.5, "
 
 def render(name: str) -> np.ndarray:
     """文件都按峰值放到 -4 dBFS 左右（上面 PEAKS 的几个例外），谁该多响由 client/scripts/audio/mix_table.gd 的 CUE_DB 管。"""
-    table = {**UI, **{"act_" + k: v for k, v in ACTIONS.items()}, **STEPS}
+    table = field.use({**UI, **{"act_" + k: v for k, v in ACTIONS.items()}, **STEPS, **WORK})
+    if "join" in field.CLIPS.get(name, {}):                                   # 循环的那两条不修尾巴
+        return level(table[name]().mean(axis=1), None, -6.0)
     y = trim(to_stereo(table[name]()), -52 if name.startswith("act_") else -58, 0.12)
     if name.startswith("step"):
-        return level(glue(y, 12.0), STEP_LUFS.get(name.split("_")[1], -21.5), -6.0)[:, 0]
+        return field.loud(name, level(glue(y, 12.0), STEP_LUFS.get(name.split("_")[1], -21.5), -6.0)[:, 0], -6.0)
     if name.startswith("act_") and np.allclose(y[:, 0], y[:, 1]):
         y = y[:, 0]  # 手边的声音没有左右，存成单声道
     if name.startswith("act_"):
         y = glue(y)
-    return level(y, None, PEAKS.get(name, -4.0))
+    return field.loud(name, level(y, None, PEAKS.get(name, -4.0)))
 
 
 def names():
-    return list(UI) + ["act_" + k for k in ACTIONS] + list(STEPS)
+    return list(UI) + ["act_" + k for k in ACTIONS] + list(STEPS) + list(WORK)

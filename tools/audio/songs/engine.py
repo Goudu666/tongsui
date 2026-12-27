@@ -269,7 +269,17 @@ def fm(m, dur, vel=0.8, ratio=1.0, idx=1.6, idec=0.6, dec=2.2, r=0.25, tine=0.12
 # ------------------------------------------------------------ 音色库 ----
 
 def font(notes, n, bank, prog, ch_n=8, slide_t=0.05, vib=None, gain=1.0, sustain=None):
-    """用 MuseScore_General（MIT）弹一整轨，留着立体声。notes: (秒, 秒, midi, 力度0~1[, 从差几个半音滑进来])。"""
+    """弹一整轨，留着立体声。notes: (秒, 秒, midi, 力度0~1[, 从差几个半音滑进来])。
+    有真录音的乐器用 live.py 里的采样库弹，响度对齐到 MuseScore_General（MIT）那一版；没有的就用后者。"""
+    from . import live
+    y = live.play(notes, n, bank, prog, slide_t, vib) if sustain is None else None
+    if y is not None:
+        like = loud(_gm(notes, n, bank, prog, ch_n, slide_t, vib))
+        return y * db(like - loud(y)) * gain
+    return _gm(notes, n, bank, prog, ch_n, slide_t, vib) * gain
+
+
+def _gm(notes, n, bank, prog, ch_n=8, slide_t=0.05, vib=None):
     import fluidsynth as fsmod
     s = _font()
     fs = s.fs
@@ -326,7 +336,7 @@ def font(notes, n, bank, prog, ch_n=8, slide_t=0.05, vib=None, gain=1.0, sustain
         else:
             fs.pitch_bend(c, int(b / 12 * 8191))
     run(n)
-    return out[:n].astype(np.float64) * gain
+    return out[:n].astype(np.float64)
 
 
 DETUNED = {(0, 52), (0, 53), (0, 65), (0, 48), (20, 48), (0, 60)}   # 录得偏的几件，先量一下再弹
@@ -602,6 +612,7 @@ class Song:
         self.n = n_of(bars * beats * 60 / bpm + tail)
         self.stems = {k: np.zeros((self.n, 2)) for k in self.STEMS}
         self.tracks = {}
+        self.parts = {}                                      # 一件一件的，听音模型「抽掉谁更好」用
         self.kicks = []
 
     def t(self, beat):
@@ -678,6 +689,7 @@ class Song:
         y = x * g
         self.stems[stem] += y
         self.tracks[name] = (stem, lu, float(np.abs(y).max()))
+        self.parts[name] = y.astype(np.float32)
         return y
 
     def auto(self, x, pts):

@@ -23,6 +23,9 @@ const REPLAY_PROPS := ["music_pos", "music_serial"]
 const WORLD_READS := ["actors", "weather", "stage3d"]
 ## 从 main.world.stage3d（scripts/world3d/stage3d.gd）读的：3D 小人在哪张表里
 const STAGE3D_READS := ["figures"]
+## 一直做一件事（audio/work_sound.gd）另外从小人身上读的：演哪一出、演到第几秒、几分功夫、是不是在跑圈；从 pursuit3d.gd 读的：排好的花样、球的一脚一脚、歇了几秒
+const WORK_READS := ["live", "loop_t", "skill", "stage", "jogging"]
+const PURSUIT_READS := ["_plan", "_hits", "_breath"]
 ## 从 3D 小人（scripts/world3d/motion3d.gd）读的：一整步走到哪儿（0 左脚落地、0.5 右脚落地）、走没走、跑没跑
 const FIGURE_READS := ["phase", "walking", "_runs"]
 const CLOSE_STEP := 0.2  ## 站住以后，拖在后头那只脚并过去要这么久（motion3d.gd 的 _momentum）
@@ -55,6 +58,8 @@ var _paired := false  ## 这会儿两人正搭伴做同一件事（world_state �
 var _partner_live := true
 var _last_pos := {}
 var _feet := {}    ## 角色 -> {half, on, close}：这半步是哪只脚、上一帧在不在走、并脚还差几秒
+var _fresh := {}   ## 角色 -> 这件事刚开始，头一声还没响
+var _figs := {}    ## 这一帧的 3D 小人
 var _again := {}   ## 角色 -> 手上这件事隔几秒再响一声
 var _page_cool := 0.0
 var _life_stage := ""     ## 河畔里看到的人生阶段（LifeTime 的名字）。变了就是长大了
@@ -191,9 +196,11 @@ func _on_world_state(data: Dictionary) -> void:
 			var a: Variant = actors.get(r)
 			var act: Variant = a.get("act") if a is Dictionary else null
 			if act != null and _acts.get(r) != act and _acts.has(r):
-				audio.act(str(act), r == me, _near())
+				_fresh[r] = not _figs.is_empty()   # 等小人摆好架势，看手上的事是不是自己出声（work_sound.gd）
+				if not _fresh[r]:
+					audio.act(str(act), r == me, _near())
 			if act != _acts.get(r):
-				_again[r] = randf_range(audio.ACT_AGAIN.x, audio.ACT_AGAIN.y)
+				_again[r] = 0.15 if _fresh.get(r, false) else randf_range(audio.ACT_AGAIN.x, audio.ACT_AGAIN.y)
 			_acts[r] = act
 			# 一回一回当场做完的（did 的序号变了，不是对门补上的那一份）：也响一声那件事
 			var did: Variant = a.get("did") if a is Dictionary else null
@@ -287,6 +294,7 @@ func _process(delta: float) -> void:
 		if scene == "title":  # 标题页的天跟着标题曲亮（world3d/title3d.gd）
 			get_tree().call_group("hears_title", "hear", audio.music.title_time())
 		audio.idle()
+		audio.work.stop()
 		return
 	var me := _role()
 	var actors: Dictionary = world.get("actors") if world.get("actors") is Dictionary else {}
@@ -322,6 +330,9 @@ func _process(delta: float) -> void:
 
 	# 脚步：有 3D 小人就跟着他们的脚；没有就按走了多远数
 	var figures := _figures(world)
+	_figs = figures
+	var spots := {}
+	var near := {}
 	for r in actors:
 		var actor: Variant = actors[r]
 		var pos: Vector2 = actor.position
@@ -329,10 +340,13 @@ func _process(delta: float) -> void:
 		_last_pos[r] = pos
 		var gain := 1.0 if r == me else 1.0 - smoothstep(150.0, 900.0, pos.distance_to(a.position))
 		var fig: Variant = figures.get(r)
+		spots[str(r)] = pos
+		near[str(r)] = gain if actor.visible else 0.0
 		if fig is Object and is_instance_valid(fig):
 			_watch_feet(str(r), fig, pos, r == me, gain if actor.visible else 0.0, delta)
 		elif moved > 0.0 and moved < 80.0 and bool(actor.get("walking")) and actor.visible:
 			audio.step(str(r), pos, moved, r == me, gain)
+	audio.work.watch(figures, me, spots, near, delta)
 
 
 ## 3D 正在画的话，两个小人；不然是空的
@@ -372,8 +386,12 @@ func _watch_acts(delta: float) -> void:
 			continue
 		_again[r] = float(_again.get(r, audio.ACT_AGAIN.y)) - delta
 		if _again[r] <= 0.0:
+			var first: bool = _fresh.get(r, false)
+			_fresh[r] = false
 			_again[r] = randf_range(audio.ACT_AGAIN.x, audio.ACT_AGAIN.y)
-			audio.act(str(act), r == _role(), _near(), true)
+			if audio.work.owns(_figs.get(r)):
+				continue
+			audio.act(str(act), r == _role(), _near(), not first)
 
 
 ## 现在下的是什么：rain / snow / catkin / leaf / ""（屋里的图、读不到都是 ""）

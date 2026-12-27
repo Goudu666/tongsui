@@ -4,6 +4,7 @@
 每件返回一整轨立体声，还没定音量。"""
 from tongsui_audio import sampler
 
+from . import live
 from .engine import *
 from .real import archtop, flute, fingers, kit, loose, nylon, room, suitcase, upright  # noqa: F401
 
@@ -128,6 +129,10 @@ def ep(s, seq, key="ep", late=.004, bright=1.3, trem=.5):
 def bass(s, seq, key="bass", pop=.55, prog=33, drive=1.7, late=0.0, sub=.8):
     """指弹贝斯 + 勾弦 + 正弦底，再并一条削得很狠的中频：手机上没有低音，靠它听见贝斯在走。"""
     N = s.notes(seq, key, human=.002, late=late)
+    if live.ready():                                            # 真贝斯自己就有身子和手指的声音，压一道、提一点中频就够，别再垫正弦
+        y = norm(comp(norm(hp(font(N, s.n, 0, prog).mean(1), 36)), -22, 3.5, .012, .12))
+        y = norm(sat(y, 1.15).mean(1))
+        return st(peak(peak(y + .15 * norm(hp(lp(y, 3500), 300)), 80, .8, 1.5), 250, .9, -1.5))
     y = norm(font(N, s.n, 0, prog))
     short = [x for x in N if x[1] < .3]
     if pop and short:

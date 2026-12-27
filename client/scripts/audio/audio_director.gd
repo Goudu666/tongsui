@@ -19,6 +19,7 @@ extends Node
 const SongBook := preload("res://scripts/ui/song_book.gd")
 const MusicPlayer := preload("res://scripts/audio/music_player.gd")
 const Soundscape := preload("res://scripts/audio/soundscape.gd")
+const WorkSound := preload("res://scripts/audio/work_sound.gd")
 const Observer := preload("res://scripts/audio/main_observer.gd")
 ## 三条总线和每个音效的音量（BUS_DB / CUE_DB）：改音量只改那一个文件
 const Mix := preload("res://scripts/audio/mix_table.gd")
@@ -113,6 +114,7 @@ const VOLUME_BUSES := ["Music", "Ambience", "Sfx"]
 
 var music: MusicPlayer
 var scape: Soundscape
+var work: WorkSound       ## 一直做一件事的声音：弹琴、翻书、拍球
 var volume := {"Music": 1.0, "Ambience": 1.0, "Sfx": 1.0}
 
 var _pool: Array[AudioStreamPlayer] = []
@@ -146,6 +148,9 @@ func _ready() -> void:
 	scape = Soundscape.new()
 	add_child(music)
 	add_child(scape)
+	work = WorkSound.new()
+	work.audio = self
+	add_child(work)
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(MANIFEST)) if FileAccess.file_exists(MANIFEST) else null
 	music.manifest = parsed if parsed is Dictionary else {}
 	for i in 10:
@@ -323,8 +328,8 @@ func set_life(map: Dictionary, my_role: String, me_pos: Vector2, other_pos: Vari
 		var dx: float = other_pos.x - me_pos.x
 		_theirs_pan.pan = clampf(dx / Soundscape.PAN_WIDTH, -1.0, 1.0) * Soundscape.PAN_MAX
 		_theirs_cut.cutoff_hz = clampf(16000.0 * exp(-absf(dx) / 900.0), 900.0, 16000.0)
-	# 走到戏台、旱冰场跟前，那儿有现成的音乐：配乐让开
-	music.give_way(scape.music_near)
+	# 走到戏台、旱冰场跟前，那儿有现成的音乐：配乐让开。自己手上弹着琴也一样
+	music.give_way(maxf(scape.music_near, work.playing))
 
 
 ## 走到有自己的歌的地方：配乐换成它，现场本来的音乐让给它。两个地点之间的空当算还在原来那儿

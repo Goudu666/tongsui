@@ -322,6 +322,46 @@ class Grow extends Control:
 		Kit.text(self, Vector2(212.0, 110.0), perk, P.FS_LABEL, P.INK_MID, false, size.x - 236.0)
 
 
+## 做成过的一样：名字、是件什么、几岁做的，底下一条是两个人各添了多少。还没做过的只有个虚框
+class Done extends Control:
+	const H := 124.0
+	var title := ""
+	var what := ""
+	var share: Array = []
+	var colors: Array = [P.QING, P.MEI]
+
+	func _init(called: String, thing: String, halves: Array, ca: Color, cb: Color) -> void:
+		title = called
+		what = thing
+		share = halves
+		colors = [ca, cb]
+		custom_minimum_size = Vector2(0, H)
+		size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		accessibility_name = "%s，%s" % [title, what] if title != "" else "还没做过：" + what
+
+	func _draw() -> void:
+		var r := Rect2(Vector2(3, 4), size - Vector2(12, 14))
+		var x := r.position.x + 22.0
+		var room := r.size.x - 44.0
+		if title == "":
+			for a: Array in [[r.position, Vector2(r.end.x, r.position.y)], [Vector2(r.position.x, r.end.y), r.end], [r.position, Vector2(r.position.x, r.end.y)], [Vector2(r.end.x, r.position.y), r.end]]:
+				draw_dashed_line(a[0], a[1], P.INK_SOFT, 2.0, 12.0)
+			Kit.text(self, Vector2(x, r.position.y + 50.0), what, P.FS_LABEL, P.INK_MID, false, room)
+			Kit.text(self, Vector2(x, r.position.y + 86.0), "还没做过", P.FS_CAPTION, P.INK_SOFT, false, room)
+			return
+		Paper.sheet(get_canvas_item(), r, P.PAPER_HI, P.INK, P.SHADE, Vector2(5, 6), 3.0)
+		var fs := P.FS_BODY
+		while fs > P.FS_CAPTION and Ink.width(P.serif(), title, fs) > room:
+			fs -= 1
+		Kit.text(self, Vector2(x, r.position.y + 44.0), title, fs, P.INK, false, room, P.serif())
+		Kit.text(self, Vector2(x, r.position.y + 78.0), what, P.FS_CAPTION, P.INK_MID, false, room)
+		if share.size() == 2 and int(share[0]) + int(share[1]) > 0:
+			var k := float(share[0]) / (int(share[0]) + int(share[1]))
+			draw_rect(Rect2(x, r.end.y - 18.0, room * k, 8.0), colors[0])
+			draw_rect(Rect2(x + room * k, r.end.y - 18.0, room * (1.0 - k), 8.0), colors[1])
+
+
 ## 点的那样做成了送过来：左边一条票根是做的人的颜色，盖着「给你的」，右边头一行是点的什么
 class Gift extends Control:
 	const STUB := 168.0

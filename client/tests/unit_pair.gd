@@ -145,6 +145,22 @@ func _run() -> void:
 	check(all.any(func(b): return b is Pair.Plain and b.title == str(list[0].name) and b.pct == 40), "自己这边看得见做的是什么")
 	press(all, "凑过去瞄一眼阿蘅在忙什么")
 	check(sent({"part": "pair", "peek": true}) == 1, "瞄一眼")
+	# 做成过的翻得着：新的在前头，后头是还没做过的，翻得到末一页
+	var past: Array = X.joints.slice(0, 5).map(func(x): return {"id": x.id, "title": str(x.heads[0]) + str(x.tails[0]), "age": 20, "who": {"qing": 30, "mei": 10}})
+	q.on_sight({"done": past})
+	q._leaf = 0
+	all = await page("past", {"made": 5})
+	var kept: Array = all.filter(func(b): return b is Pair.Done)
+	check(kept.size() == Part.PAST and kept[0].title.contains(str(X.joints[4].heads[0])) and kept[4].title != "" and kept[5].title == "", "做成过的那一页：新的在前，没做过的接在后头")
+	var total: int = 5 + X.joints.slice(5).filter(func(x): return int(x.ages[1]) >= ui._age()).size()
+	var turns: int = ceili(total / float(Part.PAST))
+	for i in turns - 1:
+		press(all, "再翻一页（%d/%d）" % [i + 1, turns])
+		await process_frame
+		await process_frame
+		all = main.modal_body.find_children("*", "", true, false)
+	check(all.filter(func(b): return b is Pair.Done).size() == total - (turns - 1) * Part.PAST, "翻得到末一页")
+	q.on_sight({})
 	# 做成的夹在屋里的绳子上：每一件都有自己的样子，八处家都拉得起来
 	var Strung: GDScript = load("res://scripts/world3d/pair3d.gd")
 	for one in X.joints:

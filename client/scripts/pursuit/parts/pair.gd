@@ -10,6 +10,7 @@ const Bits := preload("res://scripts/pursuit/free_bits.gd")
 const Pair := preload("res://scripts/pursuit/pair_bits.gd")
 
 const NAMED_SECS := 7.0
+const PAST := 9                  ## 做成过的一页摆几样
 const TODAY_SECS := 3.6    ## 天黑四秒，天亮了再留一会儿
 const STEP_SECS := 14.0
 const HERE_SECS := 30.0    ## 隔多久跟服务器报一声「我在」：隔久了没报，回来的时候 TA 这阵子做了什么说一遍
@@ -21,6 +22,7 @@ const NEED := {"hungry": "肚子叫了", "tired": "直打哈欠", "low": "没精
 
 var mine: Dictionary = {}      ## 只发给我的：偷偷做的是哪样、收着的、起过名字的
 var _tab := "joint"
+var _leaf := 0                   ## 做成过的翻到第几页
 var _kind := ""
 var _seen := -1
 var _step := ""
@@ -318,16 +320,22 @@ func fill(box: VBoxContainer) -> void:
 		"joint": _fill_joint(box, c, ta)
 		"bet": _fill_bet(box, c, ta)
 		"serve": _fill_serve(box, c, ta, need)
+		"past": _fill_past(box)
 		_: _fill_gift(box, c, ta)
 	var foot := HBoxContainer.new()
 	foot.add_theme_constant_override("separation", 20)
 	box.add_child(foot)
 	var win := T.dict(now.get("win"))
 	var sv := T.dict(now.get("serve"))
-	var sum := "合着做成 %d 件。搭把手你 %d 回，%s %d 回。赌赢你 %d 回，%s %d 回" % [int(now.get("made", 0)), int(sv.get(_me(), 0)), ta, int(sv.get(ui._other(), 0)), int(win.get(_me(), 0)), ta, int(win.get(ui._other(), 0))]
+	var sum := "搭把手你 %d 回，%s %d 回。赌赢你 %d 回，%s %d 回" % [int(sv.get(_me(), 0)), ta, int(sv.get(ui._other(), 0)), int(win.get(_me(), 0)), ta, int(win.get(ui._other(), 0))]
 	var l := Kit.label(foot, sum, P.FS_CAPTION, P.INK_MID)
 	l.autowrap_mode = TextServer.AUTOWRAP_OFF
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	if int(now.get("made", 0)) > 0:
+		ui.m._quiet(foot, "翻做成的 %d 件" % int(now.made), func():
+			_tab = "past"
+			_leaf = 0
+			ui.refill())
 	var side: bool = _of("apart", _me()) == null
 	ui.m._quiet(foot, "✓ 挨着做" if side else "各做各的", func(): send({"side": not side}))
 	ui.m._quiet(foot, "接着手上的", ui.m._close_modal)
@@ -404,7 +412,7 @@ func _cards(box: VBoxContainer, n: int) -> GridContainer:
 	return g
 
 
-func _say(box: VBoxContainer, text: String) -> void:
+func _say(box: BoxContainer, text: String) -> void:
 	Kit.label(box, text, P.FS_LABEL, P.INK_MID)
 
 
@@ -421,6 +429,34 @@ func _waiting(box: VBoxContainer, ta: String) -> bool:
 		return false
 	_say(box, "跟%s说了，等一声回话" % ta if str(o.by) == _me() else "%s正问你一件事呢，合上这页看底下" % ta)
 	return true
+
+
+## 做成过的，新的在前头；后头接着还没做过的，一页九样
+func _fill_past(box: VBoxContainer) -> void:
+	var all: Array = []
+	var seen := {}
+	for one: Dictionary in T.list(mine.get("done")):
+		var j := _find(_x().get("joints"), str(one.get("id", "")))
+		seen[str(one.get("id", ""))] = true
+		var w := T.dict(one.get("who"))
+		var what := "%d 岁" % int(one.get("age", 0)) + (" · " + str(j.name) if not j.is_empty() else "")
+		all.push_front(["《%s》" % str(one.title), what, [int(w.get("qing", 0)), int(w.get("mei", 0))] if not w.is_empty() else []])
+	var had := all.size()
+	for j: Dictionary in T.list(_x().get("joints")):
+		if not seen.has(str(j.id)) and int(j.ages[1]) >= ui._age():  # 过了岁数的不摆：看着也做不成了
+			all.append(["", str(j.name), []])
+	var pages := maxi(1, ceili(all.size() / float(PAST)))
+	_leaf = clampi(_leaf, 0, pages - 1)
+	var row := HBoxContainer.new()
+	box.add_child(row)
+	_say(row, "两个人做成过 %d 件，还有 %d 样没做过" % [had, all.size() - had] if all.size() > had else "没有一样是没做过的了")
+	if pages > 1:
+		ui.m._quiet(row, "再翻一页（%d/%d）" % [_leaf + 1, pages], func():
+			_leaf = (_leaf + 1) % pages
+			ui.refill())
+	var g := _cards(box, 3)
+	for one: Array in all.slice(_leaf * PAST, (_leaf + 1) * PAST):
+		g.add_child(Pair.Done.new(one[0], one[1], one[2], P.role_color("qing"), P.role_color("mei")))
 
 
 func _fill_joint(box: VBoxContainer, c: Color, ta: String) -> void:

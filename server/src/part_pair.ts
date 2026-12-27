@@ -1035,6 +1035,7 @@ function pairWorth(s: LifeState, role: Role, def: PursuitDef, t: PursuitTurn): b
   var w = s.works && s.works.length ? s.works[s.works.length - 1] : null, since = PAIR_CHEER[1] - (pairOf(s).t["ch_" + role] || 0);
   var first = !!w && !!t.made && w.title === t.made.title && s.works!.filter(function (x) { return x.p === w!.p && x.m === w!.m && x.by === role; }).length === 1;
   if (t.lv === 1 && !t.made) return false; // 刚摸着门，还不到夸的时候
+  if (!t.lv && t.made && pairOf(s).said.indexOf("@" + t.made.title) >= 0) return false; // 同一个名字的（「换过来了」）夸过就不再夸
   return since >= (t.lv || first ? PAIR_CHEER[0] : PAIR_CHEER[1]);
 }
 
@@ -1051,6 +1052,7 @@ function pairRound(s: LifeState, c: Content, role: Role, def: PursuitDef, t: Pur
     lifeApplySelf(s.persons![you], { mood: 4 });
     if (!pairBring(s, c, role, def, t) && pairWorth(s, role, def, t)) {
       pairClock(P, "ch_" + role, PAIR_CHEER[1]);
+      if (t.made) P.said = P.said.concat(["@" + t.made.title]).slice(-PAIR_SAID);
       pairSay(s, "cheer", pairCheer(s, c, def, t), role);
       P.news[P.news.length - 1].by = you;
     }

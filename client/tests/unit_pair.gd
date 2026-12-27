@@ -196,6 +196,14 @@ func _run() -> void:
 					wide.append(str(h) + str(t))
 				c.free()
 	check(wide.is_empty(), "名字太长摆不下：%s" % str(wide))
+	# 天黑那几秒的小条：一夜一张；两个人之间什么也没有的那天不念叨
+	var today := func() -> int: return ui.get_children().filter(func(x): return x is Pair.Today and not x.is_queued_for_deletion()).size()
+	world({"today": [0.0, 0, 0, 0, 0, "", "搭伙 2 级"]})
+	check(today.call() == 0, "各忙各的那天没有小条")
+	world({})
+	world({"today": [12.5, 6, 0, 7, 1, "小梅端来一碗面，底下卧着个鸡蛋", "再添 4 笔，一首歌就做成了"]})
+	world({"today": [12.5, 6, 0, 7, 1, "小梅端来一碗面，底下卧着个鸡蛋", "再添 4 笔，一首歌就做成了"]})
+	check(today.call() == 1, "一夜一张")
 	main.hush_toast()
 	main.toast_label.text = ""
 	ui.on_entry({"kind": "pursuit", "text": "长卷里那一句", "quiet": true})

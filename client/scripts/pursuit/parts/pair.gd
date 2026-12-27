@@ -10,6 +10,7 @@ const Bits := preload("res://scripts/pursuit/free_bits.gd")
 const Pair := preload("res://scripts/pursuit/pair_bits.gd")
 
 const NAMED_SECS := 7.0
+const TODAY_SECS := 3.6    ## 天黑四秒，天亮了再留一会儿
 const STEP_SECS := 14.0
 const HERE_SECS := 30.0    ## 隔多久跟服务器报一声「我在」：隔久了没报，回来的时候 TA 这阵子做了什么说一遍
 const TURN_SECS := 9.0     ## 手上有合做的又打着赌：小签上两件轮着写
@@ -31,6 +32,7 @@ var _here := 0.0
 var _dim: Array = []       ## 正淡下去的那几块牌子
 var _dimmed := 0.0
 var _touching := false
+var _slept := false
 var board: Pair.Board
 
 
@@ -76,6 +78,9 @@ func on_state(was: Dictionary) -> void:
 		_seen = -1
 		_here = 0.0
 		return
+	if now.has("today") and not _slept:
+		_today(T.list(now.today))
+	_slept = now.has("today")
 	var news := T.list(now.get("news"))
 	var top := _seen
 	for one in news:
@@ -182,6 +187,24 @@ func _sign() -> void:
 	board.visible = face.size.x > 0.0
 	if board.visible:
 		board.put(s, P.role_color(who), face)
+
+
+## 天黑了：屏幕正中一张小条，天亮就收
+func _today(got: Array) -> void:
+	if got.size() < 7 or ui.m.modal.visible or float(got[0]) <= 0.0:  # 今天各忙各的，就不念叨了
+		return
+	var c := Pair.Today.new(int(ui.state.get("day", 1)), got, str(ui.m.names.get("qing", "青")), str(ui.m.names.get("mei", "梅")), P.role_color("qing"), P.role_color("mei"))
+	ui.add_child(c)
+	c.position = ((ui.size - c.size) / 2.0).round() + Vector2(0, 40)
+	c.modulate.a = 0.0
+	var tw := c.create_tween()
+	tw.tween_property(c, "modulate:a", 1.0, 0.25)
+	tw.parallel().tween_property(c, "position:y", c.position.y - 40.0, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_method(func(v: float): c.k = v; c.queue_redraw(), 0.0, 1.0, 0.6)
+	tw.tween_interval(TODAY_SECS)
+	tw.tween_property(c, "modulate:a", 0.0, 0.4)
+	tw.tween_callback(c.queue_free)
+	ui.m.juice.cue("page", -8.0)
 
 
 func _named(bit: PackedStringArray) -> Control:

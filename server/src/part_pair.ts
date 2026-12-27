@@ -75,6 +75,8 @@ interface PairState {
   kind?: { [R in Role]?: true };
   /** 搭伙攒了多少（两个人合着算） */
   xp?: number;
+  /** 今天从哪儿数起，和今天最要紧的一桩（天黑那几秒摆出来） */
+  day?: PairDay;
   /** 一个说了半句，另一个过两秒接上 */
   echo?: { by: Role; t: string; left: number };
   /** 近来叫过的好，先不重 */
@@ -82,6 +84,7 @@ interface PairState {
 }
 
 /** at 是那会儿的 up */
+interface PairDay { xp: number; add: PairTwo; serve: PairTwo; top: number; best: string }
 interface PairTally { add: number; made: number; lv: number; at: number }
 
 /** quiet 是只进长卷，不再弹一张小纸条：屏幕上已经另外演过了 */
@@ -94,6 +97,8 @@ var PAIR_NEEDS: PairNeed[] = ["wall", "hungry", "tired", "low"];
 var PAIR_AT = { hungry: 42, tired: 30, low: 30 };
 /** 电脑陪着的那个想几秒才答应 */
 var PAIR_THINK = 4;
+/** 天黑那张小条只写得下一桩：哪样要紧些 */
+var PAIR_BEST: { [k: string]: number } = { named: 7, kept: 6, win: 5, tie: 4, later: 3, serve: 2, step: 1 };
 /** 到 TA 跟前站多远 */
 var PAIR_NEAR = 84;
 /** 隔了几秒没露面，回来才讲一遍 TA 这阵子做了什么 */
@@ -158,10 +163,28 @@ function pairWords(s: LifeState, t: string, a: Role): string {
 function pairSay(s: LifeState, k: string, text: string, a: Role, to?: Role): void {
   var P = pairOf(s), one: PairState["news"][0] = { n: ++P.n, k: k, t: pairWords(s, text, a) };
   if (to) one.to = to;
+  var top = PAIR_BEST[k] || 0, d = P.day || (P.day = pairMark(P));
+  if (!to && top > d.top) { d.top = top; d.best = k === "named" ? "两个人做成了《" + one.t.split("|")[0] + "》" : one.t; }
   P.news = P.news.concat([one]).slice(-PAIR_NEWS);
 }
 
-/** 进长卷；下一跳交出去广播 */
+/** 今天从这儿数起 */
+function pairMark(P: PairState): PairDay {
+  var n = function (r: Role): number { return P.tally && P.tally[r] ? P.tally[r]!.add : 0; };
+  return { xp: P.xp || 0, add: { qing: n("qing"), mei: n("mei") }, serve: { qing: P.serve.qing, mei: P.serve.mei }, top: 0, best: "" };
+}
+
+/** 天黑那张小条：攒了多少，各添几笔、各帮几回，最要紧的一桩，明天头一样盼什么 */
+function pairToday(s: LifeState, c: Content): any[] {
+  var P = s.pair!, d = P.day || pairMark(P), n = pairMark(P), X = c.pursuits!.pair, lv = pairLv(s, c), up = X.bond.levels[lv], left = 0, next = "";
+  if (P.joint) for (var i = 0; i < P.joint.need.length; i++) left += Math.max(0, P.joint.need[i] - P.joint.parts[i]);
+  if (P.joint && left) next = "再添 " + left + " 笔，" + pairFind(X.joints, P.joint.id)!.name + "就做成了";
+  else if (up && up.need - n.xp <= 30) next = "再攒 " + Math.ceil(up.need - n.xp) + "，搭伙就到 " + (lv + 1) + " 级";
+  else if (P.bet && s.free) next = P.bet.until - s.free.day > 1 ? "赌的那件，还剩 " + (P.bet.until - s.free.day) + " 天" : "赌的那件，天亮就分输赢";
+  else if (up) next = "搭伙 " + (lv + 1) + " 级：" + up.perk;
+  return [Math.round((n.xp - d.xp) * 10) / 10, n.add.qing - d.add.qing, n.serve.qing - d.serve.qing, n.add.mei - d.add.mei, n.serve.mei - d.serve.mei, d.best, next];
+}
+
 /** 搭伙几级 */
 function pairLv(s: LifeState, c: Content): number {
   var x = s.pair && s.pair.xp || 0;
@@ -181,6 +204,7 @@ function pairGain(s: LifeState, c: Content, k: PairGain): void {
   pairLog(s, lifeEntry(s, "pursuit", "两个人搭伙到了 " + lv + " 级：" + l.name + "。" + l.perk + "。"));
 }
 
+/** 进长卷；下一跳交出去广播 */
 function pairLog(s: LifeState, e: LogEntry): void {
   var P = pairOf(s);
   e.quiet = true;
@@ -907,6 +931,7 @@ function pairRound(s: LifeState, c: Content, role: Role, def: PursuitDef, t: Pur
 function pairDawn(s: LifeState, c: Content): void {
   var P = s.pair;
   if (!P || !s.free || !pairBoth(s)) return;
+  P.day = pairMark(P);
   for (var i = 0; i < ROLES.length; i++) {
     var r = ROLES[i], x = P.secret[r], g = x && pairFind(c.pursuits!.pair.gifts, x.id), you = lifeOther(r);
     if (!x || !g || x.n < g.need || P.box[you]) continue;
@@ -1012,6 +1037,7 @@ function pairView(s: LifeState, c: Content): any {
   if (!P || !c.pursuits || !c.pursuits.pair) return {};
   var out: any = { news: P.news, serve: P.serve, win: P.win, made: P.done.length, last: P.done.length ? P.done[P.done.length - 1].title : "" };
   out.bond = [pairLv(s, c), P.xp || 0];
+  if (s.free && s.free.night > 0) out.today = pairToday(s, c);
   if (P.joint) out.joint = { id: P.joint.id, parts: P.joint.parts, need: P.joint.need, who: P.joint.who };
   else if (P.menu.length) out.menu = P.menu;
   if (P.bet) out.bet = { kind: P.bet.kind, stake: P.bet.stake, have: P.bet.have, left: Math.max(0, P.bet.until - (s.free ? s.free.day : 0)) };

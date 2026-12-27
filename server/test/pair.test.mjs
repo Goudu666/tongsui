@@ -315,6 +315,27 @@ const pick = (s, r, i) => assert.equal(G("freeAskPick")(s, C, r, i), null);
   assert.equal(g.pair.secret.qing.n, 2);
 }
 
+// ---------- 4a1c. 天黑那几秒：今天两个人一块儿过了什么 ----------
+{
+  const s = two();
+  G("pairOf")(s);
+  assert.equal(G("pairView")(s, C).today, undefined, "天没黑不发");
+  G("pairGain")(s, C, "serve");
+  s.pair.serve.mei++;
+  G("pairSay")(s, "serve", "{a}端来一碗面", "mei");
+  G("pairSay")(s, "step", "{a}添了一句", "qing");
+  s.free.night = 3;
+  const t = G("pairView")(s, C).today;
+  assert.equal(t.length, 7);
+  assert.ok(t[0] === X.bond.gain.serve && t[4] === 1 && t[2] === 0, "各帮几回数得对");
+  assert.ok(t[5].endsWith("端来一碗面"), "只写最要紧的一桩：" + t[5]);
+  assert.ok(t[6].length > 3, "明天有个盼头");
+  s.free.night = 0;
+  G("pairDawn")(s, C);
+  s.free.night = 3;
+  assert.ok(G("pairView")(s, C).today[0] === 0 && !G("pairView")(s, C).today[5], "天亮从头数");
+}
+
 // ---------- 4a2. 好些年前合着做的，又碰上了 ----------
 {
   const s = two(40, "guitar", "read");

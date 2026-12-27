@@ -432,6 +432,15 @@ func _together() -> void:
 	await _snap("together_grow")
 	ta_off = 84
 	await _wait(5.0)
+	var dark := _doing()
+	dark["night"] = true
+	pair_part = six.merged({"today": [31.5, 9, 1, 12, 2, "两个人做成了《没带伞的站台》", "再添 4 笔，一顿两个人掌勺的饭就做成了"]})
+	_world(dark, act, "corner_qing", "read")
+	await _wait(1.6)
+	await _snap("together_today")
+	pair_part = six
+	_world(_doing(), act, "corner_qing", "read")
+	await _wait(4.0)
 	for kin: String in ["collar", "arm", "hug"]:
 		var both := _doing()
 		for r in both.who:

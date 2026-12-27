@@ -6,6 +6,10 @@ extends RefCounted
 ##   Plain   一张只有字的纸
 ##   Board   赌输了挂在胸前的牌子
 ##   Named   名字揭开那一下：两个半截从两头滑过来，对上
+##   Mark    搭伙的记号：青、梅两个圆叠着，当中写几级
+##   Bond    那一页顶上：几级、下一级多出来什么
+##   Grow    搭伙升了一级
+##   Today   天黑那几秒：今天两个人一块儿过了什么
 
 const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
@@ -315,3 +319,52 @@ class Grow extends Control:
 		Kit.text(self, Vector2(212.0, 66.0), _title(), P.FS_TITLE, P.INK, false, -1.0, P.serif())
 		Kit.text(self, Vector2(232.0 + Ink.width(P.serif(), _title(), P.FS_TITLE), 62.0), rank, P.FS_BODY, P.OVERLAP, false, -1.0, P.display())
 		Kit.text(self, Vector2(212.0, 110.0), perk, P.FS_LABEL, P.INK_MID, false, size.x - 236.0)
+
+
+## 天黑那几秒的一张小条：今天两个人一块儿过了什么，明天头一样盼什么
+class Today extends Control:
+	var day := 1
+	var best := ""
+	var next := ""
+	var rows: Array = []       ## [[名字, 颜色, 添几笔, 帮几回], …]
+	var gain := 0.0
+	var k := 0.0               ## 0 到 1，攒的那几点数上来
+
+	## got 是服务器的 today：[攒了多少, 青添, 青帮, 梅添, 梅帮, 最要紧的一桩, 明天盼什么]
+	func _init(d: int, got: Array, qing: String, mei: String, ca: Color, cb: Color) -> void:
+		day = d
+		gain = float(got[0])
+		rows = [[qing, ca, int(got[1]), int(got[2])], [mei, cb, int(got[3]), int(got[4])]]
+		best = str(got[5])
+		next = str(got[6])
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var wide := maxf(Ink.width(P.display(), best, P.FS_BODY), Ink.width(P.font(), next, P.FS_LABEL))
+		size = Vector2(clampf(wide + 88.0, 680.0, 1000.0), 250.0 if best != "" else 196.0)
+		accessibility_name = "第 %d 天。%s。%s，%s。%s" % [day, best, said(rows[0]), said(rows[1]), next]
+
+	static func said(r: Array) -> String:
+		var bits: Array[String] = []
+		if int(r[2]) > 0:
+			bits.append("添了 %d 笔" % int(r[2]))
+		if int(r[3]) > 0:
+			bits.append("帮了 %d 回" % int(r[3]))
+		return "%s %s" % [r[0], "，".join(bits) if not bits.is_empty() else "忙自己的"]
+
+	func _draw() -> void:
+		Paper.sheet(get_canvas_item(), Rect2(Vector2.ZERO, size), P.PAPER_HI, P.INK, P.OVERLAP, Vector2(7, 9), 4.0)
+		Kit.text(self, Vector2(36, 50), "第 %d 天" % day, P.FS_LABEL, P.INK_MID, false, -1.0, P.display())
+		if gain > 0.0:
+			var t := "搭伙 +%d" % roundi(gain * k)
+			Kit.text(self, Vector2(size.x - 36.0 - Ink.width(P.display(), t, P.FS_LABEL), 50), t, P.FS_LABEL, P.OVERLAP, false, -1.0, P.display())
+		var y := 104.0
+		if best != "":
+			Kit.text(self, Vector2(36, y), best, P.FS_BODY, P.INK, false, size.x - 72.0, P.display())
+			y += 54.0
+		var half := (size.x - 72.0) / 2.0
+		for i in 2:
+			var x := 36.0 + half * i
+			draw_circle(Vector2(x + 9.0, y - 9.0), 9.0, rows[i][1])
+			Kit.text(self, Vector2(x + 28.0, y), said(rows[i]), P.FS_CAPTION, P.INK, false, half - 36.0)
+		y += 24.0
+		draw_line(Vector2(36, y), Vector2(size.x - 36.0, y), P.PAPER_DARK, 3.0)
+		Kit.text(self, Vector2(36, y + 42.0), next, P.FS_LABEL, P.INK_MID, false, size.x - 72.0)

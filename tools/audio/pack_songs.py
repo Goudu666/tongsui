@@ -36,7 +36,7 @@ SHORT_DB = -1.0                        # 短的交来约 −17，一起压 1 dB 
 RICH_DB = -2.0                         # rich 交来 −16
 PEAK = -1.5                            # 真峰值不过这个数
 PARTS = ("child", "teen", "young", "middle", "old", "close")
-BUDGET_MB = 53.0
+BUDGET_MB = 57.0
 
 
 def find(folder: Path, name: str) -> Path | None:

@@ -17,7 +17,7 @@ const AGES := {"childhood": "child", "teen": "teen", "young": "young", "middle":
 const PLACES := {
 	"seaside": "seaside_day", "park": "seaside_day", "greatwall": "seaside_day", "blossom": "seaside_day", "campus": "campus", "arcade": "neon", "store": "lobby", "hotel": "lobby",
 	"station": "platform", "villa": "courtyard", "nook": "courtyard", "rental": "tenement", "yard": "tenement",
-	"market": "market", "fair": "market", "lantern": "lantern", "snowtown": "lantern", "village": "village", "zoo": "village", "steppe": "village", "lijiang": "lantern", "dunes": "lantern",
+	"market": "market", "fair": "market", "lantern": "lantern", "snowtown": "lantern", "village": "village", "zoo": "village", "steppe": "steppe", "lijiang": "lijiang", "dunes": "dunes",
 }
 ## 一张图里只有一段有自己的歌（歌单里写 zones 的）：走到那一段才换
 const ZONES := {"rink": "neon", "market": "market"}
@@ -109,6 +109,23 @@ const TONES := {
 		"day": ["#fff0b8", "#76764c", "#2c84c8", "#84c0e0", "#f8ecc0", "#fffcec", "#b4b8a8"],
 		"dusk": ["#ffb850", "#6c5444", "#46589c", "#d08474", "#ffc460", "#ffd890", "#886470"], "night": ["#546898", "#1c2a3c"],
 		"leaf": ["#3c6430", "#c8b83c"], "water": "#3c8480", "vivid": 1.08, "ratio": 0.98},
+	# 《跑马》：草绿得发亮，天又高又蓝，影子是草底下的青
+	"steppe": {
+		"day": ["#fff6c4", "#5c7c58", "#1c7cd0", "#7cc4ec", "#f0f2cc", "#ffffff", "#a4bcc4"],
+		"dusk": ["#ffb44c", "#6c5048", "#3c549c", "#d08070", "#ffc05c", "#ffd88c", "#846070"], "night": ["#5068a4", "#18283c"],
+		"leaf": ["#2c6c34", "#b4cc40"], "water": "#2c88a0", "vivid": 1.10, "ratio": 1.0},
+	# 《竹筏》：水墨里化开的青，雾是白的，傍晚一江的铜色
+	"lijiang": {
+		"day": ["#f2f8ec", "#4c7c80", "#3c84a8", "#98c8cc", "#e4f0e6", "#ffffff", "#9cbcbc"],
+		"dusk": ["#ffb06c", "#3c4c80", "#243470", "#6c5c9c", "#f4987c", "#e8b0a0", "#4c5088"],
+		"night": ["#5078a8", "#10244c", "#080e30", "#142860", "#305080", "#38548c", "#101c44"],
+		"leaf": ["#1c5444", "#84b060"], "water": "#1c5c6c", "vivid": 1.02, "ratio": 1.0, "lone": 0.5},
+	# 《沙山》：沙子是金的，背阴那面是紫的，当中一湾青
+	"dunes": {
+		"day": ["#ffecb4", "#74609c", "#1c6cc0", "#7cb4e4", "#fae8c4", "#fffaf0", "#b8a8c4"],
+		"dusk": ["#ffa45c", "#4c4090", "#282c74", "#8c5098", "#ff947c", "#ecac9c", "#5c4488"],
+		"night": ["#5c6cb0", "#181c50", "#080c30", "#1c1c60", "#44448c", "#40488c", "#141644"],
+		"leaf": ["#4c5c44", "#d0b050"], "water": "#1c7890", "vivid": 1.10, "ratio": 1.1, "lone": 0.5},
 }
 
 

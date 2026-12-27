@@ -1,7 +1,7 @@
 extends SceneTree
 ## 爱好的界面快照（docs/PURSUITS.md）：入口、挑的那页、做着的样子、过一轮飘的字、升级、做成东西、TA 想走。
 ##   xvfb-run -a -s "-screen 0 2600x1300x24" godot --path client --rendering-driver opengl3 --resolution 1920x1080 --fixed-fps 60 \
-##     --script res://../tools/shots/free.gd -- --out=<目录> [--flat] [--notch=96] [--only=entry,pick,doing,round,level,made,paint,ask,wall,ring,knock,pingpong,badminton,sing,huqin,idle]
+##     --script res://../tools/shots/free.gd -- --out=<目录> [--flat] [--notch=96] [--only=entry,pick,doing,round,level,made,paint,ask,wall,ring,knock,pingpong,badminton,sing,huqin,idle,cook,grow,chess,photo]
 ## 数据是假的，形状和服务器发来的一样；爱好和做法是真内容。
 
 var out_dir := "user://shots"
@@ -230,6 +230,35 @@ func _run() -> void:
 			_world(on, d[3], d[4], "listen")
 			await _wait(0.5)
 		await _snap(d[0])
+	# 过日子那四样：手上在做的、旁边等着日子的，照片那样连成品一起
+	for d: Array in [
+		["cook", "ck_fry", "cook", "table_qing", {"xp": 14.0, "s": {"charm": 0.04}, "money": 0, "say": "锅气上来了"}, ["酸辣土豆丝", 60, 5], ["十年的那坛酒", 7]],
+		["grow", "gr_water", "flowers", "corner_qing", {"xp": 14.0, "s": {}, "money": 0, "say": "昨天还没有这片叶子"}, ["垂到地上的吊兰", 40, 5], ["头一朵茉莉", 1]],
+		["chess", "ch_table", "chess", "chess_table", {"xp": 14.0, "s": {"mind": 0.05}, "money": 0, "made": {"title": "2 比 1 赢楼下葛大爷", "text": "葛大爷把让你的那个车捡起来，擦了擦，放回棋盘上了。", "q": 60, "with": false, "won": true}}, null, []],
+		["photo", "ph_place", "photo_take", "river_rail", {"xp": 14.0, "s": {}, "money": 0, "made": {"title": "隔了五年的那张", "text": "栏杆换了漆。那棵柳树还是歪的。", "q": 84, "with": false,
+			"work": {"id": 14, "p": "photo", "m": "placefive", "by": "qing", "with": false, "age": 30, "turn": 60, "title": "隔了五年的那张", "q": 84, "tag": "photo", "at": ""}}}, null, ["隔了十年的那张", 5]]]:
+		if not _wants(d[0]):
+			continue
+		pursuit[d[0]] = [6, 40, 0]
+		var on := _doing(null, 8)
+		on.who.qing.merge({"id": d[0], "way": d[1], "make": d[5]}, true)
+		if not d[6].is_empty():
+			on.who.qing["wait"] = d[6]
+		ta_off = -170
+		for i in 3:
+			_world(on, d[2], d[3])
+			await _wait(0.6)
+		on.who.qing.k = 9
+		if d[4].get("made", {}).has("work"):
+			d[4].made.work.at = "%s|%d|autumn|1010|1" % [main.world.scene.id, _spot(d[3])[0]]
+		on.who.qing.last = d[4]
+		_world(on, d[2], d[3])
+		await _wait(1.0)
+		for i in 12:
+			await process_frame
+		await _wait(1.6)
+		await _snap(d[0])
+		await _wait(6.0)
 	if _wants("idle"):
 		var g := _doing(null, 7)
 		g.who.erase("qing")

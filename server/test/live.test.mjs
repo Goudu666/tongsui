@@ -68,6 +68,10 @@ const pass = (s, days, each) => { for (let m = 0; m < days * 930 && s.free; m +=
   const met = Object.keys(p.sport.foes);
   assert.ok(met.length >= 3 && met.every((f) => f.startsWith("cs_")), `碰上的都是下棋的：${met}`);
   assert.ok(!hurt && !p.flags.some((f) => /^(sp_|inj_)/.test(f)), "坐着下棋伤不着，也不算会打球");
+  for (const w of hobby("chess").ways) {
+    const m = C.sport.matches[w.id];
+    if (m) for (let a = Math.max(6, w.requires.minAge ?? 0); a <= 95; a++) assert.ok(m.foes.some((f) => { const x = C.sport.foes.find((k) => k.id === f); return a >= x.when[0] && a <= x.when[1]; }), `${w.name} ${a} 岁碰得上人`);
+  }
   // 差得多的赢不了几盘，差得不多有来有回
   const won = (mine) => { let n = 0; for (let i = 0; i < 400; i++) if (G("sportPlay")(s, "chess", { dist: 0, cup: null }, mine, { steady: false }, 60).won) n++; return n / 400; };
   assert.ok(won(30) < 0.2 && won(60) > 0.4 && won(60) < 0.6 && won(90) > 0.8, "棋力差多少，赢面差多少");

@@ -48,6 +48,7 @@ var known := false                 ## 服务器认得 51
 var entry: Bits.Key
 var strip: Bits.Strip
 var making: Bits.Making
+var later: Bits.Making             ## 等着日子的那样：「明年：头一朵茉莉」
 var stop_key: Bits.Key
 var swap_key: Bits.Key
 var go_key: Bits.Key
@@ -93,6 +94,8 @@ func _init(main: Node) -> void:
 	add_child(strip)
 	making = Bits.Making.new()
 	add_child(making)
+	later = Bits.Making.new()
+	add_child(later)
 	entry = Bits.Key.new("paper", open)
 	add_child(entry)
 	stop_key = Bits.Key.new("paper", _on_stop)
@@ -110,7 +113,7 @@ func _init(main: Node) -> void:
 	for i in NOTES:
 		notes.append(Bits.Making.new())
 		add_child(notes[i])
-	for c in [strip, making, entry, stop_key, swap_key, go_key, speeds, ask_box] + notes:
+	for c in [strip, making, later, entry, stop_key, swap_key, go_key, speeds, ask_box] + notes:
 		c.visible = false
 	for k in PARTS:
 		var p: RefCounted = load("res://scripts/pursuit/parts/%s.gd" % k).new()
@@ -143,7 +146,7 @@ func reset() -> void:
 	if is_instance_valid(_shown):
 		_shown.queue_free()
 	_shown = null
-	for c in [strip, making, entry, stop_key, swap_key, go_key, speeds, ask_box] + notes:
+	for c in [strip, making, later, entry, stop_key, swap_key, go_key, speeds, ask_box] + notes:
 		c.visible = false
 
 
@@ -555,7 +558,7 @@ func _process(delta: float) -> void:
 	if live:
 		_lay(delta)
 	else:
-		for c in [making] + notes:
+		for c in [making, later] + notes:
 			c.visible = false
 	_drop_next()
 	queue_redraw()
@@ -634,6 +637,20 @@ func _lay(delta: float) -> void:
 		making.size = Vector2(making.want_w(r.end.x - at.x), Bits.Making.H)
 		making.queue_redraw()
 		at.x = making.position.x + making.size.x + 12.0
+	# 种下去、泡上、封着的那样：往前过几年才等得到
+	var due := T.waiting(T.list(me.get("wait")))
+	later.visible = false
+	if due != "":
+		later.color = _color()
+		later.title = due
+		later.pct = -1
+		var wide := later.want_w(INF)
+		if wide <= r.end.x - at.x:
+			later.visible = true
+			later.position = at
+			later.size = Vector2(wide, Bits.Making.H)
+			later.queue_redraw()
+			at.x += wide + 12.0
 	var i := 0
 	for n in notes:
 		n.visible = false

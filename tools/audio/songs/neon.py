@@ -33,14 +33,14 @@ def build():
         if b % 8 == 1 and b in cho:
             tm += [(o + 3 + i * .25, .9, 50 - i * 3) for i in range(4)]
     s.kicks = [x for x, _ in k]
-    s.put("drums", "kick", s.hits(k, kick(50, 200, .03, .2, .4, 2.2), "k", human=0), -19)
+    s.put("drums", "kick", s.hits(k, kick(50, 200, .03, .2, .4, 2.2), "k", human=0), -16)
     ss = s.hits(sn, mix((snare(185, .16), 1), (fit(clap(.15), snare(185, .16)), .7)), "s", human=0)
     room = verb(ss, 2.2, 1, 9000, .004, only=True)                        # 门混响：大厅的尾巴，到点一刀切
     g = np.zeros(s.n)
     for bt, _ in sn:
         i = int(s.t(bt) * SR)
         g[i:i + n_of(.26)] = 1
-    s.put("drums", "snare", mix((ss, 1), (room * uniform_filter1d(g, n_of(.01))[:, None], .75)), -19.5)
+    s.put("drums", "snare", mix((ss, 1), (room * uniform_filter1d(g, n_of(.01))[:, None], .75)), -22.5)
     s.put("drums", "hat", lp(s.hits(hh, lambda v, i: hat(.02, 7800, i % 3), "h", p=.1, human=0), 12000), -33)
     tms = s.buf()
     for bt, v, m in tm:
@@ -67,8 +67,8 @@ def build():
     m = L([(12, 3.5, 7, 0), (16, 1.5, 6, 0), (17.5, 1.5, 7, 0), (19, 1, 2, 1), (20, 2.5, 3, 1)], B(V1), vel=.65) + L(CM, B(CH1)) + L(CM, B(CH1 + 8)) + L([(0, .5, 3, 0), (.5, .5, 5, 0), (1, 5, 6, 0)], B(OUT), vel=.6)
     ld = lambda seq, key, sd: verb(pingpong(comp(peak(hp(mono_line(s.notes(seq, key), s.n, .06, 5, 16, .7, 0, 1500, 3200, .4, .8, .008, .15, (5.4, 18, .3), s=.9, seed=sd), 230), 2800, .8, 2), -20, 3, .006, .1), s.t(.75), .42, .28), 2.4, .3)
     gq = verb(pingpong(comp(peak(hp(chorus(font(s.notes(q, "q", leg=.98), s.n, 0, 27)), 200), 2800, .8, 2), -20, 3, .006, .1), s.t(.75), .4, .24), 2.2, .26)
-    s.put("qing", "q", norm(gq) + .35 * norm(ld(q, "q", 81)), -19)
-    s.put("mei", "m", .7 * norm(ld(m, "m", 82)) + .7 * norm(m_young(s, m)), -19)
+    s.put("qing", "q", norm(gq) + .35 * norm(ld(q, "q", 81)), -22)
+    s.put("mei", "m", .7 * norm(ld(m, "m", 82)) + .7 * norm(m_young(s, m)), -22)
     layers.arp(s, ch, (0, 9), -30)                            # 远处一层钟琴，合成器的骨架上多一点亮
     s.warm(2.5, -.5, 0, -3)
     s.arc([(0, -2.5), (V1, -2), (CH1, 0), (OUT, -1.5)])

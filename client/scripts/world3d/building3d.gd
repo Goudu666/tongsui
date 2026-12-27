@@ -25,6 +25,7 @@ const ACC := {"qing": Color("#3f7d68"), "mei": Color("#b54a3e")}
 const HOLE := Rect2(14.95, -2.6, 2.05, 1.5)   ## 楼梯口（x, z 的范围）：x 14.95~17.0，z -2.6~-1.1
 const HATCH := Rect2(16.95, -2.6, 0.9, 0.75)  ## 屋顶板上的检修口（铁梯子上去）
 
+var _couplet := {}       ## 门上那副春联的三张字：谁家 → [上联, 下联, 横批]
 var _items: Dictionary = {}     ## "role/键@样子" -> Node3D
 var _shown: Dictionary = {}     ## role -> 现在摆着的键单（含样子）
 var _grow: Array = []           ## [节点, 已经长了几秒, x 方向（梅家 -1）]
@@ -870,8 +871,8 @@ func _hall_doors() -> void:
 		bx("furn_light", dx - 0.46, dx - 0.4, 0.0, 2.18, ZB - 0.05, ZB + 0.04)
 		bx("furn_light", dx + 0.4, dx + 0.46, 0.0, 2.18, ZB - 0.05, ZB + 0.04)
 		# 春联（贴在墙裙外头）、横批、门牌
-		bx("paper", dx - 0.62, dx - 0.5, 0.55, 2.0, ZB + 0.012, ZB + 0.018, Color("#c8352c"))
-		bx("paper", dx + 0.5, dx + 0.62, 0.55, 2.0, ZB + 0.012, ZB + 0.018, Color("#c8352c"))
+		bx("paper", dx - 0.64, dx - 0.48, 0.55, 2.0, ZB + 0.012, ZB + 0.018, Color("#c8352c"))
+		bx("paper", dx + 0.48, dx + 0.64, 0.55, 2.0, ZB + 0.012, ZB + 0.018, Color("#c8352c"))
 		bx("paper", dx - 0.4, dx + 0.4, 2.22, 2.36, ZB, ZB + 0.006, Color("#c8352c"))
 		bx("metal_white", dx - 0.14, dx + 0.14, 2.42, 2.56, ZB, ZB + 0.012)
 		# 门口的脚垫，各家拿剩布条编的，跟自家床单一个色
@@ -888,8 +889,10 @@ func _hall_doors() -> void:
 			var l := _label(_vert(str(lines[k])), Vector3(cx, 1.28, ZB + 0.02), 0.0026, Color("#1d1a18"))
 			l.line_spacing = 0.0
 			l.reparent(keep, false)
+			_couplet[role] = _couplet.get(role, []) + [l]
 		var hp := _label("吉祥如意" if role == "qing" else "四季平安", Vector3(dx, 2.29, ZB + 0.008), 0.0025, Color("#1d1a18"))
 		hp.reparent(keep, false)
+		_couplet[role].append(hp)
 		# 木门：刷漆、上下两块门芯板、把手；门上倒贴一个福
 		var old := Node3D.new()
 		add_child(old)
@@ -1060,6 +1063,22 @@ func _hall_era() -> void:
 			n.add_child(nn)
 			_commit(nn)
 		_era_nodes.append([n, e, e])
+
+
+## 门上换成自己写的那一副：上联、下联、横批，字用毛笔字。写过春联的人，年年上楼看见的是自己的字
+func paste(role: String, bits: PackedStringArray, brush: Array) -> void:
+	var on: Array = _couplet.get(role, [])
+	if on.size() < 3 or bits.size() < 3:
+		return
+	for i in 3:
+		var l: Label3D = on[i]
+		l.font = brush[i]
+		l.text = _vert(bits[i]) if i < 2 else bits[i]
+		# 红纸竖条宽 0.16 高 1.45，横批高 0.14：字得留在纸里头，七个字也要写得下
+		var tall := 0.176 if i < 2 else 0.146
+		l.pixel_size = tall / l.font_size
+		if i < 2:
+			l.line_spacing = minf(0.195, 1.38 / maxi(bits[i].length(), 1)) / l.pixel_size - brush[i].get_height(l.font_size)
 
 
 ## 竖排的字（春联）：一个字一行

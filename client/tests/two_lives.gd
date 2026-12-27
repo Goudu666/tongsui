@@ -597,7 +597,7 @@ func _do_hobby() -> bool:
 	var page: bool = m.modal.visible and m.modal_body.has_node(h.BOX)
 	if h.on() and not page:
 		_hobby_log(h)
-	if h.on() and not m.modal.visible and h.ask_box.visible and _now() - float(_hobby.get("ask", 0.0)) > 3.0:
+	if h.on() and not m.modal.visible and h.ask_box.visible and h.ask_box.modulate.a > 0.5 and _now() - float(_hobby.get("ask", 0.0)) > 3.0:
 		_hobby["ask"] = _now()
 		var keys := _buttons(h.ask_box)
 		if not keys.is_empty():
@@ -685,12 +685,12 @@ func _do_pair(h: Control) -> bool:
 			_pair["seen"] = int(one.n)
 			_say("pair", {"k": one.k, "text": one.t, "to": one.get("to", "")})
 			_log("[%s] %s" % [one.k, one.t])
-			if str(one.k) in ["joint", "named", "win", "owe", "serve", "left"]:
+			if str(one.k) in ["joint", "named", "win", "owe", "serve", "left", "want", "give"]:
 				_later_shot("pair_" + str(one.k))
 	if m.modal.visible and h._page == "pair" and m.modal_body.has_node(h.BOX):
 		if _now() - float(_pair.at) > 2.0 + think:
 			_pair.at = _now()
-			var can: Array = m.modal_body.find_children("*", "BaseButton", true, false).filter(func(b): return b is PairBits.Card or (b is Button and not b.text in ["先搁下这件", "不做这样了", "接着手上的", "✓ 挨着做", "各做各的"])).filter(func(b): return str(_hobby.get("id", "")) == "" or not str(b.get("title")).begins_with("去添"))  # 点了名要看哪样，就别换走
+			var can: Array = m.modal_body.find_children("*", "BaseButton", true, false).filter(func(b): return b is PairBits.Card or (b is Button and not b.text in ["先搁下这件", "不做这样了", "接着手上的", "✓ 挨着做", "各做各的"] and not b.text.contains("翻") and not b.text.begins_with("做成的"))).filter(func(b): return str(_hobby.get("id", "")) == "" or not str(b.get("title")).begins_with("去添"))  # 点了名要看哪样，就别换走
 			_shot("page_" + str(q._tab))
 			if can.is_empty():
 				m._close_modal()

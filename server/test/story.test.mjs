@@ -560,7 +560,9 @@ for (let seed = 1; seed <= LIVES; seed++) {
   }
   const theatre = new Set(["l_puppet_paid", "l_puppet_teacher", "l_puppet_late"]);
   // 练出来的小结（l_sp_* 这些）：要的标记得练到那个级、赢过那一场，抽样的人不练。先把练出来的给上，剩下的一步一步真走，走到那张小结为止
-  const drilled = C.endings.lives.filter((e) => (e.requires.flags ?? []).some((f) => TRAINED.test(f) || f.startsWith("rx_sp_")));
+  // 要跟一个对手真打过、隔几十年又碰上才有的（requires.who），光给标记走不到，由 sport_back.test 真练一辈子钉着
+  const byWho = (f) => { const from = practised.from.get(f) ?? []; return from.length > 0 && from.every(({ e }) => e.requires.who); };
+  const drilled = C.endings.lives.filter((e) => (e.requires.flags ?? []).some((f) => TRAINED.test(f) || f.startsWith("rx_sp_")) && !(e.requires.flags ?? []).some(byWho));
   const landed = [];
   for (const e of drilled) for (let seed = 1; seed <= TRIES; seed++) {
     const run = story(seed, toward(e.id, e.requires), seed % 4, NEAR[seed % NEAR.length], legacy, 0, seed % 2 === 1);

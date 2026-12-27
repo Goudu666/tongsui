@@ -75,6 +75,7 @@ func _run() -> void:
 	await process_frame
 	check(not ui.showing(), "开着别的卡先等着")
 	main._close_modal()
+	main.fx._busy_card = false  # 进门那张章首卡算揭开了
 	await process_frame
 	check(ui.showing() and sent({"look": true}) == 1, "合上就递过来，TA 知道我在看")
 	var opts: Array = ui.sheet.find_children("*", "Button", true, false).filter(func(b): return b.has_meta("oid"))
@@ -91,6 +92,12 @@ func _run() -> void:
 	check(sent({"say": ids[0]}) == 0, "话抢出去了，改不了")
 	world(theirs)
 	check(ui.showing(), "事还没结，留着")
+	# 年代大事这会儿到了：等 TA 这件完了再弹，整屏一张盖上来就看不见 TA 在挑哪个了
+	main._met = true
+	main._pump_era(1.0)
+	main._pump_era(1.0)
+	check(not main.fx.is_busy() and main._met, "正插着手，年代卡先等着")
+	main._met = false
 	world(null)
 	await process_frame
 	check(not ui.showing(), "结了就收走")
@@ -101,6 +108,17 @@ func _run() -> void:
 	e.aside = {"by": "qing", "kind": "say", "id": ids[0], "heed": true, "line": ""}
 	ui.on_entry(e)
 	check(main.toast_label.text == "阿蘅听了你的。", main.toast_label.text)
+
+	# 反过来：整屏的墨卡正摆着，TA 那张等它揭开了再递
+	main.fx._busy_card = true
+	main.cards.on_event_started({"event": theirs})
+	await process_frame
+	check(not ui.showing(), "墨卡底下不递")
+	main.fx._busy_card = false
+	await process_frame
+	check(ui.showing(), "墨卡揭开就递过来")
+	world(null)
+	await process_frame
 
 	# 收起来：告诉 TA 不看了，这件事不再递
 	main.cards.on_event_started({"event": theirs})

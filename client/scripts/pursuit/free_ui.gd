@@ -999,7 +999,7 @@ func _show_made(d: Dictionary) -> void:
 	var h := T.hobby(m.content, str(d.id))
 	var pic: Control = null
 	var wide := Bits.Made.W
-	if (str(h.get("line", "")) == "paint" or str(d.id) == "photo") and d.made.get("work") is Dictionary and ResourceLoader.exists(PAINT_ART):
+	if (str(h.get("line", "")) == "paint" or str(d.id) in ["photo", "ink"]) and d.made.get("work") is Dictionary and ResourceLoader.exists(PAINT_ART):
 		var art: GDScript = load(PAINT_ART)
 		var works: Variant = m.life.get("works")
 		var old: Dictionary = art.before(works if works is Array else [], d.made.work)
@@ -1020,8 +1020,12 @@ func _show_made(d: Dictionary) -> void:
 	if pic != null:
 		b.add_child(pic)
 	var at := Vector2(SIDE + Kit.safe_sides(self).x, clampf(left_low() + 26.0, 0.0, size.y - BOTTOM - KEY.y - b.size.y - 24.0))
-	b.position = at + Vector2(-wide - 60.0, 0)
-	b.rotation = -0.02
+	var from := -wide - 60.0
+	if (m.world.get_canvas_transform() * m.world.me().position).x < at.x + b.size.x + 60.0:  # 人正站在左边（一张图的头上）：卡贴到右边去，别把他盖住
+		at = Vector2(size.x - Kit.safe_sides(self).y - SIDE - b.size.x, minf(m.hud.them_rect().end.y + 96.0, speeds.position.y - b.size.y - 24.0))
+		from = wide + 60.0
+	b.position = at + Vector2(from, 0)
+	b.rotation = -0.02 if from < 0.0 else 0.02
 	var tw := b.create_tween()
 	tw.tween_property(b, "position", at, 0.42).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	m.juice.cue("coin" if d.made.get("won") == true else "made_song" if str(h.get("line", "")) == "music" else "seal", -6.0)      # 写成一首歌，收尾那几个音响一下

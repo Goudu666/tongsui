@@ -32,6 +32,8 @@ function echoSay(s: LifeState, c: Content, role: Role, def: PursuitDef, e: Pursu
     if (/\{(ta|way|hobby|lv)\}/.test(x.text) && (!tw || (x.text.indexOf("{lv}") >= 0 && !pursuitLv(s.persons![you], td!.id)))) return false;
     return x.text.indexOf("{hours}") < 0 || e.n >= 50;
   });
+  var open = can.filter(function (x) { return x.text.indexOf("{") >= 0; });
+  if (e.n >= ECHO_LONG && open.length && freeRand(s) < 0.7) can = open; // 练久了，没有空的那些也听熟了
   for (var i = 0; i < 3 && can.length; i++) {
     var x = can[Math.floor(freeRand(s) * can.length)], w = works[Math.floor(freeRand(s) * works.length)];
     var say = x.text.replace("{work}", w ? "「" + w.title.replace(/[《》「」]/g, "") + "」" : "").replace("{hours}", String(Math.floor(e.n / 10) * 10))

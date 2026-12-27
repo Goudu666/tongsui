@@ -9,6 +9,18 @@ class FakeNet extends "res://scripts/net/lifeline_client.gd":
 		sent.append([op, body])
 
 
+## 楼道：只记门上贴了什么
+class FakeHall extends Node3D:
+	var door := {}
+	func paste(role: String, bits: PackedStringArray, _brush: Array) -> void:
+		door[role] = bits
+
+
+class FakeMain extends Node:
+	var content := {}
+	var life := {}
+
+
 const Nest := preload("res://scripts/world3d/nest3d.gd")
 const Page := preload("res://scripts/pursuit/parts/home.gd")
 const P := preload("res://scripts/ui/palette.gd")
@@ -133,6 +145,18 @@ func _run() -> void:
 		main._close_modal()
 	part._hers = false
 	part._shop = ""
+	# 头一回翻到「家」：只有谁的屋里和挑好的那几样，添过一样才分门别类
+	var First: GDScript = load("res://scripts/pursuit/free_first.gd")
+	First.seen_all = false
+	main.hobby.first.n = 15
+	part._hers = false
+	for bought: bool in [false, true]:
+		world({"shared": false, "qing": side({"own": ["pots"] if bought else []}), "mei": side({"side": "mei"})})
+		var page := VBoxContainer.new()
+		part.fill(page)
+		check((page.get_child(0).get_child_count() > 3) == bought, "那一排%s：%d" % ["露面了" if bought else "先收着", page.get_child(0).get_child_count()])
+		page.free()
+	First.seen_all = true
 	part._pick = ""
 
 	# 买、攒、送：发出去的样子
@@ -171,5 +195,25 @@ func _run() -> void:
 	check(part._cards.is_empty(), "说过的不再说")
 	check(not acts("bear").has("送阿蘅"), "住一块儿了，不用送来送去")
 
+	couplets()
 	print("✓ unit_nest" if fails == 0 else "✗ %d 处不对" % fails)
 	quit(0 if fails == 0 else 1)
+
+
+## 自己写的春联贴在自家门上：最近的那一副；一人半副的两家都贴；送街坊的不算
+func couplets() -> void:
+	var hall := FakeHall.new()
+	var one := FakeMain.new()
+	one.content = main.content
+	var by := func(id: int, m: String, who: String) -> Dictionary: return {"id": id, "p": "ink", "m": m, "by": who, "tag": "couplet"}
+	Nest.couplets(hall, one)
+	check(hall.door.is_empty(), "没写过春联，门上还是原来那副")
+	one.life["works"] = [by.call(1, "door", "qing"), by.call(2, "floor", "mei")]
+	Nest.couplets(hall, one)
+	check(hall.door.size() == 1 and hall.door.qing[2] == "喜迎新春" and hall.door.qing[0].begins_with("梅花"), "头一副贴反了，送街坊的没贴自家门上：%s" % hall.door)
+	one.life.works.append(by.call(3, "half", "mei"))
+	Nest.couplets(hall, one)
+	check(hall.door.qing == hall.door.mei and hall.door.mei[2] == "岁岁同岁", "一人半副的，两家门上都是")
+	check(load("res://scripts/world3d/building3d.gd").new().has_method("paste"), "楼道的门换得了春联")
+	hall.free()
+	one.free()

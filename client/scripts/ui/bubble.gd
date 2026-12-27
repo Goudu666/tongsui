@@ -101,7 +101,7 @@ static func _glyph(c: CanvasItem, kind: String, at: Vector2, g: float, a: float,
 		"wave", "ask", "dots", "zzz", "talk":
 			var s: String = {"wave": "嗨", "ask": "？", "dots": "…", "zzz": "z z", "talk": "嗯"}[kind]
 			var f := P.font()
-			var fs := int(g * (1.5 if kind != "zzz" else 1.0))
+			var fs := maxi(1, int(g * (1.5 if kind != "zzz" else 1.0)))  # 冒出来头一下小得不到一号字
 			if kind == "dots":
 				for i in 3:
 					var k := clampf(t * 3.0 - i * 0.6, 0.0, 1.0)

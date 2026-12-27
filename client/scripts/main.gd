@@ -830,8 +830,10 @@ func _toast_place(drop: float) -> void:
 		var key: Control = hobby.go_key if hobby.go_key.visible else hobby.entry  # 那个角上摆着「爱好」或者「接着往前过」
 		if key.visible:
 			mid = key.position.y - ui.size.y - 16.0 - _toast_box.y / 2.0
+		if is_instance_valid(hobby._shown) and hobby._shown.position.x > toast.offset_left + 60.0 and hobby._shown.position.x < toast.offset_right + 8.0:  # 底下正当中升着一张：挪到它上头，别压着左半边
+			mid = minf(mid, hobby._low_mid(hobby._shown.size).y - ui.size.y - 14.0 - _toast_box.y / 2.0)
 		if hobby.ask_box.visible and hobby.ask_box.position.x < toast.offset_right:  # 问话的那一排伸到这儿来了：站到它上头
-			mid = hobby.ask_box.position.y - ui.size.y - 12.0 - _toast_box.y / 2.0
+			mid = minf(mid, hobby.ask_box.position.y - ui.size.y - 12.0 - _toast_box.y / 2.0)
 	toast.offset_top = mid + drop - _toast_box.y / 2.0
 	toast.offset_bottom = mid + drop + _toast_box.y / 2.0
 
@@ -2206,7 +2208,7 @@ func _show_day(e: Dictionary) -> void:
 func _pump_era(delta: float) -> void:
 	if _era_queue.is_empty() and not _met and _gone == "":
 		return
-	if modal.visible or screen.visible or fx.is_busy() or keeps.busy() or knocks.busy() or sealed.mode != "":
+	if modal.visible or screen.visible or fx.is_busy() or keeps.busy() or knocks.busy() or sealed.mode != "" or aside.showing():
 		_era_wait = maxf(_era_wait, 0.35)
 		return
 	_era_wait -= delta

@@ -156,6 +156,7 @@ func _run() -> void:
 	check(main.modal_body.find_children("*", "Label", true, false).any(func(l): return l.text.contains("「不收票的公园」得撂下")), "换行之前说清楚")
 	page.sure = []
 	job["done"] = ["office1", "build0"]
+	job["known"] = [["office", 0, 2], ["build", 1, 5]]
 	page.tab_at = "past"
 	await world({"qing": job, "mei": {"id": "chef", "lv": 4}}, {"office": [8, 45, 0], "build": [7, 10, 0]}, ["job_desk"])
 	page.tab_at = "past"
@@ -165,9 +166,12 @@ func _run() -> void:
 	var past := all(Papers.Past)
 	check(past.size() == 13 and past.filter(func(b): return b.lv > 0).size() == 2, "履历十三行，干过的两行")
 	check(past.filter(func(b): return b.title == "工地")[0].greats == ["一座走人的桥", ""], "做成的写名字，没做成的空着")
+	var known: Array = main.modal_body.find_children("*", "Control", true, false).filter(func(b): return is_instance_of(b, Papers.Known) and not b.is_queued_for_deletion())
+	check(known.size() == 2 and known[0].who == "送凉茶的老人" and known[0].n == 5 and known[1].say.begins_with("名字想好了"), "老熟人来过几回、上回说到哪儿")
 	page.tab_at = ""
 	job.erase("great")
 	job.erase("done")
+	job.erase("known")
 
 	# 大日子：几天前就写着，到了那天顶上也写
 	var big_job: Dictionary = job.duplicate(true)
@@ -205,6 +209,10 @@ func _run() -> void:
 	var badge: Control = main.modal_body.find_children("*", "Control", true, false).filter(func(b): return is_instance_of(b, Papers.Badge) and not b.is_queued_for_deletion())[0]
 	check(badge.people[0][0] == "小豆" and badge.review == "退下来了，爱来就来", "接班的写在头一个")
 	check(not all(Bits.Pick).any(func(b): return b.title == "换一行"), "退下来的不换行了")
+	for c in page.careers():
+		for x in c.known:
+			for say in x.says:
+				check(Ink.width(P.face(P.FS_CAPTION), str(say), P.FS_CAPTION) < 1180.0, "老熟人的话一行写得下：" + str(say))
 	for id in ["build", "craft", "office", "med"]:  # 哪一行的长话都写得下
 		for x in page.career(id).hard:
 			check(Ink.width(P.face(P.FS_LABEL), str(x[3]), P.FS_LABEL) <= 1560.0, "难题的话写得下：%s" % x[3])

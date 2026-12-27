@@ -67,6 +67,7 @@ function workBare(title: string): string {
 /** 摆给人看的那件事要带的名字：{ work: "敲三下" }。不认作品的事是 undefined */
 function workName(s: LifeState, c: Content, pe: PendingEvent): string | undefined {
   var ev = lifeFindEvent(c, pe.eventId);
+  if (ev.requires && ev.requires.who) { var hit = whoPick(s, c, ev, pe.roles[0]); return hit ? hit.name : ev.requires.who.pupil ? "从前那个徒弟" : "从前那个对手"; } // 老对手（sport_back.ts）
   if (!ev.requires || !ev.requires.work) return undefined;
   var w = workPick(s, ev, pe.roles[0]);
   return w ? workBare(w.title) : "从前那个"; // 单子满了、那件给挤掉了：话还得说得通
@@ -74,7 +75,9 @@ function workName(s: LifeState, c: Content, pe: PendingEvent): string | undefine
 
 /** 说的是一张画：把那张画也送过去，卡上摆的就是当年那一张（paint_art.gd 认 id，在自己画的那台设备上存着） */
 function workPiece(s: LifeState, c: Content, pe: PendingEvent): PursuitWork | undefined {
-  var ev = lifeFindEvent(c, pe.eventId), w = ev.requires && ev.requires.work ? workPick(s, ev, pe.roles[0]) : null;
+  var ev = lifeFindEvent(c, pe.eventId);
+  if (ev.requires && ev.requires.who) return whoPiece(s, c, ev, pe.roles[0]);
+  var w = ev.requires && ev.requires.work ? workPick(s, ev, pe.roles[0]) : null;
   if (!w) return undefined;
   var out: PursuitWork = { id: w.id, p: w.p, m: w.m, by: w.by, with: w.with, age: w.age, turn: w.turn, title: workBare(w.title), q: w.q, at: w.at };
   if (w.tag) out.tag = w.tag;
@@ -89,7 +92,9 @@ function workLog(s: LifeState, c: Content, pe: PendingEvent, entry: LogEntry): v
   entry.work = {};
   for (var i = 0; i < pe.roles.length; i++) entry.work[pe.roles[i]] = name;
   entry.text = entry.text.split("{work}").join(name);
-  var ev = lifeFindEvent(c, pe.eventId), hit = workPick(s, ev, pe.roles[0]);
+  var ev = lifeFindEvent(c, pe.eventId), who = whoPick(s, c, ev, pe.roles[0]);
+  if (who && who.book) { who.book.on = (who.book.on || []).concat([pe.eventId]); if (ev.requires!.who!.gone) who.book.gone = true; }
+  var hit = workPick(s, ev, pe.roles[0]);
   if (!hit) return;
   var mark = function (w: PursuitWork): PursuitWork {
     if (w !== hit) return w;

@@ -1,6 +1,6 @@
 # 外来的画面素材
 
-仓库是公开的，只收 **CC0**（可以改、可以商用、不用署名）的东西。加一件就在这儿加一行，写清从哪来、什么许可、变成了仓库里的哪个文件。
+仓库是公开的，只收 **CC0**（可以改、可以商用、不用署名）的东西，字体例外，收 OFL 的。加一件就在这儿加一行，写清从哪来、什么许可、变成了仓库里的哪个文件。
 
 声音的来源另外记在 [`tools/audio/recordings/README.md`](../tools/audio/recordings/README.md) 和 [`tools/audio/songs/README.md`](../tools/audio/songs/README.md)；人体底模的许可在 [`tools/art/human/LICENSE.md`](../tools/art/human/LICENSE.md)。
 
@@ -97,3 +97,13 @@
 ### 天空
 
 没有放进游戏。16 个地方的全景照片拿来定 [SCENE_CRAFT.md](SCENE_CRAFT.md) 里七个数的范围。游戏里的云是 `tools/art/build_clouds.py` 算出来的。
+
+## 毛笔字体（OFL 1.1，可以改、可以商用，要带着许可证）
+
+书法用的三种字，裁到只剩内容里写过的字，由 `tools/art/ink_fonts.py` 生成，许可证在 `client/art/ink/OFL.txt`。
+
+| 文件 | 从哪来 |
+| --- | --- |
+| `client/art/ink/kai.ttf` | [马善政楷书](https://github.com/googlefonts/mashanzheng) |
+| `client/art/ink/xing.ttf` | [志莽行书](https://github.com/googlefonts/zhimangxing) |
+| `client/art/ink/cao.ttf` | [刘建毛草](https://github.com/googlefonts/liujianmaocao) |

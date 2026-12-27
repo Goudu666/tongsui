@@ -283,8 +283,8 @@ func _run() -> void:
 			a.together = act != "" and a_me == a_ot
 		w._pair_faces(a_me != "" and a_me == a_ot)
 		# 每张都按这张的设：上一张睡着了，这张不该还睡着
-		if s.has("strung"):  # 两个人合着做成的，夹在屋里绳子上的那几样（pair3d.gd）：合做的 id，最多十样
-			w.stage3d.strung({"ids": s.strung, "at": {"qing": [str(s.get("scene", scene_id)), 1], "mei": [str(s.get("scene", scene_id)), float(sc.width) / 100.0 - 1.0]}})
+		if s.has("strung"):  # 两个人合着做成的，夹在屋里绳子上的那几样（pair3d.gd）：合做的 id，最多十样；bond 是搭伙几级
+			w.stage3d.strung({"ids": s.strung, "lv": int(s.get("bond", 1)), "at": {"qing": [str(s.get("scene", scene_id)), 1], "mei": [str(s.get("scene", scene_id)), float(sc.width) / 100.0 - 1.0]}})
 		if s.has("life"):  # 这份人生里记着什么（{"traces": {"film": [19, 20]}}）：看地方留的痕迹（traces3d.gd）
 			main.life.merge(s.life, true)
 			w.stage3d.recall()

@@ -173,6 +173,38 @@ class Offer extends BaseButton:
 			Kit.text(self, Vector2(x, y + 157.0), note, P.FS_CAPTION, color.darkened(0.12), false, w, P.display())
 
 
+## 干活碰上的一位老熟人：来过几回（五回），上回来是怎么回事
+class Known extends Control:
+	const H := 92.0
+	var color := P.QING
+	var mark := ""
+	var who := ""
+	var n := 1
+	var say := ""
+
+	func _init(c: Color, d: Dictionary) -> void:
+		color = c
+		for k in d:
+			set(k, d[k])
+		custom_minimum_size = Vector2(0, H)
+		size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		accessibility_name = "%s，来过 %d 回。%s" % [who, n, say]
+
+	func _draw() -> void:
+		var r := Rect2(Vector2(3, 3), size - Vector2(12, 12))
+		Paper.sheet(get_canvas_item(), r, P.PAPER_HI, P.INK, P.LAMP if n >= 5 else P.SHADE, Vector2(4, 5), 3.0)
+		var x := r.position.x + 18.0
+		var y := r.position.y
+		Seals.draw_seal(self, Vector2(x + 20.0, r.get_center().y), 20.0, mark, color)
+		x += 56.0
+		var tw := Kit.text(self, Vector2(x, y + 33.0), who, P.FS_CAPTION, P.INK, false, -1.0, P.display())
+		for i in 5:
+			var at := Vector2(x + tw + 26.0 + i * 24.0, y + 25.0)
+			draw_circle(at, 7.0, (P.LAMP if n >= 5 else color) if i < n else P.PAPER_DARK)
+			draw_arc(at, 7.0, 0, TAU, 18, P.INK if i < n else P.INK_SOFT, 1.5, true)
+		Kit.text(self, Vector2(x, y + 66.0), say, P.FS_CAPTION, P.INK_MID, false, r.end.x - x - 16.0)
+
+
 ## 履历上的一行当：升到哪一级、两件大活做成了哪件。没干过的是淡的
 class Past extends BaseButton:
 	const H := 184.0

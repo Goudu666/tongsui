@@ -263,7 +263,7 @@ static func _fit_map(map: Dictionary, abode: Variant, me := "", away := [], hous
 		var who: Variant = homes.get(str(ex.get("to", "")))
 		return who == null or not (who as Array).is_empty()).map(func(ex):
 		var who: Variant = homes.get(str(ex.get("to", "")))
-		if me == "" or who == null or (who as Array).size() != 1:
+		if me == "" or who == null or (who as Array).size() != 1 or str(ex.get("scene", "")) == str(ex.get("to", "")):  # 同一栋里上楼顶、下楼道的照旧
 			return ex
 		var sign: Dictionary = ex.duplicate()  # 这一家只住一个人：路牌写谁的家，比写哪栋楼好认
 		var left: bool = away.has((who as Array)[0]) and str(house.get((who as Array)[0], "")) != str(ex.get("to", ""))  # 搬出去了：这儿剩下的是老屋，家在别处

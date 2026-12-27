@@ -18,7 +18,7 @@ export function checkPair(X, list, lines, errors) {
   const ages = (w, a) => { if (!(Array.isArray(a) && a.length === 2 && a[0] >= 3 && a[1] > a[0])) err(w, "ages: [几岁起, 到几岁]"); };
   const known = new Set([...lines, ...list.map((k) => k.id)]);
   const by = (w, b, any) => { if (!Array.isArray(b) || !b.length) err(w, "by: 至少一样"); for (const x of b ?? []) if (!known.has(x) && !(any && x === "any")) err(w, `by: 没有这条线、也没有这样爱好（${x}）`); };
-  keys("", X, ["numbers", "joints", "bets", "serve", "gifts", "keep", "cheer", "chat", "orders", "bond"]);
+  keys("", X, ["numbers", "joints", "bets", "serve", "gifts", "keep", "cheer", "chat", "orders", "again", "learn", "instead", "bond"]);
   for (const [k, [lo, hi]] of Object.entries(NUMBERS)) if (!(X.numbers?.[k] >= lo && X.numbers[k] <= hi)) err(`.numbers.${k}`, `${lo} ~ ${hi}`);
   const seen = new Set();
   for (const j of X.joints ?? []) {
@@ -77,7 +77,8 @@ export function checkPair(X, list, lines, errors) {
   if ((X.gifts ?? []).filter((g) => g.by?.includes("any") && (g.ages?.[0] ?? 3) <= 9 && (g.ages?.[1] ?? 120) >= 90).length < 3) err(".gifts", "做什么都行、哪个岁数都行的至少三样");
   if (JSON.stringify((X.keep ?? []).map((k) => k.id)) !== JSON.stringify(KEEPS)) err(".keep", `三样，照 ${KEEPS.join("、")} 写`);
   for (const k of X.keep ?? []) { word(`.keep.${k.id}`, k.label, 10, []); word(`.keep.${k.id}.back`, k.back, 26); }
-  for (const k of ["up", "made"]) { if (!(X.cheer?.[k]?.length >= 7)) err(`.cheer.${k}`, "至少七句"); for (const t of X.cheer?.[k] ?? []) { const h = k === "up" ? ["{p}", "{n}"] : ["{w}"]; word(`.cheer.${k}`, t, 16, h); if (!t.includes(h[0])) err(`.cheer.${k}`, `夸的是哪一样，写上 ${h[0]}（${t}）`); } }
+  for (const k of ["up", "made", "did"]) { if (!(X.cheer?.[k]?.length >= 7)) err(`.cheer.${k}`, "至少七句"); for (const t of X.cheer?.[k] ?? []) { const h = k === "up" ? ["{p}", "{n}"] : ["{w}"]; word(`.cheer.${k}`, t, 16, h); if (!t.includes(h[0])) err(`.cheer.${k}`, `夸的是哪一样，写上 ${h[0]}（${t}）`); } }
+  const WHEN = ["childhood", "teen", "young", "middle", "old", "spring", "summer", "autumn", "winter", "morning", "night"];
   const O = X.bond ?? {}, G = ["add", "done", "serve", "bet", "gift", "hand", "give"];
   keys(".bond", O, ["gain", "levels", "talks", "hands"]); keys(".bond.gain", O.gain, G);
   for (const k of G) if (!(O.gain?.[k] > 0 && O.gain[k] <= 30)) err(`.bond.gain.${k}`, "0 ~ 30");
@@ -89,7 +90,20 @@ export function checkPair(X, list, lines, errors) {
   });
   for (const [k, least] of [["talks", 16], ["hands", 6]]) {
     if (!(O[k]?.length >= least)) err(`.bond.${k}`, `至少 ${least} 对`);
-    for (const p of O[k] ?? []) { if (p?.length !== 2) err(`.bond.${k}`, `一对两句（${p}）`); for (const t of p ?? []) word(`.bond.${k}`, t, 12, []); }
+    for (const p of O[k] ?? []) {
+      if (p?.length !== 2 && !(k === "talks" && p?.length === 3)) err(`.bond.${k}`, `一对两句（${p}）`);
+      if (p?.[2] && !WHEN.includes(p[2])) err(`.bond.${k}`, `什么时候说：${WHEN.join("、")}（${p[2]}）`);
+      for (const t of (p ?? []).slice(0, 2)) word(`.bond.${k}`, t, 17, k === "talks" ? ["{t}", "{w}", "{n}"] : []);
+      if (/\{[tw]\}/.test(p?.[1] ?? "")) err(`.bond.${k}`, `名字写在头半句里（${p}）`);
+    }
+  }
+  for (const l of ["music", "paint"]) {
+    if (!(X.again?.[l]?.length >= 3)) err(`.again.${l}`, "至少三句");
+    for (const t of X.again?.[l] ?? []) { word(`.again.${l}`, t, 46, ["{a}", "{b}", "{w}"]); if (!t.includes("{w}")) err(`.again.${l}`, `写上 {w}（${t}）`); }
+  }
+  for (const k of ["learn", "instead"]) {
+    if (!(X[k]?.length >= 3)) err(`.${k}`, "至少三句");
+    for (const t of X[k] ?? []) { word(`.${k}`, t, 46, ["{a}", "{b}", "{w}"]); if (!t.includes("{w}")) err(`.${k}`, `写上 {w}（${t}）`); }
   }
   for (const l of new Set([...lines, ...Object.keys(X.orders ?? {})])) {
     if (!lines.includes(l)) err(`.orders.${l}`, "没有这条线");
@@ -97,5 +111,5 @@ export function checkPair(X, list, lines, errors) {
     for (const o of X.orders?.[l] ?? []) { word(`.orders.${l}`, o?.[0], 9, []); word(`.orders.${l}`, o?.[1], 46, ["{a}", "{b}", "{w}"]); if (!o?.[1]?.includes("{w}")) err(`.orders.${l}`, `送到那句写上 {w}（${o?.[1]}）`); }
   }
   for (const l of lines) if (!(X.chat?.[l]?.length >= 5) && list.some((k) => k.line === l)) err(`.chat.${l}`, "挨着做的时候说的，每条线至少五句");
-  for (const l of Object.keys(X.chat ?? {})) { if (!lines.includes(l)) console.warn(`提醒：pair.yaml 的 chat.${l} 还没有这条线，先放着`); for (const t of X.chat[l]) word(`.chat.${l}`, t, 12, []); }
+  for (const l of Object.keys(X.chat ?? {})) { if (!lines.includes(l) && !list.some((k) => k.id === l)) err(`.chat.${l}`, "既不是一条线，也不是一样爱好"); for (const t of X.chat[l]) word(`.chat.${l}`, t, 12, []); }
 }

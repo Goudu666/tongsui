@@ -14,7 +14,7 @@
 - id: wl_r_stall
   kind: solo
   stage: childhood
-  weight: 10
+  weight: 0.5
   arc: pastbook.1
   requires: { work: { p: read, tag: [mybook, picturebook, poem], past: true }, minAge: 9, maxAge: 11 }
   title: 书摊上的一本
@@ -36,7 +36,7 @@
 - id: wl_r_line
   kind: solo
   stage: teen
-  weight: 10
+  weight: 0.5
   arc: pastbook.2
   requires: { work: { p: read, tag: book, past: true }, minAge: 13, maxAge: 17 }
   title: 划过的线
@@ -58,7 +58,7 @@
 - id: wl_r_next
   kind: solo
   stage: young
-  weight: 10
+  weight: 0.5
   arc: pastbook.3
   requires: { work: { p: read, tag: [mybook, picturebook, poem], by: ta, past: true }, minAge: 19, maxAge: 29, flags: [p_known], notFlags: [p_estranged], alone: false }
   title: 下一句
@@ -80,7 +80,7 @@
 - id: wl_r_print
   kind: solo
   stage: middle
-  weight: 10
+  weight: 0.5
   arc: pastbook.4
   requires: { work: { p: read, past: true, tag: [mybook, picturebook, poem], seen: wl_r_stall }, minAge: 40, maxAge: 56 }
   title: 又印了一回
@@ -103,7 +103,7 @@
 - id: wl_r_sign
   kind: solo
   stage: old
-  weight: 10
+  weight: 0.5
   arc: pastbook.5
   requires: { work: { p: read, past: true, tag: [mybook, picturebook, poem], seen: wl_r_stall }, minAge: 65, maxAge: 84 }
   title: 早就知道的那页
@@ -127,7 +127,7 @@
 - id: wl_p_left
   kind: solo
   stage: childhood
-  weight: 10
+  weight: 0.5
   arc: pastpic.1
   requires: { work: { p: paint, tag: [crayon, pencil, water, portrait, oil, illustration], past: true }, minAge: 8, maxAge: 11 }
   title: 没人要的画
@@ -149,7 +149,7 @@
 - id: wl_p_wrong
   kind: solo
   stage: teen
-  weight: 10
+  weight: 0.5
   arc: pastpic.2
   requires: { work: { p: paint, tag: [crayon, pencil, water, portrait, oil, illustration], past: true }, minAge: 14, maxAge: 17 }
   title: 画错的一笔
@@ -171,7 +171,7 @@
 - id: wl_p_market
   kind: solo
   stage: young
-  weight: 10
+  weight: 0.5
   arc: pastpic.3
   requires: { work: { p: paint, tag: [crayon, pencil, water, portrait, oil, illustration], by: ta, past: true }, minAge: 20, maxAge: 29, flags: [p_known], notFlags: [p_estranged], alone: false }
   title: 靠墙的一张
@@ -194,7 +194,7 @@
 - id: wl_p_print
   kind: solo
   stage: middle
-  weight: 10
+  weight: 0.5
   arc: pastpic.4
   requires: { work: { p: paint, past: true, tag: [crayon, pencil, water, portrait, oil, illustration] }, minAge: 42, maxAge: 58 }
   title: 一下午
@@ -217,7 +217,7 @@
 - id: wl_p_hang
   kind: solo
   stage: old
-  weight: 10
+  weight: 0.5
   arc: pastpic.5
   requires: { work: { p: paint, past: true, tag: [crayon, pencil, water, portrait, oil, illustration], seen: wl_p_left }, minAge: 66, maxAge: 84 }
   title: 楼里捡的那张
@@ -241,7 +241,7 @@
 - id: wl_s_radio
   kind: solo
   stage: teen
-  weight: 10
+  weight: 0.5
   arc: pastsong.1
   requires: { work: { tag: song, past: true }, minAge: 12, maxAge: 17 }
   title: 查不到是谁写的
@@ -263,7 +263,7 @@
 - id: wl_s_hum
   kind: solo
   stage: old
-  weight: 10
+  weight: 0.5
   arc: pastsong.2
   requires: { work: { tag: song, past: true, seen: wl_s_radio }, minAge: 62, maxAge: 84 }
   title: 没教过的歌

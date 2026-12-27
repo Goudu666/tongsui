@@ -133,10 +133,17 @@ func show_spot_action() -> void:
 			if not bool(a.get("_late", false)) and not bool(a.get("duty", false)) and not bool(a.get("sleep", false)):
 				want = str(a.id)
 				break
-	var act: Dictionary = m.world.action_of(spot, want)
-	_show_menu(spot, menu, act)
-	var cost: Array = []
 	var mine: Dictionary = m._dict(m._dict(m.last_world.get("actors")).get(m.my_role))
+	var off := menu.filter(func(a): return quick_off(m.last_world, m.my_role, a)).map(func(a): return a.id)
+	if want == "" and quick_off(m.last_world, m.my_role, m.world.action_of(spot)):
+		# 顺手的那件这一段做过了、还不饿：先摆菜单上还能做的
+		for a in menu:
+			if not bool(a.get("_late", false)) and not bool(a.get("duty", false)) and not bool(a.get("sleep", false)) and not a.id in off:
+				want = str(a.id)
+				break
+	var act: Dictionary = m.world.action_of(spot, want)
+	_show_menu(spot, menu, act, off)
+	var cost: Array = []
 	var left := time_left(mine)
 	var plain := not bool(act.get("sleep", false)) and not bool(act.get("duty", false)) and not bool(act.get("quick", false))
 	var idle := false  # 摆着，这会儿做了也没用：灰的
@@ -212,6 +219,11 @@ static func quick_no(world: Dictionary, role: String, act: Dictionary) -> String
 	if eats is Dictionary and float(eats.get("hunger", 0)) > 0.0 and needs is Dictionary and needs.get(role) is Dictionary and float(needs[role].get("hunger", 0)) > 90.0:
 		return "还不饿"
 	return "顺手的事"
+
+
+## 是件顺手的事，这会儿按了也白按
+static func quick_off(world: Dictionary, role: String, act: Dictionary) -> bool:
+	return bool(act.get("quick", false)) and quick_no(world, role, act) != "顺手的事"
 
 
 ## 两个人是不是分在两片（一个在外地、一个在河畔里）：看各自今晚回哪张床，和服务器 post.ts 的 postApart 一样
@@ -314,14 +326,15 @@ static func menu_picks(menu: Array) -> Array:
 
 
 ## 一排小牌子：这个点位能做的几件事。只有一件就不摆；摆着的和上一帧一样就不重摆
-func _show_menu(spot: Dictionary, menu: Array, act: Dictionary) -> void:
+## off：摆着也做不了的顺手事（id），和不在钟点上的一样灰着
+func _show_menu(spot: Dictionary, menu: Array, act: Dictionary, off: Array) -> void:
 	var picks := menu_picks(menu)
 	if picks.size() < 2:
 		m.menu_box.visible = false
 		return
 	var sig := "%s|%s" % [str(spot.id), str(act.get("id", ""))]
 	for a in picks:
-		sig += "|%s%s%s" % [str(a.id), "~" if bool(a.get("_late", false)) else "", WorldView.learn_chip(a._learn) if a.get("_learn") is Array else ""]
+		sig += "|%s%s%s" % [str(a.id), "~" if bool(a.get("_late", false)) or a.id in off else "", WorldView.learn_chip(a._learn) if a.get("_learn") is Array else ""]
 	m.menu_box.visible = true
 	if sig == _menu_sig:
 		return
@@ -331,7 +344,7 @@ func _show_menu(spot: Dictionary, menu: Array, act: Dictionary) -> void:
 	for a in picks:
 		# 上课的牌子后面跟着上到第几回（没报名的跟着学费）
 		var tail := WorldView.learn_chip(a._learn) if a.get("_learn") is Array else (" " + P.clock(float(a._from)) if a.has("_from") else "")
-		var b := ActionText.menu_chip(str(a.label) + tail, str(a.id) == str(act.get("id", "")), bool(a.get("_late", false)))
+		var b := ActionText.menu_chip(str(a.label) + tail, str(a.id) == str(act.get("id", "")), bool(a.get("_late", false)) or a.id in off)
 		var sid := str(spot.id)
 		var aid := str(a.id)
 		b.pressed.connect(func():

@@ -68,7 +68,7 @@ for (const [id, way] of [["pingpong", "sp_pp_yard"], ["run", "sp_rn_five"], ["ba
   assert.ok(first.first);
   assert.equal(G("sportLearn")(p, foe), 0);
   assert.equal(G("sportNote")(s, C, p, foe, { won: true, score: "", gap: 1 }, 31).text, foe.back, "隔了十一年又碰上");
-  assert.deepEqual(J(p.sport.foes.pp_kui), { w: 2, l: 2, age: 31 });
+  assert.deepEqual(J(p.sport.foes.pp_kui), { w: 2, l: 2, age: 31, from: 20 });
 }
 
 // ---------- 3. 纪录只往好里走；头名只有头一回进长卷 ----------

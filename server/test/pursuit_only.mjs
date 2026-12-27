@@ -22,7 +22,7 @@ export function pursuitOnly(C) {
   // 别处也打得到的不算（一样标记既能练出来、又能碰上）
   for (const f of flags) if (from.has(f)) flags.delete(f);
   // 要对方身上有的（requires.ta：TA 那扇窗还亮着，是 TA 在念书）也一样，两个人都没停下来练
-  const needs = (rq) => !!rq?.work || [...(rq?.flags ?? []), ...(rq?.ta?.flags ?? [])].some((f) => flags.has(f));
+  const needs = (rq) => !!rq?.work || !!rq?.who || [...(rq?.flags ?? []), ...(rq?.ta?.flags ?? [])].some((f) => flags.has(f));
   for (let more = true; more;) {
     more = false;
     for (const e of all) if (!events.has(e.id) && needs(e.requires)) { events.add(e.id); more = true; }

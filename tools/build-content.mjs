@@ -1301,7 +1301,7 @@ const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项:
   if (!(num(P.spark?.chance, 0, 1) && num(P.spark?.rounds, 1, 20) && num(P.spark?.x, 1, 3))) errors.push(`${at}.spark: { chance, rounds, x }`);
   for (const [i, v] of (P.visits ?? []).entries()) {
     const w = `${at}.visits[${i}]`;
-    checkKeys(w, v, ["line", "p", "ages", "text", "mood", "spark"]);
+    checkKeys(w, v, ["line", "p", "ages", "home", "text", "mood", "spark"]);
     word(`${w}.text`, v.text, 24);
     if (v.line !== undefined && !PURSUIT_LINES.includes(v.line)) errors.push(`${w}.line: ${PURSUIT_LINES.join(" / ")}`);
     if (v.ages) ages(`${w}.ages`, v.ages);
@@ -1316,7 +1316,7 @@ const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项:
   const askIds = new Set();
   for (const a of pursuits.asks) {
     const w = `pursuits/asks.yaml#${a.id}`;
-    checkKeys(w, a, ["id", "line", "p", "ages", "lv", "duo", "text", "options"]);
+    checkKeys(w, a, ["id", "line", "p", "ages", "home", "lv", "duo", "text", "options"]);
     if (!/^ak_[a-z_]+$/.test(a.id ?? "") || askIds.has(a.id)) errors.push(`${w}: id 要写 ak_ 开头，不许重`);
     askIds.add(a.id);
     if (a.line !== undefined && !PURSUIT_LINES.includes(a.line)) errors.push(`${w}.line: ${PURSUIT_LINES.join(" / ")}`);

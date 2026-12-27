@@ -484,6 +484,9 @@ function freeDawn(s: LifeState, c: Content): void {
 /** 安静多少分钟来个小岔子（平常快慢八十到一百二十秒）。升了级、做成了、有进展就重新数：热闹的时候不凑，闷的时候才来 */
 var FREE_QUIET = [240, 120];
 
+/** 近来来过的岔子记几样，这几样先不来 */
+var VISIT_KEEP = 40;
+
 /** 做着做着来的小岔子：不弹卡，飘一句，心情好一点，或者来了灵感 */
 function freeVisit(s: LifeState, c: Content, busy: Role[]): void {
   var f = s.free!, age = lifeAgeAt(s.turn), P = c.pursuits!;
@@ -497,23 +500,23 @@ function freeVisit(s: LifeState, c: Content, busy: Role[]): void {
     var one = theirs[Math.floor(freeRand(s) * theirs.length)];
     if (one.mood) lifeApplySelf(s.persons![who], { mood: one.mood });
     if (one.spark) f.who[who]!.spark = Math.max(f.who[who]!.spark, P.spark.rounds);
-    f.visited = (f.visited || []).concat([one.text]).slice(-8);
+    f.visited = (f.visited || []).concat([one.text]).slice(-VISIT_KEEP);
     f.visit = { n: (f.visit ? f.visit.n : 0) + 1, text: one.text, role: who };
     return;
   }
   var ids = doing.map(function (r) { return f.who[r]!.id; }), lines = ids.map(function (id) { return pursuitFind(c, id)!.line; });
   var past = f.visited || [];
-  var can = P.visits.filter(function (v) { return past.indexOf(v.text) < 0 && (!v.ages || (age >= v.ages[0] && age <= v.ages[1])) && (!v.line || lines.indexOf(v.line) >= 0) && (!v.p || ids.indexOf(v.p) >= 0); });
+  var can = P.visits.filter(function (v) { return past.indexOf(v.text) < 0 && (!v.ages || (age >= v.ages[0] && age <= v.ages[1])) && (!v.line || lines.indexOf(v.line) >= 0) && (!v.p || ids.indexOf(v.p) >= 0) && !(v.home && lines.indexOf("sport") >= 0); });
   var own = can.filter(function (v) { return !!v.line || !!v.p; });
   if (own.length && freeRand(s) < 0.6) can = own; // 一多半认得他在干什么
-  if (!can.length) { f.visited = past.slice(-3); return; }
+  if (!can.length) { f.visited = past.slice(-Math.floor(past.length / 2)); return; }
   var v = can[Math.floor(freeRand(s) * can.length)];
   for (var i = 0; i < doing.length; i++) {
     if ((v.line && lines[i] !== v.line) || (v.p && ids[i] !== v.p)) continue;
     if (v.mood) lifeApplySelf(s.persons![doing[i]], { mood: v.mood });
     if (v.spark) f.who[doing[i]]!.spark = Math.max(f.who[doing[i]]!.spark, P.spark.rounds);
   }
-  f.visited = past.concat([v.text]).slice(-8);
+  f.visited = past.concat([v.text]).slice(-VISIT_KEEP);
   f.visit = { n: (f.visit ? f.visit.n : 0) + 1, text: v.text };
 }
 

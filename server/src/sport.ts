@@ -87,7 +87,7 @@ var SPORT_VERSUS = 6;
 var SPORT_OFTEN = 14;
 /** 近来说过的话记几句 */
 var SPORT_TOLD = 14;
-var SPORT_SAID = 9;
+var SPORT_SAID = 30;
 /** 徒弟教到能赢头一场的时候几级，往后跟你比一回长多少 */
 var SPORT_PUPIL_LV = 7.5;
 var SPORT_PUPIL_UP = 0.8;

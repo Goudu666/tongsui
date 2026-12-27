@@ -79,6 +79,7 @@ var _lobby_at := -99.0
 var _talk_at := 0.0
 var _talk_key := ""
 var _alibi_key := ""
+var life := {}          ## 画存哪儿要问是第几辈子（paint_art.gd）
 var _hobby := {}       ## 停下来做爱好：{ turn 哪天起, days 过几天, id 哪样, at 上回按的时候, done }
 var _hit_on := ""      ## 这一回已经出过岔子了：等它过去，下回碰上再出下一样
 

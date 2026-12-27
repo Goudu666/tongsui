@@ -39,7 +39,7 @@ interface PursuitContent {
   xp: number[]; ring: number; round: number; caps: [number, number][]; auto: number; autoTop: number; grow: number; growLv: number; close: number; levelStat: number; duo: number; teach: number;
   spark: { chance: number; rounds: number; x: number };
   pay: number[]; works: number;
-  visits: { line?: string; p?: string; ages?: [number, number]; text: string; mood?: number; spark?: boolean }[];
+  visits: { line?: string; p?: string; ages?: [number, number]; /** 在屋里才说得通，练体育的时候不来 */ home?: boolean; text: string; mood?: number; spark?: boolean }[];
   list: PursuitDef[];
 }
 

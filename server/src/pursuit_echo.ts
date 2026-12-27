@@ -30,8 +30,8 @@ function echoSay(s: LifeState, c: Content, role: Role, def: PursuitDef, e: Pursu
   for (var i = 0; i < 3 && can.length; i++) {
     var x = can[Math.floor(freeRand(s) * can.length)], w = works[Math.floor(freeRand(s) * works.length)];
     var say = x.text.replace("{work}", w ? "「" + w.title.replace(/[《》「」]/g, "") + "」" : "").replace("{hours}", String(Math.floor(e.n / 10) * 10))
-      .replace("{ta}", s.persons![you].name || "").replace("{way}", tw ? tw.name : "").replace("{hobby}", td ? td.name : "").replace("{lv}", td ? String(pursuitLv(s.persons![you], td.id)) : "")
-      .replace(/\{(who|thing|place|when)\}/g, function (all, slot) { var list = c.pursuits!.slots[slot]; return list[Math.floor(freeRand(s) * list.length)]; });
+      .replace("{ta}", s.persons![you].name || "").replace("{way}", tw ? tw.name : "").replace("{hobby}", td ? td.name : "").replace("{lv}", td ? String(pursuitLv(s.persons![you], td.id)) : "");
+    say = slotFill(s, c, say);
     if (!mute || mute[say] === undefined) return say;
   }
   return null;

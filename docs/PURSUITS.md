@@ -147,7 +147,7 @@ interface PursuitCtx { s: LifeState; c: Content; role: Role; id: string; way: Pu
 
 `node tools/freebeat.mjs [分钟] [--age=25] [--idle] [--id=爱好]`：十世取中位，看多久升一级、隔多久有动静、一句话说几遍。规矩：
 
-- 升级、做成、有进展都没有的时候，安静八十到一百二十秒就飘一句小岔子（`FREE_QUIET`）；热闹的时候不凑。近来四十样不重（`VISIT_KEEP`）。
+- 升级、做成、有进展都没有的时候，安静六十到七十几秒就飘一句小岔子（`FREE_QUIET`）；热闹的时候不凑。近来四十样不重（`VISIT_KEEP`）。写了 `{who}` `{thing}` `{place}` `{when}` 的当场挑一个填上（`vary.yaml` 的几栏）。
 - 头上那句话说过以后，十分钟里不再说（`FREE_HUSH`）；都说过了就安静着。
 - 心情低过 15 自己歇一会儿，和饿了、累了一样。
 - 答问话得的熟练度跟着下一轮一起涨，升级的横幅才接得上。
@@ -171,7 +171,7 @@ interface PursuitCtx { s: LifeState; c: Content; role: Role; id: string; way: Pu
 - 换的时候：开了新做法就去试；做成一样、又做满五轮；一直没做成什么，满十五轮。手上做了一半的留着，轮回来接着。
 - 挑哪种：刚会的先去；久没碰的、有没做成过的、挂着的盼头要的、就在眼前这张图上的往前排；累了不挑费劲的。得凑上 TA 的不自己去。
 - 伤着了、岁数过了，不停手，换一种还做得了的，飘一句说为什么。
-- 头上的话有三分之一当场拼（`pursuit_echo.ts`，句子在 `common.yaml` 的 `echoes`）：想起自己做成过的哪一样、练了多少个钟头、这会儿几点、TA 在那头忙什么。做得越多，想得起来的越多。
+- 头上的话有三分之一当场拼（`pursuit_echo.ts`，句子在 `common.yaml` 的 `echoes`）：想起自己做成过的哪一样、练了多少个钟头、这会儿几点、TA 在那头忙什么。做得越多，想得起来的越多。写了 `{who}` 这几样的当场填。练过四十来分钟，写死的多半听过了，当场拼的占到六成半。
 - 量：`node tools/freefresh.mjs 5 --mix --id=guitar`。12-28 量的：只练吉他，第二个钟头头一回见的 77%（一直停在一种上是 44%），一个钟头里重的 11%（46%）。
 
 ## 3g. 名字当场换的（`server/src/pursuit_vary.ts`、`content/pursuits/vary.yaml`）

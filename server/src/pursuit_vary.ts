@@ -17,6 +17,14 @@ function varyFill(s: LifeState, c: Content, role: Role, make: PursuitMake, nth: 
   });
 }
 
+/** 话里、小岔子里的空，掷骰子当场填：说过就算，不用记 */
+function slotFill(s: LifeState, c: Content, text: string): string {
+  return text.replace(/\{(\w+)\}/g, function (all, slot) {
+    var list = c.pursuits!.slots[slot];
+    return list ? list[Math.floor(freeRand(s) * list.length)] : all;
+  });
+}
+
 /** 这一样这回叫什么：做过几回了，就是第几个名字 */
 function varyTitle(s: LifeState, c: Content, role: Role, make: PursuitMake, e: PursuitEntry | null): string {
   return varyFill(s, c, role, make, (e && e.done && e.done[make.id]) || 0, make.title);

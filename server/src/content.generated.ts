@@ -147592,7 +147592,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "b7fa6378305f",
+ "version": "34e56f04a76b",
  "drama": {
   "recall": {
    "letter": {
@@ -205509,6 +205509,140 @@ var CONTENT: Content = {
     "p": "photo",
     "text": "猫在屋檐上站住，等你照完才走",
     "spark": true
+   },
+   {
+    "text": "{who}路过，往这边看了一眼",
+    "mood": 3
+   },
+   {
+    "text": "{who}塞过来一把瓜子",
+    "mood": 5
+   },
+   {
+    "text": "{who}问{thing}修好了没有",
+    "mood": 3
+   },
+   {
+    "text": "窗台上不知谁搁了个{thing}",
+    "mood": 4
+   },
+   {
+    "text": "{who}在底下喊，说{place}出太阳了",
+    "mood": 5
+   },
+   {
+    "home": true,
+    "text": "翻抽屉，翻出从前那个{thing}",
+    "mood": 5
+   },
+   {
+    "home": true,
+    "text": "{who}来借{thing}，站着说了会儿话",
+    "mood": 5
+   },
+   {
+    "text": "{who}在{place}绊了一下，先笑了",
+    "mood": 4
+   },
+   {
+    "text": "有人从{place}捎来一句话，说都好",
+    "mood": 6
+   },
+   {
+    "text": "{who}家的猫叼走一个{thing}",
+    "mood": 6
+   },
+   {
+    "text": "{place}那边放了一挂鞭",
+    "mood": 4
+   },
+   {
+    "text": "{who}说，{when}准下雨，你信吗",
+    "mood": 3
+   },
+   {
+    "text": "地上有个{thing}，等了半天没人来认",
+    "mood": 3
+   },
+   {
+    "line": "music",
+    "text": "{who}跟着哼，哼到别处去了",
+    "mood": 6
+   },
+   {
+    "line": "music",
+    "text": "{place}有人应了一嗓子，正好在调上",
+    "mood": 6
+   },
+   {
+    "line": "paint",
+    "text": "{who}在后头站着，说像，又说不像",
+    "mood": 5
+   },
+   {
+    "line": "paint",
+    "text": "{thing}上落了一点颜色，没舍得擦",
+    "mood": 4
+   },
+   {
+    "line": "read",
+    "text": "书里掉出张条：去{place}",
+    "mood": 6
+   },
+   {
+    "line": "read",
+    "text": "{who}问看的什么，你把封皮给人家看",
+    "mood": 4
+   },
+   {
+    "line": "study",
+    "text": "{who}说，念书的人，吃个这个",
+    "mood": 6
+   },
+   {
+    "line": "study",
+    "text": "草稿纸背面，有人画了个{thing}",
+    "mood": 5
+   },
+   {
+    "line": "sport",
+    "text": "{who}停下来，看你做完这一组才走",
+    "mood": 5
+   },
+   {
+    "line": "sport",
+    "text": "球场边搁着个{thing}，不知谁的",
+    "mood": 3
+   },
+   {
+    "line": "work",
+    "text": "{who}找过来，专等你这个窗口",
+    "mood": 6
+   },
+   {
+    "line": "work",
+    "text": "抽屉里那个{thing}，还是头一天来那会儿的",
+    "mood": 5
+   },
+   {
+    "line": "live",
+    "text": "{who}趴在门口闻了半天，问这是什么",
+    "mood": 6
+   },
+   {
+    "line": "live",
+    "text": "拿{thing}垫了一下，不晃了",
+    "mood": 3
+   },
+   {
+    "line": "folk",
+    "text": "{who}也搬了凳子过来听",
+    "mood": 6
+   },
+   {
+    "line": "folk",
+    "text": "说着说着，说到{place}那年的事",
+    "mood": 5
    }
   ],
   "echoes": [

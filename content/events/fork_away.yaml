@@ -234,7 +234,7 @@
   stage: young
   weight: 3
   hint: 街口有人在刷糨子。
-  requires: { minAge: 24, maxAge: 28, notFlags: [fam_rich, uni_abroad, left_city, job_desk, job_pull, job_teach, rx_fa_truck, rx_fa_north] }
+  requires: { minAge: 24, maxAge: 28, notFlags: [fam_rich, uni_abroad, left_city, job_desk, job_pull, job_teach, rx_fa_truck, rx_fa_north, grad, phd] }
   title: 三年的合同
   text: 街口贴了劳务单子：去海那边的工地，签三年，挣这边的五六倍。你领回一张表。表舅也捎了话，那边有人照应。
   options:

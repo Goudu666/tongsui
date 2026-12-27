@@ -59,7 +59,7 @@
   kind: solo
   stage: young
   weight: 3
-  requires: { near: true, minAge: 22, maxAge: 27, flags: [ p_known ], notFlags: [ left_city, stayed, own_shop, own_stall, p_estranged, p_married ], minClose: 25, ta: { notFlags: [ left_city, parent_gone, rx_tk_went, rx_tk_quiet, rx_tk_told ] }, alone: false }
+  requires: { near: true, minAge: 22, maxAge: 27, flags: [ p_known ], notFlags: [left_city, stayed, own_shop, own_stall, p_estranged, p_married, grad, phd], minClose: 25, ta: { notFlags: [ left_city, parent_gone, rx_tk_went, rx_tk_quiet, rx_tk_told ] }, alone: false }
   title: 后天的票
   text: 去外地上班的票，是后天的。夜里，救护车开到楼下，抬走了 TA 家老人。能跑腿的，就 TA 一个。
   options:

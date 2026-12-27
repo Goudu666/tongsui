@@ -1114,7 +1114,7 @@
   when: [ 1080, 1320 ]
   hint: 商场门口有人捂着兜。
   weight: 9
-  requires: { minAge: 20, maxAge: 25, flags: [ p_apart ], gap: [ 1, 4 ], notFlags: [ no_job ] }
+  requires: { minAge: 20, maxAge: 25, flags: [ p_apart ], gap: [ 1, 4 ], notFlags: [no_job, grad, phd] }
   title: 头一份工钱
   text: 头一份工钱，都揣在兜里，都拿手捂着。商场门口碰上了，都说是随便看看。
   options:
@@ -1178,7 +1178,7 @@
   when: [ 480, 720 ]
   hint: 桥上有个穿西服的走得很急。
   weight: 8
-  requires: { minAge: 22, maxAge: 27, flags: [ p_apart ], gap: [ 2, 4 ], notFlags: [ left_city, no_job ] }
+  requires: { minAge: 22, maxAge: 27, flags: [ p_apart ], gap: [ 2, 4 ], notFlags: [left_city, no_job, grad, phd] }
   title: 同一栋楼
   text: 早上过桥，一个去应聘，一个去上班，问了问，是同一栋楼，差着九层。
   options:

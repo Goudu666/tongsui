@@ -45,7 +45,7 @@ const HEIRLOOM_MAX_BONUS = 0.5;
 // 开局从上一世带来的钱，老物件和家业加起来的上限。买房那条线很陡（十块钱在线附近差十来个点），钱得是这辈子挣的
 const LEGACY_MAX_MONEY = 10;
 // 传承的规则（server/src/legacy.ts）按名字读的标记：接了家业、找工作那一关走的路。内容里改了名，家业和小传会悄悄失效
-const LEGACY_ENGINE_FLAGS = ["took_over", "job_desk", "job_teach", "job_trade", "job_craft", "job_labor", "job_odd"];
+const LEGACY_ENGINE_FLAGS = ["took_over", "job_desk", "job_teach", "job_univ", "job_lab", "job_trade", "job_craft", "job_labor", "job_odd"];
 // 人生结束时规则算出来的标记（legacyDerive），结局和街坊记住的事可以读；出生时带上的 leg_any / leg_house（legacyBirth）
 const LEGACY_DERIVED_FLAGS = ["x_same_year", "x_opposites", "x_many_mirrors", "x_same_trade", "x_plain_life", "x_promises_kept"];
 const LEGACY_BIRTH_FLAGS = ["leg_any", "leg_house"];
@@ -1256,7 +1256,7 @@ for (const f of FAMILY_ENGINE_FLAGS) if (!produced.has(f)) errors.push(`成家�
 // ---------- 爱好（pursuits/*.yaml，规则在 server/src/pursuit.ts、free.ts，说明见 docs/PURSUITS.md） ----------
 // 一条线一个文件，只写内容。点位、行动要等地图读完才查得了，先记在 pursuitSpots 里
 const PURSUIT_LINES = ["study", "read", "music", "paint", "sport"];
-const PURSUIT_KEYS = ["id", "name", "ages", "requires", "counts", "ranks", "ways"];
+const PURSUIT_KEYS = ["id", "name", "ages", "requires", "counts", "ranks", "ways", "lines", "gives"];
 const PURSUIT_WAY_KEYS = ["id", "name", "lv", "spots", "anywhere", "like", "requires", "lock", "who", "stats", "needs", "money", "xp", "says", "makes"];
 const PURSUIT_MAKE_KEYS = ["id", "title", "text", "steps", "rounds", "lv", "requires", "with", "money", "feat", "again", "flags", "tag"];
 const PURSUIT_REQ_KEYS = ["minAge", "maxAge", "flags", "notFlags"];
@@ -1264,6 +1264,7 @@ const PURSUIT_ANCHORS = { "@desk": /(^|_)desk(_|$)/, "@corner": /(^|_)corner(_|$
 const pursuitRaw = load("pursuits/common.yaml") ?? {};
 const pursuits = { ...pursuitRaw, list: [] };
 const pursuitSpots = []; // [在哪儿写的, 做法, 点位选择]
+const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项: -几分 } }]，关口读完再编
 {
   const P = pursuitRaw, at = "pursuits/common.yaml", num = (x, lo, hi) => typeof x === "number" && x >= lo && x <= hi;
   const word = (w, t, max) => { if (typeof t !== "string" || !t.trim() || [...t].length > max) errors.push(`${w}: 1 ~ ${max} 个字（${t}）`); else if (/[她]|(?<!吉)他/.test(t)) errors.push(`${w}: 不写他 / 她`); };
@@ -1353,6 +1354,8 @@ const pursuitSpots = []; // [在哪儿写的, 做法, 点位选择]
       if (!ways.some((y) => y.lv === 0)) errors.push(`${w}.ways: 至少一种 lv: 0 的，不然没法开头`);
       const bare = [];
       for (let lv = 1; lv <= 10; lv++) { if (!ways.some((y) => y.lv === lv) && !ways.some((y) => y.makes.some((m) => m.lv === lv))) bare.push(lv); produced.add(`pu_${k.id}_${lv}`); }
+      for (const f of k.gives ?? []) { if (!/^[a-z][a-z0-9_]*$/.test(f)) errors.push(`${w}.gives: 标记用小写字母、数字、下划线（${f}）`); produced.add(f); }
+      if (k.lines) pursuitLines.push([`${w}.lines`, k.id, k.lines]);
       if (bare.length) console.warn(`! ${w}：升到 ${bare.join("、")} 级什么都没开出来（没有 lv 等于它的做法，也没有东西可做）`);
       pursuits.list.push({ id: k.id, line, name: k.name, ages: k.ages, requires: k.requires ?? {}, counts: k.counts ?? [], ranks, ways });
     }
@@ -2444,9 +2447,22 @@ const eras = { decades: [], cohorts: [], events: [] };
     // 每样本事至少要有一处用：挪线，或者有内容 / 规则读它的标记。学了没用的不收
     if (!Object.keys(k.lines).length && !read.has(`sk_${k.id}`)) errors.push(`${at}: 学到手什么都不动（没有 lines，也没有内容读 sk_${k.id}）`);
   }
+  // 爱好练到几级也挪线（pursuits/*.yaml 的 lines）：标记 pu_<爱好>_<级> 一级一个、一直留着，所以写的是「到了这一级再低几分」，一级一级累加
+  for (const [at, id, lines] of pursuitLines) for (const [lv, moves] of Object.entries(lines)) {
+    if (!(Number(lv) >= 1 && Number(lv) <= 10)) { errors.push(`${at}.${lv}: 几级（1 ~ 10）`); continue; }
+    for (const [key, d] of Object.entries(moves ?? {})) {
+      const [mid, oid] = key.split(".");
+      const o = msById.get(mid)?.options.find((x) => x.id === oid);
+      if (!o?.min) { errors.push(`${at}.${lv}.${key}: 没有这个关口选项，或者这条路没有线`); continue; }
+      const w = o.score ?? msById.get(mid).score ?? {};
+      if (w.money || w.close) { errors.push(`${at}.${lv}.${key}: 这条线看的是积蓄、亲近，练手艺挪不动`); continue; }
+      if (!(typeof d === "number" && d < 0 && d >= -10)) { errors.push(`${at}.${lv}.${key}: 只往下挪，一级最多 10 分`); continue; }
+      (o.eraLines ??= []).push({ flags: [`pu_${id}_${lv}`], d: Math.round(d * 10) / 100 });
+    }
+  }
   // 几样本事加上年代大事一起挪，线不能挪没了
   for (const ms of milestones) for (const o of ms.options) {
-    if (!o.min || !o.eraLines || !o.eraLines.some((l) => String(l.flags[0]).startsWith("sk_"))) continue;
+    if (!o.min || !o.eraLines || !o.eraLines.some((l) => /^(sk|pu)_/.test(String(l.flags[0])))) continue;
     const down = o.eraLines.filter((l) => l.d < 0).reduce((a, l) => a + l.d, 0);
     if (o.min + down <= o.min * 0.35) errors.push(`events#${ms.id}.${o.id}: 年代和本事加起来把线挪掉了六成半以上（${o.min} → ${Math.round((o.min + down) * 100) / 100}）`);
   }

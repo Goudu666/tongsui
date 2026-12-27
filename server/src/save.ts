@@ -151,6 +151,11 @@ function lifeRepair(s: LifeState, c: Content): string[] {
     s.abode[ROLES[ab]] = BIRTH_OLD_HOME;
   }
   birthMark(s, c); // 几等人家、住哪儿（旧存档没有）
+  // 念过大学的旧存档没有 uni 这一个标记，考研那条路认它（docs/STUDY.md）
+  if (s.persons) for (var un = 0; un < ROLES.length; un++) {
+    var up = s.persons[ROLES[un]];
+    if (up.flags.indexOf("uni") < 0 && ["uni_away", "uni_near", "uni_abroad"].some(function (f) { return up.flags.indexOf(f) >= 0; })) up.flags = up.flags.concat(["uni"]);
+  }
 
   var w = s.world;
   if (s.phase === "life" && w) {

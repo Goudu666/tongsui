@@ -15,7 +15,8 @@
   stage: young
   age: 26
   title: 站住脚
-  requires: { notFlags: [own_shop, own_stall, no_job, laid_off] }
+  # 还在念研究生、博士的，刚进研究所的，不过这一道（他们的关是二十五、二十九，content/events/study_gates.yaml）
+  requires: { notFlags: [own_shop, own_stall, no_job, laid_off, grad, phd, job_lab] }
   text: 干了四年，手上的活儿熟了。往上走一步，换个地方，还是就这么干下去？
   options:
     - id: up_desk
@@ -164,7 +165,7 @@
       lock: 这一步你用不着
       hide: true
       tags: [competitive]
-      effects: { self: { mood: 3 }, drop: [job_desk, job_pull, job_teach, job_trade, job_craft, job_labor, job_succeed, job_odd, rank1, rank2], flags: [job_desk, switched] }
+      effects: { self: { mood: 3 }, drop: [job_desk, job_pull, job_teach, job_trade, job_craft, job_labor, job_succeed, job_odd, job_univ, job_lab, rank1, rank2], flags: [job_desk, switched] }
     - id: to_trade
       text: 辞了，出来做买卖
       score: { charm: 0.7, luck: 0.3 }
@@ -174,7 +175,7 @@
       lock: 这一步你用不着
       hide: true
       tags: [adventure]
-      effects: { self: { mood: 2 }, drop: [job_desk, job_pull, job_teach, job_trade, job_craft, job_labor, job_succeed, job_odd, rank1, rank2], flags: [job_trade, switched] }
+      effects: { self: { mood: 2 }, drop: [job_desk, job_pull, job_teach, job_trade, job_craft, job_labor, job_succeed, job_odd, job_univ, job_lab, rank1, rank2], flags: [job_trade, switched] }
     - id: to_craft
       text: 拜个师傅学手艺
       score: { body: 0.5, mind: 0.5 }
@@ -183,7 +184,7 @@
       lock: 这一步你用不着
       hide: true
       tags: [patient]
-      effects: { self: { mood: 2 }, drop: [job_desk, job_pull, job_teach, job_trade, job_craft, job_labor, job_succeed, job_odd, rank1, rank2], flags: [job_craft, switched] }
+      effects: { self: { mood: 2 }, drop: [job_desk, job_pull, job_teach, job_trade, job_craft, job_labor, job_succeed, job_odd, job_univ, job_lab, rank1, rank2], flags: [job_craft, switched] }
     # 殷实：家里托人调个好位置。线比本行升一级低一截，要花钱，钱从三十岁安家那头出
     - id: seat
       text: 家里托人，调个好位置
@@ -364,6 +365,35 @@
       effects:
         self: {mood: 6}
         flags: [rank2]
+    # 大学里、研究所里的人（docs/STUDY.md）：没有二十六岁那一级，三十六岁一步评上
+    - id: ac_univ
+      text: 评上副教授
+      score: {mind: 0.8, charm: 0.2}
+      min: 8.9
+      requires:
+        flags: [job_univ]
+        notFlags: [own_shop, own_stall, no_job, laid_off, rank2]
+      lock: 不是你这一行
+      hide: true
+      joins: top_desk
+      tags: [competitive]
+      effects:
+        self: {mood: 6}
+        flags: [rank2]
+    - id: ac_lab
+      text: 评上副研究员
+      score: {mind: 1}
+      min: 9.6
+      requires:
+        flags: [job_lab]
+        notFlags: [own_shop, own_stall, no_job, laid_off, rank2]
+      lock: 不是你这一行
+      hide: true
+      joins: top_desk
+      tags: [competitive]
+      effects:
+        self: {mood: 6}
+        flags: [rank2]
     # 看本事的几行（坐办公室、托关系、教书、厂里、外地）另有一条花钱的路：读个在职、进修。中年属性长不太动了，
     # 三十到三十六这两个日子里挪得动的是积蓄：买了房的人从零攒起，下了班多揽活的人攒得快（清贫人家拿时间换钱）
     - id: study
@@ -382,7 +412,7 @@
       text: 熬了这些年，升了一级
       score: { mind: 0.4, charm: 0.3, body: 0.3 }
       min: 8.6
-      requires: { notFlags: [rank1, own_shop, own_stall, no_job, laid_off] }
+      requires: { notFlags: [rank1, own_shop, own_stall, no_job, laid_off, job_univ, job_lab] }
       lock: 这一步你用不着
       hide: true
       tags: [patient]

@@ -124,6 +124,12 @@ function pursuitPct(c: Content, e: PursuitEntry): number {
   return Math.floor(lifeClamp((e.xp - lo) / (t[e.lv] - lo), 0, 1) * 100);
 }
 
+/** 挪关口线的标记 pu_<爱好>_<级>（build-content 编进 eraLines）给人看怎么叫；不是这种标记返回空的 */
+function pursuitLineName(c: Content, flag: string): string {
+  var m = /^pu_([a-z0-9]+)_(\d+)$/.exec(flag), def = m ? pursuitFind(c, m[1]) : null;
+  return def ? def.name + " " + m![2] + " 级" : "";
+}
+
 function pursuitMeets(p: Person, age: number, rq: PursuitWay["requires"]): boolean {
   if (rq.minAge !== undefined && age < rq.minAge) return false;
   if (rq.maxAge !== undefined && age > rq.maxAge) return false;

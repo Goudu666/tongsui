@@ -14,7 +14,7 @@ const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
 const RisoBox := preload("res://scripts/ui/riso_box.gd")
 
-const JOB_NAME := {"job_desk": "坐办公室", "job_teach": "教书", "job_trade": "做买卖", "job_craft": "手艺", "job_labor": "力气活", "job_odd": "打零工"}
+const JOB_NAME := {"job_desk": "坐办公室", "job_teach": "教书", "job_univ": "大学教书", "job_lab": "研究所", "job_trade": "做买卖", "job_craft": "手艺", "job_labor": "力气活", "job_odd": "打零工"}
 const MAX_WIDTH := 2000.0  ## 横屏时整本最宽这么多
 const TAB_REMEMBERED := "remembered"
 const TAB_KEPT := "kept"

@@ -269,7 +269,7 @@
   kind: solo
   stage: young
   weight: 3
-  requires: { minAge: 23, maxAge: 28, flags: [fam_rich], notFlags: [fam_cut, own_shop, left_city] }
+  requires: { minAge: 23, maxAge: 28, flags: [fam_rich], notFlags: [fam_cut, own_shop, left_city, grad, phd] }
   title: 本钱
   text: 爸妈把你叫回家，说你要是想自己干点什么，家里出本钱。存折搁在饭桌上。
   options:
@@ -291,7 +291,7 @@
   kind: solo
   stage: young
   weight: 3
-  requires: { minAge: 23, maxAge: 28, flags: [fam_nest], notFlags: [fam_rich, fam_poor, own_shop, left_city] }
+  requires: { minAge: 23, maxAge: 28, flags: [fam_nest], notFlags: [fam_rich, fam_poor, own_shop, left_city, grad, phd] }
   title: 柜底的存折
   text: 家里大人从柜底拿出那本一直不让动的存折，搁在你面前：「想自己干点什么，就拿去。」
   options:

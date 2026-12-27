@@ -464,7 +464,7 @@
   kind: solo
   stage: young
   weight: 2
-  requires: { minAge: 23, maxAge: 25, notFlags: [job_trade, job_odd, own_shop, own_stall, no_job, laid_off], local: true }
+  requires: { minAge: 23, maxAge: 25, notFlags: [job_trade, job_odd, own_shop, own_stall, no_job, laid_off, grad, phd], local: true }
   title: 搬家
   text: 礼拜天领导搬家，叫了几个年轻的去搭把手。对门前天就约好了跟你去河边。
   options:
@@ -485,7 +485,7 @@
   kind: solo
   stage: young
   weight: 2
-  requires: { minAge: 27, maxAge: 29, notFlags: [job_trade, job_odd, own_shop, own_stall, no_job, laid_off] }
+  requires: { minAge: 27, maxAge: 29, notFlags: [job_trade, job_odd, own_shop, own_stall, no_job, laid_off, grad, phd] }
   title: 年终那顿饭
   text: 年终聚餐，领导端着杯子挨桌敬过来。一桌人都站起来了，你手里攥着一瓶汽水。
   options:
@@ -600,7 +600,7 @@
   kind: solo
   stage: young
   weight: 2
-  requires: { minAge: 27, maxAge: 29, notFlags: [rank1, left_city, own_shop, own_stall, no_job, laid_off] }
+  requires: { minAge: 27, maxAge: 29, notFlags: [rank1, left_city, own_shop, own_stall, no_job, laid_off, grad, phd] }
   title: 门后的衬衫
   text: 跟你同一年干上这一行的，都往上走了一步。你妈什么也没问，晚上把你明天穿的衬衫熨好，挂在了门后。
   options:

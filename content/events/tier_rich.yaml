@@ -241,7 +241,7 @@
   kind: solo
   stage: young
   weight: 3
-  requires: { minAge: 23, maxAge: 29, flags: [fam_rich], notFlags: [fam_cut, job_trade, job_craft, job_labor, job_odd, job_succeed, own_shop, own_stall, quit_job, no_job, laid_off, left_city, seat_pull] }
+  requires: { minAge: 23, maxAge: 29, flags: [fam_rich], notFlags: [fam_cut, job_trade, job_craft, job_labor, job_odd, job_succeed, own_shop, own_stall, quit_job, no_job, laid_off, left_city, seat_pull, grad, phd] }
   title: 调令
   text: 你在饭桌上嫌过一句单位的活儿没意思。过了一个礼拜，调令下来了，去的正是你随口提过的那家。
   options:
@@ -263,7 +263,7 @@
   kind: solo
   stage: young
   weight: 10
-  requires: { minAge: 23, maxAge: 29, flags: [fam_cut], notFlags: [left_city, no_job] }
+  requires: { minAge: 23, maxAge: 29, flags: [fam_cut], notFlags: [left_city, no_job, grad, phd] }
   title: 一个月的饭钱
   text: 家里不管你了。月底工钱下来，你妈在饭桌上说：「往后在家吃饭，一个月交一份饭钱。」
   options:

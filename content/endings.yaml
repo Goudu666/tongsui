@@ -124,6 +124,18 @@ pair:
     title: 小场子
     text: 一个在小场子唱了半辈子，没唱出名。台底下靠墙那张桌，几十年总坐着同一个人。
     requires: { flags: [rx_fw_sing_small], minClose: 25, notFlags: [p_estranged] }
+  # 念书那条路（docs/STUDY.md）：那颗暗星填的是 TA 的小名
+  - id: e_star
+    title: 没有月亮的晚上
+    text: 有一颗很暗的星，登记的是对门的小名。没有月亮的晚上，两个人搬着椅子上楼顶找，十回有八回找不着。
+    apart: { text: "有一颗很暗的星，登记的是另一个人的小名。没有月亮的晚上，两个人搬着椅子去河边找，十回有八回找不着。" }
+    requires: { flags: [sd_star_ta], minClose: 30, notFlags: [p_estranged] }
+  # TA 在实验室熬着，饭是对门送的
+  - id: e_lunchbox
+    title: 还饭盒
+    text: 一个念书念到三十岁，实验楼的灯总是末一个灭。那几年的晚饭，是对门装在饭盒里送来的。后来还了一辈子饭盒。
+    apart: { text: "一个念书念到三十岁，实验楼的灯总是末一个灭。那几年的晚饭，是另一个骑着车送来的。后来还了一辈子饭盒。" }
+    requires: { flags: [scholar, sd_fed], minClose: 40, notFlags: [p_married, p_estranged] }
   # 自费印了本书
   - id: e_book
     title: 头一本
@@ -324,6 +336,46 @@ lives:
     title: 头一场
     text: "{name} 小时候没演成的戏，白了头才开锣。散场收凳子，一个小孩攥着瓶盖，排上了明天的队。"
     requires: { flags: [puppet_finish] }
+
+  # ---- 念书这条路（docs/STUDY.md） ----
+  - id: l_field_math
+    title: 九页纸
+    text: "{name} 留下一道题的解法，九页纸。后来的学生嫌长，改成了三页。原稿头一行，沾着一点牙膏。"
+    requires: { flags: [st_field, maj_math] }
+  - id: l_field_star
+    title: 一颗暗星
+    text: "有一颗星是 {name} 头一个看见的。很暗，得等没有月亮的晚上，还得有人指给你。"
+    requires: { flags: [st_field, maj_star] }
+  - id: l_field_bridge
+    title: 过桥的人
+    text: "{name} 画的桥上，天天有人过。没人知道是谁画的，都知道走到当中，跺跺脚，挺结实。"
+    requires: { flags: [st_field, maj_bridge] }
+  - id: l_field_med
+    title: 多出来的号
+    text: "挂号处的人说，{name} 的号总比别人多五个。那五个，都是下了班以后看的。"
+    requires: { flags: [st_field, maj_med] }
+  - id: l_field_word
+    title: 两个方框
+    text: "{name} 一辈子认出来四个字。头一个是「邻」：两个方框，挨着。"
+    requires: { flags: [st_field, maj_word] }
+  - id: l_prof
+    title: 末一堂课
+    text: "{name} 讲完末一堂课，拿起板擦。底下有个学生喊：先别擦。黑板就那么留了三天。"
+    requires: { flags: [prof], minDiedAge: 60 }
+  - id: l_lab
+    title: 靠窗的座
+    text: "{name} 在图书馆靠窗那个座，坐了几十年。管书的换了四个，都知道那儿不用占。"
+    requires: { flags: [scholar] }
+  # 三四十岁考上的大学
+  - id: l_late_uni
+    title: 扣不住的帽子
+    text: "{name} 四十来岁照的毕业照，帽子小了一号。那张相片一直摆在头里，比结婚照还靠前。"
+    requires: { flags: [sd_grad_cap] }
+  # 念不进书，手底下有别的
+  - id: l_bell
+    title: 上课铃
+    text: "{name} 家的门铃是一口旧电铃。一按，楼上楼下的孩子都往外跑，以为下课了。"
+    requires: { flags: [st_bell], minDiedAge: 60 }
 
   # ---- 接下了家里的营生 ----
   - id: l_heir_breakfast

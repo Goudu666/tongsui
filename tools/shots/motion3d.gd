@@ -76,7 +76,9 @@ func _box(size: Vector3, at: Vector3, c := Color("#8d8577")) -> void:
 	bag.append(b)
 
 
-func _person(who: String, act: String) -> Node3D:
+func _person(who: String, act_: String) -> Node3D:
+	var act := act_.get_slice("/", 0)      # strum/solo：只看弹吉他的 solo 那一出，和 --trick 一样
+	var trick := act_.get_slice("/", 1) if "/" in act_ else str(opt.get("trick", ""))
 	var w := who.split(":")
 	var f := Figure.new()
 	vp.add_child(f)
@@ -91,6 +93,7 @@ func _person(who: String, act: String) -> Node3D:
 	f.set_process(false)
 	Mannequin.dress(f)
 	seed(7)
+	f.skill = float(opt.get("skill", 0.5))   # --skill=0..1：手上几分功夫（pursuit3d.gd）
 	if act in ["walk", "skit"]:
 		f.walking = act == "walk"
 		f.speed = float(opt.pace)
@@ -104,6 +107,9 @@ func _person(who: String, act: String) -> Node3D:
 		f.loop = act
 		if act in Figure.Daily.ALL:
 			f.live = act
+	if trick != "":                    # --trick=solo：一直做的那几件事只看这一出花样，t0 从它起手算
+		f.animate(0.01)
+		f._everyday().pursuit.only(act, trick)
 	for kv in str(opt.get("place", "")).split(",", false):
 		f.place[kv.get_slice(":", 0)] = float(kv.get_slice(":", 1))   # --place=seat:0.44,table:0.73,edge:0.24
 	bag.append(f)
@@ -152,7 +158,7 @@ func _run() -> void:
 	for job in str(opt.jobs).split(";", false):
 		var act: String = job.get_slice("@", 0)
 		var who := job.get_slice("@", 1).split(",")
-		var label := "%s_%s" % [act, job.get_slice("@", 1).replace(":", "_").replace(",", "-")]
+		var label := "%s_%s" % [act.replace("/", "-"), job.get_slice("@", 1).replace(":", "_").replace(",", "-")]
 		if act.begins_with("duo-"):
 			label = job.replace("@", "_")
 			await _duo(act.substr(4), who[0], label, film)
@@ -160,6 +166,8 @@ func _run() -> void:
 			_reach(act, who[0], label)
 		elif film > 0:
 			await _film(act, who, label, film)
+		elif opt.has("grid"):
+			await _grid(act, who[0], label)
 		else:
 			await _strip(act, who[0], label)
 		for b in bag:
@@ -294,6 +302,32 @@ func _strip(act: String, who: String, label: String) -> void:
 	else:
 		_aim(tall * 1.25, tall * 0.53)
 	await _shoot("%s/%s.png" % [opt.out, label])
+
+
+## 一个人一格一格照（--grid，格子大小 --cell=360x420）：镜头正对着他，不像 _strip 那样越靠边看得越斜。看朝镜头的角度、脸露不露用这个
+func _grid(act: String, who: String, label: String) -> void:
+	var f := _person(who, act)
+	var cell := str(opt.get("cell", "340x400")).split("x")
+	vp.size = Vector2i(int(cell[0]), int(cell[1]))
+	if opt.has("close"):
+		_aim(float(opt.get("tall", 0.66)), f.height * float(opt.get("eye", 0.86)) - (0.30 * f.height if opt.has("sit") else 0.0))
+	else:
+		_aim(f.height * 1.22, f.height * 0.53)
+	var cols := int(opt.cols)
+	var rows := int(opt.get("rows", 1))
+	var sheet := Image.create(vp.size.x * cols, vp.size.y * rows, false, Image.FORMAT_RGB8)
+	_advance(f, float(opt.t0))
+	for i in cols * rows:
+		if opt.yaw != "":
+			f.rotation.y = -f._yaw + deg_to_rad(float(opt.yaw) + (360.0 / (cols * rows) * i if opt.has("spin") else 0.0))   # --spin：一格转一点，转一圈
+		for k in 2:
+			await process_frame
+		await RenderingServer.frame_post_draw
+		var im := vp.get_texture().get_image()
+		im.convert(Image.FORMAT_RGB8)
+		sheet.blit_rect(im, Rect2i(Vector2i.ZERO, vp.size), Vector2i(i % cols, i / cols) * vp.size)
+		_advance(f, float(opt.step))
+	sheet.save_png("%s/%s.png" % [opt.out, label])
 
 
 func _film(act: String, who: Array, label: String, fps: int) -> void:

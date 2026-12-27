@@ -90,12 +90,12 @@ walls:
       ask: 人家随手比划了一下，明白了
       leave: 搁了两天再动手，顺当多了
 visits:
-  - { text: 窗外下起雨来，屋里更静了, mood: 4 }
-  - { text: 楼下有人喊吃饭，喊的不是你, mood: 3 }
-  - { text: 邻居端来一碗绿豆汤, mood: 6 }
-  - { text: 停电了，点了根蜡烛接着来, spark: true }
+  - { home: true, text: 窗外下起雨来，屋里更静了, mood: 4 }
+  - { home: true, text: 楼下有人喊吃饭，喊的不是你, mood: 3 }
+  - { home: true, text: 邻居端来一碗绿豆汤, mood: 6 }
+  - { home: true, text: 停电了，点了根蜡烛接着来, spark: true }
   - { text: 一只猫蹲在旁边看了半天, mood: 6 }
-  - { text: 收音机里放了首老歌, mood: 4 }
+  - { home: true, text: 收音机里放了首老歌, mood: 4 }
   - { ages: [3, 17], text: 妈妈推开门看了一眼，又带上了, mood: 3 }
   - { ages: [22, 60], text: 手机响了两声，没去管它, mood: 3 }
   - { line: music, text: 楼上有人跟着哼了两句, spark: true }
@@ -108,3 +108,207 @@ visits:
   - { line: paint, text: 颜料蹭到了鼻子上, mood: 5 }
   - { line: sport, text: 起风了，凉快, mood: 5 }
   - { line: sport, text: 场边有人叫了声好, spark: true }
+  - { home: true, text: 锅里炖着东西，香味从门缝钻进来, mood: 4 }
+  - { home: true, text: 楼上掉下来一件衣服，挂在窗台上, mood: 3 }
+  - { home: true, text: 有人敲错了门，说了声对不起, mood: 2 }
+  - { home: true, text: 一只麻雀落在窗台上，歪着头看, mood: 5 }
+  - { home: true, text: 墙上的钟停了，谁也没发觉, spark: true }
+  - { home: true, text: 楼道里有人搬家，柜子卡在拐弯那儿, mood: 3 }
+  - { home: true, text: 隔壁炒辣椒，呛得打了三个喷嚏, mood: 3 }
+  - { home: true, text: 桌子腿有点晃，垫了块纸，稳了, mood: 4 }
+  - { home: true, text: 对面楼有扇窗也亮着灯, spark: true }
+  - { home: true, text: 水壶响了，跑去关火, mood: 2 }
+  - { home: true, text: 晒过的被子抱进来，屋里一股太阳味, mood: 6 }
+  - { home: true, text: 一只蚂蚁从桌上走过去，等它走完, mood: 4 }
+  - { home: true, text: 雨点敲着铁皮棚，一下一下的, spark: true }
+  - { home: true, text: 门缝底下塞进来一张小广告, mood: 2 }
+  - { home: true, text: 暖壶塞子自己蹦了一下, mood: 3 }
+  - { home: true, text: 屋里进来一只蝴蝶，又找着窗户出去了, mood: 6 }
+  - { home: true, text: 抽屉里翻出一把不知道开哪儿的钥匙, mood: 4 }
+  - { home: true, text: 窗户没关严，日历翻过去好几页, mood: 3 }
+  - { text: 天边烧起一片红，抬头看了一会儿, mood: 6 }
+  - { text: 卖冰棍的推着车过去了, mood: 4 }
+  - { text: 不知道谁家在放鞭炮, mood: 4 }
+  - { text: 风里有股桂花味, spark: true }
+  - { text: 远处火车响了一声, spark: true }
+  - { text: 一群鸽子带着哨音飞过去, mood: 5 }
+  - { text: 兜里摸出一块糖，不记得哪天的, mood: 5 }
+  - { text: 手上起了个茧子，摸了摸, mood: 3 }
+  - { text: 太阳从云里出来，影子一下子清楚了, mood: 4 }
+  - { text: 有人喊你的名字，回头，是喊别人的, mood: 3 }
+  - { text: 闻见刚出炉的烧饼味, mood: 5 }
+  - { text: 掉了一颗扣子，揣进兜里, mood: 2 }
+  - { text: 路灯一盏一盏亮了, mood: 5 }
+  - { text: 身后有个孩子学你的样子, mood: 6 }
+  - { text: 肚子叫了一声，旁边的人听见了, mood: 3 }
+  - { text: 打了个喷嚏，前头想不通的忽然通了, spark: true }
+  - { ages: [3, 12], text: 书包里翻出半块压扁的饼干, mood: 5 }
+  - { ages: [3, 12], text: 牙松了一颗，拿舌头顶着玩, mood: 3 }
+  - { ages: [3, 12], text: 小伙伴在楼下喊，喊了三遍, mood: 4 }
+  - { ages: [3, 12], text: 手背上用圆珠笔画的表，还是三点, mood: 5 }
+  - { ages: [3, 12], text: 蚊子包挠成了一个十字, mood: 3 }
+  - { ages: [13, 19], text: 脸上冒了个痘，对着玻璃看了看, mood: 2 }
+  - { ages: [13, 19], text: 手机里进来一条短信，发错了的, mood: 3 }
+  - { ages: [13, 19], text: 裤腿又短了一截, mood: 3 }
+  - { ages: [13, 19], text: 有人吹着口哨走过去，不是吹给你的, mood: 3 }
+  - { ages: [20, 39], text: 工资到账了，看了一眼，接着来, mood: 6 }
+  - { ages: [20, 39], text: 同学群里有人晒孩子，点了个赞, mood: 3 }
+  - { ages: [20, 39], text: 快递到了，是上个月买的, mood: 5 }
+  - { ages: [20, 39], text: 拔了一根白头发，才一根, mood: 3 }
+  - { ages: [40, 59], text: 孩子来电话，说完一句就挂了, mood: 4 }
+  - { ages: [40, 59], text: 膝盖响了一声，换了条腿, mood: 2 }
+  - { ages: [40, 59], text: 翻出一件年轻时候的衣服，还穿得上, mood: 7 }
+  - { ages: [40, 59], text: 有人管你叫叔叔阿姨，已经不愣了, mood: 3 }
+  - { ages: [60, 95], text: 收音机报天气，说明天比今天暖和, mood: 4 }
+  - { ages: [60, 95], text: 花镜架在头顶上，找了半天, mood: 4 }
+  - { ages: [60, 95], text: 孙子辈的打来视频，只看见一个脑门, mood: 7 }
+  - { ages: [60, 95], text: 药吃过了没有，数了数格子, mood: 2 }
+  - { ages: [60, 95], text: 老街坊隔着窗招了招手, mood: 6 }
+  - { line: music, text: 隔壁的狗跟着叫，还在调上, mood: 6 }
+  - { line: music, text: 楼下洗菜的水声，正好合着拍子, spark: true }
+  - { line: music, text: 一个音悬在屋里，半天才散, spark: true }
+  - { line: music, text: 路过的人把这段吹成了口哨, mood: 6 }
+  - { line: music, text: 杯子里的水跟着一颤一颤的, spark: true }
+  - { line: music, text: 谁家孩子打着拍子，打错了, mood: 4 }
+  - { line: music, text: 手指头自己走到了一个没走过的地方, spark: true }
+  - { line: music, text: 窗外的人停了自行车，听完才走, mood: 7 }
+  - { line: music, text: 楼上咳嗽了一声，正咳在空拍上, mood: 4 }
+  - { line: music, text: 今天这屋子的回声特别好, spark: true }
+  - { line: music, text: 睡着的猫翻了个身，没走, mood: 5 }
+  - { line: music, text: "有人在门上贴了张条：刚才那段再来", mood: 7 }
+  - { line: study, text: 书里夹着去年的银杏叶, mood: 4 }
+  - { line: study, text: 笔没水了，正好最后一个字, mood: 3 }
+  - { line: study, text: 橡皮屑攒成了一小堆，吹了, mood: 3 }
+  - { line: study, text: 两本书上的话，忽然对上了, spark: true }
+  - { line: study, text: 窗外有人在背同一篇, mood: 5 }
+  - { line: study, text: 草稿纸上算出来个整数，准没错, spark: true }
+  - { line: study, text: 灯底下的小飞虫也停在书上, mood: 3 }
+  - { line: study, text: 困了，洗了把脸，题也清楚了, spark: true }
+  - { line: study, text: 有人放下一碗切好的苹果，走了, mood: 6 }
+  - { line: study, text: 走神画了个小人，还挺像老师, mood: 5 }
+  - { line: study, text: 翻到自己从前的笔记，字真丑, mood: 4 }
+  - { line: study, text: 一阵风，正好翻到要找的那一页, spark: true }
+  - { line: study, text: 隔壁桌的也抬起头，笑了笑, mood: 5 }
+  - { line: read, text: 书页上有个陌生人的指印, mood: 4 }
+  - { line: read, text: 看到好笑的地方，一个人笑出了声, mood: 6 }
+  - { line: read, text: 书里的人也在等一场雨, spark: true }
+  - { line: read, text: 坐过了一站，又坐了回来, mood: 4 }
+  - { line: read, text: 这一句跟心里想的一样，抄下来了, spark: true }
+  - { line: read, text: 借书卡上，前一个名字是认识的人, mood: 6 }
+  - { line: read, text: 书脊开了线，拿浆糊粘上, mood: 3 }
+  - { line: read, text: 旁边的人歪着头看是什么书, mood: 4 }
+  - { line: read, text: 看完一章才发现天黑了, mood: 5 }
+  - { line: read, text: 书里写的那条街，明明就是这儿, spark: true }
+  - { line: read, text: 字里行间有股旧报纸的味道, mood: 4 }
+  - { line: read, text: 书上有一滴不知道谁的眼泪印子, mood: 4 }
+  - { line: paint, text: 洗笔的水变成了傍晚的颜色, spark: true }
+  - { line: paint, text: 画着的那只鸟真飞走了, mood: 4 }
+  - { line: paint, text: 一个孩子问，这儿怎么是蓝的, mood: 5 }
+  - { line: paint, text: 纸上滴了一滴水，像片云, spark: true }
+  - { line: paint, text: 铅笔头短得捏不住了，套了个笔帽, mood: 3 }
+  - { line: paint, text: 退后三步看，哪儿不对一下子知道了, spark: true }
+  - { line: paint, text: 手肘蹭了一片黑，正好当影子, spark: true }
+  - { line: paint, text: 有人站在后头，吃完了一整个苹果, mood: 4 }
+  - { line: paint, text: 今天的光比昨天黄一点, mood: 4 }
+  - { line: paint, text: 颜料管里挤出最后一点红, mood: 3 }
+  - { line: paint, text: 画里的那个人，越看越像熟人, mood: 5 }
+  - { line: paint, text: 扫地的绕开了你的画架子, mood: 5 }
+  - { line: sport, text: 旁边的狗追着球跑了一圈, mood: 6 }
+  - { line: sport, text: 下了两滴雨，又停了, mood: 3 }
+  - { line: sport, text: 看台上有人织毛衣，织完一只袖子, mood: 5 }
+  - { line: sport, text: 鞋带断了，打个结接着来, mood: 3 }
+  - { line: sport, text: 汗滴在地上，一会儿就干了, mood: 3 }
+  - { line: sport, text: 今天身子特别轻, spark: true }
+  - { line: sport, text: 有个孩子在旁边学你的动作, mood: 6 }
+  - { line: sport, text: 喝了口水，水是甜的, mood: 5 }
+  - { line: sport, text: 影子缩成了脚底下一小团, mood: 3 }
+  - { line: sport, text: 一个老人看了会儿，说胳膊再松点, spark: true }
+  - { line: sport, text: 远处另一个场子也在喊好, mood: 4 }
+  - { line: sport, text: 云把太阳挡住了，正是时候, mood: 5 }
+  - { line: sport, text: 旁边的人让出了一半场地, mood: 4 }
+  - { line: sport, text: 忽然不累了，像换了口气, spark: true }
+  - { p: pingpong, text: 球滚到一个小孩脚边，又给踢回来了, mood: 5 }
+  - { p: badminton, text: 球插在树杈上，挨着去年那个, mood: 4 }
+  - { p: run, text: 有条黄狗陪着跑了一段, mood: 7 }
+  - { p: basketball, text: 球在筐上转了三圈，才掉进去, mood: 5 }
+  - { p: football, text: 球踢开了谁家的门，没人骂, mood: 5 }
+  - { p: swim, text: 一条小鱼从胳膊底下过去了, mood: 6 }
+# 头上冒的话里当场拼的那一份（server/src/pursuit_echo.ts）：{work} 做过的一样、{hours} 练了多少个钟头、{ta} 对门的名字、{way} TA 正做的、{hobby} 和 {lv} TA 做哪样几级。when 几点到几点
+echoes:
+  - { text: "{work}那回，也是这么个天。" }
+  - { text: "又想起{work}了。" }
+  - { text: "要是{work}能重来一遍就好了。" }
+  - { text: "{work}，那会儿怎么做出来的？" }
+  - { text: "比{work}那阵强点了。" }
+  - { text: "{work}还搁在柜子上呢。" }
+  - { text: "手上有 {hours} 个钟头了。" }
+  - { text: "{hours} 个钟头，都去哪儿了。" }
+  - { text: "{ta}那头忙着「{way}」呢。" }
+  - { text: "{ta}的{hobby}都 {lv} 级了。" }
+  - { text: "听动静，{ta}还没歇着。" }
+  - { text: "一抬头，{ta}也正抬头。" }
+  - { text: "{ta}不停，我也不停。" }
+  - { text: "等会儿讲给{ta}听。" }
+  - { text: "{ta}在忙「{way}」，不吵。" }
+  - { when: [6, 8], text: "天刚亮，路上还没人。" }
+  - { when: [6, 8], text: "头一口气是凉的。" }
+  - { when: [6, 9], text: "早点摊该支起来了。" }
+  - { when: [7, 10], text: "上午的手最稳。" }
+  - { when: [11, 13], text: "谁家炒菜了，葱花的。" }
+  - { when: [11, 13], text: "晌午了，影子最短。" }
+  - { when: [12, 14], text: "这个点，满楼都在睡午觉。" }
+  - { when: [13, 15], text: "知了叫得人犯困。" }
+  - { when: [16, 18], text: "放学的孩子跑过去了。" }
+  - { when: [17, 19], text: "太阳斜过来了。" }
+  - { when: [17, 19], text: "再做一会儿就该吃饭了。" }
+  - { when: [18, 20], text: "新闻联播的声音。" }
+  - { when: [19, 22], text: "灯都亮了。" }
+  - { when: [20, 22], text: "这个点最安静。" }
+  - { when: [21, 22], text: "再一会儿就睡。" }
+  - { when: [20, 22], text: "明天接着来。" }
+  - { line: music, text: "{work}里那个弯，现在过得去了。" }
+  - { line: music, text: "把{work}又在心里过了一遍。" }
+  - { line: music, text: "{work}换个快慢试试。" }
+  - { line: music, text: "拿{work}开开手。" }
+  - { line: music, text: "{work}要是有人唱就好了。" }
+  - { line: music, text: "{hours} 个钟头，磨出来一个音。" }
+  - { line: music, text: "{ta}忙「{way}」，正好打着拍子。" }
+  - { line: music, when: [6, 9], text: "早上嗓子和手都没醒。" }
+  - { line: music, when: [20, 22], text: "晚上弹，自己都觉得好听。" }
+  - { line: music, when: [12, 14], text: "轻点，隔壁睡着呢。" }
+  - { line: study, text: "{work}那会儿，还不会这一步。" }
+  - { line: study, text: "{work}的草稿还夹在书里。" }
+  - { line: study, text: "照着{work}的路子再想想。" }
+  - { line: study, text: "{hours} 个钟头，纸摞到膝盖了。" }
+  - { line: study, text: "{ta}忙「{way}」，我在这儿算数。" }
+  - { line: study, when: [6, 8], text: "早上记东西快。" }
+  - { line: study, when: [20, 22], text: "夜里做题，没人催。" }
+  - { line: study, when: [13, 15], text: "字开始打架了。" }
+  - { line: read, text: "{work}里也写过这么一段。" }
+  - { line: read, text: "想起{work}，又翻回去看了眼。" }
+  - { line: read, text: "这本跟{work}能聊到一块儿去。" }
+  - { line: read, text: "{work}看完那天，也这么坐着。" }
+  - { line: read, text: "{hours} 个钟头，书签换了好几张。" }
+  - { line: read, text: "{ta}忙「{way}」，我在书里。" }
+  - { line: read, when: [6, 8], text: "早上的光，正照在这一行。" }
+  - { line: read, when: [16, 18], text: "看到这儿，天黄了。" }
+  - { line: read, when: [20, 22], text: "就剩一盏灯，和这一页。" }
+  - { line: paint, text: "{work}那个颜色，再调不出来了。" }
+  - { line: paint, text: "这一笔，跟{work}里的一样。" }
+  - { line: paint, text: "{work}要是现在画，不这么画。" }
+  - { line: paint, text: "把{work}翻出来，对着看。" }
+  - { line: paint, text: "{hours} 个钟头，笔秃了一把。" }
+  - { line: paint, text: "{ta}忙「{way}」，画下来正好。" }
+  - { line: paint, when: [6, 8], text: "早上的影子是蓝的。" }
+  - { line: paint, when: [17, 19], text: "趁着这点黄光。" }
+  - { line: paint, when: [12, 14], text: "太亮了，颜色都白了。" }
+  - { line: sport, text: "{work}那天的劲，今天也有。" }
+  - { line: sport, text: "想着{work}，腿就不酸了。" }
+  - { line: sport, text: "{work}那回，风比今天大。" }
+  - { line: sport, text: "再来一个{work}那样的。" }
+  - { line: sport, text: "{hours} 个钟头，汗都流成河了。" }
+  - { line: sport, text: "{ta}忙「{way}」，我在这儿出汗。" }
+  - { line: sport, when: [6, 8], text: "早上凉快，多来两下。" }
+  - { line: sport, when: [12, 14], text: "地都晒烫了。" }
+  - { line: sport, when: [17, 19], text: "影子拉得比我长。" }
+  - { line: sport, when: [19, 22], text: "天都黑了，还看得清。" }

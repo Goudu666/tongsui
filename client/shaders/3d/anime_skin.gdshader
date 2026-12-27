@@ -103,6 +103,8 @@ void light() {
 	SPECULAR_LIGHT += edge_glow(LIGHT_COLOR / PI, NORMAL, VIEW, LIGHT, ATTENUATION, back, 0.3) * ALBEDO * vec3(0.62, 0.50, 0.46);
 	vec3 key = LIGHT_COLOR / PI * (1.0 - back);
 	float nl = dot(NORMAL, LIGHT);
+	// 夜里几盏灯凑到一张脸上，越加越收：路灯、店里的灯、补光、月光叠满了，脸就是一张白纸，五官和血色都没了
+	float room = 1.0 - g_night * 0.92 * smoothstep(0.12, 0.62, dot(DIFFUSE_LIGHT, vec3(0.30, 0.55, 0.15)));
 	if (LIGHT_IS_DIRECTIONAL) {
 		vec3 hx = normalize((VIEW_MATRIX * vec4(head_x, 0.0)).xyz);
 		float side = dot(LIGHT, hx);
@@ -113,14 +115,14 @@ void light() {
 		float band = lit * (1.0 - lit) * 4.0;
 		vec3 c = mix(sun_shade, sun_skin, lit) + seep * band * 0.35;
 		// 太阳是黄的，肤色本来就浅，乘完红绿两格一起顶满，脸就成了一张淡黄的纸：绿和蓝收一点，留住血色
-		DIFFUSE_LIGHT += key * c;
+		DIFFUSE_LIGHT += key * c * room;
 		SPECULAR_LIGHT += key * k.b * lit * 0.42;
 	} else {
 		// 灯是橙的，脸跟着暖三四成就够；几盏叠上来收着亮。屋里的环境光偏紫，灯这一份多给点红，脸才有血色
 		float l = dot(key, vec3(0.30, 0.55, 0.15));
 		key = mix(vec3(l), key, 0.42) * vec3(1.22, 0.92, 0.74) * 1.0 / (1.0 + 1.1 * l);
 		float w = smoothstep(-0.55, 0.75, nl);
-		DIFFUSE_LIGHT += key * w * ATTENUATION * mix(0.7, 1.0, k.g);
+		DIFFUSE_LIGHT += key * w * ATTENUATION * mix(0.7, 1.0, k.g) * room;
 		SPECULAR_LIGHT += key * k.b * w * ATTENUATION * 0.25;
 	}
 }

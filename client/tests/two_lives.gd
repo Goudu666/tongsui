@@ -79,6 +79,7 @@ var _lobby_at := -99.0
 var _talk_at := 0.0
 var _talk_key := ""
 var _alibi_key := ""
+var life := {}          ## 画存哪儿要问是第几辈子（paint_art.gd）
 var _hobby := {}       ## 停下来做爱好：{ turn 哪天起, days 过几天, id 哪样, at 上回按的时候, done }
 var _hit_on := ""      ## 这一回已经出过岔子了：等它过去，下回碰上再出下一样
 
@@ -511,7 +512,7 @@ func _do_hobby() -> bool:
 		else:
 			var t: BaseButton = tickets[-1]  # 够得着的里头最难的那种
 			for b in tickets:
-				if b.title == str(h.T.way(h.T.hobby(m.content, h._pick), str(_hobby.way)).get("name", "-")):
+				if b.title == ("轮着来" if str(_hobby.way) == h.T.MIX else str(h.T.way(h.T.hobby(m.content, h._pick), str(_hobby.way)).get("name", "-"))):
 					t = b
 			_say("hobby", {"pick": h._pick, "way": t.title})
 			_log("停下来：%s，%s" % [h._pick, t.title])

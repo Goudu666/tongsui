@@ -29,23 +29,26 @@ varying vec3 round_t;     // 那颗球上从头顶往下走的方向：天使环
 varying float hair_lock;  // 这一束的号，-0.5..0.5
 varying float hair_edge;   // 这一束自己的面朝镜头几成：亮边要它也侧着才算
 varying float hair_puff;  // 横着在一小绺的哪儿：1 是鼓着的中间，0 是绺边上的沟
+varying float hair_end;   // 离梢多近：支出去的梢头是薄薄一片，整片都侧着，逆光的亮边不收就整根发黄，一头像戴了冠
 varying float hair_far; // 离远了几成：一根根的深浅、偏移都收掉，只留大块和一圈高光，不然缩小以后全是白噪点
 
 void vertex() {
+	float loose = 1.0;                            // 压进帽子里的不跟着甩，不然长的那几束从帽子后头甩出来
 	if (hat.y > 0.0) {                          // 帽口（前高后低）以上的头发（小辫、髻、立着的短发）压进帽子里，以下的照旧露着
 		vec3 p = VERTEX;
 		p.xz *= min(1.0, hat.y / max(length(p.xz), 0.001));
 		p.y = min(p.y, hat.z);
-		VERTEX = mix(VERTEX, p, smoothstep(hat.x - 0.015, hat.x + 0.010, VERTEX.y - 0.2 * VERTEX.z));
+		loose = 1.0 - smoothstep(hat.x - 0.015, hat.x + 0.010, VERTEX.y - 0.2 * VERTEX.z);
+		VERTEX = mix(p, VERTEX, loose);
 	}
 	float far = max(UV2.y, 0.0);                  // 贴头皮的底是负数（透了几成），当零
 	float k = far * far * 0.10;
-	VERTEX.xz += sway * min(k, 1.0);
+	VERTEX.xz += sway * min(k, 1.0) * loose;
 	{
 		// 离根 len 米的地方，本来垂在正下方，现在垂到 hang 那边：越往梢偏得越多，贴着头皮的不动
 		float len = far * SPAN;
 		vec3 g = mix(hang_near, hang_far, smoothstep(0.05, 0.30, len));
-		vec3 off = (g - vec3(0.0, -1.0, 0.0)) * len * smoothstep(0.02, 0.16, len);
+		vec3 off = (g - vec3(0.0, -1.0, 0.0)) * len * smoothstep(0.02, 0.16, len) * loose;
 		// 往头和脖子里钻的那一份挡掉大半：低头时后脑勺的头发搭在脖子上，两边的滑到脸前
 		vec2 out_dir = normalize(VERTEX.xz + vec2(0.0001));
 		float inward = min(0.0, dot(off.xz, out_dir));
@@ -90,6 +93,7 @@ void fragment() {
 	float away = smoothstep(0.6, 2.0, mip);
 	hair_far = away;
 	hair_lock = UV2.x - 0.5;
+	hair_end = smoothstep(0.25, 0.70, along) * smoothstep(0.35, 0.9, max(UV2.y, 0.0));
 	a *= 1.0 - away * step(0.95, COLOR.b);        // 飞出来的单丝，远了比一个像素还细，只会闪
 	c *= 1.0 + (UV2.x - 0.5) * mix(0.24, 0.08, away);
 	c *= 1.0 + (tx.r - 0.5) * 0.34 * fine;
@@ -134,7 +138,9 @@ void light() {
 	// 远了 NORMAL 就是那颗球的，垂在两边的一整片都算侧着：要这一束自己的面也侧过去才亮，再封个顶、带上发色，不然像戴了个白头盔
 	vec3 edge = LIGHT_COLOR / PI * back;
 	edge *= min(1.0, 0.62 / max(dot(edge, vec3(0.30, 0.55, 0.15)), 0.001));
-	edge *= mix(vec3(1.0), ALBEDO / max(max(ALBEDO.r, max(ALBEDO.g, ALBEDO.b)), 0.02), 0.45);
+	edge *= mix(vec3(1.0), ALBEDO / max(max(ALBEDO.r, max(ALBEDO.g, ALBEDO.b)), 0.02), mix(0.45, 0.85, hair_end));
+	// 光从梢头里透过来带的是发色，不是灯色；一小绺只亮两边的沟沿，当中还是头发
+	edge *= mix(1.0, mix(0.34, 0.05, hair_puff), hair_end);
 	SPECULAR_LIGHT += edge_glow(edge, NORMAL, VIEW, LIGHT, ATTENUATION, 1.0, 0.0) * (1.0 - smoothstep(0.30, 0.62, hair_edge)) * mix(0.55, 0.9, hair_k.z);
 	vec3 lc = LIGHT_COLOR / PI * (1.0 - back);
 	float ndl = dot(NORMAL, LIGHT);

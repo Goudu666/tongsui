@@ -690,7 +690,7 @@ func _do_pair(h: Control) -> bool:
 	if m.modal.visible and h._page == "pair" and m.modal_body.has_node(h.BOX):
 		if _now() - float(_pair.at) > 2.0 + think:
 			_pair.at = _now()
-			var can: Array = m.modal_body.find_children("*", "BaseButton", true, false).filter(func(b): return b is PairBits.Card or (b is Button and not b.text in ["先搁下这件", "不做这样了", "接着手上的", "✓ 挨着做", "各做各的"] and not b.text.contains("翻"))).filter(func(b): return str(_hobby.get("id", "")) == "" or not str(b.get("title")).begins_with("去添"))  # 点了名要看哪样，就别换走
+			var can: Array = m.modal_body.find_children("*", "BaseButton", true, false).filter(func(b): return b is PairBits.Card or (b is Button and not b.text in ["先搁下这件", "不做这样了", "接着手上的", "✓ 挨着做", "各做各的"] and not b.text.contains("翻") and not b.text.begins_with("做成的"))).filter(func(b): return str(_hobby.get("id", "")) == "" or not str(b.get("title")).begins_with("去添"))  # 点了名要看哪样，就别换走
 			_shot("page_" + str(q._tab))
 			if can.is_empty():
 				m._close_modal()

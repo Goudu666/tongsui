@@ -1,0 +1,492 @@
+# 读过的，往后碰上（爱好「读书」，content/pursuits/read.yaml）。
+#
+# 认的是 pm_read_<书>（读完了那本）和 pu_read_<级>（读到了第几级）。没读过的这辈子碰不上，也哪儿都不提。
+# 两种事：书里的一句，日子里用上了；写出来、抄下来的东西，隔了些年自己找回来。
+# 不当答题写：没有哪一项是「书上的标准答案」，照着做、不照着做，都有下文。
+# 孩子翻出来问的那件要有孩子（has_kid）。下文在 content/after/pursuits.yaml。
+
+# ======================== 用上了 ========================
+
+- id: rb_pot
+  kind: solo
+  stage: childhood
+  weight: 14
+  requires: { minAge: 6, maxAge: 11, flags: [pm_read_home] }
+  title: 糊了的锅
+  text: 家里大人对着一口糊锅使劲，铁丝球都秃了。你站在边上，想起书里有这么一条。
+  options:
+    - id: soak
+      text: 倒上水，说泡一夜
+      tags: [patient]
+      effects: { self: { mind: 0.3, mood: 4 } }
+    - id: scrub
+      text: 接过来，一块儿刮
+      tags: [responsible]
+      effects: { self: { body: 0.2, mood: 1 } }
+    - id: recite
+      text: 把那页翻出来念
+      tags: [competitive]
+      effects: { self: { mind: 0.2, charm: 0.1, mood: 3 } }
+
+- id: rb_thunder
+  kind: solo
+  stage: childhood
+  seasons: [summer]
+  weight: 14
+  requires: { minAge: 6, maxAge: 11, flags: [pm_read_sky] }
+  title: 数三下
+  text: 天一下子黑了。闪了一道，对门捂着耳朵蹲在墙根底下，等那一声。
+  options:
+    - id: count
+      text: 蹲过去，数出声来
+      tags: [gentle]
+      effects: { self: { mind: 0.2, mood: 3 }, other: { mood: 5 }, bond: { close: 2 } }
+    - id: pull
+      text: 拉起来就往屋里跑
+      tags: [adventure]
+      effects: { self: { body: 0.2, mood: 3 }, other: { mood: 3 }, bond: { close: 1 } }
+    - id: window
+      text: 回屋，趴窗户上数
+      tags: [solitude]
+      effects: { self: { mind: 0.3, mood: 2 } }
+
+- id: rb_north
+  kind: solo
+  stage: teen
+  weight: 12
+  requires: { minAge: 12, maxAge: 17, flags: [pm_read_sky] }
+  title: 岔道
+  text: 骑车回来晚了，前头一个岔道，路灯全灭着。对门问你往哪边走。
+  options:
+    - id: star
+      text: 停下来，抬头找勺子
+      tags: [patient]
+      effects: { self: { mind: 0.3, mood: 4 }, other: { mood: 4 }, bond: { close: 2 } }
+    - id: guess
+      text: 挑一边，蹬过去再说
+      tags: [adventure]
+      effects: { self: { body: 0.3, mood: 4 }, other: { mood: 2 }, bond: { close: 1 } }
+    - id: ask
+      text: 敲路边的门问一声
+      tags: [responsible]
+      effects: { self: { charm: 0.3, mood: 1 } }
+
+- id: rb_table
+  kind: solo
+  stage: young
+  weight: 12
+  requires: { minAge: 18, maxAge: 29, flags: [pm_read_home] }
+  title: 桌子晃
+  text: 新搬来的桌子晃，筷子搁上去就滚。来帮忙的人已经在叠纸片了。
+  options:
+    - id: turn
+      text: 先别垫，转着试试
+      tags: [patient]
+      effects: { self: { mind: 0.2, mood: 4 } }
+    - id: pad
+      text: 接过纸片，塞上
+      tags: [gentle]
+      effects: { self: { charm: 0.1, mood: 2 } }
+    - id: saw
+      text: 借把锯，锯短一条腿
+      tags: [adventure]
+      effects: { self: { body: 0.2, mood: 2 } }
+
+- id: rb_gloves
+  kind: solo
+  stage: young
+  weight: 14
+  requires: { minAge: 18, maxAge: 29, flags: [pm_read_sand], alone: false }
+  title: 一副手套
+  text: TA 学着织东西，织了一副手套给你。你戴上，两只都是左手的。
+  options:
+    - id: wear
+      text: 右手反着戴，说暖和
+      tags: [gentle]
+      effects: { self: { mood: 5 }, other: { mood: 5 }, bond: { close: 3 } }
+    - id: tell
+      text: 举起来给 TA 看
+      tags: [adventure]
+      effects: { self: { mood: 5 }, other: { mood: 3 }, bond: { close: 2 } }
+    - id: book
+      text: 把那本书搁 TA 手里
+      tags: [patient]
+      effects: { self: { mind: 0.1, mood: 4 }, other: { mind: 0.2, mood: 3 }, bond: { close: 2, sync: 1 } }
+
+- id: rb_ward
+  kind: solo
+  stage: middle
+  weight: 12
+  requires: { minAge: 40, maxAge: 59, flags: [pm_read_night] }
+  title: 天黑了
+  text: 陪夜。家里老人后半夜坐起来穿鞋，说天黑了，妈该着急了。
+  options:
+    - id: rain
+      text: 说下雨呢，等雨停
+      tags: [gentle]
+      effects: { self: { mood: 2, charm: 0.1 } }
+    - id: walk
+      text: 蹲下给系鞋带，走一圈
+      tags: [responsible]
+      effects: { self: { mood: 3, energy: -6 } }
+    - id: truth
+      text: 说这儿就是家
+      tags: [patient]
+      effects: { self: { mood: -3 } }
+
+- id: rb_grain
+  kind: solo
+  stage: middle
+  weight: 10
+  requires: { minAge: 31, maxAge: 57, flags: [pm_read_wood], alone: false }
+  title: 说不到一块
+  text: 为一件小事，跟 TA 说了一晚上，越说越硬。桌上那碗汤凉透了。
+  options:
+    - id: turn
+      text: 换个头，先问饿不饿
+      tags: [gentle]
+      effects: { self: { mood: 3 }, other: { mood: 4 }, bond: { close: 2 } }
+    - id: push
+      text: 接着说，说清楚为止
+      tags: [competitive]
+      effects: { self: { mood: -4 }, other: { mood: -4 }, bond: { close: -2, sync: 1 } }
+    - id: soup
+      text: 起身把汤热上
+      tags: [patient]
+      effects: { self: { mood: 2 }, other: { mood: 3 }, bond: { close: 1 } }
+
+- id: rb_lace
+  kind: solo
+  stage: old
+  weight: 14
+  requires: { minAge: 60, flags: [pm_read_slow], alone: false }
+  title: 鞋带
+  text: 走着走着，TA 蹲下系鞋带。鞋带没开。
+  options:
+    - id: wait
+      text: 慢慢走过去，不说破
+      tags: [patient]
+      effects: { self: { mood: 5 }, other: { mood: 4 }, bond: { close: 2 } }
+    - id: look
+      text: 说，开了吗，我看看
+      tags: [gentle]
+      effects: { self: { mood: 5 }, other: { mood: 5 }, bond: { close: 2, sync: 1 } }
+    - id: squat
+      text: 也蹲下，系自己的
+      tags: [adventure]
+      effects: { self: { mood: 6 }, other: { mood: 5 }, bond: { close: 2 } }
+
+- id: rb_halllamp
+  kind: solo
+  stage: old
+  weight: 12
+  requires: { minAge: 60, flags: [pm_read_lamp] }
+  title: 门口的灯
+  text: 后半夜了，门口的灯还亮着。没有人要回来。
+  options:
+    - id: leave
+      text: 让它亮着
+      tags: [gentle]
+      effects: { self: { mood: 4 } }
+    - id: off
+      text: 关了，省点电
+      tags: [responsible]
+      effects: { self: { mood: 1 } }
+    - id: sit
+      text: 搬把椅子，坐会儿
+      tags: [solitude]
+      effects: { self: { mood: 3, mind: 0.1 } }
+
+# ======================== 找回来 ========================
+
+- id: rb_ending
+  kind: solo
+  stage: childhood
+  weight: 12
+  requires: { minAge: 6, maxAge: 11, flags: [pm_read_lamp] }
+  title: 末一页
+  text: 对门也在看灯塔那本，刚看到雾那章，抬头问你：那只猫后来怎么了？
+  options:
+    - id: hold
+      text: 说你自己看
+      tags: [patient]
+      effects: { self: { mood: 2 }, other: { mood: 2 }, bond: { sync: 1 } }
+    - id: spoil
+      text: 一口气全讲了
+      tags: [adventure]
+      effects: { self: { mood: 5 }, other: { mood: -3 } }
+    - id: again
+      text: 挤过去，从头再看
+      tags: [gentle]
+      effects: { self: { mind: 0.2, mood: 4 }, other: { mood: 5 }, bond: { close: 2 } }
+
+- id: rb_key
+  kind: solo
+  stage: teen
+  weight: 12
+  requires: { minAge: 12, maxAge: 17, flags: [pu_read_4] }
+  title: 借书处的钥匙
+  text: 阅览室要锁门了，你还差六页。管理员看了看你，把钥匙搁在桌角：看完你锁。
+  options:
+    - id: finish
+      text: 看完六页，锁好门
+      tags: [responsible]
+      effects: { self: { mind: 0.4, mood: 4 } }
+    - id: more
+      text: 看完又抽了一本
+      tags: [adventure]
+      effects: { self: { mind: 0.6, mood: 5, energy: -8 } }
+    - id: back
+      text: 把钥匙还了，明天来
+      tags: [gentle]
+      effects: { self: { charm: 0.2, mood: 1 } }
+
+- id: rb_slip
+  kind: solo
+  stage: young
+  weight: 16
+  requires: { minAge: 18, maxAge: 29, flags: [pm_read_stairs], alone: false }
+  title: 多了一行
+  text: 让人借走的那本书还回来了。诗还夹在里头，底下多了一行，笔迹你认得。
+  options:
+    - id: reply
+      text: 再接一行，借回去
+      tags: [gentle]
+      effects: { self: { mind: 0.2, mood: 6 }, other: { mood: 6 }, bond: { close: 4, sync: 2 } }
+    - id: knock
+      text: 拿着去找 TA
+      tags: [adventure]
+      effects: { self: { charm: 0.2, mood: 6 }, other: { mood: 4 }, bond: { close: 4 } }
+    - id: drawer
+      text: 收进抽屉，没提
+      tags: [solitude]
+      effects: { self: { mood: 3 } }
+
+- id: rb_glass
+  kind: solo
+  stage: young
+  weight: 14
+  requires: { minAge: 18, maxAge: 29, flags: [pm_read_print] }
+  title: 四四方方一小块
+  text: 回家吃饭，看见饭桌玻璃板底下压着你那块豆腐块，剪得四四方方，边上还有半条卖冰箱的广告。
+  options:
+    - id: nothing
+      text: 没吭声，多吃了一碗
+      tags: [patient]
+      effects: { self: { mood: 5, hunger: 10 } }
+    - id: another
+      text: 说下回写咱家
+      tags: [responsible]
+      effects: { self: { mind: 0.2, mood: 4 } }
+    - id: typo
+      text: 指给家里人看错字
+      tags: [competitive]
+      effects: { self: { mood: 4, charm: 0.1 } }
+
+- id: rb_same_page
+  kind: solo
+  stage: middle
+  weight: 14
+  requires: { minAge: 30, maxAge: 59, flags: [pm_read_clock], alone: false }
+  title: 同一页
+  text: TA 的架上也有一本《三点十分》。你抽出来，折着角的，跟你那本是同一页。
+  options:
+    - id: back
+      text: 插回去，没说
+      tags: [patient]
+      effects: { self: { mood: 5 }, bond: { sync: 2 } }
+    - id: swap
+      text: 换成自己那本
+      tags: [adventure]
+      effects: { self: { mood: 6 }, other: { mood: 5 }, bond: { close: 2, sync: 2 } }
+    - id: read
+      text: 把那句念出声
+      tags: [gentle]
+      effects: { self: { mood: 5 }, other: { mood: 5 }, bond: { close: 3 } }
+
+- id: rb_who_marked
+  kind: solo
+  stage: middle
+  weight: 16
+  requires: { minAge: 30, maxAge: 59, flags: [pu_read_5, has_kid] }
+  title: 谁划的
+  text: 孩子举着你一本旧书过来，指着页边：这句谁划的？说的什么？
+  options:
+    - id: guess
+      text: 让孩子先猜
+      tags: [patient]
+      effects: { self: { mood: 5 } }
+    - id: story
+      text: 讲划它的那天
+      tags: [gentle]
+      effects: { self: { mood: 5, charm: 0.1 } }
+    - id: pencil
+      text: 递支铅笔：你也划
+      tags: [adventure]
+      effects: { self: { mood: 6 } }
+
+- id: rb_its_me
+  kind: solo
+  stage: middle
+  weight: 16
+  requires: { minAge: 30, maxAge: 59, flags: [pm_read_floors] }
+  title: 书里那个人
+  text: 有街坊夹着你那本书来敲门，翻到折角那页：这个爱占便宜的，写的是我吧？
+  options:
+    - id: deny
+      text: 说哪能，写我自己
+      tags: [gentle]
+      effects: { self: { charm: 0.2, mood: 3 } }
+    - id: admit
+      text: 说是，后头还有好话
+      tags: [competitive]
+      effects: { self: { mood: 4 } }
+    - id: sign
+      text: 掏笔，给签个名
+      tags: [adventure]
+      effects: { self: { charm: 0.1, mood: 5 } }
+
+- id: rb_tiger
+  kind: solo
+  stage: middle
+  weight: 16
+  requires: { minAge: 30, maxAge: 59, flags: [pm_read_tiger] }
+  title: 一双拖鞋
+  text: 楼梯拐弯的台阶上，不知谁家孩子端端正正搁了双小拖鞋。边上有块饼干。
+  options:
+    - id: add
+      text: 往边上再搁一双
+      tags: [adventure]
+      effects: { self: { mood: 7 }, bond: { close: 1 } }
+    - id: call
+      text: 叫 TA 来看
+      tags: [gentle]
+      effects: { self: { mood: 6 }, other: { mood: 7 }, bond: { close: 3 } }
+    - id: eat
+      text: 把饼干咬掉一口
+      tags: [competitive]
+      effects: { self: { mood: 6, hunger: 3 } }
+
+- id: rb_bookbox
+  kind: solo
+  stage: old
+  weight: 16
+  requires: { minAge: 60, flags: [pm_read_corner] }
+  title: 还书
+  text: 有人搬来一箱新书，说小时候在这儿坐过书。
+  options:
+    - id: shelf
+      text: 一本一本码上架
+      tags: [responsible]
+      effects: { self: { body: 0.1, mood: 6 } }
+    - id: old
+      text: 找出那本坐塌的
+      tags: [patient]
+      effects: { self: { mind: 0.1, mood: 6 } }
+    - id: read
+      text: 说来都来了，念一段
+      tags: [gentle]
+      effects: { self: { charm: 0.1, mood: 7 } }
+
+- id: rb_pencil_note
+  kind: solo
+  stage: old
+  weight: 16
+  requires: { minAge: 60, flags: [pm_read_tongsui], alone: false }
+  title: 铅笔字
+  text: TA 在你稿子末页写了三个字：没完呢。
+  options:
+    - id: go
+      text: 翻过去，接着写
+      tags: [adventure]
+      effects: { self: { mood: 7 }, other: { mood: 5 }, bond: { close: 3 } }
+    - id: keep
+      text: 照原样印上去
+      tags: [gentle]
+      effects: { self: { mood: 6 }, other: { mood: 6 }, bond: { close: 3 } }
+    - id: ask
+      text: 问，后头写什么
+      tags: [patient]
+      effects: { self: { mood: 5 }, other: { mood: 5 }, bond: { close: 2, sync: 1 } }
+
+# ======================== 两个人，有一个爱看书 ========================
+
+- id: rb_one_book
+  kind: mirror
+  stage: teen
+  where: hallway
+  when: [1020, 1260]
+  hint: 台阶上摊着一本书。
+  weight: 6
+  requires: { minAge: 12, either: { flags: [pu_read_3] } }
+  title: 一本书两个人
+  text: 就借着一本，明天得还。两个人挤在台阶上看，一个看得快，一个看得慢。右边那页看完了。
+  options:
+    - id: turn
+      text: 看完就翻
+      tags: [competitive]
+      effects: { self: { mind: 0.3, mood: 2 } }
+    - id: wait
+      text: 按着页角，等着
+      tags: [patient]
+      effects: { self: { mind: 0.2, mood: 3 }, bond: { close: 2 } }
+    - id: aloud
+      text: 说，你念，我听
+      tags: [gentle]
+      effects: { self: { mind: 0.2, charm: 0.1, mood: 4 }, bond: { close: 1 } }
+  resonance:
+    turn:
+      text: 两只手一块儿伸过去，撕了个小口子。拿米饭粘上的，还书的时候谁也没吭声。
+      memory: 米粒粘的页
+      bond: { sync: 2, close: 2 }
+    wait:
+      text: 两只手都按着那个角，等了半天。原来两个人都看完了。
+      memory: 都看完了
+      bond: { sync: 3, close: 2 }
+    aloud:
+      text: 都说你念。推了半天，一人念一页，楼道灯灭了就跺一脚。
+      memory: 一人念一页
+      bond: { sync: 2, close: 3 }
+  dissonance:
+    text: 翻过去，又翻回来。天黑了，剩下的二十来页，是一个讲给另一个听的。
+    bond: { close: 1 }
+
+- id: rb_last_book
+  kind: mirror
+  stage: old
+  where: hallway
+  when: [540, 1140]
+  hint: 门口搁着两摞捆好的书。
+  weight: 6
+  requires: { minAge: 60, either: { flags: [pu_read_5] } }
+  title: 留哪本
+  text: 书太多了，要送走一半。最后剩一本，两边都没舍得放。
+  options:
+    - id: keep
+      text: 留下
+      tags: [solitude]
+      effects: { self: { mind: 0.1, mood: 4 } }
+    - id: give
+      text: 送走，给爱看的
+      tags: [gentle]
+      effects: { self: { mood: 4 }, bond: { close: 1 } }
+    - id: read
+      text: 先念完再说
+      tags: [patient]
+      effects: { self: { mood: 5 }, bond: { close: 1 } }
+  resonance:
+    keep:
+      text: 两只手一块儿按在书皮上。那就留。
+      memory: 留下的那本
+      bond: { sync: 2, close: 2 }
+    give:
+      text: 写了两个人的名字，夹在里头送走了。
+      memory: 夹着的名字
+      bond: { sync: 2, close: 2 }
+    read:
+      text: 一天念两页，念了一个冬天。
+      memory: 一天念两页
+      bond: { sync: 2, close: 4 }
+  dissonance:
+    text: 那本书在门口搁了三天，又回到架上了。
+    bond: { close: 1 }

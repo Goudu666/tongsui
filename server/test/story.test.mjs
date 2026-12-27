@@ -399,15 +399,16 @@ for (let seed = 1; seed <= LIVES; seed++) {
   const gives = new Map();
   for (const e of C.events) for (const o of e.options) for (const f of o.effects.flags) gives.set(f, [...(gives.get(f) ?? []), [e, o.id]]);
   for (const e of [...C.events, ...C.story.events]) for (const [o, r] of Object.entries(e.resonance ?? {})) for (const f of r.flags ?? []) gives.set(f, [...(gives.get(f) ?? []), [e, o]]); // 两个人选到一块儿才给的（楼顶拉钩）
+  for (const x of C.checks) for (const f of x.fail?.flags ?? []) if (byId.has(x.event)) gives.set(f, [...(gives.get(f) ?? []), [byId.get(x.event), x.option]]); // 没检定过才给的（试训没留下）
   const TRAINED = /^(pu|pl|pm|sp)_/; // 爱好主循环和各条线的口子打的标记（docs/PURSUITS.md 第 4 节），没有哪个选项给
-  const toward = (id) => {
-    const rq = byId.get(id).requires, want = new Set([...(rq.flags ?? []), ...(rq.either?.flags ?? [])]), picks = {}, not = new Set(byId.get(id).requires.notFlags ?? []);
+  const toward = (id, rq = byId.get(id).requires) => {
+    const want = new Set([...(rq.flags ?? []), ...(rq.either?.flags ?? [])]), picks = {}, not = new Set(rq.notFlags ?? []);
     for (const f of want) for (const [e, o] of gives.get(f) ?? []) { (picks[e.id] ??= new Set()).add(o); for (const g of e.requires.flags ?? []) want.add(g); }
     const base = want.has("has_kid") || want.has("wed") ? kidChoice : focusedChoice;
     const go = (s, role, ev) => {
       const o = ev.options.find((x) => picks[ev.id]?.has(x.id)) ?? null;
       if (o) return o.id;
-      const near = byId.get(id).requires.maxDistance === undefined ? null : ev.options.filter((x) => !((x.effects.bond?.distance ?? 0) > 0)); // 要住得近的，不挑搬远的
+      const near = rq.maxDistance === undefined ? null : ev.options.filter((x) => !((x.effects.bond?.distance ?? 0) > 0)); // 要住得近的，不挑搬远的
       const back0 = base(s, role, ev), back = near?.length && !near.some((x) => x.id === back0) ? near[0].id : back0;
       return ev.options.find((x) => x.id === back).effects.flags.some((f) => not.has(f)) ? (ev.options.find((x) => !x.effects.flags.some((f) => not.has(f))) ?? { id: back }).id : back;
     };
@@ -548,6 +549,17 @@ for (let seed = 1; seed <= LIVES; seed++) {
     sampledRare.add(`l_bd_${place}`);
   }
   const theatre = new Set(["l_puppet_paid", "l_puppet_teacher", "l_puppet_late"]);
+  // 练出来的小结（l_sp_* 这些）：要的标记得练到那个级、赢过那一场，抽样的人不练。先把练出来的给上，剩下的一步一步真走，走到那张小结为止
+  const drilled = C.endings.lives.filter((e) => (e.requires.flags ?? []).some((f) => TRAINED.test(f) || f.startsWith("rx_sp_")));
+  const landed = [];
+  for (const e of drilled) for (let seed = 1; seed <= TRIES; seed++) {
+    const run = story(seed, toward(e.id, e.requires), seed % 4, NEAR[seed % NEAR.length], legacy, 0, seed % 2 === 1);
+    if (!["qing", "mei"].some((r) => run.s.ending.lives[r] === e.id)) continue;
+    landed.push(`${e.id}（第 ${seed} 条）`);
+    sampledRare.add(e.id);
+    break;
+  }
+  if (drilled.length) console.log(`  练出来的小结：${landed.join("、")}`);
   const deadLife = [...lifeEnd].filter(([id, n]) => n === 0 && !theatre.has(id) && !needsLongLife.has(id) && !sampledRare.has(id) && !held(C.endings.lives.find((e) => e.id === id).requires.flags)).map(([id]) => id);
   assert.deepEqual(deadLife, [], `走不到的一生小结：${deadLife.join(", ")}`);
   // 结局不能一边倒：最常见的结局不超过一半

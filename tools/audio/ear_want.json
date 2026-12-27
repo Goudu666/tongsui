@@ -201,9 +201,8 @@
   "dishes",
   "clink"
  ],
- "cough": [
-  "cough",
-  "sneeze"
+ "cough_far": [
+  "cough"
  ],
  "act_cook": [
   "frying",
@@ -470,5 +469,288 @@
   "water",
   "ocean",
   "splash"
+ ],
+ "balloon": [
+  "burst",
+  "pop",
+  "explosion",
+  "crack"
+ ],
+ "bball_bounce": [
+  "basketball",
+  "bouncing"
+ ],
+ "bball_drop": [
+  "basketball",
+  "bouncing"
+ ],
+ "bell_a": [
+  "bicycle bell"
+ ],
+ "bell_b": [
+  "bicycle bell"
+ ],
+ "bell_c": [
+  "bicycle bell"
+ ],
+ "boat_putt": [
+  "boat",
+  "motorboat",
+  "engine"
+ ],
+ "bottles": [
+  "glass",
+  "chink"
+ ],
+ "bowl": [
+  "chink",
+  "dishes",
+  "glass"
+ ],
+ "broom": [
+  "brush",
+  "sweep",
+  "rub",
+  "broom"
+ ],
+ "bus_door": [
+  "door",
+  "hiss",
+  "steam",
+  "vehicle"
+ ],
+ "cart_wheel": [
+  "vehicle",
+  "cart",
+  "wheel",
+  "clip-clop"
+ ],
+ "chop_a": [
+  "chop"
+ ],
+ "chop_b": [
+  "chop"
+ ],
+ "clipper": [
+  "shaver",
+  "buzz",
+  "razor"
+ ],
+ "clock": [
+  "clock",
+  "tick"
+ ],
+ "cloth_rip": [
+  "tear",
+  "rip"
+ ],
+ "dish_a": [
+  "dishes",
+  "cutlery"
+ ],
+ "dish_b": [
+  "dishes",
+  "cutlery"
+ ],
+ "dish_c": [
+  "dishes",
+  "cutlery"
+ ],
+ "egg": [
+  "frying",
+  "sizzle"
+ ],
+ "factory": [
+  "machine",
+  "engine",
+  "hammer",
+  "mechanisms",
+  "industrial"
+ ],
+ "fan": [
+  "mechanical fan"
+ ],
+ "field_breeze": [
+  "wind",
+  "rustling"
+ ],
+ "freezer": [
+  "refriger",
+  "hum",
+  "mechanical fan",
+  "vehicle"
+ ],
+ "gust": [
+  "wind"
+ ],
+ "ice_block": [
+  "crack",
+  "crush",
+  "breaking"
+ ],
+ "kid_a": [
+  "laughter",
+  "child",
+  "giggle"
+ ],
+ "kid_b": [
+  "child"
+ ],
+ "kid_c": [
+  "child"
+ ],
+ "lift_ding": [
+  "ding",
+  "bell"
+ ],
+ "monkey_a": [
+  "animal",
+  "monkey"
+ ],
+ "monkey_b": [
+  "animal",
+  "monkey"
+ ],
+ "net_air": [
+  "typing",
+  "keyboard"
+ ],
+ "pages": [
+  "writing",
+  "paper",
+  "rustl"
+ ],
+ "pile": [
+  "hammer",
+  "thump",
+  "clang",
+  "thunk"
+ ],
+ "pingpong": [
+  "ping",
+  "bounc"
+ ],
+ "plop": [
+  "plop"
+ ],
+ "popcorn": [
+  "explosion",
+  "burst",
+  "boom"
+ ],
+ "rasp": [
+  "filing",
+  "rasp"
+ ],
+ "ratchet": [
+  "ratchet"
+ ],
+ "rink_roll": [
+  "skateboard",
+  "roller"
+ ],
+ "roof_wind": [
+  "wind"
+ ],
+ "school_bell": [
+  "bell",
+  "alarm"
+ ],
+ "scrape": [
+  "scrape",
+  "filing",
+  "rub"
+ ],
+ "skate_fall": [
+  "skateboard",
+  "thump",
+  "thud"
+ ],
+ "slippers": [
+  "walk"
+ ],
+ "snow_step_a": [
+  "walk",
+  "snow",
+  "crunch",
+  "crumpl"
+ ],
+ "snow_step_b": [
+  "walk",
+  "snow",
+  "crunch",
+  "crumpl"
+ ],
+ "snow_hush": [
+  "wind"
+ ],
+ "steel_drop": [
+  "clang",
+  "steel",
+  "metal"
+ ],
+ "stove": [
+  "fire",
+  "crackle"
+ ],
+ "tea_clap": [
+  "applause",
+  "clapping"
+ ],
+ "tea_laugh": [
+  "laughter"
+ ],
+ "tractor": [
+  "engine",
+  "tractor"
+ ],
+ "windchime_yard": [
+  "chime"
+ ],
+ "wok_a": [
+  "frying",
+  "sizzle"
+ ],
+ "wok_b": [
+  "frying",
+  "sizzle"
+ ],
+ "weld": [
+  "sizzle",
+  "electric",
+  "buzz",
+  "crackle"
+ ],
+ "chalk_a": [
+  "writing",
+  "scratch"
+ ],
+ "chalk_b": [
+  "writing",
+  "scratch"
+ ],
+ "chalk_c": [
+  "writing",
+  "scratch"
+ ],
+ "flask_a": [
+  "glass"
+ ],
+ "flask_b": [
+  "glass"
+ ],
+ "flask_c": [
+  "glass"
+ ],
+ "lab_bubble": [
+  "boiling",
+  "gurgling",
+  "bubbl"
+ ],
+ "vent_lab": [
+  "mechanical fan",
+  "air condition",
+  "hum",
+  "vehicle"
  ]
 }

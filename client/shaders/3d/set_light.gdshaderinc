@@ -17,9 +17,10 @@ vec3 grouped(vec3 col, vec3 world) {
 	return col * clamp(mix(l, 0.46, GROUP * back) / l, 0.6, 3.0);
 }
 
-// 聚拢：细节留在人身边。越往后、越往人头顶上去，料子上的花纹越淡，墙就是一整块颜色，眼睛才有地方歇（docs/SCENE_CRAFT.md「歇眼」）。回收掉几成
+// 聚拢：细节留在人身边。越往后、越往人头顶上去、越往镜头跟前的地上来，料子上的花纹越淡，墙和地就是一整块颜色，眼睛才有地方歇（docs/SCENE_CRAFT.md「歇眼」）。回收掉几成
 float hush(vec3 world) {
-	return 1.0 - (1.0 - 0.66 * smoothstep(0.8, 3.2, -world.z)) * (1.0 - 0.60 * smoothstep(1.9, 3.3, world.y));
+	float off = 0.66 * smoothstep(0.8, 3.2, -world.z) + 0.72 * smoothstep(0.35, 1.5, world.z);
+	return 1.0 - (1.0 - off) * (1.0 - 0.60 * smoothstep(1.9, 3.3, world.y));
 }
 
 // 投影边缘：阴影图自己糊出来的那一圈，换成一格格的网点。a 是照到几成
@@ -33,13 +34,14 @@ float sun_lit(float ndl, float att, vec2 frag, float px) {
 	return ink_step(0.05, ndl) * shadow_edge(att, frag, px);
 }
 
-// 路灯、台灯：灯底下整块亮，外头一圈网点，再外头不亮。
+// 路灯、台灯：灯底下整块亮，外头一窄圈网点，再外头淡下去。
 // back：离人身后多远（0 到 1）。人跟前的地上是网点；身后的墙上慢慢暗下去，不然墙上印着一个硬边的圆，像舞台追光
 // 灯开得多足只管亮度封顶，不管圈的大小（圈由 omni_range 定）
 vec3 lamp_lit(vec3 lc, float ndl, float att, vec2 frag, float px, float back) {
 	float v = att * smoothstep(-0.12, 0.3, ndl);
 	float core = ink_step(0.34, v);
-	float ring = ink_dots(frag + vec2(px * 0.5), px, smoothstep(0.12, 0.35, v) * 0.85);
+	// 网点只留贴着圈边的一窄条，再往外是一层淡下去的光。以前从圈边一直点到灯够得着的尽头，傍晚灯刚亮，整片地都蒙着一层点子
+	float ring = max(ink_dots(frag + vec2(px * 0.5), px, smoothstep(0.25, 0.35, v) * 0.85), 0.42 * smoothstep(0.06, 0.34, v));
 	float lit = mix(max(core, ring), smoothstep(0.02, 0.62, v), back);
 	vec3 c = lc / max(1.0, max(lc.r, max(lc.g, lc.b)));
 	// 圈里不是一块死亮：灯底下最亮，往圈边上落一档

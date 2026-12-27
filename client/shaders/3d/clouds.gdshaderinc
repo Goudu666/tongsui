@@ -15,7 +15,9 @@ vec4 cloud_row(sampler2D tex, vec2 at, float slip, float span, float lift, vec2 
 	vec2 l = normalize(mix(vec2(0.35 * clamp(to.x * 2.5, -1.0, 1.0), 0.85), to, low * 0.8) + vec2(0.0001));
 	float k = (dot(n, l) * 0.85 + mix(0.42, 0.16, low)) * mix(0.35, 1.0, t.b);
 	vec3 c = mix(shade, lit, smoothstep(0.02, 0.52, k));
-	c = mix(c, mix(lit, vec3(1.0), 0.55 * (1.0 - low)), smoothstep(0.50, 0.95, k));
+	// 顶上最亮的那一下：白天发白，夜里只比云亮一点（以前夜里也往白里提，满天白花花的，把星星和灯都比下去了）
+	float day = smoothstep(0.25, 0.65, dot(lit, vec3(0.30, 0.56, 0.14)));
+	c = mix(c, mix(lit, vec3(1.0), mix(0.10, 0.55, day) * (1.0 - low)), smoothstep(0.50, 0.95, k));
 	// 挨着落日的云：薄的边上透亮一圈，越近越金
 	float thin = 1.0 - smoothstep(0.25, 1.0, t.a * t.b);
 	c = mix(c, disc, (0.30 + 0.70 * thin) * low * 0.85 * exp(-d * 3.4));

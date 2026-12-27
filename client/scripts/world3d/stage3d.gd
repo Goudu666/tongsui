@@ -920,7 +920,7 @@ func _apply_time() -> void:
 	sky.set_shader_parameter("cloud_shadow", pal[6])
 	sky.set_shader_parameter("disc_col", Color("#f6f1e6").lerp(Color("#ffdf8c"), smoothstep(900.0, 1000.0, minute) * (1.0 - night)).lerp(pal[3], overcast))
 	sky.set_shader_parameter("night_k", night * (1.0 - overcast))
-	sky.set_shader_parameter("cloud_amt", 0.36 + overcast * 0.4)
+	sky.set_shader_parameter("cloud_amt", lerpf(0.36, 0.28, night) + overcast * 0.4)   # 夜里云少一点，天上留给星星和灯
 	# 镜头朝 -Z，主灯从镜头后照人。天空把同一段日弧投在前方，水面也用这条弧线。
 	var low := smoothstep(900.0, 1080.0, minute)
 	var disc := Vector3(lerpf(-0.20, 0.17, t), lerpf(0.15, 0.055, low), -1.0)

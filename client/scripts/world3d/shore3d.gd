@@ -176,3 +176,95 @@ func air(st: Node) -> void:
 			(mi as Node3D).visible = night > 0.04 and not parked
 	for m: ShaderMaterial in _lamp_mats:
 		m.set_shader_parameter("lit", clampf(night * 2.4, 0.0, 0.92))
+
+
+# ---------------------------------------------------------------- 成排的树、落下来的叶子和花（花堤、大学的银杏道）
+
+## 一样的树摆一丛，用 MultiMesh。list = [[位置, 大小, 朝向, 用哪棵], …]，kits 是两棵树各自的网格；
+## pieces = [[这一件叫什么, 用 kits 里哪张网格, 料], …]，换季的时候按 meta 里的 piece 开关。网格叫 shade 的只投影子
+func grove(nm: String, list: Array, kits: Array, pieces: Array, shadows: bool) -> Node3D:
+	var root := Node3D.new()
+	root.name = nm
+	add_child(root)
+	for k in kits.size():
+		var mine: Array = list.filter(func(t: Array) -> bool: return int(t[3]) == k)
+		if mine.is_empty():
+			continue
+		for piece: Array in pieces:
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.mesh = kits[k][piece[1]]
+			mm.instance_count = mine.size()
+			for i in mine.size():
+				mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, mine[i][2] * 0.35).scaled(Vector3.ONE * float(mine[i][1])), mine[i][0]))
+			var mi := MultiMeshInstance3D.new()
+			mi.name = "%s_%d" % [piece[0], k]
+			mi.set_meta("piece", piece[0])
+			mi.multimesh = mm
+			mi.material_override = piece[2]
+			if piece[1] == "shade":
+				mi.name += "_shade"
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+			elif not shadows or piece[0] != "wood":
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			root.add_child(mi)
+	return root
+
+
+## 地上落的一层：spots 落在哪儿，shape 一片的样子（三角形的点，一米大），small..big 一片多大。返回 [节点, MultiMesh]，颜色换季时再上
+func litter(spots: Array, shape: Array, small: float, big: float) -> Array:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for p: Vector3 in shape:
+		st.set_normal(Vector3.UP)
+		st.set_color(Color.WHITE)
+		st.add_vertex(p)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.mesh = st.commit()
+	mm.instance_count = spots.size()
+	for i in spots.size():
+		mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * _rng.randf_range(small, big)), spots[i]))
+	var mi := MultiMeshInstance3D.new()
+	mi.name = "litter"
+	mi.multimesh = mm
+	mi.material_override = _mat("flat")
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+	return [mi, mm]
+
+
+## 还在往下飘的：从 at 周围 box 这么大一块里落下来，一片 size 这么大
+func drift(at: Vector3, box: Vector3, n: int, size: Vector2) -> CPUParticles3D:
+	var d := CPUParticles3D.new()
+	d.name = "drift"
+	d.position = at
+	d.amount = n
+	d.lifetime = 9.0
+	d.preprocess = 9.0
+	d.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	d.emission_box_extents = box
+	d.direction = Vector3(-0.5, -1, 0.1)
+	d.spread = 20.0
+	d.gravity = Vector3.ZERO
+	d.initial_velocity_min = 0.45
+	d.initial_velocity_max = 0.8
+	d.angular_velocity_min = -120.0
+	d.angular_velocity_max = 120.0
+	d.tangential_accel_min = -0.12
+	d.tangential_accel_max = 0.12
+	d.scale_amount_min = 0.7
+	d.scale_amount_max = 1.3
+	var pm := QuadMesh.new()
+	pm.size = size
+	var sm := StandardMaterial3D.new()
+	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	sm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	sm.billboard_keep_scale = true
+	sm.vertex_color_use_as_albedo = true
+	pm.material = sm
+	d.mesh = pm
+	d.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(d)
+	return d

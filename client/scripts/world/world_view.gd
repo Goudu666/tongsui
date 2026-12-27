@@ -817,7 +817,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 ## 剖开的图上，两间屋子中间立着一道墙的切面。点到墙上的，停在墙旁边：站在墙缝里，人像被切成两半，截图也没法看
-const SEAMED := ["building", "primary", "middle", "rental", "newhome", "hospital", "yard", "villa", "tongzi", "compound", "library", "station", "store", "lane", "hotel", "arcade", "nook", "cinema"]
+const SEAMED := ["building", "primary", "middle", "rental", "newhome", "hospital", "yard", "villa", "tongzi", "compound", "library", "station", "store", "lane", "hotel", "arcade", "nook", "cinema", "campus"]
 const SEAM := 58.0
 
 

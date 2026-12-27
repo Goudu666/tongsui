@@ -1,0 +1,48 @@
+# 大学校园：河对岸大学那道门里头。一条银杏道通到带钟楼的主楼，右边老教学楼剖开两间：阶梯教室、研究所的实验室。
+# 四季换样：春天嫩绿，夏天浓绿，秋天满地金黄，冬天枝子上压着雪。进门、旁听、坐长椅都不要钱。写法见 building.yaml 文件头。
+
+id: campus
+name: 大学校园
+width: 3500
+unlock: { minAge: 6 }
+
+areas:
+  - { id: cam_lane, name: 银杏道, span: [ 0, 1460 ], floor: 0 }
+  - { id: cam_hall, name: 阶梯教室, span: [ 1460, 2380 ], floor: 0 }
+  - { id: cam_lab, name: 研究所, span: [ 2380, 3500 ], floor: 0 }
+
+exits:
+  - { id: to_across, at: 100, to: across, arrive: 4560, label: 出校门 }
+
+spots:
+  - { id: cam_ginkgo, at: 800, area: cam_lane, actions: [ ginkgo_walk ] }
+  - { id: cam_bench, at: 1250, area: cam_lane, actions: [ wait_sit, chat ] }
+  - { id: cam_seat, at: 2015, area: cam_hall, actions: [ class_listen, study, learn_english ] }
+  - { id: cam_bench_lab, at: 2790, area: cam_lab, actions: [ lab_note ] }
+
+npcs:
+  - id: cam_teacher
+    name: 讲课的老先生
+    at: 1720
+    slots: [ am, pm ]
+    lines:
+      childhood:
+        - 后头那个小不点儿，听得懂也坐下。
+      teen:
+        - 旁听的也算学生，往前坐。
+      default:
+        - 这一章我讲了三十年，还是头一回讲给你听。
+  - id: cam_bikes
+    name: 看自行车的
+    at: 330
+    slots: [ morning, am, pm, evening ]
+    lines:
+      childhood:
+        - 将来考这儿，车我给你白看。
+      default:
+        - 叶子天天扫，扫完又一地。不扫了，好看。
+
+art: |
+  两排银杏往里去，枝子在头顶上快要碰着，尽头一座红砖的主楼，白柱子，当中一座钟楼，尖顶是铜绿的。
+  教学楼剖开两间：阶梯教室座位一级一级高上去，两块推拉黑板，窗外就是银杏；研究所里一张黑台面的长桌，
+  烧瓶里红的绿的，窗台上两架显微镜，墙上一张元素周期表。

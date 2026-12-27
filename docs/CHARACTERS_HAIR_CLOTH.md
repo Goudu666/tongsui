@@ -424,9 +424,9 @@ xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/sho
 
 ### 读过的
 
-- 剪影分大、中、小三档形状，要不对称、要有负空间（[Creative Bloq](https://www.creativebloq.com/)，讲角色剪影那篇）。
+- 剪影分大、中、小三档形状，要不对称、要有负空间（[Creative Bloq](https://www.creativebloq.com/art/character-design/how-to-design-instantly-recognisable-characters-using-strong-silhouettes)）。
 - 先定整体的轮廓，再分部件（[Clip Studio](https://www.clipstudio.net/oekaki/archives/152627)）；头发分前、侧、后三区，短发贴着头皮一圈就像头盔，束的宽窄要变（[Clip Studio](https://www.clipstudio.net/oekaki/archives/151677)）。
-- 脸的三段颜色（[Jeff Searle](https://jeffsearle.blogspot.com/2016/09/)）；日漫脸的影子怎么分面（[Anime Outline](https://www.animeoutline.com/)）。
+- 脸的三段颜色（[Jeff Searle](https://jeffsearle.blogspot.com/2016/09/)）；日漫脸的影子怎么分面（Anime Outline 的教程）。
 - 副岛成记说他画的是「在真实生活里认得出来的人」（RPG Site 的访谈）。
 
 没有用到外来的模型或图片。

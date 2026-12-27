@@ -57,8 +57,8 @@ func _fixed(v: Vector3) -> Vector3:
 
 
 ## 照脚印走：falls 是 [[第几秒起步, 哪只脚（1 左 -1 右）, x, z, 朝哪], …]，x、z 单位是身高，说的是迈完这步身子该在哪；一圈 L 秒，头尾接得上。
-## 胯在两只脚当中、往踩着的那只脚上靠，身子朝哪也由两只脚定
-func _tread(p: Dictionary, falls: Array, u: float, L: float) -> void:
+## long 是一步几秒。胯在两只脚当中、往踩着的那只脚上靠，身子朝哪也由两只脚定
+func _tread(p: Dictionary, falls: Array, u: float, L: float, long := STEP) -> void:
 	var H: float = f.height
 	var hh: float = f._spec.hip_half
 	var now := {}
@@ -73,7 +73,7 @@ func _tread(p: Dictionary, falls: Array, u: float, L: float) -> void:
 				past = u
 		var to: Array = mine[i]
 		var from: Array = mine[posmod(i - 1, mine.size())]
-		var v := clampf((past - float(to[0])) / STEP, 0.0, 1.0)
+		var v := clampf((past - float(to[0])) / long, 0.0, 1.0)
 		var go := smoothstep(0.0, 1.0, v)
 		var far := Vector2(float(to[2]) - float(from[2]), float(to[3]) - float(from[3])).length() + absf(angle_difference(from[4], to[4])) * 0.10
 		var yaw := lerp_angle(float(from[4]), float(to[4]), go)

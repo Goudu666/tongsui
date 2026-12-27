@@ -3,7 +3,7 @@ extends "res://tests/unit_moves.gd"
 ## 花样不重样地轮，生手常出错、熟手常露一手；跑圈跑得回来、快慢不突变。--say 把数全打出来
 ##   godot --headless --path client -s res://tests/unit_pursuit.gd -- --say [--stage=teen]
 const Pursuit := preload("res://scripts/world3d/pursuit3d.gd")
-const LOOP := {"pore": "read", "strum": "sing", "keys": "piano", "draw": "brush", "laps": "exercise", "juggle": "kick", "dribble": "kick", "rally": "kick", "birdie": "kick", "sing": "sing", "lead": "sing", "score": "write", "huqin": "sing", "recite": "read", "chalk": "write", "tell": "sing", "lab": "write", "pen": "write", "mural": "brush", "wok": "cook", "dough": "cook", "soup": "cook", "garden": "gaze", "prune": "gaze", "repot": "gaze", "mason": "work", "filing": "work", "till": "work", "books": "work", "ward": "gaze"}
+const LOOP := {"ink": "write", "water": "gaze", "waltz": "exercise", "sway": "exercise", "pad": "exercise", "pore": "read", "strum": "sing", "keys": "piano", "draw": "brush", "laps": "exercise", "juggle": "kick", "dribble": "kick", "rally": "kick", "birdie": "kick", "sing": "sing", "lead": "sing", "score": "write", "huqin": "sing", "recite": "read", "chalk": "write", "tell": "sing", "lab": "write", "pen": "write", "mural": "brush", "wok": "cook", "dough": "cook", "soup": "cook", "garden": "gaze", "prune": "gaze", "repot": "gaze", "mason": "work", "filing": "work", "till": "work", "books": "work", "ward": "gaze", "board": "chess", "lens": "gaze", "tray": "gaze"}
 
 
 func _initialize() -> void:
@@ -28,7 +28,7 @@ func _initialize() -> void:
 
 ## 音乐、念书那几样和羽毛球另开文件跑（unit_pursuit_music.gd、unit_study.gd、unit_sport.gd），一个文件跑不过两分钟的限
 func _which() -> Array:
-	return Pursuit.ALL.filter(func(n: String) -> bool: return not n in Pursuit.Music.ALL + Pursuit.Study.ALL + Pursuit.Chores.ALL + Pursuit.Trades.ALL and n != "birdie")
+	return Pursuit.ALL.filter(func(n: String) -> bool: return not n in Pursuit.Music.ALL + Pursuit.Study.ALL + Pursuit.Chores.ALL + Pursuit.Trades.ALL + Pursuit.Leisure.ALL + Pursuit.Ink.ALL + Pursuit.Ballroom.ALL + Pursuit.Pad.ALL and n != "birdie")
 
 
 func _rest() -> void:
@@ -49,7 +49,7 @@ func _start(f: Node3D, what: String) -> void:
 
 func _all_of(f: Node3D, what: String, label: String) -> void:
 	_start(f, what)
-	var hops := what == "laps"
+	var hops := what in ["laps", "dribble", "pad"]      # 投篮那一出、跳舞毯上并着脚要起跳；别的几出下面单演的时候照样查脚
 	for i in 30:
 		f.animate(DT)
 	var m := {}
@@ -60,6 +60,8 @@ func _all_of(f: Node3D, what: String, label: String) -> void:
 	for trick: String in Pursuit.DECK[what]:
 		if not f._everyday().pursuit._suits(what, trick):
 			continue
+		if what == "lens":
+			_start(f, what)      # 相机贴着眼的时候不演小动作（手本来就在脸前），从头找景的那两秒里演
 		f._everyday().pursuit._plan[what] = [[f.loop_t + 1.2, 0.01, trick]]      # 平常两出当中总隔着几秒，这里也先干一秒
 		for i in 36:
 			f.animate(DT)
@@ -77,7 +79,7 @@ func _all_of(f: Node3D, what: String, label: String) -> void:
 				if not k.begins_with("own_") and n.visible and f._rel(n).origin.length() < 0.05 * f.height:
 					_need(false, "%s %s：%s 掉在脚边（第 %.1f 秒）" % [label, trick, k, i * DT])
 					break
-		_judge(m, "%s %s" % [label, trick], hops, 0.045)
+		_judge(m, "%s %s" % [label, trick], what in ["laps", "pad"] or trick == "shoot", 0.045)
 		_need(hid < len * 0.55, "%s %s：手挡着脸 %.2f 秒" % [label, trick, hid])
 
 

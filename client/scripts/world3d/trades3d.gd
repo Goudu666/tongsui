@@ -169,7 +169,7 @@ func _mason(p: Dictionary, t: float, dir: int) -> void:
 	var home := tub + Vector3(0.080, 0.075, -0.080) * H
 	at = at.lerp(home, view)
 	way = way.lerp(wield, view)
-	f._hand(p, -1.0, at, way * 0.75 + Vector3(0.30, -0.10, 0.10), Vector3(0.62, -0.72, -0.10), Vector3(-1.0, -0.55, -0.35), "grip", "hold")
+	f._hand(p, -1.0, at, way * 0.75 + Vector3(0.10, -0.45, 0.0), Vector3(0.25, -0.95, -0.10), Vector3(-0.6, -0.4, -1.0), "grip", "hold")
 	_wield(p, "laying", at, way)
 	p.mud = maxf(smoothstep(0.075, 0.10, v) * (1.0 - smoothstep(0.18, 0.25, v)), 0.45 * _beat(v, 0.84, 0.90, 0.955, 0.97))
 	# ---- 左手：从垛上拿砖、端着、搁上去挤一挤、扶一下线
@@ -224,7 +224,7 @@ func _mason(p: Dictionary, t: float, dir: int) -> void:
 			p.wink = 0.95 * _beat(u, 1.1, 1.3, 3.0, 3.2)
 			p.squint = 0.5 * on
 			p.look = (p.look as Vector2).lerp(Vector2(0.0, -0.10), on)
-			_to(p, 1.0, _beat(u, 1.8, 2.2, 2.9, 3.4), Vector3(spot.x + 0.05 * H, spot.y + 0.030 * H, spot.z - 0.05 * H), Vector3(-0.35, 0.10, 0.92), Vector3(-0.1, -0.95, 0.1), Vector3(1.0, -0.5, -0.3), "tips", "point")
+			_to(p, 1.0, _beat(u, 1.8, 2.2, 2.9, 3.4), Vector3(maxf(spot.x + 0.05 * H, 0.030 * H), spot.y + 0.030 * H, spot.z - 0.06 * H), Vector3(-0.35, 0.10, 0.92), Vector3(-0.1, -0.95, 0.1), Vector3(1.0, -0.5, -0.3), "tips", "point")
 			p.smile = lerpf(float(p.smile), 0.35, _beat(u, 2.8, 3.2, 3.8, 4.2))
 		"flip":
 			# 露一手：砖往上一抛，翻个身，单手接住
@@ -268,6 +268,7 @@ func _mason(p: Dictionary, t: float, dir: int) -> void:
 			_wield(p, "laying", p.ik_at_r, way.lerp(Vector3(-0.50, -0.70, -0.50), _beat(u, 0.3, 1.0, 3.0, 3.8)))
 	if what == "sight" or what == "plop":
 		_wield(p, "laying", p.ik_at_r, way)
+	pursuit._stoop(p, t)
 
 
 # ======================================================================

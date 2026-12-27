@@ -105,6 +105,8 @@ var _set_bones := false
 const Gear := preload("res://scripts/world3d/gear3d.gd")
 const Ware := preload("res://scripts/world3d/ware3d.gd")
 const Works := preload("res://scripts/world3d/works3d.gd")
+const Toys := preload("res://scripts/world3d/toys3d.gd")
+const Brushes := preload("res://scripts/world3d/brushes3d.gd")
 const Hair := preload("res://scripts/world3d/hair3d.gd")
 const Hem := preload("res://scripts/world3d/hem3d.gd")
 const Rig := preload("res://scripts/world3d/rig3d.gd")
@@ -3689,6 +3691,10 @@ func _place_props(p: Dictionary) -> void:
 			Ware.run_wok(n, p.pan, height)
 		elif want == "notes":
 			Works.flick(n, float(p.get("flick", 0.0)))
+		elif want == "slr":
+			Toys.wind(n, p.slr[0], p.slr[1], [_on_chest(Vector3(0.036, 0.098, -0.004) * height), _on_chest(Vector3(-0.036, 0.098, -0.004) * height)], height)
+		elif want == "print":
+			Toys.show_photo(n.get_node("pic"), p.photo[0], p.photo[1])
 	if pens and props.has(pen_k):
 		var pen: Node3D = props[pen_k]
 		pen.position = _pose.pen_at
@@ -3721,7 +3727,7 @@ func _place_own(p: Dictionary) -> void:
 	var job: Dictionary = p.get("own_job", {})         # 砖墙、钳工台、柜台（works3d.gd）
 	if not job.is_empty():
 		show[job.kind] = true
-	for k: String in ["own_stool", "own_typer", "own_organ", "own_crate", "own_easel", "own_board", "own_table", "own_bench", "own_slate", "own_canvas", "own_range", "own_rack", "own_wall", "own_vise", "own_till"]:
+	for k: String in ["own_stool", "own_typer", "own_organ", "own_crate", "own_easel", "own_board", "own_table", "own_bench", "own_slate", "own_canvas", "own_range", "own_rack", "own_wall", "own_vise", "own_till", "own_chess", "own_dark", "own_desk_ink", "own_ground", "own_pad"]:
 		var on := bool(show.get(k, false))
 		if on and not props.has(k):
 			_build_prop(k)
@@ -3762,7 +3768,7 @@ func _place_own(p: Dictionary) -> void:
 	if bool(show.own_rack):
 		Ware.run_rack(props.own_rack, p.own_rack, height)
 	if not job.is_empty():
-		Works.run(props[job.kind], job, height)
+		(Brushes if job.kind in Brushes.OWN else Toys if job.kind in Toys.OWN else Works).run(props[job.kind], job, height)
 	if props.has("can"):
 		var can: Node3D = props.can
 		var out: Array = p.get("pour", [0.0, 0.0])

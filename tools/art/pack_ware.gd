@@ -1,5 +1,5 @@
 extends SceneTree
-## 把 build_ware.py 写的 out/ware.json 装成 client/art3d/props/ware.res（带 -- trade 就是 trade.json 装成 trade.res）。
+## 把 build_ware.py 写的 out/ware.json 装成 client/art3d/props/ware.res（带 -- trade 就是 trade.json 装成 trade.res，play 同理）。
 ##   godot --headless --path client -s ../tools/art/pack_ware.gd
 ## 这些东西拿在人手里，用人身上那套料（figure.gdshader）：颜色收进调色板，UV.x 记第几格，UV2.x 是描边粗细。
 ## 尺寸化成「占身高几分之几」（真人一米七），用的时候乘 height。
@@ -9,7 +9,10 @@ const TALL := 1.70
 
 
 func _initialize() -> void:
-	var which := "trade" if "trade" in OS.get_cmdline_user_args() else "ware"
+	var which := "ware"
+	for a in OS.get_cmdline_user_args():
+		if a in ["trade", "play"]:
+			which = a
 	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../tools/art/out/%s.json" % which)))
 	var book := {}
 	for n: String in d:

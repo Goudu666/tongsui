@@ -9,7 +9,11 @@ const Birdie := preload("res://scripts/world3d/birdie3d.gd")
 const Study := preload("res://scripts/world3d/study3d.gd")
 const Chores := preload("res://scripts/world3d/chores3d.gd")
 const Trades := preload("res://scripts/world3d/trades3d.gd")
-const ALL := ["pore", "strum", "keys", "draw", "laps", "juggle", "dribble", "rally", "birdie", "sing", "lead", "score", "huqin", "recite", "chalk", "tell", "lab", "pen", "mural", "wok", "dough", "soup", "garden", "prune", "repot", "mason", "filing", "till", "books", "ward"]
+const Leisure := preload("res://scripts/world3d/leisure3d.gd")
+const Ink := preload("res://scripts/world3d/ink3d.gd")
+const Ballroom := preload("res://scripts/world3d/ballroom3d.gd")
+const Pad := preload("res://scripts/world3d/pad3d.gd")
+const ALL := ["pore", "strum", "keys", "draw", "laps", "juggle", "dribble", "rally", "birdie", "sing", "lead", "score", "huqin", "recite", "chalk", "tell", "lab", "pen", "mural", "wok", "dough", "soup", "garden", "prune", "repot", "mason", "filing", "till", "books", "ward", "board", "lens", "tray", "waltz", "sway", "ink", "water", "pad"]
 
 ## 花样：名字 → [几秒, 生手多常来, 熟手多常来]。加一出：这儿写一行，再在那件事里写 `"名字":` 怎么摆
 const DECK := {
@@ -20,7 +24,10 @@ const DECK := {
 	"laps": {"pant": [5.6, 1.6, 0.5], "calf": [5.4, 0.8, 1.2], "wipe": [3.8, 1.0, 1.0], "arms": [4.6, 0.6, 1.2]},
 	"juggle": {},
 	"birdie": {},
-	"dribble": {"cross": [5.0, 0.4, 1.6], "low": [4.4, 0.5, 1.3], "spin": [5.6, 0.1, 1.2], "wipe": [4.2, 1.4, 0.6], "slip": [3.2, 1.6, 0.1]},
+	"waltz": {},
+	"sway": {},
+	"pad": {"miss": [3.4, 1.8, 0.2], "combo": [3.6, 0.1, 1.7], "wipe": [2.8, 0.9, 0.8]},
+	"dribble": {"cross": [5.0, 0.4, 1.6], "low": [4.4, 0.5, 1.3], "spin": [5.6, 0.1, 1.2], "wipe": [4.2, 1.4, 0.6], "slip": [3.2, 1.6, 0.1], "shoot": [5.7, 0.7, 1.9]},
 	"rally": {"serve": [3.0, 1.0, 1.2], "bounce": [4.6, 1.2, 0.9], "wipe": [3.6, 0.8, 0.8], "miss": [3.8, 2.0, 0.1], "smash": [2.6, 0.0, 1.6]},
 	"sing": {"crack": [3.4, 1.8, 0.1], "learn": [3.8, 1.4, 0.4], "ear": [4.6, 1.0, 0.7], "high": [5.2, 0.0, 1.6], "bow": [4.0, 0.2, 0.8]},
 	"lead": {"hush": [4.0, 1.0, 1.0], "swell": [4.2, 1.0, 1.2], "cutoff": [3.8, 1.0, 1.0]},
@@ -43,13 +50,19 @@ const DECK := {
 	"till": {"lost": [4.6, 1.8, 0.1], "fast": [4.2, 0.0, 1.7], "count": [5.0, 0.8, 1.3], "dust": [3.8, 1.0, 0.8], "tired": [4.2, 0.8, 0.6]},
 	"books": {"lost": [4.6, 1.8, 0.2], "fast": [4.2, 0.0, 1.7], "dust": [3.8, 0.8, 0.7], "tired": [4.2, 1.0, 0.8]},
 	"ward": {"watch": [3.2, 0.9, 1.0], "neck": [4.2, 1.0, 1.0], "yawn": [4.0, 1.2, 0.7], "kind": [4.2, 0.6, 1.5]},
+	"board": {"sip": [4.6, 0.9, 1.1], "scratch": [3.4, 1.6, 0.3], "drum": [3.6, 0.4, 1.3], "lean": [3.4, 0.9, 0.8], "count": [4.4, 0.8, 1.3]},
+	"lens": {"frame": [4.6, 0.9, 1.2], "clean": [4.6, 0.8, 1.1], "sun": [4.4, 0.8, 1.2], "wave": [4.6, 1.0, 1.0]},
+	"ink": {"blot": [4.2, 1.7, 0.1], "sleeve": [3.4, 0.9, 1.0], "breathe": [4.4, 0.1, 1.6], "back": [4.2, 0.9, 0.7]},
+	"water": {"nod": [4.4, 0.6, 1.4], "shake": [4.2, 1.5, 0.4]},
+	"tray": {"nose": [3.4, 1.5, 0.6], "count": [4.4, 1.1, 1.0], "back": [4.2, 0.8, 0.8]},
 }
 ## 两出花样中间踏实干几秒：[最短, 最长]
 const WORK := {"pore": [6.0, 11.0], "strum": [6.0, 11.0], "keys": [6.0, 10.0], "draw": [5.0, 10.0], "laps": [9.0, 15.0], "dribble": [4.0, 7.5], "rally": [5.0, 9.0],
 	"sing": [9.0, 16.0], "lead": [9.0, 15.0], "score": [5.0, 9.0], "huqin": [8.0, 14.0],
 	"recite": [6.0, 11.0], "chalk": [8.0, 14.0], "tell": [7.0, 12.0], "lab": [8.0, 14.0], "pen": [7.0, 12.0], "mural": [8.0, 14.0],
 	"wok": [7.0, 12.0], "dough": [7.0, 12.0], "soup": [7.0, 12.0], "garden": [7.0, 13.0], "prune": [7.0, 13.0], "repot": [7.0, 13.0],
-	"mason": [9.0, 15.0], "filing": [8.0, 13.0], "till": [8.0, 13.0], "books": [8.0, 13.0], "ward": [8.0, 14.0]}
+	"mason": [9.0, 15.0], "filing": [8.0, 13.0], "till": [8.0, 13.0], "books": [8.0, 13.0], "ward": [8.0, 14.0],
+	"board": [6.0, 11.0], "lens": [9.0, 16.0], "tray": [9.0, 15.0], "ink": [9.0, 15.0], "water": [10.0, 17.0], "pad": [6.0, 11.0]}
 
 var f: Node3D
 var music: Music
@@ -57,6 +70,10 @@ var birdie: Birdie
 var study: Study
 var chores: Chores
 var trades: Trades
+var leisure: Leisure
+var ballroom: Ballroom
+var pad: Pad
+var ink: Ink
 var _plan := {}          ## 哪件事 → 排好的花样 [[从第几秒, 几秒, 名字], …]，只留眼前这几出
 var _dice := RandomNumberGenerator.new()
 var _bag := {}           ## 哪件事 → 刚演过的两出
@@ -70,6 +87,10 @@ func _init(figure: Node3D) -> void:
 	study = Study.new(figure, self)
 	chores = Chores.new(figure, self)
 	trades = Trades.new(figure, self)
+	leisure = Leisure.new(figure, self)
+	ballroom = Ballroom.new(figure, self)
+	pad = Pad.new(figure, self)
+	ink = Ink.new(figure, self)
 
 
 func play(p: Dictionary, what: String, t: float, dir: int) -> void:
@@ -84,6 +105,18 @@ func play(p: Dictionary, what: String, t: float, dir: int) -> void:
 		return
 	if what in Trades.ALL:
 		trades.play(p, what, t, dir)
+		return
+	if what in Leisure.ALL:
+		leisure.play(p, what, t, dir)
+		return
+	if what in Ink.ALL:
+		ink.play(p, what, t, dir)
+		return
+	if what in Ballroom.ALL:
+		ballroom.play(p, what, t, dir)
+		return
+	if what in Pad.ALL:
+		pad.play(p, t, dir)
 		return
 	if what == "birdie":
 		birdie.play(p, t, dir)
@@ -125,7 +158,7 @@ func _now(what: String, t: float) -> Dictionary:
 		list = [[t + 1.5 + _dice.randf() * 3.0] + _deal(what)] if t > 1.0 else [[3.0 + _dice.randf() * 3.0] + _deal(what)]
 		_plan[what] = list
 	while float(list[-1][0]) + float(list[-1][1]) < t:
-		var gap: Array = WORK[what]
+		var gap: Array = WORK[what] if not _aims(what) else [0.9, 2.2]
 		list.append([float(list[-1][0]) + float(list[-1][1]) + _dice.randf_range(gap[0], gap[1])] + _deal(what))
 		if list.size() > 3:
 			list.pop_front()
@@ -138,6 +171,8 @@ func _now(what: String, t: float) -> Dictionary:
 
 ## 发一张：按本事加权抽，刚演过的两出不抽。以前是一轮里每出都发一遍再洗，生手和熟手演的花样就差不多了
 func _deal(what: String) -> Array:
+	if _aims(what) and _dice.randf() < 0.8:
+		return [float(DECK[what].shoot[0]), "shoot"]
 	var deck: Dictionary = DECK[what]
 	var can: Array = deck.keys().filter(func(n: String) -> bool: return _suits(what, n) and _odds(deck[n]) > 0.05)
 	var last: Array = _bag.get(what, [])
@@ -155,6 +190,13 @@ func _deal(what: String) -> Array:
 			break
 	_bag[what] = last + [got]
 	return [float(deck[got][0]), got]
+
+
+## 来练投篮的（做法 id 在 content/pursuits/sport.yaml）：拍一两下就投，五回里投四回；站着投的两只脚不离地
+const AIM := ["sp_bk_shoot", "sp_bk_old"]
+
+func _aims(what: String) -> bool:
+	return what == "dribble" and str(f.way) in AIM
 
 
 func _odds(row: Array) -> float:
@@ -175,6 +217,8 @@ func _suits(what: String, n: String) -> bool:
 			return f.stage in ["teen", "young"]
 		"cross", "low":
 			return not _old()
+		"shoot":
+			return str(f.way) != "sp_bk_drib"       # 来练拍球的，不投
 		"calf":
 			return not (f.hem != null and float(f.hem.thick) > 0.0)
 	return what != ""
@@ -184,6 +228,31 @@ func _suits(what: String, n: String) -> bool:
 func _to(p: Dictionary, sg: float, e: float, at: Vector3, fingers: Vector3, palm: Vector3, pole: Vector3, point := "palm", grip := "relax") -> void:
 	if e > 0.004:
 		f._hand_over(p, sg, at, fingers, palm, pole, point, grip, e)
+
+
+## 够不着就把身子放低：上一帧手离该碰的地方还差多少，就慢慢多蹲（坐着是多弯腰）一点，够着了再慢慢起来。
+## 家什摆多高是照一般人的胳膊定的，胳膊短的、腿长的靠这个补上。动作函数收尾时叫一声，t 用这件事自己的秒数
+var _sag := {"t": 0.0, "low": 0.0}
+
+func _stoop(p: Dictionary, t: float, sit := false) -> void:
+	var H: float = f.height
+	var dt := t - float(_sag.t)
+	_sag.t = t
+	if dt < 0.0 or dt > 0.5:
+		_sag.low = 0.0
+		return
+	var miss := 0.0
+	for n: String in ["l", "r"]:
+		if float(f._pose.get("w_" + n, 0.0)) > 0.9 and f._pose.has("ik_at_" + n):
+			var hand: Transform3D = f._rel(f.j["hand_" + n])
+			if hand.origin.distance_to(f._rel(f.j["sh_" + n]).origin) > 0.965 * (float(f._spec.upper) + float(f._spec.fore)):      # 胳膊伸直了还差的才算，手腕别着的不算
+				miss = maxf(miss, (hand * (f._pose["ik_of_" + n] as Vector3)).distance_to(f._pose["ik_at_" + n]) / H)
+	var go := (miss - 0.004) * 7.0 if miss > 0.004 else -0.012
+	_sag.low = clampf(float(_sag.low) + go * dt, 0.0, 0.085)
+	if sit:
+		f._bend(p, 2.6 * float(_sag.low), 0.0, 0.0, -0.3)
+	else:
+		f._dip(p, float(_sag.low) * H)
 
 
 func _lap(p: Dictionary) -> float:
@@ -596,7 +665,8 @@ func _draw(p: Dictionary, t: float, dir: int) -> void:
 	var prog := clampf((v - 1.5) / (T - 12.0), 0.0, 1.0)
 	var fresh := _beat(v, 0.0, 0.3, 0.9, 1.5) if n > 0 else 0.0
 	var eye_y: float = f._on_head(Vector3.ZERO).y
-	var easel := Vector3(side * 0.290 * H, eye_y - 0.085 * H, 0.255 * H)
+	# 画架在左边的时候右手要横过身子去够，挪近两指
+	var easel := Vector3(side * 0.290 * H, eye_y - 0.085 * H, 0.255 * H) if side < 0.0 else Vector3(0.268 * H, eye_y - 0.090 * H, 0.236 * H)
 	var turn := side * 1.45
 	p.own_easel = easel
 	p.easel_turn = turn
@@ -1028,14 +1098,18 @@ func _dribble(p: Dictionary, t: float, dir: int) -> void:
 	var beat := t / T
 	var k := int(floorf(beat))
 	var c := beat - floorf(beat)
-	var held := e if what in ["spin", "wipe", "slip"] else 0.0
+	var held := e if what in ["spin", "wipe", "slip", "shoot"] else 0.0
 	p.yaw = f._facing(dir * deg_to_rad(34.0))
 	var skirt: bool = f.hem != null and float(f.hem.thick) > 0.0
 	var crouch := (0.050 + 0.055 * low + 0.012 * (1.0 - cos(beat * TAU)) * (1.0 - held)) * (0.6 if skirt else 1.0) * (1.0 - 0.7 * held)
 	var wide := 1.0 if skirt else 1.55
 	p.x = near * hh * 0.18
-	f._plant(p, [[near, Vector3(near * hh * wide * 0.8, 0, -0.045 * H), 0.0, 0.22], [-near, Vector3(-near * hh * wide * 0.8, 0, 0.055 * H), 0.0, 0.22]], 0.99, crouch * float(s.thigh + s.shin))
-	f._bend(p, (0.20 + 0.14 * low) * (1.0 - 0.6 * held), near * 0.12 * (1.0 - held), 0.0, -0.3)
+	var shot := _shot(u, near) if what == "shoot" else {}
+	var up: float = shot.get("up", 0.0) * H
+	var toe: float = shot.get("toe", 0.0)
+	crouch += float(shot.get("low", 0.0)) * (0.7 if skirt else 1.0)
+	f._plant(p, [[near, Vector3(near * hh * wide * 0.8, up, -0.045 * H), toe, 0.22], [-near, Vector3(-near * hh * wide * 0.8, up, 0.055 * H), toe, 0.22]], 0.99, crouch * float(s.thigh + s.shin))
+	f._bend(p, (0.20 + 0.14 * low) * (1.0 - 0.6 * held) + 0.55 * float(shot.get("low", 0.0)), near * 0.12 * (1.0 - held), 0.0, -0.3)
 	# 球从手底下出去、落地、再回到手里：手按着它走 0 到 .16 和 .84 到 1，中间归重力
 	var top := lerpf(float(f._hip_y) + 0.020 * H, float(f._hip_y) * (0.74 if skirt else 0.62), low)
 	var y: float
@@ -1109,9 +1183,76 @@ func _dribble(p: Dictionary, t: float, dir: int) -> void:
 				p.smile = lerpf(float(p.smile), 0.8, smoothstep(1.0, 1.5, u))
 				p.flush = 0.7 * _beat(u, 0.8, 1.3, 2.6, 3.2)
 				p.look = Vector2(-near * 0.25, -0.05)
+			"shoot":
+				# 对着天练投篮：托着球沉下去，蹬直了起跳，指头把球拨上去，手腕留在上头；球倒着转，落回两只手里
+				ball = ball.lerp(shot.ball, grab)
+				var cock: float = shot.cock
+				# 投的那只手托在球后下方，出手以后手指头冲下留着；另一只手扶在边上，球一走就松开
+				var under := Vector3(near * 0.10, lerpf(0.10, -0.62, cock), lerpf(-0.10, -0.62, cock)).normalized()
+				var side_at := Vector3(near * r * 0.98, 0, 0)
+				var hold := Vector3(ball.x, minf(ball.y, (0.965 + float(shot.up) - 0.55 * float(shot.low)) * H) if float(shot.gaze) > 0.0 and cock < 1.0 else ball.y, ball.z)      # 球还在上头，手先举着等
+				var mine := (hold + side_at.lerp(under * r, smoothstep(0.0, 0.7, cock)).normalized() * r * 0.98).lerp(shot.wrist, shot.free)
+				var fing := Vector3(-near * 0.25, 0.35, 0.85).lerp(Vector3(0.0, 0.85, -0.35), cock).lerp(Vector3(0.0, -0.45, 0.85), shot.snap)
+				var face := Vector3(-near, 0.0, 0.0).lerp(Vector3(0.0, 0.55, 0.80), cock).lerp(Vector3(0.0, -0.85, -0.45), shot.snap)
+				_to(p, near, grab, mine, fing, face, Vector3(near * 0.55, -0.9, 0.35), "palm", "open")
+				_to(p, -near, grab, (hold - side_at).lerp(shot.wrist + Vector3(-near * 0.27 * H, -0.12 * H, 0.03 * H), shot.free), Vector3(near * 0.15, 0.80, 0.55), Vector3(near * 1.0, 0.0, 0.1), Vector3(-near * 0.8, -0.9, 0.1), "palm", "open")
+				spin = Vector3(-float(shot.turn), 0, 0)
+				p.look = (p.look as Vector2).lerp(Vector2(near * 0.05, lerpf(0.10, 0.62, shot.gaze)), grab)
+				_add(p, "neck", Vector3(-0.30 * float(shot.gaze) * grab, 0, 0))
+				p.smile = 0.35 + 0.35 * f.skill * smoothstep(3.9, 4.6, u)
+				p.open = 0.18 * float(shot.gaze)
+				p.brow_knit = 0.25 * (1.0 - float(shot.gaze))
 	p.prop = "hoopball"
 	p.prop_at = ball
 	p.prop_rot = spin
+
+
+const SHOT := 2.35           ## 投一个球几秒，连投两个
+const LET := 0.92            ## 一个球里第几秒出手
+
+## 投篮的第 u 秒：{ball 球在哪, low 蹲多深, up 离地多高（身高的几分之几）, toe 脚跟抬几弧度, cock 手腕翻到球底下几成,
+## snap 出手以后手腕压下去几成, free 手离开球几成, wrist 手留在哪, turn 球倒着转了多少, gaze 抬头几成}。
+## 蹲多深、球举多高、脚跟离地多高是照量来的数（docs/MOTION.md「数从哪来」）
+func _shot(u: float, near: float) -> Dictionary:
+	var H: float = f.height
+	var s := fposmod(maxf(u - 0.45, 0.0), SHOT) if u < 0.45 + SHOT * 2.0 else SHOT
+	var leap: float = {"childhood": 0.040, "old": 0.0}.get(f.stage, 0.075 if str(f.way) != "sp_bk_old" else 0.0) * lerpf(0.6, 1.0, f.skill)
+	var hang := sqrt(2.0 * leap * H / 9.8)
+	var up := leap * maxf(0.0, 1.0 - pow((s - LET) / hang, 2.0)) if hang > 0.01 else 0.0
+	var off := LET - hang                  # 脚离地那一刻
+	var rest := Vector3(0.0, 0.660 * H, 0.175 * H)
+	var brow := Vector3(near * 0.085 * H, 0.965 * H, 0.140 * H)
+	var crook: float = (1.0 - f.skill) * 0.030 * H * (1.0 if u < 0.45 + SHOT else -1.0)     # 生手投不直
+	var peak := Vector3(near * 0.070 * H, ((1.045 if _old() else 1.090) + leap) * H, 0.190 * H)
+	var got := Vector3(crook, 0.860 * H, 0.190 * H)
+	var high := 0.30 * H                   # 出手以后球再往上走多高
+	var v := sqrt(2.0 * 9.8 * high)
+	var fly := v / 9.8 + sqrt(2.0 * (high + peak.y - got.y) / 9.8)
+	var push := 0.36
+	var ball := rest.lerp(brow, smoothstep(0.12, LET - push, s))
+	if s >= LET - push and s < LET:        # 越推越快，出手那一刻正好是飞出去的快慢
+		var q := (s - LET + push) / push
+		ball = brow.lerp(peak, q)
+		ball.y = brow.y + (peak.y - brow.y) * pow(q, maxf(1.0, v * push / (peak.y - brow.y)))
+	elif s >= LET:
+		var w := s - LET
+		var q := minf(w / fly, 1.0)
+		ball = peak.lerp(got, q)
+		ball.y = peak.y + v * w - 4.9 * w * w
+		if w > fly:
+			ball = got.lerp(rest, smoothstep(0.0, SHOT - LET - fly, w - fly))
+	var back := smoothstep(fly - 0.34, fly - 0.06, s - LET)     # 手去接
+	var gone := smoothstep(0.0, 0.07, s - LET) * (1.0 - back)
+	# 蹲下去蹬起来；落地缓一下；接着球再缓一下
+	var low := 0.17 * smoothstep(0.08, 0.45, s) * (1.0 - smoothstep(LET - push - 0.04, off + 0.02, s)) + 0.07 * _beat(s, LET + hang - 0.02, LET + hang + 0.10, LET + hang + 0.14, LET + hang + 0.42) + 0.04 * _beat(s, LET + fly - 0.05, LET + fly + 0.12, LET + fly + 0.15, SHOT)
+	return {
+		"ball": ball, "up": up,
+		"low": low,
+		"toe": 0.50 * smoothstep(off - 0.14, off + 0.02, s) * (1.0 - smoothstep(LET + hang - 0.06, LET + hang + 0.08, s)) if leap > 0.0 else 0.22 * _beat(s, LET - 0.20, LET, LET + 0.15, LET + 0.45),
+		"cock": smoothstep(0.26, 0.58, s) * (1.0 - back), "snap": smoothstep(LET - 0.03, LET + 0.13, s) * (1.0 - back),
+		"free": gone, "wrist": Vector3(near * 0.135 * H, ((0.985 if _old() else 1.010) + up - 0.55 * low) * H, 0.140 * H),
+		"turn": 15.0 * clampf(s - LET, 0.0, fly), "gaze": smoothstep(LET - 0.10, LET + 0.20, s) * (1.0 - smoothstep(LET + fly - 0.15, LET + fly + 0.15, s)),
+	}
 
 
 # ======================================================================

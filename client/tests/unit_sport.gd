@@ -17,6 +17,70 @@ func _rest() -> void:
 			_pair(stage, skill)
 	_strokes()
 	_lengths()
+	_shoots()
+	_aims()
+
+
+## 来练投篮的多半在投，来练拍球的一个不投
+func _aims() -> void:
+	var n := {}
+	for way: String in ["", "sp_bk_drib", "sp_bk_shoot"]:
+		var f := _build("mei", "young")
+		f.way = way
+		f.skill = 0.6
+		var was := ""
+		for i in int(600.0 / 0.25):
+			var now: String = f._everyday().pursuit._now("dribble", i * 0.25).name
+			if now == "shoot" and was != "shoot":
+				n[way] = int(n.get(way, 0)) + 1
+			was = now
+		f.free()
+	if say:
+		print("十分钟投几回（一回两个）：%s" % n)
+	_need(int(n.get("sp_bk_drib", 0)) == 0 and int(n.get("sp_bk_shoot", 0)) > 40 and int(n.get("", 0)) in range(5, 30), "投篮的次数不对：%s" % n)
+
+
+## 投篮：托着、接着的时候两只手都贴在球上；球在天上飞的是抛物线，不跳；老人不离地，别人离地不高过两个拳头
+func _shoots() -> void:
+	for who: String in ["qing", "mei"]:
+		for stage: String in STAGES:
+			for sd: float in [0.1, 0.45, 0.8]:
+				var f := _build(who, stage, 1 if sd < 0.5 else -1)
+				f._seed = sd
+				f.skill = 1.0 - sd
+				_start(f, "dribble")
+				var p: RefCounted = f._everyday().pursuit
+				p.only("dribble", "shoot")
+				var near := -1.0 if sd < 0.5 else 1.0
+				var off := 0.0
+				var hop := 0.0
+				var fast := 0.0
+				var tall := 0.0
+				var was := Vector3.INF
+				for i in int(5.0 / DT):
+					f.animate(DT)
+					var now: Dictionary = p._now("dribble", f.loop_t)
+					var u := float(now.u)
+					if now.name != "shoot" or u < 0.75 or u > 5.0:
+						continue
+					var s: Dictionary = p._shot(u, near)
+					var ball: Vector3 = f._pose.prop_at
+					if was.x < 1e6:
+						fast = maxf(fast, was.distance_to(ball) / DT)
+					was = ball
+					tall = maxf(tall, ball.y / f.height)
+					hop = maxf(hop, minf(_sole(f, "l"), _sole(f, "r")))
+					if float(s.free) > 0.0 or float(s.gaze) > 0.3:
+						continue
+					for n: String in ["l", "r"]:
+						off = maxf(off, ((f._rel(f.j["hand_" + n]) as Transform3D) * (f._pose["ik_of_" + n] as Vector3)).distance_to(f._pose["ik_at_" + n]))
+				if say:
+					print("%s %s 投篮：手离球 %.0f 毫米，离地 %.0f，球最高到身高的 %.2f，最快一秒 %.1f 米" % [who, stage, off * 1000.0, hop * 1000.0, tall, fast])
+				_need(off < 0.075, "%s %s 投篮：手离球 %.0f 毫米" % [who, stage, off * 1000.0])
+				_need(fast < 6.0, "%s %s 投篮：球一秒跑了 %.1f 米" % [who, stage, fast])
+				_need(tall > 1.25, "%s %s 投篮：球没出手" % [who, stage])
+				_need(hop < (0.02 if stage == "old" else 0.20), "%s %s 投篮：离地 %.0f 毫米" % [who, stage, hop * 1000.0])
+				f.free()
 
 
 func _sweet(f: Node3D) -> Vector3:
@@ -103,6 +167,8 @@ func _play(label: String, who: Array, long: float) -> void:
 			for one: Dictionary in book._shots:
 				if int(one.by) != k or one.how == "pick" or i < 90 + int(0.2 / DT):
 					continue
+				if float(one.t) + Pursuit.Birdie.LAG > clock - t + long - DT * 3.0:
+					continue        # 收场的时候拍子才抡到一半，这一下不算
 				var u: float = clock - float(one.t) - Pursuit.Birdie.LAG
 				if absf(u) > 0.13:
 					continue

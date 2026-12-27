@@ -616,6 +616,12 @@ func _tend(p: Dictionary, what_: String, t: float, dir: int) -> void:
 	var j_: int = way_.call(m, mini(i + 1, 2))
 	i = way_.call(m, i)
 	var x := lerpf(Ware.POTS[i], Ware.POTS[j_], hop)
+	if s > T - 1.1:           # 端详完了走回头一盆，手也得先挪过去：还惦着最后一盆就够不着了
+		i = 0
+		x = Ware.POTS[0]
+	elif see > 0.99:          # 人站在当中端详，这会儿的小动作冲着当中那盆做
+		i = 1
+		x = Ware.POTS[1]
 	var at := rack + Vector3(x, Ware.RACK + Ware.RIM, 0.0) * H
 	var busy := 1.0 - smoothstep(0.0, 0.5, hop) - (1.0 - smoothstep(0.0, 0.6 / each, pf))
 	busy = clampf(busy, 0.0, 1.0)
@@ -636,7 +642,7 @@ func _tend(p: Dictionary, what_: String, t: float, dir: int) -> void:
 		var nose := at + Vector3(-0.020 + 0.014 * cos(ring), 0.100 + 0.040 * (1.0 - pour), -0.018 + 0.012 * sin(ring)) * H
 		var hold := nose - turn * (Ware.ROSE * H)
 		var way := turn * Vector3(0, -0.30, 0.95)
-		f._hand(p, -1.0, hold, way, turn * Vector3(0.95, -0.15, 0.0), Vector3(-1.0, -0.3, -0.35), "grip", "hold", 1.0)
+		f._hand(p, -1.0, hold, way, turn * Vector3(0.95, -0.15, 0.0), Vector3(-1.0, 0.05, -0.55), "grip", "hold", 1.0)
 		if water > 0.5:
 			p.prop = "can"
 			p.prop_at = hold

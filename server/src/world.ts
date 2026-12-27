@@ -726,11 +726,6 @@ function worldDutyOpen(s: LifeState, c: Content, role: Role): Duty | null {
   return d;
 }
 
-/** 这个人这一段里做过的顺手事（行动 id）。w.quick 记的是「谁:哪件」，换一段就清空 */
-function worldQuickDone(w: WorldState, role: Role): string[] {
-  return w.quick.filter(function (k) { return k.indexOf(role + ":") === 0; }).map(function (k) { return k.slice(role.length + 1); });
-}
-
 /**
  * 这个点位现在给这个人做什么。同一个物件不同年纪做不同的事（书桌：翻小人书 → 写作业 → 看书），
  * 取第一个轮得到他的；日程行动只对今天要来这儿报到的人出现。都不合适时返回原因。

@@ -263,9 +263,6 @@ function worldView(s: LifelineMatch) {
     // say：电脑陪着的那个人刚说的一句（pal.ts，一个人过才有）。n 变了才是新的一句。只加了可选字段，PROTOCOL_VERSION 不动
     var said = a && s.pals ? palSayView(s.pals[r]) : null;
     if (said) actors[r].say = said;
-    // qk：这一段里做过的顺手事（吃饭、买煎饼），一段一回，客户端拿它把按钮灰掉。没有就不发，PROTOCOL_VERSION 不动
-    var qk = a ? worldQuickDone(w, r) : [];
-    if (qk.length) actors[r].qk = qk;
     var p = life.persons![r];
     needs[r] = { hunger: r1(p.needs.hunger), energy: r1(p.needs.energy), mood: r1(p.needs.mood), clean: r1(p.needs.clean) };
     money[r] = p.money;
@@ -334,6 +331,8 @@ function worldView(s: LifelineMatch) {
     skim: roomSkims(s, life),
     // 叫车、抄近路（lift.ts）：各自会哪一种，这一段里谁刚叫过。只加了可选字段，PROTOCOL_VERSION 不动
     lift: liftView(life, CONTENT),
+    // 这一段里做过了的顺手的事（"qing:wash"）：同一件一段只做一回，按钮照它灰掉。只加了可选字段，PROTOCOL_VERSION 不动
+    quick: w.quick,
     // 等（tandem.ts）：今天那件默契事谁先到了地方、等了多久。没人在等就是 null
     early: tandemEarlyView(life, CONTENT),
     // 拉钩（promise.ts）：这会儿摆着的钩、各伸了哪一个，拉上了还没到岁数的。没有就是 null。只加了可选字段，PROTOCOL_VERSION 不动

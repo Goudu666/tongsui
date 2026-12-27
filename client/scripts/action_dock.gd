@@ -134,16 +134,15 @@ func show_spot_action() -> void:
 				want = str(a.id)
 				break
 	var mine: Dictionary = m._dict(m._dict(m.last_world.get("actors")).get(m.my_role))
-	var done: Variant = mine.get("qk")
-	var hunger := float(m._dict(m._dict(m.last_world.get("needs")).get(m.my_role)).get("hunger", 0))
-	if want == "" and quick_off(m.world.action_of(spot), done, hunger) != "":
+	var off := menu.filter(func(a): return quick_off(m.last_world, m.my_role, a)).map(func(a): return a.id)
+	if want == "" and quick_off(m.last_world, m.my_role, m.world.action_of(spot)):
 		# 顺手的那件这一段做过了、还不饿：先摆菜单上还能做的
 		for a in menu:
-			if not bool(a.get("_late", false)) and not bool(a.get("duty", false)) and not bool(a.get("sleep", false)) and quick_off(a, done, hunger) == "":
+			if not bool(a.get("_late", false)) and not bool(a.get("duty", false)) and not bool(a.get("sleep", false)) and not a.id in off:
 				want = str(a.id)
 				break
 	var act: Dictionary = m.world.action_of(spot, want)
-	_show_menu(spot, menu, act, menu.filter(func(a): return quick_off(a, done, hunger) != "").map(func(a): return a.id))
+	_show_menu(spot, menu, act, off)
 	var cost: Array = []
 	var left := time_left(mine)
 	var plain := not bool(act.get("sleep", false)) and not bool(act.get("duty", false)) and not bool(act.get("quick", false))
@@ -154,7 +153,8 @@ func show_spot_action() -> void:
 	elif bool(act.get("duty", false)):
 		cost = ActionText.duty_cost(act)
 	elif bool(act.get("quick", false)):
-		cost.append("顺手的事")
+		cost.append(quick_no(m.last_world, m.my_role, act))
+		idle = cost[0] != "顺手的事"
 	else:
 		cost = ActionText.act_cost(act, left, needs_factor(act))
 	# 上课（content/skills.yaml）：学费、上到第几回摆在最前头；学到手能让关口哪条线低几分跟在后头
@@ -184,10 +184,6 @@ func show_spot_action() -> void:
 	m.action_btn.set_meta("spot", spot.id)
 	m.action_btn.set_meta("act", str(act.get("id", "")))
 	m.action_btn.set_meta("first", str(m.world.head_of(spot).get("id", "")))
-	var off := quick_off(act, done, hunger)
-	if off != "":
-		cost = [off]
-		idle = true
 	if bool(act.get("_late", false)):
 		cost = [ActionText.late_text(act)]
 		idle = false
@@ -213,15 +209,21 @@ func show_spot_action() -> void:
 		m.fill_btn.visible = not bool(act.get("_late", false))
 
 
-## 顺手的事这会儿按了也白按的缘由（服务器 worldCanAct 里 act.quick 那几行）：一段一回，饱着不吃。空串是能做
-static func quick_off(act: Dictionary, done: Variant, hunger: float) -> String:
-	if not bool(act.get("quick", false)):
-		return ""
-	if done is Array and str(act.get("id", "")) in done:
-		return "刚做过，过了这一段再来"
-	if hunger >= 90.0 and float((act.get("needs", {}) as Dictionary).get("hunger", 0)) > 0.0:
+## 顺手的事底下那行小字：这一段做过了、还不饿的，服务器不收（world.ts 的 worldCanAct），照实写上，别让人一直按
+static func quick_no(world: Dictionary, role: String, act: Dictionary) -> String:
+	var done: Variant = world.get("quick")
+	if done is Array and done.has("%s:%s" % [role, str(act.get("id", ""))]):
+		return "刚做过，等下一段"
+	var eats: Variant = act.get("needs")
+	var needs: Variant = world.get("needs")
+	if eats is Dictionary and float(eats.get("hunger", 0)) > 0.0 and needs is Dictionary and needs.get(role) is Dictionary and float(needs[role].get("hunger", 0)) > 90.0:
 		return "还不饿"
-	return ""
+	return "顺手的事"
+
+
+## 是件顺手的事，这会儿按了也白按
+static func quick_off(world: Dictionary, role: String, act: Dictionary) -> bool:
+	return bool(act.get("quick", false)) and quick_no(world, role, act) != "顺手的事"
 
 
 ## 两个人是不是分在两片（一个在外地、一个在河畔里）：看各自今晚回哪张床，和服务器 post.ts 的 postApart 一样

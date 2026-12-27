@@ -15,7 +15,7 @@ const Nest := preload("res://scripts/world3d/nest3d.gd")
 const SHEET := "res://art/nest/sheet.png"   ## 每样东西一格（tools/shots/nest_sheet.gd）。用到再读
 const CELL := 192
 const COLS := 8
-const SHOPS := [["", "挑给我的"], ["book", "念书"], ["music", "音乐"], ["art", "画画"], ["sport", "跑跳"], ["live", "吃喝花草"], ["cozy", "舒坦"], ["wall", "墙上"], ["house", "房子"]]
+const SHOPS := [["", "挑给我的"], ["book", "念书"], ["music", "音乐"], ["art", "画画"], ["sport", "跑跳"], ["live", "吃喝花草"], ["cozy", "舒坦"], ["folk", "街坊给的"], ["wall", "墙上"], ["house", "房子"]]
 const PICKS := 8          ## 「挑给我的」摆几样
 const CARD_SECS := 7.0
 const HOMES := {"building": "老楼", "newhome": "新楼", "compound": "大院", "villa": "洋楼"}   ## 搬家那张整屏的卡：照片用 keyart/home_*.jpg
@@ -235,7 +235,7 @@ func acts(d: Dictionary, role: String) -> Array:
 	var on := not w.is_empty() and str(w[0]) == id
 	var left := maxf(0.0, cost - (_saved(w) if on else 0.0))
 	if role == _me():
-		if id == str(_of(role).get("past", "")):   # 上辈子留下的，不卖
+		if id == str(_of(role).get("past", "")) or d.has("folk"):   # 上辈子留下的、街坊给的，不卖
 			return []
 		if id in T.list(_of(role).get("own")):
 			return [["卖了，得 %s" % Money.text(maxf(0.5, snappedf(cost * 0.4, 0.5))), {"sell": id}, false]]
@@ -312,7 +312,7 @@ func on_state(_was: Dictionary) -> void:
 		if int(x.n) <= _seen:
 			continue
 		_seen = int(x.n)
-		if str(x.kind) in ["buy", "gift", "pass"]:
+		if str(x.kind) in ["buy", "gift", "pass", "folk"]:
 			fresh = str(x.get("id", ""))
 		_tell(x)
 	_put(fresh)
@@ -351,11 +351,13 @@ func _tell(x: Dictionary) -> void:
 			ui.tell("%s搬家了：%s" % [who, name])
 		if kind == "buy":
 			ui.tell("%s屋里添了%s" % [who, name])
+		elif kind == "folk":
+			ui.tell("%s屋里多了%s" % [who, name])
 		elif kind == "rank":
 			ui.tell("%s的屋子：%s" % [who, str(_rank(_you()).get("name", ""))])
 		return
-	var head := {"past": "上辈子留下的", "buy": "搬回来了", "gift": "%s送来的" % who, "pass": "%s搬过来的" % who, "chip": "%s添了 %s" % [who, Money.text(float(x.get("amt", 0)))], "rank": "屋里"}.get(kind, "") as String
-	if by_me and not kind in ["buy", "past"]:
+	var head := {"past": "上辈子留下的", "folk": "街坊送来的" if mine else "街坊送%s的" % who, "buy": "搬回来了", "gift": "%s送来的" % who, "pass": "%s搬过来的" % who, "chip": "%s添了 %s" % [who, Money.text(float(x.get("amt", 0)))], "rank": "屋里"}.get(kind, "") as String
+	if by_me and not kind in ["buy", "past", "folk"]:
 		head = {"gift": "给%s送到了" % who, "pass": "给%s搬过去了" % who, "chip": "给%s添了 %s" % [who, Money.text(float(x.get("amt", 0)))]}.get(kind, head)
 	elif kind == "buy" and not mine:
 		head = "%s搬回来的" % who
@@ -471,7 +473,9 @@ class _Thing extends BaseButton:
 			fs -= 1
 		Kit.text(self, Vector2(x, r.position.y + 46.0), str(d.name), fs, P.INK if not shut else P.INK_MID, false, w, P.serif())
 		var tag := Money.text(float(d.price) if shut else part.price(role, d))
-		if own:
+		if d.has("folk"):
+			tag = "在架子上" if own else "买不来"
+		elif own:
 			tag = "上辈子的" if str(d.id) == str(part._of(role).get("past", "")) else "在屋里了"
 		var tw := Ink.width(P.display(), tag, P.FS_CAPTION) + 20.0
 		draw_rect(Rect2(x - 2.0, r.position.y + 62.0, tw, 34.0), Color(P.LAMP, 0.85) if not own and not shut else (color if own else P.PAPER))

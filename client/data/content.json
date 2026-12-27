@@ -1,5 +1,5 @@
 {
- "version": "9bcf54c285e1",
+ "version": "1a3fcf87cf30",
  "drama": {
   "recall": {
    "letter": {
@@ -37461,7 +37461,7 @@
    "kind": "solo",
    "stage": "teen",
    "seasons": [],
-   "weight": 3,
+   "weight": 6,
    "where": null,
    "when": null,
    "hint": null,
@@ -37630,7 +37630,7 @@
    "kind": "solo",
    "stage": "teen",
    "seasons": [],
-   "weight": 6,
+   "weight": 12,
    "where": null,
    "when": null,
    "hint": null,
@@ -38158,7 +38158,7 @@
    "kind": "solo",
    "stage": "young",
    "seasons": [],
-   "weight": 3,
+   "weight": 6,
    "where": null,
    "when": null,
    "hint": null,
@@ -38331,7 +38331,7 @@
    "kind": "solo",
    "stage": "young",
    "seasons": [],
-   "weight": 4,
+   "weight": 10,
    "where": null,
    "when": null,
    "hint": null,
@@ -38423,7 +38423,7 @@
    "kind": "solo",
    "stage": "young",
    "seasons": [],
-   "weight": 5,
+   "weight": 12,
    "where": null,
    "when": null,
    "hint": null,
@@ -39141,7 +39141,7 @@
    "hint": null,
    "requires": {
     "minAge": 33,
-    "maxAge": 42,
+    "maxAge": 52,
     "flags": [
      "fk_wei_stake"
     ],
@@ -39234,7 +39234,7 @@
    "hint": null,
    "requires": {
     "minAge": 33,
-    "maxAge": 42,
+    "maxAge": 52,
     "flags": [
      "fk_wei_stake"
     ]

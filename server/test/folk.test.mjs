@@ -17,13 +17,15 @@ function at(seed, age, flags = {}) {
 }
 
 /** 影子替两个人过完一世 */
-function playLife(seed) {
+function playLife(seed, near = []) {
   const s = G("lifeCreate")(seed, C);
   for (const r of ROLES) G("lifeConfirm")(s, C, r, NAMES);
   for (let n = 0; s.phase !== "ended"; n++) {
     G("worldAdvance")(s, C, 0.1, { qing: false, mei: false });
     const pe = s.world?.event;
     if (pe) for (const r of pe.roles) G("worldChoose")(s, C, r, G("lifeShadowChoose")(s, C, r, pe.eventId), true);
+    // near：一直走动着的几位，处成说得上话的
+    if (s.folk) for (const id of near) for (const r of ROLES) if (s.folk.who[id] && !s.folk.who[id].gone) G("folkTie")(s.folk, r, id).c = Math.max(40, G("folkTie")(s.folk, r, id).c);
     assert.ok(n < 400000, "人生没有结束");
   }
   return s;
@@ -130,6 +132,18 @@ function playLife(seed) {
   const avg = per.reduce((a, b) => a + b, 0) / per.length;
   assert.ok(avg >= 5 && avg <= 13, `一个人一世碰上 ${avg.toFixed(1)} 件`);
   console.log(`✓ 主线：二十四世，一个人平均碰上 ${avg.toFixed(1)} 件，碰到过 ${seen.size} / ${evs.length} 种`);
+}
+
+// ---------- 要处得深才有的那几件：挑了常走动，就碰得上 ----------
+{
+  const deep = new Map(C.events.filter((e) => e.folk?.lv).map((e) => [e.id, e.folk.who]));
+  assert.ok(deep.size >= 3);
+  for (let i = 1; i <= 60 && deep.size > 0; i++) {
+    const s = playLife(i * 71, [...new Set(deep.values())]);
+    for (const e of s.log) for (const r of ROLES) deep.delete(e.events?.[r]);
+  }
+  assert.deepEqual([...deep.keys()], [], "处深了，六十世里也没碰上");
+  console.log("✓ 处深了的那几件：挑了常走动就碰得上");
 }
 
 // ---------- 存档 ----------

@@ -29293,7 +29293,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "kind": "solo",
   "stage": "teen",
   "seasons": [],
-  "weight": 3,
+  "weight": 6,
   "where": null,
   "when": null,
   "hint": null,
@@ -29462,7 +29462,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "kind": "solo",
   "stage": "teen",
   "seasons": [],
-  "weight": 6,
+  "weight": 12,
   "where": null,
   "when": null,
   "hint": null,
@@ -29990,7 +29990,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "kind": "solo",
   "stage": "young",
   "seasons": [],
-  "weight": 3,
+  "weight": 6,
   "where": null,
   "when": null,
   "hint": null,
@@ -30163,7 +30163,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "kind": "solo",
   "stage": "young",
   "seasons": [],
-  "weight": 4,
+  "weight": 10,
   "where": null,
   "when": null,
   "hint": null,
@@ -30255,7 +30255,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "kind": "solo",
   "stage": "young",
   "seasons": [],
-  "weight": 5,
+  "weight": 12,
   "where": null,
   "when": null,
   "hint": null,
@@ -30973,7 +30973,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "hint": null,
   "requires": {
    "minAge": 33,
-   "maxAge": 42,
+   "maxAge": 52,
    "flags": [
     "fk_wei_stake"
    ],
@@ -31066,7 +31066,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "hint": null,
   "requires": {
    "minAge": 33,
-   "maxAge": 42,
+   "maxAge": 52,
    "flags": [
     "fk_wei_stake"
    ]
@@ -142482,7 +142482,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "9bcf54c285e1",
+ "version": "1a3fcf87cf30",
  "drama": {
   "recall": {
    "letter": {

@@ -543,7 +543,7 @@ func _do_pair(h: Control) -> bool:
 	if m.modal.visible and h._page == "pair" and m.modal_body.has_node(h.BOX):
 		if _now() - float(_pair.at) > 2.0 + think:
 			_pair.at = _now()
-			var can: Array = m.modal_body.find_children("*", "BaseButton", true, false).filter(func(b): return b is PairBits.Card or (b is Button and not b.text in ["先搁下这件", "不做这样了", "接着手上的"]))
+			var can: Array = m.modal_body.find_children("*", "BaseButton", true, false).filter(func(b): return b is PairBits.Card or (b is Button and not b.text in ["先搁下这件", "不做这样了", "接着手上的", "✓ 挨着做", "各做各的"]))
 			_shot("page_" + str(q._tab))
 			if can.is_empty():
 				m._close_modal()

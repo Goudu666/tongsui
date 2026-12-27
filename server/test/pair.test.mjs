@@ -128,6 +128,11 @@ const pick = (s, r, i) => assert.equal(G("freeAskPick")(s, C, r, i), null);
   assert.equal(s.pair.win.qing, 1, "先站起来的输");
   assert.ok(X.bets.signs.includes(G("pairView")(s, C).sign));
 
+  // 隔了几天又停下来，日子从头数：赌约不会越拖越长
+  s = bet("xp", "serve");
+  s.pair.bet = { ...s.pair.bet, until: 40 };
+  run(s, 1);
+  assert.equal(s.pair.bet.until, s.free.day + X.bets.kinds.find((k) => k.id === "xp").days);
   // 到日子了：比一比，不再动不动就打平
   s = bet("stay", "serve", "guitar", "read");
   s.pair.bet = { ...s.pair.bet, have: { qing: 30, mei: 20 } };

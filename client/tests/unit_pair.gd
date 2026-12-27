@@ -148,11 +148,11 @@ func _run() -> void:
 	check(sent({"part": "pair", "peek": true}) == 1, "瞄一眼")
 	# 挨着做
 	all = await page("joint")
-	press(all, "✓ 挨着阿蘅做")
+	press(all, "✓ 挨着做")
 	check(sent({"part": "pair", "side": false}) == 1, "不想挨着就各做各的")
 	check(q.place({}, {"anywhere": true}) == "挨着阿蘅" and q.place({}, {"spots": ["a"]}) == "", "票上写去哪儿做")
 	all = await page("joint", {"apart": {"qing": true}})
-	press(all, "挨着阿蘅做")
+	press(all, "各做各的")
 	check(sent({"part": "pair", "side": true}) == 1 and q.place({}, {"anywhere": true}) == "", "再点一下又挨着")
 	# 落下来的话
 	main._close_modal()

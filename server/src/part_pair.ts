@@ -733,6 +733,8 @@ function pairTick(s: LifeState, c: Content, sec: number): LogEntry[] {
     else pairSly(s, c);
   }
   if (P.bet) {
+    // 上一回停下来的日子里赌的：这一回又从头一天数起
+    P.bet.until = Math.min(P.bet.until, f.day + pairFind(c.pursuits.pair.bets.kinds as any[], P.bet.kind)!.days);
     var kind = P.bet.kind;
     for (i = 0; i < ROLES.length && P.bet; i++) {
       r = ROLES[i];

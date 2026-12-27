@@ -250,7 +250,7 @@ func fill(box: VBoxContainer) -> void:
 	l.autowrap_mode = TextServer.AUTOWRAP_OFF
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var side: bool = _of("apart", _me()) == null
-	ui.m._quiet(foot, "✓ 挨着%s做" % ta if side else "挨着%s做" % ta, func(): send({"side": not side}))
+	ui.m._quiet(foot, "✓ 挨着做" if side else "各做各的", func(): send({"side": not side}))
 	ui.m._quiet(foot, "接着手上的", ui.m._close_modal)
 
 

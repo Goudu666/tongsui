@@ -1197,6 +1197,52 @@ const home = { items: [] };
   }
 }
 const homeItem = new Map(home.items.map((it) => [it.id, it]));
+// ---------- 攒家（nest.yaml，规则在 server/src/nest.ts，说明见 docs/HOME.md 第七节）：爱好的 id、图的 id 等读完了再对（文件末尾 nestCheck） ----------
+const nestRaw = load("nest.yaml") ?? {};
+const nest = { items: [], rooms: nestRaw.rooms ?? {}, ranks: nestRaw.ranks ?? [], gift: nestRaw.gift ?? [], chip: nestRaw.chip ?? "" };
+{
+  const len = (t) => [...String(t ?? "")].length, num = (v, lo, hi) => typeof v === "number" && v >= lo && v <= hi, ids = new Set();
+  checkKeys("nest.yaml", nestRaw, ["items", "rooms", "ranks", "gift", "chip"]);
+  for (const it of nestRaw.items ?? []) {
+    const at = `nest.items#${it.id}`;
+    checkKeys(at, it, ["id", "shop", "slot", "name", "price", "minAge", "from", "big", "carry", "nice", "x", "rest", "does", "text", "by"]);
+    if (!/^[a-z]+$/.test(it.id ?? "")) errors.push(`${at}: id 只用小写字母（标记是 nb_<id>）`);
+    if (ids.has(it.id)) errors.push(`${at}: id 重复`);
+    ids.add(it.id);
+    if (!/^[a-z]+$/.test(it.slot ?? "")) errors.push(`${at}.slot: 小写字母`);
+    for (const [k, max, must] of [["name", 6, true], ["does", 16, true], ["text", 30, true], ["by", 12, !!it.x]]) {
+      if (!it[k]) { if (must) errors.push(`${at}.${k}: 缺少文字`); }
+      else if (len(it[k]) > max) errors.push(`${at}.${k}: ${len(it[k])} 字，超过 ${max} 字（${it[k]}）`);
+    }
+    if (!["book", "music", "art", "sport", "live", "cozy"].includes(it.shop)) errors.push(`${at}.shop: book / music / art / sport / live / cozy`);
+    if (!num(it.price, 1, 200)) errors.push(`${at}.price: 1~200 块`);
+    if (!Number.isInteger(it.minAge) || it.minAge < 3) errors.push(`${at}.minAge: 三岁以上的整数`);
+    if (it.from !== undefined && !(Number.isInteger(it.from) && it.from >= 1900 && it.from <= 2100)) errors.push(`${at}.from: 年份`);
+    if (!num(it.nice, 0, 20)) errors.push(`${at}.nice: 0~20`);
+    if (!it.x && !it.rest) errors.push(`${at}: 一点用没有（x、rest 至少写一样）`);
+    for (const [k, v] of Object.entries(it.x ?? {})) if (!num(v, 0.01, 0.2)) errors.push(`${at}.x.${k}: 0.01~0.2`);
+    for (const [k, v] of Object.entries(it.rest ?? {})) {
+      if (!["eat", "sit", "dawn"].includes(k)) errors.push(`${at}.rest.${k}: 只有 eat / sit / dawn`);
+      for (const [n, d] of Object.entries(v)) if (!["hunger", "energy", "mood"].includes(n) || !num(d, 1, 30)) errors.push(`${at}.rest.${k}.${n}: hunger / energy / mood，1~30`);
+    }
+    produced.add(`nb_${it.id}`);
+    nest.items.push(it);
+  }
+  for (const [sc, r] of Object.entries(nest.rooms)) {
+    checkKeys(`nest.rooms.${sc}`, r, ["nice", "small", "base"]);
+    for (const id of r.base ?? []) if (!ids.has(id)) errors.push(`nest.rooms.${sc}.base: 没有 "${id}" 这样东西`);
+  }
+  if (nest.ranks[0]?.at !== 0) errors.push("nest.ranks: 头一等从 0 分起");
+  nest.ranks.forEach((r, i) => {
+    checkKeys(`nest.ranks[${i}]`, r, ["at", "name", "text"]);
+    if (i && !(r.at > nest.ranks[i - 1].at)) errors.push(`nest.ranks[${i}].at: 一等比一等高`);
+    if (!r.name || len(r.name) > 6 || (i && (!r.text || len(r.text) > 40))) errors.push(`nest.ranks[${i}]: 名字 6 字、那一句 40 字以内`);
+    if (i) produced.add(`nest_${i}`);
+  });
+  if (nest.gift.length < 2 || nest.gift.some((t) => !t.includes("{ta}") || !t.includes("{a}"))) errors.push("nest.gift: 至少两句，都带 {ta} 和 {a}");
+  if (!nest.chip.includes("{ta}")) errors.push("nest.chip: 带 {ta}");
+  for (const f of ["nest_gift", "nest_gifted", "nest_both"]) produced.add(f); // server/src/nest.ts 打的
+}
 // ---------- 本事（skills.yaml，规则在 server/src/skill.ts，说明见 docs/SKILLS.md） ----------
 // 学到手是标记 sk_<id>。lines 和年代大事一样编进关口选项的 eraLines（等关口读完，在年代那一节后面编）；
 // 这里先把表读进来、查形状，行动的 learns 要认得出本事的 id
@@ -1479,6 +1525,10 @@ const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项:
   for (const e of events) if (holds(e.title) || holds(e.hint)) errors.push(`${e.file ?? "events"}#${e.id}: 标题和提示里不写 {work}`);
   const counted = new Map();
   for (const k of pursuits.list) for (const c of k.counts) { if (counted.has(c)) errors.push(`pursuits: 行动 ${c} 同时算在 ${counted.get(c)} 和 ${k.id} 上`); counted.set(c, k.id); }
+{ // 攒家（nest.yaml）里写的爱好、线：对得上才算。别的线正在加的先只提醒
+  const known = new Set([...PURSUIT_LINES, ...pursuits.list.map((k) => k.id)]);
+  for (const it of nest.items) for (const k of Object.keys(it.x ?? {})) if (!known.has(k)) console.warn(`! nest.items#${it.id}.x.${k}：还没有这样爱好，先不起作用`);
+}
 }
 // 工作（careers.yaml、shops.yaml）：校验在 tools/content-work.mjs
 const work = readWork({ careers: load("careers.yaml") ?? [], shops: load("shops.yaml") ?? [], pursuits: pursuits.list, produced, errors, checkKeys });
@@ -2842,7 +2892,7 @@ const prank = { back: prankRaw.back ?? {}, nick: prankRaw.nick ?? {} };
   for (const k of ["kid", "adult"]) if (N[k]?.length !== 6 || new Set(N[k]).size !== 6 || N[k].some((t) => len(t) < 1 || len(t) > N.max)) errors.push(`prank.yaml.nick.${k}: 六个不一样的，每个最多 ${N.max} 字`);
 }
 
-const body = { drama, events, families, talents, map, tracks, endings, rules, checks, duet, duo, letters, heirlooms, remembered, legacy: { traces: legacyTraces, marks: legacyMarks }, atlas, story, eras, home, circle, skills: { many: skills.many, list: skills.list.map(({ lines, ...k }) => k) }, wishes, promises, habits, sealed, focus, nature, prank, tell, shifts, pal, birth, secrets, pursuits, sport, work };
+const body = { drama, events, families, talents, map, tracks, endings, rules, checks, duet, duo, letters, heirlooms, remembered, legacy: { traces: legacyTraces, marks: legacyMarks }, atlas, story, eras, home, nest, circle, skills: { many: skills.many, list: skills.list.map(({ lines, ...k }) => k) }, wishes, promises, habits, sealed, focus, nature, prank, tell, shifts, pal, birth, secrets, pursuits, sport, work };
 const version = createHash("sha256").update(JSON.stringify(body)).digest("hex").slice(0, 12);
 const content = { version, ...body };
 const json = JSON.stringify(content, null, 1);

@@ -1,7 +1,7 @@
 extends SceneTree
 ## 爱好的界面快照（docs/PURSUITS.md）：入口、挑的那页、做着的样子、过一轮飘的字、升级、做成东西、TA 想走。
 ##   xvfb-run -a -s "-screen 0 2600x1300x24" godot --path client --rendering-driver opengl3 --resolution 1920x1080 --fixed-fps 60 \
-##     --script res://../tools/shots/free.gd -- --out=<目录> [--flat] [--notch=96] [--only=entry,pick,doing,round,level,made,paint,ask,wall,ring,knock,pingpong,badminton,sing,huqin,idle,work]
+##     --script res://../tools/shots/free.gd -- --out=<目录> [--flat] [--notch=96] [--only=entry,pick,doing,round,level,made,paint,ask,wall,ring,knock,home,pingpong,badminton,sing,huqin,idle,work]
 ## 数据是假的，形状和服务器发来的一样；爱好和做法是真内容。
 
 var out_dir := "user://shots"
@@ -63,6 +63,7 @@ const AIM_POOL := {
 	"life": [["al_shed", "带一支自己的乐队", 11, 170, "", ["guitar", "mu_gt_busk"], 0], ["al_wall", "十二个岁数都画过", 25, -1, "3/12", ["paint", "pt_face"], 0], ["al_everyone", "给二十个人画过像", 19, 120, "3/20", ["paint", "pt_face"], 0], ["al_both", "两个人做成二十四样", 8, 176, "2/24", null, 0], ["al_five", "六样都拿得起来", 34, 160, "", ["read", "rd_know"], 0], ["al_tongsui", "写完一本《同岁》", 3, 250, "", ["read", "rd_know"], 0]]}
 var aims := {}
 var part_work := {}
+var home_part := {}
 var ta_off := 150   ## TA 站在我旁边多远
 
 func _world(free: Dictionary, act: Variant = null, spot := "", ta: Variant = null) -> void:
@@ -76,6 +77,8 @@ func _world(free: Dictionary, act: Variant = null, spot := "", ta: Variant = nul
 		"free": free, "pursuit": {"qing": pursuit, "mei": {"guitar": [5, 10, 0], "read": [2, 0, 0]}}, "part_work": part_work}
 	if not free.is_empty():
 		w["part_aims"] = AIMS.merged(aims, true)
+	if not home_part.is_empty():
+		w["part_home"] = home_part
 	main._on_world_state(w)
 
 
@@ -178,6 +181,8 @@ func _run() -> void:
 		await _wait(0.6)
 		await _snap("shelf")
 		main._close_modal()
+	if only.has("home"):  # 家那一页（parts/home.gd）。数据是 node tools/shots/nest_dump.mjs > /tmp/nest_state.json 倒出来的
+		await _home()
 	var at := "corner_qing"
 	for i in 4:
 		_world(_doing(), "huqin", at)
@@ -320,3 +325,41 @@ func _run() -> void:
 		await _wait(0.6)
 		await _snap("idle")
 	quit()
+
+
+func _home() -> void:
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("/tmp/nest_state.json"))
+	main.life.works = data.works
+	main.life.persons.qing.flags = ["p_known"]
+	home_part = data.a
+	_world({}, null, "corner_qing")
+	await _wait(1.0)
+	await _snap("home_room")
+	main.hobby._page = "home"
+	main.hobby.open()
+	main.hobby._page = "home"
+	main.hobby.refill()
+	await _wait(0.8)
+	await _snap("home_page")
+	var part: RefCounted = main.hobby.part("home")
+	part.open_thing("easel")
+	await _wait(0.4)
+	await _snap("home_pick")
+	for x: Array in [["cozy", false, "home_cozy"], ["wall", false, "home_wall"], ["", true, "home_ta"]]:
+		part._shop = x[0]
+		part._hers = x[1]
+		part._pick = "oils" if x[1] else ""
+		main.hobby.refill()
+		await _wait(0.4)
+		await _snap(x[2])
+	part._hers = false
+	part._shop = ""
+	main._close_modal()
+	home_part = data.b
+	_world({}, null, "corner_qing")
+	await _wait(1.4)
+	await _snap("home_card")
+	home_part = data.c
+	_world({}, null, "corner_qing")
+	await _wait(8.0)
+	await _snap("home_gift")

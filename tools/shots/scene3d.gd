@@ -286,6 +286,10 @@ func _run() -> void:
 		if s.has("life"):  # 这份人生里记着什么（{"traces": {"film": [19, 20]}}）：看地方留的痕迹（traces3d.gd）
 			main.life.merge(s.life, true)
 			w.stage3d.recall()
+		if s.has("nest"):  # 自己攒回来的东西（nest3d.gd）：{"qing": ["guitargood", "cat"], "mei": […]}，"all" 是样样都有
+			_nest(w, str(s.get("scene", scene_id)), s.nest)
+		if s.get("grid", false):  # 尺子：后墙上一米一格，地上两道，摆东西的时候看坐标
+			_grid(w.stage3d.set3d)
 		var asleep := bool(s.get("asleep", false))
 		me.asleep = asleep
 		other.asleep = asleep
@@ -353,6 +357,33 @@ func _run() -> void:
 			Stage3D.set_mode("off" if flat else "on", false)
 			w.reapply_3d()
 	quit()
+
+
+func _nest(w: Node, scene: String, want: Dictionary) -> void:
+	var part := {"shared": false}
+	for r: String in ["qing", "mei"]:
+		var ids: Array = []
+		if str(want.get(r, "")) == "all":
+			for d: Dictionary in main.content.nest.items:
+				ids.append(d.id)
+		elif want.get(r) is Array:
+			ids = want[r]
+		part[r] = {"at": scene if want.has(r) else "", "side": r, "put": ids, "hang": want.get(r + "_hang", [])}
+	w.stage3d.nest(part)
+
+
+func _grid(set3d: Node3D) -> void:
+	var zb: float = set3d.get("ZB") if set3d.get("ZB") != null else -2.6
+	set3d._begin()
+	for i in 34:
+		for row: Array in [[zb + 0.35, 3.0, Color.RED], [0.7, 0.02, Color.YELLOW], [-1.0, 0.02, Color.CYAN]]:
+			set3d.bx("goods", i - 0.01, i + 0.01, 0.0, row[1], row[0], row[0] + 0.02, row[2])
+			set3d.bx("goods", i - 0.06, i + 0.06, 0.0, 0.03, row[0], row[0] + 0.02, row[2])
+			var l: Label3D = set3d._label(str(i), Vector3(i, float(row[1]) + 0.1, float(row[0]) + 0.03), 0.004, row[2])
+			l.no_depth_test = true
+	for y in [0.5, 1.0, 1.5, 2.0, 2.5, 3.0]:
+		set3d.bx("goods", 0.0, 34.0, y - 0.006, y + 0.006, zb + 0.35, zb + 0.36, Color.RED)
+	set3d._commit(set3d, false)
 
 
 ## 舞台上的材质用到的贴图，按显存从大到小

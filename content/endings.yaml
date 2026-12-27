@@ -34,6 +34,12 @@ pair:
     apart: { text: "那本书薄薄的，三楼半住着一只老虎。封皮上并排两个名字，一个写的，一个画的。两家的书架上各有一本，都翻得起了毛。" }
     requires: { flags: [pm_read_tiger, pm_paint_tigers], minClose: 40 }
 
+  # 两个人守过一间店（server/src/career.ts 的 careerJoin），老了把账本又念过一遍（events/jobs.yaml）
+  - id: e_wj_sign
+    title: 一块招牌
+    text: 招牌上两个字，一个是你的，一个是 TA 的。漆描过六回，描到后来，谁也说不清哪一笔是谁写的。
+    requires: { flags: [wk_two], minClose: 55, notFlags: [p_estranged, shop_closed] }
+
   # 自己上楼顶排出来的戏。六十岁以后在同一段里又搭过一回台
   - id: e_puppet
     title: 往后走半步
@@ -358,6 +364,24 @@ lives:
     title: 桥没这么歪
     text: "{name} 画了一辈子画，借屋子挂过一回。留言本上有人写，桥没这么歪。{name} 后来画桥，还是那么歪。"
     requires: { flags: [pm_paint_show] }
+
+  # 停下来干活干出来的（events/jobs.yaml、server/src/career.ts）
+  - id: l_wj_street
+    title: 老字号
+    text: "{name} 的店开了半辈子。门槛磨下去一道弯，进门的人都在那儿顿一顿，像跟谁打了声招呼。"
+    requires: { flags: [wk_goods], notFlags: [shop_closed] }
+  - id: l_wj_rival
+    title: 争了一辈子
+    text: "{name} 跟一个人争了一辈子。后来两个人天天在公园碰面，还是争，争的是今天谁先到。"
+    requires: { flags: [rx_wj_rival_end] }
+  - id: l_wj_kept
+    title: 一个没少
+    text: "{name} 手底下的人，来的时候多少，走的时候还是多少。逢年过节，家里的凳子从来不够坐。"
+    requires: { flags: [rx_wj_kept] }
+  - id: l_wj_pupil
+    title: 这双手
+    text: "{name} 的手艺在好几个城市里还在干活。那些人比划起来，小拇指都往外翘一点，跟 {name} 一样。"
+    requires: { flags: [rx_wj_pupil] }
 
   # 楼顶影戏班。到老又开过一场，才看出来这一辈子唱的是哪出
   - id: l_puppet_paid

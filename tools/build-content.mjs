@@ -18,6 +18,7 @@ import { createHash } from "node:crypto";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
+import { readWork } from "./content-work.mjs";
 import { buildDuo, inkOf } from "./duo-content.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -45,7 +46,7 @@ const HEIRLOOM_MAX_BONUS = 0.5;
 // 开局从上一世带来的钱，老物件和家业加起来的上限。买房那条线很陡（十块钱在线附近差十来个点），钱得是这辈子挣的
 const LEGACY_MAX_MONEY = 10;
 // 传承的规则（server/src/legacy.ts）按名字读的标记：接了家业、找工作那一关走的路。内容里改了名，家业和小传会悄悄失效
-const LEGACY_ENGINE_FLAGS = ["took_over", "job_desk", "job_teach", "job_univ", "job_lab", "job_trade", "job_craft", "job_labor", "job_odd"];
+const LEGACY_ENGINE_FLAGS = ["took_over", "job_desk", "job_teach", "job_univ", "job_lab", "job_trade", "job_craft", "job_labor", "job_cook", "job_news", "job_art", "job_coach", "job_med", "job_odd"];
 // 人生结束时规则算出来的标记（legacyDerive），结局和街坊记住的事可以读；出生时带上的 leg_any / leg_house（legacyBirth）
 const LEGACY_DERIVED_FLAGS = ["x_same_year", "x_opposites", "x_many_mirrors", "x_same_trade", "x_plain_life", "x_promises_kept"];
 const LEGACY_BIRTH_FLAGS = ["leg_any", "leg_house"];
@@ -1479,6 +1480,8 @@ const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项:
   const counted = new Map();
   for (const k of pursuits.list) for (const c of k.counts) { if (counted.has(c)) errors.push(`pursuits: 行动 ${c} 同时算在 ${counted.get(c)} 和 ${k.id} 上`); counted.set(c, k.id); }
 }
+// 工作（careers.yaml、shops.yaml）：校验在 tools/content-work.mjs
+const work = readWork({ careers: load("careers.yaml") ?? [], shops: load("shops.yaml") ?? [], pursuits: pursuits.list, produced, errors, checkKeys });
 const mapDir = join(root, "content", "maps");
 const sceneFiles = readdirSync(mapDir).filter((f) => f.endsWith(".yaml")).sort();
 const rawScenes = sceneFiles.map((f) => ({ file: f, ...parse(readFileSync(join(mapDir, f), "utf8")) }));
@@ -2839,7 +2842,7 @@ const prank = { back: prankRaw.back ?? {}, nick: prankRaw.nick ?? {} };
   for (const k of ["kid", "adult"]) if (N[k]?.length !== 6 || new Set(N[k]).size !== 6 || N[k].some((t) => len(t) < 1 || len(t) > N.max)) errors.push(`prank.yaml.nick.${k}: 六个不一样的，每个最多 ${N.max} 字`);
 }
 
-const body = { drama, events, families, talents, map, tracks, endings, rules, checks, duet, duo, letters, heirlooms, remembered, legacy: { traces: legacyTraces, marks: legacyMarks }, atlas, story, eras, home, circle, skills: { many: skills.many, list: skills.list.map(({ lines, ...k }) => k) }, wishes, promises, habits, sealed, focus, nature, prank, tell, shifts, pal, birth, secrets, pursuits, sport };
+const body = { drama, events, families, talents, map, tracks, endings, rules, checks, duet, duo, letters, heirlooms, remembered, legacy: { traces: legacyTraces, marks: legacyMarks }, atlas, story, eras, home, circle, skills: { many: skills.many, list: skills.list.map(({ lines, ...k }) => k) }, wishes, promises, habits, sealed, focus, nature, prank, tell, shifts, pal, birth, secrets, pursuits, sport, work };
 const version = createHash("sha256").update(JSON.stringify(body)).digest("hex").slice(0, 12);
 const content = { version, ...body };
 const json = JSON.stringify(content, null, 1);

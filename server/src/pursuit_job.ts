@@ -1,3 +1,44 @@
-// 工作这条线的口子（docs/PURSUITS.md「写在内容里装不下的」）：上班一轮一轮怎么算。空着就照 makes 走。
+// 工作这条线过一轮（docs/WORK.md）：交代的活、考评、店里的生意、凭旁的本事过坎。没有这些事就照 content/pursuits/work.yaml 的 makes 走。
 
-var PURSUIT_JOB: PursuitHooks = {};
+/** 交代的活交上去那一句：轮着来 */
+var JOB_DONE = ["{人}接过去翻了翻，搁在了最上头。", "天黑以前交的，{人}没再说第二句。", "{人}看完，把下一件也推了过来。", "交上去的时候，{人}正等着。"];
+
+var PURSUIT_JOB: PursuitHooks = {
+  round: function (x) {
+    var p = x.s.persons![x.role], j = careerJob(x.s, x.c, x.role), k = j && careerFind(x.c, j.id);
+    if (!j || !k) return null;
+    var till = careerShopRound(x.s, x.c, x.role, x.lv);
+    if (x.id !== j.id) return till ? { made: till } : null; // 面馆里颠勺：练的是后厨，账还是店里的
+    j.n++;
+    j.perf = Math.round((j.perf + (x.way.lv >= x.lv - 2 ? JOB_PERF.hard : JOB_PERF.easy)) * 10) / 10;
+    careerFoe(x.s, x.c, x.role, k, j, x.lv);
+    if (k.ways.lead.indexOf(x.way.id) >= 0) careerNear(j, "mate", 0.05);
+
+    // 坎：旁的本事够高的，直接过
+    var next = x.lv + 1, e = pursuitOf(p, x.id), say: string | undefined;
+    if (e && x.c.pursuits!.walls.at.indexOf(next) >= 0 && (e.over || 0) < next) {
+      var kin = careerKin(x.c, p, k, j.shop && careerShop(x.c, j.shop.k));
+      if (kin.lv >= next && kin.lv >= 4) {
+        var free = pursuitCopy(e as any) as any as PursuitEntry;
+        free.over = next;
+        delete free.wall;
+        pursuitPut(p, x.id, free);
+        say = kin.name + "的底子用上了";
+      }
+    }
+
+    if (j.n - j.rev >= JOB_REVIEW) return { made: careerReview(x.s, x.c, x.role, k, j, x.lv) };
+    var t = j.task;
+    if (t && t.way === x.way.id && t.n < t.need) {
+      t.n++;
+      if (t.n >= t.need) {
+        j.perf += JOB_PERF.task;
+        careerNear(j, "boss", 0.5);
+        return { made: { title: "交代的活：" + x.way.name, text: JOB_DONE[j.n % JOB_DONE.length].replace("{人}", k.people.boss), keep: false, xp: 2, money: Math.round((0.6 + x.lv * 0.25) * 10) / 10 } };
+      }
+      return { say: say || "还差 " + (t.need - t.n) + " 轮就交差" };
+    }
+    if (till) return { made: till };
+    return say ? { say: say } : null;
+  },
+};

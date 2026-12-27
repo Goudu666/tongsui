@@ -207,6 +207,11 @@ function pursuitOwn(e: PursuitEntry): any {
  * 记熟练度、看升没升级。top 是这一笔最多能把人推到几级（平常日子里做的事有个顶）。
  * 升了：打标记、最长的那项能力另加一点；3、5、7、10 级进长卷
  */
+/** 第 lv 级叫什么。工作挑过路的，八级往上各叫各的（career.ts） */
+function pursuitRank(c: Content, p: Person, def: PursuitDef, lv: number): string {
+  return def.line === "work" ? careerTitle(c, p, def.id, lv) : def.ranks[lv - 1];
+}
+
 /** 这样爱好最长哪样能力 */
 function pursuitBest(def: PursuitDef): StatKey {
   var best: StatKey = "mind", bv = -1, sum: any = {};
@@ -236,13 +241,13 @@ function pursuitGain(s: LifeState, c: Content, role: Role, def: PursuitDef, xp: 
       out.s[best] = Math.round(((out.s[best] || 0) + p.stats[best] - before) * 1000) / 1000;
     }
     out.lv = lv;
-    out.rank = def.ranks[lv - 1];
+    out.rank = pursuitRank(c, p, def, lv);
     out.open = def.ways.filter(function (w) { return w.lv > e.lv && w.lv <= lv && pursuitMeets(p, age, w.requires); }).map(function (w) { return w.name; });
     var mark = [10, 7, 5, 3].filter(function (m) { return m <= lv && m > e.lv; })[0];
     if (mark) {
       var up = pursuitLine(c, def).up; // 上班写「升到组长」
-      var g = lifeEntry(s, "pursuit", def.name + (up ? "，" + up + def.ranks[mark - 1] : "练到第 " + mark + " 级，" + def.ranks[mark - 1]) + "。");
-      g.pursuit = { role: role, id: def.id, name: def.name, lv: mark, rank: def.ranks[mark - 1] };
+      var g = lifeEntry(s, "pursuit", def.name + (up ? "，" + up + pursuitRank(c, p, def, mark) : "练到第 " + mark + " 级，" + def.ranks[mark - 1]) + "。");
+      g.pursuit = { role: role, id: def.id, name: def.name, lv: mark, rank: pursuitRank(c, p, def, mark) };
       s.log.push(g);
       logs.push(g);
     }

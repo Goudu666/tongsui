@@ -337,3 +337,42 @@
   options:
     - { label: 帮着收拾, text: 收完了，钥匙给你留了一把。, mood: 10 }
     - { label: 求再来一组, text: 看场子的坐下了，说我数着呢。, xp: 15 }
+
+# ---- 工作：哪一行都碰得上的。各行自己的人和事在 content/careers.yaml ----
+- id: ak_wk_rush
+  line: work
+  text: 来了件急活，今天就要。接不接？
+  options:
+    - { label: 接, text: 赶完了，手还热着。, xp: 14, money: 1 }
+    - { label: 照着次序来, text: 一件一件干，一件没错。, mood: 5, xp: 6 }
+- id: ak_wk_wrong
+  line: work
+  text: 干到一半，发现前头有一处错了，别人没看出来。
+  options:
+    - { label: 返回去改, text: 多花半天，晚上睡得踏实。, xp: 12, mood: 3 }
+    - { label: 先记下来, text: 记在手心里，收工前补上了。, xp: 8, spark: true }
+- id: ak_wk_pay
+  line: work
+  text: 发钱了。先办哪件？
+  options:
+    - { label: 存起来, text: 折子上添了一行，合上又打开看了看。, money: 1, mood: 3 }
+    - { label: 买样好吃的, text: 拎着走了一路，到家还热着。, mood: 9 }
+- id: ak_wk_early
+  line: work
+  text: 今天活不多，都说早点走。
+  options:
+    - { label: 早点走, text: 太阳还在，走路回去的。, mood: 9 }
+    - { label: 再收拾收拾, text: 家伙全归了位，明天上手就干。, xp: 12 }
+- id: ak_wk_tool
+  line: work
+  text: 使惯的那样家伙坏了，修还是换新的？
+  options:
+    - { label: 修, text: 缠了一圈布，比原来还趁手。, xp: 10, mood: 3 }
+    - { label: 换新的, text: 新的亮，头几天有点不认手。, money: -1, xp: 16 }
+- id: ak_wk_home
+  line: work
+  duo: true
+  text: 干到天黑，TA 问几点回去吃饭。
+  options:
+    - { label: 这就走, text: 走到楼下，灯亮着，菜也刚出锅。, mood: 6, close: 1 }
+    - { label: 给我留一口, text: 回去的时候，碗上扣着碗。, xp: 12, close: 0.5 }

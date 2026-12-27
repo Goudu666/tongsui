@@ -111,6 +111,7 @@ func _ginkgo(salt: int, whorls: int, leafy: float, far: bool) -> Dictionary:
 	wood.begin(Mesh.PRIMITIVE_TRIANGLES)
 	Kit.tube_into(wood, PackedVector3Array([Vector3.ZERO, Vector3(0.03, 1.6, 0.02), Vector3(-0.04, 3.8, 0.0), Vector3(0.02, 6.4, 0.0)]), 0.18, 8 if not far else 6, 0.03, bark)
 	var puffs: Array = []
+	var limbs: Array = [[PackedVector3Array([Vector3(-0.04, 3.8, 0.0), Vector3(0.02, 6.4, 0.0)]), 0.09, 0.03]]
 	for j in whorls:
 		var t := float(j) / (whorls - 1)
 		var y := lerpf(2.15, 5.4, t)
@@ -122,6 +123,7 @@ func _ginkgo(salt: int, whorls: int, leafy: float, far: bool) -> Dictionary:
 			var root := Vector3(0, y, 0)
 			var tip := root + d * reach * _rng.randf_range(0.88, 1.1) + Vector3(0, reach * _rng.randf_range(0.42, 0.66), 0)
 			Kit.tube_into(wood, PackedVector3Array([root, root.lerp(tip, 0.5) - Vector3(0, 0.08, 0), tip]), lerpf(0.06, 0.035, t), 5 if not far else 4, 0.012, bark)
+			limbs.append([PackedVector3Array([root.lerp(tip, 0.25), root.lerp(tip, 0.5) - Vector3(0, 0.08, 0), tip]), lerpf(0.05, 0.03, t), 0.014])
 			puffs.append([tip, lerpf(0.62, 0.46, t)])
 			if not far or j % 2 == 0:
 				puffs.append([root.lerp(tip, 0.58) + Vector3(0, 0.22, 0), lerpf(0.58, 0.44, t)])
@@ -136,7 +138,7 @@ func _ginkgo(salt: int, whorls: int, leafy: float, far: bool) -> Dictionary:
 	for p: Array in puffs:
 		var rr: float = p[1] * _rng.randf_range(0.92, 1.12)
 		_crown(crown, p[0], Vector3(rr * 1.1, rr * 0.8, rr), int(27 * leafy), 0.60 if not far else 0.76, shade, far, 0.62 if not far else 0.8)
-	return {"wood": wood.commit(), "crown": crown.commit(), "shade": shade.commit() if shade != null else null}
+	return {"wood": wood.commit(), "crown": crown.commit(), "shade": shade.commit() if shade != null else null, "limbs": limbs}
 
 
 func _trees() -> void:
@@ -162,6 +164,14 @@ func _trees() -> void:
 		if set_of[3]:
 			pieces.append(["leaf", "shade", _leaf])
 		_groves.append(grove(set_of[0], set_of[1], set_of[2], pieces, set_of[3]))
+		var bare: Array = []        # 冬天的细枝：照每一棵摆好的样子长，整排并成一个网格
+		for t: Array in set_of[1]:
+			if (t[0] as Vector3).z < -15.0:
+				continue
+			var xf := Transform3D(Basis(Vector3.UP, float(t[2]) * 0.35).scaled(Vector3.ONE * float(t[1])), t[0])      # 和 grove 里摆树的转法一样
+			for l: Array in (set_of[2] as Array)[t[3]].limbs:
+				bare.append([xf * (l[0] as PackedVector3Array), l[1], l[2]])
+		Twigs.grow(self, bare, 0.8, "ginkgo")
 
 
 ## 落了一地：树底下先铺一整片黄（大块的色），上头再撒一层一片一片的

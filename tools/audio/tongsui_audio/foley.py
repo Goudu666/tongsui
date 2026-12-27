@@ -870,6 +870,6 @@ ACTIONS = {
     "water": water_plants, "haircut": lambda: places.scissors(0), "photo": places.shutter,
     "chat": talk, "listen": tea, "sit": sit, "bus": bus_seat, "perform": perform, "mic": mic, "piano": piano, "huqin": huqin, "sing": sing,
     "claps": claps, "taiji": taiji, "tv": tv, "radio": radio, "munch": munch, "oh": oh, "cinema": cinema, "knock": knock,
-    "camel": None, "slide": None, "raft": None, "groom": None, "iced": None, "catpet": None, "wipe": None,      # 只有真录音（field.json）
+    "camel": None, "slide": None, "raft": None, "groom": None, "iced": None, "catpet": None, "wipe": None, "penguin": None,      # 只有真录音（field.json）
 }
 STEPS = {"step_%s_%d" % (s, i): (lambda s=s, i=i: step(s, i)) for s in FLOOR for i in range(STEP_TAKES)}

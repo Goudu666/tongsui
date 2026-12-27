@@ -113,11 +113,13 @@ func willow(at: Vector3, s := 1.0, to := Vector3(0.6, 0, -0.9)) -> void:
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var top := at + Vector3(to.x, 3.7 * s, to.z)
 	tube("trunk", PackedVector3Array([at, at + Vector3(to.x * 0.05, 1.3 * s, to.z * 0.1), at + Vector3(to.x * 0.5, 2.7 * s, to.z * 0.5), top]), 0.21 * s, 9, 0.11 * s)
+	var limbs: Array = []
 	for k in 8:
 		var a := TAU * k / 8.0 + _rng.randf() * 0.4
 		var tip := top + Vector3(cos(a) * 2.0, _rng.randf_range(0.5, 1.1), sin(a) * 1.4) * s
 		var mid := top.lerp(tip, 0.5) + Vector3(0, 0.45 * s, 0)
 		tube("trunk", PackedVector3Array([top, mid, tip]), 0.07 * s, 5, 0.02)
+		limbs.append([PackedVector3Array([top, mid, tip]), 0.07 * s, 0.02])
 		for j in 6:
 			var t := 0.25 + 0.75 * j / 5.0
 			var q: Vector3 = top.lerp(mid, t * 2.0) if t < 0.5 else mid.lerp(tip, (t - 0.5) * 2.0)
@@ -137,6 +139,7 @@ func willow(at: Vector3, s := 1.0, to := Vector3(0.6, 0, -0.9)) -> void:
 	mi.material_override = mat
 	add_child(mi)
 	_foliage.append([mi, mat, "willow"])
+	Twigs.grow(self, limbs, s, "willow")
 
 
 ## 一条柳丝：一小片片窄叶顺着往下挂

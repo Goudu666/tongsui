@@ -56,6 +56,15 @@ func _run() -> void:
 	main.my_role = "qing"
 	main.names = {"qing": "小满", "mei": "阿蘅"}
 
+	# 顺手的事：这一段做过了、还不饿的，按钮上照实写，不让人白按
+	var Dock: GDScript = load("res://scripts/action_dock.gd")
+	var wash := {"id": "wash", "quick": true, "needs": {"clean": 40}}
+	var eat := {"id": "eat", "quick": true, "needs": {"hunger": 60}}
+	var now := {"quick": ["mei:wash"], "needs": {"qing": {"hunger": 95}, "mei": {"hunger": 40}}}
+	check(Dock.quick_no(now, "qing", wash) == "顺手的事" and Dock.quick_no(now, "mei", wash) == "刚做过，等下一段", "刚洗过的写明白")
+	check(Dock.quick_no(now, "qing", eat) == "还不饿" and Dock.quick_no(now, "mei", eat) == "顺手的事", "吃饱了的写明白")
+	check(Dock.quick_no({}, "qing", eat) == "顺手的事", "旧服务器不发，照旧")
+
 	# 一行字怎么写
 	check(WaitUI.partner_line({}, true) == "TA 已经选好了", "选好了")
 	check(WaitUI.partner_line({"role": "mei", "sec": 80, "away": false, "slot": false}, false) == "TA 还在想……", "时间还多：不催")

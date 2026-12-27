@@ -468,9 +468,20 @@ func _run() -> void:
 	for i in 60:
 		ui._process(0.05)
 	check(ui._shown is Bits.Bye and ui._shown.get_rect().end.y < main.slot_btn.position.y, "停了几天那张不压底下的按钮：%s / %s" % [ui._shown.get_rect(), main.slot_btn.get_rect()])
+	main._toast("「开门喊一声」这一段刚做过，等下一段吧，别急着再按一回")
+	for i in 60:
+		await process_frame
+		ui._process(0.05)
+	check(not ui._shown.get_rect().intersects(main.toast.get_rect()), "也不压着左下角的小纸条：%s / %s" % [ui._shown.get_rect(), main.toast.get_rect()])
+	main.hush_toast()
 	ui._shown.free()
 	ui.on_msg({"ask": "duo", "by": "mei", "id": "zz_flute", "way": "zz_blow"})
 	check(ui.ask_box.get_child_count() == 3, "TA 叫我一起")
+	main._toast("旁边有人说：哟，今儿这身……挺好，挺好。街口那家新开的，回头一块儿去看看。")
+	for i in 40:
+		await process_frame
+	check(ui.ask_box.visible and not main.toast.get_rect().intersects(ui.ask_box.get_rect()), "小纸条不压着问话：%s / %s" % [main.toast.get_rect(), ui.ask_box.get_rect()])
+	main.hush_toast()
 	(ui.ask_box.get_child(1) as Button).pressed.emit()
 	check(sent({"do": "zz_flute", "way": "zz_blow", "duo": true}) == 1, "坐下一起")
 	check(T.calling("小满", {"name": "弹给 TA 听", "near": "hear"}) == "小满要弹给你听", "叫我去听")

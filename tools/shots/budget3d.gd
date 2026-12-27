@@ -4,6 +4,7 @@ extends SceneTree
 ##   xvfb-run -a godot --path client --rendering-driver opengl3 --resolution 1920x1080 \
 ##     -s ../tools/shots/budget3d.gd -- --phone [--quick] [--scene=street,market] [--minute=600] [--shot=/tmp/看图]
 ## --do=learn_swim 让两个人都做着这件事再量（游泳、打羽毛球）。
+## --season=winter 换个季节量（冬天的树画的是细枝，不是树冠）。
 ## 不写 --scene 就把 29 张图都量一遍。--phone 是照手机的档位（docs/STAGE3D.md「手机上」）。
 ## --quick 只数不看：3D 缩到八分之一画（减面、头多大照原来的尺寸算，数出来一样），没有显卡的机器上快好几倍。
 ## 超了预算的后头标一个「!」，有一项超了退出码就是 1。
@@ -15,6 +16,7 @@ var minute := 600.0
 var shot := ""
 var quick := false
 var act := ""
+var season := ""
 
 
 func _initialize() -> void:
@@ -27,6 +29,8 @@ func _initialize() -> void:
 			shot = a.trim_prefix("--shot=")
 		elif a.begins_with("--do="):
 			act = a.trim_prefix("--do=")
+		elif a.begins_with("--season="):
+			season = a.trim_prefix("--season=")
 		elif a == "--quick":
 			quick = true
 	_run()
@@ -48,6 +52,8 @@ func _run() -> void:
 	var w: Node = main.world
 	main.hud.visible = false
 	w.set_stage("young")
+	if season != "":
+		w.set_season(season, 0)
 	if quick:
 		w.stage3d.vp.scaling_3d_scale = 0.125
 		w.stage3d.vp.msaa_3d = Viewport.MSAA_DISABLED

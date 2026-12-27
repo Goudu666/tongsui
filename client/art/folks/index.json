@@ -17,6 +17,10 @@
    "clerk",
    "guard_office"
   ],
+  "aquarium": [
+   "aq_ticket",
+   "aq_diver"
+  ],
   "arcade": [
    "arcade_boss",
    "arcade_kid"
@@ -252,6 +256,24 @@
    "row": 5,
    "sit": false,
    "bubbles": [
+    "dots"
+   ]
+  },
+  "aq_ticket": {
+   "scene": "aquarium",
+   "row": 0,
+   "sit": false,
+   "bubbles": [
+    "talk",
+    "note"
+   ]
+  },
+  "aq_diver": {
+   "scene": "aquarium",
+   "row": 1,
+   "sit": false,
+   "bubbles": [
+    "talk",
     "dots"
    ]
   },

@@ -1229,6 +1229,40 @@ actions:
     requires: { hours: [1200, 1440] }
     needs: { mood: 15, energy: 5 }
     together: { needs: { mood: 9 }, bond: { close: 2 }, text: 沙子还留着白天的热。躺着看天，看久了觉得是自己在往上掉。 }
+  # 水族馆（aquarium.yaml）：看鱼看水母不要钱，喂企鹅的小鱼一块钱一条
+  - id: penguin_watch
+    label: 看企鹅
+    minutes: 20
+    needs: { mood: 9 }
+    together: { needs: { mood: 6 }, bond: { close: 1 }, text: 七只站成一排，全朝左看。TA 也朝左看了一眼，什么都没有。 }
+  - id: penguin_feed
+    label: 喂企鹅
+    quick: true
+    minutes: 15
+    money: -1
+    needs: { mood: 7 }
+    together: { needs: { mood: 5 }, bond: { close: 1 }, text: 一条小鱼，两个人捏着一头一尾。企鹅等急了，在里头跺脚。 }
+  - id: tank_watch
+    label: 贴着玻璃看鱼
+    minutes: 30
+    needs: { mood: 12 }
+    together: { needs: { mood: 8 }, bond: { close: 2 }, text: 鱼群转过来，一屋子都亮了一下。TA 的脸是蓝的，你的也是。 }
+  - id: whale_wait
+    label: 坐着等鲸鲨
+    minutes: 40
+    needs: { mood: 14, energy: 3 }
+    together: { needs: { mood: 9 }, bond: { close: 2 }, text: 等了半天，它从头顶上慢慢过去了。你们一块儿仰着头，谁也没喘气。 }
+  - id: star_touch
+    label: 摸摸海星
+    quick: true
+    minutes: 10
+    needs: { mood: 6 }
+    together: { needs: { mood: 5 }, bond: { close: 1 }, text: TA 说不敢，拽着你的手指头去碰。凉的，硬的，像块锅巴。 }
+  - id: jelly_watch
+    label: 看水母
+    minutes: 30
+    needs: { mood: 13 }
+    together: { needs: { mood: 8 }, bond: { close: 2 }, text: 水母一收一放，你们不知怎么就跟着它喘气，喘到了一个点上。 }
   # 灯塔岛（beacon.yaml）：看海、看灯、逗猫不要钱
   - id: sea_far
     label: 看一会儿海

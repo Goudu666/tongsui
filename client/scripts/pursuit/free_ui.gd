@@ -950,7 +950,11 @@ func _low_mid(s: Vector2) -> Vector2:
 		low = ask_box.position.y - 12.0
 	elif not on():
 		low = minf(low, m.slot_btn.position.y - 16.0)
-	return Vector2((go_key.position.x + go_key.size.x + swap_key.position.x - s.x) / 2.0, low - s.y)
+	var x: float = (go_key.position.x + go_key.size.x + swap_key.position.x - s.x) / 2.0
+	var tip: Rect2 = m.toast.get_rect()  # 左下角那张小纸条正说着话：也站到它上头
+	if m.toast.modulate.a > 0.0 and tip.intersects(Rect2(x, low - s.y, s.x, s.y)):
+		low = tip.position.y - 12.0
+	return Vector2(x, low - s.y)
 
 
 ## 左上角的牌子和它底下挂着的盼头，一共占到哪儿

@@ -957,7 +957,7 @@ REAL_SHOTS = ("chalk_a", "chalk_b", "chalk_c", "flask_a", "flask_b", "flask_c", 
               "horse_a", "horse_far", "horse_chew", "sheep_a", "sheep_b", "sheep_c", "camel_bell_a", "camel_bell_b", "ice_a", "ice_b", "sand_slide_a", "sand_slide_b", "pencil_a", "pencil_b", "charcoal", "guitar_try_a", "guitar_try_b",
               "duck_a", "duck_b", "raft_a", "raft_b", "fish_a", "bamboo_knock_a", "bamboo_knock_b",
               "foghorn", "gull_flock", "halyard_a", "halyard_b", "cat_purr",
-              "tank_bubble_a", "tank_bubble_b", "tank_bubble_c", "tank_drip")
+              "tank_bubble_a", "tank_bubble_b", "tank_bubble_c", "tank_drip", "penguin_a", "penguin_b")
 LOOPS = {**field.use(LOOPS), **{k: partial(field.clip, k) for k in REAL_LOOPS}}
 SHOTS = {**field.use(SHOTS), **{k: partial(field.clip, k) for k in REAL_SHOTS}}
 

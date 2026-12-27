@@ -188,6 +188,7 @@ function careerCant(s: LifeState, c: Content, role: Role, id: string): string | 
   if (now.why === "small") return JOB_AGE + " 岁再说";
   if (now.why === "study") return "还在念书做学问";
   if (now.id === id) return "正干着这一行";
+  if (age >= JOB_OFF.age) return "这岁数，不换行了";
   if (!careerMeets(p, k.need)) return k.need.say;
   if (k.need.money && p.money < k.need.money) return k.need.say;
   return null;

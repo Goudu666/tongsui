@@ -531,3 +531,29 @@ function rounds(s, id, way, n, on = () => {}) {
   }
   console.log("✓ 六级挑的两条路：带人的一个个出挑、放得走；难题一件件送来，没成的下回把握更大");
 }
+
+// ---------- 16. 六十岁退下来以后 ----------
+{
+  const PW = G("PART_WORK"), s = lifeAt(61, { flags: ["job_craft"], money: 20 }), p = s.persons.qing, k = career("craft"), way = hob("craft").ways[4];
+  G("careerJob")(s, C, "qing"); G("careerLift")(s, C, "qing", "craft", 8);
+  p.job.path = "lead"; p.job.crew = { pts: [2, 9, 1], idle: [0, 0, 0], at: 0, n: 5 };
+  const made = rounds(s, "craft", way.id, 75).filter((t) => t.made).map((t) => t.made);
+  const day = made.findIndex((m) => m.head === "退下来那天");
+  assert.ok(day >= 0 && day < 2);
+  assert.equal(p.job.off.who, k.crew[1][0], "带得最好的那个接班");
+  assert.equal(made[day].text, k.off[0].replace("{人}", k.crew[1][0]));
+  const back = made.filter((m) => m.head === "退下来以后");
+  assert.equal(back.length, 4, "往后四回，各来一回");
+  assert.ok(back.every((m) => !m.text.includes("{人}")));
+  assert.ok(!made.some((m) => /师傅过目|大日子|交差|手底下/.test(m.head)), "没有考评、大日子、派下来的活");
+  const v = PW.view(s, C).qing;
+  assert.equal(v.off[1], 4);
+  assert.ok(!("rev" in v) && !("task" in v) && !("foe" in v));
+  assert.ok(!PW.asks(s, C, "qing").some((a) => /_b\d|fork|go_|let/.test(a.id)), "同事不来问了");
+  assert.equal(hear(s, { hire: "haul" }), "这岁数，不换行了");
+  // 还没到岁数的、刚沾边的，不退
+  const young = lifeAt(50, { flags: ["job_craft"] });
+  G("careerJob")(young, C, "qing"); G("careerLift")(young, C, "qing", "craft", 8);
+  assert.ok(!rounds(young, "craft", way.id, 5).some((t) => t.made && /退下来/.test(t.made.head)));
+  console.log("✓ 六十岁退下来：带出来的人接班，往后四回，没有考评也没人派活");
+}

@@ -3,7 +3,7 @@ const FX = { r: [-3, 5], mood: [-10, 12], money: [-10, 10], xp: [0, 25], perf: [
 const TILL = { mood: FX.mood, money: FX.money, xp: FX.xp, guests: [10, 150], spark: null };
 const WHO = ["boss", "mate", "foe"];
 /** 规则代码（server/src/career.ts）打的标记 */
-const GIVES = ["wk_lead", "wk_hand", "wk_star", "wk_star3", "wk_pal", "wk_rival", "wk_moved", "wk_open", "wk_two", "wk_goods", "wk_taught", "wk_big", "wk_regular", "wk_great", "wk_great2", "wk_crew", "wk_let", "wk_hard"];
+const GIVES = ["wk_lead", "wk_hand", "wk_star", "wk_star3", "wk_pal", "wk_rival", "wk_moved", "wk_open", "wk_two", "wk_goods", "wk_taught", "wk_big", "wk_regular", "wk_great", "wk_great2", "wk_crew", "wk_let", "wk_hard", "wk_off"];
 
 /** 句尾没标点的补一个句号（清单里写着省事） */
 const dot = (t) => (typeof t === "string" && !/[。？！…]$/.test(t) ? t + "。" : t);
@@ -54,7 +54,9 @@ export function readWork({ careers, shops, pupils, greats, forks, pursuits, prod
   const names = new Set();
   const forkOf = (id) => {
     const f = forks[id] ?? {}, at = `forks.yaml#${id}`;
-    checkKeys(at, f, ["crew", "hard"]);
+    checkKeys(at, f, ["crew", "hard", "off"]);
+    if (f.off?.length !== 5) errors.push(`${at}.off: 五句`);
+    for (const t of f.off ?? []) word(`${at}.off`, t, 30);
     const rows = (what, n, lens) => {
       if (f[what]?.length !== n) errors.push(`${at}.${what}: ${n} 条`);
       return (f[what] ?? []).map((x, i) => {
@@ -65,7 +67,7 @@ export function readWork({ careers, shops, pupils, greats, forks, pursuits, prod
         return x.map((t, j) => (j ? dot(t) : t));
       });
     };
-    return { crew: rows("crew", 3, [2, 30, 40, 40]), hard: rows("hard", 4, [8, 30, 30, 40]) };
+    return { crew: rows("crew", 3, [2, 30, 40, 40]), hard: rows("hard", 4, [8, 30, 30, 40]), off: (f.off ?? []).map(dot) };
   };
   for (const id of Object.keys(forks)) if (!wayOf.has(id)) errors.push(`forks.yaml: 没有这一行 "${id}"`);
   for (const id of Object.keys(greats)) if (!wayOf.has(id)) errors.push(`greats.yaml: 没有这一行 "${id}"`);

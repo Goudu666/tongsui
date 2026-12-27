@@ -199,6 +199,11 @@ func _run() -> void:
 	tough.hard = {"i": 4, "tries": 0, "say": "x"}
 	await world({"qing": tough}, {"craft": [8, 45, 0]}, ["job_craft"])
 	check(all(Papers.Hard)[0].disabled and all(Papers.Hard)[0].done == 4, "四件都做成了")
+	# 六十岁退下来：头一个是接班的，没有换一行
+	await world({"qing": {"id": "craft", "lv": 9, "path": "hand", "r": [6, 8, 3], "stars": 2, "off": ["小豆", 2]}}, {"craft": [9, 45, 0]}, ["job_craft"])
+	var badge: Control = main.modal_body.find_children("*", "Control", true, false).filter(func(b): return is_instance_of(b, Papers.Badge) and not b.is_queued_for_deletion())[0]
+	check(badge.people[0][0] == "小豆" and badge.review == "退下来了，爱来就来", "接班的写在头一个")
+	check(not all(Bits.Pick).any(func(b): return b.title == "换一行"), "退下来的不换行了")
 	for id in ["build", "craft", "office", "med"]:  # 哪一行的长话都写得下
 		for x in page.career(id).hard:
 			check(Ink.width(P.face(P.FS_LABEL), str(x[3]), P.FS_LABEL) <= 1560.0, "难题的话写得下：%s" % x[3])

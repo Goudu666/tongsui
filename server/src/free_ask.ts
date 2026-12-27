@@ -56,10 +56,23 @@ function freeAskTurn(s: LifeState, all: { key: string; def: FreeAskDef }[]): { k
   return all.filter(function (x) { return x.key === first; });
 }
 
-function freeAskPut(s: LifeState, role: Role, a: FreeAskDef, part?: string): void {
+/** 一件里的空当场填好，同一个空填同一个；来的人、东西回回不一样。不用填的原样 */
+function freeAskFill(s: LifeState, c: Content, a: FreeAskDef): FreeAskDef | null {
+  if (JSON.stringify(a).indexOf("{who}") < 0 && !/\{(thing|place|when)\}/.test(JSON.stringify(a))) return null;
+  var got: { [slot: string]: string } = {}, fill = function (t: string) {
+    return t.replace(/\{(\w+)\}/g, function (all, k) { return got[k] || (got[k] = slotFill(s, c, all)); });
+  };
+  var out = JSON.parse(JSON.stringify(a)) as FreeAskDef;
+  out.text = fill(a.text);
+  out.options.forEach(function (o) { o.text = fill(o.text); });
+  return out;
+}
+
+function freeAskPut(s: LifeState, role: Role, a: FreeAskDef, part?: string, def?: FreeAskDef | null): void {
   var f = s.free!, d = f.who[role];
   f.knocked = (f.knocked || []).concat([a.id]).slice(-ASK_KEEP);
   f.knock = { n: d ? d.k : 0, id: a.id, role: role, left: a.wait || ASK_WAIT };
+  if (def) f.knock.def = def;
   if (part) { f.knock.part = part; f.knock.def = a; f.spoke = (f.spoke || []).filter(function (k) { return k !== part; }).concat([part]); }
 }
 
@@ -124,7 +137,10 @@ function freeAskTick(s: LifeState, c: Content, sec: number): void {
   if (!can.length) return;
   var own = can.filter(function (a) { return !!a.line || !!a.p; });
   if (own.length && freeRand(s) < 0.7) can = own; // 一多半认得手上在做什么
-  freeAskPut(s, role, can[Math.floor(freeRand(s) * can.length)]);
+  var open = can.filter(function (a) { return a.text.indexOf("{") >= 0; });
+  if (open.length && freeRand(s) < 0.5) can = open; // 一半挑当场填名字的，写死的留着慢慢用
+  var one = can[Math.floor(freeRand(s) * can.length)];
+  freeAskPut(s, role, one, undefined, freeAskFill(s, c, one));
 }
 
 /** 答一样。做不了返回原因 */

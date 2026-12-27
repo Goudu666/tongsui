@@ -90,4 +90,15 @@ function play(s, rounds, pick = () => 0, look = () => {}) {
   assert.ok(Math.min(by.qing, by.mei) > all * 0.25, JSON.stringify(by));
   assert.ok(close < all * 0.1, `挨着说的 ${close} 回`);
 }
-console.log("✓ 十级往上：有人跟着学到出师、有人点名来要、街上起个叫法；头上的话两个人合着歇");
+{ // 问话里的空当场填：同一个空填同一个，字不剩花括号，答得了
+  const s = life(25, 0.2), a = P.asks.find((x) => x.id === "ak_v_lost"), one = G("freeAskFill")(s, C, a);
+  assert.equal(G("freeAskFill")(s, C, P.asks.find((x) => x.id === "ak_bowl")), null, "没有空的原样");
+  const who = P.slots.who.find((w) => one.text.startsWith(w));
+  assert.ok(who && one.options[0].text.includes(who), one.text + one.options[0].text);
+  for (const x of P.asks) { const f = G("freeAskFill")(s, C, x); if (f) assert.ok(!/[{}]/.test(JSON.stringify([f.text, f.options.map((o) => o.text)]))); }
+  G("freeAskPut")(s, "qing", a, undefined, one);
+  assert.equal(G("freeAskView")(s, C).text, one.text);
+  assert.equal(G("freeAskPick")(s, C, "qing", 0), null);
+  assert.equal(s.free.visit.text, one.options[0].text);
+}
+console.log("✓ 十级往上：有人跟着学到出师、有人点名来要、街上起个叫法；头上的话两个人合着歇；问话里的空当场填");

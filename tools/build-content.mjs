@@ -1400,7 +1400,8 @@ const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项:
     checkKeys(`${at}.walls.lines.${line}`, P.walls?.lines?.[line] ?? {}, ["stuck", "wait", "grind", "ask", "leave"]);
     for (const k of ["stuck", "wait", "grind", "ask", "leave"]) word(`${at}.walls.lines.${line}.${k}`, P.walls?.lines?.[line]?.[k], 22);
   }
-  const askIds = new Set();
+  const askIds = new Set(), askSlots = load("pursuits/vary.yaml")?.slots ?? {};
+  const askFull = (t) => (t ?? "").replace(/\{(\w+)\}/g, (all, k) => (askSlots[k] ?? (errors.push(`pursuits/asks.yaml: 没有 {${k}} 这一栏（${t}）`), [all])).reduce((x, y) => ([...y].length > [...x].length ? y : x), ""));
   for (const a of pursuits.asks) {
     const w = `pursuits/asks.yaml#${a.id}`;
     checkKeys(w, a, ["id", "line", "p", "ages", "home", "lv", "duo", "text", "options"]);
@@ -1409,12 +1410,12 @@ const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项:
     if (a.line !== undefined && !PURSUIT_LINES.includes(a.line)) errors.push(`${w}.line: ${PURSUIT_LINES.join(" / ")}`);
     if (a.ages) ages(`${w}.ages`, a.ages);
     if (a.lv !== undefined && !num(a.lv, 0, 10)) errors.push(`${w}.lv: 0 ~ 10`);
-    word(`${w}.text`, a.text, 30);
+    word(`${w}.text`, askFull(a.text), 34);
     if (a.options?.length !== 2) errors.push(`${w}.options: 两样`);
     for (const [i, o] of (a.options ?? []).entries()) {
       checkKeys(`${w}.options[${i}]`, o, ["label", "text", "mood", "money", "spark", "xp", "close"]);
       word(`${w}.options[${i}].label`, o.label, 8);
-      word(`${w}.options[${i}].text`, o.text, 28);
+      word(`${w}.options[${i}].text`, askFull(o.text), 32);
       if (!(o.mood || o.money > 0 || o.spark || o.xp || o.close)) errors.push(`${w}.options[${i}]: 总得有点什么`);
       for (const [k, lo, hi] of [["mood", 0, 15], ["money", -10, 10], ["xp", 0, 25], ["close", 0, 2]]) if (o[k] !== undefined && !num(o[k], lo, hi)) errors.push(`${w}.options[${i}].${k}: ${lo} ~ ${hi}`);
       if (o.close && !a.duo) errors.push(`${w}.options[${i}]: 写 close 的得写 duo: true`);

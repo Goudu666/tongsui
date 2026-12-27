@@ -1,0 +1,283 @@
+# 上辈子的作品：走完一世，写过的书、看过的书、画、歌各留一件（server/src/pursuit.ts → pursuitCarry），下一世的孩子会撞见。
+# 写法照 legacy.yaml：不解释，不说破是谁。只让手比脑子先认出来。
+# 不用这辈子也练着才碰得上：上辈子写过书的人，这辈子一页没翻，书也会来找。
+# 都写 requires.work.past: true，{work} 是上辈子真做过的那一件；卡上摆的画就是上辈子画的那张（存在自己这台设备上）。
+#
+#   写的书  wl_r_stall 书摊上的一本 → wl_r_print 又印了一回 → wl_r_sign 早就知道的那页 [rx_wl_sign]
+#   看的书  wl_r_line 划过的线      TA 写的  wl_r_next 下一句
+#   画      wl_p_left 没人要的画 → wl_p_print 一下午 → wl_p_hang 挂了一辈子 [rx_wl_hang]
+#           wl_p_wrong 画错的一笔    TA 画的  wl_p_market 靠墙的一张
+#   歌      wl_s_radio 查不到是谁写的 → wl_s_hum 没教过的歌 [rx_wl_song]
+
+# ======================== 书 ========================
+
+- id: wl_r_stall
+  kind: solo
+  stage: childhood
+  weight: 10
+  arc: pastbook.1
+  requires: { work: { p: read, tag: [mybook, picturebook, poem], past: true }, minAge: 9, maxAge: 11 }
+  title: 书摊上的一本
+  text: 书摊上有本《{work}》，封皮磨白了。你念了一句，下一句还没看，嘴里就出来了。
+  options:
+    - id: buy
+      text: 掏零钱买下来
+      tags: [adventure]
+      effects: { self: { mood: 7 } }
+    - id: stand
+      text: 站着看完
+      tags: [patient]
+      effects: { self: { mind: 0.3, mood: 4 } }
+    - id: ask
+      text: 问摊主谁写的
+      tags: [responsible]
+      effects: { self: { mind: 0.2, mood: 4 } }
+
+- id: wl_r_line
+  kind: solo
+  stage: teen
+  weight: 10
+  arc: pastbook.2
+  requires: { work: { p: read, tag: book, past: true }, minAge: 13, maxAge: 17 }
+  title: 划过的线
+  text: 图书馆的《{work}》，有人拿铅笔划过线。划的那几句，正是你想划的。
+  options:
+    - id: write
+      text: 在旁边接着写
+      tags: [adventure]
+      effects: { self: { mind: 0.2, mood: 5 } }
+    - id: card
+      text: 翻后头的借书卡
+      tags: [patient]
+      effects: { self: { mind: 0.3, mood: 4 } }
+    - id: rub
+      text: 找块橡皮擦掉
+      tags: [responsible]
+      effects: { self: { mood: 5 } }
+
+- id: wl_r_next
+  kind: solo
+  stage: young
+  weight: 10
+  arc: pastbook.3
+  requires: { work: { p: read, tag: [mybook, picturebook, poem], by: ta, past: true }, minAge: 19, maxAge: 29, flags: [p_known], notFlags: [p_estranged], alone: false }
+  title: 下一句
+  text: 你念了一句《{work}》，TA 接了下一句。TA 说没看过，顺嘴说的。
+  options:
+    - id: again
+      text: 再念一句试试
+      tags: [adventure]
+      effects: { self: { mood: 8 }, bond: { close: 1 } }
+    - id: hand
+      text: 把书递过去
+      tags: [gentle]
+      effects: { self: { mood: 6 }, bond: { close: 1 } }
+    - id: end
+      text: 让 TA 接着编
+      tags: [patient]
+      effects: { self: { mood: 7 }, bond: { close: 1 } }
+
+- id: wl_r_print
+  kind: solo
+  stage: middle
+  weight: 10
+  arc: pastbook.4
+  requires: { work: { p: read, past: true, tag: [mybook, picturebook, poem], seen: wl_r_stall }, minAge: 40, maxAge: 56 }
+  title: 又印了一回
+  text: 《{work}》又印了。书店里堆着一摞，序里写，作者的照片没找着。
+  options:
+    - id: two
+      text: 买两本，送人一本
+      tags: [gentle]
+      cost: 2
+      effects: { self: { mood: 7 } }
+    - id: letter
+      text: 写信说印错一个字
+      tags: [responsible]
+      effects: { self: { mind: 0.3, mood: 5 } }
+    - id: shelf
+      text: 给它挪到中间那层
+      tags: [adventure]
+      effects: { self: { mood: 6 } }
+
+- id: wl_r_sign
+  kind: solo
+  stage: old
+  weight: 10
+  arc: pastbook.5
+  requires: { work: { p: read, past: true, tag: [mybook, picturebook, poem], seen: wl_r_stall }, minAge: 65, maxAge: 84 }
+  title: 早就知道的那页
+  text: 书摊上那本《{work}》，你又翻到了末一页。
+  options:
+    - id: recite
+      text: 合上，背出来
+      tags: [patient]
+      effects: { self: { mood: 7 } }
+    - id: sign
+      text: 在末页写上名字
+      tags: [adventure]
+      effects: { self: { mood: 8 }, flags: [rx_wl_sign] }
+    - id: back
+      text: 送回书摊上去
+      tags: [gentle]
+      effects: { self: { mood: 6, charm: 0.1 } }
+
+# ======================== 画 ========================
+
+- id: wl_p_left
+  kind: solo
+  stage: childhood
+  weight: 10
+  arc: pastpic.1
+  requires: { work: { p: paint, tag: [crayon, pencil, water, portrait, oil, illustration], past: true }, minAge: 8, maxAge: 11 }
+  title: 没人要的画
+  text: 楼里有人搬走，扔下一张画，背面写着《{work}》。你看着看着，手跟着比划起来了。
+  options:
+    - id: home
+      text: 抱回家
+      tags: [adventure]
+      effects: { self: { mood: 7 } }
+    - id: ask
+      text: 追出去问谁画的
+      tags: [responsible]
+      effects: { self: { body: 0.2, mood: 4 } }
+    - id: chalk
+      text: 拿粉笔照着画
+      tags: [patient]
+      effects: { self: { charm: 0.3, mood: 5 } }
+
+- id: wl_p_wrong
+  kind: solo
+  stage: teen
+  weight: 10
+  arc: pastpic.2
+  requires: { work: { p: paint, tag: [crayon, pencil, water, portrait, oil, illustration], past: true }, minAge: 14, maxAge: 17 }
+  title: 画错的一笔
+  text: 美术书末一页有张小图，《{work}》，作者不详。你一眼看出来，有一笔画错了。
+  options:
+    - id: say
+      text: 举手说
+      tags: [competitive]
+      effects: { self: { charm: 0.3, mood: 5 } }
+    - id: fix
+      text: 拿铅笔改过来
+      tags: [adventure]
+      effects: { self: { mood: 7 } }
+    - id: quiet
+      text: 没吭声
+      tags: [patient]
+      effects: { self: { mind: 0.2, mood: 3 } }
+
+- id: wl_p_market
+  kind: solo
+  stage: young
+  weight: 10
+  arc: pastpic.3
+  requires: { work: { p: paint, tag: [crayon, pencil, water, portrait, oil, illustration], by: ta, past: true }, minAge: 20, maxAge: 29, flags: [p_known], notFlags: [p_estranged], alone: false }
+  title: 靠墙的一张
+  text: 旧货市场的墙根靠着一张《{work}》。TA 走过去，又倒回来，蹲下了。
+  options:
+    - id: buy
+      text: 买下来，扛回去
+      tags: [gentle]
+      cost: 3
+      effects: { self: { mood: 7 }, bond: { close: 1 } }
+    - id: squat
+      text: 挨着蹲下
+      tags: [patient]
+      effects: { self: { mood: 6 }, bond: { close: 1 } }
+    - id: like
+      text: 说，像你画的
+      tags: [adventure]
+      effects: { self: { mood: 7 }, bond: { close: 1 } }
+
+- id: wl_p_print
+  kind: solo
+  stage: middle
+  weight: 10
+  arc: pastpic.4
+  requires: { work: { p: paint, past: true, tag: [crayon, pencil, water, portrait, oil, illustration] }, minAge: 42, maxAge: 58 }
+  title: 一下午
+  text: 展厅里挂着《{work}》。看门的过来说，您在这张跟前，站一下午了。
+  options:
+    - id: more
+      text: 说，再看一会儿
+      tags: [patient]
+      effects: { self: { mood: 7 } }
+    - id: close
+      text: 问能不能凑近点
+      tags: [adventure]
+      effects: { self: { mood: 8 } }
+    - id: card
+      text: 买一张明信片
+      tags: [gentle]
+      cost: 1
+      effects: { self: { mood: 6 } }
+
+- id: wl_p_hang
+  kind: solo
+  stage: old
+  weight: 10
+  arc: pastpic.5
+  requires: { work: { p: paint, past: true, tag: [crayon, pencil, water, portrait, oil, illustration], seen: wl_p_left }, minAge: 66, maxAge: 84 }
+  title: 楼里捡的那张
+  text: 小时候见过的那张《{work}》，又让你碰上了。
+  options:
+    - id: wipe
+      text: 翻过来，擦擦灰
+      tags: [patient]
+      effects: { self: { mood: 7 } }
+    - id: hang
+      text: 挂到自己床头
+      tags: [gentle]
+      effects: { self: { mood: 8 }, flags: [rx_wl_hang] }
+    - id: kid
+      text: 送给楼下的孩子
+      tags: [adventure]
+      effects: { self: { mood: 8 } }
+
+# ======================== 歌 ========================
+
+- id: wl_s_radio
+  kind: solo
+  stage: teen
+  weight: 10
+  arc: pastsong.1
+  requires: { work: { tag: song, past: true }, minAge: 12, maxAge: 17 }
+  title: 查不到是谁写的
+  text: 收音机放了首《{work}》，说查不到是谁写的。头一回听，你跟着哼到了底。
+  options:
+    - id: write
+      text: 把词抄下来
+      tags: [patient]
+      effects: { self: { mind: 0.2, mood: 5 } }
+    - id: call
+      text: 打电话再点一遍
+      tags: [adventure]
+      effects: { self: { charm: 0.2, mood: 6 } }
+    - id: hum
+      text: 关了，自己接着哼
+      tags: [gentle]
+      effects: { self: { mood: 7 } }
+
+- id: wl_s_hum
+  kind: solo
+  stage: old
+  weight: 10
+  arc: pastsong.2
+  requires: { work: { tag: song, past: true, seen: wl_s_radio }, minAge: 62, maxAge: 84 }
+  title: 没教过的歌
+  text: 门外有个孩子哼《{work}》。你没教过，谁也没教过。
+  options:
+    - id: join
+      text: 隔着门跟着哼
+      tags: [gentle]
+      effects: { self: { mood: 8 }, flags: [rx_wl_song] }
+    - id: ask
+      text: 开门问跟谁学的
+      tags: [adventure]
+      effects: { self: { mood: 6, charm: 0.1 } }
+    - id: listen
+      text: 听完再开门
+      tags: [patient]
+      effects: { self: { mood: 7 } }

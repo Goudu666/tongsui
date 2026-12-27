@@ -110,6 +110,50 @@ function fateOn(s) { G("worldStartDay")(s, C); return s.world.fate; }
   console.log("✓ 枕边书、兜里的本子：落下的慢慢补上，说起过的不丢");
 }
 
+// ---------- 2c. 上辈子的作品（events/pastworks.yaml）：各样各人留一件，下一世没练过也碰得上，老了那件还是小时候那件 ----------
+{
+  const s = lifeAt(ages.length - 1, 21), put = (id, by, p, m, tag, title, q, on) => ({ id, p, m, by, with: false, age: 40, turn: 90, title, q, tag, at: "yard|1|autumn|1000|0", ...(on ? { on } : {}) });
+  s.life = 1;
+  s.works = [
+    ...Array.from({ length: 12 }, (_, i) => put(i + 1, "qing", "guitar", "g" + i, "song", "歌" + i, 99)),
+    put(20, "qing", "read", "across", "mybook", "《河对岸》", 60), put(21, "qing", "read", "sky", "book", "看天", 55),
+    put(22, "mei", "paint", "dusk", "water", "天擦黑", 50), put(23, "mei", "paint", "wall", "oil", "一面墙", 80), put(24, "mei", "paint", "back", "crayon", "咱们楼", 40, ["a", "b", "c", "d", "e"]),
+  ];
+  G("pursuitCarry")(s);
+  const left = s.legacy.works;
+  assert.ok(left.length === 8 && ["《河对岸》", "看天", "咱们楼"].every((t) => left.some((w) => w.title === t)), "书、画、歌各有份，不让一样占满；回来找过人的那张先留");
+  assert.ok(left.every((w) => w.life === 1 && w.id && w.m && w.at), "认得出是存着的哪一张画");
+  const past = C.events.filter((e) => e.requires.work?.past);
+  assert.ok(past.length >= 10);
+  const got = { qing: [], mei: [] };
+  delete s.works;
+  s.life = 2;
+  s.legacy.lives = 1;
+  for (const r of ["qing", "mei"]) s.persons[r].flags.push("p_known", "leg_any");
+  for (let t = 0; t < ages.length && ages[t].age <= 80; t++) {
+    s.turn = t;
+    const f = fateOn(s);
+    for (const r of ["qing", "mei"]) {
+      const e = past.find((x) => x.id === f.arc?.[r]);
+      if (!e) continue;
+      const pe = { eventId: e.id, kind: "solo", roles: [r], choices: { [r]: e.options[0].id }, shadow: [] }, piece = G("workPiece")(s, C, pe);
+      assert.ok(piece.life === 1 && left.some((w) => w.id === piece.id), `${e.id}：说的是上辈子真做过的那件`);
+      const log = G("lifeResolveEvent")(s, C, pe);
+      assert.ok(!log.text.includes("{work}") && !piece.title.includes("《"));
+      s.log.push(log);
+      got[r].push([e.id, piece.title]);
+    }
+  }
+  const of = (r, id) => got[r].find((x) => x[0] === id)?.[1];
+  assert.ok(of("qing", "wl_r_stall") === "河对岸" && of("qing", "wl_r_sign") === "河对岸", "老了又翻开的，还是书摊上那本");
+  assert.ok(of("mei", "wl_p_left") === "咱们楼" && of("mei", "wl_p_hang") === "咱们楼" && of("mei", "wl_r_next") === "河对岸", "画也是；TA 写的那本，TA 接得上");
+  assert.ok(got.qing.length >= 5 && got.mei.length >= 5 && got.qing.length + got.mei.length <= 24);
+  assert.deepEqual(J(JSON.parse(JSON.stringify(s.legacy))), J(s.legacy));
+  // 头一世、老存档（没记是哪一张）都不出错
+  assert.ok(!past.some((e) => fateOn(lifeAt(20, 3)).arc?.qing === e.id));
+  console.log(`✓ 上辈子的作品：一世留 ${left.length} 件，下一世两个人碰上 ${got.qing.length}、${got.mei.length} 件`);
+}
+
 // ---------- 3. 一个写，一个画 ----------
 {
   const turn = ages.findIndex((t) => t.age >= 20), s = lifeAt(turn, 7);

@@ -20,6 +20,8 @@ const LIVE := {
 	"opera_watch": "cheer", "stage_crawl": "cheer", "wedding_watch": "cheer", "rink_watch": "cheer", "huqin": "huqin",
 	"choir": "sing", "perform": "sing", "study": "pen",
 	"cook": "wok", "learn_cook": "wok", "pair_cook": "wok", "side_feast": "wok", "flowers": "garden",
+	"stall_sell": "till", "side_books": "books", "learn_abacus": "books",
+	"work": "filing", "side_fix": "filing", "learn_craft": "filing", "side_overhaul": "filing",
 }
 ## 爱好（docs/PURSUITS.md）里哪种做法演哪一套：先认做法，再认爱好；都没写就照它借的那件行动（LIVE）
 const WAYS := {
@@ -36,8 +38,14 @@ const WAYS := {
 	"ck_noodle": "dough", "ck_soup": "soup", "ck_jar": "soup", "chef": "wok", "ck_shop": "wok",
 	"grow": "garden", "gr_water": "garden", "gr_two": "garden", "gr_teach": "garden", "gr_prune": "prune", "gr_pot": "repot", "gr_split": "repot", "gr_sprout": "garden", "gr_seed": "garden",
 	"teach": "chalk", "art": "mural", "office": "pen",
+	# 干活（trades3d.gd）
+	"wk_bd_wall": "mason", "wk_bd_corner": "mason", "wk_bd_tower": "mason", "wk_sh_wall": "mason",
+	"wk_fa_hand": "filing", "wk_fa_lathe": "filing", "wk_fa_contest": "filing", "wk_fa_fix": "filing", "wk_fa_tool": "filing", "wk_fa_line": "filing",
+	"wk_cr_file": "filing", "wk_cr_small": "filing", "wk_cr_order": "filing", "wk_cr_hard": "filing", "wk_cr_named": "filing", "wk_cr_new": "filing", "wk_hl_own": "filing",
+	"wk_sh_mind": "till", "wk_sh_pair": "till", "wk_sh_shelf": "till", "wk_sh_credit": "books", "wk_of_books": "books",
+	"wk_md_round": "ward", "wk_md_night": "ward", "wk_md_cut": "ward", "wk_md_first": "ward", "wk_md_heir": "ward",
 }
-const ALL := ["jog", "taiji", "dance", "skate", "dig", "toss", "feed", "drink", "candy", "photo", "cheer", "huqin", "pore", "strum", "keys", "draw", "laps", "juggle", "dribble", "rally", "birdie", "sing", "lead", "score", "recite", "chalk", "tell", "lab", "pen", "mural", "wok", "dough", "soup", "garden", "prune", "repot", "swim"]
+const ALL := ["jog", "taiji", "dance", "skate", "dig", "toss", "feed", "drink", "candy", "photo", "cheer", "huqin", "pore", "strum", "keys", "draw", "laps", "juggle", "dribble", "rally", "birdie", "sing", "lead", "score", "recite", "chalk", "tell", "lab", "pen", "mural", "wok", "dough", "soup", "garden", "prune", "repot", "mason", "filing", "till", "books", "ward", "swim"]
 
 var f: Node3D
 var pursuit: Pursuit

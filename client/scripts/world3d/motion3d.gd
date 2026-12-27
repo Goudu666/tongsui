@@ -104,6 +104,7 @@ var _set_bones := false
 
 const Gear := preload("res://scripts/world3d/gear3d.gd")
 const Ware := preload("res://scripts/world3d/ware3d.gd")
+const Works := preload("res://scripts/world3d/works3d.gd")
 const Hair := preload("res://scripts/world3d/hair3d.gd")
 const Hem := preload("res://scripts/world3d/hem3d.gd")
 const Rig := preload("res://scripts/world3d/rig3d.gd")
@@ -1839,7 +1840,7 @@ const FOLK_STANCE := {
 func _stance_kind() -> String:
 	var kind := str(look.get("stance", STANCE.get("%s_%s" % [role, stage], "")))
 	if kind == "" and look.has("model"):
-		var row: Array = FOLK_STANCE.get(str(look.model), ["hang"])
+		var row: Array = FOLK_STANCE.get(str(look.model).get_slice("@", 0), ["hang"])
 		kind = row[int(_seed * 100.0) % row.size()]
 	return kind if kind != "" else "hang"
 
@@ -1950,7 +1951,7 @@ func _hang(p: Dictionary, sg: float, w: float) -> void:
 	var br := sin(_t * 1.8 + _seed)
 	var swing := dir * sin(_t * 1.6 + _seed) * 0.10 if kid else 0.0   # 朝左朝右是镜像，甩的那只手也要换
 	# 穿裙子的胳膊往外让一点，手搁在裙摆外头
-	var skirt := 0.11 if girl and (stage in ["childhood", "teen"] or str(look.get("model", "")) == "folk_woman") else 0.0
+	var skirt := 0.11 if girl and (stage in ["childhood", "teen"] or str(look.get("model", "")).get_slice("@", 0) == "folk_woman") else 0.0
 	if role == "mei" and stage == "young":
 		skirt = 0.075   # 阔腿裤比胯还宽，胳膊不让开手就陷进裤子里
 	p["sh_" + n] = Vector3(0.09 + swing * sg - (0.10 if old else 0.0), sg * 0.10, sg * ((0.11 if kid else (0.075 if girl else 0.105)) + skirt + 0.03 * w * sg + br * 0.006))
@@ -2020,7 +2021,7 @@ const HABIT := {
 func _folk_habit(p: Dictionary) -> void:
 	if umbrella_side != 0 or umbrella:
 		return
-	var who := str(look.get("model", ""))
+	var who := str(look.get("model", "")).get_slice("@", 0)
 	if not HABIT.has(who):
 		return
 	var T: float = float(HABIT[who][0]) * (0.88 + 0.24 * fmod(_seed * 7.3, 1.0))
@@ -3686,6 +3687,8 @@ func _place_props(p: Dictionary) -> void:
 			Gear.stain(n, float(p.get("tint", 0.0)))
 		elif want == "wok":
 			Ware.run_wok(n, p.pan, height)
+		elif want == "notes":
+			Works.flick(n, float(p.get("flick", 0.0)))
 	if pens and props.has(pen_k):
 		var pen: Node3D = props[pen_k]
 		pen.position = _pose.pen_at
@@ -3699,7 +3702,9 @@ func _place_props(p: Dictionary) -> void:
 		var a: Vector3 = _pose.stick_at
 		var d: Vector3 = (_pose.stick_tip as Vector3) - a
 		if d.length_squared() > 1e-6:
-			st.transform = Transform3D(Basis(Quaternion(Vector3.DOWN, d.normalized())), a)
+			st.transform = Transform3D(p.get("stick_way", Basis(Quaternion(Vector3.DOWN, d.normalized()))), a)
+		if tool_k == "laying":
+			Works.load_up(st, float(p.get("mud", 0.0)))
 	_place_own(p)
 	for key in ["prop_at", "prop_rot", "pen_at", "stick_at", "stick_tip"]:
 		if not p.has(key) or p[key] == Vector3.ZERO and (want == "" or not key.begins_with("prop_")):
@@ -3713,7 +3718,10 @@ func _place_own(p: Dictionary) -> void:
 	var wall: Dictionary = p.get("own_slate", {})      # 黑板、大画布
 	if not wall.is_empty():
 		show[wall.kind] = true
-	for k: String in ["own_stool", "own_typer", "own_organ", "own_crate", "own_easel", "own_board", "own_table", "own_bench", "own_slate", "own_canvas", "own_range", "own_rack"]:
+	var job: Dictionary = p.get("own_job", {})         # 砖墙、钳工台、柜台（works3d.gd）
+	if not job.is_empty():
+		show[job.kind] = true
+	for k: String in ["own_stool", "own_typer", "own_organ", "own_crate", "own_easel", "own_board", "own_table", "own_bench", "own_slate", "own_canvas", "own_range", "own_rack", "own_wall", "own_vise", "own_till"]:
 		var on := bool(show.get(k, false))
 		if on and not props.has(k):
 			_build_prop(k)
@@ -3753,6 +3761,8 @@ func _place_own(p: Dictionary) -> void:
 		Ware.run_range(props.own_range, p.own_range, height)
 	if bool(show.own_rack):
 		Ware.run_rack(props.own_rack, p.own_rack, height)
+	if not job.is_empty():
+		Works.run(props[job.kind], job, height)
 	if props.has("can"):
 		var can: Node3D = props.can
 		var out: Array = p.get("pour", [0.0, 0.0])

@@ -221,6 +221,11 @@ Goudu 12-22 看了半写实那版：「你得把 p5 那种美少男美少女的�
 | `dough` | 和面、擀开、叠起来切成条 | 戳一下看弹不弹、拎起来往案板上摔、蹭一脸面粉、面粘手上甩不掉、蹭汗 |
 | `soup` | 守着一锅汤：搅、揭盖子看、尝，等的时候叉着腰张望 | 拿手扇着闻、打哈欠、撒盐 |
 | `garden`、`prune`、`repot` | 花架子上三盆花，浇水、松土、剪枝各占多少不一样；人跟着花盆一步一步挪，做完退半步看一眼 | 凑近闻花、捉虫、发现蔫了一片心疼、跟花说话、脸上蹭了泥 |
+| `mason` | 砌墙（`trades3d.gd`），一块砖七到十秒：灰板上挑一铲、铺开、回头划一道沟、左手拿砖来抹上灰头、搁下去挤一挤、倒过瓦刀敲三下、刮掉挤出来的灰。墙真的一块一块长高，准线跟着往上挪；砌满五层直起腰端详，再接着砌 | 闭一只眼顺着准线瞄、灰掉脚面上跺两下、蹭汗、捶腰；熟手把砖抛起来翻个身再接住 |
+| `filing` | 钳工台：推锉（推慢拉快，锉纹交叉），吹铁屑、拿角尺靠着看透不透光、扶着样冲敲三下一停。生手锉刀一翘一翘的，锤子落下来就眨眼 | 砸着手指头、揉肩膀、蹭汗、捶腰；做好的齿轮捏起来对着光看 |
+| `till` | 站柜台：清盘、看一眼账本加一笔、记账、扯张纸包东西、绕两道绳一勒、摞到边上。算盘珠子照真数走 | 算岔了挠头、数钱、抹台面拍拍手、捶腰；熟手眼睛不看盘，手指头自己跑 |
+| `books` | 只算账、记账。有自己的办公桌就坐着写（`pen`） | 同上，不数钱 |
+| `ward` | 大夫查房，站着、坐着都行：夹着病历写，抽出片子举起来看，体温计甩几下横过来读 | 看表、揉后脖颈、打哈欠、冲病人笑一笑讲两句 |
 
 - **手上几分功夫**：`figure.skill`，0 是生手，1 是老手。`stage3d.gd` 的 `_skill_of` 照爱好的等级（`WORLD.pursuit`）给，上课的照上到第几回给，别的给 0.5。生手常出错、眼睛盯着手；老手快、稳，会露两手。小动作按 `DECK` 里 `[几秒, 生手的分量, 老手的分量]` 抽，刚演过的两出不抽。
 - **哪种做法演哪一套**：手上正做着什么从 `world_view` 的 `free_now` 读（服务器发的 `WORLD.free`；成员变量叫 `free` 会和 `Object.free` 撞名），等级读 `pursuit`。先查 `daily3d.gd` 的 `WAYS`（键是做法的 id 或者爱好的 id），没有就照 `like` 借的那件行动查 `LIVE`。加一种爱好，在 `WAYS` 里添一行就行。
@@ -233,8 +238,14 @@ Goudu 12-22 看了半写实那版：「你得把 p5 那种美少男美少女的�
 	- 场景里有灶台、饭桌（`contacts3d.gd` 里 `cook` 那几处）就把东西摆在那上头，没有才自己带一个柜子。两个人各带各的，`stage3d.gd` 的 `_take_seat` 让他们往两边让到 `ROOM` 那么远。
 	- **够得远的那只手会把身子带过去**（`_lean_in`），嘴也跟着走：要往嘴边送东西的时候，另一只手得先松开远处的家什。
 	- **摆着不动的零件焊成一张**（`ware3d.gd` 的 `_fuse`）：颜色收进调色板。灶台从多画 44 次减到 20 次，花架子从 42 次减到 11 次。新添道具照着用。
+- **干活那几样**在 `trades3d.gd`，砖墙、钳工台、柜台和手里的家什在 `works3d.gd`。
+	- 台子、墙一律自己带：姿势里写 `p.own_job = {kind, …}`，`works3d.gd` 的 `run` 每帧照它摆。`Trades.OWN` 里的几样不去坐场景里现成的桌椅；两个人各干各的，隔开 `Trades.ROOM`。
+	- **一样的东西好多个用 `MultiMesh`**（`_many`）：八十多块砖一笔、九十一颗算盘珠一笔。墙长高只改 `visible_instance_count`，珠子只在数变了的时候挪。
+	- **腿长胳膊短的够不着**（青年两位胯高、台子显矮）：照胯高多弯一点、多蹲一点，见 `leggy`。炒菜也补上了，青年阿蘅左手离锅把从最差 21 毫米收到 4 毫米以内。
+	- **调色板的格子有讲究**：`figure.gdshader` 把 0 号当皮肤、4 和 9 号当发亮的、12 号画条纹。`_fuse` 按 `SLOTS` 的次序用，别自己写格子号。
+	- **路过的人绕着走**：谁带着台子站在哪记在 `stage3d.gd` 的 `_stands`，路人走到跟前往外让，不从台子里穿过去。
 - **看一出**：`tools/shots/motion3d.gd -- --grid --jobs="strum/solo@qing:young" --skill=0.9`；放进真场景看：`tools/shots/pursuit.gd`。
-- **拦着的**：`unit_pursuit.gd`、`unit_pursuit_music.gd`、`unit_study.gd`、`unit_chores.gd` 十个人、每样每出小动作都演一遍，量脚、量手、量脸挡没挡着，再看十分钟里生手和老手演的是不是两回事。
+- **拦着的**：`unit_pursuit.gd`、`unit_pursuit_music.gd`、`unit_study.gd`、`unit_chores.gd`、`unit_trades.gd` 十个人、每样每出小动作都演一遍，量脚、量手、量脸挡没挡着，再看十分钟里生手和老手演的是不是两回事。
 
 第八轮念书、画大画的分数（`tests/unit_study.gd -- --say`）：
 
@@ -248,6 +259,14 @@ Goudu 12-22 看了半写实那版：「你得把 p5 那种美少男美少女的�
 - 挪到下一盆时踩着的脚一秒最多滑 18 到 20 毫米（线是 75），人横着走了 57 到 70 厘米。
 - 定住的时间（真人站着干活 31 到 61%）：炒菜 14 到 18%，和面 12%，炖汤 5%，养花 21 到 32%。
 - 脚本每帧和平常站着的一样贵（同一台机器 0.59 到 0.69 毫秒，站着 0.56 到 0.77）。手机上没量过。
+
+第十一轮干活的分数（`tests/unit_trades.gd -- --say`，三个人各看 46 秒，十帧里最差的那一帧不算；换四种随机起头结果一样）：
+
+- 砖搁下去和墙上那块差 1 到 2.4 毫米（线是 12），左手离砖面 6.5 到 7.6（线是 14）。
+- 锉刀离活儿 4 到 8 毫米（线是 10，生手翘得多），锤子落点离样冲帽 0.2 到 0.4（线是 12）。
+- 指头点到算盘珠 0，笔尖离账本最近 1 到 6 毫米（线是 8），离病历纸 11 毫米（线是 18，换行抬笔也算在里头）。
+- 定住的时间（真人站着干活 31 到 61%）：砌墙 12 到 15%，锉活 27 到 28%，柜台 21 到 23%，算账 29%，查房 6 到 9%。
+- 多画几次：砌墙 7，锉活 5，柜台 7，算账 8，查房 3（炒菜是 20）。脚本每帧 0.59 到 0.70 毫秒，站着是 0.61 到 0.75。手机上没量过。
 
 花费（一个人一帧，阿蘅青年，同一台机器）：脚本 311 到 389 微秒，都比平常站着的 451 便宜；画架多画 18 次，吉他多 10 次。手机上没量过。
 
@@ -573,6 +592,10 @@ xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/sho
 - 切菜（`_knife`）：按菜的手指尖往里扣、指节顶着刀面，刀尖不离案板前后摇：[Great British Chefs](https://www.greatbritishchefs.com/how-to-cook/how-to-hold-a-knife)。
 - 和面（`_dough`）：掌根往外推、折回来、转四分之一圈，戳一下看弹不弹：[Sally's Baking](https://sallysbakingaddiction.com/how-to-knead-dough/)。
 - 浇水：土面整个浇透，手指插进土里试干湿：[伊利诺伊大学推广站](https://extension.illinois.edu/houseplants/watering)。剪枝、松土没找到量过的数，照平常人的做法写的。
+- 砌砖（`trades3d.gd` 的 `_mason`）：铺灰、划一道沟、搁砖敲实、给下一块砖头抹灰、刮掉挤出来的灰：[Designing Buildings](https://www.designingbuildings.co.uk/wiki/Bricklaying)。一块砖几秒是自己定的，比真瓦工慢，看得清。
+- 锉削（`_filing`）：钳口和胳膊肘平齐，两脚一前一后隔 300 毫米，一分钟 20 到 40 趟，往前推才使劲、回来轻轻滑过：[河北工业大学实训讲义](https://etc.hebut.edu.cn/docs/2023-06/78f594dd51264b8cbd013405256bf4de.pdf)；角尺透光看平不平：[华东理工大学工训讲义](https://gczx.ecust.edu.cn/_upload/article/files/ec/90/964d0e5646db9ee9621acf477126/21bbc3ba-6f2c-4379-acb4-cbe49716af87.pdf)；身子跟着锉刀走：[Machine Shop Work](https://chestofbooks.com/home-improvement/workshop/Machine-Shop-Work/Files-Part-2.html)。
+- 算盘（`_counter`）：上珠一颗当五、下珠一颗当一，拇指往上拨、食指往下拨，顺着横梁一划就清盘：[多伦多都会大学](https://www.ee.torontomu.ca/~elf/abacus/intro.html)。
+- 查房（`_ward`）的写病历、看片子、甩体温计没找到量过的数，照平常人的做法写的。
 - 《罪恶装备 Xrd》不补中间、每格都是关键姿势、手脚放大来夸张透视：[本村的 GDC 讲稿](https://www.ggxrd.com/Motomura_Junya_GuiltyGearXrd.pdf)；停一张画停多久、只动嘴和头发：[讲 Xrd 和《龙珠战士Z》动画的片子](https://amara.org/videos/bDmpkclvfB5I/en/3103527)的字幕。都没给一个姿势停几格。
 - 游戏里怎么用十二条动画原则（预备太长手感就钝、姿势要多停一会儿、跟随让人看出分量）：[Game Developer](https://www.gamedeveloper.com/production/the-12-principles-of-animation-in-video-games)。
 - 剪影、关节要交替着斜、别摆成双胞胎：[Animator Island](https://www.animatorisland.com/perfect-posing-2-appealing-and-readable/)。

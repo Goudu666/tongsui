@@ -15,7 +15,9 @@ interface NestDef {
   /** 这一样是一处住处：买下来就搬过去 */ house?: string;
 }
 interface NestRoom { nice: number; small?: boolean; base: string[] }
-interface Content { nest?: { items: NestDef[]; rooms: { [scene: string]: NestRoom }; ranks: { at: number; name: string; text?: string }[]; gift: string[]; chip: string } }
+interface Content { nest?: { items: NestDef[]; rooms: { [scene: string]: NestRoom }; ranks: { at: number; name: string; text?: string }[]; gift: string[]; chip: string; asks: NestAsk[] } }
+/** 屋里的东西惹出来的事（nest.yaml 的 asks）：gets 白得一样，sells 照价卖掉一样 */
+interface NestAsk extends FreeAskDef { needs?: string[]; lacks?: string; rank?: number; options: (FreeAskOption & { gets?: string; sells?: string })[] }
 
 interface NestGot { id: string; age: number; by: Role }
 interface NestOwn {
@@ -535,6 +537,34 @@ function nestLook(s: LifeState, c: Content): any {
 function nestAims(s: LifeState, c: Content, role: Role): AimDef[] {
   var d = nestFind(c, nestOwn(s, role).want), all = d ? nestPrice(s, c, role, d) : 0;
   return d ? [{ id: "nest_" + d.id, span: d.price <= 6 ? "now" : d.price <= 28 ? "years" : "life", name: "攒" + d.name, have: Math.floor(Math.min(all, all - nestLeft(s, c, d, role) + Math.max(0, s.persons![role].money))), need: all, done: d.house ? "够了，这就搬家" : "够了，这就搬回来" }] : [];
+}
+
+/** 屋里的东西惹出来的事：人在自己家里才来。白得的那样得真摆得下，照价卖的得是自己买的 */
+function nestAsks(s: LifeState, c: Content, role: Role): FreeAskDef[] {
+  if (!c.nest || !s.world || !s.world.actors[role]) return [];
+  var sc = worldSceneAt(c, s.world.actors[role]!.y), age = lifeAgeAt(s.turn), p = s.persons![role], ta = s.persons![lifeOther(role)];
+  if (!sc || sc.id !== nestAt(s, c, role)) return [];
+  var here = nestHere(s, c, role), has = function (id: string) { return here.some(function (x) { return x.def.id === id; }); }, k = nestRankAt(c, nestScore(s, c, role));
+  return c.nest.asks.filter(function (a) {
+    if ((a.needs || []).some(function (id) { return !has(id); }) || (a.rank || 0) > k) return false;
+    if (a.ages && (age < a.ages[0] || age > a.ages[1])) return false;
+    if (a.lacks && nestCant(s, c, role, a.lacks)) return false;
+    if (a.duo && (!ta.alive || !lifeHasFlag(p, "p_known") || !!(s.free && s.free.who[lifeOther(role)] && !s.free.who[lifeOther(role)]!.self))) return false; // 对门是真人、手上正忙着，不替 TA 说话
+    return !a.options.some(function (o) { return !!o.sells && !nestOwn(s, role).got.some(function (g) { return g.id === o.sells; }); });
+  });
+}
+
+function nestPicked(s: LifeState, c: Content, role: Role, id: string, i: number): void {
+  var a = c.nest!.asks.filter(function (x) { return x.id === id; })[0], o = a && a.options[i], d = o && nestFind(c, o.gets || o.sells), own = nestOf(s)[role];
+  if (!o || !d) return;
+  if (o.gets && !nestCant(s, c, role, d.id)) {
+    if (own.want === d.id) nestRefund(s, role);
+    nestArrive(s, c, role, d, role);
+  } else if (o.sells) {
+    own.got = own.got.filter(function (g) { return g.id !== d!.id; });
+    nestPay(s.persons![role], -d.price);
+    nestTell(s, { role: role, kind: "sold", id: d.id, amt: d.price, text: "" });
+  }
 }
 
 /** 内容修复（save.ts 的 lifeRepair）：已经没有的东西收走 */

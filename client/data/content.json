@@ -1,5 +1,5 @@
 {
- "version": "77274b0b8360",
+ "version": "4ec12f3e05f3",
  "drama": {
   "recall": {
    "letter": {
@@ -200257,7 +200257,527 @@
    "门口放着{a}。{ta}躲在拐角，等着听拆纸的响动。",
    "{ta}说顺路买的。{a}可一点也不顺路。"
   ],
-  "chip": "{ta}往你攒的那份钱里添了一把：差得不多了。"
+  "chip": "{ta}往你攒的那份钱里添了一把：差得不多了。",
+  "asks": [
+   {
+    "id": "nt_catfish",
+    "needs": [
+     "cat",
+     "fish"
+    ],
+    "text": "猫蹲在鱼缸前头，一动不动，看了一上午。",
+    "options": [
+     {
+      "label": "给缸加个盖",
+      "text": "盖子压上了。猫看了你一眼，去睡觉了。",
+      "mood": 9
+     },
+     {
+      "label": "也蹲下看",
+      "text": "看了半天，鱼比你俩都沉得住气。",
+      "spark": true
+     }
+    ]
+   },
+   {
+    "id": "nt_catpots",
+    "needs": [
+     "cat",
+     "pots"
+    ],
+    "text": "猫把一盆花碰下来了，土撒了一地。",
+    "options": [
+     {
+      "label": "扫了重新栽",
+      "text": "换了个盆，过几天冒出个新芽。",
+      "mood": 10
+     },
+     {
+      "label": "先训猫",
+      "text": "训到一半，它打了个哈欠，你也打了一个。",
+      "mood": 6,
+      "xp": 6
+     }
+    ]
+   },
+   {
+    "id": "nt_catnight",
+    "needs": [
+     "cat"
+    ],
+    "text": "猫叼来一只袜子，放在你脚边。不是你家的。",
+    "options": [
+     {
+      "label": "挨家问问",
+      "text": "问到第五家有人认领，还塞给你两个橘子。",
+      "mood": 10
+     },
+     {
+      "label": "收进抽屉",
+      "text": "抽屉里已经有七只了，都是单的。",
+      "spark": true
+     }
+    ]
+   },
+   {
+    "id": "nt_piano",
+    "needs": [
+     "piano"
+    ],
+    "text": "邻居来敲门，说琴声大了点。",
+    "options": [
+     {
+      "label": "晚上不弹了",
+      "text": "改成下午弹，隔壁开着窗听。",
+      "mood": 8
+     },
+     {
+      "label": "请人进来坐",
+      "text": "坐下听了三支，走的时候说，明天还来。",
+      "spark": true
+     }
+    ]
+   },
+   {
+    "id": "nt_pianokid",
+    "needs": [
+     "piano"
+    ],
+    "ages": [
+     24,
+     90
+    ],
+    "text": "邻居家的孩子问，能不能来摸一下钢琴。",
+    "options": [
+     {
+      "label": "让孩子坐上来",
+      "text": "一个手指头，弹出了半首歌。",
+      "mood": 12
+     },
+     {
+      "label": "教一支短的",
+      "text": "教着教着，自己那个毛病也改过来了。",
+      "xp": 16
+     }
+    ]
+   },
+   {
+    "id": "nt_sofa",
+    "needs": [
+     "sofa"
+    ],
+    "duo": true,
+    "text": "TA 在沙发上睡着了，书扣在脸上。",
+    "options": [
+     {
+      "label": "盖条毯子",
+      "text": "醒来已经天黑了，问你怎么不叫一声。",
+      "close": 1.6
+     },
+     {
+      "label": "手上轻一点",
+      "text": "这一段做得特别轻，也特别稳。",
+      "xp": 14,
+      "close": 0.6
+     }
+    ]
+   },
+   {
+    "id": "nt_shelfwall",
+    "needs": [
+     "shelfwall"
+    ],
+    "text": "有本书里掉出一张纸条，是好多年前写的。",
+    "options": [
+     {
+      "label": "坐下看完",
+      "text": "写的是要买的菜。最后一行写着：别忘了笑。",
+      "mood": 11
+     },
+     {
+      "label": "夹回原处",
+      "text": "哪一页也记住了，下回还会掉出来。",
+      "spark": true
+     }
+    ]
+   },
+   {
+    "id": "nt_guitar",
+    "needs": [
+     "guitarold"
+    ],
+    "text": "收旧货的看见那把旧吉他，问肯不肯让。",
+    "options": [
+     {
+      "label": "照原价让了",
+      "text": "数完钱，人家抱着琴走，走得很小心。",
+      "sells": "guitarold"
+     },
+     {
+      "label": "不让",
+      "text": "人走了，你抱起来弹了一段，音还准。",
+      "spark": true
+     }
+    ]
+   },
+   {
+    "id": "nt_record",
+    "needs": [
+     "record"
+    ],
+    "duo": true,
+    "text": "TA 带来一张唱片，问能不能在你这儿放。",
+    "options": [
+     {
+      "label": "现在就放",
+      "text": "放到第二面，两个人都没说话。",
+      "close": 1.6
+     },
+     {
+      "label": "做完再一起听",
+      "text": "手底下快了不少，都是为了那张唱片。",
+      "xp": 14,
+      "close": 0.5
+     }
+    ]
+   },
+   {
+    "id": "nt_bird",
+    "needs": [
+     "bird"
+    ],
+    "text": "画眉学会了一句新的，是你打喷嚏的声音。",
+    "options": [
+     {
+      "label": "教它点好的",
+      "text": "教了三天，它学会了你叹气。",
+      "mood": 10
+     },
+     {
+      "label": "跟它对着打",
+      "text": "隔壁的人问，家里几个人感冒了。",
+      "mood": 7,
+      "xp": 6
+     }
+    ]
+   },
+   {
+    "id": "nt_birdcat",
+    "needs": [
+     "bird",
+     "cat"
+    ],
+    "text": "猫坐在鸟笼底下，仰着头，像在听戏。",
+    "options": [
+     {
+      "label": "把笼子挂高",
+      "text": "挂高了一截。猫搬了个更高的地方坐。",
+      "mood": 9
+     },
+     {
+      "label": "由着它们",
+      "text": "鸟唱它的，猫听它的，你做你的。",
+      "spark": true
+     }
+    ]
+   },
+   {
+    "id": "nt_bigtv",
+    "needs": [
+     "bigtv"
+    ],
+    "text": "今晚有场球，左邻右舍都想来你家看。",
+    "options": [
+     {
+      "label": "都来",
+      "text": "十一个人挤了一屋，进球的时候灯都晃了。",
+      "mood": 14
+     },
+     {
+      "label": "今晚要干活",
+      "text": "听着隔壁喊，手上一点没停。",
+      "xp": 16
+     }
+    ]
+   },
+   {
+    "id": "nt_scope",
+    "needs": [
+     "scope"
+    ],
+    "text": "今天晚上没有云，土星看得见环。",
+    "options": [
+     {
+      "label": "叫邻居都来看",
+      "text": "排了一溜人，看完的都说，真有个圈。",
+      "mood": 13
+     },
+     {
+      "label": "自己多看会儿",
+      "text": "看完回来，手上那点难处显得很小。",
+      "spark": true
+     }
+    ]
+   },
+   {
+    "id": "nt_scopeta",
+    "needs": [
+     "scope"
+    ],
+    "duo": true,
+    "text": "TA 过来问，今天那颗亮的叫什么。",
+    "options": [
+     {
+      "label": "让 TA 自己找",
+      "text": "找了半个钟头，找着了，谁也没告诉。",
+      "close": 1.6
+     },
+     {
+      "label": "编一个名字",
+      "text": "TA 记了好些年，后来才知道是你编的。",
+      "close": 1,
+      "mood": 6
+     }
+    ]
+   },
+   {
+    "id": "nt_oven",
+    "needs": [
+     "oven"
+    ],
+    "text": "烤箱叮了一声，香味飘出去老远。",
+    "options": [
+     {
+      "label": "端出去分",
+      "text": "端出去一盘，回来六个空碗，碗里都有东西。",
+      "mood": 13
+     },
+     {
+      "label": "留着慢慢吃",
+      "text": "一边做一边吃，手上沾了糖，心里也是。",
+      "mood": 8,
+      "xp": 8
+     }
+    ]
+   },
+   {
+    "id": "nt_plaster",
+    "needs": [
+     "plaster"
+    ],
+    "text": "石膏像头上多了一顶帽子，没人承认。",
+    "options": [
+     {
+      "label": "照着画一张",
+      "text": "戴了帽子，倒像个熟人。",
+      "xp": 14
+     },
+     {
+      "label": "再给它围条围巾",
+      "text": "来的人都先跟它打招呼。",
+      "mood": 11
+     }
+    ]
+   },
+   {
+    "id": "nt_globe",
+    "needs": [
+     "globe"
+    ],
+    "duo": true,
+    "text": "TA 转了一下地球仪，说停在哪儿就去哪儿。",
+    "options": [
+     {
+      "label": "按住它",
+      "text": "停在一片海上。TA 说，那就学游泳。",
+      "close": 1.5
+     },
+     {
+      "label": "再转一回",
+      "text": "转了九回，回回都是海，就当说好了。",
+      "close": 1,
+      "mood": 7
+     }
+    ]
+   },
+   {
+    "id": "nt_chess",
+    "needs": [
+     "chessset"
+    ],
+    "text": "邻居老爷子来看棋，指了指你那步。",
+    "options": [
+     {
+      "label": "请他下一盘",
+      "text": "输了三盘。他说，第三盘有点意思。",
+      "xp": 14
+     },
+     {
+      "label": "问他为什么",
+      "text": "他讲了一下午，讲的都不是棋。",
+      "spark": true
+     }
+    ]
+   },
+   {
+    "id": "nt_bike",
+    "needs": [
+     "bike"
+    ],
+    "text": "车胎瘪了，扎了根小钉子。",
+    "options": [
+     {
+      "label": "自己补",
+      "text": "补好了，手黑了，心里亮堂。",
+      "mood": 11
+     },
+     {
+      "label": "推去修车摊",
+      "text": "师傅补着，你蹲着看，学了一手。",
+      "money": -1,
+      "spark": true
+     }
+    ]
+   },
+   {
+    "id": "nt_fishbaby",
+    "needs": [
+     "fish"
+    ],
+    "text": "鱼缸里多了一群小的，数了三遍，数不清。",
+    "options": [
+     {
+      "label": "送邻居几条",
+      "text": "拿罐头瓶装着，一家一家送，家家都收了。",
+      "mood": 12
+     },
+     {
+      "label": "全留着",
+      "text": "看了一会儿再回来，手上的事也清楚了。",
+      "spark": true
+     }
+    ]
+   },
+   {
+    "id": "nt_rocker",
+    "needs": [
+     "rocker"
+    ],
+    "ages": [
+     45,
+     120
+    ],
+    "text": "藤摇椅空着，自己晃了两下。",
+    "options": [
+     {
+      "label": "坐上去歇会儿",
+      "text": "吱呀，吱呀。窗外的树好像也慢了。",
+      "mood": 12
+     },
+     {
+      "label": "让它晃着",
+      "text": "一屋子就它在动，你手上越来越静。",
+      "spark": true
+     }
+    ]
+   },
+   {
+    "id": "nt_leafgift",
+    "lacks": "leaf",
+    "ages": [
+     18,
+     120
+    ],
+    "text": "有人搬家，有盆龟背竹带不走，问你要不要。",
+    "options": [
+     {
+      "label": "抱回来",
+      "text": "叶子比门宽，侧着身子才进来。",
+      "gets": "leaf"
+     },
+     {
+      "label": "帮忙搬别的",
+      "text": "搬了一下午箱子，人家硬塞了几个钱。",
+      "money": 3
+     }
+    ]
+   },
+   {
+    "id": "nt_strayca",
+    "lacks": "cat",
+    "ages": [
+     8,
+     120
+    ],
+    "text": "常见的那只花猫，跟着你进了门，不走了。",
+    "options": [
+     {
+      "label": "那就留下",
+      "text": "它挑了最软的一处，躺下了。",
+      "gets": "cat"
+     },
+     {
+      "label": "送它出去",
+      "text": "送出去三回。第四回，它被别家留住了。",
+      "mood": 9
+     }
+    ]
+   },
+   {
+    "id": "nt_chairgift",
+    "lacks": "chairsoft",
+    "text": "有人在门口放了把软椅子，写着：谁要谁拿。",
+    "options": [
+     {
+      "label": "搬上来",
+      "text": "擦了擦，坐上去正好。",
+      "gets": "chairsoft"
+     },
+     {
+      "label": "留给更想要的",
+      "text": "第二天看见一位老太太坐着它晒太阳。",
+      "mood": 9
+     }
+    ]
+   },
+   {
+    "id": "nt_visitors",
+    "rank": 3,
+    "text": "有人领着朋友上来，说要看看你这屋子。",
+    "options": [
+     {
+      "label": "领着转一圈",
+      "text": "哪样哪年来的，说了一下午。",
+      "mood": 14
+     },
+     {
+      "label": "让他们自己看",
+      "text": "听见外屋有人说，这家人会过日子。",
+      "xp": 12,
+      "mood": 5
+     }
+    ]
+   },
+   {
+    "id": "nt_rearrange",
+    "rank": 2,
+    "duo": true,
+    "text": "TA 看了看屋里，说那几样该换个地方摆。",
+    "options": [
+     {
+      "label": "一起搬",
+      "text": "搬了一圈，最后全搬回了原处，都说好看。",
+      "close": 1.8
+     },
+     {
+      "label": "说说为什么",
+      "text": "TA 比画了半天，你看着看着，来了主意。",
+      "close": 0.6,
+      "spark": true
+     }
+    ]
+   }
+  ]
  },
  "circle": {
   "ties": [

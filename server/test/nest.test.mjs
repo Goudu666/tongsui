@@ -271,4 +271,30 @@ const near = (a, b) => assert.ok(Math.abs(a - b) < 0.051, `${a} ≈ ${b}`);
   assert.equal(hear(y, "qing", { buy: "houseflat" }), "30 岁再说");
 }
 
+// ---------- 屋里的东西惹出来的事 ----------
+{
+  const s = lifeAt(33), p = s.persons.qing, asks = () => G("nestAsks")(s, C, "qing").map((a) => a.id), at = (id) => N.asks.find((a) => a.id === id);
+  s.abode = { qing: "building", mei: "building" };
+  G("worldStartDay")(s, C);
+  p.money = 200;
+  assert.ok(asks().includes("nt_strayca") && !asks().includes("nt_catfish"), "没猫的时候猫会自己跟进来");
+  G("nestPicked")(s, C, "qing", "nt_strayca", 1);
+  assert.deepEqual(own(s, "qing").length, 0, "送出去就没有");
+  G("nestPicked")(s, C, "qing", "nt_strayca", 0);
+  assert.deepEqual(own(s, "qing"), ["cat"], "留下：白得一只");
+  near(p.money, 200);
+  assert.ok(!asks().includes("nt_strayca"));
+  hear(s, "qing", { buy: "fish" });
+  hear(s, "qing", { buy: "guitarold" });
+  assert.ok(asks().includes("nt_catfish") && asks().includes("nt_guitar"), "猫和鱼碰到了一块儿");
+  const was = p.money;
+  G("nestPicked")(s, C, "qing", "nt_guitar", 0);
+  near(p.money, was + it("guitarold").price);
+  assert.ok(!own(s, "qing").includes("guitarold") && !asks().includes("nt_guitar"));
+  s.world.actors.qing.y += 5000; // 人不在家：不问
+  assert.equal(asks().length, 0);
+  assert.ok(N.asks.length >= 24 && at("nt_visitors").rank === 3);
+  for (const d of N.asks) for (const id of d.needs ?? []) assert.ok(it(id));
+}
+
 console.log("✓ nest");

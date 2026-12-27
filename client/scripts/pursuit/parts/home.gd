@@ -27,6 +27,7 @@ var _pick := ""           ## 点开的那样
 var _seen := -1           ## 说到第几件了
 var _cards: Array = []    ## 等着递进来的小卡
 var _sheet: Texture2D
+var _half := ""           ## 说过「攒到一半」的那样
 var _stage := 0           ## 摆的是哪一个舞台：换了世界要重摆一回
 
 
@@ -309,6 +310,12 @@ func on_state(_was: Dictionary) -> void:
 			fresh = str(x.get("id", ""))
 		_tell(x)
 	_put(fresh)
+	var n := note()
+	if n.is_empty() or int(n.pct) < 40:
+		_half = ""
+	elif int(n.pct) >= 50 and int(n.pct) < 95 and _half != str(n.title) and not _was.is_empty():
+		_half = str(n.title)
+		ui.m._toast("%s，过半了" % n.title)
 	if ui.m.modal.visible and ui._page == key and ui.m.modal_body.get_node_or_null(NodePath(ui.BOX)) != null:
 		ui.refill()
 

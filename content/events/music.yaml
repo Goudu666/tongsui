@@ -67,7 +67,7 @@
 - id: mu_t_lunchbox
   kind: solo
   stage: teen
-  weight: 10
+  weight: 0.5
   arc: muband.1
   requires: { minAge: 13, maxAge: 17, flags: [pl_music_2] }
   title: 敲饭盒的
@@ -89,7 +89,7 @@
 - id: mu_t_gala
   kind: solo
   stage: teen
-  weight: 10
+  weight: 0.5
   arc: muteen.1
   requires: { minAge: 13, maxAge: 17, flags: [pl_music_5] }
   title: 压轴那个节目
@@ -113,7 +113,7 @@
 - id: mu_y_van
   kind: solo
   stage: young
-  weight: 10
+  weight: 0.5
   arc: muband.2
   requires: { minAge: 18, maxAge: 28, flags: [rx_mu_band] }
   title: 借来的面包车
@@ -137,7 +137,7 @@
 - id: mu_y_last_gig
   kind: solo
   stage: young
-  weight: 10
+  weight: 0.5
   arc: muband.3
   requires: { minAge: 24, maxAge: 29, flags: [rx_mu_road] }
   title: 退了的那身衣服
@@ -160,7 +160,7 @@
 - id: mu_y_pay
   kind: solo
   stage: young
-  weight: 10
+  weight: 0.5
   arc: mupro.1
   requires: { minAge: 22, maxAge: 29, flags: [mu_pro] }
   title: 二十斤苹果
@@ -182,7 +182,7 @@
 - id: mu_m_noon
   kind: solo
   stage: middle
-  weight: 10
+  weight: 0.5
   arc: mupro.2
   requires: { minAge: 31, maxAge: 50, flags: [mu_pro, job_odd] }
   title: 中午十二点
@@ -205,7 +205,7 @@
 - id: mu_y_tape
   kind: solo
   stage: young
-  weight: 10
+  weight: 0.5
   arc: muta.1
   requires: { work: { tag: song, by: ta }, minAge: 18, maxAge: 29, alone: false, notFlags: [p_estranged] }
   title: 门口的喇叭
@@ -227,7 +227,7 @@
 - id: mu_y_paper
   kind: solo
   stage: young
-  weight: 10
+  weight: 0.5
   arc: musong.1
   requires: { work: { tag: song }, minAge: 20, maxAge: 29, flags: [mu_song, pl_music_5] }
   title: 一张合同
@@ -249,7 +249,7 @@
 - id: mu_y_rope
   kind: solo
   stage: young
-  weight: 10
+  weight: 0.5
   arc: musong.3
   requires: { work: { tag: song }, minAge: 19, maxAge: 29, flags: [mu_song], local: true }
   title: 皮筋上的调子
@@ -356,7 +356,7 @@
 - id: mu_m_latehand
   kind: solo
   stage: middle
-  weight: 10
+  weight: 0.5
   arc: mulate.1
   requires: { minAge: 33, maxAge: 59, flags: [rx_mu_late, pl_music_2] }
   title: 四十岁的生手
@@ -378,7 +378,7 @@
 - id: mu_m_wok
   kind: solo
   stage: middle
-  weight: 10
+  weight: 0.5
   arc: muband.4
   requires: { minAge: 34, maxAge: 56, flags: [rx_mu_band] }
   title: 卖锅的
@@ -401,7 +401,7 @@
 - id: mu_m_heard
   kind: solo
   stage: middle
-  weight: 10
+  weight: 0.5
   arc: musong.2
   requires: { minAge: 31, maxAge: 56, flags: [rx_mu_sold] }
   title: 别人唱的
@@ -423,7 +423,7 @@
 - id: mu_m_young
   kind: solo
   stage: middle
-  weight: 10
+  weight: 0.5
   arc: musong.2
   requires: { work: { tag: song, old: 8 }, minAge: 34, maxAge: 57, flags: [rx_mu_name] }
   title: 找上门的
@@ -445,7 +445,7 @@
 - id: mu_m_drawer
   kind: solo
   stage: middle
-  weight: 10
+  weight: 0.5
   arc: musong.2
   requires: { work: { tag: song, old: 8 }, minAge: 32, maxAge: 57, flags: [rx_mu_own] }
   title: 没写字的磁带
@@ -467,7 +467,7 @@
 - id: mu_m_stall
   kind: solo
   stage: middle
-  weight: 10
+  weight: 0.5
   arc: musong.4
   requires: { work: { tag: song, old: 5 }, minAge: 31, maxAge: 56, flags: [mu_song], local: true }
   title: 哼错的那个音
@@ -489,7 +489,7 @@
 - id: mu_m_school
   kind: solo
   stage: middle
-  weight: 10
+  weight: 0.5
   arc: musong.5
   requires: { minAge: 32, maxAge: 52, flags: [mu_song, has_kid] }
   title: 作者的名字
@@ -511,7 +511,7 @@
 - id: mu_m_party
   kind: solo
   stage: middle
-  weight: 10
+  weight: 0.5
   arc: musong.4
   requires: { work: { tag: song, old: 3 }, minAge: 31, maxAge: 54, flags: [mu_song, mu_disc] }
   title: 喜事上放的歌
@@ -533,7 +533,7 @@
 - id: mu_m_chair
   kind: solo
   stage: middle
-  weight: 10
+  weight: 0.5
   arc: muheir.1
   requires: { minAge: 30, maxAge: 57, flags: [pu_huqin_7] }
   title: 师傅的椅子
@@ -555,7 +555,7 @@
 - id: mu_m_haul
   kind: solo
   stage: middle
-  weight: 10
+  weight: 0.5
   arc: mukey.1
   requires: { minAge: 30, maxAge: 57, flags: [pu_piano_5] }
   title: 拉走的旧琴
@@ -578,7 +578,7 @@
 - id: mu_m_voice
   kind: solo
   stage: middle
-  weight: 10
+  weight: 0.5
   arc: muvoice.1
   requires: { minAge: 40, maxAge: 57, flags: [pu_sing_7] }
   title: 哑了三天
@@ -602,7 +602,7 @@
 - id: mu_o_reunion
   kind: solo
   stage: old
-  weight: 10
+  weight: 0.5
   arc: muband.5
   requires: { minAge: 60, maxAge: 80, flags: [rx_mu_again] }
   title: 三个人二百岁
@@ -624,7 +624,7 @@
 - id: mu_o_forgot
   kind: solo
   stage: old
-  weight: 10
+  weight: 0.5
   arc: musong.6
   requires: { work: { tag: song, old: 20 }, minAge: 62, maxAge: 88, flags: [mu_song], alone: false, notFlags: [p_estranged] }
   title: 忘了的第二段
@@ -685,7 +685,7 @@
 - id: mu_o_pass
   kind: solo
   stage: old
-  weight: 10
+  weight: 0.5
   arc: muheir.2
   requires: { minAge: 60, maxAge: 85, flags: [rx_mu_heir] }
   title: 往哪儿传
@@ -707,7 +707,7 @@
 - id: mu_o_key
   kind: solo
   stage: old
-  weight: 10
+  weight: 0.5
   arc: mukey.2
   requires: { minAge: 60, maxAge: 88, flags: [rx_mu_key] }
   title: 不响的那个键
@@ -730,7 +730,7 @@
 - id: mu_o_alone
   kind: solo
   stage: old
-  weight: 10
+  weight: 0.5
   arc: muta.2
   requires: { work: { tag: song, by: ta }, minAge: 60, alone: true, flags: [p_known], notFlags: [p_estranged] }
   title: 隔壁的调子

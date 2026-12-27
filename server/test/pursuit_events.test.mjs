@@ -22,6 +22,10 @@ function chain(rq, before, seen = new Set()) {
   return out;
 }
 
+// 练爱好碰上的「一定来」的事给别的长线（爱人、想要的那样东西，默认 1）让路：排在前头会把它们挤断（docs/WANTS.md）
+const pushy = C.events.filter((e) => e.arc && /^(pb|rb|past|mu|lv|sport)/.test(e.arc) && e.weight >= 1);
+assert.equal(pushy.map((e) => e.id).join(" "), "", "爱好的 arc 写 weight: 0.5");
+
 let n = 0;
 for (const e of events) {
   if (e.kind === "milestone") continue;

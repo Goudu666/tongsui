@@ -109,7 +109,7 @@
   arc: sport.1
   kind: solo
   stage: teen
-  weight: 2
+  weight: 0.5
   requires: { minAge: 13, maxAge: 17, flags: [pl_sport_5], notFlags: [rx_fy_sport, dropout] }
   title: 一张表
   text: 场边那个人看了三天，没说过话。第四天掏出一张表，区队的，姓名那栏空着。
@@ -139,7 +139,7 @@
   arc: sport.2
   kind: solo
   stage: young
-  weight: 2
+  weight: 0.5
   requires: { minAge: 18, maxAge: 23, flags: [rx_sp_squad], notFlags: [uni_away, uni_abroad, army, left_city] }
   title: 礼拜三报到
   text: 省队的电话打到传达室，让你礼拜三去试训，自己带鞋。看门的把听筒捂着，冲你直点头。
@@ -207,7 +207,7 @@
   arc: sport.3
   kind: solo
   stage: middle
-  weight: 2
+  weight: 0.5
   requires: { minAge: 30, maxAge: 45, flags: [rx_sp_pro] }
   title: 交背心
   text: 队里来了一拨十六七的。管器材的摊开手，你把背心叠好递过去，号码朝上。
@@ -230,7 +230,7 @@
   arc: sportage.1
   kind: solo
   stage: middle
-  weight: 2
+  weight: 0.5
   requires: { minAge: 34, maxAge: 50, flags: [pl_sport_5] }
   title: 老师傅
   text: 场上换了一拨人，没一个比你大。有人喊「老师傅传我」，你回头找，喊的是你。
@@ -253,7 +253,7 @@
   arc: sportleg.1
   kind: solo
   stage: middle
-  weight: 2
+  weight: 0.5
   requires: { minAge: 30, maxAge: 57, flags: [sp_scar] }
   title: 片子
   text: 大夫拿笔帽点着片子上那条缝，说还这么练，往后上楼得歇着上。问你听没听见。
@@ -276,7 +276,7 @@
   arc: sportkid.1
   kind: solo
   stage: middle
-  weight: 2
+  weight: 0.5
   requires: { kidAge: [6, 12], flags: [pl_sport_5] }
   title: 拿反了
   text: 孩子把你那套家什翻出来了，拿反了，站在屋当中，学你的样子哈了口气。
@@ -298,7 +298,7 @@
   arc: sportkid.2
   kind: solo
   stage: middle
-  weight: 2
+  weight: 0.5
   requires: { kidAge: [13, 22], flags: [rx_sp_kid] }
   title: 孩子赢了
   text: 孩子头一回赢了你。没喊，也没蹦，走过来问你渴不渴。
@@ -320,7 +320,7 @@
   arc: sportfoe.1
   kind: solo
   stage: middle
-  weight: 2
+  weight: 0.5
   requires: { minAge: 40, maxAge: 57, flags: [sp_rival], notFlags: [left_city] }
   title: 最后一场
   text: 跟你比了半辈子的那位来了，扶着腰，说大夫不让动了。问你今天有没有空。
@@ -380,7 +380,7 @@
   arc: sportgive.1
   kind: solo
   stage: old
-  weight: 1
+  weight: 0.5
   requires: { minAge: 62, flags: [pl_sport_5] }
   title: 柜顶那套
   text: 柜顶那套家什拿下来擦了擦。楼下有个孩子，正拿木板子凑合。
@@ -402,7 +402,7 @@
   arc: sportfoe.2
   kind: solo
   stage: old
-  weight: 2
+  weight: 0.5
   requires: { flags: [rx_sp_last] }
   title: 旁边那位
   text: 你俩坐场边看人打。那位说，这球换我就赢了。你说，换你也输。
@@ -438,7 +438,7 @@
   arc: sportpupil.1
   kind: solo
   stage: old
-  weight: 1
+  weight: 0.5
   requires: { flags: [sp_taught] }
   title: 学你的那下
   text: 场上有个孩子，动作跟你一模一样。一问，师傅是你教的。

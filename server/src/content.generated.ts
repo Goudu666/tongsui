@@ -93762,10 +93762,10 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "teen",
   "seasons": [],
-  "weight": 40,
+  "weight": 2,
   "where": null,
   "when": null,
-  "hint": "场边有个人站了三天。",
+  "hint": null,
   "requires": {
    "minAge": 13,
    "maxAge": 17,
@@ -93864,6 +93864,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "sport.1",
   "catches": []
  },
  {
@@ -93871,10 +93872,10 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "young",
   "seasons": [],
-  "weight": 50,
+  "weight": 2,
   "where": null,
   "when": null,
-  "hint": "传达室有人喊接电话。",
+  "hint": null,
   "requires": {
    "minAge": 18,
    "maxAge": 23,
@@ -93954,6 +93955,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "sport.2",
   "catches": []
  },
  {
@@ -94114,10 +94116,10 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 60,
+  "weight": 2,
   "where": null,
   "when": null,
-  "hint": "走廊里新人在喊号。",
+  "hint": null,
   "requires": {
    "minAge": 30,
    "maxAge": 45,
@@ -94190,6 +94192,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "sport.3",
   "catches": []
  },
  {
@@ -94197,10 +94200,10 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 20,
+  "weight": 2,
   "where": null,
   "when": null,
-  "hint": "场边搁着一排书包。",
+  "hint": null,
   "requires": {
    "minAge": 34,
    "maxAge": 50,
@@ -94269,6 +94272,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "sportage.1",
   "catches": []
  },
  {
@@ -94276,10 +94280,10 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 50,
+  "weight": 2,
   "where": null,
   "when": null,
-  "hint": "灯箱上插着张片子。",
+  "hint": null,
   "requires": {
    "minAge": 30,
    "maxAge": 57,
@@ -94351,6 +94355,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "sportleg.1",
   "catches": []
  },
  {
@@ -94358,10 +94363,10 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 20,
+  "weight": 2,
   "where": null,
   "when": null,
-  "hint": "门后头那样东西不见了。",
+  "hint": null,
   "requires": {
    "kidAge": [
     6,
@@ -94433,6 +94438,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "sportkid.1",
   "catches": []
  },
  {
@@ -94440,10 +94446,10 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 50,
+  "weight": 2,
   "where": null,
   "when": null,
-  "hint": "孩子的鞋比你的大一号。",
+  "hint": null,
   "requires": {
    "kidAge": [
     13,
@@ -94514,6 +94520,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "sportkid.2",
   "catches": []
  },
  {
@@ -94521,10 +94528,10 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 40,
+  "weight": 2,
   "where": null,
   "when": null,
-  "hint": "楼下有人喊你名字。",
+  "hint": null,
   "requires": {
    "minAge": 40,
    "maxAge": 57,
@@ -94597,6 +94604,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "sportfoe.1",
   "catches": []
  },
  {
@@ -94604,10 +94612,10 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 50,
+  "weight": 2,
   "where": null,
   "when": null,
-  "hint": "护具晾在窗台上。",
+  "hint": null,
   "requires": {
    "flags": [
     "rx_sp_brace"
@@ -94654,6 +94662,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "sportleg.2",
   "catches": []
  },
  {
@@ -94661,10 +94670,10 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 45,
+  "weight": 2,
   "where": null,
   "when": null,
-  "hint": "小伙子的背心湿透了。",
+  "hint": null,
   "requires": {
    "flags": [
     "rx_sp_slow"
@@ -94710,6 +94719,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "sportage.2",
   "catches": []
  },
  {
@@ -94717,10 +94727,10 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 35,
+  "weight": 2,
   "where": null,
   "when": null,
-  "hint": "柜顶上落了一层灰。",
+  "hint": null,
   "requires": {
    "minAge": 62,
    "flags": [
@@ -94787,6 +94797,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "sportgive.1",
   "catches": []
  },
  {
@@ -94794,10 +94805,10 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 50,
+  "weight": 2,
   "where": null,
   "when": null,
-  "hint": "场边多了一把凳子。",
+  "hint": null,
   "requires": {
    "flags": [
     "rx_sp_last"
@@ -94843,6 +94854,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "sportfoe.2",
   "catches": []
  },
  {
@@ -94850,10 +94862,10 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 35,
+  "weight": 2,
   "where": null,
   "when": null,
-  "hint": "抽屉里叮当响了一声。",
+  "hint": null,
   "requires": {
    "flags": [
     "sp_cup"
@@ -94902,6 +94914,81 @@ var CONTENT_EVENTS_4: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "sportcup.1",
+  "catches": []
+ },
+ {
+  "id": "sp_o_pupil",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 2,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "flags": [
+    "sp_taught"
+   ]
+  },
+  "title": "学你的那下",
+  "text": "场上有个孩子，动作跟你一模一样。一问，师傅是你教的。",
+  "options": [
+   {
+    "id": "fix",
+    "text": "说你师傅那下就不对",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.4,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "孩子跑回去学了一遍，说师傅说您才不对。"
+   },
+   {
+    "id": "quiet",
+    "text": "没说，看完了那一场",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.3,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "那孩子赢了，回头往你这边看了一眼。"
+   },
+   {
+    "id": "call",
+    "text": "回去给徒弟打了个电话",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "那头先喊了一声师傅，才问您是哪位。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportpupil.1",
   "catches": []
  },
  {
@@ -114790,7 +114877,9 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "resonance": null,
   "dissonance": null,
   "catches": []
- },
+ }
+];
+var CONTENT_EVENTS_5: Content["events"] = [
  {
   "id": "y_crossroad_sign",
   "kind": "solo",
@@ -114885,9 +114974,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "resonance": null,
   "dissonance": null,
   "catches": []
- }
-];
-var CONTENT_EVENTS_5: Content["events"] = [
+ },
  {
   "id": "y_kid",
   "kind": "solo",
@@ -132427,7 +132514,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "919c9c8aa5a2",
+ "version": "30e985cd9603",
  "drama": {
   "recall": {
    "letter": {
@@ -190968,15 +191055,6 @@ var CONTENT: Content = {
         "lv": 10,
         "requires": {},
         "feat": true
-       },
-       {
-        "id": "pupil_win",
-        "title": "输给徒弟",
-        "text": "徒弟赢了你一局，把拍子藏在身后，问是不是让的。你说不是。",
-        "rounds": 8,
-        "lv": 10,
-        "requires": {},
-        "feat": true
        }
       ]
      }
@@ -193195,6 +193273,350 @@ var CONTENT: Content = {
   ]
  },
  "sport": {
+  "pupils": {
+   "pingpong": {
+    "way": "sp_pp_teach",
+    "every": 3,
+    "hold": [
+     "拍子换到左手，又换回来，说明天还来。",
+     "没说话，把你发的那个球学着发了一遍。",
+     "问你这回让没让。你说没让，乐了。"
+    ],
+    "list": [
+     {
+      "name": "小勺",
+      "meet": "小勺攥拍子跟攥饭勺一样。你掰了三回手指头，三回都攥回去了。",
+      "up": [
+       "小勺接着了一个。球飞上了树，小勺在底下蹦。",
+       "小勺学会了擦边，专擦边，气得对面直跺脚。",
+       "小勺回家对着碗柜练，碎了俩碗。家里人来找你，拎着一兜橘子。"
+      ],
+      "win": "小勺赢了头一场，跑回来告诉你，跑过了，又折回来。",
+      "beat": "小勺赢了你，把拍子藏到身后，问是不是让的。你说不是。",
+      "leave": "小勺考到外地去了，包里就带了一块拍子，是你那块。",
+      "back": "小勺回来了，站在台子边上教人，掰的是人家的手指头。"
+     },
+     {
+      "name": "眼镜",
+      "meet": "眼镜打一个球扶一回眼镜。你拿根松紧带给勒上了。",
+      "up": [
+       "眼镜记了个本子，你说的话都在上头，还有你咳嗽了几声。",
+       "眼镜算出来的落点都对，就是人没到。",
+       "眼镜跑起来了，本子掉在地上，没回头捡。"
+      ],
+      "win": "眼镜赢了，先跟人握手，再跟台子握了一下。",
+      "beat": "眼镜赢了你，翻开本子，把头一页那行字划了。",
+      "leave": "眼镜把本子送你了，最后一页写着：谢谢，发球还是不对。",
+      "back": "眼镜带来一个新本子，说这回是记自己徒弟的。"
+     },
+     {
+      "name": "哑巴铃",
+      "meet": "哑巴铃不爱说话，在台子边上站了一礼拜。你递了块拍子过去。",
+      "up": [
+       "哑巴铃一板一板地拉，不出声，天黑了还在拉。",
+       "你说停，哑巴铃才停，胳膊抬不起来了。",
+       "哑巴铃赢一个球，嘴角动一下。一下午动了十来下。"
+      ],
+      "win": "哑巴铃赢了，喊了一嗓子，整条胡同都探出头来。",
+      "beat": "哑巴铃赢了你，头一回开口问，明天您还来吧？",
+      "leave": "哑巴铃进了区队，走那天在台子上放了一兜新球。",
+      "back": "哑巴铃打来电话，光听见那头乒乓球响，响了好一会儿。"
+     }
+    ]
+   },
+   "run": {
+    "way": "sp_rn_lead",
+    "every": 3,
+    "hold": [
+     "弯着腰喘，拿手指头比了个一，说再来一回。",
+     "躺在地上看天，说刚才是鞋的事。",
+     "看了看表，拿笔把数写在手背上。"
+    ],
+    "list": [
+     {
+      "name": "大米",
+      "meet": "大米跑两百米就要系鞋带。你看了，鞋带是好的。",
+      "up": [
+       "大米跑到桥头了，抱着桥栏杆不撒手。",
+       "大米不系鞋带了，改成问还有多远。",
+       "大米跑过一个卖煎饼的，没停。走出去老远，说真香。"
+      ],
+      "win": "大米头一回没跑最后，回头数了数后面几个人。",
+      "beat": "大米先到的桥头，折回来接你，跟你当年一样。",
+      "leave": "大米搬走了，说新家边上也有条河，量过了，五公里。",
+      "back": "大米寄来一双鞋，鞋带是系好的。"
+     },
+     {
+      "name": "小闹钟",
+      "meet": "小闹钟天不亮就在楼下喊你，整栋楼的灯都亮了。",
+      "up": [
+       "小闹钟前头冲得没影，拐过弯，蹲在那儿等你。",
+       "小闹钟学会了压着跑，憋得一路哼哼。",
+       "小闹钟把楼里六个孩子都喊起来了，后头跟着一串。"
+      ],
+      "win": "小闹钟拿了学校头名，奖状上的名字念错了，没改，就爱听那个。",
+      "beat": "小闹钟过了你，跑出去二十米，倒着跑，冲你招手。",
+      "leave": "小闹钟去了体校。第二天早上楼下没人喊，你还是那个点醒的。",
+      "back": "天没亮，楼下有人喊你。小闹钟，嗓子粗了。"
+     },
+     {
+      "name": "老褚",
+      "meet": "老褚五十九了，大夫让跑的。来的时候穿着皮鞋。",
+      "up": [
+       "老褚跑一根电线杆，走一根电线杆，电线杆都数熟了。",
+       "老褚把烟掐了，掐完闻了闻手指头。",
+       "老褚的皮带往里扎了三个眼，拿锥子现扎的。"
+      ],
+      "win": "老褚跑完了五公里，坐在终点，给家里打电话，没说话，光乐。",
+      "beat": "老褚今天比你快。跑完自己也不信，又看了一遍表。",
+      "leave": "老褚自己拉了一支队，都是退了休的，名字叫慢车。",
+      "back": "慢车队从对面跑过来，老褚在头里，喊了声师傅。"
+     }
+    ]
+   },
+   "basketball": {
+    "way": "sp_bk_coach",
+    "every": 3,
+    "hold": [
+     "撩起背心擦脸，说刚才那是热身。",
+     "抱着球不撒手，说十一个太少，打二十一个。",
+     "问你那步怎么走的，走到天黑。"
+    ],
+    "list": [
+     {
+      "name": "豆子",
+      "meet": "豆子还没球高。你把球放低，豆子抱住了，不知道往哪儿扔。",
+      "up": [
+       "豆子投不到筐，投到了篮网，网子晃了一下。",
+       "豆子从大个儿腿底下钻过去了，自己也没想到。",
+       "豆子一个夏天长了一拳。裤腿短了，球还是抱着睡。"
+      ],
+      "win": "豆子最后一个球进的，落地就哭了，边哭边笑。",
+      "beat": "豆子赢了你，说师傅您今天腿不好。你腿好着呢。",
+      "leave": "豆子去省城念书，个子比门框高，进门低了一下头，冲你。",
+      "back": "豆子回来，伸手就摸着篮筐了。摸完看你，你说鞋带开了。"
+     },
+     {
+      "name": "大鹏",
+      "meet": "大鹏个子最高，光站着，球来了就躲。",
+      "up": [
+       "大鹏敢伸手了，闭着眼伸的。",
+       "大鹏抢下来一个篮板，举着不知道给谁，举了半天。",
+       "大鹏睁着眼了。对面那个投球的，球没敢出手。"
+      ],
+      "win": "大鹏一场抢了十九个篮板，你数着的。大鹏说二十个。",
+      "beat": "大鹏把你盖了，赶紧把你扶住，说没使劲。",
+      "leave": "大鹏当了消防员，说够得着的地方多。",
+      "back": "大鹏穿着靴子来的，投了一个，进了，说队上还有事。"
+     },
+     {
+      "name": "四眼井",
+      "meet": "四眼井家住四眼井胡同，走四站地来的，球票攒着没舍得坐车。",
+      "up": [
+       "四眼井传球谁都接不住，太快。你站到底线，自己接。",
+       "四眼井学会了等一等，等人到了，球也到了。",
+       "四眼井一场传了十一个好球，自己一个没投。"
+      ],
+      "win": "赢了那场，大伙儿把四眼井举起来，举得太高，喊救命。",
+      "beat": "四眼井看左边，球从右边过去了。你也看左边了。",
+      "leave": "四眼井回自己胡同，焊了个篮筐，写信来说歪了一点。",
+      "back": "四眼井带了一队孩子，走了四站地，来跟你这队打。"
+     }
+    ]
+   },
+   "football": {
+    "way": "sp_fb_coach",
+    "every": 3,
+    "hold": [
+     "把球往胳膊底下一夹，说明天罚十个。",
+     "踢飞了，自己跑去捡，捡了一刻钟。",
+     "蹲在点上，把土拍平了，说再来一脚。"
+    ],
+    "list": [
+     {
+      "name": "门板",
+      "meet": "门板来的时候说，不会踢，会挡。你就让守门了。",
+      "up": [
+       "门板挡住了三个，都是拿脸。",
+       "门板学会了出来。一出来，全场都让开了。",
+       "门板拿粉笔在门柱上划道，挡一个划一道。"
+      ],
+      "win": "门板最后一分钟挡出去一个，倒地上没起来，是笑的。",
+      "beat": "你罚十个，门板挡了七个。挡完问你，脚疼不疼。",
+      "leave": "门板跟着工程队走了，背包上挂着那副手套。",
+      "back": "门板回来，看见门柱上那些道还在，又添了一道。"
+     },
+     {
+      "name": "小旋风",
+      "meet": "小旋风谁也不传，一个人带着球跑出了操场，追回来的。",
+      "up": [
+       "小旋风把球传出去了，传完站在那儿，像丢了东西。",
+       "小旋风过了四个人，第五个是自己人。",
+       "小旋风抬头了。球到人到，全队愣了一下才鼓掌。"
+      ],
+      "win": "小旋风进了俩，都说是别人传得好。",
+      "beat": "小旋风从你边上过去，还回头说了声借过。",
+      "leave": "小旋风让外省的队挑走了，临走把球传给你，用脚。",
+      "back": "电视里有个背影，带球那下，你跟旁边人说，我教的。"
+     },
+     {
+      "name": "米粒",
+      "meet": "米粒坐在场边替大伙儿看衣服，看了半个月。你说下来，衣服又不跑。",
+      "up": [
+       "米粒跑不快，老站在球要去的地方。",
+       "米粒一脚踢在球上，鞋也去了，球进了，鞋也进了。",
+       "米粒喊人，喊谁谁动。小旋风也动了。"
+      ],
+      "win": "赢了，米粒先去把大伙儿的衣服抱过来，怕着凉。",
+      "beat": "米粒跟你罚点球，赢了一个，说是风。没风。",
+      "leave": "米粒考上了师范，说以后也带一队，衣服让别人看。",
+      "back": "米粒领着一队孩子来，场边坐着一个看衣服的。米粒正冲那个招手。"
+     }
+    ]
+   },
+   "swim": {
+    "way": "sp_sw_teach",
+    "every": 3,
+    "hold": [
+     "扒着岸边吐水，伸出一只手，说再来。",
+     "说你胳膊长，不公平。",
+     "憋着气又下去了，咕噜了一串泡。"
+    ],
+    "list": [
+     {
+      "name": "旱鸭",
+      "meet": "旱鸭在岸上比划得都对，就是不下水。你也坐在岸上，坐了三天。",
+      "up": [
+       "旱鸭下来了一只脚，说今天就到这儿。",
+       "旱鸭闭着眼漂起来了，睁开眼，又沉了。",
+       "旱鸭游到对岸，回头一看，不敢游回来，走桥回来的。"
+      ],
+      "win": "旱鸭比赛得了第三，一共四个人，奖状裱起来了。",
+      "beat": "旱鸭先碰着的池壁，回头看见你，以为数错了趟。",
+      "leave": "旱鸭上了船，当水手，来信说海比河咸。",
+      "back": "旱鸭晒得黢黑，带了个海螺，搁你耳朵边上，说听。"
+     },
+     {
+      "name": "小墩子",
+      "meet": "小墩子一下水，水漫上来一截，边上的人都看。小墩子缩着脖子。",
+      "up": [
+       "小墩子漂得最稳，肚皮朝天，说这不费劲。",
+       "小墩子不缩脖子了，下水还专挑人多的时候。",
+       "小墩子一口气游了四个来回，上来吃了四个包子。"
+      ],
+      "win": "小墩子赢了最长的那一项。别人上岸了，小墩子还想再游。",
+      "beat": "前五十米你领着，后五十米小墩子从旁边过去，水都是稳的。",
+      "leave": "小墩子当了救生员，坐在高椅子上，椅子加固过。",
+      "back": "小墩子说，今年夏天拽上来三个。说完去买包子了。"
+     },
+     {
+      "name": "桂姨",
+      "meet": "桂姨六十二，说小时候家在河边，不让下，想了一辈子。",
+      "up": [
+       "桂姨头一回把脸埋进水里，抬起来，说里头真亮。",
+       "桂姨换气的时候跟旁边人打招呼，喝了一口。",
+       "桂姨游到河当中，停在那儿，看两边的岸。"
+      ],
+      "win": "桂姨赢了老年组，泳帽上别了朵花，游完花还在。",
+      "beat": "桂姨蹬了一下先走的。赢了，说岁数大，得先走。",
+      "leave": "桂姨回老家了，说要从小时候那个码头下水。",
+      "back": "桂姨寄来一张相片，人在河当中，岸上站着一排老姐妹。"
+     }
+    ]
+   }
+  },
+  "bits": {
+   "sp_rn_slow": {
+    "every": 4,
+    "list": [
+     {
+      "title": "让狗超了",
+      "text": "遛狗的从旁边过去，狗回头看了你两眼。"
+     },
+     {
+      "title": "捡着一只手套",
+      "text": "路边有只手套，你给套在栏杆尖上了。第二天，栏杆上是一双。"
+     },
+     {
+      "title": "修伞的收摊",
+      "text": "跟修伞的点了好些年头，今天他说，明天不来了。你站住了，说了会儿话。"
+     },
+     {
+      "title": "桥修好了",
+      "text": "围了一年的桥通了，你头一个跑过去的，桥那头没什么，又跑回来了。"
+     },
+     {
+      "title": "有人跟着",
+      "text": "后头有脚步声，不远不近。你慢，那个也慢。到路口，那人说，谢了啊。"
+     },
+     {
+      "title": "下雪那天",
+      "text": "一条道上没有脚印，回来的时候有了，两排，都是你的。"
+     },
+     {
+      "title": "问路的",
+      "text": "有人问路，你说我带你去，跑着带的。那人拎着箱子在后头喊慢点。"
+     },
+     {
+      "title": "换了路灯",
+      "text": "路灯换成白的了，影子比原来短一截，也跑在你前头。"
+     },
+     {
+      "title": "认错人了",
+      "text": "前头那个后背像一个老熟人，追了两条街，追上了，不是。一块儿跑了一段。"
+     },
+     {
+      "title": "柿子",
+      "text": "谁家院墙伸出来一枝柿子，你跳了一下，没够着。回来的时候墙头上搁着俩。"
+     },
+     {
+      "title": "老鞋",
+      "text": "旧鞋搁在门口忘了扔，第二天让人刷干净了，晾在窗台上。"
+     },
+     {
+      "title": "赶上放学",
+      "text": "放学的堵了半条街，你在人堆里走了一段，有个孩子说，这人怎么不跑了。"
+     }
+    ]
+   },
+   "sp_sw_winter": {
+    "every": 5,
+    "list": [
+     {
+      "title": "冰窟窿搬家",
+      "text": "昨天凿的那个冻上了，往东挪了三步，又凿一个。"
+     },
+     {
+      "title": "围观的",
+      "text": "岸上围了一圈穿棉袄的，你一下水，他们先哆嗦。"
+     },
+     {
+      "title": "睫毛上的冰",
+      "text": "上来的时候睫毛粘住了，有人拿热毛巾给你捂开的。"
+     },
+     {
+      "title": "水温四度",
+      "text": "牌子上拿粉笔写着四度。你摸了摸，说写高了。"
+     },
+     {
+      "title": "鸭子",
+      "text": "冰窟窿里先下来两只鸭子，看了看你，没让地方。"
+     },
+     {
+      "title": "报纸来了",
+      "text": "报社的来拍相片，让你再下一回。下了三回，登出来是别人。"
+     },
+     {
+      "title": "开河",
+      "text": "夜里河响了一声，早上冰裂成了一块一块，今年的到头了。"
+     },
+     {
+      "title": "棉裤冻住了",
+      "text": "搭在栏杆上的棉裤冻硬了，自己能站着。你俩对着站了一会儿。"
+     }
+    ]
+   }
+  },
   "matches": {
    "sp_pp_yard": {
     "every": 2,
@@ -193270,6 +193692,19 @@ var CONTENT: Content = {
      "pp_oldpair"
     ],
     "pair": true,
+    "dist": 0,
+    "cup": null
+   },
+   "sp_pp_chop": {
+    "every": 3,
+    "foes": [
+     "pp_kui",
+     "pp_qiao",
+     "pp_leng",
+     "pp_zhuang",
+     "pp_kang"
+    ],
+    "pair": false,
     "dist": 0,
     "cup": null
    },
@@ -193396,6 +193831,18 @@ var CONTENT: Content = {
     "dist": 0,
     "cup": null
    },
+   "sp_bk_old": {
+    "every": 3,
+    "foes": [
+     "bk_grill",
+     "bk_repair",
+     "bk_students",
+     "bk_little"
+    ],
+    "pair": false,
+    "dist": 0,
+    "cup": null
+   },
    "sp_fb_wild": {
     "every": 2,
     "foes": [
@@ -193463,6 +193910,17 @@ var CONTENT: Content = {
      "fb_lane"
     ],
     "pair": true,
+    "dist": 0,
+    "cup": null
+   },
+   "sp_fb_walk": {
+    "every": 3,
+    "foes": [
+     "fb_uncles",
+     "fb_slip",
+     "fb_students"
+    ],
+    "pair": false,
     "dist": 0,
     "cup": null
    },
@@ -194666,7 +195124,11 @@ var CONTENT: Content = {
      "胶皮有点滑了，哈口气。",
      "换只手擦汗。",
      "这个球得抢着打。",
-     "打到有人喊吃饭。"
+     "打到有人喊吃饭。",
+     "这球有味道。",
+     "台子上有片树叶，吹了。",
+     "胳膊自己知道往哪儿去。",
+     "借我擦把汗，接着来。"
     ],
     "old": [
      "眼神不行了，手还认得。",
@@ -194701,7 +195163,11 @@ var CONTENT: Content = {
      "汗滴到眼睛里了。",
      "呼吸和脚步对上了。",
      "树一棵一棵往后去。",
-     "到桥头再说。"
+     "到桥头再说。",
+     "鞋底拍地，一下一下的。",
+     "前头那棵树，过了再说。",
+     "太阳刚好晒着后背。",
+     "嘴里有股铁味，正好。"
     ],
     "old": [
      "慢就慢，没人催。",
@@ -194736,7 +195202,11 @@ var CONTENT: Content = {
      "看肩膀，别看球。",
      "胶皮味，好闻。",
      "换防。我来这个。",
-     "再投最后一个。最后一个。"
+     "再投最后一个。最后一个。",
+     "网子响了，不用看。",
+     "这块地哪儿高哪儿低我都知道。",
+     "给我，我在这儿。",
+     "球气儿足了，弹得脆。"
     ],
     "old": [
      "不跳了，篮筐又没变高。",
@@ -194771,7 +195241,11 @@ var CONTENT: Content = {
      "球在脚底下，不慌。",
      "袜子掉脚脖子上了。",
      "听脚步声，后头有人。",
-     "天黑前再踢一个。"
+     "天黑前再踢一个。",
+     "脚背正好吃住球。",
+     "看见空当了。",
+     "草皮刚浇过，滑。",
+     "传早了半步，再来。"
     ],
     "old": [
      "我站的地方对，不用跑。",
@@ -194806,7 +195280,11 @@ var CONTENT: Content = {
      "换气的时候看见天了。",
      "手先进水，不带响。",
      "水底有光一晃一晃。",
-     "再来一趟。"
+     "再来一趟。",
+     "一口气，再多两下。",
+     "水凉得正好。",
+     "岸上的声音都远了。",
+     "转身蹬那一下最痛快。"
     ],
     "old": [
      "水里没岁数。",

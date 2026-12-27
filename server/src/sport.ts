@@ -24,7 +24,14 @@ interface SportTalk { raw: string[]; good: string[]; old: string[]; rival: strin
 interface SportAfter { tight: string[]; rout: string[]; beaten: string[]; win: string[]; lose: string[]; again: string[] }
 /** 不是比赛的练法：每几轮记一回数，破了自己的纪录才说 */
 interface SportDrill { every: number; name: string; unit: string; at: [number, number]; less: boolean; lines: string[] }
+/** 一个徒弟：从头一天到走了，后来又回来 */
+interface SportPupil { name: string; meet: string; up: string[]; win: string; beat: string; leave: string; back: string }
+interface SportClass { way: string; every: number; hold: string[]; list: SportPupil[] }
+/** 没有比赛的练法，隔几轮碰上一件零碎的事 */
+interface SportBits { every: number; list: { title: string; text: string }[] }
 interface SportContent {
+  pupils: { [sport: string]: SportClass };
+  bits: { [way: string]: SportBits };
   drills: { [way: string]: SportDrill };
   matches: { [way: string]: SportMatch };
   foes: SportFoe[];
@@ -55,6 +62,8 @@ interface PersonSport {
   hurt?: { at: SportPart; left: number; turn: number };
   /** 同一处伤过几回。两回以上就是老伤，不会再全好 */
   scars: { [part: string]: number };
+  /** 手上这个徒弟：第几个、教到第几段、跟你比过几回。i 到头了就是都教出来了 */
+  kids?: { [sport: string]: { i: number; k: number; t: number } };
 }
 interface Person { sport?: PersonSport }
 
@@ -76,7 +85,10 @@ var SPORT_VERSUS = 6;
 var SPORT_OFTEN = 14;
 /** 近来说过的话记几句 */
 var SPORT_TOLD = 14;
-var SPORT_SAID = 5;
+var SPORT_SAID = 9;
+/** 徒弟教到能赢头一场的时候几级，往后跟你比一回长多少 */
+var SPORT_PUPIL_LV = 7.5;
+var SPORT_PUPIL_UP = 0.8;
 /** 隔了几年算「又碰上了」 */
 var SPORT_LONG = 8;
 var SPORT_PARTS: SportPart[] = ["wrist", "shoulder", "knee", "ankle"];
@@ -310,6 +322,45 @@ function sportDrill(s: LifeState, c: Content, p: Person, sport: string, way: str
   return { title: d.name + " " + v + " " + d.unit, text: sportSay(s, d.lines, sp.told) + "上回是 " + old + "。", won: true, keep: false };
 }
 
+/**
+ * 带徒弟：头一天、慢慢会了、自己赢了一场、跟你比（照两边的本事掷，没赢着就再练几轮再来）、走了。一个走了下一个来，
+ * 三个都教出来以后，隔些日子有人回来看看。
+ */
+function sportPupil(s: LifeState, c: Content, p: Person, sport: string, way: string, age: number, mine: number): PursuitMade | null {
+  var k = c.sport!.pupils[sport], sp = sportOf(p);
+  if (!k || k.way !== way) return null;
+  var all = sp.kids || (sp.kids = {}), at = all[sport] || (all[sport] = { i: 0, k: 0, t: 0 }), n = sp.n[way];
+  if (at.i >= k.list.length) {
+    if (n % (k.every * 3)) return null;
+    var who = k.list[Math.floor(n / (k.every * 3)) % k.list.length];
+    return { title: who.name + "回来了", text: who.back, won: true, keep: false };
+  }
+  if (n % k.every) return null;
+  var kid = k.list[at.i], step = at.k++;
+  if (step === 0) return { title: "来了个" + kid.name, text: kid.meet, keep: false };
+  if (step <= 2) return { title: kid.name, text: kid.up[step - 1], keep: false };
+  if (step === 3) return { title: kid.name + "赢了头一场", text: kid.win, won: true, keep: false };
+  if (step === 4) return { title: kid.name, text: kid.up[2], keep: false };
+  if (step === 5) {
+    var lv = Math.min(10, SPORT_PUPIL_LV + at.t * SPORT_PUPIL_UP), far = sport === "run" ? 5 : sport === "swim" ? 0.05 : 0;
+    var r = sportPlay(s, sport, { every: 0, foes: [], pair: false, dist: far, cup: null }, mine, { steady: false } as SportFoe, lv * SPORT_LEVEL);
+    if (!r.won) return { title: r.score + " 输给" + kid.name, text: kid.beat, won: false, keep: false };
+    at.k--; at.t++;
+    return { title: r.score + " 赢" + kid.name, text: kid.name + sportSay(s, k.hold, sp.told), won: true, keep: false };
+  }
+  at.i++; at.k = 0; at.t = 0;
+  lifeAddFlags(p, ["sp_taught"]);
+  return { title: "教出来的" + kid.name, text: kid.leave, won: true, feat: true };
+}
+
+/** 零碎：照写的先后一件一件来，碰完一轮再从头 */
+function sportBit(c: Content, p: Person, way: string): PursuitMade | null {
+  var b = c.sport!.bits[way], n = sportOf(p).n[way];
+  if (!b || n % b.every) return null;
+  var x = b.list[(n / b.every - 1) % b.list.length];
+  return { title: x.title, text: x.text, keep: false };
+}
+
 /** 这一轮伤着了没有：比赛和下狠劲的才算，岁数、累、老伤都往上加 */
 function sportRisk(s: LifeState, c: Content, p: Person, sport: string, way: PursuitWay, age: number): SportPart | null {
   var risk = c.sport!.risk[sport], sp = sportOf(p);
@@ -330,20 +381,27 @@ function sportWell(c: Content, p: Person): string | null {
 }
 
 function sportTalkOf(s: LifeState, c: Content, p: Person, role: Role, x: PursuitCtx): string | null {
-  var t = c.sport!.talk[x.id], sp = sportOf(p), r = freeRand(s), pick = function (list: string[]) { return list.length ? list[Math.floor(freeRand(s) * list.length)] : null; };
+  var t = c.sport!.talk[x.id], sp = sportOf(p), r = freeRand(s);
+  // 头上刚冒过的几句先让开，都冒过了才轮回来
+  var pick = function (list: string[]) {
+    var fresh = list.filter(function (l) { return sp.said.indexOf(l) < 0; });
+    return fresh.length ? fresh[Math.floor(freeRand(s) * fresh.length)] : null;
+  };
   if (!t) return null;
   var v = s.versus && s.versus[x.id];
   if (x.duo && v && v.qing + v.mei >= 3 && r < 0.12) {
     var line = pick(t.vs);
     return line ? line.replace("{me}", String(v[role])).replace("{ta}", String(v[lifeOther(role)])) : null;
   }
-  if (r < 0.24 && sp.last) {
+  if (r < 0.15 && sp.last) {
     var b = sp.foes[sp.last], f = sportFoe(c, sp.last);
     if (b && f && !f.steady && b.l > b.w) { var l2 = pick(t.rival); return l2 ? l2.replace("{foe}", f.name) : null; }
   }
   if (x.age >= 60 && r < 0.4) return pick(t.old);
   if ((x.lv === 3 || x.lv === 6 || x.lv === 9) && r < 0.32) return pick(t.near);
-  return r < 0.62 ? pick(x.lv >= 4 ? t.good : t.raw) : null;
+  // 这种练法自己的话：头十轮手生，往后手熟（九级十级才开的练法等不到再升两级，照轮数算）。都说过了就说这样运动的
+  var says = x.duo && x.way.says.mate && freeRand(s) < 0.4 ? x.way.says.mate : sp.n[x.way.id] <= 10 && x.lv < x.way.lv + 2 ? x.way.says.raw : x.way.says.good;
+  return (r > 0.55 && pick(says)) || pick(x.lv >= 4 ? t.good : t.raw) || pick(says);
 }
 
 /** 每过一轮来问一次（pursuit_sport.ts 的 round） */
@@ -372,9 +430,10 @@ function sportRound(x: PursuitCtx): ReturnType<NonNullable<PursuitHooks["round"]
   }
   if (!made && x.duo && !(m && (m.pair || m.cup))) made = sportVersus(s, c, x.role, sport, x.age);
   if (!made && !m) made = sportDrill(s, c, p, sport, way.id, x.lv, x.age);
+  if (!made) made = sportPupil(s, c, p, sport, way.id, x.age, mine) || sportBit(c, p, way.id);
   if (made) return { made: made };
   var say = sportTalkOf(s, c, p, x.role, x);
-  if (!say || sp.said.indexOf(say) >= 0) return null;
+  if (!say) return null;
   sp.said = sp.said.concat([say]).slice(-SPORT_SAID);
   return { say: say };
 }
@@ -406,6 +465,7 @@ function sportRepair(s: LifeState, c: Content, notes: string[]): void {
     for (var id in sp.foes) { if (sportFoe(c, id)) foes[id] = sp.foes[id]; else gone++; }
     if (gone) { sp.foes = foes; notes.push("persons." + ROLES[i] + " 的老对手有 " + gone + " 个已不存在，划掉"); }
     if (sp.last && !foes[sp.last]) delete sp.last;
+    for (var ks in sp.kids || {}) if (!(c.sport && c.sport.pupils[ks])) delete sp.kids![ks]; // 教到第几个超了内容，就当都教出来了（sportPupil 自己认）
     if (sp.hurt && !(c.sport && c.sport.hurts[sp.hurt.at])) { lifeDropFlags(p, ["inj_" + sp.hurt.at]); delete sp.hurt; }
   }
 }

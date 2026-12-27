@@ -1317,6 +1317,7 @@ func _on_snapshot(data: Dictionary) -> void:
 	keeps.on_life(life)
 	natures.on_life(life)
 	tells.on_life(life)
+	hobby.on_life(life)
 	_partner_online = bool(data.online[_other()])
 	solo_line = data.get("solo") == true
 	legacy.on_protocols(data.get("protocols"))

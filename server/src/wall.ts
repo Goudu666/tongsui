@@ -5,7 +5,7 @@
 
 type WallHow = "wait" | "grind" | "ask" | "leave";
 interface WallText { stuck: string; wait: string; grind: string; ask: string; leave: string }
-interface PursuitContent { walls: { at: number[]; rounds: number; fee: number; lines: { [line: string]: WallText } } }
+interface PursuitContent { walls: { at: number[]; rounds: number; fee: number; lines: { [line: string]: WallText }; pursuits?: { [id: string]: Partial<WallText> } } }
 
 interface PursuitEntry {
   /** 正卡在几级跟前；n 磨了几成（到 walls.rounds 就过）；back 搁着的，自由日子里第几天能回来接；turn 是搁下那天 */
@@ -17,6 +17,12 @@ interface PursuitTurn { over?: { lv: number; text: string } }
 /** 卡住以前走到几成 */
 var WALL_AT = 0.9;
 var WALL_REST = 2;
+
+/** 坎上的话：这样爱好自己有写就用自己的，没写用这条线的 */
+function wallText(c: Content, def: PursuitDef, k: keyof WallText): string {
+  var W = c.pursuits!.walls, own = W.pursuits && W.pursuits[def.id];
+  return (own && own[k]) || W.lines[def.line][k];
+}
 
 /** 做完一轮要加 xp：碰上坎就换成慢慢挪的那一点。改 e 上的 wall、over，返回真加多少 */
 function wallGain(s: LifeState, c: Content, def: PursuitDef, e: PursuitEntry, cap: number, xp: number, out: PursuitTurn): number {
@@ -35,7 +41,7 @@ function wallGain(s: LifeState, c: Content, def: PursuitDef, e: PursuitEntry, ca
   }
   delete e.wall;
   e.over = lv;
-  out.over = { lv: lv, text: W.lines[def.line][how === "leave" && !rested ? "wait" : how] };
+  out.over = { lv: lv, text: wallText(c, def, how === "leave" && !rested ? "wait" : how) };
   return Math.max(xp, Math.ceil(hi - e.xp));
 }
 
@@ -69,7 +75,7 @@ function wallChoose(s: LifeState, c: Content, role: Role, how: string): string |
 function wallView(s: LifeState, c: Content, role: Role, id: string, e: PursuitEntry | null): any {
   if (!e || !e.wall) return null;
   var w = e.wall, W = c.pursuits!.walls, left = W.rounds - w.n, ask = wallAsk(s, c, role, id, w.lv);
-  var out: any = { lv: w.lv, left: w.how === "ask" ? 1 : w.how === "grind" ? Math.ceil(left / 2) : left, text: W.lines[pursuitFind(c, id)!.line].stuck };
+  var out: any = { lv: w.lv, left: w.how === "ask" ? 1 : w.how === "grind" ? Math.ceil(left / 2) : left, text: wallText(c, pursuitFind(c, id)!, "stuck") };
   if (w.how) out.how = w.how;
   else { out.fee = ask.fee; if (ask.ta) out.ta = true; }
   return out;

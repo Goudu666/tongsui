@@ -1266,13 +1266,14 @@ for (const f of ENGINE_FLAGS) if (!produced.has(f)) errors.push(`talents: 没有
 for (const f of FAMILY_ENGINE_FLAGS) if (!produced.has(f)) errors.push(`成家：没有任何选项会打上标记 "${f}"（拿到它服务器就生一个孩子，见 server/src/family.ts）`);
 // ---------- 爱好（pursuits/*.yaml，规则在 server/src/pursuit.ts、free.ts，说明见 docs/PURSUITS.md） ----------
 // 一条线一个文件，只写内容。点位、行动要等地图读完才查得了，先记在 pursuitSpots 里
-const PURSUIT_LINES = ["study", "read", "music", "paint", "sport"];
+const PURSUIT_PARTS = ["aims", "pair", "work", "home", "folk"];
 const PURSUIT_KEYS = ["id", "name", "ages", "requires", "counts", "ranks", "ways", "lines", "gives"];
 const PURSUIT_WAY_KEYS = ["id", "name", "lv", "spots", "anywhere", "like", "requires", "lock", "who", "near", "stats", "needs", "money", "xp", "says", "makes"];
 const PURSUIT_MAKE_KEYS = ["id", "title", "text", "steps", "rounds", "lv", "requires", "with", "money", "feat", "again", "flags", "tag", "keep"];
 const PURSUIT_REQ_KEYS = ["minAge", "maxAge", "flags", "notFlags"];
 const PURSUIT_ANCHORS = { "@desk": /(^|_)desk(_|$)/, "@corner": /(^|_)corner(_|$)/ }; // 各家的书桌、各家放大件的那个角
 const pursuitRaw = load("pursuits/common.yaml") ?? {};
+const PURSUIT_LINES = (pursuitRaw.lines ?? []).map((l) => l.id); // 按钮页照这个先后摆，一条线一个同名的文件
 const pursuits = { ...pursuitRaw, asks: load("pursuits/asks.yaml") ?? [], list: [] };
 const pursuitSpots = []; // [在哪儿写的, 做法, 点位选择]
 const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项: -几分 } }]，关口读完再编
@@ -1280,7 +1281,18 @@ const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项:
   const P = pursuitRaw, at = "pursuits/common.yaml", num = (x, lo, hi) => typeof x === "number" && x >= lo && x <= hi;
   const word = (w, t, max) => { if (typeof t !== "string" || !t.trim() || [...t].length > max) errors.push(`${w}: 1 ~ ${max} 个字（${t}）`); else if (/[她]|(?<!吉)他/.test(t)) errors.push(`${w}: 不写他 / 她`); };
   const ages = (w, a) => { if (!(Array.isArray(a) && a.length === 2 && a[0] >= 3 && a[1] > a[0])) errors.push(`${w}: [几岁起, 到几岁]`); };
-  checkKeys(at, P, ["xp", "ring", "round", "caps", "auto", "autoTop", "grow", "growLv", "close", "levelStat", "duo", "teach", "spark", "pay", "works", "visits", "walls"]);
+  checkKeys(at, P, ["lines", "xp", "ring", "round", "caps", "auto", "autoTop", "grow", "growLv", "close", "levelStat", "duo", "teach", "spark", "pay", "works", "visits", "walls"]);
+  for (const [i, l] of (P.lines ?? []).entries()) {
+    checkKeys(`${at}.lines[${i}]`, l, ["id", "name", "mark", "corner", "up", "pay", "page"]);
+    if (!/^[a-z]+$/.test(l.id ?? "") || PURSUIT_LINES.indexOf(l.id) !== i) errors.push(`${at}.lines[${i}].id: 小写字母，不许重`);
+    word(`${at}.lines[${i}].name`, l.name, 4);
+    word(`${at}.lines[${i}].mark`, l.mark, 1);
+    if (l.corner !== undefined) word(`${at}.lines[${i}].corner`, l.corner, 10);
+    if (l.page !== undefined && !PURSUIT_PARTS.includes(l.page)) errors.push(`${at}.lines[${i}].page: ${PURSUIT_PARTS.join(" / ")}（server/src/part_<名>.ts）`);
+    if (l.up !== undefined) word(`${at}.lines[${i}].up`, l.up, 4);
+    if (l.pay !== undefined && !(Array.isArray(l.pay) && l.pay.length === 11 && l.pay.every((x) => num(x, 0, 200)))) errors.push(`${at}.lines[${i}].pay: 0 到 10 级一级一个，十一个数`);
+  }
+  if (PURSUIT_LINES.length > 8) errors.push(`${at}.lines: 按钮页一排最多摆八条线`);
   if (!(Array.isArray(P.xp) && P.xp.length === 10 && P.xp.every((x, i) => x > (P.xp[i - 1] ?? 0)))) errors.push(`${at}.xp: 十个数，一个比一个大`);
   if (!(Array.isArray(P.caps) && P.caps.every((x) => Array.isArray(x) && x.length === 2 && num(x[1], 1, 10)))) errors.push(`${at}.caps: [几岁以前, 封在几级] 的列表`);
   if (!(Array.isArray(P.pay) && P.pay.length === 11)) errors.push(`${at}.pay: 0 到 10 级一级一个，十一个数`);
@@ -1289,13 +1301,13 @@ const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项:
   if (!(num(P.spark?.chance, 0, 1) && num(P.spark?.rounds, 1, 20) && num(P.spark?.x, 1, 3))) errors.push(`${at}.spark: { chance, rounds, x }`);
   for (const [i, v] of (P.visits ?? []).entries()) {
     const w = `${at}.visits[${i}]`;
-    checkKeys(w, v, ["line", "ages", "text", "mood", "spark"]);
+    checkKeys(w, v, ["line", "p", "ages", "text", "mood", "spark"]);
     word(`${w}.text`, v.text, 24);
     if (v.line !== undefined && !PURSUIT_LINES.includes(v.line)) errors.push(`${w}.line: ${PURSUIT_LINES.join(" / ")}`);
     if (v.ages) ages(`${w}.ages`, v.ages);
   }
   if (!(P.visits?.length >= 5)) errors.push(`${at}.visits: 至少五样`);
-  checkKeys(`${at}.walls`, P.walls, ["at", "rounds", "fee", "lines"]);
+  checkKeys(`${at}.walls`, P.walls, ["at", "rounds", "fee", "lines", "pursuits"]);
   if (!(Array.isArray(P.walls?.at) && P.walls.at.every((x) => num(x, 2, 10)) && num(P.walls.rounds, 2, 30) && num(P.walls.fee, 0, 20))) errors.push(`${at}.walls: { at: [级], rounds: 2 ~ 30, fee: 0 ~ 20, lines }`);
   for (const line of PURSUIT_LINES) {
     checkKeys(`${at}.walls.lines.${line}`, P.walls?.lines?.[line] ?? {}, ["stuck", "wait", "grind", "ask", "leave"]);
@@ -1304,7 +1316,7 @@ const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项:
   const askIds = new Set();
   for (const a of pursuits.asks) {
     const w = `pursuits/asks.yaml#${a.id}`;
-    checkKeys(w, a, ["id", "line", "ages", "lv", "duo", "text", "options"]);
+    checkKeys(w, a, ["id", "line", "p", "ages", "lv", "duo", "text", "options"]);
     if (!/^ak_[a-z_]+$/.test(a.id ?? "") || askIds.has(a.id)) errors.push(`${w}: id 要写 ak_ 开头，不许重`);
     askIds.add(a.id);
     if (a.line !== undefined && !PURSUIT_LINES.includes(a.line)) errors.push(`${w}.line: ${PURSUIT_LINES.join(" / ")}`);
@@ -1321,7 +1333,6 @@ const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项:
       if (o.close && !a.duo) errors.push(`${w}.options[${i}]: 写 close 的得写 duo: true`);
     }
   }
-  for (const line of PURSUIT_LINES) if (pursuits.asks.filter((a) => a.line === line).length < 3) errors.push(`pursuits/asks.yaml: ${line} 至少三件`);
   const byId = new Map(), pairs = [], nears = [], wayIds = new Set();
   for (const line of PURSUIT_LINES) {
     const from = `pursuits/${line}.yaml`;
@@ -1341,7 +1352,7 @@ const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项:
       const ways = (k.ways ?? []).map((y) => {
         const v = `${w}.ways#${y.id}`;
         checkKeys(v, y, PURSUIT_WAY_KEYS);
-        if (!/^[a-z][a-z0-9_]*$/.test(y.id ?? "") || wayIds.has(y.id)) errors.push(`${v}: id 用小写字母、数字、下划线，五条线放一起也不能重`);
+        if (!/^[a-z][a-z0-9_]*$/.test(y.id ?? "") || wayIds.has(y.id)) errors.push(`${v}: id 用小写字母、数字、下划线，各条线放一起也不能重`);
         wayIds.add(y.id);
         word(`${v}.name`, y.name, 7);
         if (!(Number.isInteger(y.lv) && y.lv >= 0 && y.lv <= 10)) errors.push(`${v}.lv: 几级做得了（0 ~ 10）`);
@@ -1401,6 +1412,14 @@ const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项:
     }
     if (line === "sport") for (const f of ["sp_hurt", "sp_scar", "sp_rival", "sp_beat", "sp_cup", "sp_cup_city", "sp_mara", "sp_vs", "sp_ten", "sp_taught", "inj_wrist", "inj_shoulder", "inj_knee", "inj_ankle"]) produced.add(f); // server/src/sport.ts 打的
     for (const lv of [2, 5, 8]) produced.add(`pl_${line}_${lv}`);
+  }
+  const lineOf = (x) => x.line ?? pursuits.list.find((k) => k.id === x.p)?.line;
+  for (const line of PURSUIT_LINES) if (pursuits.list.some((k) => k.line === line) && pursuits.asks.filter((a) => lineOf(a) === line).length < 3) errors.push(`pursuits/asks.yaml: ${line} 至少三件`);
+  for (const [w, p] of [...(P.visits ?? []).map((v, i) => [`${at}.visits[${i}]`, v.p]), ...pursuits.asks.map((a) => [`pursuits/asks.yaml#${a.id}`, a.p])]) if (p !== undefined && !byId.has(p)) errors.push(`${w}.p: 没有爱好 "${p}"`);
+  for (const [id, t] of Object.entries(P.walls?.pursuits ?? {})) {
+    if (!byId.has(id)) errors.push(`${at}.walls.pursuits: 没有爱好 "${id}"`);
+    checkKeys(`${at}.walls.pursuits.${id}`, t, ["stuck", "wait", "grind", "ask", "leave"]);
+    for (const [k, v] of Object.entries(t)) word(`${at}.walls.pursuits.${id}.${k}`, v, 22);
   }
   for (const [z, id] of pairs) if (!byId.has(id) && !wayIds.has(id)) errors.push(`${z}.with: 没有做法或者爱好 "${id}"`);
   for (const [z, id] of nears) if (id !== "hear" && !byId.has(id)) errors.push(`${z}: 写 hear（TA 坐在旁边听），或者 TA 那会儿该做的那样爱好的 id（"${id}" 没有）`);

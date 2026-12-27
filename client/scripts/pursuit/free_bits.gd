@@ -75,14 +75,14 @@ class Making extends Control:
 	const H := 44.0
 	var color := P.QING
 	var title := ""
-	var pct := 0
+	var pct := 0         ## -1 是不画条
 	var step := ""       ## 刚走到的那一步：「写了四句，划了三句」
 
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	func want_w(room: float) -> float:
-		var w := Ink.width(P.display(), title, P.FS_CAPTION) + 250.0
+		var w := Ink.width(P.display(), title, P.FS_CAPTION) + (250.0 if pct >= 0 else 30.0)
 		if step != "":
 			w += Ink.width(P.font(), step, P.FS_CAPTION) + 18.0
 		return minf(w, room)
@@ -91,9 +91,10 @@ class Making extends Control:
 		Paper.sheet(get_canvas_item(), Rect2(Vector2.ZERO, size), P.PAPER_HI, P.INK, P.SHADE, Vector2(3, 4), 2.6)
 		var x := 14.0
 		x += Kit.text(self, Vector2(x, 31.0), title, P.FS_CAPTION, P.INK, false, -1.0, P.display()) + 14.0
-		Ink.draw_bar(self, Rect2(x, 16.0, 120.0, 13.0), pct / 100.0, color)
-		x += 132.0
-		x += Kit.text(self, Vector2(x, 31.0), "%d%%" % pct, P.FS_CAPTION, P.INK_MID, false, -1.0, P.num()) + 18.0
+		if pct >= 0:
+			Ink.draw_bar(self, Rect2(x, 16.0, 120.0, 13.0), pct / 100.0, color)
+			x += 132.0
+			x += Kit.text(self, Vector2(x, 31.0), "%d%%" % pct, P.FS_CAPTION, P.INK_MID, false, -1.0, P.num()) + 18.0
 		if step != "" and size.x - x > 60.0:
 			Kit.text(self, Vector2(x, 31.0), step, P.FS_CAPTION, P.INK, false, size.x - x - 12.0)
 

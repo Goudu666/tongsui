@@ -60,6 +60,9 @@
 | `microscope` | [vintage_microscope](https://polyhaven.com/a/vintage_microscope) |
 | `bust` | [marble_bust_01](https://polyhaven.com/a/marble_bust_01) |
 | `board_stand` | [standing_chalkboard_01](https://polyhaven.com/a/standing_chalkboard_01) |
+| `lantern_wood` | [wooden_lantern_01](https://polyhaven.com/a/wooden_lantern_01) |
+| `basket_flat` | [wicker_basket_02](https://polyhaven.com/a/wicker_basket_02) |
+| `bucket_wood` | [wooden_bucket_01](https://polyhaven.com/a/wooden_bucket_01) |
 
 ### 做饭、养花的家什 → `client/art3d/props/ware.res`（`tools/art/build_ware.py`、`tools/art/pack_ware.gd`）
 

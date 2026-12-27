@@ -360,6 +360,27 @@ lives:
     title: 又写又画
     text: "{name} 写的书，插图是自己画的；画的画，背面总有一行字。有人问到底算干什么的，{name} 想了想，说，算住三楼的。"
     requires: { flags: [pm_read_floors, pm_paint_show] }
+  # 隔了几十年又接上的那几笔（events/read.yaml、paint.yaml 里埋的）
+  - id: l_rp_swap
+    title: 半包话梅
+    text: "{name} 画了一辈子，换得最值的一张，换了半包话梅，外加一个螺丝帽。过了几十年，那头又给补了半包。"
+    requires: { flags: [rx_pb_paid, pu_paint_6] }
+  - id: l_rp_price
+    title: 十车汽水
+    text: "{name} 有一张画，正反两面都裱着。背面标着价，十车汽水，十岁标的。问过价的人不少，{name} 一直没卖。"
+    requires: { flags: [rx_pb_both, pu_paint_6] }
+  - id: l_rp_redo
+    title: 再画一遍
+    text: "{name} 十岁说，长大再画一遍。后来画了好多遍，一遍比一遍好。墙上挂的，还是头一遍。"
+    requires: { flags: [rx_pb_redo, pu_paint_6] }
+  - id: l_rp_note
+    title: 回信
+    text: "十岁那年 {name} 写了半张纸夹在书里，问以后的自己。六十多岁，{name} 给回了。书还搁在原来那一层。"
+    requires: { flags: [rx_rb_answer, pu_read_6] }
+  - id: l_rp_gave
+    title: 送出去的书
+    text: "{name} 上了岁数，书一本一本往外送。架子空了一半，又有人一本一本往回搬。"
+    requires: { flags: [rx_rb_gave, pu_read_6] }
   - id: l_rp_corner
     title: 楼里的读书角
     text: "{name} 在楼门口摆了一架书，谁都能拿，不记账。丢过一些，后来架上反倒多出来好些 {name} 没买过的。"
@@ -376,6 +397,15 @@ lives:
     title: 桥没这么歪
     text: "{name} 画了一辈子画，借屋子挂过一回。留言本上有人写，桥没这么歪。{name} 后来画桥，还是那么歪。"
     requires: { flags: [pm_paint_show] }
+  # 一直看、一直画，没写过书、没办过展的
+  - id: l_rp_reader
+    title: 哪一本里的
+    text: "{name} 没写过书，也不大提看过什么。只是话说到一半，会停下来想一想，这是哪一本里的。"
+    requires: { flags: [pu_read_7], notFlags: [pm_read_floors, pm_read_corner] }
+  - id: l_rp_sketch
+    title: 兜里的本子
+    text: "{name} 兜里总揣着个本子，角都磨圆了。画的是谁，不给人看，问起来就说，还没画完。"
+    requires: { flags: [pu_paint_7], notFlags: [pm_paint_show, pm_paint_pupil] }
 
   # 停下来干活干出来的（events/jobs.yaml、server/src/career.ts）
   - id: l_wj_street

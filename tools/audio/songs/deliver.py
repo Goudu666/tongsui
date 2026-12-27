@@ -1,6 +1,6 @@
 """python3 -m songs.deliver young …  → TONGSUI_DELIVER（默认 /tmp/songs/deliver）/<id>/ 的分轨和 song.json，交给 pack_songs.py 压进游戏。
 
-年纪的歌交六条（第二首 teen2 这些白天放，不交 night），按地方放的歌交 drums 和 base 两条，循环的和短的交一条成品。交之前自己先验一遍。"""
+年纪的歌交六条（第二首、第三首 teen2、young3 这些白天放，不交 night），按地方放的歌交 drums 和 base 两条，循环的和短的交一条成品。交之前自己先验一遍。"""
 import importlib
 import json
 import os
@@ -33,7 +33,7 @@ LIBS = {  # live.USED 里的库名 → 出处
 }
 KIT = "Colombo Acoustic Drumkit，Marcos Guglielmetti，GPL（用在曲子里不受 GPL 约束），https://packages.ubuntu.com/noble/hydrogen-drumkits"
 AGES = ("child", "teen", "young", "middle", "old")
-SECOND = tuple(a + "2" for a in AGES)
+SECOND = tuple(a + "2" for a in AGES) + ("young3", "middle3", "old3")      # 一个年纪的第二首、第三首
 LOOPS = ("title", "roll")
 SHORTS = ("rich",)
 

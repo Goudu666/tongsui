@@ -16,7 +16,7 @@ CC0，不要求署名，记在这里方便查。旋律、和声、编曲原创�
 
 ## 新写的歌、练琴声里的真乐器
 
-`songs/*.ogg` 和 `sfx/{play_*,made_song}.ogg` 里的钢琴、电钢、吉他、贝斯、鼓、弦乐、管乐，是用下面这些录音弹出来再混好的。库不在仓库里，每首用了哪几样写在 `songs/songs.json` 的 `credits`。
+`songs/*.ogg` 和 `sfx/{play_*,made_*}.ogg` 里的钢琴、电钢、吉他、贝斯、鼓、弦乐、管乐，是用下面这些录音弹出来再混好的。库不在仓库里，每首用了哪几样写在 `songs/songs.json` 的 `credits`。
 
 | 库 | 许可 |
 | --- | --- |
@@ -24,9 +24,10 @@ CC0，不要求署名，记在这里方便查。旋律、和声、编曲原创�
 | [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums)，Versilian Studios 与 Karoryfer Samples | CC0 |
 | [Swirly Drums](https://github.com/sfzinstruments/karoryfer.swirly-drums)、[Black And Blue Basses](https://github.com/sfzinstruments/karoryfer.black-and-blue-basses)、[Meatbass](https://github.com/sfzinstruments/karoryfer.meatbass)、[Emilyguitar](https://github.com/sfzinstruments/karoryfer.emilyguitar)、[Shinyguitar](https://github.com/sfzinstruments/karoryfer.shinyguitar)、[Weresax](https://github.com/sfzinstruments/karoryfer.weresax)，Karoryfer Samples | CC0 |
 | [Splendid Grand Piano](https://github.com/sfzinstruments/SplendidGrandPiano) | 公有领域 |
+| [Spanish classical guitar](https://github.com/freepats/spanish-classical-guitar)，FreePats | CC0 |
 | [jRhodes3d](https://github.com/sfzinstruments/jlearman.jRhodes3d)，Jeff Learman | 录音 CC BY 4.0，拿来做音乐 CC0 |
 
-歌里和 `sfx/play_{sing,choir}_*.ogg` 的人声：maurolupo 录在 freesound 上的「Aaahh」「Uuuhh」「Girl sings "Laa"」「Man Sings "Looo"」，CC0，拆开以后唱的是我们自己的旋律。
+歌里和 `sfx/{play_sing,play_choir,made_whose}_*.ogg` 的人声：maurolupo 录在 freesound 上的「Aaahh」「Uuuhh」「Girl sings "Laa"」「Man Sings "Looo"」，CC0，拆开以后唱的是我们自己的旋律。
 
 ## 真实的声音：FSD50K 里标 CC0 的录音（freesound）
 

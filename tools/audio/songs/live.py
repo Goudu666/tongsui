@@ -85,6 +85,7 @@ MAP = {  # (bank, prog): [(最低, 最高, 文件, 弯音几个半音, cc)]，�
     (0, 9): [(67, 94, V + "Glockenspiel.sfz", 2, ())],
     (0, 12): [(41, 93, V + "Marimba.sfz", 2, ())],
     (0, 13): [(55, 94, V + "Xylophone.sfz", 2, ())],
+    (0, 24): [(29, 88, "spanish-classical-guitar/SpanishClassicalGuitar-20190618.sfz", 2, ())],
     (0, 26): [(0, 127, K + "shinyguitar/Programs/main.sfz", 2, ((100, 50),))],
     (0, 27): [(0, 127, K + "emilyguitar/emily_clean.sfz", 12, ())],
     (0, 32): [(24, 60, K + "meatbass/Programs/pizz_three.sfz", 2, ())],

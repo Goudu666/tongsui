@@ -168,6 +168,19 @@ def steel(s, seq, key, take=0, twelve=False):
     return norm_(y)
 
 
+def wood(s, seq, key, take=0):
+    """一把真的古典吉他（尼龙弦，录音）；捂住弦闷扫的那几下录音里没有，还用算出来的钢弦。没有录音就退回 steel。"""
+    if not live.ready():
+        return steel(s, seq, key, take)
+    mute = [x for x in seq if len(x) > 5 and x[5]]
+    N = loose([(max(0, s.t(a)), max(.03, s.t(a + d) - s.t(a)), m, v) for a, d, m, v, *r in seq if not (len(r) > 1 and r[1])], (key, take), .003, .08)
+    y = norm_(font(N, s.n, 0, 24))
+    if mute:
+        x = pluck([(s.t(a), .06, m, v) for a, _, m, v, *_ in mute], s.n, (key, take, "x"), .2, 4500, .6, .22, .03, 1.4, .05, (5, 0, 1), .2, seed=27 + take)
+        y = y + x * .5 / (np.percentile(np.abs(x), 99.9) + 1e-9) * np.percentile(np.abs(y), 99.5)
+    return norm_(peak(hp(y, 75), 3000, .8, 2))
+
+
 def acoustics(s, seq, key, wide=.7, seq2=None, twelve=False):
     return pan(steel(s, seq, key, 0).mean(1), -wide) + pan(steel(s, seq2 or seq, key, 1, twelve).mean(1), wide)
 

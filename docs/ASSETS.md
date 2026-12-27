@@ -57,8 +57,11 @@
 | `barrel_stove` | [barrel_stove](https://polyhaven.com/a/barrel_stove) |
 | `tea_table_old` | [chinese_tea_table](https://polyhaven.com/a/chinese_tea_table) |
 | `duck_toy` | [rubber_duck_toy](https://polyhaven.com/a/rubber_duck_toy) |
+| `microscope` | [vintage_microscope](https://polyhaven.com/a/vintage_microscope) |
+| `bust` | [marble_bust_01](https://polyhaven.com/a/marble_bust_01) |
+| `board_stand` | [standing_chalkboard_01](https://polyhaven.com/a/standing_chalkboard_01) |
 
-试过没用的：一匹瓷马、一只酒桶，减面以后碎成一块块的，看不出是什么。一门老炮（`cannon_01`），零件太多，减到五千多面就减不动了，一件顶别的四五件，没要。
+试过没用的：一匹瓷马、一只酒桶，减面以后碎成一块块的，看不出是什么。一门老炮（`cannon_01`），零件太多，减到五千多面就减不动了，一件顶别的四五件，没要。一套化学器皿（`chemistry_set`）收成平涂以后玻璃全黑了，实验室里的瓶瓶罐罐是手搭的。
 
 ### 天空
 

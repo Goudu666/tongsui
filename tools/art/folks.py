@@ -405,6 +405,8 @@ FOLKS = {
     "arcade_kid": (look(M, "young", ("mei", 0.5)), A.act_gaze, False, ["note", "heart"]),
     # 花堤：编花环的、写生的
     "bloom_florist": (look(F, "old", ("mei", 0.35), apron=APRON), A.act_gaze, False, ["talk", "heart"]),
+    "cam_teacher": (look(M, "old", ("qing", 0.45), cardigan=("ink", 0.35), glasses=True), A.act_gaze, False, ["talk", "note"]),
+    "cam_bikes": (look(M, "old", ("ink", 0.35), hat=("cap", ("qing", 0.5))), A.act_gaze, False, ["talk", "dots"]),
     "bloom_painter": (look(M, "middle", ("qing", 0.35), hat=("cap", ("paper",))), A.act_gaze, False, ["dots", "note"]),
     # 雪乡：卖冻梨的、赶爬犁的
     "snow_pear_seller": (look(F, "old", ("mei", 0.6), apron=APRON), A.act_gaze, False, ["talk", "note"]),

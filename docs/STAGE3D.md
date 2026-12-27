@@ -333,6 +333,7 @@ godot --headless --path client -s ../tools/art/pack_props.gd -- --in=$PWD/tools/
 - `float_lamps(多少盏, 左, 右, 近, 远, 大小)` 一河的灯：三个 MultiMesh（灯、倒影、水面上那圈光），在着色器里漂和晃，脚本不动。天没黑不出来。
 - `willow(位置, 大小, 往哪歪)` 垂柳，四季换叶色，冬天剩枝子。
 - 花堤的树、花、落花都是 MultiMesh：`_tree_kit` 出一棵树的四件（枝干、春花、夏秋的叶、冬梅），`_grove` 摆一丛，换季只开关哪一件；一垄垄的花是一株一张方片（`flower_field.gdshader`），颜色和种类在 `SEASONS`。
+- 成排的树、落叶、飘着的叶子都在 `shore3d.gd`：`grove`（MultiMesh 摆一丛）、`litter`（地上落的一层）、`drift`（还在飘的）。大学校园 `campus3d.gd` 的银杏道也用它们；一棵银杏由 `_ginkgo` 出，枝子斜着往上、一层比一层短，树冠的芯子只占六成（`_crown` 的 `core`），从底下看才不是一个个球。落叶先铺一整片黄，再撒一片一片的。
 - 拍底图时（`parked`）对岸、倒影、灯都收起来，水换成一层平色，不然一片一片对不上。
 
 ## 标题页、雨天、剖开的屋子

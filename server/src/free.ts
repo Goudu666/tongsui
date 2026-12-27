@@ -11,7 +11,7 @@ interface FreeDoing {
   id: string; way: string;
   st: "go" | "do" | "eat" | "rest" | "hear";
   /** 不是自己在做，是坐在 TA 旁边听 TA 弹（做法里写了 near 的）。back 是听之前在做什么，听完回去 */
-  hear?: boolean; back?: { id: string; way: string; self?: boolean };
+  hear?: boolean; back?: { id: string; way: string; self?: boolean; mix?: string[] };
   /** 去哪个点位、站哪儿。sp 是 null：就地做 */
   sp: string | null; to: [number, number];
   /** 这一轮（或者这顿饭、这一歇）过了几分钟；这一坐做了几轮 */
@@ -112,6 +112,15 @@ function freeEnd(s: LifeState, c: Content): LogEntry | null {
   var e = freeEntry(s, c, f);
   delete s.free;
   return e;
+}
+
+/** 往前过那一下给本人看的：停了几天，练得最多的三样 [哪样, 几轮, 做成几样, 从几级, 到几级] */
+function freeSum(s: LifeState, role: Role): { days: number; rows: any[][] } | null {
+  var f = s.free, rows: any[][] = [];
+  if (!f) return null;
+  for (var id in f.sum[role]) { var x = f.sum[role][id]; if (x.n > 0) rows.push([id, x.n, x.made, x.lv0, pursuitLv(s.persons![role], id)]); }
+  rows.sort(function (a, b) { return b[1] - a[1]; });
+  return { days: f.day, rows: rows.slice(0, 3) };
 }
 
 /** did：各人那几天做得最像样的一件，[几分像样, 怎么写] */
@@ -234,7 +243,7 @@ function freeBring(s: LifeState, c: Content, by: Role, self: boolean): string | 
   err = freeTravel(s, c, you, to, FREE_ENTER);
   if (err) return err;
   var next: FreeDoing = { id: host.id, way: host.way, st: "go", sp: null, to: to, m: 0, n: 0, spark: 0, k: was ? was.k : 0, hear: true };
-  if (was) { if (was.hear) { if (was.back) next.back = was.back; } else { next.back = { id: was.id, way: was.way }; if (was.self) next.back.self = true; } }
+  if (was) { if (was.hear) { if (was.back) next.back = was.back; } else { next.back = { id: was.id, way: was.way }; if (was.self) next.back.self = true; if (was.mix) next.back.mix = was.mix; } }
   if (self) next.self = true;
   freeSet(f, you, next);
   return null;
@@ -246,7 +255,7 @@ function freeHearing(s: LifeState, c: Content, role: Role, d: FreeDoing): boolea
   if (host && way && way.near === "hear" && host.id === d.id && host.way === d.way) return true;
   var b = d.back;
   freeSet(s.free!, role, null);
-  if (b) freeDo(s, c, role, b.id, b.way, b.self);
+  if (b && !freeDo(s, c, role, b.id, b.way, b.self) && b.mix) s.free!.who[role]!.mix = b.mix;
   return false;
 }
 
@@ -281,7 +290,8 @@ function freePick(s: LifeState, c: Content, role: Role, mate: string | null): st
     }
     if (!way) continue;
     var like = lifeRand({ rng: (s.seed + i * 104729 + (role === "mei" ? 7919 : 0)) >>> 0 });
-    var v = like + Math.min(0.5, pursuitLv(p, d.id) * 0.07) + freeRand(s) * 0.25 + (mate === d.id ? 10 : 0) + partLike(s, c, role, d, way);
+    var now = f && f.who[role], tired = !!now && !!now.self && now.id === d.id && now.n >= temperStay(c, p) ? 0.7 : 0; // 坐久了，换一样
+    var v = like * 0.6 - tired + Math.min(0.5, pursuitLv(p, d.id) * 0.07) + freeRand(s) * 0.25 + (mate === d.id ? 10 : 0) + partLike(s, c, role, d, way);
     if (!best || v > best.v) best = { d: d, w: way, v: v };
   }
   if (!best) return "没有做得了的";
@@ -417,10 +427,12 @@ function freeStep(s: LifeState, c: Content, role: Role, min: number, walk: numbe
     if (got.t.made && got.t.made.won !== false) f.sum[role][d.id].made++;
     out.logs = out.logs.concat(got.logs, partRound({ s: s, c: c, role: role, def: def, way: way, t: got.t, self: !!d.self }));
     if (f.who[role] !== d) return; // 口子把人叫走了
-    if (got.t.stop) { freeStop(s, role, got.t.stop); return; }
-    if (pursuitCant(s, c, role, def, way)) { freeStop(s, role, "这会儿做不了这个了"); return; }
-    // 自己挑的那个：开了新做法就换上
+    if (got.t.stop) { if (!mixSave(s, c, role, got.t.stop)) freeStop(s, role, got.t.stop); return; }
+    if (pursuitCant(s, c, role, def, way)) { if (!mixSave(s, c, role, "这会儿做不了这个了")) freeStop(s, role, "这会儿做不了这个了"); return; }
+    // 自己挑的那个：开了新做法就换上；坐够了、手上这样也做成了，换一样过过
     if (d.self && got.t.open && got.t.open.length) freePick(s, c, role, d.id);
+    else if (d.self && got.t.made && d.n >= temperStay(c, p)) freePick(s, c, role, null);
+    else mixRound(s, c, role, got.t);
   }
   if (f.who[role] !== d) return;
   if (p.needs.hunger < 25 || p.needs.energy < 12 || p.needs.mood < 15) {
@@ -461,6 +473,7 @@ function freeDawn(s: LifeState, c: Content): void {
     if (again) { freeStop(s, r, again); continue; }
     now!.m = d.m; now!.n = d.n; now!.spark = d.spark;
     if (d.last) now!.last = d.last;
+    if (d.mix) now!.mix = d.mix;
   }
   // 睡醒了各回各的地方：昨天在听的、在旁边画的，接着凑过来
   for (i = 0; i < ROLES.length; i++) {
@@ -472,6 +485,9 @@ function freeDawn(s: LifeState, c: Content): void {
 
 /** 安静多少分钟来个小岔子（平常快慢八十到一百二十秒）。升了级、做成了、有进展就重新数：热闹的时候不凑，闷的时候才来 */
 var FREE_QUIET = [240, 120];
+
+/** 近来来过的岔子记几样，这几样先不来 */
+var VISIT_KEEP = 40;
 
 /** 做着做着来的小岔子：不弹卡，飘一句，心情好一点，或者来了灵感 */
 function freeVisit(s: LifeState, c: Content, busy: Role[]): void {
@@ -486,23 +502,23 @@ function freeVisit(s: LifeState, c: Content, busy: Role[]): void {
     var one = theirs[Math.floor(freeRand(s) * theirs.length)];
     if (one.mood) lifeApplySelf(s.persons![who], { mood: one.mood });
     if (one.spark) f.who[who]!.spark = Math.max(f.who[who]!.spark, P.spark.rounds);
-    f.visited = (f.visited || []).concat([one.text]).slice(-8);
+    f.visited = (f.visited || []).concat([one.text]).slice(-VISIT_KEEP);
     f.visit = { n: (f.visit ? f.visit.n : 0) + 1, text: one.text, role: who };
     return;
   }
   var ids = doing.map(function (r) { return f.who[r]!.id; }), lines = ids.map(function (id) { return pursuitFind(c, id)!.line; });
   var past = f.visited || [];
-  var can = P.visits.filter(function (v) { return past.indexOf(v.text) < 0 && (!v.ages || (age >= v.ages[0] && age <= v.ages[1])) && (!v.line || lines.indexOf(v.line) >= 0) && (!v.p || ids.indexOf(v.p) >= 0); });
+  var can = P.visits.filter(function (v) { return past.indexOf(v.text) < 0 && (!v.ages || (age >= v.ages[0] && age <= v.ages[1])) && (!v.line || lines.indexOf(v.line) >= 0) && (!v.p || ids.indexOf(v.p) >= 0) && !(v.home && lines.indexOf("sport") >= 0); });
   var own = can.filter(function (v) { return !!v.line || !!v.p; });
   if (own.length && freeRand(s) < 0.6) can = own; // 一多半认得他在干什么
-  if (!can.length) { f.visited = past.slice(-3); return; }
+  if (!can.length) { f.visited = past.slice(-Math.floor(past.length / 2)); return; }
   var v = can[Math.floor(freeRand(s) * can.length)];
   for (var i = 0; i < doing.length; i++) {
     if ((v.line && lines[i] !== v.line) || (v.p && ids[i] !== v.p)) continue;
     if (v.mood) lifeApplySelf(s.persons![doing[i]], { mood: v.mood });
     if (v.spark) f.who[doing[i]]!.spark = Math.max(f.who[doing[i]]!.spark, P.spark.rounds);
   }
-  f.visited = past.concat([v.text]).slice(-8);
+  f.visited = past.concat([v.text]).slice(-VISIT_KEEP);
   f.visit = { n: (f.visit ? f.visit.n : 0) + 1, text: v.text };
 }
 
@@ -536,6 +552,7 @@ function freeView(s: LifeState, c: Content): any {
     var m = way && pursuitNext(s, r, way, e || { xp: 0, n: 0, lv: 0, from: 0 }, freeMate(s, r));
     who[r] = { id: d.id, way: d.way, st: f.night > 0 ? "sleep" : d.st, m: d.st === "do" ? Math.floor(d.m) : 0, n: d.n, k: d.k, spark: d.spark, last: d.last || null };
     if (d.self) who[r].self = true;
+    if (d.mix) who[r].mix = true;
     if (d.err && !f.night) { who[r].st = d.err.on ? "err" : "go"; who[r].err = d.err.word || ""; }
     var wall = d.hear ? null : wallView(s, c, r, d.id, e);
     if (wall) who[r].wall = wall;

@@ -2758,6 +2758,54 @@
    "peak": -6.0,
    "bytes": 75696
   },
+  "sfx/work_clear_a.ogg": {
+   "seconds": 0.22,
+   "lufs": -21.9,
+   "peak": -4.0,
+   "bytes": 5760
+  },
+  "sfx/work_clear_b.ogg": {
+   "seconds": 0.22,
+   "lufs": -23.5,
+   "peak": -4.0,
+   "bytes": 5782
+  },
+  "sfx/work_clear_c.ogg": {
+   "seconds": 0.22,
+   "lufs": -20.6,
+   "peak": -4.0,
+   "bytes": 5784
+  },
+  "sfx/work_cough.ogg": {
+   "seconds": 0.55,
+   "lufs": -18.8,
+   "peak": -4.0,
+   "bytes": 9340
+  },
+  "sfx/work_dive.ogg": {
+   "seconds": 2.9,
+   "lufs": -16.2,
+   "peak": -4.0,
+   "bytes": 31752
+  },
+  "sfx/work_dunk.ogg": {
+   "seconds": 0.95,
+   "lufs": -18.2,
+   "peak": -4.0,
+   "bytes": 15502
+  },
+  "sfx/work_fling_a.ogg": {
+   "seconds": 0.95,
+   "lufs": -20.7,
+   "peak": -4.0,
+   "bytes": 13589
+  },
+  "sfx/work_fling_b.ogg": {
+   "seconds": 1.15,
+   "lufs": -16.6,
+   "peak": -4.0,
+   "bytes": 15078
+  },
   "sfx/work_kick_a.ogg": {
    "seconds": 0.22,
    "lufs": -20.9,
@@ -2812,6 +2860,60 @@
    "peak": -6.0,
    "bytes": 89162
   },
+  "sfx/work_pull_a.ogg": {
+   "seconds": 0.72,
+   "lufs": -29.2,
+   "peak": -4.0,
+   "bytes": 14165
+  },
+  "sfx/work_pull_b.ogg": {
+   "seconds": 0.6,
+   "lufs": -20.6,
+   "peak": -4.0,
+   "bytes": 12646
+  },
+  "sfx/work_shuttle.ogg": {
+   "seconds": 0.311,
+   "lufs": -22.7,
+   "peak": -4.0,
+   "bytes": 6565
+  },
+  "sfx/work_smash_a.ogg": {
+   "seconds": 0.22,
+   "lufs": -22.3,
+   "peak": -4.0,
+   "bytes": 5774
+  },
+  "sfx/work_smash_b.ogg": {
+   "seconds": 0.22,
+   "lufs": -22.4,
+   "peak": -4.0,
+   "bytes": 5797
+  },
+  "sfx/work_smash_c.ogg": {
+   "seconds": 0.22,
+   "lufs": -21.9,
+   "peak": -4.0,
+   "bytes": 5820
+  },
+  "sfx/work_stroke_a.ogg": {
+   "seconds": 0.52,
+   "lufs": -20.1,
+   "peak": -4.0,
+   "bytes": 11828
+  },
+  "sfx/work_stroke_b.ogg": {
+   "seconds": 0.62,
+   "lufs": -24.3,
+   "peak": -4.0,
+   "bytes": 11538
+  },
+  "sfx/work_stroke_c.ogg": {
+   "seconds": 0.55,
+   "lufs": -15.1,
+   "peak": -4.0,
+   "bytes": 10281
+  },
   "sfx/work_table_a.ogg": {
    "seconds": 0.16,
    "lufs": -20.2,
@@ -2824,11 +2926,41 @@
    "peak": -4.0,
    "bytes": 5392
   },
+  "sfx/work_tap_a.ogg": {
+   "seconds": 0.22,
+   "lufs": -20.2,
+   "peak": -4.0,
+   "bytes": 5655
+  },
+  "sfx/work_tap_b.ogg": {
+   "seconds": 0.22,
+   "lufs": -23.2,
+   "peak": -4.0,
+   "bytes": 5633
+  },
+  "sfx/work_tap_c.ogg": {
+   "seconds": 0.22,
+   "lufs": -22.4,
+   "peak": -4.0,
+   "bytes": 5573
+  },
   "sfx/work_train.ogg": {
    "seconds": 5.149,
    "lufs": -16.3,
    "peak": -4.0,
    "bytes": 49807
+  },
+  "sfx/work_tread.ogg": {
+   "seconds": 4.3,
+   "lufs": -31.0,
+   "peak": -6.0,
+   "bytes": 52304
+  },
+  "sfx/work_whoosh.ogg": {
+   "seconds": 0.34,
+   "lufs": -20.2,
+   "peak": -4.0,
+   "bytes": 7344
   },
   "sfx/xingmu.ogg": {
    "seconds": 0.948,

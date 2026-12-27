@@ -1,4 +1,5 @@
 """village《二八大杠》：蓝草，116 BPM，32 小节 66 秒。班卓琴滚着弹、曼陀林切反拍、小提琴、低音提琴一跳一跳，骑着大车子去赶集。"""
+from . import layers
 from .band import *
 from .theme import *
 
@@ -56,6 +57,7 @@ def build():
     s.put("qing", "q", verb(pan(comp(peak(x, 2500, .8, 1.5), -20, 3, .006, .1), -.14), .9, .15), -17.8)
     s.put("mei", "m", verb(pan(bow(s, m, "fd", 110, 0, 1, .006), .14), 1.1, .18), -17.8)
     s.put("he", "fd2", verb(pan(bow(s, under(CQ + CM, B(CH2)), "fd2", 40, 0, 0), .4), 1.2, .2), -24)
+    layers.counterline(s, ch, q + m, (0, 48), -26, 50, 67)     # 大提琴、中提琴走副旋律
     s.warm(2.5, -1.5, 3)
     s.arc([(0, -1), (V1, -2), (CH1, 0), (BRK, -2), (CH2, .4), (OUT, 0)])
     s.bloom([(CH1, BRK), (CH2, OUT)], 2.5, 1, 1)

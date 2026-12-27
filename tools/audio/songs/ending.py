@@ -1,4 +1,5 @@
 """ending《一生》：从小到老一首走完，96 BPM，26 小节 65 秒。同一句话唱五遍，每四小节长大一回；最后两个人一起唱完，留下八音盒三下：3、5、6，又是「小皮球」开头那三个音。"""
+from . import layers
 from .engine import *
 from .palette import *
 from .theme import *
@@ -107,6 +108,7 @@ def build():
     hv = [(b, d, x, o) for b, d, x, o in HOOK_H if b >= 16 and b < 32]
     s.put("he", "harm", verb(width(hp(vox_line(s.notes(L(hv, B(YOUNG) - 16, vel=.6), "h"), ["o", "a"], s.n, .05, (5.4, 16, .3), .06, .02, .12, 111, 5, 16), 260), 1.7), 2, .35), -27)
     s.put("he", "bells", verb(font(s.notes([(b, 3, n, .7) for b, n in zip(BELLS, (78, 81, 83))], "bell", human=0), s.n, 0, 10), 3.0, .4), -23)
+    layers.arp(s, ch, (0, 9), -31)
     s.arc([(CHILD, -1.5), (TEEN, -1), (YOUNG, 1), (MID, -1), (OLD, -1), (CLOSE, -1.5)])
     s.bloom([(YOUNG, MID)], 4, 3, 3)
     return s

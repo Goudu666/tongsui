@@ -118,5 +118,17 @@
  "voice_a": {"id": "211628", "set": "eval", "by": "maurolupo", "title": "Aaahh", "sha": "500d114c54277602e7900d18090fdd1ac5bb6821c7b1fede5cfcd389d1c94ca9", "cut": [0.6, 5.4]},
  "voice_u": {"id": "211629", "set": "eval", "by": "maurolupo", "title": "Uuuhh", "sha": "8e7f4fcff56c8eb8b4fab5c44ea5de71723a5f40936a0062c24a328a26291067", "cut": [0.6, 5.6]},
  "voice_la": {"id": "213259", "set": "eval", "by": "maurolupo", "title": "Girl sings \"Laa\"", "sha": "45b36dff22a40688655229ba2a3ef2943b6d6e3d9ee3c6ceff9d878fb1518d81", "cut": [0.6, 4.2]},
- "voice_lo": {"id": "213258", "set": "eval", "by": "maurolupo", "title": "Man Sings \"Looo\"", "sha": "ad73cc1d29b4e8783715f7cea0028d90132234ce85e06393e14c682d2e2d552e", "cut": [0.7, 2.0]}
+ "voice_lo": {"id": "213258", "set": "eval", "by": "maurolupo", "title": "Man Sings \"Looo\"", "sha": "ad73cc1d29b4e8783715f7cea0028d90132234ce85e06393e14c682d2e2d552e", "cut": [0.7, 2.0]},
+ "work_dive": {"id": "320330", "set": "dev", "by": "NIkhill Kumar", "title": "jump into water splash sound.wav", "sha": "00edd58e98dbf3aed63313c567121f3cb9e9f7f7fa2596acb7820abbd5726bd0", "cut": [2.18, 2.9], "hp": 60},
+ "work_dunk": {"id": "119908", "set": "dev", "by": "ftpalad", "title": "Dunking in Water.aif", "sha": "3e23d259089d93eb5f4be1cf2c0ccb821ab59b9affadd3cda76dd6be74d10bdb", "cut": [0.55, 0.95], "hp": 120},
+ "work_stroke_a": {"id": "398038", "set": "dev", "by": "swordofkings128", "title": "water splash 1", "sha": "0536bb39bc048ea9e2e0d8821410eac6c9b8d36a1c22bb4741ef77f30915a12c", "cut": [0.05, 0.52], "hp": 120},
+ "work_stroke_b": {"id": "398039", "set": "dev", "by": "swordofkings128", "title": "water splash 2", "sha": "4f2fab99fc7dd5b8afc1f3864f80f92118bd8abbe0f02c3956c47b4aff3bf815", "cut": [0.05, 0.62], "hp": 120},
+ "work_stroke_c": {"id": "382649", "set": "dev", "by": "bbrocer", "title": "Splashes In A Bathtub.wav", "sha": "4499d048464c2849730de853a538f3193a1657ca471212d24c90c7838bda0895", "cut": [2.3, 0.55], "hp": 120},
+ "work_pull_a": {"id": "321489", "set": "dev", "by": "dslrguide", "title": "Water Swish", "sha": "a125e7b56fc5730825ed40b75795054d09f9cf1dccb80b599bbb23f633cf93c8", "cut": [0.05, 0.72], "hp": 90},
+ "work_pull_b": {"id": "406670", "set": "dev", "by": "tlcolbe", "title": "Head struggling under water_slower speed.wav", "sha": "db19f3dd18bc3bfed22bd3bf4f683535bcc4990f66909e0fb22acd10ae624d6d", "cut": [0.9, 0.6], "hp": 120},
+ "work_fling_a": {"id": "382649", "set": "dev", "by": "bbrocer", "title": "Splashes In A Bathtub.wav", "sha": "4499d048464c2849730de853a538f3193a1657ca471212d24c90c7838bda0895", "cut": [4.5, 0.95], "hp": 90},
+ "work_fling_b": {"id": "391969", "set": "dev", "by": "ssierra1202", "title": "splashes on pool", "sha": "16777ab239d5f01d521f5a0d61b2fcfb956072a6d93919ed3796b3f2656af5e3", "cut": [4.55, 1.15]},
+ "work_tread": {"id": "406671", "set": "dev", "by": "tlcolbe", "title": "Head struggling under water_more water resistance.wav", "sha": "412862dd00ba397bb0be7d23087d63bbcd4a9ade8f535bddd28863af113fce11", "cut": [0.15, 5.3], "hp": 160, "join": 1.0},
+ "work_cough": {"id": "317440", "set": "dev", "by": "Drkvixn91", "title": "Male Choking_2", "sha": "a77d1c328701eec7c5b1476edc0bd4698193e3a9de971d6059f07602da95db72", "cut": [0.75, 0.55], "hp": 120},
+ "work_whoosh": {"id": "389690", "set": "dev", "by": "meggiepie", "title": "Small Knife Whoosh.wav", "sha": "d64924b495dc6fc6e18adbe8a430a03090e6bd0fa55775da463aafb134d395e2", "cut": [0.36, 0.34], "hp": 300}
 }

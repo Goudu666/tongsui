@@ -1,4 +1,5 @@
 """tenement《一间屋》：lo-fi，76 BPM，20 小节 63 秒。旧电钢、软鼓、口琴，屋子小，灯是暖的。整套里只有这一首是 lo-fi。"""
+from . import layers
 from .engine import *
 from .palette import *
 from .theme import *
@@ -54,6 +55,7 @@ def build():
     hm = mix((lp(font([(a, d, mm, v, *((-1.0,) if d > .9 else ())) for a, d, mm, v in N], s.n, 0, 22, slide_t=.08, vib=(5.2, 12, .35)), 5000), 1), (vox_line(N, ["u", "o"], s.n, .06, (5, 14, .3), .12, .03, .12, 101, 3, 9), .5))
     s.put("mei", "m", verb(pan(hp(hm, 260), .12), 1.6, .25), -19)
     s.put("he", "bell", verb(font(s.notes(voiced(ch, set(range(CH1, OUT)), lambda b, du, r, h, nm: [(b + 1.5, 1, sorted(h)[3] + 12, .45), (b + 3.25, .7, sorted(h)[1] + 12, .4)]), "v"), s.n, 0, 11), 1.8, .3), -29)
+    layers.arp(s, ch, (0, 46), -30)
     s.warm(1, -1, 1.5)
     s.arc([(0, -1), (V1, -2), (CH1, .2), (OUT, -1.5)])
     s.bloom([(CH1, OUT)], 3, 3, 3)

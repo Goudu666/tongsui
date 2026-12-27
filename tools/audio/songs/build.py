@@ -23,6 +23,7 @@ def one(name):
     t = time.time()
     mod = importlib.import_module("songs." + name)
     s = mod.build()
+    s.stems = E.fold(s.stems)
     d = OUT / name
     d.mkdir(parents=True, exist_ok=True)
     x = mod.finish(s) if hasattr(mod, "finish") else E.master(mixdown(s))

@@ -4,7 +4,7 @@
 
 ## 自来水和洗碗：Speech Commands v0.02 的背景声（CC BY 4.0）
 
-`amb/{creek_babble,kitchen,bathhouse,dish_a,dish_b,dish_c}.ogg`、`sfx/act_{bath,dish_wash,feast}.ogg` 里用到了
+`amb/{kitchen,bathhouse,dish_a,dish_b,dish_c}.ogg`、`sfx/act_{bath,dish_wash,feast}.ogg` 里用到了
 “Speech Commands: A public dataset for single-word speech recognition”（Pete Warden / Google，2017，v0.02）
 里的 `running_tap.wav` 和 `doing_the_dishes.wav`，许可是 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。
 改动：截取、滤波、调音量、和合成的声音叠在一起。原料在 `tools/audio/recordings/`。

@@ -6,7 +6,7 @@ const Obs := preload("res://scripts/audio/main_observer.gd")
 const Pursuit := preload("res://scripts/world3d/pursuit3d.gd")
 
 
-const LOOP := {"pore": "read", "strum": "sing", "keys": "piano", "draw": "brush", "laps": "exercise", "juggle": "kick", "dribble": "kick", "rally": "kick", "sing": "sing", "lead": "sing", "score": "write", "huqin": "sing"}
+const LOOP := {"pore": "read", "strum": "sing", "keys": "piano", "draw": "brush", "laps": "exercise", "juggle": "kick", "dribble": "kick", "rally": "kick", "birdie": "kick", "swim": "exercise", "sing": "sing", "lead": "sing", "score": "write", "huqin": "sing"}
 
 
 class Ears extends Node:
@@ -29,20 +29,24 @@ func _initialize() -> void:
 	await process_frame
 	Figure.humans = true
 	for what: String in Work.OWN:
-		_need(what in Pursuit.ALL, "pursuit3d.gd 里没有 %s 了" % what)
+		_need(what in Pursuit.ALL or what == "swim", "pursuit3d.gd 里没有 %s 了" % what)
 	var motion := FileAccess.get_file_as_string("res://scripts/world3d/motion3d.gd")
 	for prop: String in Obs.WORK_READS:
 		_need(motion.contains("\nvar %s" % prop), "motion3d.gd 里没有属性 %s 了（见 main_observer.gd 的 WORK_READS）" % prop)
 	var pursuit := FileAccess.get_file_as_string("res://scripts/world3d/pursuit3d.gd")
 	for prop: String in Obs.PURSUIT_READS:
 		_need(pursuit.contains("\nvar %s" % prop), "pursuit3d.gd 里没有属性 %s 了（见 main_observer.gd 的 PURSUIT_READS）" % prop)
+	for row: Array in [["birdie3d", Obs.BIRDIE_READS], ["swim3d", Obs.POOL_READS]]:
+		var text := FileAccess.get_file_as_string("res://scripts/world3d/%s.gd" % row[0])
+		for prop: String in row[1]:
+			_need(text.contains("\nvar %s" % prop), "%s.gd 里没有属性 %s 了（见 main_observer.gd）" % [row[0], prop])
 	for kind: String in ["guitar", "piano", "huqin", "sing_f", "sing_m", "choir"]:
 		for q: Array in Work.LEVELS:
 			_need(ResourceLoader.exists("res://audio/sfx/play_%s_%s.ogg" % [kind, q[0]]), "缺 play_%s_%s" % [kind, q[0]])
 	_need(Work.level_of(0.1) == "raw" and Work.level_of(0.4) == "mid" and Work.level_of(0.9) == "good" and Work.level_of(0.64, "good") == "good", "几级弹哪一段不对")
 	var f := _build("qing", "young")
 	# 一样做 40 秒：[响的是什么, 最少, 最多]
-	var want := {"pore": ["work_page", 3, 9], "dribble": ["work_ball", 25, 70], "juggle": ["work_kick", 15, 75], "laps": ["steps", 40, 120], "rally": ["work_paddle", 20, 50]}
+	var want := {"pore": ["work_page", 3, 9], "dribble": ["work_ball", 25, 70], "juggle": ["work_kick", 15, 75], "laps": ["steps", 40, 120], "rally": ["work_paddle", 20, 50], "birdie": ["work_tap", 12, 45], "swim": ["none", 0, 0]}
 	for what: String in Work.OWN:
 		var ears := Ears.new()
 		root.add_child(ears)
@@ -74,7 +78,76 @@ func _initialize() -> void:
 		_need(w.playing == 0.0, "停了还在响")
 		w.free()
 		ears.free()
+	_wet(f)
+	_match(f)
 	f.free()
 	if bad == 0:
-		print("✓ unit_work_sound：翻书、弹琴、画画、跑步、颠球、拍球、乒乓球、唱歌、二胡、写歌都跟着手脚响")
+		print("✓ unit_work_sound：翻书、弹琴、画画、跑步、颠球、拍球、乒乓球、羽毛球、游泳、唱歌、二胡、写歌都跟着手脚响")
 	quit(1 if bad else 0)
+
+
+## 真下了水：蹦进去响一声，自由泳手入水一下一下响，蛙泳蹬水响，歇着有踩水声，呛了会咳
+func _wet(f: Node3D) -> void:
+	for row: Array in [["sp_sw_free", 0.9, "work_stroke", 30, 400], ["sp_sw_frog", 0.6, "work_pull", 8, 60], ["sp_sw_wade", 0.5, "work_pull", 8, 90], ["sp_sw_dip", 0.5, "work_dunk", 4, 40]]:
+		var ears := Ears.new()
+		root.add_child(ears)
+		var w := Work.new()
+		w.audio = ears
+		root.add_child(w)
+		f.loop = "exercise"
+		f.live = "pore"
+		f.animate(DT)
+		w.watch({"qing": f}, "qing", {"qing": Vector2.ZERO}, {"qing": 1.0}, DT)
+		f.live = "swim"
+		f.way = row[0]
+		f.skill = row[1]
+		var pool: RefCounted = f._everyday().pool()
+		pool.wet = 0.0
+		pool.rest = 1.0
+		var tread := false
+		for i in int(40.0 / DT):                     # 和 pool3d.gd 的 _swim 一个次序：先走一步，再收水花，再摆姿势
+			pool.spot = {"st": "in", "pal": null, "two": false}
+			pool.step(DT, 2.6)
+			pool.splashes.clear()
+			f.animate(DT)
+			w.watch({"qing": f}, "qing", {"qing": Vector2.ZERO}, {"qing": 1.0}, DT)
+			tread = tread or w._loops.has("qing") and w._loops["qing"].playing
+		var n := int(ears.heard.get(row[2], 0))
+		_need(int(ears.heard.get("work_dive", 0)) == 1, "%s 蹦进水里该响一声：%s" % [row[0], ears.heard])
+		_need(n >= row[3] and n <= row[4], "%s 四十秒 %s 响了 %d 下：%s" % [row[0], row[2], n, ears.heard])
+		_need(tread, "%s 歇着没有踩水声" % row[0])
+		pool.spot = {}
+		f.way = ""
+		w.free()
+		ears.free()
+
+
+## 两个人对打羽毛球：一人一下轮着响，不会两边都响、也不会都不响
+func _match(f: Node3D) -> void:
+	var o := _build("mei", "young")
+	for one: Node3D in [f, o]:
+		one.loop = "kick"
+		one.live = "birdie"
+		one.skill = 0.9
+	f.dir = 1.0
+	o.dir = -1.0
+	f.vs = o
+	o.vs = f
+	var ears := Ears.new()
+	root.add_child(ears)
+	var w := Work.new()
+	w.audio = ears
+	root.add_child(w)
+	for i in int(60.0 / DT):
+		f.vs_t = i * DT
+		o.vs_t = i * DT
+		f.animate(DT)
+		o.animate(DT)
+		w.watch({"qing": f, "mei": o}, "qing", {"qing": Vector2.ZERO, "mei": Vector2.ZERO}, {"qing": 1.0, "mei": 1.0}, DT)
+	var n := int(ears.heard.get("work_smash", 0)) + int(ears.heard.get("work_clear", 0)) + int(ears.heard.get("work_tap", 0))
+	_need(n >= 25 and n <= 75, "对打六十秒碰拍 %d 下：%s" % [n, ears.heard])
+	_need(int(ears.heard.get("work_whoosh", 0)) > 3, "头顶球没有挥拍声：%s" % ears.heard)
+	f.vs = null
+	w.free()
+	ears.free()
+	o.free()

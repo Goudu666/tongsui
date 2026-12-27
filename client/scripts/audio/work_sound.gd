@@ -4,18 +4,24 @@ extends Node
 ##   弹吉他、弹琴   真弹：手生磕磕绊绊，会了，手熟了，三段都是游戏的主题；弹错、调弦的时候轻下去
 ##   拉二胡、唱歌、带合唱   一样是真拉真唱，分三段；写歌是铅笔响，哼一遍的时候真哼
 ##   乒乓球   碰拍、碰墙、落台，照 pursuit3d.gd 的球走
+##   羽毛球 碰拍那一下照 birdie3d.gd 的单子：杀球最响最脆，吊球、往上颠的最轻；头顶球拍子先呼一声；没接着的落地
+##   下水游泳   蹦进去、手入水、打水、蹬水、扎猛子、泼水、歇着踩水，照 swim3d.gd 溅起来的水走；呛了一口会咳
 ##   跑步   原地颠着的脚步，歇下来喘两口        颠球、拍球   球碰着脚、碰着地的那一下
 ## 观察者（main_observer.gd）每帧喂 watch()。素材：sfx/work_*.ogg（真录音）、sfx/play_*.ogg（tools/audio/songs/practice.py，唱的是真人的嗓子）。
 ## 两个人都在弹的时候只放一个人的（自己的先），两段同一支曲子速度不同，叠着听是乱的。
 
 const SFX_DIR := "res://audio/sfx/"
 ## 这几样自己出声，观察者就不再放行动音了（借来的动作带着借来的声音：练吉他会响二胡）
-const OWN := ["pore", "strum", "keys", "draw", "laps", "juggle", "dribble", "rally", "sing", "lead", "score", "huqin"]
+const OWN := ["pore", "strum", "keys", "draw", "laps", "juggle", "dribble", "rally", "birdie", "swim", "sing", "lead", "score", "huqin"]
 const PLAYS := {"strum": "guitar", "keys": "piano", "huqin": "huqin", "sing": "sing", "lead": "choir", "score": "sing"}
 ## 几分功夫算「会了」、算「手熟」
 const LEVELS := [["good", 0.65], ["mid", 0.3], ["raw", 0.0]]
 const PLAY_DB := -3.0
-const LOOP_DB := {"work_pencil": -12.0, "work_brush": -12.0}
+const LOOP_DB := {"work_pencil": -12.0, "work_brush": -12.0, "work_tread": -15.0}
+## 羽毛球打出去的是哪种球：[响的是什么, 多响]。录音棚里量过，杀球比吊球响二十分贝（docs/AUDIO_STUDY.md），游戏里收成八分贝，轻的也听得见
+const SHOTS := {"smash": ["work_smash_", -5.0], "clear": ["work_clear_", -8.0], "lift": ["work_clear_", -9.5], "serve": ["work_clear_", -10.0], "drive": ["work_clear_", -7.5],
+	"high": ["work_clear_", -9.0], "drop": ["work_tap_", -12.0], "tap": ["work_tap_", -13.0]}
+const LATE := 0.055                   ## 画出来的球拍比单子上慢这么多（birdie3d.gd 的 LAG）
 const HUSH := {"strum": ["flub", "tune"], "keys": ["flub", "page"], "draw": ["measure", "lean", "dip", "smudge"],
 	"sing": ["crack", "learn", "bow"], "lead": ["cutoff"], "huqin": ["flub", "train"], "score": ["hum", "strike", "count", "aha"]}   ## 演到这几出，手不在弦上、纸上
 const THEIRS_DB := -6.0
@@ -71,6 +77,10 @@ func watch(figs: Dictionary, me: String, where: Dictionary, gain: Dictionary, de
 					_juggle(r == me, g, fig, t, st)
 				"rally":
 					_rally(r == me, g, fig, t, skill, trick, st)
+				"birdie":
+					_birdie(r == me, g, fig, t, st)
+				"swim":
+					scratch = _swim(r, r == me, g, fig, delta, st, _was.has(r))
 				"strum", "keys", "sing", "lead", "huqin":
 					if trick != str(st.get("trick", "")):
 						if trick == "train":
@@ -191,6 +201,83 @@ func _rally(mine: bool, g: float, fig: Object, t: float, skill: float, trick: St
 	for h: Array in ([[0.0, "work_paddle_", -10.0], [0.30, "work_table_", -12.0]] if pair else [[0.0, "work_paddle_", -10.0], [0.26, "work_table_", -13.0], [0.62, "work_table_", -11.0]]):
 		if floorf(now - float(h[0])) > floorf(was - float(h[0])):
 			_hit(str(h[1]) + ["a", "b"][randi() % 2], mine, g, float(h[2]))
+
+
+## 两个人看的是同一张单子（左边那位的），by 是谁打的：0 左边那位或者一个人的时候自己
+func _birdie(mine: bool, g: float, fig: Object, t: float, st: Dictionary) -> void:
+	var mate: Variant = fig.get("vs")
+	var pair := mate is Object and is_instance_valid(mate) and str(mate.get("live")) == "birdie"
+	var lead := not pair or float(fig.get("dir")) > 0.0
+	if pair:
+		t = float(fig.get("vs_t"))
+	t -= LATE
+	var was := float(st.get("beat", t))
+	st.beat = t
+	if t <= was or t - was > 0.5:
+		return
+	var book: Object = (fig if lead else mate).call("_everyday").pursuit.birdie
+	for q: Dictionary in book.get("_shots"):
+		if int(q.by) != (0 if lead else 1) or q.how == "pick":
+			continue
+		var at := float(q.t)
+		var kind := str(q.get("kind", ""))
+		if q.get("miss", false):
+			if was < at + 0.12 and t >= at + 0.12:
+				_hit("work_shuttle", mine, g, -12.0)
+			continue
+		if q.how == "over" and was < at - 0.10 and t >= at - 0.10:
+			_hit("work_whoosh", mine, g, -12.0 if kind == "smash" else -18.0, 1.0 if kind == "smash" else 0.85)
+		if was < at and t >= at and SHOTS.has(kind):
+			_hit(str(SHOTS[kind][0]) + ["a", "b", "c"][randi() % 3], mine, g, float(SHOTS[kind][1]))
+
+
+## 水里的声音跟着溅起来的水走（swim3d.gd 的 splashes，pool3d.gd 每帧收走一回，所以一朵水花只听见一回）。回来的是该铺着哪条循环
+func _swim(r: String, mine: bool, g: float, fig: Object, delta: float, st: Dictionary, seen: bool) -> String:
+	var pool: Object = fig.call("_everyday").pool()
+	var spot: Dictionary = pool.get("spot")
+	if spot.get("st", "") != "in":                          # 岸上比划、正蹦着：没有水声
+		return ""
+	var wet := float(pool.get("wet"))
+	if not st.get("in", false):
+		st["in"] = true
+		if seen and wet < 0.6:
+			_hit("work_dive", mine, g, -4.0)
+	st.gap = float(st.get("gap", 0.0)) - delta
+	var go := float(pool.get("go"))
+	var rest := float(pool.get("rest"))
+	var trick := str(pool.get("trick")) if rest > 0.0 else ""
+	for one: Array in pool.get("splashes"):
+		var big := float(one[1])
+		if big >= 0.8:
+			_hit("work_fling_" + ["a", "b"][randi() % 2], mine, g, -7.0)
+		elif big >= 0.4:
+			if st.gap <= 0.0:
+				_hit("work_dunk", mine, g, -9.0)
+				st.gap = 0.5
+		elif big >= 0.3:
+			_hit("work_stroke_" + ["a", "b", "c"][randi() % 3], mine, g, -12.0, 1.0 if big < 0.32 else 1.15)
+		elif big >= 0.1 and st.gap <= 0.0:                  # 打水、甩头发：碎，挑着响
+			_hit("work_stroke_" + ["a", "b"][randi() % 2], mine, g, -21.0, 1.35)
+			st.gap = 0.14
+	# 蛙泳没有水花：蹬那一下水从身边涌过去。水里走：一脚一脚蹚
+	var kind := str(pool.call("stroke"))
+	var push := float(pool.get("pushed"))
+	var pull := kind == "frog" and push > 0.30 and float(st.get("push", 1.0)) <= 0.30
+	var foot := int(float(pool.get("clock")) * 3.3 / PI)
+	if kind == "wade":
+		pull = st.has("foot") and foot != int(st.foot)
+	if pull and go > 0.5:
+		_hit("work_pull_" + ["a", "b"][randi() % 2], mine, g, -12.0, 0.9)
+	st.push = push
+	st.foot = foot
+	if rest > 0.0 and float(st.get("rest", rest)) <= 0.0:   # 游回来了：喘一口
+		_hit("work_pant", mine, g, -15.0, 1.12 if r == "mei" else 1.0)
+	st.rest = rest
+	var u := float(pool.get("long")) - rest
+	if trick == "gulp" and u >= 0.4 and float(st.get("u", 9.0)) < 0.4:
+		_hit("work_cough", mine, g, -10.0, (1.25 if r == "mei" else 1.0) * (1.2 if str(fig.get("stage")) == "childhood" else 1.0))
+	st.u = u
+	return "work_tread" if wet > 0.8 and go < 0.6 else ""
 
 
 func _hit(cue: String, mine: bool, g: float, db: float, pitch := 1.0) -> void:

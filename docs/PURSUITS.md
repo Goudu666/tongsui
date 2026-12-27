@@ -138,6 +138,7 @@ interface PursuitCtx { s: LifeState; c: Content; role: Role; id: string; way: Pu
 - 只问人自己点着做的，替自己过日子的那个不问。写到 TA 的（`duo: true`），对门是真人又正忙着就不来，不替真人说话。
 - 内容在 [`content/pursuits/asks.yaml`](../content/pursuits/asks.yaml)，一条线至少三件，写法在文件头上。
 - 底边一次只问一件，口子（第 7 节）的话也排这个队：一半的回数让给它们，别老是同一家。等不得的（`now`）马上摆，十分钟最多插一回，插了平常那回就往后挪，合起来一小时十回上下；真人叫的（`ta`）不受这条管。
+- 总数由公共层兜着（`free_ask.ts`）：`ta`（对面亲手叫的，不等）只在对门是真人的时候算数，电脑陪着的照 `now` 排队；没人答就过去了的同一件，至少歇一刻钟。五条线全接上量过，25 岁、TA 是电脑，一小时 10 到 12 回。
 - 消息：c→s `{ pick: 0 | 1 }`；`WORLD.free.knock` 是 `{ role, id, text, options, part?, who? }`。记在 `LifeState.free`，答完的那一句走 `visit`，带着 `role`，只给答的人看。
 
 ## 3d. 节奏，怎么量

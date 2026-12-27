@@ -250,7 +250,7 @@ function rounds(s, id, way, n, on = () => {}) {
 
 // ---------- 9. 有人来请：别的行当、空着的门脸 ----------
 {
-  const s = lifeAt(33, { flags: ["job_desk", "pu_read_4"], lv: { office: 5, read: 6 }, money: 5 }), p = s.persons.qing;
+  const s = lifeAt(33, { flags: ["job_desk", "pu_read_4"], lv: { office: 5, read: 6 }, money: 5 });
   assert.equal(G("freeDo")(s, C, "qing", "office", "wk_of_books"), null);
   const j = G("careerJob")(s, C, "qing"), offers = () => G("PART_WORK").asks(s, C, "qing").filter((a) => /^wk_(go|let)_/.test(a.id));
   Object.assign(j, { n: 45, rev: 40 });

@@ -371,3 +371,20 @@ const pick = (s, r, i) => assert.equal(G("freeAskPick")(s, C, r, i), null);
   for (const m of later) if (m.to === null || m.to.includes("sb")) assert.ok(!JSON.stringify({ ...m.data, part_home: null }).includes(`"${g.id}"`), "对门那台一个字也收不到");
 }
 console.log("✓ 两个人一起过自由日子：合做、打赌、搭把手、偷偷做一样");
+
+// ---------- 问话的总数：电脑陪着的时候，五条线都接着，一小时也就十来回 ----------
+for (const id of ["guitar", "run"]) {
+  const s = two(25, id), def = hob(id);
+  G("freePick")(s, C, "mei", null);
+  let last = null, n = 0;
+  for (let t = 0; t < 3600; t++) {
+    if (!s.free?.who.qing) def.ways.filter((w) => w.who !== "duo" && !w.near).some((w) => !G("freeDo")(s, C, "qing", id, w.id));
+    if (!s.free.who.mei) G("freePick")(s, C, "mei", null);
+    G("freeTick")(s, C, 3, 1, 3);
+    const k = s.free.knock;
+    if (k && k !== last && k.role === "qing") n++;
+    last = k ?? last;
+  }
+  assert.ok(n >= 5 && n <= 15, `${id}：一小时问了 ${n} 回`);
+}
+console.log("✓ 问话的总数压得住");

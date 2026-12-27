@@ -284,6 +284,8 @@ func _hear_round(role: String, d: Dictionary, fine: Dictionary) -> void:
 		_step_until = _t + STEP_SECS
 	if last.get("lv") != null:
 		_queue.append(["lv", {"id": str(d.id), "lv": int(last.lv), "rank": str(last.get("rank", "")), "over": str(T.dict(last.get("over")).get("text", "")), "open": T.list(last.get("open"))}])
+	if last.get("ring") != null:
+		_queue.append(["lv", {"id": str(d.id), "lv": T.TOP, "ring": int(last.ring), "rank": "", "over": "", "open": []}])
 	if last.get("made") is Dictionary:
 		_keep(last.made.get("work"))
 		_queue.append(["made", {"id": str(d.id), "made": last.made}])
@@ -523,7 +525,7 @@ func _lay(delta: float) -> void:
 	if str(me.get("st", "")) == "do" and not bool(state.get("night", false)):
 		_min = minf(60.0, _min + delta * float(state.get("spd", 3)))
 	var target := T.bar(m.content, row, _min if not me.is_empty() else 0.0, T.gain_of(m.content, w, T.dict(me.get("last"))))
-	var of := "%s%d" % [id, int(row[0])]
+	var of := "%s%d.%d" % [id, int(row[0]), int(row[3]) if row.size() > 3 else 0]
 	if of != _bar_of:
 		_bar_of = of
 		_bar = target if not me.is_empty() else float(row[1]) / 100.0
@@ -534,11 +536,13 @@ func _lay(delta: float) -> void:
 	strip.doing = T.doing(m.content, me) if not me.is_empty() else ("停着手" if id != "" else "")
 	strip.lv = int(row[0])
 	strip.rank = T.rank(h, int(row[0])) if not h.is_empty() else ""
+	if row.size() > 3 and int(row[3]) > 0:
+		strip.rank = "功夫第 %d 层" % int(row[3])
 	strip.sub = T.pct_text(row) if not h.is_empty() else "右下角挑"
 	if str(me.get("st", "")) == "do":  # 正做着：离下一级还要几分钟；叫法和「下一级会什么」轮着写
 		var left := T.eta(m.content, row, _min, T.gain_of(m.content, w, T.dict(me.get("last"))), int(state.get("spd", 3)))
 		if left != "":
-			strip.sub = "%d 级，%s" % [int(row[0]) + 1, left]
+			strip.sub = "%s，%s" % [T.next_name(row), left]
 		var next := T.next_open(h, int(row[0]), _age(), _flags())
 		if not next.is_empty() and fmod(_t, 14.0) > 7.0:
 			strip.rank = "%d 级会：%s" % [int(next[0]), str(next[1][0])]
@@ -626,7 +630,7 @@ func _drop_next() -> void:
 
 func _show_level(d: Dictionary) -> void:
 	var h := T.hobby(m.content, str(d.id))
-	var b := Bits.LevelUp.new(_color(), str(h.get("name", "")), int(d.lv), str(d.rank), d.open, str(d.get("over", "")))
+	var b := Bits.LevelUp.new(_color(), str(h.get("name", "")), int(d.lv), str(d.rank), d.open, str(d.get("over", "")), int(d.get("ring", 0)))
 	_shown = b
 	add_child(b)
 	# 贴着底边、两排按钮中间升上来：摆上头正好盖住两张脸
@@ -917,7 +921,7 @@ class _Progress extends Control:
 		if not ta.is_empty() and int(ta[0]) > 0:
 			Kit.text(self, Vector2(right, 36.0), "%s %d 级" % [ta_name, int(ta[0])], P.FS_CAPTION, P.INK_MID, true, -1.0, P.display())
 		var bar := Rect2(92.0, 58.0, size.x * 0.42, 20.0)
-		Ink.draw_bar(self, bar, 1.0 if int(row[2]) == 1 or int(row[0]) >= T.TOP else float(row[1]) / 100.0, color)
+		Ink.draw_bar(self, bar, 1.0 if int(row[2]) == 1 or int(row[0]) >= T.TOP and row.size() < 4 else float(row[1]) / 100.0, color)
 		Kit.text(self, Vector2(bar.end.x + 18.0, 77.0), T.pct_text(row), P.FS_CAPTION, P.INK, false, -1.0, P.display())
 		if not next.is_empty():
 			var say := "%d 级会：%s" % [int(next[0]), "、".join(PackedStringArray(next[1]))]

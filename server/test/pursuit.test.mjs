@@ -215,6 +215,30 @@ const anyone = P.list.find((k) => k.ages[0] <= 8 && first(k.id).anywhere && Obje
   assert.ok(!s.free.knock, "删了的问话撤掉");
 }
 
+// ---------- 3h. 十级往上还有功夫可长；一岁里停几回只记一条 ----------
+{
+  const s = lifeAt(40), id = anyone.id, e = () => s.persons.qing.pursuits[id];
+  s.persons.qing.pursuits = { [id]: { xp: P.xp[9] + P.ring - 1, n: 900, lv: 10, from: 8, over: 10 } };
+  const was = J(s.persons.qing.stats), t = G("pursuitRound")(s, C, "qing", anyone, first(id), { spark: 1, mate: null, nth: 0, at: "" }).t;
+  assert.equal(t.ring, 1);
+  assert.equal(e().lv, 10);
+  assert.ok(Object.keys(was).some((k) => s.persons.qing.stats[k] > was[k] + P.levelStat * 0.4), "一层长一点本事");
+  assert.equal(G("pursuitView")(s, C, "qing")[id][3], 1);
+  assert.ok(s.log.some((l) => l.text.includes("功夫第 1 层")));
+  const logs = () => s.log.filter((l) => l.free);
+  let days = 0;
+  for (let i = 0; i < 3; i++) { G("freeDo")(s, C, "qing", id, first(id).id); pass(s, 930); days += s.free.day; G("freeEnd")(s, C); }
+  assert.equal(logs().length, 1, "同一岁只留一条");
+  assert.equal(logs()[0].free.days, days, "天数加起来");
+  s.turn = turnAtAge(43);
+  G("worldStartDay")(s, C);
+  assert.equal(G("freeDo")(s, C, "qing", id, first(id).id), null);
+  pass(s, 930);
+  G("freeEnd")(s, C);
+  assert.equal(logs().length, 2);
+  assert.notEqual(logs()[1].text.slice(4, 8), logs()[0].text.slice(4, 8), "换一种写法");
+}
+
 // ---------- 3g. 列表上能点的，就去得了：各种家境、各个岁数都有地方做 ----------
 {
   const stuck = new Set();

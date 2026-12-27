@@ -174,6 +174,15 @@ func _run() -> void:
 	check(sent({"do": "zz_flute", "way": "zz_blow"}) == 2, "接着做刚才那样")
 	ui.go_key.pressed.emit()
 	check(sent({"go": true}) == 1, "接着往前过")
+	# 十级往上：条接着走，满一层有横幅
+	var high := doing()
+	high.who.qing["last"] = {"xp": 10.0, "s": {"charm": 0.04}, "money": 0, "ring": 3}
+	high.who.qing["k"] = 77
+	var before: int = ui._queue.size()
+	world(high, {"zz_flute": [10, 20, 0, 3]})
+	ui._process(0.1)
+	check(ui.strip.k < 0.6 and ui.strip.rank == "功夫第 3 层" and ui.strip.sub.begins_with("功夫第 4 层"), "到顶以后条还在走：%s，%s" % [ui.strip.rank, ui.strip.sub])
+	check(ui._queue.size() > before or ui._shown != null and ui._shown.get("ring") == 3, "满一层有横幅")
 	# 坎
 	var hard := doing()
 	hard.who.qing["wall"] = {"lv": 4, "left": 6, "text": "老是断在同一个地方", "fee": 8}

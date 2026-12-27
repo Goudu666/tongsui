@@ -85425,7 +85425,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
      "bond": {},
      "flags": []
     },
-    "after": "大爷凑近看了半天，说，像，就是我。"
+    "after": "大爷凑到跟前，拿指头比了比，说，像，就是我。"
    },
    {
     "id": "big",
@@ -85808,13 +85808,14 @@ var CONTENT_EVENTS_3: Content["events"] = [
     ],
     "effects": {
      "self": {
+      "charm": 0.1,
       "mood": 4
      },
      "other": {},
      "bond": {},
      "flags": []
     },
-    "after": "你妈进来看了一眼，说，油烟大，别熏坏了。"
+    "after": "你妈擦着手进来，说，油烟大，别熏坏了。"
    },
    {
     "id": "back",
@@ -86172,6 +86173,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
     ],
     "effects": {
      "self": {
+      "charm": 0.1,
       "mood": 6
      },
      "other": {},
@@ -86244,6 +86246,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
     ],
     "effects": {
      "self": {
+      "charm": 0.1,
       "mood": 8
      },
      "other": {},
@@ -86271,7 +86274,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
    },
    {
     "id": "nose",
-    "text": "说，鼻子还是大了",
+    "text": "说，鼻子还是没画准",
     "tags": [
      "competitive"
     ],
@@ -86316,6 +86319,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
     ],
     "effects": {
      "self": {
+      "charm": 0.1,
       "mood": 8
      },
      "other": {},
@@ -86501,7 +86505,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "options": [
    {
     "id": "mine",
-    "text": "挂你家",
+    "text": "让 TA 拿回去挂",
     "tags": [
      "gentle"
     ],
@@ -86922,7 +86926,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
    "alone": false
   },
   "title": "一副手套",
-  "text": "TA 头一回织东西，织了一副手套给你。你戴上，两只都是左手的。",
+  "text": "TA 学着织东西，织了一副手套给你。你戴上，两只都是左手的。",
   "options": [
    {
     "id": "wear",
@@ -87568,7 +87572,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
     "pm_read_print"
    ]
   },
-  "title": "玻璃板底下",
+  "title": "四四方方一小块",
   "text": "回家吃饭，看见饭桌玻璃板底下压着你那块豆腐块，剪得四四方方，边上还有半条卖冰箱的广告。",
   "options": [
    {
@@ -87931,7 +87935,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
      "bond": {},
      "flags": []
     },
-    "after": "楼上门缝里有人小声说：来过了，来过了！"
+    "after": "楼上门缝里有人小声说：来过了，来过了。"
    }
   ],
   "resonance": null,
@@ -87964,6 +87968,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
     ],
     "effects": {
      "self": {
+      "body": 0.1,
       "mood": 6
      },
      "other": {},
@@ -87980,6 +87985,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
     ],
     "effects": {
      "self": {
+      "mind": 0.1,
       "mood": 6
      },
      "other": {},
@@ -87996,6 +88002,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
     ],
     "effects": {
      "self": {
+      "charm": 0.1,
       "mood": 7
      },
      "other": {},
@@ -88242,6 +88249,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
     ],
     "effects": {
      "self": {
+      "mind": 0.1,
       "mood": 4
      },
      "other": {},
@@ -88260,7 +88268,9 @@ var CONTENT_EVENTS_4: Content["events"] = [
       "mood": 4
      },
      "other": {},
-     "bond": {},
+     "bond": {
+      "close": 1
+     },
      "flags": []
     }
    },
@@ -130815,7 +130825,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "c0b458d5b0b2",
+ "version": "4e733caa0b41",
  "drama": {
   "recall": {
    "letter": {

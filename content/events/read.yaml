@@ -98,7 +98,7 @@
   weight: 14
   requires: { minAge: 18, maxAge: 29, flags: [pm_read_sand], alone: false }
   title: 一副手套
-  text: TA 头一回织东西，织了一副手套给你。你戴上，两只都是左手的。
+  text: TA 学着织东西，织了一副手套给你。你戴上，两只都是左手的。
   options:
     - id: wear
       text: 右手反着戴，说暖和
@@ -267,7 +267,7 @@
   stage: young
   weight: 14
   requires: { minAge: 18, maxAge: 29, flags: [pm_read_print] }
-  title: 玻璃板底下
+  title: 四四方方一小块
   text: 回家吃饭，看见饭桌玻璃板底下压着你那块豆腐块，剪得四四方方，边上还有半条卖冰箱的广告。
   options:
     - id: nothing
@@ -378,15 +378,15 @@
     - id: shelf
       text: 一本一本码上架
       tags: [responsible]
-      effects: { self: { mood: 6 } }
+      effects: { self: { body: 0.1, mood: 6 } }
     - id: old
       text: 找出那本坐塌的
       tags: [patient]
-      effects: { self: { mood: 6 } }
+      effects: { self: { mind: 0.1, mood: 6 } }
     - id: read
       text: 说来都来了，念一段
       tags: [gentle]
-      effects: { self: { mood: 7 } }
+      effects: { self: { charm: 0.1, mood: 7 } }
 
 - id: rb_pencil_note
   kind: solo
@@ -465,11 +465,11 @@
     - id: keep
       text: 留下
       tags: [solitude]
-      effects: { self: { mood: 4 } }
+      effects: { self: { mind: 0.1, mood: 4 } }
     - id: give
       text: 送走，给爱看的
       tags: [gentle]
-      effects: { self: { mood: 4 } }
+      effects: { self: { mood: 4 }, bond: { close: 1 } }
     - id: read
       text: 先念完再说
       tags: [patient]

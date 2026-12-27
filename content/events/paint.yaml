@@ -166,7 +166,7 @@
     - id: frame
       text: 配个框，挂厨房里
       tags: [responsible]
-      effects: { self: { mood: 4 } }
+      effects: { self: { charm: 0.1, mood: 4 } }
     - id: back
       text: 夹回原来那一页
       tags: [solitude]
@@ -267,7 +267,7 @@
     - id: river
       text: 那就改画河
       tags: [adventure]
-      effects: { self: { mood: 6 } }
+      effects: { self: { charm: 0.1, mood: 6 } }
     - id: brush
       text: 换支粗的
       tags: [patient]
@@ -288,13 +288,13 @@
     - id: stand
       text: 站在底下让人比
       tags: [adventure]
-      effects: { self: { mood: 8 } }
+      effects: { self: { charm: 0.1, mood: 8 } }
     - id: last
       text: 看到末一张才走
       tags: [patient]
       effects: { self: { mood: 6, energy: -4 } }
     - id: nose
-      text: 说，鼻子还是大了
+      text: 说，鼻子还是没画准
       tags: [competitive]
       effects: { self: { mood: 6 } }
 
@@ -309,7 +309,7 @@
     - id: add
       text: 找笔，当场添上
       tags: [gentle]
-      effects: { self: { mood: 8 } }
+      effects: { self: { charm: 0.1, mood: 8 } }
     - id: hold
       text: 说站好，先长一长
       tags: [patient]
@@ -373,7 +373,7 @@
   text: 画裱好了，两个人抬着在门口站住。钉子只有一根。
   options:
     - id: mine
-      text: 挂你家
+      text: 让 TA 拿回去挂
       tags: [gentle]
       effects: { self: { mood: 3 }, bond: { close: 2 } }
     - id: hall

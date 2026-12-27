@@ -147592,7 +147592,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "b0b1bbf29d9c",
+ "version": "83bd367a6698",
  "drama": {
   "recall": {
    "letter": {
@@ -205001,7 +205001,7 @@ var CONTENT: Content = {
      20,
      39
     ],
-    "text": "工资到账了，看了一眼，接着来",
+    "text": "口袋里的钱数了一遍，叠好，接着来",
     "mood": 6
    },
    {
@@ -205616,7 +205616,7 @@ var CONTENT: Content = {
    },
    {
     "line": "work",
-    "text": "{who}找过来，专等你这个窗口",
+    "text": "{who}找过来，专等你手上空下来",
     "mood": 6
    },
    {

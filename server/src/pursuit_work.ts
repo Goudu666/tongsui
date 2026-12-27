@@ -14,32 +14,47 @@ interface WorkNeed {
   old?: number;
   /** 从前那件事里说过的那一件（事件 id）：八岁在末一页夹了张纸的那本，六十岁掉出来的得是同一本 */
   seen?: string;
+  /** true：说的是上辈子做的那一件（legacy.works，最近的一世里找）。写了它，old 不算数 */
+  past?: boolean;
 }
 
 interface EventRequires { work?: WorkNeed }
 /** on：说起过它的事，按先后。留过话的不再给挤出单子（pursuit.ts 的 pursuitKeep） */
 interface PursuitWork { on?: string[] }
-interface EligibleCtx { works?: PursuitWork[]; role?: Role }
+/** 上辈子的那几件单子（legacy.works）也照作品的样子存着，多一个是第几世的 */
+interface PursuitWork { life?: number }
+/** past 是上辈子的单子 */
+interface EligibleCtx { works?: PursuitWork[]; past?: PursuitWork[]; role?: Role }
 interface LogEntry { work?: { [R in Role]?: string } }
+
+/** 上辈子留下的单子。老存档里的没有记是哪一样、画在哪儿，照样叫得出名字 */
+function workPast(s: LifeState): PursuitWork[] | undefined {
+  return s.legacy && (s.legacy.works as any as PursuitWork[] | undefined);
+}
 
 /** 对得上的那几件，好的在前 */
 function workFit(works: PursuitWork[] | undefined, need: WorkNeed, role: Role | undefined, age: number): PursuitWork[] {
-  return (works || []).filter(function (w) {
+  var fit = (works || []).filter(function (w) {
     if (need.p && w.p !== need.p) return false;
     if (need.m && w.m !== need.m) return false;
     if (need.tag && ([] as string[]).concat(need.tag).indexOf(w.tag || "") < 0) return false;
     if (need.with && !w.with) return false;
     if (need.seen && (w.on || []).indexOf(need.seen) < 0) return false;
     if (role && need.by !== "any" && !need.with && w.by !== (need.by === "ta" ? lifeOther(role) : role)) return false;
-    return age - w.age >= (need.old || 0);
-  }).sort(function (a, b) { return b.q - a.q || a.id - b.id; });
+    return !!need.past || age - w.age >= (need.old || 0);
+  });
+  if (need.past) { // 隔了几世的不提，只说最近的那一世
+    var last = fit.reduce(function (n, w) { return Math.max(n, w.life || 0); }, 0);
+    fit = fit.filter(function (w) { return (w.life || 0) === last; });
+  }
+  return fit.sort(function (a, b) { return b.q - a.q || (a.id || 0) - (b.id || 0); });
 }
 
 /** 这件事说的是哪一件。最好的四件里头按事件的 id 分开挑，免得一辈子回来的总是同一首 */
 function workPick(s: LifeState, ev: LifeEvent, role: Role | undefined): PursuitWork | null {
   var need = ev.requires && ev.requires.work;
   if (!need) return null;
-  var fit = workFit(s.works, need, ev.kind === "mirror" ? undefined : role, lifeAgeAt(s.turn)).slice(0, 4), n = 0;
+  var fit = workFit(need.past ? workPast(s) : s.works, need, ev.kind === "mirror" ? undefined : role, lifeAgeAt(s.turn)).slice(0, 4), n = 0;
   for (var i = 0; i < ev.id.length; i++) n += ev.id.charCodeAt(i);
   return fit.length ? fit[n % fit.length] : null;
 }
@@ -63,6 +78,7 @@ function workPiece(s: LifeState, c: Content, pe: PendingEvent): PursuitWork | un
   if (!w) return undefined;
   var out: PursuitWork = { id: w.id, p: w.p, m: w.m, by: w.by, with: w.with, age: w.age, turn: w.turn, title: workBare(w.title), q: w.q, at: w.at };
   if (w.tag) out.tag = w.tag;
+  if (w.life) out.life = w.life;
   return out;
 }
 
@@ -73,11 +89,14 @@ function workLog(s: LifeState, c: Content, pe: PendingEvent, entry: LogEntry): v
   entry.work = {};
   for (var i = 0; i < pe.roles.length; i++) entry.work[pe.roles[i]] = name;
   entry.text = entry.text.split("{work}").join(name);
-  var hit = workPick(s, lifeFindEvent(c, pe.eventId), pe.roles[0]);
-  if (hit) s.works = s.works!.map(function (w) {
+  var ev = lifeFindEvent(c, pe.eventId), hit = workPick(s, ev, pe.roles[0]);
+  if (!hit) return;
+  var mark = function (w: PursuitWork): PursuitWork {
     if (w !== hit) return w;
     var on = pursuitCopy(w as any) as any as PursuitWork;
     on.on = (w.on || []).concat([pe.eventId]);
     return on;
-  });
+  };
+  if (ev.requires!.work!.past) s.legacy!.works = workPast(s)!.map(mark) as any;
+  else s.works = s.works!.map(mark);
 }

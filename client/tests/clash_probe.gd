@@ -65,7 +65,11 @@ static func face(c: Control) -> String:
 	for l in c.find_children("*", "Label", true, false):
 		if l.text != "" and l.is_visible_in_tree():
 			return str(l.text).left(24).replace("\n", "/")
-	return str(c.name)
+	# 没有字的：说清是谁家的，光一个 @BaseButton@2321 找不着人
+	var at: Node = c
+	while at != null and at.get_script() == null:
+		at = at.get_parent()
+	return "%s（%s，%s）" % [c.name, at.get_script().resource_path.get_file() if at != null else "?", c.get_global_rect()]
 
 
 ## 街上那一层：按钮和字两两看有没有压住。自己人（一个套着另一个）不算
@@ -132,6 +136,8 @@ func _process(delta: float) -> void:
 		b = []  # 产房本来就开在投胎页前头
 	if b == ["page:keeps", "keep"]:
 		b = []  # 最后一章的相片就是在相片墙前头挑的
+	if b == ["card", "drama"]:
+		b = []  # 墨卡盖着的时候戏停在头一句等着（ui/drama_ui.gd）
 	for i in b.size():
 		for j in range(i + 1, b.size()):
 			on["%s+%s" % [b[i], b[j]]] = "big"

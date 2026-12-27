@@ -17,6 +17,7 @@ uniform vec2 sway = vec2(0.0);
 // 头发往哪垂（头的坐标，长度一）：近根的一截跟得快，发梢慢半拍。由 hair3d.gd 的弹簧喂；头正着不动时就是正下方。
 uniform vec3 hang_near = vec3(0.0, -1.0, 0.0);
 uniform vec3 hang_far = vec3(0.0, -1.0, 0.0);
+uniform vec3 hat = vec3(0.0);                 // 戴着帽子：帽口多高、帽子里头多宽（半径）、帽顶多高（米，头骨原点起算）。宽是 0 就是没戴
 const float SPAN = 0.072;                     // UV2.y 的单位合几米（头的半径）
 
 varying vec3 strand;
@@ -31,6 +32,12 @@ varying float hair_puff;  // 横着在一小绺的哪儿：1 是鼓着的中间�
 varying float hair_far; // 离远了几成：一根根的深浅、偏移都收掉，只留大块和一圈高光，不然缩小以后全是白噪点
 
 void vertex() {
+	if (hat.y > 0.0) {                          // 帽口（前高后低）以上的头发（小辫、髻、立着的短发）压进帽子里，以下的照旧露着
+		vec3 p = VERTEX;
+		p.xz *= min(1.0, hat.y / max(length(p.xz), 0.001));
+		p.y = min(p.y, hat.z);
+		VERTEX = mix(VERTEX, p, smoothstep(hat.x - 0.015, hat.x + 0.010, VERTEX.y - 0.2 * VERTEX.z));
+	}
 	float far = max(UV2.y, 0.0);                  // 贴头皮的底是负数（透了几成），当零
 	float k = far * far * 0.10;
 	VERTEX.xz += sway * min(k, 1.0);

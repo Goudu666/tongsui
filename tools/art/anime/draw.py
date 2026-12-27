@@ -76,14 +76,21 @@ def paint(name, c, parts, g, out, size):
     warmer = skin * .40 + rgb("#DA7F6A") * .60
     v1 = f.v[(f.tag == 0) & (np.abs(f.v[:, 0]) < 1.5 * mm)]
     tip_ = v1[np.argmax(v1[:, 2])][1]
-    turn = soft(.86, .30, nz) * .50
-    brow_ = soft(ec[1] + 26 * mm, ec[1] + 62 * mm, y) * .42
-    socket = np.exp(-(((ax / mm - 12) / 7) ** 2 + ((y - ec[1] - 6 * mm) / (11 * mm)) ** 2)) * .24
-    side_ = np.exp(-(((ax / mm - 7.5) / 3.0) ** 2 + ((y - tip_ - 1 * mm) / (6 * mm)) ** 2)) * .38
+    turn = soft(.88, .30, nz) * .60
+    brow_ = soft(ec[1] + 26 * mm, ec[1] + 62 * mm, y) * .46
+    socket = np.exp(-(((ax / mm - 12) / 7) ** 2 + ((y - ec[1] - 6 * mm) / (11 * mm)) ** 2)) * .27
+    side_ = np.exp(-(((ax / mm - 7.5) / 3.0) ** 2 + ((y - tip_ - 1 * mm) / (6 * mm)) ** 2)) * .44
+    # 颧骨底下斜着收进去一道，往嘴角方向走，越往下越淡：脸颊和腮分得开，不是一整个球
+    yy_ = (y - ec[1]) / (ec[1] - low_)
+    cheek_ = np.exp(-(((ax / mm - 34 - 20 * (yy_ + .60)) / 10) ** 2 + ((yy_ + .62) / .17) ** 2)) * (.34 if c["base"] == "girl" else .42) * (.45 if "childhood" in name else 1)
     under = np.exp(-((x / (15 * mm)) ** 2 + ((y - low_ - 1 * mm) / (5 * mm)) ** 2)) * .45
-    col = lay(col, warmer, np.clip(1 - (1 - turn) * (1 - brow_) * (1 - socket) * (1 - side_) * (1 - under), 0, .80) * np.maximum(fr, .6 * ear) * (.8 if c["base"] == "girl" else 1))
+    col = lay(col, warmer, np.clip(1 - (1 - turn) * (1 - brow_) * (1 - socket) * (1 - side_) * (1 - cheek_) * (1 - under), 0, .84) * np.maximum(fr, .6 * ear) * (.8 if c["base"] == "girl" else 1))
     lift = np.exp(-(((ax - ec[0] - 7 * mm) / (13 * mm)) ** 2 + ((y - ec[1] + 15 * mm) / (4.5 * mm)) ** 2)) * .8 + .7 * np.exp(-((x / (8 * mm)) ** 2 + ((y - low_ - 12 * mm) / (5 * mm)) ** 2))
     col = lay(col, skin * .35 + .65 * np.array([1.0, .965, .925]), np.clip(lift, 0, 1) * .85 * fr)
+    # 三段颜色：额头偏黄、当中（眼到鼻子）偏红、嘴往下偏冷。画肖像的老办法，中间那段血管最密。只动色相，不动明暗
+    zone = lambda a, b, k: soft(a - .14, a + .14, yy_) * soft(b + .14, b - .14, yy_) * k
+    tint = 1 + zone(.32, 9, 1)[..., None] * [.000, .012, -.045] + zone(-.62, .32, 1)[..., None] * [.012, -.012, -.010] + zone(-9, -.62, 1)[..., None] * [-.012, .003, .010]
+    col = np.clip(col * (1 + (tint - 1) * (fr * (0 + ~ear))[..., None]), 0, 1)
     # 大人的脸有骨头：太阳穴、颧骨底下、鼻梁两侧各沉一层，颧骨和眉弓上提一层亮。浅浅的，远看是脸有起伏，近看不脏
     if c.get("form"):
         q = c["form"]

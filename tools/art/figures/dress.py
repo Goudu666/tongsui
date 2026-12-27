@@ -374,7 +374,7 @@ def main():
     pickle.dump(parts, open(at("_parts.pkl"), "wb"))
     glb.write(at("_wear.glb"), B, [(k, parts[k]) for k in ("hair", "cloth", "bare") if k in parts], {})
     f = os.path.join(o.out, "wear.json")
-    tones = {n: dict(**({"hair": x["shade"]} if "of" not in x else {}), pal=x["pal"], weave=x["weave"]) for n, x in looks.LOOKS.items()}
+    tones = {n: dict(**({"hair": x["shade"]} if "of" not in x else {}), pal=x["pal"], weave=x["weave"], **({"under": x["under"]} if "under" in x else {})) for n, x in looks.LOOKS.items()}
     json.dump(tones, open(f, "w"), ensure_ascii=False, indent=1)
     if o.install:
         install(who, own, o.out, o.game, tones[who], look.get("tex", 1536))

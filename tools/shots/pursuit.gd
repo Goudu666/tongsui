@@ -3,7 +3,7 @@ extends SceneTree
 ##   xvfb-run -a godot --path client --rendering-driver opengl3 --fixed-fps 60 --resolution 960x540 -s res://../tools/shots/pursuit.gd -- --out=/tmp/pu --only=laps,draw --at=3,6,9 [--wide=960]
 ## 等的时候不画（render_loop_enabled），只走时间；所以要带 --fixed-fps，一帧才是六十分之一秒。场景里要是用了 GPU 粒子就得把这开关去掉
 const Stage3D := preload("res://scripts/world3d/stage3d.gd")
-## [名字, 场景, 青的 x, 几点, 人生阶段, 季节, 梅离青多远, 青做的, 梅做的]
+## [名字, 场景, 青的 x, 几点, 人生阶段, 季节, 梅离青多远, 青做的, 梅做的, （两个人都在做的爱好做法，行动里没有单独一件的才写）]
 const SHOTS := [
 	["laps", "middle", 2080, 960, "teen", "spring", 130, "laps", ""],
 	["ball", "primary", 2260, 960, "childhood", "summer", 170, "ball", "ball"],
@@ -17,6 +17,8 @@ const SHOTS := [
 	["pongs", "compound", 1500, 1000, "young", "summer", 90, "pingpong", "pingpong"],
 	["dance", "park", 2950, 1130, "young", "summer", 90, "square_dance", "square_dance"],
 	["kids", "park", 2950, 960, "childhood", "spring", 90, "square_dance", "square_dance"],
+	["write", "park", 2750, 1080, "young", "summer", 130, "letter", "letter", "mu_gt_write"],
+	["writes", "compound", 1500, 1000, "teen", "autumn", 110, "letter", "letter", "mu_gt_write"],
 	["choir", "park", 2750, 1080, "young", "autumn", 110, "choir", "choir"],
 	["huqin", "park", 2750, 600, "old", "autumn", 110, "huqin", "choir"],
 	["old", "park", 2750, 480, "old", "spring", 170, "run_dawn", "sketch"],
@@ -60,6 +62,7 @@ func _run() -> void:
 		var y := float(w.scenes[s[1]].floors[0])
 		w.set_stage(str(s[4]))
 		w.set_season(str(s[5]), 0)
+		w.free_now = {"who": {"qing": {"st": "do", "way": s[9]}, "mei": {"st": "do", "way": s[9]}}} if s.size() > 9 else {}
 		for i in 2:
 			var a: Node2D = w.actors[["qing", "mei"][i]]
 			a.visible = true

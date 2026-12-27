@@ -1615,7 +1615,8 @@ func _run_laps(r: String, a: Node2D, f: Node3D, delta: float, free: bool) -> voi
 		f.phase = fmod(f.phase + v * delta / f._stride_len(), 1.0)
 
 
-## 两个人都在打乒乓球：各自往两头让开，隔着一张台子对打（pursuit3d.gd 的 _rally）。2D 那边的站位不动
+## 两个人凑到一块儿做的：都在打乒乓球，各自往两头让开，隔着一张台子对打（pursuit3d.gd 的 _rally）；
+## 都在写歌，凑过来肩挨着肩坐下，写一个本子上的事（music3d.gd 的 _score_two）。2D 那边的站位不动
 var _aside := {}          ## 谁让开多远（米，左负右正）
 var _rally_t := 0.0
 const ACROSS := 1.30      ## 各离正当中多远
@@ -1624,16 +1625,19 @@ func _face_off(r: String, a: Node2D, f: Node3D, delta: float, free: bool) -> voi
 	var o: Node3D = figures.get("mei" if r == "qing" else "qing")
 	var b: Node2D = world.actors.get("mei" if r == "qing" else "qing")
 	var wide := float(world.scene.get("width", 0.0)) / 100.0
-	var on: bool = free and o != null and b != null and f.live == "rally" and o.live == "rally" and a.visible and b.visible and not a.walking and not b.walking \
+	var on: bool = free and o != null and b != null and f.live in ["rally", "score"] and o.live == f.live and a.visible and b.visible and not a.walking and not b.walking \
 		and not a.asleep and not b.asleep and absf(a.position.x - b.position.x) < 320.0 and absf(a.position.y - b.position.y) < 20.0
+	if on and f.live == "score":                  # 都有桌子椅子的各写各的；下着雨、站在台阶上的也不坐地下
+		on = f.place.is_empty() and o.place.is_empty() and f.umbrella_side == 0 and not f.umbrella and not o.umbrella and absf(f.position.y) < 0.2
 	var was: float = _aside.get(r, 0.0)
 	var want := 0.0
 	var side := 1.0
 	if on:
 		var gap := a.position.x - b.position.x
 		side = signf(gap) if absf(gap) > 4.0 else (-1.0 if r == "qing" else 1.0)
-		var mid := clampf((a.position.x + b.position.x) / 200.0, ACROSS + 0.5, maxf(wide - ACROSS - 0.5, ACROSS + 0.5))
-		want = mid + side * ACROSS - f.position.x
+		var half := ACROSS if f.live == "rally" else _elbow(f, o)
+		var mid := clampf((a.position.x + b.position.x) / 200.0, half + 0.5, maxf(wide - half - 0.5, half + 0.5))
+		want = mid + side * half - f.position.x
 	var go := move_toward(was, want, delta * 1.3)
 	if absf(go) < 0.001 and not on:
 		if f.vs != null or _aside.has(r):
@@ -1650,10 +1654,15 @@ func _face_off(r: String, a: Node2D, f: Node3D, delta: float, free: bool) -> voi
 		f.phase = fmod(f.phase + step * delta / f._stride_len(), 1.0)
 	elif on:
 		f.dir = -int(side)
-	f.vs = o if on and absf(go - want) < 0.05 and o.live == "rally" else null
+	f.vs = o if on and absf(go - want) < 0.05 else null
 	if r == "qing":
 		_rally_t += delta
 	f.vs_t = _rally_t
+
+
+## 挨着坐，各离正当中多远：两个人的肩膀，再让出一只胳膊肘
+static func _elbow(f: Node3D, o: Node3D) -> float:
+	return 0.5 * f.scale.x * (float(f._spec.sh_half) + float(o._spec.sh_half) + 0.065 * (f.height + o.height))
 
 
 func _stow_umbrella() -> void:

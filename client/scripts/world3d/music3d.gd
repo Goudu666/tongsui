@@ -299,6 +299,9 @@ func _lead(p: Dictionary, t: float, dir: int) -> void:
 # ======================================================================
 
 func _score(p: Dictionary, t: float, dir: int) -> void:
+	if f.vs != null and is_instance_valid(f.vs) and f.vs.live == "score":
+		_score_two(p, dir)
+		return
 	var fd := float(dir)
 	var H: float = f.height
 	var now: Dictionary = pursuit._now("score", t)
@@ -369,6 +372,68 @@ func _score(p: Dictionary, t: float, dir: int) -> void:
 			p.brow_up = 0.9 * hit + 0.3 * fast
 			p.smile = lerpf(0.2, 0.90, maxf(hit * 0.6, see))
 			p.happy = 0.7 * see
+
+
+## 两个人凑一首：肩挨着肩坐着，本子垫在腿上，照一个钟走（vs_t），一轮 SONG 秒，一轮换一个人挑头。
+## 各写各的 → 挑头的歪过身子点着 TA 的本子说这句，TA 顺着看 → 一起哼一遍，一边晃一边对着拍子 → TA 赶紧记，挑头的看着笑 → 肩膀轻轻撞一下
+const SONG := 26.0
+func _score_two(p: Dictionary, dir: int) -> void:
+	var fd := float(dir)                            # TA 在哪一边
+	var H: float = f.height
+	var T: float = f.vs_t
+	var u := fmod(T, SONG)
+	var lead := (int(floorf(T / SONG)) % 2 == 0) == (dir > 0)
+	var ask := _beat(u, 6.6, 7.6, 11.4, 12.2)
+	var hum := _beat(u, 11.8, 12.8, 17.4, 18.2)
+	var note := _beat(u, 17.8, 18.4, 22.0, 22.6)
+	var bump := _beat(u, 22.6, 23.0, 23.2, 23.8)
+	var glad := _beat(u, 22.8, 23.4, 25.2, 25.9)
+	var had: Dictionary = f.place
+	if not had.has("seat"):
+		f.place = {"seat": (float(f._spec.shin) + float(f._spec.ankle)) * f.scale.x, "own": true}
+	var own: float = 0.6 if dir > 0 else 4.1        # 写到哪儿、什么时候咬笔杆，两个人错开
+	f._pose_write(p, (fmod(T, 5.6) if ask + hum + note > 0.01 else fmod(T + own, 5.6)), dir)
+	f.place = had
+	p.yaw = f._facing(fd * deg_to_rad(17.0))
+	var pad: Vector3 = p.prop_at
+	var way := Basis.from_euler(p.prop_rot)
+	var lap: Vector3 = pad + way * (Vector3(-0.050, 0.030, -0.040) * H)
+	var beat := T * 1.5
+	var sway := sin(beat * PI * 0.5) * hum
+	# 他那边的本子在哪儿：TA 上一帧摆的，换到我这边的坐标
+	var his := pad + Vector3(fd * 0.32 * H, 0, 0)
+	if f.vs._pose.has("prop_at") and f.is_inside_tree():
+		his = (f.j.root as Node3D).global_transform.affine_inverse() * ((f.vs.j.root as Node3D).global_transform * (f.vs._pose.prop_at as Vector3))
+	# 身子：说这句的时候挑头的探过去，听的往回让一点、头凑过来；一起哼的时候一个方向晃；最后撞一下肩膀
+	var near := ask * (0.16 if lead else 0.05) + bump * (0.15 if lead else -0.04) + note * (0.09 if lead else 0.0) + hum * 0.04
+	f._bend(p, 0.05 * ask * float(lead) - 0.16 * hum, fd * 0.16 * ask * float(lead), -fd * near + 0.055 * sway, 0.45)
+	var turn := ask * (0.30 if lead else 0.10) + note * (0.34 if lead else 0.0) + glad * 0.42 + hum * 0.22 * _beat(u, 14.6, 15.2, 16.6, 17.2)
+	_add(p, "neck", Vector3(0.10 * ask * float(lead) - 0.10 * hum - 0.10 * glad + 0.04 * hum * cos(beat * TAU), fd * turn, -fd * 0.08 * (ask + note * float(lead)) + 0.07 * sway))
+	_add(p, "ft_r", Vector3(-0.28 * absf(sin(beat * PI)) * hum, 0, 0))
+	if lead:
+		# 靠 TA 那边的手伸过去，在 TA 的本子上一下一下点着那一句
+		var tap := 0.5 + 0.5 * sin(u * 7.0)
+		var at := his + Vector3(-fd * 0.030, 0.030 + 0.012 * tap, 0.010) * H
+		pursuit._to(p, fd, ask, at, Vector3(fd * 0.62, -0.46, 0.62), Vector3(-0.2 * fd, -0.85, 0.2), Vector3(fd, -0.7, -0.1), "pinch" if fd < 0.0 else "tips", "pinch" if fd < 0.0 else "point")
+	else:
+		# 听进去了：点头；记的时候笔走得飞快
+		_add(p, "neck", Vector3(0.09 * ask * maxf(0.0, sin(u * 5.2)), 0, 0))
+		var line := fposmod(u * 1.1, 1.0)
+		pursuit._to(p, -1.0, note, lap + way * (Vector3(0.045 - 0.075 * line + 0.005 * sin(u * 31.0), 0.004 * sin(u * 37.0), 0.0) * H), Vector3(0.55, -0.40, 0.68), Vector3(0.70, -0.55, -0.25), Vector3(-1.0, -0.7, -0.4), "pinch", "pinch")
+	# 一起哼：不靠着 TA 的那只手一高一低比着调子
+	var step := floorf(u * 1.5)
+	var tone := lerpf(sin((step - 1.0) * 2.3), sin(step * 2.3), smoothstep(0.0, 0.3, u * 1.5 - step))
+	pursuit._to(p, -fd, hum, f._on_chest(Vector3(-fd * 0.125, 0.0 + 0.045 * tone, 0.185) * H), Vector3(fd * 0.25, 0.15, 0.92), Vector3(0, -1.0, 0.1), Vector3(-fd, -0.8, 0.0), "pinch" if fd > 0.0 else "palm", "pinch" if fd > 0.0 else "soft")
+	p.pen_at = p.ik_at_r
+	p.open = maxf(hum * (0.10 + 0.20 * absf(sin(beat * TAU * 0.5))), ask * float(lead) * 0.26 * absf(sin(u * 9.0)))
+	p.round = 0.45 * hum
+	p.brow_up = 0.45 * ask * float(lead) + 0.30 * hum + 0.4 * glad
+	p.brow_knit = lerpf(float(p.brow_knit), 0.0, maxf(maxf(ask, hum), maxf(note * float(lead), glad)))
+	p.smile = lerpf(0.10, 0.85, maxf(glad, maxf(note * float(lead) * 0.6, hum * 0.4)))
+	p.happy = 0.8 * glad
+	p.blink = 0.9 * hum * _beat(u, 13.0, 13.4, 14.2, 14.6)
+	var see := Vector2(fd * 0.55, -0.55)             # 看 TA 的本子
+	p.look = (p.look as Vector2).lerp(see, maxf(ask * float(lead), note * float(lead) * 0.8)).lerp(Vector2(fd * 0.15, 0.10), hum * 0.8).lerp(Vector2(fd * 0.70, 0.10), glad)
 
 
 # ======================================================================

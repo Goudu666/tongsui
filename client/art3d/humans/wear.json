@@ -1260,7 +1260,12 @@
    "bottom": "satin",
    "accent": "satin",
    "shoes": "leather"
-  }
+  },
+  "under": [
+   0.108,
+   0.113,
+   0.185
+  ]
  },
  "qing_childhood_rich": {
   "pal": {
@@ -1333,7 +1338,12 @@
    "extra": "fur",
    "bottom": "satin",
    "shoes": "leather"
-  }
+  },
+  "under": [
+   0.108,
+   0.108,
+   0.15
+  ]
  },
  "qing_childhood_rich_winter": {
   "pal": {
@@ -1522,7 +1532,12 @@
    "bottom": "twill",
    "ink": "twill",
    "metal": "leather"
-  }
+  },
+  "under": [
+   0.104,
+   0.119,
+   0.18
+  ]
  },
  "mei_teen_rich": {
   "pal": {
@@ -1665,7 +1680,12 @@
    "bottom": "wool",
    "shoes": "leather",
    "metal": "leather"
-  }
+  },
+  "under": [
+   0.112,
+   0.124,
+   0.19
+  ]
  },
  "qing_middle_rich": {
   "pal": {
@@ -1714,7 +1734,12 @@
    "inner": "satin",
    "accent": "satin",
    "shoes": "leather"
-  }
+  },
+  "under": [
+   0.108,
+   0.099,
+   0.172
+  ]
  },
  "mei_middle_rich": {
   "pal": {
@@ -1766,7 +1791,12 @@
    "bottom": "wool",
    "shoes": "leather",
    "metal": "leather"
-  }
+  },
+  "under": [
+   0.112,
+   0.124,
+   0.19
+  ]
  },
  "mei_middle_rich_winter": {
   "pal": {

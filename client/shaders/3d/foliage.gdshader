@@ -17,6 +17,7 @@ varying vec3 wpos;
 varying vec3 wnrm;
 varying float dot_px;
 varying flat float card;
+varying float glassy;      // 这一点透不透光：叶尖透，叶柄、芯子不透
 
 float hash(vec3 p) {
 	p = fract(p * 0.1031);
@@ -102,8 +103,11 @@ void fragment() {
 		c += leaf2 * 0.10 * smoothstep(0.55, 1.0, lf.y) * smoothstep(-0.2, 0.6, wnrm.y);
 	}
 	c *= mix(0.84, 1.08, noise(wpos * 0.8 + 4.0));
-	float snow = step(0.36, g_snow * (wnrm.y * 0.6 + rnd * 0.5));
-	c = mix(c, vec3(0.93, 0.95, 0.98), snow * step(0.3, g_snow));
+	glassy = card > 0.5 ? mix(0.35, 1.0, lf.y) : 0.30;
+	// 雪只压在朝天的那几片上，而且压在叶尖那半截、底下还露着叶子：整丛刷白就成了一蓬纸花
+	float cap = wnrm.y * 0.75 + (rnd - 0.5) * 0.5 + (card > 0.5 ? (lf.y - 0.55) * 0.5 : 0.0);
+	float snow = step(0.46, g_snow * cap);
+	c = mix(c, vec3(0.93, 0.95, 0.98) * mix(vec3(1.0), vec3(0.74, 0.78, 0.90), g_night), snow * step(0.3, g_snow));
 	ALBEDO = mix(mix(c, grouped(c, wpos), 0.5), HAZE, haze_at(wpos));
 	ROUGHNESS = 1.0;
 	dot_px = VIEWPORT_SIZE.y / 1080.0 * 5.0;
@@ -114,7 +118,9 @@ void light() {
 	vec3 lc = LIGHT_COLOR / PI;
 	if (LIGHT_IS_DIRECTIONAL) {
 		// 树冠自己的影子碎，不认；只按团的朝向分亮暗两块
-		DIFFUSE_LIGHT += lc * ink_step(0.10, ndl);
+		// 太阳在树后头：叶子是透的，树冠边上、叶尖上亮成一层金绿，芯子还是暗的。不然一逆光整棵树就是一坨褐
+		float behind = smoothstep(0.15, 0.85, -LIGHT.z) * (1.0 - smoothstep(0.25, 0.95, dot(NORMAL, VIEW)));
+		DIFFUSE_LIGHT += lc * max(vec3(ink_step(0.10, ndl)), vec3(1.55, 1.40, 0.70) * behind * glassy);
 	} else {
 		DIFFUSE_LIGHT = max(DIFFUSE_LIGHT, lamp_lit(lc, ndl, ATTENUATION, FRAGCOORD.xy, dot_px, 0.0) * 0.6);
 	}

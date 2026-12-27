@@ -137,6 +137,9 @@ void fragment() {
 		nn = (g.rg * 2.0 - 1.0) * 0.9;
 		if (lie) nn = nn.yx;
 	}
+	float still = hush(wpos) * (kind <= 4 || kind == 7 ? 1.0 : 0.4);
+	c = mix(c, dye * COLOR.rgb * mix(0.92, 1.04, broad.r), still);
+	nn *= 1.0 - still;
 	vec3 bn = wnrm;
 	// 盒子的边角磨亮（kit3d.box_into 写的 UV）：家具、门框、桌沿
 	if (kind == 7 && UV.x > 3.5) {

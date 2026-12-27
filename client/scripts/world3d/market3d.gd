@@ -67,6 +67,11 @@ func _props() -> void:
 	prop("bicycle", Vector3(24.2, 0, -0.9))
 	prop("fridge_old", Vector3(28.6, 0, -1.6), -0.2)
 	prop("tv_old", Vector3(27.6, 0, -1.3), 0.2)
+	prop("tv_color", Vector3(26.95, 0, -1.2), -0.25)
+	prop("tyre", Vector3(30.5, 0, -1.55), 0.25)
+	prop("tyre", Vector3(30.95, 0, -1.4), -0.2)
+	prop("hand_truck", Vector3(21.75, 0, -0.95), 0.3)
+	prop("bin_metal", Vector3(6.0, 0, -0.95))
 	prop("washer", Vector3(29.4, 0, -1.5), 0.25)
 	# 会动的小东西（critters3d.gd）
 	sparrows(Vector3(13.2, 0.0, 0.55), 5, 1.0)

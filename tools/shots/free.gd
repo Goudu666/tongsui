@@ -1,7 +1,7 @@
 extends SceneTree
 ## 爱好的界面快照（docs/PURSUITS.md）：入口、挑的那页、做着的样子、过一轮飘的字、升级、做成东西、TA 想走。
 ##   xvfb-run -a -s "-screen 0 2600x1300x24" godot --path client --rendering-driver opengl3 --resolution 1920x1080 --fixed-fps 60 \
-##     --script res://../tools/shots/free.gd -- --out=<目录> [--flat] [--notch=96] [--only=entry,pick,doing,round,level,made,paint,ask,wall,ring,knock,home,pingpong,badminton,sing,huqin,idle,work,cook,grow,chess,photo]
+##     --script res://../tools/shots/free.gd -- --out=<目录> [--flat] [--notch=96] [--only=entry,pick,doing,round,level,made,paint,ask,wall,ring,knock,home,pingpong,badminton,sing,huqin,idle,work,shop,cook,grow,chess,photo]
 ## 数据是假的，形状和服务器发来的一样；爱好和做法是真内容。
 
 var out_dir := "user://shots"
@@ -124,10 +124,23 @@ func _work() -> void:
 	h._fill()
 	await _wait(0.6)
 	await _snap("work_top")
+	main._close_modal()
+
+
+## 自己的店：刚开张、做大一步、做到头
+func _shop() -> void:
+	main.world.age = 33
+	main.life.persons.qing.merge({"flags": ["own_shop", "sk_cook"], "money": 34.0}, true)
+	pursuit = {"shop": [5, 30, 0], "chef": [6, 40, 0]}
+	var f := _doing(null, 7)
+	var h: Control = main.hobby
 	part_work = {"qing": {"id": "shop", "lv": 5, "title": "有了门脸", "r": [4, 9, 6], "foe": 4, "rev": 5, "perf": 100, "stars": 4, "path": "", "shop": {"k": "noodle", "sign": "满蘅记面馆", "goods": 2, "guests": 1184, "ta": false, "grow": 1, "today": 87, "best": 154, "met": [1, 2], "cant": "钱还差一点"}}, "mei": {"id": "shop", "lv": 3, "title": "有了熟客", "shop": {"k": "noodle", "sign": "满蘅记面馆", "goods": 2, "guests": 1184, "ta": true}}}
-	f.erase("knock")
 	f.who.qing.merge({"id": "shop", "way": "wk_sh_mind"}, true)
 	_world(f, "study", "breakfast_stall")
+	await _wait(1.0)
+	h._line = "work"
+	h.open()
+	h._line = "work"
 	h._fill()
 	await _wait(0.6)
 	await _snap("work_shop")
@@ -341,6 +354,8 @@ func _run() -> void:
 		await _snap(d[0])
 	if _wants("work"):
 		await _work()
+	if _wants("shop"):
+		await _shop()
 	# 过日子那四样：手上在做的、旁边等着日子的，照片那样连成品一起
 	for d: Array in [
 		["cook", "ck_fry", "cook", "table_qing", {"xp": 14.0, "s": {"charm": 0.04}, "money": 0, "say": "锅气上来了"}, ["酸辣土豆丝", 60, 5], ["十年的那坛酒", 7]],

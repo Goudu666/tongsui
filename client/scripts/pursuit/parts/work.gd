@@ -57,11 +57,16 @@ func line_sub() -> String:
 	var d := mine()
 	if d.has("id"):
 		var r := rank(str(d.id), int(d.get("lv", 0)), d)
-		return _trade(d) if d.has("shop") or r.length() > 4 else r  # 签上只写得下四个字
+		if d.has("shop"):  # 签上只写得下四个字：招牌长的写是什么店
+			return _trade(d) if _trade(d).length() <= 4 else str(shop(str(d.shop.k)).get("name", "铺子"))
+		return _trade(d) if r.length() > 4 else r
 	return "做学问去了" if str(d.get("why", "")) == "study" else "还没着落"
 
 
 func note() -> Dictionary:
+	var big := T.list(mine().get("big"))
+	if big.size() == 3 and str(ui._me().get("id", "")) == str(mine().get("id", "-")):
+		return {"title": "今天" + str(big[0]), "pct": int(100.0 * (8 - int(big[2])) / 8.0)}
 	var task := T.list(mine().get("task"))
 	if task.size() < 3 or int(task[1]) >= int(task[2]) or str(ui._me().get("id", "")) != str(mine().get("id", "-")):
 		return {}
@@ -119,7 +124,10 @@ func _mine(box: VBoxContainer) -> void:
 	var c := career(id)
 	var lv := int(d.get("lv", 0))
 	var row := T.row(ui.mine, id)
-	var who := T.dict(c.get("people"))
+	var who := T.dict(c.get("people")).duplicate()
+	var old := T.list(who.get("old"))
+	if old.size() == 2 and lv >= int(old[0]):  # 跟上司一样大了，改口（服务器那头 career.ts 的 careerCall）
+		who.boss = str(old[1])
 	var r := T.list(d.get("r"))
 	var till := T.dict(d.get("shop"))
 	var ta := theirs()
@@ -136,8 +144,14 @@ func _mine(box: VBoxContainer) -> void:
 		"perf": int(d.get("perf", 0)), "stars": int(d.get("stars", 0)),
 		"ta": "%s：%s · %s" % [ui._name(), _trade(ta), rank(str(ta.id), int(ta.get("lv", 0)), ta)] if ta.has("id") and ui._ta_here() else "",
 	}))
+	var lines := PackedStringArray()
+	var big := T.list(d.get("big"))
+	if big.size() >= 2:
+		lines.append("今天%s，干得越难越漂亮，再有 %d 轮" % [str(big[0]), int(big[2])] if int(big[1]) == 0 else "再上 %d 天班，%s" % [int(big[1]), str(big[0])])
 	if str(d.get("seat", "")) == "open":
-		Kit.label(box, "%s还空着，谁先到八级归谁" % str(T.list(c.get("seat"))[0]), P.FS_LABEL, P.INK_MID)
+		lines.append("%s还空着，谁先到八级归谁" % str(T.list(c.get("seat"))[0]))
+	if not lines.is_empty():
+		Kit.label(box, "。".join(lines), P.FS_LABEL, P.INK_MID)
 	var pupil := T.list(d.get("pupil"))
 	if pupil.size() == 2 or int(d.get("taught", 0)) > 0:
 		var bits := PackedStringArray()

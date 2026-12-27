@@ -137,6 +137,11 @@ func _run() -> void:
 	check(sent({"do": "office", "way": "wk_of_draft"}) == 1, "点交代的那张，直接去干")
 	check(page.lock({"id": "chef", "line": "work"}, {}) == "你不干这一行" and page.lock({"id": "guitar", "line": "music"}, {}) == "", "别的行当做不了，爱好照旧")
 
+	# 大日子：几天前就写着，到了那天顶上也写
+	var big_job: Dictionary = job.duplicate(true)
+	big_job["big"] = ["年底交总结", 2]
+	await world({"qing": big_job}, {"office": [6, 45, 0]}, ["job_desk"])
+	check(main.modal_body.find_children("*", "Label", true, false).any(func(l): return l.text.contains("再上 2 天班，年底交总结")), "写着还有几天")
 	# 差两级就收的写明白，排在差得远的前头
 	await world({"qing": job}, {"office": [6, 45, 0], "read": [4, 0, 0]}, ["job_desk"])
 	await tab("换一行")
@@ -172,7 +177,7 @@ func _run() -> void:
 	check(sent({"part": "work", "join": true}) == 1, "去 TA 店里一起守着")
 	# 自己的店：老手艺还能接着练
 	await world({"qing": {"id": "shop", "lv": 5, "r": [4, 9, 6], "rev": 5, "perf": 100, "stars": 4, "shop": {"k": "noodle", "sign": "满蘅记面馆", "goods": 2, "guests": 1184, "ta": false}}}, {"shop": [5, 1, 0], "chef": [6, 1, 0]}, ["own_shop"])
-	check(page.line_sub() == "满蘅记面馆" and all(Bits.Pick).any(func(b): return b.title == "后厨"), "开着面馆，后厨照样能练")
+	check(page.line_sub() == "面馆" and all(Bits.Pick).any(func(b): return b.title == "后厨"), "开着面馆，后厨照样能练")
 	# 店面：一条攒钱要添的，够了点一下就办
 	var big := {"k": "noodle", "sign": "满蘅记面馆", "goods": 5, "guests": 12184, "grow": 1, "today": 312, "best": 473, "met": [3, 1], "cant": "钱还差一点", "ta": false}
 	await world({"qing": {"id": "shop", "lv": 8, "r": [4, 9, 6], "rev": 5, "perf": 100, "stars": 4, "shop": big}}, {"shop": [8, 1, 0], "chef": [6, 1, 0]}, ["own_shop"], 20.0)

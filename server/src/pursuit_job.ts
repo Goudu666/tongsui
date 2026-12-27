@@ -11,9 +11,11 @@ var PURSUIT_JOB: PursuitHooks = {
     if (x.id !== j.id) return till ? { made: till } : null; // 面馆里颠勺：练的是后厨，账还是店里的
     j.n++;
     j.perf = Math.round((j.perf + (x.way.lv >= x.lv - 2 ? JOB_PERF.hard : JOB_PERF.easy)) * 10) / 10;
+    var big = careerBig(x.s, x.role, k, j, x.lv, x.way);
+    if (big) return { made: big };
     var seat = careerSeat(x.s, x.c, x.role, k, j, x.lv);
     if (seat) return { made: seat };
-    careerFoe(x.s, x.c, x.role, k, j, x.lv);
+    if (!j.big || j.big.n > 1) careerFoe(x.s, x.c, x.role, k, j, x.lv); // 大日子早上那句别让对头盖过去
     if (k.ways.lead.indexOf(x.way.id) >= 0) careerNear(j, "mate", 0.05);
 
     // 坎：旁的本事够高的，直接过
@@ -38,7 +40,7 @@ var PURSUIT_JOB: PursuitHooks = {
       if (t.n >= t.need) {
         j.perf += JOB_PERF.task;
         careerNear(j, "boss", 0.5);
-        return { made: { head: "交差了", title: x.way.name, text: JOB_DONE[j.n % JOB_DONE.length].replace("{人}", k.people.boss), keep: false, xp: 2, money: Math.round((0.6 + x.lv * 0.25) * 10) / 10 } };
+        return { made: { head: "交差了", title: x.way.name, text: careerCall(k, x.lv, JOB_DONE[j.n % JOB_DONE.length].replace("{人}", k.people.boss)), keep: false, xp: 2, money: Math.round((0.6 + x.lv * 0.25) * 10) / 10 } };
       }
       return { say: say || "还差 " + (t.need - t.n) + " 轮就交差" };
     }

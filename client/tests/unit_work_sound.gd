@@ -7,7 +7,8 @@ const Director := preload("res://scripts/audio/audio_director.gd")
 const Pursuit := preload("res://scripts/world3d/pursuit3d.gd")
 
 
-const LOOP := {"pore": "read", "strum": "sing", "keys": "piano", "draw": "brush", "laps": "exercise", "juggle": "kick", "dribble": "kick", "rally": "kick", "birdie": "kick", "swim": "exercise", "sing": "sing", "lead": "sing", "score": "write", "huqin": "sing"}
+const LOOP := {"pore": "read", "strum": "sing", "keys": "piano", "draw": "brush", "laps": "exercise", "juggle": "kick", "dribble": "kick", "rally": "kick", "birdie": "kick", "swim": "exercise", "sing": "sing", "lead": "sing", "score": "write", "huqin": "sing",
+	"recite": "read", "chalk": "chalk", "tell": "talk", "lab": "write", "pen": "write", "mural": "brush"}
 
 
 class Ears extends Node:
@@ -39,7 +40,7 @@ func _initialize() -> void:
 	var pursuit := FileAccess.get_file_as_string("res://scripts/world3d/pursuit3d.gd")
 	for prop: String in Obs.PURSUIT_READS:
 		_need(pursuit.contains("\nvar %s" % prop), "pursuit3d.gd 里没有属性 %s 了（见 main_observer.gd 的 PURSUIT_READS）" % prop)
-	for row: Array in [["birdie3d", Obs.BIRDIE_READS], ["swim3d", Obs.POOL_READS]]:
+	for row: Array in [["birdie3d", Obs.BIRDIE_READS], ["swim3d", Obs.POOL_READS], ["study3d", Obs.STUDY_READS]]:
 		var text := FileAccess.get_file_as_string("res://scripts/world3d/%s.gd" % row[0])
 		for prop: String in row[1]:
 			_need(text.contains("\nvar %s" % prop), "%s.gd 里没有属性 %s 了（见 main_observer.gd）" % [row[0], prop])
@@ -49,7 +50,8 @@ func _initialize() -> void:
 	_need(Work.level_of(0.1) == "raw" and Work.level_of(0.4) == "mid" and Work.level_of(0.9) == "good" and Work.level_of(0.64, "good") == "good", "几级弹哪一段不对")
 	var f := _build("qing", "young")
 	# 一样做 40 秒：[响的是什么, 最少, 最多]
-	var want := {"pore": ["work_page", 3, 9], "dribble": ["work_ball", 25, 70], "juggle": ["work_kick", 15, 75], "laps": ["steps", 40, 120], "rally": ["work_paddle", 20, 50], "birdie": ["work_tap", 12, 45], "swim": ["none", 0, 0]}
+	var want := {"pore": ["work_page", 3, 9], "dribble": ["work_ball", 25, 70], "juggle": ["work_kick", 15, 75], "laps": ["steps", 40, 120], "rally": ["work_paddle", 20, 50], "birdie": ["work_tap", 12, 45], "swim": ["none", 0, 0],
+		"recite": ["steps", 14, 30], "chalk": ["work_chalk", 35, 110], "lab": ["work_drip", 10, 60], "mural": ["work_bristle", 18, 46]}
 	for what: String in Work.OWN:
 		var ears := Ears.new()
 		root.add_child(ears)
@@ -75,13 +77,14 @@ func _initialize() -> void:
 			_need(loud > 0.8 and (what == "score" or w._tune_id.begins_with("play_")), "%s 没弹出声" % what)
 		if what == "sing":
 			_need(w._tune_id.begins_with("play_sing_m"), "青长大了该是男声：" + w._tune_id)
-		if what in ["draw", "score"]:
+		if what in ["draw", "score", "pen"]:
 			_need(w._loops.has("qing") and w._loops["qing"].stream != null, "%s 没有笔声" % what)
 		w.stop()
 		_need(w.playing == 0.0, "停了还在响")
 		w.free()
 		ears.free()
 	_hands(f, motion)
+	_study_clock()
 	_own_songs(f)
 	_wet(f)
 	_match(f)
@@ -124,6 +127,20 @@ func _hands(f: Node3D, motion: String) -> void:
 		w.free()
 		ears.free()
 	f.live = ""
+
+
+## 踱步、讲题、滴定、画大画几秒一圈，两边写的是同一个数
+func _study_clock() -> void:
+	var Study: GDScript = load("res://scripts/world3d/study3d.gd")
+	var on: Dictionary = Study.get_script_constant_map()
+	var here: Dictionary = (Work as GDScript).get_script_constant_map()
+	for k: String in ["PACE", "LESSON", "RUN", "MURAL"]:
+		_need(is_equal_approx(float(on[k]), float(here[k])), "study3d.gd 的 %s 改了，work_sound.gd 要跟着改" % k)
+	_need(on.TRAIL.map(func(q: Array) -> float: return float(q[0])) == Array(Work.TREAD), "踱步的步子改了，work_sound.gd 的 TREAD 要跟着改")
+	var text := FileAccess.get_file_as_string("res://scripts/world3d/study3d.gd")
+	for line: String in ["var a := 0.24 * T", "var b := 0.47 * T", "var c := 0.76 * T", "var d := 0.90 * T", "(q - d - 1.2) / (T - d - 1.6)", "maxf(_beat(u, 0.9, 1.0, 1.02, 1.12), _beat(u, 1.25, 1.35, 1.37, 1.47))", "smoothstep(0.95, 1.05, u)",
+		"_beat(q, 0.02, 0.05, 0.42, 0.45)", "_beat(q, 0.45, 0.49, 0.56, 0.60)", "_beat(q, 0.73, 0.77, 0.93, 0.97)", "lerpf(3.0, 1.2, smoothstep(0.2, 0.42, q))", "var part := T * 0.27", "var beat := 1.7 * lerpf(1.2, 0.9, f.skill)"]:
+		_need(text.contains(line), "study3d.gd 里手到的时候改了，work_sound.gd 的 _study 要跟着改：" + line)
 
 
 ## 写过的歌：写成那一下从头响一遍；练一阵弹一首；头上冒出歌名就换成那一首；台上不练，专弹自己的

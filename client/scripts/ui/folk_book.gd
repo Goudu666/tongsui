@@ -1,12 +1,12 @@
 extends RefCounted
-## 街坊朋友那九位（docs/FOLK.md）：这会儿多大、什么身段、在干什么、会说哪句、站在哪张图上。
+## 街坊朋友那十二位（docs/FOLK.md）：这会儿多大、什么身段、在干什么、会说哪句、站在哪张图上。
 ## 只算不画：街坊那页（parts/folk.gd）、街上的人（world_view.gd 的 sync_kin）、画像（tools/shots/folk_faces.gd）都问它。
 ## 内容在 content.json 的 folk；谁过到哪儿了是服务器说的（WORLD.part_folk，server/src/part_folk.ts 的 folkView）：
 ##   who: { id: [身上的记号「,cook,shop,」, 出过的事「;8,soup;12,fight」, 走了是 died, 几岁那年] }
 ##   qing / mei: { id: [几分, 第几层, 常走动, 冷着, 做过的事「;10,taught;24,_2;33,!sides」] }
 
 const Friend := preload("res://scripts/world3d/friend3d.gd")  ## 各自的脸和头发
-const FACES := "res://art/folks/nine.png"  ## 画像：一位一行，BANDS 一列（tools/shots/folk_faces.gd 拍的）
+const FACES := "res://art/folks/friends.png"  ## 画像：一位一行，BANDS 一列（tools/shots/folk_faces.gd 拍的）
 const CELL := 176
 const BANDS := [13, 45, 60, 999]           ## 小时候 / 年轻 / 中年 / 老了，岁数到这儿为止（按那个人自己的岁数）
 const KIN := {"boy": "kin_boy", "girl": "kin_girl", "man": "kin_husband", "worker": "kin_husband", "woman": "kin_wife", "uncle": "kin_husband", "aunt": "kin_wife", "grandpa": "kin_husband_old", "granny": "kin_wife_old"}  ## 2D 的画面上借谁的身子
@@ -119,13 +119,58 @@ static func did(mem: String, key: String) -> bool:
 	return (mem + ";").contains(",%s;" % key)
 
 
-static func turn_text(d: Dictionary, id: String) -> String:
+## 那件大事怎么说。谁做过的事让它换了个样的（turns 的 yours，记在 mem 里），照换过的说
+static func turn_text(d: Dictionary, id: String, mem := "") -> String:
 	if id == "meet":
 		return str(d.meets)
 	for t in d.get("turns", []):
 		if str(t.id) == id:
-			return str(t.text)
+			var due := _due(t, mem)
+			return str(due[0].text if not due.is_empty() else t.text)
 	return ""
+
+
+## 「=seat.0」因为我，「~seat.0」因为对门：[yours 里的那一条, 是不是因为我]；没换过是空的
+static func _due(t: Dictionary, mem: String) -> Array:
+	var all: Array = t.get("yours", [])
+	for i in all.size():
+		for mark: String in ["=", "~"]:
+			if did(mem, "%s%s.%d" % [mark, t.id, i]):
+				return [all[i], mark == "="]
+	return []
+
+
+## 那件事跟我有什么关系，一句：[话, 是不是有我的缘故]。从前做过的事推了一把的先说，再是落到我身上的那一笔，再是往后还能不能去串门
+static func touch(content: Dictionary, d: Dictionary, id: String, mem: String, ta := "TA") -> Array:
+	for t in d.get("turns", []):
+		if str(t.id) != id:
+			continue
+		var due := _due(t, mem)
+		if not due.is_empty():
+			return [str(due[0].by) if due[1] else theirs(ta, str(due[0].by)), due[1]]
+		for flag in t.get("sway", {}):
+			var key := str(flag).trim_prefix("fk_%s_" % d.id)
+			if str(flag).begins_with("fk_%s_" % d.id) and did(mem, key):
+				return [str(d.mems.get(key, "")), true]
+		if t.get("mine") is Dictionary:
+			return [str(t.mine.text), false]
+		if "away" in t.get("set", []):
+			return ["人去了外地，这几年串不着门了", false]
+		var opens := _calls(content, d, t.get("set", []))
+		if not opens.is_empty():
+			return ["往后能去：" + "、".join(opens), false]
+		if "away" in t.get("drop", []):
+			return ["人回来了，又能串门了", false]
+	return ["", false]
+
+
+static func _calls(content: Dictionary, d: Dictionary, marks_: Array) -> Array:
+	var names := {}
+	for k in content.get("pursuits", {}).get("list", []):
+		if str(k.id) == "visit":
+			for w in k.ways:
+				names[str(w.id)] = str(w.name)
+	return d.get("calls", []).filter(func(x): return x.get("st", []).any(func(m): return m in marks_)).map(func(x): return names.get(str(x.way), ""))
 
 
 ## 走到跟前会说的：记着你做过什么的排前头（同一阵子里多说）
@@ -144,6 +189,8 @@ static func says(d: Dictionary, st: String, age: int, mem: String) -> Array:
 
 ## 你们之间的一条：做过的事、处到哪一层、闹过的别扭
 static func between(content: Dictionary, d: Dictionary, key: String) -> String:
+	if key.begins_with("=") or key.begins_with("~"):  # 写在那件大事底下了
+		return ""
 	if key.begins_with("_"):
 		var lv := int(key.substr(1))
 		return "处成了%s。%s" % [str(book(content).names[lv]), str(d.gives[str(lv)].text)]
@@ -153,6 +200,11 @@ static func between(content: Dictionary, d: Dictionary, key: String) -> String:
 				return str(x.text)
 		return ""
 	return str(d.get("mems", {}).get(key, ""))
+
+
+## 对门为这位做过的那一件，写成看的人读得顺的一句：「给过田壮一个鸡蛋」前头加名字，「有你一份」换成名字
+static func theirs(name_: String, did_: String) -> String:
+	return did_.replace("你", name_) if did_.contains("你") else name_ + did_
 
 
 static var _sheet: Texture2D

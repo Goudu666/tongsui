@@ -24,8 +24,9 @@ const WORLD_READS := ["actors", "weather", "stage3d"]
 ## 从 main.world.stage3d（scripts/world3d/stage3d.gd）读的：3D 小人在哪张表里
 const STAGE3D_READS := ["figures"]
 ## 一直做一件事（audio/work_sound.gd）另外从小人身上读的：演哪一出、演到第几秒、几分功夫、是不是在跑圈；从 pursuit3d.gd 读的：排好的花样、球的一脚一脚、歇了几秒
-const WORK_READS := ["live", "loop", "role", "_t", "loop_t", "skill", "stage", "jogging", "vs", "vs_t"]
-const PURSUIT_READS := ["_plan", "_hits", "_breath", "birdie"]
+const WORK_READS := ["live", "loop", "role", "_t", "loop_t", "skill", "stage", "jogging", "vs", "vs_t", "place", "dir"]
+const PURSUIT_READS := ["_plan", "_hits", "_breath", "birdie", "study"]
+const STUDY_READS := ["_done", "last_rows", "last_talk", "last_ink"]      ## 念书那几样（study3d.gd）：真干了几秒、黑板写到哪
 ## 羽毛球（birdie3d.gd）的单子；水里（swim3d.gd）在哪儿、下水几秒、这一帧溅起来的水
 const BIRDIE_READS := ["_shots"]
 const POOL_READS := ["spot", "wet", "go", "rest", "trick", "long", "clock", "pushed", "splashes"]

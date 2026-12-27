@@ -22,7 +22,7 @@
 #              pursuits 哪样爱好想自己说（不写的用线的）；lines 各条线的话：stuck 卡住了，后头四句是过去那一下（wait 自己磨过去的 / grind 咬牙磨的 / ask 问来的 / leave 搁了两天）
 lines:
   - { id: study, name: 学习, mark: 学 }
-  - { id: work, name: 工作, mark: 工, up: 升到, page: work, pay: [3, 4, 5, 6, 8, 11, 14, 19, 26, 37, 50], over: 0.4 }
+  - { id: work, name: 工作, mark: 工, up: 升到, page: work, pay: [3, 4, 5, 6, 8, 11, 14, 19, 26, 37, 50], over: 0.2 }
   - { id: read, name: 读书, mark: 书 }
   - { id: music, name: 音乐, mark: 乐, corner: 放琴的那个角 }
   - { id: paint, name: 画画, mark: 画 }
@@ -184,7 +184,7 @@ visits:
   - { ages: [13, 19], text: 手机里进来一条短信，发错了的, mood: 3 }
   - { ages: [13, 19], text: 裤腿又短了一截, mood: 3 }
   - { ages: [13, 19], text: 有人吹着口哨走过去，不是吹给你的, mood: 3 }
-  - { ages: [20, 39], text: 工资到账了，看了一眼，接着来, mood: 6 }
+  - { ages: [20, 39], text: 口袋里的钱数了一遍，叠好，接着来, mood: 6 }
   - { ages: [20, 39], text: 同学群里有人晒孩子，点了个赞, mood: 3 }
   - { ages: [20, 39], text: 快递到了，是上个月买的, mood: 5 }
   - { ages: [20, 39], text: 拔了一根白头发，才一根, mood: 3 }
@@ -304,7 +304,7 @@ visits:
   - { line: study, text: "草稿纸背面，有人画了个{thing}", mood: 5 }
   - { line: sport, text: "{who}停下来，看你做完这一组才走", mood: 5 }
   - { line: sport, text: "球场边搁着个{thing}，不知谁的", mood: 3 }
-  - { line: work, text: "{who}找过来，专等你这个窗口", mood: 6 }
+  - { line: work, text: "{who}找过来，专等你手上空下来", mood: 6 }
   - { line: work, text: "抽屉里那个{thing}，还是头一天来那会儿的", mood: 5 }
   - { line: live, text: "{who}趴在门口闻了半天，问这是什么", mood: 6 }
   - { line: live, text: "拿{thing}垫了一下，不晃了", mood: 3 }
@@ -312,14 +312,14 @@ visits:
   - { line: folk, text: "说着说着，说到{place}那年的事", mood: 5 }
 # 头上冒的话里当场拼的那一份（server/src/pursuit_echo.ts）：{work} 做过的一样、{hours} 练了多少个钟头、{ta} 对门的名字、{way} TA 正做的、{hobby} 和 {lv} TA 做哪样几级、{who} {thing} {place} {when} 照 vary.yaml 的几栏当场挑。when 几点到几点
 echoes:
-  - { text: "{work}那回，也是这么个天。" }
-  - { text: "又想起{work}了。" }
-  - { text: "要是{work}能重来一遍就好了。" }
-  - { text: "{work}，那会儿怎么做出来的？" }
-  - { text: "比{work}那阵强点了。" }
-  - { text: "{work}还搁在柜子上呢。" }
-  - { text: "手上有 {hours} 个钟头了。" }
-  - { text: "{hours} 个钟头，都去哪儿了。" }
+  - { not: [folk], text: "{work}那回，也是这么个天。" }
+  - { not: [folk], text: "又想起{work}了。" }
+  - { not: [folk], text: "要是{work}能重来一遍就好了。" }
+  - { not: [folk], text: "{work}，那会儿怎么做出来的？" }
+  - { not: [folk], text: "比{work}那阵强点了。" }
+  - { not: [folk], text: "{work}还搁在柜子上呢。" }
+  - { not: [folk], text: "手上有 {hours} 个钟头了。" }
+  - { not: [folk], text: "{hours} 个钟头，都去哪儿了。" }
   - { text: "{ta}那头忙着「{way}」呢。" }
   - { text: "{ta}的{hobby}都 {lv} 级了。" }
   - { text: "听动静，{ta}还没歇着。" }
@@ -330,7 +330,7 @@ echoes:
   - { when: [6, 8], text: "天刚亮，路上还没人。" }
   - { when: [6, 8], text: "头一口气是凉的。" }
   - { when: [6, 9], text: "早点摊该支起来了。" }
-  - { when: [7, 10], text: "上午的手最稳。" }
+  - { not: [folk], when: [7, 10], text: "上午的手最稳。" }
   - { when: [11, 13], text: "谁家炒菜了，葱花的。" }
   - { when: [11, 13], text: "晌午了，影子最短。" }
   - { when: [12, 14], text: "这个点，满楼都在睡午觉。" }
@@ -392,14 +392,14 @@ echoes:
   # {who} {thing} {place} {when} 是 vary.yaml 里那几栏，当场挑一个
   - { text: "{who}刚从底下过去了。" }
   - { text: "{who}又在{place}跟人说话呢。" }
-  - { text: "想起{place}那个{thing}。" }
+  - { not: [folk], text: "想起{place}那个{thing}。" }
   - { text: "{when}也这么做过一回。" }
-  - { text: "家里那个{thing}，该拾掇了。" }
+  - { not: [folk], text: "家里那个{thing}，该拾掇了。" }
   - { text: "{who}要是在，准得说两句。" }
-  - { text: "等会儿去{place}走走。" }
-  - { text: "{thing}搁哪儿了来着。" }
+  - { not: [folk], text: "等会儿去{place}走走。" }
+  - { not: [folk], text: "{thing}搁哪儿了来着。" }
   - { text: "听见{place}那头有人笑。" }
-  - { text: "{who}借的{thing}还没还。" }
+  - { not: [folk], text: "{who}借的{thing}还没还。" }
   - { line: music, text: "这一段像{who}走路。" }
   - { line: music, text: "{place}那股回声，学不来。" }
   - { line: music, text: "{when}听这个正好。" }
@@ -479,3 +479,9 @@ echoes:
   - { line: folk, text: "{when}那回也坐在这儿。" }
   - { line: folk, text: "{who}的事，回头再说。" }
   - { line: folk, text: "走的时候捎上{thing}。" }
+  - { line: folk, text: "{work}那回，街坊提起来还笑。" }
+  - { line: folk, text: "这条街，闭着眼也走不丢。" }
+  - { line: folk, text: "等会儿回去，顺道把醋买了。" }
+  - { line: folk, when: [7, 10], text: "买菜的都回来了。" }
+  - { line: folk, when: [14, 17], text: "板凳搬出来，人就齐了。" }
+  - { line: folk, when: [19, 22], text: "谁家灯亮着，心里有数。" }

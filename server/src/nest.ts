@@ -12,14 +12,16 @@ interface NestDef {
   x?: { [idOrLine: string]: number };
   rest?: { [when: string]: Partial<Needs> };
   does: string; text: string; by?: string;
+  /** 传得下去的 */ keep?: boolean;
   /** 这一样是一处住处：买下来就搬过去 */ house?: string;
 }
 interface NestRoom { nice: number; small?: boolean; base: string[] }
-interface Content { nest?: { items: NestDef[]; rooms: { [scene: string]: NestRoom }; ranks: { at: number; name: string; text?: string }[]; gift: string[]; chip: string; asks: NestAsk[] } }
+interface Content { nest?: { items: NestDef[]; rooms: { [scene: string]: NestRoom }; ranks: { at: number; name: string; text?: string }[]; gift: string[]; chip: string; kept: { own: string; gift: string; again: string }; asks: NestAsk[] } }
 /** 屋里的东西惹出来的事（nest.yaml 的 asks）：gets 白得一样，sells 照价卖掉一样 */
 interface NestAsk extends FreeAskDef { needs?: string[]; lacks?: string; rank?: number; options: (FreeAskOption & { gets?: string; sells?: string })[] }
 
-interface NestGot { id: string; age: number; by: Role }
+interface NestGot { id: string; age: number; by: Role; /** 上一世留下的：谁的、谁送的、传了几回 */ past?: NestPast }
+interface NestPast { who: string; ta?: string; n: number }
 interface NestOwn {
   got: NestGot[];
   /** 自己攒钱搬过去住的那一处（items 里 house 那几样的 id），和它是哪张图 */
@@ -39,8 +41,8 @@ interface NestOwn {
   /** 上回送 TA 东西是哪一天 */
   gave?: number;
 }
-interface NestNews { n: number; role: Role; kind: "buy" | "gift" | "chip" | "rank" | "sold" | "pass" | "move"; id?: string; by?: Role; text: string; amt?: number; /** 刚升到第几等；跟着搬东西一起升的，up 是那一等的一句 */ rank?: number; up?: string }
-interface LifeState { nest?: { [R in Role]: NestOwn } & { /** 最近四件，客户端照 n 认哪件没说过 */ news?: NestNews[] } }
+interface NestNews { n: number; role: Role; kind: "buy" | "gift" | "chip" | "rank" | "sold" | "pass" | "move" | "past"; id?: string; by?: Role; text: string; amt?: number; /** 刚升到第几等；跟着搬东西一起升的，up 是那一等的一句 */ rank?: number; up?: string }
+interface LifeState { nest?: { [R in Role]: NestOwn } & { /** 最近四件，客户端照 n 认哪件没说过 */ news?: NestNews[] }; /** 上一世留下、还没翻出来的那样 */ keepsake?: { [R in Role]?: { id: string } & NestPast } }
 
 var NEST_FLAG = "nb_";
 /** 东西加起来最多快几成；旧东西折几成卖 */
@@ -352,6 +354,7 @@ function nestHear(s: LifeState, c: Content, role: Role, body: any, out: LogEntry
   }
   if (typeof body.sell === "string") {
     if (!o.got.some(function (g) { return g.id === body.sell; })) return "屋里没有这一样";
+    if (o.got.some(function (g) { return g.id === body.sell && !!g.past; })) return "上辈子留下的，舍不得";
     o.got = o.got.filter(function (g) { return g.id !== body.sell; });
     var back = nestSell(s, c, role, body.sell);
     nestTell(s, { role: role, kind: "sold", id: body.sell, amt: back, text: "" });
@@ -413,8 +416,9 @@ function nestKind(d: PursuitDef): string {
 
 /** 又是一天（主线的、停下来的都算）：攒够了搬回来，换下来的没人答就卖了，墙上重挂一遍 */
 function nestDay(s: LifeState, c: Content, free: boolean): LogEntry[] {
-  if (!c.nest || !s.nest || !s.persons) return [];
-  var logs: LogEntry[] = [];
+  if (!c.nest || !s.persons) return [];
+  var logs = nestFound(s, c);
+  if (!s.nest) return logs;
   ROLES.forEach(function (r) {
     if (!s.persons![r].alive) { if (s.nest![r].want) nestRefund(s, r); return; }
     if (!free && s.nest![r].old) nestSell(s, c, r, s.nest![r].old!);
@@ -422,6 +426,56 @@ function nestDay(s: LifeState, c: Content, free: boolean): LogEntry[] {
     logs = logs.concat(nestTry(s, c, r), nestGrade(s, c, r));
   });
   return logs;
+}
+
+/** 几岁起翻得着上一世留下的那样 */
+var NEST_FOUND_AGE = 7;
+
+/** 走的时候留哪一样：TA 送的在前，再是跟得最久的 */
+function nestKeep(s: LifeState, c: Content, role: Role): ({ id: string } & NestPast) | null {
+  var best: NestGot | null = null, p = s.persons![role], score = function (g: NestGot) { return (g.by !== role ? 1000 : 0) + (g.past ? 100 : 0) - g.age; };
+  nestOwn(s, role).got.forEach(function (g) { var d = nestFind(c, g.id); if (d && d.keep && (!best || score(g) > score(best))) best = g; });
+  var g = best as NestGot | null, had = s.keepsake && s.keepsake[role];
+  if (!g) return had || null; // 走得早，那样还没翻出来：接着往下留
+  var out: { id: string } & NestPast = { id: g.id, who: p.name, n: g.past ? g.past.n + 1 : 1 };
+  if (g.by !== role) out.ta = s.persons![lifeOther(role)].name;
+  return out;
+}
+
+/** 投胎：两个人各把自己那一样带到下一世（legacy.ts 的 legacyRebirth） */
+function nestCarry(s: LifeState, c: Content, next: LifeState): void {
+  if (!c.nest || !s.persons) return;
+  ROLES.forEach(function (r) { var k = nestKeep(s, c, r); if (k) (next.keepsake = next.keepsake || {})[r] = k; });
+}
+
+/** 到了岁数，在自己屋里翻出上一世留下的那样。那会儿外头还没有这种东西的，等有了再翻出来 */
+function nestFound(s: LifeState, c: Content): LogEntry[] {
+  var logs: LogEntry[] = [], age = lifeAgeAt(s.turn);
+  if (!s.keepsake || age < NEST_FOUND_AGE) return logs;
+  ROLES.forEach(function (r) {
+    var k = s.keepsake![r], d = k && nestFind(c, k.id), p = s.persons![r];
+    if (!k || !d || !p.alive || (d.from !== undefined && eraYear(s, c) < d.from)) return;
+    delete s.keepsake![r];
+    if (nestOwn(s, r).got.some(function (g) { return nestFind(c, g.id)!.slot === d!.slot; })) return; // 这个位子已经自己添了
+    nestSettle(s, c);
+    var past: NestPast = { who: k.who, n: k.n };
+    if (k.ta) past.ta = k.ta;
+    nestOf(s)[r].got = nestOf(s)[r].got.concat([{ id: d.id, age: age, by: r, past: past }]);
+    lifeAddFlags(p, [NEST_FLAG + d.id, "nest_kept"]);
+    lifeApplySelf(p, { mood: 8 });
+    var e = lifeEntry(s, "home", c.nest!.kept[k.n > 1 ? "again" : k.ta ? "gift" : "own"].split("{a}").join(d.name).split("{who}").join(k.who).split("{ta}").join(k.ta || ""));
+    e.home = { role: r, item: d.id, name: d.name, bought: true, nest: true };
+    s.log.push(e);
+    logs.push(e);
+    nestTell(s, { role: r, kind: "past", id: d.id, by: r, text: e.text });
+  });
+  return logs;
+}
+
+/** 结局那段字里的一句 */
+function nestKeepText(s: LifeState, c: Content, role: Role): string {
+  var k = c.nest ? nestKeep(s, c, role) : null, d = k && nestFind(c, k.id);
+  return d && nestOwn(s, role).got.some(function (g) { return g.id === d!.id; }) ? "屋里的" + d.name + "没有卖，留着给往后的人。" : "";
 }
 
 /** 做完一轮：电脑陪着的把挣的记进自己那一份；人攒着的，钱一够就搬 */
@@ -524,6 +578,7 @@ function nestLook(s: LifeState, c: Content): any {
     var v: any = { at: at, side: nestSide(s, c, r), put: here.filter(function (x) { return x.own; }).map(function (x) { return x.def.id; }), base: here.filter(function (x) { return !x.own; }).map(function (x) { return x.def.id; }), own: o.got.map(function (g) { return g.id; }), hang: o.hang || [], score: score, rank: k, next: next ? next.at : 0, no: no, price: {} };
     homes.forEach(function (d) { v.price[d.id] = nestPrice(s, c, r, d); });
     if (o.house) v.house = o.house;
+    o.got.forEach(function (g) { if (g.past) v.past = g.id; });
     if (o.want) v.want = [o.want, (o.pot && o.pot[r]) || 0, (o.pot && o.pot[lifeOther(r)]) || 0];
     if (o.old) v.old = [o.old, nestPassOk(s, c, r) ? 1 : 0];
     if (o.pin !== undefined) v.pin = o.pin;
@@ -569,6 +624,7 @@ function nestPicked(s: LifeState, c: Content, role: Role, id: string, i: number)
 
 /** 内容修复（save.ts 的 lifeRepair）：已经没有的东西收走 */
 function nestRepair(s: LifeState, c: Content, notes: string[]): void {
+  if (s.keepsake) ROLES.forEach(function (r) { var k = s.keepsake![r]; if (k && !nestFind(c, k.id)) { notes.push("keepsake." + r + " 的 " + k.id + " 已不存在，摘掉"); delete s.keepsake![r]; } });
   if (!s.nest) return;
   ROLES.forEach(function (r) {
     var o = s.nest![r], kept = o.got.filter(function (g) { return !!nestFind(c, g.id); });

@@ -155,6 +155,9 @@ var _strung: Dictionary = {}    ## 两个人合着做成的那几样夹在谁家
 var ground_y := 760.0           ## 这张图最下一层地面（世界 y）
 var figures: Dictionary = {}    ## role -> Figure
 var notes: Dictionary = {}      ## role -> 我贴在 TA 背上那张的笔画（duet/back_ui.gd）；TA 的手机上永远是空的
+const LINE_LOOK := 6.0         ## 绳子上新夹了一样，退开看几秒
+var look_wide := 0.0           ## 还要退开看几秒（world_view.gd 的 _push_want）
+var _strung_seen := ""
 var stand_back := 0.0          ## 车、墙从镜头跟前过（ride3d.gd）：镜头退几步给它让地方，0 不退、1 退到头
 var riding: Dictionary = {}     ## 正坐在车里、正钻胡同的（ui/lift_ui.gd）：人先不画
 var folk_figs: Dictionary = {}  ## 街坊、路人的 2D 节点 -> Figure
@@ -665,7 +668,13 @@ func nest(part: Dictionary, fresh := "") -> void:
 ## 两个人合着做成的，夹在屋里的绳子上（pair3d.gd）：来了新的一份、换了图都来一趟，没变就不动
 func strung(line: Dictionary) -> void:
 	_strung = line
-	Strung.put(set3d, scene_id, line)
+	var ids := Strung.put(set3d, scene_id, line)
+	var all: Array = (line.get("ids", []) as Array).slice(-Strung.MOST)
+	if _strung_seen == "" and all.size() > 1:   # 才进来：早先挂着的不算新的
+		_strung_seen = str(all)
+	if not ids.is_empty() and str(ids) != _strung_seen:   # 新夹上去一样：退开几步，让人看见它挂在哪儿
+		_strung_seen = str(ids)
+		look_wide = LINE_LOOK
 
 
 ## 2D 的雨雪不该落进去的框（世界坐标像素）：只有敞着前脸的屋里（set3d.open_dry，学校教室剖面、车棚）。
@@ -1017,6 +1026,7 @@ func _process(delta: float) -> void:
 	var now := Time.get_ticks_usec()
 	_watch((now - _last_us) / 1000000.0 if _last_us > 0 else delta)
 	_last_us = now
+	look_wide = maxf(0.0, look_wide - delta)
 	_feel_heat(delta)
 	if lens != null:   # 凑近了拍，勾边的光得收着：平时那么亮是给小小的人看的，近了黑头发会照成白头发
 		rim.light_energy = minf(rim.light_energy, 0.75)

@@ -1,5 +1,5 @@
 extends SceneTree
-## 街坊朋友那九位的画像：一位一行、四个年纪一列，拍成 client/art/folks/nine.png（client/scripts/ui/folk_book.gd 的 FACES）。
+## 街坊朋友那十二位的画像：一位一行、四个年纪一列，拍成 client/art/folks/friends.png（client/scripts/ui/folk_book.gd 的 FACES）。
 ##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path client --rendering-driver opengl3 --script "$PWD/tools/shots/folk_faces.gd" [-- --out=路径]
 ## 改了 content/folk.yaml 里谁的 top（衣裳颜色）、先后，或者人物模子换了，重拍一回。
 
@@ -15,7 +15,7 @@ func _init() -> void:
 
 
 func _run() -> void:
-	var out := "res://art/folks/nine.png"
+	var out := "res://art/folks/friends.png"
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--out="):
 			out = a.substr(6)

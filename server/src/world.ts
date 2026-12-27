@@ -343,7 +343,7 @@ function worldStartDay(s: LifeState, c: Content) {
   };
   var kidAges: number[] = [];
   for (var ki = 0; ki < ROLES.length; ki++) { var ka0 = kidAgeFor(s, ROLES[ki]); if (ka0 !== null) kidAges.push(ka0); }
-  var together: EligibleCtx = { bond: s.bond, alone: false, kidAges: kidAges };
+  var together: EligibleCtx = { bond: s.bond, alone: false, kidAges: kidAges, works: s.works };
   var suits: ((e: LifeEvent) => boolean) | null = null, meetBoth: ((e: LifeEvent) => boolean) | null = null;
   if (persons.qing.alive && persons.mei.alive) {
     var both = persons.qing.flags.concat(persons.mei.flags);
@@ -370,7 +370,7 @@ function worldStartDay(s: LifeState, c: Content) {
     var role = ROLES[j];
     if (!persons[role].alive) continue;
     var flags = persons[role].flags;
-    var ctx: EligibleCtx = { bond: s.bond, alone: !persons[lifeOther(role)].alive, ta: persons[lifeOther(role)].flags };
+    var ctx: EligibleCtx = { bond: s.bond, alone: !persons[lifeOther(role)].alive, ta: persons[lifeOther(role)].flags, works: s.works, role: role };
     var myKid = kidAgeFor(s, role);
     if (myKid !== null) ctx.kidAge = myKid;
     // solo 按人算：对门遇到过的事，你也可能遇到（但同一天两人不会是同一件）

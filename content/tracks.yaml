@@ -360,6 +360,22 @@
   label: 在厂里上班
   requires: { minAge: 22, maxAge: 59, flags: [job_succeed] }
   duty: { label: 过桥上班, spot: river_bridge, arrive: [420, 480], until: 1020, needs: { hunger: 25, energy: -24 }, stats: { body: 0.07 }, money: 14 }
+# 拿琴吃饭的（m_job 的 gigs，docs/MUSIC.md）：和打零工一条路，长的是魅力，出门晚
+- id: job_gigs_r2
+  label: 跑场子 · 自己领一个班子
+  group: job_odd
+  requires: { minAge: 22, maxAge: 59, flags: [job_odd, mu_pro, rank2] }
+  duty: { label: 去场子排练, spot: river_bridge, arrive: [540, 660], until: 960, needs: { energy: -20 }, stats: { charm: 0.12 }, money: 16 }
+- id: job_gigs_r1
+  label: 跑场子 · 海报上有名字
+  group: job_odd
+  requires: { minAge: 22, maxAge: 59, flags: [job_odd, mu_pro, rank1] }
+  duty: { label: 去场子排练, spot: river_bridge, arrive: [540, 660], until: 960, needs: { energy: -20 }, stats: { charm: 0.09 }, money: 12 }
+- id: job_gigs
+  label: 跟着班子跑场
+  group: job_odd
+  requires: { minAge: 22, maxAge: 59, flags: [job_odd, mu_pro] }
+  duty: { label: 去场子排练, spot: river_bridge, arrive: [540, 660], until: 960, needs: { energy: -20 }, stats: { charm: 0.08 }, money: 7 }
 - id: job_odd_r2
   label: 打零工 · 带几个人干
   group: job_odd

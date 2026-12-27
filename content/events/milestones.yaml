@@ -660,6 +660,15 @@
       joins: succeed
       tags: [responsible]
       effects: { flags: [job_succeed, army_placed] }
+    # 琴练到了那份上的（docs/MUSIC.md）：拿它吃饭。算打零工那条路，钱多一点、来得没准，往上走的线也一样。没练到的人看不见
+    - id: gigs
+      text: 背上琴，跟着班子跑场
+      requires: { flags: [pl_music_5] }
+      lock: 手艺还不够换饭吃
+      hide: true
+      joins: odd
+      tags: [adventure, solitude]
+      effects: { self: { mood: 4 }, flags: [job_odd, mu_pro] }
     - id: odd
       text: 先打零工
       tags: [solitude]

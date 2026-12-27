@@ -33,7 +33,7 @@ const BOND_KEYS = ["sync", "close", "distance"];
 const TAGS = ["gentle", "adventure", "solitude", "responsible", "competitive", "patient"];
 // either（门外的世界，server/src/outside.ts）：{ flags?, notFlags? }，两个人里至少一个人自己满足（mirror 靠它按家境分开；solo 就是这个人自己）
 // local（server/src/outside.ts → outsideLocal）：true 只给住在河畔里的人，false 只给住在外地的（在外地念书、上班、当兵）
-const REQ_KEYS = ["minAge", "maxAge", "flags", "notFlags", "minClose", "maxClose", "minSync", "maxSync", "minDistance", "maxDistance", "alone", "kidAge", "either", "local", "tier", "gap", "near", "ta"];
+const REQ_KEYS = ["minAge", "maxAge", "flags", "notFlags", "minClose", "maxClose", "minSync", "maxSync", "minDistance", "maxDistance", "alone", "kidAge", "either", "local", "tier", "gap", "near", "ta", "work"];
 const PAIR_REQ_KEYS = ["flags", "notFlags", "minClose", "maxClose", "minSync", "maxSync", "minDistance", "maxDistance", "minMemories", "maxMemories", "minRate", "maxRate", "minTogether"];
 const LIFE_REQ_KEYS = ["flags", "notFlags", "stats", "minDiedAge", "maxDiedAge"];
 // 老物件的条件比一生小结多两样（server/src/legacy.ts → legacyPersonOk）
@@ -140,6 +140,7 @@ function checkKeys(where, obj, allowed) {
   for (const k of Object.keys(obj)) if (!allowed.includes(k)) errors.push(`${where}: 未知字段 "${k}"（可用：${allowed.join(", ")}）`);
 }
 
+const workNeeds = []; // [在哪儿写的, requires.work]：爱好读完了再查有没有这种作品
 function checkRequires(where, rq, allowed) {
   if (rq == null) return;
   if (typeof rq !== "object" || Array.isArray(rq)) return errors.push(`${where}: requires 应为对象`);
@@ -168,6 +169,16 @@ function checkRequires(where, rq, allowed) {
         else if (tk === "flags") for (const f of tv) consumed.push([`${where}.requires.ta`, f]);
       }
       if (!Object.keys(v).length) errors.push(`${where}.requires.ta: 要写 flags 或 notFlags`);
+    } else if (k === "work") {
+      // 认作品（server/src/pursuit_work.ts）：正文里的 {work} 换成那件的名字
+      if (v == null || typeof v !== "object" || Array.isArray(v)) { errors.push(`${where}.requires.work: 应为 { p, m, tag, by, with, old }`); continue; }
+      checkKeys(`${where}.requires.work`, v, ["p", "m", "tag", "by", "with", "old"]);
+      if (!v.p && !v.tag) errors.push(`${where}.requires.work: p（哪样爱好）和 tag（哪一类）至少写一个`);
+      if (v.m && !v.p) errors.push(`${where}.requires.work.m: 要和 p 一起写`);
+      if (v.by !== undefined && !["me", "ta", "any"].includes(v.by)) errors.push(`${where}.requires.work.by: me / ta / any`);
+      if (v.with !== undefined && v.with !== true) errors.push(`${where}.requires.work.with: 只能写 true`);
+      if (v.old !== undefined && !(Number.isInteger(v.old) && v.old >= 0 && v.old <= 80)) errors.push(`${where}.requires.work.old: 过了几年，0 ~ 80 的整数`);
+      workNeeds.push([where, v]);
     } else if (k === "either") {
       if (v == null || typeof v !== "object" || Array.isArray(v)) { errors.push(`${where}.requires.either: 应为 { flags?, notFlags? }`); continue; }
       for (const ek of Object.keys(v)) if (ek !== "flags" && ek !== "notFlags") errors.push(`${where}.requires.either: 未知条件 "${ek}"（可用：flags, notFlags）`);
@@ -1258,7 +1269,7 @@ for (const f of FAMILY_ENGINE_FLAGS) if (!produced.has(f)) errors.push(`成家�
 const PURSUIT_LINES = ["study", "read", "music", "paint", "sport"];
 const PURSUIT_KEYS = ["id", "name", "ages", "requires", "counts", "ranks", "ways"];
 const PURSUIT_WAY_KEYS = ["id", "name", "lv", "spots", "anywhere", "like", "requires", "lock", "who", "stats", "needs", "money", "xp", "says", "makes"];
-const PURSUIT_MAKE_KEYS = ["id", "title", "text", "steps", "rounds", "lv", "requires", "with", "money", "feat", "again", "flags", "tag"];
+const PURSUIT_MAKE_KEYS = ["id", "title", "text", "steps", "rounds", "lv", "requires", "with", "money", "feat", "again", "flags", "tag", "keep"];
 const PURSUIT_REQ_KEYS = ["minAge", "maxAge", "flags", "notFlags"];
 const PURSUIT_ANCHORS = { "@desk": /(^|_)desk(_|$)/, "@corner": /(^|_)corner(_|$)/ }; // 各家的书桌、各家放大件的那个角
 const pursuitRaw = load("pursuits/common.yaml") ?? {};
@@ -1345,13 +1356,14 @@ const pursuitSpots = []; // [在哪儿写的, 做法, 点位选择]
           for (const b of ["feat", "again"]) if (m[b] !== undefined && m[b] !== true) errors.push(`${z}.${b}: 只能写 true`);
           for (const x of m.with ?? []) if (x !== "same") pairs.push([z, x]);
           if (m.with !== undefined && !(Array.isArray(m.with) && m.with.length)) errors.push(`${z}.with: 做法 id、爱好 id 或 "same" 的列表`);
+          if (m.keep !== undefined && (m.keep !== false || m.tag)) errors.push(`${z}.keep: 只能写 false（不进作品单子），写了就不写 tag`);
           if (m.tag !== undefined && !/^[a-z]+$/.test(m.tag)) errors.push(`${z}.tag: 小写字母`);
           for (const f of m.flags ?? []) produced.add(f);
           produced.add(`pm_${k.id}_${m.id}`);
           return {
             id: m.id, title: m.title, text: m.text, rounds, lv: m.lv ?? y.lv, requires: m.requires ?? {},
             ...(m.steps ? { steps: m.steps } : {}), ...(m.with ? { with: m.with } : {}), ...(m.money ? { money: m.money } : {}), ...(m.feat ? { feat: true } : {}),
-            ...(m.again ? { again: true } : {}), ...(m.flags ? { flags: m.flags } : {}), ...(m.tag ? { tag: m.tag } : {}),
+            ...(m.again ? { again: true } : {}), ...(m.flags ? { flags: m.flags } : {}), ...(m.tag ? { tag: m.tag } : {}), ...(m.keep === false ? { keep: false } : {}),
           };
         });
         return { id: y.id, name: y.name, lv: y.lv, spots: [], anywhere: !!y.anywhere, like: y.like, requires: y.requires ?? {}, ...(y.lock ? { lock: y.lock } : {}), ...(y.who ? { who: y.who } : {}), stats: y.stats ?? {}, needs: y.needs ?? {}, money: y.money ?? 0, xp: y.xp ?? 1, says: y.says, makes };
@@ -1363,9 +1375,16 @@ const pursuitSpots = []; // [在哪儿写的, 做法, 点位选择]
       pursuits.list.push({ id: k.id, line, name: k.name, ages: k.ages, requires: k.requires ?? {}, counts: k.counts ?? [], ranks, ways });
     }
     if (line === "sport") for (const f of ["sp_hurt", "sp_scar", "sp_rival", "sp_beat", "sp_cup", "sp_cup_city", "sp_mara", "sp_vs", "sp_ten", "sp_taught", "inj_wrist", "inj_shoulder", "inj_knee", "inj_ankle"]) produced.add(f); // server/src/sport.ts 打的
-    for (const lv of [5, 8]) produced.add(`pl_${line}_${lv}`);
+    for (const lv of [2, 5, 8]) produced.add(`pl_${line}_${lv}`);
   }
   for (const [z, id] of pairs) if (!byId.has(id) && !wayIds.has(id)) errors.push(`${z}.with: 没有做法或者爱好 "${id}"`);
+  for (const [w, v] of workNeeds) {
+    const from = pursuits.list.filter((k) => !v.p || k.id === v.p).flatMap((k) => k.ways.flatMap((y) => y.makes));
+    if (!from.some((m) => (!v.m || m.id === v.m) && (!v.tag || m.tag === v.tag))) errors.push(`${w}.requires.work: 没有哪样爱好做得出这种东西（${JSON.stringify(v)}）`);
+  }
+  const holds = (t) => JSON.stringify(t ?? "").includes("{work}");
+  for (const e of events) if (!e.requires?.work && holds([e.text, e.options, e.resonance, e.dissonance])) errors.push(`${e.file ?? "events"}#${e.id}: 用了 {work} 就要写 requires.work`);
+  for (const e of events) if (holds(e.title) || holds(e.hint)) errors.push(`${e.file ?? "events"}#${e.id}: 标题和提示里不写 {work}`);
   const counted = new Map();
   for (const k of pursuits.list) for (const c of k.counts) { if (counted.has(c)) errors.push(`pursuits: 行动 ${c} 同时算在 ${counted.get(c)} 和 ${k.id} 上`); counted.set(c, k.id); }
 }

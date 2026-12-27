@@ -9,6 +9,8 @@ interface PursuitMake {
   id: string; title: string; text: string; rounds: number; lv: number;
   requires: { minAge?: number; maxAge?: number; flags?: string[]; notFlags?: string[] };
   steps?: string[]; with?: string[]; money?: number; feat?: boolean; again?: boolean; flags?: string[]; tag?: string;
+  /** false：一段小事，不算一件作品，不进单子（剪指甲、停电接着弹） */
+  keep?: false;
 }
 
 interface PursuitWay {
@@ -189,7 +191,7 @@ function pursuitGain(s: LifeState, c: Content, role: Role, def: PursuitDef, xp: 
   if (full > lv) out.held = true;
   for (var n = e.lv + 1; n <= lv; n++) {
     lifeAddFlags(p, [PURSUIT_PREFIX + def.id + "_" + n]);
-    if (n === 5 || n === 8) lifeAddFlags(p, ["pl_" + def.line + "_" + n]);
+    if (n === 2 || n === 5 || n === 8) lifeAddFlags(p, ["pl_" + def.line + "_" + n]);
   }
   if (lv > e.lv) {
     var best: StatKey = "mind", bv = -1, sum: any = {};
@@ -215,12 +217,12 @@ function pursuitGain(s: LifeState, c: Content, role: Role, def: PursuitDef, xp: 
   return logs;
 }
 
-/** 手上轮到哪样东西：照写的先后，头一样够得着、没做成过的；都做成了就在 again 的里头挑做得最少的 */
-function pursuitNext(s: LifeState, role: Role, way: PursuitWay, e: PursuitEntry): PursuitMake | null {
+/** 手上轮到哪样东西：照写的先后，头一样够得着、没做成过的；都做成了就在 again 的里头挑做得最少的。alone：要两个人凑的（with）不算 */
+function pursuitNext(s: LifeState, role: Role, way: PursuitWay, e: PursuitEntry, alone?: boolean): PursuitMake | null {
   var p = s.persons![role], age = lifeAgeAt(s.turn), best: PursuitMake | null = null;
   for (var i = 0; i < way.makes.length; i++) {
     var m = way.makes[i], n = (e.done && e.done[m.id]) || 0;
-    if (m.lv > e.lv || !pursuitMeets(p, age, m.requires)) continue;
+    if (m.lv > e.lv || (alone && m.with) || !pursuitMeets(p, age, m.requires)) continue;
     if (!m.again) { if (!n) return m; continue; }
     if (!best || n < ((e.done && e.done[best.id]) || 0)) best = m;
   }
@@ -294,7 +296,7 @@ function pursuitRound(s: LifeState, c: Content, role: Role, def: PursuitDef, way
   var made: PursuitMade | null = (said && said.made) || null, mid = "", withTa = duo && !!made;
   if (!made) {
     var m = pursuitNext(s, role, way, e), ok = !!m && (!m.with || pursuitWithOk(m, way, o.mate));
-    if (m && !ok) { m = null; for (var mi = 0; mi < way.makes.length && !m; mi++) { var mm = way.makes[mi]; if (!mm.with && mm.lv <= e.lv && pursuitMeets(p, age, mm.requires) && (mm.again || !(e.done && e.done[mm.id]))) m = mm; } }
+    if (m && !ok) m = pursuitNext(s, role, way, e, true); // TA 没在凑：先做自己做得了的
     if (m) {
       var n = ((e.wip && e.wip[m.id]) || 0) + 1, wip = pursuitCopy(e.wip);
       if (m.steps) {
@@ -306,7 +308,7 @@ function pursuitRound(s: LifeState, c: Content, role: Role, def: PursuitDef, way
         var done = pursuitCopy(e.done);
         done[m.id] = (done[m.id] || 0) + 1;
         e.done = done;
-        made = { title: m.title, text: m.text, money: m.money, feat: m.feat, tag: m.tag, flags: m.flags };
+        made = { title: m.title, text: m.text, money: m.money, feat: m.feat, tag: m.tag, flags: m.flags, keep: m.keep };
         mid = m.id; withTa = !!m.with || duo;
         if (!m.again) lifeAddFlags(p, ["pm_" + def.id + "_" + m.id]);
       } else wip[m.id] = n;

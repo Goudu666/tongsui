@@ -82,6 +82,7 @@
           again: true            # 可选
           flags: [mu_zhantai]    # 可选：做成了给这个人打上
           tag: song              # 可选：作品单子上的分类
+          keep: false            # 可选：只是一段小事（停电那晚、剪指甲），出一句话，不进作品单子
 ```
 
 ### 写在内容里装不下的：`round` 口子
@@ -112,8 +113,18 @@ interface PursuitCtx { s: LifeState; c: Content; role: Role; id: string; way: Pu
 
 ## 4. 标记、作品、事件
 
-- 升一级打 `pu_<id>_<级>`，一直留着。一条线里最高的那样到 5 级、8 级，打 `pl_<线>_5`、`pl_<线>_8`。做成一样东西打 `pm_<爱好>_<东西>`（`again` 的不打）。
+- 升一级打 `pu_<id>_<级>`，一直留着。一条线里最高的那样到 2 级（会一点了）、5 级、8 级，打 `pl_<线>_2`、`pl_<线>_5`、`pl_<线>_8`。做成一样东西打 `pm_<爱好>_<东西>`（`again` 的不打）。
 - 事件、关口、结局的 `requires.flags` 直接认这些。事件写在各自的 `content/events/<线>.yaml`。
+- **叫得出作品的名字**：事件写 `requires.work: { tag: song, old: 5 }`，单子上有对得上的才来；正文、选项、下文、共鸣里的 `{work}` 换成那件的名字，书名号自己写（`《{work}》`）。标题和提示里不能写。
+  | 条件 | 意思 |
+  | --- | --- |
+  | `p` `m` | 哪样爱好、做的是哪一样（`makes` 的 id，要和 `p` 一起写） |
+  | `tag` | 哪一类。`p` 和 `tag` 至少写一个 |
+  | `by` | `me` 自己做的（不写就是它）、`ta` 对门做的、`any` 都行。两个人的事（mirror）一律按 `any` |
+  | `with: true` | 两个人一起做的才算 |
+  | `old` | 至少过了几年 |
+
+  最好的四件里头按事件挑，一辈子回来的不总是同一件。规则在 [`pursuit_work.ts`](../server/src/pursuit_work.ts)，换字在 [`work_words.gd`](../client/scripts/ui/work_words.gd)。例子看 `content/events/music.yaml` 的 `mu_y_rope`。
 - 作品单子 `LifeState.works`，两个人的都在里头，按先后：
   `{ id, p: "paint", m: "water", by: "mei", with: true, age: 14, turn: 41, title: "一张水彩", q: 72, tag: "watercolor", at: "river|1820|autumn|1010|1" }`
   `at` 是在哪张图、横坐标、季节、几点、两个人在不在一块儿。`again` 的一样只留最好的六件，一世最多 160 件，满了先丢分数最低的。换世的时候挑最好的带进 `legacy.works`，一直留着。

@@ -22,6 +22,7 @@ const FINISH := preload("res://shaders/paint_finish.gdshader")
 const ROOT := "user://paint"
 const LIVES := 6                    ## 一台设备留几世的画
 const WIDE := Vector2i(960, 640)
+const OTHERS := 1 << 15             ## 取景那一帧，除了自己，台上的东西多挂的一层
 const TALL := Vector2i(640, 800)
 
 ## 作品的 tag → 落在什么纸上。没写的按水彩
@@ -133,42 +134,52 @@ static func make(main: Node, work: Dictionary) -> Image:
 	return await brush(main, src, work)
 
 
-## 眼前这一片。人还在画画的那张图上，就取街景里挨着自己那一块（自己在画画，不在画里）；不在了就用现成的底子
+## 眼前这一片。人还在画画的那张图上，就从同一个地方再看一眼街景，单单不画自己（自己在画画）；不在了就用现成的底子
 static func look(main: Node, work: Dictionary) -> Image:
 	var stage: Node = main.world.stage3d if main.get("world") != null else null
 	var at := str(work.get("at", "")).split("|")
 	var here: bool = stage != null and stage.active() and not main.world.actors.is_empty() and at[0] == str(main.world.scene.get("id", ""))
 	if not here:
 		return _stock(work)
+	# 屏幕上的那台相机不动。除了自己，台上的东西临时多挂一层，这台只看多出来的那层，就缺自己一个；影子照样落在地上
+	var me: Node = stage.figures.get(str(main.world.my_role)) if stage.get("figures") != null else null
+	var lent: Array = []
+	for v: VisualInstance3D in stage.root3d.find_children("*", "VisualInstance3D", true, false):
+		if me == null or not me.is_ancestor_of(v):
+			v.layers |= OTHERS
+			lent.append(v)
+	var eye := SubViewport.new()
+	eye.size = WIDE
+	eye.world_3d = stage.vp.find_world_3d()
+	eye.msaa_3d = stage.vp.msaa_3d
+	eye.positional_shadow_atlas_size = stage.vp.positional_shadow_atlas_size
+	var cam: Camera3D = stage.cam.duplicate(0)
+	cam.cull_mask = OTHERS
+	eye.add_child(cam)
+	main.add_child(eye)
+	cam.global_transform = stage.cam.global_transform
+	cam.current = true
+	eye.render_target_update_mode = SubViewport.UPDATE_ONCE
 	var vp := _canvas(main, WIDE)
 	var view := TextureRect.new()
 	view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	view.texture = stage.vp.get_texture()
-	view.material = stage.post
-	var r := _aside(main)
-	var full := Vector2(WIDE) / r.size
-	view.size = full
-	view.position = -r.position * full
+	view.texture = eye.get_texture()
+	view.size = WIDE
+	# 调色照屏幕上的来；柔光、移轴那几样是照整屏算的，对不上，关掉
+	view.material = stage.post.duplicate()
+	for k in ["sharp", "soft"]:
+		view.material.set_shader_parameter(k, eye.get_texture())
+	view.material.set_shader_parameter("far_glow", null)
+	for k in ["tilt", "glow", "halo", "fade", "corner"]:
+		view.material.set_shader_parameter(k, 0.0)
 	vp.add_child(view)
 	var img := await _shoot(vp)
+	for v: Variant in lent:
+		if is_instance_valid(v):
+			v.layers &= ~OTHERS
 	vp.queue_free()
+	eye.queue_free()
 	return img
-
-
-## 让开自己取一块景：TA 在跟前就把 TA 框进来。返回占画面的几成
-static func _aside(main: Node) -> Rect2:
-	var stage: Node = main.world.stage3d
-	var seen := Vector2(stage.vp.size)
-	var snap: Node = main.snaps
-	var me: Rect2 = snap._body(main.world.me(), seen)
-	var ta: Node2D = snap._near_ta()
-	var h := 0.86
-	var size := Vector2(h * (float(WIDE.x) / WIDE.y) * seen.y / seen.x, h)
-	var left := me.position.x > 1.0 - me.end.x
-	if ta != null:
-		left = ta.position.x < main.world.me().position.x
-	var x := me.position.x - size.x - 0.01 if left else me.end.x + 0.01
-	return Rect2(Vector2(x, me.end.y + 0.10 - h).clamp(Vector2.ZERO, Vector2.ONE - size), size)
 
 
 ## 现成的底子：那几张照着游戏拍的图，按岁数挑一张

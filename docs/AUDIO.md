@@ -291,6 +291,13 @@ Wave 3 起，`pass`/`top`/`miss`/`grow` 统一经轻微 `hall_reverb`（`wet=0.1
 过 0 是左脚落地、过 0.5 是右脚，跑起来重一点，站住以后并过去的那半步轻轻一声。没有 3D 小人（退回 2D）时按走了多远数。
 音高随阶段变（小孩轻而高，老人慢而沉）。
 
+**一直做一件事的声音**（`client/scripts/audio/work_sound.gd`，动作见 [`PURSUITS.md`](PURSUITS.md)）：看着 3D 小人的手脚出声，不是隔几秒放一段。
+
+- 弹吉他、弹琴、拉二胡、唱歌、带合唱：都是真弹真唱游戏的主题，循环着放，分手生（0 到 2 级）、会了（3 到 6）、手熟（7 到 10）三段，`sfx/play_<哪样>_{raw,mid,good}.ogg`，配乐自己让开。弹错、调弦、忘词的那几出，声音跟着轻下去。唱歌小时候是细嗓子，长大了青是男声。
+- 写歌是铅笔响，哼一遍的时候真哼；写成一首，收尾响一小段（`made_song`）。台上唱完鞠躬，底下拍手。
+- 翻书、画画、跑步喘气、颠球、拍球、乒乓球，都落在手脚碰上的那一下，时刻照 `pursuit3d.gd` 的同一条式子算。`tests/unit_work_sound.gd` 让真小人演四十秒，数响了几下。
+- 没有 3D 小人的时候退回行动音。
+
 音量在菜单里拖（`ui/system_menu.gd`：右上角的菜单按钮、手机返回键、Esc）：**音乐**、**街上**（环境音）、**动静**（音效和脚步）三条，0~100，拖到底是静音。导演的 `set_volume(bus, v, save)` 把它乘在混音表的总线音量上（`linear_to_db`），松手才写 `user://audio.cfg`（键 music / ambience / sfx）。以前右上角那颗三档按钮（乐 → 响 → 静）存的 `level` 在 `_load_settings` 里换算：响 = 音乐 0，静 = 三条都 0；写过一回新键就删掉 `level`。
 
 观察者对不上就不出声、不报错，代价是主场景改名后声音会悄悄哑掉。所以它的依赖都列成了表：`READS`（读主场景的哪些属性）、`SIGNALS`（听哪些联机信号）、`PAGE_SCENE`（哪个页面放哪首）、`TEXT_KINDS`（靠哪几个字认按钮）。`tests/unit_audio.gd` 对着 `main.gd` 和 `lifeline_client.gd` 的源码查这几张表，名字不在了 CI 就红。按钮想指定音效，给它设 meta `sfx`（`tap / back / shake / birth / option / none`），比按字认稳。
@@ -425,7 +432,8 @@ godot --headless --path client -s res://tests/audio_capture.gd -- --out=/tmp/t.w
 ## 8. 管线和授权
 
 全部声音由 `tools/audio/` 的 Python 代码生成。配乐的乐器取自录下来的音色库（`sampler.py`）；
-环境音和音效是一件件材料搭出来的（`mat.py`：敲木头瓷器铁皮、气泡、水流、摩擦、发动机、人声），洗碗、水龙头是真录音（`recordings/`）。混响是卷积一个合成出来的房间。详见 [tools/audio/README.md](../tools/audio/README.md)。
+环境音和音效是一件件材料搭出来的（`mat.py`：敲木头瓷器铁皮、气泡、水流、摩擦、发动机、人声），洗碗、水龙头是真录音（`recordings/`）。
+12-27 起，鸡鸭猫狗、虫鸟、雨、水、海、车、门铃、脚步这些世上真有的声音，换成了 FSD50K 里标 CC0 的录音（`tongsui_audio/field.py`，哪条用在哪儿在 `field.json`）；新歌的乐器和人声也是真录音（`songs/live.py`、`songs/voice.py`）。为什么这么改、拿什么判断好坏，见 [`AUDIO_STUDY.md`](AUDIO_STUDY.md)。混响是卷积一个合成出来的房间。详见 [tools/audio/README.md](../tools/audio/README.md)。
 
 - 旋律、编曲、声景均为《同岁》原创，随仓库同一授权。**用到的别人的录音只有 `client/audio/LICENSE.md` 里列的那些**，加新的先核实许可、写进那份文件。
   口诀「小皮球，架脚踢」是民间童谣，这里只借了它的说话节奏，音高是新写的。

@@ -33,6 +33,7 @@ TONGSUI_AUDIO_OUT=/tmp/try python3 tools/audio/build_audio.py music --only old  
 | `tongsui_audio/highlight.py` | 高光：关口揭晓（rise / pass / top / miss）和长大（grow_*） |
 | `tongsui_audio/mat.py` | 材料零件：敲（木头、瓷、铁皮、石头）、气泡、水、油锅、摩擦、布、纸、发动机、说话声 |
 | `tongsui_audio/tape.py`、`recordings/` | 真录音：剪一段、接成循环。来源和许可见 `recordings/README.md` |
+| `tongsui_audio/field.py`、`field.json` | 真录音：FSD50K 里标 CC0 的，头一回用自动下载；从第几秒剪到第几秒、放多响都在 json 里。`TONGSUI_FIELD=0` 退回合成的 |
 | `tongsui_audio/places.py` | 29 张图的声音：铺底、现场的音乐、单发 |
 | `tongsui_audio/amb.py` | 环境音的总表（`LOOPS` / `SHOTS`，并进 `places.py` 的）、早先的几样、响度 |
 | `tongsui_audio/foley.py` | 拟音：六十多种行动音、十二种地面的脚步 |

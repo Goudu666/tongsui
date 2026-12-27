@@ -24,7 +24,7 @@ const WORLD_READS := ["actors", "weather", "stage3d"]
 ## 从 main.world.stage3d（scripts/world3d/stage3d.gd）读的：3D 小人在哪张表里
 const STAGE3D_READS := ["figures"]
 ## 一直做一件事（audio/work_sound.gd）另外从小人身上读的：演哪一出、演到第几秒、几分功夫、是不是在跑圈；从 pursuit3d.gd 读的：排好的花样、球的一脚一脚、歇了几秒
-const WORK_READS := ["live", "loop_t", "skill", "stage", "jogging"]
+const WORK_READS := ["live", "loop_t", "skill", "stage", "jogging", "vs", "vs_t"]
 const PURSUIT_READS := ["_plan", "_hits", "_breath"]
 ## 从 3D 小人（scripts/world3d/motion3d.gd）读的：一整步走到哪儿（0 左脚落地、0.5 右脚落地）、走没走、跑没跑
 const FIGURE_READS := ["phase", "walking", "_runs"]
@@ -346,7 +346,7 @@ func _process(delta: float) -> void:
 			_watch_feet(str(r), fig, pos, r == me, gain if actor.visible else 0.0, delta)
 		elif moved > 0.0 and moved < 80.0 and bool(actor.get("walking")) and actor.visible:
 			audio.step(str(r), pos, moved, r == me, gain)
-	audio.work.watch(figures, me, spots, near, delta)
+	audio.work.watch(figures, me, spots, near, delta, _acts)
 
 
 ## 3D 正在画的话，两个小人；不然是空的

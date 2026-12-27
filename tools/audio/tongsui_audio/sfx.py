@@ -444,6 +444,38 @@ ACTIONS = {**foley.ACTIONS, "sleep": cord, "school": lambda: amb.school_bell(Tru
 STEPS = foley.STEPS
 WORK = {k: v for k, v in field.use({k: None for k in field.CLIPS if k.startswith("work_")}).items() if v}      # 一直做一件事（client/scripts/audio/work_sound.gd）：翻书、铅笔、拍球……
 
+
+
+def _pong(name: str, wood: bool) -> np.ndarray:
+    """乒乓球：赛璐珞的空壳碰一下，不到一毫秒就弹开。碰台子是台面的木头跟着响，碰拍子隔着一层胶皮，闷一点、短一点。"""
+    rng = rng_for(name)
+    k = 1 + rng.uniform(-.04, .04)
+    n = sec(0.16)
+    shell = modal(n, [3150 * k, 5400 * k, 7900 * k], [0.007, 0.005, 0.003], [0.55, 0.4, 0.25], rng, 0.0004)
+    if wood:
+        body = modal(n, [405 * k, 760 * k, 1290 * k, 2050 * k], [0.022, 0.018, 0.012, 0.008], [0.5, 0.75, 0.8, 0.45], rng, 0.0008)
+    else:
+        body = lp(modal(n, [560 * k, 980 * k, 1450 * k], [0.013, 0.011, 0.008], [0.8, 0.9, 0.5], rng, 0.0016), 3800)
+        shell = shell * 0.5
+    return body + shell
+
+
+def _erhu_train() -> np.ndarray:
+    """拿二胡学火车：短弓越拉越快，末了两声汽笛。"""
+    from . import sampler
+    seq, t, gap = [], 0.35, 0.34
+    while t < 3.2:
+        seq.append((t, gap * 0.55, 62 if len(seq) % 4 else 57, 0.75 if len(seq) % 4 == 0 else 0.5))
+        t, gap = t + gap, max(0.085, gap * 0.93)
+    seq += [(3.45, 0.42, 81, 0.8), (3.95, 0.75, 78, 0.85)]
+    return sampler.line(seq, 5.2, "erhu")
+
+
+for _n in "ab":
+    WORK["work_paddle_" + _n] = lambda n=_n: _pong("paddle" + n, False)
+    WORK["work_table_" + _n] = lambda n=_n: _pong("table" + n, True)
+WORK["work_train"] = _erhu_train
+
 PEAKS = {"tap": -8, "page": -12, "toast": -10, "type": -16, "error": -8, "stamp": -6, "coin": -10}
 # 脚步按响度对齐（不然走起来一步轻一步重），峰值不过 -6。
 # 沙沙的那几种地 2~6 kHz 占得多，再轻 2 dB（和 analyze.py 的 HARSH_LU 同一个口径）；草和沙子本来就轻

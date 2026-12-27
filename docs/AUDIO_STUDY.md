@@ -121,13 +121,24 @@
 | --- | --- | --- | --- |
 | [VSCO 2 CE](https://github.com/sgossner/VSCO-2-CE)（`SFZ` 分支） | 管弦乐：弦乐组、独奏小提琴、铜管、木管、竖琴 | CC0 | 弦乐、铜管、木管 |
 | [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums) | 爵士鼓，近的远的六路话筒 | CC0 | 所有真鼓 |
-| [Swirly Drums](https://github.com/sfzinstruments/karoryfer.swirly-drums) | 独立摇滚的鼓，刷子、小打击乐 | CC0 | 备用 |
+| [Swirly Drums](https://github.com/sfzinstruments/karoryfer.swirly-drums) | 独立摇滚的鼓，刷子、小打击乐 | CC0 | 老年两首的鼓刷 |
 | [Black And Blue Basses](https://github.com/sfzinstruments/karoryfer.black-and-blue-basses)、[Growlybass](https://github.com/sfzinstruments/karoryfer.growlybass)、[Meatbass](https://github.com/sfzinstruments/karoryfer.meatbass) | 电贝斯两把，低音提琴一把 | CC0 | 贝斯 |
 | [Emilyguitar](https://github.com/sfzinstruments/karoryfer.emilyguitar)、[Shinyguitar](https://github.com/sfzinstruments/karoryfer.shinyguitar) | 电吉他干声，空心爵士吉他 | CC0 | 清音和失真吉他、爵士吉他 |
 | [Weresax](https://github.com/sfzinstruments/karoryfer.weresax) | 中音萨克斯 | CC0 | 萨克斯 |
 | [Splendid Grand Piano](https://github.com/sfzinstruments/SplendidGrandPiano) | 斯坦威 | 公有领域 | 钢琴 |
 | [jRhodes3d](https://github.com/sfzinstruments/jlearman.jRhodes3d) | 1977 年的 Rhodes 电钢 | 录音 CC BY 4.0，拿来做音乐 CC0 | 电钢 |
-| [FSD50K](https://huggingface.co/datasets/Fhrozen/FSD50k) 里标 CC0 的一万九千多条 | freesound 上的真实声音 | 逐条 CC0，用到的记在 `client/audio/LICENSE.md` | 动作声、环境声 |
+| [FSD50K](https://huggingface.co/datasets/Fhrozen/FSD50k) 里标 CC0 的一万九千多条 | freesound 上的真实声音 | 逐条 CC0，用到的逐条记在 `tools/audio/tongsui_audio/field.json` | 动作声、环境声、歌里的人声 |
 
 播放程序是 [sfizz](https://github.com/sfztools/sfizz)（BSD）的 `sfizz_render`，自己编译。环境变量：`TONGSUI_SFZ` 库放在哪个目录，`TONGSUI_SFIZZ` 播放程序在哪儿，`TONGSUI_GM=1` 全退回音色库。
 管弦那套库一个键一个毛病（偏音最多三十分、忽大忽小、起得慢），`python3 -m songs.live` 逐键量一遍，存成 `live_cal.json`，弹的时候一个音一个音补回来。
+
+## 6. 改下来学到的
+
+**一件一件抽掉再打分**（leave-one-out）：把一首歌少放一件乐器各出一版，看分怎么动。抽掉反而涨分的就是拖后腿的。比调 EQ、调响度管用得多，那两样几乎不动分。
+
+- 《周末买菜》换真鼓以后掉了 0.3，抽掉鼓又回来：沙锤贴着话筒录的，比踩镲响十几分贝。退后 14 dB 就好了。同一回还查出开着的踩镲一直没出声（键和踏板的配法和一般的鼓不一样）。
+- 合成贝斯换真贝斯、合成主奏换真主奏，涨得最多：《海边那班车》7.06 → 7.84，《小皮球》7.35 → 7.82。
+- 共振峰滤波器做的人声，听音模型听成「特雷门琴、警报」。换成真人的元音过 WORLD 声码器（`voice.py`），听成「哼歌、摇篮曲、清唱」，单放的爱听分 5.5 → 7.0。
+- 萨克斯放进《霓虹》反而掉分，没用。
+
+**这些分不是人的耳朵**：模型学的是大家打的平均分，对「像不像这个地方、这个岁数」一无所知。它只用来找毛病和比两版，拿主意还得靠听。

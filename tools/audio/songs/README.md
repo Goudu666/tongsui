@@ -57,6 +57,9 @@ python3 pack_songs.py /tmp/songs/deliver young   # 压进 client/audio/songs/
 | 文件 | 内容 |
 | --- | --- |
 | `engine.py` | 合成器（锯齿、FM、人声共振峰）、鼓、混响、压缩、限幅、音色库播放、`Song`（时间线和混音） |
+| `live.py` | 真乐器：照谱子弹 SFZ 采样库，逐键补偏音和响度；没装库就返回空，`engine.font` 自己退回音色库 |
+| `voice.py` | 真人的嗓子唱谱子（WORLD 声码器），`engine.vox_line` 有它就用它；要 `pip install pyworld` |
+| `practice.py` | 一直练琴、唱歌的时候听见的：吉他、钢琴、二胡、男声女声、合唱，各分手生、会了、手熟 |
 | `theme.py` | 共用的旋律、和弦指法 |
 | `real.py` | 按真乐器发声的道理现算的拨弦（尼龙吉他、爵士吉他、低音提琴）、电钢、长笛、真鼓单发 |
 | `band.py` | 真乐队的录音棚：分层的真鼓、过箱头箱体的电吉他、钢弦吉他、贝斯、管风琴和会转的喇叭、扫弦和指弹的谱子 |
@@ -81,7 +84,7 @@ python3 pack_songs.py /tmp/songs/deliver young   # 压进 client/audio/songs/
 
 - MuseScore_General 音色库，MIT，<https://packages.ubuntu.com/noble/musescore-general-soundfont>
 - 单发采样（底鼓、镲、响指、木鱼等），CC0，<https://github.com/sonic-pi-net/sonic-pi/tree/dev/etc/samples>
-- 真鼓：Colombo Acoustic Drumkit，GPL，附带「写进曲子里不受 GPL 约束」的例外，<https://packages.ubuntu.com/noble/hydrogen-drumkits>
+- 真乐器和人声：见 `client/audio/LICENSE.md`，怎么装见 `docs/AUDIO_STUDY.md` 第 5 节。没装的时候鼓退回 Colombo Acoustic Drumkit（GPL，附带「写进曲子里不受 GPL 约束」的例外），别的退回上面的音色库
 - 其余都是这里的代码合成的。旋律、和声、编曲原创，没有照着哪首歌写。
 
 到 2026-12-24 为止，做歌的过程里没有人耳听着调，只量过数。

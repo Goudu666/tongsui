@@ -2,19 +2,22 @@ extends Node
 ## 一直做一件事的声音（docs/PURSUITS.md；动作在 world3d/pursuit3d.gd）：看着 3D 小人的手脚出声，不是自己放自己的。
 ##   看书   翻页那一下纸响                      画画   起稿是铅笔，上色是画笔，抬手蘸颜料就停
 ##   弹吉他、弹琴   真弹：手生磕磕绊绊，会了，手熟了，三段都是游戏的主题；弹错、调弦的时候轻下去
+##   拉二胡、唱歌、带合唱   一样是真拉真唱，分三段；写歌是铅笔响，哼一遍的时候真哼
+##   乒乓球   碰拍、碰墙、落台，照 pursuit3d.gd 的球走
 ##   跑步   原地颠着的脚步，歇下来喘两口        颠球、拍球   球碰着脚、碰着地的那一下
-## 观察者（main_observer.gd）每帧喂 watch()。素材：sfx/work_*.ogg（真录音）、sfx/play_*.ogg（tools/audio/songs/practice.py）。
+## 观察者（main_observer.gd）每帧喂 watch()。素材：sfx/work_*.ogg（真录音）、sfx/play_*.ogg（tools/audio/songs/practice.py，唱的是真人的嗓子）。
 ## 两个人都在弹的时候只放一个人的（自己的先），两段同一支曲子速度不同，叠着听是乱的。
 
 const SFX_DIR := "res://audio/sfx/"
 ## 这几样自己出声，观察者就不再放行动音了（借来的动作带着借来的声音：练吉他会响二胡）
-const OWN := ["pore", "strum", "keys", "draw", "laps", "juggle", "dribble"]
-const PLAYS := {"strum": "guitar", "keys": "piano"}
+const OWN := ["pore", "strum", "keys", "draw", "laps", "juggle", "dribble", "rally", "sing", "lead", "score", "huqin"]
+const PLAYS := {"strum": "guitar", "keys": "piano", "huqin": "huqin", "sing": "sing", "lead": "choir", "score": "sing"}
 ## 几分功夫算「会了」、算「手熟」
 const LEVELS := [["good", 0.65], ["mid", 0.3], ["raw", 0.0]]
 const PLAY_DB := -3.0
 const LOOP_DB := {"work_pencil": -12.0, "work_brush": -12.0}
-const HUSH := {"strum": ["flub", "tune"], "keys": ["flub", "page"], "draw": ["measure", "lean", "dip", "smudge"]}   ## 演到这几出，手不在弦上、纸上
+const HUSH := {"strum": ["flub", "tune"], "keys": ["flub", "page"], "draw": ["measure", "lean", "dip", "smudge"],
+	"sing": ["crack", "learn", "bow"], "lead": ["cutoff"], "huqin": ["flub", "train"], "score": ["hum", "strike", "count", "aha"]}   ## 演到这几出，手不在弦上、纸上
 const THEIRS_DB := -6.0
 
 var audio: Node                       ## 声音导演
@@ -39,7 +42,7 @@ func owns(fig: Object) -> bool:
 
 
 ## 每帧一回。figs：角色 → 3D 小人（没有 3D 就是空的）；gain：角色 → 离听的人多近（0~1，自己是 1）
-func watch(figs: Dictionary, me: String, where: Dictionary, gain: Dictionary, delta: float) -> void:
+func watch(figs: Dictionary, me: String, where: Dictionary, gain: Dictionary, delta: float, acts := {}) -> void:
 	var by := ""
 	for r: String in where:
 		var fig: Variant = figs.get(r)
@@ -66,10 +69,24 @@ func watch(figs: Dictionary, me: String, where: Dictionary, gain: Dictionary, de
 					_dribble(r == me, g, fig, t, skill, trick, st)
 				"juggle":
 					_juggle(r == me, g, fig, t, st)
-				"strum", "keys":
+				"rally":
+					_rally(r == me, g, fig, t, skill, trick, st)
+				"strum", "keys", "sing", "lead", "huqin":
+					if trick != str(st.get("trick", "")):
+						if trick == "train":
+							_hit("work_train", r == me, g, -8.0)
+						elif trick == "bow" and str(acts.get(r, "")) == "perform":      # 台上唱完鞠躬，底下拍手
+							_hit("act_claps", r == me, g, -8.0)
+					st.trick = trick
 					if by == "" or r == me:
 						by = r
-						_pick_tune(what, skill, trick, r == me, g, delta)
+						_pick_tune(what, _voice(r, fig) if what == "sing" else str(PLAYS[what]), skill, trick, r == me, g, delta)
+				"score":
+					if trick == "hum" and (by == "" or r == me):
+						by = r
+						_pick_tune(what, _voice(r, fig), minf(skill, 0.6), "", r == me, g * 0.6, delta)
+					elif not trick in HUSH.score:
+						scratch = "work_pencil"
 			st.t = t
 		_was[r] = st
 		_scratch(r, scratch, r == me, g, delta)
@@ -157,6 +174,25 @@ func _juggle(mine: bool, g: float, fig: Object, t: float, st: Dictionary) -> voi
 				_hit("work_kick_" + ["a", "b", "c"][randi() % 3], mine, g, -9.0 if h.by == "foot" else -12.0)
 
 
+## 球走到哪儿和 pursuit3d.gd 的 _rally 是同一个数：0 碰拍，自己练是 0.26 碰墙、0.62 落台；两个人对打，一去一回各落一次台
+func _rally(mine: bool, g: float, fig: Object, t: float, skill: float, trick: String, st: Dictionary) -> void:
+	var old := 1.15 if str(fig.get("stage")) == "old" else 1.0
+	var mate: Variant = fig.get("vs")
+	var pair := mate is Object and is_instance_valid(mate) and str(mate.get("live")) == "rally"
+	var long := lerpf(1.18, 0.86, skill) * (1.2 if old > 1.0 else 1.0)
+	if pair:
+		long = lerpf(1.55, 1.15, (skill + float(mate.get("skill"))) * 0.5) * old
+		t = float(fig.get("vs_t")) + (0.0 if float(fig.get("dir")) > 0.0 else long * 0.5)
+	var now := t / long
+	var was := float(st.get("beat", now))
+	st.beat = now
+	if now <= was or now - was > 0.5 or trick in ["serve", "bounce", "wipe", "miss"]:
+		return
+	for h: Array in ([[0.0, "work_paddle_", -10.0], [0.30, "work_table_", -12.0]] if pair else [[0.0, "work_paddle_", -10.0], [0.26, "work_table_", -13.0], [0.62, "work_table_", -11.0]]):
+		if floorf(now - float(h[0])) > floorf(was - float(h[0])):
+			_hit(str(h[1]) + ["a", "b"][randi() % 2], mine, g, float(h[2]))
+
+
 func _hit(cue: String, mine: bool, g: float, db: float, pitch := 1.0) -> void:
 	audio.cue(cue, db + 6.0 + (0.0 if mine else THEIRS_DB) + linear_to_db(g) + randf_range(-1.5, 1.0), pitch * randf_range(0.96, 1.04), "Steps" if mine else "Theirs")
 
@@ -171,9 +207,13 @@ static func level_of(skill: float, now := "") -> String:
 	return "raw"
 
 
-func _pick_tune(what: String, skill: float, trick: String, mine: bool, g: float, delta: float) -> void:
-	var kind: String = PLAYS[what]
-	var id := "play_%s_%s" % [kind, level_of(skill, _tune_id.get_slice("_", 2) if _tune_id.begins_with("play_" + kind) else "")]
+## 谁的嗓子：小时候都是细的，长大了青是男声
+static func _voice(r: String, fig: Object) -> String:
+	return "sing_m" if r == "qing" and str(fig.get("stage")) != "childhood" else "sing_f"
+
+
+func _pick_tune(what: String, kind: String, skill: float, trick: String, mine: bool, g: float, delta: float) -> void:
+	var id := "play_%s_%s" % [kind, level_of(skill, _tune_id.get_slice("_", _tune_id.get_slice_count("_") - 1) if _tune_id.begins_with("play_" + kind) else "")]
 	if id != _tune_id:
 		if _tune.playing and _tune.volume_db > -45.0:       # 先把上一段收下去
 			_fade_tune(-60.0, delta)

@@ -14,6 +14,7 @@ interface CareerDef {
   fork: { text: string; lead: { label: string; text: string; ranks: string[] }; hand: { label: string; text: string; ranks: string[] } };
   ways: { lead: string[]; hand: string[] };
   small: { boss: string[]; mate: string[]; foe: string[] };
+  days: { name: string; in: string; good: string; fair: string }[];
   beats: { who: CareerWho; lv: number; text: string[]; a: CareerSide; b: CareerSide }[];
 }
 interface CareerShop { id: string; name: string; sign: string; need: CareerNeed; cost: number; also?: string; goods: { title: string; text: string }[]; guests: string[]; grow: { title: string; text: string; cost: number }[]; regulars: { who: string; beats: { text: string[]; a: CareerSide; b: CareerSide }[] }[] }
@@ -55,6 +56,8 @@ interface CareerJob {
   shop?: CareerTill;
   /** 十级以后跟着学的人：清单里第几个、走了几步（0 是刚来）、上一步是第几轮；教出来过几个 */
   pupil?: { i: number; k: number; n: number }; taught?: number;
+  /** 上过几天班（day 是最近那天：哪一岁哪一天）；今天是大日子的：清单里第几个、干了几轮、里头几轮是够难的活 */
+  work?: number; day?: string; big?: { i: number; n: number; hard: number };
   /** 从前干过哪几行 */
   was?: string[];
 }
@@ -405,6 +408,35 @@ function careerFoe(s: LifeState, c: Content, role: Role, k: CareerDef, j: Career
   if (now <= was || now < 3 || (now === JOB_SEAT.lv && j.seat === "open")) return;
   var name = pursuitFind(c, j.id)!.ranks[now - 1];
   careerSay(s, role, k.people.foe + (now > lv ? "抢先一步：" : "也赶上来了：") + name);
+}
+
+/** 大日子：上几天班轮一个；干几轮算过完；里头几轮够难才算漂亮；那天手快多少 */
+var JOB_BIG = { every: 4, need: 8, hard: 6, x: 1.35 };
+
+/** 上班的一轮算进日子里。大日子早上说一声，干够了、或者拖到了第二天，给一张 */
+function careerBig(s: LifeState, role: Role, k: CareerDef, j: CareerJob, lv: number, way: PursuitWay): PursuitMade | null {
+  var day = s.turn + "." + s.free!.day, was = j.big, end = false;
+  if (j.day !== day) {
+    j.day = day;
+    j.work = (j.work || 0) + 1;
+    end = !!was;
+    if (was) delete j.big;
+    if (j.work % JOB_BIG.every === 0) {
+      j.big = { i: (j.work / JOB_BIG.every - 1) % k.days.length, n: 0, hard: 0 };
+      careerSay(s, role, "今天" + k.days[j.big.i].name + "。" + careerCall(k, lv, k.days[j.big.i].in));
+    }
+  }
+  if (j.big) {
+    j.big.n++;
+    if (way.lv >= lv - 2) j.big.hard++;
+    if (j.big.n >= JOB_BIG.need) { was = j.big; end = true; delete j.big; }
+  }
+  if (!end || !was) return null;
+  var d = k.days[was.i], good = was.hard >= JOB_BIG.hard;
+  j.perf += good ? JOB_PERF.task : 4;
+  if (good) { careerNear(j, "boss", 0.5); careerNear(j, "mate", 0.5); }
+  lifeApplySelf(s.persons![role], { mood: good ? 9 : 3 });
+  return { head: "大日子", rate: good ? 5 : 3, title: d.name, text: careerCall(k, lv, good ? d.good : d.fair), feat: good, keep: false, xp: good ? 3 : 1.5, money: Math.round((good ? 2 + lv * 0.5 : 1) * 10) / 10 };
 }
 
 /** 跟着学的人隔几轮走一步；一个出师了，隔几轮再来下一个 */

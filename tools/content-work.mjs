@@ -32,7 +32,7 @@ export function readWork({ careers, shops, pupils, pursuits, produced, errors, c
   const seen = new Set();
   const outCareers = careers.map((k) => {
     const at = `careers.yaml#${k.id}`;
-    checkKeys(at, k, ["id", "flags", "all", "need", "kin", "in", "out", "people", "review", "seat", "fork", "ways", "small", "beats"]);
+    checkKeys(at, k, ["id", "flags", "all", "need", "kin", "in", "out", "people", "review", "seat", "fork", "ways", "small", "days", "beats"]);
     if (!wayOf.has(k.id) || seen.has(k.id)) errors.push(`${at}: 要在 pursuits/work.yaml 里有同名的一行，不许重`);
     seen.add(k.id);
     if (!(Array.isArray(k.flags) && k.flags.every((f) => /^(job|mu)_[a-z]+$/.test(f)))) errors.push(`${at}.flags: 主线认这一行的 job_ 标记`);
@@ -65,6 +65,14 @@ export function readWork({ careers, shops, pupils, pursuits, produced, errors, c
       if (!(k.small?.[w]?.length >= 3)) errors.push(`${at}.small.${w}: 至少三句`);
       for (const t of k.small?.[w] ?? []) word(`${at}.small.${w}`, t, 24);
     }
+    if (!(k.days?.length >= 3)) errors.push(`${at}.days: 大日子至少三个`);
+    const days = (k.days ?? []).map((d, i) => {
+      if (d.length !== 4) errors.push(`${at}.days[${i}]: [叫什么, 早上那句, 办得漂亮, 办得凑合]`);
+      word(`${at}.days[${i}]`, d[0], 7);
+      word(`${at}.days[${i}].in`, d[1], 24);
+      for (const t of d.slice(2)) word(`${at}.days[${i}]`, t, 40);
+      return { name: d[0], in: d[1], good: dot(d[2]), fair: dot(d[3]) };
+    });
     const count = { boss: 0, mate: 0, foe: 0 };
     let last = 0;
     const beats = (k.beats ?? []).map((b, i) => {
@@ -80,7 +88,7 @@ export function readWork({ careers, shops, pupils, pursuits, produced, errors, c
       return { who: b.who, lv: b.lv, text: text.map(dot), a: side(`${z}.a`, b.a), b: side(`${z}.b`, b.b) };
     });
     if (count.mate < 2 || count.foe < 2 || count.boss < 2) errors.push(`${at}.beats: 三个人各至少来两回`);
-    return { id: k.id, flags: k.flags, ...(k.all ? { all: true } : {}), need: need(`${at}.need`, k.need), kin: k.kin ?? [], in: k.in, out: k.out, people: k.people, review: { name: k.review?.name, good: dot(k.review?.good), fair: dot(k.review?.fair), poor: dot(k.review?.poor) }, seat: (k.seat ?? []).map((x, i) => (i ? dot(x) : x)), fork, ways: k.ways, small: k.small, beats };
+    return { id: k.id, flags: k.flags, ...(k.all ? { all: true } : {}), need: need(`${at}.need`, k.need), kin: k.kin ?? [], in: k.in, out: k.out, people: k.people, review: { name: k.review?.name, good: dot(k.review?.good), fair: dot(k.review?.fair), poor: dot(k.review?.poor) }, seat: (k.seat ?? []).map((x, i) => (i ? dot(x) : x)), fork, ways: k.ways, small: k.small, days, beats };
   });
   for (const p of jobs) if (!seen.has(p.id)) errors.push(`careers.yaml: 少了 "${p.id}"（pursuits/work.yaml 里有这一行）`);
   const kinds = new Set();

@@ -137,6 +137,11 @@ func _run() -> void:
 	check(sent({"do": "office", "way": "wk_of_draft"}) == 1, "点交代的那张，直接去干")
 	check(page.lock({"id": "chef", "line": "work"}, {}) == "你不干这一行" and page.lock({"id": "guitar", "line": "music"}, {}) == "", "别的行当做不了，爱好照旧")
 
+	# 大日子：几天前就写着，到了那天顶上也写
+	var big_job: Dictionary = job.duplicate(true)
+	big_job["big"] = ["年底交总结", 2]
+	await world({"qing": big_job}, {"office": [6, 45, 0]}, ["job_desk"])
+	check(main.modal_body.find_children("*", "Label", true, false).any(func(l): return l.text.contains("再上 2 天班，年底交总结")), "写着还有几天")
 	# 差两级就收的写明白，排在差得远的前头
 	await world({"qing": job}, {"office": [6, 45, 0], "read": [4, 0, 0]}, ["job_desk"])
 	await tab("换一行")

@@ -194,7 +194,7 @@ function rounds(s, id, way, n, on = () => {}) {
 // ---------- 7. 盼头、存档修复 ----------
 {
   const s = lifeAt(30, { flags: ["job_cook", "sk_cook"], lv: { chef: 5 }, money: 20 }), aims = J(G("PART_WORK").aims(s, C, "qing"));
-  assert.deepEqual(aims.map((a) => a.span), ["now", "now", "years", "life", "years"], "刚升上来的那级也交（满的），盼头那边才认得出是做成了");
+  assert.deepEqual(aims.map((a) => a.span), ["now", "now", "years", "life", "years", "years"], "刚升上来的那级也交（满的），盼头那边才认得出是做成了");
   assert.ok(aims.every((a) => a.name && a.need > 0 && a.have <= a.need && a.done));
   assert.ok(aims.some((a) => a.id.startsWith("wk_shop_")));
   G("careerJob")(s, C, "qing");
@@ -325,4 +325,28 @@ function rounds(s, id, way, n, on = () => {}) {
   assert.equal(p.money, day + 3); assert.equal(till.best, 500);
   assert.equal(JSON.stringify(JSON.parse(JSON.stringify(s)).persons.qing.job), JSON.stringify(p.job), "全在存档里");
   console.log("✓ 店做大三步，两位熟客各来三回，记得上回；一天一结账");
+}
+
+// ───────────────────────── 11. 大日子：上四天班轮一个，早上说一声，干难的活才漂亮
+{
+  const play = (way) => {
+    const s = lifeAt(33, { flags: ["job_cook"], lv: { chef: 6 } }), p = s.persons.qing, out = [], k = career("chef"), w = hob("chef").ways.find((x) => x.id === way);
+    G("freeDo")(s, C, "qing", "chef", way);
+    G("careerJob")(s, C, "qing");
+    for (let d = 1; d <= 9; d++) {
+      s.free.day = d;
+      for (let n = 0; n < 9; n++) { const m = G("careerBig")(s, "qing", k, p.job, 6, w); if (m) out.push([d, m.title, m.text]); if (d === 4 && !n) { assert.ok(s.free.visit.text.startsWith("今天" + k.days[0].name)); assert.ok(G("PART_WORK").boost(s, C, "qing", hob("chef"), w).by.includes(k.days[0].name), "那天手快"); assert.equal(G("PART_WORK").view(s, C).qing.big.length, 3); } }
+    }
+    return { out, k, s };
+  };
+  const hard = play("wk_ck_wok"), easy = play("wk_ck_wash");
+  assert.deepEqual(hard.out, [[4, hard.k.days[0].name, hard.k.days[0].good], [8, hard.k.days[1].name, hard.k.days[1].good]]);
+  assert.equal(easy.out[0][2], easy.k.days[0].fair, "挑轻省的干，凑合过去");
+  // 干到一半歇了，第二天补一张凑合的
+  const { s } = hard, p = s.persons.qing; p.job.work = 11; s.free.day = 20;
+  assert.equal(G("careerBig")(s, "qing", hard.k, p.job, 6, hob("chef").ways[0]), null);
+  s.free.day = 21;
+  assert.equal(G("careerBig")(s, "qing", hard.k, p.job, 6, hob("chef").ways[0]).text, hard.k.days[2].fair);
+  for (const c of W.careers) assert.ok(c.days.length >= 3);
+  console.log("✓ 大日子：四天一个，早上说一声，干难的活才办得漂亮");
 }

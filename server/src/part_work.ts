@@ -81,6 +81,8 @@ function careerSee(s: LifeState, c: Content, role: Role): any {
   if (j.grade) out.grade = j.grade;
   if (j.path) out.path = j.path;
   if (j.heat && j.heat > 1) out.hot = true;
+  var days = j.work || 0;
+  out.big = j.big ? [k.days[j.big.i].name, 0, JOB_BIG.need - j.big.n] : [k.days[Math.floor(days / JOB_BIG.every) % k.days.length].name, JOB_BIG.every - (days % JOB_BIG.every)];
   if (j.seat) out.seat = j.seat;
   if (j.pupil && j.pupil.k >= 0) out.pupil = [c.work!.pupils[j.pupil.i % c.work!.pupils.length].name, j.pupil.k];
   if (j.taught) out.taught = j.taught;
@@ -154,6 +156,7 @@ var PART_WORK: LifePart = {
     var p = s.persons![role], j = p.job, k = j && careerFind(c, j.id);
     if (!j || !k || def.id !== j.id) return null;
     var kin = careerKin(c, p, k, j.shop && careerShop(c, j.shop.k)), a = 1 + kin.lv * 0.012, b = 1 + j.r.mate * 0.008, w = j.path && k.ways[j.path].indexOf(way.id) >= 0 ? 1.18 : 1;
+    if (j.big) return { x: a * b * w * JOB_BIG.x, by: "今天" + k.days[j.big.i].name };
     return { x: a * b * w, by: w > 1 ? "走的正是这条路" : a >= b ? kin.name + "的底子" : k.people.mate + "帮着" };
   },
 
@@ -272,6 +275,11 @@ var PART_WORK: LifePart = {
     }
     put("mid_" + now.id, "years", "当上" + careerTitle(c, p, now.id, 8), lv, 8, "干到了" + careerTitle(c, p, now.id, 8) + "。", "级");
     put("top_" + now.id, "life", "做到" + careerTitle(c, p, now.id, 10), lv, 10, "这一行走到头了，" + careerTitle(c, p, now.id, 10) + "。", "级");
+    var k = careerFind(c, now.id)!, j = p.job && p.job.id === now.id ? p.job : null, days = (j && j.work) || 0, turn = Math.floor(days / JOB_BIG.every);
+    for (var b = Math.max(1, turn); b <= turn + 1; b++) {
+      var big_ = k.days[(b - 1) % k.days.length];
+      put("day_" + now.id + b, "years", big_.name + "那天", days - (b - 1) * JOB_BIG.every, JOB_BIG.every, big_.in + "。", "天班");
+    }
     var t = careerTill(s, role), shop = t && careerShop(c, t.k), dream = shop ? null : careerDream(c, p);
     if (shop) {
       for (var g = Math.max(0, t!.goods - 1); g < Math.min(shop.goods.length, t!.goods + 1); g++) put("goods_" + shop.id + g, "years", "店里添上" + shop.goods[g].title, t!.goods, g + 1, shop.goods[g].text, "样");

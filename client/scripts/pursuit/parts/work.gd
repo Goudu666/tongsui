@@ -64,6 +64,9 @@ func line_sub() -> String:
 
 
 func note() -> Dictionary:
+	var big := T.list(mine().get("big"))
+	if big.size() == 3 and str(ui._me().get("id", "")) == str(mine().get("id", "-")):
+		return {"title": "今天" + str(big[0]), "pct": int(100.0 * (8 - int(big[2])) / 8.0)}
 	var task := T.list(mine().get("task"))
 	if task.size() < 3 or int(task[1]) >= int(task[2]) or str(ui._me().get("id", "")) != str(mine().get("id", "-")):
 		return {}
@@ -141,8 +144,14 @@ func _mine(box: VBoxContainer) -> void:
 		"perf": int(d.get("perf", 0)), "stars": int(d.get("stars", 0)),
 		"ta": "%s：%s · %s" % [ui._name(), _trade(ta), rank(str(ta.id), int(ta.get("lv", 0)), ta)] if ta.has("id") and ui._ta_here() else "",
 	}))
+	var lines := PackedStringArray()
+	var big := T.list(d.get("big"))
+	if big.size() >= 2:
+		lines.append("今天%s，干得越难越漂亮，再有 %d 轮" % [str(big[0]), int(big[2])] if int(big[1]) == 0 else "再上 %d 天班，%s" % [int(big[1]), str(big[0])])
 	if str(d.get("seat", "")) == "open":
-		Kit.label(box, "%s还空着，谁先到八级归谁" % str(T.list(c.get("seat"))[0]), P.FS_LABEL, P.INK_MID)
+		lines.append("%s还空着，谁先到八级归谁" % str(T.list(c.get("seat"))[0]))
+	if not lines.is_empty():
+		Kit.label(box, "。".join(lines), P.FS_LABEL, P.INK_MID)
 	var pupil := T.list(d.get("pupil"))
 	if pupil.size() == 2 or int(d.get("taught", 0)) > 0:
 		var bits := PackedStringArray()

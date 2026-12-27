@@ -100,6 +100,7 @@ function careerSee(s: LifeState, c: Content, role: Role): any {
   if (j.pupil && j.pupil.k >= 0) out.pupil = [c.work!.pupils[j.pupil.i % c.work!.pupils.length].name, j.pupil.k];
   if (j.taught) out.taught = j.taught;
   if (j.great && k.greats[j.great.i]) out.great = [k.greats[j.great.i].name, j.great.k, Math.floor(j.great.n), careerGreatNeed(s, role, k), j.great.k ? k.greats[j.great.i].steps[j.great.k - 1] : ""];
+  if (j.off) { out.off = [j.off.who, j.off.k]; ["rev", "perf", "big", "seat", "hot", "foe"].forEach(function (x) { delete out[x]; }); }
   careerForkSee(s, role, k, j, lv, out);
   if (j.task && s.free && j.task.turn === s.turn && j.task.day === s.free.day) out.task = [j.task.way, j.task.n, j.task.need];
   var t = careerTill(s, role);
@@ -160,6 +161,7 @@ var PART_WORK: LifePart = {
     careerRank(x.s, x.c, x.role);
     var p = x.s.persons![x.role], j = p.job, k = j && careerFind(x.c, j.id);
     if (!j || !k || x.def.id !== j.id) return;
+    if (j.off) return;
     if (x.t.lv && x.t.lv >= 5 && !x.self) {
       var foe = pursuitLevelOf(x.c, j.foe);
       var up = foe >= x.t.lv ? JOB_FOE_UP.ahead : j.r.foe >= 5 ? JOB_FOE_UP.near : JOB_FOE_UP.far;
@@ -204,6 +206,10 @@ var PART_WORK: LifePart = {
     // 急的只摆头一件：卖什么、走哪条路、大活、要人，排在来说话的和熟客前头
     var kind = careerKindAsk(s, c, role, k), great = careerGreatAsk(s, role, k, j, lv), away = careerCrewAsk(s, role, k, j);
     if (kind) out.push(kind);
+    if (j.off) { // 退下来了，同事、上司、挖人的都不来问了；大活是接班的来问
+      if (great) { great.who = j.off.who; out.push(great); }
+      return out.concat(shop);
+    }
     if (lv >= 6 && !j.path) out.push({ id: JOB_ASK + "fork", now: true, who: k.people.boss, text: k.fork.text, options: [{ label: k.fork.lead.label, text: k.fork.lead.text, mood: 6 }, { label: k.fork.hand.label, text: k.fork.hand.text, mood: 6 }] });
     if (great) out.push(great);
     if (away) out.push(away);
@@ -286,7 +292,9 @@ var PART_WORK: LifePart = {
   visits: function (s, c, role) {
     var p = s.persons![role], j = careerJob(s, c, role), k = j && careerFind(c, j.id), out: { text: string; mood?: number; spark?: boolean }[] = [], d = s.free!.who[role];
     if (!j || !k) return out;
-    if (d && d.id === j.id) {
+    if (j.off) {
+      if (d && d.id === j.id) JOB_OFF_SAY.forEach(function (t) { out.push({ text: t.replace("{人}", j!.off!.who), mood: 5 }); });
+    } else if (d && d.id === j.id) {
       k.small.boss.forEach(function (t) { out.push({ text: careerCall(k!, pursuitLv(p, j!.id), t) }); });
       k.small.mate.forEach(function (t) { out.push({ text: t, mood: 5 }); });
       k.small.foe.forEach(function (t) { out.push({ text: careerCall(k!, pursuitLv(p, j!.id), t), spark: true }); });
@@ -332,7 +340,7 @@ var PART_WORK: LifePart = {
     put("mid_" + now.id, "years", "当上" + careerTitle(c, p, now.id, 8), lv, 8, "干到了" + careerTitle(c, p, now.id, 8) + "。", "级");
     put("top_" + now.id, "life", "做到" + careerTitle(c, p, now.id, 10), lv, 10, "这一行走到头了，" + careerTitle(c, p, now.id, 10) + "。", "级");
     var k = careerFind(c, now.id)!, j = p.job && p.job.id === now.id ? p.job : null, days = (j && j.work) || 0, turn = Math.floor(days / JOB_BIG.every);
-    for (var b = Math.max(1, turn); b <= turn + 1; b++) {
+    for (var b = Math.max(1, turn); b <= turn + 1 && !(j && j.off); b++) {
       var big_ = k.days[(b - 1) % k.days.length];
       put("day_" + now.id + b, "years", big_.name + "那天", days - (b - 1) * JOB_BIG.every, JOB_BIG.every, big_.in[Math.floor((b - 1) / k.days.length) % 2] + "。", "天班");
     }

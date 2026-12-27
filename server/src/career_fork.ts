@@ -3,7 +3,7 @@
 //   磨手艺的（hand）：别人做不了的难题一件一件送上门。成不成看级数，没成的过一阵再来，下回把握大些；拉上对头一起，更稳，功劳对半。
 // 带出来的人、做成的难题记在 Person.did，换了行当再回来还在。
 
-interface CareerDef { /** [叫什么, 来的那天, 长了本事, 出挑那天] */ crew: string[][]; /** [叫什么, 送来时说的, 这回没成, 做成了] */ hard: string[][] }
+interface CareerDef { /** [叫什么, 来的那天, 长了本事, 出挑那天] */ crew: string[][]; /** [叫什么, 送来时说的, 这回没成, 做成了] */ hard: string[][]; /** 六十岁退下来：末一天，往后四回。{人} 是接班的 */ off: string[] }
 interface CareerCrew {
   /** 三个人各攒了几分；各有几轮没派出去 */
   pts: number[]; idle: number[];
@@ -181,4 +181,39 @@ function careerForkSee(s: LifeState, role: Role, k: CareerDef, j: CareerJob, lv:
 function careerForkCall(k: CareerDef, lv: number, m: PursuitMade): PursuitMade {
   m.text = careerCall(k, lv, m.text);
   return m;
+}
+
+// ---------- 六十岁以后 ----------
+interface CareerJob { /** 退下来了：第几轮退的、接班的叫什么、往后的日子过到第几回 */ off?: { n: number; who: string; k: number } }
+
+/** 退下来以后隔几轮有一回；三级以上才算有份工可退 */
+var JOB_OFF = { age: 60, lv: 3, every: 13 };
+var JOB_OFF_AT = ["有人还记得", "又过了些日子", "路上碰见的", "这一行的事"];
+/** 退下来以后，屋里飘过去的 */
+var JOB_OFF_SAY = ["{人}看见你来，先把椅子让出来", "{人}干到一半，回头看了你一眼", "新来的悄悄问{人}，那是谁", "有人喊了声师傅，你跟{人}一块儿回了头", "{人}给你倒了杯茶，茶叶放多了", "你伸手去够从前搁东西的地方，{人}没挪过"];
+
+/** 接班的：带出来还在身边的，再是带过的，再是教出来的，都没有就是新来的 */
+function careerHeir(s: LifeState, c: Content, role: Role, k: CareerDef, j: CareerJob): string {
+  var p = s.persons![role], w = j.crew, own = [0, 1, 2].filter(function (i) { return careerDid(p, k.id + ".c" + i) && !careerDid(p, k.id + ".g" + i); });
+  if (own.length) return k.crew[own[0]][0];
+  if (w) { var top = [0, 1, 2].filter(function (i) { return !careerDid(p, k.id + ".g" + i); }).sort(function (a, b) { return w!.pts[b] - w!.pts[a]; }); if (top.length) return k.crew[top[0]][0]; }
+  if (j.taught && j.pupil) return c.work!.pupils[(j.pupil.i + c.work!.pupils.length - 1) % c.work!.pupils.length].name;
+  return k.crew[2][0];
+}
+
+/** 六十岁起过一轮：头一轮是退下来那天，往后隔一阵一回。没有考评、没有对头、没人派活 */
+function careerOff(s: LifeState, c: Content, role: Role, k: CareerDef, j: CareerJob, lv: number): PursuitMade | null {
+  if (!j.off) {
+    if (lifeAgeAt(s.turn) < JOB_OFF.age || lv < JOB_OFF.lv) return null;
+    j.off = { n: j.n, who: careerHeir(s, c, role, k, j), k: 0 };
+    delete j.task;
+    delete j.big;
+    lifeApplySelf(s.persons![role], { mood: 8 });
+    return { head: "退下来那天", title: careerTitle(c, s.persons![role], k.id, lv), text: k.off[0].replace("{人}", j.off.who), feat: true, keep: false, xp: 2, money: 6, flags: ["wk_off"] };
+  }
+  if (j.off.k >= k.off.length - 1 || j.n - j.off.n < JOB_OFF.every) return null;
+  j.off.n = j.n;
+  j.off.k++;
+  lifeApplySelf(s.persons![role], { mood: 8 });
+  return { head: "退下来以后", title: JOB_OFF_AT[j.off.k - 1], text: k.off[j.off.k].split("{人}").join(j.off.who), feat: j.off.k === k.off.length - 1, keep: false, xp: 2 };
 }

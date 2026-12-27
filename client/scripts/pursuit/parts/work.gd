@@ -109,7 +109,7 @@ func fill_line(box: VBoxContainer) -> void:
 	row.add_theme_constant_override("separation", 10)
 	box.add_child(row)
 	for x in [["", "手上的活"], ["jobs", "换一行" if d.has("id") else "找份工作"], ["shops", "自己开店"], ["past", "履历"]]:
-		if x[0] == "" and not d.has("id"):
+		if (x[0] == "" and not d.has("id")) or (x[0] == "jobs" and d.has("off")):  # 退下来的不换行了
 			continue
 		var b := Bits.Pick.new(str(x[1]), 0, ui._color(), tab_at == x[0])
 		b.pressed.connect(func():
@@ -141,12 +141,16 @@ func _mine(box: VBoxContainer) -> void:
 		people = [[str(who.boss), r[0], "上司" if id != "shop" else "房东"], [str(who.mate), r[1], "搭档" if id != "shop" else "邻居"], [str(who.foe), r[2], "对头"]]
 		if id == "shop":
 			people[0][0] = "收房钱的"
+	var off := T.list(d.get("off"))  # 六十岁退下来了：没有考评，头一个是接班的
+	if off.size() == 2 and people.size() == 3:
+		people[0][0] = str(off[0])
+		people[0][2] = "接班"
 	box.add_child(Papers.Badge.new(ui._color(), {
 		"mark": SHOP_MARKS.get(str(till.get("k", "")), MARKS.get(id, "工")), "title": rank(id, lv, d), "trade": _trade(d), "lv": lv, "pct": int(row[1]),
 		"next": "再往上是" + rank(id, lv + 1, d) if lv < 10 else "这一行走到头了", "foe": int(d.get("foe", 0)), "people": people,
 		"hot": bool(d.get("hot", false)), "seat": str(d.get("seat", "")),
-		"review": "%s还有 %d 轮" % [str(T.dict(c.get("review")).get("name", "考评")), int(d.get("rev", 0))] if d.has("rev") else "干上一轮就认识人了",
-		"perf": int(d.get("perf", 0)), "stars": int(d.get("stars", 0)),
+		"review": "%s还有 %d 轮" % [str(T.dict(c.get("review")).get("name", "考评")), int(d.get("rev", 0))] if d.has("rev") else ("退下来了，爱来就来" if off.size() == 2 else "干上一轮就认识人了"),
+		"perf": int(d.get("perf", 0)) if off.size() < 2 else int(off[1]) * 25, "stars": int(d.get("stars", 0)),
 		"ta": "%s：%s · %s" % [ui._name(), _trade(ta), rank(str(ta.id), int(ta.get("lv", 0)), ta)] if ta.has("id") and ui._ta_here() else "",
 	}))
 	var lines := PackedStringArray()

@@ -1179,6 +1179,7 @@ function lifeEndDay(s: LifeState, c: Content): LogEntry[] {
   } else {
     eraTick(s, c, out); // 到了年份的年代大事（era.ts），赶在新一天开张之前：今天的行动和关口按新的规矩
     homeSync(s, c, out); // 家里添了什么、收起了什么（home.ts）：三档人家各按各的年份
+    nestDay(s, c, false).forEach(function (e) { out.push(e); }); // 自己攒着的那样，钱够了搬回来（nest.ts）
     wishSync(s, c, out); // 六十岁那天早上：心里还搁着几桩事（wish.ts）
     worldStartDay(s, c);
   }
@@ -1236,7 +1237,7 @@ function lifeEnding(s: LifeState, c: Content): EndingResult {
   }
   var out: EndingResult = { pair: pair, lives: lives };
   for (var q = 0; q < ROLES.length; q++) {
-    var later = birthLater(c, s.persons![ROLES[q]]);
+    var later = birthLater(c, s.persons![ROLES[q]], nestWorth(s, c, ROLES[q]));
     if (later !== null) (out.later = out.later || {})[ROLES[q]] = later;
   }
   return out;

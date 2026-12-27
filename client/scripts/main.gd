@@ -2108,9 +2108,10 @@ func _on_log_entries(data: Dictionary) -> void:
 				_toast(Era.log_line(e))
 		elif kind == "home":
 			# 家里添了样东西（content/home.yaml）：一行字带过，不弹窗。屋里那样东西当天就摆出来了（home_life.gd）
+			# 自己攒回来的（nest）不走这行：有自己的卡（pursuit/parts/home.gd）
 			var h := _dict(e.get("home"))
 			var thing := str(h.get("name", ""))
-			if thing == "":
+			if thing == "" or bool(h.get("nest", false)):
 				continue
 			if str(h.get("role", "")) == my_role:
 				var line := str(e.get("text", ""))

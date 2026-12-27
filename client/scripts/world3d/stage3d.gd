@@ -24,6 +24,7 @@ const Look := preload("res://scripts/world3d/look3d.gd")
 const Mood := preload("res://scripts/world3d/mood3d.gd")
 const Cine := preload("res://scripts/world3d/cine3d.gd")
 const Traces := preload("res://scripts/world3d/traces3d.gd")
+const Nest := preload("res://scripts/world3d/nest3d.gd")
 const Weld := preload("res://scripts/world3d/weld3d.gd")
 const Pool := preload("res://scripts/world3d/pool3d.gd")
 
@@ -125,6 +126,7 @@ var _shown_for := 0.0             ## 到这张图几秒了
 var cine := Cine.new()           ## 镜头自己的动作：开场、推背景、跟走
 
 var world: Node = null          ## world_view
+var _nest: Dictionary = {}      ## 自己攒回来的东西摆在哪（WORLD.part_home，nest3d.gd）
 var vp: SubViewport             ## 实时 3D
 var soft_vp: SubViewport        ## 四分之一糊图
 var glow_vp: SubViewport        ## 十六分之一：亮处透出来的光（look3d.gd）
@@ -642,6 +644,15 @@ func recall() -> void:
 	var main: Node = world.get_parent() if world != null else null
 	if main != null and "life" in main:
 		Traces.put(set3d, scene_id, main.life, season)
+	nest(_nest)
+
+
+## 自己攒回来的东西（nest3d.gd）：WORLD.part_home 来了新的一份、换了图都来一趟。摆的没变就不动。fresh 是刚搬进来的那样
+func nest(part: Dictionary, fresh := "") -> void:
+	_nest = part
+	if part.is_empty() or world == null:
+		return
+	Nest.put(set3d, scene_id, part, str(world.my_role) if "my_role" in world else "qing", world.get_parent(), season, fresh)
 
 
 ## 2D 的雨雪不该落进去的框（世界坐标像素）：只有敞着前脸的屋里（set3d.open_dry，学校教室剖面、车棚）。

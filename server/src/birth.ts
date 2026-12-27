@@ -202,16 +202,16 @@ function birthMorning(s: LifeState, c: Content, role: Role) {
 }
 
 /** 手头够得上哪一等：兜里的钱加上房子，够得着哪一等的 worth 就是哪一等 */
-function birthWorthTier(c: Content, p: Person): number {
-  var l = c.birth.later, worth = p.money, t = 0;
+function birthWorthTier(c: Content, p: Person, things?: number): number {
+  var l = c.birth.later, worth = p.money + (things || 0), t = 0;
   for (var f in l.assets) if (lifeHasFlag(p, f)) worth += l.assets[f];
   for (var i = 0; i < c.birth.tiers.length; i++) if (worth >= c.birth.tiers[i].worth) t = c.birth.tiers[i].tier;
   return t;
 }
 
-/** 走的时候落到哪一等。走得早的不论 */
-function birthLater(c: Content, p: Person): number | null {
-  return p.diedAtAge === null || p.diedAtAge < c.birth.later.minAge ? null : birthWorthTier(c, p);
+/** 走的时候落到哪一等。走得早的不论。things 是屋里那些东西折价值多少（nest.ts 的 nestWorth） */
+function birthLater(c: Content, p: Person, things?: number): number | null {
+  return p.diedAtAge === null || p.diedAtAge < c.birth.later.minAge ? null : birthWorthTier(c, p, things);
 }
 
 /** 结局那段字里的一句：生在哪儿，走到了哪一等 */

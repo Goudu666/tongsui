@@ -195,13 +195,14 @@ interface PursuitCtx { s: LifeState; c: Content; role: Role; id: string; way: Pu
   | `with: true` | 两个人一起做的才算 |
   | `old` | 至少过了几年 |
   | `seen` | 前头哪件事说起过的那一件（写事件 id）。十岁夹了半张纸的那本，六十岁掉出来的还是那本 |
+  | `past: true` | 上辈子做的那一件（`legacy.works`，只找最近的一世），要写 `tag`，不写 `old`。能认的几类见 `pursuit.ts` 的 `PURSUIT_LAST`，要添一类先加在那儿。例子看 `content/events/pastworks.yaml` |
 
   说起过的作品记在 `on` 里，单子满了也不丢它。事件送到客户端时带着 `piece`，卡上左边摆的就是那一件（[`keepsake.gd`](../client/scripts/pursuit/keepsake.gd)）。
 
   最好的四件里头按事件挑，一辈子回来的不总是同一件。规则在 [`pursuit_work.ts`](../server/src/pursuit_work.ts)，换字在 [`work_words.gd`](../client/scripts/ui/work_words.gd)。例子看 `content/events/music.yaml` 的 `mu_y_rope`。
 - 作品单子 `LifeState.works`，两个人的都在里头，按先后：
   `{ id, p: "paint", m: "water", by: "mei", with: true, age: 14, turn: 41, title: "一张水彩", q: 72, tag: "watercolor", at: "river|1820|autumn|1010|1" }`
-  `at` 是在哪张图、横坐标、季节、几点、两个人在不在一块儿。`again` 的一样只留最好的六件，一世最多 160 件，满了先丢分数最低的。换世的时候挑最好的带进 `legacy.works`，一直留着。
+  `at` 是在哪张图、横坐标、季节、几点、两个人在不在一块儿。`again` 的一样只留最好的六件，一世最多 160 件，满了先丢分数最低的。换世的时候留八件进 `legacy.works`：两个人写的书、看的书、画、歌先各挑一件（这辈子回来找过人的排前头），剩下的给分数最高的。下辈子还碰得上（`past`）。
 
 ## 5. 消息（OP 51 `PURSUIT`）
 

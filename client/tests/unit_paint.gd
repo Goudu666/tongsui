@@ -7,6 +7,10 @@ const Stage3D := preload("res://scripts/world3d/stage3d.gd")
 var bad := 0
 
 
+class FakeMain extends Node:
+	var life := {"life": 2}
+
+
 func _initialize() -> void:
 	_run()
 
@@ -62,6 +66,17 @@ func _run() -> void:
 				fresh.free()
 			c.free()
 	ok(books >= 20, "认得出是书的只有 %d 本" % books)
+	# 上辈子的：书是旧的；画认的是那一世存下的那张，没记是哪一张的老存档不去找
+	var old := Keepsake.cover({"id": 7, "p": "read", "m": "across", "tag": "mybook", "title": "《河对岸》", "age": 40, "life": 1}, 10)
+	ok(old.worn() == 1.0 and old._title() == "河对岸", "上辈子的书该是旧的，书皮上不印书名号")
+	old.free()
+	var fake := FakeMain.new()
+	root.add_child(fake)
+	var was: String = Art.DayAlbum.line
+	Art.DayAlbum.line = "x"
+	ok(Art.path_of(fake, {"id": 5, "life": 1}).ends_with("x_1/5.jpg") and Art.path_of(fake, {"id": 5}).ends_with("x_2/5.jpg") and Art.path_of(fake, {"life": 1}) == "", "上辈子的画到上一世那格里找")
+	Art.DayAlbum.line = was
+	fake.free()
 	var box := VBoxContainer.new()
 	root.add_child(box)
 	Keepsake.beside(box, "自己那张", 40, "正文", {"id": 3, "p": "paint", "m": "dusk", "tag": "water", "title": "天擦黑", "age": 12}, 45)

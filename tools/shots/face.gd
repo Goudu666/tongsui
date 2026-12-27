@@ -310,7 +310,9 @@ func _world() -> void:
 			["pb_y_crack", 24, {"id": 902, "p": "paint", "m": "ta", "tag": "portrait", "title": "不像", "age": 15, "q": 62, "by": "qing", "at": "x|0|autumn|1010|1"}],
 			["rb_o_dark", 70, {"id": 903, "p": "read", "m": "lamp", "tag": "book", "title": "灯塔上的猫", "age": 9, "q": 40, "by": "qing"}],
 			["rb_m_homework", 41, {"id": 904, "p": "read", "m": "cabbage", "tag": "poem", "title": "白菜", "age": 17, "q": 70, "by": "qing"}],
-			["mu_y_rope", 23, {"id": 905, "p": "guitar", "m": "knock", "tag": "song", "title": "敲三下", "age": 19, "q": 70, "by": "qing"}]]:
+			["mu_y_rope", 23, {"id": 905, "p": "guitar", "m": "knock", "tag": "song", "title": "敲三下", "age": 19, "q": 70, "by": "qing"}],
+			["wl_r_stall", 10, {"id": 906, "p": "read", "m": "across", "tag": "mybook", "title": "河对岸", "age": 44, "q": 88, "by": "qing", "life": 1}],
+			["wl_p_left", 9, {"id": 907, "p": "paint", "m": "dusk", "tag": "oil", "title": "天擦黑", "age": 38, "q": 82, "by": "qing", "at": "x|0|autumn|1010|1", "life": 1}]]:
 			var was: int = main.world.age
 			main.world.age = it[1]
 			main.cards.on_event_started({"event": {"roles": ["qing"], "eventId": it[0], "kind": "solo", "work": it[2].title, "piece": it[2]}})

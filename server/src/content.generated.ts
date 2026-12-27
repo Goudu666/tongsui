@@ -138376,7 +138376,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "b124a9f259f1",
+ "version": "c99c3a263235",
  "drama": {
   "recall": {
    "letter": {
@@ -196211,6 +196211,7 @@ var CONTENT: Content = {
       "requires": {
        "minAge": 8
       },
+      "near": "paint",
       "stats": {
        "mind": 0.26,
        "charm": 0.16
@@ -197888,6 +197889,7 @@ var CONTENT: Content = {
       "anywhere": true,
       "like": "perform",
       "requires": {},
+      "near": "hear",
       "stats": {
        "charm": 0.26
       },
@@ -197967,6 +197969,9 @@ var CONTENT: Content = {
          "TA 说随便",
          "说了随便又不满意"
         ],
+        "with": [
+         "hear"
+        ],
         "again": true,
         "keep": false
        },
@@ -197980,6 +197985,23 @@ var CONTENT: Content = {
         "steps": [
          "TA 哼了两句，忘了名字",
          "照着哼的往下找"
+        ],
+        "with": [
+         "hear"
+        ],
+        "again": true,
+        "keep": false
+       },
+       {
+        "id": "ask_ready",
+        "title": "先练熟一首",
+        "text": "练顺了，留着，哪天坐下就能弹。",
+        "rounds": 5,
+        "lv": 5,
+        "requires": {},
+        "steps": [
+         "挑 TA 爱听的",
+         "难的那句单练"
         ],
         "again": true,
         "keep": false
@@ -199779,6 +199801,7 @@ var CONTENT: Content = {
       "anywhere": false,
       "like": "piano",
       "requires": {},
+      "near": "hear",
       "stats": {
        "charm": 0.3
       },
@@ -199851,6 +199874,9 @@ var CONTENT: Content = {
          "TA 靠在琴边上",
          "说了句什么，没听清"
         ],
+        "with": [
+         "hear"
+        ],
         "again": true,
         "keep": false
        },
@@ -199864,6 +199890,23 @@ var CONTENT: Content = {
         "steps": [
          "TA 不认谱",
          "看你点头就翻"
+        ],
+        "with": [
+         "hear"
+        ],
+        "again": true,
+        "keep": false
+       },
+       {
+        "id": "four_ready",
+        "title": "留一首短的",
+        "text": "两页纸，背下来了。哪天 TA 坐过来就弹这个。",
+        "rounds": 5,
+        "lv": 5,
+        "requires": {},
+        "steps": [
+         "挑一首两页的",
+         "背下来不看谱"
         ],
         "again": true,
         "keep": false
@@ -201277,6 +201320,7 @@ var CONTENT: Content = {
       "anywhere": true,
       "like": "choir",
       "requires": {},
+      "near": "hear",
       "stats": {
        "charm": 0.28
       },
@@ -201351,6 +201395,9 @@ var CONTENT: Content = {
         "steps": [
          "从头一首开始",
          "越唱越低"
+        ],
+        "with": [
+         "hear"
         ],
         "again": true,
         "keep": false

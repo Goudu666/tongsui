@@ -53,10 +53,12 @@ func _spot(id: String) -> Array:
 	return [1610, 720]
 
 
+var ta_off := 150   ## TA 站在我旁边多远
+
 func _world(free: Dictionary, act: Variant = null, spot := "", ta: Variant = null) -> void:
 	var at := _spot(spot) if spot != "" else [1610, 720]
 	var w := {"tick": int(main.last_world.get("tick", 0)) + 2, "minute": 1000.0, "slot": 3, "ready": {"qing": false, "mei": false}, "playing": false, "rest": true, "event": null,
-		"actors": {"qing": {"x": at[0], "y": at[1], "act": act, "spot": spot if spot != "" else null, "sleep": false}, "mei": {"x": at[0] + 150, "y": at[1], "act": ta, "spot": null, "sleep": false}},
+		"actors": {"qing": {"x": at[0], "y": at[1], "act": act, "spot": spot if spot != "" else null, "sleep": false}, "mei": {"x": at[0] + ta_off, "y": at[1], "act": ta, "spot": null, "sleep": false}},
 		"needs": {"qing": {"hunger": 72, "energy": 58, "mood": 81}}, "money": {"qing": 46}, "bond": {"sync": 30, "close": 58},
 		"goals": {"qing": null, "mei": null}, "stats": {"qing": {"body": 4.1, "mind": 5.6, "charm": 6.3, "luck": 5.0}, "mei": {"body": 4.4, "mind": 6.6, "charm": 6.9, "luck": 3.0}},
 		"fine": {"qing": {"body": 41.2, "mind": 56.4, "charm": 63.7}}, "eff": {"qing": 1.1, "mei": 0.9}, "story": {"chapter": 3, "title": "长个子", "next": {"qing": null, "mei": null}},
@@ -133,6 +135,20 @@ func _run() -> void:
 	await _wait(1.6)
 	if _wants("doing"):
 		await _snap("doing")
+	if _wants("hear"):  # 弹给 TA 听：TA 坐过来了；换 TA 弹，问我去不去
+		var f := _doing({"xp": 14.0, "s": {}, "money": 0, "say": "这句是故意弹错的"}, 5)
+		f.who.qing.way = "mu_gt_ask"
+		f.who.mei = {"id": "guitar", "way": "mu_gt_ask", "st": "hear", "m": 0, "n": 0, "k": 0, "spark": 0, "last": null}
+		ta_off = -130
+		for i in 4:
+			_world(f, "huqin", at, "listen")
+			await _wait(0.5)
+		await _snap("hear")
+		main.hobby.on_msg({"ask": "near", "by": "mei", "id": "guitar", "way": "mu_gt_ask"})
+		await _wait(0.4)
+		await _snap("hear_ask")
+		main.hobby._call = {}
+		ta_off = 150
 	if _wants("round"):
 		pursuit.guitar = [3, 49, 0]
 		_world(_doing({"xp": 14.0, "s": {"charm": 0.04, "mind": 0.03}, "money": 0, "say": "换和弦不用看手了", "step": "前奏顺下来了"}, 5), "huqin", at)
@@ -201,6 +217,18 @@ func _run() -> void:
 		_world(both, d[2], at, d[2])
 
 		await _wait(3.0)
+		await _snap(d[0])
+	for d in [["hear_piano", "piano", "mu_pn_four", "piano", "palace_piano"], ["hear_sing", "sing", "mu_sg_for", "choir", "corner_qing"]]:
+		if not _wants(d[0]):
+			continue
+		pursuit[d[1]] = [6, 40, 0]
+		var on := _doing({"xp": 14.0, "s": {}, "money": 0}, 12)
+		on.who.qing.merge({"id": d[1], "way": d[2], "make": null}, true)
+		on.who.mei.merge({"id": d[1], "way": d[2], "st": "hear"}, true)
+		ta_off = -130
+		for i in 4:
+			_world(on, d[3], d[4], "listen")
+			await _wait(0.5)
 		await _snap(d[0])
 	if _wants("idle"):
 		var g := _doing(null, 7)

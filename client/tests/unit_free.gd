@@ -225,6 +225,12 @@ func _run() -> void:
 	check(ui.ask_box.get_child_count() == 3, "TA 叫我一起")
 	(ui.ask_box.get_child(1) as Button).pressed.emit()
 	check(sent({"do": "zz_flute", "way": "zz_blow", "duo": true}) == 1, "坐下一起")
+	check(T.calling("小满", {"name": "弹给 TA 听", "near": "hear"}) == "小满要弹给你听", "叫我去听")
+	check(T.doing({}, {"st": "hear"}) == "坐在旁边听", "听着的那个")
+	ui.on_msg({"ask": "near", "by": "mei", "id": "zz_flute", "way": "zz_blow"})
+	check(ui.ask_box.visible, "叫我过去")
+	ui._go_near()
+	check(sent({"near": true}) == 1 and not ui.ask_box.visible, "过去")
 	ui._process(0.1)
 	check(ui.entry.visible, "入口又回来了")
 	# 站着做的，话摆在脸旁边：不盖脸，不压角上的牌子

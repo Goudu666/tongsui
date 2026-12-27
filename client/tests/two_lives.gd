@@ -12,7 +12,8 @@ extends Node
 ##       @agree、@half、@fist、@tell、@alibi、@nick、@page、@back：头一回碰上这一样、正做着的时候出（商量着来、一人半句、猜拳、亲口说、串供、起外号、正写纸条、TA 背着我贴的纸）。
 ##       一回只出一样，下回再碰上出下一样；--pile 是全堆在头一回上
 ##       drop 硬断 socket；sleep 切后台几秒；lobby 回大厅待几秒再进来；idle 人放下手机（连着线，什么也不按）；quit 直接退出（退出码 7）
-##   --hobby=<第几天>:<过几天>[:<爱好>]   到那天就停下来做爱好（docs/PURSUITS.md），岁数停着过这么多天再接着往前；不写爱好就随便挑一样
+##   --hobby=<第几天>:<过几天>[:<爱好>[:<做法>]]   到那天就停下来做爱好（docs/PURSUITS.md），岁数停着过这么多天再接着往前；不写爱好就随便挑一样，不写做法就挑摆在最后的那种
+##   --join               TA 叫我一起、叫我过去听，都答应（不写就随手点）
 ##   --resume             接着上回那条线（同一个 --device 再开一回：隔天再上）
 ##   --solo=qing|mei      一个人过（电脑陪着），一个进程就行；--name=<名字> 给自己起名
 ##   --stage3d            无头也把 3D 舞台搭起来：剧情镜头照切，查得出镜头和别的东西抢屏幕
@@ -124,8 +125,8 @@ func _ready() -> void:
 	_again = _has("again")
 	rng.seed = int(_arg("seed", "1")) * 2 + (0 if bot == "qing" else 1)
 	if _arg("hobby") != "":
-		var hb := (_arg("hobby") + "::").split(":")
-		_hobby = {"turn": int(hb[0]), "days": maxi(1, int(hb[1])), "id": hb[2], "at": 0.0, "done": false, "seen": ""}
+		var hb := (_arg("hobby") + ":::").split(":")
+		_hobby = {"turn": int(hb[0]), "days": maxi(1, int(hb[1])), "id": hb[2], "way": hb[3], "at": 0.0, "done": false, "seen": ""}
 	if _arg("trace") != "":
 		trace = FileAccess.open(_arg("trace"), FileAccess.READ_WRITE if _has("resume") and FileAccess.file_exists(_arg("trace")) else FileAccess.WRITE)
 		trace.seek_end()
@@ -477,7 +478,7 @@ func _do_hobby() -> bool:
 		_hobby["ask"] = _now()
 		var keys := _buttons(h.ask_box)
 		if not keys.is_empty():
-			_press(keys[rng.randi_range(0, keys.size() - 1)], "hobby")
+			_press(keys[0] if OS.get_cmdline_user_args().has("--join") else keys[rng.randi_range(0, keys.size() - 1)], "hobby")
 		return true
 	if not _hobby.has("turn"):
 		return h.on() and not m.modal.visible
@@ -496,6 +497,9 @@ func _do_hobby() -> bool:
 			_hobby.done = true
 		else:
 			var t: BaseButton = tickets[-1]  # 够得着的里头最难的那种
+			for b in tickets:
+				if b.title == str(h.T.way(h.T.hobby(m.content, h._pick), str(_hobby.way)).get("name", "-")):
+					t = b
 			_say("hobby", {"pick": h._pick, "way": t.title})
 			_log("停下来：%s，%s" % [h._pick, t.title])
 			t.pressed.emit()

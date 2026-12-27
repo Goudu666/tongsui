@@ -293,14 +293,16 @@ class LevelUp extends BaseButton:
 	var head := ""
 	var rank := ""
 	var open: Array = []
+	var over := ""     ## 卡了一回才升的：怎么过去的
 	var stamp := 0.0   ## 印盖下来走到哪（0~1）
 
-	func _init(c: Color, name: String, level: int, called: String, ways: Array) -> void:
+	func _init(c: Color, name: String, level: int, called: String, ways: Array, passed := "") -> void:
 		color = c
 		head = name
 		lv = level
 		rank = called
 		open = ways
+		over = passed
 		size = Vector2(W, H if not ways.is_empty() else H - 44.0)
 		focus_mode = Control.FOCUS_NONE
 		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -319,10 +321,10 @@ class LevelUp extends BaseButton:
 		var w := Kit.text(self, Vector2(x, 74.0), "%s %d 级" % [head, lv], P.FS_TITLE, P.INK, false, -1.0, P.serif())
 		Kit.text(self, Vector2(x + w + 20.0, 70.0), rank, P.FS_BODY, color, false, size.x - x - w - 40.0, P.display())
 		if open.is_empty():
-			Kit.text(self, Vector2(x, 114.0), "手上越来越有数了", P.FS_CAPTION, P.INK_MID)
+			Kit.text(self, Vector2(x, 114.0), over if over != "" else "手上越来越有数了", P.FS_CAPTION, P.INK_MID)
 			return
 		Kit.text(self, Vector2(x, 114.0), "会了：" + "、".join(PackedStringArray(open)), P.FS_LABEL, P.INK, false, size.x - x - 24.0)
-		Kit.text(self, Vector2(x, 152.0), "点一下，换成%s" % str(open[0]), P.FS_CAPTION, P.INK_MID, false, size.x - x - 24.0)
+		Kit.text(self, Vector2(x, 152.0), (over + "。" if over != "" else "") + "点一下，换成%s" % str(open[0]), P.FS_CAPTION, P.INK_MID, false, size.x - x - 24.0)
 
 
 ## 做成了一样东西

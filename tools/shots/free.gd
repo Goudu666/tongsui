@@ -1,7 +1,7 @@
 extends SceneTree
 ## 爱好的界面快照（docs/PURSUITS.md）：入口、挑的那页、做着的样子、过一轮飘的字、升级、做成东西、TA 想走。
 ##   xvfb-run -a -s "-screen 0 2600x1300x24" godot --path client --rendering-driver opengl3 --resolution 1920x1080 --fixed-fps 60 \
-##     --script res://../tools/shots/free.gd -- --out=<目录> [--flat] [--notch=96] [--only=entry,pick,doing,round,level,made,ask,idle]
+##     --script res://../tools/shots/free.gd -- --out=<目录> [--flat] [--notch=96] [--only=entry,pick,doing,round,level,made,ask,wall,idle]
 ## 数据是假的，形状和服务器发来的一样；爱好和做法是真内容。
 
 var out_dir := "user://shots"
@@ -144,6 +144,13 @@ func _run() -> void:
 		_world(_doing(null, 7, {"ask": {"by": "mei", "left": 3, "more": 2}}), "huqin", at)
 		await _wait(0.6)
 		await _snap("ask")
+	if _wants("wall"):
+		var q := _doing(null, 7)
+		q.who.qing["wall"] = {"lv": 4, "left": 6, "text": "老是断在同一个地方", "fee": 8}
+		pursuit.guitar = [3, 91, 0]
+		_world(q, "huqin", at)
+		await _wait(0.6)
+		await _snap("wall")
 	if _wants("idle"):
 		var g := _doing(null, 7)
 		g.who.erase("qing")

@@ -100,6 +100,16 @@ interface PursuitCtx { s: LifeState; c: Content; role: Role; id: string; way: Pu
 - `own` 是你自己的一格，直接改，公共层存。一人一样，封顶 48 KB，不发给客户端。
 - 要掷骰子用 `freeRand(x.s)`，不许用 `lifeRand`（会把主线后头抽到的事换掉）、`Math.random`、`Date`。
 
+## 3b. 坎：半路卡一回（`server/src/wall.ts`）
+
+一直顺着涨，涨到后来就没感觉了。所以停下来练的，升到 4、7、10 级之前卡一回（`common.yaml` 的 `walls`）：熟练度到九成慢下来，屏幕底边问一句「老是断在同一个地方」。
+
+- **不点也过**：自己磨 8 轮（平常快慢两分多钟）。问话摆 40 秒自己收。
+- **再磨磨**：快一半，心情掉一点。**找人教**：下一轮就过；对门那位比我强就问 TA，不花钱，亲近长一点；没成年的问大人，不要钱；不然交学费。**搁两天**：手停下来，做两天别的再回来，头一轮就过。
+- 过去那一下，升级的横幅上写的是怎么过的，四种办法四句话。
+- 岁数压着的级不卡，平常日子里顺带练的不卡，一样爱好一级只卡一回。
+- 消息：c→s `{ wall: "grind" | "ask" | "leave" }`；`WORLD.free.who[角色].wall` 是 `{ lv, left, text, fee?, ta?, how? }`，挑过了才有 `how`。记在 `PursuitEntry.wall`、`over`，都可选。
+
 ## 4. 标记、作品、事件
 
 - 升一级打 `pu_<id>_<级>`，一直留着。一条线里最高的那样到 5 级、8 级，打 `pl_<线>_5`、`pl_<线>_8`。做成一样东西打 `pm_<爱好>_<东西>`（`again` 的不打）。
@@ -116,6 +126,7 @@ interface PursuitCtx { s: LifeState; c: Content; role: Role; id: string; way: Pu
 | c→s | `{ stop: true }` | 停手。岁数还停着 |
 | c→s | `{ go: true }` / `{ go: false }` | 接着往前过 / 算了 |
 | c→s | `{ stay: true }` | TA 想走，我再待三天 |
+| c→s | `{ wall: "grind" \| "ask" \| "leave" }` | 卡住了，怎么过 |
 | c→s | `{ spd: 1 \| 3 \| 7 }` | 快慢。两个人都在就照慢的那个 |
 | s→c | `{ ask: "duo", by, id, way }` | TA 叫你一起做 |
 

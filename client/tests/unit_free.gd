@@ -161,6 +161,18 @@ func _run() -> void:
 	check(sent({"do": "zz_flute", "way": "zz_blow"}) == 2, "接着做刚才那样")
 	ui.go_key.pressed.emit()
 	check(sent({"go": true}) == 1, "接着往前过")
+	# 坎
+	var hard := doing()
+	hard.who.qing["wall"] = {"lv": 4, "left": 6, "text": "老是断在同一个地方", "fee": 8}
+	world(hard, {"zz_flute": [3, 91, 0]})
+	ui._process(0.1)
+	check(ui.ask_box.get_child_count() == 4 and ui.strip.sub.contains("6 轮"), "卡住了：三个办法，条上写还要几轮")
+	check(str(ui.ask_box.get_child(2).text).contains("花 8"), "找人教要多少钱写在按钮上")
+	(ui.ask_box.get_child(1) as Button).pressed.emit()
+	check(sent({"wall": "grind"}) == 1 and ui.ask_box.get_child_count() == 0, "点了就收")
+	hard.who.qing.wall["how"] = "grind"
+	world(hard, {"zz_flute": [3, 93, 0]})
+	check(ui.ask_box.get_child_count() == 0, "挑过了不再问")
 	# TA 想走、TA 叫我
 	var f := doing()
 	f["ask"] = {"by": "mei", "left": 3, "more": 2}

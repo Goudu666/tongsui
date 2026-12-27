@@ -382,6 +382,8 @@ function freeView(s: LifeState, c: Content): any {
     var m = way && pursuitNext(s, r, way, e || { xp: 0, n: 0, lv: 0, from: 0 });
     who[r] = { id: d.id, way: d.way, st: f.night > 0 ? "sleep" : d.st, m: d.st === "do" ? Math.floor(d.m) : 0, n: d.n, k: d.k, spark: d.spark, last: d.last || null };
     if (d.self) who[r].self = true;
+    var wall = wallView(s, c, r, d.id, e);
+    if (wall) who[r].wall = wall;
     if (m) who[r].make = [m.title, Math.floor((((e && e.wip && e.wip[m.id]) || 0) / m.rounds) * 100), m.rounds];
   }
   var out: any = { day: f.day, min: Math.floor(f.min), night: f.night > 0, who: who };

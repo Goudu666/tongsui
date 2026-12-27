@@ -182,6 +182,7 @@ function pursuitGain(s: LifeState, c: Content, role: Role, def: PursuitDef, xp: 
   var e: PursuitEntry = { xp: 0, n: 0, lv: 0, from: age };
   for (var k in was || {}) (e as any)[k] = (was as any)[k];
   if (top < 10) xp = Math.max(0, Math.min(xp, P.xp[top] - 1 - e.xp)); // 平常日子里做的，攒到顶上那一级就不再往前推
+  else out.xp = xp = wallGain(s, c, def, e, pursuitCap(c, age), xp, out); // 坎只卡停下来练的（wall.ts）
   e.xp = Math.round((e.xp + xp) * 10) / 10;
   var full = pursuitLevelOf(c, e.xp), lv = Math.max(e.lv, Math.min(full, pursuitCap(c, age)));
   if (full > lv) out.held = true;

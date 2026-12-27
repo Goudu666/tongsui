@@ -31,6 +31,7 @@ const ART_H := 340.0
 const LEVEL_SECS := 6.5
 const MADE_SECS := 6.0
 const STEP_SECS := 9.0
+const STUCK_SECS := 40.0
 const SAY_AFTER := 0.9    ## 飘的数字先走，话后冒，别叠在一处
 
 var m: Node                        ## main.gd
@@ -64,6 +65,8 @@ var _visit := -1
 var _lv_was := {}
 var _why := ""
 var _ask_sig := ""
+var _stuck := ""                   ## 正卡在哪样、几级跟前，还没挑怎么过
+var _stuck_until := 0.0
 var _call: Dictionary = {}         ## TA 叫我一起：{ id, way, until }
 var _queue: Array = []             ## 等着落下来的横幅、小卡
 var _shown: Control = null
@@ -277,7 +280,7 @@ func _hear_round(role: String, d: Dictionary, fine: Dictionary) -> void:
 		_step = str(last.step)
 		_step_until = _t + STEP_SECS
 	if last.get("lv") != null:
-		_queue.append(["lv", {"id": str(d.id), "lv": int(last.lv), "rank": str(last.get("rank", "")), "open": T.list(last.get("open"))}])
+		_queue.append(["lv", {"id": str(d.id), "lv": int(last.lv), "rank": str(last.get("rank", "")), "over": str(T.dict(last.get("over")).get("text", "")), "open": T.list(last.get("open"))}])
 	if last.get("made") is Dictionary:
 		_queue.append(["made", {"id": str(d.id), "made": last.made}])
 	if bool(last.get("full", false)) and not bool(_lv_was.get("full", false)):
@@ -336,7 +339,16 @@ func _asks() -> void:
 	var a := T.dict(state.get("ask"))
 	if not _call.is_empty() and (_t > float(_call.until) or str(_me().get("id", "")) == str(_call.id)):
 		_call = {}
-	var sig := "%s|%s|%s" % [a, _call.get("id", ""), on()]
+	# 坎（wall.ts）：不点也会过去，问一阵子就收，别一直占着底边
+	var wall := T.dict(_me().get("wall")) if on() else {}
+	var stuck := "" if wall.is_empty() or wall.has("how") else "%s%d" % [_me().id, int(wall.lv)]
+	if stuck != _stuck:
+		_stuck = stuck
+		_stuck_until = _t + STUCK_SECS
+		if stuck != "":
+			m.juice.cue("page", -8.0)
+	var asking := stuck != "" and _t < _stuck_until
+	var sig := "%s|%s|%s|%s" % [a, _call.get("id", ""), on(), asking]
 	if sig == _ask_sig:
 		return
 	_ask_sig = sig
@@ -360,6 +372,11 @@ func _asks() -> void:
 			keys = [["现在就走", func(): _send({"go": true})]]
 			if int(a.get("more", 0)) > 0:
 				keys.push_front(["再待三天", func(): _send({"stay": true})])
+	elif asking:
+		line = str(wall.get("text", ""))
+		var fee := int(wall.get("fee", 0))
+		var who := "问问%s" % _name() if bool(wall.get("ta", false)) else ("找人教 · 花 %d" % fee if fee > 0 else "找大人问")
+		keys = [["再磨磨", func(): _pass_wall("grind")], [who, func(): _pass_wall("ask")], ["搁两天", func(): _pass_wall("leave")]]
 	ask_box.visible = line != ""
 	if line == "":
 		return
@@ -371,6 +388,15 @@ func _asks() -> void:
 		var b := Kit.button(ask_box, str(k[0]), k[1])
 		b.autowrap_mode = TextServer.AUTOWRAP_OFF
 		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+
+
+func _pass_wall(how: String) -> void:
+	_send({"wall": how})
+	_stuck_until = 0.0
+	_asks()
+	if how == "leave":
+		m._toast("搁两天再来，先做点别的")
+		open()
 
 
 ## TA 叫我：我会的那种做法里最高的一种坐下；TA 那种我做得了就一样
@@ -426,7 +452,8 @@ func _process(delta: float) -> void:
 	if ask_box.visible:
 		ask_box.reset_size()  # 刚加进去那一下字还没排版，量出来是一竖条的高
 		ask_box.position = Vector2((size.x - ask_box.size.x) / 2.0, size.y - BOTTOM - KEY.y - ask_box.size.y - 34.0)
-		if not _call.is_empty() and _t > float(_call.until):
+		if (not _call.is_empty() and _t > float(_call.until)) or (_stuck != "" and _stuck_until > 0.0 and _t > _stuck_until):
+			_stuck_until = 0.0
 			_asks()
 	if live:
 		_lay(delta)
@@ -472,6 +499,9 @@ func _lay(delta: float) -> void:
 	strip.lv = int(row[0])
 	strip.rank = T.rank(h, int(row[0])) if not h.is_empty() else ""
 	strip.sub = T.pct_text(row) if not h.is_empty() else "右下角挑"
+	var wall := T.dict(me.get("wall"))
+	if not wall.is_empty():
+		strip.sub = "卡住了，再有 %d 轮" % int(wall.get("left", 1))
 	strip.k = _bar
 	strip.hot = _hot
 	strip.spark = int(me.get("spark", 0)) > 0
@@ -550,7 +580,7 @@ func _drop_next() -> void:
 
 func _show_level(d: Dictionary) -> void:
 	var h := T.hobby(m.content, str(d.id))
-	var b := Bits.LevelUp.new(_color(), str(h.get("name", "")), int(d.lv), str(d.rank), d.open)
+	var b := Bits.LevelUp.new(_color(), str(h.get("name", "")), int(d.lv), str(d.rank), d.open, str(d.get("over", "")))
 	_shown = b
 	add_child(b)
 	# 贴着底边、两排按钮中间升上来：摆上头正好盖住两张脸

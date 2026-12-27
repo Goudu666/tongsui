@@ -1268,7 +1268,7 @@ const pursuitSpots = []; // [在哪儿写的, 做法, 点位选择]
   const P = pursuitRaw, at = "pursuits/common.yaml", num = (x, lo, hi) => typeof x === "number" && x >= lo && x <= hi;
   const word = (w, t, max) => { if (typeof t !== "string" || !t.trim() || [...t].length > max) errors.push(`${w}: 1 ~ ${max} 个字（${t}）`); else if (/[她]|(?<!吉)他/.test(t)) errors.push(`${w}: 不写他 / 她`); };
   const ages = (w, a) => { if (!(Array.isArray(a) && a.length === 2 && a[0] >= 3 && a[1] > a[0])) errors.push(`${w}: [几岁起, 到几岁]`); };
-  checkKeys(at, P, ["xp", "round", "caps", "auto", "autoTop", "grow", "growLv", "close", "levelStat", "duo", "spark", "pay", "works", "visits"]);
+  checkKeys(at, P, ["xp", "round", "caps", "auto", "autoTop", "grow", "growLv", "close", "levelStat", "duo", "spark", "pay", "works", "visits", "walls"]);
   if (!(Array.isArray(P.xp) && P.xp.length === 10 && P.xp.every((x, i) => x > (P.xp[i - 1] ?? 0)))) errors.push(`${at}.xp: 十个数，一个比一个大`);
   if (!(Array.isArray(P.caps) && P.caps.every((x) => Array.isArray(x) && x.length === 2 && num(x[1], 1, 10)))) errors.push(`${at}.caps: [几岁以前, 封在几级] 的列表`);
   if (!(Array.isArray(P.pay) && P.pay.length === 11)) errors.push(`${at}.pay: 0 到 10 级一级一个，十一个数`);
@@ -1283,6 +1283,12 @@ const pursuitSpots = []; // [在哪儿写的, 做法, 点位选择]
     if (v.ages) ages(`${w}.ages`, v.ages);
   }
   if (!(P.visits?.length >= 5)) errors.push(`${at}.visits: 至少五样`);
+  checkKeys(`${at}.walls`, P.walls, ["at", "rounds", "fee", "lines"]);
+  if (!(Array.isArray(P.walls?.at) && P.walls.at.every((x) => num(x, 2, 10)) && num(P.walls.rounds, 2, 30) && num(P.walls.fee, 0, 20))) errors.push(`${at}.walls: { at: [级], rounds: 2 ~ 30, fee: 0 ~ 20, lines }`);
+  for (const line of PURSUIT_LINES) {
+    checkKeys(`${at}.walls.lines.${line}`, P.walls?.lines?.[line] ?? {}, ["stuck", "wait", "grind", "ask", "leave"]);
+    for (const k of ["stuck", "wait", "grind", "ask", "leave"]) word(`${at}.walls.lines.${line}.${k}`, P.walls?.lines?.[line]?.[k], 22);
+  }
   const byId = new Map(), pairs = [], wayIds = new Set();
   for (const line of PURSUIT_LINES) {
     const from = `pursuits/${line}.yaml`;

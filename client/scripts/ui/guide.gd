@@ -523,10 +523,20 @@ func want(id: String) -> void:
 
 func _remember(id: String) -> void:
 	_done[id] = true
+	jot("tips", id, true)
+
+
+## 这台手机上记一笔、查一笔（pursuit/free_first.gd 也记在这儿）
+static func jot(section: String, id: String, v: Variant) -> void:
 	var cfg := ConfigFile.new()
 	cfg.load(SAVE)
-	cfg.set_value("tips", id, true)
+	cfg.set_value(section, id, v)
 	SafeFile.save(cfg, SAVE)
+
+
+static func noted(section: String, id: String, fallback: Variant) -> Variant:
+	var cfg := ConfigFile.new()
+	return cfg.get_value(section, id, fallback) if cfg.load(SAVE) == OK else fallback
 
 
 ## 头一道关口卡上要不要带一句怎么看这张卡（ui/event_cards.gd 摆卡时来问）。头一世、这台手机上没讲过才有；

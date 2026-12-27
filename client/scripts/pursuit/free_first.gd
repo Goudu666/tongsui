@@ -3,8 +3,7 @@ extends RefCounted
 ## 数的是这台手机上一共练过几轮，和小纸条记在一处（user://guide.cfg），换一世、换个人生都不重来。
 ## 露面不配说明：东西自己跳出来一下，点了就知道是什么。
 
-const SafeFile := preload("res://scripts/net/safe_file.gd")
-const SAVE := "user://guide.cfg"
+const Guide := preload("res://scripts/ui/guide.gd")
 ## 练到第几轮露面（平常快慢一轮二十秒）
 const AT := {
 	"swap": 3,      ## 换一样：头一回升级前后
@@ -22,9 +21,7 @@ var n := 0
 
 
 func _init() -> void:
-	var cfg := ConfigFile.new()
-	if cfg.load(SAVE) == OK:
-		n = int(cfg.get_value("hobby", "rounds", 0))
+	n = int(Guide.noted("hobby", "rounds", 0))
 
 
 func open(what: String) -> bool:
@@ -49,7 +46,4 @@ func _mark(to: int) -> void:
 	n = to
 	if n > int(AT.values().max()) and n < ALL:
 		n = ALL
-	var cfg := ConfigFile.new()
-	cfg.load(SAVE)
-	cfg.set_value("hobby", "rounds", n)
-	SafeFile.save(cfg, SAVE)
+	Guide.jot("hobby", "rounds", n)

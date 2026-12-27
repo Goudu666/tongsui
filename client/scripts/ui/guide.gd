@@ -321,7 +321,7 @@ func _process(delta: float) -> void:
 		_last_turn = turn
 	# 进了新的一章（没和「长大了」并成一张的：6 岁、45 岁）
 	var ch := chapter_at(LifeTimeAge.age(turn))
-	if ch > 0 and ch != _seen_chapter and not main.fx.is_busy() and not main.keeps.busy():
+	if ch > 0 and ch != _seen_chapter and not main.fx.is_busy() and not main.keeps.busy() and not main.aside.showing():
 		_seen_chapter = ch
 		_chapter_card(ch, "%d 岁" % LifeTimeAge.age(turn))
 	_follow_story(world, w)

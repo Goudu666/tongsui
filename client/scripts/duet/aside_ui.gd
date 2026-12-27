@@ -90,12 +90,12 @@ func on_world(world: Dictionary) -> void:
 		reset()
 
 
-## 开着别的卡（收工页、上一件事的结果）就等它合上再递
+## 开着别的卡（收工页、上一件事的结果、整屏的年代卡和章首卡）就等它合上再递
 func _process(delta: float) -> void:
 	if _data.is_empty():
 		return
 	if sheet == null:
-		if not m.modal.visible and not m.drama.on:
+		if not m.modal.visible and not m.drama.on and not m.fx.is_busy():
 			_show()
 		return
 	sheet.visible = not m.modal.visible

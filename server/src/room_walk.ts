@@ -150,7 +150,7 @@ function walkTick(d: nkruntime.MatchDispatcher, state: LifelineMatch): void {
     var to = worldSceneAt(CONTENT, a.y);
     if (!to || worldSceneLock(life, CONTENT, to, you)) { walkDrop(d, state, "shut", p.lead); return; }
     var cost = walkRide(a, slot) - (p.slot === slot ? p.ride : 0);
-    b.x = a.x + p.side * gap;
+    b.x = lifeClamp(a.x + p.side * gap, 0, to.width); // 门口常挨着图边：站出去半步，这会儿关了房间，再开就被 lifeRepair 送回家了
     b.y = a.y;
     outsideSeen(life, to, you);
     if (cost > 0) { b.ride = walkRide(b, slot) + cost; b.rideSlot = slot; }

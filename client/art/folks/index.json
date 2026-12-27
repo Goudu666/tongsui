@@ -128,6 +128,9 @@
   "nook": [
    "nook_landlord"
   ],
+  "ownshop": [
+   "own_landlord"
+  ],
   "park": [
    "conductor",
    "writer",
@@ -804,6 +807,15 @@
    "bubbles": [
     "dots",
     "talk"
+   ]
+  },
+  "own_landlord": {
+   "scene": "ownshop",
+   "row": 0,
+   "sit": false,
+   "bubbles": [
+    "talk",
+    "dots"
    ]
   },
   "conductor": {

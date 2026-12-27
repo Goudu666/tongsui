@@ -186,6 +186,20 @@ func _run() -> void:
 	# 手绢包：说到哪一样就摆哪一样，信念起来、演别的就收走；内容里写得出的，都得画得出
 	_keepsakes()
 
+	# 上头盖着墨卡（一出生的章首卡就这样）：头一句等着，卡揭开了才开口
+	main.fx.era_cards([[["盖着", 40, Color.BLACK]]])
+	check(main.fx.is_busy(), "墨卡盖上了")
+	main.cards.on_event_started(event([{"t": "头一句"}]))
+	for i in 3:
+		await process_frame
+	check(main.drama.on and main.drama._t == 0.0, "墨卡底下不往外写字")
+	main.fx._busy_card = false
+	for i in 3:
+		await process_frame
+	check(main.drama._t > 0.0, "卡揭开了接着写")
+	main.drama.finish()
+	main._close_modal()
+
 	# 换了一页，戏跟着收
 	main.cards.on_event_started(event([{"t": "头一句"}]))
 	main.modal.visible = false

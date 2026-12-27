@@ -350,10 +350,30 @@ func _run() -> void:
 	f["ask"] = {"by": "mei", "left": 3, "more": 2}
 	world(f, {"zz_flute": [2, 3, 0]})
 	check(ui.ask_box.get_child_count() == 3, "TA 想走：再待三天、现在就走")
+	# 升级那张已经贴着底边摆出来了，问话才到：往上让，别盖住要点的按钮
+	ui._queue = []
+	ui.ask_box.visible = false
+	ui._show_level({"id": "zz_flute", "lv": 2, "rank": "成调了", "open": []})
+	await create_timer(0.5).timeout
+	for i in 60:
+		ui._process(0.05)
+	check(ui.ask_box.visible and ui._shown.get_rect().end.y < ui.ask_box.position.y, "升级那张让开问话的按钮：%s / %s" % [ui._shown.get_rect(), ui.ask_box.get_rect()])
 	(ui.ask_box.get_child(1) as Button).pressed.emit()
 	check(sent({"stay": true}) == 1, "再待三天")
 	world({}, {"zz_flute": [2, 3, 0]})
 	check(not ui.on() and main.world.minute < 600.0 and ui.ask_box.get_child_count() == 0, "接着往前过了：钟回到冻着的那一天")
+	# 「停了几天」那张摆着的时候，「就这么过」那一排已经回来了：站到它们上头
+	if is_instance_valid(ui._shown):
+		ui._shown.free()
+	ui._queue = []
+	ui._sum = {"days": 2, "rows": [["zz_flute", "zz_blow", 1, 2, 3]]}
+	ui._bye()
+	ui._process(0.05)
+	await create_timer(0.5).timeout
+	for i in 60:
+		ui._process(0.05)
+	check(ui._shown is Bits.Bye and ui._shown.get_rect().end.y < main.slot_btn.position.y, "停了几天那张不压底下的按钮：%s / %s" % [ui._shown.get_rect(), main.slot_btn.get_rect()])
+	ui._shown.free()
 	ui.on_msg({"ask": "duo", "by": "mei", "id": "zz_flute", "way": "zz_blow"})
 	check(ui.ask_box.get_child_count() == 3, "TA 叫我一起")
 	(ui.ask_box.get_child(1) as Button).pressed.emit()

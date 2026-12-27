@@ -12,6 +12,8 @@ areas:
 
 exits:
   - { id: to_store, at: 60, to: store, arrive: 3340, label: 回百货大楼 }
+  # 照相馆和理发馆当中的窄巷：自己开的店在里头（ownshop.yaml）；谁也没开店的时候不挂牌子
+  - { id: to_ownshop, at: 1150, to: ownshop, arrive: 1500, label: 去自己的店 }
   - { id: to_hotel, at: 3340, to: hotel, arrive: 60, label: 去河口饭店 }
 
 spots:

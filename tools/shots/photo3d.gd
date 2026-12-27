@@ -4,6 +4,7 @@ extends SceneTree
 ##     --out=/tmp/p --shots=photos.json [--only=a,b]
 ## photos.json：[{"name":"p1", "scene":"park", "x":900, "gap":90, "minute":1080, "stage":"young", "season":"autumn", "weather":"", "turn":0,
 ##   "frame":{"y":20, "p":5, "d":6, "l":35, "r":0, "b":0.4, "f":0}, "up":1.1, "turn_to":[0, 0], "pose":{"duet":"hands","t":3.2}}]
+## --life=JSON：并进这份人生里的东西（自己的店照 part_work 摆）。
 ## --vistas[=park,river]：不给底片，把取景点（vistas.gd）一个个拍出来，文件名是 <图>_<第几个>。
 ##   up 镜头对着离地几米；aim [x, y, z] 直接给对准的点（米）；turn_to 两个人各转多少度（0 正对镜头，180 背对）；空镜头 gap 写 null、alone true。still true：两个人站定，每回拍出来一个样。
 const Stage3D := preload("res://scripts/world3d/stage3d.gd")
@@ -59,6 +60,9 @@ func _run() -> void:
 	await _frames(3)
 	var main: Node = current_scene
 	main._start_preview()
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--life="):   # 这份人生里记着什么：--life={"part_work":…}，自己的店照它摆
+			main.life.merge(JSON.parse_string(a.trim_prefix("--life=")), true)
 	var w: Node = main.world
 	await _frames(2)
 	var st: Node = w.stage3d

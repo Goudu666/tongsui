@@ -40,6 +40,9 @@ func _run() -> void:
 		await process_frame
 	var main: Node = current_scene
 	main._start_preview()
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--life="):   # 并进这份人生里的东西：自己的店照 part_work 摆，空屋子量不出它的重
+			main.life.merge(JSON.parse_string(a.trim_prefix("--life=")), true)
 	for i in 2:
 		await process_frame
 	var w: Node = main.world

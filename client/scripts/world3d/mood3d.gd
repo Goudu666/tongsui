@@ -16,7 +16,7 @@ const FADE := 5.0        ## 长大那一下，颜色走多久（和配乐收、�
 const AGES := {"childhood": "child", "teen": "teen", "young": "young", "middle": "middle", "old": "old"}
 const PLACES := {
 	"seaside": "seaside_day", "park": "seaside_day", "greatwall": "seaside_day", "blossom": "seaside_day", "campus": "campus", "arcade": "neon", "store": "lobby", "hotel": "lobby",
-	"station": "platform", "villa": "courtyard", "nook": "courtyard", "rental": "tenement", "yard": "tenement",
+	"station": "platform", "villa": "courtyard", "ownshop": "courtyard", "nook": "courtyard", "rental": "tenement", "yard": "tenement",
 	"market": "market", "fair": "market", "lantern": "lantern", "snowtown": "lantern", "village": "village", "zoo": "village", "steppe": "steppe", "lijiang": "lijiang", "dunes": "dunes",
 }
 ## 一张图里只有一段有自己的歌（歌单里写 zones 的）：走到那一段才换

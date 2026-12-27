@@ -150420,7 +150420,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "7286a663847e",
+ "version": "2e12987b00f1",
  "drama": {
   "recall": {
    "letter": {
@@ -167984,6 +167984,19 @@ var CONTENT: Content = {
      "minAge": 8
     },
     "far": false
+   },
+   {
+    "id": "ownshop",
+    "name": "自己的店",
+    "index": 38,
+    "top": 76000,
+    "width": 3000,
+    "floors": [
+     76760
+    ],
+    "unlock": null,
+    "far": false,
+    "trade": true
    }
   ],
   "zones": [
@@ -169236,6 +169249,54 @@ var CONTENT: Content = {
      1760,
      58360,
      800,
+     420
+    ]
+   },
+   {
+    "id": "own_left",
+    "name": "左边的铺子",
+    "scene": "ownshop",
+    "floor": 0,
+    "span": [
+     0,
+     1300
+    ],
+    "rect": [
+     0,
+     76360,
+     1300,
+     420
+    ]
+   },
+   {
+    "id": "own_lane",
+    "name": "窄巷",
+    "scene": "ownshop",
+    "floor": 0,
+    "span": [
+     1300,
+     1700
+    ],
+    "rect": [
+     1300,
+     76360,
+     400,
+     420
+    ]
+   },
+   {
+    "id": "own_right",
+    "name": "右边的铺子",
+    "scene": "ownshop",
+    "floor": 0,
+    "span": [
+     1700,
+     3000
+    ],
+    "rect": [
+     1700,
+     76360,
+     1300,
      420
     ]
    },
@@ -172211,6 +172272,62 @@ var CONTENT: Content = {
     "action": "sleep"
    },
    {
+    "id": "own_table_qing",
+    "zone": "own_left",
+    "scene": "ownshop",
+    "at": [
+     540,
+     76760
+    ],
+    "actions": [
+     "chat",
+     "read"
+    ],
+    "action": "chat"
+   },
+   {
+    "id": "own_counter_qing",
+    "zone": "own_left",
+    "scene": "ownshop",
+    "at": [
+     880,
+     76760
+    ],
+    "actions": [
+     "chat",
+     "side_books"
+    ],
+    "action": "chat"
+   },
+   {
+    "id": "own_table_mei",
+    "zone": "own_right",
+    "scene": "ownshop",
+    "at": [
+     2240,
+     76760
+    ],
+    "actions": [
+     "chat",
+     "read"
+    ],
+    "action": "chat"
+   },
+   {
+    "id": "own_counter_mei",
+    "zone": "own_right",
+    "scene": "ownshop",
+    "at": [
+     2580,
+     76760
+    ],
+    "actions": [
+     "chat",
+     "side_books"
+    ],
+    "action": "chat"
+   },
+   {
     "id": "lake_walk",
     "zone": "lake_path",
     "scene": "park",
@@ -174464,6 +174581,21 @@ var CONTENT: Content = {
     "ride": 0
    },
    {
+    "id": "lane.to_ownshop",
+    "scene": "lane",
+    "at": [
+     1150,
+     50760
+    ],
+    "to": "ownshop",
+    "arrive": [
+     1500,
+     76760
+    ],
+    "label": "去自己的店",
+    "ride": 0
+   },
+   {
     "id": "lane.to_hotel",
     "scene": "lane",
     "at": [
@@ -174596,6 +174728,21 @@ var CONTENT: Content = {
      2760
     ],
     "label": "出院门",
+    "ride": 0
+   },
+   {
+    "id": "ownshop.to_lane",
+    "scene": "ownshop",
+    "at": [
+     1500,
+     76760
+    ],
+    "to": "lane",
+    "arrive": [
+     1150,
+     50760
+    ],
+    "label": "出巷口",
     "ride": 0
    },
    {
@@ -175232,7 +175379,7 @@ var CONTENT: Content = {
   "stride": 2000,
   "size": [
    5600,
-   76000
+   78000
   ],
   "spawn": {
    "qing": [

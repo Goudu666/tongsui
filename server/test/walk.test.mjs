@@ -167,6 +167,24 @@ const led = (r) => J(G("walkView")(r.state));
   for (let k = 0; k < 40; k++) { stand(r, 1000, 1080); r.state.walk.tried = -1; r.loop(); assert.deepEqual(led(r), {}, "今天松过手了"); if (r.life().world.event) break; }
 }
 
+// 过门落脚的地方挨着图边：跟着的那个也站在图里头。站出去半步，这会儿两个人都掉了线、房间关了再开，就被当成站在地图外面送回家
+{
+  const { r, qa, say } = pair(20);
+  const river = C.map.scenes.find((x) => x.id === "river"), y = river.floors[0];
+  for (const [x, side] of [[river.width - 5, 1], [5, -1]]) {
+    say(qa, { off: true });
+    stand(r, 1000, 1000 + side * 60);
+    r.state.walk.quiet = -1;
+    say(qa, { hold: true });
+    assert.equal(led(r).lead, "qing");
+    r.loop();
+    Object.assign(at(r, "qing"), { x, y });
+    r.loop();
+    const m = at(r, "mei");
+    assert.ok(m.y === y && m.x >= 0 && m.x <= river.width, `跟过来了，站在图里（${m.x} / ${river.width}）`);
+  }
+}
+
 // ---------- 5. 一个人赶路 ----------
 {
   const { r, qa, say, errs } = pair(20);

@@ -98,6 +98,12 @@ func _bye(ui: Control) -> void:
 	check(ui._ahead() == "本事长满了，往前又能长", "长满了，说一声往前走又有得长")
 
 
+## 纸条收了：它还在的时候卡都等着
+func _quiet() -> void:
+	if main._toast_tween:
+		main._toast_tween.kill()
+
+
 ## 小纸条一张一张来；自己点出来的回话不排队；十级往上顶上挂着叫法
 func _tells(ui: Control) -> void:
 	world(doing(), {"zz_flute": [10, 40, 0, 4]}, {"part_master": {"qing": {"style": "桥头那一派", "kid": ["小椿", 64]}, "mei": {}}})
@@ -120,6 +126,30 @@ func _tells(ui: Control) -> void:
 	ui._t += ui.TELL_OLD + 1.0
 	ui._tell_next()
 	check(main.toast_label.text == "第二句" and ui._tells.is_empty(), "等太久的不说了")
+	# 底下正摆着卡：排着队的纸条等它收了再落，马上要说的让到它上头；纸条还在，卡也等着
+	_quiet()
+	ui._queue = []
+	ui.drop(ColorRect.new(), 9.0)
+	ui._drop_next()
+	check(is_instance_valid(ui._shown), "卡升上来了")
+	ui._shown.size = Vector2(760, 178)
+	ui._shown.position = Vector2(446, ui.size.y - 214.0)
+	ui._tells = [["等着的", "", ui._t]]
+	ui._tell_at = 0.0
+	ui._tell_next()
+	check(ui._tells.size() == 1, "有卡的时候纸条等着")
+	ui._sent = ui._t
+	ui.tell("旁边有人说：你等会儿……算了，没事。")
+	main._toast_place(0.0)
+	var slip := Rect2(Vector2(main.toast.offset_left, ui.size.y + main.toast.offset_top), main._toast_box)
+	check(not slip.intersects(ui._shown.get_rect()), "马上要说的让到卡上头：%s %s" % [slip, ui._shown.get_rect()])
+	ui._shown.free()
+	ui._shown = null
+	ui.drop(ColorRect.new(), 1.0)
+	ui._drop_next()
+	check(ui._shown == null and ui._queue.size() == 1, "纸条还在，卡等着")
+	ui._queue = []
+	ui._tells = []
 	ui.send({"spd": 3})
 	ui.tell("点出来的")
 	check(main.toast_label.text == "点出来的", "自己点出来的马上说")
@@ -285,6 +315,7 @@ func _run() -> void:
 		"made": {"title": "一支曲子", "text": "吹完了。", "q": 70, "with": false}}}), {"zz_flute": [2, 3, 0]})
 	check(main.juice.get_child_count() >= pops + 2, "飘熟练度和心智")
 	check(str(ui._say.qing.text) == "这一口气长了", "头上冒一句")
+	_quiet()
 	ui._process(0.1)
 	check(ui._shown is Bits.LevelUp, "先演升级")
 	# 升级那张：哪样爱好、哪一级的叫法都写得全，也不宽过两排按钮当中
@@ -324,7 +355,7 @@ func _run() -> void:
 	main._toast("楼上有人跟着哼了两句")
 	await create_timer(0.5).timeout  # 它是从下头升上来的
 	check(main.toast.get_global_rect().end.y < ui.go_key.get_global_rect().position.y, "提示条让开「接着往前过」")
-	main.hush_toast()
+	_quiet()
 	# 停、接着、往前过
 	ui.stop_key.pressed.emit()
 	check(sent({"stop": true}) == 1, "停下")
@@ -374,7 +405,7 @@ func _run() -> void:
 	check(ui.ask_box.get_child_count() == 0, "服务器还没撤，也不再摆一遍")
 	kn.erase("knock")
 	kn["visit"] = {"n": 90, "text": "TA 那边的话", "role": "mei"}
-	main.hush_toast()
+	_quiet()
 	world(kn, {"zz_flute": [2, 3, 0]})
 	check(not main.toast_label.text.contains("TA 那边的话"), "TA 答完的那一句不给我看")
 	# TA 想走、TA 叫我

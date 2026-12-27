@@ -275,9 +275,17 @@ func _tell_now(text: String, cue: String) -> void:
 		m.juice.cue(cue, -8.0)
 
 
+## 纸条要摆在 r：底下正摆着卡、有人来问，就让到它上头。返回顶边摆在哪儿
+func clear_of(r: Rect2) -> float:
+	for c: Variant in [_shown, ask_box]:
+		if is_instance_valid(c) and c.is_inside_tree() and c.visible and c.size.y < size.y * 0.3 and r.grow(8.0).intersects(c.get_rect()):
+			r.position.y = c.position.y - 14.0 - r.size.y
+	return r.position.y
+
+
 func _tell_next() -> void:
 	_tells = _tells.filter(func(x: Array) -> bool: return _t - float(x[2]) < TELL_OLD)
-	if _tells.is_empty() or _t < _tell_at or m.modal.visible or m.screen.visible or m.fx.is_busy():
+	if _tells.is_empty() or _t < _tell_at or is_instance_valid(_shown) or m.modal.visible or m.screen.visible or m.fx.is_busy():
 		return
 	var one: Array = _tells.pop_front()
 	_tell_now(str(one[0]), str(one[1]))
@@ -875,7 +883,7 @@ static func beside(face: Rect2, need: Vector2, view: Rect2, left: bool, strip: R
 # ---------- 升级、做成了 ----------
 
 func _drop_next() -> void:
-	if is_instance_valid(_shown) or _queue.is_empty() or m.modal.visible or m.screen.visible or m.fx.is_busy():
+	if is_instance_valid(_shown) or _queue.is_empty() or (m._toast_tween != null and m._toast_tween.is_running()) or m.modal.visible or m.screen.visible or m.fx.is_busy():
 		return
 	var it: Array = _queue.pop_front()
 	if it[0] == "lv":

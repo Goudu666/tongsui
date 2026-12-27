@@ -830,6 +830,7 @@ func _toast_place(drop: float) -> void:
 		var key: Control = hobby.go_key if hobby.go_key.visible else hobby.entry  # 那个角上摆着「爱好」或者「接着往前过」
 		if key.visible:
 			mid = key.position.y - ui.size.y - 16.0 - _toast_box.y / 2.0
+		mid = hobby.clear_of(Rect2(Vector2(toast.offset_left, ui.size.y + mid - _toast_box.y / 2.0), _toast_box)) - ui.size.y + _toast_box.y / 2.0
 	toast.offset_top = mid + drop - _toast_box.y / 2.0
 	toast.offset_bottom = mid + drop + _toast_box.y / 2.0
 

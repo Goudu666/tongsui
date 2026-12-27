@@ -15,6 +15,9 @@ var day := 0              ## 第几个回合：同一个季节，有的日子下
 var kind := ""            ## 现在下的是什么：catkin / rain / leaf / snow / ""
 var _scene := ""
 var _p: CPUParticles2D
+var _deep: CPUParticles2D  ## 雨雪的另一层：雪是贴着镜头飘过去的几片大的、虚的，雨是远处密密的一层细丝。一层只有一个大小，看着是贴在玻璃上的
+var _refill := false       ## 发射口还没对准镜头就空跑的那一轮撒在了别处：对准以后再撒一回
+var _seen := Vector2.INF   ## 上一帧镜头在哪：一下子跳出半屏（换图）也要重撒
 var _tex := {}
 var restarts := 0         ## 粒子重撒过几回（单测看：同一天反复设不该重撒）
 var _canopy := Vector4.ZERO
@@ -28,6 +31,11 @@ func _ready() -> void:
 	_p.emitting = false
 	_p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
 	add_child(_p)
+	_deep = CPUParticles2D.new()
+	_deep.local_coords = false
+	_deep.emitting = false
+	_deep.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	add_child(_deep)
 	set_mask(mask)
 	_apply()  # 进树之前就设过季节和图的，这会儿补上
 
@@ -39,12 +47,14 @@ func set_mask(rects: Array) -> void:
 		return
 	if mask.is_empty() and _canopy.z == 0.0:
 		_p.material = null
+		_deep.material = null
 		return
 	var m := _p.material as ShaderMaterial
 	if m == null:
 		m = ShaderMaterial.new()
 		m.shader = MASK
 		_p.material = m
+		_deep.material = m
 	var v: Array[Vector4] = []
 	for r in mask:
 		var rr: Rect2 = r
@@ -120,6 +130,8 @@ func _apply() -> void:
 	_p.emitting = kind != ""
 	# 进了屋（或者不下了）：已经撒出去的那些也收掉——雪片能飘九秒，不收的话进楼那几秒雪落在屋里
 	_p.visible = kind != ""
+	_deep.emitting = kind in ["rain", "snow"]
+	_deep.visible = _deep.emitting
 	if kind == "":
 		return
 	_p.texture = _texture(kind)
@@ -149,19 +161,23 @@ func _apply() -> void:
 			_p.angle_max = -12.4
 			_p.color = Color(1, 1, 1, 0.6)
 			_p.scale_amount_min = 0.8 / SS   # 远近不一：细的、粗的雨丝
-			_p.scale_amount_max = 1.2 / SS
+			_p.scale_amount_max = 1.5 / SS
+			_second("mist", 220, 1.7, Vector2(-0.22, 1.0), 1.0, Vector2(680.0, 820.0), Vector2(0.7, 1.0), 0.34)
+			_deep.angle_min = -12.4
+			_deep.angle_max = -12.4
 		"snow":
-			_p.amount = 180
+			_p.amount = 260
 			_p.lifetime = 9.0
 			_p.gravity = Vector2(0, 14)
 			_p.direction = Vector2(0.15, 1.0)
 			_p.spread = 25.0
 			_p.initial_velocity_min = 50.0
 			_p.initial_velocity_max = 90.0
-			_p.scale_amount_min = 0.45 / SS
-			_p.scale_amount_max = 1.25 / SS
+			_p.scale_amount_min = 0.22 / SS   # 多数是细的，偶尔一片大的
+			_p.scale_amount_max = 0.95 / SS
 			_p.tangential_accel_min = -8.0
 			_p.tangential_accel_max = 8.0
+			_second("puff", 26, 8.0, Vector2(0.35, 1.0), 16.0, Vector2(120.0, 190.0), Vector2(0.7, 1.5), 0.62)
 		"catkin":
 			_p.amount = 36
 			_p.lifetime = 14.0
@@ -198,7 +214,28 @@ func _apply() -> void:
 	# 先空跑一整轮再开始，第一次进图就是满屏的
 	_p.preprocess = _p.lifetime
 	_p.restart()
+	_refill = true
 	restarts += 1
+
+
+## 另一层：图、几片、飘几秒、往哪边、散多开、多快、多大、多浓
+func _second(tex: String, n: int, life: float, dir: Vector2, spread: float, speed: Vector2, size: Vector2, alpha: float) -> void:
+	_deep.texture = _texture(tex)
+	_deep.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_deep.amount = n
+	_deep.lifetime = life
+	_deep.gravity = Vector2.ZERO
+	_deep.direction = dir
+	_deep.spread = spread
+	_deep.initial_velocity_min = speed.x
+	_deep.initial_velocity_max = speed.y
+	_deep.scale_amount_min = size.x / SS
+	_deep.scale_amount_max = size.y / SS
+	_deep.angle_min = 0.0
+	_deep.angle_max = 0.0
+	_deep.color = Color(1, 1, 1, alpha)
+	_deep.preprocess = life
+	_deep.restart()
 
 
 func _process(_delta: float) -> void:
@@ -216,6 +253,14 @@ func _process(_delta: float) -> void:
 		# 柳絮和落叶是满屏飘的，不只从顶上来
 		_p.emission_rect_extents = Vector2(view.x * 0.75, view.y * 0.5)
 		_p.position.y = c.y - 60.0
+	_deep.position = _p.position
+	_deep.emission_rect_extents = _p.emission_rect_extents
+	if _refill or absf(c.x - _seen.x) > view.x * 0.5 or absf(c.y - _seen.y) > view.y * 0.5:
+		_refill = false
+		_p.restart()
+		if _deep.emitting:
+			_deep.restart()
+	_seen = c
 
 
 ## 粒子的样子：现画一张小图。微缩模型里的雨雪是软的、有一点体积：
@@ -233,7 +278,11 @@ func _texture(k: String) -> Texture2D:
 	var img: Image
 	match k:
 		"rain":
-			img = _streak(4, 40)
+			img = _streak(4, 56)
+		"mist":
+			img = _streak(3, 30)
+		"puff":
+			img = _puff(15)
 		"snow":
 			img = _ball(8, Color(0.97, 0.98, 1.0), Color(0.74, 0.80, 0.92), 0.0)
 		"catkin":
@@ -289,6 +338,17 @@ func _ball(r: int, lit: Color, shade: Color, fuzz: float) -> Image:
 			var spec := pow(maxf(0.0, nrm.dot(sun)), 12.0) * (1.0 - fuzz)
 			col = col.lerp(Color.WHITE, spec * 0.6)
 			img.set_pixel(x, y, Color(col, a * (1.0 - fuzz * 0.25)))
+	return img
+
+
+## 贴着镜头飘过去的雪：对不上焦，只剩一团匀匀化开的白
+func _puff(r: int) -> Image:
+	var n := int(r * SS) * 2
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	for y in n:
+		for x in n:
+			var d := (Vector2(x + 0.5, y + 0.5) - Vector2(n, n) * 0.5).length() / (n * 0.5)
+			img.set_pixel(x, y, Color(0.97, 0.98, 1.0, 1.0 - smoothstep(0.35, 1.0, d)))
 	return img
 
 

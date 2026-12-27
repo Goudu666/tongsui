@@ -416,7 +416,7 @@ func _season() -> void:
 	var sign_ := _label("烤红薯", Vector3(7.35, 1.42, -1.685), 0.0042, Color("#ffe9b8"))
 	sign_.reparent(hot, false)
 	vapor(Vector3(7.35, 0.9, -1.3), 0.6, 1.1, Color(0.98, 0.96, 0.93), 0.8, 0.3, hot)
-	_add_lamp(Vector3(7.35, 0.7, -0.7), Color(1.0, 0.62, 0.30), 2.6, 1.3, 0.75)
+	_add_lamp(Vector3(7.35, 0.7, -0.7), Color(1.0, 0.62, 0.30), 2.2, 0.8, 0.75)
 	(lamps[-1][0] as Node3D).reparent(hot, false)
 	_season_nodes.append([hot, ["winter"]])
 	_begin()

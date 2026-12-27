@@ -392,6 +392,19 @@ lives:
     title: 送出去的书
     text: "{name} 上了岁数，书一本一本往外送。架子空了一半，又有人一本一本往回搬。"
     requires: { flags: [rx_rb_gave, pu_read_6] }
+  # 上辈子的作品又碰上了的（events/pastworks.yaml），不说破
+  - id: l_rp_sign
+    title: 一个写法
+    text: "{name} 小时候在书摊上碰见一本旧书，老了在末页签了名。跟扉页上洇了的那个，一个写法。"
+    requires: { flags: [rx_wl_sign] }
+  - id: l_rp_hang
+    title: 高矮正好
+    text: "{name} 小时候见过一张没人要的画，老了又碰上，挂到床头。墙上有个旧钉子，高矮正好。"
+    requires: { flags: [rx_wl_hang] }
+  - id: l_rp_tune
+    title: 查不到是谁写的
+    text: "{name} 小时候在收音机里听过一首歌，查不到是谁写的。老了，隔着门跟人合过一回。"
+    requires: { flags: [rx_wl_song] }
   - id: l_rp_corner
     title: 楼里的读书角
     text: "{name} 在楼门口摆了一架书，谁都能拿，不记账。丢过一些，后来架上反倒多出来好些 {name} 没买过的。"

@@ -80,7 +80,7 @@ interface PursuitWork { id: number; p: string; m: string; by: Role; with: boolea
 
 interface Person { pursuits?: { [id: string]: PursuitEntry }; pursuitYear?: PursuitYear }
 interface LifeState { works?: PursuitWork[] }
-interface Legacy { works?: { life: number; p: string; by: Role; with: boolean; name: string; age: number; title: string; q: number; tag?: string }[] }
+interface Legacy { works?: { life: number; p: string; by: Role; with: boolean; name: string; age: number; title: string; q: number; tag?: string; /** 画存在本机的哪一张、是哪一样、在哪儿做的。老存档没有 */ id?: number; m?: string; turn?: number; at?: string; on?: string[] }[] }
 interface LogEntry { pursuit?: { role: Role; id: string; name: string; lv?: number; rank?: string; work?: string; /** 做成了这辈子的一样盼头 */ aim?: string } }
 
 interface PursuitCtx { s: LifeState; c: Content; role: Role; id: string; way: PursuitWay; lv: number; age: number; duo: boolean; nth: number; own: any }
@@ -574,14 +574,29 @@ function pursuitSight(persons: LifeState["persons"]): LifeState["persons"] {
   return out;
 }
 
-/** 走完一世：挑最好的六件记进传承，一直翻得到 */
+/** 留得下来的几类：自己写的、看过的书、画、歌。下辈子碰得上的就是它们（requires.work.past） */
+var PURSUIT_LAST: { [tag: string]: string } = {
+  mybook: "wrote", picturebook: "wrote", poem: "wrote", book: "book", song: "song",
+  crayon: "paint", pencil: "paint", water: "paint", portrait: "paint", oil: "paint", illustration: "paint",
+};
+/** 一世留几件 */
+var PURSUIT_LEFT = 8;
+
+/** 走完一世：挑几件记进传承，一直翻得到，下辈子还碰得上。先是两个人留得下来的各挑一件（这辈子回来找过人的排前头），剩下的给最好的 */
 function pursuitCarry(s: LifeState): void {
   if (!s.works || !s.works.length || !s.persons) return;
   var lg = legacyOf(s), life = s.life || 1;
   if (lg.works && lg.works.some(function (w) { return w.life === life; })) return;
-  var best = s.works.slice().sort(function (a, b) { return b.q - a.q || a.id - b.id; }).slice(0, 6);
+  var worth = function (w: PursuitWork): number { return w.q + (w.on ? w.on.length * 10 : 0); }, had: { [k: string]: boolean } = {};
+  var rank = s.works.slice().sort(function (a, b) { return worth(b) - worth(a) || a.id - b.id; });
+  var best = rank.filter(function (w) {
+    var kind = PURSUIT_LAST[w.tag || ""], k = w.by + kind;
+    if (!kind || had[k]) return false;
+    return (had[k] = true);
+  });
+  best = best.concat(rank.filter(function (w) { return best.indexOf(w) < 0; })).slice(0, PURSUIT_LEFT);
   lg.works = (lg.works || []).concat(best.map(function (w) {
-    var out: any = { life: life, p: w.p, by: w.by, with: w.with, name: s.persons![w.by].name, age: w.age, title: w.title, q: w.q };
+    var out: any = { life: life, p: w.p, by: w.by, with: w.with, name: s.persons![w.by].name, age: w.age, title: w.title, q: w.q, id: w.id, m: w.m, turn: w.turn, at: w.at };
     if (w.tag) out.tag = w.tag;
     return out;
   })).slice(-120);

@@ -451,7 +451,7 @@ function sportRound(x: PursuitCtx): ReturnType<NonNullable<PursuitHooks["round"]
   if (!made && !m) made = sportDrill(s, c, p, sport, way.id, x.lv, x.age);
   if (!made) made = sportPupil(s, c, p, sport, way.id, x.age, mine) || sportBit(c, p, way.id);
   if (made) return { made: made };
-  if (freeRand(s) < ECHO_ODDS) return null; // 让一份给当场拼的（pursuit_echo.ts）
+  if (freeRand(s) < echoOdds(pursuitOf(p, sport) ? pursuitOf(p, sport)!.n : 0)) return null; // 让一份给当场拼的（pursuit_echo.ts）
   var say = sportTalkOf(s, c, p, x.role, x);
   if (!say) return null;
   sp.said = sp.said.concat([say]).slice(-SPORT_SAID);

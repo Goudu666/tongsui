@@ -94,7 +94,14 @@ export function readWork({ careers, shops, pupils, pursuits, produced, errors, c
   const kinds = new Set();
   const outShops = shops.map((k) => {
     const at = `shops.yaml#${k.id}`;
-    checkKeys(at, k, ["id", "name", "sign", "need", "cost", "also", "goods", "guests", "grow", "regulars"]);
+    checkKeys(at, k, ["id", "name", "sign", "need", "cost", "also", "goods", "guests", "show", "grow", "regulars"]);
+    if (k.show) {
+      checkKeys(`${at}.show`, k.show, ["line", "p", "tags", "say"]);
+      const from = pursuits.filter((p) => (k.show.p ? p.id === k.show.p : p.line === k.show.line)), tags = new Set(from.flatMap((p) => p.ways.flatMap((w) => (w.makes ?? []).map((m) => m.tag))));
+      for (const x of k.show.tags ?? []) if (!tags.has(x)) errors.push(`${at}.show.tags: ${k.show.p ?? k.show.line} 没有 "${x}" 这一类作品`);
+      if (k.show.say?.length !== 3) errors.push(`${at}.show.say: 三句`);
+      for (const x of k.show.say ?? []) { word(`${at}.show.say`, x, 28); if (!x.includes("{作品}")) errors.push(`${at}.show.say: 带上 {作品}`); }
+    }
     if (!/^[a-z]+$/.test(k.id ?? "") || kinds.has(k.id)) errors.push(`${at}: id 小写字母，不许重`);
     kinds.add(k.id);
     word(`${at}.name`, k.name, 5);
@@ -120,7 +127,7 @@ export function readWork({ careers, shops, pupils, pursuits, produced, errors, c
         return { text: text.map(dot), a: side(`${z}.a`, b.a, TILL), b: side(`${z}.b`, b.b, TILL) };
       }) };
     });
-    return { id: k.id, name: k.name, sign: k.sign, need: need(`${at}.need`, k.need), cost: k.cost, ...(k.also ? { also: k.also } : {}), goods: (k.goods ?? []).map((g) => ({ title: g[0], text: g[1] })), guests: k.guests, grow: (k.grow ?? []).map((g) => ({ title: g[0], text: dot(g[1]), cost: g[2] })), regulars };
+    return { id: k.id, name: k.name, sign: k.sign, need: need(`${at}.need`, k.need), cost: k.cost, ...(k.also ? { also: k.also } : {}), goods: (k.goods ?? []).map((g) => ({ title: g[0], text: g[1] })), guests: k.guests, ...(k.show ? { show: k.show } : {}), grow: (k.grow ?? []).map((g) => ({ title: g[0], text: dot(g[1]), cost: g[2] })), regulars };
   });
   for (const x of [...outCareers, ...outShops]) for (const f of x.need.any) {
     const m = /^pu_([a-z]+)_(\d+)$/.exec(f);

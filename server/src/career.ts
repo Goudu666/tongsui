@@ -17,7 +17,7 @@ interface CareerDef {
   days: { name: string; in: string; good: string; fair: string }[];
   beats: { who: CareerWho; lv: number; text: string[]; a: CareerSide; b: CareerSide }[];
 }
-interface CareerShop { id: string; name: string; sign: string; need: CareerNeed; cost: number; also?: string; goods: { title: string; text: string }[]; guests: string[]; grow: { title: string; text: string; cost: number }[]; regulars: { who: string; beats: { text: string[]; a: CareerSide; b: CareerSide }[] }[] }
+interface CareerShop { id: string; name: string; sign: string; need: CareerNeed; cost: number; also?: string; goods: { title: string; text: string }[]; guests: string[]; show?: { line?: string; p?: string; tags: string[]; say: string[] }; grow: { title: string; text: string; cost: number }[]; regulars: { who: string; beats: { text: string[]; a: CareerSide; b: CareerSide }[] }[] }
 interface Content { work?: { careers: CareerDef[]; shops: CareerShop[]; pupils: { name: string; in: string; steps: string[]; out: string; back: string }[]; /** 只有停下来干活才打得上的标记 */ gives: string[] } }
 
 /** 店里的账。ta：在 TA 店里帮忙，账都记在 TA 那边 */
@@ -27,6 +27,8 @@ interface CareerTill {
   grow?: number; got?: { [i: string]: string }; seen?: number; asked?: number;
   /** 这一天来了几位（day 是哪一岁哪一天）；开张以来最多的一天 */
   day?: string; today?: number; best?: number;
+  /** 摆进店里的自己的作品（LifeState.works 的 id） */
+  hung?: number[];
 }
 
 /** 一份工作。换一行就从头来一份（级数记在 Person.pursuits 里，不丢） */
@@ -80,8 +82,8 @@ var JOB_BEAT = 10;
 var JOB_BEAT_LATE = 20;
 /** 店里添一样招牌货要干几轮（一样比一样久）；客人到这些数各记一笔 */
 var JOB_GOODS = 12;
-/** 做大一步：客人多几成；一位客人留下多少（做大几步多几倍）；隔几轮房东才再来问一回；比从前最多的一天多出这么些才算新的 */
-var JOB_GROW = { guests: 0.35, take: 0.0015, ask: 45, best: 1.1 };
+/** 做大一步：客人多几成；一位客人留下多少（做大几步多几倍）；隔几轮房东才再来问一回；hang 是摆出一件自己的作品，多来几位；比从前最多的一天多出这么些才算新的 */
+var JOB_GROW = { hang: 25, guests: 0.35, take: 0.0015, ask: 45, best: 1.1 };
 var JOB_BEST = [" 位，开张以来最多的一天", " 位，找零的硬币都用光了", " 位，门槛擦得发亮", " 位，数了两遍才信"];
 /** 熟客隔几轮来一回；隔到这么久还没轮上就算等不得的 */
 var JOB_REGULAR = 13;
@@ -357,7 +359,7 @@ function careerReview(s: LifeState, c: Content, role: Role, k: CareerDef, j: Car
 function careerShopRound(s: LifeState, c: Content, role: Role, lv: number): PursuitMade | null {
   var t = careerTill(s, role), k = t && careerShop(c, t.k);
   if (!t || !k) return null;
-  careerShopDay(s, role, t);
+  careerShopDay(s, c, role, t);
   var was = t.guests, come = Math.round((2 + lv + t.goods * 2) * (1 + (t.grow || 0) * JOB_GROW.guests) * (0.7 + freeRand(s) * 0.6));
   t.n++;
   t.guests += come;
@@ -370,19 +372,38 @@ function careerShopRound(s: LifeState, c: Content, role: Role, lv: number): Purs
   return null;
 }
 
+/** 摆得进这样店的、守店的人自己做的，挑最好的一件还没摆过的 */
+function careerHang(s: LifeState, c: Content, role: Role, t: CareerTill): void {
+  var show = careerShop(c, t.k)!.show, hung = t.hung || [], ta = s.persons![lifeOther(role)].job, two = !!(ta && ta.shop && ta.shop.k === t.k && (ta.shop.ta || s.persons![role].job!.shop!.ta));
+  if (!show) return;
+  var best = (s.works || []).filter(function (w) {
+    var d = pursuitFind(c, w.p);
+    return (w.by === role || w.with || two) && hung.indexOf(w.id) < 0 && show!.tags.indexOf(w.tag || "") >= 0 && !!d && (!show!.p || show!.p === w.p) && (!show!.line || show!.line === d.line);
+  }).sort(function (a, b) { return b.q - a.q || a.id - b.id; })[0];
+  if (!best) return;
+  t.hung = hung.concat([best.id]);
+  t.guests += JOB_GROW.hang;
+  t.today = (t.today || 0) + JOB_GROW.hang;
+  lifeApplySelf(s.persons![role], { mood: 6 });
+  careerSay(s, role, show.say[hung.length % show.say.length].replace("{作品}", best.title.replace(/[《》]/g, "")));
+}
+
 /** 换了一天：昨天的账结一结。做得越大，一位客人留下的越多 */
-function careerShopDay(s: LifeState, role: Role, t: CareerTill): void {
+function careerShopDay(s: LifeState, c: Content, role: Role, t: CareerTill): void {
   var day = s.turn + "." + s.free!.day, n = t.today || 0;
   if (t.day === day) return;
+  var record = false;
   if (t.day && n) {
     careerPay(s.persons![role], -Math.round(n * JOB_GROW.take * (1 + (t.grow || 0)) * 10) / 10);
-    if (n > (t.best || 0) * JOB_GROW.best) {
+    record = n > (t.best || 0) * JOB_GROW.best;
+    if (record) {
       if (t.best) careerSay(s, role, "昨天来了 " + n + JOB_BEST[n % JOB_BEST.length]);
       t.best = n;
     }
   }
   t.day = day;
   t.today = 0;
+  if (!record) careerHang(s, c, role, t);
 }
 
 /** 把店做大：下一步是哪样，这会儿办不办得成。办不成返回原因 */

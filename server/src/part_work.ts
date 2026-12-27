@@ -90,6 +90,7 @@ function careerSee(s: LifeState, c: Content, role: Role): any {
   var t = careerTill(s, role);
   if (t) {
     out.shop = { k: t.k, sign: careerSign(s, c, role), goods: t.goods, guests: t.guests, ta: !!(j.shop && j.shop.ta), grow: t.grow || 0, today: t.today || 0, best: t.best || 0, cant: careerGrowCant(s, c, role) || "" };
+    out.shop.hung = (t.hung || []).slice(-3).map(function (id) { var w = (s.works || []).filter(function (x) { return x.id === id; })[0]; return w ? w.title.replace(/[《》]/g, "") : ""; }).filter(function (x) { return !!x; });
     out.shop.met = careerShop(c, t.k)!.regulars.map(function (_, i) { return [0, 1, 2].filter(function (b) { return !!(t!.got && t!.got[i + "_" + b]); }).length; });
   }
   return out;

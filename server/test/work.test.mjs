@@ -321,7 +321,7 @@ function rounds(s, id, way, n, on = () => {}) {
   assert.ok(till.grow === 3 && p.flags.includes("wk_big") && hear({ grow: true }) === "已经够大了");
   // 过了一天，账结到兜里
   const day = p.money; till.day = "x"; till.today = 500;
-  G("careerShopDay")(s, "qing", till);
+  G("careerShopDay")(s, C, "qing", till);
   assert.equal(p.money, day + 3); assert.equal(till.best, 500);
   assert.equal(JSON.stringify(JSON.parse(JSON.stringify(s)).persons.qing.job), JSON.stringify(p.job), "全在存档里");
   console.log("✓ 店做大三步，两位熟客各来三回，记得上回；一天一结账");
@@ -349,4 +349,26 @@ function rounds(s, id, way, n, on = () => {}) {
   assert.equal(G("careerBig")(s, "qing", hard.k, p.job, 6, hob("chef").ways[0]).text, hard.k.days[2].fair);
   for (const c of W.careers) assert.ok(c.days.length >= 3);
   console.log("✓ 大日子：四天一个，早上说一声，干难的活才办得漂亮");
+}
+
+// ───────────────────────── 12. 自己做的摆进自己的店；两个人守着的，TA 做的也摆
+{
+  const s = lifeAt(33, { flags: ["job_desk", "pu_read_5"], money: 60 }), p = s.persons.qing;
+  assert.equal(G("careerOpen")(s, C, "qing", "books"), null);
+  G("freeStart")(s);
+  const till = p.job.shop, work = (id, title, by, q, tag = "poem", k = "read") => ({ id, p: k, m: "x", by, with: false, age: 20, turn: 40, title, q, tag, at: "home" });
+  s.works = [work(1, "第七级", "qing", 60), work(2, "《河对岸》", "qing", 90, "mybook"), work(3, "TA 写的", "mei", 99), work(4, "一本闲书", "qing", 99, "book"), work(5, "一张画", "qing", 99, "poem", "paint")];
+  const day = () => { s.free.day++; till.today = 0; G("careerShopDay")(s, C, "qing", till); };
+  day();
+  assert.deepEqual([...till.hung], [2], "先摆最好的，别人写的、别的线的不算");
+  assert.ok(s.free.visit.text.includes("《河对岸》"), "书名号不重");
+  assert.equal(till.today, G("JOB_GROW").hang);
+  day(); day();
+  assert.deepEqual([...till.hung], [2, 1], "一件只摆一回");
+  assert.equal(String(G("PART_WORK").view(s, C).qing.shop.hung), "河对岸,第七级");
+  assert.equal(G("careerJoin")(s, C, "mei"), null);
+  day();
+  assert.deepEqual([...till.hung], [2, 1, 3], "一起守着了，TA 写的也摆");
+  for (const k of W.shops) if (k.show) assert.equal(k.show.say.length, 3);
+  console.log("✓ 自己做的摆进自己的店，一件一回；两个人守着的都算");
 }

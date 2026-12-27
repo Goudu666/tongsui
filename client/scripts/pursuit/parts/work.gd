@@ -196,6 +196,9 @@ func _front(box: VBoxContainer, till: Dictionary) -> void:
 		folk.append([str(T.dict(T.list(k.get("regulars"))[i]).get("who", "")), int(met[i])])
 	box.add_child(Papers.Front.new(ui._color(), {"mark": SHOP_MARKS.get(str(till.k), "店"), "sign": str(till.get("sign", "")), "goods": T.list(k.get("goods")).map(func(x): return str(x.title)), "have": int(till.get("goods", 0)),
 		"grow": int(till.get("grow", 0)), "regulars": folk, "today": int(till.get("today", 0)), "best": int(till.get("best", 0)), "guests": int(till.get("guests", 0))}))
+	var hung := T.list(till.get("hung"))
+	if not hung.is_empty():
+		Kit.label(box, "店里摆着自己做的：" + "、".join(PackedStringArray(hung.map(func(x): return "《%s》" % str(x)))), P.FS_LABEL, P.INK_MID)
 	var steps := T.list(k.get("grow"))
 	var at := int(till.get("grow", 0))
 	if at >= steps.size():

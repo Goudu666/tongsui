@@ -176,6 +176,7 @@ var PART_FOLK: LifePart = {
   hear: folkHear,
   cant: function (s, c, role, def, way) { return def.line === "folk" ? folkCallLock(s, c, role, way.id) : null; },
   view: folkView,
+  sight: function (s, c) { return s.phase === "ended" ? folkView(s, c) : null; }, // 走完了：结局页上「来送的人」
   boost: function (s, c, role, def) { var by = folkCoach(s, c, role, def.id); return by ? { x: c.folk!.coach, by: by.name } : null; },
   like: function (s, c, role, def, way) {
     if (def.line !== "folk") return folkCoach(s, c, role, def.id) ? 0.3 : 0;

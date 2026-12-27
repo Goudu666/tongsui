@@ -13,6 +13,7 @@ interface FolkDef {
   temper: string[]; want: string; meets: string; top: string; fond?: string[];
   gives: { [lv: string]: { text: string; mood?: number; money?: number } };
   mems: { [key: string]: string };
+  bye: { near?: string; far?: string; gone?: string };
   turns: FolkTurn[];
   days: (FolkWhen & { slots: string[]; map?: string; at?: number; work?: string; do: string })[];
   says: (FolkWhen & { mem?: string; text: string })[];

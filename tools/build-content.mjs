@@ -1487,13 +1487,16 @@ const folk = load("folk.yaml") ?? {};
   };
   for (const f of F.folks ?? []) {
     const w = `${at}#${f.id}`;
-    checkKeys(w, f, ["id", "name", "kin", "old", "sex", "born", "since", "npc", "temper", "want", "meets", "top", "fond", "lines", "gives", "mems", "turns", "calls", "days", "says", "asks"]);
+    checkKeys(w, f, ["id", "name", "kin", "old", "sex", "born", "since", "npc", "temper", "want", "meets", "top", "fond", "lines", "gives", "mems", "bye", "turns", "calls", "days", "says", "asks"]);
     if (!/^[a-z]+$/.test(f.id ?? "")) errors.push(`${w}: id 只用小写字母（标记 fk_<id>_… 靠它拆）`);
     for (const [k, max] of [["name", 4], ["kin", 10], ["want", 12], ["meets", 40]]) text(`${w}.${k}`, f[k], max);
     if (!["m", "f"].includes(f.sex) || !num(f.born, -60, 70) || !num(f.since, 3, 60)) errors.push(`${w}: sex m / f，born 大几岁，since 几岁认得`);
     if (f.temper?.length !== 3) errors.push(`${w}.temper: 三个词`);
     for (const x of f.fond ?? []) if (!pursuits.list.some((k) => k.id === x)) errors.push(`${w}.fond: 没有这样爱好 "${x}"`);
     for (const [k, t] of Object.entries(f.mems ?? {})) { text(`${w}.mems.${k}`, t, 16); produced.add(`fk_${f.id}_${k}`); if (!/^[a-z]+$/.test(k)) errors.push(`${w}.mems.${k}: 只用小写字母`); }
+    checkKeys(`${w}.bye`, f.bye ?? {}, ["near", "far", "gone"]);
+    const last = Math.min(...(f.turns ?? []).filter((t) => t.end).map((t) => t.age[1]), 200); // 最晚几岁走：六十五以前一定走的，来送不了
+    for (const k of [...(last > 65 ? ["near", "far"] : []), ...((f.turns ?? []).some((t) => t.end) ? ["gone"] : [])]) text(`${w}.bye.${k}`, f.bye?.[k], 22);
     for (const lv of [2, 3, 4]) {
       const g = f.gives?.[lv];
       produced.add(`fk_${f.id}_${lv}`);

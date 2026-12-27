@@ -279,3 +279,50 @@ function rounds(s, id, way, n, on = () => {}) {
   assert.equal(t.free.who.qing.id, "shop");
   console.log(`✓ 有人来请：学校、报馆来要人、「${kind.name}」的门脸空出来，点一下就过去接着干`);
 }
+
+// ───────────────────────── 10. 把店做大，熟客记得你
+{
+  const s = lifeAt(33, { flags: ["job_cook", "sk_cook", "pu_cook_4"], lv: { cook: 6 }, money: 60 }), p = s.persons.qing, noodle = W.shops.find((x) => x.id === "noodle");
+  assert.equal(G("careerOpen")(s, C, "qing", "noodle"), null);
+  const till = p.job.shop, hear = (b) => G("PART_WORK").hear(s, C, "qing", b);
+  G("freeDo")(s, C, "qing", "cook", "wk_ck_wok"); // 面馆里颠勺，熟客照样来
+  assert.equal(hear({ grow: true }), "先添一样招牌货");
+  till.goods = 1;
+  p.money = noodle.grow[0].cost - 1;
+  assert.equal(hear({ grow: true }), "钱还差一点");
+  p.money = noodle.grow[0].cost + 3;
+  assert.equal(hear({ grow: true }), null);
+  assert.deepEqual([till.grow, p.money], [1, 3], "钱只收一回");
+  assert.ok(s.log.at(-1).text.includes(noodle.grow[0].title), "长卷上记着");
+  // 六回来问，第二回起说的是上回挑的那样
+  let last = {};
+  for (let n = 0; n < 6; n++) {
+    till.n += G("JOB_REGULAR");
+    const a = G("PART_WORK").asks(s, C, "qing").find((x) => /^wk_r/.test(x.id)), [i, b] = a.id.slice(4).split("_").map(Number), def = noodle.regulars[i].beats[b];
+    assert.equal(a.text, def.text[b && last[i] === 1 ? 1 : 0]);
+    assert.ok(!G("PART_WORK").asks(s, C, "qing").some((x) => x.id === "wk_b0"), "手上练着后厨，铺子那几位不来插话");
+    s.free.knock = { role: "qing", id: a.id, part: "work", def: a, left: 8 };
+    last[i] = n % 3 ? 1 : 0;
+    assert.equal(G("freeAskPick")(s, C, "qing", last[i]), null);
+  }
+  till.n += 99;
+  assert.ok(!G("PART_WORK").asks(s, C, "qing").some((x) => /^wk_r/.test(x.id)), "两位各来三回，不重来");
+  assert.ok(p.flags.includes("wk_regular"));
+  assert.equal(String(G("PART_WORK").view(s, C).qing.shop.met), "3,3");
+  // 房东来问那一下，点了就办，也只收一回
+  till.goods = 3; p.money = 200;
+  for (const g of noodle.grow.slice(1)) {
+    till.n += 99;
+    const a = G("PART_WORK").asks(s, C, "qing").find((x) => x.id === "wk_grow"), was = p.money;
+    s.free.knock = { role: "qing", id: a.id, part: "work", def: a, left: 8 };
+    assert.equal(G("freeAskPick")(s, C, "qing", 0), null);
+    assert.equal(p.money, was - g.cost);
+  }
+  assert.ok(till.grow === 3 && p.flags.includes("wk_big") && hear({ grow: true }) === "已经够大了");
+  // 过了一天，账结到兜里
+  const day = p.money; till.day = "x"; till.today = 500;
+  G("careerShopDay")(s, "qing", till);
+  assert.equal(p.money, day + 3); assert.equal(till.best, 500);
+  assert.equal(JSON.stringify(JSON.parse(JSON.stringify(s)).persons.qing.job), JSON.stringify(p.job), "全在存档里");
+  console.log("✓ 店做大三步，两位熟客各来三回，记得上回；一天一结账");
+}

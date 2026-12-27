@@ -30,6 +30,24 @@ function careerFx(o: CareerSide): FreeAskOption {
   return out;
 }
 
+/** 店里有人来问：熟客轮着来，第二回起说的是上回那件；钱够了，房东来说隔壁空了。做店里的活、做老手艺都算守着 */
+function careerShopAsks(s: LifeState, c: Content, role: Role): FreeAskDef[] {
+  var d = s.free && s.free.who[role], t = careerTill(s, role), k = t && careerShop(c, t.k), out: FreeAskDef[] = [];
+  if (!d || d.self || !t || !k || (d.id !== "shop" && d.id !== k.also) || careerOf(c, s.persons![role], lifeAgeAt(s.turn)).id !== "shop") return out;
+  var got = t.got || {}, g = k.grow[t.grow || 0];
+  if (t.n - (t.seen || 0) >= JOB_REGULAR) {
+    for (var b = 0; b < 3 && !out.length; b++) for (var i = 0; i < k.regulars.length && !out.length; i++) {
+      if (got[i + "_" + b]) continue;
+      var r = k.regulars[i], x = r.beats[b];
+      out.push({ id: JOB_ASK + "r" + i + "_" + b, now: t.n - (t.seen || 0) >= JOB_REGULAR_LATE, who: r.who, text: x.text[b && got[i + "_" + (b - 1)] === "b" && x.text.length > 1 ? 1 : 0], options: [careerFx(x.a), careerFx(x.b)] });
+    }
+  }
+  if (g && t.n - (t.asked || 0) >= JOB_GROW.ask && !careerGrowCant(s, c, role)) {
+    out.push({ id: JOB_ASK + "grow", who: "房东", text: "店里挤得转不开身。" + g.title + "，办不办？", options: [{ label: "办", text: g.text, money: -g.cost }, { label: "再等等", text: "先把货架擦了一遍。", xp: 6 }] });
+  }
+  return out;
+}
+
 /** 记下这一回挑了哪样（整条重新赋值，goja 不许往共享的对象里加键） */
 function careerGot(j: CareerJob, key: string, pick: string): void {
   var got: { [i: string]: string } = {};
@@ -68,7 +86,10 @@ function careerSee(s: LifeState, c: Content, role: Role): any {
   if (j.taught) out.taught = j.taught;
   if (j.task && s.free && j.task.turn === s.turn && j.task.day === s.free.day) out.task = [j.task.way, j.task.n, j.task.need];
   var t = careerTill(s, role);
-  if (t) out.shop = { k: t.k, sign: careerSign(s, c, role), goods: t.goods, guests: t.guests, ta: !!(j.shop && j.shop.ta) };
+  if (t) {
+    out.shop = { k: t.k, sign: careerSign(s, c, role), goods: t.goods, guests: t.guests, ta: !!(j.shop && j.shop.ta), grow: t.grow || 0, today: t.today || 0, best: t.best || 0, cant: careerGrowCant(s, c, role) || "" };
+    out.shop.met = careerShop(c, t.k)!.regulars.map(function (_, i) { return [0, 1, 2].filter(function (b) { return !!(t!.got && t!.got[i + "_" + b]); }).length; });
+  }
   return out;
 }
 
@@ -136,7 +157,7 @@ var PART_WORK: LifePart = {
   },
 
   asks: function (s, c, role) {
-    var at = careerAt(s, c, role), out: FreeAskDef[] = [];
+    var at = careerAt(s, c, role), out = careerShopAsks(s, c, role);
     if (!at) return out;
     var j = at.j, k = at.k, lv = pursuitLv(s.persons![role], j.id), late = j.n - j.beat >= JOB_BEAT_LATE;
     if (lv >= 6 && !j.path) out.push({ id: JOB_ASK + "fork", now: true, who: k.people.boss, text: k.fork.text, options: [{ label: k.fork.lead.label, text: k.fork.lead.text, mood: 6 }, { label: k.fork.hand.label, text: k.fork.hand.text, mood: 6 }] });
@@ -162,6 +183,24 @@ var PART_WORK: LifePart = {
       lifeAddFlags(s.persons![role], [i ? "wk_hand" : "wk_lead"]);
     } else if (what === "task") {
       if (!i && j.task) freeDo(s, c, role, j.id, j.task.way);
+    } else if (what === "grow") {
+      var till = careerTill(s, role), size = till && careerShop(c, till.k)!.grow[till.grow || 0];
+      if (!till || !size) return;
+      till.asked = till.n;
+      if (i) return;
+      careerPay(s.persons![role], -size.cost); // 选项里扣过了，还上，让 careerGrow 自己收
+      careerGrow(s, c, role);
+    } else if (/^r\d_\d$/.test(what)) {
+      var mine = careerTill(s, role), reg = mine && careerShop(c, mine.k)!.regulars[Number(what.charAt(1))], beat = reg && reg.beats[Number(what.charAt(3))], got: { [x: string]: string } = {};
+      if (!mine || !beat) return;
+      for (var y in mine.got || {}) got[y] = mine.got![y];
+      got[what.slice(1)] = i ? "b" : "a";
+      mine.got = got;
+      mine.seen = mine.n;
+      var more = (i ? beat.b : beat.a).fx.guests || 0;
+      mine.guests += more;
+      mine.today = (mine.today || 0) + more;
+      if (what.charAt(3) === "2") lifeAddFlags(s.persons![role], ["wk_regular"]);
     } else if (what.indexOf("go_") === 0 || what.indexOf("let_") === 0) {
       var let_ = what.charAt(0) === "l", to = what.slice(let_ ? 4 : 3);
       j.asked = j.n;
@@ -205,6 +244,7 @@ var PART_WORK: LifePart = {
     if (!s.free) { var no = freeCant(s, c, role); if (no) return no; }
     if (typeof body.hire === "string") return careerHire(s, c, role, body.hire);
     if (typeof body.open === "string") return careerOpen(s, c, role, body.open);
+    if (body.grow) return careerGrow(s, c, role);
     if (body.join) return careerJoin(s, c, role);
     return "没有这回事";
   },
@@ -222,6 +262,8 @@ var PART_WORK: LifePart = {
     if (lv < 10) out.push({ id: "wk_top", span: "life", name: "做到" + careerTitle(c, p, now.id, 10), have: lv, need: 10, unit: "级", do: go, done: "这一行走到头了，" + careerTitle(c, p, now.id, 10) + "。" });
     var t = careerTill(s, role), shop = t && careerShop(c, t.k), dream = shop ? null : careerDream(c, p);
     if (shop && t!.goods < shop.goods.length) out.push({ id: "wk_goods", span: "years", name: "店里添上" + shop.goods[t!.goods].title, have: t!.goods, need: shop.goods.length, unit: "样", do: go, done: shop.goods[t!.goods].text });
+    var big = shop && shop.grow[t!.grow || 0];
+    if (big) out.push({ id: "wk_grow", span: "years", name: "攒钱添" + big.title, have: Math.min(big.cost, Math.floor(p.money)), need: big.cost, unit: "块", do: go, done: "钱够了，去把" + big.title + "办下来。" });
     if (dream) out.push({ id: "wk_shop", span: "years", name: "攒够本钱开" + dream.name, have: Math.min(dream.cost, Math.floor(p.money)), need: dream.cost, unit: "块", do: go, done: "本钱够了，去看门脸。" });
     return out;
   },

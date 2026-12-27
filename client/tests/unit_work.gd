@@ -164,6 +164,17 @@ func _run() -> void:
 	# 自己的店：老手艺还能接着练
 	await world({"qing": {"id": "shop", "lv": 5, "r": [4, 9, 6], "rev": 5, "perf": 100, "stars": 4, "shop": {"k": "noodle", "sign": "满蘅记面馆", "goods": 2, "guests": 1184, "ta": false}}}, {"shop": [5, 1, 0], "cook": [6, 1, 0]}, ["own_shop"])
 	check(page.line_sub() == "满蘅记面馆" and all(Bits.Pick).any(func(b): return b.title == "后厨"), "开着面馆，后厨照样能练")
+	# 店面：一条攒钱要添的，够了点一下就办
+	var big := {"k": "noodle", "sign": "满蘅记面馆", "goods": 5, "guests": 12184, "grow": 1, "today": 312, "best": 473, "met": [3, 1], "cant": "钱还差一点", "ta": false}
+	await world({"qing": {"id": "shop", "lv": 8, "r": [4, 9, 6], "rev": 5, "perf": 100, "stars": 4, "shop": big}}, {"shop": [8, 1, 0], "cook": [6, 1, 0]}, ["own_shop"], 20.0)
+	check(main.modal_body.find_children("*", "Control", true, false).any(func(b): return is_instance_of(b, Papers.Front) and b.grow == 1) and all(Papers.Task).any(func(b): return b.cost > 0.0 and b.disabled and b.title == "楼上的雅座"), "钱不够，添不了")
+	big.cant = ""
+	await world({"qing": {"id": "shop", "lv": 8, "r": [4, 9, 6], "rev": 5, "perf": 100, "stars": 4, "shop": big}}, {"shop": [8, 1, 0], "cook": [6, 1, 0]}, ["own_shop"], 90.0)
+	all(Papers.Task).filter(func(b): return b.cost > 0.0)[0].pressed.emit()
+	check(sent({"part": "work", "grow": true}) == 1, "够了点一下就办")
+	big.grow = 3
+	await world({"qing": {"id": "shop", "lv": 8, "r": [4, 9, 6], "rev": 5, "perf": 100, "stars": 4, "shop": big}}, {"shop": [8, 1, 0], "cook": [6, 1, 0]}, ["own_shop"], 90.0)
+	check(not all(Papers.Task).any(func(b): return b.cost > 0.0), "做到头了，不再摆那条")
 	check(page.lock({"id": "cook", "line": "work"}, {}) == "" and page.lock({"id": "med", "line": "work"}, {}) != "", "只接着那一样")
 
 	# 做学问的

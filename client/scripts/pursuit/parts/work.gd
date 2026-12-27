@@ -153,12 +153,8 @@ func _mine(box: VBoxContainer) -> void:
 		var t := Papers.Task.new(ui._color(), {"head": str(who.boss) + "交代", "title": str(w.get("name", "")), "n": int(task[1]), "need": int(task[2]), "doing": doing})
 		t.pressed.connect(func(): ui._choose(id, str(task[0])))
 		box.add_child(t)
-	elif not till.is_empty():
-		var k := shop(str(till.k))
-		var goods := T.list(k.get("goods"))
-		var g := int(till.get("goods", 0))
-		var have := PackedStringArray(goods.slice(0, g).map(func(x): return str(x.title)))
-		Kit.label(box, "来过 %d 位客人。%s" % [int(till.get("guests", 0)), "店里有：" + "、".join(have) if g > 0 else "头一样招牌货还在琢磨"], P.FS_LABEL, P.INK_MID)
+	if not till.is_empty():
+		_front(box, till)
 	# 店里还接着老手艺的（面馆里照样颠勺）：两样都摆
 	var also := str(shop(str(till.get("k", ""))).get("also", ""))
 	if ui._pick != also or also == "":
@@ -175,6 +171,25 @@ func _mine(box: VBoxContainer) -> void:
 				ui.refill())
 			flow.add_child(b)
 	ui.fill_ways(box)
+
+
+## 自己的店：店面画出来，底下一条是攒钱要添的下一样
+func _front(box: VBoxContainer, till: Dictionary) -> void:
+	var k := shop(str(till.k))
+	var met := T.list(till.get("met"))
+	var folk: Array = []
+	for i in met.size():
+		folk.append([str(T.dict(T.list(k.get("regulars"))[i]).get("who", "")), int(met[i])])
+	box.add_child(Papers.Front.new(ui._color(), {"mark": SHOP_MARKS.get(str(till.k), "店"), "sign": str(till.get("sign", "")), "goods": T.list(k.get("goods")).map(func(x): return str(x.title)), "have": int(till.get("goods", 0)),
+		"grow": int(till.get("grow", 0)), "regulars": folk, "today": int(till.get("today", 0)), "best": int(till.get("best", 0)), "guests": int(till.get("guests", 0))}))
+	var steps := T.list(k.get("grow"))
+	var at := int(till.get("grow", 0))
+	if at >= steps.size():
+		return
+	var g := T.dict(steps[at])
+	var b := Papers.Task.new(ui._color(), {"head": "店里想添", "title": str(g.title), "cost": float(g.cost), "have": purse(), "lock": str(till.get("cant", ""))})
+	b.pressed.connect(func(): send({"grow": true}))
+	box.add_child(b)
 
 
 func _jobs(box: VBoxContainer) -> void:
@@ -308,8 +323,11 @@ func why_not(need: Dictionary, cost: float) -> String:
 	var any := T.list(need.get("any"))
 	if not any.is_empty() and not any.any(func(f): return flags.has(f)):
 		return str(need.get("say", "还不够"))
-	var have := float(T.dict(T.dict(ui.m.life.get("persons")).get(str(ui.m.my_role))).get("money", 0.0)) if ui.m.life is Dictionary else 0.0
-	return "本钱还差一点" if cost > have else ""
+	return "本钱还差一点" if cost > purse() else ""
+
+
+func purse() -> float:
+	return float(T.dict(T.dict(ui.m.life.get("persons")).get(str(ui.m.my_role))).get("money", 0.0)) if ui.m.life is Dictionary else 0.0
 
 
 func _price(cost: float) -> String:

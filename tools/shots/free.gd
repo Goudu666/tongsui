@@ -110,13 +110,19 @@ func _work() -> void:
 	h._fill()
 	await _wait(0.6)
 	await _snap("work_top")
-	part_work = {"qing": {"id": "shop", "lv": 5, "title": "有了门脸", "r": [4, 9, 6], "foe": 4, "rev": 5, "perf": 100, "stars": 4, "path": "", "shop": {"k": "noodle", "sign": "满蘅记面馆", "goods": 2, "guests": 1184, "ta": false}}, "mei": {"id": "shop", "lv": 3, "title": "有了熟客", "shop": {"k": "noodle", "sign": "满蘅记面馆", "goods": 2, "guests": 1184, "ta": true}}}
+	part_work = {"qing": {"id": "shop", "lv": 5, "title": "有了门脸", "r": [4, 9, 6], "foe": 4, "rev": 5, "perf": 100, "stars": 4, "path": "", "shop": {"k": "noodle", "sign": "满蘅记面馆", "goods": 2, "guests": 1184, "ta": false, "grow": 1, "today": 87, "best": 154, "met": [1, 2], "cant": "钱还差一点"}}, "mei": {"id": "shop", "lv": 3, "title": "有了熟客", "shop": {"k": "noodle", "sign": "满蘅记面馆", "goods": 2, "guests": 1184, "ta": true}}}
 	f.erase("knock")
 	f.who.qing.merge({"id": "shop", "way": "wk_sh_mind"}, true)
 	_world(f, "study", "breakfast_stall")
 	h._fill()
 	await _wait(0.6)
 	await _snap("work_shop")
+	for x in [["work_shop_new", {"goods": 0, "guests": 23, "grow": 0, "today": 23, "best": 0, "met": [0, 0], "cant": "先添一样招牌货"}], ["work_shop_big", {"goods": 5, "guests": 12184, "grow": 3, "today": 412, "best": 533, "met": [3, 2], "cant": ""}]]:
+		part_work.qing.shop.merge(x[1], true)
+		_world(f, "study", "breakfast_stall")
+		h._fill()
+		await _wait(0.6)
+		await _snap(x[0])
 	main._close_modal()
 
 

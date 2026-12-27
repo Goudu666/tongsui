@@ -403,3 +403,43 @@
       text: 问旧家伙还在不在
       tags: [adventure]
       effects: { self: { mood: 7 } }
+
+- id: wj_big_sign
+  kind: solo
+  arc: jobbig.1
+  stage: middle
+  weight: 2
+  requires: { minAge: 32, maxAge: 57, flags: [wk_big], notFlags: [shop_closed] }
+  title: 第三块招牌
+  text: 写招牌的师傅写到第三块，说你这个字越写越顺了，问要不要把头一块也换成新的。
+  options:
+    - id: keep
+      text: 头一块不换
+      tags: [patient]
+      effects: { self: { mood: 8 } }
+    - id: hang
+      text: 旧的挂回家里去
+      tags: [gentle]
+      effects: { self: { charm: 0.2, mood: 6 } }
+    - id: learn
+      text: 请师傅教你写这个字
+      tags: [competitive]
+      effects: { self: { mind: 0.4, mood: 4 } }
+
+- id: wj_regular_old
+  kind: solo
+  arc: jobgoods.2
+  stage: old
+  weight: 2
+  requires: { minAge: 62, maxAge: 82, flags: [wk_regular] }
+  title: 老样子
+  text: 从前的熟客在街上叫住你，张口就说，老样子。
+  options:
+    - id: give
+      text: 回去给人家找出来
+      tags: [gentle]
+      effects: { self: { mood: 11, energy: -3 } }
+    - id: guess
+      text: 想想是哪个老样子
+      tags: [patient]
+      effects: { self: { mind: 0.2, mood: 8 } }

@@ -1857,6 +1857,12 @@
    "peak": -10.5,
    "bytes": 24090
   },
+  "sfx/act_camel.ogg": {
+   "seconds": 4.95,
+   "lufs": -21.5,
+   "peak": -8.0,
+   "bytes": 41202
+  },
   "sfx/act_cards.ogg": {
    "seconds": 1.6,
    "lufs": -20.6,
@@ -1977,6 +1983,12 @@
    "peak": -2.8,
    "bytes": 26674
   },
+  "sfx/act_groom.ogg": {
+   "seconds": 4.3,
+   "lufs": -21.5,
+   "peak": -6.2,
+   "bytes": 36224
+  },
   "sfx/act_haircut.ogg": {
    "seconds": 2.1,
    "lufs": -16.0,
@@ -2006,6 +2018,12 @@
    "lufs": -13.8,
    "peak": -4.0,
    "bytes": 23400
+  },
+  "sfx/act_iced.ogg": {
+   "seconds": 2.5,
+   "lufs": -21.5,
+   "peak": -6.0,
+   "bytes": 30009
   },
   "sfx/act_ignition.ogg": {
    "seconds": 3.4,
@@ -2091,6 +2109,12 @@
    "peak": -4.0,
    "bytes": 25255
   },
+  "sfx/act_raft.ogg": {
+   "seconds": 3.5,
+   "lufs": -21.5,
+   "peak": -5.1,
+   "bytes": 37369
+  },
   "sfx/act_read.ogg": {
    "seconds": 1.56,
    "lufs": -17.3,
@@ -2162,6 +2186,12 @@
    "lufs": -15.8,
    "peak": -4.0,
    "bytes": 9841
+  },
+  "sfx/act_slide.ogg": {
+   "seconds": 4.9,
+   "lufs": -21.5,
+   "peak": -7.2,
+   "bytes": 44615
   },
   "sfx/act_spoon.ogg": {
    "seconds": 2.23,

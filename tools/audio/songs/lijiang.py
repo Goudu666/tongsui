@@ -36,7 +36,7 @@ def build():
         nx = ch[i + 1][2] if i + 1 < len(ch) else r
         nx = nx if nx > 29 else nx + 12
         bs += [(b, 3.5, r2, .8)] if b >= B(OUT) else [(b, 1.4, r2, .9), (b + 1.5, .7, r2 + 7 if r2 < 36 else r2 - 5, .6), (b + 2.5, .9, r2, .75), (b + 3.5, .45, nx + (2 if r2 > nx else -2), .6)]
-    s.put("base", "bass", norm_(font(s.notes(bs, "bs"), s.n, 0, 32)) * .5 + pbass(s, bs, dirt=1.1) * .7, -17)
+    s.put("base", "bass", norm_(font(s.notes(bs, "bs"), s.n, 0, 32)) * .5 + pbass(s, bs, dirt=1.1) * .7, -14)
     ep = [(b + .02 * j, du * .96, m, .5) for b, du, _, h, _ in ch for j, m in enumerate(h[-4:])] + [(b + 2.5, .6, m, .35) for b, du, _, h, _ in ch for m in h[-2:]]
     s.put("base", "rhodes", verb(lp(font(s.notes(ep, "ep"), s.n, 0, 4), 4800), 1.8, .26), -21)
     # 筝铺底：五声的琶音，一上一下，像水面
@@ -56,10 +56,10 @@ def build():
     # 主旋律的筝：长音先按弦滑进来，短音带一点倚音
     N = [(a, d * 1.6, mm, v, -2.0 if d >= 1.5 else 0.0) for a, d, mm, v in s.notes(q, "q")]
     qx = norm_(font(N, s.n, 0, 107, vib=(5.4, 14, .25), slide_t=.09)) + .3 * norm_(font(s.notes(q, "q2"), s.n, 0, 24))
-    s.put("qing", "q", verb(pingpong(pan(comp(peak(hp(qx, 170), 2800, .8, 2), -20, 2.5, .004, .12), -.14), s.t(.75), .3, .18), 1.9, .24), -16.5)
+    s.put("qing", "q", verb(pingpong(pan(comp(peak(hp(qx, 170), 2800, .8, 2), -20, 2.5, .004, .12), -.14), s.t(.75), .3, .18), 1.9, .24), -19.5)
     fl = norm_(bow(s, m, "fl", 75, 0, 0, .02)) + .25 * norm_(bow(s, m, "f2", 73, 0, 0, .03))
     s.put("mei", "flute", verb(pingpong(pan(comp(fl, -20, 2.5, .01, .12), .14), s.t(.75), .3, .18), 2.4, .3), -17.5)
-    s.put("he", "viola", verb(pan(bow(s, under(CQ + CM, B(CH1)), "va", 41), .3), 2.4, .32), -26)
+    s.put("he", "viola", verb(pan(bow(s, under(CQ + CM, B(CH1)), "va", 41), .3), 2.4, .32), -29)
     s.warm(3, -2, 1)
     s.arc([(0, -2), (V1, -1), (CH1, 0), (OUT, -1.5)])
     s.bloom([(CH1, OUT)], 2, 1, 1)

@@ -9,6 +9,7 @@ extends RefCounted
 ##   Speeds     快慢三档
 ##   LevelUp    升级那一下：几级、怎么叫、开了什么
 ##   Kept       攒下的一样东西（「攒下的」那一页）
+##   Print      头一回去一个地方，自动留的那张相片
 ##   Away       关了游戏回来：你不在的时候，手上那样练到哪儿、做成了什么
 ##   Bye        接着往前过那一下：停了几天、各样练到哪儿、还惦记着什么
 ##   Made       做成了一样东西：从左边递进来的一张小卡
@@ -380,6 +381,33 @@ class Bye extends BaseButton:
 		if aim != "":
 			Kit.hair(self, Vector2(32.0, y - 24.0), Vector2(W - 32.0, y - 24.0))
 			Kit.text(self, Vector2(32.0, y + 12.0), "还惦记着 " + aim, P.FS_CAPTION, P.INK_MID, false, W - 64.0)
+
+
+## 头一回带着手上的活去一个地方，自动留的那张（roam_photo.gd）。点一下收起来
+class Print extends BaseButton:
+	const PIC := Vector2(512, 288)
+	const RIM := 16.0
+	var color := P.QING
+	var tex: Texture2D
+	var place := ""
+
+	func _init(c: Color, img: Image, name: String) -> void:
+		color = c
+		var small: Image = img.duplicate()
+		small.resize(int(PIC.x), int(PIC.y), Image.INTERPOLATE_LANCZOS)
+		tex = ImageTexture.create_from_image(small)
+		place = name
+		size = Vector2(PIC.x + RIM * 2.0, PIC.y + RIM + 66.0)
+		focus_mode = Control.FOCUS_NONE
+		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		accessibility_name = "头一回来%s，照片进相册了" % place
+		pressed.connect(queue_free)
+
+	func _draw() -> void:
+		Paper.sheet(get_canvas_item(), Rect2(Vector2.ZERO, size), P.PAPER_HI, P.INK, color, Vector2(7, 9), 4.0)
+		draw_texture_rect(tex, Rect2(Vector2(RIM, RIM), PIC), false)
+		Kit.text(self, Vector2(RIM + 6.0, size.y - 24.0), "头一回来" + place, P.FS_BODY, P.INK, false, 340.0, P.serif())
+		Kit.text(self, Vector2(size.x - RIM - 6.0, size.y - 24.0), "进相册了", P.FS_CAPTION, P.INK_MID, true)
 
 
 ## 关了游戏又回来：手上的活没搁下，练到哪儿、做成了什么（server/src/free_away.ts）。点一下收起来

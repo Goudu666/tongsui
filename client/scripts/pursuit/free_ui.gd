@@ -18,6 +18,7 @@ const Kit := preload("res://scripts/ui/kit.gd")
 const Speech := preload("res://scripts/ui/speech.gd")
 const Director := preload("res://scripts/world3d/director3d.gd")
 const Unveil := preload("res://scripts/ui/unveil.gd")
+const RoamPhoto := preload("res://scripts/pursuit/roam_photo.gd")
 const T := preload("res://scripts/pursuit/free_text.gd")
 const Bits := preload("res://scripts/pursuit/free_bits.gd")
 const Money := preload("res://scripts/ui/money.gd")
@@ -87,6 +88,7 @@ var _queue: Array = []             ## 等着落下来的横幅、小卡
 var _shown: Control = null
 var _t := 0.0
 var _was_on := false
+var camera: Control
 var _told := false                 ## 头一回停下来说一声岁数不走
 
 
@@ -119,6 +121,8 @@ func _init(main: Node) -> void:
 		add_child(notes[i])
 	for c in [strip, making, later, entry, stop_key, swap_key, go_key, speeds, ask_box] + notes:
 		c.visible = false
+	camera = RoamPhoto.new(m)
+	add_child(camera)
 	for k in PARTS:
 		var p: RefCounted = load("res://scripts/pursuit/parts/%s.gd" % k).new()
 		p.ui = self
@@ -342,6 +346,13 @@ func _away(d: Dictionary) -> void:
 	var b := int(d.get("lv", 0))
 	var row := [str(T.hobby(m.content, str(d.get("id", ""))).get("name", "")), "%d 级到 %d 级" % [a, b] if b > a and a > 0 else ("从头练到 %d 级" % b if b > a else "%d 级，又练了 %d 轮" % [b, int(d.get("n", 0))])]
 	drop(Bits.Away.new(_color(), int(d.get("hours", 0)), row, T.list(d.get("made")), int(d.get("more", 0))), 12.0)
+
+
+## 头一回带着手上的活去一个地方：坐稳了自动留一张
+func _snap_here(delta: float) -> void:
+	var got: Dictionary = await camera.watch(delta, state, T.roam_name(m.content, str(state.get("roam", ""))))
+	if not got.is_empty():
+		drop(Bits.Print.new(_color(), got.img, str(got.name)), 7.0)
 
 
 ## 过了一轮：飘字、头上冒一句、升级、做成了东西
@@ -597,6 +608,8 @@ func _process(delta: float) -> void:
 	var clear: bool = not m.modal.visible and not m.screen.visible
 	entry.visible = clear and _entry_ok()
 	var live := on() and clear
+	if live and state.has("roam"):
+		_snap_here(delta)
 	for c in [strip, stop_key, swap_key, go_key, speeds]:
 		c.visible = live
 	ask_box.visible = clear and ask_box.get_child_count() > 0

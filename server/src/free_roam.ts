@@ -7,6 +7,8 @@ interface PursuitContent { roam: { with: { [id: string]: string }; ways: { [id: 
 interface FreeState {
   /** 今天去哪个点位；没有就是在老地方 */
   roam?: string;
+  /** 今天这处是头一回来：客户端自动留张相片 */
+  first?: boolean;
   /** 近来去过的，先不再去 */
   went?: string[];
 }
@@ -60,6 +62,7 @@ function roamAt(s: LifeState, c: Content, role: Role, def: PursuitDef, way: Purs
 function roamDawn(s: LifeState, c: Content): void {
   var f = s.free!, R = c.pursuits!.roam, last = f.roam, who: { r: Role; id: string }[] = [];
   delete f.roam;
+  delete f.first;
   if (f.day % ROAM_HOME === 0) return;
   ROLES.forEach(function (r) {
     var d = f.who[r], def = d && !d.hear && freeAlive(s, r) ? pursuitFind(c, d.id) : null, way = def && pursuitWay(def, d!.way);
@@ -71,6 +74,7 @@ function roamDawn(s: LifeState, c: Content): void {
   var place = can[Math.floor(freeRand(s) * can.length)], first = (s.roamed || []).indexOf(place.sp) < 0;
   f.roam = place.sp;
   f.went = went.concat([place.sp]).slice(-ROAM_KEEP);
+  if (first) f.first = true;
   if (first) s.roamed = (s.roamed || []).concat([place.sp]);
   who.forEach(function (x) {
     if (!first) return;
@@ -93,6 +97,6 @@ function roamRepair(s: LifeState, c: Content, notes: string[]): void {
   var ok = function (sp: string) { return !!roamPlace(c, sp); }, f = s.free;
   if (s.roamed && !s.roamed.every(ok)) { notes.push("roamed 里有没了的地方，去掉"); s.roamed = s.roamed.filter(ok); }
   if (!f) return;
-  if (f.roam && !ok(f.roam)) { notes.push("free.roam " + f.roam + " 已不存在，作废"); delete f.roam; }
+  if (f.roam && !ok(f.roam)) { notes.push("free.roam " + f.roam + " 已不存在，作废"); delete f.roam; delete f.first; }
   if (f.went && !f.went.every(ok)) f.went = f.went.filter(ok);
 }

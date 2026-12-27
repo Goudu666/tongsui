@@ -572,6 +572,7 @@ function freeView(s: LifeState, c: Content): any {
   if (f.ask) out.ask = { by: f.ask.by, left: Math.max(0, f.ask.due - f.day), more: FREE_MORE - f.ask.more };
   if (f.visit) out.visit = f.visit;
   if (f.roam) out.roam = f.roam;
+  if (f.first) out.first = true;
   var knock = freeAskView(s, c);
   if (knock) out.knock = knock;
   if (f.why) out.why = f.why;

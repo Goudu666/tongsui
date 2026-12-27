@@ -268,6 +268,12 @@ func _run() -> void:
 				await _wait(0.6)
 			await _wait(2.0)
 			await _snap("roam_" + str(p.sp))
+			if only.has("print"):  # 头一回来：自动留的那张
+				g["first"] = true
+				for i in 9:
+					_world(g, "huqin", p.sp, "sketch")
+					await _wait(0.6)
+				await _snap("print_" + str(p.sp))
 		ta_off = 150
 	if _wants("hear"):  # 弹给 TA 听：TA 坐过来了；换 TA 弹，问我去不去
 		var f := _doing({"xp": 14.0, "s": {}, "money": 0, "say": "这句是故意弹错的"}, 5)

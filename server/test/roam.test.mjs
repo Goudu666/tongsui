@@ -23,6 +23,8 @@ function days(s, n, look) { for (let i = 0; i < n; i++) { G("freeDusk")(s, C); s
   days(s, 30, (s, day) => {
     const f = s.free, p = place(f.roam);
     assert.equal(f.who.qing.id + f.who.qing.way + f.who.mei.id + f.who.mei.way, "guitarmu_gt_chordpaintpt_crayon", "点的还是那一样");
+    assert.equal(!!f.first, !!p && !been.has(p.sp), "头一回来才拍照");
+    assert.equal(!!G("freeView")(s, C).first, !!f.first);
     if (day % 3 === 0) { assert.equal(f.roam, undefined, "逢三在家"); return; }
     out++;
     assert.ok(p, "出门的日子有地方去");

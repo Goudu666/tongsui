@@ -4,7 +4,8 @@ extends RefCounted
 ## 生手慢、老看着手、常出错；熟手快、敢闭着眼、花样多。f.skill 是手上几分功夫（0 到 1），stage3d 喂。
 ## 名字挂在 daily3d.gd 的 LIVE 上，和别的日常走同一条路；家什在 gear3d.gd。
 const Gear := preload("res://scripts/world3d/gear3d.gd")
-const ALL := ["pore", "strum", "keys", "draw", "laps", "juggle", "dribble"]
+const Music := preload("res://scripts/world3d/music3d.gd")
+const ALL := ["pore", "strum", "keys", "draw", "laps", "juggle", "dribble", "rally", "sing", "lead", "score", "huqin"]
 
 ## 花样：名字 → [几秒, 生手多常来, 熟手多常来]。加一出：这儿写一行，再在那件事里写 `"名字":` 怎么摆
 const DECK := {
@@ -15,11 +16,18 @@ const DECK := {
 	"laps": {"pant": [5.6, 1.6, 0.5], "calf": [5.4, 0.8, 1.2], "wipe": [3.8, 1.0, 1.0], "arms": [4.6, 0.6, 1.2]},
 	"juggle": {},
 	"dribble": {"cross": [5.0, 0.4, 1.6], "low": [4.4, 0.5, 1.3], "spin": [5.6, 0.1, 1.2], "wipe": [4.2, 1.4, 0.6], "slip": [3.2, 1.6, 0.1]},
+	"rally": {"serve": [3.0, 1.0, 1.2], "bounce": [4.6, 1.2, 0.9], "wipe": [3.6, 0.8, 0.8], "miss": [3.8, 2.0, 0.1], "smash": [2.6, 0.0, 1.6]},
+	"sing": {"crack": [3.4, 1.8, 0.1], "learn": [3.8, 1.4, 0.4], "ear": [4.6, 1.0, 0.7], "high": [5.2, 0.0, 1.6], "bow": [4.0, 0.2, 0.8]},
+	"lead": {"hush": [4.0, 1.0, 1.0], "swell": [4.2, 1.0, 1.2], "cutoff": [3.8, 1.0, 1.0]},
+	"score": {"hum": [5.4, 1.0, 1.3], "strike": [4.4, 1.6, 0.6], "count": [4.0, 1.0, 0.9], "aha": [5.2, 0.4, 1.4]},
+	"huqin": {"flub": [3.4, 2.0, 0.1], "train": [5.2, 0.0, 1.0], "deep": [6.0, 0.0, 1.6]},
 }
 ## 两出花样中间踏实干几秒：[最短, 最长]
-const WORK := {"pore": [6.0, 11.0], "strum": [6.0, 11.0], "keys": [6.0, 10.0], "draw": [5.0, 10.0], "laps": [9.0, 15.0], "dribble": [4.0, 7.5]}
+const WORK := {"pore": [6.0, 11.0], "strum": [6.0, 11.0], "keys": [6.0, 10.0], "draw": [5.0, 10.0], "laps": [9.0, 15.0], "dribble": [4.0, 7.5], "rally": [5.0, 9.0],
+	"sing": [9.0, 16.0], "lead": [9.0, 15.0], "score": [5.0, 9.0], "huqin": [8.0, 14.0]}
 
 var f: Node3D
+var music: Music
 var _plan := {}          ## 哪件事 → 排好的花样 [[从第几秒, 几秒, 名字], …]，只留眼前这几出
 var _dice := RandomNumberGenerator.new()
 var _bag := {}           ## 哪件事 → 刚演过的两出
@@ -28,9 +36,13 @@ var _hits: Array = []    ## 颠球：一脚一脚排好的 {t, sg, by, at, len}
 
 func _init(figure: Node3D) -> void:
 	f = figure
+	music = Music.new(figure, self)
 
 
 func play(p: Dictionary, what: String, t: float, dir: int) -> void:
+	if what in Music.ALL:
+		music.play(p, what, t, dir)
+		return
 	call("_" + what, p, t, dir)
 
 
@@ -105,6 +117,8 @@ func _odds(row: Array) -> float:
 
 
 func _suits(what: String, n: String) -> bool:
+	if what == "huqin":
+		return n != "deep" or not _kid()
 	match n:
 		"hug":
 			return _girl() and not _old()
@@ -604,11 +618,11 @@ func _draw(p: Dictionary, t: float, dir: int) -> void:
 			# 到调色板上蘸一蘸，搅两圈
 			var go := _beat(u, 0.2, 0.75, 2.3, 2.9)
 			var well := plate + Vector3(-0.030 + 0.012 * cos(u * 9.0), 0.012, 0.004 + 0.010 * sin(u * 9.0)) * H
-			var h2 := well + Vector3(-0.045, 0.058, -0.020) * H
+			var h2 := well + (Vector3(-0.060, 0.040, 0.0) if _kid() else Vector3(-0.045, 0.058, -0.020)) * H
 			_to(p, -1.0, go, h2, Vector3(0.55, -0.60, 0.45), Vector3(0.60, -0.55, -0.35), Vector3(-1.0, -0.4, -0.2), "pinch", "pinch")
 			hold = hold.lerp(h2, go) + Vector3(0, 0, 0.03 * H * sin(go * PI))
 			tip = tip.lerp(well, go)
-			_add(p, "neck", Vector3(0.22 * go, -side * 0.30 * go + 0.10 * go, 0))
+			_add(p, "neck", Vector3((0.12 if _kid() else 0.22) * go, -side * 0.30 * go + 0.10 * go, 0))      # 小孩头大脖子短，低得一样多就埋到手后头去了
 			p.look = (p.look as Vector2).lerp(Vector2(0.10, -0.68), go)
 		"smudge":
 			# 拿手背蹭了蹭脸颊，蹭上一道颜色还不知道
@@ -1053,3 +1067,205 @@ func _dribble(p: Dictionary, t: float, dir: int) -> void:
 	p.prop = "hoopball"
 	p.prop_at = ball
 	p.prop_rot = spin
+
+
+# ======================================================================
+# 乒乓球：对着立起来的半张台子打，球真的打出去、碰墙、落台、回来；正手反手看球挑着用
+# ======================================================================
+# 一拍的节奏照高手正手的录像量（docs/MOTION.md「数从哪来」）：引拍四成，挥出去连随挥六成；引拍到头膝盖弯得最深，胯先转，胸跟着，手最后到
+
+const BOARD_Z := 0.335      ## 台子靠人的那头离人多远（身高的几分之几）
+
+## 这一拍是正手还是反手。同样的几拍里正手多一点
+func _fore(k: int) -> bool:
+	return fposmod(sin(float(k) * 12.9898 + f._seed * 7.0) * 43758.5453, 1.0) < 0.62
+
+
+## 拍面正中在哪、拍头朝哪、红的那面朝哪：how 是 ready、back、hit、over。x 正数是拿拍那边
+func _swing(fore: bool, how: String) -> Array:
+	match [fore, how]:
+		[true, "back"]: return [Vector3(0.245, 0.505, 0.030), Vector3(0.80, -0.35, 0.10), Vector3(0.30, -0.10, 0.95)]
+		[true, "hit"]: return [Vector3(0.185, 0.585, 0.265), Vector3(0.88, 0.10, 0.30), Vector3(-0.15, -0.12, 0.98)]
+		[true, "over"]: return [Vector3(-0.030, 0.750, 0.270), Vector3(0.25, 0.80, 0.40), Vector3(-0.75, -0.35, 0.50)]
+		[false, "back"]: return [Vector3(-0.060, 0.530, 0.150), Vector3(-0.80, -0.05, 0.35), Vector3(-0.20, 0.10, -0.95)]
+		[false, "hit"]: return [Vector3(-0.020, 0.585, 0.285), Vector3(-0.72, 0.40, 0.45), Vector3(-0.30, 0.15, -0.94)]
+		[false, "over"]: return [Vector3(0.090, 0.660, 0.330), Vector3(-0.10, 0.75, 0.60), Vector3(-0.60, 0.45, -0.60)]
+	return [Vector3(0.060, 0.545, 0.215), Vector3(-0.10, 0.45, 0.85), Vector3(-0.98, 0.0, -0.10)]
+
+
+static func _blend(a: Array, b: Array, k: float) -> Array:
+	return [(a[0] as Vector3).lerp(b[0], k), (a[1] as Vector3).lerp(b[1], k), (a[2] as Vector3).lerp(b[2], k)]
+
+
+func _rally(p: Dictionary, t: float, dir: int) -> void:
+	var s: Dictionary = f._spec
+	var H: float = f.height
+	var hh: float = s.hip_half
+	var L: float = s.thigh + s.shin
+	var pair: bool = f.vs != null and is_instance_valid(f.vs) and f.vs.live == "rally"
+	var now := _now("rally", t) if not pair else {"name": "", "u": 0.0, "len": 1.0, "e": 0.0}      # 两个人对着打就一直打，不各玩各的
+	var u: float = now.u
+	var what: String = now.name
+	var near := -float(dir)                       # 拿拍的手在靠镜头这边，身子不挡球
+	var held := smoothstep(0.0, 0.40, u) * (1.0 - smoothstep(float(now.len) - 0.45, float(now.len), u)) if what in ["serve", "bounce", "wipe", "miss"] else 0.0
+	var big := float(now.e) if what == "smash" else 0.0
+	var T := lerpf(1.18, 0.86, f.skill) * (1.2 if _old() else 1.0)
+	var lead := pair and dir > 0                  # 左边这位管着球和台子
+	if pair:
+		T = lerpf(1.55, 1.15, (f.skill + f.vs.skill) * 0.5) * (1.15 if _old() else 1.0)
+		t = f.vs_t + (0.0 if lead else T * 0.5)
+	var beat := t / T
+	var k := int(floorf(beat))
+	var c := beat - floorf(beat)                  # 0 是碰球那一下
+	var fore := _fore(k)
+	var next := _fore(k + 1)
+	var ready := _swing(true, "ready")
+	# 拍子：碰球 → 随挥 → 回到中间等着 → 引拍 → 碰球
+	var at: Array
+	if c < 0.20:
+		at = _blend(_swing(fore, "hit"), _swing(fore, "over"), 1.0 - pow(1.0 - c / 0.20, 2.0))
+	elif c < 0.46:
+		at = _blend(_swing(fore, "over"), ready, smoothstep(0.20, 0.46, c))
+	elif c < 0.82:
+		at = _blend(ready, _swing(next, "back"), smoothstep(0.48, 0.80, c))
+	else:
+		at = _blend(_swing(next, "back"), _swing(next, "hit"), pow((c - 0.82) / 0.18, 1.6))
+	# 身子：引拍转过去（胯早一点），打出去转回来；重心从后脚送到前脚
+	var wind := _beat(c, 0.46, 0.76, 0.80, 0.97) * (1.0 if next else -0.35)
+	var hips := _beat(c, 0.42, 0.70, 0.76, 0.92) * (1.0 if next else -0.35)
+	var send := maxf(1.0 - smoothstep(0.02, 0.42, c), smoothstep(0.90, 1.0, c)) * (1.0 if (fore if c < 0.5 else next) else -0.3)
+	var live := 1.0 - held
+	var deep := _beat(c, 0.50, 0.80, 0.84, 1.0)
+	var skirt: bool = f.hem != null and float(f.hem.thick) > 0.0
+	var wide := 1.15 if skirt else 1.75
+	p.yaw = dir * deg_to_rad(84.0) if pair else f._facing(dir * deg_to_rad(76.0))      # 几乎侧着：台子横在画面里，挡不住人
+	p.hips = Vector3(0.05, near * (0.24 * hips - 0.10 * send) * live * (1.0 + 0.4 * big), 0.0)
+	p.x = near * hh * (0.30 * hips - 0.22 * send) * live
+	var crouch := (0.052 + 0.024 * deep * live + 0.030 * big) * (0.65 if skirt else 1.0) * (1.0 - 0.6 * held) * (0.6 if _old() else 1.0)
+	f._plant(p, [[near, Vector3(near * hh * wide * 0.80, 0, -0.050 * H), 0.10 * maxf(send, 0.0) * live, 0.30], [-near, Vector3(-near * hh * wide * 0.80, 0, 0.040 * H), 0.0, 0.20]], 0.985, crouch * L)
+	f._bend(p, 0.25 * (1.0 - 0.7 * held) + 0.05 * deep, near * (0.42 * wind - 0.30 * send) * live * (1.0 + 0.4 * big), near * 0.05 * wind * live, -0.35)
+	_add(p, "neck", Vector3(0.0, -near * (0.40 * wind - 0.24 * send) * live - float(dir) * 0.52, 0.0))      # 身子转，眼睛和头还对着球；脸往镜头让一点
+	# 球：碰拍 → 碰墙 → 落台 → 回到拍上
+	var r := Gear.PING * H
+	var from := _racket(_swing(fore, "hit"), near) + Vector3(0, 0, r)
+	var to := _racket(_swing(next, "hit"), near) + Vector3(0, 0, r)
+	var top := Gear.TABLE.y * H + r
+	var wall := Vector3(near * 0.05 * H, top + 0.170 * H, (BOARD_Z + Gear.TABLE.z) * H - r)
+	var hop := Vector3(lerpf(wall.x, to.x, 0.55), top, (BOARD_Z + 0.20) * H)
+	var ball: Vector3
+	if c < 0.26:
+		var w := c / 0.26
+		ball = from.lerp(wall, w) + Vector3(0, 0.030 * H * 4.0 * w * (1.0 - w), 0)
+	elif c < 0.62:
+		var w := (c - 0.26) / 0.36
+		ball = wall.lerp(hop, w)
+		ball.y = lerpf(wall.y, hop.y, w * w)
+	else:
+		var w := (c - 0.62) / 0.38
+		ball = hop.lerp(to, w)
+		ball.y = hop.y + (to.y - hop.y) * w + 0.050 * H * 4.0 * w * (1.0 - w)
+	var across := Transform3D.IDENTITY
+	if pair:
+		# 球在两个人的拍子当中来回：过网，落在接球那边的台面上，再弹起来
+		across = (f.j.root as Node3D).global_transform.affine_inverse() * (f.vs.j.root as Node3D).global_transform
+		var mate: RefCounted = f.vs._everyday().pursuit
+		var there: Vector3 = across * (mate._racket(_swing(mate._fore(k + 1 if lead else k), "hit"), -near) + Vector3(0, 0, r))
+		var w := fposmod(c * 2.0, 1.0)
+		var a0 := from if c < 0.5 else there
+		var b0 := there if c < 0.5 else to
+		var land := a0.lerp(b0, 0.74)
+		land.y = top
+		if w < 0.60:
+			var q := w / 0.60
+			ball = a0.lerp(land, q)
+			ball.y += 0.085 * H * 4.0 * q * (1.0 - q)
+		else:
+			var q := (w - 0.60) / 0.40
+			ball = land.lerp(b0, q)
+			ball.y += 0.035 * H * 4.0 * q * (1.0 - q)
+	var off: Vector3 = f._on_chest(Vector3(-near * 0.115 * H, -0.075 * H, (0.150 + 0.030 * wind) * H))      # 不拿拍的手抬在身前，跟着转
+	var off_way := [Vector3(near * 0.30, 0.15, 0.90), Vector3(near * 0.35, -0.80, 0.2)]
+	var eye := ball
+	p.smile = 0.25 + 0.30 * f.skill
+	p.brow_knit = 0.22 * (1.0 - f.skill) + 0.2 * deep * live
+	if held > 0.0:
+		match what:
+			"serve":
+				# 手心托着球停一停，抛起来，眼睛跟上去，落下来一拍削出去
+				var palm: Vector3 = Vector3(-near * 0.050 * H, 0.560 * H, 0.250 * H)
+				var up := clampf((u - 1.15) / 0.72, 0.0, 1.0)
+				ball = ball.lerp(palm + Vector3(near * 0.04 * H * up, 0.022 * H + 0.92 * H * up * (1.0 - up), 0.0), held)
+				at = _blend(at, _blend(_swing(true, "back"), _swing(true, "hit"), smoothstep(1.62, 1.86, u)), held)
+				off = off.lerp(palm + Vector3(0, 0.055 * H * _beat(u, 1.0, 1.18, 1.3, 1.7), 0), held)
+				off_way = [Vector3(near * 0.35, 0.05, 0.92), Vector3(0.0, 1.0, 0.0)]
+				_add(p, "neck", Vector3(-0.22 * _beat(u, 1.15, 1.45, 1.55, 1.85), 0, 0))
+				p.press = 0.4 * _beat(u, 0.4, 0.7, 1.7, 1.9)
+			"bounce":
+				# 拍面朝上端平，一下一下颠；熟手翻个面接着颠
+				var q := u / 0.46
+				var w := q - floorf(q)
+				var flip := smoothstep(0.35, 0.65, w) if f.skill > 0.45 and int(floorf(q)) % 4 == 2 else 0.0
+				var flat := [Vector3(0.050, 0.600 + 0.014 * cos(w * TAU), 0.215), Vector3(-0.35, 0.05, 0.92), Vector3(0.0, 1.0, 0.0).rotated(Vector3(0, 0, 1), 0.5 * sin(flip * PI))]
+				at = _blend(at, flat, held)
+				ball = ball.lerp(_racket(flat, near) + Vector3(0, r + 0.32 * H * w * (1.0 - w) * (1.35 - 0.35 * f.skill), 0), held)
+				_add(p, "neck", Vector3(0.10 * held, 0, 0))
+				p.open = 0.15 * held
+			"wipe":
+				# 球攥在手里，手背抹一把脑门
+				var rub := _beat(u, 0.5, 1.0, 1.9, 2.5)
+				var sweep := smoothstep(1.0, 1.8, u)
+				var rest: Vector3 = f._on_hips(Vector3(-near * (hh * 1.25), 0.060 * H, 0.10 * H))
+				off = off.lerp(rest, held).lerp(f._on_head(Vector3(near * lerpf(0.45, -0.62, sweep), 0.44, 1.18)), rub)
+				off_way = [Vector3(near * 0.88, 0.25, -0.1), Vector3(0.05, 0.10, 1.0)] if rub > 0.5 else [Vector3(near * 0.2, -0.6, 0.75), Vector3(near * 0.9, -0.2, 0.0)]
+				at = _blend(at, [Vector3(0.150, 0.470, 0.120), Vector3(0.20, -0.75, 0.60), Vector3(-0.95, 0.0, 0.25)], held)
+				ball = ball.lerp(Vector3(0, -1.0, 0) * H, held)      # 攥着呢，看不见
+				p.blink = 0.7 * _beat(u, 1.0, 1.2, 1.7, 2.0)
+				p.open = 0.35 * held * (0.5 + 0.5 * sin(u * 6.0))
+				p.flush = 0.4 * held
+			"miss":
+				# 挥空了：球从拍子底下溜过去，扭头看它滚远，不好意思地笑，掏出一个新的
+				var by := smoothstep(0.0, 0.55, u)
+				var gone := Vector3(near * 0.30 * H, r + 0.18 * H * absf(cos(by * 7.0)) * (1.0 - by), lerpf(0.25, -0.75, by) * H)
+				ball = ball.lerp(gone, smoothstep(0.0, 0.12, u))
+				if u > 0.9:
+					ball = ball.lerp(off + Vector3(0, 0.025 * H, 0.03 * H), smoothstep(2.3, 2.6, u)) if u > 2.3 else Vector3(0, -1.0, 0) * H
+				at = _blend(at, _blend(_swing(true, "over"), [Vector3(0.150, 0.470, 0.120), Vector3(0.20, -0.75, 0.60), Vector3(-0.95, 0.0, 0.25)], smoothstep(0.6, 1.2, u)), held)
+				var look := _beat(u, 0.25, 0.60, 1.4, 1.9)
+				_add(p, "neck", Vector3(0.08, near * 0.75 * look, 0))
+				_add(p, "chest", Vector3(0, near * 0.22 * look, 0))
+				p.wide = 0.7 * _beat(u, 0.05, 0.2, 0.8, 1.2)
+				p.open = 0.45 * _beat(u, 0.05, 0.2, 0.8, 1.2)
+				p.smile = lerpf(-0.1, 0.75, smoothstep(1.3, 1.9, u))
+				p.flush = 0.6 * _beat(u, 1.0, 1.5, 2.8, 3.4)
+				eye = Vector3(near * 0.4, 0.2, 0.3) * H
+	if big > 0.0:
+		p.brow_knit = 0.4 * big * (1.0 - send)
+		p.open = 0.4 * big * maxf(send, 0.0)
+		p.smile = lerpf(float(p.smile), 0.85, smoothstep(1.5, 2.1, u))
+	# 拍子和两只手
+	var a := (at[1] as Vector3).normalized() * Vector3(near, 1, 1)
+	var n := (at[2] as Vector3) * Vector3(near, 1, 1)
+	n = (n - a * n.dot(a)).normalized()
+	var grip := (at[0] as Vector3) * Vector3(near, 1, 1) * H - a * Gear.BLADE * H
+	var out := a.cross(n) * near                  # 攥着柄，手指横在柄上：垂直于拍柄，偏着往拍头那边搭
+	f._hand(p, near, grip, (out * 0.85 + a * 0.45).normalized(), n, Vector3(near * 0.9, -0.9, -0.35), "grip", "fist")
+	f._hand(p, -near, off, off_way[0], off_way[1], Vector3(-near * 1.0, -0.7, -0.3), "palm", "soft")
+	p.prop = "paddle"
+	p.prop_at = grip
+	p.prop_way = Basis(a.cross(n), a, n)
+	if not pair:
+		p.own_board = Vector3(0, 0, BOARD_Z * H)
+	elif lead:
+		var v := across.origin * Vector3(1, 0, 1)
+		p.own_table = Transform3D(Basis(Vector3.UP, atan2(v.x, v.z)) * Basis.from_scale(Vector3(1, 1, maxf(v.length() - 2.0 * BOARD_Z * H, 0.3))), v * 0.5)
+	if lead or not pair:
+		p.pen_kind = "pingball"
+		p.pen_at = ball
+	var see: Vector3 = eye - f._on_head(Vector3(0, 0, 0.8))
+	if what != "miss" or held < 0.5:
+		p.look = Vector2(clampf(see.x * 1.6 / H, -0.5, 0.5), clampf(see.y * 1.1 / H, -0.55, 0.40))
+
+
+## 拍面正中（root 坐标，米）
+func _racket(at: Array, near: float) -> Vector3:
+	return (at[0] as Vector3) * Vector3(near, 1, 1) * float(f.height)

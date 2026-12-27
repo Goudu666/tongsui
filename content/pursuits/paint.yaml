@@ -1,0 +1,619 @@
+# 画画。点一下就一直画下去：画完一张，屋里多一张。公共的规矩在 docs/PURSUITS.md。
+#
+# 每一级开一样新的：涂、描、写生、上颜色、画像、一个写一个画、支摊、画墙、画大画、办展、带徒弟。
+# 作品卡上那张画是真的：客户端拿画那一刻的地方、季节、钟点画出来，级数越高画得越好（client/scripts/pursuit/paint_art.gd）。
+# 所以 text 里别写死画上是什么天气、什么颜色，写画的人和看的人。
+# content/events/paint.yaml 认 pm_paint_<画>，画过的往后还会再见着。
+
+- id: paint
+  name: 画画
+  ages: [4, 120]
+  counts: [sketch]
+  ranks:
+    1: 涂得满了
+    2: 看得出是人
+    3: 敢拿出门画
+    4: 颜色站得住
+    5: 画谁像谁
+    6: 有人掏钱了
+    7: 墙上有一面
+    8: 街上认得这笔
+    9: 挂出去过
+    10: 手底下带着人
+  ways:
+    # ------------------------------------------------ 涂
+    - id: pt_crayon
+      name: 拿蜡笔涂
+      lv: 0
+      spots: ["@desk", "@corner"]
+      anywhere: true
+      like: study
+      stats: { charm: 0.14, mind: 0.04 }
+      needs: { mood: 7, energy: -3 }
+      says:
+        raw: [太阳没地方搁了, 涂出去了, 蓝的又断了, 这是狗，不是马, 手比脸还花, 腿画长了, 脖子忘了画, 再来一张, 谁说天是蓝的]
+        good: [这回留了块白, 绿的压着黄的, 就用三个色, 手指头抹一抹, 蜡笔头也够使, 使劲点，亮, 越涂越像它了, 这一片不涂了]
+        mate: [红的借我, 你那是什么, 挪一挪，桌子不够了, 咱俩画一样的]
+      makes:
+        - id: first
+          title: 头一张
+          rounds: 8
+          text: 大人拿到窗户底下看了看，问：这是谁？你说，是你。
+          tag: crayon
+          steps:
+            - 先画了一个圆。圆里点了两个点。
+            - 头发一根一根数着画，画了十一根。
+            - 纸不够高，腿拐到了边上。
+        - id: building
+          title: 咱们楼
+          rounds: 10
+          text: 每扇窗户里都有个人。你说那个空着的，是出门买菜了。
+          tag: crayon
+          steps:
+            - 楼画得比纸高，又接了一张。
+            - 窗户画了三排，自己家那扇涂的红。
+            - 楼底下画了条狗。楼里没人养狗。
+        - id: crayons
+          title: 又涂满一张
+          rounds: 8
+          again: true
+          text: 贴在门后头，盖住了去年那张的一个角。
+          tag: crayon
+          steps:
+            - 这回从右边开始涂。
+            - 有一块涂得太厚，拿指甲刮了刮，倒更好看了。
+            - 名字写在正当中，比画大。
+
+    # ------------------------------------------------ 描
+    - id: pt_copy
+      name: 照着画册描
+      lv: 1
+      spots: ["@desk", lib_seat, lib_seat_b]
+      anywhere: true
+      like: study
+      stats: { charm: 0.18, mind: 0.08 }
+      needs: { mood: 4, energy: -4 }
+      says:
+        raw: [两个眼睛不一般大, 描串行了, 手怎么有六个指头, 橡皮又擦破了, 纸透了, 马腿往哪边弯, 越改越黑, 这鼻子是别人的]
+        good: [先看骨头，后看肉, 这根线一口气, 少一笔更像, 原来他先画的影子, 闭上眼也画得出, 不描了，背着画, 这儿他也改过, 手腕松点]
+        mate: [你那张给我看看, 你描得比我像, 别碰桌子]
+      makes:
+        - id: general
+          title: 小人书上的将军
+          rounds: 12
+          text: 盔甲画了一礼拜。脸忘了画，后来画的是传达室大爷。
+          tag: pencil
+          steps:
+            - 从马蹄子画起，画到马头，纸到头了。
+            - 盔甲上一片一片的，数了，四十六片。
+            - 擦破了一个洞，拿饭粒从背后粘上了。
+        - id: hands
+          title: 十只手
+          rounds: 14
+          requires: { minAge: 9 }
+          text: 十只都是你自己的左手。末一只，像是能动。
+          tag: pencil
+          steps:
+            - 头一只像把叉子。
+            - 第四只像手套。
+            - 第七只，你把灯挪了挪，看清了骨头在哪儿。
+            - 第十只没用橡皮。
+        - id: study
+          title: 描了一张
+          rounds: 10
+          again: true
+          text: 夹进夹子里。夹子鼓得合不上了，拿绳捆着。
+          tag: pencil
+          steps:
+            - 先把大块的分出来，细的不管。
+            - 眯着眼看，哪儿最黑，就从哪儿下笔。
+            - 退两步看。歪了，歪得正好。
+
+    # ------------------------------------------------ 写生
+    - id: pt_sketch
+      name: 出去写生
+      lv: 2
+      spots: [river_rail, compound_bench, villa_bench, zoo_bench, zoo_elephant, zoo_panda]
+      like: sketch
+      requires: { minAge: 7 }
+      stats: { charm: 0.2, mind: 0.08, body: 0.04 }
+      needs: { mood: 8, energy: -5 }
+      says:
+        raw: [它怎么不等我画完, 风把纸掀了, 树怎么画都像扫帚, 太阳挪地方了, 有人看着，手抖, 桥画歪了, 坐麻了, 蚊子也来看]
+        good: [先画它走了的那下, 光就这一会儿, 人画小点，地方就大了, 树不动，影子动, 水画两笔就够, 让他站那儿吧, 画的是风, 颜色记在边上]
+        mate: [你往左挪挪，挡光了, 你画桥，我画水, 咱俩画的不是一个地方吧, 拿石头压着纸]
+      makes:
+        - id: outing
+          title: 头一回带出门
+          rounds: 14
+          text: 看的人比画的人多。有个大爷说，桥没这么歪。
+          tag: pencil
+          steps:
+            - 挑了个背风的地方，还是刮跑了一张。
+            - 画到一半，那条船走了。你把它留在了纸上。
+            - 背后站了三个人。你没回头，耳朵是红的。
+        - id: sameplace
+          title: 老地方
+          rounds: 18
+          requires: { minAge: 12 }
+          text: 跟去年那张摆在一块儿。树粗了一圈，画树的也是。
+          tag: pencil
+          steps:
+            - 还坐去年那个地方。去年够不着地的脚，够着了。
+            - 对岸多了一座楼。你画上了，没舍得擦掉后头的天。
+            - 看门的说，又来了。
+        - id: walk
+          title: 路上画的
+          rounds: 12
+          again: true
+          text: 本子揣在兜里，角都圆了。画的是今天这一会儿。
+          tag: pencil
+          steps:
+            - 站着画的，本子垫在胳膊上。
+            - 人走得快，只来得及画他的背。
+            - 收笔的时候，天色比画上的暗了一层。
+
+    # ------------------------------------------------ 上颜色
+    - id: pt_water
+      name: 上颜色
+      lv: 3
+      spots: ["@desk", "@corner", river_rail, villa_bench]
+      anywhere: true
+      like: sketch
+      requires: { minAge: 8 }
+      stats: { charm: 0.24, mind: 0.06 }
+      needs: { mood: 7, energy: -5 }
+      says:
+        raw: [水又多了, 脏了，像刷锅水, 纸皱成波浪了, 颜色跑到隔壁去了, 等它干，等不及了, 谁把涮笔水喝了, 天流到房顶上了, 白的呢，忘了留]
+        good: [湿着，让它自己走, 白的是纸, 冷一点，退后头去了, 影子里有紫的, 一笔下去，不碰了, 这块留到末尾, 水干了会浅, 脏得正好]
+        mate: [涮笔水换换, 你这个蓝怎么调的, 我这块染到你那儿了, 别吹，让它自己干]
+      makes:
+        - id: washy
+          title: 流下来的天
+          rounds: 14
+          text: 天淌到了房顶上。你本来要扔，TA 说像刚下完雨。
+          tag: water
+          steps:
+            - 水多了。蓝的往下走，拦不住。
+            - 拿袖子去吸，袖子也蓝了。
+            - 索性不管，看它自己停在哪儿。
+        - id: dusk
+          title: 掌灯那会儿
+          rounds: 18
+          requires: { minAge: 11 }
+          text: 一共就那么一会儿。画了七回，才赶上一回。
+          tag: water
+          steps:
+            - 先铺一层暖的，趁湿，再压一层冷的。
+            - 灯是空出来的，没上颜色。
+            - 屋里喊吃饭。你喊，再等两分钟。
+        - id: colour
+          title: 一张水彩
+          rounds: 14
+          again: true
+          text: 干透了翻过来压在褥子底下，睡了一夜，平了。
+          tag: water
+          steps:
+            - 今天只用两个颜色。
+            - 有一块颜色没调匀，干了一看，数那块好。
+            - 边上留了一圈白，没撕胶条就看见了。
+
+    # ------------------------------------------------ 画像
+    - id: pt_face
+      name: 给人画像
+      lv: 4
+      spots: ["@corner", compound_bench, villa_bench, bike_bench]
+      anywhere: true
+      like: sketch
+      requires: { minAge: 9 }
+      stats: { charm: 0.32 }
+      needs: { mood: 6, energy: -5 }
+      says:
+        raw: [别动，动了就不像了, 鼻子又画大了, 你长得不好画, 画得比真人老十岁, 眼睛先空着, 他说像他二姨, 耳朵没地方搁了, 笑一下就全变了]
+        good: [像不像，在眉毛那儿, 说着话画，才是他, 皱纹别数，挑两条, 先画肩膀, 手比脸会说话, 眼睛末尾点, 你坐你的, 原来他是双眼皮]
+        mate: [你坐那儿，别装, 把我画高点, 看我干嘛，哦，画呢]
+      makes:
+        - id: postman
+          title: 传达室的大爷
+          rounds: 14
+          text: 大爷看了半天，说鼻子没这么大。第二天，贴在了窗口上。
+          tag: portrait
+          steps:
+            - 大爷不肯坐着，说坐着像照遗像。
+            - 他分报纸，你画。画了三双手，才画对一双。
+            - 鼻子怎么改都大。你就让它大着。
+        - id: ta
+          title: 画 TA
+          rounds: 20
+          text: TA 说不像，揣进兜里带走了，没还。
+          tag: portrait
+          steps:
+            - 天天见的脸，一落笔，忘了眉毛长什么样。
+            - 你让 TA 说话。TA 说，说什么。就这会儿，你画下来了。
+            - 有一道小疤，你知道是哪年来的。画上了。
+        - id: ma
+          title: 做饭的背影
+          rounds: 18
+          requires: { minAge: 14 }
+          text: 你妈说，画我后脑勺干嘛。说完把它搁进了相册里。
+          tag: portrait
+          steps:
+            - 站在厨房门口画的，没让她知道。
+            - 围裙带子系了个死结，每天都是。
+            - 她问你站那儿看什么。你说，等饭。
+        - id: ta_mid
+          title: 又画 TA
+          rounds: 24
+          requires: { minAge: 38 }
+          text: 跟从前那张摆在一块儿看。TA 说，这张也不像。
+          tag: portrait
+          steps:
+            - 这回不用看，手自己知道往哪儿走。
+            - 鬓角那儿，你把笔放轻了。
+            - TA 睡着了。你画完才叫的。
+        - id: ta_old
+          title: 末一张画像
+          rounds: 26
+          requires: { minAge: 62 }
+          feat: true
+          text: 两只手，一杯水，半张脸。TA 看了说，这回像了。
+          tag: portrait
+          steps:
+            - 手抖。抖出来的线，倒跟 TA 的头发一样。
+            - 光从左边来。你等了三个下午，等它照到手上。
+            - 末一笔点在眼睛上。点完，两个人都没说话。
+        - id: neighbor
+          title: 给街坊画的
+          rounds: 14
+          again: true
+          text: 人家拿回去，让一家子猜是谁，头一个就猜着了。
+          tag: portrait
+          steps:
+            - 人家特意换了件新衣裳来。
+            - 画到一半，讲起了他儿子。你把这个神气留住了。
+            - 他要给钱。你说，您坐这半天，也没找我要钱。
+
+    # ------------------------------------------------ 一个写一个画
+    - id: pt_pair
+      name: 给 TA 配图
+      lv: 5
+      spots: ["@desk", "@corner", lib_seat, compound_bench, villa_bench]
+      anywhere: true
+      like: sketch
+      requires: { minAge: 8 }
+      stats: { charm: 0.24, mind: 0.16 }
+      needs: { mood: 9, energy: -5 }
+      xp: 1.2
+      says:
+        raw: [这句怎么画, 他戴没戴帽子, 你字写到我画上了, 老虎像只猫, 画不下，缩一缩, 等我画完再往下写, 你说的那个绿是哪个绿, 又得重画]
+        good: [这一页不用字, 把他藏在门后头, 尾巴伸到下一页, 你先写，我听着, 留个窟窿给你填字, 封面你来题, 画他走了以后的屋子, 两页拼着看]
+        mate: [鸭子留着吧, 这页你画，我不写了, 他就长这样, 你比我先想到]
+      makes:
+        - id: tigers
+          title: 老虎的十二张
+          rounds: 24
+          with: [rd_pair, rd_write, rd_poem]
+          feat: true
+          text: 十二张原画，一张没扔。涂黑那张背面，写着 TA 的字。
+          tag: illustration
+          steps:
+            - TA 说有只老虎。你问，多大。TA 说，尾巴能搭扶手上。
+            - 头一张老虎像猫。TA 说，那就写它小时候。
+            - 停电那页你涂了一整张黑，就留了两只眼睛。
+            - 末一页两双拖鞋。你画的，是你俩那两双。
+        - id: ducks
+          title: 一只鸭子
+          rounds: 28
+          with: [rd_pair, rd_write, rd_poem]
+          lv: 7
+          requires: { minAge: 16 }
+          money: 5
+          feat: true
+          text: 印出来，鸭子在第九页。有小孩写信来，只问鸭子。
+          tag: illustration
+          steps:
+            - 故事里没有鸭子。你画了一只。
+            - TA 说删了。你说行，又画了一只更小的。
+            - TA 改了三天字，给它添了一句话。
+        - id: plates
+          title: 一套插图
+          rounds: 18
+          with: [rd_pair, rd_write, rd_poem]
+          again: true
+          text: 晾了一屋子，走路得踮着脚。
+          tag: illustration
+          steps:
+            - 先把字念一遍，念到哪儿停住，就画哪儿。
+            - 有一张画完了，TA 把字减了一半。
+            - 边角空着的地方，画了一只路过的蚂蚁。
+        - id: wordless
+          title: 没有字的画册
+          rounds: 16
+          again: true
+          text: 一个字没有。字那块地方，给 TA 留着。
+          tag: illustration
+          steps:
+            - 没人给你写，你先画。画了一扇开着的门。
+            - 后头四页，都是门里头的事。
+
+    # ------------------------------------------------ TA 写歌，你画封面
+    - id: pt_cover
+      name: 画歌的封面
+      lv: 5
+      spots: ["@corner", "@desk", villa_bench, compound_bench]
+      anywhere: true
+      like: sketch
+      requires: { minAge: 8 }
+      stats: { charm: 0.3, mind: 0.08 }
+      needs: { mood: 9, energy: -4 }
+      xp: 1.2
+      says:
+        raw: [歌名写哪儿, 你再唱一遍, 听着是蓝的吧, 画了个喇叭，土, 那句唱的是谁, 圆的不好画, 字比画大了, 别停，我还没画完]
+        good: [听着听着，就画成了, 前奏那块留空, 副歌画亮一点, 不画人，画凳子, 这一笔跟着你那拍子, 名字写小点, 唱到这儿下雨了, 一张纸折三折]
+        mate: [你画的是第二段吧, 这歌还没名字呢, 就要这个颜色, 你先画，我照着唱]
+      makes:
+        - id: cassette
+          title: 头一盘的封面
+          rounds: 20
+          with: [mu_gt_write, mu_pn_write, mu_hq_write, mu_sg_words]
+          feat: true
+          text: 折三折，塞进盒里正好。背面拿尺子打了格，留着写歌名。
+          tag: illustration
+          steps:
+            - TA 哼了四句，停了。你说别停，刚画到窗户。
+            - 歌里没提下雨。你画了雨，TA 听着听着，加了一段。
+            - 名字想了八个，最后写的是头一个。
+        - id: sleeve
+          title: 又一张封面
+          rounds: 16
+          with: [mu_gt_write, mu_pn_write, mu_hq_write, mu_sg_words]
+          again: true
+          text: 听的人先看见画，后听见歌。
+          tag: illustration
+          steps:
+            - 听了三遍才动笔。
+            - TA 改了一个音，你把灯挪了个地方。
+            - 边上留了一指宽的白，给歌名。
+        - id: nosong
+          title: 还没有歌的封面
+          rounds: 14
+          again: true
+          text: 先画出来搁着。什么时候有了歌，什么时候用。
+          tag: illustration
+          steps:
+            - 没人在唱，你画了个没人坐的凳子。
+            - 歌名那块空着，画了一条横线。
+
+    # ------------------------------------------------ 支摊
+    - id: pt_stall
+      name: 支摊给人画
+      lv: 6
+      spots: [river_bridge, market_bench, fair_bench, store_bench, bike_bench]
+      like: sketch
+      requires: { minAge: 14 }
+      stats: { charm: 0.36 }
+      needs: { mood: 4, energy: -9 }
+      money: 0.6
+      says:
+        raw: [坐了俩钟头没开张, 画完了，人家没要, 笑一笑啊您, 小孩坐不住, 找不开零钱, 天冷，笔都硬了, 风把牌子刮倒了, 这位不肯摘帽子]
+        good: [您甭摆架子，说话, 五分钟，坐好了, 排着队呢, 这位是回头客, 画俩人，收一份, 两口子靠近点, 多添了只狗，不收钱, 今儿个手顺]
+        mate: [我给你看着摊, 先画我，招招人, 收摊吃面去]
+      makes:
+        - id: opening
+          title: 头一天出摊
+          rounds: 18
+          money: 1
+          text: 开张的是个来问路的。画完才想起来，他要去哪儿。
+          tag: portrait
+          steps:
+            - 支了个凳子，立了块牌子，牌子上自己都不好意思看。
+            - 坐了一上午，画的全是走过去的腿。
+            - 有个人站住了，问车站怎么走。你说，您先坐。
+        - id: couple
+          title: 一对没说话的
+          rounds: 20
+          requires: { minAge: 18 }
+          money: 2
+          text: 来的时候隔着一个人坐。画上，你给画近了。
+          tag: portrait
+          steps:
+            - 两个人坐下，一个看东，一个看西。
+            - 你画得慢。画到第三支铅笔，有一个先笑了。
+            - 他们把画卷起来，一人攥着一头走的。
+        - id: stallday
+          title: 出了一天摊
+          rounds: 14
+          money: 1
+          again: true
+          text: 收摊数了数，画了十一张，有一张忘了收钱。
+          tag: portrait
+          steps:
+            - 头一个是小孩，举着糖，画完糖没了。
+            - 有个人画完不走，坐在边上看你画别人。
+            - 天黑了，就着路灯，又画了一个。
+
+    # ------------------------------------------------ 画墙
+    - id: pt_wall
+      name: 画一面墙
+      lv: 7
+      spots: [compound_board, alley_night, bike_shed, school_gate]
+      anywhere: true
+      like: study
+      requires: { minAge: 14 }
+      stats: { charm: 0.28, body: 0.14 }
+      needs: { mood: 8, energy: -12 }
+      xp: 1.1
+      says:
+        raw: [漆滴鞋里了, 近了看不出是嘛, 梯子晃, 这条线怎么跑那边去了, 刷子掉毛了, 够不着，差一拃, 胳膊抬不起来了, 哪个孩子摸了一手]
+        good: [退到街对面看, 裂缝就当树枝, 从最高那儿往下画, 水管也画进去, 下雨也不怕了, 留个角给小孩画, 这块太阳照得着, 过路的，让一让]
+        mate: [我给你扶着梯子, 高的归你，矮的归我, 你脸上有绿的]
+      makes:
+        - id: wall
+          title: 拐角那面墙
+          rounds: 32
+          feat: true
+          text: 画完第二天，有人把自行车从那儿挪开了。往后再没人往那儿停。
+          tag: mural
+          steps:
+            - 先刮墙皮。底下露出来一层旧的蓝。
+            - 裂缝有一人多高。你顺着它，画成了一棵树。
+            - 有个孩子问能不能帮忙。你给了他一把小刷子。
+            - 下了一场雨，淋花了半边。那半边像是起雾，没改。
+            - 收了梯子，退到街对面，买菜的都站住了。
+        - id: shutters
+          title: 卷帘门上
+          rounds: 24
+          requires: { minAge: 18 }
+          money: 4
+          again: true
+          text: 白天看不见，关了门才有。收摊的都多看一眼。
+          tag: mural
+          steps:
+            - 铁皮是一棱一棱的，得一棱一棱地画。
+            - 老板说画什么都行。你画了他。
+            - 夜里拉下来，路灯正好照着。
+
+    # ------------------------------------------------ 大画
+    - id: pt_big
+      name: 画一张大的
+      lv: 8
+      spots: ["@corner", "@desk"]
+      anywhere: true
+      like: study
+      requires: { minAge: 16 }
+      stats: { charm: 0.34, mind: 0.14 }
+      needs: { mood: 5, energy: -10 }
+      xp: 1.3
+      says:
+        raw: [屋里转不开身了, 画到这头，忘了那头, 踩着凳子也够不着, 颜料又见底了, 这块刮了重来, 晾哪儿啊这么大, 越画越小气, 这只脚画了三天]
+        good: [今天就画一只手, 刮掉的也在底下, 不急，等它干, 远处的人别画脸, 挪到门口去看, 这个颜色等了一礼拜, 他坐那儿正好, 差一点，别补了]
+        mate: [饭搁门口了, 我在画上哪儿呢, 开开窗户，味儿大]
+      makes:
+        - id: everyone
+          title: 全楼的人
+          rounds: 44
+          requires: { minAge: 18 }
+          feat: true
+          text: 二十三个人站在一张画上。有三个，已经不住这儿了。
+          tag: oil
+          steps:
+            - 列了一张单子，谁站哪儿。改了四回。
+            - 早点铺的说站边上就行。你把人画在了正当中。
+            - 有一位照着旧照片画的，挨着谁站，你问了三家。
+            - 当中空出来两个人的地方，留到末尾才画。
+            - 抬下楼，靠着墙，大伙挨个找自己。
+        - id: seasons
+          title: 一扇窗户，四张
+          rounds: 48
+          requires: { minAge: 24 }
+          feat: true
+          text: 同一扇窗户，画了一整年。第四张上，窗台多了一双手套。
+          tag: oil
+          steps:
+            - 春天那张，窗台上搁着一盆刚冒头的葱。
+            - 夏天那张，窗户大开着，屋里没人。
+            - 秋天那张画了两遍。头一遍太好看了，不像。
+            - 冬天那张，玻璃上有人拿手指头写了个字。
+        - id: canvas
+          title: 又一张大的
+          rounds: 32
+          requires: { minAge: 18 }
+          money: 6
+          again: true
+          text: 让人买走了。墙上空出来一块，比别处白。
+          tag: oil
+          steps:
+            - 绷布，钉子咬在嘴里，一颗一颗往外拿。
+            - 头三天只画了底子，看着像没画。
+            - 有一块刮了六回。底下那五层，透上来一点。
+
+    # ------------------------------------------------ 办展
+    - id: pt_show
+      name: 办一回展
+      lv: 9
+      spots: [lib_seat, tea_stage, "@corner"]
+      anywhere: true
+      like: study
+      requires: { minAge: 20 }
+      stats: { charm: 0.38 }
+      needs: { mood: 6, energy: -9 }
+      xp: 1.3
+      says:
+        raw: [挂歪了，左边高, 这张行不行啊, 先把画翻过去, 标签写错了, 钉子不够了, 要是没人来呢, 灯照着反光, 这张不挂了]
+        good: [两张当中得空开, 小的挂低点，给孩子看, 这张对着门, 让他们自己看, 有人看了一个钟头, 灯再低点, 不卖，借你挂一年, 签名写小点]
+        mate: [我站门口数着呢, 有人问那张画的是谁, 水和瓜子都备了]
+      makes:
+        - id: show
+          title: 借来的那间屋
+          rounds: 40
+          feat: true
+          money: 8
+          text: 来了四十来个人，有一半是楼里的。画的什么，数他们看得最懂。
+          tag: show
+          steps:
+            - 从床底下、柜子顶上找出来六十张，挑了二十张。
+            - 有一张是八岁画的。你挂在了头一个。
+            - 有个人在一张画前头站了一下午，没说为什么。
+            - 收展那天，留言本上有一句：桥没这么歪。
+        - id: show_far
+          title: 外地也挂了
+          rounds: 40
+          requires: { minAge: 28 }
+          feat: true
+          money: 12
+          text: 你站在人堆里听。有人指着画说，这楼我好像住过。
+          tag: show
+          steps:
+            - 画装了箱，箱子上写着：别压，有楼。
+            - 那边的灯比家里亮，颜色都往前走了一步。
+            - 有人问，画上这两扇门，后来呢。
+        - id: show_more
+          title: 又挂了几天
+          rounds: 28
+          again: true
+          money: 3
+          text: 摘下来的时候，钉子眼你没补，说下回还用。
+          tag: show
+          steps:
+            - 今年就挂了五张。五张够了。
+            - 有个孩子坐在地上，照着其中一张画。
+            - 你走过去，把自己的铅笔给了他。
+
+    # ------------------------------------------------ 带徒弟
+    - id: pt_teach
+      name: 带徒弟
+      lv: 10
+      spots: ["@corner", compound_bench, lib_seat, river_rail]
+      anywhere: true
+      like: sketch
+      requires: { minAge: 20 }
+      stats: { charm: 0.3, mind: 0.16 }
+      needs: { mood: 9, energy: -7 }
+      money: 0.3
+      xp: 1.2
+      says:
+        raw: [别在我那张上画, 笔不是这么攥的, 说多了，他不听, 又把我的蓝使完了, 先别擦, 我当年也这样, 坐近点，看手, 谁教你画六个指头的]
+        good: [画错了留着, 这一笔我不会，你教我, 先看，看够了再画, 别学我的手，学你的眼, 他快比我强了, 这张你签名, 不改了，改了就成我的了, 我在边上，你画]
+        mate: [他画的是咱俩, 你教他，我削铅笔, 比你小时候坐得住]
+      makes:
+        - id: pupil
+          title: 徒弟画的你
+          rounds: 32
+          feat: true
+          text: 鼻子大得没边。你说像，挂在了自己那张旁边。
+          tag: class
+          steps:
+            - 头一天，就让他画一个碗。他画了十七个。
+            - 第十七个碗，有了影子。
+            - 他问什么时候能画人。你说，坐我对面。
+            - 他画得慢，你坐着没动，腿麻了。
+        - id: lesson
+          title: 下午的课
+          rounds: 18
+          again: true
+          text: 散了以后，桌上多了一张没写名字的。画的是你的背影。
+          tag: class
+          steps:
+            - 今天画鸡蛋。画完，一人一个，吃了。
+            - 有个孩子把天涂成黄的。你说，再黄点。
+            - 收笔的时候数了数，少了一支蓝的。

@@ -47,6 +47,7 @@ var _kite: MeshInstance3D
 var _reel: MeshInstance3D
 var _line: MeshInstance3D
 var _lead: MeshInstance3D
+var dress := {}  ## 街坊用：哪个模子、什么颜色（stage3d.gd 的 FOLK_LOOK 那几样），画像的时候给
 var _woke := 0   ## 哪一帧亮出来的
 
 
@@ -154,7 +155,7 @@ func show_model(role: String, stage: String, pose: String, close: bool, season :
 			_person.free()
 		_person = Figure.new()
 		_view.add_child(_person)
-		_person.build(role, stage, {"season": season})
+		_person.build(role, stage, {"season": season}.merged(dress))
 		_skin_light()
 		_gaze = Vector2.ZERO
 		# 这里要先走一步，再按动画的朝向修正转台。关掉 Figure 自己的那次更新。

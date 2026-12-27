@@ -1,7 +1,7 @@
 extends SceneTree
 ## 爱好的界面快照（docs/PURSUITS.md）：入口、挑的那页、做着的样子、过一轮飘的字、升级、做成东西、TA 想走。
 ##   xvfb-run -a -s "-screen 0 2600x1300x24" godot --path client --rendering-driver opengl3 --resolution 1920x1080 --fixed-fps 60 \
-##     --script res://../tools/shots/free.gd -- --out=<目录> [--flat] [--notch=96] [--only=entry,pick,doing,round,level,made,paint,ask,wall,ring,knock,home,pingpong,badminton,sing,huqin,idle,work,shop,cook,grow,chess,photo]
+##     --script res://../tools/shots/free.gd -- --out=<目录> [--flat] [--notch=96] [--only=entry,pick,doing,round,level,made,paint,ask,wall,ring,knock,home,pingpong,badminton,sing,huqin,idle,work,fork,shop,cook,grow,chess,photo]
 ## 数据是假的，形状和服务器发来的一样；爱好和做法是真内容。
 
 var out_dir := "user://shots"
@@ -87,7 +87,7 @@ func _work() -> void:
 	main.world.age = 29
 	main.life.persons.qing.merge({"flags": ["uni", "job_desk", "rank1", "pl_music_5", "pu_study_5", "sk_cook", "pu_read_5"], "money": 34.0}, true)
 	pursuit = {"office": [6, 45, 0], "guitar": [6, 20, 0], "read": [5, 10, 0], "study": [5, 2, 0], "shop": [5, 30, 0], "chef": [6, 40, 0]}
-	var office := {"id": "office", "lv": 6, "title": "拿得了主意", "r": [6, 8, 3], "foe": 7, "rev": 12, "perf": 74, "stars": 2, "grade": "good", "hot": true, "seat": "open", "task": ["wk_of_draft", 1, 3]}
+	var office := {"id": "office", "lv": 6, "title": "拿得了主意", "r": [6, 8, 3], "foe": 7, "rev": 12, "perf": 74, "stars": 2, "grade": "good", "hot": true, "seat": "open", "task": ["wk_of_draft", 1, 3], "great": ["不收票的公园", 3, 9, 14, "树苗到了，来领树的排到了桥上。"], "done": ["office0", "chef1"]}
 	var ta := {"id": "chef", "lv": 4, "title": "能炒员工饭了", "r": [3, 5, 4], "foe": 4, "rev": 20, "perf": 40}
 	part_work = {"qing": office, "mei": ta}
 	var f := _doing(null, 7)
@@ -111,7 +111,7 @@ func _work() -> void:
 	await _wait(0.8)
 	await _snap("work_page")
 	var w: RefCounted = h.part("work")
-	for x in [["jobs", []], ["shops", []], ["jobs", ["hire", "chef"]]]:
+	for x in [["jobs", []], ["shops", []], ["past", []], ["jobs", ["hire", "chef"]]]:
 		w.tab_at = x[0]
 		w.sure = x[1]
 		h._fill()
@@ -127,6 +127,30 @@ func _work() -> void:
 	main._close_modal()
 
 
+## 六级那天挑的两条路（docs/WORK.md 第 3b 节）：带人的手底下三个人，磨手艺的送上门的难题
+func _fork() -> void:
+	main.world.age = 36
+	pursuit = {"build": [8, 40, 0], "craft": [8, 20, 0]}
+	var h: Control = main.hobby
+	for x in [["crew", "build", "job_labor", {"title": "拉一班人的", "path": "lead", "crew": {"at": [2, 1, 0], "pts": [100, 60, 30], "go": 4, "pick": 1, "say": "大牛砌了一堵墙，线一量，直的。自己绕着看了三圈。"}}],
+			["hard", "craft", "job_craft", {"title": "有名号的", "path": "hand", "hard": {"i": 2, "tries": 1, "pct": 55, "odds": 7, "say": "一只箱子锁着，钥匙三十年前就丢了。"}}],
+			["hard_both", "craft", "job_craft", {"title": "有名号的", "path": "hand", "hard": {"i": 2, "tries": 1, "pct": 55, "odds": 9, "both": true, "say": "一只箱子锁着，钥匙三十年前就丢了。"}}],
+			["hard_wait", "craft", "job_craft", {"title": "有名号的", "path": "hand", "hard": {"i": 2, "tries": 1, "wait": 9, "say": "锁眼里断了你一根铁丝。"}}]]:
+		main.life.persons.qing.merge({"flags": [x[2], "rank1"], "money": 34.0}, true)
+		part_work = {"qing": {"id": x[1], "lv": 8, "r": [7, 8, 5], "foe": 7, "rev": 12, "perf": 74, "stars": 3, "seat": "me"}.merged(x[3])}
+		var f := _doing(null, 7)
+		f.who.qing.merge({"id": x[1], "way": {"build": "wk_bd_carry", "craft": "wk_cr_file"}[x[1]]}, true)
+		_world(f, "study", "office_desk")
+		await _wait(0.4)
+		h._line = "work"
+		h.open()
+		h._line = "work"
+		h._fill()
+		await _wait(0.6)
+		await _snap("work_" + x[0])
+		main._close_modal()
+
+
 ## 自己的店：刚开张、做大一步、做到头
 func _shop() -> void:
 	main.world.age = 33
@@ -134,7 +158,7 @@ func _shop() -> void:
 	pursuit = {"shop": [5, 30, 0], "chef": [6, 40, 0]}
 	var f := _doing(null, 7)
 	var h: Control = main.hobby
-	part_work = {"qing": {"id": "shop", "lv": 5, "title": "有了门脸", "r": [4, 9, 6], "foe": 4, "rev": 5, "perf": 100, "stars": 4, "path": "", "shop": {"k": "noodle", "sign": "满蘅记面馆", "goods": 2, "guests": 1184, "ta": false, "grow": 1, "today": 87, "best": 154, "met": [1, 2], "cant": "钱还差一点"}}, "mei": {"id": "shop", "lv": 3, "title": "有了熟客", "shop": {"k": "noodle", "sign": "满蘅记面馆", "goods": 2, "guests": 1184, "ta": true}}}
+	part_work = {"qing": {"id": "shop", "lv": 5, "title": "有了门脸", "r": [4, 9, 6], "foe": 4, "rev": 5, "perf": 100, "stars": 4, "path": "", "shop": {"k": "noodle", "sign": "满蘅记面馆", "goods": 2, "guests": 1184, "ta": false, "grow": 1, "today": 87, "best": 154, "met": [1, 2], "hung": ["一碗红烧肉", "西红柿炒鸡蛋"], "cant": "钱还差一点"}}, "mei": {"id": "shop", "lv": 3, "title": "有了熟客", "shop": {"k": "noodle", "sign": "满蘅记面馆", "goods": 2, "guests": 1184, "ta": true}}}
 	f.who.qing.merge({"id": "shop", "way": "wk_sh_mind"}, true)
 	_world(f, "study", "breakfast_stall")
 	await _wait(1.0)
@@ -354,6 +378,8 @@ func _run() -> void:
 		await _snap(d[0])
 	if _wants("work"):
 		await _work()
+	if _wants("fork"):
+		await _fork()
 	if _wants("shop"):
 		await _shop()
 	# 过日子那四样：手上在做的、旁边等着日子的，照片那样连成品一起

@@ -2,8 +2,9 @@ extends "res://scripts/pursuit/part.gd"
 ## 工作（docs/WORK.md 第 7 节，服务器那头是 server/src/part_work.ts）。「想做点什么」里「工作」那条线整页归这儿画：
 ##   手上的活   工牌（职位、楼梯、身边三个人、考评）、今天交代的、这一行的几种干法
 ##   换一行     十三行，收不收、从几级干起
+##   履历       十三行各升到哪儿、哪几件大活做成了
 ##   开店       九种店；TA 有店的，去一起守着
-## now 是 { qing: {…}, mei: {…} }：id 哪一行、title 职位、r 三个人各多近、foe 对头几级、rev 离考评几轮、perf 攒了几成、task [做法, 几轮, 要几轮]、shop
+## now 是 { qing: {…}, mei: {…} }：id 哪一行、title 职位、r 三个人各多近、foe 对头几级、rev 离考评几轮、perf 攒了几成、task [做法, 几轮, 要几轮]、shop、done 做成过的大活（"build0"）、great [大活, 做完几步, 这步几轮, 要几轮, 上一步那句]
 
 const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
@@ -68,8 +69,11 @@ func note() -> Dictionary:
 	if big.size() == 3 and str(ui._me().get("id", "")) == str(mine().get("id", "-")):
 		return {"title": "今天" + str(big[0]), "pct": int(100.0 * (8 - int(big[2])) / 8.0)}
 	var task := T.list(mine().get("task"))
-	if task.size() < 3 or int(task[1]) >= int(task[2]) or str(ui._me().get("id", "")) != str(mine().get("id", "-")):
+	if str(ui._me().get("id", "")) != str(mine().get("id", "-")):
 		return {}
+	if task.size() < 3 or int(task[1]) >= int(task[2]):  # 今天的交了，写手上那件大活
+		var great := T.list(mine().get("great"))
+		return {"title": "大活：" + str(great[0]), "pct": int(100.0 * (int(great[1]) + float(great[2]) / float(great[3])) / 5.0)} if great.size() == 5 else {}
 	var w := T.way(T.hobby(ui.m.content, str(mine().id)), str(task[0]))
 	return {"title": "今天要交：" + str(w.get("name", "")), "pct": int(100.0 * int(task[1]) / int(task[2]))}
 
@@ -104,7 +108,7 @@ func fill_line(box: VBoxContainer) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	box.add_child(row)
-	for x in [["", "手上的活"], ["jobs", "换一行" if d.has("id") else "找份工作"], ["shops", "自己开店"]]:
+	for x in [["", "手上的活"], ["jobs", "换一行" if d.has("id") else "找份工作"], ["shops", "自己开店"], ["past", "履历"]]:
 		if x[0] == "" and not d.has("id"):
 			continue
 		var b := Bits.Pick.new(str(x[1]), 0, ui._color(), tab_at == x[0])
@@ -115,6 +119,7 @@ func fill_line(box: VBoxContainer) -> void:
 	match tab_at:
 		"jobs": _jobs(box)
 		"shops": _shops(box)
+		"past": _past(box)
 		_: _mine(box)
 
 
@@ -167,6 +172,10 @@ func _mine(box: VBoxContainer) -> void:
 		var t := Papers.Task.new(ui._color(), {"head": str(who.boss) + "交代", "title": str(w.get("name", "")), "n": int(task[1]), "need": int(task[2]), "doing": doing})
 		t.pressed.connect(func(): ui._choose(id, str(task[0])))
 		box.add_child(t)
+	var great := T.list(d.get("great"))
+	if great.size() == 5:
+		box.add_child(Papers.Great.new(ui._color(), {"title": str(great[0]), "k": int(great[1]), "n": int(great[2]), "need": int(great[3]), "line": str(great[4])}))
+	_fork(box, c, d, str(who.foe))
 	if not till.is_empty():
 		_front(box, till)
 	# 店里还接着老手艺的（面馆里照样颠勺）：两样都摆
@@ -187,6 +196,36 @@ func _mine(box: VBoxContainer) -> void:
 	ui.fill_ways(box)
 
 
+## 六级那天挑的路：带人的是手底下三个人，磨手艺的是送上门的难题（服务器那头 career_fork.ts）
+func _fork(box: VBoxContainer, c: Dictionary, d: Dictionary, foe: String) -> void:
+	var crew := T.dict(d.get("crew"))
+	if not crew.is_empty():
+		var left := T.list(crew.get("at")).any(func(x): return int(x) < 2)
+		var say := str(crew.get("say", ""))
+		Kit.label(box, "手底下的人%s%s" % ["，再干 %d 轮派一个出去。" % maxi(1, int(crew.get("go", 0))) if left else "，三个都出挑了。", say], P.FS_LABEL, P.INK_MID)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 12)
+		box.add_child(row)
+		var folk := T.list(c.get("crew"))
+		for i in mini(folk.size(), T.list(crew.get("at")).size()):
+			var h := Papers.Hand.new(ui._color(), {"title": str(folk[i][0]), "at": int(crew.at[i]), "pct": int(crew.pts[i]), "pick": int(crew.get("pick", -1)) == i})
+			h.pressed.connect(func(): send({"teach": i}))
+			row.add_child(h)
+	var hard := T.dict(d.get("hard"))
+	if not hard.is_empty():
+		var list := T.list(c.get("hard"))
+		var at := int(hard.get("i", 0))
+		var over := at >= list.size()
+		var tail := "四件都从你手上过去了"
+		if not over:
+			tail = "升到 %d 级，更难的才送得来" % int(hard.lv) if hard.has("lv") else "再干 %d 轮，%s" % [int(hard.get("wait", 1)), "再试一回" if int(hard.get("tries", 0)) > 0 else "下一件就送来"]
+		var on := hard.has("odds")
+		var b := Papers.Hard.new(ui._color(), {"title": str(list[at][0]) if not over and (on or int(hard.get("tries", 0)) > 0) else ("都做成了" if over else "难题"), "line": str(hard.get("say", "外头还不知道你有这双手。")), "done": at,
+			"odds": int(hard.odds) if on else -1, "pct": int(hard.get("pct", 0)), "tail": tail, "foe": foe, "both": bool(hard.get("both", false))})
+		b.pressed.connect(func(): send({"both": true}))
+		box.add_child(b)
+
+
 ## 自己的店：店面画出来，底下一条是攒钱要添的下一样
 func _front(box: VBoxContainer, till: Dictionary) -> void:
 	var k := shop(str(till.k))
@@ -196,6 +235,9 @@ func _front(box: VBoxContainer, till: Dictionary) -> void:
 		folk.append([str(T.dict(T.list(k.get("regulars"))[i]).get("who", "")), int(met[i])])
 	box.add_child(Papers.Front.new(ui._color(), {"mark": SHOP_MARKS.get(str(till.k), "店"), "sign": str(till.get("sign", "")), "goods": T.list(k.get("goods")).map(func(x): return str(x.title)), "have": int(till.get("goods", 0)),
 		"grow": int(till.get("grow", 0)), "regulars": folk, "today": int(till.get("today", 0)), "best": int(till.get("best", 0)), "guests": int(till.get("guests", 0))}))
+	var hung := T.list(till.get("hung"))
+	if not hung.is_empty():
+		Kit.label(box, "店里摆着自己做的：" + "、".join(PackedStringArray(hung)), P.FS_LABEL, P.INK_MID)
 	var steps := T.list(k.get("grow"))
 	var at := int(till.get("grow", 0))
 	if at >= steps.size():
@@ -225,19 +267,44 @@ func _jobs(box: VBoxContainer) -> void:
 func _shops(box: VBoxContainer) -> void:
 	var till := T.dict(mine().get("shop"))
 	var ta_till := T.dict(theirs().get("shop"))
-	Kit.label(box, "「%s」开着呢，先守好这一间" % str(till.get("sign", "")) if not till.is_empty() else "会什么就开什么店。招牌上写你的名字，卖的东西一样样添出来", P.FS_LABEL, P.INK_MID)
+	var bare := bool(mine().get("bare", false))
+	Kit.label(box, "「%s」开着呢，先守好这一间" % str(till.get("sign", "")) if not till.is_empty() else "门脸有了，招牌还空着。挑一样卖，不要本钱" if bare else "会什么就开什么店。招牌上写你的名字，卖的东西一样样添出来", P.FS_LABEL, P.INK_MID)
 	var grid := _grid(box)
 	if till.is_empty() and not ta_till.is_empty() and not bool(ta_till.get("ta", false)):
 		var j := Papers.Offer.new(ui._color(), {"mark": SHOP_MARKS.get(str(ta_till.k), "店"), "title": str(ta_till.get("sign", "")), "line": "%s的店" % ui._name(), "note": "去一起守着，招牌写两个人"})
 		j.pressed.connect(_ask.bind(["join", str(ta_till.k)]))
 		grid.add_child(j)
 	for k in _near_first(shops()):
-		var cost := float(k.cost)
+		var cost := 0.0 if bare else float(k.cost)
 		var no := why_not(T.dict(k.need), cost)
 		if not till.is_empty():
 			no = "正开着" if str(till.k) == str(k.id) else "先守好这一间"
-		var t := Papers.Offer.new(ui._color(), {"mark": SHOP_MARKS.get(str(k.id), "店"), "title": str(k.name), "line": "招牌货：" + str(k.goods[0].title), "note": "本钱 " + Money.text(cost), "lock": no})
+		var t := Papers.Offer.new(ui._color(), {"mark": SHOP_MARKS.get(str(k.id), "店"), "title": str(k.name), "line": "招牌货：" + str(k.goods[0].title), "note": "门脸现成" if bare else "本钱 " + Money.text(cost), "lock": no})
 		t.pressed.connect(_ask.bind(["open", str(k.id)]))
+		grid.add_child(t)
+	_foot(box)
+
+
+## 履历：十三行各升到哪儿、二十六件大活做成了哪几件。点没在干的，去那一行
+func _past(box: VBoxContainer) -> void:
+	var d := mine()
+	var done := T.list(d.get("done"))
+	var tried := careers().filter(func(c): return T.level(ui.mine, str(c.id)) > 0).size()
+	Kit.label(box, "十三行干过 %d 行，二十六件大活做成 %d 件。%s" % [tried, done.size(), "大活干到七级就有人来问" if done.is_empty() else "做成的都在作品单子上"], P.FS_LABEL, P.INK_MID)
+	var grid := _grid(box)
+	var order: Array = range(careers().size()).map(func(i): return [-T.level(ui.mine, str(careers()[i].id)), i])  # 干得久的排前头
+	order.sort()
+	for x in order:
+		var c: Dictionary = careers()[x[1]]
+		var id := str(c.id)
+		var lv := T.level(ui.mine, id)
+		var here := id == str(d.get("id", ""))
+		var names: Array = []
+		for i in T.list(c.get("greats")).size():
+			names.append(str(c.greats[i].name) if done.has(id + str(i)) else "")
+		var t := Papers.Past.new(ui._color(), {"mark": MARKS.get(id, "工"), "title": str(T.hobby(ui.m.content, id).get("name", "")), "rank": rank(id, lv, d) if lv > 0 else "", "lv": lv, "greats": names, "here": here,
+			"disabled": here or why_not(T.dict(c.need), float(T.dict(c.need).get("money", 0))) != ""})
+		t.pressed.connect(_ask.bind(["hire", id]))
 		grid.add_child(t)
 	_foot(box)
 
@@ -261,13 +328,20 @@ func _sure(box: VBoxContainer) -> void:
 	var k := shop(id)
 	Kit.title(v, "去%s" % str(T.hobby(ui.m.content, id).get("name", "")) if kind == "hire" else ("去%s店里" % ui._name() if kind == "join" else "开一间" + str(k.name)), 46, ui._color())
 	var lines: Array = []
-	if d.has("id"):
+	var stay := kind == "open" and bool(d.get("bare", false)) # 店早就是自己的，只差一块招牌
+	if stay:
+		lines.append("店还是这间店，人都在，级数接着往上走。")
+	elif d.has("id"):
 		var old := T.dict(career(str(d.id)).get("people"))
 		lines.append("%s、%s就不在身边了。%s的级数替你留着。" % [str(old.mate), str(old.foe), str(T.hobby(ui.m.content, str(d.id)).get("name", ""))])
 	var lv := maxi(T.level(ui.mine, str(to.id)), head_start(to, k if kind != "hire" else {}))
-	lines.append(("从 %d 级，%s干起。" % [lv, T.rank(T.hobby(ui.m.content, str(to.id)), lv)]) if lv > 0 else "从头干起。")
+	if not stay:
+		lines.append(("从 %d 级，%s干起。" % [lv, T.rank(T.hobby(ui.m.content, str(to.id)), lv)]) if lv > 0 else "从头干起。")
+	var great := T.list(d.get("great"))
+	if great.size() == 5 and not stay:
+		lines.append("手上那件「%s」得撂下，做成的那 %d 步不算了。" % [str(great[0]), int(great[1])] if int(great[1]) > 0 else "刚接的「%s」得撂下。" % str(great[0]))
 	if kind == "open":
-		lines.append("本钱付出去，招牌挂上。头一样要琢磨出来的，是%s。" % str(k.goods[0].title))
+		lines.append(("招牌挂上。" if stay else "本钱付出去，招牌挂上。") + "头一样要琢磨出来的，是%s。" % str(k.goods[0].title))
 	elif kind == "join":
 		lines.append("招牌重新写，两个人的字挨在一起。账记在一本上。")
 	else:

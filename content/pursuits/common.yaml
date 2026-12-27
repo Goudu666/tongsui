@@ -22,7 +22,7 @@
 #              pursuits 哪样爱好想自己说（不写的用线的）；lines 各条线的话：stuck 卡住了，后头四句是过去那一下（wait 自己磨过去的 / grind 咬牙磨的 / ask 问来的 / leave 搁了两天）
 lines:
   - { id: study, name: 学习, mark: 学 }
-  - { id: work, name: 工作, mark: 工, up: 升到, page: work, pay: [3, 4, 5, 6, 8, 11, 14, 19, 26, 37, 50], over: 0.4 }
+  - { id: work, name: 工作, mark: 工, up: 升到, page: work, pay: [3, 4, 5, 6, 8, 11, 14, 19, 26, 37, 50], over: 0.2 }
   - { id: read, name: 读书, mark: 书 }
   - { id: music, name: 音乐, mark: 乐, corner: 放琴的那个角 }
   - { id: paint, name: 画画, mark: 画 }
@@ -184,7 +184,7 @@ visits:
   - { ages: [13, 19], text: 手机里进来一条短信，发错了的, mood: 3 }
   - { ages: [13, 19], text: 裤腿又短了一截, mood: 3 }
   - { ages: [13, 19], text: 有人吹着口哨走过去，不是吹给你的, mood: 3 }
-  - { ages: [20, 39], text: 工资到账了，看了一眼，接着来, mood: 6 }
+  - { ages: [20, 39], text: 口袋里的钱数了一遍，叠好，接着来, mood: 6 }
   - { ages: [20, 39], text: 同学群里有人晒孩子，点了个赞, mood: 3 }
   - { ages: [20, 39], text: 快递到了，是上个月买的, mood: 5 }
   - { ages: [20, 39], text: 拔了一根白头发，才一根, mood: 3 }
@@ -304,7 +304,7 @@ visits:
   - { line: study, text: "草稿纸背面，有人画了个{thing}", mood: 5 }
   - { line: sport, text: "{who}停下来，看你做完这一组才走", mood: 5 }
   - { line: sport, text: "球场边搁着个{thing}，不知谁的", mood: 3 }
-  - { line: work, text: "{who}找过来，专等你这个窗口", mood: 6 }
+  - { line: work, text: "{who}找过来，专等你手上空下来", mood: 6 }
   - { line: work, text: "抽屉里那个{thing}，还是头一天来那会儿的", mood: 5 }
   - { line: live, text: "{who}趴在门口闻了半天，问这是什么", mood: 6 }
   - { line: live, text: "拿{thing}垫了一下，不晃了", mood: 3 }

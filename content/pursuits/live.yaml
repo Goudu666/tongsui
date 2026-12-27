@@ -8,7 +8,7 @@
 #   书法  字是真的：纸上那几个字（ink）照手艺写出来，描红歪、春联胖、行草带飞白，挂得到家里墙上、贴得到街坊门上；春联一年一副
 #   跳舞  跟 TA 一块儿跳：头一支踩十七脚，隔一年一脚没踩着，老了在厨房里慢慢晃
 #
-# 书法摆在「画画」那一栏、跳舞摆在「音乐」那一栏（shelf，只管按钮页怎么摆），规矩还算过日子这条线的。
+# 书法、跳舞也算过日子这条线：写字的不会被当成会画画的，跳舞的不会被当成会乐器的。
 #
 # 菜名、花名、照片名会被几十年后的事叫出来（requires.work），所以写成平常说话叫得出口的名字。
 
@@ -2215,7 +2215,6 @@
 #   trace 田字格  tie 临帖的一张  couplet 春联「上联|下联|横批」  fu 斗方  fan 扇面  scroll 条幅  board 匾  water 拿水写在地上
 - id: ink
   name: 书法
-  shelf: paint
   ages: [6, 120]
   counts: [learn_brush, ground_write, side_couplets]
   ranks:
@@ -2832,7 +2831,6 @@
 # 动作借 steps3d.gd（真人动作捕捉）和广场舞那几套，daily3d.gd 的 WAYS 按做法挑。跟 TA 跳的那几样写 who: duo、near: hear
 - id: dance
   name: 跳舞
-  shelf: music
   ages: [5, 120]
   counts: [square_dance, dance_pad, vl_dance]
   ranks:

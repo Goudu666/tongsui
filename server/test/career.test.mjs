@@ -332,6 +332,8 @@ const wageOf = (p, age) => G("worldWage")(C, p, G("lifeTrack")(C, p, age).duty, 
     mkdirSync(join(tmp, "client", "art", "street"), { recursive: true });
     const sprites = join(repo, "client", "art", "street", "sprites.json");
     if (existsSync(sprites)) cpSync(sprites, join(tmp, "client", "art", "street", "sprites.json"));
+    mkdirSync(join(tmp, "client", "art", "ink"), { recursive: true });
+    cpSync(join(repo, "client", "art", "ink", "chars.txt"), join(tmp, "client", "art", "ink", "chars.txt")); // 毛笔字体里有哪些字
     mkdirSync(join(tmp, "server", "src"), { recursive: true });
     symlinkSync(join(repo, "node_modules"), join(tmp, "node_modules"), "dir"); // yaml
     const build = () => spawnSync(process.execPath, [join(tmp, "tools", "build-content.mjs")], { encoding: "utf8" });

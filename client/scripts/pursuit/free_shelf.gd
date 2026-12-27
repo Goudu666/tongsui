@@ -15,7 +15,7 @@ const COLS := 4
 const WIDE_COLS := 5
 const GAP := 10.0
 ## 没碰过的照这个先后摆：头八样一条线一样，看着就想点的在前头。没写的照内容里的先后跟在后头
-const LURE := ["guitar", "work", "paint", "basketball", "cook", "read", "visit", "study", "sing", "photo", "football", "grow", "dance", "run", "piano", "chess", "ink", "swim", "badminton", "pingpong", "huqin"]
+const LURE := ["guitar", "work", "paint", "basketball", "cook", "read", "visit", "study", "dance", "ink", "sing", "photo", "football", "grow", "run", "piano", "chess", "swim", "badminton", "pingpong", "huqin"]
 
 
 ## 摆哪几张：[爱好, 几级那一行, 点了是不是翻页]。工作十三行收成一张，写着自己干的那行
@@ -23,7 +23,7 @@ static func cards(ui: Control) -> Array:
 	var out: Array = []
 	var pages := {}
 	for h in ui._hobbies():
-		var line := T.line(ui.m.content, T.shelf_of(h))
+		var line := T.line(ui.m.content, str(h.line))
 		if str(line.get("page", "")) == "":
 			out.append([h, T.row(ui.mine, str(h.id)), not T.ways(h, T.level(ui.mine, str(h.id)), ui._age(), ui._flags()).any(func(w): return w[1] == "")])
 		elif not pages.has(line.id):
@@ -70,15 +70,16 @@ static func fill(ui: Control, box: VBoxContainer) -> void:
 	grid.add_theme_constant_override("h_separation", int(GAP))
 	grid.add_theme_constant_override("v_separation", int(GAP) - 4)
 	box.add_child(grid)
+	var tall := 212.0 if shown.size() <= COLS * 2 else 160.0 if grid.columns == COLS else 146.0 if shown.size() <= WIDE_COLS * 4 else 130.0  # 摆到五行就矮一点，底下那排键还得在页里
 	var c: Color = ui._color()
 	var i := 0
 	for it in shown:
 		var h: Dictionary = it[0]
 		var id := str(h.id)
-		var card := Card.new(h, T.line(ui.m.content, T.shelf_of(h)), it[1], c, str(ui._me().get("id", "")) == id, _sub(ui, it), 212.0 if shown.size() <= COLS * 2 else 160.0 if grid.columns == COLS else 146.0)
+		var card := Card.new(h, T.line(ui.m.content, str(h.line)), it[1], c, str(ui._me().get("id", "")) == id, _sub(ui, it), tall)
 		card.pressed.connect(func():
 			if it[2]:
-				ui.look(T.shelf_of(h), id)
+				ui.look(str(h.line), id)
 			else:
 				ui._choose(id, T.MIX))
 		grid.add_child(card)
@@ -86,7 +87,7 @@ static func fill(ui: Control, box: VBoxContainer) -> void:
 			var b := More.new(c, str(h.get("more", "做法")))
 			b.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
 			b.offset_left = -card.strip_w()
-			b.pressed.connect(func(): ui.look(T.shelf_of(h), id))
+			b.pressed.connect(func(): ui.look(str(h.line), id))
 			card.add_child(b)
 		card.modulate.a = 0.0
 		card.create_tween().tween_property(card, "modulate:a", 1.0, 0.12).set_delay(0.02 + i * 0.02)
@@ -153,9 +154,10 @@ class Card extends BaseButton:
 		var r := Rect2(Vector2(3, 8 if button_pressed else 3), size - Vector2(11, 12))
 		Paper.sheet(get_canvas_item(), r, P.PAPER_HI, P.INK, color if hot or now else P.SHADE, Vector2(2, 2) if button_pressed else Vector2(6, 7), 3.0)
 		var tall := size.y > 180.0
+		var low_row := size.y < 140.0   # 摆到五行的矮张：画往上提，给底下那行字让地方
 		var room := r.size.x - (strip_w() if more else 0.0)
-		var rad := 46.0 if tall else 28.0 if more else 34.0
-		var at := Vector2(r.position.x + (22.0 if tall else 16.0) + rad, r.position.y + (76.0 if tall else 56.0))
+		var rad := 46.0 if tall else 28.0 if more else 29.0 if low_row else 34.0
+		var at := Vector2(r.position.x + (22.0 if tall else 16.0) + rad, r.position.y + (76.0 if tall else 43.0 if low_row else 56.0))
 		if mark in Marks.Kinds:
 			Marks.draw(self, mark, at, rad, color.lerp(P.PAPER_HI, 0.35))
 		else:
@@ -166,7 +168,7 @@ class Card extends BaseButton:
 		while fs > P.FS_CAPTION and Ink.width(P.serif(), title, fs) > w:
 			fs -= 2
 		Kit.text(self, Vector2(x, at.y + fs * 0.36), title, fs, P.INK, false, -1.0, P.serif())
-		var low := r.end.y - (24.0 if tall else 18.0)
+		var low := r.end.y - (24.0 if tall else 13.0 if low_row else 18.0)
 		var left := r.position.x + 22.0
 		var wide := room - 36.0
 		if int(row[0]) == 0 and float(row[1]) <= 0.0:

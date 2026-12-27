@@ -469,7 +469,7 @@
 - id: lv_ik_board
   kind: solo
   stage: childhood
-  weight: 10
+  weight: 0.5
   arc: lvink.1
   requires: { minAge: 7, maxAge: 11, flags: [pu_ink_1] }
   title: 黑板报的题头
@@ -482,7 +482,7 @@
 - id: lv_ik_layer
   kind: solo
   stage: teen
-  weight: 10
+  weight: 0.5
   arc: lvink.2
   requires: { minAge: 12, maxAge: 17, work: { p: ink, tag: fu } }
   title: 没揭的那张
@@ -495,7 +495,7 @@
 - id: lv_ik_pen
   kind: solo
   stage: teen
-  weight: 10
+  weight: 0.5
   arc: lvink.3
   requires: { minAge: 13, maxAge: 17, flags: [pu_ink_3] }
   title: 替人写的信
@@ -508,7 +508,7 @@
 - id: lv_ik_wed
   kind: solo
   stage: young
-  weight: 10
+  weight: 0.5
   arc: lvink.4
   requires: { minAge: 23, maxAge: 29, flags: [rx_lv_ikpen] }
   title: 那封信的喜帖
@@ -521,7 +521,7 @@
 - id: lv_ik_name
   kind: solo
   stage: young
-  weight: 10
+  weight: 0.5
   arc: lvink.5
   requires: { minAge: 19, maxAge: 29, alone: false, notFlags: [p_estranged], work: { p: ink, by: ta } }
   title: 一张纸的你
@@ -534,7 +534,7 @@
 - id: lv_ik_stone
   kind: solo
   stage: middle
-  weight: 10
+  weight: 0.5
   arc: lvink.6
   requires: { minAge: 38, maxAge: 59, flags: [pu_ink_5] }
   title: 请你写的名字
@@ -547,7 +547,7 @@
 - id: lv_ik_sign
   kind: solo
   stage: middle
-  weight: 10
+  weight: 0.5
   arc: lvink.7
   requires: { minAge: 32, maxAge: 57, flags: [ik_sign] }
   title: 换下来的匾
@@ -560,7 +560,7 @@
 - id: lv_ik_back
   kind: solo
   stage: old
-  weight: 10
+  weight: 0.5
   arc: lvink.8
   requires: { minAge: 60, maxAge: 95, flags: [rx_lv_iksign] }
   title: 又挂回去了
@@ -573,7 +573,7 @@
 - id: lv_ik_shake
   kind: solo
   stage: old
-  weight: 10
+  weight: 0.5
   arc: lvink.9
   requires: { minAge: 62, maxAge: 95, flags: [pu_ink_4] }
   title: 横成了波浪
@@ -586,7 +586,7 @@
 - id: lv_ik_peel
   kind: solo
   stage: old
-  weight: 10
+  weight: 0.5
   arc: lvink.10
   requires: { minAge: 66, maxAge: 95, flags: [ik_door] }
   title: 门框上的红纸
@@ -602,7 +602,7 @@
 - id: lv_dn_june
   kind: solo
   stage: childhood
-  weight: 10
+  weight: 0.5
   arc: lvdance.1
   requires: { minAge: 6, maxAge: 11, flags: [pu_dance_1] }
   title: 缺一个跳舞的
@@ -615,7 +615,7 @@
 - id: lv_dn_mop
   kind: solo
   stage: teen
-  weight: 10
+  weight: 0.5
   arc: lvdance.2
   requires: { minAge: 12, maxAge: 17, flags: [pu_dance_2] }
   title: 跟墩布跳
@@ -628,7 +628,7 @@
 - id: lv_dn_shoes
   kind: solo
   stage: teen
-  weight: 10
+  weight: 0.5
   arc: lvdance.3
   requires: { minAge: 13, maxAge: 17, flags: [pu_dance_3] }
   title: 磨穿的白鞋
@@ -641,7 +641,7 @@
 - id: lv_dn_wed
   kind: solo
   stage: young
-  weight: 10
+  weight: 0.5
   arc: lvdance.4
   requires: { minAge: 20, maxAge: 29, alone: false, notFlags: [p_estranged], flags: [dn_owe] }
   title: 喜宴上的空地
@@ -654,7 +654,7 @@
 - id: lv_dn_bus
   kind: solo
   stage: young
-  weight: 10
+  weight: 0.5
   arc: lvdance.5
   requires: { minAge: 19, maxAge: 29, flags: [pu_dance_4] }
   title: 末班车上
@@ -667,7 +667,7 @@
 - id: lv_dn_dark
   kind: solo
   stage: middle
-  weight: 10
+  weight: 0.5
   arc: lvdance.6
   requires: { minAge: 33, maxAge: 56, alone: false, notFlags: [p_estranged], flags: [pu_dance_3] }
   title: 停电的楼道
@@ -680,7 +680,7 @@
 - id: lv_dn_knee
   kind: solo
   stage: middle
-  weight: 10
+  weight: 0.5
   arc: lvdance.7
   requires: { minAge: 42, maxAge: 58, flags: [pu_dance_4] }
   title: 膝盖响了
@@ -693,7 +693,7 @@
 - id: lv_dn_ticket
   kind: solo
   stage: middle
-  weight: 10
+  weight: 0.5
   arc: lvdance.8
   requires: { minAge: 30, maxAge: 59, flags: [dn_heir] }
   title: 寄来的戏票
@@ -706,7 +706,7 @@
 - id: lv_dn_chair
   kind: solo
   stage: old
-  weight: 10
+  weight: 0.5
   arc: lvdance.9
   requires: { minAge: 62, maxAge: 95, flags: [rx_lv_knee] }
   title: 椅子上的舞
@@ -719,7 +719,7 @@
 - id: lv_dn_tile
   kind: solo
   stage: old
-  weight: 10
+  weight: 0.5
   arc: lvdance.10
   requires: { minAge: 65, maxAge: 95, alone: false, notFlags: [p_estranged], flags: [pu_dance_5] }
   title: 磨白的地砖

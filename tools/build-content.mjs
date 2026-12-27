@@ -1355,7 +1355,7 @@ for (const f of FAMILY_ENGINE_FLAGS) if (!produced.has(f)) errors.push(`成家�
 // ---------- 爱好（pursuits/*.yaml，规则在 server/src/pursuit.ts、free.ts，说明见 docs/PURSUITS.md） ----------
 // 一条线一个文件，只写内容。点位、行动要等地图读完才查得了，先记在 pursuitSpots 里
 const PURSUIT_PARTS = ["aims", "pair", "work", "home", "folk"];
-const PURSUIT_KEYS = ["id", "name", "shelf", "ages", "requires", "counts", "ranks", "ways", "lines", "gives"];
+const PURSUIT_KEYS = ["id", "name", "ages", "requires", "counts", "ranks", "ways", "lines", "gives"];
 const PURSUIT_WAY_KEYS = ["id", "name", "lv", "spots", "anywhere", "like", "requires", "lock", "who", "near", "stats", "needs", "money", "xp", "says", "makes"];
 const PURSUIT_MAKE_KEYS = ["id", "title", "text", "steps", "rounds", "lv", "requires", "with", "money", "feat", "again", "flags", "tag", "keep", "also", "nth", "after", "vary", "titles", "ink"];
 const inkChars = new Set(readFileSync(join(root, "client", "art", "ink", "chars.txt"), "utf8"));
@@ -1550,8 +1550,7 @@ const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项:
       for (const f of k.gives ?? []) { if (!/^[a-z][a-z0-9_]*$/.test(f)) errors.push(`${w}.gives: 标记用小写字母、数字、下划线（${f}）`); produced.add(f); }
       if (k.lines) pursuitLines.push([`${w}.lines`, k.id, k.lines]);
       if (bare.length) console.warn(`! ${w}：升到 ${bare.join("、")} 级什么都没开出来（没有 lv 等于它的做法，也没有东西可做）`);
-      if (k.shelf !== undefined && !PURSUIT_LINES.includes(k.shelf)) errors.push(`${w}.shelf: 按钮页摆在哪条线底下，得是 common.yaml 里有的线`);
-      pursuits.list.push({ id: k.id, line, ...(k.shelf ? { shelf: k.shelf } : {}), name: k.name, ages: k.ages, requires: k.requires ?? {}, counts: k.counts ?? [], ranks, ways, ...(k.gives ? { gives: k.gives } : {}) });
+      pursuits.list.push({ id: k.id, line, name: k.name, ages: k.ages, requires: k.requires ?? {}, counts: k.counts ?? [], ranks, ways, ...(k.gives ? { gives: k.gives } : {}) });
     }
     if (line === "sport") for (const f of ["sp_hurt", "sp_scar", "sp_rival", "sp_beat", "sp_cup", "sp_cup_city", "sp_mara", "sp_vs", "sp_ten", "sp_taught", "inj_wrist", "inj_shoulder", "inj_knee", "inj_ankle"]) produced.add(f); // server/src/sport.ts 打的
     for (const lv of [2, 5, 8]) produced.add(`pl_${line}_${lv}`);

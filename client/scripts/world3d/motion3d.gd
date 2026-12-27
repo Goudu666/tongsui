@@ -3727,7 +3727,7 @@ func _place_own(p: Dictionary) -> void:
 	var job: Dictionary = p.get("own_job", {})         # 砖墙、钳工台、柜台（works3d.gd）
 	if not job.is_empty():
 		show[job.kind] = true
-	for k: String in ["own_stool", "own_typer", "own_organ", "own_crate", "own_easel", "own_board", "own_table", "own_bench", "own_slate", "own_canvas", "own_range", "own_rack", "own_wall", "own_vise", "own_till", "own_chess", "own_dark", "own_desk_ink", "own_ground"]:
+	for k: String in ["own_stool", "own_typer", "own_organ", "own_crate", "own_easel", "own_board", "own_table", "own_bench", "own_slate", "own_canvas", "own_range", "own_rack", "own_wall", "own_vise", "own_till", "own_chess", "own_dark", "own_desk_ink", "own_ground", "own_pad"]:
 		var on := bool(show.get(k, false))
 		if on and not props.has(k):
 			_build_prop(k)

@@ -12,7 +12,8 @@ const Trades := preload("res://scripts/world3d/trades3d.gd")
 const Leisure := preload("res://scripts/world3d/leisure3d.gd")
 const Ink := preload("res://scripts/world3d/ink3d.gd")
 const Ballroom := preload("res://scripts/world3d/ballroom3d.gd")
-const ALL := ["pore", "strum", "keys", "draw", "laps", "juggle", "dribble", "rally", "birdie", "sing", "lead", "score", "huqin", "recite", "chalk", "tell", "lab", "pen", "mural", "wok", "dough", "soup", "garden", "prune", "repot", "mason", "filing", "till", "books", "ward", "board", "lens", "tray", "waltz", "sway", "ink", "water"]
+const Pad := preload("res://scripts/world3d/pad3d.gd")
+const ALL := ["pore", "strum", "keys", "draw", "laps", "juggle", "dribble", "rally", "birdie", "sing", "lead", "score", "huqin", "recite", "chalk", "tell", "lab", "pen", "mural", "wok", "dough", "soup", "garden", "prune", "repot", "mason", "filing", "till", "books", "ward", "board", "lens", "tray", "waltz", "sway", "ink", "water", "pad"]
 
 ## 花样：名字 → [几秒, 生手多常来, 熟手多常来]。加一出：这儿写一行，再在那件事里写 `"名字":` 怎么摆
 const DECK := {
@@ -25,6 +26,7 @@ const DECK := {
 	"birdie": {},
 	"waltz": {},
 	"sway": {},
+	"pad": {"miss": [3.4, 1.8, 0.2], "combo": [3.6, 0.1, 1.7], "wipe": [2.8, 0.9, 0.8]},
 	"dribble": {"cross": [5.0, 0.4, 1.6], "low": [4.4, 0.5, 1.3], "spin": [5.6, 0.1, 1.2], "wipe": [4.2, 1.4, 0.6], "slip": [3.2, 1.6, 0.1], "shoot": [5.7, 0.7, 1.9]},
 	"rally": {"serve": [3.0, 1.0, 1.2], "bounce": [4.6, 1.2, 0.9], "wipe": [3.6, 0.8, 0.8], "miss": [3.8, 2.0, 0.1], "smash": [2.6, 0.0, 1.6]},
 	"sing": {"crack": [3.4, 1.8, 0.1], "learn": [3.8, 1.4, 0.4], "ear": [4.6, 1.0, 0.7], "high": [5.2, 0.0, 1.6], "bow": [4.0, 0.2, 0.8]},
@@ -60,7 +62,7 @@ const WORK := {"pore": [6.0, 11.0], "strum": [6.0, 11.0], "keys": [6.0, 10.0], "
 	"recite": [6.0, 11.0], "chalk": [8.0, 14.0], "tell": [7.0, 12.0], "lab": [8.0, 14.0], "pen": [7.0, 12.0], "mural": [8.0, 14.0],
 	"wok": [7.0, 12.0], "dough": [7.0, 12.0], "soup": [7.0, 12.0], "garden": [7.0, 13.0], "prune": [7.0, 13.0], "repot": [7.0, 13.0],
 	"mason": [9.0, 15.0], "filing": [8.0, 13.0], "till": [8.0, 13.0], "books": [8.0, 13.0], "ward": [8.0, 14.0],
-	"board": [6.0, 11.0], "lens": [9.0, 16.0], "tray": [9.0, 15.0], "ink": [9.0, 15.0], "water": [10.0, 17.0]}
+	"board": [6.0, 11.0], "lens": [9.0, 16.0], "tray": [9.0, 15.0], "ink": [9.0, 15.0], "water": [10.0, 17.0], "pad": [6.0, 11.0]}
 
 var f: Node3D
 var music: Music
@@ -70,6 +72,7 @@ var chores: Chores
 var trades: Trades
 var leisure: Leisure
 var ballroom: Ballroom
+var pad: Pad
 var ink: Ink
 var _plan := {}          ## 哪件事 → 排好的花样 [[从第几秒, 几秒, 名字], …]，只留眼前这几出
 var _dice := RandomNumberGenerator.new()
@@ -86,6 +89,7 @@ func _init(figure: Node3D) -> void:
 	trades = Trades.new(figure, self)
 	leisure = Leisure.new(figure, self)
 	ballroom = Ballroom.new(figure, self)
+	pad = Pad.new(figure, self)
 	ink = Ink.new(figure, self)
 
 
@@ -110,6 +114,9 @@ func play(p: Dictionary, what: String, t: float, dir: int) -> void:
 		return
 	if what in Ballroom.ALL:
 		ballroom.play(p, what, t, dir)
+		return
+	if what in Pad.ALL:
+		pad.play(p, t, dir)
 		return
 	if what == "birdie":
 		birdie.play(p, t, dir)
@@ -658,7 +665,8 @@ func _draw(p: Dictionary, t: float, dir: int) -> void:
 	var prog := clampf((v - 1.5) / (T - 12.0), 0.0, 1.0)
 	var fresh := _beat(v, 0.0, 0.3, 0.9, 1.5) if n > 0 else 0.0
 	var eye_y: float = f._on_head(Vector3.ZERO).y
-	var easel := Vector3(side * 0.290 * H, eye_y - 0.085 * H, 0.255 * H)
+	# 画架在左边的时候右手要横过身子去够，挪近两指
+	var easel := Vector3(side * 0.290 * H, eye_y - 0.085 * H, 0.255 * H) if side < 0.0 else Vector3(0.268 * H, eye_y - 0.090 * H, 0.236 * H)
 	var turn := side * 1.45
 	p.own_easel = easel
 	p.easel_turn = turn

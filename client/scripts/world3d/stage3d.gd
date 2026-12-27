@@ -1655,7 +1655,7 @@ func _live_of(r: String, doing: String) -> String:
 ## 这件事自己带着台子、墙的，两个人要隔开多远（米）；不带就是 0
 func _room_of(r: String, doing: String) -> float:
 	var live := _live_of(r, doing)
-	return Chores.ROOM if live in Chores.ALL else Trades.ROOM if live in Trades.WIDE or live in Leisure.WIDE or live in Ink.WIDE else 0.0
+	return Chores.ROOM if live in Chores.ALL else Trades.ROOM if live in Trades.WIDE or live in Leisure.WIDE or live in Ink.WIDE + Figure.Daily.Pursuit.Pad.ALL else 0.0
 
 
 ## 手上熟不熟，0 生手到 1 老手：爱好看几级，上课看上到第几回，学会了的本事算熟，别的算一般

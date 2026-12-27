@@ -4,7 +4,7 @@ extends SceneTree
 ## 每一样：谁:岁数:动作:几秒[:手上几分功夫]。动作是 idle、walk、一样长活儿（daily3d.gd 的 ALL）或者一件平常的事（chess、cook……）
 const Figure := preload("res://scripts/world3d/figure3d.gd")
 const JOINTS := ["hips", "chest", "neck", "head", "sh_l", "el_l", "hand_l", "sh_r", "el_r", "hand_r", "th_l", "kn_l", "an_l", "ft_l", "th_r", "kn_r", "an_r", "ft_r"]
-const LOOP := {"pore": "read", "strum": "sing", "keys": "piano", "draw": "brush", "laps": "exercise", "juggle": "kick", "dribble": "kick", "rally": "kick", "birdie": "kick", "sing": "sing", "lead": "sing", "score": "write", "huqin": "sing", "recite": "read", "chalk": "write", "tell": "sing", "lab": "write", "pen": "write", "mural": "brush", "wok": "cook", "dough": "cook", "soup": "cook", "garden": "gaze", "prune": "gaze", "repot": "gaze", "mason": "work", "filing": "work", "till": "work", "books": "work", "ward": "gaze", "board": "chess", "lens": "gaze", "tray": "gaze", "ink": "write", "water": "gaze", "waltz": "exercise", "sway": "exercise", "dance": "exercise"}
+const LOOP := {"pore": "read", "strum": "sing", "keys": "piano", "draw": "brush", "laps": "exercise", "juggle": "kick", "dribble": "kick", "rally": "kick", "birdie": "kick", "sing": "sing", "lead": "sing", "score": "write", "huqin": "sing", "recite": "read", "chalk": "write", "tell": "sing", "lab": "write", "pen": "write", "mural": "brush", "wok": "cook", "dough": "cook", "soup": "cook", "garden": "gaze", "prune": "gaze", "repot": "gaze", "mason": "work", "filing": "work", "till": "work", "books": "work", "ward": "gaze", "board": "chess", "lens": "gaze", "tray": "gaze", "ink": "write", "water": "gaze", "waltz": "exercise", "sway": "exercise", "pad": "exercise", "dance": "exercise"}
 const DT := 1.0 / 60.0
 const PACE := 1.3
 

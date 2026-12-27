@@ -6,8 +6,9 @@ const Kit := preload("res://scripts/world3d/kit3d.gd")
 const Ware := preload("res://scripts/world3d/ware3d.gd")
 const Works := preload("res://scripts/world3d/works3d.gd")
 const Gear := preload("res://scripts/world3d/gear3d.gd")
-const OWN := ["own_chess", "own_dark"]
-const KINDS := ["own_chess", "own_dark", "man", "slr", "tongs", "print", "rag"]
+const PANEL := 0.150           ## 跳舞毯一格多大，也是箭头离正中多远（身高的几分之几）
+const OWN := ["own_chess", "own_dark", "own_pad"]
+const KINDS := ["own_chess", "own_dark", "own_pad", "man", "slr", "tongs", "print", "rag"]
 
 # ---- 象棋
 const CELL := 0.0186                                ## 一格多大
@@ -38,6 +39,8 @@ static func build(f: Node3D, kind: String, n: Node3D) -> void:
 			_chess(f, n, H)
 		"own_dark":
 			_dark(f, n, H)
+		"own_pad":
+			_pad(f, n, H)
 		"man":
 			# 手里捏着转的一颗子
 			f._mesh(n, _disc(H), f._toon(Color("#ECD49C")))
@@ -429,8 +432,53 @@ static func _run_dark(n: Node3D, job: Dictionary, H: float) -> void:
 
 # ----------------------------------------------------------------------
 
+# ----------------------------------------------------------------------
+# 跳舞毯：九宫格，左右蓝、前后粉，白箭头朝外；踩着的格子亮
+# ----------------------------------------------------------------------
+
+const ARROWS := ["l", "r", "u", "d"]
+
+static func _side(i: int) -> Vector3:
+	return [Vector3(1, 0, 0), Vector3(-1, 0, 0), Vector3(0, 0, 1), Vector3(0, 0, -1)][i]
+
+
+static func _pad(f: Node3D, n: Node3D, H: float) -> void:
+	var cell := PANEL * 0.92
+	Ware._bare(f._mesh(n, Kit.box(Vector3(PANEL * 3.16, 0.005, PANEL * 3.16) * H), f._toon(Color("#33323B")), Vector3(0, 0.0025, 0) * H))      # 描边会把薄薄一层格子盖黑
+	for i in 4:
+		Ware._bare(f._mesh(n, Kit.box(Vector3(cell, 0.0012, cell) * H), f._toon(Color("#7FB7D6") if i < 2 else Color("#E58AA6")), _side(i) * PANEL * H + Vector3(0, 0.0054, 0) * H))
+		var out := _side(i)
+		var wide := Vector3(out.z, 0, -out.x)
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		st.set_normal(Vector3.UP)
+		for tri: Array in [[[0.36, 0.0], [-0.02, -0.34], [-0.02, 0.34]], [[-0.02, 0.13], [-0.02, -0.13], [-0.34, 0.13]], [[-0.02, -0.13], [-0.34, -0.13], [-0.34, 0.13]]]:
+			for v: Array in tri:
+				st.add_vertex((out * float(v[0]) + wide * float(v[1])) * cell * H)
+		var arrow: MeshInstance3D = Ware._bare(f._mesh(n, st.commit(), f._toon(Color("#F6F1E6")), out * PANEL * H + Vector3(0, 0.0072, 0) * H))
+		Ware._quiet_all(arrow)
+	_fuse(f, n)
+	var glow := Ware._glow(Color(1.0, 0.95, 0.70, 0.75))
+	glow.vertex_color_use_as_albedo = false
+	var mi := Works._many(f, n, "glow", Kit.box(Vector3(cell, 0.0008, cell) * H), glow, [Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO])
+	Ware._quiet_all(mi)
+
+
+static func _run_pad(n: Node3D, job: Dictionary, H: float) -> void:
+	var mm: MultiMesh = (n.get_node("glow") as MultiMeshInstance3D).multimesh
+	var k := 0
+	for i in 4:
+		var on := float((job.lit as Dictionary).get(ARROWS[i], 0.0))
+		if on > 0.02:
+			mm.set_instance_transform(k, Transform3D(Basis.from_scale(Vector3(0.55 + 0.45 * on, 1.0, 0.55 + 0.45 * on)), _side(i) * PANEL * H + Vector3(0, 0.0064, 0) * H))
+			k += 1
+	mm.visible_instance_count = k
+
+
 static func run(n: Node3D, job: Dictionary, H: float) -> void:
 	if job.kind == "own_chess":
 		_run_chess(n, job, H)
+	elif job.kind == "own_pad":
+		_run_pad(n, job, H)
 	else:
 		_run_dark(n, job, H)

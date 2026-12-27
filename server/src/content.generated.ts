@@ -88182,7 +88182,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "childhood",
   "seasons": [],
-  "weight": 14,
+  "weight": 10,
   "where": null,
   "when": null,
   "hint": null,
@@ -88254,6 +88254,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "pbkid.1",
   "catches": []
  },
  {
@@ -88261,7 +88262,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "childhood",
   "seasons": [],
-  "weight": 14,
+  "weight": 10,
   "where": null,
   "when": null,
   "hint": null,
@@ -88329,6 +88330,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "pbkid.1",
   "catches": []
  },
  {
@@ -88336,7 +88338,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "teen",
   "seasons": [],
-  "weight": 14,
+  "weight": 10,
   "where": null,
   "when": null,
   "hint": null,
@@ -88405,6 +88407,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "pbteen.1",
   "catches": []
  },
  {
@@ -88412,7 +88415,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "teen",
   "seasons": [],
-  "weight": 12,
+  "weight": 10,
   "where": null,
   "when": null,
   "hint": null,
@@ -88479,6 +88482,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "pbteen.1",
   "catches": []
  },
  {
@@ -88486,7 +88490,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "young",
   "seasons": [],
-  "weight": 12,
+  "weight": 10,
   "where": null,
   "when": null,
   "hint": null,
@@ -88554,6 +88558,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "pbyoung.1",
   "catches": []
  }
 ];
@@ -88563,7 +88568,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "young",
   "seasons": [],
-  "weight": 14,
+  "weight": 10,
   "where": null,
   "when": null,
   "hint": null,
@@ -88632,6 +88637,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "pbyoung.1",
   "catches": []
  },
  {
@@ -88639,19 +88645,31 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 14,
+  "weight": 10,
   "where": null,
   "when": null,
   "hint": null,
   "requires": {
+   "work": {
+    "p": "paint",
+    "tag": [
+     "crayon",
+     "pencil",
+     "water",
+     "portrait",
+     "oil",
+     "illustration"
+    ],
+    "old": 10
+   },
    "minAge": 30,
-   "maxAge": 59,
+   "maxAge": 57,
    "flags": [
     "pu_paint_5"
    ]
   },
   "title": "别人家的墙",
-  "text": "去人家家里坐坐，墙上挂着你十几岁时候画的一张。主人说旧货摊上淘的，不知道谁画的。",
+  "text": "去人家家里坐坐，墙上挂着你的《{work}》。主人说旧货摊上淘的，不知道谁画的。",
   "options": [
    {
     "id": "quiet",
@@ -88705,6 +88723,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "pbmid.1",
   "catches": []
  },
  {
@@ -88712,7 +88731,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 14,
+  "weight": 10,
   "where": null,
   "when": null,
   "hint": null,
@@ -88778,6 +88797,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "pbmid.2",
   "catches": []
  },
  {
@@ -88785,7 +88805,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 14,
+  "weight": 10,
   "where": null,
   "when": null,
   "hint": null,
@@ -88852,6 +88872,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "pbmid.2",
   "catches": []
  },
  {
@@ -88859,12 +88880,12 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 16,
+  "weight": 10,
   "where": null,
   "when": null,
   "hint": null,
   "requires": {
-   "minAge": 30,
+   "minAge": 36,
    "maxAge": 59,
    "flags": [
     "pm_paint_wall"
@@ -88930,6 +88951,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "pbmid.3",
   "catches": []
  },
  {
@@ -88937,12 +88959,12 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 16,
+  "weight": 10,
   "where": null,
   "when": null,
   "hint": null,
   "requires": {
-   "minAge": 30,
+   "minAge": 42,
    "maxAge": 59,
    "flags": [
     "pm_paint_show",
@@ -89004,6 +89026,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "pbmid.4",
   "catches": []
  },
  {
@@ -89011,7 +89034,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 16,
+  "weight": 10,
   "where": null,
   "when": null,
   "hint": null,
@@ -89087,6 +89110,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "pbold.2",
   "catches": []
  },
  {
@@ -89094,7 +89118,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 14,
+  "weight": 10,
   "where": null,
   "when": null,
   "hint": null,
@@ -89160,6 +89184,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "pbold.3",
   "catches": []
  },
  {
@@ -89167,12 +89192,12 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 16,
+  "weight": 10,
   "where": null,
   "when": null,
   "hint": null,
   "requires": {
-   "minAge": 60,
+   "minAge": 65,
    "flags": [
     "pm_paint_pupil"
    ]
@@ -89233,6 +89258,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "pbold.3",
   "catches": []
  },
  {
@@ -89240,7 +89266,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 16,
+  "weight": 10,
   "where": null,
   "when": null,
   "hint": null,
@@ -89305,6 +89331,1291 @@ var CONTENT_EVENTS_4: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "pbold.2",
+  "catches": []
+ },
+ {
+  "id": "pb_c_back",
+  "kind": "solo",
+  "stage": "childhood",
+  "seasons": [],
+  "weight": 10,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "work": {
+    "p": "paint",
+    "tag": [
+     "crayon",
+     "pencil",
+     "water",
+     "portrait",
+     "oil",
+     "illustration"
+    ]
+   },
+   "minAge": 10,
+   "maxAge": 11,
+   "flags": [
+    "p_known"
+   ]
+  },
+  "title": "翻过来写",
+  "text": "《{work}》画完了。你把纸翻过来，在背面写了一行小字，谁也没告诉。",
+  "options": [
+   {
+    "id": "price",
+    "text": "写：值一百块",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.2,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_pb_price"
+     ]
+    },
+    "after": "写完看了看，又添了一个零。"
+   },
+   {
+    "id": "again",
+    "text": "写：长大再画一遍",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.2,
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_pb_again"
+     ]
+    },
+    "after": "「遍」字不会写，画了个圈。"
+   },
+   {
+    "id": "gift",
+    "text": "写：送给 TA",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_pb_gift"
+     ]
+    },
+    "after": "写完又拿橡皮擦，没擦干净。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "pbkid.2",
+  "catches": []
+ },
+ {
+  "id": "pb_c_upside",
+  "kind": "solo",
+  "stage": "childhood",
+  "seasons": [],
+  "weight": 10,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "work": {
+    "p": "paint",
+    "tag": [
+     "crayon",
+     "pencil",
+     "water",
+     "portrait",
+     "oil",
+     "illustration"
+    ]
+   },
+   "minAge": 8,
+   "maxAge": 11
+  },
+  "title": "贴倒了",
+  "text": "老师把《{work}》贴在教室后墙上，贴倒了。全班都说好看。",
+  "options": [
+   {
+    "id": "say",
+    "text": "举手说，倒了",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.2,
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "老师退后两步看了看，说，这么着也行。"
+   },
+   {
+    "id": "tilt",
+    "text": "不说，歪着头看",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "那一个礼拜，全班都歪着头看。"
+   },
+   {
+    "id": "fix",
+    "text": "放学自己去正过来",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.2,
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "凳子摞着凳子够着的。第二天，又让人倒过来了。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "pbkid.3",
+  "catches": []
+ },
+ {
+  "id": "pb_t_swap",
+  "kind": "solo",
+  "stage": "teen",
+  "seasons": [],
+  "weight": 10,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "work": {
+    "p": "paint",
+    "tag": [
+     "crayon",
+     "pencil",
+     "water",
+     "portrait",
+     "oil",
+     "illustration"
+    ]
+   },
+   "minAge": 14,
+   "maxAge": 17,
+   "flags": [
+    "p_known"
+   ],
+   "notFlags": [
+    "p_estranged"
+   ],
+   "alone": false
+  },
+  "title": "拿什么换",
+  "text": "TA 看中了你那张《{work}》，掏了半天兜，掏出半包话梅、一个螺丝帽，问你够不够。",
+  "options": [
+   {
+    "id": "plum",
+    "text": "收话梅，画给 TA",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5,
+      "hunger": 3
+     },
+     "other": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 3
+     },
+     "flags": [
+      "rx_pb_swap"
+     ]
+    },
+    "after": "话梅一人一半。核在嘴里含了一下午。"
+   },
+   {
+    "id": "both",
+    "text": "螺丝帽也要",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 7
+     },
+     "other": {
+      "mood": 4
+     },
+     "bond": {
+      "close": 2
+     },
+     "flags": [
+      "rx_pb_swap"
+     ]
+    },
+    "after": "那个螺丝帽，后来一直在你铅笔盒里。"
+   },
+   {
+    "id": "better",
+    "text": "不换，说画张更好的",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "TA 说，更好的不要，就要这张。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "pbteen.2",
+  "catches": []
+ },
+ {
+  "id": "pb_y_crack",
+  "kind": "solo",
+  "stage": "young",
+  "seasons": [],
+  "weight": 10,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "work": {
+    "p": "paint",
+    "tag": [
+     "crayon",
+     "pencil",
+     "water",
+     "portrait",
+     "oil",
+     "illustration"
+    ],
+    "old": 1
+   },
+   "minAge": 22,
+   "maxAge": 29,
+   "flags": [
+    "p_known"
+   ],
+   "notFlags": [
+    "p_estranged"
+   ],
+   "alone": false
+  },
+  "title": "墙上那道缝",
+  "text": "去 TA 屋里，你的《{work}》挂在床头。TA 说墙上有道缝，挡一挡。",
+  "options": [
+   {
+    "id": "lift",
+    "text": "掀开看看",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 7
+     },
+     "other": {
+      "mood": 3
+     },
+     "bond": {
+      "close": 3
+     },
+     "flags": []
+    },
+    "after": "墙好好的，一道缝也没有。TA 倒水去了。"
+   },
+   {
+    "id": "bigger",
+    "text": "说，给你画张大的",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.2,
+      "mood": 5
+     },
+     "other": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 2
+     },
+     "flags": []
+    },
+    "after": "TA 说，不用，那道缝就这么大。"
+   },
+   {
+    "id": "sit",
+    "text": "没说话，多坐了会儿",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 2,
+      "sync": 1
+     },
+     "flags": []
+    },
+    "after": "坐到外头全黑了，谁也没想起来开灯。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "pbyoung.2",
+  "catches": []
+ },
+ {
+  "id": "pb_y_wind",
+  "kind": "solo",
+  "stage": "young",
+  "seasons": [],
+  "weight": 10,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "work": {
+    "p": "paint",
+    "tag": [
+     "crayon",
+     "pencil",
+     "water",
+     "portrait",
+     "oil",
+     "illustration"
+    ]
+   },
+   "minAge": 25,
+   "maxAge": 29
+  },
+  "title": "追了两条街",
+  "text": "车一颠，《{work}》飞了出去。后头骑车的人捡着了，蹬了两条街追上你。",
+  "options": [
+   {
+    "id": "give",
+    "text": "说，那就归您",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.2,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "人家夹在车后座上，骑两步，拿手按一下。"
+   },
+   {
+    "id": "noodle",
+    "text": "接过来，请人吃碗面",
+    "tags": [
+     "responsible"
+    ],
+    "cost": 2,
+    "effects": {
+     "self": {
+      "mood": 6,
+      "hunger": 10
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "人家说，追到第二条街，才顾上看画的是什么。"
+   },
+   {
+    "id": "ask",
+    "text": "问，画得怎么样",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.1,
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "人家喘着说，您先告诉我，哪头朝上。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "pbyoung.3",
+  "catches": []
+ },
+ {
+  "id": "pb_m_kidcopy",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 10,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "work": {
+    "p": "paint",
+    "tag": [
+     "crayon",
+     "pencil",
+     "water",
+     "portrait",
+     "oil",
+     "illustration"
+    ],
+    "old": 10
+   },
+   "minAge": 30,
+   "maxAge": 57,
+   "kidAge": [
+    6,
+    13
+   ]
+  },
+  "title": "描了一张",
+  "text": "孩子把你的《{work}》描了一张，当作业交了，得了优。你那会儿得的是良。",
+  "options": [
+   {
+    "id": "praise",
+    "text": "说，描得好",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "孩子说，我还给你改了两笔。"
+   },
+   {
+    "id": "teacher",
+    "text": "去找老师说理",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.1,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "老师看了半天原来那张，说，良，没给错。"
+   },
+   {
+    "id": "pair",
+    "text": "两张挂在一块儿",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "来家里的人都夸右边那张。右边是孩子的。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "pbmid.4",
+  "catches": []
+ },
+ {
+  "id": "pb_m_price",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 10,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "work": {
+    "p": "paint",
+    "seen": "pb_c_back"
+   },
+   "minAge": 45,
+   "maxAge": 59,
+   "flags": [
+    "rx_pb_price"
+   ]
+  },
+  "title": "标好的价",
+  "text": "裱画的师傅把《{work}》翻过来，抬头看你：这张您早标好价了，一千块。",
+  "options": [
+   {
+    "id": "low",
+    "text": "说，那会儿小，要少了",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.1,
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "师傅说，我看也是。工钱一分没少收。"
+   },
+   {
+    "id": "both",
+    "text": "请师傅把背面也露着",
+    "tags": [
+     "adventure"
+    ],
+    "cost": 2,
+    "effects": {
+     "self": {
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_pb_both"
+     ]
+    },
+    "after": "裱成了两面的。来的人，都先看背面。"
+   },
+   {
+    "id": "offer",
+    "text": "问师傅，您给多少",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "师傅摸出十块钱压在画底下，自己先笑了。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "pbmid.5",
+  "catches": []
+ },
+ {
+  "id": "pb_m_again",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 10,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "work": {
+    "p": "paint",
+    "seen": "pb_c_back"
+   },
+   "minAge": 45,
+   "maxAge": 59,
+   "flags": [
+    "rx_pb_again"
+   ]
+  },
+  "title": "不会写的字",
+  "text": "裱画的师傅揭下《{work}》，背面有字：长大再画一。后头画了个圈。",
+  "options": [
+   {
+    "id": "paint",
+    "text": "回家就画",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.2,
+      "mood": 6,
+      "energy": -5
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_pb_redo"
+     ]
+    },
+    "after": "画了三张，张张比那张像。你留的还是那张。"
+   },
+   {
+    "id": "fill",
+    "text": "把那个字补上",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.1,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "补完看着别扭，又拿橡皮擦了。圈还在。"
+   },
+   {
+    "id": "leave",
+    "text": "让师傅照原样裱进去",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "师傅说，裱进去可就看不见了。你说，我知道在那儿。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "pbmid.5",
+  "catches": []
+ },
+ {
+  "id": "pb_m_gift",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 10,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "work": {
+    "p": "paint",
+    "seen": "pb_c_back"
+   },
+   "minAge": 45,
+   "maxAge": 59,
+   "flags": [
+    "rx_pb_gift"
+   ],
+   "notFlags": [
+    "p_estranged"
+   ],
+   "alone": false
+  },
+  "title": "没擦干净",
+  "text": "裱画的师傅揭下《{work}》，背面有 TA 的名字，擦过。TA 就在边上站着。",
+  "options": [
+   {
+    "id": "give",
+    "text": "说，那就给你",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 7
+     },
+     "other": {
+      "mood": 8
+     },
+     "bond": {
+      "close": 4
+     },
+     "flags": []
+    },
+    "after": "TA 接过去说，这趟送得，可够慢的。"
+   },
+   {
+    "id": "forget",
+    "text": "说，记不清了",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 2
+     },
+     "flags": []
+    },
+    "after": "TA 说，字我可认得。"
+   },
+   {
+    "id": "light",
+    "text": "把灯挪近点",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 3,
+      "sync": 1
+     },
+     "flags": []
+    },
+    "after": "挪近了一看，名字还写错了一笔。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "pbmid.5",
+  "catches": []
+ },
+ {
+  "id": "pb_o_swap",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 10,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "work": {
+    "p": "paint",
+    "seen": "pb_t_swap"
+   },
+   "minAge": 70,
+   "flags": [
+    "rx_pb_swap"
+   ],
+   "notFlags": [
+    "p_estranged"
+   ],
+   "alone": false
+  },
+  "title": "补差价",
+  "text": "TA 递来半包话梅：《{work}》，当年给少了。",
+  "options": [
+   {
+    "id": "eat",
+    "text": "当场拆开",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 8,
+      "hunger": 3
+     },
+     "other": {
+      "mood": 7
+     },
+     "bond": {
+      "close": 3
+     },
+     "flags": [
+      "rx_pb_paid"
+     ]
+    },
+    "after": "一人一颗，酸得都闭上了眼。"
+   },
+   {
+    "id": "more",
+    "text": "说，再添一包",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 7
+     },
+     "other": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 2,
+      "sync": 1
+     },
+     "flags": [
+      "rx_pb_paid"
+     ]
+    },
+    "after": "TA 说，就知道你要涨价。兜里又摸出一包。"
+   },
+   {
+    "id": "where",
+    "text": "问，画还在不在",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 7
+     },
+     "other": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 3
+     },
+     "flags": []
+    },
+    "after": "挂在床头呢，四个角都磨圆了。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "pbold.1",
+  "catches": []
+ },
+ {
+  "id": "pb_o_place",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 10,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "work": {
+    "p": "paint",
+    "tag": [
+     "pencil",
+     "water"
+    ],
+    "old": 30
+   },
+   "minAge": 62,
+   "local": true
+  },
+  "title": "比着看",
+  "text": "你拿着《{work}》，站回画它的那个地方。",
+  "options": [
+   {
+    "id": "redraw",
+    "text": "比着再画一张",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.1,
+      "mood": 6,
+      "energy": -4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "画完才觉出来，坐的还是那块石头。"
+   },
+   {
+    "id": "ask",
+    "text": "问过路的，像不像",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "过路的说，像，就是旧了点。"
+   },
+   {
+    "id": "stay",
+    "text": "站到天黑",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.1,
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "天黑了，眼前和纸上，一样看不清了。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "pbold.4",
+  "catches": []
+ },
+ {
+  "id": "pb_o_roll",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 10,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "work": {
+    "p": "paint",
+    "tag": [
+     "crayon",
+     "pencil",
+     "water",
+     "portrait",
+     "oil",
+     "illustration"
+    ],
+    "old": 5
+   },
+   "minAge": 60,
+   "flags": [
+    "p_known"
+   ],
+   "notFlags": [
+    "p_estranged"
+   ],
+   "alone": true
+  },
+  "title": "一卷画",
+  "text": "TA 留下一卷你的画，《{work}》在最外头。",
+  "options": [
+   {
+    "id": "spread",
+    "text": "一张一张摊开",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "摊了一地，走路得踮着脚。"
+   },
+   {
+    "id": "tie",
+    "text": "照原样捆好",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "捆画的是根旧鞋带。你认得。"
+   },
+   {
+    "id": "hang",
+    "text": "把这张挂上",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.1,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "墙上有个现成的钉子，高矮正好。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "pbold.5",
+  "catches": []
+ },
+ {
+  "id": "pb_t_ta",
+  "kind": "solo",
+  "stage": "teen",
+  "seasons": [],
+  "weight": 10,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "work": {
+    "p": "paint",
+    "tag": [
+     "crayon",
+     "pencil",
+     "water",
+     "portrait",
+     "oil",
+     "illustration"
+    ],
+    "by": "ta"
+   },
+   "minAge": 12,
+   "maxAge": 17,
+   "flags": [
+    "p_known"
+   ],
+   "notFlags": [
+    "p_estranged"
+   ],
+   "alone": false
+  },
+  "title": "替 TA 看摊",
+  "text": "TA 的《{work}》晾在外头，让你看着，别让风刮了。风真来了。",
+  "options": [
+   {
+    "id": "hands",
+    "text": "两只手按住",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.2,
+      "mood": 3
+     },
+     "other": {
+      "mood": 4
+     },
+     "bond": {
+      "close": 2
+     },
+     "flags": []
+    },
+    "after": "按得太实，画上多了两个手印。TA 说，留着。"
+   },
+   {
+    "id": "back",
+    "text": "拿后背挡着风",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.1,
+      "mood": 4
+     },
+     "other": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 2,
+      "sync": 1
+     },
+     "flags": []
+    },
+    "after": "风过去了。你后背上，蹭了一片没干的颜色。"
+   },
+   {
+    "id": "shout",
+    "text": "喊 TA 快来",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.2,
+      "mood": 4
+     },
+     "other": {},
+     "bond": {
+      "close": 1
+     },
+     "flags": []
+    },
+    "after": "TA 跑出来，三个人追的，还有一条狗。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "pbta.1",
+  "catches": []
+ },
+ {
+  "id": "pb_m_ta",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 10,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "work": {
+    "p": "paint",
+    "tag": [
+     "crayon",
+     "pencil",
+     "water",
+     "portrait",
+     "oil",
+     "illustration"
+    ],
+    "by": "ta",
+    "old": 1
+   },
+   "minAge": 30,
+   "maxAge": 57,
+   "flags": [
+    "p_known"
+   ],
+   "notFlags": [
+    "p_estranged"
+   ],
+   "alone": false
+  },
+  "title": "怎么没画你",
+  "text": "有人看着 TA 的《{work}》问，怎么没画你。TA 说，画了，手往画外头一指。",
+  "options": [
+   {
+    "id": "stand",
+    "text": "走过去，站那儿",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.1,
+      "mood": 7
+     },
+     "other": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 3
+     },
+     "flags": []
+    },
+    "after": "那人看看画，又看看你，往后让了一步。"
+   },
+   {
+    "id": "where",
+    "text": "问，哪边",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {
+      "mood": 4
+     },
+     "bond": {
+      "close": 2
+     },
+     "flags": []
+    },
+    "after": "TA 说，拿笔的这边。"
+   },
+   {
+    "id": "water",
+    "text": "给 TA 递杯水",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 2,
+      "sync": 1
+     },
+     "flags": []
+    },
+    "after": "TA 接过去，杯子上留下个蓝手印。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "pbta.2",
   "catches": []
  },
  {
@@ -89536,7 +90847,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "childhood",
   "seasons": [],
-  "weight": 14,
+  "weight": 10,
   "where": null,
   "when": null,
   "hint": null,
@@ -89605,6 +90916,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "rbkid.1",
   "catches": []
  },
  {
@@ -89614,12 +90926,12 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "seasons": [
    "summer"
   ],
-  "weight": 14,
+  "weight": 10,
   "where": null,
   "when": null,
   "hint": null,
   "requires": {
-   "minAge": 6,
+   "minAge": 9,
    "maxAge": 11,
    "flags": [
     "pm_read_sky"
@@ -89690,6 +91002,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "rbkid.3",
   "catches": []
  },
  {
@@ -89697,7 +91010,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "teen",
   "seasons": [],
-  "weight": 12,
+  "weight": 10,
   "where": null,
   "when": null,
   "hint": null,
@@ -89773,6 +91086,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "rbteen.1",
   "catches": []
  },
  {
@@ -89780,12 +91094,12 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "young",
   "seasons": [],
-  "weight": 12,
+  "weight": 10,
   "where": null,
   "when": null,
   "hint": null,
   "requires": {
-   "minAge": 18,
+   "minAge": 21,
    "maxAge": 29,
    "flags": [
     "pm_read_home"
@@ -89848,6 +91162,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "rbyoung.2",
   "catches": []
  },
  {
@@ -89855,12 +91170,12 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "young",
   "seasons": [],
-  "weight": 14,
+  "weight": 10,
   "where": null,
   "when": null,
   "hint": null,
   "requires": {
-   "minAge": 18,
+   "minAge": 21,
    "maxAge": 29,
    "flags": [
     "pm_read_sand"
@@ -89936,6 +91251,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "rbyoung.2",
   "catches": []
  },
  {
@@ -89943,12 +91259,12 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 12,
+  "weight": 10,
   "where": null,
   "when": null,
   "hint": null,
   "requires": {
-   "minAge": 40,
+   "minAge": 45,
    "maxAge": 59,
    "flags": [
     "pm_read_night"
@@ -90010,6 +91326,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "rbmid.5",
   "catches": []
  },
  {
@@ -90022,7 +91339,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "when": null,
   "hint": null,
   "requires": {
-   "minAge": 31,
+   "minAge": 36,
    "maxAge": 57,
    "flags": [
     "pm_read_wood"
@@ -90096,6 +91413,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "rbmid.3",
   "catches": []
  },
  {
@@ -90103,7 +91421,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 14,
+  "weight": 10,
   "where": null,
   "when": null,
   "hint": null,
@@ -90181,6 +91499,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "rbold.2",
   "catches": []
  },
  {
@@ -90188,7 +91507,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 12,
+  "weight": 10,
   "where": null,
   "when": null,
   "hint": null,
@@ -90253,6 +91572,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "rbold.2",
   "catches": []
  },
  {
@@ -90260,7 +91580,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "childhood",
   "seasons": [],
-  "weight": 12,
+  "weight": 10,
   "where": null,
   "when": null,
   "hint": null,
@@ -90336,6 +91656,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "rbkid.1",
   "catches": []
  },
  {
@@ -90343,7 +91664,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "teen",
   "seasons": [],
-  "weight": 12,
+  "weight": 10,
   "where": null,
   "when": null,
   "hint": null,
@@ -90412,6 +91733,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "rbteen.1",
   "catches": []
  },
  {
@@ -90419,7 +91741,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "young",
   "seasons": [],
-  "weight": 16,
+  "weight": 10,
   "where": null,
   "when": null,
   "hint": null,
@@ -90496,6 +91818,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "rbyoung.1",
   "catches": []
  },
  {
@@ -90503,12 +91826,12 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "young",
   "seasons": [],
-  "weight": 14,
+  "weight": 10,
   "where": null,
   "when": null,
   "hint": null,
   "requires": {
-   "minAge": 18,
+   "minAge": 21,
    "maxAge": 29,
    "flags": [
     "pm_read_print"
@@ -90571,6 +91894,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "rbyoung.2",
   "catches": []
  },
  {
@@ -90578,12 +91902,12 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 14,
+  "weight": 10,
   "where": null,
   "when": null,
   "hint": null,
   "requires": {
-   "minAge": 30,
+   "minAge": 36,
    "maxAge": 59,
    "flags": [
     "pm_read_clock"
@@ -90655,6 +91979,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "rbmid.3",
   "catches": []
  },
  {
@@ -90662,7 +91987,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 16,
+  "weight": 10,
   "where": null,
   "when": null,
   "hint": null,
@@ -90729,6 +92054,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "rbmid.2",
   "catches": []
  },
  {
@@ -90736,7 +92062,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 16,
+  "weight": 10,
   "where": null,
   "when": null,
   "hint": null,
@@ -90803,6 +92129,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "rbmid.1",
   "catches": []
  },
  {
@@ -90810,12 +92137,12 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 16,
+  "weight": 10,
   "where": null,
   "when": null,
   "hint": null,
   "requires": {
-   "minAge": 30,
+   "minAge": 42,
    "maxAge": 59,
    "flags": [
     "pm_read_tiger"
@@ -90882,6 +92209,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "rbmid.4",
   "catches": []
  },
  {
@@ -90889,12 +92217,12 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 16,
+  "weight": 10,
   "where": null,
   "when": null,
   "hint": null,
   "requires": {
-   "minAge": 60,
+   "minAge": 65,
    "flags": [
     "pm_read_corner"
    ]
@@ -90949,13 +92277,16 @@ var CONTENT_EVENTS_4: Content["events"] = [
      },
      "other": {},
      "bond": {},
-     "flags": []
+     "flags": [
+      "rx_rb_gave"
+     ]
     },
     "after": "念的还是灯塔那只猫。末一句，是一屋子人一块儿念的。"
    }
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "rbold.4",
   "catches": []
  },
  {
@@ -90963,12 +92294,12 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 16,
+  "weight": 10,
   "where": null,
   "when": null,
   "hint": null,
   "requires": {
-   "minAge": 60,
+   "minAge": 62,
    "flags": [
     "pm_read_tongsui"
    ],
@@ -91041,6 +92372,1503 @@ var CONTENT_EVENTS_4: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "rbold.3",
+  "catches": []
+ },
+ {
+  "id": "rb_c_note",
+  "kind": "solo",
+  "stage": "childhood",
+  "seasons": [],
+  "weight": 10,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "work": {
+    "p": "read",
+    "tag": "book"
+   },
+   "minAge": 10,
+   "maxAge": 11
+  },
+  "title": "夹一张纸",
+  "text": "《{work}》看完了。你撕了半张作业纸，写一句夹进末一页，给长大了来翻的那个人。",
+  "options": [
+   {
+    "id": "age",
+    "text": "写：你几岁了",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.2,
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_rb_age"
+     ]
+    },
+    "after": "铅笔断了一回，「岁」字写成了两截。"
+   },
+   {
+    "id": "dark",
+    "text": "写：你还怕黑吗",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_rb_dark"
+     ]
+    },
+    "after": "写完拿手捂了捂，怕让人看见。"
+   },
+   {
+    "id": "face",
+    "text": "没写字，画了个笑的",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.2,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_rb_face"
+     ]
+    },
+    "after": "嘴画大了，快到耳朵根。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "rbkid.2",
+  "catches": []
+ },
+ {
+  "id": "rb_t_card",
+  "kind": "solo",
+  "stage": "teen",
+  "seasons": [],
+  "weight": 10,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "work": {
+    "p": "read",
+    "tag": "book",
+    "old": 1
+   },
+   "minAge": 14,
+   "maxAge": 17,
+   "flags": [
+    "p_known"
+   ],
+   "notFlags": [
+    "p_estranged"
+   ],
+   "alone": false
+  },
+  "title": "卡上的名字",
+  "text": "你又去借《{work}》。借书卡上，你的名字写了两回，底下新添了一个，是 TA 的。",
+  "options": [
+   {
+    "id": "tick",
+    "text": "在 TA 名字边上打个勾",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.2,
+      "mood": 4
+     },
+     "other": {},
+     "bond": {
+      "close": 1,
+      "sync": 1
+     },
+     "flags": []
+    },
+    "after": "过了几天再去，勾的旁边又多了一个勾。"
+   },
+   {
+    "id": "slip",
+    "text": "借走，夹张条子进去",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {
+      "mood": 4
+     },
+     "bond": {
+      "close": 3
+     },
+     "flags": []
+    },
+    "after": "条子还回来了，底下写着：比你快。"
+   },
+   {
+    "id": "ask",
+    "text": "问管理员，TA 看了几天",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "管理员说，两天。又说，你那回用了十天。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "rbteen.2",
+  "catches": []
+ },
+ {
+  "id": "rb_y_train",
+  "kind": "solo",
+  "stage": "young",
+  "seasons": [],
+  "weight": 10,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "work": {
+    "p": "read",
+    "tag": "poem"
+   },
+   "minAge": 18,
+   "maxAge": 29
+  },
+  "title": "佚名",
+  "text": "火车上，邻座的本子里抄着一首《{work}》，底下写的是，佚名。",
+  "options": [
+   {
+    "id": "strike",
+    "text": "借支笔，把佚名划了",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "人家看看你，又看看本子，把靠窗的座让给你了。"
+   },
+   {
+    "id": "where",
+    "text": "问人家从哪儿抄的",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.2,
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "说是宿舍墙上抄的。那宿舍，离这儿两千里地。"
+   },
+   {
+    "id": "orange",
+    "text": "没说，请人吃橘子",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6,
+      "hunger": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "下车的时候人家说，你剥橘子，像个会写诗的。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "rbyoung.1",
+  "catches": []
+ },
+ {
+  "id": "rb_y_stall",
+  "kind": "solo",
+  "stage": "young",
+  "seasons": [],
+  "weight": 10,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "work": {
+    "p": "read",
+    "tag": "book",
+    "old": 6
+   },
+   "minAge": 25,
+   "maxAge": 29
+  },
+  "title": "旧书摊",
+  "text": "旧书摊上有本《{work}》，扉页写着你的名字，字还歪着。不知转了几道手。摊主说，三块。",
+  "options": [
+   {
+    "id": "buy",
+    "text": "掏钱，买回来",
+    "tags": [
+     "responsible"
+    ],
+    "cost": 3,
+    "effects": {
+     "self": {
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "回家才看见，你的名字底下，还写着五个人的名字。"
+   },
+   {
+    "id": "add",
+    "text": "借支笔，在底下添一句",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.2,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "你写的是：还我。写完，又放回摊上了。"
+   },
+   {
+    "id": "squat",
+    "text": "蹲着看完一章",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.3,
+      "mood": 4,
+      "energy": -3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "站起来腿都麻了。摊主说，下回给你备个板凳。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "rbyoung.3",
+  "catches": []
+ },
+ {
+  "id": "rb_m_fake",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 10,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "work": {
+    "p": "read",
+    "tag": "mybook",
+    "old": 2
+   },
+   "minAge": 30,
+   "maxAge": 57
+  },
+  "title": "错了一个字",
+  "text": "地摊上有你的《{work}》，纸薄得透亮。封面上，你的名字错了一个字。",
+  "options": [
+   {
+    "id": "buy",
+    "text": "买一本",
+    "tags": [
+     "adventure"
+    ],
+    "cost": 2,
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "里头还少印了一章。少的那章，你自己最不满意。"
+   },
+   {
+    "id": "ask",
+    "text": "问摊主，好卖吗",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.1,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "摊主说，好卖，写的就是我们那片的事。"
+   },
+   {
+    "id": "fix",
+    "text": "掏笔，一本本改过来",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.1,
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "改到第三本，摊主问，您认识这人？"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "rbmid.1",
+  "catches": []
+ },
+ {
+  "id": "rb_m_torch",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 10,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "work": {
+    "p": "read",
+    "tag": "book",
+    "old": 12
+   },
+   "minAge": 30,
+   "maxAge": 57,
+   "kidAge": [
+    6,
+    13
+   ]
+  },
+  "title": "被窝里的光",
+  "text": "孩子屋里灯关了，被窝还亮着。你听见翻页的声音，是你那本《{work}》。",
+  "options": [
+   {
+    "id": "cough",
+    "text": "咳嗽一声，走开",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "光灭了。你走出去几步，又亮了。"
+   },
+   {
+    "id": "where",
+    "text": "问，看到哪儿了",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.1,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "被窝里说，别告诉我后来。"
+   },
+   {
+    "id": "battery",
+    "text": "递进去两节新电池",
+    "tags": [
+     "adventure"
+    ],
+    "cost": 1,
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "第二天早上，书在枕头底下，电池一点没剩。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "rbmid.2",
+  "catches": []
+ },
+ {
+  "id": "rb_m_homework",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 10,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "work": {
+    "p": "read",
+    "tag": "poem",
+    "old": 6
+   },
+   "minAge": 30,
+   "maxAge": 57,
+   "kidAge": [
+    8,
+    16
+   ]
+  },
+  "title": "作者想说什么",
+  "text": "孩子的卷子上印着一首《{work}》，问，作者想说什么。底下空着四行。",
+  "options": [
+   {
+    "id": "boil",
+    "text": "说，等水开，就写了",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "老师画了个叉，批的是：没读懂。"
+   },
+   {
+    "id": "fill",
+    "text": "帮着编满四行",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.2,
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "得了两分。满分四分。"
+   },
+   {
+    "id": "dunno",
+    "text": "说，我也不知道",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.1,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "孩子写：作者也不知道。老师给了满分。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "rbmid.2",
+  "catches": []
+ },
+ {
+  "id": "rb_m_quote",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 10,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "work": {
+    "p": "read",
+    "tag": "poem",
+    "old": 4
+   },
+   "minAge": 36,
+   "maxAge": 57,
+   "flags": [
+    "p_known"
+   ],
+   "notFlags": [
+    "p_estranged"
+   ],
+   "alone": false
+  },
+  "title": "拿你的话",
+  "text": "为倒垃圾拌了几句嘴。TA 站在门口，念了一句你写的《{work}》。你没词了。",
+  "options": [
+   {
+    "id": "next",
+    "text": "接着念下一句",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 2,
+      "sync": 1
+     },
+     "flags": []
+    },
+    "after": "两个人在楼道里把一首诗念完了。垃圾还在门口。"
+   },
+   {
+    "id": "bin",
+    "text": "拎起垃圾下楼",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mood": 2
+     },
+     "other": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 2
+     },
+     "flags": []
+    },
+    "after": "走到楼下才想起来，那句后头还有半句。"
+   },
+   {
+    "id": "joke",
+    "text": "说，那是写着玩的",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 3
+     },
+     "other": {
+      "mood": 1
+     },
+     "bond": {
+      "sync": 1
+     },
+     "flags": []
+    },
+    "after": "TA 说，你写着玩，我可记着呢。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "rbmid.3",
+  "catches": []
+ },
+ {
+  "id": "rb_m_seventh",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 10,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 42,
+   "maxAge": 57,
+   "flags": [
+    "pm_read_stairs"
+   ]
+  },
+  "title": "数台阶的",
+  "text": "有个背包的年轻人在楼道里数台阶，数到第七级，蹲下去摸了摸，问，这儿缺过一块？",
+  "options": [
+   {
+    "id": "mended",
+    "text": "说，早补上了",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "年轻人说，那我来晚了。走的时候，还是迈过了那一级。"
+   },
+   {
+    "id": "count",
+    "text": "陪着从头再数一遍",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.1,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "数到头，七十二级。年轻人记在了本子上。"
+   },
+   {
+    "id": "how",
+    "text": "问，你怎么知道的",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.1,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "年轻人从包里掏出一张旧报，折痕都磨白了，是你那首。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "rbmid.4",
+  "catches": []
+ },
+ {
+  "id": "rb_m_extra",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 10,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 48,
+   "maxAge": 57,
+   "flags": [
+    "pm_read_corner"
+   ]
+  },
+  "title": "多出来的书",
+  "text": "读书角收摊一数，借走三本，还回来五本。多的那本里头，夹着一封写给你的信。",
+  "options": [
+   {
+    "id": "open",
+    "text": "当场拆开",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "信上说，小时候偷拿过一本，今天连利息还上。"
+   },
+   {
+    "id": "later",
+    "text": "等人都散了再看",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.1,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "信里就一句：页边上那道杠，是我划的。"
+   },
+   {
+    "id": "kids",
+    "text": "让孩子们念",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.2,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "念到落款，念信的孩子停住了，说，这是我爸。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "rbmid.6",
+  "catches": []
+ },
+ {
+  "id": "rb_o_age",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 10,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "work": {
+    "p": "read",
+    "seen": "rb_c_note"
+   },
+   "minAge": 60,
+   "flags": [
+    "rx_rb_age"
+   ]
+  },
+  "title": "你几岁了",
+  "text": "《{work}》里掉出半张纸，铅笔字：你几岁了？",
+  "options": [
+   {
+    "id": "write",
+    "text": "在底下写上岁数",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_rb_answer"
+     ]
+    },
+    "after": "写完看了看，两行字，一行比一行歪。"
+   },
+   {
+    "id": "back",
+    "text": "翻过来，看看背面",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.1,
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "背面写的是：作业写完了没有。"
+   },
+   {
+    "id": "keep",
+    "text": "夹回去，让它接着等",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "你把那本书往外抽了一指，下回好找。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "rbold.1",
+  "catches": []
+ },
+ {
+  "id": "rb_o_dark",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 10,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "work": {
+    "p": "read",
+    "seen": "rb_c_note"
+   },
+   "minAge": 60,
+   "flags": [
+    "rx_rb_dark"
+   ]
+  },
+  "title": "还怕黑吗",
+  "text": "翻开《{work}》，掉出半张纸：你还怕黑吗？",
+  "options": [
+   {
+    "id": "no",
+    "text": "写，不怕了",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "写完关了灯。过了一会儿，又开了。"
+   },
+   {
+    "id": "bit",
+    "text": "写，有一点",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_rb_answer"
+     ]
+    },
+    "after": "这三个字，写得比哪回都快。"
+   },
+   {
+    "id": "lamp",
+    "text": "把门口的灯开开",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.1,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "灯一亮，看清了背面，是一道没算完的除法。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "rbold.1",
+  "catches": []
+ },
+ {
+  "id": "rb_o_face",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 10,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "work": {
+    "p": "read",
+    "seen": "rb_c_note"
+   },
+   "minAge": 60,
+   "flags": [
+    "rx_rb_face"
+   ]
+  },
+  "title": "半张纸",
+  "text": "《{work}》里掉出半张纸，画着个笑脸，嘴咧到耳朵根。",
+  "options": [
+   {
+    "id": "mirror",
+    "text": "拿到镜子跟前比比",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 8
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "耳朵根没到，牙少了两颗。"
+   },
+   {
+    "id": "draw",
+    "text": "在边上再画一个",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.1,
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_rb_answer"
+     ]
+    },
+    "after": "新画的这个，皱纹比嘴长。"
+   },
+   {
+    "id": "stick",
+    "text": "贴到冰箱门上",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "来的人都问，谁家孩子画的。你说，我。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "rbold.1",
+  "catches": []
+ },
+ {
+  "id": "rb_o_voice",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 10,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "work": {
+    "p": "read",
+    "tag": "book",
+    "old": 30
+   },
+   "minAge": 70,
+   "flags": [
+    "p_known"
+   ],
+   "notFlags": [
+    "p_estranged"
+   ],
+   "alone": false
+  },
+  "title": "字都糊了",
+  "text": "字糊成一片。TA 拿过去，念起了《{work}》。",
+  "options": [
+   {
+    "id": "listen",
+    "text": "闭上眼听",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 7
+     },
+     "other": {
+      "mood": 4
+     },
+     "bond": {
+      "close": 3
+     },
+     "flags": []
+    },
+    "after": "TA 念错了两处。你没说。"
+   },
+   {
+    "id": "recite",
+    "text": "抢在前头往下背",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.1,
+      "mood": 7
+     },
+     "other": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 2,
+      "sync": 1
+     },
+     "flags": []
+    },
+    "after": "背到一半都停了。那一句，谁也没想起来。"
+   },
+   {
+    "id": "slow",
+    "text": "说，念慢点",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 2
+     },
+     "flags": []
+    },
+    "after": "TA 说，我认字就这么快。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "rbold.3",
+  "catches": []
+ },
+ {
+  "id": "rb_o_lib",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 10,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "work": {
+    "p": "read",
+    "tag": "book",
+    "old": 30
+   },
+   "minAge": 65
+  },
+  "title": "不要了的书",
+  "text": "图书馆门口一箱不要的书，头一本是《{work}》。",
+  "options": [
+   {
+    "id": "home",
+    "text": "抱回家",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.1,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "借书卡还粘在后头，头一个名字就是你。"
+   },
+   {
+    "id": "child",
+    "text": "给它找个新主",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.1,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_rb_gave"
+     ]
+    },
+    "after": "有个孩子接过去，先闻了闻，说，香的。"
+   },
+   {
+    "id": "sit",
+    "text": "坐在台阶上再看一遍",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.1,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "看到关门。管理员把那箱书，又搬回去了。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "rbold.4",
+  "catches": []
+ },
+ {
+  "id": "rb_o_pillow",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 10,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "work": {
+    "p": "read",
+    "tag": "poem",
+    "old": 5
+   },
+   "minAge": 60,
+   "flags": [
+    "p_known"
+   ],
+   "notFlags": [
+    "p_estranged"
+   ],
+   "alone": true
+  },
+  "title": "折过的角",
+  "text": "TA 留下的东西里有你的《{work}》，折过角。",
+  "options": [
+   {
+    "id": "read",
+    "text": "从折的那行往下念",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "念到头，翻回去，又从头念了一遍。"
+   },
+   {
+    "id": "back",
+    "text": "照原样放好",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "放回去，挨着 TA 的眼镜。"
+   },
+   {
+    "id": "open",
+    "text": "把折角翻开看看",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.1,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "折角里头有一行小字：这首好。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "rbold.5",
+  "catches": []
+ },
+ {
+  "id": "rb_y_ta",
+  "kind": "solo",
+  "stage": "young",
+  "seasons": [],
+  "weight": 10,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "work": {
+    "p": "read",
+    "tag": "poem",
+    "by": "ta"
+   },
+   "minAge": 18,
+   "maxAge": 29,
+   "flags": [
+    "p_known"
+   ],
+   "notFlags": [
+    "p_estranged"
+   ],
+   "alone": false
+  },
+  "title": "写的谁",
+  "text": "TA 写的《{work}》让你看着了。里头有个人，走路的样子像你，又比你好看。",
+  "options": [
+   {
+    "id": "ask",
+    "text": "问，写的是不是我",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {
+      "mood": 3
+     },
+     "bond": {
+      "close": 2
+     },
+     "flags": []
+    },
+    "after": "TA 说，写的是传达室大爷。"
+   },
+   {
+    "id": "walk",
+    "text": "走两步给 TA 看",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.2,
+      "mood": 6
+     },
+     "other": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 2,
+      "sync": 1
+     },
+     "flags": []
+    },
+    "after": "TA 说，不对，再慢点。你又走了一遍。"
+   },
+   {
+    "id": "copy",
+    "text": "抄一份，自己留着",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.2,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {
+      "close": 1
+     },
+     "flags": []
+    },
+    "after": "抄完才看见，题目底下有个很小的字：给。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "rbta.1",
+  "catches": []
+ },
+ {
+  "id": "rb_m_ta",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 10,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "work": {
+    "p": "read",
+    "tag": "mybook",
+    "by": "ta"
+   },
+   "minAge": 30,
+   "maxAge": 57,
+   "flags": [
+    "p_known"
+   ],
+   "notFlags": [
+    "p_estranged"
+   ],
+   "alone": false
+  },
+  "title": "第几页",
+  "text": "有人拿着 TA 写的《{work}》问你，第几页写的是你。你一页一页都看过。",
+  "options": [
+   {
+    "id": "all",
+    "text": "说，哪页都不是",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {
+      "close": 1
+     },
+     "flags": []
+    },
+    "after": "那人不信，拿回去从头又找了一遍。"
+   },
+   {
+    "id": "page",
+    "text": "翻开那一页，递过去",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.1,
+      "mood": 6
+     },
+     "other": {
+      "mood": 4
+     },
+     "bond": {
+      "close": 2
+     },
+     "flags": []
+    },
+    "after": "那一页写的是一双淋湿了的鞋。"
+   },
+   {
+    "id": "ask",
+    "text": "喊 TA 过来答",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 2,
+      "sync": 1
+     },
+     "flags": []
+    },
+    "after": "TA 隔着屋子喊，没写，写了也不算。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "rbta.2",
   "catches": []
  },
  {
@@ -112466,7 +115294,9 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "dissonance": null,
   "arc": "yard.3",
   "catches": []
- },
+ }
+];
+var CONTENT_EVENTS_5: Content["events"] = [
  {
   "id": "wt_yard_receipt_wed",
   "kind": "solo",
@@ -115234,9 +118064,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "dissonance": null,
   "arc": "villa.2",
   "catches": []
- }
-];
-var CONTENT_EVENTS_5: Content["events"] = [
+ },
  {
   "id": "wt_vl_short",
   "kind": "solo",
@@ -138455,7 +141283,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "fe6d5534ca8d",
+ "version": "b5956801e09a",
  "drama": {
   "recall": {
    "letter": {
@@ -165556,6 +168384,61 @@ var CONTENT: Content = {
     }
    },
    {
+    "id": "l_rp_swap",
+    "title": "半包话梅",
+    "text": "{name} 画了一辈子，换得最值的一张，换了半包话梅，外加一个螺丝帽。过了几十年，那头又给补了半包。",
+    "requires": {
+     "flags": [
+      "rx_pb_paid",
+      "pu_paint_6"
+     ]
+    }
+   },
+   {
+    "id": "l_rp_price",
+    "title": "一千块",
+    "text": "{name} 有一张画，正反两面都裱着。背面标着价，一千块，十岁标的。问过价的人不少，{name} 一直没卖。",
+    "requires": {
+     "flags": [
+      "rx_pb_both",
+      "pu_paint_6"
+     ]
+    }
+   },
+   {
+    "id": "l_rp_redo",
+    "title": "再画一遍",
+    "text": "{name} 十岁说，长大再画一遍。后来画了好多遍，一遍比一遍好。墙上挂的，还是头一遍。",
+    "requires": {
+     "flags": [
+      "rx_pb_redo",
+      "pu_paint_6"
+     ]
+    }
+   },
+   {
+    "id": "l_rp_note",
+    "title": "回信",
+    "text": "十岁那年 {name} 写了半张纸夹在书里，问以后的自己。六十多岁，{name} 给回了。书还搁在原来那一层。",
+    "requires": {
+     "flags": [
+      "rx_rb_answer",
+      "pu_read_6"
+     ]
+    }
+   },
+   {
+    "id": "l_rp_gave",
+    "title": "送出去的书",
+    "text": "{name} 上了岁数，书一本一本往外送。架子空了一半，又有人一本一本往回搬。",
+    "requires": {
+     "flags": [
+      "rx_rb_gave",
+      "pu_read_6"
+     ]
+    }
+   },
+   {
     "id": "l_rp_corner",
     "title": "楼里的读书角",
     "text": "{name} 在楼门口摆了一架书，谁都能拿，不记账。丢过一些，后来架上反倒多出来好些 {name} 没买过的。",
@@ -165592,6 +168475,34 @@ var CONTENT: Content = {
     "requires": {
      "flags": [
       "pm_paint_show"
+     ]
+    }
+   },
+   {
+    "id": "l_rp_reader",
+    "title": "哪一本里的",
+    "text": "{name} 没写过书，也不大提看过什么。只是话说到一半，会停下来想一想，这是哪一本里的。",
+    "requires": {
+     "flags": [
+      "pu_read_7"
+     ],
+     "notFlags": [
+      "pm_read_floors",
+      "pm_read_corner"
+     ]
+    }
+   },
+   {
+    "id": "l_rp_sketch",
+    "title": "兜里的本子",
+    "text": "{name} 兜里总揣着个本子，角都磨圆了。画的是谁，不给人看，问起来就说，还没画完。",
+    "requires": {
+     "flags": [
+      "pu_paint_7"
+     ],
+     "notFlags": [
+      "pm_paint_show",
+      "pm_paint_pupil"
      ]
     }
    },
@@ -170513,6 +173424,13 @@ var CONTENT: Content = {
    "l_rp_author": "看了一辈子书，后来自己写。",
    "l_rp_pupil": "画到后来，有人跟着学。",
    "l_rp_show": "画了一辈子，挂出来一回。",
+   "l_rp_swap": "换出去的画，老了有人补差价。",
+   "l_rp_price": "小时候标的价，几十年没降过。",
+   "l_rp_redo": "说好长大再画一遍，真画了。",
+   "l_rp_note": "夹在书里问自己的话，后来回了。",
+   "l_rp_gave": "书送出去，又让人搬回来。",
+   "l_rp_reader": "看了一辈子书，一个字没写。",
+   "l_rp_sketch": "画了一辈子，谁也没给看。",
    "l_puppet_paid": "跑过堂会，老了回楼顶。",
    "l_puppet_teacher": "教过徒弟，老了回楼顶。",
    "l_field_math": "一道题，搁了二十年。",
@@ -196473,7 +199391,7 @@ var CONTENT: Content = {
         "lv": 5,
         "requires": {},
         "steps": [
-         "你说这回写一把伞。TA 已经在画伞把了。",
+         "你说这回写一样丢了的东西。TA 已经在画了。",
          "写到一半不会收尾，TA 画了一扇关上的门。",
          "订好了，一人看了一遍，又换过来看。"
         ],
@@ -196481,7 +199399,14 @@ var CONTENT: Content = {
          "paint"
         ],
         "again": true,
-        "tag": "picturebook"
+        "tag": "picturebook",
+        "titles": [
+         "伞会自己回家",
+         "丢了的那只鞋",
+         "月亮下楼了",
+         "谁按的铃",
+         "半块糖"
+        ]
        },
        {
         "id": "blankbook",
@@ -196807,7 +199732,14 @@ var CONTENT: Content = {
          "念了一遍，听着像是自己说的话。"
         ],
         "again": true,
-        "tag": "poem"
+        "tag": "poem",
+        "titles": [
+         "半斤盐",
+         "听见楼上",
+         "没关的窗",
+         "一点钟",
+         "回头"
+        ]
        },
        {
         "id": "window",
@@ -196821,7 +199753,12 @@ var CONTENT: Content = {
          "到站了，写到一半，水珠把字拉长了。"
         ],
         "again": true,
-        "tag": "poem"
+        "tag": "poem",
+        "titles": [
+         "车窗",
+         "第二行",
+         "到站了"
+        ]
        },
        {
         "id": "kitchen",
@@ -196835,7 +199772,12 @@ var CONTENT: Content = {
          "末一句是壶先说的。"
         ],
         "again": true,
-        "tag": "poem"
+        "tag": "poem",
+        "titles": [
+         "水开以前",
+         "壶盖",
+         "四行"
+        ]
        },
        {
         "id": "namepoem",
@@ -196850,7 +199792,12 @@ var CONTENT: Content = {
          "写完给人看，人家说，这句怎么这么硬。"
         ],
         "again": true,
-        "tag": "poem"
+        "tag": "poem",
+        "titles": [
+         "竖着念",
+         "头一个字",
+         "猜"
+        ]
        }
       ]
      },
@@ -197009,7 +199956,14 @@ var CONTENT: Content = {
         ],
         "money": 6,
         "again": true,
-        "tag": "mybook"
+        "tag": "mybook",
+        "titles": [
+         "借伞的人",
+         "末班车",
+         "隔壁有人",
+         "晒被子的日子",
+         "一锅水"
+        ]
        },
        {
         "id": "chapter",
@@ -197024,7 +199978,12 @@ var CONTENT: Content = {
          "念了一遍。隔壁屋问，谁来吃饭了？"
         ],
         "again": true,
-        "tag": "mybook"
+        "tag": "draft",
+        "titles": [
+         "那顿饭",
+         "汤凉了",
+         "多摆了一双筷子"
+        ]
        },
        {
         "id": "drawer",
@@ -197039,7 +199998,12 @@ var CONTENT: Content = {
          "给它添了三个句号，喘上气了。"
         ],
         "again": true,
-        "tag": "mybook"
+        "tag": "draft",
+        "titles": [
+         "没寄的信",
+         "雨停以前",
+         "写给十年以后"
+        ]
        },
        {
         "id": "preface",
@@ -197057,7 +200021,7 @@ var CONTENT: Content = {
         ],
         "money": 4,
         "again": true,
-        "tag": "mybook"
+        "tag": "draft"
        }
       ]
      },
@@ -203559,11 +206523,32 @@ var CONTENT: Content = {
         "text": "大人拿到窗户底下看了看，问：这是谁？你说，是你。",
         "rounds": 5,
         "lv": 0,
-        "requires": {},
+        "requires": {
+         "maxAge": 13
+        },
         "steps": [
          "先画了一个圆。圆里点了两个点。",
          "头发一根一根数着画，画了十一根。",
          "纸不够高，腿拐到了边上。"
+        ],
+        "tag": "crayon"
+       },
+       {
+        "id": "late",
+        "title": "隔了多少年",
+        "text": "蜡笔是借小孩的。还回去的时候，每一支都短了一截。",
+        "rounds": 5,
+        "lv": 0,
+        "requires": {
+         "minAge": 18,
+         "notFlags": [
+          "pm_paint_first"
+         ]
+        },
+        "steps": [
+         "攥着蜡笔，不知道头一下该往哪儿落。",
+         "画着画着，舌头伸出来了。",
+         "小孩过来看了一眼，说，你涂出去了。"
         ],
         "tag": "crayon"
        },
@@ -203594,7 +206579,14 @@ var CONTENT: Content = {
          "名字写在正当中，比画大。"
         ],
         "again": true,
-        "tag": "crayon"
+        "tag": "crayon",
+        "titles": [
+         "蓝的用完了",
+         "画到边上了",
+         "不许看",
+         "使劲涂的",
+         "送你的"
+        ]
        }
       ]
      },
@@ -203824,7 +206816,13 @@ var CONTENT: Content = {
          "收笔的时候，天色比画上的暗了一层。"
         ],
         "again": true,
-        "tag": "pencil"
+        "tag": "pencil",
+        "titles": [
+         "三步远",
+         "站着画的",
+         "还没看清",
+         "今天这一会儿"
+        ]
        },
        {
         "id": "waiting",
@@ -203992,7 +206990,14 @@ var CONTENT: Content = {
          "边上留了一圈白，没撕胶条就看见了。"
         ],
         "again": true,
-        "tag": "water"
+        "tag": "water",
+        "titles": [
+         "两个颜色",
+         "没调匀",
+         "水走到这儿",
+         "一笔没改",
+         "留着的白"
+        ]
        },
        {
         "id": "rain",
@@ -204103,7 +207108,7 @@ var CONTENT: Content = {
        },
        {
         "id": "ta",
-        "title": "画 TA",
+        "title": "不像",
         "text": "TA 说不像，揣进兜里带走了，没还。",
         "rounds": 9,
         "lv": 4,
@@ -204133,8 +207138,8 @@ var CONTENT: Content = {
        },
        {
         "id": "ta_mid",
-        "title": "又画 TA",
-        "text": "跟从前那张摆在一块儿看。TA 说，这张也不像。",
+        "title": "还是不像",
+        "text": "跟从前那张摆在一块儿看。TA 说，还是不像。",
         "rounds": 11,
         "lv": 4,
         "requires": {
@@ -204149,7 +207154,7 @@ var CONTENT: Content = {
        },
        {
         "id": "ta_old",
-        "title": "末一张画像",
+        "title": "像了",
         "text": "两只手，一杯水，半张脸。TA 看了说，这回像了。",
         "rounds": 12,
         "lv": 4,
@@ -204816,7 +207821,12 @@ var CONTENT: Content = {
          "有人冲着墙走过来，到跟前才拐的弯。"
         ],
         "again": true,
-        "tag": "mural"
+        "tag": "mural",
+        "titles": [
+         "对面",
+         "拐弯那儿",
+         "照着街"
+        ]
        }
       ]
      },
@@ -204962,7 +207972,14 @@ var CONTENT: Content = {
         ],
         "money": 6,
         "again": true,
-        "tag": "oil"
+        "tag": "oil",
+        "titles": [
+         "第六遍",
+         "还没干",
+         "差一笔",
+         "让它空着",
+         "慢慢亮了"
+        ]
        },
        {
         "id": "shadowfirst",
@@ -204992,7 +208009,12 @@ var CONTENT: Content = {
          "照着那道光，整张重铺了一遍。"
         ],
         "again": true,
-        "tag": "oil"
+        "tag": "oil",
+        "titles": [
+         "底下那三张",
+         "重来",
+         "一道没刮的光"
+        ]
        },
        {
         "id": "night",

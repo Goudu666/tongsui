@@ -140,6 +140,8 @@ static func look(main: Node, work: Dictionary) -> Image:
 	var stage: Node = main.world.stage3d if main.get("world") != null else null
 	var at := str(work.get("at", "")).split("|")
 	var here: bool = stage != null and stage.active() and not main.world.actors.is_empty() and at[0] == str(main.world.scene.get("id", ""))
+	# 隔了几年才头一回要看的（TA 画的、换了设备的）：眼前已经不是那年的街，也用底子
+	here = here and absi(int(main.world.age) - int(work.get("age", main.world.age))) < 2
 	if not here:
 		return _stock(work)
 	# 屏幕上的那台相机不动。除了自己，台上的东西临时多挂一层，这台只看多出来的那层，就缺自己一个；影子照样落在地上

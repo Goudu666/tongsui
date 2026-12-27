@@ -85,6 +85,7 @@
           again: true            # 可选
           flags: [mu_zhantai]    # 可选：做成了给这个人打上
           tag: song              # 可选：作品单子上的分类
+          titles: [上册, 下册]   # 可选，配 again：做第二回、第三回换着叫，一个八字以内。用完了从头轮
           keep: false            # 可选：只是一段小事（停电那晚、剪指甲），出一句话，不进作品单子
 ```
 
@@ -162,10 +163,13 @@ interface PursuitCtx { s: LifeState; c: Content; role: Role; id: string; way: Pu
   | 条件 | 意思 |
   | --- | --- |
   | `p` `m` | 哪样爱好、做的是哪一样（`makes` 的 id，要和 `p` 一起写） |
-  | `tag` | 哪一类。`p` 和 `tag` 至少写一个 |
+  | `tag` | 哪一类，几类都行就写成 `[book, novel]`。`p` 和 `tag` 至少写一个 |
   | `by` | `me` 自己做的（不写就是它）、`ta` 对门做的、`any` 都行。两个人的事（mirror）一律按 `any` |
   | `with: true` | 两个人一起做的才算 |
   | `old` | 至少过了几年 |
+  | `seen` | 前头哪件事说起过的那一件（写事件 id）。十岁夹了半张纸的那本，六十岁掉出来的还是那本 |
+
+  说起过的作品记在 `on` 里，单子满了也不丢它。事件送到客户端时带着 `piece`，卡上左边摆的就是那一件（[`keepsake.gd`](../client/scripts/pursuit/keepsake.gd)）。
 
   最好的四件里头按事件挑，一辈子回来的不总是同一件。规则在 [`pursuit_work.ts`](../server/src/pursuit_work.ts)，换字在 [`work_words.gd`](../client/scripts/ui/work_words.gd)。例子看 `content/events/music.yaml` 的 `mu_y_rope`。
 - 作品单子 `LifeState.works`，两个人的都在里头，按先后：

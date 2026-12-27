@@ -21,6 +21,7 @@ const Unveil := preload("res://scripts/ui/unveil.gd")
 const T := preload("res://scripts/pursuit/free_text.gd")
 const Bits := preload("res://scripts/pursuit/free_bits.gd")
 const Ink := preload("res://scripts/pursuit/free_ink.gd")
+const Keepsake := preload("res://scripts/pursuit/keepsake.gd")
 const PAINT_ART := "res://scripts/pursuit/paint_art.gd"  ## 画出来的那张长什么样（读书画画那条线的），没有就只写字
 const BOX := "FreePick"
 const PARTS := ["aims", "pair", "work", "home", "folk"]  ## 几个口子，各在 parts/<名>.gd（part.gd）
@@ -789,6 +790,10 @@ func _show_made(d: Dictionary) -> void:
 		pic.scale = Vector2(k, k)
 		pic.position = Vector2((Bits.Made.W - full.x * k) / 2.0, 16.0)
 		pic.size = full
+	elif str(h.get("line", "")) == "read" and d.made.get("work") is Dictionary and str(d.made.work.get("tag", "")) in Keepsake.BOOKS + ["poem"]:
+		pic = Keepsake.cover(d.made.work, _age())   # 看完的、写成的书露出书皮，诗是一页稿纸
+		pic.size = pic.custom_minimum_size
+		pic.position = Vector2((Bits.Made.W - pic.size.x) / 2.0, 14.0)
 	var b := Bits.Made.new(_color(), d.made, _name(), pic.size.y * pic.scale.y if pic != null else 0.0)
 	_shown = b
 	add_child(b)

@@ -542,7 +542,7 @@ function freeView(s: LifeState, c: Content): any {
     var vs = s.versus && s.versus[d.id], hurt = s.persons![r].sport && s.persons![r].sport!.hurt;
     if (vs && vs.n) who[r].vs = [vs[r], vs[lifeOther(r)]];
     if (hurt && c.sport && c.sport.hurts[hurt.at]) who[r].hurt = [c.sport.hurts[hurt.at].name, hurt.left];
-    if (m) who[r].make = [m.title, Math.floor((((e && e.wip && e.wip[m.id]) || 0) / m.rounds) * 100), m.rounds];
+    if (m) who[r].make = [pursuitTitle(m, (e && e.done && e.done[m.id]) || 0), Math.floor((((e && e.wip && e.wip[m.id]) || 0) / m.rounds) * 100), m.rounds];
   }
   var out: any = { day: f.day, min: Math.floor(f.min), night: f.night > 0, who: who };
   if (f.ask) out.ask = { by: f.ask.by, left: Math.max(0, f.ask.due - f.day), more: FREE_MORE - f.ask.more };

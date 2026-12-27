@@ -1,0 +1,265 @@
+extends Control
+## 几十年后又碰上的那一件，摆在事情的卡上：画是当年画的那一张（paint_card.gd），书是那本书的书皮，诗和文章是一页稿纸，歌是一页谱子。
+## 隔的年头越多越旧：颜色退了，角卷了，留着水印。服务器在事情里带 piece（server/src/pursuit_work.ts 的 workPiece），没带就不摆。
+##
+##   Keepsake.beside(卡身子, 标题, 字号, 正文, piece, 现在几岁)   左边标题和正文、右边那一件
+##   Keepsake.cover(piece, 几岁)                       只要那一件（做成一本书的那张小卡也用）
+
+const P := preload("res://scripts/ui/palette.gd")
+const Kit := preload("res://scripts/ui/kit.gd")
+const Paper := preload("res://scripts/ui/paper.gd")
+const PAINT_ART := "res://scripts/pursuit/paint_art.gd"
+
+const BOOK := Vector2(214, 292)
+const LEAF := Vector2(232, 292)
+const PIC := Vector2(400, 300)      ## 画最宽、最高
+const COVERS := [Color("#2F7F78"), Color("#B8434F"), Color("#C98F2B"), Color("#4A5D86"), Color("#6B4A6E"), Color("#5E7A4B")]
+const FADED := Color("#CDBFA3")
+const RULE := Color(0.72, 0.30, 0.28, 0.30)
+const BOOKS := ["book", "mybook", "picturebook", "copybook", "draft", "novel", "thick", "strip", "manual"]
+
+var piece: Dictionary
+var years := 0
+var _seed := 0
+
+
+## 一行：左边标题和正文，右边那一件（标题也收进左边，卡才不会高出屏幕）
+static func beside(body: Container, title: String, fs: int, text: String, p: Dictionary, age: int) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 30)
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_child(row)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", P.SP_M)
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(col)
+	Kit.title(col, title, fs)
+	Kit.label(col, text, P.FS_BODY + 2, P.INK)
+	row.add_child(cover(p, age))
+
+
+static func cover(p: Dictionary, age: int) -> Control:
+	if str(p.get("p", "")) == "paint" and ResourceLoader.exists(PAINT_ART):
+		var box := Control.new()
+		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var hung: Control = load(PAINT_ART).show_on(box, p)
+		var full := hung.get_combined_minimum_size()
+		hung.size = full
+		var k := minf(PIC.x / full.x, PIC.y / full.y)
+		hung.scale = Vector2(k, k)
+		box.custom_minimum_size = full * k
+		box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		return box
+	return (load("res://scripts/pursuit/keepsake.gd") as GDScript).new(p, age)
+
+
+func _init(p: Dictionary, age: int) -> void:
+	piece = p
+	years = maxi(0, age - int(p.get("age", age)))
+	_seed = absi(hash(str(p.get("title", "")) + str(p.get("m", ""))))
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	custom_minimum_size = (BOOK if is_book() else LEAF) + Vector2(26, 26)
+	size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+
+
+func is_book() -> bool:
+	return str(piece.get("tag", "")) in BOOKS
+
+
+## 旧到什么份上，0~1
+func worn() -> float:
+	return clampf(years / 45.0, 0.0, 1.0)
+
+
+func _draw() -> void:
+	var s := BOOK if is_book() else LEAF
+	var tilt := deg_to_rad(-3.0 + float(_seed % 7))
+	draw_set_transform(size / 2.0, tilt, Vector2.ONE)
+	if is_book():
+		_book(Rect2(-s / 2.0, s))
+	else:
+		_leaf(Rect2(-s / 2.0, s))
+	draw_set_transform(Vector2.ZERO)
+
+
+# ---------------------------------------------------------------- 书
+
+func _book(r: Rect2) -> void:
+	var ci := get_canvas_item()
+	var ink := P.INK.lerp(P.INK_MID, worn() * 0.7)
+	var face: Color = (COVERS[_seed % COVERS.size()] as Color).lerp(FADED, worn() * 0.55)
+	# 夹着的那半张纸，从书口上露出来一截
+	if years >= 40:
+		draw_colored_polygon(PackedVector2Array([Vector2(12, r.position.y - 16), Vector2(52, r.position.y - 20), Vector2(56, r.position.y + 20), Vector2(14, r.position.y + 20)]), P.PAPER_HI)
+		draw_line(Vector2(18, r.position.y - 9), Vector2(46, r.position.y - 11), P.INK_SOFT, 2.0, true)
+	# 书页：右边、底下各露一条
+	var pages := Rect2(r.position + Vector2(6, 6), r.size)
+	draw_rect(pages, P.PAPER_DARK.lerp(FADED, worn()))
+	for i in 3:
+		draw_line(Vector2(r.end.x + 1.5 + i * 1.6, r.position.y + 10), Vector2(r.end.x + 1.5 + i * 1.6, r.end.y + 4), Color(P.INK, 0.16), 1.0)
+	Paper.sheet(ci, r, face, ink, Color(0, 0, 0, 0), Vector2.ZERO, 3.0, 4.0)
+	draw_rect(Rect2(r.position + Vector2(3, 3), Vector2(17, r.size.y - 6)), Color(P.INK, 0.20))
+	draw_line(r.position + Vector2(27, 5), Vector2(r.position.x + 27, r.end.y - 5), Color(P.PAPER_HI, 0.22), 1.5)
+	# 书名竖着写在一条白签上，图印在右边底下
+	var name := str(piece.get("title", ""))
+	var chars := name.replace("，", " ").replace("、", " ")
+	var n := chars.length()
+	var fs := clampi(int((r.size.y - 62.0) / (maxi(n, 5) * 1.12)), 20, 38)
+	var step := fs * 1.12
+	var slip := Rect2(r.position + Vector2(38, 20), Vector2(fs + 20.0, step * n + 20.0))
+	draw_rect(slip, P.PAPER_HI.lerp(FADED, worn() * 0.4))
+	draw_rect(slip, ink, false, 1.5)
+	var f := P.serif()
+	for i in n:
+		draw_string(f, slip.position + Vector2(10, 8 + step * i + f.get_ascent(fs) * 0.92), chars[i], HORIZONTAL_ALIGNMENT_CENTER, fs, fs, ink)
+	var room := Rect2(Vector2(slip.end.x + 12, r.end.y - 122), Vector2(r.end.x - slip.end.x - 24, 104))
+	_mark(room.get_center(), minf(room.size.x, room.size.y) / 100.0, P.PAPER_HI.lerp(FADED, worn() * 0.3), face.darkened(0.35))
+	_wear(r, ink)
+
+
+## 年头留下的：折角、茶杯印、几道白印子
+func _wear(r: Rect2, ink: Color) -> void:
+	if years >= 8:
+		var c := Vector2(r.end.x, r.position.y)
+		var d := 16.0 + worn() * 16.0
+		draw_colored_polygon(PackedVector2Array([c + Vector2(-d, -1), c + Vector2(1, -1), c + Vector2(1, d)]), P.PAPER)
+		draw_colored_polygon(PackedVector2Array([c + Vector2(-d, 0), c + Vector2(0, d), c + Vector2(-d * 0.92, d * 0.86)]), P.PAPER_DARK.lerp(FADED, worn()))
+		draw_line(c + Vector2(-d, 0), c + Vector2(0, d), ink, 1.6, true)
+	if years >= 20:
+		var at := r.position + Vector2(r.size.x * 0.66, r.size.y * 0.34)
+		draw_arc(at, 34.0, 0.4, 5.6, 40, Color(0.42, 0.28, 0.12, 0.20), 5.0, true)
+	for i in int(worn() * 7.0):
+		var y := r.position.y + 24.0 + float((_seed / (i + 3)) % int(r.size.y - 50.0))
+		var x := r.position.x + 4.0 + (r.size.x - 40.0 if i % 2 else 0.0)
+		draw_line(Vector2(x, y), Vector2(x + 14.0 + i * 3.0, y + 5.0), Color(P.PAPER_HI, 0.35), 2.0, true)
+
+
+## 书皮上那个小图：认得的书各有各的，不认得的印一枚圆章。k 是一百像素见方缩到多大
+func _mark(at: Vector2, k: float, a: Color, b: Color) -> void:
+	var v := func(x: float, y: float) -> Vector2: return at + Vector2(x, y) * k
+	var line := func(x0: float, y0: float, x1: float, y1: float, c: Color, w := 5.0) -> void: draw_line(v.call(x0, y0), v.call(x1, y1), c, w * k, true)
+	var dot := func(x: float, y: float, rad: float, c: Color) -> void: draw_circle(v.call(x, y), rad * k, c, true, -1.0, true)
+	var bar := func(x: float, y: float, w: float, h: float, c: Color) -> void: draw_rect(Rect2(v.call(x, y), Vector2(w, h) * k), c)
+	match str(piece.get("m", "")):
+		"lamp":  # 灯塔
+			draw_colored_polygon(PackedVector2Array([v.call(-12, -18), v.call(12, -18), v.call(20, 44), v.call(-20, 44)]), a)
+			bar.call(-15, 0, 30, 9, b)
+			bar.call(-10, -34, 20, 16, a)
+			draw_colored_polygon(PackedVector2Array([v.call(14, -30), v.call(50, -44), v.call(50, -12)]), Color(P.LAMP, 0.9))
+		"sleuth":  # 三块饼，中午剩了两块
+			dot.call(-26, 10, 20, a); dot.call(24, 10, 20, a)
+			draw_arc(v.call(0, -28), 19.0 * k, 0, TAU, 24, a, 3.0 * k, true)
+		"home":  # 一口锅
+			bar.call(-34, 0, 68, 30, a); bar.call(-46, 4, 12, 7, a); bar.call(34, 4, 12, 7, a)
+			bar.call(-38, -8, 76, 6, a); dot.call(0, -14, 6, a)
+		"sky":  # 勺子
+			var pts := [[-46, -20], [-26, -26], [-8, -16], [10, -10], [14, 12], [40, 14], [44, -8]]
+			for i in pts.size():
+				if i > 0: line.call(pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], Color(a, 0.5), 2.0)
+				dot.call(pts[i][0], pts[i][1], 5.5, a)
+			line.call(44, -8, 14, 12, Color(a, 0.0), 1.0)
+		"wood":  # 头一把椅子
+			line.call(-22, -44, -22, 44, a, 7); line.call(-22, 0, 26, 0, a, 8); line.call(26, 0, 26, 38, a, 7); line.call(-22, -30, 4, -30, a, 5)
+		"tree":  # 一棵树
+			line.call(0, 44, 0, -6, a, 8); dot.call(0, -22, 26, a); dot.call(-20, -6, 16, a); dot.call(20, -6, 16, a)
+		"tide", "across":  # 水
+			for j in 3:
+				for i in 4:
+					draw_arc(v.call(-36 + i * 24, -18 + j * 22), 12.0 * k, 0.2, PI - 0.2, 12, a, 4.5 * k, true)
+			if str(piece.m) == "across": line.call(-48, -34, 48, -34, a, 6)
+		"car":  # 八号车厢
+			bar.call(-46, -24, 92, 42, a)
+			for i in 4: bar.call(-38 + i * 21, -14, 13, 14, b if i != 1 else P.LAMP)
+			dot.call(-26, 26, 8, a); dot.call(26, 26, 8, a)
+		"sand":  # 沙地上一棵葱
+			draw_arc(v.call(0, 74), 60.0 * k, PI + 0.5, TAU - 0.5, 20, a, 5.0 * k, true)
+			line.call(0, 14, 0, -20, a, 5); line.call(0, -8, -16, -34, a, 4); line.call(0, -8, 16, -36, a, 4)
+		"night":  # 亮着的一扇窗
+			for j in 3:
+				for i in 3: bar.call(-38 + i * 28, -40 + j * 28, 20, 20, P.LAMP if i == 1 and j == 2 else Color(a, 0.35))
+		"clock":  # 三点十分
+			draw_arc(v.call(0, 0), 40.0 * k, 0, TAU, 40, a, 6.0 * k, true)
+			line.call(0, 0, 21, 2, a, 6); line.call(0, 0, 27, -16, a, 4); dot.call(0, 0, 4, a)
+		"slow":  # 两串脚印
+			for i in 4:
+				dot.call(-20 + (6 if i % 2 else -6), 38 - i * 24, 7, a); dot.call(18 + (6 if i % 2 else -6), 30 - i * 24, 5.5, a)
+		"floors":  # 楼梯
+			for i in 5: bar.call(-44 + i * 18, 30 - i * 16, 18, 16 * i + 14, a)
+		"tongsui", "ustwo":  # 两扇门
+			bar.call(-42, -40, 34, 80, a); bar.call(8, -40, 34, 80, a); dot.call(-14, 2, 3.5, b); dot.call(14, 2, 3.5, b)
+		"tiger":  # 停电那页，两只眼睛
+			bar.call(-48, -34, 96, 68, P.INK); dot.call(-18, 0, 10, P.LAMP); dot.call(18, 0, 10, P.LAMP); dot.call(-18, 0, 3.5, P.INK); dot.call(18, 0, 3.5, P.INK)
+		"rivermail":  # 一封信
+			bar.call(-40, -26, 80, 54, a); line.call(-40, -26, 0, 6, b, 4); line.call(40, -26, 0, 6, b, 4)
+		_:  # 一枚藏书章，花心每本不一样
+			draw_arc(v.call(0, 0), 36.0 * k, 0, TAU, 36, a, 4.0 * k, true)
+			var petals := 5 + _seed % 4
+			for i in petals:
+				draw_circle(at + Vector2.from_angle(TAU * i / petals - PI / 2) * 18.0 * k, (13.5 - petals * 0.7) * k, a, true, -1.0, true)
+			dot.call(0, 0, 6, b)
+
+
+# ---------------------------------------------------------------- 一页纸
+
+func _leaf(r: Rect2) -> void:
+	var ci := get_canvas_item()
+	var ink := P.INK.lerp(P.INK_SOFT, worn() * 0.6)
+	var face := P.PAPER_HI.lerp(Color("#E8D9B8"), worn())
+	Paper.sheet(ci, r, face, ink, Color(P.INK, 0.18), Vector2(5, 7), 2.6, 3.0)
+	var name := str(piece.get("title", ""))
+	var fs := 34
+	var f := P.hand()
+	while fs > 22 and f.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > r.size.x - 36.0:
+		fs -= 2
+	draw_string(f, r.position + Vector2(18, 26 + f.get_ascent(fs) * 0.8), name, HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 36.0, fs, ink)
+	var top := r.position.y + 78.0
+	if str(piece.get("tag", "")) == "song":
+		_staves(r, top, ink)
+	else:
+		_cells(r, top, ink)
+	# 对折过的印子
+	if years >= 3:
+		draw_line(Vector2(r.position.x + 4, 6), Vector2(r.end.x - 4, 4), Color(P.INK, 0.10 + worn() * 0.12), 2.0, true)
+		draw_line(Vector2(r.position.x + 4, 8.5), Vector2(r.end.x - 4, 6.5), Color(P.PAPER_HI, 0.7), 1.5, true)
+	if years >= 20:
+		draw_arc(r.end - Vector2(56, 60), 30.0, 0.8, 5.9, 36, Color(0.42, 0.28, 0.12, 0.18), 5.0, true)
+
+
+## 稿纸：红格子，一行一行写着字。字看不清，长短是这一首自己的
+func _cells(r: Rect2, top: float, ink: Color) -> void:
+	var w := 23.0
+	for j in 7:
+		var y := top + j * 28.0
+		for i in 8:
+			draw_rect(Rect2(r.position.x + 24.0 + i * w, y, w, 22.0), RULE, false, 1.2)
+		if j % 4 == 3:
+			continue
+		var n := 3 + (_seed >> (j * 3)) % 5
+		for i in n:
+			_scrawl(Vector2(r.position.x + 24.0 + (i + 0.5) * w, y + 11.0), 7.5, ink, j * 11 + i)
+
+
+## 一个看不清的字：三四笔
+func _scrawl(at: Vector2, s: float, ink: Color, i: int) -> void:
+	var h := absi(hash(_seed + i * 7919))
+	draw_line(at + Vector2(-s, -s * 0.4 + h % 4), at + Vector2(s, -s * 0.5 + h % 3), ink, 1.7, true)
+	draw_line(at + Vector2(-2 + h % 5, -s), at + Vector2(-3 + (h >> 3) % 5, s), ink, 1.7, true)
+	if h % 3:
+		draw_line(at + Vector2(-s * 0.7, s * 0.5), at + Vector2(s * 0.8, s * 0.6), ink, 1.6, true)
+	if h % 2:
+		draw_line(at + Vector2(1, 0), at + Vector2(s, s), ink, 1.5, true)
+
+
+## 谱子：五线，音符高低照歌名定
+func _staves(r: Rect2, top: float, ink: Color) -> void:
+	for j in 4:
+		var y := top + j * 50.0
+		for l in 5:
+			draw_line(Vector2(r.position.x + 20, y + l * 6.0), Vector2(r.end.x - 20, y + l * 6.0), Color(ink, 0.45), 1.0)
+		for i in 6 - j % 2:
+			var h := absi(hash(_seed + j * 97 + i * 13))
+			var at := Vector2(r.position.x + 44.0 + i * 28.0, y + float(h % 9) * 3.0)
+			draw_circle(at, 4.6, ink, h % 4 != 0, 1.6 if h % 4 == 0 else -1.0, true)
+			var up := at.y > y + 12.0
+			draw_line(at + Vector2(4.2 if up else -4.2, 0), at + Vector2(4.2 if up else -4.2, -24 if up else 24), ink, 1.7, true)

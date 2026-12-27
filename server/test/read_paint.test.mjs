@@ -1,6 +1,6 @@
 // 读书和画画两条路（content/pursuits/read.yaml、paint.yaml，docs/READ_PAINT.md）。钉住：
-// 往后碰上的事（events/read.yaml、paint.yaml）一件件真排得上，没练过的一件也碰不上 / 一门心思练的人一辈子碰得上几件 /
-// 一个写一个画，真能合着做出那本书，两个人手里各记一半 / 五种一生和那个两人的结局走得到，只练了几天的走不到。
+// 往后碰上的事（events/read.yaml、paint.yaml）都一定来，没练过的一件也碰不上 / 真练着过一辈子，回来找他的有几件、说得出是哪一本哪一张 / 落下的书和画慢慢补上 /
+// 一个写一个画，真能合着做出那本书，两个人手里各记一半 / 十二种一生和那个两人的结局走得到，只练了几天的走不到。
 // 抽样的 story.test 不停下来练爱好，读 pu_ / pm_ 的事和结局它都放过去，走不走得到全靠这里。
 import assert from "node:assert/strict";
 import { G, C, J, NAMES } from "./harness.mjs";
@@ -18,60 +18,95 @@ function lifeAt(turn, sd, flags = {}) {
   s.turn = turn;
   return s;
 }
+const top = () => ({ hunger: 80, energy: 80, mood: 70, clean: 80 });
+/** 做一轮 */
+function one(s, role, id, way, nth) {
+  const def = hobby(id);
+  s.persons[role].needs = top();
+  return G("pursuitRound")(s, C, role, def, def.ways.find((w) => w.id === way), { spark: 1, mate: null, nth, at: "yard|1|autumn|1000|0" }).t;
+}
+/** 一坐 n 轮：总做做得了的里头最难的 */
+function sit(s, role, id, n) {
+  for (let i = 0; i < n; i++) {
+    const w = hobby(id).ways.filter((x) => x.who !== "duo" && !G("pursuitCant")(s, C, role, hobby(id), x)).sort((a, b) => b.lv - a.lv)[0];
+    one(s, role, id, w.id, i);
+  }
+}
 /** 这一天命运给他们俩排的事 */
 function fateOn(s) { G("worldStartDay")(s, C); return s.world.fate; }
 
-// ---------- 1. 每一件都排得上，没练过的碰不上 ----------
+// ---------- 1. 各自的事都是「一定来」的，没练过的碰不上 ----------
 {
-  assert.ok(mine.length >= 30, "两条路往后碰上的事");
-  const never = [], tries = [];
+  assert.ok(mine.length >= 60, "两条路往后碰上的事");
   for (const e of mine) {
-    const need = [...(e.requires.flags ?? []), ...(e.requires.either?.flags ?? [])];
-    assert.ok(need.some((f) => /^(pu|pm)_(read|paint)_/.test(f)), `${e.id}：认的是读过、画过的东西`);
-    const days = ages.map((t, i) => [t, i]).filter(([t]) => t.stage === e.stage && t.age >= (e.requires.minAge ?? 0) && t.age <= (e.requires.maxAge ?? 999)).map(([, i]) => i);
-    assert.ok(days.length, `${e.id}：有这个岁数的日子`);
-    let got = 0;
-    for (let sd = 1; sd <= 600 && !got; sd++) {
-      const s = lifeAt(days[sd % days.length], sd, { qing: need });
-      const f = fateOn(s);
-      if (f.qing === e.id || f.mirror === e.id) got = sd;
-      assert.ok(f.mei !== e.id, `${e.id}：没练过的那一个自己碰不上`);
-    }
-    if (!got) never.push(e.id); else tries.push(got);
+    const need = [...(e.requires.flags ?? []), ...(e.requires.either?.flags ?? [])], w = e.requires.work;
+    assert.ok(need.some((f) => /^(pu|pm)_(read|paint)_/.test(f)) || ["read", "paint"].includes(w?.p), `${e.id}：认的是读过、画过的东西`);
+    assert.ok(e.kind === "mirror" || e.arc, `${e.id}：写成 arc，够条件那天一定来（放在随机池里，一世才碰上两三件）`);
   }
-  assert.deepEqual(never, [], `排不上的事：${never.join("、")}`);
+  for (const e of mine.filter((x) => x.kind === "mirror")) {
+    const days = ages.map((t, i) => [t, i]).filter(([t]) => t.stage === e.stage && t.age >= (e.requires.minAge ?? 0) && t.age <= (e.requires.maxAge ?? 999)).map(([, i]) => i);
+    let got = false;
+    for (let sd = 1; sd <= 900 && !got; sd++) got = fateOn(lifeAt(days[sd % days.length], sd, { qing: e.requires.either.flags })).mirror === e.id;
+    assert.ok(got, `${e.id}：抽得到`);
+  }
   const plain = new Set();
-  for (let sd = 1; sd <= 300; sd++) for (const id of Object.values(fateOn(lifeAt(ages.length * sd / 301 | 0, sd)))) if (id) plain.add(id);
+  for (let sd = 1; sd <= 300; sd++) { const f = fateOn(lifeAt(ages.length * sd / 301 | 0, sd)); for (const id of [f.qing, f.mei, f.mirror, ...Object.values(f.arc ?? {})]) if (id) plain.add(id); }
   assert.ok(![...plain].some((id) => /^(rb|pb)_/.test(id)), "没练过的，一件也碰不上");
-  console.log(`✓ 往后碰上的 ${mine.length} 件事都排得上（平均第 ${(tries.reduce((a, b) => a + b, 0) / tries.length).toFixed(0)} 回）`);
+  console.log(`✓ 往后碰上的 ${mine.length} 件事：各自的都一定来，没练过的碰不上`);
 }
 
-// ---------- 2. 一门心思练的人，一辈子碰得上几件 ----------
+// ---------- 2. 真练着过一辈子，回来找他的有几件 ----------
 {
-  // 手艺按岁数涨：这一级、这几本是这个岁数大概做得到的（docs/PURSUITS.md 的封顶和升级快慢）
-  const grown = (id, age) => {
-    const lv = age < 7 ? 2 : age < 12 ? 5 : age < 18 ? 7 : age < 26 ? 8 : age < 34 ? 9 : 10, out = [];
-    for (let i = 1; i <= lv; i++) out.push(`pu_${id}_${i}`);
-    for (const w of hobby(id).ways) for (const m of w.makes) if (!m.again && !m.with && Math.max(w.lv, m.lv ?? 0) <= lv && age >= (m.requires?.minAge ?? 0)) out.push(`pm_${id}_${m.id}`);
-    return out;
-  };
-  const per = [];
-  for (let sd = 1; sd <= 40; sd++) {
-    const s = lifeAt(0, sd * 97);
-    let n = 0;
+  // 八岁起隔一天停下来练八分钟（二十四轮），开了新做法就换：和打分的那把尺子一个过法（任务板「想一直玩下去」）
+  const per = { read: [], paint: [] }, same = [];
+  for (let sd = 1; sd <= 10; sd++) {
+    const s = lifeAt(0, sd * 97, { qing: ["p_known"], mei: ["p_known"] }), n = { read: 0, paint: 0 };
     for (let t = 0; t < ages.length && ages[t].age <= 85; t++) {
       s.turn = t;
-      for (const [r, id] of [["qing", "read"], ["mei", "paint"]]) for (const f of grown(id, ages[t].age)) if (!s.persons[r].flags.includes(f)) s.persons[r].flags.push(f);
+      s.free = { rng: sd * 1000 + t };
+      if (t % 2 === 0 && ages[t].age >= 8) for (const [r, id] of [["qing", "read"], ["mei", "paint"]]) sit(s, r, id, 24);
+      delete s.free;
       const f = fateOn(s);
-      s.log.push({ turn: t, kind: "solo", events: { qing: f.qing ?? f.mirror ?? "", mei: f.mei ?? f.mirror ?? "" }, text: "" });
-      n += Object.values(f).filter((x) => x && /^(rb|pb)_/.test(x)).length;
+      for (const [r, id] of [["qing", "read"], ["mei", "paint"]]) {
+        const ev = f.arc?.[r];
+        if (!ev || !/^(rb|pb)_/.test(ev)) continue;
+        n[id]++;
+        const e = mine.find((x) => x.id === ev), pick = e.options[sd % e.options.length].id;
+        const pe = { eventId: ev, kind: "solo", roles: [r], choices: { [r]: pick }, shadow: [] };
+        const piece = G("workPiece")(s, C, pe), log = G("lifeResolveEvent")(s, C, pe);
+        if (e.requires.work) {
+          assert.ok(piece && log.work[r] === piece.title && !log.text.includes("{work}"), `${ev}：叫得出是哪一件，那件跟着送过去`);
+          if (e.requires.work.seen) { same.push(ev); assert.ok(s.works.find((w) => w.id === piece.id).on.includes(e.requires.work.seen), `${ev}：还是当年那一件`); }
+        }
+        s.log.push(log);
+      }
     }
-    per.push(n);
+    per.read.push(n.read); per.paint.push(n.paint);
   }
-  per.sort((a, b) => a - b);
-  console.log(`  一个一直读书、一个一直画画：一世两个人一共排上 ${per[4]}～${per[35]} 件（中间那一世 ${per[20]} 件）`);
-  assert.ok(per[4] >= 4, "练了一辈子，日子里看得出来");
-  assert.ok(per[35] <= 26, "也不能天天都是这两样");
+  const mid = (a) => [...a].sort((x, y) => x - y)[a.length >> 1];
+  console.log(`  一世回来找他的：看书的 ${per.read.join("、")} 件，画画的 ${per.paint.join("、")} 件`);
+  for (const id of ["read", "paint"]) assert.ok(mid(per[id]) >= 11 && Math.min(...per[id]) >= 8 && Math.max(...per[id]) <= 22, `${id}：一世十一件往上，又不天天都是它`);
+  assert.ok(same.length >= 10, "几十年后掉出来的那张纸");
+}
+
+// ---------- 2b. 枕边书、兜里的本子：换到后头的做法，前头落下的慢慢补上 ----------
+{
+  const s = lifeAt(ages.findIndex((t) => t.age >= 30), 5);
+  s.free = { rng: 3 };
+  s.persons.qing.pursuits = { read: { xp: P.xp[9], n: 1, lv: 10, from: 8 } };
+  const says = [], books = [];
+  for (let i = 0; i < 120; i++) { const t = one(s, "qing", "read", "rd_write", i); if (t.say) says.push(t.say); if (t.made) books.push(t.made.title); }
+  assert.ok(books.includes("灯塔上的猫") && books.includes("看天") && books.includes("三楼到四楼"), "手上的书照写，枕边的也看完了");
+  assert.ok(["pm_read_lamp", "pm_read_home", "pm_read_sky"].every((f) => s.persons.qing.flags.includes(f)), "算看过，往后用得上");
+  assert.ok(says.includes("枕边搁着《看天》") && says.every((x) => !x.includes("#") && [...x].length <= 18));
+  assert.equal(new Set(s.works.filter((w) => w.m === "lamp").map((w) => w.id)).size, 1, "一本只看完一回");
+  const drawn = s.works.filter((w) => w.m === "another").map((w) => w.title);
+  assert.ok(new Set(drawn).size >= 2 && drawn.includes("借伞的人"), "又写一本，各有各的书名");
+  // 说起过的那件不挤出单子
+  s.works = Array.from({ length: P.works }, (_, i) => ({ id: i + 1, p: "read", m: "x" + i, by: "qing", with: false, age: 20, turn: 1, title: "一件", q: i ? 60 : 1, at: "", ...(i ? {} : { on: ["rb_c_note"] }) }));
+  G("pursuitKeep")(s, C, { id: 999, p: "read", m: "y", by: "qing", with: false, age: 30, turn: 2, title: "新的", q: 50, at: "" });
+  assert.ok(s.works.length === P.works && s.works[0].on && s.works.at(-1).id === 999);
+  console.log("✓ 枕边书、兜里的本子：落下的慢慢补上，说起过的不丢");
 }
 
 // ---------- 3. 一个写，一个画 ----------
@@ -99,10 +134,12 @@ function fateOn(s) { G("worldStartDay")(s, C); return s.world.fate; }
   assert.equal(end(["pm_read_floors", "pm_read_corner"]), "l_rp_corner");
   assert.equal(end(["pm_paint_show"]), "l_rp_show");
   assert.equal(end(["pm_paint_show", "pm_paint_pupil"]), "l_rp_pupil");
+  for (const [flags, id] of [[["rx_rb_answer", "pu_read_6", "pm_read_corner"], "l_rp_note"], [["rx_rb_gave", "pu_read_6", "pm_read_corner"], "l_rp_gave"], [["rx_pb_paid", "pu_paint_6", "pm_paint_pupil"], "l_rp_swap"],
+    [["rx_pb_both", "pu_paint_6", "pm_paint_show"], "l_rp_price"], [["rx_pb_redo", "pu_paint_6"], "l_rp_redo"], [["pu_read_7"], "l_rp_reader"], [["pu_paint_7"], "l_rp_sketch"]]) assert.equal(end(flags), id);
   assert.ok(!end(["pu_read_1", "pu_paint_1", "pm_read_lamp", "pm_paint_first"]).startsWith("l_rp_"), "只翻过一本、画过一张的，不算");
   const pair = (close, flags) => C.endings.pair.find((e) => G("lifePairEndingOk")({ persons: { qing: { flags: flags[0] }, mei: { flags: flags[1] } }, bond: { close, sync: 40, distance: 0 }, memories: [] }, e, { rate: 40, together: 0 })).id;
   assert.equal(pair(60, [["pm_read_tiger"], ["pm_paint_tigers"]]), "e_two_names_book");
   assert.notEqual(pair(60, [["pm_read_tiger"], []]), "e_two_names_book", "一个人做不成");
   assert.notEqual(pair(20, [["pm_read_tiger"], ["pm_paint_tigers"]]), "e_two_names_book", "后来不来往了的，也不是它");
-  console.log("✓ 五种一生、一个两人的结局都走得到");
+  console.log("✓ 十二种一生、一个两人的结局都走得到");
 }

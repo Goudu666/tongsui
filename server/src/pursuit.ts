@@ -11,6 +11,8 @@ interface PursuitMake {
   steps?: string[]; with?: string[]; money?: number; feat?: boolean; again?: boolean; flags?: string[]; tag?: string;
   /** false：一段小事，不算一件作品，不进单子（剪指甲、停电接着弹） */
   keep?: false;
+  /** 一直能出的，头几回各有各的名字，用完了才叫 title */
+  titles?: string[];
 }
 
 interface PursuitWay {
@@ -66,8 +68,8 @@ interface Legacy { works?: { life: number; p: string; by: Role; with: boolean; n
 interface LogEntry { pursuit?: { role: Role; id: string; name: string; lv?: number; rank?: string; work?: string } }
 
 interface PursuitCtx { s: LifeState; c: Content; role: Role; id: string; way: PursuitWay; lv: number; age: number; duo: boolean; nth: number; own: any }
-/** won 是 false（输了）、keep 是 false（平常赢一场）的都不进作品单子 */
-interface PursuitMade { title: string; text: string; won?: boolean; keep?: boolean; money?: number; feat?: boolean; xp?: number; tag?: string; flags?: string[] }
+/** won 是 false（输了）、keep 是 false（平常赢一场）的都不进作品单子。m 是 makes 里哪一样：写了就记成做成过它（pursuitSide） */
+interface PursuitMade { m?: string; title: string; text: string; won?: boolean; keep?: boolean; money?: number; feat?: boolean; xp?: number; tag?: string; flags?: string[] }
 interface PursuitHooks { round?(x: PursuitCtx): { made?: PursuitMade; say?: string; stop?: string } | null }
 
 /** 做完一轮，给人看的 */
@@ -276,6 +278,36 @@ function pursuitNext(s: LifeState, role: Role, way: PursuitWay, e: PursuitEntry,
   return best;
 }
 
+/** 这一样第 n 回（从 0 数）叫什么 */
+function pursuitTitle(m: PursuitMake, n: number): string {
+  return (m.titles && m.titles[n]) || m.title;
+}
+
+/**
+ * 捎带着做完的：升得快的人，前头那几种做法里还有没碰过的（一本没翻的小说、一张没画的人像），做着后头的也慢慢补上。
+ * 只补 tags 里的那几类、一个人做得了的、做一回就完的。gap 轮补一样；own.side 数着轮数。返回快补完的那一样和还差几轮
+ */
+function pursuitSide(x: PursuitCtx, tags: string[], gap: number): { m: PursuitMake; left: number } | null {
+  var p = x.s.persons![x.role], def = pursuitFind(x.c, x.id)!, e = pursuitOf(p, x.id);
+  for (var i = 0; i < def.ways.length; i++) {
+    var w = def.ways[i];
+    if (w.id === x.way.id || w.lv >= x.way.lv || w.who || !pursuitMeets(p, x.age, w.requires)) continue;
+    for (var j = 0; j < w.makes.length; j++) {
+      var m = w.makes[j];
+      if (m.again || m.with || m.lv > x.lv || tags.indexOf(m.tag || "") < 0 || (e && e.done && e.done[m.id]) || !pursuitMeets(p, x.age, m.requires)) continue;
+      x.own.side = (x.own.side || 0) + 1;
+      var left = Math.max(0, gap - x.own.side);
+      if (!left) x.own.side = 0;
+      return { m: m, left: left };
+    }
+  }
+  return null;
+}
+
+function pursuitSideMade(m: PursuitMake): PursuitMade {
+  return { m: m.id, title: m.title, text: m.text, money: m.money, feat: m.feat, tag: m.tag, flags: m.flags };
+}
+
 /** 两个人凑着做的：TA 这会儿正做的（爱好 id、做法 id）对得上没有 */
 function pursuitWithOk(m: PursuitMake, way: PursuitWay, mate: { id: string; way: string } | null): boolean {
   if (!m.with) return false;
@@ -286,14 +318,15 @@ function pursuitWithOk(m: PursuitMake, way: PursuitWay, mate: { id: string; way:
 /** 留一件作品。一直能出的（again）一样只留最好的几件；整张单子满了，先丢分数最低的 */
 function pursuitKeep(s: LifeState, c: Content, w: PursuitWork): void {
   var list = (s.works || []).concat([w]);
-  var same = list.filter(function (x) { return x.by === w.by && x.p === w.p && x.m === w.m && !!x.m; });
+  var same = list.filter(function (x) { return x.by === w.by && x.p === w.p && x.m === w.m && !!x.m && !x.on; });
   if (same.length > PURSUIT_SAME) {
     var worst = same.reduce(function (a, b) { return b.q < a.q ? b : a; });
     list = list.filter(function (x) { return x !== worst; });
   }
   if (list.length > c.pursuits!.works) {
-    var low = 0;
-    for (var i = 1; i < list.length - 1; i++) if (list[i].q < list[low].q) low = i;
+    var low = -1;
+    for (var i = 0; i < list.length - 1; i++) if (!list[i].on && (low < 0 || list[i].q < list[low].q)) low = i;
+    if (low < 0) low = 0;
     list = list.filter(function (x, i) { return i !== low; });
   }
   s.works = list;
@@ -358,12 +391,19 @@ function pursuitRound(s: LifeState, c: Content, role: Role, def: PursuitDef, way
         var done = pursuitCopy(e.done);
         done[m.id] = (done[m.id] || 0) + 1;
         e.done = done;
-        made = { title: m.title, text: m.text, money: m.money, feat: m.feat, tag: m.tag, flags: m.flags, keep: m.keep };
+        made = { title: pursuitTitle(m, done[m.id] - 1), text: m.text, money: m.money, feat: m.feat, tag: m.tag, flags: m.flags, keep: m.keep };
         mid = m.id; withTa = !!m.with || duo;
         if (!m.again) lifeAddFlags(p, ["pm_" + def.id + "_" + m.id]);
       } else wip[m.id] = n;
       e.wip = wip;
     }
+  }
+  if (made && !mid && made.m) {
+    mid = made.m;
+    var had = pursuitCopy(e.done);
+    had[mid] = (had[mid] || 0) + 1;
+    e.done = had;
+    lifeAddFlags(p, ["pm_" + def.id + "_" + mid]);
   }
   pursuitPut(p, def.id, e);
   if (made) {

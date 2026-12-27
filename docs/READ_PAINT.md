@@ -8,6 +8,7 @@
 | 做法和做得出的东西 | [`content/pursuits/read.yaml`](../content/pursuits/read.yaml)、[`paint.yaml`](../content/pursuits/paint.yaml) |
 | 往后碰上的事 | [`content/events/read.yaml`](../content/events/read.yaml)（`rb_`）、[`paint.yaml`](../content/events/paint.yaml)（`pb_`），下文在 [`content/after/pursuits.yaml`](../content/after/pursuits.yaml) |
 | 走到头 | [`content/endings.yaml`](../content/endings.yaml) 的 `l_rp_*`、`e_two_names_book` |
+| 回来的那件摆在卡上 | [`keepsake.gd`](../client/scripts/pursuit/keepsake.gd) |
 | 把画画出来 | [`paint_art.gd`](../client/scripts/pursuit/paint_art.gd)、[`paint_card.gd`](../client/scripts/pursuit/paint_card.gd)、`client/shaders/paint_{flow,stroke,finish}.gdshader` |
 | 测试 | [`server/test/read_paint.test.mjs`](../server/test/read_paint.test.mjs)、[`client/tests/unit_paint.gd`](../client/tests/unit_paint.gd) |
 
@@ -45,13 +46,20 @@
 
 - **用上了**：书里看来的一句，日子里正好用得着。哪一项都不是「标准答案」，不照着做也有下文。
 - **找回来**：自己的画挂在别人家墙上；诗底下多了一行 TA 的字；孩子指着页边问这句谁划的。
+- **接着当年那件**：十岁往书里夹的半张纸、画背面标的价、换出去的那张，几十年后回来的**就是那一件**（`requires.work.seen`，说起过的那件单子满了也不丢）。怎么接的，结局里认。
 - 事件里**不写画上是什么颜色、什么天气**：那张画是照当天画的，写死了会对不上。
 
-量过的数（测试里那四十世，一个一直读书、一个一直画画）：一世两个人一共碰上 16～23 件。真人会换着练，比这少。
+**一定会来。** 各自的事都写成 `arc`（`rbkid.1`、`pbmid.3` 这样按岁数排的号，一个号底下两三件里挑一件），够条件就来，一天至多一件。放在随机池里，练了一辈子的人一世才碰上两三件。加新事件照这个写，`minAge` 和左右两件错开两三岁，别挤在一处。
+
+**枕边书、兜里的小本子。** 练得快的人总做最新那一样，中间的书和画会一直没看、没画，后头就无从找回来。所以手上做着新的，每八九轮顺手补一件落下的：不抢正经那件的进度，不多给熟练度，算数、上单子、打 `pm_`。规则是 `pursuitSide`（`pursuit.ts`），补哪几类写在 `pursuit_read.ts` 的 `READ_SIDE`、`pursuit_paint.ts` 的 `PAINT_SIDE`。手上闲着的时候，人偶尔也会念叨一句两年前的那件（`workSay`）。
+
+**卡上摆着那一件。** 事件带着作品来的时候，左边摆的就是它：画是当年照舞台画下来的那一张；书是照书名画的书皮，放得越久越旧，四十年往上夹着纸条、印着杯子圈；诗是稿纸，歌是谱子。
+
+量过的数（12-28，打分那把尺子：八岁起隔一天停下来练八分钟，种子 2201、2203）：看书的一世回来 17、17 件，画画的 16、16 件；改之前是 2～4 件、4～5 件。
 
 ## 5. 接着加的时候
 
 - 加一件做得出的东西：写进 `paint.yaml` / `read.yaml`；想让它往后回来，就在 `events/` 里认它的 `pm_`。
 - 画上是什么由取景说了算，所以画的名字和那句话**别写死画的是哪样东西**（一个杯子、一双手），写怎么画的、画的时候碰上了什么。画人的在 `paint_art.gd` 的 `SITTER` 里写明是谁坐着；`client/tests/unit_paint.gd` 查画材和坐着的人认不认得。
-- 只有 `again: true` 的东西（随手画的、又写一本）不打 `pm_`，别拿来当条件。
+- 只有 `again: true` 的东西（随手画的、又写一本）不打 `pm_`，别拿来当条件。会做好多回的写上 `titles`，一回换一个名字。
 - 新事件的 id 用 `rb_` / `pb_` 开头，`read_paint.test` 会自动查它排不排得上。`story.test` 不练爱好，读 `pu_` / `pm_` 的它一律放过去。

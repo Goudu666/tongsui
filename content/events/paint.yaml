@@ -7,7 +7,8 @@
 - id: pb_door
   kind: solo
   stage: childhood
-  weight: 14
+  weight: 10
+  arc: pbkid.1
   requires: { minAge: 5, maxAge: 11, flags: [pm_paint_first] }
   title: 门后头
   text: 你画对门的那张，对门贴在了自家门后头。门一关，正好跟你脸对脸。脑袋上多了两根胡子。
@@ -28,7 +29,8 @@
 - id: pb_whowall
   kind: solo
   stage: childhood
-  weight: 14
+  weight: 10
+  arc: pbkid.1
   requires: { minAge: 6, maxAge: 11, flags: [pu_paint_2] }
   title: 墙上的马
   text: 过道刚刷的白墙上，多了一匹蜡笔马。大人挨家问是谁画的。你兜里那支蓝的，露着半截。
@@ -49,7 +51,8 @@
 - id: pb_oldman
   kind: solo
   stage: teen
-  weight: 14
+  weight: 10
+  arc: pbteen.1
   requires: { minAge: 12, maxAge: 17, flags: [pm_paint_outing] }
   title: 说桥歪的那位
   text: 总站你背后看画的那位大爷，今天搬了马扎来，坐下说：把我也画进去，画小点。
@@ -70,7 +73,8 @@
 - id: pb_textbook
   kind: solo
   stage: teen
-  weight: 12
+  weight: 10
+  arc: pbteen.1
   requires: { minAge: 12, maxAge: 17, flags: [pu_paint_4] }
   title: 课本边上
   text: 课本边上让你画满了小人，翻快了会跑。同桌翻得正起劲，老师站在了后头。
@@ -91,7 +95,8 @@
 - id: pb_window
   kind: solo
   stage: young
-  weight: 12
+  weight: 10
+  arc: pbyoung.1
   requires: { minAge: 20, maxAge: 29, flags: [pm_paint_postman], local: true }
   title: 窗口换了人
   text: 传达室换了个年轻的。你画的那张大爷还贴在窗口上，边都黄了。那人说，没让揭。
@@ -112,7 +117,8 @@
 - id: pb_tinyphoto
   kind: solo
   stage: young
-  weight: 14
+  weight: 10
+  arc: pbyoung.1
   requires: { minAge: 18, maxAge: 29, flags: [pu_paint_5] }
   title: 指甲盖大
   text: 一位街坊拿来张指甲盖大的旧照片，问能不能画大点。家里就剩这一张了。
@@ -133,10 +139,11 @@
 - id: pb_elsewhere
   kind: solo
   stage: middle
-  weight: 14
-  requires: { minAge: 30, maxAge: 59, flags: [pu_paint_5] }
+  weight: 10
+  arc: pbmid.1
+  requires: { work: { p: paint, tag: [crayon, pencil, water, portrait, oil, illustration], old: 10 }, minAge: 30, maxAge: 57, flags: [pu_paint_5] }
   title: 别人家的墙
-  text: 去人家家里坐坐，墙上挂着你十几岁时候画的一张。主人说旧货摊上淘的，不知道谁画的。
+  text: "去人家家里坐坐，墙上挂着你的《{work}》。主人说旧货摊上淘的，不知道谁画的。"
   options:
     - id: quiet
       text: 没说，多看了几眼
@@ -154,7 +161,8 @@
 - id: pb_apron
   kind: solo
   stage: middle
-  weight: 14
+  weight: 10
+  arc: pbmid.2
   requires: { minAge: 38, maxAge: 59, flags: [pm_paint_ma] }
   title: 围裙带子
   text: 翻相册，掉出来你画的那张背影。围裙带子系着个死结。
@@ -175,7 +183,8 @@
 - id: pb_addone
   kind: solo
   stage: middle
-  weight: 14
+  weight: 10
+  arc: pbmid.2
   requires: { minAge: 30, maxAge: 59, flags: [pu_paint_3, has_kid] }
   title: 添了一笔
   text: 画了半个月的那张，今天多了个蓝太阳，还没干。孩子把手背在身后。
@@ -196,8 +205,9 @@
 - id: pb_paintover
   kind: solo
   stage: middle
-  weight: 16
-  requires: { minAge: 30, maxAge: 59, flags: [pm_paint_wall], alone: false }
+  weight: 10
+  arc: pbmid.3
+  requires: { minAge: 36, maxAge: 59, flags: [pm_paint_wall], alone: false }
   title: 要刷了
   text: 拐角那面墙要重刷。工人拎着桶站在画跟前，问：这有主没有？
   options:
@@ -217,8 +227,9 @@
 - id: pb_guestbook
   kind: solo
   stage: middle
-  weight: 16
-  requires: { minAge: 30, maxAge: 59, flags: [pm_paint_show, pm_paint_outing] }
+  weight: 10
+  arc: pbmid.4
+  requires: { minAge: 42, maxAge: 59, flags: [pm_paint_show, pm_paint_outing] }
   title: 留言本
   text: 展上那本留言本，有一页只写了一句：桥没这么歪。底下没留名字。
   options:
@@ -238,7 +249,8 @@
 - id: pb_pocket
   kind: solo
   stage: old
-  weight: 16
+  weight: 10
+  arc: pbold.2
   requires: { minAge: 60, flags: [pm_paint_ta], alone: false }
   title: 说不像的那张
   text: TA 旧大衣的里兜里，叠着你头一回画的那张像。
@@ -259,7 +271,8 @@
 - id: pb_shaky
   kind: solo
   stage: old
-  weight: 14
+  weight: 10
+  arc: pbold.3
   requires: { minAge: 65, flags: [pu_paint_6] }
   title: 手抖
   text: 一条直线，画了三遍，三条都是水波纹。
@@ -280,8 +293,9 @@
 - id: pb_invite
   kind: solo
   stage: old
-  weight: 16
-  requires: { minAge: 60, flags: [pm_paint_pupil] }
+  weight: 10
+  arc: pbold.3
+  requires: { minAge: 65, flags: [pm_paint_pupil] }
   title: 徒弟的展
   text: 头一张挂的是你，鼻子大得没边。
   options:
@@ -301,7 +315,8 @@
 - id: pb_newface
   kind: solo
   stage: old
-  weight: 16
+  weight: 10
+  arc: pbold.2
   requires: { minAge: 60, flags: [pm_paint_everyone] }
   title: 怎么没我
   text: 新搬来的孩子指着全楼那张画问：怎么没我？
@@ -318,6 +333,320 @@
       text: 笔给孩子，自己添
       tags: [adventure]
       effects: { self: { mood: 7 } }
+
+# ======================== 画回来 ========================
+
+- id: pb_c_back
+  kind: solo
+  stage: childhood
+  weight: 10
+  arc: pbkid.2
+  requires: { work: { p: paint, tag: [crayon, pencil, water, portrait, oil, illustration] }, minAge: 10, maxAge: 11, flags: [p_known] }
+  title: 翻过来写
+  text: "《{work}》画完了。你把纸翻过来，在背面写了一行小字，谁也没告诉。"
+  options:
+    - id: price
+      text: 写：值一百块
+      tags: [competitive]
+      effects: { self: { charm: 0.2, mood: 5 }, flags: [rx_pb_price] }
+    - id: again
+      text: 写：长大再画一遍
+      tags: [patient]
+      effects: { self: { mind: 0.2, mood: 4 }, flags: [rx_pb_again] }
+    - id: gift
+      text: 写：送给 TA
+      tags: [gentle]
+      effects: { self: { mood: 5 }, flags: [rx_pb_gift] }
+
+- id: pb_c_upside
+  kind: solo
+  stage: childhood
+  weight: 10
+  arc: pbkid.3
+  requires: { work: { p: paint, tag: [crayon, pencil, water, portrait, oil, illustration] }, minAge: 8, maxAge: 11 }
+  title: 贴倒了
+  text: 老师把《{work}》贴在教室后墙上，贴倒了。全班都说好看。
+  options:
+    - id: say
+      text: 举手说，倒了
+      tags: [responsible]
+      effects: { self: { charm: 0.2, mood: 3 } }
+    - id: tilt
+      text: 不说，歪着头看
+      tags: [patient]
+      effects: { self: { mood: 6 } }
+    - id: fix
+      text: 放学自己去正过来
+      tags: [adventure]
+      effects: { self: { body: 0.2, mood: 4 } }
+
+- id: pb_t_swap
+  kind: solo
+  stage: teen
+  weight: 10
+  arc: pbteen.2
+  requires: { work: { p: paint, tag: [crayon, pencil, water, portrait, oil, illustration] }, minAge: 14, maxAge: 17, flags: [p_known], notFlags: [p_estranged], alone: false }
+  title: 拿什么换
+  text: TA 看中了你那张《{work}》，掏了半天兜，掏出半包话梅、一个螺丝帽，问你够不够。
+  options:
+    - id: plum
+      text: 收话梅，画给 TA
+      tags: [gentle]
+      effects: { self: { mood: 5, hunger: 3 }, other: { mood: 6 }, bond: { close: 3 }, flags: [rx_pb_swap] }
+    - id: both
+      text: 螺丝帽也要
+      tags: [competitive]
+      effects: { self: { mood: 7 }, other: { mood: 4 }, bond: { close: 2 }, flags: [rx_pb_swap] }
+    - id: better
+      text: 不换，说画张更好的
+      tags: [patient]
+      effects: { self: { charm: 0.3, mood: 3 } }
+
+- id: pb_y_crack
+  kind: solo
+  stage: young
+  weight: 10
+  arc: pbyoung.2
+  requires: { work: { p: paint, tag: [crayon, pencil, water, portrait, oil, illustration], old: 1 }, minAge: 22, maxAge: 29, flags: [p_known], notFlags: [p_estranged], alone: false }
+  title: 墙上那道缝
+  text: 去 TA 屋里，你的《{work}》挂在床头。TA 说墙上有道缝，挡一挡。
+  options:
+    - id: lift
+      text: 掀开看看
+      tags: [adventure]
+      effects: { self: { mood: 7 }, other: { mood: 3 }, bond: { close: 3 } }
+    - id: bigger
+      text: 说，给你画张大的
+      tags: [responsible]
+      effects: { self: { charm: 0.2, mood: 5 }, other: { mood: 5 }, bond: { close: 2 } }
+    - id: sit
+      text: 没说话，多坐了会儿
+      tags: [patient]
+      effects: { self: { mood: 6 }, other: { mood: 6 }, bond: { close: 2, sync: 1 } }
+
+- id: pb_y_wind
+  kind: solo
+  stage: young
+  weight: 10
+  arc: pbyoung.3
+  requires: { work: { p: paint, tag: [crayon, pencil, water, portrait, oil, illustration] }, minAge: 25, maxAge: 29 }
+  title: 追了两条街
+  text: 车一颠，《{work}》飞了出去。后头骑车的人捡着了，蹬了两条街追上你。
+  options:
+    - id: give
+      text: 说，那就归您
+      tags: [gentle]
+      effects: { self: { charm: 0.2, mood: 6 } }
+    - id: noodle
+      text: 接过来，请人吃碗面
+      tags: [responsible]
+      cost: 2
+      effects: { self: { mood: 6, hunger: 10 } }
+    - id: ask
+      text: 问，画得怎么样
+      tags: [competitive]
+      effects: { self: { charm: 0.1, mood: 4 } }
+
+- id: pb_m_kidcopy
+  kind: solo
+  stage: middle
+  weight: 10
+  arc: pbmid.4
+  requires: { work: { p: paint, tag: [crayon, pencil, water, portrait, oil, illustration], old: 10 }, minAge: 30, maxAge: 57, kidAge: [6, 13] }
+  title: 描了一张
+  text: 孩子把你的《{work}》描了一张，当作业交了，得了优。你那会儿得的是良。
+  options:
+    - id: praise
+      text: 说，描得好
+      tags: [gentle]
+      effects: { self: { mood: 5 } }
+    - id: teacher
+      text: 去找老师说理
+      tags: [competitive]
+      effects: { self: { charm: 0.1, mood: 5 } }
+    - id: pair
+      text: 两张挂在一块儿
+      tags: [patient]
+      effects: { self: { mood: 6 } }
+
+- id: pb_m_price
+  kind: solo
+  stage: middle
+  weight: 10
+  arc: pbmid.5
+  requires: { work: { p: paint, seen: pb_c_back }, minAge: 45, maxAge: 59, flags: [rx_pb_price] }
+  title: 标好的价
+  text: 裱画的师傅把《{work}》翻过来，抬头看你：这张您早标好价了，一千块。
+  options:
+    - id: low
+      text: 说，那会儿小，要少了
+      tags: [competitive]
+      effects: { self: { charm: 0.1, mood: 7 } }
+    - id: both
+      text: 请师傅把背面也露着
+      tags: [adventure]
+      cost: 2
+      effects: { self: { mood: 7 }, flags: [rx_pb_both] }
+    - id: offer
+      text: 问师傅，您给多少
+      tags: [gentle]
+      effects: { self: { mood: 6 } }
+
+- id: pb_m_again
+  kind: solo
+  stage: middle
+  weight: 10
+  arc: pbmid.5
+  requires: { work: { p: paint, seen: pb_c_back }, minAge: 45, maxAge: 59, flags: [rx_pb_again] }
+  title: 不会写的字
+  text: 裱画的师傅揭下《{work}》，背面有字：长大再画一。后头画了个圈。
+  options:
+    - id: paint
+      text: 回家就画
+      tags: [responsible]
+      effects: { self: { charm: 0.2, mood: 6, energy: -5 }, flags: [rx_pb_redo] }
+    - id: fill
+      text: 把那个字补上
+      tags: [patient]
+      effects: { self: { mind: 0.1, mood: 5 } }
+    - id: leave
+      text: 让师傅照原样裱进去
+      tags: [gentle]
+      effects: { self: { mood: 7 } }
+
+- id: pb_m_gift
+  kind: solo
+  stage: middle
+  weight: 10
+  arc: pbmid.5
+  requires: { work: { p: paint, seen: pb_c_back }, minAge: 45, maxAge: 59, flags: [rx_pb_gift], notFlags: [p_estranged], alone: false }
+  title: 没擦干净
+  text: 裱画的师傅揭下《{work}》，背面有 TA 的名字，擦过。TA 就在边上站着。
+  options:
+    - id: give
+      text: 说，那就给你
+      tags: [gentle]
+      effects: { self: { mood: 7 }, other: { mood: 8 }, bond: { close: 4 } }
+    - id: forget
+      text: 说，记不清了
+      tags: [patient]
+      effects: { self: { mood: 4 }, other: { mood: 5 }, bond: { close: 2 } }
+    - id: light
+      text: 把灯挪近点
+      tags: [adventure]
+      effects: { self: { mood: 6 }, other: { mood: 6 }, bond: { close: 3, sync: 1 } }
+
+- id: pb_o_swap
+  kind: solo
+  stage: old
+  weight: 10
+  arc: pbold.1
+  requires: { work: { p: paint, seen: pb_t_swap }, minAge: 70, flags: [rx_pb_swap], notFlags: [p_estranged], alone: false }
+  title: 补差价
+  text: TA 递来半包话梅：《{work}》，当年给少了。
+  options:
+    - id: eat
+      text: 当场拆开
+      tags: [gentle]
+      effects: { self: { mood: 8, hunger: 3 }, other: { mood: 7 }, bond: { close: 3 }, flags: [rx_pb_paid] }
+    - id: more
+      text: 说，再添一包
+      tags: [competitive]
+      effects: { self: { mood: 7 }, other: { mood: 6 }, bond: { close: 2, sync: 1 }, flags: [rx_pb_paid] }
+    - id: where
+      text: 问，画还在不在
+      tags: [patient]
+      effects: { self: { mood: 7 }, other: { mood: 5 }, bond: { close: 3 } }
+
+- id: pb_o_place
+  kind: solo
+  stage: old
+  weight: 10
+  arc: pbold.4
+  requires: { work: { p: paint, tag: [pencil, water], old: 30 }, minAge: 62, local: true }
+  title: 比着看
+  text: 你拿着《{work}》，站回画它的那个地方。
+  options:
+    - id: redraw
+      text: 比着再画一张
+      tags: [responsible]
+      effects: { self: { charm: 0.1, mood: 6, energy: -4 } }
+    - id: ask
+      text: 问过路的，像不像
+      tags: [adventure]
+      effects: { self: { mood: 6 } }
+    - id: stay
+      text: 站到天黑
+      tags: [patient]
+      effects: { self: { mind: 0.1, mood: 4 } }
+
+- id: pb_o_roll
+  kind: solo
+  stage: old
+  weight: 10
+  arc: pbold.5
+  requires: { work: { p: paint, tag: [crayon, pencil, water, portrait, oil, illustration], old: 5 }, minAge: 60, flags: [p_known], notFlags: [p_estranged], alone: true }
+  title: 一卷画
+  text: TA 留下一卷你的画，《{work}》在最外头。
+  options:
+    - id: spread
+      text: 一张一张摊开
+      tags: [gentle]
+      effects: { self: { mood: 6 } }
+    - id: tie
+      text: 照原样捆好
+      tags: [patient]
+      effects: { self: { mood: 4 } }
+    - id: hang
+      text: 把这张挂上
+      tags: [adventure]
+      effects: { self: { charm: 0.1, mood: 5 } }
+
+# ======================== TA 画的 ========================
+
+- id: pb_t_ta
+  kind: solo
+  stage: teen
+  weight: 10
+  arc: pbta.1
+  requires: { work: { p: paint, tag: [crayon, pencil, water, portrait, oil, illustration], by: ta }, minAge: 12, maxAge: 17, flags: [p_known], notFlags: [p_estranged], alone: false }
+  title: 替 TA 看摊
+  text: TA 的《{work}》晾在外头，让你看着，别让风刮了。风真来了。
+  options:
+    - id: hands
+      text: 两只手按住
+      tags: [responsible]
+      effects: { self: { body: 0.2, mood: 3 }, other: { mood: 4 }, bond: { close: 2 } }
+    - id: back
+      text: 拿后背挡着风
+      tags: [gentle]
+      effects: { self: { body: 0.1, mood: 4 }, other: { mood: 5 }, bond: { close: 2, sync: 1 } }
+    - id: shout
+      text: 喊 TA 快来
+      tags: [adventure]
+      effects: { self: { charm: 0.2, mood: 4 }, bond: { close: 1 } }
+
+- id: pb_m_ta
+  kind: solo
+  stage: middle
+  weight: 10
+  arc: pbta.2
+  requires: { work: { p: paint, tag: [crayon, pencil, water, portrait, oil, illustration], by: ta, old: 1 }, minAge: 30, maxAge: 57, flags: [p_known], notFlags: [p_estranged], alone: false }
+  title: 怎么没画你
+  text: 有人看着 TA 的《{work}》问，怎么没画你。TA 说，画了，手往画外头一指。
+  options:
+    - id: stand
+      text: 走过去，站那儿
+      tags: [adventure]
+      effects: { self: { charm: 0.1, mood: 7 }, other: { mood: 5 }, bond: { close: 3 } }
+    - id: where
+      text: 问，哪边
+      tags: [patient]
+      effects: { self: { mood: 6 }, other: { mood: 4 }, bond: { close: 2 } }
+    - id: water
+      text: 给 TA 递杯水
+      tags: [gentle]
+      effects: { self: { mood: 5 }, other: { mood: 6 }, bond: { close: 2, sync: 1 } }
 
 # ======================== 两个人，有一个爱画画 ========================
 

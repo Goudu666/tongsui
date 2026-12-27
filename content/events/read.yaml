@@ -10,7 +10,7 @@
 - id: rb_pot
   kind: solo
   stage: childhood
-  weight: 10
+  weight: 0.5
   arc: rbkid.1
   requires: { minAge: 6, maxAge: 11, flags: [pm_read_home] }
   title: 糊了的锅
@@ -33,7 +33,7 @@
   kind: solo
   stage: childhood
   seasons: [summer]
-  weight: 10
+  weight: 0.5
   arc: rbkid.3
   requires: { minAge: 9, maxAge: 11, flags: [pm_read_sky] }
   title: 数三下
@@ -55,7 +55,7 @@
 - id: rb_north
   kind: solo
   stage: teen
-  weight: 10
+  weight: 0.5
   arc: rbteen.1
   requires: { minAge: 12, maxAge: 17, flags: [pm_read_sky] }
   title: 岔道
@@ -77,7 +77,7 @@
 - id: rb_table
   kind: solo
   stage: young
-  weight: 10
+  weight: 0.5
   arc: rbyoung.2
   requires: { minAge: 21, maxAge: 29, flags: [pm_read_home] }
   title: 桌子晃
@@ -99,7 +99,7 @@
 - id: rb_gloves
   kind: solo
   stage: young
-  weight: 10
+  weight: 0.5
   arc: rbyoung.2
   requires: { minAge: 21, maxAge: 29, flags: [pm_read_sand], alone: false }
   title: 一副手套
@@ -121,7 +121,7 @@
 - id: rb_ward
   kind: solo
   stage: middle
-  weight: 10
+  weight: 0.5
   arc: rbmid.5
   requires: { minAge: 45, maxAge: 59, flags: [pm_read_night] }
   title: 天黑了
@@ -143,7 +143,7 @@
 - id: rb_grain
   kind: solo
   stage: middle
-  weight: 10
+  weight: 0.5
   arc: rbmid.3
   requires: { minAge: 36, maxAge: 57, flags: [pm_read_wood], alone: false }
   title: 说不到一块
@@ -165,7 +165,7 @@
 - id: rb_lace
   kind: solo
   stage: old
-  weight: 10
+  weight: 0.5
   arc: rbold.2
   requires: { minAge: 60, flags: [pm_read_slow], alone: false }
   title: 鞋带
@@ -187,7 +187,7 @@
 - id: rb_halllamp
   kind: solo
   stage: old
-  weight: 10
+  weight: 0.5
   arc: rbold.2
   requires: { minAge: 60, flags: [pm_read_lamp] }
   title: 门口的灯
@@ -211,7 +211,7 @@
 - id: rb_ending
   kind: solo
   stage: childhood
-  weight: 10
+  weight: 0.5
   arc: rbkid.1
   requires: { minAge: 6, maxAge: 11, flags: [pm_read_lamp] }
   title: 末一页
@@ -233,7 +233,7 @@
 - id: rb_key
   kind: solo
   stage: teen
-  weight: 10
+  weight: 0.5
   arc: rbteen.1
   requires: { minAge: 12, maxAge: 17, flags: [pu_read_4] }
   title: 借书处的钥匙
@@ -255,7 +255,7 @@
 - id: rb_slip
   kind: solo
   stage: young
-  weight: 10
+  weight: 0.5
   arc: rbyoung.1
   requires: { minAge: 18, maxAge: 29, flags: [pm_read_stairs], alone: false }
   title: 多了一行
@@ -277,7 +277,7 @@
 - id: rb_glass
   kind: solo
   stage: young
-  weight: 10
+  weight: 0.5
   arc: rbyoung.2
   requires: { minAge: 21, maxAge: 29, flags: [pm_read_print] }
   title: 四四方方一小块
@@ -299,7 +299,7 @@
 - id: rb_same_page
   kind: solo
   stage: middle
-  weight: 10
+  weight: 0.5
   arc: rbmid.3
   requires: { minAge: 36, maxAge: 59, flags: [pm_read_clock], alone: false }
   title: 同一页
@@ -321,7 +321,7 @@
 - id: rb_who_marked
   kind: solo
   stage: middle
-  weight: 10
+  weight: 0.5
   arc: rbmid.2
   requires: { minAge: 30, maxAge: 59, flags: [pu_read_5, has_kid] }
   title: 谁划的
@@ -343,7 +343,7 @@
 - id: rb_its_me
   kind: solo
   stage: middle
-  weight: 10
+  weight: 0.5
   arc: rbmid.1
   requires: { minAge: 30, maxAge: 59, flags: [pm_read_floors] }
   title: 书里那个人
@@ -365,7 +365,7 @@
 - id: rb_tiger
   kind: solo
   stage: middle
-  weight: 10
+  weight: 0.5
   arc: rbmid.4
   requires: { minAge: 42, maxAge: 59, flags: [pm_read_tiger] }
   title: 一双拖鞋
@@ -387,7 +387,7 @@
 - id: rb_bookbox
   kind: solo
   stage: old
-  weight: 10
+  weight: 0.5
   arc: rbold.4
   requires: { minAge: 65, flags: [pm_read_corner] }
   title: 还书
@@ -409,7 +409,7 @@
 - id: rb_pencil_note
   kind: solo
   stage: old
-  weight: 10
+  weight: 0.5
   arc: rbold.3
   requires: { minAge: 62, flags: [pm_read_tongsui], alone: false }
   title: 铅笔字
@@ -433,7 +433,7 @@
 - id: rb_c_note
   kind: solo
   stage: childhood
-  weight: 10
+  weight: 0.5
   arc: rbkid.2
   requires: { work: { p: read, tag: book }, minAge: 10, maxAge: 11 }
   title: 夹一张纸
@@ -455,7 +455,7 @@
 - id: rb_t_card
   kind: solo
   stage: teen
-  weight: 10
+  weight: 0.5
   arc: rbteen.2
   requires: { work: { p: read, tag: book, old: 1 }, minAge: 14, maxAge: 17, flags: [p_known], notFlags: [p_estranged], alone: false }
   title: 卡上的名字
@@ -477,7 +477,7 @@
 - id: rb_y_train
   kind: solo
   stage: young
-  weight: 10
+  weight: 0.5
   arc: rbyoung.1
   requires: { work: { p: read, tag: poem }, minAge: 18, maxAge: 29 }
   title: 佚名
@@ -499,7 +499,7 @@
 - id: rb_y_stall
   kind: solo
   stage: young
-  weight: 10
+  weight: 0.5
   arc: rbyoung.3
   requires: { work: { p: read, tag: book, old: 6 }, minAge: 25, maxAge: 29 }
   title: 旧书摊
@@ -522,7 +522,7 @@
 - id: rb_m_fake
   kind: solo
   stage: middle
-  weight: 10
+  weight: 0.5
   arc: rbmid.1
   requires: { work: { p: read, tag: mybook, old: 2 }, minAge: 30, maxAge: 57 }
   title: 错了一个字
@@ -545,7 +545,7 @@
 - id: rb_m_torch
   kind: solo
   stage: middle
-  weight: 10
+  weight: 0.5
   arc: rbmid.2
   requires: { work: { p: read, tag: book, old: 12 }, minAge: 30, maxAge: 57, kidAge: [6, 13] }
   title: 被窝里的光
@@ -568,7 +568,7 @@
 - id: rb_m_homework
   kind: solo
   stage: middle
-  weight: 10
+  weight: 0.5
   arc: rbmid.2
   requires: { work: { p: read, tag: poem, old: 6 }, minAge: 30, maxAge: 57, kidAge: [8, 16] }
   title: 作者想说什么
@@ -590,7 +590,7 @@
 - id: rb_m_quote
   kind: solo
   stage: middle
-  weight: 10
+  weight: 0.5
   arc: rbmid.3
   requires: { work: { p: read, tag: poem, old: 4 }, minAge: 36, maxAge: 57, flags: [p_known], notFlags: [p_estranged], alone: false }
   title: 拿你的话
@@ -612,7 +612,7 @@
 - id: rb_m_seventh
   kind: solo
   stage: middle
-  weight: 10
+  weight: 0.5
   arc: rbmid.4
   requires: { minAge: 42, maxAge: 57, flags: [pm_read_stairs] }
   title: 数台阶的
@@ -634,7 +634,7 @@
 - id: rb_m_extra
   kind: solo
   stage: middle
-  weight: 10
+  weight: 0.5
   arc: rbmid.6
   requires: { minAge: 48, maxAge: 57, flags: [pm_read_corner] }
   title: 多出来的书
@@ -656,7 +656,7 @@
 - id: rb_o_age
   kind: solo
   stage: old
-  weight: 10
+  weight: 0.5
   arc: rbold.1
   requires: { work: { p: read, seen: rb_c_note }, minAge: 60, flags: [rx_rb_age] }
   title: 你几岁了
@@ -678,7 +678,7 @@
 - id: rb_o_dark
   kind: solo
   stage: old
-  weight: 10
+  weight: 0.5
   arc: rbold.1
   requires: { work: { p: read, seen: rb_c_note }, minAge: 60, flags: [rx_rb_dark] }
   title: 还怕黑吗
@@ -700,7 +700,7 @@
 - id: rb_o_face
   kind: solo
   stage: old
-  weight: 10
+  weight: 0.5
   arc: rbold.1
   requires: { work: { p: read, seen: rb_c_note }, minAge: 60, flags: [rx_rb_face] }
   title: 半张纸
@@ -722,7 +722,7 @@
 - id: rb_o_voice
   kind: solo
   stage: old
-  weight: 10
+  weight: 0.5
   arc: rbold.3
   requires: { work: { p: read, tag: book, old: 30 }, minAge: 70, flags: [p_known], notFlags: [p_estranged], alone: false }
   title: 字都糊了
@@ -744,7 +744,7 @@
 - id: rb_o_lib
   kind: solo
   stage: old
-  weight: 10
+  weight: 0.5
   arc: rbold.4
   requires: { work: { p: read, tag: book, old: 30 }, minAge: 65 }
   title: 不要了的书
@@ -766,7 +766,7 @@
 - id: rb_o_pillow
   kind: solo
   stage: old
-  weight: 10
+  weight: 0.5
   arc: rbold.5
   requires: { work: { p: read, tag: poem, old: 5 }, minAge: 60, flags: [p_known], notFlags: [p_estranged], alone: true }
   title: 折过的角
@@ -790,7 +790,7 @@
 - id: rb_y_ta
   kind: solo
   stage: young
-  weight: 10
+  weight: 0.5
   arc: rbta.1
   requires: { work: { p: read, tag: poem, by: ta }, minAge: 18, maxAge: 29, flags: [p_known], notFlags: [p_estranged], alone: false }
   title: 写的谁
@@ -812,7 +812,7 @@
 - id: rb_m_ta
   kind: solo
   stage: middle
-  weight: 10
+  weight: 0.5
   arc: rbta.2
   requires: { work: { p: read, tag: mybook, by: ta }, minAge: 30, maxAge: 57, flags: [p_known], notFlags: [p_estranged], alone: false }
   title: 第几页

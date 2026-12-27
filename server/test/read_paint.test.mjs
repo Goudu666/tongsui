@@ -19,6 +19,11 @@ function lifeAt(turn, sd, flags = {}) {
   return s;
 }
 const top = () => ({ hunger: 80, energy: 80, mood: 70, clean: 80 });
+/** 别的长线（爱人、想要的那样东西）今天来了，照样过掉：不结的话天天都是它 */
+function pass(s, role, id) {
+  const e = C.events.find((x) => x.id === id);
+  if (e) s.log.push(G("lifeResolveEvent")(s, C, { eventId: id, kind: "solo", roles: [role], choices: { [role]: e.options[0].id }, shadow: [] }));
+}
 /** 做一轮 */
 function one(s, role, id, way, nth) {
   const def = hobby(id);
@@ -69,7 +74,7 @@ function fateOn(s) { G("worldStartDay")(s, C); return s.world.fate; }
       const f = fateOn(s);
       for (const [r, id] of [["qing", "read"], ["mei", "paint"]]) {
         const ev = f.arc?.[r];
-        if (!ev || !/^(rb|pb)_/.test(ev)) continue;
+        if (!ev || !/^(rb|pb)_/.test(ev)) { pass(s, r, ev); continue; }
         n[id]++;
         const e = mine.find((x) => x.id === ev), pick = e.options[sd % e.options.length].id;
         const pe = { eventId: ev, kind: "solo", roles: [r], choices: { [r]: pick }, shadow: [] };
@@ -135,7 +140,7 @@ function fateOn(s) { G("worldStartDay")(s, C); return s.world.fate; }
     const f = fateOn(s);
     for (const r of ["qing", "mei"]) {
       const e = past.find((x) => x.id === f.arc?.[r]);
-      if (!e) continue;
+      if (!e) { pass(s, r, f.arc?.[r]); continue; }
       const pe = { eventId: e.id, kind: "solo", roles: [r], choices: { [r]: e.options[0].id }, shadow: [] }, piece = G("workPiece")(s, C, pe);
       assert.ok(piece.life === 1 && left.some((w) => w.id === piece.id), `${e.id}：说的是上辈子真做过的那件`);
       const log = G("lifeResolveEvent")(s, C, pe);

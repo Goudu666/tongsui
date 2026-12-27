@@ -18,7 +18,7 @@
 - id: lv_ck_stool
   kind: solo
   stage: childhood
-  weight: 10
+  weight: 0.5
   arc: lvcook.1
   requires: { minAge: 7, maxAge: 11, flags: [pu_cook_2] }
   title: 板凳上的厨子
@@ -31,7 +31,7 @@
 - id: lv_ck_box
   kind: solo
   stage: teen
-  weight: 10
+  weight: 0.5
   arc: lvcook.2
   requires: { minAge: 12, maxAge: 17, work: { p: cook, tag: dish } }
   title: 换饭盒
@@ -44,7 +44,7 @@
 - id: lv_ck_wed
   kind: solo
   stage: young
-  weight: 10
+  weight: 0.5
   arc: lvcook.3
   requires: { minAge: 23, maxAge: 29, flags: [rx_lv_box] }
   title: 同桌的喜帖
@@ -57,7 +57,7 @@
 - id: lv_ck_cover
   kind: solo
   stage: young
-  weight: 10
+  weight: 0.5
   arc: lvcook.4
   requires: { minAge: 20, maxAge: 29, alone: false, notFlags: [p_estranged], work: { p: cook, tag: dish, by: ta } }
   title: 扣着的盘子
@@ -70,7 +70,7 @@
 - id: lv_ck_menu
   kind: solo
   stage: middle
-  weight: 10
+  weight: 0.5
   arc: lvcook.5
   requires: { minAge: 32, maxAge: 56, flags: [pu_cook_6], work: { p: cook, tag: dish } }
   title: 菜牌上的三楼
@@ -83,7 +83,7 @@
 - id: lv_ck_fever
   kind: solo
   stage: middle
-  weight: 10
+  weight: 0.5
   arc: lvcook.6
   requires: { minAge: 34, maxAge: 59, alone: false, notFlags: [p_estranged], flags: [pm_cook_sick] }
   title: 糊了的粥
@@ -96,7 +96,7 @@
 - id: lv_ck_phone
   kind: solo
   stage: middle
-  weight: 10
+  weight: 0.5
   arc: lvcook.7
   requires: { minAge: 44, maxAge: 59, flags: [pu_cook_5] }
   title: 少许是多少
@@ -109,7 +109,7 @@
 - id: lv_ck_salt
   kind: solo
   stage: old
-  weight: 10
+  weight: 0.5
   arc: lvcook.8
   requires: { minAge: 62, maxAge: 88, alone: false, notFlags: [p_estranged], flags: [pu_cook_5] }
   title: 放了两回盐
@@ -122,7 +122,7 @@
 - id: lv_ck_last
   kind: solo
   stage: old
-  weight: 10
+  weight: 0.5
   arc: lvcook.9
   requires: { minAge: 66, maxAge: 95, flags: [pu_cook_8], work: { p: cook, tag: dish, old: 10 } }
   title: 桌上缺的一个菜
@@ -137,7 +137,7 @@
 - id: lv_gr_sill
   kind: solo
   stage: childhood
-  weight: 10
+  weight: 0.5
   arc: lvgrow.1
   requires: { minAge: 7, maxAge: 11, flags: [pm_grow_bean] }
   title: 最高的那根
@@ -150,7 +150,7 @@
 - id: lv_gr_keys
   kind: solo
   stage: teen
-  weight: 10
+  weight: 0.5
   arc: lvgrow.2
   requires: { minAge: 12, maxAge: 17, flags: [pu_grow_3] }
   title: 七盆花的钥匙
@@ -163,7 +163,7 @@
 - id: lv_gr_across
   kind: solo
   stage: young
-  weight: 10
+  weight: 0.5
   arc: lvgrow.3
   requires: { minAge: 19, maxAge: 29, flags: [pu_grow_3], work: { p: grow, tag: plant } }
   title: 对面窗台
@@ -176,7 +176,7 @@
 - id: lv_gr_trip
   kind: solo
   stage: young
-  weight: 10
+  weight: 0.5
   arc: lvgrow.4
   requires: { minAge: 21, maxAge: 29, alone: false, notFlags: [p_estranged], flags: [pu_grow_4] }
   title: 一盆没死
@@ -189,7 +189,7 @@
 - id: lv_gr_beanback
   kind: solo
   stage: middle
-  weight: 10
+  weight: 0.5
   arc: lvgrow.5
   requires: { minAge: 31, maxAge: 52, flags: [rx_lv_bean] }
   title: 种豆的来信
@@ -202,7 +202,7 @@
 - id: lv_gr_red
   kind: solo
   stage: middle
-  weight: 10
+  weight: 0.5
   arc: lvgrow.6
   requires: { minAge: 31, maxAge: 56, flags: [gr_tree] }
   title: 树上的红圈
@@ -215,7 +215,7 @@
 - id: lv_gr_fourth
   kind: solo
   stage: middle
-  weight: 10
+  weight: 0.5
   arc: lvgrow.7
   requires: { minAge: 38, maxAge: 59, flags: [pu_grow_6] }
   title: 第四代
@@ -228,7 +228,7 @@
 - id: lv_gr_shade
   kind: solo
   stage: old
-  weight: 10
+  weight: 0.5
   arc: lvgrow.8
   requires: { minAge: 60, maxAge: 92, flags: [rx_lv_tree] }
   title: 树底下的人
@@ -241,7 +241,7 @@
 - id: lv_gr_water
   kind: solo
   stage: old
-  weight: 10
+  weight: 0.5
   arc: lvgrow.9
   requires: { minAge: 64, maxAge: 95, flags: [pu_grow_5], work: { p: grow, tag: plant } }
   title: 浇花的人
@@ -256,7 +256,7 @@
 - id: lv_ch_dusk
   kind: solo
   stage: childhood
-  weight: 10
+  weight: 0.5
   arc: lvchess.1
   requires: { minAge: 7, maxAge: 11, flags: [pu_chess_2] }
   title: 天黑的棋摊
@@ -269,7 +269,7 @@
 - id: lv_ch_paper
   kind: solo
   stage: teen
-  weight: 10
+  weight: 0.5
   arc: lvchess.2
   requires: { minAge: 12, maxAge: 17, flags: [pu_chess_3] }
   title: 纸上多了一步
@@ -282,7 +282,7 @@
 - id: lv_ch_boss
   kind: solo
   stage: young
-  weight: 10
+  weight: 0.5
   arc: lvchess.3
   requires: { minAge: 22, maxAge: 29, flags: [pu_chess_5], notFlags: [grad, phd, job_odd] }
   title: 午休那盘棋
@@ -295,7 +295,7 @@
 - id: lv_ch_rival
   kind: solo
   stage: young
-  weight: 10
+  weight: 0.5
   arc: lvchess.4
   requires: { minAge: 19, maxAge: 29, flags: [cs_rival] }
   title: 老对手搬家
@@ -308,7 +308,7 @@
 - id: lv_ch_rook
   kind: solo
   stage: middle
-  weight: 12
+  weight: 0.6
   arc: lvchess.5
   requires: { minAge: 32, maxAge: 52, flags: [pu_chess_4] }
   title: 让了一辈子的车
@@ -321,7 +321,7 @@
 - id: lv_ch_keeper
   kind: solo
   stage: middle
-  weight: 10
+  weight: 0.5
   arc: lvchess.6
   requires: { minAge: 34, maxAge: 59, flags: [pm_chess_mailend] }
   title: 守灯塔的
@@ -334,7 +334,7 @@
 - id: lv_ch_door
   kind: solo
   stage: middle
-  weight: 10
+  weight: 0.5
   arc: lvchess.7
   requires: { minAge: 36, maxAge: 59, alone: false, notFlags: [p_estranged], flags: [cs_vs] }
   title: 门框上的账
@@ -347,7 +347,7 @@
 - id: lv_ch_seat
   kind: solo
   stage: old
-  weight: 10
+  weight: 0.5
   arc: lvchess.8
   requires: { minAge: 61, maxAge: 94, flags: [rx_lv_rook] }
   title: 那张马扎
@@ -362,7 +362,7 @@
 - id: lv_ph_roll
   kind: solo
   stage: childhood
-  weight: 10
+  weight: 0.5
   arc: lvphoto.1
   requires: { minAge: 7, maxAge: 11, flags: [pm_photo_first] }
   title: 三十六张
@@ -375,7 +375,7 @@
 - id: lv_ph_grad
   kind: solo
   stage: teen
-  weight: 10
+  weight: 0.5
   arc: lvphoto.2
   requires: { minAge: 14, maxAge: 17, flags: [pu_photo_3] }
   title: 按快门的人
@@ -388,7 +388,7 @@
 - id: lv_ph_drawer
   kind: solo
   stage: young
-  weight: 10
+  weight: 0.5
   arc: lvphoto.3
   requires: { minAge: 19, maxAge: 29, alone: false, notFlags: [p_estranged], work: { p: photo, tag: studio, by: ta } }
   title: 一抽屉的你
@@ -401,7 +401,7 @@
 - id: lv_ph_stranger
   kind: solo
   stage: young
-  weight: 10
+  weight: 0.5
   arc: lvphoto.4
   requires: { minAge: 21, maxAge: 29, flags: [pu_photo_4], work: { p: photo } }
   title: 贴在车棚里的
@@ -414,7 +414,7 @@
 - id: lv_ph_class
   kind: solo
   stage: middle
-  weight: 10
+  weight: 0.5
   arc: lvphoto.5
   requires: { minAge: 34, maxAge: 56, flags: [rx_lv_grad] }
   title: 照片里没有你
@@ -427,7 +427,7 @@
 - id: lv_ph_road
   kind: solo
   stage: middle
-  weight: 10
+  weight: 0.5
   arc: lvphoto.6
   requires: { minAge: 36, maxAge: 59, flags: [pm_photo_placefive] }
   title: 从前这儿什么样
@@ -440,7 +440,7 @@
 - id: lv_ph_name
   kind: solo
   stage: old
-  weight: 10
+  weight: 0.5
   arc: lvphoto.7
   requires: { minAge: 62, maxAge: 95, flags: [pu_photo_5] }
   title: 叫不上名字
@@ -453,7 +453,7 @@
 - id: lv_ph_later
   kind: solo
   stage: old
-  weight: 10
+  weight: 0.5
   arc: lvphoto.8
   requires: { minAge: 66, maxAge: 95, alone: false, notFlags: [p_estranged], flags: [pu_photo_6] }
   title: 以后用的

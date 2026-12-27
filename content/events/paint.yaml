@@ -7,7 +7,7 @@
 - id: pb_door
   kind: solo
   stage: childhood
-  weight: 10
+  weight: 0.5
   arc: pbkid.1
   requires: { minAge: 5, maxAge: 11, flags: [pm_paint_first] }
   title: 门后头
@@ -29,7 +29,7 @@
 - id: pb_whowall
   kind: solo
   stage: childhood
-  weight: 10
+  weight: 0.5
   arc: pbkid.1
   requires: { minAge: 6, maxAge: 11, flags: [pu_paint_2] }
   title: 墙上的马
@@ -51,7 +51,7 @@
 - id: pb_oldman
   kind: solo
   stage: teen
-  weight: 10
+  weight: 0.5
   arc: pbteen.1
   requires: { minAge: 12, maxAge: 17, flags: [pm_paint_outing] }
   title: 说桥歪的那位
@@ -73,7 +73,7 @@
 - id: pb_textbook
   kind: solo
   stage: teen
-  weight: 10
+  weight: 0.5
   arc: pbteen.1
   requires: { minAge: 12, maxAge: 17, flags: [pu_paint_4] }
   title: 课本边上
@@ -95,7 +95,7 @@
 - id: pb_window
   kind: solo
   stage: young
-  weight: 10
+  weight: 0.5
   arc: pbyoung.1
   requires: { minAge: 20, maxAge: 29, flags: [pm_paint_postman], local: true }
   title: 窗口换了人
@@ -117,7 +117,7 @@
 - id: pb_tinyphoto
   kind: solo
   stage: young
-  weight: 10
+  weight: 0.5
   arc: pbyoung.1
   requires: { minAge: 18, maxAge: 29, flags: [pu_paint_5] }
   title: 指甲盖大
@@ -139,7 +139,7 @@
 - id: pb_elsewhere
   kind: solo
   stage: middle
-  weight: 10
+  weight: 0.5
   arc: pbmid.1
   requires: { work: { p: paint, tag: [crayon, pencil, water, portrait, oil, illustration], old: 10 }, minAge: 30, maxAge: 57, flags: [pu_paint_5] }
   title: 别人家的墙
@@ -161,7 +161,7 @@
 - id: pb_apron
   kind: solo
   stage: middle
-  weight: 10
+  weight: 0.5
   arc: pbmid.2
   requires: { minAge: 38, maxAge: 59, flags: [pm_paint_ma] }
   title: 围裙带子
@@ -183,7 +183,7 @@
 - id: pb_addone
   kind: solo
   stage: middle
-  weight: 10
+  weight: 0.5
   arc: pbmid.2
   requires: { minAge: 30, maxAge: 59, flags: [pu_paint_3, has_kid] }
   title: 添了一笔
@@ -205,7 +205,7 @@
 - id: pb_paintover
   kind: solo
   stage: middle
-  weight: 10
+  weight: 0.5
   arc: pbmid.3
   requires: { minAge: 36, maxAge: 59, flags: [pm_paint_wall], alone: false }
   title: 要刷了
@@ -227,7 +227,7 @@
 - id: pb_guestbook
   kind: solo
   stage: middle
-  weight: 10
+  weight: 0.5
   arc: pbmid.4
   requires: { minAge: 42, maxAge: 59, flags: [pm_paint_show, pm_paint_outing] }
   title: 留言本
@@ -249,7 +249,7 @@
 - id: pb_pocket
   kind: solo
   stage: old
-  weight: 10
+  weight: 0.5
   arc: pbold.2
   requires: { minAge: 60, flags: [pm_paint_ta], alone: false }
   title: 说不像的那张
@@ -271,7 +271,7 @@
 - id: pb_shaky
   kind: solo
   stage: old
-  weight: 10
+  weight: 0.5
   arc: pbold.3
   requires: { minAge: 65, flags: [pu_paint_6] }
   title: 手抖
@@ -293,7 +293,7 @@
 - id: pb_invite
   kind: solo
   stage: old
-  weight: 10
+  weight: 0.5
   arc: pbold.3
   requires: { minAge: 65, flags: [pm_paint_pupil] }
   title: 徒弟的展
@@ -315,7 +315,7 @@
 - id: pb_newface
   kind: solo
   stage: old
-  weight: 10
+  weight: 0.5
   arc: pbold.2
   requires: { minAge: 60, flags: [pm_paint_everyone] }
   title: 怎么没我
@@ -339,7 +339,7 @@
 - id: pb_c_back
   kind: solo
   stage: childhood
-  weight: 10
+  weight: 0.5
   arc: pbkid.2
   requires: { work: { p: paint, tag: [crayon, pencil, water, portrait, oil, illustration] }, minAge: 10, maxAge: 11, flags: [p_known] }
   title: 翻过来写
@@ -361,7 +361,7 @@
 - id: pb_c_upside
   kind: solo
   stage: childhood
-  weight: 10
+  weight: 0.5
   arc: pbkid.3
   requires: { work: { p: paint, tag: [crayon, pencil, water, portrait, oil, illustration] }, minAge: 8, maxAge: 11 }
   title: 贴倒了
@@ -383,7 +383,7 @@
 - id: pb_t_swap
   kind: solo
   stage: teen
-  weight: 10
+  weight: 0.5
   arc: pbteen.2
   requires: { work: { p: paint, tag: [crayon, pencil, water, portrait, oil, illustration] }, minAge: 14, maxAge: 17, flags: [p_known], notFlags: [p_estranged], alone: false }
   title: 拿什么换
@@ -405,7 +405,7 @@
 - id: pb_y_crack
   kind: solo
   stage: young
-  weight: 10
+  weight: 0.5
   arc: pbyoung.2
   requires: { work: { p: paint, tag: [crayon, pencil, water, portrait, oil, illustration], old: 1 }, minAge: 22, maxAge: 29, flags: [p_known], notFlags: [p_estranged], alone: false }
   title: 墙上那道缝
@@ -427,7 +427,7 @@
 - id: pb_y_wind
   kind: solo
   stage: young
-  weight: 10
+  weight: 0.5
   arc: pbyoung.3
   requires: { work: { p: paint, tag: [crayon, pencil, water, portrait, oil, illustration] }, minAge: 25, maxAge: 29 }
   title: 追了两条街
@@ -450,7 +450,7 @@
 - id: pb_m_kidcopy
   kind: solo
   stage: middle
-  weight: 10
+  weight: 0.5
   arc: pbmid.4
   requires: { work: { p: paint, tag: [crayon, pencil, water, portrait, oil, illustration], old: 10 }, minAge: 30, maxAge: 57, kidAge: [6, 13] }
   title: 描了一张
@@ -472,7 +472,7 @@
 - id: pb_m_price
   kind: solo
   stage: middle
-  weight: 10
+  weight: 0.5
   arc: pbmid.5
   requires: { work: { p: paint, seen: pb_c_back }, minAge: 45, maxAge: 59, flags: [rx_pb_price] }
   title: 标好的价
@@ -495,7 +495,7 @@
 - id: pb_m_again
   kind: solo
   stage: middle
-  weight: 10
+  weight: 0.5
   arc: pbmid.5
   requires: { work: { p: paint, seen: pb_c_back }, minAge: 45, maxAge: 59, flags: [rx_pb_again] }
   title: 不会写的字
@@ -517,7 +517,7 @@
 - id: pb_m_gift
   kind: solo
   stage: middle
-  weight: 10
+  weight: 0.5
   arc: pbmid.5
   requires: { work: { p: paint, seen: pb_c_back }, minAge: 45, maxAge: 59, flags: [rx_pb_gift], notFlags: [p_estranged], alone: false }
   title: 没擦干净
@@ -539,7 +539,7 @@
 - id: pb_o_swap
   kind: solo
   stage: old
-  weight: 10
+  weight: 0.5
   arc: pbold.1
   requires: { work: { p: paint, seen: pb_t_swap }, minAge: 70, flags: [rx_pb_swap], notFlags: [p_estranged], alone: false }
   title: 补差价
@@ -561,7 +561,7 @@
 - id: pb_o_place
   kind: solo
   stage: old
-  weight: 10
+  weight: 0.5
   arc: pbold.4
   requires: { work: { p: paint, tag: [pencil, water], old: 30 }, minAge: 62, local: true }
   title: 比着看
@@ -583,7 +583,7 @@
 - id: pb_o_roll
   kind: solo
   stage: old
-  weight: 10
+  weight: 0.5
   arc: pbold.5
   requires: { work: { p: paint, tag: [crayon, pencil, water, portrait, oil, illustration], old: 5 }, minAge: 60, flags: [p_known], notFlags: [p_estranged], alone: true }
   title: 一卷画
@@ -607,7 +607,7 @@
 - id: pb_t_ta
   kind: solo
   stage: teen
-  weight: 10
+  weight: 0.5
   arc: pbta.1
   requires: { work: { p: paint, tag: [crayon, pencil, water, portrait, oil, illustration], by: ta }, minAge: 12, maxAge: 17, flags: [p_known], notFlags: [p_estranged], alone: false }
   title: 替 TA 看摊
@@ -629,7 +629,7 @@
 - id: pb_m_ta
   kind: solo
   stage: middle
-  weight: 10
+  weight: 0.5
   arc: pbta.2
   requires: { work: { p: paint, tag: [crayon, pencil, water, portrait, oil, illustration], by: ta, old: 1 }, minAge: 30, maxAge: 57, flags: [p_known], notFlags: [p_estranged], alone: false }
   title: 怎么没画你

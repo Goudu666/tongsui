@@ -105,7 +105,7 @@ func _wok(p: Dictionary, t: float, dir: int) -> void:
 	var u: float = now.u
 	var what: String = now.name
 	var T := FEAST * lerpf(1.18, 0.88, f.skill)
-	var w := _worked("wok", t, e > 0.02) + (0.0 if dir > 0 else T * 0.40)      # 两个人一块儿做，一个切一个炒
+	var w := _worked("wok", t, e > 0.02 and not last.get("turning", false)) + (0.0 if dir > 0 else T * 0.40)      # 两个人一块儿做，一个切一个炒。手正从这样换到那样的时候不停表，不然就半道上悬着
 	var n := int(floorf(w / T))
 	var s := fmod(w, T)
 	var q := s / T
@@ -116,6 +116,7 @@ func _wok(p: Dictionary, t: float, dir: int) -> void:
 	var taste := _beat(q, 0.66, 0.68, 0.745, 0.765)
 	var serve := _beat(q, 0.82, 0.85, 0.94, 0.965)
 	var chop := 1.0 - fry
+	last.turning = absf(sweep - 0.5) < 0.497 or absf(fry - 0.5) < 0.497 or absf(taste - 0.5) < 0.497 or absf(serve - 0.5) < 0.497
 	f._stand(p, 0.40 * chop - 0.45 * fry * (1.0 - taste) + 0.10 * sin(t * 0.7), -float(dir), 1.15)
 	# ---- 切
 	var hz := lerpf(1.5, 3.6, f.skill)

@@ -378,6 +378,13 @@ func _swing() -> void:
 	rod([Vector3(23.7, 3.28, -1.93), Vector3(24.2, 3.30, -1.8), Vector3(24.75, 3.44, -1.7)], 0.022, bark, 5)
 	rod([Vector3(21.8, 3.14, -2.3), Vector3(22.0, 3.5, -2.3), Vector3(22.35, 3.85, -2.35)], 0.028, bark, 5)
 	part("limb")
+	# 横枝的梢头也有花有叶：光着伸出去一截，像锯剩下的
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for p: Array in [[Vector3(24.75, 4.0, -2.0), 0.50], [Vector3(24.1, 3.85, -1.95), 0.42], [Vector3(24.8, 3.55, -1.72), 0.34], [Vector3(22.35, 3.95, -2.35), 0.42], [Vector3(23.2, 3.72, -2.0), 0.36]]:
+		_crown(st, p[0], Vector3(1.12, 0.78, 1.0) * float(p[1]), 20, 0.52, null, false, 0.62)
+	Twigs.grow(self, [[PackedVector3Array([Vector3(23.6, 3.26, -1.93), Vector3(24.3, 3.52, -1.95), Vector3(24.8, 3.95, -2.0)]), 0.06, 0.018]], 0.7)
+	_groves.append(grove("grove_limb", [[Vector3.ZERO, 1.0, 0.0, 0]], [{"crown": st.commit()}], [["bloom", "crown", _bloom], ["leaf", "crown", _leaf]], false))
 	_begin()
 	for x: float in [-0.78, 0.78]:
 		rod([Vector3(x, 0.05, 0), Vector3(x, -2.66, 0)], 0.018, Color("#c8ab78"), 5)

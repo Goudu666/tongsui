@@ -4,9 +4,11 @@ extends "res://scripts/world3d/place3d.gd"
 
 const W := 38.0
 const ZF := 1.0
-const STONE := Color("#cbbf9f")
-const STONE_D := Color("#a3967a")
-const CREAM := Color("#f0e6ca")
+const Vista := preload("res://scripts/world3d/vista3d.gd")
+const CASCADE := preload("res://shaders/3d/cascade.gdshader")
+const STONE := Color("#d6cfc3")
+const STONE_D := Color("#a49c94")
+const CREAM := Color("#f5eedf")
 const RAIL := Color("#2e8b7a")
 const FUR := Color("#a87848")
 const FACE := Color("#e8b99a")
@@ -15,6 +17,7 @@ const BAMBOO := Color("#6f9a4a")
 const HILL := Vector3(16.0, 0.0, -7.6)
 
 var _rt := 0.0
+var _hills: Vista         ## 墙外头的青山和塔，和公园看见的是同一片（art3d/vista/park.res）
 var _movers: Array = []   ## [Node3D, 哪一种, 起手]：秋千上的猴、象鼻子、吃竹子的爪子
 
 
@@ -23,10 +26,10 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 	look = p_look
 	_base_mats()
 	extra_mats.merge({
-		"slab": [2, "#c4b594", "#9c8d6f", Vector2(0.7, 0.7), 0.9, 0.7, 0.3, 0.12, 0.0],
-		"rock": [6, "#a08b6e", "#000000", Vector2.ONE, 0.95, 1.0, 0.6, 0.16, 0.0],
-		"sand": [6, "#cdb98c", "#000000", Vector2.ONE, 0.95, 0.8, 0.2, 0.1, 0.0],
-		"lawn": [6, "#7d9b5c", "#000000", Vector2.ONE, 0.95, 0.8, 0.0, 0.1, 0.0],
+		"slab": [2, "#d3c8ba", "#a99d90", Vector2(0.7, 0.7), 0.9, 0.7, 0.3, 0.12, 0.0],
+		"rock": [0, "#ffffff", "#000000", Vector2.ONE, 0.95, 1.0, 0.6, 0.16, 0.0],
+		"sand": [6, "#dcc9a4", "#000000", Vector2.ONE, 0.95, 0.8, 0.2, 0.1, 0.0],
+		"lawn": [6, "#86a862", "#000000", Vector2.ONE, 0.95, 0.8, 0.0, 0.1, 0.0],
 	})
 	open_dry.append(_dry_lo.size())
 	_dry(Vector3(28.0, -0.05, -13.0), Vector3(33.2, 5.0, -8.8))
@@ -66,7 +69,7 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 func _ground() -> void:
 	bx("slab", -6.0, W + 6.0, -0.06, 0.0, -3.1, ZF)
 	kerb_road(-6.0, W + 6.0, ZF)
-	bx("lawn", -10.0, W + 10.0, -0.12, -0.02, -34.0, -3.1)
+	bx("lawn", -40.0, W + 40.0, -0.12, -0.02, -60.0, -3.1)
 	bx("sand", 22.8, W + 8.0, -0.06, 0.0, -12.0, -3.1)
 
 
@@ -156,20 +159,18 @@ func _elephant_relief(x: float) -> void:
 # ---------------------------------------------------------------- 猴山
 
 func _monkey_hill() -> void:
-	# 一圈矮墙，墙头磨亮了；里头沙地上一座假山
-	b(10.4, 22.2, 0.0, 0.72, -3.7, -3.4, STONE)
-	b(10.3, 22.3, 0.72, 0.84, -3.78, -3.3, CREAM)
+	# 一圈矮墙，墙头磨亮了，一格一格画着小动物；里头一汪水，水当中一座假山
+	b(10.4, 22.2, 0.0, 0.60, -3.7, -3.4, STONE)
+	b(10.3, 22.3, 0.60, 0.70, -3.78, -3.3, CREAM)
 	for i in 6:
-		f(10.9 + i * 1.95, 12.3 + i * 1.95, 0.16, 0.58, -3.4, STONE_D)
+		_mural(10.9 + i * 1.95, i)
 	for x in [10.5, 22.1]:
-		b(x - 0.2, x + 0.2, 0.0, 1.0, -3.8, -3.3, STONE_D)
+		b(x - 0.2, x + 0.2, 0.0, 0.86, -3.8, -3.3, STONE_D)
 	bx("sand", 10.6, 22.0, -0.1, -0.01, -11.5, -3.7)
-	var st := _tool("rock")
-	for e in [[-2.4, 0.4, 0.4, 1.9, 1.6, 1.3], [0.0, 0.7, -0.3, 1.9, 2.8, 1.5], [2.1, 0.5, 0.3, 1.7, 1.9, 1.3], [-0.9, 2.0, -0.4, 1.1, 1.9, 1.0], [0.9, 2.6, -0.5, 0.85, 1.6, 0.9], [3.6, 0.2, 0.5, 1.0, 0.9, 0.9], [-3.9, 0.2, 0.5, 0.9, 0.8, 0.8]]:
-		_ell_into(st, HILL + Vector3(e[0], e[1], e[2]), Vector3(e[3], e[4], e[5]), Color.WHITE, 7, 5)
+	_rocks()
 	# 洞、木头架子、秋千的横梁
-	ell(HILL + Vector3(-0.3, 0.7, 1.12), Vector3(0.5, 0.62, 0.1), Color("#4a3c30"), 12, 6, "flat")
-	ell(HILL + Vector3(1.9, 1.3, 1.5), Vector3(0.3, 0.32, 0.1), Color("#4a3c30"), 10, 6, "flat")
+	ell(HILL + Vector3(-2.3, 0.95, 1.66), Vector3(0.42, 0.55, 0.1), Color("#4a3c30"), 12, 6, "flat")
+	ell(HILL + Vector3(2.3, 1.3, 1.55), Vector3(0.3, 0.32, 0.1), Color("#4a3c30"), 10, 6, "flat")
 	for x in [11.5, 14.2]:
 		pole(Vector3(x, 0.0, -5.4), 0.07, 3.0, WOOD, 0.06, 7)
 	rod([Vector3(11.3, 2.95, -5.4), Vector3(14.4, 3.0, -5.4)], 0.06, WOOD, 7)
@@ -178,9 +179,9 @@ func _monkey_hill() -> void:
 		rod([Vector3(20.6, e[1], -5.6), Vector3(20.6 + float(e[0]), float(e[1]) + 0.35, -5.6)], 0.045, WOOD, 6)
 	_wire(Vector3(14.2, 2.9, -5.4), Vector3(20.6, 3.0, -5.6), 0.5)
 	# 告示：别扔东西
-	b(17.4, 18.9, 0.98, 1.45, -3.62, -3.56, CREAM)
-	pole(Vector3(18.15, 0.8, -3.6), 0.03, 0.2, IRON, 0.03, 6)
-	_label("别逗它，它记仇", Vector3(18.15, 1.215, -3.55), 0.0042, Color("#b8482c"))
+	b(19.0, 20.5, 0.86, 1.30, -3.62, -3.56, CREAM)
+	pole(Vector3(19.75, 0.66, -3.6), 0.03, 0.22, IRON, 0.03, 6)
+	_label("别逗它，它记仇", Vector3(19.75, 1.08, -3.55), 0.0042, Color("#b8482c"))
 	# 墙边垫脚的砖，个子矮的都站过
 	b(13.1, 13.7, 0.0, 0.16, -3.3, -3.0, Color("#9c5546"))
 	globe_lamp(Vector3(10.0, 0.0, -2.8), 3.2)
@@ -189,6 +190,83 @@ func _monkey_hill() -> void:
 		b(14.6, 16.4, 0.42, 0.45, -2.72 + i * 0.09, -2.66 + i * 0.09, WOOD_L)
 	for x in [14.7, 16.3]:
 		b(x - 0.03, x + 0.03, 0.0, 0.42, -2.7, -2.4, IRON)
+
+
+## 假山：青灰的石头一层层叠上去，朝天的面长着青苔；山腰跌下一道水，落进前头那一汪
+func _rocks() -> void:
+	var st := _tool("rock")
+	for e in [[-2.4, 0.4, 0.4, 1.9, 1.6, 1.3], [0.0, 0.7, -0.3, 1.9, 2.8, 1.5], [2.1, 0.5, 0.3, 1.7, 1.9, 1.3], [-0.9, 2.0, -0.4, 1.1, 1.9, 1.0], [0.9, 2.6, -0.5, 0.85, 1.6, 0.9], [3.6, 0.2, 0.5, 1.0, 0.9, 0.9], [-3.9, 0.2, 0.5, 0.9, 0.8, 0.8]]:
+		var c := Color("#8f8f9c").lerp(Color("#b7aca2"), fposmod(float(e[0]) * 0.37, 1.0))
+		_ell_into(st, HILL + Vector3(e[0], e[1], e[2]), Vector3(e[3], e[4], e[5]), c, 7, 5)
+	# 叠石：一块块带棱的，插在两座山包中间
+	for k: Array in [[-3.2, 0.0, 1.25, 0.8, 0.95], [-1.45, 0.0, 1.45, 0.75, 1.55], [-0.75, 0.0, 1.15, 0.55, 2.35], [1.15, 0.0, 1.35, 0.60, 1.75], [1.55, 0.0, 0.9, 0.62, 2.55], [3.0, 0.0, 1.35, 0.70, 0.95], [4.4, 0.0, 0.7, 0.55, 0.7], [-4.7, 0.0, 0.6, 0.6, 0.65], [0.3, 2.6, 0.2, 0.62, 0.75]]:
+		var pts: Array = []
+		for i in 7:
+			var a := TAU * i / 7.0 + float(k[0])
+			pts.append(Vector2(cos(a) * float(k[3]) * _rng.randf_range(0.78, 1.08), sin(a) * float(k[3]) * 0.75 * _rng.randf_range(0.8, 1.05)))
+		var at := Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), HILL + Vector3(k[0], 0.0, k[2]))
+		prism(pts, k[1], float(k[1]) + float(k[4]), Color("#9a97a2") if int(float(k[0]) * 10.0) % 2 else Color("#ada59e"), at)
+		var moss: Array = pts.map(func(q: Vector2) -> Vector2: return q * 0.94)
+		prism(moss, float(k[1]) + float(k[4]), float(k[1]) + float(k[4]) + 0.06, Color("#86a75c"), at)
+	# 山头和水边的绿：小树两棵、灌木几丛
+	_tree(HILL + Vector3(-1.9, 1.7, -0.7), 0.62, "huai")
+	_tree(HILL + Vector3(2.9, 1.6, -0.6), 0.55, "maple")
+	for h: Array in [[-3.6, 0.75, 1.0, 1.0, 0.34], [-0.2, 3.25, 0.5, 0.7, 0.26], [3.75, 0.9, 1.1, 0.8, 0.30], [1.0, 1.85, 1.5, 0.7, 0.24], [-5.2, 0.4, 0.4, 1.2, 0.50], [5.4, 0.4, 0.3, 1.3, 0.55]]:
+		_hedge(HILL + Vector3(h[0], h[1], h[2]), h[3], h[4])
+	_water()
+
+
+func _water() -> void:
+	var fall := ShaderMaterial.new()
+	fall.shader = CASCADE
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var line := [[0.10, 3.10, 0.95, 0.20], [0.12, 2.95, 1.22, 0.24], [0.16, 2.05, 1.40, 0.27], [0.20, 1.95, 1.70, 0.34], [0.24, 1.15, 1.80, 0.38], [0.26, 1.06, 2.05, 0.46], [0.30, 0.48, 2.12, 0.52]]
+	var run := 0.0
+	for i in line.size() - 1:
+		var p: Array = line[i]
+		var q: Array = line[i + 1]
+		var a := HILL + Vector3(p[0], p[1], p[2])
+		var c := HILL + Vector3(q[0], q[1], q[2])
+		var next := run + a.distance_to(c)
+		var n := Vector3(0, absf(c.z - a.z), absf(a.y - c.y)).normalized()
+		for v: Array in [[a, -1.0, p[3], run], [a, 1.0, p[3], run], [c, 1.0, q[3], next], [a, -1.0, p[3], run], [c, 1.0, q[3], next], [c, -1.0, q[3], next]]:
+			st.set_normal(n)
+			st.set_uv(Vector2(0.5 + float(v[1]) * 0.5, v[3]))
+			st.add_vertex((v[0] as Vector3) + Vector3(float(v[1]) * float(v[2]), 0, 0))
+		run = next
+	fall.set_shader_parameter("ln", run)
+	var pool := ShaderMaterial.new()
+	pool.shader = CASCADE
+	pool.set_shader_parameter("still", 1.0)
+	var flat_ := QuadMesh.new()
+	flat_.size = Vector2(11.2, 3.2)
+	for w: Array in [["fall", st.commit(), fall, Vector3.ZERO, 0.0], ["pool", flat_, pool, Vector3(16.3, 0.46, -5.3), -PI / 2.0]]:
+		var mi := MeshInstance3D.new()
+		mi.name = w[0]
+		mi.mesh = w[1]
+		mi.material_override = w[2]
+		mi.position = w[3]
+		mi.rotation.x = w[4]
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mi)
+
+
+## 墙上一格画：底色一格一个，上头一只白的小动物（象、鸭子、鱼、龟、兔子、蜗牛）
+func _mural(x: float, i: int) -> void:
+	f(x, x + 1.4, 0.08, 0.53, -3.4, [Color("#3f9a94"), Color("#e8a548"), Color("#5a8fc4"), Color("#d9705c"), Color("#7fa85c"), Color("#c98ab0")][i])
+	var c := Vector3(x + 0.7, 0.28, -3.394)
+	var w := Color("#fbf6ea")
+	var shapes: Array = [
+		[[0.0, 0.04, 0.17, 0.11], [0.19, 0.08, 0.09, 0.09], [-0.09, -0.09, 0.035, 0.08], [0.08, -0.09, 0.035, 0.08], [0.28, 0.0, 0.025, 0.10]],
+		[[0.0, -0.02, 0.17, 0.09], [0.15, 0.10, 0.075, 0.07], [0.24, 0.09, 0.05, 0.02], [-0.18, 0.04, 0.06, 0.04]],
+		[[0.02, 0.0, 0.19, 0.09], [-0.21, 0.05, 0.05, 0.07], [-0.21, -0.05, 0.05, 0.07], [0.0, 0.09, 0.06, 0.05]],
+		[[0.0, 0.02, 0.17, 0.12], [0.21, 0.0, 0.06, 0.05], [-0.10, -0.10, 0.05, 0.035], [0.10, -0.10, 0.05, 0.035]],
+		[[-0.02, -0.04, 0.14, 0.10], [0.12, 0.05, 0.08, 0.07], [0.10, 0.16, 0.025, 0.08], [0.16, 0.15, 0.025, 0.08], [-0.16, -0.02, 0.04, 0.04]],
+		[[-0.02, 0.03, 0.13, 0.12], [0.06, -0.10, 0.22, 0.035], [0.24, 0.0, 0.03, 0.10]],
+	]
+	for e: Array in shapes[i]:
+		ell(c + Vector3(e[0], e[1], 0), Vector3(e[2], e[3], 0.003), w, 12, 4, "flat")
 
 
 ## 一只猴，坐着，脸朝镜头。arm 1 = 两只手往上够（吊着）
@@ -369,7 +447,7 @@ func tick(delta: float, cam_x: float) -> void:
 
 
 func _far() -> void:
-	# 墙那头伸过来的两只长颈鹿、林子、城里的楼
+	# 墙那头伸过来的两只长颈鹿、林子、墙外头的青山
 	for g in [[24.6, -15.1, 1.0], [36.2, -15.1, -1.0]]:
 		var o := Vector3(g[0], -2.1, g[1])
 		var s: float = g[2]
@@ -383,19 +461,28 @@ func _far() -> void:
 		for k in 9:
 			ell(o + Vector3(s * (0.06 + k * 0.08) + (0.12 if k % 2 else -0.1), 2.6 + k * 0.42, 0.3), Vector3(0.13, 0.17, 0.05), Color("#a8622e"), 7, 4)
 		ell(o + Vector3(s * 1.2, 6.42, 0.25), Vector3(0.045, 0.05, 0.03), IRON, 6, 4)
-	b(-8.0, W + 8.0, 0.0, 2.3, -14.6, -14.3, STONE_D)
-	b(-8.0, W + 8.0, 2.3, 2.45, -14.7, -14.2, CREAM)
+	b(-8.0, W + 8.0, 0.0, 1.9, -14.6, -14.3, Color("#b9c0a8"))
+	b(-8.0, W + 8.0, 1.9, 2.05, -14.7, -14.2, CREAM)
 	for i in 14:
 		_hedge(Vector3(-6.0 + i * 3.8, 0.8, -13.0), 3.4, 1.5)
 	for x in [2.0, 12.4, 21.6, 40.0]:
 		_tree(Vector3(x, 0.0, -13.6), 1.9, "huai")
-	for i in 10:
-		var x := -10.0 + i * 6.4
-		var h := 7.0 + 2.8 * ((i * 5) % 3)
-		bx("plaster_far", x, x + 5.0, 0.0, h, -52.0, -46.0)
-		for j in 4:
-			for k in int(h / 2.4):
-				bx("glass_far", x + 0.5 + j * 1.1, x + 1.1 + j * 1.1, 0.9 + k * 2.4, 2.1 + k * 2.4, -46.0, -45.95, Color(_rng.randf(), _rng.randf(), _rng.randf()))
+	_hills = Vista.backdrop(self, "park")
+	_hills.night_wall = 0.8
+	_hills.thick_k = 1.8
+
+
+func air(st: Node) -> void:
+	_hills.air(st)
+
+
+func set_season(season: String) -> void:
+	super.set_season(season)
+	_hills.set_season(season)
+	if season == "autumn":
+		for k: Array in [["leaf_a", "#a88443"], ["leaf_b", "#c09c4e"], ["leaf_c", "#76703f"], ["bloom", "#b45a34"]]:
+			_hills.land(k[0], Color(str(k[1])))
+		_hills.land("bloom_k", 0.30)
 
 
 func _season() -> void:
@@ -433,4 +520,3 @@ func _lights() -> void:
 	_flood(Vector3(22.9, 2.8, -2.2), Color(1.0, 0.84, 0.58), 7.2, 1.4)
 	_flood(Vector3(28.4, 3.2, -1.2), Color(1.0, 0.84, 0.6), 8.1, 1.4)
 	_flood(Vector3(36.0, 2.6, -3.0), Color(1.0, 0.86, 0.62), 6.7, 1.4)
-	(_mat("glass_far") as ShaderMaterial).set_shader_parameter("lit_chance", 0.65)

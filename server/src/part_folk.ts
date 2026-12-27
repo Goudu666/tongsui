@@ -46,7 +46,7 @@ function folkLeak(s: LifeState, c: Content, role: Role, def: FolkDef): { key: st
   var news = theirs.mem.split(";").filter(function (n) { var k = n.split(",")[1]; return !!k && !!def.mems[k] && (mine.told || "").indexOf("," + k + ",") < 0; });
   if (!news.length) return null;
   var p = news[0].split(","), did = def.mems[p[1]].split(def.name).join("我"), ends = ta.alive ? c.folk!.leak.near : c.folk!.leak.gone;
-  return { key: p[1], text: (did.indexOf("你") < 0 ? ta.name + " " + p[0] + " 岁那年，" + did : p[0] + " 岁那年，" + did.split("你").join(ta.name)) + "。" + ends[Math.floor(folkDice(s, "leak" + role + def.id + p[1]) * ends.length)] };
+  return { key: p[1], text: (did.indexOf("你") < 0 ? ta.name + " " + p[0] + " 岁那年，" + did : p[0] + " 岁那年，" + did.split("你").join(ta.name)) + "。" + ends[(mine.told || "").split(",").length % ends.length] };
 }
 
 /** 听这位说起过了：记下，心里一热 */
@@ -134,8 +134,8 @@ function folkGossip(x: PartRound): void {
   });
   if (host) {
     var leak = folkLeak(x.s, x.c, x.role, host);
-    if (leak && freeRand(x.s) < 0.5) { x.t.say = "「" + leak.text + "」"; folkTold(x.s, x.role, host.id, leak.key); return; }
-    folkBoth(x.s, x.c, x.role, host).forEach(function (t) { add("「" + t + "」"); });
+    if (leak && freeRand(x.s) < 0.3) { x.t.say = host.name + "说：「" + leak.text + "」"; folkTold(x.s, x.role, host.id, leak.key); return; }
+    folkBoth(x.s, x.c, x.role, host).forEach(function (t) { add(host!.name + "说：「" + t + "」"); });
   }
   if (!list.length) return;
   x.t.say = list[Math.floor(freeRand(x.s) * list.length)];

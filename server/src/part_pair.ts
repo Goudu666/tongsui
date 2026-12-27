@@ -12,7 +12,7 @@ type PairNeed = "hungry" | "tired" | "low" | "wall";
 type PairStake = "lead" | "serve" | "sign";
 type PairBetKind = "xp" | "made" | "stay" | "hungry";
 
-interface PairJointDef { id: string; name: string; ages: [number, number]; parts: { name: string; by: string[]; need: number; steps: string[] }[]; text: string; money?: number; heads: string[]; tails: string[] }
+interface PairJointDef { id: string; name: string; ages: [number, number]; parts: { name: string; by: string[]; need: number; steps: string[] }[]; text: string; later: string; money?: number; heads: string[]; tails: string[] }
 interface PairGiftDef { id: string; name: string; by: string[]; ages?: [number, number]; need: number; peek: string[]; open: string }
 interface PairServeDef { ask: string; yes: string; does: { t: string; ages?: [number, number]; season?: string }[] }
 interface PairContent {
@@ -46,7 +46,7 @@ interface PairState {
   /** 搁在谁枕头边、还没拆的 */
   box: { [R in Role]?: { id: string; by: Role } };
   kept: { id: string; by: Role; how: string; age: number }[];
-  done: { id: string; title: string; age: number; who: PairTwo }[];
+  done: { id: string; title: string; age: number; who: PairTwo; /** 上回又碰上它是几岁 */ back?: number }[];
   serve: PairTwo; win: PairTwo; sly: PairTwo;
   /** 几样钟：还差几秒 */
   t: { [k: string]: number };
@@ -90,6 +90,8 @@ var PAIR_THINK = 4;
 var PAIR_NEAR = 84;
 /** 隔了钟上多少分钟没露面，回来才讲一遍 TA 这阵子做了什么（平常快慢两分钟） */
 var PAIR_AWAY = 360;
+/** 做成的东西隔几年能再碰上一回 */
+var PAIR_LATER = 7;
 /** 挨着做的时候站多远：平常、TA 在水里或者绕着跑的 */
 var PAIR_SIDE = [130, 230];
 /** 端茶倒水、挂牌子：现实里几秒（平常快慢的一天） */
@@ -388,6 +390,21 @@ function pairSides(s: LifeState, c: Content): void {
   P.news[P.news.length - 1].by = by;
 }
 
+/** 好些年前合着做的那样，这会儿又碰上了：谁也不用点，两个人都看得见，进长卷 */
+function pairLater(s: LifeState, c: Content): void {
+  var P = pairOf(s), f = s.free!, a = f.who.qing, b = f.who.mei, age = lifeAgeAt(s.turn);
+  if (!a || !b || a.n + b.n < 4 || P.meet || P.naming || !pairReady(P, "later")) return;
+  pairClock(P, "later", 420 + freeRand(s) * 300);
+  var old = P.done.filter(function (d) { return age - (d.back || d.age) >= PAIR_LATER && !!pairFind(c.pursuits!.pair.joints, d.id); });
+  if (!old.length) return;
+  var x = old[Math.floor(freeRand(s) * old.length)], text = pairFind(c.pursuits!.pair.joints, x.id)!.later.replace("{t}", x.title);
+  P.done = P.done.map(function (d) { return d === x ? { id: d.id, title: d.title, age: d.age, who: d.who, back: age } : d; });
+  for (var i = 0; i < ROLES.length; i++) lifeApplySelf(s.persons![ROLES[i]], { mood: 10 });
+  pairClose(s, c, 1);
+  pairSay(s, "later", text, "qing");
+  pairLog(s, lifeEntry(s, "pursuit", text + "。"));
+}
+
 // ---------- 打赌 ----------
 
 function pairBetStart(s: LifeState, c: Content, kind: PairBetKind, stake: PairStake, by: Role): void {
@@ -561,7 +578,7 @@ function pairTally(s: LifeState, role: Role): PairTally {
 function pairHere(s: LifeState, c: Content, role: Role): null {
   var P = pairOf(s), you = lifeOther(role), was = P.here && P.here[role], now = pairTally(s, you);
   P.here = pairPut(P.here || {}, role, now);
-  if (!was || now.at - was.at < PAIR_AWAY) return null;
+  if (!was || now.at - was.at < PAIR_AWAY || now.add - was.add + (now.made - was.made + now.lv - was.lv) * 3 < 3) return null; // 就添了一两笔的不值一说
   var j = P.joint && pairFind(c.pursuits!.pair.joints, P.joint.id), out: string[] = [];
   if (now.add > was.add) out.push(j ? "往" + j.name + "里添了 " + (now.add - was.add) + " 笔" : "合着做的添了 " + (now.add - was.add) + " 笔");
   if (now.made > was.made) out.push("做成了 " + (now.made - was.made) + " 样");
@@ -597,7 +614,7 @@ function pairPeek(s: LifeState, c: Content, role: Role): string | null {
   var P = pairOf(s), by = lifeOther(role), x = P.secret[by], g = x && pairFind(c.pursuits!.pair.gifts, x.id);
   if (!x || !g || !s.free) return "TA 没在忙什么";
   if (x.day === s.free.day) return "刚瞄过，TA 正防着呢";
-  var t = g.peek[Math.min(x.peek, g.peek.length - 1)];
+  var t = g.peek[x.peek % g.peek.length];
   P.secret = pairPut(P.secret, by, { id: x.id, n: x.n, peek: x.peek + 1, day: s.free.day });
   pairSay(s, "peek", t, by, role);
   pairSay(s, "caught", "{b}凑过来看了一眼，你一把捂住了", by, by);
@@ -732,6 +749,7 @@ function pairTick(s: LifeState, c: Content, sec: number): LogEntry[] {
   }
   if (P.meet) pairMeet(s, c, sec);
   pairSides(s, c);
+  pairLater(s, c);
   for (i = 0; i < ROLES.length; i++) {
     r = ROLES[i];
     var g = P.going[r];

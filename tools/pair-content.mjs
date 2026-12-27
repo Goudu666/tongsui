@@ -23,10 +23,10 @@ export function checkPair(X, list, lines, errors) {
   const seen = new Set();
   for (const j of X.joints ?? []) {
     const w = `#${j.id}`;
-    keys(w, j, ["id", "name", "ages", "parts", "text", "money", "heads", "tails"]);
+    keys(w, j, ["id", "name", "ages", "parts", "text", "later", "money", "heads", "tails"]);
     if (!/^[a-z][a-z0-9]*$/.test(j.id ?? "") || seen.has(j.id)) err(w, "id 用小写字母，不许重");
     seen.add(j.id);
-    word(`${w}.name`, j.name, 12); word(`${w}.text`, j.text, 30); ages(w, j.ages);
+    word(`${w}.name`, j.name, 12); word(`${w}.text`, j.text, 30); word(`${w}.later`, j.later, 40, ["{t}"]); if (!j.later?.includes("{t}")) err(`${w}.later`, "要写上 {t}：起的那个名字"); ages(w, j.ages);
     if (j.money !== undefined && !(j.money >= 0 && j.money <= 20)) err(`${w}.money`, "0 ~ 20");
     if (!(j.parts?.length >= 1 && j.parts.length <= 3)) err(`${w}.parts`, "一到三样活");
     for (const x of j.parts ?? []) {

@@ -642,7 +642,7 @@ func _do_page(btns: Array) -> void:
 			var last: String = m.net.last_lifeline() if m.net != null else ""
 			if (_has("resume") or _pressed.has("back") or _turn >= 0) and last != "":
 				for b in btns:
-					if _face(b).contains("·") and _face(b).contains("&") and _now() > _lobby_at:
+					if _face(b).contains("&") and (_face(b).contains("·") or _face(b).contains("岁")) and _now() > _lobby_at:
 						_once("open", func(): _press(b, "接着过"))
 						return
 				return

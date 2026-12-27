@@ -436,7 +436,7 @@ for (let seed = 1; seed <= LIVES; seed++) {
     return e.id === id && fl.every((f) => (flagsSeen.get(f) ?? 0) > 0) && G("lifePairEndingOk")(both, e, { rate: 60, together: 0 });
   };
   // 楼顶影戏班只能在地图上点到。puppet.test.mjs 通过真实行动走到 e_puppet 和三张个人小结。
-  let deadPair = [...pairEnd].filter(([id, n]) => n === 0 && !focusedPairs.has(id) && !legRare(id) && !sameYear(id) && id !== "e_puppet" && (APART || id !== "e_garlic")).map(([id]) => id);
+  let deadPair = [...pairEnd].filter(([id, n]) => n === 0 && !focusedPairs.has(id) && !legRare(id) && !sameYear(id) && id !== "e_puppet" && (APART || id !== "e_garlic") && !held(C.endings.pair.find((e) => e.id === id).requires.flags)).map(([id]) => id);
   // 和上面的事件一样补抽：「坐一晚上」「桥两头」这样的结局一千世里两三回，1500 条里本来就会偶尔落到 0
   const latePair = [];
   for (let seed = LIVES + 1; deadPair.length > 0 && seed <= LIVES + MORE; seed++) {

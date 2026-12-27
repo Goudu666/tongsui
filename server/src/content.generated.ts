@@ -88131,9 +88131,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
       "mood": 2
      },
      "other": {},
-     "bond": {
-      "close": -1
-     },
+     "bond": {},
      "flags": []
     }
    },
@@ -130817,7 +130815,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "b418fecf619a",
+ "version": "c0b458d5b0b2",
  "drama": {
   "recall": {
    "letter": {

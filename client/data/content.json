@@ -1,5 +1,5 @@
 {
- "version": "b418fecf619a",
+ "version": "c0b458d5b0b2",
  "drama": {
   "recall": {
    "letter": {
@@ -96295,9 +96295,7 @@
        "mood": 2
       },
       "other": {},
-      "bond": {
-       "close": -1
-      },
+      "bond": {},
       "flags": []
      }
     },

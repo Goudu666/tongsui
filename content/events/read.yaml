@@ -425,7 +425,7 @@
     - id: turn
       text: 看完就翻
       tags: [competitive]
-      effects: { self: { mind: 0.3, mood: 2 }, bond: { close: -1 } }
+      effects: { self: { mind: 0.3, mood: 2 } }
     - id: wait
       text: 按着页角，等着
       tags: [patient]

@@ -615,7 +615,7 @@
   weight: 2
   # 小康那份（清贫的是 means.yaml mn_poor_wage，辍学的是 teen.yaml t_first_paycheck，殷实的是下面 j_first_wage_rich）
   # 过了 22 岁找事由那道关才有工资；十八岁就上班的早领过了
-  requires: { minAge: 23, maxAge: 26, notFlags: [fam_poor, fam_rich, dropout, work_early, job_trade, job_odd, own_shop, own_stall, no_job, laid_off, grad, phd] }
+  requires: { minAge: 23, maxAge: 26, notFlags: [fam_poor, fam_rich, dropout, work_early, job_trade, job_odd, job_cook, job_news, job_art, job_coach, job_med, own_shop, own_stall, no_job, laid_off, grad, phd] }
   title: 一兜螃蟹
   text: 头一个月工资到手。家里早放了话：存着。可秋风一起，海螃蟹正肥，卖螃蟹的冲你一掀草帘子。
   options:
@@ -642,7 +642,7 @@
   kind: solo
   stage: young
   weight: 2
-  requires: { minAge: 23, maxAge: 26, flags: [fam_rich], notFlags: [fam_cut, work_early, job_trade, job_odd, own_shop, own_stall, no_job, laid_off, grad, phd] }
+  requires: { minAge: 23, maxAge: 26, flags: [fam_rich], notFlags: [fam_cut, work_early, job_trade, job_odd, job_cook, job_news, job_art, job_coach, job_med, own_shop, own_stall, no_job, laid_off, grad, phd] }
   title: 论筐卖
   text: 头一个月的工资，还不够上个月的零花钱。你妈看了一眼：「自己花吧。」秋风起了，街口的海螃蟹论筐卖。
   options:

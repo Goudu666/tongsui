@@ -241,7 +241,7 @@
   kind: solo
   stage: young
   weight: 3
-  requires: { minAge: 23, maxAge: 29, flags: [fam_rich], notFlags: [fam_cut, job_trade, job_craft, job_labor, job_odd, job_succeed, own_shop, own_stall, quit_job, no_job, laid_off, left_city, seat_pull, grad, phd] }
+  requires: { minAge: 23, maxAge: 29, flags: [fam_rich], notFlags: [fam_cut, job_trade, job_craft, job_labor, job_odd, job_cook, job_news, job_art, job_coach, job_med, job_succeed, own_shop, own_stall, quit_job, no_job, laid_off, left_city, seat_pull, grad, phd] }
   title: 调令
   text: 你在饭桌上嫌过一句单位的活儿没意思。过了一个礼拜，调令下来了，去的正是你随口提过的那家。
   options:

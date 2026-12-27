@@ -30,7 +30,10 @@ riddles:
   e_same_year: 拉过的钩，到老也没松开。
   e_mu_two: 一人一半，写过一首歌。
   e_puppet: 少时开过锣，白头又同台。
+  e_wj_sign: 一块招牌，两个人守着。
   e_two_names_book: 一个写，一个画，做成一本。
+  e_lv_door: 门框上的正字，刷墙绕了过去。
+  e_lv_spoon: 一个做饭，一个照相。
   e_white_hair: 成了一家，到老还亲。
   e_star: 天上有一颗，叫 TA 的小名。
   e_lunchbox: 那几年，晚饭是装在饭盒里送来的。
@@ -80,6 +83,10 @@ riddles:
   l_rp_corner: 摆了一架书，谁都能拿。
   l_rp_author: 看了一辈子书，后来自己写。
   l_rp_pupil: 画到后来，有人跟着学。
+  l_wj_street: 五样招牌货，一样不缺。
+  l_wj_rival: 和一个人争到老。
+  l_wj_kept: 单子上那一栏，没填。
+  l_wj_pupil: 本事留给了外地来的人。
   l_rp_show: 画了一辈子，挂出来一回。
   l_puppet_paid: 跑过堂会，老了回楼顶。
   l_puppet_teacher: 教过徒弟，老了回楼顶。
@@ -131,6 +138,15 @@ riddles:
   l_mu_huqin: 拿二胡学火车，学了一辈子。
   l_mu_late: 过了三十，才买下头一把琴。
   l_mu_amateur: 练得一手好琴，不靠它吃饭。
+  l_lv_seat: 有人让过你一个车，你也让了出去。
+  l_lv_dish: 有一道菜，传到别人手里了。
+  l_lv_thirty: 同一个地方，照了三十年。
+  l_lv_tree: 楼下栽过一棵石榴。
+  l_lv_cook: 饭点从来不关门。
+  l_lv_grow: 花送出去的比留下的多。
+  l_lv_chess: 下了一辈子棋，越下越慢。
+  l_lv_photo: 照了一辈子别人。
+  l_lv_days: 街坊都说会过日子。
   l_fw_sing_out: 唱了一辈子，晚会年年请。
   l_fw_sing_small: 茶馆里，周六晚上唱两段。
   l_fw_write_book: 自己掏钱，印过一本薄薄的书。

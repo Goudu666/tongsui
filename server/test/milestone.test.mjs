@@ -324,14 +324,15 @@ function sleep(s, r) {
     const p = s.persons.qing;
     p.lifespan = 76; s.bond.close = 0;
     const base = G("growthLimit")(s, C, "qing");
-    let sum = 0;
+    let sum = 0, folk = 0;
     for (const [f, years] of Object.entries(C.rules.lifespan.flags)) {
       p.flags.push(f);
       assert.equal(Math.round((G("growthLimit")(s, C, "qing") - base) * 10) / 10, years, f);
       p.flags.pop();
       assert.ok(Math.abs(years) <= 4);
-      sum += Math.max(0, years);
+      if (/^fk_/.test(f)) folk += Math.max(0, years); else sum += Math.max(0, years);
     }
+    assert.ok(folk <= 2.5, "街坊惦记着的另算：常走动的最多两位，全占也就多活 " + folk + " 年");
     assert.ok(sum <= 8, "所有的好路都走到也只多活 " + sum + " 年");
   }
 

@@ -60,6 +60,7 @@ function wallChoose(s: LifeState, c: Content, role: Role, how: string): string |
   var e: PursuitEntry = pursuitCopy(was as any) as any, w: PursuitEntry["wall"] = { lv: was.wall.lv, n: was.wall.n, how: how as WallHow };
   if (how === "ask") {
     var ask = wallAsk(s, c, role, d.id, w!.lv);
+    if (ask.ta && pairCall(s, c, role)) return null; // 对门是真人：真去叫一声（part_pair.ts），没应再照旧算
     if (ask.fee > p.money) return "学费还差一点";
     if (ask.fee) p.money = Math.round((p.money - ask.fee) * 10) / 10;
     if (ask.ta) lifeApplyBond(s, c, { close: 1 });

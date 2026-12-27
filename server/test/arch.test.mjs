@@ -68,7 +68,7 @@ function restart(env, id) {
     assert.ok(!(last >= 0xd800 && last <= 0xdbff), "不能把一个字拆成两半");
     text += part.chunk;
     offset += part.chunk.length;
-    assert.ok(++calls < 50);
+    assert.ok(++calls < 100); // 内容约 260 万字符；客户端最多取 200 块
     if (part.done) { assert.equal(text.length, part.total); break; }
   }
   assert.deepEqual(JSON.parse(text), bundled, "下载到的内容要和安装包里带的那份一模一样");

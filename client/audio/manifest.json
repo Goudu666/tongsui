@@ -1588,16 +1588,16 @@
    "bytes": 39762
   },
   "sfx/act_abacus.ogg": {
-   "seconds": 1.783,
-   "lufs": -18.8,
-   "peak": -4.0,
-   "bytes": 13221
+   "seconds": 1.56,
+   "lufs": -19.1,
+   "peak": -3.9,
+   "bytes": 11745
   },
   "sfx/act_ball.ogg": {
-   "seconds": 2.764,
-   "lufs": -24.5,
-   "peak": -4.0,
-   "bytes": 20165
+   "seconds": 2.12,
+   "lufs": -24.6,
+   "peak": -4.4,
+   "bytes": 16423
   },
   "sfx/act_bath.ogg": {
    "seconds": 2.821,
@@ -1606,28 +1606,28 @@
    "bytes": 26030
   },
   "sfx/act_brush.ogg": {
-   "seconds": 2.713,
-   "lufs": -16.8,
-   "peak": -4.0,
-   "bytes": 21026
+   "seconds": 2.1,
+   "lufs": -17.0,
+   "peak": -3.2,
+   "bytes": 20904
   },
   "sfx/act_bus.ogg": {
-   "seconds": 1.568,
+   "seconds": 2.0,
    "lufs": -19.0,
-   "peak": -4.0,
-   "bytes": 13331
+   "peak": -4.5,
+   "bytes": 19832
   },
   "sfx/act_cabin.ogg": {
-   "seconds": 2.693,
+   "seconds": 2.4,
    "lufs": -28.8,
-   "peak": -4.0,
-   "bytes": 30610
+   "peak": -10.5,
+   "bytes": 24090
   },
   "sfx/act_cards.ogg": {
-   "seconds": 1.723,
+   "seconds": 1.6,
    "lufs": -20.6,
-   "peak": -4.0,
-   "bytes": 14738
+   "peak": -7.2,
+   "bytes": 18936
   },
   "sfx/act_carousel.ogg": {
    "seconds": 2.804,
@@ -1642,10 +1642,10 @@
    "bytes": 32453
   },
   "sfx/act_chalk.ogg": {
-   "seconds": 2.023,
-   "lufs": -18.7,
-   "peak": -4.0,
-   "bytes": 16359
+   "seconds": 2.3,
+   "lufs": -18.9,
+   "peak": -3.8,
+   "bytes": 22573
   },
   "sfx/act_chat.ogg": {
    "seconds": 3.226,
@@ -1654,10 +1654,10 @@
    "bytes": 30952
   },
   "sfx/act_chess.ogg": {
-   "seconds": 1.376,
-   "lufs": -23.7,
-   "peak": -4.0,
-   "bytes": 7729
+   "seconds": 1.085,
+   "lufs": -24.0,
+   "peak": -3.7,
+   "bytes": 10680
   },
   "sfx/act_cinema.ogg": {
    "seconds": 3.152,
@@ -1666,10 +1666,10 @@
    "bytes": 45216
   },
   "sfx/act_claps.ogg": {
-   "seconds": 2.051,
-   "lufs": -18.5,
-   "peak": -4.0,
-   "bytes": 19167
+   "seconds": 2.2,
+   "lufs": -18.6,
+   "peak": -4.1,
+   "bytes": 24405
   },
   "sfx/act_claw.ogg": {
    "seconds": 2.408,
@@ -1678,16 +1678,16 @@
    "bytes": 16965
   },
   "sfx/act_cook.ogg": {
-   "seconds": 2.869,
+   "seconds": 3.0,
    "lufs": -19.7,
-   "peak": -4.0,
-   "bytes": 29040
+   "peak": -6.2,
+   "bytes": 34570
   },
   "sfx/act_craft.ogg": {
-   "seconds": 2.62,
-   "lufs": -20.6,
+   "seconds": 2.6,
+   "lufs": -20.7,
    "peak": -4.0,
-   "bytes": 21820
+   "bytes": 27704
   },
   "sfx/act_dance_pad.ogg": {
    "seconds": 2.339,
@@ -1698,8 +1698,8 @@
   "sfx/act_dish_wash.ogg": {
    "seconds": 2.6,
    "lufs": -21.8,
-   "peak": -4.0,
-   "bytes": 22619
+   "peak": -6.8,
+   "bytes": 25265
   },
   "sfx/act_drink.ogg": {
    "seconds": 2.24,
@@ -1708,16 +1708,16 @@
    "bytes": 28563
   },
   "sfx/act_eat.ogg": {
-   "seconds": 2.119,
+   "seconds": 2.25,
    "lufs": -18.7,
-   "peak": -4.0,
-   "bytes": 16428
+   "peak": -9.3,
+   "bytes": 22138
   },
   "sfx/act_eat_out.ogg": {
-   "seconds": 2.77,
+   "seconds": 2.7,
    "lufs": -19.4,
-   "peak": -4.0,
-   "bytes": 26447
+   "peak": -4.8,
+   "bytes": 27022
   },
   "sfx/act_feast.ogg": {
    "seconds": 2.515,
@@ -1726,46 +1726,46 @@
    "bytes": 21945
   },
   "sfx/act_feed.ogg": {
-   "seconds": 3.2,
+   "seconds": 2.8,
    "lufs": -22.5,
-   "peak": -4.0,
-   "bytes": 28416
+   "peak": -7.2,
+   "bytes": 26889
   },
   "sfx/act_fish.ogg": {
-   "seconds": 1.529,
-   "lufs": -19.0,
-   "peak": -4.0,
-   "bytes": 16235
+   "seconds": 1.85,
+   "lufs": -19.3,
+   "peak": -4.3,
+   "bytes": 24163
   },
   "sfx/act_gamepad.ogg": {
-   "seconds": 2.102,
-   "lufs": -16.0,
-   "peak": -4.0,
-   "bytes": 17748
+   "seconds": 2.2,
+   "lufs": -17.6,
+   "peak": -2.8,
+   "bytes": 26674
   },
   "sfx/act_haircut.ogg": {
-   "seconds": 1.464,
-   "lufs": -13.9,
-   "peak": -4.0,
-   "bytes": 23569
+   "seconds": 2.1,
+   "lufs": -16.0,
+   "peak": -2.5,
+   "bytes": 22058
   },
   "sfx/act_heave.ogg": {
-   "seconds": 1.926,
+   "seconds": 2.05,
    "lufs": -19.8,
-   "peak": -4.0,
-   "bytes": 14739
+   "peak": -4.3,
+   "bytes": 20342
   },
   "sfx/act_hoe.ogg": {
-   "seconds": 2.237,
+   "seconds": 2.3,
    "lufs": -24.1,
-   "peak": -4.0,
-   "bytes": 14129
+   "peak": -8.6,
+   "bytes": 20886
   },
   "sfx/act_hop.ogg": {
-   "seconds": 2.026,
+   "seconds": 2.0,
    "lufs": -25.7,
-   "peak": -4.0,
-   "bytes": 12187
+   "peak": -6.8,
+   "bytes": 21313
   },
   "sfx/act_huqin.ogg": {
    "seconds": 2.4,
@@ -1774,22 +1774,22 @@
    "bytes": 23400
   },
   "sfx/act_ignition.ogg": {
-   "seconds": 3.35,
-   "lufs": -18.5,
-   "peak": -4.0,
-   "bytes": 40545
+   "seconds": 3.4,
+   "lufs": -18.6,
+   "peak": -4.1,
+   "bytes": 31695
   },
   "sfx/act_knock.ogg": {
-   "seconds": 0.732,
-   "lufs": -20.2,
-   "peak": -4.0,
-   "bytes": 8285
+   "seconds": 1.3,
+   "lufs": -20.3,
+   "peak": -4.3,
+   "bytes": 15909
   },
   "sfx/act_listen.ogg": {
-   "seconds": 2.319,
-   "lufs": -18.1,
-   "peak": -4.0,
-   "bytes": 17388
+   "seconds": 2.65,
+   "lufs": -18.2,
+   "peak": -4.1,
+   "bytes": 31389
   },
   "sfx/act_mic.ogg": {
    "seconds": 3.056,
@@ -1816,10 +1816,10 @@
    "bytes": 33914
   },
   "sfx/act_perform.ogg": {
-   "seconds": 3.501,
+   "seconds": 3.3,
    "lufs": -21.9,
-   "peak": -4.0,
-   "bytes": 29860
+   "peak": -9.9,
+   "bytes": 32218
   },
   "sfx/act_photo.ogg": {
    "seconds": 1.21,
@@ -1834,22 +1834,22 @@
    "bytes": 15595
   },
   "sfx/act_play_alley.ogg": {
-   "seconds": 2.8,
+   "seconds": 2.46,
    "lufs": -22.4,
-   "peak": -4.0,
-   "bytes": 15611
+   "peak": -6.9,
+   "bytes": 24009
   },
   "sfx/act_play_river.ogg": {
-   "seconds": 2.8,
-   "lufs": -18.7,
-   "peak": -4.0,
-   "bytes": 35325
+   "seconds": 2.475,
+   "lufs": -19.2,
+   "peak": -3.5,
+   "bytes": 31862
   },
   "sfx/act_play_roof.ogg": {
-   "seconds": 1.792,
-   "lufs": -15.0,
+   "seconds": 2.6,
+   "lufs": -15.1,
    "peak": -4.0,
-   "bytes": 23143
+   "bytes": 26734
   },
   "sfx/act_radio.ogg": {
    "seconds": 2.95,
@@ -1870,22 +1870,22 @@
    "bytes": 13516
   },
   "sfx/act_row.ogg": {
-   "seconds": 2.895,
+   "seconds": 2.4,
    "lufs": -20.9,
-   "peak": -4.0,
-   "bytes": 25761
+   "peak": -6.7,
+   "bytes": 26996
   },
   "sfx/act_run.ogg": {
-   "seconds": 2.287,
+   "seconds": 2.3,
    "lufs": -22.1,
-   "peak": -4.0,
-   "bytes": 19255
+   "peak": -4.5,
+   "bytes": 25861
   },
   "sfx/act_sand.ogg": {
-   "seconds": 1.857,
+   "seconds": 1.75,
    "lufs": -24.3,
-   "peak": -4.0,
-   "bytes": 13819
+   "peak": -9.3,
+   "bytes": 19852
   },
   "sfx/act_school.ogg": {
    "seconds": 2.366,
@@ -1894,16 +1894,16 @@
    "bytes": 34370
   },
   "sfx/act_shoot.ogg": {
-   "seconds": 0.827,
-   "lufs": -17.3,
-   "peak": -4.0,
-   "bytes": 14218
+   "seconds": 0.679,
+   "lufs": -17.4,
+   "peak": -4.9,
+   "bytes": 8646
   },
   "sfx/act_shop.ogg": {
-   "seconds": 2.039,
-   "lufs": -16.8,
-   "peak": -4.0,
-   "bytes": 17675
+   "seconds": 1.747,
+   "lufs": -16.9,
+   "peak": -4.2,
+   "bytes": 20686
   },
   "sfx/act_sing.ogg": {
    "seconds": 2.628,
@@ -1918,10 +1918,10 @@
    "bytes": 15929
   },
   "sfx/act_skate.ogg": {
-   "seconds": 2.602,
+   "seconds": 2.389,
    "lufs": -18.7,
-   "peak": -4.0,
-   "bytes": 25525
+   "peak": -4.7,
+   "bytes": 26210
   },
   "sfx/act_sleep.ogg": {
    "seconds": 0.438,
@@ -1936,16 +1936,16 @@
    "bytes": 24596
   },
   "sfx/act_stamp.ogg": {
-   "seconds": 1.462,
-   "lufs": -19.2,
-   "peak": -4.0,
-   "bytes": 10951
+   "seconds": 1.35,
+   "lufs": -19.4,
+   "peak": -3.9,
+   "bytes": 13763
   },
   "sfx/act_stroll.ogg": {
-   "seconds": 2.145,
-   "lufs": -18.3,
-   "peak": -4.0,
-   "bytes": 14578
+   "seconds": 2.4,
+   "lufs": -18.4,
+   "peak": -4.3,
+   "bytes": 24961
   },
   "sfx/act_study.ogg": {
    "seconds": 4.07,
@@ -1954,10 +1954,10 @@
    "bytes": 41713
   },
   "sfx/act_sweep.ogg": {
-   "seconds": 2.486,
+   "seconds": 1.95,
    "lufs": -17.1,
-   "peak": -4.0,
-   "bytes": 20154
+   "peak": -4.9,
+   "bytes": 18519
   },
   "sfx/act_swim.ogg": {
    "seconds": 3.48,
@@ -1984,28 +1984,28 @@
    "bytes": 45198
   },
   "sfx/act_wade.ogg": {
-   "seconds": 2.592,
+   "seconds": 2.5,
    "lufs": -20.2,
-   "peak": -4.0,
-   "bytes": 20506
+   "peak": -5.1,
+   "bytes": 31989
   },
   "sfx/act_wash.ogg": {
-   "seconds": 2.853,
+   "seconds": 2.6,
    "lufs": -20.4,
-   "peak": -4.0,
-   "bytes": 25585
+   "peak": -5.4,
+   "bytes": 30631
   },
   "sfx/act_water.ogg": {
    "seconds": 2.6,
    "lufs": -18.6,
-   "peak": -4.0,
-   "bytes": 29914
+   "peak": -4.6,
+   "bytes": 30241
   },
   "sfx/act_work.ogg": {
-   "seconds": 2.907,
-   "lufs": -17.5,
-   "peak": -4.0,
-   "bytes": 29418
+   "seconds": 2.75,
+   "lufs": -17.8,
+   "peak": -3.7,
+   "bytes": 29050
   },
   "sfx/bead.ogg": {
    "seconds": 0.09,
@@ -3081,11 +3081,47 @@
    "peak": -4.0,
    "bytes": 7547
   },
+  "sfx/work_box_a.ogg": {
+   "seconds": 0.8,
+   "lufs": -21.0,
+   "peak": -4.0,
+   "bytes": 11668
+  },
+  "sfx/work_box_b.ogg": {
+   "seconds": 0.8,
+   "lufs": -27.0,
+   "peak": -4.0,
+   "bytes": 11240
+  },
   "sfx/work_brush.ogg": {
    "seconds": 9.0,
    "lufs": -39.0,
    "peak": -6.0,
    "bytes": 75696
+  },
+  "sfx/work_chalk_a.ogg": {
+   "seconds": 0.34,
+   "lufs": -22.5,
+   "peak": -4.0,
+   "bytes": 7496
+  },
+  "sfx/work_chalk_b.ogg": {
+   "seconds": 0.18,
+   "lufs": -17.3,
+   "peak": -4.0,
+   "bytes": 5822
+  },
+  "sfx/work_chalk_c.ogg": {
+   "seconds": 0.34,
+   "lufs": -27.0,
+   "peak": -4.0,
+   "bytes": 7376
+  },
+  "sfx/work_chalk_d.ogg": {
+   "seconds": 0.4,
+   "lufs": -28.3,
+   "peak": -4.0,
+   "bytes": 7875
   },
   "sfx/work_clear_a.ogg": {
    "seconds": 0.22,
@@ -3104,6 +3140,12 @@
    "lufs": -20.6,
    "peak": -4.0,
    "bytes": 5784
+  },
+  "sfx/work_clink.ogg": {
+   "seconds": 0.248,
+   "lufs": -18.5,
+   "peak": -4.0,
+   "bytes": 7201
   },
   "sfx/work_cough.ogg": {
    "seconds": 0.55,
@@ -3134,6 +3176,18 @@
    "lufs": -16.6,
    "peak": -4.0,
    "bytes": 15078
+  },
+  "sfx/work_ink_a.ogg": {
+   "seconds": 0.95,
+   "lufs": -35.2,
+   "peak": -4.0,
+   "bytes": 12605
+  },
+  "sfx/work_ink_b.ogg": {
+   "seconds": 1.05,
+   "lufs": -33.7,
+   "peak": -4.0,
+   "bytes": 13906
   },
   "sfx/work_kick_a.ogg": {
    "seconds": 0.22,
@@ -3189,6 +3243,18 @@
    "peak": -6.0,
    "bytes": 89162
   },
+  "sfx/work_pour_a.ogg": {
+   "seconds": 1.9,
+   "lufs": -19.9,
+   "peak": -4.0,
+   "bytes": 28036
+  },
+  "sfx/work_pour_b.ogg": {
+   "seconds": 2.0,
+   "lufs": -20.8,
+   "peak": -4.0,
+   "bytes": 30443
+  },
   "sfx/work_pull_a.ogg": {
    "seconds": 0.72,
    "lufs": -29.2,
@@ -3201,11 +3267,71 @@
    "peak": -4.0,
    "bytes": 12646
   },
+  "sfx/work_reel.ogg": {
+   "seconds": 1.1,
+   "lufs": -22.4,
+   "peak": -4.0,
+   "bytes": 21431
+  },
+  "sfx/work_rub_a.ogg": {
+   "seconds": 0.45,
+   "lufs": -19.6,
+   "peak": -4.0,
+   "bytes": 9476
+  },
+  "sfx/work_rub_b.ogg": {
+   "seconds": 0.45,
+   "lufs": -20.6,
+   "peak": -4.0,
+   "bytes": 9870
+  },
+  "sfx/work_rub_c.ogg": {
+   "seconds": 0.45,
+   "lufs": -18.7,
+   "peak": -4.0,
+   "bytes": 9326
+  },
+  "sfx/work_scrape_a.ogg": {
+   "seconds": 0.42,
+   "lufs": -17.3,
+   "peak": -4.0,
+   "bytes": 8266
+  },
+  "sfx/work_scrape_b.ogg": {
+   "seconds": 0.42,
+   "lufs": -17.4,
+   "peak": -4.0,
+   "bytes": 8304
+  },
+  "sfx/work_scrape_c.ogg": {
+   "seconds": 0.42,
+   "lufs": -11.6,
+   "peak": -4.0,
+   "bytes": 8260
+  },
+  "sfx/work_shutter_a.ogg": {
+   "seconds": 0.5,
+   "lufs": -26.6,
+   "peak": -4.0,
+   "bytes": 9763
+  },
+  "sfx/work_shutter_b.ogg": {
+   "seconds": 0.3,
+   "lufs": -14.4,
+   "peak": -4.0,
+   "bytes": 8117
+  },
   "sfx/work_shuttle.ogg": {
    "seconds": 0.311,
    "lufs": -22.7,
    "peak": -4.0,
    "bytes": 6565
+  },
+  "sfx/work_sizzle.ogg": {
+   "seconds": 10.8,
+   "lufs": -27.3,
+   "peak": -6.0,
+   "bytes": 138800
   },
   "sfx/work_smash_a.ogg": {
    "seconds": 0.22,
@@ -3224,6 +3350,54 @@
    "lufs": -21.9,
    "peak": -4.0,
    "bytes": 5820
+  },
+  "sfx/work_snip_a.ogg": {
+   "seconds": 0.36,
+   "lufs": -30.1,
+   "peak": -4.0,
+   "bytes": 7622
+  },
+  "sfx/work_snip_b.ogg": {
+   "seconds": 0.36,
+   "lufs": -28.1,
+   "peak": -4.0,
+   "bytes": 7487
+  },
+  "sfx/work_soil_a.ogg": {
+   "seconds": 0.5,
+   "lufs": -21.4,
+   "peak": -4.0,
+   "bytes": 9449
+  },
+  "sfx/work_soil_b.ogg": {
+   "seconds": 0.5,
+   "lufs": -21.3,
+   "peak": -4.0,
+   "bytes": 9156
+  },
+  "sfx/work_soil_c.ogg": {
+   "seconds": 0.55,
+   "lufs": -17.4,
+   "peak": -4.0,
+   "bytes": 9423
+  },
+  "sfx/work_stone_a.ogg": {
+   "seconds": 0.4,
+   "lufs": -28.9,
+   "peak": -4.0,
+   "bytes": 7780
+  },
+  "sfx/work_stone_b.ogg": {
+   "seconds": 0.4,
+   "lufs": -26.7,
+   "peak": -4.0,
+   "bytes": 7560
+  },
+  "sfx/work_stone_c.ogg": {
+   "seconds": 0.4,
+   "lufs": -29.8,
+   "peak": -4.0,
+   "bytes": 7664
   },
   "sfx/work_stroke_a.ogg": {
    "seconds": 0.52,
@@ -3273,6 +3447,12 @@
    "peak": -4.0,
    "bytes": 5573
   },
+  "sfx/work_toss.ogg": {
+   "seconds": 1.42,
+   "lufs": -14.5,
+   "peak": -4.0,
+   "bytes": 19780
+  },
   "sfx/work_train.ogg": {
    "seconds": 5.149,
    "lufs": -16.3,
@@ -3285,11 +3465,41 @@
    "peak": -6.0,
    "bytes": 52304
   },
+  "sfx/work_type.ogg": {
+   "seconds": 12.4,
+   "lufs": -30.3,
+   "peak": -6.0,
+   "bytes": 132391
+  },
   "sfx/work_whoosh.ogg": {
    "seconds": 0.34,
    "lufs": -20.2,
    "peak": -4.0,
    "bytes": 7344
+  },
+  "sfx/work_wind.ogg": {
+   "seconds": 1.5,
+   "lufs": -28.6,
+   "peak": -4.0,
+   "bytes": 21182
+  },
+  "sfx/work_wrench_a.ogg": {
+   "seconds": 0.6,
+   "lufs": -20.6,
+   "peak": -4.0,
+   "bytes": 12492
+  },
+  "sfx/work_wrench_b.ogg": {
+   "seconds": 0.55,
+   "lufs": -20.2,
+   "peak": -4.0,
+   "bytes": 11405
+  },
+  "sfx/work_wrench_c.ogg": {
+   "seconds": 0.65,
+   "lufs": -19.8,
+   "peak": -4.0,
+   "bytes": 12083
   },
   "sfx/xingmu.ogg": {
    "seconds": 0.948,

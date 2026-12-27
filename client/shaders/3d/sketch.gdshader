@@ -5,6 +5,7 @@ shader_type spatial;
 uniform float prog = 0.0;
 uniform float hand = 0.5;
 uniform int subject = 0;
+uniform float dim = 1.0;      // 立着的大画布正对着夕阳，压暗一点才看得见颜色
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
@@ -95,7 +96,7 @@ void fragment() {
 		c = mix(c, vec3(0.85, 0.28, 0.37), fill(girl) * swept(q, 0.80, 0.90));
 		c = mix(c, lead, max(max(line(sun, 0.005), max(line(wall, 0.005), line(roof, 0.005))), max(line(door, 0.004), max(line(boy, 0.004), line(girl, 0.004)))) * 0.85 * swept(q, 0.02, 0.26));
 	}
-	ALBEDO = c * vec3(0.86, 0.85, 0.84);   // 白纸在大太阳底下别曝成一块
+	ALBEDO = c * vec3(0.86, 0.85, 0.84) * dim;   // 白纸在大太阳底下别曝成一块
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 }

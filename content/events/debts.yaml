@@ -167,7 +167,7 @@
   kind: solo
   stage: middle
   weight: 24
-  requires: { near: true, minAge: 36, maxAge: 45, flags: [ p_known ], notFlags: [ p_estranged, p_married, left_city, no_job, laid_off, own_shop, own_stall, job_trade, job_odd ], minClose: 25, ta: { notFlags: [ left_city, rx_sat_missed, rx_sat_carried ] }, alone: false }
+  requires: { near: true, minAge: 36, maxAge: 45, flags: [ p_known ], notFlags: [ p_estranged, p_married, left_city, no_job, laid_off, own_shop, own_stall, job_trade, job_odd, job_cook, job_news, job_art, job_coach, job_med ], minClose: 25, ta: { notFlags: [ left_city, rx_sat_missed, rx_sat_carried ] }, alone: false }
   title: 礼拜六上午
   text: 职称答辩改在礼拜六上午，三年就这一回。那天上午，TA 家老太太出殡，你应了去抬。
   options:

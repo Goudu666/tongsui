@@ -34,6 +34,24 @@ pair:
     apart: { text: "那本书薄薄的，三楼半住着一只老虎。封皮上并排两个名字，一个写的，一个画的。两家的书架上各有一本，都翻得起了毛。" }
     requires: { flags: [pm_read_tiger, pm_paint_tigers], minClose: 40 }
 
+  # 两个人守过一间店（server/src/career.ts 的 careerJoin），老了把账本又念过一遍（events/jobs.yaml）
+  - id: e_wj_sign
+    title: 一块招牌
+    text: 招牌上两个字，一个是你的，一个是 TA 的。漆描过六回，描到后来，谁也说不清哪一笔是谁写的。
+    requires: { flags: [wk_two], minClose: 55, notFlags: [p_estranged, shop_closed] }
+
+  # 过日子的手艺（docs/LIVE.md）：下了一辈子棋的，和给 TA 照了一辈子相、TA 给做了一辈子饭的
+  - id: e_lv_door
+    title: 门框上的正字
+    text: 门框上有一片正字，刷墙的时候绕了过去。谁赢得多，两个人数出来的不一样，差着三盘。差的那三盘，还在接着下。
+    apart: { text: 门框上有一片正字，刷墙的时候绕了过去。谁赢得多，两个人数出来的不一样，差着三盘。那三盘，后来没人提要补上。 }
+    requires: { flags: [rx_lv_door, cs_vs], minClose: 45 }
+  - id: e_lv_spoon
+    title: 以后用的照片
+    text: 那张以后用的照片，照了好多年也没用上。一个做饭，一个等着尝；一个举起相机，一个就把脸转过来。
+    apart: { text: 那张以后用的照片，照的时候说是先备着。后来摆在桌上，笑着的，缺一颗牙。桌上的饭，还是盛两碗。 }
+    requires: { flags: [rx_lv_later, pu_cook_5], minClose: 45 }
+
   # 自己上楼顶排出来的戏。六十岁以后在同一段里又搭过一回台
   - id: e_puppet
     title: 往后走半步
@@ -359,6 +377,24 @@ lives:
     text: "{name} 画了一辈子画，借屋子挂过一回。留言本上有人写，桥没这么歪。{name} 后来画桥，还是那么歪。"
     requires: { flags: [pm_paint_show] }
 
+  # 停下来干活干出来的（events/jobs.yaml、server/src/career.ts）
+  - id: l_wj_street
+    title: 老字号
+    text: "{name} 的店开了半辈子。门槛磨下去一道弯，进门的人都在那儿顿一顿，像跟谁打了声招呼。"
+    requires: { flags: [wk_goods], notFlags: [shop_closed] }
+  - id: l_wj_rival
+    title: 争了一辈子
+    text: "{name} 跟一个人争了一辈子。后来两个人天天在公园碰面，还是争，争的是今天谁先到。"
+    requires: { flags: [rx_wj_rival_end] }
+  - id: l_wj_kept
+    title: 一个没少
+    text: "{name} 手底下的人，来的时候多少，走的时候还是多少。逢年过节，家里的凳子从来不够坐。"
+    requires: { flags: [rx_wj_kept] }
+  - id: l_wj_pupil
+    title: 这双手
+    text: "{name} 的手艺在好几个城市里还在干活。那些人比划起来，小拇指都往外翘一点，跟 {name} 一样。"
+    requires: { flags: [rx_wj_pupil] }
+
   # 楼顶影戏班。到老又开过一场，才看出来这一辈子唱的是哪出
   - id: l_puppet_paid
     title: 装戏钱的盒子
@@ -571,6 +607,44 @@ lives:
     title: 一辈子的爱好
     text: "{name} 手上有功夫，真功夫。没登过大台，也没拿它换过几个钱。下了班，把门一关，那一两个钟头，谁叫也不应。"
     requires: { flags: [pl_music_8] }
+
+  # ---- 过日子的手艺（content/pursuits/live.yaml、events/live.yaml，docs/LIVE.md）：做饭、养花、下棋、拍照 ----
+  - id: l_lv_seat
+    title: 让你一个车
+    text: "{name} 在棋摊上坐了一辈子。小时候有人让 {name} 一个车，老了 {name} 让别人一个车。那颗车磨得没了棱角，还在往下传。"
+    requires: { flags: [rx_lv_passed] }
+  - id: l_lv_dish
+    title: 就差那个菜
+    text: "{name} 有个拿手菜，写成了纸，教会了人。照着做的人不少，端上桌都说像。那个「像」字，说了好些年。"
+    requires: { flags: [ck_heir] }
+  - id: l_lv_thirty
+    title: 同一段栏杆
+    text: "{name} 在同一个地方照了三十年相。栏杆换过，桥修过，照片里的人换了几茬。摞起来一翻，河水是动的。"
+    requires: { flags: [ph_thirty] }
+  - id: l_lv_tree
+    title: 一棵石榴
+    text: "{name} 年轻时在楼下栽过一棵石榴苗，后来高过了二楼。秋天熟透了自己裂开，全楼的孩子兜里都有几粒红的。"
+    requires: { flags: [gr_treetall] }
+  - id: l_lv_cook
+    title: 闻着味儿来的
+    text: "{name} 家的门，饭点从来不关。谁来都添一双筷子，来的人记不清有多少。锅换过四口，添水的那只碗一直是那只。"
+    requires: { flags: [pu_cook_10] }
+  - id: l_lv_grow
+    title: 一楼的窗户
+    text: "{name} 送出去的花比留下的多。一栋楼的窗台上，绕来绕去都是那几盆的后代，哪盆蔫了，都抱回来找 {name}。"
+    requires: { flags: [pu_grow_10] }
+  - id: l_lv_chess
+    title: 不急着走
+    text: "{name} 下了一辈子棋，越下越慢。赢的盘数早不记了，只记得谁爱跑马，谁悔过棋，谁走的时候那盘还没下完。"
+    requires: { flags: [pu_chess_10] }
+  - id: l_lv_photo
+    title: 没在照片里
+    text: "{name} 照了一辈子相，自己没有几张。后来有人把那些照片一张一张排开，才看出来，{name} 一直站在每一张的对面。"
+    requires: { flags: [pu_photo_10] }
+  - id: l_lv_days
+    title: 会过日子
+    text: "{name} 没干过什么惊天动地的事。菜做得香，花开得旺，棋下得慢，照片洗得清楚。街坊提起来，说，那是个会过日子的人。"
+    requires: { flags: [pl_live_8] }
 
   # ---- 走出去（content/events/fork_away.yaml）：往北边倒货、跑长途大车、去海那边干活 ----
   - id: l_fa_north_up

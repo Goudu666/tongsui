@@ -17,6 +17,9 @@ function play(k, seed) {
   G("worldStartDay")(s, C);
   s.world.fate = { mirror: null, qing: null, mei: null };
   s.persons.qing.money = 60;
+  // 工作：先真去报到，够不着的门槛给上（一行只收干这行的人，career.ts）
+  const job = C.work.careers.find((x) => x.id === k.id);
+  if (job) { s.persons.qing.flags = s.persons.qing.flags.filter((x) => !G("JOB_DROPS").includes(x)).concat(job.need.any.slice(0, 1)); G("careerHire")(s, C, "qing", k.id); }
   if (G("freeDo")(s, C, "qing", k.id, k.ways.find((w) => w.lv === 0).id)) return null;
   const beats = [], says = {}, lvAt = {};
   let lastK = 0, visit = 0, knock = "", wall = 0, stops = 0, low = 0;

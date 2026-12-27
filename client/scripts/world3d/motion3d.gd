@@ -68,6 +68,7 @@ var heading := INF         ## 走着时身子朝哪（弧度）；INF = 顺着�
 var mate := Vector3.INF    ## 对门这会儿在哪（世界坐标），击掌、说话时用；INF = 不在跟前
 var partner: Node3D = null ## 对门那个小人；两个人要碰到对方身上时找他的胸口、胳膊在哪
 var live := ""             ## 做的这件事单有一出演法（daily3d.gd），stage3d 按行动 id 给；"" 就照 loop 演
+var skill := 0.5            ## 手上这件事有几分功夫（0 生手，1 熟手），stage3d 按本事喂；pursuit3d.gd 照它挑快慢和花样
 var duet := ""             ## 两个人站着没事时正在演的那一出（duo3d.gd），stage3d 定
 var regard := {}           ## 这会儿脸上走着的那一段（regard3d.gd 每帧给）：{mix, w, dir, body, eyes, turn}
 var duet_t := 0.0          ## 演到第几秒，两边同一个数
@@ -1320,9 +1321,7 @@ func _target_pose() -> Dictionary:
 	elif walking:
 		_pose_walk(p, face_dir)
 	elif loop != "" and live != "" and muscles != null:
-		if _daily == null:
-			_daily = Daily.new(self)
-		_daily.play(p, live, loop_t, face_dir)
+		_everyday().play(p, live, loop_t, face_dir)
 	elif loop != "":
 		p.yaw = _facing(face_dir * deg_to_rad(32.0))
 		var own := _lively() and loop in MANNERED
@@ -1350,6 +1349,12 @@ func _target_pose() -> Dictionary:
 	if walking and is_finite(heading):
 		p.yaw = heading
 	return p
+
+
+func _everyday() -> RefCounted:
+	if _daily == null:
+		_daily = Daily.new(self)
+	return _daily
 
 
 func _face_dir() -> int:
@@ -1982,6 +1987,7 @@ var _stride_k := 2.12          ## 步子多长（walks3d.gd 的 k）
 var _gait_pose: Dictionary = {}
 var _carry := "swing"          ## 这一趟手怎么放，迈步那一下定，半道上不换
 var _trip := 0
+var jogging := false            ## 在跑圈（stage3d 的 _run_laps）：过弯慢下来也还是跑着，不换成走
 var winded := 0.0               ## 连着跑了几秒：跑久了停下来要撑着膝盖喘一阵（fidgets3d.gd 的 pant）
 
 func _gait() -> Dictionary:
@@ -2076,7 +2082,7 @@ func _gear() -> void:
 		_runs = false
 		return
 	var fr := speed * speed / (9.8 * (float(_spec.thigh) + float(_spec.shin)))
-	_runs = fr > (0.34 if _runs else 0.47)
+	_runs = fr > (0.05 if jogging else 0.34 if _runs else 0.47)
 
 
 ## 这个快慢下，一整步（两步）自然该迈多远。走：步长跟速度的平方根走；跑：步频差不多不变，全靠步长。
@@ -3494,6 +3500,11 @@ func _place_props(p: Dictionary) -> void:
 		n.position = _pose.get("prop_at", Vector3.ZERO)
 		n.rotation = _pose.get("prop_rot", Vector3.ZERO)
 		n.scale = Vector3.ONE * float(p.get("prop_len", 1.0))
+		if want == "book":
+			# 正翻过去的那一页：从右手这边绕着书脊掀到左边
+			var leaf: Node3D = n.get_node("leaf")
+			leaf.visible = float(p.get("leaf", -1.0)) >= 0.0
+			leaf.rotation.y = lerpf(0.24, -PI - 0.24, clampf(float(p.get("leaf", 0.0)), 0.0, 1.0))
 	if p.has("pen_at") and props.has("pen"):
 		var pen: Node3D = props.pen
 		pen.position = _pose.pen_at
@@ -3514,8 +3525,8 @@ func _place_props(p: Dictionary) -> void:
 ## 自己带的家什：马扎、打字机小桌、脚踏风琴、当棋桌的木箱。没有现成家具的地方，人也不坐在空气上、不敲空气
 func _place_own(p: Dictionary) -> void:
 	var desk := "own_" + str(p.get("own_desk_kind", ""))
-	var show := {"own_stool": p.has("own_stool") and not walking, desk: p.has("own_desk"), "own_crate": p.has("own_crate")}
-	for k: String in ["own_stool", "own_typer", "own_organ", "own_crate"]:
+	var show := {"own_stool": p.has("own_stool") and not walking, desk: p.has("own_desk"), "own_crate": p.has("own_crate"), "own_easel": p.has("own_easel")}
+	for k: String in ["own_stool", "own_typer", "own_organ", "own_crate", "own_easel"]:
 		var on := bool(show.get(k, false))
 		if on and not props.has(k):
 			_build_prop(k)
@@ -3530,6 +3541,14 @@ func _place_own(p: Dictionary) -> void:
 		n.position = Vector3(0.0, 0.0, at.z)
 		(n.get_node("legs") as Node3D).scale = Vector3(1.0, at.y, 1.0)
 		(n.get_node("top") as Node3D).position.y = at.y
+	if bool(show.own_easel):
+		var n: Node3D = props.own_easel
+		n.transform = Transform3D(Basis(Vector3.UP, float(p.easel_turn)), p.own_easel)
+		(n.get_node("legs") as Node3D).scale.y = maxf((p.own_easel as Vector3).y, 0.1)
+		var sheet: ShaderMaterial = (n.get_node("sheet") as MeshInstance3D).material_override
+		sheet.set_shader_parameter("prog", p.easel_prog)
+		sheet.set_shader_parameter("hand", skill)
+		sheet.set_shader_parameter("subject", p.easel_pick)
 	if bool(show.own_crate):
 		var c: Vector3 = p.own_crate
 		var n: Node3D = props.own_crate

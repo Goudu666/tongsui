@@ -101,7 +101,7 @@ function aimRead(s: LifeState, c: Content, role: Role, id: string, base: number,
     if (!def || !x || age > def.ages[1] || !pursuitMeets(p, age, x.way.requires) || !pursuitMeets(p, age, x.make.requires)) return null;
     var e = pursuitOf(p, def.id), go = aimToMake(s, c, role, def, x, bit[0] === "wip" ? aimNeed(c, 10) : base);
     if (bit[0] === "wip" && !(e && e.wip && e.wip[bit[2]])) go.have = go.need; // 搁着的不见了就是做成了
-    out = { id: id, name: bit[0] === "wip" ? x.make.title : def.name + "：" + x.make.title, have: go.have, need: go.need, p: def.id, do: go.do, done: x.make.text };
+    out = { id: id, name: bit[0] === "wip" ? varyTitle(s, c, role, x.make, e) : def.name + "：" + x.make.title, have: go.have, need: go.need, p: def.id, do: go.do, done: varyFill(s, c, role, x.make, (e && e.done && e.done[bit[2]] ? e.done[bit[2]] - 1 : 0), x.make.text) };
   } else if (bit[0].indexOf("al_") === 0) {
     var a = P.aims.life.filter(function (l) { return l.id === id; })[0];
     if (!a) return null;

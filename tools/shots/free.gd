@@ -205,7 +205,7 @@ func _run() -> void:
 		await _snap("level_mix")
 		await _wait(6.5)
 	if _wants("made"):
-		_world(_doing({"xp": 14.0, "s": {}, "money": 0, "made": {"title": "头一首会弹的歌", "text": "从头到尾没断。弹完抬头，窗外天都黑了。", "q": 78, "with": false}}, 7), "huqin", at)
+		_world(_doing({"xp": 14.0, "s": {}, "money": 0, "made": {"title": "头一首会弹的歌", "text": "从头到尾没断。弹完抬头，窗外天都黑了。", "q": 78, "with": false, "next": ["修车的大爷哼的那段", 16]}}, 7), "huqin", at)
 		await _wait(1.0)
 		await _snap("made")
 		await _wait(6.0)

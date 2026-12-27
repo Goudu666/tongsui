@@ -419,6 +419,7 @@ class Made extends Control:
 	var stars := 0
 	var won: Variant = null
 	var with := ""
+	var next := ""       ## 接着做哪一样，已经起了几成头
 	var art_h := 0.0     ## 画画的那张：上头留这么高给画
 
 	func _init(c: Color, m: Dictionary, partner: String, art := 0.0) -> void:
@@ -431,7 +432,10 @@ class Made extends Control:
 		art_h = art
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var lines := P.font().get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, W - 48.0, P.FS_CAPTION).y
-		size = Vector2(W, art_h + 122.0 + lines)
+		var then: Variant = m.get("next")
+		if then is Array and then.size() == 2:
+			next = "接着做：%s" % str(then[0]) + ("，已经有 %d%%" % int(then[1]) if int(then[1]) > 0 else "")
+		size = Vector2(W, art_h + 122.0 + lines + (44.0 if next != "" else 0.0))
 
 	func _draw() -> void:
 		Paper.sheet(get_canvas_item(), Rect2(Vector2.ZERO, size), P.PAPER_HI, P.INK, color, Vector2(5, 7), 3.4)
@@ -447,3 +451,6 @@ class Made extends Control:
 			fs -= 2
 		Kit.text(self, Vector2(24.0, y + 66.0), title, fs, P.INK, false, size.x - 48.0, P.serif())
 		draw_multiline_string(P.font(), Vector2(24.0, y + 82.0 + P.font().get_ascent(P.FS_CAPTION)), text, HORIZONTAL_ALIGNMENT_LEFT, size.x - 48.0, P.FS_CAPTION, -1, P.INK_MID)
+		if next != "":
+			Kit.hair(self, Vector2(24.0, size.y - 52.0), Vector2(size.x - 24.0, size.y - 52.0))
+			Kit.text(self, Vector2(24.0, size.y - 20.0), next, P.FS_CAPTION, color.darkened(0.12), false, size.x - 48.0, P.display())

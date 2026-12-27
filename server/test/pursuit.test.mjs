@@ -678,6 +678,25 @@ const go = { do: anyone.id, way: first(anyone.id).id };
   assert.ok(R.life().free, "腾出空就去了");
 }
 
+// ---------- 6b. 名字当场换的那几样（pursuit_vary.ts），做成一样以后下一样起的头 ----------
+{
+  const s = lifeAt(25), def = P.list.find((k) => k.id === "paint"), way = def.ways.find((w) => w.id === "pt_sketch"), m = way.makes.find((x) => x.vary);
+  const names = Array.from({ length: 29 }, (_, n) => G("varyFill")(s, C, "qing", m, n, m.title));
+  assert.equal(new Set(names).size, 29, "二十九回一回一个名");
+  assert.ok(names.every((x) => !/[{}]/.test(x) && x.length <= 14));
+  assert.equal(G("varyFill")(s, C, "qing", m, 3, m.title), names[3], "同一回叫同一个名");
+  s.persons.qing.pursuits = { paint: { xp: P.xp[3], n: 90, lv: 4, from: 8, over: 4, done: Object.fromEntries(way.makes.filter((x) => !x.vary).map((x) => [x.id, 9])), wip: {} } };
+  G("freeDo")(s, C, "qing", "paint", "pt_sketch");
+  let title = "", made = null, next = null;
+  pass(s, 1800, () => { const d = s.free.who.qing, v = G("freeView")(s, C).who.qing; if (d.last?.made && !made) { made = d.last.made; next = v.make; } else if (!made) title = v.make[0]; });
+  assert.equal(made.title, title, "做着的时候写的名字，就是做成那天的");
+  assert.ok(s.works.some((w) => w.title === title && w.tag === "pencil"));
+  assert.deepEqual(J(made.next), [next[0], next[1]], "卡上写的下一样，就是手上那样");
+  assert.ok(made.next[1] >= 10, `下一样已经起了头：${made.next[1]}%`);
+  // 带步子的，头一步不跳过
+  for (const k of P.list) for (const w of k.ways) for (const x of w.makes) if (x.steps) { const n = Math.ceil(x.rounds * G("PURSUIT_LEAD")); assert.ok(n < x.rounds || x.rounds === 1); }
+}
+
 // ---------- 7. 轮着来（free_mix.ts）：点一下，会的几种自己换；想起自己做过的（pursuit_echo.ts） ----------
 {
   const run = (id, age, min, each) => {

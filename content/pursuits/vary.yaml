@@ -1,0 +1,93 @@
+# 一直做得下去的那几样，名字和字当场换：每回换一个人、一样东西、一处地方、一个时候（规则在 server/src/pursuit_vary.ts，说明见 docs/PURSUITS.md 3g）。
+# 写死的几样做完一轮就重了，这里的一轮一个样，几十个钟头也不重。
+#
+#   slots   空里填什么。一样一样轮着来，都轮过了才回头。who 五个字以内，别的四个字以内
+#   makes   哪样爱好的哪种做法（way）；title、text 里写 {who} {thing} {place} {when}。填满了 title 十四个字以内，text 四十六个字以内
+slots:
+  who: [修车的大爷, 卖豆浆的, 四楼的奶奶, 送报纸的, 看门的大爷, 楼下的小胖, 卖冰棍的, 理发的师傅, 收废品的, 扫街的阿姨, 遛鸟的, 隔壁的双胞胎, 打更的, 卖糖葫芦的, 开电车的, 烧锅炉的, 下棋的, 摆书摊的, 裁缝铺的, 钓鱼的, 磨剪子的, 拉三轮的, 幼儿园的, 卖花的, 弹棉花的]
+  thing: [搪瓷缸, 旧雨伞, 自行车铃, 毛线团, 暖水瓶, 缝纫机, 窗花, 鱼缸, 布鞋, 铁皮青蛙, 挂历, 藤椅, 算盘, 灯泡, 蒲扇, 钥匙串, 饼干桶, 收音机, 棋盘, 花盆, 痒痒挠, 顶针, 口琴, 玻璃球, 竹帘子, 手电筒, 邮票, 煤球炉, 纽扣]
+  place: [河边, 桥头, 车棚, 楼顶, 菜市场, 站台, 后门, 锅炉房, 传达室, 操场, 码头, 胡同口, 粮店, 邮局, 澡堂, 花坛, 天桥, 书报亭, 早点摊, 理发店, 公园, 楼梯间, 电影院]
+  when: [礼拜天, 停电那晚, 下雨天, 大风天, 头场雪, 三伏天, 起雾那天, 清早, 半夜, 傍晚, 晌午, 年三十, 立秋那天, 冬至, 开春, 赶集那天, 月圆那晚]
+makes:
+  guitar:
+    - { way: mu_gt_copy, title: "{who}哼的那段", rounds: 6, text: "{who}在{place}哼，你跟了半条街，回来把调子摸着了。" }
+    - { way: mu_gt_busk, title: "{when}的琴盒", rounds: 6, text: "琴盒里多了一样东西，是个{thing}。{who}搁的，没说为什么。" }
+    - { way: mu_gt_sing, title: "唱给{who}的一首", rounds: 6, text: "{when}唱的。{who}听完点点头，把扇子换了只手。" }
+    - { way: mu_gt_write, title: "《{thing}》", rounds: 11, tag: song, text: "写的是{place}那个{thing}。副歌只有四个字，唱了一下午。" }
+    - { way: mu_gt_stage, title: "{when}那一场", rounds: 8, tag: gig, text: "{who}坐头一排，跟着打拍子，打错了两回，自己先笑了。" }
+    - { way: mu_gt_disc, title: "寄给{who}的一盘", rounds: 8, text: "{when}录的，背景里有{place}的动静。没舍得剪。" }
+  piano:
+    - { way: mu_pn_piece, title: "给{who}的一小段", rounds: 6, text: "短短一页。{who}听了说，这不就是{place}那股味道。" }
+    - { way: mu_pn_hymn, title: "{place}听来的调子", rounds: 6, text: "{when}在{place}听见的，回来一个音一个音找着了。" }
+    - { way: mu_pn_window, title: "{who}停在楼下", rounds: 6, text: "手里还拿着{thing}，听到末一个音才走。" }
+    - { way: mu_pn_write, title: "《{when}》", rounds: 11, tag: song, text: "左手是{place}，右手是{when}。中间空了两拍，留给走路的人。" }
+    - { way: mu_pn_hotel, title: "{when}的大堂", rounds: 8, tag: gig, text: "{who}进来躲一躲，坐下听了三首，把{thing}落在沙发上了。" }
+    - { way: mu_pn_solo, title: "给{who}加的一首", rounds: 8, text: "散了场，{who}还没走。灯关了一半，又弹了一首。" }
+  sing:
+    - { way: mu_sg_hum, title: "{place}哼出来的", rounds: 6, text: "走到{place}，嘴里自己就有了。{who}回头看了一眼。" }
+    - { way: mu_sg_learn, title: "{who}教的一首", rounds: 6, text: "词里有个{thing}。{who}说，老辈就是这么唱的。" }
+    - { way: mu_sg_stall, title: "帮{who}喊的", rounds: 6, text: "{when}，喊了半天，嗓子热了，东西也卖完了。" }
+    - { way: mu_sg_words, title: "《{when}的{thing}》", rounds: 9, tag: words, text: "一共十二句，句句没提{thing}，念完都知道是它。" }
+    - { way: mu_sg_tea, title: "{who}点的一段", rounds: 7, text: "{who}每回都点这段。今天唱完，茶是那一桌请的。" }
+    - { way: mu_sg_radio, title: "点给{who}的歌", rounds: 8, text: "电台念了条子：送给{place}的{who}。唱的时候多笑了一下。" }
+  huqin:
+    - { way: mu_hq_talk, title: "学{who}说话", rounds: 6, text: "两根弦上学{who}，连咳嗽都像。{place}的人笑成一片。" }
+    - { way: mu_hq_bridge, title: "{when}的桥洞", rounds: 6, text: "桥洞里有回声，一个人像两个人拉。{who}搬了块砖坐下。" }
+    - { way: mu_hq_mimic, title: "学{thing}的动静", rounds: 6, text: "{thing}也有动静，你拉出来，{who}一下就猜着了。" }
+    - { way: mu_hq_write, title: "《{place}小调》", rounds: 11, tag: song, text: "{when}在{place}想起来的，慢，走三步拉一弓。" }
+    - { way: mu_hq_house, title: "{who}点的一段", rounds: 8, tag: gig, text: "{who}听完，把{thing}往桌上一放，说再来。" }
+    - { way: mu_hq_record, title: "{when}录的一段", rounds: 8, text: "录完了听，底下有{who}的脚步声，正好踩在板上。" }
+  study:
+    - { way: st_home, title: "{when}写完的功课", rounds: 6, text: "末一道题说的是{who}卖了几斤东西，算出来还剩一个{thing}。" }
+    - { way: st_self, title: "讲{thing}的一章", rounds: 7, text: "原来{thing}里头有这么多学问。合上书，把家里那个拆开看了。" }
+    - { way: st_recite, title: "{place}背下的一篇", rounds: 6, text: "绕着{place}走了七圈，{who}都会背头两句了。" }
+    - { way: st_ask, title: "{place}问明白的", rounds: 6, text: "在{place}碰见老师，站着就问了。拿{thing}比划了半天。" }
+    - { way: st_hard, title: "{when}解开的一道", rounds: 8, text: "想了几天，看见{who}那个{thing}，忽然就知道怎么下手了。" }
+    - { way: st_field, title: "从{thing}想到的", rounds: 9, text: "盯着{thing}看了半天，把卡住的那一步绕过去了。" }
+    - { way: st_book, title: "写{thing}的一节", rounds: 8, text: "拿{thing}打的比方。念给{who}听，听懂了。" }
+  read:
+    - { way: rd_flip, title: "《{thing}历险记》", rounds: 6, tag: strip, text: "{thing}从{place}出发，走丢了三回，末了回到家里。" }
+    - { way: rd_know, title: "《怎么修{thing}》", rounds: 6, tag: manual, text: "一共四十页，照着修好了一个。{who}听说了，又抱来两个。" }
+    - { way: rd_novel, title: "《{when}的{place}》", rounds: 7, tag: novel, text: "写一个人{when}在{place}等人。看到最后也没说等着没有。" }
+    - { way: rd_thick, title: "《{thing}考》", rounds: 9, tag: thick, text: "六百页，全讲{thing}。看完再看家里那个，不敢随便搁了。" }
+    - { way: rd_copy, title: "{who}说的一句", rounds: 6, tag: copybook, text: "{when}在{place}听见的，回来赶紧记下，一个字没改。" }
+    - { way: rd_review, title: "写给《{place}》", rounds: 7, tag: essay, text: "那本《{place}》看了两遍，写了三页。末一句删了又添上。" }
+    - { way: rd_poem, title: "《{when}，{thing}》", rounds: 6, tag: poem, text: "一共六行。{thing}只出来一回，在末一行。" }
+    - { way: rd_write, title: "《{place}旧事》", rounds: 14, tag: mybook, text: "{place}的事写了一本，{who}在第三章，自己不知道。" }
+  paint:
+    - { way: pt_crayon, title: "会飞的{thing}", rounds: 6, tag: crayon, text: "{thing}长了翅膀，飞过{place}。翅膀是最后添的。" }
+    - { way: pt_sketch, title: "{place}的{thing}", rounds: 6, tag: pencil, text: "{thing}搁在{place}，不知道谁的。画完了，还在那儿。" }
+    - { way: pt_water, title: "{when}的{place}", rounds: 7, tag: water, text: "水多了一点，{place}的边化开了，倒像是{when}。" }
+    - { way: pt_face, title: "画{who}", rounds: 7, tag: portrait, text: "{who}坐着不会放手，后来抱了个{thing}，就自在了。" }
+    - { way: pt_stall, title: "{place}摆的一天摊", rounds: 7, tag: portrait, text: "头一个坐下的是{who}，画完不走，帮着招呼人。" }
+    - { way: pt_wall, title: "{place}那面墙", rounds: 11, tag: mural, text: "墙根画了一排{thing}。{who}路过，伸手去拿。" }
+    - { way: pt_big, title: "《{place}，{when}》", rounds: 14, tag: oil, text: "站远了是{place}，走近了全是颜色。{thing}藏在左下角。" }
+  pingpong:
+    - { way: sp_pp_serve, title: "{who}接不住的球", rounds: 6, text: "{who}接了十个，接丢九个，拿着拍子翻过来看。" }
+    - { way: sp_pp_loop, title: "{when}练出的弧线", rounds: 7, text: "球拐着弯落在台角上，把{thing}碰倒了。" }
+    - { way: sp_pp_multi, title: "{when}的两筐球", rounds: 7, text: "两筐打完，地上一片白。{who}帮着捡，捡着捡着也会了一手。" }
+  badminton:
+    - { way: sp_bd_serve, title: "{who}够不着的球", rounds: 6, text: "球从{who}头顶上过去，落得又深又正。" }
+    - { way: sp_bd_clear, title: "{when}最高的一个", rounds: 7, text: "高得看不见了，等了一会儿才下来，正好落在{thing}边上。" }
+    - { way: sp_bd_foot, title: "{place}踩出的步子", rounds: 7, text: "{place}的地上踩出六个印子，{who}照着跳了一圈。" }
+  run:
+    - { way: sp_rn_lap, title: "绕着{place}跑", rounds: 6, text: "绕着{place}跑，{who}一圈一圈替你数着。" }
+    - { way: sp_rn_walk, title: "从{place}走回来", rounds: 7, text: "从{place}走回家，路上碰见{who}，搭了一段伴。" }
+    - { way: sp_rn_breath, title: "{when}的三公里", rounds: 6, text: "从头到尾没岔气，还跟{who}说了句话。" }
+    - { way: sp_rn_bridge, title: "跑回来的{thing}", rounds: 6, text: "跑到桥头，栏杆上搁着个{thing}，拿着跑回来，贴了张条找主。" }
+    - { way: sp_rn_inter, title: "{when}的八组", rounds: 8, text: "八组跑完，躺在地上看天。{who}问要不要叫人。" }
+    - { way: sp_rn_slow, title: "陪{who}跑的一段", rounds: 7, text: "慢得能聊天。到了{place}，{who}说明天还来。" }
+  basketball:
+    - { way: sp_bk_lay, title: "绕过{who}的一个", rounds: 6, text: "{who}站在底下当柱子，三步绕过去，放进了。" }
+    - { way: sp_bk_shoot, title: "{who}数的五十个", rounds: 7, text: "{who}在底下数，投进三十八个，非说是四十个。" }
+    - { way: sp_bk_pass, title: "传过{thing}的球", rounds: 7, text: "拿{thing}摆了一排，球从当中穿过去，一个没碰倒。" }
+  football:
+    - { way: sp_fb_jug, title: "颠到{place}", rounds: 6, text: "从家门口颠到{place}，掉了两回。{who}非说是三回。" }
+    - { way: sp_fb_drib, title: "绕过一排{thing}", rounds: 6, text: "拿{thing}摆的桩，绕过去又绕回来，一个没倒。" }
+    - { way: sp_fb_long, title: "落在{place}的一脚", rounds: 7, text: "一脚踢到{place}去了。{who}抱着球出来，问是谁的。" }
+  swim:
+    - { way: sp_sw_float, title: "{when}的水面", rounds: 6, text: "躺在水上，一动不动。{who}在岸上喊了一声，怕你睡着了。" }
+    - { way: sp_sw_wade, title: "水里摸着的{thing}", rounds: 7, text: "脚底下踩着个硬的，摸上来是{thing}，洗洗还能用。" }
+    - { way: sp_sw_frog, title: "{who}教的一下", rounds: 7, text: "{who}站在岸上比划，蹬完等一等。照着试，真往前多滑了一截。" }
+    - { way: sp_sw_cross, title: "{when}过的河", rounds: 8, text: "上了岸，{who}递过来一个{thing}，说歇会儿再往回游。" }
+    - { way: sp_sw_free, title: "{when}的两千米", rounds: 8, text: "数着趟数，数到后来跟{who}说的对不上，按少的算。" }

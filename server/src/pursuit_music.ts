@@ -19,20 +19,30 @@ var MUSIC_SAYS = {
   theirs: ["这首是 TA 写的，《#》", "弹 TA 那首《#》"],
   both: ["《#》，一人一段", "《#》，你起头"],
 };
+/** 练久了，上面几句听熟了，多半说这些：空当场填（pursuit_vary.ts 的 slotFill），一回一个样。填满了十八个字以内 */
+var MUSIC_LONG = {
+  out: ["{who}点《#》", "{who}会唱《#》了", "《#》，{place}那边也听见了", "{who}爱听《#》", "{when}也弹过《#》"],
+  mine: ["《#》里有{place}的动静", "{who}在哼《#》", "《#》换成{when}的弹法", "《#》，像{thing}在响", "《#》是{when}写的"],
+  ta: ["《#》，{when}也弹过", "《#》，弹成{when}的味"],
+  theirs: ["{when}，弹 TA 的《#》", "TA 的《#》，像{place}", "TA {when}写的《#》"],
+  both: ["《#》，{who}打拍子", "《#》，到{place}那句我接"],
+};
+/** 练久了，提起旧歌的回数也少些 */
+var MUSIC_BACK_LONG = 0.14;
 /** 三、六、九级往上是坎（熟练度要得多）：刚上去的那一阵，说一句实话 */
 var MUSIC_STUCK = ["这一段老过不去", "昨天还会的", "先慢下来", "又回到老毛病上了", "差的那一点说不上来"];
 
 var PURSUIT_MUSIC: PursuitHooks = {
   round: function (x) {
-    var dice = freeRand(x.s), song = MUSIC_BUSY.indexOf(x.way.id) < 0 && dice < MUSIC_BACK ? musicSong(x) : null;
+    var e = pursuitOf(x.s.persons![x.role], x.id), long = !!e && e.n >= ECHO_LONG;
+    var dice = freeRand(x.s), song = MUSIC_BUSY.indexOf(x.way.id) < 0 && dice < (long ? MUSIC_BACK_LONG : MUSIC_BACK) ? musicSong(x) : null;
     if (song) {
       var key: keyof typeof MUSIC_SAYS = x.duo && song.with ? "both"
         : song.by !== x.role ? "theirs"
           : MUSIC_OUT.indexOf(x.way.id) >= 0 ? "out" : MUSIC_TA.indexOf(x.way.id) >= 0 ? "ta" : "mine";
-      var list = MUSIC_SAYS[key];
-      return { say: list[Math.floor(freeRand(x.s) * list.length)].replace("#", song.title) };
+      var list = (long && freeRand(x.s) < 0.8 ? MUSIC_LONG : MUSIC_SAYS)[key];
+      return { say: slotFill(x.s, x.c, list[Math.floor(freeRand(x.s) * list.length)]).replace("#", song.title.replace(/[《》]/g, "")) }; // 当场起的歌名自己带着书名号
     }
-    var e = pursuitOf(x.s.persons![x.role], x.id);
     if (e && x.lv >= 3 && x.lv % 3 === 0 && dice > 0.94 && pursuitPct(x.c, e) < 50) return { say: MUSIC_STUCK[Math.floor(freeRand(x.s) * MUSIC_STUCK.length)] };
     return null;
   },

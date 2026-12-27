@@ -554,3 +554,150 @@
   options:
     - { label: 去把绳子接长, text: 接了三尺。两家的被子晾在了一根绳上。, xp: 14 }
     - { label: 端两碗水过去, text: 喝完水，谁也想不起刚才吵到哪句了。, mood: 9 }
+
+# 名字当场填的（空和 vary.yaml 是同一套，一件里同一个空填的是同一个）：同一件，回回来的人不一样
+- id: ak_v_lend
+  text: "{who}来借{thing}，说晚上就还。"
+  options:
+    - { label: 借了, text: "晚上真还来了，还多带了两个橘子。", mood: 8 }
+    - { label: 说正用着, text: "{who}说那我等等，在边上看了一会儿。", spark: true }
+- id: ak_v_lost
+  text: "{who}满楼找{thing}，问你见着没有。"
+  options:
+    - { label: 帮着找, text: "在{place}找着了。{who}一路谢到家门口。", mood: 9 }
+    - { label: 说没见着, text: "过了一会儿，听见楼下喊，找着了。", xp: 12 }
+- id: ak_v_place
+  text: "{who}说{place}今天热闹，叫你一块儿去。"
+  options:
+    - { label: 去看一眼, text: "站了十分钟，笑了八分钟。", mood: 10 }
+    - { label: 回来讲给我听, text: "{who}回来讲了半天，比去了还热闹。", spark: true }
+- id: ak_v_news
+  text: "{who}说{place}要拆了，问你听说没有。"
+  options:
+    - { label: 放下手去看看, text: "还没拆。你站那儿，多看了几眼。", mood: 7 }
+    - { label: 把它记下来, text: "手上做着，心里一直是{place}的样子。", spark: true }
+- id: ak_v_fix
+  home: true
+  text: "{who}抱来个坏了的{thing}，说你手巧。"
+  options:
+    - { label: 给看看, text: "拧了两下，好了。{who}非要留下几个钱。", mood: 5, money: 2 }
+    - { label: 先搁这儿, text: "搁在窗台上，做一会儿，看它一眼。", xp: 12 }
+- id: ak_v_guess
+  text: "{who}和人打赌，赌你手上这个今天做不做得完。"
+  options:
+    - { label: 赌做得完, text: "真做完了。{who}赢了一顿早点，分你一半。", spark: true }
+    - { label: 说不好说, text: "两边都急了，围着你看了半天。", mood: 8 }
+- id: ak_v_smell
+  home: true
+  text: "{place}那边飘来一阵香，肚子叫了一声。"
+  options:
+    - { label: 出去买一份, text: "烫嘴，站在路边吃完的。", mood: 11, money: -1 }
+    - { label: 闻着接着来, text: "越闻越精神，手也快了。", xp: 14 }
+- id: ak_v_when
+  text: "{who}问你记不记得{when}那回。"
+  options:
+    - { label: 记得, text: "两个人把那回又说了一遍，说得不一样。", mood: 9 }
+    - { label: 你先说, text: "{who}说着，你做着，都没耽误。", xp: 12 }
+- id: ak_v_kid
+  text: "楼下的孩子拿{thing}当宝贝，问你换不换。"
+  options:
+    - { label: 换, text: "换来一颗玻璃珠。孩子跑得飞快，怕你反悔。", mood: 9 }
+    - { label: 教孩子怎么玩, text: "教着教着，自己先想出个新主意。", spark: true }
+- id: ak_v_quiet
+  text: "{who}路过，说你今天看着没精神。"
+  options:
+    - { label: 歇一会儿, text: "靠着坐了一刻钟，眼睛亮了。", mood: 10 }
+    - { label: 越做越有精神, text: "{who}再路过的时候，说这回对了。", xp: 14 }
+- id: ak_v_sell
+  text: "{who}要卖{thing}，问你收不收。"
+  options:
+    - { label: 收下, text: "也不知道有什么用，看着高兴。", mood: 10, money: -2 }
+    - { label: 帮着吆喝一声, text: "喊了一嗓子，真来人了。", mood: 6 }
+- id: ak_v_letter
+  home: true
+  text: "有封信送错了，是{place}那边{who}的。"
+  options:
+    - { label: 给送过去, text: "{who}拆开当场就念了，念给你听的。", mood: 9 }
+    - { label: 等人来取, text: "傍晚有人来敲门，信在桌上放得好好的。", xp: 12 }
+- id: ak_v_wait
+  text: "{who}在等人，问能不能在你这儿坐会儿。"
+  options:
+    - { label: 拿把椅子, text: "坐了一下午，人没来，{who}倒不急了。", mood: 8 }
+    - { label: 你坐你的, text: "旁边有个人喘气，做得比平常稳。", spark: true }
+- id: ak_v_photo
+  text: "{who}翻出张老照片，问你这是不是{place}。"
+  options:
+    - { label: 凑过去看, text: "是{place}，那棵树还没这么高。", mood: 9 }
+    - { label: 等手上这点完了, text: "做完再看，{who}已经认出三个人来了。", xp: 12 }
+- id: ak_v_mu_what
+  line: music
+  text: "{who}问，能不能来一段像{thing}的。"
+  options:
+    - { label: 试试, text: "像不像不知道，{who}笑得蹲下了。", mood: 10 }
+    - { label: 记下来慢慢想, text: "想着想着，出来一句没听过的。", spark: true }
+- id: ak_v_mu_where
+  line: music
+  text: "{who}说在{place}听见了你昨天那段。"
+  options:
+    - { label: 问哼得对不对, text: "{who}哼了一遍，错的那处比原来好听。", spark: true }
+    - { label: 当面再来一遍, text: "这一遍，比昨天那遍稳。", xp: 14 }
+- id: ak_v_mu_stop
+  line: music
+  text: "{who}敲墙，说{when}那段能不能再来一回。"
+  options:
+    - { label: 再来一回, text: "墙那头跟着打拍子，打得挺准。", mood: 10 }
+    - { label: 来个新的, text: "安静了一会儿，又敲了三下。", xp: 14 }
+- id: ak_v_rd_what
+  line: read
+  text: "{who}问，书里有没有写{thing}的。"
+  options:
+    - { label: 翻给看看, text: "真有，在第六十页。{who}站着看完了。", mood: 9 }
+    - { label: 说我来写一个, text: "写了半页，写得比找着的好玩。", spark: true }
+- id: ak_v_rd_end
+  line: read
+  text: "{who}看过这本，忍不住要说结局。"
+  options:
+    - { label: 捂上耳朵, text: "{who}憋得脸都红了，走了。", xp: 14 }
+    - { label: 你说吧, text: "说的是另外一本。", mood: 11 }
+- id: ak_v_pt_in
+  line: paint
+  text: "{who}问，能不能把{thing}也画进去。"
+  options:
+    - { label: 画进去, text: "画在角上，{who}每回都先找它。", mood: 9 }
+    - { label: 把人也画上, text: "{who}一动不敢动，坐了一个钟头。", spark: true }
+- id: ak_v_pt_col
+  line: paint
+  text: "{who}说，{place}{when}不是这个颜色。"
+  options:
+    - { label: 去看一眼, text: "真不是。回来改了，一下就对了。", xp: 14 }
+    - { label: 就要这个颜色, text: "{who}看久了，说好像也对。", mood: 9 }
+- id: ak_v_sp_bet
+  line: sport
+  text: "{who}说，跑到{place}再回来，数到二百。"
+  options:
+    - { label: 跑, text: "数到一百九十。{who}说数快了。", xp: 14 }
+    - { label: 你跟我一块儿, text: "{who}跑了一半，坐下给你数。", mood: 10 }
+- id: ak_v_sp_see
+  line: sport
+  text: "{who}说，{place}那边有个人比你厉害。"
+  options:
+    - { label: 去会会, text: "真厉害。临走，人家教了一手。", spark: true }
+    - { label: 先练自己的, text: "想着那位，多练了两组。", xp: 14 }
+- id: ak_v_st_q
+  line: study
+  text: "{who}拿来一道题，说是{place}墙上贴的。"
+  options:
+    - { label: 一块儿做, text: "做了半天，题抄错了一个数。", mood: 9 }
+    - { label: 记在本子上, text: "睡前想通的，披着衣服写下来。", spark: true }
+- id: ak_v_lv_try
+  line: live
+  text: "{who}说，{when}得换个弄法，你信不信。"
+  options:
+    - { label: 照着试试, text: "还真不一样。{who}得意了一下午。", spark: true }
+    - { label: 照自己的来, text: "弄完了请{who}看，{who}没话说。", xp: 14 }
+- id: ak_v_lv_more
+  line: live
+  text: "{who}问，下回能不能给自己也留一份。"
+  options:
+    - { label: 现在就给, text: "{who}捧着走的，走得很慢。", mood: 11 }
+    - { label: 教你自己弄, text: "{who}学会了，第二天端来给你尝。", xp: 12 }

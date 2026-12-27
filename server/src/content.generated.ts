@@ -160287,7 +160287,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "f73b98de7b65",
+ "version": "749173ae0ba3",
  "drama": {
   "recall": {
    "letter": {
@@ -221845,6 +221845,126 @@ var CONTENT: Content = {
     "text": "出完汗去{place}吹风。"
    },
    {
+    "line": "sport",
+    "text": "{place}那伙人准在议论我。"
+   },
+   {
+    "line": "sport",
+    "text": "{who}说我这架势像回事。"
+   },
+   {
+    "line": "sport",
+    "text": "输给过{who}，记着呢。"
+   },
+   {
+    "line": "sport",
+    "text": "{when}也没落下过。"
+   },
+   {
+    "line": "sport",
+    "text": "练完请{who}喝汽水。"
+   },
+   {
+    "line": "sport",
+    "text": "{thing}都比我站得稳。"
+   },
+   {
+    "line": "sport",
+    "text": "绕{place}再来一圈都行。"
+   },
+   {
+    "line": "sport",
+    "text": "{when}那场，赢得悬。"
+   },
+   {
+    "line": "sport",
+    "text": "{who}家的狗也跟着跑。"
+   },
+   {
+    "line": "sport",
+    "text": "腿沉得像绑了{thing}。"
+   },
+   {
+    "line": "music",
+    "text": "{who}今天又来听了。"
+   },
+   {
+    "line": "music",
+    "text": "{thing}响起来也有调。"
+   },
+   {
+    "line": "music",
+    "text": "这句留到{when}再用。"
+   },
+   {
+    "line": "music",
+    "text": "{place}的回声真好。"
+   },
+   {
+    "line": "read",
+    "text": "{who}也该看看这页。"
+   },
+   {
+    "line": "read",
+    "text": "{thing}还能这么写。"
+   },
+   {
+    "line": "read",
+    "text": "{when}看最合适。"
+   },
+   {
+    "line": "read",
+    "text": "像在{place}见过这个人。"
+   },
+   {
+    "line": "paint",
+    "text": "{thing}的影子是蓝的。"
+   },
+   {
+    "line": "paint",
+    "text": "{who}的侧脸好画。"
+   },
+   {
+    "line": "paint",
+    "text": "{when}的光留不住。"
+   },
+   {
+    "line": "paint",
+    "text": "{place}缺一棵树。"
+   },
+   {
+    "line": "live",
+    "text": "{who}上回说淡了。"
+   },
+   {
+    "line": "live",
+    "text": "{when}那回可没这么顺。"
+   },
+   {
+    "line": "live",
+    "text": "{thing}别搁这儿，碍手。"
+   },
+   {
+    "line": "live",
+    "text": "学会了，教给{who}。"
+   },
+   {
+    "line": "study",
+    "text": "{who}都比我算得快。"
+   },
+   {
+    "line": "study",
+    "text": "{thing}也能出道题。"
+   },
+   {
+    "line": "study",
+    "text": "{when}以前弄明白它。"
+   },
+   {
+    "line": "study",
+    "text": "去{place}路上接着想。"
+   },
+   {
     "line": "work",
     "text": "{who}上午来过一趟。"
    },
@@ -223521,6 +223641,440 @@ var CONTENT: Content = {
       "label": "端两碗水过去",
       "text": "喝完水，谁也想不起刚才吵到哪句了。",
       "mood": 9
+     }
+    ]
+   },
+   {
+    "id": "ak_v_lend",
+    "text": "{who}来借{thing}，说晚上就还。",
+    "options": [
+     {
+      "label": "借了",
+      "text": "晚上真还来了，还多带了两个橘子。",
+      "mood": 8
+     },
+     {
+      "label": "说正用着",
+      "text": "{who}说那我等等，在边上看了一会儿。",
+      "spark": true
+     }
+    ]
+   },
+   {
+    "id": "ak_v_lost",
+    "text": "{who}满楼找{thing}，问你见着没有。",
+    "options": [
+     {
+      "label": "帮着找",
+      "text": "在{place}找着了。{who}一路谢到家门口。",
+      "mood": 9
+     },
+     {
+      "label": "说没见着",
+      "text": "过了一会儿，听见楼下喊，找着了。",
+      "xp": 12
+     }
+    ]
+   },
+   {
+    "id": "ak_v_place",
+    "text": "{who}说{place}今天热闹，叫你一块儿去。",
+    "options": [
+     {
+      "label": "去看一眼",
+      "text": "站了十分钟，笑了八分钟。",
+      "mood": 10
+     },
+     {
+      "label": "回来讲给我听",
+      "text": "{who}回来讲了半天，比去了还热闹。",
+      "spark": true
+     }
+    ]
+   },
+   {
+    "id": "ak_v_news",
+    "text": "{who}说{place}要拆了，问你听说没有。",
+    "options": [
+     {
+      "label": "放下手去看看",
+      "text": "还没拆。你站那儿，多看了几眼。",
+      "mood": 7
+     },
+     {
+      "label": "把它记下来",
+      "text": "手上做着，心里一直是{place}的样子。",
+      "spark": true
+     }
+    ]
+   },
+   {
+    "id": "ak_v_fix",
+    "home": true,
+    "text": "{who}抱来个坏了的{thing}，说你手巧。",
+    "options": [
+     {
+      "label": "给看看",
+      "text": "拧了两下，好了。{who}非要留下几个钱。",
+      "mood": 5,
+      "money": 2
+     },
+     {
+      "label": "先搁这儿",
+      "text": "搁在窗台上，做一会儿，看它一眼。",
+      "xp": 12
+     }
+    ]
+   },
+   {
+    "id": "ak_v_guess",
+    "text": "{who}和人打赌，赌你手上这个今天做不做得完。",
+    "options": [
+     {
+      "label": "赌做得完",
+      "text": "真做完了。{who}赢了一顿早点，分你一半。",
+      "spark": true
+     },
+     {
+      "label": "说不好说",
+      "text": "两边都急了，围着你看了半天。",
+      "mood": 8
+     }
+    ]
+   },
+   {
+    "id": "ak_v_smell",
+    "home": true,
+    "text": "{place}那边飘来一阵香，肚子叫了一声。",
+    "options": [
+     {
+      "label": "出去买一份",
+      "text": "烫嘴，站在路边吃完的。",
+      "mood": 11,
+      "money": -1
+     },
+     {
+      "label": "闻着接着来",
+      "text": "越闻越精神，手也快了。",
+      "xp": 14
+     }
+    ]
+   },
+   {
+    "id": "ak_v_when",
+    "text": "{who}问你记不记得{when}那回。",
+    "options": [
+     {
+      "label": "记得",
+      "text": "两个人把那回又说了一遍，说得不一样。",
+      "mood": 9
+     },
+     {
+      "label": "你先说",
+      "text": "{who}说着，你做着，都没耽误。",
+      "xp": 12
+     }
+    ]
+   },
+   {
+    "id": "ak_v_kid",
+    "text": "楼下的孩子拿{thing}当宝贝，问你换不换。",
+    "options": [
+     {
+      "label": "换",
+      "text": "换来一颗玻璃珠。孩子跑得飞快，怕你反悔。",
+      "mood": 9
+     },
+     {
+      "label": "教孩子怎么玩",
+      "text": "教着教着，自己先想出个新主意。",
+      "spark": true
+     }
+    ]
+   },
+   {
+    "id": "ak_v_quiet",
+    "text": "{who}路过，说你今天看着没精神。",
+    "options": [
+     {
+      "label": "歇一会儿",
+      "text": "靠着坐了一刻钟，眼睛亮了。",
+      "mood": 10
+     },
+     {
+      "label": "越做越有精神",
+      "text": "{who}再路过的时候，说这回对了。",
+      "xp": 14
+     }
+    ]
+   },
+   {
+    "id": "ak_v_sell",
+    "text": "{who}要卖{thing}，问你收不收。",
+    "options": [
+     {
+      "label": "收下",
+      "text": "也不知道有什么用，看着高兴。",
+      "mood": 10,
+      "money": -2
+     },
+     {
+      "label": "帮着吆喝一声",
+      "text": "喊了一嗓子，真来人了。",
+      "mood": 6
+     }
+    ]
+   },
+   {
+    "id": "ak_v_letter",
+    "home": true,
+    "text": "有封信送错了，是{place}那边{who}的。",
+    "options": [
+     {
+      "label": "给送过去",
+      "text": "{who}拆开当场就念了，念给你听的。",
+      "mood": 9
+     },
+     {
+      "label": "等人来取",
+      "text": "傍晚有人来敲门，信在桌上放得好好的。",
+      "xp": 12
+     }
+    ]
+   },
+   {
+    "id": "ak_v_wait",
+    "text": "{who}在等人，问能不能在你这儿坐会儿。",
+    "options": [
+     {
+      "label": "拿把椅子",
+      "text": "坐了一下午，人没来，{who}倒不急了。",
+      "mood": 8
+     },
+     {
+      "label": "你坐你的",
+      "text": "旁边有个人喘气，做得比平常稳。",
+      "spark": true
+     }
+    ]
+   },
+   {
+    "id": "ak_v_photo",
+    "text": "{who}翻出张老照片，问你这是不是{place}。",
+    "options": [
+     {
+      "label": "凑过去看",
+      "text": "是{place}，那棵树还没这么高。",
+      "mood": 9
+     },
+     {
+      "label": "等手上这点完了",
+      "text": "做完再看，{who}已经认出三个人来了。",
+      "xp": 12
+     }
+    ]
+   },
+   {
+    "id": "ak_v_mu_what",
+    "line": "music",
+    "text": "{who}问，能不能来一段像{thing}的。",
+    "options": [
+     {
+      "label": "试试",
+      "text": "像不像不知道，{who}笑得蹲下了。",
+      "mood": 10
+     },
+     {
+      "label": "记下来慢慢想",
+      "text": "想着想着，出来一句没听过的。",
+      "spark": true
+     }
+    ]
+   },
+   {
+    "id": "ak_v_mu_where",
+    "line": "music",
+    "text": "{who}说在{place}听见了你昨天那段。",
+    "options": [
+     {
+      "label": "问哼得对不对",
+      "text": "{who}哼了一遍，错的那处比原来好听。",
+      "spark": true
+     },
+     {
+      "label": "当面再来一遍",
+      "text": "这一遍，比昨天那遍稳。",
+      "xp": 14
+     }
+    ]
+   },
+   {
+    "id": "ak_v_mu_stop",
+    "line": "music",
+    "text": "{who}敲墙，说{when}那段能不能再来一回。",
+    "options": [
+     {
+      "label": "再来一回",
+      "text": "墙那头跟着打拍子，打得挺准。",
+      "mood": 10
+     },
+     {
+      "label": "来个新的",
+      "text": "安静了一会儿，又敲了三下。",
+      "xp": 14
+     }
+    ]
+   },
+   {
+    "id": "ak_v_rd_what",
+    "line": "read",
+    "text": "{who}问，书里有没有写{thing}的。",
+    "options": [
+     {
+      "label": "翻给看看",
+      "text": "真有，在第六十页。{who}站着看完了。",
+      "mood": 9
+     },
+     {
+      "label": "说我来写一个",
+      "text": "写了半页，写得比找着的好玩。",
+      "spark": true
+     }
+    ]
+   },
+   {
+    "id": "ak_v_rd_end",
+    "line": "read",
+    "text": "{who}看过这本，忍不住要说结局。",
+    "options": [
+     {
+      "label": "捂上耳朵",
+      "text": "{who}憋得脸都红了，走了。",
+      "xp": 14
+     },
+     {
+      "label": "你说吧",
+      "text": "说的是另外一本。",
+      "mood": 11
+     }
+    ]
+   },
+   {
+    "id": "ak_v_pt_in",
+    "line": "paint",
+    "text": "{who}问，能不能把{thing}也画进去。",
+    "options": [
+     {
+      "label": "画进去",
+      "text": "画在角上，{who}每回都先找它。",
+      "mood": 9
+     },
+     {
+      "label": "把人也画上",
+      "text": "{who}一动不敢动，坐了一个钟头。",
+      "spark": true
+     }
+    ]
+   },
+   {
+    "id": "ak_v_pt_col",
+    "line": "paint",
+    "text": "{who}说，{place}{when}不是这个颜色。",
+    "options": [
+     {
+      "label": "去看一眼",
+      "text": "真不是。回来改了，一下就对了。",
+      "xp": 14
+     },
+     {
+      "label": "就要这个颜色",
+      "text": "{who}看久了，说好像也对。",
+      "mood": 9
+     }
+    ]
+   },
+   {
+    "id": "ak_v_sp_bet",
+    "line": "sport",
+    "text": "{who}说，跑到{place}再回来，数到二百。",
+    "options": [
+     {
+      "label": "跑",
+      "text": "数到一百九十。{who}说数快了。",
+      "xp": 14
+     },
+     {
+      "label": "你跟我一块儿",
+      "text": "{who}跑了一半，坐下给你数。",
+      "mood": 10
+     }
+    ]
+   },
+   {
+    "id": "ak_v_sp_see",
+    "line": "sport",
+    "text": "{who}说，{place}那边有个人比你厉害。",
+    "options": [
+     {
+      "label": "去会会",
+      "text": "真厉害。临走，人家教了一手。",
+      "spark": true
+     },
+     {
+      "label": "先练自己的",
+      "text": "想着那位，多练了两组。",
+      "xp": 14
+     }
+    ]
+   },
+   {
+    "id": "ak_v_st_q",
+    "line": "study",
+    "text": "{who}拿来一道题，说是{place}墙上贴的。",
+    "options": [
+     {
+      "label": "一块儿做",
+      "text": "做了半天，题抄错了一个数。",
+      "mood": 9
+     },
+     {
+      "label": "记在本子上",
+      "text": "睡前想通的，披着衣服写下来。",
+      "spark": true
+     }
+    ]
+   },
+   {
+    "id": "ak_v_lv_try",
+    "line": "live",
+    "text": "{who}说，{when}得换个弄法，你信不信。",
+    "options": [
+     {
+      "label": "照着试试",
+      "text": "还真不一样。{who}得意了一下午。",
+      "spark": true
+     },
+     {
+      "label": "照自己的来",
+      "text": "弄完了请{who}看，{who}没话说。",
+      "xp": 14
+     }
+    ]
+   },
+   {
+    "id": "ak_v_lv_more",
+    "line": "live",
+    "text": "{who}问，下回能不能给自己也留一份。",
+    "options": [
+     {
+      "label": "现在就给",
+      "text": "{who}捧着走的，走得很慢。",
+      "mood": 11
+     },
+     {
+      "label": "教你自己弄",
+      "text": "{who}学会了，第二天端来给你尝。",
+      "xp": 12
      }
     ]
    }
@@ -228890,6 +229444,16 @@ var CONTENT: Content = {
         "lv": 5,
         "requires": {},
         "again": true
+       },
+       {
+        "id": "v_st_wrong",
+        "title": "{when}抄的错题",
+        "text": "抄到{thing}那道，看出来了，不是不会，是看错了一个字。",
+        "rounds": 6,
+        "lv": 3,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -229018,6 +229582,16 @@ var CONTENT: Content = {
         "lv": 6,
         "requires": {},
         "again": true
+       },
+       {
+        "id": "v_st_paper",
+        "title": "{when}的一张卷子",
+        "text": "剩下十分钟，回头把{thing}那道又算了一遍，改对了。",
+        "rounds": 7,
+        "lv": 4,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -229306,6 +229880,16 @@ var CONTENT: Content = {
         "lv": 4,
         "requires": {},
         "again": true
+       },
+       {
+        "id": "v_st_zikao",
+        "title": "{when}过的一门",
+        "text": "从{place}赶过去，还差两分钟。{who}替你占着座，座上搁着{thing}。",
+        "rounds": 8,
+        "lv": 4,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -229561,6 +230145,16 @@ var CONTENT: Content = {
         "lv": 6,
         "requires": {},
         "again": true
+       },
+       {
+        "id": "v_st_project",
+        "title": "《{thing}》实验",
+        "text": "做了四十回，三十九回不对。末一回{when}成的，屋里就你一个人。",
+        "rounds": 9,
+        "lv": 6,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -229674,6 +230268,16 @@ var CONTENT: Content = {
         "lv": 7,
         "requires": {},
         "again": true
+       },
+       {
+        "id": "v_st_write",
+        "title": "《论{thing}》",
+        "text": "改到第七稿，{who}看了标题，说，这也能写两万字？",
+        "rounds": 11,
+        "lv": 7,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -230180,6 +230784,26 @@ var CONTENT: Content = {
         "lv": 10,
         "requires": {},
         "again": true
+       },
+       {
+        "id": "v_st_mentor",
+        "title": "讲给学生的{thing}",
+        "text": "拿{thing}讲的，讲到一半，底下有人先喊出了答案。",
+        "rounds": 8,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_st_mentor1",
+        "title": "{when}的答疑",
+        "text": "就来了一个，问了一个钟头。走的时候说，其实一开始就想通了。",
+        "rounds": 8,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      }
@@ -242918,6 +243542,17 @@ var CONTENT: Content = {
         ],
         "again": true,
         "tag": "aloud"
+       },
+       {
+        "id": "v_rd_aloud",
+        "title": "念了一晚《{thing}》",
+        "text": "念到{place}那段，那头没声了。又念了一页，才把灯关上。",
+        "rounds": 6,
+        "lv": 5,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "aloud"
        }
       ]
      },
@@ -243871,6 +244506,28 @@ var CONTENT: Content = {
         ],
         "again": true,
         "tag": "talk"
+       },
+       {
+        "id": "v_rd_talk",
+        "title": "讲《{place}》那一场",
+        "text": "底下坐着{who}，听完举手，说书里那个人，是自己。",
+        "rounds": 8,
+        "lv": 9,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "talk"
+       },
+       {
+        "id": "v_rd_talk1",
+        "title": "{when}讲的一本",
+        "text": "备了三张纸，一张没用上。{who}问了一句，就顺着讲下去了。",
+        "rounds": 8,
+        "lv": 9,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "talk"
        }
       ]
      },
@@ -244014,6 +244671,28 @@ var CONTENT: Content = {
          "念到雨停，谁也没提走。"
         ],
         "again": true,
+        "tag": "class"
+       },
+       {
+        "id": "v_rd_teach",
+        "title": "{who}认的头一页",
+        "text": "指着{thing}那几个字，念对了，满屋子找{thing}去了。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "class"
+       },
+       {
+        "id": "v_rd_teach1",
+        "title": "{when}念的一课",
+        "text": "孩子们争着念，念串了，把{who}念进书里去了。大伙说，就这么着吧。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true,
         "tag": "class"
        }
       ]
@@ -244175,6 +244854,16 @@ var CONTENT: Content = {
         ],
         "again": true,
         "keep": false
+       },
+       {
+        "id": "v_mu_gt_chord",
+        "title": "{when}按响的和弦",
+        "text": "手指头疼了三天，忽然全响了。{who}说，这回不像敲{thing}了。",
+        "rounds": 6,
+        "lv": 0,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -244473,6 +245162,16 @@ var CONTENT: Content = {
         ],
         "again": true,
         "keep": false
+       },
+       {
+        "id": "v_mu_gt_back",
+        "title": "给{who}伴的一首",
+        "text": "{who}起高了，你把调子往下挪了半个。{place}的人都没听出来。",
+        "rounds": 6,
+        "lv": 2,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -246037,6 +246736,17 @@ var CONTENT: Content = {
         ],
         "again": true,
         "keep": false
+       },
+       {
+        "id": "v_mu_gt_band",
+        "title": "{when}的排练",
+        "text": "鼓手没来，拿{thing}顶的。{who}敲着门说小点声，又说别停。",
+        "rounds": 8,
+        "lv": 9,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "gig"
        }
       ]
      },
@@ -246161,6 +246871,26 @@ var CONTENT: Content = {
         ],
         "again": true,
         "keep": false
+       },
+       {
+        "id": "v_mu_gt_teach",
+        "title": "教会{who}的一首",
+        "text": "就三个和弦，学了一礼拜。{when}在{place}听见有人弹，弹得挺慢。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_mu_gt_teach1",
+        "title": "{who}抱来的琴",
+        "text": "琴是从{place}捡的，少一根弦。你给配上了，先教的怎么调音。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      }
@@ -246286,6 +247016,16 @@ var CONTENT: Content = {
         ],
         "again": true,
         "keep": false
+       },
+       {
+        "id": "v_mu_pn_scale",
+        "title": "{when}的音阶",
+        "text": "一溜上去，一溜下来，一个没绊着。{who}在楼下跟着哼上了。",
+        "rounds": 6,
+        "lv": 0,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -246721,6 +247461,17 @@ var CONTENT: Content = {
         ],
         "again": true,
         "keep": false
+       },
+       {
+        "id": "v_mu_pn_choir",
+        "title": "给{place}伴的合唱",
+        "text": "来了三十个人，{who}站头一排，嗓门最大，词错得也最大。",
+        "rounds": 7,
+        "lv": 4,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "gig"
        }
       ]
      },
@@ -247582,6 +248333,16 @@ var CONTENT: Content = {
         ],
         "again": true,
         "keep": false
+       },
+       {
+        "id": "v_mu_pn_print",
+        "title": "誊给{who}的谱子",
+        "text": "誊到末一页，袖子蹭了一道。{who}说这道好，知道是手写的。",
+        "rounds": 8,
+        "lv": 9,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -247681,6 +248442,26 @@ var CONTENT: Content = {
         ],
         "again": true,
         "keep": false
+       },
+       {
+        "id": "v_mu_pn_teach",
+        "title": "{who}弹的头一首",
+        "text": "两只手总算碰到一块儿了。弹完看看手，说，是我弹的吗。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_mu_pn_teach1",
+        "title": "{when}的一堂课",
+        "text": "孩子不肯弹，你就弹{thing}的动静给猜。猜着猜着，手自己上去了。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      }
@@ -247907,6 +248688,16 @@ var CONTENT: Content = {
         ],
         "again": true,
         "keep": false
+       },
+       {
+        "id": "v_mu_sg_hall",
+        "title": "{when}的楼道",
+        "text": "楼道拢音，唱一句，回来两句。{who}在四楼接了下一句。",
+        "rounds": 6,
+        "lv": 1,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -248652,6 +249443,17 @@ var CONTENT: Content = {
         ],
         "again": true,
         "keep": false
+       },
+       {
+        "id": "v_mu_sg_hallbig",
+        "title": "{when}的礼堂",
+        "text": "唱到一半停了电。{who}划了根火柴，后头跟着亮了一片。",
+        "rounds": 8,
+        "lv": 7,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "gig"
        }
       ]
      },
@@ -248911,6 +249713,17 @@ var CONTENT: Content = {
         ],
         "again": true,
         "keep": false
+       },
+       {
+        "id": "v_mu_sg_own",
+        "title": "《{when}》专场",
+        "text": "门票是手写的，头一张给了{who}。末一首唱完，没人站起来走。",
+        "rounds": 9,
+        "lv": 9,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "gig"
        }
       ]
      },
@@ -249013,6 +249826,28 @@ var CONTENT: Content = {
         ],
         "again": true,
         "keep": false
+       },
+       {
+        "id": "v_mu_sg_choir",
+        "title": "{place}的大合唱",
+        "text": "{who}总慢半拍，全队就跟着慢半拍，听着倒齐了。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "gig"
+       },
+       {
+        "id": "v_mu_sg_choir1",
+        "title": "{who}领的一句",
+        "text": "{when}练得好好的，轮到自己那句，{who}忘了。底下三十个人替着唱了。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "gig"
        }
       ]
      }
@@ -249132,6 +249967,16 @@ var CONTENT: Content = {
         ],
         "again": true,
         "keep": false
+       },
+       {
+        "id": "v_mu_hq_open",
+        "title": "{when}的空弦",
+        "text": "就两个音，拉匀了。{who}说，头一回听着不像锯{thing}。",
+        "rounds": 6,
+        "lv": 0,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -249255,6 +250100,17 @@ var CONTENT: Content = {
         ],
         "again": true,
         "keep": false
+       },
+       {
+        "id": "v_mu_hq_short",
+        "title": "{who}点的小段",
+        "text": "才八句，拉了四遍。{who}说够了，坐着没动。",
+        "rounds": 6,
+        "lv": 1,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "cover"
        }
       ]
      },
@@ -249642,6 +250498,17 @@ var CONTENT: Content = {
         ],
         "again": true,
         "keep": false
+       },
+       {
+        "id": "v_mu_hq_follow",
+        "title": "托着{who}唱的",
+        "text": "{who}唱到哪儿，你跟到哪儿。末一句拖长了，弓子正好够。",
+        "rounds": 7,
+        "lv": 5,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "gig"
        }
       ]
      },
@@ -250150,6 +251017,17 @@ var CONTENT: Content = {
         ],
         "again": true,
         "keep": false
+       },
+       {
+        "id": "v_mu_hq_troupe",
+        "title": "{place}搭的台",
+        "text": "台子搭在{place}，{when}开的锣。散了戏，{who}还在台底下坐着。",
+        "rounds": 8,
+        "lv": 8,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "gig"
        }
       ]
      },
@@ -250378,6 +251256,26 @@ var CONTENT: Content = {
         ],
         "again": true,
         "keep": false
+       },
+       {
+        "id": "v_mu_hq_heir",
+        "title": "{who}拉响的一声",
+        "text": "拉了半个月，头一声像样的。{who}赶紧停了，怕第二声不像。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_mu_hq_heir1",
+        "title": "{when}的一课",
+        "text": "没教拉，教怎么听。两个人坐在{place}，听了半天{thing}响。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      }
@@ -250703,6 +251601,17 @@ var CONTENT: Content = {
          "退两步看。歪了，歪得正好。"
         ],
         "again": true,
+        "tag": "pencil"
+       },
+       {
+        "id": "v_pt_copy",
+        "title": "描下来的{thing}",
+        "text": "描到第三遍，把画册合上了。这个{thing}，是自己画出来的。",
+        "rounds": 6,
+        "lv": 1,
+        "requires": {},
+        "again": true,
+        "vary": true,
         "tag": "pencil"
        }
       ]
@@ -251408,6 +252317,17 @@ var CONTENT: Content = {
         ],
         "again": true,
         "tag": "illustration"
+       },
+       {
+        "id": "v_pt_pair",
+        "title": "{when}那首的配图",
+        "text": "诗里没提{place}，你画上了。写诗的看了半天，把诗改了。",
+        "rounds": 7,
+        "lv": 5,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "illustration"
        }
       ]
      },
@@ -251557,6 +252477,17 @@ var CONTENT: Content = {
          "歌名那块空着，画了一条横线。"
         ],
         "again": true,
+        "tag": "illustration"
+       },
+       {
+        "id": "v_pt_cover",
+        "title": "《{thing}》的封面",
+        "text": "歌里就唱了一回{thing}，你画了满满一张。{who}说看着就想听。",
+        "rounds": 7,
+        "lv": 5,
+        "requires": {},
+        "again": true,
+        "vary": true,
         "tag": "illustration"
        }
       ]
@@ -252247,6 +253178,17 @@ var CONTENT: Content = {
         "money": 2,
         "again": true,
         "tag": "show"
+       },
+       {
+        "id": "v_pt_show",
+        "title": "《{place}》画展",
+        "text": "来了四十多个人。{who}在一张画前头站住了，画的正是{who}。",
+        "rounds": 9,
+        "lv": 9,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "show"
        }
       ]
      },
@@ -252390,6 +253332,28 @@ var CONTENT: Content = {
         ],
         "again": true,
         "tag": "class"
+       },
+       {
+        "id": "v_pt_teach",
+        "title": "{who}画的{thing}",
+        "text": "你说哪儿都别改。{who}不信，拿回去看了一晚上，也说不改了。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "class"
+       },
+       {
+        "id": "v_pt_teach1",
+        "title": "{place}的写生课",
+        "text": "领了六个孩子到{place}，五个画了树，一个画了{thing}。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "class"
        }
       ]
      }
@@ -252493,6 +253457,16 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 2,
         "requires": {}
+       },
+       {
+        "id": "v_sp_pp_wall",
+        "title": "墙上的{thing}印",
+        "text": "对着墙上那块{thing}大的印子打，打中了八十回，{who}数的。",
+        "rounds": 6,
+        "lv": 0,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -253050,6 +254024,16 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 8,
         "requires": {}
+       },
+       {
+        "id": "v_sp_pp_chop",
+        "title": "削给{who}的一板",
+        "text": "球走得慢，到了那头往下一沉。{who}搓着手，说有鬼。",
+        "rounds": 7,
+        "lv": 8,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -253152,6 +254136,26 @@ var CONTENT: Content = {
         "lv": 10,
         "requires": {},
         "feat": true
+       },
+       {
+        "id": "v_sp_pp_teach",
+        "title": "{who}的头一板",
+        "text": "总算过了网，{who}扔了拍子满院子跑，球滚到{place}去了。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_sp_pp_teach1",
+        "title": "{when}教的发球",
+        "text": "拿{thing}摆在台角上当靶子。砸着了三回，{thing}归打着的人。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      }
@@ -253255,6 +254259,16 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 2,
         "requires": {}
+       },
+       {
+        "id": "v_sp_bd_tap",
+        "title": "{when}颠的球",
+        "text": "颠了二百来个，脖子酸了。{who}仰着头陪着数，也酸了。",
+        "rounds": 6,
+        "lv": 0,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -253825,6 +254839,16 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 8,
         "requires": {}
+       },
+       {
+        "id": "v_sp_bd_net",
+        "title": "网前那个{thing}",
+        "text": "手腕一抖，球贴着网翻过去，落得比搁{thing}还轻。",
+        "rounds": 7,
+        "lv": 8,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -253928,6 +254952,26 @@ var CONTENT: Content = {
         "lv": 10,
         "requires": {},
         "feat": true
+       },
+       {
+        "id": "v_sp_bd_teach",
+        "title": "{who}打着的一个",
+        "text": "挥空了三十回，第三十一回响了。{who}说，再听一回那个响。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_sp_bd_teach1",
+        "title": "{when}的步法课",
+        "text": "地上画了格子，{who}踩成了跳房子。你想了想，说这也行。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      }
@@ -254351,6 +255395,16 @@ var CONTENT: Content = {
          "same"
         ],
         "feat": true
+       },
+       {
+        "id": "v_sp_rn_side",
+        "title": "并排到{place}",
+        "text": "脚步对上了，一路没人说话。到了{place}，一块儿停的。",
+        "rounds": 6,
+        "lv": 3,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -254726,6 +255780,26 @@ var CONTENT: Content = {
         "lv": 10,
         "requires": {},
         "feat": true
+       },
+       {
+        "id": "v_sp_rn_lead",
+        "title": "带{who}跑的头圈",
+        "text": "说好就一圈。到了{place}，{who}自己又往前跑了。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_sp_rn_lead1",
+        "title": "{when}的一队人",
+        "text": "出发的时候九个，回来十一个，有两个是在{place}跟上的。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      }
@@ -254824,6 +255898,16 @@ var CONTENT: Content = {
         "lv": 0,
         "requires": {},
         "again": true
+       },
+       {
+        "id": "v_sp_bk_drib",
+        "title": "拍到{place}",
+        "text": "左手拍过去，右手拍回来。{who}开了窗，说听着就知道是你。",
+        "rounds": 6,
+        "lv": 0,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -255387,6 +256471,16 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 8,
         "requires": {}
+       },
+       {
+        "id": "v_sp_bk_old",
+        "title": "站着投给{who}看",
+        "text": "不跳了，脚跟都没离地。进了七个，{who}说老了还这么气人。",
+        "rounds": 7,
+        "lv": 8,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -255490,6 +256584,26 @@ var CONTENT: Content = {
         "lv": 10,
         "requires": {},
         "feat": true
+       },
+       {
+        "id": "v_sp_bk_coach",
+        "title": "{who}进的头一个",
+        "text": "球在框上转了三圈。全场都没出声，{who}自己先叫了。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_sp_bk_coach1",
+        "title": "画在{thing}上的战术",
+        "text": "没有板子，拿粉笔画在{thing}上。比完了，那几道线谁也不让擦。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      }
@@ -255592,6 +256706,16 @@ var CONTENT: Content = {
         "lv": 0,
         "requires": {},
         "again": true
+       },
+       {
+        "id": "v_sp_fb_alley",
+        "title": "{when}的胡同",
+        "text": "拿{thing}当门柱。{who}路过，也抬脚来了一下，踢飞了一只鞋。",
+        "rounds": 6,
+        "lv": 0,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -256164,6 +257288,26 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 8,
         "requires": {}
+       },
+       {
+        "id": "v_sp_fb_walk",
+        "title": "{who}走着踢的球",
+        "text": "谁也不许跑，{who}还是跑了两步，罚去捡球，捡着捡着又跑了。",
+        "rounds": 7,
+        "lv": 8,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_sp_fb_walk1",
+        "title": "{when}的慢球",
+        "text": "一场下来出了三身汗。{who}坐在{place}，说明天还走着来。",
+        "rounds": 7,
+        "lv": 8,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -256275,6 +257419,36 @@ var CONTENT: Content = {
         "lv": 10,
         "requires": {},
         "feat": true
+       },
+       {
+        "id": "v_sp_fb_coach",
+        "title": "{who}踢进的头球",
+        "text": "本来是想躲的，球自己撞上脑门了。进了，就算是练过的。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_sp_fb_coach1",
+        "title": "{when}的一堂球",
+        "text": "下课的时候少了一个人，在{place}找着了，还在颠，没听见哨。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_sp_fb_coach2",
+        "title": "抢{thing}的练习",
+        "text": "不踢球，抢{thing}。抢完了才说，刚才那几步，就是盘带。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      }
@@ -256371,6 +257545,16 @@ var CONTENT: Content = {
         "lv": 0,
         "requires": {},
         "again": true
+       },
+       {
+        "id": "v_sp_sw_dip",
+        "title": "{when}憋的一口气",
+        "text": "在水底下看见个{thing}，多看了两眼，上来一问，破了纪录。",
+        "rounds": 6,
+        "lv": 0,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -256987,6 +258171,16 @@ var CONTENT: Content = {
         "lv": 8,
         "requires": {},
         "feat": true
+       },
+       {
+        "id": "v_sp_sw_winter",
+        "title": "{when}下的水",
+        "text": "水面冒着白气。{who}裹着棉袄站在岸上，替你打的哆嗦。",
+        "rounds": 7,
+        "lv": 8,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -257088,6 +258282,26 @@ var CONTENT: Content = {
         "lv": 10,
         "requires": {},
         "feat": true
+       },
+       {
+        "id": "v_sp_sw_teach",
+        "title": "{who}漂起来了",
+        "text": "你把手松开了，没说。漂了有五六下，{who}才知道，吓得沉下去了。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_sp_sw_teach1",
+        "title": "{when}教的换气",
+        "text": "先拿脸盆练，吹了一地水。到了水里，头一口就换上了。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      }
@@ -257857,6 +259071,17 @@ var CONTENT: Content = {
           ]
          }
         ]
+       },
+       {
+        "id": "v_ck_two",
+        "title": "{when}合着炒的",
+        "text": "一个切，一个炒，谁也没催谁。端上桌才想起来，盐都搁了。",
+        "rounds": 5,
+        "lv": 4,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "dish"
        }
       ]
      },
@@ -258916,6 +260141,26 @@ var CONTENT: Content = {
         "requires": {},
         "again": true,
         "vary": true
+       },
+       {
+        "id": "v_ck_teach1",
+        "title": "{who}颠起的一勺",
+        "text": "菜飞起来，有一半回来了。{who}看看地上，说下回接得住。",
+        "rounds": 6,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_ck_teach2",
+        "title": "教{who}的一刀",
+        "text": "土豆切成了条，说是丝。你照样炒了，端上去，都说是丝。",
+        "rounds": 6,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      }
@@ -259684,6 +260929,16 @@ var CONTENT: Content = {
          "晚了两天，老了，嚼不动。明年记着。",
          "竿子上绑把剪子，对门在底下拿脸盆接着。"
         ]
+       },
+       {
+        "id": "v_gr_tree",
+        "title": "树上挂的{thing}",
+        "text": "不知谁挂的。{when}风一吹，叮当响。{who}说留着，招鸟。",
+        "rounds": 6,
+        "lv": 4,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -259918,6 +261173,17 @@ var CONTENT: Content = {
          "两双手都是泥，电话响了，谁也没法接。",
          "你说这盆该挪，TA 说不用。明天再看谁对。"
         ]
+       },
+       {
+        "id": "v_gr_two",
+        "title": "{when}比的两盆",
+        "text": "拿尺子量的，差一指。{who}当的裁判，说这根手指头算谁的。",
+        "rounds": 5,
+        "lv": 3,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "plant"
        }
       ]
      },
@@ -260795,6 +262061,16 @@ var CONTENT: Content = {
         "steps": [
          "跟小卖部要了一下午瓶盖。"
         ]
+       },
+       {
+        "id": "v_ch_kids",
+        "title": "让{who}一匹马",
+        "text": "让了马，还是下了半天。{who}赢了，把马还给你，说下回不用。",
+        "rounds": 6,
+        "lv": 2,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -260853,6 +262129,16 @@ var CONTENT: Content = {
          "下雨了，棋盘搬进楼道，接着下。",
          "收棋盒的时候少个卒，全体猫着腰找。"
         ]
+       },
+       {
+        "id": "v_ch_table",
+        "title": "{place}那盘棋",
+        "text": "围了七个人，八张嘴。你落了子，{who}叹口气，说早该这么走。",
+        "rounds": 6,
+        "lv": 3,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -261108,6 +262394,16 @@ var CONTENT: Content = {
          "一个输了耍赖，把棋盘转了个个儿，接着下。",
          "猫从棋盘上走过去，谁也说不清刚才是什么样了。"
         ]
+       },
+       {
+        "id": "v_ch_ta",
+        "title": "{when}没下完的棋",
+        "text": "棋盘没收，拿{thing}压着，都说自己那边好走。",
+        "rounds": 6,
+        "lv": 2,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -269525,6 +270821,113 @@ var CONTENT: Content = {
     "开春",
     "赶集那天",
     "月圆那晚"
+   ]
+  },
+  "steps": {
+   "music": [
+    "起头像{place}的动静，改了三回。",
+    "{who}在门口停了一下，没进来。",
+    "把{thing}的响声也放进去了。",
+    "中间那段空着，等{when}再说。",
+    "{who}说后头那句好，前头那句再想想。",
+    "到了一半，楼下的{thing}也响了。",
+    "删了一句，又从{place}捡回来一句。",
+    "慢了一点，像{when}走路。",
+    "{who}跟着哼，哼到别处去了。",
+    "末一个音拖长了，拖到{place}那头。",
+    "把{thing}挪远一点，它老跟着响。",
+    "忽然顺了，{who}敲了敲墙。",
+    "这段给{who}留着。"
+   ],
+   "read": [
+    "翻到一页，里头夹着{place}的票根。",
+    "读到{thing}那段，放下书去看了看家里那个。",
+    "{who}问看的什么，说了半天没说清。",
+    "{when}那一章看了两遍。",
+    "有一句像{who}说的，折了个角。",
+    "到{place}那段就停住了，出去走了一圈。",
+    "把{thing}那句念出声，念了两遍。",
+    "跳着看了几页，回头从{when}那儿重来。",
+    "{who}借去看了一晚，还回来多了个茶印。",
+    "书里的{place}，和这儿的差不多。",
+    "本子上只记了两个字：{thing}。",
+    "看困了，把{thing}压在书上当记号。",
+    "总觉得里头有个人，就是{who}。"
+   ],
+   "paint": [
+    "先画{thing}，把{place}往后挪了挪。",
+    "{who}站在后头看，说左边重了。",
+    "颜色照着{when}调的。",
+    "擦掉半边，{place}反倒空得好看。",
+    "多了一笔，像{thing}，就留下了。",
+    "{who}问这是不是自己，没敢说不是。",
+    "影子画反了，{when}的光不从那头来。",
+    "远处添了个小人，走着，像{who}。",
+    "把{thing}画小了，整张松了口气。",
+    "这块蓝，是{place}{when}的那种。",
+    "水洒了，正好洒在{place}上头。",
+    "退到门口看，{who}也跟着退了一步。",
+    "画了三个{thing}，挑了最歪的那个。"
+   ],
+   "sport": [
+    "{who}在边上数，数丢了一个。",
+    "跟{place}那几位比，今天快一点。",
+    "{when}练的那下，这回用上了。",
+    "歇口气，挨着{thing}坐了一会儿。",
+    "{who}说胳膊低了，抬起来真好些。",
+    "从{place}那头开始，换了只脚起步。",
+    "喘匀了，{who}递过来一口水。",
+    "同一下做了二十遍，{who}说末一遍像样。",
+    "{who}家的孩子也跟着比划。",
+    "想着{place}那回，又顶着练了一组。",
+    "差一点碰着{thing}，收住了。",
+    "想起{when}输的那回，多练了一组。",
+    "身子热了，{place}的灯也亮了。"
+   ],
+   "live": [
+    "{who}说老法子不是这样，听了一半。",
+    "少了一样，拿{thing}顶上，也行。",
+    "想起{place}见过的那种，照着改了改。",
+    "{when}该怎么弄，翻本子查了查。",
+    "{who}闻着味儿、听着动静就来了。",
+    "没急着动手，先把{thing}擦干净。",
+    "{when}那回错在这一步，这回慢着来。",
+    "{who}要学，站边上看了一会儿。",
+    "放一放，等{place}那边响过再看。",
+    "换了个手势，像{when}那回。",
+    "差不多了，再等一等。{who}先坐下了。",
+    "把{thing}挪开，地方才够。",
+    "弄到一半，{place}那边有人喊，没去。"
+   ],
+   "study": [
+    "算到第三行，把{thing}当成单位了。",
+    "{who}问这有什么用，想了想，没答上来。",
+    "拿{place}打了个比方，忽然就通了。",
+    "草稿纸用完了，写在{thing}的包装上。",
+    "{when}卡住的那步，今天一眼就过。",
+    "从后头往前推，推到{place}停了。",
+    "讲给{who}听，讲到一半自己发现错了。",
+    "换了一种画法，像个{thing}。",
+    "这一页空着，等{when}回头再补。",
+    "查了两本，讲{thing}的说法不一样，都记下了。",
+    "{who}家的灯灭了，这边还差一问。",
+    "把题里的数换成{thing}，好懂多了。",
+    "对了一遍，错在抄{when}那行。"
+   ],
+   "folk": [
+    "说到{place}从前的样子，说了好久。",
+    "{who}也来了，添了把椅子。",
+    "翻出个{thing}，说这个有年头了。",
+    "说起{when}那回，都笑了。",
+    "茶凉了，{who}又续上，话还没完。",
+    "{who}的事说了一半，不说了。",
+    "帮着把{thing}修了修，接着坐下。",
+    "从{place}那头传来的，说得跟真的一样。",
+    "看相片，认出{who}年轻的时候。",
+    "孩子跑进来，要{thing}，给了。",
+    "说{when}再来，谁也没起身。",
+    "剥着豆子说的，{who}剥了一小盆。",
+    "窗外是{place}，说着说着都往外看。"
    ]
   }
  },

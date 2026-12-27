@@ -48,7 +48,7 @@ for (const seed of [11, 12]) {
       if (last.lv) { out.push(["lv", k.id + last.lv]); if (!mix) start(k); }
     }
     if (f.visit && f.visit.n !== visit) { visit = f.visit.n; out.push(["visit", f.visit.text]); }
-    if (f.knock && f.knock.role === "qing") { out.push(["ask", f.knock.id]); G("freeAskPick")(s, C, "qing", ask++ % 2); }
+    if (f.knock && f.knock.role === "qing") { out.push(["ask", f.knock.def?.text ?? f.knock.id]); G("freeAskPick")(s, C, "qing", ask++ % 2); }
     if (s.persons.qing.pursuits?.[k.id]?.wall) G("wallChoose")(s, C, "qing", "grind");
     for (const [kind, text] of out) {
       const row = ((rows[Math.floor(t / 3600)] ??= {})[kind] ??= [0, 0, 0]), id = kind + text;

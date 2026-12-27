@@ -85,7 +85,7 @@ interface PursuitCtx { s: LifeState; c: Content; role: Role; id: string; way: Pu
 /** won 是 false（输了）、keep 是 false（平常赢一场）的都不进作品单子。m 是 makes 里哪一样：写了就记成做成过它（pursuitSide） */
 /** head 是卡上那行小字（不写就是「做成了」），写了就不打星；rate 是要打几颗星（考评） */
 interface PursuitMade { m?: string; title: string; text: string; head?: string; rate?: number; won?: boolean; keep?: boolean; money?: number; feat?: boolean; xp?: number; tag?: string; flags?: string[] }
-interface PursuitHooks { round?(x: PursuitCtx): { made?: PursuitMade; say?: string; stop?: string } | null }
+interface PursuitHooks { round?(x: PursuitCtx): { made?: PursuitMade; say?: string; stop?: string; /** 这一轮的话让给当场拼的那一份 */ echo?: boolean } | null }
 
 /** 做完一轮，给人看的 */
 interface PursuitTurn {
@@ -456,9 +456,10 @@ function pursuitRound(s: LifeState, c: Content, role: Role, def: PursuitDef, way
     var m = pursuitNext(s, role, way, e, o.mate);
     if (m) {
       var n = ((e.wip && e.wip[m.id]) || 0) + 1, wip = pursuitCopy(e.wip);
-      if (m.steps) {
-        var a = Math.floor(((n - 1) * m.steps.length) / m.rounds), b = Math.floor((n * m.steps.length) / m.rounds);
-        if (b > a) t.step = m.steps[b - 1];
+      var steps = varySteps(s, c, role, def, m, (e.done && e.done[m.id]) || 0);
+      if (steps && steps.length) {
+        var a = Math.floor(((n - 1) * steps.length) / m.rounds), b = Math.floor((n * steps.length) / m.rounds);
+        if (b > a) t.step = steps[b - 1];
       }
       if (n >= m.rounds) {
         delete wip[m.id];
@@ -525,7 +526,7 @@ function pursuitRound(s: LifeState, c: Content, role: Role, def: PursuitDef, way
     var says = duo && o.mate!.way !== "hear" && way.says.mate && freeRand(s) < 0.4 ? way.says.mate : green ? way.says.raw : way.says.good;
     // 近来说过的先不说；都说过了就安静着，手上的活还在动，不差这一句
     says = says.filter(function (x) { return !o.mute || o.mute[x] === undefined; });
-    var echo = !says.length || freeRand(s) < echoOdds(e.n) ? echoSay(s, c, role, def, e, age, o.mute) : null;
+    var echo = !says.length || (said && said.echo) || freeRand(s) < echoOdds(e.n) ? echoSay(s, c, role, def, e, age, o.mute) : null;
     if (echo) t.say = echo;
     else if (says.length) t.say = says[Math.floor(freeRand(s) * says.length)];
   }

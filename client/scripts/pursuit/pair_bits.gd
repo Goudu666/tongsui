@@ -372,16 +372,17 @@ class Gift extends Control:
 	var ink: Color = P.QING
 	var stamp := 0.0
 
-	func _init(asked: String, text: String, word: String, by: Color) -> void:
+	## most：底边两头的按钮当中有多宽
+	func _init(asked: String, text: String, word: String, by: Color, most := 1000.0) -> void:
 		wish = asked
 		seal = word
 		ink = by
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
-		rows = Summary.wrap_text(text, WIDE, P.FS_BODY, true)
+		rows = Summary.wrap_text(text, clampf(most - STUB - 68.0, 400.0, WIDE), P.FS_BODY, true)
 		var w := Ink.width(P.font(), wish, P.FS_CAPTION)
 		for r in rows:
 			w = maxf(w, Ink.width(P.font(), r, P.FS_BODY))
-		size = Vector2(maxf(720.0, STUB + 32.0 + w + 36.0), 84.0 + rows.size() * 44.0)
+		size = Vector2(maxf(640.0, STUB + 32.0 + w + 36.0), 84.0 + rows.size() * 44.0)
 		pivot_offset = size / 2.0
 		accessibility_name = "%s。%s" % [asked, text]
 

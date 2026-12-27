@@ -1268,7 +1268,7 @@ for (const f of FAMILY_ENGINE_FLAGS) if (!produced.has(f)) errors.push(`成家�
 // 一条线一个文件，只写内容。点位、行动要等地图读完才查得了，先记在 pursuitSpots 里
 const PURSUIT_LINES = ["study", "read", "music", "paint", "sport"];
 const PURSUIT_KEYS = ["id", "name", "ages", "requires", "counts", "ranks", "ways", "lines", "gives"];
-const PURSUIT_WAY_KEYS = ["id", "name", "lv", "spots", "anywhere", "like", "requires", "lock", "who", "stats", "needs", "money", "xp", "says", "makes"];
+const PURSUIT_WAY_KEYS = ["id", "name", "lv", "spots", "anywhere", "like", "requires", "lock", "who", "near", "stats", "needs", "money", "xp", "says", "makes"];
 const PURSUIT_MAKE_KEYS = ["id", "title", "text", "steps", "rounds", "lv", "requires", "with", "money", "feat", "again", "flags", "tag", "keep"];
 const PURSUIT_REQ_KEYS = ["minAge", "maxAge", "flags", "notFlags"];
 const PURSUIT_ANCHORS = { "@desk": /(^|_)desk(_|$)/, "@corner": /(^|_)corner(_|$)/ }; // 各家的书桌、各家放大件的那个角
@@ -1322,7 +1322,7 @@ const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项:
     }
   }
   for (const line of PURSUIT_LINES) if (pursuits.asks.filter((a) => a.line === line).length < 3) errors.push(`pursuits/asks.yaml: ${line} 至少三件`);
-  const byId = new Map(), pairs = [], wayIds = new Set();
+  const byId = new Map(), pairs = [], nears = [], wayIds = new Set();
   for (const line of PURSUIT_LINES) {
     const from = `pursuits/${line}.yaml`;
     for (const k of load(from) ?? []) {
@@ -1349,6 +1349,7 @@ const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项:
         if (y.anywhere !== undefined && y.anywhere !== true) errors.push(`${v}.anywhere: 只能写 true`);
         if (!actionIds.has(y.like)) errors.push(`${v}.like: map.yaml 里没有行动 "${y.like}"（借它的动作和声音）`);
         if (y.who !== undefined && !["solo", "duo"].includes(y.who)) errors.push(`${v}.who: solo / duo，都行就不写`);
+        if (y.near !== undefined) nears.push([`${v}.near`, y.near]);
         checkRequires(v, y.requires, PURSUIT_REQ_KEYS);
         if (y.lock !== undefined) word(`${v}.lock`, y.lock, 14);
         checkDeltas(`${v}.stats`, y.stats, KID_STAT_KEYS);
@@ -1388,7 +1389,7 @@ const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项:
             ...(m.again ? { again: true } : {}), ...(m.flags ? { flags: m.flags } : {}), ...(m.tag ? { tag: m.tag } : {}), ...(m.keep === false ? { keep: false } : {}),
           };
         });
-        return { id: y.id, name: y.name, lv: y.lv, spots: [], anywhere: !!y.anywhere, like: y.like, requires: y.requires ?? {}, ...(y.lock ? { lock: y.lock } : {}), ...(y.who ? { who: y.who } : {}), stats: y.stats ?? {}, needs: y.needs ?? {}, money: y.money ?? 0, xp: y.xp ?? 1, says: y.says, makes };
+        return { id: y.id, name: y.name, lv: y.lv, spots: [], anywhere: !!y.anywhere, like: y.like, requires: y.requires ?? {}, ...(y.lock ? { lock: y.lock } : {}), ...(y.who ? { who: y.who } : {}), ...(y.near ? { near: y.near } : {}), stats: y.stats ?? {}, needs: y.needs ?? {}, money: y.money ?? 0, xp: y.xp ?? 1, says: y.says, makes };
       });
       if (!ways.some((y) => y.lv === 0)) errors.push(`${w}.ways: 至少一种 lv: 0 的，不然没法开头`);
       const bare = [];
@@ -1402,6 +1403,7 @@ const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项:
     for (const lv of [2, 5, 8]) produced.add(`pl_${line}_${lv}`);
   }
   for (const [z, id] of pairs) if (!byId.has(id) && !wayIds.has(id)) errors.push(`${z}.with: 没有做法或者爱好 "${id}"`);
+  for (const [z, id] of nears) if (id !== "hear" && !byId.has(id)) errors.push(`${z}: 写 hear（TA 坐在旁边听），或者 TA 那会儿该做的那样爱好的 id（"${id}" 没有）`);
   for (const [w, v] of workNeeds) {
     const from = pursuits.list.filter((k) => !v.p || k.id === v.p).flatMap((k) => k.ways.flatMap((y) => y.makes));
     if (!from.some((m) => (!v.m || m.id === v.m) && (!v.tag || m.tag === v.tag))) errors.push(`${w}.requires.work: 没有哪样爱好做得出这种东西（${JSON.stringify(v)}）`);

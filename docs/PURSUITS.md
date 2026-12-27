@@ -52,6 +52,7 @@
       requires: { minAge, maxAge, flags, notFlags }   # 可选
       lock: 先得有把琴       # 可选：requires 不满足时按钮上写的话，不写就不摆出来
       who: duo               # 可选：solo 只能一个人，duo 得两个人都做它。不写都行
+      near: hear             # 可选：冲着 TA 做的，TA 得在跟前。hear 是坐在旁边听，写爱好的 id 是 TA 在旁边做那样（见 3e）
       stats: { charm: 0.3 }  # 做一轮长多少，念一回书是 0.3
       needs: { energy: -5, mood: 4 }     # 一轮耗多少
       money: 0.5             # 可选：一轮挣多少（规则里的块）
@@ -143,6 +144,15 @@ interface PursuitCtx { s: LifeState; c: Content; role: Role; id: string; way: Pu
 
 12-27 量的（机器人，平常快慢 45 分钟，25 岁）：都练到 7、8 级；最长空档从 99~239 秒降到 84~118 秒；一句话最多 2~4 遍。没有真人数据。
 
+## 3e. 冲着 TA 做的（`near`，`freeBring`）
+
+「弹给 TA 听」「唱给 TA 听」「你写，TA 画」，TA 不在跟前就成了对着空气说话。
+
+- TA 是电脑陪着的、照着心思过的：点了就把 TA 带过来，听的坐在旁边（`st: "hear"`，动作借 `listen`），画的就在旁边画。换了做法、停了手，听的那个回去做原来的。
+- TA 是真人：问一声「小满要弹给你听」，点了「过去」才来，不替 TA 答应。没来也能做，只是那几句冲着 TA 的话不说。
+- 有人听着和两个人一起做一样算：熟练度多一点，亲近长一点，做成的东西写两个人的名字。听的那个不算练，心情好一点。
+- 替自己过日子的那个不会自己挑这几种。
+
 ## 4. 标记、作品、事件
 
 - 升一级打 `pu_<id>_<级>`，一直留着。一条线里最高的那样到 2 级（会一点了）、5 级、8 级，打 `pl_<线>_2`、`pl_<线>_5`、`pl_<线>_8`。做成一样东西打 `pm_<爱好>_<东西>`（`again` 的不打）。
@@ -171,8 +181,10 @@ interface PursuitCtx { s: LifeState; c: Content; role: Role; id: string; way: Pu
 | c→s | `{ stay: true }` | TA 想走，我再待三天 |
 | c→s | `{ wall: "grind" \| "ask" \| "leave" }` | 卡住了，怎么过 |
 | c→s | `{ pick: 0 \| 1 }` | 有人来问，挑哪一样 |
+| c→s | `{ near: true }` | TA 叫我过去听、过去画，这就去 |
 | c→s | `{ spd: 1 \| 3 \| 7 }` | 快慢。两个人都在就照慢的那个 |
 | s→c | `{ ask: "duo", by, id, way }` | TA 叫你一起做 |
+| s→c | `{ ask: "near", by, id, way }` | TA 要弹给你听、写了等你来画 |
 
 别的都在 `WORLD` 里：`free`（停着没有、第几天、几点、谁在做什么、这一轮走到哪儿、刚过的那一轮长了什么）和 `pursuit`（各样几级、离下一级几成）。有 `free` 这一栏的服务器才认 51。
 协议和存档版本都不抬：`Person.pursuits`、`LifeState.free`、`LifeState.works` 都是可选字段。

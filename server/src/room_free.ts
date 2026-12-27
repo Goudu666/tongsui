@@ -72,6 +72,8 @@ function roomFreeHear(nk: nkruntime.Nakama, logger: nkruntime.Logger, d: nkrunti
     if (err) sendError(d, sender, err);
     return;
   }
+  // TA 叫我过去听、过去画
+  if (body.near === true) { err = freeBring(life, CONTENT, you, false); if (err) sendError(d, sender, err); else life.free.off = freeOffWith(life.free, role, false); return; }
   if (body.stay === true) { err = freeStay(life, role); if (err) sendError(d, sender, err); return; }
   if (body.go === false) { if (life.free.ask && life.free.ask.by === role) delete life.free.ask; return; }
   if (body.go === true) {
@@ -104,6 +106,11 @@ function roomFreeGo(d: nkruntime.MatchDispatcher, state: LifelineMatch, role: Ro
   if (body.duo === true || way.who === "duo") {
     if (self) freePick(life, CONTENT, you, def.id);
     else if (state.presences[you] && !(ta && ta.id === def.id)) send(d, OP.PURSUIT, { ask: "duo", by: role, id: def.id, way: way.id }, [state.presences[you]!]);
+  } else if (way.near) {
+    // 冲着 TA 来的：替自己过日子的就坐过来，真人问一声来不来
+    ta = life.free!.who[you];
+    if (self) { freeBring(life, CONTENT, role, true); life.free!.off = freeOffWith(life.free!, you, false); }
+    else if (state.presences[you] && freeAlive(life, you) && !(ta && (ta.hear ? ta.way === way.id : ta.id === way.near))) send(d, OP.PURSUIT, { ask: "near", by: role, id: def.id, way: way.id }, [state.presences[you]!]);
   }
   return null;
 }

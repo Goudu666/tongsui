@@ -147,7 +147,7 @@ func minute() -> float:
 func labels() -> Dictionary:
 	var out := {}
 	for r in T.dict(state.get("who")):
-		if str(state.who[r].get("st", "")) == "do":
+		if str(state.who[r].get("st", "")) in ["do", "hear"]:
 			out[r] = T.doing(m.content, state.who[r])
 	return out
 
@@ -233,7 +233,8 @@ func on_world(data: Dictionary) -> void:
 		m.world.bar_says = str(m.my_role) if on() else ""
 	var me := _me()
 	if not me.is_empty():
-		_last = [str(me.id), str(me.way)]
+		if str(me.st) != "hear":
+			_last = [str(me.id), str(me.way)]
 		if str(me.st) == "do":
 			_min = maxf(_min, float(me.get("m", 0))) if int(me.get("k", 0)) == int(_k.get(m.my_role, -1)) else float(me.get("m", 0))
 	for r in T.dict(state.get("who")):
@@ -346,8 +347,8 @@ func on_entry(e: Dictionary) -> void:
 
 
 func on_msg(data: Dictionary) -> void:
-	if str(data.get("ask", "")) == "duo" and str(data.get("by", "")) != str(m.my_role):
-		_call = {"id": str(data.get("id", "")), "way": str(data.get("way", "")), "until": _t + 25.0}
+	if str(data.get("ask", "")) in ["duo", "near"] and str(data.get("by", "")) != str(m.my_role):
+		_call = {"near": str(data.ask) == "near", "id": str(data.get("id", "")), "way": str(data.get("way", "")), "until": _t + 25.0}
 		m.juice.cue("bell_duet", -4.0)
 		_ask_sig = ""
 		_asks()
@@ -357,7 +358,7 @@ func on_msg(data: Dictionary) -> void:
 
 func _asks() -> void:
 	var a := T.dict(state.get("ask"))
-	if not _call.is_empty() and (_t > float(_call.until) or str(_me().get("id", "")) == str(_call.id)):
+	if not _call.is_empty() and (_t > float(_call.until) or _called_off()):
 		_call = {}
 	# 坎（wall.ts）：不点也会过去，问一阵子就收，别一直占着底边
 	var wall := T.dict(_me().get("wall")) if on() else {}
@@ -386,7 +387,9 @@ func _asks() -> void:
 	if not _call.is_empty():
 		var h := T.hobby(m.content, str(_call.id))
 		line = "%s在%s，叫你一起" % [_name(), str(h.get("name", ""))]
-		keys = [["坐下一起", func(): _join()], ["这会儿不了", func(): _call = {}; _asks()]]
+		if bool(_call.near):
+			line = T.calling(_name(), T.way(h, str(_call.way)))
+		keys = [["过去", func(): _go_near()], ["这会儿不了", func(): _call = {}; _asks()]] if bool(_call.near) else [["坐下一起", func(): _join()], ["这会儿不了", func(): _call = {}; _asks()]]
 	elif not a.is_empty():
 		var left := int(a.get("left", 0))
 		var when := "再过 %d 天就走" % left if left > 0 else "今晚就走"
@@ -420,6 +423,19 @@ func _asks() -> void:
 		var b := Kit.button(ask_box, str(k[0]), k[1])
 		b.autowrap_mode = TextServer.AUTOWRAP_OFF
 		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+
+
+## 叫我的那件事过去了：我已经坐下了，或者 TA 换了一样
+func _called_off() -> bool:
+	if bool(_call.near):
+		return str(_me().get("st", "")) == "hear" or (not _ta().is_empty() and str(_ta().get("way", "")) != str(_call.way))
+	return str(_me().get("id", "")) == str(_call.id)
+
+
+func _go_near() -> void:
+	_call = {}
+	_send({"near": true})
+	_asks()
 
 
 func _answer(id: String, i: int) -> void:
@@ -825,7 +841,7 @@ func _fill() -> void:
 	var rows := T.order(T.ways(hob, lv, _age(), _flags()), str(me.get("way", "")))
 	for it in rows.slice(0, rows.size() if _all else FEW):
 		var w: Dictionary = it[0]
-		var doing := str(me.get("way", "")) == str(w.id)
+		var doing := str(me.get("way", "")) == str(w.id) and str(me.get("st", "")) != "hear"
 		var mk: Variant = me.get("make")
 		var t := Bits.WayTicket.new(w, str(it[1]), _place(w), "手上 · %s %d%%" % [str(mk[0]), int(mk[1])] if doing and mk is Array else T.makes_text(T.makes(w, works, str(m.my_role), _pick)), c, doing)
 		t.pressed.connect(_choose.bind(_pick, str(w.id)))

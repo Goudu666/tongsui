@@ -218,9 +218,18 @@ static func doing(content: Dictionary, d: Dictionary) -> String:
 			return "先吃口饭"
 		"rest":
 			return "累了，歇会儿"
+		"hear":
+			return "坐在旁边听"
 		"sleep":
 			return "睡了"
 	return _name(content, d)
+
+
+## TA 要弹给我听、写了等我来画：叫我过去那一句
+static func calling(name: String, w: Dictionary) -> String:
+	if str(w.get("near", "")) == "hear":
+		return "%s要%s" % [name, str(w.get("name", "")).replace(" TA ", "你")]
+	return "%s写好了，等你来画" % name
 
 
 static func _name(content: Dictionary, d: Dictionary) -> String:

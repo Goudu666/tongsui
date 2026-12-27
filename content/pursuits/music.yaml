@@ -131,6 +131,7 @@
 
     - id: mu_gt_ask
       name: 弹给 TA 听
+      near: hear
       lv: 5
       spots: [ "@corner", river_rail ]
       anywhere: true
@@ -385,6 +386,7 @@
         - { id: choir_breath, rounds: 5, title: 一块儿换的那口气, steps: [ 手抬起来等一等, 四十个人吸气 ], text: 那口气吸得真齐，像风过了一下。, again: true, keep: false }
     - id: mu_pn_four
       name: 弹给 TA 听
+      near: hear
       lv: 5
       spots: [ palace_piano, class_desk, middle_desk ]
       like: piano
@@ -618,6 +620,7 @@
         - { id: draft, rounds: 8, again: true, title: 半首词, text: 夹进本子里，等个调子。, tag: words }
     - id: mu_sg_for
       name: 唱给 TA 听
+      near: hear
       lv: 5
       spots: [ "@corner", river_rail ]
       anywhere: true

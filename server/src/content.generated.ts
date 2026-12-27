@@ -138376,7 +138376,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "b124a9f259f1",
+ "version": "2ca0d81eff7f",
  "drama": {
   "recall": {
    "letter": {
@@ -196211,6 +196211,7 @@ var CONTENT: Content = {
       "requires": {
        "minAge": 8
       },
+      "near": "paint",
       "stats": {
        "mind": 0.26,
        "charm": 0.16
@@ -197888,6 +197889,7 @@ var CONTENT: Content = {
       "anywhere": true,
       "like": "perform",
       "requires": {},
+      "near": "hear",
       "stats": {
        "charm": 0.26
       },
@@ -199779,6 +199781,7 @@ var CONTENT: Content = {
       "anywhere": false,
       "like": "piano",
       "requires": {},
+      "near": "hear",
       "stats": {
        "charm": 0.3
       },
@@ -201277,6 +201280,7 @@ var CONTENT: Content = {
       "anywhere": true,
       "like": "choir",
       "requires": {},
+      "near": "hear",
       "stats": {
        "charm": 0.28
       },

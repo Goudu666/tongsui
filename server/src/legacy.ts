@@ -491,6 +491,7 @@ function legacyAgainReady(s: LifeState): boolean {
  * 纯函数：新一世的种子接着存档里的随机数走，同一份存档换出来的下一世是同一个。
  */
 function legacyRebirth(s: LifeState, c: Content): LifeState {
+  pursuitCarry(s); // 做出来的东西挑最好的几件带着（pursuit.ts）
   var seed = Math.floor(lifeRand(s) * 0x7fffffff);
   var next = lifeCreate(seed, c, legacyOf(s), eraRebirthCohort(c, seed, s.cohort), true); // 下一世换一个年代生（era.ts）
   var slips = sealedCarry(s); // 埋着没拆的字还在河边（sealed.ts）

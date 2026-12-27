@@ -85238,6 +85238,3091 @@ var CONTENT_EVENTS_3: Content["events"] = [
   ]
  },
  {
+  "id": "pb_door",
+  "kind": "solo",
+  "stage": "childhood",
+  "seasons": [],
+  "weight": 14,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 5,
+   "maxAge": 11,
+   "flags": [
+    "pm_paint_first"
+   ]
+  },
+  "title": "门后头",
+  "text": "你画对门的那张，对门贴在了自家门后头。门一关，正好跟你脸对脸。脑袋上多了两根胡子。",
+  "options": [
+   {
+    "id": "add",
+    "text": "再给添一副眼镜",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {
+      "mood": 4
+     },
+     "bond": {
+      "close": 2
+     },
+     "flags": []
+    },
+    "after": "对门又给添了顶帽子。那张纸后来画得看不见原来的人。"
+   },
+   {
+    "id": "redo",
+    "text": "说重画一张好的",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "新的那张送过去，也贴上了。旧的没揭。"
+   },
+   {
+    "id": "sign",
+    "text": "在角上补个名字",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {},
+     "bond": {
+      "close": 1
+     },
+     "flags": []
+    },
+    "after": "名字写大了，挤在胳膊底下。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "catches": []
+ },
+ {
+  "id": "pb_whowall",
+  "kind": "solo",
+  "stage": "childhood",
+  "seasons": [],
+  "weight": 14,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 6,
+   "maxAge": 11,
+   "flags": [
+    "pu_paint_2"
+   ]
+  },
+  "title": "墙上的马",
+  "text": "过道刚刷的白墙上，多了一匹蜡笔马。大人挨家问是谁画的。你兜里那支蓝的，露着半截。",
+  "options": [
+   {
+    "id": "own",
+    "text": "把蓝的掏出来",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 1
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "罚你刷墙。刷到马跟前，大人说，留着吧。"
+   },
+   {
+    "id": "wash",
+    "text": "夜里端盆水去擦",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.2,
+      "mood": 1,
+      "energy": -5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "越擦越大，早上起来，成了一朵云。"
+   },
+   {
+    "id": "tail",
+    "text": "说我画马不这么画",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "你画了一匹给人看。大人比了比，说，还真不是。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "catches": []
+ },
+ {
+  "id": "pb_oldman",
+  "kind": "solo",
+  "stage": "teen",
+  "seasons": [],
+  "weight": 14,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 12,
+   "maxAge": 17,
+   "flags": [
+    "pm_paint_outing"
+   ]
+  },
+  "title": "说桥歪的那位",
+  "text": "总站你背后看画的那位大爷，今天搬了马扎来，坐下说：把我也画进去，画小点。",
+  "options": [
+   {
+    "id": "small",
+    "text": "画在桥头，一指高",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "大爷凑近看了半天，说，像，就是我。"
+   },
+   {
+    "id": "big",
+    "text": "换张纸，专门画一张",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.4,
+      "mood": 3,
+      "energy": -5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "画完天黑了。大爷把画卷起来，扛着马扎走了。"
+   },
+   {
+    "id": "bridge",
+    "text": "先问桥哪儿歪了",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.4,
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "大爷站起来比划了半天。你看了看，是歪了点。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "catches": []
+ },
+ {
+  "id": "pb_textbook",
+  "kind": "solo",
+  "stage": "teen",
+  "seasons": [],
+  "weight": 12,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 12,
+   "maxAge": 17,
+   "flags": [
+    "pu_paint_4"
+   ]
+  },
+  "title": "课本边上",
+  "text": "课本边上让你画满了小人，翻快了会跑。同桌翻得正起劲，老师站在了后头。",
+  "options": [
+   {
+    "id": "stop",
+    "text": "按住书，坐直",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.2,
+      "mood": -2
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "老师走过去，又退回来，把那一页角给你抚平了。"
+   },
+   {
+    "id": "show",
+    "text": "说老师您翻翻",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.4,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "老师翻了三遍。第四遍，让全班传着翻。"
+   },
+   {
+    "id": "blame",
+    "text": "往窗户外头看",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": 1
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "书让收走了。放学去领，页边上多了个红墨水的小人。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "catches": []
+ },
+ {
+  "id": "pb_window",
+  "kind": "solo",
+  "stage": "young",
+  "seasons": [],
+  "weight": 12,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 20,
+   "maxAge": 29,
+   "flags": [
+    "pm_paint_postman"
+   ],
+   "local": true
+  },
+  "title": "窗口换了人",
+  "text": "传达室换了个年轻的。你画的那张大爷还贴在窗口上，边都黄了。那人说，没让揭。",
+  "options": [
+   {
+    "id": "tape",
+    "text": "重新粘牢四个角",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "你走出去几步，听见那人在里头又按了按。"
+   },
+   {
+    "id": "visit",
+    "text": "问大爷搬哪儿去了",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.2,
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "搬到闺女家去了。你照着地址去过一回，鼻子还那么大。"
+   },
+   {
+    "id": "beside",
+    "text": "说改天给你也画张",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "那人摸了摸自己的鼻子。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "catches": []
+ },
+ {
+  "id": "pb_tinyphoto",
+  "kind": "solo",
+  "stage": "young",
+  "seasons": [],
+  "weight": 14,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 18,
+   "maxAge": 29,
+   "flags": [
+    "pu_paint_5"
+   ]
+  },
+  "title": "指甲盖大",
+  "text": "一位街坊拿来张指甲盖大的旧照片，问能不能画大点。家里就剩这一张了。",
+  "options": [
+   {
+    "id": "ask",
+    "text": "问，平常爱说什么",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.4,
+      "mood": 3,
+      "energy": -6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "说爱哼戏。你把嘴画得微微张着。街坊捂着脸看的。"
+   },
+   {
+    "id": "exact",
+    "text": "照着，一笔不多画",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.2,
+      "mind": 0.2,
+      "mood": 2
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "街坊把两张并排放着，看了很久，先把小的收起来了。"
+   },
+   {
+    "id": "decline",
+    "text": "说怕画不像，不敢接",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": -3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "街坊把照片包回手绢里，说，没事，打扰了。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "catches": []
+ },
+ {
+  "id": "pb_elsewhere",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 14,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 30,
+   "maxAge": 59,
+   "flags": [
+    "pu_paint_5"
+   ]
+  },
+  "title": "别人家的墙",
+  "text": "去人家家里坐坐，墙上挂着你十几岁时候画的一张。主人说旧货摊上淘的，不知道谁画的。",
+  "options": [
+   {
+    "id": "quiet",
+    "text": "没说，多看了几眼",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "临走，主人说，我每天吃饭都看它。"
+   },
+   {
+    "id": "tell",
+    "text": "指指角上的名字",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.2,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "主人搬来凳子要摘给你。你说，挂着吧。"
+   },
+   {
+    "id": "straight",
+    "text": "伸手给扶正了",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "主人说，怪了，它老往那边歪。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "catches": []
+ },
+ {
+  "id": "pb_apron",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 14,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 38,
+   "maxAge": 59,
+   "flags": [
+    "pm_paint_ma"
+   ]
+  },
+  "title": "围裙带子",
+  "text": "翻相册，掉出来你画的那张背影。围裙带子系着个死结。",
+  "options": [
+   {
+    "id": "kitchen",
+    "text": "去厨房看看那条围裙",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "围裙挂在门后头，带子剪断过，又接上了。"
+   },
+   {
+    "id": "frame",
+    "text": "配个框，挂厨房里",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "你妈进来看了一眼，说，油烟大，别熏坏了。"
+   },
+   {
+    "id": "back",
+    "text": "夹回原来那一页",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": 2
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "夹回去的时候看见，那页边上写着画它的日子。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "catches": []
+ },
+ {
+  "id": "pb_addone",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 14,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 30,
+   "maxAge": 59,
+   "flags": [
+    "pu_paint_3",
+    "has_kid"
+   ]
+  },
+  "title": "添了一笔",
+  "text": "画了半个月的那张，今天多了个蓝太阳，还没干。孩子把手背在身后。",
+  "options": [
+   {
+    "id": "keep",
+    "text": "留着，照它改别处",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.2,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "照着那个太阳，你把影子全改了方向。倒真好了。"
+   },
+   {
+    "id": "paper",
+    "text": "裁张大纸给孩子",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "孩子趴在地上画了一下午，画的全是蓝太阳。"
+   },
+   {
+    "id": "scrape",
+    "text": "拿刀轻轻刮掉",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mood": -2
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "刮掉了，底下透着一点蓝。你看了几天，又描了回去。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "catches": []
+ },
+ {
+  "id": "pb_paintover",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 16,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 30,
+   "maxAge": 59,
+   "flags": [
+    "pm_paint_wall"
+   ],
+   "alone": false
+  },
+  "title": "要刷了",
+  "text": "拐角那面墙要重刷。工人拎着桶站在画跟前，问：这有主没有？",
+  "options": [
+   {
+    "id": "go",
+    "text": "说刷吧，帮着和灰",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mood": 1
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "刷完一片白。过了两天，有个孩子在上头画了条线。"
+   },
+   {
+    "id": "patch",
+    "text": "求人留下那棵树",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.2,
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "工人绕着那棵树刷。远看，像墙上开了一扇窗。"
+   },
+   {
+    "id": "ta",
+    "text": "叫 TA 来，再看一眼",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {
+      "mood": 4
+     },
+     "bond": {
+      "close": 3
+     },
+     "flags": []
+    },
+    "after": "两个人站到灰都干了。TA 从兜里掏出一小块墙皮。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "catches": []
+ },
+ {
+  "id": "pb_guestbook",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 16,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 30,
+   "maxAge": 59,
+   "flags": [
+    "pm_paint_show",
+    "pm_paint_outing"
+   ]
+  },
+  "title": "留言本",
+  "text": "展上那本留言本，有一页只写了一句：桥没这么歪。底下没留名字。",
+  "options": [
+   {
+    "id": "river",
+    "text": "去河边坐了一下午",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "桥是直的。看久了，水一晃，又歪了。"
+   },
+   {
+    "id": "measure",
+    "text": "拿尺子去量那座桥",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.2,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "桥东头，比西头高出来一指。没歪那么多。"
+   },
+   {
+    "id": "reply",
+    "text": "在底下写：我画的风",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "隔了几天再翻，底下添了两个字：行吧。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "catches": []
+ },
+ {
+  "id": "pb_pocket",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 16,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 60,
+   "flags": [
+    "pm_paint_ta"
+   ],
+   "alone": false
+  },
+  "title": "说不像的那张",
+  "text": "TA 旧大衣的里兜里，叠着你头一回画的那张像。",
+  "options": [
+   {
+    "id": "ask",
+    "text": "问，不是说不像吗",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 7
+     },
+     "other": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 3
+     },
+     "flags": []
+    },
+    "after": "TA 说，是不像。没你画得好看。"
+   },
+   {
+    "id": "back",
+    "text": "照原样叠好，放回去",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {
+      "close": 2,
+      "sync": 1
+     },
+     "flags": []
+    },
+    "after": "过了几天，那件大衣挂到了你这边。"
+   },
+   {
+    "id": "redraw",
+    "text": "摊开，比着再画一张",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 3
+     },
+     "flags": []
+    },
+    "after": "画完摆在一块儿。TA 指着旧的说，这个像。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "catches": []
+ },
+ {
+  "id": "pb_shaky",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 14,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 65,
+   "flags": [
+    "pu_paint_6"
+   ]
+  },
+  "title": "手抖",
+  "text": "一条直线，画了三遍，三条都是水波纹。",
+  "options": [
+   {
+    "id": "river",
+    "text": "那就改画河",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "那是你画得最好的一条河。"
+   },
+   {
+    "id": "brush",
+    "text": "换支粗的",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "粗笔一下去，抖也看不出来了。"
+   },
+   {
+    "id": "rest",
+    "text": "搁下，晒会儿太阳",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": 3,
+      "energy": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "醒来，纸上落了片树叶，影子是直的。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "catches": []
+ },
+ {
+  "id": "pb_invite",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 16,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 60,
+   "flags": [
+    "pm_paint_pupil"
+   ]
+  },
+  "title": "徒弟的展",
+  "text": "头一张挂的是你，鼻子大得没边。",
+  "options": [
+   {
+    "id": "stand",
+    "text": "站在底下让人比",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 8
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "有个孩子看看画，看看你，说，对上了。"
+   },
+   {
+    "id": "last",
+    "text": "看到末一张才走",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6,
+      "energy": -4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "末一张是十七个碗。"
+   },
+   {
+    "id": "nose",
+    "text": "说，鼻子还是大了",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "徒弟说，您当年就说像。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "catches": []
+ },
+ {
+  "id": "pb_newface",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 16,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 60,
+   "flags": [
+    "pm_paint_everyone"
+   ]
+  },
+  "title": "怎么没我",
+  "text": "新搬来的孩子指着全楼那张画问：怎么没我？",
+  "options": [
+   {
+    "id": "add",
+    "text": "找笔，当场添上",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 8
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "画在最前头，比谁都高半头。孩子要求的。"
+   },
+   {
+    "id": "hold",
+    "text": "说站好，先长一长",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "过了一年，孩子自己找来了，说，长好了。"
+   },
+   {
+    "id": "self",
+    "text": "笔给孩子，自己添",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "孩子把自己画在了你边上，牵着手。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "catches": []
+ },
+ {
+  "id": "pb_last_blue",
+  "kind": "mirror",
+  "stage": "childhood",
+  "seasons": [],
+  "weight": 6,
+  "where": "hallway",
+  "when": [
+   930,
+   1200
+  ],
+  "hint": "台阶上滚着几根蜡笔。",
+  "requires": {
+   "minAge": 6,
+   "maxAge": 11,
+   "either": {
+    "flags": [
+     "pu_paint_1"
+    ]
+   }
+  },
+  "title": "就剩一点蓝",
+  "text": "蓝蜡笔就剩指甲盖那么点。两张纸上，都还差一片天。",
+  "options": [
+   {
+    "id": "split",
+    "text": "掰成两半",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 3
+     },
+     "other": {},
+     "bond": {
+      "close": 2
+     },
+     "flags": []
+    }
+   },
+   {
+    "id": "one",
+    "text": "两张拼一块儿涂",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.2,
+      "mood": 4
+     },
+     "other": {},
+     "bond": {
+      "close": 1
+     },
+     "flags": []
+    }
+   },
+   {
+    "id": "green",
+    "text": "改涂绿的",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.2,
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "split": {
+    "text": "掰开就成了渣。拿手指头按着，一人按出半片天，十个指头蓝了三天。",
+    "memory": "蓝手指头",
+    "bond": {
+     "sync": 2,
+     "close": 3
+    },
+    "flags": []
+   },
+   "one": {
+    "text": "纸挨着纸，一道蓝从这张涂到那张。后来分开挂，谁家的天都只有半截。",
+    "memory": "半截天",
+    "bond": {
+     "sync": 3,
+     "close": 3
+    },
+    "flags": []
+   },
+   "green": {
+    "text": "两片绿的天。大人问这是哪儿，两个人都说，就是咱们这儿。",
+    "memory": "绿的天",
+    "bond": {
+     "sync": 2,
+     "close": 2
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "商量了半天，那点蓝在手心里攥化了。最后天都是白的，底下写了个「天」字。",
+   "bond": {
+    "close": 1
+   },
+   "flags": []
+  },
+  "catches": []
+ },
+ {
+  "id": "pb_which_wall",
+  "kind": "mirror",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 6,
+  "where": "hallway",
+  "when": [
+   540,
+   1200
+  ],
+  "hint": "门口立着一张裱好的画。",
+  "requires": {
+   "minAge": 30,
+   "maxAge": 59,
+   "either": {
+    "flags": [
+     "pu_paint_5"
+    ]
+   }
+  },
+  "title": "挂哪儿",
+  "text": "画裱好了，两个人抬着在门口站住。钉子只有一根。",
+  "options": [
+   {
+    "id": "mine",
+    "text": "挂你家",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 3
+     },
+     "other": {},
+     "bond": {
+      "close": 2
+     },
+     "flags": []
+    }
+   },
+   {
+    "id": "hall",
+    "text": "就挂过道里",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "floor",
+    "text": "先靠墙放着",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 2
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "mine": {
+    "text": "你让我，我让你，画在两边门里各进去了一趟。后来讲好，一家挂半年。",
+    "memory": "一家挂半年",
+    "bond": {
+     "sync": 2,
+     "close": 3
+    },
+    "flags": []
+   },
+   "hall": {
+    "text": "钉子敲进去，邻居探出头来看。打那以后，过道里走路的都慢半步。",
+    "memory": "慢半步",
+    "bond": {
+     "sync": 2,
+     "close": 2
+    },
+    "flags": []
+   },
+   "floor": {
+    "text": "靠着墙放了好些年。每回扫地，两个人都绕着它扫。",
+    "memory": "绕着扫的画",
+    "bond": {
+     "sync": 2,
+     "close": 2
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "比划到天黑，钉子找不着了。画立在门边上，夜里起来吓了自己一跳。",
+   "bond": {
+    "close": 1
+   },
+   "flags": []
+  },
+  "catches": []
+ },
+ {
+  "id": "rb_pot",
+  "kind": "solo",
+  "stage": "childhood",
+  "seasons": [],
+  "weight": 14,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 6,
+   "maxAge": 11,
+   "flags": [
+    "pm_read_home"
+   ]
+  },
+  "title": "糊了的锅",
+  "text": "家里大人对着一口糊锅使劲，铁丝球都秃了。你站在边上，想起书里有这么一条。",
+  "options": [
+   {
+    "id": "soak",
+    "text": "倒上水，说泡一夜",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.3,
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "第二天早上一倒，锅底整张揭了下来，像一片树叶。"
+   },
+   {
+    "id": "scrub",
+    "text": "接过来，一块儿刮",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.2,
+      "mood": 1
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "刮到半夜，锅亮了一半。另一半泡了一宿，自己掉了。"
+   },
+   {
+    "id": "recite",
+    "text": "把那页翻出来念",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.2,
+      "charm": 0.1,
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "念完了，水是大人倒的。书皮上从此多了一块油印。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "catches": []
+ },
+ {
+  "id": "rb_thunder",
+  "kind": "solo",
+  "stage": "childhood",
+  "seasons": [
+   "summer"
+  ],
+  "weight": 14,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 6,
+   "maxAge": 11,
+   "flags": [
+    "pm_read_sky"
+   ]
+  },
+  "title": "数三下",
+  "text": "天一下子黑了。闪了一道，对门捂着耳朵蹲在墙根底下，等那一声。",
+  "options": [
+   {
+    "id": "count",
+    "text": "蹲过去，数出声来",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.2,
+      "mood": 3
+     },
+     "other": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 2
+     },
+     "flags": []
+    },
+    "after": "数到四才响。对门松开一只耳朵，说，走远了。"
+   },
+   {
+    "id": "pull",
+    "text": "拉起来就往屋里跑",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.2,
+      "mood": 3
+     },
+     "other": {
+      "mood": 3
+     },
+     "bond": {
+      "close": 1
+     },
+     "flags": []
+    },
+    "after": "前脚进门，后脚就响了。两个人靠着门板喘。"
+   },
+   {
+    "id": "window",
+    "text": "回屋，趴窗户上数",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.3,
+      "mood": 2
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "你数到二，看见对门还蹲在那儿，忘了喊。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "catches": []
+ },
+ {
+  "id": "rb_north",
+  "kind": "solo",
+  "stage": "teen",
+  "seasons": [],
+  "weight": 12,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 12,
+   "maxAge": 17,
+   "flags": [
+    "pm_read_sky"
+   ]
+  },
+  "title": "岔道",
+  "text": "骑车回来晚了，前头一个岔道，路灯全灭着。对门问你往哪边走。",
+  "options": [
+   {
+    "id": "star",
+    "text": "停下来，抬头找勺子",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.3,
+      "mood": 4
+     },
+     "other": {
+      "mood": 4
+     },
+     "bond": {
+      "close": 2
+     },
+     "flags": []
+    },
+    "after": "北边是黑的那条。走到头，闻见了早点铺倒的炉灰。"
+   },
+   {
+    "id": "guess",
+    "text": "挑一边，蹬过去再说",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.3,
+      "mood": 4
+     },
+     "other": {
+      "mood": 2
+     },
+     "bond": {
+      "close": 1
+     },
+     "flags": []
+    },
+    "after": "骑出去二里地是个死胡同。又骑回来，链子还掉了。"
+   },
+   {
+    "id": "ask",
+    "text": "敲路边的门问一声",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 1
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "开门的披着棉袄，给指了路，又找了只手电给你们。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "catches": []
+ },
+ {
+  "id": "rb_table",
+  "kind": "solo",
+  "stage": "young",
+  "seasons": [],
+  "weight": 12,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 18,
+   "maxAge": 29,
+   "flags": [
+    "pm_read_home"
+   ]
+  },
+  "title": "桌子晃",
+  "text": "新搬来的桌子晃，筷子搁上去就滚。来帮忙的人已经在叠纸片了。",
+  "options": [
+   {
+    "id": "turn",
+    "text": "先别垫，转着试试",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.2,
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "转到第三下，稳了。筷子搁上去，没动。"
+   },
+   {
+    "id": "pad",
+    "text": "接过纸片，塞上",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.1,
+      "mood": 2
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "纸片塞进去正好。上头写着谁的数学题。"
+   },
+   {
+    "id": "saw",
+    "text": "借把锯，锯短一条腿",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.2,
+      "mood": 2
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "锯完短了半寸。又锯那三条。最后成了张炕桌。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "catches": []
+ },
+ {
+  "id": "rb_gloves",
+  "kind": "solo",
+  "stage": "young",
+  "seasons": [],
+  "weight": 14,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 18,
+   "maxAge": 29,
+   "flags": [
+    "pm_read_sand"
+   ],
+   "alone": false
+  },
+  "title": "一副手套",
+  "text": "TA 头一回织东西，织了一副手套给你。你戴上，两只都是左手的。",
+  "options": [
+   {
+    "id": "wear",
+    "text": "右手反着戴，说暖和",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 3
+     },
+     "flags": []
+    },
+    "after": "那个冬天你一直戴着。右手的大拇指朝外翻着。"
+   },
+   {
+    "id": "tell",
+    "text": "举起来给 TA 看",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {
+      "mood": 3
+     },
+     "bond": {
+      "close": 2
+     },
+     "flags": []
+    },
+    "after": "TA 看了半天自己的手，又看你的，笑得直不起腰。"
+   },
+   {
+    "id": "book",
+    "text": "把那本书搁 TA 手里",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.1,
+      "mood": 4
+     },
+     "other": {
+      "mind": 0.2,
+      "mood": 3
+     },
+     "bond": {
+      "close": 2,
+      "sync": 1
+     },
+     "flags": []
+    },
+    "after": "过了几天书还回来，里头夹着一截毛线，是右手的。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "catches": []
+ },
+ {
+  "id": "rb_ward",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 12,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 40,
+   "maxAge": 59,
+   "flags": [
+    "pm_read_night"
+   ]
+  },
+  "title": "天黑了",
+  "text": "陪夜。家里老人后半夜坐起来穿鞋，说天黑了，妈该着急了。",
+  "options": [
+   {
+    "id": "rain",
+    "text": "说下雨呢，等雨停",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 2,
+      "charm": 0.1
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "老人往窗外看了看，把鞋脱了，说，给我妈留个门。"
+   },
+   {
+    "id": "walk",
+    "text": "蹲下给系鞋带，走一圈",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mood": 3,
+      "energy": -6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "走廊走了一圈，回到床边。老人说，到家了。"
+   },
+   {
+    "id": "truth",
+    "text": "说这儿就是家",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": -3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "老人看了你半天，管你叫了一声叔。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "catches": []
+ },
+ {
+  "id": "rb_grain",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 10,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 31,
+   "maxAge": 57,
+   "flags": [
+    "pm_read_wood"
+   ],
+   "alone": false
+  },
+  "title": "说不到一块",
+  "text": "为一件小事，跟 TA 说了一晚上，越说越硬。桌上那碗汤凉透了。",
+  "options": [
+   {
+    "id": "turn",
+    "text": "换个头，先问饿不饿",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 3
+     },
+     "other": {
+      "mood": 4
+     },
+     "bond": {
+      "close": 2
+     },
+     "flags": []
+    },
+    "after": "TA 愣了一下，说，饿了。汤热好了，谁也没再提。"
+   },
+   {
+    "id": "push",
+    "text": "接着说，说清楚为止",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": -4
+     },
+     "other": {
+      "mood": -4
+     },
+     "bond": {
+      "close": -2,
+      "sync": 1
+     },
+     "flags": []
+    },
+    "after": "说到半夜，说清楚了。两个人各睡各的那头。"
+   },
+   {
+    "id": "soup",
+    "text": "起身把汤热上",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 2
+     },
+     "other": {
+      "mood": 3
+     },
+     "bond": {
+      "close": 1
+     },
+     "flags": []
+    },
+    "after": "汤端上来，TA 拿勺子搅了搅，先给你盛了一碗。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "catches": []
+ },
+ {
+  "id": "rb_lace",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 14,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 60,
+   "flags": [
+    "pm_read_slow"
+   ],
+   "alone": false
+  },
+  "title": "鞋带",
+  "text": "走着走着，TA 蹲下系鞋带。鞋带没开。",
+  "options": [
+   {
+    "id": "wait",
+    "text": "慢慢走过去，不说破",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {
+      "mood": 4
+     },
+     "bond": {
+      "close": 2
+     },
+     "flags": []
+    },
+    "after": "你走到跟前，TA 正好站起来。"
+   },
+   {
+    "id": "look",
+    "text": "说，开了吗，我看看",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 2,
+      "sync": 1
+     },
+     "flags": []
+    },
+    "after": "TA 把脚往前伸了伸。你系了个活扣。"
+   },
+   {
+    "id": "squat",
+    "text": "也蹲下，系自己的",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 2
+     },
+     "flags": []
+    },
+    "after": "两个人蹲在路边，起来的时候，互相拽了一把。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "catches": []
+ },
+ {
+  "id": "rb_halllamp",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 12,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 60,
+   "flags": [
+    "pm_read_lamp"
+   ]
+  },
+  "title": "门口的灯",
+  "text": "后半夜了，门口的灯还亮着。没有人要回来。",
+  "options": [
+   {
+    "id": "leave",
+    "text": "让它亮着",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "楼上有人下夜班，走到那儿，脚步轻了。"
+   },
+   {
+    "id": "off",
+    "text": "关了，省点电",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mood": 1
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "躺下又起来，还是给开开了。"
+   },
+   {
+    "id": "sit",
+    "text": "搬把椅子，坐会儿",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": 3,
+      "mind": 0.1
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "坐到天亮。灯是太阳出来以后关的。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "catches": []
+ },
+ {
+  "id": "rb_ending",
+  "kind": "solo",
+  "stage": "childhood",
+  "seasons": [],
+  "weight": 12,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 6,
+   "maxAge": 11,
+   "flags": [
+    "pm_read_lamp"
+   ]
+  },
+  "title": "末一页",
+  "text": "对门也在看灯塔那本，刚看到雾那章，抬头问你：那只猫后来怎么了？",
+  "options": [
+   {
+    "id": "hold",
+    "text": "说你自己看",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 2
+     },
+     "other": {
+      "mood": 2
+     },
+     "bond": {
+      "sync": 1
+     },
+     "flags": []
+    },
+    "after": "对门扭过身去看。过了一会儿，吸了一下鼻子。"
+   },
+   {
+    "id": "spoil",
+    "text": "一口气全讲了",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {
+      "mood": -3
+     },
+     "bond": {},
+     "flags": []
+    },
+    "after": "对门把书合上，说不看了。晚上又翻开了。"
+   },
+   {
+    "id": "again",
+    "text": "挤过去，从头再看",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.2,
+      "mood": 4
+     },
+     "other": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 2
+     },
+     "flags": []
+    },
+    "after": "看到末一页，两个人都没翻，又停了一会儿。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "catches": []
+ },
+ {
+  "id": "rb_key",
+  "kind": "solo",
+  "stage": "teen",
+  "seasons": [],
+  "weight": 12,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 12,
+   "maxAge": 17,
+   "flags": [
+    "pu_read_4"
+   ]
+  },
+  "title": "借书处的钥匙",
+  "text": "阅览室要锁门了，你还差六页。管理员看了看你，把钥匙搁在桌角：看完你锁。",
+  "options": [
+   {
+    "id": "finish",
+    "text": "看完六页，锁好门",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.4,
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "钥匙从门缝底下塞回去，听见它在里头滑出去老远。"
+   },
+   {
+    "id": "more",
+    "text": "看完又抽了一本",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.6,
+      "mood": 5,
+      "energy": -8
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "出来的时候，天都快亮了。钥匙在手里攥热了。"
+   },
+   {
+    "id": "back",
+    "text": "把钥匙还了，明天来",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.2,
+      "mood": 1
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "管理员在那一页夹了张纸条，写着你的名字。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "catches": []
+ },
+ {
+  "id": "rb_slip",
+  "kind": "solo",
+  "stage": "young",
+  "seasons": [],
+  "weight": 16,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 18,
+   "maxAge": 29,
+   "flags": [
+    "pm_read_stairs"
+   ],
+   "alone": false
+  },
+  "title": "多了一行",
+  "text": "让人借走的那本书还回来了。诗还夹在里头，底下多了一行，笔迹你认得。",
+  "options": [
+   {
+    "id": "reply",
+    "text": "再接一行，借回去",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.2,
+      "mood": 6
+     },
+     "other": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 4,
+      "sync": 2
+     },
+     "flags": []
+    },
+    "after": "那本书来回借了一个冬天。诗写到了第二页背面。"
+   },
+   {
+    "id": "knock",
+    "text": "拿着去找 TA",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.2,
+      "mood": 6
+     },
+     "other": {
+      "mood": 4
+     },
+     "bond": {
+      "close": 4
+     },
+     "flags": []
+    },
+    "after": "TA 开门看见那张纸，说，字写得不好，没忍住。"
+   },
+   {
+    "id": "drawer",
+    "text": "收进抽屉，没提",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "那行字写的是：第七级，我踩过。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "catches": []
+ },
+ {
+  "id": "rb_glass",
+  "kind": "solo",
+  "stage": "young",
+  "seasons": [],
+  "weight": 14,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 18,
+   "maxAge": 29,
+   "flags": [
+    "pm_read_print"
+   ]
+  },
+  "title": "玻璃板底下",
+  "text": "回家吃饭，看见饭桌玻璃板底下压着你那块豆腐块，剪得四四方方，边上还有半条卖冰箱的广告。",
+  "options": [
+   {
+    "id": "nothing",
+    "text": "没吭声，多吃了一碗",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5,
+      "hunger": 10
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "汤碗搁在那块上头，挪开，字上一个圆圈。"
+   },
+   {
+    "id": "another",
+    "text": "说下回写咱家",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.2,
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "家里人说，写什么都行，别写那年漏雨。"
+   },
+   {
+    "id": "typo",
+    "text": "指给家里人看错字",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4,
+      "charm": 0.1
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "家里人戴上眼镜找了半天，说，哪儿错了，挺好。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "catches": []
+ },
+ {
+  "id": "rb_same_page",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 14,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 30,
+   "maxAge": 59,
+   "flags": [
+    "pm_read_clock"
+   ],
+   "alone": false
+  },
+  "title": "同一页",
+  "text": "TA 的架上也有一本《三点十分》。你抽出来，折着角的，跟你那本是同一页。",
+  "options": [
+   {
+    "id": "back",
+    "text": "插回去，没说",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {
+      "sync": 2
+     },
+     "flags": []
+    },
+    "after": "回家你把自己那本翻开，看了看那个角。"
+   },
+   {
+    "id": "swap",
+    "text": "换成自己那本",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 2,
+      "sync": 2
+     },
+     "flags": []
+    },
+    "after": "过了一个月，TA 打来电话：你那本，怎么有茶渍。"
+   },
+   {
+    "id": "read",
+    "text": "把那句念出声",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 3
+     },
+     "flags": []
+    },
+    "after": "屋里那只钟，正好走到整点。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "catches": []
+ },
+ {
+  "id": "rb_who_marked",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 16,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 30,
+   "maxAge": 59,
+   "flags": [
+    "pu_read_5",
+    "has_kid"
+   ]
+  },
+  "title": "谁划的",
+  "text": "孩子举着你一本旧书过来，指着页边：这句谁划的？说的什么？",
+  "options": [
+   {
+    "id": "guess",
+    "text": "让孩子先猜",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "孩子说，是说别着急吧。你没说对，也没说不对。"
+   },
+   {
+    "id": "story",
+    "text": "讲划它的那天",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5,
+      "charm": 0.1
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "讲到一半，孩子问，那会儿你几岁。你说，跟你一般大。"
+   },
+   {
+    "id": "pencil",
+    "text": "递支铅笔：你也划",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "孩子划了另外一句。那句你从来没留意过。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "catches": []
+ },
+ {
+  "id": "rb_its_me",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 16,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 30,
+   "maxAge": 59,
+   "flags": [
+    "pm_read_floors"
+   ]
+  },
+  "title": "书里那个人",
+  "text": "有街坊夹着你那本书来敲门，翻到折角那页：这个爱占便宜的，写的是我吧？",
+  "options": [
+   {
+    "id": "deny",
+    "text": "说哪能，写我自己",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.2,
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "人家半信半疑走了。第二天给你端来一碗饺子。"
+   },
+   {
+    "id": "admit",
+    "text": "说是，后头还有好话",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "人家就在门口往下翻，翻到了，咳嗽一声，走了。"
+   },
+   {
+    "id": "sign",
+    "text": "掏笔，给签个名",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.1,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "人家看着签名说，写我，还得我掏钱买。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "catches": []
+ },
+ {
+  "id": "rb_tiger",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 16,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 30,
+   "maxAge": 59,
+   "flags": [
+    "pm_read_tiger"
+   ]
+  },
+  "title": "一双拖鞋",
+  "text": "楼梯拐弯的台阶上，不知谁家孩子端端正正搁了双小拖鞋。边上有块饼干。",
+  "options": [
+   {
+    "id": "add",
+    "text": "往边上再搁一双",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 7
+     },
+     "other": {},
+     "bond": {
+      "close": 1
+     },
+     "flags": []
+    },
+    "after": "第二天，四只拖鞋里都多了一颗糖。"
+   },
+   {
+    "id": "call",
+    "text": "叫 TA 来看",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {
+      "mood": 7
+     },
+     "bond": {
+      "close": 3
+     },
+     "flags": []
+    },
+    "after": "两个人蹲在那儿看了半天，谁也没舍得碰。"
+   },
+   {
+    "id": "eat",
+    "text": "把饼干咬掉一口",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6,
+      "hunger": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "楼上门缝里有人小声说：来过了，来过了！"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "catches": []
+ },
+ {
+  "id": "rb_bookbox",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 16,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 60,
+   "flags": [
+    "pm_read_corner"
+   ]
+  },
+  "title": "还书",
+  "text": "有人搬来一箱新书，说小时候在这儿坐过书。",
+  "options": [
+   {
+    "id": "shelf",
+    "text": "一本一本码上架",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "码到最底下一层，人家蹲下说，我就坐这儿。"
+   },
+   {
+    "id": "old",
+    "text": "找出那本坐塌的",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "书脊还歪着。人家接过去，坐在上头，又站起来了。"
+   },
+   {
+    "id": "read",
+    "text": "说来都来了，念一段",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "念的还是灯塔那只猫。末一句，是一屋子人一块儿念的。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "catches": []
+ },
+ {
+  "id": "rb_pencil_note",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 16,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 60,
+   "flags": [
+    "pm_read_tongsui"
+   ],
+   "alone": false
+  },
+  "title": "铅笔字",
+  "text": "TA 在你稿子末页写了三个字：没完呢。",
+  "options": [
+   {
+    "id": "go",
+    "text": "翻过去，接着写",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 7
+     },
+     "other": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 3
+     },
+     "flags": []
+    },
+    "after": "翻过去写了一行：今天吃的面。"
+   },
+   {
+    "id": "keep",
+    "text": "照原样印上去",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 3
+     },
+     "flags": []
+    },
+    "after": "印出来，那三个字印得比正文黑。"
+   },
+   {
+    "id": "ask",
+    "text": "问，后头写什么",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 2,
+      "sync": 1
+     },
+     "flags": []
+    },
+    "after": "TA 说，写今天。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "catches": []
+ }
+];
+var CONTENT_EVENTS_4: Content["events"] = [
+ {
+  "id": "rb_one_book",
+  "kind": "mirror",
+  "stage": "teen",
+  "seasons": [],
+  "weight": 6,
+  "where": "hallway",
+  "when": [
+   1020,
+   1260
+  ],
+  "hint": "台阶上摊着一本书。",
+  "requires": {
+   "minAge": 12,
+   "either": {
+    "flags": [
+     "pu_read_3"
+    ]
+   }
+  },
+  "title": "一本书两个人",
+  "text": "就借着一本，明天得还。两个人挤在台阶上看，一个看得快，一个看得慢。右边那页看完了。",
+  "options": [
+   {
+    "id": "turn",
+    "text": "看完就翻",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.3,
+      "mood": 2
+     },
+     "other": {},
+     "bond": {
+      "close": -1
+     },
+     "flags": []
+    }
+   },
+   {
+    "id": "wait",
+    "text": "按着页角，等着",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.2,
+      "mood": 3
+     },
+     "other": {},
+     "bond": {
+      "close": 2
+     },
+     "flags": []
+    }
+   },
+   {
+    "id": "aloud",
+    "text": "说，你念，我听",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.2,
+      "charm": 0.1,
+      "mood": 4
+     },
+     "other": {},
+     "bond": {
+      "close": 1
+     },
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "turn": {
+    "text": "两只手一块儿伸过去，撕了个小口子。拿米饭粘上的，还书的时候谁也没吭声。",
+    "memory": "米粒粘的页",
+    "bond": {
+     "sync": 2,
+     "close": 2
+    },
+    "flags": []
+   },
+   "wait": {
+    "text": "两只手都按着那个角，等了半天。原来两个人都看完了。",
+    "memory": "都看完了",
+    "bond": {
+     "sync": 3,
+     "close": 2
+    },
+    "flags": []
+   },
+   "aloud": {
+    "text": "都说你念。推了半天，一人念一页，楼道灯灭了就跺一脚。",
+    "memory": "一人念一页",
+    "bond": {
+     "sync": 2,
+     "close": 3
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "翻过去，又翻回来。天黑了，剩下的二十来页，是一个讲给另一个听的。",
+   "bond": {
+    "close": 1
+   },
+   "flags": []
+  },
+  "catches": []
+ },
+ {
+  "id": "rb_last_book",
+  "kind": "mirror",
+  "stage": "old",
+  "seasons": [],
+  "weight": 6,
+  "where": "hallway",
+  "when": [
+   540,
+   1140
+  ],
+  "hint": "门口搁着两摞捆好的书。",
+  "requires": {
+   "minAge": 60,
+   "either": {
+    "flags": [
+     "pu_read_5"
+    ]
+   }
+  },
+  "title": "留哪本",
+  "text": "书太多了，要送走一半。最后剩一本，两边都没舍得放。",
+  "options": [
+   {
+    "id": "keep",
+    "text": "留下",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "give",
+    "text": "送走，给爱看的",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    }
+   },
+   {
+    "id": "read",
+    "text": "先念完再说",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {
+      "close": 1
+     },
+     "flags": []
+    }
+   }
+  ],
+  "resonance": {
+   "keep": {
+    "text": "两只手一块儿按在书皮上。那就留。",
+    "memory": "留下的那本",
+    "bond": {
+     "sync": 2,
+     "close": 2
+    },
+    "flags": []
+   },
+   "give": {
+    "text": "写了两个人的名字，夹在里头送走了。",
+    "memory": "夹着的名字",
+    "bond": {
+     "sync": 2,
+     "close": 2
+    },
+    "flags": []
+   },
+   "read": {
+    "text": "一天念两页，念了一个冬天。",
+    "memory": "一天念两页",
+    "bond": {
+     "sync": 2,
+     "close": 4
+    },
+    "flags": []
+   }
+  },
+  "dissonance": {
+   "text": "那本书在门口搁了三天，又回到架上了。",
+   "bond": {
+    "close": 1
+   },
+   "flags": []
+  },
+  "catches": []
+ },
+ {
   "id": "rj_vl_zoo",
   "kind": "mirror",
   "stage": "childhood",
@@ -89170,9 +92255,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "resonance": null,
   "dissonance": null,
   "catches": []
- }
-];
-var CONTENT_EVENTS_4: Content["events"] = [
+ },
  {
   "id": "sv_map",
   "kind": "solo",
@@ -112112,7 +115195,9 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "resonance": null,
   "dissonance": null,
   "catches": []
- },
+ }
+];
+var CONTENT_EVENTS_5: Content["events"] = [
  {
   "id": "pl_aw_accent",
   "kind": "solo",
@@ -115658,9 +118743,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "resonance": null,
   "dissonance": null,
   "catches": []
- }
-];
-var CONTENT_EVENTS_5: Content["events"] = [
+ },
  {
   "id": "pl_hp_porter",
   "kind": "solo",
@@ -127734,7 +130817,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "8a5e03cb4e32",
+ "version": "b950589f2935",
  "drama": {
   "recall": {
    "letter": {
@@ -153731,6 +156814,21 @@ var CONTENT: Content = {
     }
    },
    {
+    "id": "e_two_names_book",
+    "title": "封皮上两个名字",
+    "text": "那本书薄薄的，三楼半住着一只老虎。封皮上并排两个名字，一个写的，一个画的。楼里的孩子上楼，到拐弯那儿都要轻一点。",
+    "requires": {
+     "flags": [
+      "pm_read_tiger",
+      "pm_paint_tigers"
+     ],
+     "minClose": 40
+    },
+    "apart": {
+     "text": "那本书薄薄的，三楼半住着一只老虎。封皮上并排两个名字，一个写的，一个画的。两家的书架上各有一本，都翻得起了毛。"
+    }
+   },
+   {
     "id": "e_puppet",
     "title": "往后走半步",
     "text": "每逢开场，鼓槌还没落，小毛驴就往后退半步。台下的孩子等的就是这半步。哪回走对了，底下倒不乐意了。",
@@ -154421,6 +157519,57 @@ var CONTENT: Content = {
      "flags": [
       "heir_noted",
       "has_kid"
+     ]
+    }
+   },
+   {
+    "id": "l_rp_both",
+    "title": "又写又画",
+    "text": "{name} 写的书，插图是自己画的；画的画，背面总有一行字。有人问到底算干什么的，{name} 想了想，说，算住三楼的。",
+    "requires": {
+     "flags": [
+      "pm_read_floors",
+      "pm_paint_show"
+     ]
+    }
+   },
+   {
+    "id": "l_rp_corner",
+    "title": "楼里的读书角",
+    "text": "{name} 在楼门口摆了一架书，谁都能拿，不记账。丢过一些，后来架上反倒多出来好些 {name} 没买过的。",
+    "requires": {
+     "flags": [
+      "pm_read_corner"
+     ]
+    }
+   },
+   {
+    "id": "l_rp_author",
+    "title": "三楼到四楼",
+    "text": "{name} 写了半辈子书，写来写去没出过这栋楼。楼里人都说写的是自己，也都说，只有一处写错了。",
+    "requires": {
+     "flags": [
+      "pm_read_floors"
+     ]
+    }
+   },
+   {
+    "id": "l_rp_pupil",
+    "title": "鼻子画大了",
+    "text": "{name} 教人画画，头一课是让学生画老师。攒了一柜子的 {name}，没有两张一样的，鼻子都大。",
+    "requires": {
+     "flags": [
+      "pm_paint_pupil"
+     ]
+    }
+   },
+   {
+    "id": "l_rp_show",
+    "title": "桥没这么歪",
+    "text": "{name} 画了一辈子画，借屋子挂过一回。留言本上有人写，桥没这么歪。{name} 后来画桥，还是那么歪。",
+    "requires": {
+     "flags": [
+      "pm_paint_show"
      ]
     }
    },
@@ -158913,6 +162062,7 @@ var CONTENT: Content = {
   "riddles": {
    "e_same_year": "拉过的钩，到老也没松开。",
    "e_puppet": "少时开过锣，白头又同台。",
+   "e_two_names_book": "一个写，一个画，做成一本。",
    "e_white_hair": "成了一家，到老还亲。",
    "e_garlic": "门第不一样，成了一家。",
    "e_dinner_table": "成了一家，吵也吵不散。",
@@ -158955,6 +162105,11 @@ var CONTENT: Content = {
    "e_knock_far": "生分了，那三下还记得。",
    "e_nod": "慢慢地，就生分了。",
    "e_doors": "住得近，走得不近。",
+   "l_rp_both": "书是自己写的，图也是自己画的。",
+   "l_rp_corner": "摆了一架书，谁都能拿。",
+   "l_rp_author": "看了一辈子书，后来自己写。",
+   "l_rp_pupil": "画到后来，有人跟着学。",
+   "l_rp_show": "画了一辈子，挂出来一回。",
    "l_puppet_paid": "跑过堂会，老了回楼顶。",
    "l_puppet_teacher": "教过徒弟，老了回楼顶。",
    "l_puppet_late": "小时候戏没演成，老了补上。",
@@ -159060,6 +162215,12 @@ var CONTENT: Content = {
    "l_heir_kite": "生在傅家，接下了家里的营生。"
   },
   "says": {
+   "pm_read_tiger": "写出那只老虎",
+   "pm_paint_tigers": "给老虎配上十二张画",
+   "pm_read_floors": "写完一整本书",
+   "pm_read_corner": "在楼里摆一架书",
+   "pm_paint_show": "把画挂出来一回",
+   "pm_paint_pupil": "收一个学画的徒弟",
    "puppet_return": "六十岁再唱一回楼顶那出戏",
    "sk_many": "学到手六样本事",
    "sk_license": "考下一本驾照",
@@ -181120,5 +184281,3835 @@ var CONTENT: Content = {
    ],
    "line": "{ta}的爱人来打听过{ta}爱吃什么。{name}说不挑，说完又追下楼去。"
   }
- ]
+ ],
+ "pursuits": {
+  "xp": [
+   30,
+   90,
+   180,
+   310,
+   480,
+   710,
+   1010,
+   1410,
+   1940,
+   2640
+  ],
+  "round": 10,
+  "caps": [
+   [
+    12,
+    5
+   ],
+   [
+    18,
+    8
+   ]
+  ],
+  "auto": 20,
+  "autoTop": 6,
+  "grow": 0.6,
+  "growLv": 0.15,
+  "close": 4,
+  "levelStat": 0.08,
+  "duo": 1.25,
+  "spark": {
+   "chance": 0.12,
+   "rounds": 4,
+   "x": 1.4
+  },
+  "pay": [
+   0,
+   0,
+   0,
+   2,
+   4,
+   6,
+   10,
+   16,
+   24,
+   36,
+   50
+  ],
+  "works": 160,
+  "visits": [
+   {
+    "text": "窗外下起雨来，屋里更静了",
+    "mood": 4
+   },
+   {
+    "text": "楼下有人喊吃饭，喊的不是你",
+    "mood": 3
+   },
+   {
+    "text": "邻居端来一碗绿豆汤",
+    "mood": 6
+   },
+   {
+    "text": "停电了，点了根蜡烛接着来",
+    "spark": true
+   },
+   {
+    "text": "一只猫蹲在旁边看了半天",
+    "mood": 6
+   },
+   {
+    "text": "收音机里放了首老歌",
+    "mood": 4
+   },
+   {
+    "ages": [
+     3,
+     17
+    ],
+    "text": "妈妈推开门看了一眼，又带上了",
+    "mood": 3
+   },
+   {
+    "ages": [
+     22,
+     60
+    ],
+    "text": "手机响了两声，没去管它",
+    "mood": 3
+   },
+   {
+    "line": "music",
+    "text": "楼上有人跟着哼了两句",
+    "spark": true
+   },
+   {
+    "line": "music",
+    "text": "路过的小孩站住不走了",
+    "mood": 6
+   },
+   {
+    "line": "study",
+    "text": "这道题忽然想通了",
+    "spark": true
+   },
+   {
+    "line": "study",
+    "text": "桌角多了一杯热牛奶",
+    "mood": 5
+   },
+   {
+    "line": "read",
+    "text": "书里掉出一张旧车票",
+    "spark": true
+   },
+   {
+    "line": "read",
+    "text": "看到一句话，抬头想了半天",
+    "spark": true
+   },
+   {
+    "line": "paint",
+    "text": "光从窗户斜着进来，正好",
+    "spark": true
+   },
+   {
+    "line": "paint",
+    "text": "颜料蹭到了鼻子上",
+    "mood": 5
+   },
+   {
+    "line": "sport",
+    "text": "起风了，凉快",
+    "mood": 5
+   },
+   {
+    "line": "sport",
+    "text": "场边有人叫了声好",
+    "spark": true
+   }
+  ],
+  "list": [
+   {
+    "id": "study",
+    "line": "study",
+    "name": "学习",
+    "ages": [
+     6,
+     120
+    ],
+    "requires": {},
+    "counts": [
+     "study",
+     "club_math",
+     "tutor"
+    ],
+    "ranks": [
+     "坐得住了",
+     "作业写得完",
+     "错题会改了",
+     "上课听得懂",
+     "老师记住你了",
+     "能给人讲题",
+     "年级里有名",
+     "啃得动难题",
+     "自己找题做",
+     "一门学问在身"
+    ],
+    "ways": [
+     {
+      "id": "st_home",
+      "name": "写作业",
+      "lv": 0,
+      "spots": [
+       "office_desk",
+       "away_desk",
+       "desk_qing",
+       "kid_desk_qing",
+       "desk_mei",
+       "kid_desk_mei",
+       "compound_desk_qing",
+       "compound_kid_desk_qing",
+       "compound_desk_mei",
+       "compound_kid_desk_mei",
+       "middle_desk",
+       "new_desk",
+       "kid_new_desk",
+       "nook_desk_qing",
+       "nook_desk_mei",
+       "class_desk",
+       "rent_desk",
+       "tongzi_desk_qing",
+       "tongzi_kid_desk_qing",
+       "tongzi_desk_mei",
+       "tongzi_kid_desk_mei",
+       "villa_desk_qing",
+       "villa_kid_desk_qing",
+       "villa_desk_mei",
+       "villa_kid_desk_mei",
+       "yard_desk_qing",
+       "yard_kid_desk_qing",
+       "yard_desk_mei",
+       "yard_kid_desk_mei",
+       "lib_seat"
+      ],
+      "anywhere": true,
+      "like": "study",
+      "requires": {},
+      "stats": {
+       "mind": 0.34
+      },
+      "needs": {
+       "energy": -5,
+       "mood": -1
+      },
+      "money": 0,
+      "xp": 1,
+      "says": {
+       "raw": [
+        "这题怎么又错了",
+        "橡皮都擦黑了",
+        "还有三道"
+       ],
+       "good": [
+        "这道换个法子更快",
+        "做完这页就歇",
+        "原来考的是这个"
+       ],
+       "mate": [
+        "你第三题得多少",
+        "别抄，自己想想"
+       ]
+      },
+      "makes": [
+       {
+        "id": "page",
+        "title": "写完的一本作业",
+        "text": "最后一页写完，合上，压在铅笔盒底下。",
+        "rounds": 4,
+        "lv": 0,
+        "requires": {}
+       },
+       {
+        "id": "wrong",
+        "title": "一本错题本",
+        "text": "错过的题抄了一整本，再看都会了。",
+        "rounds": 8,
+        "lv": 3,
+        "requires": {}
+       },
+       {
+        "id": "more",
+        "title": "又一套题",
+        "text": "又做完一套，对了答案，红笔没用上几回。",
+        "rounds": 6,
+        "lv": 1,
+        "requires": {},
+        "again": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "read",
+    "line": "read",
+    "name": "读书",
+    "ages": [
+     5,
+     120
+    ],
+    "requires": {},
+    "counts": [
+     "read",
+     "lib_read",
+     "paper_read",
+     "borrow_book"
+    ],
+    "ranks": [
+     "认得几个字",
+     "看图也看字",
+     "坐得住了",
+     "借书证换了新的",
+     "页边上有字",
+     "讲得给人听",
+     "写的有人看",
+     "架上有自己的",
+     "楼里都来借",
+     "一屋子书的人"
+    ],
+    "ways": [
+     {
+      "id": "rd_flip",
+      "name": "翻小人书",
+      "lv": 0,
+      "spots": [
+       "office_desk",
+       "away_desk",
+       "desk_qing",
+       "kid_desk_qing",
+       "desk_mei",
+       "kid_desk_mei",
+       "compound_desk_qing",
+       "compound_kid_desk_qing",
+       "compound_desk_mei",
+       "compound_kid_desk_mei",
+       "middle_desk",
+       "new_desk",
+       "kid_new_desk",
+       "nook_desk_qing",
+       "nook_desk_mei",
+       "class_desk",
+       "rent_desk",
+       "tongzi_desk_qing",
+       "tongzi_kid_desk_qing",
+       "tongzi_desk_mei",
+       "tongzi_kid_desk_mei",
+       "villa_desk_qing",
+       "villa_kid_desk_qing",
+       "villa_desk_mei",
+       "villa_kid_desk_mei",
+       "yard_desk_qing",
+       "yard_kid_desk_qing",
+       "yard_desk_mei",
+       "yard_kid_desk_mei",
+       "lib_seat",
+       "lib_seat_b",
+       "bike_bench"
+      ],
+      "anywhere": true,
+      "like": "read",
+      "requires": {},
+      "stats": {
+       "mind": 0.16
+      },
+      "needs": {
+       "mood": 6,
+       "energy": -3
+      },
+      "money": 0,
+      "xp": 1,
+      "says": {
+       "raw": [
+        "这个字念什么来着",
+        "先看画",
+        "又看串行了",
+        "谁把这页撕了",
+        "手指头指着念",
+        "怎么又打起来了",
+        "这匹马画了五条腿",
+        "还有几页啊",
+        "坏人眉毛是竖着的"
+       ],
+       "good": [
+        "等会儿，就两页",
+        "这个人我见过",
+        "往回翻一页",
+        "看完再吃",
+        "我知道后头要干嘛",
+        "这儿画错了，左手",
+        "我来给它编个完",
+        "边角又卷了"
+       ],
+       "mate": [
+        "你翻慢点",
+        "别挡着",
+        "我还没看完这页",
+        "你当大将军，我当马"
+       ]
+      },
+      "makes": [
+       {
+        "id": "lamp",
+        "title": "灯塔上的猫",
+        "text": "岛上一座灯塔，一个人，一只猫。最后一页你看了两遍。",
+        "rounds": 10,
+        "lv": 0,
+        "requires": {},
+        "steps": [
+         "灯塔不会走路，所以船才找得着它。",
+         "老人上楼，每到拐弯就停下来，说要看看海。",
+         "猫蹲在脚边等着。它知道，海没什么好看的。",
+         "连着九天没有船。猫问：今晚还点吗？",
+         "「没有船的晚上，灯也得亮。」",
+         "雾来了，灯照出去三步远，就没了。",
+         "老人摸出来一口钟。「看不见的时候，就让人听见。」",
+         "火柴剩最后一根。先把风挡住，再划。",
+         "后来老人上楼要歇三回。再后来，要歇七回。",
+         "船上看见灯又亮了。谁也不知道，那天上楼的只有猫。"
+        ],
+        "tag": "book"
+       },
+       {
+        "id": "sleuth",
+        "title": "小个子侦探",
+        "text": "院子里的案子，都归一个小个子管。末一个案子，没往外说。",
+        "rounds": 10,
+        "lv": 0,
+        "requires": {},
+        "steps": [
+         "桌上三块饼，中午剩了两块。",
+         "妹妹说：里头的糖那么烫，谁敢吃啊。",
+         "可没有人说过，里头是糖。",
+         "车丢了。二楼的说，狗叫了一夜。",
+         "那只狗，昨天就送到乡下去了。",
+         "雪地里一行脚印，只有去的，没有回来的。",
+         "后跟踩得浅。人是倒着走回来的。",
+         "奶奶教过我，说谎的人，不要紧的地方说得最细。",
+         "丢了的两毛钱自己回来了。哥哥的指头是黑的，煤蹭的。",
+         "我在本子上写：此案已破。又写了两个字：不说。"
+        ],
+        "tag": "book"
+       },
+       {
+        "id": "strip",
+        "title": "又一本小人书",
+        "text": "从头翻到尾，边角都卷了。换一本。",
+        "rounds": 5,
+        "lv": 0,
+        "requires": {},
+        "steps": [
+         "大将军骑着马，马比城门还高。",
+         "两个人打了三页，没分出输赢。",
+         "最后一页让人撕了。你自己给它编了一个完。"
+        ],
+        "again": true,
+        "tag": "strip"
+       }
+      ]
+     },
+     {
+      "id": "rd_know",
+      "name": "看过日子的书",
+      "lv": 1,
+      "spots": [
+       "office_desk",
+       "away_desk",
+       "desk_qing",
+       "kid_desk_qing",
+       "desk_mei",
+       "kid_desk_mei",
+       "compound_desk_qing",
+       "compound_kid_desk_qing",
+       "compound_desk_mei",
+       "compound_kid_desk_mei",
+       "middle_desk",
+       "new_desk",
+       "kid_new_desk",
+       "nook_desk_qing",
+       "nook_desk_mei",
+       "class_desk",
+       "rent_desk",
+       "tongzi_desk_qing",
+       "tongzi_kid_desk_qing",
+       "tongzi_desk_mei",
+       "tongzi_kid_desk_mei",
+       "villa_desk_qing",
+       "villa_kid_desk_qing",
+       "villa_desk_mei",
+       "villa_kid_desk_mei",
+       "yard_desk_qing",
+       "yard_kid_desk_qing",
+       "yard_desk_mei",
+       "yard_kid_desk_mei",
+       "lib_seat",
+       "lib_seat_b",
+       "compound_bench"
+      ],
+      "anywhere": true,
+      "like": "read",
+      "requires": {},
+      "stats": {
+       "mind": 0.28
+      },
+      "needs": {
+       "mood": 3,
+       "energy": -5
+      },
+      "money": 0,
+      "xp": 1,
+      "says": {
+       "raw": [
+        "记不住，抄手背上",
+        "真的假的",
+        "回家试试",
+        "又犯困了",
+        "这页有图，好懂",
+        "看完就忘，再看一遍",
+        "这个字比锅还难",
+        "折个角"
+       ],
+       "good": [
+        "这个我用过",
+        "怪不得那锅刮不动",
+        "又对上一条",
+        "这条书上写错了",
+        "得记给我妈看",
+        "今晚就试",
+        "原来是盖子的事",
+        "这一页让油洇了"
+       ],
+       "mate": [
+        "你试过这个没有",
+        "咱家那桌子就这样",
+        "念念，我听着"
+       ]
+      },
+      "makes": [
+       {
+        "id": "home",
+        "title": "家里的小事",
+        "text": "锅糊了怎么办，都在里头。书皮上有一块油印。",
+        "rounds": 8,
+        "lv": 1,
+        "requires": {},
+        "steps": [
+         "锅糊了别使劲刮。倒上水泡一夜，它自己就下来了。",
+         "盐先少放。淡了能添，咸了可拿不回来。",
+         "拉链涩了，拿铅笔在齿上来回划几下。",
+         "烫着了，马上拿凉水冲，冲够二十分钟。",
+         "流鼻血要低着头，捏住鼻子两边，别仰着。",
+         "土豆堆里搁一个苹果，芽就长得慢。",
+         "瓶盖拧不开，拿热水冲一冲盖子。",
+         "桌子晃，先别垫。原地转一转，多半能站稳。"
+        ],
+        "tag": "book"
+       },
+       {
+        "id": "sky",
+        "title": "看天",
+        "text": "抬一下头，就知道明天。合上书，你先去了趟窗户那儿。",
+        "rounds": 7,
+        "lv": 1,
+        "requires": {},
+        "steps": [
+         "早上东边红得厉害，出门带把伞。",
+         "月亮外头套了一个圈，后头跟着风，也跟着雨。",
+         "勺口两颗星连起来，往外走五倍远，就是北极星。",
+         "你看见的星星，是它很多年以前的样子。",
+         "看见闪就数数。数三下，雷离你一公里。",
+         "打雷别站大树底下，也别站空地当中。",
+         "小旗子飘起来了，是三级风，放风筝正好。"
+        ],
+        "tag": "book"
+       },
+       {
+        "id": "wood",
+        "title": "木匠的本子",
+        "text": "一个做了一辈子桌子的人记的。你把家里的椅子挨个晃了晃。",
+        "rounds": 8,
+        "lv": 1,
+        "requires": {
+         "minAge": 10
+        },
+        "steps": [
+         "量两回，锯一回。",
+         "锯短了的木头，接不回去。",
+         "木头有纹。顺着推是绸子，逆着推是刺。",
+         "推不动的时候别使劲，把木头掉个头。",
+         "节疤是树受过伤的地方，也是最硬的地方。",
+         "冬天做的桌面，夏天会长大一点，得给它留条缝。",
+         "我做的头一把椅子，四条腿，三条一样长。",
+         "师傅坐了一下午，说：头一把别卖，留着自己坐。"
+        ],
+        "tag": "book"
+       },
+       {
+        "id": "tree",
+        "title": "种树的人",
+        "text": "有的树，种的人吃不着果子。书里夹着一片叶子，不是你夹的。",
+        "rounds": 8,
+        "lv": 1,
+        "requires": {
+         "minAge": 12
+        },
+        "steps": [
+         "移树要带着土坨。根离不开原来的土。",
+         "栽下去头一件事，是把水浇透。",
+         "别天天拔起来，看根长了没有。",
+         "苦的根，甜的枝。切口对着切口，拿布条缠紧。",
+         "缠上以后，就别老动它。",
+         "单着的树长得矮，挨着长的才直。",
+         "我爷爷种的核桃，到我这辈才吃上。",
+         "我种的这棵，是给没见过面的人。"
+        ],
+        "tag": "book"
+       },
+       {
+        "id": "tide",
+        "title": "潮水表",
+        "text": "老船长记了四十年的本子。你没出过海，也看完了。",
+        "rounds": 8,
+        "lv": 1,
+        "requires": {
+         "minAge": 16
+        },
+        "steps": [
+         "潮水一天来两回，一天比一天晚五十分钟。",
+         "退下去的时候，才看得见哪儿有礁石。",
+         "水一回头，人就得回头。",
+         "天边起了黑线，先别收鱼，把舱口关严。",
+         "锚靠的不是抓得紧，是链子放得长。",
+         "每座灯塔闪得都不一样，隔几下，那是它的名字。",
+         "有一座我认识了四十年，没上去过。",
+         "上岸头一夜睡不着。老伴在床腿底下塞了块木片。"
+        ],
+        "tag": "book"
+       },
+       {
+        "id": "manual",
+        "title": "一本旧册子",
+        "text": "讲怎么修东西的。缺了封面，里头一页不少。",
+        "rounds": 5,
+        "lv": 1,
+        "requires": {},
+        "steps": [
+         "先断电，再动手。这句印了三遍。",
+         "拆下来的螺丝，按次序摆成一排。",
+         "装回去多出来一颗，就是装错了。"
+        ],
+        "again": true,
+        "tag": "manual"
+       }
+      ]
+     },
+     {
+      "id": "rd_novel",
+      "name": "看小说",
+      "lv": 2,
+      "spots": [
+       "office_desk",
+       "away_desk",
+       "desk_qing",
+       "kid_desk_qing",
+       "desk_mei",
+       "kid_desk_mei",
+       "compound_desk_qing",
+       "compound_kid_desk_qing",
+       "compound_desk_mei",
+       "compound_kid_desk_mei",
+       "middle_desk",
+       "new_desk",
+       "kid_new_desk",
+       "nook_desk_qing",
+       "nook_desk_mei",
+       "class_desk",
+       "rent_desk",
+       "tongzi_desk_qing",
+       "tongzi_kid_desk_qing",
+       "tongzi_desk_mei",
+       "tongzi_kid_desk_mei",
+       "villa_desk_qing",
+       "villa_kid_desk_qing",
+       "villa_desk_mei",
+       "villa_kid_desk_mei",
+       "yard_desk_qing",
+       "yard_kid_desk_qing",
+       "yard_desk_mei",
+       "yard_kid_desk_mei",
+       "corner_qing",
+       "corner_mei",
+       "compound_corner_qing",
+       "compound_corner_mei",
+       "hotel_corner",
+       "tongzi_corner_qing",
+       "tongzi_corner_mei",
+       "villa_corner_qing",
+       "villa_corner_mei",
+       "yard_corner_qing",
+       "yard_corner_mei",
+       "lib_seat",
+       "lib_seat_b",
+       "villa_bench",
+       "compound_bench"
+      ],
+      "anywhere": true,
+      "like": "read",
+      "requires": {},
+      "stats": {
+       "mind": 0.24,
+       "charm": 0.06
+      },
+      "needs": {
+       "mood": 8,
+       "energy": -5
+      },
+      "money": 0,
+      "xp": 1,
+      "says": {
+       "raw": [
+        "谁是谁来着",
+        "翻回去看看",
+        "先偷看末一页",
+        "怎么就死了",
+        "就看到这一章",
+        "这段跳过去",
+        "这俩人认识吗",
+        "书拿倒了"
+       ],
+       "good": [
+        "再看一章就睡",
+        "舍不得看完",
+        "别跟我说结局",
+        "天怎么亮了",
+        "我就知道是这个人",
+        "作者准熬夜了",
+        "这句写得真损",
+        "水开了，等会儿",
+        "只剩十来页了"
+       ],
+       "mate": [
+        "你看到哪儿了",
+        "不许说",
+        "我比你快两章",
+        "后来回来没有"
+       ]
+      },
+      "makes": [
+       {
+        "id": "car",
+        "title": "八号车厢",
+        "text": "夜里十点十分，车厢里四个人，丢了一只箱子。",
+        "rounds": 10,
+        "lv": 2,
+        "requires": {},
+        "steps": [
+         "戴手套的把窗户提了半寸，再往下一压，关严了。",
+         "那扇窗户的毛病，得坐过才知道。",
+         "过隧道，灯灭了一分钟。架子上少了一只箱子。",
+         "卖药的还在打呼噜，手里的茶一滴没洒。",
+         "那天小雨，冬瓜汤，碗上是兰花。几点上的车？忘了。",
+         "戴手套的摘下一只，放在旁边的空座上。",
+         "天快亮，箱子自己回来了。锁是撬过的。",
+         "里头一沓车票，一年一张，每张都是两个座。",
+         "卖药的靠着门抽烟，说：里头又没少东西。",
+         "末了追下车，把一包治咳嗽的药塞进那人兜里，扭头就走。"
+        ],
+        "tag": "book"
+       },
+       {
+        "id": "sand",
+        "title": "沙地来信",
+        "text": "有人去种树，隔些日子写一封，一共十九封。",
+        "rounds": 10,
+        "lv": 2,
+        "requires": {},
+        "steps": [
+         "你塞在我包里的那把院里的土，我栽了棵葱。它活了。",
+         "信走了二十天。你看见的，是我二十天以前的样子。",
+         "今天栽了四十棵。不看前头还有多少，只看下一棵。",
+         "一场风，四十棵剩了六棵。",
+         "死了的，还替后来的挡着风。",
+         "你织的手套收到了，两只都是左手的。",
+         "我没跟人说。右手反着戴，一样暖和。",
+         "这儿通了电话，反倒不知道说什么。",
+         "离得最远的那几年，咱俩话最多。",
+         "葱早就没了。那把土，我还留着。"
+        ],
+        "tag": "book"
+       },
+       {
+        "id": "paperback",
+        "title": "一本借来的小说",
+        "text": "书脊裂了，你拿胶条粘上，还回去。",
+        "rounds": 5,
+        "lv": 2,
+        "requires": {},
+        "steps": [
+         "头三十页全是名字，你在纸上画了一张谁是谁。",
+         "有个人出场就要走，你惦记了一百页。",
+         "吵架那一章，你是站着看完的。",
+         "只剩十来页了，你去倒了杯水，才接着看。"
+        ],
+        "again": true,
+        "tag": "novel"
+       }
+      ]
+     },
+     {
+      "id": "rd_thick",
+      "name": "啃大部头",
+      "lv": 3,
+      "spots": [
+       "office_desk",
+       "away_desk",
+       "desk_qing",
+       "kid_desk_qing",
+       "desk_mei",
+       "kid_desk_mei",
+       "compound_desk_qing",
+       "compound_kid_desk_qing",
+       "compound_desk_mei",
+       "compound_kid_desk_mei",
+       "middle_desk",
+       "new_desk",
+       "kid_new_desk",
+       "nook_desk_qing",
+       "nook_desk_mei",
+       "class_desk",
+       "rent_desk",
+       "tongzi_desk_qing",
+       "tongzi_kid_desk_qing",
+       "tongzi_desk_mei",
+       "tongzi_kid_desk_mei",
+       "villa_desk_qing",
+       "villa_kid_desk_qing",
+       "villa_desk_mei",
+       "villa_kid_desk_mei",
+       "yard_desk_qing",
+       "yard_kid_desk_qing",
+       "yard_desk_mei",
+       "yard_kid_desk_mei",
+       "lib_seat",
+       "lib_seat_b"
+      ],
+      "anywhere": true,
+      "like": "read",
+      "requires": {},
+      "stats": {
+       "mind": 0.36
+      },
+      "needs": {
+       "mood": 2,
+       "energy": -8
+      },
+      "money": 0,
+      "xp": 1.1,
+      "says": {
+       "raw": [
+        "看了三页，忘了两页",
+        "这么厚，垫过锅",
+        "这一句有半页长",
+        "脖子酸了",
+        "我在这页待了半天",
+        "每个字都认得",
+        "先看看还剩多少",
+        "又得从头捋一遍"
+       ],
+       "good": [
+        "原来前头埋着呢",
+        "慢点看，不赶",
+        "这一页值这本书",
+        "得拿笔来",
+        "跟那本吵起来了",
+        "灯绳又够不着了",
+        "一抬头，天黑了",
+        "再厚点也行"
+       ],
+       "mate": [
+        "给我留一半灯",
+        "你那本多厚",
+        "歇会儿，喝口水"
+       ]
+      },
+      "makes": [
+       {
+        "id": "night",
+        "title": "夜班",
+        "text": "五个晚上不睡觉的人。你也看到了后半夜。",
+        "rounds": 10,
+        "lv": 3,
+        "requires": {
+         "minAge": 14
+        },
+        "steps": [
+         "凌晨三点，街上亮着的只有这一间。",
+         "头一炉总是烤不好，那是给炉子热身的。",
+         "一下子来了七个，六个在喊疼。",
+         "先看那个不出声的。",
+         "听不清不要紧。是您儿子，就敲一下。那头响了一下。",
+         "七床八十六了，后半夜说天黑了，妈该着急了。",
+         "我说，外头下雨呢，咱们等雨停了再走。",
+         "那一夜没有人来。门厅的灯，我也没关。",
+         "下过雪，我先扫出来一条，够一个人走。",
+         "那孩子换了好几个书包，后来是一只箱子。"
+        ],
+        "tag": "book"
+       },
+       {
+        "id": "clock",
+        "title": "三点十分",
+        "text": "钟表铺里，一个修，一个等。看完，你把家里的钟对了对。",
+        "rounds": 10,
+        "lv": 3,
+        "requires": {
+         "minAge": 16
+        },
+        "steps": [
+         "有人拿来一块停了的表，说别修好，擦干净就行。",
+         "来取的时候，店里四十个钟一块儿响了。",
+         "拧不动的螺丝，点一滴油，隔一夜再来。",
+         "那人问，隔一夜还拧不动呢。我说，那就再隔一夜。",
+         "我说完自己难堪的那件，那人才说了三点十分的事。",
+         "上弦谁都会。难的是让它一点一点地松。",
+         "还没开口，我就知道了。那天的脚步，慢了半拍。",
+         "要走两年。我给了一块表：一天慢半分钟，得打电话跟我对。",
+         "其实我修得好。",
+         "如今一个晚上说不了几句话，谁也没觉得冷清。"
+        ],
+        "tag": "book"
+       },
+       {
+        "id": "slow",
+        "title": "慢慢走",
+        "text": "两个人走了四十年路，记下来的。",
+        "rounds": 10,
+        "lv": 3,
+        "requires": {
+         "minAge": 26
+        },
+        "steps": [
+         "两个人走路，快的那个要学会系鞋带。",
+         "走一段就蹲下。鞋带其实没开。",
+         "走不动的时候别看山顶，走到下一根电线杆。",
+         "老伴走前头，脚印小，我得踩两回。",
+         "上山靠使劲，下山靠收着劲。",
+         "顶着风走不动，就拐进旁边那条胡同。",
+         "楼道里不用看。听脚步，就知道是谁回来了。",
+         "这两年，那脚步里多了一下，是拐棍。",
+         "前些天我蹲下去，听见后头说：开了吗，我看看。"
+        ],
+        "tag": "book"
+       },
+       {
+        "id": "brick",
+        "title": "砖头厚的一本",
+        "text": "啃完了。你把它立在桌上，它自己站得住。",
+        "rounds": 8,
+        "lv": 3,
+        "requires": {},
+        "steps": [
+         "头一章讲的全是地名，你找了张地图摊在旁边。",
+         "有一句看了四遍。第五遍，看过去了。",
+         "注解比正文长，你连注解一块儿看了。",
+         "末一页后头还有后记。后记写得最好。"
+        ],
+        "again": true,
+        "tag": "thick"
+       }
+      ]
+     },
+     {
+      "id": "rd_copy",
+      "name": "抄句子",
+      "lv": 4,
+      "spots": [
+       "office_desk",
+       "away_desk",
+       "desk_qing",
+       "kid_desk_qing",
+       "desk_mei",
+       "kid_desk_mei",
+       "compound_desk_qing",
+       "compound_kid_desk_qing",
+       "compound_desk_mei",
+       "compound_kid_desk_mei",
+       "middle_desk",
+       "new_desk",
+       "kid_new_desk",
+       "nook_desk_qing",
+       "nook_desk_mei",
+       "class_desk",
+       "rent_desk",
+       "tongzi_desk_qing",
+       "tongzi_kid_desk_qing",
+       "tongzi_desk_mei",
+       "tongzi_kid_desk_mei",
+       "villa_desk_qing",
+       "villa_kid_desk_qing",
+       "villa_desk_mei",
+       "villa_kid_desk_mei",
+       "yard_desk_qing",
+       "yard_kid_desk_qing",
+       "yard_desk_mei",
+       "yard_kid_desk_mei",
+       "lib_seat",
+       "lib_seat_b"
+      ],
+      "anywhere": true,
+      "like": "letter",
+      "requires": {
+       "minAge": 8
+      },
+      "stats": {
+       "mind": 0.3,
+       "charm": 0.06
+      },
+      "needs": {
+       "mood": 4,
+       "energy": -5
+      },
+      "money": 0,
+      "xp": 1.1,
+      "says": {
+       "raw": [
+        "抄错一个字，重来",
+        "手酸了",
+        "这个字笔画真多",
+        "墨水又洇了",
+        "越写越往上翘",
+        "漏了一行",
+        "笔尖劈了",
+        "这页比上页丑"
+       ],
+       "good": [
+        "这两句说的一回事",
+        "留三行，回头写",
+        "字比去年好看了",
+        "这句得单占一页",
+        "抄着抄着就懂了",
+        "出处记在边上",
+        "又想起另一句",
+        "本子快满了"
+       ],
+       "mate": [
+        "这句给你抄一份",
+        "你的字怎么那样",
+        "咱俩抄的是同一句"
+       ]
+      },
+      "makes": [
+       {
+        "id": "copy_blue",
+        "title": "抄书本，蓝皮的",
+        "text": "两本书里挑出来的话挨着抄，像在说同一件事。",
+        "rounds": 9,
+        "lv": 4,
+        "requires": {},
+        "steps": [
+         "你抄下一句：没有船的晚上，灯也得亮。",
+         "底下挨着抄：没有人来，门厅的灯我也没关。",
+         "又一句：别天天拔起来，看根长了没有。",
+         "底下是：拧不动的，隔一夜再来。",
+         "又一句：推不动，把木头掉个头。",
+         "底下是：顶着风走不动，就拐进旁边那条胡同。",
+         "末一页空着。你写了自己的一句，又划掉了。"
+        ],
+        "tag": "copybook"
+       },
+       {
+        "id": "copy_black",
+        "title": "抄书本，黑皮的",
+        "text": "有一半记不清是书上的，还是自己的了。",
+        "rounds": 9,
+        "lv": 4,
+        "requires": {},
+        "steps": [
+         "你抄下一句：移树要带着土坨。",
+         "底下是：你塞在我包里的那把院里的土。",
+         "又一句：锚靠的是链子放得长。",
+         "底下是：难的是让它一点一点地松。",
+         "又一句：只看下一棵。",
+         "底下是：走到下一根电线杆。",
+         "末一句没写出处。是你自己的。"
+        ],
+        "tag": "copybook"
+       },
+       {
+        "id": "copy_more",
+        "title": "又抄满一本",
+        "text": "搁在前几本上头。那摞比去年高了一指。",
+        "rounds": 7,
+        "lv": 4,
+        "requires": {},
+        "steps": [
+         "今天这句短，七个字，抄了三遍。",
+         "有一句没看懂，在边上画了个圈。",
+         "翻到前头那个圈，这回懂了。"
+        ],
+        "again": true,
+        "tag": "copybook"
+       }
+      ]
+     },
+     {
+      "id": "rd_aloud",
+      "name": "念给 TA 听",
+      "lv": 5,
+      "spots": [
+       "corner_qing",
+       "corner_mei",
+       "compound_corner_qing",
+       "compound_corner_mei",
+       "hotel_corner",
+       "tongzi_corner_qing",
+       "tongzi_corner_mei",
+       "villa_corner_qing",
+       "villa_corner_mei",
+       "yard_corner_qing",
+       "yard_corner_mei",
+       "office_desk",
+       "away_desk",
+       "desk_qing",
+       "kid_desk_qing",
+       "desk_mei",
+       "kid_desk_mei",
+       "compound_desk_qing",
+       "compound_kid_desk_qing",
+       "compound_desk_mei",
+       "compound_kid_desk_mei",
+       "middle_desk",
+       "new_desk",
+       "kid_new_desk",
+       "nook_desk_qing",
+       "nook_desk_mei",
+       "class_desk",
+       "rent_desk",
+       "tongzi_desk_qing",
+       "tongzi_kid_desk_qing",
+       "tongzi_desk_mei",
+       "tongzi_kid_desk_mei",
+       "villa_desk_qing",
+       "villa_kid_desk_qing",
+       "villa_desk_mei",
+       "villa_kid_desk_mei",
+       "yard_desk_qing",
+       "yard_kid_desk_qing",
+       "yard_desk_mei",
+       "yard_kid_desk_mei",
+       "lib_seat",
+       "compound_bench",
+       "villa_bench"
+      ],
+      "anywhere": true,
+      "like": "read",
+      "requires": {},
+      "who": "duo",
+      "stats": {
+       "mind": 0.18,
+       "charm": 0.18
+      },
+      "needs": {
+       "mood": 9,
+       "energy": -3
+      },
+      "money": 0,
+      "xp": 1.1,
+      "says": {
+       "raw": [
+        "念快了，倒回去",
+        "这个字先跳过去",
+        "你别笑",
+        "嗓子干了",
+        "念串行了",
+        "我重念",
+        "猫的话该你念",
+        "刚才念到哪儿了"
+       ],
+       "good": [
+        "念到这儿停一停",
+        "猫的话，压着嗓子",
+        "你是不是睡着了",
+        "后头那句你来",
+        "这段慢点念",
+        "你先猜",
+        "我换个声儿",
+        "翻页，轻一点"
+       ],
+       "mate": [
+        "后来呢",
+        "再念一段",
+        "你念得比书上好",
+        "我没睡，你念"
+       ]
+      },
+      "makes": [
+       {
+        "id": "aloud_lamp",
+        "title": "一人一句的灯塔",
+        "text": "你念老人，TA 念猫。念到雾那章，两个人都压低了嗓子。",
+        "rounds": 6,
+        "lv": 5,
+        "requires": {},
+        "steps": [
+         "你念：没有船的晚上，灯也得亮。",
+         "TA 念猫，拖着长腔：今晚还点吗。",
+         "雾来了。TA 拿筷子敲了一下碗，说这是钟。",
+         "末一页谁也没抢着念，一人看了一遍。"
+        ],
+        "tag": "aloud"
+       },
+       {
+        "id": "aloud_clock",
+        "title": "四十个钟",
+        "text": "念到「修吧」那句，屋里的钟正好响了。",
+        "rounds": 8,
+        "lv": 5,
+        "requires": {
+         "minAge": 18
+        },
+        "steps": [
+         "你念修表的，TA 念等表的。",
+         "念到「两年」，TA 停了一下，才往下念。",
+         "「其实我修得好。」这句归你，你念得很快。",
+         "末一段两个人一块儿念的，声音对不齐。"
+        ],
+        "tag": "aloud"
+       },
+       {
+        "id": "aloud_more",
+        "title": "念到一半睡着了",
+        "text": "书扣在桌上。明天从哪页接着念，两个人记的不一样。",
+        "rounds": 5,
+        "lv": 5,
+        "requires": {},
+        "steps": [
+         "念了三页。TA 问，前头那个人后来呢。",
+         "你说往后听。TA 说，你念过了，你告诉我。",
+         "又念了两页，那头没声了。后半句你咽了回去。"
+        ],
+        "again": true,
+        "tag": "aloud"
+       }
+      ]
+     },
+     {
+      "id": "rd_pair",
+      "name": "你写，TA 画",
+      "lv": 5,
+      "spots": [
+       "office_desk",
+       "away_desk",
+       "desk_qing",
+       "kid_desk_qing",
+       "desk_mei",
+       "kid_desk_mei",
+       "compound_desk_qing",
+       "compound_kid_desk_qing",
+       "compound_desk_mei",
+       "compound_kid_desk_mei",
+       "middle_desk",
+       "new_desk",
+       "kid_new_desk",
+       "nook_desk_qing",
+       "nook_desk_mei",
+       "class_desk",
+       "rent_desk",
+       "tongzi_desk_qing",
+       "tongzi_kid_desk_qing",
+       "tongzi_desk_mei",
+       "tongzi_kid_desk_mei",
+       "villa_desk_qing",
+       "villa_kid_desk_qing",
+       "villa_desk_mei",
+       "villa_kid_desk_mei",
+       "yard_desk_qing",
+       "yard_kid_desk_qing",
+       "yard_desk_mei",
+       "yard_kid_desk_mei",
+       "corner_qing",
+       "corner_mei",
+       "compound_corner_qing",
+       "compound_corner_mei",
+       "hotel_corner",
+       "tongzi_corner_qing",
+       "tongzi_corner_mei",
+       "villa_corner_qing",
+       "villa_corner_mei",
+       "yard_corner_qing",
+       "yard_corner_mei",
+       "lib_seat",
+       "compound_bench",
+       "villa_bench"
+      ],
+      "anywhere": true,
+      "like": "letter",
+      "requires": {
+       "minAge": 8
+      },
+      "stats": {
+       "mind": 0.26,
+       "charm": 0.16
+      },
+      "needs": {
+       "mood": 9,
+       "energy": -5
+      },
+      "money": 0,
+      "xp": 1.2,
+      "says": {
+       "raw": [
+        "这句不好画",
+        "我还没写到那儿呢",
+        "你把人画胖了",
+        "等等，改两个字",
+        "没戴帽子啊",
+        "你等我想个名字",
+        "这页字太多了",
+        "写不下了"
+       ],
+       "good": [
+        "这页不写字了",
+        "你画，我照着编",
+        "当中那条缝别压着",
+        "尾巴留到下一页",
+        "这句是给你写的",
+        "你先画，别看我",
+        "留一块白",
+        "封面归你"
+       ],
+       "mate": [
+        "老虎该是什么色",
+        "你写短点",
+        "我给画在门后头了",
+        "这页我想画黑的"
+       ]
+      },
+      "makes": [
+       {
+        "id": "tiger",
+        "title": "三楼半的老虎",
+        "text": "十二页，订书钉订的。封面上两个名字一样大。",
+        "rounds": 11,
+        "lv": 5,
+        "requires": {},
+        "steps": [
+         "你写：三楼半住着一只老虎。TA 问，三楼半在哪儿。",
+         "TA 把老虎画在楼梯拐弯那儿，尾巴搭在扶手上。",
+         "你写：它不咬人，专吃脚步声。",
+         "TA 画了一串脚印，越来越小。",
+         "停电那页，TA 涂了一整张黑，留两个圆的没涂。",
+         "你看了看，把那页的字全擦了。",
+         "末一页，两个小孩往三楼半搁了双拖鞋。"
+        ],
+        "with": [
+         "paint"
+        ],
+        "feat": true,
+        "tag": "picturebook"
+       },
+       {
+        "id": "rivermail",
+        "title": "河里寄来的信",
+        "text": "印了五百本，搁在书店最底下一层，小孩正好够得着。",
+        "rounds": 14,
+        "lv": 7,
+        "requires": {
+         "minAge": 16
+        },
+        "steps": [
+         "你写：河每年春天，往岸上寄一封信。",
+         "TA 画了一只湿漉漉的鞋。",
+         "你写：收信的人搬走了。TA 把门画开了一条缝。",
+         "吵了一架，为那只鸭子留不留。鸭子留下了。",
+         "打样送来，颜色偏黄。TA 说黄了好，像旧的。",
+         "扉页写给谁。两个人各写各的，一对，是同一个。"
+        ],
+        "with": [
+         "paint"
+        ],
+        "money": 6,
+        "feat": true,
+        "tag": "picturebook"
+       },
+       {
+        "id": "ustwo",
+        "title": "小时候那本",
+        "text": "照着记的写，照着记的画。三处对不上，两样都印上了。",
+        "rounds": 14,
+        "lv": 5,
+        "requires": {
+         "minAge": 50
+        },
+        "steps": [
+         "你写那天下雨。TA 画了个大晴天。",
+         "你写门是绿的。TA 没理你，涂了蓝。",
+         "你写有人先哭的。TA 画了两个都在哭。",
+         "你写两个人分一块糖。这一页，谁也没改。",
+         "末一页空着，画了两行线。"
+        ],
+        "with": [
+         "paint"
+        ],
+        "feat": true,
+        "tag": "picturebook"
+       },
+       {
+        "id": "thin",
+        "title": "又一本薄的",
+        "text": "八页，讲一件小事。楼里的小孩传着看，回来缺了个角。",
+        "rounds": 9,
+        "lv": 5,
+        "requires": {},
+        "steps": [
+         "你说这回写一把伞。TA 已经在画伞把了。",
+         "写到一半不会收尾，TA 画了一扇关上的门。",
+         "订好了，一人看了一遍，又换过来看。"
+        ],
+        "with": [
+         "paint"
+        ],
+        "again": true,
+        "tag": "picturebook"
+       },
+       {
+        "id": "blankbook",
+        "title": "留着空的一本",
+        "text": "字写好了，画的地方都空着，拿铅笔框了框。",
+        "rounds": 7,
+        "lv": 5,
+        "requires": {},
+        "steps": [
+         "TA 不在，你先把字写上。",
+         "有一页你写了又擦，在框里写了两个字：你画。"
+        ],
+        "again": true,
+        "tag": "draft"
+       }
+      ]
+     },
+     {
+      "id": "rd_review",
+      "name": "写读后",
+      "lv": 6,
+      "spots": [
+       "office_desk",
+       "away_desk",
+       "desk_qing",
+       "kid_desk_qing",
+       "desk_mei",
+       "kid_desk_mei",
+       "compound_desk_qing",
+       "compound_kid_desk_qing",
+       "compound_desk_mei",
+       "compound_kid_desk_mei",
+       "middle_desk",
+       "new_desk",
+       "kid_new_desk",
+       "nook_desk_qing",
+       "nook_desk_mei",
+       "class_desk",
+       "rent_desk",
+       "tongzi_desk_qing",
+       "tongzi_kid_desk_qing",
+       "tongzi_desk_mei",
+       "tongzi_kid_desk_mei",
+       "villa_desk_qing",
+       "villa_kid_desk_qing",
+       "villa_desk_mei",
+       "villa_kid_desk_mei",
+       "yard_desk_qing",
+       "yard_kid_desk_qing",
+       "yard_desk_mei",
+       "yard_kid_desk_mei",
+       "lib_seat"
+      ],
+      "anywhere": true,
+      "like": "letter",
+      "requires": {
+       "minAge": 10
+      },
+      "stats": {
+       "mind": 0.34,
+       "charm": 0.08
+      },
+      "needs": {
+       "mood": 3,
+       "energy": -8
+      },
+      "money": 0,
+      "xp": 1.2,
+      "says": {
+       "raw": [
+        "头一句最难",
+        "写八百，删七百",
+        "这句像抄的",
+        "稿纸又没了",
+        "我想说嘛来着",
+        "怎么写成检查了",
+        "先写第二段",
+        "又写跑了"
+       ],
+       "good": [
+        "这一刀删得对",
+        "正好六百字",
+        "先夸，后说",
+        "念出声来顺一遍",
+        "这句留着压尾",
+        "书名别写错",
+        "骂得客气点",
+        "明早再看一遍"
+       ],
+       "mate": [
+        "念给我听听",
+        "我可没这么说过",
+        "这句是我说的吧"
+       ]
+      },
+      "makes": [
+       {
+        "id": "board",
+        "title": "黑板报一角",
+        "text": "巴掌大一块。下雨以前，有四个人站住看了。",
+        "rounds": 6,
+        "lv": 6,
+        "requires": {
+         "maxAge": 17
+        },
+        "steps": [
+         "你写的是灯塔上的那只猫。开头改了五遍。",
+         "粉笔断了两根，末一行越写越往上翘。",
+         "有个高年级的停下来，把猫的名字问了一遍。"
+        ],
+        "tag": "essay"
+       },
+       {
+        "id": "print",
+        "title": "报上的豆腐块",
+        "text": "登在第四版，夹在两条广告当中。全楼传了一圈才回来。",
+        "rounds": 10,
+        "lv": 6,
+        "requires": {
+         "minAge": 15
+        },
+        "steps": [
+         "你给一本没人借的书，写了六百字。",
+         "装信封，贴邮票，投进去才想起有个字没改。",
+         "等了一个月。每天路过信箱，都掀一下。",
+         "传达室喊你的名字，说有张汇款单。"
+        ],
+        "money": 3,
+        "feat": true,
+        "tag": "essay"
+       },
+       {
+        "id": "column",
+        "title": "每月一篇",
+        "text": "编辑回信只有一句：下个月的，别晚了。",
+        "rounds": 8,
+        "lv": 6,
+        "requires": {
+         "minAge": 18
+        },
+        "steps": [
+         "这回写一本让人骂了的书。你说它有两页是好的。",
+         "改到第三遍，剩五百九十九个字。",
+         "寄出去了。你在日历下个月那天，画了个圈。"
+        ],
+        "money": 2,
+        "again": true,
+        "tag": "essay"
+       }
+      ]
+     },
+     {
+      "id": "rd_poem",
+      "name": "写诗",
+      "lv": 7,
+      "spots": [
+       "office_desk",
+       "away_desk",
+       "desk_qing",
+       "kid_desk_qing",
+       "desk_mei",
+       "kid_desk_mei",
+       "compound_desk_qing",
+       "compound_kid_desk_qing",
+       "compound_desk_mei",
+       "compound_kid_desk_mei",
+       "middle_desk",
+       "new_desk",
+       "kid_new_desk",
+       "nook_desk_qing",
+       "nook_desk_mei",
+       "class_desk",
+       "rent_desk",
+       "tongzi_desk_qing",
+       "tongzi_kid_desk_qing",
+       "tongzi_desk_mei",
+       "tongzi_kid_desk_mei",
+       "villa_desk_qing",
+       "villa_kid_desk_qing",
+       "villa_desk_mei",
+       "villa_kid_desk_mei",
+       "yard_desk_qing",
+       "yard_kid_desk_qing",
+       "yard_desk_mei",
+       "yard_kid_desk_mei",
+       "river_rail",
+       "villa_bench"
+      ],
+      "anywhere": true,
+      "like": "letter",
+      "requires": {
+       "minAge": 10
+      },
+      "stats": {
+       "mind": 0.24,
+       "charm": 0.18
+      },
+      "needs": {
+       "mood": 7,
+       "energy": -4
+      },
+      "money": 0,
+      "xp": 1.2,
+      "says": {
+       "raw": [
+        "押上韵，意思没了",
+        "先把「啊」划掉",
+        "写在烟盒背面了",
+        "就一句，后头没了",
+        "这也叫诗吗",
+        "月亮不许再用了",
+        "念着拗口",
+        "笔没水了"
+       ],
+       "good": [
+        "少一个字更好",
+        "就两行，够了",
+        "走着走着就有了",
+        "先记下，别丢了",
+        "这个字换过来了",
+        "停在这儿正好",
+        "听见水声了",
+        "不改了"
+       ],
+       "mate": [
+        "写我了吗",
+        "这句归我",
+        "我看看，不笑你"
+       ]
+      },
+      "makes": [
+       {
+        "id": "stairs",
+        "title": "第七级",
+        "text": "夹在书里，没给人看。过了几天，那本书让人借走了。",
+        "rounds": 7,
+        "lv": 7,
+        "requires": {},
+        "steps": [
+         "灯坏了三天。",
+         "灯坏了三天，都知道第七级缺一块。",
+         "没人摔着，也没人去修。"
+        ],
+        "tag": "poem"
+       },
+       {
+        "id": "cabbage",
+        "title": "白菜",
+        "text": "念给卖菜的听，人家多给了你一棵。",
+        "rounds": 7,
+        "lv": 7,
+        "requires": {},
+        "steps": [
+         "白菜穿了一冬的棉袄。",
+         "白菜穿了一冬的棉袄，越脱越小。",
+         "到了二月，心里头开了一朵黄花。"
+        ],
+        "tag": "poem"
+       },
+       {
+        "id": "twodoors",
+        "title": "对门",
+        "text": "登出来题目改成了「邻居」。你拿笔改了回来。",
+        "rounds": 9,
+        "lv": 7,
+        "requires": {
+         "minAge": 16
+        },
+        "steps": [
+         "两扇门中间，两步远。",
+         "两扇门中间，两步远，走了好些年。",
+         "有一回门开着，又走了好些年。"
+        ],
+        "money": 2,
+        "feat": true,
+        "tag": "poem"
+       },
+       {
+        "id": "receipt",
+        "title": "几行字",
+        "text": "写在一张收据的背面。正面是半斤盐。",
+        "rounds": 5,
+        "lv": 7,
+        "requires": {},
+        "steps": [
+         "有了头一句。",
+         "换了一个字，又换了回来。",
+         "念了一遍，听着像是自己说的话。"
+        ],
+        "again": true,
+        "tag": "poem"
+       }
+      ]
+     },
+     {
+      "id": "rd_write",
+      "name": "写自己的书",
+      "lv": 8,
+      "spots": [
+       "office_desk",
+       "away_desk",
+       "desk_qing",
+       "kid_desk_qing",
+       "desk_mei",
+       "kid_desk_mei",
+       "compound_desk_qing",
+       "compound_kid_desk_qing",
+       "compound_desk_mei",
+       "compound_kid_desk_mei",
+       "middle_desk",
+       "new_desk",
+       "kid_new_desk",
+       "nook_desk_qing",
+       "nook_desk_mei",
+       "class_desk",
+       "rent_desk",
+       "tongzi_desk_qing",
+       "tongzi_kid_desk_qing",
+       "tongzi_desk_mei",
+       "tongzi_kid_desk_mei",
+       "villa_desk_qing",
+       "villa_kid_desk_qing",
+       "villa_desk_mei",
+       "villa_kid_desk_mei",
+       "yard_desk_qing",
+       "yard_kid_desk_qing",
+       "yard_desk_mei",
+       "yard_kid_desk_mei",
+       "lib_seat"
+      ],
+      "anywhere": true,
+      "like": "letter",
+      "requires": {
+       "minAge": 16
+      },
+      "stats": {
+       "mind": 0.4,
+       "charm": 0.08
+      },
+      "needs": {
+       "mood": 3,
+       "energy": -10
+      },
+      "money": 0,
+      "xp": 1.3,
+      "says": {
+       "raw": [
+        "开头写了十一个",
+        "写两行，删三行",
+        "这人该往哪儿走",
+        "谁的名字都像假的",
+        "又写成流水账了",
+        "纸篓满了",
+        "今天就写了个雨",
+        "这俩人还不说话"
+       ],
+       "good": [
+        "人自己走出门去了",
+        "收在半句，明天接",
+        "这章，手比脑子快",
+        "这人不会这么说话",
+        "前头那把伞用上了",
+        "半夜起来记了一笔",
+        "这个人我舍不得",
+        "还差一章"
+       ],
+       "mate": [
+        "里头有我吗",
+        "那个人后来呢",
+        "饭凉了，先吃"
+       ]
+      },
+      "makes": [
+       {
+        "id": "floors",
+        "title": "三楼到四楼",
+        "text": "头一本。楼里每家都在里头找自己，找着了都说不像。",
+        "rounds": 18,
+        "lv": 8,
+        "requires": {},
+        "steps": [
+         "你写下头一句：这栋楼里，数我家的门响。",
+         "写到街坊家，你下楼去看了看，门口是几盆花。",
+         "写到一半，全推翻了。只留了一个下雨天。",
+         "有个人本来只说一句话，写着写着，占了三章。",
+         "寄出去，退回来了。信封上的字写得很客气。",
+         "改了一个冬天，又寄出去。",
+         "印好了，一捆十本，纸绳勒出了印子。"
+        ],
+        "money": 12,
+        "feat": true,
+        "tag": "mybook"
+       },
+       {
+        "id": "across",
+        "title": "河对岸",
+        "text": "写两个人，一个走了，一个没走。有人来信问，后来呢。",
+        "rounds": 20,
+        "lv": 9,
+        "requires": {
+         "minAge": 24
+        },
+        "steps": [
+         "这回先写末一句，再往前找。",
+         "走的那个人，你给了一只断了带子的箱子。",
+         "没走的那个，每天从桥上过。你跟着数了步数。",
+         "有一章是一封信，写了三天，像真要寄出去。",
+         "印第二回，你改了一个字。没人看出来，TA 看出来了。"
+        ],
+        "money": 16,
+        "feat": true,
+        "tag": "mybook"
+       },
+       {
+        "id": "tongsui",
+        "title": "同岁",
+        "text": "写两个人。名字换了，别的都没换。",
+        "rounds": 20,
+        "lv": 9,
+        "requires": {
+         "minAge": 55
+        },
+        "steps": [
+         "你问 TA，那年到底是谁先敲的门。",
+         "两个人说得不一样。你两样都写上了。",
+         "难写的那几年，你只写了吃的什么饭。",
+         "写到今天，停了笔。再往下，还没过呢。",
+         "稿子先给 TA 看。还回来，页边上有铅笔字。"
+        ],
+        "money": 10,
+        "feat": true,
+        "tag": "mybook"
+       },
+       {
+        "id": "another",
+        "title": "又一本",
+        "text": "比上一本薄。书店的人说，还是有人来问。",
+        "rounds": 14,
+        "lv": 8,
+        "requires": {
+         "minAge": 24
+        },
+        "steps": [
+         "攒了一抽屉纸条，倒在桌上排了排。",
+         "写坏的那半本，翻过来当草稿纸。",
+         "改完末一遍，你把钢笔洗了。"
+        ],
+        "money": 6,
+        "again": true,
+        "tag": "mybook"
+       }
+      ]
+     },
+     {
+      "id": "rd_talk",
+      "name": "给人讲书",
+      "lv": 9,
+      "spots": [
+       "tea_stage",
+       "tea_seat",
+       "lib_seat"
+      ],
+      "anywhere": true,
+      "like": "study",
+      "requires": {
+       "minAge": 18
+      },
+      "stats": {
+       "charm": 0.36,
+       "mind": 0.12
+      },
+      "needs": {
+       "mood": 7,
+       "energy": -9
+      },
+      "money": 0.4,
+      "xp": 1.2,
+      "says": {
+       "raw": [
+        "底下有人嗑瓜子",
+        "忘词了，喝口水",
+        "声儿小了点",
+        "手没处搁",
+        "讲快了",
+        "刚才那段说反了",
+        "后排听得见吗",
+        "头一排睡着一位"
+       ],
+       "good": [
+        "讲到这儿，不讲了",
+        "都不嗑瓜子了",
+        "有人替我接了一句",
+        "不看稿子了",
+        "后头站着人呢",
+        "今天讲个没印的",
+        "茶续上，接着说",
+        "笑完了再往下"
+       ],
+       "mate": [
+        "我在头一排",
+        "水给你搁这儿了",
+        "你又漏了那段"
+       ]
+      },
+      "makes": [
+       {
+        "id": "firsttalk",
+        "title": "头一晚上",
+        "text": "来了九个人，有两个是躲雨的。散场的时候，雨早停了。",
+        "rounds": 11,
+        "lv": 9,
+        "requires": {},
+        "steps": [
+         "你讲八号车厢。讲到灯灭那一分钟，有人把瓜子放下了。",
+         "有人喊：是那个卖药的！你没接话。",
+         "讲到车票是两个座，底下没声了。",
+         "有个老头末一个走，问你，那人后来还坐车吗。"
+        ],
+        "feat": true,
+        "tag": "talk"
+       },
+       {
+        "id": "talkmore",
+        "title": "又讲了一晚",
+        "text": "凳子不够，有人坐在了暖气上。",
+        "rounds": 9,
+        "lv": 9,
+        "requires": {},
+        "steps": [
+         "今天有人点着要听，点的是沙地那十九封信。",
+         "你漏讲了一封，底下有人替你补上了。",
+         "散场，桌上留了半包糖，没写名字。"
+        ],
+        "again": true,
+        "tag": "talk"
+       }
+      ]
+     },
+     {
+      "id": "rd_teach",
+      "name": "领着孩子念书",
+      "lv": 10,
+      "spots": [
+       "lib_seat",
+       "office_desk",
+       "away_desk",
+       "desk_qing",
+       "kid_desk_qing",
+       "desk_mei",
+       "kid_desk_mei",
+       "compound_desk_qing",
+       "compound_kid_desk_qing",
+       "compound_desk_mei",
+       "compound_kid_desk_mei",
+       "middle_desk",
+       "new_desk",
+       "kid_new_desk",
+       "nook_desk_qing",
+       "nook_desk_mei",
+       "class_desk",
+       "rent_desk",
+       "tongzi_desk_qing",
+       "tongzi_kid_desk_qing",
+       "tongzi_desk_mei",
+       "tongzi_kid_desk_mei",
+       "villa_desk_qing",
+       "villa_kid_desk_qing",
+       "villa_desk_mei",
+       "villa_kid_desk_mei",
+       "yard_desk_qing",
+       "yard_kid_desk_qing",
+       "yard_desk_mei",
+       "yard_kid_desk_mei",
+       "compound_bench"
+      ],
+      "anywhere": true,
+      "like": "study",
+      "requires": {
+       "minAge": 20
+      },
+      "stats": {
+       "mind": 0.18,
+       "charm": 0.32
+      },
+      "needs": {
+       "mood": 9,
+       "energy": -7
+      },
+      "money": 0,
+      "xp": 1.2,
+      "says": {
+       "raw": [
+        "别抢，一人一页",
+        "问得好，我也不知道",
+        "手洗了没有",
+        "谁把书当帽子了",
+        "坐好，别坐书上",
+        "念大点声",
+        "厕所在那头",
+        "刚才谁学猫叫"
+       ],
+       "good": [
+        "不认得的字，先猜",
+        "你给我讲讲",
+        "借走的，记得还",
+        "你念，我听着",
+        "比我那会儿强",
+        "想好了再翻",
+        "这句你留着",
+        "下礼拜六还来"
+       ],
+       "mate": [
+        "我给孩子们削苹果",
+        "有一个长得像你小时候",
+        "你歇着，我念一段"
+       ]
+      },
+      "makes": [
+       {
+        "id": "corner",
+        "title": "楼里的读书角",
+        "text": "一个书架，五个板凳。礼拜六上午，脚步声往这儿来。",
+        "rounds": 14,
+        "lv": 10,
+        "requires": {},
+        "steps": [
+         "你把自家的书搬下去半架。有一本犹豫了一下，也搬了。",
+         "头一天来了一个孩子，来问厕所在哪儿。",
+         "第三个礼拜，板凳不够了，有人坐在书上。",
+         "有个孩子指着页边问：这句谁划的？",
+         "你说，我像你这么大的时候划的。"
+        ],
+        "feat": true,
+        "tag": "class"
+       },
+       {
+        "id": "saturday",
+        "title": "礼拜六上午",
+        "text": "散了以后你数了数，少了两本书，多了半块橡皮。",
+        "rounds": 8,
+        "lv": 10,
+        "requires": {},
+        "steps": [
+         "今天念灯塔上的猫。念到没有船的晚上，都不出声了。",
+         "有个孩子说，猫是替老人看海。你记在了本子上。",
+         "借书的登记本，今天翻了新的一页。"
+        ],
+        "again": true,
+        "tag": "class"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "guitar",
+    "line": "music",
+    "name": "吉他",
+    "ages": [
+     6,
+     120
+    ],
+    "requires": {},
+    "counts": [],
+    "ranks": [
+     "按得响了",
+     "会三个和弦",
+     "能弹一整首",
+     "边弹边唱",
+     "楼下有人听",
+     "会扒歌了",
+     "上得了台",
+     "自己写歌",
+     "歌有人唱",
+     "一把琴一辈子"
+    ],
+    "ways": [
+     {
+      "id": "mu_gt_chord",
+      "name": "练和弦",
+      "lv": 0,
+      "spots": [
+       "corner_qing",
+       "corner_mei",
+       "compound_corner_qing",
+       "compound_corner_mei",
+       "hotel_corner",
+       "tongzi_corner_qing",
+       "tongzi_corner_mei",
+       "villa_corner_qing",
+       "villa_corner_mei",
+       "yard_corner_qing",
+       "yard_corner_mei"
+      ],
+      "anywhere": true,
+      "like": "huqin",
+      "requires": {},
+      "stats": {
+       "charm": 0.22,
+       "mind": 0.08
+      },
+      "needs": {
+       "energy": -4,
+       "mood": 3
+      },
+      "money": 0,
+      "xp": 1,
+      "says": {
+       "raw": [
+        "手指头疼",
+        "这根弦怎么不响",
+        "隔壁关窗户了"
+       ],
+       "good": [
+        "换得越来越顺了",
+        "这个音对了"
+       ],
+       "mate": [
+        "你数拍子，我来弹"
+       ]
+      },
+      "makes": [
+       {
+        "id": "first",
+        "title": "头一首曲子",
+        "text": "磕磕绊绊弹到了最后一个音，没停。",
+        "rounds": 4,
+        "lv": 0,
+        "requires": {},
+        "tag": "cover"
+       },
+       {
+        "id": "tune",
+        "title": "又一首曲子",
+        "text": "这一首也能从头弹到尾了。",
+        "rounds": 6,
+        "lv": 2,
+        "requires": {},
+        "again": true,
+        "tag": "cover"
+       }
+      ]
+     },
+     {
+      "id": "mu_gt_sing",
+      "name": "边弹边唱",
+      "lv": 4,
+      "spots": [
+       "corner_qing",
+       "corner_mei",
+       "compound_corner_qing",
+       "compound_corner_mei",
+       "hotel_corner",
+       "tongzi_corner_qing",
+       "tongzi_corner_mei",
+       "villa_corner_qing",
+       "villa_corner_mei",
+       "yard_corner_qing",
+       "yard_corner_mei"
+      ],
+      "anywhere": true,
+      "like": "perform",
+      "requires": {},
+      "stats": {
+       "charm": 0.32
+      },
+      "needs": {
+       "energy": -5,
+       "mood": 5
+      },
+      "money": 0,
+      "xp": 1.15,
+      "says": {
+       "raw": [
+        "唱着唱着手停了",
+        "起高了"
+       ],
+       "good": [
+        "再来一首",
+        "楼下有人停住了"
+       ]
+      },
+      "makes": [
+       {
+        "id": "song",
+        "title": "一首会唱的歌",
+        "text": "唱完了，楼下有人鼓了两下掌。",
+        "rounds": 6,
+        "lv": 4,
+        "requires": {},
+        "again": true,
+        "tag": "cover"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "paint",
+    "line": "paint",
+    "name": "画画",
+    "ages": [
+     4,
+     120
+    ],
+    "requires": {},
+    "counts": [
+     "sketch"
+    ],
+    "ranks": [
+     "涂得满了",
+     "看得出是人",
+     "敢拿出门画",
+     "颜色站得住",
+     "画谁像谁",
+     "有人掏钱了",
+     "墙上有一面",
+     "街上认得这笔",
+     "挂出去过",
+     "手底下带着人"
+    ],
+    "ways": [
+     {
+      "id": "pt_crayon",
+      "name": "拿蜡笔涂",
+      "lv": 0,
+      "spots": [
+       "office_desk",
+       "away_desk",
+       "desk_qing",
+       "kid_desk_qing",
+       "desk_mei",
+       "kid_desk_mei",
+       "compound_desk_qing",
+       "compound_kid_desk_qing",
+       "compound_desk_mei",
+       "compound_kid_desk_mei",
+       "middle_desk",
+       "new_desk",
+       "kid_new_desk",
+       "nook_desk_qing",
+       "nook_desk_mei",
+       "class_desk",
+       "rent_desk",
+       "tongzi_desk_qing",
+       "tongzi_kid_desk_qing",
+       "tongzi_desk_mei",
+       "tongzi_kid_desk_mei",
+       "villa_desk_qing",
+       "villa_kid_desk_qing",
+       "villa_desk_mei",
+       "villa_kid_desk_mei",
+       "yard_desk_qing",
+       "yard_kid_desk_qing",
+       "yard_desk_mei",
+       "yard_kid_desk_mei",
+       "corner_qing",
+       "corner_mei",
+       "compound_corner_qing",
+       "compound_corner_mei",
+       "hotel_corner",
+       "tongzi_corner_qing",
+       "tongzi_corner_mei",
+       "villa_corner_qing",
+       "villa_corner_mei",
+       "yard_corner_qing",
+       "yard_corner_mei"
+      ],
+      "anywhere": true,
+      "like": "study",
+      "requires": {},
+      "stats": {
+       "charm": 0.14,
+       "mind": 0.04
+      },
+      "needs": {
+       "mood": 7,
+       "energy": -3
+      },
+      "money": 0,
+      "xp": 1,
+      "says": {
+       "raw": [
+        "太阳没地方搁了",
+        "涂出去了",
+        "蓝的又断了",
+        "这是狗，不是马",
+        "手比脸还花",
+        "腿画长了",
+        "脖子忘了画",
+        "再来一张",
+        "谁说天是蓝的"
+       ],
+       "good": [
+        "这回留了块白",
+        "绿的压着黄的",
+        "就用三个色",
+        "手指头抹一抹",
+        "蜡笔头也够使",
+        "使劲点，亮",
+        "越涂越像它了",
+        "这一片不涂了"
+       ],
+       "mate": [
+        "红的借我",
+        "你那是什么",
+        "挪一挪，桌子不够了",
+        "咱俩画一样的"
+       ]
+      },
+      "makes": [
+       {
+        "id": "first",
+        "title": "头一张",
+        "text": "大人拿到窗户底下看了看，问：这是谁？你说，是你。",
+        "rounds": 5,
+        "lv": 0,
+        "requires": {},
+        "steps": [
+         "先画了一个圆。圆里点了两个点。",
+         "头发一根一根数着画，画了十一根。",
+         "纸不够高，腿拐到了边上。"
+        ],
+        "tag": "crayon"
+       },
+       {
+        "id": "building",
+        "title": "咱们楼",
+        "text": "每扇窗户里都有个人。你说那个空着的，是出门买菜了。",
+        "rounds": 5,
+        "lv": 0,
+        "requires": {},
+        "steps": [
+         "楼画得比纸高，又接了一张。",
+         "窗户画了三排，自己家那扇涂的红。",
+         "楼底下画了条狗。楼里没人养狗。"
+        ],
+        "tag": "crayon"
+       },
+       {
+        "id": "crayons",
+        "title": "又涂满一张",
+        "text": "贴在门后头，盖住了去年那张的一个角。",
+        "rounds": 5,
+        "lv": 0,
+        "requires": {},
+        "steps": [
+         "这回从右边开始涂。",
+         "有一块涂得太厚，拿指甲刮了刮，倒更好看了。",
+         "名字写在正当中，比画大。"
+        ],
+        "again": true,
+        "tag": "crayon"
+       }
+      ]
+     },
+     {
+      "id": "pt_copy",
+      "name": "照着画册描",
+      "lv": 1,
+      "spots": [
+       "office_desk",
+       "away_desk",
+       "desk_qing",
+       "kid_desk_qing",
+       "desk_mei",
+       "kid_desk_mei",
+       "compound_desk_qing",
+       "compound_kid_desk_qing",
+       "compound_desk_mei",
+       "compound_kid_desk_mei",
+       "middle_desk",
+       "new_desk",
+       "kid_new_desk",
+       "nook_desk_qing",
+       "nook_desk_mei",
+       "class_desk",
+       "rent_desk",
+       "tongzi_desk_qing",
+       "tongzi_kid_desk_qing",
+       "tongzi_desk_mei",
+       "tongzi_kid_desk_mei",
+       "villa_desk_qing",
+       "villa_kid_desk_qing",
+       "villa_desk_mei",
+       "villa_kid_desk_mei",
+       "yard_desk_qing",
+       "yard_kid_desk_qing",
+       "yard_desk_mei",
+       "yard_kid_desk_mei",
+       "lib_seat",
+       "lib_seat_b"
+      ],
+      "anywhere": true,
+      "like": "study",
+      "requires": {},
+      "stats": {
+       "charm": 0.18,
+       "mind": 0.08
+      },
+      "needs": {
+       "mood": 4,
+       "energy": -4
+      },
+      "money": 0,
+      "xp": 1,
+      "says": {
+       "raw": [
+        "两个眼睛不一般大",
+        "描串行了",
+        "手怎么有六个指头",
+        "橡皮又擦破了",
+        "纸透了",
+        "马腿往哪边弯",
+        "越改越黑",
+        "这鼻子是别人的"
+       ],
+       "good": [
+        "先看骨头，后看肉",
+        "这根线一口气",
+        "少一笔更像",
+        "原来先画的影子",
+        "闭上眼也画得出",
+        "不描了，背着画",
+        "这儿人家也改过",
+        "手腕松点"
+       ],
+       "mate": [
+        "你那张给我看看",
+        "你描得比我像",
+        "别碰桌子"
+       ]
+      },
+      "makes": [
+       {
+        "id": "general",
+        "title": "小人书上的将军",
+        "text": "盔甲画了一礼拜。脸忘了画，后来画的是传达室大爷。",
+        "rounds": 5,
+        "lv": 1,
+        "requires": {},
+        "steps": [
+         "从马蹄子画起，画到马头，纸到头了。",
+         "盔甲上一片一片的，数了，四十六片。",
+         "擦破了一个洞，拿饭粒从背后粘上了。"
+        ],
+        "tag": "pencil"
+       },
+       {
+        "id": "hands",
+        "title": "十只手",
+        "text": "十只都是你自己的左手。末一只，像是能动。",
+        "rounds": 6,
+        "lv": 1,
+        "requires": {
+         "minAge": 9
+        },
+        "steps": [
+         "头一只像把叉子。",
+         "第四只像手套。",
+         "第七只，你把灯挪了挪，看清了骨头在哪儿。",
+         "第十只没用橡皮。"
+        ],
+        "tag": "pencil"
+       },
+       {
+        "id": "study",
+        "title": "描了一张",
+        "text": "夹进夹子里。夹子鼓得合不上了，拿绳捆着。",
+        "rounds": 5,
+        "lv": 1,
+        "requires": {},
+        "steps": [
+         "先把大块的分出来，细的不管。",
+         "眯着眼看，哪儿最黑，就从哪儿下笔。",
+         "退两步看。歪了，歪得正好。"
+        ],
+        "again": true,
+        "tag": "pencil"
+       }
+      ]
+     },
+     {
+      "id": "pt_sketch",
+      "name": "出去写生",
+      "lv": 2,
+      "spots": [
+       "river_rail",
+       "compound_bench",
+       "villa_bench",
+       "zoo_bench",
+       "zoo_elephant",
+       "zoo_panda"
+      ],
+      "anywhere": false,
+      "like": "sketch",
+      "requires": {
+       "minAge": 7
+      },
+      "stats": {
+       "charm": 0.2,
+       "mind": 0.08,
+       "body": 0.04
+      },
+      "needs": {
+       "mood": 8,
+       "energy": -5
+      },
+      "money": 0,
+      "xp": 1,
+      "says": {
+       "raw": [
+        "它怎么不等我画完",
+        "风把纸掀了",
+        "树怎么画都像扫帚",
+        "太阳挪地方了",
+        "有人看着，手抖",
+        "桥画歪了",
+        "坐麻了",
+        "蚊子也来看"
+       ],
+       "good": [
+        "先画它走了的那下",
+        "光就这一会儿",
+        "人画小点，地方就大了",
+        "树不动，影子动",
+        "水画两笔就够",
+        "让人站那儿吧",
+        "画的是风",
+        "颜色记在边上"
+       ],
+       "mate": [
+        "你往左挪挪，挡光了",
+        "你画桥，我画水",
+        "咱俩画的不是一个地方吧",
+        "拿石头压着纸"
+       ]
+      },
+      "makes": [
+       {
+        "id": "outing",
+        "title": "头一回带出门",
+        "text": "看的人比画的人多。有个大爷说，桥没这么歪。",
+        "rounds": 6,
+        "lv": 2,
+        "requires": {},
+        "steps": [
+         "挑了个背风的地方，还是刮跑了一张。",
+         "画到一半，那条船走了。你把它留在了纸上。",
+         "背后站了三个人。你没回头，耳朵是红的。"
+        ],
+        "tag": "pencil"
+       },
+       {
+        "id": "sameplace",
+        "title": "老地方",
+        "text": "跟去年那张摆在一块儿。树粗了一圈，画树的也是。",
+        "rounds": 8,
+        "lv": 2,
+        "requires": {
+         "minAge": 12
+        },
+        "steps": [
+         "还坐去年那个地方。去年够不着地的脚，够着了。",
+         "对岸多了一座楼。你画上了，没舍得擦掉后头的天。",
+         "看门的说，又来了。"
+        ],
+        "tag": "pencil"
+       },
+       {
+        "id": "walk",
+        "title": "路上画的",
+        "text": "本子揣在兜里，角都圆了。画的是今天这一会儿。",
+        "rounds": 5,
+        "lv": 2,
+        "requires": {},
+        "steps": [
+         "站着画的，本子垫在胳膊上。",
+         "人走得快，只来得及画一个背。",
+         "收笔的时候，天色比画上的暗了一层。"
+        ],
+        "again": true,
+        "tag": "pencil"
+       }
+      ]
+     },
+     {
+      "id": "pt_water",
+      "name": "上颜色",
+      "lv": 3,
+      "spots": [
+       "office_desk",
+       "away_desk",
+       "desk_qing",
+       "kid_desk_qing",
+       "desk_mei",
+       "kid_desk_mei",
+       "compound_desk_qing",
+       "compound_kid_desk_qing",
+       "compound_desk_mei",
+       "compound_kid_desk_mei",
+       "middle_desk",
+       "new_desk",
+       "kid_new_desk",
+       "nook_desk_qing",
+       "nook_desk_mei",
+       "class_desk",
+       "rent_desk",
+       "tongzi_desk_qing",
+       "tongzi_kid_desk_qing",
+       "tongzi_desk_mei",
+       "tongzi_kid_desk_mei",
+       "villa_desk_qing",
+       "villa_kid_desk_qing",
+       "villa_desk_mei",
+       "villa_kid_desk_mei",
+       "yard_desk_qing",
+       "yard_kid_desk_qing",
+       "yard_desk_mei",
+       "yard_kid_desk_mei",
+       "corner_qing",
+       "corner_mei",
+       "compound_corner_qing",
+       "compound_corner_mei",
+       "hotel_corner",
+       "tongzi_corner_qing",
+       "tongzi_corner_mei",
+       "villa_corner_qing",
+       "villa_corner_mei",
+       "yard_corner_qing",
+       "yard_corner_mei",
+       "river_rail",
+       "villa_bench"
+      ],
+      "anywhere": true,
+      "like": "sketch",
+      "requires": {
+       "minAge": 8
+      },
+      "stats": {
+       "charm": 0.24,
+       "mind": 0.06
+      },
+      "needs": {
+       "mood": 7,
+       "energy": -5
+      },
+      "money": 0,
+      "xp": 1,
+      "says": {
+       "raw": [
+        "水又多了",
+        "脏了，像刷锅水",
+        "纸皱成波浪了",
+        "颜色跑到隔壁去了",
+        "等它干，等不及了",
+        "谁把涮笔水喝了",
+        "天流到房顶上了",
+        "白的呢，忘了留"
+       ],
+       "good": [
+        "湿着，让它自己走",
+        "白的是纸",
+        "冷一点，退后头去了",
+        "影子里有紫的",
+        "一笔下去，不碰了",
+        "这块留到末尾",
+        "水干了会浅",
+        "脏得正好"
+       ],
+       "mate": [
+        "涮笔水换换",
+        "你这个蓝怎么调的",
+        "我这块染到你那儿了",
+        "别吹，让它自己干"
+       ]
+      },
+      "makes": [
+       {
+        "id": "washy",
+        "title": "流下来的天",
+        "text": "天淌到了房顶上。你本来要扔，TA 说像刚下完雨。",
+        "rounds": 6,
+        "lv": 3,
+        "requires": {},
+        "steps": [
+         "水多了。蓝的往下走，拦不住。",
+         "拿袖子去吸，袖子也蓝了。",
+         "索性不管，看它自己停在哪儿。"
+        ],
+        "tag": "water"
+       },
+       {
+        "id": "dusk",
+        "title": "掌灯那会儿",
+        "text": "一共就那么一会儿。画了七回，才赶上一回。",
+        "rounds": 8,
+        "lv": 3,
+        "requires": {
+         "minAge": 11
+        },
+        "steps": [
+         "先铺一层暖的，趁湿，再压一层冷的。",
+         "灯是空出来的，没上颜色。",
+         "屋里喊吃饭。你喊，再等两分钟。"
+        ],
+        "tag": "water"
+       },
+       {
+        "id": "colour",
+        "title": "一张水彩",
+        "text": "干透了翻过来压在褥子底下，睡了一夜，平了。",
+        "rounds": 6,
+        "lv": 3,
+        "requires": {},
+        "steps": [
+         "今天只用两个颜色。",
+         "有一块颜色没调匀，干了一看，数那块好。",
+         "边上留了一圈白，没撕胶条就看见了。"
+        ],
+        "again": true,
+        "tag": "water"
+       }
+      ]
+     },
+     {
+      "id": "pt_face",
+      "name": "给人画像",
+      "lv": 4,
+      "spots": [
+       "corner_qing",
+       "corner_mei",
+       "compound_corner_qing",
+       "compound_corner_mei",
+       "hotel_corner",
+       "tongzi_corner_qing",
+       "tongzi_corner_mei",
+       "villa_corner_qing",
+       "villa_corner_mei",
+       "yard_corner_qing",
+       "yard_corner_mei",
+       "compound_bench",
+       "villa_bench",
+       "bike_bench"
+      ],
+      "anywhere": true,
+      "like": "sketch",
+      "requires": {
+       "minAge": 9
+      },
+      "stats": {
+       "charm": 0.32
+      },
+      "needs": {
+       "mood": 6,
+       "energy": -5
+      },
+      "money": 0,
+      "xp": 1,
+      "says": {
+       "raw": [
+        "别动，动了就不像了",
+        "鼻子又画大了",
+        "你长得不好画",
+        "画得比真人老十岁",
+        "眼睛先空着",
+        "说像自家二姨",
+        "耳朵没地方搁了",
+        "笑一下就全变了"
+       ],
+       "good": [
+        "像不像，在眉毛那儿",
+        "说着话画，才像",
+        "皱纹别数，挑两条",
+        "先画肩膀",
+        "手比脸会说话",
+        "眼睛末尾点",
+        "你坐你的",
+        "原来是双眼皮"
+       ],
+       "mate": [
+        "你坐那儿，别装",
+        "把我画高点",
+        "看我干嘛，哦，画呢"
+       ]
+      },
+      "makes": [
+       {
+        "id": "postman",
+        "title": "传达室的大爷",
+        "text": "大爷看了半天，说鼻子没这么大。第二天，贴在了窗口上。",
+        "rounds": 6,
+        "lv": 4,
+        "requires": {},
+        "steps": [
+         "大爷不肯坐着，说坐着像照遗像。",
+         "那边分报纸，你画。画了三双手，才画对一双。",
+         "鼻子怎么改都大。你就让它大着。"
+        ],
+        "tag": "portrait"
+       },
+       {
+        "id": "ta",
+        "title": "画 TA",
+        "text": "TA 说不像，揣进兜里带走了，没还。",
+        "rounds": 9,
+        "lv": 4,
+        "requires": {},
+        "steps": [
+         "天天见的脸，一落笔，忘了眉毛长什么样。",
+         "你让 TA 说话。TA 说，说什么。就这会儿，你画下来了。",
+         "有一道小疤，你知道是哪年来的。画上了。"
+        ],
+        "tag": "portrait"
+       },
+       {
+        "id": "ma",
+        "title": "做饭的背影",
+        "text": "你妈说，画我后脑勺干嘛。说完把它搁进了相册里。",
+        "rounds": 8,
+        "lv": 4,
+        "requires": {
+         "minAge": 14
+        },
+        "steps": [
+         "站在厨房门口画的，没让人知道。",
+         "围裙带子系了个死结，每天都是。",
+         "你妈问你站那儿看什么。你说，等饭。"
+        ],
+        "tag": "portrait"
+       },
+       {
+        "id": "ta_mid",
+        "title": "又画 TA",
+        "text": "跟从前那张摆在一块儿看。TA 说，这张也不像。",
+        "rounds": 11,
+        "lv": 4,
+        "requires": {
+         "minAge": 38
+        },
+        "steps": [
+         "这回不用看，手自己知道往哪儿走。",
+         "鬓角那儿，你把笔放轻了。",
+         "TA 睡着了。你画完才叫的。"
+        ],
+        "tag": "portrait"
+       },
+       {
+        "id": "ta_old",
+        "title": "末一张画像",
+        "text": "两只手，一杯水，半张脸。TA 看了说，这回像了。",
+        "rounds": 12,
+        "lv": 4,
+        "requires": {
+         "minAge": 62
+        },
+        "steps": [
+         "手抖。抖出来的线，倒跟 TA 的头发一样。",
+         "光从左边来。你等了三个下午，等它照到手上。",
+         "末一笔点在眼睛上。点完，两个人都没说话。"
+        ],
+        "feat": true,
+        "tag": "portrait"
+       },
+       {
+        "id": "neighbor",
+        "title": "给街坊画的",
+        "text": "人家拿回去，让一家子猜是谁，头一个就猜着了。",
+        "rounds": 6,
+        "lv": 4,
+        "requires": {},
+        "steps": [
+         "人家特意换了件新衣裳来。",
+         "画到一半，讲起了自家儿子。你把这个神气留住了。",
+         "人家要给钱。你说，您坐这半天，也没找我要钱。"
+        ],
+        "again": true,
+        "tag": "portrait"
+       }
+      ]
+     },
+     {
+      "id": "pt_pair",
+      "name": "给 TA 配图",
+      "lv": 5,
+      "spots": [
+       "office_desk",
+       "away_desk",
+       "desk_qing",
+       "kid_desk_qing",
+       "desk_mei",
+       "kid_desk_mei",
+       "compound_desk_qing",
+       "compound_kid_desk_qing",
+       "compound_desk_mei",
+       "compound_kid_desk_mei",
+       "middle_desk",
+       "new_desk",
+       "kid_new_desk",
+       "nook_desk_qing",
+       "nook_desk_mei",
+       "class_desk",
+       "rent_desk",
+       "tongzi_desk_qing",
+       "tongzi_kid_desk_qing",
+       "tongzi_desk_mei",
+       "tongzi_kid_desk_mei",
+       "villa_desk_qing",
+       "villa_kid_desk_qing",
+       "villa_desk_mei",
+       "villa_kid_desk_mei",
+       "yard_desk_qing",
+       "yard_kid_desk_qing",
+       "yard_desk_mei",
+       "yard_kid_desk_mei",
+       "corner_qing",
+       "corner_mei",
+       "compound_corner_qing",
+       "compound_corner_mei",
+       "hotel_corner",
+       "tongzi_corner_qing",
+       "tongzi_corner_mei",
+       "villa_corner_qing",
+       "villa_corner_mei",
+       "yard_corner_qing",
+       "yard_corner_mei",
+       "lib_seat",
+       "compound_bench",
+       "villa_bench"
+      ],
+      "anywhere": true,
+      "like": "sketch",
+      "requires": {
+       "minAge": 8
+      },
+      "stats": {
+       "charm": 0.24,
+       "mind": 0.16
+      },
+      "needs": {
+       "mood": 9,
+       "energy": -5
+      },
+      "money": 0,
+      "xp": 1.2,
+      "says": {
+       "raw": [
+        "这句怎么画",
+        "戴没戴帽子",
+        "你字写到我画上了",
+        "老虎像只猫",
+        "画不下，缩一缩",
+        "等我画完再往下写",
+        "你说的那个绿是哪个绿",
+        "又得重画"
+       ],
+       "good": [
+        "这一页不用字",
+        "把人藏在门后头",
+        "尾巴伸到下一页",
+        "你先写，我听着",
+        "留个窟窿给你填字",
+        "封面你来题",
+        "画人走了以后的屋子",
+        "两页拼着看"
+       ],
+       "mate": [
+        "鸭子留着吧",
+        "这页你画，我不写了",
+        "就长这样",
+        "你比我先想到"
+       ]
+      },
+      "makes": [
+       {
+        "id": "tigers",
+        "title": "老虎的十二张",
+        "text": "十二张原画，一张没扔。涂黑那张背面，写着 TA 的字。",
+        "rounds": 11,
+        "lv": 5,
+        "requires": {},
+        "steps": [
+         "TA 说有只老虎。你问，多大。TA 说，尾巴能搭扶手上。",
+         "头一张老虎像猫。TA 说，那就写它小时候。",
+         "停电那页你涂了一整张黑，就留了两只眼睛。",
+         "末一页两双拖鞋。你画的，是你俩那两双。"
+        ],
+        "with": [
+         "rd_pair",
+         "rd_write",
+         "rd_poem"
+        ],
+        "feat": true,
+        "tag": "illustration"
+       },
+       {
+        "id": "ducks",
+        "title": "一只鸭子",
+        "text": "印出来，鸭子在第九页。有小孩写信来，只问鸭子。",
+        "rounds": 13,
+        "lv": 7,
+        "requires": {
+         "minAge": 16
+        },
+        "steps": [
+         "故事里没有鸭子。你画了一只。",
+         "TA 说删了。你说行，又画了一只更小的。",
+         "TA 改了三天字，给它添了一句话。"
+        ],
+        "with": [
+         "rd_pair",
+         "rd_write",
+         "rd_poem"
+        ],
+        "money": 5,
+        "feat": true,
+        "tag": "illustration"
+       },
+       {
+        "id": "plates",
+        "title": "一套插图",
+        "text": "晾了一屋子，走路得踮着脚。",
+        "rounds": 8,
+        "lv": 5,
+        "requires": {},
+        "steps": [
+         "先把字念一遍，念到哪儿停住，就画哪儿。",
+         "有一张画完了，TA 把字减了一半。",
+         "边角空着的地方，画了一只路过的蚂蚁。"
+        ],
+        "with": [
+         "rd_pair",
+         "rd_write",
+         "rd_poem"
+        ],
+        "again": true,
+        "tag": "illustration"
+       },
+       {
+        "id": "wordless",
+        "title": "没有字的画册",
+        "text": "一个字没有。字那块地方，给 TA 留着。",
+        "rounds": 7,
+        "lv": 5,
+        "requires": {},
+        "steps": [
+         "没人给你写，你先画。画了一扇开着的门。",
+         "后头四页，都是门里头的事。"
+        ],
+        "again": true,
+        "tag": "illustration"
+       }
+      ]
+     },
+     {
+      "id": "pt_cover",
+      "name": "画歌的封面",
+      "lv": 5,
+      "spots": [
+       "corner_qing",
+       "corner_mei",
+       "compound_corner_qing",
+       "compound_corner_mei",
+       "hotel_corner",
+       "tongzi_corner_qing",
+       "tongzi_corner_mei",
+       "villa_corner_qing",
+       "villa_corner_mei",
+       "yard_corner_qing",
+       "yard_corner_mei",
+       "office_desk",
+       "away_desk",
+       "desk_qing",
+       "kid_desk_qing",
+       "desk_mei",
+       "kid_desk_mei",
+       "compound_desk_qing",
+       "compound_kid_desk_qing",
+       "compound_desk_mei",
+       "compound_kid_desk_mei",
+       "middle_desk",
+       "new_desk",
+       "kid_new_desk",
+       "nook_desk_qing",
+       "nook_desk_mei",
+       "class_desk",
+       "rent_desk",
+       "tongzi_desk_qing",
+       "tongzi_kid_desk_qing",
+       "tongzi_desk_mei",
+       "tongzi_kid_desk_mei",
+       "villa_desk_qing",
+       "villa_kid_desk_qing",
+       "villa_desk_mei",
+       "villa_kid_desk_mei",
+       "yard_desk_qing",
+       "yard_kid_desk_qing",
+       "yard_desk_mei",
+       "yard_kid_desk_mei",
+       "villa_bench",
+       "compound_bench"
+      ],
+      "anywhere": true,
+      "like": "sketch",
+      "requires": {
+       "minAge": 8
+      },
+      "stats": {
+       "charm": 0.3,
+       "mind": 0.08
+      },
+      "needs": {
+       "mood": 9,
+       "energy": -4
+      },
+      "money": 0,
+      "xp": 1.2,
+      "says": {
+       "raw": [
+        "歌名写哪儿",
+        "你再唱一遍",
+        "听着是蓝的吧",
+        "画了个喇叭，土",
+        "那句唱的是谁",
+        "圆的不好画",
+        "字比画大了",
+        "别停，我还没画完"
+       ],
+       "good": [
+        "听着听着，就画成了",
+        "前奏那块留空",
+        "副歌画亮一点",
+        "不画人，画凳子",
+        "这一笔跟着你那拍子",
+        "名字写小点",
+        "唱到这儿下雨了",
+        "一张纸折三折"
+       ],
+       "mate": [
+        "你画的是第二段吧",
+        "这歌还没名字呢",
+        "就要这个颜色",
+        "你先画，我照着唱"
+       ]
+      },
+      "makes": [
+       {
+        "id": "cassette",
+        "title": "头一盘的封面",
+        "text": "折三折，塞进盒里正好。背面拿尺子打了格，留着写歌名。",
+        "rounds": 9,
+        "lv": 5,
+        "requires": {},
+        "steps": [
+         "TA 哼了四句，停了。你说别停，刚画到窗户。",
+         "歌里没提下雨。你画了雨，TA 听着听着，加了一段。",
+         "名字想了八个，最后写的是头一个。"
+        ],
+        "with": [
+         "guitar"
+        ],
+        "feat": true,
+        "tag": "illustration"
+       },
+       {
+        "id": "sleeve",
+        "title": "又一张封面",
+        "text": "听的人先看见画，后听见歌。",
+        "rounds": 7,
+        "lv": 5,
+        "requires": {},
+        "steps": [
+         "听了三遍才动笔。",
+         "TA 改了一个音，你把灯挪了个地方。",
+         "边上留了一指宽的白，给歌名。"
+        ],
+        "with": [
+         "guitar"
+        ],
+        "again": true,
+        "tag": "illustration"
+       },
+       {
+        "id": "nosong",
+        "title": "还没有歌的封面",
+        "text": "先画出来搁着。什么时候有了歌，什么时候用。",
+        "rounds": 6,
+        "lv": 5,
+        "requires": {},
+        "steps": [
+         "没人在唱，你画了个没人坐的凳子。",
+         "歌名那块空着，画了一条横线。"
+        ],
+        "again": true,
+        "tag": "illustration"
+       }
+      ]
+     },
+     {
+      "id": "pt_stall",
+      "name": "支摊给人画",
+      "lv": 6,
+      "spots": [
+       "river_bridge",
+       "market_bench",
+       "fair_bench",
+       "store_bench",
+       "bike_bench"
+      ],
+      "anywhere": false,
+      "like": "sketch",
+      "requires": {
+       "minAge": 14
+      },
+      "stats": {
+       "charm": 0.36
+      },
+      "needs": {
+       "mood": 4,
+       "energy": -9
+      },
+      "money": 0.6,
+      "xp": 1,
+      "says": {
+       "raw": [
+        "坐了俩钟头没开张",
+        "画完了，人家没要",
+        "笑一笑啊您",
+        "小孩坐不住",
+        "找不开零钱",
+        "天冷，笔都硬了",
+        "风把牌子刮倒了",
+        "这位不肯摘帽子"
+       ],
+       "good": [
+        "您甭摆架子，说话",
+        "五分钟，坐好了",
+        "排着队呢",
+        "这位是回头客",
+        "画俩人，收一份",
+        "两口子靠近点",
+        "多添了只狗，不收钱",
+        "今儿个手顺"
+       ],
+       "mate": [
+        "我给你看着摊",
+        "先画我，招招人",
+        "收摊吃面去"
+       ]
+      },
+      "makes": [
+       {
+        "id": "opening",
+        "title": "头一天出摊",
+        "text": "开张的是个来问路的。画完那人才想起来要去哪儿。",
+        "rounds": 8,
+        "lv": 6,
+        "requires": {},
+        "steps": [
+         "支了个凳子，立了块牌子，牌子上自己都不好意思看。",
+         "坐了一上午，画的全是走过去的腿。",
+         "有个人站住了，问车站怎么走。你说，您先坐。"
+        ],
+        "money": 1,
+        "tag": "portrait"
+       },
+       {
+        "id": "couple",
+        "title": "一对没说话的",
+        "text": "来的时候隔着一个人坐。画上，你给画近了。",
+        "rounds": 9,
+        "lv": 6,
+        "requires": {
+         "minAge": 18
+        },
+        "steps": [
+         "两个人坐下，一个看东，一个看西。",
+         "你画得慢。画到第三支铅笔，有一个先笑了。",
+         "画卷起来，两个人一人攥着一头走的。"
+        ],
+        "money": 2,
+        "tag": "portrait"
+       },
+       {
+        "id": "stallday",
+        "title": "出了一天摊",
+        "text": "收摊数了数，画了十一张，有一张忘了收钱。",
+        "rounds": 6,
+        "lv": 6,
+        "requires": {},
+        "steps": [
+         "头一个是小孩，举着糖，画完糖没了。",
+         "有个人画完不走，坐在边上看你画别人。",
+         "天黑了，就着路灯，又画了一个。"
+        ],
+        "money": 1,
+        "again": true,
+        "tag": "portrait"
+       }
+      ]
+     },
+     {
+      "id": "pt_wall",
+      "name": "画一面墙",
+      "lv": 7,
+      "spots": [
+       "compound_board",
+       "alley_night",
+       "bike_shed",
+       "school_gate"
+      ],
+      "anywhere": true,
+      "like": "study",
+      "requires": {
+       "minAge": 14
+      },
+      "stats": {
+       "charm": 0.28,
+       "body": 0.14
+      },
+      "needs": {
+       "mood": 8,
+       "energy": -12
+      },
+      "money": 0,
+      "xp": 1.1,
+      "says": {
+       "raw": [
+        "漆滴鞋里了",
+        "近了看不出是嘛",
+        "梯子晃",
+        "这条线怎么跑那边去了",
+        "刷子掉毛了",
+        "够不着，差一拃",
+        "胳膊抬不起来了",
+        "哪个孩子摸了一手"
+       ],
+       "good": [
+        "退到街对面看",
+        "裂缝就当树枝",
+        "从最高那儿往下画",
+        "水管也画进去",
+        "下雨也不怕了",
+        "留个角给小孩画",
+        "这块太阳照得着",
+        "过路的，让一让"
+       ],
+       "mate": [
+        "我给你扶着梯子",
+        "高的归你，矮的归我",
+        "你脸上有绿的"
+       ]
+      },
+      "makes": [
+       {
+        "id": "wall",
+        "title": "拐角那面墙",
+        "text": "画完第二天，有人把自行车从那儿挪开了。往后再没人往那儿停。",
+        "rounds": 14,
+        "lv": 7,
+        "requires": {},
+        "steps": [
+         "先刮墙皮。底下露出来一层旧的蓝。",
+         "裂缝有一人多高。你顺着它，画成了一棵树。",
+         "有个孩子问能不能帮忙。你递过去一把小刷子。",
+         "下了一场雨，淋花了半边。那半边像是起雾，没改。",
+         "收了梯子，退到街对面，买菜的都站住了。"
+        ],
+        "feat": true,
+        "tag": "mural"
+       },
+       {
+        "id": "shutters",
+        "title": "卷帘门上",
+        "text": "白天看不见，关了门才有。收摊的都多看一眼。",
+        "rounds": 11,
+        "lv": 7,
+        "requires": {
+         "minAge": 18
+        },
+        "steps": [
+         "铁皮是一棱一棱的，得一棱一棱地画。",
+         "老板说画什么都行。你画了老板。",
+         "夜里拉下来，路灯正好照着。"
+        ],
+        "money": 4,
+        "again": true,
+        "tag": "mural"
+       }
+      ]
+     },
+     {
+      "id": "pt_big",
+      "name": "画一张大的",
+      "lv": 8,
+      "spots": [
+       "corner_qing",
+       "corner_mei",
+       "compound_corner_qing",
+       "compound_corner_mei",
+       "hotel_corner",
+       "tongzi_corner_qing",
+       "tongzi_corner_mei",
+       "villa_corner_qing",
+       "villa_corner_mei",
+       "yard_corner_qing",
+       "yard_corner_mei",
+       "office_desk",
+       "away_desk",
+       "desk_qing",
+       "kid_desk_qing",
+       "desk_mei",
+       "kid_desk_mei",
+       "compound_desk_qing",
+       "compound_kid_desk_qing",
+       "compound_desk_mei",
+       "compound_kid_desk_mei",
+       "middle_desk",
+       "new_desk",
+       "kid_new_desk",
+       "nook_desk_qing",
+       "nook_desk_mei",
+       "class_desk",
+       "rent_desk",
+       "tongzi_desk_qing",
+       "tongzi_kid_desk_qing",
+       "tongzi_desk_mei",
+       "tongzi_kid_desk_mei",
+       "villa_desk_qing",
+       "villa_kid_desk_qing",
+       "villa_desk_mei",
+       "villa_kid_desk_mei",
+       "yard_desk_qing",
+       "yard_kid_desk_qing",
+       "yard_desk_mei",
+       "yard_kid_desk_mei"
+      ],
+      "anywhere": true,
+      "like": "study",
+      "requires": {
+       "minAge": 16
+      },
+      "stats": {
+       "charm": 0.34,
+       "mind": 0.14
+      },
+      "needs": {
+       "mood": 5,
+       "energy": -10
+      },
+      "money": 0,
+      "xp": 1.3,
+      "says": {
+       "raw": [
+        "屋里转不开身了",
+        "画到这头，忘了那头",
+        "踩着凳子也够不着",
+        "颜料又见底了",
+        "这块刮了重来",
+        "晾哪儿啊这么大",
+        "越画越小气",
+        "这只脚画了三天"
+       ],
+       "good": [
+        "今天就画一只手",
+        "刮掉的也在底下",
+        "不急，等它干",
+        "远处的人别画脸",
+        "挪到门口去看",
+        "这个颜色等了一礼拜",
+        "人坐那儿正好",
+        "差一点，别补了"
+       ],
+       "mate": [
+        "饭搁门口了",
+        "我在画上哪儿呢",
+        "开开窗户，味儿大"
+       ]
+      },
+      "makes": [
+       {
+        "id": "everyone",
+        "title": "全楼的人",
+        "text": "二十三个人站在一张画上。有三个，已经不住这儿了。",
+        "rounds": 20,
+        "lv": 8,
+        "requires": {
+         "minAge": 18
+        },
+        "steps": [
+         "列了一张单子，谁站哪儿。改了四回。",
+         "早点铺的说站边上就行。你把人画在了正当中。",
+         "有一位照着旧照片画的，挨着谁站，你问了三家。",
+         "当中空出来两个人的地方，留到末尾才画。",
+         "抬下楼，靠着墙，大伙挨个找自己。"
+        ],
+        "feat": true,
+        "tag": "oil"
+       },
+       {
+        "id": "seasons",
+        "title": "一扇窗户，四张",
+        "text": "同一扇窗户，画了一整年。第四张上，窗台多了一双手套。",
+        "rounds": 20,
+        "lv": 8,
+        "requires": {
+         "minAge": 24
+        },
+        "steps": [
+         "春天那张，窗台上搁着一盆刚冒头的葱。",
+         "夏天那张，窗户大开着，屋里没人。",
+         "秋天那张画了两遍。头一遍太好看了，不像。",
+         "冬天那张，玻璃上有人拿手指头写了个字。"
+        ],
+        "feat": true,
+        "tag": "oil"
+       },
+       {
+        "id": "canvas",
+        "title": "又一张大的",
+        "text": "让人买走了。墙上空出来一块，比别处白。",
+        "rounds": 14,
+        "lv": 8,
+        "requires": {
+         "minAge": 18
+        },
+        "steps": [
+         "绷布，钉子咬在嘴里，一颗一颗往外拿。",
+         "头三天只画了底子，看着像没画。",
+         "有一块刮了六回。底下那五层，透上来一点。"
+        ],
+        "money": 6,
+        "again": true,
+        "tag": "oil"
+       }
+      ]
+     },
+     {
+      "id": "pt_show",
+      "name": "办一回展",
+      "lv": 9,
+      "spots": [
+       "lib_seat",
+       "tea_stage",
+       "corner_qing",
+       "corner_mei",
+       "compound_corner_qing",
+       "compound_corner_mei",
+       "hotel_corner",
+       "tongzi_corner_qing",
+       "tongzi_corner_mei",
+       "villa_corner_qing",
+       "villa_corner_mei",
+       "yard_corner_qing",
+       "yard_corner_mei"
+      ],
+      "anywhere": true,
+      "like": "study",
+      "requires": {
+       "minAge": 20
+      },
+      "stats": {
+       "charm": 0.38
+      },
+      "needs": {
+       "mood": 6,
+       "energy": -9
+      },
+      "money": 0,
+      "xp": 1.3,
+      "says": {
+       "raw": [
+        "挂歪了，左边高",
+        "这张行不行啊",
+        "先把画翻过去",
+        "标签写错了",
+        "钉子不够了",
+        "要是没人来呢",
+        "灯照着反光",
+        "这张不挂了"
+       ],
+       "good": [
+        "两张当中得空开",
+        "小的挂低点，给孩子看",
+        "这张对着门",
+        "让人自己看",
+        "有人看了一个钟头",
+        "灯再低点",
+        "不卖，借你挂一年",
+        "签名写小点"
+       ],
+       "mate": [
+        "我站门口数着呢",
+        "有人问那张画的是谁",
+        "水和瓜子都备了"
+       ]
+      },
+      "makes": [
+       {
+        "id": "show",
+        "title": "借来的那间屋",
+        "text": "来了四十来个人，有一半是楼里的。画的什么，数这一半看得最懂。",
+        "rounds": 18,
+        "lv": 9,
+        "requires": {},
+        "steps": [
+         "从床底下、柜子顶上找出来六十张，挑了二十张。",
+         "有一张是八岁画的。你挂在了头一个。",
+         "有个人在一张画前头站了一下午，没说为什么。",
+         "收展那天，留言本上有一句：桥没这么歪。"
+        ],
+        "money": 8,
+        "feat": true,
+        "tag": "show"
+       },
+       {
+        "id": "show_far",
+        "title": "外地也挂了",
+        "text": "你站在人堆里听。有人指着画说，这楼我好像住过。",
+        "rounds": 18,
+        "lv": 9,
+        "requires": {
+         "minAge": 28
+        },
+        "steps": [
+         "画装了箱，箱子上写着：别压，有楼。",
+         "那边的灯比家里亮，颜色都往前走了一步。",
+         "有人问，画上这两扇门，后来呢。"
+        ],
+        "money": 12,
+        "feat": true,
+        "tag": "show"
+       },
+       {
+        "id": "show_more",
+        "title": "又挂了几天",
+        "text": "摘下来的时候，钉子眼你没补，说下回还用。",
+        "rounds": 13,
+        "lv": 9,
+        "requires": {},
+        "steps": [
+         "今年就挂了五张。五张够了。",
+         "有个孩子坐在地上，照着其中一张画。",
+         "你走过去，把自己的铅笔递过去了。"
+        ],
+        "money": 3,
+        "again": true,
+        "tag": "show"
+       }
+      ]
+     },
+     {
+      "id": "pt_teach",
+      "name": "带徒弟",
+      "lv": 10,
+      "spots": [
+       "corner_qing",
+       "corner_mei",
+       "compound_corner_qing",
+       "compound_corner_mei",
+       "hotel_corner",
+       "tongzi_corner_qing",
+       "tongzi_corner_mei",
+       "villa_corner_qing",
+       "villa_corner_mei",
+       "yard_corner_qing",
+       "yard_corner_mei",
+       "compound_bench",
+       "lib_seat",
+       "river_rail"
+      ],
+      "anywhere": true,
+      "like": "sketch",
+      "requires": {
+       "minAge": 20
+      },
+      "stats": {
+       "charm": 0.3,
+       "mind": 0.16
+      },
+      "needs": {
+       "mood": 9,
+       "energy": -7
+      },
+      "money": 0.3,
+      "xp": 1.2,
+      "says": {
+       "raw": [
+        "别在我那张上画",
+        "笔不是这么攥的",
+        "说多了，不听",
+        "又把我的蓝使完了",
+        "先别擦",
+        "我当年也这样",
+        "坐近点，看手",
+        "谁教你画六个指头的"
+       ],
+       "good": [
+        "画错了留着",
+        "这一笔我不会，你教我",
+        "先看，看够了再画",
+        "别学我的手，学你的眼",
+        "快比我强了",
+        "这张你签名",
+        "不改了，改了就成我的了",
+        "我在边上，你画"
+       ],
+       "mate": [
+        "画的是咱俩",
+        "你教，我削铅笔",
+        "比你小时候坐得住"
+       ]
+      },
+      "makes": [
+       {
+        "id": "pupil",
+        "title": "徒弟画的你",
+        "text": "鼻子大得没边。你说像，挂在了自己那张旁边。",
+        "rounds": 14,
+        "lv": 10,
+        "requires": {},
+        "steps": [
+         "头一天，就让画一个碗。画了十七个。",
+         "第十七个碗，有了影子。",
+         "徒弟问什么时候能画人。你说，坐我对面。",
+         "徒弟画得慢，你坐着没动，腿麻了。"
+        ],
+        "feat": true,
+        "tag": "class"
+       },
+       {
+        "id": "lesson",
+        "title": "下午的课",
+        "text": "散了以后，桌上多了一张没写名字的。画的是你的背影。",
+        "rounds": 8,
+        "lv": 10,
+        "requires": {},
+        "steps": [
+         "今天画鸡蛋。画完，一人一个，吃了。",
+         "有个孩子把天涂成黄的。你说，再黄点。",
+         "收笔的时候数了数，少了一支蓝的。"
+        ],
+        "again": true,
+        "tag": "class"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "pingpong",
+    "line": "sport",
+    "name": "乒乓球",
+    "ages": [
+     6,
+     90
+    ],
+    "requires": {},
+    "counts": [],
+    "ranks": [
+     "会发球了",
+     "接得住了",
+     "楼里能打几个",
+     "会搓球了",
+     "街道上有名",
+     "有了绝招",
+     "区里挂号",
+     "市里打过",
+     "有人专程来",
+     "一辈子的手"
+    ],
+    "ways": [
+     {
+      "id": "sp_pp_wall",
+      "name": "对着墙打",
+      "lv": 0,
+      "spots": [
+       "school_yard",
+       "middle_yard",
+       "away_field",
+       "square_ground"
+      ],
+      "anywhere": true,
+      "like": "laps",
+      "requires": {},
+      "stats": {
+       "body": 0.3
+      },
+      "needs": {
+       "energy": -7,
+       "mood": 4
+      },
+      "money": 0,
+      "xp": 1,
+      "says": {
+       "raw": [
+        "球又滚沟里了",
+        "怎么老打飞",
+        "捡球比打球累"
+       ],
+       "good": [
+        "一百个没断",
+        "手腕松一点",
+        "再来一百个"
+       ],
+       "mate": [
+        "你发球",
+        "这个不算，重来"
+       ]
+      },
+      "makes": [
+       {
+        "id": "hundred",
+        "title": "连着一百个",
+        "text": "数到一百，一个没掉，嗓子都数哑了。",
+        "rounds": 4,
+        "lv": 0,
+        "requires": {},
+        "tag": "record"
+       },
+       {
+        "id": "again",
+        "title": "自己的新纪录",
+        "text": "又比上回多了几个，拿粉笔写在墙上。",
+        "rounds": 8,
+        "lv": 1,
+        "requires": {},
+        "again": true,
+        "tag": "record"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
 };

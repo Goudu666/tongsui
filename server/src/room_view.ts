@@ -128,8 +128,8 @@ function snapshot(s: LifelineMatch, role: Role) {
     // 封着的字（sealed.ts）一个都不许漏出去，只走 sealedView()
     // 背后贴的条（back.ts）、起的外号（nick.ts）：各人看得见的那一份走 OP.BACK、OP.NICK（room_prank.ts），这儿一个字不带
     // duet 不原样给：里面有「对门当年猜我会选什么」，只走 duetView()
-    if (k === "rng" || k === "seed" || k === "world" || k === "duet" || k === "sealed" || k === "back" || k === "nick" || k === "tell") continue;
-    view[k] = (life as any)[k];
+    if (k === "rng" || k === "seed" || k === "world" || k === "duet" || k === "sealed" || k === "back" || k === "nick" || k === "tell" || k === "free") continue; // free：停下来的日子，走 WORLD
+    view[k] = k === "persons" ? pursuitSight(life.persons) : (life as any)[k]; // 爱好里各条线自己的一格不带（pursuit.ts）
   }
   // 生在几等人家、住哪儿（birth.ts）：投胎页上头那一条、对门牌子上「TA 住哪儿」读它。只加了可选字段
   view.rolls = rollsView(life);
@@ -261,6 +261,8 @@ function worldView(s: LifelineMatch) {
     var p = life.persons![r];
     needs[r] = { hunger: r1(p.needs.hunger), energy: r1(p.needs.energy), mood: r1(p.needs.mood), clean: r1(p.needs.clean) };
     money[r] = p.money;
+    var fa = a ? freeAct(life, CONTENT, r) : null; // 岁数停着、一直在做一样（free.ts）：动作借的是现成行动的
+    if (fa) { actors[r].act = fa.act; actors[r].spot = fa.spot; actors[r].sleep = fa.sleep; }
     if (!p.alive || !a) continue;
     // 孩子（family.ts，docs/FAMILY.md）：没有就不发。只加了可选字段，PROTOCOL_VERSION 不动
     var kv = kidView(life, r);
@@ -335,8 +337,11 @@ function worldView(s: LifelineMatch) {
     walk: walkView(s),
     // 商量着来（talk.ts）：有这一栏的服务器才认 TALK。只加了可选字段，PROTOCOL_VERSION 不动
     talk: {},
+    // 爱好（pursuit.ts）：各样几级、离下一级几成、是不是岁数压着；free（free.ts）：岁数停着没有、谁在一直做什么。有 free 这一栏的服务器才认 PURSUIT。没停着是空的。只加了可选字段，PROTOCOL_VERSION 不动
+    pursuit: { qing: pursuitView(life, CONTENT, "qing"), mei: pursuitView(life, CONTENT, "mei") },
+    free: roomFreeView(s),
     // 等谁、还有几秒影子替他定；still：日子停着（走了的那个人在看，活着的那个人不在）。只加了可选字段，PROTOCOL_VERSION 不动
     hold: holdView(s),
-    still: !s.record.life!.tell && !roomRuns(s, life) && !roomPens(s).length && !sideStill(s), // 有人对着纸写字、两个人在楼顶看天也停着，那不是「等 TA 回来」（谁在写走 SEALED 的 pen）
+    still: !life.free && !s.record.life!.tell && !roomRuns(s, life) && !roomPens(s).length && !sideStill(s), // 有人对着纸写字、两个人在楼顶看天也停着，那不是「等 TA 回来」（谁在写走 SEALED 的 pen）
   };
 }

@@ -103,6 +103,8 @@ func _play(label: String, who: Array, long: float) -> void:
 			for one: Dictionary in book._shots:
 				if int(one.by) != k or one.how == "pick" or i < 90 + int(0.2 / DT):
 					continue
+				if float(one.t) + Pursuit.Birdie.LAG > clock - t + long - DT * 3.0:
+					continue        # 收场的时候拍子才抡到一半，这一下不算
 				var u: float = clock - float(one.t) - Pursuit.Birdie.LAG
 				if absf(u) > 0.13:
 					continue

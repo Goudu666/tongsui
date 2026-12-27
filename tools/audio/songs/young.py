@@ -1,5 +1,6 @@
 """young《压马路》：城市流行，两个人逛街。108 BPM，40 小节。"""
 from .band import drums as real_kit
+from . import layers
 from .engine import *
 from .palette import *
 from .theme import *
@@ -151,6 +152,7 @@ def build():
     nn = s.play(ng, lambda mm, d, v: fm(mm, 1.2, v, 1.0, .7, .5, 1.4, .5, .22), "ng", late=.006)
     np_ = s.play([(b, du, mm, .6) for b, du, _, h, _ in ch for mm in h], lambda mm, d, v: synth(mm, d, v, 5, 12, 1, 0, 600, 200, 1, .7, .4, .5, .9, .9), "np", human=0)
     s.put("night", "night", verb(nn / np.abs(nn).max() * .8 + hp(np_, 200) / np.abs(np_).max(), 2.6, .4, 5000), -27)
+    layers.arp(s, ch, (0, 27), -30)
     s.warm(2.5, -1, 0, -3)
     s.arc([(0, -1.5), (V1, -3), (PRE, -2), (CH1, 0), (BRK, -3), (CH2, .3), (OUT, -2)])
     s.bloom([(CH1, BRK), (CH2, OUT)], 5, 4, 4)

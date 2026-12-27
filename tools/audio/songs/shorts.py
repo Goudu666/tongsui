@@ -129,7 +129,7 @@ def life(age):
     drums(s, age, big, small, fill)
     s.put("qing", "q", Q[age](s, q), -20)
     s.put("mei", "m", M[age](s, m), -20)
-    x = sum(s.stems.values())
+    x = sum(fold(s.stems).values())
     cut = lambda k, t: x[n_of(s.t(at[k])):][:n_of(t)].copy()
     lens = {"rise": 2.7, "pass": p4 * 60 / bpm + 1.5, "top": t4 * 60 / bpm + 1.5, "miss": 4.2, "call_qing": max(3.4, 7 * z * 60 / bpm), "call_mei": max(3.4, 7 * z * 60 / bpm), "resonance": max(6.0, 10 * 60 / bpm), "mismatch": max(5.0, 9 * 60 / bpm)}
     out = {age + "_" + k: cut(k, min(v, 8.0)) for k, v in lens.items()}
@@ -164,7 +164,7 @@ def grow(age):
     s.add(f, s.t(o + 4) - t, riser(t, 400, 8000, 7, tone=P(5)))
     s.put("base", "riser", f, -30)
     drums(s, age, [(o, .8)], [(o + 1, .7)], [(o + 2 + i * .25, .4 + .07 * i) for i in range(8)])
-    x = sum(s.stems.values())
+    x = sum(fold(s.stems).values())
     return {"grow_" + age: x[:n_of(bars * 240 / bpm + .2)]}
 
 

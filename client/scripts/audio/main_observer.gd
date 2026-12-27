@@ -25,7 +25,10 @@ const WORLD_READS := ["actors", "weather", "stage3d"]
 const STAGE3D_READS := ["figures"]
 ## 一直做一件事（audio/work_sound.gd）另外从小人身上读的：演哪一出、演到第几秒、几分功夫、是不是在跑圈；从 pursuit3d.gd 读的：排好的花样、球的一脚一脚、歇了几秒
 const WORK_READS := ["live", "loop_t", "skill", "stage", "jogging", "vs", "vs_t"]
-const PURSUIT_READS := ["_plan", "_hits", "_breath"]
+const PURSUIT_READS := ["_plan", "_hits", "_breath", "birdie"]
+## 羽毛球（birdie3d.gd）的单子；水里（swim3d.gd）在哪儿、下水几秒、这一帧溅起来的水
+const BIRDIE_READS := ["_shots"]
+const POOL_READS := ["spot", "wet", "go", "rest", "trick", "long", "clock", "pushed", "splashes"]
 ## 从 3D 小人（scripts/world3d/motion3d.gd）读的：一整步走到哪儿（0 左脚落地、0.5 右脚落地）、走没走、跑没跑
 const FIGURE_READS := ["phase", "walking", "_runs"]
 const CLOSE_STEP := 0.2  ## 站住以后，拖在后头那只脚并过去要这么久（motion3d.gd 的 _momentum）

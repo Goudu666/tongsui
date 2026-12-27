@@ -113,12 +113,18 @@ const Muscles := preload("res://scripts/world3d/muscles3d.gd")
 const Daily := preload("res://scripts/world3d/daily3d.gd")
 const Carry := preload("res://scripts/world3d/carry3d.gd")
 const Acting := preload("res://scripts/world3d/acting3d.gd")
+const Life := preload("res://scripts/world3d/life3d.gd")
 const ActingChild := preload("res://scripts/world3d/acting_child3d.gd")
 const ActingTeen := preload("res://scripts/world3d/acting_teen3d.gd")
 const ActingMiddle := preload("res://scripts/world3d/acting_middle3d.gd")
 const ActingOld := preload("res://scripts/world3d/acting_old3d.gd")
 var _acting: RefCounted = null   ## 主角青年时一套一套的表演（acting3d.gd）
 var _daily: RefCounted = null
+var vs: Node3D = null            ## 隔着球台跟谁打（stage3d 喂，站到位了才给）；空着就是一个人对着墙打
+var vs_t := 0.0                  ## 两个人照同一个钟
+var _life: RefCounted = null     ## 真人的底子（life3d.gd），垫在姿势底下
+var _life_t := 0.0
+var _mirror := INF               ## 底子照哪边镜像，-1 到 1：转过身去的工夫慢慢翻，一下翻过去胯会先跳一下
 var _crisp := false              ## 这会儿演的是定好了时间的关键姿势，弹簧跟紧，别把节奏抹平
 var _turn_u := -1.0              ## 原地转身转到几成；-1 没在转
 var _turn_yaw := 0.0
@@ -216,6 +222,10 @@ func animate(delta: float) -> void:
 		emote_t += delta
 	felt = lerpf(felt, clampf(mood, -1.0, 1.0), 1.0 - exp(-delta / 0.8))
 	_gear()
+	if _pivot_t < 0.0:      # 原地转身有自己的先后（头、胸、胯、脚），这会儿底子停住，等转完再接着走
+		_life_t += delta
+	if _pivot_t < 0.0 or not is_finite(_mirror):
+		_mirror = move_toward(_mirror, float(_face_dir()), delta * 2.5) if is_finite(_mirror) else float(_face_dir())
 	var state := "zzz" if asleep else (("run" if _runs else "walk") if walking else ("do:" + loop + live if loop != "" else ("em:" + emote if emote != "" or duet == "" else "duo:" + duet)))
 	_settle += delta
 	_off += delta
@@ -1322,6 +1332,7 @@ func _target_pose() -> Dictionary:
 		_pose_walk(p, face_dir)
 	elif loop != "" and live != "" and muscles != null:
 		_everyday().play(p, live, loop_t, face_dir)
+		_alive(p, live)
 	elif loop != "":
 		p.yaw = _facing(face_dir * deg_to_rad(32.0))
 		var own := _lively() and loop in MANNERED
@@ -1330,6 +1341,8 @@ func _target_pose() -> Dictionary:
 		_pose_loop(p, loop, face_dir)
 		if own:
 			_actor().manner_face(p, loop, _beat_t())
+		if muscles != null:
+			_alive(p, loop)
 	elif emote != "":
 		p.yaw = face_dir * deg_to_rad(38.0)
 		if _can_act(emote):
@@ -1349,6 +1362,85 @@ func _target_pose() -> Dictionary:
 	if walking and is_finite(heading):
 		p.yaw = heading
 	return p
+
+
+## 手上有活的时候身子也是活的：胯、胸、头跟着真人的底子动，手还在原来要够的地方，脚踩着不挪
+func _alive(p: Dictionary, what: String) -> void:
+	if what in Life.OWN:
+		return
+	var row: Array = Life.WORK.get(what, Life.ANY)
+	var some := 1.0 - 0.85 * clampf(float(p.get("squat", 0.0)), 0.0, 1.0)      # 蹲着：膝盖折紧了，胯没处挪
+	var feet := [_ankle_of(p, 1.0), _ankle_of(p, -1.0)]
+	var roll := (p.get("hips", Vector3.ZERO) as Vector3).z
+	_undertone(p, row[0], row[1], float(row[2]) * some, float(row[3]) * some * (0.5 if stage == "childhood" else 1.0), place.has("seat") or p.has("own_stool"))
+	roll -= (p.hips as Vector3).z
+	_keep_feet(p, feet, roll)
+
+
+## 叠一层真人的动静：body、head 各几成。seated：屁股坐在凳子上，胯不挪、只略微歪一歪，动的是腰往上
+func _undertone(p: Dictionary, a: String, b: String, body: float, head: float, seated := false, shift := 1.0) -> void:
+	if _life == null:
+		_life = Life.new()
+	var r: PackedFloat32Array = _life.at(a, b, _life_t, _seed)
+	var m := _mirror
+	var hips := body * (0.35 if seated else 1.0)
+	if not seated:
+		# 上身往哪边歪，胯就往另一边让一点，重心才留在脚底下
+		p.x = float(p.get("x", 0.0)) + m * (r[0] / Life._tall * shift + r[4] * 0.14 + r[7] * 0.07) * body * height
+		p.z = float(p.get("z", 0.0)) + (r[1] / Life._tall * shift - r[2] * 0.14 - r[5] * 0.07) * body * height
+	_add(p, "hips", Vector3(r[2], m * r[3], m * r[4]) * hips)
+	p.tip = r[2] * hips               # 胯前后歪的这一点，脚踝要找回来，不然脚尖扎进地里
+	var chest := Vector3(r[5], m * r[6], m * r[7]) * body
+	_add(p, "spine", chest * 0.5)
+	_add(p, "chest", chest * 0.5)
+	var top := Vector3(r[8], m * r[9], m * r[10]) * head
+	_add(p, "neck", top * 0.45)
+	_add(p, "head", top * 0.55)
+
+
+## 走路一步和一步不一样：腰往上叠一点真人的动静，胯和脚不碰（碰了脚就在地上滑）
+func _unlike(p: Dictionary) -> void:
+	if _life == null:
+		_life = Life.new()
+	var r: PackedFloat32Array = _life.at("wait2", "gangly", _life_t, _seed)
+	var m := _mirror
+	var chest := Vector3(r[5], m * r[6], m * r[7]) * 0.30
+	_add(p, "spine", chest * 0.5)
+	_add(p, "chest", chest * 0.5)
+	_add(p, "head", Vector3(r[8], m * r[9], m * r[10]) * 0.12)
+	for n: String in ["l", "r"]:
+		_add(p, "sh_" + n, Vector3((r[5] if n == "l" else r[10]) * 0.35, 0, 0))
+
+
+## 照姿势 p 算脚踝在哪（root 坐标），和它的俯仰
+func _ankle_of(p: Dictionary, sg: float) -> Vector3:
+	var n := "l" if sg > 0.0 else "r"
+	var hb := Basis.from_euler(p.get("hips", Vector3.ZERO))
+	var hip := Vector3(float(p.get("x", 0.0)), _hip_y + float(p.get("y", 0.0)), float(p.get("z", 0.0)))
+	var th := hb * Basis.from_euler(p.get("th_" + n, Vector3.ZERO))
+	return hip + hb * _leg_at(sg) + th * Vector3(0, -float(_spec.thigh), 0) + th * Basis.from_euler(p.get("kn_" + n, Vector3.ZERO)) * Vector3(0, -float(_spec.shin), 0)
+
+
+## 胯挪过、歪过以后，两只脚还踩回原来的地方：够不着就把胯落低一点
+func _keep_feet(p: Dictionary, feet: Array, roll: float) -> void:
+	var hb := Basis.from_euler(p.get("hips", Vector3.ZERO))
+	var most: float = (float(_spec.thigh) + float(_spec.shin)) * 0.997
+	var drop := 0.0
+	for i in 2:
+		var jt := Vector3(float(p.x), _hip_y + float(p.y), float(p.z)) + hb * _leg_at(1.0 - 2.0 * i)
+		var d: Vector3 = jt - (feet[i] as Vector3)
+		drop = maxf(drop, d.y - sqrt(maxf(most * most - d.x * d.x - d.z * d.z, 0.0)))
+	p.y = float(p.y) - drop
+	for i in 2:
+		var sg := 1.0 - 2.0 * i
+		var n := "l" if i == 0 else "r"
+		var th: Vector3 = p.get("th_" + n, Vector3.ZERO)
+		var kn: Vector3 = p.get("kn_" + n, Vector3.ZERO)
+		var an: Vector3 = p.get("an_" + n, Vector3.ZERO)
+		var hp: Vector3 = p.get("hips", Vector3.ZERO)
+		_leg_ik(p, n, sg, feet[i], 0.0, sg * (th.y + hp.y))
+		var to: Vector3 = p["th_" + n]
+		p["an_" + n] = an + Vector3(th.x + kn.x - to.x - (p["kn_" + n] as Vector3).x - float(p.tip), 0.0, th.z - to.z + roll)
 
 
 func _everyday() -> RefCounted:
@@ -1501,6 +1593,8 @@ func _pose_walk(p: Dictionary, face_dir: int) -> void:
 			_add(p, "cl_r", Vector3(0, 0, -v))
 		else:
 			_add(p, n, Vector3(v, 0, 0))
+	if muscles != null and carry != "beam":
+		_unlike(p)
 	if _styled():
 		_walk_style(p, a, roll, face_dir)
 		_walk_with(p)
@@ -1711,7 +1805,7 @@ func _pose_idle(p: Dictionary, face_dir: int) -> void:
 		_add(p, "head", Vector3(0.0, _aside, 0.03 * signf(_aside)))
 	_fidget(p, w)
 	if muscles != null and role == "folk":      # 街坊也喘气、也漂着重心、也东张西望，和两个主角一个做法
-		_actor()._sway(p, face_dir)
+		_actor()._sway(p)
 		_actor()._peer(p, -1.0, face_dir)
 
 
@@ -2396,7 +2490,7 @@ func _leg_ik(p: Dictionary, n: String, sg: float, foot: Vector3, pitch: float, t
 	var tx := wrapf(atan2(d.z, d.y) - atan2(ez, ey * cos(tz)), -PI, PI)
 	p["th_" + n] = Vector3(tx, ty, tz)
 	p["kn_" + n] = Vector3(k, 0, 0)
-	p["an_" + n] = Vector3(pitch - tx - k - (hp.x - clampf(hp.x, -0.2, 0.2)), 0, -tz - hp.z)     # 弯腰弯得深（撑膝盖、起蹲），脚踝要抬回来，脚底才是平的
+	p["an_" + n] = Vector3(pitch - tx - k - (hp.x - clampf(hp.x, -0.2, 0.2)) - float(p.get("tip", 0.0)), 0, -tz - hp.z)     # 弯腰弯得深（撑膝盖、起蹲），脚踝要抬回来，脚底才是平的
 
 
 # ----------------------------------------------------------------------
@@ -3479,13 +3573,14 @@ func _place_props(p: Dictionary) -> void:
 	# 不拿了的东西，弹簧会把它的位置往原点收：目标是原点就是不拿了，不然一双筷子掉在脚边
 	var pens: bool = p.get("pen_at", Vector3.ZERO) != Vector3.ZERO
 	var sticks: bool = p.get("stick_at", Vector3.ZERO) != Vector3.ZERO
-	for k: String in [want, "pen" if pens else "", tool_k if sticks else ""]:
+	var pen_k := str(p.get("pen_kind", "pen"))       # 第二件跟着手走的小东西：平常是笔，打球的时候是球
+	for k: String in [want, pen_k if pens else "", tool_k if sticks else ""]:
 		if k != "" and not props.has(k):
 			_build_prop(k)
 	for k in props:
 		if k.begins_with("own_"):
 			continue
-		(props[k] as Node3D).visible = (k == want) or (k == "umbrella" and show_umb) or (k == "pen" and pens) or (k == tool_k and sticks)
+		(props[k] as Node3D).visible = (k == want) or (k == "umbrella" and show_umb) or (k == pen_k and pens) or (k == tool_k and sticks)
 	if show_umb:
 		var umb: Node3D = props.umbrella
 		var hb := _fig_xf(j.hand_r).basis.orthonormalized()
@@ -3502,14 +3597,16 @@ func _place_props(p: Dictionary) -> void:
 		var n: Node3D = props[want]
 		n.position = _pose.get("prop_at", Vector3.ZERO)
 		n.rotation = _pose.get("prop_rot", Vector3.ZERO)
+		if p.has("prop_way"):      # 抡起来转大半圈的（球拍）：三个角各走各的弹簧会翻跟头，朝向直接给
+			n.basis = p.prop_way
 		n.scale = Vector3.ONE * float(p.get("prop_len", 1.0))
 		if want == "book":
 			# 正翻过去的那一页：从右手这边绕着书脊掀到左边
 			var leaf: Node3D = n.get_node("leaf")
 			leaf.visible = float(p.get("leaf", -1.0)) >= 0.0
 			leaf.rotation.y = lerpf(0.24, -PI - 0.24, clampf(float(p.get("leaf", 0.0)), 0.0, 1.0))
-	if pens and props.has("pen"):
-		var pen: Node3D = props.pen
+	if pens and props.has(pen_k):
+		var pen: Node3D = props[pen_k]
 		pen.position = _pose.pen_at
 		pen.rotation = Vector3(-0.55, 0, 0.45)
 		pen.scale = Vector3.ONE
@@ -3528,8 +3625,8 @@ func _place_props(p: Dictionary) -> void:
 ## 自己带的家什：马扎、打字机小桌、脚踏风琴、当棋桌的木箱。没有现成家具的地方，人也不坐在空气上、不敲空气
 func _place_own(p: Dictionary) -> void:
 	var desk := "own_" + str(p.get("own_desk_kind", ""))
-	var show := {"own_stool": p.has("own_stool") and not walking, desk: p.has("own_desk"), "own_crate": p.has("own_crate"), "own_easel": p.has("own_easel")}
-	for k: String in ["own_stool", "own_typer", "own_organ", "own_crate", "own_easel"]:
+	var show := {"own_stool": p.has("own_stool") and not walking, desk: p.has("own_desk"), "own_crate": p.has("own_crate"), "own_easel": p.has("own_easel"), "own_board": p.has("own_board"), "own_table": p.has("own_table")}
+	for k: String in ["own_stool", "own_typer", "own_organ", "own_crate", "own_easel", "own_board", "own_table"]:
 		var on := bool(show.get(k, false))
 		if on and not props.has(k):
 			_build_prop(k)
@@ -3552,6 +3649,10 @@ func _place_own(p: Dictionary) -> void:
 		sheet.set_shader_parameter("prog", p.easel_prog)
 		sheet.set_shader_parameter("hand", skill)
 		sheet.set_shader_parameter("subject", p.easel_pick)
+	if bool(show.own_board):
+		(props.own_board as Node3D).position = p.own_board
+	if bool(show.own_table):
+		(props.own_table as Node3D).transform = p.own_table
 	if bool(show.own_crate):
 		var c: Vector3 = p.own_crate
 		var n: Node3D = props.own_crate

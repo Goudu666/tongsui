@@ -4,27 +4,32 @@ extends RefCounted
 ## stage3d 按正在做的那件事（content 里的行动 id）告诉小人演哪一出；摆好的椅子、桌子照旧归 contacts3d.gd
 
 const Pursuit := preload("res://scripts/world3d/pursuit3d.gd")
+const Steps := preload("res://scripts/world3d/steps3d.gd")
 const LIVE := {
 	"laps": "laps", "river_run": "laps", "learn_run": "laps", "run_dawn": "laps", "kid_run": "laps",
 	# 一直做一件事（pursuit3d.gd）
 	"picture_book": "pore", "read": "pore", "read_store": "pore", "borrow_book": "pore", "lib_read": "pore", "paper_read": "pore", "hm_books": "pore",
 	"english_corner": "pore", "learn_english": "pore", "kid_class": "pore",
-	"piano": "keys", "learn_music": "keys", "side_music": "strum", "sketch": "draw", "ball": "juggle", "club_sport": "juggle",
+	"piano": "keys", "learn_music": "keys", "side_music": "strum", "sketch": "draw", "ball": "juggle", "club_sport": "juggle", "pingpong": "rally",
 	"learn_taiji": "taiji", "square_dance": "dance", "dance_pad": "dance", "skate": "skate",
 	"sand_castle": "dig", "tide_dig": "dig", "ring_toss": "toss", "feed_chicken": "feed",
 	"soy_milk": "drink", "bath_tea": "drink", "hm_milk": "drink", "soda_share": "drink", "cotton_candy": "candy", "photo_take": "photo",
 	"vl_dance": "dance", "vl_elephant": "feed", "vl_sweets": "candy", "vl_treat": "drink", "vl_sparks": "cheer", "vl_night": "cheer", "vl_ride": "cheer",
 	"opera_watch": "cheer", "stage_crawl": "cheer", "wedding_watch": "cheer", "rink_watch": "cheer", "huqin": "huqin",
+	"choir": "sing", "perform": "sing",
 }
 ## 爱好（docs/PURSUITS.md）里哪种做法演哪一套：先认做法，再认爱好；都没写就照它借的那件行动（LIVE）
 const WAYS := {
 	"guitar": "strum", "piano": "keys", "organ": "keys", "keyboard": "keys", "paint": "draw", "sketch": "draw", "read": "pore",
-	"run": "laps", "running": "laps", "football": "juggle", "soccer": "juggle", "basketball": "dribble",
+	"run": "laps", "running": "laps", "football": "juggle", "soccer": "juggle", "basketball": "dribble", "pingpong": "rally",
+	"sing": "sing", "huqin": "huqin", "mu_sg_choir": "lead", "mu_pn_choir": "lead",
+	"mu_gt_write": "score", "mu_gt_set": "score", "mu_sg_words": "score", "mu_pn_print": "score",
 }
-const ALL := ["jog", "taiji", "dance", "skate", "dig", "toss", "feed", "drink", "candy", "photo", "cheer", "huqin", "pore", "strum", "keys", "draw", "laps", "juggle", "dribble"]
+const ALL := ["jog", "taiji", "dance", "skate", "dig", "toss", "feed", "drink", "candy", "photo", "cheer", "huqin", "pore", "strum", "keys", "draw", "laps", "juggle", "dribble", "rally", "sing", "lead", "score"]
 
 var f: Node3D
 var pursuit: Pursuit
+var _steps: Steps = null      ## 真人跳的舞，头一回跳才读进来
 
 
 func _init(figure: Node3D) -> void:
@@ -104,10 +109,22 @@ func _taiji(p: Dictionary, t: float, _dir: int) -> void:
 
 
 # ======================================================================
-# 广场舞、跳舞毯：四拍一组，踏、点、踏、拍手
+# 广场舞、跳舞毯：四拍一组，踏、点、踏、拍手；年轻的、小的跳扭扭舞、查尔斯顿（steps3d.gd，真人的动作）
 # ======================================================================
 
 func _dance(p: Dictionary, t: float, dir: int) -> void:
+	if f.stage in ["childhood", "teen", "young"]:
+		if _steps == null:
+			_steps = Steps.new(f)
+		_steps.play(p, f.duo_t if f.duo_t >= 0.0 else t)
+		p.yaw = dir * deg_to_rad(20.0)
+		var pep := sin(t * 1.3)
+		p.smile = 0.80
+		p.happy = 0.45 if _girl() else 0.25
+		p.open = 0.22 + 0.14 * pep
+		p.brow_up = 0.35
+		p.look = Vector2(-dir * 0.12, 0.05)
+		return
 	var H: float = f.height
 	var young: bool = f.stage in ["childhood", "teen", "young"]
 	var bps := 2.1 if young else 1.55
@@ -426,37 +443,3 @@ func _cheer(p: Dictionary, t: float, dir: int) -> void:
 	p.open = 0.45 * clap
 	p.happy = 0.55 * clap
 	p.brow_up = 0.3 + 0.5 * maxf(clap, peer)
-
-
-# ======================================================================
-# 拉二胡：坐着，琴筒搁在腿上，一只手按弦上下滑，一只手推弓拉弓，身子跟着弓走
-# ======================================================================
-
-func _huqin(p: Dictionary, t: float, dir: int) -> void:
-	var H: float = f.height
-	f._pose_sit(p, false)
-	p.yaw = f._facing(dir * deg_to_rad(20.0))
-	var q := t * 2.0
-	var bow := sin(q + 0.5 * sin(t * 0.7))
-	var lap := Vector3(0.050 * H, float(p.y) + float(f._hip_y) + float(f._spec.leg_r) * 1.05, 0.155 * H)       # 琴筒搁在左腿根
-	f._bend(p, 0.10 + 0.03 * bow, -0.07 * bow, 0.03 * bow, 0.0)
-	_add(p, "head", Vector3(0.08, 0.05 * bow, 0.10 + 0.05 * sin(q * 0.5)))
-	p.prop = "huqin"
-	p.prop_at = lap
-	p.prop_rot = Vector3(-0.10, 0, -0.06)
-	var neck := Basis.from_euler(p.prop_rot) * Vector3.UP
-	# 按弦的手：在琴杆上换把，揉弦时腕子抖
-	var slide := 0.5 + 0.5 * sin(t * 0.9)
-	var vib := 0.004 * H * sin(t * 30.0) * _beat(fmod(t, 3.0), 1.2, 1.5, 2.4, 2.8)
-	f._hand(p, 1.0, lap + neck * ((0.235 + 0.060 * slide) * H + vib) + Vector3(0.010, 0, -0.010) * H, Vector3(-0.75, 0.25, 0.50), Vector3(-0.35, 0.0, -0.75), Vector3(1.0, -1.0, 0.0), "grip", "cup")
-	# 弓：横着在琴筒上头，手在右边推来拉去
-	var frog := lap + Vector3((-0.135 - 0.095 * (0.5 + 0.5 * bow)) * H, 0.050 * H, 0.030 * H)
-	f._hand(p, -1.0, frog, Vector3(0.80, -0.25, 0.35), Vector3(0.25, 0.85, -0.2), Vector3(-1.0, -0.6, -0.4), "pinch", "pinch")
-	p.tool = "bow"
-	p.stick_at = frog
-	p.stick_tip = lap + Vector3(0.02 * H, 0.050 * H, 0.030 * H)
-	p.blink = 0.75 * _beat(fmod(t, 6.5), 1.5, 2.2, 4.6, 5.2)
-	p.brow_up = 0.35
-	p.brow_knit = 0.15
-	p.smile = 0.22
-	p.look = Vector2(0.10, -0.35)

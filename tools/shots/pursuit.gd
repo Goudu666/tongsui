@@ -13,6 +13,12 @@ const SHOTS := [
 	["piano", "villa", 860, 900, "young", "spring", 160, "piano", ""],
 	["four", "villa", 4240, 900, "young", "autumn", 60, "piano", "piano"],
 	["song", "park", 2750, 1080, "young", "summer", 150, "side_music", "side_music"],
+	["pong", "middle", 2080, 960, "teen", "autumn", 230, "pingpong", ""],
+	["pongs", "compound", 1500, 1000, "young", "summer", 90, "pingpong", "pingpong"],
+	["dance", "park", 2950, 1130, "young", "summer", 90, "square_dance", "square_dance"],
+	["kids", "park", 2950, 960, "childhood", "spring", 90, "square_dance", "square_dance"],
+	["choir", "park", 2750, 1080, "young", "autumn", 110, "choir", "choir"],
+	["huqin", "park", 2750, 600, "old", "autumn", 110, "huqin", "choir"],
 	["old", "park", 2750, 480, "old", "spring", 170, "run_dawn", "sketch"],
 ]
 var opt := {"out": "/tmp/pu", "only": "", "at": "3,6,9", "wide": "960"}
@@ -44,6 +50,8 @@ func _run() -> void:
 	main._start_preview()
 	main.names = {"qing": "小满", "mei": "阿蘅"}
 	var w: Node = main.world
+	w.actions["pingpong"] = (w.actions.club_sport as Dictionary).duplicate()      # 爱好里的做法，map.yaml 里没有
+	w.actions.pingpong.label = "打乒乓球"
 	var only: PackedStringArray = str(opt.only).split(",", false)
 	var box := Vector2i(int(opt.wide), int(opt.wide) * root.size.y / root.size.x)
 	for s: Array in SHOTS:

@@ -100,7 +100,7 @@ func _idle(p: Dictionary, t: float, dir: int) -> void:
 	_was_t = t
 	var u: float = deck.tick(t - _slip)
 	resting = u < deck.start - 0.05
-	_sway(p, dir)
+	_sway(p, _busy_with(u - deck.start))
 	_shape(p, dir, 1.0 - _own_body(u - deck.start))
 	perform(p, deck.rows, u, dir)
 	_sink = 0.0
@@ -138,6 +138,13 @@ func _own_body(since: float) -> float:
 	return _span(since, -0.1, 0.35, secs - 0.2, secs + 0.5)
 
 
+## 小动作演着的时候，身子自己的动静让开几成：手要够得准，大动作自己管整个身子
+func _busy_with(since: float) -> float:
+	var on := _span(since, -0.3, 0.2, float(deck.DECK[deck.now].len) - 0.2, float(deck.DECK[deck.now].len) + 0.6)
+	var calm := 0.55 if deck.stand == "stoop" else 1.0       # 猫着腰拎口袋，胳膊已经伸到头了，身子再晃手就够不着
+	return calm - calm * on * (1.0 if deck.now in ["crouch", "stretch", "pant", "stamp", "hum"] else 0.55)
+
+
 ## k 身形露几成
 func _shape(p: Dictionary, dir: int, k := 1.0) -> void:
 	if form.is_empty():
@@ -156,22 +163,13 @@ func _shape(p: Dictionary, dir: int, k := 1.0) -> void:
 	_apart = lerpf(1.0, float(form.get("apart", 1.0)), k)
 
 
-## 站着的人从来没停过：重心在脚底下慢慢漂，胸往回找，头再晚一点；喘气看得出胸口和肩膀起落。
-## 两个慢的正弦叠着，拍子对不齐，看不出在循环；两个人的拍子差一成多，站一块儿也不会一起晃
-const SWAY := {"childhood": [0.0135, 1.60, 0.040], "teen": [0.0140, 1.24, 0.036], "young": [0.0140, 1.10, 0.036], "middle": [0.0145, 0.98, 0.044], "old": [0.0135, 0.80, 0.050]}   ## [漂多远（身高的几分之几）, 多快, 喘气多深]
+## 站着的人从来没停过：胯在脚底下慢慢漂，胸往回找，头再晚一点。照真人等车、等人时的动静走（life3d.gd）；喘气看得出胸口和肩膀起落
+const SWAY := {"childhood": [1.20, 0.20, 0.040, 0.62], "teen": [1.55, 0.26, 0.036, 0.60], "young": [1.85, 0.45, 0.036, 0.50], "middle": [1.55, 0.40, 0.044, 0.60], "old": [1.55, 0.50, 0.050, 0.60]}   ## [身子歪几成, 头几成, 喘气多深, 胯挪几成]
 
-func _sway(p: Dictionary, dir: int) -> void:
+func _sway(p: Dictionary, some := 1.0) -> void:
 	var k: Array = SWAY[f.stage]
-	var w: float = float(k[1]) * (1.0 if f.role == "qing" else 1.13)
-	var t: float = f._t * w + f._seed * 2.0
-	var at := sin(t) + 0.55 * sin(t * 0.61 + 1.3)
-	var late := sin(t - 0.5) + 0.55 * sin((t - 0.5) * 0.61 + 1.3)
-	var fore := sin(t * 0.73 + 0.7)
-	p.x = float(p.get("x", 0.0)) + dir * float(k[0]) * f.height * at
-	p.z = float(p.get("z", 0.0)) + float(k[0]) * 0.45 * f.height * fore
-	f._add(p, "spine", Vector3(0.008 * fore, 0, dir * 0.012 * at))
-	f._add(p, "chest", Vector3(0, 0, dir * 0.014 * late))
-	f._add(p, "head", Vector3(0, dir * 0.02 * late, -dir * 0.016 * late))
+	var by: Array = f.Life.STAND.get("%s_%s" % [f.role, f.stage], ["old", "wait2"] if f.stage == "old" else ["wait2", "wait"])
+	f._undertone(p, by[0], by[1], float(k[0]) * some, float(k[1]) * some, false, float(k[3]) / float(k[0]))      # 身形本来就把重心搁在一条腿上，胯再挪多了就站到脚外头去了
 	var rate := 2.3 if f.stage == "childhood" else (1.55 if f.stage == "old" else 1.8)
 	var br := sin(f._t * rate + f._seed)
 	f._add(p, "chest", Vector3(-float(k[2]) * 0.6 * br, 0, 0))

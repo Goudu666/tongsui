@@ -87,7 +87,7 @@ func left_text(r: Array) -> String:
 func tick(delta: float) -> void:
 	_t += delta
 	var m: Node = ui.m
-	board.visible = ui.on() and not m.modal.visible and not m.screen.visible and not board.rows.is_empty()
+	board.visible = ui.on() and not m.modal.visible and not m.screen.visible and not board.rows.is_empty() and ui.first.open("aims")
 	if not board.visible:
 		return
 	if _t > _next:  # 换了一样做、换了快慢，右头写的跟着变

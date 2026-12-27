@@ -14,6 +14,8 @@ const T := preload("res://scripts/pursuit/free_text.gd")
 const P := preload("res://scripts/ui/palette.gd")
 const Bits := preload("res://scripts/pursuit/free_bits.gd")
 const OP := preload("res://scripts/net/protocol.gd")
+const Shelf := preload("res://scripts/pursuit/free_shelf.gd")
+const First := preload("res://scripts/pursuit/free_first.gd")
 
 const DEMO := {"xp": [30, 90, 180], "round": 10, "lines": [{"id": "music", "name": "音乐", "mark": "乐", "corner": "放琴的那个角"}, {"id": "read", "name": "读书", "mark": "书"}], "list": [
 	{"id": "zz_flute", "line": "music", "name": "笛子", "ages": [4, 120], "requires": {}, "ranks": ["响了", "成调了", "三", "四", "五", "六", "七", "八", "九", "十"], "ways": [
@@ -21,7 +23,7 @@ const DEMO := {"xp": [30, 90, 180], "round": 10, "lines": [{"id": "music", "name
 		{"id": "zz_street", "name": "桥上吹", "lv": 2, "spots": ["corner_qing"], "like": "huqin", "requires": {}, "stats": {"charm": 0.3}, "xp": 1.0, "money": 0.5, "makes": []},
 		{"id": "zz_band", "name": "跟乐队", "lv": 2, "spots": ["corner_qing"], "like": "huqin", "requires": {"flags": ["zz_in"]}, "stats": {"charm": 0.3}, "xp": 1.0, "makes": []},
 		{"id": "zz_old", "name": "教人吹", "lv": 0, "spots": ["corner_qing"], "like": "huqin", "requires": {"minAge": 95}, "lock": "大了才教得了", "stats": {"charm": 0.3}, "xp": 1.0, "makes": []}]},
-	{"id": "zz_tooth", "line": "read", "name": "旧书", "ages": [30, 120], "requires": {}, "ranks": [], "ways": []}]}
+	{"id": "zz_tooth", "line": "read", "name": "旧书", "ages": [70, 120], "requires": {}, "ranks": [], "ways": []}]}
 
 var fails := 0
 var main: Node
@@ -142,8 +144,12 @@ func _parts(ui: Control) -> void:
 	ui.open()
 	var tabs: Array = main.modal_body.find_children("*", "BaseButton", true, false).filter(func(b): return b is Bits.Pick)
 	check(tabs.any(func(b): return b.title == "试试"), "页顶上多一个签")
+	ui._line = "music"
+	ui._pick = "zz_flute"
+	ui._fill()
 	var shut: Array = main.modal_body.find_children("*", "BaseButton", true, false).filter(func(b): return b is Bits.WayTicket and b.title == "桥上吹")
 	check(shut.size() == 1 and shut[0].disabled, "口子说做不了的，票是灰的")
+	ui._line = ""
 	ui._page = "folk"
 	ui._fill()
 	check(main.modal_body.find_children("FakePage", "", true, false).size() == 1, "点那个签，换成口子自己的一页")
@@ -158,6 +164,33 @@ func _parts(ui: Control) -> void:
 
 func _init() -> void:
 	_run()
+
+
+func all(of: Variant) -> Array:
+	return main.modal_body.find_children("*", "BaseButton", true, false).filter(func(b): return is_instance_of(b, of) and not b.is_queued_for_deletion())
+
+
+## 头一回玩：一样一样露面，数的是练过几轮
+func _firsts(ui: Control) -> void:
+	First.seen_all = false
+	ui.first.n = 0
+	world(doing({"k": 90}), {"zz_flute": [0, 40, 0]})
+	ui._process(0.1)
+	check(ui.stop_key.visible and ui.go_key.visible and not ui.swap_key.visible and not ui.speeds.visible and not ui.part("aims").board.visible, "头一回：只有停下、接着往前过")
+	for i in range(1, First.ALL):
+		world(doing({"k": 90 + i, "last": {"xp": 10.0, "s": {}}}), {"zz_flute": [1, 40, 0]})
+		ui._process(0.1)
+		if i == int(First.AT.swap):
+			check(ui.swap_key.visible and not ui.speeds.visible, "练了几轮，先露「换一样」")
+		if i == int(First.AT.speed):
+			check(ui.speeds.visible and not ui.first.open("pages"), "再露快慢")
+			break
+	ui.first._mark(int(First.AT.pages))
+	check(First.new().open("pages"), "记得住：换个人生不重来")
+	ui.first._mark(0)
+	ui.first.meet({"zz_flute": [First.OLD_LV, 0, 0]}, 1)
+	check(ui.first.open("pages") and First.new().n == First.ALL, "练到过四级的不当新手")
+	First.seen_all = true
 
 
 func world(free: Variant, mine := {}, more := {}) -> void:
@@ -223,6 +256,7 @@ func _texts() -> void:
 
 func _run() -> void:
 	_texts()
+	First.seen_all = true  # 不是来看怎么露面的：全摆着
 	main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await process_frame
@@ -245,18 +279,35 @@ func _run() -> void:
 	check(not ui.entry.visible, "旧服务器（没有 free 这一栏）不摆入口")
 	world({})
 	ui._process(0.1)
+	check(not ui.entry.visible, "只有一样可挑、还没碰过：先不摆入口")
+	world({}, {"zz_flute": [0, 10, 0]})
+	ui._process(0.1)
 	check(ui.entry.visible and not ui.strip.visible, "认得 51 的：入口摆出来，顶上那条不摆")
 	# 挑一样
 	ui.open()
 	check(main.modal.visible and main.modal_body.has_node("FreePick"), "点开是挑的那一页")
 	await process_frame
+	# 头一页：一样一张，点一下就开始，会的几种自己换着来；练过的右边多一条，翻进去挑做法
+	var cards := all(Shelf.Card)
+	check(cards.size() == 1 and cards[0].title == "笛子" and cards[0].sub == "吹长音" and not cards[0].more, "没升过级的：写头一种做法，不摆「做法」")
+	cards[0].pressed.emit()
+	check(sent({"do": "zz_flute", "way": "mix"}) == 1 and not main.modal.visible, "点一下就开始")
+	world({}, {"zz_flute": [1, 40, 0]})
+	ui.open()
+	await process_frame
+	check(all(Shelf.Card)[0].more and all(Shelf.More).size() == 1 and all(Bits.WayTicket).is_empty(), "升过级的：右边一条翻进去")
+	all(Shelf.More)[0].pressed.emit()
+	await process_frame
+	await process_frame
+	check(ui._line == "music" and all(Shelf.Card).is_empty(), "翻到了这一样的做法")
 	var tickets: Array = main.modal_body.find_children("*", "BaseButton", true, false).filter(func(b): return b is Bits.WayTicket)
 	check(tickets.size() == 4 and tickets[2].disabled and not tickets[1].disabled, "头一张轮着来，后头三种做法，没开的点不动")
 	check(tickets[0].title == "轮着来" and not tickets[0].disabled, "轮着来排头一张")
 	tickets[0].pressed.emit()
-	check(sent({"do": "zz_flute", "way": "mix"}) == 1, "轮着来发 mix")
-	check(T.doing(main.content, {"id": "zz_flute", "way": "zz_blow", "st": "do", "mix": true}) == "轮着来 · 吹长音", "顶上写着在轮着来")
+	check(sent({"do": "zz_flute", "way": "mix"}) == 2, "轮着来发 mix")
+	check(T.doing(main.content, {"id": "zz_flute", "way": "zz_blow", "st": "do", "mix": true}) == "吹长音", "顶上写这会儿做的那种")
 	ui.open()
+	ui.look("music", "zz_flute")
 	await process_frame
 	await process_frame
 	tickets = main.modal_body.find_children("*", "BaseButton", true, false).filter(func(b): return b is Bits.WayTicket and not b.is_queued_for_deletion())
@@ -413,6 +464,7 @@ func _run() -> void:
 	_tells(ui)
 	_bye(ui)
 	_parts(ui)
+	_firsts(ui)
 	main._leave_world()
 	check(not ui.on() and not ui.entry.visible, "离开河畔里都收掉")
 	if fails == 0:

@@ -96,6 +96,7 @@ func _run() -> void:
 	check(came.size() == 3 and came[0].mem == "29 岁，处成了自己人" and came[2].mem.begins_with("20 岁，"), "底下写两个人之间末一件事")
 	check(Farewell.rows({}, content, "qing") == [] and Farewell.rows({"part_folk": null}, content, "mei") == [], "老存档没有就不摆")
 	# ---- 真的主场景 ----
+	load("res://scripts/pursuit/free_first.gd").seen_all = true  # 不是来看怎么露面的：全摆着
 	change_scene_to_file("res://scenes/main.tscn")
 	await process_frame
 	await process_frame

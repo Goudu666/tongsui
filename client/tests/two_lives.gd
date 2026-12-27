@@ -548,8 +548,9 @@ func _do_hobby() -> bool:
 					if t.get("row") is Array and t.row[0] == could[-1][0]:
 						t.pressed.emit()
 			return true
-		if str(_hobby.id) != "" and h._pick != str(_hobby.id):
-			h._pick = str(_hobby.id)
+		if h._line == "" or str(_hobby.id) != "" and h._pick != str(_hobby.id):  # 头一页点一下就开始；这儿要挑做法，翻进去
+			if str(_hobby.id) != "":
+				h._pick = str(_hobby.id)
 			h._line = str(h.T.hobby(m.content, h._pick).get("line", ""))
 			h._fill()
 			return true

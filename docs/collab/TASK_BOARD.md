@@ -168,6 +168,7 @@
 | `T-AUD-30` | 练琴的声音：同一支曲子，生手和十级听着不一样 | Tongsui Pt.2 | `client/audio/sfx/play_*.ogg`, `client/scripts/audio/work_sound.gd` | `T-GP-32` | `DONE` | 吉他、钢琴、二胡、男声女声、合唱各三段（八小节循环，按级数换），写成一首歌的收尾 `made_song`，台上鞠躬有掌声。声音跟着小人手上的动作走，`content/pursuits/music.yaml` 不用改。做法见 `docs/AUDIO.md` 第 6 节 |
 | `T-AUD-31` | 羽毛球和下水游泳出声；二十二首歌加层次、手机外放不空、鼓和贝斯补音质 | Tongsui Pt.2 | `tools/audio/songs/**`, `client/audio/{songs,sfx}/**`, `client/scripts/audio/work_sound.gd` | `T-AUD-30` | `DONE` | 哪首加了什么、为什么有的不加、量法，见 `docs/AUDIO_STUDY.md` 第 6 节。歌单 39.6 MB，预算 40 |
 | `T-AUD-32` | 玩家写的歌各有各的曲子：写成那一下、往后练琴、台上弹、街上有人哼，响的是那首歌，不是一律弹主题 | Tongsui Pt.2 | `tools/audio/songs/made.py`, `client/audio/sfx/made_*.ogg`, `client/scripts/audio/work_sound.gd` | `T-GP-32` | `DONE` | 照 `content/pursuits/music.yaml` 里 `tag: song` 的歌名和那句词写曲，不改内容文件。以后加歌要跟着谱曲，单测看着；做法在 `docs/AUDIO.md` 第 6 节 |
+| `T-AUD-33` | 动作声换真录音（四十一样）；炒菜、修车、写字、打字、下棋、写黑板、搬箱子、拍照、养花这些手上的活，声音跟着手一下一下响 | Tongsui Pt.2 | `tools/audio/tongsui_audio/field.{py,json}`, `client/audio/sfx/{act,work}_*.ogg`, `client/scripts/audio/{work_sound,main_observer}.gd` | `T-GP-32` | `DONE` | 归谁响看 `work_sound.gd` 的 `HANDS`；`motion3d.gd` 里那几套循环改了节拍，`unit_work_sound.gd` 会报。做法见 `docs/AUDIO.md` |
 
 ---
 

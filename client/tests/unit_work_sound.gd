@@ -3,6 +3,7 @@ extends "res://tests/unit_moves.gd"
 ##   godot --headless --path client -s res://tests/unit_work_sound.gd
 const Work := preload("res://scripts/audio/work_sound.gd")
 const Obs := preload("res://scripts/audio/main_observer.gd")
+const Director := preload("res://scripts/audio/audio_director.gd")
 const Pursuit := preload("res://scripts/world3d/pursuit3d.gd")
 
 
@@ -16,8 +17,10 @@ class Ears extends Node:
 		if not ResourceLoader.exists("res://audio/sfx/%s.ogg" % id):
 			push_error("没有这个素材：" + id)
 			heard["!" + id] = 1
-		var k := id.trim_suffix("_a").trim_suffix("_b").trim_suffix("_c")
+		var k := id.trim_suffix("_a").trim_suffix("_b").trim_suffix("_c").trim_suffix("_d")
 		heard[k] = int(heard.get(k, 0)) + 1
+	func act_cue(id: String, stage: String) -> String:
+		return Director.act_cue(id, stage)
 	func footfall(_r: String, _p: Vector2, _m: bool, _g := 1.0, _run := false, _soft := false) -> void:
 		steps += 1
 	func _load(id: String) -> AudioStream:
@@ -78,13 +81,49 @@ func _initialize() -> void:
 		_need(w.playing == 0.0, "停了还在响")
 		w.free()
 		ears.free()
+	_hands(f, motion)
 	_own_songs(f)
 	_wet(f)
 	_match(f)
 	f.free()
 	if bad == 0:
-		print("✓ unit_work_sound：翻书、弹琴、画画、跑步、颠球、拍球、乒乓球、羽毛球、游泳、唱歌、二胡、写歌都跟着手脚响")
+		print("✓ unit_work_sound：翻书、弹琴、画画、跑步、颠球、拍球、乒乓球、羽毛球、游泳、唱歌、二胡、写歌、炒菜修车写字这些手上的活都跟着手脚响")
 	quit(1 if bad else 0)
+
+
+## 手上的活：动作是哪套、干的是哪件事 → 四十秒里响几下；有循环的看铺没铺。手到的那一秒在 motion3d.gd 里，那边改了这边要跟着改
+func _hands(f: Node3D, motion: String) -> void:
+	for line: String in ["_beat(fmod(t, 5.0), 4.0, 4.2, 4.3, 4.6)", "var q := t * 4.6", "var u := fmod(t, 1.5) / 1.5", "var q := t * 5.2", "var line := fmod(t, 3.2) / 3.2", "_beat(fmod(t + 2.0, 11.0), 8.2, 8.7, 10.2, 10.8)",
+		"sin(t * 0.8) > -0.6", "var see := _beat(u, 5.3, 5.8, 6.4, 6.9)", "var u := fmod(t, 2.6) / 2.6", "var press := _beat(u, 2.35, 2.48, 2.62, 2.8)", "_beat(fmod(t, 4.2), 3.4, 3.6, 3.7, 4.0)", "_beat(fmod(t, 8.0), 6.2, 6.45, 6.9, 7.6)",
+		"var snap := _beat(u, 2.5, 2.58, 2.68, 2.85)"]:
+		_need(motion.contains(line), "motion3d.gd 里手到的时候改了，work_sound.gd 的 _hands 要跟着改：" + line)
+	var rows := [["cook", "", "cook", "work_scrape", 8, 28], ["cook", "", "cook", "work_toss", 6, 9], ["fix", "", "work", "work_wrench", 22, 29], ["wash", "", "wash", "work_rub", 50, 72], ["chalk", "", "blackboard", "work_chalk", 24, 44],
+		["brush", "", "learn_brush", "work_ink", 13, 17], ["chess", "", "chess", "work_stone", 4, 6], ["carry", "", "haul_crate", "work_box", 8, 11], ["fish", "", "fish", "work_reel", 4, 6], ["camera", "", "photo_take", "work_shutter", 5, 8],
+		["busy", "", "flowers", "work_pour", 5, 9], ["brush", "dig", "sand_castle", "work_soil", 17, 24], ["write", "", "study", "@work_pencil", 0, 0], ["type", "", "overtime", "@work_type", 0, 0], ["cook", "", "cook", "@work_sizzle", 0, 0],
+		["carry", "", "buy_pc", "", 0, 0], ["chess", "", "cards", "", 0, 0], ["type", "", "night_cab", "", 0, 0]]
+	for row: Array in rows:
+		var ears := Ears.new()
+		root.add_child(ears)
+		var w := Work.new()
+		w.audio = ears
+		root.add_child(w)
+		f.loop = row[0]
+		f.live = row[1]
+		f.loop_t = 0.0
+		_need(w.owns(f, row[2]) == (row[3] != ""), "%s 归不归这儿出声，弄反了" % row[2])
+		for i in int(40.0 / DT):
+			f.animate(DT)
+			w.watch({"qing": f}, "qing", {"qing": Vector2.ZERO}, {"qing": 1.0}, DT, {"qing": row[2]})
+		if row[3] == "":
+			_need(ears.heard.is_empty(), "%s 不该响手上的活：%s" % [row[2], ears.heard])
+		elif row[3].begins_with("@"):
+			_need(w._loops.has("qing") and w._loops["qing"].get_meta("id", "") == row[3].substr(1), "%s 没铺 %s" % [row[2], row[3]])
+		else:
+			var n := int(ears.heard.get(row[3], 0))
+			_need(n >= row[4] and n <= row[5], "%s 四十秒响了 %d 下 %s，该在 %d 到 %d：%s" % [row[2], n, row[3], row[4], row[5], ears.heard])
+		w.free()
+		ears.free()
+	f.live = ""
 
 
 ## 写过的歌：写成那一下从头响一遍；练一阵弹一首；头上冒出歌名就换成那一首；台上不练，专弹自己的

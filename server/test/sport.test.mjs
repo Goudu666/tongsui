@@ -39,7 +39,8 @@ const rested = (s) => { for (const r of ROLES) { s.persons[r].needs.energy = 80;
 }
 
 // ---------- 1. 本事说了算，可不是死的 ----------
-for (const [id, way] of [["pingpong", "sp_pp_yard"], ["run", "sp_rn_five"], ["basketball", "sp_bk_half"], ["football", "sp_fb_wild"], ["swim", "sp_sw_stone"]]) {
+for (const d of C.pursuits.list.filter((x) => x.line === "sport")) assert.ok(G("SPORT_PRIME")[d.id], `${d.id}：sport.ts 的 SPORT_PRIME 没写，比赛不会来`);
+for (const [id, way] of [["pingpong", "sp_pp_yard"], ["run", "sp_rn_five"], ["basketball", "sp_bk_half"], ["football", "sp_fb_wild"], ["swim", "sp_sw_stone"], ["badminton", "sp_bd_yard"]]) {
   const rate = (lv) => {
     let won = 0, all = 0;
     for (let sd = 1; sd <= 24; sd++) {
@@ -87,7 +88,7 @@ for (const [id, way] of [["pingpong", "sp_pp_yard"], ["run", "sp_rn_five"], ["ba
 
 // ---------- 4. 伤：停得住、上不了场、养得好、同一处伤两回留老伤 ----------
 {
-  const s = lifeAt(20, 3), p = s.persons.qing, def = defs[3], way = wayOf("sp_fb_full");
+  const s = lifeAt(20, 3), p = s.persons.qing, def = defs.find((d) => d.id === "football"), way = wayOf("sp_fb_full");
   p.pursuits = { football: { xp: 1500, n: 0, lv: 8, from: 12 } };
   let stops = 0, scar = 0;
   for (let i = 0; i < 6000 && scar < 2; i++) {

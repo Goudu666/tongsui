@@ -1,7 +1,7 @@
 extends SceneTree
 ## 爱好的界面快照（docs/PURSUITS.md）：入口、挑的那页、做着的样子、过一轮飘的字、升级、做成东西、TA 想走。
 ##   xvfb-run -a -s "-screen 0 2600x1300x24" godot --path client --rendering-driver opengl3 --resolution 1920x1080 --fixed-fps 60 \
-##     --script res://../tools/shots/free.gd -- --out=<目录> [--flat] [--notch=96] [--only=entry,pick,doing,round,level,made,paint,ask,wall,ring,knock,pingpong,sing,huqin,idle]
+##     --script res://../tools/shots/free.gd -- --out=<目录> [--flat] [--notch=96] [--only=entry,pick,doing,round,level,made,paint,ask,wall,ring,knock,pingpong,badminton,sing,huqin,idle]
 ## 数据是假的，形状和服务器发来的一样；爱好和做法是真内容。
 
 var out_dir := "user://shots"
@@ -113,7 +113,7 @@ func _run() -> void:
 		await _wait(0.6)
 		await _snap("pick_paint")
 		main.hobby._line = "sport"
-		main.hobby._pick = "pingpong"
+		main.hobby._pick = "badminton"
 		main.hobby._fill()
 		await _wait(0.6)
 		await _snap("pick_sport")
@@ -206,7 +206,7 @@ func _run() -> void:
 		_world(_doing(null, 7, {"knock": {"role": "qing", "id": "ak_mu_hum", "text": "楼下有人在哼你昨天弹的那段，哼错了一个音。", "options": ["照错的弹一遍", "探头教一句"]}}), "huqin", at)
 		await _wait(0.6)
 		await _snap("knock")
-	for d in [["pingpong", "sp_pp_yard", "club_sport"], ["sing", "mu_sg_hall", "choir"], ["huqin", "mu_hq_bridge", "huqin"]]:
+	for d in [["pingpong", "sp_pp_yard", "club_sport"], ["badminton", "sp_bd_yard", "club_sport"], ["sing", "mu_sg_hall", "choir"], ["huqin", "mu_hq_bridge", "huqin"]]:
 		if not _wants(d[0]):
 			continue
 		# 两个人一起做同一样：手上的动作对不对得上

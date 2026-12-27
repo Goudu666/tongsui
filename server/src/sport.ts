@@ -73,8 +73,10 @@ interface LifeState { versus?: { [sport: string]: SportVersus } }
 
 /** 到几岁还在长、几岁开始往下走、一年走多少 */
 var SPORT_PRIME: { [sport: string]: [number, number, number] } = {
-  pingpong: [18, 40, 0.55], run: [18, 38, 0.8], basketball: [18, 32, 0.95], football: [18, 31, 1], swim: [17, 36, 0.6],
+  pingpong: [18, 40, 0.55], badminton: [18, 35, 0.8], run: [18, 38, 0.8], basketball: [18, 32, 0.95], football: [18, 31, 1], swim: [17, 36, 0.6],
 };
+/** 三局两胜的，一局打到几分 */
+var SPORT_SETS: { [sport: string]: number } = { pingpong: 11, badminton: 21 };
 var SPORT_LEVEL = 8.5;
 /** 小时候每差一岁少多少 */
 var SPORT_GREEN = 2.6;
@@ -175,9 +177,9 @@ function sportPlay(s: LifeState, sport: string, m: SportMatch, mine: number, f: 
     var t = sportPace(sport, m.dist, mine + (freeRand(s) - 0.5) * 14), u = sportPace(sport, m.dist, his + (f.steady ? 0 : (freeRand(s) - 0.5) * 14));
     return { won: t < u, score: sportClock(t), gap: lifeClamp((u - t) / u * 8, -1, 1), sec: Math.round(t * 10) / 10 };
   }
-  if (sport === "pingpong") {
+  if (SPORT_SETS[sport]) { // 三局两胜
     var p = 0.5 + lifeClamp(d * 0.007, -0.32, 0.32);
-    while (a < 2 && b < 2) { var g = sportGame(s, p, 11); if (g[0] > g[1]) a++; else b++; }
+    while (a < 2 && b < 2) { var g = sportGame(s, p, SPORT_SETS[sport]); if (g[0] > g[1]) a++; else b++; }
   } else if (sport === "basketball") {
     var q = 0.5 + lifeClamp(d * 0.006, -0.3, 0.3);
     if (m.cup) { // 整场：一人一回合，两分三分
@@ -192,7 +194,7 @@ function sportPlay(s: LifeState, sport: string, m: SportMatch, mine: number, f: 
     b = sportGoals(s, mean * Math.exp(-lifeClamp(d * 0.022, -1.2, 1.2)));
     if (a === b) { if (freeRand(s) < 0.5 + lifeClamp(d * 0.006, -0.3, 0.3)) a++; else b++; } // 踢到分出来为止
   }
-  return { won: a > b, score: a + " 比 " + b, gap: sport === "pingpong" ? (a - b) / 2 : sport === "football" ? lifeClamp((a - b) / 5, -1, 1) : lifeClamp((a - b) / (m.cup ? 30 : 9), -1, 1) };
+  return { won: a > b, score: a + " 比 " + b, gap: SPORT_SETS[sport] ? (a - b) / 2 : sport === "football" ? lifeClamp((a - b) / 5, -1, 1) : lifeClamp((a - b) / (m.cup ? 30 : 9), -1, 1) };
 }
 
 /** 这会儿碰得上的对手：岁数对得上；差得太远的少碰，上一场刚碰过的先让开，输过还没赢回来的多碰 */
@@ -234,7 +236,7 @@ function sportNote(s: LifeState, c: Content, p: Person, f: SportFoe, r: SportSco
   else if (age - b.age >= SPORT_LONG) text = f.back;
   else if (won && b.w === 0 && b.l >= 2) { text = f.first; first = true; }
   else {
-    var own = won ? f.win : f.lose, tight = Math.abs(r.gap) < 0.2 || (f.sport === "pingpong" && Math.abs(r.gap) <= 0.5);
+    var own = won ? f.win : f.lose, tight = Math.abs(r.gap) < 0.2 || (!!SPORT_SETS[f.sport] && Math.abs(r.gap) <= 0.5);
     text = sp.told.indexOf(own) < 0 && freeRand(s) < 0.6 ? sportSay(s, [own], sp.told) : sportSay(s, tight && freeRand(s) < 0.6 ? a.tight : r.gap > 0.75 && freeRand(s) < 0.6 ? a.rout : r.gap < -0.75 && freeRand(s) < 0.6 ? a.beaten : won ? a.win : a.lose, sp.told);
   }
   if (won) { b.w++; delete b.run; } else { b.l++; b.run = (b.run || 0) + 1; }

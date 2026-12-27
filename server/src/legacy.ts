@@ -496,6 +496,7 @@ function legacyRebirth(s: LifeState, c: Content): LifeState {
   var next = lifeCreate(seed, c, legacyOf(s), eraRebirthCohort(c, seed, s.cohort), true); // 下一世换一个年代生（era.ts）
   var slips = sealedCarry(s); // 埋着没拆的字还在河边（sealed.ts）
   if (slips.length) next.sealed = slips;
+  nestCarry(s, c, next); // 屋里攒下的留一样，七岁以后翻出来（nest.ts）
   return next;
 }
 

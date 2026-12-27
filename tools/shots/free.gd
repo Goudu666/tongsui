@@ -1,7 +1,7 @@
 extends SceneTree
 ## 爱好的界面快照（docs/PURSUITS.md）：入口、挑的那页、做着的样子、过一轮飘的字、升级、做成东西、TA 想走。
 ##   xvfb-run -a -s "-screen 0 2600x1300x24" godot --path client --rendering-driver opengl3 --resolution 1920x1080 --fixed-fps 60 \
-##     --script res://../tools/shots/free.gd -- --out=<目录> [--flat] [--notch=96] [--only=entry,pick,doing,round,level,made,paint,ask,wall,ring,knock,home,pingpong,badminton,sing,huqin,idle,work,shop,cook,grow,chess,photo]
+##     --script res://../tools/shots/free.gd -- --out=<目录> [--flat] [--notch=96] [--only=entry,pick,doing,round,level,made,paint,ask,wall,ring,knock,home,pingpong,badminton,sing,huqin,idle,together,work,fork,shop,cook,grow,chess,photo]
 ## 数据是假的，形状和服务器发来的一样；爱好和做法是真内容。
 
 var out_dir := "user://shots"
@@ -62,8 +62,10 @@ const AIM_POOL := {
 	"years": [["mk:paint:opening", "画画：头一天出摊", 30, 38, "", ["paint", "pt_face"], 0], ["lv:guitar:5", "吉他 5 级：弹给 TA 听", 22, 24, "", ["guitar", "mu_gt_busk"], 0], ["mk:read:night", "读书：夜班", 12, 21, "", ["read", "rd_know"], 0]],
 	"life": [["al_shed", "带一支自己的乐队", 11, 170, "", ["guitar", "mu_gt_busk"], 0], ["al_wall", "十二个岁数都画过", 25, -1, "3/12", ["paint", "pt_face"], 0], ["al_everyone", "给二十个人画过像", 19, 120, "3/20", ["paint", "pt_face"], 0], ["al_both", "两个人做成二十四样", 8, 176, "2/24", null, 0], ["al_five", "六样都拿得起来", 34, 160, "", ["read", "rd_know"], 0], ["al_tongsui", "写完一本《同岁》", 3, 250, "", ["read", "rd_know"], 0]]}
 var aims := {}
+var part_master := {}
 var part_work := {}
 var home_part := {}
+var pair_part := {}
 var ta_off := 150   ## TA 站在我旁边多远
 
 func _world(free: Dictionary, act: Variant = null, spot := "", ta: Variant = null) -> void:
@@ -77,8 +79,12 @@ func _world(free: Dictionary, act: Variant = null, spot := "", ta: Variant = nul
 		"free": free, "pursuit": {"qing": pursuit, "mei": {"guitar": [5, 10, 0], "read": [2, 0, 0]}}, "part_work": part_work}
 	if not free.is_empty():
 		w["part_aims"] = AIMS.merged(aims, true)
+	if not part_master.is_empty():
+		w["part_master"] = part_master
 	if not home_part.is_empty():
 		w["part_home"] = home_part
+	if not pair_part.is_empty():
+		w["part_pair"] = pair_part
 	main._on_world_state(w)
 
 
@@ -87,7 +93,7 @@ func _work() -> void:
 	main.world.age = 29
 	main.life.persons.qing.merge({"flags": ["uni", "job_desk", "rank1", "pl_music_5", "pu_study_5", "sk_cook", "pu_read_5"], "money": 34.0}, true)
 	pursuit = {"office": [6, 45, 0], "guitar": [6, 20, 0], "read": [5, 10, 0], "study": [5, 2, 0], "shop": [5, 30, 0], "chef": [6, 40, 0]}
-	var office := {"id": "office", "lv": 6, "title": "拿得了主意", "r": [6, 8, 3], "foe": 7, "rev": 12, "perf": 74, "stars": 2, "grade": "good", "hot": true, "seat": "open", "task": ["wk_of_draft", 1, 3]}
+	var office := {"id": "office", "lv": 6, "title": "拿得了主意", "r": [6, 8, 3], "foe": 7, "rev": 12, "perf": 74, "stars": 2, "grade": "good", "hot": true, "seat": "open", "task": ["wk_of_draft", 1, 3], "great": ["不收票的公园", 3, 9, 14, "树苗到了，来领树的排到了桥上。"], "done": ["office0", "chef1"]}
 	var ta := {"id": "chef", "lv": 4, "title": "能炒员工饭了", "r": [3, 5, 4], "foe": 4, "rev": 20, "perf": 40}
 	part_work = {"qing": office, "mei": ta}
 	var f := _doing(null, 7)
@@ -111,7 +117,7 @@ func _work() -> void:
 	await _wait(0.8)
 	await _snap("work_page")
 	var w: RefCounted = h.part("work")
-	for x in [["jobs", []], ["shops", []], ["jobs", ["hire", "chef"]]]:
+	for x in [["jobs", []], ["shops", []], ["past", []], ["jobs", ["hire", "chef"]]]:
 		w.tab_at = x[0]
 		w.sure = x[1]
 		h._fill()
@@ -127,6 +133,30 @@ func _work() -> void:
 	main._close_modal()
 
 
+## 六级那天挑的两条路（docs/WORK.md 第 3b 节）：带人的手底下三个人，磨手艺的送上门的难题
+func _fork() -> void:
+	main.world.age = 36
+	pursuit = {"build": [8, 40, 0], "craft": [8, 20, 0]}
+	var h: Control = main.hobby
+	for x in [["crew", "build", "job_labor", {"title": "拉一班人的", "path": "lead", "crew": {"at": [2, 1, 0], "pts": [100, 60, 30], "go": 4, "pick": 1, "say": "大牛砌了一堵墙，线一量，直的。自己绕着看了三圈。"}}],
+			["hard", "craft", "job_craft", {"title": "有名号的", "path": "hand", "hard": {"i": 2, "tries": 1, "pct": 55, "odds": 7, "say": "一只箱子锁着，钥匙三十年前就丢了。"}}],
+			["hard_both", "craft", "job_craft", {"title": "有名号的", "path": "hand", "hard": {"i": 2, "tries": 1, "pct": 55, "odds": 9, "both": true, "say": "一只箱子锁着，钥匙三十年前就丢了。"}}],
+			["hard_wait", "craft", "job_craft", {"title": "有名号的", "path": "hand", "hard": {"i": 2, "tries": 1, "wait": 9, "say": "锁眼里断了你一根铁丝。"}}]]:
+		main.life.persons.qing.merge({"flags": [x[2], "rank1"], "money": 34.0}, true)
+		part_work = {"qing": {"id": x[1], "lv": 8, "r": [7, 8, 5], "foe": 7, "rev": 12, "perf": 74, "stars": 3, "seat": "me"}.merged(x[3])}
+		var f := _doing(null, 7)
+		f.who.qing.merge({"id": x[1], "way": {"build": "wk_bd_carry", "craft": "wk_cr_file"}[x[1]]}, true)
+		_world(f, "study", "office_desk")
+		await _wait(0.4)
+		h._line = "work"
+		h.open()
+		h._line = "work"
+		h._fill()
+		await _wait(0.6)
+		await _snap("work_" + x[0])
+		main._close_modal()
+
+
 ## 自己的店：刚开张、做大一步、做到头
 func _shop() -> void:
 	main.world.age = 33
@@ -134,7 +164,7 @@ func _shop() -> void:
 	pursuit = {"shop": [5, 30, 0], "chef": [6, 40, 0]}
 	var f := _doing(null, 7)
 	var h: Control = main.hobby
-	part_work = {"qing": {"id": "shop", "lv": 5, "title": "有了门脸", "r": [4, 9, 6], "foe": 4, "rev": 5, "perf": 100, "stars": 4, "path": "", "shop": {"k": "noodle", "sign": "满蘅记面馆", "goods": 2, "guests": 1184, "ta": false, "grow": 1, "today": 87, "best": 154, "met": [1, 2], "cant": "钱还差一点"}}, "mei": {"id": "shop", "lv": 3, "title": "有了熟客", "shop": {"k": "noodle", "sign": "满蘅记面馆", "goods": 2, "guests": 1184, "ta": true}}}
+	part_work = {"qing": {"id": "shop", "lv": 5, "title": "有了门脸", "r": [4, 9, 6], "foe": 4, "rev": 5, "perf": 100, "stars": 4, "path": "", "shop": {"k": "noodle", "sign": "满蘅记面馆", "goods": 2, "guests": 1184, "ta": false, "grow": 1, "today": 87, "best": 154, "met": [1, 2], "hung": ["一碗红烧肉", "西红柿炒鸡蛋"], "cant": "钱还差一点"}}, "mei": {"id": "shop", "lv": 3, "title": "有了熟客", "shop": {"k": "noodle", "sign": "满蘅记面馆", "goods": 2, "guests": 1184, "ta": true}}}
 	f.who.qing.merge({"id": "shop", "way": "wk_sh_mind"}, true)
 	_world(f, "study", "breakfast_stall")
 	await _wait(1.0)
@@ -217,6 +247,21 @@ func _run() -> void:
 		await _wait(0.6)
 		await _snap("shelf")
 		main._close_modal()
+	if only.has("master"):  # 十级往上：叫法、跟着学的、点名来要的、来问的、出师了
+		pursuit = {"guitar": [10, 40, 0, 6]}
+		var g := _doing({"xp": 14.0, "s": {}, "money": 0}, 5)
+		for x in [["kid", {"kid": ["小椿", 64]}, "小椿拿来头一件自己弄的，藏在背后，先问你能不能不笑。", ["先夸一句", "挑一处毛病"]], ["order", {"kid": ["小椿", 71], "order": ["卖豆浆的家的喜事", 50]}, "", []]]:
+			part_master = {"qing": {"style": "桥头那一派", "out": 2}.merged(x[1]), "mei": {}}
+			g.erase("knock")
+			if x[2] != "":
+				g["knock"] = {"role": "qing", "id": "ms_show", "part": "master", "text": x[2], "options": x[3]}
+			_world(g, "huqin", "corner_qing")
+			await _wait(3.0)
+			await _snap("master_" + str(x[0]))
+		g.who.qing.merge({"k": int(g.who.qing.k) + 1, "last": {"xp": 14.0, "s": {}, "money": 0.0, "say": "", "made": {"title": "小椿出师了", "text": "小椿出师了。走到门口又回来，把那把凳子留下，说给下一个坐。", "q": 100, "with": false, "head": "带出来的第 3 个", "rate": 5}}}, true)
+		_world(g, "huqin", "corner_qing")
+		await _wait(1.6)
+		await _snap("master_out")
 	if only.has("home"):  # 家那一页（parts/home.gd）。数据是 node tools/shots/nest_dump.mjs > /tmp/nest_state.json 倒出来的
 		await _home()
 	var at := "corner_qing"
@@ -226,6 +271,8 @@ func _run() -> void:
 	main.toast.modulate.a = 0.0
 	main.toast.visible = false
 	await _wait(1.6)
+	if _wants("together"):
+		await _together()
 	if _wants("doing"):
 		await _snap("doing")
 	if _wants("aims"):  # 盼头那一页；这辈子的一样成了
@@ -250,6 +297,31 @@ func _run() -> void:
 		for i in 3:
 			_world(_doing(), "huqin", at)
 			await _wait(0.4)
+	if _wants("away"):  # 关了游戏又回来
+		main.hobby.on_msg({"away": {"id": "guitar", "n": 48, "lv0": 3, "lv": 5, "hours": 9, "made": ["半夜那一场", "《搪瓷缸》", "修车的大爷哼的那段"], "more": 2}})
+		await _wait(1.2)
+		await _snap("away")
+		await _wait(1.0)
+	if only.has("roam"):  # 换个地方：两个人带着手上的活，一处一张
+		for p in main.content.pursuits.roam.places:
+			if only.size() > 1 and not only.has(p.sp):
+				continue
+			var g := _doing({"xp": 14.0, "s": {}, "money": 0}, 5)
+			g["roam"] = p.sp
+			g.who.mei = {"id": "paint", "way": "pt_water", "st": "do", "m": 20, "n": 3, "k": 3, "spark": 0, "last": null}
+			ta_off = 150
+			for i in 4:
+				_world(g, "huqin", p.sp, "sketch")
+				await _wait(0.6)
+			await _wait(2.0)
+			await _snap("roam_" + str(p.sp))
+			if only.has("print"):  # 头一回来：自动留的那张
+				g["first"] = true
+				for i in 9:
+					_world(g, "huqin", p.sp, "sketch")
+					await _wait(0.6)
+				await _snap("print_" + str(p.sp))
+		ta_off = 150
 	if _wants("hear"):  # 弹给 TA 听：TA 坐过来了；换 TA 弹，问我去不去
 		var f := _doing({"xp": 14.0, "s": {}, "money": 0, "say": "这句是故意弹错的"}, 5)
 		f.who.qing.way = "mu_gt_ask"
@@ -354,6 +426,8 @@ func _run() -> void:
 		await _snap(d[0])
 	if _wants("work"):
 		await _work()
+	if _wants("fork"):
+		await _fork()
 	if _wants("shop"):
 		await _shop()
 	# 过日子那四样：手上在做的、旁边等着日子的，照片那样连成品一起
@@ -377,6 +451,15 @@ func _run() -> void:
 			_world(on, d[2], d[3], "listen" if d[0] == "photo" else null)
 			await _wait(0.6)
 		on.who.qing.k = 9
+		if d[0] == "photo":  # 五年前在这儿照过一张：春天、早上，存在这台设备上，和今天的并排
+			load("res://scripts/ui/day_album.gd").line = "shots"
+			var first := {"id": 5, "p": "photo", "m": "place", "by": "qing", "with": false, "age": 25, "turn": 50, "title": "河边栏杆那张", "q": 44, "tag": "photo", "at": "%s|%d|spring|480|0" % [main.world.scene.id, _spot(d[3])[0]]}
+			main.life["works"] = [first]
+			main.world.set_season("winter")
+			await _wait(1.5)
+			await load("res://scripts/pursuit/paint_art.gd").of(main, first)
+			main.world.set_season("autumn")
+			await _wait(1.5)
 		if d[4].get("made", {}).has("work"):
 			d[4].made.work.at = "%s|%d|autumn|1010|1" % [main.world.scene.id, _spot(d[3])[0]]
 		on.who.qing.last = d[4]
@@ -394,6 +477,69 @@ func _run() -> void:
 		await _wait(0.6)
 		await _snap("idle")
 	quit()
+
+
+## 两个人合着做成一样（docs/PAIR.md）：名字揭开，镜头退开几秒看它夹上绳子，再回来
+func _together() -> void:
+	var ids := ["kite", "song", "tape", "recipe"]
+	var at := {"qing": ["building", 5.0], "mei": ["building", 27.0]}
+	var act := "huqin"
+	pair_part = {"n": 1, "news": [], "line": {"ids": ids, "at": at}}
+	_world(_doing(), act, "corner_qing", "read")
+	await _wait(3.0)
+	await _snap("together_before")
+	pair_part = {"n": 2, "news": [{"n": 2, "k": "named", "t": "没放盐的第二碗|一顿两个人掌勺的饭|qing"}], "line": {"ids": ids + ["kitchen"], "at": at}}
+	for i in 5:
+		_world(_doing(), act, "corner_qing", "read")
+		await _wait(1.8)
+		await _snap("together_%d" % i)
+	# 搭伙：那一页顶上几级、升一级那张、做成一样时两个人的动作
+	var six := {"n": 3, "news": [], "bond": [5, 330], "serve": {"qing": 9, "mei": 7}, "win": {"qing": 4, "mei": 2}, "made": 5, "menu": ["kitchen", "gardensong", "tape"], "line": {"ids": ids + ["kitchen"], "at": at}}
+	pair_part = six
+	_world(_doing(), act, "corner_qing", "read")
+	main.hobby._page = "pair"
+	main.hobby.open()
+	main.hobby._page = "pair"
+	main.hobby.refill()
+	await _wait(0.8)
+	await _snap("together_page")
+	main._close_modal()
+	pair_part = six.merged({"n": 4, "news": [{"n": 4, "k": "grow", "t": "6|挨得近了|做成一样，凑在一块儿看半天"}], "bond": [6, 421]}, true)
+	_world(_doing(), act, "corner_qing", "read")
+	await _wait(1.4)
+	await _snap("together_grow")
+	ta_off = 84
+	await _wait(5.0)
+	pair_part = six.merged({"order": {"qing": [["read", 0], ["read", 2], ["paint", 0]]}, "want": {"mei": {"line": "music", "i": 2, "day": 3}}})
+	_world(_doing(), act, "corner_qing", "read")
+	await _wait(0.6)
+	await _snap("together_wish_tag")
+	main.hobby.part("pair")._tab = "serve"
+	main.hobby.open("pair")
+	await _wait(0.8)
+	await _snap("together_wish")
+	main._close_modal()
+	await _wait(0.4)
+	var dark := _doing()
+	dark["night"] = true
+	pair_part = six.merged({"today": [31.5, 9, 1, 12, 2, "两个人做成了《没带伞的站台》", "再添 4 笔，一顿两个人掌勺的饭就做成了"]})
+	_world(dark, act, "corner_qing", "read")
+	await _wait(1.6)
+	await _snap("together_today")
+	pair_part = six
+	_world(_doing(), act, "corner_qing", "read")
+	await _wait(4.0)
+	for kin: String in ["collar", "arm", "hug"]:
+		var both := _doing()
+		for r in both.who:
+			both.who[r]["st"] = "err"
+		for i in 4:
+			_world(both, "kin_" + kin, "corner_qing", "kin_" + kin)
+			await _wait(1.5)
+			if i in [1, 2]:
+				await _snap("together_%s_%d" % [kin, i])
+		_world(_doing(), act, "corner_qing", "read")
+		await _wait(1.0)
 
 
 func _home() -> void:

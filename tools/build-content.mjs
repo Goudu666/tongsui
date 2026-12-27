@@ -1281,7 +1281,7 @@ const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项:
   const P = pursuitRaw, at = "pursuits/common.yaml", num = (x, lo, hi) => typeof x === "number" && x >= lo && x <= hi;
   const word = (w, t, max) => { if (typeof t !== "string" || !t.trim() || [...t].length > max) errors.push(`${w}: 1 ~ ${max} 个字（${t}）`); else if (/[她]|(?<!吉)他/.test(t)) errors.push(`${w}: 不写他 / 她`); };
   const ages = (w, a) => { if (!(Array.isArray(a) && a.length === 2 && a[0] >= 3 && a[1] > a[0])) errors.push(`${w}: [几岁起, 到几岁]`); };
-  checkKeys(at, P, ["lines", "xp", "ring", "round", "caps", "auto", "autoTop", "grow", "growLv", "close", "levelStat", "duo", "teach", "spark", "pay", "works", "visits", "walls"]);
+  checkKeys(at, P, ["lines", "xp", "ring", "round", "caps", "auto", "autoTop", "grow", "growLv", "close", "levelStat", "duo", "teach", "spark", "pay", "works", "visits", "walls", "echoes"]);
   for (const [i, l] of (P.lines ?? []).entries()) {
     checkKeys(`${at}.lines[${i}]`, l, ["id", "name", "mark", "corner", "up", "pay", "page"]);
     if (!/^[a-z]+$/.test(l.id ?? "") || PURSUIT_LINES.indexOf(l.id) !== i) errors.push(`${at}.lines[${i}].id: 小写字母，不许重`);
@@ -1301,11 +1301,21 @@ const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项:
   if (!(num(P.spark?.chance, 0, 1) && num(P.spark?.rounds, 1, 20) && num(P.spark?.x, 1, 3))) errors.push(`${at}.spark: { chance, rounds, x }`);
   for (const [i, v] of (P.visits ?? []).entries()) {
     const w = `${at}.visits[${i}]`;
-    checkKeys(w, v, ["line", "p", "ages", "text", "mood", "spark"]);
+    checkKeys(w, v, ["line", "p", "ages", "home", "text", "mood", "spark"]);
     word(`${w}.text`, v.text, 24);
     if (v.line !== undefined && !PURSUIT_LINES.includes(v.line)) errors.push(`${w}.line: ${PURSUIT_LINES.join(" / ")}`);
     if (v.ages) ages(`${w}.ages`, v.ages);
   }
+  for (const [i, x] of (P.echoes ?? []).entries()) {
+    const w = `${at}.echoes[${i}]`;
+    checkKeys(w, x, ["line", "when", "ages", "text"]);
+    word(`${w}.text`, x.text, 24);
+    if (x.line !== undefined && !PURSUIT_LINES.includes(x.line)) errors.push(`${w}.line: ${PURSUIT_LINES.join(" / ")}`);
+    if (x.when && !(num(x.when[0], 6, 22) && num(x.when[1], 6, 22) && x.when[1] > x.when[0])) errors.push(`${w}.when: 6 点到 22 点之间`);
+    if (x.ages) ages(`${w}.ages`, x.ages);
+    for (const [, k] of (x.text ?? "").matchAll(/\{(\w+)\}/g)) if (!["work", "hours", "ta", "way", "hobby", "lv"].includes(k)) errors.push(`${w}.text: 不认得 {${k}}`);
+  }
+  if (!(P.echoes?.length >= 5)) errors.push(`${at}.echoes: 至少五句`);
   if (!(P.visits?.length >= 5)) errors.push(`${at}.visits: 至少五样`);
   checkKeys(`${at}.walls`, P.walls, ["at", "rounds", "fee", "lines", "pursuits"]);
   if (!(Array.isArray(P.walls?.at) && P.walls.at.every((x) => num(x, 2, 10)) && num(P.walls.rounds, 2, 30) && num(P.walls.fee, 0, 20))) errors.push(`${at}.walls: { at: [级], rounds: 2 ~ 30, fee: 0 ~ 20, lines }`);
@@ -1316,7 +1326,7 @@ const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项:
   const askIds = new Set();
   for (const a of pursuits.asks) {
     const w = `pursuits/asks.yaml#${a.id}`;
-    checkKeys(w, a, ["id", "line", "p", "ages", "lv", "duo", "text", "options"]);
+    checkKeys(w, a, ["id", "line", "p", "ages", "home", "lv", "duo", "text", "options"]);
     if (!/^ak_[a-z_]+$/.test(a.id ?? "") || askIds.has(a.id)) errors.push(`${w}: id 要写 ak_ 开头，不许重`);
     askIds.add(a.id);
     if (a.line !== undefined && !PURSUIT_LINES.includes(a.line)) errors.push(`${w}.line: ${PURSUIT_LINES.join(" / ")}`);
@@ -1427,7 +1437,7 @@ const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项:
       if (["make", "count", "lvs"].filter((x) => a[x]).length !== 1) errors.push(`${z}: make / count / lvs 挑一种写`);
       const made = pursuits.list.find((x) => x.id === a.make?.[0])?.ways.flatMap((y) => y.makes).find((m) => m.id === a.make[1]);
       if (a.make && (!made || made.again || made.with)) errors.push(`${z}.make: [爱好, 做出来的那一样]，要一个人做得成、只做一回的`);
-      if (a.count) { checkKeys(`${z}.count`, a.count, ["tag", "p", "line", "with", "n"]); if (!num(a.count.n, 2, 160)) errors.push(`${z}.count.n: 2 ~ 160`); }
+      if (a.count) { checkKeys(`${z}.count`, a.count, ["tag", "p", "line", "with", "n", "ages"]); if (a.count.ages ? a.count.n || !num(a.count.ages, 3, 30) : !num(a.count.n, 2, 160)) errors.push(`${z}.count: n 2 ~ 160，或者 ages 3 ~ 30`); }
       if (a.lvs) { checkKeys(`${z}.lvs`, a.lvs, ["n", "lv"]); if (!num(a.lvs.n, 1, 8) || !num(a.lvs.lv, 1, 10)) errors.push(`${z}.lvs: { n: 几样, lv: 几级 }`); }
     }
     for (const id of natures) if (!num(A.tempers?.[id]?.stay, 2, 40)) errors.push(`${w}.tempers.${id}: 六样性子都要写，stay 2 ~ 40`);

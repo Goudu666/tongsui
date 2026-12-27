@@ -67,6 +67,13 @@ const FACES := {
 const IRIS := {"qing": ["#0F4A58", "#2FC7B8"], "mei": ["#5E1428", "#EC5A6C"], "folk": ["#1E1512", "#6B4A34"]}
 
 
+## 每个人怎么笑：[嘴往哪边歪（正的往本人左边，对面眉毛挑起来）, 眼睛爱不爱眯, 大笑时嘴咧几成]。
+## 同一个人从小到老歪的是同一边，长大了收着，老了又放开；小满睁着眼歪嘴乐，阿蘅一乐眼睛就没了
+const LAUGH := {
+	"qing_childhood": [0.55, 0.90, 1.0], "qing_teen": [0.90, 0.72, 0.86], "qing_young": [0.70, 0.80, 0.80], "qing_middle": [0.45, 1.0, 0.72], "qing_old": [0.60, 1.30, 0.90],
+	"mei_childhood": [-0.15, 1.30, 1.0], "mei_teen": [-0.35, 1.05, 0.88], "mei_young": [-0.20, 1.25, 0.94], "mei_middle": [-0.45, 0.85, 0.76], "mei_old": [-0.25, 1.35, 1.0]}
+
+
 func build(p_role: String, p_stage: String, p_look: Dictionary = {}) -> void:
 	role = p_role
 	stage = p_stage if HEIGHT.has(p_stage) else "childhood"
@@ -131,6 +138,11 @@ func build(p_role: String, p_stage: String, p_look: Dictionary = {}) -> void:
 			muscles.gape = 0.0 if stage == "old" else 1.0
 		elif role == "mei":
 			muscles.purse = true
+		if LAUGH.has(role + "_" + stage):
+			var way: Array = LAUGH[role + "_" + stage]
+			muscles.crook = way[0]
+			muscles.crinkle = way[1]
+			muscles.guffaw = way[2]
 		muscles.narrow = 0.45 if stage in ["middle", "old"] else 1.0
 
 

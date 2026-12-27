@@ -265,7 +265,7 @@ function decide(s, P, partnerPlan) {
     if (fun.length) return { ...nearest(fun, far), why: "fun" };
   }
   // 盯着纸带上那条线练（和影子一个算法：还没够着的线里最低的那条，都够着了就最高的那条）。
-  // 原来读的 goal.stat 在 GoalView 上不存在，「认真的人」其实是三项轮着练（11-11 玩法总把关查出来的）
+  // 原来读的 goal.stat 在 GoalView 上不存在，「认真的人」其实是三项轮着来（11-11 玩法总把关查出来的）
   let want = G("worldShadowNeed")(s, C, role) || ["mind", "body", "charm"][s.turn % 3];
   if (KIDS === "none" && want.startsWith("kid_")) want = ["mind", "charm"][s.turn % 2]; // 不押孩子：顾自己的四十五（心智和魅力）
   // 孩子的关口是纸带上最近的那道（kid_mind 这样的键）：认真的人带孩子去长那一项（docs/FAMILY.md）

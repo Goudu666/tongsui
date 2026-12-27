@@ -5,7 +5,7 @@ extends SceneTree
 ## photos.json：[{"name":"p1", "scene":"park", "x":900, "gap":90, "minute":1080, "stage":"young", "season":"autumn", "weather":"", "turn":0,
 ##   "frame":{"y":20, "p":5, "d":6, "l":35, "r":0, "b":0.4, "f":0}, "up":1.1, "turn_to":[0, 0], "pose":{"duet":"hands","t":3.2}}]
 ## --vistas[=park,river]：不给底片，把取景点（vistas.gd）一个个拍出来，文件名是 <图>_<第几个>。
-##   up 镜头对着离地几米；aim [x, y, z] 直接给对准的点（米）；turn_to 两个人各转多少度（0 正对镜头，180 背对）；空镜头 gap 写 null、alone true。
+##   up 镜头对着离地几米；aim [x, y, z] 直接给对准的点（米）；turn_to 两个人各转多少度（0 正对镜头，180 背对）；空镜头 gap 写 null、alone true。still true：两个人站定，每回拍出来一个样。
 const Stage3D := preload("res://scripts/world3d/stage3d.gd")
 const Rig := preload("res://scripts/world3d/photo_rig3d.gd")
 const Vistas := preload("res://scripts/world3d/vistas.gd")
@@ -101,6 +101,16 @@ func _run() -> void:
 		st.hush = not bool(s.get("folks", false))
 		var q: Node3D = st.figures.qing
 		var a: Node3D = st.figures.mei
+		if s.get("still", false):      # 新旧各拍一张好比：站着不做小动作，喘气、眨眼、换重心都从同一刻开始
+			seed(7)
+			for f: Node3D in [q, a]:
+				f._seed = 1.7 if f == q else 3.1
+				f._t = 0.0
+				f._blink_t = 99.0
+				f._actor().deck.only("")
+				if f.muscles != null:
+					f.muscles._t = 0.0
+					f.muscles._rng.seed = 7
 		for i in int((float(p.get("t", 1.0)) + 1.4) * 20.0):
 			st._sync_actors(0.05)
 			for f: Node3D in [q, a]:

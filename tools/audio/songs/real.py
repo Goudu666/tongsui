@@ -3,6 +3,7 @@
 音色库一个音就是一段录音，同一个键每次都一样，慢歌里一听就像电子琴。这里每个音都现算：
 弦是一圈延迟线，拨的位置、力度、松手都会改音色；电钢是小音叉在磁铁前面晃，敲重了会「咬」；长笛有气声和起头的那一口。
 返回的都是一整轨立体声，还没定音量。notes 和 engine.font 一样：(秒, 秒, midi, 力度[, 从差几个半音滑进来])。"""
+from . import live
 from .engine import *
 from .engine import _contour
 
@@ -94,7 +95,9 @@ def nylon(notes, n, key="ny"):
 
 
 def archtop(notes, n, key="jz"):
-    """空心爵士吉他，音色旋钮拧掉一半，接一个小电子管箱子。"""
+    """空心爵士吉他，音色旋钮拧掉一半，接一个小电子管箱子。有录音就用录音（shinyguitar），没有再算。"""
+    if live.ready():
+        return peak(lp(hp(font(sorted(notes), n, 0, 26), 90), 7000, 2), 2400, .8, 2)
     x = pluck(notes, n, key, .27, 2600, .3, 4.0, .07, .12, .055, (5.0, 10, .35), .1, seed=2)
     x = body(x, [(180, 3, .5), (420, 3, .3), (900, 2.5, .3)], .8)
     x = sat(norm_(x) * 1.0, 1.9, .06)
@@ -191,7 +194,8 @@ def loose(notes, key, t=.006, v=.14):
 def suitcase(s, seq, key="sc", late=.012, bark=1.2):
     """电钢接箱子。算出来的打底，录音的那层补一点真的脏。"""
     N = loose(s.notes(seq, key, late=late), key)
-    x = norm_(rhodes(N, s.n, s.bpm, bark, .16, key)) + .4 * norm_(font(N, s.n, 0, 4))
+    a, b = (.45, 1.0) if live.ready() else (1.0, .4)                     # 录音的电钢好听，就让它打底，算出来的只添一点抖
+    x = a * norm_(rhodes(N, s.n, s.bpm, bark, .16, key)) + b * norm_(font(N, s.n, 0, 4))
     x = peak(lp(sat(norm_(hp(x, 90)), 1.8, .07), 6500), 2600, .7, 3.5)
     return width(peak(x, 320, .8, -3), 1.45)
 
@@ -199,6 +203,9 @@ def suitcase(s, seq, key="sc", late=.012, bark=1.2):
 def fingers(s, seq, key="fb", prog=32, late=.0, soft=.4, sub=0.0):
     """贝斯：录音的一层是身子，算出来的一层让每个音都不一样，再并一条手机上听得见的中频。"""
     N = loose(s.notes(seq, key, late=late), key, .004)
+    if live.ready():                                                   # 真贝斯自己就有身子和手指声
+        x = comp(norm_(hp(font(N, s.n, 0, prog), 36)), -21, 3, .012, .12)
+        return st(peak(sat(norm_(x), 1.2), 95, .8, 1.5).mean(1))
     x = norm_(font(N, s.n, 0, prog)) + soft * norm_(upright(N, s.n, key))
     if sub:
         x = x + sub * norm_(mono_line([y[:4] for y in N], s.n, voices=1, cut=380, env=600, envd=.12, vib=(5, 0, 1), r=.05, a=.005, q=.7, s=.75))

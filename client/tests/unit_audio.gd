@@ -228,6 +228,7 @@ func _run() -> void:
 	_check_give_way(manifest)
 	_check_song_list()
 	_check_songs(manifest)
+	_check_two_songs(manifest)
 
 	print("%s unit_audio.gd：%d 个声音文件、声景表、配乐播放器" % ["✓" if _failures == 0 else "✗", count])
 	quit(1 if _failures > 0 else 0)
@@ -425,7 +426,9 @@ func _check_song_list() -> void:
 		for f in files:
 			var a: Variant = load("%s%s.ogg" % [SongBook.DIR, f])
 			_ok(a is AudioStream and absf(a.get_length() - float(s.seconds)) < 0.0005, "新歌 %s 缺了，或者长度和歌单对不上" % f)
-		if id in Director.STAGE_FILE.values():
+		if s.has("age"):
+			_ok(s.age in Director.STAGE_FILE.values() and SongBook.list.has(s.age), "新歌 %s 说是 %s 的第二首，没有那个年纪" % [id, s.age])
+		if id in Director.STAGE_FILE.values() or s.has("age"):
 			_ok(SongBook.section_at(s, "chorus") > 0.0, "新歌 %s 没写副歌从哪儿起" % id)
 	for f in SongBook.shorts:
 		_ok(load("%s%s.ogg" % [SongBook.DIR, f]) is AudioStream, "新歌里短的 %s 缺了" % f)
@@ -588,6 +591,43 @@ func _check_songs(manifest: Dictionary) -> void:
 	for i in 60:
 		m._process(0.1)
 	_ok(m._single.playing, "rich 放完，投胎的曲子回来")
+	m.queue_free()
+	SongBook.list = keep[0]
+	SongBook.shorts = keep[1]
+	SongBook.on = keep[2]
+
+
+## 一个年纪两首：一段一首换着来，同一首隔一回换一种放法；入夜只放有 night 分轨的那首
+func _check_two_songs(manifest: Dictionary) -> void:
+	var keep := [SongBook.list, SongBook.shorts, SongBook.on]
+	var seconds := float(manifest.stages.young.seconds)
+	var sections := [{"name": "intro", "bar": 0}, {"name": "chorus", "bar": 8}]
+	SongBook.on = true
+	SongBook.shorts = {}
+	SongBook.list = {
+		"young": {"seconds": seconds, "bpm": 100.0, "beats": 4, "bars": 16, "stems": ["drums", "base", "qing", "mei", "night"], "sections": sections},
+		"young2": {"age": "young", "seconds": seconds, "bpm": 100.0, "beats": 3, "bars": 16, "stems": ["drums", "base", "qing", "mei"], "sections": sections}}
+	_ok(SongBook.turn("young", 0) == ["young", 0] and SongBook.turn("young", 1) == ["young2", 0] and SongBook.turn("young", 2) == ["young", 1], "两首轮着来")
+	_ok(SongBook.turn("young", 1, true) == ["young", 1] and SongBook.turn("teen", 3) == ["teen", 3], "入夜只放头一首；只有一首的就是它")
+	var m := MusicPlayer.new()
+	m.manifest = manifest
+	root.add_child(m)
+	for id in SongBook.list:
+		for k in SongBook.list[id].stems:
+			m._cache["songs/%s_%s" % [id, k]] = m._load("young_" + ("bed" if k in ["drums", "base", "night"] else k), true)
+	m.set_mode("life")
+	m.set_stage("young")
+	var heard: Array = []
+	for i in 6:
+		if i == 5:
+			m._minute = 1200.0
+		m._rest = 0.0
+		m._process(0.1)
+		heard.append("%s %s" % [m._id, m.variant()])
+		m._t = m._len
+		m._piece_db = MusicPlayer.SILENT
+		m._process(0.1)
+	_ok(heard == ["young a", "young2 a", "young soft", "young2 bed", "young a", "young soft"], "五段白天、一段晚上：%s" % [heard])
 	m.queue_free()
 	SongBook.list = keep[0]
 	SongBook.shorts = keep[1]

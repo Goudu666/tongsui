@@ -5,7 +5,7 @@
     python3 tools/audio/pack_songs.py --check                   # 只查已经在仓库里的歌单
 
 一首歌的目录里：song.json，和 mix.flac（title / roll / ending）、
-drums / base / qing / mei / he / night.flac（五个年纪）或者 drums / base.flac（地方的歌，别的名字都算，song.json 里要写 place）。短的放 shorts/<名字>.flac（名字和老的那套一样：
+drums / base / qing / mei / he / night.flac（五个年纪；第二首在 song.json 里写 age，可以没有 night）或者 drums / base.flac（地方的歌，别的名字都算，song.json 里要写 place）。短的放 shorts/<名字>.flac（名字和老的那套一样：
 young_pass、grow_teen……，还有投胎抽到上两等人家的 rich）。wav 也行。
 
 做的事：查分轨一样长、整数小节、段落在小节里、全开的响度；整首一起推到 −20 LUFS（分轨之间的比例不动）；
@@ -30,13 +30,13 @@ LIST = OUT / "songs.json"
 STAGES = ("child", "teen", "young", "middle", "old")
 SINGLES = ("title", "roll", "ending")
 STEMS = ("drums", "base", "qing", "mei", "he", "night")
-QUALITY = dict(drums=2.0, base=2.0, qing=1.0, mei=1.0, he=0.0, night=0.0, mix=3.0, short=2.0)
+QUALITY = dict(drums=0.5, base=0.5, qing=0.5, mei=0.5, he=0.0, night=0.0, mix=3.0, short=2.0)
 LOUD = dict(title=-23.0, roll=-24.0)   # 其余的 −20：和老的那套一个响度，换来换去不用重调音量。roll 压低，rich 砸下来才有落差
 SHORT_DB = -1.0                        # 短的交来约 −17，一起压 1 dB 到 −18；一段一段各推各的，top 接 pass 就接不平了
 RICH_DB = -2.0                         # rich 交来 −16
 PEAK = -1.5                            # 真峰值不过这个数
 PARTS = ("child", "teen", "young", "middle", "old", "close")
-BUDGET_MB = 28.0
+BUDGET_MB = 40.0
 
 
 def find(folder: Path, name: str) -> Path | None:
@@ -68,9 +68,11 @@ def problems(sid: str, s: dict) -> list[str]:
     if at != sorted(at) or (at and not (0 <= at[0] and at[-1] < s["bars"] + 0.01)):
         bad.append("段落要从前到后、落在曲子里面：%s" % at)
     names = [x["name"] for x in s.get("sections", [])]
-    if sid not in STAGES + SINGLES:
+    if "age" in s and s["age"] not in STAGES:
+        bad.append("age 只能是五个年纪里的：%s" % s["age"])
+    if sid not in STAGES + SINGLES and "age" not in s:
         bad += place_problems(s.get("place", {}))
-    if sid in STAGES and "chorus" not in names:
+    if (sid in STAGES or "age" in s) and "chorus" not in names:
         bad.append("没有写副歌（chorus）从第几小节起，过线和长大时进不来")
     if sid == "ending":
         if names != list(PARTS):
@@ -106,14 +108,14 @@ def pack(folder: Path, sid: str) -> tuple[dict, dict[str, tuple[np.ndarray, floa
         p = find(folder, n)
         if p is not None:
             parts[n] = read_audio(p)
-    need = {"mix"} if single else {"base", "qing", "mei"} if sid in STAGES else {"base", "drums"}
+    need = {"mix"} if single else {"base", "qing", "mei"} if sid in STAGES or "age" in meta else {"base", "drums"}
     if need - set(parts):
         raise SystemExit("%s 缺文件：%s" % (sid, sorted(need - set(parts))))
     lens = {n: len(x) for n, x in parts.items()}
     if len(set(lens.values())) != 1:
         raise SystemExit("%s 的分轨不一样长（采样数）：%s" % (sid, lens))
     g = gain_for(sum(two(x) for x in parts.values()), LOUD.get(sid, -20.0))
-    song = {k: meta[k] for k in ("name", "bpm", "beats", "key", "bars", "sections", "hits", "place", "credits") if k in meta}
+    song = {k: meta[k] for k in ("name", "bpm", "beats", "key", "bars", "sections", "hits", "age", "place", "credits") if k in meta}
     song["seconds"] = round(next(iter(lens.values())) / SR, 4)
     song["stems"] = [] if single else list(parts)
     bad = problems(sid, song)

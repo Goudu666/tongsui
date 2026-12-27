@@ -158,7 +158,9 @@
 | `T-AUD-08` | 29 张图的声景重做：现场音乐、左右远近、各处的回声（含 `T-AUD-02`、`T-AUD-03`） | `[CLAUDE]` | `tools/audio/tongsui_audio/**`, `client/audio/{amb,soundscape.json}`, `client/scripts/audio/**` | `T-AUD-07` | `DONE` | 随登记这一行的 PR 合入。没有人耳听过，等 `T-AUD-06` |
 | `T-AUD-09` | 动作拟音和分地面的脚步，脚步对上人物步态 | `[CLAUDE]` | `tools/audio/tongsui_audio/**`, `client/audio/sfx/**`, `client/scripts/audio/**` | `T-AUD-08` | `DONE` | 和上一条同一个 PR。只读 `motion3d.gd` 的步态相位，不改它 |
 | `T-AUD-10` | 现代流行的新配乐：十四首歌加四十五段短的，菜单里能换回老的 | `[CLAUDE]` | `client/audio/songs/**`, `client/scripts/audio/**`, `client/scripts/ui/{life_replay_timeline,life_replay,system_menu}.gd`, `tools/audio/{pack_songs.py,songs/**}` | `T-AUD-07` | `DONE` | 做法见 `docs/AUDIO.md` 第 7 节「两套配乐」。没有人耳听过，等 `T-AUD-06`；Goudu 选定以后再定老的那套要不要从安装包里拿掉 |
-| `T-AUD-30` | 练琴的声音：同一支曲子，生手和十级听着不一样 | Tongsui Pt.2 | `client/audio/sfx/**`, `client/scripts/audio/**` | `T-GP-32` | `TODO` | 要的东西：①吉他（现在没有）、钢琴、哼唱、二胡各四到六句短的，每句三版：手生（磕绊、错音、停一下）、过得去、手熟，按 `WORLD.pursuit` 里的级数挑（0 到 2、3 到 6、7 到 10）；②写成一首歌的那一下一小段收尾；③上台那几种做法底下的人声和掌声。规则这边只管 `like` 借的是哪件行动，声音好了把新行动名写回 `content/pursuits/music.yaml` |
+| `T-AUD-11` | 真乐队录音棚，再写八首歌（每个年纪第二首、菜市场、河灯、乡下），老歌重混 | `[CLAUDE]` | `tools/audio/{pack_songs.py,songs/**}`, `client/audio/songs/**`, `client/scripts/audio/music_player.gd`, `client/scripts/ui/song_book.gd`, `client/scripts/world3d/mood3d.gd`（只加三套颜色） | `T-AUD-10` | `DONE` | 做法见 `docs/AUDIO.md` 第 7 节。没有人耳听过，等 `T-AUD-06` |
+| `T-AUD-12` | 先学再找素材再改：声音功课笔记；真乐器、真人声重做二十二首歌；环境声、动作声换成 CC0 真录音 | Tongsui Pt.2 | `docs/AUDIO_STUDY.md`, `tools/audio/**`, `client/audio/**`, `client/scripts/audio/**` | `T-AUD-11` | `DONE` | 随登记这一行的 PR 合入。拿评分模型比过，没有人耳听过，等 `T-AUD-06` |
+| `T-AUD-30` | 练琴的声音：同一支曲子，生手和十级听着不一样 | Tongsui Pt.2 | `client/audio/sfx/play_*.ogg`, `client/scripts/audio/work_sound.gd` | `T-GP-32` | `DONE` | 吉他、钢琴、二胡、男声女声、合唱各三段（八小节循环，按级数换），写成一首歌的收尾 `made_song`，台上鞠躬有掌声。声音跟着小人手上的动作走，`content/pursuits/music.yaml` 不用改。做法见 `docs/AUDIO.md` 第 6 节 |
 
 ---
 

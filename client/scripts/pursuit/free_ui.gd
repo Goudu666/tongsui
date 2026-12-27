@@ -718,7 +718,7 @@ func _show_made(d: Dictionary) -> void:
 	b.rotation = -0.02
 	var tw := b.create_tween()
 	tw.tween_property(b, "position", at, 0.42).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	m.juice.cue("coin" if d.made.get("won") == true else "seal", -6.0)
+	m.juice.cue("coin" if d.made.get("won") == true else "made_song" if str(h.get("line", "")) == "music" else "seal", -6.0)      # 写成一首歌，收尾那几个音响一下
 	_go_away(b, MADE_SECS + (5.0 if pic != null else 0.0))  # 画要现画，露出来还得一会儿
 
 

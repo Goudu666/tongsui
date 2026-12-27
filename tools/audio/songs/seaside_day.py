@@ -1,4 +1,5 @@
 """seaside_day《海边那班车》：大太阳底下的城市流行，118 BPM，32 小节 65 秒。勾弦贝斯、铜管、康加鼓，跟《压马路》一个白天一个晚上。"""
+from .band import drums as real_kit
 from .engine import *
 from .palette import *
 from .theme import *
@@ -7,7 +8,7 @@ INTRO, V1, CH1, OUT = 0, 4, 12, 28
 BARS = 32
 CHO = [["Dmaj9"], ["D/F#"], ["Gmaj9"], ["A13sus"], ["Dmaj9"], ["Am9", "D13"], ["Gmaj9"], ["Gm6", "A13sus"]]
 VER = [["Gmaj9"], ["F#m11"], ["Em9"], ["A13"]]
-PLACE = {"scenes": ["seaside", "park"]}
+PLACE = {"scenes": ["seaside", "park", "greatwall", "blossom"]}
 # 自己的一段旋律：一上来就在高处，往下荡
 CQ = [(0, 1.5, 3, 1), (1.5, .5, 2, 1), (2, .5, 1, 1), (2.5, 1.5, 6, 0), (4.5, .5, 5, 0), (5, .5, 6, 0), (5.5, 1.5, 1, 1),
       (16, 1.5, 3, 1), (17.5, .5, 2, 1), (18, .5, 1, 1), (18.5, 1.5, 5, 1), (20.5, .5, 3, 1), (21, .5, 2, 1), (21.5, 1.5, 1, 1)]
@@ -39,14 +40,11 @@ def build():
         if b in cho:
             tb += [(o + i * .25, .7 if i % 4 == 2 else .4) for i in range(16)]
     s.kicks = [x for x, _ in k]
-    kd = kick(52, 165, .03, .17, .3, 1.7)
-    s.put("drums", "kick", s.hits(k, kd * .8 + fit(shot("bd_haus"), kd) * .4, "k", human=0), -19.5)
-    s.put("drums", "snare", verb(s.hits(sn, lambda v, i: mix((snare(205, .11), 1), (fit(clap(.12), snare(205, .11)), .6)), "s", late=.004), .8, .18), -20.5)
-    s.put("drums", "hat", lp(s.hits(hh, lambda v, i: hat(.022, 7800, i % 5), "h", p=.18), 12000), -34)
-    s.put("drums", "open", lp(s.hits(oh, hat(.1, 7200, 9), "o", p=-.15), 11500), -33)
+    crash = [(B(V1), .7), (B(CH1), 1), (B(CH1 + 8), .9), (B(OUT), .8)]
+    s.put("drums", "kit", real_kit(s, {"k": k, "s": sn, "h": hh, "o": oh, "c": crash}, room=.14, rt=.35, squash=.45), -17)
+    s.put("drums", "clap", verb(s.hits(sn, clap(.12), "s", late=.004), .8, .18), -29)
     s.put("drums", "tamb", s.hits(tb, lambda v, i: shaker(.035, i % 6), "t", p=-.35), -37)
     s.put("drums", "conga", verb(pan(font(s.notes([(a, .2, (64, 63)[t], v) for a, v, t in cg], "cg"), s.n, 128, 8), .35), .8, .15), -29)
-    s.put("drums", "crash", verb(s.hits([(B(V1), .7), (B(CH1), 1), (B(CH1 + 8), .9), (B(OUT), .8)], lp(shot("drum_splash_hard"), 9500), "cr"), 1.4, .2), -34)
 
     bs = []
     for i, (b, du, r, h, nm) in enumerate(ch):
@@ -75,6 +73,7 @@ def build():
     fl = font(N, s.n, 0, 73, vib=(5.2, 14, .3))
     s.put("mei", "m", .8 * norm(m_young(s, m)) + .6 * norm(verb(pan(hp(fl, 300), .12), 1.5, .2)), -18.5)
     s.put("he", "harm", verb(width(hp(vox_line(s.notes([(b, d, mm - (3 if (mm - 62) % 12 in (2, 7, 11) else 4 if (mm - 62) % 12 in (4, 9) else 5), v * .7) for b, d, mm, v in L(CQ + CM, B(CH1 + 8))], "h"), ["a", "o"], s.n, .05, (5.4, 16, .3), .06, .02, .12, 71, 4, 14), 260), 1.6), 1.8, .3), -27)
+    s.warm(3.5, -1, .5, -2.5)
     s.arc([(0, -2), (V1, -2.5), (CH1, 0), (OUT, -1.5)])
     s.bloom([(CH1, OUT)], 4.5, 3.5, 3)
     return s

@@ -31,6 +31,14 @@ life:
   - { id: al_kids, make: [football, kids_win], name: 带一队孩子赢一回, done: 孩子们一比零赢了，守门的那个哭得最响。 }
   - { id: al_bench, make: [basketball, bench], name: 让坐板凳的也上场, done: 板凳上那个上了场，投进了一个，全场都记得。 }
   - { id: al_pupil, make: [pingpong, pupil], name: 教出一个会打球的, done: 徒弟赢了自己一局，递过来的水是凉的。 }
+  - { id: al_wine, make: [cook, wineten], name: 开一坛十年的酒, done: 那坛酒开了，满屋子都是味儿。埋的那年，头发还是黑的。 }
+  - { id: al_recipes, make: [cook, recipes], name: 写一本家里的菜谱, done: 菜谱写完了，油点子沾了七页，沾得最多的那页最好吃。 }
+  - { id: al_dish, make: [cook, heir], name: 把一道菜传下去, done: 那道菜，往后别人也做得出来了，盐还是少许。 }
+  - { id: al_tree, make: [grow, treetall], name: 种一棵高过二楼的树, done: 石榴树高过了二楼，楼里的孩子没一个知道它原来多矮。 }
+  - { id: al_sill, make: [grow, building], name: 家家窗台都有花, done: 从街对面数过来，一层楼的窗台上，都是同一棵分出来的。 }
+  - { id: al_games, count: { p: chess, n: 12 }, name: 攒下十二盘好棋, done: 第十二盘也记下来了，本子上头一盘是输的。 }
+  - { id: al_rail, make: [photo, placethirty], name: 一个地方照三十年, done: 三十年的栏杆摆成一排，最左边那张已经发黄了。 }
+  - { id: al_doors, make: [photo, doors], name: 照下楼里十一扇门, done: 十一扇门都照齐了，贴在一块儿，像又搬回去了一趟。 }
   - { id: al_ten, lvs: { n: 1, lv: 10 }, name: 把一样练到头, done: 有一样练到了头，往后再没有人能教了。 }
   - { id: al_three, lvs: { n: 3, lv: 7 }, name: 三样都拿得出手, done: 三样都拿得出手了，过年的时候不知道先演哪一样。 }
   - { id: al_five, lvs: { n: 5, lv: 4 }, name: 样样都会一点, done: 五样都上了手，家里的东西也多得没处搁了。 }

@@ -69,6 +69,13 @@ func _run() -> void:
 				fresh.free()
 			c.free()
 	ok(books >= 20, "认得出是书的只有 %d 本" % books)
+	# 老对手那一页账、自己写的条子（server/src/sport_back.ts）：是一页纸，不是书，回数多得画不下也不出错
+	for p: Dictionary in [{"p": "pingpong", "tag": "foe", "title": "小葵", "age": 9, "won": [140, 0]}, {"p": "run", "tag": "cup", "title": "头一个马拉松", "age": 20}]:
+		var slip := Keepsake.cover(p, 60)
+		ok(slip != null and not slip.is_book() and slip.custom_minimum_size.x > 100, "%s 画不出样子" % p.title)
+		root.add_child(slip)
+		await process_frame
+		slip.free()
 	var box := VBoxContainer.new()
 	root.add_child(box)
 	Keepsake.beside(box, "自己那张", 40, "正文", {"id": 3, "p": "paint", "m": "dusk", "tag": "water", "title": "天擦黑", "age": 12}, 45)

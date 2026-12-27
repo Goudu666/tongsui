@@ -110918,7 +110918,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 2,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -110976,7 +110976,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 2,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -111033,7 +111033,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 2,
+  "weight": 1,
   "where": null,
   "when": null,
   "hint": null,
@@ -111168,7 +111168,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 2,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -111228,7 +111228,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 2,
+  "weight": 1,
   "where": null,
   "when": null,
   "hint": null,
@@ -111508,6 +111508,4117 @@ var CONTENT_EVENTS_4: Content["events"] = [
    },
    "flags": []
   },
+  "catches": []
+ },
+ {
+  "id": "sp_pp_kit",
+  "kind": "solo",
+  "stage": "childhood",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 6,
+   "maxAge": 11,
+   "flags": [
+    "pu_pingpong_1"
+   ]
+  },
+  "title": "一块胶皮",
+  "text": "头一块自己的拍子，胶皮是拿攒了三个月的早点钱换的。你冲它哈了口气，拿袖子擦了擦，又哈了一口。",
+  "options": [
+   {
+    "id": "carve",
+    "text": "拿小刀在拍柄上刻名字",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_pp_kit"
+     ]
+    },
+    "after": "刻到第二个字，拍柄短了一截，字倒是深。"
+   },
+   {
+    "id": "pillow",
+    "text": "夜里搁在枕头边上",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_pp_kit"
+     ]
+    },
+    "after": "半夜翻身，脑门上印了一片小疙瘩。"
+   },
+   {
+    "id": "lend",
+    "text": "让对门先打头一局",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.2,
+      "mood": 3
+     },
+     "other": {
+      "mood": 4
+     },
+     "bond": {
+      "close": 2
+     },
+     "flags": [
+      "rx_sp_pp_kit"
+     ]
+    },
+    "after": "对门打完还回来，胶皮上也哈了口气，擦了。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.1",
+  "catches": []
+ },
+ {
+  "id": "sp_bd_kit",
+  "kind": "solo",
+  "stage": "childhood",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 6,
+   "maxAge": 11,
+   "flags": [
+    "pu_badminton_1"
+   ]
+  },
+  "title": "塑料膜",
+  "text": "新拍子柄上的塑料膜，你不让撕。打了一个礼拜，一挥哗啦一声，对面说像在跟塑料袋打球。",
+  "options": [
+   {
+    "id": "keep",
+    "text": "就不撕，撕了就旧了",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_bd_kit"
+     ]
+    },
+    "after": "膜自己破了，剩一圈，粘得牢牢的。"
+   },
+   {
+    "id": "half",
+    "text": "撕一半，留一半",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.2,
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_bd_kit"
+     ]
+    },
+    "after": "撕下来那半张，夹在书里当书签了。"
+   },
+   {
+    "id": "you",
+    "text": "让对门来撕头一下",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {
+      "mood": 4
+     },
+     "bond": {
+      "close": 2
+     },
+     "flags": [
+      "rx_sp_bd_kit"
+     ]
+    },
+    "after": "对门撕得很慢，撕到一半，剩下的不舍得撕了。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.1",
+  "catches": []
+ },
+ {
+  "id": "sp_rn_kit",
+  "kind": "solo",
+  "stage": "childhood",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 6,
+   "maxAge": 11,
+   "flags": [
+    "pu_run_1"
+   ]
+  },
+  "title": "一人一只鞋",
+  "text": "跑鞋买大了两号，说能穿到后年。鞋头塞着棉花，跑一圈掉一回，掉一回捡一回。",
+  "options": [
+   {
+    "id": "tie",
+    "text": "拿绳子连脚带鞋捆上",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.3,
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_rn_kit"
+     ]
+    },
+    "after": "鞋不掉了。解绳子解了一刻钟。"
+   },
+   {
+    "id": "hand",
+    "text": "拎着鞋，光脚跑完",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.4,
+      "mood": 4,
+      "energy": -5
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_rn_kit"
+     ]
+    },
+    "after": "到了桥头，两只鞋比你干净。"
+   },
+   {
+    "id": "you",
+    "text": "分对门一只，一人一只跑",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {
+      "mood": 4
+     },
+     "bond": {
+      "close": 2
+     },
+     "flags": [
+      "rx_sp_rn_kit"
+     ]
+    },
+    "after": "两个人一脚高一脚低，跑到头，都没喊停。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.1",
+  "catches": []
+ },
+ {
+  "id": "sp_bk_kit",
+  "kind": "solo",
+  "stage": "childhood",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 7,
+   "maxAge": 11,
+   "flags": [
+    "pu_basketball_1"
+   ]
+  },
+  "title": "四家的球",
+  "text": "球是四个孩子凑钱买的，一家放一个礼拜。轮到你家头一天，家里人踢了一脚，问这西瓜怎么是橙的。",
+  "options": [
+   {
+    "id": "names",
+    "text": "拿粉笔写上四个名字",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_bk_kit"
+     ]
+    },
+    "after": "拍了三天，四个名字全拍进地里去了。"
+   },
+   {
+    "id": "sleep",
+    "text": "抱着睡了七天",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_bk_kit"
+     ]
+    },
+    "after": "第八天早上，人家来敲门，你闭着眼递出去的。"
+   },
+   {
+    "id": "late",
+    "text": "多留一天，说忘了",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4,
+      "charm": -0.1
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_bk_kit"
+     ]
+    },
+    "after": "下一家的孩子蹲在你家门口，蹲了一天。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.1",
+  "catches": []
+ },
+ {
+  "id": "sp_fb_kit",
+  "kind": "solo",
+  "stage": "childhood",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 6,
+   "maxAge": 11,
+   "flags": [
+    "pu_football_1"
+   ]
+  },
+  "title": "墨汁球鞋",
+  "text": "你把白布鞋拿墨汁刷黑了，远看跟真球鞋一个样。踢到一半下了场雨，袜子也黑了，脚也黑了。",
+  "options": [
+   {
+    "id": "again",
+    "text": "回家再刷一遍",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.2,
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_fb_kit"
+     ]
+    },
+    "after": "这回刷了三遍。晾在窗台上，窗台也黑了。"
+   },
+   {
+    "id": "style",
+    "text": "说如今兴这种花的",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.4,
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_fb_kit"
+     ]
+    },
+    "after": "礼拜一，有两个人的鞋也花了。"
+   },
+   {
+    "id": "you",
+    "text": "给对门也刷上一双",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {
+      "mood": 3
+     },
+     "bond": {
+      "close": 2
+     },
+     "flags": [
+      "rx_sp_fb_kit"
+     ]
+    },
+    "after": "两双黑鞋摆在楼道里，墙上多了四个脚印。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.1",
+  "catches": []
+ },
+ {
+  "id": "sp_sw_kit",
+  "kind": "solo",
+  "stage": "childhood",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 6,
+   "maxAge": 11,
+   "flags": [
+    "pu_swim_1"
+   ]
+  },
+  "title": "一只手",
+  "text": "泳裤是旧秋裤改的，一沾水就往下坠。你一只手划水，一只手提着裤子，在原地转圈。",
+  "options": [
+   {
+    "id": "rope",
+    "text": "上岸找根麻绳系上",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.2,
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_sw_kit"
+     ]
+    },
+    "after": "裤子是不掉了。绳子泡了水，解不开。"
+   },
+   {
+    "id": "stay",
+    "text": "就在水里待着，不上去",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.3,
+      "mood": 2,
+      "energy": -4
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_sw_kit"
+     ]
+    },
+    "after": "待到天擦黑，手指头泡得跟核桃似的。"
+   },
+   {
+    "id": "towel",
+    "text": "喊对门扔条毛巾下来",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 3
+     },
+     "other": {
+      "mood": 4
+     },
+     "bond": {
+      "close": 2
+     },
+     "flags": [
+      "rx_sp_sw_kit"
+     ]
+    },
+    "after": "对门笑得扔了三回才扔准。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.1",
+  "catches": []
+ },
+ {
+  "id": "sp_pp_teen",
+  "kind": "solo",
+  "stage": "teen",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 12,
+   "maxAge": 16,
+   "flags": [
+    "pu_pingpong_3"
+   ],
+   "notFlags": [
+    "dropout"
+   ]
+  },
+  "title": "铅笔盒",
+  "text": "两张课桌一拼，一排铅笔盒当网。你一板抽在铅笔盒上，哗啦一声，抬头，老师站在门口。",
+  "options": [
+   {
+    "id": "foot",
+    "text": "把球踩在脚底下",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.2,
+      "mood": 1
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "老师走了。抬起脚来，球是扁的。"
+   },
+   {
+    "id": "serve",
+    "text": "说老师，该您发球了",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.6,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "老师把袖子挽上去了。全班围过来，那节课晚上了五分钟。"
+   },
+   {
+    "id": "pick",
+    "text": "蹲下去给人捡铅笔",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 2
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "捡回来三十一支，还有半块橡皮，没人认。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.2",
+  "catches": []
+ },
+ {
+  "id": "sp_bd_teen",
+  "kind": "solo",
+  "stage": "teen",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 12,
+   "maxAge": 16,
+   "flags": [
+    "pu_badminton_3"
+   ]
+  },
+  "title": "楼道没风",
+  "text": "外头刮风，你跟对门在楼道里打。灯泡碎了第二个，楼上楼下的门，一扇一扇开了。",
+  "options": [
+   {
+    "id": "wind",
+    "text": "说是风刮的",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.4,
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "门一扇一扇又关上了。楼下那位说，这风还会数数。"
+   },
+   {
+    "id": "bulb",
+    "text": "当场掏钱去买灯泡",
+    "tags": [
+     "responsible"
+    ],
+    "cost": 1,
+    "effects": {
+     "self": {
+      "charm": 0.4,
+      "mood": 1
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "新灯泡比原来的亮。上楼的都说，这回看得见了。"
+   },
+   {
+    "id": "half",
+    "text": "跟对门一人赔半个",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 3
+     },
+     "other": {
+      "mood": 2
+     },
+     "bond": {
+      "close": 2
+     },
+     "flags": []
+    },
+    "after": "灯泡是对门举着、你扶着凳子安上的。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.2",
+  "catches": []
+ },
+ {
+  "id": "sp_rn_teen",
+  "kind": "solo",
+  "stage": "teen",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 12,
+   "maxAge": 16,
+   "flags": [
+    "pu_run_3"
+   ]
+  },
+  "title": "前头那个",
+  "text": "天黑了还差两圈。对门骑车在后头打着手电，你的影子老长，一直跑在你前头。",
+  "options": [
+   {
+    "id": "chase",
+    "text": "加劲追那个影子",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.6,
+      "mood": 3,
+      "energy": -8
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "追到弯道，影子拐到你边上来了，一块儿跑的。"
+   },
+   {
+    "id": "swap",
+    "text": "换你骑车，对门跑",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {
+      "body": 0.3,
+      "mood": 3
+     },
+     "bond": {
+      "close": 2
+     },
+     "flags": []
+    },
+    "after": "对门跑了半圈，说车还我。"
+   },
+   {
+    "id": "off",
+    "text": "说关了吧，看得见",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.3,
+      "mood": 4
+     },
+     "other": {
+      "mood": 3
+     },
+     "bond": {
+      "close": 2
+     },
+     "flags": []
+    },
+    "after": "手电灭了。黑地里就剩脚步声和车链子响。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.2",
+  "catches": []
+ },
+ {
+  "id": "sp_bk_teen",
+  "kind": "solo",
+  "stage": "teen",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 12,
+   "maxAge": 16,
+   "flags": [
+    "pu_basketball_3"
+   ]
+  },
+  "title": "歪筐",
+  "text": "篮筐让人掰歪了，往左撇着。你练了一学期，投得准极了。今天换了个正的筐，一个没进。",
+  "options": [
+   {
+    "id": "fix",
+    "text": "借把扳子，把歪的正过来",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.3,
+      "charm": 0.3,
+      "mood": 2
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "筐正了。来打球的人都说，今天这筐怎么歪了。"
+   },
+   {
+    "id": "home",
+    "text": "专约人上歪筐底下打",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "一个礼拜没输过。后来他们也学会了。"
+   },
+   {
+    "id": "relearn",
+    "text": "对着正的从头练",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.6,
+      "mood": -1,
+      "energy": -6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "练了一个月，再回歪筐底下，两个都不准了。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.2",
+  "catches": []
+ },
+ {
+  "id": "sp_fb_teen",
+  "kind": "solo",
+  "stage": "teen",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 12,
+   "maxAge": 16,
+   "flags": [
+    "pu_football_3"
+   ]
+  },
+  "title": "十二个人",
+  "text": "场子当中有棵树，没人舍得砍。你练会一招，拿树撞墙过人。对面不干了，说你们多一个。",
+  "options": [
+   {
+    "id": "ref",
+    "text": "说那是裁判",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.5,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "对面真冲树喊了声裁判。树没理他们。"
+   },
+   {
+    "id": "half",
+    "text": "说下半场树归你们",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "下半场，你自己撞在树上了。"
+   },
+   {
+    "id": "soda",
+    "text": "给树底下也搁瓶汽水",
+    "tags": [
+     "gentle"
+    ],
+    "cost": 1,
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "第二天去看，汽水没了，瓶子还在。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.2",
+  "catches": []
+ },
+ {
+  "id": "sp_sw_teen",
+  "kind": "solo",
+  "stage": "teen",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 12,
+   "maxAge": 16,
+   "flags": [
+    "pu_swim_3"
+   ]
+  },
+  "title": "一道白印",
+  "text": "家里人拿指甲在你胳膊上划了一下，一道白印。下过河的，一划就知道。对门把手背到了身后。",
+  "options": [
+   {
+    "id": "own",
+    "text": "认了，说下河了",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": -1
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "罚你三天不许出门。窗户底下，有人拍水盆给你听。"
+   },
+   {
+    "id": "alone",
+    "text": "说就我一个人去的",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.2,
+      "mood": 1
+     },
+     "other": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 3
+     },
+     "flags": []
+    },
+    "after": "第二天门把手上挂着根冰棍，化了一半。"
+   },
+   {
+    "id": "tap",
+    "text": "说在水龙头底下冲的",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.3,
+      "mood": 2
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "家里人去看了看水龙头，停水，停了两天了。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.2",
+  "catches": []
+ },
+ {
+  "id": "sp_pp_owe",
+  "kind": "solo",
+  "stage": "teen",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 12,
+   "maxAge": 17,
+   "who": {
+    "p": "pingpong",
+    "games": 1
+   },
+   "flags": [
+    "pu_pingpong_3"
+   ]
+  },
+  "title": "十比十",
+  "text": "十比十，球踩扁了，就剩这一个。{work}把扁球捡起来揣进兜里，说这场没完，球我收着。",
+  "options": [
+   {
+    "id": "ok",
+    "text": "说行，丢了算你输",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "往后每回碰上，那个兜都要拍一拍。"
+   },
+   {
+    "id": "steam",
+    "text": "说拿来，开水烫烫还能打",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.3,
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "上哪儿找开水去。兜里那个球，咔嗒响了一声。"
+   },
+   {
+    "id": "draw",
+    "text": "说那就算平的",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "走出去老远，回头喊，平什么平。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.3",
+  "catches": []
+ },
+ {
+  "id": "sp_bd_owe",
+  "kind": "solo",
+  "stage": "teen",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 12,
+   "maxAge": 17,
+   "who": {
+    "p": "badminton",
+    "games": 1
+   },
+   "flags": [
+    "pu_badminton_3"
+   ]
+  },
+  "title": "电线上的球",
+  "text": "二十平，球挂在电线上了，谁也不敢够。{work}仰着头看了半天，说这球不算完，它总得下来。",
+  "options": [
+   {
+    "id": "wait",
+    "text": "坐下来，等它下来",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "坐到天黑，麻雀落下来看了看，又走了。"
+   },
+   {
+    "id": "mine",
+    "text": "说下来了也是我发球",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.2,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "那年冬天下雪，球上也落了一层，还没下来。"
+   },
+   {
+    "id": "chalk",
+    "text": "在墙根记下二十平",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.3,
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "粉笔字让雨冲了。那两个数，你俩都记着。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.3",
+  "catches": []
+ },
+ {
+  "id": "sp_rn_owe",
+  "kind": "solo",
+  "stage": "teen",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 12,
+   "maxAge": 17,
+   "who": {
+    "p": "run",
+    "games": 1
+   },
+   "flags": [
+    "pu_run_3"
+   ]
+  },
+  "title": "剩下半截",
+  "text": "说好跑到桥头算完。半道上下起雹子，{work}跟你钻进桥洞，抱着脑袋说，剩那半截先欠着。",
+  "options": [
+   {
+    "id": "now",
+    "text": "说欠什么，这就跑",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.5,
+      "mood": 4,
+      "energy": -8
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "跑出去十步，又都抱着脑袋跑回来了。"
+   },
+   {
+    "id": "lead",
+    "text": "说欠着，我领先两步",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "那个人伸手比了比，说一步半。"
+   },
+   {
+    "id": "hail",
+    "text": "捡颗大的，比谁的化得慢",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "你的先化的。两只手都冻红了。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.3",
+  "catches": []
+ },
+ {
+  "id": "sp_bk_owe",
+  "kind": "solo",
+  "stage": "teen",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 12,
+   "maxAge": 17,
+   "who": {
+    "p": "basketball",
+    "id": [
+     "bk_little",
+     "bk_grill",
+     "bk_ta"
+    ],
+    "games": 1
+   },
+   "flags": [
+    "pu_basketball_3"
+   ]
+  },
+  "title": "寄在筐上",
+  "text": "十比十，谁进谁赢。天黑得看不见筐，球扔上去光听响。{work}说，这个先寄在筐上，改天来取。",
+  "options": [
+   {
+    "id": "listen",
+    "text": "听声音，再投一个",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.3,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "当的一声。等了半天，球从你后头滚过来了。"
+   },
+   {
+    "id": "keep",
+    "text": "说寄着，利息另算",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.4,
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "对面说行。走的时候，都回头看了看那个筐。"
+   },
+   {
+    "id": "home",
+    "text": "说回家吃饭，都饿了",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "走到路口还在争，刚才那下算不算犯规。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.3",
+  "catches": []
+ },
+ {
+  "id": "sp_fb_owe",
+  "kind": "solo",
+  "stage": "teen",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 12,
+   "maxAge": 17,
+   "who": {
+    "p": "football",
+    "id": [
+     "fb_lane",
+     "fb_rail",
+     "fb_slip"
+    ],
+    "games": 1
+   },
+   "flags": [
+    "pu_football_3"
+   ]
+  },
+  "title": "三比三",
+  "text": "三比三，球滚上马路，让卡车轧成了一张饼。{work}把那张饼竖起来看了看，说不算完，记着。",
+  "options": [
+   {
+    "id": "flat",
+    "text": "说扁的也是球，接着踢",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.4,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "飞得倒挺远。落在人家房顶上，跟张烙饼似的。"
+   },
+   {
+    "id": "write",
+    "text": "在砖上刻下三比三",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.2,
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "砖上那三个字，下雨天看得最清楚。"
+   },
+   {
+    "id": "pool",
+    "text": "说凑钱，下回踢新的",
+    "tags": [
+     "gentle"
+    ],
+    "cost": 1,
+    "effects": {
+     "self": {
+      "charm": 0.5,
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "凑了一兜子钢镚，差两毛。那两毛也记上了。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.3",
+  "catches": []
+ },
+ {
+  "id": "sp_sw_owe",
+  "kind": "solo",
+  "stage": "teen",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 12,
+   "maxAge": 17,
+   "who": {
+    "p": "swim",
+    "games": 1
+   },
+   "flags": [
+    "pu_swim_3"
+   ]
+  },
+  "title": "运沙的船",
+  "text": "说好比到对岸。游到当中来了条运沙船，两个人都退回来了。{work}拧着裤腿说，这趟欠着。",
+  "options": [
+   {
+    "id": "after",
+    "text": "等船过去，再下水",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.5,
+      "mood": 3,
+      "energy": -8
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "船过去了，浪还没过去。喝了两口，又回来了。"
+   },
+   {
+    "id": "wave",
+    "text": "冲船上的人招招手",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "船上的人也招手，扔过来半个西瓜，没接着。"
+   },
+   {
+    "id": "owe",
+    "text": "说欠着，我先到的当中",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "那个人说当中哪有先后。争到裤子都干了。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.3",
+  "catches": []
+ },
+ {
+  "id": "sp_b_stops",
+  "kind": "solo",
+  "stage": "young",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 19,
+   "maxAge": 29,
+   "who": {
+    "years": 4,
+    "games": 2
+   },
+   "flags": [
+    "pl_sport_2"
+   ]
+  },
+  "title": "两站地",
+  "text": "电车上有人拿手在膝盖上比划，那个动作你认得。一抬头，是{work}。还有两站地，够说什么的。",
+  "options": [
+   {
+    "id": "ask",
+    "text": "问，还练着呢",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "那位把手揣回兜里，说没练，手自己动的。"
+   },
+   {
+    "id": "ride",
+    "text": "多坐了两站",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6,
+      "energy": -3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "下了车往回走，走了四十分钟，也没觉得远。"
+   },
+   {
+    "id": "back",
+    "text": "也比划一个，还回去",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "旁边的人往边上让了让，以为你俩要打架。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.4",
+  "catches": []
+ },
+ {
+  "id": "sp_b_armband",
+  "kind": "solo",
+  "stage": "young",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 19,
+   "maxAge": 29,
+   "who": {
+    "id": [
+     "bk_little",
+     "bk_grill",
+     "bk_next",
+     "fb_lane",
+     "fb_rail",
+     "fb_slip",
+     "fb_six"
+    ],
+    "years": 4,
+    "games": 2
+   },
+   "flags": [
+    "pl_sport_2"
+   ]
+  },
+  "title": "袖标",
+  "text": "菜市场卖鱼的，围裙上别着个队长袖标，是{work}的。看见你，把刀搁下，先擦了擦手。",
+  "options": [
+   {
+    "id": "fish",
+    "text": "买条鱼，说挑条能跑的",
+    "tags": [
+     "adventure"
+    ],
+    "cost": 1,
+    "effects": {
+     "self": {
+      "charm": 0.4,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "挑了条最欢的。找钱的时候，少收了你五毛。"
+   },
+   {
+    "id": "shake",
+    "text": "不等擦干就握上了",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "两只手都是鱼鳞，亮晶晶的，谁也没擦。"
+   },
+   {
+    "id": "when",
+    "text": "问，礼拜天几点收摊",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.3,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "说四点。礼拜天三点半，袖标就戴在胳膊上了。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.4",
+  "catches": []
+ },
+ {
+  "id": "sp_pp_young",
+  "kind": "solo",
+  "stage": "young",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 20,
+   "maxAge": 29,
+   "flags": [
+    "pu_pingpong_5"
+   ]
+  },
+  "title": "灯憋了",
+  "text": "台子上头拉了盏灯，来的人一晚上一毛电钱。今晚灯泡憋了，六个人站在黑地里，谁也没走。",
+  "options": [
+   {
+    "id": "bulb",
+    "text": "回去拧下自家的灯泡",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.5,
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "灯亮了。你家黑着，家里人摸黑下来看你打球。"
+   },
+   {
+    "id": "dark",
+    "text": "听着声打，谁怕谁",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.4,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "打了十来个，全在找球。找着了，笑了半天。"
+   },
+   {
+    "id": "sit",
+    "text": "坐在台子上聊到散",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "说到半夜。那一毛电钱，第二天还是照交了。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.5",
+  "catches": []
+ },
+ {
+  "id": "sp_bd_young",
+  "kind": "solo",
+  "stage": "young",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 20,
+   "maxAge": 29,
+   "flags": [
+    "pu_badminton_5"
+   ]
+  },
+  "title": "四块秃地",
+  "text": "背风的墙根，你跟人打了一夏天。草秃了四小块，正好四只脚。看门的说，种什么都不长了。",
+  "options": [
+   {
+    "id": "seed",
+    "text": "买包草籽撒上",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "第二年长出来了，就那四块最绿。"
+   },
+   {
+    "id": "fit",
+    "text": "站上去，正合脚",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.4,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "看门的也站上去试了试，说，你脚外八。"
+   },
+   {
+    "id": "move",
+    "text": "往边上挪两步再打",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.2,
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "到秋天，秃地变成了八块。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.5",
+  "catches": []
+ },
+ {
+  "id": "sp_rn_young",
+  "kind": "solo",
+  "stage": "young",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 20,
+   "maxAge": 29,
+   "flags": [
+    "pu_run_5"
+   ]
+  },
+  "title": "少了一个",
+  "text": "天不亮的街上就三个人，扫街的，送报的，你。跑了两年，没说过话。今天送报的没来。",
+  "options": [
+   {
+    "id": "ask",
+    "text": "头一回停下来问扫街的",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.5,
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "扫街的说，感冒了。又说，他也老打听你。"
+   },
+   {
+    "id": "detour",
+    "text": "往报摊那边绕一趟",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.3,
+      "mood": 3,
+      "energy": -5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "报摊开着，人裹着棉袄，冲你把报纸扬了扬。"
+   },
+   {
+    "id": "on",
+    "text": "照跑，拐弯时回头看看",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.4,
+      "mood": 1
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "第二天，那辆车又从对面来了，按了一下铃。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.5",
+  "catches": []
+ },
+ {
+  "id": "sp_bk_young",
+  "kind": "solo",
+  "stage": "young",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 20,
+   "maxAge": 29,
+   "flags": [
+    "pu_basketball_5"
+   ]
+  },
+  "title": "十点关灯",
+  "text": "球场的灯十点关。九点五十九，球在你手里，看灯的大爷把手搭在闸上，等你投完。",
+  "options": [
+   {
+    "id": "shoot",
+    "text": "投了，管它进不进",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.4,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "灯灭了，球还在天上。响了一声，没人知道进没进。"
+   },
+   {
+    "id": "pass",
+    "text": "传给一晚上没投过的",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.6,
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "那人愣了一下才投的。灯晚关了一分钟。"
+   },
+   {
+    "id": "old",
+    "text": "说大爷，这个您来",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.5,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "大爷两只手从底下往上一端，进了。闸都忘了拉。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.5",
+  "catches": []
+ },
+ {
+  "id": "sp_fb_young",
+  "kind": "solo",
+  "stage": "young",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 20,
+   "maxAge": 29,
+   "flags": [
+    "pu_football_5"
+   ]
+  },
+  "title": "半夜转播",
+  "text": "半夜看转播，屋里挤了十一个人，都捂着嘴，怕吵着楼上。球进了，楼上先喊了出来。",
+  "options": [
+   {
+    "id": "up",
+    "text": "上楼把人请下来",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.5,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "门一开，楼上那屋里也挤着九个。"
+   },
+   {
+    "id": "stamp",
+    "text": "十一个人一块儿蹦",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 7,
+      "charm": -0.1
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "楼下敲了敲暖气管。敲的是进球那个点儿。"
+   },
+   {
+    "id": "hush",
+    "text": "接着捂嘴，笑得肚子疼",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "天亮散的。十一个人的嗓子都是好的，腮帮子酸。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.5",
+  "catches": []
+ },
+ {
+  "id": "sp_sw_young",
+  "kind": "solo",
+  "stage": "young",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 20,
+   "maxAge": 29,
+   "flags": [
+    "pu_swim_5"
+   ]
+  },
+  "title": "没脱鞋",
+  "text": "河边有人喊，一个孩子在水里扑腾。你鞋都没脱就下去了。上来的时候，腿才开始抖。",
+  "options": [
+   {
+    "id": "coat",
+    "text": "拿干衣裳把孩子裹上",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.4,
+      "mood": 4,
+      "energy": -10
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_sw_save"
+     ]
+    },
+    "after": "孩子一直攥着你的袖子，到家门口才撒手。"
+   },
+   {
+    "id": "teach",
+    "text": "说明天来，我教你游",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.5,
+      "mood": 4,
+      "energy": -10
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_sw_save"
+     ]
+    },
+    "after": "第二天孩子没来。门口搁着一双新鞋垫。"
+   },
+   {
+    "id": "go",
+    "text": "趁人多，湿着走了",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": 3,
+      "energy": -10
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_sw_save"
+     ]
+    },
+    "after": "一路的湿脚印，走到楼门口才干。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.5",
+  "catches": []
+ },
+ {
+  "id": "sp_pp_mid",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 30,
+   "maxAge": 48,
+   "flags": [
+    "pu_pingpong_5"
+   ]
+  },
+  "title": "改车棚",
+  "text": "那张水泥台子要砸了改车棚。工人拄着锤子等，说你们还打不打，不打我可砸了。",
+  "options": [
+   {
+    "id": "last",
+    "text": "打最后一局，打慢点",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.3,
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "工人看着看着，把锤子靠墙上，问谁赢了。"
+   },
+   {
+    "id": "chip",
+    "text": "砸完了，捡一块角走",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": 2
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "那块角摆在窗台上，来人都问是什么石头。"
+   },
+   {
+    "id": "talk",
+    "text": "递根烟，商量挪个地方",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.6,
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "工人说，得八个人抬。第二天来了十一个。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.6",
+  "catches": []
+ },
+ {
+  "id": "sp_bd_mid",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 30,
+   "maxAge": 48,
+   "flags": [
+    "pu_badminton_5"
+   ]
+  },
+  "title": "粗一圈",
+  "text": "做衣裳，裁缝量了两遍胳膊，右边比左边粗一圈。裁缝叼着针问，您是干什么的？",
+  "options": [
+   {
+    "id": "ball",
+    "text": "说打球的，比划了一下",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "裁缝也比划了一下，说，袖子给你放宽一指。"
+   },
+   {
+    "id": "hammer",
+    "text": "说抡大锤的",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.4,
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "裁缝看看你的手，没言语，袖子还是放宽了。"
+   },
+   {
+    "id": "left",
+    "text": "回去改练左手",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.5,
+      "mood": 2,
+      "energy": -6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "左手打了一个月，端碗也换过来了。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.6",
+  "catches": []
+ },
+ {
+  "id": "sp_rn_mid",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 30,
+   "maxAge": 48,
+   "flags": [
+    "pu_run_5"
+   ]
+  },
+  "title": "第三道",
+  "text": "从前一圈一圈跑的那片地，盖成了小区。保安拦住问找哪家。你说，我找第三道。",
+  "options": [
+   {
+    "id": "tell",
+    "text": "跟保安指，弯道在哪儿",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.4,
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "保安听完，低头看了看脚底下，往外道挪了一步。"
+   },
+   {
+    "id": "lap",
+    "text": "绕着围墙跑了一圈",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.4,
+      "mood": 5,
+      "energy": -7
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "围墙一圈八百步。从前那圈，也差不多。"
+   },
+   {
+    "id": "stand",
+    "text": "站了会儿，认认方向",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.3,
+      "mood": 1
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "有扇窗户开着，正好在终点那块。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.6",
+  "catches": []
+ },
+ {
+  "id": "sp_bk_mid",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 32,
+   "maxAge": 48,
+   "flags": [
+    "pu_basketball_5"
+   ]
+  },
+  "title": "带个话",
+  "text": "一个半大小子拦住你，说他爸让带个话。当年你背后传的那一下，他爸练了十年，没练会。",
+  "options": [
+   {
+    "id": "show",
+    "text": "就地教给这小子",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.2,
+      "charm": 0.4,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "小子学会了，说先不告诉他爸。"
+   },
+   {
+    "id": "self",
+    "text": "说让你爸自己来问",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "过了两天，楼下有人拍球，拍了半天，不好意思喊。"
+   },
+   {
+    "id": "luck",
+    "text": "说那回我也是蒙的",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.5,
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "小子说，我爸说您准这么说。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.6",
+  "catches": []
+ },
+ {
+  "id": "sp_fb_mid",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 30,
+   "maxAge": 48,
+   "flags": [
+    "pu_football_5"
+   ]
+  },
+  "title": "偏心",
+  "text": "孩子们踢球缺个裁判，把你推上去了。吹到一半你发现，自己老向着输的那边。",
+  "options": [
+   {
+    "id": "even",
+    "text": "往回偏一偏，找平",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.4,
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "吹到完场，两边都说你偏心。"
+   },
+   {
+    "id": "lean",
+    "text": "偏就偏，下半场换边",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.4,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "下半场换了边，输的换了，你也跟着换了。"
+   },
+   {
+    "id": "give",
+    "text": "把哨子给了捡球的那个",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.6,
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "那孩子头一声吹得太响，自己吓了一跳。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.6",
+  "catches": []
+ },
+ {
+  "id": "sp_sw_mid",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 34,
+   "maxAge": 58,
+   "flags": [
+    "rx_sp_sw_save"
+   ]
+  },
+  "title": "鞋干了没有",
+  "text": "一个高个子在街上拦住你，看了半天，问，您那双鞋后来干了没有？你想起来了，河边那回。",
+  "options": [
+   {
+    "id": "dry",
+    "text": "说晾了三天，缩了一号",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 8
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_sw_shoe"
+     ]
+    },
+    "after": "高个子低头看你的脚，看了半天，眼睛红了。"
+   },
+   {
+    "id": "swim",
+    "text": "问，后来会游了吗",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mood": 8
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_sw_shoe"
+     ]
+    },
+    "after": "他说会了，在池子边上当教练，专教怕水的。"
+   },
+   {
+    "id": "look",
+    "text": "仰着头看这人多高了",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 9
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_sw_shoe"
+     ]
+    },
+    "after": "他弯下腰来让你看。那年他才到你腰。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.6",
+  "catches": []
+ },
+ {
+  "id": "sp_b_parents",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 1,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "kidAge": [
+    6,
+    14
+   ],
+   "who": {
+    "years": 12,
+    "games": 2,
+    "peer": true
+   },
+   "flags": [
+    "pl_sport_2"
+   ]
+  },
+  "title": "家长会",
+  "text": "家长会，椅子矮，膝盖顶着桌子。旁边那位也顶着。一扭头，是{work}。",
+  "options": [
+   {
+    "id": "kid",
+    "text": "问，你家的练了没有",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "那位说练了，练的是二胡。"
+   },
+   {
+    "id": "note",
+    "text": "传张条子，散会操场见",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.3,
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "条子让老师收走了，当着全班家长念的。"
+   },
+   {
+    "id": "score",
+    "text": "小声说，我记得比分",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "旁边竖起一个指头，嘴型是，差一个。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.7",
+  "catches": []
+ },
+ {
+  "id": "sp_b_stairs",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 36,
+   "maxAge": 57,
+   "who": {
+    "years": 12,
+    "games": 2,
+    "peer": true
+   },
+   "flags": [
+    "pl_sport_2"
+   ],
+   "notFlags": [
+    "has_kid"
+   ]
+  },
+  "title": "一上一下",
+  "text": "扶梯上，你往上，{work}往下。两个人同时喊了一声，谁也站不住，就这么错过去了。",
+  "options": [
+   {
+    "id": "run",
+    "text": "倒着往下跑",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.3,
+      "mood": 7,
+      "energy": -4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "跑到底下一看，那位正倒着往上跑。"
+   },
+   {
+    "id": "top",
+    "text": "到了上头，等着",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "等了一会儿，那位从电梯里出来了，喘着。"
+   },
+   {
+    "id": "sign",
+    "text": "比划当年那个动作",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "整条扶梯的人都回头。那位也比划了一个。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.7",
+  "catches": []
+ },
+ {
+  "id": "sp_b_roll",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 34,
+   "maxAge": 57,
+   "who": {
+    "id": [
+     "bk_little",
+     "bk_grill",
+     "bk_repair",
+     "bk_next",
+     "fb_lane",
+     "fb_rail",
+     "fb_slip",
+     "fb_six"
+    ],
+    "years": 12,
+    "games": 2
+   },
+   "flags": [
+    "pl_sport_2"
+   ]
+  },
+  "title": "拼桌",
+  "text": "面馆里拼桌，对面老看你。吃到一半他放下筷子，说，{work}，守后头那个，就是我。",
+  "options": [
+   {
+    "id": "bowl",
+    "text": "给他碗里夹块肉",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.4,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "他又夹回来半块。面都坨了。"
+   },
+   {
+    "id": "fat",
+    "text": "说难怪，当年没这么宽",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.2,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "他拍拍肚子，说现在更过不去了。"
+   },
+   {
+    "id": "lineup",
+    "text": "俩人把当年名单数一遍",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.3,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "数到末一个，都想不起名字，就记得穿七号。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.7",
+  "catches": []
+ },
+ {
+  "id": "sp_pp_owe_m",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 42,
+   "maxAge": 59,
+   "who": {
+    "p": "pingpong",
+    "seen": "sp_pp_owe"
+   }
+  },
+  "title": "扁球",
+  "text": "{work}来了，从兜里摸出个扁球，说十比十，还差两个。三十年了，这球真还收着。",
+  "options": [
+   {
+    "id": "play",
+    "text": "开水烫鼓了，接着打",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.4,
+      "mood": 8
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_draw"
+     ]
+    },
+    "after": "球上一道折印，拐着弯跑。谁赢的，你俩都没往外说。"
+   },
+   {
+    "id": "keep",
+    "text": "说再收三十年",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_owing"
+     ]
+    },
+    "after": "球又揣回兜里，拍了拍，跟那年一样。"
+   },
+   {
+    "id": "drink",
+    "text": "说算平的，进屋吃饭",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.4,
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_owing"
+     ]
+    },
+    "after": "球搁在酒盅旁边。吃完饭，又让人揣走了。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.8",
+  "catches": []
+ },
+ {
+  "id": "sp_bd_owe_m",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 42,
+   "maxAge": 59,
+   "who": {
+    "p": "badminton",
+    "seen": "sp_bd_owe"
+   }
+  },
+  "title": "它下来了",
+  "text": "旧电线拆了，工人摘下来一个秃了毛的球。{work}捏着它来敲门，说，二十平，谁发？",
+  "options": [
+   {
+    "id": "play",
+    "text": "换鞋，下楼",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.4,
+      "mood": 8
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_draw"
+     ]
+    },
+    "after": "毛就剩四根，落得快。两下就完了，笑了一晚上。"
+   },
+   {
+    "id": "shelf",
+    "text": "摆柜子上，先看两天",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_owing"
+     ]
+    },
+    "after": "看到第三天，又来敲门了。"
+   },
+   {
+    "id": "throw",
+    "text": "说扔回去，再等三十年",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.4,
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_owing"
+     ]
+    },
+    "after": "真扔了。新电线埋在地底下，球落在草里。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.8",
+  "catches": []
+ },
+ {
+  "id": "sp_rn_owe_m",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 42,
+   "maxAge": 59,
+   "who": {
+    "p": "run",
+    "seen": "sp_rn_owe"
+   }
+  },
+  "title": "那半截路",
+  "text": "旧桥明天封。{work}打来电话，说下雹子那回，还剩半截没跑。我在桥洞底下呢。",
+  "options": [
+   {
+    "id": "run",
+    "text": "换上鞋就去",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.4,
+      "mood": 8,
+      "energy": -8
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_draw"
+     ]
+    },
+    "after": "桥洞比那年矮。跑到头，封桥的给你俩让了条道。"
+   },
+   {
+    "id": "walk",
+    "text": "说我膝盖不行，走着比",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_draw"
+     ]
+    },
+    "after": "走了二十分钟，谁也没好意思超谁。"
+   },
+   {
+    "id": "owe",
+    "text": "说欠着吧，桥封了再说",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_owing"
+     ]
+    },
+    "after": "电话那头说，行，那我还得活着。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.8",
+  "catches": []
+ },
+ {
+  "id": "sp_bk_owe_m",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 42,
+   "maxAge": 59,
+   "who": {
+    "p": "basketball",
+    "seen": "sp_bk_owe"
+   }
+  },
+  "title": "来取球",
+  "text": "旧操场要拆，篮筐落了地。{work}也来看，拿脚蹭出那条罚球线，说，寄的那个，取不取？",
+  "options": [
+   {
+    "id": "shot",
+    "text": "对着地上的筐投一个",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.3,
+      "mood": 8
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_draw"
+     ]
+    },
+    "after": "筐在地上，更难进。投到第九个，当的一声。"
+   },
+   {
+    "id": "carry",
+    "text": "一块儿把篮筐抬回家",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.3,
+      "mood": 7,
+      "energy": -8
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_owing"
+     ]
+    },
+    "after": "半道上歇了四回。街上的人问，这锅卖不卖。"
+   },
+   {
+    "id": "interest",
+    "text": "说先算三十年利息",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.5,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_owing"
+     ]
+    },
+    "after": "算出来，一人欠一人三百顿饭。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.8",
+  "catches": []
+ },
+ {
+  "id": "sp_fb_owe_m",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 42,
+   "maxAge": 59,
+   "who": {
+    "p": "football",
+    "seen": "sp_fb_owe"
+   }
+  },
+  "title": "六个膝盖",
+  "text": "楼下来了三个人，六个膝盖坏了四个，说是{work}的。网兜里一个新球，三比三，接着踢。",
+  "options": [
+   {
+    "id": "play",
+    "text": "踢，谁先坐下谁输",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.3,
+      "mood": 9
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_draw"
+     ]
+    },
+    "after": "五分钟全坐下了。球自己滚进了门。"
+   },
+   {
+    "id": "call",
+    "text": "挨家打电话凑人",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.6,
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_draw"
+     ]
+    },
+    "after": "来了七个，还有两个是让孩子推着来的。"
+   },
+   {
+    "id": "ball",
+    "text": "说球留下，人进屋喝茶",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.4,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_owing"
+     ]
+    },
+    "after": "茶喝到天黑。球在桌子底下，谁都拿脚够着。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.8",
+  "catches": []
+ },
+ {
+  "id": "sp_sw_owe_m",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 42,
+   "maxAge": 59,
+   "who": {
+    "p": "swim",
+    "seen": "sp_sw_owe"
+   }
+  },
+  "title": "走桥过去",
+  "text": "河边立了牌子，不让下水了。{work}趴在栏杆上说，运沙船那趟还欠着，咱走桥过去？",
+  "options": [
+   {
+    "id": "walk",
+    "text": "比谁先走到对岸",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.3,
+      "mood": 8
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_draw"
+     ]
+    },
+    "after": "桥当中都站住了，往下看，正过一条船。"
+   },
+   {
+    "id": "pool",
+    "text": "说上池子里还去",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.4,
+      "mood": 6,
+      "energy": -6
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_draw"
+     ]
+    },
+    "after": "池子里没浪，都嫌不过瘾。游完一块儿吃的早点。"
+   },
+   {
+    "id": "boat",
+    "text": "趴在旁边，等船来",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_owing"
+     ]
+    },
+    "after": "等了一下午。如今的船不运沙了，拉的是游客。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.8",
+  "catches": []
+ },
+ {
+  "id": "sp_b_paper",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 36,
+   "maxAge": 59,
+   "work": {
+    "tag": [
+     "cup",
+     "beat"
+    ],
+    "old": 14
+   },
+   "flags": [
+    "pl_sport_5"
+   ]
+  },
+  "title": "柜子后头",
+  "text": "挪柜子，后头掉出张发黄的纸，是你自己的字：{work}。底下画了三道杠，还描了一遍。",
+  "options": [
+   {
+    "id": "glass",
+    "text": "压到玻璃板底下",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.2,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "跟电费单子压在一块儿，天天看得见。"
+   },
+   {
+    "id": "read",
+    "text": "冲着空屋子念了一遍",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "念完，自己先鼓了两下掌。"
+   },
+   {
+    "id": "back",
+    "text": "柜子推回去，还搁那儿",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "下回搬家，还得掉出来一回。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.9",
+  "catches": []
+ },
+ {
+  "id": "sp_b_seat",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 32,
+   "maxAge": 59,
+   "who": {
+    "pupil": true,
+    "apart": 2
+   },
+   "flags": [
+    "sp_taught"
+   ]
+  },
+  "title": "贴着字的椅子",
+  "text": "{work}托人捎来张票，头一排。到了一看，椅背上贴着张纸，写着两个字：师傅。",
+  "options": [
+   {
+    "id": "sit",
+    "text": "坐下，把腰挺直了",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 8
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "一场下来腰酸。散场的时候，前头的人都回头看你。"
+   },
+   {
+    "id": "tear",
+    "text": "把那张纸揭下来揣兜里",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": 8
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "纸在兜里，回家的路上摸了两回。"
+   },
+   {
+    "id": "shout",
+    "text": "站起来喊了一嗓子",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 8,
+      "energy": -3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "场上那位听见了，站住，朝你鞠了个躬。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportpupil.2",
+  "catches": []
+ },
+ {
+  "id": "sp_pp_kit_o",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 2,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "flags": [
+    "rx_sp_pp_kit"
+   ]
+  },
+  "title": "还合手",
+  "text": "头一块拍子，胶皮脆得像饼干。一攥，那个坑还合手。",
+  "options": [
+   {
+    "id": "skin",
+    "text": "去换块新胶皮",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "卖胶皮的说，这拍子比我岁数大。"
+   },
+   {
+    "id": "wall",
+    "text": "对着墙打两下",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.3,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "打了五个。隔壁敲了敲墙，也是五下。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.10",
+  "catches": []
+ },
+ {
+  "id": "sp_bd_kit_o",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 2,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "flags": [
+    "rx_sp_bd_kit"
+   ]
+  },
+  "title": "没撕干净",
+  "text": "旧拍柄上还粘着一小块塑料膜。抠了一下，没抠动。",
+  "options": [
+   {
+    "id": "leave",
+    "text": "不抠了，还是新的",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "挂回墙上，风一吹，还哗啦了一声。"
+   },
+   {
+    "id": "string",
+    "text": "拿去穿根新弦",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.2,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "师傅问要多少磅。你说，照小孩的来。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.10",
+  "catches": []
+ }
+];
+var CONTENT_EVENTS_5: Content["events"] = [
+ {
+  "id": "sp_rn_kit_o",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 2,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "flags": [
+    "rx_sp_rn_kit"
+   ]
+  },
+  "title": "一团棉花",
+  "text": "鞋盒里那双小跑鞋，鞋头还塞着棉花，黄了。",
+  "options": [
+   {
+    "id": "row",
+    "text": "摆到门口那排鞋里",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "来的客人都低头看，问家里来孩子了？"
+   },
+   {
+    "id": "finger",
+    "text": "伸两个手指头进去走走",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "从桌子这头走到那头，也算跑过一趟。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.10",
+  "catches": []
+ },
+ {
+  "id": "sp_bk_kit_o",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 2,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "flags": [
+    "rx_sp_bk_kit"
+   ]
+  },
+  "title": "该谁家了",
+  "text": "四家凑钱买的那个球，瘪在柜顶。算算，该轮到谁家了。",
+  "options": [
+   {
+    "id": "phone",
+    "text": "挨家打电话问问",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "通了两家。都说，再放你那儿一个礼拜吧。"
+   },
+   {
+    "id": "mine",
+    "text": "说忘了，再留一天",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "冲着球说的。球没言语。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.10",
+  "catches": []
+ },
+ {
+  "id": "sp_fb_kit_o",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 2,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "flags": [
+    "rx_sp_fb_kit"
+   ]
+  },
+  "title": "里头是白的",
+  "text": "箱底一双小黑鞋。拿湿布一擦，墨汁掉了，里头是白的。",
+  "options": [
+   {
+    "id": "half",
+    "text": "擦一只，留一只",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "一黑一白摆在窗台上，看着像两个人的。"
+   },
+   {
+    "id": "ink",
+    "text": "找墨汁再刷上",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.3,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "刷得比那年匀。手上的墨，洗了三天。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.10",
+  "catches": []
+ },
+ {
+  "id": "sp_sw_kit_o",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 2,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "flags": [
+    "rx_sp_sw_kit"
+   ]
+  },
+  "title": "像顶帽子",
+  "text": "翻出那条秋裤改的泳裤，小得像顶帽子。",
+  "options": [
+   {
+    "id": "hat",
+    "text": "套头上照了照镜子",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "镜子里那位乐了半天。"
+   },
+   {
+    "id": "fold",
+    "text": "叠好了，放回最上头",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.2,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "裤腰上还有水印子，一圈一圈的。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.10",
+  "catches": []
+ },
+ {
+  "id": "sp_b_ward",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 1,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 60,
+   "who": {
+    "years": 25,
+    "games": 2
+   },
+   "flags": [
+    "pl_sport_2"
+   ]
+  },
+  "title": "谁的药多",
+  "text": "医院走廊，旁边坐的是{work}。两个人先比谁的药多。",
+  "options": [
+   {
+    "id": "count",
+    "text": "掏出来，一瓶一瓶数",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "你多两瓶。那位说，这也算你赢。"
+   },
+   {
+    "id": "number",
+    "text": "挨着坐，等叫号",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.2,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "先叫的是你。出来的时候，那位还在那儿坐着。"
+   },
+   {
+    "id": "pair",
+    "text": "说看完了下楼来一局",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.3,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "那位说行，先把吊瓶打完。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.11",
+  "catches": []
+ },
+ {
+  "id": "sp_b_bench",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 1,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 60,
+   "who": {
+    "id": [
+     "bk_little",
+     "bk_grill",
+     "bk_repair",
+     "bk_next",
+     "fb_lane",
+     "fb_rail",
+     "fb_slip",
+     "fb_six"
+    ],
+    "years": 25,
+    "games": 2
+   },
+   "flags": [
+    "pl_sport_2"
+   ]
+  },
+  "title": "正好一桌",
+  "text": "{work}还剩三个，坐在公园门口，说等你半天了，正好一桌。",
+  "options": [
+   {
+    "id": "sit",
+    "text": "坐下，先摸牌",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "摸着一手好牌。三个人都说，还是那个手气。"
+   },
+   {
+    "id": "score",
+    "text": "说先把当年比分对对",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.2,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "对了一下午，四个人四个数。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.11",
+  "catches": []
+ },
+ {
+  "id": "sp_b_book",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 3,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 68,
+   "who": {
+    "years": 30,
+    "games": 4,
+    "gone": true
+   },
+   "flags": [
+    "pl_sport_5"
+   ]
+  },
+  "title": "一本账",
+  "text": "{work}家里人送来个本子，谁赢谁输，全记着。",
+  "options": [
+   {
+    "id": "last",
+    "text": "翻到最后一页",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": -2
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_book"
+     ]
+    },
+    "after": "最后一行写着，还差三场，等暖和了。"
+   },
+   {
+    "id": "fix",
+    "text": "找着记错的那回，改了",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.2,
+      "mood": 1
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_book"
+     ]
+    },
+    "after": "改完一看，旁边有行小字：TA 准得改。"
+   },
+   {
+    "id": "on",
+    "text": "往下接着记一笔",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 1
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_book"
+     ]
+    },
+    "after": "你写的是，今天没打，算平。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.12",
+  "catches": []
+ },
+ {
+  "id": "sp_b_call",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 1,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "who": {
+    "pupil": true,
+    "apart": 8
+   },
+   "flags": [
+    "sp_taught"
+   ]
+  },
+  "title": "等着呢",
+  "text": "{work}来电话，问您那句话怎么说的，学生们等着呢。",
+  "options": [
+   {
+    "id": "say",
+    "text": "清清嗓子，说了一遍",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "那头静了一下，二十来个孩子一块儿跟着念。"
+   },
+   {
+    "id": "which",
+    "text": "问，哪句",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "那头说，就是那句，别急。你说，对，别急。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportpupil.1",
   "catches": []
  },
  {
@@ -115553,9 +119664,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "resonance": null,
   "dissonance": null,
   "catches": []
- }
-];
-var CONTENT_EVENTS_5: Content["events"] = [
+ },
  {
   "id": "f_tal_memory_alone",
   "kind": "solo",
@@ -137193,7 +141302,9 @@ var CONTENT_EVENTS_5: Content["events"] = [
   "resonance": null,
   "dissonance": null,
   "catches": []
- },
+ }
+];
+var CONTENT_EVENTS_6: Content["events"] = [
  {
   "id": "pl_bd_bulb",
   "kind": "mirror",
@@ -142709,9 +146820,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
    "flags": []
   },
   "catches": []
- }
-];
-var CONTENT_EVENTS_6: Content["events"] = [
+ },
  {
   "id": "pl_lb_donate",
   "kind": "mirror",
@@ -151775,7 +155884,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "93322cc727b2",
+ "version": "2b9a761581af",
  "drama": {
   "recall": {
    "letter": {
@@ -180793,6 +184902,16 @@ var CONTENT: Content = {
     }
    },
    {
+    "id": "l_sp_shoe",
+    "title": "湿着的鞋",
+    "text": "{name} 二十来岁下河拽上来过一个孩子，鞋都没脱。后来那孩子也教人游泳，头一堂课总先讲这双鞋。",
+    "requires": {
+     "flags": [
+      "rx_sp_sw_shoe"
+     ]
+    }
+   },
+   {
     "id": "l_sp_gave",
     "title": "说好是借的",
     "text": "{name} 练了一辈子，老了把那套家什借给楼下一个孩子。那孩子后来也长大了，每回来都说，还没还您呢。",
@@ -180820,6 +184939,29 @@ var CONTENT: Content = {
     "requires": {
      "flags": [
       "sp_mara",
+      "pl_sport_8"
+     ]
+    }
+   },
+   {
+    "id": "l_sp_draw",
+    "title": "三十年一场",
+    "text": "{name} 十几岁那年有一场没分出输赢，欠了三十来年，那个人又找上门来，接着比完了。谁赢的，两个人都不说。",
+    "requires": {
+     "flags": [
+      "rx_sp_draw",
+      "pl_sport_8",
+      "rx_sp_book"
+     ]
+    }
+   },
+   {
+    "id": "l_sp_owing",
+    "title": "还差一场",
+    "text": "{name} 跟人欠着一场，从十几岁欠到头发白。碰见了都说改天，改天了一辈子，谁也没舍得把它打完。",
+    "requires": {
+     "flags": [
+      "rx_sp_owing",
       "pl_sport_8"
      ]
     }
@@ -184921,6 +189063,9 @@ var CONTENT: Content = {
    "l_sp_whistle": "省队退下来，留下带孩子。",
    "l_sp_plain": "进过省队，没跟人提过。",
    "l_sp_cut": "试训三天，在楼下打了一辈子。",
+   "l_sp_shoe": "下河救过一个孩子，后来又碰上了。",
+   "l_sp_draw": "欠了三十年的一场，接着比完了。",
+   "l_sp_owing": "有一场欠了一辈子，没舍得打完。",
    "l_sp_gave": "练到了头，家什借给了楼下的孩子。",
    "l_sp_last": "有个比了半辈子的对手。",
    "l_sp_mara": "跑完过马拉松，不止一回。",

@@ -310,7 +310,10 @@ func _world() -> void:
 			["pb_y_crack", 24, {"id": 902, "p": "paint", "m": "ta", "tag": "portrait", "title": "不像", "age": 15, "q": 62, "by": "qing", "at": "x|0|autumn|1010|1"}],
 			["rb_o_dark", 70, {"id": 903, "p": "read", "m": "lamp", "tag": "book", "title": "灯塔上的猫", "age": 9, "q": 40, "by": "qing"}],
 			["rb_m_homework", 41, {"id": 904, "p": "read", "m": "cabbage", "tag": "poem", "title": "白菜", "age": 17, "q": 70, "by": "qing"}],
-			["mu_y_rope", 23, {"id": 905, "p": "guitar", "m": "knock", "tag": "song", "title": "敲三下", "age": 19, "q": 70, "by": "qing"}]]:
+			["mu_y_rope", 23, {"id": 905, "p": "guitar", "m": "knock", "tag": "song", "title": "敲三下", "age": 19, "q": 70, "by": "qing"}],
+			["sp_pp_owe_m", 48, {"id": 0, "p": "pingpong", "m": "", "tag": "foe", "title": "小葵", "age": 9, "won": [17, 21], "by": "qing"}],
+			["sp_b_ward", 65, {"id": 0, "p": "badminton", "m": "", "tag": "foe", "title": "图书馆宁宁", "age": 12, "won": [4, 33], "by": "qing"}],
+			["sp_b_paper", 45, {"id": 906, "p": "pingpong", "m": "", "tag": "beat", "title": "2 比 1 赢贺满", "age": 16, "q": 70, "by": "qing"}]]:
 			var was: int = main.world.age
 			main.world.age = it[1]
 			main.cards.on_event_started({"event": {"roles": ["qing"], "eventId": it[0], "kind": "solo", "work": it[2].title, "piece": it[2]}})

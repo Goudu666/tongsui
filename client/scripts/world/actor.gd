@@ -106,7 +106,7 @@ const ACTION_LOOP := {
 	"arcade_watch": "gaze", "arcade_play": "type", "claw_try": "gaze", "dance_pad": "hop", "net_surf": "type",
 	"lane_stroll": "gaze", "bloom_look": "gaze", "swing_sit": "talk", "wreath_buy": "carry",
 	"ginkgo_walk": "gaze", "class_listen": "write", "lab_note": "write",
-	"sand_listen": "gaze", "apricot_water": "eat", "camel_ride": "gaze", "sand_slide": "gaze", "dune_sunset": "gaze", "sand_stars": "gaze", "sea_far": "gaze", "beacon_turn": "gaze", "beacon_cat": "crouch", "beacon_chess": "chess", "lens_wipe": "wipe",
+	"sand_listen": "gaze", "apricot_water": "eat", "camel_ride": "gaze", "sand_slide": "gaze", "dune_sunset": "gaze", "sand_stars": "gaze", "sea_far": "gaze", "beacon_turn": "gaze", "beacon_cat": "gaze", "beacon_chess": "chess", "lens_wipe": "wash",
 	"hill_name": "gaze", "raft_ride": "gaze", "li_fish": "fish", "rice_noodle": "eat", "fisher_lamp": "gaze",
 	"milk_tea": "eat", "grass_cloud": "gaze", "star_count": "gaze", "horse_brush": "chalk", "ovoo_round": "gaze",
 	"fire_warm": "talk", "snow_gaze": "gaze", "pear_bite": "eat", "wood_split": "carry",

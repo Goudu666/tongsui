@@ -1573,10 +1573,10 @@ func _skill_of(r: String, doing: String) -> float:
 	return 0.5
 
 
-## 爱好（WORLD.free，docs/PURSUITS.md）里这个人手上正做着的：{id, way, …}；没停下来、去吃饭了、睡了都是空的
+## 爱好（WORLD.free，客户端存成 world_view 的 free_now，docs/PURSUITS.md）里这个人手上正做着的：{id, way, …}；没停下来、去吃饭了、睡了都是空的
 func _hobby(r: String) -> Dictionary:
-	var free: Variant = world.get("free")
-	var who: Variant = free.get("who") if free is Dictionary else null
+	var going: Variant = world.get("free_now")
+	var who: Variant = going.get("who") if going is Dictionary else null
 	var now: Variant = who.get(r) if who is Dictionary else null
 	return now if now is Dictionary and str(now.get("st", "")) == "do" else {}
 

@@ -32,10 +32,10 @@ for (const e of events) {
     const k = w.tag === "great" ? C.pursuits.list.find((x) => x.line === "work") : C.pursuits.list.find((x) => (!w.p || x.id === w.p) && x.ways.some((y) => y.makes.some((m) => (!w.m || m.id === w.m) && (!w.tag || [].concat(w.tag).includes(m.tag))))); // 大活是规则做出来的（content/greats.yaml）
     assert.ok(k, `${e.id}：没有哪样爱好做得出它要的作品`);
     const m = w.tag === "great" ? { id: "great", tag: "great" } : k.ways.flatMap((y) => y.makes).find((x) => (!w.m || x.id === w.m) && (!w.tag || [].concat(w.tag).includes(x.tag)));
-    works.push({ id: 1, p: k.id, m: m.id, by: w.by === "ta" ? "mei" : "qing", with: !!w.with, age: Math.max(k.ages[0], minAge(e) - (w.old ?? 0)), turn: 1, title: "那一样", q: 60, tag: m.tag, at: "", ...(w.seen ? { on: [w.seen] } : {}) });
+    works.push({ id: 1, p: k.id, m: m.id, by: w.by === "ta" ? "mei" : "qing", with: !!w.with, age: Math.max(k.ages[0], minAge(e) - (w.old ?? 0)), turn: 1, title: "那一样", q: 60, tag: m.tag, at: "", ...(w.past ? { life: 1 } : {}), ...(w.seen ? { on: [w.seen] } : {}) });
   }
   const bond = { close: Math.max(e.requires.minClose ?? 50, 0), sync: Math.max(e.requires.minSync ?? 50, 0), distance: e.requires.minDistance ?? 0 };
-  const ctx = { bond, alone: e.requires.alone === true, ta: e.requires.ta?.flags ?? [], works, role: e.kind === "mirror" ? undefined : "qing", kidAge: e.requires.kidAge?.[0], kidAges: e.requires.kidAge ? [e.requires.kidAge[0]] : [] };
+  const ctx = { bond, alone: e.requires.alone === true, ta: e.requires.ta?.flags ?? [], [w?.past ? "past" : "works"]: works, role: e.kind === "mirror" ? undefined : "qing", kidAge: e.requires.kidAge?.[0], kidAges: e.requires.kidAge ? [e.requires.kidAge[0]] : [] };
   const at = turns.filter((t) => G("lifeEligible")(e, G("lifeTimeAt")(t), flags, {}, ctx));
   assert.ok(at.length, `${e.id}：要的都有了，还是一天也排不上（${JSON.stringify(e.requires)}）`);
   for (const o of e.options) {
@@ -43,7 +43,7 @@ for (const e of events) {
     for (const r of ["qing", "mei"]) G("lifeConfirm")(s, C, r, NAMES);
     s.turn = at[0];
     s.persons.qing.flags = [...new Set([...s.persons.qing.flags, ...flags])];
-    s.works = works;
+    if (w?.past) s.legacy = { ...s.legacy, lives: 1, works }; else s.works = works;
     const log = G("lifeResolveEvent")(s, C, { eventId: e.id, kind: e.kind, roles: e.kind === "mirror" ? ["qing", "mei"] : ["qing"], choices: { qing: o.id, mei: o.id }, shadow: [] });
     assert.ok(log.text && !log.text.includes("{work}"), `${e.id}.${o.id}：有下文，不带窟窿`);
     n++;

@@ -12,6 +12,7 @@ interface NestDef {
   x?: { [idOrLine: string]: number };
   rest?: { [when: string]: Partial<Needs> };
   does: string; text: string; by?: string;
+  /** 这一样是一处住处：买下来就搬过去 */ house?: string;
 }
 interface NestRoom { nice: number; small?: boolean; base: string[] }
 interface Content { nest?: { items: NestDef[]; rooms: { [scene: string]: NestRoom }; ranks: { at: number; name: string; text?: string }[]; gift: string[]; chip: string } }
@@ -19,6 +20,8 @@ interface Content { nest?: { items: NestDef[]; rooms: { [scene: string]: NestRoo
 interface NestGot { id: string; age: number; by: Role }
 interface NestOwn {
   got: NestGot[];
+  /** 自己攒钱搬过去住的那一处（items 里 house 那几样的 id），和它是哪张图 */
+  house?: string; at?: string;
   /** 正攒着哪样；pot 是已经放进去的（谁放了多少） */
   want?: string; pot?: { [R in Role]?: number };
   /** 换下来的那一样，还没定送人还是卖掉 */
@@ -32,7 +35,7 @@ interface NestOwn {
   /** 这个人自己来定过：替自己过日子的时候别再替他花钱 */
   mine?: boolean;
 }
-interface NestNews { n: number; role: Role; kind: "buy" | "gift" | "chip" | "rank" | "sold" | "pass"; id?: string; by?: Role; text: string; amt?: number; /** 刚升到第几等；跟着搬东西一起升的，up 是那一等的一句 */ rank?: number; up?: string }
+interface NestNews { n: number; role: Role; kind: "buy" | "gift" | "chip" | "rank" | "sold" | "pass" | "move"; id?: string; by?: Role; text: string; amt?: number; /** 刚升到第几等；跟着搬东西一起升的，up 是那一等的一句 */ rank?: number; up?: string }
 interface LifeState { nest?: { [R in Role]: NestOwn } & { /** 最近四件，客户端照 n 认哪件没说过 */ news?: NestNews[] } }
 
 var NEST_FLAG = "nb_";
@@ -54,6 +57,50 @@ function nestOf(s: LifeState): NonNullable<LifeState["nest"]> {
 
 function nestOwn(s: LifeState, role: Role): NestOwn {
   return s.nest ? s.nest[role] : { got: [], rank: 0 };
+}
+
+/** 几处住处哪处好。没列的（大杂院、筒子楼、小院）都不如买的 */
+var NEST_HOMES = ["building", "newhome", "compound", "villa"];
+/** 换房子的时候旧房抵几成；关口上买的那套没有价，按这么多算 */
+var NEST_TRADE = 0.8;
+var NEST_FIRST_HOME = 140;
+
+/** 自己攒钱搬过去的那处：在哪张图、哪一边。成了一家的住到一块儿，挑好的那处，靠买的人那一边。没搬过是 null */
+function nestHouse(s: LifeState, role: Role): { scene: string; side: Role } | null {
+  if (!s.nest || !s.persons || lifeAgeAt(s.turn) < 30) return null;
+  var you = lifeOther(role), mine = s.nest[role].at, their = lifeHasFlag(s.persons[role], "p_married") && lifeHasFlag(s.persons[you], "p_married") ? s.nest[you].at : undefined;
+  if (their && (!mine || NEST_HOMES.indexOf(their) > NEST_HOMES.indexOf(mine) || (their === mine && you === "qing"))) return { scene: their, side: you };
+  return mine ? { scene: mine, side: role } : null;
+}
+
+function nestMoved(s: LifeState, role: Role): string {
+  var h = nestHouse(s, role);
+  return h ? h.scene : "";
+}
+
+/** 这会儿要多少钱：房子拿手上那套抵一部分 */
+function nestPrice(s: LifeState, c: Content, role: Role, d: NestDef): number {
+  if (!d.house) return d.price;
+  var was = nestFind(c, nestOwn(s, role).house), off = was ? was.price * NEST_TRADE : lifeHasFlag(s.persons![role], "home_own") ? NEST_FIRST_HOME : 0;
+  return Math.max(30, Math.round(d.price - off));
+}
+
+/** 搬过去：东西跟着人走，屋里几分重算 */
+function nestMove(s: LifeState, c: Content, role: Role, d: NestDef): LogEntry[] {
+  var o = nestOf(s)[role], p = s.persons![role], you = lifeOther(role), door = "";
+  o.house = d.id;
+  o.at = d.house;
+  if (o.want === d.id) { delete o.want; delete o.pot; }
+  lifeAddFlags(p, [NEST_FLAG + d.id, "home_own", "nest_house"].concat(d.house === "newhome" ? [] : ["nest_moved"]));
+  var h = nestHouse(s, you), at = h ? h.scene : birthHomeOf(s, you);
+  if (at === d.house && !nestShared(s, c) && lifeHasFlag(p, "p_known") && s.persons![you].alive) door = "一开门，对面就是" + s.persons![you].name + "。";
+  lifeApplySelf(p, { mood: 25 });
+  if (nestShared(s, c)) lifeApplySelf(s.persons![you], { mood: 25 });
+  var e = lifeEntry(s, "home", d.text + door);
+  e.home = { role: role, item: d.id, name: d.name, bought: true, nest: true };
+  s.log.push(e);
+  nestTell(s, { role: role, kind: "move", id: d.id, by: role, text: d.text + door });
+  return [e].concat(nestGrade(s, c, role, true));
 }
 
 /** 今晚睡在哪张图上：东西就摆在那儿 */
@@ -86,7 +133,7 @@ function nestHere(s: LifeState, c: Content, role: Role): { def: NestDef; own: bo
     var d = nestFind(c, id);
     if (!d || (own && d.big && room.small)) return; // 小屋子放不下的先存着，搬了大房子再摆
     var was = slots[d.slot];
-    if (!was || d.price > was.def.price) slots[d.slot] = { def: d, own: own };
+    if (!was || d.price > was.def.price || (own && d === was.def)) slots[d.slot] = { def: d, own: own };
   };
   room.base.forEach(function (id) { put(id, false); });
   nestOwn(s, role).got.forEach(function (g) { put(g.id, true); });
@@ -105,6 +152,13 @@ function nestCant(s: LifeState, c: Content, role: Role, id: string): string | nu
   if (!d || !p || s.phase !== "life") return "没有这样东西";
   if (!p.alive) return "人已经不在了";
   if (nestOwn(s, role).got.some(function (g) { return g.id === id; })) return nestRoom(c, nestAt(s, c, role)).small && d.big ? "买过了，这屋放不下，先存着" : "已经有了";
+  if (d.house) {
+    var here = nestAt(s, c, role), sc = c.map.scenes.filter(function (x) { return x.id === here; })[0];
+    if (lifeAgeAt(s.turn) < d.minAge) return d.minAge + " 岁再说";
+    if (sc && sc.far) return "人在外地，回来再说";
+    if (here === d.house) return "就住在这儿";
+    return NEST_HOMES.indexOf(here) > NEST_HOMES.indexOf(d.house) ? "现在住的更好" : null;
+  }
   var at = nestInSlot(s, c, role, d.slot);
   if (at && at.def.id === id) return "家里有了";
   if (at && at.def.price > d.price) return "家里那样更好";
@@ -115,9 +169,9 @@ function nestCant(s: LifeState, c: Content, role: Role, id: string): string | nu
 }
 
 /** 还差多少钱：价钱减去罐子里已经有的 */
-function nestLeft(s: LifeState, d: NestDef, role: Role): number {
+function nestLeft(s: LifeState, c: Content, d: NestDef, role: Role): number {
   var o = nestOwn(s, role), pot = o.want === d.id && o.pot ? (o.pot.qing || 0) + (o.pot.mei || 0) : 0;
-  return Math.max(0, Math.round((d.price - pot) * 10) / 10);
+  return Math.max(0, Math.round((nestPrice(s, c, role, d) - pot) * 10) / 10);
 }
 
 function nestPay(p: Person, amt: number): void {
@@ -143,6 +197,7 @@ function nestRefund(s: LifeState, role: Role): void {
 
 /** 东西进门。by 是谁花的钱。钱在外头已经扣了 */
 function nestArrive(s: LifeState, c: Content, role: Role, d: NestDef, by: Role): LogEntry[] {
+  if (d.house) return nestMove(s, c, role, d);
   var all = nestOf(s), o = all[role], p = s.persons![role], was = o.got.filter(function (g) { return nestFind(c, g.id)!.slot === d.slot; })[0], logs: LogEntry[] = [];
   if (o.want === d.id) { delete o.want; delete o.pot; }
   if (was) {
@@ -210,7 +265,7 @@ function nestSettle(s: LifeState, c: Content): void {
 function nestTry(s: LifeState, c: Content, role: Role): LogEntry[] {
   var o = s.nest && s.nest[role], d = o && nestFind(c, o.want), p = s.persons![role];
   if (!d || nestCant(s, c, role, d.id)) return [];
-  var left = nestLeft(s, d, role);
+  var left = nestLeft(s, c, d, role);
   if (p.money < left) return [];
   nestPay(p, left);
   return nestArrive(s, c, role, d, role);
@@ -265,7 +320,7 @@ function nestHear(s: LifeState, c: Content, role: Role, body: any, out: LogEntry
     d = nestFind(c, body.buy);
     no = nestCant(s, c, role, body.buy);
     if (no || !d) return no;
-    var left = nestLeft(s, d, role);
+    var left = nestLeft(s, c, d, role);
     if (p.money < left) return "兜里还不够";
     nestPay(p, left);
     push(nestArrive(s, c, role, d, role));
@@ -275,6 +330,7 @@ function nestHear(s: LifeState, c: Content, role: Role, body: any, out: LogEntry
     if (!lifeHasFlag(p, "p_known")) return "还不认识，送过去要吓着人";
     if (nestShared(s, c)) return "住在一块儿了，往家里添就是";
     d = nestFind(c, body.gift);
+    if (d && d.house) return "房子得自己搬，往 TA 攒的那份里添就是";
     no = nestCant(s, c, you, body.gift);
     if (no || !d) return no;
     if (p.money < d.price) return "兜里还不够";
@@ -314,7 +370,7 @@ function nestHear(s: LifeState, c: Content, role: Role, body: any, out: LogEntry
 function nestChip(s: LifeState, c: Content, role: Role, amt: number, out: LogEntry[]): string | null {
   var you = lifeOther(role), o = nestOf(s)[you], d = nestFind(c, o.want), p = s.persons![role];
   if (!d) return "TA 这会儿没在攒什么";
-  amt = Math.round(Math.min(amt, nestLeft(s, d, you), p.money) * 10) / 10;
+  amt = Math.round(Math.min(amt, nestLeft(s, c, d, you), p.money) * 10) / 10;
   if (!(amt > 0)) return "兜里还不够";
   nestPay(p, amt);
   var pot: { [R in Role]?: number } = {};
@@ -382,7 +438,7 @@ function nestTaste(s: LifeState, c: Content, role: Role, d: NestDef): number {
 function nestPick(s: LifeState, c: Content, role: Role, purse: number): NestDef | null {
   var best: NestDef | null = null, bv = 0;
   c.nest!.items.forEach(function (d) {
-    if (d.price > purse || nestCant(s, c, role, d.id)) return;
+    if (d.house || d.price > purse || nestCant(s, c, role, d.id)) return;
     var v = nestTaste(s, c, role, d);
     if (!best || v > bv) { best = d; bv = v; }
   });
@@ -400,7 +456,7 @@ function nestPal(s: LifeState, c: Content, role: Role): LogEntry[] {
   if (purse < 1) return out;
   var want = nestFind(c, yo.want);
   if (known && want && roll < 0.45) {
-    var give = Math.round(Math.min(purse * 0.6, nestLeft(s, want, you) * 0.5) * 10) / 10;
+    var give = Math.round(Math.min(purse * 0.6, nestLeft(s, c, want, you) * 0.5) * 10) / 10;
     if (give >= 0.5) { spend(give); nestChip(s, c, role, give, out); return out; }
   }
   if (known && !nestShared(s, c) && roll > 0.8) {
@@ -439,7 +495,8 @@ function nestRest(s: LifeState, c: Content, role: Role, when: string): Partial<N
 
 /** 屋里那些东西还值多少（走的时候论家底用） */
 function nestWorth(s: LifeState, c: Content, role: Role): number {
-  return Math.round(nestOwn(s, role).got.reduce(function (a, g) { var d = nestFind(c, g.id); return a + (d ? d.price * NEST_RESALE : 0); }, 0));
+  var o = nestOwn(s, role), house = nestFind(c, o.house), base = c.birth.later.assets["home_own"] || 0;
+  return Math.round(o.got.reduce(function (a, g) { var d = nestFind(c, g.id); return a + (d ? d.price * NEST_RESALE : 0); }, house ? house.price - base : 0)); // 房子按价算，home_own 那份已经算过的减掉
 }
 
 /** 给客户端的：两个人屋里各有什么、攒着什么、还有什么买不了为什么 */
@@ -454,11 +511,13 @@ function nestView(s: LifeState, c: Content): any {
 var nestSeen: { key: string; view: any } | null = null;
 
 function nestLook(s: LifeState, c: Content): any {
-  var out: any = { shared: nestShared(s, c) };
+  var out: any = { shared: nestShared(s, c) }, homes = c.nest!.items.filter(function (d) { return !!d.house; });
   ROLES.forEach(function (r) {
     var o = nestOwn(s, r), at = nestAt(s, c, r), here = nestHere(s, c, r), score = nestScore(s, c, r), k = nestRankAt(c, score), next = c.nest!.ranks[k + 1], no: { [id: string]: string } = {};
     c.nest!.items.forEach(function (d) { var why = nestCant(s, c, r, d.id); if (why) no[d.id] = why; });
-    var v: any = { at: at, side: nestSide(s, c, r), put: here.filter(function (x) { return x.own; }).map(function (x) { return x.def.id; }), base: here.filter(function (x) { return !x.own; }).map(function (x) { return x.def.id; }), own: o.got.map(function (g) { return g.id; }), hang: o.hang || [], score: score, rank: k, next: next ? next.at : 0, no: no };
+    var v: any = { at: at, side: nestSide(s, c, r), put: here.filter(function (x) { return x.own; }).map(function (x) { return x.def.id; }), base: here.filter(function (x) { return !x.own; }).map(function (x) { return x.def.id; }), own: o.got.map(function (g) { return g.id; }), hang: o.hang || [], score: score, rank: k, next: next ? next.at : 0, no: no, price: {} };
+    homes.forEach(function (d) { v.price[d.id] = nestPrice(s, c, r, d); });
+    if (o.house) v.house = o.house;
     if (o.want) v.want = [o.want, (o.pot && o.pot[r]) || 0, (o.pot && o.pot[lifeOther(r)]) || 0];
     if (o.old) v.old = [o.old, nestPassOk(s, c, r) ? 1 : 0];
     if (o.pin !== undefined) v.pin = o.pin;
@@ -470,8 +529,8 @@ function nestLook(s: LifeState, c: Content): any {
 
 /** 交给「盼头」的：正攒着的那样 */
 function nestAims(s: LifeState, c: Content, role: Role): AimDef[] {
-  var d = nestFind(c, nestOwn(s, role).want);
-  return d ? [{ id: "nest_" + d.id, span: d.price <= 6 ? "now" : d.price <= 28 ? "years" : "life", name: "攒" + d.name, have: Math.floor(Math.min(d.price, d.price - nestLeft(s, d, role) + Math.max(0, s.persons![role].money))), need: d.price, done: "够了，这就搬回来" }] : [];
+  var d = nestFind(c, nestOwn(s, role).want), all = d ? nestPrice(s, c, role, d) : 0;
+  return d ? [{ id: "nest_" + d.id, span: d.price <= 6 ? "now" : d.price <= 28 ? "years" : "life", name: "攒" + d.name, have: Math.floor(Math.min(all, all - nestLeft(s, c, d, role) + Math.max(0, s.persons![role].money))), need: all, done: d.house ? "够了，这就搬家" : "够了，这就搬回来" }] : [];
 }
 
 /** 内容修复（save.ts 的 lifeRepair）：已经没有的东西收走 */
@@ -480,6 +539,7 @@ function nestRepair(s: LifeState, c: Content, notes: string[]): void {
   ROLES.forEach(function (r) {
     var o = s.nest![r], kept = o.got.filter(function (g) { return !!nestFind(c, g.id); });
     if (kept.length < o.got.length) { notes.push("nest." + r + " 有 " + (o.got.length - kept.length) + " 样东西已不存在，收走"); o.got = kept; }
+    if (o.house && !nestFind(c, o.house)) { notes.push("nest." + r + " 的房子 " + o.house + " 已不存在，搬回去"); delete o.house; delete o.at; }
     if (o.want && !nestFind(c, o.want)) { notes.push("nest." + r + " 攒着的 " + o.want + " 已不存在，钱退回去"); if (s.persons) nestRefund(s, r); else { delete o.want; delete o.pot; } }
     if (o.old && !nestFind(c, o.old)) { notes.push("nest." + r + " 换下来的 " + o.old + " 已不存在，收走"); delete o.old; }
     var ids = (s.works || []).map(function (w) { return w.id; });

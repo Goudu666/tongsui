@@ -143,18 +143,25 @@ function birthBornIn(s: LifeState, role: Role): string {
 
 /** 这间屋 role 进不进得去做事：不是自己家的都不行。对方不住这张图，那一户就是不认识的人家 */
 function birthZoneShut(s: LifeState, z: Zone, role: Role): boolean {
-  return !!z.owner && (z.owner !== role || birthHomeOf(s, role) !== z.scene);
+  if (!z.owner) return false;
+  if (z.owner === role && birthHomeOf(s, role) === z.scene) return false;
+  var h = nestHouse(s, role); // 自己攒钱搬过去的那一处（nest.ts）
+  return !h || h.scene !== z.scene || h.side !== z.owner;
 }
 
 /** 这间屋住的是谁：TA、自己，或者谁也没投到（null） */
 function birthZoneOf(s: LifeState, z: Zone): Role | null {
-  return z.owner && birthHomeOf(s, z.owner) === z.scene ? z.owner : null;
+  if (!z.owner) return null;
+  if (birthHomeOf(s, z.owner) === z.scene) return z.owner;
+  var h = nestHouse(s, z.owner);
+  return h && h.scene === z.scene && h.side === z.owner ? z.owner : null;
 }
 
 /** 别人家那张图进不进得去。不是家的图、自己家返回 null */
 function birthSceneLock(s: LifeState, sc: Scene, role: Role): string | null {
-  if (!sc.home || birthHomeOf(s, role) === sc.id) return null;
-  if (birthHomeOf(s, lifeOther(role)) !== sc.id) return "这儿没有认识的人";
+  var mine = nestHouse(s, role), their = nestHouse(s, lifeOther(role));
+  if (!sc.home || birthHomeOf(s, role) === sc.id || (mine && mine.scene === sc.id)) return null;
+  if (birthHomeOf(s, lifeOther(role)) !== sc.id && !(their && their.scene === sc.id)) return "这儿没有认识的人";
   return lifeHasFlag(s.persons![role], "p_known") ? null : "还不认识，不好上门";
 }
 

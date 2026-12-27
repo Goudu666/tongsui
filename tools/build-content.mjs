@@ -1204,7 +1204,7 @@ const nest = { items: [], rooms: nestRaw.rooms ?? {}, ranks: nestRaw.ranks ?? []
   checkKeys("nest.yaml", nestRaw, ["items", "rooms", "ranks", "gift", "chip"]);
   for (const it of nestRaw.items ?? []) {
     const at = `nest.items#${it.id}`;
-    checkKeys(at, it, ["id", "shop", "slot", "name", "price", "minAge", "from", "big", "carry", "nice", "x", "rest", "does", "text", "by"]);
+    checkKeys(at, it, ["id", "shop", "slot", "name", "price", "minAge", "from", "big", "carry", "nice", "x", "rest", "does", "text", "by", "house"]);
     if (!/^[a-z]+$/.test(it.id ?? "")) errors.push(`${at}: id 只用小写字母（标记是 nb_<id>）`);
     if (ids.has(it.id)) errors.push(`${at}: id 重复`);
     ids.add(it.id);
@@ -1213,12 +1213,13 @@ const nest = { items: [], rooms: nestRaw.rooms ?? {}, ranks: nestRaw.ranks ?? []
       if (!it[k]) { if (must) errors.push(`${at}.${k}: 缺少文字`); }
       else if (len(it[k]) > max) errors.push(`${at}.${k}: ${len(it[k])} 字，超过 ${max} 字（${it[k]}）`);
     }
-    if (!["book", "music", "art", "sport", "live", "cozy"].includes(it.shop)) errors.push(`${at}.shop: book / music / art / sport / live / cozy`);
-    if (!num(it.price, 1, 200)) errors.push(`${at}.price: 1~200 块`);
+    if (!["book", "music", "art", "sport", "live", "cozy", "house"].includes(it.shop)) errors.push(`${at}.shop: book / music / art / sport / live / cozy / house`);
+    if ((it.shop === "house") !== !!it.house || (it.house && (it.slot !== "house" || !nestRaw.rooms?.[it.house] || it.minAge < 30))) errors.push(`${at}: 房子要 shop、slot 都写 house，house 写 rooms 里有的图，三十岁起`);
+    if (!num(it.price, 1, it.house ? 1000 : 200)) errors.push(`${at}.price: 1~200 块（房子 1000）`);
     if (!Number.isInteger(it.minAge) || it.minAge < 3) errors.push(`${at}.minAge: 三岁以上的整数`);
     if (it.from !== undefined && !(Number.isInteger(it.from) && it.from >= 1900 && it.from <= 2100)) errors.push(`${at}.from: 年份`);
     if (!num(it.nice, 0, 20)) errors.push(`${at}.nice: 0~20`);
-    if (!it.x && !it.rest) errors.push(`${at}: 一点用没有（x、rest 至少写一样）`);
+    if (!it.x && !it.rest && !it.house) errors.push(`${at}: 一点用没有（x、rest 至少写一样）`);
     for (const [k, v] of Object.entries(it.x ?? {})) if (!num(v, 0.01, 0.2)) errors.push(`${at}.x.${k}: 0.01~0.2`);
     for (const [k, v] of Object.entries(it.rest ?? {})) {
       if (!["eat", "sit", "dawn"].includes(k)) errors.push(`${at}.rest.${k}: 只有 eat / sit / dawn`);
@@ -1240,7 +1241,7 @@ const nest = { items: [], rooms: nestRaw.rooms ?? {}, ranks: nestRaw.ranks ?? []
   });
   if (nest.gift.length < 2 || nest.gift.some((t) => !t.includes("{ta}") || !t.includes("{a}"))) errors.push("nest.gift: 至少两句，都带 {ta} 和 {a}");
   if (!nest.chip.includes("{ta}")) errors.push("nest.chip: 带 {ta}");
-  for (const f of ["nest_gift", "nest_gifted", "nest_both"]) produced.add(f); // server/src/nest.ts 打的
+  for (const f of ["nest_gift", "nest_gifted", "nest_both", "nest_house", "nest_moved"]) produced.add(f); // server/src/nest.ts 打的
 }
 // ---------- 本事（skills.yaml，规则在 server/src/skill.ts，说明见 docs/SKILLS.md） ----------
 // 学到手是标记 sk_<id>。lines 和年代大事一样编进关口选项的 eraLines（等关口读完，在年代那一节后面编）；

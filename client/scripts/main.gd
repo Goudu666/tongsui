@@ -259,7 +259,7 @@ func _apply_content(c: Dictionary) -> void:
 ## moving：同一条人生里搬了家（大杂院拆了），只换世界，挂着的卡、排着队的年代卡都留着
 func _fit_content(moving := false) -> void:
 	_fitted_for = _fit_key()
-	content = Near.fit(_base_content, life.get("abode"), my_role, _moved_out())
+	content = Near.fit(_base_content, life.get("abode"), my_role, _moved_out(), _dict(life.get("part_home")))
 	events_by_id.clear()
 	families.clear()
 	talents.clear()
@@ -287,7 +287,7 @@ func _moved_out() -> Array:
 
 
 func _fit_key() -> String:
-	return "%s%s%s" % [life.get("abode"), my_role, _moved_out()]
+	return "%s%s%s%s" % [life.get("abode"), my_role, _moved_out(), _dict(life.get("part_home"))]
 
 
 func _other() -> String:

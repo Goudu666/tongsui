@@ -34,6 +34,9 @@ func _items(items: Array) -> void:
 	for d: Dictionary in items:
 		check(one.has_method("_" + str(d.id)), "3D 里没有 _%s" % d.id)
 		seen[str(d.shop)] = true
+		if d.has("house"):   # 房子不往屋里摆，搬过去就是
+			check(ResourceLoader.exists("res://art/keyart/home_%s.jpg" % d.house) and Page.HOMES.has(str(d.house)), "%s 搬家那张卡没有照片" % d.name)
+			continue
 		for id: String in Nest.AT:
 			var at: Dictionary = Nest.AT[id]
 			var slot := {"shelfwall": "books", "sofa": "sofa", "rack": "rack"}.get(str(d.id), str(d.slot)) as String
@@ -142,6 +145,15 @@ func _run() -> void:
 	check(acts("guitarold").size() == 1 and str(acts("guitarold")[0]).begins_with("卖了"), "有了的只能卖")
 	var n: Dictionary = part.note()
 	check(n.get("title") == "攒大沙发" and int(n.pct) == int(100.0 * 34.0 / 64.0), "攒着的写在小签上：%s" % [n])
+	# 房子：旧的抵一部分，搬家是整屏一张；换了世界屋里重摆
+	part._cards.clear()
+	var money := 400.0
+	world({"shared": false, "qing": side({"put": ["guitarold"], "own": ["guitarold"], "price": {"houseflat": 90, "housevilla": 580}}), "mei": side({"side": "mei"}), "news": []}, money)
+	check(part.price("qing", part.thing("houseflat")) == 90.0 and part.price("qing", part.thing("bear")) == float(part.thing("bear").price), "房子照服务器算好的价")
+	check(acts("houseflat") == ["搬过去"] and acts("housevilla") == ["攒着它"], "房子不能送：%s %s" % [acts("houseflat"), acts("housevilla")])
+	check(part.picks("qing").back().has("house"), "挑给我的末一个是房子")
+	world({"shared": false, "qing": side({"at": "newhome"}), "mei": side({"side": "mei"}), "news": [{"n": 9, "kind": "move", "role": "qing", "by": "qing", "id": "houseflat", "text": "钥匙是一串。头一晚睡在纸箱子上。"}]}, 11.0)
+	check(part._cards.is_empty() and main.fx.is_busy(), "搬家是整屏一张")
 	part._cards.clear()
 	world({"shared": true, "qing": side({"put": ["guitarold"], "own": ["guitarold"]}), "mei": side({"put": ["guitarold"], "own": ["guitarold"]}), "news": [{"n": 3, "kind": "gift", "role": "mei", "by": "qing", "id": "bear", "text": "熊。"}]}, 11.0)
 	check(part._cards.is_empty(), "说过的不再说")

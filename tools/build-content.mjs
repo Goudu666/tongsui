@@ -1382,8 +1382,9 @@ const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项:
   }
   for (const [i, x] of (P.echoes ?? []).entries()) {
     const w = `${at}.echoes[${i}]`;
-    checkKeys(w, x, ["line", "when", "ages", "text"]);
+    checkKeys(w, x, ["line", "not", "when", "ages", "text"]);
     word(`${w}.text`, x.text, 24);
+    for (const l of x.not ?? []) if (!PURSUIT_LINES.includes(l)) errors.push(`${w}.not: ${PURSUIT_LINES.join(" / ")}`);
     if (x.line !== undefined && !PURSUIT_LINES.includes(x.line)) errors.push(`${w}.line: ${PURSUIT_LINES.join(" / ")}`);
     if (x.when && !(num(x.when[0], 6, 22) && num(x.when[1], 6, 22) && x.when[1] > x.when[0])) errors.push(`${w}.when: 6 点到 22 点之间`);
     if (x.ages) ages(`${w}.ages`, x.ages);

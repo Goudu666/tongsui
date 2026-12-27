@@ -281,7 +281,8 @@ function freePick(s: LifeState, c: Content, role: Role, mate: string | null): st
     }
     if (!way) continue;
     var like = lifeRand({ rng: (s.seed + i * 104729 + (role === "mei" ? 7919 : 0)) >>> 0 });
-    var v = like + Math.min(0.5, pursuitLv(p, d.id) * 0.07) + freeRand(s) * 0.25 + (mate === d.id ? 10 : 0) + partLike(s, c, role, d, way);
+    var now = f && f.who[role], tired = !!now && !!now.self && now.id === d.id && now.n >= temperStay(c, p) ? 0.7 : 0; // 坐久了，换一样
+    var v = like * 0.6 - tired + Math.min(0.5, pursuitLv(p, d.id) * 0.07) + freeRand(s) * 0.25 + (mate === d.id ? 10 : 0) + partLike(s, c, role, d, way);
     if (!best || v > best.v) best = { d: d, w: way, v: v };
   }
   if (!best) return "没有做得了的";
@@ -419,8 +420,9 @@ function freeStep(s: LifeState, c: Content, role: Role, min: number, walk: numbe
     if (f.who[role] !== d) return; // 口子把人叫走了
     if (got.t.stop) { freeStop(s, role, got.t.stop); return; }
     if (pursuitCant(s, c, role, def, way)) { freeStop(s, role, "这会儿做不了这个了"); return; }
-    // 自己挑的那个：开了新做法就换上
+    // 自己挑的那个：开了新做法就换上；坐够了、手上这样也做成了，换一样过过
     if (d.self && got.t.open && got.t.open.length) freePick(s, c, role, d.id);
+    else if (d.self && got.t.made && d.n >= temperStay(c, p)) freePick(s, c, role, null);
   }
   if (f.who[role] !== d) return;
   if (p.needs.hunger < 25 || p.needs.energy < 12 || p.needs.mood < 15) {

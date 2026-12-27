@@ -50,6 +50,38 @@ class FakePart extends "res://scripts/pursuit/part.gd":
 		return "人家没收你" if str(w.id) == "zz_street" else ""
 
 
+func _aims(ui: Control) -> void:
+	var row := {"now": ["lv:zz_flute:3", "再练一级：跟乐队", 62, 6, "", ["zz_flute", "zz_blow"], 0], "years": ["mk:zz_flute:x", "笛子：头一支曲子", 30, 40, "", ["zz_flute", "zz_blow"], 0], "life": ["al_songs", "写够十首自己的歌", 84, 130, "2/10", null, 1]}
+	world(doing(), {"zz_flute": [2, 40, 0]}, {"part_aims": {"qing": row, "mei": {}}})
+	ui._process(0.1)
+	var a: RefCounted = ui.part("aims")
+	check(a.board.visible and a.board.rows.map(func(r): return r[3]) == ["再 2 分钟", "再 14 分钟", "2/10"], "盼头：三样都挂着，写还要多久、几样了")
+	check(a.board.position.y >= main.hud.left_end() and not a.board.get_rect().intersects(main.hud.strip_rect()), "盼头挂在牌子底下，不压牌子和那条")
+	check(not a.board.get_rect().intersects(ui.go_key.get_rect()), "不压「接着往前过」")
+	world(doing({"id": "zz_other"}), {"zz_flute": [2, 40, 0]}, {"part_aims": {"qing": row, "mei": {}}})
+	ui._process(0.3)
+	check(a.board.rows[0][3] == "62%", "手上做的是别的，写几成，不写几分钟")
+	a.board.pressed.emit()
+	check(main.modal.visible and sent({"part": "aims", "list": true}) == 1, "点开，去要能挑的那几样")
+	ui.on_msg({"part": "aims", "reply": {"now": [], "years": [], "life": [["al_wall", "街角有一面自己的墙", 28, 77, "", null, 0]]}})
+	ui._fill()
+	var cards: Array = main.modal_body.find_children("*", "BaseButton", true, false).filter(func(b): return b.get("row") is Array)
+	check(cards.size() == 4 and sent({"part": "aims", "list": true}) == 1, "三样挂着的，一样能换的；翻一页不重复要")
+	cards[3].pressed.emit()
+	check(sent({"part": "aims", "span": "life", "id": "al_wall"}) == 1, "点一下就换成它")
+	main._close_modal()
+	ui._queue = []
+	world(doing(), {"zz_flute": [2, 40, 0]}, {"part_aims": {"qing": row, "mei": {}, "hit": [1, "qing", "now", "再练一级：跟乐队", "", ""]}})
+	check(a.board._flash == 0 and ui._queue.is_empty(), "眼前的成了：在那一行上亮一下，不摆卡")
+	world(doing(), {"zz_flute": [2, 40, 0]}, {"part_aims": {"qing": row, "mei": {}, "hit": [2, "qing", "life", "写够十首自己的歌", "写完了", "画一面墙"]}})
+	check(ui._queue.size() == 1 and ui._queue[0][0] == "card", "这辈子的成了：升上来一张")
+	ui._queue[0][1].free()
+	ui._queue = []
+	world(doing(), {"zz_flute": [2, 40, 0]}, {"part_aims": {}})
+	ui._process(0.1)
+	check(not a.board.visible and a.tab().is_empty(), "旧服务器没有这一栏：不摆")
+
+
 func _parts(ui: Control) -> void:
 	var at: int = ui.PARTS.find("folk")
 	var real: RefCounted = ui.parts[at]
@@ -321,6 +353,7 @@ func _run() -> void:
 			var r: Rect2 = ui.Speech.rect_at(put[0], need, put[1], Vector2.LEFT if left else Vector2.RIGHT)
 			check(not r.intersects(face), "「%s」没盖住脸" % words)
 			check(not r.intersects(Rect2(32, 28, 352, 296)), "「%s」没压着左上角的牌子" % words)
+	_aims(ui)
 	_parts(ui)
 	main._leave_world()
 	check(not ui.on() and not ui.entry.visible, "离开河畔里都收掉")

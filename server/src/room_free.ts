@@ -63,7 +63,11 @@ function roomFreeHear(nk: nkruntime.Nakama, logger: nkruntime.Logger, d: nkrunti
   if (typeof body.part === "string") {
     err = partHear(life, CONTENT, role, body);
     if (err) sendError(d, sender, err);
-    else if (partFind(body.part)!.sight) roomFreeSnap(d, state); // 只给自己看的那一份跟着换
+    else {
+      var part = partFind(body.part)!;
+      if (part.sight) roomFreeSnap(d, state); // 只给自己看的那一份跟着换
+      if (part.reply && sender) send(d, OP.PURSUIT, { part: part.key, reply: partReply(state.record.life!, CONTENT, role, body) }, [sender]);
+    }
     return;
   }
   if (body.stop === true) {

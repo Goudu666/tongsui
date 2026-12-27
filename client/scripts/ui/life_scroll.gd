@@ -127,8 +127,8 @@ static func build(life: Dictionary, content: Dictionary) -> Dictionary:
 			"pursuit":
 				# 爱好（服务器 pursuit.ts）：头一回做成的要紧东西、练到顶那天掐一道，中间那几级不掐
 				var pu := _dict(e.get("pursuit"))
-				if str(pu.get("role", "")) in ROLES and (str(pu.get("work", "")) != "" or int(pu.get("lv", 0)) >= 10):
-					homes.append({"turn": turn, "role": str(pu.role), "name": str(pu.work) if str(pu.get("work", "")) != "" else str(pu.get("name", "")) + "到顶"})
+				if str(pu.get("role", "")) in ROLES and (str(pu.get("work", "")) != "" or str(pu.get("aim", "")) != "" or int(pu.get("lv", 0)) >= 10):
+					homes.append({"turn": turn, "role": str(pu.role), "name": str(pu.aim) if str(pu.get("aim", "")) != "" else str(pu.work) if str(pu.get("work", "")) != "" else str(pu.get("name", "")) + "到顶"})
 			"promise":
 				var pi := _dict(e.get("promise"))
 				var pid := str(pi.get("id", ""))

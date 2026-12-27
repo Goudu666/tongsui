@@ -24,6 +24,7 @@ func play(p: Dictionary, what: String, t: float, dir: int) -> void:
 		pursuit.study.play(p, "pen", t, dir)          # 有自己的办公桌就坐着算
 	elif what in ["till", "books"]:
 		_counter(p, what, t, dir)
+		pursuit._stoop(p, t)          # 腿长的够不着台面，身子放低一点
 	else:
 		call("_" + what, p, t, dir)
 	last.job = p.get("own_job", {})

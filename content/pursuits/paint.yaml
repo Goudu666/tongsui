@@ -38,12 +38,23 @@
         - id: first
           title: 头一张
           rounds: 5
+          requires: { maxAge: 13 }
           text: 大人拿到窗户底下看了看，问：这是谁？你说，是你。
           tag: crayon
           steps:
             - 先画了一个圆。圆里点了两个点。
             - 头发一根一根数着画，画了十一根。
             - 纸不够高，腿拐到了边上。
+        - id: late
+          title: 隔了多少年
+          rounds: 5
+          requires: { minAge: 18, notFlags: [pm_paint_first] }
+          text: 蜡笔是借小孩的。还回去的时候，每一支都短了一截。
+          tag: crayon
+          steps:
+            - 攥着蜡笔，不知道头一下该往哪儿落。
+            - 画着画着，舌头伸出来了。
+            - 小孩过来看了一眼，说，你涂出去了。
         - id: building
           title: 咱们楼
           rounds: 5
@@ -55,6 +66,7 @@
             - 楼底下画了条狗。楼里没人养狗。
         - id: crayons
           title: 又涂满一张
+          titles: [蓝的用完了, 画到边上了, 不许看, 使劲涂的, 送你的]
           rounds: 5
           again: true
           text: 贴在门后头，盖住了去年那张的一个角。
@@ -144,6 +156,7 @@
             - 看门的说，又来了。
         - id: walk
           title: 路上画的
+          titles: [三步远, 站着画的, 还没看清, 今天这一会儿]
           rounds: 5
           again: true
           text: 本子揣在兜里，角都圆了。画的是今天这一会儿。
@@ -208,6 +221,7 @@
             - 屋里喊吃饭。你喊，再等两分钟。
         - id: colour
           title: 一张水彩
+          titles: [两个颜色, 没调匀, 水走到这儿, 一笔没改, 留着的白]
           rounds: 6
           again: true
           text: 干透了翻过来压在褥子底下，睡了一夜，平了。
@@ -261,7 +275,7 @@
             - 那边分报纸，你画。画了三双手，才画对一双。
             - 鼻子怎么改都大。你就让它大着。
         - id: ta
-          title: 画 TA
+          title: 不像
           rounds: 9
           text: TA 说不像，揣进兜里带走了，没还。
           tag: portrait
@@ -280,17 +294,17 @@
             - 围裙带子系了个死结，每天都是。
             - 你妈问你站那儿看什么。你说，等饭。
         - id: ta_mid
-          title: 又画 TA
+          title: 还是不像
           rounds: 11
           requires: { minAge: 38 }
-          text: 跟从前那张摆在一块儿看。TA 说，这张也不像。
+          text: 跟从前那张摆在一块儿看。TA 说，还是不像。
           tag: portrait
           steps:
             - 这回不用看，手自己知道往哪儿走。
             - 鬓角那儿，你把笔放轻了。
             - TA 睡着了。你画完才叫的。
         - id: ta_old
-          title: 末一张画像
+          title: 像了
           rounds: 12
           requires: { minAge: 62 }
           feat: true
@@ -584,6 +598,7 @@
             - 过路的说，这墙怎么一直没坏。
         - id: streetwall
           title: 照着街画的街
+          titles: [对面, 拐弯那儿, 照着街]
           rounds: 10
           again: true
           text: 墙上画的就是对面。站在当中，两边都像真的。
@@ -636,6 +651,7 @@
             - 冬天那张，玻璃上有人拿手指头写了个字。
         - id: canvas
           title: 又一张大的
+          titles: [第六遍, 还没干, 差一笔, 让它空着, 慢慢亮了]
           rounds: 14
           requires: { minAge: 18 }
           money: 6
@@ -658,6 +674,7 @@
             - 那块暗了，边上的全亮了。
         - id: scraped
           title: 刮了重来的
+          titles: [底下那三张, 重来, 一道没刮的光]
           rounds: 10
           again: true
           text: 底下还埋着三张。侧着光，看得见。

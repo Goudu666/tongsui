@@ -339,7 +339,8 @@ class Today extends Control:
 		next = str(got[6])
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var wide := maxf(Ink.width(P.display(), best, P.FS_BODY), Ink.width(P.font(), next, P.FS_LABEL))
-		size = Vector2(clampf(wide + 88.0, 680.0, 1000.0), 250.0 if best != "" else 196.0)
+		var half := maxf(Ink.width(P.font(), said(rows[0]), P.FS_CAPTION), Ink.width(P.font(), said(rows[1]), P.FS_CAPTION)) + 48.0
+		size = Vector2(clampf(maxf(wide + 88.0, half * 2.0 + 72.0), 680.0, 1100.0), 250.0 if best != "" else 196.0)
 		accessibility_name = "第 %d 天。%s。%s，%s。%s" % [day, best, said(rows[0]), said(rows[1]), next]
 
 	static func said(r: Array) -> String:

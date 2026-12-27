@@ -432,6 +432,16 @@ func _together() -> void:
 	await _snap("together_grow")
 	ta_off = 84
 	await _wait(5.0)
+	pair_part = six.merged({"order": {"qing": [["read", 0], ["read", 2], ["paint", 0]]}, "want": {"mei": {"line": "music", "i": 2, "day": 3}}})
+	_world(_doing(), act, "corner_qing", "read")
+	await _wait(0.6)
+	await _snap("together_wish_tag")
+	main.hobby.part("pair")._tab = "serve"
+	main.hobby.open("pair")
+	await _wait(0.8)
+	await _snap("together_wish")
+	main._close_modal()
+	await _wait(0.4)
 	var dark := _doing()
 	dark["night"] = true
 	pair_part = six.merged({"today": [31.5, 9, 1, 12, 2, "两个人做成了《没带伞的站台》", "再添 4 笔，一顿两个人掌勺的饭就做成了"]})

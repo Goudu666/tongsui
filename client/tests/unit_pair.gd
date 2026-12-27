@@ -158,6 +158,13 @@ func _run() -> void:
 	press(all, str(X.keep[1].label))
 	check(sent({"part": "pair", "open": 1}) == 1 and str(q.mine.box) == "", "枕头边那样，挑一样处置")
 	q.mine = {}
+	# 跟 TA 点一样：TA 什么也不缺的时候在搭把手那一格
+	all = await page("serve", {"order": {"qing": [["music", 1], ["music", 2], ["paint", 0]]}})
+	press(all, str(X.orders.music[2][0]))
+	check(sent({"part": "pair", "want": ["music", 2]}) == 1, "点哪样发哪样")
+	all = await page("serve", {"want": {"qing": {"line": "paint", "i": 0}, "mei": {"line": "music", "i": 0}}})
+	check(all.any(func(x): return x is Pair.Plain and x.title.contains(str(X.orders.paint[0][0]))), "点了的写着等")
+	check(str(q.note().title).contains(str(X.orders.music[0][0])), "TA 点的，顶上挂着")
 	# 挨着做
 	all = await page("joint")
 	press(all, "✓ 挨着做")

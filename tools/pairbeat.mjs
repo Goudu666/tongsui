@@ -41,6 +41,7 @@ function play(seed) {
     // 机器人答：公共层排给谁哪一件，就想几秒再答
     for (const r of SOLO ? ["qing"] : ["qing", "mei"]) {
       if (!s.free.who[r]) { if (!s.pair.owe) start(r, r === "qing" ? opt.a ?? "guitar" : opt.b ?? "read"); idle += TICK; continue; }
+      if (rnd() < TICK / 240) { const w = G("pairWishes")(s, C, r); if (w.length) G("pairHear")(s, C, r, { want: w[Math.floor(rnd() * w.length)] }); } // 四分钟上下想起来点一样
       const k = s.free.knock && s.free.knock.role === r ? s.free.knock : null;
       if (!k) { delete wait[r]; continue; }
       if (last[r] !== k.id + k.n) { last[r] = k.id + k.n; wait[r] = 3 + rnd() * 9; asks[r]++; asked[k.id.replace(/\d+$/, "")] = (asked[k.id.replace(/\d+$/, "")] ?? 0) + 1; if (LOG) said.push(`${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")} 问${r === "qing" ? "青" : "梅"}  ${G("freeAskView")(s, C).text}  [${G("freeAskView")(s, C).options.join(" / ")}]`); }

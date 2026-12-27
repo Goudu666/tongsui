@@ -513,6 +513,8 @@ function freeVisit(s: LifeState, c: Content, busy: Role[]): void {
   var can = P.visits.filter(function (v) { return past.indexOf(v.text) < 0 && (!v.ages || (age >= v.ages[0] && age <= v.ages[1])) && (!v.line || lines.indexOf(v.line) >= 0) && (!v.p || ids.indexOf(v.p) >= 0) && !(v.home && lines.indexOf("sport") >= 0); });
   var own = can.filter(function (v) { return !!v.line || !!v.p; });
   if (own.length && freeRand(s) < 0.6) can = own; // 一多半认得他在干什么
+  var fresh = can.filter(function (v) { return v.text.indexOf("{") >= 0; });
+  if (fresh.length && freeRand(s) < 0.5) can = fresh; // 一半挑当场填名字的：写死的那些留着慢慢用
   if (!can.length) { f.visited = past.slice(-Math.floor(past.length / 2)); return; }
   var v = can[Math.floor(freeRand(s) * can.length)];
   for (var i = 0; i < doing.length; i++) {

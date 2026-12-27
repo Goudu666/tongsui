@@ -204,5 +204,271 @@
  "cough": [
   "cough",
   "sneeze"
+ ],
+ "act_cook": [
+  "frying",
+  "sizzle",
+  "chop",
+  "stir"
+ ],
+ "act_eat_out": [
+  "frying",
+  "sizzle"
+ ],
+ "act_eat": [
+  "dishes",
+  "cutlery",
+  "chink",
+  "glass"
+ ],
+ "act_listen": [
+  "dishes",
+  "cutlery",
+  "chink",
+  "liquid",
+  "pour"
+ ],
+ "act_brush": [
+  "writing",
+  "rub",
+  "scratch",
+  "brush"
+ ],
+ "act_chalk": [
+  "writing",
+  "rub",
+  "scratch"
+ ],
+ "act_abacus": [
+  "tick",
+  "tap",
+  "clicking",
+  "wood",
+  "rattle"
+ ],
+ "act_chess": [
+  "tap",
+  "knock",
+  "wood",
+  "thunk",
+  "chop"
+ ],
+ "act_cards": [
+  "tick",
+  "flap",
+  "crumpling",
+  "tearing",
+  "ratchet",
+  "shuffling"
+ ],
+ "act_gamepad": [
+  "typing",
+  "click",
+  "tap",
+  "tick",
+  "mechanisms",
+  "scissors"
+ ],
+ "act_cabin": [
+  "door",
+  "thunk",
+  "squeak",
+  "creak"
+ ],
+ "act_play_river": [
+  "ratchet",
+  "gears",
+  "wind",
+  "flap"
+ ],
+ "act_play_roof": [
+  "bird",
+  "pigeon",
+  "flap"
+ ],
+ "act_skate": [
+  "skateboard",
+  "skate"
+ ],
+ "act_fish": [
+  "ratchet",
+  "plop",
+  "splash",
+  "water",
+  "liquid",
+  "whoosh"
+ ],
+ "act_row": [
+  "boat",
+  "splash",
+  "water",
+  "row"
+ ],
+ "act_wade": [
+  "slosh",
+  "splash",
+  "water",
+  "boat"
+ ],
+ "act_wash": [
+  "bath",
+  "water",
+  "slosh",
+  "liquid"
+ ],
+ "act_bath": [
+  "bath",
+  "water",
+  "slosh",
+  "liquid"
+ ],
+ "act_run": [
+  "run",
+  "walk"
+ ],
+ "act_stroll": [
+  "walk",
+  "run"
+ ],
+ "act_hop": [
+  "walk",
+  "run",
+  "thump"
+ ],
+ "act_play_alley": [
+  "walk",
+  "run",
+  "whoosh",
+  "jump",
+  "slap"
+ ],
+ "act_ball": [
+  "bounc",
+  "basketball",
+  "thump"
+ ],
+ "act_sand": [
+  "scrape",
+  "rub",
+  "crunch",
+  "walk",
+  "rustl",
+  "dig"
+ ],
+ "act_hoe": [
+  "scrape",
+  "rub",
+  "crunch",
+  "thump",
+  "rustl",
+  "walk",
+  "whoosh",
+  "thunk"
+ ],
+ "act_work": [
+  "tools",
+  "hammer",
+  "ratchet",
+  "clang"
+ ],
+ "act_heave": [
+  "thump",
+  "thunk",
+  "door",
+  "knock",
+  "rattle",
+  "wood"
+ ],
+ "act_feed": [
+  "chicken",
+  "fowl"
+ ],
+ "act_sweep": [
+  "rub",
+  "scrape",
+  "brush",
+  "scratch",
+  "filing"
+ ],
+ "act_craft": [
+  "scissors",
+  "crumpling",
+  "tearing"
+ ],
+ "act_haircut": [
+  "scissors"
+ ],
+ "act_shop": [
+  "crumpling",
+  "coin",
+  "cash"
+ ],
+ "act_claps": [
+  "clapping",
+  "hands"
+ ],
+ "act_perform": [
+  "applause"
+ ],
+ "act_knock": [
+  "knock"
+ ],
+ "act_stamp": [
+  "tap",
+  "knock",
+  "thump",
+  "thunk",
+  "door"
+ ],
+ "act_bus": [
+  "door",
+  "vehicle",
+  "bus",
+  "air brake"
+ ],
+ "act_shoot": [
+  "gunshot",
+  "explosion",
+  "burst",
+  "pop"
+ ],
+ "act_study": [
+  "writing"
+ ],
+ "act_typing": [
+  "typing"
+ ],
+ "act_munch": [
+  "chewing",
+  "crunch",
+  "biting"
+ ],
+ "act_newspaper": [
+  "crumpling",
+  "tearing"
+ ],
+ "act_photo": [
+  "camera",
+  "shutter"
+ ],
+ "act_read": [
+  "crumpling",
+  "tearing",
+  "rustl",
+  "shuffling"
+ ],
+ "act_spoon": [
+  "cutlery",
+  "dishes"
+ ],
+ "act_drink": [
+  "liquid",
+  "water",
+  "pour"
+ ],
+ "act_swim": [
+  "water",
+  "ocean",
+  "splash"
  ]
 }

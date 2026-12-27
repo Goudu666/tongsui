@@ -8,7 +8,6 @@ extends "res://scripts/world3d/motion3d.gd"
 ## 画风见 docs/ART_DIRECTION.md。
 
 const Kit := preload("res://scripts/world3d/kit3d.gd")
-const Gear := preload("res://scripts/world3d/gear3d.gd")
 const Build := preload("res://scripts/world3d/build3d.gd")
 const Pack := preload("res://scripts/world3d/person_pack.gd")
 const BODY := preload("res://shaders/3d/figure.gdshader")

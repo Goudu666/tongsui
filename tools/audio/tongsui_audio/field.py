@@ -4,6 +4,9 @@
   id / set   freesound 的编号，在 FSD50K 的 dev 还是 eval 里      by / title   谁录的，叫什么
   sha        原始文件的校验和                                     cut          [从第几秒, 几秒]
   lufs       单发放到多响（换录音之前那一版的响度，混音表就不用重调）
+  clean      底噪压下去多少分贝：每个频率上最安静的那一成当底噪（房间的嗡嗡、街上的车）
+  mix        一件事不止一声的（切两刀、下锅、翻两铲），一段一段拼：每段自己有上面那几栏，另加
+             at 第几秒进来   db 比最响的那段轻多少   rate 放快几倍（调门跟着高）   in 慢慢起（秒）
   join       有这一栏的是循环：尾巴这么多秒交叉叠回开头            hp / lp      切掉多少赫兹以下 / 以上
 原始录音不进仓库，头一回用的时候下载到 ~/.cache/tongsui/field/。响度、修尾、进哪条轨照旧归 amb.py 和 sfx.py 管。
 TONGSUI_FIELD=0 退回程序合成的那一版。
@@ -27,14 +30,13 @@ CLIPS = json.loads(Path(__file__).with_name("field.json").read_text())
 
 
 @lru_cache(maxsize=8)
-def _raw(name: str) -> np.ndarray:
-    c = CLIPS[name]
-    p = CACHE / (c["id"] + ".wav")
+def _raw(kind: str, no: str, sha: str) -> np.ndarray:
+    p = CACHE / (no + ".wav")
     if not p.exists():
         CACHE.mkdir(parents=True, exist_ok=True)
-        p.write_bytes(urllib.request.urlopen(URL % (c["set"], c["id"]), timeout=120).read())
-    if hashlib.sha256(p.read_bytes()).hexdigest() != c["sha"]:
-        raise RuntimeError("录音的校验和对不上：%s（%s）" % (name, p))
+        p.write_bytes(urllib.request.urlopen(URL % (kind, no), timeout=120).read())
+    if hashlib.sha256(p.read_bytes()).hexdigest() != sha:
+        raise RuntimeError("录音的校验和对不上：%s" % p)
     y = read_audio(p)
     return y.mean(axis=1) if y.ndim == 2 else y
 
@@ -42,7 +44,41 @@ def _raw(name: str) -> np.ndarray:
 def clip(name: str) -> np.ndarray:
     """剪好的一条。单发是单声道；循环左右错开半段叠一点，铺在四周不挤在正中间。"""
     c = CLIPS[name]
-    y = _raw(name)
+    if "mix" in c:
+        return _mix(c["mix"])
+    return _cut(c)
+
+
+def _mix(parts: list) -> np.ndarray:
+    """几段拼成一件事。每段先放到一样的峰值，再照 db 分轻重。"""
+    out = np.zeros(1)
+    for q in parts:
+        y = _cut(q)
+        y = y / np.abs(y).max() * db(q.get("db", 0.0))
+        a = sec(q.get("at", 0.0))
+        out = np.pad(out, (0, max(0, a + len(y) - len(out))))
+        out[a:a + len(y)] += y
+    return out
+
+
+def _clean(y: np.ndarray, most: float) -> np.ndarray:
+    from scipy.signal import istft, stft
+    n = 2048
+    z = stft(y, SR, nperseg=n, noverlap=n * 3 // 4)[2]
+    a = np.abs(z)
+    floor = np.percentile(a, 10, axis=1, keepdims=True) * 1.6
+    g = np.clip((a / (floor + 1e-9) - 1.0) / 2.0, db(-most), 1.0)
+    g = np.minimum(1.0, (g + np.roll(g, 1, 0) + np.roll(g, -1, 0) + np.roll(g, 1, 1)) / 4.0)      # 左右匀一匀，免得留下叮叮的水泡声
+    out = istft(z * g, SR, nperseg=n, noverlap=n * 3 // 4)[1]
+    return np.pad(out, (0, max(0, len(y) - len(out))))[:len(y)]
+
+
+def _cut(c: dict) -> np.ndarray:
+    y = _raw(c["set"], c["id"], c["sha"])
+    if "clean" in c:
+        y = _clean(y, c["clean"])
+    if "rate" in c:
+        y = np.interp(np.arange(0, len(y) - 1, c["rate"]), np.arange(len(y)), y)
     a, n = sec(c["cut"][0]), sec(c["cut"][1])
     y = y[a:a + n]
     if "hp" in c:
@@ -50,7 +86,7 @@ def clip(name: str) -> np.ndarray:
     if "lp" in c:
         y = lp(y, c["lp"])
     if "join" not in c:
-        return fade(y, 0.004, min(0.12, len(y) / SR * 0.3))
+        return fade(y, c.get("in", 0.004), min(0.12, len(y) / SR * 0.3))
     y = loop_xfade(y, c["join"])
     side = np.roll(y, len(y) // 2)
     return np.stack([y + 0.45 * side, y - 0.45 * side], axis=1)

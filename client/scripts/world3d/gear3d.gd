@@ -3,7 +3,8 @@ extends RefCounted
 ## 照 figure3d._build_prop 的规矩搭：原点是手攥着、或者东西正当中的地方，单位是身高 H；一样颜色并成一张网格，一件东西三四次绘制。
 const Kit := preload("res://scripts/world3d/kit3d.gd")
 const SKETCH := preload("res://shaders/3d/sketch.gdshader")
-const KINDS := ["guitar", "football", "hoopball", "palette", "brush", "own_easel", "paddle", "pingball", "own_board", "own_table", "racket", "shuttle"]
+const CHALKED := preload("res://shaders/3d/slate.gdshader")
+const KINDS := ["guitar", "football", "hoopball", "palette", "brush", "own_easel", "paddle", "pingball", "own_board", "own_table", "racket", "shuttle", "chalk", "wiper", "flask", "own_slate", "own_canvas", "own_bench"]
 
 ## 吉他（单位：身高）。+Y 顺着琴颈往琴头，+Z 是琴面，原点在琴身正中。手按哪、扫哪照这几个数
 const NUT := 0.330        ## 琴枕
@@ -60,6 +61,20 @@ static func build(f: Node3D, kind: String, n: Node3D) -> void:
 			_board(f, n, H)
 		"own_table":
 			_table(f, n, H)
+		"chalk":
+			f._mesh(n, Kit.tube(PackedVector3Array([Vector3(0, 0.010, 0) * H, Vector3(0, -0.026, 0) * H]), 0.0042 * H, 6, 0.0036 * H), f._toon(Color("#FBF8EE")))
+		"wiper":
+			# 板擦：-Y 是毡子那面，贴着黑板
+			f._mesh(n, Kit.box(Vector3(0.034, 0.012, 0.070) * H), f._toon(Color("#B98C58")), Vector3(0, 0.016, 0) * H)
+			f._mesh(n, Kit.box(Vector3(0.032, 0.010, 0.068) * H), f._toon(Color("#3A3740")), Vector3(0, 0.005, 0) * H)
+		"flask":
+			_flask(f, n, H)
+		"own_slate":
+			_slate(f, n, H)
+		"own_canvas":
+			_canvas(f, n, H)
+		"own_bench":
+			_bench(f, n, H)
 
 
 ## 两个人打的整张球台：正当中是网，长一米，隔多远就拉多长（_place_own）
@@ -118,6 +133,156 @@ static func _board(f: Node3D, n: Node3D, H: float) -> void:
 			Kit.tube_into(legs, PackedVector3Array([Vector3(x * w * 0.40, top - 0.012, z) * H, Vector3(x * w * 0.40, 0.0, z) * H]), 0.0085 * H, 6)
 		Kit.tube_into(legs, PackedVector3Array([Vector3(x * w * 0.40, 0.09, 0.07) * H, Vector3(x * w * 0.40, 0.09, d - 0.03) * H]), 0.0060 * H, 6)
 	f._mesh(n, legs.commit(), f._toon(Color("#4A4E57")))
+
+
+# ----------------------------------------------------------------------
+# 黑板、大画布：立在人侧后头，钉在地上，人转身它不动（study3d.gd）。原点在板面正中，板面朝 +Z（朝镜头）
+# ----------------------------------------------------------------------
+
+const SLATE := Vector2(0.72, 0.42)                       ## 黑板宽、高（身高的几分之几，下同）
+const SLATE_AT := Vector3(-0.200, 0.735, -0.235)         ## 板面正中在哪：人站在原点，脸朝 +Z
+const LINES := Vector2(-0.130, 0.085)                    ## 写字的那几行从哪到哪（离板面正中）
+const ROW := Vector2(0.135, 0.062)                       ## 头一行多高，一行往下挪多少
+const CANVAS := Vector2(0.64, 0.48)
+const CANVAS_AT := Vector3(-0.160, 0.700, -0.235)
+
+## 一块竖着的板面，朝 +Z，左上角是 UV 的 (0, 0)
+static func _face(size: Vector2) -> ArrayMesh:
+	var st := _st()
+	var w := size * 0.5
+	st.set_normal(Vector3.BACK)
+	for q: Array in [[-1, 1, 0, 0], [1, 1, 1, 0], [1, -1, 1, 1], [-1, 1, 0, 0], [1, -1, 1, 1], [-1, -1, 0, 1]]:
+		st.set_uv(Vector2(q[2], q[3]))
+		st.add_vertex(Vector3(q[0] * w.x, q[1] * w.y, 0.0))
+	return st.commit()
+
+
+static func _sheet(f: Node3D, n: Node3D, size: Vector2, shader: Shader) -> void:
+	var m := ShaderMaterial.new()
+	m.shader = shader
+	var face: MeshInstance3D = f._mesh(n, _face(size), m)
+	face.name = "face"
+	face.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+static func _slate(f: Node3D, n: Node3D, H: float) -> void:
+	_sheet(f, n, SLATE * H, CHALKED)
+	var face: ShaderMaterial = (n.get_node("face") as MeshInstance3D).material_override
+	face.set_shader_parameter("lines", Vector4(0.5 + LINES.x / SLATE.x, 0.5 + LINES.y / SLATE.x, 0.5 - ROW.x / SLATE.y, ROW.y / SLATE.y))
+	var wood := _st()
+	var w := SLATE * 0.5
+	for sg: float in [1.0, -1.0]:
+		Kit.box_into(wood, Vector3(SLATE.x + 0.030, 0.016, 0.020) * H, Transform3D(Basis.IDENTITY, Vector3(0, sg * (w.y + 0.007), -0.004) * H))
+		Kit.box_into(wood, Vector3(0.016, SLATE.y, 0.020) * H, Transform3D(Basis.IDENTITY, Vector3(sg * (w.x + 0.007), 0, -0.004) * H))
+		var down := -SLATE_AT.y
+		Kit.box_into(wood, Vector3(0.016, w.y - down, 0.016) * H, Transform3D(Basis.IDENTITY, Vector3(sg * w.x * 0.86, (w.y + down) * 0.5, -0.024) * H))
+		Kit.box_into(wood, Vector3(0.020, 0.018, 0.190) * H, Transform3D(Basis.IDENTITY, Vector3(sg * w.x * 0.86, down + 0.016, -0.024) * H))
+	Kit.box_into(wood, Vector3(SLATE.x * 0.86, 0.012, 0.012) * H, Transform3D(Basis.IDENTITY, Vector3(0, -SLATE_AT.y + 0.110, -0.024) * H))
+	Kit.box_into(wood, Vector3(SLATE.x * 0.70, 0.007, 0.030) * H, Transform3D(Basis.IDENTITY, Vector3(0, -w.y - 0.012, 0.018) * H))
+	Kit.box_into(wood, Vector3(SLATE.x, SLATE.y, 0.006) * H, Transform3D(Basis.IDENTITY, Vector3(0, 0, -0.006) * H))
+	f._mesh(n, wood.commit(), f._toon(Color("#9C6B3E")))
+	var bits := _st()
+	for q: Array in [[-0.20, 0.022], [-0.165, 0.016], [0.11, 0.024]]:
+		Kit.box_into(bits, Vector3(q[1], 0.0065, 0.0065) * H, Transform3D(Basis.IDENTITY, Vector3(q[0], -w.y - 0.005, 0.022) * H))
+	f._mesh(n, bits.commit(), f._toon(Color("#FBF8EE"))).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+static func _canvas(f: Node3D, n: Node3D, H: float) -> void:
+	_sheet(f, n, CANVAS * H, SKETCH)
+	((n.get_node("face") as MeshInstance3D).material_override as ShaderMaterial).set_shader_parameter("dim", 0.80)
+	var cloth := _st()
+	Kit.box_into(cloth, Vector3(CANVAS.x + 0.004, CANVAS.y + 0.004, 0.018) * H, Transform3D(Basis.IDENTITY, Vector3(0, 0, -0.0105) * H))
+	f._mesh(n, cloth.commit(), f._toon(Color("#E4DAC4")))
+	var wood := _st()
+	var w := CANVAS * 0.5
+	for sg: float in [1.0, -1.0]:
+		Kit.tube_into(wood, PackedVector3Array([Vector3(sg * 0.13, w.y + 0.05, -0.030) * H, Vector3(sg * 0.21, -CANVAS_AT.y, 0.000) * H]), 0.0095 * H, 6)
+	Kit.tube_into(wood, PackedVector3Array([Vector3(0, w.y, -0.034) * H, Vector3(0, -CANVAS_AT.y, -0.230) * H]), 0.0085 * H, 6)
+	Kit.box_into(wood, Vector3(CANVAS.x * 0.80, 0.016, 0.034) * H, Transform3D(Basis.IDENTITY, Vector3(0, -w.y - 0.010, -0.002) * H))
+	Kit.box_into(wood, Vector3(0.30, 0.014, 0.014) * H, Transform3D(Basis.IDENTITY, Vector3(0, w.y + 0.030, -0.030) * H))
+	f._mesh(n, wood.commit(), f._toon(Color("#A5743F")))
+
+
+# ----------------------------------------------------------------------
+# 滴定台：台面、铁架子夹着一根滴定管、一排试管、一本摊开的本子；锥形瓶在手里。原点在地上、台子正中
+# ----------------------------------------------------------------------
+
+const BENCH := Vector3(0.58, 0.480, 0.210)      ## 宽、台面多高、多深
+const BURETTE := Vector2(0.045, 0.004)          ## 管子立在台面哪儿（x、z）
+const TUBE := Vector2(0.105, 0.330)             ## 管嘴、管口离台面多高
+
+static func _bench(f: Node3D, n: Node3D, H: float) -> void:
+	var top := BENCH.y
+	var wood := _st()
+	Kit.box_into(wood, Vector3(BENCH.x, 0.018, BENCH.z) * H, Transform3D(Basis.IDENTITY, Vector3(0, top - 0.009, 0) * H))
+	f._mesh(n, wood.commit(), f._toon(Color("#5B6670")))
+	var white := _st()
+	for x: float in [-1.0, 1.0]:
+		for z: float in [-1.0, 1.0]:
+			Kit.box_into(white, Vector3(0.020, top - 0.018, 0.020) * H, Transform3D(Basis.IDENTITY, Vector3(x * (BENCH.x * 0.5 - 0.018), (top - 0.018) * 0.5, z * (BENCH.z * 0.5 - 0.018)) * H))
+	Kit.box_into(white, Vector3(BENCH.x - 0.05, 0.075, 0.012) * H, Transform3D(Basis.IDENTITY, Vector3(0, top - 0.058, BENCH.z * 0.5 - 0.018) * H))
+	Kit.box_into(white, Vector3(0.150, 0.006, 0.105) * H, Transform3D(Basis.IDENTITY, Vector3(-0.150, top + 0.003, -0.030) * H))
+	Kit.tube_into(white, PackedVector3Array([Vector3(BURETTE.x, top + TUBE.x + 0.020, BURETTE.y) * H, Vector3(BURETTE.x, top + TUBE.y, BURETTE.y) * H]), 0.0062 * H, 8)
+	Kit.tube_into(white, PackedVector3Array([Vector3(BURETTE.x, top + TUBE.x + 0.022, BURETTE.y) * H, Vector3(BURETTE.x, top + TUBE.x, BURETTE.y) * H]), 0.0046 * H, 6, 0.0016 * H)
+	Kit.box_into(white, Vector3(0.115, 0.034, 0.030) * H, Transform3D(Basis.IDENTITY, Vector3(0.200, top + 0.017, 0.045) * H))
+	for i in 4:
+		Kit.tube_into(white, PackedVector3Array([Vector3(0.158 + i * 0.028, top + 0.036, 0.045) * H, Vector3(0.158 + i * 0.028, top + 0.078, 0.045) * H]), 0.0078 * H, 8)
+	f._mesh(n, white.commit(), f._toon(Color("#EEF0EA")))
+	var iron := _st()
+	var pole := BURETTE + Vector2(0.050, 0.040)
+	Kit.box_into(iron, Vector3(0.090, 0.008, 0.070) * H, Transform3D(Basis.IDENTITY, Vector3(pole.x - 0.018, top + 0.004, pole.y - 0.010) * H))
+	Kit.tube_into(iron, PackedVector3Array([Vector3(pole.x, top, pole.y) * H, Vector3(pole.x, top + TUBE.y - 0.020, pole.y) * H]), 0.0046 * H, 6)
+	Kit.tube_into(iron, PackedVector3Array([Vector3(pole.x, top + 0.225, pole.y) * H, Vector3(BURETTE.x, top + 0.225, BURETTE.y) * H]), 0.0052 * H, 6)
+	Kit.tube_into(iron, PackedVector3Array([Vector3(BURETTE.x - 0.012, top + TUBE.x + 0.026, BURETTE.y - 0.003) * H, Vector3(BURETTE.x + 0.016, top + TUBE.x + 0.026, BURETTE.y - 0.003) * H]), 0.0046 * H, 6)
+	for i in 5:      # 本子上写好的几行、滴定管上的刻度
+		Kit.box_into(iron, Vector3(0.055 - 0.010 * (i % 3), 0.001, 0.0022) * H, Transform3D(Basis.IDENTITY, Vector3(-0.187, top + 0.0066, -0.062 + i * 0.015) * H))
+		Kit.box_into(iron, Vector3(0.0070, 0.0014, 0.0020) * H, Transform3D(Basis.IDENTITY, Vector3(BURETTE.x, top + 0.165 + i * 0.030, BURETTE.y - 0.0056) * H))
+	f._mesh(n, iron.commit(), f._toon(Color("#4A4E57")))
+	var hues := ["#D9485F", "#F0C24B", "#2E8B7A", "#3D6FA8"]
+	for i in hues.size():
+		f._mesh(n, Kit.tube(PackedVector3Array([Vector3(0.158 + i * 0.028, top + 0.037, 0.045) * H, Vector3(0.158 + i * 0.028, top + 0.058 + 0.006 * (i % 2), 0.045) * H]), 0.0086 * H, 8), f._toon(Color(hues[i]))).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# 管子里的水：搭的时候一米长，还剩几成就拉多长
+	var left: MeshInstance3D = f._mesh(n, Kit.tube(PackedVector3Array([Vector3.ZERO, Vector3(0, 1.0, 0)]), 0.0072 * H, 8), f._toon(Color("#8FC7DA")), Vector3(BURETTE.x, top + TUBE.x + 0.034, BURETTE.y) * H)
+	left.name = "left"
+	left.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var drop: MeshInstance3D = f._mesh(n, Kit.ellipsoid(Vector3(0.0032, 0.0048, 0.0032) * H, 6, 5), f._toon(Color("#8FC7DA")))
+	drop.name = "drop"
+	drop.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## 管子里的水退到哪、水滴落到哪：run 是 {at, left 还剩几成, drop 这一滴落了几分（负数是没在滴）}
+static func run_bench(n: Node3D, run: Dictionary, H: float) -> void:
+	n.position = run.at
+	(n.get_node("left") as Node3D).scale.y = 0.180 * H * float(run.left)
+	var drop: Node3D = n.get_node("drop")
+	var fall := float(run.drop)
+	drop.visible = fall >= 0.0
+	drop.position = Vector3(BURETTE.x, BENCH.y + lerpf(TUBE.x, FLASK, fall * fall), BURETTE.y) * H
+
+
+## 锥形瓶：原点在瓶底正中。底下是水（颜色由 tint 定），上头是玻璃
+const FLASK := 0.088
+static func _flask(f: Node3D, n: Node3D, H: float) -> void:
+	var sized := func(q: Array) -> Array: return [q[0] * H, q[1] * H, q[2] * H]
+	var juice: MeshInstance3D = f._mesh(n, Kit.loft([[0.0, 0.030, 0.030], [0.004, 0.0325, 0.0325], [0.028, 0.0225, 0.0225]].map(sized), 16, true, true), f._toon(Color("#DCE9EC")))
+	juice.name = "juice"
+	f._mesh(n, Kit.loft([[0.028, 0.0222, 0.0222], [0.056, 0.0105, 0.0105], [0.082, 0.0100, 0.0100], [FLASK, 0.0128, 0.0128]].map(sized), 16, false, true), f._toon(Color("#EEF4F4")))
+
+
+const CLEAR := Color("#DCE9EC")
+const PINK := Color("#E8608F")
+
+## 瓶里的水染到几分红；一样的颜色不重复喂
+static func stain(n: Node3D, k: float) -> void:
+	k = snappedf(clampf(k, 0.0, 1.0), 0.04)
+	if float(n.get_meta("k", -1.0)) == k:
+		return
+	n.set_meta("k", k)
+	var c := CLEAR.lerp(PINK, k)
+	var pal := PackedVector3Array()
+	pal.resize(16)
+	pal.fill(Vector3(c.r, c.g, c.b))
+	((n.get_node("juice") as MeshInstance3D).material_override as ShaderMaterial).set_shader_parameter("pal", pal)
 
 
 static func _st() -> SurfaceTool:

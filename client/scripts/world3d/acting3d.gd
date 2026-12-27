@@ -170,6 +170,8 @@ func _sway(p: Dictionary, some := 1.0) -> void:
 	var k: Array = SWAY[f.stage]
 	var by: Array = f.Life.STAND.get("%s_%s" % [f.role, f.stage], ["old", "wait2"] if f.stage == "old" else ["wait2", "wait"])
 	f._undertone(p, by[0], by[1], float(k[0]) * some, float(k[1]) * some, false, float(k[3]) / float(k[0]))      # 身形本来就把重心搁在一条腿上，胯再挪多了就站到脚外头去了
+	if f.stage != "childhood" and f.stage != "teen":      # 小孩、半大孩子本来就站不住
+		f._resettle(p, 6.5 if f.stage == "old" else 4.0, some * float({"young": 1.5, "middle": 1.2}.get(f.stage, 1.0)))
 	var rate := 2.3 if f.stage == "childhood" else (1.55 if f.stage == "old" else 1.8)
 	var br := sin(f._t * rate + f._seed)
 	f._add(p, "chest", Vector3(-float(k[2]) * 0.6 * br, 0, 0))

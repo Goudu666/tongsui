@@ -13,6 +13,11 @@ var ECHO_ODDS = 0.35;
 /** 练了这么多轮以后（四十来分钟），写死的那些都听过了，多半句句是这样的 */
 var ECHO_LONG = 120;
 var ECHO_ODDS_LONG = 0.65;
+/** 练了 n 轮的人，几句里头有几句是当场拼的 */
+function echoOdds(n: number): number {
+  return n >= ECHO_LONG ? ECHO_ODDS_LONG : ECHO_ODDS;
+}
+
 /** 只从近来做成的这么多样里想 */
 var ECHO_WORKS = 40;
 

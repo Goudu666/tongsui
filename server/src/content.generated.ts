@@ -147735,7 +147735,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "5ef16f5b9581",
+ "version": "313fd7e72f5d",
  "drama": {
   "recall": {
    "letter": {
@@ -206360,6 +206360,130 @@ var CONTENT: Content = {
    {
     "line": "sport",
     "text": "{when}也没落下。"
+   },
+   {
+    "line": "read",
+    "text": "{who}要是书里的人，得排第二页。"
+   },
+   {
+    "line": "read",
+    "text": "拿{thing}压着页。"
+   },
+   {
+    "line": "read",
+    "text": "这段念给{who}听。"
+   },
+   {
+    "line": "read",
+    "text": "像是在{place}写的。"
+   },
+   {
+    "line": "music",
+    "text": "{thing}一响，正好是个 A。"
+   },
+   {
+    "line": "music",
+    "text": "{who}准听得出弹错了。"
+   },
+   {
+    "line": "music",
+    "text": "{when}的调子，慢一点。"
+   },
+   {
+    "line": "music",
+    "text": "想着{place}，手就松了。"
+   },
+   {
+    "line": "music",
+    "text": "这几个音像{who}叫人吃饭。"
+   },
+   {
+    "line": "live",
+    "text": "{who}要是闻见了，准得来。"
+   },
+   {
+    "line": "live",
+    "text": "这个搁{thing}旁边正好。"
+   },
+   {
+    "line": "live",
+    "text": "给{who}留一份。"
+   },
+   {
+    "line": "live",
+    "text": "{when}得多备点。"
+   },
+   {
+    "line": "live",
+    "text": "{place}有卖更新鲜的。"
+   },
+   {
+    "line": "live",
+    "text": "跟{who}学的这一手。"
+   },
+   {
+    "line": "live",
+    "text": "用{thing}也凑合。"
+   },
+   {
+    "line": "live",
+    "text": "拿到{place}去晒晒。"
+   },
+   {
+    "line": "live",
+    "text": "{who}那儿缺一样，回头送去。"
+   },
+   {
+    "line": "live",
+    "text": "{when}弄的最好。"
+   },
+   {
+    "line": "sport",
+    "text": "做完去{place}喝口水。"
+   },
+   {
+    "line": "sport",
+    "text": "{who}说我腿脚利索。"
+   },
+   {
+    "line": "sport",
+    "text": "{place}那头的风凉快。"
+   },
+   {
+    "line": "sport",
+    "text": "一口气能到{place}。"
+   },
+   {
+    "line": "sport",
+    "text": "{who}也来了，在后头。"
+   },
+   {
+    "line": "sport",
+    "text": "{thing}要是有我这劲就好了。"
+   },
+   {
+    "line": "sport",
+    "text": "输给{who}那回，还记着。"
+   },
+   {
+    "line": "sport",
+    "text": "{when}的地滑，当心。"
+   },
+   {
+    "line": "sport",
+    "text": "{who}让我慢点。"
+   },
+   {
+    "line": "sport",
+    "text": "想着{place}的凉粉，又来一组。"
+   },
+   {
+    "line": "sport",
+    "text": "等练出来，扛{thing}上楼不喘。"
+   },
+   {
+    "line": "sport",
+    "text": "{when}练的，今天用上了。"
    },
    {
     "line": "sport",

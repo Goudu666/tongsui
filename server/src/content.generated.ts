@@ -151775,7 +151775,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "a15bf127e91f",
+ "version": "e7c2463a698e",
  "drama": {
   "recall": {
    "letter": {
@@ -215555,7 +215555,7 @@ var CONTENT: Content = {
        "t": "{a}看了半天，指了指：就这儿"
       },
       {
-       "t": "{a}说自己当年也卡在这儿，慢半拍就过了"
+       "t": "{a}说自己上回也卡在这儿，慢半拍就过了"
       },
       {
        "t": "{a}在旁边做了一遍，做得很慢"

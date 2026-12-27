@@ -17,7 +17,7 @@ const AGES := {"childhood": "child", "teen": "teen", "young": "young", "middle":
 const PLACES := {
 	"seaside": "seaside_day", "park": "seaside_day", "greatwall": "seaside_day", "blossom": "seaside_day", "campus": "campus", "arcade": "neon", "store": "lobby", "hotel": "lobby",
 	"station": "platform", "villa": "courtyard", "ownshop": "courtyard", "nook": "courtyard", "rental": "tenement", "yard": "tenement",
-	"market": "market", "fair": "market", "lantern": "lantern", "snowtown": "lantern", "village": "village", "zoo": "village", "steppe": "village", "lijiang": "lantern", "dunes": "lantern", "beacon": "seaside_day", "aquarium": "seaside_day",
+	"market": "market", "fair": "market", "lantern": "lantern", "snowtown": "lantern", "village": "village", "zoo": "village", "steppe": "steppe", "lijiang": "lijiang", "dunes": "dunes", "beacon": "beacon", "aquarium": "aquarium",
 }
 ## 一张图里只有一段有自己的歌（歌单里写 zones 的）：走到那一段才换
 const ZONES := {"rink": "neon", "market": "market"}
@@ -109,6 +109,35 @@ const TONES := {
 		"day": ["#fff0b8", "#76764c", "#2c84c8", "#84c0e0", "#f8ecc0", "#fffcec", "#b4b8a8"],
 		"dusk": ["#ffb850", "#6c5444", "#46589c", "#d08474", "#ffc460", "#ffd890", "#886470"], "night": ["#546898", "#1c2a3c"],
 		"leaf": ["#3c6430", "#c8b83c"], "water": "#3c8480", "vivid": 1.08, "ratio": 0.98},
+	# 《跑马》：草绿得发亮，天又高又蓝，影子是草底下的青
+	"steppe": {
+		"day": ["#fff6c4", "#5c7c58", "#1c7cd0", "#7cc4ec", "#f0f2cc", "#ffffff", "#a4bcc4"],
+		"dusk": ["#ffb44c", "#6c5048", "#3c549c", "#d08070", "#ffc05c", "#ffd88c", "#846070"], "night": ["#5068a4", "#18283c"],
+		"leaf": ["#2c6c34", "#b4cc40"], "water": "#2c88a0", "vivid": 1.10, "ratio": 1.0},
+	# 《竹筏》：水墨里化开的青，雾是白的，傍晚一江的铜色
+	"lijiang": {
+		"day": ["#f2f8ec", "#4c7c80", "#3c84a8", "#98c8cc", "#e4f0e6", "#ffffff", "#9cbcbc"],
+		"dusk": ["#ffb06c", "#3c4c80", "#243470", "#6c5c9c", "#f4987c", "#e8b0a0", "#4c5088"],
+		"night": ["#5078a8", "#10244c", "#080e30", "#142860", "#305080", "#38548c", "#101c44"],
+		"leaf": ["#1c5444", "#84b060"], "water": "#1c5c6c", "vivid": 1.02, "ratio": 1.0, "lone": 0.5},
+	# 《沙山》：沙子是金的，背阴那面是紫的，当中一湾青
+	"dunes": {
+		"day": ["#ffecb4", "#74609c", "#1c6cc0", "#7cb4e4", "#fae8c4", "#fffaf0", "#b8a8c4"],
+		"dusk": ["#ffa45c", "#4c4090", "#282c74", "#8c5098", "#ff947c", "#ecac9c", "#5c4488"],
+		"night": ["#5c6cb0", "#181c50", "#080c30", "#1c1c60", "#44448c", "#40488c", "#141644"],
+		"leaf": ["#4c5c44", "#d0b050"], "water": "#1c7890", "vivid": 1.10, "ratio": 1.1, "lone": 0.5},
+	# 《四道光》：石头的灰白、海的钢青，灯是一道暖黄
+	"beacon": {
+		"day": ["#fbf6e0", "#456c84", "#1c6cac", "#80b8d4", "#e8eee4", "#ffffff", "#98b0bc"],
+		"dusk": ["#ffb468", "#34507c", "#1c3870", "#5c6ca0", "#f8a078", "#f0c0a0", "#4c5c88"],
+		"night": ["#5080ac", "#0c2440", "#06122c", "#0e2850", "#285078", "#345880", "#0e2038"],
+		"leaf": ["#3c6444", "#a8b458"], "water": "#14587c", "vivid": 1.06, "ratio": 1.12, "lone": 0.45},
+	# 《水底下》：满屋子水的青蓝，人脸上晃着一层波光，亮的地方带一点水母的粉
+	"aquarium": {
+		"day": ["#d0f4f4", "#1c508c", "#0c4c8c", "#2c94b8", "#90d8d8", "#e0fcfc", "#5c98b8"],
+		"dusk": ["#b8dcf4", "#2c3c88", "#142c74", "#3c60a8", "#c890c0", "#d8c8e8", "#44589c"],
+		"night": ["#5c94d0", "#0c2050", "#040e34", "#0c2c68", "#1c5c90", "#3068a0", "#0c1c48"],
+		"leaf": ["#1c6460", "#70c0a0"], "water": "#0c6c94", "vivid": 1.08, "ratio": 1.05, "lone": 0.6},
 }
 
 

@@ -43,7 +43,7 @@ def build():
     s.put("drums", "snare", verb(s.hits(sn, lambda v, i: mix((clap(.1, 1700, i % 3), 1), (fit(hp(snare(230, .08), 150), clap(.1, 1700, 0)), .9)), "s"), .7, .18), -19.5)
     s.put("drums", "ghost", s.hits(gh, lp(snare(250, .05), 5000), "g"), -33)
     s.put("drums", "rim", verb(s.hits(rim, lambda v, i: shot("elec_wood", 10), "r", p=.3), .5, .1), -33)
-    s.put("drums", "hat", lp(s.hits(hh, lambda v, i: hat(.016 + .014 * v, 8200, i % 5), "h", p=.15), 12500), -30.5)
+    s.put("drums", "hat", lp(s.hits(hh, lambda v, i: hat(.016 + .014 * v, 8200, i % 5), "h", p=.15), 12500), -33.5)
     s.put("drums", "open", lp(s.hits(oh, hat(.08, 7600, 9), "o", p=-.2), 12000), -34)
     s.put("drums", "crash", verb(s.hits([(B(CH1), 1), (B(CH1 + 8), .7), (B(CH2), 1), (B(OUT), .7)], lp(shot("drum_splash_hard"), 9500), "cr"), 1.6, .25), -34)
     f = s.buf()
@@ -71,7 +71,7 @@ def build():
             return strum(h, b, 3.7, .6)
         pat = [(.5, .3, .8), (1.25, .3, .6), (2.25, .3, .75), (3.0, .2, .5), (3.5, .4, .8)] if bar in cho else [(0, .9, .65), (1.5, .4, .5), (2.75, .8, .6)]
         return sum((strum(h, b + a, d, v, gap=.006) for a, d, v in pat), [])
-    s.put("base", "ep", s.duck(verb(ep(s, voiced(ch, range(BARS), keys), bright=1.6), 1.3, .2), .3, .14), -23.5)
+    s.put("base", "ep", s.duck(verb(ep(s, voiced(ch, range(BARS), keys), bright=1.6), 1.3, .2), .3, .14), -20.5)
     ga = voiced(ch, range(BARS), lambda b, du, r, h, nm: [(b + i * .5, .7, (sorted(h) + [sorted(h)[1] + 12])[[0, 2, 4, 3, 1, 3, 4, 2][i]] + (12 if i % 2 else 0), .7 if i % 3 == 0 else .5) for i in range(8)] if int(b // 4) < OUT + 2 else [])
     g = chorus(font(s.notes(ga, "ga"), s.n, 0, 27), .0022, .8, .6)
     s.put("base", "guitar", verb(pingpong(pan(hp(g, 260), .4), s.t(.75), .35, .2), 1.6, .22), -26.5)
@@ -86,8 +86,8 @@ def build():
     pm = [(4, .5, 3, 0), (4.5, .5, 5, 0), (5, 1, 6, 0), (6, 1.5, 3, 0), (12, .5, 6, 0), (12.5, .5, 1, 1), (13, 1.75, 2, 1)]
     q = L(HOOK_Q[:5], 0, vel=.6) + L(vq, B(V1), vel=.7) + L(pq, B(PRE), vel=.7) + L(HOOK_Q, B(CH1)) + L(HOOK2_Q, B(CH1 + 8)) + L(vq[:6], B(BRK), vel=.6) + L(HOOK_Q, B(CH2)) + L(HOOK_Q[:5], B(OUT), vel=.6)
     m = L(HOOK_M[:5], 0, vel=.6) + L(vm, B(V1), vel=.7) + L(pm, B(PRE), vel=.7) + L(HOOK_M, B(CH1)) + L(HOOK2_M, B(CH1 + 8)) + L(vm[:6], B(BRK), vel=.6) + L(HOOK_M, B(CH2)) + L([(8, .5, 2, 1), (8.5, .5, 1, 1), (9, 1.25, 6, 0), (10.5, 3, 5, 0)], B(OUT), vel=.6)
-    s.put("qing", "lead_q", q_teen(s, q), -19)
-    s.put("mei", "lead_m", m_teen(s, m), -19)
+    s.put("qing", "lead_q", q_teen(s, q), -22)
+    s.put("mei", "lead_m", m_teen(s, m), -16)
 
     hv = vox_line(s.notes(L(HOOK_H, B(CH1), vel=.6) + L(HOOK_H, B(CH1 + 8), vel=.6) + L(HOOK_H, B(CH2), vel=.65), "he"), ["u", "o", "u", "a"], s.n, .05, (5.4, 14, .3), .12, .03, .15, 51, 4, 14)
     s.put("he", "harm", verb(width(hp(hv, 280), 1.7), 2.2, .35), -26.5)

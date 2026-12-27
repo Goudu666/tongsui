@@ -14,6 +14,7 @@ extends SceneTree
 ## 跑法：godot --headless --path client -s res://tests/unit_audio.gd
 
 const Soundscape := preload("res://scripts/audio/soundscape.gd")
+const SHOPS: Dictionary = preload("res://scripts/world3d/ownshop3d.gd").SKIN      ## 自己的店有哪几种
 const MusicPlayer := preload("res://scripts/audio/music_player.gd")
 const Director := preload("res://scripts/audio/audio_director.gd")
 const SongBook := preload("res://scripts/ui/song_book.gd")
@@ -189,6 +190,22 @@ func _run() -> void:
 				_ok(is_zero_approx(scape._weight(cfg, zone_centers.get(zid, Vector2.ZERO), 560.0, 2, "summer")), "%s 不该听见 %s" % [zid, f])
 			elif f == "air_day":
 				_ok(scape._weight(cfg, zone_centers.get(zid, Vector2.ZERO), 560.0, 2, "summer") > 0.3, "%s 白天该有风声" % zid)
+	# 自己的店：开的是哪一种，那间铺子里就是哪一种的声音；没开、搭在 TA 那边的不响
+	for kind: String in SHOPS:
+		if kind == "":
+			continue
+		scape.keep_shops({"qing": {"shop": {"k": kind}}, "mei": {"shop": {"k": kind, "ta": true}}})
+		var in_mine := 0
+		for cfg: Dictionary in table.beds + table.shots:
+			for zid: String in ["own_left", "own_right"]:
+				scape._zw.clear()
+				var loud: float = scape._weight(cfg, zone_centers[zid], 700.0, 2, "summer") if cfg.zones.keys().any(func(k: String) -> bool: return k.begins_with("shop_")) else 0.0
+				if zid == "own_left" and loud > 0.2:
+					in_mine += 1
+				_ok(zid == "own_left" or loud < 0.01, "TA 守着青的店，右边那间是空的，不该有 %s 的声音" % kind)
+		_ok(in_mine >= 2, "%s 开着门，店里一点自己的声音都没有" % kind)
+	scape.keep_shops({})
+	_ok(scape.shops.is_empty(), "关了门，声音该停")
 	scape._zw.clear()
 	_check_lanes(scape)
 	# 跑一整天：各种地点、各个阶段，不能报错
@@ -727,7 +744,7 @@ func _check_observer() -> void:
 func _check_cfg(cfg: Dictionary, zone_ids: Array) -> void:
 	_ok((cfg.get("stages", []) as Array).size() == 5, "stages 要填五个阶段：" + str(cfg))
 	for zid in cfg.get("zones", {}):
-		_ok(zid in zone_ids, "声景表里的地点不存在：" + str(zid))
+		_ok(zid in zone_ids or str(zid).begins_with("shop_") and SHOPS.has(str(zid).trim_prefix("shop_")), "声景表里的地点不存在：" + str(zid))
 	for win in cfg.get("hours", []):
 		_ok(float(win[0]) < float(win[1]), "时段写反了：" + str(win))
 

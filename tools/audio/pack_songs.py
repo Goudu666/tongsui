@@ -30,13 +30,13 @@ LIST = OUT / "songs.json"
 STAGES = ("child", "teen", "young", "middle", "old")
 SINGLES = ("title", "roll", "ending")
 STEMS = ("drums", "base", "qing", "mei", "he", "night")
-QUALITY = dict(drums=1.5, base=1.5, qing=0.5, mei=0.5, he=0.0, night=0.0, mix=3.0, short=2.0)
+QUALITY = dict(drums=1.2, base=1.2, qing=0.5, mei=0.5, he=0.0, night=0.0, mix=3.0, short=2.0)
 LOUD = dict(title=-23.0, roll=-24.0)   # 其余的 −20：和老的那套一个响度，换来换去不用重调音量。roll 压低，rich 砸下来才有落差
 SHORT_DB = -1.0                        # 短的交来约 −17，一起压 1 dB 到 −18；一段一段各推各的，top 接 pass 就接不平了
 RICH_DB = -2.0                         # rich 交来 −16
 PEAK = -1.5                            # 真峰值不过这个数
 PARTS = ("child", "teen", "young", "middle", "old", "close")
-BUDGET_MB = 53.0
+BUDGET_MB = 62.0
 
 
 def find(folder: Path, name: str) -> Path | None:

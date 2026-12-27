@@ -133,7 +133,7 @@ def bass(s, seq, key="bass", pop=.55, prog=33, drive=1.7, late=0.0, sub=.8):
     if live.ready():                                            # 真贝斯自己就有身子和手指的声音，压一道、提一点中频就够，别再垫正弦
         y = norm(comp(norm(hp(font(N, s.n, 0, prog).mean(1), 36)), -22, 3.5, .012, .12))
         y = norm(sat(y, 1.15).mean(1))
-        return st(peak(peak(y + .15 * norm(hp(lp(y, 3500), 300)), 80, .8, 1.5), 250, .9, -1.5))
+        return phone(peak(peak(y + .15 * norm(hp(lp(y, 3500), 300)), 80, .8, 1.5), 250, .9, -1.5))
     y = norm(font(N, s.n, 0, prog))
     short = [x for x in N if x[1] < .3]
     if pop and short:

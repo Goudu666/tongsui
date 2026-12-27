@@ -168,6 +168,7 @@
 | `T-SCN-45` | 新地图「水族馆」：一整面大水槽、企鹅馆、水母屋 | `[CLAUDE]` | `client/scripts/world3d/aquarium3d.gd`, `client/shaders/3d/{aqua,aqua_glow}.gdshader`, `content/maps/{aquarium,across}.yaml`, `content/map.yaml` | — | `PR_OPEN` | 协议、存档不变。歌和环境声先借海边的，声音那条线想换随时换 |
 | `T-SCN-46` | 冬天的树：细枝、柳条、压枝的雪，二十多张图一起换 | `[CLAUDE]` | `client/scripts/world3d/{twig3d,set3d,river3d,shore3d,campus3d}.gd`, `client/shaders/3d/twig.gdshader`, `tools/shots/budget3d.gd` | — | `PR_OPEN` | 协议、存档不变。自己写的树把主枝交给 `Twigs.grow` 就有 |
 | `T-SCN-47` | 动物园翻新：叠石的猴山和跌水、矮墙上的小动物、墙外的青山；校园银杏、花堤樱花不再露光芯子 | `[CLAUDE]` | `client/scripts/world3d/{zoo3d,shore3d,campus3d,blossom3d}.gd`, `client/shaders/3d/cascade.gdshader` | — | `PR_OPEN` | 协议、存档不变 |
+| `T-SCN-48` | 河对岸的门脸：游泳馆里看得见一池水和学游泳的孩子、少年宫廊柱的牌子和宣传栏、写字楼大堂亮起来 | `[CLAUDE]` | `client/scripts/world3d/across3d.gd` | — | `PR_OPEN` | 协议、存档不变。`swim3d.gd` 的 `SITES` 没加：池子只有两米宽，是给街上看的 |
 
 ---
 
@@ -196,6 +197,9 @@
 | `T-AUD-34` | 再写四首歌，换没用过的风格：大学校园《银杏道》，十八岁、三十岁、五十五岁往后各加第三首《夜宵》《晾衣绳》《老电台》 | Tongsui Pt.2 | `tools/audio/songs/{campus,young3,middle3,old3}.py`, `client/audio/songs/**` | `T-AUD-33` | `DONE` | 《海边那班车》不再管大学校园。歌单封顶提到 49 MB，安装包多约 8.8 MB |
 | `T-AUD-35` | 环境声八十多样换真录音；大学校园配上声音（车铃、粉笔、咳嗽、烧瓶、排风），教室、图书馆、樱花堤补单发 | Tongsui Pt.2 | `tools/audio/tongsui_audio/{field.py,field.json,amb.py}`, `client/audio/{amb/**,soundscape.json}`, `tools/audio/ear_want.json` | `T-AUD-34` | `DONE` | 文件名、响度都没变，混音表不用动 |
 | `T-AUD-36` | 夜里的三首歌《台灯底下》《纳凉》《十一点半》，入夜以后和本年纪的头一首轮着放；念书画画那几样新动作配上声音；《同岁》《灯管》《等开奖》重混 | Tongsui Pt.2 | `tools/audio/songs/{night1,night2,night3,title,neon,roll}.py`, `client/audio/{songs/**,sfx/work_*}`, `client/scripts/ui/song_book.gd`, `client/scripts/audio/work_sound.gd` | `T-AUD-35` | `DONE` | 歌单多一个 `night` 字段；封顶提到 53 MB。`study3d.gd` 改了节拍，`unit_work_sound.gd` 会报 |
+| `T-AUD-37` | 草原《跑马》、漓江《竹筏》、月牙泉《沙山》三首歌和各自的颜色、环境声；炒菜、和面、炖汤、养花新动作配上声音 | Tongsui Pt.2 | `tools/audio/songs/{steppe,lijiang,dunes,vcsl}.py`, `client/audio/{songs/**,amb/**,sfx/work_*,soundscape.json}`, `client/scripts/audio/{chore_sound,work_sound,main_observer}.gd`, `client/scripts/world3d/mood3d.gd` | `T-AUD-36` | `DONE` | 三张新地图不再借《二八大杠》《放灯》的歌和颜色；封顶提到 60 MB。`chores3d.gd` 改了节拍，`unit_work_sound.gd` 会报 |
+| `T-AUD-38` | 童年《捉迷藏》、少年《课间十分钟》两首第三首；灯塔岛《四道光》和海浪雾笛，水族馆《水底下》和水声；夜里的底子声换成真录音；老歌逐首重混 | Tongsui Pt.2 | `tools/audio/songs/{child3,teen3,beacon,aquarium}.py`, `client/audio/{songs/**,amb/**,sfx/act_*,soundscape.json}`, `client/scripts/world3d/mood3d.gd` | `T-AUD-37` | `IN_PROGRESS` | 歌单封顶 62 MB，超了就降音质，不删歌 |
+| `T-AUD-39` | 砌墙、锉活、站柜台、管账、查房五样动作配上声音（`T-MOD-39` 的请求） | Tongsui Pt.2 | `client/scripts/audio/{trade_sound,work_sound,main_observer}.gd`, `client/audio/sfx/work_*`, `client/tests/unit_work_sound.gd` | `T-MOD-39` | `DONE` | 动作那边改节拍，`unit_work_sound` 会红 |
 
 ---
 

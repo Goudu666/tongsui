@@ -60,7 +60,7 @@ def build():
         else:
             bs += [(b, 2.4, r2, .85)] + ([(b + 2.66, .3, r2 + 7 if r2 < 38 else r2 - 5, .5)] if bar % 2 else [])
     ub = font(s.notes(bs, "ub"), s.n, 0, 32)
-    s.put("base", "bass", verb(st(peak(comp(norm_(hp(ub, 36)), -21, 3, .012, .12), 95, .8, 1.5).mean(1)), .7, .1), -17.5)
+    s.put("base", "bass", verb(phone(peak(comp(norm_(hp(ub, 36)), -21, 3, .012, .12), 95, .8, 1.5).mean(1)), .7, .1), -17.5)
     pn = []
     for b, du, r, h, nm in ch:
         bar = b // BEATS

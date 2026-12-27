@@ -509,9 +509,11 @@ func _together() -> void:
 		past.append({"id": joints[i].id, "title": str(joints[i].heads[i]) + str(joints[i].tails[1]), "age": 24 + i, "who": {"qing": 20 + i * 4, "mei": 38 - i * 3}})
 	main.hobby.part("pair").on_sight({"done": past})
 	main.hobby.part("pair")._tab = "past"
+	main.names["mei"] = "夜猫子"
 	main.hobby.refill()
 	await _wait(0.6)
 	await _snap("together_past")
+	main.names["mei"] = "阿蘅"
 	main._close_modal()
 	pair_part = six.merged({"n": 4, "news": [{"n": 4, "k": "grow", "t": "6|挨得近了|做成一样，凑在一块儿看半天"}], "bond": [6, 421]}, true)
 	_world(_doing(), act, "corner_qing", "read")

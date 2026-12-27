@@ -327,12 +327,12 @@ func fill(box: VBoxContainer) -> void:
 	box.add_child(foot)
 	var win := T.dict(now.get("win"))
 	var sv := T.dict(now.get("serve"))
-	var sum := "搭把手你 %d 回，%s %d 回。赌赢你 %d 回，%s %d 回" % [int(sv.get(_me(), 0)), ta, int(sv.get(ui._other(), 0)), int(win.get(_me(), 0)), ta, int(win.get(ui._other(), 0))]
+	var sum := "你和%s：搭把手 %d 比 %d，赌赢 %d 比 %d" % [ta, int(sv.get(_me(), 0)), int(sv.get(ui._other(), 0)), int(win.get(_me(), 0)), int(win.get(ui._other(), 0))]
 	var l := Kit.label(foot, sum, P.FS_CAPTION, P.INK_MID)
 	l.autowrap_mode = TextServer.AUTOWRAP_OFF
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	if int(now.get("made", 0)) > 0:
-		ui.m._quiet(foot, "翻做成的 %d 件" % int(now.made), func():
+		ui.m._quiet(foot, "做成的 %d 件" % int(now.made), func():
 			_tab = "past"
 			_leaf = 0
 			ui.refill())

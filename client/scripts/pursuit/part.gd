@@ -18,6 +18,11 @@ func fill(_box: VBoxContainer) -> void:
 	pass
 
 
+## 造好以后叫一回：要自己常驻一块小东西的，在这儿 ui.add_child
+func setup() -> void:
+	pass
+
+
 ## WORLD 来了新的一份。was 是上一份
 func on_state(_was: Dictionary) -> void:
 	pass
@@ -25,6 +30,11 @@ func on_state(_was: Dictionary) -> void:
 
 ## 快照（进门、过了一天）里只发给我的那一份，服务器那头 sight 给的
 func on_sight(_mine: Dictionary) -> void:
+	pass
+
+
+## 发了 send 以后服务器那头 reply 回来的那一份
+func on_reply(_got: Dictionary) -> void:
 	pass
 
 

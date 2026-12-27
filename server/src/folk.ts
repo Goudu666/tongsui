@@ -254,7 +254,7 @@ function folkMorning(s: LifeState, c: Content, role: Role): void {
 }
 
 /** 一个年纪里，抽到小事的日子最多换几回 */
-var FOLK_QUOTA: { [stage: string]: number } = { childhood: 1, teen: 2, young: 2, middle: 3, old: 1 };
+var FOLK_QUOTA: { [stage: string]: number } = { childhood: 1, teen: 2, young: 2, middle: 2, old: 1 };
 
 /** 今天已经排了几样以内，算空着（breath.ts 的 breathCrowd） */
 var FOLK_ROOM = 2;
@@ -274,9 +274,14 @@ function folkToday(s: LifeState, c: Content, role: Role, ok: (e: LifeEvent) => b
     if (!life || (life.gone === "died") !== !!e.folk.dead || (!e.folk.dead && !folkHere(life) && (e.folk.st || []).indexOf("away") < 0)) return false;
     return folkLv(c, tie) >= (e.folk.lv || 0) && folkMeets(life, { st: e.folk.st, no: e.folk.no }, f!.age) && ok(e);
   });
-  if (n >= FOLK_QUOTA[stage] || !can.length) return null;
+  // 从前帮过一把、入过一股，几十年后的下文：不占名额，轮到了先来它
+  var owed = can.filter(function (e) { return (e.requires.flags || []).some(function (x) { return /^fk_/.test(x); }); });
+  if (owed.length) can = owed;
+  // 十岁才同班的（魏来、秦燕）来得晚，小时候那一件多半早让院里的占了：十岁起再给一件
+  else if (n >= FOLK_QUOTA[stage] + (stage === "childhood" && lifeAgeAt(s.turn) >= 10 ? 1 : 0)) return null;
+  if (!can.length) return null;
   var ws = can.map(function (e) {
-    var tie = f!.tie[role][e.folk!.who], w = e.weight * (tie && tie.keep ? 4 : 1) * ((e.requires.flags || []).some(function (x) { return /^fk_/.test(x); }) || e.folk!.dead ? 4 : 1);
+    var tie = f!.tie[role][e.folk!.who], w = e.weight * (tie && tie.keep ? 4 : 1) * (e.folk!.dead ? 4 : 1);
     sum += w;
     return w;
   });

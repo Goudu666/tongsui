@@ -1,5 +1,5 @@
 {
- "version": "899a52d673e9",
+ "version": "d9aa153baa44",
  "drama": {
   "recall": {
    "letter": {
@@ -38078,7 +38078,7 @@
    "kind": "solo",
    "stage": "teen",
    "seasons": [],
-   "weight": 3,
+   "weight": 6,
    "where": null,
    "when": null,
    "hint": null,
@@ -38247,7 +38247,7 @@
    "kind": "solo",
    "stage": "teen",
    "seasons": [],
-   "weight": 6,
+   "weight": 12,
    "where": null,
    "when": null,
    "hint": null,
@@ -38775,7 +38775,7 @@
    "kind": "solo",
    "stage": "young",
    "seasons": [],
-   "weight": 3,
+   "weight": 6,
    "where": null,
    "when": null,
    "hint": null,
@@ -38948,7 +38948,7 @@
    "kind": "solo",
    "stage": "young",
    "seasons": [],
-   "weight": 4,
+   "weight": 10,
    "where": null,
    "when": null,
    "hint": null,
@@ -39040,7 +39040,7 @@
    "kind": "solo",
    "stage": "young",
    "seasons": [],
-   "weight": 5,
+   "weight": 12,
    "where": null,
    "when": null,
    "hint": null,
@@ -39758,7 +39758,7 @@
    "hint": null,
    "requires": {
     "minAge": 33,
-    "maxAge": 42,
+    "maxAge": 52,
     "flags": [
      "fk_wei_stake"
     ],
@@ -39851,7 +39851,7 @@
    "hint": null,
    "requires": {
     "minAge": 33,
-    "maxAge": 42,
+    "maxAge": 52,
     "flags": [
      "fk_wei_stake"
     ]
@@ -255218,7 +255218,7 @@
       "map": "street",
       "at": 620,
       "work": "gaze",
-      "do": "坐在馆子门口剥蒜"
+      "do": "在馆子门口剥蒜"
      },
      {
       "ages": [
@@ -255809,7 +255809,7 @@
       "map": "street",
       "at": 1240,
       "work": "read",
-      "do": "在楼下路灯底下看书"
+      "do": "在路灯底下看书"
      },
      {
       "st": [
@@ -257617,7 +257617,7 @@
       "map": "park",
       "at": 1200,
       "work": "gaze",
-      "do": "在公园里看别人的头"
+      "do": "在公园看人的头"
      },
      {
       "slots": [
@@ -257942,7 +257942,7 @@
       "map": "park",
       "at": 760,
       "work": "read",
-      "do": "在公园给孩子讲题"
+      "do": "在公园给人讲题"
      },
      {
       "st": [
@@ -257970,7 +257970,7 @@
       "slots": [
        "night"
       ],
-      "do": "灯底下还在判作业"
+      "do": "灯底下判着作业"
      }
     ],
     "says": [
@@ -258403,7 +258403,7 @@
       "map": "river",
       "at": 1850,
       "work": "read",
-      "do": "在河边练自己那样"
+      "do": "在河边自己练着"
      },
      {
       "st": [

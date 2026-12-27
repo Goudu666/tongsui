@@ -169,7 +169,7 @@
   kind: solo
   stage: teen
   folk: { who: tian, st: [cook] }
-  weight: 3
+  weight: 6
   requires: { minAge: 16, maxAge: 17 }
   title: 一筐土豆
   text: 饭店后门，田壮蹲着削土豆，手上缠着胶布。他头也没抬，问你，念高中有意思吗。
@@ -213,7 +213,7 @@
   kind: solo
   stage: teen
   folk: { who: wei, st: [south, away] }
-  weight: 6
+  weight: 12
   requires: { minAge: 16, maxAge: 18 }
   title: 隔着玻璃
   text: 魏来走的那天，车窗打不开。他隔着玻璃跟你比画，像是少带了什么。
@@ -348,7 +348,7 @@
   kind: solo
   stage: young
   folk: { who: tian, st: [lost], no: [shop] }
-  weight: 3
+  weight: 6
   requires: { minAge: 26, maxAge: 31 }
   title: 一笔定金
   text: 田壮坐在台阶上。定金让人卷跑了，他掰着指头，算要颠几年勺。
@@ -392,7 +392,7 @@
   kind: solo
   stage: young
   folk: { who: wei, st: [broke] }
-  weight: 4
+  weight: 10
   requires: { minAge: 27, maxAge: 32, notFlags: [fk_wei_lent] }
   title: 三个月
   text: 魏来半夜来的，站在门口，没坐。他说想挪一笔，三个月，准还。
@@ -415,7 +415,7 @@
   kind: solo
   stage: young
   folk: { who: wei, st: [rich] }
-  weight: 5
+  weight: 12
   requires: { minAge: 28, maxAge: 32 }
   title: 扩一倍
   text: 魏来把图纸铺了一桌，说厂子要扩一倍。他拍拍旁边的椅子：「你也来一股。」
@@ -596,7 +596,7 @@
   stage: middle
   folk: { who: wei, st: [broke] }
   weight: 9
-  requires: { minAge: 33, maxAge: 42, flags: [fk_wei_stake], notFlags: [fk_wei_lent] }
+  requires: { minAge: 33, maxAge: 52, flags: [fk_wei_stake], notFlags: [fk_wei_lent] }
   title: 退股
   text: 魏来把你那一股的条子送回来，上头多了个手印。他说，这个我认。
   options:
@@ -618,7 +618,7 @@
   stage: middle
   folk: { who: wei, st: [safe] }
   weight: 9
-  requires: { minAge: 33, maxAge: 42, flags: [fk_wei_stake] }
+  requires: { minAge: 33, maxAge: 52, flags: [fk_wei_stake] }
   title: 你那一股
   text: 魏来赶在落价前把厂子卖了，头一个来找你，兜子搁在桌上，挺沉。
   options:

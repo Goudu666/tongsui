@@ -204,4 +204,23 @@ static func rows(book_: Dictionary, now: Dictionary, role: String, scene: Dictio
 			"at": at, "kind": k, "work": work, "top": str(d.top),
 			"height": minf(1.72 if str(d.sex) == "m" else 1.60, lerpf(0.86, 1.72 if str(d.sex) == "m" else 1.60, clampf((y - 2) / 15.0, 0.0, 1.0))) if y < 18 else 0.0,
 		})
+	return apart(out, guest.values(), float(scene.get("width", 2000)))
+
+
+const ELBOW := 96.0  ## 两个人至少隔这么远，不然身子叠在一起
+
+
+## 来敲门的站定了不动；本来就在那儿的，挨得太近就往旁边让
+static func apart(out: Array, fixed: Array, width: float) -> Array:
+	var taken: Array = fixed.duplicate()
+	for k in out:
+		if k.at in fixed:
+			continue
+		for step in [0, 1, -1, 2, -2, 3, -3]:
+			var to := Vector2(float(k.at.x) + ELBOW * step, k.at.y)
+			if to.x < 60.0 or to.x > width - 60.0 or taken.any(func(t): return absf(t.x - to.x) < ELBOW - 1.0 and absf(t.y - to.y) < 60.0):
+				continue
+			k.at = to
+			break
+		taken.append(k.at)
 	return out

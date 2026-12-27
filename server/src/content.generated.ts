@@ -29910,7 +29910,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "kind": "solo",
   "stage": "teen",
   "seasons": [],
-  "weight": 3,
+  "weight": 6,
   "where": null,
   "when": null,
   "hint": null,
@@ -30079,7 +30079,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "kind": "solo",
   "stage": "teen",
   "seasons": [],
-  "weight": 6,
+  "weight": 12,
   "where": null,
   "when": null,
   "hint": null,
@@ -30607,7 +30607,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "kind": "solo",
   "stage": "young",
   "seasons": [],
-  "weight": 3,
+  "weight": 6,
   "where": null,
   "when": null,
   "hint": null,
@@ -30780,7 +30780,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "kind": "solo",
   "stage": "young",
   "seasons": [],
-  "weight": 4,
+  "weight": 10,
   "where": null,
   "when": null,
   "hint": null,
@@ -30872,7 +30872,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "kind": "solo",
   "stage": "young",
   "seasons": [],
-  "weight": 5,
+  "weight": 12,
   "where": null,
   "when": null,
   "hint": null,
@@ -31590,7 +31590,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "hint": null,
   "requires": {
    "minAge": 33,
-   "maxAge": 42,
+   "maxAge": 52,
    "flags": [
     "fk_wei_stake"
    ],
@@ -31683,7 +31683,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "hint": null,
   "requires": {
    "minAge": 33,
-   "maxAge": 42,
+   "maxAge": 52,
    "flags": [
     "fk_wei_stake"
    ]
@@ -147592,7 +147592,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "899a52d673e9",
+ "version": "d9aa153baa44",
  "drama": {
   "recall": {
    "letter": {
@@ -255230,7 +255230,7 @@ var CONTENT: Content = {
       "map": "street",
       "at": 620,
       "work": "gaze",
-      "do": "坐在馆子门口剥蒜"
+      "do": "在馆子门口剥蒜"
      },
      {
       "ages": [
@@ -255821,7 +255821,7 @@ var CONTENT: Content = {
       "map": "street",
       "at": 1240,
       "work": "read",
-      "do": "在楼下路灯底下看书"
+      "do": "在路灯底下看书"
      },
      {
       "st": [
@@ -257629,7 +257629,7 @@ var CONTENT: Content = {
       "map": "park",
       "at": 1200,
       "work": "gaze",
-      "do": "在公园里看别人的头"
+      "do": "在公园看人的头"
      },
      {
       "slots": [
@@ -257954,7 +257954,7 @@ var CONTENT: Content = {
       "map": "park",
       "at": 760,
       "work": "read",
-      "do": "在公园给孩子讲题"
+      "do": "在公园给人讲题"
      },
      {
       "st": [
@@ -257982,7 +257982,7 @@ var CONTENT: Content = {
       "slots": [
        "night"
       ],
-      "do": "灯底下还在判作业"
+      "do": "灯底下判着作业"
      }
     ],
     "says": [
@@ -258415,7 +258415,7 @@ var CONTENT: Content = {
       "map": "river",
       "at": 1850,
       "work": "read",
-      "do": "在河边练自己那样"
+      "do": "在河边自己练着"
      },
      {
       "st": [

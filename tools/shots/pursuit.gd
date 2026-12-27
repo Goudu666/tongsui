@@ -52,6 +52,14 @@ const SHOTS := [
 	["crate", "compound", 1500, 1000, "teen", "summer", 170, "chess", "chess", "ch_ta"],
 	["photo", "greatwall", 1200, 600, "young", "autumn", 200, "photo_window", "photo_window", "ph_ta"],
 	["dark", "nook", 1540, 1200, "middle", "winter", 180, "photo_window", "photo_window", "ph_dark"],
+	["brush", "nook", 1540, 1140, "old", "winter", 200, "study", "study", "ik_one"],
+	["brushy", "compound", 1500, 1000, "teen", "autumn", 200, "study", "", "ik_one"],
+	["water", "park", 1820, 480, "old", "spring", 200, "study", "", "ik_water"],
+	["waters", "park", 2950, 480, "middle", "autumn", 200, "study", "study", "ik_water"],
+	["waltz", "park", 2950, 1130, "middle", "summer", 90, "square_dance", "square_dance", "dn_hall"],
+	["waltzy", "compound", 1500, 1000, "young", "autumn", 90, "square_dance", "square_dance", "dn_two"],
+	["waltzk", "park", 2950, 960, "childhood", "spring", 90, "square_dance", "square_dance", "dn_two"],
+	["sway", "nook", 1100, 1200, "old", "winter", 90, "square_dance", "square_dance", "dn_slow"],
 ]
 var opt := {"out": "/tmp/pu", "only": "", "at": "3,6,9", "wide": "960", "skill": "", "push": "0"}
 

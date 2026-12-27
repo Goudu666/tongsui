@@ -10,7 +10,9 @@ const Study := preload("res://scripts/world3d/study3d.gd")
 const Chores := preload("res://scripts/world3d/chores3d.gd")
 const Trades := preload("res://scripts/world3d/trades3d.gd")
 const Leisure := preload("res://scripts/world3d/leisure3d.gd")
-const ALL := ["pore", "strum", "keys", "draw", "laps", "juggle", "dribble", "rally", "birdie", "sing", "lead", "score", "huqin", "recite", "chalk", "tell", "lab", "pen", "mural", "wok", "dough", "soup", "garden", "prune", "repot", "mason", "filing", "till", "books", "ward", "board", "lens", "tray"]
+const Ink := preload("res://scripts/world3d/ink3d.gd")
+const Ballroom := preload("res://scripts/world3d/ballroom3d.gd")
+const ALL := ["pore", "strum", "keys", "draw", "laps", "juggle", "dribble", "rally", "birdie", "sing", "lead", "score", "huqin", "recite", "chalk", "tell", "lab", "pen", "mural", "wok", "dough", "soup", "garden", "prune", "repot", "mason", "filing", "till", "books", "ward", "board", "lens", "tray", "waltz", "sway", "ink", "water"]
 
 ## 花样：名字 → [几秒, 生手多常来, 熟手多常来]。加一出：这儿写一行，再在那件事里写 `"名字":` 怎么摆
 const DECK := {
@@ -21,6 +23,8 @@ const DECK := {
 	"laps": {"pant": [5.6, 1.6, 0.5], "calf": [5.4, 0.8, 1.2], "wipe": [3.8, 1.0, 1.0], "arms": [4.6, 0.6, 1.2]},
 	"juggle": {},
 	"birdie": {},
+	"waltz": {},
+	"sway": {},
 	"dribble": {"cross": [5.0, 0.4, 1.6], "low": [4.4, 0.5, 1.3], "spin": [5.6, 0.1, 1.2], "wipe": [4.2, 1.4, 0.6], "slip": [3.2, 1.6, 0.1]},
 	"rally": {"serve": [3.0, 1.0, 1.2], "bounce": [4.6, 1.2, 0.9], "wipe": [3.6, 0.8, 0.8], "miss": [3.8, 2.0, 0.1], "smash": [2.6, 0.0, 1.6]},
 	"sing": {"crack": [3.4, 1.8, 0.1], "learn": [3.8, 1.4, 0.4], "ear": [4.6, 1.0, 0.7], "high": [5.2, 0.0, 1.6], "bow": [4.0, 0.2, 0.8]},
@@ -46,6 +50,8 @@ const DECK := {
 	"ward": {"watch": [3.2, 0.9, 1.0], "neck": [4.2, 1.0, 1.0], "yawn": [4.0, 1.2, 0.7], "kind": [4.2, 0.6, 1.5]},
 	"board": {"sip": [4.6, 0.9, 1.1], "scratch": [3.4, 1.6, 0.3], "drum": [3.6, 0.4, 1.3], "lean": [3.4, 0.9, 0.8], "count": [4.4, 0.8, 1.3]},
 	"lens": {"frame": [4.6, 0.9, 1.2], "clean": [4.6, 0.8, 1.1], "sun": [4.4, 0.8, 1.2], "wave": [4.6, 1.0, 1.0]},
+	"ink": {"blot": [4.2, 1.7, 0.1], "sleeve": [3.4, 0.9, 1.0], "breathe": [4.4, 0.1, 1.6], "back": [4.2, 0.9, 0.7]},
+	"water": {"nod": [4.4, 0.6, 1.4], "shake": [4.2, 1.5, 0.4]},
 	"tray": {"nose": [3.4, 1.5, 0.6], "count": [4.4, 1.1, 1.0], "back": [4.2, 0.8, 0.8]},
 }
 ## 两出花样中间踏实干几秒：[最短, 最长]
@@ -54,7 +60,7 @@ const WORK := {"pore": [6.0, 11.0], "strum": [6.0, 11.0], "keys": [6.0, 10.0], "
 	"recite": [6.0, 11.0], "chalk": [8.0, 14.0], "tell": [7.0, 12.0], "lab": [8.0, 14.0], "pen": [7.0, 12.0], "mural": [8.0, 14.0],
 	"wok": [7.0, 12.0], "dough": [7.0, 12.0], "soup": [7.0, 12.0], "garden": [7.0, 13.0], "prune": [7.0, 13.0], "repot": [7.0, 13.0],
 	"mason": [9.0, 15.0], "filing": [8.0, 13.0], "till": [8.0, 13.0], "books": [8.0, 13.0], "ward": [8.0, 14.0],
-	"board": [6.0, 11.0], "lens": [9.0, 16.0], "tray": [9.0, 15.0]}
+	"board": [6.0, 11.0], "lens": [9.0, 16.0], "tray": [9.0, 15.0], "ink": [9.0, 15.0], "water": [10.0, 17.0]}
 
 var f: Node3D
 var music: Music
@@ -63,6 +69,8 @@ var study: Study
 var chores: Chores
 var trades: Trades
 var leisure: Leisure
+var ballroom: Ballroom
+var ink: Ink
 var _plan := {}          ## 哪件事 → 排好的花样 [[从第几秒, 几秒, 名字], …]，只留眼前这几出
 var _dice := RandomNumberGenerator.new()
 var _bag := {}           ## 哪件事 → 刚演过的两出
@@ -77,6 +85,8 @@ func _init(figure: Node3D) -> void:
 	chores = Chores.new(figure, self)
 	trades = Trades.new(figure, self)
 	leisure = Leisure.new(figure, self)
+	ballroom = Ballroom.new(figure, self)
+	ink = Ink.new(figure, self)
 
 
 func play(p: Dictionary, what: String, t: float, dir: int) -> void:
@@ -94,6 +104,12 @@ func play(p: Dictionary, what: String, t: float, dir: int) -> void:
 		return
 	if what in Leisure.ALL:
 		leisure.play(p, what, t, dir)
+		return
+	if what in Ink.ALL:
+		ink.play(p, what, t, dir)
+		return
+	if what in Ballroom.ALL:
+		ballroom.play(p, what, t, dir)
 		return
 	if what == "birdie":
 		birdie.play(p, t, dir)

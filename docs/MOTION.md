@@ -229,6 +229,10 @@ Goudu 12-22 看了半写实那版：「你得把 p5 那种美少男美少女的�
 | `board` | 下棋（`leisure3d.gd`），真下象棋：想一会儿、伸手、捏起来、啪地落下去，吃了子带回来搁到边上，闲着的手转那颗吃来的子。两个人对着下走的是同一盘，一人一步；将死了赢的攥拳、输的挠头，两人一块儿归子。生手伸出去的手会缩回来，熟手落得重，满盘的子跟着一跳 | 喝口茶、挠头、手指敲桌、点着格子算步数、往后一靠 |
 | `lens` | 照相：找景、端起来、拧对焦环、屏住气按、扳过片。站着、蹲下、踮脚举过头顶、竖过来四样轮着，刚用过的不接着用 | 两手比个框、哈气擦镜头、手搭凉棚等光、摆手叫人往边上站 |
 | `tray` | 暗房洗相：夹着纸放进显影盘，左手一抬一放晃盘子，白纸上慢慢出影子，凑近了看，挪到停影、定影，举起来端详，夹到绳上。照片是四张轮着的 | 药水冲鼻子蹭一蹭、点着手指数秒、捶腰 |
+| `ink` | 书法（`ink3d.gd`），站在书案前写：砚台里蘸墨、舔笔，一笔一笔写，左手按着纸；写完一个字把纸往上推一格，两个字写完直起腰端详，抽走换一张。红纸、白纸轮着 | 滴了一滴墨、捋袖子、捶腰；熟手提着笔闭眼吸口气 |
+| `water` | 蘸水写在地上：一只手拿长杆笔，一只手背在身后；写完一个字往后退一步，三个字写完拄着杆看，先写的先干，再走回头一个字那儿 | 冲看热闹的点头说两句、写歪了摇摇头自己先乐了 |
+| `waltz` | 两个人搂着跳慢三步（`ballroom3d.gd`）：方步一进一退，八小节转满一圈，再来一出：她从胳膊底下转一圈、踩着脚了一块儿笑、靠着晃。小孩是手拉手。TA 不在跟前就自己跳自己的 | 生手低头看脚、嘴里数着；熟手看着对方，转圈转得多 |
+| `sway` | 厨房里搂着慢慢晃：她勾着他脖子，他搂着她后腰，头挨着头，四拍转一点点 | |
 
 - **手上几分功夫**：`figure.skill`，0 是生手，1 是老手。`stage3d.gd` 的 `_skill_of` 照爱好的等级（`WORLD.pursuit`）给，上课的照上到第几回给，别的给 0.5。生手常出错、眼睛盯着手；老手快、稳，会露两手。小动作按 `DECK` 里 `[几秒, 生手的分量, 老手的分量]` 抽，刚演过的两出不抽。
 - **哪种做法演哪一套**：手上正做着什么从 `world_view` 的 `free_now` 读（服务器发的 `WORLD.free`；成员变量叫 `free` 会和 `Object.free` 撞名），等级读 `pursuit`。先查 `daily3d.gd` 的 `WAYS`（键是做法的 id 或者爱好的 id），没有就照 `like` 借的那件行动查 `LIVE`。加一种爱好，在 `WAYS` 里添一行就行。
@@ -253,8 +257,14 @@ Goudu 12-22 看了半写实那版：「你得把 p5 那种美少男美少女的�
 	- **小动作不许打断换手**：手正从这件家什挪到那件（颠勺的 `last.turning`、晃盘的 `last_busy`、端相机的 `free_lens`），活的钟不停，等挪完了再演；不然手停在半道上够着空气。
 	- **够不着就蹲低一点**（`pursuit3d.gd` 的 `_stoop`）：上一帧胳膊伸直了还差多少，就慢慢多蹲（坐着是多弯腰）多少。只认胳膊伸直了的，手腕别着的不算，那种要改手和胳膊肘的朝向。砌墙的右手就是手腕别着：胳膊肘从朝外改成朝后，十个人、每人六种起头都够得着了。
 	- **薄得像纸的板子用 `Ware._bare`**：描边那层壳比板子还厚，会把正面盖成黑的。
+- **写字**在 `ink3d.gd`，笔画、书案、长杆笔在 `brushes3d.gd`。
+	- **字是一笔一笔出来的**：`GLYPHS` 里十个字的笔画骨架是自己点的（撇越走越细，捺末了一顿再出锋），排成一串墨点子（一笔画完只画一次），写到哪露到哪。笔尖和墨点子读同一个钟（`tip`）。添一个字就是在 `GLYPHS` 里写几行。
+	- 长杆笔的手到笔尖长短是死的：先定笔尖，再往手平常待的地方拉一根那么长的线，手在线那头。
+- **两个人搂着跳**：一套脚印两个人用（`_prints`），圆心是两人当中，领的人进、跟的人退。手搭在对方关节这一刻真在的地方，不是估的。
+	- `stage3d.gd` 的 `_face_off` 把两个人凑到 `near_of` 那么远（大人搂着，十几岁的隔开一点，小孩隔一臂），喂同一个钟 `vs_t`。
+	- `_tread` 多了一个参数「一步几秒」：跳舞的一步占大半拍，脚一直在慢慢挪；照原来的 0.46 秒，转身的时候踩着的脚一秒滑到 80 毫米。
 - **看一出**：`tools/shots/motion3d.gd -- --grid --jobs="strum/solo@qing:young" --skill=0.9`；放进真场景看：`tools/shots/pursuit.gd`。
-- **拦着的**：`unit_pursuit.gd`、`unit_pursuit_music.gd`、`unit_study.gd`、`unit_chores.gd`、`unit_trades.gd`、`unit_leisure.gd` 十个人、每样每出小动作都演一遍，量脚、量手、量脸挡没挡着，再看十分钟里生手和老手演的是不是两回事。
+- **拦着的**：`unit_pursuit.gd`、`unit_pursuit_music.gd`、`unit_study.gd`、`unit_chores.gd`、`unit_trades.gd`、`unit_leisure.gd`、`unit_ink.gd` 十个人、每样每出小动作都演一遍，量脚、量手、量脸挡没挡着，再看十分钟里生手和老手演的是不是两回事。
 
 第八轮念书、画大画的分数（`tests/unit_study.gd -- --say`）：
 
@@ -284,6 +294,13 @@ Goudu 12-22 看了半写实那版：「你得把 p5 那种美少男美少女的�
 - 夹子尖离照片 5 到 11 毫米（线是 14）。
 - 定住的时间（真人站着干活 31 到 61%）：下棋 26 到 29%，照相 19 到 25%，暗房 45 到 50%。原来借来的下棋是干坐着；暗房静，是因为等影子本来就要等。
 - 多画几次：下棋 16，照相 5，暗房 24（炒菜是 21）。脚本每帧 0.55 到 0.70 毫秒，站着是 0.63 往上。手机上没量过。
+
+第十三轮书法、跳舞的分数（`tests/unit_ink.gd`、`tests/unit_ballroom.gd`，加 `-- --say`）：
+
+- 笔尖离该写的地方：书案上 2 到 5 毫米（线是 14），长杆笔 6 到 11 毫米（线是 40，杆有一米来长）。
+- 搂着跳，七对岁数、左右各一遍：牵着的两只手差 19 到 31 毫米（线是 35），搭着的手离该搭的地方最多 4 毫米，两个人的脚最近隔 15 厘米，踩着的脚一秒最多滑 67 毫米（线是 75，小孩颠着步最大，大人 56）。
+- 定住的时间（真人站着干活 31 到 61%）：书案 29 到 36%，地书 37 到 40%。
+- 多画一到五次，脚本每帧 0.62 到 0.65 毫秒，站着是 0.66。手机上没量过。
 
 花费（一个人一帧，阿蘅青年，同一台机器）：脚本 311 到 389 微秒，都比平常站着的 451 便宜；画架多画 18 次，吉他多 10 次。手机上没量过。
 
@@ -616,6 +633,8 @@ xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/sho
 - 照相（`leisure3d.gd` 的 `_lens`）：两脚和肩一样宽，胳膊肘夹着身子，左手在底下托着镜头，蹲下时胳膊肘架在膝盖上，气呼到底再按：[SLR Lounge](https://www.slrlounge.com/how-to-properly-hold-your-camera/)。
 - 洗相（`_tray`）：轻轻抬盘子一个角晃，显影两分钟、停影三十秒、定影两到四分钟，用夹子：[Parallax](https://parallaxphotographic.coop/how-to-make-a-darkroom-print/)、[哈维穆德学院](https://pages.hmc.edu/beckman/artclasses/TechnicalDarkroom.htm)。游戏里整套压到四十多秒。
 - 下棋（`_board`）：摸子走子、落子无悔：[世界象棋联合会规则](https://www.wxf-xiangqi.org/images/hangzhou-chess/0138_2019.pdf)。棋盘棋子多大没找到数，是估的。
+- 慢三步（`ballroom3d.gd`）：一分钟 28 到 30 小节；他左手和她右手牵在她眼睛那么高，他右手托着她左边肩胛，她左臂搭在他右臂上；每小节第一拍最低、第三拍最高：[BallroomDancers](https://ballroomdancers.com/Dances/dance_overview.asp?Dance=WAL)。方步六拍怎么走：[Human Kinetics](https://us.humankinetics.com/blogs/excerpt/social-dance-positions-and-steps)。这里熟手一分钟 86 拍，生手 71 拍。
+- 毛笔字：执笔没有死规矩，「使虚而宽」：[人民日报客户端讲古人执笔](https://www.peopleapp.com/rmharticle/30016610617)。手腕抬多高、长杆笔多长没找到数，是估的。
 - 《罪恶装备 Xrd》不补中间、每格都是关键姿势、手脚放大来夸张透视：[本村的 GDC 讲稿](https://www.ggxrd.com/Motomura_Junya_GuiltyGearXrd.pdf)；停一张画停多久、只动嘴和头发：[讲 Xrd 和《龙珠战士Z》动画的片子](https://amara.org/videos/bDmpkclvfB5I/en/3103527)的字幕。都没给一个姿势停几格。
 - 游戏里怎么用十二条动画原则（预备太长手感就钝、姿势要多停一会儿、跟随让人看出分量）：[Game Developer](https://www.gamedeveloper.com/production/the-12-principles-of-animation-in-video-games)。
 - 剪影、关节要交替着斜、别摆成双胞胎：[Animator Island](https://www.animatorisland.com/perfect-posing-2-appealing-and-readable/)。

@@ -345,6 +345,7 @@ void fragment() {
 	if (g_snow > 0.0) {
 		float snow = g_snow * out_k * step(0.6, wnrm.y) * step(0.62 - g_snow * 0.55, dirt.g);
 		vec3 snow_col = mix(vec3(0.86, 0.90, 0.97), vec3(0.97, 0.975, 0.98), smoothstep(0.1, 0.8, dirt.r * 0.7 + broad.g * 0.3));
+		snow_col *= mix(vec3(1.0), vec3(0.74, 0.78, 0.90), g_night);   // 灯底下的雪不能是一块死白：亮的地方留给脸
 		if (wpos.z < -29.0) {
 			// 远山的雪：碎斑放到远处像脏点子，改成山脚一道道露出来的山色，雪也灰蓝一档，和地面、和天都分得开
 			float bare = noise(vec2(wpos.x * 0.22 + wpos.z * 0.05, wpos.y * 1.5)) + 0.30 * (1.0 - smoothstep(0.0, 5.0, wpos.y));

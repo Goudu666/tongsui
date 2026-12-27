@@ -68,13 +68,14 @@ func _props() -> void:
 
 func _materials() -> void:
 	extra_mats = {
-		"sand": [6, "#e8cfa0", "#000000", Vector2.ONE, 0.94, 0.55, 0.0, 0.14, 0.0],
+		"sand": [6, "#dcc39a", "#000000", Vector2.ONE, 0.94, 0.55, 0.0, 0.14, 0.0],
 		"wet_sand": [6, "#b4976b", "#000000", Vector2.ONE, 0.34, 0.4, 0.0, 0.12, 0.0],
 		"seawall": [2, "#aba497", "#736e65", Vector2(0.55, 0.32), 0.86, 0.9, 0.3, 0.1, 0.0],
 		"wood_pier": [10, "#8f6f52", "#594331", Vector2(0.14, 1.0), 0.82, 0.85, 0.24, 0.12, 0.0],
 		"stripe_red": [7, "#d94a46", "#f8f3e9", Vector2(0.28, 1.0), 0.86, 0.35, 0.05, 0.0, 0.0],
 		"stripe_blue": [7, "#2f7da3", "#f4f6f8", Vector2(0.28, 1.0), 0.85, 0.35, 0.05, 0.0, 0.0],
 		"inn_wall": [6, "#efe8d8", "#000000", Vector2.ONE, 0.88, 0.55, 0.18, 0.08, 0.0],
+		"wall_sea": [4, "#5fa3b8", "#3f7f96", Vector2(0.16, 1.0), 0.7, 0.8, 0.12, 0.05, 0.0],
 		"inn_trim": [0, "#3b7fa1", "#000000", Vector2.ONE, 0.5, 0.1, 0.0, 0.0, 0.0],
 		"inn_roof": [11, "#9a5042", "#000000", Vector2(0.22, 0.26), 0.72, 1.0, 0.2, 0.1, 0.0],
 		"quilt": [7, "#64a7cc", "#f4f7f9", Vector2(0.32, 1.0), 0.9, 0.25, 0.0, 0.0, 0.0],
@@ -379,7 +380,12 @@ func _inn(x0: float, x1: float) -> void:
 	var h1 := 3.05
 	var h2 := 6.0
 	# 一层敞开剖面屋（登记 _dry 与 open_dry）
-	bx("inn_wall", x0, x1, 0.0, h1, z_back - 0.2, z_back)
+	# 后墙开一扇大海窗：屋里坐着就看得见海。墙裙是刷成海蓝的木板
+	var sea := Rect2(32.95, 1.02, 2.5, 1.5)
+	wall("inn_wall", x0, x1, 0.0, h1, z_back, 0.2, [sea])
+	bx("wall_sea", x0, x1, 0.03, 0.94, z_back, z_back + 0.02)
+	bx("inn_trim", x0, x1, 0.94, 1.0, z_back, z_back + 0.05)
+	bx("wall_sea", x1 - 0.02, x1, 0.03, 0.94, z_back, z_front)
 	bx("inn_wall", x0 - 0.18, x0, 0.0, h1, z_back, z_front)
 	bx("inn_wall", x1, x1 + 0.18, 0.0, h1, z_back, z_front)
 	bx("inn_wall", x0, x1, h1 - 0.08, h1 + 0.08, z_back, z_front)
@@ -390,10 +396,29 @@ func _inn(x0: float, x1: float) -> void:
 	bx("inn_trim", x0 + 0.35, x1 - 0.35, h1 - 0.18, h1, z_front - 0.12, z_front + 0.05)
 	open_dry.append(_dry_lo.size())
 	_dry(Vector3(x0 + 0.08, -0.05, z_back + 0.05), Vector3(x1 - 0.08, h1 - 0.1, z_front - 0.05))
-	# 后墙海景小窗（夜里透暖光）
-	bx("glass", 33.4, 34.8, 1.35, 2.25, z_back + 0.01, z_back + 0.04, Color(0.2, 0.4, 0.8))
-	bx("inn_trim", 33.34, 34.86, 1.3, 1.36, z_back + 0.02, z_back + 0.08)
-	bx("inn_trim", 33.34, 34.86, 2.24, 2.3, z_back + 0.02, z_back + 0.08)
+	# 海窗的白木框、窗台上一溜捡回来的贝壳
+	for fy: float in [sea.position.y, sea.end.y - 0.06]:
+		bx("curtain", sea.position.x, sea.end.x, fy, fy + 0.06, z_back - 0.1, z_back + 0.02)
+	for k in 4:
+		var fx := sea.position.x + (sea.size.x - 0.06) * k / 3.0
+		bx("curtain", fx, fx + 0.06, sea.position.y, sea.end.y, z_back - 0.1, z_back + 0.01)
+	bx("wood_light", sea.position.x - 0.1, sea.end.x + 0.1, 0.98, 1.03, z_back - 0.02, z_back + 0.2)
+	for k in 6:
+		cyl("prop_col", Vector3(33.15 + k * 0.4, 1.03, z_back + 0.1), 0.05 + 0.015 * (k % 3), 0.012, 0.07, 8, [Color("#f3d9c0"), Color("#e79a86"), Color("#f8f2e6")][k % 3])
+	prop("curtain_warm", Vector3(sea.position.x - 0.12, 2.62, z_back + 0.12), 0.0, 0.72)
+	prop("curtain_warm", Vector3(sea.end.x + 0.12, 2.62, z_back + 0.12), 0.0, 0.72)
+	# 床头墙上：老照片、一只救生圈；床前一块毯子，桌上头一盏吊灯
+	prop("wall_frames", Vector3(36.95, 1.92, z_back + 0.01), 0.0, 0.85)
+	_ring_b("sign_red", Vector3(35.98, 2.12, z_back + 0.07), 0.2, 0.05, Basis())
+	for k in 4:
+		var a := PI * 0.25 + PI * 0.5 * k
+		bc("prop_col", Vector3(35.98 + cos(a) * 0.2, 2.12 + sin(a) * 0.2, z_back + 0.07), Vector3(0.12, 0.12, 0.11))
+	prop("rug", Vector3(36.3, 0.03, -1.75), 0.0, 0.8)
+	prop("wall_clock", Vector3(35.6, 2.74, z_back + 0.01), 0.0, 0.7)
+	tube("metal", PackedVector3Array([Vector3(34.02, h1 - 0.1, -2.1), Vector3(34.02, 2.2, -2.1)]), 0.01, 4)
+	cyl("inn_trim", Vector3(34.02, 2.04, -2.1), 0.25, 0.06, 0.18, 14)
+	cyl("bulb_sea", Vector3(34.02, 2.0, -2.1), 0.07, 0.07, 0.08, 8)
+	beam(Vector3(34.2, 2.3, z_back + 0.1), Vector3(34.9, 0.05, -2.2), 1.5, "day", 0.8, 1.9)
 	# 餐桌区（inn_table = 34.0）
 	bx("wood_light", 33.4, 34.65, 0.72, 0.78, -2.55, -1.7)
 	for lx in [33.52, 34.52]:
@@ -433,10 +458,11 @@ func _inn(x0: float, x1: float) -> void:
 		bx("inn_trim", rx - 0.025, rx + 0.025, h1 + 0.18, h1 + 1.02, z_front + 0.38, z_front + 0.44)
 		rx += 0.42
 	# 阳台上晒着两个救生圈（一个红白，一个蓝白）与毛巾
-	_ring_b("prop_col", Vector3(34.65, h1 + 0.72, z_front + 0.5), 0.26, 0.058, Basis())
-	bc("sign_red", Vector3(34.65, h1 + 0.98, z_front + 0.5), Vector3(0.14, 0.12, 0.14))
-	_ring_b("prop_col", Vector3(35.38, h1 + 0.72, z_front + 0.5), 0.24, 0.055, Basis())
-	bc("inn_trim", Vector3(35.38, h1 + 0.96, z_front + 0.5), Vector3(0.14, 0.12, 0.14))
+	for r: Array in [[34.65, 0.26, "sign_red"], [35.38, 0.24, "inn_trim"]]:
+		_ring_b(r[2], Vector3(r[0], h1 + 0.72, z_front + 0.5), r[1], 0.058, Basis())
+		for k in 4:
+			var ra := PI * 0.25 + PI * 0.5 * k
+			bc("prop_col", Vector3(float(r[0]) + cos(ra) * float(r[1]), h1 + 0.72 + sin(ra) * float(r[1]), z_front + 0.5), Vector3(0.13, 0.13, 0.13))
 	bx("stripe_red", 36.2, 36.9, h1 + 0.46, h1 + 1.08, z_front + 0.46, z_front + 0.5)
 	# 红瓦双坡屋顶
 	bc("inn_roof", Vector3((x0 + x1) * 0.5, h2 + 0.62, -2.05), Vector3(x1 - x0 + 0.6, 0.12, 3.0), 0.0, deg_to_rad(24.0))
@@ -688,6 +714,4 @@ func tick(delta: float, cam_x: float) -> void:
 	# 同步海水天色（空安全）
 	if stage != null and _water_mat != null and stage.sky != null:
 		var sk: ShaderMaterial = stage.sky
-		_water_mat.set_shader_parameter("sky_hor", sk.get_shader_parameter("horizon"))
-		_water_mat.set_shader_parameter("sky_top", sk.get_shader_parameter("zenith"))
-		_water_mat.set_shader_parameter("sun_dir", sk.get_shader_parameter("sun_dir"))
+		Sky3D.pour(_water_mat, sk)

@@ -10,6 +10,7 @@ extends Node3D
 ## stage：Stage3D（build 之前塞进来），要读世界的状态（屋里有什么、谁在哪）从 stage.world 拿。
 
 const Kit := preload("res://scripts/world3d/kit3d.gd")
+const Sky3D := preload("res://scripts/world3d/sky3d.gd")
 const SURF := preload("res://shaders/3d/surface.gdshader")
 const GRAIN := preload("res://art3d/grain/grain.png")  ## 八层细纹（tools/art/build_grain.py）
 const FOLIAGE := preload("res://shaders/3d/foliage.gdshader")

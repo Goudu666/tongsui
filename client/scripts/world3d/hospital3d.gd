@@ -751,31 +751,5 @@ func tick(delta: float, cam_x: float) -> void:
 			var glow_k: float = lerpf(0.58, 1.35, lamp_on)
 			(_barge_lamp_mats[0] as StandardMaterial3D).albedo_color = Color(1.0 * glow_k, 0.82 * glow_k, 0.46 * glow_k)
 			(_barge_lamp_mats[1] as StandardMaterial3D).albedo_color = Color(1.0 * glow_k, 0.68 * glow_k, 0.32 * glow_k)
-	# 同步窗外海河天色（兼容 ProceduralSkyMaterial 与 PR #128 ShaderMaterial）
-	if stage != null and _water_mat != null:
-		var sk_v: Variant = stage.get("sky")
-		if sk_v is ProceduralSkyMaterial:
-			var sk: ProceduralSkyMaterial = sk_v as ProceduralSkyMaterial
-			_water_mat.set_shader_parameter("sky_hor", sk.sky_horizon_color)
-			_water_mat.set_shader_parameter("sky_top", sk.sky_top_color)
-		elif sk_v is ShaderMaterial:
-			var skm: ShaderMaterial = sk_v as ShaderMaterial
-			var hor_v: Variant = skm.get_shader_parameter("horizon")
-			var top_v: Variant = skm.get_shader_parameter("zenith")
-			if hor_v is Color:
-				_water_mat.set_shader_parameter("sky_hor", hor_v as Color)
-			if top_v is Color:
-				_water_mat.set_shader_parameter("sky_top", top_v as Color)
-		else:
-			var sm_v: Variant = stage.get("sky_mat")
-			if sm_v is ShaderMaterial:
-				var sm: ShaderMaterial = sm_v as ShaderMaterial
-				var hor_v2: Variant = sm.get_shader_parameter("horizon")
-				var top_v2: Variant = sm.get_shader_parameter("zenith")
-				if hor_v2 is Color:
-					_water_mat.set_shader_parameter("sky_hor", hor_v2 as Color)
-				if top_v2 is Color:
-					_water_mat.set_shader_parameter("sky_top", top_v2 as Color)
-		var sd_v: Variant = stage.get("sun_dir")
-		if sd_v is Vector3:
-			_water_mat.set_shader_parameter("sun_dir", sd_v as Vector3)
+	if stage != null and _water_mat != null and stage.sky != null:
+		Sky3D.pour(_water_mat, stage.sky)

@@ -543,12 +543,12 @@ func _willows() -> void:
 		var shade := SurfaceTool.new()  # 投影子的那份粗得多：柳丝三绺里留一绺，画宽些
 		shade.begin(Mesh.PRIMITIVE_TRIANGLES)
 		var x: float = p
-		var base := Vector3(x, 0.0, -0.62)
+		var base := Vector3(x, 0.0, -0.82)   # 树干整个在薄气、浅景深那两层板（人身后半米多）后头，不然板从树干当中切过去，露出一块黑尖
 		var lean := _rng.randf_range(-0.25, 0.25)
-		var top := base + Vector3(lean, 3.2, -0.75)
+		var top := base + Vector3(lean, 3.2, -0.55)
 		tube("trunk", PackedVector3Array([base, base + Vector3(lean * 0.2, 1.3, -0.08), base + Vector3(lean * 0.6, 2.4, -0.42), top]), 0.16, 8, 0.09)
 		# 树坑：一块铸铁箅子
-		bx("metal", x - 0.42, x + 0.42, 0.0, 0.012, -0.86, -0.4)
+		bx("metal", x - 0.42, x + 0.42, 0.0, 0.012, -1.06, -0.58)
 		for k in 6:
 			var a := TAU * float(k) / 6.0 + _rng.randf() * 0.4
 			var tip := top + Vector3(cos(a) * 1.5, _rng.randf_range(0.4, 0.9), sin(a) * 1.15 - 0.55)
@@ -1166,6 +1166,4 @@ func tick(delta: float, cam_x: float) -> void:
 	var sk: ShaderMaterial = stage.sky
 	if sk == null:
 		return
-	_water_mat.set_shader_parameter("sky_hor", sk.get_shader_parameter("horizon"))
-	_water_mat.set_shader_parameter("sky_top", sk.get_shader_parameter("zenith"))
-	_water_mat.set_shader_parameter("sun_dir", sk.get_shader_parameter("sun_dir"))
+	Sky3D.pour(_water_mat, sk)

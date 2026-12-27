@@ -686,9 +686,7 @@ func air(st: Node) -> void:
 	st.env.ambient_light_color = deep
 	st.sun.light_color = Color(maxf(full.r - deep.r, 0.0), maxf(full.g - deep.g, 0.0), maxf(full.b - deep.b, 0.0))
 	if _water != null:
-		_water.set_shader_parameter("sky_hor", st.sky.get_shader_parameter("horizon"))
-		_water.set_shader_parameter("sky_top", st.sky.get_shader_parameter("mid"))
-		_water.set_shader_parameter("sun_dir", st.sky.get_shader_parameter("sun_dir"))
+		Sky3D.pour(_water, st.sky)
 
 
 func tick(delta: float, cam_x: float) -> void:

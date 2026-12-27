@@ -1,0 +1,27 @@
+// 天上的云：先画好的一张贴图（tools/art/build_clouds.py），天（ink_sky）直接铺，水（river_water）倒过来再铺一回。
+// 三排：近处的大积云、天边的一溜小云、高处的鱼鳞云和卷云。贴图里存的是鼓起来的朝向，太阳走到哪儿就从哪儿照，颜色跟着时段走。
+// 一排只查一回贴图。要用的着色器自己先写：cloud_tex、cloud_col、cloud_shadow、disc_col 这几个 uniform。
+
+// 一排云。at 是天上的位置（x 往右，y 离地平线多高，正前方一米远处的米数），slip 往左挪了多少，span 一张贴图铺多宽，lift 云底多高，
+// row 这一排在贴图里从哪到哪。返回颜色和盖住几成。sun 是日月在天上的位置，low 太阳多低（1 贴着天边：云是背光的，只亮一圈边）
+vec4 cloud_row(sampler2D tex, vec2 at, float slip, float span, float lift, vec2 row, vec2 sun, float low, vec3 lit, vec3 shade, vec3 disc) {
+	float tall = span * (row.y - row.x) * 0.375;           // 贴图宽是高的 2.667 倍
+	float v = 1.0 - (at.y - lift) / tall;                  // 0 是这一排的顶
+	float in_row = step(0.0, v) * step(v, 1.0);
+	vec4 t = texture(tex, vec2((at.x + slip) / span, mix(row.x, row.y, clamp(v, 0.0, 1.0))));
+	vec2 n = t.rg * 2.0 - 1.0;
+	vec2 to = sun - at;
+	float d = length(to * vec2(1.0, 1.3));
+	vec2 l = normalize(mix(vec2(0.35 * clamp(to.x * 2.5, -1.0, 1.0), 0.85), to, low * 0.8) + vec2(0.0001));
+	float k = (dot(n, l) * 0.85 + mix(0.42, 0.16, low)) * mix(0.35, 1.0, t.b);
+	vec3 c = mix(shade, lit, smoothstep(0.02, 0.52, k));
+	c = mix(c, mix(lit, vec3(1.0), 0.55 * (1.0 - low)), smoothstep(0.50, 0.95, k));
+	// 挨着落日的云：薄的边上透亮一圈，越近越金
+	float thin = 1.0 - smoothstep(0.25, 1.0, t.a * t.b);
+	c = mix(c, disc, (0.30 + 0.70 * thin) * low * 0.85 * exp(-d * 3.4));
+	return vec4(c, t.a * in_row);
+}
+
+const vec2 ROW_NEAR = vec2(0.0, 0.5);
+const vec2 ROW_FAR = vec2(0.5, 0.75);
+const vec2 ROW_HIGH = vec2(0.75, 1.0);

@@ -18,7 +18,7 @@ const Kit3 := preload("res://scripts/world3d/kit3d.gd")
 const BLUR := preload("res://shaders/3d/blur_down.gdshader")
 const Look := preload("res://scripts/world3d/look3d.gd")
 const POST := preload("res://shaders/3d/post3d.gdshader")
-const SKY := preload("res://shaders/3d/ink_sky.gdshader")
+const Sky3D := preload("res://scripts/world3d/sky3d.gd")
 
 const SLOW_MS := 45.0         ## 平均一帧超过这么久算太卡（和 stage3d 同一个门槛）
 const WATCH_SKIP := 1.5
@@ -189,8 +189,7 @@ func _build_world(mobile: bool) -> void:
 	vp.add_child(root3d)
 	env = Environment.new()
 	env.background_mode = Environment.BG_SKY
-	sky = ShaderMaterial.new()
-	sky.shader = SKY
+	sky = Sky3D.material()
 	var sk := Sky.new()
 	sk.sky_material = sky
 	sk.radiance_size = Sky.RADIANCE_SIZE_64
@@ -334,6 +333,7 @@ func _apply_light() -> void:
 		set3d.set_sky_tint((pal[3] as Color).lerp(pal[2], 0.35))
 	if set3d != null and set3d.has_method("set_sky"):
 		set3d.set_sky(pal, disc, night)
+		Sky3D.pour(set3d.water.material_override, sky)
 	_apply_lamps(clampf((night - 0.1) / 0.4 + overcast * 0.4, 0.0, 1.0))
 	post.set_shader_parameter("halo", 0.3 * night)
 	post.set_shader_parameter("tilt", float(shot.get("tilt", 0.0)))

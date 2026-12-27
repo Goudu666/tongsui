@@ -111,7 +111,7 @@ static func dome_shader(sky: Shader) -> Shader:
 		var c := sky.code
 		c = c.replace("shader_type sky;", "shader_type spatial;\nrender_mode unshaded, cull_disabled, depth_draw_never, fog_disabled, shadows_disabled;\nvarying vec3 dome_dir;\nvoid vertex() {\n\tdome_dir = VERTEX;\n}")
 		c = c.replace("void sky()", "void fragment()").replace("AT_CUBEMAP_PASS", "false").replace("EYEDIR", "dome_dir").replace("COLOR =", "ALBEDO =")
-		c = c.replace("#include \"ink", "#include \"res://shaders/3d/ink")
+		c = c.replace("#include \"", "#include \"res://shaders/3d/")
 		var s := Shader.new()
 		s.code = c
 		_dome_code[sky] = s

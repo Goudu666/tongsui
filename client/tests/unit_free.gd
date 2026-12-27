@@ -332,6 +332,10 @@ func _run() -> void:
 	kn.knock.role = "qing"
 	world(kn, {"zz_flute": [2, 3, 0]})
 	check(ui.ask_box.get_child_count() == 3, "问我的：一句话两个按钮")
+	ui._process(0.1)
+	check(ui.ask_box.modulate.a == 0.0, "头一帧字还没排版，先不露出来")
+	ui._process(0.1)
+	check(ui.ask_box.modulate.a == 1.0, "排好了再摆")
 	(ui.ask_box.get_child(2) as Button).pressed.emit()
 	check(sent({"pick": 1}) == 1 and ui.ask_box.get_child_count() == 0, "点了就收")
 	world(kn, {"zz_flute": [2, 3, 0]})

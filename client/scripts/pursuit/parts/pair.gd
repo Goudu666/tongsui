@@ -11,9 +11,10 @@ const Pair := preload("res://scripts/pursuit/pair_bits.gd")
 
 const NAMED_SECS := 7.0
 const STEP_SECS := 14.0
+const HERE_SECS := 30.0    ## 隔多久跟服务器报一声「我在」：隔久了没报，回来的时候 TA 这阵子做了什么说一遍
 const TURN_SECS := 9.0     ## 手上有合做的又打着赌：小签上两件轮着写
 ## 落下来一句话的那几种；step 写在小签后头，cheer 冒在头上，named 摆横幅
-const TOLD := ["joint", "part", "made", "asked", "no", "swap", "start", "bet", "win", "tie", "owe", "paid", "sly", "serve", "thank", "secret", "ready", "left", "peek", "caught", "kept", "drop"]
+const TOLD := ["joint", "part", "made", "asked", "no", "swap", "start", "bet", "win", "tie", "owe", "paid", "sly", "serve", "thank", "secret", "ready", "left", "peek", "caught", "kept", "drop", "back", "kind"]
 const CUES := {"joint": "seal", "bet": "seal", "win": "settle", "made": "settle", "serve": "bell_duet", "thank": "bell_duet", "left": "page", "kept": "settle", "ready": "page"}
 const NEED := {"hungry": "肚子叫了", "tired": "直打哈欠", "low": "没精打采", "wall": "卡住了"}
 
@@ -26,6 +27,7 @@ var _step_until := 0.0
 var _t := 0.0
 var _line: Array = []          ## 等着落下来的话：一句一句来，别互相盖掉
 var _next := 0.0
+var _here := 0.0
 var board: Pair.Board
 
 
@@ -67,6 +69,7 @@ func on_sight(got: Dictionary) -> void:
 func on_state(was: Dictionary) -> void:
 	if now.is_empty():
 		_seen = -1
+		_here = 0.0
 		return
 	var news := T.list(now.get("news"))
 	var top := _seen
@@ -84,7 +87,7 @@ func on_state(was: Dictionary) -> void:
 
 ## 那一页上摆的东西变了没有：变了才重摆，不然手指底下的票一直在换
 func _face(d: Dictionary) -> Array:
-	return [T.dict(d.get("joint")), d.get("menu"), T.dict(d.get("bet")), T.dict(d.get("owe")).get("who"), T.dict(d.get("offer")), d.get("need"), T.dict(d.get("hush")).keys(), d.get("rest"), d.get("made")]
+	return [T.dict(d.get("joint")), d.get("menu"), T.dict(d.get("bet")), T.dict(d.get("owe")).get("who"), T.dict(d.get("offer")), d.get("need"), T.dict(d.get("hush")).keys(), d.get("rest"), d.get("apart"), d.get("made")]
 
 
 func _open() -> bool:
@@ -98,8 +101,13 @@ func _hear(one: Dictionary) -> void:
 		"step":
 			_step = text
 			_step_until = _t + STEP_SECS
-		"cheer":
-			ui._say[str(one.get("by", ui._other()))] = {"text": text, "from": _t_ui() + 0.6, "until": _t_ui() + 0.6 + Speech.seconds(text)}
+		"cheer", "chat":
+			var by := str(one.get("by", ui._other()))
+			if by != _me() and not ui.m.juice._head(by) is Vector2:  # TA 不在眼前这张图上：头上冒的看不见，写成一句话
+				if k == "cheer":
+					_line.append(["%s：%s" % [ui._name(), text], ""])
+				return
+			ui._say[by] = {"text": text, "from": _t_ui() + 0.6, "until": _t_ui() + 0.6 + Speech.seconds(text)}
 		"named":
 			var bit := text.split("|")
 			ui.drop(func(): return _named(bit), NAMED_SECS)
@@ -119,6 +127,9 @@ func _t_ui() -> float:
 func tick(delta: float) -> void:
 	_t += delta
 	_sign()
+	if _seen >= 0 and ui.on() and _t >= _here:
+		_here = _t + HERE_SECS
+		send({"here": true})
 	if not _line.is_empty() and _t >= _next:
 		var one: Array = _line.pop_front()
 		_next = _t + 2.6
@@ -168,7 +179,8 @@ func note() -> Dictionary:
 	var out: Array = []
 	var j := T.dict(now.get("joint"))
 	if not j.is_empty():
-		out.append({"title": "合着做 · " + str(_find(_x().get("joints"), str(j.id)).get("name", "")), "short": "合着做", "pct": _pct(), "step": _step if _t < _step_until else ""})
+		var what := str(_find(_x().get("joints"), str(j.id)).get("name", ""))
+		out.append({"title": "合着做 · " + what, "short": what if what.length() <= 5 else "合着做", "pct": _pct(), "step": _step if _t < _step_until else ""})
 	var b := T.dict(now.get("bet"))
 	var o := T.dict(now.get("owe"))
 	if not b.is_empty():
@@ -215,7 +227,7 @@ func fill(box: VBoxContainer) -> void:
 		["joint", "合", "合做一件", "做到 %d%%" % _pct() if now.has("joint") else "挑一件，一人添一半"],
 		["bet", "赌", "打个赌", "赌着呢" if not b.is_empty() else ("还没两清" if now.has("owe") else "输了要认")],
 		["serve", "帮", "搭把手", ta + str(NEED[need]) if NEED.has(need) else "%s好着呢" % ta],
-		["gift", "瞒", "偷偷做一样", "做到 %d%%" % int(_of("hush", _me())) if _of("hush", _me()) != null else ("%s好像在忙什么" % ta if _of("hush", ui._other()) != null else "谁也不告诉")]]
+		["gift", "瞒", "偷偷做一样", "枕头边有样东西" if str(mine.get("box", "")) != "" else "做到 %d%%" % int(_of("hush", _me())) if _of("hush", _me()) != null else ("%s好像在忙什么" % ta if _of("hush", ui._other()) != null else "谁也不告诉")]]
 	for t in tabs:
 		var k := str(t[0])
 		var one := Bits.Tab.new(t[1], t[2], t[3], c, k == _tab)
@@ -237,6 +249,8 @@ func fill(box: VBoxContainer) -> void:
 	var l := Kit.label(foot, sum, P.FS_CAPTION, P.INK_MID)
 	l.autowrap_mode = TextServer.AUTOWRAP_OFF
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var side: bool = _of("apart", _me()) == null
+	ui.m._quiet(foot, "✓ 挨着做" if side else "各做各的", func(): send({"side": not side}))
 	ui.m._quiet(foot, "接着手上的", ui.m._close_modal)
 
 
@@ -381,6 +395,17 @@ func _fill_serve(box: VBoxContainer, c: Color, ta: String, need: String) -> void
 
 func _fill_gift(box: VBoxContainer, c: Color, ta: String) -> void:
 	var X := _x()
+	var got := _find(X.get("gifts"), str(mine.get("box", "")))
+	if not got.is_empty():  # 早上没顾上拆的：在这儿随时拆
+		_say(box, str(got.get("open", "")))
+		var ways := _cards(box, 3)
+		for i in T.list(X.get("keep")).size():
+			var card := Pair.Card.new(str(X.keep[i].label), "", "", c, false, 104.0)
+			card.pressed.connect(func():
+				mine["box"] = ""
+				_go({"open": i}))
+			ways.add_child(card)
+		return
 	var pct: Variant = _of("hush", _me())
 	if pct != null:
 		var g := _find(X.get("gifts"), str(mine.get("secret", "")))
@@ -408,6 +433,14 @@ func _fill_gift(box: VBoxContainer, c: Color, ta: String) -> void:
 		ui.m._button(keys, "凑过去瞄一眼%s在忙什么" % ta, _go.bind({"peek": true}))
 	if pct != null and int(pct) < 100:
 		ui.m._quiet(keys, "不做这样了", func(): send({"drop": "gift"}))
+
+
+## 挑的那页，票上写去哪儿做：在哪儿都做得了的，会搬到 TA 跟前（服务器 pairSide）
+func place(_hobby: Dictionary, way: Dictionary) -> String:
+	var ta: Dictionary = ui._ta()
+	if now.is_empty() or _of("apart", _me()) != null or not bool(way.get("anywhere", false)) or way.has("near") or str(way.get("who", "")) == "duo" or not str(ta.get("st", "")) in ["do", "go"]:
+		return ""
+	return "挨着%s" % ui._name()
 
 
 ## 这会儿做得了哪几样（和服务器 pairGifts 一个算法）：岁数合、手上做的搭得上；没送过的先来

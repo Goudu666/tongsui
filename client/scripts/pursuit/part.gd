@@ -48,6 +48,11 @@ func lock(_hobby: Dictionary, _way: Dictionary) -> String:
 	return ""
 
 
+## 挑的那页，这种做法的票上写去哪儿做。"" 是不管，照旧写
+func place(_hobby: Dictionary, _way: Dictionary) -> String:
+	return ""
+
+
 ## 每一帧。停着没停着都来
 func tick(_delta: float) -> void:
 	pass

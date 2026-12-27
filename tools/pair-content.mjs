@@ -18,7 +18,7 @@ export function checkPair(X, list, lines, errors) {
   const ages = (w, a) => { if (!(Array.isArray(a) && a.length === 2 && a[0] >= 3 && a[1] > a[0])) err(w, "ages: [几岁起, 到几岁]"); };
   const known = new Set([...lines, ...list.map((k) => k.id)]);
   const by = (w, b, any) => { if (!Array.isArray(b) || !b.length) err(w, "by: 至少一样"); for (const x of b ?? []) if (!known.has(x) && !(any && x === "any")) err(w, `by: 没有这条线、也没有这样爱好（${x}）`); };
-  keys("", X, ["numbers", "joints", "bets", "serve", "gifts", "keep", "cheer"]);
+  keys("", X, ["numbers", "joints", "bets", "serve", "gifts", "keep", "cheer", "chat"]);
   for (const [k, [lo, hi]] of Object.entries(NUMBERS)) if (!(X.numbers?.[k] >= lo && X.numbers[k] <= hi)) err(`.numbers.${k}`, `${lo} ~ ${hi}`);
   const seen = new Set();
   for (const j of X.joints ?? []) {
@@ -46,7 +46,7 @@ export function checkPair(X, list, lines, errors) {
   const B = X.bets ?? {};
   if (JSON.stringify((B.kinds ?? []).map((k) => k.id)) !== JSON.stringify(KINDS)) err(".bets.kinds", `四种，照 ${KINDS.join("、")} 写`);
   if (JSON.stringify((B.stakes ?? []).map((k) => k.id)) !== JSON.stringify(STAKES)) err(".bets.stakes", `三样，照 ${STAKES.join("、")} 写`);
-  for (const k of B.kinds ?? []) { word(`.bets.${k.id}`, k.name, 12); word(`.bets.${k.id}.win`, k.win, 24); if (k.tie) word(`.bets.${k.id}.tie`, k.tie, 24); if (!(k.days >= 1 && k.days <= 9)) err(`.bets.${k.id}`, "days 1 ~ 9"); if (["xp", "made"].includes(k.id) && !(k.goal > 0)) err(`.bets.${k.id}`, "要写 goal"); }
+  for (const k of B.kinds ?? []) { word(`.bets.${k.id}`, k.name, 12); for (const w of ["win", "late"]) word(`.bets.${k.id}.${w}`, k[w], 24); if (!(k.days >= 1 && k.days <= 9)) err(`.bets.${k.id}`, "days 1 ~ 9"); if (["xp", "made"].includes(k.id) && !(k.goal > 0)) err(`.bets.${k.id}`, "要写 goal"); }
   for (const k of B.stakes ?? []) word(`.bets.${k.id}`, k.name, 12);
   for (const k of ["tie", "sly", "paid"]) word(`.bets.${k}`, B[k], 24);
   if (!(B.signs?.length >= 4)) err(".bets.signs", "至少四块牌子");
@@ -78,4 +78,6 @@ export function checkPair(X, list, lines, errors) {
   if (JSON.stringify((X.keep ?? []).map((k) => k.id)) !== JSON.stringify(KEEPS)) err(".keep", `三样，照 ${KEEPS.join("、")} 写`);
   for (const k of X.keep ?? []) { word(`.keep.${k.id}`, k.label, 10, []); word(`.keep.${k.id}.back`, k.back, 26); }
   for (const k of ["up", "made"]) { if (!(X.cheer?.[k]?.length >= 7)) err(`.cheer.${k}`, "至少七句"); for (const t of X.cheer?.[k] ?? []) word(`.cheer.${k}`, t, 8, []); }
+  for (const l of lines) if (!(X.chat?.[l]?.length >= 5) && list.some((k) => k.line === l)) err(`.chat.${l}`, "挨着做的时候说的，每条线至少五句");
+  for (const l of Object.keys(X.chat ?? {})) { if (!lines.includes(l)) err(`.chat.${l}`, "没有这条线"); for (const t of X.chat[l]) word(`.chat.${l}`, t, 12, []); }
 }

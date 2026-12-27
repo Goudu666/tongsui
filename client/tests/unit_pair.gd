@@ -64,8 +64,7 @@ func page(tab: String, over := {}) -> Array:
 	main._close_modal()
 	world(over)
 	q._tab = tab
-	ui._page = "pair"
-	ui.open()
+	ui.open("pair")
 	await process_frame
 	await process_frame
 	check(main.modal_card.size.y <= main.ui.size.y, "%s：一页摆得下（%d）" % [tab, main.modal_card.size.y])
@@ -146,6 +145,21 @@ func _run() -> void:
 	check(all.any(func(b): return b is Pair.Plain and b.title == str(list[0].name) and b.pct == 40), "自己这边看得见做的是什么")
 	press(all, "凑过去瞄一眼阿蘅在忙什么")
 	check(sent({"part": "pair", "peek": true}) == 1, "瞄一眼")
+	# 早上没顾上拆的，那一页随时拆
+	var gift: Dictionary = X.gifts[0]
+	q.mine = {"box": str(gift.id)}
+	all = await page("gift", {"box": {"qing": true}})
+	press(all, str(X.keep[1].label))
+	check(sent({"part": "pair", "open": 1}) == 1 and str(q.mine.box) == "", "枕头边那样，挑一样处置")
+	q.mine = {}
+	# 挨着做
+	all = await page("joint")
+	press(all, "✓ 挨着做")
+	check(sent({"part": "pair", "side": false}) == 1, "不想挨着就各做各的")
+	check(q.place({}, {"anywhere": true}) == "挨着阿蘅" and q.place({}, {"spots": ["a"]}) == "", "票上写去哪儿做")
+	all = await page("joint", {"apart": {"qing": true}})
+	press(all, "各做各的")
+	check(sent({"part": "pair", "side": true}) == 1 and q.place({}, {"anywhere": true}) == "", "再点一下又挨着")
 	# 落下来的话
 	main._close_modal()
 	q._line = []
@@ -176,6 +190,10 @@ func _run() -> void:
 					wide.append(str(h) + str(t))
 				c.free()
 	check(wide.is_empty(), "名字太长摆不下：%s" % str(wide))
+	main.hush_toast()
+	main.toast_label.text = ""
+	ui.on_entry({"kind": "pursuit", "text": "长卷里那一句", "quiet": true})
+	check(main.toast_label.text == "", "横幅演过了，不再弹一张小纸条")
 	# 换世、离开都收干净
 	main._leave_world()
 	check(not ui.on(), "离开都收掉")

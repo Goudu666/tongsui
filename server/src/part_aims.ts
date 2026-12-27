@@ -171,7 +171,7 @@ function aimRead(s: LifeState, c: Content, role: Role, id: string, base: number,
     out = { id: id, name: x.name, have: x.have, need: x.need, done: x.done };
     if (x.do) { out.do = x.do; out.p = x.do[0]; }
     out.unit = x.unit ? Math.floor(x.have) + "/" + x.need + x.unit : "";
-    if (!out.unit) delete out.unit;
+    if (!out.unit) { delete out.unit; out.left = Math.max(1, Math.ceil(x.need - x.have)); } // 没写单位的按轮算
     return out;
   }
   out.left = Math.max(1, Math.ceil(out.need - out.have));
@@ -188,7 +188,7 @@ function aimIds(s: LifeState, c: Content, role: Role, span: AimSpan, theirs: Aim
     if (age < def.ages[0] || age > def.ages[1] || !pursuitMeets(p, age, def.requires) || (!hot && !(e && e.lv > 0))) return;
     var lv = e ? e.lv : 0;
     if (span === "now") {
-      if (lv < 10) out.push("lv:" + def.id + ":" + (lv + 1));
+      if (lv < 10 && def.line !== "work") out.push("lv:" + def.id + ":" + (lv + 1)); // 上班升一级由 part_work.ts 自己交
       for (var m in (e && e.wip) || {}) {
         var x = aimMake(def, m);
         if (x && !(x.make.with && x.make.with.length) && e!.wip![m] >= x.make.rounds * AIM_SHELF && !pursuitCant(s, c, role, def, x.way)) out.push("wip:" + def.id + ":" + m);
@@ -208,7 +208,7 @@ function aimIds(s: LifeState, c: Content, role: Role, span: AimSpan, theirs: Aim
     // 种下去、泡上的，等着日子的
     if (e) def.ways.forEach(function (w) { w.makes.forEach(function (y) { if (y.after && !(e!.done && e!.done[y.id]) && pursuitWait(y, e!, age) > 0 && lv >= Math.max(w.lv, y.lv)) out.push("mk:" + def.id + ":" + y.id); }); });
     if (top) out.push("mk:" + def.id + ":" + (top as { id: string }).id);
-    if (lv < 10) out.push("lv:" + def.id + ":" + (lv < 4 ? 5 : lv < 7 ? 8 : 10));
+    if (lv < 10 && def.line !== "work") out.push("lv:" + def.id + ":" + (lv < 4 ? 5 : lv < 7 ? 8 : 10));
   });
   return out.filter(function (id) { return done.indexOf(id) < 0; });
 }

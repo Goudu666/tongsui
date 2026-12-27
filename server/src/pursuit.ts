@@ -43,7 +43,7 @@ interface PursuitDef {
 
 interface PursuitContent {
   /** 一条条线，按钮页照这个先后摆 */
-  lines: { id: string; name: string; mark: string; corner?: string; up?: string; pay?: number[]; page?: string }[];
+  lines: { id: string; name: string; mark: string; corner?: string; up?: string; pay?: number[]; over?: number; page?: string }[];
   xp: number[]; ring: number; round: number; caps: [number, number][]; auto: number; autoTop: number; grow: number; growLv: number; close: number; levelStat: number; duo: number; teach: number;
   spark: { chance: number; rounds: number; x: number };
   pay: number[]; works: number;
@@ -79,7 +79,8 @@ interface LogEntry { pursuit?: { role: Role; id: string; name: string; lv?: numb
 
 interface PursuitCtx { s: LifeState; c: Content; role: Role; id: string; way: PursuitWay; lv: number; age: number; duo: boolean; nth: number; own: any }
 /** won 是 false（输了）、keep 是 false（平常赢一场）的都不进作品单子 */
-interface PursuitMade { title: string; text: string; won?: boolean; keep?: boolean; money?: number; feat?: boolean; xp?: number; tag?: string; flags?: string[] }
+/** head 是卡上那行小字（不写就是「做成了」），写了就不打星；rate 是要打几颗星（考评） */
+interface PursuitMade { title: string; text: string; head?: string; rate?: number; won?: boolean; keep?: boolean; money?: number; feat?: boolean; xp?: number; tag?: string; flags?: string[] }
 interface PursuitHooks { round?(x: PursuitCtx): { made?: PursuitMade; say?: string; stop?: string } | null }
 
 /** 做完一轮，给人看的 */
@@ -93,7 +94,7 @@ interface PursuitTurn {
   held?: boolean;
   /** 这个岁数能力值长够了 */
   full?: boolean;
-  step?: string; made?: { title: string; text: string; q: number; with: boolean; won?: boolean; work?: PursuitWork; /** 接着做哪一样、起了几成头 */ next?: [string, number] };
+  step?: string; made?: { title: string; text: string; q: number; with: boolean; won?: boolean; head?: string; rate?: number; work?: PursuitWork; /** 接着做哪一样、起了几成头 */ next?: [string, number] };
   say?: string; stop?: string;
 }
 
@@ -375,11 +376,11 @@ function pursuitKeep(s: LifeState, c: Content, w: PursuitWork): void {
   s.works = list;
 }
 
-/** 挣的钱按这一个日子封顶，超出的只给一成 */
+/** 挣的钱按这一个日子封顶，超出的只给一成（工作这条线自己写了几成） */
 function pursuitPay(c: Content, p: Person, yr: PursuitYear, def: PursuitDef, lv: number, money: number): number {
   if (money <= 0) { var cost = Math.min(p.money, -money); p.money = Math.round((p.money - cost) * 10) / 10; return -cost; }
-  var own = pursuitLine(c, def).pay, had = own ? (yr.pay || {})[def.line] || 0 : yr.money;
-  var room = Math.max(0, (own || c.pursuits!.pay)[lv] - had), got = Math.round((Math.min(money, room) + Math.max(0, money - room) * 0.1) * 10) / 10;
+  var line = pursuitLine(c, def), own = line.pay, had = own ? (yr.pay || {})[def.line] || 0 : yr.money;
+  var room = Math.max(0, (own || c.pursuits!.pay)[lv] - had), got = Math.round((Math.min(money, room) + Math.max(0, money - room) * (line.over || 0.1)) * 10) / 10;
   had = Math.round((had + got) * 10) / 10;
   if (own) { yr.pay = yr.pay || {}; yr.pay[def.line] = had; } else yr.money = had;
   p.money = Math.round((p.money + got) * 10) / 10;
@@ -459,6 +460,8 @@ function pursuitRound(s: LifeState, c: Content, role: Role, def: PursuitDef, way
     }
     t.made = { title: made.title, text: made.text, q: q, with: withTa };
     if (made.won !== undefined) t.made.won = made.won;
+    if (made.head) t.made.head = made.head;
+    if (made.rate) t.made.rate = made.rate;
     if (made.feat) {
       var g = lifeEntry(s, "pursuit", made.text);
       g.pursuit = { role: role, id: def.id, name: def.name, work: made.title };

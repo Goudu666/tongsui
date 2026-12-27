@@ -1336,13 +1336,14 @@ const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项:
   const ages = (w, a) => { if (!(Array.isArray(a) && a.length === 2 && a[0] >= 3 && a[1] > a[0])) errors.push(`${w}: [几岁起, 到几岁]`); };
   checkKeys(at, P, ["lines", "xp", "ring", "round", "caps", "auto", "autoTop", "grow", "growLv", "close", "levelStat", "duo", "teach", "spark", "pay", "works", "visits", "walls", "echoes"]);
   for (const [i, l] of (P.lines ?? []).entries()) {
-    checkKeys(`${at}.lines[${i}]`, l, ["id", "name", "mark", "corner", "up", "pay", "page"]);
+    checkKeys(`${at}.lines[${i}]`, l, ["id", "name", "mark", "corner", "up", "pay", "over", "page"]);
     if (!/^[a-z]+$/.test(l.id ?? "") || PURSUIT_LINES.indexOf(l.id) !== i) errors.push(`${at}.lines[${i}].id: 小写字母，不许重`);
     word(`${at}.lines[${i}].name`, l.name, 4);
     word(`${at}.lines[${i}].mark`, l.mark, 1);
     if (l.corner !== undefined) word(`${at}.lines[${i}].corner`, l.corner, 10);
     if (l.page !== undefined && !PURSUIT_PARTS.includes(l.page)) errors.push(`${at}.lines[${i}].page: ${PURSUIT_PARTS.join(" / ")}（server/src/part_<名>.ts）`);
     if (l.up !== undefined) word(`${at}.lines[${i}].up`, l.up, 4);
+    if (l.over !== undefined && !(l.pay && num(l.over, 0, 1))) errors.push(`${at}.lines[${i}].over: 0 ~ 1，有自己那张 pay 的线才写`);
     if (l.pay !== undefined && !(Array.isArray(l.pay) && l.pay.length === 11 && l.pay.every((x) => num(x, 0, 200)))) errors.push(`${at}.lines[${i}].pay: 0 到 10 级一级一个，十一个数`);
   }
   if (PURSUIT_LINES.length > 8) errors.push(`${at}.lines: 按钮页一排最多摆八条线`);
@@ -1555,7 +1556,7 @@ const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项:
 }
 }
 // 工作（careers.yaml、shops.yaml）：校验在 tools/content-work.mjs
-const work = readWork({ careers: load("careers.yaml") ?? [], shops: load("shops.yaml") ?? [], pursuits: pursuits.list, produced, errors, checkKeys });
+const work = readWork({ careers: load("careers.yaml") ?? [], shops: load("shops.yaml") ?? [], pupils: load("pupils.yaml") ?? [], pursuits: pursuits.list, produced, errors, checkKeys });
 // ---------- 街坊朋友（folk.yaml，规则在 server/src/folk.ts，说明见 docs/FOLK.md） ----------
 const folk = load("folk.yaml") ?? {};
 {

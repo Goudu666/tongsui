@@ -137,6 +137,15 @@ func _run() -> void:
 	check(sent({"do": "office", "way": "wk_of_draft"}) == 1, "点交代的那张，直接去干")
 	check(page.lock({"id": "chef", "line": "work"}, {}) == "你不干这一行" and page.lock({"id": "guitar", "line": "music"}, {}) == "", "别的行当做不了，爱好照旧")
 
+	# 差两级就收的写明白，排在差得远的前头
+	await world({"qing": job}, {"office": [6, 45, 0], "read": [4, 0, 0]}, ["job_desk"])
+	await tab("换一行")
+	var row: Array = all(Papers.Offer).map(func(b): return b.lock)
+	check(row.any(func(l): return l == "读书再练 1 级就收" or l == "读书再练 2 级就收"), "写着读书再练几级就收：%s" % [row])
+	var shut: int = row.find_custom(func(l): return l != "")
+	check(row.slice(shut).all(func(l): return l != "") and row[shut].contains("再练"), "收的在前，快收的跟着")
+	for b in all(Papers.Offer):
+		_fits(b)
 	# 开店
 	await world({"qing": job}, {"office": [8, 45, 0], "read": [5, 0, 0]}, ["job_desk", "pu_read_5"], 0.0)
 	await tab("自己开店")
@@ -164,6 +173,17 @@ func _run() -> void:
 	# 自己的店：老手艺还能接着练
 	await world({"qing": {"id": "shop", "lv": 5, "r": [4, 9, 6], "rev": 5, "perf": 100, "stars": 4, "shop": {"k": "noodle", "sign": "满蘅记面馆", "goods": 2, "guests": 1184, "ta": false}}}, {"shop": [5, 1, 0], "chef": [6, 1, 0]}, ["own_shop"])
 	check(page.line_sub() == "满蘅记面馆" and all(Bits.Pick).any(func(b): return b.title == "后厨"), "开着面馆，后厨照样能练")
+	# 店面：一条攒钱要添的，够了点一下就办
+	var big := {"k": "noodle", "sign": "满蘅记面馆", "goods": 5, "guests": 12184, "grow": 1, "today": 312, "best": 473, "met": [3, 1], "cant": "钱还差一点", "ta": false}
+	await world({"qing": {"id": "shop", "lv": 8, "r": [4, 9, 6], "rev": 5, "perf": 100, "stars": 4, "shop": big}}, {"shop": [8, 1, 0], "chef": [6, 1, 0]}, ["own_shop"], 20.0)
+	check(main.modal_body.find_children("*", "Control", true, false).any(func(b): return is_instance_of(b, Papers.Front) and b.grow == 1) and all(Papers.Task).any(func(b): return b.cost > 0.0 and b.disabled and b.title == "楼上的雅座"), "钱不够，添不了")
+	big.cant = ""
+	await world({"qing": {"id": "shop", "lv": 8, "r": [4, 9, 6], "rev": 5, "perf": 100, "stars": 4, "shop": big}}, {"shop": [8, 1, 0], "chef": [6, 1, 0]}, ["own_shop"], 90.0)
+	all(Papers.Task).filter(func(b): return b.cost > 0.0)[0].pressed.emit()
+	check(sent({"part": "work", "grow": true}) == 1, "够了点一下就办")
+	big.grow = 3
+	await world({"qing": {"id": "shop", "lv": 8, "r": [4, 9, 6], "rev": 5, "perf": 100, "stars": 4, "shop": big}}, {"shop": [8, 1, 0], "chef": [6, 1, 0]}, ["own_shop"], 90.0)
+	check(not all(Papers.Task).any(func(b): return b.cost > 0.0), "做到头了，不再摆那条")
 	check(page.lock({"id": "chef", "line": "work"}, {}) == "" and page.lock({"id": "med", "line": "work"}, {}) != "", "只接着那一样")
 
 	# 做学问的

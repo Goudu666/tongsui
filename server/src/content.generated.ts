@@ -51159,6 +51159,64 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "catches": []
  },
  {
+  "id": "wj_taught_old",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 2,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 64,
+   "maxAge": 82,
+   "flags": [
+    "wk_taught"
+   ]
+  },
+  "title": "一楼道的鞋",
+  "text": "过年，教过的人一个带一个来了。鞋脱在外头，摆到了三楼。",
+  "options": [
+   {
+    "id": "test",
+    "text": "一人出一道题",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.2,
+      "mood": 11
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "有一道，谁也没答上来。你说，我也不会，留着明年再来。"
+   },
+   {
+    "id": "count",
+    "text": "去楼道里数鞋",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 12
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "数到四十一双，多出来一只，是对门家猫叼来的。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "jobtaught.1",
+  "catches": []
+ },
+ {
   "id": "wj_moved_old",
   "kind": "solo",
   "stage": "middle",
@@ -51231,6 +51289,143 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "resonance": null,
   "dissonance": null,
   "arc": "jobmoved.1",
+  "catches": []
+ },
+ {
+  "id": "wj_big_sign",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 2,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 32,
+   "maxAge": 57,
+   "flags": [
+    "wk_big"
+   ],
+   "notFlags": [
+    "shop_closed"
+   ]
+  },
+  "title": "第三块招牌",
+  "text": "写招牌的师傅写到第三块，说你这个字越写越顺了，问要不要把头一块也换成新的。",
+  "options": [
+   {
+    "id": "keep",
+    "text": "头一块不换",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 8
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "新的旧的挂在三条街上。头一块的漆掉了一角，正好是末一笔。"
+   },
+   {
+    "id": "hang",
+    "text": "旧的挂回家里去",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.2,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "挂在床对面。夜里关了灯，还看得出那个字。"
+   },
+   {
+    "id": "learn",
+    "text": "请师傅教你写这个字",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.4,
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "写废了四十张纸。师傅拿走一张，说压在案子底下，天天看着。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "jobbig.1",
+  "catches": []
+ },
+ {
+  "id": "wj_regular_old",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 2,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 62,
+   "maxAge": 82,
+   "flags": [
+    "wk_regular"
+   ]
+  },
+  "title": "老样子",
+  "text": "从前的熟客在街上叫住你，张口就说，老样子。",
+  "options": [
+   {
+    "id": "give",
+    "text": "回去给人家找出来",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 11,
+      "energy": -3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "翻了两个柜子，找着了。人家接过去，说，我就知道你留着。"
+   },
+   {
+    "id": "guess",
+    "text": "想想是哪个老样子",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.2,
+      "mood": 8
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "想了一路，走到家门口想起来了，又走回去告诉人家。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "jobgoods.2",
   "catches": []
  },
  {
@@ -56491,7 +56686,9 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "resonance": null,
   "dissonance": null,
   "catches": []
- },
+ }
+];
+var CONTENT_EVENTS_3: Content["events"] = [
  {
   "id": "kr_book_cover",
   "kind": "solo",
@@ -56729,9 +56926,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "resonance": null,
   "dissonance": null,
   "catches": []
- }
-];
-var CONTENT_EVENTS_3: Content["events"] = [
+ },
  {
   "id": "kr_host",
   "kind": "solo",
@@ -87472,7 +87667,9 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "dissonance": null,
   "arc": "muband.2",
   "catches": []
- },
+ }
+];
+var CONTENT_EVENTS_4: Content["events"] = [
  {
   "id": "mu_y_last_gig",
   "kind": "solo",
@@ -87705,9 +87902,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "dissonance": null,
   "arc": "mupro.2",
   "catches": []
- }
-];
-var CONTENT_EVENTS_4: Content["events"] = [
+ },
  {
   "id": "mu_y_tape",
   "kind": "solo",
@@ -115310,7 +115505,9 @@ var CONTENT_EVENTS_4: Content["events"] = [
    "flags": []
   },
   "catches": []
- },
+ }
+];
+var CONTENT_EVENTS_5: Content["events"] = [
  {
   "id": "t_pager",
   "kind": "solo",
@@ -115575,9 +115772,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
    "flags": []
   },
   "catches": []
- }
-];
-var CONTENT_EVENTS_5: Content["events"] = [
+ },
  {
   "id": "t_near_morning",
   "kind": "mirror",
@@ -142572,7 +142767,9 @@ var CONTENT_EVENTS_5: Content["events"] = [
   "resonance": null,
   "dissonance": null,
   "catches": []
- },
+ }
+];
+var CONTENT_EVENTS_6: Content["events"] = [
  {
   "id": "pl_rt_bulb",
   "kind": "solo",
@@ -142787,9 +142984,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
   "resonance": null,
   "dissonance": null,
   "catches": []
- }
-];
-var CONTENT_EVENTS_6: Content["events"] = [
+ },
  {
   "id": "pl_rv_boat",
   "kind": "solo",
@@ -147397,7 +147592,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "c0326387e191",
+ "version": "0842b26c32ab",
  "drama": {
   "recall": {
    "letter": {
@@ -203534,7 +203729,8 @@ var CONTENT: Content = {
      26,
      37,
      50
-    ]
+    ],
+    "over": 0.4
    },
    {
     "id": "read",
@@ -210606,7 +210802,11 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 0,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "复写纸垫了四层，最底下那张也看得清。",
+         "抄到末一页，窗外已经有人在锁自行车了。"
+        ]
        },
        {
         "id": "typo",
@@ -210615,7 +210815,11 @@ var CONTENT: Content = {
         "rounds": 7,
         "lv": 1,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "少了一点，意思全反了。你拿刀片刮掉，重描了一遍。",
+         "是个人名。改完了，你替那个人松了口气。"
+        ]
        }
       ]
      },
@@ -210674,7 +210878,11 @@ var CONTENT: Content = {
         "rounds": 6,
         "lv": 1,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "第三个科室的章锁在抽屉里，你等着人家吃完了午饭。",
+         "盖到最后一个，印泥没了，哈了口气，也盖上了。"
+        ]
        },
        {
         "id": "thanks",
@@ -210683,7 +210891,11 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 2,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "电话那头先叹了口气，说，头一个没让我再打一遍的。",
+         "老太太塞给你一把炒花生，你追到楼下也没还回去。"
+        ]
        }
       ]
      },
@@ -210741,7 +210953,11 @@ var CONTENT: Content = {
         "rounds": 6,
         "lv": 2,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "有句气话你没往上写。散会以后，说话的人过来看了一眼，走了。",
+         "开了一下午，要紧的就半句，你拿红笔圈上了。"
+        ]
        }
       ]
      },
@@ -210833,7 +211049,11 @@ var CONTENT: Content = {
         "rounds": 6,
         "lv": 3,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "退回来过，只退了一页，那页上写着，这页留下。",
+         "念的那天你站在最后头，嘴跟着动。"
+        ]
        },
        {
         "id": "seven",
@@ -210842,7 +211062,11 @@ var CONTENT: Content = {
         "rounds": 9,
         "lv": 4,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "第四遍最好，谁也没看见第四遍。",
+         "改到后来，只有日期没动过。"
+        ]
        }
       ]
      },
@@ -210900,7 +211124,11 @@ var CONTENT: Content = {
         "rounds": 8,
         "lv": 4,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "多出来一分。找了一晚上，是去年的。",
+         "算盘响了一天，停下来，屋里静得能听见钟。"
+        ]
        }
       ]
      },
@@ -210968,7 +211196,12 @@ var CONTENT: Content = {
         "rounds": 8,
         "lv": 5,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "头一回自己去送文件，走错了楼，也送到了。",
+         "新人学你倒水的样子，先烫杯子，一点没差。",
+         "转正那天请全组吃冰棍，一人一根，没给自己买。"
+        ]
        }
       ]
      },
@@ -211030,7 +211263,12 @@ var CONTENT: Content = {
         "rounds": 7,
         "lv": 6,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "第七户养了条狗，认生。第二回去，它摇尾巴了。",
+         "走到末一家，天黑了，人家拿手电送你到大路上。",
+         "记回来三页，头一条是，路灯。"
+        ]
        }
       ]
      },
@@ -211089,7 +211327,12 @@ var CONTENT: Content = {
         "rounds": 6,
         "lv": 7,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "坐下来手还抖着，你把手压在本子底下。",
+         "上头没表态，可是下回开会，座位给你往前挪了一排。",
+         "说完了，窗外正好放学，满屋子都是孩子的声音。"
+        ]
        }
       ]
      },
@@ -211148,13 +211391,48 @@ var CONTENT: Content = {
         "feat": true
        },
        {
+        "id": "big_bus",
+        "title": "多出来的一站",
+        "text": "从前要走两里地。头一天，站牌底下排了一溜人，都没说话，笑着。",
+        "rounds": 18,
+        "lv": 8,
+        "requires": {},
+        "steps": [
+         "数了三天，早上有多少人走着去",
+         "线路图上点了一个小点",
+         "站牌立起来了，漆没干"
+        ],
+        "feat": true
+       },
+       {
+        "id": "big_bath",
+        "title": "重新烧热的一个澡堂",
+        "text": "关了四年。开门那天，里头又有人唱戏了，回声比从前还大。",
+        "rounds": 22,
+        "lv": 8,
+        "requires": {},
+        "steps": [
+         "锅炉上的锈敲了三天",
+         "池子放满水，漏，又放",
+         "烟囱冒烟了，老人都出来看"
+        ],
+        "feat": true
+       },
+       {
         "id": "done",
         "title": "年底划掉的一条",
         "text": "年初写的十二条，又划掉一条。笔道很重。",
         "rounds": 8,
         "lv": 8,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "划到第七条，笔没水了，换了一支接着划。",
+         "有一条划不掉，挪到了明年，写在头一个。",
+         "自来水通到了三排房。你路过，听见有人在院子里洗菜。",
+         "食堂添了一扇窗户，排队的人少站了一半工夫。",
+         "这一条是孙姐从前提的。划掉那天，你给孙姐打了个电话。"
+        ]
        }
       ]
      },
@@ -211207,13 +211485,48 @@ var CONTENT: Content = {
         "feat": true
        },
        {
+        "id": "big_deed",
+        "title": "找回来的一张房契",
+        "text": "压在三个柜子最底下。拿到的人没看字，先闻了闻。",
+        "rounds": 18,
+        "lv": 9,
+        "requires": {},
+        "steps": [
+         "从旧册子查起，一页一页",
+         "找着了，写的是从前的街名",
+         "拿到窗户跟前，对着光看章"
+        ],
+        "feat": true
+       },
+       {
+        "id": "big_clean",
+        "title": "清空了的一只箱子",
+        "text": "意见箱里头一回一张纸也没有。你拿手摸了摸底，又锁上了。",
+        "rounds": 24,
+        "lv": 9,
+        "requires": {},
+        "steps": [
+         "四十一张，按急的排",
+         "剩七张了，都是难办的",
+         "末一张，写的是谢谢"
+        ],
+        "feat": true
+       },
+       {
         "id": "line",
         "title": "送走的最后一位",
         "text": "天黑了，走廊里最后一位也下了楼。桌上十九张条。",
         "rounds": 6,
         "lv": 9,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "有一位不是来办事的，说家里太静了，坐坐。",
+         "暖气管子的事，说了三个冬天。你当着面拨的电话。",
+         "一张条上写着谢谢，没写名字，搁在凳子上。",
+         "来的人嗓门很大，走的时候，轻轻带上了门。",
+         "末一位说话听不清，你换了支铅笔，两个人写着说。"
+        ]
        }
       ]
      },
@@ -211266,13 +211579,48 @@ var CONTENT: Content = {
         "feat": true
        },
        {
+        "id": "big_book",
+        "title": "一本手抄的规矩",
+        "text": "头一条写的是：先给人搬把椅子。",
+        "rounds": 20,
+        "lv": 10,
+        "requires": {},
+        "steps": [
+         "想起来一条写一条",
+         "年轻人在后头添了两条",
+         "装订好了，封皮没写名字"
+        ],
+        "feat": true
+       },
+       {
+        "id": "big_plant",
+        "title": "分了七盆的吊兰",
+        "text": "从孙姐那盆上剪下来的。整层楼，窗台上都垂着绿的。",
+        "rounds": 24,
+        "lv": 10,
+        "requires": {},
+        "steps": [
+         "剪了七根，泡在水杯里",
+         "出根了，白的",
+         "一个屋子送一盆"
+        ],
+        "feat": true
+       },
+       {
         "id": "seat",
         "title": "放手的一件事",
         "text": "从头到尾没插一句嘴。办得比你想的好。",
         "rounds": 7,
         "lv": 10,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "电话打来问你，你说，你看着办。放下电话，你在屋里转了两圈。",
+         "那份材料你一个字没改，签了名，递回去。",
+         "年轻人搬进了你从前那张桌子，抽屉里还有你刻的一道印。",
+         "会上问到你，你往旁边让了让，说，问我们科里的。",
+         "错了一处。你没说，等到下午，年轻人自己跑回来改了。"
+        ]
        }
       ]
      }
@@ -211382,7 +211730,11 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 0,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "编了一道题，说的是楼下卖冰棍的。肯定都听得懂。",
+         "上回讲快了的那一段，这回画了张图。"
+        ]
        }
       ]
      },
@@ -211468,7 +211820,11 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 1,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "有一本夹着一片树叶，你原样夹了回去。",
+         "批到最后一本，红墨水正好用完。"
+        ]
        },
        {
         "id": "red",
@@ -211477,7 +211833,11 @@ var CONTENT: Content = {
         "rounds": 6,
         "lv": 2,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "字还是歪，可是每个都在格子里了。",
+         "错了七处，比上回少四处。你在边上写了个四。"
+        ]
        }
       ]
      },
@@ -211536,7 +211896,11 @@ var CONTENT: Content = {
         "rounds": 6,
         "lv": 2,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "有个孩子问了一句，你想了半天，说，明天告诉你。",
+         "粉笔断了三回，谁也没笑。"
+        ]
        }
       ]
      },
@@ -211597,7 +211961,11 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 3,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "家里就一把椅子，让给了你，一家人都站着。",
+         "孩子躲在门帘后头，露着两只脚，听了一晚上。"
+        ]
        }
       ]
      },
@@ -211655,7 +212023,11 @@ var CONTENT: Content = {
         "rounds": 6,
         "lv": 4,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "有一个走到半道跑回来，说，老师，我懂了。",
+         "下雨了，三个人一把伞，你在后头给打着手电。"
+        ]
        }
       ]
      },
@@ -211720,7 +212092,11 @@ var CONTENT: Content = {
         "rounds": 6,
         "lv": 5,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "输了。汽水还是买了，一箱，更甜。",
+         "绳子中间那块红布，全班一人剪了一条。"
+        ]
        },
        {
         "id": "names",
@@ -211729,7 +212105,11 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 5,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "点到末一个，全班替着喊了声到。人在后头系鞋带。",
+         "有两个名字换过座位，声音没换，你听出来了。"
+        ]
        }
       ]
      },
@@ -211789,7 +212169,11 @@ var CONTENT: Content = {
         "rounds": 7,
         "lv": 6,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "你忘了后头有人，照着平常讲的。散了才想起来出汗。",
+         "有一问没人会。你也坐下来，跟着一块儿想。"
+        ]
        }
       ]
      },
@@ -211881,7 +212265,11 @@ var CONTENT: Content = {
         "rounds": 8,
         "lv": 7,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "例题里的人都用了班里的名字，念到谁，谁就坐直了。",
+         "印出来有一页倒着，后来那几届都管它叫倒页。"
+        ]
        }
       ]
      },
@@ -211933,13 +212321,48 @@ var CONTENT: Content = {
         "requires": {}
        },
        {
+        "id": "big_song",
+        "title": "编成歌的一张表",
+        "text": "年轻老师说背不下来。你俩编成了歌，下课，操场上都在唱。",
+        "rounds": 18,
+        "lv": 8,
+        "requires": {},
+        "steps": [
+         "头一句押上了",
+         "第三句卡了两天",
+         "拿到班里试，都跟着拍桌子"
+        ],
+        "feat": true
+       },
+       {
+        "id": "big_film",
+        "title": "自己拍的一堂课",
+        "text": "年轻老师头一回看见自己讲课，看完说，原来我老看窗户。",
+        "rounds": 22,
+        "lv": 8,
+        "requires": {},
+        "steps": [
+         "借来一台机器，扛着",
+         "拍了四十五分钟，手酸了",
+         "两个人坐在黑屋子里看"
+        ],
+        "feat": true
+       },
+       {
         "id": "seat",
         "title": "最后一排听完的课",
         "text": "椅子矮，腿伸不直。听到一半，忘了是来听课的。",
         "rounds": 6,
         "lv": 8,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "年轻老师讲错了一处，底下的孩子自己改过来了。你把本子合上。",
+         "讲到一半，回头看了你一眼。你也举了手。",
+         "下了课，黑板没舍得擦，两个人站着看了一会儿。",
+         "你记了四条，走到门口，撕了三条，剩一条好的递过去。",
+         "有句话是你从前常说的，不知道传了几个人，传到了这儿。"
+        ]
        }
       ]
      },
@@ -211999,13 +212422,48 @@ var CONTENT: Content = {
         "feat": true
        },
        {
+        "id": "big_lib",
+        "title": "一间半夜亮灯的图书室",
+        "text": "钥匙挂在门口，谁来谁开。一个学期，书没丢，多了十一本。",
+        "rounds": 20,
+        "lv": 9,
+        "requires": {},
+        "steps": [
+         "腾出来一间放杂物的",
+         "桌子是自己锯的",
+         "灯拉了七盏，都亮"
+        ],
+        "feat": true
+       },
+       {
+        "id": "big_bell",
+        "title": "重新响起来的一口钟",
+        "text": "电铃坏了，你叫人把老钟挂了回去。头一声，半条街都停了一下。",
+        "rounds": 24,
+        "lv": 9,
+        "requires": {},
+        "steps": [
+         "在库房找着了，倒扣着",
+         "绳子换了新的",
+         "全校轮着敲，一人一天"
+        ],
+        "feat": true
+       },
+       {
         "id": "stove",
         "title": "都暖和了的一层楼",
         "text": "六间教室挨个摸了暖气。你那间，最后一个热的。",
         "rounds": 7,
         "lv": 9,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "厕所的灯修好了，晚自习没人再结伴去了。",
+         "图书室添了四十本，头一天就借空了。",
+         "门卫的狗下了崽，一个班抱走一只，周末轮着接回家。",
+         "食堂的勺子换大了一号，没跟谁说，孩子们头一天就发现了。",
+         "台风天停了一天课，你一个人在楼里关了一百多扇窗户。"
+        ]
        }
       ]
      },
@@ -212057,13 +212515,48 @@ var CONTENT: Content = {
         "feat": true
        },
        {
+        "id": "big_wall",
+        "title": "一面写满名字的墙",
+        "text": "每一届的，从左写到右。有人领着孩子来，找着了自己，拿手摸了一下。",
+        "rounds": 20,
+        "lv": 10,
+        "requires": {},
+        "steps": [
+         "翻出来三十本点名册",
+         "描了一半，梯子挪了九回",
+         "末一个名字留了块空"
+        ],
+        "feat": true
+       },
+       {
+        "id": "big_reply",
+        "title": "二十年后的一次点名",
+        "text": "四十六个，来了四十一个。你没看本子，从第一排叫到最后一排。",
+        "rounds": 26,
+        "lv": 10,
+        "requires": {},
+        "steps": [
+         "有人寄来一封信，问还记不记得",
+         "课桌摆成了从前的样子",
+         "粉笔准备了新的一盒"
+        ],
+        "feat": true
+       },
+       {
         "id": "morning",
         "title": "站满的一个早上",
         "text": "四百多声老师好。你一声一声都应了。",
         "rounds": 5,
         "lv": 10,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "有个孩子扣子扣错了一个。你蹲下来，重新扣上。",
+         "送孩子来的那个人站住了，叫了声老师。是你教过的。",
+         "下雪，头一个到的孩子在你脚边写了个早字。",
+         "迟到的那个不敢进。你把头转过去，看了一会儿树。",
+         "校服换了新样子，跑起来还是那个样子。"
+        ]
        }
       ]
      }
@@ -212145,7 +212638,11 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 0,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "扫出来一个好螺母，你擦干净，搁回了零件盒。",
+         "扫到师傅脚底下，师傅抬了抬脚，没停手。"
+        ]
        }
       ]
      },
@@ -212202,7 +212699,11 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 1,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "今天要的是十七号的，手还没伸，你已经递过去了。",
+         "师傅说了句什么，机器响，没听清。递对了。"
+        ]
        }
       ]
      },
@@ -212260,7 +212761,11 @@ var CONTENT: Content = {
         "rounds": 6,
         "lv": 2,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "第六十三件有道印，你单拿出来，搁在一边，自己认下。",
+         "铁屑卷成一条一条的，亮得跟过年的彩纸一样。"
+        ]
        }
       ]
      },
@@ -212348,7 +212853,11 @@ var CONTENT: Content = {
         "rounds": 6,
         "lv": 3,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "画完才看出来，少一个孔。装的人会骂的，你又描了一遍。",
+         "图上的件，过了三天摆在桌上，跟纸上的一样大。"
+        ]
        }
       ]
      },
@@ -212408,7 +212917,11 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 4,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "闭着眼做了一回，也是二十九秒。",
+         "看表的人忘了按表，都说快，谁也说不出多快。"
+        ]
        }
       ]
      },
@@ -212466,7 +212979,11 @@ var CONTENT: Content = {
         "rounds": 6,
         "lv": 5,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "人家拆了两回没找着，你站着听，说，左边，第三个。",
+         "是只蟋蟀，住在护罩里。请了出去。"
+        ]
        }
       ]
      },
@@ -212525,7 +213042,11 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 6,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "交班本上写，一切正常。你又添了一句，水壶是新换的。",
+         "少了一把扳手，全班找，在你自己兜里。"
+        ]
        }
       ]
      },
@@ -212619,7 +213140,11 @@ var CONTENT: Content = {
         "rounds": 7,
         "lv": 7,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "隔壁车间来借，借走了没还，说，再做一个吧。",
+         "是拿自行车闸改的。你那几天走着上下班。"
+        ]
        }
       ]
      },
@@ -212672,13 +213197,48 @@ var CONTENT: Content = {
         "requires": {}
        },
        {
+        "id": "big_heat",
+        "title": "不冻手的一个冬天",
+        "text": "三排暖气，铁管是自己弯的。头一个早上，有人把手套摘了，搁了一天。",
+        "rounds": 18,
+        "lv": 8,
+        "requires": {},
+        "steps": [
+         "管子从旧库房拖出来",
+         "焊了二十七个口",
+         "通水，挨个拿耳朵听"
+        ],
+        "feat": true
+       },
+       {
+        "id": "big_song",
+        "title": "自己写的一首厂歌",
+        "text": "词是锻工写的，曲是食堂的写的。汇演唱完，隔壁厂来要谱子。",
+        "rounds": 22,
+        "lv": 8,
+        "requires": {},
+        "steps": [
+         "词改了，把轰隆改没了",
+         "又把轰隆改回来了",
+         "四十一个人站了三排"
+        ],
+        "feat": true
+       },
+       {
         "id": "month",
         "title": "提前两天完的活",
         "text": "二十八号，最后一箱装上车。你说这两天都歇着。",
         "rounds": 8,
         "lv": 8,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "最后一箱上写了四十一个人的名字，都用粉笔。",
+         "停了半天电，都没走，坐在门口择菜。来电了，接着干。",
+         "有人的孩子发烧，你替着顶了一个班。手没生。",
+         "月底墙上那条线，头一回画出了纸边。",
+         "夜里下大雨，来了二十多个人，没人通知过。"
+        ]
        }
       ]
      },
@@ -212737,13 +213297,48 @@ var CONTENT: Content = {
         "feat": true
        },
        {
+        "id": "big_name",
+        "title": "出厂的头一千台",
+        "text": "第一千台没卖，搁在大门口。有人路过，总要拿手拍一下。",
+        "rounds": 20,
+        "lv": 9,
+        "requires": {},
+        "steps": [
+         "第一百台，数着",
+         "第五百台，忘了数",
+         "第九百九十九台，都停下来等"
+        ],
+        "feat": true
+       },
+       {
+        "id": "big_wash",
+        "title": "会自己喊停的一条线",
+        "text": "卡住就响，不用拿手去拦。这一年，手都是齐的。",
+        "rounds": 26,
+        "lv": 9,
+        "requires": {},
+        "steps": [
+         "画了个铃铛，都笑",
+         "装反了，不停地响",
+         "试了一回，差半指停住了"
+        ],
+        "feat": true
+       },
+       {
         "id": "tune",
         "title": "调顺了的一段",
         "text": "从早调到黑，声音终于连成了一条。",
         "rounds": 7,
         "lv": 9,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "从头到尾走了一遍，正好是一支歌的工夫。",
+         "差的那点声音找着了，是颗垫圈，垫反了。",
+         "头三天老停，第四天没停，大伙反倒都站起来看。",
+         "图纸上没有的那块挡板，是扫地的老师傅出的主意。",
+         "新线的头一个班，谁都把工作服洗了。"
+        ]
        }
       ]
      },
@@ -212797,13 +213392,48 @@ var CONTENT: Content = {
         "feat": true
        },
        {
+        "id": "big_wall",
+        "title": "一墙的老家什",
+        "text": "从头一把锉到末一把卡尺，底下写着谁用过。孩子们来看，都想摸。",
+        "rounds": 20,
+        "lv": 10,
+        "requires": {},
+        "steps": [
+         "库房里挑出来四十件",
+         "每一件都打听着了主人",
+         "挂上去，歪了，正过来"
+        ],
+        "feat": true
+       },
+       {
+        "id": "big_three",
+        "title": "三代人一块儿干的活",
+        "text": "你扶，徒弟拧，徒孙递。谁也没说话，跟一个人长了六只手似的。",
+        "rounds": 26,
+        "lv": 10,
+        "requires": {},
+        "steps": [
+         "老机器搬来了，谁都没见过",
+         "拆开，画了张图",
+         "合上盖，三个人都往后退了一步"
+        ],
+        "feat": true
+       },
+       {
         "id": "pupil",
         "title": "徒弟单独干的一天",
         "text": "你在过道那头站了一天，没走过去。没用上你。",
         "rounds": 7,
         "lv": 10,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "徒弟问你一句，你说，你听。听了一会儿，自己说，左边。",
+         "徒弟的茶缸换了个大的，跟你那个一样，磕掉了漆。",
+         "比武那天你在底下数秒，数得比上头的人还急。",
+         "徒弟也带了徒弟。你去看，三个人站的姿势一样。",
+         "你把那双旧手套留在了机器上。第二天，有人戴着。"
+        ]
        }
       ]
      }
@@ -212885,7 +213515,11 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 0,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "切西红柿试了试，刀放上去，自己就下去了。",
+         "磨到第三块石头，声音细了，像下小雨。"
+        ]
        }
       ]
      },
@@ -212942,7 +213576,11 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 1,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "师傅出门没交代，回来看了看，坐下接着喝茶。",
+         "要的家伙你都摆在了右手边，师傅是左手。你又换了一回。"
+        ]
        }
       ]
      },
@@ -213011,7 +213649,11 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 2,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "修好了，头一声是报时，你俩都对了对表。",
+         "里头住着一只蜘蛛，你给搬到了窗台上。"
+        ]
        },
        {
         "id": "umbrella",
@@ -213020,7 +213662,11 @@ var CONTENT: Content = {
         "rounds": 4,
         "lv": 2,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "撑开看，补丁缝成了一片叶子，主人当是原来就有的。",
+         "取伞那天是个晴天，人家也撑着走的。"
+        ]
        }
       ]
      },
@@ -213083,7 +213729,11 @@ var CONTENT: Content = {
         "rounds": 6,
         "lv": 3,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "第四家说门不响了，睡不着，让你修得再响一点。",
+         "末一家没人，钥匙在脚垫底下，压着一张条，写着辛苦。"
+        ]
        }
       ]
      },
@@ -213147,7 +213797,11 @@ var CONTENT: Content = {
         "rounds": 7,
         "lv": 4,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "人家要的是方的，量了门，你做窄了一寸，正好进得去。",
+         "来取的是两口子，抬到门口，又放下来看了看。"
+        ]
        }
       ]
      },
@@ -213205,7 +213859,11 @@ var CONTENT: Content = {
         "rounds": 6,
         "lv": 5,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "拆开一看，里头还有上一位师傅塞的纸条，写着，对不住。",
+         "主人说不修也行，就是个念想。你说，响了。"
+        ]
        }
       ]
      },
@@ -213275,7 +213933,11 @@ var CONTENT: Content = {
         "rounds": 7,
         "lv": 6,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "信里画了张图，还要一个，给对面床的。",
+         "寄来的是一包干虾米，没写别的，闻着就知道是谁。"
+        ]
        }
       ]
      },
@@ -213349,7 +214011,11 @@ var CONTENT: Content = {
         "rounds": 7,
         "lv": 7,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "师傅拿过去使了一天，没说好，也没还。",
+         "给左撇子做的。那人接过去，愣了愣，说，头一回。"
+        ]
        }
       ]
      },
@@ -213402,13 +214068,48 @@ var CONTENT: Content = {
         "feat": true
        },
        {
+        "id": "big_wait",
+        "title": "一把专给等人坐的椅子",
+        "text": "坐上去就不着急了。有人东西修好了，还坐着。",
+        "rounds": 18,
+        "lv": 8,
+        "requires": {},
+        "steps": [
+         "拿剩下的料做的",
+         "坐了十几个人，磨了四回",
+         "搁在窗户底下，对着太阳"
+        ],
+        "feat": true
+       },
+       {
+        "id": "big_box",
+        "title": "装满螺丝的一面墙",
+        "text": "三百六十个小抽屉。要哪一颗，闭着眼也拉得开。",
+        "rounds": 22,
+        "lv": 8,
+        "requires": {},
+        "steps": [
+         "抽屉做了一个礼拜",
+         "分大小分了三天",
+         "每个抽屉外头粘了一颗"
+        ],
+        "feat": true
+       },
+       {
         "id": "busy",
         "title": "坐满板凳的一天",
         "text": "三条板凳坐满了人。有两位没东西修，就是来坐坐。",
         "rounds": 6,
         "lv": 8,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "有个孩子天天来看，今天自己带了个小板凳。",
+         "刨花扫了三回，烧水正好。",
+         "有一位坐到关门，才从怀里掏出个不走的表。",
+         "三个人为一把椅子是哪年的争起来，你翻过来，底下写着呢。",
+         "下雨，躲雨的都进来了，走的时候修好了两把伞。"
+        ]
        }
       ]
      },
@@ -213461,13 +214162,48 @@ var CONTENT: Content = {
         "requires": {}
        },
        {
+        "id": "big_boat",
+        "title": "五个铺子做的一条船",
+        "text": "木匠、铁匠、漆匠都有份。下水那天，漏了，也没沉。",
+        "rounds": 20,
+        "lv": 9,
+        "requires": {},
+        "steps": [
+         "图是在茶壶底下压着画的",
+         "五家抬着各自的一块来了",
+         "合拢了，差一指，刨掉"
+        ],
+        "feat": true
+       },
+       {
+        "id": "big_book",
+        "title": "传来传去的一个本子",
+        "text": "一家写一页，都是从前不外传的。末一页写着：看完，添一页，给下一家。",
+        "rounds": 26,
+        "lv": 9,
+        "requires": {},
+        "steps": [
+         "你写了头一页，咬了咬牙",
+         "本子去了河那边",
+         "回来了，厚了一倍"
+        ],
+        "feat": true
+       },
+       {
         "id": "tea",
         "title": "说到散场的一壶茶",
         "text": "桌上画满了水道子，都是榫头。茶房等着擦桌子。",
         "rounds": 6,
         "lv": 9,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "两个人各做了半个榫，一合，严丝合缝。",
+         "有一位什么也没说，把自己的刨子推过来，让你试。",
+         "争了一晚上用什么胶，末了都承认，还是老的好。",
+         "茶房学会了一样，拿筷子搭了个小凳子。",
+         "散的时候，每人兜里都多了一样别人的小家伙。"
+        ]
        }
       ]
      },
@@ -213521,13 +214257,48 @@ var CONTENT: Content = {
         "feat": true
        },
        {
+        "id": "big_door",
+        "title": "师徒俩做的一扇门",
+        "text": "装在巷子口的学校。一开一关，没有声儿，孩子们都不信，来回开。",
+        "rounds": 20,
+        "lv": 10,
+        "requires": {},
+        "steps": [
+         "木头阴干了一年",
+         "你做左边，徒弟做右边",
+         "合上，中间插不进一张纸"
+        ],
+        "feat": true
+       },
+       {
+        "id": "big_sign",
+        "title": "换了字的招牌",
+        "text": "徒弟的名字添在了你的边上。漆还没干，徒弟拿手挡着风。",
+        "rounds": 26,
+        "lv": 10,
+        "requires": {},
+        "steps": [
+         "旧的摘下来，背面还能用",
+         "你写，徒弟扶着",
+         "挂上去，两个人过了街看"
+        ],
+        "feat": true
+       },
+       {
         "id": "piece",
         "title": "徒弟交的一件活",
         "text": "你翻过来，看了看底下。放下了，又拿起来看了一眼。",
         "rounds": 7,
         "lv": 10,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "徒弟在底下也刻了个记号，比你的小一圈。",
+         "做坏了一件，没扔，挂在墙上，天天看着。",
+         "徒弟问，怎么才算好。你说，三年以后你再来看它。",
+         "有人进门喊师傅，两个人都抬了头。",
+         "你教的是往左，徒弟往右，做出来比你的还顺。"
+        ]
        }
       ]
      }
@@ -213609,7 +214380,11 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 0,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "最后一个碗底下，贴着一颗米粒。洗掉了，才算完。",
+         "水凉了换，换了七回，后厨的灯一盏一盏灭了。"
+        ]
        }
       ]
      },
@@ -213668,7 +214443,11 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 1,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "菜心里爬出来一只虫，你给放到了后门的草里。",
+         "葱剥多了，眼睛红红的，人都问你怎么了。"
+        ]
        }
       ]
      },
@@ -213735,7 +214514,11 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 2,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "切断了两根，你挑出来自己吃了。",
+         "刀声连成一片，大师傅在外头说，这是谁。"
+        ]
        }
       ]
      },
@@ -213804,7 +214587,11 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 3,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "咸了。都多盛了半碗饭，说正好下饭。",
+         "洗碗的那位头一回添了饭，冲你抬了抬勺子。"
+        ]
        }
       ]
      },
@@ -213861,7 +214648,11 @@ var CONTENT: Content = {
         "rounds": 6,
         "lv": 4,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "火苗蹿起来一人高，你没往后躲。",
+         "有人端着盘子找到后厨，问，刚才那盘谁炒的。"
+        ]
        }
       ]
      },
@@ -213921,7 +214712,11 @@ var CONTENT: Content = {
         "rounds": 6,
         "lv": 5,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "有一桌把盘子底下的花都露出来了，拿馒头擦的。",
+         "一碗面，端回来只剩两粒葱花，摆成一对眼睛。"
+        ]
        }
       ]
      },
@@ -213982,7 +214777,11 @@ var CONTENT: Content = {
         "rounds": 6,
         "lv": 6,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "卖鱼的给你留了一条，拿湿草盖着，别人问都不卖。",
+         "西红柿挑了一筐，闻着就是夏天。"
+        ]
        }
       ]
      },
@@ -214057,7 +214856,11 @@ var CONTENT: Content = {
         "rounds": 7,
         "lv": 7,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "第六回，还是差一口气。搁了一勺醋，对了。",
+         "传菜的尝完，站了一会儿，问，还有吗。"
+        ]
        }
       ]
      },
@@ -214117,13 +214920,48 @@ var CONTENT: Content = {
         "feat": true
        },
        {
+        "id": "big_long",
+        "title": "摆满一条街的长桌",
+        "text": "从街口摆到桥头。菜是接力传过去的，到末一桌，还是热的。",
+        "rounds": 18,
+        "lv": 8,
+        "requires": {},
+        "steps": [
+         "借了四十二张桌子",
+         "灶在路当间垒起来了",
+         "头一道菜往前传，都站起来接"
+        ],
+        "feat": true
+       },
+       {
+        "id": "big_hundred",
+        "title": "一位老人的百岁席",
+        "text": "牙没了，菜都蒸得软软的。老人吃了三口，说，跟妈做的一样。",
+        "rounds": 22,
+        "lv": 8,
+        "requires": {},
+        "steps": [
+         "去问了小时候吃什么",
+         "试了四种火候",
+         "端上去，都不敢出声"
+        ],
+        "feat": true
+       },
+       {
         "id": "table",
         "title": "吃到最后的一桌",
         "text": "客都散了，还有一桌老人没走，就着汤说话。",
         "rounds": 6,
         "lv": 8,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "新娘子换了衣裳跑进后厨，自己盛了碗饭，蹲着吃的。",
+         "末一道菜上桌，你从门缝里看，一屋子筷子都伸过去了。",
+         "有个老人把喜糖包进手绢，菜没动，说带回去给老伴。你又盛了一份。",
+         "两家人本来不说话，吃到第六道菜，换了座。",
+         "剩下半锅汤，后厨的人一人一碗，也碰了杯。"
+        ]
        }
       ]
      },
@@ -214176,13 +215014,48 @@ var CONTENT: Content = {
         "requires": {}
        },
        {
+        "id": "big_window",
+        "title": "后墙上开的一扇小窗",
+        "text": "谁饿了都能来敲。一碗面，不问名字，碗洗干净搁回来就行。",
+        "rounds": 20,
+        "lv": 9,
+        "requires": {},
+        "steps": [
+         "墙上画了个框",
+         "砖敲下来十一块",
+         "头一天晚上，有人敲了两下"
+        ],
+        "feat": true
+       },
+       {
+        "id": "big_night",
+        "title": "两个城的厨子换的一天",
+        "text": "灶都不顺手，菜倒都卖光了。走的时候，换了围裙。",
+        "rounds": 26,
+        "lv": 9,
+        "requires": {},
+        "steps": [
+         "写了封信，问敢不敢",
+         "坐火车来了六个，背着刀",
+         "灶台一人让出来半边"
+        ],
+        "feat": true
+       },
+       {
         "id": "quiet",
         "title": "没人喊的一晚上",
         "text": "三十桌，谁也没扯嗓子。抬抬下巴，都明白。",
         "rounds": 6,
         "lv": 9,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "刷碗的升了切菜，头一天，大伙都绕过去看了一眼。",
+         "停煤气，改吃凉面，外头的人还以为是新添的。",
+         "有人摔了一摞盘子，一屋子人一块喊，岁岁平安。",
+         "打烊以后，长桌上多摆了一副碗筷，说是给要来的那个新人的。",
+         "灶台擦得照见人。你照了照，帽子是歪的。"
+        ]
        }
       ]
      },
@@ -214244,13 +215117,48 @@ var CONTENT: Content = {
         "feat": true
        },
        {
+        "id": "big_card",
+        "title": "一人一道菜的一桌",
+        "text": "徒弟八个，一人端来一道。你尝了一圈，说，我这桌让你们坐。",
+        "rounds": 20,
+        "lv": 10,
+        "requires": {},
+        "steps": [
+         "没让你进后厨",
+         "闻着像着火了，忍着没去",
+         "八个人站成一排"
+        ],
+        "feat": true
+       },
+       {
+        "id": "big_soup",
+        "title": "没断过的一锅老汤",
+        "text": "从你师傅那儿舀来的一勺，养到今天。你又舀出去一勺，给徒弟带走。",
+        "rounds": 26,
+        "lv": 10,
+        "requires": {},
+        "steps": [
+         "火一夜没熄，轮着看",
+         "舀出来，拿棉被裹着",
+         "那边来电话，说开了，味儿对"
+        ],
+        "feat": true
+       },
+       {
         "id": "taste",
         "title": "徒弟端来的一碗",
         "text": "你尝了一口，没说话，把碗里的都吃了。",
         "rounds": 6,
         "lv": 10,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "盐多了一点。你说，正好，是给出力气的人吃的。",
+         "方子上写着少许。徒弟问少许是多少，你捏了一撮搁在那只手心里。",
+         "徒弟改了一味，端来不敢说。你吃出来了，也没说。",
+         "有客人说今天的菜跟从前一样。那天你没来。",
+         "徒弟把帽子压扁了，说高了顶灯。你从前也这样。"
+        ]
        }
       ]
      }
@@ -214334,7 +215242,11 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 0,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "念出声来念了三遍，屋里的猫都换了两个地方睡。",
+         "挑出来一个多余的逗号，像从米里挑出一粒沙子。"
+        ]
        }
       ]
      },
@@ -214419,7 +215331,11 @@ var CONTENT: Content = {
         "rounds": 4,
         "lv": 1,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "丢了一只鹦鹉，会说吃了没有。登出来第二天，找着了。",
+         "四十个字，讲明白了一场雨。"
+        ]
        }
       ]
      },
@@ -214480,7 +215396,11 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 2,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "赶到了，什么事也没有，一屋子人留你吃饺子。",
+         "鞋跑掉了一只，本子没湿。"
+        ]
        }
       ]
      },
@@ -214540,7 +215460,11 @@ var CONTENT: Content = {
         "rounds": 6,
         "lv": 3,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "聊到最后，人家问你，你呢，你怎么样。",
+         "说到要紧的地方，停下来，给你续了一回水。"
+        ]
        }
       ]
      },
@@ -214598,7 +215522,11 @@ var CONTENT: Content = {
         "rounds": 6,
         "lv": 4,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "三点钟电话响了，是打错的，两个人聊了会儿天气。",
+         "换下来的那条，你剪下来，贴在自己的本子里。"
+        ]
        }
       ]
      },
@@ -214664,7 +215592,11 @@ var CONTENT: Content = {
         "rounds": 9,
         "lv": 5,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "那扇门敲了九回，第十回，门自己开了。",
+         "所有人说的都对得上，就一个人说的是下雨。你去查了天气。"
+        ]
        }
       ]
      },
@@ -214753,7 +215685,11 @@ var CONTENT: Content = {
         "rounds": 6,
         "lv": 6,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "写的是楼下修鞋的。修鞋的把那块报纸垫在了工具箱底。",
+         "没写出来，写了写不出来的事，信反倒最多。"
+        ]
        }
       ]
      },
@@ -214812,7 +215748,11 @@ var CONTENT: Content = {
         "rounds": 6,
         "lv": 7,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "空了一大块白。主任问是不是漏了，看了半天，说，别动。",
+         "标题短了两个字，左右都亮堂了。"
+        ]
        }
       ]
      },
@@ -214865,13 +215805,48 @@ var CONTENT: Content = {
         "requires": {}
        },
        {
+        "id": "big_map",
+        "title": "读者画的一张地图",
+        "text": "哪儿的灯不亮，哪儿的井没盖，画满了。过了三个月，又印了一回，都打了勾。",
+        "rounds": 18,
+        "lv": 8,
+        "requires": {},
+        "steps": [
+         "登了一张空白的地图",
+         "寄回来两千多张",
+         "拼成一张，铺了一地"
+        ],
+        "feat": true
+       },
+       {
+        "id": "big_quiet",
+        "title": "没有字的一版",
+        "text": "那天整版只印了一张照片。没人打电话来问为什么。",
+        "rounds": 22,
+        "lv": 8,
+        "requires": {},
+        "steps": [
+         "一桌人坐了一个钟头，没人开口",
+         "有人把标题划了",
+         "开印了，都站在机器边上"
+        ],
+        "feat": true
+       },
+       {
         "id": "young",
         "title": "新人的头一个头条",
         "text": "你把自己那篇撤了，换上去的。那孩子在楼道里蹦了一下。",
         "rounds": 7,
         "lv": 8,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "桌上两条都想要头条，你把两个人的茶杯换了个位置。",
+         "今天没大事。头条给了一棵开花的老树。",
+         "有一条谁都说不能上。你看完，说，上，我签字。",
+         "开到一半停电了，点着蜡烛，争得比平常还响。",
+         "散了会，有人把划掉的那条捡起来，叠好，揣走了。"
+        ]
        }
       ]
      },
@@ -214930,13 +215905,48 @@ var CONTENT: Content = {
         "feat": true
        },
        {
+        "id": "big_hundred",
+        "title": "一百个人的早饭",
+        "text": "从四点钟的豆浆，记到九点钟的剩馒头。那天，全城的早点铺都卖光了。",
+        "rounds": 20,
+        "lv": 9,
+        "requires": {},
+        "steps": [
+         "派出去二十个人，都饿着",
+         "记回来的本子上都是油",
+         "一百张照片，挑瞎了眼"
+        ],
+        "feat": true
+       },
+       {
+        "id": "big_lost",
+        "title": "找着人的一期",
+        "text": "登了三十一个走散了的名字。后来找着了九个，有两个就隔着一条街。",
+        "rounds": 26,
+        "lv": 9,
+        "requires": {},
+        "steps": [
+         "信堆了半间屋子",
+         "一个一个打电话核",
+         "头一个电话打进来，手都抖了"
+        ],
+        "feat": true
+       },
+       {
         "id": "issue",
         "title": "加印的一期",
         "text": "早上印的不够，中午又开了一回机器。",
         "rounds": 8,
         "lv": 9,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "报摊的老人给自己留了一份，压在玻璃底下。",
+         "有一版全是孩子画的，印出来，家长排队来找哪张是自己家的。",
+         "有人在车站把一整期念给不认字的老伴听，念了三站。",
+         "末一版印的是全城人投来的菜谱，第二天，满街都是炒菜味。",
+         "错了一处，第二天有四十封信来告诉你。"
+        ]
        }
       ]
      },
@@ -215018,13 +216028,48 @@ var CONTENT: Content = {
         "feat": true
        },
        {
+        "id": "big_desk",
+        "title": "一张让出来的桌子",
+        "text": "靠窗那张。年轻人搬进来，头一样是把你的红笔插回了笔筒。",
+        "rounds": 20,
+        "lv": 10,
+        "requires": {},
+        "steps": [
+         "抽屉腾了三天",
+         "玻璃板底下的照片留了一张",
+         "你搬到了门口，进出都看得见"
+        ],
+        "feat": true
+       },
+       {
+        "id": "big_walk",
+        "title": "带着走的一条老路",
+        "text": "你头一回跑新闻走的那条。年轻人走完，写了四百字，有一半你不知道。",
+        "rounds": 26,
+        "lv": 10,
+        "requires": {},
+        "steps": [
+         "从桥头走起",
+         "敲开了从前那扇门",
+         "本子换着看了看"
+        ],
+        "feat": true
+       },
+       {
         "id": "draft",
         "title": "只划了一处的稿",
         "text": "划掉的是最后一句。那孩子看了半天，说，真是。",
         "rounds": 6,
         "lv": 10,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "你在边上画了个圈，没写为什么。年轻人改完了，正是那个毛病。",
+         "八百字，你划到三百。年轻人又划了二十，说，这样。",
+         "头一句删了，第二句才是头一句。",
+         "你没改。年轻人不放心，又送来一回，你还是没改。",
+         "稿子里有一句，是你二十年前写过的意思。你划了个好字。"
+        ]
        }
       ]
      }
@@ -215107,7 +216152,11 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 0,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "来了一位问价，问了一圈，买了一根针。明天准还来。",
+         "中午饭热了三回，末了是凉着吃的。"
+        ]
        }
       ]
      },
@@ -215166,7 +216215,11 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 1,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "喊破了音，一条街都笑了，笑完了都过来看。",
+         "对面也跟着喊，两边喊成了一问一答。"
+        ]
        }
       ]
      },
@@ -215225,7 +216278,11 @@ var CONTENT: Content = {
         "rounds": 6,
         "lv": 2,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "货压在车底下，捆得跟粽子一样，一样没碎。",
+         "剩了最后一件，两个人抢，你又骑车去拿了一趟。"
+        ]
        }
       ]
      },
@@ -215285,7 +216342,11 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 3,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "最底下那层，摆的都是小孩够得着的。",
+         "挪出来一块空，猫先占上了，来看猫的人不少。"
+        ]
        }
       ]
      },
@@ -215372,7 +216433,11 @@ var CONTENT: Content = {
         "rounds": 6,
         "lv": 4,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "有一笔忘了是谁的。人家自己来了，说，是我。",
+         "本子翻到头，还剩两行，都是老人的，你没往后誊。"
+        ]
        }
       ]
      },
@@ -215438,7 +216503,11 @@ var CONTENT: Content = {
         "with": [
          "same"
         ],
-        "again": true
+        "again": true,
+        "also": [
+         "门板上差一道缝，两个人一边一个往里看，灯还亮着。",
+         "上到第七块，都忘了数，拆下来重新上。"
+        ]
        }
       ]
      },
@@ -215497,7 +216566,11 @@ var CONTENT: Content = {
         "rounds": 6,
         "lv": 5,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "漆没干，有人靠了一下，后背带走一块绿，也没恼。",
+         "檐底下搭了燕子窝，那一块你没刷。"
+        ]
        }
       ]
      },
@@ -215555,7 +216628,11 @@ var CONTENT: Content = {
         "rounds": 6,
         "lv": 6,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "找错了一回钱，伙计追出去三条街，喘着回来的。",
+         "伙计学会了一边说话一边包，绳子一绕，一咬。"
+        ]
        }
       ]
      },
@@ -215620,7 +216697,11 @@ var CONTENT: Content = {
         "rounds": 6,
         "lv": 7,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "两个老头把棋盘搬来了，下到关门，灯钱也不提。",
+         "有人在那儿写信，写完问你借了张邮票。"
+        ]
        }
       ]
      },
@@ -215674,13 +216755,48 @@ var CONTENT: Content = {
         "requires": {}
        },
        {
+        "id": "big_sea",
+        "title": "过了海的一箱货",
+        "text": "过了两个月来信，说那边的人不知道怎么用，挂在墙上了，也挺好看。",
+        "rounds": 18,
+        "lv": 8,
+        "requires": {},
+        "steps": [
+         "箱子上写的是外国字，描的",
+         "船期改了三回",
+         "收条寄回来，盖着没见过的章"
+        ],
+        "feat": true
+       },
+       {
+        "id": "big_road",
+        "title": "连上十二个镇的单子",
+        "text": "一个镇一家，都是跟你一样的小铺子。年底聚在一块儿，坐了三桌。",
+        "rounds": 22,
+        "lv": 8,
+        "requires": {},
+        "steps": [
+         "骑着车跑了头四个镇",
+         "有一家不信你，留你住了一宿",
+         "第十二家，是自己找上门的"
+        ],
+        "feat": true
+       },
+       {
         "id": "order",
         "title": "一张外地来的单子",
         "text": "地名没听说过。你拿地图找了半天，找着了。",
         "rounds": 6,
         "lv": 8,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "箱子上写了向上两个字，到了那边，人家来信说，一个没倒。",
+         "夜里装车，有人路过，搭了把手，后来才知道是同行。",
+         "单子上夹了一张照片，你的货摆在一间不认识的铺子里。",
+         "对方只要了三件，说先试试。过了一个月，要三百件。",
+         "有一箱走丢了，转了半年，又转了回来，封条都没开。"
+        ]
        }
       ]
      },
@@ -215740,13 +216856,48 @@ var CONTENT: Content = {
         "feat": true
        },
        {
+        "id": "big_boat",
+        "title": "开在船上的一间铺子",
+        "text": "顺着河走，到哪儿都有人在岸上等。招手就靠过去。",
+        "rounds": 20,
+        "lv": 9,
+        "requires": {},
+        "steps": [
+         "买了条旧船，补了三处",
+         "架子钉死了，浪来不倒",
+         "头一趟，猫也上了船"
+        ],
+        "feat": true
+       },
+       {
+        "id": "big_night",
+        "title": "不关门的一间分号",
+        "text": "全城就这一盏灯亮到天明。夜班下来的人，都来坐一坐。",
+        "rounds": 26,
+        "lv": 9,
+        "requires": {},
+        "steps": [
+         "排了三班，都抢着上夜里的",
+         "添了个炉子，坐着壶",
+         "半夜三点，进来第一位"
+        ],
+        "feat": true
+       },
+       {
         "id": "good",
         "title": "两边都旺的一天",
         "text": "晚上两本账摆一块儿，差不出几笔。",
         "rounds": 7,
         "lv": 9,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "那头的伙计把招牌擦得比你这边还亮。",
+         "两边同一天断了货，伙计在桥上碰见，一人扛着一箱。",
+         "有个老主顾搬到河那边，进门一看，说，搬来搬去没搬出去。",
+         "你进门，新来的伙计问你要点什么。你说，随便看看。",
+         "桥上堵了，你走着过去的，两头都有人冲你招手。"
+        ]
        }
       ]
      },
@@ -215799,13 +216950,48 @@ var CONTENT: Content = {
         "feat": true
        },
        {
+        "id": "big_book",
+        "title": "一本不卖的账本",
+        "text": "头一页写着开张那天卖了什么。有人出钱要买，伙计说，这个不卖。",
+        "rounds": 20,
+        "lv": 10,
+        "requires": {},
+        "steps": [
+         "线断了，重新穿上",
+         "有几页是孩子画的",
+         "摆进了玻璃柜子里"
+        ],
+        "feat": true
+       },
+       {
+        "id": "big_street",
+        "title": "一条街一块儿熄的灯",
+        "text": "过年那天，整条街约好了一个时辰关门。灯一盏一盏灭过来，末一盏是你的。",
+        "rounds": 26,
+        "lv": 10,
+        "requires": {},
+        "steps": [
+         "挨家敲门说了一遍",
+         "对街那家头一个点了头",
+         "都站在门口，等着"
+        ],
+        "feat": true
+       },
+       {
         "id": "sun",
         "title": "门口晒太阳的一天",
         "text": "进进出出的人都跟你点个头。你一个一个都认得。",
         "rounds": 5,
         "lv": 10,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "有人问路，你指了。过一会儿人家回来，买了包糖，说找着了。",
+         "从前欠账跑了的那个孩子，领着孙子来的，进门先鞠了个躬。",
+         "伙计喊你进来吃饭。你说，再坐会儿，太阳还没过门槛。",
+         "对街那家也搬了把椅子出来。隔着一条街，谁也没说话，都晒着。",
+         "一个小孩问你是卖什么的。你想了想，说，以前什么都卖。"
+        ]
        }
       ]
      }
@@ -215888,7 +217074,11 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 0,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "肩膀上垫了块毛巾，拧出来半碗水。",
+         "数到末一包，都没数，一块儿喊了一声。"
+        ]
        }
       ]
      },
@@ -215946,7 +217136,11 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 1,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "抄起来不散，放下去不塌，锹把上一滴没溅。",
+         "天热，灰干得快，你一上午没直腰。"
+        ]
        }
       ]
      },
@@ -216005,7 +217199,11 @@ var CONTENT: Content = {
         "rounds": 6,
         "lv": 2,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "拿眼一瞄，直的。拿线一比，还是直的。",
+         "有一块砖上印着个猫爪子，你把那面砌在了外头。"
+        ]
        }
       ]
      },
@@ -216065,7 +217263,11 @@ var CONTENT: Content = {
         "rounds": 6,
         "lv": 3,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "中午在上头吃的饭，风大，汤泡着云。",
+         "看得见自己家的窗户，窗户里有人在晾被子。"
+        ]
        }
       ]
      },
@@ -216123,7 +217325,11 @@ var CONTENT: Content = {
         "rounds": 6,
         "lv": 4,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "两边的墙走到这儿碰头，一丝不差，像商量过。",
+         "大工拿手背蹭了蹭，点了根烟，走了。"
+        ]
        }
       ]
      },
@@ -216181,7 +217387,11 @@ var CONTENT: Content = {
         "rounds": 7,
         "lv": 5,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "有人恐高没敢说。你看出来了，让在底下管绳子。",
+         "中秋那天在架子上分的月饼，一人掰一角。"
+        ]
        }
       ]
      },
@@ -216267,7 +217477,11 @@ var CONTENT: Content = {
         "rounds": 7,
         "lv": 6,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "图上差了一拳，你拿脚量出来的。",
+         "线放完，白灰还没干，一个孩子在线里头跳起了房子。"
+        ]
        }
       ]
      },
@@ -216326,7 +217540,11 @@ var CONTENT: Content = {
         "rounds": 7,
         "lv": 7,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "坐在人家门口等了一天，人家出来，说，进来吃饭吧。",
+         "分的时候，有人把自己的推过来，说你跑的鞋钱。"
+        ]
        }
       ]
      },
@@ -216379,13 +217597,48 @@ var CONTENT: Content = {
         "requires": {}
        },
        {
+        "id": "big_school",
+        "title": "给孩子盖的一间教室",
+        "text": "没要工钱，管了顿饭。窗台砌得矮，坐着也看得见外头。",
+        "rounds": 18,
+        "lv": 8,
+        "requires": {},
+        "steps": [
+         "地基挖出来一窝刺猬，挪了",
+         "梁上去了，都抬头看",
+         "刷了一面绿的，剩的漆画了只刺猬"
+        ],
+        "feat": true
+       },
+       {
+        "id": "big_bridge",
+        "title": "自己搭的一座小桥",
+        "text": "从前要绕三里。通了那天，头一个过去的是条狗。",
+        "rounds": 22,
+        "lv": 8,
+        "requires": {},
+        "steps": [
+         "蹚着水量了一天",
+         "桥墩站住了",
+         "末一块板，大伙一人钉一颗钉子"
+        ],
+        "feat": true
+       },
+       {
         "id": "done",
         "title": "按日子交的一栋",
         "text": "钥匙交出去，你又绕着楼走了一圈。",
         "rounds": 9,
         "lv": 8,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "收工那天，大伙把手印按在了地下室的水泥上。",
+         "住户搬进来，头一家问，这墙能不能钉钉子。你说，使劲钉。",
+         "有一户的窗户朝着桥，你在那儿多站了一会儿。",
+         "工地的狗跟着班子走了三处，这回送给了看门的老人。",
+         "两个徒工头一回自己封的顶，拉着你在底下照了张相。"
+        ]
        }
       ]
      },
@@ -216444,13 +217697,48 @@ var CONTENT: Content = {
         "feat": true
        },
        {
+        "id": "big_roof",
+        "title": "楼顶上的一块地",
+        "text": "图上写的是空着。你叫人铺了土，头一年，长出来四十斤黄瓜。",
+        "rounds": 20,
+        "lv": 9,
+        "requires": {},
+        "steps": [
+         "土是一桶一桶提上去的",
+         "先试了一排葱",
+         "下雨了，没漏"
+        ],
+        "feat": true
+       },
+       {
+        "id": "big_old",
+        "title": "搬回来住的十九户",
+        "text": "拆的时候答应过，原来几楼还几楼。你拿着旧本子，一家一家对着给的钥匙。",
+        "rounds": 26,
+        "lv": 9,
+        "requires": {},
+        "steps": [
+         "旧楼的门牌都收着",
+         "有一家的窗户挪了一尺，要对着树",
+         "十九把钥匙，写了十九个名字"
+        ],
+        "feat": true
+       },
+       {
         "id": "stair",
         "title": "好走的一段楼梯",
         "text": "每一级矮了一指。图上没要求，老人上得去。",
         "rounds": 7,
         "lv": 9,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "拐角留了一扇小窗，搬东西的人都在那儿歇脚。",
+         "电梯没来以前，你每层贴了一句，还有几层。",
+         "楼道的灯，按钮低了一截，孩子够得着。",
+         "阳台多挑出来一尺，过了一年，全是花。",
+         "地下挖出来一口老井，图改了，井留在了院子当间。"
+        ]
        }
       ]
      },
@@ -216504,13 +217792,48 @@ var CONTENT: Content = {
         "feat": true
        },
        {
+        "id": "big_model",
+        "title": "拿牙签搭的一条街",
+        "text": "你盖过的都在上头，连歪的那一栋也歪着。",
+        "rounds": 20,
+        "lv": 10,
+        "requires": {},
+        "steps": [
+         "先搭了头一栋，记得最清楚",
+         "有两栋想不起来，去看了一趟",
+         "点了几颗小灯泡，亮了"
+        ],
+        "feat": true
+       },
+       {
+        "id": "big_save",
+        "title": "没拆成的一栋老楼",
+        "text": "你讲了一下午。后来图上那个圈，改成了绕过去的一道弯。",
+        "rounds": 26,
+        "lv": 10,
+        "requires": {},
+        "steps": [
+         "领着人看了墙里头的砖",
+         "画了张图，怎么加固",
+         "等了四十天，来了个电话"
+        ],
+        "feat": true
+       },
+       {
         "id": "walk",
         "title": "指给人看的一栋",
         "text": "年轻人问，您怎么知道。你说，那天下着雨。",
         "rounds": 6,
         "lv": 10,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "你拿手拍了拍墙，说，这面是我砌的，那面是老尹。",
+         "楼里出来一位倒垃圾的，听了一会儿，说，难怪冬天暖和。",
+         "年轻人拿仪器量，歪了一指。你说，知道，那天刮大风。",
+         "有一栋拆了。你领着人看了看那块空地，也讲了讲。",
+         "走到第四栋，墙根底下有人刻的字，两个名字，中间一颗心。你没讲。"
+        ]
        }
       ]
      }
@@ -216594,7 +217917,11 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 0,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "锅碗包在被子里，到了地方，一个没碎，被子上有酱油。",
+         "鱼缸最后搬，里头两条鱼，端了一路，没说话。"
+        ]
        }
       ]
      },
@@ -216653,7 +217980,11 @@ var CONTENT: Content = {
         "rounds": 4,
         "lv": 0,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "等到晌午没活，大伙把凉馒头放一块儿烤了。",
+         "来的人要两个，你拽上了旁边那位。"
+        ]
        }
       ]
      },
@@ -216712,7 +218043,11 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 1,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "第九家的狗跟着车跑了两站，送回去了。",
+         "上坡有人在后头推了一把，回头看，已经走远了。"
+        ]
        }
       ]
      },
@@ -216771,7 +218106,11 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 2,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "地图上没有的一条胡同，尽头是家卖豆腐的。",
+         "塌了半边的桥，走着能过。你画了个小人在上头。"
+        ]
        }
       ]
      },
@@ -216831,7 +218170,11 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 3,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "倒进去才发现，进的是人家菜园子。",
+         "前后都贴着，下不来车，从窗户爬出来的。"
+        ]
        }
       ]
      },
@@ -216891,7 +218234,11 @@ var CONTENT: Content = {
         "rounds": 7,
         "lv": 4,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "收音机一路换了四个地方的口音。",
+         "路边有人卖瓜，切开的那半个，给你留了红的。"
+        ]
        }
       ]
      },
@@ -216951,7 +218298,11 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 5,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "捎了个赶考的，下车跑出去老远，又回头鞠了个躬。",
+         "一篮子小鸡，叽叽喳喳坐了一路，下车少一只，在你座底下。"
+        ]
        }
       ]
      },
@@ -217017,7 +218368,11 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 6,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "轮胎缝里抠出来十一颗石子，摆了一溜。",
+         "喇叭修好了，声音变了，楼下的人当是换了车。"
+        ]
        }
       ]
      },
@@ -217075,7 +218430,11 @@ var CONTENT: Content = {
         "rounds": 6,
         "lv": 7,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "人家嫌贵，走了。走到桥头，又走回来了。",
+         "算漏了一趟路钱。你没提，人家后来自己补上的。"
+        ]
        }
       ]
      },
@@ -217129,13 +218488,48 @@ var CONTENT: Content = {
         "feat": true
        },
        {
+        "id": "big_snow",
+        "title": "送进雪里的二十车煤",
+        "text": "路封了两天。二十辆车，一辆推着一辆，天亮前都到了。",
+        "rounds": 18,
+        "lv": 8,
+        "requires": {},
+        "steps": [
+         "链子不够，拿草绳缠",
+         "头车陷了，都下来推",
+         "山底下的灯亮了，有人在敲锣"
+        ],
+        "feat": true
+       },
+       {
+        "id": "big_wed",
+        "title": "二十辆车接的一个新娘",
+        "text": "都是自己擦的，系了红布。拉砖的那辆排在末了，响得最亮。",
+        "rounds": 22,
+        "lv": 8,
+        "requires": {},
+        "steps": [
+         "司机里最小的那个要成家了",
+         "红布买了两匹",
+         "排好了，从街头排到桥上"
+        ],
+        "feat": true
+       },
+       {
         "id": "board",
         "title": "排满的一块派车板",
         "text": "粉笔写了又擦。末一格，你给自己留了一趟近的。",
         "rounds": 6,
         "lv": 8,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "有人家里添了孩子，你把那格擦了，写了个喜字。",
+         "七辆车都在路上，院子空空的，你拿水冲了一遍地。",
+         "两个人都不愿意跑山路。你自己把名字写了上去。",
+         "有一趟是空车去、空车回，接一位老司机回家过年。",
+         "板上有个格子写错了地名，车跑到了海边，回来带了半车螃蟹。"
+        ]
        }
       ]
      },
@@ -217195,13 +218589,48 @@ var CONTENT: Content = {
         "feat": true
        },
        {
+        "id": "big_school",
+        "title": "早上六点的头班车",
+        "text": "山里的孩子，从前五点出门走着去。如今在车上睡，到了，你按一声喇叭。",
+        "rounds": 20,
+        "lv": 9,
+        "requires": {},
+        "steps": [
+         "试了三回，掐着上课的钟点",
+         "座位矮，拿木头垫高了",
+         "头一天，上来十一个，还有只羊"
+        ],
+        "feat": true
+       },
+       {
+        "id": "big_far",
+        "title": "开到海边的一条线",
+        "text": "路是土的，末一段看得见海。有人坐了一辈子头一回看见，下了车没说话。",
+        "rounds": 26,
+        "lv": 9,
+        "requires": {},
+        "steps": [
+         "跑了四趟，记下来七个坑",
+         "半路上搭了个歇脚的棚子",
+         "头一车，坐满了老人"
+        ],
+        "feat": true
+       },
+       {
         "id": "stop",
         "title": "新立的一块站牌",
         "text": "木头的，自己写的字。没两天，底下多了条石凳。",
         "rounds": 7,
         "lv": 9,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "站牌底下有人搭了个棚子，后来又有人挂了口钟。",
+         "头班车没人。第二天，站着一位，拎着一篮鸡蛋。",
+         "有个村子的孩子没坐过车，你拉着绕场院转了三圈。",
+         "山里的信从前走六天，如今搭你的车，一天。",
+         "有一站没名字，坐车的人叫它大柳树，你就写了大柳树。"
+        ]
        }
       ]
      },
@@ -217255,13 +218684,48 @@ var CONTENT: Content = {
         "feat": true
        },
        {
+        "id": "big_song",
+        "title": "编成顺口溜的一条路",
+        "text": "左一弯，右一弯，桥头有只大黑猫。新来的唱着就开到了。",
+        "rounds": 20,
+        "lv": 10,
+        "requires": {},
+        "steps": [
+         "坑都编进去了",
+         "黑猫不在了，换成了白猫",
+         "后来全队出车都哼"
+        ],
+        "feat": true
+       },
+       {
+        "id": "big_star",
+        "title": "夜里停下来看的一片星",
+        "text": "你叫新来的熄了火。灯一灭，满天都是。那孩子说，跑了半年，没抬过头。",
+        "rounds": 26,
+        "lv": 10,
+        "requires": {},
+        "steps": [
+         "半道没油了，等着",
+         "装的，油够",
+         "两个人靠着车头站了一会儿"
+        ],
+        "feat": true
+       },
+       {
         "id": "nap",
         "title": "副座上的一觉",
         "text": "新来的开了四十里，你在旁边睡着了。跟当年老尤一样。",
         "rounds": 6,
         "lv": 10,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "新来的在岔口停下来看你。你闭着眼，说，左边。",
+         "新来的把你那张图翻烂了，自己又画了一张，多了三条路。",
+         "新来的按了两声喇叭，跟你按的一样长。",
+         "新来的问那个坑还在不在。你说，减速，三，二，一。",
+         "新来的头一回一个人出车，你送到桥头，说忘了东西，又送了二里。"
+        ]
        }
       ]
      }
@@ -217344,7 +218808,11 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 0,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "有一把椅子短一条腿，你垫了张旧节目单。",
+         "灯一盏一盏试，照到第四排，有个人在打瞌睡，是指挥。"
+        ]
        }
       ]
      },
@@ -217430,7 +218898,11 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 1,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "抄到鼓那一份，四十二页，敲一下。",
+         "有个休止符你画得圆了点，后来都说那儿歇得舒服。"
+        ]
        }
       ]
      },
@@ -217488,7 +218960,11 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 2,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "前排的回头看了一眼，又转过去了，嘴角翘着。",
+         "大伙都快了半拍，快得一样齐。"
+        ]
        }
       ]
      },
@@ -217548,7 +219024,11 @@ var CONTENT: Content = {
         "rounds": 6,
         "lv": 3,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "拉到一半下雨了，底下没人走，把草帽都扣在了你们头上。",
+         "完了没掌声，静了一会儿，有人说，再来一个。"
+        ]
        }
       ]
      },
@@ -217606,7 +219086,11 @@ var CONTENT: Content = {
         "rounds": 6,
         "lv": 4,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "人家的嗓子好了，没用上你。谱子你还是带着睡的。",
+         "换衣裳只有半分钟，扣子扣串了一个，灯底下看不出来。"
+        ]
        }
       ]
      },
@@ -217664,7 +219148,11 @@ var CONTENT: Content = {
         "rounds": 6,
         "lv": 5,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "台上忘了词，你多拉了一个过门，等着。想起来了。",
+         "那口气长得吓人，你跟着憋，两个人一块儿换的气。"
+        ]
        }
       ]
      },
@@ -217740,7 +219228,11 @@ var CONTENT: Content = {
         "rounds": 7,
         "lv": 6,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "最难那几个音，今天自己就过去了，像下台阶。",
+         "隔壁敲墙。你停了，那边喊，别停。"
+        ]
        }
       ]
      },
@@ -217798,7 +219290,11 @@ var CONTENT: Content = {
         "rounds": 7,
         "lv": 7,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "末一个音落了，隔了三下，底下才响起来。",
+         "有个孩子跑上台，把自己的糖给了你。"
+        ]
        }
       ]
      },
@@ -217850,13 +219346,48 @@ var CONTENT: Content = {
         "requires": {}
        },
        {
+        "id": "big_dark",
+        "title": "停电也没散的一场",
+        "text": "底下的人打着手电，照着你们的谱子。后来谱子也不用了。",
+        "rounds": 18,
+        "lv": 8,
+        "requires": {},
+        "steps": [
+         "拉到第二段，全黑了",
+         "你拿棒子敲着谱架打拍子",
+         "头一束手电照过来了"
+        ],
+        "feat": true
+       },
+       {
+        "id": "big_noise",
+        "title": "拿锅碗奏的一段",
+        "text": "后厨来了四个人，站在大鼓边上。听的人先是笑，后来不笑了。",
+        "rounds": 22,
+        "lv": 8,
+        "requires": {},
+        "steps": [
+         "挑了一上午，找着了一只响得准的锅",
+         "排了三回，锅老抢拍",
+         "上台，大厨系着领结"
+        ],
+        "feat": true
+       },
+       {
         "id": "run",
         "title": "从头到尾没停的一遍",
         "text": "一遍下来，你没喊过停。收拾琴的时候，都在哼。",
         "rounds": 6,
         "lv": 8,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "你把棒子放下，走到台底下听。没有你，也走得好好的。",
+         "新来的那个慢了一点，一整排都等着，到底等上了。",
+         "灯灭了，黑着排完的，谁也没翻错页。",
+         "大鼓请假，一屋子人到那儿都跺了一下脚。",
+         "有一小段你说不好怎么改，哼了一遍，都懂了。"
+        ]
        }
       ]
      },
@@ -217913,13 +219444,48 @@ var CONTENT: Content = {
         "feat": true
        },
        {
+        "id": "big_river",
+        "title": "摆在河上的一台戏",
+        "text": "船连着船。风一来，台子晃，唱的人也晃，正好演的是坐船。",
+        "rounds": 20,
+        "lv": 9,
+        "requires": {},
+        "steps": [
+         "借了九条船，拿绳子拴着",
+         "琴怕潮，拿被子裹着",
+         "岸上坐满了，桥上也坐满了"
+        ],
+        "feat": true
+       },
+       {
+        "id": "big_silent",
+        "title": "给听不见的人演的一场",
+        "text": "听的人把手按在地板上、按在鼓边上。散场了，一屋子手举起来，晃着。",
+        "rounds": 26,
+        "lv": 9,
+        "requires": {},
+        "steps": [
+         "去学了三个月手语",
+         "鼓挪到了最前头",
+         "灯跟着拍子一明一暗"
+        ],
+        "feat": true
+       },
+       {
         "id": "full",
         "title": "挂出客满牌子的一晚",
         "text": "票房窗口关了，外头还有人问，站着行不行。",
         "rounds": 8,
         "lv": 9,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "戏里那场雪是碎纸，散了场，扫出来三大筐，孩子们抢着扬。",
+         "有人看了四回，第四回带了一家子，坐了一整排。",
+         "演到桥塌，后台真断了一根绳子，都当是设计好的。",
+         "末一场，拉幕的老师傅拉得特别慢。",
+         "有个人散了场不走，说演的就是那年那条街。"
+        ]
        }
       ]
      },
@@ -217972,13 +219538,48 @@ var CONTENT: Content = {
         "feat": true
        },
        {
+        "id": "big_hall",
+        "title": "走廊里的一个乐队",
+        "text": "没考上的那几个，在走廊里自己凑了一队。你把门开着，听了一下午。",
+        "rounds": 20,
+        "lv": 10,
+        "requires": {},
+        "steps": [
+         "少个打鼓的，拿垃圾桶",
+         "吵了一架，又坐下来",
+         "完整的一首，里头的人都出来了"
+        ],
+        "feat": true
+       },
+       {
+        "id": "big_old",
+        "title": "又拉了一回末一排",
+        "text": "有人请假，你坐了上去，还是头一回那把椅子。棒子落下来，你慢了一点，跟当年一样。",
+        "rounds": 26,
+        "lv": 10,
+        "requires": {},
+        "steps": [
+         "琴弓换了毛",
+         "新来的给你挪了挪谱架",
+         "衬衫熨了，这回是自己的"
+        ],
+        "feat": true
+       },
+       {
         "id": "child",
         "title": "留下来的一个孩子",
         "text": "差了两个音。可是停的那一下，停得真好。",
         "rounds": 6,
         "lv": 10,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "有个孩子忘了词，自己编了一段。你问，这叫什么。",
+         "有个孩子的琴比人高，坐下去看不见脸，一拉，都不说话了。",
+         "考完了，那孩子回来把椅子摆正了，才走。",
+         "有个孩子一直看窗户，问看什么。说，鸟唱的是降调。",
+         "你说下一位，进来的跟你头一回考的时候穿得一样，白衬衫，借的。"
+        ]
        }
       ]
      }
@@ -218073,7 +219674,11 @@ var CONTENT: Content = {
         "rounds": 4,
         "lv": 0,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "笔洗了三遍，水里还是有一点蓝。",
+         "有一支毛都秃了，写大字正合适，你单放着。"
+        ]
        }
       ]
      },
@@ -218132,7 +219737,11 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 1,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "刷得匀，苍蝇落上去，站不稳。",
+         "干了以后有一道印，你拿砂纸打了一下午。"
+        ]
        }
       ]
      },
@@ -218191,7 +219800,11 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 2,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "写到末一个字，地方小了，你把前头的都擦了。",
+         "一条街走过去，有六块是你写的。"
+        ]
        }
       ]
      },
@@ -218251,7 +219864,11 @@ var CONTENT: Content = {
         "rounds": 6,
         "lv": 3,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "画完了才知道，这人在片子里头五分钟就走了。",
+         "有人撕了一角带走，撕的是眼睛。"
+        ]
        }
       ]
      },
@@ -218312,7 +219929,11 @@ var CONTENT: Content = {
         "rounds": 6,
         "lv": 4,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "墙角有个小洞，你给画了扇门，后来有人在门口搁了块饼干。",
+         "画到夜里，看门的给你举着灯，举了一个钟头。"
+        ]
        }
       ]
      },
@@ -218411,7 +220032,11 @@ var CONTENT: Content = {
         "rounds": 6,
         "lv": 5,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "搁了一宿再看，好的地方是滴上去的那块水。",
+         "改到末了，又改成了一张白纸，剩一条线，够了。"
+        ]
        }
       ]
      },
@@ -218503,7 +220128,11 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 6,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "编辑说少画了一只鞋。你说，那只在下一页。",
+         "有个孩子写信来，画了一张你画的那只狗的背面。"
+        ]
        }
       ]
      },
@@ -218562,7 +220191,11 @@ var CONTENT: Content = {
         "rounds": 6,
         "lv": 7,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "有对老人天天路过，今天站住了，指着里头那把椅子笑。",
+         "灯往下挪了一尺，晚上看，像有人住。"
+        ]
        }
       ]
      },
@@ -218615,13 +220248,48 @@ var CONTENT: Content = {
         "requires": {}
        },
        {
+        "id": "big_train",
+        "title": "画满一列的火车",
+        "text": "十二节，一节一个月份。开出去那天，田里的人都直起了腰。",
+        "rounds": 18,
+        "lv": 8,
+        "requires": {},
+        "steps": [
+         "借了条旧轨道，停着画",
+         "画到八月，下雨了，拿伞挡着",
+         "末一节是雪，差点白漆"
+        ],
+        "feat": true
+       },
+       {
+        "id": "big_curtain",
+        "title": "三层楼高的一块幕布",
+        "text": "铺开来占了半个操场。挂上去，才头一回看见自己画的是什么。",
+        "rounds": 22,
+        "lv": 8,
+        "requires": {},
+        "steps": [
+         "脱了鞋上去画",
+         "有个角让狗踩了，改成了梅花",
+         "四十个人抬着走，像条龙"
+        ],
+        "feat": true
+       },
+       {
         "id": "floor",
         "title": "五颜六色的一间屋",
         "text": "地上的颜料踩了好几层，谁也舍不得擦。",
         "rounds": 6,
         "lv": 8,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "新来的踩翻了一桶绿，大伙就着画了片草。",
+         "梯子不够，个子最高的那个扛着个子最小的。",
+         "中午一屋子人睡在画布底下，头上是蓝天。",
+         "有两个人吵架，各画各的一半，拼起来，正好。",
+         "有一块留着没画，谁问都不说。等到完工，写了十一个名字。"
+        ]
        }
       ]
      },
@@ -218708,13 +220376,48 @@ var CONTENT: Content = {
         "feat": true
        },
        {
+        "id": "big_face",
+        "title": "三百六十五张脸",
+        "text": "一天一个，都是路上碰见的。末一张是照着镜子画的。",
+        "rounds": 20,
+        "lv": 9,
+        "requires": {},
+        "steps": [
+         "画到第四十天，认得的人都画过了",
+         "有人专门来，坐好了等着",
+         "剩末一页了，想了想"
+        ],
+        "feat": true
+       },
+       {
+        "id": "big_map",
+        "title": "拿颜色画的一座城",
+        "text": "菜市场是红的，医院是淡绿的，学校是黄的。没写字，都找得着自己家。",
+        "rounds": 26,
+        "lv": 9,
+        "requires": {},
+        "steps": [
+         "骑着车转了一个月",
+         "河是什么颜色，换了六回",
+         "摊开了，有人拿手指头从家走到桥头"
+        ],
+        "feat": true
+       },
+       {
         "id": "again",
         "title": "又整理出来的一沓",
         "text": "边都黄了。背面写着日子，还有那天的天气。",
         "rounds": 7,
         "lv": 9,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "有一张找不着了，凭记性又画了一回，比原来那张老。",
+         "翻出来一张画坏的，背面有人写过，这张好。",
+         "按颜色排了一遍，蓝的最多，那几年住在河边。",
+         "有个人找来，说画里那把伞是自己的，把伞也带来了。",
+         "有一张空着，底下写了日期。你记得那天，没画，去看了场电影。"
+        ]
        }
       ]
      },
@@ -218778,13 +220481,48 @@ var CONTENT: Content = {
         "feat": true
        },
        {
+        "id": "big_long",
+        "title": "一条画到河边的路",
+        "text": "从学校门口画起，一块砖一个孩子。走到河边，正好三百块。",
+        "rounds": 20,
+        "lv": 10,
+        "requires": {},
+        "steps": [
+         "头一块是只鞋",
+         "下了场雨，重来",
+         "末一块留给了看门的老人"
+        ],
+        "feat": true
+       },
+       {
+        "id": "big_show",
+        "title": "挂在晾衣绳上的画展",
+        "text": "夹子夹着，一条巷子都是。风大，追着跑了好几张，看的人也帮着追。",
+        "rounds": 26,
+        "lv": 10,
+        "requires": {},
+        "steps": [
+         "四十张，大的小的",
+         "挨家借了晾衣绳",
+         "有张画得最小的，围的人最多"
+        ],
+        "feat": true
+       },
+       {
         "id": "chalk",
         "title": "跟孩子画的一溜",
         "text": "从墙根一直画到台阶上，画到粉笔用完。",
         "rounds": 5,
         "lv": 10,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "有个孩子画了个方的月亮，你在旁边也画了一个。",
+         "下了场雨，都没了。第二天孩子们提着粉笔来，说，正好。",
+         "有个孩子不肯画，蹲着看了一天，走的时候要了一截红的。",
+         "画到邮筒那儿，绕过去了，邮筒上多了两只眼睛。",
+         "有个大人站着看，看着看着，也蹲下来了。"
+        ]
        }
       ]
      }
@@ -218867,7 +220605,11 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 0,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "捡回来四十一个球，少一个，在树上。",
+         "下过雨，你拿竹扫帚把水一点一点赶到沟里。"
+        ]
        }
       ]
      },
@@ -218927,7 +220669,11 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 1,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "有个孩子围巾没摘，跑完一圈，脸跟围巾一个色。",
+         "喊一二一，喊到后来，路过的人步子都对上了。"
+        ]
        }
       ]
      },
@@ -218986,7 +220732,11 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 2,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "有个孩子数错了，多做了八十个。你没告诉那孩子。",
+         "腿抖得站不住，几个人靠在一块儿，也站住了。"
+        ]
        }
       ]
      },
@@ -219047,7 +220797,11 @@ var CONTENT: Content = {
         "rounds": 6,
         "lv": 3,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "人家说孩子要写作业。你说，写，写完我来接。",
+         "跳起来摸门框的那个，把人家门框摸黑了，你去给擦了。"
+        ]
        }
       ]
      },
@@ -219108,7 +220862,11 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 4,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "秒表坏了，拿手表掐的。没人信，又跑了一回，还是快。",
+         "那孩子说跑的时候听见风了。你说，那就对了。"
+        ]
        }
       ]
      },
@@ -219168,7 +220926,11 @@ var CONTENT: Content = {
         "rounds": 6,
         "lv": 5,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "赢了，孩子们先跑过去，扶对面那个哭的。",
+         "比分牌翻过去，卡住了，拿竿子捅了三回才翻上。"
+        ]
        },
        {
         "id": "lose",
@@ -219177,7 +220939,11 @@ var CONTENT: Content = {
         "rounds": 7,
         "lv": 5,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "更衣室里没人说话，你把橘子一个一个剥好，摆了一排。",
+         "对面的教练走过来，问，十二号那孩子，哪儿找的。"
+        ]
        }
       ]
      },
@@ -219263,7 +221029,11 @@ var CONTENT: Content = {
         "rounds": 6,
         "lv": 6,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "半夜想起来一招，拿鞋在地上摆，摆到天亮。",
+         "孩子在本子上添了一个箭头，指着场外，写着，卖冰棍的。"
+        ]
        }
       ]
      },
@@ -219328,7 +221098,11 @@ var CONTENT: Content = {
         "rounds": 8,
         "lv": 7,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "奖状贴在场边的树上，第二天，树底下多了三个报名的。",
+         "坐大客车回来，睡了一车，你一个一个给盖上衣裳。"
+        ]
        }
       ]
      },
@@ -219381,13 +221155,48 @@ var CONTENT: Content = {
         "requires": {}
        },
        {
+        "id": "big_pool",
+        "title": "不要票的一个泳池",
+        "text": "夏天，附近的孩子都来了。你坐在高凳子上，数了一下午脑袋。",
+        "rounds": 18,
+        "lv": 8,
+        "requires": {},
+        "steps": [
+         "池底的裂缝补了三回",
+         "放水，放了一天一夜",
+         "头一个跳下去的，忘了脱鞋"
+        ],
+        "feat": true
+       },
+       {
+        "id": "big_girl",
+        "title": "头一支女子足球队",
+        "text": "头一场输了七个。第二年，输了一个。第三年，对面的来借人。",
+        "rounds": 22,
+        "lv": 8,
+        "requires": {},
+        "steps": [
+         "报名的先来了两个",
+         "鞋小，前头塞了棉花",
+         "十一个，站了一排，都扎着辫子"
+        ],
+        "feat": true
+       },
+       {
         "id": "home",
         "title": "写完才许上场的作业",
         "text": "场边一溜小板凳，写完一个，跑出去一个。",
         "rounds": 6,
         "lv": 8,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "食堂添了牛奶，有个孩子舍不得喝，要带回家。你给了两份。",
+         "半夜查房，有张床是空的，在操场上，对着墙踢球。",
+         "过年没回家的有六个，跟你回去吃的饺子。",
+         "成绩单发下来，有四个及格了，绕着操场跑了一圈，举着。",
+         "新来的想家，抱着球坐在门口。你也搬了个凳子过去。"
+        ]
        }
       ]
      },
@@ -219441,13 +221250,48 @@ var CONTENT: Content = {
         "feat": true
        },
        {
+        "id": "big_tv",
+        "title": "守着看的一场决赛",
+        "text": "食堂那台小的，挤了一百多人。喊完名字，都哑了。",
+        "rounds": 20,
+        "lv": 9,
+        "requires": {},
+        "steps": [
+         "天线拿竹竿举着",
+         "半夜两点，没一个睡的",
+         "站上去了，个子还是最小的那个"
+        ],
+        "feat": true
+       },
+       {
+        "id": "big_back",
+        "title": "回来看你的那个冠军",
+        "text": "没坐车，从桥头一路跑过来的。进门第一句是，鸡蛋还有吗。",
+        "rounds": 26,
+        "lv": 9,
+        "requires": {},
+        "steps": [
+         "门口的树底下扫了三回",
+         "从前那条跑道重新画了",
+         "孩子们都翻上了墙头"
+        ],
+        "feat": true
+       },
+       {
         "id": "letter",
         "title": "省里寄来的一封信",
         "text": "说食堂的鸡蛋一天有两个。底下画了一条跑道。",
         "rounds": 7,
         "lv": 9,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "信里说那边的床软，睡不惯，睡的地上。",
+         "寄来一双旧跑鞋，说给下一个。底磨平了一半，另一半是歪的。",
+         "信封里有张报纸，名字圈了三道，照片上只有个后脑勺。",
+         "说受伤了，不要紧。你当天晚上就买了票。",
+         "信很短，问，场边那棵树还在不在。"
+        ]
        }
       ]
      },
@@ -219501,13 +221345,48 @@ var CONTENT: Content = {
         "feat": true
        },
        {
+        "id": "big_match",
+        "title": "老头老太太的一场球",
+        "text": "都是你头几年带的。跑不动，走着踢。踢了个零比零，谁都说赢了。",
+        "rounds": 20,
+        "lv": 10,
+        "requires": {},
+        "steps": [
+         "打了四十个电话",
+         "球衣还是从前那几件，紧",
+         "哨子是你吹的，吹了两回，没气了"
+        ],
+        "feat": true
+       },
+       {
+        "id": "big_name",
+        "title": "刻在场边的一张长凳",
+        "text": "你坐的那个地方，孩子们给刻了个哨子。底下没写字，都知道是谁的。",
+        "rounds": 26,
+        "lv": 10,
+        "requires": {},
+        "steps": [
+         "木头是体校那扇旧门",
+         "刻歪了，磨掉，重刻",
+         "叫你闭着眼坐下"
+        ],
+        "feat": true
+       },
+       {
         "id": "round",
         "title": "陪着走完的一圈",
         "text": "孩子们跑，你在里圈走。每回跑过来，都喊你一声。",
         "rounds": 5,
         "lv": 10,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "有个孩子跑过来不喊你，喊的是爷爷。旁边的都笑了。",
+         "年轻教练喊错了一个口令，看了你一眼。你看天。",
+         "球滚到脚边，你踢了回去，还挺正。",
+         "从前那个板凳上的孩子，如今站在场边喊，喊的是你那几句。",
+         "天黑了，灯亮起来。你说再看一个，看了七个。"
+        ]
        }
       ]
      }
@@ -219590,7 +221469,11 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 0,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "主任问，你翻本子，主任说，别翻，看人。",
+         "本子湿过一回，晾干了，字还认得。"
+        ]
        }
       ]
      },
@@ -219648,7 +221531,11 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 1,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "三点钟，有人按铃，说没事，看看有没有人。",
+         "走廊尽头那盏灯一闪一闪，你站在凳子上给拧紧了。"
+        ]
        }
       ]
      },
@@ -219734,7 +221621,11 @@ var CONTENT: Content = {
         "rounds": 4,
         "lv": 2,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "给家里的抹布缝了个边，针脚跟书上印的一样。",
+         "闭着眼打了一个，睁开看，是死的，也是对的。"
+        ]
        }
       ]
      },
@@ -219792,7 +221683,11 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 3,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "说了半天腰疼，末了说，其实是睡不着。你把笔放下了。",
+         "一家子来了六口，看一个感冒，坐满了一屋。"
+        ]
        }
       ]
      },
@@ -219880,7 +221775,11 @@ var CONTENT: Content = {
         "rounds": 6,
         "lv": 4,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "夹着一张糖纸，不知道是哪年哪个孩子的，你没动。",
+         "三十年前那位大夫的字难认，认出来，写的是，不放心，再看一次。"
+        ]
        }
       ]
      },
@@ -219938,7 +221837,11 @@ var CONTENT: Content = {
         "rounds": 7,
         "lv": 5,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "外头的灯灭了，坐着的人都站起来了。你点了点头。",
+         "洗手的时候，手才开始抖。"
+        ]
        }
       ]
      },
@@ -220000,7 +221903,11 @@ var CONTENT: Content = {
         "rounds": 7,
         "lv": 6,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "有人牵了头牛来，也排着队。你给看了，说不会，又去问了兽医。",
+         "住在老乡家，早起门口搁着一双新鞋垫。"
+        ]
        }
       ]
      },
@@ -220058,7 +221965,11 @@ var CONTENT: Content = {
         "rounds": 6,
         "lv": 7,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "写在纸上给人看的。那人看完，把纸叠好，放进了上衣兜。",
+         "人家问，要是您家里人呢。你想了很久，照实说了。"
+        ]
        }
       ]
      },
@@ -220111,13 +222022,48 @@ var CONTENT: Content = {
         "requires": {}
        },
        {
+        "id": "big_play",
+        "title": "病房里的一间游戏屋",
+        "text": "储物间腾出来的。有个孩子打完针不哭了，先问，那屋开着没有。",
+        "rounds": 18,
+        "lv": 8,
+        "requires": {},
+        "steps": [
+         "木马是修理铺送的，瘸着腿",
+         "墙上画了一片海",
+         "门改矮了，大人得弯腰"
+        ],
+        "feat": true
+       },
+       {
+        "id": "big_bus",
+        "title": "开到门口的一辆诊车",
+        "text": "老人下不了楼，车就停在楼底下。喇叭一响，窗户都开了。",
+        "rounds": 22,
+        "lv": 8,
+        "requires": {},
+        "steps": [
+         "旧客车，拆了一半座",
+         "楼道里试了试担架，拐得过来",
+         "头一天看了三十一位"
+        ],
+        "feat": true
+       },
+       {
         "id": "bed",
         "title": "都住上了的一天",
         "text": "走廊里的加床都撤了。地擦得亮亮的，能听见自己走路。",
         "rounds": 6,
         "lv": 8,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "护士站的钟慢了五分钟，你调过来，过两天又慢了，由它去了。",
+         "夜班的饭送来是热的，你问谁办的，都不说。",
+         "三床和五床下棋，查房都不抬头。你站着看了一步。",
+         "窗台上摆了一溜康复的人送的花，有一盆是葱。",
+         "有个孩子出院，不肯走，说这儿的护士会折纸。"
+        ]
        }
       ]
      },
@@ -220176,13 +222122,48 @@ var CONTENT: Content = {
         "feat": true
        },
        {
+        "id": "big_walk",
+        "title": "重新站起来的一个人",
+        "text": "扶着墙，走了四步。一走廊的人都贴着墙站着，给让出路来。",
+        "rounds": 20,
+        "lv": 9,
+        "requires": {},
+        "steps": [
+         "从前没人这么接过",
+         "十一个钟头，换了三双手套",
+         "脚趾头动了一下"
+        ],
+        "feat": true
+       },
+       {
+        "id": "big_letter",
+        "title": "写给全城大夫的一封信",
+        "text": "怎么做的，哪一步容易错，都写了。没署名。后来有人在上头添，添成了一本。",
+        "rounds": 26,
+        "lv": 9,
+        "requires": {},
+        "steps": [
+         "头一回错在哪儿，写在最前头",
+         "图是自己画的，一根一根的",
+         "寄出去一百二十封"
+        ],
+        "feat": true
+       },
+       {
         "id": "more",
         "title": "又往前走的一步",
         "text": "本子上写着，第十七回，比第十六回好一点。",
         "rounds": 8,
         "lv": 9,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "画了张图，贴在食堂墙上，谁吃着饭想起来，就往上添一笔。",
+         "没成。本子上写了为什么，写得比成了的那几回还长。",
+         "外地来了封信，照着做，也成了一个。",
+         "头一个成的那位来复查，是跑着上的楼。",
+         "有人说这不能写进书里。你说，先写在黑板上。"
+        ]
        }
       ]
      },
@@ -220235,13 +222216,48 @@ var CONTENT: Content = {
         "feat": true
        },
        {
+        "id": "big_birth",
+        "title": "接生的那个孩子来报到",
+        "text": "名字还是你给起的。白大褂大一号，袖子卷了两道。",
+        "rounds": 20,
+        "lv": 10,
+        "requires": {},
+        "steps": [
+         "翻出来二十三年前的本子",
+         "那天写的是，哭声响亮",
+         "你把那一页抄了一份给带走"
+        ],
+        "feat": true
+       },
+       {
+        "id": "big_school",
+        "title": "办在村里的一间医学堂",
+        "text": "学的都是村里人，教的是怎么数脉、怎么烧水、什么时候一定得送走。",
+        "rounds": 26,
+        "lv": 10,
+        "requires": {},
+        "steps": [
+         "黑板是门板刷的",
+         "头一课来了九个，抱着孩子来的",
+         "结业那天，一人一个药箱"
+        ],
+        "feat": true
+       },
+       {
         "id": "walk",
         "title": "慢慢走完的一趟查房",
         "text": "后头跟着七个。每个床前，你都先问，昨晚睡得好不好。",
         "rounds": 5,
         "lv": 10,
         "requires": {},
-        "again": true
+        "again": true,
+        "also": [
+         "有一位年轻的，查房先把听诊器捂热了。谁也没教过。",
+         "问到末一床，老人说，你们这么多人，坐会儿吧。都坐下了。",
+         "走得慢，后头的本子记得密密麻麻。你说，别记了，看。",
+         "从前你缝过的那个孩子，也穿着白大褂，走在末一个。",
+         "有一床空了。你站了站，说，走吧，下一位。"
+        ]
        }
       ]
      }
@@ -245916,6 +247932,12 @@ var CONTENT: Content = {
      "fair": "表上打了个合格，处长说还能再细一点。",
      "poor": "处长把那份材料推回来，红笔圈了七处。"
     },
+    "seat": [
+     "靠窗那间屋",
+     "钥匙是处长给的。小宋帮你把文件搬进去，搬了四趟。",
+     "门上换了小宋的名字。你送文件进去，两个人都站着。",
+     "小宋调到楼上去了，走以前把钥匙搁在你桌上。"
+    ],
     "fork": {
      "text": "科里要添人。往后带着大伙干，还是接着写你的？",
      "lead": {
@@ -246189,6 +248211,12 @@ var CONTENT: Content = {
      "fair": "校长说板书不错，就是嗓门太大。",
      "poor": "校长听到一半出去了，粉笔断了三回。"
     },
+    "seat": [
+     "挂钟底下那张桌",
+     "教导处最里头那张。坐下去才看见，抽屉里都是没收的弹弓。",
+     "桌子归了旁人。那晚你批作业批到很晚，一本一本，批得很慢。",
+     "桌子空出来了，上头搁着张条，写着，暖气在这边，留给你。"
+    ],
     "fork": {
      "text": "校长问：往后管管年级的事，还是一直站讲台？",
      "lead": {
@@ -246456,6 +248484,12 @@ var CONTENT: Content = {
      "fair": "老魏说这个月行，废品还多两件。",
      "poor": "老魏拎着你车坏的那根轴，在班前会上转了一圈。"
     },
+    "seat": [
+     "高台上那把椅子",
+     "坐上去，四十台机器都看得见。你坐了一会儿，又下去了。",
+     "椅子上坐着老对头。隔着半个车间，冲你敲了敲铁管子。",
+     "老对头把帽子摘下来，扣在椅子背上，说，轮到你看着了。"
+    ],
     "fork": {
      "text": "老魏问：往后管人排班，还是跟机器过？",
      "lead": {
@@ -246723,6 +248757,12 @@ var CONTENT: Content = {
      "fair": "师傅说能用，又拿锉子蹭了两下。",
      "poor": "师傅没说话，拆开了，让你从头来。"
     },
+    "seat": [
+     "门口第一个案子",
+     "来人头一眼看见的就是你。你把家伙重新摆了一遍。",
+     "头一个案子让人占了。你在里头干活，亮光差一截。",
+     "那边搬去开了自己的铺子，案子擦干净了，冲你扬了扬下巴。"
+    ],
     "fork": {
      "text": "师傅问：往后开铺子带徒弟，还是一个人把手艺做绝？",
      "lead": {
@@ -246990,6 +249030,12 @@ var CONTENT: Content = {
      "fair": "邱师傅说能端出去，盐再收半勺。",
      "poor": "邱师傅尝了一口，倒了，说你也尝尝。"
     },
+    "seat": [
+     "灶头第一口锅",
+     "头灶归你了。锅把上缠的布，你换了条新的。",
+     "头灶站了旁人。你在二灶，火一样旺，菜一样烫。",
+     "头灶那位去了别家，走的时候，把那块缠锅把的布留给你了。"
+    ],
     "fork": {
      "text": "邱师傅问：往后管这一屋子人，还是守着你那口锅？",
      "lead": {
@@ -247262,6 +249308,12 @@ var CONTENT: Content = {
      "fair": "总编说标题比文章好，改改。",
      "poor": "总编指着第二段问，这句话谁说的。"
     },
+    "seat": [
+     "头版的签字笔",
+     "那支笔漏水。头一天，你的签字底下洇了一大片。",
+     "头版签的是别人的名字。你校完了，一个错字没有。",
+     "笔转了一圈，还是到了你手里，笔帽换过，不漏了。"
+    ],
     "fork": {
      "text": "总编问：往后坐在屋里排版面，还是接着在外头跑？",
      "lead": {
@@ -247528,6 +249580,12 @@ var CONTENT: Content = {
      "fair": "进的出的差不多，房钱是够了。",
      "poor": "压了一架子货，房东来过一趟，没进门。"
     },
+    "seat": [
+     "街口第一个招牌",
+     "从桥上下来，头一眼看见的是你。对街那家送来一挂鞭。",
+     "街口那块挂了对街的招牌。你把自己的擦了两遍。",
+     "对街往河那边搬了。街口空了一天，第二天是你的。"
+    ],
     "fork": {
      "text": "房东问：往后往大里开，还是就守这一间？",
      "lead": {
@@ -247793,6 +249851,12 @@ var CONTENT: Content = {
      "fair": "包工头说齐是齐，慢了点。",
      "poor": "包工头一脚下去，那段墙倒了，说重砌。"
     },
+    "seat": [
+     "工棚里那张图桌",
+     "图纸摊开，压着四块砖。都围过来，等你先说。",
+     "图桌前头站着别人。你在架子上，听底下喊你的名字。",
+     "那位去了南边盖楼，把卷尺留在了图桌上，写着你的姓。"
+    ],
     "fork": {
      "text": "包工头问：往后领人干，还是专砌别人砌不了的？",
      "lead": {
@@ -248058,6 +250122,12 @@ var CONTENT: Content = {
      "fair": "韩老板照数给，说路上快一点。",
      "poor": "韩老板扣了一只花瓶的钱，瓶子碎在了二楼。"
     },
+    "seat": [
+     "院里头一个车位",
+     "不用倒车，抬脚就走。小秦路过，拍了拍你的车门。",
+     "头一个车位停了别人的车。你每天多倒一把，倒得更准了。",
+     "车位让出来了，地上拿白灰写了个你的姓。"
+    ],
     "fork": {
      "text": "韩老板问：往后坐在屋里派车，还是接着跑路？",
      "lead": {
@@ -248332,6 +250402,12 @@ var CONTENT: Content = {
      "fair": "团长说音准没问题，就是太小心。",
      "poor": "团长敲了敲谱架，说第二页重来，重来了四回。"
     },
+    "seat": [
+     "离指挥最近的椅子",
+     "坐下去，听得见指挥喘气。你把谱架往下调了一格。",
+     "椅子上是别人。你坐第二排，看得见那只手也在抖。",
+     "那把椅子推到了你跟前，上头搁着一块松香。"
+    ],
     "fork": {
      "text": "团长问：往后管排练，还是专心坐你那把椅子？",
      "lead": {
@@ -248601,6 +250677,12 @@ var CONTENT: Content = {
      "fair": "主任说挂是能挂，再亮一点。",
      "poor": "主任看了一眼，说这是哪位演员。"
     },
+    "seat": [
+     "有天窗的那间画室",
+     "下午三点，光正好落在画布上。你先坐着看了一下午。",
+     "天窗那间给了别人。你点着灯画，画出来一屋子黄昏。",
+     "那边把钥匙扔过来，说，光太好，睡不成午觉。"
+    ],
     "fork": {
      "text": "主任问：往后带一屋子人画，还是画你自己的？",
      "lead": {
@@ -248875,6 +250957,12 @@ var CONTENT: Content = {
      "fair": "涨的涨，掉的掉，校长说再练一个月。",
      "poor": "有两个孩子没来，校长问你知不知道为什么。"
     },
+    "seat": [
+     "场边那把高椅子",
+     "坐上去全场都看得见。坐了三分钟，又下去跟着跑了。",
+     "高椅子上坐了别人。你蹲在边线上，孩子们都往你这边看。",
+     "高椅子空了，椅背上挂着一只哨子，擦过的。"
+    ],
     "fork": {
      "text": "校长问：往后管一所体校，还是就带这一队？",
      "lead": {
@@ -249146,6 +251234,12 @@ var CONTENT: Content = {
      "fair": "主任问了三句，你答上来两句。",
      "poor": "主任问昨天夜里的体温，你翻了半天本子。"
     },
+    "seat": [
+     "走廊尽头那间屋",
+     "门牌换了。头一天，病人都走惯了，还是去了诊室找你。",
+     "门牌上是小岳的名字。你去敲门，两个人对着片子站了半天。",
+     "小岳去省里进修了，走以前把那盆花搬到了你门口。"
+    ],
     "fork": {
      "text": "主任问：往后管一个科，还是专攻一样病？",
      "lead": {
@@ -249426,6 +251520,161 @@ var CONTENT: Content = {
      "有人来借扳手，顺手带走一包盐",
      "老太太坐在门口歇脚，没买东西",
      "有人跑进来打电话，说生了生了"
+    ],
+    "grow": [
+     {
+      "title": "一台冰柜",
+      "text": "抬进来那天插不上电，半条街帮着找保险丝。",
+      "cost": 18
+     },
+     {
+      "title": "隔壁那半间",
+      "text": "墙打掉一半，货架能排两排了。孩子们在里头捉迷藏。",
+      "cost": 42
+     },
+     {
+      "title": "桥那头的分店",
+      "text": "两家店隔着一座桥。你在这头喊一声，那头真能听见。",
+      "cost": 88
+     }
+    ],
+    "regulars": [
+     {
+      "who": "攒瓶盖的",
+      "beats": [
+       {
+        "text": [
+         "一个孩子把三个瓶盖排在柜台上，问能不能当钱。"
+        ],
+        "a": {
+         "label": "能",
+         "text": "瓶盖收进抽屉，糖给了两颗。",
+         "fx": {
+          "mood": 6,
+          "guests": 20
+         }
+        },
+        "b": {
+         "label": "拿糖跟你换",
+         "text": "一个瓶盖一颗糖，写进了小本。",
+         "fx": {
+          "xp": 12
+         }
+        }
+       },
+       {
+        "text": [
+         "收过瓶盖的孩子长高了，来买圆规，说要考试。",
+         "本子上记着瓶盖的孩子来买圆规，说要考试。"
+        ],
+        "a": {
+         "label": "圆规送你",
+         "text": "过了一礼拜，柜台上多了张八十九分。",
+         "fx": {
+          "mood": 8
+         }
+        },
+        "b": {
+         "label": "收钱，送块橡皮",
+         "text": "橡皮用到只剩一点，也没舍得扔。",
+         "fx": {
+          "money": 1,
+          "guests": 30
+         }
+        }
+       },
+       {
+        "text": [
+         "拿过你圆规的人回来了，穿着西装，手里三个瓶盖。",
+         "留着你那块橡皮的人回来了，手里三个瓶盖。"
+        ],
+        "a": {
+         "label": "收下，糖管够",
+         "text": "三个瓶盖一直压在玻璃板底下。",
+         "fx": {
+          "mood": 10,
+          "xp": 15
+         }
+        },
+        "b": {
+         "label": "上柜台里来坐",
+         "text": "坐在小时候看不见的那一边，看了很久。",
+         "fx": {
+          "guests": 120,
+          "xp": 10
+         }
+        }
+       }
+      ]
+     },
+     {
+      "who": "夜班司机",
+      "beats": [
+       {
+        "text": [
+         "夜里一点，有人敲小窗要瓶水，问能不能坐会儿。"
+        ],
+        "a": {
+         "label": "搬把椅子出去",
+         "text": "两个人坐在门口，谁也没说话。",
+         "fx": {
+          "mood": 6,
+          "xp": 6
+         }
+        },
+        "b": {
+         "label": "把里屋灯开开",
+         "text": "趴着睡了四十分钟，走时把椅子摆正了。",
+         "fx": {
+          "guests": 40
+         }
+        }
+       },
+       {
+        "text": [
+         "坐过你那把椅子的司机来了，后座上有个大西瓜。",
+         "在你店里睡过一觉的司机来了，后座上有个大西瓜。"
+        ],
+        "a": {
+         "label": "当场切了",
+         "text": "一条街的人都出来吃，皮堆成小山。",
+         "fx": {
+          "mood": 8,
+          "guests": 40
+         }
+        },
+        "b": {
+         "label": "摆门口卖",
+         "text": "卖了一半，剩下一半两个人分了。",
+         "fx": {
+          "money": 3
+         }
+        }
+       },
+       {
+        "text": [
+         "请一条街吃过瓜的司机说，明天起不开夜车了。",
+         "跟你分过半个瓜的司机说，明天起不开夜车了。"
+        ],
+        "a": {
+         "label": "送一瓶水",
+         "text": "还是头一回那种。车开出去，按了三下喇叭。",
+         "fx": {
+          "mood": 8,
+          "xp": 10
+         }
+        },
+        "b": {
+         "label": "换你坐一回车",
+         "text": "绕着城开了一圈，表没打。",
+         "fx": {
+          "mood": 6,
+          "spark": true
+         }
+        }
+       }
+      ]
+     }
     ]
    },
    {
@@ -249468,6 +251717,158 @@ var CONTENT: Content = {
      "一个学生数着硬币，你多下了半把面",
      "有人吃完，把碗端回了后厨",
      "两个人吃一碗，要了两双筷子"
+    ],
+    "grow": [
+     {
+      "title": "六张新桌子",
+      "text": "旧桌子有条短腿，垫了好几年报纸。报纸你留着了。",
+      "cost": 20
+     },
+     {
+      "title": "楼上的雅座",
+      "text": "楼梯窄，端面得侧着身。窗边那桌，天天有人提前来占。",
+      "cost": 45
+     },
+     {
+      "title": "河那边的分号",
+      "text": "头一锅汤从老店舀过去的，抱着桶坐了六站车。",
+      "cost": 90
+     }
+    ],
+    "regulars": [
+     {
+      "who": "加班的人",
+      "beats": [
+       {
+        "text": [
+         "快打烊了进来一个人，脸色发白，问还有没有面。"
+        ],
+        "a": {
+         "label": "有，重新开火",
+         "text": "灶又点着了。那碗面连汤都喝干净了。",
+         "fx": {
+          "guests": 30,
+          "mood": 4
+         }
+        },
+        "b": {
+         "label": "只剩我那一碗",
+         "text": "一碗分两半，两个人对着吃。",
+         "fx": {
+          "mood": 8
+         }
+        }
+       },
+       {
+        "text": [
+         "你重新开过火的那个人，带来一桌同事，坐满了。",
+         "跟你分过一碗面的那个人，带来一桌同事，坐满了。"
+        ],
+        "a": {
+         "label": "小菜不要钱",
+         "text": "第二天来了两桌。",
+         "fx": {
+          "guests": 80
+         }
+        },
+        "b": {
+         "label": "多卧几个蛋",
+         "text": "九碗面九个蛋，一碗没数漏。",
+         "fx": {
+          "money": 2,
+          "xp": 8
+         }
+        }
+       },
+       {
+        "text": [
+         "领着两桌人来过的那个说，要搬走了，来吃末一碗。",
+         "数过九个蛋的那个说，要搬走了，来吃末一碗。"
+        ],
+        "a": {
+         "label": "教怎么做",
+         "text": "隔了两个月寄来一张照片，面是坨的。",
+         "fx": {
+          "mood": 10
+         }
+        },
+        "b": {
+         "label": "包一份带走",
+         "text": "汤和面分开装，路上四个钟头，还是热的。",
+         "fx": {
+          "guests": 60,
+          "xp": 12
+         }
+        }
+       }
+      ]
+     },
+     {
+      "who": "老两口",
+      "beats": [
+       {
+        "text": [
+         "一对老人要一碗面，两双筷子，还要一个空碗。"
+        ],
+        "a": {
+         "label": "下两碗，算一碗",
+         "text": "临走把碗摞好，筷子摆齐。",
+         "fx": {
+          "mood": 6
+         }
+        },
+        "b": {
+         "label": "分好了再端",
+         "text": "两碗一样多，上头的肉片也一样多。",
+         "fx": {
+          "xp": 12
+         }
+        }
+       },
+       {
+        "text": [
+         "摞碗的老两口，今天只来了一个。",
+         "你给分过面的老两口，今天只来了一个。"
+        ],
+        "a": {
+         "label": "还摆两双筷子",
+         "text": "那位看了看筷子，说，住院呢，快出来了。",
+         "fx": {
+          "mood": 6
+         }
+        },
+        "b": {
+         "label": "坐下陪着吃",
+         "text": "吃完又坐了会儿，说出院那天一起来。",
+         "fx": {
+          "guests": 30,
+          "xp": 8
+         }
+        }
+       },
+       {
+        "text": [
+         "两双筷子又用上了。老两口说，孙子想跟你学手艺。",
+         "出院了，一起来的，说孙子想跟你学手艺。"
+        ],
+        "a": {
+         "label": "明天就来",
+         "text": "第二天五点，门口站着个抱围裙的孩子。",
+         "fx": {
+          "xp": 18
+         }
+        },
+        "b": {
+         "label": "先来吃一个月",
+         "text": "吃到第九天，自己进后厨刷碗去了。",
+         "fx": {
+          "mood": 8,
+          "guests": 60
+         }
+        }
+       }
+      ]
+     }
     ]
    },
    {
@@ -249508,6 +251909,159 @@ var CONTENT: Content = {
      "一个孩子问，有没有讲大象的",
      "老先生来还书，说当年是偷的",
      "两个人同时伸手拿了一本"
+    ],
+    "grow": [
+     {
+      "title": "一架带轮的梯子",
+      "text": "一推，能从小说滑到地理。孩子们都来推。",
+      "cost": 18
+     },
+     {
+      "title": "楼上那层阁楼",
+      "text": "顶矮，得猫着腰。趴着看书的，倒说正好。",
+      "cost": 42
+     },
+     {
+      "title": "学校门口的分店",
+      "text": "只有六个平方。放学那半个钟头，书架都看不见。",
+      "cost": 88
+     }
+    ],
+    "regulars": [
+     {
+      "who": "蹭书的",
+      "beats": [
+       {
+        "text": [
+         "有个人天天来，站着看同一本，从来不买。"
+        ],
+        "a": {
+         "label": "搬把椅子过去",
+         "text": "第二天来，带了自己的坐垫。",
+         "fx": {
+          "mood": 6,
+          "guests": 20
+         }
+        },
+        "b": {
+         "label": "那本替你留着",
+         "text": "你在书里夹了张条：别卖。",
+         "fx": {
+          "xp": 12
+         }
+        }
+       },
+       {
+        "text": [
+         "带坐垫的那个说，看完了，能不能在你这儿写。",
+         "看你留的那本的人说，看完了，能不能在你这儿写。"
+        ],
+        "a": {
+         "label": "靠窗那张归你",
+         "text": "写了一冬天，废纸装了两筐。",
+         "fx": {
+          "mood": 8
+         }
+        },
+        "b": {
+         "label": "写完先给我看",
+         "text": "头一章你看到半夜，第二天就催第二章。",
+         "fx": {
+          "spark": true,
+          "xp": 10
+         }
+        }
+       },
+       {
+        "text": [
+         "在你窗边写了一冬天的人，抱来一摞新书，是自己的。",
+         "催过第二章的那本书，印出来了，抱来一摞。"
+        ],
+        "a": {
+         "label": "摆满橱窗",
+         "text": "橱窗里就这一本，摆了一个月。",
+         "fx": {
+          "guests": 120
+         }
+        },
+        "b": {
+         "label": "请人念一段",
+         "text": "念的是一家书店，里头有把椅子。",
+         "fx": {
+          "mood": 10,
+          "xp": 10
+         }
+        }
+       }
+      ]
+     },
+     {
+      "who": "老教师",
+      "beats": [
+       {
+        "text": [
+         "一个老人来卖书，六十本，本本都写满了字。"
+        ],
+        "a": {
+         "label": "全收，不拆开卖",
+         "text": "单放一架，贴了张条：这些有人读过。",
+         "fx": {
+          "xp": 14
+         }
+        },
+        "b": {
+         "label": "劝人留着",
+         "text": "背回去了。第二天又来，这回是来买的。",
+         "fx": {
+          "money": 2,
+          "guests": 20
+         }
+        }
+       },
+       {
+        "text": [
+         "那架写满字的书，天天有人打听是谁的。",
+         "背书回去的老人又来了，说家里没人听这些。"
+        ],
+        "a": {
+         "label": "办个礼拜天讲座",
+         "text": "头一回来了三个人，第二回坐到门外。",
+         "fx": {
+          "guests": 80
+         }
+        },
+        "b": {
+         "label": "请来店里坐班",
+         "text": "谁问哪本好，老人能说半个钟头。",
+         "fx": {
+          "mood": 6,
+          "money": 2
+         }
+        }
+       },
+       {
+        "text": [
+         "讲了一年礼拜天的老人，把书房钥匙搁在柜台上。",
+         "在你店里坐班的老人，把书房钥匙搁在柜台上。"
+        ],
+        "a": {
+         "label": "搬来，挂上名字",
+         "text": "一面墙的书，牌子上是老人的名字。",
+         "fx": {
+          "guests": 100,
+          "mood": 4
+         }
+        },
+        "b": {
+         "label": "先去帮着理理",
+         "text": "理出来一张老照片，是这条街。",
+         "fx": {
+          "mood": 10
+         }
+        }
+       }
+      ]
+     }
     ]
    },
    {
@@ -249549,6 +252103,157 @@ var CONTENT: Content = {
      "一个孩子趴在玻璃上看那把红的",
      "有人来换弦，坐下就不走了",
      "送水的放下桶，弹了半首"
+    ],
+    "grow": [
+     {
+      "title": "一间隔音的屋子",
+      "text": "墙上贴满了装鸡蛋的纸托。鼓手进去，街坊出来了。",
+      "cost": 20
+     },
+     {
+      "title": "楼上的大教室",
+      "text": "十二把椅子围一圈。头一堂课，窗底下站了一排家长。",
+      "cost": 45
+     },
+     {
+      "title": "带台子的那间",
+      "text": "台子只高一截，灯就两盏。头一晚谁也不肯先上去。",
+      "cost": 92
+     }
+    ],
+    "regulars": [
+     {
+      "who": "看琴的孩子",
+      "beats": [
+       {
+        "text": [
+         "趴玻璃的孩子进来了，问那把红的摸一下多少钱。"
+        ],
+        "a": {
+         "label": "不要钱，摸",
+         "text": "摸了一下弦，吓得缩回手，又摸了一下。",
+         "fx": {
+          "mood": 7
+         }
+        },
+        "b": {
+         "label": "会一首就让摸",
+         "text": "隔天来，用口哨吹了一首。",
+         "fx": {
+          "xp": 12
+         }
+        }
+       },
+       {
+        "text": [
+         "摸过红吉他的孩子抱来存钱罐，数了数，差一半。",
+         "吹过口哨的孩子抱来存钱罐，数了数，差一半。"
+        ],
+        "a": {
+         "label": "先拿走，慢慢还",
+         "text": "每礼拜六来，放下几个硬币，弹一段。",
+         "fx": {
+          "guests": 40,
+          "money": 1
+         }
+        },
+        "b": {
+         "label": "擦琴抵另一半",
+         "text": "擦了一个夏天，九把琴都认识了。",
+         "fx": {
+          "mood": 5,
+          "xp": 8
+         }
+        }
+       },
+       {
+        "text": [
+         "硬币还清那天，孩子说，学校演出，请你去。",
+         "擦了一夏天琴的孩子说，学校演出，请你去。"
+        ],
+        "a": {
+         "label": "关一天门去",
+         "text": "台上那把红的，弦是你前一天换的。",
+         "fx": {
+          "mood": 11
+         }
+        },
+        "b": {
+         "label": "把音箱借去",
+         "text": "礼堂后头都听得见，音箱上有你的招牌。",
+         "fx": {
+          "guests": 120
+         }
+        }
+       }
+      ]
+     },
+     {
+      "who": "调音师傅",
+      "beats": [
+       {
+        "text": [
+         "一个拎箱子的人听了听你那架旧琴，摇摇头。"
+        ],
+        "a": {
+         "label": "请您调一调",
+         "text": "调了一下午，走的时候说，琴是好琴。",
+         "fx": {
+          "guests": 25,
+          "mood": 3
+         }
+        },
+        "b": {
+         "label": "问哪儿不对",
+         "text": "那人按着一个键，按到第五遍，你听出来了。",
+         "fx": {
+          "xp": 14
+         }
+        }
+       },
+       {
+        "text": [
+         "给你调过琴的人说，耳朵不行了，工具想留给你。",
+         "教你听过一个键的人说，耳朵不行了，工具给你。"
+        ],
+        "a": {
+         "label": "收下，学着用",
+         "text": "头一架调了三天，那人坐在边上，只点头。",
+         "fx": {
+          "xp": 16
+         }
+        },
+        "b": {
+         "label": "您坐这儿教",
+         "text": "门口多了块小牌：礼拜三，教听音。",
+         "fx": {
+          "guests": 70,
+          "money": 1
+         }
+        }
+       },
+       {
+        "text": [
+         "那箱工具你使熟了。那人来，按了一个键，没说话。",
+         "礼拜三的课坐满了。那人按了一个键，没说话。"
+        ],
+        "a": {
+         "label": "也按一个",
+         "text": "两个人一人一个键，按到天黑。",
+         "fx": {
+          "mood": 11
+         }
+        },
+        "b": {
+         "label": "弹一首整的",
+         "text": "弹完了，那人说，准。",
+         "fx": {
+          "xp": 20
+         }
+        }
+       }
+      ]
+     }
     ]
    },
    {
@@ -249590,6 +252295,158 @@ var CONTENT: Content = {
      "一个孩子把太阳涂成了绿的",
      "退了休的老工人来学画机器",
      "有人站在橱窗外头，比着画自己"
+    ],
+    "grow": [
+     {
+      "title": "一扇朝北的大窗",
+      "text": "光一整天都不变。画的人都把凳子往那边挪。",
+      "cost": 20
+     },
+     {
+      "title": "隔壁那间大屋",
+      "text": "摆得下十八个画架。头一晚只来五个，你把灯全开着。",
+      "cost": 42
+     },
+     {
+      "title": "厂房里的画院",
+      "text": "顶有三层楼高。画大画的人站在梯子上喊你看。",
+      "cost": 90
+     }
+    ],
+    "regulars": [
+     {
+      "who": "画绿太阳的",
+      "beats": [
+       {
+        "text": [
+         "画绿太阳的孩子问你，太阳到底什么颜色。"
+        ],
+        "a": {
+         "label": "带出去看",
+         "text": "看了一傍晚，记下来十一种颜色。",
+         "fx": {
+          "xp": 12
+         }
+        },
+        "b": {
+         "label": "你画的就对",
+         "text": "绿太阳贴在墙正中，家长愣了一下。",
+         "fx": {
+          "mood": 6,
+          "guests": 15
+         }
+        }
+       },
+       {
+        "text": [
+         "记过十一种颜色的孩子说，不想画了，同学笑。",
+         "墙上那张绿太阳的孩子说，不想画了，同学笑。"
+        ],
+        "a": {
+         "label": "一起画张大的",
+         "text": "一面墙的绿太阳，笑的人也来画了。",
+         "fx": {
+          "guests": 60,
+          "mood": 4
+         }
+        },
+        "b": {
+         "label": "歇一阵再来",
+         "text": "画架留着，隔了两个月，自己坐回去了。",
+         "fx": {
+          "xp": 14
+         }
+        }
+       },
+       {
+        "text": [
+         "跟你画过一面墙的孩子考上了美院，来要那把凳子。",
+         "歇了一阵又回来的孩子考上了美院，来要那把凳子。"
+        ],
+        "a": {
+         "label": "拿去",
+         "text": "凳子腿上全是颜料，抱着上的火车。",
+         "fx": {
+          "mood": 10
+         }
+        },
+        "b": {
+         "label": "拿张画来换",
+         "text": "还是绿太阳，底下签了名。",
+         "fx": {
+          "guests": 80,
+          "xp": 8
+         }
+        }
+       }
+      ]
+     },
+     {
+      "who": "老钳工",
+      "beats": [
+       {
+        "text": [
+         "老工人画了一台机器，问你哪儿不像画。"
+        ],
+        "a": {
+         "label": "那颗螺丝真好",
+         "text": "螺丝像能拧下来。往后每张都有一颗。",
+         "fx": {
+          "mood": 6
+         }
+        },
+        "b": {
+         "label": "教您虚着点",
+         "text": "擦掉半边，看了半天，说，是起雾的早班。",
+         "fx": {
+          "xp": 12
+         }
+        }
+       },
+       {
+        "text": [
+         "张张都画螺丝的那位说，厂子要拆，想去画下来。",
+         "画雾里机器的那位说，厂子要拆，想去画下来。"
+        ],
+        "a": {
+         "label": "陪着去",
+         "text": "两个人坐在空车间里，画了三个下午。",
+         "fx": {
+          "spark": true,
+          "mood": 5
+         }
+        },
+        "b": {
+         "label": "全班都去",
+         "text": "十八个人各画一角，拼起来正好一个厂。",
+         "fx": {
+          "guests": 70
+         }
+        }
+       },
+       {
+        "text": [
+         "车间那三张画挂出来，厂里的老人站满了屋子。",
+         "拼起来的那个厂挂出来，老人站满了屋子。"
+        ],
+        "a": {
+         "label": "送给厂里",
+         "text": "挂在新厂门厅，底下写着两个人的名字。",
+         "fx": {
+          "mood": 8,
+          "xp": 10
+         }
+        },
+        "b": {
+         "label": "都来添一笔",
+         "text": "一人添了一笔，有人添了只搪瓷缸。",
+         "fx": {
+          "guests": 120
+         }
+        }
+       }
+      ]
+     }
     ]
    },
    {
@@ -249633,6 +252490,158 @@ var CONTENT: Content = {
      "一个孩子拿来一只不会走的铁青蛙",
      "有人问，伞修不修",
      "老人来取表，听了听，笑了"
+    ],
+    "grow": [
+     {
+      "title": "一台旧车床",
+      "text": "论斤买的，修了九天。转起来那下，一屋子灯都暗了暗。",
+      "cost": 18
+     },
+     {
+      "title": "后头的小院",
+      "text": "停得下三十辆车。修好的排左边，等着的排右边。",
+      "cost": 40
+     },
+     {
+      "title": "装着铺子的三轮",
+      "text": "一整间铺子装在车上。铃一响，楼上就有人往下喊。",
+      "cost": 80
+     }
+    ],
+    "regulars": [
+     {
+      "who": "铁青蛙",
+      "beats": [
+       {
+        "text": [
+         "拿铁青蛙来的孩子等在边上，问你它疼不疼。"
+        ],
+        "a": {
+         "label": "拆开给你看",
+         "text": "齿轮摆了一桌，孩子数了两遍，十四个。",
+         "fx": {
+          "xp": 12
+         }
+        },
+        "b": {
+         "label": "修好听它说",
+         "text": "青蛙跳了九下，掉下桌子，又跳。",
+         "fx": {
+          "mood": 7
+         }
+        }
+       },
+       {
+        "text": [
+         "数过齿轮的孩子抱来个闹钟，自己拆的，装不回去。",
+         "青蛙跳过九下的孩子抱来个闹钟，拆了装不回去。"
+        ],
+        "a": {
+         "label": "一块儿装",
+         "text": "多出来一个零件，钟照走。零件归了孩子。",
+         "fx": {
+          "mood": 7,
+          "guests": 20
+         }
+        },
+        "b": {
+         "label": "你再试试",
+         "text": "试到天黑，响了，一条街的人都探头。",
+         "fx": {
+          "xp": 14
+         }
+        }
+       },
+       {
+        "text": [
+         "兜里揣着那个零件的孩子，开着自己造的车来了。",
+         "自己修响过闹钟的孩子，开着自己造的车来了。"
+        ],
+        "a": {
+         "label": "坐上去试试",
+         "text": "走了四百米，熄了火，两个人笑着推回来。",
+         "fx": {
+          "mood": 11
+         }
+        },
+        "b": {
+         "label": "先看看底下",
+         "text": "你趴着看了半天，说，这焊口比我的好。",
+         "fx": {
+          "guests": 60,
+          "xp": 12
+         }
+        }
+       }
+      ]
+     },
+     {
+      "who": "听收音机的",
+      "beats": [
+       {
+        "text": [
+         "抱收音机的老人想听一个台，那个台早没了。"
+        ],
+        "a": {
+         "label": "先修响再说",
+         "text": "响了，是别的台。老人说，也行。",
+         "fx": {
+          "money": 2,
+          "xp": 6
+         }
+        },
+        "b": {
+         "label": "去找旧带子",
+         "text": "托了四个人，找着半段，录进去了。",
+         "fx": {
+          "mood": 7
+         }
+        }
+       },
+       {
+        "text": [
+         "听别的台也行的老人又来了，没坏，说来坐坐。",
+         "听过半段旧带子的老人又来了，没坏，说来坐坐。"
+        ],
+        "a": {
+         "label": "沏壶茶",
+         "text": "从天亮坐到点灯，讲完了结婚那天。",
+         "fx": {
+          "mood": 7,
+          "guests": 20
+         }
+        },
+        "b": {
+         "label": "递把改锥",
+         "text": "老人从前修飞机的，一下午修了六样。",
+         "fx": {
+          "money": 3,
+          "xp": 8
+         }
+        }
+       },
+       {
+        "text": [
+         "讲过结婚那天的老人，把收音机搁下，说归你了。",
+         "修过飞机的老人，把收音机搁下，说归你了。"
+        ],
+        "a": {
+         "label": "摆这儿天天开",
+         "text": "来取东西的，都要站着听一会儿。",
+         "fx": {
+          "guests": 110
+         }
+        },
+        "b": {
+         "label": "您留着，我上门",
+         "text": "一礼拜去一回，也没什么可修的。",
+         "fx": {
+          "mood": 10
+         }
+        }
+       }
+      ]
+     }
     ]
    },
    {
@@ -249674,6 +252683,157 @@ var CONTENT: Content = {
      "有人来修漏了气的球",
      "两个老头为一个擦边球吵进了门",
      "有人买了跳绳，出门就跳上了"
+    ],
+    "grow": [
+     {
+      "title": "试鞋的小跑道",
+      "text": "屋里铺了十二米。孩子们试完鞋不走，排着队跑。",
+      "cost": 20
+     },
+     {
+      "title": "二楼的球台",
+      "text": "三张台子一字排开。走在街上，抬头就听得见。",
+      "cost": 45
+     },
+     {
+      "title": "河边的球场",
+      "text": "荒地平了一冬天。开场那天，球门是两个书包。",
+      "cost": 92
+     }
+    ],
+    "regulars": [
+     {
+      "who": "爱跑的孩子",
+      "beats": [
+       {
+        "text": [
+         "试了七双鞋的孩子，兜里的钱只够买一副鞋带。"
+        ],
+        "a": {
+         "label": "送双旧的",
+         "text": "大半码，塞了团纸，绕着街跑了一圈。",
+         "fx": {
+          "mood": 7
+         }
+        },
+        "b": {
+         "label": "跑赢我就赊",
+         "text": "你跑到一半就喘了。本子上多一个名字。",
+         "fx": {
+          "xp": 12
+         }
+        }
+       },
+       {
+        "text": [
+         "穿着你送的那双鞋，拿了区里第二，来给你看牌子。",
+         "赊的鞋钱还清了，拿了区里第二，来给你看牌子。"
+        ],
+        "a": {
+         "label": "差多少",
+         "text": "差半步。从那天起，天天早上在你门口起跑。",
+         "fx": {
+          "spark": true,
+          "xp": 6
+         }
+        },
+        "b": {
+         "label": "挂店里",
+         "text": "挂了一礼拜，又来要回去，戴着睡觉。",
+         "fx": {
+          "guests": 60
+         }
+        }
+       },
+       {
+        "text": [
+         "天天在你门口起跑的那个，今天上电视了。",
+         "牌子在你店里挂过的那个，今天上电视了。"
+        ],
+        "a": {
+         "label": "电视搬到门口",
+         "text": "一条街站着看完的，没人坐下。",
+         "fx": {
+          "guests": 120
+         }
+        },
+        "b": {
+         "label": "去看台上喊",
+         "text": "你喊哑了。冲线以后，先往你这边看。",
+         "fx": {
+          "mood": 12
+         }
+        }
+       }
+      ]
+     },
+     {
+      "who": "老球友",
+      "beats": [
+       {
+        "text": [
+         "吵擦边球的两位，一个说擦着了，一个说没有。"
+        ],
+        "a": {
+         "label": "重打这一分",
+         "text": "重打了五回，回回擦边。",
+         "fx": {
+          "xp": 10,
+          "mood": 3
+         }
+        },
+        "b": {
+         "label": "都算赢",
+         "text": "一人一瓶汽水，喝完又吵上了。",
+         "fx": {
+          "money": 1,
+          "guests": 15
+         }
+        }
+       },
+       {
+        "text": [
+         "重打过五回的两位，今天只来了一位，拿着两把拍子。",
+         "喝完汽水又吵的两位，今天只来了一位，拿着两把拍子。"
+        ],
+        "a": {
+         "label": "我陪您打",
+         "text": "让了你四个球，说等那位腿好了，别告诉。",
+         "fx": {
+          "xp": 14
+         }
+        },
+        "b": {
+         "label": "去那位家里打",
+         "text": "饭桌当球台，中间摆了一排书。",
+         "fx": {
+          "mood": 8
+         }
+        }
+       },
+       {
+        "text": [
+         "腿好了，两位都来了，要打一场大的，请你当裁判。",
+         "在饭桌上打过的两位都来了，请你当裁判。"
+        ],
+        "a": {
+         "label": "照规矩吹",
+         "text": "打到十七平，路灯亮了，还没完。",
+         "fx": {
+          "guests": 90
+         }
+        },
+        "b": {
+         "label": "擦边全算进",
+         "text": "两位一起瞪你，说，不行。",
+         "fx": {
+          "mood": 9,
+          "xp": 8
+         }
+        }
+       }
+      ]
+     }
     ]
    },
    {
@@ -249716,6 +252876,157 @@ var CONTENT: Content = {
      "有家长在楼下等，搓着手",
      "从前的学生来还那本字典",
      "有人在门缝里塞了一袋橘子"
+    ],
+    "grow": [
+     {
+      "title": "二十张新桌子",
+      "text": "桌面上一道刻痕也没有。头一个礼拜，有人刻了个早。",
+      "cost": 18
+     },
+     {
+      "title": "夜里的自习室",
+      "text": "亮到十一点半。末一个走的关灯，钥匙搁在花盆底下。",
+      "cost": 40
+     },
+     {
+      "title": "山里的那间教室",
+      "text": "暑假去的，点了四十天灯。走那天，孩子们跟着车跑。",
+      "cost": 85
+     }
+    ],
+    "regulars": [
+     {
+      "who": "画飞机的",
+      "beats": [
+       {
+        "text": [
+         "末一排那个三天没说话，本子上画的全是飞机。"
+        ],
+        "a": {
+         "label": "拿飞机出道题",
+         "text": "问几点飞到，末一排头一个算出来。",
+         "fx": {
+          "xp": 12
+         }
+        },
+        "b": {
+         "label": "先画完吧",
+         "text": "画完了，抬头问，升力怎么算。",
+         "fx": {
+          "mood": 6
+         }
+        }
+       },
+       {
+        "text": [
+         "算过飞机几点到的孩子说，家里让看店，不念了。",
+         "问过升力的孩子说，家里让看店，不念了。"
+        ],
+        "a": {
+         "label": "去家里说说",
+         "text": "在柜台边坐到半夜，临走家里说，念。",
+         "fx": {
+          "mood": 7,
+          "guests": 20
+         }
+        },
+        "b": {
+         "label": "晚上单独上",
+         "text": "店关了门来，九点上到十一点，没缺过一天。",
+         "fx": {
+          "xp": 16
+         }
+        }
+       },
+       {
+        "text": [
+         "你去家里说过情的孩子寄来一张票，是试飞那天的。",
+         "晚上来单独上课的孩子寄来一张票，是试飞那天的。"
+        ],
+        "a": {
+         "label": "去看",
+         "text": "飞机从头顶过去，你跟旁边的人说，我教的。",
+         "fx": {
+          "mood": 12
+         }
+        },
+        "b": {
+         "label": "票贴在墙上",
+         "text": "来上课的都问那是什么，你就讲一遍。",
+         "fx": {
+          "guests": 100
+         }
+        }
+       }
+      ]
+     },
+     {
+      "who": "楼下的家长",
+      "beats": [
+       {
+        "text": [
+         "楼下等孩子的家长，天天站着，下雨也站着。"
+        ],
+        "a": {
+         "label": "请上来坐",
+         "text": "坐在末一排，跟着听，记了半本。",
+         "fx": {
+          "guests": 25,
+          "mood": 3
+         }
+        },
+        "b": {
+         "label": "送把伞下去",
+         "text": "第二天伞还回来，里头裹着六个橘子。",
+         "fx": {
+          "mood": 6
+         }
+        }
+       },
+       {
+        "text": [
+         "记了半本的家长问，我这岁数，还能不能学。",
+         "拿橘子还伞的家长问，我这岁数，还能不能学。"
+        ],
+        "a": {
+         "label": "能，明天来",
+         "text": "两代人坐一张桌子，抢一块橡皮。",
+         "fx": {
+          "guests": 40,
+          "mood": 4
+         }
+        },
+        "b": {
+         "label": "先借书回去看",
+         "text": "一本书看了两个月，每页都折了角。",
+         "fx": {
+          "xp": 14
+         }
+        }
+       },
+       {
+        "text": [
+         "跟孩子抢过橡皮的家长，考下来一张证，给你看。",
+         "把书折满了角的家长，考下来一张证，给你看。"
+        ],
+        "a": {
+         "label": "贴墙上",
+         "text": "半面墙的录取信里，就这张是四十六岁的。",
+         "fx": {
+          "guests": 90
+         }
+        },
+        "b": {
+         "label": "来我这儿上班",
+         "text": "管着一屋子孩子喝水，谁也不敢剩。",
+         "fx": {
+          "money": 4,
+          "mood": 5
+         }
+        }
+       }
+      ]
+     }
     ]
    },
    {
@@ -249757,7 +253068,279 @@ var CONTENT: Content = {
      "老人量完血压，坐着聊了半个钟头",
      "一个孩子给兔子来看病",
      "上回发烧的那个，蹦着进来的"
+    ],
+    "grow": [
+     {
+      "title": "一张推拿的床",
+      "text": "找木匠打的。头一个躺上去的是木匠，当场睡着了。",
+      "cost": 22
+     },
+     {
+      "title": "拍片子的机器",
+      "text": "机器一开，隔壁的电视就花。隔壁说，没事，拍你的。",
+      "cost": 48
+     },
+     {
+      "title": "山脚下的诊点",
+      "text": "一礼拜去两天。头一天，来的人自带板凳，排到了树下。",
+      "cost": 95
+     }
+    ],
+    "regulars": [
+     {
+      "who": "抱兔子的",
+      "beats": [
+       {
+        "text": [
+         "抱兔子来的孩子说，它两天没吃东西了。"
+        ],
+        "a": {
+         "label": "先听听心跳",
+         "text": "听诊器递过去，孩子听见了，张着嘴。",
+         "fx": {
+          "mood": 7
+         }
+        },
+        "b": {
+         "label": "我查查书",
+         "text": "翻了半宿，是牙长了。磨短，吃了一根胡萝卜。",
+         "fx": {
+          "xp": 14
+         }
+        }
+       },
+       {
+        "text": [
+         "听过兔子心跳的孩子手划破了，咬着牙没哭。",
+         "兔子吃过胡萝卜的孩子手划破了，咬着牙没哭。"
+        ],
+        "a": {
+         "label": "哭也行",
+         "text": "哭完了，缝了四针，一声没吭。",
+         "fx": {
+          "mood": 6,
+          "guests": 20
+         }
+        },
+        "b": {
+         "label": "你来数针",
+         "text": "数到四。往后见人就说，我缝过四针。",
+         "fx": {
+          "guests": 45
+         }
+        }
+       },
+       {
+        "text": [
+         "哭完才缝针的那个孩子念了医，来你这儿实习。",
+         "自己数过四针的那个孩子念了医，来你这儿实习。"
+        ],
+        "a": {
+         "label": "头一天先扫地",
+         "text": "扫完了，把听诊器也焐热了。",
+         "fx": {
+          "mood": 9
+         }
+        },
+        "b": {
+         "label": "直接坐诊",
+         "text": "头一个病人是只兔子，兔子也有病历。",
+         "fx": {
+          "guests": 90,
+          "xp": 10
+         }
+        }
+       }
+      ]
+     },
+     {
+      "who": "三楼那位",
+      "beats": [
+       {
+        "text": [
+         "三楼那位不肯吃药，药片全埋在花盆里。"
+        ],
+        "a": {
+         "label": "换成药水",
+         "text": "喝了，说难喝，问明天还有没有。",
+         "fx": {
+          "xp": 12
+         }
+        },
+        "b": {
+         "label": "看看花长没长",
+         "text": "花没长高。那位自己笑了，把药吃了。",
+         "fx": {
+          "mood": 7
+         }
+        }
+       },
+       {
+        "text": [
+         "嫌药水难喝的那位，想下楼。十年没下过了。",
+         "花盆里埋过药的那位，想下楼。十年没下过了。"
+        ],
+        "a": {
+         "label": "背下去",
+         "text": "树底下坐了一个钟头，过路的都认了一遍。",
+         "fx": {
+          "mood": 9
+         }
+        },
+        "b": {
+         "label": "一天下一级",
+         "text": "练了两个月。下到底那天，楼上都鼓掌。",
+         "fx": {
+          "xp": 16
+         }
+        }
+       },
+       {
+        "text": [
+         "在树底下认过人的三楼那位，自己走到你门口来了。",
+         "一天下一级的三楼那位，自己走到你门口来了。"
+        ],
+        "a": {
+         "label": "量个血压",
+         "text": "你写在纸上，那位把那张纸要走了。",
+         "fx": {
+          "guests": 80,
+          "mood": 4
+         }
+        },
+        "b": {
+         "label": "什么也不量",
+         "text": "坐下喝了杯水，说，我就是走走。",
+         "fx": {
+          "mood": 11
+         }
+        }
+       }
+      ]
+     }
     ]
+   }
+  ],
+  "pupils": [
+   {
+    "name": "小贺",
+    "in": "小贺来报到，鞋是湿的，说抄了条近道，掉沟里了。",
+    "steps": [
+     "小贺头一样活就干反了。拆开重来，这回贴了张条，写着上下。",
+     "小贺问了二十三个为什么。第二十四个，你也不知道。",
+     "小贺中午没吃饭，把昨天那件又做了一遍，搁在你桌上，没说话。",
+     "有人来找你，小贺说，我先看看。看完了，人家谢了谢，走了。"
+    ],
+    "out": "小贺自己顶了一天。晚上来交钥匙，鞋是干的。",
+    "back": "小贺托人捎来一双胶鞋，说沟还在。"
+   },
+   {
+    "name": "小秋",
+    "in": "小秋不爱说话。你说了一上午，小秋点了三回头。",
+    "steps": [
+     "小秋把你说的都画下来了，一页一个小人，那个小人是你。",
+     "小秋今天说了一句完整的话，说，这样是不是快点。是快点。",
+     "有人当着面说小秋不行。小秋把活递过去，那人看了半天，没话了。",
+     "新来的都去问小秋。小秋不说话，拿手指一下，都懂。"
+    ],
+    "out": "小秋出师那天说了四十多个字，是写在纸上念的。",
+    "back": "小秋寄来一张画，小人变成了两个。"
+   },
+   {
+    "name": "石头",
+    "in": "石头力气大，头一天，把门把手拧下来了。",
+    "steps": [
+     "石头学着轻一点。拿鸡蛋练的，练了一筐，屋里吃了三天炒鸡蛋。",
+     "石头手里的东西头一回没坏。大伙都站起来看。",
+     "石头把门把手修好了，比从前还紧，得两只手拧。",
+     "最细的那样活，石头屏着气做完了，才想起来喘。"
+    ],
+    "out": "石头出师，跟你握手，你疼得没说出话来，石头当你舍不得。",
+    "back": "石头说那边的门把手都好好的。"
+   },
+   {
+    "name": "阿灵",
+    "in": "阿灵一学就会，会了就坐不住，一上午看了八回窗户。",
+    "steps": [
+     "阿灵走了一条近道，省了一半工夫，也漏了一步。你没说，等着。",
+     "漏的那步找上门来了。阿灵脸红到耳朵，重做了一天。",
+     "阿灵头一回做到最后一步，又回头看了一遍。",
+     "阿灵教人了，说，别走近道，我走过。"
+    ],
+    "out": "阿灵出师，把窗户跟前那个座让给了新来的。",
+    "back": "阿灵来信说，那边没有窗户，挺好。"
+   },
+   {
+    "name": "大勇",
+    "in": "大勇四十多了，从别的行当改过来的，头一句是，我学得慢。",
+    "steps": [
+     "大勇每天早来一个钟头，本子记到了第三本。",
+     "大勇的老花镜忘在家里，你把自己的递过去，度数一样。",
+     "从前那行的本事用上了。大勇比划了一下，你也学会了一样。",
+     "大勇的孩子来接，在门口站着看了很久，喊了声爸。"
+    ],
+    "out": "大勇出师那天请了一家子来，头一杯敬你，第二杯敬那三个本子。",
+    "back": "大勇说孩子也想来学，先让考完试。"
+   },
+   {
+    "name": "小麦",
+    "in": "小麦坐了一夜火车来的，背着一袋子花生，进门先给大伙分了。",
+    "steps": [
+     "小麦想家，躲在楼梯底下吃花生。你也坐过去，吃了一把。",
+     "小麦把头一个月的工钱寄回去了，自己吃了半个月馒头。食堂多给盛了菜。",
+     "小麦的活让人点了名，隔壁都过来问是谁做的。",
+     "小麦领着个老乡来，说，师傅，我教，您看着就行。"
+    ],
+    "out": "小麦出师，回了趟家。回来背着两袋子花生，一袋是给你一个人的。",
+    "back": "小麦那边的花生又下来了，寄了一箱。"
+   },
+   {
+    "name": "冬子",
+    "in": "冬子是让家里押着来的，坐下头一句，我就待三天。",
+    "steps": [
+     "第四天，冬子来了，说落了件衣裳。衣裳拿上，又坐下了。",
+     "冬子跟你争起来了，争得脸红脖子粗。争完一试，冬子对。",
+     "冬子的家里人来问，听不听话。你说，不听，挺好。",
+     "半夜灯亮着，是冬子，说还差一点，差一点就走。"
+    ],
+    "out": "冬子出师，说好了走，在门口转了三圈，问，明天还来行不行。",
+    "back": "冬子还是那句话，说就再待三天。"
+   },
+   {
+    "name": "小乔",
+    "in": "小乔左手使家伙。这屋里的东西，都是给右手预备的。",
+    "steps": [
+     "你也换了左手干了一天，晚上筷子都拿不住，明白了。",
+     "小乔自己改了一套，挂在墙左边。有人拿错了，用着别扭。",
+     "有一处，谁的手也伸不进去。小乔左手一探，好了。",
+     "又来了个左撇子，站在门口不敢进。小乔把那套递了过去。"
+    ],
+    "out": "小乔出师，跟你握的是左手。你准备好了，也伸的左手。",
+    "back": "小乔那边，墙左边挂满了。"
+   },
+   {
+    "name": "小伍",
+    "in": "小伍爱笑，做坏了也笑。头一天，笑了十一回。",
+    "steps": [
+     "小伍今天没笑，低着头。你把自己头一年做坏的那件翻出来给看。笑了。",
+     "小伍给每样家伙都起了名字，如今大伙都跟着叫。",
+     "来了位难伺候的，一屋子人都躲。小伍去了，一会儿，那位也笑了。",
+     "小伍做成一件，没笑，看了很久。你知道，成了。"
+    ],
+    "out": "小伍出师，一屋子人都哭了，就小伍笑着，笑着笑着跑出去了。",
+    "back": "小伍打电话来，没说话，先笑了半天。"
+   },
+   {
+    "name": "小安",
+    "in": "小安说，我妈跟您学过。你看了看那双手，是像。",
+    "steps": [
+     "小安带来一个旧本子，是当年那本，你的字还在上头。",
+     "小安会的头一手，是家里教的，也是你教的。",
+     "旧本子上有一处错了三十年。小安指给你看，你拿笔改了过来。",
+     "小安的妈来了，站在门口。三个人谁也没先说话，都笑了。"
+    ],
+    "out": "小安出师，把旧本子留给你，说家里那位说了，物归原主。",
+    "back": "小安问，本子最后那页空着，写点什么。"
    }
   ],
   "gives": [
@@ -249770,7 +253353,10 @@ var CONTENT: Content = {
    "wk_moved",
    "wk_open",
    "wk_two",
-   "wk_goods"
+   "wk_goods",
+   "wk_taught",
+   "wk_big",
+   "wk_regular"
   ]
  },
  "folk": {

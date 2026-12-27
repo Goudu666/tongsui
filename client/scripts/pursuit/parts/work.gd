@@ -131,10 +131,21 @@ func _mine(box: VBoxContainer) -> void:
 	box.add_child(Papers.Badge.new(ui._color(), {
 		"mark": SHOP_MARKS.get(str(till.get("k", "")), MARKS.get(id, "工")), "title": rank(id, lv, d), "trade": _trade(d), "lv": lv, "pct": int(row[1]),
 		"next": "再往上是" + rank(id, lv + 1, d) if lv < 10 else "这一行走到头了", "foe": int(d.get("foe", 0)), "people": people,
+		"hot": bool(d.get("hot", false)), "seat": str(d.get("seat", "")),
 		"review": "%s还有 %d 轮" % [str(T.dict(c.get("review")).get("name", "考评")), int(d.get("rev", 0))] if d.has("rev") else "干上一轮就认识人了",
 		"perf": int(d.get("perf", 0)), "stars": int(d.get("stars", 0)),
 		"ta": "%s：%s · %s" % [ui._name(), _trade(ta), rank(str(ta.id), int(ta.get("lv", 0)), ta)] if ta.has("id") and ui._ta_here() else "",
 	}))
+	if str(d.get("seat", "")) == "open":
+		Kit.label(box, "%s还空着，谁先到八级归谁" % str(T.list(c.get("seat"))[0]), P.FS_LABEL, P.INK_MID)
+	var pupil := T.list(d.get("pupil"))
+	if pupil.size() == 2 or int(d.get("taught", 0)) > 0:
+		var bits := PackedStringArray()
+		if pupil.size() == 2:
+			bits.append("%s跟着你学，学了 %d%%" % [str(pupil[0]), int(pupil[1]) * 25])
+		if int(d.get("taught", 0)) > 0:
+			bits.append("教出来过 %d 个" % int(d.taught))
+		Kit.label(box, "。".join(bits), P.FS_LABEL, P.INK_MID)
 	var task := T.list(d.get("task"))
 	if task.size() >= 3:
 		var w := T.way(T.hobby(ui.m.content, id), str(task[0]))
@@ -142,12 +153,8 @@ func _mine(box: VBoxContainer) -> void:
 		var t := Papers.Task.new(ui._color(), {"head": str(who.boss) + "交代", "title": str(w.get("name", "")), "n": int(task[1]), "need": int(task[2]), "doing": doing})
 		t.pressed.connect(func(): ui._choose(id, str(task[0])))
 		box.add_child(t)
-	elif not till.is_empty():
-		var k := shop(str(till.k))
-		var goods := T.list(k.get("goods"))
-		var g := int(till.get("goods", 0))
-		var have := PackedStringArray(goods.slice(0, g).map(func(x): return str(x.title)))
-		Kit.label(box, "来过 %d 位客人。%s" % [int(till.get("guests", 0)), "店里有：" + "、".join(have) if g > 0 else "头一样招牌货还在琢磨"], P.FS_LABEL, P.INK_MID)
+	if not till.is_empty():
+		_front(box, till)
 	# 店里还接着老手艺的（面馆里照样颠勺）：两样都摆
 	var also := str(shop(str(till.get("k", ""))).get("also", ""))
 	if ui._pick != also or also == "":
@@ -166,11 +173,30 @@ func _mine(box: VBoxContainer) -> void:
 	ui.fill_ways(box)
 
 
+## 自己的店：店面画出来，底下一条是攒钱要添的下一样
+func _front(box: VBoxContainer, till: Dictionary) -> void:
+	var k := shop(str(till.k))
+	var met := T.list(till.get("met"))
+	var folk: Array = []
+	for i in met.size():
+		folk.append([str(T.dict(T.list(k.get("regulars"))[i]).get("who", "")), int(met[i])])
+	box.add_child(Papers.Front.new(ui._color(), {"mark": SHOP_MARKS.get(str(till.k), "店"), "sign": str(till.get("sign", "")), "goods": T.list(k.get("goods")).map(func(x): return str(x.title)), "have": int(till.get("goods", 0)),
+		"grow": int(till.get("grow", 0)), "regulars": folk, "today": int(till.get("today", 0)), "best": int(till.get("best", 0)), "guests": int(till.get("guests", 0))}))
+	var steps := T.list(k.get("grow"))
+	var at := int(till.get("grow", 0))
+	if at >= steps.size():
+		return
+	var g := T.dict(steps[at])
+	var b := Papers.Task.new(ui._color(), {"head": "店里想添", "title": str(g.title), "cost": float(g.cost), "have": purse(), "lock": str(till.get("cant", ""))})
+	b.pressed.connect(func(): send({"grow": true}))
+	box.add_child(b)
+
+
 func _jobs(box: VBoxContainer) -> void:
 	var d := mine()
 	Kit.label(box, "换一行，身边的人也换。从前练到的级数留着，哪天回来接着干", P.FS_LABEL, P.INK_MID)
 	var grid := _grid(box)
-	for c in careers():
+	for c in _near_first(careers()):
 		if str(c.id) == str(d.get("id", "")):
 			continue
 		var hob := T.hobby(ui.m.content, str(c.id))
@@ -191,7 +217,7 @@ func _shops(box: VBoxContainer) -> void:
 		var j := Papers.Offer.new(ui._color(), {"mark": SHOP_MARKS.get(str(ta_till.k), "店"), "title": str(ta_till.get("sign", "")), "line": "%s的店" % ui._name(), "note": "去一起守着，招牌写两个人"})
 		j.pressed.connect(_ask.bind(["join", str(ta_till.k)]))
 		grid.add_child(j)
-	for k in shops():
+	for k in _near_first(shops()):
 		var cost := float(k.cost)
 		var no := why_not(T.dict(k.need), cost)
 		if not till.is_empty():
@@ -296,9 +322,42 @@ func why_not(need: Dictionary, cost: float) -> String:
 	var flags: Array = ui._flags()
 	var any := T.list(need.get("any"))
 	if not any.is_empty() and not any.any(func(f): return flags.has(f)):
-		return str(need.get("say", "还不够"))
-	var have := float(T.dict(T.dict(ui.m.life.get("persons")).get(str(ui.m.my_role))).get("money", 0.0)) if ui.m.life is Dictionary else 0.0
-	return "本钱还差一点" if cost > have else ""
+		var g := gap(need)
+		return "%s再练 %d 级就收" % [str(g[1]), int(g[0])] if int(g[0]) <= 2 else str(need.get("say", "还不够"))
+	return "本钱还差一点" if cost > purse() else ""
+
+
+## 离够格还差几级、是哪一样：[几级, 叫什么]。不是靠练级的给 99
+func gap(need: Dictionary) -> Array:
+	var out: Array = [99, ""]
+	for f in T.list(need.get("any")):
+		var bits := str(f).split("_")
+		if bits.size() != 3 or not bits[0] in ["pu", "pl"]:
+			continue
+		for h in T.hobbies(ui.m.content):
+			if str(h.id if bits[0] == "pu" else h.line) != bits[1]:
+				continue
+			var lv := T.level(ui.mine, str(h.id))
+			if lv > 0 and int(bits[2]) - lv < int(out[0]):
+				out = [maxi(1, int(bits[2]) - lv), str(h.name)]
+	return out
+
+
+## 收我的排前头，再练几级就收的跟着，差得远的在后头。一样的照原来的次序
+func _near_first(rows: Array) -> Array:
+	var flags: Array = ui._flags()
+	var far := func(x) -> int:
+		var need := T.dict(x.need)
+		var any := T.list(need.get("any"))
+		var ok := any.is_empty() or any.any(func(f): return flags.has(f))
+		return (0 if float(need.get("money", x.get("cost", 0))) <= purse() else 1) if ok else 1 + int(gap(need)[0])
+	var out: Array = range(rows.size()).map(func(i): return [far.call(rows[i]), i])
+	out.sort()
+	return out.map(func(r): return rows[r[1]])
+
+
+func purse() -> float:
+	return float(T.dict(T.dict(ui.m.life.get("persons")).get(str(ui.m.my_role))).get("money", 0.0)) if ui.m.life is Dictionary else 0.0
 
 
 func _price(cost: float) -> String:

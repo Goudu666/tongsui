@@ -2,7 +2,8 @@ extends RefCounted
 ## 「工作」那页的几张纸（docs/WORK.md 第 7 节），只画，字和数都是 parts/work.gd 理好的：
 ##   Badge   工牌：哪一行、什么职位、十级的楼梯（我和对头各站在哪一级）、三个人各有多近、离考评还多远
 ##   Offer   换一行、开店的一张票
-##   Task    今天交代的那件活：点一下就去干
+##   Task    今天交代的那件活：点一下就去干；店里攒钱要添的那样也用它（画成一条）
+##   Front   自己的店面：招牌、橱窗里的招牌货、做大了几步、门口站着的熟客、今天来了几位
 
 const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
@@ -10,6 +11,7 @@ const Paper := preload("res://scripts/ui/paper.gd")
 const Icons := preload("res://scripts/ui/icons.gd")
 const Seals := preload("res://scripts/ui/habit_sheet.gd")
 const Ink := preload("res://scripts/pursuit/free_ink.gd")
+const Money := preload("res://scripts/ui/money.gd")
 
 
 class Badge extends Control:
@@ -23,6 +25,8 @@ class Badge extends Control:
 	var pct := 0
 	var next := ""            ## 下一级叫什么
 	var foe := 0              ## 对头几级
+	var hot := false          ## 对头这一阵憋着劲
+	var seat := ""            ## 八级那个位置：open 空着 / me 我坐着 / foe 让对头坐了
 	var people: Array = []    ## [叫什么, 几分近（0~10）, 是什么人]
 	var review := ""          ## 离季度考评还有 12 轮
 	var perf := 0
@@ -64,8 +68,10 @@ class Badge extends Control:
 				var nw := Ink.width(P.num(), n, P.FS_CAPTION)
 				if s.size.y > 30.0:
 					Kit.text(self, Vector2(s.get_center().x - nw / 2.0, s.end.y - 8.0), n, P.FS_CAPTION, P.PAPER_HI if on else P.INK_MID, false, -1.0, P.num())
+		if seat != "":
+			_chair(stair(8), {"me": color, "foe": P.MEI}.get(seat, P.PAPER_HI))
 		if foe > 0 and people.size() == 3:
-			_stand(foe, str(people[2][0]), P.INK_MID, foe == lv)
+			_stand(foe, str(people[2][0]), P.MEI if hot else P.INK_MID, foe == lv)
 		if lv > 0:
 			_stand(lv, "我", color, false)
 		# 右边：三个人，考评
@@ -93,6 +99,14 @@ class Badge extends Control:
 			Kit.text(self, Vector2(left, y + 72.0), ta, P.FS_CAPTION, P.INK_MID, false, right - left)
 		elif next != "":
 			Kit.text(self, Vector2(left, y + 72.0), next, P.FS_CAPTION, P.INK_MID, false, right - left)
+
+	## 八级台阶上那把椅子：空着是白的，谁坐上了是谁的颜色
+	func _chair(s: Rect2, c: Color) -> void:
+		var o := Vector2(s.get_center().x - 11.0, s.position.y - 2.0)
+		for q in [Rect2(o + Vector2(0, -34), Vector2(5, 34)), Rect2(o + Vector2(0, -17), Vector2(22, 5)), Rect2(o + Vector2(18, -13), Vector2(4, 13))]:
+			draw_rect(q.grow(1.6), P.INK)
+		for q in [Rect2(o + Vector2(0, -34), Vector2(5, 34)), Rect2(o + Vector2(0, -17), Vector2(22, 5)), Rect2(o + Vector2(18, -13), Vector2(4, 13))]:
+			draw_rect(q, c)
 
 	## 站在第几级上的一个小人，头顶写着是谁
 	func _stand(i: int, who: String, c: Color, aside: bool) -> void:
@@ -165,6 +179,9 @@ class Task extends BaseButton:
 	var n := 0
 	var need := 3
 	var doing := false
+	var cost := 0.0  ## 不是 0 的：攒钱要添的东西，画成攒了几成
+	var have := 0.0
+	var lock := ""   ## 这会儿办不成的原因
 
 	func _init(c: Color, d: Dictionary) -> void:
 		color = c
@@ -173,9 +190,9 @@ class Task extends BaseButton:
 		custom_minimum_size = Vector2(0, H)
 		size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		focus_mode = Control.FOCUS_NONE
-		disabled = doing or n >= need
+		disabled = lock != "" if cost > 0.0 else (doing or n >= need)
 		mouse_default_cursor_shape = Control.CURSOR_ARROW if disabled else Control.CURSOR_POINTING_HAND
-		accessibility_name = "%s，%s，%d / %d 轮" % [head, title, n, need]
+		accessibility_name = "%s，%s，%s" % [head, title, Money.text(cost)] if cost > 0.0 else "%s，%s，%d / %d 轮" % [head, title, n, need]
 		mouse_entered.connect(queue_redraw)
 		mouse_exited.connect(queue_redraw)
 
@@ -186,9 +203,164 @@ class Task extends BaseButton:
 		var x := r.position.x + 20.0
 		x += Kit.text(self, Vector2(x, y + 9.0), head, P.FS_CAPTION, P.INK_MID, false, -1.0, P.display()) + 16.0
 		x += Kit.text(self, Vector2(x, y + 12.0), title, P.FS_BODY, P.INK, false, -1.0, P.serif()) + 20.0
+		if cost > 0.0:
+			var say := lock if lock != "" else "花 %s 添上" % Money.text(cost)
+			var sw := Ink.width(P.display(), say, P.FS_CAPTION)
+			Kit.text(self, Vector2(r.end.x - 20.0, y + 9.0), say, P.FS_CAPTION, P.INK_MID if disabled else color.darkened(0.12), true, -1.0, P.display())
+			var tag := "%s / %s" % [Money.text(minf(have, cost)), Money.text(cost)]
+			x += Kit.text(self, Vector2(x, y + 9.0), tag, P.FS_CAPTION, P.INK_MID, false, -1.0, P.num()) + 16.0
+			Ink.draw_bar(self, Rect2(x, y - 7.0, r.end.x - 40.0 - sw - x, 14.0), clampf(have / cost, 0.0, 1.0), P.LAMP if have >= cost else color)
+			return
 		for i in need:
 			var b := Rect2(x + i * 44.0, y - 9.0, 36.0, 18.0)
 			draw_rect(b, color if i < n else P.PAPER_DARK)
 			draw_rect(b, P.INK, false, 2.0)
 		var tail := "交了" if n >= need else ("正干着" if doing else "点一下就去")
 		Kit.text(self, Vector2(r.end.x - 20.0, y + 9.0), tail, P.FS_CAPTION, color.darkened(0.12), true, -1.0, P.display())
+
+
+class Front extends Control:
+	const H := 292.0
+	const GROUND := 236.0
+	var color := P.QING
+	var mark := ""             ## 印上那个字
+	var sign := ""             ## 招牌
+	var goods: Array = []      ## 五样招牌货叫什么
+	var have := 0              ## 出来了几样
+	var grow := 0              ## 做大了几步：1 旁边接出去一间、2 起了二楼、3 街那头有分店
+	var regulars: Array = []   ## [叫什么, 来过几回（0~3）]
+	var today := 0
+	var best := 0
+	var guests := 0
+
+	func _init(c: Color, d: Dictionary) -> void:
+		color = c
+		for k in d:
+			set(k, d[k])
+		custom_minimum_size = Vector2(0, H)
+		size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		accessibility_name = "%s，今天来了 %d 位，来过 %d 位" % [sign, today, guests]
+
+	func _draw() -> void:
+		var r := Rect2(Vector2(3, 4), size - Vector2(12, 14))
+		Paper.sheet(get_canvas_item(), r, P.PAPER_HI, P.INK, color, Vector2(6, 7), 3.4)
+		var right := r.end.x - 22.0
+		var split := size.x * 0.66
+		draw_rect(Rect2(r.position.x + 4.0, GROUND, split - r.position.x - 26.0, 7.0), P.PAPER_DARK)
+		draw_line(Vector2(r.position.x + 4.0, GROUND), Vector2(split - 22.0, GROUND), P.INK, 2.4)
+		var wide := 430.0 if grow >= 1 else 300.0
+		var house := Rect2(34.0, 96.0, wide, GROUND - 96.0)
+		if grow >= 2:
+			_upstairs(Rect2(house.position.x + 18.0, 38.0, wide - 36.0, 60.0))
+		_house(house, grow >= 1)
+		if grow >= 3:
+			_branch(Vector2(split - 150.0, GROUND))
+		_regulars(house.end.x + 46.0)
+		# 右边：今天来了几位
+		Kit.hair(self, Vector2(split - 4.0, 24.0), Vector2(split - 4.0, size.y - 34.0))
+		var x := split + 20.0
+		Kit.text(self, Vector2(x, 50.0), "今天来了", P.FS_CAPTION, P.INK_MID)
+		var n := Kit.text(self, Vector2(x, 112.0), str(today), P.FS_TITLE + 14, color.darkened(0.1), false, -1.0, P.num())
+		Kit.text(self, Vector2(x + n + 10.0, 110.0), "位", P.FS_LABEL, P.INK, false, -1.0, P.serif())
+		Kit.text(self, Vector2(x, 148.0), "最多的一天 %d 位" % best if best > 0 else "头一天开张", P.FS_CAPTION, P.INK, false, right - x)
+		Kit.text(self, Vector2(x, 180.0), "开张以来 %d 位" % guests, P.FS_CAPTION, P.INK_MID, false, right - x)
+		Kit.hair(self, Vector2(x, 198.0), Vector2(right, 198.0))
+		Kit.text(self, Vector2(x, 230.0), "新添的" if have > 0 else "头一样招牌货", P.FS_CAPTION, P.INK_MID)
+		Kit.text(self, Vector2(x, 262.0), str(goods[have - 1]) if have > 0 else "还在琢磨", P.FS_LABEL, P.INK, false, right - x, P.serif())
+
+	## 一层：墙、雨棚、招牌、橱窗、门。接出去的那间在右手边，多一扇窗
+	func _house(h: Rect2, two: bool) -> void:
+		draw_rect(h, P.PAPER)
+		draw_rect(h, P.INK, false, 3.0)
+		# 招牌
+		var board := Rect2(h.position + Vector2(-8.0, -6.0), Vector2(h.size.x + 16.0, 44.0))
+		draw_rect(board, color)
+		draw_rect(board, P.INK, false, 3.0)
+		var w := Ink.width(P.serif(), sign, P.FS_BODY)
+		Kit.text(self, Vector2(board.get_center().x - w / 2.0, board.end.y - 11.0), sign, P.FS_BODY, P.PAPER_HI, false, -1.0, P.serif())
+		# 雨棚：一条颜色一条白，下沿是圆的
+		var y := board.end.y
+		var bays := int(h.size.x / 30.0)
+		var bw := h.size.x / bays
+		for i in bays:
+			var c := color.lightened(0.25) if i % 2 == 0 else P.PAPER_HI
+			var at := Vector2(h.position.x + bw * i, y)
+			draw_rect(Rect2(at, Vector2(bw, 14.0)), c)
+			draw_circle(at + Vector2(bw / 2.0, 14.0), bw / 2.0, c)
+			draw_arc(at + Vector2(bw / 2.0, 14.0), bw / 2.0, 0.0, PI, 10, P.INK, 1.6, true)
+		draw_line(Vector2(h.position.x, y), Vector2(h.end.x, y), P.INK, 2.0)
+		# 门
+		var door := Rect2(h.position.x + 206.0, GROUND - 62.0, 50.0, 62.0)
+		draw_rect(door, P.LAMP.lightened(0.35))
+		draw_rect(door, P.INK, false, 2.4)
+		draw_line(Vector2(door.get_center().x, door.position.y), Vector2(door.get_center().x, door.end.y), P.INK, 1.6)
+		# 橱窗：五样招牌货一样占一格，没出来的空着
+		var win := Rect2(h.position.x + 16.0, GROUND - 60.0, 176.0, 42.0)
+		draw_rect(win, P.LAMP.lightened(0.55))
+		draw_rect(win, P.INK, false, 2.4)
+		for i in 5:
+			var at := Vector2(win.position.x + 20.0 + i * 34.0, win.get_center().y)
+			if i < have:
+				_good(at, i)
+			else:
+				draw_arc(at, 9.0, 0.0, TAU, 20, P.INK_SOFT, 1.6, true)
+		if two:
+			var more := Rect2(h.position.x + 282.0, GROUND - 60.0, 130.0, 42.0)
+			draw_rect(more, P.LAMP.lightened(0.55))
+			draw_rect(more, P.INK, false, 2.4)
+			draw_line(Vector2(h.position.x + 268.0, y + 26.0), Vector2(h.position.x + 268.0, GROUND), P.INK, 1.8)
+			for i in 3:
+				var o := Vector2(more.position.x + 24.0 + i * 41.0, more.end.y - 4.0)
+				draw_rect(Rect2(o + Vector2(-13, -18), Vector2(26, 5)), color)
+				draw_line(o + Vector2(0, -14), o, P.INK, 2.4)
+
+	## 橱窗里一样东西：五样五个样子
+	func _good(at: Vector2, i: int) -> void:
+		var c: Color = [P.MEI, color, P.LAMP, P.OVERLAP, color.lightened(0.2)][i]
+		match i:
+			0: draw_circle(at, 11.0, c)
+			1: draw_rect(Rect2(at - Vector2(10, 11), Vector2(20, 22)), c)
+			2: draw_colored_polygon(PackedVector2Array([at + Vector2(0, -13), at + Vector2(12, 10), at + Vector2(-12, 10)]), c)
+			3: draw_rect(Rect2(at - Vector2(13, 6), Vector2(26, 13)), c)
+			4: Ink.draw_star(self, at, 13.0, true)
+
+	func _upstairs(h: Rect2) -> void:
+		draw_rect(h, P.PAPER)
+		draw_rect(h, P.INK, false, 3.0)
+		var n := int(h.size.x / 62.0)
+		for i in n:
+			var w := Rect2(h.position.x + h.size.x / n * (i + 0.5) - 16.0, h.position.y + 14.0, 32.0, 30.0)
+			draw_rect(w, P.LAMP.lightened(0.35))
+			draw_rect(w, P.INK, false, 2.0)
+			draw_line(Vector2(w.get_center().x, w.position.y), Vector2(w.get_center().x, w.end.y), P.INK, 1.4)
+
+	## 街那头的分店：小一号，招牌上还是那个印
+	func _branch(foot: Vector2) -> void:
+		var h := Rect2(foot + Vector2(0.0, -84.0), Vector2(108.0, 84.0))
+		draw_rect(h, P.PAPER)
+		draw_rect(h, P.INK, false, 2.4)
+		var board := Rect2(h.position + Vector2(-5.0, -4.0), Vector2(118.0, 30.0))
+		draw_rect(board, color)
+		draw_rect(board, P.INK, false, 2.4)
+		Kit.text(self, Vector2(board.get_center().x - Ink.width(P.serif(), "分店", P.FS_CAPTION) / 2.0, board.end.y - 7.0), "分店", P.FS_CAPTION, P.PAPER_HI, false, -1.0, P.serif())
+		draw_rect(Rect2(h.position + Vector2(10, 38), Vector2(44, 26)), P.LAMP.lightened(0.55))
+		draw_rect(Rect2(h.position + Vector2(10, 38), Vector2(44, 26)), P.INK, false, 2.0)
+		draw_rect(Rect2(h.position + Vector2(66, 40), Vector2(28, 44)), P.LAMP.lightened(0.35))
+		draw_rect(Rect2(h.position + Vector2(66, 40), Vector2(28, 44)), P.INK, false, 2.0)
+
+	## 门口站着的熟客：来过一回亮一点。还没来过的不画
+	func _regulars(x: float) -> void:
+		for g in regulars:
+			if int(g[1]) <= 0:
+				continue
+			var at := Vector2(x + 34.0, GROUND)
+			draw_circle(at + Vector2(0, -52), 13.0, P.OVERLAP)
+			draw_colored_polygon(PackedVector2Array([at + Vector2(-15, 0), at + Vector2(-12, -36), at + Vector2(12, -36), at + Vector2(15, 0)]), P.OVERLAP)
+			var w := Ink.width(P.display(), str(g[0]), P.FS_CAPTION)
+			Kit.text(self, at + Vector2(-w / 2.0, -82.0), str(g[0]), P.FS_CAPTION, P.OVERLAP, false, -1.0, P.display())
+			for i in 3:
+				var o := at + Vector2(-14.0 + i * 14.0, 20.0)
+				draw_circle(o, 5.0, P.OVERLAP if i < int(g[1]) else P.PAPER_DARK)
+				draw_arc(o, 5.0, 0.0, TAU, 14, P.INK, 1.4, true)
+			x += maxf(w, 68.0) + 22.0

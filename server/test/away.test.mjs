@@ -73,6 +73,14 @@ const standExit = (s, r, id) => { const e = exit(id); s.world.actors[r].x = e.at
     const acts = C.map.spots.filter((p) => p.scene === "nook").flatMap((p) => p.actions);
     for (const a of ["eat", "wash", "sleep", "cook", "chat", "kid_homework"]) assert.ok(acts.includes(a), `小院缺 ${a}`);
   }
+  {
+    // 自己的店（ownshop.yaml 的 trade）：谁开着店，两个人都进得去；谁也没开就没有这个地方
+    const st = life(33), own = C.map.scenes.find((x) => x.id === "ownshop"), lock = (r) => G("worldSceneLock")(st, C, own, r);
+    assert.ok(lock("qing") && lock("mei"), "谁也没开店，进不去");
+    st.persons.mei.job = { ...(st.persons.mei.job || {}), shop: { k: "noodle", goods: 1, n: 0, guests: 0 } };
+    assert.deepEqual([lock("qing"), lock("mei")], [null, null], "TA 开了店，我能去串门");
+    assert.ok(C.map.exits.some((e) => e.scene === "lane" && e.to === "ownshop"), "老街上有进去的巷子");
+  }
   // 客户端晚上照 WORLD 的 tracks[r].bed 指回家的路：和醒来的那张床是同一张
   const beds = (st) => { const t = G("worldView")({ record: { life: st }, moveSeq: {}, presences: {}, tick: 0 }).tracks; return [t.qing.bed, t.mei.bed]; };
   assert.deepEqual(beds(life(8)), ["bed_qing", "bed_mei"], "小时候各回各家");

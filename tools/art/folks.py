@@ -409,6 +409,7 @@ FOLKS = {
     "cam_bikes": (look(M, "old", ("ink", 0.35), hat=("cap", ("qing", 0.5))), A.act_gaze, False, ["talk", "dots"]),
     "bloom_painter": (look(M, "middle", ("qing", 0.35), hat=("cap", ("paper",))), A.act_gaze, False, ["dots", "note"]),
     # 雪乡：卖冻梨的、赶爬犁的
+    "own_landlord": (look(M, "old", ("ink", 0.4), hat=("cap", ("qing", 0.5))), A.act_gaze, False, ["talk", "dots"]),
     "du_seller": (look(F, "middle", ("qing", 0.5), apron=APRON), A.act_gaze, False, ["talk", "note"]),
     "du_driver": (look(M, "middle", ("mei", 0.5), hat=("cap", ("ink", 0.4))), A.act_gaze, False, ["dots", "talk"]),
     "li_boatman": (look(M, "old", ("qing", 0.6), hat=("cap", ("ink", 0.4))), A.act_gaze, False, ["dots", "talk"]),

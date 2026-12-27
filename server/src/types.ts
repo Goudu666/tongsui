@@ -338,6 +338,8 @@ interface Scene {
   trip?: boolean;
   /** 租来的住处（小院）：住在里头的人和 TA 的对门进得来（world.ts → worldLodged） */
   lodge?: boolean;
+  /** 自己开的店：开着店的人和 TA 进得来（world.ts → worldSceneLock） */
+  trade?: boolean;
   /** 来过这张图的人打上这个标记（一生小结、结局读） */
   seen?: string;
 }

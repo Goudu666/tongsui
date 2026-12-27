@@ -1424,6 +1424,24 @@
    }
   }
  ],
+ "ownshop": [
+  {
+   "id": "own_landlord",
+   "name": "收房租的房东",
+   "at": 1420,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "am",
+    "pm"
+   ],
+   "lines": {
+    "default": [
+     "门脸不大，朝南。人来人往的，看得见。"
+    ]
+   }
+  }
+ ],
  "park": [
   {
    "id": "conductor",

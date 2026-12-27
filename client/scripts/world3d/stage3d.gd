@@ -51,6 +51,7 @@ const BUILDERS := {
 	"steppe": "res://scripts/world3d/steppe3d.gd",
 	"lijiang": "res://scripts/world3d/lijiang3d.gd",
 	"dunes": "res://scripts/world3d/dunes3d.gd",
+	"ownshop": "res://scripts/world3d/ownshop3d.gd",
 }
 const INDOOR_SETS := ["building", "hospital", "rental"]  ## 整图室内，下雨时不打伞
 ## 天边没有楼的地方。别的图镜头转到边上、看过了搭的景，天边有一排远楼接着（ink_sky 的 town）
@@ -85,6 +86,7 @@ const SET_TINT := {
 	"blossom": "#c97f92",    # 花堤：花影里的粉
 	"steppe": "#4f6f96",     # 草原：天的蓝
 	"lijiang": "#4a7f86",    # 漓江：水里的青
+	"ownshop": "#7a6470",    # 自己的店：灯底下的藕灰
 	"dunes": "#6a5a9a",      # 月牙泉：沙子背光那面的紫
 	"campus": "#7a6a8a",     # 大学：金黄底下的藕紫（黄的对面）
 	"snowtown": "#5a6fa0",   # 雪乡：雪地里的蓝
@@ -92,7 +94,7 @@ const SET_TINT := {
 	"greatwall": "#5a6a96",  # 长城：山影的蓝
 	"arcade": "#4a4468",     # 游戏厅：暗紫，屏幕的光
 }
-const SLANT_SETS := ["building", "hospital", "rental", "newhome", "yard", "villa", "library", "station", "tongzi", "compound", "store", "lane", "hotel", "bus", "arcade", "nook"]  ## 大半是屋里：太阳压低，窗棂的影子落得到后墙
+const SLANT_SETS := ["ownshop", "building", "hospital", "rental", "newhome", "yard", "villa", "library", "station", "tongzi", "compound", "store", "lane", "hotel", "bus", "arcade", "nook"]  ## 大半是屋里：太阳压低，窗棂的影子落得到后墙
 const CLASS_SETS := ["primary", "middle", "campus"]  ## 一半操场一半教室：太阳放低一点，照得进教室
 static var _builders := {}
 const DIST := 6.5    ## 相机离人走的那条线多远（米）
@@ -1956,7 +1958,7 @@ const FOLK_KIND := {
 	"fair_drum": "grandpa", "funfair_ticket": "woman", "funfair_operator": "worker", "lib_keeper": "woman", "lib_oldman": "grandpa", "station_boiler": "worker",
 	"station_guard": "worker", "tongzi_ayi": "aunt", "tongzi_uncle": "worker", "villa_gardener": "uncle", "villa_driver": "man", "yard_dama": "aunt", "nook_landlord": "granny",
 	"yard_laotou": "grandpa", "zoo_carrot": "aunt", "zoo_keeper": "worker", "store_toy_clerk": "woman", "store_ice_clerk": "aunt",
-	"du_seller": "aunt", "du_driver": "uncle", "li_boatman": "grandpa", "li_noodle": "aunt", "step_host": "aunt", "step_herder": "uncle", "cam_teacher": "grandpa", "cam_bikes": "uncle", "lane_photo_man": "grandpa", "lane_barber_man": "man", "lane_bath_man": "grandpa", "hotel_doorman": "man", "hotel_waiter": "woman", "hotel_chef": "worker", "bus_conductor": "woman", "bus_granny": "granny", "arcade_boss": "uncle", "arcade_kid": "boy", "wall_badge": "aunt", "wall_photo": "man", "bloom_florist": "granny", "bloom_painter": "man", "snow_pear_seller": "granny", "snow_sledder": "grandpa", "bay_lamp_seller": "granny", "bay_boatman": "grandpa",
+	"own_landlord": "grandpa", "du_seller": "aunt", "du_driver": "uncle", "li_boatman": "grandpa", "li_noodle": "aunt", "step_host": "aunt", "step_herder": "uncle", "cam_teacher": "grandpa", "cam_bikes": "uncle", "lane_photo_man": "grandpa", "lane_barber_man": "man", "lane_bath_man": "grandpa", "hotel_doorman": "man", "hotel_waiter": "woman", "hotel_chef": "worker", "bus_conductor": "woman", "bus_granny": "granny", "arcade_boss": "uncle", "arcade_kid": "boy", "wall_badge": "aunt", "wall_photo": "man", "bloom_florist": "granny", "bloom_painter": "man", "snow_pear_seller": "granny", "snow_sledder": "grandpa", "bay_lamp_seller": "granny", "bay_boatman": "grandpa",
 }
 ## 街坊干活时演哪套动作（motion3d 的 _pose_loop）：和 2D 小人（tools/art/folks.py）的营生对得上。没写到的就站着看街
 const FOLK_WORK := {
@@ -1971,7 +1973,7 @@ const FOLK_WORK := {
 	"fair_drum": "call", "funfair_ticket": "call", "funfair_operator": "gaze", "lib_keeper": "write", "lib_oldman": "read", "station_boiler": "sweep",
 	"station_guard": "gaze", "tongzi_ayi": "cook", "tongzi_uncle": "carry", "villa_gardener": "sweep", "villa_driver": "read", "yard_dama": "carry", "nook_landlord": "sweep",
 	"yard_laotou": "knit", "zoo_carrot": "call", "zoo_keeper": "sweep", "store_toy_clerk": "talk", "store_ice_clerk": "talk",
-	"du_seller": "call", "du_driver": "gaze", "li_boatman": "gaze", "li_noodle": "cook", "step_host": "talk", "step_herder": "gaze", "cam_teacher": "talk", "cam_bikes": "gaze", "lane_photo_man": "camera", "lane_barber_man": "talk", "lane_bath_man": "fan", "hotel_doorman": "gaze", "hotel_waiter": "talk", "hotel_chef": "cook", "bus_conductor": "call", "bus_granny": "gaze", "arcade_boss": "talk", "arcade_kid": "gaze", "wall_badge": "call", "wall_photo": "camera", "bloom_florist": "knit", "bloom_painter": "write", "snow_pear_seller": "call", "snow_sledder": "gaze", "bay_lamp_seller": "knit", "bay_boatman": "gaze",
+	"own_landlord": "talk", "du_seller": "call", "du_driver": "gaze", "li_boatman": "gaze", "li_noodle": "cook", "step_host": "talk", "step_herder": "gaze", "cam_teacher": "talk", "cam_bikes": "gaze", "lane_photo_man": "camera", "lane_barber_man": "talk", "lane_bath_man": "fan", "hotel_doorman": "gaze", "hotel_waiter": "talk", "hotel_chef": "cook", "bus_conductor": "call", "bus_granny": "gaze", "arcade_boss": "talk", "arcade_kid": "gaze", "wall_badge": "call", "wall_photo": "camera", "bloom_florist": "knit", "bloom_painter": "write", "snow_pear_seller": "call", "snow_sledder": "gaze", "bay_lamp_seller": "knit", "bay_boatman": "gaze",
 }
 ## 每种身段：岁数、身高（米）、上衣几种颜色、下装几种颜色。青和梅只留给两位主角，街坊一律收着
 const FOLK_LOOK := {

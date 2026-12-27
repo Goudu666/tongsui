@@ -19,7 +19,7 @@ const WALK_PATH := "res://art/folks/walkers.png"
 const SLOT_STARTS := [390, 480, 720, 930, 1110, 1320]
 const SLOT_IDS := ["morning", "am", "pm", "evening", "night"]
 ## 没有路人穿过去的图：楼里、屋里，还有几家人的院子（路人会从人家床边走过去）
-const INDOOR := ["building", "rental", "yard", "villa", "tongzi", "compound", "library", "store", "lane", "hotel", "bus", "arcade", "nook"]
+const INDOOR := ["ownshop", "building", "rental", "yard", "villa", "tongzi", "compound", "library", "store", "lane", "hotel", "bus", "arcade", "nook"]
 const TALK_DIST := 190.0
 const TALK_COOLDOWN := 24.0
 const SAY_NEAR := 620.0   ## say_near：这么近的街坊才看得见你背上有什么

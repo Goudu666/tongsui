@@ -94,7 +94,7 @@ const ACTION_LOOP := {
 	"shell_buy": "talk", "sea_swim": "exercise", "sand_castle": "brush", "tide_dig": "brush", "ship_watch": "gaze",
 	"feed_chicken": "carry", "farm_help": "carry", "creek_fish": "fish", "star_night": "gaze",
 	"see_doctor": "gaze", "ward_meal": "eat",
-	# 碰得上面的地方：庙会、电影院、图书馆、火车站、游乐场、动物园、百货大楼、老街、饭店、公交车、游戏厅、长城、河湾、雪乡、花堤、大学、草原、漓江、月牙泉（content/maps/{fair,cinema,library,station,funfair,zoo,store,lane,hotel,bus,arcade,greatwall,lantern,snowtown,blossom,campus,steppe,lijiang,dunes}.yaml）
+	# 碰得上面的地方：庙会、电影院、图书馆、火车站、游乐场、动物园、百货大楼、老街、饭店、公交车、游戏厅、长城、河湾、雪乡、花堤、大学、草原、漓江、月牙泉、自己的店（content/maps/{fair,cinema,library,station,funfair,zoo,store,lane,hotel,bus,arcade,greatwall,lantern,snowtown,blossom,campus,steppe,lijiang,dunes}.yaml）
 	"fair_walk": "gaze", "sugar_draw": "brush", "ring_toss": "kick", "stage_crawl": "gaze", "opera_watch": "gaze",
 	"poster_look": "gaze", "film": "gaze", "skate": "exercise", "rink_watch": "gaze", "step_sit": "talk",
 	"borrow_book": "read", "lib_read": "read", "paper_read": "read",

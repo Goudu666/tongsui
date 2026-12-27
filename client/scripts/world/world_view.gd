@@ -821,7 +821,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 ## 剖开的图上，两间屋子中间立着一道墙的切面。点到墙上的，停在墙旁边：站在墙缝里，人像被切成两半，截图也没法看
-const SEAMED := ["building", "primary", "middle", "rental", "newhome", "hospital", "yard", "villa", "tongzi", "compound", "library", "station", "store", "lane", "hotel", "arcade", "nook", "cinema", "campus"]
+const SEAMED := ["ownshop", "building", "primary", "middle", "rental", "newhome", "hospital", "yard", "villa", "tongzi", "compound", "library", "station", "store", "lane", "hotel", "arcade", "nook", "cinema", "campus"]
 const SEAM := 58.0
 
 
@@ -1178,12 +1178,24 @@ func nearest_spot() -> Dictionary:
 
 ## 通往没人住的小院（scene 的 lodge）的门：两个人都不住那儿，就当没有这扇门，街上不挂牌子也走不进去
 func vacant(ex: Dictionary) -> bool:
+	if bool((scenes.get(str(ex.to), {}) as Dictionary).get("trade", false)):   # 自己的店：两个人谁也没开，老街上就没有这条巷子
+		return not _trading()
 	if not bool((scenes.get(str(ex.to), {}) as Dictionary).get("lodge", false)):
 		return false
 	for r in beds:
 		if str(_spot(str(beds[r])).get("scene", "")) == str(ex.to):
 			return false
 	return true
+
+
+## 两个人里有谁开着店（WORLD.part_work）
+func _trading() -> bool:
+	var main := get_parent()
+	var part: Variant = main.life.get("part_work") if main != null and "life" in main and main.life is Dictionary else null
+	for r in ["qing", "mei"]:
+		if part is Dictionary and part.get(r) is Dictionary and part[r].get("shop") is Dictionary:
+			return true
+	return false
 
 
 ## 我今天该去的地方（还去得了才算）。没有返回 {}

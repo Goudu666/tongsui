@@ -679,7 +679,7 @@
   weight: 2
   # 派人带新组、工位的抽屉：只给坐办公室、进单位、在外地公司的；干体力活、打零工、教书、做买卖、学手艺、接班、当兵安置的不碰上
   # 二十六岁那天早上是 m_rise（站住脚：往上走、换地方、就这么干）的关口，这件从二十七起，接在它后头
-  requires: { minAge: 27, notFlags: [job_labor, job_odd, army_placed, job_teach, job_trade, job_craft, job_succeed, dropout, grad, phd] }
+  requires: { minAge: 27, notFlags: [job_labor, job_odd, job_cook, job_news, job_art, job_coach, job_med, army_placed, job_teach, job_trade, job_craft, job_succeed, dropout, grad, phd] }
   title: 抽屉里的信
   text: 公司要派你去更远的城市带一个新组，回来能升一级。工位的抽屉里，还压着一封写好没交的辞职信。
   options:

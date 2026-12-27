@@ -81,14 +81,14 @@ static func own_home(scene: String, abode: Variant, me: String) -> String:
 
 ## 这一世用的内容（base 不改）。me 是我这个角色：住大杂院的，自己那些事里没有楼
 ## away：谁已经搬出去住了（moved_out），那一家的路牌写「老屋」
-static func fit(base: Dictionary, abode: Variant, me := "", away := []) -> Dictionary:
+static func fit(base: Dictionary, abode: Variant, me := "", away := [], house := {}) -> Dictionary:
 	if base.is_empty() or not abode is Dictionary:
 		return base  # 还没投胎（标题页上随便逛逛、截图工具）：哪儿都去得了
 	var out: Dictionary = base.duplicate() if next_door(abode) else _reword(base)
 	if me != "" and home_of(abode, me) == YARD:
 		out.events = (out.get("events", []) as Array).map(func(ev): return _reword(ev, YARD_RULES) if _indoors(ev) else ev)
 	if out.has("map"):
-		out.map = _fit_map(out.map, abode, me, away)
+		out.map = _fit_map(out.map, abode, me, away, house)
 	return out
 
 
@@ -240,11 +240,11 @@ static func _reword(v: Variant, rules: Array = RULES) -> Variant:
 	return v
 
 
-static func _fit_map(map: Dictionary, abode: Variant, me := "", away := []) -> Dictionary:
+static func _fit_map(map: Dictionary, abode: Variant, me := "", away := [], house := {}) -> Dictionary:
 	var homes := {}  # 是人家的图 -> 谁住这儿
 	for sc in map.get("scenes", []):
 		if bool(sc.get("home", false)):
-			homes[str(sc.id)] = ["qing", "mei"].filter(func(r): return home_of(abode, r) == str(sc.id))
+			homes[str(sc.id)] = ["qing", "mei"].filter(func(r): return home_of(abode, r) == str(sc.id) or str(house.get(r, "")) == str(sc.id))
 	if homes.is_empty():
 		return map
 	var out := map.duplicate()
@@ -266,7 +266,7 @@ static func _fit_map(map: Dictionary, abode: Variant, me := "", away := []) -> D
 		if me == "" or who == null or (who as Array).size() != 1:
 			return ex
 		var sign: Dictionary = ex.duplicate()  # 这一家只住一个人：路牌写谁的家，比写哪栋楼好认
-		var left: bool = away.has((who as Array)[0])  # 搬出去了：这儿剩下的是老屋，家在别处
+		var left: bool = away.has((who as Array)[0]) and str(house.get((who as Array)[0], "")) != str(ex.get("to", ""))  # 搬出去了：这儿剩下的是老屋，家在别处
 		if (who as Array)[0] == me:
 			sign.label = "回老屋" if left else "回家"
 		else:

@@ -26,6 +26,8 @@ function view(s, role) {
   out.log = G("duetLogView")(s, role, s.log);
   out.logTotal = s.log.length;
   out.world = null;
+  delete out.folk;
+  out.part_folk = G("folkView")(s, C); // 来送的人（ui/folk_farewell.gd）
   return JSON.parse(JSON.stringify(out));
 }
 

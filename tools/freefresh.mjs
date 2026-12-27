@@ -11,7 +11,7 @@ const args = process.argv.slice(2);
 const opt = (k) => args.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3);
 const hours = +(args.find((a) => /^\d/.test(a)) ?? 5);
 const age = +(opt("age") ?? 25);
-const list = C.pursuits.list.filter((k) => (!opt("id") || k.id === opt("id")) && age >= k.ages[0]);
+const every = C.pursuits.list.filter((k) => (!opt("id") || k.id === opt("id")) && age >= k.ages[0]);
 const KINDS = { say: "头上冒的话", made: "做成的", step: "做到哪儿", visit: "小岔子", ask: "有人来问", lv: "升级" };
 const mix = args.includes("--mix");
 const DT = 0.1, SPD = 3, TURN = 1200; // 一跳几秒、平常快慢、多久换一样
@@ -28,6 +28,8 @@ for (const seed of [11, 12]) {
   /** 做得了的里头开得最晚的一种 */
   const start = (k) => mix ? turn(k) : k.ways.filter((w) => w.who !== "duo" && !w.near && !G("pursuitCant")(s, C, "qing", k, w))
     .sort((a, b) => b.lv - a.lv).some((w) => !G("freeDo")(s, C, "qing", k.id, w.id));
+  const list = every.filter((k) => start(k)); // 没去报到的行当、够不着的做不了，跳过
+  if (!list.length) throw new Error("一样都做不了");
   const seen = new Set(), hour = new Set();
   let key = "", visit = 0, ask = 0;
   for (let i = 0; i < (hours * 3600) / DT; i++) {
@@ -60,7 +62,7 @@ for (const seed of [11, 12]) {
 }
 
 const pct = (a, b) => `${b ? Math.round((100 * a) / b) : 0}%`;
-console.log(`${age} 岁起，${list.length} 样轮着来，两个种子合着数。每格：几样 / 头一回见的 / 这个钟头里见过的`);
+console.log(`${age} 岁起，${every.length} 样里做得了的轮着来，两个种子合着数。每格：几样 / 头一回见的 / 这个钟头里见过的`);
 for (const [h, row] of Object.entries(rows)) {
   const all = Object.values(row).reduce((a, b) => a.map((x, i) => x + b[i]), [0, 0, 0]);
   console.log(`第 ${+h + 1} 个钟头  合计 ${all[0]} / ${pct(all[1], all[0])} / ${pct(all[2], all[0])}   ${Object.entries(row).map(([k, x]) => `${KINDS[k]} ${x[0]} / ${pct(x[1], x[0])} / ${pct(x[2], x[0])}`).join("   ")}`);

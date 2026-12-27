@@ -2,6 +2,7 @@ extends SceneTree
 ## 画画的成品（scripts/pursuit/paint_art.gd）：几种纸、几样手艺，挨着摆成一张大图看。
 ##   --only=live 开着真的 3D 舞台，站到几处地方现画（走 PaintArt.of，和游戏里一样），左边是当时的画面，右边是画出来的。
 ##   xvfb-run -a godot --path client --audio-driver Dummy --rendering-driver opengl3 --resolution 1280x720 -s ../tools/shots/paint.gd -- --out=/tmp/paint [--from=a.jpg,b.jpg] [--only=look,sit] [--tags=water,oil] [--who=1,2]
+## --only=photo 看照的相：四五种手生的毛病、黑白、照人的那几样；live 里也各照一张。
 ## --from 是拿来画的底子（游戏里拍的图），不给就用章首画。look 画景，sit 画人。
 const Art := preload("res://scripts/pursuit/paint_art.gd")
 var opt := {"out": "/tmp/paint", "from": "", "only": "look,sit", "who": "", "tags": "crayon,pencil,water,oil,illustration,mural"}
@@ -32,6 +33,8 @@ func _run() -> void:
 				for tag in str(opt.tags).split(","):
 					sheet.append(await Art.brush(host, img, {"id": 7 + i, "tag": tag, "q": q}))
 			_sheet(sheet, str(opt.tags).split(",").size(), "look_%d" % i)
+	if "photo" in opt.only:
+		await _photos(host)
 	if "sit" in opt.only:
 		var sheet: Array = []
 		var at := 0
@@ -52,6 +55,24 @@ func _run() -> void:
 			sheet.append(await Art.brush(host, src, w))
 		_sheet(sheet, mini(6, sheet.size()), "sit" + str(opt.who).replace(",", "_"))
 	quit()
+
+
+## 照的相：头两排是景（手生到手熟，彩色、黑白），底下是照人的那几样
+func _photos(host: Node) -> void:
+	var keys := ["res://art/keyart/ch1.jpg", "res://art/keyart/ch4.jpg", "res://art/keyart/home_compound.jpg", "res://art/keyart/ch7.jpg", "res://art/keyart/ch2.jpg"]
+	var sheet: Array = []
+	for i in 10:
+		var w := {"id": 1 + i, "p": "photo", "m": "snap", "tag": "photo" if i % 5 < 3 else "bw", "q": 30 if i < 5 else 84}
+		sheet.append(await Art.brush(host, load(keys[i % 5]).get_image(), w))
+	_sheet(sheet, 5, "photo_look")
+	sheet = []
+	var at := 30
+	for a: Array in [["tafirst", "studio", 11, 40], ["tasecret", "studio", 24, 66], ["tayears", "studio", 70, 92], ["portrait", "studio", 30, 70], ["hands", "bw", 30, 72], ["family", "studio", 40, 80], ["window", "studio", 35, 90], ["half", "studio", 50, 90], ["mended", "studio", 50, 90], ["heir", "photo", 60, 60]]:
+		at += 1
+		var w := {"id": at, "p": "photo", "m": a[0], "tag": a[1], "age": a[2], "q": a[3], "by": "qing", "at": "river|1200|autumn|900|1"}
+		var src: Image = await Art._sit(host, w)
+		sheet.append(await Art.brush(host, src, w))
+	_sheet(sheet, 5, "photo_sit")
 
 
 ## 真舞台上现画：哪张图、站哪儿、几点、什么季节、TA 离多远、画材、手艺
@@ -91,6 +112,9 @@ func _live() -> void:
 		var work := {"id": 100 + n, "p": "paint", "m": "x", "tag": a[5], "q": a[6], "age": 20, "by": "qing", "title": "河边", "at": "%s|%d|%s|%d|1" % [a[0], a[1], a[3], a[2]]}
 		var src: Image = await Art.look(main, work)
 		var done: Image = await Art.brush(main, src, work)
+		var shot := work.duplicate()
+		shot.merge({"p": "photo", "m": "place", "tag": "photo" if n % 2 else "bw", "q": 88}, true)
+		(await Art.brush(main, await Art.look(main, shot), shot)).save_jpg("%s/live_photo_%d.jpg" % [opt.out, n], 0.9)
 		full.convert(Image.FORMAT_RGB8)
 		full.resize(int(done.get_height() * float(full.get_width()) / full.get_height()), done.get_height())
 		var big := Image.create(full.get_width() + done.get_width(), done.get_height(), false, Image.FORMAT_RGB8)

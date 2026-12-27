@@ -154,7 +154,7 @@ interface LifeState {
   again?: { [R in Role]: boolean };
 }
 
-var LEGACY_JOBS = ["job_desk", "job_teach", "job_univ", "job_lab", "job_trade", "job_craft", "job_labor", "job_odd"];
+var LEGACY_JOBS = ["job_desk", "job_teach", "job_univ", "job_lab", "job_trade", "job_craft", "job_labor", "job_cook", "job_news", "job_art", "job_coach", "job_med", "job_odd"];
 /** 小传里记几段共同回忆 */
 var LEGACY_PAST_MEMORIES = 4;
 

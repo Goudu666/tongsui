@@ -1,4 +1,4 @@
-// 职业路线（docs/CAREER.md）：26 岁「站住脚」、36 岁「挑大梁」两道升迁关，九个行当各升两级。
+// 职业路线（docs/CAREER.md）：26 岁「站住脚」、36 岁「挑大梁」两道升迁关，十四个行当各升两级。
 // 钉住七件事：别的行当的路锁着、藏着（hide），自己这行的只看分数 / 升了级换路、涨工钱，四十五争到位子再乘 /
 // 跳槽转行摘掉原来那一行（effects.drop）/ 普通事件的 drop 也生效、检定没成不摘 / build-content 拦写坏的 hide 和 drop /
 // 一条路都走不通走兜底 / 没有 rank 标记的老存档照旧走原来的路。
@@ -24,8 +24,8 @@ const POOR = C.families.find((f) => f.wealth === 0).id;
 const RISE = ev("m_rise");
 const RISE2 = ev("m_rise2");
 const STATS = ["body", "mind", "charm", "luck"];
-/** 九个行当（外地算一个）和它在两道关上的那条升级的路：从内容里读，requires.flags 的第一个就是行当 */
-const JOBS = ["job_desk", "job_pull", "job_teach", "job_trade", "job_craft", "job_labor", "job_succeed", "job_odd", "left_city"];
+/** 十四个行当（外地算一个）和它在两道关上的那条升级的路：从内容里读，requires.flags 的第一个就是行当 */
+const JOBS = ["job_desk", "job_pull", "job_teach", "job_trade", "job_craft", "job_labor", "job_succeed", "job_cook", "job_news", "job_art", "job_coach", "job_med", "job_odd", "left_city"];
 const UP = Object.fromEntries(RISE.options.filter((o) => o.id.startsWith("up_")).map((o) => [o.requires.flags[0], o]));
 const TOP = Object.fromEntries(RISE2.options.filter((o) => o.id.startsWith("top_")).map((o) => [o.requires.flags[0], o]));
 /** 行当的标记 → 它在 tracks.yaml 里原来那条路（外地是 job_away） */
@@ -326,7 +326,7 @@ const wageOf = (p, age) => G("worldWage")(C, p, G("lifeTrack")(C, p, age).duty, 
   const tmp = mkdtempSync(join(tmpdir(), "tongsui-career-"));
   try {
     mkdirSync(join(tmp, "tools"));
-    for (const f of ["build-content.mjs", "duo-content.mjs"]) cpSync(join(repo, "tools", f), join(tmp, "tools", f));
+    for (const f of ["build-content.mjs", "duo-content.mjs", "content-work.mjs", "pair-content.mjs"]) cpSync(join(repo, "tools", f), join(tmp, "tools", f));
     cpSync(join(repo, "content"), join(tmp, "content"), { recursive: true });
     mkdirSync(join(tmp, "client", "data"), { recursive: true });
     mkdirSync(join(tmp, "client", "art", "street"), { recursive: true });

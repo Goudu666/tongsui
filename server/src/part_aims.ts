@@ -19,6 +19,8 @@ interface FreeState {
   aimT?: number;
   /** 各人刚做成的那样：n 是第几回，next 是补上来的 */
   aimed?: { [r in Role]?: { n: number; span: AimSpan; name: string; done: string; next: string } };
+  /** 各人挂了半天没人理、换下来的那几条 */
+  aimOff?: { [role: string]: string[] };
 }
 
 var AIM_SPANS: AimSpan[] = ["now", "years", "life"];
@@ -26,12 +28,19 @@ var AIM_SPANS: AimSpan[] = ["now", "years", "life"];
 var AIM_XP = 11;
 /** 搁着的做到几成才值得提一句 */
 var AIM_SHELF = 0.3;
+/** 等着日子的，过一年抵几轮 */
+var AIM_YEAR = 2;
+/** 等到这个岁数以后才到日子的，不提了 */
+var AIM_OLD = 90;
 var AIM_KEEP = 60;
 /** 按岁数算的，只指望到这个岁数 */
 var AIM_LAST = 80;
 var AIM_LIST = 6;
 /** 两秒看一回，一百五十回（五分钟）没动的，换一样提（这辈子那格不换） */
 var AIM_STILL = 150;
+/** 眼前那条没人理，两分半就换；换下来的近几条先不再提 */
+var AIM_STILL_NOW = 75;
+var AIM_OFF = 4;
 
 function aimXp(p: Person, id: string): number { var e = pursuitOf(p, id); return e ? e.xp : 0; }
 
@@ -55,11 +64,28 @@ function aimMake(def: PursuitDef, id: string): { way: PursuitWay; make: PursuitM
   return null;
 }
 
-/** 练到能做、再把它做成，一共几轮、走了几轮。base 是从多少熟练度起头数的 */
-function aimToMake(s: LifeState, c: Content, role: Role, def: PursuitDef, x: { way: PursuitWay; make: PursuitMake }, base: number): { have: number; need: number; do?: [string, string] } {
-  var p = s.persons![role], e = pursuitOf(p, def.id), lv = Math.max(x.way.lv, x.make.lv), up = Math.max(0, aimNeed(c, lv) - base) / AIM_XP;
-  var done = !!(e && e.done && e.done[x.make.id]), wip = (e && e.wip && e.wip[x.make.id]) || 0, need = up + x.make.rounds;
-  return { have: done ? need : Math.min(up, Math.max(0, aimXp(p, def.id) - base) / AIM_XP) + wip, need: need, do: aimWay(s, c, role, def, x.way.id) };
+/** 要等日子的（make.after）一环扣一环：先做成头一环，过几年才轮得到下一环。从头一环排到这一样 */
+function aimChain(def: PursuitDef, x: { way: PursuitWay; make: PursuitMake }): { way: PursuitWay; make: PursuitMake }[] {
+  var out = [x], at: { way: PursuitWay; make: PursuitMake } | null = x;
+  while (at && at.make.after && out.length < 8) { at = aimMake(def, at.make.after.m); if (at) out.unshift(at); }
+  return out;
+}
+
+/** 练到能做、再把它做成，一共几轮、走了几轮；要等日子的，一年折成两轮算进去。base 是从多少熟练度起头数的，years 是还得过几年 */
+function aimToMake(s: LifeState, c: Content, role: Role, def: PursuitDef, x: { way: PursuitWay; make: PursuitMake }, base: number): { have: number; need: number; years: number; do?: [string, string] } {
+  var p = s.persons![role], e = pursuitOf(p, def.id), age = lifeAgeAt(s.turn), chain = aimChain(def, x), lv = 0, need = 0, have = 0, years = 0, now = "";
+  chain.forEach(function (k) {
+    lv = Math.max(lv, k.way.lv, k.make.lv);
+    var made = !!(e && e.done && e.done[k.make.id]), wait = k.make.after ? k.make.after.years : 0, rest = made ? 0 : e ? pursuitWait(k.make, e, age) : wait;
+    if (rest < 0) rest = wait; // 头一环还没做成，日子还没开始算
+    need += k.make.rounds + wait * AIM_YEAR;
+    have += (made ? k.make.rounds : (e && e.wip && e.wip[k.make.id]) || 0) + (wait - rest) * AIM_YEAR;
+    years += rest;
+    if (!made && !now) now = k.way.id;
+  });
+  var up = Math.max(0, aimNeed(c, lv) - base) / AIM_XP;
+  if (!now) return { have: up + need, need: up + need, years: 0, do: aimWay(s, c, role, def, x.way.id) };
+  return { have: Math.min(up, Math.max(0, aimXp(p, def.id) - base) / AIM_XP) + have, need: up + need, years: years, do: aimWay(s, c, role, def, now) };
 }
 
 /** 有几个岁数做成过：一个岁数只算一回，得往前过才够得着。剩下的岁数不够了返回 null */
@@ -101,7 +127,8 @@ function aimRead(s: LifeState, c: Content, role: Role, id: string, base: number,
     if (!def || !x || age > def.ages[1] || !pursuitMeets(p, age, x.way.requires) || !pursuitMeets(p, age, x.make.requires)) return null;
     var e = pursuitOf(p, def.id), go = aimToMake(s, c, role, def, x, bit[0] === "wip" ? aimNeed(c, 10) : base);
     if (bit[0] === "wip" && !(e && e.wip && e.wip[bit[2]])) go.have = go.need; // 搁着的不见了就是做成了
-    out = { id: id, name: bit[0] === "wip" ? x.make.title : def.name + "：" + x.make.title, have: go.have, need: go.need, p: def.id, do: go.do, done: x.make.text };
+    out = { id: id, name: bit[0] === "wip" ? varyTitle(s, c, role, x.make, e) : def.name + "：" + x.make.title, have: go.have, need: go.need, p: def.id, do: go.do, done: varyFill(s, c, role, x.make, (e && e.done && e.done[bit[2]] ? e.done[bit[2]] - 1 : 0), x.make.text) };
+    if (go.years) out.unit = "再过 " + go.years + " 年";
   } else if (bit[0].indexOf("al_") === 0) {
     var a = P.aims.life.filter(function (l) { return l.id === id; })[0];
     if (!a) return null;
@@ -110,6 +137,8 @@ function aimRead(s: LifeState, c: Content, role: Role, id: string, base: number,
       def = pursuitFind(c, a.make[0])!; x = aimMake(def, a.make[1])!;
       if (age > def.ages[1] || (x.way.requires.maxAge !== undefined && age > x.way.requires.maxAge) || !lifeHasNone(p.flags, x.way.requires.notFlags)) return null;
       var m = aimToMake(s, c, role, def, x, 0);
+      if (age + m.years > AIM_OLD) return null;
+      if (m.years) out.unit = "要过 " + m.years + " 年";
       out.have = m.have; out.need = m.need; out.p = def.id; out.do = m.do;
     } else if (a.lvs) {
       var goal = aimNeed(c, a.lvs.lv), tops = P.list.map(function (d) { return { d: d, xp: Math.min(goal, pursuitLv(p, d.id) >= a.lvs!.lv ? goal : aimXp(p, d.id) * 0.999) }; }).sort(function (q, r) { return r.xp - q.xp; }).slice(0, a.lvs.n);
@@ -147,7 +176,7 @@ function aimRead(s: LifeState, c: Content, role: Role, id: string, base: number,
     out = { id: id, name: x.name, have: x.have, need: x.need, done: x.done };
     if (x.do) { out.do = x.do; out.p = x.do[0]; }
     out.unit = x.unit ? Math.floor(x.have) + "/" + x.need + x.unit : "";
-    if (!out.unit) delete out.unit;
+    if (!out.unit) { delete out.unit; out.left = Math.max(1, Math.ceil(x.need - x.have)); } // 没写单位的按轮算
     return out;
   }
   out.left = Math.max(1, Math.ceil(out.need - out.have));
@@ -164,7 +193,7 @@ function aimIds(s: LifeState, c: Content, role: Role, span: AimSpan, theirs: Aim
     if (age < def.ages[0] || age > def.ages[1] || !pursuitMeets(p, age, def.requires) || (!hot && !(e && e.lv > 0))) return;
     var lv = e ? e.lv : 0;
     if (span === "now") {
-      if (lv < 10) out.push("lv:" + def.id + ":" + (lv + 1));
+      if (lv < 10 && def.line !== "work") out.push("lv:" + def.id + ":" + (lv + 1)); // 上班升一级由 part_work.ts 自己交
       for (var m in (e && e.wip) || {}) {
         var x = aimMake(def, m);
         if (x && !(x.make.with && x.make.with.length) && e!.wip![m] >= x.make.rounds * AIM_SHELF && !pursuitCant(s, c, role, def, x.way)) out.push("wip:" + def.id + ":" + m);
@@ -177,12 +206,14 @@ function aimIds(s: LifeState, c: Content, role: Role, span: AimSpan, theirs: Aim
       if (w.who === "duo" || w.near || w.lv < Math.min(lv + 2, 10)) return; // 隔一级往上的：早开了的、马上就开的，不会顺手就去把它做完
       w.makes.forEach(function (y) {
         var need = Math.max(w.lv, y.lv);
-        if (y.again || y.with || need <= lv || (e && e.done && e.done[y.id]) || (top && need >= top.lv)) return;
+        if (y.after || y.again || y.with || need <= lv || (e && e.done && e.done[y.id]) || (top && need >= top.lv)) return;
         top = { id: y.id, lv: need };
       });
     });
+    // 种下去、泡上的，等着日子的
+    if (e) def.ways.forEach(function (w) { w.makes.forEach(function (y) { if (y.after && !(e!.done && e!.done[y.id]) && pursuitWait(y, e!, age) > 0 && lv >= Math.max(w.lv, y.lv)) out.push("mk:" + def.id + ":" + y.id); }); });
     if (top) out.push("mk:" + def.id + ":" + (top as { id: string }).id);
-    if (lv < 10) out.push("lv:" + def.id + ":" + (lv < 4 ? 5 : lv < 7 ? 8 : 10));
+    if (lv < 10 && def.line !== "work") out.push("lv:" + def.id + ":" + (lv < 4 ? 5 : lv < 7 ? 8 : 10));
   });
   return out.filter(function (id) { return done.indexOf(id) < 0; });
 }
@@ -218,6 +249,7 @@ function aimPool(s: LifeState, c: Content, role: Role, span: AimSpan, theirs: Ai
     if (hand) v -= 1; // 手上这件顶上那条已经写着，别的都没有了才提
     if (span === "now" && a.left && a.left > 30) v -= 0.6; // 十分钟往外的不算眼前
     if (span === "years" && a.left && a.left > 200) v -= 0.3;
+    if (a.unit && bit[0] === "mk") v -= 0.25; // 干等着的，今天做什么都动不了它
     if (def) v += temperLike(c, p, def.line) * 0.4 + Math.min(0.2, pursuitLv(p, def.id) * 0.03);
     else if (id.indexOf("al_") !== 0) v += 0.3; // 别处的事（工作、家、街坊），难得有一样
     if (kin.indexOf(def ? def.line : id) >= 0) v -= 0.3 * kin.filter(function (x) { return x === (def ? def.line : id); }).length;
@@ -244,13 +276,13 @@ function aimSync(s: LifeState, c: Content, role: Role): LogEntry[] {
   var p = s.persons![role], d = s.free && s.free.who[role], cur = d && !d.hear ? d.id : "", logs: LogEntry[] = [], theirs = partAims(s, c, role);
   if (!p.alive || !c.pursuits) return logs;
   AIM_SPANS.forEach(function (span) {
-    var was = p.aims && p.aims[span], stale = "", a = was ? aimRead(s, c, role, was.id, was.base || 0, theirs) : null;
+    var was = p.aims && p.aims[span], a = was ? aimRead(s, c, role, was.id, was.base || 0, theirs) : null;
     if (was && a) {
       if (was.mine) a.mine = true;
       if (was.base) a.base = was.base;
       a.on = was.on;
       a.still = a.have > was.have ? 0 : (was.still || 0) + 1;
-      if (span !== "life" && !a.mine && a.still > AIM_STILL) { stale = a.id; a = null; was = undefined; }
+      if (span !== "life" && !a.mine && a.still > (span === "now" ? AIM_STILL_NOW : AIM_STILL)) { aimOff(s, role, a.id); a = null; was = undefined; }
     }
     if (was && a) {
       if (a.have >= a.need) {
@@ -261,7 +293,8 @@ function aimSync(s: LifeState, c: Content, role: Role): LogEntry[] {
     }
     if (!a) {
       var pool = aimPool(s, c, role, span, theirs);
-      a = pool.filter(function (x) { return x.id !== stale; })[0] || pool[0] || null;
+      var off = (s.free && s.free.aimOff && s.free.aimOff[role]) || [];
+      a = pool.filter(function (x) { return off.indexOf(x.id) < 0; })[0] || pool[0] || null;
       if (a && cur) a.on = cur;
       var hit = s.free && s.free.aimed && s.free.aimed[role];
       if (a && hit && hit.span === span && !hit.next) hit.next = a.name;
@@ -269,6 +302,15 @@ function aimSync(s: LifeState, c: Content, role: Role): LogEntry[] {
     aimSet(p, span, a);
   });
   return logs;
+}
+
+/** 挂了半天没人理的，记下来 */
+function aimOff(s: LifeState, role: Role, id: string): void {
+  var f = s.free, ta = lifeOther(role), all: { [role: string]: string[] } = {};
+  if (!f) return;
+  if (f.aimOff && f.aimOff[ta]) all[ta] = f.aimOff[ta];
+  all[role] = ((f.aimOff && f.aimOff[role]) || []).filter(function (x) { return x !== id; }).concat([id]).slice(-AIM_OFF);
+  f.aimOff = all;
 }
 
 function aimHit(s: LifeState, role: Role, span: AimSpan, a: AimPick): LogEntry[] {

@@ -1,0 +1,365 @@
+# 街坊：串门。点一位，人就过去陪着一直做，TA 自己那摊事你搭把手（九位是谁、各过各的日子，见 content/folk.yaml 和 docs/FOLK.md）。
+#
+# 做法的 id 是 fk_<谁>_<什么>，all 是整个院子。这位这会儿收不收你（在不在、处到几层、馆子开没开），写在 content/folk.yaml 那位的 calls 里。
+# 陪着做一轮，和那位近一点（content/folk.yaml 的 call），一个岁数长到顶就只长人缘。
+- id: visit
+  name: 串门
+  ages: [5, 100]
+  ranks: { 1: 有人点头了, 2: 叫得出名字, 3: 进门不用敲, 4: 有人留饭了, 5: 事都爱问你, 6: 钥匙放你这儿, 7: 半条街的熟人, 8: 一呼就来, 9: 离了你不成席, 10: 一条街的家里人 }
+  lines: { 7: { m_job.teach: -1 }, 9: { m_retire.mentor: -2 } }
+  ways:
+    - id: fk_all_sit
+      name: 楼下坐着唠
+      lv: 0
+      spots: [bike_bench, chess_table, compound_bench]
+      anywhere: true
+      like: chat
+      stats: { charm: 0.2 }
+      needs: { energy: -2, mood: 5 }
+      says:
+        raw: [您吃了吗。, 今天风不小啊。, 我听着呢。, 后来呢。]
+        good: [这事我知道一半。, 您坐这头，有太阳。, 上回说到哪儿了。, 那只猫又胖了。]
+      makes:
+        - { id: news, title: 一条街的新闻, rounds: 5, again: true, keep: false, text: 坐了半天，谁家添了孩子，谁家换了门锁，都知道了。 }
+        - { id: stool, title: 一只固定的板凳, rounds: 7, text: 有人在板凳底下写了你的小名。谁来了都给你留着。 }
+        - { id: umbrella, title: 七把借出去的伞, rounds: 9, lv: 3, text: 下雨借出去五把，还回来七把。多的两把，至今没人认。 }
+    - id: fk_ding_fish
+      name: 跟丁大爷钓鱼
+      lv: 0
+      spots: [river_fish, river_bank]
+      anywhere: true
+      like: fish
+      stats: { mind: 0.15, charm: 0.1 }
+      needs: { energy: -1, mood: 6 }
+      says:
+        raw: [漂动了！没有。, 蚯蚓是不是死了。, 我能说话吗。, 又是水草。]
+        good: [有了，别出声。, 这条放了，太小。, 竿子往左一点。, 今天水浑，有戏。]
+      makes:
+        - { id: shoe, title: 钓上来一只鞋, rounds: 3, text: 钓上来一只鞋，左脚的。丁大爷说收着，另一只早晚也来。 }
+        - { id: carp, title: 一条三斤的鲤鱼, rounds: 6, text: 两个人拽了半天。丁大爷说三斤，走到家门口变成了五斤。 }
+        - { id: soup, title: 一锅鱼汤, rounds: 7, again: true, keep: false, text: 小鱼熬了一锅汤，丁大爷多盛了一碗，搁在空着的那边。 }
+        - { id: rod, title: 自己削的竿子, rounds: 9, lv: 2, feat: true, text: 丁大爷砍了根竹子，刮了三个晚上，竿把上刻了你的名字。 }
+    - id: fk_he_shop
+      name: 在理发铺帮忙
+      lv: 0
+      spots: [lane_chair, shop_counter, breakfast_stall]
+      anywhere: true
+      like: help_out
+      stats: { charm: 0.2, body: 0.05 }
+      needs: { energy: -3, mood: 4 }
+      says:
+        raw: [头发扫哪儿去。, 热水来了，烫。, 毛巾是干的那条。, 手巾递早了。]
+        good: [下一位，您坐。, 推子我擦好了。, 贺师傅，三号等急了。, 您这儿有个旋。]
+      makes:
+        - { id: broom, title: 一簸箕头发, rounds: 4, again: true, keep: false, text: 一天扫出一簸箕，黑的白的都有。贺师傅说这就是一条街。 }
+        - { id: chair, title: 会放倒的那把椅子, rounds: 6, text: 贺师傅让你坐上去，摇到最平。屋顶上有一块水印，像只兔子。 }
+        - { id: clipper, title: 磨得飞快的推子, rounds: 8, lv: 3, text: 磨了一下午，贺师傅拿自己的胳膊试了一下，汗毛齐齐地没了。 }
+    - id: fk_tian_veg
+      name: 陪田壮择菜
+      lv: 0
+      spots: ["@corner", veg_stall, breakfast_stall]
+      anywhere: true
+      like: cook
+      stats: { charm: 0.15, body: 0.1 }
+      needs: { energy: -2, hunger: 3, mood: 5 }
+      says:
+        raw: [这根是韭菜还是草。, 我把好的扔了。, 指甲缝全绿了。, 蒜皮飞我嘴里了。]
+        good: [这堆我包了。, 老叶子喂鸡。, 你说，我听着。, 豆角两头都掐了。]
+      makes:
+        - { id: bean, title: 一盆掐好的豆角, rounds: 4, again: true, keep: false, text: 一盆豆角掐完，田壮的话也说完了，说的全是吃的。 }
+        - { id: cake, title: 两张糊了边的饼, rounds: 5, text: 田壮说糊的那面补钙。你们一人一张，吃得一嘴黑。 }
+        - { id: jar, title: 一坛自己腌的菜, rounds: 9, lv: 2, text: 坛子上贴着两个人的名字，田壮说，开坛那天谁也不许早来。 }
+    - id: fk_wei_brag
+      name: 听魏来讲主意
+      lv: 0
+      spots: [bike_bench, river_rail, compound_bench]
+      anywhere: true
+      like: listen
+      stats: { mind: 0.1, charm: 0.15 }
+      needs: { energy: -1, mood: 6 }
+      says:
+        raw: [等等，你哪来的本钱。, 上回不是卖袜子吗。, 我怎么觉得不对。, 一百个就是……多少。]
+        good: [先算算运费。, 这个主意有点意思。, 先别跟家里说。, 你把纸给我，我算。]
+      makes:
+        - { id: paper, title: 一张算赚了的纸, rounds: 4, text: 魏来在烟盒上算了半天，这辈子能赚八万。零头抹了。 }
+        - { id: badge, title: 半箱没卖掉的徽章, rounds: 6, text: 魏来说先放你这儿。后来谁家孩子来，都抓一把走。 }
+        - { id: idea, title: 又一个新主意, rounds: 6, again: true, keep: false, text: 你把账算到第三行，魏来自己先笑了，换了一个。 }
+    - id: fk_miao_play
+      name: 带苗苗玩
+      lv: 0
+      spots: [alley_rope, sand_pile, fair_ring]
+      anywhere: true
+      like: play_alley
+      stats: { body: 0.15, charm: 0.15 }
+      needs: { energy: -5, mood: 8 }
+      requires: { minAge: 32, maxAge: 44 }
+      says:
+        raw: [慢点，我追不上。, 这局怎么又算我输。, 规则刚才不是这样。, 我数到几了。]
+        good: [藏好了没有。, 手上全是泥，别抹我。, 再来一回，最后一回。, 我看见你的鞋了。]
+      makes:
+        - { id: bug, title: 火柴盒里的西瓜虫, rounds: 4, text: 苗苗寄存在你这儿一只西瓜虫，说一天要看两回。 }
+        - { id: map, title: 一张藏宝图, rounds: 6, text: 画的是咱们这条街，你家的位置标了一颗星。 }
+        - { id: tooth, title: 一颗换下来的牙, rounds: 7, text: 苗苗不敢自己扔，你抱着苗苗，扔上了房顶。 }
+    - id: fk_fang_walk
+      name: 陪方小雨走夜路
+      lv: 1
+      spots: [river_rail, bike_bench, alley_night]
+      anywhere: true
+      like: walk_river
+      stats: { mind: 0.2, body: 0.05 }
+      needs: { energy: -2, mood: 5 }
+      says:
+        raw: [你走得也太快了。, 这段没有灯。, 你在背什么。, 刚才那句我没懂。]
+        good: [我考考你。, 走慢点，不赶这一趟。, 你今天话多了三句。, 到了，灯亮着呢。]
+      makes:
+        - { id: torch, title: 一支手电筒, rounds: 5, text: 方小雨把手电筒给你拿着，说自己闭着眼也认得路。 }
+        - { id: card, title: 一沓背完的卡片, rounds: 7, text: 每张背完打一个小勾。最后一张背面写着，谢谢你陪我走。 }
+        - { id: night, title: 走完一条河的夜路, rounds: 6, again: true, keep: false, text: 一路没说几句话。到楼下，方小雨说，今天没那么累了。 }
+    - id: fk_yuan_book
+      name: 帮袁老师理书
+      lv: 1
+      spots: ["@desk", lib_step]
+      anywhere: true
+      like: borrow_book
+      stats: { mind: 0.25 }
+      needs: { energy: -2, mood: 4 }
+      says:
+        raw: [这本没有封皮。, 按高矮还是按姓。, 掉出来一张假条。, 这个字我认得一半。]
+        good: [这本您划了三种颜色。, 少一本，在谁那儿。, 您先坐，我来搬。, 这页有茶印子。]
+      makes:
+        - { id: slip, title: 一张旧假条, rounds: 4, text: 书里掉出一张假条，写着肚子疼。袁老师一看就知道是谁的字。 }
+        - { id: roll, title: 一本点名册, rounds: 6, text: 三十年的名字都在里头。袁老师指着你的那一行，念得很准。 }
+        - { id: red, title: 半盒红墨水, rounds: 8, lv: 3, text: 袁老师把用剩的红墨水给了你，说看见错的，圈出来就行。 }
+    - id: fk_qin_sing
+      name: 陪秦燕练嗓
+      lv: 2
+      spots: [river_bank, river_rail, pavilion_choir]
+      anywhere: true
+      like: listen
+      stats: { charm: 0.3 }
+      needs: { energy: -2, mood: 6 }
+      says:
+        raw: [我鼓掌是不是早了。, 刚才那是高音吗。, 我给你打拍子，哎。, 词是不是忘了。]
+        good: [这句比昨天亮。, 尾巴收住，好。, 喝口水再来。, 桥上那人站住了。]
+      makes:
+        - { id: echo, title: 桥洞里的回声, rounds: 5, text: 秦燕对着桥洞唱了一句，桥洞唱回来一句，两个人听呆了。 }
+        - { id: tea, title: 一缸胖大海, rounds: 6, again: true, keep: false, text: 你端着缸子在边上等，唱完一段递过去，刚好不烫。 }
+        - { id: seat, title: 头一排的一张票, rounds: 9, lv: 4, feat: true, text: 秦燕给了你一张票，座位号是手写的，头一排正当中。 }
+    - id: fk_ding_chess
+      name: 替丁大爷看棋
+      lv: 2
+      spots: [chess_table, compound_table]
+      anywhere: true
+      like: chess
+      stats: { mind: 0.3 }
+      needs: { energy: -1, mood: 5 }
+      says:
+        raw: [马能这么走吗。, 我没说话，我咳嗽。, 这个炮在看谁。, 输了算谁的。]
+        good: [您再看看左边。, 观棋不语，我憋着。, 这步我等半天了。, 将。]
+      makes:
+        - { id: pawn, title: 一个补上的卒子, rounds: 5, text: 棋子丢了一个卒，你拿瓶盖写了一个。丁大爷专用它过河。 }
+        - { id: rule, title: 三步之内不许悔, rounds: 6, text: 两位立了字据，三步之内不许悔棋。证人那一栏，签的是你。 }
+        - { id: win, title: 赢丁大爷一盘, rounds: 9, lv: 4, feat: true, text: 丁大爷看了棋盘半天，说，这盘我教得好。 }
+    - id: fk_duan_box
+      name: 帮段飞搬箱子
+      lv: 2
+      spots: [haul_dock, mailbox, shop_counter]
+      anywhere: true
+      like: haul_crate
+      stats: { body: 0.3 }
+      needs: { energy: -6, mood: 5 }
+      requires: { minAge: 31, maxAge: 70 }
+      says:
+        raw: [这箱里是石头吧。, 腰，我的腰。, 三楼还是四楼来着。, 你怎么跑着上。]
+        good: [轻拿，这箱是玻璃。, 你上二单元，我上三。, 这家不在，放我那儿。, 歇一口气，喝水。]
+      makes:
+        - { id: sole, title: 一双软底的鞋, rounds: 5, text: 段飞买鞋买了两双，说咱俩脚差不多，多的那双你穿。 }
+        - { id: stairs, title: 一张楼道地图, rounds: 7, text: 哪家有狗，哪家老人耳背，段飞全画在一张纸上，给了你一份。 }
+        - { id: last, title: 今天最后一件, rounds: 5, again: true, keep: false, text: 最后一件是段飞自己的，家里寄来的咸菜。当场拆了，分你一半。 }
+    - id: fk_tian_hall
+      name: 给田壮跑堂
+      lv: 3
+      spots: [breakfast_stall, store_table, hotel_table_a]
+      anywhere: true
+      like: dish_wash
+      stats: { charm: 0.3 }
+      needs: { energy: -5, hunger: 4, mood: 6 }
+      money: 0.3
+      says:
+        raw: [三号桌要的什么来着。, 这碗是谁的。, 烫烫烫。, 我把醋当酱油了。]
+        good: [面来喽，借过。, 二位里边请。, 这桌加个蒜。, 老规矩，不要香菜。]
+      makes:
+        - { id: apron, title: 绣了名字的围裙, rounds: 6, text: 围裙是豆包妈妈绣的，你的名字绣错了一笔，田壮说这样才认得。 }
+        - { id: full, title: 坐满了的一晚上, rounds: 6, again: true, keep: false, text: 打烊了，田壮把最后一碗面分成两半，两个人站着吃完。 }
+        - { id: wall, title: 墙上的一张照片, rounds: 9, lv: 5, feat: true, text: 馆子墙上挂了一张照片，是你端着三碗面、嘴里叼着单子。 }
+    - id: fk_wei_haul
+      name: 跟魏来跑趟货
+      lv: 4
+      spots: [haul_dock, market_stall, station_carry]
+      anywhere: true
+      like: carry_bags
+      stats: { body: 0.3 }
+      needs: { energy: -6, mood: 7 }
+      money: 0.4
+      requires: { minAge: 18, maxAge: 72 }
+      says:
+        raw: [这路你认得吗。, 车怎么有股鱼味。, 刚才那个口过了。, 你慢点，鸡蛋。]
+        good: [我看左边，你倒。, 收音机响一点。, 前头有个面馆，停。, 这趟不赔就行。]
+      makes:
+        - { id: egg, title: 一筐没碎的鸡蛋, rounds: 5, text: 一百二十里地，一个没碎。魏来说，这是干过最稳当的一回。 }
+        - { id: road, title: 一条近道, rounds: 7, text: 你们摸出一条近道，省四十分钟。魏来说这条路归你起名。 }
+        - { id: dawn, title: 天亮前的一碗面, rounds: 6, again: true, keep: false, text: 天亮前在路边吃了碗面，魏来抢着给了钱，掏的全是零的。 }
+    - id: fk_he_blade
+      name: 跟贺师傅学手艺
+      lv: 4
+      spots: [lane_chair, shop_counter]
+      anywhere: true
+      like: haircut
+      stats: { body: 0.15, charm: 0.2 }
+      needs: { energy: -3, mood: 5 }
+      requires: { minAge: 12 }
+      says:
+        raw: [我先剃个冬瓜。, 手别抖，手别抖。, 这边是不是高了。, 对不住，我补一下。]
+        good: [您闭眼，掉碎头发。, 后头推个尖儿。, 热毛巾，捂一会儿。, 照照，两边一样。]
+      makes:
+        - { id: melon, title: 一个剃干净的冬瓜, rounds: 5, text: 冬瓜剃得一根毛不剩，中午炖了。贺师傅说，手艺在汤里。 }
+        - { id: head, title: 给贺师傅剃的头, rounds: 7, lv: 5, feat: true, text: 贺师傅自己坐上去了。剃完摸了一圈，说，往后我的头归你。 }
+        - { id: baby, title: 一个满月头, rounds: 7, again: true, keep: false, lv: 6, text: 孩子没哭，睡着了。胎毛用红纸包好，交给当妈的。 }
+    - id: fk_fang_meal
+      name: 给方小雨送饭
+      lv: 5
+      spots: [ward_chair, hosp_queue, "@corner"]
+      anywhere: true
+      like: ward_meal
+      stats: { charm: 0.2, mind: 0.1 }
+      needs: { energy: -3, mood: 7 }
+      requires: { minAge: 18, maxAge: 62 }
+      says:
+        raw: [汤洒了一半在路上。, 哪个楼来着。, 你先吃，吃完再说。, 护士问我是谁家属。]
+        good: [趁热，我给你看着门。, 今天是带鱼。, 饭盒我洗，你眯会儿。, 还剩两个钟头，撑住。]
+      makes:
+        - { id: box, title: 一个磕扁了的饭盒, rounds: 5, text: 饭盒磕扁了一个角，方小雨一直没换，说盖得更紧了。 }
+        - { id: nap, title: 十五分钟, rounds: 6, again: true, keep: false, text: 方小雨靠着墙睡了十五分钟。你在门口拦下了三个人。 }
+        - { id: note, title: 一张检查单, rounds: 9, lv: 6, text: 方小雨替你约了检查，单子上写着，家属，后头是自己的名字。 }
+    - id: fk_miao_talk
+      name: 听苗苗说心事
+      lv: 5
+      spots: [river_bank, bike_bench, "@desk"]
+      anywhere: true
+      like: listen
+      stats: { mind: 0.1, charm: 0.25 }
+      needs: { energy: -1, mood: 6 }
+      requires: { minAge: 40 }
+      says:
+        raw: [我是不是该说点什么。, 这个词是什么意思。, 你爸知道吗。, 我不说，我点头。]
+        good: [先说完，我不插嘴。, 我像你这么大也这样。, 那你自己怎么想。, 哭完再走，不急。]
+      makes:
+        - { id: secret, title: 替苗苗保的一个密, rounds: 5, text: 苗苗说了一件谁也不知道的事。你说，我什么都没听见。 }
+        - { id: tape, title: 一段苗苗录的话, rounds: 7, text: 苗苗给十年后的自己录了一段话，放在你这儿，说怕自己弄丢。 }
+        - { id: walk, title: 送到路口, rounds: 5, again: true, keep: false, text: 送到路口，苗苗走出去几步，又跑回来抱了你一下。 }
+    - id: fk_yuan_read
+      name: 念信给袁老师听
+      lv: 6
+      spots: ["@corner", ward_chair, lake_bench]
+      anywhere: true
+      like: letter
+      stats: { charm: 0.15, mind: 0.2 }
+      needs: { energy: -1, mood: 6 }
+      requires: { minAge: 30 }
+      says:
+        raw: [这个字写得真难认。, 您听得清吗。, 这位是哪一届的。, 念快了，我重来。]
+        good: [这封是从北边来的。, 又一个当老师的。, 您记得，坐第三排。, 还有一封，不长。]
+      makes:
+        - { id: stack, title: 一摞念完的信, rounds: 6, text: 念完一封，袁老师说一个名字，没有一个说错的。 }
+        - { id: back, title: 一封回信, rounds: 7, text: 袁老师说，你写。写完念一遍，袁老师改了两个标点。 }
+        - { id: class, title: 一堂没下课的课, rounds: 9, lv: 7, feat: true, text: 来了十几个学生，都有白头发了。袁老师站起来，说，上课。 }
+    - id: fk_duan_ride
+      name: 替段飞跑一单
+      lv: 6
+      spots: [mailbox, breakfast_stall, shop_counter]
+      anywhere: true
+      like: carry_bags
+      stats: { body: 0.35 }
+      needs: { energy: -6, mood: 6 }
+      money: 0.4
+      requires: { minAge: 31, maxAge: 66 }
+      says:
+        raw: [这栋楼没有门牌。, 汤，汤，汤。, 您别着急，在爬了。, 我好像走反了。]
+        good: [放您门口了，趁热。, 这条胡同能穿。, 段飞歇着呢，我替。, 还剩一家，四楼。]
+      makes:
+        - { id: rain, title: 雨里送到的药, rounds: 5, text: 下着大雨，药送到了，人家塞给你一个热鸡蛋，说给段飞的。 }
+        - { id: vest, title: 一件反光的背心, rounds: 7, text: 段飞把背心借给你，胸口写着自己的号。这一天，你就是段飞。 }
+        - { id: rest, title: 段飞歇了一天, rounds: 6, again: true, keep: false, text: 段飞睡了整整一天，醒了头一句话是，几点了，完了。 }
+    - id: fk_tian_dish
+      name: 和田壮试新菜
+      lv: 7
+      spots: [breakfast_stall, store_table, "@corner"]
+      anywhere: true
+      like: pair_cook
+      stats: { charm: 0.25, mind: 0.15 }
+      needs: { energy: -4, hunger: 6, mood: 8 }
+      says:
+        raw: [这个能一块儿放吗。, 有点像药。, 锅底糊了，铲铲还行。, 我再尝一口，再定。]
+        good: [差一勺醋。, 这回对了。, 起锅，别等。, 给它起个名吧。]
+      makes:
+        - { id: sour, title: 一碗酸汤面, rounds: 6, feat: true, text: 试到第十九回，两个人都不说话了，把碗底也喝干了。 }
+        - { id: menu, title: 菜牌上的一行, rounds: 8, text: 菜牌添了一行，用的是你的小名。点的人还真不少。 }
+        - { id: fail, title: 一锅说不清的东西, rounds: 5, again: true, keep: false, text: 今天这锅说不清是什么。隔壁的狗闻了闻，走了。 }
+    - id: fk_qin_stage
+      name: 给秦燕搬凳捧场
+      lv: 7
+      spots: [pavilion_choir, tea_seat, square_ground]
+      anywhere: true
+      like: opera_watch
+      stats: { charm: 0.35 }
+      needs: { energy: -3, mood: 8 }
+      requires: { minAge: 18 }
+      says:
+        raw: [凳子不够，我站着。, 是不是该鼓掌了。, 报幕的忘词了。, 花放哪儿。]
+        good: [前头的坐下，谢谢。, 好！, 这首是给我唱的。, 话筒线我踩着呢。]
+      makes:
+        - { id: bow, title: 谢了三回幕, rounds: 6, text: 秦燕谢了三回幕，第三回，冲你这边鞠的。 }
+        - { id: song, title: 一首写给街坊的歌, rounds: 9, lv: 8, feat: true, text: 秦燕唱了一首新的，歌词里九个名字，有一个是你的。 }
+        - { id: empty, title: 只来了七个人的一场, rounds: 6, again: true, keep: false, text: 只来了七个人，秦燕照样唱足了。你一个人拍出了二十个人的响。 }
+    - id: fk_all_dump
+      name: 挨家送饺子
+      lv: 8
+      spots: ["@corner", hall_stool, compound_knock]
+      anywhere: true
+      like: feast
+      stats: { charm: 0.35 }
+      needs: { energy: -5, hunger: 5, mood: 9 }
+      says:
+        raw: [这家忌口什么来着。, 碗不够了。]
+        good: [趁热，碗不急着还。, 这份没放姜。, 三单元的，下来端。, 还有两家，快。]
+      makes:
+        - { id: bowls, title: 十一个还回来的碗, rounds: 6, again: true, text: 送出去十一碗，还回来十一个碗，没有一个是空的。 }
+        - { id: key, title: 一串别人家的钥匙, rounds: 8, text: 出远门的都把钥匙放你这儿。挂了一排，每把贴着一小块布。 }
+    - id: fk_all_table
+      name: 院里摆一桌
+      lv: 9
+      spots: [compound_table, hall_stool, square_ground]
+      anywhere: true
+      like: feast
+      stats: { charm: 0.4 }
+      needs: { energy: -6, hunger: 8, mood: 10 }
+      says:
+        raw: [桌子不一样高。, 谁带凳子了。]
+        good: [都坐，都坐。, 这个位子留着。, 添双筷子。, 今天谁也不许抢着洗碗。]
+      makes:
+        - { id: long, title: 从头坐到尾的一桌, rounds: 8, feat: true, text: 九张桌子拼成一张，高高低低的。坐下来，谁挨着谁都合适。 }
+        - { id: spare, title: 空着的那把椅子, rounds: 7, again: true, keep: false, text: 总有一把椅子空着，前头照样摆着碗筷，倒满了酒。 }
+    - id: fk_all_photo
+      name: 给整条街照合影
+      lv: 10
+      spots: [bike_bench, compound_board, square_ground]
+      anywhere: true
+      like: photo_take
+      stats: { charm: 0.45 }
+      needs: { energy: -4, mood: 12 }
+      says:
+        raw: [后排的往中间靠。, 谁把眼睛闭上了。]
+        good: [一二三，都别动。, 孩子蹲前头。, 再来一张，有人笑大了。, 给没来的留个空。]
+      makes:
+        - { id: street, title: 一条街的合影, rounds: 8, feat: true, text: 一共四十三个人，后排有人踮着脚。洗了四十三张，一家一张。 }
+        - { id: year, title: 又一年的合影, rounds: 9, again: true, text: 还是那面墙，还是那几个位子。有人不在了，也有人是头一回站进来。 }

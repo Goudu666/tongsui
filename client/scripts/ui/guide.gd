@@ -469,7 +469,7 @@ func _first_times(world, w: Dictionary) -> void:
 
 ## 左下角「想做点什么」摆出来了、还一样都没碰过：指一下。讲过怎么过日子（auto 或者 goal）以后再说
 func _want_hobby() -> void:
-	if main.hobby.entry.visible and main.hobby.mine.is_empty() and (_done.has("auto") or _done.has("goal")):
+	if main.hobby.entry.visible and main.hobby.green() and (_done.has("auto") or _done.has("goal")):
 		want("hobby")
 
 

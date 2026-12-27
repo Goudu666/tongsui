@@ -702,13 +702,18 @@ func _lay_entry() -> void:
 		entry.put("想做点什么", _tempt(), _color(), "paper")
 
 
+## 哪样都还没练到一级。上班那行自己会攒一点，不算碰过
+func green() -> bool:
+	return not _hobbies().any(func(h): return T.level(mine, str(h.id)) > 0)
+
+
 ## 入口底下那行：练过的写自己最拿手的那样；没碰过的写两三样这个岁数做得了的，别写空话
 func _tempt() -> String:
 	var list := _hobbies()
-	if list.any(func(h): return mine.has(str(h.id))):
+	if not green():
 		var top := T.hobby(m.content, _best(list))
-		return "%s %d 级" % [str(top.name), T.level(mine, str(top.id))] if T.level(mine, str(top.id)) > 0 else "接着练%s" % str(top.name)
-	var names: Array = Shelf.cards(self).slice(0, 3).map(func(c): return "上班" if str(c[0].line) == "work" else str(c[0].name))
+		return "%s %d 级" % [str(top.name), T.level(mine, str(top.id))]
+	var names: Array = Shelf.cards(self).slice(0, 3).map(func(c): return str(c[0].name))
 	return "、".join(PackedStringArray(names))
 
 

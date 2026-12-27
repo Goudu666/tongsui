@@ -145,6 +145,18 @@ func _run() -> void:
 		main._close_modal()
 	part._hers = false
 	part._shop = ""
+	# 头一回翻到「家」：只有谁的屋里和挑好的那几样，添过一样才分门别类
+	var First: GDScript = load("res://scripts/pursuit/free_first.gd")
+	First.seen_all = false
+	main.hobby.first.n = 15
+	part._hers = false
+	for bought: bool in [false, true]:
+		world({"shared": false, "qing": side({"own": ["pots"] if bought else []}), "mei": side({"side": "mei"})})
+		var page := VBoxContainer.new()
+		part.fill(page)
+		check((page.get_child(0).get_child_count() > 3) == bought, "那一排%s：%d" % ["露面了" if bought else "先收着", page.get_child(0).get_child_count()])
+		page.free()
+	First.seen_all = true
 	part._pick = ""
 
 	# 买、攒、送：发出去的样子

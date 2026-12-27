@@ -305,7 +305,7 @@ func fill(box: VBoxContainer) -> void:
 	var b := T.dict(now.get("bet"))
 	var need := str(_of("need", ui._other())) if _of("need", ui._other()) != null else ""
 	var tabs := [
-		["joint", "合", "合做一件", "做到 %d%%" % _pct() if now.has("joint") else "挑一件，一人添一半"],
+		["joint", "合", "合做一件", "做到 %d%%" % _pct() if now.has("joint") else ("挑一件，一人添一半" if not T.list(now.get("menu")).is_empty() else "还没到时候")],
 		["bet", "赌", "打个赌", "赌着呢" if not b.is_empty() else ("还没两清" if now.has("owe") else "输了要认")],
 		["serve", "帮", "搭把手", ta + str(NEED[need]) if NEED.has(need) else ("点了一样，等着呢" if _of("want", _me()) != null else ("跟%s点一样" % ta if _of("order", _me()) != null else "%s好着呢" % ta))],
 		["gift", "瞒", "偷偷做一样", "枕头边有样东西" if str(mine.get("box", "")) != "" else "做到 %d%%" % int(_of("hush", _me())) if _of("hush", _me()) != null else ("%s好像在忙什么" % ta if _of("hush", ui._other()) != null else "谁也不告诉")]]
@@ -469,6 +469,9 @@ func _fill_joint(box: VBoxContainer, c: Color, ta: String) -> void:
 	if o.is_empty():
 		if now.has("naming"):
 			_say(box, "刚做成一件，正起名字呢")
+			return
+		if T.list(now.get("menu")).is_empty():
+			_say(box, "这会儿还没有两个人合得起来的，再大一点就有了" if ui._age() < 10 else "这阵子没有能合着做的，过些日子再来翻")
 			return
 		_say(box, "一人添一半，各做各的也算在里头。做成了一人起半个名字，谁也看不见谁挑的")
 		if _waiting(box, ta):

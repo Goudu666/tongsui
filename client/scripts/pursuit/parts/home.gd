@@ -163,8 +163,11 @@ func fill(box: VBoxContainer) -> void:
 		var gap := Control.new()
 		gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(gap)
+	var all: bool = ui.first.open("shops") or not T.list(_of(_me()).get("own")).is_empty()
+	if not all:
+		_shop = ""
 	for x: Array in SHOPS:
-		if x[0] == "wall" and _hers or x[0] == "house" and ui._age() < 24:
+		if not all or x[0] == "wall" and _hers or x[0] == "house" and ui._age() < 24:
 			continue
 		var b := Bits.Pick.new("挑给 TA 的" if x[0] == "" and _hers else str(x[1]), 0, c, _shop == x[0])
 		b.pressed.connect(func():
@@ -172,6 +175,7 @@ func fill(box: VBoxContainer) -> void:
 			_pick = ""
 			ui.refill())
 		row.add_child(b)
+	row.visible = row.get_child_count() > 0
 	box.add_child(_Sum.new(self, role))
 	var grid := GridContainer.new()
 	grid.columns = 4

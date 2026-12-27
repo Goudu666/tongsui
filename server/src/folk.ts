@@ -13,6 +13,7 @@ interface FolkDef {
   temper: string[]; want: string; meets: string; top: string; fond?: string[];
   gives: { [lv: string]: { text: string; mood?: number; money?: number } };
   mems: { [key: string]: string };
+  bye: { near?: string; far?: string; gone?: string };
   turns: FolkTurn[];
   days: (FolkWhen & { slots: string[]; map?: string; at?: number; work?: string; do: string })[];
   says: (FolkWhen & { mem?: string; text: string })[];
@@ -21,7 +22,7 @@ interface FolkDef {
   calls?: { way: string; lv?: number; st?: string[]; no?: string[]; why?: string }[];
 }
 interface FolkContent {
-  at: number[]; names: string[]; keep: number; year: number; dawn: number; call: number; round: number; cap: number; lose: number; coach: number; cold: number;
+  at: number[]; names: string[]; keep: number; year: number; dawn: number; call: number; round: number; cap: number; lose: number; mark: number; coach: number; cold: number;
   beats: { who: string[]; ages: [number, number]; with?: { [who: string]: string[] }; text: string }[];
   spats: { id: string; who: string; lv: number; ages: [number, number]; both?: string; st?: string[]; with?: { [who: string]: string[] }; not?: string; text: string }[];
   peace: { text: string; options: (FreeAskOption & { fk: number })[] };
@@ -105,6 +106,12 @@ function folkTie(f: FolkState, role: Role, id: string): FolkTie {
 
 function folkNote(tie: FolkTie, age: number, key: string): void {
   if ((tie.mem + ";").indexOf("," + key + ";") < 0) tie.mem += ";" + age + "," + key;
+}
+
+/** 不走动的淡到哪儿为止：一条街上住了十年的，见面总要点个头；为 TA 做过的事，一件是一件，淡不下去。光靠这些处不到说得上话 */
+function folkRest(c: Content, f: FolkState, tie: FolkTie, id: string): number {
+  var met = parseInt((f.who[id].news || "").replace(/^;/, ""), 10), did = tie.mem.split(";").filter(function (x) { return !!x && x.indexOf(",_") < 0; }).length;
+  return Math.min(c.folk!.at[2] - 2, (f.age - met >= 10 ? c.folk!.at[1] : 0) + did * c.folk!.mark);
 }
 
 /** 近几分（负的是疏远）。到过的那一层保底；升了一层打标记 fk_<谁>_<层>，关口的线、多活几年都认它 */
@@ -195,7 +202,7 @@ function folkAge(s: LifeState, c: Content, age: number): void {
       var tie = folkTie(f, role, id);
       if (f.who[id].gone) { if (tie.keep) delete tie.keep; continue; }
       if (tie.cold) { tie.cold -= 1; if (tie.cold <= 0) delete tie.cold; continue; }
-      folkNear(s, c, role, id, tie.keep ? F.year : -F.lose);
+      folkNear(s, c, role, id, tie.keep ? F.year : lifeClamp(folkRest(c, f, tie, id) - tie.c, -F.lose, F.lose));
     }
     folkFill(s, c, role);
     folkSpat(s, c, role, age);
@@ -263,7 +270,7 @@ var FOLK_ROOM = 2;
  * 今天命运给这个人排了一件小事：要是有街坊的事等着，换成它（那天还是一件，不多出来）。
  * 常走动的、记着你做过什么的先来。收从前那一笔的小事（breathBacks）不换。没有就是 null。
  */
-function folkToday(s: LifeState, c: Content, role: Role, ok: (e: LifeEvent) => boolean): string | null {
+function folkToday(s: LifeState, c: Content, role: Role, ok: (e: LifeEvent) => boolean, held: boolean): string | null {
   var f = s.folk;
   if (!f || outsideFar(s, c, role)) return null;
   var stage = lifeTimeAt(s.turn).stage, seen = lifeSeenIds(s, role), n = 0, sum = 0;
@@ -280,6 +287,8 @@ function folkToday(s: LifeState, c: Content, role: Role, ok: (e: LifeEvent) => b
   // 十岁才同班的（魏来、秦燕）来得晚，小时候那一件多半早让院里的占了：十岁起再给一件
   else if (n >= FOLK_QUOTA[stage] + (stage === "childhood" && lifeAgeAt(s.turn) >= 10 ? 1 : 0)) return null;
   if (!can.length) return null;
+  // 已经排了一件的，一半的日子让它来：窗口窄的那几件（六十五岁那天的结伴出门、借钱）一辈子就这一天，回回换掉就再也碰不上
+  if (held && !owed.length && folkDice(s, "swap" + role + s.turn) < 0.5) return null;
   var ws = can.map(function (e) {
     var tie = f!.tie[role][e.folk!.who], w = e.weight * (tie && tie.keep ? 4 : 1) * (e.folk!.dead ? 4 : 1);
     sum += w;

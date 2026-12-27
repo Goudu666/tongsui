@@ -1346,7 +1346,7 @@ const PURSUIT_REQ_KEYS = ["minAge", "maxAge", "flags", "notFlags"];
 const PURSUIT_ANCHORS = { "@desk": /(^|_)desk(_|$)/, "@corner": /(^|_)corner(_|$)/, "@stove": /^((compound|tongzi|villa|yard)_)?table_(mei|qing)$|^(nook|rent|tongzi)_stove$|^new_table$/ }; // 各家的书桌、放大件的那个角、做饭的地方
 const pursuitRaw = load("pursuits/common.yaml") ?? {};
 const PURSUIT_LINES = (pursuitRaw.lines ?? []).map((l) => l.id); // 按钮页照这个先后摆，一条线一个同名的文件
-const pursuits = { ...pursuitRaw, asks: load("pursuits/asks.yaml") ?? [], aims: load("pursuits/aims.yaml") ?? {}, pair: load("pursuits/pair.yaml") ?? {}, roam: load("pursuits/roam.yaml") ?? {}, list: [] };
+const pursuits = { ...pursuitRaw, asks: load("pursuits/asks.yaml") ?? [], aims: load("pursuits/aims.yaml") ?? {}, pair: load("pursuits/pair.yaml") ?? {}, roam: load("pursuits/roam.yaml") ?? {}, master: load("pursuits/master.yaml") ?? {}, list: [] };
 const pursuitSpots = []; // [在哪儿写的, 做法, 点位选择]
 const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项: -几分 } }]，关口读完再编
 {
@@ -1566,6 +1566,39 @@ const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项:
   for (const e of events) if (!e.requires?.work && holds([e.text, e.options, e.resonance, e.dissonance])) errors.push(`${e.file ?? "events"}#${e.id}: 用了 {work} 就要写 requires.work`);
   for (const e of events) if (holds(e.title) || holds(e.hint)) errors.push(`${e.file ?? "events"}#${e.id}: 标题和提示里不写 {work}`);
   checkPair(pursuits.pair, pursuits.list, PURSUIT_LINES, errors);
+  { // 十级往上（master.yaml）：跟着学的、点名来要的、叫法
+    const at0 = "pursuits/master.yaml", M = pursuits.master, ids = new Set(), names = new Set();
+    checkKeys(at0, M, ["pace", "kids", "styles", "orders"]);
+    checkKeys(`${at0}#pace`, M.pace, ["steps", "out", "rest", "no", "order", "again"]);
+    for (const k of ["out", "rest", "no", "order", "again"]) if (!num(M.pace?.[k], 1, 200)) errors.push(`${at0}#pace.${k}: 1 ~ 200 轮`);
+    const steps = M.pace?.steps ?? [];
+    if (steps.length !== 3 || steps.some((x, i) => !(x > (steps[i - 1] ?? 0) && x < M.pace.out - 2))) errors.push(`${at0}#pace.steps: 三个数，一个比一个大，都比 out 小`);
+    if ((M.kids ?? []).length < 8) errors.push(`${at0}#kids: 至少八个`);
+    for (const k of M.kids ?? []) {
+      const w = `${at0}#${k.id}`;
+      checkKeys(w, k, ["id", "name", "come", "steps", "show", "kind", "firm", "later"]);
+      if (!/^[a-z0-9]+$/.test(k.id ?? "") || ids.has(k.id) || names.has(k.name)) errors.push(`${w}: id 小写字母，id 和名字都不许重`);
+      ids.add(k.id); names.add(k.name);
+      word(`${w}.name`, k.name, 3);
+      for (const f of ["come", "show"]) word(`${w}.${f}`, k[f], 30);
+      for (const f of ["kind", "firm"]) word(`${w}.${f}`, k[f], 40);
+      if (k.steps?.length !== steps.length - 1) errors.push(`${w}.steps: 比 pace.steps 少一句（末一步是拿头一件来，写 show）`);
+      for (const [i, t] of (k.steps ?? []).entries()) word(`${w}.steps[${i}]`, t, 40);
+      if (!k.later?.length) errors.push(`${w}.later: 至少一句`);
+      for (const [i, t] of (k.later ?? []).entries()) word(`${w}.later[${i}]`, t, 24);
+    }
+    for (const [key, list] of Object.entries(M.orders ?? {})) {
+      if (!PURSUIT_LINES.includes(key) && !byId.has(key)) errors.push(`${at0}#orders: 没有 "${key}" 这条线、这样爱好`);
+      if (list.length < 4) errors.push(`${at0}#orders.${key}: 至少四件`);
+      for (const [i, o] of list.entries()) {
+        const w = `${at0}#orders.${key}[${i}]`;
+        checkKeys(w, o, ["ask", "title", "text"]);
+        word(`${w}.ask`, fullest(o.ask), 34); word(`${w}.title`, fullest(o.title), 14); word(`${w}.text`, fullest(o.text), 46);
+      }
+    }
+    for (const k of pursuits.list) if ((M.orders?.[k.id] || M.orders?.[k.line]) && !((M.styles?.[k.line] ?? []).length >= 4)) errors.push(`${at0}#styles.${k.line}: 有人点名来要的线，叫法至少四个`);
+    for (const [key, list] of Object.entries(M.styles ?? {})) for (const [i, t] of list.entries()) word(`${at0}#styles.${key}[${i}]`, t, 8);
+  }
   { // 换个地方（roam.yaml）：带得走的爱好、去哪个点位、看见什么
     const at0 = "pursuits/roam.yaml", R = pursuits.roam, can = new Set(Object.keys(R.with ?? {})), seen = new Set();
     checkKeys(at0, R, ["with", "ways", "places"]);

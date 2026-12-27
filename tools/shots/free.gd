@@ -62,6 +62,7 @@ const AIM_POOL := {
 	"years": [["mk:paint:opening", "画画：头一天出摊", 30, 38, "", ["paint", "pt_face"], 0], ["lv:guitar:5", "吉他 5 级：弹给 TA 听", 22, 24, "", ["guitar", "mu_gt_busk"], 0], ["mk:read:night", "读书：夜班", 12, 21, "", ["read", "rd_know"], 0]],
 	"life": [["al_shed", "带一支自己的乐队", 11, 170, "", ["guitar", "mu_gt_busk"], 0], ["al_wall", "十二个岁数都画过", 25, -1, "3/12", ["paint", "pt_face"], 0], ["al_everyone", "给二十个人画过像", 19, 120, "3/20", ["paint", "pt_face"], 0], ["al_both", "两个人做成二十四样", 8, 176, "2/24", null, 0], ["al_five", "六样都拿得起来", 34, 160, "", ["read", "rd_know"], 0], ["al_tongsui", "写完一本《同岁》", 3, 250, "", ["read", "rd_know"], 0]]}
 var aims := {}
+var part_master := {}
 var part_work := {}
 var home_part := {}
 var ta_off := 150   ## TA 站在我旁边多远
@@ -77,6 +78,8 @@ func _world(free: Dictionary, act: Variant = null, spot := "", ta: Variant = nul
 		"free": free, "pursuit": {"qing": pursuit, "mei": {"guitar": [5, 10, 0], "read": [2, 0, 0]}}, "part_work": part_work}
 	if not free.is_empty():
 		w["part_aims"] = AIMS.merged(aims, true)
+	if not part_master.is_empty():
+		w["part_master"] = part_master
 	if not home_part.is_empty():
 		w["part_home"] = home_part
 	main._on_world_state(w)
@@ -217,6 +220,21 @@ func _run() -> void:
 		await _wait(0.6)
 		await _snap("shelf")
 		main._close_modal()
+	if only.has("master"):  # 十级往上：叫法、跟着学的、点名来要的、来问的、出师了
+		pursuit = {"guitar": [10, 40, 0, 6]}
+		var g := _doing({"xp": 14.0, "s": {}, "money": 0}, 5)
+		for x in [["kid", {"kid": ["小椿", 64]}, "小椿拿来头一件自己弄的，藏在背后，先问你能不能不笑。", ["先夸一句", "挑一处毛病"]], ["order", {"kid": ["小椿", 71], "order": ["卖豆浆的家的喜事", 50]}, "", []]]:
+			part_master = {"qing": {"style": "桥头那一派", "out": 2}.merged(x[1]), "mei": {}}
+			g.erase("knock")
+			if x[2] != "":
+				g["knock"] = {"role": "qing", "id": "ms_show", "part": "master", "text": x[2], "options": x[3]}
+			_world(g, "huqin", "corner_qing")
+			await _wait(3.0)
+			await _snap("master_" + str(x[0]))
+		g.who.qing.merge({"k": int(g.who.qing.k) + 1, "last": {"xp": 14.0, "s": {}, "money": 0.0, "say": "", "made": {"title": "小椿出师了", "text": "小椿出师了。走到门口又回来，把那把凳子留下，说给下一个坐。", "q": 100, "with": false, "head": "带出来的第 3 个", "rate": 5}}}, true)
+		_world(g, "huqin", "corner_qing")
+		await _wait(1.6)
+		await _snap("master_out")
 	if only.has("home"):  # 家那一页（parts/home.gd）。数据是 node tools/shots/nest_dump.mjs > /tmp/nest_state.json 倒出来的
 		await _home()
 	var at := "corner_qing"

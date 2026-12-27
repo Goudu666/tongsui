@@ -98,6 +98,34 @@ func _bye(ui: Control) -> void:
 	check(ui._ahead() == "本事长满了，往前又能长", "长满了，说一声往前走又有得长")
 
 
+## 小纸条一张一张来；自己点出来的回话不排队；十级往上顶上挂着叫法
+func _tells(ui: Control) -> void:
+	world(doing(), {"zz_flute": [10, 40, 0, 4]}, {"part_master": {"qing": {"style": "桥头那一派", "kid": ["小椿", 64]}, "mei": {}}})
+	ui._process(0.1)
+	check(ui.strip.rank == "桥头那一派，4 层功夫", "叫法挂在几层功夫前头：" + ui.strip.rank)
+	check(ui.notes.any(func(n): return n.visible and "小椿" in n.title and n.pct == 64), "跟着学的那位有一张小签")
+	ui._tells = []
+	ui._sent = -10.0
+	ui._tell_at = 0.0
+	ui._t += 100.0
+	ui.tell("头一句")
+	ui.tell("第二句")
+	ui._tell_next()
+	ui._tell_next()
+	check(main.toast_label.text == "头一句" and ui._tells.size() == 1, "一张一张来")
+	ui._t += ui.TELL_GAP + 1.0
+	ui._tell_next()
+	check(main.toast_label.text == "第二句", "歇够了再落下一张")
+	ui.tell("过了气的")
+	ui._t += ui.TELL_OLD + 1.0
+	ui._tell_next()
+	check(main.toast_label.text == "第二句" and ui._tells.is_empty(), "等太久的不说了")
+	ui.send({"spd": 3})
+	ui.tell("点出来的")
+	check(main.toast_label.text == "点出来的", "自己点出来的马上说")
+	world(doing(), {"zz_flute": [2, 40, 0]}, {"part_master": {"qing": {}, "mei": {}}})
+
+
 func _parts(ui: Control) -> void:
 	var at: int = ui.PARTS.find("folk")
 	var real: RefCounted = ui.parts[at]
@@ -382,6 +410,7 @@ func _run() -> void:
 			check(not r.intersects(face), "「%s」没盖住脸" % words)
 			check(not r.intersects(Rect2(32, 28, 352, 296)), "「%s」没压着左上角的牌子" % words)
 	_aims(ui)
+	_tells(ui)
 	_bye(ui)
 	_parts(ui)
 	main._leave_world()

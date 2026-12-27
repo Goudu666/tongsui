@@ -390,7 +390,7 @@ function pursuitPay(c: Content, p: Person, yr: PursuitYear, def: PursuitDef, lv:
 /**
  * 做完一轮。spark 是灵感乘的数；mate 是 TA 这会儿在做什么；at 是作品上记的地方；nth 是这一坐第几轮（从 0 数）；alone 是 TA 不在跟前
  */
-function pursuitRound(s: LifeState, c: Content, role: Role, def: PursuitDef, way: PursuitWay, o: { spark: number; mate: { id: string; way: string } | null; nth: number; at: string; mute?: { [line: string]: number }; gift?: number; alone?: boolean }): { t: PursuitTurn; logs: LogEntry[] } {
+function pursuitRound(s: LifeState, c: Content, role: Role, def: PursuitDef, way: PursuitWay, o: { spark: number; mate: { id: string; way: string } | null; nth: number; at: string; mute?: { [line: string]: number }; quiet?: boolean; gift?: number; alone?: boolean }): { t: PursuitTurn; logs: LogEntry[] } {
   var P = c.pursuits!, p = s.persons![role], age = lifeAgeAt(s.turn), yr = pursuitYear(p, age);
   var duo = !!o.mate && o.mate.id === def.id && way.who !== "solo", eff = worldEfficiency(c, p), lv0 = pursuitLv(p, def.id);
   var t: PursuitTurn = { xp: 0, s: {}, money: 0 }, logs: LogEntry[] = [], k: string;
@@ -481,7 +481,7 @@ function pursuitRound(s: LifeState, c: Content, role: Role, def: PursuitDef, way
 
   // 头上冒的话：有步子、有成的就不抢话
   if (said && said.say && !(o.mute && o.mute[said.say] !== undefined)) t.say = said.say;
-  else if (!t.step && !t.made && !(way.near && o.alone)) { // 冲着 TA 说的话，TA 不在跟前就不说
+  else if (!o.quiet && !t.step && !t.made && !(way.near && o.alone)) { // 冲着 TA 说的话，TA 不在跟前就不说
     var green = way.lv >= 9 ? o.nth < 6 : e.lv < way.lv + 2; // 九级、十级才开的，等级再高不上去：照这回做了几轮算手生
     var says = duo && o.mate!.way !== "hear" && way.says.mate && freeRand(s) < 0.4 ? way.says.mate : green ? way.says.raw : way.says.good;
     // 近来说过的先不说；都说过了就安静着，手上的活还在动，不差这一句

@@ -45,6 +45,8 @@ interface FreeState {
   ask?: { by: Role; due: number; more: number };
   visit?: { n: number; text: string; role?: Role };
   nextVisit: number;
+  /** 头上刚冒过一句：谁说的，还安静几秒 */
+  hush?: { by: Role; left: number };
   /** 近来来过的，先不再来 */
   visited?: string[];
   /** 这一阵各自做了几轮、做成了几样，收场那一句用 */
@@ -336,6 +338,7 @@ function freeTick(s: LifeState, c: Content, min: number, sec: number, spd: numbe
     return out;
   }
   f.min += min;
+  if (f.hush) { f.hush.left -= sec; if (f.hush.left <= 0) delete f.hush; }
   if (f.min >= FREE_DUSK) { freeDusk(s, c); return out; }
   for (i = 0; i < busy.length; i++) freeStep(s, c, busy[i], min, sec * Math.min(spd, 3), sec, out);
   f.nextVisit -= min;
@@ -343,6 +346,15 @@ function freeTick(s: LifeState, c: Content, min: number, sec: number, spd: numbe
   freeAskTick(s, c, sec);
   out.logs = out.logs.concat(partTick(s, c, sec, min));
   return out;
+}
+
+/** 头上冒过一句，两个人合着安静这么多秒（现实里的）；到了后半截让给另一位先说。随口的话才受管，比赛、赶功课这些要紧的照冒 */
+var FREE_TALK = 50;
+var FREE_TURN = 20;
+
+function freeQuiet(s: LifeState, role: Role): boolean {
+  var h = s.free!.hush, you = s.free!.who[lifeOther(role)];
+  return !!h && h.left > (h.by !== role || !you || you.st !== "do" ? FREE_TURN : 0);
 }
 
 /** 一句话说过以后，隔这么多轮（平常快慢十分钟）才再说 */
@@ -406,7 +418,7 @@ function freeStep(s: LifeState, c: Content, role: Role, min: number, walk: numbe
     d.m -= 60;
     var mate = freeMate(s, role);
     if (way.who === "duo" && !(mate && mate.id === d.id)) { freeStop(s, role, "TA 走开了，一个人做不来"); return; }
-    var got = pursuitRound(s, c, role, def, way, { spark: d.spark > 0 ? P.spark.x : 1, mate: mate, nth: d.n, at: freeWhere(s, c, role), mute: d.heard, gift: d.gift, alone: freeAlone(s, c, role) });
+    var got = pursuitRound(s, c, role, def, way, { spark: d.spark > 0 ? P.spark.x : 1, mate: mate, nth: d.n, at: freeWhere(s, c, role), mute: d.heard, quiet: freeQuiet(s, role), gift: d.gift, alone: freeAlone(s, c, role) });
     delete d.gift;
     lifeApplySelf(p, way.needs);
     lifeApplySelf(p, { hunger: -5 });
@@ -423,6 +435,7 @@ function freeStep(s: LifeState, c: Content, role: Role, min: number, walk: numbe
     }
     if (!d.self && (got.t.lv || got.t.made || got.t.step)) f.nextVisit = FREE_QUIET[0] + freeRand(s) * FREE_QUIET[1];
     d.heard = freeHeard(d.heard, d.k, got.t.say);
+    if (got.t.say) f.hush = { by: role, left: FREE_TALK };
     f.sum[role][d.id].n++;
     if (got.t.made && got.t.made.won !== false && !got.t.made.head) f.sum[role][d.id].made++;
     out.logs = out.logs.concat(got.logs, partRound({ s: s, c: c, role: role, def: def, way: way, t: got.t, self: !!d.self }));

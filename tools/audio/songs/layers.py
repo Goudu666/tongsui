@@ -108,3 +108,25 @@ def fills(ch, bars, lead, every=4, lo=74, beats=4, key=62, vel=.6, seed=0):
 def doubled(lead, bars, oct=1, beats=4, vel=.7):
     """副歌的主旋律，高八度（或低八度）叠一遍。"""
     return [(x[0], x[1], x[2] + 12 * oct, x[3] * vel) for x in lead if int(x[0] // beats) in bars]
+
+
+# ------------------------------------------------------------ 放进歌里 ----
+# prog 是 live.MAP 里的 (bank, prog)；lu 比主旋律低十来分贝，合起来觉不出是哪件，抽掉就觉得空
+
+def arp(s, ch, prog, lu, step=.5, bars=None, lo=67, p=.4, name="roll", **kw):
+    """背景的分解和弦。"""
+    seq = rolling(ch, bars or range(2, s.bars - 1), step, lo, s.beats, .5 if step >= .5 else .42, **kw)
+    s.put("base", name, verb(pan(hp(font(s.notes(seq, name), s.n, *prog), 300), p), 1.4, .25), lu)
+
+
+def counterline(s, ch, lead, prog, lu, lo=50, hi=65, bars=None, p=-.25, name="counter"):
+    """副旋律。"""
+    seq = counter(ch, bars or range(2, s.bars - 1), lead, lo, hi, s.beats)
+    s.put("base", name, verb(pan(hp(font(s.notes(seq, name), s.n, *prog), 120), p), 1.2, .18), lu)
+
+
+def tails(s, ch, lead, prog, lu, bars=None, lo=74, p=-.4, name="tails"):
+    """句尾的小过门。"""
+    seq = fills(ch, bars or range(2, s.bars - 1), lead, 4, lo, s.beats)
+    if seq:
+        s.put("base", name, verb(pan(font(s.notes(seq, name), s.n, *prog), p), 1.6, .3), lu)

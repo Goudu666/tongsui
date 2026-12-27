@@ -64,6 +64,7 @@ python3 pack_songs.py /tmp/songs/deliver young   # 压进 client/audio/songs/
 | `real.py` | 按真乐器发声的道理现算的拨弦（尼龙吉他、爵士吉他、低音提琴）、电钢、长笛、真鼓单发 |
 | `band.py` | 真乐队的录音棚：分层的真鼓、过箱头箱体的电吉他、钢弦吉他、贝斯、管风琴和会转的喇叭、扫弦和指弹的谱子 |
 | `palette.py` | 五个年纪各自的主奏乐器，贝斯、电钢这些大家都用的伴奏 |
+| `layers.py` | 后加的一层：副旋律、远处的长音、滚着走的分解和弦、句尾小过门；写成给和弦和主旋律就能用的函数 |
 | `build.py`、`deliver.py`、`shorts.py` | 试听、交货、短的 |
 | `check.py`、`clash.py` | 没有耳朵时的两种检查 |
 

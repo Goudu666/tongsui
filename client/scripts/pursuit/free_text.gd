@@ -245,7 +245,7 @@ static func doing(content: Dictionary, d: Dictionary) -> String:
 			return str(HEARING.get(str(d.get("id", "")), "坐在旁边听"))
 		"sleep":
 			return "睡了"
-	return ("轮着来 · " if bool(d.get("mix", false)) else "") + _name(content, d)
+	return _name(content, d)
 
 
 ## TA 要弹给我听、写了等我来画：叫我过去那一句

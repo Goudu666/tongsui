@@ -120,6 +120,7 @@ HUD、纸带、成长账这些是自己 `_draw` 的。用 `Kit.draw_sheet`（影
 ## 图标（`icons.gd`）
 
 一套墨线小图标，底下错开半格印一块专色：`clock coin flag sun moon play pause chevron lock check pair book bed walk star`。`Icons.draw(canvas, kind, 圆心, 半径, 专色)`；要放进容器里用 `Icons.Glyph`。
+十九样爱好的小图在 `pursuit/free_marks.gd`（`Marks.draw(canvas, 爱好 id, 圆心, 半径, 专色)`），照圆心是原点、半径是 1 来写。画的时候别用画布缩放：抗锯齿的毛边会跟着放大，糊成一团。
 
 ## HUD 收着和摊开（12-24）
 

@@ -76,7 +76,7 @@ function careerSee(s: LifeState, c: Content, role: Role): any {
   out.r = [Math.round(j.r.boss), Math.round(j.r.mate), Math.round(j.r.foe)];
   out.foe = pursuitLevelOf(c, j.foe);
   out.rev = Math.max(0, JOB_REVIEW - (j.n - j.rev));
-  out.perf = Math.min(100, Math.round(((j.perf + j.r.boss * 1.5) / JOB_PERF.good) * 100));
+  out.perf = Math.min(100, Math.round((j.perf / careerGood(j)) * 100));
   if (j.stars) out.stars = j.stars;
   if (j.grade) out.grade = j.grade;
   if (j.path) out.path = j.path;

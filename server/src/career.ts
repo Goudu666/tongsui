@@ -72,7 +72,7 @@ var JOB_RANKS: { flag: string; lv: number; age: number }[] = [{ flag: "rank1", l
 var JOB_DAY_XP = 9;
 /** 考评隔几轮；起步几分，过一轮加几分（干的活比级数低两级以上的只加一点） */
 var JOB_REVIEW = 34;
-var JOB_PERF = { from: 20, hard: 1.5, easy: 0.6, task: 14, good: 82, fair: 52 };
+var JOB_PERF = { from: 20, hard: 1.5, easy: 0.6, task: 14, more: 6, good: 82, fair: 52 };
 /** 今天交代的活：干几轮；交上去给几倍熟练度 */
 var JOB_TASK = 3;
 /** 有人来说话至少隔几轮；隔到这么久还没轮上就算等不得的 */
@@ -98,7 +98,10 @@ var JOB_GUEST_TEXTS = [
 ];
 
 /** 考评得了优，第二回起换着说（头一回用这一行自己写的那句） */
-var JOB_AGAIN = ["{人}念名次，没看表，先看了你一眼。", "又是你。{人}说，这回换个词夸，想了半天没想出来。", "表贴在墙上，你的名字还在上回那个地方。", "{人}把你那张表单抽出来，说留着，年底用得着。", "有人问你怎么干的，你说就这么干的。"];
+var JOB_AGAIN = ["{人}没看别人的，先看了你一眼。", "又是你。{人}说，这回换个词夸，想了半天没想出来。", "{人}跟新来的说，照着这样干。新来的看了看你的手。", "{人}说，这一回的留着，年底拿出来给人看。", "有人问你怎么干的，你说就这么干的。"];
+var JOB_AGAIN_SHOP = ["比上个月又多出一截。你把算盘倒过来，摇了摇，里头一个子儿也没藏。", "{人}来道喜，顺手买走三样，照价给的钱。", "盘到末一格，正好天亮。门外头已经站了一个人。", "账本换了本新的。旧的那本，边都翻毛了。"];
+/** 合格的，第二回起换着说 */
+var JOB_FAIR = ["跟上回一样。{人}说，再添一件硬的就够了。", "{人}在本子上画了个勾，抬头问，累了吧。", "{人}说，底子有，劲还没使全。", "差一点。{人}拿橡皮擦了擦，又没改。"];
 /** 你升上去那天，对头在做什么：早就在那儿的、处得近的、处得远的 */
 var JOB_FOE_UP = {
   ahead: ["{人}冲你点了点头，早一步在那儿了", "{人}往边上挪了挪，给你腾了个地方", "{人}说，等你半天了"],
@@ -321,12 +324,23 @@ function careerNear(j: CareerJob, who: CareerWho, n: number): void {
 }
 
 /** 考评：攒的分够哪档。好的给一截熟练度和奖金 */
+function careerReviewSay(k: CareerDef, j: CareerJob, g: "good" | "fair" | "poor", again: boolean): string {
+  var list = g === "good" ? (j.id === "shop" ? JOB_AGAIN_SHOP : JOB_AGAIN) : JOB_FAIR;
+  return !again || g === "poor" || (g === "fair" && j.id === "shop") ? k.review[g] : list[(g === "good" ? j.stars - 1 : Math.floor(j.n / JOB_REVIEW)) % list.length].replace("{人}", k.people.boss);
+}
+
+/** 这回考评要攒几分才算优：拿过的优越多，盯得越紧。到第五颗星往后，光埋头干不够，得交一件交代的活 */
+function careerGood(j: CareerJob): number {
+  return JOB_PERF.good + Math.min(5, j.stars) * JOB_PERF.more - j.r.boss * 1.5;
+}
+
 function careerReview(s: LifeState, c: Content, role: Role, k: CareerDef, j: CareerJob, lv: number): PursuitMade {
-  var p = s.persons![role], g: "good" | "fair" | "poor" = j.perf + j.r.boss * 1.5 >= JOB_PERF.good ? "good" : j.perf + j.r.boss * 1.5 >= JOB_PERF.fair ? "fair" : "poor";
+  var p = s.persons![role], g: "good" | "fair" | "poor" = j.perf >= careerGood(j) ? "good" : j.perf + j.r.boss * 1.5 >= JOB_PERF.fair ? "fair" : "poor";
+  var again = g === "good" ? j.stars > 0 : j.grade !== undefined;
   j.grade = g;
   j.rev = j.n;
   j.perf = JOB_PERF.from;
-  var out: PursuitMade = { head: k.review.name, rate: g === "good" ? 5 : g === "fair" ? 3 : 1, title: g === "good" ? "优" : g === "fair" ? "合格" : "要改", text: careerCall(k, lv, g === "good" && j.stars ? JOB_AGAIN[(j.stars - 1) % JOB_AGAIN.length].replace("{人}", k.people.boss) : k.review[g]), keep: false };
+  var out: PursuitMade = { head: k.review.name, rate: g === "good" ? 5 : g === "fair" ? 3 : 1, title: g === "good" ? "优" : g === "fair" ? "合格" : "要改", text: careerCall(k, lv, careerReviewSay(k, j, g, again)), keep: false };
   if (g === "good") {
     j.stars++;
     out.xp = 3;
@@ -407,7 +421,7 @@ function careerFoe(s: LifeState, c: Content, role: Role, k: CareerDef, j: Career
   var now = pursuitLevelOf(c, j.foe);
   if (now <= was || now < 3 || (now === JOB_SEAT.lv && j.seat === "open")) return;
   var name = pursuitFind(c, j.id)!.ranks[now - 1];
-  careerSay(s, role, k.people.foe + (now > lv ? "抢先一步：" : "也赶上来了：") + name);
+  careerSay(s, role, k.people.foe + (now > lv ? "抢先一步：" : ["也赶上来了：", "也到了：", "没落下："][now % 3]) + name);
 }
 
 /** 大日子：上几天班轮一个；干几轮算过完；里头几轮够难才算漂亮；那天手快多少 */

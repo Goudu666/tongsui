@@ -125,14 +125,15 @@ void fragment() {
 		// 脚下占着画面三分之一：缝画满了，整张图就没有歇眼的地方。大片只留淡淡的影子，东一块西一块才看得出一格一格
 		float show = mix(0.55, 1.0, smoothstep(0.50, 0.72, broad.b * 0.6 + dirt.r * 0.4));
 		show *= 1.0 - 0.75 * sill;
-		if (floor_face) show = mix(0.16, 0.85, smoothstep(0.56, 0.74, broad.b * 0.62 + dirt.r * 0.38));
+		if (floor_face) show = mix(0.16, 0.46, smoothstep(0.50, 0.80, broad.b * 0.62 + dirt.r * 0.38));
 		col *= 1.0 + (g.b - 0.5) * 1.2 * show;
 		col *= 1.0 + (rnd - 0.55) * vary * 1.2 * mix(0.6, 1.0, show);
 		col *= mix(0.90, 1.06, dirt.r);
 		float chip = 0.006 * step(0.80, dirt.g);
 		float d = min(e.x, e.y) - chip;
 		float gap = stroke(max(d, 0.0), 0.018, aa) * show;
-		col = mix(col, mix(col_b * 0.55, vec3(0.30, 0.33, 0.20), 0.35 * step(0.72, dirt.g)), gap);
+		// 缝要匀：以前东一截西一截全黑，看着是裂了，不是缝
+		col = mix(col, mix(col_b * (floor_face ? 0.78 : 0.62), vec3(0.30, 0.33, 0.20), 0.25 * step(0.72, dirt.g)), gap);
 		// 磨圆的边：朝着光的那两边亮，另外两边暗
 		float lip = (1.0 - smoothstep(0.010, 0.030, d)) * (1.0 - gap) * clamp(0.02 / aa, 0.0, 1.0) * show;
 		nn = (g.rg * 2.0 - 1.0) * 0.8 * show;
@@ -160,7 +161,7 @@ void fragment() {
 		col *= mix(0.90, 1.07, dirt.r);
 		float d = min(f, 1.0 - f) * cell.x;
 		float gap = stroke(d, 0.007, aa);
-		col = mix(col, col_b * 0.45, gap);
+		col = mix(col, floor_face ? mix(col, col_b * 0.6, 0.62) : col_b * 0.45, gap);
 		nn = (g.rg * 2.0 - 1.0) * 0.9;
 		nn.x += (f < 0.5 ? -1.0 : 1.0) * 0.35 * (1.0 - smoothstep(0.003, 0.011, d)) * clamp(0.008 / aa, 0.0, 1.0);
 		if (pattern == 10) nn = nn.yx;
@@ -208,7 +209,7 @@ void fragment() {
 		// 一扇窗一个随机数：搭的时候写在顶点色里（COLOR.r 亮不亮、COLOR.g 窗帘），没写就按格子算
 		vec2 id = floor(uv / cell) + COLOR.gb * 37.0;
 		float rnd = COLOR.r < 0.999 ? COLOR.r : hash(id + vec2(7.0, 3.0));
-		float on = step(1.0 - lit_chance, rnd);
+		float on = step(1.0 - lit_chance * mix(1.0, 0.68, smoothstep(8.0, 30.0, -wpos.z)), rnd);   // 远处的楼少亮几扇：满天都是小方块，就没有夜了
 		vec2 f = UV.x > 3.5 && COLOR.r < 0.999 ? UV - 4.0 : fract(uv / cell);
 		// 整面的玻璃幕墙（没写顶点色）：天光是一大片斜的，跨着格子走；一格一格各斜各的，远了就是一片花
 		float sheet = step(0.999, COLOR.r);
@@ -360,7 +361,7 @@ void fragment() {
 		else if (wnrm.y > 0.6) {
 			// 雪薄的地方不是露个黑窟窿：踩实了、化了一半，灰蓝的一层，底下的料子隐约看得见
 			float thin = g_snow * out_k * (1.0 - snow);
-			col = mix(col, vec3(0.70, 0.76, 0.85) * (0.86 + 0.22 * dirt.b), thin * 0.82);
+			col = mix(col, vec3(0.79, 0.84, 0.92) * mix(vec3(1.0), vec3(0.80, 0.84, 0.92), g_night) * (0.93 + 0.10 * dirt.b), thin * 0.88);
 		}
 		col = mix(col, snow_col, snow);
 		emission *= 1.0 - snow;

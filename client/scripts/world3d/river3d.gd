@@ -86,6 +86,7 @@ func _materials() -> void:
 		"embank": [1, "#8d877c", "#5c5750", Vector2(0.62, 0.3), 0.92, 1.0, 0.65, 0.14, 0.0],
 		"soil": [6, "#4b3d2f", "#000000", Vector2.ONE, 1.0, 1.0, 0.0, 0.2, 0.0],
 		"grass": [6, "#2c3d1f", "#000000", Vector2.ONE, 1.0, 1.4, 0.0, 0.35, 0.0],
+		"leaf_flat": [0, "#ffffff", "#000000", Vector2.ONE, 0.9, 0.0, 0.0, 0.0, 0.0],
 		"reed": [0, "#8c7c4c", "#000000", Vector2.ONE, 0.9, 0.0, 0.0, 0.0, 0.0],
 		"rail_iron": [0, "#2b3431", "#000000", Vector2.ONE, 0.5, 0.0, 0.0, 0.0, 0.5],
 		"rail_old": [6, "#5b8a77", "#000000", Vector2.ONE, 0.6, 0.4, 0.45, 0.12, 0.3],
@@ -224,7 +225,8 @@ func _panel(key: String, a: float, b: float) -> void:
 	bx(key, a, b, 0.93, 0.98, RZ - 0.035, RZ + 0.035)
 	bx(key, a, b, 0.22, 0.27, RZ - 0.025, RZ + 0.025)
 	bx(key, a, b, 0.66, 0.69, RZ - 0.02, RZ + 0.02)
-	var n := int((b - a) / 0.14)
+	# 竖条放稀一倍，中间那排铁圈才看得见：密了远看就是一片麻，水光在后头一闪更花
+	var n := int((b - a) / 0.28)
 	for k in n + 1:
 		var x := a + (b - a) * float(k) / float(n)
 		bx(key, x - 0.011, x + 0.011, 0.27, 0.93, RZ - 0.011, RZ + 0.011)
@@ -351,11 +353,7 @@ func _spots() -> void:
 	# 救生圈：一根杆、一圈红白
 	cyl("metal", Vector3(18.3, 0, -0.84), 0.03, 0.03, 1.5, 8)
 	bx("metal", 18.24, 18.36, 1.38, 1.44, -0.86, -0.74)
-	_hoop("sign_red", Vector3(18.3, 1.1, -0.76), 0.24, 0.05, 16)
-	for k in 4:
-		var aa := TAU * float(k) / 4.0 + PI / 4.0
-		var pc := Vector3(18.3 + cos(aa) * 0.24, 1.1 + sin(aa) * 0.24, -0.76)
-		bc("paint", pc, Vector3(0.08, 0.08, 0.11), 0.0, 0.0)
+	prop("lifebuoy", Vector3(18.3, 0.74, -0.74), 0.0, 0.84)
 	_fishing()
 
 
@@ -588,7 +586,7 @@ func _willows() -> void:
 
 ## 不用透明面片：每组十几片长叶从枝头往下挑，末端有一点回弯，和树冠并在同一批里。
 func _willow_spray(st: SurfaceTool, q: Vector3, ln: float, bend: float) -> void:
-	var count := maxi(6, int(ln * 11.0))
+	var count := maxi(5, int(ln * 8.0))      # 叶子大一号、疏一点：一绺看得出是一绺，不是一把碎末
 	var phase := q.x * 13.8 + q.y * 48.2
 	var a := q
 	var from := q      # 细梗两片叶子才拐一下：弯得缓，看不出来，三角少三分之一
@@ -596,7 +594,7 @@ func _willow_spray(st: SurfaceTool, q: Vector3, ln: float, bend: float) -> void:
 		var t := float(i + 1) / count
 		var x := bend * sin(t * 2.0) + 0.042 * sin(t * 6.0 + phase)
 		var b := q + Vector3(x, -ln * t, sin(t * 3.0 + phase) * 0.08)
-		var k := (1.0 - t * 0.7) * (1.0 + 0.25 * sin(phase + i * 2.1))
+		var k := 1.3 * (1.0 - t * 0.7) * (1.0 + 0.25 * sin(phase + i * 2.1))
 		var side := 1.0 if i % 2 == 0 else -1.0
 		var l := Vector3(0.038 * k, 0, 0)
 		var tip := b + Vector3(side * 0.16 * k, -0.24 * k, sin(phase + i) * 0.06)
@@ -1093,18 +1091,20 @@ func _seasonal() -> void:
 	_begin()
 	var leaf_spots: Array[float] = [2.2, 5.4, 10.8, 12.6, 15.9, 17.5, 23.6]
 	for lx0: float in leaf_spots:
+		# 扫成一小堆，当中密、外头零星两三片；匀着撒一地就是一地的点子
 		for li: int in 14:
-			var ox: float = lx0 + _rng.randf_range(-1.15, 1.15)
-			var oz: float = _rng.randf_range(-0.84, -0.34)
-			var sc: float = _rng.randf_range(0.06, 0.13)
+			var off := pow(_rng.randf(), 2.2) * (1.0 if _rng.randf() > 0.5 else -1.0)
+			var ox: float = lx0 + off * 1.0
+			var oz: float = -0.72 + _rng.randf_range(-0.10, 0.12) + absf(off) * 0.22
+			var sc: float = _rng.randf_range(0.07, 0.14)
 			var lc := Color("#d8ab3d").lerp(Color("#b66a28"), _rng.randf())
-			bc("goods", Vector3(ox, 0.010 + float(li % 3) * 0.004, oz), Vector3(sc, 0.008, sc * 0.65), _rng.randf() * TAU, _rng.randf_range(-0.08, 0.08), lc)
+			bc("leaf_flat", Vector3(ox, 0.010 + float(li % 3) * 0.004, oz), Vector3(sc, 0.008, sc * 0.65), _rng.randf() * TAU, _rng.randf_range(-0.08, 0.08), lc)
 	# 花池边零星飘落的黄叶
-	for k2: int in 16:
+	for k2: int in 6:
 		var fx: float = _rng.randf_range(0.5, B0 - 2.0)
 		var fz: float = _rng.randf_range(1.48, 1.68)
 		var lc2 := Color("#e0b748").lerp(Color("#c07d2f"), _rng.randf())
-		bc("goods", Vector3(fx, 0.008 + float(k2 % 2) * 0.003, fz), Vector3(0.08, 0.006, 0.05), _rng.randf() * TAU, 0.0, lc2)
+		bc("leaf_flat", Vector3(fx, 0.008 + float(k2 % 2) * 0.003, fz), Vector3(0.08, 0.006, 0.05), _rng.randf() * TAU, 0.0, lc2)
 	_commit(au, false)
 	_season_nodes.append([au, ["autumn"]])
 

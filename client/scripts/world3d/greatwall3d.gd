@@ -17,7 +17,7 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 	look = p_look
 	_base_mats()
 	extra_mats.merge({
-		"wbrick": [1, "#a2957d", "#cdbfa4", Vector2(0.42, 0.13), 0.9, 1.0, 0.5, 0.14, 0.0],
+		"wbrick": [1, "#a2957d", "#b9ad95", Vector2(0.42, 0.13), 0.9, 0.7, 0.4, 0.09, 0.0],
 		"wfloor": [2, "#b8ab93", "#7f745f", Vector2(0.44, 0.44), 0.9, 1.0, 0.45, 0.14, 0.0],
 		"wstone": [2, "#b0a48e", "#877b67", Vector2(0.9, 0.34), 0.88, 1.0, 0.4, 0.12, 0.0],
 	})
@@ -213,10 +213,12 @@ func _pine(at: Vector3, s: float, side: float) -> void:
 		rod([pts[k[0]], pts[k[0]].lerp(c, 0.5) + Vector3(0, 0.12, 0), c - Vector3(0, 0.06, 0)], 0.04 * s, Color("#6a4d3a"), 5)
 		var w: float = float(k[2]) * s
 		for j in 3:
-			_crown(st, c + Vector3((j - 1) * w * 0.55, 0.05 * (1 - absi(j - 1)), 0.0), Vector3(w * 0.52, 0.20 * s, w * 0.5), 20, 0.40 * s)
+			# 松针不画成阔叶：一层一层平着的云片，边上略毛，和国画里的松一个样子
+			_crown(st, c + Vector3((j - 1) * w * 0.55, 0.06 * (1 - absi(j - 1)), 0.0), Vector3(w * 0.60, 0.22 * s, w * 0.5), 9, 0.24 * s)
 	var mat := ShaderMaterial.new()
 	mat.shader = FOLIAGE
 	mat.set_shader_parameter("sway", 0.4)
+	mat.set_shader_parameter("distant", true)
 	var mi := MeshInstance3D.new()
 	mi.name = "needles"
 	mi.mesh = st.commit()

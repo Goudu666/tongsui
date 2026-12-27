@@ -73,7 +73,7 @@ func _ground() -> void:
 func _gate() -> void:
 	# 两座石头门垛，顶上各蹲一只石狮子崽；横梁是一道弧，嵌着字
 	for x in [2.9, 7.1]:
-		b(x - 0.55, x + 0.55, 0.0, 2.7, -2.9, -1.9, STONE)
+		b(x - 0.55, x + 0.55, 0.0, 2.7, -2.9, -1.9, Color("#d9a45c"))      # 刷了黄漆的门垛：冬天满地灰白，门口得有一块暖的
 		b(x - 0.65, x + 0.65, 0.0, 0.3, -3.0, -1.8, STONE_D)
 		b(x - 0.65, x + 0.65, 2.7, 2.86, -3.0, -1.8, STONE_D)
 		f(x - 0.42, x + 0.42, 0.55, 2.4, -1.9, STONE_D)
@@ -93,7 +93,7 @@ func _gate() -> void:
 		ell(Vector3(5.0 + cos(a) * 1.68, 2.55 + sin(a) * 1.22, -2.4), Vector3.ONE * 0.05, Color("#fff0c4"), 6, 4, "glow")
 	# 边上的铁栅栏
 	for p in [[-6.0, 2.3], [7.7, 9.3]]:
-		var n := int((float(p[1]) - float(p[0])) / 0.2)
+		var n := int((float(p[1]) - float(p[0])) / 0.34)
 		for i in n + 1:
 			var x := lerpf(p[0], p[1], float(i) / n)
 			rod([Vector3(x, 0.1, -2.6), Vector3(x, 1.8, -2.6)], 0.016, RAIL, 5)

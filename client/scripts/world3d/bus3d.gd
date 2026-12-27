@@ -289,8 +289,8 @@ func _riders() -> void:
 
 ## 拉手：一溜白环，跟着车晃
 func _straps() -> void:
-	for i in 26:
-		var x := 1.4 + i * 0.7
+	for i in 13:      # 隔一米四一只：七十公分一只，脸后头全是白圈
+		var x := 1.4 + i * 1.4
 		if x > 9.0 and x < 11.1:
 			continue
 		_strap(Vector3(x, 2.7, -1.05), i * 0.55)

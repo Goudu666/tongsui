@@ -9,12 +9,18 @@ float haze_at(vec3 world) {
 	return 0.68 * smoothstep(3.0, 46.0, -world.z);
 }
 
+// 跟前那一条（路沿、马路、花池）：压在画面最底下，收成一块沉的，眼睛才往人身上去，不往边上跑（docs/SCENE_CRAFT.md「四边压暗」）
+float fore(vec3 world) {
+	return smoothstep(0.95, 1.7, world.z) * (1.0 - smoothstep(0.35, 0.7, world.y));
+}
+
 // 明度分组：人身后那一层自己的深浅收拢，往一个中间的灰靠，颜色不变。背景归成一档，人才在另一档跳得出来
-const float GROUP = 0.54;
+const float GROUP = 0.62;
 vec3 grouped(vec3 col, vec3 world) {
 	float l = max(dot(col, vec3(0.30, 0.56, 0.14)), 0.02);
 	float back = smoothstep(0.7, 2.8, -world.z);
-	return col * clamp(mix(l, 0.46, GROUP * back) / l, 0.6, 3.0);
+	float front = fore(world);
+	return col * clamp(mix(mix(l, 0.46, GROUP * back), 0.20, 0.72 * front) / l, 0.3, 3.0);
 }
 
 // 聚拢：细节留在人身边。越往后、越往人头顶上去、越往镜头跟前的地上来，料子上的花纹越淡，墙和地就是一整块颜色，眼睛才有地方歇（docs/SCENE_CRAFT.md「歇眼」）。回收掉几成

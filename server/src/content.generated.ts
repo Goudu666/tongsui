@@ -152778,7 +152778,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "b257ffc3cb90",
+ "version": "fe608c432464",
  "drama": {
   "recall": {
    "letter": {
@@ -207847,6 +207847,222 @@ var CONTENT: Content = {
     "nice": 0,
     "does": "楼上楼下，钢琴有地方放",
     "text": "推开那扇大门，说了句话，屋里有回声。"
+   },
+   {
+    "id": "tinbox",
+    "folk": "tian",
+    "flag": "fk_tian_3",
+    "shop": "folk",
+    "slot": "folktian",
+    "name": "田壮的饭盒",
+    "minAge": 9,
+    "nice": 1,
+    "x": {
+     "cook": 0.04,
+     "chef": 0.04
+    },
+    "does": "做饭快一点，带着后厨的手艺",
+    "text": "田壮把饭盒塞给你，盖子底下刻着个田字。",
+    "by": "田壮教的那一手",
+    "price": 0
+   },
+   {
+    "id": "errata",
+    "folk": "fang",
+    "flag": "fk_fang_3",
+    "shop": "folk",
+    "slot": "folkfang",
+    "name": "小雨的错题本",
+    "minAge": 9,
+    "nice": 1,
+    "x": {
+     "study": 0.04,
+     "med": 0.04
+    },
+    "does": "念书快一点，错都有人替你错过",
+    "text": "方小雨把错题本给了你，每一道都写着日期。",
+    "by": "错题本上有这道",
+    "price": 0
+   },
+   {
+    "id": "cardcase",
+    "folk": "wei",
+    "flag": "fk_wei_3",
+    "shop": "folk",
+    "slot": "folkwei",
+    "name": "魏来的名片盒",
+    "minAge": 18,
+    "nice": 1,
+    "x": {
+     "shop": 0.04,
+     "haul": 0.04
+    },
+    "does": "铺子跑车都快点，熟人多",
+    "text": "魏来头一盒名片，印错了一个字，全归了你。",
+    "by": "名片盒里有熟人",
+    "price": 0
+   },
+   {
+    "id": "demotape",
+    "folk": "qin",
+    "flag": "fk_qin_3",
+    "shop": "folk",
+    "slot": "folkqin",
+    "name": "秦燕的磁带",
+    "minAge": 10,
+    "from": 1979,
+    "nice": 1,
+    "x": {
+     "sing": 0.04,
+     "stage": 0.04
+    },
+    "does": "唱歌快一点，跟着带子找调",
+    "text": "秦燕录了一盘给你，歌前头有一声咳嗽，没舍得洗。",
+    "by": "磁带里带着调",
+    "price": 0
+   },
+   {
+    "id": "oldchess",
+    "folk": "ding",
+    "flag": "fk_ding_chess",
+    "shop": "folk",
+    "slot": "folkding",
+    "name": "丁大爷的棋",
+    "minAge": 9,
+    "nice": 1,
+    "x": {
+     "chess": 0.05
+    },
+    "does": "下棋快一点，子都磨圆了",
+    "text": "丁大爷那副棋摆上了架子。少的那个炮，拿瓶盖顶着。",
+    "by": "丁大爷的老招",
+    "price": 0
+   },
+   {
+    "id": "rosin",
+    "folk": "he",
+    "flag": "fk_he_3",
+    "shop": "folk",
+    "slot": "folkhe",
+    "name": "贺师傅的松香",
+    "minAge": 9,
+    "nice": 1,
+    "x": {
+     "huqin": 0.05,
+     "craft": 0.04
+    },
+    "does": "拉胡琴快一点，手艺也稳",
+    "text": "贺师傅掰了半块松香给你，说擦匀了再拉，不着急。",
+    "by": "松香擦得匀",
+    "price": 0
+   },
+   {
+    "id": "classpic",
+    "folk": "yuan",
+    "flag": "fk_yuan_3",
+    "shop": "folk",
+    "slot": "folkyuan",
+    "name": "袁老师的合影",
+    "minAge": 9,
+    "nice": 1,
+    "x": {
+     "study": 0.03,
+     "teach": 0.05
+    },
+    "does": "念书快一点，教书更稳",
+    "text": "合影洗了两张。袁老师留一张，压在玻璃板底下。",
+    "by": "袁老师讲过这儿",
+    "price": 0
+   },
+   {
+    "id": "paperhouse",
+    "folk": "miao",
+    "flag": "fk_miao_3",
+    "shop": "folk",
+    "slot": "folkmiao",
+    "name": "苗苗的纸房子",
+    "minAge": 30,
+    "nice": 1,
+    "rest": {
+     "sit": {
+      "mood": 3
+     }
+    },
+    "does": "坐一会儿，看着就高兴",
+    "text": "纸盒糊的房子，门能打开。苗苗说，里头住的是你。",
+    "price": 0
+   },
+   {
+    "id": "bikebell",
+    "folk": "duan",
+    "flag": "fk_duan_3",
+    "shop": "folk",
+    "slot": "folkduan",
+    "name": "段飞的车铃",
+    "minAge": 30,
+    "nice": 1,
+    "x": {
+     "run": 0.03,
+     "haul": 0.05
+    },
+    "does": "跑步跑车都快一点",
+    "text": "旧车上拆下来的铃铛。段飞说，按一下就上来。",
+    "by": "车铃催着跑",
+    "price": 0
+   },
+   {
+    "id": "portrait",
+    "folk": "bai",
+    "flag": "fk_bai_3",
+    "shop": "folk",
+    "slot": "folkbai",
+    "name": "白叔画的像",
+    "minAge": 9,
+    "nice": 1,
+    "x": {
+     "paint": 0.04,
+     "art": 0.04
+    },
+    "does": "画画快一点，照着学笔法",
+    "text": "巴掌大一张像，画的是你。白叔说，照着记性画的。",
+    "by": "白叔的笔法",
+    "price": 0
+   },
+   {
+    "id": "medal",
+    "folk": "ma",
+    "flag": "fk_ma_3",
+    "shop": "folk",
+    "slot": "folkma",
+    "name": "马教练的奖牌",
+    "minAge": 9,
+    "nice": 1,
+    "x": {
+     "sport": 0.03,
+     "coach": 0.05
+    },
+    "does": "跑跳都快一点，看着就起得来",
+    "text": "一块铜牌，第三名。马教练说，挂着，看着它就起得来。",
+    "by": "奖牌在那儿看着",
+    "price": 0
+   },
+   {
+    "id": "fixedclock",
+    "folk": "dong",
+    "flag": "fk_dong_3",
+    "shop": "folk",
+    "slot": "folkdong",
+    "name": "冬冬修的钟",
+    "minAge": 50,
+    "nice": 1,
+    "rest": {
+     "dawn": {
+      "mood": 3
+     }
+    },
+    "does": "早上醒来，心情好一点",
+    "text": "旧钟修好了，到点多响一下。冬冬说，那是跟你打招呼。",
+    "price": 0
    }
   ],
   "rooms": {

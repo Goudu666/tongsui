@@ -1,5 +1,5 @@
 extends "res://scripts/pursuit/part.gd"
-## 街坊（服务器那头是 server/src/part_folk.ts，规矩在 docs/FOLK.md）：九位有名有姓的人各过各的日子。
+## 街坊（服务器那头是 server/src/part_folk.ts，规矩在 docs/FOLK.md）：十二位有名有姓的人各过各的日子。
 ## 「想做点什么」里点「街坊」就是这一页：左边一位一张小票，右边是挑中的那位（在干嘛、能去做什么、出过哪些事、你们之间有过什么）。
 ## 平常日子里，走动得多的那位出了大事，顶上飘一句，一岁最多一句。
 
@@ -11,8 +11,8 @@ const Bits := preload("res://scripts/pursuit/free_bits.gd")
 const Ink := preload("res://scripts/pursuit/free_ink.gd")
 const T := preload("res://scripts/pursuit/free_text.gd")
 const LEFT_W := 568.0
-const FEED := 8            ## 近来的事摆几条
-const LINES := 5           ## 一个人的日子先摆最近几条，「从头看」全摆
+const FEED := 5            ## 近来的事摆几条（一条两行：出了什么事、跟我什么关系）
+const LINES := 3           ## 一个人的日子先摆最近几条，「从头看」全摆
 const BESIDE := 128.0       ## 站在跟前多远
 const NEWS_WAIT := 2.6     ## 过了一天，等别的卡都落完再飘
 
@@ -44,6 +44,17 @@ func _life(id: String) -> Array:
 func _tie(id: String) -> Array:
 	var t := T.list(T.dict(now.get(_role())).get(id))
 	return t if t.size() >= 5 else [0, 0, 0, 0, ""]
+
+
+func _ta_name() -> String:
+	return str(ui.m.names.get("mei" if _role() == "qing" else "qing", "TA"))
+
+
+## 对门那位：[名字, TA 和这位处到第几层, TA 为这位做过的事]
+func _ta(id: String) -> Array:
+	var you := "mei" if _role() == "qing" else "qing"
+	var t := T.list(T.dict(now.get(you)).get(id))
+	return [_ta_name(), int(t[1]) if t.size() >= 5 else 0, str(t[4]) if t.size() >= 5 else ""]
 
 
 func _met() -> Array:
@@ -148,7 +159,8 @@ func _fill_street(to: VBoxContainer, hob: Dictionary, mine: Array, met: Array) -
 	var rows: Array = []
 	for d in met:
 		for x in Book.marks(str(_life(str(d.id))[1])):
-			rows.append([int(x[0]), Book.turn_text(d, str(x[1])), ""])
+			var mem := str(_tie(str(d.id))[4])
+			rows.append([int(x[0]), Book.turn_text(d, str(x[1]), mem), "", Book.touch(ui.m.content, d, str(x[1]), mem, _ta_name())])
 	rows.sort_custom(func(a, b): return a[0] > b[0])
 	to.add_child(Sheet.new("近来谁家出了什么事", rows.slice(0, FEED), ui._color()))
 
@@ -162,6 +174,10 @@ func _fill_one(to: VBoxContainer, hob: Dictionary, mine: Array, d: Dictionary) -
 	head.add_theme_constant_override("separation", 20)
 	to.add_child(head)
 	var top := Head.new(ui.m.content, d, life, tie, _face_age(d, life), _state(d, life, tie), ui._color())
+	var ta := _ta(id)
+	if ta[1] >= 1:
+		top.also = "%s：%s" % [ta[0], Book.book(ui.m.content).names[ta[1]]]
+		top.also_color = P.MEI if _role() == "qing" else P.QING
 	head.add_child(top)
 	if not gone:
 		var keep: Bits.Key
@@ -181,15 +197,25 @@ func _fill_one(to: VBoxContainer, hob: Dictionary, mine: Array, d: Dictionary) -
 	if not gone:
 		_tickets(to, hob, int(mine[0]), id)
 	# TA 自己的事和你们之间的事，照年头排在一张纸上：看得出哪件事是因为你
-	var rows: Array = Book.marks(str(life[1])).map(func(x): return [int(x[0]), Book.turn_text(d, str(x[1])), ""])
+	var rows: Array = Book.marks(str(life[1])).map(func(x): return [int(x[0]), Book.turn_text(d, str(x[1]), str(tie[4])), "", Book.touch(ui.m.content, d, str(x[1]), str(tie[4]), _ta_name())])
 	for x in Book.marks(str(tie[4])):
 		var say := Book.between(ui.m.content, d, str(x[1]))
 		if say != "":
 			rows.append([int(x[0]), say, "cold" if str(x[1]).begins_with("!") else "you"])
+	var told := str(tie[5]).split(",", false) if tie.size() > 5 else PackedStringArray()
+	var heard: Array = []  # 刚听来的那一件：多早以前的事，也先摆出来
+	for x in Book.marks(str(ta[2])):  # 对门为这位做过、听这位说起过的
+		if told.has(str(x[1])):
+			rows.append([int(x[0]), Book.theirs(str(ta[0]), Book.between(ui.m.content, d, str(x[1]))), "ta", ["听%s说的" % Book.called(d, _face_age(d, life)), false]])
+			if told[-1] == str(x[1]):
+				heard = rows[-1]
 	var order := range(rows.size())
 	order.sort_custom(func(a, b): return rows[a][0] > rows[b][0] or rows[a][0] == rows[b][0] and a > b)
 	var sorted := order.map(func(i): return rows[i])
-	to.add_child(Sheet.new("%s的日子" % Book.called(d, _face_age(d, life)), sorted if _all else sorted.slice(0, LINES), ui._color(), Callable() if _all or sorted.size() <= LINES else func():
+	var short := sorted.slice(0, LINES)
+	if not heard.is_empty() and not short.has(heard):
+		short[-1] = heard
+	to.add_child(Sheet.new("%s的日子" % Book.called(d, _face_age(d, life)), sorted if _all else short, ui._color(), Callable() if _all or sorted.size() <= LINES else func():
 		_all = true
 		ui.refill()))
 
@@ -218,7 +244,8 @@ func on_state(was: Dictionary) -> void:
 		var tie := _tie(id)
 		var w := int(tie[1]) + (3 if int(tie[2]) == 1 else 0) + (10 if _life(id).size() > 2 and int(tie[1]) >= 1 else 0)
 		if w >= 2:
-			_news.append([w, Book.turn_text(d, str(got[-1][1]))])
+			var mine: Array = Book.touch(ui.m.content, d, str(got[-1][1]), str(tie[4]), _ta_name())
+			_news.append([w, Book.turn_text(d, str(got[-1][1]), str(tie[4])) + ("%s%s。" % ["有你的缘故：" if mine[1] else "", mine[0]] if mine[0] != "" else "")])
 	if not _news.is_empty() and _news_at <= 0.0:
 		_news_at = NEWS_WAIT
 
@@ -315,7 +342,7 @@ class Whole extends BaseButton:
 ## 一位一张小票：脸、名字、这会儿在干嘛、几层交情
 class Card extends BaseButton:
 	const W := 280.0
-	const H := 118.0
+	const H := 101.0   ## 十二位都认得了，六行正好摆满一页
 	var face: Texture2D
 	var title := ""
 	var sub := ""
@@ -347,17 +374,17 @@ class Card extends BaseButton:
 		var r := Rect2(Vector2(2, 4), size - Vector2(9, 13))
 		Paper.sheet(get_canvas_item(), r, P.PAPER_DARK if gone else P.PAPER_HI, color if on else P.INK, color if on or is_hovered() else P.SHADE, Vector2(4, 5), 4.0 if on else 2.6)
 		if face != null:
-			draw_texture_rect(face, Rect2(r.position + Vector2(0, r.size.y - 90.0), Vector2(88, 88)), false, Color(1, 1, 1, 0.45) if gone else Color.WHITE)
+			draw_texture_rect(face, Rect2(r.position + Vector2(0, r.size.y - 84.0), Vector2(82, 82)), false, Color(1, 1, 1, 0.45) if gone else Color.WHITE)
 		var x := r.position.x + 86.0
 		var w := r.end.x - x - 8.0
 		var ink := P.INK_MID if gone else P.INK
-		Kit.text(self, Vector2(x, r.position.y + 35.0), title, P.FS_LABEL, ink, false, w, P.serif())
+		Kit.text(self, Vector2(x, r.position.y + 31.0), title, P.FS_LABEL, ink, false, w, P.serif())
 		if keep:
-			Paper.pin(get_canvas_item(), Vector2(r.end.x - 20.0, r.position.y + 22.0), 9.0, color)
-		Kit.text(self, Vector2(x, r.position.y + 64.0), sub, P.FS_CAPTION, P.INK_MID, false, w)
-		var tag := Kit.text(self, Vector2(x, r.position.y + 94.0), layer, P.FS_CAPTION, ink, false, -1.0, P.display()) + 10.0
+			Paper.pin(get_canvas_item(), Vector2(r.end.x - 19.0, r.position.y + 20.0), 9.0, color)
+		Kit.text(self, Vector2(x, r.position.y + 56.0), sub, P.FS_CAPTION, P.INK_MID, false, w)
+		var tag := Kit.text(self, Vector2(x, r.position.y + 81.0), layer, P.FS_CAPTION, ink, false, -1.0, P.display()) + 10.0
 		if not gone and w - tag > 24.0:
-			Ink.draw_bar(self, Rect2(x + tag, r.position.y + 80.0, w - tag, 12.0), k, color)
+			Ink.draw_bar(self, Rect2(x + tag, r.position.y + 67.0, w - tag, 12.0), k, color)
 
 
 ## 右边顶上那一块：大一点的像、名字、几岁、脾气、想要什么、这会儿在干嘛
@@ -368,6 +395,8 @@ class Head extends Control:
 	var title := ""
 	var lines: Array = []
 	var color := P.QING
+	var also := ""             ## 对门和这位处到第几层
+	var also_color := P.MEI
 
 	func _init(content: Dictionary, def: Dictionary, life: Array, tie: Array, age: int, doing: String, c: Color) -> void:
 		d = def
@@ -386,7 +415,9 @@ class Head extends Control:
 		if face != null:
 			draw_texture_rect(face, Rect2(r.position + Vector2(3, 5), Vector2(152, 152)), false)
 		var x := 186.0
-		Kit.text(self, Vector2(x, 40.0), title, P.FS_H, P.INK, false, size.x - x, P.serif())
+		var w := Kit.text(self, Vector2(x, 40.0), title, P.FS_H, P.INK, false, size.x - x, P.serif())
+		if also != "":
+			Kit.text(self, Vector2(x + w + 14.0, 38.0), also, P.FS_CAPTION, also_color.darkened(0.12), false, size.x - x - w - 14.0, P.display())
 		for i in lines.size():
 			Kit.text(self, Vector2(x, 74.0 + i * 30.0), str(lines[i]), P.FS_CAPTION, P.INK if i == lines.size() - 1 else P.INK_MID, false, size.x - x)
 
@@ -421,7 +452,7 @@ class Bond extends Control:
 		Kit.text(self, Vector2(x, 29.0), next, P.FS_CAPTION, P.INK_MID, false, size.x - x)
 
 
-## 一张写着几行事的纸：几岁那年、出了什么。和你有关的那几行是你的颜色，闹别扭的是红的
+## 一张写着几行事的纸：几岁那年、出了什么、跟你什么关系（Book.touch）。和你有关的那几行是你的颜色，闹别扭的是红的
 class Sheet extends PanelContainer:
 	## more：还有更早的，标题那行右头摆一个「从头看」
 	func _init(title: String, rows: Array, c: Color, more := Callable()) -> void:
@@ -455,15 +486,20 @@ class Sheet extends PanelContainer:
 			var row := HBoxContainer.new()
 			row.add_theme_constant_override("separation", 12)
 			box.add_child(row)
-			var ink: Color = {"you": c.darkened(0.2), "cold": Color("#B4341F")}.get(str(x[2]), P.INK)
+			var ink: Color = {"you": c.darkened(0.2), "cold": Color("#B4341F"), "ta": (P.QING if c == P.MEI else P.MEI).darkened(0.2)}.get(str(x[2]), P.INK)
 			var when := Kit.label(row, "%d 岁" % int(x[0]), P.FS_CAPTION, P.INK_MID)
 			when.autowrap_mode = TextServer.AUTOWRAP_OFF
 			when.custom_minimum_size.x = 66
 			when.size_flags_horizontal = Control.SIZE_FILL
 			when.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-			var say := Kit.label(row, str(x[1]), P.FS_CAPTION, ink)
-			say.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			for l in [when, say]:
+			var side := VBoxContainer.new()
+			side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			side.add_theme_constant_override("separation", -4)
+			row.add_child(side)
+			var lines: Array = [when, Kit.label(side, str(x[1]), P.FS_CAPTION, ink)]
+			if x.size() > 3 and str(x[3][0]) != "":  # 跟我什么关系：里头有我的缘故的写成我的颜色
+				lines.append(Kit.label(side, ("有你的缘故：" if x[3][1] else "") + str(x[3][0]), P.FS_CAPTION, c.darkened(0.2) if x[3][1] else P.INK_MID))
+			for l in lines:
 				l.add_theme_constant_override("line_spacing", -4)
 
 	func _draw() -> void:

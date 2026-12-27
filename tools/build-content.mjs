@@ -1205,13 +1205,13 @@ const home = { items: [] };
 const homeItem = new Map(home.items.map((it) => [it.id, it]));
 // ---------- 攒家（nest.yaml，规则在 server/src/nest.ts，说明见 docs/HOME.md 第七节）：爱好的 id、图的 id 等读完了再对（文件末尾 nestCheck） ----------
 const nestRaw = load("nest.yaml") ?? {};
-const nest = { items: [], rooms: nestRaw.rooms ?? {}, ranks: nestRaw.ranks ?? [], gift: nestRaw.gift ?? [], chip: nestRaw.chip ?? "", asks: nestRaw.asks ?? [] };
+const nest = { items: [], rooms: nestRaw.rooms ?? {}, ranks: nestRaw.ranks ?? [], gift: nestRaw.gift ?? [], chip: nestRaw.chip ?? "", kept: nestRaw.kept ?? {}, asks: nestRaw.asks ?? [] };
 {
   const len = (t) => [...String(t ?? "")].length, num = (v, lo, hi) => typeof v === "number" && v >= lo && v <= hi, ids = new Set();
-  checkKeys("nest.yaml", nestRaw, ["items", "rooms", "ranks", "gift", "chip", "asks"]);
+  checkKeys("nest.yaml", nestRaw, ["items", "rooms", "ranks", "gift", "chip", "kept", "asks"]);
   for (const it of nestRaw.items ?? []) {
     const at = `nest.items#${it.id}`;
-    checkKeys(at, it, ["id", "shop", "slot", "name", "price", "minAge", "from", "big", "carry", "nice", "x", "rest", "does", "text", "by", "house"]);
+    checkKeys(at, it, ["id", "shop", "slot", "name", "price", "minAge", "from", "big", "keep", "carry", "nice", "x", "rest", "does", "text", "by", "house"]);
     if (!/^[a-z]+$/.test(it.id ?? "")) errors.push(`${at}: id 只用小写字母（标记是 nb_<id>）`);
     if (ids.has(it.id)) errors.push(`${at}: id 重复`);
     ids.add(it.id);
@@ -1232,6 +1232,7 @@ const nest = { items: [], rooms: nestRaw.rooms ?? {}, ranks: nestRaw.ranks ?? []
       if (!["eat", "sit", "dawn"].includes(k)) errors.push(`${at}.rest.${k}: 只有 eat / sit / dawn`);
       for (const [n, d] of Object.entries(v)) if (!["hunger", "energy", "mood"].includes(n) || !num(d, 1, 30)) errors.push(`${at}.rest.${k}.${n}: hunger / energy / mood，1~30`);
     }
+    if (it.keep && (it.big || it.house)) errors.push(`${at}.keep: 大件和房子传不下去（小屋子摆不开）`);
     produced.add(`nb_${it.id}`);
     nest.items.push(it);
   }
@@ -1266,8 +1267,9 @@ const nest = { items: [], rooms: nestRaw.rooms ?? {}, ranks: nestRaw.ranks ?? []
       if (o.sells && !(a.needs ?? []).includes(o.sells)) errors.push(`${at}: sells 的那样要写进 needs`);
     }
   }
+  for (const [k, must] of [["own", ["{a}", "{who}"]], ["gift", ["{a}", "{who}", "{ta}"]], ["again", ["{a}", "{who}"]]]) if (!nest.kept[k] || len(nest.kept[k]) > 50 || must.some((x) => !nest.kept[k].includes(x))) errors.push(`nest.kept.${k}: 带 ${must.join("、")}，50 字以内`);
   if (!nest.chip.includes("{ta}")) errors.push("nest.chip: 带 {ta}");
-  for (const f of ["nest_gift", "nest_gifted", "nest_both", "nest_house", "nest_moved"]) produced.add(f); // server/src/nest.ts 打的
+  for (const f of ["nest_gift", "nest_gifted", "nest_both", "nest_house", "nest_moved", "nest_kept"]) produced.add(f); // server/src/nest.ts 打的
 }
 // ---------- 本事（skills.yaml，规则在 server/src/skill.ts，说明见 docs/SKILLS.md） ----------
 // 学到手是标记 sk_<id>。lines 和年代大事一样编进关口选项的 eraLines（等关口读完，在年代那一节后面编）；
@@ -1382,8 +1384,9 @@ const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项:
   }
   for (const [i, x] of (P.echoes ?? []).entries()) {
     const w = `${at}.echoes[${i}]`;
-    checkKeys(w, x, ["line", "when", "ages", "text"]);
+    checkKeys(w, x, ["line", "not", "when", "ages", "text"]);
     word(`${w}.text`, x.text, 24);
+    for (const l of x.not ?? []) if (!PURSUIT_LINES.includes(l)) errors.push(`${w}.not: ${PURSUIT_LINES.join(" / ")}`);
     if (x.line !== undefined && !PURSUIT_LINES.includes(x.line)) errors.push(`${w}.line: ${PURSUIT_LINES.join(" / ")}`);
     if (x.when && !(num(x.when[0], 6, 22) && num(x.when[1], 6, 22) && x.when[1] > x.when[0])) errors.push(`${w}.when: 6 点到 22 点之间`);
     if (x.ages) ages(`${w}.ages`, x.ages);
@@ -1563,6 +1566,7 @@ const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项:
   for (const [z, id] of nears) if (id !== "hear" && !byId.has(id)) errors.push(`${z}: 写 hear（TA 坐在旁边听），或者 TA 那会儿该做的那样爱好的 id（"${id}" 没有）`);
   for (const [w, v] of workNeeds) {
     const from = pursuits.list.filter((k) => !v.p || k.id === v.p).flatMap((k) => k.ways.flatMap((y) => y.makes));
+    if (["great", "hard"].includes(v.tag) && !v.p) continue; // 大活、难题是规则做出来的（content/greats.yaml、forks.yaml）
     if (!from.some((m) => (!v.m || m.id === v.m) && (!v.tag || [].concat(v.tag).includes(m.tag)))) errors.push(`${w}.requires.work: 没有哪样爱好做得出这种东西（${JSON.stringify(v)}）`);
   }
   for (const e of events) { const from = e.requires?.work?.seen; if (from !== undefined && !events.some((x) => x.id === from && x.requires?.work)) errors.push(`${e.file ?? "events"}#${e.id}.requires.work.seen: 要写一件认作品的事的 id（"${from}" 不是）`); }
@@ -1628,15 +1632,17 @@ const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项:
   for (const it of nest.items) for (const k of Object.keys(it.x ?? {})) if (!known.has(k)) console.warn(`! nest.items#${it.id}.x.${k}：还没有这样爱好，先不起作用`);
 }
 }
-// 工作（careers.yaml、shops.yaml）：校验在 tools/content-work.mjs
-const work = readWork({ careers: load("careers.yaml") ?? [], shops: load("shops.yaml") ?? [], pupils: load("pupils.yaml") ?? [], pursuits: pursuits.list, produced, errors, checkKeys });
+// 工作（careers.yaml、shops.yaml、pupils.yaml、greats.yaml、forks.yaml）：校验在 tools/content-work.mjs
+const work = readWork({ careers: load("careers.yaml") ?? [], shops: load("shops.yaml") ?? [], pupils: load("pupils.yaml") ?? [], greats: load("greats.yaml") ?? {}, forks: load("forks.yaml") ?? {}, pursuits: pursuits.list, produced, errors, checkKeys });
 // ---------- 街坊朋友（folk.yaml，规则在 server/src/folk.ts，说明见 docs/FOLK.md） ----------
 const folk = load("folk.yaml") ?? {};
 {
   const at = "folk.yaml", F = folk, num = (x, lo, hi) => typeof x === "number" && x >= lo && x <= hi;
   const text = (w, t, max) => { if (typeof t !== "string" || !t.trim() || [...t].length > max) errors.push(`${w}: 1 ~ ${max} 个字（${t}）`); else if (/她|(?<!吉)他/.test(t)) errors.push(`${w}: 不写他 / 她，直接写名字（${t}）`); };
   const ages = (w, a) => { if (!(Array.isArray(a) && a.length === 2 && a[0] >= 3 && a[1] >= a[0])) errors.push(`${w}: [几岁起, 到几岁]`); };
-  checkKeys(at, F, ["at", "names", "keep", "year", "dawn", "call", "round", "cap", "lose", "mark", "coach", "cold", "beats", "spats", "peace", "folks"]);
+  checkKeys(at, F, ["at", "names", "keep", "year", "dawn", "call", "round", "cap", "lose", "mark", "due", "coach", "cold", "beats", "spats", "peace", "both", "leak", "folks"]);
+  if (!(F.both?.length >= 6)) errors.push(`${at}.both: 至少六句`);
+  for (const [w, list] of [["both", F.both], ["leak.near", F.leak?.near], ["leak.gone", F.leak?.gone]]) { if (!list?.length) errors.push(`${at}.${w}: 至少一句`); for (const [i, t] of (list ?? []).entries()) text(`${at}.${w}[${i}]`, t, 20); }
   if (!(F.at?.length === 5 && F.names?.length === 5 && F.at[0] === 0 && F.at.every((x, i) => !i || x > F.at[i - 1]) && F.at[4] <= 100)) errors.push(`${at}: at、names 各五层，at 一层比一层高`);
   for (const [k, lo, hi] of [["keep", 1, 4], ["year", 0, 20], ["dawn", 0, 10], ["call", 0, 5], ["round", 0, 5], ["cap", 0, 60], ["lose", 0, 5], ["mark", 0, 15], ["coach", 1, 1.3], ["cold", 1, 10]]) if (!num(F[k], lo, hi)) errors.push(`${at}.${k}: ${lo} ~ ${hi}`);
   const byId = new Map((F.folks ?? []).map((f) => [f.id, f]));
@@ -1681,15 +1687,31 @@ const folk = load("folk.yaml") ?? {};
     const turnIds = new Set(), forks = new Map();
     for (const t of f.turns ?? []) {
       const v = `${w}.turns#${t.id}`;
-      checkKeys(v, t, ["id", "age", "fork", "w", "sway", "st", "no", "with", "set", "drop", "end", "text"]);
+      checkKeys(v, t, ["id", "age", "fork", "w", "sway", "st", "no", "with", "set", "drop", "end", "text", "mine", "yours"]);
       if (!/^[a-z_0-9]+$/.test(t.id ?? "") || turnIds.has(t.id)) errors.push(`${v}: id 重了或者写错了`);
       turnIds.add(t.id);
       ages(`${v}.age`, t.age);
       if (t.age?.[0] <= f.since && t.age?.[1] <= f.since) errors.push(`${v}: 那会儿还不认得`);
       text(`${v}.text`, t.text, 34);
+      // 街坊家的事，得碰得着我（那一页第二行写的就是它，ui/folk_book.gd 的 touch）：去了外地、回来了、多一种串门的做法，不然就落到我身上一笔
+      const moved = new Set([...(t.set ?? []), ...(t.drop ?? [])]);
+      if (t.mine) {
+        checkKeys(`${v}.mine`, t.mine, ["text", "mood", "money", "mind", "charm"]);
+        text(`${v}.mine.text`, t.mine.text, 18);
+        for (const [k, lo, hi] of [["mood", -5, 6], ["money", 0, 3], ["mind", 0, 0.3], ["charm", 0, 0.3]]) if (t.mine[k] !== undefined && !num(t.mine[k], lo, hi)) errors.push(`${v}.mine.${k}: ${lo} ~ ${hi}`);
+      } else if (!t.end && !moved.has("away") && !(f.calls ?? []).some((x) => (x.st ?? []).some((m) => t.set?.includes(m)))) errors.push(`${v}: 跟我没关系，写一笔 mine`);
       known(`${v}.st`, f.id, t.st); known(`${v}.no`, f.id, t.no); known(`${v}.drop`, f.id, t.drop); withs(v, t.with);
       if (t.end !== undefined && !["died", "left"].includes(t.end)) errors.push(`${v}.end: died / left`);
       for (const k of Object.keys(t.sway ?? {})) sways.push([v, k]);
+      // 你做过什么，这件事就换个结果：展开成 [{ flag, text, by }]，by 是那一页上写「有你的缘故」的那半句
+      if (t.yours) t.yours = Object.entries(t.yours).map(([k, x]) => {
+        const mem = f.mems?.[k], [say, by] = Array.isArray(x) ? x : [x, mem];
+        text(`${v}.yours.${k}`, say, 34); text(`${v}.yours.${k} 跟你什么关系`, by, 16);
+        if (/你/.test(say)) errors.push(`${v}.yours.${k}: 两个人看见的是同一件事，字里不写「你」`);
+        const flag = mem ? `fk_${f.id}_${k}` : k;
+        sways.push([v, flag]);
+        return { flag, text: say, by };
+      });
       if (t.fork) forks.set(t.fork, [...(forks.get(t.fork) ?? []), t]);
     }
     for (const [k, list] of forks) if (list.some((t) => t.age[1] !== list[0].age[1]) && k !== "end") errors.push(`${w}.turns: 岔路 ${k} 的几样，窗口末一年要一样（到那年一定见分晓）`);
@@ -1713,6 +1735,8 @@ const folk = load("folk.yaml") ?? {};
       if (!!d.map !== (d.at !== undefined) || !!d.map !== !!d.work) errors.push(`${v}: map、at、work 要么都写要么都不写`);
       if (d.work) works.add(d.work);
     }
+    // 一天五段都得说得出在干什么（不看记号的那几条兜底），不然那一页写的是「在忙自己的」
+    for (const k of slots) for (let y = f.since; y <= 90; y++) if (!(f.days ?? []).some((d) => d.slots?.includes(k) && !d.st && !d.no && (!d.ages || (y >= d.ages[0] && y <= d.ages[1])))) { errors.push(`${w}.days: ${y} 岁的 ${k} 没写在干什么（不带 st、no 的）`); break; }
     for (const [i, x] of (f.says ?? []).entries()) {
       const v = `${w}.says[${i}]`;
       checkKeys(v, x, ["ages", "st", "no", "mem", "text"]);

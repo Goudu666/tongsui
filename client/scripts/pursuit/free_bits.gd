@@ -203,7 +203,7 @@ class WayTicket extends BaseButton:
 		var w := r.size.x - 40.0
 		var ink := P.INK if not disabled else P.INK_MID
 		var fs := 38
-		while fs > P.FS_LABEL and Ink.width(P.serif(), title, fs) > w - (96.0 if now else 0.0):
+		while fs > P.FS_CAPTION and Ink.width(P.serif(), title, fs) > w - (96.0 if now else 0.0):
 			fs -= 2
 		Kit.text(self, Vector2(x, y + 54.0), title, fs, ink, false, w, P.serif())
 		if now:
@@ -495,9 +495,11 @@ class Made extends Control:
 	var head := ""       ## 那行小字：做成了 / 赢了 / 季度考评。服务器给了就用它的
 	var with := ""
 	var next := ""       ## 接着做哪一样，已经起了几成头
+	var wide := W        ## 从前和如今两张并排的，放宽一点
 	var art_h := 0.0     ## 画画的那张：上头留这么高给画
 
-	func _init(c: Color, m: Dictionary, partner: String, art := 0.0) -> void:
+	func _init(c: Color, m: Dictionary, partner: String, art := 0.0, across := W) -> void:
+		wide = across
 		color = c
 		title = str(m.get("title", ""))
 		text = str(m.get("text", ""))
@@ -511,11 +513,11 @@ class Made extends Control:
 		with = "和%s一起" % partner if bool(m.get("with", false)) else ""
 		art_h = art
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var lines := P.font().get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, W - 48.0, P.FS_CAPTION).y
+		var lines := P.font().get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, wide - 48.0, P.FS_CAPTION).y
 		var then: Variant = m.get("next")
 		if then is Array and then.size() == 2:
 			next = "接着做 %s" % str(then[0]) + ("  %d%%" % int(then[1]) if int(then[1]) > 0 else "")
-		size = Vector2(W, art_h + 122.0 + lines + (44.0 if next != "" else 0.0))
+		size = Vector2(wide, art_h + 122.0 + lines + (44.0 if next != "" else 0.0))
 
 	func _draw() -> void:
 		Paper.sheet(get_canvas_item(), Rect2(Vector2.ZERO, size), P.PAPER_HI, P.INK, color, Vector2(5, 7), 3.4)

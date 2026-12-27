@@ -39,7 +39,7 @@ func _items(items: Array) -> void:
 			continue
 		for id: String in Nest.AT:
 			var at: Dictionary = Nest.AT[id]
-			var slot := {"shelfwall": "books", "sofa": "sofa", "rack": "rack"}.get(str(d.id), str(d.slot)) as String
+			var slot := Nest.PLACE.get(str(d.id), str(d.slot)) as String
 			check(not Nest.spot(at, slot).is_empty() or bool(d.get("big", false)), "%s 在 %s 没地方摆" % [d.name, id])
 	for id: String in Nest.AT:
 		check((Nest.AT[id].hang as Array).size() == 5, "%s 墙上要有五处" % id)
@@ -151,6 +151,8 @@ func _run() -> void:
 	var money := 400.0
 	world({"shared": false, "qing": side({"put": ["guitarold"], "own": ["guitarold"], "price": {"houseflat": 90, "housevilla": 580}}), "mei": side({"side": "mei"}), "news": []}, money)
 	check(part.price("qing", part.thing("houseflat")) == 90.0 and part.price("qing", part.thing("bear")) == float(part.thing("bear").price), "房子照服务器算好的价")
+	world({"shared": false, "qing": side({"own": ["guitarold"], "put": ["guitarold"], "past": "guitarold"}), "mei": side({"side": "mei"})}, 300.0)
+	check(acts("guitarold").is_empty(), "上辈子留下的不卖")
 	check(acts("houseflat") == ["搬过去"] and acts("housevilla") == ["攒着它"], "房子不能送：%s %s" % [acts("houseflat"), acts("housevilla")])
 	check(part.picks("qing").back().has("house"), "挑给我的末一个是房子")
 	world({"shared": false, "qing": side({"at": "newhome"}), "mei": side({"side": "mei"}), "news": [{"n": 9, "kind": "move", "role": "qing", "by": "qing", "id": "houseflat", "text": "钥匙是一串。头一晚睡在纸箱子上。"}]}, 11.0)

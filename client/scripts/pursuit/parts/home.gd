@@ -231,6 +231,8 @@ func acts(d: Dictionary, role: String) -> Array:
 	var on := not w.is_empty() and str(w[0]) == id
 	var left := maxf(0.0, cost - (_saved(w) if on else 0.0))
 	if role == _me():
+		if id == str(_of(role).get("past", "")):   # 上辈子留下的，不卖
+			return []
 		if id in T.list(_of(role).get("own")):
 			return [["卖了，得 %s" % Money.text(maxf(0.5, snappedf(cost * 0.4, 0.5))), {"sell": id}, false]]
 		if why(role, id) == "":
@@ -348,8 +350,8 @@ func _tell(x: Dictionary) -> void:
 		elif kind == "rank":
 			ui.tell("%s的屋子：%s" % [who, str(_rank(_you()).get("name", ""))])
 		return
-	var head := {"buy": "搬回来了", "gift": "%s送来的" % who, "pass": "%s搬过来的" % who, "chip": "%s添了 %s" % [who, Money.text(float(x.get("amt", 0)))], "rank": "屋里"}.get(kind, "") as String
-	if by_me and kind != "buy":
+	var head := {"past": "上辈子留下的", "buy": "搬回来了", "gift": "%s送来的" % who, "pass": "%s搬过来的" % who, "chip": "%s添了 %s" % [who, Money.text(float(x.get("amt", 0)))], "rank": "屋里"}.get(kind, "") as String
+	if by_me and not kind in ["buy", "past"]:
 		head = {"gift": "给%s送到了" % who, "pass": "给%s搬过去了" % who, "chip": "给%s添了 %s" % [who, Money.text(float(x.get("amt", 0)))]}.get(kind, head)
 	elif kind == "buy" and not mine:
 		head = "%s搬回来的" % who
@@ -465,7 +467,7 @@ class _Thing extends BaseButton:
 		Kit.text(self, Vector2(x, r.position.y + 46.0), str(d.name), fs, P.INK if not shut else P.INK_MID, false, w, P.serif())
 		var tag := Money.text(float(d.price) if shut else part.price(role, d))
 		if own:
-			tag = "在屋里了"
+			tag = "上辈子的" if str(d.id) == str(part._of(role).get("past", "")) else "在屋里了"
 		var tw := Ink.width(P.display(), tag, P.FS_CAPTION) + 20.0
 		draw_rect(Rect2(x - 2.0, r.position.y + 62.0, tw, 34.0), Color(P.LAMP, 0.85) if not own and not shut else (color if own else P.PAPER))
 		Kit.text(self, Vector2(x + 8.0, r.position.y + 88.0), tag, P.FS_CAPTION, P.PAPER_HI if own else (P.INK if not shut else P.INK_MID), false, -1.0, P.display())

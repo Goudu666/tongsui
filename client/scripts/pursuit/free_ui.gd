@@ -23,6 +23,8 @@ const Bits := preload("res://scripts/pursuit/free_bits.gd")
 const Ink := preload("res://scripts/pursuit/free_ink.gd")
 const PAINT_ART := "res://scripts/pursuit/paint_art.gd"  ## 画出来的那张长什么样（读书画画那条线的），没有就只写字
 const BOX := "FreePick"
+const PARTS := ["aims", "pair", "work", "home", "folk"]  ## 几个口子，各在 parts/<名>.gd（part.gd）
+const NOTES := 3           ## 顶上那条底下最多再摆几张小签
 const KEY := Vector2(250, 104)
 const ENTRY := Vector2(236, 104)
 const BOTTOM := 36.0
@@ -52,6 +54,9 @@ var go_key: Bits.Key
 var speeds: Bits.Speeds
 var ask_box: HBoxContainer
 
+var parts: Array = []              ## 口子，照 PARTS 的先后
+var notes: Array = []              ## 它们的小签（Bits.Making）
+var _page := ""                    ## 挑的那页停在哪个口子的签上，"" 是挑爱好
 var _line := ""                    ## 挑的那页停在哪条线、哪一样
 var _pick := ""
 var _last: Array = []              ## 上回做的 [爱好, 做法]：停下来以后「接着弹」
@@ -102,11 +107,26 @@ func _init(main: Node) -> void:
 	ask_box = HBoxContainer.new()
 	ask_box.add_theme_constant_override("separation", 16)
 	add_child(ask_box)
-	for c in [strip, making, entry, stop_key, swap_key, go_key, speeds, ask_box]:
+	for i in NOTES:
+		notes.append(Bits.Making.new())
+		add_child(notes[i])
+	for c in [strip, making, entry, stop_key, swap_key, go_key, speeds, ask_box] + notes:
 		c.visible = false
+	for k in PARTS:
+		var p: RefCounted = load("res://scripts/pursuit/parts/%s.gd" % k).new()
+		p.ui = self
+		p.key = k
+		parts.append(p)
+
+
+func part(k: String) -> RefCounted:
+	return parts[PARTS.find(k)] if k in PARTS else null
 
 
 func reset() -> void:
+	for p in parts:
+		p.now = {}
+	_page = ""
 	state = {}
 	mine = {}
 	theirs = {}
@@ -123,7 +143,7 @@ func reset() -> void:
 	if is_instance_valid(_shown):
 		_shown.queue_free()
 	_shown = null
-	for c in [strip, making, entry, stop_key, swap_key, go_key, speeds, ask_box]:
+	for c in [strip, making, entry, stop_key, swap_key, go_key, speeds, ask_box] + notes:
 		c.visible = false
 
 
@@ -192,6 +212,19 @@ func _hobbies() -> Array:
 	return T.hobbies(m.content).filter(func(h): return T.shown(h, _age(), _flags()))
 
 
+## 快照里只给我看的那几份
+func on_life(life: Dictionary) -> void:
+	for p in parts:
+		var mine := T.dict(life.get("part_" + p.key))
+		if not mine.is_empty():
+			p.on_sight(mine)
+
+
+## 口子发东西走这儿
+func send(body: Dictionary) -> void:
+	_send(body)
+
+
 func _send(body: Dictionary) -> void:
 	if m.net != null:
 		m.net.pursuit(body)
@@ -243,6 +276,12 @@ func on_world(data: Dictionary) -> void:
 	_hear_why()
 	_hear_levels()
 	_asks()
+	for q in parts:
+		var got := T.dict(data.get("part_" + q.key))
+		if got != q.now:
+			var was: Dictionary = q.now
+			q.now = got
+			q.on_state(was)
 
 
 func _enter() -> void:
@@ -495,6 +534,8 @@ func _process(delta: float) -> void:
 	_t += delta
 	if m.world == null or not m.hud.visible:
 		return
+	for q in parts:
+		q.tick(delta)
 	var clear: bool = not m.modal.visible and not m.screen.visible
 	entry.visible = clear and _entry_ok()
 	var live := on() and clear
@@ -514,7 +555,8 @@ func _process(delta: float) -> void:
 	if live:
 		_lay(delta)
 	else:
-		making.visible = false
+		for c in [making] + notes:
+			c.visible = false
 	_drop_next()
 	queue_redraw()
 
@@ -585,10 +627,33 @@ func _lay(delta: float) -> void:
 		making.title = "手上 · " + str(mk[0])
 		making.pct = int(mk[1])
 		making.step = _step if _t < _step_until else ""
-		var at: Vector2 = m.hud.tags_at() + Vector2(m.hud.lead_w(true), 0)
+	# 一排小签：手上那样在前，口子的跟在后头，摆不下的不摆
+	var at: Vector2 = m.hud.tags_at() + Vector2(m.hud.lead_w(true), 0)
+	if making.visible:
 		making.position = at
 		making.size = Vector2(making.want_w(r.end.x - at.x), Bits.Making.H)
 		making.queue_redraw()
+		at.x = making.position.x + making.size.x + 12.0
+	var i := 0
+	for n in notes:
+		n.visible = false
+	for q in parts:
+		var say: Dictionary = q.note()
+		if say.is_empty() or i >= notes.size():
+			continue
+		var n: Bits.Making = notes[i]
+		n.color = _color()
+		n.title = str(say.get("title", ""))
+		n.pct = int(say.get("pct", -1))
+		n.step = str(say.get("step", ""))
+		if n.want_w(INF) > r.end.x - at.x:
+			continue
+		n.visible = true
+		n.position = at
+		n.size = Vector2(n.want_w(INF), Bits.Making.H)
+		n.queue_redraw()
+		at.x += n.size.x + 12.0
+		i += 1
 	# 右下角三颗、上头快慢
 	var right := size.x - SIDE - inset.y
 	var y := size.y - BOTTOM - KEY.y
@@ -791,14 +856,43 @@ func _fill() -> void:
 	head.add_theme_constant_override("separation", 22)
 	box.add_child(head)
 	Kit.title(head, "想做点什么", 54, c)
+	var pages := parts.map(func(q): return [q.key, q.tab()]).filter(func(x): return not x[1].is_empty())
+	if not pages.is_empty():
+		var gap := Control.new()
+		gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		head.add_child(gap)
+		for x in [["", {"name": "手上的活"}]] + pages:
+			var b := Bits.Pick.new(str(x[1].name), 0, c, _page == x[0])
+			b.pressed.connect(func():
+				_page = str(x[0])
+				refill())
+			head.add_child(b)
+	if _page != "" and pages.any(func(x): return x[0] == _page):
+		part(_page).fill(box)
+		return
+	if pages.is_empty():
+		_why_line(head)
+	_fill_lines(box, c)
+
+
+func refill() -> void:
+	_fill.call_deferred()
+
+
+func _why_line(head: Control) -> void:
 	var why := Kit.label(head, "点一样就一直做下去，本事跟着涨。岁数停在这儿，做多久都行", P.FS_LABEL, P.INK_MID, HORIZONTAL_ALIGNMENT_RIGHT)
 	why.size_flags_vertical = Control.SIZE_SHRINK_END
 	why.size_flags_stretch_ratio = 2.2
+
+
+## 一条条线的签，和这条线底下的
+func _fill_lines(box: VBoxContainer, c: Color) -> void:
 	var list := _hobbies()
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 10)
 	box.add_child(tabs)
-	for line in T.LINES:
+	for l in T.lines(m.content):
+		var line := str(l.id)
 		var its := list.filter(func(h): return str(h.line) == line)
 		if its.is_empty():
 			continue
@@ -807,13 +901,23 @@ func _fill() -> void:
 			if T.level(mine, str(h.id)) > T.level(mine, str(top.id)):
 				top = h
 		var lv := T.level(mine, str(top.id))
-		var t := Bits.Tab.new(T.LINE_MARK[line], T.LINE_NAME[line], "%s %d 级" % [str(top.name), lv] if lv > 0 else "还没碰过", c, line == _line)
+		var t := Bits.Tab.new(str(l.mark), str(l.name), "%s %d 级" % [str(top.name), lv] if lv > 0 else "还没碰过", c, line == _line)
 		t.pressed.connect(func():
 			_line = line
 			_pick = _best(its)
 			_fill.call_deferred())
 		tabs.add_child(t)
-	var here := list.filter(func(h): return str(h.line) == _line)
+	var page := str(T.line(m.content, _line).get("page", ""))
+	if page != "" and part(page).has_method("fill_line"):
+		part(page).fill_line(box)
+	else:
+		fill_hobbies(box)
+
+
+## 一条线里的几样爱好：挑哪样、几级、几种做法。page 写了归口子画的那条线，也能叫它来摆这一段
+func fill_hobbies(box: VBoxContainer) -> void:
+	var c := _color()
+	var here := _hobbies().filter(func(h): return str(h.line) == _line)
 	if here.size() > 1:
 		var flow := HFlowContainer.new()
 		flow.add_theme_constant_override("h_separation", 10)
@@ -843,7 +947,10 @@ func _fill() -> void:
 		var w: Dictionary = it[0]
 		var doing := str(me.get("way", "")) == str(w.id) and str(me.get("st", "")) != "hear"
 		var mk: Variant = me.get("make")
-		var t := Bits.WayTicket.new(w, str(it[1]), _place(w), "手上 · %s %d%%" % [str(mk[0]), int(mk[1])] if doing and mk is Array else T.makes_text(T.makes(w, works, str(m.my_role), _pick)), c, doing)
+		var no := str(it[1])
+		for q in parts:
+			no = no if no != "" else str(q.lock(hob, w))
+		var t := Bits.WayTicket.new(w, no, _place(w), "手上 · %s %d%%" % [str(mk[0]), int(mk[1])] if doing and mk is Array else T.makes_text(T.makes(w, works, str(m.my_role), _pick)), c, doing)
 		t.pressed.connect(_choose.bind(_pick, str(w.id)))
 		grid.add_child(t)
 		t.modulate.a = 0.0
@@ -943,7 +1050,7 @@ func _place(w: Dictionary) -> String:
 		if sp.is_empty():
 			continue
 		var where: String = m.world.place_name(Vector2(float(sp.at[0]), float(sp.at[1])), str(m.my_role))
-		var inside := T.home_spot(str(id), _line)
+		var inside := T.home_spot(str(id), str(T.line(m.content, _line).get("corner", "")))
 		if inside != "" and where != "家里":
 			continue  # 对门家的，或者谁也不住的那处
 		var at := str(sp.get("scene", ""))

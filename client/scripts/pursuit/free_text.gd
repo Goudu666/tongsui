@@ -4,9 +4,6 @@ extends RefCounted
 
 const P := preload("res://scripts/ui/palette.gd")
 
-const LINES := ["study", "read", "music", "paint", "sport"]
-const LINE_NAME := {"study": "学习", "read": "读书", "music": "音乐", "paint": "画画", "sport": "体育"}
-const LINE_MARK := {"study": "学", "read": "书", "music": "乐", "paint": "画", "sport": "动"}
 const STATS := ["mind", "body", "charm"]
 const TOP := 10
 
@@ -17,6 +14,18 @@ static func dict(v: Variant) -> Dictionary:
 
 static func list(v: Variant) -> Array:
 	return v if v is Array else []
+
+
+## 有哪几条线（common.yaml 的 lines），按钮页照这个先后摆
+static func lines(content: Dictionary) -> Array:
+	return list(dict(content.get("pursuits")).get("lines"))
+
+
+static func line(content: Dictionary, id: String) -> Dictionary:
+	for l in lines(content):
+		if str(l.id) == id:
+			return l
+	return {}
 
 
 static func hobbies(content: Dictionary) -> Array:
@@ -211,6 +220,8 @@ static func eta(content: Dictionary, r: Array, minute: float, gain: float, spd: 
 
 ## 手上在忙什么：「弹给人听」「去那边」「先吃口饭」「歇会儿」「睡了」
 static func doing(content: Dictionary, d: Dictionary) -> String:
+	if d.has("err"):  # 口子打发去办件小事（free.ts 的 freeSend）
+		return str(d.err) if str(d.err) != "" else "去去就来"
 	match str(d.get("st", "")):
 		"go":
 			return "这就去" + _name(content, d)
@@ -261,12 +272,12 @@ static func stars(q: int) -> int:
 
 
 ## 家里的点位写成哪儿；不是家里的返回空的
-static func home_spot(id: String, line := "") -> String:
+static func home_spot(id: String, corner := "") -> String:
 	if id.contains("desk_"):
 		return "家里，书桌跟前"
 	if not id.contains("corner_"):
 		return ""
-	return "家里，放琴的那个角" if line == "music" else "家里，空着的那个角"
+	return "家里，" + (corner if corner != "" else "空着的那个角")
 
 
 ## 岁数压着的那一级，几岁上得去（common.yaml 的 caps：[几岁以前, 封在几级]）

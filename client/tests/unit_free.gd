@@ -15,7 +15,7 @@ const P := preload("res://scripts/ui/palette.gd")
 const Bits := preload("res://scripts/pursuit/free_bits.gd")
 const OP := preload("res://scripts/net/protocol.gd")
 
-const DEMO := {"xp": [30, 90, 180], "round": 10, "list": [
+const DEMO := {"xp": [30, 90, 180], "round": 10, "lines": [{"id": "music", "name": "音乐", "mark": "乐", "corner": "放琴的那个角"}, {"id": "read", "name": "读书", "mark": "书"}], "list": [
 	{"id": "zz_flute", "line": "music", "name": "笛子", "ages": [4, 120], "requires": {}, "ranks": ["响了", "成调了", "三", "四", "五", "六", "七", "八", "九", "十"], "ways": [
 		{"id": "zz_blow", "name": "吹长音", "lv": 0, "spots": ["corner_qing"], "like": "huqin", "requires": {}, "stats": {"charm": 0.3, "mind": 0.1}, "xp": 1.0, "makes": []},
 		{"id": "zz_street", "name": "桥上吹", "lv": 2, "spots": ["corner_qing"], "like": "huqin", "requires": {}, "stats": {"charm": 0.3}, "xp": 1.0, "money": 0.5, "makes": []},
@@ -31,6 +31,53 @@ func check(ok: bool, what: String) -> void:
 	if not ok:
 		fails += 1
 		print("✗ ", what)
+
+
+## 假的口子：一个签、一张小签、一把锁
+class FakePart extends "res://scripts/pursuit/part.gd":
+	var states := 0
+	func tab() -> Dictionary:
+		return {"mark": "试", "name": "试试", "sub": ""}
+	func fill(box: VBoxContainer) -> void:
+		var l := Label.new()
+		l.name = "FakePage"
+		box.add_child(l)
+	func on_state(_was: Dictionary) -> void:
+		states += 1
+	func note() -> Dictionary:
+		return {"title": "再有 %d 轮" % int(now.get("left", 0)), "pct": 60}
+	func lock(_h: Dictionary, w: Dictionary) -> String:
+		return "人家没收你" if str(w.id) == "zz_street" else ""
+
+
+func _parts(ui: Control) -> void:
+	var at: int = ui.PARTS.find("folk")
+	var real: RefCounted = ui.parts[at]
+	var fake := FakePart.new()
+	fake.ui = ui
+	fake.key = "folk"
+	ui.parts[at] = fake
+	world(doing(), {"zz_flute": [2, 40, 0]}, {"part_folk": {"left": 3}})
+	world(doing(), {"zz_flute": [2, 40, 0]}, {"part_folk": {"left": 3}})
+	ui._process(0.1)
+	check(fake.states == 1, "口子：换了才叫一回")
+	check(ui.notes[0].visible and ui.notes[0].title == "再有 3 轮" and not ui.notes[1].visible, "口子的小签摆在顶上那条底下")
+	check(not Rect2(ui.notes[0].position, ui.notes[0].size).intersects(ui.strip.get_rect()), "小签不压那条")
+	ui.open()
+	var tabs: Array = main.modal_body.find_children("*", "BaseButton", true, false).filter(func(b): return b is Bits.Pick)
+	check(tabs.any(func(b): return b.title == "试试"), "页顶上多一个签")
+	var shut: Array = main.modal_body.find_children("*", "BaseButton", true, false).filter(func(b): return b is Bits.WayTicket and b.title == "桥上吹")
+	check(shut.size() == 1 and shut[0].disabled, "口子说做不了的，票是灰的")
+	ui._page = "folk"
+	ui._fill()
+	check(main.modal_body.find_children("FakePage", "", true, false).size() == 1, "点那个签，换成口子自己的一页")
+	fake.send({"yes": true})
+	check(sent({"part": "folk", "yes": true}) == 1, "发东西带上自己的名字")
+	check(T.doing(main.content, {"st": "err", "err": "把汤端过去"}) == "把汤端过去", "去办件小事的时候写着干什么")
+	ui._page = ""
+	main._close_modal()
+	ui.parts[at] = real
+	ui._process(0.1)
 
 
 func _init() -> void:
@@ -75,7 +122,7 @@ func _texts() -> void:
 	check(T.bar(c, [1, 50, 1], 0.0, 12.0) == 1.0 and T.pct_text([1, 50, 1]) == "长大了才上得去", "岁数压着：满着，写明白")
 	var caps := {"pursuits": {"caps": [[12, 5], [18, 8]]}}
 	check(T.grown(caps, 8) == "12 岁才上得去" and T.grown(caps, 12) == "18 岁才上得去", "岁数压着：写明几岁")
-	check(T.home_spot("yard_corner_qing", "music") == "家里，放琴的那个角" and T.home_spot("desk_mei") == "家里，书桌跟前" and T.home_spot("river_rail") == "", "家里的点位写成哪儿")
+	check(T.home_spot("yard_corner_qing", "放琴的那个角") == "家里，放琴的那个角" and T.home_spot("desk_mei") == "家里，书桌跟前" and T.home_spot("river_rail") == "", "家里的点位写成哪儿")
 	check(T.pct_text([3, 40, 0]) == "离 4 级还差 60%" and T.pct_text([10, 0, 0]) == "到顶了", "还差多少")
 	check(T.floats({"xp": 12.0, "s": {"mind": 0.03, "charm": 0.08}}, {"mind": 50.4, "charm": 30.6}).map(func(r): return r[0]) == ["熟练度", "心智"], "满一分的那项归爽感层飘，这里不重飘")
 	var makes := {"makes": [{"id": "a"}, {"id": "b"}, {"id": "c", "again": true}, {"id": "d", "keep": false}]}
@@ -92,7 +139,7 @@ func _texts() -> void:
 	var real: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/content.json"))
 	check(T.hobbies(real).size() >= 5, "内容里五条线都有")
 	for it in T.hobbies(real):
-		check(T.LINE_NAME.has(str(it.line)), "没见过的线：%s" % it.line)
+		check(not T.line(real, str(it.line)).is_empty(), "没见过的线：%s" % it.line)
 		for lv in range(1, 11):
 			check(T.rank(it, lv) != "" and T.rank(it, lv) != "刚开始", "%s %d 级没有叫法" % [it.name, lv])
 		check(T.lock(it.ways[0], 0, 40, []) != "" or T.gains(it.ways[0]) != "", "%s 的头一种写不出长什么" % it.name)
@@ -274,6 +321,7 @@ func _run() -> void:
 			var r: Rect2 = ui.Speech.rect_at(put[0], need, put[1], Vector2.LEFT if left else Vector2.RIGHT)
 			check(not r.intersects(face), "「%s」没盖住脸" % words)
 			check(not r.intersects(Rect2(32, 28, 352, 296)), "「%s」没压着左上角的牌子" % words)
+	_parts(ui)
 	main._leave_world()
 	check(not ui.on() and not ui.entry.visible, "离开河畔里都收掉")
 	if fails == 0:

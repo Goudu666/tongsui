@@ -310,7 +310,7 @@ func _grid(act: String, who: String, label: String) -> void:
 	var cell := str(opt.get("cell", "340x400")).split("x")
 	vp.size = Vector2i(int(cell[0]), int(cell[1]))
 	if opt.has("close"):
-		_aim(0.66, f.height * 0.86 - (0.30 * f.height if opt.has("sit") else 0.0))
+		_aim(float(opt.get("tall", 0.66)), f.height * float(opt.get("eye", 0.86)) - (0.30 * f.height if opt.has("sit") else 0.0))
 	else:
 		_aim(f.height * 1.22, f.height * 0.53)
 	var cols := int(opt.cols)
@@ -318,6 +318,8 @@ func _grid(act: String, who: String, label: String) -> void:
 	var sheet := Image.create(vp.size.x * cols, vp.size.y * rows, false, Image.FORMAT_RGB8)
 	_advance(f, float(opt.t0))
 	for i in cols * rows:
+		if opt.yaw != "":
+			f.rotation.y = -f._yaw + deg_to_rad(float(opt.yaw) + (360.0 / (cols * rows) * i if opt.has("spin") else 0.0))   # --spin：一格转一点，转一圈
 		for k in 2:
 			await process_frame
 		await RenderingServer.frame_post_draw

@@ -6,7 +6,7 @@
 // 停下来的日子里怎么来敲门、旁边点拨，在 part_folk.ts。
 
 interface FolkWhen { ages?: [number, number]; st?: string[]; no?: string[] }
-interface FolkTurn extends FolkWhen { id: string; age: [number, number]; fork?: string; w?: number; sway?: { [flag: string]: number }; with?: { [who: string]: string[] }; set?: string[]; drop?: string[]; end?: "died" | "left"; text: string; mine?: { text: string; mood?: number; money?: number; mind?: number; charm?: number } }
+interface FolkTurn extends FolkWhen { id: string; age: [number, number]; fork?: string; w?: number; sway?: { [flag: string]: number }; with?: { [who: string]: string[] }; set?: string[]; drop?: string[]; end?: "died" | "left"; text: string; mine?: { text: string; mood?: number; money?: number; mind?: number; charm?: number }; /** 做过这件事的，这件大事换成这个样；by 是跟你什么关系 */ yours?: { flag: string; text: string; by: string }[] }
 interface FolkAsk extends FolkWhen { id: string; lv?: number; far?: boolean; text: string; options: (FreeAskOption & { fk: number; mem?: string })[] }
 interface FolkDef {
   id: string; name: string; kin: string; old?: string; sex: "m" | "f"; born: number; since: number; npc?: string;
@@ -22,7 +22,7 @@ interface FolkDef {
   calls?: { way: string; lv?: number; st?: string[]; no?: string[]; why?: string }[];
 }
 interface FolkContent {
-  at: number[]; names: string[]; keep: number; year: number; dawn: number; call: number; round: number; cap: number; lose: number; mark: number; coach: number; cold: number;
+  at: number[]; names: string[]; keep: number; year: number; dawn: number; call: number; round: number; cap: number; lose: number; mark: number; due: number; coach: number; cold: number;
   beats: { who: string[]; ages: [number, number]; with?: { [who: string]: string[] }; text: string }[];
   spats: { id: string; who: string; lv: number; ages: [number, number]; both?: string; st?: string[]; with?: { [who: string]: string[] }; not?: string; text: string }[];
   peace: { text: string; options: (FreeAskOption & { fk: number })[] };
@@ -38,7 +38,7 @@ interface OptionEffects { folk?: { [who: string]: number } }
 /** 一位街坊过到哪儿了。st、news 存成一串字：一秒要抄十回，字比数组便宜。st「,cook,shop,」；news「;8,soup;12,fight」（岁数,哪件事，头一条是 meet） */
 interface FolkLife { st: string; news: string; gone?: "died" | "left"; end?: number }
 /** 我和这位处得怎么样。c 几分，top 到过第几层，keep 常走动，cold 冷着还有几岁，cap [岁数, 这一岁停下来的日子里长了多少]，
- *  mem「;10,taught;24,_2」做过的事和到了第几层（_ 开头）、闹的别扭（! 开头）；told「,egg,」对门为这位做过的事里，我听这位说起过的 */
+ *  mem「;10,taught;24,_2」做过的事和到了第几层（_ 开头）、闹的别扭（! 开头）、TA 家哪件大事换了个样（「=seat.0」因为我，「~seat.0」因为对门）；told「,egg,」对门为这位做过的事里，我听这位说起过的 */
 interface FolkTie { c: number; top: number; keep?: boolean; cold?: number; cap?: [number, number]; mem: string; told?: string }
 interface FolkState {
   age: number;
@@ -114,7 +114,7 @@ function folkNote(tie: FolkTie, age: number, key: string): void {
 
 /** 不走动的淡到哪儿为止：一条街上住了十年的，见面总要点个头；为 TA 做过的事，一件是一件，淡不下去。光靠这些处不到说得上话 */
 function folkRest(c: Content, f: FolkState, tie: FolkTie, id: string): number {
-  var met = parseInt((f.who[id].news || "").replace(/^;/, ""), 10), did = tie.mem.split(";").filter(function (x) { return !!x && x.indexOf(",_") < 0; }).length;
+  var met = parseInt((f.who[id].news || "").replace(/^;/, ""), 10), did = tie.mem.split(";").filter(function (x) { return !!x && !/,[_=~]/.test(x); }).length;
   return Math.min(c.folk!.at[2] - 2, (f.age - met >= 10 ? c.folk!.at[1] : 0) + did * c.folk!.mark);
 }
 
@@ -193,8 +193,28 @@ function folkMine(s: LifeState, c: Content, def: FolkDef, m: { mood?: number; mo
   });
 }
 
+/** 谁做过的事让这件大事换了个样：记在两个人各自那一栏，做过的那个近一点 */
+function folkDue(s: LifeState, c: Content, def: FolkDef, t: FolkTurn, age: number): void {
+  (t.yours || []).some(function (y, i) {
+    var by = ROLES.filter(function (r) { return lifeHasFlag(s.persons![r], y.flag); });
+    if (!by.length) return false;
+    ROLES.forEach(function (r) {
+      var mine = by.indexOf(r) >= 0;
+      folkNote(folkTie(s.folk!, r, def.id), age, (mine ? "=" : "~") + t.id + "." + i);
+      if (mine) folkNear(s, c, r, def.id, c.folk!.due);
+    });
+    return true;
+  });
+}
+
+/** 那件大事后来是哪个样：换过的照换过的说 */
+function folkSaid(f: FolkState, def: FolkDef, t: FolkTurn): string {
+  var m = new RegExp(",[=~]" + t.id + "\\.(\\d+)").exec(folkTie(f, "qing", def.id).mem), y = m && (t.yours || [])[+m[1]];
+  return y ? y.text : t.text;
+}
+
 /** 街坊们过一岁 */
-function folkAge(s: LifeState, c: Content, age: number): void {
+function folkAge(s: LifeState, c: Content, age: number, live: boolean): void {
   var f = s.folk!, F = c.folk!;
   f.age = age;
   folkDefs(c).forEach(function (def) {
@@ -207,7 +227,9 @@ function folkAge(s: LifeState, c: Content, age: number): void {
     (t.set || []).forEach(function (x) { if (!folkHas(life, x)) life.st += x + ","; });
     life.news += ";" + age + "," + t.id;
     if (t.end) { life.gone = t.end; life.end = age; }
-    if (t.mine && age === lifeAgeAt(s.turn)) folkMine(s, c, def, t.mine);
+    if (!live) return; // 旧存档补着过的那些年：那会儿做没做过说不准，也不补发
+    folkDue(s, c, def, t, age);
+    if (t.mine) folkMine(s, c, def, t.mine);
   });
   ROLES.forEach(function (role) {
     if (!s.persons![role].alive) return;
@@ -251,9 +273,9 @@ function folkSpat(s: LifeState, c: Content, role: Role, age: number): void {
 /** 街坊们跟到今天的岁数。旧存档里没有他们的，从三岁起补着过一遍 */
 function folkSync(s: LifeState, c: Content): void {
   if (!c.folk || !s.persons) return;
-  var now = lifeAgeAt(s.turn);
+  var now = lifeAgeAt(s.turn), live = !!s.folk;
   if (!s.folk) s.folk = { age: 2, who: {}, tie: { qing: {}, mei: {} }, asked: { qing: {}, mei: {} }, hand: {} };
-  for (var a = s.folk.age + 1; a <= now; a++) folkAge(s, c, a);
+  for (var a = s.folk.age + 1; a <= now; a++) folkAge(s, c, a, live);
 }
 
 /** 过了一个日子：岁数跟上，早上的那点好处（面多一把、椅子空着） */

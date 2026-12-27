@@ -137,7 +137,7 @@ function folkGossip(x: PartRound): void {
     var life = f!.who[def.id];
     life && def !== host && life.news.split(";").forEach(function (n) {
       var p = n.split(","), turn = n && f!.age - Number(p[0]) <= FOLK_FRESH ? def.turns.filter(function (t) { return t.id === p[1]; })[0] : null; // meet 不在 turns 里
-      if (turn) add(def.id + "." + turn.id, turn.text);
+      if (turn) add(def.id + "." + turn.id, folkSaid(f!, def, turn));
     });
   });
   if (host) {

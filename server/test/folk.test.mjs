@@ -67,7 +67,26 @@ function playLife(seed, near = []) {
     const a = share(id, turn, []), b = share(id, turn, [flag]);
     assert.ok(b > a + 10, `${flag}：${turn} 从 ${a}% 到 ${b}%，帮了和没帮一个样`);
   }
-  console.log("✓ 做过的事改他们的路：借过钱的馆子多半开得起来，劝过的多半收得住手");
+  // 只有一条路的大事，做过的也换个样：两个人看见的是同一件，做过的那个近一点；补着过的那些年不算
+  const s = at(12, 6);
+  s.persons.mei.flags.push("fk_ding_wrote");
+  s.turn = Array.from({ length: 400 }, (_, t) => t).find((t) => G("lifeTimeAt")(t).age >= 15);
+  G("folkSync")(s, C);
+  const letter = F.folks.find((d) => d.id === "ding").turns.find((t) => t.id === "letter");
+  assert.match(s.folk.tie.mei.ding.mem, /,=letter\.0/, "是我的缘故");
+  assert.match(s.folk.tie.qing.ding.mem, /,~letter\.0/, "是对门的缘故");
+  assert.equal(G("folkSaid")(s.folk, F.folks.find((d) => d.id === "ding"), letter), letter.yours[0].text);
+  const was = { qing: s.folk.tie.qing.ding.c, mei: s.folk.tie.mei.ding.c };
+  G("folkDue")(s, C, F.folks.find((d) => d.id === "ding"), letter, 15);
+  assert.ok(s.folk.tie.mei.ding.c > was.mei && s.folk.tie.qing.ding.c === was.qing, "做过的那个近一点");
+  delete s.folk;
+  G("folkSync")(s, C);
+  assert.ok(s.folk.who.ding && !/[=~]/.test(JSON.stringify(s.folk.tie)), "旧存档补着过的，不硬说是谁的缘故");
+  // 每件大事都有来由：从前的事、别人的事，或者你做过什么
+  const why = (t) => (t.st ?? []).length || t.with || Object.keys(t.sway ?? {}).length || (t.yours ?? []).length;
+  const loose = F.folks.flatMap((d) => d.turns.filter((t) => !why(t)).map((t) => `${d.id}.${t.id}`));
+  assert.equal(loose.length, 0, `没来由的大事：${loose.join("、")}`);
+  console.log("✓ 做过的事改他们的路：借过钱的馆子多半开得起来，劝过的多半收得住手；没得选的那几件也换个样，件件有来由");
 }
 
 // ---------- 处得深：不用点；冷了会好；到过的那一层不掉 ----------

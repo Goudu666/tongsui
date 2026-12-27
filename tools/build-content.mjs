@@ -1587,7 +1587,7 @@ const folk = load("folk.yaml") ?? {};
   const at = "folk.yaml", F = folk, num = (x, lo, hi) => typeof x === "number" && x >= lo && x <= hi;
   const text = (w, t, max) => { if (typeof t !== "string" || !t.trim() || [...t].length > max) errors.push(`${w}: 1 ~ ${max} 个字（${t}）`); else if (/她|(?<!吉)他/.test(t)) errors.push(`${w}: 不写他 / 她，直接写名字（${t}）`); };
   const ages = (w, a) => { if (!(Array.isArray(a) && a.length === 2 && a[0] >= 3 && a[1] >= a[0])) errors.push(`${w}: [几岁起, 到几岁]`); };
-  checkKeys(at, F, ["at", "names", "keep", "year", "dawn", "call", "round", "cap", "lose", "mark", "coach", "cold", "beats", "spats", "peace", "both", "leak", "folks"]);
+  checkKeys(at, F, ["at", "names", "keep", "year", "dawn", "call", "round", "cap", "lose", "mark", "due", "coach", "cold", "beats", "spats", "peace", "both", "leak", "folks"]);
   if (!(F.both?.length >= 6)) errors.push(`${at}.both: 至少六句`);
   for (const [w, list] of [["both", F.both], ["leak.near", F.leak?.near], ["leak.gone", F.leak?.gone]]) { if (!list?.length) errors.push(`${at}.${w}: 至少一句`); for (const [i, t] of (list ?? []).entries()) text(`${at}.${w}[${i}]`, t, 20); }
   if (!(F.at?.length === 5 && F.names?.length === 5 && F.at[0] === 0 && F.at.every((x, i) => !i || x > F.at[i - 1]) && F.at[4] <= 100)) errors.push(`${at}: at、names 各五层，at 一层比一层高`);
@@ -1634,7 +1634,7 @@ const folk = load("folk.yaml") ?? {};
     const turnIds = new Set(), forks = new Map();
     for (const t of f.turns ?? []) {
       const v = `${w}.turns#${t.id}`;
-      checkKeys(v, t, ["id", "age", "fork", "w", "sway", "st", "no", "with", "set", "drop", "end", "text", "mine"]);
+      checkKeys(v, t, ["id", "age", "fork", "w", "sway", "st", "no", "with", "set", "drop", "end", "text", "mine", "yours"]);
       if (!/^[a-z_0-9]+$/.test(t.id ?? "") || turnIds.has(t.id)) errors.push(`${v}: id 重了或者写错了`);
       turnIds.add(t.id);
       ages(`${v}.age`, t.age);
@@ -1650,6 +1650,15 @@ const folk = load("folk.yaml") ?? {};
       known(`${v}.st`, f.id, t.st); known(`${v}.no`, f.id, t.no); known(`${v}.drop`, f.id, t.drop); withs(v, t.with);
       if (t.end !== undefined && !["died", "left"].includes(t.end)) errors.push(`${v}.end: died / left`);
       for (const k of Object.keys(t.sway ?? {})) sways.push([v, k]);
+      // 你做过什么，这件事就换个结果：展开成 [{ flag, text, by }]，by 是那一页上写「有你的缘故」的那半句
+      if (t.yours) t.yours = Object.entries(t.yours).map(([k, x]) => {
+        const mem = f.mems?.[k], [say, by] = Array.isArray(x) ? x : [x, mem];
+        text(`${v}.yours.${k}`, say, 34); text(`${v}.yours.${k} 跟你什么关系`, by, 16);
+        if (/你/.test(say)) errors.push(`${v}.yours.${k}: 两个人看见的是同一件事，字里不写「你」`);
+        const flag = mem ? `fk_${f.id}_${k}` : k;
+        sways.push([v, flag]);
+        return { flag, text: say, by };
+      });
       if (t.fork) forks.set(t.fork, [...(forks.get(t.fork) ?? []), t]);
     }
     for (const [k, list] of forks) if (list.some((t) => t.age[1] !== list[0].age[1]) && k !== "end") errors.push(`${w}.turns: 岔路 ${k} 的几样，窗口末一年要一样（到那年一定见分晓）`);

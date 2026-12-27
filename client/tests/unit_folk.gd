@@ -94,6 +94,9 @@ func _run() -> void:
 				loose.append("%s.%s" % [d.id, t.id])
 	check(loose.is_empty(), "样样写得出跟我什么关系（说不出的 %d 件：%s）" % [loose.size(), loose])
 	var tian := Book.find(content, "tian")
+	check(Book.turn_text(tian, "soup", ";8,egg;9,=soup.0").contains("鸡蛋") and not Book.turn_text(tian, "soup", ";8,egg").contains("鸡蛋"), "给过鸡蛋的，那件事换个样；没换过的照旧")
+	check(Book.touch(content, tian, "soup", ";9,=soup.0") == ["给过田壮一个鸡蛋", true] and Book.touch(content, tian, "soup", ";9,~soup.0", "阿蘅") == ["阿蘅给过田壮一个鸡蛋", false], "因为我的写有我的缘故，因为对门的写 TA 的名字")
+	check(Book.between(content, tian, "=soup.0") == "", "换了样的那件只说一回")
 	check(Book.touch(content, tian, "open", ";24,lent") == ["开馆子的钱，有你一份", true] and Book.touch(content, tian, "open", "")[0] == "往后能去：给田壮跑堂、和田壮试新菜", "借过钱的，写里头有你一份；没借过的，写往后能去跑堂")
 	check(Book.theirs("阿蘅", "给过田壮一个鸡蛋") == "阿蘅给过田壮一个鸡蛋" and Book.theirs("阿蘅", "开馆子的钱，有你一份") == "开馆子的钱，有阿蘅一份", "对门做过的事，读得顺")
 	# ---- 一辈子走完：来送的人 ----

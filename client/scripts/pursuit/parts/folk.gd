@@ -46,11 +46,15 @@ func _tie(id: String) -> Array:
 	return t if t.size() >= 5 else [0, 0, 0, 0, ""]
 
 
+func _ta_name() -> String:
+	return str(ui.m.names.get("mei" if _role() == "qing" else "qing", "TA"))
+
+
 ## 对门那位：[名字, TA 和这位处到第几层, TA 为这位做过的事]
 func _ta(id: String) -> Array:
 	var you := "mei" if _role() == "qing" else "qing"
 	var t := T.list(T.dict(now.get(you)).get(id))
-	return [str(ui.m.names.get(you, "TA")), int(t[1]) if t.size() >= 5 else 0, str(t[4]) if t.size() >= 5 else ""]
+	return [_ta_name(), int(t[1]) if t.size() >= 5 else 0, str(t[4]) if t.size() >= 5 else ""]
 
 
 func _met() -> Array:
@@ -155,7 +159,8 @@ func _fill_street(to: VBoxContainer, hob: Dictionary, mine: Array, met: Array) -
 	var rows: Array = []
 	for d in met:
 		for x in Book.marks(str(_life(str(d.id))[1])):
-			rows.append([int(x[0]), Book.turn_text(d, str(x[1])), "", Book.touch(ui.m.content, d, str(x[1]), str(_tie(str(d.id))[4]))])
+			var mem := str(_tie(str(d.id))[4])
+			rows.append([int(x[0]), Book.turn_text(d, str(x[1]), mem), "", Book.touch(ui.m.content, d, str(x[1]), mem, _ta_name())])
 	rows.sort_custom(func(a, b): return a[0] > b[0])
 	to.add_child(Sheet.new("近来谁家出了什么事", rows.slice(0, FEED), ui._color()))
 
@@ -192,7 +197,7 @@ func _fill_one(to: VBoxContainer, hob: Dictionary, mine: Array, d: Dictionary) -
 	if not gone:
 		_tickets(to, hob, int(mine[0]), id)
 	# TA 自己的事和你们之间的事，照年头排在一张纸上：看得出哪件事是因为你
-	var rows: Array = Book.marks(str(life[1])).map(func(x): return [int(x[0]), Book.turn_text(d, str(x[1])), "", Book.touch(ui.m.content, d, str(x[1]), str(tie[4]))])
+	var rows: Array = Book.marks(str(life[1])).map(func(x): return [int(x[0]), Book.turn_text(d, str(x[1]), str(tie[4])), "", Book.touch(ui.m.content, d, str(x[1]), str(tie[4]), _ta_name())])
 	for x in Book.marks(str(tie[4])):
 		var say := Book.between(ui.m.content, d, str(x[1]))
 		if say != "":
@@ -239,8 +244,8 @@ func on_state(was: Dictionary) -> void:
 		var tie := _tie(id)
 		var w := int(tie[1]) + (3 if int(tie[2]) == 1 else 0) + (10 if _life(id).size() > 2 and int(tie[1]) >= 1 else 0)
 		if w >= 2:
-			var mine: Array = Book.touch(ui.m.content, d, str(got[-1][1]), str(tie[4]))
-			_news.append([w, Book.turn_text(d, str(got[-1][1])) + ("%s%s。" % ["有你的缘故：" if mine[1] else "", mine[0]] if mine[0] != "" else "")])
+			var mine: Array = Book.touch(ui.m.content, d, str(got[-1][1]), str(tie[4]), _ta_name())
+			_news.append([w, Book.turn_text(d, str(got[-1][1]), str(tie[4])) + ("%s%s。" % ["有你的缘故：" if mine[1] else "", mine[0]] if mine[0] != "" else "")])
 	if not _news.is_empty() and _news_at <= 0.0:
 		_news_at = NEWS_WAIT
 

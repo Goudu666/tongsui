@@ -118,20 +118,35 @@ static func did(mem: String, key: String) -> bool:
 	return (mem + ";").contains(",%s;" % key)
 
 
-static func turn_text(d: Dictionary, id: String) -> String:
+## 那件大事怎么说。谁做过的事让它换了个样的（turns 的 yours，记在 mem 里），照换过的说
+static func turn_text(d: Dictionary, id: String, mem := "") -> String:
 	if id == "meet":
 		return str(d.meets)
 	for t in d.get("turns", []):
 		if str(t.id) == id:
-			return str(t.text)
+			var due := _due(t, mem)
+			return str(due[0].text if not due.is_empty() else t.text)
 	return ""
 
 
+## 「=seat.0」因为我，「~seat.0」因为对门：[yours 里的那一条, 是不是因为我]；没换过是空的
+static func _due(t: Dictionary, mem: String) -> Array:
+	var all: Array = t.get("yours", [])
+	for i in all.size():
+		for mark: String in ["=", "~"]:
+			if did(mem, "%s%s.%d" % [mark, t.id, i]):
+				return [all[i], mark == "="]
+	return []
+
+
 ## 那件事跟我有什么关系，一句：[话, 是不是有我的缘故]。从前做过的事推了一把的先说，再是落到我身上的那一笔，再是往后还能不能去串门
-static func touch(content: Dictionary, d: Dictionary, id: String, mem: String) -> Array:
+static func touch(content: Dictionary, d: Dictionary, id: String, mem: String, ta := "TA") -> Array:
 	for t in d.get("turns", []):
 		if str(t.id) != id:
 			continue
+		var due := _due(t, mem)
+		if not due.is_empty():
+			return [str(due[0].by) if due[1] else theirs(ta, str(due[0].by)), due[1]]
 		for flag in t.get("sway", {}):
 			var key := str(flag).trim_prefix("fk_%s_" % d.id)
 			if str(flag).begins_with("fk_%s_" % d.id) and did(mem, key):
@@ -173,6 +188,8 @@ static func says(d: Dictionary, st: String, age: int, mem: String) -> Array:
 
 ## 你们之间的一条：做过的事、处到哪一层、闹过的别扭
 static func between(content: Dictionary, d: Dictionary, key: String) -> String:
+	if key.begins_with("=") or key.begins_with("~"):  # 写在那件大事底下了
+		return ""
 	if key.begins_with("_"):
 		var lv := int(key.substr(1))
 		return "处成了%s。%s" % [str(book(content).names[lv]), str(d.gives[str(lv)].text)]

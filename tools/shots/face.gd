@@ -1,7 +1,7 @@
 extends SceneTree
 ## 界面快照（12-22 重做界面时写的）：只开要看的那几页，比 ui.gd、run.sh 快。
 ##   xvfb-run -a -s "-screen 0 2600x1300x24" godot --path client --rendering-driver opengl3 --resolution 1920x1080 \
-##     --script res://../tools/shots/face.gd -- --out=<目录> [--only=title,lobby,intro,birth,roll,legacy,hud,event,gate,reveal,after,day,goal,growth,skills,letter,promise,habit,focus,wish,gone,photo,book,menu,stage,era] [--flat] [--notch=96]
+##     --script res://../tools/shots/face.gd -- --out=<目录> [--only=title,lobby,intro,birth,roll,legacy,hud,event,piece,gate,reveal,after,day,goal,growth,skills,letter,promise,habit,focus,wish,gone,photo,book,menu,stage,era] [--flat] [--notch=96]
 ## --flat：河畔里用平面图（软件渲染的机器上快得多）。数据是假的，形状和服务器发来的一样。
 
 var out_dir := "user://shots"
@@ -125,7 +125,7 @@ func _run() -> void:
 		await _wait(0.9)
 		await _snap("chapter_1")
 		await _wait(3.4)
-	for id in ["album", "pause", "hud", "event", "mirror", "gate", "reveal", "after", "day", "goal", "growth", "skills", "letter", "promise", "habit", "focus", "wish", "gone", "photo"]:
+	for id in ["album", "pause", "hud", "event", "piece", "mirror", "gate", "reveal", "after", "day", "goal", "growth", "skills", "letter", "promise", "habit", "focus", "wish", "gone", "photo"]:
 		if _wants(id):
 			await _world()
 			break
@@ -303,6 +303,21 @@ func _world() -> void:
 		main.cards.on_event_started({"event": {"roles": ["qing"], "eventId": ev.id, "kind": "solo"}})
 		await _wait(1.0)
 		await _snap("event")
+	if only.has("piece"):  # 几十年后又碰上的那一件：画、书、诗、歌各一张（pursuit/keepsake.gd）
+		main.snaps.DayAlbum.line = "shots"
+		for it: Array in [
+			["pb_m_price", 45, {"id": 901, "p": "paint", "m": "building", "tag": "crayon", "title": "咱们楼", "age": 8, "q": 34, "by": "qing", "at": "x|0|autumn|1010|1"}],
+			["pb_y_crack", 24, {"id": 902, "p": "paint", "m": "ta", "tag": "portrait", "title": "不像", "age": 15, "q": 62, "by": "qing", "at": "x|0|autumn|1010|1"}],
+			["rb_o_dark", 70, {"id": 903, "p": "read", "m": "lamp", "tag": "book", "title": "灯塔上的猫", "age": 9, "q": 40, "by": "qing"}],
+			["rb_m_homework", 41, {"id": 904, "p": "read", "m": "cabbage", "tag": "poem", "title": "白菜", "age": 17, "q": 70, "by": "qing"}],
+			["mu_y_rope", 23, {"id": 905, "p": "guitar", "m": "knock", "tag": "song", "title": "敲三下", "age": 19, "q": 70, "by": "qing"}]]:
+			var was: int = main.world.age
+			main.world.age = it[1]
+			main.cards.on_event_started({"event": {"roles": ["qing"], "eventId": it[0], "kind": "solo", "work": it[2].title, "piece": it[2]}})
+			await _wait(4.0 if it[2].p == "paint" else 1.4)
+			await _snap("piece_" + str(it[0]))
+			main._close_modal()
+			main.world.age = was
 	if _wants("mirror"):
 		main.cards.on_event_started({"event": {"roles": ["qing", "mei"], "eventId": ev.id, "kind": "mirror"}})
 		await _wait(1.0)

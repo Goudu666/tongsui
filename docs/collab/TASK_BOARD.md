@@ -146,6 +146,7 @@
 | `T-SCN-33` | 场景画面这一轮：天换成画好的云图、水照出真的天；料子换实拍扫描的细纹；花纹随远近收、灯圈网点收窄；十九件实拍模型减面的年代物件；截图打分工具（[`SCENE_CRAFT.md`](../SCENE_CRAFT.md)、[`ASSETS.md`](../ASSETS.md)） | `[CLAUDE]` | `client/shaders/3d/**`, `client/scripts/world3d/**`, `tools/art/build_{clouds,grain,scans}.py`, `tools/shots/score.py` | 无 | `DONE` | 136 张平均 8.69 → 8.81。还欠：庙会最弱，地缝、桌椅、摊上的货得一张张图归置 |
 | `T-SCN-34` | 场景画面第二轮，治「太碎」：地砖缝、路沿、栏杆、落叶、书架、云和水纹都收一道；庙会、海河边、长城、批发市场、动物园、图书馆、花堤重新归置；再添四件实拍道具 | `[CLAUDE]` | `client/shaders/3d/**`, `client/scripts/world3d/{set3d,place3d,fair3d,river3d,greatwall3d,market3d,zoo3d,park3d,library3d,blossom3d,bus3d}.gd`, `tools/art/build_scans.py` | `T-SCN-33` | `DONE` | 136 张平均 8.81 → 8.90，庙会 7.81 → 8.09。还欠见 [`SCENE_CRAFT.md`](../SCENE_CRAFT.md)「第二轮」 |
 | `T-SCN-35` | 场景画面第三轮，找「太碎」的根：细条不落影、树影收成圆团、远处分两层化淡、人身后飘云影；白天的太阳调暖、影子调凉；公交换胶皮地板和蓝座椅，长城改青砖加黄栌，动物园门口摆石象和烤红薯，庙会地面调暖、添小黄鸭和茶几 | `[CLAUDE]` | `client/shaders/3d/**`, `client/scripts/world3d/{kit3d,set3d,stage3d,look3d,bus3d,greatwall3d,zoo3d,fair3d}.gd`, `tools/art/build_scans.py` | `T-SCN-34` | `DONE` | 136 张平均 8.90 → 8.99，长城 8.65 → 9.03，公交 8.26 → 8.58。还欠见 [`SCENE_CRAFT.md`](../SCENE_CRAFT.md)「第三轮」 |
+| `T-SCN-36` | 场景画面第四轮，雨和雪各配一套天色和灯光：湿地照得出摊子和人，雨丝、雪片分远近；进图头九秒没有雪的毛病 | `[CLAUDE]` | `client/scripts/world/weather.gd`, `client/scripts/world3d/{stage3d,look3d,set3d,zoo3d}.gd`, `client/shaders/3d/{surface.gdshader,set_light.gdshaderinc}` | `T-SCN-35` | `DONE` | 冬天室外十六张 8.82 → 8.93。见 [`SCENE_CRAFT.md`](../SCENE_CRAFT.md)「第四轮」 |
 
 ---
 

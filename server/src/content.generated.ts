@@ -141193,7 +141193,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "6091dc2e7dfb",
+ "version": "b66dd8e01dad",
  "drama": {
   "recall": {
    "letter": {
@@ -196737,6 +196737,337 @@ var CONTENT: Content = {
     ]
    }
   ],
+  "aims": {
+   "life": [
+    {
+     "id": "al_book",
+     "make": [
+      "study",
+      "book"
+     ],
+     "name": "写出一本自己的书",
+     "done": "书脊上印着自己的名字，摆进了书架上空着的那一格。"
+    },
+    {
+     "id": "al_first",
+     "make": [
+      "study",
+      "first"
+     ],
+     "name": "带出一个学生",
+     "done": "头一个学生出了师，回来问的已经是自己也答不上的了。"
+    },
+    {
+     "id": "al_zikao",
+     "make": [
+      "study",
+      "zk3"
+     ],
+     "name": "考下那张本科文凭",
+     "done": "文凭寄到了传达室，签收的时候写错了一笔。"
+    },
+    {
+     "id": "al_tongsui",
+     "make": [
+      "read",
+      "tongsui"
+     ],
+     "name": "写完一本《同岁》",
+     "done": "《同岁》写到了最后一页，写的是两个人的头一天。"
+    },
+    {
+     "id": "al_floors",
+     "make": [
+      "read",
+      "floors"
+     ],
+     "name": "把这栋楼写成一本书",
+     "done": "三楼到四楼写完了，一共三百多页，上楼只要半分钟。"
+    },
+    {
+     "id": "al_corner",
+     "make": [
+      "read",
+      "corner"
+     ],
+     "name": "楼里开个读书角",
+     "done": "楼道里支起四把椅子，礼拜六坐满了。"
+    },
+    {
+     "id": "al_poem",
+     "count": {
+      "tag": "poem",
+      "n": 8
+     },
+     "name": "攒够八首诗",
+     "done": "第八首写完了，前七首夹在同一本旧书里。"
+    },
+    {
+     "id": "al_songs",
+     "count": {
+      "tag": "song",
+      "line": "music",
+      "n": 10
+     },
+     "name": "写够十首自己的歌",
+     "done": "第十首写完了，从头弹到尾，正好一顿饭的工夫。"
+    },
+    {
+     "id": "al_shed",
+     "make": [
+      "guitar",
+      "shed"
+     ],
+     "name": "带一支自己的乐队",
+     "done": "车棚里开了一场专场，自行车都推到了外头。"
+    },
+    {
+     "id": "al_alone",
+     "make": [
+      "piano",
+      "silence"
+     ],
+     "name": "一个人弹完一整场",
+     "done": "末一个音落下去，台下静了好一会儿才有人鼓掌。"
+    },
+    {
+     "id": "al_own",
+     "make": [
+      "sing",
+      "stools"
+     ],
+     "name": "办一场自己的演唱会",
+     "done": "唱到一半又加了一排凳子，还是有人站着。"
+    },
+    {
+     "id": "al_radio",
+     "make": [
+      "sing",
+      "radio"
+     ],
+     "name": "收音机里放自己的歌",
+     "done": "收音机里报了自己的名字，锅里的菜糊了。"
+    },
+    {
+     "id": "al_carve",
+     "make": [
+      "huqin",
+      "carve"
+     ],
+     "name": "把这把琴传下去",
+     "done": "琴筒里头又多刻了一个名字，是徒弟的。"
+    },
+    {
+     "id": "al_seat",
+     "make": [
+      "huqin",
+      "seat"
+     ],
+     "name": "茶馆里有自己的椅子",
+     "done": "茶馆靠窗那把椅子，没来的时候也空着。"
+    },
+    {
+     "id": "al_everyone",
+     "make": [
+      "paint",
+      "everyone"
+     ],
+     "name": "画下全楼的人",
+     "done": "全楼的人都在那张画上了，连搬走的几家也在。"
+    },
+    {
+     "id": "al_show",
+     "make": [
+      "paint",
+      "show"
+     ],
+     "name": "办一回自己的画展",
+     "done": "借来的屋子挂满了，头一个进门的是看门的大爷。"
+    },
+    {
+     "id": "al_wall",
+     "make": [
+      "paint",
+      "wall"
+     ],
+     "name": "街角有一面自己的墙",
+     "done": "拐角那面墙画完了，等车的人都往后退两步看。"
+    },
+    {
+     "id": "al_river",
+     "make": [
+      "swim",
+      "over"
+     ],
+     "name": "游过这条河",
+     "done": "从这头下水，在那头上了岸，衣服还在对面。"
+    },
+    {
+     "id": "al_round",
+     "make": [
+      "run",
+      "round"
+     ],
+     "name": "跑够地球的四分之一",
+     "done": "本子上的数加了三遍，是一万公里，鞋换过十九双。"
+    },
+    {
+     "id": "al_kids",
+     "make": [
+      "football",
+      "kids_win"
+     ],
+     "name": "带一队孩子赢一回",
+     "done": "孩子们一比零赢了，守门的那个哭得最响。"
+    },
+    {
+     "id": "al_bench",
+     "make": [
+      "basketball",
+      "bench"
+     ],
+     "name": "让坐板凳的也上场",
+     "done": "板凳上那个上了场，投进了一个，全场都记得。"
+    },
+    {
+     "id": "al_pupil",
+     "make": [
+      "pingpong",
+      "pupil"
+     ],
+     "name": "教出一个会打球的",
+     "done": "徒弟赢了自己一局，递过来的水是凉的。"
+    },
+    {
+     "id": "al_ten",
+     "lvs": {
+      "n": 1,
+      "lv": 10
+     },
+     "name": "把一样练到头",
+     "done": "有一样练到了头，往后再没有人能教了。"
+    },
+    {
+     "id": "al_three",
+     "lvs": {
+      "n": 3,
+      "lv": 7
+     },
+     "name": "三样都拿得出手",
+     "done": "三样都拿得出手了，过年的时候不知道先演哪一样。"
+    },
+    {
+     "id": "al_five",
+     "lvs": {
+      "n": 5,
+      "lv": 4
+     },
+     "name": "样样都会一点",
+     "done": "五样都上了手，家里的东西也多得没处搁了。"
+    },
+    {
+     "id": "al_fifty",
+     "count": {
+      "n": 50
+     },
+     "name": "攒下五十样东西",
+     "done": "攒到第五十样了，头一样是什么，得翻一翻。"
+    },
+    {
+     "id": "al_both",
+     "count": {
+      "with": true,
+      "n": 12
+     },
+     "name": "两个人做成十二样",
+     "done": "第十二样是一块儿做的，哪一笔是谁的，都说是对方的。"
+    }
+   ],
+   "tempers": {
+    "adventure": {
+     "stay": 4,
+     "lines": {
+      "sport": 0.45,
+      "music": 0.2,
+      "paint": 0.1
+     }
+    },
+    "gentle": {
+     "stay": 8,
+     "lines": {
+      "live": 0.4,
+      "music": 0.3,
+      "read": 0.1
+     }
+    },
+    "responsible": {
+     "stay": 9,
+     "lines": {
+      "work": 0.45,
+      "study": 0.35,
+      "live": 0.2
+     }
+    },
+    "patient": {
+     "stay": 12,
+     "lines": {
+      "paint": 0.4,
+      "read": 0.3,
+      "study": 0.2,
+      "live": 0.2
+     }
+    },
+    "competitive": {
+     "stay": 7,
+     "lines": {
+      "sport": 0.4,
+      "study": 0.35,
+      "work": 0.25
+     }
+    },
+    "solitude": {
+     "stay": 10,
+     "lines": {
+      "read": 0.45,
+      "paint": 0.35,
+      "music": 0.2
+     }
+    }
+   },
+   "talents": {
+    "tal_memory": {
+     "study": 0.3,
+     "read": 0.3
+    },
+    "tal_strong": {
+     "sport": 0.4
+    },
+    "tal_sunny": {
+     "music": 0.3
+    },
+    "tal_foodie": {
+     "live": 0.4
+    },
+    "tal_loud": {
+     "music": 0.35
+    },
+    "tal_crafty": {
+     "paint": 0.3,
+     "live": 0.25
+    },
+    "tal_kind": {
+     "live": 0.3
+    },
+    "tal_stubborn": {
+     "sport": 0.25,
+     "study": 0.2
+    },
+    "tal_oldsoul": {
+     "read": 0.3,
+     "music": 0.2
+    }
+   }
+  },
   "list": [
    {
     "id": "study",

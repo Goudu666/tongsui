@@ -63,7 +63,11 @@ function roomFreeHear(nk: nkruntime.Nakama, logger: nkruntime.Logger, d: nkrunti
   if (typeof body.part === "string") {
     err = partHear(life, CONTENT, role, body);
     if (err) sendError(d, sender, err);
-    else if (partFind(body.part)!.sight) roomFreeSnap(d, state); // 只给自己看的那一份跟着换
+    else {
+      var part = partFind(body.part)!;
+      if (part.sight) roomFreeSnap(d, state); // 只给自己看的那一份跟着换
+      if (part.reply && sender) send(d, OP.PURSUIT, { part: part.key, reply: partReply(state.record.life!, CONTENT, role, body) }, [sender]);
+    }
     return;
   }
   if (body.stop === true) {
@@ -122,7 +126,9 @@ function roomFreeGo(d: nkruntime.MatchDispatcher, state: LifelineMatch, role: Ro
 }
 
 function roomFreeEnd(nk: nkruntime.Nakama, logger: nkruntime.Logger, d: nkruntime.MatchDispatcher, state: LifelineMatch): void {
+  var sums = ROLES.map(function (r) { return { r: r, s: freeSum(state.record.life!, r) }; });
   var e = freeEnd(state.record.life!, CONTENT);
+  sums.forEach(function (x) { if (x.s && x.s.rows.length && state.presences[x.r]) send(d, OP.PURSUIT, { done: x.s }, [state.presences[x.r]!]); });
   if (e) broadcastLog(d, state, [e]);
   if (state.autos) for (var i = 0; i < ROLES.length; i++) if (state.autos[ROLES[i]]) state.autos[ROLES[i]]!.pal.plan = null;
   save(nk, logger, state, state.tick);

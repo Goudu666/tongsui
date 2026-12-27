@@ -73,7 +73,7 @@ interface PursuitWork { id: number; p: string; m: string; by: Role; with: boolea
 interface Person { pursuits?: { [id: string]: PursuitEntry }; pursuitYear?: PursuitYear }
 interface LifeState { works?: PursuitWork[] }
 interface Legacy { works?: { life: number; p: string; by: Role; with: boolean; name: string; age: number; title: string; q: number; tag?: string }[] }
-interface LogEntry { pursuit?: { role: Role; id: string; name: string; lv?: number; rank?: string; work?: string } }
+interface LogEntry { pursuit?: { role: Role; id: string; name: string; lv?: number; rank?: string; work?: string; /** 做成了这辈子的一样盼头 */ aim?: string } }
 
 interface PursuitCtx { s: LifeState; c: Content; role: Role; id: string; way: PursuitWay; lv: number; age: number; duo: boolean; nth: number; own: any }
 /** won 是 false（输了）、keep 是 false（平常赢一场）的都不进作品单子 */

@@ -95,11 +95,16 @@ func _own_songs(f: Node3D) -> void:
 	for p: Dictionary in content.pursuits.list:
 		for way: Dictionary in p.ways:
 			for m: Dictionary in way.get("makes", []):
-				if str(m.get("tag", "")) == "song":
+				if str(m.get("tag", "")) == "song" and str(m.id).begins_with("v_"):
+					_need(Work.LEND.has(p.id), "%s 的歌名当场起，LEND 里得有它能借的曲子" % p.id)
+				elif str(m.get("tag", "")) == "song":
 					kinds[m.id] = p.id
 					_need(ResourceLoader.exists("res://audio/sfx/made_%s.ogg" % m.id) or ResourceLoader.exists("res://audio/sfx/made_%s_f.ogg" % m.id) and ResourceLoader.exists("res://audio/sfx/made_%s_m.ogg" % m.id),
 						"《%s》没有曲子：在 tools/audio/songs/made.py 里给 %s 谱一段" % [m.title, m.id])
 	_need(kinds.size() >= 40, "内容里的歌怎么只有 %d 首了" % kinds.size())
+	for p: String in Work.LEND:
+		for id: String in Work.LEND[p]:
+			_need(kinds.get(id, "") == p and ResourceLoader.exists("res://audio/sfx/made_%s.ogg" % id), "借的曲子 %s 不是 %s 的" % [id, p])
 	var ears := Ears.new()
 	root.add_child(ears)
 	var w := Work.new()

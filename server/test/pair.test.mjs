@@ -144,8 +144,18 @@ const pick = (s, r, i) => assert.equal(G("freeAskPick")(s, C, r, i), null);
   G("pairBetDue")(s, C);
   assert.equal(s.pair.win.mei, 1, "天黑了谁也没叫：更饿的那个输");
   // 叫好的话都说过一圈也有话说（从前这儿会没话，整间屋子的钟跟着停）
-  s.pair.said = X.cheer.made.concat(X.cheer.up);
-  assert.ok(G("pairCheer")(s, C, true).length > 0);
+  const gt = C.pursuits.list.find((k) => k.id === "guitar");
+  s.pair.said = X.cheer.up.map((_, i) => "u" + i).concat(X.cheer.made.map((_, i) => "m" + i));
+  assert.match(G("pairCheer")(s, C, gt, { lv: 5 }), /吉他/, "夸的是哪一样，说得出来");
+  assert.match(G("pairCheer")(s, C, gt, { made: { title: "没人来的站台", q: 80 } }), /「没人来的站台」/);
+  // 夸一句歇一阵：升级、头一回做成的两分钟，别的八分钟
+  const W = globalThis.PAIR_CHEER ?? [120, 480];
+  s.pair.t = {};
+  assert.ok(G("pairWorth")(s, "qing", gt, { made: { title: "x", q: 80 } }));
+  s.pair.t = { ch_qing: W[1] - 60 };
+  assert.ok(!G("pairWorth")(s, "qing", gt, { lv: 5 }), "才夸过");
+  s.pair.t = { ch_qing: W[1] - W[0] };
+  assert.ok(G("pairWorth")(s, "qing", gt, { lv: 5 }) && !G("pairWorth")(s, "qing", gt, { made: { title: "x", q: 80 } }));
 
   s = bet("hungry", "lead");
   s.persons.mei.needs.hunger = 20;
@@ -182,6 +192,7 @@ const pick = (s, r, i) => assert.equal(G("freeAskPick")(s, C, r, i), null);
   assert.ok(run(s, 90, (x) => x.pair.serve.qing === 1), "走过去了");
   assert.ok(s.persons.mei.needs.hunger > was + 40, "真的管饱");
   assert.ok(said(s, "serve")[0].to === "mei" && said(s, "thank")[0].to === "qing");
+  assert.ok(!said(s, "serve")[0].quiet, "头几回说出来");
   assert.ok(run(s, 60, (x) => x.free.who.qing.st === "do" && x.free.who.qing.id === id), "办完自己回来接着做");
   s.persons.mei.needs.hunger = 38;
   assert.match(hear(s, "qing", { serve: true }), /才去过/);

@@ -15,7 +15,7 @@ const STEP_SECS := 14.0
 const HERE_SECS := 30.0    ## 隔多久跟服务器报一声「我在」：隔久了没报，回来的时候 TA 这阵子做了什么说一遍
 const TURN_SECS := 9.0     ## 手上有合做的又打着赌：小签上两件轮着写
 ## 落下来一句话的那几种；step 写在小签后头，cheer 冒在头上，named 摆横幅
-const TOLD := ["joint", "part", "made", "asked", "no", "swap", "start", "bet", "win", "tie", "owe", "paid", "sly", "serve", "thank", "secret", "ready", "left", "peek", "caught", "kept", "drop", "back", "kind", "later"]
+const TOLD := ["joint", "made", "asked", "no", "swap", "start", "bet", "win", "tie", "owe", "paid", "sly", "serve", "thank", "secret", "ready", "left", "peek", "caught", "kept", "drop", "back", "kind", "later"]
 const CUES := {"joint": "seal", "bet": "seal", "win": "settle", "made": "settle", "serve": "bell_duet", "thank": "bell_duet", "left": "page", "kept": "settle", "ready": "page", "later": "page"}
 const NEED := {"hungry": "肚子叫了", "tired": "直打哈欠", "low": "没精打采", "wall": "卡住了"}
 
@@ -107,8 +107,13 @@ func _open() -> bool:
 func _hear(one: Dictionary) -> void:
 	var k := str(one.k)
 	var text := str(one.t)
+	if one.get("quiet", false):  # 只演不出字：轻轻响一声，头上冒个表情
+		ui.m.juice.cue(str(CUES.get(k, "page")), -10.0)
+		if k == "serve" or k == "thank":
+			_glad(_me())
+		return
 	match k:
-		"step":
+		"step", "part":
 			_step = text
 			_step_until = _t + STEP_SECS
 		"cheer", "chat":
@@ -329,6 +334,12 @@ func _grow(bit: PackedStringArray) -> Control:
 	tw.tween_method(func(v: float): c.stamp = v; c.queue_redraw(), 0.0, 1.0, 0.32).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	tw.tween_callback(func(): ui.m.juice.cue("seal", -4.0))
 	return c
+
+
+func _glad(role: String) -> void:
+	var w: Node = ui.m.world
+	if w != null and w.actors.has(role):
+		w.actors[role].play_emote("joy", 1.8)
 
 
 ## 做成了凑到一块儿：两个人都站定了，照搭伙几级碰一下肩膀、挽着、抱一下（server 的 PAIR_TOUCH）

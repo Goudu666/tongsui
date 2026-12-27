@@ -77,7 +77,7 @@ export function checkPair(X, list, lines, errors) {
   if ((X.gifts ?? []).filter((g) => g.by?.includes("any") && (g.ages?.[0] ?? 3) <= 9 && (g.ages?.[1] ?? 120) >= 90).length < 3) err(".gifts", "做什么都行、哪个岁数都行的至少三样");
   if (JSON.stringify((X.keep ?? []).map((k) => k.id)) !== JSON.stringify(KEEPS)) err(".keep", `三样，照 ${KEEPS.join("、")} 写`);
   for (const k of X.keep ?? []) { word(`.keep.${k.id}`, k.label, 10, []); word(`.keep.${k.id}.back`, k.back, 26); }
-  for (const k of ["up", "made"]) { if (!(X.cheer?.[k]?.length >= 7)) err(`.cheer.${k}`, "至少七句"); for (const t of X.cheer?.[k] ?? []) word(`.cheer.${k}`, t, 8, []); }
+  for (const k of ["up", "made"]) { if (!(X.cheer?.[k]?.length >= 7)) err(`.cheer.${k}`, "至少七句"); for (const t of X.cheer?.[k] ?? []) { const h = k === "up" ? ["{p}", "{n}"] : ["{w}"]; word(`.cheer.${k}`, t, 16, h); if (!t.includes(h[0])) err(`.cheer.${k}`, `夸的是哪一样，写上 ${h[0]}（${t}）`); } }
   const O = X.bond ?? {}, G = ["add", "done", "serve", "bet", "gift", "hand"];
   keys(".bond", O, ["gain", "levels", "talks", "hands"]); keys(".bond.gain", O.gain, G);
   for (const k of G) if (!(O.gain?.[k] > 0 && O.gain[k] <= 30)) err(`.bond.gain.${k}`, "0 ~ 30");

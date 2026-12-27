@@ -1,5 +1,5 @@
 {
- "version": "31c1d8a0ba32",
+ "version": "ec8904d0b5d7",
  "drama": {
   "recall": {
    "letter": {
@@ -238139,6 +238139,16 @@
          "剥好的蒜搁在碗里，白白净净，像一碗小月牙。",
          "剥着剥着，发了芽的挑出来，插进水碟里了。"
         ]
+       },
+       {
+        "id": "v_ck_wash",
+        "title": "一把{place}买的菜",
+        "text": "{who}说这把是{when}刚摘的。择到末了，根上还带着泥。",
+        "rounds": 4,
+        "lv": 0,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -238430,6 +238440,17 @@
           "text": "一个个都站着，肚子朝一个方向。"
          }
         ]
+       },
+       {
+        "id": "v_ck_noodle",
+        "title": "{when}的一碗面",
+        "text": "{who}闻着味儿来了，坐下就吃，碗底刮得干干净净。",
+        "rounds": 5,
+        "lv": 2,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "dish"
        }
       ]
      },
@@ -238595,6 +238616,17 @@
          "问这叫什么菜。你说，礼拜五。",
          "上回那锅好吃，照着做了一回，不是那个味儿。"
         ]
+       },
+       {
+        "id": "v_ck_fry",
+        "title": "{who}教的一道菜",
+        "text": "在{place}站着听来的，三句话。回来照着炒，是那个味儿。",
+        "rounds": 5,
+        "lv": 3,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "dish"
        }
       ]
      },
@@ -238897,6 +238929,17 @@
          "灌了六瓶，送出去五瓶。",
          "空瓶子都给你还回来了，洗得干干净净。"
         ]
+       },
+       {
+        "id": "v_ck_jar",
+        "title": "{when}封的一坛",
+        "text": "坛口拿{thing}压着。{who}天天来问，好了没有。",
+        "rounds": 5,
+        "lv": 4,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "dish"
        }
       ]
      },
@@ -239196,6 +239239,17 @@
          "筷子在锅里打架，谁也不让谁。",
          "白菜涮到末一锅，是最好吃的一锅。"
         ]
+       },
+       {
+        "id": "v_ck_table",
+        "title": "请{who}的一桌",
+        "text": "凳子不够，有人坐在{thing}上。菜一上来，谁也不说话了。",
+        "rounds": 6,
+        "lv": 6,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "feast"
        }
       ]
      },
@@ -239341,6 +239395,17 @@
          "护士问哪儿买的。你说，家里的。",
          "桶还回来，洗过了，里头搁着一张写着谢谢的纸。"
         ]
+       },
+       {
+        "id": "v_ck_soup",
+        "title": "{when}的一锅汤",
+        "text": "从{when}守到开锅，盛头一碗，端给{who}。",
+        "rounds": 6,
+        "lv": 7,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "dish"
        }
       ]
      },
@@ -239461,6 +239526,16 @@
          "一位老客搬走了，临走来吃末一顿，点了三样。",
          "有孩子把盘子舔了。当妈的脸红，你乐了。"
         ]
+       },
+       {
+        "id": "v_ck_shop",
+        "title": "{who}点的菜",
+        "text": "单子上没有这道。{who}说从前在{place}吃过，你试着做出来了。",
+        "rounds": 6,
+        "lv": 8,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -239605,6 +239680,17 @@
         ],
         "feat": true,
         "tag": "dish"
+       },
+       {
+        "id": "v_ck_book",
+        "title": "{who}说的方子",
+        "text": "记在菜谱里，旁边画了个{thing}，怕忘了是谁说的。",
+        "rounds": 6,
+        "lv": 9,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "recipe"
        }
       ]
      },
@@ -239720,6 +239806,16 @@
          "孩子在外地，想吃家里那口。你说一步，那边做一步。",
          "那头说做好了，嚼着说的，说不如你。"
         ]
+       },
+       {
+        "id": "v_ck_teach",
+        "title": "{who}炒的头一盘",
+        "text": "手抖，盐搁了两回。你尝了一口，说，行，再来。",
+        "rounds": 6,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      }
@@ -239884,6 +239980,17 @@
          "萝卜头也开了，紫的。一溜碟子，摆在窗台上。",
          "花开在厨房里，做饭的人多看了两眼。"
         ]
+       },
+       {
+        "id": "v_gr_sprout",
+        "title": "{thing}里发的芽",
+        "text": "没地方搁，找了个{thing}。{who}路过，说这也能长。",
+        "rounds": 4,
+        "lv": 0,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "plant"
        }
       ]
      },
@@ -240049,6 +240156,17 @@
          "猫占了花盆边上那块太阳，没跟它争。",
          "有只蜜蜂上了三楼，挨个看了看，走了。"
         ]
+       },
+       {
+        "id": "v_gr_water",
+        "title": "{when}开的一朵",
+        "text": "{who}头一个看见的，喊你下来看，声音压得很低。",
+        "rounds": 5,
+        "lv": 1,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "plant"
        }
       ]
      },
@@ -240183,6 +240301,16 @@
          "收了一火柴盒，摇一摇，沙沙响。",
          "寄了一包到外地，信上说，春天种，别浇多。"
         ]
+       },
+       {
+        "id": "v_gr_seed",
+        "title": "{place}收的花籽",
+        "text": "包在纸里，写了日子。分了一半给{who}。",
+        "rounds": 5,
+        "lv": 2,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -240286,6 +240414,17 @@
          "翻出一条蚯蚓，断成两截，各走各的了。",
          "翻出一把小勺，是家里丢了三年的那把。"
         ]
+       },
+       {
+        "id": "v_gr_pot",
+        "title": "种在{thing}里的花",
+        "text": "{thing}漏了个眼，正好走水。{who}说它比原来有用。",
+        "rounds": 5,
+        "lv": 3,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "plant"
        }
       ]
      },
@@ -240550,6 +240689,17 @@
          "送了楼上一枝。第二天，楼上送下来一碗绿豆汤。",
          "插了一枝没开的。半夜自己开了，瓣儿落在桌上。"
         ]
+       },
+       {
+        "id": "v_gr_prune",
+        "title": "给{who}剪的一枝",
+        "text": "{who}插在{thing}旁边，隔天来说，又开了一朵。",
+        "rounds": 5,
+        "lv": 5,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "plant"
        }
       ]
      },
@@ -240779,6 +240929,17 @@
          "有人搬走，别的没带，就问能不能分一棵带走。",
          "要苗的那位说养什么死什么。你挑了棵最皮实的。"
         ]
+       },
+       {
+        "id": "v_gr_split",
+        "title": "分给{who}的一盆",
+        "text": "{when}送过去的。后来在{place}看见，长得比你那盆还好。",
+        "rounds": 5,
+        "lv": 6,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "plant"
        }
       ]
      },
@@ -240880,6 +241041,16 @@
          "浇完水，光脚踩在水泥地上，还是热的。",
          "星星出来了，叶子还在动。"
         ]
+       },
+       {
+        "id": "v_gr_roof",
+        "title": "{when}摘的一篮",
+        "text": "从楼顶提下来，走到底楼剩半篮。{who}抓得最多。",
+        "rounds": 6,
+        "lv": 7,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -240995,6 +241166,16 @@
          "有朵花掉下来，正落在书页上，就拿它当了书签。",
          "楼下有人喊你名字，喊了三声你才听见。"
         ]
+       },
+       {
+        "id": "v_gr_sit",
+        "title": "{when}闻见的香",
+        "text": "不知哪盆开了。{who}在楼底下也闻见了，抬头找。",
+        "rounds": 6,
+        "lv": 8,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -241093,6 +241274,17 @@
          "下雨，没开张。花倒是喝饱了。",
          "有人买完不走，讲了半天自己从前养过一棵。"
         ]
+       },
+       {
+        "id": "v_gr_sell",
+        "title": "{who}买走的一盆",
+        "text": "挑了半天，要了最歪的那盆，说跟{place}那棵树一个样。",
+        "rounds": 6,
+        "lv": 9,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "plant"
        }
       ]
      },
@@ -241208,6 +241400,16 @@
          "问了半天，原来是塑料的。两个人都没说破。",
          "孩子问，花知道是谁浇的吗。你说，你问它。"
         ]
+       },
+       {
+        "id": "v_gr_teach",
+        "title": "救活{who}那盆",
+        "text": "抱来的时候就剩一根杆。{when}冒了芽，{who}差点哭了。",
+        "rounds": 6,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      }
@@ -241308,6 +241510,16 @@
          "一盘看到天黑，打着手电看完的。",
          "下棋的上厕所去了，托你看着，谁也不许动。"
         ]
+       },
+       {
+        "id": "v_ch_look",
+        "title": "{when}看的一盘",
+        "text": "{who}对着个生人下，棋盘边上搁着{thing}，谁也没碰。",
+        "rounds": 5,
+        "lv": 0,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -241418,6 +241630,16 @@
          "摆到半截睡着了，脸上印了个「炮」。",
          "棋子少一个，拿扣子顶上。"
         ]
+       },
+       {
+        "id": "v_ch_self",
+        "title": "{thing}上摆的一盘",
+        "text": "没有棋盘，拿{thing}比划的。自己赢了自己，不知道该不该高兴。",
+        "rounds": 5,
+        "lv": 1,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -241668,6 +241890,17 @@
          "书上的答案不对。你在边上写了个更短的。",
          "解开那会儿，锅糊了。"
         ]
+       },
+       {
+        "id": "v_ch_puzzle",
+        "title": "{who}摆的残局",
+        "text": "在{place}摆的，说没人解得开。你蹲到{when}，解开了。",
+        "rounds": 5,
+        "lv": 4,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "puzzle"
        }
       ]
      },
@@ -241913,6 +242146,16 @@
          "对方走了步臭棋。你回信问，是不是写错了。",
          "邮递员在楼下喊，说，你的马来了。"
         ]
+       },
+       {
+        "id": "v_ch_mail",
+        "title": "{when}寄来的一步",
+        "text": "明信片上画着{place}，背面就一步棋。想了两天才回。",
+        "rounds": 6,
+        "lv": 5,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -241967,6 +242210,16 @@
          "一下午十四盘，站起来看什么都是格子。",
          "末一秒将死的。两个人都看着钟，没看棋。"
         ]
+       },
+       {
+        "id": "v_ch_fast",
+        "title": "在{place}下的快棋",
+        "text": "一边下一边数秒，{who}数得比表还快。",
+        "rounds": 7,
+        "lv": 6,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -242160,6 +242413,16 @@
          "停了电，两个人躺着报棋，报到有一个不出声了。",
          "排队买菜的工夫，跟后头那位下了半盘。"
         ]
+       },
+       {
+        "id": "v_ch_blind",
+        "title": "{when}的盲棋",
+        "text": "从{place}走回家，一路报着步子。{who}听了半天，以为你在对暗号。",
+        "rounds": 7,
+        "lv": 9,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -242217,6 +242480,16 @@
          "五个孩子围一张桌，十只手都想动棋。",
          "有个孩子把自己的帅揣兜里，说这样就输不了。"
         ]
+       },
+       {
+        "id": "v_ch_teach",
+        "title": "{who}赢的头一盘",
+        "text": "赢了你，不信，又数了一遍子。拿{thing}敲了三下当锣。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      }
@@ -242352,6 +242625,17 @@
          "两回照在一张上了。河边走着的人，头顶上是一桌菜。",
          "取出来才发现，胶卷压根没挂上。"
         ]
+       },
+       {
+        "id": "v_ph_snap",
+        "title": "{who}没看镜头",
+        "text": "站在{place}，正低头找{thing}。这样照着反倒像。",
+        "rounds": 4,
+        "lv": 0,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "photo"
        }
       ]
      },
@@ -242448,6 +242732,17 @@
          "没等着想等的，等着了别的。",
          "收拾好要走了，回头看了一眼，又把盖子摘了。"
         ]
+       },
+       {
+        "id": "v_ph_light",
+        "title": "{when}的{place}",
+        "text": "等了好一会儿。光从{place}那头过来，就停了一下。",
+        "rounds": 5,
+        "lv": 1,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "photo"
        }
       ]
      },
@@ -242595,6 +242890,17 @@
          "钓鱼的那位问，还照哪？你说，还照。",
          "河上过去一条船，等它走干净了才按的。"
         ]
+       },
+       {
+        "id": "v_ph_place",
+        "title": "{place}，{when}",
+        "text": "同一个地方，这回多了个{thing}。翻出旧的一张，对着看。",
+        "rounds": 5,
+        "lv": 2,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "photo"
        }
       ]
      },
@@ -242846,6 +243152,17 @@
          "有个人天天这个点过去。今天冲你点了点头。",
          "一把伞，两个人，四只脚。"
         ]
+       },
+       {
+        "id": "v_ph_street",
+        "title": "{who}和{thing}",
+        "text": "问能不能照，先把{thing}擦了擦，才点的头。",
+        "rounds": 5,
+        "lv": 4,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "studio"
        }
       ]
      },
@@ -242955,6 +243272,17 @@
          "照片背面写了个名字。打听了一圈，没人认识。",
          "末一格是空的。对着灯看，好像有半只手。"
         ]
+       },
+       {
+        "id": "v_ph_dark",
+        "title": "水里出来的{place}",
+        "text": "先出来的是{place}的房檐，末了才是{who}，正往外走。",
+        "rounds": 5,
+        "lv": 5,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "bw"
        }
       ]
      },
@@ -243057,6 +243385,17 @@
          "有个孩子来取相片，问能不能多笑一点，再照一张。",
          "背景布收起来，底下压着一枚谁的扣子。"
         ]
+       },
+       {
+        "id": "v_ph_studio",
+        "title": "{who}的一张相",
+        "text": "抱着{thing}来照的，不肯放下。那就一起照。",
+        "rounds": 6,
+        "lv": 6,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "studio"
        }
       ]
      },
@@ -243157,6 +243496,17 @@
          "照的全是影子，没一个正脸，街坊们却都认出了自己。",
          "有一张死活配不上。单拿出来，数它最好。"
         ]
+       },
+       {
+        "id": "v_ph_series",
+        "title": "一套《{thing}》",
+        "text": "跑了半座城，照了十二家的{thing}，没有两个一样。",
+        "rounds": 7,
+        "lv": 7,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "photo"
        }
       ]
      },
@@ -243267,6 +243617,17 @@
          "是位年轻的当兵的。来取的人，头发全白了。",
          "水泡过，只剩半张脸。另外半张，照着来的那位补的。"
         ]
+       },
+       {
+        "id": "v_ph_mend",
+        "title": "{who}的老照片",
+        "text": "补到末了，认出后头是{place}。{who}看了很久。",
+        "rounds": 6,
+        "lv": 8,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "studio"
        }
       ]
      },
@@ -243350,6 +243711,17 @@
          "有位天天来，就看一张，看了一礼拜，没说为什么。",
          "夹子上留了张条：照片我拿走了，钱压在砖底下。"
         ]
+       },
+       {
+        "id": "v_ph_show",
+        "title": "挂在{place}的一张",
+        "text": "{who}天天路过，天天站一会儿。没说为什么。",
+        "rounds": 6,
+        "lv": 9,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "photo"
        }
       ]
      },
@@ -243432,6 +243804,17 @@
          "有个孩子净照自己的鞋。你说，好，再照照别人的。",
          "有位七十多的，举起来，手抖，抖出来的那张最好看。"
         ]
+       },
+       {
+        "id": "v_ph_teach",
+        "title": "{who}照的一张",
+        "text": "照的是{place}，歪的。你说别扶正，就要这个歪。",
+        "rounds": 6,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "photo"
        }
       ]
      }
@@ -243521,6 +243904,16 @@
         "rounds": 9,
         "lv": 3,
         "requires": {}
+       },
+       {
+        "id": "v_fk_all_sit",
+        "title": "{who}家的新闻",
+        "text": "说是{when}的事，传到{place}已经换了三个样。",
+        "rounds": 5,
+        "lv": 0,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -243594,6 +243987,16 @@
         "lv": 2,
         "requires": {},
         "feat": true
+       },
+       {
+        "id": "v_fk_ding_fish",
+        "title": "{when}的鱼漂",
+        "text": "半天没动。丁大爷说，等着就是钓鱼。钓上来个{thing}。",
+        "rounds": 6,
+        "lv": 0,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -243659,6 +244062,16 @@
         "rounds": 8,
         "lv": 3,
         "requires": {}
+       },
+       {
+        "id": "v_fk_he_shop",
+        "title": "{who}的头",
+        "text": "贺师傅剪着，说着{place}的事。你扫地，扫出一枚{thing}。",
+        "rounds": 5,
+        "lv": 0,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -243735,6 +244148,16 @@
         "rounds": 9,
         "lv": 2,
         "requires": {}
+       },
+       {
+        "id": "v_fk_tian_veg",
+        "title": "{when}的一筐菜",
+        "text": "择到底下，翻出个{thing}。田壮说，那是上回丢的。",
+        "rounds": 5,
+        "lv": 0,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -243800,6 +244223,16 @@
         "requires": {},
         "again": true,
         "keep": false
+       },
+       {
+        "id": "v_fk_wei_brag",
+        "title": "拿{thing}发财",
+        "text": "魏来说要在{place}卖{thing}，算了一晚上，赔的。",
+        "rounds": 6,
+        "lv": 0,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -243931,6 +244364,16 @@
         "requires": {},
         "again": true,
         "keep": false
+       },
+       {
+        "id": "v_fk_fang_walk",
+        "title": "{when}的夜路",
+        "text": "走到{place}，方小雨说了句什么，正好有车过去，没听清。",
+        "rounds": 6,
+        "lv": 1,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -244085,6 +244528,16 @@
         "lv": 4,
         "requires": {},
         "feat": true
+       },
+       {
+        "id": "v_fk_qin_sing",
+        "title": "{place}的一嗓子",
+        "text": "秦燕对着{place}喊了一声，{who}在那头应了。",
+        "rounds": 6,
+        "lv": 2,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -244214,6 +244667,16 @@
         "requires": {},
         "again": true,
         "keep": false
+       },
+       {
+        "id": "v_fk_duan_box",
+        "title": "一箱{thing}",
+        "text": "段飞说送到{place}，抬了四层楼。{who}开的门，给了两个橘子。",
+        "rounds": 6,
+        "lv": 2,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -244280,6 +244743,16 @@
         "lv": 5,
         "requires": {},
         "feat": true
+       },
+       {
+        "id": "v_fk_tian_hall",
+        "title": "{who}坐的那桌",
+        "text": "{when}来的，要了碗热的。走的时候把{thing}落下了，追出去还的。",
+        "rounds": 6,
+        "lv": 3,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -244347,6 +244820,16 @@
         "requires": {},
         "again": true,
         "keep": false
+       },
+       {
+        "id": "v_fk_wei_haul",
+        "title": "一车{thing}",
+        "text": "跟魏来拉到{place}，{when}才回。路上唱了一道。",
+        "rounds": 6,
+        "lv": 4,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -244414,6 +244897,16 @@
         "requires": {},
         "again": true,
         "keep": false
+       },
+       {
+        "id": "v_fk_he_blade",
+        "title": "给{who}刮的脸",
+        "text": "贺师傅站在后头看，一句没说。刮完了，把{thing}递给你。",
+        "rounds": 7,
+        "lv": 4,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -244730,6 +245223,16 @@
         "requires": {},
         "again": true,
         "keep": false
+       },
+       {
+        "id": "v_fk_duan_ride",
+        "title": "送到{place}的一单",
+        "text": "收件的是{who}，里头是个{thing}。说等了三个月。",
+        "rounds": 6,
+        "lv": 6,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -244807,6 +245310,16 @@
         "requires": {},
         "again": true,
         "keep": false
+       },
+       {
+        "id": "v_fk_tian_dish",
+        "title": "菜名叫《{when}》",
+        "text": "田壮起的。{who}尝了，说名字比菜好，菜也行。",
+        "rounds": 6,
+        "lv": 7,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -244938,6 +245451,16 @@
         "rounds": 8,
         "lv": 8,
         "requires": {}
+       },
+       {
+        "id": "v_fk_all_dump",
+        "title": "端给{who}的一碗",
+        "text": "碗还回来的时候，里头搁着个{thing}。",
+        "rounds": 6,
+        "lv": 8,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },

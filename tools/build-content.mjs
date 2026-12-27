@@ -1577,6 +1577,7 @@ const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项:
     const from = pursuits.list.filter((k) => !v.p || k.id === v.p).flatMap((k) => k.ways.flatMap((y) => y.makes));
     if (v.tag && [].concat(v.tag).every((t) => ["cup", "beat", "pupil"].includes(t)) && (!v.p || byId.get(v.p)?.line === "sport")) continue; // 头名、头一回赢了谁、教出来的徒弟是当场算出来的（server/src/sport.ts）
     if (["great", "hard"].includes(v.tag) && !v.p) continue; // 大活、难题是规则做出来的（content/greats.yaml、forks.yaml）
+    if (v.p === "study" && ["exam", "paper"].includes(v.tag)) continue; // 考的名次、登的论文也是（pursuit_study.ts）
     if (!from.some((m) => (!v.m || m.id === v.m) && (!v.tag || [].concat(v.tag).includes(m.tag)))) errors.push(`${w}.requires.work: 没有哪样爱好做得出这种东西（${JSON.stringify(v)}）`);
   }
   for (const e of events) { const from = e.requires?.work?.seen; if (from !== undefined && !events.some((x) => x.id === from && x.requires?.work)) errors.push(`${e.file ?? "events"}#${e.id}.requires.work.seen: 要写一件认作品的事的 id（"${from}" 不是）`); }

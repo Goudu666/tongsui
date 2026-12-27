@@ -91,7 +91,7 @@
         mate: [你先问, 我问的就是你那道]
       makes:
         - { id: why, title: 一页问号, rounds: 5, text: 问一个划一个，划到底，又添了两个。 }
-        - { id: gift, title: 老师送的一本书, rounds: 9, lv: 4, text: 扉页上写着老师的名字，日期比你岁数还大。 }
+        - { id: gift, title: 老师送的一本书, tag: given, rounds: 9, lv: 4, text: 扉页上写着老师的名字，日期比你岁数还大。 }
         - { id: again, title: 又问明白一道, rounds: 5, again: true, text: 老师说，这道题问得好。粉笔灰拍了你一肩膀。 }
         - { id: stand, title: 站着听完的一道题, rounds: 4, again: true, text: 说好就问一句，一问一答，水壶都凉了。 }
         - { id: back, title: 老师反问的一句, rounds: 7, lv: 3, again: true, text: 老师没答，先问你怎么想。你想了一路。 }
@@ -109,8 +109,8 @@
         good: [这一类不会再错了, 出题的就爱在这儿挖坑, 先看问的是什么, 一眼看出来了, 这本比课本还厚, 这一页可以撕了, 错法都一样，就好办了, 翻回去看，那会儿真逗, 给它起个名字，就认得了]
         mate: [你错的那道我也错过, 换着看看, 你这字，我都不认得]
       makes:
-        - { id: wrong, title: 一本错题本, rounds: 8, text: 错过的题抄了一整本，再看都会了。 }
-        - { id: lend, title: 传遍全班的本子, rounds: 10, lv: 5, requires: { maxAge: 18 }, text: 错题本借出去，转了一圈回来，多了七个人的字。 }
+        - { id: wrong, title: 一本错题本, tag: notebook, rounds: 8, text: 错过的题抄了一整本，再看都会了。 }
+        - { id: lend, title: 传遍全班的本子, tag: notebook, rounds: 10, lv: 5, requires: { maxAge: 18 }, text: 错题本借出去，转了一圈回来，多了七个人的字。 }
         - { id: thin, title: 越抄越薄的一本, rounds: 8, lv: 4, again: true, text: 这一本比上一本薄了一半，没那么多可错的了。 }
         - { id: gone, title: 划掉的一类错题, rounds: 6, again: true, text: 这一类连着三回没错，整页折起来，不看了。 }
         - { id: red, title: 用完的一瓶红墨水, rounds: 10, lv: 5, again: true, text: 瓶底晃一晃，没声了。错的也快抄完了。 }
@@ -129,7 +129,7 @@
         good: [提前八分钟, 从后往前做, 检查一遍, 这套出得没意思, 表停了，我没停, 先拿稳的，再啃硬的, 这道见过，换了身衣服, 最后一道做到第三问, 写完了，把笔帽扣上]
         mate: [预备，开始, 你剩几分钟, 对答案不？]
       makes:
-        - { id: stack, title: 半人高的卷子, rounds: 12, text: 靠墙摞着，跟桌子一边高，拿来垫暖壶正好。 }
+        - { id: stack, title: 半人高的卷子, tag: sheets, rounds: 12, text: 靠墙摞着，跟桌子一边高，拿来垫暖壶正好。 }
         - { id: full, title: 一张满分卷子, rounds: 14, lv: 6, feat: true, text: 一百分。老师把分数写得比名字还大。 }
         - { id: pens, title: 用完的笔芯, rounds: 8, again: true, text: 拿皮筋又捆了一把，掂一掂，有点分量了。 }
         - { id: ontime, title: 掐着钟做完的一套, rounds: 5, again: true, text: 离打铃还有两分钟，名字看了两遍，写对了。 }
@@ -149,7 +149,7 @@
         good: [你自己说一遍我听听, 对，就是这么回事, 换个数你再算, 讲着讲着我也明白了, 你比我讲得好, 你先做，我不说话, 换个问法，你准会, 错得有道理, 这回你讲，我听]
         mate: [你笑什么，听着, 懂了没有？真懂了？, 下一道你讲给我听, 吃口东西再讲]
       makes:
-        - { id: draw, title: 画满箭头的草稿, rounds: 5, text: 一张草稿纸，两种笔迹，箭头指来指去，就两个人看得懂。 }
+        - { id: draw, title: 画满箭头的草稿, tag: scratch, rounds: 5, text: 一张草稿纸，两种笔迹，箭头指来指去，就两个人看得懂。 }
         - { id: swap, title: 换着讲的一章, rounds: 10, lv: 6, text: 你讲单数题，TA 讲双数题。讲到末一道，两个人抢着讲。 }
         - { id: got, title: 讲通的一道题, rounds: 4, again: true, text: TA 拿过笔，自己从头写了一遍，写对了。 }
         - { id: laugh, title: 讲岔了的一道题, rounds: 4, again: true, text: 讲到一半发现自己错了。两个人对着看，都乐了。 }
@@ -190,8 +190,8 @@
         mate: [你那条路通了没有, 别告诉我答案, 分头走，看谁先到]
       makes:
         - { id: one, title: 啃了三天的一道题, rounds: 6, steps: [头一天，一行没写, 第二天，写了一页，全划了, 第三天，睡醒了，会了], text: 答案就一行。前头扔了十一张纸。 }
-        - { id: city, title: 市里竞赛的奖状, rounds: 12, lv: 7, requires: { maxAge: 18 }, feat: true, text: 考场在河对岸，坐了十站车。回来奖状卷成筒，举着没敢折。 }
-        - { id: proof, title: 自己想出的证法, rounds: 14, lv: 8, feat: true, text: 比书上短四行。老师抄在黑板上，写了你的名字。 }
+        - { id: city, title: 市里竞赛的奖状, tag: award, rounds: 12, lv: 7, requires: { maxAge: 18 }, feat: true, text: 考场在河对岸，坐了十站车。回来奖状卷成筒，举着没敢折。 }
+        - { id: proof, title: 自己想出的证法, tag: sheets, rounds: 14, lv: 8, feat: true, text: 比书上短四行。老师抄在黑板上，写了你的名字。 }
         - { id: next, title: 又啃下一道, rounds: 6, again: true, text: 合上笔帽，窗外都亮了。 }
         - { id: tried, title: 试错的第九条路, rounds: 7, again: true, text: 走不通也记下来，省得下回再走一遍。 }
         - { id: short, title: 三行写完的解法, rounds: 9, again: true, text: 头一回写了两页，今儿早上醒来，三行就够。 }
@@ -251,7 +251,7 @@
         good: [快了, 这儿有个口子, 原来得倒过来看, 十年前那页笔记用上了, 吃饭的时候想通了一半, 有个外国人也卡在这儿, 把它反过来，试一试, 这一步，能写下来了, 隔壁那门学问里有答案]
         mate: [你别笑，我说正经的, 说给你听听，说着说着就通了]
       makes:
-        - { id: q, title: 自己提的头一个问题, rounds: 6, text: 写在台历背面。查遍了，还没有人问过。 }
+        - { id: q, title: 自己提的头一个问题, tag: scratch, rounds: 6, text: 写在台历背面。查遍了，还没有人问过。 }
         - { id: math, title: 九页纸的证明, rounds: 40, lv: 9, requires: { flags: [maj_math] }, feat: true, steps: [先证了一个小的, 第二步卡了一年, 沈舟来信，提了一句, 绕过去了, 又塌了，从第二步重来, 剩末一个情形, 对上了], text: 九页。末一行写完，你把笔帽扣上，出去走了一圈。 }
         - { id: star, title: 一本星星的账, rounds: 40, lv: 9, requires: { flags: [maj_star] }, feat: true, steps: [记了头一百个晚上, 阴天，补前头的表, 有一颗，亮得不对, 接着记, 镜片磨坏了两块, 周期出来了, 四年零二十天], text: 三千个晚上，一晚一行。有一颗星，隔四年亮一回。 }
         - { id: bridge, title: 一座桥的图纸, rounds: 40, lv: 9, requires: { flags: [maj_bridge] }, feat: true, steps: [去河边量了水, 头一稿，太重, 第三稿，风一吹就晃, 拿筷子搭了一个, 桥墩往东挪了两米, 晒图，一共六十张, 盖了章], text: 六十张蓝图。末一张右下角，有你的名字。 }
@@ -277,7 +277,7 @@
       makes:
         - { id: contents, title: 一页目录, rounds: 4, text: 十二章，写在一张日历背面。贴在桌子前头的墙上。 }
         - { id: chapter, title: 又写完一章, rounds: 6, again: true, text: 从头念了一遍，把最得意的那句删了。 }
-        - { id: book, title: 自己写的一本书, rounds: 24, feat: true, steps: [写到第三章，发现第一章得重写, 稿子摞起来，正好垫高台灯, 一整章只为讲明白一个词, 送印厂了，忽然想起漏了致谢], text: 样书寄到了。你翻到最后一页，看了看自己的名字。 }
+        - { id: book, title: 自己写的一本书, tag: mybook, rounds: 24, feat: true, steps: [写到第三章，发现第一章得重写, 稿子摞起来，正好垫高台灯, 一整章只为讲明白一个词, 送印厂了，忽然想起漏了致谢], text: 样书寄到了。你翻到最后一页，看了看自己的名字。 }
         - { id: reader, title: 读者的一张条子, rounds: 9, again: true, text: 条子上写着，第四十页有个错字，别的都看懂了，谢谢。 }
     - id: st_mentor
       name: 带学生

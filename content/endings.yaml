@@ -468,6 +468,23 @@ lives:
     title: 两个方框
     text: "{name} 一辈子认出来四个字。头一个是「邻」：两个方框，挨着。"
     requires: { flags: [st_f_word] }
+  # 念过的书、写过的字，老了还在别人手里
+  - id: l_sd_errata
+    title: 半页更正
+    text: "{name} 末一篇文章只有半页，改的是自己年轻时候的一处错。沈舟说，这辈子就数这半页写得好。"
+    requires: { flags: [sd_errata] }
+  - id: l_sd_flyleaf
+    title: 扉页
+    text: "{name} 送出去的那本书，扉页上后来有了四个名字。那道题还空着，铅笔印一年比一年厚。"
+    requires: { flags: [sd_gift_on] }
+  - id: l_sd_errbook
+    title: 错题本
+    text: "{name} 的错题本还在外头传着，换过两回书皮。头一页还是那行字：这道，我错过四回。"
+    requires: { flags: [sd_err_on] }
+  - id: l_sd_asked
+    title: 头一个问的
+    text: "{name} 没做出来过那道题。可后来的书上都写着，那道题，是 {name} 头一个问的。"
+    requires: { flags: [sd_ask_first] }
   - id: l_prof
     title: 末一堂课
     text: "{name} 讲完末一堂课，拿起板擦。底下有个学生喊：先别擦。黑板就那么留了三天。"

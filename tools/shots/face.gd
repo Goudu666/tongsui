@@ -314,6 +314,9 @@ func _world() -> void:
 			["sp_pp_owe_m", 48, {"id": 0, "p": "pingpong", "m": "", "tag": "foe", "title": "小葵", "age": 9, "won": [17, 21], "by": "qing"}],
 			["sp_b_ward", 65, {"id": 0, "p": "badminton", "m": "", "tag": "foe", "title": "图书馆宁宁", "age": 12, "won": [4, 33], "by": "qing"}],
 			["sp_b_paper", 45, {"id": 906, "p": "pingpong", "m": "", "tag": "beat", "title": "2 比 1 赢贺满", "age": 16, "q": 70, "by": "qing"}]]:
+			["sd_sheet", 66, {"id": 906, "p": "study", "m": "stack", "tag": "sheets", "title": "半人高的卷子", "age": 10, "q": 88, "by": "qing"}],
+			["sd_award", 42, {"id": 907, "p": "study", "m": "city", "tag": "award", "title": "市里竞赛的奖状", "age": 13, "q": 92, "by": "qing"}],
+			["sd_stall", 36, {"id": 908, "p": "study", "m": "wrong", "tag": "notebook", "title": "一本错题本", "age": 8, "q": 60, "by": "qing"}]]:
 			var was: int = main.world.age
 			main.world.age = it[1]
 			main.cards.on_event_started({"event": {"roles": ["qing"], "eventId": it[0], "kind": "solo", "work": it[2].title, "piece": it[2]}})

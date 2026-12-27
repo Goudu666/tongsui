@@ -30,9 +30,10 @@ for (const e of events) {
   const w = e.requires.work, works = [];
   if (w) {
     const won = [].concat(w.tag ?? []).find((t) => ["cup", "beat"].includes(t)); // 头名、头一回赢了谁：场上当场算出来的（server/src/sport.ts）
-    const k = won ? C.pursuits.list.find((x) => x.id === (w.p ?? "pingpong")) : w.tag === "great" ? C.pursuits.list.find((x) => x.line === "work") : C.pursuits.list.find((x) => (!w.p || x.id === w.p) && x.ways.some((y) => y.makes.some((m) => (!w.m || m.id === w.m) && (!w.tag || [].concat(w.tag).includes(m.tag))))); // 大活是规则做出来的（content/greats.yaml）
+    const ruled = w.p === "study" && ["exam", "paper"].includes(w.tag); // 名次、论文是口子里现做的（pursuit_study.ts）
+    const k = won ? C.pursuits.list.find((x) => x.id === (w.p ?? "pingpong")) : ruled ? C.pursuits.list.find((x) => x.id === "study") : w.tag === "great" ? C.pursuits.list.find((x) => x.line === "work") : C.pursuits.list.find((x) => (!w.p || x.id === w.p) && x.ways.some((y) => y.makes.some((m) => (!w.m || m.id === w.m) && (!w.tag || [].concat(w.tag).includes(m.tag))))); // 大活是规则做出来的（content/greats.yaml）
     assert.ok(k, `${e.id}：没有哪样爱好做得出它要的作品`);
-    const m = won ? { id: "", tag: won } : w.tag === "great" ? { id: "great", tag: "great" } : k.ways.flatMap((y) => y.makes).find((x) => (!w.m || x.id === w.m) && (!w.tag || [].concat(w.tag).includes(x.tag)));
+    const m = won ? { id: "", tag: won } : ruled ? { id: "", tag: w.tag } : w.tag === "great" ? { id: "great", tag: "great" } : k.ways.flatMap((y) => y.makes).find((x) => (!w.m || x.id === w.m) && (!w.tag || [].concat(w.tag).includes(x.tag)));
     works.push({ id: 1, p: k.id, m: m.id, by: w.by === "ta" ? "mei" : "qing", with: !!w.with, age: Math.max(k.ages[0], minAge(e) - (w.old ?? 0)), turn: 1, title: "那一样", q: 60, tag: m.tag, at: "", ...(w.seen ? { on: [w.seen] } : {}) });
   }
   const bond = { close: Math.max(e.requires.minClose ?? 50, 0), sync: Math.max(e.requires.minSync ?? 50, 0), distance: e.requires.minDistance ?? 0 };

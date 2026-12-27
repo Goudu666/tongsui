@@ -20,7 +20,7 @@
 | `protocol.gd` `VERSION` | **`11`** | `client/scripts/net/protocol.gd` | 与 `PROTOCOL_VERSION` 强制相等（`arch.test.mjs`） |
 | `protocol.gd` `MIN_SERVER` | **`6`** | `client/scripts/net/protocol.gd` | 与服务端兼容下限对应 |
 | `LIFE_VERSION` | **`12`** | `server/src/save.ts` | v11→v12 补 `abode`（两个人各生在哪张图上，`birth.ts`） |
-| `OP` 已占用编号 | `1–13`, `22–24`, `30–50` | `main.ts` / `protocol.gd` | `32 = TANDEM, 33 = EMOTE, 34 = PROMISE, 35 = HABIT, 36 = PHOTO, 37 = KNOCK, 38 = SEALED, 39 = DUO, 40 = FOCUS, 41 = GATE, 42 = ASIDE, 43 = KEEP, 44 = WALK, 45 = NATURE, 46 = TALK, 47 = NICK, 48 = BACK, 49 = TELL, 50 = SIDE`（34、35、40 只有 c→s，`WORLD.promise` / `WORLD.habits` / `WORLD.photo` / `WORLD.focus` 在才发，37 看 `WORLD.knock`，38 看快照里有没有 `life.sealed`，39 看事件里有没有 `duo`，43 看快照里有没有 `life.keep`，44 看 `WORLD.walk`，45 看 `life.said`，46 看 `WORLD.talk`，47、48 看收没收到过 `view`，都没有抬协议）；`sendSince` 保障旧客户端兼容 |
+| `OP` 已占用编号 | `1–13`, `22–24`, `30–51` | `main.ts` / `protocol.gd` | `32 = TANDEM, 33 = EMOTE, 34 = PROMISE, 35 = HABIT, 36 = PHOTO, 37 = KNOCK, 38 = SEALED, 39 = DUO, 40 = FOCUS, 41 = GATE, 42 = ASIDE, 43 = KEEP, 44 = WALK, 45 = NATURE, 46 = TALK, 47 = NICK, 48 = BACK, 49 = TELL, 50 = SIDE, 51 = PURSUIT`（34、35、40 只有 c→s，`WORLD.promise` / `WORLD.habits` / `WORLD.photo` / `WORLD.focus` 在才发，37 看 `WORLD.knock`，38 看快照里有没有 `life.sealed`，39 看事件里有没有 `duo`，43 看快照里有没有 `life.keep`，44 看 `WORLD.walk`，45 看 `life.said`，46 看 `WORLD.talk`，47、48 看收没收到过 `view`，都没有抬协议）；`sendSince` 保障旧客户端兼容 |
 | `shader_globals` | `g_wet`, `g_snow`, `g_night` | `client/project.godot` | 禁止日常 PR 运行时新增 |
 
 > **历史速查（防误读）**：`LIFE_VERSION` 独立于 `PROTOCOL_VERSION` 演进——`v2→v3`（`contentVersion`）、`v3→v4`（`growth` 字段）、`v4→v5`（`rest`/`dutyDone`/关口）、`v5→v6`（传承 `legacy`）、`v6→v7`（痕迹/记住的事）、`v7→v8`（一天五段）、`v8→v9`（出生年代与大事）、`v9→v10`（孩子 `kids: []`）、`v10→v11`（拉钩 `promises: []`）、`v11→v12`（住处 `abode`）。
@@ -47,6 +47,7 @@
 | `OP.NICK` | **`47`** | 互相起外号（[`PRANK.md`](../PRANK.md)，双向） | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：`LifeState.nick`、`PastLife.nick` 都是可选字段 |
 | `OP.BACK` | **`48`** | 背后贴条（[`PRANK.md`](../PRANK.md)，双向；纸只告诉贴的人） | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：`LifeState.back` 是可选字段，发给背着纸的那边之前摘掉 |
 | `OP.TELL` | **`49`** | 亲口告诉 TA（[`TELL.md`](../TELL.md)，双向） | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：`LifeState.tell`、`LogEntry.told` 都是可选字段；快照里有 `life.tell` 这一栏才发，两边都说过 `hi` 才压着不揭晓 |
+| `OP.PURSUIT` | **`51`** | 爱好：点一下就一直做下去，岁数停着（[`PURSUITS.md`](../PURSUITS.md)，双向） | `[CLAUDE]` | `ACTIVE` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：`WORLD.free` 在才发。52 到 56 原来约给自由日子、对打、音乐、读书、画画，12-27 改成不做亲手操作的玩法以后都退回来了 |
 | `OP.SIDE` | **`50`** | 两台手机拼一片天（样机，`docs/SIDE.md`，双向）：指尖在缝上碰一下、对时、流星、连线。只转给对门，记在房间上，不进存档 | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：服务器回了 `hi` 才算认得，旧服务器不回，点开四秒没回音就换成一台机器上看两半的样子。46 到 49 留给「商量着来」「起外号」「背后贴条」「亲口告诉 TA」（建议号，动手的线自己来登记） |
 | `LIFE_VERSION` | **`12`** | 投胎定家境和住处（[`BIRTH.md`](../BIRTH.md)） | `[CLAUDE]` | `DONE` | `LifeState.abode: {qing, mei}`；`v11→v12` 两人都补成 `building`，`lifeRepair` 补 `p_door` 等标记。协议不动，新字段都是可选的 |
 | `LIFE_VERSION` | **`11`** | 阶段「拉钩约定」（[`GAMEPLAY_UPGRADE.md` Spec 2](GAMEPLAY_UPGRADE.md)） | `[CLAUDE]` | `DONE` | `LifeState.promises: PromiseEntry[]`；`lifeUpgrade` 补 `v10→v11` 空数组，`lifeRepair` 处理指空的钩；影子和机器人不拉钩，同种子人生一步不差 |
@@ -66,6 +67,7 @@
 | `T-VIS-07` | 将 `#122` 显影管线接入游戏回忆卡/长卷界面 | `[CLAUDE]` | `client/scripts/main.gd`, `client/scripts/ui/**`, `client/shaders/xdog.gdshader` | `#122`, `#124` | `TODO` | 已接入街景留影，长卷回忆卡待接 |
 | `T-VIS-08` | 剧情镜头：约定、和好、分开、重场戏、头一回到一个地方切成真正的镜头，切在音乐的小节头上 | `[CLAUDE]` | `client/scripts/world3d/{shots3d,director3d,cine_plan}.gd`, `client/scripts/ui/{cine_ui,drama_ui}.gd`, `tools/shots/cine.gd` | 无 | `DONE` | 见 [`CINEMA.md`](../CINEMA.md)。不动协议、不动存档 |
 | `T-VIS-09` | 平常走路也看得清脸：头占画面从 6.7% 到 10.4%，镜头往前走、两个人都框住、歇久了退开看风景 | `[CLAUDE]` | `client/scripts/world/world_view.gd`（`PUSH_*`）, `client/scripts/world3d/stage3d.gd`（`usual_eye`）, `tools/shots/walkcam.gd` | `T-VIS-08` | `DONE` | 规矩在 `docs/STAGE3D.md`「平常就看得清脸」 |
+| `T-VIS-36` | **给 Pt.2 的单子**：体育的动作。现在借的是现成的：乒乓球借体校训练，篮球借踢球，游泳借下河学游泳。想要：乒乓球挥拍（正手、反手、弯腰捡球）、篮球（拍球、投篮）、跑步按等级三副样子（喘、匀、轻）、水里的蛙泳和自由泳；手生和手熟两副样子（看 `WORLD.pursuit` 的级数）；手里的家什：球拍、篮球、足球、泳镜 | `[CLAUDE]` Pt.2 | `client/scripts/world3d/motion3d.gd`, `content/map.yaml`（各练法的 `like`） | `T-GP-36` | `OPEN` | 做好一样，把 `content/pursuits/sport.yaml` 里那几种练法的 `like` 换过去就行 |
 
 ---
 
@@ -183,6 +185,8 @@
 | `T-GP-16` | 两个人一起走：按住 TA 牵上，一块儿过门、一块儿做事；去找 TA 直接到；镜头推近成双人景 | `[CLAUDE]` | `server/src/{room_walk,room,room_view,pal,main}.ts`, `content/duet.yaml`, `client/scripts/duet/walk_ui.gd`, `client/scripts/world/{world_view,actor,folks}.gd`, `client/scripts/world3d/{stage3d,motion3d}.gd`, `docs/DUET.md` | `OP.WALK=44` | `DONE` | 规则见 [`DUET.md`](../DUET.md) 第九节；不进存档 |
 | `T-GP-09` | 打磨核心玩法：选了要有下文、钱要像钱、后半生的心愿、对门的电脑像个人 | `[CLAUDE]` | `content/**`, `client/data/content.json`, `server/src/{content.generated,main}.ts`, `client/scripts/{main,ui/**}.gd` 等（98 文件） | 无 | `DONE` | 随 #126 合入 |
 | `T-GP-20` | 双人戏：八场各用一次的动手（中间六场：传纸条、头一回牵手、自行车后座、停电手电、共一把伞、病房走廊；老年一场下楼），之后是「插一手」 | `[CLAUDE]` | `server/src/duo*.ts`, `client/scripts/duet/{duo_*,note_*}.gd`, `content/duo.yaml`, `tools/duo-content.mjs` | 无 | `IN_PROGRESS` | 一场一条 PR，底子和传纸条先到（[`DUET.md`](../DUET.md) 第七节）；头尾两场「敲三下」归核心玩法那条线 |
+| `T-GP-30` | 爱好：学业、读书、音乐、画画、体育，点一下就一直做，熟练度、等级、能力值跟着涨；岁数停在喜欢的那一年，想往前了自己按。主循环、公共约定、界面 | `[CLAUDE]` | `server/src/{pursuit,free,room_free}.ts`, `content/pursuits/common.yaml`, `client/scripts/pursuit/**`, `docs/PURSUITS.md` | 无 | `ACTIVE` | 五条线的内容各有各的文件（`content/pursuits/{study,read,music,paint,sport}.yaml`、`server/src/pursuit_<线>.ts`），各由一条线管，别互相改 |
+| `T-GP-36` | 体育这条路：乒乓球、跑步、篮球、足球、游泳，六十种练法；比赛照本事当场算，四十四个记得上回的对手；会伤会好会落下老伤；两个人一辈子互相赢几回；选拔到退下来的事二十件，十种结局 | `[CLAUDE]` | `content/pursuits/sport.yaml`, `content/sport.yaml`, `content/events/sport.yaml`, `server/src/{sport,pursuit_sport}.ts`, `docs/SPORT.md` | `T-GP-30` | `DONE` | 不占消息号，不动协议和存档版本。规则见 [`SPORT.md`](../SPORT.md) |
 | `T-GP-27` | 串供：大人把两个人分开问，三个问题，口供得对上。一辈子五场（七岁、十三、二十五、五十四、七十二），隔着花玻璃咳嗽报信 | `[CLAUDE]` | `server/src/duo_alibi.ts`, `content/duo.yaml`, `client/scripts/duet/{duo_alibi,alibi_set,alibi_room}.gd`, `client/shaders/3d/frosted.gdshader`, `docs/DUET.md` | 无 | `DONE` | 用现成的 `OP.DUO = 39`，不占新消息号，不动协议和存档版本 |
 | `T-GP-25` | 两台手机拼一片天（样机）：两台手机挨着放，两块屏接成一整片夜空，流星飞过缝到 TA 那台，一只风筝一人连一半。单独一个场景，从菜单里「试做」进，不进主线 | `[CLAUDE]` | `server/src/room_side.ts`（新）、`server/src/{main,room}.ts` 各一处、`client/scripts/duet/side_*.gd`（新）、`client/scripts/ui/system_menu.gd` 一颗钮、`client/scripts/main.gd` 接线几行、`tools/shots/side.gd`（新）、`tools/net_side.sh`（新） | 无 | `DONE` | 协议和存档不变。真手机没试过，合进去以后要两台真手机答三个问题：毫米准不准、流星看着是不是一颗、两个人会不会自己把手机挪到一起 |
 

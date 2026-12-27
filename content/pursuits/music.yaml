@@ -1,0 +1,33 @@
+# 音乐（线：music）。字段说明见 docs/PURSUITS.md 第 2 节
+- id: guitar
+  name: 吉他
+  ages: [6, 120]
+  ranks: { 1: 按得响了, 2: 会三个和弦, 3: 能弹一整首, 4: 边弹边唱, 5: 楼下有人听, 6: 会扒歌了, 7: 上得了台, 8: 自己写歌, 9: 歌有人唱, 10: 一把琴一辈子 }
+  ways:
+    - id: mu_gt_chord
+      name: 练和弦
+      lv: 0
+      spots: ["@corner"]
+      anywhere: true
+      like: huqin
+      stats: { charm: 0.22, mind: 0.08 }
+      needs: { energy: -4, mood: 3 }
+      says:
+        raw: [手指头疼, 这根弦怎么不响, 隔壁关窗户了]
+        good: [换得越来越顺了, 这个音对了]
+        mate: [你数拍子，我来弹]
+      makes:
+        - { id: first, title: 头一首曲子, rounds: 4, tag: cover, text: 磕磕绊绊弹到了最后一个音，没停。 }
+        - { id: tune, title: 又一首曲子, rounds: 6, lv: 2, again: true, tag: cover, text: 这一首也能从头弹到尾了。 }
+    - id: mu_gt_sing
+      name: 边弹边唱
+      lv: 4
+      spots: ["@corner"]
+      anywhere: true
+      like: perform
+      stats: { charm: 0.32 }
+      needs: { energy: -5, mood: 5 }
+      xp: 1.15
+      says: { raw: [唱着唱着手停了, 起高了], good: [再来一首, 楼下有人停住了] }
+      makes:
+        - { id: song, title: 一首会唱的歌, rounds: 6, again: true, tag: cover, text: 唱完了，楼下有人鼓了两下掌。 }

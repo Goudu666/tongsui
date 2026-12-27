@@ -1,0 +1,48 @@
+# 爱好的公共数（规则在 server/src/pursuit.ts、free.ts，说明见 docs/PURSUITS.md）。各样爱好写在同一个目录里各条线自己的文件：
+# study.yaml 学业 / read.yaml 读书 / music.yaml 音乐 / paint.yaml 画画 / sport.yaml 体育
+#
+#   xp         到 1、2……10 级一共要攒多少熟练度
+#   round      做一轮给多少（再乘做法的 xp、心情、灵感、两个人一起）。一轮是一个钟头，平常的快慢（一秒过三分钟）是二十秒
+#   caps       [几岁以前, 封在几级]。熟练度照攒，长大那天一下子跳上去
+#   auto       平常日子里自己过的那几件（counts）做一回给多少；autoTop 这样最多长到几级
+#   grow       一个岁数里停下来练，每项能力值最多长多少（一百分的十分之一：0.6 就是 6 分）。到了就只长手艺
+#   growLv     这样爱好每到 3、6、9 级，上面那个顶再抬多少
+#   close      一个岁数里一起做，亲近最多长多少
+#   levelStat  升一级，这样爱好最长的那一项另加多少
+#   duo        两个人做同一样，熟练度乘几
+#   spark      灵感：心情好的时候一轮有多大机会来，来了管几轮，熟练度乘几
+#   pay        几级的时候（0 到 10），一个日子（成年以后就是一年）里最多挣多少（规则里的块，坐办公室一年 24）；超出的只给一成
+#   works      一世最多留几件作品
+#   visits     做着做着来的小岔子，一天一两回：line 只在做这条线的时候来，mood 心情，spark 来灵感
+xp: [30, 90, 180, 310, 480, 710, 1010, 1410, 1940, 2640]
+round: 10
+caps: [[12, 5], [18, 8]]
+auto: 20
+autoTop: 6
+grow: 0.6
+growLv: 0.15
+close: 4
+levelStat: 0.08
+duo: 1.25
+spark: { chance: 0.12, rounds: 4, x: 1.4 }
+pay: [0, 0, 0, 2, 4, 6, 10, 16, 24, 36, 50]
+works: 160
+visits:
+  - { text: 窗外下起雨来，屋里更静了, mood: 4 }
+  - { text: 楼下有人喊吃饭，喊的不是你, mood: 3 }
+  - { text: 邻居端来一碗绿豆汤, mood: 6 }
+  - { text: 停电了，点了根蜡烛接着来, spark: true }
+  - { text: 一只猫蹲在旁边看了半天, mood: 6 }
+  - { text: 收音机里放了首老歌, mood: 4 }
+  - { ages: [3, 17], text: 妈妈推开门看了一眼，又带上了, mood: 3 }
+  - { ages: [22, 60], text: 手机响了两声，没去管它, mood: 3 }
+  - { line: music, text: 楼上有人跟着哼了两句, spark: true }
+  - { line: music, text: 路过的小孩站住不走了, mood: 6 }
+  - { line: study, text: 这道题忽然想通了, spark: true }
+  - { line: study, text: 桌角多了一杯热牛奶, mood: 5 }
+  - { line: read, text: 书里掉出一张旧车票, spark: true }
+  - { line: read, text: 看到一句话，抬头想了半天, spark: true }
+  - { line: paint, text: 光从窗户斜着进来，正好, spark: true }
+  - { line: paint, text: 颜料蹭到了鼻子上, mood: 5 }
+  - { line: sport, text: 起风了，凉快, mood: 5 }
+  - { line: sport, text: 场边有人叫了声好, spark: true }

@@ -67,6 +67,8 @@ func on_sight(got: Dictionary) -> void:
 
 
 func on_state(was: Dictionary) -> void:
+	if ui.m.world != null and ui.m.world.stage3d != null:
+		ui.m.world.stage3d.strung(T.dict(now.get("line")))
 	if now.is_empty():
 		_seen = -1
 		_here = 0.0

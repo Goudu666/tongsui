@@ -928,6 +928,12 @@ function pairView(s: LifeState, c: Content): any {
     if (lack) need[r] = lack;
   }
   if (P.apart) out.apart = P.apart;
+  // 做成的夹在屋里的绳子上：两个人今晚各睡哪张图、床在第几米（客户端照它认是左边那户还是右边那户）
+  if (P.done.length && s.world) {
+    var at: any = {};
+    ROLES.forEach(function (r) { var bed = worldHomeBed(s, c, r); at[r] = [bed.scene, Math.round(bed.at[0] / 100)]; });
+    out.line = { ids: P.done.slice(-10).map(function (d) { return d.id; }), at: at };
+  }
   out.hush = hush; out.box = box; out.rest = rest; out.need = need;
   return out;
 }

@@ -1,4 +1,4 @@
-# 街坊朋友：九个有名有姓的人，各过各的一辈子（docs/FOLK.md，规则在 server/src/folk.ts）。
+# 街坊朋友：十二个有名有姓的人，各过各的一辈子（docs/FOLK.md，规则在 server/src/folk.ts）。
 #
 # 你走一岁，他们也走一岁：找活、成家、吵架、发财、赔光、病、老、走，你不管他们也照样过。
 # 你做过的事记在标记 fk_<谁>_<什么> 上，几十年里一直有用：turns 的 sway 看它（借过钱的那位，馆子多半开得起来），
@@ -58,6 +58,12 @@ beats:
   - { who: [he, qin], ages: [8, 34], text: 贺师傅拉二胡，外甥女秦燕跟着唱，隔条街都听见。 }
   - { who: [fang, miao], ages: [33, 60], with: { fang: [hosp] }, text: 苗苗让姑姑方小雨按着量了回体温。 }
   - { who: [he, miao], ages: [33, 50], text: 苗苗非要剪短，贺师傅问了三遍。 }
+  - { who: [bai, he], ages: [10, 40], text: 白叔给贺师傅重写了招牌，顺手把价也描清楚了。 }
+  - { who: [bai, yuan], ages: [12, 50], text: 白叔给袁老师画像，袁老师坐得笔直。 }
+  - { who: [ma, duan], ages: [32, 60], text: 马教练掐着表，看段飞跑完了一趟楼。 }
+  - { who: [ma, fang], ages: [31, 60], with: { fang: [hosp], ma: [knee] }, text: 方小雨让马教练少跑，马教练让方小雨多睡。 }
+  - { who: [dong, duan], ages: [57, 76], text: 冬冬把段飞的车铃修响了，响得停不下来。 }
+  - { who: [dong, miao], ages: [57, 80], text: 冬冬问苗苗，小时候也怕黑吗。苗苗说怕。 }
 
 # 闹别扭：够上了就冷下来（一人一样一辈子一回）。冷着的时候交情不长；过两岁没人再提，或者停下来的日子里 TA 自己来（peace）
 #   both 是这两位你都在走动；st 看 who 身上的记号；not 是没做过这件事（mems 的名字）
@@ -68,6 +74,8 @@ spats:
   - { id: loud, who: qin, lv: 2, ages: [20, 50], text: 秦燕问你那首唱得怎么样，你说还行。「还行」惹着人了。 }
   - { id: mess, who: miao, lv: 3, ages: [41, 45], text: 苗苗嫌你跟家里大人说了不该说的，三天没来敲门。 }
   - { id: early, who: he, lv: 2, ages: [14, 40], text: 你在对面发廊剪了一回头，贺师傅看见了，没说话。 }
+  - { id: apple, who: bai, lv: 2, ages: [43, 50], not: eye, text: 你说那苹果明明是红的，白叔把画翻过去，三天没说话。 }
+  - { id: late, who: ma, lv: 2, ages: [16, 60], text: 说好早上六点，你睡过了。马教练自己跑完的，没喊你。 }
 peace:
   text: "{who}在门口转了两圈，没敲门。"
   options:
@@ -102,7 +110,7 @@ folks:
     want: 开一间自己的馆子
     meets: 分座位那天，田壮坐到你旁边，掏出两个煮鸡蛋，磕给你一个。
     top: "#C07A4A"
-    fond: [football]
+    fond: [football, cook]
     gives:
       2: { text: 赶上饭点，给你多下一把面, mood: 2 }
       3: { text: 馆子里有你的座，吃了不收钱, money: 0.6 }
@@ -155,6 +163,7 @@ folks:
       - { ages: [47, 90], st: [fit], slots: [am], map: river, at: 1250, work: exercise, do: 绕着河走圈 }
       - { ages: [60, 90], slots: [am, pm, evening], map: street, at: 620, work: gaze, do: 在馆子门口坐着 }
       - { ages: [7, 99], slots: [night], do: 睡得早，打呼噜 }
+      - { slots: [morning, am, pm, evening], do: 在后厨备菜 }
     says:
       - { ages: [7, 12], text: 你带什么好吃的了？ }
       - { ages: [7, 12], text: 我妈让我少吃点，我没答应。 }
@@ -233,6 +242,10 @@ folks:
       - { st: [nurse], no: [hosp], slots: [am, pm], do: 在卫校练扎针 }
       - { ages: [62, 90], slots: [morning, am], map: river, at: 1700, work: gaze, do: 在河边走路 }
       - { ages: [7, 99], slots: [night], do: 灯还亮着 }
+      - { ages: [19, 60], slots: [morning], do: 在赶早班车 }
+      - { ages: [19, 60], slots: [am, pm, evening], do: 刚下班，在买菜 }
+      - { slots: [morning, am], do: 在家浇花 }
+      - { slots: [pm, evening], do: 在家翻旧病历 }
     says:
       - { ages: [7, 14], text: 第三题你又跳步骤了。 }
       - { ages: [11, 18], text: 我得回去了，锅上还坐着粥。 }
@@ -306,6 +319,8 @@ folks:
       - { st: [fix], slots: [am, pm, evening], map: street, at: 1640, work: write, do: 在修理铺里焊线头 }
       - { ages: [36, 85], slots: [morning, evening], map: river, at: 2050, work: gaze, do: 在河边坐着抽烟 }
       - { ages: [9, 99], slots: [night], do: 不知道在哪儿 }
+      - { slots: [morning], do: 还没起呢 }
+      - { slots: [am, pm, evening], do: 在外头谈事 }
     says:
       - { ages: [9, 14], text: 我舅认识造火箭的。 }
       - { ages: [9, 17], text: 三分进，五分出，懂吗？ }
@@ -373,6 +388,8 @@ folks:
       - { st: [choir], slots: [morning, am], map: park, at: 1700, work: call, do: 在公园领着合唱队 }
       - { ages: [19, 85], slots: [evening], map: river, at: 1850, work: call, do: 在河边哼调子 }
       - { ages: [8, 99], slots: [night], do: 戴着耳机听歌 }
+      - { slots: [morning], do: 在家喊嗓子 }
+      - { slots: [am, pm, evening], do: 在家背歌词 }
     says:
       - { ages: [8, 14], text: 你听我这个音，高不高？ }
       - { ages: [8, 40], text: 大点声！嗓子又不要钱。 }
@@ -400,7 +417,7 @@ folks:
     want: 儿子回来吃顿饭
     meets: 河边那个马扎十年没挪过地方。丁大爷往旁边让了让，让你也坐。
     top: "#5E7488"
-    fond: [read]
+    fond: [read, chess]
     gives:
       2: { text: 河边留着半条板凳给你, mood: 2 }
       3: { text: 肯让你悔一步棋, mood: 2 }
@@ -477,6 +494,8 @@ folks:
       - { no: [closed], slots: [morning], map: street, at: 1420, work: sweep, do: 在门口扫头发 }
       - { st: [closed], slots: [am, pm], map: park, at: 1200, work: gaze, do: 在公园看人的头 }
       - { slots: [night], do: 在屋里拉二胡 }
+      - { slots: [morning, am, pm], do: 在家磨剪子 }
+      - { slots: [evening], do: 在家拉二胡 }
     says:
       - { text: 坐好，别动，一动就是个豁儿。 }
       - { ages: [3, 12], text: 上回哭的是你吧？ }
@@ -501,7 +520,7 @@ folks:
     want: 教过的学生回来看看
     meets: 袁老师点名，点到你，多看了一眼：「坐直。」
     top: "#6B8AA8"
-    fond: [study, paint]
+    fond: [study, grow]
     lines:
       2: { m_junior.key: -1 }
       3: { m_senior.far: -1, m_job.teach: -2 }
@@ -533,6 +552,7 @@ folks:
       - { st: [fade], slots: [am, pm], map: park, at: 760, work: gaze, do: 坐着，手里攥着半截粉笔 }
       - { slots: [morning], map: street, at: 900, work: gaze, do: 拎着布兜去买菜 }
       - { slots: [night], do: 灯底下判着作业 }
+      - { slots: [morning, am, pm, evening], do: 在家听收音机 }
     says:
       - { ages: [7, 13], text: 作业写完了？拿来我看。 }
       - { ages: [7, 20], text: 粗心不是毛病，是没当回事。 }
@@ -595,6 +615,8 @@ folks:
       - { st: [book, work], slots: [am, pm], map: street, at: 900, work: talk, do: 在街上找人聊天 }
       - { ages: [55, 99], slots: [morning, evening], map: street, at: 760, work: gaze, do: 领着孩子在楼下 }
       - { slots: [night], do: 窗户还亮着 }
+      - { slots: [morning], do: 在赶着出门 }
+      - { slots: [am, pm, evening], do: 在外头忙活 }
     says:
       - { ages: [32, 40], text: 你在干什么？我能看吗？ }
       - { ages: [32, 40], text: 为什么？那为什么呢？ }
@@ -649,6 +671,7 @@ folks:
       - { st: [post], slots: [morning], map: street, at: 1950, work: sweep, do: 在站门口扫地 }
       - { ages: [68, 99], slots: [am, pm, evening], map: park, at: 1480, work: gaze, do: 在公园看人下棋 }
       - { slots: [night], do: 在四楼，拖鞋提在手里 }
+      - { slots: [morning, am, pm, evening], do: 在四楼歇着 }
     says:
       - { ages: [31, 42], text: 不麻烦，顺路。 }
       - { ages: [31, 42], text: 这一片的门牌我都会背了。 }
@@ -660,3 +683,185 @@ folks:
       - { id: fa_duan_rain, ages: [31, 43], no: [post], text: 段飞站在楼道里拧衣服，雨还下着。, options: [ { label: 递条毛巾, text: 段飞接过去，擦干净手才擦脸。, mood: 6, fk: 9 }, { label: 叫进来喝口热的, text: 段飞在门口站着喝完的，鞋没进屋。, mood: 7, fk: 10, mem: table } ] }
       - { id: fa_duan_fridge, ages: [31, 70], text: 段飞敲门：「听说你要挪柜子？我歇着呢。」, options: [ { label: 一块儿抬, text: 两个人抬，段飞倒着走，一步没磕。, mood: 9, fk: 7 }, { label: 抬完留下吃饭, text: 段飞吃了三碗，碗自己刷的。, mood: 9, fk: 10, mem: table } ] }
       - { id: fa_duan_ticket, ages: [33, 40], no: [wed], text: 段飞问你借钱：「给我媳妇买张来的票，下月还。」, options: [ { label: 借, text: 二十八号还的，一分不差，还多了一兜橘子。, money: -4, fk: 13, mem: lent }, { label: 陪段飞去买票, text: 站台票也买了一张。段飞提前两个钟头就去了。, mood: 8, fk: 10, mem: lent } ] }
+
+  # ================================================================ 写招牌的、管游泳的
+  - id: bai
+    name: 白叔
+    kin: 写了半条街的招牌
+    sex: m
+    born: 20
+    since: 9
+    temper: [闷, 讲究, 慢性子]
+    want: 有一面墙是自己的
+    meets: 白叔站在梯子上写招牌，一笔拉下来，底下看的人都不敢喘气。
+    top: "#8A9A5B"
+    fond: [paint, photo]
+    gives:
+      2: { text: 家里缺什么颜色，问一声就有, mood: 2 }
+      3: { text: 你家的春联门牌，全是手写的, mood: 2 }
+      4: { text: 白叔画谁，都有一点像你, mood: 3 }
+    bye: { gone: 梯子留给你了，第三级上有两个鞋印。 }
+    mems:
+      hold: 给白叔扶过梯子
+      sign: 请白叔写过门牌
+      wall: 替白叔问下来那面墙
+      eye: 陪白叔去看过眼睛
+    turns:
+      - { id: typo, age: [10, 13], text: 白叔把招牌写错了一个字，赔了人家一块木板。, mine: { text: 写错的那块，给你当了小黑板, mind: 0.1 } }
+      - { id: print, age: [20, 24], fork: print, set: [idle], text: 街上的招牌都换成印的了，白叔的梯子立在墙角落灰。, mine: { text: 没用完的半桶红漆，给了你, mood: 2 } }
+      - { id: stall, age: [27, 31], fork: way, w: 2, set: [stall], drop: [idle], text: 白叔在河边支了个摊给人画像，一张要坐二十分钟。, mine: { text: 头一张画的是你，没收钱, mood: 4 } }
+      - { id: class, age: [27, 31], fork: way, w: 1, sway: { pl_paint_2: 3, pl_paint_5: 4, fk_bai_sign: 3 }, set: [class], drop: [idle], text: 白叔收了几个孩子教画画，头一个月只画鸡蛋。, mine: { text: 画完的鸡蛋，给你家送了一盘, mood: 3 } }
+      - { id: wall, age: [35, 40], fork: wall, w: 1, sway: { fk_bai_wall: 6, fk_bai_hold: 2 }, set: [wall], text: 街口那面白墙归了白叔，从开春画到入秋。, mine: { text: 墙上那个孩子，照着你画的, mood: 5 } }
+      - { id: grey, age: [35, 40], fork: wall, w: 2, set: [grey], text: 街口那面墙刷成了灰的，白叔在跟前站了一会儿。, mine: { text: 你也陪着站了一会儿, mood: 1 } }
+      - { id: clear, age: [44, 48], fork: eye, w: 1, sway: { fk_bai_eye: 7 }, set: [clear], text: 白叔治好了眼睛，出门先看自己写的招牌，说真丑。, mine: { text: 头一个认出来的，是你, mood: 4 } }
+      - { id: dim, age: [44, 48], fork: eye, w: 2, set: [dim], text: 白叔分不清蓝和绿了，颜料管上都贴了字条。, mine: { text: 字条是你帮着写的, mood: 2 } }
+      - { id: patch, age: [50, 54], st: [wall], fork: patch, text: 墙皮掉了一块，白叔搬着梯子去补，底下围了一圈人。, mine: { text: 梯子还是你扶的, mood: 3 } }
+      - { id: board, age: [50, 54], st: [grey], fork: patch, text: 白叔把家里的四面墙都画了，屋里一进去像出了门。, mine: { text: 靠窗那棵树，留给你画的, mood: 4 } }
+      - { id: gone, age: [57, 64], fork: end, end: died, st: [wall], text: 白叔走了。那面墙后来要刷，来了一条街的人，没刷成。 }
+      - { id: gone2, age: [57, 64], fork: end, end: died, st: [grey], text: 白叔走了。来收拾屋子的人站在四面墙跟前，没舍得动。 }
+    calls:
+      - { way: fk_bai_ladder }
+      - { way: fk_bai_face, lv: 2 }
+      - { way: fk_bai_wall, st: [wall], lv: 1, why: 那面墙还没归白叔 }
+    days:
+      - { slots: [morning], map: park, at: 520, work: gaze, do: 在公园看树 }
+      - { st: [stall], ages: [27, 60], slots: [am, pm], map: river, at: 1000, work: write, do: 在河边给人画像 }
+      - { st: [class], slots: [am, pm], do: 教孩子画鸡蛋 }
+      - { st: [idle], slots: [am, pm], do: 在家里擦梯子 }
+      - { slots: [am, pm], map: street, at: 1080, work: write, do: 在梯子上写招牌 }
+      - { slots: [evening, night], do: 在灯底下削铅笔 }
+    says:
+      - { ages: [9, 22], text: 别晃。一晃就是另一个字。 }
+      - { ages: [9, 22], text: 这一撇像不像一条腿？ }
+      - { st: [stall], text: 坐下。别笑，笑了不好画。 }
+      - { st: [class], text: 先画鸡蛋。鸡蛋最难。 }
+      - { st: [wall], text: 你往那边站站，墙上那个就是你。 }
+      - { st: [dim], text: 这管是蓝的还是绿的？ }
+      - { mem: hold, text: 有你扶着，我没往底下看过。 }
+      - { mem: sign, text: 你家门牌该描描了，漆我带着呢。 }
+      - { mem: eye, text: 看得清了。你也有白头发了。 }
+    asks:
+      - { id: fa_bai_name, ages: [14, 56], text: 白叔提着红漆路过：「你家门牌掉色了。」, options: [ { label: 请白叔重写, text: 写完退了两步，又上去添了一个点。, mood: 8, fk: 10, mem: sign }, { label: 自己描一遍, text: 描歪了。白叔说，歪得挺像你。, xp: 10, fk: 9 } ] }
+      - { id: fa_bai_ladder, ages: [9, 24], no: [idle], text: 白叔仰头看着高处：「底下得有个人。」, options: [ { label: 两只手扶住, text: 扶了一下午，胳膊上落了三滴红漆，没擦。, mood: 7, fk: 11, mem: hold }, { label: 在底下报歪没歪, text: 你说左边低了，白叔量了量，还真低了一指。, xp: 9, fk: 9, mem: hold } ] }
+      - { id: fa_bai_wall, ages: [29, 36], no: [wall, grey], text: 白叔揣着张小稿来的：「街口那面白墙，能替我问问吗？」, options: [ { label: 跑一趟去问, text: 问了三家，末一家说，画吧，别画得吓人。, mood: 8, fk: 13, mem: wall }, { label: 陪着改那张稿, text: 改到半夜，又改回了头一张。, xp: 10, fk: 9 } ] }
+      - { id: fa_bai_eye, ages: [41, 46], no: [clear, dim], text: 白叔把苹果涂成了蓝的，说没涂错。, options: [ { label: 陪白叔去看眼睛, text: 大夫说早来半年更好。来了就行。, mood: 6, fk: 13, mem: eye }, { label: 说蓝的也好看, text: 白叔看了你一眼，把每管颜料都贴上了字条。, mood: 7, fk: 7 } ] }
+
+  - id: ma
+    name: 马教练
+    kin: 体校出来的，管游泳
+    sex: f
+    born: 12
+    since: 11
+    temper: [嗓门大, 不服老, 护短]
+    want: 带出一个上大赛的孩子
+    meets: 你趴在河边栏杆上看水，马教练一把拎住你的后领：「会游吗？」
+    top: "#C4564A"
+    fond: [swim, run, badminton, pingpong]
+    gives:
+      2: { text: 跑步有人给你掐表, mood: 2 }
+      3: { text: 一年四季，有人拽着你动, mood: 2 }
+      4: { text: 你哪儿不对劲，马教练先看出来, mood: 3 }
+    bye: { near: 掐着表站了一分钟，没出声。, far: 在门口把哨子摘下来，揣进了兜里。, gone: 留下一块秒表，停在哪回的数，没人知道。 }
+    mems:
+      lap: 陪马教练游过那段河
+      cheer: 去给马教练的队喊过加油
+      kid: 给马教练找来过一个孩子
+      knee: 拽着马教练去看过膝盖
+    turns:
+      - { id: river, age: [12, 14], text: 马教练横着游过了河，上来头一件事是看表。, mine: { text: 那块表，是你给拿着的, mood: 4 } }
+      - { id: lost, age: [16, 20], fork: final, w: 2, set: [coach], text: 马教练差半个手掌没进决赛，回来带孩子了。, mine: { text: 回来那天，陪你跑了一整圈, mood: 3 } }
+      - { id: medal, age: [16, 20], fork: final, w: 1, sway: { fk_ma_lap: 4 }, set: [coach], text: 马教练拿了块铜牌，回来带孩子了，牌子拿去垫了桌脚。, mine: { text: 牌子让你掂过，比看着沉, mood: 4 } }
+      - { id: team, age: [22, 26], st: [coach], fork: team, set: [team], text: 马教练拉起一支队，六个孩子，四顶泳帽。, mine: { text: 有一顶泳帽，是你家凑的, mood: 3 } }
+      - { id: knee, age: [30, 34], fork: knee, w: 2, set: [knee], text: 马教练的膝盖不行了，站在池边吹哨，不下水了。, mine: { text: 往后上楼，挎着你的胳膊, mood: 2 } }
+      - { id: fit, age: [30, 34], fork: knee, w: 1, sway: { fk_ma_knee: 7 }, set: [fit], text: 马教练养好了膝盖，头一天就偷着下了水。, mine: { text: 是你给望的风, mood: 5 } }
+      - { id: star, age: [39, 44], st: [team], fork: star, w: 1, sway: { fk_ma_kid: 5, fk_ma_cheer: 4 }, set: [star], text: 马教练带的孩子上了大赛，游末一棒，全楼都开着电视。, mine: { text: 喊得最响的，是你们家, mood: 5 } }
+      - { id: over, age: [39, 44], st: [team], fork: star, w: 2, set: [over], drop: [team], text: 马教练的队散了，泳帽洗干净，叠在箱子里。, mine: { text: 给你留了一顶，说夏天用, mood: 2 } }
+      - { id: miao, age: [43, 46], with: { miao: [sport] }, text: 马教练看上了苗苗，说这孩子跑起来，马尾是横着的。, mine: { text: 先来跟你打听，苗苗怕不怕水, mood: 3 } }
+      - { id: aqua, age: [52, 57], fork: aqua, set: [aqua], text: 马教练退了，在澡堂的大池子里教一群老人憋气。, mine: { text: 靠墙那个位子，给你留着, mood: 4 } }
+      - { id: gone, age: [70, 77], fork: end, end: died, text: 马教练走了。那天池子边上站满了人，谁也没先下水。 }
+    calls:
+      - { way: fk_ma_watch }
+      - { way: fk_ma_team, st: [team], lv: 1, why: 这会儿手底下没有队 }
+      - { way: fk_ma_slow, st: [aqua], lv: 1, why: 马教练还没退呢 }
+    days:
+      - { no: [coach], slots: [morning, evening], map: river, at: 820, work: exercise, do: 在河边压腿 }
+      - { no: [coach], slots: [am, pm], do: 在队里练着 }
+      - { st: [aqua], slots: [am, pm], map: park, at: 1000, work: call, do: 带一群老人踢腿 }
+      - { slots: [am, pm], do: 在池边吹哨 }
+      - { slots: [morning], map: river, at: 820, work: call, do: 在河边喊口令 }
+      - { slots: [evening], map: street, at: 1080, work: gaze, do: 在楼下看谁没动 }
+      - { slots: [night], do: 在家冰着膝盖 }
+    says:
+      - { ages: [11, 30], text: 会游吗？不会？明天早上六点。 }
+      - { ages: [11, 60], text: 你今天走了多少步？ }
+      - { st: [team], text: 憋住！没说你，说池子里的。 }
+      - { st: [star], text: 那孩子的帽子，还是头一顶。 }
+      - { st: [knee], text: 不疼。你走你的，我慢点。 }
+      - { st: [aqua], text: 你也来，池子里没人看你肚子。 }
+      - { mem: lap, text: 那段河你还记得吗？水真凉。 }
+      - { mem: knee, text: 多亏你拽我去，要不我得爬楼。 }
+    asks:
+      - { id: fa_ma_lap, ages: [13, 40], text: 马教练站在河边脱鞋：「今天水好，下不下？」, options: [ { label: 下, text: 游到对岸，两个人哆嗦着分了一条毛巾。, mood: 12, fk: 12, mem: lap }, { label: 在岸上拿表, text: 你报慢了两秒，马教练又游了一遍。, xp: 9, fk: 9 } ] }
+      - { id: fa_ma_knee, ages: [27, 33], no: [knee, fit], text: 马教练下楼梯，扶着墙一步一步挪，说没事。, options: [ { label: 拽着去看大夫, text: 大夫还没开口，马教练先说，不许说不让游。, mood: 6, fk: 13, mem: knee }, { label: 陪着慢慢下楼, text: 三层楼下了十分钟，一路都在说别的。, mood: 8, fk: 8 } ] }
+      - { id: fa_ma_kid, ages: [27, 42], st: [team], text: 马教练问你：「见过手脚特别大的孩子没有？」, options: [ { label: 想起来一个, text: 头一天哭着来的，第三天哭着不肯走。, mood: 9, fk: 12, mem: kid }, { label: 先去喊场加油, text: 喊劈了嗓子。六个孩子，有四个比平常快。, mood: 12, fk: 10, mem: cheer } ] }
+      - { id: fa_ma_walk, ages: [55, 90], st: [aqua], text: 马教练在楼下喊你：「别躺着！躺着才老得快！」, options: [ { label: 下楼, text: 绕着楼走了三圈，马教练说这叫热身。, mood: 12, fk: 9 }, { label: 从窗户里踢两下腿, text: 马教练在底下数，一二，一二，没有，再来。, mood: 14, fk: 8 } ] }
+
+  # ================================================================ 老了才搬来的
+  - id: dong
+    name: 冬冬
+    kin: 三楼新搬来的孩子
+    sex: m
+    born: -50
+    since: 56
+    temper: [话多, 怕黑, 爱拆东西]
+    want: 快点长大
+    meets: 三楼搬来一家三口，大人回来得晚。冬冬坐在楼梯上，问你家有没有灯。
+    top: "#E0A64C"
+    fond: [chess, photo]
+    gives:
+      2: { text: 东西坏了，喊一声就下来, mood: 2 }
+      3: { text: 放了学，先到你这儿报个到, mood: 3 }
+      4: { text: 下楼有人扶，还不说是在扶, mood: 4 }
+    bye: { near: 把楼里的灯都打开了，说不是我怕黑。, far: 站在楼梯上，没往下走。 }
+    mems:
+      lamp: 给冬冬留过一盏灯
+      clock: 让冬冬拆过你家的钟
+      board: 教冬冬下过棋
+      wheel: 教会冬冬骑车
+    turns:
+      - { id: gear, age: [58, 60], text: 冬冬把家里的钟拆了，装回去，多出来一个齿轮。, mine: { text: 多的那个齿轮，送给你了, mood: 4 } }
+      - { id: chess, age: [61, 64], fork: like, w: 1, sway: { fk_ding_chess: 5, fk_dong_board: 5 }, set: [chess], text: 冬冬迷上了下棋，输了不走，赢了也不走。, mine: { text: 跟你下了一夏天，你让过两回, mood: 5 } }
+      - { id: radio, age: [61, 64], fork: like, w: 1, sway: { fk_dong_clock: 5 }, set: [fix], text: 冬冬把全楼的收音机都修了一遍，有两台真修好了。, mine: { text: 修好的那两台，有一台是你家的, mood: 5 } }
+      - { id: tall, age: [65, 67], text: 冬冬一个夏天长了一头，进门得先低下脑袋。, mine: { text: 你家门框上的印子，不够用了, mood: 4 } }
+      - { id: away, age: [68, 70], fork: go, w: 2, set: [away], text: 冬冬考去了外地，走那天把楼道的灯泡全换了一遍。 }
+      - { id: near, age: [68, 70], fork: go, w: 1, sway: { fk_dong_lamp: 3, fk_dong_wheel: 2 }, set: [near], text: 冬冬在本市念书，礼拜五晚上准回来。, mine: { text: 先敲你家的门，再回自己家, mood: 5 } }
+      - { id: back, age: [73, 76], st: [away], fork: back, drop: [away], text: 冬冬回来了，包还没放下，先问楼道的灯亮不亮。 }
+      - { id: shop, age: [77, 80], fork: shop, no: [away], set: [shop], text: 冬冬开了间修东西的小铺，玻璃上写着：都能修。, mine: { text: 你那台收音机，摆在正中间, mood: 5 } }
+      - { id: stair, age: [82, 86], text: 冬冬给楼道装上了一跺脚就亮的灯，说省得有人怕黑。, mine: { text: 你回家那几步，一直是亮的, mood: 5 } }
+    calls:
+      - { way: fk_dong_fix }
+      - { way: fk_dong_wheel, lv: 1 }
+    days:
+      - { st: [away], slots: [morning, am, pm, evening], do: 在外地上学 }
+      - { ages: [56, 63], slots: [am, pm], map: primary, at: 1100, work: gaze, do: 在学校，多半在走神 }
+      - { ages: [56, 63], slots: [morning, evening], map: street, at: 1500, work: gaze, do: 在楼下等大人 }
+      - { ages: [64, 72], slots: [am, pm], do: 在桥那边上学 }
+      - { st: [shop], slots: [am, pm, evening], map: street, at: 1500, work: carry, do: 在小铺里修东西 }
+      - { slots: [morning, evening], map: street, at: 1500, work: gaze, do: 在楼下修辆车 }
+      - { slots: [am, pm], do: 给人打下手 }
+      - { slots: [night], do: 屋里的灯全开着 }
+    says:
+      - { ages: [56, 63], text: 你家的灯怎么这么亮？ }
+      - { ages: [56, 64], text: 你们家的钟走得准吗？我能看看吗？ }
+      - { ages: [64, 72], text: 我现在不怕黑了。有一点。 }
+      - { ages: [68, 95], text: 慢点，这儿有一级台阶。 }
+      - { st: [chess], text: 你先走，我让你一匹马。 }
+      - { st: [shop], text: 拿来，我给你看看。 }
+      - { mem: lamp, text: 那盏灯，我到现在还记着呢。 }
+      - { mem: clock, text: 多出来那个齿轮，你还留着吗？ }
+      - { mem: wheel, text: 你那会儿松手了，我早就知道。 }
+    asks:
+      - { id: fa_dong_lamp, ages: [56, 62], text: 冬冬坐在楼梯上：「我家没人。我不怕，就是黑。」, options: [ { label: 把门开着, text: 灯照出去一大截，冬冬挪到了亮的那一格。, mood: 12, fk: 13, mem: lamp }, { label: 叫进来写作业, text: 写了三行，问了十一个为什么。, mood: 12, fk: 11, mem: lamp } ] }
+      - { id: fa_dong_clock, ages: [57, 64], text: 冬冬盯着你家的钟：「我能看看里头吗？」, options: [ { label: 让冬冬拆, text: 拆了一桌子。装回去，一天慢五分钟。, mood: 11, fk: 12, mem: clock }, { label: 一块儿拆, text: 两个人趴在地上找一颗螺丝，找到天黑。, mood: 14, fk: 11, mem: clock } ] }
+      - { id: fa_dong_board, ages: [59, 64], text: 冬冬抱来一盒棋：「马为什么这么走？」, options: [ { label: 从头教, text: 教到炮，冬冬问，炮为什么不能自己走回家。, mood: 12, fk: 11, mem: board }, { label: 先下一盘再说, text: 冬冬输了，把棋盘转过去，说从你那边再来。, mood: 13, fk: 9 } ] }
+      - { id: fa_dong_new, ages: [66, 95], no: [away], text: 冬冬蹲在你旁边教你用新东西：「点这儿。不是，这儿。」, options: [ { label: 拿本子记下来, text: 记了两页。冬冬把字给你描大了一圈。, xp: 12, fk: 8 }, { label: 让冬冬慢点讲, text: 讲到第四遍，两个人都笑得讲不下去。, mood: 14, fk: 8 } ] }

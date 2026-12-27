@@ -1,4 +1,4 @@
-// 街坊朋友（server/src/folk.ts、part_folk.ts，docs/FOLK.md）：九个人各过各的一辈子，记得你做过什么；常走动的自己就近，不用一直点。
+// 街坊朋友（server/src/folk.ts、part_folk.ts，docs/FOLK.md）：十二个人各过各的一辈子，记得你做过什么；常走动的自己就近，不用一直点。
 import assert from "node:assert/strict";
 import { G, C, J, NAMES } from "./harness.mjs";
 import { periodCheck, periodTable } from "../../tools/period.mjs";
@@ -47,7 +47,7 @@ function playLife(seed, near = []) {
     }
   }
   assert.deepEqual(J(at(5, 60).folk), J(at(5, 60).folk), "同一个种子，同一条命");
-  console.log("✓ 九个人各过各的：每人至少变三回 / 一岁最多一件 / 岔路只走一条 / 写了的大事都出得来");
+  console.log("✓ 十二个人各过各的：每人至少变三回 / 一岁最多一件 / 岔路只走一条 / 写了的大事都出得来");
 }
 
 // ---------- 他们的事碰得着我 ----------

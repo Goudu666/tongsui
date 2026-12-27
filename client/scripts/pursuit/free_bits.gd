@@ -201,7 +201,7 @@ class WayTicket extends BaseButton:
 		var w := r.size.x - 40.0
 		var ink := P.INK if not disabled else P.INK_MID
 		var fs := 38
-		while fs > P.FS_LABEL and Ink.width(P.serif(), title, fs) > w - (96.0 if now else 0.0):
+		while fs > P.FS_CAPTION and Ink.width(P.serif(), title, fs) > w - (96.0 if now else 0.0):
 			fs -= 2
 		Kit.text(self, Vector2(x, y + 54.0), title, fs, ink, false, w, P.serif())
 		if now:

@@ -1,5 +1,5 @@
 {
- "version": "5cad0753a7b0",
+ "version": "bdb638dae88f",
  "drama": {
   "recall": {
    "letter": {
@@ -41447,6 +41447,1042 @@
    "dissonance": null,
    "folk": {
     "who": "duan"
+   },
+   "catches": []
+  },
+  {
+   "id": "ff_bai_ladder",
+   "kind": "solo",
+   "stage": "teen",
+   "seasons": [],
+   "weight": 4,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 13,
+    "maxAge": 18,
+    "notFlags": [
+     "fk_bai_hold"
+    ]
+   },
+   "title": "三滴红漆",
+   "text": "白叔在梯子上写招牌，风大，梯子晃。他低头看见了你。",
+   "options": [
+    {
+     "id": "hold",
+     "text": "两只手扶住",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "body": 0.1,
+       "mood": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "fk_bai_hold"
+      ],
+      "folk": {
+       "bai": 11
+      }
+     },
+     "after": "写完了，他下来先看你的手。手心里两道梯子印。"
+    },
+    {
+     "id": "shout",
+     "text": "在底下喊左边低了",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.1,
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "folk": {
+       "bai": 8
+      }
+     },
+     "after": "白叔量了量，左边还真低了一指。"
+    },
+    {
+     "id": "wait",
+     "text": "站着看他写完",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.2
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "folk": {
+       "bai": 6
+      }
+     },
+     "after": "末一笔收住，他长出一口气。你也是。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "folk": {
+    "who": "bai",
+    "no": [
+     "idle"
+    ]
+   },
+   "catches": []
+  },
+  {
+   "id": "ff_bai_idle",
+   "kind": "solo",
+   "stage": "young",
+   "seasons": [],
+   "weight": 5,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 21,
+    "maxAge": 30
+   },
+   "title": "没人要的红漆",
+   "text": "招牌都改成印的了。白叔把剩下的红漆拎到楼下，问谁家用得着。",
+   "options": [
+    {
+     "id": "sign",
+     "text": "请他写自家的门牌",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "fk_bai_sign"
+      ],
+      "folk": {
+       "bai": 12
+      }
+     },
+     "after": "门牌写好了，比整条街的招牌都小，也都亮。"
+    },
+    {
+     "id": "kids",
+     "text": "说，教孩子画画吧",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 2
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "fk_bai_sign"
+      ],
+      "folk": {
+       "bai": 10
+      }
+     },
+     "after": "白叔没接话。第二天，他问你鸡蛋多少钱一斤。"
+    },
+    {
+     "id": "take",
+     "text": "把红漆拎回家",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "folk": {
+       "bai": 4
+      }
+     },
+     "after": "红漆在阳台上放了好些年，盖子锈住了。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "folk": {
+    "who": "bai",
+    "st": [
+     "idle"
+    ]
+   },
+   "catches": []
+  },
+  {
+   "id": "ff_bai_wall",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 6,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 33,
+    "maxAge": 37,
+    "notFlags": [
+     "fk_bai_wall"
+    ]
+   },
+   "title": "一面白墙",
+   "text": "街口空着一面白墙。白叔每天路过，都站一会儿。",
+   "options": [
+    {
+     "id": "ask",
+     "text": "替他去问这墙归谁",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "fk_bai_wall"
+      ],
+      "folk": {
+       "bai": 13
+      }
+     },
+     "after": "问到第三家，人家说，画吧，别画得吓人。"
+    },
+    {
+     "id": "night",
+     "text": "说，夜里画，画完再说",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "folk": {
+       "bai": 9
+      }
+     },
+     "after": "白叔笑了，说那得是贼。回去路上他又看了一眼。"
+    },
+    {
+     "id": "stand",
+     "text": "陪他站一会儿",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 2
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "folk": {
+       "bai": 8
+      }
+     },
+     "after": "站到天黑，他拿手在空中描了一个窗户。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "folk": {
+    "who": "bai",
+    "no": [
+     "wall",
+     "grey"
+    ]
+   },
+   "catches": []
+  },
+  {
+   "id": "ff_bai_gift",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 3,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 46,
+    "maxAge": 57
+   },
+   "title": "卷着的画",
+   "text": "白叔送来一卷画，说回家再看。打开，是你二十岁的样子。他那时候就画了。",
+   "options": [
+    {
+     "id": "hang",
+     "text": "挂在正当中",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 8
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "folk": {
+       "bai": 9
+      }
+     },
+     "after": "来的人都问那是谁。你说，一个亲戚。"
+    },
+    {
+     "id": "ask",
+     "text": "去问他怎么才给",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 7
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "folk": {
+       "bai": 9
+      }
+     },
+     "after": "白叔说，那会儿画得不像，得等你长成这样。"
+    },
+    {
+     "id": "roll",
+     "text": "卷好，收起来",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "folk": {
+       "bai": 6
+      }
+     },
+     "after": "隔几年打开看一回，每回都觉得比上回年轻。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "folk": {
+    "who": "bai",
+    "lv": 2
+   },
+   "catches": []
+  },
+  {
+   "id": "ff_ma_dawn",
+   "kind": "solo",
+   "stage": "teen",
+   "seasons": [],
+   "weight": 4,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 13,
+    "maxAge": 18
+   },
+   "title": "早上六点",
+   "text": "早上六点，马教练在楼下喊你的名字，整栋楼都醒了。",
+   "options": [
+    {
+     "id": "down",
+     "text": "穿上鞋就下去",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "body": 0.2,
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "fk_ma_lap"
+      ],
+      "folk": {
+       "ma": 11
+      }
+     },
+     "after": "水真凉。游到对岸，两个人哆嗦着分了一条毛巾。"
+    },
+    {
+     "id": "window",
+     "text": "从窗户里应一声",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": 2
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "folk": {
+       "ma": 5
+      }
+     },
+     "after": "应完又睡着了。她在底下跑完了两个人的份。"
+    },
+    {
+     "id": "tomorrow",
+     "text": "说，明天一定",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 1
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "folk": {
+       "ma": 6
+      }
+     },
+     "after": "第二天早上六点，整栋楼又醒了一回。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "folk": {
+    "who": "ma"
+   },
+   "catches": []
+  },
+  {
+   "id": "ff_ma_cheer",
+   "kind": "solo",
+   "stage": "young",
+   "seasons": [],
+   "weight": 5,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 24,
+    "maxAge": 32,
+    "notFlags": [
+     "fk_ma_cheer"
+    ]
+   },
+   "title": "看台",
+   "text": "马教练的队比赛，看台上空着大半。孩子们一个劲往上看。",
+   "options": [
+    {
+     "id": "yell",
+     "text": "一个人喊出十个人的响",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "fk_ma_cheer"
+      ],
+      "folk": {
+       "ma": 12
+      }
+     },
+     "after": "第三道那个孩子抬头找了一眼，呛了口水，还是赢了。"
+    },
+    {
+     "id": "call",
+     "text": "把整栋楼的人叫来",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.2,
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "fk_ma_cheer"
+      ],
+      "folk": {
+       "ma": 13
+      }
+     },
+     "after": "来了二十多个，有人不知道是看什么，喊得最响。"
+    },
+    {
+     "id": "sit",
+     "text": "坐着看完",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "folk": {
+       "ma": 6
+      }
+     },
+     "after": "散场，马教练走过来，把哨子在你眼前晃了晃。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "folk": {
+    "who": "ma",
+    "st": [
+     "team"
+    ]
+   },
+   "catches": []
+  },
+  {
+   "id": "ff_ma_stairs",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 3,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 36,
+    "maxAge": 52
+   },
+   "title": "三层楼",
+   "text": "楼梯上，马教练扶着墙，一步一步往下挪。看见你，她站直了。",
+   "options": [
+    {
+     "id": "arm",
+     "text": "伸过一只胳膊",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "folk": {
+       "ma": 10
+      }
+     },
+     "after": "她没扶，胳膊倒是伸过来了，挎着你走到一楼。"
+    },
+    {
+     "id": "race",
+     "text": "说，比谁慢",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "folk": {
+       "ma": 11
+      }
+     },
+     "after": "你输了。她说，你那是抢步，不算。"
+    },
+    {
+     "id": "ahead",
+     "text": "走在前头，走慢点",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 2
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "folk": {
+       "ma": 7
+      }
+     },
+     "after": "走到一楼，她说，你今天腿脚不行啊。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "folk": {
+    "who": "ma",
+    "st": [
+     "knee"
+    ]
+   },
+   "catches": []
+  },
+  {
+   "id": "ff_ma_pool",
+   "kind": "solo",
+   "stage": "old",
+   "seasons": [],
+   "weight": 3,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 62,
+    "maxAge": 76
+   },
+   "title": "闭气",
+   "text": "马教练在澡堂里摁着你的头：吸气，下去，数到十。",
+   "options": [
+    {
+     "id": "ten",
+     "text": "数到十",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "body": 0.2,
+       "mood": 8
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "folk": {
+       "ma": 9
+      }
+     },
+     "after": "冒上来，一池子人给你数到了十四。"
+    },
+    {
+     "id": "three",
+     "text": "数到三，冒上来",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 9
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "folk": {
+       "ma": 8
+      }
+     },
+     "after": "她说三也行，昨天你才两下。"
+    },
+    {
+     "id": "splash",
+     "text": "泼她一脸水",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 9
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "folk": {
+       "ma": 8
+      }
+     },
+     "after": "哨子进了水，吹出来是个泡泡。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "folk": {
+    "who": "ma"
+   },
+   "catches": []
+  },
+  {
+   "id": "ff_dong_light",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 5,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 57,
+    "maxAge": 59
+   },
+   "title": "楼梯上",
+   "text": "楼道灯坏了。三楼的冬冬坐在你家门口那一级，说不是在等谁。",
+   "options": [
+    {
+     "id": "open",
+     "text": "把门开着",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "fk_dong_lamp"
+      ],
+      "folk": {
+       "dong": 13
+      }
+     },
+     "after": "冬冬一点一点往亮的地方挪，挪到了你家门槛上。"
+    },
+    {
+     "id": "bulb",
+     "text": "搬椅子换灯泡",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "fk_dong_lamp"
+      ],
+      "folk": {
+       "dong": 10
+      }
+     },
+     "after": "灯亮了，他抬头看了半天，问里头那根丝累不累。"
+    },
+    {
+     "id": "sit",
+     "text": "也在楼梯上坐下",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "folk": {
+       "dong": 11
+      }
+     },
+     "after": "坐了一会儿，他说，两个人就不怎么黑了。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "folk": {
+    "who": "dong"
+   },
+   "catches": []
+  },
+  {
+   "id": "ff_dong_wheel",
+   "kind": "solo",
+   "stage": "old",
+   "seasons": [],
+   "weight": 4,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 61,
+    "maxAge": 66,
+    "notFlags": [
+     "fk_dong_wheel"
+    ]
+   },
+   "title": "别松手",
+   "text": "冬冬推来一辆大一号的车：「你扶着我，别松手。」",
+   "options": [
+    {
+     "id": "let",
+     "text": "跑起来，悄悄松开",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 9
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "fk_dong_wheel"
+      ],
+      "folk": {
+       "dong": 13
+      }
+     },
+     "after": "骑出去老远他才回头。你站在原地，手还伸着。"
+    },
+    {
+     "id": "hold",
+     "text": "一直扶着",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 7
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "fk_dong_wheel"
+      ],
+      "folk": {
+       "dong": 11
+      }
+     },
+     "after": "扶着跑了一下午，第二天你下不了楼，他来看你。"
+    },
+    {
+     "id": "seat",
+     "text": "先把车座调低",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "folk": {
+       "dong": 9
+      }
+     },
+     "after": "调低两指，他自己就骑走了。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "folk": {
+    "who": "dong"
+   },
+   "catches": []
+  },
+  {
+   "id": "ff_dong_call",
+   "kind": "solo",
+   "stage": "old",
+   "seasons": [],
+   "weight": 4,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 69,
+    "maxAge": 75
+   },
+   "title": "外地打来的",
+   "text": "冬冬从外地打来，问你家门口那盏灯，还亮不亮。",
+   "options": [
+    {
+     "id": "yes",
+     "text": "说亮着呢，天天亮",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 9
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "folk": {
+       "dong": 10
+      }
+     },
+     "after": "那头半天没说话，说，那就行。"
+    },
+    {
+     "id": "no",
+     "text": "说坏了，等你回来修",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 9
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "folk": {
+       "dong": 11
+      }
+     },
+     "after": "过了两个礼拜他回来了，兜里揣着个灯泡。"
+    },
+    {
+     "id": "ask",
+     "text": "问他那边黑不黑",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 8
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "folk": {
+       "dong": 10
+      }
+     },
+     "after": "他说，这边的灯，一拍手就亮，没意思。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "folk": {
+    "who": "dong",
+    "st": [
+     "away"
+    ]
+   },
+   "catches": []
+  },
+  {
+   "id": "ff_dong_arm",
+   "kind": "solo",
+   "stage": "old",
+   "seasons": [],
+   "weight": 3,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 74,
+    "maxAge": 92
+   },
+   "title": "最后一级",
+   "text": "下楼，冬冬走在你前头半步，手往后伸着，也不说话。",
+   "options": [
+    {
+     "id": "take",
+     "text": "扶上去",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 9
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "folk": {
+       "dong": 9
+      }
+     },
+     "after": "到了平地，他也没松开。"
+    },
+    {
+     "id": "tease",
+     "text": "问他还怕不怕黑",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 10
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "folk": {
+       "dong": 9
+      }
+     },
+     "after": "他说怕，所以你走我后头。"
+    },
+    {
+     "id": "alone",
+     "text": "自己下，让他看着",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "body": 0.1,
+       "mood": 7
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "folk": {
+       "dong": 7
+      }
+     },
+     "after": "他站在底下，两只手一直半张着。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "folk": {
+    "who": "dong",
+    "no": [
+     "away"
+    ],
+    "lv": 2
    },
    "catches": []
   },
@@ -248170,6 +249206,267 @@
       ]
      },
      {
+      "id": "fk_dong_fix",
+      "name": "看冬冬拆东西",
+      "lv": 0,
+      "spots": [
+       "office_desk",
+       "away_desk",
+       "desk_qing",
+       "kid_desk_qing",
+       "desk_mei",
+       "kid_desk_mei",
+       "compound_desk_qing",
+       "compound_kid_desk_qing",
+       "compound_desk_mei",
+       "compound_kid_desk_mei",
+       "middle_desk",
+       "new_desk",
+       "kid_new_desk",
+       "nook_desk_qing",
+       "nook_desk_mei",
+       "class_desk",
+       "rent_desk",
+       "tongzi_desk_qing",
+       "tongzi_kid_desk_qing",
+       "tongzi_desk_mei",
+       "tongzi_kid_desk_mei",
+       "villa_desk_qing",
+       "villa_kid_desk_qing",
+       "villa_desk_mei",
+       "villa_kid_desk_mei",
+       "yard_desk_qing",
+       "yard_kid_desk_qing",
+       "yard_desk_mei",
+       "yard_kid_desk_mei",
+       "bike_shed",
+       "bike_bench"
+      ],
+      "anywhere": true,
+      "like": "side_fix",
+      "requires": {
+       "minAge": 56
+      },
+      "stats": {
+       "mind": 0.2
+      },
+      "needs": {
+       "energy": -1,
+       "mood": 8
+      },
+      "money": 0,
+      "xp": 1,
+      "says": {
+       "raw": [
+        "这个弹簧是哪儿的。",
+        "刚才还有一颗螺丝。",
+        "你先别按。",
+        "冒烟了没有。"
+       ],
+       "good": [
+        "一样一样摆开。",
+        "照着拆的时候倒着来。",
+        "手电给我，我照着。",
+        "响了！"
+       ]
+      },
+      "makes": [
+       {
+        "id": "gear",
+        "title": "一盒多出来的零件",
+        "text": "每拆一样，多出来一两个。冬冬都攒在一个铁盒里，说早晚用得上。",
+        "rounds": 4,
+        "lv": 0,
+        "requires": {}
+       },
+       {
+        "id": "alarm",
+        "title": "又响起来的闹钟",
+        "text": "闹钟响了，停不下来。两个人拿枕头捂着，笑得喘不上气。",
+        "rounds": 6,
+        "lv": 0,
+        "requires": {},
+        "again": true,
+        "keep": false,
+        "also": [
+         "今天修的是手电筒，修好了，天正好黑。",
+         "今天拆开的是把锁，里头卡着半根火柴。",
+         "没修好。冬冬说先放着，它今天不想好。",
+         "修好了一只表，走得比谁都快。"
+        ],
+        "nth": [
+         {
+          "at": 6,
+          "title": "全楼的破烂",
+          "text": "楼道里排了一溜，一样一张条子，写着毛病，都是给冬冬的。"
+         }
+        ]
+       },
+       {
+        "id": "lamp",
+        "title": "一盏自己做的灯",
+        "text": "灯罩是饼干盒剪的，插上电，墙上全是小星星。冬冬说放你家。",
+        "rounds": 9,
+        "lv": 2,
+        "requires": {},
+        "feat": true
+       }
+      ]
+     },
+     {
+      "id": "fk_bai_ladder",
+      "name": "给白叔扶梯子",
+      "lv": 1,
+      "spots": [
+       "cinema_poster",
+       "store_window",
+       "bike_bench"
+      ],
+      "anywhere": true,
+      "like": "help_out",
+      "requires": {
+       "minAge": 9,
+       "maxAge": 64
+      },
+      "stats": {
+       "body": 0.1,
+       "charm": 0.15
+      },
+      "needs": {
+       "energy": -3,
+       "mood": 5
+      },
+      "money": 0,
+      "xp": 1,
+      "says": {
+       "raw": [
+        "漆滴我脖子里了。",
+        "左边低了吧。",
+        "我手麻了，不敢动。",
+        "这是个什么字。"
+       ],
+       "good": [
+        "稳着呢，您写。",
+        "红漆在第二桶。",
+        "这一笔拉得直。",
+        "底下有人喊好。"
+       ]
+      },
+      "makes": [
+       {
+        "id": "drop",
+        "title": "一件带红点的褂子",
+        "text": "袖子上三滴红漆，洗不掉。走在街上，有人一看就知道你是跟谁的。",
+        "rounds": 4,
+        "lv": 1,
+        "requires": {}
+       },
+       {
+        "id": "sign",
+        "title": "一块新招牌",
+        "text": "招牌挂上去，白叔退到马路对面看，你也跟着退了几步。",
+        "rounds": 6,
+        "lv": 1,
+        "requires": {},
+        "again": true,
+        "keep": false,
+        "also": [
+         "店主人嫌字太大，白叔说，那你把店改小点。",
+         "写到末一笔下雨了，两个人撑着一块油布等到天黑。",
+         "今天写的是粮店，路过的都念了一遍，念得白叔耳朵红了。"
+        ],
+        "nth": [
+         {
+          "at": 6,
+          "title": "半条街的招牌",
+          "text": "从街口数到桥头，十一块。白叔说，有一半是你扶出来的。"
+         }
+        ]
+       },
+       {
+        "id": "stroke",
+        "title": "白叔让你添的一点",
+        "text": "整块招牌就差一个点，白叔把笔递给你。那个点有一点歪，没改。",
+        "rounds": 8,
+        "lv": 3,
+        "requires": {},
+        "feat": true
+       }
+      ]
+     },
+     {
+      "id": "fk_ma_watch",
+      "name": "给马教练掐表",
+      "lv": 1,
+      "spots": [
+       "river_rail",
+       "river_bank",
+       "middle_yard"
+      ],
+      "anywhere": true,
+      "like": "listen",
+      "requires": {
+       "minAge": 11
+      },
+      "stats": {
+       "body": 0.1,
+       "mind": 0.1
+      },
+      "needs": {
+       "energy": -1,
+       "mood": 5
+      },
+      "money": 0,
+      "xp": 1,
+      "says": {
+       "raw": [
+        "我是不是按早了。",
+        "这表怎么停。",
+        "太远了，看不清手。",
+        "刚才那圈算不算。"
+       ],
+       "good": [
+        "比昨天快两秒。",
+        "还有半圈。",
+        "手碰着了，停。",
+        "这口气憋得长。"
+       ]
+      },
+      "makes": [
+       {
+        "id": "book",
+        "title": "一本记满数的本子",
+        "text": "一天一行，记了三年。快一秒的那天，马教练在边上画了个太阳。",
+        "rounds": 5,
+        "lv": 1,
+        "requires": {}
+       },
+       {
+        "id": "whistle",
+        "title": "一只吹不响的哨子",
+        "text": "哨子里的小球没了，马教练舍不得扔，给了你，说挂着也威风。",
+        "rounds": 6,
+        "lv": 1,
+        "requires": {}
+       },
+       {
+        "id": "six",
+        "title": "早上六点的河",
+        "text": "水面上起了一层白气。马教练上来，头一句话问的是几秒。",
+        "rounds": 6,
+        "lv": 1,
+        "requires": {},
+        "again": true,
+        "keep": false,
+        "also": [
+         "今天慢了三秒，马教练说是风的事。",
+         "今天多游了一个来回，说是你数错了。",
+         "岸上站了五六个看的，马教练游得特别直。"
+        ]
+       }
+      ]
+     },
+     {
       "id": "fk_fang_walk",
       "name": "陪方小雨走夜路",
       "lv": 1,
@@ -248481,6 +249778,79 @@
       ]
      },
      {
+      "id": "fk_dong_wheel",
+      "name": "教冬冬骑车",
+      "lv": 2,
+      "spots": [
+       "school_yard",
+       "square_ground",
+       "alley_rope"
+      ],
+      "anywhere": true,
+      "like": "play_alley",
+      "requires": {
+       "minAge": 57,
+       "maxAge": 66
+      },
+      "stats": {
+       "body": 0.25
+      },
+      "needs": {
+       "energy": -4,
+       "mood": 9
+      },
+      "money": 0,
+      "xp": 1,
+      "says": {
+       "raw": [
+        "我跑不动了，你慢点。",
+        "看前头，别看轮子。",
+        "刹车！那是刹车！",
+        "我没松手，真没松。"
+       ],
+       "good": [
+        "骑，骑，接着骑。",
+        "我早就松手了。",
+        "拐弯先看后头。",
+        "按铃，那边有人。"
+       ]
+      },
+      "makes": [
+       {
+        "id": "knee",
+        "title": "一块膝盖上的疤",
+        "text": "冬冬摔了一跤没哭，先问车有没有事。",
+        "rounds": 4,
+        "lv": 2,
+        "requires": {}
+       },
+       {
+        "id": "loop",
+        "title": "骑完的一大圈",
+        "text": "冬冬绕着楼骑了一大圈，回来的时候，你还扶着腰喘。",
+        "rounds": 6,
+        "lv": 2,
+        "requires": {},
+        "again": true,
+        "keep": false,
+        "also": [
+         "今天冬冬带着你，骑了十来步，两个人都不敢出声。",
+         "车链子掉了，两双手黑得一模一样。",
+         "骑到路口，冬冬头一回自己停下，等你走过来。"
+        ]
+       },
+       {
+        "id": "hand",
+        "title": "松开手的那一回",
+        "text": "你松了手，冬冬骑出去老远。你站在原地，手还那么伸着。",
+        "rounds": 8,
+        "lv": 3,
+        "requires": {},
+        "feat": true
+       }
+      ]
+     },
+     {
       "id": "fk_duan_box",
       "name": "帮段飞搬箱子",
       "lv": 2,
@@ -248570,6 +249940,86 @@
       ]
      },
      {
+      "id": "fk_bai_face",
+      "name": "坐着让白叔画",
+      "lv": 3,
+      "spots": [
+       "river_rail",
+       "compound_bench",
+       "lake_bench"
+      ],
+      "anywhere": true,
+      "like": "listen",
+      "requires": {
+       "minAge": 9,
+       "maxAge": 64
+      },
+      "stats": {
+       "charm": 0.25,
+       "mind": 0.05
+      },
+      "needs": {
+       "energy": 2,
+       "mood": 5
+      },
+      "money": 0,
+      "xp": 1,
+      "says": {
+       "raw": [
+        "鼻子痒。",
+        "还要多久。",
+        "我能看一眼吗。",
+        "腿麻了，左边那条。"
+       ],
+       "good": [
+        "您画，我想会儿事。",
+        "今天光好。",
+        "我是不是比去年老了。",
+        "眉毛别画那么凶。"
+       ]
+      },
+      "makes": [
+       {
+        "id": "ear",
+        "title": "一张只画了耳朵的画",
+        "text": "画了一下午，只画了一只耳朵。白叔说，你这只耳朵长得好。",
+        "rounds": 4,
+        "lv": 3,
+        "requires": {}
+       },
+       {
+        "id": "face",
+        "title": "又一年的画像",
+        "text": "白叔把去年那张也拿出来，两张并着看，谁也没说话。",
+        "rounds": 6,
+        "lv": 3,
+        "requires": {},
+        "again": true,
+        "also": [
+         "今年画得快，白叔说，闭着眼也画得出来。",
+         "今年多画了一条皱纹，白叔问要不要擦，你说留着。",
+         "今年背后添了一棵树，去年还没有。"
+        ],
+        "nth": [
+         {
+          "at": 5,
+          "title": "一本你",
+          "text": "白叔把历年的画订成了一本，从头翻到尾，像你自己长大了一遍。"
+         }
+        ]
+       },
+       {
+        "id": "behind",
+        "title": "一张背影",
+        "text": "白叔从来没说过画了这张。你走在前头，影子拖得老长。",
+        "rounds": 9,
+        "lv": 5,
+        "requires": {},
+        "feat": true
+       }
+      ]
+     },
+     {
       "id": "fk_tian_hall",
       "name": "给田壮跑堂",
       "lv": 3,
@@ -248655,6 +250105,85 @@
         "requires": {},
         "again": true,
         "vary": true
+       }
+      ]
+     },
+     {
+      "id": "fk_ma_team",
+      "name": "陪小队下水",
+      "lv": 4,
+      "spots": [
+       "river_bank",
+       "palace_pool",
+       "sea_swim"
+      ],
+      "anywhere": true,
+      "like": "learn_swim",
+      "requires": {
+       "minAge": 18,
+       "maxAge": 60
+      },
+      "stats": {
+       "body": 0.35
+      },
+      "needs": {
+       "energy": -6,
+       "mood": 7
+      },
+      "money": 0,
+      "xp": 1,
+      "says": {
+       "raw": [
+        "水进耳朵了。",
+        "前头那个孩子怎么没影了。",
+        "我抽筋了，左腿。",
+        "怎么一个都不喘。"
+       ],
+       "good": [
+        "换气，抬头。",
+        "贴着边，跟我来。",
+        "末一个，接上了。",
+        "都数一遍，六个，齐了。"
+       ]
+      },
+      "makes": [
+       {
+        "id": "cap",
+        "title": "一顶写着名字的泳帽",
+        "text": "孩子们拿油笔在帽子上写了你的名字，下水就花了，又写了一遍。",
+        "rounds": 5,
+        "lv": 4,
+        "requires": {}
+       },
+       {
+        "id": "relay",
+        "title": "一场接力",
+        "text": "你游第三棒，把领先的那半截全游没了。末一棒的孩子又追了回来。",
+        "rounds": 6,
+        "lv": 4,
+        "requires": {},
+        "again": true,
+        "keep": false,
+        "also": [
+         "今天有个孩子头一回游到了头，上来先找妈妈。",
+         "今天水凉，六个孩子挤在一条毛巾底下。",
+         "今天马教练没骂人，孩子们反倒慌了。"
+        ],
+        "nth": [
+         {
+          "at": 6,
+          "title": "游赢隔壁那队",
+          "text": "赢了半个脑袋。马教练背过身去，说是水溅眼睛里了。"
+         }
+        ]
+       },
+       {
+        "id": "photo",
+        "title": "六个湿脑袋的合影",
+        "text": "照片上六个湿脑袋，加上你，七个。马教练只照进来一只手。",
+        "rounds": 8,
+        "lv": 6,
+        "requires": {}
        }
       ]
      },
@@ -248906,6 +250435,80 @@
       ]
      },
      {
+      "id": "fk_bai_wall",
+      "name": "跟白叔画那面墙",
+      "lv": 5,
+      "spots": [
+       "cinema_poster",
+       "class_board",
+       "compound_board"
+      ],
+      "anywhere": true,
+      "like": "sketch",
+      "requires": {
+       "minAge": 35,
+       "maxAge": 64
+      },
+      "stats": {
+       "mind": 0.2,
+       "charm": 0.2
+      },
+      "needs": {
+       "energy": -4,
+       "mood": 8
+      },
+      "money": 0,
+      "xp": 1,
+      "says": {
+       "raw": [
+        "这块是天还是河。",
+        "我把云画成馒头了。",
+        "够不着，太高了。",
+        "干了怎么变色了。"
+       ],
+       "good": [
+        "这扇窗户点上灯。",
+        "退远点看。",
+        "有人站那儿看半天了。",
+        "这块留着，明年画。"
+       ]
+      },
+      "makes": [
+       {
+        "id": "child",
+        "title": "墙上的一个孩子",
+        "text": "孩子举着风筝。街坊都说像自己家的，吵了一礼拜。",
+        "rounds": 6,
+        "lv": 5,
+        "requires": {}
+       },
+       {
+        "id": "patch",
+        "title": "补好的一块颜色",
+        "text": "风吹雨打，掉了一块。补上去的颜色新，白叔说过两年就跟旁边一样了。",
+        "rounds": 6,
+        "lv": 5,
+        "requires": {},
+        "again": true,
+        "keep": false,
+        "also": [
+         "今天在墙根底下添了一只猫，没几天，真来了一只猫坐在那儿。",
+         "有个孩子拿粉笔在墙上添了个太阳，白叔没擦。",
+         "今天只画了一片叶子，画完天就黑了。"
+        ]
+       },
+       {
+        "id": "name",
+        "title": "墙角的两个名字",
+        "text": "画完了，白叔在最底下写了自己的名字，往边上挪了挪，给你留了地方。",
+        "rounds": 9,
+        "lv": 7,
+        "requires": {},
+        "feat": true
+       }
+      ]
+     },
+     {
       "id": "fk_miao_talk",
       "name": "听苗苗说心事",
       "lv": 5,
@@ -249074,6 +250677,78 @@
         "id": "class",
         "title": "一堂没下课的课",
         "text": "来了十几个学生，都有白头发了。袁老师站起来，说，上课。",
+        "rounds": 9,
+        "lv": 7,
+        "requires": {},
+        "feat": true
+       }
+      ]
+     },
+     {
+      "id": "fk_ma_slow",
+      "name": "跟马教练练憋气",
+      "lv": 6,
+      "spots": [
+       "lake_bench",
+       "square_ground",
+       "river_bank"
+      ],
+      "anywhere": true,
+      "like": "learn_taiji",
+      "requires": {
+       "minAge": 52
+      },
+      "stats": {
+       "body": 0.3
+      },
+      "needs": {
+       "energy": -2,
+       "mood": 8
+      },
+      "money": 0,
+      "xp": 1,
+      "says": {
+       "raw": [
+        "我就憋了三下。",
+        "先让我把牙摘了。",
+        "你别逗我笑。",
+        "刚才那口是打嗝。"
+       ],
+       "good": [
+        "十五，十六，十七。",
+        "慢慢吐，别着急。",
+        "肩膀松下来。",
+        "今天气顺了。"
+       ]
+      },
+      "makes": [
+       {
+        "id": "breath",
+        "title": "四十秒的一口气",
+        "text": "憋到四十秒，周围一圈老头老太太给你鼓掌，你一笑，全漏了。",
+        "rounds": 5,
+        "lv": 6,
+        "requires": {}
+       },
+       {
+        "id": "bath",
+        "title": "澡堂里的一池笑声",
+        "text": "一池子人同时抬头换气，像煮开了一锅饺子。",
+        "rounds": 6,
+        "lv": 6,
+        "requires": {},
+        "again": true,
+        "keep": false,
+        "also": [
+         "马教练吹哨，隔壁搓澡的也站直了。",
+         "今天水热，憋到一半，睡着了一位。",
+         "今天学踢腿，溅了马教练一脸水，谁也不承认。"
+        ]
+       },
+       {
+        "id": "tin",
+        "title": "一块最大龄的奖牌",
+        "text": "奖牌是马教练拿罐头盖剪的，上头刻着，越活越能憋。",
         "rounds": 9,
         "lv": 7,
         "requires": {},
@@ -259104,6 +260779,80 @@
      50
     ],
     "text": "苗苗非要剪短，贺师傅问了三遍。"
+   },
+   {
+    "who": [
+     "bai",
+     "he"
+    ],
+    "ages": [
+     10,
+     40
+    ],
+    "text": "白叔给贺师傅重写了招牌，顺手把价也描清楚了。"
+   },
+   {
+    "who": [
+     "bai",
+     "yuan"
+    ],
+    "ages": [
+     12,
+     50
+    ],
+    "text": "白叔给袁老师画像，袁老师坐得笔直。"
+   },
+   {
+    "who": [
+     "ma",
+     "duan"
+    ],
+    "ages": [
+     32,
+     60
+    ],
+    "text": "马教练掐着表，看段飞跑完了一趟楼。"
+   },
+   {
+    "who": [
+     "ma",
+     "fang"
+    ],
+    "ages": [
+     31,
+     60
+    ],
+    "with": {
+     "fang": [
+      "hosp"
+     ],
+     "ma": [
+      "knee"
+     ]
+    },
+    "text": "方小雨让马教练少跑，马教练让方小雨多睡。"
+   },
+   {
+    "who": [
+     "dong",
+     "duan"
+    ],
+    "ages": [
+     57,
+     76
+    ],
+    "text": "冬冬把段飞的车铃修响了，响得停不下来。"
+   },
+   {
+    "who": [
+     "dong",
+     "miao"
+    ],
+    "ages": [
+     57,
+     80
+    ],
+    "text": "冬冬问苗苗，小时候也怕黑吗。苗苗说怕。"
    }
   ],
   "spats": [
@@ -259177,6 +260926,27 @@
      40
     ],
     "text": "你在对面发廊剪了一回头，贺师傅看见了，没说话。"
+   },
+   {
+    "id": "apple",
+    "who": "bai",
+    "lv": 2,
+    "ages": [
+     43,
+     50
+    ],
+    "not": "eye",
+    "text": "你说那苹果明明是红的，白叔把画翻过去，三天没说话。"
+   },
+   {
+    "id": "late",
+    "who": "ma",
+    "lv": 2,
+    "ages": [
+     16,
+     60
+    ],
+    "text": "说好早上六点，你睡过了。马教练自己跑完的，没喊你。"
    }
   ],
   "peace": {
@@ -259237,7 +261007,8 @@
     "meets": "分座位那天，田壮坐到你旁边，掏出两个煮鸡蛋，磕给你一个。",
     "top": "#C07A4A",
     "fond": [
-     "football"
+     "football",
+     "cook"
     ],
     "gives": {
      "2": {
@@ -259886,6 +261657,15 @@
        "night"
       ],
       "do": "睡得早，打呼噜"
+     },
+     {
+      "slots": [
+       "morning",
+       "am",
+       "pm",
+       "evening"
+      ],
+      "do": "在后厨备菜"
      }
     ],
     "says": [
@@ -260584,6 +262364,42 @@
        "night"
       ],
       "do": "灯还亮着"
+     },
+     {
+      "ages": [
+       19,
+       60
+      ],
+      "slots": [
+       "morning"
+      ],
+      "do": "在赶早班车"
+     },
+     {
+      "ages": [
+       19,
+       60
+      ],
+      "slots": [
+       "am",
+       "pm",
+       "evening"
+      ],
+      "do": "刚下班，在买菜"
+     },
+     {
+      "slots": [
+       "morning",
+       "am"
+      ],
+      "do": "在家浇花"
+     },
+     {
+      "slots": [
+       "pm",
+       "evening"
+      ],
+      "do": "在家翻旧病历"
      }
     ],
     "says": [
@@ -261204,6 +263020,20 @@
        "night"
       ],
       "do": "不知道在哪儿"
+     },
+     {
+      "slots": [
+       "morning"
+      ],
+      "do": "还没起呢"
+     },
+     {
+      "slots": [
+       "am",
+       "pm",
+       "evening"
+      ],
+      "do": "在外头谈事"
      }
     ],
     "says": [
@@ -261758,6 +263588,20 @@
        "night"
       ],
       "do": "戴着耳机听歌"
+     },
+     {
+      "slots": [
+       "morning"
+      ],
+      "do": "在家喊嗓子"
+     },
+     {
+      "slots": [
+       "am",
+       "pm",
+       "evening"
+      ],
+      "do": "在家背歌词"
      }
     ],
     "says": [
@@ -261934,7 +263778,8 @@
     "meets": "河边那个马扎十年没挪过地方。丁大爷往旁边让了让，让你也坐。",
     "top": "#5E7488",
     "fond": [
-     "read"
+     "read",
+     "chess"
     ],
     "gives": {
      "2": {
@@ -262455,6 +264300,20 @@
        "night"
       ],
       "do": "在屋里拉二胡"
+     },
+     {
+      "slots": [
+       "morning",
+       "am",
+       "pm"
+      ],
+      "do": "在家磨剪子"
+     },
+     {
+      "slots": [
+       "evening"
+      ],
+      "do": "在家拉二胡"
      }
     ],
     "says": [
@@ -262593,7 +264452,7 @@
     "top": "#6B8AA8",
     "fond": [
      "study",
-     "paint"
+     "grow"
     ],
     "gives": {
      "2": {
@@ -262829,6 +264688,15 @@
        "night"
       ],
       "do": "灯底下判着作业"
+     },
+     {
+      "slots": [
+       "morning",
+       "am",
+       "pm",
+       "evening"
+      ],
+      "do": "在家听收音机"
      }
     ],
     "says": [
@@ -263384,6 +265252,20 @@
        "night"
       ],
       "do": "窗户还亮着"
+     },
+     {
+      "slots": [
+       "morning"
+      ],
+      "do": "在赶着出门"
+     },
+     {
+      "slots": [
+       "am",
+       "pm",
+       "evening"
+      ],
+      "do": "在外头忙活"
      }
     ],
     "says": [
@@ -263803,6 +265685,15 @@
        "night"
       ],
       "do": "在四楼，拖鞋提在手里"
+     },
+     {
+      "slots": [
+       "morning",
+       "am",
+       "pm",
+       "evening"
+      ],
+      "do": "在四楼歇着"
      }
     ],
     "says": [
@@ -263918,6 +265809,1425 @@
         "mood": 8,
         "fk": 10,
         "mem": "lent"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "bai",
+    "name": "白叔",
+    "kin": "写了半条街的招牌",
+    "sex": "m",
+    "born": 20,
+    "since": 9,
+    "temper": [
+     "闷",
+     "讲究",
+     "慢性子"
+    ],
+    "want": "有一面墙是自己的",
+    "meets": "白叔站在梯子上写招牌，一笔拉下来，底下看的人都不敢喘气。",
+    "top": "#8A9A5B",
+    "fond": [
+     "paint",
+     "photo"
+    ],
+    "gives": {
+     "2": {
+      "text": "家里缺什么颜色，问一声就有",
+      "mood": 2
+     },
+     "3": {
+      "text": "你家的春联门牌，全是手写的",
+      "mood": 2
+     },
+     "4": {
+      "text": "白叔画谁，都有一点像你",
+      "mood": 3
+     }
+    },
+    "bye": {
+     "gone": "梯子留给你了，第三级上有两个鞋印。"
+    },
+    "mems": {
+     "hold": "给白叔扶过梯子",
+     "sign": "请白叔写过门牌",
+     "wall": "替白叔问下来那面墙",
+     "eye": "陪白叔去看过眼睛"
+    },
+    "turns": [
+     {
+      "id": "typo",
+      "age": [
+       10,
+       13
+      ],
+      "text": "白叔把招牌写错了一个字，赔了人家一块木板。",
+      "mine": {
+       "text": "写错的那块，给你当了小黑板",
+       "mind": 0.1
+      }
+     },
+     {
+      "id": "print",
+      "age": [
+       20,
+       24
+      ],
+      "fork": "print",
+      "set": [
+       "idle"
+      ],
+      "text": "街上的招牌都换成印的了，白叔的梯子立在墙角落灰。",
+      "mine": {
+       "text": "没用完的半桶红漆，给了你",
+       "mood": 2
+      }
+     },
+     {
+      "id": "stall",
+      "age": [
+       27,
+       31
+      ],
+      "fork": "way",
+      "w": 2,
+      "set": [
+       "stall"
+      ],
+      "drop": [
+       "idle"
+      ],
+      "text": "白叔在河边支了个摊给人画像，一张要坐二十分钟。",
+      "mine": {
+       "text": "头一张画的是你，没收钱",
+       "mood": 4
+      }
+     },
+     {
+      "id": "class",
+      "age": [
+       27,
+       31
+      ],
+      "fork": "way",
+      "w": 1,
+      "sway": {
+       "pl_paint_2": 3,
+       "pl_paint_5": 4,
+       "fk_bai_sign": 3
+      },
+      "set": [
+       "class"
+      ],
+      "drop": [
+       "idle"
+      ],
+      "text": "白叔收了几个孩子教画画，头一个月只画鸡蛋。",
+      "mine": {
+       "text": "画完的鸡蛋，给你家送了一盘",
+       "mood": 3
+      }
+     },
+     {
+      "id": "wall",
+      "age": [
+       35,
+       40
+      ],
+      "fork": "wall",
+      "w": 1,
+      "sway": {
+       "fk_bai_wall": 6,
+       "fk_bai_hold": 2
+      },
+      "set": [
+       "wall"
+      ],
+      "text": "街口那面白墙归了白叔，从开春画到入秋。",
+      "mine": {
+       "text": "墙上那个孩子，照着你画的",
+       "mood": 5
+      }
+     },
+     {
+      "id": "grey",
+      "age": [
+       35,
+       40
+      ],
+      "fork": "wall",
+      "w": 2,
+      "set": [
+       "grey"
+      ],
+      "text": "街口那面墙刷成了灰的，白叔在跟前站了一会儿。",
+      "mine": {
+       "text": "你也陪着站了一会儿",
+       "mood": 1
+      }
+     },
+     {
+      "id": "clear",
+      "age": [
+       44,
+       48
+      ],
+      "fork": "eye",
+      "w": 1,
+      "sway": {
+       "fk_bai_eye": 7
+      },
+      "set": [
+       "clear"
+      ],
+      "text": "白叔治好了眼睛，出门先看自己写的招牌，说真丑。",
+      "mine": {
+       "text": "头一个认出来的，是你",
+       "mood": 4
+      }
+     },
+     {
+      "id": "dim",
+      "age": [
+       44,
+       48
+      ],
+      "fork": "eye",
+      "w": 2,
+      "set": [
+       "dim"
+      ],
+      "text": "白叔分不清蓝和绿了，颜料管上都贴了字条。",
+      "mine": {
+       "text": "字条是你帮着写的",
+       "mood": 2
+      }
+     },
+     {
+      "id": "patch",
+      "age": [
+       50,
+       54
+      ],
+      "st": [
+       "wall"
+      ],
+      "fork": "patch",
+      "text": "墙皮掉了一块，白叔搬着梯子去补，底下围了一圈人。",
+      "mine": {
+       "text": "梯子还是你扶的",
+       "mood": 3
+      }
+     },
+     {
+      "id": "board",
+      "age": [
+       50,
+       54
+      ],
+      "st": [
+       "grey"
+      ],
+      "fork": "patch",
+      "text": "白叔把家里的四面墙都画了，屋里一进去像出了门。",
+      "mine": {
+       "text": "靠窗那棵树，留给你画的",
+       "mood": 4
+      }
+     },
+     {
+      "id": "gone",
+      "age": [
+       57,
+       64
+      ],
+      "fork": "end",
+      "end": "died",
+      "st": [
+       "wall"
+      ],
+      "text": "白叔走了。那面墙后来要刷，来了一条街的人，没刷成。"
+     },
+     {
+      "id": "gone2",
+      "age": [
+       57,
+       64
+      ],
+      "fork": "end",
+      "end": "died",
+      "st": [
+       "grey"
+      ],
+      "text": "白叔走了。来收拾屋子的人站在四面墙跟前，没舍得动。"
+     }
+    ],
+    "calls": [
+     {
+      "way": "fk_bai_ladder"
+     },
+     {
+      "way": "fk_bai_face",
+      "lv": 2
+     },
+     {
+      "way": "fk_bai_wall",
+      "st": [
+       "wall"
+      ],
+      "lv": 1,
+      "why": "那面墙还没归白叔"
+     }
+    ],
+    "days": [
+     {
+      "slots": [
+       "morning"
+      ],
+      "map": "park",
+      "at": 520,
+      "work": "gaze",
+      "do": "在公园看树"
+     },
+     {
+      "st": [
+       "stall"
+      ],
+      "ages": [
+       27,
+       60
+      ],
+      "slots": [
+       "am",
+       "pm"
+      ],
+      "map": "river",
+      "at": 1000,
+      "work": "write",
+      "do": "在河边给人画像"
+     },
+     {
+      "st": [
+       "class"
+      ],
+      "slots": [
+       "am",
+       "pm"
+      ],
+      "do": "教孩子画鸡蛋"
+     },
+     {
+      "st": [
+       "idle"
+      ],
+      "slots": [
+       "am",
+       "pm"
+      ],
+      "do": "在家里擦梯子"
+     },
+     {
+      "slots": [
+       "am",
+       "pm"
+      ],
+      "map": "street",
+      "at": 1080,
+      "work": "write",
+      "do": "在梯子上写招牌"
+     },
+     {
+      "slots": [
+       "evening",
+       "night"
+      ],
+      "do": "在灯底下削铅笔"
+     }
+    ],
+    "says": [
+     {
+      "ages": [
+       9,
+       22
+      ],
+      "text": "别晃。一晃就是另一个字。"
+     },
+     {
+      "ages": [
+       9,
+       22
+      ],
+      "text": "这一撇像不像一条腿？"
+     },
+     {
+      "st": [
+       "stall"
+      ],
+      "text": "坐下。别笑，笑了不好画。"
+     },
+     {
+      "st": [
+       "class"
+      ],
+      "text": "先画鸡蛋。鸡蛋最难。"
+     },
+     {
+      "st": [
+       "wall"
+      ],
+      "text": "你往那边站站，墙上那个就是你。"
+     },
+     {
+      "st": [
+       "dim"
+      ],
+      "text": "这管是蓝的还是绿的？"
+     },
+     {
+      "mem": "hold",
+      "text": "有你扶着，我没往底下看过。"
+     },
+     {
+      "mem": "sign",
+      "text": "你家门牌该描描了，漆我带着呢。"
+     },
+     {
+      "mem": "eye",
+      "text": "看得清了。你也有白头发了。"
+     }
+    ],
+    "asks": [
+     {
+      "id": "fa_bai_name",
+      "ages": [
+       14,
+       56
+      ],
+      "text": "白叔提着红漆路过：「你家门牌掉色了。」",
+      "options": [
+       {
+        "label": "请白叔重写",
+        "text": "写完退了两步，又上去添了一个点。",
+        "mood": 8,
+        "fk": 10,
+        "mem": "sign"
+       },
+       {
+        "label": "自己描一遍",
+        "text": "描歪了。白叔说，歪得挺像你。",
+        "xp": 10,
+        "fk": 9
+       }
+      ]
+     },
+     {
+      "id": "fa_bai_ladder",
+      "ages": [
+       9,
+       24
+      ],
+      "no": [
+       "idle"
+      ],
+      "text": "白叔仰头看着高处：「底下得有个人。」",
+      "options": [
+       {
+        "label": "两只手扶住",
+        "text": "扶了一下午，胳膊上落了三滴红漆，没擦。",
+        "mood": 7,
+        "fk": 11,
+        "mem": "hold"
+       },
+       {
+        "label": "在底下报歪没歪",
+        "text": "你说左边低了，白叔量了量，还真低了一指。",
+        "xp": 9,
+        "fk": 9,
+        "mem": "hold"
+       }
+      ]
+     },
+     {
+      "id": "fa_bai_wall",
+      "ages": [
+       29,
+       36
+      ],
+      "no": [
+       "wall",
+       "grey"
+      ],
+      "text": "白叔揣着张小稿来的：「街口那面白墙，能替我问问吗？」",
+      "options": [
+       {
+        "label": "跑一趟去问",
+        "text": "问了三家，末一家说，画吧，别画得吓人。",
+        "mood": 8,
+        "fk": 13,
+        "mem": "wall"
+       },
+       {
+        "label": "陪着改那张稿",
+        "text": "改到半夜，又改回了头一张。",
+        "xp": 10,
+        "fk": 9
+       }
+      ]
+     },
+     {
+      "id": "fa_bai_eye",
+      "ages": [
+       41,
+       46
+      ],
+      "no": [
+       "clear",
+       "dim"
+      ],
+      "text": "白叔把苹果涂成了蓝的，说没涂错。",
+      "options": [
+       {
+        "label": "陪白叔去看眼睛",
+        "text": "大夫说早来半年更好。来了就行。",
+        "mood": 6,
+        "fk": 13,
+        "mem": "eye"
+       },
+       {
+        "label": "说蓝的也好看",
+        "text": "白叔看了你一眼，把每管颜料都贴上了字条。",
+        "mood": 7,
+        "fk": 7
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "ma",
+    "name": "马教练",
+    "kin": "体校出来的，管游泳",
+    "sex": "f",
+    "born": 12,
+    "since": 11,
+    "temper": [
+     "嗓门大",
+     "不服老",
+     "护短"
+    ],
+    "want": "带出一个上大赛的孩子",
+    "meets": "你趴在河边栏杆上看水，马教练一把拎住你的后领：「会游吗？」",
+    "top": "#C4564A",
+    "fond": [
+     "swim",
+     "run",
+     "badminton",
+     "pingpong"
+    ],
+    "gives": {
+     "2": {
+      "text": "跑步有人给你掐表",
+      "mood": 2
+     },
+     "3": {
+      "text": "一年四季，有人拽着你动",
+      "mood": 2
+     },
+     "4": {
+      "text": "你哪儿不对劲，马教练先看出来",
+      "mood": 3
+     }
+    },
+    "bye": {
+     "near": "掐着表站了一分钟，没出声。",
+     "far": "在门口把哨子摘下来，揣进了兜里。",
+     "gone": "留下一块秒表，停在哪回的数，没人知道。"
+    },
+    "mems": {
+     "lap": "陪马教练游过那段河",
+     "cheer": "去给马教练的队喊过加油",
+     "kid": "给马教练找来过一个孩子",
+     "knee": "拽着马教练去看过膝盖"
+    },
+    "turns": [
+     {
+      "id": "river",
+      "age": [
+       12,
+       14
+      ],
+      "text": "马教练横着游过了河，上来头一件事是看表。",
+      "mine": {
+       "text": "那块表，是你给拿着的",
+       "mood": 4
+      }
+     },
+     {
+      "id": "lost",
+      "age": [
+       16,
+       20
+      ],
+      "fork": "final",
+      "w": 2,
+      "set": [
+       "coach"
+      ],
+      "text": "马教练差半个手掌没进决赛，回来带孩子了。",
+      "mine": {
+       "text": "回来那天，陪你跑了一整圈",
+       "mood": 3
+      }
+     },
+     {
+      "id": "medal",
+      "age": [
+       16,
+       20
+      ],
+      "fork": "final",
+      "w": 1,
+      "sway": {
+       "fk_ma_lap": 4
+      },
+      "set": [
+       "coach"
+      ],
+      "text": "马教练拿了块铜牌，回来带孩子了，牌子拿去垫了桌脚。",
+      "mine": {
+       "text": "牌子让你掂过，比看着沉",
+       "mood": 4
+      }
+     },
+     {
+      "id": "team",
+      "age": [
+       22,
+       26
+      ],
+      "st": [
+       "coach"
+      ],
+      "fork": "team",
+      "set": [
+       "team"
+      ],
+      "text": "马教练拉起一支队，六个孩子，四顶泳帽。",
+      "mine": {
+       "text": "有一顶泳帽，是你家凑的",
+       "mood": 3
+      }
+     },
+     {
+      "id": "knee",
+      "age": [
+       30,
+       34
+      ],
+      "fork": "knee",
+      "w": 2,
+      "set": [
+       "knee"
+      ],
+      "text": "马教练的膝盖不行了，站在池边吹哨，不下水了。",
+      "mine": {
+       "text": "往后上楼，挎着你的胳膊",
+       "mood": 2
+      }
+     },
+     {
+      "id": "fit",
+      "age": [
+       30,
+       34
+      ],
+      "fork": "knee",
+      "w": 1,
+      "sway": {
+       "fk_ma_knee": 7
+      },
+      "set": [
+       "fit"
+      ],
+      "text": "马教练养好了膝盖，头一天就偷着下了水。",
+      "mine": {
+       "text": "是你给望的风",
+       "mood": 5
+      }
+     },
+     {
+      "id": "star",
+      "age": [
+       39,
+       44
+      ],
+      "st": [
+       "team"
+      ],
+      "fork": "star",
+      "w": 1,
+      "sway": {
+       "fk_ma_kid": 5,
+       "fk_ma_cheer": 4
+      },
+      "set": [
+       "star"
+      ],
+      "text": "马教练带的孩子上了大赛，游末一棒，全楼都开着电视。",
+      "mine": {
+       "text": "喊得最响的，是你们家",
+       "mood": 5
+      }
+     },
+     {
+      "id": "over",
+      "age": [
+       39,
+       44
+      ],
+      "st": [
+       "team"
+      ],
+      "fork": "star",
+      "w": 2,
+      "set": [
+       "over"
+      ],
+      "drop": [
+       "team"
+      ],
+      "text": "马教练的队散了，泳帽洗干净，叠在箱子里。",
+      "mine": {
+       "text": "给你留了一顶，说夏天用",
+       "mood": 2
+      }
+     },
+     {
+      "id": "miao",
+      "age": [
+       43,
+       46
+      ],
+      "with": {
+       "miao": [
+        "sport"
+       ]
+      },
+      "text": "马教练看上了苗苗，说这孩子跑起来，马尾是横着的。",
+      "mine": {
+       "text": "先来跟你打听，苗苗怕不怕水",
+       "mood": 3
+      }
+     },
+     {
+      "id": "aqua",
+      "age": [
+       52,
+       57
+      ],
+      "fork": "aqua",
+      "set": [
+       "aqua"
+      ],
+      "text": "马教练退了，在澡堂的大池子里教一群老人憋气。",
+      "mine": {
+       "text": "靠墙那个位子，给你留着",
+       "mood": 4
+      }
+     },
+     {
+      "id": "gone",
+      "age": [
+       70,
+       77
+      ],
+      "fork": "end",
+      "end": "died",
+      "text": "马教练走了。那天池子边上站满了人，谁也没先下水。"
+     }
+    ],
+    "calls": [
+     {
+      "way": "fk_ma_watch"
+     },
+     {
+      "way": "fk_ma_team",
+      "st": [
+       "team"
+      ],
+      "lv": 1,
+      "why": "这会儿手底下没有队"
+     },
+     {
+      "way": "fk_ma_slow",
+      "st": [
+       "aqua"
+      ],
+      "lv": 1,
+      "why": "马教练还没退呢"
+     }
+    ],
+    "days": [
+     {
+      "no": [
+       "coach"
+      ],
+      "slots": [
+       "morning",
+       "evening"
+      ],
+      "map": "river",
+      "at": 820,
+      "work": "exercise",
+      "do": "在河边压腿"
+     },
+     {
+      "no": [
+       "coach"
+      ],
+      "slots": [
+       "am",
+       "pm"
+      ],
+      "do": "在队里练着"
+     },
+     {
+      "st": [
+       "aqua"
+      ],
+      "slots": [
+       "am",
+       "pm"
+      ],
+      "map": "park",
+      "at": 1000,
+      "work": "call",
+      "do": "带一群老人踢腿"
+     },
+     {
+      "slots": [
+       "am",
+       "pm"
+      ],
+      "do": "在池边吹哨"
+     },
+     {
+      "slots": [
+       "morning"
+      ],
+      "map": "river",
+      "at": 820,
+      "work": "call",
+      "do": "在河边喊口令"
+     },
+     {
+      "slots": [
+       "evening"
+      ],
+      "map": "street",
+      "at": 1080,
+      "work": "gaze",
+      "do": "在楼下看谁没动"
+     },
+     {
+      "slots": [
+       "night"
+      ],
+      "do": "在家冰着膝盖"
+     }
+    ],
+    "says": [
+     {
+      "ages": [
+       11,
+       30
+      ],
+      "text": "会游吗？不会？明天早上六点。"
+     },
+     {
+      "ages": [
+       11,
+       60
+      ],
+      "text": "你今天走了多少步？"
+     },
+     {
+      "st": [
+       "team"
+      ],
+      "text": "憋住！没说你，说池子里的。"
+     },
+     {
+      "st": [
+       "star"
+      ],
+      "text": "那孩子的帽子，还是头一顶。"
+     },
+     {
+      "st": [
+       "knee"
+      ],
+      "text": "不疼。你走你的，我慢点。"
+     },
+     {
+      "st": [
+       "aqua"
+      ],
+      "text": "你也来，池子里没人看你肚子。"
+     },
+     {
+      "mem": "lap",
+      "text": "那段河你还记得吗？水真凉。"
+     },
+     {
+      "mem": "knee",
+      "text": "多亏你拽我去，要不我得爬楼。"
+     }
+    ],
+    "asks": [
+     {
+      "id": "fa_ma_lap",
+      "ages": [
+       13,
+       40
+      ],
+      "text": "马教练站在河边脱鞋：「今天水好，下不下？」",
+      "options": [
+       {
+        "label": "下",
+        "text": "游到对岸，两个人哆嗦着分了一条毛巾。",
+        "mood": 12,
+        "fk": 12,
+        "mem": "lap"
+       },
+       {
+        "label": "在岸上拿表",
+        "text": "你报慢了两秒，马教练又游了一遍。",
+        "xp": 9,
+        "fk": 9
+       }
+      ]
+     },
+     {
+      "id": "fa_ma_knee",
+      "ages": [
+       27,
+       33
+      ],
+      "no": [
+       "knee",
+       "fit"
+      ],
+      "text": "马教练下楼梯，扶着墙一步一步挪，说没事。",
+      "options": [
+       {
+        "label": "拽着去看大夫",
+        "text": "大夫还没开口，马教练先说，不许说不让游。",
+        "mood": 6,
+        "fk": 13,
+        "mem": "knee"
+       },
+       {
+        "label": "陪着慢慢下楼",
+        "text": "三层楼下了十分钟，一路都在说别的。",
+        "mood": 8,
+        "fk": 8
+       }
+      ]
+     },
+     {
+      "id": "fa_ma_kid",
+      "ages": [
+       27,
+       42
+      ],
+      "st": [
+       "team"
+      ],
+      "text": "马教练问你：「见过手脚特别大的孩子没有？」",
+      "options": [
+       {
+        "label": "想起来一个",
+        "text": "头一天哭着来的，第三天哭着不肯走。",
+        "mood": 9,
+        "fk": 12,
+        "mem": "kid"
+       },
+       {
+        "label": "先去喊场加油",
+        "text": "喊劈了嗓子。六个孩子，有四个比平常快。",
+        "mood": 12,
+        "fk": 10,
+        "mem": "cheer"
+       }
+      ]
+     },
+     {
+      "id": "fa_ma_walk",
+      "ages": [
+       55,
+       90
+      ],
+      "st": [
+       "aqua"
+      ],
+      "text": "马教练在楼下喊你：「别躺着！躺着才老得快！」",
+      "options": [
+       {
+        "label": "下楼",
+        "text": "绕着楼走了三圈，马教练说这叫热身。",
+        "mood": 12,
+        "fk": 9
+       },
+       {
+        "label": "从窗户里踢两下腿",
+        "text": "马教练在底下数，一二，一二，没有，再来。",
+        "mood": 14,
+        "fk": 8
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "dong",
+    "name": "冬冬",
+    "kin": "三楼新搬来的孩子",
+    "sex": "m",
+    "born": -50,
+    "since": 56,
+    "temper": [
+     "话多",
+     "怕黑",
+     "爱拆东西"
+    ],
+    "want": "快点长大",
+    "meets": "三楼搬来一家三口，大人回来得晚。冬冬坐在楼梯上，问你家有没有灯。",
+    "top": "#E0A64C",
+    "fond": [
+     "chess",
+     "photo"
+    ],
+    "gives": {
+     "2": {
+      "text": "东西坏了，喊一声就下来",
+      "mood": 2
+     },
+     "3": {
+      "text": "放了学，先到你这儿报个到",
+      "mood": 3
+     },
+     "4": {
+      "text": "下楼有人扶，还不说是在扶",
+      "mood": 4
+     }
+    },
+    "bye": {
+     "near": "把楼里的灯都打开了，说不是我怕黑。",
+     "far": "站在楼梯上，没往下走。"
+    },
+    "mems": {
+     "lamp": "给冬冬留过一盏灯",
+     "clock": "让冬冬拆过你家的钟",
+     "board": "教冬冬下过棋",
+     "wheel": "教会冬冬骑车"
+    },
+    "turns": [
+     {
+      "id": "gear",
+      "age": [
+       58,
+       60
+      ],
+      "text": "冬冬把家里的钟拆了，装回去，多出来一个齿轮。",
+      "mine": {
+       "text": "多的那个齿轮，送给你了",
+       "mood": 4
+      }
+     },
+     {
+      "id": "chess",
+      "age": [
+       61,
+       64
+      ],
+      "fork": "like",
+      "w": 1,
+      "sway": {
+       "fk_ding_chess": 5,
+       "fk_dong_board": 5
+      },
+      "set": [
+       "chess"
+      ],
+      "text": "冬冬迷上了下棋，输了不走，赢了也不走。",
+      "mine": {
+       "text": "跟你下了一夏天，你让过两回",
+       "mood": 5
+      }
+     },
+     {
+      "id": "radio",
+      "age": [
+       61,
+       64
+      ],
+      "fork": "like",
+      "w": 1,
+      "sway": {
+       "fk_dong_clock": 5
+      },
+      "set": [
+       "fix"
+      ],
+      "text": "冬冬把全楼的收音机都修了一遍，有两台真修好了。",
+      "mine": {
+       "text": "修好的那两台，有一台是你家的",
+       "mood": 5
+      }
+     },
+     {
+      "id": "tall",
+      "age": [
+       65,
+       67
+      ],
+      "text": "冬冬一个夏天长了一头，进门得先低下脑袋。",
+      "mine": {
+       "text": "你家门框上的印子，不够用了",
+       "mood": 4
+      }
+     },
+     {
+      "id": "away",
+      "age": [
+       68,
+       70
+      ],
+      "fork": "go",
+      "w": 2,
+      "set": [
+       "away"
+      ],
+      "text": "冬冬考去了外地，走那天把楼道的灯泡全换了一遍。"
+     },
+     {
+      "id": "near",
+      "age": [
+       68,
+       70
+      ],
+      "fork": "go",
+      "w": 1,
+      "sway": {
+       "fk_dong_lamp": 3,
+       "fk_dong_wheel": 2
+      },
+      "set": [
+       "near"
+      ],
+      "text": "冬冬在本市念书，礼拜五晚上准回来。",
+      "mine": {
+       "text": "先敲你家的门，再回自己家",
+       "mood": 5
+      }
+     },
+     {
+      "id": "back",
+      "age": [
+       73,
+       76
+      ],
+      "st": [
+       "away"
+      ],
+      "fork": "back",
+      "drop": [
+       "away"
+      ],
+      "text": "冬冬回来了，包还没放下，先问楼道的灯亮不亮。"
+     },
+     {
+      "id": "shop",
+      "age": [
+       77,
+       80
+      ],
+      "fork": "shop",
+      "no": [
+       "away"
+      ],
+      "set": [
+       "shop"
+      ],
+      "text": "冬冬开了间修东西的小铺，玻璃上写着：都能修。",
+      "mine": {
+       "text": "你那台收音机，摆在正中间",
+       "mood": 5
+      }
+     },
+     {
+      "id": "stair",
+      "age": [
+       82,
+       86
+      ],
+      "text": "冬冬给楼道装上了一跺脚就亮的灯，说省得有人怕黑。",
+      "mine": {
+       "text": "你回家那几步，一直是亮的",
+       "mood": 5
+      }
+     }
+    ],
+    "calls": [
+     {
+      "way": "fk_dong_fix"
+     },
+     {
+      "way": "fk_dong_wheel",
+      "lv": 1
+     }
+    ],
+    "days": [
+     {
+      "st": [
+       "away"
+      ],
+      "slots": [
+       "morning",
+       "am",
+       "pm",
+       "evening"
+      ],
+      "do": "在外地上学"
+     },
+     {
+      "ages": [
+       56,
+       63
+      ],
+      "slots": [
+       "am",
+       "pm"
+      ],
+      "map": "primary",
+      "at": 1100,
+      "work": "gaze",
+      "do": "在学校，多半在走神"
+     },
+     {
+      "ages": [
+       56,
+       63
+      ],
+      "slots": [
+       "morning",
+       "evening"
+      ],
+      "map": "street",
+      "at": 1500,
+      "work": "gaze",
+      "do": "在楼下等大人"
+     },
+     {
+      "ages": [
+       64,
+       72
+      ],
+      "slots": [
+       "am",
+       "pm"
+      ],
+      "do": "在桥那边上学"
+     },
+     {
+      "st": [
+       "shop"
+      ],
+      "slots": [
+       "am",
+       "pm",
+       "evening"
+      ],
+      "map": "street",
+      "at": 1500,
+      "work": "carry",
+      "do": "在小铺里修东西"
+     },
+     {
+      "slots": [
+       "morning",
+       "evening"
+      ],
+      "map": "street",
+      "at": 1500,
+      "work": "gaze",
+      "do": "在楼下修辆车"
+     },
+     {
+      "slots": [
+       "am",
+       "pm"
+      ],
+      "do": "给人打下手"
+     },
+     {
+      "slots": [
+       "night"
+      ],
+      "do": "屋里的灯全开着"
+     }
+    ],
+    "says": [
+     {
+      "ages": [
+       56,
+       63
+      ],
+      "text": "你家的灯怎么这么亮？"
+     },
+     {
+      "ages": [
+       56,
+       64
+      ],
+      "text": "你们家的钟走得准吗？我能看看吗？"
+     },
+     {
+      "ages": [
+       64,
+       72
+      ],
+      "text": "我现在不怕黑了。有一点。"
+     },
+     {
+      "ages": [
+       68,
+       95
+      ],
+      "text": "慢点，这儿有一级台阶。"
+     },
+     {
+      "st": [
+       "chess"
+      ],
+      "text": "你先走，我让你一匹马。"
+     },
+     {
+      "st": [
+       "shop"
+      ],
+      "text": "拿来，我给你看看。"
+     },
+     {
+      "mem": "lamp",
+      "text": "那盏灯，我到现在还记着呢。"
+     },
+     {
+      "mem": "clock",
+      "text": "多出来那个齿轮，你还留着吗？"
+     },
+     {
+      "mem": "wheel",
+      "text": "你那会儿松手了，我早就知道。"
+     }
+    ],
+    "asks": [
+     {
+      "id": "fa_dong_lamp",
+      "ages": [
+       56,
+       62
+      ],
+      "text": "冬冬坐在楼梯上：「我家没人。我不怕，就是黑。」",
+      "options": [
+       {
+        "label": "把门开着",
+        "text": "灯照出去一大截，冬冬挪到了亮的那一格。",
+        "mood": 12,
+        "fk": 13,
+        "mem": "lamp"
+       },
+       {
+        "label": "叫进来写作业",
+        "text": "写了三行，问了十一个为什么。",
+        "mood": 12,
+        "fk": 11,
+        "mem": "lamp"
+       }
+      ]
+     },
+     {
+      "id": "fa_dong_clock",
+      "ages": [
+       57,
+       64
+      ],
+      "text": "冬冬盯着你家的钟：「我能看看里头吗？」",
+      "options": [
+       {
+        "label": "让冬冬拆",
+        "text": "拆了一桌子。装回去，一天慢五分钟。",
+        "mood": 11,
+        "fk": 12,
+        "mem": "clock"
+       },
+       {
+        "label": "一块儿拆",
+        "text": "两个人趴在地上找一颗螺丝，找到天黑。",
+        "mood": 14,
+        "fk": 11,
+        "mem": "clock"
+       }
+      ]
+     },
+     {
+      "id": "fa_dong_board",
+      "ages": [
+       59,
+       64
+      ],
+      "text": "冬冬抱来一盒棋：「马为什么这么走？」",
+      "options": [
+       {
+        "label": "从头教",
+        "text": "教到炮，冬冬问，炮为什么不能自己走回家。",
+        "mood": 12,
+        "fk": 11,
+        "mem": "board"
+       },
+       {
+        "label": "先下一盘再说",
+        "text": "冬冬输了，把棋盘转过去，说从你那边再来。",
+        "mood": 13,
+        "fk": 9
+       }
+      ]
+     },
+     {
+      "id": "fa_dong_new",
+      "ages": [
+       66,
+       95
+      ],
+      "no": [
+       "away"
+      ],
+      "text": "冬冬蹲在你旁边教你用新东西：「点这儿。不是，这儿。」",
+      "options": [
+       {
+        "label": "拿本子记下来",
+        "text": "记了两页。冬冬把字给你描大了一圈。",
+        "xp": 12,
+        "fk": 8
+       },
+       {
+        "label": "让冬冬慢点讲",
+        "text": "讲到第四遍，两个人都笑得讲不下去。",
+        "mood": 14,
+        "fk": 8
        }
       ]
      }

@@ -1,11 +1,11 @@
 extends RefCounted
-## 街坊朋友那九位（docs/FOLK.md）：这会儿多大、什么身段、在干什么、会说哪句、站在哪张图上。
+## 街坊朋友那十二位（docs/FOLK.md）：这会儿多大、什么身段、在干什么、会说哪句、站在哪张图上。
 ## 只算不画：街坊那页（parts/folk.gd）、街上的人（world_view.gd 的 sync_kin）、画像（tools/shots/folk_faces.gd）都问它。
 ## 内容在 content.json 的 folk；谁过到哪儿了是服务器说的（WORLD.part_folk，server/src/part_folk.ts 的 folkView）：
 ##   who: { id: [身上的记号「,cook,shop,」, 出过的事「;8,soup;12,fight」, 走了是 died, 几岁那年] }
 ##   qing / mei: { id: [几分, 第几层, 常走动, 冷着, 做过的事「;10,taught;24,_2;33,!sides」] }
 
-const FACES := "res://art/folks/nine.png"  ## 画像：一位一行，BANDS 一列（tools/shots/folk_faces.gd 拍的）
+const FACES := "res://art/folks/friends.png"  ## 画像：一位一行，BANDS 一列（tools/shots/folk_faces.gd 拍的）
 const CELL := 176
 const BANDS := [13, 45, 60, 999]           ## 小时候 / 年轻 / 中年 / 老了，岁数到这儿为止（按那个人自己的岁数）
 const KIN := {"boy": "kin_boy", "girl": "kin_girl", "man": "kin_husband", "worker": "kin_husband", "woman": "kin_wife", "uncle": "kin_husband", "aunt": "kin_wife", "grandpa": "kin_husband_old", "granny": "kin_wife_old"}  ## 2D 的画面上借谁的身子

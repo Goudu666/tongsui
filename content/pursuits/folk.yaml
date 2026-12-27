@@ -1,4 +1,4 @@
-# 街坊：串门。点一位，人就过去陪着一直做，TA 自己那摊事你搭把手（九位是谁、各过各的日子，见 content/folk.yaml 和 docs/FOLK.md）。
+# 街坊：串门。点一位，人就过去陪着一直做，TA 自己那摊事你搭把手（十二位是谁、各过各的日子，见 content/folk.yaml 和 docs/FOLK.md）。
 #
 # 做法的 id 是 fk_<谁>_<什么>，all 是整个院子。这位这会儿收不收你（在不在、处到几层、馆子开没开），写在 content/folk.yaml 那位的 calls 里。
 # 陪着做一轮，和那位近一点（content/folk.yaml 的 call），一个岁数长到顶就只长人缘。
@@ -100,6 +100,54 @@
         - { id: bug, title: 火柴盒里的西瓜虫, rounds: 4, text: 苗苗寄存在你这儿一只西瓜虫，说一天要看两回。 }
         - { id: map, title: 一张藏宝图, rounds: 6, text: 画的是咱们这条街，你家的位置标了一颗星。 }
         - { id: tooth, title: 一颗换下来的牙, rounds: 7, text: 苗苗不敢自己扔，你抱着苗苗，扔上了房顶。 }
+    - id: fk_dong_fix
+      name: 看冬冬拆东西
+      lv: 0
+      spots: ["@desk", bike_shed, bike_bench]
+      anywhere: true
+      like: side_fix
+      stats: { mind: 0.2 }
+      needs: { energy: -1, mood: 8 }
+      requires: { minAge: 56 }
+      says:
+        raw: [这个弹簧是哪儿的。, 刚才还有一颗螺丝。, 你先别按。, 冒烟了没有。]
+        good: [一样一样摆开。, 照着拆的时候倒着来。, 手电给我，我照着。, 响了！]
+      makes:
+        - { id: gear, title: 一盒多出来的零件, rounds: 4, text: 每拆一样，多出来一两个。冬冬都攒在一个铁盒里，说早晚用得上。 }
+        - { id: alarm, title: 又响起来的闹钟, rounds: 6, again: true, keep: false, text: 闹钟响了，停不下来。两个人拿枕头捂着，笑得喘不上气。, also: ["今天修的是手电筒，修好了，天正好黑。", "今天拆开的是把锁，里头卡着半根火柴。", "没修好。冬冬说先放着，它今天不想好。", "修好了一只表，走得比谁都快。"], nth: [{ at: 6, title: 全楼的破烂, text: 楼道里排了一溜，一样一张条子，写着毛病，都是给冬冬的。 }] }
+        - { id: lamp, title: 一盏自己做的灯, rounds: 9, lv: 2, feat: true, text: 灯罩是饼干盒剪的，插上电，墙上全是小星星。冬冬说放你家。 }
+    - id: fk_bai_ladder
+      name: 给白叔扶梯子
+      lv: 1
+      spots: [cinema_poster, store_window, bike_bench]
+      anywhere: true
+      like: help_out
+      stats: { body: 0.1, charm: 0.15 }
+      needs: { energy: -3, mood: 5 }
+      requires: { minAge: 9, maxAge: 64 }
+      says:
+        raw: [漆滴我脖子里了。, 左边低了吧。, 我手麻了，不敢动。, 这是个什么字。]
+        good: [稳着呢，您写。, 红漆在第二桶。, 这一笔拉得直。, 底下有人喊好。]
+      makes:
+        - { id: drop, title: 一件带红点的褂子, rounds: 4, text: 袖子上三滴红漆，洗不掉。走在街上，有人一看就知道你是跟谁的。 }
+        - { id: sign, title: 一块新招牌, rounds: 6, again: true, keep: false, text: 招牌挂上去，白叔退到马路对面看，你也跟着退了几步。, also: ["店主人嫌字太大，白叔说，那你把店改小点。", "写到末一笔下雨了，两个人撑着一块油布等到天黑。", "今天写的是粮店，路过的都念了一遍，念得白叔耳朵红了。"], nth: [{ at: 6, title: 半条街的招牌, text: 从街口数到桥头，十一块。白叔说，有一半是你扶出来的。 }] }
+        - { id: stroke, title: 白叔让你添的一点, rounds: 8, lv: 3, feat: true, text: 整块招牌就差一个点，白叔把笔递给你。那个点有一点歪，没改。 }
+    - id: fk_ma_watch
+      name: 给马教练掐表
+      lv: 1
+      spots: [river_rail, river_bank, middle_yard]
+      anywhere: true
+      like: listen
+      stats: { body: 0.1, mind: 0.1 }
+      needs: { energy: -1, mood: 5 }
+      requires: { minAge: 11 }
+      says:
+        raw: [我是不是按早了。, 这表怎么停。, 太远了，看不清手。, 刚才那圈算不算。]
+        good: [比昨天快两秒。, 还有半圈。, 手碰着了，停。, 这口气憋得长。]
+      makes:
+        - { id: book, title: 一本记满数的本子, rounds: 5, text: 一天一行，记了三年。快一秒的那天，马教练在边上画了个太阳。 }
+        - { id: whistle, title: 一只吹不响的哨子, rounds: 6, text: 哨子里的小球没了，马教练舍不得扔，给了你，说挂着也威风。 }
+        - { id: six, title: 早上六点的河, rounds: 6, again: true, keep: false, text: 水面上起了一层白气。马教练上来，头一句话问的是几秒。, also: ["今天慢了三秒，马教练说是风的事。", "今天多游了一个来回，说是你数错了。", "岸上站了五六个看的，马教练游得特别直。"] }
     - id: fk_fang_walk
       name: 陪方小雨走夜路
       lv: 1
@@ -160,6 +208,22 @@
         - { id: pawn, title: 一个补上的卒子, rounds: 5, text: 棋子丢了一个卒，你拿瓶盖写了一个。丁大爷专用它过河。 }
         - { id: rule, title: 三步之内不许悔, rounds: 6, text: 两位立了字据，三步之内不许悔棋。证人那一栏，签的是你。 }
         - { id: win, title: 赢丁大爷一盘, rounds: 9, lv: 4, feat: true, text: 丁大爷看了棋盘半天，说，这盘我教得好。 }
+    - id: fk_dong_wheel
+      name: 教冬冬骑车
+      lv: 2
+      spots: [school_yard, square_ground, alley_rope]
+      anywhere: true
+      like: play_alley
+      stats: { body: 0.25 }
+      needs: { energy: -4, mood: 9 }
+      requires: { minAge: 57, maxAge: 66 }
+      says:
+        raw: [我跑不动了，你慢点。, 看前头，别看轮子。, 刹车！那是刹车！, 我没松手，真没松。]
+        good: [骑，骑，接着骑。, 我早就松手了。, 拐弯先看后头。, 按铃，那边有人。]
+      makes:
+        - { id: knee, title: 一块膝盖上的疤, rounds: 4, text: 冬冬摔了一跤没哭，先问车有没有事。 }
+        - { id: loop, title: 骑完的一大圈, rounds: 6, again: true, keep: false, text: 冬冬绕着楼骑了一大圈，回来的时候，你还扶着腰喘。, also: ["今天冬冬带着你，骑了十来步，两个人都不敢出声。", "车链子掉了，两双手黑得一模一样。", "骑到路口，冬冬头一回自己停下，等你走过来。"] }
+        - { id: hand, title: 松开手的那一回, rounds: 8, lv: 3, feat: true, text: 你松了手，冬冬骑出去老远。你站在原地，手还那么伸着。 }
     - id: fk_duan_box
       name: 帮段飞搬箱子
       lv: 2
@@ -176,6 +240,22 @@
         - { id: sole, title: 一双软底的鞋, rounds: 5, text: 段飞买鞋买了两双，说咱俩脚差不多，多的那双你穿。 }
         - { id: stairs, title: 一张楼道地图, rounds: 7, text: 哪家有狗，哪家老人耳背，段飞全画在一张纸上，给了你一份。 }
         - { id: last, title: 今天最后一件, rounds: 5, again: true, keep: false, text: 最后一件是段飞自己的，家里寄来的咸菜。当场拆了，分你一半。, also: ["最后一件写错了楼，段飞骑回去，又骑回来。", "最后一件没人在家，段飞坐在门口等，你也坐下了。", "最后一件是个西瓜，路上磕了一下，收件的说正好，分你们一块。"], nth: [{ at: 6, title: 跑完的一整年, text: 段飞把一年的单子捆成一捆，说你扛的占三成。 }] }
+    - id: fk_bai_face
+      name: 坐着让白叔画
+      lv: 3
+      spots: [river_rail, compound_bench, lake_bench]
+      anywhere: true
+      like: listen
+      stats: { charm: 0.25, mind: 0.05 }
+      needs: { energy: 2, mood: 5 }
+      requires: { minAge: 9, maxAge: 64 }
+      says:
+        raw: [鼻子痒。, 还要多久。, 我能看一眼吗。, 腿麻了，左边那条。]
+        good: [您画，我想会儿事。, 今天光好。, 我是不是比去年老了。, 眉毛别画那么凶。]
+      makes:
+        - { id: ear, title: 一张只画了耳朵的画, rounds: 4, text: 画了一下午，只画了一只耳朵。白叔说，你这只耳朵长得好。 }
+        - { id: face, title: 又一年的画像, rounds: 6, again: true, text: 白叔把去年那张也拿出来，两张并着看，谁也没说话。, also: ["今年画得快，白叔说，闭着眼也画得出来。", "今年多画了一条皱纹，白叔问要不要擦，你说留着。", "今年背后添了一棵树，去年还没有。"], nth: [{ at: 5, title: 一本你, text: 白叔把历年的画订成了一本，从头翻到尾，像你自己长大了一遍。 }] }
+        - { id: behind, title: 一张背影, rounds: 9, lv: 5, feat: true, text: 白叔从来没说过画了这张。你走在前头，影子拖得老长。 }
     - id: fk_tian_hall
       name: 给田壮跑堂
       lv: 3
@@ -192,6 +272,22 @@
         - { id: apron, title: 绣了名字的围裙, rounds: 6, text: 围裙是豆包妈妈绣的，你的名字绣错了一笔，田壮说这样才认得。 }
         - { id: full, title: 坐满了的一晚上, rounds: 6, again: true, keep: false, text: 打烊了，田壮把最后一碗面分成两半，两个人站着吃完。, also: ["今天来了一桌结婚二十年的，田壮送了盘花生。", "今天有人喝多了，抱着门口的树不撒手。你给劝下来的。", "今天停了一阵电，满屋点着蜡烛，没有一桌走的。", "今天剩了半只鸭子，田壮说给你留的，就是没卖掉。"], nth: [{ at: 7, title: 门口排到桥头, text: 队排到了桥头。田壮探出头看了一眼，回来手有点抖，盐放了两回。 }] }
         - { id: wall, title: 墙上的一张照片, rounds: 9, lv: 5, feat: true, text: 馆子墙上挂了一张照片，是你端着三碗面、嘴里叼着单子。 }
+    - id: fk_ma_team
+      name: 陪小队下水
+      lv: 4
+      spots: [river_bank, palace_pool, sea_swim]
+      anywhere: true
+      like: learn_swim
+      stats: { body: 0.35 }
+      needs: { energy: -6, mood: 7 }
+      requires: { minAge: 18, maxAge: 60 }
+      says:
+        raw: [水进耳朵了。, 前头那个孩子怎么没影了。, 我抽筋了，左腿。, 怎么一个都不喘。]
+        good: [换气，抬头。, 贴着边，跟我来。, 末一个，接上了。, 都数一遍，六个，齐了。]
+      makes:
+        - { id: cap, title: 一顶写着名字的泳帽, rounds: 5, text: 孩子们拿油笔在帽子上写了你的名字，下水就花了，又写了一遍。 }
+        - { id: relay, title: 一场接力, rounds: 6, again: true, keep: false, text: 你游第三棒，把领先的那半截全游没了。末一棒的孩子又追了回来。, also: ["今天有个孩子头一回游到了头，上来先找妈妈。", "今天水凉，六个孩子挤在一条毛巾底下。", "今天马教练没骂人，孩子们反倒慌了。"], nth: [{ at: 6, title: 游赢隔壁那队, text: 赢了半个脑袋。马教练背过身去，说是水溅眼睛里了。 }] }
+        - { id: photo, title: 六个湿脑袋的合影, rounds: 8, lv: 6, text: 照片上六个湿脑袋，加上你，七个。马教练只照进来一只手。 }
     - id: fk_wei_haul
       name: 跟魏来跑趟货
       lv: 4
@@ -241,6 +337,22 @@
         - { id: box, title: 一个磕扁了的饭盒, rounds: 5, text: 饭盒磕扁了一个角，方小雨一直没换，说盖得更紧了。 }
         - { id: nap, title: 十五分钟, rounds: 6, again: true, keep: false, text: 方小雨靠着墙睡了十五分钟。你在门口拦下了三个人。, also: ["今天没睡成，刚闭眼铃就响了。饭是站着吃的。", "今天睡了二十分钟，醒了怪你没叫。", "病人家属送来个橘子，方小雨分你一半。"] }
         - { id: note, title: 一张检查单, rounds: 9, lv: 6, text: 方小雨替你约了检查，单子上写着，家属，后头是自己的名字。 }
+    - id: fk_bai_wall
+      name: 跟白叔画那面墙
+      lv: 5
+      spots: [cinema_poster, class_board, compound_board]
+      anywhere: true
+      like: sketch
+      stats: { mind: 0.2, charm: 0.2 }
+      needs: { energy: -4, mood: 8 }
+      requires: { minAge: 35, maxAge: 64 }
+      says:
+        raw: [这块是天还是河。, 我把云画成馒头了。, 够不着，太高了。, 干了怎么变色了。]
+        good: [这扇窗户点上灯。, 退远点看。, 有人站那儿看半天了。, 这块留着，明年画。]
+      makes:
+        - { id: child, title: 墙上的一个孩子, rounds: 6, text: 孩子举着风筝。街坊都说像自己家的，吵了一礼拜。 }
+        - { id: patch, title: 补好的一块颜色, rounds: 6, again: true, keep: false, text: 风吹雨打，掉了一块。补上去的颜色新，白叔说过两年就跟旁边一样了。, also: ["今天在墙根底下添了一只猫，没几天，真来了一只猫坐在那儿。", "有个孩子拿粉笔在墙上添了个太阳，白叔没擦。", "今天只画了一片叶子，画完天就黑了。"] }
+        - { id: name, title: 墙角的两个名字, rounds: 9, lv: 7, feat: true, text: 画完了，白叔在最底下写了自己的名字，往边上挪了挪，给你留了地方。 }
     - id: fk_miao_talk
       name: 听苗苗说心事
       lv: 5
@@ -273,6 +385,22 @@
         - { id: stack, title: 一摞念完的信, rounds: 6, text: 念完一封，袁老师说一个名字，没有一个说错的。 }
         - { id: back, title: 一封回信, rounds: 7, text: 袁老师说，你写。写完念一遍，袁老师改了两个标点。 }
         - { id: class, title: 一堂没下课的课, rounds: 9, lv: 7, feat: true, text: 来了十几个学生，都有白头发了。袁老师站起来，说，上课。 }
+    - id: fk_ma_slow
+      name: 跟马教练练憋气
+      lv: 6
+      spots: [lake_bench, square_ground, river_bank]
+      anywhere: true
+      like: learn_taiji
+      stats: { body: 0.3 }
+      needs: { energy: -2, mood: 8 }
+      requires: { minAge: 52 }
+      says:
+        raw: [我就憋了三下。, 先让我把牙摘了。, 你别逗我笑。, 刚才那口是打嗝。]
+        good: [十五，十六，十七。, 慢慢吐，别着急。, 肩膀松下来。, 今天气顺了。]
+      makes:
+        - { id: breath, title: 四十秒的一口气, rounds: 5, text: 憋到四十秒，周围一圈老头老太太给你鼓掌，你一笑，全漏了。 }
+        - { id: bath, title: 澡堂里的一池笑声, rounds: 6, again: true, keep: false, text: 一池子人同时抬头换气，像煮开了一锅饺子。, also: ["马教练吹哨，隔壁搓澡的也站直了。", "今天水热，憋到一半，睡着了一位。", "今天学踢腿，溅了马教练一脸水，谁也不承认。"] }
+        - { id: tin, title: 一块最大龄的奖牌, rounds: 9, lv: 7, feat: true, text: 奖牌是马教练拿罐头盖剪的，上头刻着，越活越能憋。 }
     - id: fk_duan_ride
       name: 替段飞跑一单
       lv: 6

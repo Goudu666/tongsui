@@ -1673,6 +1673,8 @@ const folk = load("folk.yaml") ?? {};
       if (!!d.map !== (d.at !== undefined) || !!d.map !== !!d.work) errors.push(`${v}: map、at、work 要么都写要么都不写`);
       if (d.work) works.add(d.work);
     }
+    // 一天五段都得说得出在干什么（不看记号的那几条兜底），不然那一页写的是「在忙自己的」
+    for (const k of slots) for (let y = f.since; y <= 90; y++) if (!(f.days ?? []).some((d) => d.slots?.includes(k) && !d.st && !d.no && (!d.ages || (y >= d.ages[0] && y <= d.ages[1])))) { errors.push(`${w}.days: ${y} 岁的 ${k} 没写在干什么（不带 st、no 的）`); break; }
     for (const [i, x] of (f.says ?? []).entries()) {
       const v = `${w}.says[${i}]`;
       checkKeys(v, x, ["ages", "st", "no", "mem", "text"]);

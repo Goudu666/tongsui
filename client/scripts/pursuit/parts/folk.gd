@@ -1,5 +1,5 @@
 extends "res://scripts/pursuit/part.gd"
-## 街坊（服务器那头是 server/src/part_folk.ts，规矩在 docs/FOLK.md）：九位有名有姓的人各过各的日子。
+## 街坊（服务器那头是 server/src/part_folk.ts，规矩在 docs/FOLK.md）：十二位有名有姓的人各过各的日子。
 ## 「想做点什么」里点「街坊」就是这一页：左边一位一张小票，右边是挑中的那位（在干嘛、能去做什么、出过哪些事、你们之间有过什么）。
 ## 平常日子里，走动得多的那位出了大事，顶上飘一句，一岁最多一句。
 
@@ -337,7 +337,7 @@ class Whole extends BaseButton:
 ## 一位一张小票：脸、名字、这会儿在干嘛、几层交情
 class Card extends BaseButton:
 	const W := 280.0
-	const H := 118.0
+	const H := 101.0   ## 十二位都认得了，六行正好摆满一页
 	var face: Texture2D
 	var title := ""
 	var sub := ""
@@ -369,17 +369,17 @@ class Card extends BaseButton:
 		var r := Rect2(Vector2(2, 4), size - Vector2(9, 13))
 		Paper.sheet(get_canvas_item(), r, P.PAPER_DARK if gone else P.PAPER_HI, color if on else P.INK, color if on or is_hovered() else P.SHADE, Vector2(4, 5), 4.0 if on else 2.6)
 		if face != null:
-			draw_texture_rect(face, Rect2(r.position + Vector2(0, r.size.y - 90.0), Vector2(88, 88)), false, Color(1, 1, 1, 0.45) if gone else Color.WHITE)
+			draw_texture_rect(face, Rect2(r.position + Vector2(0, r.size.y - 84.0), Vector2(82, 82)), false, Color(1, 1, 1, 0.45) if gone else Color.WHITE)
 		var x := r.position.x + 86.0
 		var w := r.end.x - x - 8.0
 		var ink := P.INK_MID if gone else P.INK
-		Kit.text(self, Vector2(x, r.position.y + 35.0), title, P.FS_LABEL, ink, false, w, P.serif())
+		Kit.text(self, Vector2(x, r.position.y + 31.0), title, P.FS_LABEL, ink, false, w, P.serif())
 		if keep:
-			Paper.pin(get_canvas_item(), Vector2(r.end.x - 20.0, r.position.y + 22.0), 9.0, color)
-		Kit.text(self, Vector2(x, r.position.y + 64.0), sub, P.FS_CAPTION, P.INK_MID, false, w)
-		var tag := Kit.text(self, Vector2(x, r.position.y + 94.0), layer, P.FS_CAPTION, ink, false, -1.0, P.display()) + 10.0
+			Paper.pin(get_canvas_item(), Vector2(r.end.x - 19.0, r.position.y + 20.0), 9.0, color)
+		Kit.text(self, Vector2(x, r.position.y + 56.0), sub, P.FS_CAPTION, P.INK_MID, false, w)
+		var tag := Kit.text(self, Vector2(x, r.position.y + 81.0), layer, P.FS_CAPTION, ink, false, -1.0, P.display()) + 10.0
 		if not gone and w - tag > 24.0:
-			Ink.draw_bar(self, Rect2(x + tag, r.position.y + 80.0, w - tag, 12.0), k, color)
+			Ink.draw_bar(self, Rect2(x + tag, r.position.y + 67.0, w - tag, 12.0), k, color)
 
 
 ## 右边顶上那一块：大一点的像、名字、几岁、脾气、想要什么、这会儿在干嘛

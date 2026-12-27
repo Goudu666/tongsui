@@ -86,7 +86,7 @@ var led := false:
 var lag := 0.0
 var camera: Camera2D
 var doing_names := {}  ## role -> 头上那行字写什么：做爱好的时候动作是借来的，字写做法自己的名字（pursuit/free_ui.gd）
-var folk_now := {}    ## WORLD.part_folk：九位街坊这会儿过到哪儿了（pursuit/parts/folk.gd 填）
+var folk_now := {}    ## WORLD.part_folk：十二位街坊这会儿过到哪儿了（pursuit/parts/folk.gd 填）
 var folk_book := {}   ## content 的 folk
 var folk_guest := {}  ## 正在跟前的 { 谁: 站哪儿 }：来敲门的、去串门陪着的
 var free_now := {}    ## WORLD.free 和 WORLD.pursuit 原样（docs/PURSUITS.md）：小人照做的是哪一样、练到几级来演（stage3d.gd）

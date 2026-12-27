@@ -1,7 +1,7 @@
 extends SceneTree
 ## 爱好的界面快照（docs/PURSUITS.md）：入口、挑的那页、做着的样子、过一轮飘的字、升级、做成东西、TA 想走。
 ##   xvfb-run -a -s "-screen 0 2600x1300x24" godot --path client --rendering-driver opengl3 --resolution 1920x1080 --fixed-fps 60 \
-##     --script res://../tools/shots/free.gd -- --out=<目录> [--flat] [--notch=96] [--only=entry,pick,doing,round,level,made,paint,ask,wall,ring,knock,home,pingpong,badminton,sing,huqin,idle,together,work,fork,shop,cook,grow,chess,photo]
+##     --script res://../tools/shots/free.gd -- --out=<目录> [--flat] [--notch=96] [--only=entry,first,pick,doing,round,level,made,paint,ask,wall,ring,knock,home,pingpong,badminton,sing,huqin,idle,together,work,fork,shop,cook,grow,chess,photo]
 ## 数据是假的，形状和服务器发来的一样；爱好和做法是真内容。
 
 var out_dir := "user://shots"
@@ -23,6 +23,7 @@ func _initialize() -> void:
 			var n := float(a.trim_prefix("--notch="))
 			load("res://scripts/ui/kit.gd").safe_override = Vector2(n, n)
 	DirAccess.make_dir_recursive_absolute(out_dir)
+	load("res://scripts/pursuit/free_first.gd").seen_all = true  # 全摆着；头一回什么样拍 first
 	_run()
 
 
@@ -243,10 +244,35 @@ func _run() -> void:
 	await _enter_river()
 	if _wants("entry"):
 		await _snap("entry")
+	if _wants("first"):  # 一样都没碰过、一样都还没露：挑的那页，和刚坐下的头一轮
+		var First: GDScript = load("res://scripts/pursuit/free_first.gd")
+		var had := pursuit
+		pursuit = {}
+		First.seen_all = false
+		main.hobby.first.n = 0
+		_world({})
+		main.hobby.open()
+		await _wait(0.9)
+		await _snap("first_pick")
+		main.hobby._all = true
+		main.hobby._fill()
+		await _wait(0.6)
+		await _snap("first_all")
+		main._close_modal()
+		_world(_doing(), "huqin", "corner_qing")
+		await _wait(1.2)
+		await _snap("first_doing")
+		First.seen_all = true
+		pursuit = had
+		_world({})
 	if _wants("pick"):
 		main.hobby.open()
 		await _wait(0.9)
 		await _snap("pick")
+		main.hobby._all = true
+		main.hobby._fill()
+		await _wait(0.6)
+		await _snap("pick_all")
 		main.hobby._line = "paint"
 		main.hobby._pick = "paint"
 		main.hobby._fill()

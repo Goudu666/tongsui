@@ -74,6 +74,7 @@ func acts(id: String, role := "qing") -> Array:
 
 
 func _run() -> void:
+	load("res://scripts/pursuit/free_first.gd").seen_all = true  # 不是来看怎么露面的：全摆着
 	main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await process_frame

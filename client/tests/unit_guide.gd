@@ -122,7 +122,7 @@ func _tips() -> void:
 	for id in Guide.TIPS:
 		var t: Array = Guide.TIPS[id]
 		_check(str(t[0]).length() >= 8 and str(t[0]).length() <= 70, "小纸条 %s 的字数（8~70）：%d" % [id, str(t[0]).length()])
-		_check(["walk", "act", "story", "partner", "goal", "top"].has(str(t[1])), "小纸条 %s 贴的位置认不得：%s" % [id, t[1]])
+		_check(["walk", "act", "story", "partner", "goal", "top", "hobby"].has(str(t[1])), "小纸条 %s 贴的位置认不得：%s" % [id, t[1]])
 
 
 ## 头一道关口那句话写在关口卡里（不再是浮在卡片上的纸条）：进了河畔里、头一世、没讲过才给；同一道关重画还给；第二道关不给

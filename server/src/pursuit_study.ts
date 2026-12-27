@@ -51,6 +51,10 @@ var STUDY_PAPER_TEXTS = [
   "楼下看门的把信封递给你，问里头是不是存折。",
 ];
 
+/** 升得快的人落下的那几样，捎带着补上（pursuitSide）：老师送的书、抄过的错题、攒下的卷子，往后都要回来。几轮补一样；三十岁往后书包早收起来了 */
+var STUDY_SIDE = ["given", "notebook", "sheets"];
+var STUDY_SIDE_GAP = 8;
+
 /** 比平均高 z 个标准差的人，前头还有百分之几 */
 function studyAhead(z: number): number {
   return 1 / (1 + Math.exp(0.07056 * z * z * z + 1.5976 * z));
@@ -139,6 +143,8 @@ var PURSUIT_STUDY: PursuitHooks = {
       if (own.n >= STUDY_EXAM_EVERY) { own.n = 0; return studyExam(x, own, sc); }
     }
     if (x.way.id === "st_write") return studyPaper(x, own);
+    var side = x.age < 30 ? pursuitSide(x, STUDY_SIDE, STUDY_SIDE_GAP) : null;
+    if (side && !side.left) return { made: pursuitSideMade(side.m), say: side.m.tag === "given" ? "老师塞过来一本书" : side.m.tag === "sheets" ? "卷子又高了一截" : "错题也顺手抄满了" };
     if (me.needs.mood < 20 && freeRand(x.s) < 0.4) return { say: "看了三遍，没看进去" };
     return null;
   },

@@ -1,5 +1,6 @@
 extends Control
-## 几十年后又碰上的那一件，摆在事情的卡上：画是当年画的那一张（paint_card.gd），书是那本书的书皮，诗和文章是一页稿纸，歌是一页谱子。
+## 几十年后又碰上的那一件，摆在事情的卡上：画是当年画的那一张（paint_card.gd），书是那本书的书皮，诗和文章是一页稿纸，歌是一页谱子，
+## 卷子上有红笔的分数，奖状镶着红边（念书的，content/pursuits/study.yaml 的 tag）。
 ## 隔的年头越多越旧：颜色退了，角卷了，留着水印。服务器在事情里带 piece（server/src/pursuit_work.ts 的 workPiece），没带就不摆。
 ##
 ##   Keepsake.beside(卡身子, 标题, 字号, 正文, piece, 现在几岁)   左边标题和正文、右边那一件
@@ -18,7 +19,7 @@ const FADED := Color("#CDBFA3")
 const RULE := Color(0.72, 0.30, 0.28, 0.30)
 const WORDS := {"河边": "tide", "码头": "tide", "桥": "across", "站台": "car", "电车": "car", "停电": "tiger", "半夜": "night", "电影院": "night", "钟": "clock", "晌午": "clock", "月圆": "sky", "楼顶": "sky",
 	"楼梯": "floors", "邮": "rivermail", "传达室": "rivermail", "锅炉": "home", "早点": "home", "搪瓷缸": "home", "椅": "wood", "公园": "tree", "开春": "tree", "菜市场": "sand", "粮店": "sand", "后门": "tongsui", "胡同": "ustwo", "雪": "slow", "布鞋": "slow"}
-const BOOKS := ["book", "mybook", "picturebook", "copybook", "draft", "novel", "thick", "strip", "manual"]
+const BOOKS := ["book", "mybook", "picturebook", "copybook", "draft", "novel", "thick", "strip", "manual", "given", "notebook"]
 
 var piece: Dictionary
 var years := 0
@@ -228,14 +229,16 @@ func _leaf(r: Rect2) -> void:
 	var name := _title()
 	var fs := 34
 	var f := P.hand()
-	while fs > 15 and f.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > r.size.x - 36.0:
+	var wide := r.size.x - (90.0 if str(piece.get("tag", "")) in ["exam", "sheets"] else 36.0)  # 卷子右上角圈着分数，名字让开
+	while fs > 15 and f.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > wide:
 		fs -= 2
-	draw_string(f, r.position + Vector2(18, 26 + f.get_ascent(fs) * 0.8), name, HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 36.0, fs, ink)
+	draw_string(f, r.position + Vector2(18, 26 + f.get_ascent(fs) * 0.8), name, HORIZONTAL_ALIGNMENT_CENTER, wide, fs, ink)
 	var top := r.position.y + 78.0
-	if str(piece.get("tag", "")) == "song":
-		_staves(r, top, ink)
-	else:
-		_cells(r, top, ink)
+	match str(piece.get("tag", "")):
+		"song": _staves(r, top, ink)
+		"exam", "sheets": _exam(r, top, ink)
+		"award": _award(r, top, ink)
+		_: _cells(r, top, ink)
 	# 对折过的印子
 	if years >= 3:
 		draw_line(Vector2(r.position.x + 4, 6), Vector2(r.end.x - 4, 4), Color(P.INK, 0.10 + worn() * 0.12), 2.0, true)
@@ -281,3 +284,41 @@ func _staves(r: Rect2, top: float, ink: Color) -> void:
 			draw_circle(at, 4.6, ink, h % 4 != 0, 1.6 if h % 4 == 0 else -1.0, true)
 			var up := at.y > y + 12.0
 			draw_line(at + Vector2(4.2 if up else -4.2, 0), at + Vector2(4.2 if up else -4.2, -24 if up else 24), ink, 1.7, true)
+
+
+## 卷子：左边一道装订线，一题一题写着字，红笔打的勾，右上角圈着分数。末一道空着
+func _exam(r: Rect2, top: float, ink: Color) -> void:
+	var red := Color(P.MEI, 0.85 - worn() * 0.35)
+	for i in 9:
+		draw_line(Vector2(r.position.x + 16, r.position.y + 14 + i * 31.0), Vector2(r.position.x + 16, r.position.y + 30 + i * 31.0), Color(ink, 0.35), 1.4)
+	for j in 6:
+		var y := top + 12.0 + j * 31.0
+		draw_circle(Vector2(r.position.x + 32, y), 3.0, ink, true, -1.0, true)
+		if j == 5:
+			for i in 3:
+				draw_line(Vector2(r.position.x + 44, y + i * 12.0), Vector2(r.end.x - 24, y + i * 12.0), Color(ink, 0.25), 1.2)
+			break
+		for i in 3 + (_seed >> (j * 3)) % 4:
+			_scrawl(Vector2(r.position.x + 52.0 + i * 20.0, y), 7.0, ink, j * 13 + i)
+		var at := Vector2(r.end.x - 40.0 + (_seed >> j) % 9, y)
+		draw_polyline(PackedVector2Array([at + Vector2(-9, -2), at + Vector2(-2, 7), at + Vector2(14, -12)]), red, 3.0, true)
+	var score := str(clampi(int(piece.get("q", 80)), 38, 100))
+	var c := Vector2(r.end.x - 36, r.position.y + 28)
+	draw_arc(c, 26.0, 0.3, TAU + 0.1, 36, red, 3.0, true)
+	draw_string(P.hand(), c + Vector2(-24, 9), score, HORIZONTAL_ALIGNMENT_CENTER, 48, 25, red)
+
+
+## 奖状：两道红边，当中几行字，右下角一枚红章
+func _award(r: Rect2, top: float, ink: Color) -> void:
+	var red := Color(P.MEI, 0.8 - worn() * 0.35)
+	draw_rect(r.grow(-7), red, false, 4.0)
+	draw_rect(r.grow(-13), red, false, 1.4)
+	for j in 4:
+		for i in 6 - j % 2:
+			_scrawl(Vector2(r.position.x + 48.0 + i * 27.0, top + 16.0 + j * 32.0), 8.0, ink, j * 17 + i)
+	var c := r.end - Vector2(58, 56)
+	draw_arc(c, 27.0, 0, TAU, 40, red, 3.0, true)
+	var star := PackedVector2Array()
+	for i in 10:
+		star.append(c + Vector2.from_angle(TAU * i / 10.0 - PI / 2) * (15.0 if i % 2 == 0 else 6.2))
+	draw_colored_polygon(star, red)

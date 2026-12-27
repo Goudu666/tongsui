@@ -104,6 +104,10 @@ riddles:
   l_field_bridge: 画了一座桥，天天有人过。
   l_field_med: 下了班，还有五个号。
   l_field_word: 认出了一个没人认得的字。
+  l_sd_errata: 老了，登过一条更正。
+  l_sd_flyleaf: 老师送的书，又送了出去。
+  l_sd_errbook: 错过的题，传了几十年。
+  l_sd_asked: 有个问题，是头一个问的。
   l_prof: 书念到了头，又讲了几十年。
   l_lab: 念书念了一辈子，没念够。
   l_quit: 念到第三年，不念了。

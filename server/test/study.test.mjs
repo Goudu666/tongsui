@@ -192,7 +192,7 @@ const rounds = (s, r, way, n, each) => {
   const lost = C.events.filter((e) => mine(e) && !can(e.requires)).map((e) => `${e.id}（${e.requires.flags.filter((f) => !own.has(f))}）`);
   assert.equal(lost.join("、"), "", "碰不上的事");
   for (const e of C.events.filter(mine)) for (const o of e.options) assert.ok(can(o.requires), `${e.id}.${o.id} 走不到`);
-  const LIVES = ["l_field_math", "l_field_star", "l_field_bridge", "l_field_med", "l_field_word", "l_prof", "l_lab", "l_late_uni", "l_quit", "l_zikao", "l_bell"];
+  const LIVES = ["l_field_math", "l_field_star", "l_field_bridge", "l_field_med", "l_field_word", "l_prof", "l_lab", "l_late_uni", "l_quit", "l_zikao", "l_bell", "l_sd_errata", "l_sd_flyleaf", "l_sd_errbook", "l_sd_asked"];
   for (const id of LIVES) {
     const e = C.endings.lives.find((x) => x.id === id);
     assert.ok(can(e.requires), `${id} 凑不齐：${e.requires.flags.filter((f) => !own.has(f))}`);
@@ -202,6 +202,34 @@ const rounds = (s, r, way, n, each) => {
   }
   for (const id of ["e_star", "e_lunchbox"]) assert.ok(can(C.endings.pair.find((x) => x.id === id).requires), `${id} 走得到`);
   console.log(`✓ 都走得到：${C.events.filter(mine).length} 件事、${LIVES.length + 2} 种结局，标记一件一件发得出来`);
+}
+
+// ---------- 11. 往后回来的：升得快的人也攒得下那几样；老了再碰上的还是当年那一件；让着别的剧情线 ----------
+{
+  const s = lifeAt(6, 15, { lv: 8, stat: 9 });
+  s.works = [];
+  rounds(s, "qing", "st_hard", 60, () => { s.persons.qing.needs = { hunger: 80, energy: 80, mood: 60, clean: 80 }; });
+  for (const m of ["gift", "wrong", "stack"]) assert.ok(s.works.some((w) => w.m === m), `一直啃难题，${m} 也捎带着有了`);
+
+  s.turn = turnAtAge(24);
+  const gift = s.works.find((w) => w.m === "gift").id, age = () => G("lifeAgeAt")(s.turn);
+  const go = (id, o) => {
+    const e = ev(id), rq = e.requires.work;
+    assert.ok(G("workFit")(s.works, rq, "qing", age()).length, `${id} 碰得上`);
+    assert.equal(G("workPick")(s, e, "qing").id, gift, `${id} 说的是老师送的那一本`);
+    s.log.push(G("lifeResolveEvent")(s, C, { eventId: id, kind: "solo", roles: ["qing"], choices: { qing: o }, shadow: [] }));
+  };
+  assert.equal(G("workFit")(s.works, ev("sd_pass_on").requires.work, "qing", age()).length, 0, "没来过信的，老了不提扉页");
+  go("sd_flyleaf", "reply");
+  s.turn = turnAtAge(45); go("sd_sickbed", "tell");
+  s.turn = turnAtAge(70); go("sd_pass_on", "sign");
+  assert.ok(s.persons.qing.flags.includes("sd_gift_on"));
+
+  const back = C.events.filter((e) => /^sd_/.test(e.id) && e.weight < 1);
+  assert.ok(back.length >= 23 && back.every((e) => e.arc && e.kind === "solo"), "都挂在 arc 上，一定来");
+  const others = C.events.filter((e) => e.arc && !/^sd_/.test(e.id));
+  assert.ok(others.every((e) => e.weight >= 1), "别的线同一天先来，不给念书的挤掉");
+  console.log(`✓ 往后回来的：${back.length} 件，老师送的那本书从二十来岁问到七十岁，说的是同一本`);
 }
 
 console.log("✓ 念书这条路：门给谁开 / 换路换工钱 / 出得来 / 七级往上低几分 / 自考接得上考研 / 旧存档 / 不来说不通的事");

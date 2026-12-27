@@ -310,7 +310,10 @@ func _world() -> void:
 			["pb_y_crack", 24, {"id": 902, "p": "paint", "m": "ta", "tag": "portrait", "title": "不像", "age": 15, "q": 62, "by": "qing", "at": "x|0|autumn|1010|1"}],
 			["rb_o_dark", 70, {"id": 903, "p": "read", "m": "lamp", "tag": "book", "title": "灯塔上的猫", "age": 9, "q": 40, "by": "qing"}],
 			["rb_m_homework", 41, {"id": 904, "p": "read", "m": "cabbage", "tag": "poem", "title": "白菜", "age": 17, "q": 70, "by": "qing"}],
-			["mu_y_rope", 23, {"id": 905, "p": "guitar", "m": "knock", "tag": "song", "title": "敲三下", "age": 19, "q": 70, "by": "qing"}]]:
+			["mu_y_rope", 23, {"id": 905, "p": "guitar", "m": "knock", "tag": "song", "title": "敲三下", "age": 19, "q": 70, "by": "qing"}],
+			["sd_sheet", 66, {"id": 906, "p": "study", "m": "stack", "tag": "sheets", "title": "半人高的卷子", "age": 10, "q": 88, "by": "qing"}],
+			["sd_award", 42, {"id": 907, "p": "study", "m": "city", "tag": "award", "title": "市里竞赛的奖状", "age": 13, "q": 92, "by": "qing"}],
+			["sd_stall", 36, {"id": 908, "p": "study", "m": "wrong", "tag": "notebook", "title": "一本错题本", "age": 8, "q": 60, "by": "qing"}]]:
 			var was: int = main.world.age
 			main.world.age = it[1]
 			main.cards.on_event_started({"event": {"roles": ["qing"], "eventId": it[0], "kind": "solo", "work": it[2].title, "piece": it[2]}})

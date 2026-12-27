@@ -1,5 +1,5 @@
 {
- "version": "04254c293ac1",
+ "version": "0e9a60b5fc4f",
  "drama": {
   "recall": {
    "letter": {
@@ -120788,6 +120788,247 @@
    "catches": []
   },
   {
+   "id": "sd_flyleaf",
+   "kind": "solo",
+   "stage": "young",
+   "seasons": [],
+   "weight": 0.5,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "work": {
+     "p": "study",
+     "m": "gift"
+    },
+    "minAge": 19,
+    "maxAge": 29
+   },
+   "title": "扉页上那道题",
+   "text": "老师调走了，来信末一句问：扉页那道题，做了没有？你翻开当年送的那本书，还真有一道。",
+   "options": [
+    {
+     "id": "night",
+     "text": "摊开纸，做到天亮",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.5,
+       "energy": -12,
+       "mood": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "天亮时就差一步。那一步边上，老师自己也画过一个问号。"
+    },
+    {
+     "id": "reply",
+     "text": "回信说：还没做出来",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.2,
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "回信很快：我也没有。等了三十年，就等一个比我强的。"
+    },
+    {
+     "id": "shen",
+     "text": "抄下来，寄给沈舟",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.3,
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "沈舟回了两页纸，头一行写着：你那个老师，真坏。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "teacher.1",
+   "catches": []
+  },
+  {
+   "id": "sd_stack",
+   "kind": "solo",
+   "stage": "young",
+   "seasons": [],
+   "weight": 0.5,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "work": {
+     "p": "study",
+     "m": "stack"
+    },
+    "minAge": 19,
+    "maxAge": 29
+   },
+   "title": "收废品的在门口",
+   "text": "家里来电话：收废品的在门口等着呢，你那堆半人高的卷子，卖还是不卖？",
+   "options": [
+    {
+     "id": "sell",
+     "text": "全卖了，买个西瓜",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "电话里听见秤砣往外挪，挪了三回。西瓜是沙瓤的。"
+    },
+    {
+     "id": "one",
+     "text": "抽一张留下，别的卖",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "sd_sheet"
+      ]
+     },
+     "after": "那一张随手塞在柜子边上，后来滑到后头去了，谁也没想起来。"
+    },
+    {
+     "id": "back",
+     "text": "赶回去，自己挑",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "energy": -8,
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "sd_sheet"
+      ]
+     },
+     "after": "挑到天黑，就留了一张：末一道空着的那张。搁在了柜顶上。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "sheets.1",
+   "catches": []
+  },
+  {
+   "id": "sd_backrow",
+   "kind": "solo",
+   "stage": "young",
+   "seasons": [],
+   "weight": 0.5,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 21,
+    "maxAge": 29,
+    "flags": [
+     "pu_study_6"
+    ],
+    "notFlags": [
+     "left_city"
+    ]
+   },
+   "title": "后排那位",
+   "text": "当年坐你后排的开了修车铺，补完胎不收钱，说那会儿考试，全靠看你胳膊肘底下。",
+   "options": [
+    {
+     "id": "ask",
+     "text": "问：那你考过我没有",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mood": 7
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "sd_backrow"
+      ]
+     },
+     "after": "「考过一回。那回你算错了，我抄的时候给改过来了。」"
+    },
+    {
+     "id": "pay",
+     "text": "把钱压在气筒底下",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.3,
+       "mood": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "sd_backrow"
+      ]
+     },
+     "after": "骑出去半条街，才看见车筐里多了包花生，钱也在里头。"
+    },
+    {
+     "id": "sit",
+     "text": "搬个马扎，坐下聊",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.3,
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "sd_backrow"
+      ]
+     },
+     "after": "聊到天黑，来了三拨补胎的，你给递了三回扳手。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "backrow.1",
+   "catches": []
+  },
+  {
    "id": "sd_chalk",
    "kind": "solo",
    "stage": "middle",
@@ -121865,6 +122106,853 @@
    "catches": []
   },
   {
+   "id": "sd_train",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 0.5,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "work": {
+     "p": "study",
+     "m": "book",
+     "old": 2
+    },
+    "minAge": 30,
+    "maxAge": 48
+   },
+   "title": "第四十页",
+   "text": "火车上，对面那位在看你写的书。看到第四十页，头一歪，睡着了。",
+   "options": [
+    {
+     "id": "wait",
+     "text": "等人醒了，问写得怎么样",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.3,
+       "mood": 8
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "「写得好。」那人揉着眼说，「我都失眠两年了。」"
+    },
+    {
+     "id": "pick",
+     "text": "把书捡起来，替人夹好",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "那人醒了，道了声谢，从第四十页接着看，坐过了两站。"
+    },
+    {
+     "id": "fix",
+     "text": "掏出笔，改了个错字",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.2,
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "过了几年有读者来信问：四十页那个字，是谁给改对的？"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "mybook.1",
+   "catches": []
+  },
+  {
+   "id": "sd_stall",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 0.5,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "work": {
+     "p": "study",
+     "m": "wrong",
+     "old": 15
+    },
+    "minAge": 33,
+    "maxAge": 51
+   },
+   "title": "论斤卖",
+   "text": "旧书摊上有本错题本，跟旧报纸捆在一块儿论斤卖。翻开一看，是你自己的字。",
+   "options": [
+    {
+     "id": "buy",
+     "text": "买回来",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "摊主没收钱，说这本老有人翻，就是没人买。"
+    },
+    {
+     "id": "add",
+     "text": "末页添一道新的，放回去",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.3,
+       "mood": 7
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "sd_err_left"
+      ]
+     },
+     "after": "过了一礼拜再去，答案有人写上了。写错了。"
+    },
+    {
+     "id": "squat",
+     "text": "蹲着看完，放回去",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "sd_err_left"
+      ]
+     },
+     "after": "看着看着乐了。摊主问，这里头还有笑话？"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "errbook.1",
+   "catches": []
+  },
+  {
+   "id": "sd_award",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 0.5,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "work": {
+     "p": "study",
+     "m": "city",
+     "old": 15
+    },
+    "minAge": 33,
+    "maxAge": 54
+   },
+   "title": "垫抽屉的",
+   "text": "家里换柜子。抽屉底上垫着张硬纸，翻过来一看，是你那张竞赛奖状。",
+   "options": [
+    {
+     "id": "ask",
+     "text": "问家里人，谁垫的",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 7
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "说是你妈垫的。怕你骄傲，又想天天看见。"
+    },
+    {
+     "id": "glass",
+     "text": "擦干净，挂到墙上",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "茶缸底子印了一圈，不偏不倚，圈住了「一等奖」。"
+    },
+    {
+     "id": "back",
+     "text": "原样垫回去",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "新柜子，还是头一个抽屉。拉开的时候，纸响了一声。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "award.1",
+   "catches": []
+  },
+  {
+   "id": "sd_sickbed",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 0.5,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "work": {
+     "p": "study",
+     "seen": "sd_flyleaf"
+    },
+    "minAge": 36,
+    "maxAge": 57
+   },
+   "title": "做到哪儿了",
+   "text": "老师住院了，枕头边搁着放大镜。见了你，头一句不问好，问扉页那道题做到哪儿了。",
+   "options": [
+    {
+     "id": "tell",
+     "text": "坐在床沿上，从头讲",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6,
+       "charm": 0.2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "老师闭着眼听，听到第三步，敲了敲床沿：不对。"
+    },
+    {
+     "id": "pen",
+     "text": "要支笔，两个人接着算",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.4,
+       "mood": 7
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "护士来量体温，床单上铺满了纸，找不着胳膊在哪儿。"
+    },
+    {
+     "id": "honest",
+     "text": "说：卡在第三步了",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "老师乐了，说：我也是。那顿饭，老师吃了一整碗。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "teacher.2",
+   "catches": []
+  },
+  {
+   "id": "sd_shen_call",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 0.5,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 33,
+    "maxAge": 51,
+    "flags": [
+     "st_beat"
+    ]
+   },
+   "title": "沈舟来电话",
+   "text": "半夜电话响，是沈舟，说你头一回考过去那天，哭了一路。停了停，又说，别往外讲。",
+   "options": [
+    {
+     "id": "me",
+     "text": "说：你考过我那些回，我也哭",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 7
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "那头半天没声。挂电话以前，沈舟说：「那就好。」"
+    },
+    {
+     "id": "why",
+     "text": "问：怎么想起这个了",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.3,
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "「孩子今天考砸了，在屋里哭呢。我站在门口，不知道说什么。」"
+    },
+    {
+     "id": "come",
+     "text": "说：礼拜天，上我这儿来",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 7
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "礼拜天沈舟真来了，拎着两瓶汽水，还是上学那会儿的牌子。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "shencall.1",
+   "catches": []
+  },
+  {
+   "id": "sd_proof_win",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 0.5,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "work": {
+     "p": "study",
+     "m": "proof",
+     "old": 15
+    },
+    "minAge": 36,
+    "maxAge": 57,
+    "notFlags": [
+     "left_city"
+    ]
+   },
+   "title": "窗户里头",
+   "text": "路过母校，老师正往黑板上写一种证法，说是从前一个学生想出来的。是你那种。",
+   "options": [
+    {
+     "id": "stand",
+     "text": "站在窗外，听到下课",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 9
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "有学生举手：「那人后来呢？」老师说：「不知道，应该挺好。」"
+    },
+    {
+     "id": "knock",
+     "text": "敲敲窗户：少写了一步",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.3,
+       "mood": 8
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "老师添上那一步，回头再找，窗外就剩一棵树。"
+    },
+    {
+     "id": "go",
+     "text": "走了，一路哼着歌",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": 8
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "哼到家门口，发觉哼的是当年的课间操。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "proof.1",
+   "catches": []
+  },
+  {
+   "id": "sd_island",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 0.5,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "work": {
+     "p": "study",
+     "tag": "paper",
+     "old": 2
+    },
+    "minAge": 36,
+    "maxAge": 57
+   },
+   "title": "没见过的鸟",
+   "text": "小岛上来了封信，走了两个月，邮票上是没见过的鸟。说照您那篇《{work}》试了，成了。",
+   "options": [
+    {
+     "id": "map",
+     "text": "翻开地图，找那座岛",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 9
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "比芝麻还小。你拿红笔圈上，圈比岛大。"
+    },
+    {
+     "id": "answer",
+     "text": "当晚就回信",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.3,
+       "mood": 7
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "写了三页，临封口又拆开，添了一句：你们那儿下雪吗？"
+    },
+    {
+     "id": "stamp",
+     "text": "把邮票揭下来，压在台灯底下",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 8
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "看久了，那只鸟有点像沈舟。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "paper.1",
+   "catches": []
+  },
+  {
+   "id": "sd_backrow_kid",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 0.5,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 36,
+    "maxAge": 54,
+    "flags": [
+     "sd_backrow"
+    ],
+    "notFlags": [
+     "left_city"
+    ]
+   },
+   "title": "三十八分",
+   "text": "修车铺打烊早。后排那位领着孩子来敲门，捏着张三十八分的卷子，手上还有机油。",
+   "options": [
+    {
+     "id": "teach",
+     "text": "腾出桌子，从头讲",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.3,
+       "energy": -8,
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "孩子听懂了。后排那位先叹了口气：「原来是这么回事。」"
+    },
+    {
+     "id": "both",
+     "text": "叫大人也坐下，一块儿听",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.4,
+       "mood": 8
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "二十来年了，后排那位头一回坐到了你前头。"
+    },
+    {
+     "id": "same",
+     "text": "说：我也考过三十八",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "孩子抬起头，把卷子铺平了。大人在后头直冲你使眼色。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "backrow.2",
+   "catches": []
+  },
+  {
+   "id": "sd_asked",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 0.5,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "work": {
+     "p": "study",
+     "m": "q",
+     "old": 18
+    },
+    "minAge": 42,
+    "maxAge": 57
+   },
+   "title": "谁头一个问的",
+   "text": "外国杂志上，有人做出了你写在台历背面的那个问题。末尾说：最早谁问的，查不到了。",
+   "options": [
+    {
+     "id": "write",
+     "text": "写封信去：是我",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 10
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "sd_ask_first"
+      ]
+     },
+     "after": "回信走了四十天。一张照片，满黑板外国字，当中三个是中文。"
+    },
+    {
+     "id": "clip",
+     "text": "剪下来，夹进台历里",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 8
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "夹在你写问题的那一天。两张纸，一张黄，一张白。"
+    },
+    {
+     "id": "more",
+     "text": "往下看，后头还有个问题",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.5,
+       "mood": 8
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "你又找了一张台历，翻过来，写在背面。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "asked.1",
+   "catches": []
+  },
+  {
+   "id": "sd_heirs",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 0.5,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "work": {
+     "p": "study",
+     "m": "first",
+     "old": 12
+    },
+    "minAge": 42,
+    "maxAge": 57
+   },
+   "title": "站了半走廊",
+   "text": "你头一个学生，如今也带学生了。领来一串人，站了半条走廊，挨个叫你太老师。",
+   "options": [
+    {
+     "id": "names",
+     "text": "掏出笔，挨个记名字",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.3,
+       "mood": 8
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "记了十一个。末一个凑过来看：「我那个字，您少写了一点。」"
+    },
+    {
+     "id": "tell",
+     "text": "讲那位当年错的头一道题",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.3,
+       "mood": 9
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "一走廊的人都笑。你那个学生也笑，耳朵红了。"
+    },
+    {
+     "id": "eat",
+     "text": "说：都别站着，吃饭去",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 9
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "拼了三张桌子。吃到一半，又拿筷子蘸着汤画起来了。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "pupil.1",
+   "catches": []
+  },
+  {
+   "id": "sd_shen_kid",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 0.5,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 45,
+    "maxAge": 57,
+    "flags": [
+     "sd_shen"
+    ]
+   },
+   "title": "有什么用",
+   "text": "沈舟领着孩子来串门，把孩子往前一推：「你问这位，念书到底有什么用。」",
+   "options": [
+    {
+     "id": "none",
+     "text": "说：没什么用，好玩",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.3,
+       "mood": 7
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "孩子头一回抬起头：「好玩？」你说：「坐下，给你看一个。」"
+    },
+    {
+     "id": "show",
+     "text": "拿一把筷子，搭了座桥",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.2,
+       "mood": 7
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "搁上一个碗，没塌。孩子接着往上摞，摞到了第六个。"
+    },
+    {
+     "id": "ask",
+     "text": "反问孩子：你爱干什么",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.3,
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "孩子说，爱拆闹钟。你把自家那个递了过去。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "shencall.2",
+   "catches": []
+  },
+  {
    "id": "sd_box",
    "kind": "solo",
    "stage": "old",
@@ -122144,6 +123232,715 @@
    "resonance": null,
    "dissonance": null,
    "arc": "oldclass.1",
+   "catches": []
+  },
+  {
+   "id": "sd_lamp_again",
+   "kind": "solo",
+   "stage": "old",
+   "seasons": [],
+   "weight": 0.5,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "near": true,
+    "alone": false,
+    "minAge": 60,
+    "maxAge": 80,
+    "flags": [
+     "p_known"
+    ],
+    "notFlags": [
+     "p_estranged"
+    ],
+    "ta": {
+     "flags": [
+      "pu_study_5"
+     ]
+    }
+   },
+   "title": "那扇窗",
+   "text": "三点了，TA 那扇窗又亮着。趴着的样子，跟十几岁时一样。",
+   "options": [
+    {
+     "id": "milk",
+     "text": "焐一袋奶，送过去",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {
+       "close": 2
+      },
+      "flags": []
+     },
+     "after": "TA 摘下花镜看了你半天：「你怎么还不睡？」"
+    },
+    {
+     "id": "light",
+     "text": "也把灯点上，陪着",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {
+       "close": 2
+      },
+      "flags": []
+     },
+     "after": "两盏灯亮到天快亮。谁也没先关。"
+    },
+    {
+     "id": "stone",
+     "text": "扔一颗小石子",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 7
+      },
+      "other": {},
+      "bond": {
+       "close": 1
+      },
+      "flags": []
+     },
+     "after": "没扔准，砸着了别人家。那家开灯，骂了一句。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "lamp_ta.2",
+   "catches": []
+  },
+  {
+   "id": "sd_sheet",
+   "kind": "solo",
+   "stage": "old",
+   "seasons": [],
+   "weight": 0.5,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "work": {
+     "p": "study",
+     "seen": "sd_stack"
+    },
+    "minAge": 60,
+    "maxAge": 76,
+    "flags": [
+     "sd_sheet"
+    ]
+   },
+   "title": "柜子后头",
+   "text": "挪柜子，后头掉出一张卷子，是你的。末一道空着。",
+   "options": [
+    {
+     "id": "do",
+     "text": "翻过来，把它做完",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.3,
+       "mood": 8
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "做了两天。你在右上角，给自己添了十二分。"
+    },
+    {
+     "id": "ring",
+     "text": "打电话，念给沈舟听",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 8
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "沈舟听完半天没言语，末了说：「这题出错了。」"
+    },
+    {
+     "id": "wall",
+     "text": "贴在一进门的墙上",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 7
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "来串门的都站着看，看完都说：这道我会。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "sheets.2",
+   "catches": []
+  },
+  {
+   "id": "sd_err_back",
+   "kind": "solo",
+   "stage": "old",
+   "seasons": [],
+   "weight": 0.5,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "work": {
+     "p": "study",
+     "seen": "sd_stall"
+    },
+    "minAge": 60,
+    "maxAge": 84,
+    "flags": [
+     "sd_err_left"
+    ]
+   },
+   "title": "还东西",
+   "text": "有人上门，还你一本错题本，说是靠它考上的。",
+   "options": [
+    {
+     "id": "ask",
+     "text": "问：哪道最难",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mood": 8
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "那人翻到后头：「这三十页，是我们一个一个接着写的。」"
+    },
+    {
+     "id": "pass",
+     "text": "说：别还我，再借出去",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 9
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "sd_err_on"
+      ]
+     },
+     "after": "第二年又有人来敲门，抱着的还是那本，又厚了一指。"
+    },
+    {
+     "id": "tea",
+     "text": "留下喝杯茶",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.2,
+       "mood": 7
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "那人坐得笔直，像等着你发卷子。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "errbook.2",
+   "catches": []
+  },
+  {
+   "id": "sd_pass_on",
+   "kind": "solo",
+   "stage": "old",
+   "seasons": [],
+   "weight": 0.5,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "work": {
+     "p": "study",
+     "seen": "sd_flyleaf"
+    },
+    "minAge": 63,
+    "maxAge": 86
+   },
+   "title": "就在架上",
+   "text": "楼里的孩子来问题，问到天黑。老师送的那本书，就在架上。",
+   "options": [
+    {
+     "id": "sign",
+     "text": "写上自己的名，送出去",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 9
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "sd_gift_on"
+      ]
+     },
+     "after": "孩子没走，就在你桌上摊开了。你起来给倒了杯水。"
+    },
+    {
+     "id": "lend",
+     "text": "借，说好做完再还",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 7
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "半年后还回来，扉页那道题底下，多了一行铅笔字。"
+    },
+    {
+     "id": "keep",
+     "text": "自己再翻一遍",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.2,
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "从头做起。又卡在第三步，跟二十来岁那回一样。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "teacher.3",
+   "catches": []
+  },
+  {
+   "id": "sd_errata",
+   "kind": "solo",
+   "stage": "old",
+   "seasons": [],
+   "weight": 0.5,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "work": {
+     "p": "study",
+     "seen": "sd_island"
+    },
+    "minAge": 60,
+    "maxAge": 76
+   },
+   "title": "错了一处",
+   "text": "有人来信，说《{work}》错了一处。算了一夜，真错了。",
+   "options": [
+    {
+     "id": "print",
+     "text": "登一条更正，写上自己的名",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 8
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "sd_errata"
+      ]
+     },
+     "after": "沈舟来电话：「你这辈子，就数这半页写得好。」"
+    },
+    {
+     "id": "thank",
+     "text": "写信去谢人家",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.2,
+       "mood": 8
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "回信里夹着张照片。那人站得笔直，手里举着你的信。"
+    },
+    {
+     "id": "on",
+     "text": "从那一处，接着做",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.4,
+       "mood": 9
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "错的那一处拐进去，里头还有一条路。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "paper.2",
+   "catches": []
+  },
+  {
+   "id": "sd_cart",
+   "kind": "solo",
+   "stage": "old",
+   "seasons": [],
+   "weight": 0.5,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "work": {
+     "p": "study",
+     "seen": "sd_train"
+    },
+    "minAge": 63,
+    "maxAge": 86
+   },
+   "title": "三轮车上",
+   "text": "收废品的三轮上有本你写的书，末页写满了孩子的算式。",
+   "options": [
+    {
+     "id": "red",
+     "text": "买回来，拿红笔批了",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 7
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "错了两处。批完了，不知道该还给谁。"
+    },
+    {
+     "id": "who",
+     "text": "问：这是哪家的",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.2,
+       "mood": 8
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "顺着找过去，开门的是个大小伙子：「我就是看它学的。」"
+    },
+    {
+     "id": "sign",
+     "text": "末页签个名，放回去",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 8
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "三轮走远了，喇叭还喊着：旧书，旧报纸。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "mybook.2",
+   "catches": []
+  },
+  {
+   "id": "sd_draft",
+   "kind": "solo",
+   "stage": "old",
+   "seasons": [],
+   "weight": 0.5,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "work": {
+     "p": "study",
+     "m": "draw",
+     "with": true,
+     "old": 20
+    },
+    "alone": false,
+    "minAge": 60,
+    "maxAge": 86,
+    "flags": [
+     "p_known"
+    ],
+    "notFlags": [
+     "p_estranged"
+    ]
+   },
+   "title": "两种笔迹",
+   "text": "词典里掉出张草稿，两种笔迹，箭头指来指去。",
+   "options": [
+    {
+     "id": "again",
+     "text": "拿给 TA，再讲一遍",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 9
+      },
+      "other": {},
+      "bond": {
+       "close": 2
+      },
+      "flags": []
+     },
+     "after": "TA 说：「当年头一遍我就听懂了，就是想让你多讲会儿。」"
+    },
+    {
+     "id": "walk",
+     "text": "自己顺着箭头走一遍",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 8
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "走到末一个箭头，指的是页边三个小字：饿了吗。"
+    },
+    {
+     "id": "back",
+     "text": "夹回原来那页",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "那一页查的是「懂」。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "draft.1",
+   "catches": []
+  },
+  {
+   "id": "sd_roll",
+   "kind": "solo",
+   "stage": "old",
+   "seasons": [],
+   "weight": 0.5,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "work": {
+     "p": "study",
+     "seen": "sd_heirs"
+    },
+    "minAge": 68,
+    "maxAge": 92
+   },
+   "title": "站到楼道里",
+   "text": "你过生日。学生来了一屋子，还有的在门外头站着。",
+   "options": [
+    {
+     "id": "roll",
+     "text": "照着老花名册，点一遍",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 9
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "点到一个，没人应。屋里静了一会儿，你接着往下点。"
+    },
+    {
+     "id": "quiz",
+     "text": "出道题，会的先吃蛋糕",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mood": 10
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "蜡烛都化了，也没人做出来。你说：「我也不会。」"
+    },
+    {
+     "id": "look",
+     "text": "坐着，一张脸一张脸看",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 9
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "有几张得想一会儿。先想起来的，都是他们写的字。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "pupil.2",
+   "catches": []
+  },
+  {
+   "id": "sd_shen_last",
+   "kind": "solo",
+   "stage": "old",
+   "seasons": [],
+   "weight": 0.5,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 77,
+    "maxAge": 95,
+    "flags": [
+     "sd_shen"
+    ]
+   },
+   "title": "末一道",
+   "text": "沈舟不大认得人了，见了你张口就问：「末一道，你怎么算的？」",
+   "options": [
+    {
+     "id": "ground",
+     "text": "捡颗石子，写在地上",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "沈舟蹲下来，也捡了一颗，在你错的地方点了三下。"
+    },
+    {
+     "id": "tell",
+     "text": "挨着坐下，从头讲",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 8
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "讲完了，沈舟说：「我会。我就是想听你讲一遍。」"
+    },
+    {
+     "id": "ask",
+     "text": "反问：你怎么算的",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "沈舟从头说到尾，一步没错。说完问：「您是哪位？」"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "shencall.3",
    "catches": []
   },
   {
@@ -179945,6 +181742,46 @@
     }
    },
    {
+    "id": "l_sd_errata",
+    "title": "半页更正",
+    "text": "{name} 末一篇文章只有半页，改的是自己年轻时候的一处错。沈舟说，这辈子就数这半页写得好。",
+    "requires": {
+     "flags": [
+      "sd_errata"
+     ]
+    }
+   },
+   {
+    "id": "l_sd_flyleaf",
+    "title": "扉页",
+    "text": "{name} 送出去的那本书，扉页上后来有了四个名字。那道题还空着，铅笔印一年比一年厚。",
+    "requires": {
+     "flags": [
+      "sd_gift_on"
+     ]
+    }
+   },
+   {
+    "id": "l_sd_errbook",
+    "title": "错题本",
+    "text": "{name} 的错题本还在外头传着，换过两回书皮。头一页还是那行字：这道，我错过四回。",
+    "requires": {
+     "flags": [
+      "sd_err_on"
+     ]
+    }
+   },
+   {
+    "id": "l_sd_asked",
+    "title": "头一个问的",
+    "text": "{name} 没做出来过那道题。可后来的书上都写着，那道题，是 {name} 头一个问的。",
+    "requires": {
+     "flags": [
+      "sd_ask_first"
+     ]
+    }
+   },
+   {
     "id": "l_prof",
     "title": "末一堂课",
     "text": "{name} 讲完末一堂课，拿起板擦。底下有个学生喊：先别擦。黑板就那么留了三天。",
@@ -184896,6 +186733,10 @@
    "l_field_bridge": "画了一座桥，天天有人过。",
    "l_field_med": "下了班，还有五个号。",
    "l_field_word": "认出了一个没人认得的字。",
+   "l_sd_errata": "老了，登过一条更正。",
+   "l_sd_flyleaf": "老师送的书，又送了出去。",
+   "l_sd_errbook": "错过的题，传了几十年。",
+   "l_sd_asked": "有个问题，是头一个问的。",
    "l_prof": "书念到了头，又讲了几十年。",
    "l_lab": "念书念了一辈子，没念够。",
    "l_quit": "念到第三年，不念了。",
@@ -217106,7 +218947,8 @@
         "text": "扉页上写着老师的名字，日期比你岁数还大。",
         "rounds": 9,
         "lv": 4,
-        "requires": {}
+        "requires": {},
+        "tag": "given"
        },
        {
         "id": "again",
@@ -217231,7 +219073,8 @@
         "text": "错过的题抄了一整本，再看都会了。",
         "rounds": 8,
         "lv": 3,
-        "requires": {}
+        "requires": {},
+        "tag": "notebook"
        },
        {
         "id": "lend",
@@ -217241,7 +219084,8 @@
         "lv": 5,
         "requires": {
          "maxAge": 18
-        }
+        },
+        "tag": "notebook"
        },
        {
         "id": "thin",
@@ -217359,7 +219203,8 @@
         "text": "靠墙摞着，跟桌子一边高，拿来垫暖壶正好。",
         "rounds": 12,
         "lv": 4,
-        "requires": {}
+        "requires": {},
+        "tag": "sheets"
        },
        {
         "id": "full",
@@ -217485,7 +219330,8 @@
         "text": "一张草稿纸，两种笔迹，箭头指来指去，就两个人看得懂。",
         "rounds": 5,
         "lv": 5,
-        "requires": {}
+        "requires": {},
+        "tag": "scratch"
        },
        {
         "id": "swap",
@@ -217787,7 +219633,8 @@
         "requires": {
          "maxAge": 18
         },
-        "feat": true
+        "feat": true,
+        "tag": "award"
        },
        {
         "id": "proof",
@@ -217796,7 +219643,8 @@
         "rounds": 14,
         "lv": 8,
         "requires": {},
-        "feat": true
+        "feat": true,
+        "tag": "sheets"
        },
        {
         "id": "next",
@@ -218137,7 +219985,8 @@
         "text": "写在台历背面。查遍了，还没有人问过。",
         "rounds": 6,
         "lv": 8,
-        "requires": {}
+        "requires": {},
+        "tag": "scratch"
        },
        {
         "id": "math",
@@ -218399,7 +220248,8 @@
          "一整章只为讲明白一个词",
          "送印厂了，忽然想起漏了致谢"
         ],
-        "feat": true
+        "feat": true,
+        "tag": "mybook"
        },
        {
         "id": "reader",

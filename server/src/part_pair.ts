@@ -92,6 +92,8 @@ var PAIR_NEAR = 84;
 var PAIR_AWAY = 360;
 /** 做成的东西隔几年能再碰上一回 */
 var PAIR_LATER = 7;
+/** 起完名字，别的问话至少再等几秒 */
+var PAIR_HUSH = 75;
 /** 盼头里「满几件」的几级；一辈子要合着做过几样不一样的 */
 var PAIR_STEPS = [4, 8, 14, 22, 32, 45];
 var PAIR_KINDS = 20;
@@ -293,6 +295,8 @@ function pairMeet(s: LifeState, c: Content, sec: number): void {
 function pairNamed(s: LifeState, c: Content): void {
   var P = pairOf(s), g = P.naming!, j = pairFind(c.pursuits!.pair.joints, g.id)!, title = j.heads[g.h[g.ph!]] + j.tails[g.t[g.pt!]];
   delete P.naming;
+  s.free!.hushNow = Math.max(s.free!.hushNow || 0, PAIR_HUSH); // 才答完两格，别的先等一等
+  s.free!.nextKnock = Math.max(s.free!.nextKnock || 0, PAIR_HUSH);
   P.done = P.done.concat([{ id: j.id, title: title, age: lifeAgeAt(s.turn), who: g.who }]).slice(-60);
   var lead: Role = g.who.qing >= g.who.mei ? "qing" : "mei", lv = Math.max(pursuitLv(s.persons!.qing, g.p), pursuitLv(s.persons!.mei, g.p));
   var last = s.works && s.works.length ? s.works[s.works.length - 1].id : 0;

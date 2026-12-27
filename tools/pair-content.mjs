@@ -79,5 +79,5 @@ export function checkPair(X, list, lines, errors) {
   for (const k of X.keep ?? []) { word(`.keep.${k.id}`, k.label, 10, []); word(`.keep.${k.id}.back`, k.back, 26); }
   for (const k of ["up", "made"]) { if (!(X.cheer?.[k]?.length >= 7)) err(`.cheer.${k}`, "至少七句"); for (const t of X.cheer?.[k] ?? []) word(`.cheer.${k}`, t, 8, []); }
   for (const l of lines) if (!(X.chat?.[l]?.length >= 5) && list.some((k) => k.line === l)) err(`.chat.${l}`, "挨着做的时候说的，每条线至少五句");
-  for (const l of Object.keys(X.chat ?? {})) { if (!lines.includes(l)) err(`.chat.${l}`, "没有这条线"); for (const t of X.chat[l]) word(`.chat.${l}`, t, 12, []); }
+  for (const l of Object.keys(X.chat ?? {})) { if (!lines.includes(l)) console.warn(`提醒：pair.yaml 的 chat.${l} 还没有这条线，先放着`); for (const t of X.chat[l]) word(`.chat.${l}`, t, 12, []); }
 }

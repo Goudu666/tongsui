@@ -138455,7 +138455,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "c98deac65ced",
+ "version": "2ebbcd558323",
  "drama": {
   "recall": {
    "letter": {
@@ -195281,6 +195281,14 @@ var CONTENT: Content = {
      "这个我喜欢",
      "慢慢来，不急",
      "用我搭把手吗"
+    ],
+    "folk": [
+     "替我也问声好",
+     "刚才说什么呢",
+     "又帮谁的忙了",
+     "人家正夸你呢",
+     "带我一个",
+     "早点说完早点吃饭"
     ]
    }
   },

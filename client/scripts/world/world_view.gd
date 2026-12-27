@@ -379,6 +379,7 @@ const PUSH_WALK := 1.55    ## 平常：走着、站着
 const PUSH_RUN := 1.3      ## 小跑、跑着
 const PUSH_HAND := 1.6    ## 两个人牵着（duet/walk_ui.gd）：框住的是两个人，电影里两个人同框的那种中景
 const PUSH_PAIR := 1.65    ## 两个人挨着站定了。再近，头顶上的名牌和话就没处放了
+const PUSH_HOBBY := 1.46   ## 停下来做爱好：顶上多了两条字，近到 PUSH_PAIR 站着的大人半张脸在字底下
 const PUSH_REST := 1.15    ## 歇着看风景
 const PUSH_WAIT := 2.2     ## 站定这么久才算站定
 const PUSH_IDLE := 14.0    ## 站这么久、手上也没事，算歇着
@@ -447,7 +448,10 @@ func _push_want() -> float:
 		return 1.0
 	var a := me()
 	var idle := _still if a.doing == "" and not playing else minf(_still, PUSH_WAIT)
-	var want := push_for(_gap(a), _wide(), paired, idle, _still_ta, absf(a.going), pow(Actor.HEIGHT.young / a._height(), PUSH_SMALL))
+	var small := pow(Actor.HEIGHT.young / a._height(), PUSH_SMALL)
+	var want := push_for(_gap(a), _wide(), paired, idle, _still_ta, absf(a.going), small)
+	if bar_says != "":
+		want = minf(want, PUSH_HOBBY * small)
 	return lerpf(want, 1.0, stage3d.stand_back)   # 车、墙从镜头跟前过，得让出地方来（ride3d.gd）
 
 

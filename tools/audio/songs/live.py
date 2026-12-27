@@ -105,6 +105,9 @@ MAP = {  # (bank, prog): [(最低, 最高, 文件, 弯音几个半音, cc)]，�
     (0, 68): [(58, 127, V + "OboeSusVib.sfz", 2, ())],
     (0, 71): [(0, 127, V + "ClarinetSus.sfz", 2, ())],
     (0, 73): [(59, 127, V + "FluteSusVib.sfz", 2, ())],
+    (0, 75): [(58, 85, "VCSL-pick/recorder.sfz", 2, ())],       # 竹笛、排箫：竖笛
+    (0, 106): [(48, 83, "VCSL-pick/strum.sfz", 12, ())],         # 三味线：三根弦的弹拨
+    (0, 107): [(45, 85, "VCSL-pick/tranh.sfz", 12, ())],         # 日本筝：越南弹筝
 }
 MAP[40, 44] = MAP[0, 44]
 MAP[20, 48] = [(36, 52, V + "CelloEnsSpic.sfz", 2, ()), (53, 61, V + "ViolaEnsSpic.sfz", 2, ()), (62, 100, V + "ViolinEnsSpic.sfz", 2, ())]
@@ -218,6 +221,16 @@ def brushes(s, ev, key="br"):
         if N:
             out += sfz(N, s.n, SWIRL) * db(up)
     return out
+
+
+HAND = dict(dum=36, thud=38, tom=40, tap=42, doum=48, tek=52, ka=53, slap=55)
+
+
+def hands(s, ev, key="hd"):
+    """手鼓：dum、thud 大鼓面敞着打、闷着打，tom、tap 小鼓面；doum、tek、ka、slap 是杯子鼓的低音、边音、拍击。"""
+    USED.add("VCSL-pick")
+    N = [(max(0.0, x[0]), .3, HAND[nm], float(np.clip(x[3], .05, 1))) for nm in ev for x in s.notes([(b, .3, 60, v) for b, v in ev[nm]], (key, nm))]
+    return sfz(N, s.n, "VCSL-pick/hands.sfz")
 
 
 def calibrate():

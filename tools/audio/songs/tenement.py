@@ -44,7 +44,7 @@ def build():
     g = rng("crackle")
     for i in g.integers(0, s.n - 200, int(s.n / SR * 7)):
         nz[i:i + 60] += g.normal(0, 1, (1, 2)) * np.exp(-np.arange(60) / 9)[:, None] * g.random() * 3
-    s.put("base", "vinyl", nz, -44)
+    s.put("base", "vinyl", nz, -50)
     pad = s.play(voiced(ch, range(BARS), lambda b, du, r, h, nm: [(b, du * .99, m, .6) for m in h]), lambda m, d, v: synth(m, d, v, 5, 14, 1, 0, 700, 300, 1.2, .7, .3, .5, .9, .6), "pad", human=0)
     s.put("base", "pad", s.duck(verb(hp(pad, 230), 2, .3), .22, .24), -29)
     q = L(VQ, B(V1), vel=.65) + L(HOOK_Q, B(CH1), vel=.75) + L([(1, 1, 3, 0), (2, 1, 5, 0), (3, 4, 6, 0)], B(OUT), vel=.5)

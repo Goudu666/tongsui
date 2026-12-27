@@ -1,4 +1,5 @@
 """lantern《放灯》：后摇，76 BPM，24 小节 76 秒。一把吉他带着长回声起头，一层一层往上堆，第十四小节整片亮起来。没有人唱，河灯和雪都走得慢。"""
+from . import live
 from .band import *
 from .theme import *
 
@@ -27,7 +28,7 @@ def build():
     s.put("drums", "kit", drums(s, ev, room=.6, rt=1.3, squash=.5, tune=-1), -19)
     cy = s.buf()
     for at, beats, g in ((CH1, 8, 1.0), (V1 + 4, 4, .35), (CH1 + 4, 3, .6)):                    # 倒着的镲，吸一口气
-        x = rev(one_shot("crash20i__crash"), s.t(beats))
+        x = rev(live.sfz([(0, 4, 57, .9)], n_of(6), live.KIT, [(101, 0), (103, 40), (105, 110), (107, 60)]) if live.ready() else one_shot("crash20i__crash"), s.t(beats))
         s.add(cy, s.t(B(at)) - len(x) / SR, x, g)
     s.put("drums", "swell", verb(cy, 2, .3), -27)
 
@@ -60,7 +61,9 @@ def build():
     qd = [(a, d * 1.05, mm, v, -1.0 if d >= 1.5 else 0.0) for a, d, mm, v in q]
     lead = amp(di(s, qd, "ld", .6, 0, damp=.03, t60=9), "crunch", -2)
     s.put("qing", "q", verb(pingpong(pan(comp(st(lead), -22, 3, .008, .15), -.12), d8, .45, .35), 3.0, .4), -17)
-    s.put("mei", "m", verb(pingpong(pan(.9 * norm_(bow(s, m, "vc", 42, 0, 2)) + .5 * norm_(bow(s, [(a, d, mm + 12, v) for a, d, mm, v in m if a >= B(CH1)], "vn", 40, 0, 1)), .12), d8, .35, .2), 3.0, .4), -17)
+    mh = s.notes(m + [(a, d, mm + 12, v) for a, d, mm, v in m if a >= B(CH1)], "vn", human=0)
+    far = norm_(font(s.notes(m, "hn"), s.n, 0, 60)) + .5 * norm_(font(mh, s.n, 0, 48)) if live.ready() else norm_(bow(s, m, "vc", 42, 0, 2))     # 圆号，后头跟着一片弦乐
+    s.put("mei", "m", verb(pingpong(pan(far, .12), d8, .35, .2), 3.0, .4), -17)
     s.warm(4, -4.5, 2)
     s.arc([(0, -5), (V1, -4), (V1 + 4, -2.8), (V1 + 8, -1.6), (CH1, 0), (OUT, -3)])
     s.bloom([(CH1, OUT)], 3, 1.5, 1)

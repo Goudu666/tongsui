@@ -1,8 +1,9 @@
 """old2《下盘棋》：爵士华尔兹，三拍子，每分钟 144 拍，64 小节。鼓刷、低音提琴、钢琴、单簧管，四个老头老太太在公园里坐着弹。"""
+from . import live
 from .band import *
 from .palette import night
 from .palette import strum as roll
-from .real import archtop, upright
+from .real import archtop
 from .theme import *
 
 INTRO, V1, CH1, BRK, CH2, OUT = 0, 8, 24, 40, 44, 60
@@ -33,19 +34,17 @@ def build():
     ch = seq(A2, 0) + seq(A + A2, V1) + seq(C, CH1) + seq(["Em9", "A7", "Dmaj9", "B7b9"], BRK) + seq(C, CH2) + seq(["Gmaj9", "Gm6", "D6/9", "D6/9", "D6/9", "D6/9"], OUT)
     lilt = lambda b: b if b % 1 == 0 else np.floor(b) + .66                          # 八分音符摇着走
     # 鼓刷：右手叮、叮嗒叮，左手在鼓皮上画圈
-    br, k = [], []
+    ev = {x: [] for x in live.BRUSH}
     for b in range(4, OUT + 2):
         o = B(b)
-        br += [(o, .4, 51, .5), (o + 1, .3, 51, .55), (o + 1.66, .3, 51, .38), (o + 2, .3, 51, .55), (o + 1, .2, 42 if b % 2 else 44, .45)] + ([(o + 2.66, .3, 38, .35)] if b % 4 == 3 else [])
-        k += [(o, .3, 36, .42)] + ([(o + 1.66, .3, 38, .3)] if b % 2 and b > V1 else [])
-    br += [(B(b), 3, 49, .35) for b in (CH1, CH2, OUT + 2)]
-    swirl = s.buf()
-    n = np.arange(s.n) / SR
-    ph = (n * 144 / 60) % 3
-    env = (.35 + .65 * np.exp(-((ph - 1.0) / .28) ** 2) + .5 * np.exp(-((ph - 2.0) / .3) ** 2)) * ((n > s.t(B(4))) & (n < s.t(B(OUT + 2))))
-    swirl += lp(hp(rng("swirl").standard_normal((s.n, 2)), 1800), 7500) * uniform_filter1d(env, 900)[:, None]
-    s.put("drums", "brush", verb(width(font([(s.t(a), d, m, v) for a, d, m, v in br + k], s.n, 128, 40), .8), .8, .25), -25)
-    s.put("drums", "swirl", verb(pan(swirl, .2), .7, .2), -36)
+        ev["r"] += [(o, .42), (o + 1, .5), (o + 1.66, .3), (o + 2, .48)]
+        ev["stir"] += [(o, .45)]
+        ev["stir2"] += [(o + 1.5, .4)]
+        ev["h"] += [(o + 1, .35)] + ([(o + 2, .25)] if b % 2 else [])
+        ev["k"] += [(o, .3)]
+        ev["s"] += [(o + 1, .3)] + ([(o + 1.66, .22)] if b % 2 and b > V1 else []) + ([(o + 2.66, .3)] if b % 4 == 3 else [])
+    ev["c"] += [(B(b), .4) for b in (CH1, CH2, OUT + 2)]
+    s.put("drums", "brush", verb(live.brushes(s, ev), .8, .2), -28.5)
     s.kicks = []
 
     bs = []
@@ -61,7 +60,7 @@ def build():
         else:
             bs += [(b, 2.4, r2, .85)] + ([(b + 2.66, .3, r2 + 7 if r2 < 38 else r2 - 5, .5)] if bar % 2 else [])
     ub = font(s.notes(bs, "ub"), s.n, 0, 32)
-    s.put("base", "bass", verb(st((norm_(ub) + .6 * norm_(upright(s.notes(bs, "ub"), s.n))).mean(1)), .7, .1), -17.5)
+    s.put("base", "bass", verb(st(peak(comp(norm_(hp(ub, 36)), -21, 3, .012, .12), 95, .8, 1.5).mean(1)), .7, .1), -17.5)
     pn = []
     for b, du, r, h, nm in ch:
         bar = b // BEATS

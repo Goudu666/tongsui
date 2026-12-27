@@ -13,10 +13,23 @@ import soundfile as sf
 from scipy.signal import resample_poly
 
 from . import engine as E
+from . import live
 
 OUT = Path(os.environ.get("TONGSUI_DELIVER", "/tmp/songs/deliver"))
 CREDITS = ["MuseScore_General 音色库，MIT，https://packages.ubuntu.com/noble/musescore-general-soundfont",
            "sonic-pi-samples 单发采样，CC0，https://github.com/sonic-pi-net/sonic-pi/tree/dev/etc/samples"]
+LIBS = {  # live.USED 里的库名 → 出处
+    "SplendidGrandPiano": "Splendid Grand Piano，AKAI 录音，公有领域，https://github.com/sfzinstruments/SplendidGrandPiano",
+    "jlearman.jRhodes3d": "jRhodes3d，Jeff Learman，CC BY 4.0，https://github.com/sfzinstruments/jlearman.jRhodes3d",
+    "VSCO-2-CE": "VSCO 2 Community Edition，Versilian Studios，CC0，https://github.com/sgossner/VSCO-2-CE",
+    "virtuosity_drums": "Virtuosity Drums，Versilian Studios 与 Karoryfer Samples，CC0，https://github.com/sfzinstruments/virtuosity_drums",
+    "karoryfer.swirly-drums": "Swirly Drums，Karoryfer Samples，CC0，https://github.com/sfzinstruments/karoryfer.swirly-drums",
+    "karoryfer.black-and-blue-basses": "Black And Blue Basses，Karoryfer Samples，CC0，https://github.com/sfzinstruments/karoryfer.black-and-blue-basses",
+    "karoryfer.meatbass": "Meatbass，Karoryfer Samples，CC0，https://github.com/sfzinstruments/karoryfer.meatbass",
+    "karoryfer.emilyguitar": "Emilyguitar，Karoryfer Samples，CC0，https://github.com/sfzinstruments/karoryfer.emilyguitar",
+    "karoryfer.shinyguitar": "Shinyguitar，Karoryfer Samples，CC0，https://github.com/sfzinstruments/karoryfer.shinyguitar",
+    "karoryfer.weresax": "Weresax，Karoryfer Samples，CC0，https://github.com/sfzinstruments/karoryfer.weresax",
+}
 KIT = "Colombo Acoustic Drumkit，Marcos Guglielmetti，GPL（用在曲子里不受 GPL 约束），https://packages.ubuntu.com/noble/hydrogen-drumkits"
 AGES = ("child", "teen", "young", "middle", "old")
 SECOND = tuple(a + "2" for a in AGES)
@@ -30,10 +43,11 @@ def tp(x):
 
 def one(name):
     mod = importlib.import_module("songs." + name)
+    live.USED.clear()
     s = mod.build()
     info = dict(id=name, name=mod.__doc__.split("《")[1].split("》")[0] if "《" in mod.__doc__ else name, bpm=s.bpm, beats=s.beats,
                 key=getattr(mod, "KEY_NAME", "D"), bars=s.bars, seconds=round(s.bars * s.beats * 60 / s.bpm, 4),
-                sections=[dict(name=a, bar=b) for a, b in mod.SECTIONS], mono=[], credits=CREDITS + [KIT] * ("kit" in [t[0] for t in s.tracks]))
+                sections=[dict(name=a, bar=b) for a, b in mod.SECTIONS], mono=[], credits=CREDITS + [LIBS[k] for k in LIBS if k in live.USED] + [KIT] * (not live.ready() and "kit" in s.tracks))
     n = E.n_of(s.bars * s.beats * 60 / s.bpm)
     if name in LOOPS:
         x = mod.finish(s, -18.0)

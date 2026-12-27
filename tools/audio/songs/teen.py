@@ -60,13 +60,7 @@ def build():
                 bs += [(b, 2.8 if bar == CH1 - 1 else 3.6, r, .8)]
             continue
         bs += [(b, .7, r, 1), (b + 1.5, .3, r, .75), (b + 2.5, .45, r, .9), (b + 3.25, .2, r + 12, .7), (b + 3.75, .22, nx + (1 if nx < r else -1), .7)]
-    N = s.notes(bs, "b", human=0)
-    sub = mono_line(N, s.n, .04, 1, 0, 0, 0, 180, 500, .1, .8, .004, .07, (5, 0, 1), sub=0, s=.85)
-    org = mono_line(oct(N, 1), s.n, .03, 2, 6, .3, 1, 300, 1400, .09, 1.3, .003, .06, (5, 0, 1), s=.5, seed=8)
-    x = sat(mix((lp(sub, 300), 1), (org, .65)), 2.0)
-    grit = lp(hp(np.tanh(8 * norm(x)), 300), 1500)
-    x = x + grit * db(loud(x) - 9 - loud(grit))
-    s.put("base", "bass", s.duck(st(peak(x, 115, .8, 3).mean(1)), .45, .1), -19)
+    s.put("base", "bass", s.duck(bass(s, bs, "b"), .4, .1), -18.5)
 
     def keys(b, du, r, h, nm):
         bar = int(b // 4)

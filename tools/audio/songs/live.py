@@ -82,12 +82,16 @@ MAP = {  # (bank, prog): [(最低, 最高, 文件, 弯音几个半音, cc)]，�
     (0, 0): [(0, 127, "SplendidGrandPiano/Splendid Grand Piano.sfz", 2, ())],
     (8, 0): [(0, 127, "SplendidGrandPiano/Splendid Grand Piano.sfz", 2, ())],
     (0, 4): [(0, 127, "jlearman.jRhodes3d/jRhodes3d-st.sfz", 2, ())],
+    (0, 9): [(67, 94, V + "Glockenspiel.sfz", 2, ())],
+    (0, 12): [(41, 93, V + "Marimba.sfz", 2, ())],
+    (0, 13): [(55, 94, V + "Xylophone.sfz", 2, ())],
     (0, 26): [(0, 127, K + "shinyguitar/Programs/main.sfz", 2, ((100, 50),))],
     (0, 27): [(0, 127, K + "emilyguitar/emily_clean.sfz", 12, ())],
     (0, 32): [(24, 60, K + "meatbass/Programs/pizz_three.sfz", 2, ())],
     (0, 33): [(28, 67, BASS, 12, ())],
     (0, 36): [(28, 67, BASS, 12, ())],
     (0, 40): [(0, 127, V + "SViolinVib.sfz", 2, ())],
+    (0, 44): [(36, 52, V + "CelloEnsTrem.sfz", 2, ()), (53, 61, V + "ViolaEnsTrem.sfz", 2, ()), (62, 85, V + "ViolinEnsTrem.sfz", 2, ())],
     (0, 45): [(0, 47, V + "CelloEnsPizz.sfz", 2, ()), (48, 59, V + "ViolaEnsPizz.sfz", 2, ()), (60, 127, V + "ViolinEnsPizz.sfz", 2, ())],
     (0, 46): [(0, 127, V + "Harp.sfz", 2, ())],
     (0, 48): [(0, 52, V + "CelloEnsSusVib.sfz", 2, ()), (53, 61, V + "ViolaEnsSusVib.sfz", 2, ()), (62, 127, V + "ViolinEnsSusVib.sfz", 2, ())],
@@ -101,6 +105,8 @@ MAP = {  # (bank, prog): [(最低, 最高, 文件, 弯音几个半音, cc)]，�
     (0, 71): [(0, 127, V + "ClarinetSus.sfz", 2, ())],
     (0, 73): [(59, 127, V + "FluteSusVib.sfz", 2, ())],
 }
+MAP[40, 44] = MAP[0, 44]
+MAP[20, 48] = [(36, 52, V + "CelloEnsSpic.sfz", 2, ()), (53, 61, V + "ViolaEnsSpic.sfz", 2, ()), (62, 100, V + "ViolinEnsSpic.sfz", 2, ())]
 CAL = Path(__file__).with_name("live_cal.json")                # 每个键实测偏几分音、差几分贝、起音慢多少，见 calibrate()
 USED = set()                                                   # 这一首弹到过哪些库
 
@@ -134,6 +140,10 @@ def play(notes, n, bank, prog, slide_t=.05, vib=None):
         return None
     if any(not any(a <= x[2] <= z for a, z, *_ in rows) for x in notes):
         return None
+    for a, z, path, *_ in rows:                                # 音域里头也有没录的键，量过、响过的才算数
+        cal = _cal().get(path)
+        if cal and any(a <= x[2] <= z and str(int(x[2])) not in cal for x in notes):
+            return None
     out = np.zeros((n, 2))
     for a, z, path, bend, cc in rows:
         part = sorted((*x[:4], x[4] if len(x) > 4 else 0.0) for x in notes if a <= x[2] <= z and x[0] < n / SR)
@@ -162,17 +172,17 @@ def play(notes, n, bank, prog, slide_t=.05, vib=None):
 
 
 KIT = "virtuosity_drums/Programs/02-full-kit.sfz"
-GMKEY = dict(k=36, s=38, rim=88, h=42, hh=46, o=46, r=51, bell=53, c=49, c2=57, t1=48, t2=43, t3=41, sh=82, tb=54, cb=56)
+GMKEY = dict(k=36, s=38, rim=88, h=42, hh=42, o=42, r=51, bell=53, c=49, c2=57, t1=48, t2=43, t3=41, sh=82, tb=54, cb=56)
 
 
 def kit(s, ev, key="kit", room=.22, tight=.5, human=1.0):
-    """整套真鼓，分三条出来：底鼓、军鼓、别的。每一条都带着头顶、中间、房间几支话筒，合起来才是一间屋。
+    """整套真鼓，分三条出来：底鼓、军鼓、镲片通鼓和手里拿的小件。每一条都带着头顶、中间、房间几支话筒，合起来才是一间屋。
     左手的小碎音、重音自动换录音；同一件连着打，左右手一轻一重；踩镲半开靠踏板（CC4）。"""
     USED.add("virtuosity_drums")
     g = rng(s.name, key, "live")
     out = []
     mic = [(105, 110), (107, 60), (109, int(np.clip(room * 260, 0, 127))), (111, 30)]
-    for names, cc in ((("k",), [(103, 0), (71, int(tight * 127))]), (("s", "rim"), [(101, 0)]), (tuple(x for x in GMKEY if x not in ("k", "s", "rim")), [(101, 0), (103, 40)])):
+    for names, cc in ((("k",), [(103, 0), (71, int(tight * 127))]), (("s", "rim"), [(101, 0)]), (tuple(x for x in GMKEY if x not in ("k", "s", "rim", "sh", "tb", "cb")), [(101, 0), (103, 40)]), (("sh", "tb", "cb"), [(101, 0), (103, 40)])):
         N, ped = [], []
         for nm in names:
             for i, (bt, v) in enumerate(sorted(ev.get(nm, []))):
@@ -181,10 +191,31 @@ def kit(s, ev, key="kit", room=.22, tight=.5, human=1.0):
                     k = 40 if i % 2 else 38
                 v = float(np.clip(v * (1 + .06 * g.normal()) * (.94 if nm in ("h", "sh", "tb") and i % 2 else 1), .04, 1))
                 t = max(0.0, s.t(bt) + g.normal() * s.human * .7 * human)
+                if nm in ("o", "hh"):                                         # 开着的踩镲天生比合着的响十分贝，真鼓手也是轻轻带一下
+                    v *= .5 if nm == "o" else .7
                 N.append((t, .1, k, v))
                 if nm in ("h", "hh", "o"):
-                    ped.append((4, {"h": 127, "hh": 70, "o": 0}[nm], max(0, t - .01)))
+                    ped.append((4, {"h": 127, "hh": 80, "o": 20}[nm], max(0, t - .01)))
+        hats = sorted((bt, nm) for nm in ("h", "hh", "o") if nm in names for bt, _ in ev.get(nm, []))
+        N += [(max(0.0, s.t(b[0]) - .012), .05, 44, .16) for a, b in zip(hats, hats[1:]) if a[1] == "o" and b[1] != "o"]     # 下一下之前脚先踩下去，开着的那声就收住
         out.append(sfz(N, s.n, KIT, mic + cc + ped) if N else np.zeros((s.n, 2)))
+    return out[0], out[1], out[2] + out[3] * db(-14)                       # 沙锤、铃鼓贴着话筒录的，比踩镲响十几分贝，退到后面去
+
+
+SWIRL = K + "swirly-drums/Programs/Full_kit.sfz"
+BRUSH = dict(k=36, s=38, dig=39, stir=60, stir2=64, h=44, hh=46, r=51, c=49)
+
+
+def brushes(s, ev, key="br"):
+    """鼓刷那一套（Swirly Drums，全程拿刷子录的）：stir 在鼓皮上画圈，s 是刷子拍一下，h 是脚踩镲。返回一条，画圈那声本来就轻，单独提。"""
+    USED.add("karoryfer.swirly-drums")
+    g = rng(s.name, key, "swirl")
+    out = s.buf()
+    for names, up in ((("stir", "stir2"), 13), (tuple(x for x in BRUSH if x not in ("stir", "stir2")), 0)):
+        N = [(max(0.0, s.t(bt) + g.normal() * s.human * .7), .6 if nm in ("stir", "stir2") else .1, BRUSH[nm], float(np.clip(v * (1 + .08 * g.normal()), .04, 1)))
+             for nm in names for bt, v in ev.get(nm, [])]
+        if N:
+            out += sfz(N, s.n, SWIRL) * db(up)
     return out
 
 

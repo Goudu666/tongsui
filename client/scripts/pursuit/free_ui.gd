@@ -32,7 +32,7 @@ const LEVEL_SECS := 6.5
 const MADE_SECS := 6.0
 const STEP_SECS := 9.0
 const STUCK_SECS := 40.0
-const SAY_AFTER := 0.9    ## 飘的数字先走，话后冒，别叠在一处
+const SAY_AFTER := 1.7    ## 飘的数字先走，话后冒，别叠在一处
 
 var m: Node                        ## main.gd
 var state: Dictionary = {}          ## WORLD 的 free。{} 是没停下来
@@ -282,12 +282,24 @@ func _hear_round(role: String, d: Dictionary, fine: Dictionary) -> void:
 	if last.get("lv") != null:
 		_queue.append(["lv", {"id": str(d.id), "lv": int(last.lv), "rank": str(last.get("rank", "")), "over": str(T.dict(last.get("over")).get("text", "")), "open": T.list(last.get("open"))}])
 	if last.get("made") is Dictionary:
+		_keep(last.made.get("work"))
 		_queue.append(["made", {"id": str(d.id), "made": last.made}])
 	if bool(last.get("full", false)) and not bool(_lv_was.get("full", false)):
 		_lv_was["full"] = true
 		m._toast("%d 岁能长的都长够了。再练是练手艺，明年又能长" % _age())
 	elif not bool(last.get("full", false)):
 		_lv_was["full"] = false
+
+
+## 刚做成的那件先记进手上这份人生：快照要等进出河畔里才来，票上数「做成几样」等不了
+func _keep(w: Variant) -> void:
+	if not w is Dictionary or not m.life is Dictionary:
+		return
+	var all: Array = T.list(m.life.get("works")).duplicate()
+	if all.any(func(x): return x is Dictionary and int(x.get("id", -1)) == int(w.id)):
+		return
+	all.append(w)
+	m.life["works"] = all
 
 
 func _hear_visit() -> void:
@@ -380,7 +392,7 @@ func _asks() -> void:
 	ask_box.visible = line != ""
 	if line == "":
 		return
-	var card := Kit.card(P.role_color(_other()), 22.0, false, 5.0)
+	var card := Kit.card(_color() if asking and _call.is_empty() and a.is_empty() else P.role_color(_other()), 22.0, false, 5.0)
 	ask_box.add_child(card)
 	var l := Kit.label(card, line, P.FS_LABEL, P.INK)
 	l.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -504,8 +516,11 @@ func _lay(delta: float) -> void:
 		strip.sub = "卡住了，再有 %d 轮" % int(wall.get("left", 1))
 	strip.k = _bar
 	strip.hot = _hot
-	strip.spark = int(me.get("spark", 0)) > 0
-	strip.day = int(state.get("day", 1))
+	var hurt := T.list(me.get("hurt"))
+	strip.tag = "%s伤着，再养 %d 轮" % hurt if hurt.size() == 2 else ("灵感来了" if int(me.get("spark", 0)) > 0 else "")
+	strip.tag_bad = hurt.size() == 2
+	var vs := T.list(me.get("vs"))
+	strip.tail = "和%s %d 比 %d" % [_name(), int(vs[0]), int(vs[1])] if vs.size() == 2 else "第 %d 天" % int(state.get("day", 1))
 	strip.idle = me.is_empty()
 	strip.t = _t
 	strip.queue_redraw()
@@ -730,12 +745,13 @@ func _fill() -> void:
 	grid.add_theme_constant_override("v_separation", 2)
 	box.add_child(grid)
 	var me := _me()
+	var works: Array = T.list(m.life.get("works")) if m.life is Dictionary else []
 	var i := 0
 	for it in T.ways(hob, lv, _age(), _flags()):
 		var w: Dictionary = it[0]
 		var doing := str(me.get("way", "")) == str(w.id)
 		var mk: Variant = me.get("make")
-		var t := Bits.WayTicket.new(w, str(it[1]), _place(w), "手上 · %s %d%%" % [str(mk[0]), int(mk[1])] if doing and mk is Array else "", c, doing)
+		var t := Bits.WayTicket.new(w, str(it[1]), _place(w), "手上 · %s %d%%" % [str(mk[0]), int(mk[1])] if doing and mk is Array else T.makes_text(T.makes(w, works, str(m.my_role), _pick)), c, doing)
 		t.pressed.connect(_choose.bind(_pick, str(w.id)))
 		grid.add_child(t)
 		t.modulate.a = 0.0

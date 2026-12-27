@@ -345,7 +345,8 @@ function pursuitRound(s: LifeState, c: Content, role: Role, def: PursuitDef, way
   // 头上冒的话：有步子、有成的就不抢话
   if (said && said.say) t.say = said.say;
   else if (!t.step && !t.made) {
-    var says = duo && way.says.mate && freeRand(s) < 0.4 ? way.says.mate : e.lv < way.lv + 2 ? way.says.raw : way.says.good;
+    var green = way.lv >= 9 ? o.nth < 6 : e.lv < way.lv + 2; // 九级、十级才开的，等级再高不上去：照这回做了几轮算手生
+    var says = duo && way.says.mate && freeRand(s) < 0.4 ? way.says.mate : green ? way.says.raw : way.says.good;
     if (says.length > 1) says = says.filter(function (x) { return x !== o.last; }); // 不连着说同一句
     t.say = says[Math.floor(freeRand(s) * says.length)];
   }

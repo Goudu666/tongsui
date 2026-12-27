@@ -74,6 +74,9 @@ func _texts() -> void:
 	check(T.bar(c, [1, 50, 1], 0.0, 12.0) == 1.0 and T.pct_text([1, 50, 1]) == "长大了才上得去", "岁数压着：满着，写明白")
 	check(T.pct_text([3, 40, 0]) == "离 4 级还差 60%" and T.pct_text([10, 0, 0]) == "到顶了", "还差多少")
 	check(T.floats({"xp": 12.0, "s": {"mind": 0.03, "charm": 0.08}}, {"mind": 50.4, "charm": 30.6}).map(func(r): return r[0]) == ["熟练度", "心智"], "满一分的那项归爽感层飘，这里不重飘")
+	var makes := {"makes": [{"id": "a"}, {"id": "b"}, {"id": "c", "again": true}, {"id": "d", "keep": false}]}
+	check(T.makes(makes, [{"by": "qing", "p": "zz", "m": "a"}, {"by": "mei", "p": "zz", "m": "b"}], "qing", "zz") == [1, 1], "做成过几样、还有几样：各算各的，一直能做的不算")
+	check(T.makes_text([1, 1]) == "做成 1 样，还有 1 样" and T.makes_text([0, 0]) == "", "票上那行字")
 	check(T.stars(0) == 1 and T.stars(72) == 4 and T.stars(100) == 5, "几颗星")
 	# 真内容：每样每级都有叫法、每种做法都理得出字
 	var real: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/content.json"))

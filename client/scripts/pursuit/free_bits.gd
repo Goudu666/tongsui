@@ -28,8 +28,9 @@ class Strip extends Control:
 	var sub := ""        ## 离 4 级还差 45%
 	var k := 0.0         ## 条画到哪（0~1）
 	var hot := 0.0       ## 刚长的那一下
-	var spark := false
-	var day := 1
+	var tag := ""        ## 灵感来了 / 脚踝伤着，再养 6 轮
+	var tag_bad := false ## 是伤：那块牌用梅色
+	var tail := ""       ## 右头：第几天，或者和 TA 几比几
 	var idle := false    ## 停着手：岁数还停着
 	var t := 0.0
 
@@ -47,18 +48,16 @@ class Strip extends Control:
 		var x := 112.0
 		var base := 46.0
 		x += Kit.text(self, Vector2(x, base), head, P.FS_H, P.INK, false, -1.0, P.serif()) + 16.0
-		var tail := "第 %d 天" % day
 		var tw := Ink.width(P.display(), tail, P.FS_CAPTION)
 		var edge := size.x - 24.0
 		Kit.text(self, Vector2(edge, base - 4.0), tail, P.FS_CAPTION, P.INK_MID, true, -1.0, P.display())
 		edge -= tw + 20.0
-		if spark:
-			var tag := "灵感来了"
+		if tag != "":
 			var sw := Ink.width(P.display(), tag, P.FS_CAPTION) + 24.0
 			if edge - sw > x + 120.0:
 				var glow := 0.75 + 0.25 * sin(t * 5.0)
-				draw_rect(Rect2(edge - sw, 17.0, sw, 34.0), Color(P.LAMP, glow))
-				Kit.text(self, Vector2(edge - 12.0, base - 4.0), tag, P.FS_CAPTION, P.INK, true, -1.0, P.display())
+				draw_rect(Rect2(edge - sw, 17.0, sw, 34.0), Color(P.LAMP, glow) if not tag_bad else P.MEI)
+				Kit.text(self, Vector2(edge - 12.0, base - 4.0), tag, P.FS_CAPTION, P.INK if not tag_bad else P.PAPER_HI, true, -1.0, P.display())
 				edge -= sw + 16.0
 		if doing != "" and edge - x > 80.0:
 			x += Kit.text(self, Vector2(x, base - 3.0), doing, P.FS_LABEL, P.INK, false, edge - x) + 16.0

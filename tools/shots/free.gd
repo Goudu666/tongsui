@@ -147,6 +147,8 @@ func _run() -> void:
 	if _wants("wall"):
 		var q := _doing(null, 7)
 		q.who.qing["wall"] = {"lv": 4, "left": 6, "text": "老是断在同一个地方", "fee": 8}
+		q.who.qing["hurt"] = ["手腕", 6]
+		q.who.qing["vs"] = [3, 5]
 		pursuit.guitar = [3, 91, 0]
 		_world(q, "huqin", at)
 		await _wait(0.6)

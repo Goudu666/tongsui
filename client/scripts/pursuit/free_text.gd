@@ -43,6 +43,26 @@ static func row(mine: Dictionary, id: String) -> Array:
 	return r if r is Array and r.size() >= 3 else [0, 0, 0]
 
 
+## 一种做法能做成的东西：[做成过几样, 还有几样]。一直能做的（again）和不进单子的（keep: false）不算
+static func makes(w: Dictionary, works: Array, role: String, id: String) -> Array:
+	var got := {}
+	for x in works:
+		if x is Dictionary and str(x.get("by", "")) == role and str(x.get("p", "")) == id:
+			got[str(x.get("m", ""))] = true
+	var out := [0, 0]
+	for k in list(w.get("makes")):
+		if not k is Dictionary or bool(k.get("again", false)) or not bool(k.get("keep", true)):
+			continue
+		out[0 if got.has(str(k.id)) else 1] += 1
+	return out
+
+
+static func makes_text(n: Array) -> String:
+	if int(n[0]) == 0:
+		return "有 %d 样东西等着做" % int(n[1]) if int(n[1]) > 0 else ""
+	return "做成 %d 样，还有 %d 样" % n if int(n[1]) > 0 else "这里头的都做成了"
+
+
 static func level(mine: Dictionary, id: String) -> int:
 	return int(row(mine, id)[0])
 

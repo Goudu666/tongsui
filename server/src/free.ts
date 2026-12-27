@@ -385,6 +385,9 @@ function freeView(s: LifeState, c: Content): any {
     if (d.self) who[r].self = true;
     var wall = wallView(s, c, r, d.id, e);
     if (wall) who[r].wall = wall;
+    var vs = s.versus && s.versus[d.id], hurt = s.persons![r].sport && s.persons![r].sport!.hurt;
+    if (vs && vs.n) who[r].vs = [vs[r], vs[lifeOther(r)]];
+    if (hurt && c.sport && c.sport.hurts[hurt.at]) who[r].hurt = [c.sport.hurts[hurt.at].name, hurt.left];
     if (m) who[r].make = [m.title, Math.floor((((e && e.wip && e.wip[m.id]) || 0) / m.rounds) * 100), m.rounds];
   }
   var out: any = { day: f.day, min: Math.floor(f.min), night: f.night > 0, who: who };

@@ -156,6 +156,16 @@ const anyone = P.list.find((k) => k.ages[0] <= 8 && first(k.id).anywhere && Obje
   assert.equal(G("wallChoose")(at(), C, "qing", "nope"), "没有这个办法");
 }
 
+// ---------- 3c. 顶上那两级才开的做法，手也会熟 ----------
+{
+  const k = P.list.find((x) => x.line !== "sport" && x.ways.some((w) => w.lv >= 9 && w.who !== "duo")), way = k && k.ways.find((w) => w.lv >= 9 && w.who !== "duo");
+  if (way) {
+    const s = lifeAt(50), said = (nth) => new Set(Array.from({ length: 30 }, () => G("pursuitRound")(s, C, "qing", k, way, { spark: 1, mate: null, nth, at: "" }).t.say).filter(Boolean));
+    s.persons.qing.pursuits = { [k.id]: { xp: P.xp[9], n: 5, lv: 10, from: 18 } };
+    assert.ok([...said(0)].every((x) => way.says.raw.includes(x)) && [...said(20)].every((x) => way.says.good.includes(x)), "头几轮手生，往后就熟了");
+  }
+}
+
 // ---------- 4. 主线那一天原样放回去 ----------
 {
   const s = lifeAt(16), before = J(s);

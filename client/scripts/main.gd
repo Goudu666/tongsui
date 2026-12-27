@@ -832,6 +832,8 @@ func _toast_place(drop: float) -> void:
 			mid = key.position.y - ui.size.y - 16.0 - _toast_box.y / 2.0
 		if is_instance_valid(hobby._shown) and hobby._shown.position.x > toast.offset_left + 60.0 and hobby._shown.position.x < toast.offset_right + 8.0:  # 底下正当中升着一张：挪到它上头，别压着左半边
 			mid = minf(mid, hobby._low_mid(hobby._shown.size).y - ui.size.y - 14.0 - _toast_box.y / 2.0)
+		if hobby.ask_box.visible and hobby.ask_box.position.x < toast.offset_right:  # 问话的那一排伸到这儿来了：站到它上头
+			mid = minf(mid, hobby.ask_box.position.y - ui.size.y - 12.0 - _toast_box.y / 2.0)
 	toast.offset_top = mid + drop - _toast_box.y / 2.0
 	toast.offset_bottom = mid + drop + _toast_box.y / 2.0
 
@@ -1026,6 +1028,8 @@ func _process(delta: float) -> void:
 		var late := _toast_late
 		_toast_late = ""
 		_toast(late)
+	elif _toast_at == "corner" and toast.modulate.a > 0.0:
+		_toast_place(_toast_drop)  # 说着的工夫底下换了一排（问话来了、「爱好」露出来了）：跟着让开
 	world.watching = _other() if after.on else ""
 	world.controllable = not modal.visible and not screen.visible and not world.playing and not sysmenu.is_open() and not after.on and not knocks.busy() and not keeps.busy() and not backs.busy() and not skies.is_open() and sealed.mode == ""
 	_pump_era(delta)

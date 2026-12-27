@@ -76,7 +76,9 @@ func _box(size: Vector3, at: Vector3, c := Color("#8d8577")) -> void:
 	bag.append(b)
 
 
-func _person(who: String, act: String) -> Node3D:
+func _person(who: String, act_: String) -> Node3D:
+	var act := act_.get_slice("/", 0)      # strum/solo：只看弹吉他的 solo 那一出，和 --trick 一样
+	var trick := act_.get_slice("/", 1) if "/" in act_ else str(opt.get("trick", ""))
 	var w := who.split(":")
 	var f := Figure.new()
 	vp.add_child(f)
@@ -105,9 +107,9 @@ func _person(who: String, act: String) -> Node3D:
 		f.loop = act
 		if act in Figure.Daily.ALL:
 			f.live = act
-	if opt.has("trick"):                    # --trick=solo：一直做的那几件事只看这一出花样，t0 从它起手算
+	if trick != "":                    # --trick=solo：一直做的那几件事只看这一出花样，t0 从它起手算
 		f.animate(0.01)
-		f._everyday().pursuit.only(act, str(opt.trick))
+		f._everyday().pursuit.only(act, trick)
 	for kv in str(opt.get("place", "")).split(",", false):
 		f.place[kv.get_slice(":", 0)] = float(kv.get_slice(":", 1))   # --place=seat:0.44,table:0.73,edge:0.24
 	bag.append(f)
@@ -156,7 +158,7 @@ func _run() -> void:
 	for job in str(opt.jobs).split(";", false):
 		var act: String = job.get_slice("@", 0)
 		var who := job.get_slice("@", 1).split(",")
-		var label := "%s_%s" % [act, job.get_slice("@", 1).replace(":", "_").replace(",", "-")]
+		var label := "%s_%s" % [act.replace("/", "-"), job.get_slice("@", 1).replace(":", "_").replace(",", "-")]
 		if act.begins_with("duo-"):
 			label = job.replace("@", "_")
 			await _duo(act.substr(4), who[0], label, film)

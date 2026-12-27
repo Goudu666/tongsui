@@ -200,11 +200,12 @@ func _pore(p: Dictionary, t: float, dir: int) -> void:
 	p.prop_at = at
 	p.prop_rot = rot
 	p.look = Vector2(0.22 - 0.44 * fmod(t * lerpf(0.40, 0.62, f.skill), 1.0), -0.62)
-	p.smile = 0.20
+	p.smile = 0.30
+	p.brow_up = 0.16
 	# 念出声：小孩和生手嘴里嘟囔
 	var mutter := (1.0 if _kid() else 0.45) * smoothstep(0.55, 0.2, f.skill) * _beat(fmod(t, 9.0), 1.0, 1.4, 5.0, 5.6)
 	p.open = 0.22 * mutter * maxf(0.0, sin(t * 9.0) + 0.3 * sin(t * 14.3))
-	p.brow_knit = 0.20 * _beat(fmod(t, 13.0), 7.0, 7.8, 10.5, 11.5) * (1.0 - f.skill * 0.6)
+	p.brow_knit = -0.10 + 0.24 * _beat(fmod(t, 13.0), 7.0, 7.8, 10.5, 11.5) * (1.0 - f.skill * 0.6)
 	match what:
 		"chin":
 			# 看到要紧处停下来想：托着腮，眼睛从书上抬起来望着远处，一下想通了点点头
@@ -242,8 +243,8 @@ func _pore(p: Dictionary, t: float, dir: int) -> void:
 			# 看久了：书搁低，一只胳膊举过头顶抻一抻，打个哈欠，再揉揉脖子
 			var top := _beat(u, 0.5, 1.3, 2.6, 3.3)
 			var rub := _beat(u, 2.7, 3.3, 4.0, 4.7)
-			_to(p, -1.0, top, f._on_head(Vector3(-1.15, 1.55, 0.05)), Vector3(0.35, 0.92, -0.10), Vector3(0.1, 0.1, 1.0), Vector3(-1.0, 0.1, 0.3), "palm", "fist")
-			_to(p, -1.0, rub, f._on_head(Vector3(-0.55, -1.05, -0.62)), Vector3(0.75, 0.10, -0.55), Vector3(0.45, 0.0, 0.85), Vector3(-1.0, 0.25, 0.35), "palm", "drape")
+			_to(p, -1.0, top, f._on_head(Vector3(-1.15, 1.55, 0.05)), Vector3(0.35, 0.92, -0.10), Vector3(0.1, 0.1, 1.0), Vector3(-1.0, -0.2, 0.6), "palm", "fist")
+			_to(p, -1.0, rub, f._on_head(Vector3(-0.62, -1.10, -0.40)), Vector3(0.70, 0.25, -0.55), Vector3(0.45, 0.0, 0.85), Vector3(-0.75, -0.75, 0.75), "palm", "drape")
 			f._bend(p, -0.30 * top - 0.06 * rub, 0.0, -0.10 * top, 0.2)
 			_add(p, "neck", Vector3(-0.20 * top, 0.0, 0.22 * rub + 0.08 * rub * sin(u * 6.0)))
 			p.open = 0.85 * _beat(u, 0.9, 1.4, 2.2, 2.8)
@@ -372,8 +373,8 @@ func _strum(p: Dictionary, t: float, dir: int) -> void:
 			var turn := sin(u * 3.4)
 			_to(p, 1.0, e, at + g * (Vector3(0.026, Gear.NUT + 0.045, Gear.FACE - 0.012) * H), Vector3(-0.55, 0.75, 0.25), Vector3(-0.55, -0.35, -0.75), Vector3(1.0, -0.6 + 0.2 * turn, 0.0), "pinch", "pinch")
 			_to(p, -1.0, e, at + g * (Vector3(0.012 * floorf(sin(u * 1.7) * 2.0) * 0.5, Gear.HOLE - 0.03, Gear.FACE + 0.010 + 0.014 * maxf(0.0, sin(u * 5.0))) * H), Vector3(0.70, -0.58, 0.05), Vector3(0.10, -0.05, -1.0), Vector3(-1.0, 0.05, 0.1), "tips", "tap")
-			_add(p, "neck", Vector3(0.10 * e, 0.30 * e, -0.26 * e))
-			f._bend(p, 0.05 * e, 0.10 * e, -0.05 * e, 0.0)
+			_add(p, "neck", Vector3(-0.14 * e, 0.16 * e, -0.20 * e))
+			f._bend(p, -0.10 * e, 0.04 * e, -0.03 * e, 0.0)
 			p.look = (p.look as Vector2).lerp(Vector2(0.30, -0.55), e)
 			p.blink = 0.7 * _beat(u, 1.4, 1.8, 3.2, 3.6)
 			p.brow_knit = 0.25 * e
@@ -632,7 +633,7 @@ func _draw(p: Dictionary, t: float, dir: int) -> void:
 # 跑步：台上真的绕着圈跑（stage3d 问 roam），跑几圈停下来喘、压腿、擦汗。没地方跑就原地颠着
 # ======================================================================
 
-const TRACK := Vector2(1.9, 0.34)     ## 操场跑道的样子，两条直道两个半圆：左右跑出去多远、半圆多大（米）
+const TRACK := Vector2(1.75, 0.34)     ## 操场跑道的样子，两条直道两个半圆：左右跑出去多远、半圆多大（米）
 var _lap_s := 0.0         ## 这一趟跑了多远
 var _lap_v := 0.0
 var _laps_left := 0
@@ -1017,10 +1018,11 @@ func _dribble(p: Dictionary, t: float, dir: int) -> void:
 		match what:
 			"spin":
 				# 单指转球：端到脸旁边，手一拧，拿食指顶着
-				var tipat: Vector3 = f._on_chest(Vector3(near * 0.165 * H, 0.115 * H, 0.165 * H))
+				var tipat: Vector3 = f._on_chest(Vector3(near * 0.265 * H, 0.085 * H, 0.120 * H))
 				ball = ball.lerp(tipat + Vector3(0, r, 0), grab)
 				_to(p, near, grab, ball - Vector3(0, r + 0.002, 0), Vector3(0, 1.0, 0.05), Vector3(-near * 0.2, 0.1, -1.0), Vector3(near * 1.0, -1.0, 0.0), "tips", "point")
-				_to(p, -near, grab, ball + Vector3(-near * (r + 0.075 * H * smoothstep(0.7, 1.1, u)), 0.01 * H, 0.02 * H), Vector3(near * 0.2, 0.85, 0.35), Vector3(near * 1.0, 0.0, 0.0), Vector3(-near, -1.0, 0.0), "palm", "open")
+				# 另一只手拧一把就撤，转慢了再拍一下
+				_to(p, -near, maxf(_beat(u, 0.0, 0.35, 0.8, 1.3), _beat(u, 2.3, 2.7, 2.85, 3.3)), ball + Vector3(-near * r * 1.02, 0.01 * H, 0.02 * H), Vector3(near * 0.2, 0.85, 0.35), Vector3(near * 1.0, 0.0, 0.0), Vector3(-near, -1.0, 0.0), "palm", "open")
 				spin = Vector3(0, -u * 17.0 * smoothstep(0.5, 0.9, u), 0.20)
 				p.look = (p.look as Vector2).lerp(Vector2(near * 0.45, 0.12), grab)
 				_add(p, "neck", Vector3(-0.10 * grab, near * 0.26 * grab, 0))

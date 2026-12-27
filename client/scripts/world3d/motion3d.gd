@@ -3476,13 +3476,16 @@ func _place_props(p: Dictionary) -> void:
 	var want: String = str(p.get("prop", ""))
 	var show_umb := bool(p.get("umb_on", false)) and props.has("umbrella")
 	var tool_k := str(p.get("tool", "sticks"))
-	for k: String in [want, "pen" if p.has("pen_at") else "", tool_k if p.has("stick_at") else ""]:
+	# 不拿了的东西，弹簧会把它的位置往原点收：目标是原点就是不拿了，不然一双筷子掉在脚边
+	var pens: bool = p.get("pen_at", Vector3.ZERO) != Vector3.ZERO
+	var sticks: bool = p.get("stick_at", Vector3.ZERO) != Vector3.ZERO
+	for k: String in [want, "pen" if pens else "", tool_k if sticks else ""]:
 		if k != "" and not props.has(k):
 			_build_prop(k)
 	for k in props:
 		if k.begins_with("own_"):
 			continue
-		(props[k] as Node3D).visible = (k == want) or (k == "umbrella" and show_umb) or (k == "pen" and p.has("pen_at")) or (k == tool_k and p.has("stick_at"))
+		(props[k] as Node3D).visible = (k == want) or (k == "umbrella" and show_umb) or (k == "pen" and pens) or (k == tool_k and sticks)
 	if show_umb:
 		var umb: Node3D = props.umbrella
 		var hb := _fig_xf(j.hand_r).basis.orthonormalized()
@@ -3505,12 +3508,12 @@ func _place_props(p: Dictionary) -> void:
 			var leaf: Node3D = n.get_node("leaf")
 			leaf.visible = float(p.get("leaf", -1.0)) >= 0.0
 			leaf.rotation.y = lerpf(0.24, -PI - 0.24, clampf(float(p.get("leaf", 0.0)), 0.0, 1.0))
-	if p.has("pen_at") and props.has("pen"):
+	if pens and props.has("pen"):
 		var pen: Node3D = props.pen
 		pen.position = _pose.pen_at
 		pen.rotation = Vector3(-0.55, 0, 0.45)
 		pen.scale = Vector3.ONE
-	if p.has("stick_at") and props.has(tool_k):
+	if sticks and props.has(tool_k):
 		var st: Node3D = props[tool_k]
 		var a: Vector3 = _pose.stick_at
 		var d: Vector3 = (_pose.stick_tip as Vector3) - a
@@ -3518,7 +3521,7 @@ func _place_props(p: Dictionary) -> void:
 			st.transform = Transform3D(Basis(Quaternion(Vector3.DOWN, d.normalized())), a)
 	_place_own(p)
 	for key in ["prop_at", "prop_rot", "pen_at", "stick_at", "stick_tip"]:
-		if not p.has(key) or (p[key] == Vector3.ZERO and want == ""):
+		if not p.has(key) or p[key] == Vector3.ZERO and (want == "" or not key.begins_with("prop_")):
 			_let_go(key)
 
 

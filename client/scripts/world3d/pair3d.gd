@@ -32,6 +32,8 @@ const LOOK := {
 	"board": ["frame", INK], "tape": ["disc", TEAL], "far": ["sheet", SKY], "shelf": ["book", GOLD], "duet": ["score", TEAL],
 	"relay": ["medal", PLUM], "album": ["disc", PLUM], "picbook": ["book", SKY], "show": ["frame", GOLD], "band": ["disc", GOLD],
 	"wholeway": ["medal", GOLD], "songbook": ["book", TEAL], "river": ["sheet", TEAL], "memoir": ["book", WOOD], "evening": ["sheet", GOLD],
+	"recipe": ["book", GOLD], "balcony": ["frame", PLUM], "feast": ["frame", GOLD], "photobook": ["book", INK], "gardensong": ["score", GOLD],
+	"stand": ["sheet", INK], "match": ["medal", PLUM], "kitchen": ["sheet", PLUM], "endgame": ["sheet", WOOD],
 }
 
 var s: Node3D

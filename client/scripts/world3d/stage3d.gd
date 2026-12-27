@@ -25,6 +25,7 @@ const Mood := preload("res://scripts/world3d/mood3d.gd")
 const Cine := preload("res://scripts/world3d/cine3d.gd")
 const Traces := preload("res://scripts/world3d/traces3d.gd")
 const Weld := preload("res://scripts/world3d/weld3d.gd")
+const Pool := preload("res://scripts/world3d/pool3d.gd")
 
 ## 每张图的搭法脚本用到再读（builder()）：所有图的脚本一起解析太慢，标题页一张也用不上
 const BUILDERS := {
@@ -119,6 +120,8 @@ var _seen_gen := 0
 var _last_us := 0               ## 上一帧是什么时候（微秒）：引擎给的 delta 抹平过，量不准
 var _heat_t := 5.0
 
+var pool := Pool.new(self)        ## 下水游泳的人
+var _shown_for := 0.0             ## 到这张图几秒了
 var cine := Cine.new()           ## 镜头自己的动作：开场、推背景、跟走
 
 var world: Node = null          ## world_view
@@ -549,7 +552,10 @@ func show_scene(sc: Dictionary) -> void:
 	ground_y = float(floors[-1])
 	if id != scene_id or set3d == null:
 		_hide_set()
+		pool.clear()
+		_shown_for = 0.0
 		scene_id = id
+		_redress()
 		_zone = ""
 		set3d = _sets.get(id)
 		if set3d == null or not is_instance_valid(set3d):
@@ -678,6 +684,7 @@ func _clear() -> void:
 
 func _free_folks() -> void:
 	_seat_of.clear()
+	pool.clear()
 	_up.clear()
 	for f in folk_figs.values():
 		f.queue_free()
@@ -772,6 +779,8 @@ func borrow_air(what: Dictionary) -> void:
 
 ## 该穿哪个季节的衣服：冬天进了屋脱掉大衣，穿春秋那身（楼里有暖气）。给了 role 就把 TA 的家境带在前头（rich_winter）
 func clothes_season(role := "") -> String:
+	if pool.suited(role):
+		return "swim"
 	var s := "autumn" if season == "winter" and scene_id in INDOOR_SETS else season
 	var m := str(means.get(role, ""))
 	return s if m == "" else m + "_" + s
@@ -797,6 +806,24 @@ func _redress() -> void:
 		if f.wearing != Figure.outfit(f.wearing.trim_suffix("_" + f.wearing.get_slice("_", 2)), clothes_season()):
 			f.queue_free()
 			folk_figs.erase(n)
+
+
+## 只换一个人的衣服（下水、上岸）：拆掉，_sync_actors 照 clothes_season 搭新的
+func redress(r: String) -> void:
+	var f: Node3D = figures.get(r)
+	if f != null and f.wearing != Figure.outfit("%s_%s" % [r, f.stage], clothes_season(r)):
+		f.queue_free()
+		figures.erase(r)
+
+
+## 刚到这张图：正做着的事接着做，不从头演
+func fresh() -> bool:
+	return _shown_for < 1.0
+
+
+## 3D 小人眼下在离走路那条线 by 的地方，从那儿走回来
+func come_back(r: String, by: Vector3) -> void:
+	_off[r] = (_off.get(r, Vector3.ZERO) as Vector3) + by
 
 
 ## 积雪多厚（g_snow）：这张图上或外头今天下雪就积满，不下的冬天一层薄雪
@@ -978,6 +1005,8 @@ func _process(delta: float) -> void:
 		_apply_time()
 	cine.tick(delta, who.heading() if who != null else 0.0)
 	_sync_camera()
+	_shown_for += delta
+	pool.watch(delta, str(world.my_role) if "my_role" in world else "")
 	_sync_actors(delta)
 	_sync_folks()
 	if set3d.has_method("tick"):
@@ -1016,9 +1045,10 @@ func _apply_lamps() -> void:
 ## 推近是人往前走，不是拧变焦：取景框小几成，相机就近几成，张角不变。人大了，远处的楼和天在画面里还是原来那么大，只裁掉贴着人的那一圈
 func usual_eye() -> Dictionary:
 	var center: Vector2 = (world.camera as Camera2D).get_screen_center_position()
-	var at := to3d(center)
+	var water := pool.reach()
+	var at := to3d(center) + (water[0] as Vector3)
 	var own: Dictionary = set3d.eye if set3d != null and "eye" in set3d else {}
-	var off := Vector3(cine.side + float(own.get("side", 0.0)), LIFT + cine.lift + float(own.get("lift", 0.0)), DIST + cine.dist + float(own.get("dist", 0.0)))
+	var off := Vector3(cine.side + float(own.get("side", 0.0)), LIFT + cine.lift + float(own.get("lift", 0.0)) + float(water[1]), DIST + cine.dist + float(own.get("dist", 0.0)) + float(water[2]))
 	return {"at": at, "eye": at + off / closeness() + Vector3(0.0, BACK.y, BACK.x) * stand_back}
 
 
@@ -1062,6 +1092,8 @@ func _sync_camera() -> void:
 	# 移轴对准自己站的那一层（楼里两层：在楼顶就对楼顶）
 	var me = world.me() if world.has_method("me") else null
 	var feet_y: float = me.position.y if me != null else ground_y
+	if me != null and pool.swimming(world.my_role):
+		feet_y += me.fig_dy + me._height() * FIG_SCALE * 0.4      # 人在水里，清楚的那条线跟过去
 	post.set_shader_parameter("focus_y", focus_line(feet_y, center.y, view.y))
 	post.set_shader_parameter("pool_x", clampf((_between() - center.x) / view.x + 0.5, 0.25, 0.75))
 
@@ -1157,6 +1189,7 @@ func _sync_actors(delta: float) -> void:
 		f.loop = lp
 		f.live = _live_of(r, str(a.doing)) if lp != "" and lp != "pass" else ""
 		f.skill = _skill_of(r, str(a.doing))
+		f.way = str(_hobby(r).get("way", ""))
 		if not part.is_empty():
 			f.posed = true
 			f.live = lp if lp in Figure.Daily.ALL else ""
@@ -1174,8 +1207,12 @@ func _sync_actors(delta: float) -> void:
 		_take_seat(r, a, f, delta)
 		_run_laps(r, a, f, delta, part.is_empty() and not posed)
 		_face_off(r, a, f, delta, part.is_empty() and not posed)
+		pool.tick(r, a, f, delta, part.is_empty() and not posed)
 		if part.is_empty():
-			a.fig_dx = f.position.x * 100.0 - a.position.x       # 名字牌跟着坐到椅子上、跑远了的人
+			var tag := pool.tag(r, a, f, a._height() * FIG_SCALE)       # 名字牌跟着坐到椅子上、跑远了、下了水的人
+			a.fig_dx = tag[0]
+			a.fig_dy = tag[1]
+			a.fig_low = tag[2]
 		if part.has("at"):
 			if not part.has("walk"):
 				f.walking = false
@@ -1283,7 +1320,7 @@ func _sync_back(delta: float) -> void:
 		_back.material_override = m
 		root3d.add_child(_back)
 	var me = world.me() if world.has_method("me") else null
-	var want := 1.0 if me != null and back_soft(world.scene, me.position, me.loop_name()) else 0.0
+	var want := 1.0 if me != null and back_soft(world.scene, me.position, me.loop_name()) and not pool.away() else 0.0
 	_back_k = want if _back_k < 0.0 or Cine.steady else move_toward(_back_k, want, delta / BACK_FADE)
 	var on := smoothstep(0.0, 1.0, _back_k) * back_open(closeness())
 	_back.visible = back_lens and f != null and f.visible and lens == null and rung < 2 and on > 0.0
@@ -1347,7 +1384,7 @@ func _sync_veil() -> void:
 		m.shader = VEIL
 		_veil.material_override = m
 		root3d.add_child(_veil)
-	_veil.visible = f != null and f.visible and lens == null and veil_on > 0.01   # 镜头绕到侧面去拍，板就露馅了
+	_veil.visible = f != null and f.visible and lens == null and veil_on > 0.01 and not pool.away()   # 镜头绕到侧面去拍，板就露馅了
 	if not _veil.visible:
 		return
 	var tall := 1.7 * FIG_SCALE
@@ -1625,7 +1662,7 @@ func _face_off(r: String, a: Node2D, f: Node3D, delta: float, free: bool) -> voi
 	var o: Node3D = figures.get("mei" if r == "qing" else "qing")
 	var b: Node2D = world.actors.get("mei" if r == "qing" else "qing")
 	var wide := float(world.scene.get("width", 0.0)) / 100.0
-	var on: bool = free and o != null and b != null and f.live in ["rally", "score"] and o.live == f.live and a.visible and b.visible and not a.walking and not b.walking \
+	var on: bool = free and o != null and b != null and f.live in ["rally", "birdie", "score"] and o.live == f.live and a.visible and b.visible and not a.walking and not b.walking \
 		and not a.asleep and not b.asleep and absf(a.position.x - b.position.x) < 320.0 and absf(a.position.y - b.position.y) < 20.0
 	if on and f.live == "score":                  # 都有桌子椅子的各写各的；下着雨、站在台阶上的也不坐地下
 		on = f.place.is_empty() and o.place.is_empty() and f.umbrella_side == 0 and not f.umbrella and not o.umbrella and absf(f.position.y) < 0.2
@@ -1635,7 +1672,7 @@ func _face_off(r: String, a: Node2D, f: Node3D, delta: float, free: bool) -> voi
 	if on:
 		var gap := a.position.x - b.position.x
 		side = signf(gap) if absf(gap) > 4.0 else (-1.0 if r == "qing" else 1.0)
-		var half := ACROSS if f.live == "rally" else _elbow(f, o)
+		var half: float = _elbow(f, o) if f.live == "score" else (Figure.Daily.Pursuit.Birdie.FAR if f.live == "birdie" else ACROSS)
 		var mid := clampf((a.position.x + b.position.x) / 200.0, half + 0.5, maxf(wide - half - 0.5, half + 0.5))
 		want = mid + side * half - f.position.x
 	var go := move_toward(was, want, delta * 1.3)

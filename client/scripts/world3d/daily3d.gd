@@ -5,12 +5,14 @@ extends RefCounted
 
 const Pursuit := preload("res://scripts/world3d/pursuit3d.gd")
 const Steps := preload("res://scripts/world3d/steps3d.gd")
+const Swim := preload("res://scripts/world3d/swim3d.gd")
 const LIVE := {
+	"learn_swim": "swim", "swim_class": "swim", "sea_swim": "swim",
 	"laps": "laps", "river_run": "laps", "learn_run": "laps", "run_dawn": "laps", "kid_run": "laps",
 	# 一直做一件事（pursuit3d.gd）
 	"picture_book": "pore", "read": "pore", "read_store": "pore", "borrow_book": "pore", "lib_read": "pore", "paper_read": "pore", "hm_books": "pore",
 	"english_corner": "pore", "learn_english": "pore", "kid_class": "pore",
-	"piano": "keys", "learn_music": "keys", "side_music": "strum", "sketch": "draw", "ball": "juggle", "club_sport": "juggle", "pingpong": "rally",
+	"piano": "keys", "learn_music": "keys", "side_music": "strum", "sketch": "draw", "ball": "juggle", "club_sport": "juggle", "pingpong": "rally", "badminton": "birdie",
 	"learn_taiji": "taiji", "square_dance": "dance", "dance_pad": "dance", "skate": "skate",
 	"sand_castle": "dig", "tide_dig": "dig", "ring_toss": "toss", "feed_chicken": "feed",
 	"soy_milk": "drink", "bath_tea": "drink", "hm_milk": "drink", "soda_share": "drink", "cotton_candy": "candy", "photo_take": "photo",
@@ -21,14 +23,15 @@ const LIVE := {
 ## 爱好（docs/PURSUITS.md）里哪种做法演哪一套：先认做法，再认爱好；都没写就照它借的那件行动（LIVE）
 const WAYS := {
 	"guitar": "strum", "piano": "keys", "organ": "keys", "keyboard": "keys", "paint": "draw", "sketch": "draw", "read": "pore",
-	"run": "laps", "running": "laps", "football": "juggle", "soccer": "juggle", "basketball": "dribble", "pingpong": "rally",
-	"sing": "sing", "huqin": "huqin", "mu_sg_choir": "lead", "mu_pn_choir": "lead",
+	"run": "laps", "running": "laps", "football": "juggle", "soccer": "juggle", "basketball": "dribble", "pingpong": "rally", "badminton": "birdie",
+	"swim": "swim", "swimming": "swim", "sing": "sing", "huqin": "huqin", "mu_sg_choir": "lead", "mu_pn_choir": "lead",
 	"mu_gt_write": "score", "mu_gt_set": "score", "mu_sg_words": "score", "mu_pn_print": "score",
 }
-const ALL := ["jog", "taiji", "dance", "skate", "dig", "toss", "feed", "drink", "candy", "photo", "cheer", "huqin", "pore", "strum", "keys", "draw", "laps", "juggle", "dribble", "rally", "sing", "lead", "score"]
+const ALL := ["jog", "taiji", "dance", "skate", "dig", "toss", "feed", "drink", "candy", "photo", "cheer", "huqin", "pore", "strum", "keys", "draw", "laps", "juggle", "dribble", "rally", "birdie", "sing", "lead", "score", "swim"]
 
 var f: Node3D
 var pursuit: Pursuit
+var swim: Swim = null         ## 游泳（swim3d.gd），头一回下水才读进来
 var _steps: Steps = null      ## 真人跳的舞，头一回跳才读进来
 
 
@@ -42,6 +45,16 @@ func play(p: Dictionary, what: String, t: float, dir: int) -> void:
 		pursuit.play(p, what, t, dir)
 		return
 	call("_" + what, p, t, dir)
+
+
+func pool() -> Swim:
+	if swim == null:
+		swim = Swim.new(f)
+	return swim
+
+
+func _swim(p: Dictionary, t: float, dir: int) -> void:
+	pool().play(p, t, dir)
 
 
 static func _beat(u: float, a: float, b: float, c: float, d: float) -> float:

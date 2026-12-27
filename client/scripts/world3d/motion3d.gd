@@ -68,6 +68,7 @@ var heading := INF         ## 走着时身子朝哪（弧度）；INF = 顺着�
 var mate := Vector3.INF    ## 对门这会儿在哪（世界坐标），击掌、说话时用；INF = 不在跟前
 var partner: Node3D = null ## 对门那个小人；两个人要碰到对方身上时找他的胸口、胳膊在哪
 var live := ""             ## 做的这件事单有一出演法（daily3d.gd），stage3d 按行动 id 给；"" 就照 loop 演
+var way := ""              ## 手上这件爱好是哪种做法（content/pursuits 的 id），stage3d 给；游泳照它挑游哪一样
 var skill := 0.5            ## 手上这件事有几分功夫（0 生手，1 熟手），stage3d 按本事喂；pursuit3d.gd 照它挑快慢和花样
 var duet := ""             ## 两个人站着没事时正在演的那一出（duo3d.gd），stage3d 定
 var regard := {}           ## 这会儿脸上走着的那一段（regard3d.gd 每帧给）：{mix, w, dir, body, eyes, turn}
@@ -285,7 +286,7 @@ func animate(delta: float) -> void:
 	var want := float(p.get("yaw", 0.0))
 	if _pivot_t < 0.0:
 		_add(p, "neck", Vector3(0.0, clampf(angle_difference(_yaw, want), -1.2, 1.2) * 0.35, 0.0))
-	if muscles != null and muscles.flat and not asleep:
+	if muscles != null and muscles.flat and not asleep and not p.has("lay"):      # 趴在水里，抬头是冲着前头
 		_chin(p)
 	_tuck_elbows(p)
 	_grips(p)
@@ -294,7 +295,9 @@ func animate(delta: float) -> void:
 	h.position = Vector3(float(_pose.get("x", 0.0)), _hip_y + float(_pose.get("y", 0.0)), float(_pose.get("z", 0.0)))
 	_turn(delta, want)
 	(j.root as Node3D).rotation.y = _yaw + float(p.get("spin", 0.0))
-	_lean_in()
+	_afloat(p)
+	if not p.has("lay"):
+		_lean_in()
 	_solve_arms()
 	_carry_over(delta)
 	_no_flip(delta)
@@ -308,11 +311,32 @@ func animate(delta: float) -> void:
 		_swing_hem(delta)
 	_place_props(p)
 	if _shadow != null:
+		_shadow.visible = not _floats
 		_shadow.position.x = float(_pose.get("x", 0.0))
 		_shadow.position.z = float(_pose.get("z", 0.0)) * 0.6
 	_pose_bones()
 	if bag != null:
 		bag.place(delta, _face_dir())      # 骨头摆好了再放：挎着的那几样跟的是骨架，早一步就慢一帧
+
+
+## 在水里：人竖着摆好了，绕着胯放平（lay：1 趴着，-1 仰着），胯沉到水面下 sink 米。小人站的那一点就是水面
+var _floats := false
+
+func _afloat(p: Dictionary) -> void:
+	var root_n: Node3D = j.root
+	if not p.has("lay"):
+		if _floats:
+			if hair != null:
+				hair.reach = Hair.REACH
+			root_n.transform = Transform3D(Basis(Vector3.UP, root_n.rotation.y), Vector3.ZERO)
+			_floats = false
+		return
+	if not _floats and hair != null:
+		hair.reach = 0.12        # 头发泡在水里、湿透了贴着，不照着重力往脸前头掉
+	_floats = true
+	_yaw = float(p.yaw)
+	var b := Basis(Vector3.UP, _yaw) * Basis(Vector3.RIGHT, float(_pose.lay) * PI * 0.5)
+	root_n.transform = Transform3D(b, b * Vector3(0.0, -_hip_y, 0.0) - Vector3(0.0, float(_pose.sink), 0.0))
 
 
 ## 日漫脸别把下巴亮给镜头：仰过头就只剩下颌底下那一片，鼻子眼睛全压扁了。
@@ -3609,6 +3633,9 @@ func _place_props(p: Dictionary) -> void:
 		var pen: Node3D = props[pen_k]
 		pen.position = _pose.pen_at
 		pen.rotation = Vector3(-0.55, 0, 0.45)
+		if p.has("pen_way"):       # 羽毛球：球托朝着飞的方向
+			pen.basis = p.pen_way
+			pen.position = p.pen_at      # 位置也直接给：飞得快、说弹就弹的球过一道弹簧，拐角就被抹圆了，碰不到拍面
 		pen.scale = Vector3.ONE
 	if sticks and props.has(tool_k):
 		var st: Node3D = props[tool_k]

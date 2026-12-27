@@ -2195,5 +2195,135 @@
    "stripe": "leather",
    "shoes": "wool"
   }
+ },
+ "qing_middle_swim": {
+  "pal": {
+   "top": "#3B5A66",
+   "trim": "#3B5A66",
+   "bottom": "#2B2E3A",
+   "accent": "#2B2E3A",
+   "inner": "#F4EEE1",
+   "shoes": "#2B2E3A",
+   "sole": "#2B2E3A",
+   "socks": "#2B2E3A"
+  },
+  "weave": {}
+ },
+ "qing_young_swim": {
+  "pal": {
+   "top": "#2E6F86",
+   "trim": "#2E6F86",
+   "bottom": "#262C40",
+   "accent": "#262C40",
+   "inner": "#F4EEE1",
+   "shoes": "#262C40",
+   "sole": "#262C40",
+   "socks": "#262C40"
+  },
+  "weave": {}
+ },
+ "qing_old_swim": {
+  "pal": {
+   "top": "#4A5F6E",
+   "trim": "#4A5F6E",
+   "bottom": "#33363F",
+   "accent": "#33363F",
+   "inner": "#F4EEE1",
+   "shoes": "#33363F",
+   "sole": "#33363F",
+   "socks": "#33363F"
+  },
+  "weave": {}
+ },
+ "qing_teen_swim": {
+  "pal": {
+   "top": "#1F7F78",
+   "trim": "#1F7F78",
+   "bottom": "#232B49",
+   "accent": "#232B49",
+   "inner": "#F4EEE1",
+   "shoes": "#232B49",
+   "sole": "#232B49",
+   "socks": "#232B49"
+  },
+  "weave": {}
+ },
+ "mei_young_swim": {
+  "pal": {
+   "top": "#A82F4A",
+   "trim": "#A82F4A",
+   "bottom": "#2A2C40",
+   "accent": "#2A2C40",
+   "inner": "#F4EEE1",
+   "shoes": "#2A2C40",
+   "sole": "#2A2C40",
+   "socks": "#2A2C40"
+  },
+  "weave": {}
+ },
+ "mei_middle_swim": {
+  "pal": {
+   "top": "#8E3247",
+   "trim": "#8E3247",
+   "bottom": "#2F2C38",
+   "accent": "#2F2C38",
+   "inner": "#F4EEE1",
+   "shoes": "#2F2C38",
+   "sole": "#2F2C38",
+   "socks": "#2F2C38"
+  },
+  "weave": {}
+ },
+ "mei_teen_swim": {
+  "pal": {
+   "top": "#C2344E",
+   "trim": "#C2344E",
+   "bottom": "#28304E",
+   "accent": "#28304E",
+   "inner": "#F4EEE1",
+   "shoes": "#28304E",
+   "sole": "#28304E",
+   "socks": "#28304E"
+  },
+  "weave": {}
+ },
+ "mei_old_swim": {
+  "pal": {
+   "top": "#7E3444",
+   "trim": "#7E3444",
+   "bottom": "#34313C",
+   "accent": "#34313C",
+   "inner": "#F4EEE1",
+   "shoes": "#34313C",
+   "sole": "#34313C",
+   "socks": "#34313C"
+  },
+  "weave": {}
+ },
+ "mei_childhood_swim": {
+  "pal": {
+   "top": "#D9485F",
+   "trim": "#D9485F",
+   "bottom": "#2F3A5C",
+   "accent": "#F6E3B4",
+   "inner": "#F4EEE1",
+   "shoes": "#2F3A5C",
+   "sole": "#2F3A5C",
+   "socks": "#2F3A5C"
+  },
+  "weave": {}
+ },
+ "qing_childhood_swim": {
+  "pal": {
+   "top": "#2B8F86",
+   "trim": "#2B8F86",
+   "bottom": "#2C3654",
+   "accent": "#F2C14E",
+   "inner": "#F4EEE1",
+   "shoes": "#2C3654",
+   "sole": "#2C3654",
+   "socks": "#2C3654"
+  },
+  "weave": {}
  }
 }

@@ -24,7 +24,7 @@ const WORK := {
 }
 const ANY := ["busy", "wait2", 0.35, 0.25]
 ## 自己管着整个身子的：跑、踢、蹦，不掺
-const OWN := ["laps", "juggle", "rally", "dance", "exercise", "kick", "hop", "wave", "pass"]
+const OWN := ["laps", "juggle", "rally", "birdie", "swim", "dance", "exercise", "kick", "hop", "wave", "pass"]
 
 var _now := PackedFloat32Array()
 

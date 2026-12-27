@@ -120,7 +120,7 @@ func build(p_role: String, p_stage: String, p_look: Dictionary = {}) -> void:
 		muscles.seen = _seen
 		if bool(look.get("thrift", false)):
 			muscles.far_least = Muscles.FOLK_LEAST
-		bag = Carry.of(self)
+		bag = Carry.of(self) if str(look.get("season", "")) != "swim" else null      # 下水不背包
 		if role == "qing":
 			muscles.calm = {"childhood": 0.2, "teen": 0.6, "middle": 0.0, "old": 0.0}.get(stage, 0.75)      # 中年往后眉是平的，再松就成了愁眉
 			muscles.bow = {"childhood": 0.40, "middle": 0.12, "old": 0.05, "teen": 0.75, "young": 1.05}.get(stage, 0.0)

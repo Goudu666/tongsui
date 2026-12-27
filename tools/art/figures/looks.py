@@ -6,6 +6,7 @@ from functools import partial
 
 import groom as G
 import seasons as Y
+import swim as S
 import wardrobe as W
 import wealth as R
 import wealth_elder as E
@@ -279,9 +280,16 @@ LOOKS = {
                              weave=dict(extra="knit", bottom="cord", shoes="leather")),
 }
 
+# 下水穿的（swim.py）：五个岁数一个版，颜色跟着人走。多半泡在水里，贴图小
+for _n, _top, _bottom, _edge in (("qing_childhood", "#2B8F86", "#2C3654", "#F2C14E"), ("qing_teen", "#1F7F78", "#232B49", "#F1ECE0"), ("qing_young", "#2E6F86", "#262C40", "#E9E2D2"), ("qing_middle", "#3B5A66", "#2B2E3A", "#B9A98A"), ("qing_old", "#4A5F6E", "#33363F", "#C9BCA0"),
+                                 ("mei_childhood", "#D9485F", "#2F3A5C", "#F6E3B4"), ("mei_teen", "#C2344E", "#28304E", "#F4EEE1"), ("mei_young", "#A82F4A", "#2A2C40", "#F0DDC8"), ("mei_middle", "#8E3247", "#2F2C38", "#D9B98C"), ("mei_old", "#7E3444", "#34313C", "#D8C8AC")):
+    _girl, _own = _n.startswith("mei"), LOOKS[_n]
+    LOOKS[_n + "_swim"] = dict(of=_n, tex=384, side=1024, legs=(-1, .90), fit=_own["fit"], wear=S.girl if _girl else S.boy, **({"child": True} if _own.get("child") else {}),
+                               pal=dict(top=_top, trim=_top, bottom=_bottom, accent=_edge if _own.get("child") else _bottom, inner="#F4EEE1", shoes=_bottom, sole=_bottom, socks=_bottom), weave=dict())
+
 # 长裤往裤脚收（膝盖几成、裤脚几成，见 taper.py）。青年两人的裤子自己卷了边、开了阔腿，少年小满的裤脚有松紧，不收；裙子、短裤会自己跳过
 for _n, _l in LOOKS.items():
-    if _n.startswith("folk_") and not _l.get("child") or _n.split("_")[1] in ("middle", "old"):
+    if _n.startswith("folk_") and not _l.get("child") or _n.split("_")[1] in ("middle", "old") and not _n.endswith("_swim"):
         _l["taper"] = (.87, .74, .012) if _n.startswith("qing_old_rich") else (.87, .74)  # 他弯着膝盖站，皮鞋跟会从裤脚里透出来
 
 MEN = {"folk_man", "folk_worker", "folk_uncle", "folk_grandpa", "folk_boy"}

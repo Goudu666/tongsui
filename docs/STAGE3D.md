@@ -328,6 +328,7 @@ godot --headless --path client -s ../tools/art/pack_props.gd -- --in=$PWD/tools/
 - 拔地而起的山（漓江 `lijiang3d.gd`）：`PLACES` 里 `towers` 写一串 `[x, z, 底半径, 高]`，一座一个网格；`tree: "bamboo"` 配 `belt` 把竹林限在江岸那一溜。`hills_in_water(水面高)` 把山翻一份到水里，用自己的一份料，每次换钟点、换季从岸上那份抄过来，所以改了 `_land` 的参数以后要叫一声 `_copy_to_wet()`。
 - 沙山（月牙泉 `dunes3d.gd`）：`PLACES` 里写 `curve` 就把 `ridges` 的点连成弯的，网格的点往脊上靠，顶点颜色 g 改记离脊多远；着色器参数 `dune` 开了，明暗按坡朝哪边分、分界落在脊上。`river` 的点带第三个数是水面几成宽，`deep` 挖多深，`hole` 是水底下多低就不铺了（底下摆着翻过来的山）。
 - 自己的店（`ownshop3d.gd`）：屋里照 `WORLD.part_work` 摆，`tick` 每 0.2 秒看一眼，哪一边的种类、招牌、招牌货、做大几步变了才重搭哪一边。加一种店：`SKIN` 加一行颜色，写一个 `_<店 id>(g, n)`，坐标照一间店自己的 0..13 米写。墙用 `paint_wall`（`keep` 0.55），不往中灰里收。拍图、量预算时用 `--life=JSON` 把店塞进去，不然是两间空屋
+- 海边的崖（灯塔岛 `beacon3d.gd`）：`PLACES` 里写 `mesa` 是脊两边平的那一截多宽，过了它按 `slope` 直落；着色器参数 `cliff` 开了露石头。写 `surf`（海面多高）会另烘一圈浅水 `<图>_surf.res`，交给 `surf.gdshader` 画浪花。外海的水 `river_water` 开 `salt`，冬天不结冰
 - 圆身子的东西（马、草卷）用 `place3d.gd` 的 `loft`：一串圆环连起来，两头自己封上，描边一起出。白东西放远了会被「明度分组」压成灰，给那份材质设 `keep`（毡房、羊）。
 
 ### 照得出倒影的水

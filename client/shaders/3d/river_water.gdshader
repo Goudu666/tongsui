@@ -24,6 +24,7 @@ uniform float refl = 0.95;      // 天光倒影多亮
 uniform vec3 sun_dir = vec3(0.3, 0.5, -0.8);
 uniform vec3 glint_col : source_color = vec3(0.965, 0.945, 0.902);
 uniform float sparkle_k = 1.0;
+uniform float salt = 0.0;       // 1：外海，冬天不结冰
 // 天那边倒过来的（sky3d.gd 的 pour），没倒的时候照这几个平常数
 uniform vec3 sky_mid : source_color = vec3(0.50, 0.68, 0.86);
 uniform vec3 disc_col : source_color = vec3(0.965, 0.945, 0.902);
@@ -141,7 +142,7 @@ void fragment() {
 		c = mix(c, light, ring * step(dist, 34.0));
 	}
 	// 冰
-	float ice = step(0.3, g_snow);
+	float ice = step(0.3, g_snow) * (1.0 - salt);
 	if (ice > 0.0) {
 		vec2 ip = wpos.xz * 0.30;
 		float crack = min(abs(noise(ip) - 0.5), abs(noise(ip * 2.3 + 7.0) - 0.5) * 1.4);

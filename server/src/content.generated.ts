@@ -150420,7 +150420,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "2e12987b00f1",
+ "version": "021dd7e181b0",
  "drama": {
   "recall": {
    "letter": {
@@ -164647,6 +164647,149 @@ var CONTENT: Content = {
     "menu": false
    },
    {
+    "id": "sea_far",
+    "label": "看一会儿海",
+    "minutes": 30,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 11
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 7
+     },
+     "bond": {
+      "close": 2
+     },
+     "text": "一条船从左边走到右边，走了半个钟头。你们谁也没催谁。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "beacon_turn",
+    "label": "看灯塔转",
+    "minutes": 40,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "hours": [
+      1110,
+      1440
+     ]
+    },
+    "needs": {
+     "mood": 15
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 8
+     },
+     "bond": {
+      "close": 2
+     },
+     "text": "光扫过来一下，看得见 TA 的脸。扫过去，又没了。你们数着，等下一下。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "beacon_cat",
+    "label": "喂灯塔上的猫",
+    "minutes": 20,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 10
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "四只猫，三只围着 TA。剩下那只看了看你，也过去了。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "beacon_chess",
+    "label": "跟守塔人下盘棋",
+    "minutes": 60,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "hours": [
+      360,
+      1260
+     ]
+    },
+    "needs": {
+     "mood": 11
+    },
+    "stats": {
+     "mind": 0.12
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "你走棋，TA 在旁边直吸气。守塔的说，观棋的比下棋的累。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "lens_wipe",
+    "label": "上去帮着擦灯罩",
+    "minutes": 50,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "hours": [
+      360,
+      1080
+     ]
+    },
+    "needs": {
+     "mood": 12,
+     "energy": -7
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 7
+     },
+     "bond": {
+      "close": 2
+     },
+     "text": "一百零八级台阶，一人一块布。隔着玻璃，TA 的脸让棱镜切成了好几个。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
     "id": "lane_stroll",
     "label": "往林荫道里走走",
     "minutes": 40,
@@ -167997,6 +168140,20 @@ var CONTENT: Content = {
     "unlock": null,
     "far": false,
     "trade": true
+   },
+   {
+    "id": "beacon",
+    "name": "灯塔岛",
+    "index": 39,
+    "top": 78000,
+    "width": 3400,
+    "floors": [
+     78760
+    ],
+    "unlock": {
+     "minAge": 8
+    },
+    "far": false
    }
   ],
   "zones": [
@@ -168253,6 +168410,70 @@ var CONTENT: Content = {
      3400,
      12360,
      600,
+     420
+    ]
+   },
+   {
+    "id": "be_pier",
+    "name": "小码头",
+    "scene": "beacon",
+    "floor": 0,
+    "span": [
+     0,
+     700
+    ],
+    "rect": [
+     0,
+     78360,
+     700,
+     420
+    ]
+   },
+   {
+    "id": "be_meadow",
+    "name": "看海的草坡",
+    "scene": "beacon",
+    "floor": 0,
+    "span": [
+     700,
+     1680
+    ],
+    "rect": [
+     700,
+     78360,
+     980,
+     420
+    ]
+   },
+   {
+    "id": "be_yard",
+    "name": "守塔人的院子",
+    "scene": "beacon",
+    "floor": 0,
+    "span": [
+     1680,
+     2500
+    ],
+    "rect": [
+     1680,
+     78360,
+     820,
+     420
+    ]
+   },
+   {
+    "id": "be_house",
+    "name": "石头房子门口",
+    "scene": "beacon",
+    "floor": 0,
+    "span": [
+     2500,
+     3400
+    ],
+    "rect": [
+     2500,
+     78360,
+     900,
      420
     ]
    },
@@ -170511,6 +170732,76 @@ var CONTENT: Content = {
      "letter"
     ],
     "action": "letter"
+   },
+   {
+    "id": "be_dock",
+    "zone": "be_pier",
+    "scene": "beacon",
+    "at": [
+     430,
+     78760
+    ],
+    "actions": [
+     "sea_far",
+     "chat"
+    ],
+    "action": "sea_far"
+   },
+   {
+    "id": "be_bench",
+    "zone": "be_meadow",
+    "scene": "beacon",
+    "at": [
+     1250,
+     78760
+    ],
+    "actions": [
+     "sea_far",
+     "beacon_turn",
+     "chat"
+    ],
+    "action": "sea_far"
+   },
+   {
+    "id": "be_cat",
+    "zone": "be_yard",
+    "scene": "beacon",
+    "at": [
+     1820,
+     78760
+    ],
+    "actions": [
+     "beacon_cat"
+    ],
+    "action": "beacon_cat"
+   },
+   {
+    "id": "be_board",
+    "zone": "be_yard",
+    "scene": "beacon",
+    "at": [
+     2140,
+     78760
+    ],
+    "actions": [
+     "beacon_chess",
+     "chat"
+    ],
+    "action": "beacon_chess"
+   },
+   {
+    "id": "be_lens",
+    "zone": "be_house",
+    "scene": "beacon",
+    "at": [
+     2780,
+     78760
+    ],
+    "actions": [
+     "lens_wipe",
+     "beacon_turn"
+    ],
+    "action": "lens_wipe"
    },
    {
     "id": "bloom_cart",
@@ -174236,6 +174527,21 @@ var CONTENT: Content = {
     "ride": 0
    },
    {
+    "id": "beacon.to_station",
+    "scene": "beacon",
+    "at": [
+     120,
+     78760
+    ],
+    "to": "station",
+    "arrive": [
+     2840,
+     44760
+    ],
+    "label": "坐船回去",
+    "ride": 240
+   },
+   {
     "id": "blossom.to_lantern",
     "scene": "blossom",
     "at": [
@@ -174986,6 +175292,21 @@ var CONTENT: Content = {
     "ride": 180
    },
    {
+    "id": "station.to_beacon",
+    "scene": "station",
+    "at": [
+     2840,
+     44760
+    ],
+    "to": "beacon",
+    "arrive": [
+     160,
+     78760
+    ],
+    "label": "坐火车再转船去灯塔岛",
+    "ride": 240
+   },
+   {
     "id": "station.to_dunes",
     "scene": "station",
     "at": [
@@ -175379,7 +175700,7 @@ var CONTENT: Content = {
   "stride": 2000,
   "size": [
    5600,
-   78000
+   80000
   ],
   "spawn": {
    "qing": [

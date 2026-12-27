@@ -1,7 +1,7 @@
 extends SceneTree
 ## 爱好的界面快照（docs/PURSUITS.md）：入口、挑的那页、做着的样子、过一轮飘的字、升级、做成东西、TA 想走。
 ##   xvfb-run -a -s "-screen 0 2600x1300x24" godot --path client --rendering-driver opengl3 --resolution 1920x1080 --fixed-fps 60 \
-##     --script res://../tools/shots/free.gd -- --out=<目录> [--flat] [--notch=96] [--only=entry,pick,doing,round,level,made,paint,ask,wall,ring,knock,home,pingpong,badminton,sing,huqin,idle,work,shop,cook,grow,chess,photo]
+##     --script res://../tools/shots/free.gd -- --out=<目录> [--flat] [--notch=96] [--only=entry,pick,doing,round,level,made,paint,ask,wall,ring,knock,home,pingpong,badminton,sing,huqin,idle,together,work,shop,cook,grow,chess,photo]
 ## 数据是假的，形状和服务器发来的一样；爱好和做法是真内容。
 
 var out_dir := "user://shots"
@@ -64,6 +64,7 @@ const AIM_POOL := {
 var aims := {}
 var part_work := {}
 var home_part := {}
+var pair_part := {}
 var ta_off := 150   ## TA 站在我旁边多远
 
 func _world(free: Dictionary, act: Variant = null, spot := "", ta: Variant = null) -> void:
@@ -79,6 +80,8 @@ func _world(free: Dictionary, act: Variant = null, spot := "", ta: Variant = nul
 		w["part_aims"] = AIMS.merged(aims, true)
 	if not home_part.is_empty():
 		w["part_home"] = home_part
+	if not pair_part.is_empty():
+		w["part_pair"] = pair_part
 	main._on_world_state(w)
 
 
@@ -226,6 +229,8 @@ func _run() -> void:
 	main.toast.modulate.a = 0.0
 	main.toast.visible = false
 	await _wait(1.6)
+	if _wants("together"):
+		await _together()
 	if _wants("doing"):
 		await _snap("doing")
 	if _wants("aims"):  # 盼头那一页；这辈子的一样成了
@@ -394,6 +399,22 @@ func _run() -> void:
 		await _wait(0.6)
 		await _snap("idle")
 	quit()
+
+
+## 两个人合着做成一样（docs/PAIR.md）：名字揭开，镜头退开几秒看它夹上绳子，再回来
+func _together() -> void:
+	var ids := ["kite", "song", "tape", "recipe"]
+	var at := {"qing": ["building", 5.0], "mei": ["building", 27.0]}
+	var act := "huqin"
+	pair_part = {"n": 1, "news": [], "line": {"ids": ids, "at": at}}
+	_world(_doing(), act, "corner_qing", "read")
+	await _wait(3.0)
+	await _snap("together_before")
+	pair_part = {"n": 2, "news": [{"n": 2, "k": "named", "t": "没放盐的第二碗|一顿两个人掌勺的饭|qing"}], "line": {"ids": ids + ["kitchen"], "at": at}}
+	for i in 5:
+		_world(_doing(), act, "corner_qing", "read")
+		await _wait(1.8)
+		await _snap("together_%d" % i)
 
 
 func _home() -> void:

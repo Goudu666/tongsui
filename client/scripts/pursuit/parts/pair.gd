@@ -28,6 +28,8 @@ var _t := 0.0
 var _line: Array = []          ## 等着落下来的话：一句一句来，别互相盖掉
 var _next := 0.0
 var _here := 0.0
+var _dim: Array = []       ## 正淡下去的那几块牌子
+var _dimmed := 0.0
 var board: Pair.Board
 
 
@@ -129,6 +131,7 @@ func _t_ui() -> float:
 func tick(delta: float) -> void:
 	_t += delta
 	_sign()
+	_clear_sky(delta)
 	if _seen >= 0 and ui.on() and _t >= _here:
 		_here = _t + HERE_SECS
 		send({"here": true})
@@ -138,6 +141,25 @@ func tick(delta: float) -> void:
 		ui.m._toast(one[0])
 		if one[1] != "":
 			ui.m.juice.cue(one[1], -8.0)
+
+
+## 绳子上新夹了一样，镜头退开那几秒：上半屏的牌子淡下去，不然正盖着绳子
+func _clear_sky(delta: float) -> void:
+	var w: Node = ui.m.world
+	var off: bool = w != null and w.stage3d != null and w.stage3d.active() and w.stage3d.look_wide > 0.4 and not ui.m.modal.visible and not ui.m.screen.visible
+	if off and _dim.is_empty():
+		for one: Node in ui.m.hud.get_children() + ui.get_children():
+			if one is Control and one != ui and one.is_visible_in_tree() and one.get_global_rect().end.y < ui.size.y * 0.55:
+				_dim.append(one)
+	if _dim.is_empty():
+		return
+	_dimmed = move_toward(_dimmed, 1.0 if off else 0.0, delta / 0.5)
+	for one in _dim:
+		if is_instance_valid(one):
+			one.modulate.a = 1.0 - _dimmed
+	ui.m.hud.self_modulate.a = 1.0 - _dimmed
+	if _dimmed <= 0.0:
+		_dim.clear()
 
 
 ## 输了挂牌子的：牌子挂在胸前，跟着人走，两台机器上都看得见

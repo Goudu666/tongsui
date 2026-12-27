@@ -40,9 +40,10 @@ var s: Node3D
 var o := Vector3.ZERO
 
 
-static func put(set3d: Node3D, id: String, part: Dictionary) -> void:
+## 返回这会儿眼前的绳子上夹着哪几样；眼前没有绳子是空的
+static func put(set3d: Node3D, id: String, part: Dictionary) -> Array:
 	if set3d == null:
-		return
+		return []
 	var ids: Array = (part.get("ids", []) as Array).slice(-MOST)
 	var rows: Array = []   # 眼前这张图上拉几根：右边那户翻不翻
 	if LINE.has(id) and not ids.is_empty():
@@ -52,14 +53,14 @@ static func put(set3d: Node3D, id: String, part: Dictionary) -> void:
 				rows.append(flip)
 	var key := "%s %s" % [ids, rows] if not rows.is_empty() else ""
 	if str(set3d.get_meta("strung", "")) == key:
-		return
+		return ids if key != "" else []
 	set3d.set_meta("strung", key)
 	var old := set3d.get_node_or_null("strung")
 	if old != null:
 		set3d.remove_child(old)
 		old.queue_free()
 	if rows.is_empty():
-		return
+		return []
 	var root := Node3D.new()
 	root.name = "strung"
 	set3d.add_child(root)
@@ -69,6 +70,7 @@ static func put(set3d: Node3D, id: String, part: Dictionary) -> void:
 	for flip: bool in rows:
 		one._row(LINE[id], flip, ids)
 	set3d._commit(root, true)
+	return ids
 
 
 func _row(line: Dictionary, flip: bool, ids: Array) -> void:

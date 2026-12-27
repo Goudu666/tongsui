@@ -887,6 +887,13 @@ func _toast(text: String) -> void:
 	_toast_tween.tween_property(toast, "modulate:a", 0.0, 0.6)
 
 
+## 卡合上了，贴在卡上头那条窄地方的小纸条回到平常的角上，不然正盖着顶上那几行字
+func _toast_back() -> void:
+	if _toast_at == "top" and not modal.visible and toast.modulate.a > 0.0:
+		_toast_fit()
+		_toast_place(0.0)
+
+
 ## 整屏的一场要开了：还挂着的那张小纸条马上收，不然正贴在两个人的脸上
 func hush_toast() -> void:
 	if _toast_tween:
@@ -1962,6 +1969,7 @@ func _close_modal() -> void:
 	drama.stop()
 	tells.stop()
 	modal.visible = false
+	_toast_back.call_deferred()
 	var dusk := day_card != null or str(modal.get_meta("result", "")) == "event"  # 小时候一眨眼的日子没有收工的卡，跟着一件事的结果问
 	day_card = null
 	if modal.has_meta("waiting_event"):

@@ -15,8 +15,8 @@ const STEP_SECS := 14.0
 const HERE_SECS := 30.0    ## 隔多久跟服务器报一声「我在」：隔久了没报，回来的时候 TA 这阵子做了什么说一遍
 const TURN_SECS := 9.0     ## 手上有合做的又打着赌：小签上两件轮着写
 ## 落下来一句话的那几种；step 写在小签后头，cheer 冒在头上，named 摆横幅
-const TOLD := ["joint", "made", "asked", "no", "swap", "start", "bet", "win", "tie", "owe", "paid", "sly", "serve", "thank", "secret", "ready", "left", "peek", "caught", "kept", "drop", "back", "kind", "later"]
-const CUES := {"joint": "seal", "bet": "seal", "win": "settle", "made": "settle", "serve": "bell_duet", "thank": "bell_duet", "left": "page", "kept": "settle", "ready": "page", "later": "page"}
+const TOLD := ["joint", "made", "asked", "no", "swap", "start", "bet", "win", "tie", "owe", "paid", "sly", "serve", "thank", "secret", "ready", "left", "peek", "caught", "kept", "drop", "back", "kind", "later", "give"]
+const CUES := {"joint": "seal", "bet": "seal", "win": "settle", "made": "settle", "serve": "bell_duet", "thank": "bell_duet", "left": "page", "kept": "settle", "ready": "page", "later": "page", "give": "bell_duet"}
 const NEED := {"hungry": "肚子叫了", "tired": "直打哈欠", "low": "没精打采", "wall": "卡住了"}
 
 var mine: Dictionary = {}      ## 只发给我的：偷偷做的是哪样、收着的、起过名字的
@@ -97,7 +97,7 @@ func on_state(was: Dictionary) -> void:
 
 ## 那一页上摆的东西变了没有：变了才重摆，不然手指底下的票一直在换
 func _face(d: Dictionary) -> Array:
-	return [T.dict(d.get("joint")), d.get("menu"), T.dict(d.get("bet")), T.dict(d.get("owe")).get("who"), T.dict(d.get("offer")), d.get("need"), T.dict(d.get("hush")).keys(), d.get("rest"), d.get("apart"), d.get("made"), (d.get("bond", [1]) as Array)[0]]
+	return [T.dict(d.get("joint")), d.get("menu"), T.dict(d.get("bet")), T.dict(d.get("owe")).get("who"), T.dict(d.get("offer")), d.get("need"), T.dict(d.get("hush")).keys(), T.dict(d.get("want")), T.dict(d.get("order")), d.get("rest"), d.get("apart"), d.get("made"), (d.get("bond", [1]) as Array)[0]]
 
 
 func _open() -> bool:
@@ -116,10 +116,10 @@ func _hear(one: Dictionary) -> void:
 		"step", "part":
 			_step = text
 			_step_until = _t + STEP_SECS
-		"cheer", "chat":
+		"cheer", "chat", "want":
 			var by := str(one.get("by", ui._other()))
 			if by != _me() and not ui.m.juice._head(by) is Vector2:  # TA 不在眼前这张图上：头上冒的看不见，写成一句话
-				if k == "cheer":
+				if k != "chat":
 					_line.append(["%s：%s" % [ui._name(), text], ""])
 				return
 			ui._say[by] = {"text": text, "from": _t_ui() + 0.6, "until": _t_ui() + 0.6 + Speech.seconds(text)}
@@ -148,8 +148,9 @@ func tick(delta: float) -> void:
 	_sign()
 	_clear_sky(delta)
 	_touch()
-	if _seen >= 0 and ui.on() and _t >= _here:
-		_here = _t + HERE_SECS
+	var sec := Time.get_ticks_msec() / 1000.0  # 照现实里的钟：手机卡的时候 _t 走得慢，会被当成出去了
+	if _seen >= 0 and ui.on() and sec >= _here:
+		_here = sec + HERE_SECS
 		send({"here": true})
 	if not _line.is_empty() and _t >= _next:
 		var one: Array = _line.pop_front()
@@ -246,11 +247,19 @@ func note() -> Dictionary:
 	elif not o.is_empty():
 		var me := str(o.who) == _me()
 		out.append({"title": _owing(o, me)})
+	var w: Variant = _of("want", ui._other())  # TA 点的，等着我做
+	if w is Dictionary:
+		out.append({"title": "%s点的 · %s" % [ui._name(), _wish(str(w.line), int(w.i))], "short": "「%s」" % _wish(str(w.line), int(w.i))})
 	if out.is_empty():
 		var k: Variant = _of("hush", _me())
 		if k != null:
 			out.append({"title": "瞒着%s做" % ui._name(), "pct": int(k)})
 	return out[int(_t / TURN_SECS) % out.size()] if not out.is_empty() else {}
+
+
+func _wish(line: String, i: int) -> String:
+	var all := T.list(T.dict(_x().get("orders")).get(line))
+	return str(all[i][0]) if i < all.size() else ""
 
 
 func _owing(o: Dictionary, me: bool) -> String:
@@ -283,7 +292,7 @@ func fill(box: VBoxContainer) -> void:
 	var tabs := [
 		["joint", "合", "合做一件", "做到 %d%%" % _pct() if now.has("joint") else "挑一件，一人添一半"],
 		["bet", "赌", "打个赌", "赌着呢" if not b.is_empty() else ("还没两清" if now.has("owe") else "输了要认")],
-		["serve", "帮", "搭把手", ta + str(NEED[need]) if NEED.has(need) else "%s好着呢" % ta],
+		["serve", "帮", "搭把手", ta + str(NEED[need]) if NEED.has(need) else ("点了一样，等着呢" if _of("want", _me()) != null else ("跟%s点一样" % ta if _of("order", _me()) != null else "%s好着呢" % ta))],
 		["gift", "瞒", "偷偷做一样", "枕头边有样东西" if str(mine.get("box", "")) != "" else "做到 %d%%" % int(_of("hush", _me())) if _of("hush", _me()) != null else ("%s好像在忙什么" % ta if _of("hush", ui._other()) != null else "谁也不告诉")]]
 	for t in tabs:
 		var k := str(t[0])
@@ -486,7 +495,19 @@ func _fill_bet(box: VBoxContainer, c: Color, ta: String) -> void:
 
 func _fill_serve(box: VBoxContainer, c: Color, ta: String, need: String) -> void:
 	if not NEED.has(need):
-		box.add_child(Pair.Plain.new("%s这会儿什么也不缺" % ta, "饿了、累了、没精神了、卡住了，这儿会亮起来，你过去一趟 TA 就不用停手", c))
+		var w: Variant = _of("want", _me())
+		var may := T.list(_of("order", _me()))
+		if w is Dictionary:
+			box.add_child(Pair.Plain.new("跟%s点的：%s" % [ta, _wish(str(w.line), int(w.i))], "TA 这上头下一样做成了，就放下手里的给你送过来", c))
+		elif may.is_empty():
+			box.add_child(Pair.Plain.new("%s这会儿什么也不缺" % ta, "饿了、累了、没精神了、卡住了，这儿会亮起来，你过去一趟 TA 就不用停手", c))
+		else:
+			_say(box, "%s这会儿什么也不缺。跟 TA 点一样？下一样做成了，就给你送过来" % ta)
+			var grid := _cards(box, 3)
+			for i in may.size():
+				var card := Pair.Card.new(_wish(str(may[i][0]), int(may[i][1])), "", "TA 手上正做着" if i < 2 else "TA 好一阵没碰了", c)
+				card.pressed.connect(_go.bind({"want": may[i]}))
+				grid.add_child(card)
 		return
 	var S := T.dict(T.dict(_x().get("serve")).get(need))
 	box.add_child(Pair.Plain.new(ta + str(NEED[need]), "你放下手里的走过去，办完自己回来接着做。TA 不用停手", P.role_color(ui._other())))

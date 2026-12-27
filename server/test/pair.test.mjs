@@ -347,6 +347,42 @@ const pick = (s, r, i) => assert.equal(G("freeAskPick")(s, C, r, i), null);
   assert.ok(G("pairView")(s, C).today[0] === 0 && !G("pairView")(s, C).today[5], "天亮从头数");
 }
 
+// ---------- 4a1d. 跟 TA 点一样：不用答应，TA 这条线上下一样做成了就送过来 ----------
+{
+  const s = two(), gt = C.pursuits.list.find((k) => k.id === "guitar"), rd = C.pursuits.list.find((k) => k.id === "read");
+  s.pair.t = {};
+  const may = J(G("pairWishes")(s, C, "mei"));
+  assert.ok(may.length >= 2 && may[0][0] === "music", "点的是青手上那条线");
+  assert.match(hear(s, "mei", { want: ["paint", 0] }), /点不了/);
+  assert.match(hear(s, "mei", { want: ["没有", -3] }), /点不了/);
+  assert.equal(hear(s, "mei", { want: may[0] }), null);
+  assert.match(hear(s, "mei", { want: may[1] }), /还没送来/);
+  assert.equal(said(s, "want")[0].by, "mei");
+  assert.ok(J(G("pairView")(s, C)).want.mei.line === "music" && !J(G("pairView")(s, C)).order?.mei, "顶上写着，没送来以前不再点");
+  assert.ok(s.free.who.qing.spark >= 3, "有人等着，来劲");
+  const made = { made: { title: "没人来的站台", text: "", q: 40, with: false } }, xp = s.pair.xp || 0;
+  assert.ok(!G("pairBring")(s, C, "mei", rd, made), "自己点的不能自己做");
+  assert.ok(!G("pairBring")(s, C, "qing", rd, made), "别的线上做成的不算");
+  assert.ok(!G("pairBring")(s, C, "qing", gt, { made: { ...made.made, won: false } }), "没成的不送");
+  assert.ok(!G("pairBring")(s, C, "qing", gt, made), "刚点就做成的不算");
+  s.pair.up = (s.pair.up || 0) + 40;
+  s.persons.mei.needs.mood = 40;
+  assert.ok(G("pairBring")(s, C, "qing", gt, made));
+  assert.ok(said(s, "give")[0].t.includes("没人来的站台") && !said(s, "give")[0].to, "两边都看得见");
+  assert.ok(s.pair.meet.go === "qing" && s.persons.mei.needs.mood === 60 && s.pair.xp > xp && s.pair.given.mei === 1);
+  assert.ok(!s.pair.want.mei && !G("pairWishes")(s, C, "mei").length, "才送来，过一阵再点");
+  // 好几天没等来就不催了；存档里点的那样没了就撤
+  s.pair.t = {};
+  assert.equal(hear(s, "mei", { want: J(G("pairWishes")(s, C, "mei"))[0] }), null);
+  const old = J(s);
+  old.pair.want.mei.i = 99;
+  G("pairRepair")(old, C, []);
+  assert.ok(!old.pair.want.mei);
+  s.free.day += 6;
+  G("pairDawn")(s, C);
+  assert.ok(!s.pair.want.mei);
+}
+
 // ---------- 4a2. 好些年前合着做的，又碰上了 ----------
 {
   const s = two(40, "guitar", "read");

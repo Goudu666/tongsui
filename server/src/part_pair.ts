@@ -24,9 +24,10 @@ interface PairContent {
   keep: { id: string; label: string; back: string }[];
   cheer: { up: string[]; made: string[] };
   chat: { [line: string]: string[] };
+  orders: { [line: string]: [string, string][] };
   bond: { gain: { [k in PairGain]: number }; levels: { need: number; name: string; perk: string }[]; talks: [string, string][]; hands: [string, string][] };
 }
-type PairGain = "add" | "done" | "serve" | "bet" | "gift" | "hand";
+type PairGain = "add" | "done" | "serve" | "bet" | "gift" | "hand" | "give";
 interface PursuitContent { pair: PairContent }
 
 interface PairTwo { qing: number; mei: number }
@@ -45,11 +46,15 @@ interface PairState {
   owe?: { who: Role; stake: PairStake; left: number; pick?: [string, string][]; way?: string; back?: [string, string]; sign?: string };
   /** 正偷偷做着的，按做的人记 */
   secret: { [R in Role]?: { id: string; n: number; peek: number; day: number } };
+  /** 谁跟 TA 点了一样，还等着：TA 在这条线上下一样做成了就送过来 */
+  want?: { [R in Role]?: { line: string; i: number; day: number; /** 点的那会儿 up 走到几秒 */ at: number } };
   /** 搁在谁枕头边、还没拆的 */
   box: { [R in Role]?: { id: string; by: Role } };
   kept: { id: string; by: Role; how: string; age: number }[];
   done: { id: string; title: string; age: number; who: PairTwo; /** 上回又碰上它是几岁 */ back?: number }[];
   serve: PairTwo; win: PairTwo; sly: PairTwo;
+  /** 点的那些，收到过几样 */
+  given?: PairTwo;
   /** 几样钟：还差几秒 */
   t: { [k: string]: number };
   /** 谁卡住了、点了「问 TA」，喊真人过去。callLeft 还等几秒，没应就照旧算问过了 */
@@ -98,7 +103,7 @@ var PAIR_AT = { hungry: 42, tired: 30, low: 30 };
 /** 电脑陪着的那个想几秒才答应 */
 var PAIR_THINK = 4;
 /** 天黑那张小条只写得下一桩：哪样要紧些 */
-var PAIR_BEST: { [k: string]: number } = { named: 7, kept: 6, win: 5, tie: 4, later: 3, serve: 2, step: 1 };
+var PAIR_BEST: { [k: string]: number } = { named: 8, give: 7, kept: 6, win: 5, tie: 4, later: 3, serve: 2, step: 1 };
 /** 夸一句，隔几秒才夸下一句：升级、头一回做成的；别的 */
 var PAIR_CHEER = [120, 480];
 /** 到 TA 跟前站多远 */
@@ -168,7 +173,7 @@ function pairSay(s: LifeState, k: string, text: string, a: Role, to?: Role): voi
   var P = pairOf(s), one: PairState["news"][0] = { n: ++P.n, k: k, t: pairWords(s, text, a) };
   if (to) one.to = to;
   var top = PAIR_BEST[k] || 0, d = P.day || (P.day = pairMark(P));
-  if (!to && top > d.top) { d.top = top; d.best = k === "named" ? "两个人做成了《" + one.t.split("|")[0] + "》" : one.t; }
+  if ((!to || k === "serve") && top > d.top && one.t.indexOf("你") < 0) { d.top = top; d.best = k === "named" ? "两个人做成了《" + one.t.split("|")[0] + "》" : one.t; }
   P.news = P.news.concat([one]).slice(-PAIR_NEWS);
 }
 
@@ -811,6 +816,8 @@ function pairMind(s: LifeState, c: Content, role: Role): void {
   if (!P.joint && !P.flow && pairReady(P, "lead") && P.menu.length) { pairJointStart(s, c, P.menu[0], "{a}起了个头，两个人合做：", role); return; }
   if (s.free!.hushNow || s.free!.knock || !pairReady(P, "ai")) return;
   pairClock(P, "ai", 120 + freeRand(s) * 90);
+  var may = pairWishes(s, c, role), on = s.free!.who[you], line = on ? pursuitFind(c, on.id)!.line : "";
+  if (P.done.length && may.length && may[0][0] === line && freeRand(s) < 0.4) { pairWant(s, c, role, line, may[0][1]); return; }
   if (!P.secret[role] && pairReady(P, "g_" + role) && !P.box[you] && freeRand(s) < 0.5) {
     var list = pairGifts(s, c, role);
     if (list.length) { pairSecret(s, c, role, list[Math.floor(freeRand(s) * list.length)].id); return; }
@@ -819,6 +826,51 @@ function pairMind(s: LifeState, c: Content, role: Role): void {
     var B = c.pursuits!.pair.bets, k = B.kinds[Math.floor(freeRand(s) * B.kinds.length)].id, st = B.stakes[Math.floor(freeRand(s) * B.stakes.length)].id;
     if (!pairBetCan(s, c, k, st)) pairOffer(s, c, role, "bet", k, st);
   }
+}
+
+// ---------- 点一样 ----------
+
+/** 跟 TA 点一样，点得了哪几样：TA 手上这条线的两样，再加一样 TA 练过、这会儿没在练的 */
+function pairWishes(s: LifeState, c: Content, role: Role): [string, number][] {
+  var P = pairOf(s), you = lifeOther(role), d = s.free && s.free.who[you], O = c.pursuits!.pair.orders, out: [string, number][] = [];
+  if (!d || d.hear || (P.want && P.want[role]) || !pairReady(P, "w_" + role)) return out;
+  var line = pursuitFind(c, d.id)!.line, all = O[line] || [], nth = s.seed + (P.given ? P.given[role] : 0);
+  if (all.length) out.push([line, nth % all.length], [line, (nth + 1) % all.length]);
+  if (pairSelf(s, you)) return out; // 电脑陪着的不为这个换手上的活
+  var p = s.persons![you], age = lifeAgeAt(s.turn), more = c.pursuits!.list.filter(function (k) { return k.line !== line && !!O[k.line] && age <= k.ages[1] && pursuitLv(p, k.id) >= 3; }).map(function (k) { return k.line; });
+  if (more.length) { var l = more[nth % more.length]; out.push([l, nth % O[l].length]); }
+  return out;
+}
+
+/** 点下去：不问 TA 答不答应，TA 顶上那张小签写着；有人等着，手上来劲 */
+function pairWant(s: LifeState, c: Content, role: Role, line: string, i: number): string | null {
+  var P = pairOf(s), d = s.free!.who[lifeOther(role)];
+  if (P.want && P.want[role]) return "上一样还没送来呢";
+  if (!pairWishes(s, c, role).some(function (o) { return o[0] === line && o[1] === i; })) return "这样这会儿点不了";
+  P.want = pairPut(P.want || {}, role, { line: line, i: i, day: s.free!.day, at: P.up || 0 });
+  if (d) d.spark = Math.max(d.spark, 3);
+  pairSay(s, "want", c.pursuits!.pair.orders[line][i][0], role);
+  P.news[P.news.length - 1].by = role;
+  return null;
+}
+
+/** 这条线上做成了一样：TA 点过的话，放下手里的送过去 */
+function pairBring(s: LifeState, c: Content, role: Role, def: PursuitDef, t: PursuitTurn): boolean {
+  var P = pairOf(s), you = lifeOther(role), w = P.want && P.want[you];
+  if (!w || w.line !== def.line || !t.made || t.made.won === false || (P.up || 0) - w.at < 30) return false; // 刚点就来了，不像是给我做的
+  P.want = pairPut(P.want!, you, null);
+  P.given = { qing: P.given ? P.given.qing : 0, mei: P.given ? P.given.mei : 0 };
+  P.given[you]++;
+  pairClock(P, "w_" + you, 420);
+  var text = c.pursuits!.pair.orders[w.line][w.i][1].replace("{w}", t.made.title);
+  pairSay(s, "give", text, role);
+  pairLog(s, lifeEntry(s, "pursuit", pairWords(s, text, role)));
+  lifeApplySelf(s.persons![you], { mood: 20 });
+  lifeApplySelf(s.persons![role], { mood: 10 });
+  pairClose(s, c, c.pursuits!.pair.numbers.close);
+  pairGain(s, c, "give");
+  if (!P.meet && !P.naming) P.meet = { go: role, on: false, left: 40 };
+  return true;
 }
 
 // ---------- 口子 ----------
@@ -926,7 +978,7 @@ function pairRound(s: LifeState, c: Content, role: Role, def: PursuitDef, t: Pur
   if (ta && !ta.hear && (t.lv || (t.made && t.made.won !== false && t.made.q >= 60))) {
     ta.spark = Math.max(ta.spark, 2);
     lifeApplySelf(s.persons![you], { mood: 4 });
-    if (pairWorth(s, role, def, t)) {
+    if (!pairBring(s, c, role, def, t) && pairWorth(s, role, def, t)) {
       pairClock(P, "ch_" + role, PAIR_CHEER[1]);
       pairSay(s, "cheer", pairCheer(s, c, def, t), role);
       P.news[P.news.length - 1].by = you;
@@ -959,6 +1011,7 @@ function pairDawn(s: LifeState, c: Content): void {
     pairClock(P, "open", 8);
     pairSay(s, "left", "趁{b}睡着，搁在枕头边了", r, r);
   }
+  for (i = 0; i < ROLES.length; i++) { var w = P.want && P.want[ROLES[i]]; if (w && s.free.day - w.day > 5) P.want = pairPut(P.want!, ROLES[i], null); } // 好几天没等来，不催了
   if (P.bet && s.free.day >= P.bet.until) pairBetDue(s, c);
   P.menu = P.joint ? [] : pairMenu(s, c);
 }
@@ -1040,6 +1093,7 @@ function pairHear(s: LifeState, c: Content, role: Role, body: any): string | nul
   if (typeof body.gift === "string") return pairSecret(s, c, role, body.gift);
   if (body.here === true) return pairHere(s, c, role);
   if (typeof body.side === "boolean") { P.apart = pairPut(P.apart || {}, role, body.side ? null : true); pairClock(P, "side", 0); return null; }
+  if (Array.isArray(body.want)) return pairWant(s, c, role, String(body.want[0]), Number(body.want[1]));
   if (body.peek === true) return pairPeek(s, c, role);
   if (typeof body.open === "number") { if (!P.box[role]) return "枕头边没有东西"; pairOpen(s, c, role, body.open); return null; }
   if (typeof body.go === "number") return pairGo(s, c, role, body.go);
@@ -1062,13 +1116,16 @@ function pairView(s: LifeState, c: Content): any {
   if (P.bet) out.bet = { kind: P.bet.kind, stake: P.bet.stake, have: P.bet.have, left: Math.max(0, P.bet.until - (s.free ? s.free.day : 0)) };
   if (P.owe && !P.owe.pick) out.owe = { who: P.owe.who, stake: P.owe.stake, left: P.owe.stake === "lead" ? P.owe.left : Math.ceil(P.owe.left / 10) * 10, way: P.owe.way || "" };
   if (P.owe && P.owe.sign) out.sign = P.owe.sign;
+  if (P.want && (P.want.qing || P.want.mei)) out.want = P.want;
   if (P.offer) out.offer = { by: P.offer.by, kind: P.offer.kind, id: P.offer.id };
   if (P.naming) out.naming = { id: P.naming.id };
-  var hush: any = {}, box: any = {}, rest: any = {}, need: any = {};
+  var order: any = {}, hush: any = {}, box: any = {}, rest: any = {}, need: any = {};
   for (var i = 0; i < ROLES.length; i++) {
     var r = ROLES[i], x = P.secret[r], g = x && pairFind(c.pursuits.pair.gifts, x.id);
     if (x && g) hush[r] = Math.floor((x.n / g.need) * 100);
     if (P.box[r]) box[r] = true;
+    var may = s.free ? pairWishes(s, c, r) : [];
+    if (may.length) order[r] = may;
     if (!pairReady(P, "g_" + r)) rest[r] = true;
     var lack = pairNeed(s, r);
     if (lack) need[r] = lack;
@@ -1080,7 +1137,7 @@ function pairView(s: LifeState, c: Content): any {
     ROLES.forEach(function (r) { var bed = worldHomeBed(s, c, r); at[r] = [bed.scene, Math.round(bed.at[0] / 100)]; });
     out.line = { ids: P.done.slice(-10).map(function (d) { return d.id; }), at: at };
   }
-  out.hush = hush; out.box = box; out.rest = rest; out.need = need;
+  out.hush = hush; out.box = box; out.rest = rest; out.need = need; out.order = order;
   return out;
 }
 
@@ -1134,6 +1191,7 @@ function pairRepair(s: LifeState, c: Content, notes: string[]): void {
   if (P.bet && !pairFind(X.bets.kinds as any[], P.bet.kind)) delete P.bet;
   if (P.owe && P.owe.pick) P.owe.pick = P.owe.pick.filter(function (x) { var d = pursuitFind(c, x[0]); return !!d && !!pursuitWay(d, x[1]); });
   if (P.owe && P.owe.pick && !P.owe.pick.length) delete P.owe;
+  if (P.want) ROLES.forEach(function (r) { var w = P!.want![r]; if (w && !(X.orders[w.line] && X.orders[w.line][w.i])) P!.want = pairPut(P!.want!, r, null); });
   if (P.owe && P.owe.back) { var bd = pursuitFind(c, P.owe.back[0]); if (!bd || !pursuitWay(bd, P.owe.back[1])) delete P.owe.back; }
   P.menu = P.menu.filter(function (id) { return !!pairFind(X.joints, id); });
   for (var i = 0; i < ROLES.length; i++) {

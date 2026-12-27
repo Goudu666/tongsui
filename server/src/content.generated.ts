@@ -87096,7 +87096,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
     "score": {
      "close": 1
     },
-    "min": 68,
+    "min": 65,
     "tags": [
      "gentle"
     ],
@@ -147592,7 +147592,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "d9aa153baa44",
+ "version": "80c165c67388",
  "drama": {
   "recall": {
    "letter": {

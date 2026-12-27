@@ -10,14 +10,17 @@ extends Node
 ##   下水游泳   蹦进去、手入水、打水、蹬水、扎猛子、泼水、歇着踩水，照 swim3d.gd 溅起来的水走；呛了一口会咳
 ##   手上的活（motion3d.gd 的那几套循环，_hands 里一样一段）：炒菜的铲子和颠锅、扳子、搓衣服、写字的笔、键盘、粉笔、毛笔、棋子、
 ##          搬箱子、鱼咬钩、按快门、浇花剪枝、铲土，都是手到了那一下才响，不再隔十秒放同一小段
+##   过日子的活（做饭、和面、炖汤、养花）在 chore_sound.gd
 ##   跑步   原地颠着的脚步，歇下来喘两口        颠球、拍球   球碰着脚、碰着地的那一下
 ## 观察者（main_observer.gd）每帧喂 watch()。素材：sfx/work_*.ogg（真录音）、sfx/play_*.ogg（tools/audio/songs/practice.py，唱的是真人的嗓子）。
 ## 两个人都在弹的时候只放一个人的（自己的先），两段同一支曲子速度不同，叠着听是乱的。
 
+const Chores := preload("res://scripts/audio/chore_sound.gd")
 const SFX_DIR := "res://audio/sfx/"
 ## 这几样自己出声，观察者就不再放行动音了（借来的动作带着借来的声音：练吉他会响二胡）
 const OWN := ["pore", "strum", "keys", "draw", "laps", "juggle", "dribble", "rally", "birdie", "swim", "sing", "lead", "score", "huqin",
-	"recite", "chalk", "tell", "lab", "pen", "mural"]
+	"recite", "chalk", "tell", "lab", "pen", "mural",
+	"wok", "dough", "soup", "garden", "prune", "repot"]
 ## 手上的活：哪套动作 → 原来放哪几条行动音的才归这儿管（一套动作借给好多件事：买东西也是「抱着」，不该响箱子）；空的是都管
 const HANDS := {"cook": [], "chalk": [], "camera": [], "wash": ["act_wash"], "fix": ["act_work"], "write": ["act_study"], "type": ["act_typing", "act_stamp"],
 	"brush": ["act_brush"], "chess": ["act_chess"], "carry": ["act_heave", "act_sweep"], "fish": ["act_fish", "act_wade"], "busy": ["act_water"], "dig": ["act_water", "act_sand"]}
@@ -25,7 +28,7 @@ const PLAYS := {"strum": "guitar", "keys": "piano", "huqin": "huqin", "sing": "s
 ## 几分功夫算「会了」、算「手熟」
 const LEVELS := [["good", 0.65], ["mid", 0.3], ["raw", 0.0]]
 const PLAY_DB := -3.0
-const LOOP_DB := {"work_pencil": -12.0, "work_brush": -12.0, "work_tread": -15.0, "work_sizzle": -17.0, "work_type": -9.0}
+const LOOP_DB := {"work_pencil": -12.0, "work_brush": -12.0, "work_tread": -15.0, "work_sizzle": -17.0, "work_type": -9.0, "work_bubble": -14.0}
 ## 羽毛球打出去的是哪种球：[响的是什么, 多响]。录音棚里量过，杀球比吊球响二十分贝（docs/AUDIO_STUDY.md），游戏里收成八分贝，轻的也听得见
 const SHOTS := {"smash": ["work_smash_", -5.0], "clear": ["work_clear_", -8.0], "lift": ["work_clear_", -9.5], "serve": ["work_clear_", -10.0], "drive": ["work_clear_", -7.5],
 	"high": ["work_clear_", -9.0], "drop": ["work_tap_", -12.0], "tap": ["work_tap_", -13.0]}
@@ -57,6 +60,7 @@ var audio: Node                       ## 声音导演
 var ways := {}                        ## 角色 → 爱好里的哪种做法（gr_water 浇水……），观察者每帧递来
 var playing := 0.0                    ## 琴声多响（0~1）：配乐照它让开
 
+var _chores := Chores.new(self)        ## 做饭养花
 var _was := {}                        ## 角色 → 上一帧：{what, t, …}
 var _tune: AudioStreamPlayer
 var _tune_id := ""
@@ -126,6 +130,8 @@ func watch(figs: Dictionary, me: String, where: Dictionary, gain: Dictionary, de
 				"recite", "chalk", "tell", "lab", "pen", "mural":
 					if live:
 						scratch = _study(r, what, r == me, g, fig, t, skill, trick, st, where[r])
+				"wok", "dough", "soup", "garden", "prune", "repot":
+					scratch = _chores.play(r, what, r == me, g, fig, t, skill, trick, st, where[r])
 				"laps":
 					_laps(r, r == me, g, fig, t, trick, st, where[r])
 				"dribble":

@@ -41,9 +41,9 @@
   "amb/bamboo_rustle.ogg": {
    "seconds": 17.058,
    "lufs": -28.0,
-   "peak": -13.4,
+   "peak": -12.9,
    "loop": true,
-   "bytes": 170933
+   "bytes": 169032
   },
   "amb/bath_splash.ogg": {
    "seconds": 2.91,
@@ -3308,6 +3308,12 @@
    "peak": -6.0,
    "bytes": 75696
   },
+  "sfx/work_bubble.ogg": {
+   "seconds": 5.7,
+   "lufs": -32.5,
+   "peak": -6.0,
+   "bytes": 57463
+  },
   "sfx/work_chalk_a.ogg": {
    "seconds": 0.34,
    "lufs": -22.5,
@@ -3331,6 +3337,30 @@
    "lufs": -28.3,
    "peak": -4.0,
    "bytes": 7875
+  },
+  "sfx/work_chop_a.ogg": {
+   "seconds": 0.26,
+   "lufs": -22.0,
+   "peak": -4.5,
+   "bytes": 6872
+  },
+  "sfx/work_chop_b.ogg": {
+   "seconds": 0.3,
+   "lufs": -22.1,
+   "peak": -4.2,
+   "bytes": 7275
+  },
+  "sfx/work_chop_c.ogg": {
+   "seconds": 0.32,
+   "lufs": -22.1,
+   "peak": -4.1,
+   "bytes": 7263
+  },
+  "sfx/work_chop_d.ogg": {
+   "seconds": 0.28,
+   "lufs": -22.3,
+   "peak": -3.7,
+   "bytes": 6829
   },
   "sfx/work_clap.ogg": {
    "seconds": 0.45,
@@ -3446,11 +3476,41 @@
    "peak": -4.0,
    "bytes": 6321
   },
+  "sfx/work_knead_a.ogg": {
+   "seconds": 0.4,
+   "lufs": -22.2,
+   "peak": -4.1,
+   "bytes": 7801
+  },
+  "sfx/work_knead_b.ogg": {
+   "seconds": 0.4,
+   "lufs": -22.0,
+   "peak": -10.8,
+   "bytes": 7765
+  },
   "sfx/work_knock.ogg": {
    "seconds": 0.307,
    "lufs": -25.2,
    "peak": -4.0,
    "bytes": 6664
+  },
+  "sfx/work_ladle_a.ogg": {
+   "seconds": 0.5,
+   "lufs": -22.0,
+   "peak": -7.2,
+   "bytes": 8800
+  },
+  "sfx/work_ladle_b.ogg": {
+   "seconds": 0.45,
+   "lufs": -22.0,
+   "peak": -6.9,
+   "bytes": 8525
+  },
+  "sfx/work_lid.ogg": {
+   "seconds": 1.3,
+   "lufs": -22.0,
+   "peak": -4.2,
+   "bytes": 16831
   },
   "sfx/work_paddle_a.ogg": {
    "seconds": 0.16,
@@ -3487,6 +3547,24 @@
    "lufs": -39.8,
    "peak": -6.0,
    "bytes": 89162
+  },
+  "sfx/work_pin_a.ogg": {
+   "seconds": 0.6,
+   "lufs": -22.0,
+   "peak": -6.9,
+   "bytes": 9756
+  },
+  "sfx/work_pin_b.ogg": {
+   "seconds": 0.6,
+   "lufs": -22.0,
+   "peak": -10.0,
+   "bytes": 9384
+  },
+  "sfx/work_plate.ogg": {
+   "seconds": 0.7,
+   "lufs": -22.0,
+   "peak": -4.9,
+   "bytes": 11424
   },
   "sfx/work_pour_a.ogg": {
    "seconds": 1.9,
@@ -3577,6 +3655,12 @@
    "lufs": -27.3,
    "peak": -6.0,
    "bytes": 138800
+  },
+  "sfx/work_slap.ogg": {
+   "seconds": 0.45,
+   "lufs": -22.1,
+   "peak": -4.1,
+   "bytes": 8031
   },
   "sfx/work_smash_a.ogg": {
    "seconds": 0.22,

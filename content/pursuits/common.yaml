@@ -304,7 +304,7 @@ visits:
   - { line: study, text: "草稿纸背面，有人画了个{thing}", mood: 5 }
   - { line: sport, text: "{who}停下来，看你做完这一组才走", mood: 5 }
   - { line: sport, text: "球场边搁着个{thing}，不知谁的", mood: 3 }
-  - { line: work, text: "{who}找过来，专等你这个窗口", mood: 6 }
+  - { line: work, text: "{who}找过来，专等你手上空下来", mood: 6 }
   - { line: work, text: "抽屉里那个{thing}，还是头一天来那会儿的", mood: 5 }
   - { line: live, text: "{who}趴在门口闻了半天，问这是什么", mood: 6 }
   - { line: live, text: "拿{thing}垫了一下，不晃了", mood: 3 }

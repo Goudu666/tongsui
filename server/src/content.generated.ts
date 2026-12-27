@@ -147735,7 +147735,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "5b7ad393a353",
+ "version": "5ef16f5b9581",
  "drama": {
   "recall": {
    "letter": {
@@ -205784,7 +205784,7 @@ var CONTENT: Content = {
    },
    {
     "line": "work",
-    "text": "{who}找过来，专等你这个窗口",
+    "text": "{who}找过来，专等你手上空下来",
     "mood": 6
    },
    {

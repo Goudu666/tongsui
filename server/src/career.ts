@@ -111,15 +111,15 @@ var JOB_FAIR = ["跟上回一样。{人}说，再添一件硬的就够了。", "
 /** 你升上去那天，对头在做什么：早就在那儿的、处得近的、处得远的 */
 var JOB_FOE_UP = {
   ahead: ["{人}冲你点了点头，早一步在那儿了", "{人}往边上挪了挪，给你腾了个地方", "{人}说，等你半天了"],
-  near: ["{人}头一个过来，跟你握了握手", "{人}往你桌上搁了个橘子", "{人}说，下回就轮到我了"],
+  near: ["{人}头一个过来，跟你握了握手", "{人}往你手里塞了个橘子", "{人}说，下回就轮到我了"],
   far: ["{人}在门口站了站，没进来", "{人}今天走得很晚，灯还亮着", "{人}看了那张名单，又看了一遍", "{人}从你身边走过去，走得很快"],
 };
 
 /** 考评过后没几天，对头换个劲头：憋着劲的时候两三级一口气赶上来，泄了气就停在那儿 */
 var JOB_HEAT = {
   at: 3, up: 1.8, down: 0.45,
-  hot: ["{人}这几天来得比谁都早", "{人}把名次抄在了本子头一页", "{人}中午也不歇了，灯一直亮着", "{人}看见你，步子快了一截"],
-  cold: ["{人}这一阵老看窗户外头", "{人}请了几天假，桌上落了层灰", "{人}叹了口气，把本子合上了", "{人}跟人说，歇一歇再说"],
+  hot: ["{人}这几天来得比谁都早", "{人}把名次抄在了本子头一页", "{人}中午也不歇了，饭端在手里吃", "{人}看见你，步子快了一截"],
+  cold: ["{人}这一阵老看窗户外头", "{人}请了几天假，回来也没说去哪儿了", "{人}叹了口气，把本子合上了", "{人}跟人说，歇一歇再说"],
 };
 /** 抢位置：几级归谁；从哪一级起算数；十级又空出来 */
 var JOB_SEAT = { lv: 8, from: 5, back: 10 };
@@ -439,7 +439,7 @@ function careerFoe(s: LifeState, c: Content, role: Role, k: CareerDef, j: Career
   if (j.n - j.rev === JOB_HEAT.at) {
     var roll = freeRand(s), hot = roll < 0.4, line = hot ? JOB_HEAT.hot : JOB_HEAT.cold;
     j.heat = hot ? JOB_HEAT.up : roll < 0.65 ? JOB_HEAT.down : 1;
-    if (j.heat !== 1) careerSay(s, role, line[Math.floor(roll * 1000) % line.length].replace("{人}", k.people.foe));
+    if (j.heat !== 1) careerSay(s, role, line[Math.floor(j.n / JOB_REVIEW) % line.length].replace("{人}", k.people.foe));
   }
   var was = pursuitLevelOf(c, j.foe), xp = 10 * (0.7 + freeRand(s) * 0.7) * (was < lv - 1 ? 1.5 : was > lv ? 0.35 : 1) * (j.heat || 1);
   j.foe = Math.round(Math.min(j.foe + xp, c.pursuits!.xp[9] - 1) * 10) / 10; // 十级只有一个，对头最多跟到九级

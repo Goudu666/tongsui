@@ -221,4 +221,54 @@ const near = (a, b) => assert.ok(Math.abs(a - b) < 0.051, `${a} ≈ ${b}`);
   assert.ok(G("nestWorth")(s, C, "qing") > 0);
   assert.ok(Array.from(G("lifeParts")()).some((x) => x.key === "home" && x.keep.includes("nest")), "快照里不原样发");
 }
+// ---------- 换房子 ----------
+{
+  const s = lifeAt(33), p = s.persons.qing, bed = (r) => G("worldHomeBed")(s, C, r).id, homes = Object.fromEntries(C.map.scenes.map((x) => [x.id, x]));
+  s.abode = { qing: "yard", mei: "building" };
+  assert.equal(bed("qing"), "yard_bed_qing");
+  p.money = 119;
+  assert.equal(hear(s, "qing", { buy: "piano" }), "这屋子小，放不下");
+  assert.equal(hear(s, "qing", { buy: "housefloor" }), "兜里还不够");
+  assert.equal(hear(s, "mei", { gift: "housefloor" }), "房子得自己搬，往 TA 攒的那份里添就是");
+  assert.equal(hear(s, "qing", { want: "housefloor" }), null);
+  s.persons.mei.money = 20;
+  assert.equal(hear(s, "mei", { chip: 5 }), null);
+  assert.equal(s.nest.qing.at, "building", "TA 添的那几块凑够了，当场就搬");
+  near(p.money, 4);
+  near(s.persons.mei.money, 15);
+  assert.equal(bed("qing"), "bed_qing");
+  assert.ok(s.nest.news.at(-1).kind === "move" && s.nest.news.at(-1).text.includes("一开门，对面就是"), "搬到了 TA 对门");
+  assert.equal(hear(s, "qing", { want: "housefloor" }), "就住在这儿");
+  assert.equal(G("nestPrice")(s, C, "qing", it("houseflat")), 230 - 96, "旧房抵八成");
+  p.money = 1000;
+  assert.equal(hear(s, "qing", { buy: "piano" }), null, "屋子大了，钢琴进得来");
+  assert.equal(G("birthSceneLock")(s, homes.villa, "qing"), "这儿没有认识的人");
+  assert.equal(hear(s, "qing", { want: "sofa" }), null);
+  p.money = 1000;
+  assert.equal(hear(s, "qing", { buy: "housevilla" }), null);
+  near(p.money, 1000 - (720 - 96));
+  assert.equal(bed("qing"), "villa_bed_qing");
+  assert.equal(G("birthSceneLock")(s, homes.villa, "qing"), null, "自己家进得去");
+  assert.equal(G("birthSceneLock")(s, homes.villa, "mei"), null, "认识的来串门也行");
+  assert.equal(G("birthSceneLock")(s, homes.yard, "qing"), null, "爸妈的老屋还回得去");
+  const zone = C.map.zones.find((z) => z.scene === "villa" && z.owner === "qing");
+  assert.ok(!G("birthZoneShut")(s, zone, "qing") && G("birthZoneShut")(s, zone, "mei"));
+  assert.equal(hear(s, "qing", { buy: "housecourt" }), "现在住的更好");
+  assert.ok(J(G("nestView")(s, C)).qing.put.includes("piano"), "东西跟着搬");
+  // 成了一家：一块儿搬，两份合着摆
+  for (const r of ROLES) s.persons[r].flags.push("p_married");
+  assert.equal(bed("mei"), "villa_bed_qing");
+  assert.ok(!G("birthZoneShut")(s, zone, "mei"));
+  assert.equal(G("nestView")(s, C).shared, true);
+  assert.ok(G("nestWorth")(s, C, "qing") >= 520);
+  const t = J(s);
+  t.nest.qing.house = "gone";
+  G("lifeRepair")(t, C);
+  assert.equal(t.nest.qing.at, undefined, "内容里没有这处了：搬回去");
+  // 三十岁之前不谈房子
+  const y = lifeAt(26);
+  y.persons.qing.money = 900;
+  assert.equal(hear(y, "qing", { buy: "houseflat" }), "30 岁再说");
+}
+
 console.log("✓ nest");

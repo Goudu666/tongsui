@@ -131,7 +131,7 @@ function worldSpotFor(s: LifeState, c: Content, action: string, role: Role): Spo
     var sp = c.map.spots[i];
     if (sp.action !== action) continue;
     var z = lifeAt(lifeMapIndex(c).zones, sp.zone);
-    if (birthZoneOf(s, z) === role) return sp;
+    if (z.owner === role && birthHomeOf(s, role) === z.scene) return sp;
     if (!z.owner && !any) any = sp;
   }
   return any;
@@ -158,7 +158,9 @@ function worldHomeBed(s: LifeState, c: Content, role: Role): Spot {
   var age = lifeAgeAt(s.turn);
   var tr = lifeTrack(c, p, age);
   var want: string | null = null;
+  var house = nestHouse(s, role);
   if (tr.duty && worldSceneOf(c, lifeAt(lifeMapIndex(c).spots, tr.duty.spot)).far) want = "rental";
+  else if (house) return worldBedIn(c, house.scene, house.side) || worldBedAt(s, c, role); // 自己攒钱搬过去的（nest.ts）
   else if (age >= 30 && worldOwnRoof(p)) want = "newhome";
   else if (worldLodged(s, c, role)) {
     want = "nook";
@@ -174,8 +176,8 @@ function worldBedIn(c: Content, scene: string, role?: Role): Spot | null {
   for (var i = 0; i < c.map.spots.length; i++) {
     var sp = c.map.spots[i];
     if (sp.scene !== scene || sp.actions.indexOf("sleep") < 0) continue;
-    // 小院左右两间屋各一张床，按人分（床的 id 以 _qing / _mei 结尾）；别的图就一张
-    if (!role || sp.id === scene + "_bed_" + role) return sp;
+    // 小院左右两间屋各一张床，按人分（床的 id 以 bed_qing / bed_mei 结尾）；别的图就一张
+    if (!role || sp.id === scene + "_bed_" + role || sp.id === "bed_" + role) return sp;
     if (!first) first = sp;
   }
   return first;

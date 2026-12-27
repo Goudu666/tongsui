@@ -147397,7 +147397,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "6f2a68e9ded7",
+ "version": "776da233fac4",
  "drama": {
   "recall": {
    "letter": {
@@ -190626,6 +190626,9 @@ var CONTENT: Content = {
      "flags": [
       "p_promise",
       "home_own"
+     ],
+     "notFlags": [
+      "nest_moved"
      ]
     },
     "title": "新楼的窗户",
@@ -199925,6 +199928,54 @@ var CONTENT: Content = {
     "does": "看得见月亮上的坑",
     "text": "头一晚对了两个钟头，看见月亮，谁也没说话。",
     "by": "看过星星，坐得住了"
+   },
+   {
+    "id": "housefloor",
+    "shop": "house",
+    "slot": "house",
+    "house": "building",
+    "name": "老楼的一间",
+    "price": 120,
+    "minAge": 30,
+    "nice": 0,
+    "does": "有自己的屋门，大件搬得进来",
+    "text": "搬进三楼这间。墙是新刷的，手印是自己的。"
+   },
+   {
+    "id": "houseflat",
+    "shop": "house",
+    "slot": "house",
+    "house": "newhome",
+    "name": "新楼的一套",
+    "price": 230,
+    "minAge": 30,
+    "nice": 0,
+    "does": "有电梯，阳台朝着河",
+    "text": "新楼的钥匙是一串。头一晚没有床，睡在纸箱子上。"
+   },
+   {
+    "id": "housecourt",
+    "shop": "house",
+    "slot": "house",
+    "house": "compound",
+    "name": "大院的一套",
+    "price": 380,
+    "minAge": 30,
+    "nice": 0,
+    "does": "院里有树，屋子敞亮",
+    "text": "搬进大院那天，传达室的大爷记下了名字。"
+   },
+   {
+    "id": "housevilla",
+    "shop": "house",
+    "slot": "house",
+    "house": "villa",
+    "name": "小洋楼",
+    "price": 720,
+    "minAge": 30,
+    "nice": 0,
+    "does": "楼上楼下，钢琴有地方放",
+    "text": "推开那扇大门，说了句话，屋里有回声。"
    }
   ],
   "rooms": {
@@ -200020,7 +200071,7 @@ var CONTENT: Content = {
   ],
   "gift": [
    "{ta}让人送来的。拆开是{a}，纸条上就两个字：给你。",
-   "门口放着{a}，{ta}躲在楼梯拐角看你拆。",
+   "门口放着{a}。{ta}躲在拐角，等着听拆纸的响动。",
    "{ta}说顺路买的。{a}可一点也不顺路。"
   ],
   "chip": "{ta}往你攒的那份钱里添了一把：差得不多了。"

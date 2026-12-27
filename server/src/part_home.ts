@@ -20,6 +20,7 @@ var PART_HOME: LifePart = {
     if (id !== "nest_old") return;
     nestHear(s, c, role, { old: i === 0 && nestPassOk(s, c, role) ? "pass" : "sell" }, []);
   },
+  sight: function (s) { return { qing: nestMoved(s, "qing"), mei: nestMoved(s, "mei") }; }, // 自己攒钱搬过去住在哪张图：地图上的门牌照它改
   hear: function (s, c, role, body) { return nestHear(s, c, role, body, []); },
   view: function (s, c) { return nestView(s, c); },
   boost: function (s, c, role, def) { var b = nestBoost(s, c, role, def); return b.x > 1 ? b : null; },

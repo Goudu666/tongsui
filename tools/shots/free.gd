@@ -381,7 +381,7 @@ func _home() -> void:
 	part.open_thing("easel")
 	await _wait(0.4)
 	await _snap("home_pick")
-	for x: Array in [["cozy", false, "home_cozy"], ["wall", false, "home_wall"], ["", true, "home_ta"]]:
+	for x: Array in [["cozy", false, "home_cozy"], ["wall", false, "home_wall"], ["house", false, "home_house"], ["", true, "home_ta"]]:
 		part._shop = x[0]
 		part._hers = x[1]
 		part._pick = "oils" if x[1] else ""
@@ -399,3 +399,7 @@ func _home() -> void:
 	_world({}, null, "corner_qing")
 	await _wait(8.0)
 	await _snap("home_gift")
+	home_part = data.d
+	_world({}, null, "corner_qing")
+	await _wait(2.6)
+	await _snap("home_move")

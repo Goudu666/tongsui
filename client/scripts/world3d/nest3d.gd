@@ -298,6 +298,86 @@ func text(t: String, x: float, y: float, z: float, px: float, col: Color) -> voi
 	root.add_child(l)
 
 
+# ---------------------------------------------------------------- 房子（只给小图用，屋里不摆）
+
+## 一排排窗：正面朝人
+func _panes(x: float, y: float, z: float, nx: int, ny: int, dx: float, dy: float, w: float, h: float, col: Color) -> void:
+	for i in nx:
+		for j in ny:
+			bx(x + (i - (nx - 1) * 0.5) * dx, y + j * dy, z, w, h, 0.04, col if (i * 3 + j * 5) % 4 != 0 else Color("#f6cf73"))
+
+
+func _tree(x: float, z: float, h: float) -> void:
+	rod(Vector3(x, 0.1, z), Vector3(x, h * 0.55, z), 0.05, WOOD)
+	orb(Vector3(x, h * 0.75, z), Vector3(0.32, 0.36, 0.32) * h, LEAF, 10, 6)
+	orb(Vector3(x + 0.16 * h, h * 0.58, z + 0.05), Vector3(0.2, 0.2, 0.2) * h, LEAF.lightened(0.12), 9, 5)
+
+
+func _housefloor() -> void:
+	bx(0, 0.05, 0, 3.4, 0.10, 2.0, Color("#b9b2a2"))
+	bx(0, 1.35, 0, 2.9, 2.5, 1.3, Color("#c98d64"))
+	for j in 3:
+		bx(0, 0.92 + j * 0.80, 0.70, 3.0, 0.07, 0.16, CREAM)
+	_panes(0, 0.55, 0.66, 5, 3, 0.55, 0.80, 0.30, 0.40, Color("#5b8a90"))
+	bx(0, 0.36, 0.70, 0.36, 0.60, 0.08, TEAL.darkened(0.2))
+	bx(0, 2.66, 0, 3.1, 0.14, 1.5, Color("#8f5b48"))
+	for x in [-0.9, 0.9]:
+		bx(x, 2.86, -0.1, 0.24, 0.32, 0.24, Color("#a86a50"))
+	bx(0.55, 1.55, 0.76, 0.34, 0.40, 0.08, PLUM.lightened(0.1))   # 三楼晒着的被
+	_tree(-1.45, 0.75, 1.2)
+
+
+func _houseflat() -> void:
+	bx(0, 0.05, 0, 3.0, 0.10, 2.0, Color("#aab2ae"))
+	bx(-0.35, 2.0, 0, 1.5, 3.8, 1.2, CREAM)
+	bx(0.75, 1.55, -0.05, 0.9, 2.9, 1.0, TEAL.lightened(0.25))
+	_panes(-0.55, 0.62, 0.61, 2, 6, 0.42, 0.58, 0.28, 0.34, Color("#5d8fa6"))
+	for j in 6:
+		bx(0.16, 0.50 + j * 0.58, 0.72, 0.42, 0.18, 0.26, Color("#dcd3bf"))
+	_panes(0.80, 0.60, 0.46, 2, 4, 0.38, 0.62, 0.24, 0.36, Color("#3f7280"))
+	bx(-0.35, 3.96, 0, 1.6, 0.12, 1.3, TEAL.darkened(0.15))
+	bx(-0.35, 4.16, -0.1, 0.5, 0.30, 0.5, CREAM.darkened(0.12))
+	_tree(1.25, 0.75, 1.1)
+	_tree(-1.30, 0.80, 0.9)
+
+
+func _housecourt() -> void:
+	bx(0, 0.05, 0.2, 4.0, 0.10, 3.0, Color("#b9ad93"))
+	bx(-0.1, 1.05, -0.5, 3.2, 1.9, 1.0, Color("#b3553f"))
+	_panes(-0.1, 0.62, 0.02, 6, 2, 0.50, 0.85, 0.28, 0.42, Color("#4f7a86"))
+	bx(-0.1, 2.06, -0.5, 3.5, 0.12, 1.3, Color("#6d4638"))
+	bx(-0.1, 2.22, -0.5, 2.6, 0.22, 0.7, Color("#7d5242"))
+	for x in [-1.35, 1.35]:   # 围墙，当中是大门
+		bx(x, 0.36, 1.45, 1.2, 0.55, 0.12, Color("#c9694c"))
+		bx(x, 0.67, 1.45, 1.26, 0.08, 0.18, CREAM)
+	for x in [-0.62, 0.62]:
+		bx(x, 0.56, 1.45, 0.24, 0.95, 0.24, CREAM)
+		orb(Vector3(x, 1.13, 1.45), Vector3.ONE * 0.12, PLUM, 10, 6)
+	_tree(-1.35, 0.65, 1.7)
+	_tree(1.45, 0.60, 1.4)
+
+
+func _housevilla() -> void:
+	bx(0, 0.05, 0.2, 4.2, 0.10, 2.8, Color("#8fa66a"))
+	bx(-0.2, 1.10, -0.2, 2.7, 2.0, 1.3, CREAM)
+	bx(1.15, 1.40, 0.05, 0.95, 2.6, 1.2, CREAM.lightened(0.15))
+	_panes(-0.55, 0.62, 0.47, 3, 2, 0.58, 0.95, 0.32, 0.52, Color("#4f7a86"))
+	_panes(1.15, 0.75, 0.67, 1, 2, 0.5, 1.05, 0.46, 0.62, Color("#5d8fa6"))
+	for sgn in [-1.0, 1.0]:   # 坡屋顶
+		bx(-0.2, 2.40, -0.2 + 0.42 * sgn, 3.0, 0.10, 1.05, PLUM.darkened(0.25), 0.0, 0.62 * sgn)
+		bx(1.15, 3.02, 0.05 + 0.36 * sgn, 1.15, 0.10, 0.95, PLUM.darkened(0.15), 0.0, 0.68 * sgn)
+	bx(-1.05, 2.75, -0.35, 0.26, 0.75, 0.26, Color("#a86a50"))
+	for x in [-0.35, 0.40]:   # 门廊
+		cy(x, 0.1, 0.95, 0.055, 0.055, 0.95, CREAM.lightened(0.3), 10)
+	bx(0.02, 1.10, 0.80, 1.05, 0.10, 0.60, PLUM.darkened(0.2))
+	bx(0.02, 0.50, 0.48, 0.42, 0.80, 0.06, WOOD_D)
+	for i in 4:
+		bx(0.02, 0.06, 1.15 + i * 0.16, 0.5, 0.06, 0.10, Color("#d8cfba"))
+	_tree(-1.65, 0.55, 1.5)
+	orb(Vector3(-0.95, 0.25, 0.75), Vector3(0.3, 0.2, 0.2), LEAF, 9, 5)
+	orb(Vector3(1.75, 0.25, 0.95), Vector3(0.25, 0.2, 0.2), LEAF.darkened(0.1), 9, 5)
+
+
 # ---------------------------------------------------------------- 念书看书
 
 func _legs4(w: float, d: float, h: float, t: float, col: Color) -> void:

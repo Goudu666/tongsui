@@ -15,9 +15,10 @@ const Nest := preload("res://scripts/world3d/nest3d.gd")
 const SHEET := "res://art/nest/sheet.png"   ## 每样东西一格（tools/shots/nest_sheet.gd）。用到再读
 const CELL := 192
 const COLS := 8
-const SHOPS := [["", "挑给我的"], ["book", "念书"], ["music", "音乐"], ["art", "画画"], ["sport", "跑跳"], ["live", "吃喝花草"], ["cozy", "舒坦"], ["wall", "墙上"]]
+const SHOPS := [["", "挑给我的"], ["book", "念书"], ["music", "音乐"], ["art", "画画"], ["sport", "跑跳"], ["live", "吃喝花草"], ["cozy", "舒坦"], ["wall", "墙上"], ["house", "房子"]]
 const PICKS := 8          ## 「挑给我的」摆几样
 const CARD_SECS := 7.0
+const HOMES := {"building": "老楼", "newhome": "新楼", "compound": "大院", "villa": "洋楼"}   ## 搬家那张整屏的卡：照片用 keyart/home_*.jpg
 const SETTLE := 30        ## 几岁那道关要安家
 
 var _shop := ""
@@ -26,6 +27,7 @@ var _pick := ""           ## 点开的那样
 var _seen := -1           ## 说到第几件了
 var _cards: Array = []    ## 等着递进来的小卡
 var _sheet: Texture2D
+var _stage := 0           ## 摆的是哪一个舞台：换了世界要重摆一回
 
 
 func tab() -> Dictionary:
@@ -37,7 +39,7 @@ func note() -> Dictionary:
 	if w.is_empty():
 		return {}
 	var d := thing(str(w[0]))
-	return {"title": "攒%s" % d.name, "pct": clampi(int(100.0 * (_saved(w) + maxf(_money(), 0.0)) / float(d.price)), 0, 99)} if not d.is_empty() else {}
+	return {"title": "攒%s" % d.name, "pct": clampi(int(100.0 * (_saved(w) + maxf(_money(), 0.0)) / price(_me(), d)), 0, 99)} if not d.is_empty() else {}
 
 
 # ---------- 数 ----------
@@ -69,6 +71,11 @@ func thing(id: String) -> Dictionary:
 	return {}
 
 
+## 要多少钱。房子拿手上那套抵一部分，服务器算好了给
+func price(role: String, d: Dictionary) -> float:
+	return float(T.dict(_of(role).get("price")).get(str(d.id), d.price))
+
+
 func _money() -> float:
 	return float(T.dict(ui.m.last_world.get("money")).get(_me(), 0.0))
 
@@ -98,6 +105,7 @@ func picks(role: String) -> Array:
 	var want := str(T.list(_of(role).get("want", [""]))[0])
 	var can: Array = []
 	var far: Array = []
+	var house := {}   # 往上一处房子：摆在末一个，当个盼头
 	for d: Dictionary in things():
 		if str(d.id) == want or why(role, str(d.id)) != "":
 			continue
@@ -106,6 +114,10 @@ func picks(role: String) -> Array:
 			for h: Dictionary in T.list(T.dict(ui.m.content.get("pursuits")).get("list")):
 				if str(h.id) == x or str(h.line) == x:
 					v = maxf(v, float(d.x[x]) * (1.0 + T.level(mine, str(h.id))))
+		if d.has("house"):
+			if house.is_empty() or price(role, d) < price(role, house):
+				house = d
+			continue
 		if float(d.price) <= maxf(_money(), 3.0):
 			can.append([v, d])
 		else:
@@ -124,6 +136,8 @@ func picks(role: String) -> Array:
 	for a: Array in can.slice(5) + near:
 		if out.size() < PICKS and not a[1] in out:
 			out.append(a[1])
+	if not house.is_empty():
+		out = out.slice(0, PICKS - 1) + [house]
 	return out
 
 
@@ -149,7 +163,7 @@ func fill(box: VBoxContainer) -> void:
 		gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(gap)
 	for x: Array in SHOPS:
-		if x[0] == "wall" and _hers:
+		if x[0] == "wall" and _hers or x[0] == "house" and ui._age() < 24:
 			continue
 		var b := Bits.Pick.new("挑给 TA 的" if x[0] == "" and _hers else str(x[1]), 0, c, _shop == x[0])
 		b.pressed.connect(func():
@@ -210,21 +224,22 @@ func open_thing(id: String) -> void:
 func acts(d: Dictionary, role: String) -> Array:
 	var id := str(d.id)
 	var out: Array = []
-	var price := float(d.price)
+	var cost := price(role, d)
+	var house := d.has("house")
 	var w := T.list(_of(role).get("want"))
 	var on := not w.is_empty() and str(w[0]) == id
-	var left := maxf(0.0, price - (_saved(w) if on else 0.0))
+	var left := maxf(0.0, cost - (_saved(w) if on else 0.0))
 	if role == _me():
 		if id in T.list(_of(role).get("own")):
-			return [["卖了，得 %s" % Money.text(maxf(0.5, snappedf(price * 0.4, 0.5))), {"sell": id}, false]]
+			return [["卖了，得 %s" % Money.text(maxf(0.5, snappedf(cost * 0.4, 0.5))), {"sell": id}, false]]
 		if why(role, id) == "":
 			if _money() >= left:
-				out.append(["搬回来", {"buy": id}, true])
+				out.append(["搬过去" if house else "搬回来", {"buy": id}, true])
 			elif on:
 				out.append(["不攒了", {"want": ""}, false])
 			else:
 				out.append(["攒着它", {"want": id}, true])
-		if _known() and why(_you(), id) == "" and _money() >= price and not on:
+		if _known() and why(_you(), id) == "" and _money() >= cost and not on and not house:
 			out.append(["送%s" % ui._name(), {"gift": id}, false])
 	elif on:
 		if _money() >= 1.0:
@@ -233,7 +248,7 @@ func acts(d: Dictionary, role: String) -> Array:
 				out.append(["给添齐", {"chip": left}, true])
 			if some < left:
 				out.append(["添 %s" % Money.text(some), {"chip": some}, false])
-	elif why(role, id) == "" and _money() >= price:
+	elif why(role, id) == "" and _money() >= cost and not house:
 		out.append(["送%s" % ui._name(), {"gift": id}, true])
 	return out
 
@@ -242,7 +257,7 @@ func act(body: Dictionary) -> void:
 	send(body)
 	_pick = ""
 	ui.m.juice.cue("coin" if body.has("buy") or body.has("gift") or body.has("chip") else "settle", -4.0)
-	if body.has("buy") and _home_here():
+	if body.has("buy") and (_home_here() or thing(str(body.buy)).has("house")):
 		ui.m._close_modal()   # 人就在屋里：让开，看着它落下来
 	else:
 		ui.refill()
@@ -293,10 +308,15 @@ func on_state(_was: Dictionary) -> void:
 		if str(x.kind) in ["buy", "gift", "pass"]:
 			fresh = str(x.get("id", ""))
 		_tell(x)
-	if ui.m.world != null and ui.m.world.get("stage3d") != null:
-		ui.m.world.stage3d.nest(now, fresh)
+	_put(fresh)
 	if ui.m.modal.visible and ui._page == key and ui.m.modal_body.get_node_or_null(NodePath(ui.BOX)) != null:
 		ui.refill()
+
+
+func _put(fresh := "") -> void:
+	if ui.m.world != null and ui.m.world.get("stage3d") != null:
+		_stage = ui.m.world.stage3d.get_instance_id()
+		ui.m.world.stage3d.nest(now, fresh)
 
 
 func _tell(x: Dictionary) -> void:
@@ -310,7 +330,12 @@ func _tell(x: Dictionary) -> void:
 		if mine:
 			ui.m._toast("%s卖了，%s" % [name, Money.signed_text(float(x.get("amt", 0)))])
 		return
+	if kind == "move" and (mine or bool(now.get("shared", false))):
+		_moved(d, str(x.text))
+		return
 	if not mine and not by_me and not bool(now.get("shared", false)):
+		if kind == "move":
+			ui.m._toast("%s搬家了：%s" % [who, name])
 		if kind == "buy":
 			ui.m._toast("%s屋里添了%s" % [who, name])
 		elif kind == "rank":
@@ -324,11 +349,13 @@ func _tell(x: Dictionary) -> void:
 	var up := ""
 	if x.has("rank") and (mine or bool(now.get("shared", false))):
 		up = str(T.dict(T.list(_nest().get("ranks"))[int(x.rank)]).get("name", ""))
-	_cards.append([head, name if name != "" else up, str(x.get("text", "")), str(d.get("id", "")), up if name != "" else "", P.role_color(str(x.get("by", x.role)))])
+	_cards.append([head, name if name != "" else up, str(x.get("text", "")) if mine or kind == "chip" or not by_me else str(d.get("does", "")) + "。", str(d.get("id", "")), up if name != "" else "", P.role_color(str(x.get("by", x.role)))])
 
 
 func tick(_delta: float) -> void:
 	var m: Node = ui.m
+	if m.world != null and m.world.get("stage3d") != null and m.world.stage3d.get_instance_id() != _stage and not now.is_empty():
+		_put()   # 换了世界（搬家、重连）：屋里的重摆一回
 	if _cards.is_empty() or is_instance_valid(ui._shown) or m.modal.visible or m.screen.visible or m.fx.is_busy():
 		return
 	var c: Array = _cards.pop_front()
@@ -343,6 +370,21 @@ func tick(_delta: float) -> void:
 	if m.tandem != null:
 		m.tandem.buzz(24)
 	ui._go_away(b, CARD_SECS)
+
+
+## 搬家：整屏一张
+func _moved(d: Dictionary, line: String) -> void:
+	var at := str(d.get("house", ""))
+	var pages: Array = [
+		["@photos", 0, [{"art": "home_" + at, "cap": str(HOMES.get(at, "")), "from": [0.0, 0.0, 1.0]}]],
+		["%d 岁" % ui._age(), 36, Color(P.PAPER, 0.7)],
+		["搬家了", 132, P.PAPER],
+		[str(d.get("name", "")), 38, ui._color().lightened(0.22)],
+		["@rule", 0, Color(P.PAPER, 0.3)]]
+	for s: String in line.trim_suffix("。").split("。"):
+		pages.append([s + "。", 32, Color(P.PAPER, 0.85)])
+	ui.m.fx.era_cards([pages])
+	ui.m.juice.cue("seal", -2.0)
 
 
 ## 那样东西的小图
@@ -381,13 +423,13 @@ class _Thing extends BaseButton:
 		var w: Array = T.list(p._of(r).get("want"))
 		on = not w.is_empty() and str(w[0]) == str(d.id)
 		if on:
-			have = clampf((p._saved(w) + (maxf(p._money(), 0.0) if r == p._me() else 0.0)) / float(d.price), 0.0, 1.0)
+			have = clampf((p._saved(w) + (maxf(p._money(), 0.0) if r == p._me() else 0.0)) / p.price(r, d), 0.0, 1.0)
 		open = p._pick == str(d.id)
 		custom_minimum_size = Vector2(0, H)
 		size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		focus_mode = Control.FOCUS_NONE
-		accessibility_name = "%s，%s，%s" % [d.name, Money.text(float(d.price)), d.does]
+		accessibility_name = "%s，%s，%s" % [d.name, Money.text(p.price(r, d)), d.does]
 		pressed.connect(p.open_thing.bind(str(d.id)))
 		mouse_entered.connect(queue_redraw)
 		mouse_exited.connect(queue_redraw)
@@ -414,7 +456,7 @@ class _Thing extends BaseButton:
 		while fs > P.FS_CAPTION and Ink.width(P.serif(), str(d.name), fs) > w:
 			fs -= 1
 		Kit.text(self, Vector2(x, r.position.y + 46.0), str(d.name), fs, P.INK if not shut else P.INK_MID, false, w, P.serif())
-		var tag := Money.text(float(d.price))
+		var tag := Money.text(float(d.price) if shut else part.price(role, d))
 		if own:
 			tag = "在屋里了"
 		var tw := Ink.width(P.display(), tag, P.FS_CAPTION) + 20.0
@@ -567,4 +609,6 @@ func _home_nice(d: Dictionary) -> String:
 			top = n if n != "" else ("念书" if x == "study" else str(T.line(ui.m.content, x).get("name", "")))
 	if top != "":
 		return "%s +%d%%" % [top, roundi(v * 100.0)]
+	if d.has("house"):
+		return "旧房抵掉了" if price(_me(), d) < float(d.price) and not _hers and why(_me(), str(d.id)) == "" else "东西跟着搬"
 	return "屋里 +%d 分" % int(d.nice)

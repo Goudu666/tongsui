@@ -18,6 +18,9 @@
 #   text    搬进门那天的一句（≤ 30 字）
 #   by      帮上忙的时候怎么说（≤ 10 字），熟练度那一行边上冒一下。没有 x 的不写
 #
+#   house   这一样是一处住处（shop: house、slot: house）：买下来就搬过去住，屋里的东西跟着走。写图的 id。
+#           price 是全价；手上有房的拿旧的抵一部分（nest.ts 的 nestPrice）。两个人成了一家的一块儿搬
+#
 # rooms   各处住处本来就有什么（base，算数，不用买，搬走带不走）、屋子本身几分（nice）、是不是小屋子（small）
 # ranks   几分算哪一等：名字，和头一回到这一等时的一句
 #
@@ -81,6 +84,11 @@ items:
   - { id: fish, shop: cozy, slot: tank, name: 一缸鱼, price: 16, minAge: 10, nice: 5, rest: { sit: { mood: 7 } }, does: 看鱼能看半天，心就静了, text: 鱼缸摆好，六条鱼，起了七个名字。 }
   - { id: cat, shop: cozy, slot: cat, name: 抱来的猫, price: 6, minAge: 8, nice: 5, rest: { dawn: { mood: 4 }, sit: { mood: 6 } }, does: 早上踩着你叫你起来, text: 猫进门先钻床底，半夜自己出来了。 }
   - { id: scope, shop: cozy, slot: scope, name: 天文望远镜, price: 72, minAge: 12, from: 1985, big: true, nice: 10, x: { study: 0.08, photo: 0.06 }, rest: { sit: { mood: 8 } }, does: 看得见月亮上的坑, text: 头一晚对了两个钟头，看见月亮，谁也没说话。, by: 看过星星，坐得住了 }
+  # ---- 房子 ----
+  - { id: housefloor, shop: house, slot: house, house: building, name: 老楼的一间, price: 120, minAge: 30, nice: 0, does: 有自己的屋门，大件搬得进来, text: 搬进三楼这间。墙是新刷的，手印是自己的。 }
+  - { id: houseflat, shop: house, slot: house, house: newhome, name: 新楼的一套, price: 230, minAge: 30, nice: 0, does: 有电梯，阳台朝着河, text: 新楼的钥匙是一串。头一晚没有床，睡在纸箱子上。 }
+  - { id: housecourt, shop: house, slot: house, house: compound, name: 大院的一套, price: 380, minAge: 30, nice: 0, does: 院里有树，屋子敞亮, text: 搬进大院那天，传达室的大爷记下了名字。 }
+  - { id: housevilla, shop: house, slot: house, house: villa, name: 小洋楼, price: 720, minAge: 30, nice: 0, does: 楼上楼下，钢琴有地方放, text: 推开那扇大门，说了句话，屋里有回声。 }
 
 rooms:
   yard:     { nice: 0, small: true, base: [] }
@@ -102,6 +110,6 @@ ranks:
 # 自己过日子的那个（电脑陪着的）给对门送一样的时候说的话、收着的人看见的话。{ta} 是送的人，{a} 是东西
 gift:
   - "{ta}让人送来的。拆开是{a}，纸条上就两个字：给你。"
-  - "门口放着{a}，{ta}躲在楼梯拐角看你拆。"
+  - "门口放着{a}。{ta}躲在拐角，等着听拆纸的响动。"
   - "{ta}说顺路买的。{a}可一点也不顺路。"
 chip: "{ta}往你攒的那份钱里添了一把：差得不多了。"

@@ -2,6 +2,7 @@
 
 哪个素材用哪条录音、从第几秒剪到第几秒，都在 field.json：
   id / set   freesound 的编号，在 FSD50K 的 dev 还是 eval 里      by / title   谁录的，叫什么
+             set 是 wood 的：id 是 VSCO 2 CE（CC0）里木头家什那一夹的文件名，乒乓球、羽毛球用它
   sha        原始文件的校验和                                     cut          [从第几秒, 几秒]
   lufs       单发放到多响（换录音之前那一版的响度，混音表就不用重调）
   clean      底噪压下去多少分贝：每个频率上最安静的那一成当底噪（房间的嗡嗡、街上的车）
@@ -25,6 +26,7 @@ import numpy as np
 from .dsp import SR, db, fade, hp, loop_xfade, lp, lufs, peak_db, read_audio, sec
 
 URL = "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/%s/%s.wav"
+WOOD = "https://raw.githubusercontent.com/sgossner/VSCO-2-CE/master/VSCO%%201%%20Percussion/varWood/%s.wav"
 CACHE = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "tongsui" / "field"
 CLIPS = json.loads(Path(__file__).with_name("field.json").read_text())
 
@@ -34,7 +36,7 @@ def _raw(kind: str, no: str, sha: str) -> np.ndarray:
     p = CACHE / (no + ".wav")
     if not p.exists():
         CACHE.mkdir(parents=True, exist_ok=True)
-        p.write_bytes(urllib.request.urlopen(URL % (kind, no), timeout=120).read())
+        p.write_bytes(urllib.request.urlopen(WOOD % no if kind == "wood" else URL % (kind, no), timeout=120).read())
     if hashlib.sha256(p.read_bytes()).hexdigest() != sha:
         raise RuntimeError("录音的校验和对不上：%s" % p)
     y = read_audio(p)

@@ -37,7 +37,7 @@ def build():
     d8 = s.t(.75)
     ar = picking(bars_of(ch, set(range(0, OUT + 2))), "b.3.2.1.3.2.b.2.", .75, .25, 2.5)
     g = amp(di(s, ar, "arp", .85, damp=.06, t60=7), "clean", -4)
-    s.put("base", "arp", verb(width(pingpong(pan(g, -.2), d8, .5, .55, 5500, 300, 8), 1.3), 3.2, .4, 6500), -20.5)
+    s.put("base", "arp", verb(width(pingpong(pan(g, -.2), d8, .5, .55, 5500, 300, 8), 1.3), 3.2, .4, 6500), -23.5)
     # 远处那把：一个音用拨片飞快地来回拨，泡在混响里，像一片光
     tr = []
     for b, du, _, h, _ in ch:
@@ -50,7 +50,7 @@ def build():
     wall = strum(bars_of(ch, set(full)), "DUDUDUDUDUDUDUDU", .7, step=.25)
     s.put("base", "wall", verb(guitars(s, wall, "wl", "drive", .5, 1.0, -3), 2.6, .35, 5500), -22.5)
     pad = font(s.notes([(b, du * 1.02, m + o, .6) for b, du, _, h, _ in ch for m in h[1:] for o in ((0, 12) if int(b // 4) in full else (0,))], "st", human=0), s.n, 0, 49)
-    s.put("base", "strings", s.auto(verb(width(hp(pad, 220), 1.4), 3.5, .5), [(0, -6), (B(V1), -4), (B(CH1) - .1, 0), (B(BARS), -3)]), -23)
+    s.put("base", "strings", s.auto(verb(width(hp(pad, 220), 1.4), 3.5, .5), [(0, -6), (B(V1), -4), (B(CH1) - .1, 0), (B(BARS), -3)]), -26)
     pn = [(b + x, 2.2, m, v) for b, du, _, h, _ in ch if b >= B(V1) for x, m, v in ((0, h[0], .5), (0, h[-1] + 12, .55), (2, h[-2] + 12, .4))]
     s.put("base", "piano", verb(font(s.notes(pn, "pn"), s.n, 8, 0), 3.2, .5), -24)
     gl = [(b + x, .8, h[-1 - j] + 24, .5) for b, du, _, h, _ in ch if int(b // 4) in full for x, j in ((.5, 0), (1.5, 1), (2.5, 0), (3.25, 2))]

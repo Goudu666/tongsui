@@ -32,7 +32,7 @@ interface PursuitDef {
 }
 
 interface PursuitContent {
-  xp: number[]; round: number; caps: [number, number][]; auto: number; autoTop: number; grow: number; growLv: number; close: number; levelStat: number; duo: number; teach: number;
+  xp: number[]; ring: number; round: number; caps: [number, number][]; auto: number; autoTop: number; grow: number; growLv: number; close: number; levelStat: number; duo: number; teach: number;
   spark: { chance: number; rounds: number; x: number };
   pay: number[]; works: number;
   visits: { line?: string; ages?: [number, number]; text: string; mood?: number; spark?: boolean }[];
@@ -71,6 +71,8 @@ interface PursuitTurn {
   xp: number; s: Partial<Stats>; money: number;
   /** 升了几级就是新的级数和叫法；open 是新开的做法 */
   lv?: number; rank?: string; open?: string[];
+  /** 十级往上，功夫又厚了一层：第几层 */
+  ring?: number;
   /** 熟练度够了，岁数压着 */
   held?: boolean;
   /** 这个岁数能力值长够了 */
@@ -120,9 +122,15 @@ function pursuitCap(c: Content, age: number): number {
 }
 
 /** 离下一级走了几成（0～100） */
+/** 功夫几层了：十级往上每攒 ring 熟练度算一层，没有顶 */
+function pursuitRing(c: Content, e: PursuitEntry): number {
+  var P = c.pursuits!;
+  return e.lv < P.xp.length ? 0 : Math.max(0, Math.floor((e.xp - P.xp[P.xp.length - 1]) / P.ring));
+}
+
 function pursuitPct(c: Content, e: PursuitEntry): number {
   var t = c.pursuits!.xp;
-  if (e.lv >= t.length) return 100;
+  if (e.lv >= t.length) return Math.floor((((e.xp - t[t.length - 1]) % c.pursuits!.ring) / c.pursuits!.ring) * 100);
   var lo = e.lv > 0 ? t[e.lv - 1] : 0;
   return Math.floor(lifeClamp((e.xp - lo) / (t[e.lv] - lo), 0, 1) * 100);
 }
@@ -186,10 +194,18 @@ function pursuitOwn(e: PursuitEntry): any {
  * 记熟练度、看升没升级。top 是这一笔最多能把人推到几级（平常日子里做的事有个顶）。
  * 升了：打标记、最长的那项能力另加一点；3、5、7、10 级进长卷
  */
+/** 这样爱好最长哪样能力 */
+function pursuitBest(def: PursuitDef): StatKey {
+  var best: StatKey = "mind", bv = -1, sum: any = {};
+  def.ways.forEach(function (w) { for (var sk in w.stats) { sum[sk] = (sum[sk] || 0) + (w.stats as any)[sk]; if (sum[sk] > bv) { bv = sum[sk]; best = sk as StatKey; } } });
+  return best;
+}
+
 function pursuitGain(s: LifeState, c: Content, role: Role, def: PursuitDef, xp: number, top: number, out: PursuitTurn): LogEntry[] {
   var P = c.pursuits!, p = s.persons![role], age = lifeAgeAt(s.turn), was = pursuitOf(p, def.id), logs: LogEntry[] = [];
   var e: PursuitEntry = { xp: 0, n: 0, lv: 0, from: age };
   for (var k in was || {}) (e as any)[k] = (was as any)[k];
+  var rings = pursuitRing(c, e);
   if (top < 10) xp = Math.max(0, Math.min(xp, P.xp[top] - 1 - e.xp)); // 平常日子里做的，攒到顶上那一级就不再往前推
   else out.xp = xp = wallGain(s, c, def, e, pursuitCap(c, age), xp, out); // 坎只卡停下来练的（wall.ts）
   e.xp = Math.round((e.xp + xp) * 10) / 10;
@@ -200,8 +216,7 @@ function pursuitGain(s: LifeState, c: Content, role: Role, def: PursuitDef, xp: 
     if (n === 2 || n === 5 || n === 8) lifeAddFlags(p, ["pl_" + def.line + "_" + n]);
   }
   if (lv > e.lv) {
-    var best: StatKey = "mind", bv = -1, sum: any = {};
-    def.ways.forEach(function (w) { for (var sk in w.stats) { sum[sk] = (sum[sk] || 0) + (w.stats as any)[sk]; if (sum[sk] > bv) { bv = sum[sk]; best = sk as StatKey; } } });
+    var best = pursuitBest(def);
     var before = p.stats[best];
     if (top >= 10) { // 只有停下来练的才另加：平常做事该长多少，成长规则已经算过了
       p.stats[best] = lifeClamp(Math.round((before + P.levelStat * (lv - e.lv)) * 1000) / 1000, 0, 10);
@@ -218,6 +233,20 @@ function pursuitGain(s: LifeState, c: Content, role: Role, def: PursuitDef, xp: 
       logs.push(g);
     }
     e.lv = lv;
+  }
+  var ring = pursuitRing(c, e);
+  if (ring > rings && top >= 10) {
+    // 能力值一个岁数封顶，功夫这一份另算：到了顶的人停下来也还有东西长
+    var bk = pursuitBest(def), b0 = p.stats[bk];
+    p.stats[bk] = lifeClamp(Math.round((b0 + P.levelStat * 0.5 * (ring - rings)) * 1000) / 1000, 0, 10);
+    out.s[bk] = Math.round(((out.s[bk] || 0) + p.stats[bk] - b0) * 1000) / 1000;
+    out.ring = ring;
+    if (ring === 1 || ring % 5 === 0) {
+      var h = lifeEntry(s, "pursuit", def.name + "到了十级还在往上走，功夫第 " + ring + " 层。");
+      h.pursuit = { role: role, id: def.id, name: def.name };
+      s.log.push(h);
+      logs.push(h);
+    }
   }
   pursuitPut(p, def.id, e);
   return logs;
@@ -270,7 +299,7 @@ function pursuitPay(c: Content, p: Person, yr: PursuitYear, lv: number, money: n
 /**
  * 做完一轮。spark 是灵感乘的数；mate 是 TA 这会儿在做什么；at 是作品上记的地方；nth 是这一坐第几轮（从 0 数）
  */
-function pursuitRound(s: LifeState, c: Content, role: Role, def: PursuitDef, way: PursuitWay, o: { spark: number; mate: { id: string; way: string } | null; nth: number; at: string; last?: string }): { t: PursuitTurn; logs: LogEntry[] } {
+function pursuitRound(s: LifeState, c: Content, role: Role, def: PursuitDef, way: PursuitWay, o: { spark: number; mate: { id: string; way: string } | null; nth: number; at: string; mute?: { [line: string]: number }; gift?: number }): { t: PursuitTurn; logs: LogEntry[] } {
   var P = c.pursuits!, p = s.persons![role], age = lifeAgeAt(s.turn), yr = pursuitYear(p, age);
   var duo = !!o.mate && o.mate.id === def.id && way.who !== "solo", eff = worldEfficiency(c, p), lv0 = pursuitLv(p, def.id);
   var t: PursuitTurn = { xp: 0, s: {}, money: 0 }, logs: LogEntry[] = [], k: string;
@@ -292,7 +321,7 @@ function pursuitRound(s: LifeState, c: Content, role: Role, def: PursuitDef, way
   }
 
   // 熟练度
-  t.xp = Math.round(P.round * way.xp * eff * o.spark * (!duo ? 1 : pursuitLv(s.persons![lifeOther(role)], def.id) >= lv0 + 2 ? P.teach : P.duo) * ((said && said.made && said.made.xp) || 1) * 10) / 10;
+  t.xp = Math.round(P.round * way.xp * eff * o.spark * (!duo ? 1 : pursuitLv(s.persons![lifeOther(role)], def.id) >= lv0 + 2 ? P.teach : P.duo) * ((said && said.made && said.made.xp) || 1) * 10) / 10 + (o.gift || 0);
   logs = logs.concat(pursuitGain(s, c, role, def, t.xp, 10, t));
   var e = pursuitCopy(pursuitOf(p, def.id) as any) as any as PursuitEntry;
   e.n = (e.n || 0) + 1;
@@ -323,7 +352,7 @@ function pursuitRound(s: LifeState, c: Content, role: Role, def: PursuitDef, way
   }
   pursuitPut(p, def.id, e);
   if (made) {
-    var q = Math.round(lifeClamp(28 + e.lv * 6 + (eff - 0.9) * 30 + (freeRand(s) - 0.5) * 20, 5, 100));
+    var q = Math.round(lifeClamp(28 + e.lv * 6 + Math.min(pursuitRing(c, e), 12) + (eff - 0.9) * 30 + (freeRand(s) - 0.5) * 20, 5, 100));
     if (made.flags) lifeAddFlags(p, made.flags);
     if (made.won !== false && made.keep !== false) {
       var last = s.works && s.works.length ? s.works[s.works.length - 1].id : 0;
@@ -351,12 +380,13 @@ function pursuitRound(s: LifeState, c: Content, role: Role, def: PursuitDef, way
   }
 
   // 头上冒的话：有步子、有成的就不抢话
-  if (said && said.say) t.say = said.say;
+  if (said && said.say && !(o.mute && o.mute[said.say] !== undefined)) t.say = said.say;
   else if (!t.step && !t.made) {
     var green = way.lv >= 9 ? o.nth < 6 : e.lv < way.lv + 2; // 九级、十级才开的，等级再高不上去：照这回做了几轮算手生
     var says = duo && way.says.mate && freeRand(s) < 0.4 ? way.says.mate : green ? way.says.raw : way.says.good;
-    if (says.length > 1) says = says.filter(function (x) { return x !== o.last; }); // 不连着说同一句
-    t.say = says[Math.floor(freeRand(s) * says.length)];
+    // 近来说过的先不说；都说过了就安静着，手上的活还在动，不差这一句
+    says = says.filter(function (x) { return !o.mute || o.mute[x] === undefined; });
+    if (says.length) t.say = says[Math.floor(freeRand(s) * says.length)];
   }
   if (said && said.stop) t.stop = said.stop;
   return { t: t, logs: logs };
@@ -374,12 +404,14 @@ function pursuitCount(s: LifeState, c: Content, role: Role, act: Action, times: 
 }
 
 /** WORLD 里的那一份：各样几级、离下一级几成、是不是岁数压着、手上那样东西做到几成 */
-function pursuitView(s: LifeState, c: Content, role: Role): { [id: string]: [number, number, number] } {
-  var out: { [id: string]: [number, number, number] } = {}, p = s.persons![role];
+function pursuitView(s: LifeState, c: Content, role: Role): { [id: string]: number[] } {
+  var out: { [id: string]: number[] } = {}, p = s.persons![role];
   if (!c.pursuits || !p.pursuits) return out;
   for (var i = 0; i < c.pursuits.list.length; i++) {
     var id = c.pursuits.list[i].id, e = p.pursuits[id];
-    if (e) out[id] = [e.lv, pursuitPct(c, e), pursuitLevelOf(c, e.xp) > e.lv ? 1 : 0];
+    if (!e) continue;
+    out[id] = [e.lv, pursuitPct(c, e), pursuitLevelOf(c, e.xp) > e.lv ? 1 : 0];
+    if (e.lv >= c.pursuits.xp.length) out[id].push(pursuitRing(c, e)); // 第四格：功夫几层
   }
   return out;
 }

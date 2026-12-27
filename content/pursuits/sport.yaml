@@ -9,7 +9,7 @@
 - id: pingpong
   name: 乒乓球
   ages: [6, 90]
-  ranks: { 1: 接得着球了, 2: 会发球了, 3: 楼里有一号, 4: 会拉弧圈了, 5: 街道上有名, 6: 场场有人约, 7: 区里挂了号, 8: 打遍一条河, 9: 市里排得上, 10: 一辈子的手 }
+  ranks: { 1: 接得着球了, 2: 会发球了, 3: 楼里有一号, 4: 会拉弧圈了, 5: 街道上有名, 6: 场场有人约, 7: 区里挂了号, 8: 打遍一条河, 9: 市里排得上, 10: 一手好球 }
   ways:
     - id: sp_pp_wall
       name: 对着墙打
@@ -20,9 +20,11 @@
       stats: { body: 0.3 }
       needs: { energy: -4, mood: 5 }
       says:
-        raw: [球又滚沟里去了。, 墙比我打得好。, 这下打着自己脑门。]
-        good: [五十一，五十二。, 墙上这块白是我打的。]
+        raw: [球又滚沟里去了。, 墙比我打得好。, 这下打着自己脑门。, 球滚下水道边上了。, 墙比我接得好。, 拍子打着自己手了。]
+        good: [五十一，五十二。, 墙上这块白是我打的。, 墙今天有点慢。, 左一下，右一下。, 这块砖弹得正。, 换反手，再来五十。]
       makes:
+        - { id: tape, title: 缠了胶布的拍子, rounds: 7, again: true, text: 拍柄松了，缠了三圈胶布，握着粗了一点，反倒稳。 }
+        - { id: kid_wall, title: 来了个跟着数的, rounds: 9, again: true, text: 楼下的孩子蹲在边上替你数，数到二十九，又从二十数起。 }
         - { id: hundred, title: 一百个没断, rounds: 5, text: 对着墙打了一百个，球一回没落地。墙上磨出巴掌大一块白。, lv: 2 }
     - id: sp_pp_pick
       name: 捡球记分
@@ -36,6 +38,9 @@
       says:
         raw: [几比几了？, 球进花坛了，我去。]
         good: [反手那下漏了。, 八平，换发球。]
+      makes:
+        - { id: ledger, title: 一本记分的本子, rounds: 4, text: 谁赢谁几个，都在你手里。有人来翻自己去年的。 }
+        - { id: crack, title: 捡着一个裂了的球, rounds: 6, again: true, text: 裂的那个没扔，搁在兜里，走路咔嗒咔嗒响。 }
     - id: sp_pp_serve
       name: 练发球
       lv: 2
@@ -66,7 +71,7 @@
       name: 两个人配双打
       lv: 6
       who: duo
-      spots: [compound_table, palace_pool]
+      spots: [compound_table, palace_pool, school_yard]
       like: club_sport
       stats: { body: 0.45, charm: 0.15 }
       needs: { energy: -8, hunger: -3, mood: 10 }
@@ -80,7 +85,7 @@
     - id: sp_pp_loop
       name: 练弧圈球
       lv: 4
-      spots: [compound_table, palace_pool]
+      spots: [compound_table, palace_pool, school_yard]
       like: club_sport
       stats: { body: 0.45 }
       needs: { energy: -7, hunger: -3 }
@@ -90,10 +95,13 @@
       says:
         raw: [腰没转，全靠胳膊。, 球飞二楼去了。]
         good: [蹬腿，转腰，收。, 听这声，摩上了。]
+      makes:
+        - { id: arc, title: 头一个拐弯的球, rounds: 5, text: 球过了网才拐，对面那个人往左扑，球往右走。 }
+        - { id: rubber, title: 磨平的一块胶皮, rounds: 9, again: true, text: 胶皮磨出一个月牙，正好在拍子当中。换下来没舍得扔。 }
     - id: sp_pp_street
       name: 打街道比赛
       lv: 5
-      spots: [compound_table]
+      spots: [compound_table, school_yard, square_ground, away_field]
       like: club_sport
       stats: { body: 0.4, charm: 0.2 }
       needs: { energy: -9, hunger: -4, mood: 8 }
@@ -106,7 +114,7 @@
     - id: sp_pp_multi
       name: 一筐多球
       lv: 6
-      spots: [palace_pool, compound_table]
+      spots: [palace_pool, compound_table, school_yard]
       like: club_sport
       stats: { body: 0.55 }
       needs: { energy: -10, hunger: -6, mood: -2 }
@@ -134,7 +142,7 @@
     - id: sp_pp_chop
       name: 改练削球
       lv: 8
-      spots: [compound_table, palace_pool, square_ground]
+      spots: [compound_table, palace_pool, square_ground, school_yard]
       like: learn_taiji
       stats: { body: 0.3, mind: 0.25 }
       needs: { energy: -4, mood: 6 }
@@ -174,7 +182,7 @@
   name: 跑步
   ages: [6, 85]
   counts: [laps, river_run, run_dawn, learn_run]
-  ranks: { 1: 跑得完一圈, 2: 喘得匀了, 3: 能跑到桥头, 4: 班里跑前头, 5: 五公里不歇, 6: 天天有人跟, 7: 跑过全马了, 8: 腿是自己的, 9: 市里挂了名, 10: 带着一队人 }
+  ranks: { 1: 跑得完一圈, 2: 喘得匀了, 3: 能跑到桥头, 4: 班里跑前头, 5: 五公里不歇, 6: 天天有人跟, 7: 越跑越远了, 8: 腿是自己的, 9: 市里挂了名, 10: 带着一队人 }
   ways:
     - id: sp_rn_lap
       name: 跑一圈
@@ -187,8 +195,11 @@
       requires: { notFlags: [inj_knee, inj_ankle] }
       lock: 腿还没养好
       says:
-        raw: [鞋带开了，正好歇会儿。, 狗比我先到。, 肚子左边疼。]
-        good: [热热身。, 这一圈不算数。]
+        raw: [鞋带开了，正好歇会儿。, 狗比我先到。, 肚子左边疼。, 岔气了，岔气了。, 鞋里进了颗石子。, 谁家的饭这么香。]
+        good: [热热身。, 这一圈不算数。, 换个方向再来一圈。, 这回没看表。, 风在后头推着。, 拐弯那儿快一点。]
+      makes:
+        - { id: first_lap, title: 没停下来的一圈, rounds: 3, text: 头一回一圈没走着。站住了，腿还想往前。 }
+        - { id: chalk, title: 墙上又一道粉笔印, rounds: 6, again: true, text: 跑完一圈画一道，墙上快没地方了。 }
     - id: sp_rn_walk
       name: 快走
       lv: 1
@@ -201,6 +212,9 @@
       says:
         raw: [胳膊甩起来。, 前头那老太太真快。]
         good: [走着走着脚就想跑。, 一口气走到闸口。]
+      makes:
+        - { id: gate, title: 走到了没去过的路口, rounds: 4, text: 平常到闸口就回，今天多走了一个路口，那边有棵大槐树。 }
+        - { id: bun, title: 路上买的热包子, rounds: 6, again: true, text: 走到一半，包子铺刚揭锅。剩下的路是吃着走的。 }
     - id: sp_rn_breath
       name: 练喘气
       lv: 2
@@ -228,6 +242,9 @@
       says:
         raw: [桥怎么越跑越远。, 钓鱼的又看我一眼。]
         good: [摸着栏杆就回。, 今天桥上有风。]
+      makes:
+        - { id: rail, title: 桥栏杆上的手印, rounds: 5, text: 每回摸同一根栏杆，那一截比别处亮。 }
+        - { id: fish, title: 看见钓上来一条, rounds: 7, again: true, text: 钓鱼的今天有鱼。你站着看完了才往回跑。 }
     - id: sp_rn_side
       name: 并排跑
       lv: 3
@@ -340,7 +357,7 @@
 - id: basketball
   name: 篮球
   ages: [8, 75]
-  ranks: { 1: 拍得起来了, 2: 三步不走步, 3: 投得进几个, 4: 有人肯传球, 5: 半场有位子, 6: 会看人传球, 7: 进了厂队, 8: 这块场子熟, 9: 市里打过球, 10: 场边的教练 }
+  ranks: { 1: 拍得起来了, 2: 三步不走步, 3: 投得进几个, 4: 有人肯传球, 5: 半场有位子, 6: 会看人传球, 7: 全场跑得下来, 8: 这块场子熟, 9: 市里打过球, 10: 场上场下都看得懂 }
   ways:
     - id: sp_bk_drib
       name: 拍球
@@ -353,8 +370,11 @@
       requires: { notFlags: [inj_wrist] }
       lock: 手腕还没养好
       says:
-        raw: [球砸脚面上了。, 拍着拍着跟球跑了。, 楼上让我别拍了。]
-        good: [左手，右手。, 不看球也丢不了。]
+        raw: [球砸脚面上了。, 拍着拍着跟球跑了。, 楼上让我别拍了。, 球没气了吧。, 拍着拍着就高了。, 手心都黑了。]
+        good: [左手，右手。, 不看球也丢不了。, 蹲低点，再低点。, 胯底下过去了。, 两只手轮着来。, 球听话了。]
+      makes:
+        - { id: hundred, title: 连着拍了一百下, rounds: 3, text: 数到一百，球还在手底下。楼上那扇窗户也没关。 }
+        - { id: patch, title: 补了一块皮的球, rounds: 6, again: true, text: 球磨秃了一块，拿胶皮补上，拍起来一高一低。 }
     - id: sp_bk_score
       name: 场边翻记分牌
       lv: 1
@@ -367,6 +387,9 @@
       says:
         raw: [牌子翻反了。, 那个算几分？]
         good: [换人，有人腿抽了。, 还剩四十秒。]
+      makes:
+        - { id: board, title: 一块新写的记分牌, rounds: 4, text: 旧牌子看不清了，你拿红笔描了一遍，场上的人都看得见。 }
+        - { id: whistle, title: 替人吹了半场哨, rounds: 6, again: true, text: 吹哨的有事走了，哨子挂你脖子上。两边都嚷，两边都听了。 }
     - id: sp_bk_lay
       name: 三步上篮
       lv: 2
@@ -384,7 +407,7 @@
     - id: sp_bk_shoot
       name: 练投篮
       lv: 3
-      spots: [compound_table, middle_yard, away_field]
+      spots: [compound_table, middle_yard, away_field, school_yard]
       like: ball
       stats: { body: 0.35, mind: 0.05 }
       needs: { energy: -6, mood: 4 }
@@ -398,7 +421,7 @@
     - id: sp_bk_half
       name: 打半场
       lv: 4
-      spots: [middle_yard, compound_table, away_field]
+      spots: [middle_yard, compound_table, away_field, school_yard]
       like: ball
       stats: { body: 0.45, charm: 0.2 }
       needs: { energy: -8, hunger: -4, mood: 10 }
@@ -412,7 +435,7 @@
       name: 两个人包打
       lv: 4
       who: duo
-      spots: [compound_table, middle_yard, away_field]
+      spots: [compound_table, middle_yard, away_field, school_yard]
       like: ball
       stats: { body: 0.45, charm: 0.2 }
       needs: { energy: -8, hunger: -4, mood: 11 }
@@ -439,7 +462,7 @@
     - id: sp_bk_pass
       name: 练传球
       lv: 6
-      spots: [middle_yard, compound_table, away_field]
+      spots: [middle_yard, compound_table, away_field, school_yard]
       like: ball
       stats: { body: 0.35, mind: 0.2 }
       needs: { energy: -6, mood: 5 }
@@ -448,6 +471,9 @@
       says:
         raw: [传给裁判了。, 太使劲了，砸着人了。]
         good: [人没到，球先到。, 看左边，往右边传。]
+      makes:
+        - { id: blind, title: 没看就传到的球, rounds: 5, text: 眼睛看着左边，球到了右边那个人手里。那人自己都愣了。 }
+        - { id: wall_ring, title: 墙上一圈球印, rounds: 7, again: true, text: 天天往同一块砖上传，那块砖比别的白。 }
     - id: sp_bk_club
       name: 打厂队比赛
       lv: 7
@@ -464,7 +490,7 @@
     - id: sp_bk_old
       name: 站着投
       lv: 8
-      spots: [compound_table, middle_yard]
+      spots: [compound_table, middle_yard, school_yard]
       like: ball
       stats: { body: 0.25, mind: 0.15 }
       needs: { energy: -3, mood: 9 }
@@ -504,7 +530,7 @@
   name: 足球
   ages: [6, 72]
   counts: [ball]
-  ranks: { 1: 踢得着球, 2: 停得住球, 3: 能过一个人, 4: 胡同里头号, 5: 进了校队, 6: 一脚能过半场, 7: 踢过整场球, 8: 不跑也能踢, 9: 踢过市里决赛, 10: 场边的老教头 }
+  ranks: { 1: 踢得着球, 2: 停得住球, 3: 能过一个人, 4: 胡同里头号, 5: 进了校队, 6: 一脚能过半场, 7: 踢过整场球, 8: 不跑也能踢, 9: 踢过市里决赛, 10: 满场都认得的脚法 }
   ways:
     - id: sp_fb_alley
       name: 胡同里踢
@@ -517,8 +543,11 @@
       requires: { notFlags: [inj_knee, inj_ankle] }
       lock: 腿还没养好
       says:
-        raw: [鞋比球飞得远。, 书包往左挪，门大点。, 球钻煤堆里了。]
-        good: [车来了，停一下。, 踢墙上弹回来算传球。]
+        raw: [鞋比球飞得远。, 书包往左挪，门大点。, 球钻煤堆里了。, 球上房了。, 谁家晾的被单。, 踢着自己脚后跟了。]
+        good: [车来了，停一下。, 踢墙上弹回来算传球。, 拿脚底下踩住。, 墙根那儿有个弯。, 让一步，再过去。, 脚背听响。]
+      makes:
+        - { id: goal, title: 踢进书包中间的球, rounds: 3, text: 两个书包当门，球贴着地进去了。守门的在系鞋带。 }
+        - { id: window, title: 赔了一块玻璃, rounds: 7, again: true, text: 球进了人家厨房。你拿着玻璃去敲门，人家先把球递了出来。 }
     - id: sp_fb_fetch
       name: 场边捡球
       lv: 1
@@ -531,6 +560,9 @@
       says:
         raw: [球上车棚顶了。, 踢我怀里来了。]
         good: [给你，接着。, 这边没人，传过去呀。]
+      makes:
+        - { id: roof, title: 从车棚顶上够下来的球, rounds: 4, text: 拿竹竿捅了半天，下来三个，有两个不知道是谁的。 }
+        - { id: sub, title: 替上去踢了五分钟, rounds: 6, again: true, text: 少一个人，喊你上。五分钟，碰着两回球。 }
     - id: sp_fb_jug
       name: 颠球
       lv: 2
@@ -558,10 +590,13 @@
       says:
         raw: [砖倒了三块。, 人过去了，球没过去。]
         good: [外脚背，里脚背。, 八块砖，一块没碰。]
+      makes:
+        - { id: bricks, title: 八块砖一块没倒, rounds: 5, text: 绕过去又绕回来，回头看，砖都站着。 }
+        - { id: shoe, title: 踢开了口的一双鞋, rounds: 8, again: true, text: 鞋头张了嘴，拿线缝上，又踢了一个月。 }
     - id: sp_fb_wild
       name: 约一场野球
       lv: 4
-      spots: [middle_yard, away_field]
+      spots: [middle_yard, away_field, school_yard]
       like: ball
       stats: { body: 0.45, charm: 0.2 }
       needs: { energy: -9, hunger: -5, mood: 10 }
@@ -604,7 +639,7 @@
     - id: sp_fb_long
       name: 练长传
       lv: 6
-      spots: [middle_yard, away_field]
+      spots: [middle_yard, away_field, school_yard]
       like: ball
       stats: { body: 0.45, mind: 0.1 }
       needs: { energy: -8, hunger: -3, mood: 3 }
@@ -631,7 +666,7 @@
     - id: sp_fb_walk
       name: 走着踢
       lv: 8
-      spots: [middle_yard, garden_path, compound_table]
+      spots: [middle_yard, garden_path, compound_table, school_yard]
       like: walk_river
       stats: { body: 0.25, mind: 0.15 }
       needs: { energy: -3, mood: 9 }
@@ -682,8 +717,11 @@
       stats: { body: 0.25 }
       needs: { energy: -4, mood: 5 }
       says:
-        raw: [鼻子里全是水。, 三秒。这回三秒。, 谁摸我脚？是草。]
-        good: [底下真静。, 数到六十了。]
+        raw: [鼻子里全是水。, 三秒。这回三秒。, 谁摸我脚？是草。, 耳朵里咕噜咕噜的。, 水进嘴里了。, 我还没准备好。]
+        good: [底下真静。, 数到六十了。, 底下能看见自己的手。, 心跳听得真清楚。, 再下去一回。, 这回没捏鼻子。]
+      makes:
+        - { id: stone, title: 水底下摸上来的石头, rounds: 3, text: 睁着眼睛摸上来的，在水里是绿的，拿上来是灰的。 }
+        - { id: bubbles, title: 吐了一串泡, rounds: 6, again: true, text: 岸上的人数着泡，数到没有了，站了起来。你也上来了。 }
     - id: sp_sw_wade
       name: 在水里走
       lv: 1
@@ -695,6 +733,9 @@
       says:
         raw: [拖鞋漂走了一只。, 水推着我倒着走。]
         good: [膝盖在水里不疼。, 水没到胸口，人就轻了。]
+      makes:
+        - { id: slipper, title: 漂回来的一只拖鞋, rounds: 4, text: 昨天漂走的那只，今天在下游的草里。 }
+        - { id: line, title: 水没到的地方, rounds: 6, again: true, text: 裤腿上一道水印，比上个月高了两指。 }
     - id: sp_sw_float
       name: 学漂
       lv: 2
@@ -721,6 +762,9 @@
       says:
         raw: [蹬了半天，还在原地。, 换气换了一口水。]
         good: [收，翻，蹬，夹。, 蹬一下滑两米。]
+      makes:
+        - { id: across, title: 头一回游到对岸, rounds: 5, text: 摸着对面的石头，回头看，衣服小得像一块手绢。 }
+        - { id: dusk, title: 天黑前的最后一趟, rounds: 7, again: true, text: 水比天还亮，你在当中，两头都是岸。 }
     - id: sp_sw_stone
       name: 比谁先到石墩
       lv: 4
@@ -770,7 +814,7 @@
     - id: sp_sw_free
       name: 练自由泳
       lv: 6
-      spots: [palace_pool, sea_swim]
+      spots: [palace_pool, sea_swim, river_bank]
       like: learn_swim
       stats: { body: 0.55 }
       needs: { energy: -10, hunger: -7, mood: 2 }
@@ -780,10 +824,13 @@
       says:
         raw: [打水把旁边大妈打急了。, 吸气吸进去半池子。]
         good: [三划一换气。, 胳膊往远处够。]
+      makes:
+        - { id: breath, title: 换气没呛着的一趟, rounds: 5, text: 一趟下来，鼻子里一滴水没有。上岸先笑了。 }
+        - { id: goggles, title: 勒出两个圈, rounds: 7, again: true, text: 眼睛边上两个圈，到晚上吃饭还没下去。 }
     - id: sp_sw_race
       name: 游区里比赛
       lv: 7
-      spots: [palace_pool]
+      spots: [palace_pool, river_bank]
       like: learn_swim
       stats: { body: 0.5, charm: 0.15 }
       needs: { energy: -12, hunger: -8, mood: 8 }

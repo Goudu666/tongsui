@@ -174,6 +174,15 @@ func _run() -> void:
 	check(sent({"do": "zz_flute", "way": "zz_blow"}) == 2, "接着做刚才那样")
 	ui.go_key.pressed.emit()
 	check(sent({"go": true}) == 1, "接着往前过")
+	# 十级往上：条接着走，满一层有横幅
+	var high := doing()
+	high.who.qing["last"] = {"xp": 10.0, "s": {"charm": 0.04}, "money": 0, "ring": 3}
+	high.who.qing["k"] = 77
+	var before: int = ui._queue.size()
+	world(high, {"zz_flute": [10, 20, 0, 3]})
+	ui._process(0.1)
+	check(ui.strip.k < 0.6 and ui.strip.rank == "功夫第 3 层" and ui.strip.sub.begins_with("功夫第 4 层"), "到顶以后条还在走：%s，%s" % [ui.strip.rank, ui.strip.sub])
+	check(ui._queue.size() > before or ui._shown != null and ui._shown.get("ring") == 3, "满一层有横幅")
 	# 坎
 	var hard := doing()
 	hard.who.qing["wall"] = {"lv": 4, "left": 6, "text": "老是断在同一个地方", "fee": 8}
@@ -218,6 +227,17 @@ func _run() -> void:
 	check(sent({"do": "zz_flute", "way": "zz_blow", "duo": true}) == 1, "坐下一起")
 	ui._process(0.1)
 	check(ui.entry.visible, "入口又回来了")
+	# 站着做的，话摆在脸旁边：不盖脸，不压角上的牌子
+	var face := Rect2(660, 200, 150, 150)
+	var strip := Rect2(404, 28, 1016, 112)
+	var room := Rect2(0, 200, 1920, 740)
+	for words in ["听", "《敲三下》又弹了一遍", "这一句唱给楼上的，也唱给楼下的，都听听"]:
+		for left in [true, false]:
+			var need: Vector2 = ui.Speech.size_of(ui.P.font(), words)
+			var put: Array = ui.beside(face, need, room, left, strip, 324.0, 284.0)
+			var r: Rect2 = ui.Speech.rect_at(put[0], need, put[1], Vector2.LEFT if left else Vector2.RIGHT)
+			check(not r.intersects(face), "「%s」没盖住脸" % words)
+			check(not r.intersects(Rect2(32, 28, 352, 296)), "「%s」没压着左上角的牌子" % words)
 	main._leave_world()
 	check(not ui.on() and not ui.entry.visible, "离开河畔里都收掉")
 	if fails == 0:

@@ -4,7 +4,7 @@ extends Control
 
 const Doors := preload("res://scripts/world3d/birth_doors3d.gd")
 const Stage3D := preload("res://scripts/world3d/stage3d.gd")
-const SKY := preload("res://shaders/3d/ink_sky.gdshader")
+const Sky3D := preload("res://scripts/world3d/sky3d.gd")
 const RAYS := preload("res://shaders/door_rays.gdshader")
 
 ## 镜头：两扇门都看得见；凑到一扇门跟前；冲进门洞里。[机位, 看哪儿, 视角]
@@ -65,8 +65,7 @@ func _world() -> void:
 	var pal: Array = Stage3D.palette_at(1290.0, 1.0, 0.0)
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
-	var sky := ShaderMaterial.new()
-	sky.shader = SKY
+	var sky := Sky3D.material()
 	for kv in [["zenith", pal[2]], ["mid", pal[3]], ["horizon", pal[4]], ["cloud_col", pal[5]], ["cloud_shadow", pal[6]],
 			["disc_col", Color("#f6f1e6")], ["night_k", 1.0], ["cloud_amt", 0.3], ["sun_dir", Vector3(0.28, 0.36, -1.0).normalized()], ["disc_r", 0.032], ["sky_height", 0.4]]:
 		sky.set_shader_parameter(kv[0], kv[1])

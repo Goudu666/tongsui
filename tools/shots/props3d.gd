@@ -1,6 +1,6 @@
 extends SceneTree
 ## 道具样张：把 props.res 里的东西排成几排，用游戏里那套料和描边拍下来。
-##   xvfb-run -a godot --path client --rendering-driver opengl3 --resolution 1920x1080 -s ../tools/shots/props3d.gd -- --out=/tmp/props [--only=sofa,cat_sit] [--cols=8] [--rows=4]
+##   xvfb-run -a godot --path client --rendering-driver opengl3 --resolution 1920x1080 -s ../tools/shots/props3d.gd -- --out=/tmp/props [--only=sofa,cat_sit] [--cols=8] [--rows=4] [--lib=res://art3d/props/scans.res]
 const Set3D := preload("res://scripts/world3d/set3d.gd")
 
 
@@ -9,13 +9,15 @@ func _initialize() -> void:
 	var only: Array = []
 	var cols := 8
 	var rows := 4
+	var from := Set3D.PROPS_PATH
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--out="): out = a.trim_prefix("--out=")
 		elif a.begins_with("--only="): only = Array(a.trim_prefix("--only=").split(","))
 		elif a.begins_with("--cols="): cols = int(a.trim_prefix("--cols="))
+		elif a.begins_with("--lib="): from = a.trim_prefix("--lib=")
 		elif a.begins_with("--rows="): rows = int(a.trim_prefix("--rows="))
 	DirAccess.make_dir_recursive_absolute(out)
-	var lib: MeshLibrary = load(Set3D.PROPS_PATH)
+	var lib: MeshLibrary = load(from)
 	var names: Array = []
 	for id in lib.get_item_list():
 		if only.is_empty() or lib.get_item_name(id) in only:

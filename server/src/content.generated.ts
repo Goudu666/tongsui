@@ -138376,7 +138376,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "e26322e167a3",
+ "version": "b124a9f259f1",
  "drama": {
   "recall": {
    "letter": {
@@ -192690,6 +192690,7 @@ var CONTENT: Content = {
    1940,
    2640
   ],
+  "ring": 300,
   "round": 10,
   "caps": [
    [
@@ -194848,6 +194849,116 @@ var CONTENT: Content = {
       ]
      },
      {
+      "id": "st_book",
+      "name": "写一本书",
+      "lv": 9,
+      "spots": [
+       "office_desk",
+       "away_desk",
+       "desk_qing",
+       "kid_desk_qing",
+       "desk_mei",
+       "kid_desk_mei",
+       "compound_desk_qing",
+       "compound_kid_desk_qing",
+       "compound_desk_mei",
+       "compound_kid_desk_mei",
+       "middle_desk",
+       "new_desk",
+       "kid_new_desk",
+       "nook_desk_qing",
+       "nook_desk_mei",
+       "class_desk",
+       "rent_desk",
+       "tongzi_desk_qing",
+       "tongzi_kid_desk_qing",
+       "tongzi_desk_mei",
+       "tongzi_kid_desk_mei",
+       "villa_desk_qing",
+       "villa_kid_desk_qing",
+       "villa_desk_mei",
+       "villa_kid_desk_mei",
+       "yard_desk_qing",
+       "yard_kid_desk_qing",
+       "yard_desk_mei",
+       "yard_kid_desk_mei",
+       "lib_seat"
+      ],
+      "anywhere": true,
+      "like": "study",
+      "requires": {
+       "minAge": 22
+      },
+      "stats": {
+       "mind": 0.45
+      },
+      "needs": {
+       "energy": -7
+      },
+      "money": 0,
+      "xp": 1.5,
+      "says": {
+       "raw": [
+        "头一句写了二十遍",
+        "目录改了又改",
+        "写给谁看呢",
+        "这一章先空着",
+        "删了三页，舒服了",
+        "说得太绕"
+       ],
+       "good": [
+        "小时候的我也看得懂",
+        "今天写了四页",
+        "这一章自己先懂了",
+        "少一个字也行",
+        "图我来画",
+        "就差一个结尾"
+       ],
+       "mate": [
+        "我念一段，你听懂没有",
+        "你看不懂的地方折个角",
+        "给你留了一页"
+       ]
+      },
+      "makes": [
+       {
+        "id": "contents",
+        "title": "一页目录",
+        "text": "十二章，写在一张日历背面。贴在桌子前头的墙上。",
+        "rounds": 4,
+        "lv": 9,
+        "requires": {}
+       },
+       {
+        "id": "chapter",
+        "title": "又写完一章",
+        "text": "从头念了一遍，把最得意的那句删了。",
+        "rounds": 6,
+        "lv": 9,
+        "requires": {},
+        "again": true
+       },
+       {
+        "id": "book",
+        "title": "自己写的一本书",
+        "text": "样书寄到了。你翻到最后一页，看了看自己的名字。",
+        "rounds": 24,
+        "lv": 9,
+        "requires": {},
+        "feat": true
+       },
+       {
+        "id": "reader",
+        "title": "读者的一张条子",
+        "text": "条子上写着，第四十页有个错字，别的都看懂了，谢谢。",
+        "rounds": 9,
+        "lv": 9,
+        "requires": {},
+        "again": true
+       }
+      ]
+     },
+     {
       "id": "st_mentor",
       "name": "带学生",
       "lv": 10,
@@ -195084,6 +195195,14 @@ var CONTENT: Content = {
       },
       "makes": [
        {
+        "id": "whole",
+        "title": "头一本翻完的",
+        "text": "从头翻到尾，合上，又从头翻了一遍。",
+        "rounds": 3,
+        "lv": 0,
+        "requires": {}
+       },
+       {
         "id": "lamp",
         "title": "灯塔上的猫",
         "text": "岛上一座灯塔，一个人，一只猫。最后一页你看了两遍。",
@@ -195220,6 +195339,14 @@ var CONTENT: Content = {
        ]
       },
       "makes": [
+       {
+        "id": "slip",
+        "title": "抄下来的一条",
+        "text": "抄在日历边上，撕那天的时候没舍得撕。",
+        "rounds": 4,
+        "lv": 1,
+        "requires": {}
+       },
        {
         "id": "home",
         "title": "家里的小事",
@@ -199142,7 +199269,9 @@ var CONTENT: Content = {
       "name": "弹音阶",
       "lv": 0,
       "spots": [
-       "palace_piano"
+       "palace_piano",
+       "class_desk",
+       "middle_desk"
       ],
       "anywhere": false,
       "like": "piano",
@@ -199238,7 +199367,9 @@ var CONTENT: Content = {
       "name": "学一支曲子",
       "lv": 1,
       "spots": [
-       "palace_piano"
+       "palace_piano",
+       "class_desk",
+       "middle_desk"
       ],
       "anywhere": false,
       "like": "piano",
@@ -199378,7 +199509,9 @@ var CONTENT: Content = {
       "name": "弹会儿听来的",
       "lv": 2,
       "spots": [
-       "palace_piano"
+       "palace_piano",
+       "class_desk",
+       "middle_desk"
       ],
       "anywhere": false,
       "like": "piano",
@@ -199461,7 +199594,9 @@ var CONTENT: Content = {
       "name": "开着窗户弹",
       "lv": 3,
       "spots": [
-       "palace_piano"
+       "palace_piano",
+       "class_desk",
+       "middle_desk"
       ],
       "anywhere": false,
       "like": "piano",
@@ -199552,7 +199687,9 @@ var CONTENT: Content = {
       "lv": 4,
       "spots": [
        "radio_mic",
-       "pavilion_choir"
+       "pavilion_choir",
+       "class_desk",
+       "middle_desk"
       ],
       "anywhere": false,
       "like": "choir",
@@ -199635,7 +199772,9 @@ var CONTENT: Content = {
       "name": "弹给 TA 听",
       "lv": 5,
       "spots": [
-       "palace_piano"
+       "palace_piano",
+       "class_desk",
+       "middle_desk"
       ],
       "anywhere": false,
       "like": "piano",
@@ -199736,7 +199875,9 @@ var CONTENT: Content = {
       "name": "谱一支曲子",
       "lv": 6,
       "spots": [
-       "palace_piano"
+       "palace_piano",
+       "class_desk",
+       "middle_desk"
       ],
       "anywhere": false,
       "like": "piano",
@@ -199929,7 +200070,9 @@ var CONTENT: Content = {
       "name": "谱 TA 的词",
       "lv": 6,
       "spots": [
-       "palace_piano"
+       "palace_piano",
+       "class_desk",
+       "middle_desk"
       ],
       "anywhere": false,
       "like": "piano",
@@ -201701,7 +201844,10 @@ var CONTENT: Content = {
       "name": "带街坊合唱",
       "lv": 10,
       "spots": [
-       "pavilion_choir"
+       "pavilion_choir",
+       "middle_yard",
+       "tongzi_play",
+       "yard_step"
       ],
       "anywhere": false,
       "like": "choir",
@@ -204148,7 +204294,10 @@ var CONTENT: Content = {
          "名字想了八个，最后写的是头一个。"
         ],
         "with": [
-         "guitar"
+         "mu_gt_write",
+         "mu_pn_write",
+         "mu_hq_write",
+         "mu_sg_words"
         ],
         "feat": true,
         "tag": "illustration"
@@ -204166,7 +204315,10 @@ var CONTENT: Content = {
          "边上留了一指宽的白，给歌名。"
         ],
         "with": [
-         "guitar"
+         "mu_gt_write",
+         "mu_pn_write",
+         "mu_hq_write",
+         "mu_sg_words"
         ],
         "again": true,
         "tag": "illustration"
@@ -204991,7 +205143,7 @@ var CONTENT: Content = {
      "区里挂了号",
      "打遍一条河",
      "市里排得上",
-     "一辈子的手"
+     "一手好球"
     ],
     "ways": [
      {
@@ -205021,14 +205173,39 @@ var CONTENT: Content = {
        "raw": [
         "球又滚沟里去了。",
         "墙比我打得好。",
-        "这下打着自己脑门。"
+        "这下打着自己脑门。",
+        "球滚下水道边上了。",
+        "墙比我接得好。",
+        "拍子打着自己手了。"
        ],
        "good": [
         "五十一，五十二。",
-        "墙上这块白是我打的。"
+        "墙上这块白是我打的。",
+        "墙今天有点慢。",
+        "左一下，右一下。",
+        "这块砖弹得正。",
+        "换反手，再来五十。"
        ]
       },
       "makes": [
+       {
+        "id": "tape",
+        "title": "缠了胶布的拍子",
+        "text": "拍柄松了，缠了三圈胶布，握着粗了一点，反倒稳。",
+        "rounds": 7,
+        "lv": 0,
+        "requires": {},
+        "again": true
+       },
+       {
+        "id": "kid_wall",
+        "title": "来了个跟着数的",
+        "text": "楼下的孩子蹲在边上替你数，数到二十九，又从二十数起。",
+        "rounds": 9,
+        "lv": 0,
+        "requires": {},
+        "again": true
+       },
        {
         "id": "hundred",
         "title": "一百个没断",
@@ -205071,7 +205248,25 @@ var CONTENT: Content = {
         "八平，换发球。"
        ]
       },
-      "makes": []
+      "makes": [
+       {
+        "id": "ledger",
+        "title": "一本记分的本子",
+        "text": "谁赢谁几个，都在你手里。有人来翻自己去年的。",
+        "rounds": 4,
+        "lv": 1,
+        "requires": {}
+       },
+       {
+        "id": "crack",
+        "title": "捡着一个裂了的球",
+        "text": "裂的那个没扔，搁在兜里，走路咔嗒咔嗒响。",
+        "rounds": 6,
+        "lv": 1,
+        "requires": {},
+        "again": true
+       }
+      ]
      },
      {
       "id": "sp_pp_serve",
@@ -205168,7 +205363,8 @@ var CONTENT: Content = {
       "lv": 6,
       "spots": [
        "compound_table",
-       "palace_pool"
+       "palace_pool",
+       "school_yard"
       ],
       "anywhere": false,
       "like": "club_sport",
@@ -205215,7 +205411,8 @@ var CONTENT: Content = {
       "lv": 4,
       "spots": [
        "compound_table",
-       "palace_pool"
+       "palace_pool",
+       "school_yard"
       ],
       "anywhere": false,
       "like": "club_sport",
@@ -205246,14 +205443,35 @@ var CONTENT: Content = {
         "听这声，摩上了。"
        ]
       },
-      "makes": []
+      "makes": [
+       {
+        "id": "arc",
+        "title": "头一个拐弯的球",
+        "text": "球过了网才拐，对面那个人往左扑，球往右走。",
+        "rounds": 5,
+        "lv": 4,
+        "requires": {}
+       },
+       {
+        "id": "rubber",
+        "title": "磨平的一块胶皮",
+        "text": "胶皮磨出一个月牙，正好在拍子当中。换下来没舍得扔。",
+        "rounds": 9,
+        "lv": 4,
+        "requires": {},
+        "again": true
+       }
+      ]
      },
      {
       "id": "sp_pp_street",
       "name": "打街道比赛",
       "lv": 5,
       "spots": [
-       "compound_table"
+       "compound_table",
+       "school_yard",
+       "square_ground",
+       "away_field"
       ],
       "anywhere": false,
       "like": "club_sport",
@@ -205293,7 +205511,8 @@ var CONTENT: Content = {
       "lv": 6,
       "spots": [
        "palace_pool",
-       "compound_table"
+       "compound_table",
+       "school_yard"
       ],
       "anywhere": false,
       "like": "club_sport",
@@ -205384,7 +205603,8 @@ var CONTENT: Content = {
       "spots": [
        "compound_table",
        "palace_pool",
-       "square_ground"
+       "square_ground",
+       "school_yard"
       ],
       "anywhere": false,
       "like": "learn_taiji",
@@ -205530,7 +205750,7 @@ var CONTENT: Content = {
      "班里跑前头",
      "五公里不歇",
      "天天有人跟",
-     "跑过全马了",
+     "越跑越远了",
      "腿是自己的",
      "市里挂了名",
      "带着一队人"
@@ -205568,14 +205788,39 @@ var CONTENT: Content = {
        "raw": [
         "鞋带开了，正好歇会儿。",
         "狗比我先到。",
-        "肚子左边疼。"
+        "肚子左边疼。",
+        "岔气了，岔气了。",
+        "鞋里进了颗石子。",
+        "谁家的饭这么香。"
        ],
        "good": [
         "热热身。",
-        "这一圈不算数。"
+        "这一圈不算数。",
+        "换个方向再来一圈。",
+        "这回没看表。",
+        "风在后头推着。",
+        "拐弯那儿快一点。"
        ]
       },
-      "makes": []
+      "makes": [
+       {
+        "id": "first_lap",
+        "title": "没停下来的一圈",
+        "text": "头一回一圈没走着。站住了，腿还想往前。",
+        "rounds": 3,
+        "lv": 0,
+        "requires": {}
+       },
+       {
+        "id": "chalk",
+        "title": "墙上又一道粉笔印",
+        "text": "跑完一圈画一道，墙上快没地方了。",
+        "rounds": 6,
+        "lv": 0,
+        "requires": {},
+        "again": true
+       }
+      ]
      },
      {
       "id": "sp_rn_walk",
@@ -205609,7 +205854,25 @@ var CONTENT: Content = {
         "一口气走到闸口。"
        ]
       },
-      "makes": []
+      "makes": [
+       {
+        "id": "gate",
+        "title": "走到了没去过的路口",
+        "text": "平常到闸口就回，今天多走了一个路口，那边有棵大槐树。",
+        "rounds": 4,
+        "lv": 1,
+        "requires": {}
+       },
+       {
+        "id": "bun",
+        "title": "路上买的热包子",
+        "text": "走到一半，包子铺刚揭锅。剩下的路是吃着走的。",
+        "rounds": 6,
+        "lv": 1,
+        "requires": {},
+        "again": true
+       }
+      ]
      },
      {
       "id": "sp_rn_breath",
@@ -205696,7 +205959,25 @@ var CONTENT: Content = {
         "今天桥上有风。"
        ]
       },
-      "makes": []
+      "makes": [
+       {
+        "id": "rail",
+        "title": "桥栏杆上的手印",
+        "text": "每回摸同一根栏杆，那一截比别处亮。",
+        "rounds": 5,
+        "lv": 3,
+        "requires": {}
+       },
+       {
+        "id": "fish",
+        "title": "看见钓上来一条",
+        "text": "钓鱼的今天有鱼。你站着看完了才往回跑。",
+        "rounds": 7,
+        "lv": 3,
+        "requires": {},
+        "again": true
+       }
+      ]
      },
      {
       "id": "sp_rn_side",
@@ -206075,10 +206356,10 @@ var CONTENT: Content = {
      "有人肯传球",
      "半场有位子",
      "会看人传球",
-     "进了厂队",
+     "全场跑得下来",
      "这块场子熟",
      "市里打过球",
-     "场边的教练"
+     "场上场下都看得懂"
     ],
     "ways": [
      {
@@ -206112,14 +206393,39 @@ var CONTENT: Content = {
        "raw": [
         "球砸脚面上了。",
         "拍着拍着跟球跑了。",
-        "楼上让我别拍了。"
+        "楼上让我别拍了。",
+        "球没气了吧。",
+        "拍着拍着就高了。",
+        "手心都黑了。"
        ],
        "good": [
         "左手，右手。",
-        "不看球也丢不了。"
+        "不看球也丢不了。",
+        "蹲低点，再低点。",
+        "胯底下过去了。",
+        "两只手轮着来。",
+        "球听话了。"
        ]
       },
-      "makes": []
+      "makes": [
+       {
+        "id": "hundred",
+        "title": "连着拍了一百下",
+        "text": "数到一百，球还在手底下。楼上那扇窗户也没关。",
+        "rounds": 3,
+        "lv": 0,
+        "requires": {}
+       },
+       {
+        "id": "patch",
+        "title": "补了一块皮的球",
+        "text": "球磨秃了一块，拿胶皮补上，拍起来一高一低。",
+        "rounds": 6,
+        "lv": 0,
+        "requires": {},
+        "again": true
+       }
+      ]
      },
      {
       "id": "sp_bk_score",
@@ -206153,7 +206459,25 @@ var CONTENT: Content = {
         "还剩四十秒。"
        ]
       },
-      "makes": []
+      "makes": [
+       {
+        "id": "board",
+        "title": "一块新写的记分牌",
+        "text": "旧牌子看不清了，你拿红笔描了一遍，场上的人都看得见。",
+        "rounds": 4,
+        "lv": 1,
+        "requires": {}
+       },
+       {
+        "id": "whistle",
+        "title": "替人吹了半场哨",
+        "text": "吹哨的有事走了，哨子挂你脖子上。两边都嚷，两边都听了。",
+        "rounds": 6,
+        "lv": 1,
+        "requires": {},
+        "again": true
+       }
+      ]
      },
      {
       "id": "sp_bk_lay",
@@ -206210,7 +206534,8 @@ var CONTENT: Content = {
       "spots": [
        "compound_table",
        "middle_yard",
-       "away_field"
+       "away_field",
+       "school_yard"
       ],
       "anywhere": false,
       "like": "ball",
@@ -206259,7 +206584,8 @@ var CONTENT: Content = {
       "spots": [
        "middle_yard",
        "compound_table",
-       "away_field"
+       "away_field",
+       "school_yard"
       ],
       "anywhere": false,
       "like": "ball",
@@ -206301,7 +206627,8 @@ var CONTENT: Content = {
       "spots": [
        "compound_table",
        "middle_yard",
-       "away_field"
+       "away_field",
+       "school_yard"
       ],
       "anywhere": false,
       "like": "ball",
@@ -206392,7 +206719,8 @@ var CONTENT: Content = {
       "spots": [
        "middle_yard",
        "compound_table",
-       "away_field"
+       "away_field",
+       "school_yard"
       ],
       "anywhere": false,
       "like": "ball",
@@ -206422,7 +206750,25 @@ var CONTENT: Content = {
         "看左边，往右边传。"
        ]
       },
-      "makes": []
+      "makes": [
+       {
+        "id": "blind",
+        "title": "没看就传到的球",
+        "text": "眼睛看着左边，球到了右边那个人手里。那人自己都愣了。",
+        "rounds": 5,
+        "lv": 6,
+        "requires": {}
+       },
+       {
+        "id": "wall_ring",
+        "title": "墙上一圈球印",
+        "text": "天天往同一块砖上传，那块砖比别的白。",
+        "rounds": 7,
+        "lv": 6,
+        "requires": {},
+        "again": true
+       }
+      ]
      },
      {
       "id": "sp_bk_club",
@@ -206473,7 +206819,8 @@ var CONTENT: Content = {
       "lv": 8,
       "spots": [
        "compound_table",
-       "middle_yard"
+       "middle_yard",
+       "school_yard"
       ],
       "anywhere": false,
       "like": "ball",
@@ -206621,7 +206968,7 @@ var CONTENT: Content = {
      "踢过整场球",
      "不跑也能踢",
      "踢过市里决赛",
-     "场边的老教头"
+     "满场都认得的脚法"
     ],
     "ways": [
      {
@@ -206657,14 +207004,39 @@ var CONTENT: Content = {
        "raw": [
         "鞋比球飞得远。",
         "书包往左挪，门大点。",
-        "球钻煤堆里了。"
+        "球钻煤堆里了。",
+        "球上房了。",
+        "谁家晾的被单。",
+        "踢着自己脚后跟了。"
        ],
        "good": [
         "车来了，停一下。",
-        "踢墙上弹回来算传球。"
+        "踢墙上弹回来算传球。",
+        "拿脚底下踩住。",
+        "墙根那儿有个弯。",
+        "让一步，再过去。",
+        "脚背听响。"
        ]
       },
-      "makes": []
+      "makes": [
+       {
+        "id": "goal",
+        "title": "踢进书包中间的球",
+        "text": "两个书包当门，球贴着地进去了。守门的在系鞋带。",
+        "rounds": 3,
+        "lv": 0,
+        "requires": {}
+       },
+       {
+        "id": "window",
+        "title": "赔了一块玻璃",
+        "text": "球进了人家厨房。你拿着玻璃去敲门，人家先把球递了出来。",
+        "rounds": 7,
+        "lv": 0,
+        "requires": {},
+        "again": true
+       }
+      ]
      },
      {
       "id": "sp_fb_fetch",
@@ -206698,7 +207070,25 @@ var CONTENT: Content = {
         "这边没人，传过去呀。"
        ]
       },
-      "makes": []
+      "makes": [
+       {
+        "id": "roof",
+        "title": "从车棚顶上够下来的球",
+        "text": "拿竹竿捅了半天，下来三个，有两个不知道是谁的。",
+        "rounds": 4,
+        "lv": 1,
+        "requires": {}
+       },
+       {
+        "id": "sub",
+        "title": "替上去踢了五分钟",
+        "text": "少一个人，喊你上。五分钟，碰着两回球。",
+        "rounds": 6,
+        "lv": 1,
+        "requires": {},
+        "again": true
+       }
+      ]
      },
      {
       "id": "sp_fb_jug",
@@ -206787,7 +207177,25 @@ var CONTENT: Content = {
         "八块砖，一块没碰。"
        ]
       },
-      "makes": []
+      "makes": [
+       {
+        "id": "bricks",
+        "title": "八块砖一块没倒",
+        "text": "绕过去又绕回来，回头看，砖都站着。",
+        "rounds": 5,
+        "lv": 3,
+        "requires": {}
+       },
+       {
+        "id": "shoe",
+        "title": "踢开了口的一双鞋",
+        "text": "鞋头张了嘴，拿线缝上，又踢了一个月。",
+        "rounds": 8,
+        "lv": 3,
+        "requires": {},
+        "again": true
+       }
+      ]
      },
      {
       "id": "sp_fb_wild",
@@ -206795,7 +207203,8 @@ var CONTENT: Content = {
       "lv": 4,
       "spots": [
        "middle_yard",
-       "away_field"
+       "away_field",
+       "school_yard"
       ],
       "anywhere": false,
       "like": "ball",
@@ -206937,7 +207346,8 @@ var CONTENT: Content = {
       "lv": 6,
       "spots": [
        "middle_yard",
-       "away_field"
+       "away_field",
+       "school_yard"
       ],
       "anywhere": false,
       "like": "ball",
@@ -207029,7 +207439,8 @@ var CONTENT: Content = {
       "spots": [
        "middle_yard",
        "garden_path",
-       "compound_table"
+       "compound_table",
+       "school_yard"
       ],
       "anywhere": false,
       "like": "walk_river",
@@ -207215,14 +207626,39 @@ var CONTENT: Content = {
        "raw": [
         "鼻子里全是水。",
         "三秒。这回三秒。",
-        "谁摸我脚？是草。"
+        "谁摸我脚？是草。",
+        "耳朵里咕噜咕噜的。",
+        "水进嘴里了。",
+        "我还没准备好。"
        ],
        "good": [
         "底下真静。",
-        "数到六十了。"
+        "数到六十了。",
+        "底下能看见自己的手。",
+        "心跳听得真清楚。",
+        "再下去一回。",
+        "这回没捏鼻子。"
        ]
       },
-      "makes": []
+      "makes": [
+       {
+        "id": "stone",
+        "title": "水底下摸上来的石头",
+        "text": "睁着眼睛摸上来的，在水里是绿的，拿上来是灰的。",
+        "rounds": 3,
+        "lv": 0,
+        "requires": {}
+       },
+       {
+        "id": "bubbles",
+        "title": "吐了一串泡",
+        "text": "岸上的人数着泡，数到没有了，站了起来。你也上来了。",
+        "rounds": 6,
+        "lv": 0,
+        "requires": {},
+        "again": true
+       }
+      ]
      },
      {
       "id": "sp_sw_wade",
@@ -207255,7 +207691,25 @@ var CONTENT: Content = {
         "水没到胸口，人就轻了。"
        ]
       },
-      "makes": []
+      "makes": [
+       {
+        "id": "slipper",
+        "title": "漂回来的一只拖鞋",
+        "text": "昨天漂走的那只，今天在下游的草里。",
+        "rounds": 4,
+        "lv": 1,
+        "requires": {}
+       },
+       {
+        "id": "line",
+        "title": "水没到的地方",
+        "text": "裤腿上一道水印，比上个月高了两指。",
+        "rounds": 6,
+        "lv": 1,
+        "requires": {},
+        "again": true
+       }
+      ]
      },
      {
       "id": "sp_sw_float",
@@ -207342,7 +207796,25 @@ var CONTENT: Content = {
         "蹬一下滑两米。"
        ]
       },
-      "makes": []
+      "makes": [
+       {
+        "id": "across",
+        "title": "头一回游到对岸",
+        "text": "摸着对面的石头，回头看，衣服小得像一块手绢。",
+        "rounds": 5,
+        "lv": 3,
+        "requires": {}
+       },
+       {
+        "id": "dusk",
+        "title": "天黑前的最后一趟",
+        "text": "水比天还亮，你在当中，两头都是岸。",
+        "rounds": 7,
+        "lv": 3,
+        "requires": {},
+        "again": true
+       }
+      ]
      },
      {
       "id": "sp_sw_stone",
@@ -207508,7 +207980,8 @@ var CONTENT: Content = {
       "lv": 6,
       "spots": [
        "palace_pool",
-       "sea_swim"
+       "sea_swim",
+       "river_bank"
       ],
       "anywhere": false,
       "like": "learn_swim",
@@ -207539,14 +208012,33 @@ var CONTENT: Content = {
         "胳膊往远处够。"
        ]
       },
-      "makes": []
+      "makes": [
+       {
+        "id": "breath",
+        "title": "换气没呛着的一趟",
+        "text": "一趟下来，鼻子里一滴水没有。上岸先笑了。",
+        "rounds": 5,
+        "lv": 6,
+        "requires": {}
+       },
+       {
+        "id": "goggles",
+        "title": "勒出两个圈",
+        "text": "眼睛边上两个圈，到晚上吃饭还没下去。",
+        "rounds": 7,
+        "lv": 6,
+        "requires": {},
+        "again": true
+       }
+      ]
      },
      {
       "id": "sp_sw_race",
       "name": "游区里比赛",
       "lv": 7,
       "spots": [
-       "palace_pool"
+       "palace_pool",
+       "river_bank"
       ],
       "anywhere": false,
       "like": "learn_swim",

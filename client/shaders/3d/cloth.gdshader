@@ -94,12 +94,12 @@ float cloth_height(int kind, vec2 m, float fine) {
 		return (1.0 - rib * rib) * 0.8 + 0.35 * smoothstep(0.0, 0.5, v) * (1.0 - smoothstep(0.5, 1.0, v)) * fine;
 	}
 	if (kind == 2) {
-		// 右斜纹：一道道细棱，两毫米多一道；竖着的纱有粗有细（竹节），不能拉成长条，长条看着像毛
-		float w = abs(fract((m.x + m.y * 0.75) * 420.0) - 0.5) * 2.0;
+		// 右斜纹：一道道细棱，一毫米一道（量过四块真牛仔的照片：0.6 到 1.1 毫米，粗了像灯芯绒）；竖着的纱有粗有细（竹节），不能拉成长条，长条看着像毛
+		float w = abs(fract((m.x + m.y * 0.75) * 760.0) - 0.5) * 2.0;
 		return mix(0.5, smoothstep(0.15, 0.85, w), 0.25 + 0.75 * fine) * 0.75 + noise(m * vec2(1000.0, 700.0)) * 0.25 * fine;
 	}
 	if (kind == 4) { // 灯芯绒：一条条竖着的绒棱
-		float w = abs(fract(m.x * 330.0) - 0.5) * 2.0;
+		float w = abs(fract(m.x * 430.0) - 0.5) * 2.0;
 		return (1.0 - w * w) * 0.9 + noise(m * vec2(1400.0, 420.0)) * 0.25 * fine;
 	}
 	if (kind == 5) { // 格子呢：细斜纹
@@ -115,7 +115,7 @@ float cloth_height(int kind, vec2 m, float fine) {
 		return 0.3;
 	}
 	if (kind == 14) { // 洗旧的斜纹布：斜纹浅，起了一点毛
-		return abs(fract((m.x + m.y * 0.75) * 380.0) - 0.5) * 0.7 * fine + noise(m * 600.0) * 0.25;
+		return abs(fract((m.x + m.y * 0.75) * 700.0) - 0.5) * 0.7 * fine + noise(m * 600.0) * 0.25;
 	}
 	if (kind == 1) {
 		return noise(m * 520.0) * 0.6 + noise(m * 1300.0) * 0.5 * fine;

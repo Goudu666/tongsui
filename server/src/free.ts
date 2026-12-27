@@ -22,7 +22,10 @@ interface FreeDoing {
   /** 刚过的那一轮：k 是第几回，变了才是新的 */
   k: number; last?: PursuitTurn;
   /** 上回头上冒的那句 */
-  said?: string;
+  /** 近来头上冒过的话，第几轮说的 */
+  heard?: { [line: string]: number };
+  /** 答了问话得的熟练度，跟下一轮一起涨 */
+  gift?: number;
 }
 
 interface FreeState {
@@ -37,6 +40,8 @@ interface FreeState {
   ask?: { by: Role; due: number; more: number };
   visit?: { n: number; text: string; role?: Role };
   nextVisit: number;
+  /** 近来来过的，先不再来 */
+  visited?: string[];
   /** 这一阵各自做了几轮、做成了几样，收场那一句用 */
   sum: { [R in Role]: { [id: string]: { n: number; made: number; lv0: number } } };
 }
@@ -97,29 +102,47 @@ function freeEnd(s: LifeState, c: Content): LogEntry | null {
     s.world!.actors[r] = k.actor;
     p.needs = { hunger: k.needs.hunger, energy: k.needs.energy, mood: Math.max(k.needs.mood, p.needs.mood), clean: k.needs.clean };
   }
-  var text = freeLine(s, c, f), days = f.day;
+  var e = freeEntry(s, c, f);
   delete s.free;
-  if (!text) return null;
-  var e = lifeEntry(s, "pursuit", text);
-  e.free = { days: days };
-  s.log.push(e);
   return e;
 }
 
-interface LogEntry { free?: { days: number } }
+/** did：各人那几天做得最像样的一件，[几分像样, 怎么写] */
+interface LogEntry { free?: { days: number; did?: { [r in Role]?: [number, string] } } }
 
-function freeLine(s: LifeState, c: Content, f: FreeState): string {
-  var parts: string[] = [], total = 0;
+/** 停下来那几天，长卷上怎么开头。头一回用头一句，往后轮着来 */
+var FREE_HEADS = ["{age} 岁上停了停，多过了 {n} 天。", "{age} 岁那年，日子慢下来 {n} 天。", "{age} 岁的日历上，多出来 {n} 天。", "{age} 岁，有 {n} 天没往前赶。"];
+
+function freeDid(s: LifeState, c: Content, f: FreeState): { [r in Role]?: [number, string] } {
+  var out: { [r in Role]?: [number, string] } = {};
   for (var i = 0; i < ROLES.length; i++) {
     var r = ROLES[i], top = "", n = 0, sum = f.sum[r];
-    for (var id in sum) { total += sum[id].n; if (sum[id].n > n) { n = sum[id].n; top = id; } }
+    for (var id in sum) if (sum[id].n > n) { n = sum[id].n; top = id; }
     var def = pursuitFind(c, top);
     if (!def || n < 3) continue;
-    var lv = pursuitLv(s.persons![r], top), x = sum[top];
-    parts.push(s.persons![r].name + (lv > x.lv0 ? def.name + "练到了 " + lv + " 级" : x.made ? def.name + "，做成了 " + x.made + " 样" : "一直在" + (def.line === "read" ? "" : "练") + def.name));
+    var lv = pursuitLv(s.persons![r], top), x = sum[top], book = def.line === "study", name = book ? "念书" : def.name;
+    out[r] = lv > x.lv0 ? [2, name + (book ? "念到了 " : "练到了 ") + lv + " 级"] : x.made ? [1, name + "，做成了 " + x.made + " 样"] : [0, "一直在" + (book || def.line === "read" ? "" : "练") + name];
   }
-  if (!parts.length || total < 3) return "";
-  return lifeAgeAt(s.turn) + " 岁上停了停，多过了 " + f.day + " 天。" + parts.join("，") + "。";
+  return out;
+}
+
+/** 收场那一句。同一岁里停了几回只留一条：天数加起来，各人留最像样的一件 */
+function freeEntry(s: LifeState, c: Content, f: FreeState): LogEntry | null {
+  var did = freeDid(s, c, f), age = lifeAgeAt(s.turn), at = -1, seen = 0, days = f.day, parts: string[] = [];
+  if (!did.qing && !did.mei) return null;
+  for (var i = 0; i < s.log.length; i++) if (s.log[i].free) { seen++; if (s.log[i].age === age) { at = i; seen--; } }
+  var was = at >= 0 ? s.log[at].free! : null;
+  if (was) days += was.days;
+  for (i = 0; i < ROLES.length; i++) {
+    var r = ROLES[i], old = was && was.did && was.did[r], now = did[r];
+    if (old && (!now || old[0] > now[0])) did[r] = old;
+    if (did[r]) parts.push(s.persons![r].name + did[r]![1]);
+  }
+  var e = lifeEntry(s, "pursuit", FREE_HEADS[seen % FREE_HEADS.length].replace("{age}", String(age)).replace("{n}", String(days)) + parts.join("，") + "。");
+  e.free = { days: days, did: did };
+  if (at >= 0) s.log[at] = e;
+  else s.log.push(e);
+  return e;
 }
 
 /** 走到那一点跟前去：中间的图不一张一张走，到了那张图离要去的地方还差 enter。返回走不到的原因 */
@@ -139,13 +162,17 @@ function freeTravel(s: LifeState, c: Content, role: Role, to: [number, number], 
   return "那儿现在去不了";
 }
 
+/** 孩子上课的地方：大人只在没有别处可去的时候才去 */
+var FREE_CLASS = ["classroom", "middle_class"];
+
 /** 这种做法去哪儿做：够得着的点位里最近的；一处都去不了、又写了 anywhere 的，就地 */
 function freePlace(s: LifeState, c: Content, role: Role, way: PursuitWay): { sp: string | null; to: [number, number] } | null {
-  var a = s.world!.actors[role]!, far = palReach(s, c, role, a), best: Spot | null = null, bd = Infinity;
+  var a = s.world!.actors[role]!, far = palReach(s, c, role, a), best: Spot | null = null, bd = Infinity, grown = lifeAgeAt(s.turn) > 22;
   for (var i = 0; i < way.spots.length; i++) {
     var sp = palSpotOf(c, way.spots[i]), z = sp && palZoneOf(c, sp.zone), sc = sp && palSceneOf(c, sp.scene);
     if (!sp || !z || !sc || birthZoneShut(s, z, role) || (worldSceneAt(c, a.y) !== sc && worldSceneLock(s, c, sc, role))) continue;
     var d = far(sp.at[0], sp.at[1]);
+    if (grown && FREE_CLASS.indexOf(sp.zone) >= 0) d += 1e7;
     if (d < bd) { bd = d; best = sp; }
   }
   if (best) return { sp: best.id, to: [best.at[0], best.at[1]] };
@@ -172,6 +199,8 @@ function freeDo(s: LifeState, c: Content, role: Role, id: string, wayId: string,
   // 一整格换掉。同一样爱好换做法，灵感还在
   var d: FreeDoing = { id: id, way: wayId, st: "go", sp: at.sp, to: at.to, m: 0, n: 0, spark: was && was.id === id ? was.spark : 0, k: was ? was.k : 0 };
   if (self) d.self = true;
+  if (was && was.id === id && was.heard) d.heard = was.heard;
+  if (was && was.id === id && was.gift) d.gift = was.gift;
   freeSet(f, role, d);
   if (!f.sum[role][id]) f.sum[role][id] = { n: 0, made: 0, lv0: pursuitLv(s.persons![role], id) };
   return null;
@@ -244,7 +273,17 @@ function freeTick(s: LifeState, c: Content, min: number, sec: number, spd: numbe
   for (i = 0; i < busy.length; i++) freeStep(s, c, busy[i], min, sec * Math.min(spd, 3), out);
   f.nextVisit -= min;
   if (f.nextVisit <= 0) freeVisit(s, c, busy);
-  freeAskTick(s, c, min / spd);
+  freeAskTick(s, c, sec);
+  return out;
+}
+
+/** 一句话说过以后，隔这么多轮（平常快慢十分钟）才再说 */
+var FREE_HUSH = 30;
+
+function freeHeard(was: { [line: string]: number } | undefined, k: number, say?: string): { [line: string]: number } {
+  var out: { [line: string]: number } = {};
+  for (var x in was) if (k - was![x] < FREE_HUSH) out[x] = was![x];
+  if (say) out[say] = k;
   return out;
 }
 
@@ -259,7 +298,7 @@ function freeStep(s: LifeState, c: Content, role: Role, min: number, walk: numbe
   d.m += min;
   if (d.st === "eat" || d.st === "rest") {
     if (d.m < 30) return;
-    lifeApplySelf(p, d.st === "eat" ? { hunger: 65, mood: 4 } : { energy: 45 });
+    lifeApplySelf(p, d.st === "eat" ? { hunger: 65, mood: 4 } : { energy: 45, mood: 30 });
     d.st = "do";
     d.m = d.held || 0;
     return;
@@ -270,7 +309,8 @@ function freeStep(s: LifeState, c: Content, role: Role, min: number, walk: numbe
     d.m -= 60;
     var ta = f.who[lifeOther(role)], mate = ta && ta.st !== "go" && freeAlive(s, lifeOther(role)) ? { id: ta.id, way: ta.way } : null;
     if (way.who === "duo" && !(mate && mate.id === d.id)) { freeStop(s, role, "TA 走开了，一个人做不来"); return; }
-    var got = pursuitRound(s, c, role, def, way, { spark: d.spark > 0 ? P.spark.x : 1, mate: mate, nth: d.n, at: freeWhere(s, c, role), last: d.said });
+    var got = pursuitRound(s, c, role, def, way, { spark: d.spark > 0 ? P.spark.x : 1, mate: mate, nth: d.n, at: freeWhere(s, c, role), mute: d.heard, gift: d.gift });
+    delete d.gift;
     lifeApplySelf(p, way.needs);
     lifeApplySelf(p, { hunger: -5 });
     if (d.spark > 0) d.spark--;
@@ -284,7 +324,8 @@ function freeStep(s: LifeState, c: Content, role: Role, min: number, walk: numbe
       got.t.made.work = { id: w.id, p: w.p, m: w.m, by: w.by, with: w.with, age: w.age, turn: w.turn, title: w.title, q: w.q, at: w.at };
       if (w.tag) got.t.made.work.tag = w.tag;
     }
-    if (got.t.say) d.said = got.t.say;
+    if (!d.self && (got.t.lv || got.t.made || got.t.step)) f.nextVisit = Math.max(f.nextVisit, FREE_QUIET[0]);
+    d.heard = freeHeard(d.heard, d.k, got.t.say);
     f.sum[role][d.id].n++;
     if (got.t.made && got.t.made.won !== false) f.sum[role][d.id].made++;
     out.logs = out.logs.concat(got.logs);
@@ -294,9 +335,9 @@ function freeStep(s: LifeState, c: Content, role: Role, min: number, walk: numbe
     if (d.self && got.t.open && got.t.open.length) freePick(s, c, role, d.id);
   }
   if (f.who[role] !== d) return;
-  if (p.needs.hunger < 25 || p.needs.energy < 12) {
+  if (p.needs.hunger < 25 || p.needs.energy < 12 || p.needs.mood < 15) {
     d.held = d.m;
-    d.st = p.needs.hunger < 25 ? "eat" : "rest";
+    d.st = p.needs.hunger < 25 ? "eat" : "rest"; // 心情见了底也歇一会儿：一直闷着头，越做越慢
     d.m = 0;
   }
 }
@@ -333,24 +374,28 @@ function freeDawn(s: LifeState, c: Content): void {
   }
 }
 
+/** 安静多少分钟来个小岔子（平常快慢八十到一百二十秒）。升了级、做成了、有进展就重新数：热闹的时候不凑，闷的时候才来 */
+var FREE_QUIET = [240, 120];
+
 /** 做着做着来的小岔子：不弹卡，飘一句，心情好一点，或者来了灵感 */
 function freeVisit(s: LifeState, c: Content, busy: Role[]): void {
   var f = s.free!, age = lifeAgeAt(s.turn), P = c.pursuits!;
-  f.nextVisit = 480 + freeRand(s) * 420;
+  f.nextVisit = FREE_QUIET[0] + freeRand(s) * FREE_QUIET[1];
   var doing = busy.filter(function (r) { return f.who[r]!.st === "do"; });
   if (!doing.length) { f.nextVisit = 60; return; }
   var lines = doing.map(function (r) { return pursuitFind(c, f.who[r]!.id)!.line; });
-  var last = f.visit ? f.visit.text : "";
-  var can = P.visits.filter(function (v) { return v.text !== last && (!v.ages || (age >= v.ages[0] && age <= v.ages[1])) && (!v.line || lines.indexOf(v.line as any) >= 0); });
+  var past = f.visited || [];
+  var can = P.visits.filter(function (v) { return past.indexOf(v.text) < 0 && (!v.ages || (age >= v.ages[0] && age <= v.ages[1])) && (!v.line || lines.indexOf(v.line as any) >= 0); });
   var own = can.filter(function (v) { return !!v.line; });
   if (own.length && freeRand(s) < 0.6) can = own; // 一多半认得他在干什么
-  if (!can.length) return;
+  if (!can.length) { f.visited = past.slice(-3); return; }
   var v = can[Math.floor(freeRand(s) * can.length)];
   for (var i = 0; i < doing.length; i++) {
     if (v.line && lines[i] !== v.line) continue;
     if (v.mood) lifeApplySelf(s.persons![doing[i]], { mood: v.mood });
     if (v.spark) f.who[doing[i]]!.spark = Math.max(f.who[doing[i]]!.spark, P.spark.rounds);
   }
+  f.visited = past.concat([v.text]).slice(-8);
   f.visit = { n: (f.visit ? f.visit.n : 0) + 1, text: v.text };
 }
 

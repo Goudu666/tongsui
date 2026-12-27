@@ -67,8 +67,8 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 
 ## Blender 做的街上小件（set3d.prop）
 func _props() -> void:
-	prop("suitcase", Vector3(4.2, 0, -1.0), 0.2)
-	prop("suitcase", Vector3(4.75, 0, -1.15), -0.15, 0.8)
+	prop("suitcase_old", Vector3(4.2, 0, -1.0), 0.2)
+	prop("suitcase_tan", Vector3(4.95, 0, -1.15), -0.15, 0.85)
 	prop("trash_bins", Vector3(6.5, 0, -1.3))
 	prop("bicycle", Vector3(13.0, 0, -1.0), 0.05)
 	prop("bicycle", Vector3(13.8, 0, -1.2), -0.05)
@@ -77,6 +77,7 @@ func _props() -> void:
 	prop("vending", Vector3(26.95, 0, -1.9))
 	prop("trash_bins", Vector3(25.5, 0, -1.3))
 	prop("boxes", Vector3(33.4, 0, -1.2))
+	prop("hand_truck", Vector3(34.35, 0, -1.15), -0.35)
 	prop("trike", Vector3(36.6, 0, -1.1))
 	# 会动的小东西（critters3d.gd）
 	sparrows(Vector3(11.2, 0.0, 0.5), 4)

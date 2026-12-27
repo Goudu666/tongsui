@@ -138,8 +138,46 @@ def hat(m, J, c, big):
     return v.astype(np.float32)
 
 
+def crown(m, J):
+    """前进帽的侧面以前是几段直线连的，有一道硬棱：抹顺了。整片在头骨以上、高过八厘米的那一件才算帽身，帽口、帽檐不动。法线跟着重算。"""
+    v, t = m["v"].astype(float), m["t"]
+    head = J["head"][1]
+    w = np.unique(np.round(v * 2e4).astype(np.int64), axis=0, return_inverse=True)[1].ravel()
+    f, n = w[t], w.max() + 1
+    e = np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]])
+    k = connected_components(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), (n, n)), directed=False)[1]
+    p = np.zeros((n, 3))
+    p[w] = v
+    did = np.zeros(n, bool)
+    for i in np.unique(k[p[:, 1] > head + .05]):
+        q = k == i
+        if p[q, 1].min() < head or np.ptp(p[q, 1]) < .08 or np.ptp(p[q, 0]) < .14:
+            continue
+        g, c = np.unique(np.sort(e[q[e[:, 0]]], 1), axis=0, return_counts=True)
+        rim = np.zeros(n, bool)
+        rim[g[c == 1]] = True
+        A = coo_matrix((np.ones(2 * len(g)), (np.r_[g[:, 0], g[:, 1]], np.r_[g[:, 1], g[:, 0]])), (n, n)).tocsr()
+        deg = np.maximum(np.asarray(A.sum(1)).ravel(), 1)[:, None]
+        go = q & ~rim
+        for lam in (.5, -.53) * 9:                          # 一收一放（Taubin），抹掉棱、不缩小
+            p[go] += lam * ((A @ p) / deg - p)[go]
+        did |= go
+    x = np.cross(p[f[:, 1]] - p[f[:, 0]], p[f[:, 2]] - p[f[:, 0]])
+    fn = np.zeros((n, 3))
+    for i in range(3):
+        np.add.at(fn, f[:, i], x)
+    fn /= np.maximum(np.linalg.norm(fn, axis=1, keepdims=True), 1e-12)
+    on = did[w]
+    out, nn = v.copy(), m["n"].copy()
+    out[on] = p[w[on]]
+    if on.any():
+        nn[on] = fn[w[on]] * np.sign((fn[w[on]] * nn[on]).sum(1).mean())
+    m["n"][:] = nn
+    return out.astype(np.float32)
+
+
 def patch(path, how, *k):
-    """改做好的 glb：只动位置那一段，别的字节原样。"""
+    """改做好的 glb：只动位置和法线（how 改了 m["n"] 才动）两段，别的字节原样。"""
     d = bytearray(open(path, "rb").read())
     n = struct.unpack("<I", d[12:16])[0]
     j = json.loads(d[20:20 + n])
@@ -156,14 +194,16 @@ def patch(path, how, *k):
     J = {j["nodes"][i]["name"]: np.linalg.inv(b.reshape(4, 4).T)[:3, 3] for i, b in zip(s["joints"], acc(s["inverseBindMatrices"])[0])}
     v, o = acc(p["attributes"]["POSITION"])
     col = acc(p["attributes"]["COLOR_0"])[0]
-    m = dict(v=v.copy(), t=acc(p["indices"])[0].reshape(-1, 3).astype(int), col=col / 255 if col.dtype == np.uint8 else col)
+    nn, no = acc(p["attributes"]["NORMAL"])
+    m = dict(v=v.copy(), n=nn.copy(), t=acc(p["indices"])[0].reshape(-1, 3).astype(int), col=col / 255 if col.dtype == np.uint8 else col)
     w = how(m, J, *k)
-    del v
+    del v, nn
     a = j["accessors"][p["attributes"]["POSITION"]]
     a["min"], a["max"] = [float(x) for x in w.min(0)], [float(x) for x in w.max(0)]
     head = json.dumps(j, separators=(",", ":"), ensure_ascii=False).encode()
     head += b" " * (-len(head) % 4)
     d[o:o + w.nbytes] = w.astype("<f4").tobytes()
+    d[no:no + m["n"].nbytes] = m["n"].astype("<f4").tobytes()
     body = bytes(d[at - 8:])
     open(path, "wb").write(b"glTF" + struct.pack("<II", 2, 20 + len(head) + len(body)) + struct.pack("<I", len(head)) + b"JSON" + head + body)
     print("%s 动了 %d 个点，最多 %.1f 厘米" % (path.split("/")[-1], (np.abs(w - m["v"]).max(1) > 1e-4).sum(), np.abs(w - m["v"]).max() * 100))
@@ -181,6 +221,9 @@ if __name__ == "__main__":
     elif sys.argv[1] == "--hat":                            # taper.py --hat 几倍 头心x 头心y 头心z 文件...（头心同上）
         for f in sys.argv[6:]:
             patch(f, hat, np.array(list(map(float, sys.argv[3:6]))), float(sys.argv[2]))
+    elif sys.argv[1] == "--crown":                          # taper.py --crown 文件...（老的前进帽，跑一次就够；新做的帽子已经是顺的）
+        for f in sys.argv[2:]:
+            patch(f, crown)
     else:
         files = [x for x in sys.argv[1:] if x.endswith(".glb")]
         for f in files:

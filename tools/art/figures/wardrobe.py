@@ -1635,10 +1635,11 @@ def flat_cap(b, slot="trim", rise=1.0, big=1.0):
     co, si = np.cos(az), np.sin(az)                   # 0 朝前
     tilt = lambda x, z: .16 * z - .02                 # 前低后高的反过来：帽口前头高、后头压到后脑
     X = []
+    prof = PchipInterpolator([0, .10, .30, .55, .80, 1], np.stack([[1.02, 1.06, 1.20, 1.10, .66, .0], [.36, .46, .72, .98, 1.12, 1.16]], 1))   # 顺滑的：折线连出来帽身上有一道硬棱
     for i, u in enumerate(np.linspace(0, 1, m)):      # 0 帽口 → 1 顶心
         # 帽身先往外鼓出去，再扁扁地收到顶；前头被檐压住，往前拱
-        k = np.interp(u, [0, .10, .30, .55, .80, 1], [1.02, 1.06, 1.20, 1.10, .66, .0])
-        y = np.interp(u, [0, .10, .30, .55, .80, 1], [.36, .46, .72, .98, 1.12, 1.16]) * rise
+        k, y = prof(u)
+        y = y * rise
         lobes = 1 + .012 * np.cos(az * 8) * np.sin(np.pi * u)
         x, z = si * k * lobes, co * k * lobes
         z = z + .06 * np.sin(np.pi * min(u * 1.6, 1)) * np.maximum(co, 0)

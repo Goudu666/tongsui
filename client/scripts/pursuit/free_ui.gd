@@ -16,6 +16,7 @@ extends Control
 const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
 const Speech := preload("res://scripts/ui/speech.gd")
+const Director := preload("res://scripts/world3d/director3d.gd")
 const Unveil := preload("res://scripts/ui/unveil.gd")
 const T := preload("res://scripts/pursuit/free_text.gd")
 const Bits := preload("res://scripts/pursuit/free_bits.gd")
@@ -33,6 +34,7 @@ const MADE_SECS := 6.0
 const STEP_SECS := 9.0
 const FEW := 8             ## 挑的那页先摆几种做法：两排，底下的按钮不用翻
 const STUCK_SECS := 40.0
+const HEAD_R := 0.20       ## 脑袋连头发多大（米，照 stage3d.FIG_SCALE 放大过的）
 const SAY_AFTER := 1.7    ## 飘的数字先走，话后冒，别叠在一处
 
 var m: Node                        ## main.gd
@@ -284,6 +286,8 @@ func _hear_round(role: String, d: Dictionary, fine: Dictionary) -> void:
 		_step_until = _t + STEP_SECS
 	if last.get("lv") != null:
 		_queue.append(["lv", {"id": str(d.id), "lv": int(last.lv), "rank": str(last.get("rank", "")), "over": str(T.dict(last.get("over")).get("text", "")), "open": T.list(last.get("open"))}])
+	if last.get("ring") != null:
+		_queue.append(["lv", {"id": str(d.id), "lv": T.TOP, "ring": int(last.ring), "rank": "", "over": "", "open": []}])
 	if last.get("made") is Dictionary:
 		_keep(last.made.get("work"))
 		_queue.append(["made", {"id": str(d.id), "made": last.made}])
@@ -523,7 +527,7 @@ func _lay(delta: float) -> void:
 	if str(me.get("st", "")) == "do" and not bool(state.get("night", false)):
 		_min = minf(60.0, _min + delta * float(state.get("spd", 3)))
 	var target := T.bar(m.content, row, _min if not me.is_empty() else 0.0, T.gain_of(m.content, w, T.dict(me.get("last"))))
-	var of := "%s%d" % [id, int(row[0])]
+	var of := "%s%d.%d" % [id, int(row[0]), int(row[3]) if row.size() > 3 else 0]
 	if of != _bar_of:
 		_bar_of = of
 		_bar = target if not me.is_empty() else float(row[1]) / 100.0
@@ -534,11 +538,13 @@ func _lay(delta: float) -> void:
 	strip.doing = T.doing(m.content, me) if not me.is_empty() else ("停着手" if id != "" else "")
 	strip.lv = int(row[0])
 	strip.rank = T.rank(h, int(row[0])) if not h.is_empty() else ""
+	if row.size() > 3 and int(row[3]) > 0:
+		strip.rank = "功夫第 %d 层" % int(row[3])
 	strip.sub = T.pct_text(row) if not h.is_empty() else "右下角挑"
 	if str(me.get("st", "")) == "do":  # 正做着：离下一级还要几分钟；叫法和「下一级会什么」轮着写
 		var left := T.eta(m.content, row, _min, T.gain_of(m.content, w, T.dict(me.get("last"))), int(state.get("spd", 3)))
 		if left != "":
-			strip.sub = "%d 级，%s" % [int(row[0]) + 1, left]
+			strip.sub = "%s，%s" % [T.next_name(row), left]
 		var next := T.next_open(h, int(row[0]), _age(), _flags())
 		if not next.is_empty() and fmod(_t, 14.0) > 7.0:
 			strip.rank = "%d 级会：%s" % [int(next[0]), str(next[1][0])]
@@ -609,7 +615,44 @@ func _draw() -> void:
 		var dx := 0.0
 		if mate is Vector2 and absf(mate.x - at.x) < 460.0:
 			dx = -120.0 if at.x <= mate.x else 120.0
-		Speech.draw(self, P.font(), str(_say[r].text), (at + Vector2(dx, -34.0)).round(), view, P.role_color(r))
+		var text := str(_say[r].text)
+		var need := Speech.size_of(P.font(), text)
+		var face := _face(r)
+		if face.size.x > 0.0 and face.position.y - 10.0 - Speech.TAIL - need.y >= view.position.y + Speech.MARGIN:
+			at = Vector2(face.get_center().x, face.position.y - 10.0)  # 坐着的：头上有地方，就挨着头顶
+		elif face.size.x > 0.0:
+			# 站着的大人头顶挨着顶上那几条，照旧摆就盖住脸：挪到脸旁边，背着 TA 的那一侧
+			var left: bool = mate is Vector2 and at.x <= mate.x
+			var side := beside(face, need, view, left, m.hud.strip_rect(), m.hud.left_end(), m.hud.right_slot_top() + 80.0)
+			Speech.draw(self, P.font(), text, side[0], side[1], P.role_color(r), Vector2.LEFT if left else Vector2.RIGHT)
+			continue
+		else:
+			at += Vector2(dx, -34.0)
+		Speech.draw(self, P.font(), text, at.round(), view, P.role_color(r))
+
+
+## 脸在屏幕哪儿（问 3D 里那个人的头骨，坐着站着都准）；没有 3D 的机器上是空的
+func _face(role: String) -> Rect2:
+	var st: Variant = m.world.stage3d
+	if st == null or not st.active() or not st.figures.has(role) or not st.figures[role].visible:
+		return Rect2()
+	var mid: Vector3 = Director.head_of(st.figures[role])
+	var k := size / Vector2(st.vp.size)
+	var c: Vector2 = st.cam.unproject_position(mid) * k
+	var up: Vector2 = st.cam.unproject_position(mid + Vector3.UP * HEAD_R) * k
+	var half := c.distance_to(up)
+	return Rect2(c - Vector2(half, half), Vector2(half, half) * 2.0)
+
+
+## 话摆在脸旁边：[尖儿指哪一点, 能摆的地方]。要是会压着角上的牌子（left_card、right_card 是它们的下沿），就降到牌子底下去
+static func beside(face: Rect2, need: Vector2, view: Rect2, left: bool, strip: Rect2, left_card: float, right_card: float) -> Array:
+	var at := Vector2(face.position.x - 6.0 if left else face.end.x + 6.0, face.get_center().y).round()
+	var over := at.x - Speech.TAIL - need.x < strip.position.x if left else at.x + Speech.TAIL + need.x > strip.end.x
+	var room := view
+	if over:
+		room.position.y = maxf(view.position.y, (left_card if left else right_card) - Speech.MARGIN + 8.0)
+		room.size.y = view.end.y - room.position.y
+	return [at, room]
 
 
 # ---------- 升级、做成了 ----------
@@ -626,7 +669,7 @@ func _drop_next() -> void:
 
 func _show_level(d: Dictionary) -> void:
 	var h := T.hobby(m.content, str(d.id))
-	var b := Bits.LevelUp.new(_color(), str(h.get("name", "")), int(d.lv), str(d.rank), d.open, str(d.get("over", "")))
+	var b := Bits.LevelUp.new(_color(), str(h.get("name", "")), int(d.lv), str(d.rank), d.open, str(d.get("over", "")), int(d.get("ring", 0)))
 	_shown = b
 	add_child(b)
 	# 贴着底边、两排按钮中间升上来：摆上头正好盖住两张脸
@@ -658,7 +701,7 @@ func _show_made(d: Dictionary) -> void:
 	if str(h.get("line", "")) == "paint" and d.made.get("work") is Dictionary and ResourceLoader.exists(PAINT_ART):
 		pic = Control.new()
 		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var hung: Control = load(PAINT_ART).show_on(pic, d.made.work)
+		var hung: Control = load(PAINT_ART).show_on(pic, d.made.work, false)
 		var full := hung.get_combined_minimum_size()
 		hung.size = full
 		var k := minf((Bits.Made.W - 28.0) / full.x, ART_H / full.y)  # 横的顶满宽，竖的（画像）顶满高
@@ -917,7 +960,7 @@ class _Progress extends Control:
 		if not ta.is_empty() and int(ta[0]) > 0:
 			Kit.text(self, Vector2(right, 36.0), "%s %d 级" % [ta_name, int(ta[0])], P.FS_CAPTION, P.INK_MID, true, -1.0, P.display())
 		var bar := Rect2(92.0, 58.0, size.x * 0.42, 20.0)
-		Ink.draw_bar(self, bar, 1.0 if int(row[2]) == 1 or int(row[0]) >= T.TOP else float(row[1]) / 100.0, color)
+		Ink.draw_bar(self, bar, 1.0 if int(row[2]) == 1 or int(row[0]) >= T.TOP and row.size() < 4 else float(row[1]) / 100.0, color)
 		Kit.text(self, Vector2(bar.end.x + 18.0, 77.0), T.pct_text(row), P.FS_CAPTION, P.INK, false, -1.0, P.display())
 		if not next.is_empty():
 			var say := "%d 级会：%s" % [int(next[0]), "、".join(PackedStringArray(next[1]))]

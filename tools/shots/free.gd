@@ -1,7 +1,7 @@
 extends SceneTree
 ## 爱好的界面快照（docs/PURSUITS.md）：入口、挑的那页、做着的样子、过一轮飘的字、升级、做成东西、TA 想走。
 ##   xvfb-run -a -s "-screen 0 2600x1300x24" godot --path client --rendering-driver opengl3 --resolution 1920x1080 --fixed-fps 60 \
-##     --script res://../tools/shots/free.gd -- --out=<目录> [--flat] [--notch=96] [--only=entry,pick,doing,round,level,made,paint,ask,wall,knock,idle]
+##     --script res://../tools/shots/free.gd -- --out=<目录> [--flat] [--notch=96] [--only=entry,pick,doing,round,level,made,paint,ask,wall,ring,knock,pingpong,sing,huqin,idle]
 ## 数据是假的，形状和服务器发来的一样；爱好和做法是真内容。
 
 var out_dir := "user://shots"
@@ -53,10 +53,10 @@ func _spot(id: String) -> Array:
 	return [1610, 720]
 
 
-func _world(free: Dictionary, act: Variant = null, spot := "") -> void:
+func _world(free: Dictionary, act: Variant = null, spot := "", ta: Variant = null) -> void:
 	var at := _spot(spot) if spot != "" else [1610, 720]
 	var w := {"tick": int(main.last_world.get("tick", 0)) + 2, "minute": 1000.0, "slot": 3, "ready": {"qing": false, "mei": false}, "playing": false, "rest": true, "event": null,
-		"actors": {"qing": {"x": at[0], "y": at[1], "act": act, "spot": spot if spot != "" else null, "sleep": false}, "mei": {"x": at[0] + 150, "y": at[1], "act": null, "spot": null, "sleep": false}},
+		"actors": {"qing": {"x": at[0], "y": at[1], "act": act, "spot": spot if spot != "" else null, "sleep": false}, "mei": {"x": at[0] + 150, "y": at[1], "act": ta, "spot": null, "sleep": false}},
 		"needs": {"qing": {"hunger": 72, "energy": 58, "mood": 81}}, "money": {"qing": 46}, "bond": {"sync": 30, "close": 58},
 		"goals": {"qing": null, "mei": null}, "stats": {"qing": {"body": 4.1, "mind": 5.6, "charm": 6.3, "luck": 5.0}, "mei": {"body": 4.4, "mind": 6.6, "charm": 6.9, "luck": 3.0}},
 		"fine": {"qing": {"body": 41.2, "mind": 56.4, "charm": 63.7}}, "eff": {"qing": 1.1, "mei": 0.9}, "story": {"chapter": 3, "title": "长个子", "next": {"qing": null, "mei": null}},
@@ -155,13 +155,16 @@ func _run() -> void:
 		await _wait(6.0)
 	if _wants("paint"):
 		var pd := _doing({"xp": 14.0, "s": {}, "money": 0, "made": {"title": "窗台上的影子", "text": "画完才看见，影子里有两个人。", "q": 82, "with": false,
-			"work": {"id": 3, "p": "paint", "m": "water", "by": "qing", "with": false, "age": 30, "turn": 60, "title": "窗台上的影子", "q": 82, "tag": "water", "at": "compound|1610|autumn|1010|1"}}}, 9)
+			"work": {"id": 3, "p": "paint", "m": "water", "by": "qing", "with": false, "age": 30, "turn": 60, "title": "窗台上的影子", "q": 82, "tag": "water", "at": "%s|1610|autumn|1010|1" % str(main.world.scene.id)}}}, 9)
 		pd.who.qing.merge({"id": "paint", "way": "pt_doodle", "make": null}, true)
 		_world(_doing(null, 8), "sketch", at)
 		await _wait(0.4)
 		pd.who.qing.k = 9
 		_world(pd, "sketch", at)
-		await _wait(5.0)
+		await _wait(1.0)
+		for i in 12:  # 画要真画几帧才成，再等它一笔笔露完
+			await process_frame
+		await _wait(1.6)
 		await _snap("paint")
 	if _wants("ask"):
 		_world(_doing(null, 7, {"ask": {"by": "mei", "left": 3, "more": 2}}), "huqin", at)
@@ -176,11 +179,29 @@ func _run() -> void:
 		_world(q, "huqin", at)
 		await _wait(0.6)
 		await _snap("wall")
+	if _wants("ring"):
+		pursuit.guitar = [10, 34, 0, 3]
+		_world(_doing({"xp": 14.0, "s": {"charm": 0.04}, "money": 0, "ring": 3}, 11), "huqin", at)
+		await _wait(1.4)
+		await _snap("ring")
+		await _wait(6.0)
 	if _wants("knock"):
 		pursuit.guitar = [3, 40, 0]
 		_world(_doing(null, 7, {"knock": {"role": "qing", "id": "ak_mu_hum", "text": "楼下有人在哼你昨天弹的那段，哼错了一个音。", "options": ["照错的弹一遍", "探头教一句"]}}), "huqin", at)
 		await _wait(0.6)
 		await _snap("knock")
+	for d in [["pingpong", "sp_pp_yard", "club_sport"], ["sing", "mu_sg_hall", "choir"], ["huqin", "mu_hq_bridge", "huqin"]]:
+		if not _wants(d[0]):
+			continue
+		# 两个人一起做同一样：手上的动作对不对得上
+		pursuit[d[0]] = [6, 40, 0]
+		var both := _doing(null, 7)
+		for r in ["qing", "mei"]:
+			both.who[r].merge({"id": d[0], "way": d[1], "st": "do", "make": null}, true)
+		_world(both, d[2], at, d[2])
+
+		await _wait(3.0)
+		await _snap(d[0])
 	if _wants("idle"):
 		var g := _doing(null, 7)
 		g.who.erase("qing")

@@ -193,8 +193,10 @@ function pursuitGain(s: LifeState, c: Content, role: Role, def: PursuitDef, xp: 
     var best: StatKey = "mind", bv = -1, sum: any = {};
     def.ways.forEach(function (w) { for (var sk in w.stats) { sum[sk] = (sum[sk] || 0) + (w.stats as any)[sk]; if (sum[sk] > bv) { bv = sum[sk]; best = sk as StatKey; } } });
     var before = p.stats[best];
-    p.stats[best] = lifeClamp(Math.round((before + P.levelStat * (lv - e.lv)) * 1000) / 1000, 0, 10);
-    out.s[best] = Math.round(((out.s[best] || 0) + p.stats[best] - before) * 1000) / 1000;
+    if (top >= 10) { // 只有停下来练的才另加：平常做事该长多少，成长规则已经算过了
+      p.stats[best] = lifeClamp(Math.round((before + P.levelStat * (lv - e.lv)) * 1000) / 1000, 0, 10);
+      out.s[best] = Math.round(((out.s[best] || 0) + p.stats[best] - before) * 1000) / 1000;
+    }
     out.lv = lv;
     out.rank = def.ranks[lv - 1];
     out.open = def.ways.filter(function (w) { return w.lv > e.lv && w.lv <= lv && pursuitMeets(p, age, w.requires); }).map(function (w) { return w.name; });

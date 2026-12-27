@@ -46,6 +46,13 @@ func _tie(id: String) -> Array:
 	return t if t.size() >= 5 else [0, 0, 0, 0, ""]
 
 
+## 对门那位：[名字, TA 和这位处到第几层, TA 为这位做过的事]
+func _ta(id: String) -> Array:
+	var you := "mei" if _role() == "qing" else "qing"
+	var t := T.list(T.dict(now.get(you)).get(id))
+	return [str(ui.m.names.get(you, "TA")), int(t[1]) if t.size() >= 5 else 0, str(t[4]) if t.size() >= 5 else ""]
+
+
 func _met() -> Array:
 	return Book.defs(ui.m.content).filter(func(d): return not _life(str(d.id)).is_empty() and not T.list(T.dict(now.get(_role())).get(str(d.id))).is_empty())
 
@@ -162,6 +169,10 @@ func _fill_one(to: VBoxContainer, hob: Dictionary, mine: Array, d: Dictionary) -
 	head.add_theme_constant_override("separation", 20)
 	to.add_child(head)
 	var top := Head.new(ui.m.content, d, life, tie, _face_age(d, life), _state(d, life, tie), ui._color())
+	var ta := _ta(id)
+	if ta[1] >= 1:
+		top.also = "%s：%s" % [ta[0], Book.book(ui.m.content).names[ta[1]]]
+		top.also_color = P.MEI if _role() == "qing" else P.QING
 	head.add_child(top)
 	if not gone:
 		var keep: Bits.Key
@@ -186,10 +197,20 @@ func _fill_one(to: VBoxContainer, hob: Dictionary, mine: Array, d: Dictionary) -
 		var say := Book.between(ui.m.content, d, str(x[1]))
 		if say != "":
 			rows.append([int(x[0]), say, "cold" if str(x[1]).begins_with("!") else "you"])
+	var told := str(tie[5]).split(",", false) if tie.size() > 5 else PackedStringArray()
+	var heard: Array = []  # 刚听来的那一件：多早以前的事，也先摆出来
+	for x in Book.marks(str(ta[2])):  # 对门为这位做过、听这位说起过的
+		if told.has(str(x[1])):
+			rows.append([int(x[0]), Book.theirs(str(ta[0]), Book.between(ui.m.content, d, str(x[1]))), "ta", ["听%s说的" % Book.called(d, _face_age(d, life)), false]])
+			if told[-1] == str(x[1]):
+				heard = rows[-1]
 	var order := range(rows.size())
 	order.sort_custom(func(a, b): return rows[a][0] > rows[b][0] or rows[a][0] == rows[b][0] and a > b)
 	var sorted := order.map(func(i): return rows[i])
-	to.add_child(Sheet.new("%s的日子" % Book.called(d, _face_age(d, life)), sorted if _all else sorted.slice(0, LINES), ui._color(), Callable() if _all or sorted.size() <= LINES else func():
+	var short := sorted.slice(0, LINES)
+	if not heard.is_empty() and not short.has(heard):
+		short[-1] = heard
+	to.add_child(Sheet.new("%s的日子" % Book.called(d, _face_age(d, life)), sorted if _all else short, ui._color(), Callable() if _all or sorted.size() <= LINES else func():
 		_all = true
 		ui.refill()))
 
@@ -369,6 +390,8 @@ class Head extends Control:
 	var title := ""
 	var lines: Array = []
 	var color := P.QING
+	var also := ""             ## 对门和这位处到第几层
+	var also_color := P.MEI
 
 	func _init(content: Dictionary, def: Dictionary, life: Array, tie: Array, age: int, doing: String, c: Color) -> void:
 		d = def
@@ -387,7 +410,9 @@ class Head extends Control:
 		if face != null:
 			draw_texture_rect(face, Rect2(r.position + Vector2(3, 5), Vector2(152, 152)), false)
 		var x := 186.0
-		Kit.text(self, Vector2(x, 40.0), title, P.FS_H, P.INK, false, size.x - x, P.serif())
+		var w := Kit.text(self, Vector2(x, 40.0), title, P.FS_H, P.INK, false, size.x - x, P.serif())
+		if also != "":
+			Kit.text(self, Vector2(x + w + 14.0, 38.0), also, P.FS_CAPTION, also_color.darkened(0.12), false, size.x - x - w - 14.0, P.display())
 		for i in lines.size():
 			Kit.text(self, Vector2(x, 74.0 + i * 30.0), str(lines[i]), P.FS_CAPTION, P.INK if i == lines.size() - 1 else P.INK_MID, false, size.x - x)
 
@@ -456,7 +481,7 @@ class Sheet extends PanelContainer:
 			var row := HBoxContainer.new()
 			row.add_theme_constant_override("separation", 12)
 			box.add_child(row)
-			var ink: Color = {"you": c.darkened(0.2), "cold": Color("#B4341F")}.get(str(x[2]), P.INK)
+			var ink: Color = {"you": c.darkened(0.2), "cold": Color("#B4341F"), "ta": (P.QING if c == P.MEI else P.MEI).darkened(0.2)}.get(str(x[2]), P.INK)
 			var when := Kit.label(row, "%d 岁" % int(x[0]), P.FS_CAPTION, P.INK_MID)
 			when.autowrap_mode = TextServer.AUTOWRAP_OFF
 			when.custom_minimum_size.x = 66

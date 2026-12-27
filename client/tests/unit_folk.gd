@@ -95,6 +95,7 @@ func _run() -> void:
 	check(loose.is_empty(), "样样写得出跟我什么关系（说不出的 %d 件：%s）" % [loose.size(), loose])
 	var tian := Book.find(content, "tian")
 	check(Book.touch(content, tian, "open", ";24,lent") == ["开馆子的钱，有你一份", true] and Book.touch(content, tian, "open", "")[0] == "往后能去：给田壮跑堂、和田壮试新菜", "借过钱的，写里头有你一份；没借过的，写往后能去跑堂")
+	check(Book.theirs("阿蘅", "给过田壮一个鸡蛋") == "阿蘅给过田壮一个鸡蛋" and Book.theirs("阿蘅", "开馆子的钱，有你一份") == "开馆子的钱，有阿蘅一份", "对门做过的事，读得顺")
 	# ---- 一辈子走完：来送的人 ----
 	var Farewell := load("res://scripts/ui/folk_farewell.gd")
 	var over := {"persons": {"qing": {"diedAtAge": 70}}, "part_folk": {"age": 80, "who": {"tian": ["", ";7,meet"], "ding": ["", ";5,meet", "died", 30], "wei": ["", ";9,meet", "died", 77], "qin": ["", ";8,meet"]},

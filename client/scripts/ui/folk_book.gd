@@ -184,6 +184,11 @@ static func between(content: Dictionary, d: Dictionary, key: String) -> String:
 	return str(d.get("mems", {}).get(key, ""))
 
 
+## 对门为这位做过的那一件，写成看的人读得顺的一句：「给过田壮一个鸡蛋」前头加名字，「有你一份」换成名字
+static func theirs(name_: String, did_: String) -> String:
+	return did_.replace("你", name_) if did_.contains("你") else name_ + did_
+
+
 static var _sheet: Texture2D
 
 static func face(content: Variant, d: Dictionary, age: int) -> Texture2D:

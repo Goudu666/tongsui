@@ -39,9 +39,33 @@ function folkPeace(s: LifeState, c: Content, role: Role, who: string, d: number)
   folkNear(s, c, role, who, d);
 }
 
+/** 对门为这位做过、我还没听说过的一件，由这位自己说出来：「阿蘅 10 岁那年，给过我一个鸡蛋。没跟你提过吧？」 */
+function folkLeak(s: LifeState, c: Content, role: Role, def: FolkDef): { key: string; text: string } | null {
+  var f = s.folk!, you = lifeOther(role), ta = s.persons![you], theirs = f.tie[you][def.id], mine = f.tie[role][def.id];
+  if (!mine || !theirs || folkLv(c, mine) < 1) return null;
+  var news = theirs.mem.split(";").filter(function (n) { var k = n.split(",")[1]; return !!k && !!def.mems[k] && (mine.told || "").indexOf("," + k + ",") < 0; });
+  if (!news.length) return null;
+  var p = news[0].split(","), did = def.mems[p[1]].split(def.name).join("我"), ends = ta.alive ? c.folk!.leak.near : c.folk!.leak.gone;
+  return { key: p[1], text: (did.indexOf("你") < 0 ? ta.name + " " + p[0] + " 岁那年，" + did : p[0] + " 岁那年，" + did.split("你").join(ta.name)) + "。" + ends[Math.floor(folkDice(s, "leak" + role + def.id + p[1]) * ends.length)] };
+}
+
+/** 听这位说起过了：记下，心里一热 */
+function folkTold(s: LifeState, role: Role, id: string, key: string): void {
+  var tie = folkTie(s.folk!, role, id);
+  tie.told = (tie.told || ",") + key + ",";
+  lifeApplySelf(s.persons![role], { mood: 5 });
+}
+
+/** 你们俩都跟这位说得上话：随口捎一句对门的 */
+function folkBoth(s: LifeState, c: Content, role: Role, def: FolkDef): string[] {
+  var you = lifeOther(role), ta = s.persons![you];
+  if (!ta.alive || outsideFar(s, c, you) || folkLv(c, s.folk!.tie[role][def.id]) < 2 || folkLv(c, s.folk!.tie[you][def.id]) < 2 || s.folk!.tie[you][def.id].cold) return [];
+  return c.folk!.both.map(function (t) { return t.split("{ta}").join(ta.name); });
+}
+
 /** 飘过去的一句：两位街坊撞在一起的事；常走动的路过搭句话，先挑记着你做过什么的 */
-function folkVisits(s: LifeState, c: Content, role: Role): { text: string; mood?: number }[] {
-  var f = s.folk, out: { text: string; mood?: number }[] = [];
+function folkVisits(s: LifeState, c: Content, role: Role): { text: string; mood?: number; said?: () => void }[] {
+  var f = s.folk, out: { text: string; mood?: number; said?: () => void }[] = [];
   if (!f || outsideFar(s, c, role)) return out;
   c.folk!.beats.forEach(function (b) {
     if (f!.age >= b.ages[0] && f!.age <= b.ages[1] && folkWith(f!, b.with) && b.who.every(function (x) { return folkHere(f!.who[x]); })) out.push({ text: b.text, mood: 3 });
@@ -52,6 +76,9 @@ function folkVisits(s: LifeState, c: Content, role: Role): { text: string; mood?
     def.says.forEach(function (x) {
       if (folkMeets(f!.who[def.id], x, f!.age) && (!x.mem || lifeHasFlag(s.persons![role], "fk_" + def.id + "_" + x.mem))) out.push({ text: def.name + "路过：「" + x.text.replace(/[。]$/, "") + "」", mood: x.mem ? 6 : 4 });
     });
+    folkBoth(s, c, role, def).forEach(function (t) { out.push({ text: def.name + "路过：「" + t.replace(/[。]$/, "") + "」", mood: 4 }); });
+    var leak = folkLeak(s, c, role, def);
+    if (leak) out.push({ text: def.name + "路过：「" + leak.text.replace(/[。]$/, "") + "」", said: function () { folkTold(s, role, def.id, leak!.key); } });
   });
   return out;
 }
@@ -89,7 +116,7 @@ function folkCalled(s: LifeState, c: Content, role: Role, way: string): void {
   for (var who in f.tie[role]) if (folkHere(f.who[who])) folkNearCapped(s, c, role, who, c.folk!.call / 5);
 }
 
-/** 嘴上说的是街坊家这几年真出的事，刚说过的不重。坐在楼下唠的，三轮里有一轮；陪着谁的，自己那几句说完了才说，也提起从前给这位做过的事 */
+/** 嘴上说的是街坊家这几年真出的事，刚说过的不重。坐在楼下唠的，三轮里有一轮；陪着谁的，自己那几句说完了才说，也提起从前给这位做过的事，听这位说起对门的事 */
 function folkGossip(x: PartRound): void {
   var f = x.s.folk, d = x.s.free && x.s.free.who[x.role], list: string[] = [], host = folkFind(x.c, x.way.id.split("_")[1]);
   if (!f || !d || x.t.step || x.t.made || (host ? x.t.say || freeRand(x.s) > 0.6 : freeRand(x.s) > 0.35)) return;
@@ -105,6 +132,11 @@ function folkGossip(x: PartRound): void {
     var p = n.split(","), did = n && f!.age - Number(p[0]) > FOLK_FRESH && host!.mems[p[1]];
     if (did) add(p[0] + " 岁那年，" + did.replace(/你/g, "我") + "。");
   });
+  if (host) {
+    var leak = folkLeak(x.s, x.c, x.role, host);
+    if (leak && freeRand(x.s) < 0.5) { x.t.say = "「" + leak.text + "」"; folkTold(x.s, x.role, host.id, leak.key); return; }
+    folkBoth(x.s, x.c, x.role, host).forEach(function (t) { add("「" + t + "」"); });
+  }
   if (!list.length) return;
   x.t.say = list[Math.floor(freeRand(x.s) * list.length)];
   if (!d.heard) d.heard = {};
@@ -124,7 +156,7 @@ function folkView(s: LifeState, c: Content): any {
     out.who[id] = life.gone ? [life.st, life.news, life.gone, life.end] : [life.st, life.news];
     ROLES.forEach(function (r) {
       var t = f!.tie[r][id];
-      if (t) out[r][id] = [Math.floor(t.c), folkLv(c, t), t.keep ? 1 : 0, t.cold ? 1 : 0, t.mem];
+      if (t) out[r][id] = [Math.floor(t.c), folkLv(c, t), t.keep ? 1 : 0, t.cold ? 1 : 0, t.mem].concat(t.told ? [t.told] : []);
     });
   }
   return out;

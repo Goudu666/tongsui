@@ -129,6 +129,27 @@ function playLife(seed, near = []) {
   console.log("✓ 停下来的日子：来敲门 / 答了就近 / 内行点拨 / 有顶 / 发出去的不大");
 }
 
+// ---------- 从街坊嘴里听见 TA 做过的事 ----------
+{
+  const s = at(12, 30), tie = (r) => s.folk.tie[r].tian, def = F.folks.find((d) => d.id === "tian");
+  for (const r of ROLES) { tie(r).mem = ""; tie(r).keep = true; delete tie(r).cold; tie(r).c = 60; tie(r).top = 3; }
+  s.folk.who.tian = { st: ",cook,", news: ";7,meet" };
+  assert.equal(G("folkLeak")(s, C, "qing", def), null, "TA 什么也没做过，没得说");
+  tie("mei").mem = ";10,egg;24,lent";
+  const one = G("folkLeak")(s, C, "qing", def);
+  assert.ok(one.key === "egg" && one.text.startsWith(NAMES.mei + " 10 岁那年，给过我一个鸡蛋。"), one.text);
+  const hear = G("folkVisits")(s, C, "qing").find((v) => v.said);
+  assert.ok(hear.text.startsWith("田壮路过：「" + NAMES.mei), hear.text);
+  const mood = s.persons.qing.needs.mood;
+  hear.said();
+  assert.ok(s.persons.qing.needs.mood > mood && G("folkView")(s, C).qing.tian[5] === ",egg,", "听过了，记在那一页上");
+  assert.match(G("folkLeak")(s, C, "qing", def).text, new RegExp(`^24 岁那年，开馆子的钱，有${NAMES.mei}一份。`), "一回说一件，说过的不重");
+  assert.equal(G("folkLeak")(s, C, "mei", def), null, "我没做过的，TA 那边也没得听");
+  s.persons.mei.alive = false;
+  assert.ok(F.leak.gone.some((x) => G("folkLeak")(s, C, "qing", def).text.endsWith(x)), "人走了，换一种说法");
+  console.log("✓ 听街坊说起 TA：一件说一回 / 名字对得上 / 人走了还有人说");
+}
+
 // ---------- 主线里的大事 ----------
 {
   const evs = C.events.filter((e) => e.folk);

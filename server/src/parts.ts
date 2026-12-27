@@ -23,8 +23,8 @@ interface LifePart {
   asks?(s: LifeState, c: Content, role: Role): FreeAskDef[];
   /** 答了你那件的第 i 样。心情、钱、亲近、灵感、熟练度公共层已经给了 */
   picked?(s: LifeState, c: Content, role: Role, id: string, i: number): void;
-  /** 飘过的一句，不用答 */
-  visits?(s: LifeState, c: Content, role: Role): { text: string; mood?: number; spark?: boolean }[];
+  /** 飘过的一句，不用答。said：真挑中了这句，做点什么 */
+  visits?(s: LifeState, c: Content, role: Role): { text: string; mood?: number; spark?: boolean; said?: () => void }[];
   /** 客户端发来的 { part: 名, … }。平常日子里也收。返回字是做不了的原因 */
   hear?(s: LifeState, c: Content, role: Role, body: any): string | null;
   /** 听完了（hear 没说不行）只回给发的人的一份，客户端那边是 on_reply。要翻一页才算得出来的放这儿，别挂在 view 上一直发 */

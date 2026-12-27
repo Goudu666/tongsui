@@ -26,6 +26,8 @@ interface FolkContent {
   beats: { who: string[]; ages: [number, number]; with?: { [who: string]: string[] }; text: string }[];
   spats: { id: string; who: string; lv: number; ages: [number, number]; both?: string; st?: string[]; with?: { [who: string]: string[] }; not?: string; text: string }[];
   peace: { text: string; options: (FreeAskOption & { fk: number })[] };
+  /** 从这位嘴里听见对门的事：both 是你们俩都跟这位说得上话，随口捎一句（{ta} 是对门的名字）；leak 是说起 TA 从前做过的一件，后头跟的半句，near 人还在，gone 人已经走了 */
+  both: string[]; leak: { near: string[]; gone: string[] };
   folks: FolkDef[];
 }
 interface Content { folk?: FolkContent }
@@ -36,8 +38,8 @@ interface OptionEffects { folk?: { [who: string]: number } }
 /** 一位街坊过到哪儿了。st、news 存成一串字：一秒要抄十回，字比数组便宜。st「,cook,shop,」；news「;8,soup;12,fight」（岁数,哪件事，头一条是 meet） */
 interface FolkLife { st: string; news: string; gone?: "died" | "left"; end?: number }
 /** 我和这位处得怎么样。c 几分，top 到过第几层，keep 常走动，cold 冷着还有几岁，cap [岁数, 这一岁停下来的日子里长了多少]，
- *  mem「;10,taught;24,_2」做过的事和到了第几层（_ 开头）、闹的别扭（! 开头） */
-interface FolkTie { c: number; top: number; keep?: boolean; cold?: number; cap?: [number, number]; mem: string }
+ *  mem「;10,taught;24,_2」做过的事和到了第几层（_ 开头）、闹的别扭（! 开头）；told「,egg,」对门为这位做过的事里，我听这位说起过的 */
+interface FolkTie { c: number; top: number; keep?: boolean; cold?: number; cap?: [number, number]; mem: string; told?: string }
 interface FolkState {
   age: number;
   who: { [id: string]: FolkLife };

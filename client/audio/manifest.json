@@ -3421,6 +3421,20 @@
    "peak": -10.0,
    "bytes": 6435
   },
+  "sfx/sway_a.ogg": {
+   "seconds": 34.6,
+   "lufs": -22.0,
+   "peak": -10.1,
+   "loop": false,
+   "bytes": 158804
+  },
+  "sfx/sway_b.ogg": {
+   "seconds": 34.6,
+   "lufs": -22.0,
+   "peak": -8.5,
+   "loop": false,
+   "bytes": 171963
+  },
   "sfx/tap.ogg": {
    "seconds": 0.12,
    "lufs": -20.3,
@@ -3438,6 +3452,34 @@
    "lufs": -27.3,
    "peak": -16.0,
    "bytes": 4508
+  },
+  "sfx/waltz_a.ogg": {
+   "seconds": 26.28,
+   "lufs": -22.0,
+   "peak": -8.9,
+   "loop": false,
+   "bytes": 132414
+  },
+  "sfx/waltz_b.ogg": {
+   "seconds": 26.28,
+   "lufs": -22.0,
+   "peak": -6.5,
+   "loop": false,
+   "bytes": 131801
+  },
+  "sfx/waltz_slow_a.ogg": {
+   "seconds": 31.4,
+   "lufs": -22.0,
+   "peak": -7.9,
+   "loop": false,
+   "bytes": 160005
+  },
+  "sfx/waltz_slow_b.ogg": {
+   "seconds": 31.4,
+   "lufs": -22.0,
+   "peak": -8.0,
+   "loop": false,
+   "bytes": 159133
   },
   "sfx/work_ball_a.ogg": {
    "seconds": 0.34,

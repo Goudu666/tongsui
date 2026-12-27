@@ -17,9 +17,9 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 	look = p_look
 	_base_mats()
 	extra_mats.merge({
-		"wbrick": [1, "#a2957d", "#b9ad95", Vector2(0.42, 0.13), 0.9, 0.7, 0.4, 0.09, 0.0],
-		"wfloor": [2, "#b8ab93", "#7f745f", Vector2(0.44, 0.44), 0.9, 1.0, 0.45, 0.14, 0.0],
-		"wstone": [2, "#b0a48e", "#877b67", Vector2(0.9, 0.34), 0.88, 1.0, 0.4, 0.12, 0.0],
+		"wbrick": [1, "#8b9396", "#a3aaaa", Vector2(0.42, 0.13), 0.9, 0.7, 0.4, 0.09, 0.0],
+		"wfloor": [2, "#bdb49f", "#8b8472", Vector2(0.44, 0.44), 0.9, 1.0, 0.45, 0.14, 0.0],
+		"wstone": [2, "#a7aba6", "#7f8482", Vector2(0.9, 0.34), 0.88, 1.0, 0.4, 0.12, 0.0],
 	})
 	open_dry.append(_dry_lo.size())
 	_dry(Vector3(T0, -0.05, -3.4), Vector3(T1, 3.5, 1.0))
@@ -41,6 +41,11 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 	_pine(Vector3(5.9, -1.9, -4.0), 1.0, 1.0)
 	_pine(Vector3(31.6, -2.0, -4.3), 1.25, -1.0)
 	part("pines")
+	# 墙外两棵黄栌，秋天红得像着了火：青砖灰、天蓝，就等这一笔
+	_begin()
+	_tree(Vector3(27.3, -2.4, -4.8), 1.15, "maple")
+	_tree(Vector3(8.2, -2.6, -5.0), 1.1, "maple")
+	part("maples")
 	_flags()
 	_lights()
 	pigeons(Vector3(22.0, 5.4, -26.0), 7, 9.0)

@@ -16,7 +16,7 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 	look = p_look
 	_base_mats()
 	extra_mats.merge({
-		"slab": [2, "#b9ab92", "#8d8069", Vector2(0.7, 0.7), 0.9, 0.8, 0.4, 0.12, 0.0],
+		"slab": [2, "#cdb68f", "#9c8763", Vector2(0.7, 0.7), 0.9, 0.8, 0.4, 0.12, 0.0],
 		"redwall": [6, "#a5473c", "#000000", Vector2.ONE, 0.92, 0.5, 0.35, 0.08, 0.0],
 		"glazed": [11, "#4f8570", "#000000", Vector2(0.2, 0.28), 0.6, 1.2, 0.2, 0.12, 0.0],
 		"goldtile": [11, "#c08a3c", "#000000", Vector2(0.2, 0.28), 0.6, 1.2, 0.2, 0.12, 0.0],
@@ -237,6 +237,8 @@ func _stalls() -> void:
 		thermos(Vector3(19.55 + i * 0.30, 0.016, -2.10 + 0.22 * (i % 2)), Color("#3f8a78"))
 	_pig(Vector3(20.75, 0.016, -1.45))
 	_pig(Vector3(21.15, 0.016, -1.62))
+	for i in 3:   # 一排小黄鸭，套圈摊上最招小孩
+		prop("duck_toy", Vector3(19.55 + i * 0.36, 0.016, -1.42), 0.5 - 0.35 * i, 0.95)
 	bowl(Vector3(18.55, 0.016, -2.35), 0.17, 0.11, Color("#e8e2d2"), Color("#d98a6a"))
 	prop("vase_old", Vector3(20.95, 0.016, -2.45), 0.0, 1.25)
 	for p in [[17.85, -1.55], [19.10, -1.75], [20.75, -1.45]]:
@@ -397,6 +399,10 @@ func _opera() -> void:
 	bench(36.3, 37.6, -1.2, 0.38, Color("#7c5a3e"), 0.11)
 	prop("armchair_old", Vector3(30.55, STAGE_H, -3.55), 0.45, 0.86)
 	prop("armchair_old", Vector3(32.65, STAGE_H, -3.55), -0.45, 0.86)
+	# 两条凳子当中一张茶几，搁着两碗大碗茶
+	prop("tea_table_old", Vector3(35.65, 0.0, -1.35), 0.0, 0.8)
+	bowl(Vector3(35.5, 0.40, -1.3), 0.07, 0.05, Color("#e8e2d2"), Color("#b5763c"))
+	bowl(Vector3(35.8, 0.40, -1.4), 0.07, 0.05, Color("#e8e2d2"), Color("#b5763c"))
 	lathe(Vector3(34.6, STAGE_H + 0.45, -3.5), [[0.2, 0.0], [0.28, 0.12], [0.28, 0.3], [0.2, 0.42]], Color("#b8322e"), 14)
 	cyl("c", Vector3(34.6, STAGE_H + 0.87, -3.5), 0.21, 0.21, 0.015, 14, Color("#efe0be"))
 	legs(34.35, 34.85, -3.7, -3.3, STAGE_H, 0.02, WOOD)

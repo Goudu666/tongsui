@@ -10,6 +10,7 @@ extends Node3D
 ## stage：Stage3D（build 之前塞进来），要读世界的状态（屋里有什么、谁在哪）从 stage.world 拿。
 
 const Kit := preload("res://scripts/world3d/kit3d.gd")
+const Plum := preload("res://scripts/world3d/plum3d.gd")
 const Sky3D := preload("res://scripts/world3d/sky3d.gd")
 const SURF := preload("res://shaders/3d/surface.gdshader")
 const GRAIN := preload("res://art3d/grain/grain.png")  ## 八层细纹（tools/art/build_grain.py）
@@ -1572,11 +1573,14 @@ func _tint_leaves() -> void:
 			a = a.darkened(0.13)
 			b = b.lightened(0.07)
 		elif kind == "willow":  # 柳树秋天是黄的，不红
-			a = Color("#7d6a2e")
-			b = Color("#d3b04a")
+			a = Color("#a37a26")   # 底子要亮：傍晚的光一压，深一点的黄就成了褐
+			b = Color("#efc646")
 		elif kind == "maple" and season == "autumn":  # 黄栌、枫树红透了
 			a = Color("#9c2f2c")
 			b = Color("#ee6a34")
+		elif kind == "far_maple":   # 隔着河的红叶：空气会洗淡，先多给几成
+			a = {"autumn": Color("#8c1c20"), "spring": Color("#2f6a4c"), "summer": Color("#1f4c42")}.get(season, a)
+			b = {"autumn": Color("#ff5a22"), "spring": Color("#a6cc62"), "summer": Color("#6ea04c")}.get(season, b)
 		if kind == "hedge":
 			a = Color("#24463f")
 			b = Color("#5a7d4a")

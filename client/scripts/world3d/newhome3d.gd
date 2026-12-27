@@ -77,6 +77,7 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 	set_look(look)
 	_props_in(["spring", "summer", "autumn"], [["pots_row", Vector3(11.1, 0.03, -2.42), 0.0, 0.9]])
 	_props_in(["winter"], [["pots_winter", Vector3(11.1, 0.03, -2.42), 0.0, 0.9]])
+	Plum.plant(self, [[Vector3(23.2, -0.02, -3.0), 1.05, 0.4], [Vector3(27.6, -0.02, -3.1), 1.15, 2.6]])
 	set_season(season)
 
 

@@ -23,6 +23,7 @@ uniform float vary = 0.18;        // 一块一块颜色差多少
 uniform float metal = 0.0;
 uniform float lit_chance = 0.55;  // 玻璃窗：夜里亮灯的几成
 uniform vec3 lit_col : source_color = vec3(1.0, 0.66, 0.36);
+uniform float keep = 0.0;         // 1：不往背景的中灰里收，本来多亮就多亮（草原上的白毡、羊）
 uniform float emit = 0.0;         // 自己发光（灯罩、招牌灯）乘 g_night
 uniform vec3 emit_col : source_color = vec3(1.0, 0.8, 0.5);
 uniform float ground_y = 0.0;     // 墙根在哪个高度
@@ -315,7 +316,7 @@ void fragment() {
 	if (pattern == 0) plain *= COLOR.rgb;
 	col = mix(col, plain, still * (pattern == 7 ? 0.45 : 1.0));
 	nn *= 1.0 - still;
-	float out_k = dry_n > 0 ? outdoor(wpos) : 1.0;
+	float out_k = dry_n > 0 ? outdoor(wpos + wnrm * 0.06) : 1.0;   // 往面外挪一点再问：天花板、后墙正好贴着盒子的面，原地问是一条一条忽里忽外的横纹
 	in_room = 1.0 - out_k;
 	vec3 bn = wnrm;
 	// 盒子的边角：倒了一点圆角，朝着光的那条边亮；常碰的地方磨出一道浅的
@@ -409,7 +410,7 @@ void fragment() {
 	float air = haze_at(wpos) * (1.0 - 0.6 * in_room);  // 玻璃的底色是黑的，靠 emission 上色
 	col = mix(col, HAZE, air * (pattern == 8 ? 0.0 : 1.0));
 	emission = mix(emission, HAZE * step(0.001, dot(emission, emission)), air * (1.0 - g_night) * 0.8);
-	ALBEDO = grouped(col, wpos) * (1.0 - step(0.5, emit) * step(0.4, g_night));
+	ALBEDO = mix(grouped(col, wpos), col, keep) * (1.0 - step(0.5, emit) * step(0.4, g_night));
 	ROUGHNESS = 1.0;
 	EMISSION = emission + emit_col * min(emit, 1.0) * smoothstep(0.25, 0.55, g_night);
 	dot_px = VIEWPORT_SIZE.y / 1080.0 * 5.0;

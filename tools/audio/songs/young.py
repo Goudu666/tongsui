@@ -79,7 +79,7 @@ def build():
             bs += [(b + 3.75, .22, nx + (1 if step < 0 else -1), .7)]
         else:
             bs += [(b + a, d, r + iv, v) for a, d, iv, v in [(0, .5, 0, 1), (.75, .22, 12, .7), (1.25, .3, 7, .8), (1.5, .4, 12, .85)]]
-    s.put("base", "bass", s.duck(bass(s, bs), .28, .11), -19.5)
+    s.put("base", "bass", s.duck(bass(s, bs), .28, .11), -16.5)
 
     # ---- 电钢 ----
     ep = []
@@ -136,14 +136,14 @@ def build():
          L(HOOK2_Q, B(CH2)) + L(HOOK_Q[:5], B(OUT), vel=.6))
     m = (L(HOOK_M[:5], B(INTRO)) + L(VERSE_M, B(V1), vel=.7) + L(PRE_M, B(PRE), vel=.75) + L(HOOK_M, B(CH1)) + L(HOOK2_M, B(CH2)) +
          L([(8, .5, 2, 1), (8.5, .5, 1, 1), (9, 1.25, 6, 0), (10.5, 1, 7, 0), (11.5, 3.5, 1, 1)], B(OUT), vel=.6))
-    s.put("qing", "lead_q", q_young(s, q), -19)
-    s.put("mei", "lead_m", m_young(s, m), -19)
+    s.put("qing", "lead_q", q_young(s, q), -22)
+    s.put("mei", "lead_m", m_young(s, m), -22)
 
     # ---- 合：副歌里的三度，加一条高处的对旋律 ----
     hm = L(HOOK_H, B(CH1), vel=.6) + L(HOOK_H, B(CH2), vel=.65)
     hn = s.notes(hm, "he")
     hv = vox_line(hn, ["u", "o", "a", "o"], s.n, .05, (5.4, 16, .3), .06, .03, .15, 5, 4, 14)
-    s.put("he", "harm", verb(width(hp(hv, 260), 1.6), 2.0, .35), -27)
+    s.put("he", "harm", verb(width(hp(hv, 260), 1.6), 2.0, .35), -24)
     bell = [(b + a, .4, mm + 12, v) for b, du, _, h, _ in ch if int(b // 4) in cho for a, mm, v in zip((.25, 1.0, 1.75, 2.5, 3.25), (h * 2), (.7, .5, .6, .5, .6)) if a < du]
     s.put("he", "bell", verb(pingpong(s.play(bell, lambda mm, d, v: fm(mm, .5, v, 3.0, 1.0, .2, .7, .3, .2), "bell"), s.t(.5), .4, .3), 2, .3), -33)
 
@@ -151,8 +151,8 @@ def build():
     ng = [(b + a, 1.4, mm + 12, .5) for b, du, _, h, _ in ch for a, mm in zip(np.arange(0, du, 1.0), h)]
     nn = s.play(ng, lambda mm, d, v: fm(mm, 1.2, v, 1.0, .7, .5, 1.4, .5, .22), "ng", late=.006)
     np_ = s.play([(b, du, mm, .6) for b, du, _, h, _ in ch for mm in h], lambda mm, d, v: synth(mm, d, v, 5, 12, 1, 0, 600, 200, 1, .7, .4, .5, .9, .9), "np", human=0)
-    s.put("night", "night", verb(nn / np.abs(nn).max() * .8 + hp(np_, 200) / np.abs(np_).max(), 2.6, .4, 5000), -27)
-    layers.arp(s, ch, (0, 27), -30)
+    s.put("night", "night", verb(nn / np.abs(nn).max() * .8 + hp(np_, 200) / np.abs(np_).max(), 2.6, .4, 5000), -24)
+    layers.arp(s, ch, (0, 27), -27)
     s.warm(2.5, -1, 0, -3)
     s.arc([(0, -1.5), (V1, -3), (PRE, -2), (CH1, 0), (BRK, -3), (CH2, .3), (OUT, -2)])
     s.bloom([(CH1, BRK), (CH2, OUT)], 5, 4, 4)

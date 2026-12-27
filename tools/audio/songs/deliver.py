@@ -34,7 +34,7 @@ LIBS = {  # live.USED 里的库名 → 出处
 }
 KIT = "Colombo Acoustic Drumkit，Marcos Guglielmetti，GPL（用在曲子里不受 GPL 约束），https://packages.ubuntu.com/noble/hydrogen-drumkits"
 AGES = ("child", "teen", "young", "middle", "old")
-SECOND = tuple(a + "2" for a in AGES) + ("young3", "middle3", "old3")      # 一个年纪的第二首、第三首
+SECOND = tuple(a + "2" for a in AGES) + ("young3", "middle3", "old3", "child3", "teen3")      # 一个年纪的第二首、第三首
 LOOPS = ("title", "roll")
 SHORTS = ("rich",)
 

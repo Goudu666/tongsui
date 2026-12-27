@@ -288,21 +288,35 @@ makes:
     - { way: ik_spring, title: "{who}家的福字", rounds: 4, tag: fu, ink: [福, 春, 喜], text: "从{place}一路举着回去的，见人就说，墨还没干。" }
     - { way: ik_fan, title: "送{who}的扇子", rounds: 5, tag: fan, ink: [清风徐来, 不急, 好风], text: "{when}还拿着扇。问冷不冷，说，看字呢。" }
     - { way: ik_give, title: "{who}家门上的", rounds: 5, tag: couplet, ink: [天增岁月人增寿|春满乾坤福满门|四季长安, 向阳门第春常在|积善人家庆有余|万象更新, 粗茶淡饭有真味|旧友老邻是故人|常来坐坐], text: "贴上去，{who}退到楼梯口看，又上来，拿{thing}压了压边。" }
+    - { way: ik_give, title: "{who}要的一副", rounds: 5, tag: couplet, ink: [天增岁月人增寿|春满乾坤福满门|四季长安, 向阳门第春常在|积善人家庆有余|万象更新, 粗茶淡饭有真味|旧友老邻是故人|常来坐坐], text: "{who}指着当中一个字，问念什么。你念了，{who}说，就爱这个。" }
+    - { way: ik_give, title: "{when}送去的一副", rounds: 5, tag: couplet, ink: [天增岁月人增寿|春满乾坤福满门|四季长安, 向阳门第春常在|积善人家庆有余|万象更新, 粗茶淡饭有真味|旧友老邻是故人|常来坐坐], text: "{who}家没有浆糊，熬了半碗粥。贴完了，剩下的粥一人一口喝了。" }
     - { way: ik_shop, title: "{place}的牌子", rounds: 6, tag: board, ink: [借光, 常来, 小心台阶, 慢慢走, 有热水], text: "{when}挂上去的。{who}说，字一挂，那儿像有人管了。" }
+    - { way: ik_shop, title: "写给{place}的字", rounds: 6, tag: board, ink: [借光, 常来, 小心台阶, 慢慢走, 有热水], text: "隔天，底下多了一行粉笔字，是{who}添的：写得真不赖。" }
     - { way: ik_big, title: "{when}的大字", rounds: 6, tag: scroll, ink: [山高水长, 自在, 静, 龙], text: "晾在{place}，{who}绕着走了三圈，怕踩着。" }
+    - { way: ik_big, title: "{place}晾的大字", rounds: 6, tag: scroll, ink: [山高水长, 自在, 静, 龙], text: "{who}说得站远了看，一步一步往后退，退到{thing}上坐下了。" }
     - { way: ik_run, title: "{when}的一张草", rounds: 6, tag: scroll, ink: [小楼一夜听春雨, 莫听穿林打叶声, 晓看天色暮看云], text: "写完念给{who}听，{who}说，写的是这个啊，我当是{thing}。" }
+    - { way: ik_run, title: "{place}写的一张草", rounds: 6, tag: scroll, ink: [小楼一夜听春雨, 莫听穿林打叶声, 晓看天色暮看云], text: "{who}数了数，说少一个字。你说没少，那两个连着呢。" }
+    - { way: ik_run, title: "第四张，{when}", rounds: 6, tag: scroll, ink: [小楼一夜听春雨, 莫听穿林打叶声, 晓看天色暮看云], text: "写坏了三张，第四张没多想，成了。坏的那三张，{who}拿去包了{thing}。" }
     - { way: ik_teach, title: "{who}写的头一个", rounds: 5, tag: trace, ink: [好好好好好好], text: "手比笔杆还硬。写完举到{place}去，给人看了一圈。" }
+    - { way: ik_teach, title: "{who}的描红", rounds: 5, tag: trace, ink: [好好好好好好], text: "{who}把墨蹭到鼻尖上了。没人告诉，笑了一下午。" }
   dance:
     - { way: dn_radio, title: "{when}扭的一段", rounds: 4, keep: false, text: "收音机里在讲{thing}。{who}上来问，讲{thing}也能跳啊。" }
     - { way: dn_count, title: "走到{place}的八拍", rounds: 4, keep: false, text: "一步没乱。{who}在后头走，也踩上了，自己没觉着。" }
     - { way: dn_two, title: "{when}的一支", rounds: 5, keep: false, text: "{who}在{place}放收音机，两个人听见了，就地跳完了。" }
     - { way: dn_glass, title: "跟{who}学的一下", rounds: 5, keep: false, text: "{who}弯腰搬{thing}，那一下好看。你对着玻璃练了一晚上。" }
     - { way: dn_hall, title: "跟{who}跳的一支", rounds: 5, keep: false, text: "{who}一步三晃，说腿脚不行，曲子一快，转得比谁都圆。" }
+    - { way: dn_hall, title: "{who}带的一圈", rounds: 5, keep: false, text: "{who}说别看脚。你一抬头，踩上了。{who}说，这回算我的。" }
     - { way: dn_street, title: "{place}的一段", rounds: 5, keep: false, text: "{when}，人都围过来。{who}把{thing}搁下，腾出手来拍巴掌。" }
+    - { way: dn_street, title: "{when}街边的一段", rounds: 5, keep: false, text: "下起了小雨，没人走。{who}把{thing}顶在头上，接着看。" }
     - { way: dn_square, title: "带{who}入队", rounds: 5, keep: false, text: "站了三晚末一排，第四晚往前挪了一排，还穿了双新鞋。" }
+    - { way: dn_square, title: "{who}领的一晚", rounds: 5, keep: false, text: "你去晚了。{who}站在头一排，领得像模像样，看见你，赶紧往后退。" }
+    - { way: dn_square, title: "{place}又添一排", rounds: 5, keep: false, text: "队伍排到{place}去了。{who}在末尾喊，前头的，慢一拍。" }
     - { way: dn_stage, title: "在{place}的一场", rounds: 7, keep: false, text: "台子是现搭的。{who}坐头一排，膝盖上搁着{thing}。" }
+    - { way: dn_stage, title: "{when}的一场", rounds: 7, keep: false, text: "音乐卡了半截。{who}在底下拍着巴掌打拍子，全场跟着拍，就这么跳完了。" }
     - { way: dn_make, title: "舞《{thing}》", rounds: 7, tag: dance, text: "看{who}摆弄{thing}看出来的。跳完，{who}说，我有这么好看吗。" }
+    - { way: dn_make, title: "舞《{when}》", rounds: 7, tag: dance, text: "{who}说没看懂。走出去老远，又回头说，怎么想起{place}来了。" }
     - { way: dn_teach, title: "{who}学会的一步", rounds: 6, keep: false, text: "学了七天就这一步。{when}在{place}，看见{who}一个人在走。" }
+    - { way: dn_teach, title: "{who}走顺的一段", rounds: 6, keep: false, text: "数到八就忘了转。{when}那回忽然转过去了，自己吓了一跳。" }
   chess:
     - { way: ch_look, title: "{when}看的一盘", rounds: 5, text: "{who}对着个生人下，棋盘边上搁着{thing}，谁也没碰。" }
     - { way: ch_self, title: "{thing}上摆的一盘", rounds: 5, text: "没有棋盘，拿{thing}比划的。自己赢了自己，不知道该不该高兴。" }

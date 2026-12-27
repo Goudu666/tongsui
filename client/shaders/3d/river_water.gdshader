@@ -66,8 +66,9 @@ vec3 sky_at(vec2 at, float t) {
 	float slip = t * 0.0016 + cloud_at;
 	vec4 w = cloud_row(cloud_tex, at, slip + 0.4, 1.45, -0.012, ROW_FAR, sun, low, cloud_col, cloud_shadow, disc_col);
 	c = mix(c, w.rgb, w.a * k * 0.8);
+	// 大朵的云只照出一半：全照出来，白天一河水都跟着云发白，水就不蓝了
 	w = cloud_row(cloud_tex, at, slip * 1.7, 2.0, 0.035, ROW_NEAR, sun, low, cloud_col, cloud_shadow, disc_col);
-	return mix(c, w.rgb, w.a * k * (1.0 - dull * 0.5));
+	return mix(c, w.rgb, w.a * k * 0.5 * (1.0 - dull * 0.5));
 }
 
 // 一层横条：cell 一条多长多宽（米），cover 盖住几成

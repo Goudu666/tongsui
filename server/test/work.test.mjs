@@ -247,3 +247,35 @@ function rounds(s, id, way, n, on = () => {}) {
   assert.ok(e.persons.qing.money > 60 && e.persons.qing.money < 200, `一小时净攒 ${e.persons.qing.money}`);
   console.log(`✓ 八级那个位置谁先到归谁；十级以后带人（${W.pupils.length} 个）；话换着说；一小时净攒 ${Math.round(e.persons.qing.money)}`);
 }
+
+// ---------- 9. 有人来请：别的行当、空着的门脸 ----------
+{
+  const s = lifeAt(33, { flags: ["job_desk", "pu_read_4"], lv: { office: 5, read: 6 }, money: 5 }), p = s.persons.qing;
+  assert.equal(G("freeDo")(s, C, "qing", "office", "wk_of_books"), null);
+  const j = G("careerJob")(s, C, "qing"), offers = () => G("PART_WORK").asks(s, C, "qing").filter((a) => /^wk_(go|let)_/.test(a.id));
+  Object.assign(j, { n: 45, rev: 40 });
+  assert.equal(offers().length, 0, "还没评过优，没人来请");
+  j.stars = 1;
+  const [a] = offers();
+  assert.equal(a.id, "wk_go_teach", "读书六级，学校来请");
+  assert.ok(a.text.includes("葛老师"));
+  G("PART_WORK").picked(s, C, "qing", a.id, 1);
+  assert.equal(of(s).id, "office");
+  j.n += 100;
+  // 回绝过的不再来问，换下一家。去了，手上接着就干那边的活
+  assert.equal(offers()[0].id, "wk_go_news");
+  G("PART_WORK").picked(s, C, "qing", "wk_go_news", 0);
+  assert.equal(of(s).id, "news");
+  assert.equal(s.free.who.qing.id, "news", "过去就接着干");
+  // 门脸：本钱只收一回
+  const t = lifeAt(33, { flags: ["job_cook", "sk_cook", "pu_cook_4"], lv: { cook: 6 }, money: 80 }), q = t.persons.qing;
+  G("freeDo")(t, C, "qing", "cook", "wk_ck_wok");
+  Object.assign(G("careerJob")(t, C, "qing"), { n: 45, rev: 40 });
+  const let_ = G("PART_WORK").asks(t, C, "qing").find((x) => x.id.startsWith("wk_let_")), kind = W.shops.find((x) => x.id === let_.id.slice(7));
+  t.free.knock = { role: "qing", id: let_.id, part: "work", def: let_, left: 8 };
+  assert.equal(G("freeAskPick")(t, C, "qing", 0), null);
+  assert.equal(q.job.shop.k, kind.id);
+  assert.equal(q.money, 80 - kind.cost, "本钱只收一回");
+  assert.equal(t.free.who.qing.id, "shop");
+  console.log(`✓ 有人来请：学校、报馆来要人、「${kind.name}」的门脸空出来，点一下就过去接着干`);
+}

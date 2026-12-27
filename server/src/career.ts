@@ -34,6 +34,8 @@ interface CareerJob {
   seat?: "open" | "me" | "foe";
   /** 来过的那几件，各挑了哪样：a、b */
   got: { [i: string]: string };
+  /** 上回有人来请（别的行当、空着的门脸）是第几轮 */
+  asked?: number;
   /** 评过几回好、上一回是哪档 */
   stars: number; grade?: string;
   /** 六级那天挑的 */

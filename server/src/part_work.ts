@@ -30,6 +30,14 @@ function careerFx(o: CareerSide): FreeAskOption {
   return out;
 }
 
+/** 记下这一回挑了哪样（整条重新赋值，goja 不许往共享的对象里加键） */
+function careerGot(j: CareerJob, key: string, pick: string): void {
+  var got: { [i: string]: string } = {};
+  for (var x in j.got) got[x] = j.got[x];
+  got[key] = pick;
+  j.got = got;
+}
+
 /** 手上正干着自己这一行的 */
 function careerAt(s: LifeState, c: Content, role: Role): { j: CareerJob; k: CareerDef } | null {
   var d = s.free && s.free.who[role], j = d && !d.self ? careerJob(s, c, role) : null, k = j && careerFind(c, j.id);
@@ -62,6 +70,26 @@ function careerSee(s: LifeState, c: Content, role: Role): any {
   var t = careerTill(s, role);
   if (t) out.shop = { k: t.k, sign: careerSign(s, c, role), goods: t.goods, guests: t.guests, ta: !!(j.shop && j.shop.ta) };
   return out;
+}
+
+/** 干出点名堂以后，有人来请：旁的本事够得着的那一行（没去过、没回绝过的里头底子最厚的），够本钱的那种店。隔这么多轮才来一回 */
+var JOB_OFFER = { gap: 40, lv: 4, kin: 5, shop: 5 };
+
+function careerOffer(s: LifeState, c: Content, role: Role, j: CareerJob, lv: number): FreeAskDef | null {
+  var p = s.persons![role], best: CareerDef | null = null, top = JOB_OFFER.kin - 1, dream = careerDream(c, p);
+  if (j.shop || lv < JOB_OFFER.lv || j.n - (j.asked || 0) < JOB_OFFER.gap) return null;
+  if (dream && lv >= JOB_OFFER.shop && !j.got["let_" + dream.id] && !careerOpenCant(s, c, role, dream.id)) {
+    return { id: JOB_ASK + "let_" + dream.id, who: "房东", text: "街上空出来一间门脸，开" + dream.name + "正好。租不租？", options: [{ label: "租，开" + dream.name, text: "钥匙给了你。墙上还留着上一家的钉子。", money: -dream.cost }, { label: "再攒攒", text: "你隔着玻璃往里看了看，把手印擦了。", xp: 6 }] };
+  }
+  c.work!.careers.forEach(function (k) {
+    if (k.id === j.id || k.id === "shop" || j.got["go_" + k.id] || (j.was || []).indexOf(k.id) >= 0 || !careerMeets(p, k.need) || k.need.money) return;
+    var kin = careerKin(c, p, k, null).lv;
+    if (kin > top) { top = kin; best = k; }
+  });
+  var to = best as CareerDef | null;
+  if (!to || !j.stars) return null;
+  var here = careerFind(c, j.id)!;
+  return { id: JOB_ASK + "go_" + to.id, who: to.people.mate, text: to.people.mate + "托人捎话：" + pursuitFind(c, to.id)!.name + "缺人，来不来？", options: [{ label: "去那边干", text: to.in }, { label: "这儿挺好", text: here.people.boss + "听说了，什么也没说，给你换了把好椅子。", mood: 4 }] };
 }
 
 var PART_WORK: LifePart = {
@@ -117,6 +145,8 @@ var PART_WORK: LifePart = {
       if (late) a.now = true;
       out.push(a);
     });
+    var offer = careerOffer(s, c, role, j, lv);
+    if (offer) out.push(offer);
     var t = j.task, d = s.free!.who[role]!, def = pursuitFind(c, j.id)!, way = t && pursuitWay(def, t.way);
     if (t && way && t.n < t.need && t.day === s.free!.day && d.way !== t.way && s.free!.min < 1080) {
       out.push({ id: JOB_ASK + "task", who: k.people.boss, text: k.people.boss + "问：" + way.name + "，今天能弄完吗？", options: [{ label: "这就去", text: "手上的先搁下了。" }, { label: "先干完这个", text: "那边等着，这边也快了。", xp: 6 }] });
@@ -132,12 +162,19 @@ var PART_WORK: LifePart = {
       lifeAddFlags(s.persons![role], [i ? "wk_hand" : "wk_lead"]);
     } else if (what === "task") {
       if (!i && j.task) freeDo(s, c, role, j.id, j.task.way);
+    } else if (what.indexOf("go_") === 0 || what.indexOf("let_") === 0) {
+      var let_ = what.charAt(0) === "l", to = what.slice(let_ ? 4 : 3);
+      j.asked = j.n;
+      if (i) { careerGot(j, what, "b"); careerNear(j, "boss", 1.5); return; }
+      // 店的本钱在选项里扣过了，这儿先还上，让 careerOpen 自己收
+      if (let_) s.persons![role].money = Math.round((s.persons![role].money + careerShop(c, to)!.cost) * 10) / 10;
+      if (let_ ? careerOpen(s, c, role, to) : careerHire(s, c, role, to)) return;
+      var hob = pursuitFind(c, let_ ? "shop" : to)!, at = pursuitLv(s.persons![role], hob.id), can = hob.ways.filter(function (w) { return w.lv <= at && w.who !== "duo"; });
+      freeDo(s, c, role, hob.id, can[can.length - 1].id);
     } else {
-      var n = Number(what.slice(1)), b = k.beats[n], o = b && (i ? b.b : b.a), got: { [i: string]: string } = {};
+      var n = Number(what.slice(1)), b = k.beats[n], o = b && (i ? b.b : b.a);
       if (!o) return;
-      for (var x in j.got) got[x] = j.got[x];
-      got[n] = i ? "b" : "a";
-      j.got = got;
+      careerGot(j, String(n), i ? "b" : "a");
       j.beat = j.n;
       careerNear(j, b.who, o.fx.r || 0);
       if (o.fx.perf) j.perf += o.fx.perf;

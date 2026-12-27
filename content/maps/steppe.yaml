@@ -1,0 +1,51 @@
+# 草原：坐一夜火车再搭一段车。一面缓坡往天边抬上去，一条河拐着弯从坡上下来，坡上有羊、有马、有包。
+# 春天草刚返青，夏天开满花，秋天一片金黄，冬天河冻住了。夜里没有灯，银河看得见。看云、绕敖包、烤火都不要钱。写法见 building.yaml 文件头。
+
+id: steppe
+name: 草原
+width: 3400
+unlock: { minAge: 8 }
+
+areas:
+  - { id: step_yurt, name: 蒙古包门前, span: [ 0, 1360 ], floor: 0 }
+  - { id: step_fire, name: 河弯边的火堆, span: [ 1360, 2060 ], floor: 0 }
+  - { id: step_ovoo, name: 敖包底下, span: [ 2060, 3400 ], floor: 0 }
+
+exits:
+  - { id: to_station, at: 120, to: station, arrive: 2980, label: 坐火车回家, ride: 120 }
+
+spots:
+  - { id: step_sign, at: 520, area: step_yurt, actions: [ grass_cloud ] }
+  - { id: step_table, at: 960, area: step_yurt, actions: [ milk_tea, chat ] }
+  - { id: step_hearth, at: 1720, area: step_fire, actions: [ fire_warm, star_count ] }
+  - { id: step_horse, at: 2460, area: step_ovoo, actions: [ horse_brush ] }
+  - { id: step_stone, at: 3060, area: step_ovoo, actions: [ ovoo_round, grass_cloud ] }
+
+npcs:
+  - id: step_host
+    name: 包里的大姐
+    at: 760
+    slots: [ morning, am, pm, evening ]
+    lines:
+      childhood:
+        - 碗里的喝完，壶里还有一壶。
+      old:
+        - 您二位坐垫子上，地凉。
+      default:
+        - 到了草原先喝茶，喝完再看天。
+  - id: step_herder
+    name: 放马的
+    at: 2740
+    slots: [ morning, am, pm, evening ]
+    lines:
+      childhood:
+        - 站它看得见的地方，它就不怕你。
+      teen:
+        - 想学骑马，先学会给它刷毛。
+      default:
+        - 白的那匹脾气好，红的那匹跑得快。
+
+art: |
+  一面草坡往天边抬上去，一条河拐了七八个弯从坡上下来，坡上散着羊群和几座小小的白包。
+  跟前两座蒙古包，白毡子、蓝边、金的菱花，红漆的门；门口矮桌上一把铜壶、两碗奶茶。一辆大轮子的勒勒车捆着毡卷。
+  河弯边一堆火，两截圆木当凳子；两匹马拴在桩子上；敖包的石头垒得齐腰高，五色的旗子从顶上拉到地下。

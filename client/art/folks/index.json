@@ -17,6 +17,10 @@
    "clerk",
    "guard_office"
   ],
+  "aquarium": [
+   "aq_ticket",
+   "aq_diver"
+  ],
   "arcade": [
    "arcade_boss",
    "arcade_kid"
@@ -26,6 +30,10 @@
    "stall_owner",
    "coworker",
    "postal"
+  ],
+  "beacon": [
+   "be_keeper",
+   "be_boatman"
   ],
   "blossom": [
    "bloom_florist",
@@ -52,6 +60,10 @@
   "compound": [
    "compound_guard",
    "compound_coach"
+  ],
+  "dunes": [
+   "du_seller",
+   "du_driver"
   ],
   "fair": [
    "fair_sugar_man",
@@ -101,6 +113,10 @@
    "lib_keeper",
    "lib_oldman"
   ],
+  "lijiang": [
+   "li_boatman",
+   "li_noodle"
+  ],
   "market": [
    "soy_seller",
    "veg_seller",
@@ -119,6 +135,9 @@
   ],
   "nook": [
    "nook_landlord"
+  ],
+  "ownshop": [
+   "own_landlord"
   ],
   "park": [
    "conductor",
@@ -153,6 +172,10 @@
   "station": [
    "station_boiler",
    "station_guard"
+  ],
+  "steppe": [
+   "step_host",
+   "step_herder"
   ],
   "store": [
    "store_toy_clerk",
@@ -236,6 +259,24 @@
     "dots"
    ]
   },
+  "aq_ticket": {
+   "scene": "aquarium",
+   "row": 0,
+   "sit": false,
+   "bubbles": [
+    "talk",
+    "note"
+   ]
+  },
+  "aq_diver": {
+   "scene": "aquarium",
+   "row": 1,
+   "sit": false,
+   "bubbles": [
+    "talk",
+    "dots"
+   ]
+  },
   "arcade_boss": {
    "scene": "arcade",
    "row": 0,
@@ -286,6 +327,24 @@
    "row": 3,
    "sit": true,
    "bubbles": [
+    "dots"
+   ]
+  },
+  "be_keeper": {
+   "scene": "beacon",
+   "row": 0,
+   "sit": false,
+   "bubbles": [
+    "dots",
+    "talk"
+   ]
+  },
+  "be_boatman": {
+   "scene": "beacon",
+   "row": 1,
+   "sit": false,
+   "bubbles": [
+    "talk",
     "dots"
    ]
   },
@@ -408,6 +467,24 @@
    "bubbles": [
     "bang",
     "heart"
+   ]
+  },
+  "du_seller": {
+   "scene": "dunes",
+   "row": 0,
+   "sit": false,
+   "bubbles": [
+    "talk",
+    "note"
+   ]
+  },
+  "du_driver": {
+   "scene": "dunes",
+   "row": 1,
+   "sit": false,
+   "bubbles": [
+    "dots",
+    "talk"
    ]
   },
   "fair_sugar_man": {
@@ -665,6 +742,24 @@
     "zzz"
    ]
   },
+  "li_boatman": {
+   "scene": "lijiang",
+   "row": 0,
+   "sit": false,
+   "bubbles": [
+    "dots",
+    "talk"
+   ]
+  },
+  "li_noodle": {
+   "scene": "lijiang",
+   "row": 1,
+   "sit": false,
+   "bubbles": [
+    "talk",
+    "note"
+   ]
+  },
   "soy_seller": {
    "scene": "market",
    "row": 0,
@@ -756,6 +851,15 @@
    "bubbles": [
     "dots",
     "talk"
+   ]
+  },
+  "own_landlord": {
+   "scene": "ownshop",
+   "row": 0,
+   "sit": false,
+   "bubbles": [
+    "talk",
+    "dots"
    ]
   },
   "conductor": {
@@ -925,6 +1029,24 @@
    "sit": false,
    "bubbles": [
     "bang"
+   ]
+  },
+  "step_host": {
+   "scene": "steppe",
+   "row": 0,
+   "sit": false,
+   "bubbles": [
+    "talk",
+    "note"
+   ]
+  },
+  "step_herder": {
+   "scene": "steppe",
+   "row": 1,
+   "sit": false,
+   "bubbles": [
+    "dots",
+    "talk"
    ]
   },
   "store_toy_clerk": {

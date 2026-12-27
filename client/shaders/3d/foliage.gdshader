@@ -12,6 +12,7 @@ uniform vec3 leaf : source_color = vec3(0.16, 0.36, 0.30);
 uniform vec3 leaf2 : source_color = vec3(0.46, 0.62, 0.26);
 uniform float sway = 1.0;
 uniform bool distant = false;
+uniform float snowy = 1.0;    // 存得住几成雪：竹叶又窄又垂，只有梢头压得住
 uniform float haze_k = 1.0;   // 隔着水的那排树是这张图的主角时，少给几成空气
 
 varying vec3 wpos;
@@ -115,7 +116,7 @@ void fragment() {
 	glassy = card > 0.5 ? mix(0.35, 1.0, lf.y) : 0.30;
 	// 雪只压在朝天的那几片上，而且压在叶尖那半截、底下还露着叶子：整丛刷白就成了一蓬纸花
 	float cap = wnrm.y * 0.75 + (rnd - 0.5) * 0.5 + (card > 0.5 ? (lf.y - 0.55) * 0.5 : 0.0);
-	float snow = step(0.46, g_snow * cap);
+	float snow = step(0.46, g_snow * cap * snowy);
 	c = mix(c, vec3(0.93, 0.95, 0.98) * mix(vec3(1.0), vec3(0.74, 0.78, 0.90), g_night), snow * step(0.3, g_snow) * (1.0 - 0.72 * front));
 	ALBEDO = mix(mix(c, grouped(c, wpos), 0.5), HAZE, haze_at(wpos) * haze_k);
 	ROUGHNESS = 1.0;

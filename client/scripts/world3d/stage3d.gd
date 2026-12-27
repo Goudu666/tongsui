@@ -50,10 +50,17 @@ const BUILDERS := {
 	"snowtown": "res://scripts/world3d/snowtown3d.gd",
 	"blossom": "res://scripts/world3d/blossom3d.gd",
 	"campus": "res://scripts/world3d/campus3d.gd",
+	"steppe": "res://scripts/world3d/steppe3d.gd",
+	"lijiang": "res://scripts/world3d/lijiang3d.gd",
+	"dunes": "res://scripts/world3d/dunes3d.gd",
+	"beacon": "res://scripts/world3d/beacon3d.gd",
+	"aquarium": "res://scripts/world3d/aquarium3d.gd",
+	"ownshop": "res://scripts/world3d/ownshop3d.gd",
 }
-const INDOOR_SETS := ["building", "hospital", "rental"]  ## 整图室内，下雨时不打伞
+const INDOOR_SETS := ["building", "hospital", "rental", "aquarium"]  ## 整图室内，下雨时不打伞
 ## 天边没有楼的地方。别的图镜头转到边上、看过了搭的景，天边有一排远楼接着（ink_sky 的 town）
-const WILD := ["village", "seaside", "park", "zoo", "greatwall", "lantern", "snowtown", "blossom", "river"]
+const WILD := ["village", "seaside", "park", "zoo", "greatwall", "lantern", "snowtown", "blossom", "river", "steppe", "lijiang", "dunes", "beacon"]
+const DARK_SKY := ["dunes", "steppe", "snowtown", "greatwall"]   ## 夜里没有城里灯光的地方：天上看得见银河（ink_sky 的 galaxy）
 ## 每张图的主色（影子往这儿偏）：一进门就知道到了哪儿。没写的用时段自己的影紫
 const SET_TINT := {
 	"building": "#6e6476",   # 老楼：米黄墙背光的灰紫（偏青会把墙压成灰泥）
@@ -81,13 +88,19 @@ const SET_TINT := {
 	"bus": "#6f7a78",        # 公交车：车帮的灰绿
 	"nook": "#76706a",       # 小院：白墙和红砖中间的暖灰
 	"blossom": "#c97f92",    # 花堤：花影里的粉
+	"steppe": "#4f6f96",     # 草原：天的蓝
+	"lijiang": "#4a7f86",    # 漓江：水里的青
+	"ownshop": "#7a6470",    # 自己的店：灯底下的藕灰
+	"aquarium": "#2f6fb0",   # 水族馆：水的蓝
+	"beacon": "#4a6fa0",     # 灯塔岛：海上的蓝
+	"dunes": "#6a5a9a",      # 月牙泉：沙子背光那面的紫
 	"campus": "#7a6a8a",     # 大学：金黄底下的藕紫（黄的对面）
 	"snowtown": "#5a6fa0",   # 雪乡：雪地里的蓝
 	"lantern": "#4a4f86",    # 河湾：水面的靛蓝
 	"greatwall": "#5a6a96",  # 长城：山影的蓝
 	"arcade": "#4a4468",     # 游戏厅：暗紫，屏幕的光
 }
-const SLANT_SETS := ["building", "hospital", "rental", "newhome", "yard", "villa", "library", "station", "tongzi", "compound", "store", "lane", "hotel", "bus", "arcade", "nook"]  ## 大半是屋里：太阳压低，窗棂的影子落得到后墙
+const SLANT_SETS := ["aquarium", "ownshop", "building", "hospital", "rental", "newhome", "yard", "villa", "library", "station", "tongzi", "compound", "store", "lane", "hotel", "bus", "arcade", "nook"]  ## 大半是屋里：太阳压低，窗棂的影子落得到后墙
 const CLASS_SETS := ["primary", "middle", "campus"]  ## 一半操场一半教室：太阳放低一点，照得进教室
 static var _builders := {}
 const DIST := 6.5    ## 相机离人走的那条线多远（米）
@@ -992,6 +1005,7 @@ func _apply_time() -> void:
 	sky.set_shader_parameter("disc_r", lerpf(lerpf(0.022, 0.052, low), 0.034, night))
 	sky.set_shader_parameter("sky_height", 0.22)
 	sky.set_shader_parameter("town", 0.0 if scene_id in WILD else 1.0)
+	sky.set_shader_parameter("galaxy", 1.0 if scene_id in DARK_SKY else 0.0)
 	# 天没黑透，店里、家里的灯先亮，窗户也跟着亮几格
 	early = _early(minute)
 	RenderingServer.global_shader_parameter_set("g_night", clampf(maxf(night * 1.15 + maxf(overcast * 0.2, 0.36 * maxf(rain, snow)), early * 0.5), 0.0, 1.0))   # 下着雨雪的白天，窗户里也有几格亮着
@@ -1018,6 +1032,8 @@ func _apply_time() -> void:
 	veil_on = 0.12 if age == "childhood" else 0.27 + 0.13 * night   # 小孩的衣服亮，后头垫亮了反而糊在一起；夜里墙黑，大人的深色裤子要多垫一点
 	if post != null:
 		Look.dress(post, minute, night, overcast, scene_id in SLANT_SETS, _tone.vivid * (1.0 + 0.05 * _swell), [key, shade], 1.0 + 0.35 * _swell, snow)
+		if set3d != null and set3d.has_method("develop"):   # 不管外头几点都一个样的屋子（水族馆）：调色也由它自己定
+			set3d.develop(post)
 
 
 func _process(delta: float) -> void:
@@ -1321,7 +1337,7 @@ const BACK_APART := 0.35               ## 照衣服深浅，背后往反的方�
 const BACK_RUN := 1.3
 const BACK_NEAR := 1.84                ## 小孩那么近
 const BACK_FADE := 1.2                 ## 收掉、回来各走几秒
-const SCENIC := ["seaside", "river", "greatwall", "lantern", "snowtown", "blossom", "campus"]
+const SCENIC := ["seaside", "river", "greatwall", "lantern", "snowtown", "blossom", "campus", "steppe", "lijiang", "dunes", "beacon", "aquarium"]
 static var back_lens := not "--no-back-lens" in OS.get_cmdline_user_args()
 var _back: MeshInstance3D
 var _tone_vp: SubViewport
@@ -1981,7 +1997,7 @@ const FOLK_KIND := {
 	"fair_drum": "grandpa", "funfair_ticket": "woman", "funfair_operator": "worker", "lib_keeper": "woman", "lib_oldman": "grandpa", "station_boiler": "worker",
 	"station_guard": "worker", "tongzi_ayi": "aunt", "tongzi_uncle": "worker", "villa_gardener": "uncle", "villa_driver": "man", "yard_dama": "aunt", "nook_landlord": "granny",
 	"yard_laotou": "grandpa", "zoo_carrot": "aunt", "zoo_keeper": "worker", "store_toy_clerk": "woman", "store_ice_clerk": "aunt",
-	"cam_teacher": "grandpa", "cam_bikes": "uncle", "lane_photo_man": "grandpa", "lane_barber_man": "man", "lane_bath_man": "grandpa", "hotel_doorman": "man", "hotel_waiter": "woman", "hotel_chef": "worker", "bus_conductor": "woman", "bus_granny": "granny", "arcade_boss": "uncle", "arcade_kid": "boy", "wall_badge": "aunt", "wall_photo": "man", "bloom_florist": "granny", "bloom_painter": "man", "snow_pear_seller": "granny", "snow_sledder": "grandpa", "bay_lamp_seller": "granny", "bay_boatman": "grandpa",
+	"aq_ticket": "woman", "aq_diver": "man", "be_keeper": "grandpa", "be_boatman": "uncle", "own_landlord": "grandpa", "du_seller": "aunt", "du_driver": "uncle", "li_boatman": "grandpa", "li_noodle": "aunt", "step_host": "aunt", "step_herder": "uncle", "cam_teacher": "grandpa", "cam_bikes": "uncle", "lane_photo_man": "grandpa", "lane_barber_man": "man", "lane_bath_man": "grandpa", "hotel_doorman": "man", "hotel_waiter": "woman", "hotel_chef": "worker", "bus_conductor": "woman", "bus_granny": "granny", "arcade_boss": "uncle", "arcade_kid": "boy", "wall_badge": "aunt", "wall_photo": "man", "bloom_florist": "granny", "bloom_painter": "man", "snow_pear_seller": "granny", "snow_sledder": "grandpa", "bay_lamp_seller": "granny", "bay_boatman": "grandpa",
 }
 ## 街坊干活时演哪套动作（motion3d 的 _pose_loop）：和 2D 小人（tools/art/folks.py）的营生对得上。没写到的就站着看街
 const FOLK_WORK := {
@@ -1996,7 +2012,7 @@ const FOLK_WORK := {
 	"fair_drum": "call", "funfair_ticket": "call", "funfair_operator": "gaze", "lib_keeper": "write", "lib_oldman": "read", "station_boiler": "sweep",
 	"station_guard": "gaze", "tongzi_ayi": "cook", "tongzi_uncle": "carry", "villa_gardener": "sweep", "villa_driver": "read", "yard_dama": "carry", "nook_landlord": "sweep",
 	"yard_laotou": "knit", "zoo_carrot": "call", "zoo_keeper": "sweep", "store_toy_clerk": "talk", "store_ice_clerk": "talk",
-	"cam_teacher": "talk", "cam_bikes": "gaze", "lane_photo_man": "camera", "lane_barber_man": "talk", "lane_bath_man": "fan", "hotel_doorman": "gaze", "hotel_waiter": "talk", "hotel_chef": "cook", "bus_conductor": "call", "bus_granny": "gaze", "arcade_boss": "talk", "arcade_kid": "gaze", "wall_badge": "call", "wall_photo": "camera", "bloom_florist": "knit", "bloom_painter": "write", "snow_pear_seller": "call", "snow_sledder": "gaze", "bay_lamp_seller": "knit", "bay_boatman": "gaze",
+	"aq_ticket": "talk", "aq_diver": "gaze", "be_keeper": "gaze", "be_boatman": "carry", "own_landlord": "talk", "du_seller": "call", "du_driver": "gaze", "li_boatman": "gaze", "li_noodle": "cook", "step_host": "talk", "step_herder": "gaze", "cam_teacher": "talk", "cam_bikes": "gaze", "lane_photo_man": "camera", "lane_barber_man": "talk", "lane_bath_man": "fan", "hotel_doorman": "gaze", "hotel_waiter": "talk", "hotel_chef": "cook", "bus_conductor": "call", "bus_granny": "gaze", "arcade_boss": "talk", "arcade_kid": "gaze", "wall_badge": "call", "wall_photo": "camera", "bloom_florist": "knit", "bloom_painter": "write", "snow_pear_seller": "call", "snow_sledder": "gaze", "bay_lamp_seller": "knit", "bay_boatman": "gaze",
 }
 ## 每种身段：岁数、身高（米）、上衣几种颜色、下装几种颜色。青和梅只留给两位主角，街坊一律收着
 const FOLK_LOOK := {

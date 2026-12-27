@@ -89,6 +89,7 @@ function worldSceneLock(s: LifeState, c: Content, sc: Scene, role: Role, today?:
   // 主线带着上门的那天开着；别的时候要认识了才进得了别人家（birth.ts）
   if (sc.home) return (today ? today.story : storySceneToday(s, c, role)) === sc.id ? null : birthSceneLock(s, sc, role);
   if (sc.lodge) return worldLodged(s, c, role) || worldLodged(s, c, lifeOther(role)) ? null : "那院里没有你认识的人"; // 小院：住这儿的，和来串门的对门
+  if (sc.trade) return ROLES.some(function (r) { var j = s.persons![r].job; return !!(j && j.shop); }) ? null : "还没有自己的店"; // 自己的店：开着店的，和来串门的 TA
   if (sc.trip) return OUTSIDE_TRIP_LOCK; // 海边、乡下：只有 goto 送得来
   var u = sc.unlock;
   if (!u) return null;

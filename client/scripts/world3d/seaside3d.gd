@@ -11,6 +11,8 @@ extends "res://scripts/world3d/set3d.gd"
 
 const WATER := preload("res://shaders/3d/river_water.gdshader")
 
+const Vista := preload("res://scripts/world3d/vista3d.gd")
+const FOAM := preload("res://shaders/3d/surf.gdshader")
 const W := 38.0
 const SEA_Y := -0.38
 const SEA_Z0 := -2.65
@@ -18,7 +20,8 @@ const SEA_FAR := -95.0
 const MAX_LAMPS := 8
 
 var _water_mat: ShaderMaterial
-var _foam: Node3D
+var _hills: Vista           ## 两边的岬角（art3d/vista/seaside.res）
+var _surf_mat: ShaderMaterial  ## 沙滩上的浪花
 var _curtain: Node3D
 var _chimes: Node3D
 var _umbrellas: Node3D
@@ -82,7 +85,6 @@ func _materials() -> void:
 		"inn_trim": [0, "#3b7fa1", "#000000", Vector2.ONE, 0.5, 0.1, 0.0, 0.0, 0.0],
 		"inn_roof": [11, "#9a5042", "#000000", Vector2(0.22, 0.26), 0.72, 1.0, 0.2, 0.1, 0.0],
 		"quilt": [7, "#64a7cc", "#f4f7f9", Vector2(0.32, 1.0), 0.9, 0.25, 0.0, 0.0, 0.0],
-		"foam": [0, "#eef9ff", "#000000", Vector2.ONE, 0.55, 0.0, 0.0, 0.0, 0.0],
 		"curtain": [0, "#faf8f4", "#000000", Vector2.ONE, 0.9, 0.0, 0.0, 0.0, 0.0],
 		"prop_col": [0, "#ffffff", "#000000", Vector2.ONE, 0.55, 0.0, 0.0, 0.0, 0.0],
 		"bulb_sea": [0, "#fff2cf", "#000000", Vector2.ONE, 0.35, 0.0, 0.0, 0.0, 0.0],
@@ -162,9 +164,10 @@ func _sea_street(x0: float, x1: float) -> void:
 
 func _beach(x0: float, x1: float) -> void:
 	# 主金黄沙滩（人走线 Z = 0 在平缓沙滩上）
-	bx("sand", x0 - 0.3, x1 + 0.8, -0.35, -0.01, -3.2, 12.0)
+	bx("sand", x0 - 0.3, x1 + 0.8, -0.35, -0.01, -2.5, 12.0)
 	# 靠近海浪的微湿斜坡沙滩
-	bc("wet_sand", Vector3((x0 + x1) * 0.5, -0.19, -3.55), Vector3(x1 - x0 + 1.4, 0.16, 2.4), 0.0, deg_to_rad(-8.5))
+	# 坡要缓，陡了从人眼那儿看不见湿的那一截
+	bc("wet_sand", Vector3((x0 + x1) * 0.5, -0.21, -4.15), Vector3(x1 - x0 + 1.4, 0.16, 3.4), 0.0, deg_to_rad(-4.0))
 	# 游泳区红旗（sea_swim = 11.5，救生员在 13.0）
 	# 旗子升到头顶以上：矮了，站在前头的人像把旗插在帽子上
 	cyl("bamboo", Vector3(12.6, -0.02, -2.75), 0.028, 0.022, 3.55, 6)
@@ -478,10 +481,9 @@ func _inn(x0: float, x1: float) -> void:
 # ======================================================================
 
 func _headland_and_lighthouse() -> void:
-	# 右远方岬角（X = 48, Z = -68）
-	_deco.seed = 40
-	for r in [[48.0, -0.6, -68.0, 10.0, 3.9, 6.0], [41.5, -0.5, -63.0, 6.4, 2.0, 4.6], [55.5, -0.5, -66.0, 6.0, 2.4, 4.6]]:
-		_boulder(Vector3(r[0], r[1], r[2]), Vector3(r[3], r[4], r[5]), Color("#5d666f"), Color("#7f8d74"), Color("#434c52"), 11)
+	_hills = Vista.backdrop(self, "seaside")
+	for k: Array in [["turf", 1.0], ["cliff", 1.0], ["rock", Color("#9a8d82")], ["mist_y", -2.5]]:
+		_hills.land(k[0], k[1])
 	# 红白相间小灯塔
 	var lx := 49.0
 	var lz := -66.5
@@ -561,16 +563,7 @@ func _beach_umbrellas() -> void:
 
 
 func _dynamic_details() -> void:
-	# 白色海浪泡沫线（随时间轻拍沙滩）
-	_foam = Node3D.new()
-	add_child(_foam)
-	_begin()
-	var fx := 6.6
-	while fx < 19.8:
-		var w := _rng.randf_range(1.6, 2.8)
-		bx("foam", fx, fx + w, SEA_Y + 0.03, SEA_Y + 0.06, -3.95, -3.45)
-		fx += w + _rng.randf_range(0.15, 0.4)
-	_commit(_foam, false)
+	_surf(6.4, 19.6)
 
 	# 招待所门口随海风轻摆的白纱帘
 	_curtain = Node3D.new()
@@ -671,8 +664,49 @@ func _era_details() -> void:
 # 四季与每帧更新
 # ======================================================================
 
+func air(st: Node) -> void:
+	_hills.air(st)
+	var shade: Color = st.env.ambient_light_color
+	var sun: Color = st.sun.light_color * float(st.sun.light_energy)
+	_surf_mat.set_shader_parameter("key", Color(minf(shade.r + sun.r, 1.0), minf(shade.g + sun.g, 1.0), minf(shade.b + sun.b, 1.0)))
+	_surf_mat.set_shader_parameter("shade", shade)
+	var hor: Color = st.sky.get_shader_parameter("horizon")
+	_surf_mat.set_shader_parameter("fill", Color("#58bfcf").lerp(hor, 0.45 if st.minute > 990.0 or st.minute < 450.0 else 0.12))      # 浅水借天边的颜色
+	_surf_mat.set_shader_parameter("rough", 1.8 if st.weather in ["rain", "snow", "cloudy"] else 1.15)
+
+
+## 浪：贴着湿沙的一条浅水，岸线弯弯的；颜色 r 是那儿多深，白边和一道道往上推的浪照着它画（surf.gdshader）
+func _surf(x0: float, x1: float) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var n := int((x1 - x0) / 0.5)
+	for i in n + 1:
+		var x := x0 + i * 0.5
+		var shore := -3.35 + 0.26 * sin(x * 0.7) + 0.16 * sin(x * 1.9 + 1.0) + 0.07 * sin(x * 4.3)
+		for j in 9:
+			var z := shore - 0.50 * j - 0.06 * j * j
+			st.set_color(Color(j / 8.0, 0, 0))
+			st.add_vertex(Vector3(x, maxf(-0.09 + (z + 4.15) * 0.07, SEA_Y + 0.05), z))      # 前半截铺在湿沙上，往外落到海面
+	for i in n:
+		for j in 8:
+			var k := i * 9 + j
+			for q: int in [k, k + 1, k + 9, k + 9, k + 1, k + 10]:
+				st.add_index(q)
+	_surf_mat = ShaderMaterial.new()
+	_surf_mat.shader = FOAM
+	_surf_mat.set_shader_parameter("swash", 0.09)
+	var mi := MeshInstance3D.new()
+	mi.name = "surf"
+	mi.mesh = st.commit()
+	mi.material_override = _surf_mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+
+
 func set_season(season: String) -> void:
 	super.set_season(season)
+	_hills.set_season(season)
+	_hills.land("bloom_k", 0.0)
 	for s in _season_nodes:
 		(s[0] as Node3D).visible = (s[1] as Array).has(season)
 	if _water_mat != null:
@@ -698,9 +732,6 @@ func tick(delta: float, cam_x: float) -> void:
 			return absf((a[0] as Node3D).position.x - cam_x) < absf((b[0] as Node3D).position.x - cam_x))
 		for i in range(MAX_LAMPS, near.size()):
 			near[i][1] = 0.0
-	# 海浪白沫轻拍沙滩
-	if _foam != null:
-		_foam.position.z = sin(_t * 1.15) * 0.28
 	# 白纱帘与贝壳风铃随风轻摆
 	if _curtain != null:
 		_curtain.rotation.z = sin(_t * 1.7) * 0.075

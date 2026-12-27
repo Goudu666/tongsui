@@ -1,0 +1,37 @@
+# 自己的店：老街两间铺子当中那条窄巷进去，两间门脸隔着巷子对着。左边一间归青，右边一间归梅；两个人一起守着的，在店主那边。
+# 店里摆什么照开的是哪一种、招牌货添到第几样、做大了几步（content/shops.yaml），客户端 ownshop3d.gd 照 WORLD.part_work 摆。
+# 谁进得来由引擎判（trade: true，world.ts 的 worldSceneLock）：开着店的随时，TA 能来串门；谁也没开店的时候老街上不挂牌子。
+# 写法见 building.yaml 文件头。
+
+id: ownshop
+name: 自己的店
+width: 3000
+trade: true
+
+areas:
+  - { id: own_left, name: 左边的铺子, span: [ 0, 1300 ], floor: 0 }
+  - { id: own_lane, name: 窄巷, span: [ 1300, 1700 ], floor: 0 }
+  - { id: own_right, name: 右边的铺子, span: [ 1700, 3000 ], floor: 0 }
+
+exits:
+  - { id: to_lane, at: 1500, to: lane, arrive: 1150, label: 出巷口 }
+
+spots:
+  - { id: own_table_qing, at: 540, area: own_left, actions: [ chat, read ] }
+  - { id: own_counter_qing, at: 880, area: own_left, actions: [ chat, side_books ] }
+  - { id: own_table_mei, at: 2240, area: own_right, actions: [ chat, read ] }
+  - { id: own_counter_mei, at: 2580, area: own_right, actions: [ chat, side_books ] }
+
+npcs:
+  - id: own_landlord
+    name: 收房租的房东
+    at: 1420
+    slots: [ am, pm ]
+    lines:
+      default:
+        - 门脸不大，朝南。人来人往的，看得见。
+
+art: |
+  老街后头一条窄巷，一棵老槐树，一条长凳，一只猫。巷子两边各一间铺子，门脸敞着，檐口一条长匾，两盏弯脖子灯照着字。
+  没开店的那间空着，墙上留着从前挂东西的印子，檐下挂一块「吉房招租」。
+  开了店的，墙刷什么颜色、地上铺什么、柜台在哪、架上摆什么，九种店九个样；招牌货添一样，店里就多一样。

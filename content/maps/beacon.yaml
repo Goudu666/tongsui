@@ -1,0 +1,49 @@
+# 灯塔岛：坐火车到海边，再转半天船。书里那座灯塔（content/pursuits/read.yaml 的《灯塔上的猫》），和信里跟你下棋的那位守塔人，都在这儿。
+# 白天看海、看浪、逗猫，夜里看灯塔转：四道光，一分钟一圈。看海、看灯不要钱。写法见 building.yaml 文件头。
+
+id: beacon
+name: 灯塔岛
+width: 3400
+unlock: { minAge: 8 }
+
+areas:
+  - { id: be_pier, name: 小码头, span: [ 0, 700 ], floor: 0 }
+  - { id: be_meadow, name: 看海的草坡, span: [ 700, 1680 ], floor: 0 }
+  - { id: be_yard, name: 守塔人的院子, span: [ 1680, 2500 ], floor: 0 }
+  - { id: be_house, name: 石头房子门口, span: [ 2500, 3400 ], floor: 0 }
+
+exits:
+  - { id: to_station, at: 120, to: station, arrive: 2840, label: 坐船回去, ride: 240 }
+
+spots:
+  - { id: be_dock, at: 430, area: be_pier, actions: [ sea_far, chat ] }
+  - { id: be_bench, at: 1250, area: be_meadow, actions: [ sea_far, beacon_turn, chat ] }
+  - { id: be_cat, at: 1820, area: be_yard, actions: [ beacon_cat ] }
+  - { id: be_board, at: 2140, area: be_yard, actions: [ beacon_chess, chat ] }
+  - { id: be_lens, at: 2780, area: be_house, actions: [ lens_wipe, beacon_turn ] }
+
+npcs:
+  - id: be_keeper
+    name: 守灯塔的
+    at: 2400
+    slots: [ morning, am, pm, evening, night ]
+    lines:
+      childhood:
+        - 灯塔不会走路，所以船才找得着它。
+      default:
+        - 四只猫，都是坐补给船来的，来了就没走。
+      old:
+        - 我替别人亮了四十年，船上的人我一个也不认识。
+  - id: be_boatman
+    name: 开渡船的
+    at: 590
+    slots: [ morning, am, pm, evening ]
+    lines:
+      default:
+        - 末一班看天，不看表。起雾了就都住下。
+
+art: |
+  一道岬角伸进海里，上头是平平的草坡，边上是露着石头的崖，底下拍着一圈白浪。尖上立着灯塔：白身子，黑廊台，铜绿的圆顶。旁边两间红瓦的白房子，一只朝着海的红喇叭，雾天才响。
+  跟前是一片开着花的草，一条石板路，一张白漆的长椅。守塔人的院子拿石头矮墙围着，墙头趴着猫，石墩子上刻着棋盘。
+  右头一间石头房子，蓝门蓝窗，窗台上三样颜色的花，门口晾着渔网。左头一座木头码头，靠着来时的船。
+  夜里灯塔转起来，四道光一分钟扫一圈，扫到跟前亮一下。远处过一条挂着赭红帆的船。

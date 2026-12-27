@@ -5,7 +5,6 @@ extends "res://scripts/world3d/vista3d.gd"
 ## 远处的山和松林烘在 art3d/vista/snowtown.res；谷底从 z = -11 往里抬（build_vista.gd 的 valley，和 _lie 是一个数）。
 
 const FIRE := Vector3(14.7, 0.0, -2.55)
-const FLAME := preload("res://shaders/3d/flame.gdshader")
 const LOG := Color("#7a5236")
 const LOG_D := Color("#5a3a28")
 const LOG_END := Color("#c89a66")
@@ -13,8 +12,6 @@ const SNOW := Color("#f3f6fb")
 
 const PINES := [[Vector3(11.3, 0, -8.4), 1.15, 5.4], [Vector3(30.6, 0, -4.4), 1.5, 6.4], [Vector3(1.0, 0, -6.4), 1.3, 6.0], [Vector3(18.7, 0, -9.6), 1.1, 5.2]]
 
-var _fire: Array = []        ## 火堆的灯：[灯, 本来多亮]
-var _burn := 0.0
 
 
 func build(_sc: Dictionary, p_look: String, season: String) -> void:
@@ -41,7 +38,7 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 	part("cabins")
 	_begin()
 	_stand()
-	_hearth()
+	hearth(FIRE, LOG, LOG_END)
 	_woodpile(19.35, 1.9, -2.75)
 	_corn()
 	_fence(-9.0, 1.2, -2.5)
@@ -263,44 +260,6 @@ func _wild() -> void:
 
 # ---------------------------------------------------------------- 场院
 
-## 当中一堆火：几根架起来的木头，石头围一圈，两边各一根剖开的圆木当凳子
-func _hearth() -> void:
-	for i in 11:
-		var a := TAU * i / 11.0
-		ell(FIRE + Vector3(cos(a) * 0.56, 0.06, sin(a) * 0.36), Vector3(0.13, 0.10, 0.11), Color("#7b7873").darkened(_rng.randf() * 0.2), 8, 6)
-	for i in 6:
-		var a := TAU * i / 6.0 + 0.3
-		rod([FIRE + Vector3(cos(a) * 0.40, 0.05, sin(a) * 0.26), FIRE + Vector3(-cos(a) * 0.05, 0.62, -sin(a) * 0.04)], 0.055, Color("#4a2f22"), 6)
-	for s: float in [-1.0, 1.0]:
-		var c := FIRE + Vector3(s * 1.55, 0, 0.35)
-		rod([c + Vector3(-0.46, 0.22, 0), c + Vector3(0.46, 0.22, 0)], 0.20, LOG, 10)
-		for e: float in [-1.0, 1.0]:
-			ell(c + Vector3(e * 0.46, 0.22, 0), Vector3(0.012, 0.19, 0.19), LOG_END, 5, 10, "flat")
-		b(c.x - 0.45, c.x + 0.45, 0.40, 0.44, c.z - 0.15, c.z + 0.15, LOG_END.darkened(0.12))
-	# 吊着的大茶壶
-	rod([FIRE + Vector3(-0.75, 0.0, -0.1), FIRE + Vector3(0.0, 1.5, 0), FIRE + Vector3(0.75, 0.0, -0.1)], 0.03, WOOD_D, 5)
-	rod([FIRE + Vector3(0, 1.48, 0), FIRE + Vector3(0, 1.12, 0)], 0.01, IRON, 4)
-	lathe(FIRE + Vector3(0, 0.84, 0), [[0.09, 0.0], [0.15, 0.05], [0.14, 0.17], [0.06, 0.24], [0.02, 0.28]], Color("#4b4d52"), 12)
-
-
-func _flames() -> void:
-	for f_at: Array in [[Vector3(-0.17, 0.05, 0.05), 0.46, 0.66], [Vector3(0.18, 0.05, 0.02), 0.44, 0.58], [Vector3(0.0, 0.03, 0.10), 0.62, 0.84]]:
-		var q := QuadMesh.new()
-		q.center_offset = Vector3(0, 0.5, 0)
-		var m := ShaderMaterial.new()
-		m.shader = FLAME
-		m.set_shader_parameter("at", float(f_at[1]) * 3.7)
-		var mi := MeshInstance3D.new()
-		mi.name = "flame"
-		mi.mesh = q
-		mi.material_override = m
-		mi.position = FIRE + f_at[0]
-		mi.scale = Vector3(f_at[1], f_at[2], 1.0)
-		mi.custom_aabb = AABB(Vector3(-1, 0, -1), Vector3(2, 1, 2))
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(mi)
-
-
 ## 卖冻梨、糖葫芦的摊子
 func _stand() -> void:
 	for x: float in [2.1, 4.2]:
@@ -466,13 +425,7 @@ func _lights() -> void:
 			var w: float = t[1] * lerpf(1.02, 0.12, v)
 			ell(t[0] + Vector3(cos(a) * w, t[2] * lerpf(0.17, 0.96, v), sin(a) * w), Vector3.ONE * 0.052, Color(["#ffd9a0", "#ff7a5a", "#8ad0e0", "#ffe9b8"][i % 4]), 7, 5, "glow")
 	part("strings", false)
-	_flames()
-	steam(FIRE + Vector3(0.1, 0.95, -0.1), 2.0, 3)
-	# 火照人：一盏低的、一盏托着脸的
-	_add_lamp(FIRE + Vector3(0, 0.55, 0.9), Color(1.0, 0.56, 0.26), 5.2, 1.5, 0.12)
-	_fire.append([lamps[-1][0], 1.5])
-	_flood(FIRE + Vector3(0, 1.9, 2.6), Color(1.0, 0.66, 0.38), 6.5, 1.15)
-	_fire.append([lamps[-1][0], 1.15])
+	flames(FIRE)
 	for k: Array in [[3.2, 2.2, 1.2], [6.8, 2.6, 1.45], [22.5, 2.6, 1.45], [28.8, 2.7, 1.3]]:
 		_flood(Vector3(k[0], k[1], 0.45), Color(1.0, 0.72, 0.44), 6.6, k[2])
 	for x: float in [6.8, 22.5]:     # 窗户里漏在雪地上的光
@@ -480,14 +433,6 @@ func _lights() -> void:
 	# 谷底的雪叫灯火照着，远处才有人气
 	_add_lamp(Vector3(15.0, 4.6, -15.0), Color(1.0, 0.66, 0.40), 15.0, 0.8)
 	(lamps[-1][0] as OmniLight3D).omni_attenuation = 0.6
-
-
-func tick(delta: float, cam_x: float) -> void:
-	super.tick(delta, cam_x)
-	_burn += delta
-	var k := 0.92 + 0.10 * sin(_burn * 9.0) * sin(_burn * 3.7 + 1.0) + 0.05 * sin(_burn * 23.0)
-	for l: Array in _fire:
-		(l[0] as Node3D).set_meta("energy", float(l[1]) * k)
 
 
 ## 山里的雪积得住：不下的日子，冬天的山也是白的

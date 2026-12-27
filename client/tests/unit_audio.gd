@@ -179,6 +179,17 @@ func _run() -> void:
 				found = true
 				bw = maxf(bw, scape._weight(c, zone_centers[zid], 500.0, 0, "summer"))
 		_ok(found and bw > 0.0, "新铺底声 %s 在 %s 的权重应该大于 0（实测 %.3f）" % [bed_name, zid, bw])
+	# 离城远的地方听不见城里：车流、汽车喇叭、学校的铃传不到长城和草原，风和虫声还在
+	for zid: String in ["wall_high", "snow_yard", "sand", "step_ovoo", "li_pier", "du_slope", "be_meadow"]:
+		_ok(zone_centers.has(zid), "缺少测试地点：" + zid)
+		for cfg: Dictionary in table.beds + table.shots:
+			var f := str(cfg.get("file", (cfg.get("files", [""]) as Array)[0]))
+			scape._zw.clear()
+			if f in ["traffic", "horn_car", "school_bell", "beeper"]:
+				_ok(is_zero_approx(scape._weight(cfg, zone_centers.get(zid, Vector2.ZERO), 560.0, 2, "summer")), "%s 不该听见 %s" % [zid, f])
+			elif f == "air_day":
+				_ok(scape._weight(cfg, zone_centers.get(zid, Vector2.ZERO), 560.0, 2, "summer") > 0.3, "%s 白天该有风声" % zid)
+	scape._zw.clear()
 	_check_lanes(scape)
 	# 跑一整天：各种地点、各个阶段，不能报错
 	scape.active = true

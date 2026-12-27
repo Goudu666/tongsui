@@ -147592,7 +147592,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "75c5c8189bd1",
+ "version": "92adf347be47",
  "drama": {
   "recall": {
    "letter": {
@@ -199563,6 +199563,7 @@ var CONTENT: Content = {
    },
    {
     "id": "lampglass",
+    "keep": true,
     "shop": "book",
     "slot": "lamp",
     "name": "彩玻璃灯",
@@ -199600,6 +199601,7 @@ var CONTENT: Content = {
    },
    {
     "id": "globe",
+    "keep": true,
     "shop": "book",
     "slot": "globe",
     "name": "地球仪",
@@ -199616,6 +199618,7 @@ var CONTENT: Content = {
    },
    {
     "id": "guitarold",
+    "keep": true,
     "shop": "music",
     "slot": "guitar",
     "name": "二手吉他",
@@ -199632,6 +199635,7 @@ var CONTENT: Content = {
    },
    {
     "id": "guitargood",
+    "keep": true,
     "shop": "music",
     "slot": "guitar",
     "name": "好木头吉他",
@@ -199648,6 +199652,7 @@ var CONTENT: Content = {
    },
    {
     "id": "guitarmade",
+    "keep": true,
     "shop": "music",
     "slot": "guitar",
     "name": "定做的吉他",
@@ -199664,6 +199669,7 @@ var CONTENT: Content = {
    },
    {
     "id": "erhu",
+    "keep": true,
     "shop": "music",
     "slot": "huqin",
     "name": "老红木二胡",
@@ -199736,6 +199742,7 @@ var CONTENT: Content = {
    },
    {
     "id": "record",
+    "keep": true,
     "shop": "music",
     "slot": "audio",
     "name": "唱片机",
@@ -199760,6 +199767,7 @@ var CONTENT: Content = {
    },
    {
     "id": "tube",
+    "keep": true,
     "shop": "music",
     "slot": "audio",
     "name": "胆机音响",
@@ -199799,6 +199807,7 @@ var CONTENT: Content = {
    },
    {
     "id": "metro",
+    "keep": true,
     "shop": "music",
     "slot": "metro",
     "name": "节拍器",
@@ -199875,6 +199884,7 @@ var CONTENT: Content = {
    },
    {
     "id": "camera",
+    "keep": true,
     "shop": "art",
     "slot": "camera",
     "name": "好镜头相机",
@@ -199892,6 +199902,7 @@ var CONTENT: Content = {
    },
    {
     "id": "bellows",
+    "keep": true,
     "shop": "art",
     "slot": "camera",
     "name": "老皮腔相机",
@@ -199908,6 +199919,7 @@ var CONTENT: Content = {
    },
    {
     "id": "plaster",
+    "keep": true,
     "shop": "art",
     "slot": "plaster",
     "name": "石膏像",
@@ -199974,6 +199986,7 @@ var CONTENT: Content = {
    },
    {
     "id": "racket",
+    "keep": true,
     "shop": "sport",
     "slot": "racket",
     "name": "一副好拍子",
@@ -200248,6 +200261,7 @@ var CONTENT: Content = {
    },
    {
     "id": "chessset",
+    "keep": true,
     "shop": "live",
     "slot": "chess",
     "name": "一副好棋",
@@ -200463,6 +200477,7 @@ var CONTENT: Content = {
    },
    {
     "id": "clock",
+    "keep": true,
     "shop": "cozy",
     "slot": "clock",
     "name": "座钟",
@@ -200499,6 +200514,7 @@ var CONTENT: Content = {
    },
    {
     "id": "bear",
+    "keep": true,
     "shop": "cozy",
     "slot": "bear",
     "name": "布熊",
@@ -200547,6 +200563,7 @@ var CONTENT: Content = {
    },
    {
     "id": "vaseblue",
+    "keep": true,
     "shop": "cozy",
     "slot": "vase",
     "name": "青花大瓶",
@@ -200563,6 +200580,7 @@ var CONTENT: Content = {
    },
    {
     "id": "ship",
+    "keep": true,
     "shop": "cozy",
     "slot": "ship",
     "name": "船模",
@@ -200874,6 +200892,11 @@ var CONTENT: Content = {
    "{ta}说顺路买的。{a}可一点也不顺路。"
   ],
   "chip": "{ta}往你攒的那份钱里添了一把：差得不多了。",
+  "kept": {
+   "own": "翻柜子翻出{a}，背面刻着「{who}」。家里谁也说不上是哪来的，拿起来倒是顺手。",
+   "gift": "柜子最里头收着{a}，贴着张条：{ta}送给{who}。字都快看不清了。",
+   "again": "柜子底下摸出{a}，背面刻着一串名字，最后一个是「{who}」。底下还空着一行。"
+  },
   "asks": [
    {
     "id": "nt_catfish",

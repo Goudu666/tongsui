@@ -11,6 +11,7 @@
 #           占的还是老位子，屋里不会越堆越满（tools/nestlife.mjs 量一辈子够不够添）
 #   minAge  几岁起买得了；from 哪一年起外头有卖的（日历年）
 #   big     大件：小屋子（rooms 里写了 small 的）放不下。这是换大房子的由头
+#   keep    传得下去的：走的时候留一样，下一世的自己七岁以后在屋里翻出来（底下 kept 三句）
 #   carry   带得出门的：不在家也管用
 #   x       做这样爱好（爱好 id）或者这条线（线 id）的时候，熟练度多几成。两样都写了的按爱好的算
 #   rest    停下来的日子里歇着的时候多缓过来一点：eat 吃饭 / sit 坐一会儿 / dawn 早上醒来
@@ -35,34 +36,34 @@ items:
   - { id: shelfbox, shop: book, slot: shelf, name: 小书架, price: 3, minAge: 5, nice: 2, x: { read: 0.06, study: 0.03 }, does: 书有地方放，看得勤, text: 两块木板钉在墙上，书按高矮排好了。, by: 小书架帮的忙 }
   - { id: shelfwall, shop: book, slot: shelf, name: 一面墙的书, price: 62, minAge: 18, big: true, nice: 12, x: { read: 0.14, study: 0.1 }, does: 抬手就够得着要的那本, text: 书架顶到了天花板。书搬了四趟，摆了一个礼拜。, by: 一面墙的书帮的忙 }
   - { id: lampfloor, shop: book, slot: lamp, name: 落地灯, price: 9, minAge: 12, nice: 4, x: { read: 0.06, study: 0.05, paint: 0.05 }, does: 夜里看得清，不伤眼睛, text: 屋角立起一盏灯。关了顶上那盏，屋子小了一圈。, by: 落地灯帮的忙 }
-  - { id: lampglass, shop: book, slot: lamp, name: 彩玻璃灯, price: 38, minAge: 35, nice: 9, x: { read: 0.09, study: 0.07, paint: 0.08 }, rest: { sit: { mood: 4 } }, does: 一拉绳，墙上全是颜色, text: 灯罩是一片一片玻璃拼的。拉一下绳，满墙都是花。, by: 彩玻璃灯帮的忙 }
+  - { id: lampglass, keep: true, shop: book, slot: lamp, name: 彩玻璃灯, price: 38, minAge: 35, nice: 9, x: { read: 0.09, study: 0.07, paint: 0.08 }, rest: { sit: { mood: 4 } }, does: 一拉绳，墙上全是颜色, text: 灯罩是一片一片玻璃拼的。拉一下绳，满墙都是花。, by: 彩玻璃灯帮的忙 }
   - { id: board, shop: book, slot: board, name: 小黑板, price: 2, minAge: 5, nice: 1, x: { study: 0.04 }, does: 写上去就忘不了, text: 黑板挂好，头一行写的是自己的名字。, by: 黑板上演算了一遍 }
-  - { id: globe, shop: book, slot: globe, name: 地球仪, price: 6, minAge: 7, nice: 2, x: { study: 0.04, read: 0.03 }, does: 念书看书都快一点, text: 地球仪转一下，手指头按住的地方都是海。, by: 地球仪上找着了 }
+  - { id: globe, keep: true, shop: book, slot: globe, name: 地球仪, price: 6, minAge: 7, nice: 2, x: { study: 0.04, read: 0.03 }, does: 念书看书都快一点, text: 地球仪转一下，手指头按住的地方都是海。, by: 地球仪上找着了 }
   # ---- 弹琴、听歌 ----
-  - { id: guitarold, shop: music, slot: guitar, name: 二手吉他, price: 5, minAge: 8, carry: true, nice: 2, x: { guitar: 0.08 }, does: 弹吉他快一点，背得出门, text: 琴颈上刻着两个字母，不认识是谁。, by: 自己的琴，顺手 }
-  - { id: guitargood, shop: music, slot: guitar, name: 好木头吉他, price: 24, minAge: 14, carry: true, nice: 5, x: { guitar: 0.15 }, does: 弹吉他快一截，背得出门, text: 琴盒打开，一股木头味儿。先擦了三遍手。, by: 好琴帮的忙 }
-  - { id: guitarmade, shop: music, slot: guitar, name: 定做的吉他, price: 72, minAge: 30, carry: true, nice: 9, x: { guitar: 0.2 }, does: 照你的手做的，背得出门, text: 等了半年才做好。琴箱里头贴着张小纸，写着你的名字。, by: 照手做的，合手 }
-  - { id: erhu, shop: music, slot: huqin, name: 老红木二胡, price: 22, minAge: 10, carry: true, nice: 4, x: { huqin: 0.15 }, does: 拉胡琴快一截，背得出门, text: 松香擦上去，头一弓就把猫吓跑了。, by: 老红木帮的忙 }
+  - { id: guitarold, keep: true, shop: music, slot: guitar, name: 二手吉他, price: 5, minAge: 8, carry: true, nice: 2, x: { guitar: 0.08 }, does: 弹吉他快一点，背得出门, text: 琴颈上刻着两个字母，不认识是谁。, by: 自己的琴，顺手 }
+  - { id: guitargood, keep: true, shop: music, slot: guitar, name: 好木头吉他, price: 24, minAge: 14, carry: true, nice: 5, x: { guitar: 0.15 }, does: 弹吉他快一截，背得出门, text: 琴盒打开，一股木头味儿。先擦了三遍手。, by: 好琴帮的忙 }
+  - { id: guitarmade, keep: true, shop: music, slot: guitar, name: 定做的吉他, price: 72, minAge: 30, carry: true, nice: 9, x: { guitar: 0.2 }, does: 照你的手做的，背得出门, text: 等了半年才做好。琴箱里头贴着张小纸，写着你的名字。, by: 照手做的，合手 }
+  - { id: erhu, keep: true, shop: music, slot: huqin, name: 老红木二胡, price: 22, minAge: 10, carry: true, nice: 4, x: { huqin: 0.15 }, does: 拉胡琴快一截，背得出门, text: 松香擦上去，头一弓就把猫吓跑了。, by: 老红木帮的忙 }
   - { id: piano, shop: music, slot: piano, name: 立式钢琴, price: 86, minAge: 8, big: true, nice: 14, x: { piano: 0.18, sing: 0.06 }, does: 练琴快一大截，唱歌也沾光, text: 钢琴上楼，六个人抬。楼上楼下都开着门看。, by: 自己的钢琴帮的忙 }
   - { id: pianogrand, shop: music, slot: piano, name: 三角钢琴, price: 200, minAge: 35, big: true, nice: 20, x: { piano: 0.2, sing: 0.1 }, does: 一个音下去，满屋都响, text: 窗户拆了，吊车伸进来。落地那一声，全楼都听见了。, by: 三角钢琴帮的忙 }
   - { id: cassette, shop: music, slot: audio, name: 录音机, price: 12, minAge: 8, from: 1979, nice: 3, x: { sing: 0.1, music: 0.04 }, rest: { sit: { mood: 4 } }, does: 唱完了倒回去听自己, text: 头一盘录的是全家人说话，谁都说那不是自己。, by: 录下来听，听出毛病了 }
-  - { id: record, shop: music, slot: audio, name: 唱片机, price: 42, minAge: 20, nice: 8, x: { sing: 0.12, music: 0.07 }, rest: { sit: { mood: 8 }, dawn: { mood: 2 } }, does: 耳朵养好了，练什么都准, text: 针落下去，先沙沙响两圈，歌才来。, by: 唱片听多了，耳朵准了 }
-  - { id: tube, shop: music, slot: audio, name: 胆机音响, price: 84, minAge: 35, nice: 12, x: { sing: 0.15, music: 0.09 }, rest: { sit: { mood: 12 }, dawn: { mood: 3 } }, does: 灯丝一红，声音是暖的, text: 等灯丝红了才出声。头一支放完，没人起来关。, by: 好音响养耳朵 }
+  - { id: record, keep: true, shop: music, slot: audio, name: 唱片机, price: 42, minAge: 20, nice: 8, x: { sing: 0.12, music: 0.07 }, rest: { sit: { mood: 8 }, dawn: { mood: 2 } }, does: 耳朵养好了，练什么都准, text: 针落下去，先沙沙响两圈，歌才来。, by: 唱片听多了，耳朵准了 }
+  - { id: tube, keep: true, shop: music, slot: audio, name: 胆机音响, price: 84, minAge: 35, nice: 12, x: { sing: 0.15, music: 0.09 }, rest: { sit: { mood: 12 }, dawn: { mood: 3 } }, does: 灯丝一红，声音是暖的, text: 等灯丝红了才出声。头一支放完，没人起来关。, by: 好音响养耳朵 }
   - { id: stand, shop: music, slot: stand, name: 谱架, price: 4, minAge: 8, nice: 1, x: { music: 0.05 }, does: 练什么都不用低头找谱, text: 谱架支起来，谱子夹好，屋里像要开场。, by: 谱架帮的忙 }
-  - { id: metro, shop: music, slot: metro, name: 节拍器, price: 5, minAge: 8, nice: 1, x: { music: 0.05 }, does: 嗒嗒嗒，手就稳了, text: 节拍器摆上，嗒，嗒，全家说话都跟着它的点儿。, by: 节拍器帮的忙 }
+  - { id: metro, keep: true, shop: music, slot: metro, name: 节拍器, price: 5, minAge: 8, nice: 1, x: { music: 0.05 }, does: 嗒嗒嗒，手就稳了, text: 节拍器摆上，嗒，嗒，全家说话都跟着它的点儿。, by: 节拍器帮的忙 }
   - { id: mic, shop: music, slot: mic, name: 立式话筒, price: 9, minAge: 12, from: 1985, nice: 2, x: { sing: 0.08 }, does: 唱歌快一点，站那儿就来劲, text: 话筒立在屋当中，先喂了两声。, by: 话筒帮的忙 }
   # ---- 画画、照相 ----
   - { id: easel, shop: art, slot: easel, name: 木画架, price: 5, minAge: 8, nice: 3, x: { paint: 0.08 }, does: 支起来画，看得见远近, text: 画架支开占了半个屋，走路得侧着身。, by: 画架帮的忙 }
   - { id: oils, shop: art, slot: easel, name: 整套画具, price: 22, minAge: 14, nice: 6, x: { paint: 0.15 }, does: 颜色齐了，画画快一截, text: 颜料一管一管码进盒子，没舍得挤。, by: 颜色齐了，好使 }
   - { id: canvasbig, shop: art, slot: easel, name: 一人高的画布, price: 58, minAge: 30, nice: 10, x: { paint: 0.2 }, does: 胳膊放得开，画画快得多, text: 画布立起来比人还高。站在跟前，先发了一下午的呆。, by: 大画布放得开手 }
-  - { id: camera, shop: art, slot: camera, name: 好镜头相机, price: 44, minAge: 16, from: 1980, carry: true, nice: 5, x: { photo: 0.16 }, does: 拍照快一截，挂脖子上走, text: 头一卷拍了三十六张，三十张是同一个人。, by: 好镜头帮的忙 }
-  - { id: bellows, shop: art, slot: camera, name: 老皮腔相机, price: 78, minAge: 35, carry: true, nice: 10, x: { photo: 0.2 }, does: 慢，可是一张是一张, text: 蒙上黑布往里看，外头的人都是倒着的。, by: 慢下来，拍得准 }
-  - { id: plaster, shop: art, slot: plaster, name: 石膏像, price: 11, minAge: 12, nice: 3, x: { paint: 0.06 }, does: 天天对着画，形就准了, text: 石膏像摆上，半夜起来喝水，吓了自己一跳。, by: 石膏像画熟了 }
+  - { id: camera, keep: true, shop: art, slot: camera, name: 好镜头相机, price: 44, minAge: 16, from: 1980, carry: true, nice: 5, x: { photo: 0.16 }, does: 拍照快一截，挂脖子上走, text: 头一卷拍了三十六张，三十张是同一个人。, by: 好镜头帮的忙 }
+  - { id: bellows, keep: true, shop: art, slot: camera, name: 老皮腔相机, price: 78, minAge: 35, carry: true, nice: 10, x: { photo: 0.2 }, does: 慢，可是一张是一张, text: 蒙上黑布往里看，外头的人都是倒着的。, by: 慢下来，拍得准 }
+  - { id: plaster, keep: true, shop: art, slot: plaster, name: 石膏像, price: 11, minAge: 12, nice: 3, x: { paint: 0.06 }, does: 天天对着画，形就准了, text: 石膏像摆上，半夜起来喝水，吓了自己一跳。, by: 石膏像画熟了 }
   # ---- 跑跳打球 ----
   - { id: shoes, shop: sport, slot: shoes, name: 一双跑鞋, price: 4, minAge: 6, carry: true, nice: 1, x: { run: 0.12, sport: 0.04 }, does: 跑步快一截，别的球也稳点, text: 新鞋放在床底下，睡前又看了一眼。, by: 新跑鞋帮的忙 }
   - { id: shoeslight, shop: sport, slot: shoes, name: 轻底跑鞋, price: 26, minAge: 22, carry: true, nice: 3, x: { run: 0.18, sport: 0.06 }, does: 跑步轻一大截, text: 拿在手里跟没拿一样。绑好鞋带，先在屋里跳了两下。, by: 鞋底轻，脚下快 }
   - { id: ball, shop: sport, slot: ball, name: 一个好球, price: 3, minAge: 6, carry: true, nice: 1, x: { basketball: 0.1, football: 0.1 }, does: 踢球打球都快一点, text: 球打足了气，在屋里拍了一下，楼下就敲棍子了。, by: 自己的球，熟 }
-  - { id: racket, shop: sport, slot: racket, name: 一副好拍子, price: 13, minAge: 10, carry: true, nice: 3, x: { pingpong: 0.14, badminton: 0.14 }, does: 乒乓羽毛球都快一截, text: 拍子挂在墙上，胶皮用塑料膜盖着。, by: 好拍子帮的忙 }
+  - { id: racket, keep: true, shop: sport, slot: racket, name: 一副好拍子, price: 13, minAge: 10, carry: true, nice: 3, x: { pingpong: 0.14, badminton: 0.14 }, does: 乒乓羽毛球都快一截, text: 拍子挂在墙上，胶皮用塑料膜盖着。, by: 好拍子帮的忙 }
   - { id: weights, shop: sport, slot: weights, name: 一对哑铃, price: 5, minAge: 14, nice: 1, x: { sport: 0.05 }, does: 练什么球都多点劲, text: 哑铃搁在墙边，头三天天天举，第四天绊了一跤。, by: 哑铃没白举 }
   - { id: bike, shop: sport, slot: bike, name: 自己的自行车, price: 20, minAge: 12, big: true, nice: 3, x: { run: 0.06, sport: 0.04 }, rest: { dawn: { mood: 2 } }, does: 腿上有劲，早上出门也高兴, text: 车擦得锃亮，舍不得搁楼下，扛上来了。, by: 天天骑车，腿有劲 }
   - { id: bikeroad, shop: sport, slot: bike, name: 弯把公路车, price: 62, minAge: 28, big: true, nice: 7, x: { run: 0.1, sport: 0.07 }, rest: { dawn: { mood: 4 } }, does: 一蹬就窜出去，长腿劲, text: 轻得两根手指头就提起来。头一天骑到城外才想起回。, by: 骑车骑出来的腿 }
@@ -76,7 +77,7 @@ items:
   - { id: coffee, shop: live, slot: coffee, name: 咖啡壶, price: 13, minAge: 18, from: 1995, nice: 2, x: { study: 0.04, read: 0.03 }, rest: { dawn: { energy: 6 }, sit: { energy: 6 } }, does: 早上醒得快，坐得住, text: 头一壶煮得太浓，两个人到半夜还睁着眼。, by: 咖啡顶着，坐得住 }
   - { id: espresso, shop: live, slot: coffee, name: 蒸汽咖啡机, price: 52, minAge: 30, from: 2000, nice: 7, x: { study: 0.07, read: 0.06, work: 0.03 }, rest: { dawn: { energy: 10 }, sit: { energy: 10 } }, does: 早上一杯，一上午都醒着, text: 蒸汽嗤的一声，隔壁敲墙问是不是漏气了。, by: 一杯下去，醒着呢 }
   - { id: tea, shop: live, slot: tea, name: 一张茶桌, price: 14, minAge: 25, big: true, nice: 5, rest: { sit: { mood: 7, energy: 6 }, eat: { mood: 3 } }, does: 坐下来能说一晚上话, text: 茶桌摆好，水开了，话匣子也开了。 }
-  - { id: chessset, shop: live, slot: chess, name: 一副好棋, price: 7, minAge: 8, nice: 2, x: { chess: 0.12 }, does: 棋子沉，落下去好听, text: 棋子是木头的，落在盘上，嗒的一声。, by: 好棋子帮的忙 }
+  - { id: chessset, keep: true, shop: live, slot: chess, name: 一副好棋, price: 7, minAge: 8, nice: 2, x: { chess: 0.12 }, does: 棋子沉，落下去好听, text: 棋子是木头的，落在盘上，嗒的一声。, by: 好棋子帮的忙 }
   - { id: chessstone, shop: live, slot: chess, name: 石头棋桌, price: 48, minAge: 40, nice: 8, x: { chess: 0.18 }, does: 坐下就不想起来，长棋, text: 四个人抬进来的。往后家里什么都能挪，它不挪。, by: 石头棋桌坐得住 }
   # ---- 住着舒坦 ----
   - { id: quilt, shop: cozy, slot: bed, name: 新棉花被, price: 4, minAge: 6, nice: 2, rest: { dawn: { mood: 3 } }, does: 睡得香，醒来心情好, text: 新弹的棉花，太阳晒过，抱着一股热气。 }
@@ -89,13 +90,13 @@ items:
   - { id: rug, shop: cozy, slot: rug, name: 一块地毯, price: 8, minAge: 14, nice: 4, rest: { sit: { mood: 3 }, dawn: { mood: 1 } }, does: 光着脚也不凉, text: 地毯铺开，四个角压了四本书，压了三天。 }
   - { id: rugwool, shop: cozy, slot: rug, name: 手织羊毛毯, price: 54, minAge: 35, nice: 11, rest: { sit: { mood: 8 }, dawn: { mood: 3 } }, does: 往地上一坐就不想起来, text: 织的人在角上留了个小记号，找了一晚上才找着。 }
   - { id: lights, shop: cozy, slot: lights, name: 一串小灯, price: 2, minAge: 6, nice: 2, rest: { dawn: { mood: 1 } }, does: 天一黑屋里就有意思, text: 小灯沿着墙绕了一圈，插上，亮了一半，拍两下全亮。 }
-  - { id: clock, shop: cozy, slot: clock, name: 座钟, price: 3, minAge: 6, nice: 1, rest: { dawn: { energy: 3 } }, does: 早上起得来, text: 座钟上了弦，头一晚听着它走，睡不着。 }
+  - { id: clock, keep: true, shop: cozy, slot: clock, name: 座钟, price: 3, minAge: 6, nice: 1, rest: { dawn: { energy: 3 } }, does: 早上起得来, text: 座钟上了弦，头一晚听着它走，睡不着。 }
   - { id: clockfloor, shop: cozy, slot: clock, name: 落地大钟, price: 88, minAge: 45, big: true, nice: 14, rest: { dawn: { energy: 8 }, sit: { mood: 5 } }, does: 到点当当响，心里有数, text: 摆锤慢慢走。头一个整点，放下筷子数完了才接着吃。 }
-  - { id: bear, shop: cozy, slot: bear, name: 布熊, price: 3, minAge: 4, nice: 1, rest: { dawn: { mood: 2 } }, does: 抱着睡，醒了不闹心, text: 布熊坐在床头，纽扣眼睛一只大一只小。 }
+  - { id: bear, keep: true, shop: cozy, slot: bear, name: 布熊, price: 3, minAge: 4, nice: 1, rest: { dawn: { mood: 2 } }, does: 抱着睡，醒了不闹心, text: 布熊坐在床头，纽扣眼睛一只大一只小。 }
   - { id: chime, shop: cozy, slot: chime, name: 风铃, price: 2, minAge: 6, nice: 1, rest: { dawn: { mood: 1 } }, does: 有风的早上叮当一声, text: 风铃挂在窗前。等了一下午，没风，自己吹的。 }
   - { id: vase, shop: cozy, slot: vase, name: 一瓶花, price: 2, minAge: 8, nice: 2, rest: { sit: { mood: 2 } }, does: 看一眼，心情好一点, text: 汽水瓶洗干净，插了三枝，放在进门看得见的地方。 }
-  - { id: vaseblue, shop: cozy, slot: vase, name: 青花大瓶, price: 36, minAge: 40, nice: 9, rest: { sit: { mood: 6 } }, does: 往那儿一摆，屋子就静了, text: 瓶底有道补过的纹。卖的人先说了，你还是搬回来了。 }
-  - { id: ship, shop: cozy, slot: ship, name: 船模, price: 12, minAge: 10, nice: 4, rest: { sit: { mood: 4 } }, does: 越看越舍不得动, text: 船模粘了七个晚上，最后一根桅杆是两个人扶着的。 }
+  - { id: vaseblue, keep: true, shop: cozy, slot: vase, name: 青花大瓶, price: 36, minAge: 40, nice: 9, rest: { sit: { mood: 6 } }, does: 往那儿一摆，屋子就静了, text: 瓶底有道补过的纹。卖的人先说了，你还是搬回来了。 }
+  - { id: ship, keep: true, shop: cozy, slot: ship, name: 船模, price: 12, minAge: 10, nice: 4, rest: { sit: { mood: 4 } }, does: 越看越舍不得动, text: 船模粘了七个晚上，最后一根桅杆是两个人扶着的。 }
   - { id: bird, shop: cozy, slot: bird, name: 一笼画眉, price: 9, minAge: 30, nice: 3, rest: { dawn: { mood: 5 } }, does: 天一亮就有人唱, text: 笼子挂上，罩布一掀，它先歪头看你。 }
   - { id: bigtv, shop: cozy, slot: screen, name: 大电视, price: 58, minAge: 22, from: 2003, big: true, nice: 9, rest: { sit: { mood: 16 }, eat: { mood: 4 } }, does: 歇着的时候最解闷, text: 电视挂上墙，头一晚看到没有节目。 }
   - { id: fish, shop: cozy, slot: tank, name: 一缸鱼, price: 16, minAge: 10, nice: 5, rest: { sit: { mood: 7 } }, does: 看鱼能看半天，心就静了, text: 鱼缸摆好，六条鱼，起了七个名字。 }
@@ -135,6 +136,13 @@ gift:
   - "门口放着{a}。{ta}躲在拐角，等着听拆纸的响动。"
   - "{ta}说顺路买的。{a}可一点也不顺路。"
 chip: "{ta}往你攒的那份钱里添了一把：差得不多了。"
+
+# 上一世留下的那样，这一世翻出来的时候说的。{a} 是东西，{who} 是上一世的名字，{ta} 是当年送它的人。
+#   own 自己买的；gift 是 TA 送的；again 传过不止一回了
+kept:
+  own: 翻柜子翻出{a}，背面刻着「{who}」。家里谁也说不上是哪来的，拿起来倒是顺手。
+  gift: 柜子最里头收着{a}，贴着张条：{ta}送给{who}。字都快看不清了。
+  again: 柜子底下摸出{a}，背面刻着一串名字，最后一个是「{who}」。底下还空着一行。
 
 # asks    屋里的东西惹出来的事：停下来的日子里、人在自己家的时候来问一句（server/src/free_ask.ts 的口子）。
 #   needs   屋里得有这几样（items 的 id；base 里的也算）；lacks 得没有这一样

@@ -306,4 +306,44 @@ const near = (a, b) => assert.ok(Math.abs(a - b) < 0.051, `${a} ≈ ${b}`);
   for (const d of N.asks) for (const id of d.needs ?? []) assert.ok(it(id));
 }
 
+// ---------- 上一世留下的那样 ----------
+{
+  const s = lifeAt(60), p = s.persons.qing;
+  p.money = 1000; s.persons.mei.money = 1000;
+  for (const id of ["clock", "guitargood", "cat", "sofa"]) hear(s, "qing", { buy: id });
+  assert.equal(J(G("nestKeep")(s, C, "qing")).id, "clock", "跟得最久的；猫和沙发传不下去");
+  assert.match(G("nestKeepText")(s, C, "qing"), /座钟/);
+  assert.equal(G("nestKeepText")(s, C, "mei"), "");
+  if (!p.flags.includes("p_known")) for (const r of ROLES) s.persons[r].flags.push("p_known");
+  assert.equal(hear(s, "mei", { gift: "vaseblue" }), null);
+  assert.deepEqual(J(G("nestKeep")(s, C, "qing")), { id: "vaseblue", who: p.name, n: 1, ta: s.persons.mei.name }, "TA 送的在前");
+  // 下一世：七岁以前不提，七岁在屋里翻出来
+  const n = lifeAt(5);
+  delete n.nest;
+  G("nestCarry")(s, C, n);
+  assert.deepEqual(Object.keys(n.keepsake), ["qing"]);
+  assert.equal(G("nestDay")(n, C, false).length, 0);
+  while (G("lifeTimeAt")(n.turn).age < 7) n.turn++;
+  const logs = G("nestDay")(n, C, false);
+  assert.ok(logs[0].text.includes("青花大瓶") && logs[0].text.includes(p.name) && logs[0].text.includes("送给"), logs[0]?.text);
+  assert.ok(n.persons.qing.flags.includes("nest_kept") && !n.keepsake.qing);
+  assert.equal(J(G("nestView")(n, C)).qing.past, "vaseblue");
+  assert.ok(J(G("nestView")(n, C)).qing.put.includes("vaseblue") && n.nest.news.some((x) => x.kind === "past"));
+  assert.equal(hear(n, "qing", { sell: "vaseblue" }), "上辈子留下的，舍不得");
+  assert.equal(G("nestDay")(n, C, false).length, 0, "只翻出来一回");
+  assert.deepEqual(J(JSON.parse(JSON.stringify(n))), J(n));
+  // 再传一世：背面的名字越刻越多
+  const k = J(G("nestKeep")(n, C, "qing"));
+  assert.ok(k.id === "vaseblue" && k.n === 2 && !k.ta);
+  const m = lifeAt(9); delete m.nest;
+  G("nestCarry")(n, C, m);
+  assert.match(G("nestDay")(m, C, false)[0].text, /一串名字/);
+  // 走得早、还没翻出来的，接着往下留；内容里没有了的摘掉
+  const q = lifeAt(4); delete q.nest; q.keepsake = { qing: { id: "globe", who: "甲", n: 1 }, mei: { id: "nosuch", who: "乙", n: 1 } };
+  const notes = []; G("nestRepair")(q, C, notes);
+  assert.ok(notes.length === 1 && !q.keepsake.mei);
+  const z = {}; G("nestCarry")(q, C, z);
+  assert.equal(z.keepsake.qing.id, "globe");
+}
+
 console.log("✓ nest");

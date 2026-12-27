@@ -1204,13 +1204,13 @@ const home = { items: [] };
 const homeItem = new Map(home.items.map((it) => [it.id, it]));
 // ---------- 攒家（nest.yaml，规则在 server/src/nest.ts，说明见 docs/HOME.md 第七节）：爱好的 id、图的 id 等读完了再对（文件末尾 nestCheck） ----------
 const nestRaw = load("nest.yaml") ?? {};
-const nest = { items: [], rooms: nestRaw.rooms ?? {}, ranks: nestRaw.ranks ?? [], gift: nestRaw.gift ?? [], chip: nestRaw.chip ?? "", asks: nestRaw.asks ?? [] };
+const nest = { items: [], rooms: nestRaw.rooms ?? {}, ranks: nestRaw.ranks ?? [], gift: nestRaw.gift ?? [], chip: nestRaw.chip ?? "", kept: nestRaw.kept ?? {}, asks: nestRaw.asks ?? [] };
 {
   const len = (t) => [...String(t ?? "")].length, num = (v, lo, hi) => typeof v === "number" && v >= lo && v <= hi, ids = new Set();
-  checkKeys("nest.yaml", nestRaw, ["items", "rooms", "ranks", "gift", "chip", "asks"]);
+  checkKeys("nest.yaml", nestRaw, ["items", "rooms", "ranks", "gift", "chip", "kept", "asks"]);
   for (const it of nestRaw.items ?? []) {
     const at = `nest.items#${it.id}`;
-    checkKeys(at, it, ["id", "shop", "slot", "name", "price", "minAge", "from", "big", "carry", "nice", "x", "rest", "does", "text", "by", "house"]);
+    checkKeys(at, it, ["id", "shop", "slot", "name", "price", "minAge", "from", "big", "keep", "carry", "nice", "x", "rest", "does", "text", "by", "house"]);
     if (!/^[a-z]+$/.test(it.id ?? "")) errors.push(`${at}: id 只用小写字母（标记是 nb_<id>）`);
     if (ids.has(it.id)) errors.push(`${at}: id 重复`);
     ids.add(it.id);
@@ -1231,6 +1231,7 @@ const nest = { items: [], rooms: nestRaw.rooms ?? {}, ranks: nestRaw.ranks ?? []
       if (!["eat", "sit", "dawn"].includes(k)) errors.push(`${at}.rest.${k}: 只有 eat / sit / dawn`);
       for (const [n, d] of Object.entries(v)) if (!["hunger", "energy", "mood"].includes(n) || !num(d, 1, 30)) errors.push(`${at}.rest.${k}.${n}: hunger / energy / mood，1~30`);
     }
+    if (it.keep && (it.big || it.house)) errors.push(`${at}.keep: 大件和房子传不下去（小屋子摆不开）`);
     produced.add(`nb_${it.id}`);
     nest.items.push(it);
   }
@@ -1265,8 +1266,9 @@ const nest = { items: [], rooms: nestRaw.rooms ?? {}, ranks: nestRaw.ranks ?? []
       if (o.sells && !(a.needs ?? []).includes(o.sells)) errors.push(`${at}: sells 的那样要写进 needs`);
     }
   }
+  for (const [k, must] of [["own", ["{a}", "{who}"]], ["gift", ["{a}", "{who}", "{ta}"]], ["again", ["{a}", "{who}"]]]) if (!nest.kept[k] || len(nest.kept[k]) > 50 || must.some((x) => !nest.kept[k].includes(x))) errors.push(`nest.kept.${k}: 带 ${must.join("、")}，50 字以内`);
   if (!nest.chip.includes("{ta}")) errors.push("nest.chip: 带 {ta}");
-  for (const f of ["nest_gift", "nest_gifted", "nest_both", "nest_house", "nest_moved"]) produced.add(f); // server/src/nest.ts 打的
+  for (const f of ["nest_gift", "nest_gifted", "nest_both", "nest_house", "nest_moved", "nest_kept"]) produced.add(f); // server/src/nest.ts 打的
 }
 // ---------- 本事（skills.yaml，规则在 server/src/skill.ts，说明见 docs/SKILLS.md） ----------
 // 学到手是标记 sk_<id>。lines 和年代大事一样编进关口选项的 eraLines（等关口读完，在年代那一节后面编）；

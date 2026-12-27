@@ -2,7 +2,7 @@
 
 var PART_HOME: LifePart = {
   key: "home",
-  keep: ["nest"],
+  keep: ["nest", "keepsake"],
   round: function (x) { return nestRound(x.s, x.c, x.role, x.t, x.self); },
   dawn: function (s, c) {
     var logs = nestDay(s, c, true);

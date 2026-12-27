@@ -276,7 +276,10 @@ function folkMorning(s: LifeState, c: Content, role: Role): void {
 }
 
 /** 一个年纪里，抽到小事的日子最多换几回 */
-var FOLK_QUOTA: { [stage: string]: number } = { childhood: 1, teen: 2, young: 2, middle: 2, old: 1 };
+var FOLK_QUOTA: { [stage: string]: number } = { childhood: 1, teen: 2, young: 3, middle: 3, old: 2 };
+
+/** 已经排了一件的日子，几成换成街坊的。三十六岁往后几年才一个日子，处了半辈子的人该露面了，换得勤一点 */
+var FOLK_SWAP: { [stage: string]: number } = { childhood: .5, teen: .5, young: .5, middle: .7, old: .7 };
 
 /** 今天已经排了几样以内，算空着（breath.ts 的 breathCrowd） */
 var FOLK_ROOM = 2;
@@ -302,8 +305,8 @@ function folkToday(s: LifeState, c: Content, role: Role, ok: (e: LifeEvent) => b
   // 十岁才同班的（魏来、秦燕）来得晚，小时候那一件多半早让院里的占了：十岁起再给一件
   else if (n >= FOLK_QUOTA[stage] + (stage === "childhood" && lifeAgeAt(s.turn) >= 10 ? 1 : 0)) return null;
   if (!can.length) return null;
-  // 已经排了一件的，一半的日子让它来：窗口窄的那几件（六十五岁那天的结伴出门、借钱）一辈子就这一天，回回换掉就再也碰不上
-  if (held && !owed.length && folkDice(s, "swap" + role + s.turn) < 0.5) return null;
+  // 已经排了一件的，不是天天换：窗口窄的那几件（六十五岁那天的结伴出门、借钱）一辈子就这一天，回回换掉就再也碰不上
+  if (held && !owed.length && folkDice(s, "swap" + role + s.turn) >= FOLK_SWAP[stage]) return null;
   var ws = can.map(function (e) {
     var tie = f!.tie[role][e.folk!.who], w = e.weight * (tie && tie.keep ? 4 : 1) * (e.folk!.dead ? 4 : 1);
     sum += w;

@@ -686,7 +686,8 @@ const give = (s, flags, roles = ROLES) => { for (const r of roles) s.persons[r].
   assert.ok(close(linked) > close(apart) + 2, `连心的亲近 ${close(linked).toFixed(1)}，和别人（${close(apart).toFixed(1)}）没差`);
   const gapL = avg(at(linked, "m_settle"), total3) - avg(at(apart, "m_settle"), total3);
   assert.ok(Math.abs(gapL) < 0.4, `连心 30 岁三项合计和别人差了 ${gapL.toFixed(2)}`);
-  const moodGap = (runs) => avg(runs, (x) => Math.abs(x.s.persons.qing.needs.mood - x.s.persons.mei.needs.mood));
+  // 只看收尾那一刻，64 条里一两个人刚受过委屈就翻面（12-28 串着合的时候 64 条是 9.6 比 8.4，192 条是 8.7 比 9.7）：改成一路上每道关口都看一眼
+  const moodGap = (runs) => avg(runs.flatMap((x) => Object.values(x.marks)).filter((m) => m.qing && m.mei), (m) => Math.abs(m.qing.mood - m.mei.mood));
   assert.ok(moodGap(linked) < moodGap(apart), "连心的两个人，心情应该比别人挨得近");
   // 它没有真的代价，靠窄站住：只帮本来就搭伴的人把七十岁那一关接住，而且不能接得太稳；各顾各的人够不着
   const pairUp = (runs) => opens(at(runs, "m_evening"), "pair");

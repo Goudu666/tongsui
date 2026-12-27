@@ -22,7 +22,7 @@ interface PairContent {
   serve: { hungry: PairServeDef; tired: PairServeDef; low: PairServeDef; wall: PairServeDef; no: string; thanks: string[] };
   gifts: PairGiftDef[];
   keep: { id: string; label: string; back: string }[];
-  cheer: { up: string[]; made: string[] };
+  cheer: { up: string[]; made: string[]; did: string[] };
   chat: { [line: string]: string[] };
   orders: { [line: string]: [string, string][] };
   /** 手上只练成一小步，拿从前做成的顶上（music、paint） */
@@ -467,15 +467,14 @@ function pairSides(s: LifeState, c: Content): void {
   // 挨着做着，隔一阵冒一句
   if (!pairBeside(s) || a.st !== "do" || b.st !== "do" || !pairReady(P, "chat")) return;
   pairClock(P, "chat", 150 + freeRand(s) * 120);
-  var by: Role = freeRand(s) < 0.5 ? "qing" : "mei", line = pursuitFind(c, f.who[lifeOther(by)]!.id)!.line;
-  var all = c.pursuits!.pair.chat[line];
+  var by: Role = freeRand(s) < 0.5 ? "qing" : "mei", def = pursuitFind(c, f.who[lifeOther(by)]!.id)!, says = c.pursuits!.pair.chat;
+  var all = (says[def.id] || []).concat(def.id === def.line ? [] : says[def.line] || []);
   if (P.echo) return;
   if (pairLv(s, c) >= PAIR_PERKS.talk && freeRand(s) < 0.5) {
     var talks = pairTalks(s, c, by), fresh = talks.filter(function (x) { return P.said.indexOf(x[0]) < 0; });
     pairTalk(s, by, (fresh.length ? fresh : talks)[Math.floor(freeRand(s) * (fresh.length || talks.length))]);
     return;
   }
-  if (!all) return;
   var list = all.filter(function (t) { return P.said.indexOf(t) < 0; });
   if (!list.length) return;
   var t = list[Math.floor(freeRand(s) * list.length)];
@@ -1027,7 +1026,7 @@ function pairTick(s: LifeState, c: Content, sec: number): LogEntry[] {
 }
 
 function pairCheer(s: LifeState, c: Content, def: PursuitDef, t: PursuitTurn): string {
-  var P = pairOf(s), k = t.lv ? "u" : "m", list = c.pursuits!.pair.cheer[t.lv ? "up" : "made"], at = list.map(function (_, i) { return k + i; }).filter(function (x) { return P.said.indexOf(x) < 0; });
+  var P = pairOf(s), did = ["sport", "study", "work", "folk"].indexOf(def.line) >= 0, up = !!t.lv && (t.lv > 1 || !t.made), k = up ? "u" : did ? "d" : "m", list = c.pursuits!.pair.cheer[up ? "up" : did ? "did" : "made"], at = list.map(function (_, i) { return k + i; }).filter(function (x) { return P.said.indexOf(x) < 0; });
   var x = at.length ? at[Math.floor(freeRand(s) * at.length)] : k + Math.floor(freeRand(s) * list.length); // 都说过一圈了就从头来，不能没话
   P.said = P.said.concat([x]).slice(-PAIR_SAID);
   return list[Number(x.slice(1))].replace("{p}", def.name).replace("{n}", String(t.lv || "")).replace(/「?\{w\}」?/, pairQuote(t.made ? t.made.title : ""));

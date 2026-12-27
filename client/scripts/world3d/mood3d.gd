@@ -15,7 +15,7 @@ const FADE := 5.0        ## 长大那一下，颜色走多久（和配乐收、�
 
 const AGES := {"childhood": "child", "teen": "teen", "young": "young", "middle": "middle", "old": "old"}
 const PLACES := {
-	"seaside": "seaside_day", "park": "seaside_day", "greatwall": "seaside_day", "blossom": "seaside_day", "campus": "seaside_day", "arcade": "neon", "store": "lobby", "hotel": "lobby",
+	"seaside": "seaside_day", "park": "seaside_day", "greatwall": "seaside_day", "blossom": "seaside_day", "campus": "campus", "arcade": "neon", "store": "lobby", "hotel": "lobby",
 	"station": "platform", "villa": "courtyard", "nook": "courtyard", "rental": "tenement", "yard": "tenement",
 	"market": "market", "fair": "market", "lantern": "lantern", "snowtown": "lantern", "village": "village", "zoo": "village",
 }
@@ -68,6 +68,12 @@ const TONES := {
 		"dusk": ["#ffc07c", "#4a68a4", "#2c4c98", "#e0789c", "#ffc078", "#ffd8a4", "#7a5c9c"],
 		"night": ["#4c74b0", "#182c54"],
 		"leaf": ["#1f6048", "#90c050"], "water": "#0c7ea4", "vivid": 1.14, "ratio": 1.0},
+	# 《银杏道》：一整条路的金黄，影子是藕紫的，天洗得很干净
+	"campus": {
+		"day": ["#ffeab0", "#7f6a98", "#3080cc", "#80bce8", "#f6ecc8", "#fffaf0", "#a8a4c8"],
+		"dusk": ["#ffbe6c", "#5c4c88", "#3a4494", "#c07894", "#ffb870", "#ffd8a0", "#74588c"],
+		"night": ["#5868a4", "#201e48"],
+		"leaf": ["#5a5a2c", "#dcb838"], "water": "#2c7894", "vivid": 1.08, "ratio": 1.0},
 	# 《灯管》：品红和青对着打，中间黑
 	"neon": {
 		"day": ["#5a4a94", "#241a4c"], "night": ["#4a3c84", "#1f1546"],

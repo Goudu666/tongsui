@@ -7,7 +7,7 @@
   clean      底噪压下去多少分贝：每个频率上最安静的那一成当底噪（房间的嗡嗡、街上的车）
   mix        一件事不止一声的（切两刀、下锅、翻两铲），一段一段拼：每段自己有上面那几栏，另加
              at 第几秒进来   db 比最响的那段轻多少   rate 放快几倍（调门跟着高）   in 慢慢起（秒）
-  join       有这一栏的是循环：尾巴这么多秒交叉叠回开头            hp / lp      切掉多少赫兹以下 / 以上
+  join       有这一栏的是循环：尾巴这么多秒交叉叠回开头（mix 也能用：几段人声错开叠，就听不出在说什么）            hp / lp      切掉多少赫兹以下 / 以上
 原始录音不进仓库，头一回用的时候下载到 ~/.cache/tongsui/field/。响度、修尾、进哪条轨照旧归 amb.py 和 sfx.py 管。
 TONGSUI_FIELD=0 退回程序合成的那一版。
 """
@@ -45,8 +45,15 @@ def clip(name: str) -> np.ndarray:
     """剪好的一条。单发是单声道；循环左右错开半段叠一点，铺在四周不挤在正中间。"""
     c = CLIPS[name]
     if "mix" in c:
-        return _mix(c["mix"])
+        y = _mix(c["mix"])
+        return _loop(y, c["join"]) if "join" in c else y
     return _cut(c)
+
+
+def _loop(y: np.ndarray, join: float) -> np.ndarray:
+    y = loop_xfade(y, join)
+    side = np.roll(y, len(y) // 2)
+    return np.stack([y + 0.45 * side, y - 0.45 * side], axis=1)
 
 
 def _mix(parts: list) -> np.ndarray:
@@ -87,9 +94,7 @@ def _cut(c: dict) -> np.ndarray:
         y = lp(y, c["lp"])
     if "join" not in c:
         return fade(y, c.get("in", 0.004), min(0.12, len(y) / SR * 0.3))
-    y = loop_xfade(y, c["join"])
-    side = np.roll(y, len(y) // 2)
-    return np.stack([y + 0.45 * side, y - 0.45 * side], axis=1)
+    return _loop(y, c["join"])
 
 
 def use(table: dict, prefix: str = "") -> dict:

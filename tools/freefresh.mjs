@@ -3,7 +3,7 @@
  * 连玩几个钟头还有多少新鲜的：每二十分钟换一样爱好轮着来，数每个钟头里头一回见的占几成、这一个钟头里已经见过的占几成。
  *
  *   npm run server:build
- *   node tools/freefresh.mjs [钟头=5] [--age=25] [--id=只量这一样] [--mix] [--again]   # --mix 点「轮着练」，不替他换做法； --again 列出一个钟头里重得最多的
+ *   node tools/freefresh.mjs [钟头=5] [--age=25] [--id=只量这一样] [--mix] [--again]   # --mix 点「轮着来」，不替他换做法； --again 列出一个钟头里重得最多的
  */
 import { C, G, NAMES } from "../server/test/harness.mjs";
 

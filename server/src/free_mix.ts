@@ -1,12 +1,12 @@
-// 轮着练（docs/PURSUITS.md 3f）：点一下，这样爱好里会的几种自己换着来。开了新的先去试，做成一样换一样，累了挑轻省的，伤着了挑伤着也能干的。
+// 轮着来（docs/PURSUITS.md 3f）：点一下，这样爱好里会的几种自己换着来。开了新的先去试，做成一样换一样，累了挑轻省的，伤着了挑伤着也能干的。
 // 点了哪一种就一直做那一种的，不归这儿管。
 
 interface FreeDoing {
-  /** 轮着练：近来换过哪几种，头一个是这会儿的 */
+  /** 轮着来：近来换过哪几种，头一个是这会儿的 */
   mix?: string[];
 }
 
-/** 客户端点「轮着练」，way 写这个 */
+/** 客户端点「轮着来」，way 写这个 */
 var MIX_WAY = "mix";
 /** 一种少说做几轮再换；一直没做成什么，做满几轮也换 */
 var MIX_LEAST = 5;
@@ -50,7 +50,7 @@ function mixTurn(s: LifeState, c: Content, role: Role, way: string): boolean {
   return true;
 }
 
-/** 一轮过完了，轮着练的看看换不换 */
+/** 一轮过完了，轮着来的看看换不换 */
 function mixRound(s: LifeState, c: Content, role: Role, t: PursuitTurn): void {
   var d = s.free!.who[role]!, def = pursuitFind(c, d.id)!;
   if (!d.mix || !((t.open && t.open.length) || (t.made && d.n >= MIX_LEAST) || d.n >= MIX_MOST)) return;

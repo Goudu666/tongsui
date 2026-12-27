@@ -156,7 +156,7 @@ interface PursuitCtx { s: LifeState; c: Content; role: Role; id: string; way: Pu
 - 有人听着和两个人一起做一样算：熟练度多一点，亲近长一点，做成的东西写两个人的名字。听的那个不算练，心情好一点。
 - 替自己过日子的那个不会自己挑这几种。
 
-## 3f. 轮着练（`server/src/free_mix.ts`）
+## 3f. 轮着来（`server/src/free_mix.ts`）
 
 - 挑的那页头一张票：点一下，会的几种自己换着来。发 `{ do, way: "mix" }`；从盼头点过来的带 `mix: true`，做完接着轮。单点哪一种，就一直做那一种。
 - 换的时候：开了新做法就去试；做成一样、又做满五轮；一直没做成什么，满十五轮。手上做了一半的留着，轮回来接着。

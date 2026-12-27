@@ -816,7 +816,7 @@ func _show_level(d: Dictionary) -> void:
 	var h := T.hobby(m.content, str(d.id))
 	var b := Bits.LevelUp.new(_color(), str(h.get("name", "")), int(d.lv), str(d.rank), d.open, str(d.get("over", "")), int(d.get("ring", 0)))
 	var trying := str(T.way(h, str(_me().get("way", ""))).get("name", "")) if bool(_me().get("mix", false)) else ""
-	if d.open.has(trying):  # 轮着练的，这会儿已经往那儿去了
+	if d.open.has(trying):  # 轮着来的，这会儿已经往那儿去了
 		b.trying = trying
 	_shown = b
 	add_child(b)
@@ -1016,9 +1016,10 @@ func fill_hobbies(box: VBoxContainer) -> void:
 	var works: Array = T.list(m.life.get("works")) if m.life is Dictionary else []
 	var i := 0
 	var rows := T.order(T.ways(hob, lv, _age(), _flags()), str(me.get("way", "")))
-	if rows.any(func(x): return x[1] == ""):  # 头一张：不挑哪一种，会的轮着来
+	if rows.any(func(x): return x[1] == ""):  # 头一张：不挑哪一种，会的几种自己换
 		var mixing := bool(me.get("mix", false)) and str(me.get("id", "")) == _pick
-		var mix := Bits.WayTicket.new({"id": T.MIX, "name": "轮着练"}, "", "会的几种换着来", "开了新的，自己就去试", c, mixing)
+		var mix := Bits.WayTicket.new({"id": T.MIX, "name": "轮着来"}, "", "会的几种，自己换", "开了新的，自己就去试", c, mixing)
+		mix.lead = true
 		mix.gain = "点一下，一直练下去"
 		mix.pressed.connect(_choose.bind(_pick, T.MIX))
 		grid.add_child(mix)

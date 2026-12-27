@@ -197,6 +197,13 @@ func _run() -> void:
 		await _wait(1.1)
 		await _snap("level")
 		await _wait(6.5)
+		pursuit.guitar = [5, 2, 0]  # 轮着来的：升了自己去试，头上想起自己做过的那样
+		f = _doing({"xp": 14.0, "s": {}, "money": 0, "lv": 5, "rank": "巷子里有名", "open": ["边弹边唱"], "say": "把「头一首会弹的歌」又在心里过了一遍。"}, 7)
+		f.who.qing.merge({"mix": true, "way": "mu_gt_sing"}, true)
+		_world(f, "huqin", at)
+		await _wait(1.4)
+		await _snap("level_mix")
+		await _wait(6.5)
 	if _wants("made"):
 		_world(_doing({"xp": 14.0, "s": {}, "money": 0, "made": {"title": "头一首会弹的歌", "text": "从头到尾没断。弹完抬头，窗外天都黑了。", "q": 78, "with": false}}, 7), "huqin", at)
 		await _wait(1.0)

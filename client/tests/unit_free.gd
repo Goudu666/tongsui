@@ -219,11 +219,11 @@ func _run() -> void:
 	check(main.modal.visible and main.modal_body.has_node("FreePick"), "点开是挑的那一页")
 	await process_frame
 	var tickets: Array = main.modal_body.find_children("*", "BaseButton", true, false).filter(func(b): return b is Bits.WayTicket)
-	check(tickets.size() == 4 and tickets[2].disabled and not tickets[1].disabled, "头一张轮着练，后头三种做法，没开的点不动")
-	check(tickets[0].title == "轮着练" and not tickets[0].disabled, "轮着练排头一张")
+	check(tickets.size() == 4 and tickets[2].disabled and not tickets[1].disabled, "头一张轮着来，后头三种做法，没开的点不动")
+	check(tickets[0].title == "轮着来" and not tickets[0].disabled, "轮着来排头一张")
 	tickets[0].pressed.emit()
-	check(sent({"do": "zz_flute", "way": "mix"}) == 1, "轮着练发 mix")
-	check(T.doing(main.content, {"id": "zz_flute", "way": "zz_blow", "st": "do", "mix": true}) == "轮着练 · 吹长音", "顶上写着在轮着练")
+	check(sent({"do": "zz_flute", "way": "mix"}) == 1, "轮着来发 mix")
+	check(T.doing(main.content, {"id": "zz_flute", "way": "zz_blow", "st": "do", "mix": true}) == "轮着来 · 吹长音", "顶上写着在轮着来")
 	ui.open()
 	await process_frame
 	await process_frame

@@ -577,7 +577,7 @@ const go = { do: anyone.id, way: first(anyone.id).id };
   say(qing, { spot: "desk_qing", once: true }, OP.ACT);
   assert.match(err(qing).at(-1), /停在这儿/);
   say(qing, { do: anyone.id, way: "mix" });
-  assert.deepEqual(J(R.life().free.who.qing.mix), [R.life().free.who.qing.way], "轮着练");
+  assert.deepEqual(J(R.life().free.who.qing.mix), [R.life().free.who.qing.way], "轮着来");
   say(qing, go);
   assert.ok(!R.life().free.who.qing.mix, "点了哪一种就一直做那一种");
   say(qing, { ...go, mix: true });
@@ -664,7 +664,7 @@ const go = { do: anyone.id, way: first(anyone.id).id };
   assert.ok(R.life().free, "腾出空就去了");
 }
 
-// ---------- 7. 轮着练（free_mix.ts）：点一下，会的几种自己换；想起自己做过的（pursuit_echo.ts） ----------
+// ---------- 7. 轮着来（free_mix.ts）：点一下，会的几种自己换；想起自己做过的（pursuit_echo.ts） ----------
 {
   const run = (id, age, min, each) => {
     const s = lifeAt(age), def = P.list.find((k) => k.id === id), w = G("mixNext")(s, C, "qing", def, []);
@@ -690,7 +690,7 @@ const go = { do: anyone.id, way: first(anyone.id).id };
   for (const k of P.list) for (const age of [8, 25, 66]) {
     if (age < k.ages[0] || age > k.ages[1]) continue;
     const s = lifeAt(age), w = G("mixNext")(s, C, "qing", k, []);
-    if (w) assert.equal(G("freeDo")(s, C, "qing", k.id, w.id), null, `${k.name} ${age} 岁轮着练开得了头`);
+    if (w) assert.equal(G("freeDo")(s, C, "qing", k.id, w.id), null, `${k.name} ${age} 岁轮着来开得了头`);
   }
   // 伤着了不停手，换一种伤着也能干的
   const b = run("pingpong", 25, 930);
@@ -700,6 +700,6 @@ const go = { do: anyone.id, way: first(anyone.id).id };
   assert.equal(G("pursuitCant")(b.s, C, "qing", b.def, G("pursuitWay")(b.def, b.s.free.who.qing.way)), null);
   assert.match(b.s.free.visit.text, /^手腕扭了一下，拍子攥不住，先去/);
   delete b.s.free.who.qing.mix;
-  assert.equal(G("mixSave")(b.s, C, "qing", "x"), false, "没在轮着练的照旧停下");
+  assert.equal(G("mixSave")(b.s, C, "qing", "x"), false, "没在轮着来的照旧停下");
 }
 console.log(`✓ 爱好：${P.list.length} 样，${P.list.reduce((n, k) => n + k.ways.length, 0)} 种做法；点一下一直做、岁数停着、两个人商量着走`);

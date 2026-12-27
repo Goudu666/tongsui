@@ -684,7 +684,7 @@ func _do_pair(h: Control) -> bool:
 			_pair["seen"] = int(one.n)
 			_say("pair", {"k": one.k, "text": one.t, "to": one.get("to", "")})
 			_log("[%s] %s" % [one.k, one.t])
-			if str(one.k) in ["joint", "named", "win", "owe", "serve", "left"]:
+			if str(one.k) in ["joint", "named", "win", "owe", "serve", "left", "want", "give"]:
 				_later_shot("pair_" + str(one.k))
 	if m.modal.visible and h._page == "pair" and m.modal_body.has_node(h.BOX):
 		if _now() - float(_pair.at) > 2.0 + think:

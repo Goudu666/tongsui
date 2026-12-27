@@ -522,6 +522,15 @@ func _together() -> void:
 	main.hobby.refill()
 	await _wait(0.8)
 	await _snap("together_page")
+	var past: Array = []
+	var joints: Array = main.content.pursuits.pair.joints
+	for i in 5:
+		past.append({"id": joints[i].id, "title": str(joints[i].heads[i]) + str(joints[i].tails[1]), "age": 24 + i, "who": {"qing": 20 + i * 4, "mei": 38 - i * 3}})
+	main.hobby.part("pair").on_sight({"done": past})
+	main.hobby.part("pair")._tab = "past"
+	main.hobby.refill()
+	await _wait(0.6)
+	await _snap("together_past")
 	main._close_modal()
 	pair_part = six.merged({"n": 4, "news": [{"n": 4, "k": "grow", "t": "6|挨得近了|做成一样，凑在一块儿看半天"}], "bond": [6, 421]}, true)
 	_world(_doing(), act, "corner_qing", "read")
@@ -539,6 +548,21 @@ func _together() -> void:
 	await _snap("together_wish")
 	main._close_modal()
 	await _wait(0.4)
+	# 点的那样做成了，送过来；绳子上的灯多一档，镜头退开看
+	pair_part = six.merged({"want": {"qing": {"line": "read", "i": 3, "day": 3}}}, true)
+	_world(_doing(), act, "corner_qing", "read")
+	await _wait(0.2)
+	pair_part = six.merged({"n": 5, "news": [{"n": 5, "k": "give", "t": "阿蘅把《玻璃球历险记》从头讲了一遍，小满问了三回后来呢", "by": "mei"}]}, true)
+	_world(_doing(), act, "corner_qing", "read")
+	await _wait(1.6)
+	await _snap("together_give")
+	await _wait(7.0)
+	pair_part = six.merged({"n": 6, "line": {"ids": ids + ["kitchen"], "at": at, "lv": 10}}, true)
+	for i in 2:
+		_world(_doing(), act, "corner_qing", "read")
+		await _wait(2.4)
+		await _snap("together_lit_%d" % i)
+	await _wait(4.0)
 	var dark := _doing()
 	dark["night"] = true
 	pair_part = six.merged({"today": [31.5, 9, 1, 12, 2, "两个人做成了《没带伞的站台》", "再添 4 笔，一顿两个人掌勺的饭就做成了"]})

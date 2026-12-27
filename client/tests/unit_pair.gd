@@ -145,12 +145,29 @@ func _run() -> void:
 	check(all.any(func(b): return b is Pair.Plain and b.title == str(list[0].name) and b.pct == 40), "自己这边看得见做的是什么")
 	press(all, "凑过去瞄一眼阿蘅在忙什么")
 	check(sent({"part": "pair", "peek": true}) == 1, "瞄一眼")
+	# 做成过的翻得着：新的在前头，后头是还没做过的，翻得到末一页
+	var past: Array = X.joints.slice(0, 5).map(func(x): return {"id": x.id, "title": str(x.heads[0]) + str(x.tails[0]), "age": 20, "who": {"qing": 30, "mei": 10}})
+	q.on_sight({"done": past})
+	q._leaf = 0
+	all = await page("past", {"made": 5})
+	var kept: Array = all.filter(func(b): return b is Pair.Done)
+	check(kept.size() == Part.PAST and kept[0].title.contains(str(X.joints[4].heads[0])) and kept[4].title != "" and kept[5].title == "", "做成过的那一页：新的在前，没做过的接在后头")
+	var total: int = 5 + X.joints.slice(5).filter(func(x): return int(x.ages[1]) >= ui._age()).size()
+	var turns: int = ceili(total / float(Part.PAST))
+	for i in turns - 1:
+		press(all, "再翻一页（%d/%d）" % [i + 1, turns])
+		await process_frame
+		await process_frame
+		all = main.modal_body.find_children("*", "", true, false)
+	check(all.filter(func(b): return b is Pair.Done).size() == total - (turns - 1) * Part.PAST, "翻得到末一页")
+	q.on_sight({})
 	# 做成的夹在屋里的绳子上：每一件都有自己的样子，八处家都拉得起来
 	var Strung: GDScript = load("res://scripts/world3d/pair3d.gd")
 	for one in X.joints:
 		check(Strung.LOOK.has(str(one.id)) and Strung.new().has_method("_" + str(Strung.LOOK[str(one.id)][0])), "pair3d.gd 的 LOOK 里没有「%s」" % one.name)
 	for id in Strung.LINE:
 		check(main.world.scenes.has(id) and float(Strung.LINE[id].at[0]) + float(Strung.LINE[id].at[3]) < float(Strung.LINE[id].w) / (1.0 if Strung.LINE[id].get("solo", false) else 2.0), "%s 的绳子拉出了屋" % id)
+	check([1, 3, 6, 10].map(func(n): return Strung.lit({"lv": n})) == [0, 1, 2, 3] and Strung.lit({}) == 0, "搭伙到 3、6、10 级，绳子上的灯多一档")
 	# 早上没顾上拆的，那一页随时拆
 	var gift: Dictionary = X.gifts[0]
 	q.mine = {"box": str(gift.id)}
@@ -194,7 +211,27 @@ func _run() -> void:
 	check(ui._shown is Pair.Named and ui._shown.head == j.heads[1] and ui._shown.tail == j.tails[2], "两个半截拆得对")
 	var bar: Rect2 = ui._shown.get_rect()
 	check(bar.end.x < ui.swap_key.position.x or ui.swap_key.position.x == 0.0, "不压右边的按钮")
+	main._toast("说好了，两个人合做：一百盘的输赢账")
+	main._toast_place(0.0)
+	check(main._toast_at == "corner" and not main.toast.get_global_rect().intersects(Rect2(ui._low_mid(bar.size), bar.size)), "小纸条不压着横幅")
+	ui._shown.free()
+	main._toast_place(0.0)
+	check(main.toast.offset_bottom < 0.0, "横幅收走了，小纸条照样落得下")
+	# 点的那样送到了：一张票升上来，写着点的是什么；最长的那句也摆得下
+	ui._queue = []
+	world({"want": {main.my_role: {"line": "read", "i": 3, "day": 1}}})
+	world({"news": [{"n": 11, "k": "give", "t": "阿蘅把《玻璃球历险记》从头讲了一遍，小满问了三回后来呢", "by": "mei" if main.my_role == "qing" else "qing"}]})
+	await calm()
+	ui._drop_next()
+	check(ui._shown is Pair.Gift and ui._shown.seal == "给你的" and ui._shown.wish.ends_with(str(X.orders.read[3][0])), "送来的那张票写着点的是什么")
+	ui._shown.free()
 	var wide: Array = []
+	for line in X.orders:
+		for one in X.orders[line]:
+			var g := Pair.Gift.new("你点的 · " + str(one[0]), str(one[1]).replace("{a}", "阿蘅").replace("{b}", "小满").replace("{w}", "没说出口的那一页纸"), "给你的", Color.RED)
+			if g.size.x > 1000.0 or g.rows.size() > 3:
+				wide.append(str(one[1]))
+			g.free()
 	for one in X.joints:
 		for h in one.heads:
 			for t in one.tails:

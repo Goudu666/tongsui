@@ -1,7 +1,8 @@
 extends RefCounted
 ## 两个人合着做成的东西，一样一样夹在屋里的一根绳子上（规则在 server/src/part_pair.ts，说明见 docs/PAIR.md）。
 ## stage3d.strung 把 WORLD.part_pair.line 递进来：{ ids 近来做成的十样（合做的 id，新的在后头）, at 两个人今晚各睡在哪张图、床在第几米 }。
-## 绳子贴着后墙、高过人头。每样只看个大概：本子、谱子、唱片、奖牌、画框。不加灯。摆的没变就什么都不做。
+## 绳子贴着后墙、高过人头。每样只看个大概：本子、谱子、唱片、奖牌、画框。摆的没变就什么都不做。
+## 搭伙（lv）到 3、6、10 级，绳子上亮起一串小灯，一回比一回多：灯泡自己发亮，不占 OmniLight。
 ## 添一件能合做的：LOOK 里写它长什么样，没写的当一张纸。
 
 ## 左头 x、多高、离墙多远（z）、拉多长（米）。照左边那户写，右边那户 x 翻过来；w 是整张图多宽，solo 一张图只一户
@@ -16,6 +17,7 @@ const LINE := {
 	"rental": {"w": 19.2, "solo": true, "at": [4.2, 3.2, -2.25, 4.6]},
 }
 const MOST := 10
+const LIT := [3, 6, 10]   ## 搭伙到这几级，绳子上的小灯多一档
 const PAPER := Color("#f4eee1")
 const INK := Color("#3a3a44")
 const TEAL := Color("#2e8b7a")
@@ -40,6 +42,10 @@ var s: Node3D
 var o := Vector3.ZERO
 
 
+static func lit(part: Dictionary) -> int:
+	return LIT.filter(func(n: int) -> bool: return int(part.get("lv", 1)) >= n).size()
+
+
 ## 返回这会儿眼前的绳子上夹着哪几样；眼前没有绳子是空的
 static func put(set3d: Node3D, id: String, part: Dictionary) -> Array:
 	if set3d == null:
@@ -51,7 +57,7 @@ static func put(set3d: Node3D, id: String, part: Dictionary) -> Array:
 			var flip := not bool(LINE[id].get("solo", false)) and float(at[1]) > float(LINE[id].w) / 2.0
 			if str(at[0]) == id and not flip in rows:
 				rows.append(flip)
-	var key := "%s %s" % [ids, rows] if not rows.is_empty() else ""
+	var key := "%s %s %d" % [ids, rows, lit(part)] if not rows.is_empty() else ""
 	if str(set3d.get_meta("strung", "")) == key:
 		return ids if key != "" else []
 	set3d.set_meta("strung", key)
@@ -68,12 +74,12 @@ static func put(set3d: Node3D, id: String, part: Dictionary) -> Array:
 	one.s = set3d
 	set3d._begin()
 	for flip: bool in rows:
-		one._row(LINE[id], flip, ids)
+		one._row(LINE[id], flip, ids, lit(part))
 	set3d._commit(root, true)
 	return ids
 
 
-func _row(line: Dictionary, flip: bool, ids: Array) -> void:
+func _row(line: Dictionary, flip: bool, ids: Array, lamps: int) -> void:
 	var at: Array = line.at
 	var x0 := float(at[0])
 	var long := float(at[3])
@@ -87,6 +93,30 @@ func _row(line: Dictionary, flip: bool, ids: Array) -> void:
 		box(0.0, 0.0, 0.035, 0.07, 0.03, CLIP)
 		var look: Array = LOOK.get(str(ids[i]), ["sheet", TEAL])
 		call("_" + str(look[0]), look[1] as Color, i)
+	if lamps > 0:
+		_bulbs(a, long, 0.05, 5 if lamps == 1 else 10, 0.0)
+	if lamps > 2:   # 十级：上头再垂一道，两道当中一颗心，一半青一半梅
+		var up := a + Vector3(0, 0.27, 0)
+		for k in 4:
+			var from := up + Vector3(long * k / 4.0, 0, 0)
+			s._wire(from, from + Vector3(long / 4.0, 0, 0), 0.12)
+			_bulbs(from, long / 4.0, 0.12, 4, 0.5)
+		o = a + Vector3(long / 2.0, 0.02, 0.05)
+		for k in 2:
+			var side := k * 2.0 - 1.0
+			for j in 9:
+				var t := j / 8.0
+				var w := 0.13 * (sqrt(maxf(0.0, 1.0 - pow(1.0 - t / 0.3, 2.0) * 0.6)) if t < 0.3 else 1.0 - (t - 0.3) / 0.7)
+				box(side * w / 2.0, 0.026 * j, maxf(w, 0.006), 0.028, 0.03, TEAL if k == 0 else PLUM)
+
+
+## 一串小灯：夹子和夹子当中一颗，灯头一青一梅
+func _bulbs(a: Vector3, long: float, sag: float, n: int, off: float) -> void:
+	for i in n + (1 if off == 0.0 else 0):
+		var t := clampf((i + off) / n, 0.01, 0.99)
+		var at := a + Vector3(long * t, -sag * 4.0 * t * (1.0 - t), 0.02)
+		s.bc("goods", at - Vector3(0, 0.03, 0), Vector3(0.034, 0.045, 0.034), 0.0, 0.0, TEAL if i % 2 == 0 else PLUM)
+		s.bc("lamp", at - Vector3(0, 0.085, 0), Vector3(0.05, 0.07, 0.05), 0.0, 0.0, Color("#fff0cc"))
 
 
 ## 从夹子往下量：正中 x、顶在下头多深、多宽多高多厚

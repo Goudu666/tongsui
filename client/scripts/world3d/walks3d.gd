@@ -7,12 +7,12 @@ extends RefCounted
 const BASE := {
 	"qing_childhood": {"v": 1.10, "k": 2.60, "g": {"width": 0.60, "dip": 0.055, "arm": 0.62}, "carry": ["strap", "swing", "beam"]},
 	"mei_childhood": {"v": 1.10, "k": 2.60, "g": {"width": 0.50, "dip": 0.050, "roll": 0.09, "pyaw": 0.12, "arm": 0.55}, "carry": ["penguin", "beam", "swing"]},
-	"qing_teen": {"v": 1.25, "k": 2.45, "g": {"width": 0.40, "dip": 0.028, "shoulder": 0.10, "pyaw": 0.09, "sway": 0.008, "arm": 0.46, "arm_out": 0.10}, "carry": ["swing", "pockets", "nape", "pocket"]},
-	"mei_teen": {"v": 1.20, "k": 2.45, "g": {"width": 0.25, "dip": 0.030, "shoulder": 0.10, "pyaw": 0.11, "roll": 0.095, "arm": 0.46}, "carry": ["swing", "behind", "swing", "beam"]},
-	"qing_young": {"v": 1.30, "k": 2.40, "g": {"width": 0.35, "dip": 0.028, "shoulder": 0.09, "pyaw": 0.09, "sway": 0.008, "arm": 0.46, "arm_out": 0.10, "ahead": 0.038}, "carry": ["swing", "pocket", "nape", "pockets"]},
-	"mei_young": {"v": 1.20, "k": 2.40, "g": {"width": 0.20, "dip": 0.028, "shoulder": 0.10, "pyaw": 0.11, "roll": 0.095, "arm": 0.42}, "carry": ["swing", "behind", "swing", "beam"]},
-	"qing_middle": {"v": 1.22, "k": 2.35, "g": {"width": 0.42, "dip": 0.022, "arm": 0.32, "shoulder": 0.07}, "carry": ["swing", "pocket", "pockets"]},
-	"mei_middle": {"v": 1.15, "k": 2.35, "g": {"width": 0.35, "dip": 0.020, "arm": 0.30, "roll": 0.070}, "carry": ["swing", "pocket"]},
+	"qing_teen": {"v": 1.25, "k": 2.45, "g": {"width": 0.40, "dip": 0.028, "shoulder": 0.06, "pyaw": 0.09, "sway": 0.015, "arm": 0.46, "arm_out": 0.10}, "carry": ["swing", "pockets", "nape", "pocket"]},
+	"mei_teen": {"v": 1.20, "k": 2.45, "g": {"width": 0.25, "dip": 0.030, "shoulder": 0.06, "pyaw": 0.11, "sway": 0.015, "roll": 0.095, "arm": 0.46}, "carry": ["swing", "behind", "swing", "beam"]},
+	"qing_young": {"v": 1.30, "k": 2.40, "g": {"width": 0.35, "dip": 0.028, "shoulder": 0.055, "pyaw": 0.09, "sway": 0.015, "arm": 0.46, "arm_out": 0.10, "ahead": 0.038}, "carry": ["swing", "pocket", "nape", "pockets"]},
+	"mei_young": {"v": 1.20, "k": 2.40, "g": {"width": 0.20, "dip": 0.028, "shoulder": 0.06, "pyaw": 0.11, "sway": 0.015, "roll": 0.095, "arm": 0.42}, "carry": ["swing", "behind", "swing", "beam"]},
+	"qing_middle": {"v": 1.22, "k": 2.35, "g": {"width": 0.42, "dip": 0.022, "arm": 0.32, "shoulder": 0.05, "sway": 0.014, "roll": 0.075}, "carry": ["swing", "pocket", "pockets"]},
+	"mei_middle": {"v": 1.15, "k": 2.35, "g": {"width": 0.35, "dip": 0.020, "arm": 0.30, "roll": 0.090, "sway": 0.014}, "carry": ["swing", "pocket"]},
 	"qing_old": {"v": 0.90, "k": 2.25, "g": {"width": 0.45, "duty": 0.64, "dip": 0.014, "arm": 0.27, "arm_out": 0.09}, "carry": ["swing", "behind"]},
 	"mei_old": {"v": 0.86, "k": 2.20, "g": {"width": 0.40, "duty": 0.65, "dip": 0.012, "arm": 0.25, "arm_out": 0.09}, "carry": ["swing", "behind"]},
 }

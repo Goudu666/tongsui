@@ -1,0 +1,402 @@
+# 画过的，往后再见着（爱好「画画」，content/pursuits/paint.yaml）。
+#
+# 认的是 pm_paint_<画>（画过那张）和 pu_paint_<级>。没画过的碰不上。
+# 画会自己回来：在别人家墙上、在 TA 的旧衣兜里、在要刷的墙上。手也会变：到老了，抖。
+# 不写画上是什么颜色、什么天气：那张画是照画的那天的样子画出来的（client/scripts/pursuit/paint_art.gd），写死了对不上。
+
+- id: pb_door
+  kind: solo
+  stage: childhood
+  weight: 14
+  requires: { minAge: 5, maxAge: 11, flags: [pm_paint_first] }
+  title: 门后头
+  text: 你画对门的那张，对门贴在了自家门后头。门一关，正好跟你脸对脸。脑袋上多了两根胡子。
+  options:
+    - id: add
+      text: 再给添一副眼镜
+      tags: [adventure]
+      effects: { self: { mood: 6 }, other: { mood: 4 }, bond: { close: 2 } }
+    - id: redo
+      text: 说重画一张好的
+      tags: [competitive]
+      effects: { self: { charm: 0.3, mood: 3 } }
+    - id: sign
+      text: 在角上补个名字
+      tags: [responsible]
+      effects: { self: { mood: 4 }, bond: { close: 1 } }
+
+- id: pb_whowall
+  kind: solo
+  stage: childhood
+  weight: 14
+  requires: { minAge: 6, maxAge: 11, flags: [pu_paint_2] }
+  title: 墙上的马
+  text: 过道刚刷的白墙上，多了一匹蜡笔马。大人挨家问是谁画的。你兜里那支蓝的，露着半截。
+  options:
+    - id: own
+      text: 把蓝的掏出来
+      tags: [responsible]
+      effects: { self: { charm: 0.3, mood: 1 } }
+    - id: wash
+      text: 夜里端盆水去擦
+      tags: [gentle]
+      effects: { self: { body: 0.2, mood: 1, energy: -5 } }
+    - id: tail
+      text: 说我画马不这么画
+      tags: [competitive]
+      effects: { self: { mood: 5 } }
+
+- id: pb_oldman
+  kind: solo
+  stage: teen
+  weight: 14
+  requires: { minAge: 12, maxAge: 17, flags: [pm_paint_outing] }
+  title: 说桥歪的那位
+  text: 总站你背后看画的那位大爷，今天搬了马扎来，坐下说：把我也画进去，画小点。
+  options:
+    - id: small
+      text: 画在桥头，一指高
+      tags: [gentle]
+      effects: { self: { charm: 0.3, mood: 5 } }
+    - id: big
+      text: 换张纸，专门画一张
+      tags: [patient]
+      effects: { self: { charm: 0.4, mood: 3, energy: -5 } }
+    - id: bridge
+      text: 先问桥哪儿歪了
+      tags: [competitive]
+      effects: { self: { mind: 0.4, mood: 3 } }
+
+- id: pb_textbook
+  kind: solo
+  stage: teen
+  weight: 12
+  requires: { minAge: 12, maxAge: 17, flags: [pu_paint_4] }
+  title: 课本边上
+  text: 课本边上让你画满了小人，翻快了会跑。同桌翻得正起劲，老师站在了后头。
+  options:
+    - id: stop
+      text: 按住书，坐直
+      tags: [responsible]
+      effects: { self: { mind: 0.2, mood: -2 } }
+    - id: show
+      text: 说老师您翻翻
+      tags: [adventure]
+      effects: { self: { charm: 0.4, mood: 5 } }
+    - id: blame
+      text: 往窗户外头看
+      tags: [solitude]
+      effects: { self: { mood: 1 } }
+
+- id: pb_window
+  kind: solo
+  stage: young
+  weight: 12
+  requires: { minAge: 20, maxAge: 29, flags: [pm_paint_postman], local: true }
+  title: 窗口换了人
+  text: 传达室换了个年轻的。你画的那张大爷还贴在窗口上，边都黄了。那人说，没让揭。
+  options:
+    - id: tape
+      text: 重新粘牢四个角
+      tags: [responsible]
+      effects: { self: { mood: 3 } }
+    - id: visit
+      text: 问大爷搬哪儿去了
+      tags: [gentle]
+      effects: { self: { charm: 0.2, mood: 4 } }
+    - id: beside
+      text: 说改天给你也画张
+      tags: [adventure]
+      effects: { self: { charm: 0.3, mood: 4 } }
+
+- id: pb_tinyphoto
+  kind: solo
+  stage: young
+  weight: 14
+  requires: { minAge: 18, maxAge: 29, flags: [pu_paint_5] }
+  title: 指甲盖大
+  text: 一位街坊拿来张指甲盖大的旧照片，问能不能画大点。家里就剩这一张了。
+  options:
+    - id: ask
+      text: 问，平常爱说什么
+      tags: [patient]
+      effects: { self: { charm: 0.4, mood: 3, energy: -6 } }
+    - id: exact
+      text: 照着，一笔不多画
+      tags: [responsible]
+      effects: { self: { charm: 0.2, mind: 0.2, mood: 2 } }
+    - id: decline
+      text: 说怕画不像，不敢接
+      tags: [gentle]
+      effects: { self: { mood: -3 } }
+
+- id: pb_elsewhere
+  kind: solo
+  stage: middle
+  weight: 14
+  requires: { minAge: 30, maxAge: 59, flags: [pu_paint_5] }
+  title: 别人家的墙
+  text: 去人家家里坐坐，墙上挂着你十几岁时候画的一张。主人说旧货摊上淘的，不知道谁画的。
+  options:
+    - id: quiet
+      text: 没说，多看了几眼
+      tags: [patient]
+      effects: { self: { mood: 6 } }
+    - id: tell
+      text: 指指角上的名字
+      tags: [adventure]
+      effects: { self: { charm: 0.2, mood: 5 } }
+    - id: straight
+      text: 伸手给扶正了
+      tags: [gentle]
+      effects: { self: { mood: 5 } }
+
+- id: pb_apron
+  kind: solo
+  stage: middle
+  weight: 14
+  requires: { minAge: 38, maxAge: 59, flags: [pm_paint_ma] }
+  title: 围裙带子
+  text: 翻相册，掉出来你画的那张背影。围裙带子系着个死结。
+  options:
+    - id: kitchen
+      text: 去厨房看看那条围裙
+      tags: [gentle]
+      effects: { self: { mood: 3 } }
+    - id: frame
+      text: 配个框，挂厨房里
+      tags: [responsible]
+      effects: { self: { charm: 0.1, mood: 4 } }
+    - id: back
+      text: 夹回原来那一页
+      tags: [solitude]
+      effects: { self: { mood: 2 } }
+
+- id: pb_addone
+  kind: solo
+  stage: middle
+  weight: 14
+  requires: { minAge: 30, maxAge: 59, flags: [pu_paint_3, has_kid] }
+  title: 添了一笔
+  text: 画了半个月的那张，今天多了个蓝太阳，还没干。孩子把手背在身后。
+  options:
+    - id: keep
+      text: 留着，照它改别处
+      tags: [adventure]
+      effects: { self: { charm: 0.2, mood: 6 } }
+    - id: paper
+      text: 裁张大纸给孩子
+      tags: [gentle]
+      effects: { self: { mood: 4 } }
+    - id: scrape
+      text: 拿刀轻轻刮掉
+      tags: [responsible]
+      effects: { self: { mood: -2 } }
+
+- id: pb_paintover
+  kind: solo
+  stage: middle
+  weight: 16
+  requires: { minAge: 30, maxAge: 59, flags: [pm_paint_wall], alone: false }
+  title: 要刷了
+  text: 拐角那面墙要重刷。工人拎着桶站在画跟前，问：这有主没有？
+  options:
+    - id: go
+      text: 说刷吧，帮着和灰
+      tags: [responsible]
+      effects: { self: { mood: 1 } }
+    - id: patch
+      text: 求人留下那棵树
+      tags: [gentle]
+      effects: { self: { charm: 0.2, mood: 4 } }
+    - id: ta
+      text: 叫 TA 来，再看一眼
+      tags: [patient]
+      effects: { self: { mood: 4 }, other: { mood: 4 }, bond: { close: 3 } }
+
+- id: pb_guestbook
+  kind: solo
+  stage: middle
+  weight: 16
+  requires: { minAge: 30, maxAge: 59, flags: [pm_paint_show, pm_paint_outing] }
+  title: 留言本
+  text: 展上那本留言本，有一页只写了一句：桥没这么歪。底下没留名字。
+  options:
+    - id: river
+      text: 去河边坐了一下午
+      tags: [patient]
+      effects: { self: { mood: 4 } }
+    - id: measure
+      text: 拿尺子去量那座桥
+      tags: [competitive]
+      effects: { self: { mind: 0.2, mood: 5 } }
+    - id: reply
+      text: 在底下写：我画的风
+      tags: [gentle]
+      effects: { self: { mood: 5 } }
+
+- id: pb_pocket
+  kind: solo
+  stage: old
+  weight: 16
+  requires: { minAge: 60, flags: [pm_paint_ta], alone: false }
+  title: 说不像的那张
+  text: TA 旧大衣的里兜里，叠着你头一回画的那张像。
+  options:
+    - id: ask
+      text: 问，不是说不像吗
+      tags: [adventure]
+      effects: { self: { mood: 7 }, other: { mood: 5 }, bond: { close: 3 } }
+    - id: back
+      text: 照原样叠好，放回去
+      tags: [patient]
+      effects: { self: { mood: 6 }, bond: { close: 2, sync: 1 } }
+    - id: redraw
+      text: 摊开，比着再画一张
+      tags: [gentle]
+      effects: { self: { mood: 6 }, other: { mood: 6 }, bond: { close: 3 } }
+
+- id: pb_shaky
+  kind: solo
+  stage: old
+  weight: 14
+  requires: { minAge: 65, flags: [pu_paint_6] }
+  title: 手抖
+  text: 一条直线，画了三遍，三条都是水波纹。
+  options:
+    - id: river
+      text: 那就改画河
+      tags: [adventure]
+      effects: { self: { charm: 0.1, mood: 6 } }
+    - id: brush
+      text: 换支粗的
+      tags: [patient]
+      effects: { self: { mood: 4 } }
+    - id: rest
+      text: 搁下，晒会儿太阳
+      tags: [solitude]
+      effects: { self: { mood: 3, energy: 5 } }
+
+- id: pb_invite
+  kind: solo
+  stage: old
+  weight: 16
+  requires: { minAge: 60, flags: [pm_paint_pupil] }
+  title: 徒弟的展
+  text: 头一张挂的是你，鼻子大得没边。
+  options:
+    - id: stand
+      text: 站在底下让人比
+      tags: [adventure]
+      effects: { self: { charm: 0.1, mood: 8 } }
+    - id: last
+      text: 看到末一张才走
+      tags: [patient]
+      effects: { self: { mood: 6, energy: -4 } }
+    - id: nose
+      text: 说，鼻子还是没画准
+      tags: [competitive]
+      effects: { self: { mood: 6 } }
+
+- id: pb_newface
+  kind: solo
+  stage: old
+  weight: 16
+  requires: { minAge: 60, flags: [pm_paint_everyone] }
+  title: 怎么没我
+  text: 新搬来的孩子指着全楼那张画问：怎么没我？
+  options:
+    - id: add
+      text: 找笔，当场添上
+      tags: [gentle]
+      effects: { self: { charm: 0.1, mood: 8 } }
+    - id: hold
+      text: 说站好，先长一长
+      tags: [patient]
+      effects: { self: { mood: 5 } }
+    - id: self
+      text: 笔给孩子，自己添
+      tags: [adventure]
+      effects: { self: { mood: 7 } }
+
+# ======================== 两个人，有一个爱画画 ========================
+
+- id: pb_last_blue
+  kind: mirror
+  stage: childhood
+  where: hallway
+  when: [930, 1200]
+  hint: 台阶上滚着几根蜡笔。
+  weight: 6
+  requires: { minAge: 6, maxAge: 11, either: { flags: [pu_paint_1] } }
+  title: 就剩一点蓝
+  text: 蓝蜡笔就剩指甲盖那么点。两张纸上，都还差一片天。
+  options:
+    - id: split
+      text: 掰成两半
+      tags: [gentle]
+      effects: { self: { mood: 3 }, bond: { close: 2 } }
+    - id: one
+      text: 两张拼一块儿涂
+      tags: [adventure]
+      effects: { self: { charm: 0.2, mood: 4 }, bond: { close: 1 } }
+    - id: green
+      text: 改涂绿的
+      tags: [competitive]
+      effects: { self: { mind: 0.2, mood: 3 } }
+  resonance:
+    split:
+      text: 掰开就成了渣。拿手指头按着，一人按出半片天，十个指头蓝了三天。
+      memory: 蓝手指头
+      bond: { sync: 2, close: 3 }
+    one:
+      text: 纸挨着纸，一道蓝从这张涂到那张。后来分开挂，谁家的天都只有半截。
+      memory: 半截天
+      bond: { sync: 3, close: 3 }
+    green:
+      text: 两片绿的天。大人问这是哪儿，两个人都说，就是咱们这儿。
+      memory: 绿的天
+      bond: { sync: 2, close: 2 }
+  dissonance:
+    text: 商量了半天，那点蓝在手心里攥化了。最后天都是白的，底下写了个「天」字。
+    bond: { close: 1 }
+
+- id: pb_which_wall
+  kind: mirror
+  stage: middle
+  where: hallway
+  when: [540, 1200]
+  hint: 门口立着一张裱好的画。
+  weight: 6
+  requires: { minAge: 30, maxAge: 59, either: { flags: [pu_paint_5] } }
+  title: 挂哪儿
+  text: 画裱好了，两个人抬着在门口站住。钉子只有一根。
+  options:
+    - id: mine
+      text: 让 TA 拿回去挂
+      tags: [gentle]
+      effects: { self: { mood: 3 }, bond: { close: 2 } }
+    - id: hall
+      text: 就挂过道里
+      tags: [adventure]
+      effects: { self: { mood: 4 } }
+    - id: floor
+      text: 先靠墙放着
+      tags: [patient]
+      effects: { self: { mood: 2 } }
+  resonance:
+    mine:
+      text: 你让我，我让你，画在两边门里各进去了一趟。后来讲好，一家挂半年。
+      memory: 一家挂半年
+      bond: { sync: 2, close: 3 }
+    hall:
+      text: 钉子敲进去，邻居探出头来看。打那以后，过道里走路的都慢半步。
+      memory: 慢半步
+      bond: { sync: 2, close: 2 }
+    floor:
+      text: 靠着墙放了好些年。每回扫地，两个人都绕着它扫。
+      memory: 绕着扫的画
+      bond: { sync: 2, close: 2 }
+  dissonance:
+    text: 比划到天黑，钉子找不着了。画立在门边上，夜里起来吓了自己一跳。
+    bond: { close: 1 }

@@ -284,7 +284,8 @@ func _note(w: Node) -> void:
 	f.animate(0.05)
 	Note3D.sync(f, ink)
 	var note: Node3D = f._skel.get_node_or_null("back_note")
-	check(note != null and note.position.z < -0.03, "贴在背后")
+	var back: float = (f._skel as Skeleton3D).get_bone_global_pose(f._skel.find_bone("chest")).origin.z        # 人站着会前后晃，跟胸口比，不跟原点比
+	check(note != null and note.position.z < back - 0.03, "贴在背后：离胸口 %.3f" % (note.position.z - back if note != null else 0.0))
 	Note3D.sync(f, ink)
 	check(f._skel.find_children("back_note*", "", false, false).size() == 1, "没变就不重贴")
 	Note3D.sync(f, [])

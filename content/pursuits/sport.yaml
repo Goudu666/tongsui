@@ -169,7 +169,6 @@
         good: [拍子松松地攥着。, 够不着就垫块砖。, 输了先跟人握手。]
       makes:
         - { id: pupil, title: 头一个徒弟, rounds: 8, text: 徒弟头一回接住你发的侧旋，自己先愣了，回头找你在哪儿。, lv: 10, feat: true }
-        - { id: pupil_win, title: 输给徒弟, rounds: 8, text: 徒弟赢了你一局，把拍子藏在身后，问是不是让的。你说不是。, lv: 10, feat: true }
 
 - id: run
   name: 跑步

@@ -1155,7 +1155,8 @@ func _sync_actors(delta: float) -> void:
 		if f.loop != lp:
 			f.loop_t = 0.0
 		f.loop = lp
-		f.live = str(Figure.Daily.LIVE.get(a.doing, "")) if lp != "" and lp != "pass" else ""
+		f.live = _live_of(r, str(a.doing)) if lp != "" and lp != "pass" else ""
+		f.skill = _skill_of(r, str(a.doing))
 		if not part.is_empty():
 			f.posed = true
 			f.live = lp if lp in Figure.Daily.ALL else ""
@@ -1171,6 +1172,10 @@ func _sync_actors(delta: float) -> void:
 		f.mood = a.heart()
 		f.tired = clampf((32.0 - float(a.needs.get("energy", 60.0))) / 26.0, 0.0, 1.0)
 		_take_seat(r, a, f, delta)
+		_run_laps(r, a, f, delta, part.is_empty() and not posed)
+		_face_off(r, a, f, delta, part.is_empty() and not posed)
+		if part.is_empty():
+			a.fig_dx = f.position.x * 100.0 - a.position.x       # 名字牌跟着坐到椅子上、跑远了的人
 		if part.has("at"):
 			if not part.has("walk"):
 				f.walking = false
@@ -1544,6 +1549,111 @@ func _take_seat(r: String, a: Node2D, f: Node3D, delta: float) -> void:
 	_off[r] = off
 	f.place = place
 	f.position = line + off
+
+
+## 这会儿演哪一套长活儿（daily3d.gd、pursuit3d.gd）：停下来做爱好的照那种做法，平常的照行动
+func _live_of(r: String, doing: String) -> String:
+	var now := _hobby(r)
+	var base := str(Figure.Daily.LIVE.get(doing, ""))
+	return str(Figure.Daily.WAYS.get(str(now.get("way", "")), Figure.Daily.WAYS.get(str(now.get("id", "")), base)))
+
+
+## 手上熟不熟，0 生手到 1 老手：爱好看几级，上课看上到第几回，学会了的本事算熟，别的算一般
+func _skill_of(r: String, doing: String) -> float:
+	var now := _hobby(r)
+	if not now.is_empty():
+		var all: Variant = world.get("pursuit")
+		var mine: Variant = all.get(r) if all is Dictionary else null
+		var row: Variant = mine.get(now.id) if mine is Dictionary else null
+		return clampf(float(row[0]) / 10.0, 0.0, 1.0) if row is Array and not row.is_empty() else 0.0
+	var got: Variant = world.skills.get(r)
+	var open: Variant = got.get("open") if got is Dictionary else null
+	var step: Variant = open.get(doing) if open is Dictionary else null
+	if step is Array and step.size() >= 2:
+		return clampf(0.7 * float(step[0]) / maxf(float(step[1]), 1.0), 0.0, 0.7)
+	return 0.5
+
+
+## 爱好（WORLD.free，客户端存成 world_view 的 free_now，docs/PURSUITS.md）里这个人手上正做着的：{id, way, …}；没停下来、去吃饭了、睡了都是空的
+func _hobby(r: String) -> Dictionary:
+	var going: Variant = world.get("free_now")
+	var who: Variant = going.get("who") if going is Dictionary else null
+	var now: Variant = who.get(r) if who is Dictionary else null
+	return now if now is Dictionary and str(now.get("st", "")) == "do" else {}
+
+
+## 跑圈是真的在跑：绕着站的地方跑出去再跑回来（pursuit3d.gd 的 roam），2D 那边的站位不动。不跑了从跑到的地方走回来。
+## 屋里、下雨打着伞、贴着地图边的时候原地颠着
+var _far := {}      ## 谁这会儿跑出去多远（Vector3，米）
+const TRACK_NEAR := 0.24     ## 跑道靠里那条直道离走路的线多远：TA 就站在线上，不能从身上穿过去
+
+func _run_laps(r: String, a: Node2D, f: Node3D, delta: float, free: bool) -> void:
+	var wide := float(world.scene.get("width", 0.0)) / 100.0
+	var reach := minf(f.position.x, wide - f.position.x) - 0.6
+	var on: bool = free and f.live == "laps" and a.visible and not a.walking and not a.asleep and f.place.is_empty() and not f.umbrella and f.umbrella_side == 0 \
+		and absf(f.position.y) < 0.2 and reach > 1.0 and not scene_id in INDOOR_SETS and (f.walking == false or _far.has(r))
+	f.jogging = on
+	if not on:
+		if _far.has(r):
+			_off[r] = (_off.get(r, Vector3.ZERO) as Vector3) + (_far[r] as Vector3)     # 从这儿往回走
+			f.position += _far[r]
+			_far.erase(r)
+			f._everyday().pursuit.rest()
+		return
+	var go: Dictionary = f._everyday().pursuit.roam(delta, f.dir, reach)
+	var far: Vector3 = go.off
+	far.z += TRACK_NEAR * float(go.out)
+	_far[r] = far
+	f.position += far
+	var v := float(go.v) / FIG_SCALE
+	f.walking = v > 0.12
+	if f.walking:
+		f.speed = v
+		f.push = float(go.a) / FIG_SCALE
+		f.heading = float(go.heading)
+		f.winded = clampf(f.winded + delta, 0.0, 8.0)
+		f.phase = fmod(f.phase + v * delta / f._stride_len(), 1.0)
+
+
+## 两个人都在打乒乓球：各自往两头让开，隔着一张台子对打（pursuit3d.gd 的 _rally）。2D 那边的站位不动
+var _aside := {}          ## 谁让开多远（米，左负右正）
+var _rally_t := 0.0
+const ACROSS := 1.30      ## 各离正当中多远
+
+func _face_off(r: String, a: Node2D, f: Node3D, delta: float, free: bool) -> void:
+	var o: Node3D = figures.get("mei" if r == "qing" else "qing")
+	var b: Node2D = world.actors.get("mei" if r == "qing" else "qing")
+	var wide := float(world.scene.get("width", 0.0)) / 100.0
+	var on: bool = free and o != null and b != null and f.live == "rally" and o.live == "rally" and a.visible and b.visible and not a.walking and not b.walking \
+		and not a.asleep and not b.asleep and absf(a.position.x - b.position.x) < 320.0 and absf(a.position.y - b.position.y) < 20.0
+	var was: float = _aside.get(r, 0.0)
+	var want := 0.0
+	var side := 1.0
+	if on:
+		var gap := a.position.x - b.position.x
+		side = signf(gap) if absf(gap) > 4.0 else (-1.0 if r == "qing" else 1.0)
+		var mid := clampf((a.position.x + b.position.x) / 200.0, ACROSS + 0.5, maxf(wide - ACROSS - 0.5, ACROSS + 0.5))
+		want = mid + side * ACROSS - f.position.x
+	var go := move_toward(was, want, delta * 1.3)
+	if absf(go) < 0.001 and not on:
+		if f.vs != null or _aside.has(r):
+			f.vs = null
+			_aside.erase(r)
+		return
+	_aside[r] = go
+	f.position.x += go
+	var step := absf(go - was) / maxf(delta, 0.001) / FIG_SCALE
+	if step > 0.12:           # 迈两步走过去，不平着滑
+		f.walking = true
+		f.speed = step
+		f.heading = signf(go - was) * PI * 0.5
+		f.phase = fmod(f.phase + step * delta / f._stride_len(), 1.0)
+	elif on:
+		f.dir = -int(side)
+	f.vs = o if on and absf(go - want) < 0.05 and o.live == "rally" else null
+	if r == "qing":
+		_rally_t += delta
+	f.vs_t = _rally_t
 
 
 func _stow_umbrella() -> void:

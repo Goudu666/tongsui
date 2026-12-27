@@ -80,6 +80,18 @@
 | `leafy` | [calathea_orbifolia_01](https://polyhaven.com/a/calathea_orbifolia_01) |
 | `strap` | [anthurium_botany_01](https://polyhaven.com/a/anthurium_botany_01) |
 
+### 干活的家什 → `client/art3d/props/trade.res`（`tools/art/build_ware.py trade`、`tools/art/pack_ware.gd -- trade`）
+
+| 道具名 | 编号 |
+| --- | --- |
+| `vice` | [bench_vice_01](https://polyhaven.com/a/bench_vice_01) |
+| `hammer` | [cross_pein_hammer](https://polyhaven.com/a/cross_pein_hammer) |
+| `clip` | [clipboard](https://polyhaven.com/a/clipboard) |
+| `bucket` | [wooden_bucket_01](https://polyhaven.com/a/wooden_bucket_01) |
+| `oil` | [small_oil_can_01](https://polyhaven.com/a/small_oil_can_01) |
+
+砖墙、柜台、算盘、账本、锉刀、瓦刀、X 光片是代码搭的（`works3d.gd`）。
+
 试过没用的：一匹瓷马、一只酒桶，减面以后碎成一块块的，看不出是什么。一门老炮（`cannon_01`），零件太多，减到五千多面就减不动了，一件顶别的四五件，没要。一套化学器皿（`chemistry_set`）收成平涂以后玻璃全黑了，实验室里的瓶瓶罐罐是手搭的。
 
 ### 天空

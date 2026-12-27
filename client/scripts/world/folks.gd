@@ -231,7 +231,7 @@ func _kin_key(k: Dictionary) -> String:
 
 
 func _kin_look(k: Dictionary) -> Dictionary:
-	return {"kind": k.kind, "height": k.height, "work": k.work, "at": k.at, "top": k.get("top", "")}
+	return {"kind": k.kind, "height": k.height, "work": k.work, "at": k.at, "top": k.get("top", ""), "face": k.get("face", "")}
 
 
 func _add_kin(k: Dictionary, sid: String) -> void:

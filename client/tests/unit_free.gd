@@ -283,6 +283,18 @@ func _run() -> void:
 	world({}, {"zz_flute": [0, 10, 0]})
 	ui._process(0.1)
 	check(ui.entry.visible and not ui.strip.visible, "认得 51 的：入口摆出来，顶上那条不摆")
+	# 头一世、讲过怎么过日子了、还没练到过一级：小纸条指一下左下角，贴在按钮上头
+	main.guide._first_life = true
+	main.guide._done = {"goal": true, "auto": true, "walk": true, "need": true, "slot": true, "story": true, "night": true, "together": true, "free": true, "wait": true, "knock": true, "day": true}
+	main.guide._tip.visible = false
+	main.guide._since_tip = 99.0
+	while main.fx.is_busy():
+		main.fx._era_tap_at = 0.0
+		main.fx.dismiss()
+		await create_timer(0.3).timeout
+	main.guide._first_times(main.world, main.last_world)
+	check(main.guide._tip.visible and main.guide._tip_id == "hobby" and main.guide._tip.position.y + main.guide._tip.size.y < ui.entry.position.y, "头一世：小纸条指着「想做点什么」")
+	main.guide._hide_tip()
 	# 挑一样
 	ui.open()
 	check(main.modal.visible and main.modal_body.has_node("FreePick"), "点开是挑的那一页")

@@ -658,7 +658,7 @@ func _show_made(d: Dictionary) -> void:
 	if str(h.get("line", "")) == "paint" and d.made.get("work") is Dictionary and ResourceLoader.exists(PAINT_ART):
 		pic = Control.new()
 		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var hung: Control = load(PAINT_ART).show_on(pic, d.made.work)
+		var hung: Control = load(PAINT_ART).show_on(pic, d.made.work, false)
 		var full := hung.get_combined_minimum_size()
 		hung.size = full
 		var k := minf((Bits.Made.W - 28.0) / full.x, ART_H / full.y)  # 横的顶满宽，竖的（画像）顶满高

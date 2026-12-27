@@ -411,7 +411,7 @@
         - id: cassette
           title: 头一盘的封面
           rounds: 9
-          with: [guitar]
+          with: [mu_gt_write, mu_pn_write, mu_hq_write, mu_sg_words]
           feat: true
           text: 折三折，塞进盒里正好。背面拿尺子打了格，留着写歌名。
           tag: illustration
@@ -422,7 +422,7 @@
         - id: sleeve
           title: 又一张封面
           rounds: 7
-          with: [guitar]
+          with: [mu_gt_write, mu_pn_write, mu_hq_write, mu_sg_words]
           again: true
           text: 听的人先看见画，后听见歌。
           tag: illustration

@@ -138376,7 +138376,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "cf7b1ece00be",
+ "version": "3e4fd7980c1a",
  "drama": {
   "recall": {
    "letter": {
@@ -204274,7 +204274,10 @@ var CONTENT: Content = {
          "名字想了八个，最后写的是头一个。"
         ],
         "with": [
-         "guitar"
+         "mu_gt_write",
+         "mu_pn_write",
+         "mu_hq_write",
+         "mu_sg_words"
         ],
         "feat": true,
         "tag": "illustration"
@@ -204292,7 +204295,10 @@ var CONTENT: Content = {
          "边上留了一指宽的白，给歌名。"
         ],
         "with": [
-         "guitar"
+         "mu_gt_write",
+         "mu_pn_write",
+         "mu_hq_write",
+         "mu_sg_words"
         ],
         "again": true,
         "tag": "illustration"

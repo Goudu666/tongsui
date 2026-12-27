@@ -6,12 +6,14 @@ const P := preload("res://scripts/ui/palette.gd")
 const Paper := preload("res://scripts/ui/paper.gd")
 const EDGE := 14.0
 var work: Dictionary
+var taped := true       ## 底下那张卡自己粘着胶带的，就不再贴一条
 var tex: Texture2D
 var _t := 0.0
 
 
-func _init(p_work: Dictionary) -> void:
+func _init(p_work: Dictionary, p_taped := true) -> void:
 	work = p_work
+	taped = p_taped
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var s := Vector2(Art.size_of(work))
 	custom_minimum_size = s * (420.0 / s.y) + Vector2(EDGE, EDGE) * 2.0 + Vector2(20, 28)
@@ -50,5 +52,6 @@ func _draw() -> void:
 			var band := Rect2(pic.position + Vector2(0, pic.size.y * i / rows), Vector2(pic.size.x * k, pic.size.y / rows + 1.0))
 			var cut := Rect2(Vector2(0, float(tex.get_height()) * i / rows), Vector2(tex.get_width() * k, float(tex.get_height()) / rows))
 			draw_texture_rect_region(tex, band, cut)
-	Paper.tape(self, Vector2(0, r.position.y + 2.0), 130.0, base)
+	if taped:
+		Paper.tape(self, Vector2(0, r.position.y + 2.0), 130.0, base)
 	draw_set_transform_matrix(Transform2D.IDENTITY)

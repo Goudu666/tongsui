@@ -155,13 +155,16 @@ func _run() -> void:
 		await _wait(6.0)
 	if _wants("paint"):
 		var pd := _doing({"xp": 14.0, "s": {}, "money": 0, "made": {"title": "窗台上的影子", "text": "画完才看见，影子里有两个人。", "q": 82, "with": false,
-			"work": {"id": 3, "p": "paint", "m": "water", "by": "qing", "with": false, "age": 30, "turn": 60, "title": "窗台上的影子", "q": 82, "tag": "water", "at": "compound|1610|autumn|1010|1"}}}, 9)
+			"work": {"id": 3, "p": "paint", "m": "water", "by": "qing", "with": false, "age": 30, "turn": 60, "title": "窗台上的影子", "q": 82, "tag": "water", "at": "%s|1610|autumn|1010|1" % str(main.world.scene.id)}}}, 9)
 		pd.who.qing.merge({"id": "paint", "way": "pt_doodle", "make": null}, true)
 		_world(_doing(null, 8), "sketch", at)
 		await _wait(0.4)
 		pd.who.qing.k = 9
 		_world(pd, "sketch", at)
-		await _wait(5.0)
+		await _wait(1.0)
+		for i in 12:  # 画要真画几帧才成，再等它一笔笔露完
+			await process_frame
+		await _wait(1.6)
 		await _snap("paint")
 	if _wants("ask"):
 		_world(_doing(null, 7, {"ask": {"by": "mei", "left": 3, "more": 2}}), "huqin", at)

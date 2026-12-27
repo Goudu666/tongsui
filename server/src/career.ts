@@ -233,6 +233,12 @@ function careerSettle(s: LifeState, c: Content, role: Role, k: CareerDef, shop: 
   careerRank(s, c, role);
 }
 
+/** 主线里开的店：门脸有了，还没说卖什么。这时候挂招牌不要本钱 */
+function careerBare(s: LifeState, c: Content, role: Role): boolean {
+  var p = s.persons![role];
+  return lifeHasFlag(p, "own_shop") && !(p.job && p.job.shop) && careerOf(c, p, lifeAgeAt(s.turn)).id === "shop";
+}
+
 /** 开得了哪种店。开不了返回原因 */
 function careerOpenCant(s: LifeState, c: Content, role: Role, kind: string): string | null {
   var p = s.persons![role], k = careerShop(c, kind), age = lifeAgeAt(s.turn), now = careerOf(c, p, age);
@@ -242,7 +248,7 @@ function careerOpenCant(s: LifeState, c: Content, role: Role, kind: string): str
   if (lifeHasFlag(p, "left_city") && !lifeHasFlag(p, "came_back")) return "人在外地，回来再开";
   if (p.job && p.job.shop && now.id === "shop") return p.job.shop.k === kind ? "正开着" : "先守好这一间";
   if (!careerMeets(p, k.need)) return k.need.say;
-  if (p.money < k.cost) return "本钱还差一点";
+  if (p.money < k.cost && !careerBare(s, c, role)) return "本钱还差一点";
   return null;
 }
 
@@ -258,6 +264,15 @@ function careerSign(s: LifeState, c: Content, role: Role): string {
 function careerOpen(s: LifeState, c: Content, role: Role, kind: string): string | null {
   var err = careerOpenCant(s, c, role, kind), k = careerShop(c, kind), p = s.persons![role], shop = careerFind(c, "shop")!;
   if (err || !k) return err || "没有这样店";
+  if (careerBare(s, c, role)) { // 店早就是自己的：干出来的级数、跟人的交情都留着，只是挂上招牌
+    var j = careerJob(s, c, role)!, e = lifeEntry(s, "pursuit", "");
+    j.shop = { k: k.id, goods: 0, n: 0, guests: 0 };
+    lifeAddFlags(p, ["wk_open"]);
+    e.text = "「" + careerSign(s, c, role) + "」挂上了招牌。";
+    e.pursuit = { role: role, id: shop.id, name: pursuitFind(c, shop.id)!.name };
+    s.log.push(e);
+    return null;
+  }
   careerPay(p, k.cost);
   careerSwap(s, c, role, shop, ["own_shop", "wk_open"], "");
   p.job!.shop = { k: k.id, goods: 0, n: 0, guests: 0 };

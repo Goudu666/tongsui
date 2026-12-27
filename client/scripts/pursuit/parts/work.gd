@@ -236,18 +236,19 @@ func _jobs(box: VBoxContainer) -> void:
 func _shops(box: VBoxContainer) -> void:
 	var till := T.dict(mine().get("shop"))
 	var ta_till := T.dict(theirs().get("shop"))
-	Kit.label(box, "「%s」开着呢，先守好这一间" % str(till.get("sign", "")) if not till.is_empty() else "会什么就开什么店。招牌上写你的名字，卖的东西一样样添出来", P.FS_LABEL, P.INK_MID)
+	var bare := bool(mine().get("bare", false))
+	Kit.label(box, "「%s」开着呢，先守好这一间" % str(till.get("sign", "")) if not till.is_empty() else "门脸有了，招牌还空着。挑一样卖，不要本钱" if bare else "会什么就开什么店。招牌上写你的名字，卖的东西一样样添出来", P.FS_LABEL, P.INK_MID)
 	var grid := _grid(box)
 	if till.is_empty() and not ta_till.is_empty() and not bool(ta_till.get("ta", false)):
 		var j := Papers.Offer.new(ui._color(), {"mark": SHOP_MARKS.get(str(ta_till.k), "店"), "title": str(ta_till.get("sign", "")), "line": "%s的店" % ui._name(), "note": "去一起守着，招牌写两个人"})
 		j.pressed.connect(_ask.bind(["join", str(ta_till.k)]))
 		grid.add_child(j)
 	for k in _near_first(shops()):
-		var cost := float(k.cost)
+		var cost := 0.0 if bare else float(k.cost)
 		var no := why_not(T.dict(k.need), cost)
 		if not till.is_empty():
 			no = "正开着" if str(till.k) == str(k.id) else "先守好这一间"
-		var t := Papers.Offer.new(ui._color(), {"mark": SHOP_MARKS.get(str(k.id), "店"), "title": str(k.name), "line": "招牌货：" + str(k.goods[0].title), "note": "本钱 " + Money.text(cost), "lock": no})
+		var t := Papers.Offer.new(ui._color(), {"mark": SHOP_MARKS.get(str(k.id), "店"), "title": str(k.name), "line": "招牌货：" + str(k.goods[0].title), "note": "门脸现成" if bare else "本钱 " + Money.text(cost), "lock": no})
 		t.pressed.connect(_ask.bind(["open", str(k.id)]))
 		grid.add_child(t)
 	_foot(box)
@@ -296,16 +297,20 @@ func _sure(box: VBoxContainer) -> void:
 	var k := shop(id)
 	Kit.title(v, "去%s" % str(T.hobby(ui.m.content, id).get("name", "")) if kind == "hire" else ("去%s店里" % ui._name() if kind == "join" else "开一间" + str(k.name)), 46, ui._color())
 	var lines: Array = []
-	if d.has("id"):
+	var stay := kind == "open" and bool(d.get("bare", false)) # 店早就是自己的，只差一块招牌
+	if stay:
+		lines.append("店还是这间店，人都在，级数接着往上走。")
+	elif d.has("id"):
 		var old := T.dict(career(str(d.id)).get("people"))
 		lines.append("%s、%s就不在身边了。%s的级数替你留着。" % [str(old.mate), str(old.foe), str(T.hobby(ui.m.content, str(d.id)).get("name", ""))])
 	var lv := maxi(T.level(ui.mine, str(to.id)), head_start(to, k if kind != "hire" else {}))
-	lines.append(("从 %d 级，%s干起。" % [lv, T.rank(T.hobby(ui.m.content, str(to.id)), lv)]) if lv > 0 else "从头干起。")
+	if not stay:
+		lines.append(("从 %d 级，%s干起。" % [lv, T.rank(T.hobby(ui.m.content, str(to.id)), lv)]) if lv > 0 else "从头干起。")
 	var great := T.list(d.get("great"))
-	if great.size() == 5:
+	if great.size() == 5 and not stay:
 		lines.append("手上那件「%s」得撂下，做成的那 %d 步不算了。" % [str(great[0]), int(great[1])] if int(great[1]) > 0 else "刚接的「%s」得撂下。" % str(great[0]))
 	if kind == "open":
-		lines.append("本钱付出去，招牌挂上。头一样要琢磨出来的，是%s。" % str(k.goods[0].title))
+		lines.append(("招牌挂上。" if stay else "本钱付出去，招牌挂上。") + "头一样要琢磨出来的，是%s。" % str(k.goods[0].title))
 	elif kind == "join":
 		lines.append("招牌重新写，两个人的字挨在一起。账记在一本上。")
 	else:

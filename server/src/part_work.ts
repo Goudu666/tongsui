@@ -48,6 +48,17 @@ function careerShopAsks(s: LifeState, c: Content, role: Role): FreeAskDef[] {
   return out;
 }
 
+/** 主线里开的店还没招牌：问卖什么。会什么就先提什么，小卖部总在末一个 */
+function careerKindAsk(s: LifeState, c: Content, role: Role, k: CareerDef): FreeAskDef | null {
+  if (!careerBare(s, c, role)) return null;
+  var may = c.work!.shops.filter(function (x) { return !careerOpenCant(s, c, role, x.id); }), own = may.filter(function (x) { return x.need.any.length > 0; }).slice(0, 2);
+  var list = own.concat(may.filter(function (x) { return !x.need.any.length; }).slice(0, 1));
+  if (!list.length) return null;
+  var options: FreeAskOption[] = list.map(function (x) { return { label: x.name, text: "招牌挂上去，你退到街对面看了看。", mood: 6 }; });
+  if (list.length < 2) options.push({ label: "先空着", text: "门头上还是一块白木板。" });
+  return { id: JOB_ASK + "kind_" + list.map(function (x) { return x.id; }).join("_"), now: true, who: k.people.boss, text: "门脸有了，招牌还空着。往后卖什么？", options: options };
+}
+
 /** 记下这一回挑了哪样（整条重新赋值，goja 不许往共享的对象里加键） */
 function careerGot(j: CareerJob, key: string, pick: string): void {
   var got: { [i: string]: string } = {};
@@ -73,6 +84,7 @@ function careerSee(s: LifeState, c: Content, role: Role): any {
   if (!k) return p.greats ? { why: now.why, done: p.greats } : { why: now.why };
   var lv = pursuitLv(p, now.id), out: any = { id: now.id, lv: lv, title: careerTitle(c, p, now.id, lv) };
   if (p.greats) out.done = p.greats;
+  if (careerBare(s, c, role)) out.bare = true;
   if (!j) return out;
   out.r = [Math.round(j.r.boss), Math.round(j.r.mate), Math.round(j.r.foe)];
   out.foe = pursuitLevelOf(c, j.foe);
@@ -186,7 +198,8 @@ var PART_WORK: LifePart = {
   asks: function (s, c, role) {
     var at = careerAt(s, c, role), out = careerShopAsks(s, c, role);
     if (!at) return out;
-    var j = at.j, k = at.k, lv = pursuitLv(s.persons![role], j.id), late = j.n - j.beat >= JOB_BEAT_LATE;
+    var j = at.j, k = at.k, lv = pursuitLv(s.persons![role], j.id), late = j.n - j.beat >= JOB_BEAT_LATE, kind = careerKindAsk(s, c, role, k);
+    if (kind) out.push(kind);
     if (lv >= 6 && !j.path) out.push({ id: JOB_ASK + "fork", now: true, who: k.people.boss, text: k.fork.text, options: [{ label: k.fork.lead.label, text: k.fork.lead.text, mood: 6 }, { label: k.fork.hand.label, text: k.fork.hand.text, mood: 6 }] });
     var great = careerGreatAsk(s, role, k, j, lv);
     if (great) out.push(great); // 排在来说话的人前头：急的只摆头一件
@@ -212,6 +225,9 @@ var PART_WORK: LifePart = {
     if (what === "fork") {
       j.path = i ? "hand" : "lead";
       lifeAddFlags(s.persons![role], [i ? "wk_hand" : "wk_lead"]);
+    } else if (what.indexOf("kind_") === 0) {
+      var sign = what.split("_")[i + 1];
+      if (sign) careerOpen(s, c, role, sign);
     } else if (what === "task") {
       if (!i && j.task) freeDo(s, c, role, j.id, j.task.way);
     } else if (what === "great") {

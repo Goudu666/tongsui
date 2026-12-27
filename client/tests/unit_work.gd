@@ -198,6 +198,19 @@ func _run() -> void:
 	await process_frame
 	await press("挂招牌")
 	check(sent({"part": "work", "open": "books"}) == 1, "开店也是两下")
+	# 主线里开的店：门脸有了，挂招牌不要钱，也不说人不在身边
+	await world({"qing": {"id": "shop", "lv": 3, "r": [4, 5, 6], "rev": 5, "perf": 40, "bare": true}}, {"shop": [3, 10, 0]}, ["own_shop"], 0.0)
+	await tab("自己开店")
+	check(not offer("小卖部").disabled, "门脸现成的，兜里没钱也挂得了招牌")
+	for b in all(Papers.Offer):
+		_fits(b)
+	offer("小卖部").pressed.emit()
+	await process_frame
+	await process_frame
+	var said: Array = main.modal_body.find_children("*", "Label", true, false).filter(func(l): return not l.is_queued_for_deletion()).map(func(l): return l.text)
+	check(not said.any(func(l): return l.contains("不在身边") or l.contains("本钱")), "没换行当，不写丢下谁、花多少：%s" % [said])
+	await press("挂招牌")
+	check(sent({"part": "work", "open": "grocer"}) == 1, "招牌挂上")
 	# TA 有店
 	await world({"qing": job, "mei": {"id": "shop", "lv": 5, "shop": {"k": "noodle", "sign": "蘅记面馆", "goods": 1, "guests": 9, "ta": false}}}, {"office": [8, 45, 0]}, ["job_desk"])
 	await tab("自己开店")

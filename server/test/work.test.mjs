@@ -422,3 +422,32 @@ function rounds(s, id, way, n, on = () => {}) {
   assert.equal(String(G("PART_WORK").view(s2, C).qing.done), "craft0", "没有了的那一行，摘掉");
   console.log("✓ 大活两件：七级挑一件，岔子记得住，做成进单子，九级再来另一件");
 }
+
+// ---------- 14. 主线里开的店先挂招牌；好几家都有话的，轮着开口 ----------
+{
+  const PW = G("PART_WORK"), s = lifeAt(24, { flags: ["own_shop"], money: 1, lv: { read: 5 } }), p = s.persons.qing;
+  assert.equal(of(s).id, "shop");
+  assert.ok(PW.view(s, C).qing.bare, "门脸有了，还没说卖什么");
+  assert.equal(G("careerOpenCant")(s, C, "qing", "grocer"), null, "挂招牌不要本钱");
+  assert.equal(G("careerOpenCant")(s, C, "qing", "clinic"), W.shops.find((k) => k.id === "clinic").need.say, "不会的还是开不了");
+  assert.equal(G("freeDo")(s, C, "qing", "shop", hob("shop").ways[0].id), null);
+  const ask = PW.asks(s, C, "qing")[0];
+  assert.equal(ask.id, "wk_kind_books_grocer");
+  p.flags.push("rank1"); s.persons.qing.job.r.mate = 5;
+  PW.picked(s, C, "qing", ask.id, 0);
+  assert.equal(p.job.shop.k, "books");
+  assert.equal(p.money, 1);
+  assert.equal(p.job.r.mate, 5, "跟人的交情留着");
+  assert.ok(p.flags.includes("rank1") && p.flags.includes("wk_open") && !p.flags.includes("wk_moved"));
+  assert.ok(s.free.who.qing, "手上的活没停");
+  assert.ok(!PW.view(s, C).qing.bare);
+  assert.ok(!PW.asks(s, C, "qing").some((a) => /kind/.test(a.id)));
+  assert.equal(G("careerOpenCant")(s, C, "qing", "grocer"), "先守好这一间");
+  const turn = G("freeAskTurn"), all = [["pair", 1], ["pair", 2], ["work", 3], ["work", 4]].map(([key, id]) => ({ key, def: { id } }));
+  const heard = (spoke) => { s.free.spoke = spoke; return turn(s, all).map((x) => x.def.id).join(); };
+  assert.equal(heard(undefined), "1,2", "都没开过口，照排好的先后");
+  assert.equal(heard(["pair"]), "3,4");
+  assert.equal(heard(["work", "pair"]), "3,4", "最久没开口的先来");
+  assert.equal(heard(["pair", "folk", "work"]), "1,2");
+  console.log("✓ 主线里开的店：挂招牌不要钱，级数和交情留着；几家都有话的轮着来");
+}

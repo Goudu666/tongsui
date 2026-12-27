@@ -124,7 +124,9 @@ function pairNew(): PairState {
 }
 
 function pairOf(s: LifeState): PairState {
-  return s.pair || (s.pair = pairNew());
+  var P = s.pair || (s.pair = pairNew());
+  if (!P.day) P.day = pairMark(P); // 旧存档半路接上的，从这会儿数起
+  return P;
 }
 
 /** 两个人都在世上，才有两个人的事 */

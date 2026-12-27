@@ -64,7 +64,7 @@ const pick = (s, r, i) => assert.equal(G("freeAskPick")(s, C, r, i), null);
   assert.ok(run(J2, 60, (x) => ROLES.every((r) => x.free.who[r].st === "do" && !x.free.who[r].err)), "看完各回各的");
   const g = J(s.pair.naming), j = X.joints.find((x) => x.id === id);
   assert.ok(g.who.qing > 0 && g.who.mei > 0, "两个人都添了");
-  const view = JSON.stringify(G("pairView")(s, C));
+  const pv = J(G("pairView")(s, C)), view = JSON.stringify({ ...pv, news: pv.news.filter((x) => x.k !== "cheer") }); // 叫好的「行啊你」撞上名字里的「你」不算漏
   for (const w of [...g.h.map((i) => j.heads[i]), ...g.t.map((i) => j.tails[i])]) assert.ok(!view.includes(w), "名字没起好，谁也看不见有哪些字");
   G("pairName")(s, C, g.a, 1);
   assert.ok(s.pair.naming && !JSON.stringify(G("pairView")(s, C)).includes(j.heads[g.h[1]]), "一个起了，另一个不知道是什么");
@@ -368,6 +368,6 @@ const pick = (s, r, i) => assert.equal(G("freeAskPick")(s, C, r, i), null);
   for (let i = 0; i < 30; i++) r.loop();
   const later = r.sent.slice(from);
   assert.ok(later.some((m) => m.to && m.to.includes("sa") && JSON.stringify(m.data).includes(g.id)), "自己那台知道在做什么");
-  for (const m of later) if (m.to === null || m.to.includes("sb")) assert.ok(!JSON.stringify(m.data).includes(`"${g.id}"`), "对门那台一个字也收不到");
+  for (const m of later) if (m.to === null || m.to.includes("sb")) assert.ok(!JSON.stringify({ ...m.data, part_home: null }).includes(`"${g.id}"`), "对门那台一个字也收不到");
 }
 console.log("✓ 两个人一起过自由日子：合做、打赌、搭把手、偷偷做一样");

@@ -395,8 +395,7 @@
      "seaside",
      "park",
      "greatwall",
-     "blossom",
-     "beacon"
+     "blossom"
     ]
    },
    "credits": [
@@ -1652,6 +1651,50 @@
     "Versilian Community Sample Library，Versilian Studios，CC0，https://github.com/sgossner/VCSL"
    ],
    "seconds": 75.0,
+   "stems": [
+    "drums",
+    "base"
+   ]
+  },
+  "aquarium": {
+   "name": "水底下",
+   "bpm": 84,
+   "beats": 4,
+   "key": "D",
+   "bars": 24,
+   "sections": [
+    {
+     "name": "intro",
+     "bar": 0
+    },
+    {
+     "name": "verse",
+     "bar": 3
+    },
+    {
+     "name": "chorus",
+     "bar": 11
+    },
+    {
+     "name": "outro",
+     "bar": 21
+    }
+   ],
+   "place": {
+    "scenes": [
+     "aquarium"
+    ]
+   },
+   "credits": [
+    "MuseScore_General 音色库，MIT，https://packages.ubuntu.com/noble/musescore-general-soundfont",
+    "sonic-pi-samples 单发采样，CC0，https://github.com/sonic-pi-net/sonic-pi/tree/dev/etc/samples",
+    "jRhodes3d，Jeff Learman，CC BY 4.0，https://github.com/sfzinstruments/jlearman.jRhodes3d",
+    "VSCO 2 Community Edition，Versilian Studios，CC0，https://github.com/sgossner/VSCO-2-CE",
+    "Virtuosity Drums，Versilian Studios 与 Karoryfer Samples，CC0，https://github.com/sfzinstruments/virtuosity_drums",
+    "Black And Blue Basses，Karoryfer Samples，CC0，https://github.com/sfzinstruments/karoryfer.black-and-blue-basses",
+    "Emilyguitar，Karoryfer Samples，CC0，https://github.com/sfzinstruments/karoryfer.emilyguitar"
+   ],
+   "seconds": 68.5714,
    "stems": [
     "drums",
     "base"

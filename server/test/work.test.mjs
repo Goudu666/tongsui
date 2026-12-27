@@ -53,8 +53,8 @@ function rounds(s, id, way, n, on = () => {}) {
   assert.equal(cant(s, "med"), "你不干这一行");
   assert.equal(cant(lifeAt(40, { flags: ["no_job"] }), "craft"), "先找份工作");
   // 每一行的路和工钱跟着标记走，升一级路也换一条、工钱高一截
-  for (const id of ["cook", "news", "art", "coach", "med"]) {
-    const pay = [[], ["rank1"], ["rank1", "rank2"]].map((up, i) => { const t = track(lifeAt(40, { flags: [...J(career(id).flags), ...up] })); assert.equal(t.id, `job_${id}${["", "_r1", "_r2"][i]}`); return t.duty.money; });
+  for (const id of ["chef", "news", "art", "coach", "med"]) {
+    const pay = [[], ["rank1"], ["rank1", "rank2"]].map((up, i) => { const t = track(lifeAt(40, { flags: [...J(career(id).flags), ...up] })); assert.equal(t.id, `${career(id).flags[0]}${["", "_r1", "_r2"][i]}`); return t.duty.money; });
     assert.ok(pay[0] < pay[1] && pay[1] < pay[2], `${id} 升一级多挣一截：${pay}`);
   }
   for (const k of W.careers) { const s1 = lifeAt(24, { flags: J(k.flags) }), t = track(s1); assert.ok(t.duty && t.duty.money > 0, `${k.id} 有一份工`); }
@@ -73,7 +73,7 @@ function rounds(s, id, way, n, on = () => {}) {
   assert.equal(track(s).id, "job_news", "第二天就去报馆上班");
   assert.equal(G("pursuitLv")(p, "news"), 2, "读书的底子，起步高两级");
   assert.deepEqual(J(p.job.was ?? []), [], "没停下来干过的，不算有老同事");
-  assert.equal(hear(s, { hire: "cook" }), null);
+  assert.equal(hear(s, { hire: "chef" }), null);
   assert.deepEqual(J(p.job.was), ["news"]);
   assert.ok(G("PART_WORK").visits.call(null, Object.assign(s, { free: s.free ?? { who: {} } }), C, "qing").some((v) => v.text.includes("老段")), "从前的搭档捎话来");
   // 掉过头回去，级数还在
@@ -81,16 +81,16 @@ function rounds(s, id, way, n, on = () => {}) {
   assert.equal(hear(s, { hire: "news" }), null);
   assert.equal(G("pursuitLv")(p, "news"), 2);
   // 在念书的、太小的换不了
-  assert.match(hear(lifeAt(25, { flags: ["grad"] }), { hire: "cook" }), /念书/);
-  assert.match(hear(lifeAt(18), { hire: "cook" }), /22/);
+  assert.match(hear(lifeAt(25, { flags: ["grad"] }), { hire: "chef" }), /念书/);
+  assert.match(hear(lifeAt(18), { hire: "chef" }), /22/);
   console.log("✓ 换一行：门槛、起步、摘干净、老搭档还认得");
 }
 
 // ---------- 3. 开店、两个人守一间 ----------
 {
-  const s = lifeAt(32, { flags: ["job_cook"], lv: { cook: 6 }, money: 50 }), p = s.persons.qing, noodle = W.shops.find((k) => k.id === "noodle");
+  const s = lifeAt(32, { flags: ["job_cook"], lv: { chef: 6 }, money: 50 }), p = s.persons.qing, noodle = W.shops.find((k) => k.id === "noodle");
   assert.equal(hear(s, { open: "clinic" }), "医院六级");
-  assert.equal(hear(lifeAt(32, { flags: ["job_cook"], lv: { cook: 6 }, money: 3 }), { open: "noodle" }), "本钱还差一点");
+  assert.equal(hear(lifeAt(32, { flags: ["job_cook"], lv: { chef: 6 }, money: 3 }), { open: "noodle" }), "本钱还差一点");
   assert.equal(hear(lifeAt(32, { flags: ["left_city", "sk_cook"], money: 90 }), { open: "noodle" }), "人在外地，回来再开");
   assert.equal(hear(s, { open: "noodle" }), null);
   assert.equal(p.money, 50 - noodle.cost);
@@ -99,7 +99,7 @@ function rounds(s, id, way, n, on = () => {}) {
   const sign = G("careerSign")(s, C, "qing");
   assert.equal(sign, p.name.slice(-1) + "记面馆");
   assert.ok(s.log.at(-1).text.includes(sign) || s.log.some((e) => e.text.includes(sign)), "长卷上记着哪天开的张");
-  assert.equal(G("pursuitCant")(s, C, "qing", hob("cook"), hob("cook").ways[0]), null, "面馆里照样颠勺");
+  assert.equal(G("pursuitCant")(s, C, "qing", hob("chef"), hob("chef").ways[0]), null, "面馆里照样颠勺");
   assert.equal(hear(s, { open: "grocer" }), "先守好这一间");
   // TA 来一起守
   const before = s.bond.close;
@@ -114,7 +114,7 @@ function rounds(s, id, way, n, on = () => {}) {
   assert.ok(G("careerTill")(s, "mei").guests > 100 && G("careerTill")(s, "mei") === p.job.shop, "账记在一本上");
   // 换走了，店就没了；JSON 往返一字不差
   assert.deepEqual(J(s.persons.qing.job), JSON.parse(JSON.stringify(s.persons.qing.job)));
-  assert.equal(hear(s, { hire: "cook" }), null);
+  assert.equal(hear(s, { hire: "chef" }), null);
   assert.ok(!p.flags.includes("own_shop") && !p.job.shop);
   assert.equal(G("careerJoin")(lifeAt(30, { flags: ["job_desk"] }), C, "qing"), "TA 还没有店");
   console.log(`✓ 开店：「${sign}」开张、两个人的字、招牌货、客人，账记在一处`);
@@ -193,7 +193,7 @@ function rounds(s, id, way, n, on = () => {}) {
 
 // ---------- 7. 盼头、存档修复 ----------
 {
-  const s = lifeAt(30, { flags: ["job_cook", "sk_cook"], lv: { cook: 5 }, money: 20 }), aims = J(G("PART_WORK").aims(s, C, "qing"));
+  const s = lifeAt(30, { flags: ["job_cook", "sk_cook"], lv: { chef: 5 }, money: 20 }), aims = J(G("PART_WORK").aims(s, C, "qing"));
   assert.deepEqual(aims.map((a) => a.span), ["now", "now", "years", "life", "years"], "刚升上来的那级也交（满的），盼头那边才认得出是做成了");
   assert.ok(aims.every((a) => a.name && a.need > 0 && a.have <= a.need && a.done));
   assert.ok(aims.some((a) => a.id.startsWith("wk_shop_")));
@@ -211,9 +211,9 @@ function rounds(s, id, way, n, on = () => {}) {
 
 // ---------- 8. 对头的劲头、八级那个位置、十级以后带人、换着说的话、挣多少 ----------
 {
-  const job = (over) => { const s = lifeAt(33, { flags: ["job_cook"], lv: { cook: over.lv ?? 6 } }); G("careerJob")(s, C, "qing"); return Object.assign(s.persons.qing.job, { n: 50, rev: 40, beat: 50 }, over.job), s; };
-  const seat = (s) => { G("freeStart")?.(s); return G("careerSeat")(s, C, "qing", career("cook"), s.persons.qing.job, G("pursuitLv")(s.persons.qing, "cook")); };
-  const top = C.pursuits.xp, [name, win, lose, back] = career("cook").seat;
+  const job = (over) => { const s = lifeAt(33, { flags: ["job_cook"], lv: { chef: over.lv ?? 6 } }); G("careerJob")(s, C, "qing"); return Object.assign(s.persons.qing.job, { n: 50, rev: 40, beat: 50 }, over.job), s; };
+  const seat = (s) => { G("freeStart")?.(s); return G("careerSeat")(s, C, "qing", career("chef"), s.persons.qing.job, G("pursuitLv")(s.persons.qing, "chef")); };
+  const top = C.pursuits.xp, [name, win, lose, back] = career("chef").seat;
   const s = job({ job: { foe: 10 } });
   assert.equal(seat(s), null);
   assert.equal(s.persons.qing.job.seat, "open", "两个人都没到八级，位置空着");
@@ -242,8 +242,8 @@ function rounds(s, id, way, n, on = () => {}) {
     assert.ok(n >= (y.lv >= 8 ? 6 : 3) && new Set(texts).size === n && G("pursuitTold")(m, n + 1) === m.text, `${y.id}.${m.id} 有 ${n} 句轮着说`);
   }
   // 挣钱：一小时净攒六十到两百，家里的价目照它定
-  const e = lifeAt(33, { flags: ["job_cook"], lv: { cook: 5 }, money: 0 });
-  rounds(e, "cook", "wk_ck_night", 180);
+  const e = lifeAt(33, { flags: ["job_cook"], lv: { chef: 5 }, money: 0 });
+  rounds(e, "chef", "wk_ck_night", 180);
   assert.ok(e.persons.qing.money > 60 && e.persons.qing.money < 200, `一小时净攒 ${e.persons.qing.money}`);
   console.log(`✓ 八级那个位置谁先到归谁；十级以后带人（${W.pupils.length} 个）；话换着说；一小时净攒 ${Math.round(e.persons.qing.money)}`);
 }
@@ -268,8 +268,8 @@ function rounds(s, id, way, n, on = () => {}) {
   assert.equal(of(s).id, "news");
   assert.equal(s.free.who.qing.id, "news", "过去就接着干");
   // 门脸：本钱只收一回
-  const t = lifeAt(33, { flags: ["job_cook", "sk_cook", "pu_cook_4"], lv: { cook: 6 }, money: 80 }), q = t.persons.qing;
-  G("freeDo")(t, C, "qing", "cook", "wk_ck_wok");
+  const t = lifeAt(33, { flags: ["job_cook", "sk_cook", "pu_chef_4"], lv: { chef: 6 }, money: 80 }), q = t.persons.qing;
+  G("freeDo")(t, C, "qing", "chef", "wk_ck_wok");
   Object.assign(G("careerJob")(t, C, "qing"), { n: 45, rev: 40 });
   const let_ = G("PART_WORK").asks(t, C, "qing").find((x) => x.id.startsWith("wk_let_")), kind = W.shops.find((x) => x.id === let_.id.slice(7));
   t.free.knock = { role: "qing", id: let_.id, part: "work", def: let_, left: 8 };
@@ -282,10 +282,10 @@ function rounds(s, id, way, n, on = () => {}) {
 
 // ───────────────────────── 10. 把店做大，熟客记得你
 {
-  const s = lifeAt(33, { flags: ["job_cook", "sk_cook", "pu_cook_4"], lv: { cook: 6 }, money: 60 }), p = s.persons.qing, noodle = W.shops.find((x) => x.id === "noodle");
+  const s = lifeAt(33, { flags: ["job_cook", "sk_cook", "pu_chef_4"], lv: { chef: 6 }, money: 60 }), p = s.persons.qing, noodle = W.shops.find((x) => x.id === "noodle");
   assert.equal(G("careerOpen")(s, C, "qing", "noodle"), null);
   const till = p.job.shop, hear = (b) => G("PART_WORK").hear(s, C, "qing", b);
-  G("freeDo")(s, C, "qing", "cook", "wk_ck_wok"); // 面馆里颠勺，熟客照样来
+  G("freeDo")(s, C, "qing", "chef", "wk_ck_wok"); // 面馆里颠勺，熟客照样来
   assert.equal(hear({ grow: true }), "先添一样招牌货");
   till.goods = 1;
   p.money = noodle.grow[0].cost - 1;

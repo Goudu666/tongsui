@@ -11,7 +11,7 @@ const T := preload("res://scripts/pursuit/free_text.gd")
 const Bits := preload("res://scripts/pursuit/free_bits.gd")
 const Papers := preload("res://scripts/pursuit/work_bits.gd")
 const Money := preload("res://scripts/ui/money.gd")
-const MARKS := {"office": "文", "teach": "师", "factory": "厂", "craft": "匠", "cook": "厨", "news": "报", "shop": "店", "build": "工", "haul": "车", "stage": "乐", "art": "画", "coach": "练", "med": "医"}
+const MARKS := {"office": "文", "teach": "师", "factory": "厂", "craft": "匠", "chef": "厨", "news": "报", "shop": "店", "build": "工", "haul": "车", "stage": "乐", "art": "画", "coach": "练", "med": "医"}
 const SHOP_MARKS := {"grocer": "卖", "noodle": "面", "books": "书", "music": "琴", "studio": "画", "repair": "修", "sports": "球", "tutor": "灯", "clinic": "诊"}
 
 var tab_at := ""             ## "" 手上的活 / jobs 换一行 / shops 开店

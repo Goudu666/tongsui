@@ -4834,7 +4834,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "eraLines": [
      {
       "flags": [
-       "pu_cook_5"
+       "pu_chef_5"
       ],
       "d": -0.2
      }
@@ -5917,13 +5917,13 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "eraLines": [
      {
       "flags": [
-       "pu_cook_6"
+       "pu_chef_6"
       ],
       "d": -0.2
      },
      {
       "flags": [
-       "pu_cook_7"
+       "pu_chef_7"
       ],
       "d": -0.2
      }
@@ -140827,7 +140827,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "be76066e293d",
+ "version": "5ccb98b16475",
  "drama": {
   "recall": {
    "letter": {
@@ -201906,7 +201906,7 @@ var CONTENT: Content = {
     ]
    },
    {
-    "id": "cook",
+    "id": "chef",
     "line": "work",
     "name": "后厨",
     "ages": [
@@ -227519,7 +227519,7 @@ var CONTENT: Content = {
     ]
    },
    {
-    "id": "cook",
+    "id": "chef",
     "flags": [
      "job_cook"
     ],
@@ -230196,13 +230196,13 @@ var CONTENT: Content = {
     "sign": "{字}记面馆",
     "need": {
      "any": [
-      "pu_cook_4",
+      "pu_chef_4",
       "sk_cook"
      ],
      "say": "后厨四级，或者会做饭"
     },
     "cost": 30,
-    "also": "cook",
+    "also": "chef",
     "goods": [
      {
       "title": "头一锅汤",

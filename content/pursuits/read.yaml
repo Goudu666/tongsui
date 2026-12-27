@@ -546,13 +546,14 @@
             - 末一页空着，画了两行线。
         - id: thin
           title: 又一本薄的
+          titles: [伞会自己回家, 丢了的那只鞋, 月亮下楼了, 谁按的铃, 半块糖]
           rounds: 9
           with: [paint]
           again: true
           text: 八页，讲一件小事。楼里的小孩传着看，回来缺了个角。
           tag: picturebook
           steps:
-            - 你说这回写一把伞。TA 已经在画伞把了。
+            - 你说这回写一样丢了的东西。TA 已经在画了。
             - 写到一半不会收尾，TA 画了一扇关上的门。
             - 订好了，一人看了一遍，又换过来看。
         - id: blankbook
@@ -688,6 +689,7 @@
             - 有一回门开着，又走了好些年。
         - id: receipt
           title: 几行字
+          titles: [半斤盐, 听见楼上, 没关的窗, 一点钟, 回头]
           rounds: 5
           again: true
           text: 写在一张收据的背面。正面是半斤盐。
@@ -698,6 +700,7 @@
             - 念了一遍，听着像是自己说的话。
         - id: window
           title: 车窗上写的
+          titles: [车窗, 第二行, 到站了]
           rounds: 4
           again: true
           text: 哈气散了，那首也没了。你记住了第二行。
@@ -707,6 +710,7 @@
             - 到站了，写到一半，水珠把字拉长了。
         - id: kitchen
           title: 等水开的时候
+          titles: [水开以前, 壶盖, 四行]
           rounds: 4
           again: true
           text: 水开了三回，写成四行，灌了一暖瓶。
@@ -716,6 +720,7 @@
             - 末一句是壶先说的。
         - id: namepoem
           title: 藏着名字的
+          titles: [竖着念, 头一个字, 猜]
           rounds: 6
           again: true
           text: 每行头一个字连起来，是个名字。没人看出来。
@@ -788,6 +793,7 @@
             - 稿子先给 TA 看。还回来，页边上有铅笔字。
         - id: another
           title: 又一本
+          titles: [借伞的人, 末班车, 隔壁有人, 晒被子的日子, 一锅水]
           rounds: 14
           requires: { minAge: 24 }
           money: 6
@@ -800,20 +806,22 @@
             - 改完末一遍，你把钢笔洗了。
         - id: chapter
           title: 有一章
+          titles: [那顿饭, 汤凉了, 多摆了一双筷子]
           rounds: 9
           again: true
           text: 这一章搁不进去，单放在一边，后来数它有人记得。
-          tag: mybook
+          tag: draft
           steps:
             - 今天就写一顿饭。写到汤，停了。
             - 把说的话全删了，就剩筷子的动静。
             - 念了一遍。隔壁屋问，谁来吃饭了？
         - id: drawer
           title: 抽屉里那篇
+          titles: [没寄的信, 雨停以前, 写给十年以后]
           rounds: 8
           again: true
           text: 改完又放回去了。抽屉比上回好关一点。
-          tag: mybook
+          tag: draft
           steps:
             - 翻出来一篇旧的，字像是别人写的。
             - 那会儿写得急，一个逗号都舍不得给。
@@ -825,7 +833,7 @@
           money: 4
           again: true
           text: 人家说写短点。你写了一页，讲的是那双鞋上的泥。
-          tag: mybook
+          tag: draft
           steps:
             - 先把人家的稿子看完，看了三个晚上。
             - 想夸两句，写出来都像假的，划了。

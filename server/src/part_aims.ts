@@ -126,7 +126,7 @@ function aimRead(s: LifeState, c: Content, role: Role, id: string, base: number,
     x = def && aimMake(def, bit[2]);
     if (!def || !x || age > def.ages[1] || !pursuitMeets(p, age, x.way.requires) || !pursuitMeets(p, age, x.make.requires)) return null;
     var e = pursuitOf(p, def.id), go = aimToMake(s, c, role, def, x, bit[0] === "wip" ? aimNeed(c, 10) : base);
-    if (bit[0] === "wip" && !(e && e.wip && e.wip[bit[2]])) go.have = go.need; // 搁着的不见了就是做成了
+    if (bit[0] === "wip") go.have = (e && e.wip && e.wip[bit[2]]) || go.need; // 搁着的不见了就是做成了；从前做成过一回的（again），这一回照样从头数
     out = { id: id, name: bit[0] === "wip" ? varyTitle(s, c, role, x.make, e) : def.name + "：" + x.make.title, have: go.have, need: go.need, p: def.id, do: go.do, done: varyFill(s, c, role, x.make, (e && e.done && e.done[bit[2]] ? e.done[bit[2]] - 1 : 0), x.make.text) };
     if (go.years) out.unit = "再过 " + go.years + " 年";
   } else if (bit[0].indexOf("al_") === 0) {
@@ -194,9 +194,19 @@ function aimIds(s: LifeState, c: Content, role: Role, span: AimSpan, theirs: Aim
     var lv = e ? e.lv : 0;
     if (span === "now") {
       if (lv < 10 && def.line !== "work") out.push("lv:" + def.id + ":" + (lv + 1)); // 上班升一级由 part_work.ts 自己交
+      var full = lv >= Math.min(10, pursuitCap(c, age));
+      // 岁数压着、或者到顶了，没有下一级可练：做得了、还没做成过的头一样
+      if (full && def.line !== "work") {
+        var fresh = "";
+        def.ways.forEach(function (w) {
+          if (fresh || w.near || w.who === "duo" || pursuitCant(s, c, role, def, w)) return;
+          w.makes.forEach(function (y) { if (!fresh && !y.again && !y.with && y.lv <= lv && pursuitMeets(p, age, y.requires) && !(e && e.done && e.done[y.id])) fresh = y.id; });
+        });
+        if (fresh) out.push("mk:" + def.id + ":" + fresh);
+      }
       for (var m in (e && e.wip) || {}) {
         var x = aimMake(def, m);
-        if (x && !(x.make.with && x.make.with.length) && e!.wip![m] >= x.make.rounds * AIM_SHELF && !pursuitCant(s, c, role, def, x.way)) out.push("wip:" + def.id + ":" + m);
+        if (x && !(x.make.with && x.make.with.length) && (full || e!.wip![m] >= x.make.rounds * AIM_SHELF) && !pursuitCant(s, c, role, def, x.way)) out.push("wip:" + def.id + ":" + m);
       }
       return;
     }

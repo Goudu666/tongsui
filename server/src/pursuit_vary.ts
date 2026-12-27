@@ -27,5 +27,6 @@ function slotFill(s: LifeState, c: Content, text: string): string {
 
 /** 这一样这回叫什么：做过几回了，就是第几个名字 */
 function varyTitle(s: LifeState, c: Content, role: Role, make: PursuitMake, e: PursuitEntry | null): string {
-  return varyFill(s, c, role, make, (e && e.done && e.done[make.id]) || 0, make.title);
+  var nth = (e && e.done && e.done[make.id]) || 0;
+  return varyFill(s, c, role, make, nth, (make.titles && make.titles[nth]) || make.title);
 }

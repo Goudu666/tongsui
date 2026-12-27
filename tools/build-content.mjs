@@ -174,12 +174,13 @@ function checkRequires(where, rq, allowed) {
     } else if (k === "work") {
       // 认作品（server/src/pursuit_work.ts）：正文里的 {work} 换成那件的名字
       if (v == null || typeof v !== "object" || Array.isArray(v)) { errors.push(`${where}.requires.work: 应为 { p, m, tag, by, with, old }`); continue; }
-      checkKeys(`${where}.requires.work`, v, ["p", "m", "tag", "by", "with", "old"]);
+      checkKeys(`${where}.requires.work`, v, ["p", "m", "tag", "by", "with", "old", "seen"]);
       if (!v.p && !v.tag) errors.push(`${where}.requires.work: p（哪样爱好）和 tag（哪一类）至少写一个`);
       if (v.m && !v.p) errors.push(`${where}.requires.work.m: 要和 p 一起写`);
       if (v.by !== undefined && !["me", "ta", "any"].includes(v.by)) errors.push(`${where}.requires.work.by: me / ta / any`);
       if (v.with !== undefined && v.with !== true) errors.push(`${where}.requires.work.with: 只能写 true`);
       if (v.old !== undefined && !(Number.isInteger(v.old) && v.old >= 0 && v.old <= 80)) errors.push(`${where}.requires.work.old: 过了几年，0 ~ 80 的整数`);
+      if (v.tag !== undefined && ![].concat(v.tag).every((x) => typeof x === "string" && /^[a-z]+$/.test(x))) errors.push(`${where}.requires.work.tag: 一类，或者几类的列表`);
       workNeeds.push([where, v]);
     } else if (k === "either") {
       if (v == null || typeof v !== "object" || Array.isArray(v)) { errors.push(`${where}.requires.either: 应为 { flags?, notFlags? }`); continue; }
@@ -1341,7 +1342,7 @@ for (const f of FAMILY_ENGINE_FLAGS) if (!produced.has(f)) errors.push(`成家�
 const PURSUIT_PARTS = ["aims", "pair", "work", "home", "folk"];
 const PURSUIT_KEYS = ["id", "name", "ages", "requires", "counts", "ranks", "ways", "lines", "gives"];
 const PURSUIT_WAY_KEYS = ["id", "name", "lv", "spots", "anywhere", "like", "requires", "lock", "who", "near", "stats", "needs", "money", "xp", "says", "makes"];
-const PURSUIT_MAKE_KEYS = ["id", "title", "text", "steps", "rounds", "lv", "requires", "with", "money", "feat", "again", "flags", "tag", "keep", "also", "nth", "after", "vary"];
+const PURSUIT_MAKE_KEYS = ["id", "title", "text", "steps", "rounds", "lv", "requires", "with", "money", "feat", "again", "flags", "tag", "keep", "also", "nth", "after", "vary", "titles"];
 const PURSUIT_REQ_KEYS = ["minAge", "maxAge", "flags", "notFlags"];
 const PURSUIT_ANCHORS = { "@desk": /(^|_)desk(_|$)/, "@corner": /(^|_)corner(_|$)/, "@stove": /^((compound|tongzi|villa|yard)_)?table_(mei|qing)$|^(nook|rent|tongzi)_stove$|^new_table$/ }; // 各家的书桌、放大件的那个角、做饭的地方
 const pursuitRaw = load("pursuits/common.yaml") ?? {};
@@ -1477,6 +1478,8 @@ const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项:
           makeIds.add(m.id);
           word(`${z}.title`, m.vary ? fullest(m.title) : m.title, m.vary ? 14 : 12);
           word(`${z}.text`, m.vary ? fullest(m.text) : m.text, m.vary ? 46 : 40);
+          if (m.titles !== undefined && !(m.again && m.keep !== false && Array.isArray(m.titles) && m.titles.length && new Set([...m.titles, m.title]).size === m.titles.length + 1)) errors.push(`${z}.titles: 一直能出、进作品单子的（again）才写，不能重`);
+          for (const [i, x] of (Array.isArray(m.titles) ? m.titles : []).entries()) word(`${z}.titles[${i}]`, x, 8);
           for (const [i, x] of (m.steps ?? []).entries()) word(`${z}.steps[${i}]`, x, 30);
           const rounds = m.rounds ?? m.steps?.length;
           if (!(Number.isInteger(rounds) && rounds >= Math.max(1, m.steps?.length ?? 1) && rounds <= 60)) errors.push(`${z}.rounds: 几轮做得成（1 ~ 60 的整数，写了 steps 就不能比它少；不写就是一轮一步）`);
@@ -1507,7 +1510,7 @@ const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项:
           return {
             id: m.id, title: m.title, text: m.text, rounds, lv: m.lv ?? y.lv, requires: m.requires ?? {},
             ...(m.steps ? { steps: m.steps } : {}), ...(m.with ? { with: m.with } : {}), ...(m.money ? { money: m.money } : {}), ...(m.feat ? { feat: true } : {}),
-            ...(m.again ? { again: true } : {}), ...(m.vary ? { vary: true } : {}), ...(m.flags ? { flags: m.flags } : {}), ...(m.tag ? { tag: m.tag } : {}), ...(m.keep === false ? { keep: false } : {}),
+            ...(m.again ? { again: true } : {}), ...(m.vary ? { vary: true } : {}), ...(m.flags ? { flags: m.flags } : {}), ...(m.tag ? { tag: m.tag } : {}), ...(m.keep === false ? { keep: false } : {}), ...(m.titles ? { titles: m.titles } : {}),
             ...(m.also ? { also: m.also } : {}), ...(m.nth ? { nth: m.nth } : {}), ...(m.after ? { after: m.after } : {}),
           };
         });
@@ -1560,8 +1563,9 @@ const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项:
   for (const [z, id] of nears) if (id !== "hear" && !byId.has(id)) errors.push(`${z}: 写 hear（TA 坐在旁边听），或者 TA 那会儿该做的那样爱好的 id（"${id}" 没有）`);
   for (const [w, v] of workNeeds) {
     const from = pursuits.list.filter((k) => !v.p || k.id === v.p).flatMap((k) => k.ways.flatMap((y) => y.makes));
-    if (!from.some((m) => (!v.m || m.id === v.m) && (!v.tag || m.tag === v.tag))) errors.push(`${w}.requires.work: 没有哪样爱好做得出这种东西（${JSON.stringify(v)}）`);
+    if (!from.some((m) => (!v.m || m.id === v.m) && (!v.tag || [].concat(v.tag).includes(m.tag)))) errors.push(`${w}.requires.work: 没有哪样爱好做得出这种东西（${JSON.stringify(v)}）`);
   }
+  for (const e of events) { const from = e.requires?.work?.seen; if (from !== undefined && !events.some((x) => x.id === from && x.requires?.work)) errors.push(`${e.file ?? "events"}#${e.id}.requires.work.seen: 要写一件认作品的事的 id（"${from}" 不是）`); }
   const holds = (t) => JSON.stringify(t ?? "").includes("{work}");
   for (const e of events) if (!e.requires?.work && holds([e.text, e.options, e.resonance, e.dissonance])) errors.push(`${e.file ?? "events"}#${e.id}: 用了 {work} 就要写 requires.work`);
   for (const e of events) if (holds(e.title) || holds(e.hint)) errors.push(`${e.file ?? "events"}#${e.id}: 标题和提示里不写 {work}`);

@@ -10,6 +10,7 @@ import { readFileSync } from "node:fs";
 import { loadEngine } from "../../tools/engine.mjs";
 import assert from "node:assert/strict";
 import { allHomes } from "./homes.mjs";
+import { pursuitOnly } from "./pursuit_only.mjs";
 
 const code = readFileSync(new URL("../build/index.js", import.meta.url), "utf8");
 const G = loadEngine(code, { console, JSON, Math });
@@ -269,6 +270,8 @@ const focusedPairs = new Set(focused.map(({ s }) => s.ending.pair));
 
 // ---------- 3. 探索：一半随机、一半性格一致，跑很多条人生 ----------
 const LIVES = 1500;
+// 停下来练爱好的人才碰得上的（pursuit_only.mjs）：这儿没人停下来练，由 pursuit_events.test 钉着
+const practised = pursuitOnly(C);
 // 形影不离的、常碰上的、偶尔碰上的、各过各的
 const NEAR = [0.95, 0.7, 0.4, 0.1];
 const hit = new Map(C.events.map((e) => [e.id, 0]));
@@ -379,7 +382,7 @@ for (let seed = 1; seed <= LIVES; seed++) {
   // 主线上 1000 世、这边 2500 世里 0 到 1 回（分量加了也是）。钉住那个标记有人带着走完过一世，不靠抽样
   const doorRare = (id) => id === "pl_ht_last" && byId.get(id).requires.flags.every((f) => (flagsSeen.get(f) ?? 0) > 0);
   // fixed 的（events/last.yaml）不进池子，什么时候来由 last.ts 定，drama.test 钉着
-  let never = [...hit].filter(([id, n]) => n === 0 && !byId.get(id).fixed && !focusedEvents.has(id) && !waits(id) && !tripBack(id) && !kidsRare(byId.get(id).requires?.flags) && !splitRare(byId.get(id).requires?.flags) && !mateGone(id) && !doorRare(id)).map(([id]) => id);
+  let never = [...hit].filter(([id, n]) => n === 0 && !byId.get(id).fixed && !focusedEvents.has(id) && !waits(id) && !tripBack(id) && !kidsRare(byId.get(id).requires?.flags) && !splitRare(byId.get(id).requires?.flags) && !mateGone(id) && !doorRare(id) && !practised.events.has(id)).map(([id]) => id);
   // 补抽：1500 条里落空的事件，接着往下过（种子接着往后排，三世一串的规矩照旧），只看它们出没出现，别的数不动。
   // 内容一加池子就宽一点，本来 1500 条里只有两三回的事跟着随机数落到 0：各自的 PR 都绿，合到一起就红
   // （12-20 一天里三回：#119 合进来 kd_dark、t_gate_dropout 落空，加四张图的事件 kd_queue、cr_away_note 落空）。
@@ -411,7 +414,9 @@ for (let seed = 1; seed <= LIVES; seed++) {
   };
   const aimed = [];
   for (const id of never) for (let seed = 1; seed <= TRIES; seed++) {
-    if (!saw(story(seed, toward(id), seed % 4, NEAR[seed % NEAR.length], legacy, 0, seed % 2 === 1), id)) continue;
+    // 不住一处才有的事，回回都让两个人各住各的；形影不离和各住各的要能凑到一块儿（原来都看 seed 的单双，凑不到，「两根拐棍」一千五百回也走不到）
+    const born = (byId.get(id).requires.flags ?? []).includes("p_apart") || seed % 2 === 1;
+    if (!saw(story(seed, toward(id), seed % 4, NEAR[Math.floor(seed / 2) % NEAR.length], legacy, 0, born), id)) continue;
     aimed.push(`${id}（第 ${seed} 条）`);
     break;
   }
@@ -434,7 +439,7 @@ for (let seed = 1; seed <= LIVES; seed++) {
     return e.id === id && fl.every((f) => (flagsSeen.get(f) ?? 0) > 0) && G("lifePairEndingOk")(both, e, { rate: 60, together: 0 });
   };
   // 楼顶影戏班只能在地图上点到。puppet.test.mjs 通过真实行动走到 e_puppet 和三张个人小结。
-  let deadPair = [...pairEnd].filter(([id, n]) => n === 0 && !focusedPairs.has(id) && !legRare(id) && !sameYear(id) && id !== "e_puppet" && (APART || id !== "e_garlic")).map(([id]) => id);
+  let deadPair = [...pairEnd].filter(([id, n]) => n === 0 && !practised.ends.has(id) && !focusedPairs.has(id) && !legRare(id) && !sameYear(id) && id !== "e_puppet" && (APART || id !== "e_garlic")).map(([id]) => id);
   // 和上面的事件一样补抽：「坐一晚上」「桥两头」这样的结局一千世里两三回，1500 条里本来就会偶尔落到 0
   const latePair = [];
   for (let seed = LIVES + 1; deadPair.length > 0 && seed <= LIVES + MORE; seed++) {
@@ -543,7 +548,7 @@ for (let seed = 1; seed <= LIVES; seed++) {
     sampledRare.add(`l_bd_${place}`);
   }
   const theatre = new Set(["l_puppet_paid", "l_puppet_teacher", "l_puppet_late"]);
-  const deadLife = [...lifeEnd].filter(([id, n]) => n === 0 && !theatre.has(id) && !needsLongLife.has(id) && !sampledRare.has(id) && !held(C.endings.lives.find((e) => e.id === id).requires.flags)).map(([id]) => id);
+  const deadLife = [...lifeEnd].filter(([id, n]) => n === 0 && !practised.ends.has(id) && !theatre.has(id) && !needsLongLife.has(id) && !sampledRare.has(id) && !held(C.endings.lives.find((e) => e.id === id).requires.flags)).map(([id]) => id);
   assert.deepEqual(deadLife, [], `走不到的一生小结：${deadLife.join(", ")}`);
   // 结局不能一边倒：最常见的结局不超过一半
   const top = Math.max(...pairEnd.values());

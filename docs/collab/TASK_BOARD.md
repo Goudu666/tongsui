@@ -99,6 +99,7 @@
 | `T-MOD-24` | 少年小满的双肩包重做，中老年的眼睛压深 | `[CC]` | `client/scripts/world3d/{carry3d,figure3d}.gd`、`client/shaders/3d/anime_eye.gdshaderinc` | `T-MOD-23` | `DONE` | 协议和存档都没动 |
 | `T-MOD-25` | 歪头时头发不盖脸，抬胳膊时腋下的亮边不碎 | `[CC]` | `client/shaders/3d/{hair_card.gdshaderinc,cloth.gdshader}` | `T-MOD-24` | `DONE` | 只动着色器 |
 | `T-MOD-26` | 少年两个人一浅一深，童年小满的条纹衫反过来印 | `[CC]` | `client/art3d/humans/wear.json`、`tools/art/figures/looks.py` | `T-MOD-25` | `PR_OPEN` | 只换色号，模型没重做 |
+| `T-MOD-30` | 练琴的动作：抱着吉他弹、站着唱、拉二胡、指挥合唱、伏在谱子上写 | Tongsui Pt.2 | `client/scripts/world3d/**` | `T-GP-32` | `TODO` | 现在借的是 `huqin`、`piano`、`choir`、`perform`、`broadcast` 几件行动的动作。最缺吉他：扫弦、按和弦，坐着和站着各一套；最好手生的低头看手，手熟的抬着头。两个人一个写词一个谱曲的时候，挨着坐 |
 | `T-UI-01` | 界面重做：老楼里的纸、手画墨线、宋体标题、弹窗站人、翻纸转场（长卷和一生回放随后） | `[CLAUDE]` | `client/scripts/ui/**`、`client/scripts/action_dock.gd`、`client/scripts/main.gd`、`client/shaders/print_in.gdshader`、`tools/shots/face.gd`、`tools/{fetch_addons.sh,subset_font.py}` | `docs/ART_DIRECTION.md` | `IN_PROGRESS` | #166 已合入（整套画法、长卷、回放、人物册）；#176 已合入（投胎头一屏「落在哪家」、长卷卷首和一生小结写两家出身、揭晓和默契的卡站人）；第三批：一天一张相片、相册贴回长卷、「怎么玩」换成相册。12-22 晚上这些文件请先别动 |
 | `T-UI-02` | 网页单机版从投胎通关到结局和再来一世，看不懂的、断掉的、难看的当场修：离世那一页、自己先走以后看着 TA 过、只剩一条路的关口、单机能当梅、长卡的按钮钉在下沿 | `[CLAUDE]` | `client/scripts/ui/{after_me,event_cards,reveal,lobby_pages,near,guide,fx}.gd`、`client/scripts/{main,action_dock}.gd`、`client/scripts/world/world_view.gd`、`server/src/{room,rpc,pal,sim,wish,world}.ts` | 无 | `PR_OPEN` | 协议、存档版本都不动：讣告条目多一个可选的 `gone`，`lifeline_create` 多一个可选的 `role`。规矩在 `docs/UI.md`「只剩一条路的关口、离世那一页」和 `docs/PAL.md` 第七节 |
 
@@ -151,6 +152,7 @@
 | `T-AUD-08` | 29 张图的声景重做：现场音乐、左右远近、各处的回声（含 `T-AUD-02`、`T-AUD-03`） | `[CLAUDE]` | `tools/audio/tongsui_audio/**`, `client/audio/{amb,soundscape.json}`, `client/scripts/audio/**` | `T-AUD-07` | `DONE` | 随登记这一行的 PR 合入。没有人耳听过，等 `T-AUD-06` |
 | `T-AUD-09` | 动作拟音和分地面的脚步，脚步对上人物步态 | `[CLAUDE]` | `tools/audio/tongsui_audio/**`, `client/audio/sfx/**`, `client/scripts/audio/**` | `T-AUD-08` | `DONE` | 和上一条同一个 PR。只读 `motion3d.gd` 的步态相位，不改它 |
 | `T-AUD-10` | 现代流行的新配乐：十四首歌加四十五段短的，菜单里能换回老的 | `[CLAUDE]` | `client/audio/songs/**`, `client/scripts/audio/**`, `client/scripts/ui/{life_replay_timeline,life_replay,system_menu}.gd`, `tools/audio/{pack_songs.py,songs/**}` | `T-AUD-07` | `DONE` | 做法见 `docs/AUDIO.md` 第 7 节「两套配乐」。没有人耳听过，等 `T-AUD-06`；Goudu 选定以后再定老的那套要不要从安装包里拿掉 |
+| `T-AUD-30` | 练琴的声音：同一支曲子，生手和十级听着不一样 | Tongsui Pt.2 | `client/audio/sfx/**`, `client/scripts/audio/**` | `T-GP-32` | `TODO` | 要的东西：①吉他（现在没有）、钢琴、哼唱、二胡各四到六句短的，每句三版：手生（磕绊、错音、停一下）、过得去、手熟，按 `WORLD.pursuit` 里的级数挑（0 到 2、3 到 6、7 到 10）；②写成一首歌的那一下一小段收尾；③上台那几种做法底下的人声和掌声。规则这边只管 `like` 借的是哪件行动，声音好了把新行动名写回 `content/pursuits/music.yaml` |
 
 ---
 
@@ -185,6 +187,7 @@
 | `T-GP-09` | 打磨核心玩法：选了要有下文、钱要像钱、后半生的心愿、对门的电脑像个人 | `[CLAUDE]` | `content/**`, `client/data/content.json`, `server/src/{content.generated,main}.ts`, `client/scripts/{main,ui/**}.gd` 等（98 文件） | 无 | `DONE` | 随 #126 合入 |
 | `T-GP-20` | 双人戏：八场各用一次的动手（中间六场：传纸条、头一回牵手、自行车后座、停电手电、共一把伞、病房走廊；老年一场下楼），之后是「插一手」 | `[CLAUDE]` | `server/src/duo*.ts`, `client/scripts/duet/{duo_*,note_*}.gd`, `content/duo.yaml`, `tools/duo-content.mjs` | 无 | `IN_PROGRESS` | 一场一条 PR，底子和传纸条先到（[`DUET.md`](../DUET.md) 第七节）；头尾两场「敲三下」归核心玩法那条线 |
 | `T-GP-30` | 爱好：学业、读书、音乐、画画、体育，点一下就一直做，熟练度、等级、能力值跟着涨；岁数停在喜欢的那一年，想往前了自己按。主循环、公共约定、界面 | `[CLAUDE]` | `server/src/{pursuit,free,room_free}.ts`, `content/pursuits/common.yaml`, `client/scripts/pursuit/**`, `docs/PURSUITS.md` | 无 | `ACTIVE` | 五条线的内容各有各的文件（`content/pursuits/{study,read,music,paint,sport}.yaml`、`server/src/pursuit_<线>.ts`），各由一条线管，别互相改 |
+| `T-GP-32` | 音乐这条路：吉他、钢琴、唱歌、二胡各十级，写得出 46 首歌，那首歌往后几十年怎么回来，拿琴吃饭，八种一生；事情叫得出作品的名字（五条线都能用） | `[CLAUDE]` | `content/pursuits/music.yaml`, `content/events/music.yaml`, `content/after/music.yaml`, `server/src/{pursuit_music,pursuit_work}.ts`, `client/scripts/ui/work_words.gd`, `docs/MUSIC.md` | `T-GP-30` | `PR_OPEN` | 协议、存档版本都不动。设计见 [`MUSIC.md`](../MUSIC.md) |
 | `T-GP-27` | 串供：大人把两个人分开问，三个问题，口供得对上。一辈子五场（七岁、十三、二十五、五十四、七十二），隔着花玻璃咳嗽报信 | `[CLAUDE]` | `server/src/duo_alibi.ts`, `content/duo.yaml`, `client/scripts/duet/{duo_alibi,alibi_set,alibi_room}.gd`, `client/shaders/3d/frosted.gdshader`, `docs/DUET.md` | 无 | `DONE` | 用现成的 `OP.DUO = 39`，不占新消息号，不动协议和存档版本 |
 | `T-GP-25` | 两台手机拼一片天（样机）：两台手机挨着放，两块屏接成一整片夜空，流星飞过缝到 TA 那台，一只风筝一人连一半。单独一个场景，从菜单里「试做」进，不进主线 | `[CLAUDE]` | `server/src/room_side.ts`（新）、`server/src/{main,room}.ts` 各一处、`client/scripts/duet/side_*.gd`（新）、`client/scripts/ui/system_menu.gd` 一颗钮、`client/scripts/main.gd` 接线几行、`tools/shots/side.gd`（新）、`tools/net_side.sh`（新） | 无 | `DONE` | 协议和存档不变。真手机没试过，合进去以后要两台真手机答三个问题：毫米准不准、流星看着是不是一颗、两个人会不会自己把手机挪到一起 |
 

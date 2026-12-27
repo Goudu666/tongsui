@@ -90,6 +90,8 @@ def fasten(who, game, out):
     T = (h["v"] + J["head"])[h["t"].astype(int)]
     S = np.einsum("nki,nij->nkj", np.random.default_rng(0).dirichlet([1, 1, 1], (len(T), 6)), T).reshape(-1, 3)   # 头发面上撒点
     for f in sorted(files.glob(os.path.join(out, who + "_*wear.glb"))):
+        if "under" in looks.LOOKS.get(os.path.basename(f)[:-9], {}):
+            continue                                                  # 戴帽子的：小件是帽子上的蝴蝶结，不是发卡
         taper.patch(f, press, cKDTree(S), dress.skull(M["head"]["v"], J, who)[0])
 
 

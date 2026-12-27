@@ -108,7 +108,7 @@ def collar(m, J, y0, front, back):
 def repin(m, J, c, R, new):
     """换了发型，簪子挪到新地方：做好的衣服不重做，只把那根红簪子转过去。c、R 是头心和半径，new 是新的两头（头半径为一）。"""
     v = m["v"].astype(float).copy()
-    q = np.flatnonzero((np.floor(m["col"][:, 0] * 16).astype(int) == SLOTS.index("stripe")) & (v[:, 1] > J["head"][1] + .02))
+    q = np.flatnonzero((np.floor(m["col"][:, 0] * 16).astype(int) == SLOTS.index("stripe")) & (v[:, 1] > J["head"][1] - .06))    # 低的髻，珠子在头骨原点以下
     x = v[q]
     d = np.linalg.svd(x - x.mean(0), full_matrices=False)[2][0]
     d = d * np.sign(d[0])
@@ -119,6 +119,20 @@ def repin(m, J, c, R, new):
     K = np.array([[0, -k[2], k[1]], [k[2], 0, -k[0]], [-k[1], k[0], 0]])
     side = (x - x.mean(0) - np.outer(s, d)) @ (np.eye(3) + K + K @ K / (1 + d @ e)).T
     v[q] = (a + b) / 2 + side + np.outer(s * np.linalg.norm(b - a) / np.ptp(s), e)
+    return v.astype(np.float32)
+
+
+def shift(m, J, c, R, by):
+    """换了发型，蝴蝶结跟着扎头发的地方挪：高过眼睛、整个悬在头骨以上、不到二十厘米的小件，照 by（头半径为一）挪，右边的左右反过来。再跑 rehair.py --press 按到头发上。"""
+    v = m["v"].astype(float).copy()
+    w = np.unique(np.round(v * 2e4).astype(np.int64), axis=0, return_inverse=True)[1].ravel()
+    t = w[m["t"]]
+    e = np.vstack([t[:, :2], t[:, 1:]])
+    k = connected_components(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), (w.max() + 1,) * 2), directed=False)[1][w]
+    for i in np.unique(k[v[:, 1] > c[1] + .3 * R]):
+        q = k == i
+        if v[q, 1].min() > c[1] - R and np.ptp(v[q], 0).max() < .20:
+            v[q] += np.array(by) * [np.sign(v[q, 0].mean()) if abs(v[q, 0].mean()) > .02 else 0, 1, 1] * R
     return v.astype(np.float32)
 
 
@@ -221,6 +235,10 @@ if __name__ == "__main__":
     elif sys.argv[1] == "--hat":                            # taper.py --hat 几倍 头心x 头心y 头心z 文件...（头心同上）
         for f in sys.argv[6:]:
             patch(f, hat, np.array(list(map(float, sys.argv[3:6]))), float(sys.argv[2]))
+    elif sys.argv[1] == "--shift":                          # taper.py --shift 头心x 头心y 头心z 头半径 挪x 挪y 挪z 文件...（头半径为一；换过发型只挪一次）
+        x = list(map(float, sys.argv[2:9]))
+        for f in sys.argv[9:]:
+            patch(f, shift, np.array(x[:3]), x[3], x[4:])
     elif sys.argv[1] == "--crown":                          # taper.py --crown 文件...（老的前进帽，跑一次就够；新做的帽子已经是顺的）
         for f in sys.argv[2:]:
             patch(f, crown)

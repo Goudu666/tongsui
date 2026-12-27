@@ -427,7 +427,7 @@ static func _wear_of(home: String, id: String, from_res: bool, joints: Dictionar
 			"hair":
 				out.hair = {"mesh": _mesh_of(mi, "hair", model), "tones": look.hair, "cards": _picture(home.path_join("hair_cards"), from_res)}
 			"cloth":
-				out.cloth = {"mesh": _mesh_of(mi, "cloth", model), "skirt": _skirt(mi), "skin": _skin_by_name(mi.skin, sk, joints), "pal": look.pal, "weave": look.weave,
+				out.cloth = {"mesh": _mesh_of(mi, "cloth", model), "skirt": _skirt(mi), "skin": _skin_by_name(mi.skin, sk, joints), "pal": look.pal, "weave": look.weave, "under": look.get("under", []),
 					"baked": _picture(home.path_join(id + "_cloth"), from_res)}
 			"bare":
 				out.bare = [_mesh_of(mi, "bare", model), _skin_by_name(mi.skin, sk, joints)]
@@ -589,7 +589,7 @@ func _assemble_human(m: Dictionary) -> void:
 		_worn[q[0]] = _worn.get(q[0], []) + [mi]
 		_skel.add_child(mi)
 	if not m.hair.is_empty() and not mats.has("locks"):
-		_wear_hair(m.hair, big)
+		_wear_hair(m.hair, big, m.cloth.get("under", []))
 	if mats.has("cloth"):
 		hem = Hem.new()
 		hem.mat = mats.cloth
@@ -598,7 +598,8 @@ func _assemble_human(m: Dictionary) -> void:
 			hem.long = float(m.cloth.skirt)
 
 
-func _wear_hair(h: Dictionary, big := 1.0) -> void:
+## under 是这一身戴着帽子：帽口以上的头发压进帽子里（见 hair_card.gdshaderinc）
+func _wear_hair(h: Dictionary, big := 1.0, under := []) -> void:
 	# 两遍：第一遍实的，写深度；第二遍补上半透明的边
 	var solid := ShaderMaterial.new()
 	solid.shader = load("res://shaders/3d/hair_card.gdshader")
@@ -607,6 +608,8 @@ func _wear_hair(h: Dictionary, big := 1.0) -> void:
 	solid.next_pass = soft
 	for mat: ShaderMaterial in [solid, soft]:
 		mat.set_shader_parameter("cards", h.cards)
+		if not under.is_empty():
+			mat.set_shader_parameter("hat", Vector3(under[0], under[1], under[2]))
 		for k: String in h.tones:
 			mat.set_shader_parameter(k, _vec(h.tones[k]))
 	var mi := MeshInstance3D.new()

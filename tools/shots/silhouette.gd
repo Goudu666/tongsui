@@ -3,10 +3,13 @@ extends SceneTree
 ## 站姿、发型、随身的东西改完都用它量一遍，最像的一对要压到 0.65 以下。
 ##   xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/shots/silhouette.gd -- --out=/tmp/sil \
 ##     [--who=qing:teen,qing:young] [--season=rich] [--stands]（每种站法都拍，不光是平常那一种） [--inside]（在屋里，不带随身的东西）
+##     [--head=0]（只看头：连头发带脖子，照头半径缩到一样大、头心对齐，孩子头大、大人头小都不算数。数字是转过去几度：正面 0，三分侧 35，侧面 90。
+##                 几个头得靠发型分开，最像的一对要压到 0.75 以下）
 ## 人站着也在喘气、晃，差一口气重合就差两三个点。所以每人按固定的 --samples=8 个时刻各拍一张，报平均和最像的那一下；只拍一张的数不能拿来比前后
 const Figure := preload("res://scripts/world3d/figure3d.gd")
 const W := 520
 const H := 600
+const HEAD := [2.2, 2.4, 1.2]      # 只看头的时候框多大（头半径）：头心往两边、往上、往下
 var opt := {"out": "/tmp/sil", "who": "", "season": "", "samples": "8"}
 
 
@@ -69,12 +72,20 @@ func _run() -> void:
 					f.animate(1.0 / 30.0)
 				var span: float = f.height * 1.25
 				cam.look_at_from_position(Vector3(0, f.height * 0.62, span * 0.5 / tan(deg_to_rad(7.0))), Vector3(0, f.height * 0.52, 0))
+				var o := Vector3.ZERO
+				if opt.has("head"):
+					f.rotation_degrees.y = float(str(opt.head))
+					o = (f.j.root as Node3D).global_transform * (f._on_head(Vector3.ZERO) as Vector3)
+					cam.look_at_from_position(o + Vector3(0, 0, 2.6 * float(f._spec.hr) / tan(deg_to_rad(7.0))), o)
 				for i in 2:
 					await process_frame
 				await RenderingServer.frame_post_draw
 				var im := vp.get_texture().get_image()
 				im.convert(Image.FORMAT_RGB8)
-				shots.append(_mask(im, cam.unproject_position((f.j.head as Node3D).global_position + Vector3(0, 0.08, 0)).x))
+				if opt.has("head"):
+					shots.append(_head(im))
+				else:
+					shots.append(_mask(im, cam.unproject_position((f.j.head as Node3D).global_position + Vector3(0, 0.08, 0)).x))
 				f.free()
 			names.append(("%s_%s %s" % [w[0], w[1], s]).strip_edges())
 			masks.append(shots)
@@ -90,10 +101,11 @@ func _run() -> void:
 					sum += v
 					top = maxf(top, v)
 				worst.append([sum / masks[i].size(), top, names[i], names[k]])
+	var line := 0.75 if opt.has("head") else 0.65
 	worst.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
 	for p: Array in worst.slice(0, 16):
 		print("%.3f（最像的一下 %.2f）  %s ~ %s" % p)
-	print("最像的一对平均 %.3f，过 0.65 的有 %d 对，一共 %d 对" % [worst[0][0], worst.filter(func(p: Array) -> bool: return p[0] > 0.65).size(), worst.size()])
+	print("最像的一对平均 %.3f，过 %.2f 的有 %d 对，一共 %d 对" % [worst[0][0], line, worst.filter(func(p: Array) -> bool: return p[0] > line).size(), worst.size()])
 	quit()
 
 
@@ -125,6 +137,20 @@ func _mask(im: Image, cx: float) -> PackedByteArray:
 			var sy := y0 + int(y * k)
 			if sx >= 0 and sx < W and sy < H:
 				out[y * 260 + x] = on[sy * W + sx]
+	return out
+
+
+## 只看头：镜头已经对着头心、照头半径定了远近（600 高是 5.2 个头半径），框出来缩到 260 宽就行
+func _head(im: Image) -> PackedByteArray:
+	var d := im.get_data()
+	var one := H / 5.2
+	var k: float = 2.0 * HEAD[0] * one / 260.0
+	var out := PackedByteArray()
+	out.resize(260 * 300)
+	for y in mini(300, int((HEAD[1] + HEAD[2]) * one / k)):
+		for x in 260:
+			var o := (int(H / 2.0 - HEAD[1] * one + y * k) * W + int(W / 2.0 + (x - 130) * k)) * 3
+			out[y * 260 + x] = 0 if d[o + 1] > 200 and d[o] < 60 and d[o + 2] < 60 else 1
 	return out
 
 

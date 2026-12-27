@@ -419,9 +419,10 @@ class Groom:
             P[1:-1] = P[1:-1] * .5 + (P[:-2] + P[2:]) * .25
         return P[np.round(np.linspace(0, 60, steps)).astype(int)]
 
-    def lock(s, P, w, thick=.42, root=.45, belly=.42, tip=.80, flick=0.0, lift=0.0, twist=0.0, layer=.5, split=2, spread=.55, stray=2, ao=1.0, cols=5, fine=1.0, face=None):
+    def lock(s, P, w, thick=.42, root=.45, belly=.42, tip=.80, flick=0.0, lift=0.0, twist=0.0, layer=.5, split=2, spread=.55, stray=2, ao=1.0, cols=5, fine=1.0, face=None, reach=.62):
         """一束：横截面是拱起来的，中间宽、两头收，梢头收成一个尖。w 半宽；thick 拱多高；belly 最宽的地方在几成；tip 小于 1 收得晚、尖得利落。
-        flick 梢头往旁边甩多少（正数往左手边），lift 往外翘多少，twist 顺着走拧多少（弧度）。split 上头再劈几条小束（错开长短、梢头岔开），stray 跟着跑出来几根单丝。"""
+        flick 梢头往旁边甩多少（正数往左手边），lift 往外翘多少，twist 顺着走拧多少（弧度）。split 上头再劈几条小束（错开长短、梢头岔开），stray 跟着跑出来几根单丝。
+        reach 贴图用到几成：贴图后半截的丝是岔开的，用到 .4 梢头还是实的，只照网格收成一个干净的尖。"""
         r = s.r
         S = len(P)
         t = np.linspace(0, 1, S)
@@ -455,7 +456,7 @@ class Groom:
         m, h = (u0 + u1) / 2, (u1 - u0) / 2 * np.clip(w / .17, .35, 1)
         m += (r.random() - .5) * 2 * (abs(u1 - u0) / 2 - abs(h))
         U = np.broadcast_to(m + h * x[None], (S, cols))
-        W = np.broadcast_to((.04 + .62 * t[:, None]) * (strands.LOW - .012), (S, cols))
+        W = np.broadcast_to((.04 + reach * t[:, None]) * (strands.LOW - .012), (S, cols))
         i = np.arange(S - 1)[:, None] * cols + np.arange(cols - 1)[None]
         q = np.stack([i, i + 1, i + cols + 1, i + cols], -1).reshape(-1, 4)
         long = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=-1))])
@@ -473,7 +474,7 @@ class Groom:
             ot = np.stack([np.interp(y, t, out[:, d]) for d in range(3)], 1)
             pr = np.interp(y, t, prof)
             Q = Q + sd * (o * (.45 * pr + spread * w * .8 * np.linspace(0, 1, S) ** 2.2))[:, None] + ot * (thick * (.42 + .10 * (1 - o * o)) * pr + .010)[:, None]
-            s.lock(Q, w * r.uniform(.36, .52), thick * .9, .35, .45, tip, 0, 0, twist * .3, min(1.0, layer + .25), 0, 0, 0, 1.0, 3, face=ot if face is not None else None)
+            s.lock(Q, w * r.uniform(.36, .52), thick * .9, .35, .45, tip, 0, 0, twist * .3, min(1.0, layer + .25), 0, 0, 0, 1.0, 3, face=ot if face is not None else None, reach=reach)
         for j in range(stray):  # 碎发贴着自己那一束走，飘远了又淡又细，看着像落在头上的灰
             y = np.clip(np.linspace(r.uniform(.1, .4), r.uniform(.8, 1.0), 9), 0, 1)
             Q = np.stack([np.interp(y, t, P[:, d]) for d in range(3)], 1)
@@ -828,10 +829,11 @@ def girl_young(sc, seed=5, long=1.0):
 BOY, FRINGE, EDGE, BACK, INNER, PINS = range(0, 114), range(114, 130), range(130, 172), range(172, 183), range(183, 196), (199, 200)
 
 
-def boy_tousled(sc, seed=3, cut=None, bend=None, front=44, temple=32, nape=1.0, rise=None, tuft_=.64, crest=0.0, wolf=0.0):
+def boy_tousled(sc, seed=3, cut=None, bend=None, front=44, temple=32, nape=1.0, rise=None, tuft_=.64, crest=0.0, wolf=0.0, spike=0.0, rim=0.0):
     """小满：成束的碎短发。几个岁数都是这一头，cut(束的序号) 剪到几成，bend 把刘海往哪边拨，front、temple 发际线多高，nape 后颈那排留多长。
     tuft_ 头顶那撮压不下去的呆毛翘多高（头半径的几成）：涂黑了、离远了，一眼也认得出是他；越小越翘，长大慢慢服帖了。
     crest 头顶一圈短的往外支棱多少（十来岁，刚睡醒）；wolf 耳后和后颈留长、往外撇多少（二十来岁，狼尾）：几个岁数涂黑了要分得开。
+    spike 头顶的短发往上立多高（十五六岁，两边剪短了，头顶压不住）；rim 齐耳一圈往外鼓多少（五六岁，锅盖头长长了）。
     rise 偏分的那条线（度）：沿着发际线起几束，先往上立一下再往两边倒，盖住露出来的发根。"""
     g = Groom(sc, hairline(front=front, temple=temple, burn=-6, ear=14, nape=-38), seed)
     g.crowd = 90.0
@@ -858,6 +860,27 @@ def boy_tousled(sc, seed=3, cut=None, bend=None, front=44, temple=32, nape=1.0, 
                 k, q = crest * r.uniform(.8, 1.15), (1 if i % 2 else -1) * 6
                 g.lock(g.path([(a, e0, .12), (a + q * .3, e0 * .7 + e1 * .3, .25 + off), (a + q, e0 * .4 + e1 * .6, .29 + off + .08 * k), (a + q * 1.7, e0 * .15 + e1 * .85, .29 + off + .26 * k), (a + q * 2.4, e1 + 1, .28 + off + .50 * k)], 13, clear=.06), .19, thick=.42, root=.5, belly=.42, tip=.75, layer=.7, split=2, stray=0, spread=.35)
                 g.parts[-1]["uv2"][:, 1] *= .6
+    if spike:                                         # 先垫厚，整个头顶高出去一截、上宽下窄，再让梢头从厚的那层里支出来一小截；根根朝天的话涂黑了像犄角、像王冠
+        for e0, e1, h, row in ((38, 66, .40, np.arange(-180, 180, 24)), (52, 84, .50, np.arange(-168, 180, 40))):
+            for a in row:
+                a, k = a + r.uniform(-4, 4), spike * h * r.uniform(.88, 1.12)
+                g.lock(g.path([(a, e0 - 12, .05), (a, e0, .10 + .45 * k), (a + 5, e0 * .55 + e1 * .45, .12 + .92 * k), (a + 12, e1, .12 + 1.05 * k), (a + 24, min(e1 + 8, 88), .10 + .95 * k)], 13, clear=.05), .27, thick=.40, root=.5, belly=.5, tip=.55, layer=.55, split=1, stray=0, spread=.25)
+                g.parts[-1]["uv2"][:, 1] *= .3
+        for i, (e0, n, h, out) in enumerate(((40, 13, .46, .50), (58, 10, .62, .42), (76, 5, .66, .22))):
+            for a in np.arange(n) * 360 / n + i * 11 + r.uniform(-7, 7, n):
+                k = spike * r.uniform(.72, 1.18)
+                P0 = sc.on(np.array([a]), np.array([float(e0)]), np.array([.10 + .34 * spike]))[0]
+                o = np.array([np.sin(np.radians(a)), 0, np.cos(np.radians(a))])
+                d = unit(o * out + np.array([.16, .80, .10]))
+                q = o * .30 + np.array([.16, -.16, .06])
+                R0 = sc.on(np.array([a - 6]), np.array([e0 - 14.0]), np.array([.12]))[0]
+                g.lock(g.path([(*R0, 1), (*(R0 * .45 + P0 * .55 + o * .05), 1), (*P0, 1), (*(P0 + d * h * .42 * k), 1), (*(P0 + d * h * .74 * k + q * .16 * k), 1), (*(P0 + d * h * .90 * k + q * .52 * k), 1)], 14, clear=.05), .20, thick=.46, root=.55, belly=.42, tip=.92, layer=.75, split=1, stray=0, spread=.22)
+                g.parts[-1]["uv2"][:, 1] *= .4
+    if rim:                                           # 齐耳一圈：根在头顶下头，往下走越走越离开头皮，到耳朵尖那儿最宽，再往里扣
+        for e0, e1, off, row in ((56, -3, .24, np.r_[np.arange(44, 180, 16), np.arange(-172, -40, 16)]), (44, -13, .19, np.r_[np.arange(52, 180, 16), np.arange(-164, -50, 16)])):
+            for a in row:
+                j, k = r.uniform(-3, 3, 3), rim * r.uniform(.9, 1.1) * float(np.interp(abs(a), [44, 75, 110], [.35, .8, 1]))   # 靠脸的那几束贴着，不然像垂着两只耳朵
+                g.lock(g.path([(a, e0, .08), (a + j[0], e0 * .7 + e1 * .3, .16 + off * k * .6), (a + j[1], e0 * .4 + e1 * .6, .16 + off * k * 1.5), (a + j[2], e0 * .15 + e1 * .85, .15 + off * k * 1.8), (a + j[2], e1, .10 + off * k * 1.1)], 14, clear=.05), .25, thick=.36, root=.45, belly=.62, tip=.50, layer=.6, split=2, stray=1, spread=.25)
     if wolf:
         for sd in (1, -1):
             for a, e0, e1, w, k in ((88, 28, -12, .19, .66), (106, 26, -30, .23, .92), (126, 14, -42, .24, 1.0), (149, 4, -50, .22, .72)):
@@ -987,8 +1010,8 @@ def comb_locks(g, guides, sd, n=11):
     g.strokes(f, n + 3, .62, .030, .6, thick=.30, root=.55, belly=.45, tip=.45, split=1, stray=1, spread=.2)
 
 
-def tuft(g, axis, fat, n=9, wave=.05, flip=.0, tip=.75):
-    """扎起来的一把，成束的：中间一圈粗的，外头一圈细的错开长短，梢头收尖、往外撇一点。axis 中间那根线，fat 每一点多粗。"""
+def tuft(g, axis, fat, n=9, wave=.05, flip=.0, tip=.75, neat=False):
+    """扎起来的一把，成束的：中间一圈粗的，外头一圈细的错开长短，梢头收尖、往外撇一点。neat 不撒碎丝、少劈小束，梢头是一把整的尖。axis 中间那根线，fat 每一点多粗。"""
     A, w = np.array(axis, float), np.array(fat, float)
     d = unit(np.gradient(A, axis=0))
     x = np.repeat(unit(np.cross(d[:1], [.05, .1, 1.0])), len(A), 0)
@@ -1005,7 +1028,7 @@ def tuft(g, axis, fat, n=9, wave=.05, flip=.0, tip=.75):
     for k, up, m, end, la in ((.62, 0, n - 3, (.82, .94), .3), (1.0, 0, n, (.88, 1.0), .5), (1.0, .035, n - 2, (.72, .98), .8)):
         f = ring(k)
         at = f[0]
-        g.strokes((f[0], out), m, .74 if k == 1.0 else .9, up, la, (0, 1), end, wave, 17, thick=.42, root=.35, belly=.45, tip=tip, split=2, stray=2, spread=.45, lift=flip)
+        g.strokes((f[0], out), m, .74 if k == 1.0 else .9, up, la, (0, 1), end, wave, 17, thick=.42, root=.35, belly=.45, tip=tip, split=1 if neat else 2, stray=0 if neat else 2, spread=.22 if neat else .45, lift=flip, reach=.36 if neat else .62)
 
 
 def round_(az, y, k=1.0, back=0.0):
@@ -1126,7 +1149,7 @@ def girl_high(sc, seed=11):
         temple_lock(g, sd)
     # 马尾甩到她左边肩膀外头：正面看也露着，涂黑了和别的岁数分得开
     # 先往上翘过头顶再落下来：头的轮廓一边高一边低，不是个圆顶
-    tuft(g, [(0, .70, -.86), (.12, 1.06, -1.06), (.46, 1.30, -1.14), (.92, 1.12, -1.10), (1.26, .56, -1.04), (1.40, -.16, -1.00), (1.42, -.88, -.98), (1.60, -1.46, -.98)], [.12, .22, .34, .41, .42, .36, .27, .15], n=10, flip=.10)
+    tuft(g, [(0, .82, -.80), (.14, 1.26, -1.04), (.52, 1.62, -1.20), (1.04, 1.52, -1.26), (1.46, .96, -1.22), (1.66, .20, -1.14), (1.70, -.50, -1.06), (1.92, -1.02, -1.02)], [.12, .22, .33, .40, .41, .35, .26, .14], n=8, flip=.10, tip=.58, neat=True)
     ridge(g, ((180, .24), (152, .24), (208, .24), (124, .22), (236, .22), (100, .18), (260, .18)), 46)
     g.borrow(FRINGE, sweep(20), split=2, stray=2, wide=1.05)
     return g.done()
@@ -1183,20 +1206,24 @@ def girl_knot(sc, seed=5, low=-.30, size=.44, turn=26, short=1.0, front=46, wisp
 
 def temple_lock(g, sd, y=-1.25, w=.15):
     """鬓角一束长的，收着脸，盖住刘海和梳上去那片中间的缝。"""
-    g.lock(g.path([(34 * sd, 66, .06), (50 * sd, 54, .15), (62 * sd, 34, .15), (70 * sd, 10, .12), round_(72 * sd, -.42, .98), round_(70 * sd, -.85, .96), round_(66 * sd, y, 1.0)], 18), w, thick=.40, root=.5, belly=.5, layer=.7, split=2, stray=2, lift=.06)
-    g.lock(g.path([(48 * sd, 60, .06), (66 * sd, 46, .13), (78 * sd, 24, .13), (82 * sd, 4, .11), round_(82 * sd, -.35, 1.0), round_(80 * sd, y * .72, 1.02)], 16), w * .8, thick=.40, root=.5, belly=.5, layer=.6, split=2, stray=1, lift=.05)
+    g.lock(g.path([(34 * sd, 66, .06), (50 * sd, 54, .15), (62 * sd, 34, .15), (70 * sd, 10, .12), round_(72 * sd, -.42, .98), round_(70 * sd, -.85, .96), round_(66 * sd, y, 1.0)], 18), w, thick=.40, root=.5, belly=.5, layer=.7, split=1, stray=0, lift=.06, spread=.3, reach=.40)
+    g.lock(g.path([(48 * sd, 60, .06), (66 * sd, 46, .13), (78 * sd, 24, .13), (82 * sd, 4, .11), round_(82 * sd, -.35, 1.0), round_(80 * sd, y * .72, 1.02)], 16), w * .8, thick=.40, root=.5, belly=.5, layer=.6, split=1, stray=0, lift=.05, spread=.3, reach=.40)
 
 
-def girl_pigtails(sc, seed=21):
-    """阿蘅五六岁：头顶两边各一只翘翘的小辫，前头是短一截的斜刘海，长大以后还是这一排。"""
+PIG = [(.72, .84, -.34), (.90, 1.08, -.40), (1.16, 1.22, -.44), (1.44, 1.12, -.46), (1.62, .84, -.44), (1.70, .50, -.40), (1.82, .22, -.34)]  # 冲天的小辫：先往上再往外落
+
+
+def girl_pigtails(sc, seed=21, high=1.0):
+    """阿蘅五六岁：头顶两边各一只翘翘的小辫（high 扎多高，0 是齐眼睛两侧，1 在头顶两边，冲天），前头是短一截的斜刘海，长大以后还是这一排。"""
     g = Groom(sc, hairline(front=46, temple=36, burn=2, ear=8, nape=-34), seed)
     g.crowd = 90.0
     g.cap(band=lambda az: np.interp(np.abs(az), [0, 40, 62, 93, 120, 180], [6, 7, 9, 10, 8, 8]))
     for sd in (1, -1):
-        comb_locks(g, COMB_SIDE, sd, 12)
+        comb_locks(g, [[(a, e + 24 * high * (j / 4) ** 1.2, o) for j, (a, e, o) in enumerate(q)] for q in COMB_SIDE], sd, 12)
         temple_lock(g, sd, -.72, .13)
         x = lambda a, b, c: (a * sd, b, c)
-        tuft(g, [x(.90, .42, -.38), x(1.10, .47, -.44), x(1.30, .38, -.48), x(1.44, .12, -.48), x(1.50, -.20, -.44), x(1.52, -.50, -.38), x(1.60, -.76, -.32)], [.13, .20, .27, .30, .27, .21, .14], n=7, flip=.08)
+        low, top = [(.90, .42, -.38), (1.10, .47, -.44), (1.30, .38, -.48), (1.44, .12, -.48), (1.50, -.20, -.44), (1.52, -.50, -.38), (1.60, -.76, -.32)], PIG
+        tuft(g, [x(*(np.array(a) * (1 - high) + np.array(b) * high)) for a, b in zip(low, top)], [.13, .21, .29, .33, .30, .23, .14], n=7, flip=.08, tip=.62, neat=True)
     for sd in (1, -1):
         for a, top in ((16, 0), (40, 0), (66, 0)):
             b = 180 - a
@@ -1377,15 +1404,29 @@ def shore(g, part, reach=(-34, 18), n=17):
         g.lock(g.path([(a, e, .012), (a + 2 * sd, e + 9, .075), (a + 7 * sd, e + 19, .125), (a + 15 * sd, e + 29, .14)], 10, clear=.03), .085 * r.uniform(.8, 1.25), thick=.26, root=.62, belly=.45, tip=.6, layer=.5, split=0, stray=1, spread=.2)
 
 
-def low_chignon(sc, seed=5, front=45, tail=False):
-    """中年阿蘅：偏分，长刘海斜斜扫过额头收到颧骨，后头松松绾一个大髻，露在脖子外头，侧面一眼看得见。"""
+COMB_TWIST = [  # 全部往上拢到后脑勺高处，在那儿拧一卷；后颈整个露出来
+    [(10, 52, .02), (26, 55, .13), (50, 50, .18), (78, 42, .17), (106, 38, .16), (134, 38, .16), (160, 40, .16), (176, 42, .17)],
+    [(10, 62, .02), (34, 63, .13), (64, 56, .17), (92, 48, .16), (118, 44, .15), (144, 43, .15), (165, 44, .15), (177, 45, .16)],
+    [(76, 12, .02), (88, 22, .10), (104, 30, .13), (122, 34, .14), (142, 36, .15), (160, 37, .15), (172, 38, .15), (178, 39, .16)],
+    [(98, 4, .02), (110, 12, .08), (124, 20, .11), (140, 26, .13), (155, 30, .14), (167, 33, .15), (175, 35, .15), (179, 36, .16)],
+    [(124, -14, .02), (134, -4, .08), (145, 7, .11), (156, 17, .13), (166, 24, .15), (173, 29, .16), (177, 32, .16), (179, 34, .17)],
+    [(150, -28, .02), (156, -16, .08), (163, -3, .12), (169, 9, .15), (174, 19, .17), (177, 26, .18), (179, 31, .18), (179, 34, .18)],
+    [(178, -33, .02), (178, -20, .10), (178, -6, .15), (178, 7, .18), (179, 18, .20), (179, 26, .20), (179, 31, .20), (179, 34, .19)]]
+
+
+def low_chignon(sc, seed=5, front=45, tail=False, twist=False):
+    """中年阿蘅：偏分，长刘海斜斜扫过额头收到颧骨，后头松松绾一个大髻，露在脖子外头，侧面一眼看得见。
+    tail 改成一把搭在肩上；twist 改成拧上去、拿簪子别住（French twist）：后颈露着，梢头从上头散开。"""
     g = Groom(sc, hairline(front=front, temple=34, burn=2, ear=8, nape=-34), seed)
     g.crowd = 90.0
     g.cap(band=lambda az: np.interp(np.abs(az), [0, 40, 62, 93, 120, 180], [6, 7, 9, 10, 8, 8]))
     part = -16                                        # 从她右边分
     for sd in (1, -1):
-        comb_locks(g, COMB_NAPE, sd, 3)
-        comb_locks(g, [[(a if i else 2, e, o) for i, (a, e, o) in enumerate(q)] for q in COMB_LOW], sd, 9)
+        if twist:
+            comb_locks(g, COMB_TWIST, sd, 11)
+        else:
+            comb_locks(g, COMB_NAPE, sd, 3)
+            comb_locks(g, [[(a if i else 2, e, o) for i, (a, e, o) in enumerate(q)] for q in COMB_LOW], sd, 9)
         for a0, e1, w in ((4, 40, .24), (12, 36, .24), (22, 30, .22)):
             g.lock(g.path([(a0 * sd, 66, .04), ((a0 + 14) * sd, 62, .18), ((a0 + 34) * sd, e1 + 10, .21), ((a0 + 58) * sd, e1 - 6, .18), ((a0 + 84) * sd, e1 - 18, .15)], 15, clear=.05), w, thick=.32, root=.45, belly=.5, tip=.5, layer=.55, split=1, stray=0, lift=.02, spread=.25)
         temple_lock(g, sd, -1.02, .13)
@@ -1396,6 +1437,21 @@ def low_chignon(sc, seed=5, front=45, tail=False):
         g.lock(g.path([(part - a0, 62 + a0, .04), (part - a0 - 6, 56, .19), (part - a0 - 20, 40, .23), (part - a0 - 34, 20, .19), (part - a0 - 46, -2 + 14 * (1 - k), .16), (part - a0 - 54, -24 * k, .20)], 17, clear=.06), w, thick=.42, root=.4, belly=.45, tip=.8, layer=.72, split=2, stray=0, lift=.07, spread=.35)
     crown(g, ((150, .19), (180, .22), (210, .19), (120, .17), (240, .17)), (.14, .16, .17, .17, .17, .15))
     shore(g, part)
+    if twist:
+        r = g.r
+        for a, e, w, x in ((3, 26, .17, 12), (-7, 18, .19, -9), (14, 32, .15, 16), (-18, 28, .15, -12)):   # 分缝前头垂几绺短的，挡住发际线那道齐边
+            g.lock(g.path([(part + a * .4, 66, .06), (part + a * .7, 59, .22), (part + a + x * .3, 50, .25), (part + a + x * .7, (e + 50) / 2, .21), (part + a + x * 1.3, e, .15)], 13, clear=.05), w, thick=.40, root=.5, belly=.45, tip=.85, layer=.8, split=1, stray=1, spread=.3)
+        for a, w in ((-9, .22), (9, .22), (0, .25)):  # 从后颈拧上来的那一卷，竖着鼓出来
+            g.lock(g.path([(180 + a * 1.6, -22, .06), (180 + a, -6, .24), (180 + a * .7, 10, .40), (180 + a * .5, 26, .47), (180 + a * .4, 40, .42), (180 + a * .4, 52, .28)], 15), w, thick=.62, root=.45, belly=.55, tip=.5, layer=.6, split=2, stray=1, spread=.2)
+        B = np.array([0, .74, -.98])
+        for i, (x, y, z, w) in enumerate(((-.98, .62, .10, .19), (-.66, .92, .04, .21), (-.26, 1.02, .10, .22), (.16, 1.10, -.02, .22), (.56, .86, .08, .20), (.92, .58, .02, .18), (-.40, .86, -.42, .16), (.34, .90, -.46, .16), (0, .70, -.70, .16))):
+            k = r.uniform(.92, 1.06)                  # 梢头：先跟着那一卷往上，再散开、往下弯
+            e = B + np.array([x, y, z]) * k * 1.34
+            g.lock(g.path([(*(B + [x * .06, -.10, -.02]), 1), (*(B + [x * .16, .16, -.06]), 1), (*(B + np.array([x * .50, y * .62, z * .5 - .02]) * k), 1), (*(B + np.array([x * .88, y * .98, z * .8]) * k), 1), (*(e + [x * .20, -.02, 0]), 1), (*(e + [x * .34, -.20, z * .1]), 1)], 14, clear=.04), w, thick=.42, root=.55, belly=.40, tip=.78, layer=.8, split=2, stray=1, spread=.35)
+            g.parts[-1]["uv2"][:, 1] *= .4
+        for sd in (1, -1):                            # 后颈漏下来的碎发
+            g.lock(g.path([(158 * sd, -26, .02), (156 * sd, -32, .07), round_(154 * sd, -.80, .60), round_(150 * sd, -1.02, .64)], 11), .05, thick=.4, root=.6, belly=.4, layer=.6, split=1, stray=1, lift=.06)
+        return g.done()
     if tail:                                          # 松松一把搭在她右边肩膀上，和左边那片长刘海一高一低
         tuft(g, [(0, -.26, -1.02), (-.34, -.56, -1.24), (-.82, -.84, -1.12), (-1.18, -1.18, -.76), (-1.32, -1.62, -.36), (-1.32, -2.06, -.04), (-1.42, -2.42, .10)], [.16, .32, .43, .46, .42, .30, .14], n=10, flip=.08)
         return g.done()

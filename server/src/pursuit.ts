@@ -28,16 +28,18 @@ interface PursuitWay {
 }
 
 interface PursuitDef {
-  id: string; line: "study" | "read" | "music" | "paint" | "sport"; name: string; ages: [number, number];
+  id: string; line: string; name: string; ages: [number, number];
   requires: { flags?: string[]; notFlags?: string[] };
   counts: string[]; ranks: string[]; ways: PursuitWay[];
 }
 
 interface PursuitContent {
+  /** 一条条线，按钮页照这个先后摆 */
+  lines: { id: string; name: string; mark: string; corner?: string; up?: string; pay?: number[]; page?: string }[];
   xp: number[]; ring: number; round: number; caps: [number, number][]; auto: number; autoTop: number; grow: number; growLv: number; close: number; levelStat: number; duo: number; teach: number;
   spark: { chance: number; rounds: number; x: number };
   pay: number[]; works: number;
-  visits: { line?: string; ages?: [number, number]; text: string; mood?: number; spark?: boolean }[];
+  visits: { line?: string; p?: string; ages?: [number, number]; text: string; mood?: number; spark?: boolean }[];
   list: PursuitDef[];
 }
 
@@ -54,7 +56,7 @@ interface PursuitEntry {
 }
 
 /** 停下来练的这个岁数里已经长了多少（到 grow 就只长手艺），挣了多少 */
-interface PursuitYear { age: number; body: number; mind: number; charm: number; close: number; money: number }
+interface PursuitYear { age: number; body: number; mind: number; charm: number; close: number; money: number; /** 自己有一张挣钱表的线（工作），各封各的 */ pay?: { [line: string]: number } }
 
 interface PursuitWork { id: number; p: string; m: string; by: Role; with: boolean; age: number; turn: number; title: string; q: number; tag?: string; at: string }
 
@@ -157,7 +159,7 @@ function pursuitCant(s: LifeState, c: Content, role: Role, def: PursuitDef, way:
   if (!pursuitMeets(p, age, def.requires)) return "这样还轮不到你";
   if (pursuitLv(p, def.id) < way.lv) return way.lv + " 级才会";
   if (!pursuitMeets(p, age, way.requires)) return way.lock || "这会儿做不了";
-  return null;
+  return partCant(s, c, role, def, way);
 }
 
 /** 整条赋值，不往局面里的对象上就地加键 */
@@ -180,12 +182,19 @@ function pursuitYear(p: Person, age: number): PursuitYear {
   return p.pursuitYear;
 }
 
+function pursuitLine(c: Content, def: PursuitDef): PursuitContent["lines"][0] {
+  return c.pursuits!.lines.filter(function (l) { return l.id === def.line; })[0];
+}
+
 function pursuitHooks(line: string): PursuitHooks {
   if (line === "music") return PURSUIT_MUSIC;
   if (line === "study") return PURSUIT_STUDY;
   if (line === "read") return PURSUIT_READ;
   if (line === "paint") return PURSUIT_PAINT;
-  return PURSUIT_SPORT;
+  if (line === "sport") return PURSUIT_SPORT;
+  if (line === "work") return PURSUIT_JOB;
+  if (line === "live") return PURSUIT_LIVE;
+  return {};
 }
 
 function pursuitOwn(e: PursuitEntry): any {
@@ -229,7 +238,8 @@ function pursuitGain(s: LifeState, c: Content, role: Role, def: PursuitDef, xp: 
     out.open = def.ways.filter(function (w) { return w.lv > e.lv && w.lv <= lv && pursuitMeets(p, age, w.requires); }).map(function (w) { return w.name; });
     var mark = [10, 7, 5, 3].filter(function (m) { return m <= lv && m > e.lv; })[0];
     if (mark) {
-      var g = lifeEntry(s, "pursuit", def.name + "练到第 " + mark + " 级，" + def.ranks[mark - 1] + "。");
+      var up = pursuitLine(c, def).up; // 上班写「升到组长」
+      var g = lifeEntry(s, "pursuit", def.name + (up ? "，" + up + def.ranks[mark - 1] : "练到第 " + mark + " 级，" + def.ranks[mark - 1]) + "。");
       g.pursuit = { role: role, id: def.id, name: def.name, lv: mark, rank: def.ranks[mark - 1] };
       s.log.push(g);
       logs.push(g);
@@ -290,10 +300,12 @@ function pursuitKeep(s: LifeState, c: Content, w: PursuitWork): void {
 }
 
 /** 挣的钱按这一个日子封顶，超出的只给一成 */
-function pursuitPay(c: Content, p: Person, yr: PursuitYear, lv: number, money: number): number {
+function pursuitPay(c: Content, p: Person, yr: PursuitYear, def: PursuitDef, lv: number, money: number): number {
   if (money <= 0) { var cost = Math.min(p.money, -money); p.money = Math.round((p.money - cost) * 10) / 10; return -cost; }
-  var room = Math.max(0, c.pursuits!.pay[lv] - yr.money), got = Math.round((Math.min(money, room) + Math.max(0, money - room) * 0.1) * 10) / 10;
-  yr.money = Math.round((yr.money + got) * 10) / 10;
+  var own = pursuitLine(c, def).pay, had = own ? (yr.pay || {})[def.line] || 0 : yr.money;
+  var room = Math.max(0, (own || c.pursuits!.pay)[lv] - had), got = Math.round((Math.min(money, room) + Math.max(0, money - room) * 0.1) * 10) / 10;
+  had = Math.round((had + got) * 10) / 10;
+  if (own) { yr.pay = yr.pay || {}; yr.pay[def.line] = had; } else yr.money = had;
   p.money = Math.round((p.money + got) * 10) / 10;
   return got;
 }
@@ -322,8 +334,10 @@ function pursuitRound(s: LifeState, c: Content, role: Role, def: PursuitDef, way
     if (got > 0) (t.s as any)[sk] = Math.round(got * 1000) / 1000;
   }
 
-  // 熟练度
-  t.xp = Math.round(P.round * way.xp * eff * o.spark * (!duo ? 1 : pursuitLv(s.persons![lifeOther(role)], def.id) >= lv0 + 2 ? P.teach : P.duo) * ((said && said.made && said.made.xp) || 1) * 10) / 10 + (o.gift || 0);
+  // 熟练度。家里的好椅子、熟人指点一句，都在 parts.ts 的 boost 里
+  var help = partBoost(s, c, role, def, way);
+  if (help.x > 1 && help.by) t.by = help.by;
+  t.xp = Math.round(P.round * way.xp * help.x * eff * o.spark * (!duo ? 1 : pursuitLv(s.persons![lifeOther(role)], def.id) >= lv0 + 2 ? P.teach : P.duo) * ((said && said.made && said.made.xp) || 1) * 10) / 10 + (o.gift || 0);
   logs = logs.concat(pursuitGain(s, c, role, def, t.xp, 10, t));
   var e = pursuitCopy(pursuitOf(p, def.id) as any) as any as PursuitEntry;
   e.n = (e.n || 0) + 1;
@@ -371,7 +385,7 @@ function pursuitRound(s: LifeState, c: Content, role: Role, def: PursuitDef, way
     }
   }
   var money = way.money + ((made && made.money) || 0);
-  if (money) t.money = pursuitPay(c, p, yr, e.lv, money);
+  if (money) t.money = pursuitPay(c, p, yr, def, e.lv, money);
 
   // 两个人做同一样：亲近
   if (duo && yr.close < P.close) {
@@ -462,4 +476,5 @@ function pursuitRepair(s: LifeState, c: Content, notes: string[]): void {
     if (kept.length < s.works.length) { notes.push("作品里有 " + (s.works.length - kept.length) + " 件的爱好已不存在，收走"); s.works = kept; }
   }
   freeRepair(s, c, notes);
+  partRepair(s, c, notes);
 }

@@ -33,7 +33,7 @@
 
 ## 3. 内容怎么写
 
-一条线一个文件：`study.yaml`、`read.yaml`、`music.yaml`、`paint.yaml`、`sport.yaml`。写完 `npm run content`，写错了会一条一条指出来。
+一条线一个文件，有哪几条线、叫什么、摆在第几个，写在 `common.yaml` 的 `lines` 里（最多八条）；服务器和客户端都从那儿读，添一条线不改代码。写完 `npm run content`，写错了会一条一条指出来。
 
 ```yaml
 - id: guitar                 # 小写字母和数字，全仓库不重，定了别改
@@ -129,7 +129,8 @@ interface PursuitCtx { s: LifeState; c: Content; role: Role; id: string; way: Pu
 - 间隔和等多久按平常快慢算，快进不会问得更勤。近来问过的六件先不问，问完一圈从头来；一多半问的是手上正做的那条线。
 - 只问人自己点着做的，替自己过日子的那个不问。写到 TA 的（`duo: true`），对门是真人又正忙着就不来，不替真人说话。
 - 内容在 [`content/pursuits/asks.yaml`](../content/pursuits/asks.yaml)，一条线至少三件，写法在文件头上。
-- 消息：c→s `{ pick: 0 | 1 }`；`WORLD.free.knock` 是 `{ role, id, text, options }`。记在 `LifeState.free`，答完的那一句走 `visit`，带着 `role`，只给答的人看。
+- 底边一次只问一件，口子（第 7 节）的话也排这个队：一半的回数让给它们，别老是同一家。等不得的（`now`）马上摆，十分钟最多插一回，插了平常那回就往后挪，合起来一小时十回上下；真人叫的（`ta`）不受这条管。
+- 消息：c→s `{ pick: 0 | 1 }`；`WORLD.free.knock` 是 `{ role, id, text, options, part?, who? }`。记在 `LifeState.free`，答完的那一句走 `visit`，带着 `role`，只给答的人看。
 
 ## 3d. 节奏，怎么量
 
@@ -182,6 +183,7 @@ interface PursuitCtx { s: LifeState; c: Content; role: Role; id: string; way: Pu
 | c→s | `{ wall: "grind" \| "ask" \| "leave" }` | 卡住了，怎么过 |
 | c→s | `{ pick: 0 \| 1 }` | 有人来问，挑哪一样 |
 | c→s | `{ near: true }` | TA 叫我过去听、过去画，这就去 |
+| c→s | `{ part: 口子的名字, … }` | 口子自己的消息（第 7 节），平常日子里也收 |
 | c→s | `{ spd: 1 \| 3 \| 7 }` | 快慢。两个人都在就照慢的那个 |
 | s→c | `{ ask: "duo", by, id, way }` | TA 叫你一起做 |
 | s→c | `{ ask: "near", by, id, way }` | TA 要弹给你听、写了等你来画 |
@@ -199,3 +201,32 @@ interface PursuitCtx { s: LifeState; c: Content; role: Role; id: string; way: Pu
 - **头顶那行字**：自己的不写（顶上那条已经写着），TA 的写做法自己的名字，不写借来的那件行动。
 - `world_view` 上的 `free_now`、`pursuit` 是 WORLD 那两栏的原样，3D 小人照它挑动作、看手上几分功夫（[`MOTION.md`](MOTION.md)）。成员不能叫 `free`，和引擎的 `Object.free` 撞名。
 - 出图：`tools/shots/free.gd`；单测：`client/tests/unit_free.gd`。
+
+## 7. 往里接一条线：口子（`server/src/parts.ts`、`client/scripts/pursuit/part.gd`）
+
+工作、家、街坊、两个人、盼头都长在停下来的日子里。每样一个自己的文件，两头名字一样：`server/src/part_<名>.ts` 和 `client/scripts/pursuit/parts/<名>.gd`。里头填几个钩子，没填的当没有；`free.ts`、`room_free.ts`、`free_ui.gd` 不用改。
+
+| 服务器这头 | 什么时候叫 |
+| --- | --- |
+| `tick(s, c, sec, min)` | 每一跳。`sec` 现实里几秒，`min` 钟上几分钟，天黑那几秒 `min` 是 0。只数时间 |
+| `round(x)` `dawn` `turn` | 做完一轮；停着的日子天亮；主线翻过一天（平常日子里也来） |
+| `asks` `picked` `visits` | 来问一句；答了第几样；飘过一句不用答的。字当场拼好也行 |
+| `boost` `rest` `cant` `like` | 熟练度乘几（几个口子乘起来最多 1.3）；吃、歇、睡多恢复多少；这种做法他做不做得了；没人管的时候多挑它几分 |
+| `aims` | 交给盼头的候选：`{ id, span, name, have, need, unit, do, done }` |
+| `view` `sight` `keep` | `WORLD.part_<名>`，两个人同一份；快照里只给一个人看的 `part_<名>`；`LifeState` 上归你的那几栏，不原样发 |
+| `hear(s, c, role, body)` | 客户端发来的 `{ part, … }`，返回字是做不了的原因 |
+| `repair` | 存档里悬着的旧 id 在这儿摘 |
+
+打发人去办件小事再回来接着做：`freeSend(s, c, role, 去哪儿, 借哪件行动的动作, 几秒, 顶上那条写什么)`。
+
+| 客户端这头 | 摆在哪儿 |
+| --- | --- |
+| `tab()` `fill(box)` | 「想做点什么」页顶上多一个签，点开是自己的一页。改了东西叫 `ui.refill()` |
+| `fill_line(box)` | 线上写了 `page` 的，点那条线摆自己的；还想摆原来那一段就叫 `ui.fill_hobbies(box)` |
+| `note()` | 做着的时候顶上那条底下一张小签，最多三张，摆不下就不摆 |
+| `lock(hobby, way)` | 这种做法摆成灰的，写什么。和服务器的 `cant` 要一致 |
+| `on_state(was)` `on_sight(mine)` `tick` `send(body)` | 换了一份、快照里自己那份、每一帧、发消息 |
+
+一条线自己的爱好照旧写 `content/pursuits/<线>.yaml`，过一轮的规则写 `pursuit_<线>.ts`（工作那条叫 `pursuit_job.ts`，`pursuit_work.ts` 是作品）。线上写了 `pay` 的，挣的钱照自己那张表一年封一回，和别的爱好分开。
+
+规矩：不替真人说话；屏幕底边只有问话那一处，别自己摆按钮、弹卡；玩法状态都在 `LifeState` 里；随机只用 `freeRand`。钩子一个个走一遍的测试在 `pursuit.test.mjs` 的 3h。

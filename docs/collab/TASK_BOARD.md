@@ -47,7 +47,7 @@
 | `OP.NICK` | **`47`** | 互相起外号（[`PRANK.md`](../PRANK.md)，双向） | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：`LifeState.nick`、`PastLife.nick` 都是可选字段 |
 | `OP.BACK` | **`48`** | 背后贴条（[`PRANK.md`](../PRANK.md)，双向；纸只告诉贴的人） | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：`LifeState.back` 是可选字段，发给背着纸的那边之前摘掉 |
 | `OP.TELL` | **`49`** | 亲口告诉 TA（[`TELL.md`](../TELL.md)，双向） | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：`LifeState.tell`、`LogEntry.told` 都是可选字段；快照里有 `life.tell` 这一栏才发，两边都说过 `hi` 才压着不揭晓 |
-| `OP.PURSUIT` | **`51`** | 爱好：点一下就一直做下去，岁数停着（[`PURSUITS.md`](../PURSUITS.md)，双向） | `[CLAUDE]` | `ACTIVE` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：`WORLD.free` 在才发。52 到 56 原来约给自由日子、对打、音乐、读书、画画，12-27 改成不做亲手操作的玩法以后都退回来了 |
+| `OP.PURSUIT` | **`51`** | 爱好：点一下就一直做下去，岁数停着（[`PURSUITS.md`](../PURSUITS.md)，双向） | `[CLAUDE]` | `ACTIVE` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：`WORLD.free` 在才发。各条线自己的消息都走 `{ part: 名, … }`，不另占号（PURSUITS.md 第 7 节）。52 到 56 原来约给自由日子、对打、音乐、读书、画画，12-27 改成不做亲手操作的玩法以后都退回来了 |
 | `OP.SIDE` | **`50`** | 两台手机拼一片天（样机，`docs/SIDE.md`，双向）：指尖在缝上碰一下、对时、流星、连线。只转给对门，记在房间上，不进存档 | `[CLAUDE]` | `DONE` | 不抬 `PROTOCOL_VERSION`、不抬 `LIFE_VERSION`：服务器回了 `hi` 才算认得，旧服务器不回，点开四秒没回音就换成一台机器上看两半的样子。46 到 49 留给「商量着来」「起外号」「背后贴条」「亲口告诉 TA」（建议号，动手的线自己来登记） |
 | `LIFE_VERSION` | **`12`** | 投胎定家境和住处（[`BIRTH.md`](../BIRTH.md)） | `[CLAUDE]` | `DONE` | `LifeState.abode: {qing, mei}`；`v11→v12` 两人都补成 `building`，`lifeRepair` 补 `p_door` 等标记。协议不动，新字段都是可选的 |
 | `LIFE_VERSION` | **`11`** | 阶段「拉钩约定」（[`GAMEPLAY_UPGRADE.md` Spec 2](GAMEPLAY_UPGRADE.md)） | `[CLAUDE]` | `DONE` | `LifeState.promises: PromiseEntry[]`；`lifeUpgrade` 补 `v10→v11` 空数组，`lifeRepair` 处理指空的钩；影子和机器人不拉钩，同种子人生一步不差 |

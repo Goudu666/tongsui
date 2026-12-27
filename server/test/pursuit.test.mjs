@@ -294,16 +294,19 @@ const anyone = P.list.find((k) => k.ages[0] <= 8 && first(k.id).anywhere && Obje
 // ---------- 3g. 列表上能点的，就去得了：各种家境、各个岁数都有地方做 ----------
 {
   const stuck = new Set();
-  for (const age of [7, 10, 14, 20, 30, 50, 68]) for (const sd of [1, 2, 3, 4, 5, 6]) {
+  for (const age of [3, 4, 5, 6, 7, 9, 11, 13, 16, 18, 19, 22, 27, 35, 50, 68, 80]) for (const sd of [1, 2, 3, 4]) {
     const s = G("lifeCreate")(sd, C);
     for (const r of ROLES) G("lifeConfirm")(s, C, r, NAMES);
     s.turn = turnAtAge(age);
     G("worldStartDay")(s, C);
-    for (const k of P.list) for (const w of k.ways) {
-      if (age < k.ages[0] || age > k.ages[1] || age < (w.requires.minAge ?? 0) || age > (w.requires.maxAge ?? 200)) continue;
-      const at = G("freePlace")(s, C, "qing", w);
-      if (!at) stuck.add(`${w.id}（${age} 岁）`);
-      else if (age > 22 && w.spots.length > 1 && w.id.startsWith("mu_pn")) assert.ok(!/^class_|^middle_desk/.test(at.sp ?? ""), "大人不去占小学的琴");
+    for (const r of ROLES) {
+      s.persons[r].pursuits = Object.fromEntries(P.list.map((k) => [k.id, { xp: 9999, n: 1, lv: 10, from: 3, over: 10 }])); // 级数不拦，只看地方
+      for (const k of P.list) for (const w of k.ways) {
+        if (G("pursuitCant")(s, C, r, k, w)) continue; // 列表上本来就是灰的
+        const at = G("freePlace")(s, C, r, w), no = G("freeDo")(s, C, r, k.id, w.id);
+        if (no) stuck.add(`${w.id}（${age} 岁）：${no}`);
+        else if (at && age > 22 && w.spots.length > 1 && w.id.startsWith("mu_pn")) assert.ok(!/^class_|^middle_desk/.test(at.sp ?? ""), "大人不去占小学的琴");
+      }
     }
   }
   assert.deepEqual([...stuck], [], "没地方做，给 spots 添一处");
@@ -314,6 +317,69 @@ const anyone = P.list.find((k) => k.ages[0] <= 8 && first(k.id).anywhere && Obje
   assert.match(G("freePlace")(s, C, "qing", w).sp, /corner_qing$/, "放了学回家弹");
   [a.x, a.y] = river.at;
   assert.equal(G("freePlace")(s, C, "qing", w).sp, "river_rail", "人在河边就在河边弹");
+}
+
+// ---------- 3h. 口子（parts.ts）：借街坊那个口子接一个假的，走一遍每个钩子 ----------
+{
+  const part = G("PART_FOLK"), was = { ...part }, seen = { tick: 0, night: 0, round: 0, dawn: 0, picked: [] };
+  let hot = null, slow = null;
+  Object.assign(part, {
+    keep: ["secret"],
+    tick: (s, c, sec, min) => { seen.tick++; if (!min) seen.night++; },
+    round: () => { seen.round++; },
+    dawn: () => { seen.dawn++; return [{ kind: "note", text: "早起，隔壁在扫雪" }]; },
+    asks: (s, c, r) => (r === "qing" ? [hot, slow].filter(Boolean) : []),
+    picked: (s, c, r, id, i) => seen.picked.push([r, id, i]),
+    boost: () => ({ x: 2, by: "新椅子" }),
+    rest: (s, c, r, how) => (how === "dawn" ? { mood: 5 } : null),
+    cant: (s, c, r, def, way) => (way.id === "zz" ? "人家没收你" : null),
+    like: () => 0, view: () => ({ n: 7 }), sight: (s, c, r) => ({ mine: r }),
+    hear: (s, c, r, b) => (b.ok ? null : "不行"),
+  });
+  try {
+    const s = lifeAt(25), f = () => s.free, def = anyone, way = first(def.id), wait = (sec) => { for (let t = 0; t < sec; t += 0.2) G("freeTick")(s, C, 0.6, 0.2, 3); };
+    assert.equal(G("pursuitCant")(s, C, "qing", def, { ...way, id: "zz" }), "人家没收你", "口子说做不了");
+    G("freeDo")(s, C, "qing", def.id, way.id);
+    assert.deepEqual(J(G("partBoost")(s, C, "qing", def, way)), { x: 1.3, by: "新椅子" }, "几个口子乘起来有顶");
+    wait(25);
+    assert.equal(f().who.qing.last.by, "新椅子", "升得快是谁帮的，写出来");
+    // 急事马上摆，十分钟里不插第二件；真人叫的不管这条
+    hot = { id: "fk_a", now: true, wait: 30, who: "aunt", text: "楼下喊你搭把手", options: [{ label: "去", text: "搬上去了", close: 1 }, { label: "回头", text: "改天" }] };
+    wait(5);
+    assert.equal(f().knock.id, "fk_a");
+    assert.deepEqual(J([G("freeView")(s, C).knock.part, G("freeView")(s, C).knock.who, G("freeView")(s, C).knock.text]), ["folk", "aunt", "楼下喊你搭把手"], "字原样发给客户端");
+    assert.ok(f().who.qing.st === "do" && f().knock.left <= 30, "手上的没停");
+    assert.equal(G("freeAskPick")(s, C, "qing", 0), null);
+    assert.deepEqual(J(seen.picked), [["qing", "fk_a", 0]]);
+    wait(90);
+    assert.ok(f().knock?.id !== "fk_a", "十分钟里不再插");
+    hot = { ...hot, id: "fk_ta", ta: true };
+    for (let i = 0; i < 60 && f().knock?.id !== "fk_ta"; i++) wait(2);
+    assert.equal(f().knock.id, "fk_ta", "真人叫的随时到");
+    // 不急的：跟平常那些问话排一个队。一小时里问话不过十来回
+    delete f().knock; hot = { ...hot, id: "fk_b", ta: false }; slow = { ...hot, id: "fk_c", now: false };
+    let n = 0, on = null;
+    for (let t = 0; t < 3600; t += 1) { wait(1); const k = f().knock?.id ?? null; if (k && k !== on) n++; on = k; }
+    assert.ok(n >= 6 && n <= 12, `一小时问了 ${n} 回`);
+    assert.ok(seen.night > 0 && seen.dawn > 0 && seen.round > 20 && seen.tick > seen.night, "天黑也数秒，天亮有一声");
+    // 走过去弄一下再回来接着做
+    delete f().knock; hot = slow = null;
+    for (let i = 0; i < 400 && f().who.qing.st !== "do"; i++) wait(1);
+    const at = s.world.actors.qing, to = [at.x + 160, at.y];
+    assert.equal(G("freeSend")(s, C, "qing", to, "cook", 4), null);
+    assert.ok(G("freeSend")(s, C, "qing", to, "cook", 4), "正去着，不能再叫");
+    let there = false;
+    for (let i = 0; i < 300 && f().who.qing.err; i++) { wait(0.4); there ||= G("freeView")(s, C).who.qing.st === "err"; }
+    assert.ok(there && !f().who.qing.err, "到了，弄完了");
+    for (let i = 0; i < 60 && f().who.qing.st !== "do"; i++) wait(0.4);
+    assert.deepEqual([f().who.qing.id, f().who.qing.st], [def.id, "do"], "回来接着做");
+    assert.equal(G("partHear")(s, C, "qing", { part: "folk" }), "不行");
+    assert.ok(G("partHear")(s, C, "qing", { part: "没有的" }), "没见过的口子不崩");
+    assert.ok(G("partHides")("secret") && !G("partHides")("free"));
+    assert.deepEqual(J(G("partViews")(s, C, {})).part_folk, { n: 7 });
+    const v = {}; G("partSights")(s, C, "mei", v); assert.equal(v.part_folk.mine, "mei", "各看各的");
+    assert.deepEqual(J(JSON.parse(JSON.stringify(s))), J(s), "存得下、读得回");
+  } finally { for (const k of Object.keys(part)) delete part[k]; Object.assign(part, was); }
 }
 
 // ---------- 3f. 节奏：不闷、不啰嗦、问话八九分钟一回（tools/freebeat.mjs 量全套） ----------

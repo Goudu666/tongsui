@@ -22,7 +22,7 @@ function play(seed) {
   const start = (r, id) => { const d = C.pursuits.list.find((k) => k.id === id); return G("freeDo")(s, C, r, id, d.ways.find((w) => w.lv === 0).id); };
   start("qing", opt.a ?? "guitar");
   if (SOLO) G("freePick")(s, C, "mei", null); else start("mei", opt.b ?? "read");
-  const seen = { qing: 0, mei: 0 }, kinds = {}, got = { qing: 0, mei: 0 }, asked = {}, said = [], asks = { qing: 0, mei: 0 }, now = { qing: 0, mei: 0 }, wait = {}, last = {};
+  const seen = { qing: 0, mei: 0 }, kinds = {}, got = { qing: 0, mei: 0 }, asked = {}, said = [], asks = { qing: 0, mei: 0 }, wait = {}, last = {};
   let idle = 0, gap = 0, worst = 0;
   for (let t = 0; t < MIN * 60 && s.free; t += TICK) {
     G("freeTick")(s, C, TICK * SPD, TICK, SPD);

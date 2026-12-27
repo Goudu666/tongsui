@@ -504,10 +504,15 @@ function pairAnswer(s: LifeState, c: Content, yes: boolean, again?: boolean): vo
   var P = pairOf(s), o = P.offer;
   if (!o) return;
   delete P.offer;
+  // 换一件：TA 顺手点名下一件，轮到你答应。单子上点完了才算没谈成
+  if (again && o.kind === "joint") {
+    P.menu = P.menu.filter(function (id) { return id !== o!.id; });
+    var next = pairFind(c.pursuits!.pair.joints, P.menu[0] || "");
+    if (next) { pairSay(s, "swap", "{b}说换一件，做" + next.name + "怎么样", o.by, o.by); pairOffer(s, c, lifeOther(o.by), "joint", next.id); return; }
+  }
   if (!yes) {
-    pairSay(s, "no", o.kind === "bet" ? "{b}没上当" : again ? "{b}说换一件" : "{b}说这会儿先不了", o.by, o.by);
-    pairClock(P, o.kind === "bet" ? "bet" : "lead", again ? 3 : 240);
-    if (o.kind === "joint") P.menu = P.menu.filter(function (id) { return id !== o!.id; });
+    pairSay(s, "no", o.kind === "bet" ? "{b}没上当" : "{b}说这会儿先不了", o.by, o.by);
+    pairClock(P, o.kind === "bet" ? "bet" : "lead", 240);
     return;
   }
   if (o.kind === "joint") { pairJointStart(s, c, o.id); for (var i = 0; i < ROLES.length; i++) pairLead(s, c, ROLES[i]); return; }
@@ -571,7 +576,12 @@ function pairTick(s: LifeState, c: Content, sec: number): LogEntry[] {
   if (f.night > 0) return pairOut(P);
   if (P.offer) {
     P.offer.left -= sec;
-    if (P.offer.left <= 0) { var by = P.offer.by; pairClock(P, P.offer.kind === "bet" ? "bet" : "lead", 240); delete P.offer; pairSay(s, "no", "{b}这会儿腾不出手，回头再问", by, by); }
+    if (P.offer.left <= 0) {
+      // 没人答：赌约作罢。合做的那件照样起头，反正是手上练着就往里添，不用谁停下来等谁
+      var by = P.offer.by;
+      if (P.offer.kind === "joint") { pairSay(s, "start", "{b}正忙着，你先起个头", by, by); pairAnswer(s, c, true); }
+      else { pairClock(P, "bet", 240); delete P.offer; pairSay(s, "no", "{b}这会儿腾不出手，回头再问", by, by); }
+    }
   }
   if (P.naming) {
     P.naming.left -= sec;

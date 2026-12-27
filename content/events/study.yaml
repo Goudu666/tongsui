@@ -209,9 +209,9 @@
   title: 那道题
   text: 那道题搁了二十年。今天早上刷着牙，它自己通了。满嘴泡沫，你找不着笔。
   options:
-    - { id: mirror, text: 拿手指写在镜子上, tags: [ adventure ], effects: { self: { mind: 0.4, mood: 14 }, flags: [ st_field ] } }
-    - { id: call, text: 给 TA 打电话，从头念, tags: [ gentle ], effects: { self: { mood: 12 }, bond: { close: 3 }, flags: [ st_field ] } }
-    - { id: slow, text: 漱完口，坐下慢慢写, tags: [ patient ], effects: { self: { mind: 0.6, mood: 9 }, flags: [ st_field ] } }
+    - { id: mirror, text: 拿手指写在镜子上, tags: [ adventure ], effects: { self: { mind: 0.4, mood: 14 }, flags: [ st_field, st_f_math ] } }
+    - { id: call, text: 给 TA 打电话，从头念, tags: [ gentle ], effects: { self: { mood: 12 }, bond: { close: 3 }, flags: [ st_field, st_f_math ] } }
+    - { id: slow, text: 漱完口，坐下慢慢写, tags: [ patient ], effects: { self: { mind: 0.6, mood: 9 }, flags: [ st_field, st_f_math ] } }
 
 - id: sd_f_star
   kind: solo
@@ -221,9 +221,9 @@
   title: 名字那一栏
   text: 有一颗很暗的星，表上没有，是你头一个看见的。登记的单子还空着一栏：名字。
   options:
-    - { id: ta, text: 填上 TA 的小名, tags: [ gentle ], effects: { self: { mood: 12 }, bond: { close: 4 }, flags: [ st_field, sd_star_ta ] } }
-    - { id: street, text: 填上小时候那条街, tags: [ responsible ], effects: { self: { mood: 12, charm: 0.2 }, flags: [ st_field ] } }
-    - { id: number, text: 空着，用编号就行, tags: [ solitude ], effects: { self: { mind: 0.5, mood: 8 }, flags: [ st_field ] } }
+    - { id: ta, text: 填上 TA 的小名, tags: [ gentle ], effects: { self: { mood: 12 }, bond: { close: 4 }, flags: [ st_field, st_f_star, sd_star_ta ] } }
+    - { id: street, text: 填上小时候那条街, tags: [ responsible ], effects: { self: { mood: 12, charm: 0.2 }, flags: [ st_field, st_f_star ] } }
+    - { id: number, text: 空着，用编号就行, tags: [ solitude ], effects: { self: { mind: 0.5, mood: 8 }, flags: [ st_field, st_f_star ] } }
 
 - id: sd_f_bridge
   kind: solo
@@ -233,9 +233,9 @@
   title: 头一辆车
   text: 你画的那座桥，今天通车。头一辆开上去的，是一辆驮着白菜的三轮。
   options:
-    - { id: walk, text: 拉上 TA，走一个来回, tags: [ gentle ], effects: { self: { mood: 12 }, bond: { close: 4 }, flags: [ st_field ] } }
-    - { id: under, text: 站到桥底下，听车响, tags: [ solitude ], effects: { self: { mind: 0.4, mood: 9 }, flags: [ st_field ] } }
-    - { id: push, text: 过去帮着推了一把, tags: [ responsible ], effects: { self: { body: 0.2, mood: 11 }, flags: [ st_field ] } }
+    - { id: walk, text: 拉上 TA，走一个来回, tags: [ gentle ], effects: { self: { mood: 12 }, bond: { close: 4 }, flags: [ st_field, st_f_bridge ] } }
+    - { id: under, text: 站到桥底下，听车响, tags: [ solitude ], effects: { self: { mind: 0.4, mood: 9 }, flags: [ st_field, st_f_bridge ] } }
+    - { id: push, text: 过去帮着推了一把, tags: [ responsible ], effects: { self: { body: 0.2, mood: 11 }, flags: [ st_field, st_f_bridge ] } }
 
 - id: sd_f_med
   kind: solo
@@ -245,9 +245,9 @@
   title: 最后一个号
   text: 晚上七点，就剩最后一个号。推门进来的，是小学教你算术的老师，没认出你。
   options:
-    - { id: call, text: 站起来，叫了声老师, tags: [ gentle ], effects: { self: { charm: 0.3, mood: 10 }, flags: [ st_field ] } }
-    - { id: look, text: 先看病，看完了再说, tags: [ responsible ], effects: { self: { mind: 0.4, mood: 8 }, flags: [ st_field ] } }
-    - { id: count, text: 开药时，念了句乘法口诀, tags: [ adventure ], effects: { self: { mood: 12 }, flags: [ st_field ] } }
+    - { id: call, text: 站起来，叫了声老师, tags: [ gentle ], effects: { self: { charm: 0.3, mood: 10 }, flags: [ st_field, st_f_med ] } }
+    - { id: look, text: 先看病，看完了再说, tags: [ responsible ], effects: { self: { mind: 0.4, mood: 8 }, flags: [ st_field, st_f_med ] } }
+    - { id: count, text: 开药时，念了句乘法口诀, tags: [ adventure ], effects: { self: { mood: 12 }, flags: [ st_field, st_f_med ] } }
 
 - id: sd_f_word
   kind: solo
@@ -257,9 +257,9 @@
   title: 两个方框
   text: 竹简上有个没人认得的字：两个方框，挨着。看了三年，今天你认出来了，是「邻」。
   options:
-    - { id: ta, text: 抄下来，头一个拿给 TA 看, tags: [ gentle ], effects: { self: { mood: 12 }, bond: { close: 4 }, flags: [ st_field ] } }
-    - { id: page, text: 写成一页纸，寄出去, tags: [ responsible ], effects: { self: { mind: 0.5, mood: 9 }, flags: [ st_field ] } }
-    - { id: look, text: 关上门，又看了一晚上, tags: [ solitude ], effects: { self: { mind: 0.4, mood: 9 }, flags: [ st_field ] } }
+    - { id: ta, text: 抄下来，头一个拿给 TA 看, tags: [ gentle ], effects: { self: { mood: 12 }, bond: { close: 4 }, flags: [ st_field, st_f_word ] } }
+    - { id: page, text: 写成一页纸，寄出去, tags: [ responsible ], effects: { self: { mind: 0.5, mood: 9 }, flags: [ st_field, st_f_word ] } }
+    - { id: look, text: 关上门，又看了一晚上, tags: [ solitude ], effects: { self: { mind: 0.4, mood: 9 }, flags: [ st_field, st_f_word ] } }
 
 # 念过大学、没做学问的人：那一页还折着
 - id: sd_f_book

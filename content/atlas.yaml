@@ -216,7 +216,11 @@ says:
   grad: 念过大学再考一回
   scholar: 留在学堂里做学问
   prof: 四十五岁评上教授
-  st_field: 做成那一门学问
+  st_f_math: 学数学，解开一道题
+  st_f_star: 学天文，找着一颗星
+  st_f_bridge: 学造桥，造成一座桥
+  st_f_med: 学医，等来一个老病人
+  st_f_word: 学古文字，认出一个字
   st_hands: 修好学校的电铃
   sd_late_try: 三十多岁交那张报名表
   sk_many: 学到手六样本事

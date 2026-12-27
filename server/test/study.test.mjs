@@ -164,7 +164,7 @@ const rounds = (s, r, way, n, each) => {
   for (const o of opt("sd_major", "math") && ev("sd_major").options) {
     const maj = o.effects.flags[0], hit = C.events.filter((e) => e.arc === "field.2" && (e.requires.flags || []).includes(maj));
     assert.equal(hit.length, 1, `${maj} 有它自己的那一天`);
-    assert.ok(C.endings.lives.some((l) => (l.requires.flags || []).includes(maj)), `${maj} 有它自己的一生`);
+    assert.ok(C.endings.lives.some((l) => (l.requires.flags || []).some((f) => /^st_f_/.test(f) && hit[0].options.every((x) => x.effects.flags.includes(f)))), `${maj} 有它自己的一生`);
     assert.ok(def.ways.some((w) => w.makes.some((m) => (m.requires.flags || []).includes(maj) && m.feat)), `${maj} 有它自己的一件大东西`);
     assert.ok(G("STUDY_PAPERS")[maj].length >= 5);
   }
@@ -180,7 +180,7 @@ const rounds = (s, r, way, n, each) => {
     for (let lv = 1; lv <= 10; lv++) own.add(`pu_${k.id}_${lv}`);
     for (const f of [...(k.gives ?? []), ...k.ways.flatMap((w) => w.makes.flatMap((m) => [...(m.flags ?? []), `pm_${k.id}_${m.id}`]))]) own.add(f);
   }
-  const can = (rq) => (rq?.flags ?? []).every((f) => own.has(f)) && !(rq?.flags ?? []).some((f) => (rq.notFlags ?? []).includes(f));
+  const can = (rq) => [...(rq?.flags ?? []), ...(rq?.ta?.flags ?? [])].every((f) => own.has(f)) && !(rq?.flags ?? []).some((f) => (rq.notFlags ?? []).includes(f));
   for (let grew = true; grew;) {
     grew = false;
     for (const e of [...C.events, ...C.story.events].filter((x) => can(x.requires))) {

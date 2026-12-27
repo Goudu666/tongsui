@@ -99451,7 +99451,8 @@ var CONTENT_EVENTS_4: Content["events"] = [
      "other": {},
      "bond": {},
      "flags": [
-      "st_field"
+      "st_field",
+      "st_f_math"
      ]
     },
     "after": "写满一面镜子。水汽一散，全没了，好在记住了。"
@@ -99471,7 +99472,8 @@ var CONTENT_EVENTS_4: Content["events"] = [
       "close": 3
      },
      "flags": [
-      "st_field"
+      "st_field",
+      "st_f_math"
      ]
     },
     "after": "念了二十分钟。TA 一个字没听懂，说：再念一遍。"
@@ -99490,7 +99492,8 @@ var CONTENT_EVENTS_4: Content["events"] = [
      "other": {},
      "bond": {},
      "flags": [
-      "st_field"
+      "st_field",
+      "st_f_math"
      ]
     },
     "after": "九页纸。写到末一行，粥早凉了。"
@@ -99537,6 +99540,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
      },
      "flags": [
       "st_field",
+      "st_f_star",
       "sd_star_ta"
      ]
     },
@@ -99556,7 +99560,8 @@ var CONTENT_EVENTS_4: Content["events"] = [
      "other": {},
      "bond": {},
      "flags": [
-      "st_field"
+      "st_field",
+      "st_f_star"
      ]
     },
     "after": "那条街前年就拆了。现在挂在天上。"
@@ -99575,7 +99580,8 @@ var CONTENT_EVENTS_4: Content["events"] = [
      "other": {},
      "bond": {},
      "flags": [
-      "st_field"
+      "st_field",
+      "st_f_star"
      ]
     },
     "after": "一串七个数。你记得比自家电话还牢。"
@@ -99621,7 +99627,8 @@ var CONTENT_EVENTS_4: Content["events"] = [
       "close": 4
      },
      "flags": [
-      "st_field"
+      "st_field",
+      "st_f_bridge"
      ]
     },
     "after": "走到当中，TA 跺了跺脚，说：挺结实。"
@@ -99640,7 +99647,8 @@ var CONTENT_EVENTS_4: Content["events"] = [
      "other": {},
      "bond": {},
      "flags": [
-      "st_field"
+      "st_field",
+      "st_f_bridge"
      ]
     },
     "after": "每过一辆，桥就低低地哼一声。你数了四十多辆。"
@@ -99659,7 +99667,8 @@ var CONTENT_EVENTS_4: Content["events"] = [
      "other": {},
      "bond": {},
      "flags": [
-      "st_field"
+      "st_field",
+      "st_f_bridge"
      ]
     },
     "after": "蹬三轮的谢了你，问这桥是谁修的。你说不知道。"
@@ -99704,7 +99713,8 @@ var CONTENT_EVENTS_4: Content["events"] = [
      "other": {},
      "bond": {},
      "flags": [
-      "st_field"
+      "st_field",
+      "st_f_med"
      ]
     },
     "after": "老师看了你半天，说：你小时候，六七老写成四十八。"
@@ -99723,7 +99733,8 @@ var CONTENT_EVENTS_4: Content["events"] = [
      "other": {},
      "bond": {},
      "flags": [
-      "st_field"
+      "st_field",
+      "st_f_med"
      ]
     },
     "after": "看完病，你把当年那张满分卷子的事说了，老师笑出了声。"
@@ -99741,7 +99752,8 @@ var CONTENT_EVENTS_4: Content["events"] = [
      "other": {},
      "bond": {},
      "flags": [
-      "st_field"
+      "st_field",
+      "st_f_med"
      ]
     },
     "after": "念到六七，老师接了一句：四十二。然后抬起了头。"
@@ -99787,7 +99799,8 @@ var CONTENT_EVENTS_4: Content["events"] = [
       "close": 4
      },
      "flags": [
-      "st_field"
+      "st_field",
+      "st_f_word"
      ]
     },
     "after": "TA 看了一眼说：这不就是咱们两家吗。"
@@ -99806,7 +99819,8 @@ var CONTENT_EVENTS_4: Content["events"] = [
      "other": {},
      "bond": {},
      "flags": [
-      "st_field"
+      "st_field",
+      "st_f_word"
      ]
     },
     "after": "回信只有一行：同意。底下五位先生都签了名。"
@@ -99825,7 +99839,8 @@ var CONTENT_EVENTS_4: Content["events"] = [
      "other": {},
      "bond": {},
      "flags": [
-      "st_field"
+      "st_field",
+      "st_f_word"
      ]
     },
     "after": "天亮了。两个方框，挨着，挨了两千年。"
@@ -138361,7 +138376,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "0bb7eac3dc13",
+ "version": "597a1ecee74d",
  "drama": {
   "recall": {
    "letter": {
@@ -165539,8 +165554,7 @@ var CONTENT: Content = {
     "text": "{name} 留下一道题的解法，九页纸。后来的学生嫌长，改成了三页。原稿头一行，沾着一点牙膏。",
     "requires": {
      "flags": [
-      "st_field",
-      "maj_math"
+      "st_f_math"
      ]
     }
    },
@@ -165550,8 +165564,7 @@ var CONTENT: Content = {
     "text": "有一颗星是 {name} 头一个看见的。很暗，得等没有月亮的晚上，还得有人指给你。",
     "requires": {
      "flags": [
-      "st_field",
-      "maj_star"
+      "st_f_star"
      ]
     }
    },
@@ -165561,8 +165574,7 @@ var CONTENT: Content = {
     "text": "{name} 画的桥上，天天有人过。没人知道是谁画的，都知道走到当中，跺跺脚，挺结实。",
     "requires": {
      "flags": [
-      "st_field",
-      "maj_bridge"
+      "st_f_bridge"
      ]
     }
    },
@@ -165572,8 +165584,7 @@ var CONTENT: Content = {
     "text": "挂号处的人说，{name} 的号总比别人多五个。那五个，都是下了班以后看的。",
     "requires": {
      "flags": [
-      "st_field",
-      "maj_med"
+      "st_f_med"
      ]
     }
    },
@@ -165583,8 +165594,7 @@ var CONTENT: Content = {
     "text": "{name} 一辈子认出来四个字。头一个是「邻」：两个方框，挨着。",
     "requires": {
      "flags": [
-      "st_field",
-      "maj_word"
+      "st_f_word"
      ]
     }
    },
@@ -170571,7 +170581,11 @@ var CONTENT: Content = {
    "grad": "念过大学再考一回",
    "scholar": "留在学堂里做学问",
    "prof": "四十五岁评上教授",
-   "st_field": "做成那一门学问",
+   "st_f_math": "学数学，解开一道题",
+   "st_f_star": "学天文，找着一颗星",
+   "st_f_bridge": "学造桥，造成一座桥",
+   "st_f_med": "学医，等来一个老病人",
+   "st_f_word": "学古文字，认出一个字",
    "st_hands": "修好学校的电铃",
    "sd_late_try": "三十多岁交那张报名表",
    "sk_many": "学到手六样本事",

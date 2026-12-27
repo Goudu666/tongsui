@@ -377,23 +377,23 @@ lives:
   - id: l_field_math
     title: 九页纸
     text: "{name} 留下一道题的解法，九页纸。后来的学生嫌长，改成了三页。原稿头一行，沾着一点牙膏。"
-    requires: { flags: [st_field, maj_math] }
+    requires: { flags: [st_f_math] }
   - id: l_field_star
     title: 一颗暗星
     text: "有一颗星是 {name} 头一个看见的。很暗，得等没有月亮的晚上，还得有人指给你。"
-    requires: { flags: [st_field, maj_star] }
+    requires: { flags: [st_f_star] }
   - id: l_field_bridge
     title: 过桥的人
     text: "{name} 画的桥上，天天有人过。没人知道是谁画的，都知道走到当中，跺跺脚，挺结实。"
-    requires: { flags: [st_field, maj_bridge] }
+    requires: { flags: [st_f_bridge] }
   - id: l_field_med
     title: 多出来的号
     text: "挂号处的人说，{name} 的号总比别人多五个。那五个，都是下了班以后看的。"
-    requires: { flags: [st_field, maj_med] }
+    requires: { flags: [st_f_med] }
   - id: l_field_word
     title: 两个方框
     text: "{name} 一辈子认出来四个字。头一个是「邻」：两个方框，挨着。"
-    requires: { flags: [st_field, maj_word] }
+    requires: { flags: [st_f_word] }
   - id: l_prof
     title: 末一堂课
     text: "{name} 讲完末一堂课，拿起板擦。底下有个学生喊：先别擦。黑板就那么留了三天。"

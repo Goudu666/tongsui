@@ -123,7 +123,7 @@ function rounds(s, id, way, n, on = () => {}) {
 // ---------- 4. 从新来的干到升职：考评、交代的活、对头、三个人 ----------
 {
   const s = lifeAt(27, { flags: ["job_desk"], seed: 13 }), p = s.persons.qing, seen = [];
-  const all = rounds(s, "office", "wk_of_copy", 190, (x) => { // 七级起大活也占来问的空，多走几轮
+  const all = rounds(s, "office", "wk_of_copy", 230, (x) => { // 七级起大活也占来问的空，多走几轮
     const k = x.free.knock, v = G("freeAskView")(x, C);
     if (k.id.startsWith("wk_")) seen.push([k.id, v.text, v.who]);
     G("freeAskPick")(x, C, "qing", 0);

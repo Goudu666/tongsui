@@ -13,6 +13,20 @@ class LocalRoom:
 		sent.append([op, JSON.parse_string(body)])
 
 
+## 取剧情要好几帧的：数一共起了几份
+class SlowContent extends LifelineClient:
+	var asked := 0
+	var broken := 0   ## 头几份取不下来
+
+	func _download_content(want: String) -> Dictionary:
+		asked += 1
+		for i in 5:
+			await get_tree().process_frame
+		if asked <= broken:
+			return {}
+		return {"version": want}
+
+
 var fails := 0
 
 
@@ -124,6 +138,7 @@ func _init() -> void:
 func _later() -> void:
 	await process_frame
 	await _lost_before_first_look()
+	await _one_download()
 	print("✓ 联机零件单测通过" if fails == 0 else "✗ %d 项失败" % fails)
 	quit(1 if fails > 0 else 0)
 
@@ -150,3 +165,34 @@ func _lost_before_first_look() -> void:
 	await create_timer(1.0).timeout
 	check(said.size() == 1 and said[0].is_exception(), "连接在头一眼以前就断了：照样回话，不挂着")
 	ad.queue_free()
+
+
+## 等配对的时候，通知和每 5 秒一问会先后去开同一间房。剧情没更新完就只等那一份，别一人起一份抢着下
+## （12-28 联机检查：起了八份，一分钟都没取完，超时）
+func _one_download() -> void:
+	var lc := SlowContent.new()
+	root.add_child(lc)
+	var updated: Array = []
+	var said: Array = []
+	lc.content_updated.connect(func(c: Dictionary) -> void: updated.append(c.version))
+	var room := {"protocol": load("res://scripts/net/protocol.gd").VERSION, "content": "unit-net-none"}
+	var ask := func() -> void: said.append(await lc._check_versions(room))
+	for i in 3:
+		ask.call()
+		await process_frame
+	for i in 20:
+		await process_frame
+	check(lc.asked == 1, "三回一起问，剧情只取一份（取了 %d 份）" % lc.asked)
+	check(said == [true, true, true] and updated == ["unit-net-none"], "取完三回都放行，界面只换一回：%s %s" % [said, updated])
+
+	lc.content_version = ""
+	lc.asked = 0
+	lc.broken = 1
+	said.clear()
+	for i in 2:
+		ask.call()
+		await process_frame
+	for i in 30:
+		await process_frame
+	check(lc.asked == 2 and said == [false, true], "头一份没取下来，等着的那回接着取：%d %s" % [lc.asked, said])
+	lc.free()

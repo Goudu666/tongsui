@@ -218,6 +218,18 @@ func _run() -> void:
 
 		await _wait(3.0)
 		await _snap(d[0])
+	for d in [["hear_piano", "piano", "mu_pn_four", "piano", "palace_piano"], ["hear_sing", "sing", "mu_sg_for", "choir", "corner_qing"]]:
+		if not _wants(d[0]):
+			continue
+		pursuit[d[1]] = [6, 40, 0]
+		var on := _doing({"xp": 14.0, "s": {}, "money": 0}, 12)
+		on.who.qing.merge({"id": d[1], "way": d[2], "make": null}, true)
+		on.who.mei.merge({"id": d[1], "way": d[2], "st": "hear"}, true)
+		ta_off = -130
+		for i in 4:
+			_world(on, d[3], d[4], "listen")
+			await _wait(0.5)
+		await _snap(d[0])
 	if _wants("idle"):
 		var g := _doing(null, 7)
 		g.who.erase("qing")

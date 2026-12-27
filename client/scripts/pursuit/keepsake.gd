@@ -21,6 +21,7 @@ const TALLY_MAX := 25     ## 一行画得下五个「正」
 const RULE := Color(0.72, 0.30, 0.28, 0.30)
 const WORDS := {"河边": "tide", "码头": "tide", "桥": "across", "站台": "car", "电车": "car", "停电": "tiger", "半夜": "night", "电影院": "night", "钟": "clock", "晌午": "clock", "月圆": "sky", "楼顶": "sky",
 	"楼梯": "floors", "邮": "rivermail", "传达室": "rivermail", "锅炉": "home", "早点": "home", "搪瓷缸": "home", "椅": "wood", "公园": "tree", "开春": "tree", "菜市场": "sand", "粮店": "sand", "后门": "tongsui", "胡同": "ustwo", "雪": "slow", "布鞋": "slow"}
+const PAST := 60   ## 上辈子的那本，旧成什么样
 const BOOKS := ["book", "mybook", "picturebook", "copybook", "draft", "novel", "thick", "strip", "manual", "given", "notebook"]
 
 var piece: Dictionary
@@ -60,7 +61,7 @@ static func cover(p: Dictionary, age: int) -> Control:
 
 func _init(p: Dictionary, age: int) -> void:
 	piece = p
-	years = maxi(0, age - int(p.get("age", age)))
+	years = PAST if p.has("life") else maxi(0, age - int(p.get("age", age)))
 	_seed = absi(hash(str(p.get("title", "")) + str(p.get("m", ""))))
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	custom_minimum_size = (BOOK if is_book() else LEAF) + Vector2(26, 26)

@@ -132,7 +132,7 @@ function outsideMirrorThere(s: LifeState, c: Content, sc: Scene) {
   for (var d = 0; d < w.done.length; d++) seen[w.done[d]] = true;
   var kidAges: number[] = [];
   for (var ki = 0; ki < ROLES.length; ki++) { var ka = kidAgeFor(s, ROLES[ki]); if (ka !== null) kidAges.push(ka); }
-  var together: EligibleCtx = { bond: s.bond, alone: false, kidAges: kidAges, works: s.works };
+  var together: EligibleCtx = { bond: s.bond, alone: false, kidAges: kidAges, works: s.works, past: workPast(s) };
   var both = persons.qing.flags.concat(persons.mei.flags);
   var here = c.events.filter(function (e) {
     return e.kind === "mirror" && !e.treat && !!e.where && lifeAt(lifeMapIndex(c).zones, e.where).scene === sc.id
@@ -191,7 +191,7 @@ function outsideFateThere(s: LifeState, c: Content, role: Role, sc: Scene) {
   for (var d = 0; d < w.done.length; d++) mine[w.done[d]] = true;
   var other = lifeOther(role);
   if (w.fate[other]) mine[w.fate[other]!] = true; // 同一天两人不会是同一件
-  var ctx: EligibleCtx = { bond: s.bond, alone: !persons[other].alive, ta: persons[other].flags, works: s.works, role: role, who: whoAsk(s, c, role) };
+  var ctx: EligibleCtx = { bond: s.bond, alone: !persons[other].alive, ta: persons[other].flags, works: s.works, past: workPast(s), role: role, who: whoAsk(s, c, role) };
   var ka = kidAgeFor(s, role);
   if (ka !== null) ctx.kidAge = ka;
   var here = c.events.filter(function (e) {

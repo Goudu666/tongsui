@@ -316,7 +316,9 @@ func _world() -> void:
 			["sp_b_paper", 45, {"id": 906, "p": "pingpong", "m": "", "tag": "beat", "title": "2 比 1 赢贺满", "age": 16, "q": 70, "by": "qing"}],
 			["sd_sheet", 66, {"id": 906, "p": "study", "m": "stack", "tag": "sheets", "title": "半人高的卷子", "age": 10, "q": 88, "by": "qing"}],
 			["sd_award", 42, {"id": 907, "p": "study", "m": "city", "tag": "award", "title": "市里竞赛的奖状", "age": 13, "q": 92, "by": "qing"}],
-			["sd_stall", 36, {"id": 908, "p": "study", "m": "wrong", "tag": "notebook", "title": "一本错题本", "age": 8, "q": 60, "by": "qing"}]]:
+			["sd_stall", 36, {"id": 908, "p": "study", "m": "wrong", "tag": "notebook", "title": "一本错题本", "age": 8, "q": 60, "by": "qing"}],
+			["wl_r_stall", 10, {"id": 906, "p": "read", "m": "across", "tag": "mybook", "title": "河对岸", "age": 44, "q": 88, "by": "qing", "life": 1}],
+			["wl_p_left", 9, {"id": 907, "p": "paint", "m": "dusk", "tag": "oil", "title": "天擦黑", "age": 38, "q": 82, "by": "qing", "at": "x|0|autumn|1010|1", "life": 1}]]:
 			var was: int = main.world.age
 			main.world.age = it[1]
 			main.cards.on_event_started({"event": {"roles": ["qing"], "eventId": it[0], "kind": "solo", "work": it[2].title, "piece": it[2]}})

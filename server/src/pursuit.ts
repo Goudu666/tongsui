@@ -19,6 +19,8 @@ interface PursuitMake {
   nth?: { at: number; title?: string; text: string; flags?: string[]; feat?: boolean }[];
   /** 得先做成过 m，再过这么多年：花过了一年才开，腌的蒜过了年才能开坛。日子停着不算，往前过了才算 */
   after?: { m: string; years: number };
+  /** 书法：纸上真写的那几个字，轮着写（客户端 scripts/ui/ink_art.gd） */
+  ink?: string[];
 }
 
 interface PursuitWay {
@@ -37,6 +39,8 @@ interface PursuitWay {
 
 interface PursuitDef {
   id: string; line: string; name: string; ages: [number, number];
+  /** 按钮页摆在哪条线底下（书法摆在画画那栏）。只管摆，规矩还照 line 算 */
+  shelf?: string;
   requires: { flags?: string[]; notFlags?: string[] };
   counts: string[]; ranks: string[]; ways: PursuitWay[];
   /** 口子（pursuit_<线>.ts）里发的标记，登记在这儿 */
@@ -284,10 +288,10 @@ function pursuitGain(s: LifeState, c: Content, role: Role, def: PursuitDef, xp: 
   return logs;
 }
 
-/** 这样东西还要等几年：0 是等到了（或者不用等），-1 是前头那样还没做成过 */
+/** 这样东西还要等几年：0 是等到了（或者不用等），-1 是前头那样还没做成过。一直能出的（春联）：头一副以后，隔这么多年一副 */
 function pursuitWait(m: PursuitMake, e: PursuitEntry, age: number): number {
   if (!m.after) return 0;
-  var at = e.at && e.at[m.after.m];
+  var at = e.at && (m.again && e.at[m.id] !== undefined ? e.at[m.id] : e.at[m.after.m]);
   return at === undefined ? -1 : Math.max(0, at + m.after.years - age);
 }
 
@@ -464,7 +468,7 @@ function pursuitRound(s: LifeState, c: Content, role: Role, def: PursuitDef, way
         done[m.id] = (done[m.id] || 0) + 1;
         e.done = done;
         var told = pursuitTold(m, done[m.id]), mm = m.id;
-        if (done[mm] === 1 && def.ways.some(function (w) { return w.makes.some(function (x) { return !!x.after && x.after.m === mm; }); })) { e.at = pursuitCopy(e.at); e.at[mm] = age; }
+        if ((m.again && m.after) || done[mm] === 1 && def.ways.some(function (w) { return w.makes.some(function (x) { return !!x.after && x.after.m === mm; }); })) { e.at = pursuitCopy(e.at); e.at[mm] = age; }
         made = { title: varyFill(s, c, role, m, nth, told.title), text: varyFill(s, c, role, m, nth, told.text), money: m.money, feat: told.feat, tag: m.tag, flags: told.flags, keep: m.keep };
         mid = m.id; withTa = !!m.with || duo;
         if (!m.again) lifeAddFlags(p, ["pm_" + def.id + "_" + m.id]);

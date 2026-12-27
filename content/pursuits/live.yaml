@@ -1,10 +1,14 @@
-# 过日子（线 live）：做饭、养花、下棋、拍照。点一下就一直做下去。公共的规矩在 docs/PURSUITS.md，这四样自己的在 docs/LIVE.md。
+# 过日子（线 live）：做饭、养花、下棋、拍照、书法、跳舞。点一下就一直做下去。公共的规矩在 docs/PURSUITS.md，这六样自己的在 docs/LIVE.md。
 #
-# 四样各抓一头：
+# 六样各抓一头：
 #   做饭  同一道菜做第五回、第十五回，味道不一样，说的话也不一样，做出一道「拿手的」；TA 爱吃哪口记得住
 #   养花  after：种下去要过几年才开、才结果，人往前过，花也往前长
 #   下棋  输赢照本事算（server/src/sport.ts 那一套：对手有名有姓，跟 TA 的账记一辈子）
 #   拍照  照片是真的：客户端拿按快门那一刻的地方、季节、钟点照出来；同一个地方每隔几年再照一张
+#   书法  字是真的：纸上那几个字（ink）照手艺写出来，描红歪、春联胖、行草带飞白，挂得到家里墙上、贴得到街坊门上；春联一年一副
+#   跳舞  跟 TA 一块儿跳：头一支踩十七脚，隔一年一脚没踩着，老了在厨房里慢慢晃
+#
+# 书法摆在「画画」那一栏、跳舞摆在「音乐」那一栏（shelf，只管按钮页怎么摆），规矩还算过日子这条线的。
 #
 # 菜名、花名、照片名会被几十年后的事叫出来（requires.work），所以写成平常说话叫得出口的名字。
 
@@ -2206,3 +2210,1169 @@
           steps:
             - 说好今天只照一样东西，灯。
 
+# ============================================================ 书法
+# 字是真写出来的：makes 的 ink 是纸上那几个字（轮着写），tag 说写在什么上头，客户端 scripts/ui/ink_art.gd 照手艺写：
+#   trace 田字格  tie 临帖的一张  couplet 春联「上联|下联|横批」  fu 斗方  fan 扇面  scroll 条幅  board 匾  water 拿水写在地上
+- id: ink
+  name: 书法
+  shelf: paint
+  ages: [6, 120]
+  counts: [learn_brush, ground_write, side_couplets]
+  ranks:
+    1: 握笔握出一手汗
+    2: 描得进红格子
+    3: 横是横，竖是竖
+    4: 字站得住了
+    5: 敢往红纸上写
+    6: 一栋楼的门都认得
+    7: 求字的排着队
+    8: 一笔带得过去
+    9: 墨干了还在动
+    10: 看字就知道是谁
+  ways:
+    # ------------------------------------------------ 描红
+    - id: ik_trace
+      name: 描红
+      lv: 0
+      spots: ["@desk"]
+      anywhere: true
+      like: learn_brush
+      stats: { mind: 0.2 }
+      needs: { mood: 3, energy: -3 }
+      says:
+        raw: [墨蹭到鼻子上了, 这一捺出格了, 笔怎么自己分叉, 手腕酸, 写成个墨疙瘩, 红的呢，全盖住了, 纸粘袖子上了]
+        good: [一笔就盖住了红, 笔尖自己找着格, 慢一点，再慢一点, 这张没有墨疙瘩, 写着写着，屋里静了]
+        mate: [你那个大字缺一点, 墨分我一半, 你下巴上有墨]
+      makes:
+        - id: first
+          title: 头一张描红
+          rounds: 4
+          text: 红字一个也没盖严。家里人拿胶条贴在碗柜门上，贴了三年。
+          tag: trace
+          ink: [上大人丘乙己]
+          feat: true
+          steps:
+            - 倒了半瓶墨。瓶盖找不着了。
+            - 一横写了三回，越描越粗。
+        - id: sheet
+          title: 一张大字
+          rounds: 4
+          again: true
+          text: 十二个字，圈了一个红圈。就那一个，看了好几遍。
+          tag: trace
+          ink: [一去二三里烟村四五家亭台, 日月水火山石田土人口手足, 天地人你我春夏秋冬东西南]
+          also:
+            - 末一个字没地方了，缩在角上，像在躲雨。
+            - 写完晾在绳上，跟袜子挨着。
+            - 猫从上头走过去，多了四个梅花印。
+          nth:
+            - { at: 5, text: 圈了五个红圈。你数了，家里人也数了。 }
+            - { at: 12, title: 满纸红圈的一张, text: 十二个字，十二个圈。你自己倒觉得，有两个还差点。 }
+
+    # ------------------------------------------------ 水写在地上
+    - id: ik_water
+      name: 蘸水写地上
+      lv: 1
+      spots: [square_ground, river_rail, yard_step, middle_yard]
+      anywhere: true
+      like: ground_write
+      stats: { mind: 0.12, charm: 0.08 }
+      needs: { mood: 9, energy: -3 }
+      xp: 1.05
+      says:
+        raw: [头一个字已经没了, 水滴了一路, 别踩，别踩, 笔杆比我高, 这块砖不吃水, 太阳跟我抢, 写歪了，等它干]
+        good: [干了就干了, 一步一个字往后退, 有人跟着念出声了, 水少了，正好出飞白, 末一笔写完，头一个走了, 风一吹，淡了一半]
+        mate: [你写上句，我写下句, 我那个字还湿着呢, 你踩着我的捺了]
+      makes:
+        - id: sun
+          title: 写给太阳看的字
+          rounds: 4
+          text: 从左写到右，回头一看，左边的已经没了。地是干的，像没人来过。
+          tag: water
+          ink: [人间好天气]
+          feat: true
+          steps:
+            - 海绵绑在旧拖把杆上，蘸一下，写半个字。
+            - 有个孩子蹲在边上，等着看它没。
+        - id: slab
+          title: 一地的水字
+          rounds: 5
+          again: true
+          keep: false
+          text: 写了四十块砖。扫地的绕开走，等它自己干。
+          also:
+            - 一位大爷接着你的往下写，写了一整首，谁也没说话。
+            - 下了几个雨点，字还没干，又都湿了。
+            - 孩子拿脚印在后头添了一串逗号。
+          nth:
+            - { at: 7, text: 你一来，下棋的就挪桌子，给你腾出那片好砖。 }
+        - id: name
+          title: 写在地上的名字
+          rounds: 4
+          lv: 3
+          text: 写了 TA 的名字。太阳大，你拿影子挡着，让它晚干一会儿。
+          flags: [ik_name]
+          keep: false
+          steps:
+            - 四下看了看，没人。
+
+    # ------------------------------------------------ 临帖
+    - id: ik_copy
+      name: 临帖
+      lv: 2
+      spots: ["@desk"]
+      anywhere: true
+      like: learn_brush
+      stats: { mind: 0.26 }
+      needs: { mood: 3, energy: -4 }
+      xp: 1.1
+      says:
+        raw: [看着容易，一写就不是, 这一撇哪儿来的劲, 帖上那个字在笑我, 又胖了, 对着看，差得远, 屏着气，忘了喘]
+        good: [原来是先往左藏一下, 一千年前这儿停过, 这个字，摸着门了, 字小，胆子得大, 写到这儿，也没墨了吧, 帖合上，手还记得]
+        mate: [你临左页，我临右页, 你翻快了, 这个字你比我像]
+      makes:
+        - id: tie
+          title: 临了一页的帖
+          rounds: 5
+          again: true
+          text: 蒙在窗玻璃上对着光看，叠不上。差的那点，说不清在哪儿。
+          tag: tie
+          ink: [永和九年岁在癸丑, 惠风和畅天朗气清, 清风徐来水波不兴, 寒来暑往秋收冬藏]
+          also:
+            - 一页临了八遍，第六遍最像。后两遍，太想像了。
+            - 有一竖，自己都没想到。盯着看了半天，不敢再写。
+          nth:
+            - { at: 6, title: 背着帖写的一页, text: 帖没翻开，写完才翻。有三个字，连歪的地方都一样。 }
+        - id: thin
+          title: 磨秃的头一支笔
+          rounds: 6
+          lv: 3
+          keep: false
+          text: 笔毛就剩一小撮，洗干净，搁在笔筒最里头，没扔。
+          flags: [ik_bald]
+          steps:
+            - 掉了一根毛，粘在字里，捏不出来。
+            - 换了新笔，写什么都不听话。
+
+    # ------------------------------------------------ 春联
+    - id: ik_spring
+      name: 写春联
+      lv: 3
+      spots: ["@desk", alley_rope, hall_stool]
+      anywhere: true
+      like: side_couplets
+      stats: { charm: 0.16, mind: 0.12 }
+      needs: { mood: 7, energy: -4 }
+      xp: 1.1
+      says:
+        raw: [红纸贵，别写坏了, 七个字，下头挤了, 哪边是上联来着, 金粉弄了一裤子, 墨往下流了，快放平, 福字，倒着贴还是正着]
+        good: [纸对折两回，格就有了, 一口气，七个字, 晾一楼道，没处下脚, 今年这副，喜庆, 谁家的，自己来认, 末一个字，留着劲]
+        mate: [你按着纸，别动, 这副你拿回去贴, 浆糊抹你手上了]
+      makes:
+        - id: door
+          title: 自家门上那一副
+          rounds: 5
+          text: 上联下联贴反了，初三才有人说。没揭，就这么贴了一年。
+          tag: couplet
+          ink: [爆竹声中辞旧岁|梅花香里报新春|喜迎新春]
+          flags: [ik_door]
+          feat: true
+          steps:
+            - 踩着凳子贴的，底下的人喊，左边再高点。
+            - 熬了半锅浆糊，小孩尝了一口。
+        - id: fu
+          title: 一张福字
+          rounds: 3
+          again: true
+          text: 写了一沓，挑一张最胖的，贴在门正当中。
+          tag: fu
+          ink: [福, 春, 喜, 福, 满, 福]
+          also:
+            - 墨还没干就让人拿走了，手上印着半个福字。
+            - 纸裁剩一条边，写了四个小字，贴在自行车上。
+            - 灶台上贴一张，水缸上贴一张，米缸上也贴一张。
+          nth:
+            - { at: 8, title: 第八张福字, text: 楼里走一圈，抬头低头，都是你的字。 }
+        - id: year
+          title: 又一年的春联
+          rounds: 6
+          after: { m: door, years: 1 }
+          again: true
+          text: 旧的揭下来，门上留着一圈淡红的印。新的照着印贴。
+          tag: couplet
+          ink: [天增岁月人增寿|春满乾坤福满门|四季长安, 向阳门第春常在|积善人家庆有余|万象更新, 粗茶淡饭有真味|旧友老邻是故人|常来坐坐, 一帆风顺年年好|万事如意步步高|吉星高照]
+          also:
+            - 揭旧的，揭下来三层。最底下那层，字歪得认不出是你。
+            - 这回上下联没贴反。底下的人还是喊，左边再高点。
+          nth:
+            - { at: 5, text: 今年写之前，楼里已经有人把裁好的红纸搁在你门口了。 }
+
+    # ------------------------------------------------ 写扇面
+    - id: ik_fan
+      name: 写扇面
+      lv: 4
+      spots: ["@desk", tea_seat, villa_bench]
+      anywhere: true
+      like: learn_brush
+      stats: { charm: 0.18, mind: 0.12 }
+      needs: { mood: 7, energy: -3 }
+      xp: 1.1
+      says:
+        raw: [纸是一折一折的, 笔走到褶子上就跳, 字得跟着弯, 墨一多就串, 扇骨子硌手, 写错一个字，废一把]
+        good: [褶子上轻一点, 上头宽，下头窄, 扇起来，有墨味, 留一大块白，凉快, 四个字，够了, 合上，字就藏起来了]
+        mate: [你给我扇，我来写, 这把归你, 背面你写]
+      makes:
+        - id: cool
+          title: 一把写了字的扇子
+          rounds: 5
+          again: true
+          text: 扇了一夏天，字让汗洇了一个角，风还是一样的风。
+          tag: fan
+          ink: [清风徐来, 心静自然凉, 好风, 不急, 明月清风]
+          also:
+            - 停电那晚，一楼道的人都坐着扇，就这把有字。
+            - 落在公交车上，第二天司机给捎回来了，说认得这字。
+        - id: tafan
+          title: 只写半句的扇子
+          rounds: 5
+          lv: 5
+          text: 正面就写了半句。背面空着，等着看谁来接。
+          tag: fan
+          ink: [晚来天欲雪]
+          flags: [ik_half]
+          steps:
+            - 下半句谁都会背。你偏不写。
+
+    # ------------------------------------------------ 写给 TA
+    - id: ik_ta
+      name: 写给 TA
+      lv: 4
+      near: hear
+      spots: ["@desk"]
+      anywhere: true
+      like: learn_brush
+      stats: { charm: 0.24, mind: 0.08 }
+      needs: { mood: 9, energy: -3 }
+      xp: 1.15
+      says:
+        raw: [别看，还没写完, 名字最难写, 你那个字笔画真多, 你一看我就抖, 墨磨得太稀了, 写坏了，不算]
+        good: [你磨墨，我写, 别说话，末一笔, 照着你走路的样子写的, 这个字像你, 坐近点，挡着风了, 墨香吧, 你念，我写]
+      makes:
+        - id: word
+          title: 送 TA 的一个字
+          rounds: 5
+          with: [hear]
+          text: 问要个什么字。TA 想了想说，慢。你写得很慢。
+          tag: fu
+          ink: [慢]
+          flags: [ik_word]
+          feat: true
+          steps:
+            - TA 磨墨，磨着磨着，磨出个圈来，谁也没说话。
+            - 写废了三张。废的那三张，TA 也要。
+        - id: grind
+          title: TA 磨的一池墨
+          rounds: 4
+          with: [hear]
+          again: true
+          keep: false
+          text: 墨磨好了，舍不得一下子写完，两个人又添了几笔闲字。
+          also:
+            - 磨得浓了，笔都拉不动。TA 说，这叫有劲。
+            - TA 拿笔在你手背上画了一道，说，盖章。
+        - id: line
+          title: 抄给 TA 的一句
+          rounds: 5
+          again: true
+          text: 抄完折了三折，塞在 TA 的门缝底下。
+          tag: scroll
+          ink: [晓看天色暮看云, 海内存知己天涯若比邻, 但愿人长久千里共婵娟]
+          also:
+            - 第二天见着了，都没提。TA 的兜里露着一个纸角。
+            - 抄错一个字，没改。TA 看见了，说错得好。
+        - id: blot
+          title: 写坏了的一沓
+          rounds: 4
+          again: true
+          keep: false
+          text: 都是那一个字，都差一点。背面拿来记了菜账。
+          also:
+            - 写坏的团成球，投进纸篓里，十个进了七个。
+
+    # ------------------------------------------------ 一人半副
+    - id: ik_two
+      name: 一人写半副
+      lv: 5
+      who: duo
+      spots: ["@desk", alley_rope]
+      anywhere: true
+      like: side_couplets
+      stats: { charm: 0.22, mind: 0.12 }
+      needs: { mood: 11, energy: -4 }
+      xp: 1.2
+      says:
+        raw: [你那半边比我大一圈, 等等我，还差两个字, 你怎么写起草来了, 说好一样高的, 你先写，我照着]
+        good: [你上联，我下联, 横批一人两个字, 两种字，贴着也好看, 纸一块儿裁，才一般长, 不看你的，也对上了]
+        mate: [这一捺，伸我这边了, 你写完了叫我, 平手]
+      makes:
+        - id: half
+          title: 一人半副的春联
+          rounds: 6
+          with: [same]
+          text: 左边一种字，右边一种字。贴在两家门当间，谁家的都算。
+          tag: couplet
+          ink: [同年同月同楼住|一日一灯一处明|岁岁同岁]
+          flags: [ik_pair]
+          feat: true
+          steps:
+            - 上联写完，下联等了一刻钟，还没想好。
+            - 横批一人两个字，中间差点打起来。
+        - id: again2
+          title: 今年的一人半副
+          rounds: 6
+          with: [same]
+          after: { m: half, years: 1 }
+          again: true
+          text: 去年写上联的，今年写下联。纸还是一块儿裁的。
+          tag: couplet
+          ink: [你添柴火我添水|左邻灯火右邻春|两家一灶, 门前雪共两家扫|窗外春分一半来|开门见你, 吵过几回还对门|写来半副又成双|不散]
+          also:
+            - 有一年闹别扭，各写各的，贴出来一看，对得上。
+            - 下联短了一截，拿半个福字补的。
+          nth:
+            - { at: 5, title: 第五年的一人半副, text: 路过的说，这两种字，越来越像一个人写的了。 }
+        - id: chain
+          title: 你一笔我一笔的字
+          rounds: 4
+          with: [same]
+          again: true
+          keep: false
+          text: 写的是个龙字，轮到末了那一笔，两个人都往后躲。
+          also:
+            - 写完了谁也不认识，两个人都说是对方那笔的事。
+
+    # ------------------------------------------------ 送街坊
+    - id: ik_give
+      name: 给街坊写字
+      lv: 5
+      spots: [alley_rope, hall_stool, yard_step, tongzi_table]
+      anywhere: true
+      like: side_couplets
+      stats: { charm: 0.28 }
+      needs: { mood: 8, energy: -5 }
+      money: 2
+      xp: 1.1
+      says:
+        raw: [您慢点说，我记不住, 是哪个祥，吉祥的祥, 墨不够了，兑点水, 排队的都看着我, 这字要写多大, 写错了，我再裁一张]
+        good: [一家一副，别抢, 您家得写个宽敞的, 要喜庆的，还是要实在的, 不收钱，搁俩枣就行, 拿平了，还没干, 明年还找我]
+        mate: [你裁纸我写, 你家那副我早写好了, 收了一兜花生，分你]
+      makes:
+        - id: floor
+          title: 一层楼的春联
+          rounds: 6
+          text: 四家的门，四副字。晚上回来，一路念着上楼。
+          tag: couplet
+          ink: [粗茶淡饭有真味|旧友老邻是故人|常来坐坐]
+          flags: [ik_floor]
+          feat: true
+          steps:
+            - 头一家要发财的，第二家要平安的。
+            - 第三家说，写什么都行，字大点，眼花。
+            - 第四家没人在，你挑了一副最好的，塞在门把手上。
+        - id: board
+          title: 看车棚的牌子
+          rounds: 5
+          again: true
+          text: 请勿停车的请字写大了，停车的看了，都不好意思。
+          tag: board
+          ink: [车棚, 开水房, 借光, 常来, 小心台阶, 传达室]
+          also:
+            - 挂上去那天下雨，墨没掉，纸掉了。又写了一块。
+            - 写完人家不给钱，塞给你一袋热花生。
+        - id: letter
+          title: 替人写的一封信
+          rounds: 5
+          again: true
+          keep: false
+          text: 说的人说到一半不说了。你等着，墨在笔尖上，没往下催。
+          also:
+            - 念给人听，听完说，就这些，又说，添一句，都好。
+            - 信封上的地名没听过。你一个字一个字写清楚了。
+
+    # ------------------------------------------------ 写招牌
+    - id: ik_shop
+      name: 写招牌
+      lv: 6
+      requires: { minAge: 14 }
+      lock: 十四岁才有人请
+      spots: [alley_rope, tea_seat, market_walk]
+      anywhere: true
+      like: side_couplets
+      stats: { charm: 0.26, mind: 0.08 }
+      needs: { mood: 5, energy: -7 }
+      money: 5
+      xp: 1.2
+      says:
+        raw: [一个字比脸盆还大, 退到马路对过看看, 梯子扶稳了, 金粉糊手上了, 歪没歪，你说实话]
+        good: [三个字，一口气, 站远了看，字才说话, 这个店字，收着点, 风吹日晒，墨得浓, 老板，横着念竖着念都行, 字挂上去，就不归我了]
+        mate: [你在对过喊，高还是低, 梯子扶好，别走神, 招牌上那个点，是你点的]
+      makes:
+        - id: sign
+          title: 头一块招牌
+          rounds: 6
+          text: 揭红布那会儿，你躲在对过电线杆后头。有人念出了声，念对了。
+          tag: board
+          ink: [老街面馆, 春来照相, 对门茶馆]
+          money: 60
+          flags: [ik_sign]
+          feat: true
+          steps:
+            - 老板说随便写。你在家写了二十张。
+            - 末了用的是第三张，后头的都太使劲了。
+        - id: signs
+          title: 一块匾
+          rounds: 7
+          again: true
+          text: 挂得高，走过去得仰着头。你每回路过，也仰一下头。
+          tag: board
+          ink: [和气生财, 有朋来, 四海一家, 老地方, 慢慢吃]
+          money: 24
+          also:
+            - 老板非要个贵字，你写了个和字，老板看了看，也行。
+            - 刻匾的师傅说，这字好刻，知道在哪儿拐弯。
+
+    # ------------------------------------------------ 大字
+    - id: ik_big
+      name: 写大字
+      lv: 7
+      spots: [square_ground, "@corner"]
+      anywhere: true
+      like: ground_write
+      stats: { body: 0.1, charm: 0.2, mind: 0.1 }
+      needs: { mood: 8, energy: -9 }
+      xp: 1.25
+      says:
+        raw: [笔比扫帚还沉, 墨是拿盆装的, 站在字里头写字, 胳膊抡不圆, 鞋上全是墨]
+        good: [腰上使劲，不是手, 一圈人往后退了一步, 末一笔，甩出去, 纸响了一声, 收不住也好看, 写完才知道喘]
+        mate: [纸你按那头, 你踩着我的点了, 你拿盆，跟着我走]
+      makes:
+        - id: river
+          title: 比人还大的一个字
+          rounds: 6
+          text: 写的是个水字。末一捺甩出去，溅了头一排的人，都没躲。
+          tag: scroll
+          ink: [水]
+          feat: true
+          flags: [ik_big]
+          steps:
+            - 四张纸拼的，接缝拿米饭粒粘上。
+            - 脱了鞋，站到纸当中。
+        - id: bigone
+          title: 一幅大字
+          rounds: 7
+          again: true
+          text: 铺了半间屋子，晾了一夜。早上绕着边走去刷牙。
+          tag: scroll
+          ink: [龙, 山高水长, 静, 大江东去, 虎, 自在]
+          also:
+            - 笔上的墨快没了，拖出一道一道的白。就那道白最好。
+            - 卷起来扛在肩上走，路上有人问，卖凉席吗。
+
+    # ------------------------------------------------ 行草
+    - id: ik_run
+      name: 写行草
+      lv: 8
+      spots: ["@desk", tea_seat, river_rail]
+      anywhere: true
+      like: learn_brush
+      stats: { mind: 0.2, charm: 0.18 }
+      needs: { mood: 9, energy: -4 }
+      xp: 1.3
+      says:
+        raw: [收不住了, 这个字自己跑了, 写完自己也不认得, 笔比脑子快]
+        good: [一根线，没断, 墨没了，接着走, 这儿喘口气, 像下楼梯，三步并两步, 写到酒字，手就松了, 停在哪儿，手知道, 干的地方像风]
+        mate: [你念慢点，我追不上, 这是你名字，没认出来吧, 你说像什么，就像什么]
+      makes:
+        - id: rain
+          title: 下雨天的一张字
+          rounds: 6
+          again: true
+          text: 外头的雨多急，字就多急。雨停了，正好写到末一个字。
+          tag: scroll
+          ink: [桃李春风一杯酒江湖夜雨十年灯, 行到水穷处坐看云起时, 小楼一夜听春雨, 莫听穿林打叶声]
+          also:
+            - 写到一半水开了，去关火，回来接着写，接不上了，也好。
+            - 天亮再看，不像自己写的。舍不得盖章。
+        - id: blind
+          title: 摸黑写的一张
+          rounds: 6
+          lv: 9
+          text: 停电了，手没停。点上蜡一看，一行也没歪。
+          tag: scroll
+          ink: [夜深忽梦少年事]
+          feat: true
+          steps:
+            - 屋里就听见笔擦纸的声。
+
+    # ------------------------------------------------ 挂出来
+    - id: ik_show
+      name: 办个字展
+      lv: 9
+      requires: { minAge: 18 }
+      lock: 十八岁才借得到墙
+      spots: [tea_stage, hall_stool, square_ground]
+      anywhere: true
+      like: side_couplets
+      stats: { charm: 0.36 }
+      needs: { mood: 9, energy: -8 }
+      xp: 1.35
+      says:
+        raw: [挂高了，看着像通知, 图钉不够, 人站在前头，都不说话, 有人在找落款]
+        good: [小时候那张挂头一个, 按岁数挂的, 别卖那张，那张不卖, 站着看的，念出声来了, 灯低一点，照着墨]
+        mate: [你站那儿，挡着别人看你那副了, 这面墙归你挂]
+      makes:
+        - id: hall
+          title: 楼道里的字展
+          rounds: 8
+          text: 从一楼挂到顶楼。头一张是描红，末一张是昨天。上楼要走半个钟头。
+          tag: scroll
+          ink: [一层一层往上走]
+          flags: [ik_hall]
+          feat: true
+          steps:
+            - 翻箱子，翻出六岁那张，折痕都断了。
+            - 街坊把自家门上的也揭下来，借你挂。
+            - 买菜的拎着菜看，菜叶子滴了一路水。
+        - id: hang
+          title: 又挂了一面墙
+          rounds: 7
+          again: true
+          keep: false
+          text: 末了一个人看，从头走到尾，又从尾走到头。
+          also:
+            - 有个孩子指着一个字问，这个人是不是写的时候很高兴。
+            - 收的时候少了一张。墙上留了五块钱，一张条，写着谢谢。
+
+    # ------------------------------------------------ 教写字
+    - id: ik_teach
+      name: 教孩子写字
+      lv: 8
+      requires: { minAge: 20 }
+      lock: 二十岁才教得了人
+      spots: [yard_step, hall_stool, tongzi_table, villa_bench]
+      anywhere: true
+      like: learn_brush
+      stats: { charm: 0.3, mind: 0.1 }
+      needs: { mood: 10, energy: -6 }
+      money: 4
+      xp: 1.2
+      says:
+        raw: [笔不是筷子, 先别写字，先画横, 墨别喝, 一人一支，别拿它打架, 袖子，袖子]
+        good: [手搁在我手上, 歪的也留着, 这一横里有力气了, 写慢的那个，写得最好, 我小时候也这样, 回家别忘了洗笔]
+        mate: [你管左边那排, 你握着那个小的写, 有个孩子写得像你]
+      makes:
+        - id: hold
+          title: 握着手写的人字
+          rounds: 5
+          text: 小手在你手里，一撇，一捺。松开手，又写了一个，站住了。
+          tag: trace
+          ink: [人人人人人人]
+          flags: [ik_heir]
+          feat: true
+          steps:
+            - 手心全是汗，笔杆滑。
+        - id: class
+          title: 一屋子孩子的大字
+          rounds: 6
+          again: true
+          keep: false
+          text: 晾了一院子，风一来，哗啦哗啦的，像在念。
+          also:
+            - 有个孩子只写自己的名字，写了一百遍。
+            - 有一张背面写着：老师的墨最黑。
+
+    # ------------------------------------------------ 一个字
+    - id: ik_one
+      name: 只写一个字
+      lv: 10
+      spots: ["@desk"]
+      anywhere: true
+      like: learn_brush
+      stats: { mind: 0.3 }
+      needs: { mood: 12, energy: -2 }
+      xp: 1.4
+      says:
+        raw: [坐了一早上，没动笔, 不急]
+        good: [笔还没下去，字已经有了, 就这一个, 手抖了，抖得正好, 今天写到这儿, 纸还是那张纸, 小时候也写过这个字]
+        mate: [你来写，我看着, 这个字，你说写给谁]
+      makes:
+        - id: forever
+          title: 写了一辈子的永字
+          rounds: 8
+          text: 八笔，写了几十年。末了这个，跟头一张描红搁一块儿，有点像。
+          tag: scroll
+          ink: [永]
+          flags: [ik_yong]
+          feat: true
+          steps:
+            - 磨墨磨了一个钟头。
+            - 写完没看，先去把笔洗了。
+        - id: today
+          title: 今天的一个字
+          rounds: 5
+          again: true
+          text: 一天一个，写了搁在桌上，晚上看一眼，收起来。
+          tag: fu
+          ink: [安, 家, 静, 好, 岁, 灯, 暖, 归]
+          also:
+            - 手抖，横写成了波浪。TA 说，这是河。
+            - 写完发现昨天也写的这个字。两张并排搁着，不一样。
+
+# ============================================================ 跳舞
+# 动作借 steps3d.gd（真人动作捕捉）和广场舞那几套，daily3d.gd 的 WAYS 按做法挑。跟 TA 跳的那几样写 who: duo、near: hear
+- id: dance
+  name: 跳舞
+  shelf: music
+  ages: [5, 120]
+  counts: [square_dance, dance_pad, vl_dance]
+  ranks:
+    1: 左脚绊右脚
+    2: 踩得上拍子了
+    3: 敢当着人跳
+    4: 转圈不晕了
+    5: 有人学你的步子
+    6: 音乐一响就让开
+    7: 站前头那一排
+    8: 编得出一支舞
+    9: 一屋子跟着动
+    10: 站着不动也像跳
+  ways:
+    # ------------------------------------------------ 跟着收音机扭
+    - id: dn_radio
+      name: 跟着收音机扭
+      lv: 0
+      spots: ["@corner"]
+      anywhere: true
+      like: square_dance
+      stats: { body: 0.16, charm: 0.06 }
+      needs: { mood: 9, energy: -5 }
+      says:
+        raw: [左脚，不对，右脚, 广告也能扭, 撞着桌子角了, 袜子滑, 屁股先动还是脚先动, 楼下敲暖气了, 转晕了，扶着墙]
+        good: [这首短，再来一遍, 天气预报也有拍子, 脚后跟自己知道, 扭着扭着，菜糊了, 地板第三块会响]
+        mate: [你踩我了, 你跟我反着来, 小点声，楼下睡了]
+      makes:
+        - id: first
+          title: 头一回从头扭到尾
+          rounds: 4
+          keep: false
+          text: 曲子放完了，你还多扭了两下。门口站着一家人，鼓掌了。
+          feat: true
+          steps:
+            - 拖鞋飞出去一只，没捡，接着扭。
+            - 对着大衣柜的镜子，自己先笑了。
+        - id: sock
+          title: 一支袜子舞
+          rounds: 4
+          again: true
+          keep: false
+          text: 穿着袜子在水泥地上滑，滑到门口，正好最后一拍。
+          also:
+            - 袜子磨了个洞，大脚趾也出来听歌了。
+            - 收音机没电了，自己哼着跳完的。
+            - 猫坐在正当中，绕着猫跳了一圈。
+          nth:
+            - { at: 6, text: 楼下不敲暖气了。改成跟着拍子敲。 }
+
+    # ------------------------------------------------ 数拍子
+    - id: dn_count
+      name: 数着拍子走
+      lv: 1
+      spots: ["@corner", hall_stool, yard_step]
+      anywhere: true
+      like: square_dance
+      stats: { body: 0.18, mind: 0.08 }
+      needs: { mood: 5, energy: -5 }
+      xp: 1.05
+      says:
+        raw: [一二三，三呢, 五六七八，又从一来, 数着数着忘了走, 走着走着忘了数, 手往哪儿搁, 肩膀掉下来，别耸]
+        good: [不数了，脚在数, 三跟四当中，有个空, 那个空，才好看, 慢的比快的难, 脚尖先到，人后到]
+        mate: [你数，我走, 你数快了, 换你走，我数]
+      makes:
+        - id: eight
+          title: 一个干净的八拍
+          rounds: 4
+          again: true
+          keep: false
+          text: 八拍走完，正好停在那块花砖上，一步没多。
+          also:
+            - 走廊二十步，两个半八拍，那半个一直多出来。
+            - 倒着走也走下来了，后脑勺没磕着门。
+        - id: chalk
+          title: 粉笔画的脚印
+          rounds: 5
+          keep: false
+          text: 照着画的脚印走。第二天，一楼道的孩子都踩着它上学。
+          flags: [dn_chalk]
+          steps:
+            - 左脚白的，右脚红的，到末了画岔了。
+            - 有人拿拖把过来，看了看，绕过去了。
+
+    # ------------------------------------------------ 跳舞毯
+    - id: dn_pad
+      name: 踩跳舞毯
+      lv: 2
+      spots: [arcade_pad, "@corner"]
+      anywhere: true
+      like: dance_pad
+      stats: { body: 0.24 }
+      needs: { mood: 10, energy: -8 }
+      xp: 1.1
+      says:
+        raw: [上上下下，左, 脚不够用了, 箭头跑得比我快, 鞋带开了，不能停, 踩错了，都看着呢, 围栏扶一下，就一下]
+        good: [不看脚了, 后背对着屏幕也行, 这关背下来了, 有人投币等着看, 汗滴在箭头上, 最后一串，踩满了]
+        mate: [你踩左边，我踩右边, 你挡我箭头了, 输的买汽水]
+      makes:
+        - id: full
+          title: 一颗星没掉的那关
+          rounds: 5
+          keep: false
+          text: 屏幕上全亮了。旁边等机器的不吭声，往币槽里又替你投了一个。
+          feat: true
+          steps:
+            - 末一段掉过六回，回回掉在同一个箭头上。
+        - id: crowd
+          title: 围了一圈人的一局
+          rounds: 5
+          again: true
+          keep: false
+          text: 跳完一回头，后头站了两排。有个小孩学你喘气的样子。
+          also:
+            - 下来腿都软了，扶着栏杆，装作在看别人。
+            - 有个大爷也上去试，踩了三下，说，这不就是跺脚吗。
+
+    # ------------------------------------------------ 拉着 TA 跳
+    - id: dn_two
+      name: 拉着 TA 跳
+      lv: 2
+      who: duo
+      spots: ["@corner", river_rail, square_ground]
+      anywhere: true
+      like: square_dance
+      stats: { body: 0.16, charm: 0.2 }
+      needs: { mood: 13, energy: -5 }
+      xp: 1.2
+      says:
+        raw: [又踩着了, 你往哪边, 别看脚，看我, 谁带谁啊, 手心出汗了, 我喊一二，你走三, 笑什么，接着来]
+        good: [你一抬肩我就知道, 这一圈，你转, 不用数了, 往左，嗯，知道, 今天一脚没踩着, 灯关一盏吧]
+        mate: [你带，还是我带, 该你转了, 再来一遍，就那段]
+      makes:
+        - id: toes
+          title: 踩了十七脚的那支
+          rounds: 5
+          with: [same]
+          keep: false
+          text: 你踩了 TA 九脚，TA 踩了你八脚。TA 说，还欠你一脚，留着。
+          flags: [dn_owe]
+          feat: true
+          steps:
+            - 头一件难事，是手往哪儿放。
+            - 两个人一块儿往左，一块儿往右，撞了三回头。
+        - id: clean
+          title: 一脚没踩着的一支
+          rounds: 6
+          with: [same]
+          after: { m: toes, years: 1 }
+          keep: false
+          text: 从头到尾，一脚没踩着。末了 TA 轻轻踩了你一下，说，欠的还了。
+          flags: [dn_paid]
+          feat: true
+          steps:
+            - 都不说话，都在心里数。
+        - id: turn
+          title: 一圈接一圈的一支
+          rounds: 5
+          with: [same]
+          again: true
+          keep: false
+          text: 转到第五圈，两个人都站不住，靠在一块儿等屋子停下来。
+          also:
+            - 带子放完了，沙沙地响，跳到了沙沙声里头。
+            - 椅子都挪到墙边了，还是碰倒了一把。
+            - 对面楼有人开着窗看，看完把灯闪了两下。
+          nth:
+            - { at: 7, text: 换了首没听过的。谁也没商量，头一步迈的是同一边。 }
+
+    # ------------------------------------------------ 对着玻璃练
+    - id: dn_glass
+      name: 对着玻璃练
+      lv: 3
+      spots: [station_bench, tea_stage, "@corner"]
+      anywhere: true
+      like: dance_pad
+      stats: { body: 0.24, charm: 0.06 }
+      needs: { mood: 6, energy: -8 }
+      xp: 1.15
+      says:
+        raw: [玻璃里那个比我像样, 胳膊没伸直, 里头的人在吃饭，看着我, 这一下像抽筋, 站住，站不住]
+        good: [定住的那下，最费劲, 影子跟上了, 肩膀松开，就对了, 同一下，练八十遍, 玻璃后头有人学呢]
+        mate: [你站我左边，对齐, 你比我早半拍, 看玻璃，别看我]
+      makes:
+        - id: wave
+          title: 从手指头走到脚的一下
+          rounds: 5
+          keep: false
+          text: 像有股水从左手进来，右手出去。练了一个月，就这一下。
+          feat: true
+          steps:
+            - 走到胳膊肘就断了，回回断在那儿。
+            - 夜里躺着，被窝里也走了两遍。
+        - id: night
+          title: 关了门以后的橱窗
+          rounds: 5
+          again: true
+          keep: false
+          text: 铺子黑了灯，玻璃正好当镜子。末班车过去，照亮了一下。
+          also:
+            - 巡夜的拿手电照了照，照成了一束光，等你跳完才走。
+            - 橱窗里的假人摆着一个姿势，你也摆了一个。
+
+    # ------------------------------------------------ 交谊舞
+    - id: dn_hall
+      name: 跳交谊舞
+      lv: 4
+      near: hear
+      requires: { minAge: 14 }
+      lock: 十四岁才进得了舞场
+      spots: [square_dance, tea_stage, "@corner"]
+      anywhere: true
+      like: square_dance
+      stats: { charm: 0.28, body: 0.1 }
+      needs: { mood: 11, energy: -5 }
+      xp: 1.15
+      says:
+        raw: [慢，慢，快快, 腰挺直，别端着, 手搭上去，轻点, 拐弯先迈哪只, 撞着后头那对了]
+        good: [舞场的地，洒了滑石粉, 灯球转得比人慢, 一步一步，像说话, 退的那只脚，得信得过, 这支完了，下一支还是你, 三步像水，四步像走路]
+      makes:
+        - id: ask
+          title: 请 TA 跳的头一支
+          rounds: 5
+          with: [hear]
+          keep: false
+          text: 你伸手，TA 看了看手，又看了看你，站起来了。
+          flags: [dn_ask]
+          feat: true
+          steps:
+            - 从那头走到这头，十一步。走到第八步想拐弯。
+            - 曲子都放了一半，才走到跟前。
+        - id: last
+          title: 最后一支慢曲子
+          rounds: 5
+          with: [hear]
+          again: true
+          keep: false
+          text: 都知道这是末一支了，步子迈得特别小，想让它长一点。
+          also:
+            - 灯亮了，都眯着眼。你们俩又多走了四步。
+            - 出门下雨了，两个人在屋檐底下，把剩的半支跳完了。
+        - id: polka
+          title: 满场转的一支快三
+          rounds: 4
+          again: true
+          keep: false
+          text: 绕着场子转了三圈，把一对新手绕到了墙边，说声对不住。
+          also:
+            - 地上洒多了滑石粉，一场人都像在冰上。
+            - 裤脚全白了，一路走一路掉，像留了记号。
+        - id: old
+          title: 陪老人跳的一支
+          rounds: 4
+          again: true
+          keep: false
+          text: 那位奶奶说四十年没跳了，一搭上手，带着你走了一场。
+          also:
+            - 老人数拍子用的是老话，听不懂，脚听得懂。
+
+    # ------------------------------------------------ 街边跳
+    - id: dn_street
+      name: 在街边跳
+      lv: 5
+      requires: { maxAge: 59 }
+      lock: 膝盖说不行了
+      spots: [alley_night, square_ground, river_rail]
+      anywhere: true
+      like: dance_pad
+      stats: { body: 0.28, charm: 0.14 }
+      needs: { mood: 9, energy: -10 }
+      xp: 1.2
+      says:
+        raw: [地太硬, 帽子掉了，算动作, 手撑着，别拿头, 没人看，先热热身, 有人看，更慌了]
+        good: [音箱往墙角搁，有回声, 围上来了，圈再大点, 来一段，换你, 倒着也听得见拍子, 地是凉的，正好, 城管来了，这是末一下]
+        mate: [你接我这一下, 该你进圈了, 帽子归你捡]
+      makes:
+        - id: ring
+          title: 圈子里的一段
+          rounds: 5
+          again: true
+          keep: false
+          text: 圈子让出来了。你进去，四个八拍，出来的时候有人拍你后背。
+          also:
+            - 对面那位比你高一头，跳完冲你抱了个拳。
+            - 一个送牛奶的停了车，进圈子跳了一段，走了。
+        - id: hat
+          title: 帽子里的钱
+          rounds: 6
+          keep: false
+          money: 30
+          text: 一帽子毛票，还有一颗奶糖。糖当场吃了。
+          flags: [dn_hat]
+          feat: true
+          steps:
+            - 帽子是跳掉的，人家当是收钱的。
+
+    # ------------------------------------------------ 广场
+    - id: dn_square
+      name: 跟广场的队伍
+      lv: 5
+      spots: [square_dance, square_ground]
+      anywhere: true
+      like: square_dance
+      stats: { body: 0.2, charm: 0.2 }
+      needs: { mood: 12, energy: -5 }
+      xp: 1.15
+      says:
+        raw: [我站末一排, 转身全转反了, 前头阿姨回头看我了, 这手怎么还带扇子, 都往左，就我往右]
+        good: [音箱一响，腿就到了, 第三排左数第二个，我的, 新曲子，今晚学会, 晚风一吹，不出汗, 扇子哗一下，齐了, 收音箱的绳给我]
+        mate: [站我边上来, 你转反了，跟着我, 明晚还来]
+      makes:
+        - id: row
+          title: 齐齐整整的一晚
+          rounds: 5
+          again: true
+          keep: false
+          text: 四十多个人，一块儿转身，风都跟着转了一下。
+          also:
+            - 放错了曲子，放成了眼保健操，也跳完了。
+            - 下雨了没散，挪到桥底下接着跳，声音更大。
+            - 末了一位大妈塞给你半个石榴，说，腰上有功夫。
+          nth:
+            - { at: 6, title: 站到头一排的一晚, text: 前头空出一个位置。一排人都往边上让，看着你。 }
+        - id: fan
+          title: 一把红绸扇
+          rounds: 5
+          keep: false
+          lv: 6
+          text: 领队的送你的，说旧了点，开得响。
+          flags: [dn_fan]
+          steps:
+            - 扇子一开，前头的帽子扇掉了。
+
+    # ------------------------------------------------ 台上
+    - id: dn_stage
+      name: 上台跳
+      lv: 6
+      spots: [tea_stage, fair_under]
+      anywhere: true
+      like: perform
+      stats: { charm: 0.3, body: 0.14 }
+      needs: { mood: 8, energy: -9 }
+      money: 5
+      xp: 1.25
+      says:
+        raw: [腿在幕布后头抖, 灯一打，看不见人, 鞋带系了三回, 第几拍上，第几拍上, 台板有块是空的]
+        good: [灯热，正好, 底下有人咳嗽，在拍子上, 末一下，站住，数三, 那块空台板，绕开了, 掌声比音乐晚半拍, 最后一排也看得见手]
+        mate: [你从那边上，我从这边, 台上看着我, 谢幕，手给我]
+      makes:
+        - id: debut
+          title: 头一回上台
+          rounds: 6
+          keep: false
+          text: 忘了一个八拍，站着转了一圈。底下当是编好的，鼓了掌。
+          feat: true
+          flags: [dn_stage]
+          steps:
+            - 后台镜子前头挤了六个人，你看见半张脸。
+            - 报幕的把你名字念错了一个音。
+        - id: bow
+          title: 谢了三回幕的一场
+          rounds: 7
+          again: true
+          keep: false
+          text: 幕拉上又拉开，拉到第三回，你都不知道该先迈哪只脚了。
+          money: 18
+          also:
+            - 台板那块空的，踩响了，跟鼓点对上了。
+            - 有人扔上来一朵花，是从门口花坛掐的。
+
+    # ------------------------------------------------ 编舞
+    - id: dn_make
+      name: 编一支舞
+      lv: 7
+      spots: ["@corner", tea_stage, "@desk"]
+      anywhere: true
+      like: sketch
+      stats: { mind: 0.22, charm: 0.16 }
+      needs: { mood: 7, energy: -6 }
+      xp: 1.3
+      says:
+        raw: [记在烟盒背面了, 小人儿画了一页, 这段像做操, 前头好，后头接不上]
+        good: [少一下，好看, 从扫地那下变来的, 停一拍，让人喘, 这一段给安静的人跳, 手别那么忙, 看人等车，看出一段]
+        mate: [你走一遍我看看, 这一段，本来就是你, 你那下别改，留着]
+      makes:
+        - id: stairs
+          title: 舞《楼道》
+          rounds: 7
+          tag: dance
+          text: 上楼，掏钥匙，跺脚，灯亮了。都是天天做的，连起来是一支舞。
+          flags: [dn_piece]
+          feat: true
+          steps:
+            - 跟着送煤的上了三趟楼，记下了那个弯腰。
+            - 声控灯不亮的那一下，编成了停。
+            - 对门开门的那一下，编成了转身。
+        - id: small
+          title: 一支短舞
+          titles: [等车舞, 晾衣舞, 择菜舞, 下雨舞, 打蚊子舞]
+          rounds: 6
+          again: true
+          tag: dance
+          text: 就两分钟。跳完，看的人才想起来自己也天天这么动。
+          also:
+            - 编到末了一下，怎么都不对。坐下来，对了，就是坐下来。
+            - 记在烟盒背面，画了十二个小人，有一个像 TA。
+        - id: forta
+          title: 舞《对门》
+          rounds: 8
+          lv: 8
+          tag: dance
+          text: 两把椅子，一扇门。跳的人一直没碰着，末了一块儿站起来了。
+          flags: [dn_door]
+          feat: true
+          steps:
+            - 把门拆成一根绳子，一个人在左，一个人在右。
+            - 末一个动作试了十九种，用的是第一种。
+
+    # ------------------------------------------------ 教人跳
+    - id: dn_teach
+      name: 教人跳舞
+      lv: 8
+      requires: { minAge: 18 }
+      lock: 十八岁才教得了人
+      spots: [square_ground, tea_stage, yard_step]
+      anywhere: true
+      like: square_dance
+      stats: { charm: 0.32, body: 0.08 }
+      needs: { mood: 9, energy: -7 }
+      money: 5
+      xp: 1.2
+      says:
+        raw: [跟着我，这边的左, 别憋气, 都停，鞋带系上, 谁把我的拍子数丢了]
+        good: [错了接着跳，别停, 你那下比我好, 听，别看我, 手松开，像刚洗完手, 胖怎么了，胖的转起来稳, 先笑一个，再起步]
+        mate: [你带后头那排, 示范一下，来, 你一站这儿，都学你了]
+      makes:
+        - id: shy
+          title: 站在门外的那个学生
+          rounds: 6
+          keep: false
+          text: 看了四回，第五回进来了。站末一排，跳得最响。
+          flags: [dn_heir]
+          feat: true
+          steps:
+            - 门外头那双鞋，天天擦得很干净。
+            - 你把门开着，没叫。
+        - id: class
+          title: 学会一支舞的一屋人
+          rounds: 6
+          again: true
+          keep: false
+          text: 头一回从头到尾没人停下。停了以后，谁也不想先走。
+          also:
+            - 有对老两口，学了仨月，学会了一件事：不抢。
+            - 有个小伙子学快三是为了婚礼。婚礼那天，请柬寄来了。
+
+    # ------------------------------------------------ 领一排人
+    - id: dn_lead
+      name: 领一条街跳
+      lv: 9
+      spots: [square_dance, square_ground, alley_night]
+      anywhere: true
+      like: square_dance
+      stats: { charm: 0.36, body: 0.1 }
+      needs: { mood: 12, energy: -9 }
+      xp: 1.35
+      says:
+        raw: [后头听得见吗, 队伍拐不过弯来, 有人跳到对街去了]
+        good: [不用喊，我抬手, 卖菜的也进来了, 这条街，一块儿抬脚, 末一排是个小孩，跟上了, 红灯，原地踏]
+        mate: [你在队尾，我放心, 你领那头，我领这头]
+      makes:
+        - id: street
+          title: 一条街都在跳的晚上
+          rounds: 7
+          keep: false
+          text: 从胡同口跳到河边，回头一看，看不见队尾。公交车停下来等了一站。
+          flags: [dn_line]
+          feat: true
+          steps:
+            - 先是八个人，过了菜市口，成了三十个。
+            - 有人在楼上开窗，把收音机搁在窗台上，声音拧到头。
+        - id: more
+          title: 又领了一晚
+          rounds: 6
+          again: true
+          keep: false
+          text: 散了以后，一路上的人，走道都还踩着拍子。
+          also:
+            - 停电了，没停舞。四十多把手电，照着脚。
+            - 有个娃娃在推车里，手跟着动，一下没错。
+
+    # ------------------------------------------------ 慢慢跳
+    - id: dn_slow
+      name: 在厨房慢慢跳
+      lv: 10
+      near: hear
+      spots: ["@stove", "@corner"]
+      anywhere: true
+      like: square_dance
+      stats: { charm: 0.24, mind: 0.14 }
+      needs: { mood: 14, energy: -2 }
+      xp: 1.4
+      says:
+        raw: [锅里炖着呢，来, 就站着，晃一晃]
+        good: [围裙别解了, 水快开了，再转半圈, 没放音乐，听得见, 一步顶从前十步, 灯关了，灶上那点火够了, 站着不动，也算跳着]
+      makes:
+        - id: kitchen
+          title: 厨房里的一支
+          rounds: 7
+          with: [hear]
+          keep: false
+          text: 没有音乐，锅咕嘟咕嘟地响。跳到汤快干了，谁也没说停。
+          flags: [dn_kitchen]
+          feat: true
+          steps:
+            - 地方就一张桌子那么大，正好转得开。
+            - TA 的手搭在你肩上，沾着面。
+        - id: soup
+          title: 等汤开的一支
+          rounds: 4
+          with: [hear]
+          again: true
+          keep: false
+          text: 汤开了，关了火，又站着晃了一会儿。
+          also:
+            - TA 说，踩我一下，你欠着呢。你说，不是还了吗。
+            - 窗户上全是哈气，外头看，就两团影子。
+        - id: alone
+          title: 一个人的慢三步
+          rounds: 4
+          again: true
+          keep: false
+          text: 扶着椅背转了一圈，椅子腿轻轻响了一下，像应了一声。
+          also:
+            - 手抬到那么高，停着。那个高度，记得很准。
+        - id: chair
+          title: 坐着跳的一支
+          rounds: 4
+          again: true
+          keep: false
+          text: 就脚尖在动。看见的人说，这支最好看。
+          also:
+            - 膝盖上搭着毯子，毯子一角跟着拍子抖。

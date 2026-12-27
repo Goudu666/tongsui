@@ -959,7 +959,7 @@ func _show_made(d: Dictionary) -> void:
 	var h := T.hobby(m.content, str(d.id))
 	var pic: Control = null
 	var wide := Bits.Made.W
-	if (str(h.get("line", "")) == "paint" or str(d.id) == "photo") and d.made.get("work") is Dictionary and ResourceLoader.exists(PAINT_ART):
+	if (str(h.get("line", "")) == "paint" or str(d.id) in ["photo", "ink"]) and d.made.get("work") is Dictionary and ResourceLoader.exists(PAINT_ART):
 		var art: GDScript = load(PAINT_ART)
 		var works: Variant = m.life.get("works")
 		var old: Dictionary = art.before(works if works is Array else [], d.made.work)
@@ -1042,7 +1042,7 @@ func open(page := "") -> void:
 		_pick = str(_last[0])
 	if not list.any(func(h): return str(h.id) == _pick):
 		_pick = _best(list)
-	_line = str(T.hobby(m.content, _pick).get("line", ""))
+	_line = T.shelf_of(T.hobby(m.content, _pick))
 	_all = false
 	_page = page
 	m._open_modal(m.MODAL_WIDE, true)
@@ -1116,7 +1116,7 @@ func _fill_lines(box: VBoxContainer, c: Color) -> void:
 	box.add_child(tabs)
 	for l in T.lines(m.content):
 		var line := str(l.id)
-		var its := list.filter(func(h): return str(h.line) == line)
+		var its := list.filter(func(h): return T.shelf_of(h) == line)
 		if its.is_empty():
 			continue
 		var top: Dictionary = its[0]
@@ -1142,7 +1142,7 @@ func _fill_lines(box: VBoxContainer, c: Color) -> void:
 ## 一条线里的几样爱好：挑哪样、几级、几种做法。page 写了归口子画的那条线，也能叫它来摆这一段
 func fill_hobbies(box: VBoxContainer) -> void:
 	var c := _color()
-	var here := _hobbies().filter(func(h): return str(h.line) == _line)
+	var here := _hobbies().filter(func(h): return T.shelf_of(h) == _line)
 	if here.size() > 1:
 		var flow := HFlowContainer.new()
 		flow.add_theme_constant_override("h_separation", 10)

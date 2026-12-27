@@ -23,6 +23,8 @@ const FINISH := preload("res://shaders/paint_finish.gdshader")
 
 const PHOTO := preload("res://shaders/photo_finish.gdshader")
 
+const InkArt := preload("res://scripts/ui/ink_art.gd")
+
 const ROOT := "user://paint"
 const LIVES := 6                    ## 一台设备留几世的画
 const WIDE := Vector2i(960, 640)
@@ -63,6 +65,11 @@ static func is_photo(work: Dictionary) -> bool:
 	return medium_of(work) >= FILM
 
 
+## 写的字不走画画那几遍，归 ink_art.gd
+static func is_ink(work: Dictionary) -> bool:
+	return str(work.get("p", "")) == "ink"
+
+
 ## 手有多熟，0~1
 static func skill_of(work: Dictionary) -> float:
 	return clampf((float(work.get("q", 50)) - 30.0) / 58.0, 0.0, 1.0)
@@ -81,6 +88,8 @@ static func sitter_of(work: Dictionary) -> String:
 
 
 static func size_of(work: Dictionary) -> Vector2i:
+	if is_ink(work):
+		return InkArt.size_of(work)
 	return TALL if sitter_of(work) != "" else WIDE
 
 
@@ -148,6 +157,8 @@ static func _make_room() -> void:
 static func make(main: Node, work: Dictionary) -> Image:
 	if main == null or DisplayServer.get_name() == "headless":
 		return null
+	if is_ink(work):
+		return await InkArt.make(main, main.content, work, skill_of(work), InkArt.names(main))
 	var src: Image = await _sit(main, work) if sitter_of(work) != "" else null
 	if src == null:
 		src = await look(main, work)

@@ -195,7 +195,7 @@ func _fill_wall(box: VBoxContainer, grid: GridContainer) -> void:
 	var pin := int(_of(_me()).get("pin", -1))
 	var works: Array = T.list(ui.m.life.get("works") if ui.m.life is Dictionary else []).filter(func(w: Dictionary) -> bool:
 		var h: Dictionary = T.hobby(ui.m.content, str(w.p))
-		return str(w.get("by", "")) == _me() and (str(h.get("line", "")) in ["paint", "sport", "study", "music", "read"] or str(w.p) == "photo"))
+		return str(w.get("by", "")) == _me() and (str(h.get("line", "")) in ["paint", "sport", "study", "music", "read"] or str(w.p) in ["photo", "ink"]))
 	works.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		var ka := hang.find(int(a.id))
 		var kb := hang.find(int(b.id))

@@ -33,6 +33,8 @@ riddles:
   e_wj_sign: 一块招牌，两个人守着。
   e_two_names_book: 一个写，一个画，做成一本。
   e_lv_door: 门框上的正字，刷墙绕了过去。
+  e_lv_half: 春联一人写半副，写了很多年。
+  e_lv_tile: 厨房里有两块磨白的砖。
   e_lv_spoon: 一个做饭，一个照相。
   e_white_hair: 成了一家，到老还亲。
   e_star: 天上有一颗，叫 TA 的小名。
@@ -154,6 +156,8 @@ riddles:
   l_lv_cook: 饭点从来不关门。
   l_lv_grow: 花送出去的比留下的多。
   l_lv_chess: 下了一辈子棋，越下越慢。
+  l_lv_ink: 有一笔字，满街的人都认得。
+  l_lv_dance: 坐着的时候，脚尖也没停。
   l_lv_photo: 照了一辈子别人。
   l_lv_days: 街坊都说会过日子。
   l_fw_sing_out: 唱了一辈子，晚会年年请。

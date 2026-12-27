@@ -7,6 +7,7 @@ extends RefCounted
 
 const Kit := preload("res://scripts/world3d/kit3d.gd")
 const P := preload("res://scripts/ui/palette.gd")
+const Ink := preload("res://scripts/ui/ink_art.gd")
 const WOOD := Color("#8a5a38")
 const WOOD_D := Color("#5a3a28")
 const WOOD_L := Color("#c0935c")
@@ -1366,7 +1367,9 @@ func _work(w: Dictionary, main: Node) -> void:
 			if str(d.id) == str(w.p):
 				line = str(d.line)
 	var t := str(w.get("title", ""))
-	if str(w.p) in ["paint", "photo"]:
+	if str(w.p) == "ink":
+		_scroll(w, main)
+	elif str(w.p) in ["paint", "photo"]:
 		bx(0, 0, 0.015, 1.10, 0.86, 0.045, GOLD.darkened(0.25) if str(w.p) == "paint" else DARK)
 		bx(0, 0, 0.040, 1.00, 0.76, 0.012, CREAM, 0.0, 0.0, "paper")
 		_canvas(w)
@@ -1391,6 +1394,98 @@ func _work(w: Dictionary, main: Node) -> void:
 			bx(-0.02 - 0.05 * (i % 3), 0.20 - i * 0.085, 0.032, 0.50 - 0.08 * (i % 3), 0.014, 0.004, Color("#8a8478"), 0.0, 0.0, "mark")
 
 
+## 写的字：条幅带轴挂着，福字斜着贴，春联两长一横，匾是黑底金字，扇面、田字格装在框里。
+## 这台手机上写过的贴写出来的那张，没有的拿毛笔字的字体写一张
+func _scroll(w: Dictionary, main: Node) -> void:
+	var tag := Ink.tag_of(w)
+	var say := Ink.text_of(main.content if main != null and "content" in main else {}, w)
+	var tex: Texture2D = picture.call(w) if picture.is_valid() else null
+	var red := Color("#b3261e")
+	match tag:
+		"fu":
+			# 斗方是斜的：图上那块红纸也是斜的，纸片转四十五度，图再转回来
+			if tex != null:
+				_diamond(tex)
+			else:
+				bx(0, 0, 0.014, 0.74, 0.74, 0.010, red, 0.0, 0.0, "paper")
+				_brush(say, 0, 0, 0.022, 0.56, DARK)
+		"couplet":
+			var bits := say.split("|")
+			for i in 3:
+				var at := [Vector2(-0.36, -0.08), Vector2(0.36, -0.08), Vector2(0, 0.56)][i] as Vector2
+				var size := [Vector2(0.20, 1.0), Vector2(0.20, 1.0), Vector2(0.60, 0.156)][i] as Vector2
+				bx(at.x, at.y, 0.012, size.x + 0.012, size.y + 0.012, 0.008, red.darkened(0.12), 0.0, 0.0, "paper")
+				if tex != null:
+					_print(tex, Vector3(at.x, at.y, 0.019), size, [Rect2(40, 196, 104, 548), Rect2(496, 196, 104, 548), Rect2(126, 44, 388, 96)][i])
+				elif i < bits.size():
+					for n in bits[i].length():
+						var d: float = (n + 0.5) / (bits[i] as String).length() - 0.5
+						_brush(bits[i][n], at.x + (d * size.x if i == 2 else 0.0), at.y - (d * size.y if i < 2 else 0.0), 0.020, 0.13, DARK)
+		"board":
+			bx(0, 0, 0.022, 1.16, 0.46, 0.045, Color("#8a5a2b"))
+			bx(0, 0, 0.040, 1.08, 0.38, 0.020, Color("#1d1512"))
+			if tex != null:
+				_print(tex, Vector3(0, 0, 0.053), Vector2(1.08, 0.38), Rect2(74, 78, 812, 276))
+			else:
+				_brush(say, 0, 0, 0.055, 0.98 / maxf(3.0, say.length()), GOLD)
+		"scroll":
+			bx(0, 0, 0.012, 0.56, 1.10, 0.010, Color("#8d9a86"), 0.0, 0.0, "paper")
+			for y: float in [0.56, -0.56]:
+				rod(Vector3(-0.31, y, 0.022), Vector3(0.31, y, 0.022), 0.018, WOOD_D)
+			line([Vector3(-0.18, 0.57, 0.02), Vector3(0, 0.70, 0.01), Vector3(0.18, 0.57, 0.02)], 0.004, WOOD_D)
+			if tex != null:
+				_print(tex, Vector3(0, 0, 0.019), Vector2(0.54, 1.08), Rect2(56, 48, 408, 750))
+			else:
+				bx(0, 0, 0.018, 0.42, 0.84, 0.004, CREAM, 0.0, 0.0, "paper")
+				var n := mini(say.length(), 7)
+				for i in n:
+					_brush(say[i], 0, 0.38 - 0.76 * (i + 0.5) / n, 0.022, minf(0.34, 0.74 / n), DARK)
+		_:   # 田字格、临的帖、扇面、地上的水字：装在框里
+			var s := Vector2(Ink.size_of(w))
+			s *= 0.84 / maxf(s.x, s.y)
+			bx(0, 0, 0.015, s.x + 0.12, s.y + 0.12, 0.030, WOOD)
+			bx(0, 0, 0.031, s.x + 0.05, s.y + 0.05, 0.006, CREAM, 0.0, 0.0, "paper")
+			if tex != null:
+				_print(tex, Vector3(0, 0, 0.036), s)
+			else:
+				_brush(say.left(4), 0, 0, 0.038, s.x / 4.6, DARK)
+
+
+## 毛笔字：size 是一个字多高
+func _brush(t: String, x: float, y: float, z: float, size: float, col: Color) -> void:
+	var l := Label3D.new()
+	l.text = t
+	l.font = load(Ink.FACES % "kai")
+	l.font_size = 96
+	l.outline_size = 0
+	l.pixel_size = size * k / 96.0
+	l.modulate = col
+	l.shaded = true
+	l.position = at3(Vector3(x, y, z))
+	l.rotation.y = yaw
+	root.add_child(l)
+
+
+## 斜着的方纸：四个角正好是图上那块红纸的四个尖
+func _diamond(tex: Texture2D) -> void:
+	var r := 0.52
+	var u := 0.455
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for v: Vector2 in [Vector2(0, 1), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1), Vector2(0, -1), Vector2(-1, 0)]:
+		st.set_normal(Basis(Vector3.UP, yaw) * Vector3(0, 0, 1))
+		st.set_uv(Vector2(0.5 + v.x * u * 0.985, 0.5 - v.y * u * 0.985))
+		st.add_vertex(at3(Vector3(v.x * r, v.y * r, 0.014)))
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = tex
+	m.roughness = 0.9
+	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(mi)
+
+
 ## 画框里那张：这台手机上画过、存着的就贴那一张，没有的给一张色块拼的
 func _canvas(w: Dictionary) -> void:
 	var tex: Texture2D = picture.call(w) if picture.is_valid() and str(w.p) == "paint" else null
@@ -1402,12 +1497,21 @@ func _canvas(w: Dictionary) -> void:
 		orb(Vector3(-0.2 + 0.1 * (int(w.id) % 5), 0.14, 0.046), Vector3(0.09, 0.09, 0.008), Color("#f3d58a"), 14, 5)
 		bx(-0.22 + 0.13 * (int(w.id) % 4), -0.06, 0.052, 0.10, 0.22, 0.004, DARK, 0.0, 0.0, "mark")
 		return
+	_print(tex, Vector3(0, 0, 0.052), Vector2(0.88, 0.66))
+
+
+## 一张贴着图的纸片。cut 是取图上的哪一块（像素），turn 是贴歪了多少
+func _print(tex: Texture2D, at: Vector3, size: Vector2, cut := Rect2(), turn := 0.0) -> void:
 	var mi := MeshInstance3D.new()
 	var q := QuadMesh.new()
-	q.size = Vector2(0.88, 0.66) * k
+	q.size = size * k
 	mi.mesh = q
-	mi.position = at3(Vector3(0, 0, 0.052))
+	mi.position = at3(at)
+	mi.rotation = Vector3(0, yaw, turn)
 	var m := StandardMaterial3D.new()
+	if cut.has_area():
+		m.uv1_scale = Vector3(cut.size.x / tex.get_width(), cut.size.y / tex.get_height(), 1)
+		m.uv1_offset = Vector3(cut.position.x / tex.get_width(), cut.position.y / tex.get_height(), 0)
 	m.albedo_texture = tex
 	m.roughness = 0.9
 	mi.material_override = m

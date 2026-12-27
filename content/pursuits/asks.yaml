@@ -484,6 +484,58 @@
     - { label: 相机给 TA, text: 洗出来，你在画面边上，剩半个。TA 说好看。, close: 1.6 }
     - { label: 定时，一块儿照, text: 跑回来的那个是糊的，两个人都笑着。, close: 1.4, spark: true }
 
+- id: ak_ik_wish
+  p: ink
+  text: 有人站了半天，问能不能替写个福字。
+  options:
+    - { label: 写个大的, text: 双手托着走的，下台阶都没低头看。, mood: 9 }
+    - { label: 握着手，一块儿写, text: 歪了一点。人家说，自己写的，福气大。, spark: true }
+- id: ak_ik_blot
+  p: ink
+  text: 一滴墨掉在写好的纸上，就在正当中。
+  options:
+    - { label: 改成一只鸟, text: 添了两笔翅膀。这张反倒被人要走了。, spark: true }
+    - { label: 重写一张, text: 第二张比头一张好，墨点立了功。, xp: 14 }
+- id: ak_ik_old
+  p: ink
+  ages: [14, 95]
+  text: 有位老人看了会儿，说，你这一横，没站住。
+  options:
+    - { label: 请老人写一横, text: 就一横。一屋子的人都不说话了。, xp: 15 }
+    - { label: 再写一横给看, text: 写到第九横，老人点了一下头，走了。, spark: true }
+- id: ak_ik_ta
+  p: ink
+  duo: true
+  text: TA 趴在桌边看，说，写个我的名字呗。
+  options:
+    - { label: 好好写一个, text: 写完了 TA 没说话，把纸吹干，叠进兜里了。, close: 1.6 }
+    - { label: 写在手心里, text: 痒得直躲。那天吃饭，TA 用的是另一只手。, close: 1.4, mood: 5 }
+- id: ak_dn_kid
+  p: dance
+  text: 有个孩子躲在柱子后头，学你的胳膊。
+  options:
+    - { label: 放慢了跳给看, text: 柱子后头，也慢下来了。, mood: 9 }
+    - { label: 冲柱子招招手, text: 出来了，还拉出来另外两个。, spark: true }
+- id: ak_dn_song
+  p: dance
+  text: 音乐停了，磁带绞住了。满场的人都站着。
+  options:
+    - { label: 拍手，接着跳, text: 一个人拍，后来一场人都拍。带子修好了没人管。, spark: true }
+    - { label: 拿铅笔卷带子, text: 卷了十分钟，再响起来，全场叫了一声好。, mood: 9 }
+- id: ak_dn_step
+  p: dance
+  ages: [12, 80]
+  text: 旁边那位跳错了，一直往你这边撞。
+  options:
+    - { label: 跟着错, text: 你也往那边拐，两个人倒跳齐了。, mood: 10 }
+    - { label: 小声数给听, text: 数到第三遍，对上了。散场塞给你一块糖。, xp: 14 }
+- id: ak_dn_ta
+  p: dance
+  duo: true
+  text: 曲子完了，手还搭着。TA 说，下一支什么。
+  options:
+    - { label: 随便，都行, text: 下一支是快的。两个人慢慢跳完了。, close: 1.6 }
+    - { label: 还放刚才那支, text: 倒带的声音吱吱响，谁也没把手放下来。, close: 1.5 }
 - id: ak_folk_stool
   line: folk
   text: 隔壁大妈塞给你一把瓜子，让你坐下。

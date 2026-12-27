@@ -41,7 +41,7 @@ static func beside(body: Container, title: String, fs: int, text: String, p: Dic
 
 
 static func cover(p: Dictionary, age: int) -> Control:
-	if str(p.get("p", "")) == "paint" and ResourceLoader.exists(PAINT_ART):
+	if str(p.get("p", "")) in ["paint", "ink"] and ResourceLoader.exists(PAINT_ART):
 		var box := Control.new()
 		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var hung: Control = load(PAINT_ART).show_on(box, p)

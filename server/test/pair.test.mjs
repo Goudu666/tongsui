@@ -144,8 +144,18 @@ const pick = (s, r, i) => assert.equal(G("freeAskPick")(s, C, r, i), null);
   G("pairBetDue")(s, C);
   assert.equal(s.pair.win.mei, 1, "天黑了谁也没叫：更饿的那个输");
   // 叫好的话都说过一圈也有话说（从前这儿会没话，整间屋子的钟跟着停）
-  s.pair.said = X.cheer.made.concat(X.cheer.up);
-  assert.ok(G("pairCheer")(s, C, true).length > 0);
+  const gt = C.pursuits.list.find((k) => k.id === "guitar");
+  s.pair.said = X.cheer.up.map((_, i) => "u" + i).concat(X.cheer.made.map((_, i) => "m" + i));
+  assert.match(G("pairCheer")(s, C, gt, { lv: 5 }), /吉他/, "夸的是哪一样，说得出来");
+  assert.match(G("pairCheer")(s, C, gt, { made: { title: "没人来的站台", q: 80 } }), /「没人来的站台」/);
+  // 夸一句歇一阵：升级、头一回做成的两分钟，别的八分钟
+  const W = globalThis.PAIR_CHEER ?? [120, 480];
+  s.pair.t = {};
+  assert.ok(G("pairWorth")(s, "qing", gt, { made: { title: "x", q: 80 } }));
+  s.pair.t = { ch_qing: W[1] - 60 };
+  assert.ok(!G("pairWorth")(s, "qing", gt, { lv: 5 }), "才夸过");
+  s.pair.t = { ch_qing: W[1] - W[0] };
+  assert.ok(G("pairWorth")(s, "qing", gt, { lv: 5 }) && !G("pairWorth")(s, "qing", gt, { made: { title: "x", q: 80 } }));
 
   s = bet("hungry", "lead");
   s.persons.mei.needs.hunger = 20;
@@ -182,6 +192,7 @@ const pick = (s, r, i) => assert.equal(G("freeAskPick")(s, C, r, i), null);
   assert.ok(run(s, 90, (x) => x.pair.serve.qing === 1), "走过去了");
   assert.ok(s.persons.mei.needs.hunger > was + 40, "真的管饱");
   assert.ok(said(s, "serve")[0].to === "mei" && said(s, "thank")[0].to === "qing");
+  assert.ok(!said(s, "serve")[0].quiet, "头几回说出来");
   assert.ok(run(s, 60, (x) => x.free.who.qing.st === "do" && x.free.who.qing.id === id), "办完自己回来接着做");
   s.persons.mei.needs.hunger = 38;
   assert.match(hear(s, "qing", { serve: true }), /才去过/);
@@ -275,6 +286,103 @@ const pick = (s, r, i) => assert.equal(G("freeAskPick")(s, C, r, i), null);
   assert.equal(a.pr_kinds.have, 3);
 }
 
+// ---------- 4a1b. 搭伙：一直往上攒，过一级两边一起知道，到了级真多出来一样 ----------
+{
+  const L = X.bond.levels, K = globalThis.PAIR_PERKS ?? { touch: 2, talk: 3, hand: 4, kind: 5, lean: 6, gift: 7, hands: 8, old: 9, hug: 10 };
+  const s = two();
+  assert.equal(G("pairLv")(s, C), 1);
+  s.pair.xp = L[1].need - 1;
+  G("pairGain")(s, C, "serve");
+  assert.equal(G("pairLv")(s, C), 2);
+  assert.equal(said(s, "grow")[0].t, `2|${L[1].name}|${L[1].perk}`);
+  assert.ok(!said(s, "grow")[0].to && s.log.some((e) => e.text.includes("搭伙到了 2 级")));
+  G("pairGain")(s, C, "add");
+  assert.equal(said(s, "grow").length, 1, "没过级不说");
+  assert.equal(JSON.stringify(G("pairView")(s, C).bond), JSON.stringify([2, s.pair.xp]));
+  // 做成了凑到一块儿，照级数做个动作
+  for (const [age, lv, act] of [[8, 1, "photo_take"], [8, K.touch, "kin_clap"], [25, K.touch, "kin_bump"], [25, K.lean, "kin_arm"], [70, K.touch, "kin_collar"], [70, K.hug, "kin_hug"]]) {
+    const t = two(age);
+    t.pair.xp = L[lv - 1].need;
+    t.pair.meet = { go: "mei", on: false, left: 40 };
+    assert.ok(run(t, 45, (x) => ROLES.every((r) => x.free.who[r]?.err?.on && x.free.who[r].err.act === act)), `${age} 岁、搭伙 ${lv} 级：${act}`);
+  }
+  // 不用开口：没问过也自己过去
+  const k = two();
+  k.pair.xp = L[K.kind - 1].need;
+  k.persons.mei.needs.hunger = 30;
+  assert.ok(run(k, 240, (x) => !!x.pair.going.qing), "饿了，人自己过去");
+  // 接得上话：一个说完，两三秒后另一个接上
+  const t = two();
+  t.pair.xp = L[K.talk - 1].need;
+  G("pairTalk")(t, "qing", X.bond.talks[0]);
+  run(t, 4);
+  const two2 = said(t, "chat").filter((n) => X.bond.talks[0].includes(n.t));
+  assert.equal(two2.map((n) => n.by).join(), "qing,mei");
+  // 送的东西快一倍
+  const g = two(), gift = X.gifts.find((x) => x.by.includes("any"));
+  g.pair.xp = L[K.gift - 1].need;
+  g.pair.secret = { qing: { id: gift.id, n: 0, peek: 0, day: 0 } };
+  G("pairRound")(g, C, "qing", C.pursuits.list.find((d) => d.id === "guitar"), { xp: 5 });
+  assert.equal(g.pair.secret.qing.n, 2);
+}
+
+// ---------- 4a1c. 天黑那几秒：今天两个人一块儿过了什么 ----------
+{
+  const s = two();
+  G("pairOf")(s);
+  assert.equal(G("pairView")(s, C).today, undefined, "天没黑不发");
+  G("pairGain")(s, C, "serve");
+  s.pair.serve.mei++;
+  G("pairSay")(s, "serve", "{a}端来一碗面", "mei");
+  G("pairSay")(s, "step", "{a}添了一句", "qing");
+  s.free.night = 3;
+  const t = G("pairView")(s, C).today;
+  assert.equal(t.length, 7);
+  assert.ok(t[0] === X.bond.gain.serve && t[4] === 1 && t[2] === 0, "各帮几回数得对");
+  assert.ok(t[5].endsWith("端来一碗面"), "只写最要紧的一桩：" + t[5]);
+  assert.ok(t[6].length > 3, "明天有个盼头");
+  s.free.night = 0;
+  G("pairDawn")(s, C);
+  s.free.night = 3;
+  assert.ok(G("pairView")(s, C).today[0] === 0 && !G("pairView")(s, C).today[5], "天亮从头数");
+}
+
+// ---------- 4a1d. 跟 TA 点一样：不用答应，TA 这条线上下一样做成了就送过来 ----------
+{
+  const s = two(), gt = C.pursuits.list.find((k) => k.id === "guitar"), rd = C.pursuits.list.find((k) => k.id === "read");
+  s.pair.t = {};
+  const may = J(G("pairWishes")(s, C, "mei"));
+  assert.ok(may.length >= 2 && may[0][0] === "music", "点的是青手上那条线");
+  assert.match(hear(s, "mei", { want: ["paint", 0] }), /点不了/);
+  assert.match(hear(s, "mei", { want: ["没有", -3] }), /点不了/);
+  assert.equal(hear(s, "mei", { want: may[0] }), null);
+  assert.match(hear(s, "mei", { want: may[1] }), /还没送来/);
+  assert.equal(said(s, "want")[0].by, "mei");
+  assert.ok(J(G("pairView")(s, C)).want.mei.line === "music" && !J(G("pairView")(s, C)).order?.mei, "顶上写着，没送来以前不再点");
+  assert.ok(s.free.who.qing.spark >= 3, "有人等着，来劲");
+  const made = { made: { title: "没人来的站台", text: "", q: 40, with: false } }, xp = s.pair.xp || 0;
+  assert.ok(!G("pairBring")(s, C, "mei", rd, made), "自己点的不能自己做");
+  assert.ok(!G("pairBring")(s, C, "qing", rd, made), "别的线上做成的不算");
+  assert.ok(!G("pairBring")(s, C, "qing", gt, { made: { ...made.made, won: false } }), "没成的不送");
+  assert.ok(!G("pairBring")(s, C, "qing", gt, made), "刚点就做成的不算");
+  s.pair.up = (s.pair.up || 0) + 40;
+  s.persons.mei.needs.mood = 40;
+  assert.ok(G("pairBring")(s, C, "qing", gt, made));
+  assert.ok(said(s, "give")[0].t.includes("没人来的站台") && !said(s, "give")[0].to, "两边都看得见");
+  assert.ok(s.pair.meet.go === "qing" && s.persons.mei.needs.mood === 60 && s.pair.xp > xp && s.pair.given.mei === 1);
+  assert.ok(!s.pair.want.mei && !G("pairWishes")(s, C, "mei").length, "才送来，过一阵再点");
+  // 好几天没等来就不催了；存档里点的那样没了就撤
+  s.pair.t = {};
+  assert.equal(hear(s, "mei", { want: J(G("pairWishes")(s, C, "mei"))[0] }), null);
+  const old = J(s);
+  old.pair.want.mei.i = 99;
+  G("pairRepair")(old, C, []);
+  assert.ok(!old.pair.want.mei);
+  s.free.day += 6;
+  G("pairDawn")(s, C);
+  assert.ok(!s.pair.want.mei);
+}
+
 // ---------- 4a2. 好些年前合着做的，又碰上了 ----------
 {
   const s = two(40, "guitar", "read");
@@ -292,7 +400,9 @@ const pick = (s, r, i) => assert.equal(G("freeAskPick")(s, C, r, i), null);
   hear(s, "qing", { here: true });
   run(s, 20);
   hear(s, "qing", { here: true });
-  assert.equal(said(s, "back").length, 0, "一直在的不说");
+  s.free.day += 1;
+  hear(s, "qing", { here: true });
+  assert.equal(said(s, "back").length, 0, "一直在的不说，睡过一夜也不说");
   G("pairJointStart")(s, C, "song");
   s.pair.t = {};
   run(s, 140);

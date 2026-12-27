@@ -18,6 +18,7 @@ extends Node
 ##   --pages              停着的日子里隔一会儿翻开爱好那页里随便一个签（工作、街坊、盼头……），随手点一样
 ##   --join               TA 叫我一起、叫我过去听，都答应（不写就随手点）
 ##   --nest[=house,wall]  停着的日子里隔一会儿翻开「家」：点一样，再点底下那几个按键里的一个（攒、买、送、添、卖、搬家）；写了就只翻那几格
+##   --folk[=tian,ding]   停着的日子里隔一会儿翻开「街坊」：点开一位，再点「常走动」、去串个门、全翻开里的一个（docs/FOLK.md）；写了就只点那几位
 ##   --resume             接着上回那条线（同一个 --device 再开一回：隔天再上）
 ##   --solo=qing|mei      一个人过（电脑陪着），一个进程就行；--name=<名字> 给自己起名
 ##   --stage3d            无头也把 3D 舞台搭起来：剧情镜头照切，查得出镜头和别的东西抢屏幕
@@ -87,6 +88,7 @@ var _alibi_key := ""
 var life := {}          ## 画存哪儿要问是第几辈子（paint_art.gd）
 var _pair := {}        ## --pair：看到第几条了、上回翻那一页是什么时候、翻到第几个签
 const HomePage := preload("res://scripts/pursuit/parts/home.gd")
+const FolkPage := preload("res://scripts/pursuit/parts/folk.gd")
 var _hobby := {}       ## 停下来做爱好：{ turn 哪天起, days 过几天, id 哪样, at 上回按的时候, done }
 var _stops: Array = [] ## --hobby 后头还没轮到的那几回
 var _hit_on := ""      ## 这一回已经出过岔子了：等它过去，下回碰上再出下一样
@@ -552,9 +554,43 @@ func _do_nest(h: Control) -> bool:
 	return true
 
 
+## 「街坊」那一页（pursuit/parts/folk.gd）：隔十来秒翻开，点一位，再点那一位身上的一样
+func _do_folk(h: Control) -> bool:
+	if not (_has("folk") or _arg("folk") != "") or not h.on():
+		return false
+	var open: bool = m.modal.visible and h._page == "" and h._line == "folk" and m.modal_body.has_node(h.BOX)
+	if _now() - float(_hobby.get("folk", 0.0)) < 1.0 + think:
+		return open
+	if not open and (m.modal.visible or _now() - float(_hobby.get("folk", 0.0)) < 12.0):
+		return false
+	_hobby["folk"] = _now()
+	var part: RefCounted = h.part("folk")
+	if part == null or part._met().is_empty():
+		_say("folk", {"none": m.last_world.keys()})
+		return false
+	var ids: Array = Array(_arg("folk").split(",", false)) if _arg("folk") != "" else part._met().map(func(d: Dictionary) -> String: return str(d.id))
+	if not open:
+		h.open()
+		h._page = ""
+		h._pick = "visit"
+		h._line = "folk"
+		part._go(str(ids[rng.randi_range(0, ids.size() - 1)]))
+		_shot("folk")
+		return true
+	var acts: Array = m.modal_body.find_children("*", "BaseButton", true, false).filter(func(b: Node) -> bool: return not b.is_queued_for_deletion() and not b.disabled and (b is FolkPage.Bits.Key or b is FolkPage.Bits.WayTicket))
+	if acts.is_empty() or rng.randf() < 0.3:
+		m._close_modal()
+		return true
+	var a: BaseButton = acts[rng.randi_range(0, acts.size() - 1)]
+	_say("folk", {"who": part._pick, "act": "way" if a is FolkPage.Bits.WayTicket else "keep", "tie": part._tie(part._pick)})
+	a.pressed.emit()
+	_shot("folk")
+	return true
+
+
 func _do_hobby() -> bool:
 	var h: Control = m.hobby
-	if _do_nest(h) or _do_pages(h):
+	if _do_nest(h) or _do_folk(h) or _do_pages(h):
 		return true
 	if bool(_hobby.get("done", false)) and not h.on() and not _stops.is_empty():
 		_next_stop()
@@ -620,6 +656,10 @@ func _do_hobby() -> bool:
 			_hobby.done = true
 			_log("接着往前过，停了 %d 天" % int(h.state.day))
 			h.go_key.pressed.emit()
+		elif str(_hobby.id) != "" and not bool(_hobby.get("swap", false)) and not h._me().is_empty() and str(h._me().get("id", "")) != str(_hobby.id):  # 接着的是上回那样：换成要看的
+			_hobby.at = _now()
+			_hobby["swap"] = true
+			h._send({"stop": true})
 		elif h._me().is_empty() and _now() - float(_hobby.at) > 4.0:  # 叫停了、搁下了：再挑一样
 			_hobby.at = _now()
 			h.open()
@@ -649,7 +689,7 @@ func _do_pair(h: Control) -> bool:
 	if m.modal.visible and h._page == "pair" and m.modal_body.has_node(h.BOX):
 		if _now() - float(_pair.at) > 2.0 + think:
 			_pair.at = _now()
-			var can: Array = m.modal_body.find_children("*", "BaseButton", true, false).filter(func(b): return b is PairBits.Card or (b is Button and not b.text in ["先搁下这件", "不做这样了", "接着手上的", "✓ 挨着做", "各做各的"]))
+			var can: Array = m.modal_body.find_children("*", "BaseButton", true, false).filter(func(b): return b is PairBits.Card or (b is Button and not b.text in ["先搁下这件", "不做这样了", "接着手上的", "✓ 挨着做", "各做各的"])).filter(func(b): return str(_hobby.get("id", "")) == "" or not str(b.get("title")).begins_with("去添"))  # 点了名要看哪样，就别换走
 			_shot("page_" + str(q._tab))
 			if can.is_empty():
 				m._close_modal()

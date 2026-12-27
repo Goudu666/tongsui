@@ -377,3 +377,17 @@
   dc: 6.6
   pass: 过线两分。你拿尺子比着那一行，又看了一遍。
   fail: { text: 末一道大题没来得及写。铃响的时候，笔还没停。, self: { mind: 0.3, mood: -4 }, flags: [] }
+
+# ---------- 体育这条路（events/sport.yaml，docs/SPORT.md） ----------
+- event: sp_t_baton
+  option: burst
+  stat: body
+  dc: 8
+  pass: 直道上过去一个，撞线的时候过去第二个。棒子攥出了汗印子。
+  fail: { text: 冲得太猛，棒子掉了，叮叮当当滚到跑道外头。回头捡，还是跑完了。, self: { body: 0.2, mood: -4 } }
+- event: sp_y_call
+  option: go
+  stat: body
+  dc: 9
+  pass: 试训三天，走了十一个，剩四个。你的鞋磨穿了一只。
+  fail: { text: 试训头一天，那边的人热身就比你快。教练拍了拍你后背，给买的回程票。, self: { mood: -6 }, flags: [rx_sp_cut] }

@@ -86,6 +86,7 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 | `era.ts` | 年代大事：出生年代、挪关口线、乘工钱 | [ERAS.md](ERAS.md) |
 | `means.ts` `home.ts` `outside.ts` | 家境：带上对门、家里的东西、三档人家见到的不同地方 | [MEANS.md](MEANS.md) [HOME.md](HOME.md) [OUTSIDE.md](OUTSIDE.md) |
 | `pursuit.ts` `free.ts` `pursuit_{study,read,music,paint,sport}.ts` | 爱好：一轮长多少、几级、做出什么；岁数停着的那几天怎么过 | [PURSUITS.md](PURSUITS.md) |
+| `sport.ts` | 体育自己的规矩：比赛、对手、伤、两个人的账 | [SPORT.md](SPORT.md) |
 | `skill.ts` `circle.ts` `family.ts` | 成年以后：本事、人际圈子、成家和孩子 | [SKILLS.md](SKILLS.md) [CIRCLE.md](CIRCLE.md) [FAMILY.md](FAMILY.md) |
 | `knock.ts` | 敲三下：定暗号、像不像、平时敲、最后一回 | [KNOCK.md](KNOCK.md) |
 | `keep.ts` | 留一天：章末摆哪几天、各留一天、是不是同一天、谁看得见什么 | [KEEP.md](KEEP.md) |

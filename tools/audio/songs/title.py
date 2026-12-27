@@ -1,6 +1,7 @@
 """title《同岁》：未来贝斯味的流行，80 BPM（鼓按 160 的碎拍走），20 小节 60 秒，无缝循环。
 
 一架钢琴和一声「啊」先把钩子说完，攒四小节，整面墙的锯齿和弦掀开来。"""
+from . import layers
 from .engine import *
 from .theme import *
 
@@ -159,6 +160,7 @@ def build():
     for b in (BLD, DROP, POST):
         s.add(f, s.t(B(b)) - 1.4, r1)
     s.put("he", "suck", f, -30)
+    layers.arp(s, ch, (0, 9), -29.5)
     s.arc([(0, 0), (BLD, -.5), (DROP, .5), (POST, -.5)])
     s.bloom([(DROP, POST)], 5, 3, 3)
     return s

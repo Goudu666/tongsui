@@ -14,8 +14,8 @@ const STEP_SECS := 14.0
 const HERE_SECS := 30.0    ## 隔多久跟服务器报一声「我在」：隔久了没报，回来的时候 TA 这阵子做了什么说一遍
 const TURN_SECS := 9.0     ## 手上有合做的又打着赌：小签上两件轮着写
 ## 落下来一句话的那几种；step 写在小签后头，cheer 冒在头上，named 摆横幅
-const TOLD := ["joint", "part", "made", "asked", "no", "swap", "start", "bet", "win", "tie", "owe", "paid", "sly", "serve", "thank", "secret", "ready", "left", "peek", "caught", "kept", "drop", "back", "kind"]
-const CUES := {"joint": "seal", "bet": "seal", "win": "settle", "made": "settle", "serve": "bell_duet", "thank": "bell_duet", "left": "page", "kept": "settle", "ready": "page"}
+const TOLD := ["joint", "part", "made", "asked", "no", "swap", "start", "bet", "win", "tie", "owe", "paid", "sly", "serve", "thank", "secret", "ready", "left", "peek", "caught", "kept", "drop", "back", "kind", "later"]
+const CUES := {"joint": "seal", "bet": "seal", "win": "settle", "made": "settle", "serve": "bell_duet", "thank": "bell_duet", "left": "page", "kept": "settle", "ready": "page", "later": "page"}
 const NEED := {"hungry": "肚子叫了", "tired": "直打哈欠", "low": "没精打采", "wall": "卡住了"}
 
 var mine: Dictionary = {}      ## 只发给我的：偷偷做的是哪样、收着的、起过名字的

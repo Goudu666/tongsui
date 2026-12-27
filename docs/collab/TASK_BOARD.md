@@ -221,6 +221,7 @@
 | `T-CNT-27` | 「一二三」从七件添到十八件，连着两世不碰上同一件：拔河、抬水、摇大绳、推三轮、挂横幅、抬垫子、拧被罩、推车、挪树杈、抬圆桌面、坐矮了互相拉；一个年纪排满了的留给下一世 | `[CLAUDE]` | `content/events/tandem.yaml`, `server/src/{talk,world}.ts`, `client/scripts/duet/{tandem_things,tandem_stage}.gd` | 无 | `DONE` | 单子在 `docs/DUET.md` 第六节，数字在第十一节。协议、存档版本没动 |
 | `T-CNT-28` | 选了一样的，也得变点什么：在外地那二十六场里五十四处选到一块儿、各说各的结尾，加上别处常碰上的十三处，只动词 | `[CLAUDE]` | `content/events/**`, `content/story.yaml` | `T-CNT-26` | `DONE` | 写法在 `docs/DRAMA.md` 第二节；选项和数值没动 |
 | `T-CNT-29` | 从前埋下的，别让满的日子挤掉：收从前那一笔的小事一定留，平常日子先轮到它；没有下文的再少留一点，一世不变长 | `[CLAUDE]` | `server/src/{breath,world}.ts`, `server/test/breath.test.mjs`, `docs/PACE.md` | `T-GP-29` | `REVIEW` | 一世收回的伏笔 7.8 到 10.9 条，量法在 `docs/PACE.md` 第三节 |
+| `T-CNT-30` | 好好学习这条人生路：考研、读博、答辩、留校或进研究所、评教授；三十件念书人的事、十一种结局；学习十级，考试排名次、投稿会退；没赶上大学的能自考、三四十岁再考 | `[CLAUDE]` | `content/pursuits/study.yaml`, `content/events/{study,study_gates,milestones,career}.yaml`, `content/{tracks,shifts,endings,atlas}.yaml`, `server/src/pursuit_study.ts`, `docs/STUDY.md` | 爱好公共层（PR 351） | `REVIEW` | 协议、存档不变。要 Pt.2 帮忙的：写作业以外的念书动作（站着背书、黑板前讲题、实验台前记数）、大学教室和研究所里头的样子，现在借的是写作业的动作和大学门口 |
 | `T-CNT-10` | 五种出身各想要一样、怕一样，和别人成家的那位爱人是个人；隔着两个人的秘密，走完了一起看 | `[CLAUDE]` | `content/events/{wants,mate}.yaml`, `content/after/{wants,mate}.yaml`, `content/secrets.yaml`, `server/src/{arc,secret}.ts`, `client/scripts/ui/secret_card.gd`, `docs/WANTS.md` | 无 | `DONE` | 引擎先合（#233），内容跟着；不动协议和存档版本 |
 
 ---

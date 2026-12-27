@@ -371,6 +371,16 @@ lives:
     title: 扣不住的帽子
     text: "{name} 四十来岁照的毕业照，帽子小了一号。那张相片一直摆在头里，比结婚照还靠前。"
     requires: { flags: [sd_grad_cap] }
+  # 博士念到第三年不念了，去教中学
+  - id: l_quit
+    title: 第四章
+    text: "{name} 的抽屉里有本没写完的论文，停在第四章。学生翻出来问，就说：后头的归你们了。"
+    requires: { flags: [sd_quit] }
+  # 没进过大学的门，自考念完了本科（好好学习的「自学考试」）
+  - id: l_zikao
+    title: 二十张小纸
+    text: "{name} 没进过一天大学的门。二十张合格证用皮筋捆着，搬了四回家，一张没丢。"
+    requires: { flags: [sd_zk_ba] }
   # 念不进书，手底下有别的
   - id: l_bell
     title: 上课铃

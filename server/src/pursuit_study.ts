@@ -108,7 +108,7 @@ function studyPaper(x: PursuitCtx, own: StudyOwn): { made?: PursuitMade; say?: s
   if (own.out) {
     own.out--;
     if (own.out > 0) return null;
-    var odds = lifeClamp(0.12 + x.lv * 0.05 + (me.stats.mind - 8) * 0.05 + (own.rev || 0) * 0.22, 0.15, 0.95);
+    var odds = lifeClamp(0.02 + x.lv * 0.05 + (me.stats.mind - 8) * 0.05 + (own.rev || 0) * 0.22, 0.15, 0.95);
     if (freeRand(x.s) >= odds) {
       own.rev = (own.rev || 0) + 1;
       own.w = STUDY_PAPER.write - STUDY_PAPER.fix;

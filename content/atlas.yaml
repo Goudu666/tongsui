@@ -83,6 +83,8 @@ riddles:
   l_field_word: 认出了一个没人认得的字。
   l_prof: 书念到了头，又讲了几十年。
   l_lab: 念书念了一辈子，没念够。
+  l_quit: 念到第三年，不念了。
+  l_zikao: 没进过大学的门，念完了大学。
   l_late_uni: 三四十岁，又考了一回大学。
   l_bell: 书没念进去，修好过一样东西。
   l_puppet_late: 小时候戏没演成，老了补上。

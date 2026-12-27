@@ -20,9 +20,9 @@
   title: 榜底下
   text: 期末的红榜贴出来了，头一行是你的名字。第二行叫沈舟，正站在榜底下，看了很久。
   options:
-    - { id: stand, text: 也站过去，一块儿看, tags: [ gentle ], effects: { self: { charm: 0.4, mood: 3 }, flags: [ sd_top ] } }
-    - { id: run, text: 一路跑回家告诉大人, tags: [ competitive ], effects: { self: { mood: 8 }, flags: [ sd_top ] } }
-    - { id: more, text: 掉头回教室，再做一页, tags: [ patient ], effects: { self: { mind: 0.5, mood: -2 }, flags: [ sd_top ] } }
+    - { id: stand, text: 也站过去，一块儿看, tags: [ gentle ], effects: { self: { charm: 0.4, mood: 3 } } }
+    - { id: run, text: 一路跑回家告诉大人, tags: [ competitive ], effects: { self: { mood: 8 } } }
+    - { id: more, text: 掉头回教室，再做一页, tags: [ patient ], effects: { self: { mind: 0.5, mood: -2 } } }
 
 - id: sd_glasses
   kind: solo
@@ -94,9 +94,9 @@
   title: 没灭的灯
   text: 夜里起来喝水，TA 那扇窗还亮着。TA 趴在桌上，一动不动，笔还攥在手里。
   options:
-    - { id: stone, text: 往窗上扔一颗小石子, tags: [ adventure ], effects: { self: { mood: 4 }, bond: { close: 2 }, flags: [ sd_lamp ] } }
-    - { id: milk, text: 焐一袋热奶，挂在 TA 门上, tags: [ gentle ], effects: { self: { energy: -5 }, bond: { close: 3 }, flags: [ sd_lamp ] } }
-    - { id: light, text: 也点上灯，陪着坐一会儿, tags: [ patient ], effects: { self: { mind: 0.3, energy: -8 }, bond: { close: 2 }, flags: [ sd_lamp ] } }
+    - { id: stone, text: 往窗上扔一颗小石子, tags: [ adventure ], effects: { self: { mood: 4 }, bond: { close: 2 } } }
+    - { id: milk, text: 焐一袋热奶，挂在 TA 门上, tags: [ gentle ], effects: { self: { energy: -5 }, bond: { close: 3 } } }
+    - { id: light, text: 也点上灯，陪着坐一会儿, tags: [ patient ], effects: { self: { mind: 0.3, energy: -8 }, bond: { close: 2 } } }
 
 # ======================== 青年 ========================
 

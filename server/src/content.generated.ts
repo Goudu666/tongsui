@@ -90805,9 +90805,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
      },
      "other": {},
      "bond": {},
-     "flags": [
-      "sd_top"
-     ]
+     "flags": []
     },
     "after": "沈舟忽然问：「末一道你怎么算的？」你蹲下，拿石子写在地上。"
    },
@@ -90823,9 +90821,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
      },
      "other": {},
      "bond": {},
-     "flags": [
-      "sd_top"
-     ]
+     "flags": []
     },
     "after": "你妈正炒菜，听完把火关小了。那天晚上多了一盘炒鸡蛋。"
    },
@@ -90842,9 +90838,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
      },
      "other": {},
      "bond": {},
-     "flags": [
-      "sd_top"
-     ]
+     "flags": []
     },
     "after": "教室里还有一个人没走。沈舟抬头看见你，又低下头去写。"
    }
@@ -91301,9 +91295,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
      "bond": {
       "close": 2
      },
-     "flags": [
-      "sd_lamp"
-     ]
+     "flags": []
     },
     "after": "TA 猛地坐直了，往窗外看了半天，冲你比了个拳头。"
    },
@@ -91321,9 +91313,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
      "bond": {
       "close": 3
      },
-     "flags": [
-      "sd_lamp"
-     ]
+     "flags": []
     },
     "after": "第二天，空袋子洗干净了，挂在你家门上。"
    },
@@ -91342,9 +91332,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
      "bond": {
       "close": 2
      },
-     "flags": [
-      "sd_lamp"
-     ]
+     "flags": []
     },
     "after": "两扇窗亮到一点。那边先灭的。"
    }
@@ -130988,7 +130976,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "2cf31aa72954",
+ "version": "2240bdfc49ea",
  "drama": {
   "recall": {
    "letter": {
@@ -158075,6 +158063,26 @@ var CONTENT: Content = {
     }
    },
    {
+    "id": "l_quit",
+    "title": "第四章",
+    "text": "{name} 的抽屉里有本没写完的论文，停在第四章。学生翻出来问，就说：后头的归你们了。",
+    "requires": {
+     "flags": [
+      "sd_quit"
+     ]
+    }
+   },
+   {
+    "id": "l_zikao",
+    "title": "二十张小纸",
+    "text": "{name} 没进过一天大学的门。二十张合格证用皮筋捆着，搬了四回家，一张没丢。",
+    "requires": {
+     "flags": [
+      "sd_zk_ba"
+     ]
+    }
+   },
+   {
     "id": "l_bell",
     "title": "上课铃",
     "text": "{name} 家的门铃是一口旧电铃。一按，楼上楼下的孩子都往外跑，以为下课了。",
@@ -162625,6 +162633,8 @@ var CONTENT: Content = {
    "l_field_word": "认出了一个没人认得的字。",
    "l_prof": "书念到了头，又讲了几十年。",
    "l_lab": "念书念了一辈子，没念够。",
+   "l_quit": "念到第三年，不念了。",
+   "l_zikao": "没进过大学的门，念完了大学。",
    "l_late_uni": "三四十岁，又考了一回大学。",
    "l_bell": "书没念进去，修好过一样东西。",
    "l_puppet_late": "小时候戏没演成，老了补上。",

@@ -38,6 +38,8 @@ const POSED := {
 	"half": "woman", "mended": "?", "heir": "me",
 }
 const SIDE := {"tasecret": 62.0, "heir": -30.0, "hands": 34.0, "portrait": 8.0, "tafirst": 6.0, "tayears": 12.0}
+## 隔几年回同一个地方照的那几张：取一样的景，摆在一块儿看得出变了什么
+const SAME_SPOT := ["place", "placeone", "placefive", "placeten", "placethirty"]
 const WOUND := {"mended": 1, "half": 2}
 ## 画的是人的那几样：ta 是对门，me 是自己，别的是街坊的模子（stage3d.gd 的 FOLK_LOOK）
 const SITTER := {
@@ -204,10 +206,23 @@ static func look(main: Node, work: Dictionary) -> Image:
 	return img
 
 
-## 照相的人自己取景：不出屏幕上那一框（框外头没搭景），往里凑近，偏一点。一张一个样
+## 同一个地方从前照过的头一张。没有就是空的
+static func before(works: Array, work: Dictionary) -> Dictionary:
+	var out := {}
+	if not str(work.get("m", "")) in SAME_SPOT:
+		return out
+	for w: Variant in works:
+		if w is Dictionary and str(w.get("p", "")) == "photo" and str(w.get("m", "")) in SAME_SPOT and str(w.get("by", "")) == str(work.get("by", "")) \
+				and int(w.get("id", 0)) != int(work.get("id", 0)) and int(w.get("age", 0)) < int(work.get("age", 0)) \
+				and (out.is_empty() or int(w.get("age", 0)) < int(out.get("age", 0))):
+			out = w
+	return out
+
+
+## 照相的人自己取景：不出屏幕上那一框（框外头没搭景），往里凑近，偏一点。一张一个样，回同一个地方照的除外
 static func _frame(cam: Camera3D, work: Dictionary) -> void:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("%s%d" % [work.get("m", ""), int(work.get("id", 0))])
+	rng.seed = hash("place") if str(work.get("m", "")) in SAME_SPOT else hash("%s%d" % [work.get("m", ""), int(work.get("id", 0))])
 	var near := rng.randf_range(0.52, 0.72)
 	var tall := cam.fov
 	var wide := rad_to_deg(2.0 * atan(tan(deg_to_rad(tall) / 2.0) * float(WIDE.x) / WIDE.y))

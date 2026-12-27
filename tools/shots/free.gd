@@ -377,6 +377,15 @@ func _run() -> void:
 			_world(on, d[2], d[3], "listen" if d[0] == "photo" else null)
 			await _wait(0.6)
 		on.who.qing.k = 9
+		if d[0] == "photo":  # 五年前在这儿照过一张：春天、早上，存在这台设备上，和今天的并排
+			load("res://scripts/ui/day_album.gd").line = "shots"
+			var first := {"id": 5, "p": "photo", "m": "place", "by": "qing", "with": false, "age": 25, "turn": 50, "title": "河边栏杆那张", "q": 44, "tag": "photo", "at": "%s|%d|spring|480|0" % [main.world.scene.id, _spot(d[3])[0]]}
+			main.life["works"] = [first]
+			main.world.set_season("winter")
+			await _wait(1.5)
+			await load("res://scripts/pursuit/paint_art.gd").of(main, first)
+			main.world.set_season("autumn")
+			await _wait(1.5)
 		if d[4].get("made", {}).has("work"):
 			d[4].made.work.at = "%s|%d|autumn|1010|1" % [main.world.scene.id, _spot(d[3])[0]]
 		on.who.qing.last = d[4]

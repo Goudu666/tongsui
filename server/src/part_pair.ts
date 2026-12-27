@@ -92,6 +92,9 @@ var PAIR_NEAR = 84;
 var PAIR_AWAY = 360;
 /** 做成的东西隔几年能再碰上一回 */
 var PAIR_LATER = 7;
+/** 盼头里「满几件」的几级；一辈子要合着做过几样不一样的 */
+var PAIR_STEPS = [4, 8, 14, 22, 32, 45];
+var PAIR_KINDS = 20;
 /** 挨着做的时候站多远：平常、TA 在水里或者绕着跑的 */
 var PAIR_SIDE = [130, 230];
 /** 端茶倒水、挂牌子：现实里几秒（平常快慢的一天） */
@@ -964,13 +967,23 @@ function pairSight(s: LifeState, c: Content, role: Role): any {
   return { secret: x ? x.id : "", box: P.box[role] ? P.box[role]!.id : "", kept: P.kept, done: P.done, sly: P.sly };
 }
 
-/** 盼头：手上那件，和一辈子做成十件 */
+/** 盼头：手上那件、这几年再攒几件、一辈子做过二十样不一样的。刚做到的也要报一回满的，挂着它的那一格才知道成了 */
 function pairAims(s: LifeState, c: Content, role: Role): AimDef[] {
   var P = s.pair, out: AimDef[] = [];
   if (!P || !c.pursuits || !c.pursuits.pair || !pairBoth(s)) return out;
-  var j = P.joint && pairFind(c.pursuits.pair.joints, P.joint.id);
-  if (j) out.push({ id: "pr_joint_" + j.id, span: "now", name: "和" + s.persons![lifeOther(role)].name + "做成" + j.name, have: pairSum(P.joint!.parts), need: pairSum(P.joint!.need), done: "做成了" + j.name });
-  out.push({ id: "pr_ten", span: "life", name: "两个人做成十件东西", have: Math.min(10, P.done.length), need: 10, unit: "件", done: "做成了十件，件件两个名字" });
+  var now = P.joint || P.naming, j = now && pairFind(c.pursuits.pair.joints, now.id), n = P.done.length, kinds: string[] = [];
+  if (j) {
+    var need = pairNeedAll(j), have = P.joint ? pairSum(P.joint.parts) : need;
+    if (P.joint) need = pairSum(P.joint.need);
+    out.push({ id: "pr_joint_" + j.id, span: "now", name: "和" + s.persons![lifeOther(role)].name + "做成" + j.name, have: have, need: need, done: "做成了" + j.name });
+  }
+  for (var i = 0; i < PAIR_STEPS.length; i++) {
+    var step = PAIR_STEPS[i];
+    out.push({ id: "pr_n_" + step, span: "years", name: "两个人合着做满 " + step + " 件", have: Math.min(n, step), need: step, unit: "件", done: "满 " + step + " 件了，件件写着两个名字" });
+    if (step > n) break;
+  }
+  P.done.forEach(function (d) { if (kinds.indexOf(d.id) < 0) kinds.push(d.id); });
+  out.push({ id: "pr_kinds", span: "life", name: PAIR_KINDS + " 样不一样的都合着做过", have: Math.min(PAIR_KINDS, kinds.length), need: PAIR_KINDS, unit: "样", done: PAIR_KINDS + " 样都做过了，没有一样是一个人做得成的" });
   return out;
 }
 

@@ -264,6 +264,17 @@ const pick = (s, r, i) => assert.equal(G("freeAskPick")(s, C, r, i), null);
   assert.match(hear(b, "mei", { open: 1 }), /没有/);
 }
 
+// ---------- 4a1. 盼头：做到了的也报一回满的，下一级接着摆出来 ----------
+{
+  const s = two(), one = (id) => ({ id, title: id, age: 20, who: { qing: 2, mei: 2 } }), aims = () => Object.fromEntries(G("pairAims")(s, C, "qing").map((a) => [a.id, a]));
+  s.pair.done = ["song", "tape", "song", "kite"].map(one);
+  let a = aims();
+  assert.equal(a.pr_n_4.have, 4);
+  assert.equal(a.pr_n_8.have, 4);
+  assert.ok(!a.pr_n_14);
+  assert.equal(a.pr_kinds.have, 3);
+}
+
 // ---------- 4a2. 好些年前合着做的，又碰上了 ----------
 {
   const s = two(40, "guitar", "read");

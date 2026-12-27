@@ -108,7 +108,7 @@ const pass = (s, days, each) => { for (let m = 0; m < days * 930 && s.free; m +=
   G("nestHang")(s, C, "qing");
   const hung = G("nestOf")(s).qing.hang.map((id) => s.works.find((w) => w.id === id).p);
   assert.ok(hung.includes("ink") && hung.includes("photo"), `墙上字和照片都有：${hung}`);
-  assert.deepEqual([hobby("ink").shelf, hobby("dance").shelf, hobby("ink").line, hobby("dance").line], ["paint", "music", "live", "live"], "按钮页摆在画画、音乐那两栏，不算会画画、会乐器");
+  assert.deepEqual([hobby("ink").line, hobby("dance").line], ["live", "live"], "算过日子这条线，不算会画画、会乐器");
   console.log("✓ 书法：春联一年一副，写的字上得了墙");
 }
 

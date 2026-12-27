@@ -154379,7 +154379,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "47a4a05b2638",
+ "version": "7d9b17b4af7c",
  "drama": {
   "recall": {
    "letter": {
@@ -254321,7 +254321,6 @@ var CONTENT: Content = {
    {
     "id": "ink",
     "line": "live",
-    "shelf": "paint",
     "name": "书法",
     "ages": [
      6,
@@ -256091,7 +256090,6 @@ var CONTENT: Content = {
    {
     "id": "dance",
     "line": "live",
-    "shelf": "music",
     "name": "跳舞",
     "ages": [
      5,

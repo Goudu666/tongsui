@@ -29,11 +29,6 @@ static func line(content: Dictionary, id: String) -> Dictionary:
 	return {}
 
 
-## 这样爱好在按钮页摆在哪条线底下：书法摆在画画那栏、跳舞摆在音乐那栏，别的就是自己那条线
-static func shelf_of(h: Dictionary) -> String:
-	return str(h.get("shelf", h.get("line", "")))
-
-
 static func hobbies(content: Dictionary) -> Array:
 	return list(dict(content.get("pursuits")).get("list"))
 
@@ -250,7 +245,7 @@ static func doing(content: Dictionary, d: Dictionary) -> String:
 			return str(HEARING.get(str(d.get("id", "")), "坐在旁边听"))
 		"sleep":
 			return "睡了"
-	return ("轮着来 · " if bool(d.get("mix", false)) else "") + _name(content, d)
+	return _name(content, d)
 
 
 ## TA 要弹给我听、写了等我来画：叫我过去那一句

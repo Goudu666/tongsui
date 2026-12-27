@@ -39,8 +39,6 @@ interface PursuitWay {
 
 interface PursuitDef {
   id: string; line: string; name: string; ages: [number, number];
-  /** 按钮页摆在哪条线底下（书法摆在画画那栏）。只管摆，规矩还照 line 算 */
-  shelf?: string;
   requires: { flags?: string[]; notFlags?: string[] };
   counts: string[]; ranks: string[]; ways: PursuitWay[];
   /** 口子（pursuit_<线>.ts）里发的标记，登记在这儿 */

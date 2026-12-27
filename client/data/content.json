@@ -1,5 +1,5 @@
 {
- "version": "47a4a05b2638",
+ "version": "7d9b17b4af7c",
  "drama": {
   "recall": {
    "letter": {
@@ -254309,7 +254309,6 @@
    {
     "id": "ink",
     "line": "live",
-    "shelf": "paint",
     "name": "书法",
     "ages": [
      6,
@@ -256079,7 +256078,6 @@
    {
     "id": "dance",
     "line": "live",
-    "shelf": "music",
     "name": "跳舞",
     "ages": [
      5,

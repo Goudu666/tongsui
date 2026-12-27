@@ -1,0 +1,49 @@
+# 水族馆：从马路对面右头进来，一整张图都在屋里。大水槽、水母、企鹅，看都不另收钱；喂企鹅的小鱼一块钱一条。写法见 building.yaml 文件头。
+
+id: aquarium
+name: 水族馆
+width: 3200
+unlock: { minAge: 5 }
+
+areas:
+  - { id: aq_hall, name: 水族馆大厅, span: [ 0, 800 ], floor: 0 }
+  - { id: aq_tank, name: 大水槽, span: [ 800, 2150 ], floor: 0 }
+  - { id: aq_jelly, name: 水母屋, span: [ 2150, 3200 ], floor: 0 }
+
+exits:
+  - { id: to_across, at: 60, to: across, arrive: 5440, label: 出门 }
+
+spots:
+  - { id: aq_penguin, at: 520, area: aq_hall, actions: [ penguin_watch, penguin_feed, chat ] }
+  - { id: aq_glass, at: 1180, area: aq_tank, actions: [ tank_watch, sketch, chat ] }
+  - { id: aq_steps, at: 1700, area: aq_tank, actions: [ whale_wait, chat ] }
+  - { id: aq_star, at: 2390, area: aq_jelly, actions: [ star_touch ] }
+  - { id: aq_moon, at: 2780, area: aq_jelly, actions: [ jelly_watch, sketch, chat ] }
+
+npcs:
+  - id: aq_ticket
+    name: 检票的
+    at: 230
+    slots: [ morning, am, pm, evening ]
+    lines:
+      childhood:
+        - 里头黑，手拉着手走。
+      default:
+        - 三点喂鱼，晚了就只剩看它们消食了。
+  - id: aq_diver
+    name: 喂鱼的潜水员
+    at: 2010
+    slots: [ am, pm, evening ]
+    lines:
+      childhood:
+        - 鲸鲨不咬人，它的嗓子眼儿还没你拳头大。
+      default:
+        - 在里头听不见外边说话。你们冲我招手，我都看见了。
+      old:
+        - 那只海龟岁数比我大，我得管它叫哥。
+
+art: |
+  整张图在屋里，墙是深蓝的，亮的只有水。大厅一张弧形的检票台，一盏暖灯；墙上一面玻璃，后头是冰台子和七八只企鹅，水里还有两只。
+  往里走是大水槽：十二米宽的一整面玻璃，光从水面一道道斜下来，沙丁鱼抱成一团转，鳐鱼、海龟慢慢过，鲸鲨隔一会儿来一趟。玻璃前头两级台阶铺着毯子，坐着看。
+  最里头是水母屋，更黑，一整墙水母一收一放，颜色从蓝变到粉，再变回来。墙边一个矮矮的触摸池，里头三颗海星。
+  地上一直晃着水的影子。

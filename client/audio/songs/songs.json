@@ -395,7 +395,8 @@
      "seaside",
      "park",
      "greatwall",
-     "blossom"
+     "blossom",
+     "beacon"
     ]
    },
    "credits": [
@@ -590,7 +591,8 @@
    "place": {
     "scenes": [
      "villa",
-     "nook"
+     "nook",
+     "ownshop"
     ]
    },
    "credits": [
@@ -729,7 +731,9 @@
    "place": {
     "scenes": [
      "lantern",
-     "snowtown"
+     "snowtown",
+     "lijiang",
+     "dunes"
     ]
    },
    "credits": [
@@ -990,7 +994,8 @@
    "place": {
     "scenes": [
      "village",
-     "zoo"
+     "zoo",
+     "steppe"
     ]
    },
    "credits": [

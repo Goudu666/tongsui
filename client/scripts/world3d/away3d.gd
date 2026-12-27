@@ -320,7 +320,8 @@ func _market(x0: float, x1: float) -> void:
 	open_dry.append(_dry_lo.size())
 	_dry(Vector3(x0 + 0.15, -0.05, -2.95), Vector3(x1 - 0.15, 3.0, -0.35))
 	# 微潮深色夜市区地砖
-	bx("wet_tile", x0, x1, -0.08, 0.008, -4.6, 1.32)
+	bx("wet_tile", x0, x1, -0.08, 0.008, -4.6, -0.50)
+	bx("steel_dark", x0, x1, -0.08, 0.012, -0.50, -0.40)     # 一溜排水的铁篦子：走道从这头到那头是一种砖，不在当中断成一明一暗两块
 	# 摊子后头只有一溜一层的小门脸，矮矮的一条；城在它们后头直着拔上去
 	for seg: Array in [[16.0, 20.0], [21.6, 25.7]]:
 		bx("far_tower_b", float(seg[0]), float(seg[1]), 0.0, 3.0, -7.4, -4.4)

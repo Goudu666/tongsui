@@ -11,6 +11,7 @@ extends Node3D
 
 const Kit := preload("res://scripts/world3d/kit3d.gd")
 const Plum := preload("res://scripts/world3d/plum3d.gd")
+const Twigs := preload("res://scripts/world3d/twig3d.gd")
 const Sky3D := preload("res://scripts/world3d/sky3d.gd")
 const SURF := preload("res://shaders/3d/surface.gdshader")
 const GRAIN := preload("res://art3d/grain/grain.png")  ## 八层细纹（tools/art/build_grain.py）
@@ -1199,11 +1200,15 @@ func _tree(at: Vector3, s: float, kind: String) -> void:
 	tube("trunk", PackedVector3Array([at, at + Vector3(0.05, trunk_h * 0.5, 0.02), at + Vector3(-0.05, trunk_h, 0.0)]), 0.16 * s, 8, 0.11 * s)
 	var crown := at + Vector3(0, trunk_h, 0)
 	var tips: Array = []
+	var limbs: Array = []
 	for i in 5:
 		var a := TAU * float(i) / 5.0 + _rng.randf() * 0.5
 		var tip := crown + Vector3(cos(a) * 1.3 * s, (1.2 + _rng.randf() * 1.1) * s, sin(a) * 0.9 * s)
-		tube("trunk", PackedVector3Array([crown, crown.lerp(tip, 0.5) + Vector3(0, 0.25 * s, 0), tip]), 0.08 * s, 6, 0.025 * s)
+		var limb := PackedVector3Array([crown, crown.lerp(tip, 0.5) + Vector3(0, 0.25 * s, 0), tip])
+		tube("trunk", limb, 0.08 * s, 6, 0.025 * s)
+		limbs.append([limb, 0.08 * s, 0.025 * s])
 		tips.append(tip)
+	Twigs.grow(self, limbs, s, kind)
 	var mat := ShaderMaterial.new()
 	mat.shader = FOLIAGE
 	var holder := Node3D.new()
@@ -1544,6 +1549,8 @@ var _by_season: Array = []  ## [Node3D, 哪几季有]，_props_in 搭的
 
 func set_season(season: String) -> void:
 	_season_now = season
+	if season == "winter":
+		Twigs.sprout(self)
 	for g: Array in _by_season:
 		(g[0] as Node3D).visible = season in (g[1] as Array)
 	if _mats.has("crowdcard"):  # 远处的人也换季：夏天、冬天各有一张（tools/shots/crowd_atlas.gd）
@@ -1581,6 +1588,15 @@ func _tint_leaves() -> void:
 		elif kind == "far_maple":   # 隔着河的红叶：空气会洗淡，先多给几成
 			a = {"autumn": Color("#8c1c20"), "spring": Color("#2f6a4c"), "summer": Color("#1f4c42")}.get(season, a)
 			b = {"autumn": Color("#ff5a22"), "spring": Color("#a6cc62"), "summer": Color("#6ea04c")}.get(season, b)
+		elif kind == "bamboo":      # 竹子四季都绿，秋天只是黄一点
+			a = {"spring": Color("#4c7d3e"), "autumn": Color("#7f8c38"), "winter": Color("#486a4a")}.get(season, Color("#2f6c42"))
+			b = {"spring": Color("#b8d06a"), "autumn": Color("#dccb62"), "winter": Color("#9db06e")}.get(season, Color("#92c254"))
+		elif kind == "poplar":      # 胡杨：秋天金黄，不红；别的时候也比别的树黄一点
+			a = {"spring": Color("#5d7d3e"), "autumn": Color("#c98a1c")}.get(season, Color("#4a7440"))
+			b = {"spring": Color("#b4c662"), "autumn": Color("#ffd23c")}.get(season, Color("#9ab854"))
+		if kind == "pine":          # 海边的松：一年到头墨绿
+			a = Color("#23493f")
+			b = Color("#7f9c50") if season != "winter" else Color("#6a8458")
 		if kind == "hedge":
 			a = Color("#24463f")
 			b = Color("#5a7d4a")
@@ -1593,7 +1609,7 @@ func _tint_leaves() -> void:
 			b = b.darkened(0.42)
 		mat.set_shader_parameter("leaf", a)
 		mat.set_shader_parameter("leaf2", b)
-		(f[0] as Node3D).visible = season != "winter" or kind == "hedge"
+		(f[0] as Node3D).visible = season != "winter" or kind in ["hedge", "bamboo", "pine"]
 
 
 ## 颜色跟着歌走（stage3d 在换图、长大的时候喊）：树叶和水一起偏过去

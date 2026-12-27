@@ -40,9 +40,10 @@ Goudu 12-22 原话：「我是希望你一开始投胎就有富贵贫穷（这�
 | 楼下那条街 | `street` | 3 |
 | 庙会、电影院、游乐场（新） | `fair` `cinema` `funfair` | 3 |
 | 动物园、百货大楼、老街、河口饭店、8 路公交车、游戏厅（新） | `zoo` `store` `lane` `hotel` `bus` `arcade` | 3 |
-| 长城、雪乡（坐火车去，新） | `greatwall` `snowtown` | 8 |
+| 长城、雪乡、草原、漓江、月牙泉、灯塔岛（坐火车去，新） | `greatwall` `snowtown` `steppe` `lijiang` `dunes` `beacon` | 8 |
 | 海河边、放灯的河湾、花堤（新） | `river` `lantern` `blossom` | 5 |
 | 大学校园（从河对岸进，新） | `campus` | 6 |
+| 水族馆（从河对岸进，新） | `aquarium` | 5 |
 | 小学、图书馆（新）、火车站（新） | `primary` `library` `station` | 6 |
 | 中学 | `middle` | 12 |
 | 河对岸 | `across` | 殷实、富贵 6 岁，别人 12 岁以后 |
@@ -114,6 +115,8 @@ requires:
 TA 正好住老楼的，两个人从这天起成了真对门：`p_apart` 换成 `p_door`，再加一个 `p_moved_door`（这辈子半路搬成的对门），还不认识的当天就算认识。两个人在年代卡上各看见一句（`hits.door` 的 `self` 和 `other`，`{ta}` 是对方的名字）。
 
 成了一家也搬。生在两处的两个人（`p_married` 加 `p_apart`）三十岁起都在新家 `newhome` 醒来，没买房的也一样（`world.ts` 的 `worldHomeBed`，`newhome.yaml` 的 `unlock`）；一方先走了，剩下的那个还住那儿。`abode` 不动，落地那两家还在，客户端的路牌改写「回老屋」「去TA家老屋」（`near.gd` 的 `moved_out`，买了房的也这么写）。真对门的不搬。
+
+开了店的有自己的店 `ownshop`（老街 `lane` 当中那条窄巷进去）：左边一间归青，右边一间归梅，两个人一起守的在店主那边。谁开着店，两个人都进得去；谁也没开，进不去，老街上也不挂牌子（scene 的 `trade`，`world.ts` 的 `worldSceneLock`，客户端 `world_view.gd` 的 `vacant`）。
 
 租房的也搬。三十岁安家那一关（`m_settle`）选了「在附近租一间」（`home_rent`）或「两家合住一个院」（`home_share`）的，住进车铺后头的小院 `nook`：左屋是青的床，右屋是梅的床，中间一个院子（`world.ts` 的 `worldLodged`）。成了一家的住一间，一个人租了另一个人跟着搬；后来买了房就去新家。小院在 `maps/nook.yaml` 里标 `lodge: true`：住那儿的人和 TA 的对门进得来，没人住的时候街上不挂它的牌子（`world_view.gd` 的 `vacant`）。
 

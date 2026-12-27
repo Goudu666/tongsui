@@ -131,6 +131,52 @@
    }
   }
  ],
+ "aquarium": [
+  {
+   "id": "aq_ticket",
+   "name": "检票的",
+   "at": 230,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "morning",
+    "am",
+    "pm",
+    "evening"
+   ],
+   "lines": {
+    "childhood": [
+     "里头黑，手拉着手走。"
+    ],
+    "default": [
+     "三点喂鱼，晚了就只剩看它们消食了。"
+    ]
+   }
+  },
+  {
+   "id": "aq_diver",
+   "name": "喂鱼的潜水员",
+   "at": 2010,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "am",
+    "pm",
+    "evening"
+   ],
+   "lines": {
+    "childhood": [
+     "鲸鲨不咬人，它的嗓子眼儿还没你拳头大。"
+    ],
+    "default": [
+     "在里头听不见外边说话。你们冲我招手，我都看见了。"
+    ],
+    "old": [
+     "那只海龟岁数比我大，我得管它叫哥。"
+    ]
+   }
+  }
+ ],
  "arcade": [
   {
    "id": "arcade_boss",
@@ -255,6 +301,51 @@
     ],
     "middle": [
      "又是寄那个地址？我都背下来了。"
+    ]
+   }
+  }
+ ],
+ "beacon": [
+  {
+   "id": "be_keeper",
+   "name": "守灯塔的",
+   "at": 2400,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "morning",
+    "am",
+    "pm",
+    "evening",
+    "night"
+   ],
+   "lines": {
+    "childhood": [
+     "灯塔不会走路，所以船才找得着它。"
+    ],
+    "default": [
+     "四只猫，都是坐补给船来的，来了就没走。"
+    ],
+    "old": [
+     "我替别人亮了四十年，船上的人我一个也不认识。"
+    ]
+   }
+  },
+  {
+   "id": "be_boatman",
+   "name": "开渡船的",
+   "at": 590,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "morning",
+    "am",
+    "pm",
+    "evening"
+   ],
+   "lines": {
+    "default": [
+     "末一班看天，不看表。起雾了就都住下。"
     ]
    }
   }
@@ -593,6 +684,53 @@
     ],
     "default": [
      "台子还是这张，缺的那个角是我磕的。"
+    ]
+   }
+  }
+ ],
+ "dunes": [
+  {
+   "id": "du_seller",
+   "name": "卖杏皮水的",
+   "at": 1400,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "morning",
+    "am",
+    "pm",
+    "evening"
+   ],
+   "lines": {
+    "childhood": [
+     "慢点喝，冰的。喝急了脑门疼。"
+    ],
+    "default": [
+     "杏干是自家晒的，喝完再给你添半杯。"
+    ]
+   }
+  },
+  {
+   "id": "du_driver",
+   "name": "牵骆驼的",
+   "at": 2670,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "morning",
+    "am",
+    "pm",
+    "evening"
+   ],
+   "lines": {
+    "childhood": [
+     "它起来的时候先抬后腿，抓紧前头。"
+    ],
+    "old": [
+     "您慢着，这头最稳，驮过九十岁的。"
+    ],
+    "default": [
+     "骆驼不咬人，它就是嘴闲不住。"
     ]
    }
   }
@@ -1067,6 +1205,53 @@
    }
   }
  ],
+ "lijiang": [
+  {
+   "id": "li_boatman",
+   "name": "撑筏的老人",
+   "at": 1440,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "morning",
+    "am",
+    "pm",
+    "evening"
+   ],
+   "lines": {
+    "childhood": [
+     "鱼鹰脖子上那根绳，是叫它别吃独食。"
+    ],
+    "old": [
+     "我撑了五十年，山还是没认全。"
+    ],
+    "default": [
+     "坐稳，手别伸水里。伸也行，凉快。"
+    ]
+   }
+  },
+  {
+   "id": "li_noodle",
+   "name": "卖米粉的",
+   "at": 2260,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "morning",
+    "am",
+    "pm",
+    "evening"
+   ],
+   "lines": {
+    "childhood": [
+     "小孩少放辣，自己夹酸豆角。"
+    ],
+    "default": [
+     "先拌着吃，剩一口再加汤。"
+    ]
+   }
+  }
+ ],
  "market": [
   {
    "id": "soy_seller",
@@ -1326,6 +1511,24 @@
     "old": [
      "住了这些年，这院子早就算你们的了。",
      "我那把钥匙，你也拿一把。"
+    ]
+   }
+  }
+ ],
+ "ownshop": [
+  {
+   "id": "own_landlord",
+   "name": "收房租的房东",
+   "at": 1420,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "am",
+    "pm"
+   ],
+   "lines": {
+    "default": [
+     "门脸不大，朝南。人来人往的，看得见。"
     ]
    }
   }
@@ -1794,6 +1997,56 @@
     ],
     "default": [
      "现在的车不等人，早点进站。"
+    ]
+   }
+  }
+ ],
+ "steppe": [
+  {
+   "id": "step_host",
+   "name": "包里的大姐",
+   "at": 760,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "morning",
+    "am",
+    "pm",
+    "evening"
+   ],
+   "lines": {
+    "childhood": [
+     "碗里的喝完，壶里还有一壶。"
+    ],
+    "old": [
+     "您二位坐垫子上，地凉。"
+    ],
+    "default": [
+     "到了草原先喝茶，喝完再看天。"
+    ]
+   }
+  },
+  {
+   "id": "step_herder",
+   "name": "放马的",
+   "at": 2740,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "morning",
+    "am",
+    "pm",
+    "evening"
+   ],
+   "lines": {
+    "childhood": [
+     "站它看得见的地方，它就不怕你。"
+    ],
+    "teen": [
+     "想学骑马，先学会给它刷毛。"
+    ],
+    "default": [
+     "白的那匹脾气好，红的那匹跑得快。"
     ]
    }
   }

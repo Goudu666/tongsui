@@ -409,6 +409,17 @@ FOLKS = {
     "cam_bikes": (look(M, "old", ("ink", 0.35), hat=("cap", ("qing", 0.5))), A.act_gaze, False, ["talk", "dots"]),
     "bloom_painter": (look(M, "middle", ("qing", 0.35), hat=("cap", ("paper",))), A.act_gaze, False, ["dots", "note"]),
     # 雪乡：卖冻梨的、赶爬犁的
+    "aq_ticket": (look(F, "young", WHITE, coat=("qing", 0.45)), A.act_gaze, False, ["talk", "note"]),
+    "aq_diver": (look(M, "young", ("ink", 0.7), hat=("cap", ("qing", 0.3))), A.act_gaze, False, ["talk", "dots"]),
+    "be_keeper": (look(M, "old", ("qing", 0.55), hat=("cap", ("ink", 0.5))), A.act_gaze, False, ["dots", "talk"]),
+    "be_boatman": (look(M, "middle", ("ink", 0.35), hat=("cap", ("mei", 0.4))), A.act_gaze, False, ["talk", "dots"]),
+    "own_landlord": (look(M, "old", ("ink", 0.4), hat=("cap", ("qing", 0.5))), A.act_gaze, False, ["talk", "dots"]),
+    "du_seller": (look(F, "middle", ("qing", 0.5), apron=APRON), A.act_gaze, False, ["talk", "note"]),
+    "du_driver": (look(M, "middle", ("mei", 0.5), hat=("cap", ("ink", 0.4))), A.act_gaze, False, ["dots", "talk"]),
+    "li_boatman": (look(M, "old", ("qing", 0.6), hat=("cap", ("ink", 0.4))), A.act_gaze, False, ["dots", "talk"]),
+    "li_noodle": (look(F, "middle", ("mei", 0.6), apron=APRON), A.act_gaze, False, ["talk", "note"]),
+    "step_host": (look(F, "middle", ("mei", 0.6), apron=APRON), A.act_gaze, False, ["talk", "note"]),
+    "step_herder": (look(M, "middle", ("qing", 0.6), hat=("cap", ("ink", 0.4))), A.act_gaze, False, ["dots", "talk"]),
     "snow_pear_seller": (look(F, "old", ("mei", 0.6), apron=APRON), A.act_gaze, False, ["talk", "note"]),
     "snow_sledder": (look(M, "old", ("qing", 0.6), hat=("cap", ("ink", 0.4))), A.act_gaze, False, ["dots", "talk"]),
     # 放灯的河湾：扎灯的、看船的

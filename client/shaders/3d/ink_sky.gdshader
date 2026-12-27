@@ -19,6 +19,7 @@ uniform float disc_r = 0.05;       // 日月的半径（弧度上下）
 uniform float cloud_amt = 0.45;
 uniform float night_k = 0.0;
 uniform float dot_px = 5.0;         // 网点一格多少像素，stage3d 按分辨率给
+uniform float galaxy = 0.0;         // 银河：没有城里灯光的地方（草原）夜里才看得见，0 到 1
 uniform float town = 0.0;           // 天边一排远楼：城里的图是 1，海边、乡下是 0
 uniform float sky_height = 0.2;    // 画面里能看到多高的天（方向的 y），三块颜色按它铺
 
@@ -74,6 +75,21 @@ void sky() {
 			vec2 f = abs(fract(sp) - spot);
 			float star = step(sqrt(f.x) + sqrt(f.y), sqrt(s)) * step(0.70, hash2(cell + 2.0)) * step(0.12, h);
 			c = mix(c, PAPER, star * mix(0.55, 0.95, smoothstep(0.06, 0.12, s)));
+		}
+		if (galaxy > 0.0 && night_k > 0.4) {   // 银河：斜着一道，分三层颜色往里亮，当中一条暗缝，里头的星星密
+			vec2 g = vec2(az, d.y) - vec2(-0.06, 0.16);
+			float along = g.x * 0.80 + g.y * 0.60;
+			float off = g.y * 0.80 - g.x * 0.60 + 0.018 * sin(along * 9.0);
+			float body = exp(-off * off / 0.0052) * (0.55 + 0.75 * noise2(vec2(along * 9.0, off * 22.0)));
+			body -= 0.55 * exp(-off * off / 0.00022) * smoothstep(0.30, 0.62, noise2(vec2(along * 14.0 + 3.0, off * 30.0)));
+			float k = galaxy * smoothstep(0.4, 0.9, night_k) * (1.0 - smoothstep(0.42, 0.60, cloud_amt));
+			c = mix(c, vec3(0.36, 0.34, 0.72), k * 0.42 * smoothstep(0.16, 0.30, body));
+			c = mix(c, vec3(0.62, 0.50, 0.84), k * 0.40 * smoothstep(0.44, 0.56, body));
+			c = mix(c, vec3(0.98, 0.86, 0.90), k * 0.42 * smoothstep(0.74, 0.90, body));
+			vec2 mp = vec2(az, d.y) * 62.0;
+			vec2 mc = floor(mp);
+			float dust = step(length(fract(mp) - 0.2 - 0.6 * vec2(hash2(mc + 31.0), hash2(mc + 47.0))), 0.05 + 0.07 * hash2(mc + 5.0)) * step(1.0 - 0.10 - 0.55 * clamp(body, 0.0, 1.0), hash2(mc + 61.0));
+			c = mix(c, PAPER, k * dust * 0.85);
 		}
 		// 日月：一张圆纸片。太阳低的时候，天边横着漫开一大片，再往上散几道光
 		vec2 at = vec2(az, d.y / max(-d.z, 0.35));

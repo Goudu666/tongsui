@@ -93,6 +93,19 @@ func _run() -> void:
 	check(DuoUI.handles(pe), "认得这一场")
 	check(not DuoUI.handles({"duo": {"scene": "没见过的", "over": null}}), "不认识的一场不接：照旧摆选项")
 
+	# ---- 前头几句没看完，那边已经替我演完了：不搭台子，直接摆选项 ----
+	var was: Dictionary = main.last_world
+	var line := {"eventId": "s3_bridge_apart", "kind": "mirror", "roles": ["qing", "mei"], "choices": {}, "shadow": [], "duo": {"scene": "bike", "alone": false, "lead": "mei", "over": null}}
+	var late: Dictionary = line.duplicate(true)
+	late.duo.over = "push"
+	main.last_world = {"event": late}
+	main.cards.on_event_started({"event": line})
+	await process_frame
+	check(main.duo.stage == null and main.modal.visible and main.modal_card.visible, "已经演完的一场：摆选项，不摆台子")
+	main._close_modal()
+	main.last_world = was
+	await process_frame
+
 	# ---- 开场：看完点一下才说「我看着呢」 ----
 	main.cards.on_event_started({"event": pe})
 	await process_frame

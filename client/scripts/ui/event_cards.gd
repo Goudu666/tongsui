@@ -144,8 +144,11 @@ func on_event_started(data: Dictionary) -> void:
 	if m.talk.handles(pe):
 		m.talk.show(pe, ev)
 		return
-	# 双人戏：满屏的一场，演完了再说选什么
-	if DuoUI.handles(pe):
+	# 双人戏：满屏的一场，演完了再说选什么。这张要是压了一会儿才摆（前头那几句没看完），那边可能已经替我演完了：
+	# 照最新的 WORLD 看，演完了就直接摆选项，不然台子上一直写着「等 TA 看完……」
+	var live: Dictionary = _dict(m.last_world.get("event"))
+	var played: bool = str(live.get("eventId", "")) == str(pe.eventId) and _dict(live.get("duo")).get("over") != null
+	if DuoUI.handles(pe) and not played:
 		var stage_pe := pe.duplicate()
 		stage_pe.locks = data.get("locks", pe.get("locks"))
 		m.duo.show(stage_pe, ev)

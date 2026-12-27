@@ -34,6 +34,8 @@ var PURSUIT_JOB: PursuitHooks = {
     if (j.n - j.rev >= JOB_REVIEW) return { made: careerReview(x.s, x.c, x.role, k, j, x.lv) };
     var pupil = careerPupil(x.s, x.c, x.role, j, x.lv);
     if (pupil) return { made: pupil };
+    var great = careerGreat(x.s, x.role, k, j, x.lv, x.way);
+    if (great) return { made: great };
     var t = j.task;
     if (t && t.way === x.way.id && t.n < t.need) {
       t.n++;

@@ -137,6 +137,18 @@ func _run() -> void:
 	check(sent({"do": "office", "way": "wk_of_draft"}) == 1, "点交代的那张，直接去干")
 	check(page.lock({"id": "chef", "line": "work"}, {}) == "你不干这一行" and page.lock({"id": "guitar", "line": "music"}, {}) == "", "别的行当做不了，爱好照旧")
 
+	# 大活：做到第几步；换行那页写明要撂下
+	job["great"] = ["不收票的公园", 3, 9, 14, "树苗到了，来领树的排到了桥上。"]
+	await world({"qing": job, "mei": {"id": "chef", "lv": 4}}, {"office": [8, 45, 0]}, ["job_desk"])
+	check(main.modal_body.find_children("*", "Control", true, false).any(func(b): return is_instance_of(b, Papers.Great) and b.k == 3 and b.title == "不收票的公园"), "手上的大活画在工牌底下")
+	page.sure = ["hire", "chef"]
+	main.hobby.refill()
+	await process_frame
+	await process_frame
+	check(main.modal_body.find_children("*", "Label", true, false).any(func(l): return l.text.contains("「不收票的公园」得撂下")), "换行之前说清楚")
+	page.sure = []
+	job.erase("great")
+
 	# 大日子：几天前就写着，到了那天顶上也写
 	var big_job: Dictionary = job.duplicate(true)
 	big_job["big"] = ["年底交总结", 2]

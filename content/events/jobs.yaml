@@ -443,3 +443,43 @@
       text: 想想是哪个老样子
       tags: [patient]
       effects: { self: { mind: 0.2, mood: 8 } }
+
+- id: wj_great_mid
+  kind: solo
+  arc: jobgreat.1
+  stage: middle
+  weight: 2
+  requires: { minAge: 34, maxAge: 57, flags: [wk_great], work: { tag: great, old: 2 } }
+  title: 打听的人
+  text: 有个生人一路打听过来，问「{work}」是谁经手的。街坊朝你这边指了指。
+  options:
+    - id: show
+      text: 坐下来从头讲
+      tags: [gentle]
+      effects: { self: { charm: 0.4, mood: 9, energy: -4 } }
+    - id: flaw
+      text: 先说哪儿没弄好
+      tags: [patient]
+      effects: { self: { mind: 0.4, mood: 6 } }
+    - id: many
+      text: 说是一屋子人弄的
+      tags: [competitive]
+      effects: { self: { mood: 8 } }
+
+- id: wj_great_old
+  kind: solo
+  arc: jobgreat.2
+  stage: old
+  weight: 3
+  requires: { minAge: 62, maxAge: 84, flags: [wk_great], work: { tag: great, old: 8 } }
+  title: 那一回
+  text: 有人提起「{work}」，说那一回自己也在。你看了看那张脸。
+  options:
+    - id: name
+      text: 把名字叫了出来
+      tags: [gentle]
+      effects: { self: { mood: 12 } }
+    - id: hear
+      text: 让人接着往下讲
+      tags: [patient]
+      effects: { self: { charm: 0.3, mood: 10, energy: -3 } }

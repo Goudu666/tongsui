@@ -87,7 +87,7 @@ func _work() -> void:
 	main.world.age = 29
 	main.life.persons.qing.merge({"flags": ["uni", "job_desk", "rank1", "pl_music_5", "pu_study_5", "sk_cook", "pu_read_5"], "money": 34.0}, true)
 	pursuit = {"office": [6, 45, 0], "guitar": [6, 20, 0], "read": [5, 10, 0], "study": [5, 2, 0], "shop": [5, 30, 0], "chef": [6, 40, 0]}
-	var office := {"id": "office", "lv": 6, "title": "拿得了主意", "r": [6, 8, 3], "foe": 7, "rev": 12, "perf": 74, "stars": 2, "grade": "good", "hot": true, "seat": "open", "task": ["wk_of_draft", 1, 3]}
+	var office := {"id": "office", "lv": 6, "title": "拿得了主意", "r": [6, 8, 3], "foe": 7, "rev": 12, "perf": 74, "stars": 2, "grade": "good", "hot": true, "seat": "open", "task": ["wk_of_draft", 1, 3], "great": ["不收票的公园", 3, 9, 14, "树苗到了，来领树的排到了桥上。"]}
 	var ta := {"id": "chef", "lv": 4, "title": "能炒员工饭了", "r": [3, 5, 4], "foe": 4, "rev": 20, "perf": 40}
 	part_work = {"qing": office, "mei": ta}
 	var f := _doing(null, 7)
@@ -134,7 +134,7 @@ func _shop() -> void:
 	pursuit = {"shop": [5, 30, 0], "chef": [6, 40, 0]}
 	var f := _doing(null, 7)
 	var h: Control = main.hobby
-	part_work = {"qing": {"id": "shop", "lv": 5, "title": "有了门脸", "r": [4, 9, 6], "foe": 4, "rev": 5, "perf": 100, "stars": 4, "path": "", "shop": {"k": "noodle", "sign": "满蘅记面馆", "goods": 2, "guests": 1184, "ta": false, "grow": 1, "today": 87, "best": 154, "met": [1, 2], "cant": "钱还差一点"}}, "mei": {"id": "shop", "lv": 3, "title": "有了熟客", "shop": {"k": "noodle", "sign": "满蘅记面馆", "goods": 2, "guests": 1184, "ta": true}}}
+	part_work = {"qing": {"id": "shop", "lv": 5, "title": "有了门脸", "r": [4, 9, 6], "foe": 4, "rev": 5, "perf": 100, "stars": 4, "path": "", "shop": {"k": "noodle", "sign": "满蘅记面馆", "goods": 2, "guests": 1184, "ta": false, "grow": 1, "today": 87, "best": 154, "met": [1, 2], "hung": ["一碗红烧肉", "西红柿炒鸡蛋"], "cant": "钱还差一点"}}, "mei": {"id": "shop", "lv": 3, "title": "有了熟客", "shop": {"k": "noodle", "sign": "满蘅记面馆", "goods": 2, "guests": 1184, "ta": true}}}
 	f.who.qing.merge({"id": "shop", "way": "wk_sh_mind"}, true)
 	_world(f, "study", "breakfast_stall")
 	await _wait(1.0)

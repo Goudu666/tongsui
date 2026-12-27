@@ -4,7 +4,7 @@
 > 主线那份工（每天上班、二十六和三十六岁两道关、跳槽、下岗）在 [`CAREER.md`](CAREER.md)，这里是停下来专门干活的那一层，两边认同一个标记。
 
 规则在 [`career.ts`](../server/src/career.ts)，一轮怎么过在 [`pursuit_job.ts`](../server/src/pursuit_job.ts)，谁来说话、盼头、换工作的消息在 [`part_work.ts`](../server/src/part_work.ts)。
-内容三份：[`pursuits/work.yaml`](../content/pursuits/work.yaml) 每行怎么干，[`careers.yaml`](../content/careers.yaml) 每行什么人，[`shops.yaml`](../content/shops.yaml) 九种店。界面在 [`parts/work.gd`](../client/scripts/pursuit/parts/work.gd) 和 [`work_bits.gd`](../client/scripts/pursuit/work_bits.gd)。
+内容三份：[`pursuits/work.yaml`](../content/pursuits/work.yaml) 每行怎么干，[`careers.yaml`](../content/careers.yaml) 每行什么人，[`shops.yaml`](../content/shops.yaml) 九种店，[`greats.yaml`](../content/greats.yaml) 每行两件大活。界面在 [`parts/work.gd`](../client/scripts/pursuit/parts/work.gd) 和 [`work_bits.gd`](../client/scripts/pursuit/work_bits.gd)。
 
 ---
 
@@ -33,13 +33,14 @@
 | 对头 | 一直 | 自己也在涨级，会超过你；你升上去那天，对头在做什么也写一句。每回考评过后换一个劲头：四成憋着劲（快八成），四分之一泄了气 |
 | 八级那个位置 | 一行一回 | `careers.yaml` 的 `seat`。五级起空着，两个人谁先到八级归谁。让对头坐了的，十级那天又空出来 |
 | 跟着学的人 | 十级以后一直 | `pupils.yaml` 十个人，一回来一个，四步出师，隔一阵再来下一个；教出来的偶尔捎句话 |
+| 大活 | 七级一件，九级往后再一件 | `greats.yaml`，每行两件：一座走人的桥、能坐人的风筝。上司来问，挑一件；一件五步，头一件一步 14 轮、第二件 18 轮，做的活比级数低三级以上的只算半轮。做完两步出一个岔子，挑哪样，做成那天的话就不一样。做成的进作品单子（`tag: great`）。换了行，做到一半的就撂下了 |
 | 有人来请 | 隔 40 轮以上 | 考评拿过优、旁的本事够五级，那一行的人托话来要人；本钱够开店了，街上空出来一间门脸。点一下就过去接着干，回绝过的不再来 |
 | 手上做的东西 | 几分钟一样 | 一直能做的那几样写了 `also`，轮着说：八级往上六句，低的三句。八级往上每种干法另有三件只做一回的大活 |
 | 底子、搭档、对路 | 每轮 | 旁的本事（一级多百分之一）和搭档的近乎都让熟练度多一点；走带人还是钻手艺那条路上的干法多一成八 |
 
 ## 4. 问话
 
-都走公共层的 `asks`（底下正中一次只问一件，八轮不理就算了）。`wk_b<第几件>` 是同事，`wk_fork` 是六级那句，`wk_go_<行当>` 是别处来要人，`wk_let_<店>` 是门脸空出来，`wk_r<哪位>_<第几回>` 是熟客，`wk_grow` 是要不要把店做大。`content/pursuits/asks.yaml` 里 `ak_wk_*` 是路上碰见的。
+都走公共层的 `asks`（底下正中一次只问一件，八轮不理就算了）。`wk_b<第几件>` 是同事，`wk_fork` 是六级那句，`wk_great` 是接哪件大活，`wk_snag` 是大活的岔子，`wk_go_<行当>` 是别处来要人，`wk_let_<店>` 是门脸空出来，`wk_r<哪位>_<第几回>` 是熟客，`wk_grow` 是要不要把店做大。`content/pursuits/asks.yaml` 里 `ak_wk_*` 是路上碰见的。
 
 ## 5. 自己开店
 
@@ -56,10 +57,11 @@
 
 ## 6. 干活干出来的人生
 
-事件在 [`events/jobs.yaml`](../content/events/jobs.yaml)，十九件，都写了 `arc`：够条件的那天傍晚一定来，不靠随机池。
+事件在 [`events/jobs.yaml`](../content/events/jobs.yaml)，二十二件，都写了 `arc`：够条件的那天傍晚一定来，不靠随机池。
 
 | 标记 | 怎么来 | 引出什么 |
 | --- | --- | --- |
+| `wk_great` | 做成一件大活 | 过两年有生人一路打听过来；老了有人提起那一回。正文里叫得出那件的名字（`{work}`） |
 | `wk_open` `wk_goods` | 开了店、五样货添齐 | 招牌刮跑半边、半夜拍门、上报、上门板那天、接店的伙计；结局「老字号」 |
 | `wk_two` | 两个人守一间 | 两个价、旧账本；两人结局「一块招牌」 |
 | `wk_rival` | 和对头处到七分 | 临走那晚在楼下，老了在棋盘对面坐下；「争了一辈子」 |

@@ -16,6 +16,8 @@ interface CareerDef {
   small: { boss: string[]; mate: string[]; foe: string[] };
   days: { name: string; in: string; good: string; fair: string }[];
   beats: { who: CareerWho; lv: number; text: string[]; a: CareerSide; b: CareerSide }[];
+  /** 大活：两件，前后各做一件 */
+  greats: { name: string; steps: string[]; snag: string; a: { label: string; text: string }; b: { label: string; text: string }; end: string[] }[];
 }
 interface CareerShop { id: string; name: string; sign: string; need: CareerNeed; cost: number; also?: string; goods: { title: string; text: string }[]; guests: string[]; show?: { line?: string; p?: string; tags: string[]; say: string[] }; grow: { title: string; text: string; cost: number }[]; regulars: { who: string; beats: { text: string[]; a: CareerSide; b: CareerSide }[] }[] }
 interface Content { work?: { careers: CareerDef[]; shops: CareerShop[]; pupils: { name: string; in: string; steps: string[]; out: string; back: string }[]; /** 只有停下来干活才打得上的标记 */ gives: string[] } }
@@ -60,6 +62,8 @@ interface CareerJob {
   pupil?: { i: number; k: number; n: number }; taught?: number;
   /** 上过几天班（day 是最近那天：哪一岁哪一天）；今天是大日子的：清单里第几个、干了几轮、里头几轮是够难的活 */
   work?: number; day?: string; big?: { i: number; n: number; hard: number };
+  /** 手上的大活：第几件、做完几步、这一步干了几轮、岔子上挑了哪样；上一件是第几轮做成的（或者回掉的） */
+  great?: { i: number; k: number; n: number; pick?: "a" | "b" }; greatAt?: number;
   /** 从前干过哪几行 */
   was?: string[];
 }
@@ -397,7 +401,7 @@ function careerShopDay(s: LifeState, c: Content, role: Role, t: CareerTill): voi
     careerPay(s.persons![role], -Math.round(n * JOB_GROW.take * (1 + (t.grow || 0)) * 10) / 10);
     record = n > (t.best || 0) * JOB_GROW.best;
     if (record) {
-      if (t.best) careerSay(s, role, "昨天来了 " + n + JOB_BEST[n % JOB_BEST.length]);
+      if (t.best) careerSay(s, role, "昨天来了 " + n + JOB_BEST[s.free!.day % JOB_BEST.length]);
       t.best = n;
     }
   }
@@ -472,6 +476,41 @@ function careerBig(s: LifeState, role: Role, k: CareerDef, j: CareerJob, lv: num
   if (good) { careerNear(j, "boss", 0.5); careerNear(j, "mate", 0.5); }
   lifeApplySelf(s.persons![role], { mood: good ? 9 : 3 });
   return { head: "大日子", rate: good ? 5 : 3, title: d.name, text: careerCall(k, lv, good ? d.good : d.fair), feat: good, keep: false, xp: good ? 3 : 1.5, money: Math.round((good ? 2 + lv * 0.5 : 1) * 10) / 10 };
+}
+
+/** 大活：几级来问、第二件要几级；一件五步，头一件和第二件一步各干几轮；隔几轮再问，隔到 late 还没轮上就马上问；岔子出在做完几步的时候 */
+var JOB_GREAT = { lv: 7, more: 9, steps: 5, need: [14, 18], rest: 30, late: 45, snag: 2 };
+var JOB_GREAT_AT = ["开了头", "有点样子了", "过了一半", "就差末一步"];
+
+/** 这一行里还没做过的大活（做成的在作品单子上） */
+function careerGreats(s: LifeState, role: Role, k: CareerDef): number[] {
+  return k.greats.map(function (_, i) { return i; }).filter(function (i) {
+    return !(s.works || []).some(function (w) { return w.by === role && w.p === k.id && w.title === k.greats[i].name; });
+  });
+}
+
+/** 大活过一轮：够数了走一步，五步做成。岔子没人答就照头一样算 */
+function careerGreat(s: LifeState, role: Role, k: CareerDef, j: CareerJob, lv: number, way: PursuitWay): PursuitMade | null {
+  var g = j.great, def = g && k.greats[g.i];
+  if (!g || !def) return null;
+  g.n += way.lv >= lv - 3 ? 1 : 0.5;
+  if (g.n < careerGreatNeed(s, role, k)) return null;
+  g.n = 0;
+  g.k++;
+  j.perf += 6;
+  if (g.k < JOB_GREAT.steps) return { head: def.name, title: JOB_GREAT_AT[g.k - 1], text: def.steps[g.k - 1], keep: false, xp: 1.8 };
+  delete j.great;
+  j.greatAt = j.n;
+  careerNear(j, "boss", 1);
+  careerNear(j, "mate", 1);
+  careerNear(j, "foe", 1);
+  lifeApplySelf(s.persons![role], { mood: 14 });
+  return { head: "大活做成了", rate: 5, title: def.name, text: def.end[g.pick === "b" ? 1 : 0], feat: true, xp: 3, money: 14, tag: "great", flags: ["wk_great"] };
+}
+
+/** 一步要干几轮：头一件短些 */
+function careerGreatNeed(s: LifeState, role: Role, k: CareerDef): number {
+  return JOB_GREAT.need[careerGreats(s, role, k).length < k.greats.length ? 1 : 0];
 }
 
 /** 跟着学的人隔几轮走一步；一个出师了，隔几轮再来下一个 */

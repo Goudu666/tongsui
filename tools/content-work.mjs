@@ -3,12 +3,12 @@ const FX = { r: [-3, 5], mood: [-10, 12], money: [-10, 10], xp: [0, 25], perf: [
 const TILL = { mood: FX.mood, money: FX.money, xp: FX.xp, guests: [10, 150], spark: null };
 const WHO = ["boss", "mate", "foe"];
 /** 规则代码（server/src/career.ts）打的标记 */
-const GIVES = ["wk_lead", "wk_hand", "wk_star", "wk_star3", "wk_pal", "wk_rival", "wk_moved", "wk_open", "wk_two", "wk_goods", "wk_taught", "wk_big", "wk_regular"];
+const GIVES = ["wk_lead", "wk_hand", "wk_star", "wk_star3", "wk_pal", "wk_rival", "wk_moved", "wk_open", "wk_two", "wk_goods", "wk_taught", "wk_big", "wk_regular", "wk_great"];
 
 /** 句尾没标点的补一个句号（清单里写着省事） */
 const dot = (t) => (typeof t === "string" && !/[。？！…]$/.test(t) ? t + "。" : t);
 
-export function readWork({ careers, shops, pupils, pursuits, produced, errors, checkKeys }) {
+export function readWork({ careers, shops, pupils, greats, pursuits, produced, errors, checkKeys }) {
   const jobs = pursuits.filter((p) => p.line === "work"), wayOf = new Map(jobs.map((p) => [p.id, new Set(p.ways.map((w) => w.id))])), ids = new Set(pursuits.map((p) => p.id));
   const word = (at, t, max) => {
     if (typeof t !== "string" || !t.trim() || [...t].length > max) errors.push(`${at}: 1 ~ ${max} 个字（${t}）`);
@@ -29,6 +29,28 @@ export function readWork({ careers, shops, pupils, pursuits, produced, errors, c
     for (const [k, v] of Object.entries(o[2] ?? {})) if (FX_[k] ? !(typeof v === "number" && v >= FX_[k][0] && v <= FX_[k][1]) : v !== true) errors.push(`${at}[2].${k}: ${FX_[k] ? FX_[k].join(" ~ ") : "只能写 true"}`);
     return { label: o[0], text: dot(o[1]), fx: o[2] ?? {} };
   };
+  // 大活：一行两件，数着步子（greats.yaml）
+  const titles = new Set();
+  const greatsOf = (id) => {
+    const list = greats[id] ?? [];
+    if (list.length !== 2) errors.push(`greats.yaml#${id}: 两件`);
+    return list.map((g, i) => {
+      const at = `greats.yaml#${id}[${i}]`;
+      checkKeys(at, g, ["name", "steps", "snag", "end"]);
+      word(`${at}.name`, g.name, 8);
+      if (titles.has(g.name)) errors.push(`${at}.name: 重名（${g.name}）`);
+      titles.add(g.name);
+      if (g.steps?.length !== 4) errors.push(`${at}.steps: 四步`);
+      for (const x of g.steps ?? []) word(`${at}.steps`, x, 24);
+      if (g.snag?.length !== 3) errors.push(`${at}.snag: [怎么回事, [按钮, 回话], [按钮, 回话]]`);
+      word(`${at}.snag`, g.snag?.[0], 30);
+      const pick = [1, 2].map((n) => { word(`${at}.snag[${n}]`, g.snag?.[n]?.[0], 8); word(`${at}.snag[${n}]`, g.snag?.[n]?.[1], 28); return { label: g.snag?.[n]?.[0], text: dot(g.snag?.[n]?.[1]) }; });
+      if (g.end?.length !== 2) errors.push(`${at}.end: 两句`);
+      for (const x of g.end ?? []) word(`${at}.end`, x, 40);
+      return { name: g.name, steps: (g.steps ?? []).map(dot), snag: g.snag?.[0], a: pick[0], b: pick[1], end: (g.end ?? []).map(dot) };
+    });
+  };
+  for (const id of Object.keys(greats)) if (!wayOf.has(id)) errors.push(`greats.yaml: 没有这一行 "${id}"`);
   const seen = new Set();
   const outCareers = careers.map((k) => {
     const at = `careers.yaml#${k.id}`;
@@ -88,7 +110,7 @@ export function readWork({ careers, shops, pupils, pursuits, produced, errors, c
       return { who: b.who, lv: b.lv, text: text.map(dot), a: side(`${z}.a`, b.a), b: side(`${z}.b`, b.b) };
     });
     if (count.mate < 2 || count.foe < 2 || count.boss < 2) errors.push(`${at}.beats: 三个人各至少来两回`);
-    return { id: k.id, flags: k.flags, ...(k.all ? { all: true } : {}), need: need(`${at}.need`, k.need), kin: k.kin ?? [], in: k.in, out: k.out, people: k.people, review: { name: k.review?.name, good: dot(k.review?.good), fair: dot(k.review?.fair), poor: dot(k.review?.poor) }, seat: (k.seat ?? []).map((x, i) => (i ? dot(x) : x)), fork, ways: k.ways, small: k.small, days, beats };
+    return { id: k.id, flags: k.flags, ...(k.all ? { all: true } : {}), need: need(`${at}.need`, k.need), kin: k.kin ?? [], in: k.in, out: k.out, people: k.people, review: { name: k.review?.name, good: dot(k.review?.good), fair: dot(k.review?.fair), poor: dot(k.review?.poor) }, seat: (k.seat ?? []).map((x, i) => (i ? dot(x) : x)), fork, ways: k.ways, small: k.small, days, beats, greats: greatsOf(k.id) };
   });
   for (const p of jobs) if (!seen.has(p.id)) errors.push(`careers.yaml: 少了 "${p.id}"（pursuits/work.yaml 里有这一行）`);
   const kinds = new Set();

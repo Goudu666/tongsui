@@ -3,7 +3,7 @@ extends "res://scripts/pursuit/part.gd"
 ##   手上的活   工牌（职位、楼梯、身边三个人、考评）、今天交代的、这一行的几种干法
 ##   换一行     十三行，收不收、从几级干起
 ##   开店       九种店；TA 有店的，去一起守着
-## now 是 { qing: {…}, mei: {…} }：id 哪一行、title 职位、r 三个人各多近、foe 对头几级、rev 离考评几轮、perf 攒了几成、task [做法, 几轮, 要几轮]、shop
+## now 是 { qing: {…}, mei: {…} }：id 哪一行、title 职位、r 三个人各多近、foe 对头几级、rev 离考评几轮、perf 攒了几成、task [做法, 几轮, 要几轮]、shop、great [大活, 做完几步, 这步几轮, 要几轮, 上一步那句]
 
 const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
@@ -167,6 +167,9 @@ func _mine(box: VBoxContainer) -> void:
 		var t := Papers.Task.new(ui._color(), {"head": str(who.boss) + "交代", "title": str(w.get("name", "")), "n": int(task[1]), "need": int(task[2]), "doing": doing})
 		t.pressed.connect(func(): ui._choose(id, str(task[0])))
 		box.add_child(t)
+	var great := T.list(d.get("great"))
+	if great.size() == 5:
+		box.add_child(Papers.Great.new(ui._color(), {"title": str(great[0]), "k": int(great[1]), "n": int(great[2]), "need": int(great[3]), "line": str(great[4])}))
 	if not till.is_empty():
 		_front(box, till)
 	# 店里还接着老手艺的（面馆里照样颠勺）：两样都摆
@@ -198,7 +201,7 @@ func _front(box: VBoxContainer, till: Dictionary) -> void:
 		"grow": int(till.get("grow", 0)), "regulars": folk, "today": int(till.get("today", 0)), "best": int(till.get("best", 0)), "guests": int(till.get("guests", 0))}))
 	var hung := T.list(till.get("hung"))
 	if not hung.is_empty():
-		Kit.label(box, "店里摆着自己做的：" + "、".join(PackedStringArray(hung.map(func(x): return "《%s》" % str(x)))), P.FS_LABEL, P.INK_MID)
+		Kit.label(box, "店里摆着自己做的：" + "、".join(PackedStringArray(hung)), P.FS_LABEL, P.INK_MID)
 	var steps := T.list(k.get("grow"))
 	var at := int(till.get("grow", 0))
 	if at >= steps.size():
@@ -269,6 +272,9 @@ func _sure(box: VBoxContainer) -> void:
 		lines.append("%s、%s就不在身边了。%s的级数替你留着。" % [str(old.mate), str(old.foe), str(T.hobby(ui.m.content, str(d.id)).get("name", ""))])
 	var lv := maxi(T.level(ui.mine, str(to.id)), head_start(to, k if kind != "hire" else {}))
 	lines.append(("从 %d 级，%s干起。" % [lv, T.rank(T.hobby(ui.m.content, str(to.id)), lv)]) if lv > 0 else "从头干起。")
+	var great := T.list(d.get("great"))
+	if great.size() == 5:
+		lines.append("手上那件「%s」得撂下，做成的那 %d 步不算了。" % [str(great[0]), int(great[1])] if int(great[1]) > 0 else "刚接的「%s」得撂下。" % str(great[0]))
 	if kind == "open":
 		lines.append("本钱付出去，招牌挂上。头一样要琢磨出来的，是%s。" % str(k.goods[0].title))
 	elif kind == "join":

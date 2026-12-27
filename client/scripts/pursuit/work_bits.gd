@@ -219,6 +219,45 @@ class Task extends BaseButton:
 		Kit.text(self, Vector2(r.end.x - 20.0, y + 9.0), tail, P.FS_CAPTION, color.darkened(0.12), true, -1.0, P.display())
 
 
+## 手上的大活：五步，做完一步砌上一块，底下是刚做成的那步
+class Great extends Control:
+	const H := 128.0
+	var color := P.QING
+	var title := ""  ## 一座走人的桥
+	var k := 0       ## 做完几步
+	var n := 0       ## 这一步干了几轮
+	var need := 14
+	var line := ""
+
+	func _init(c: Color, d: Dictionary) -> void:
+		color = c
+		for x in d:
+			set(x, d[x])
+		custom_minimum_size = Vector2(0, H)
+		size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		accessibility_name = "手上的大活，%s，五步做完 %d 步。%s" % [title, k, line]
+
+	func _draw() -> void:
+		var r := Rect2(Vector2(3, 3), size - Vector2(12, 12))
+		Paper.sheet(get_canvas_item(), r, P.PAPER_HI, P.INK, color, Vector2(4, 5), 3.0)
+		var y := r.position.y + 42.0
+		var x := r.position.x + 20.0
+		x += Kit.text(self, Vector2(x, y), "手上的大活", P.FS_CAPTION, P.INK_MID, false, -1.0, P.display()) + 16.0
+		x += Kit.text(self, Vector2(x, y + 3.0), title, P.FS_BODY, P.INK, false, -1.0, P.serif()) + 28.0
+		var tail := "再干 %d 轮走一步" % maxi(1, need - n)
+		var right := r.end.x - 20.0 - Ink.width(P.display(), tail, P.FS_CAPTION) - 20.0
+		Kit.text(self, Vector2(r.end.x - 20.0, y), tail, P.FS_CAPTION, color.darkened(0.12), true, -1.0, P.display())
+		var w := (right - x) / 5.0
+		for i in 5:
+			var b := Rect2(x + i * w, y - 22.0, w - 8.0, 26.0)
+			draw_rect(b, P.PAPER_DARK)
+			var full := 1.0 if i < k else (clampf(float(n) / need, 0.0, 1.0) if i == k else 0.0)
+			draw_rect(Rect2(b.position, Vector2(b.size.x * full, b.size.y)), color if i < k else color.lerp(P.PAPER_HI, 0.45))
+			draw_rect(b, P.INK, false, 2.0)
+		Kit.text(self, Vector2(r.position.x + 20.0, r.end.y - 20.0), line if line != "" else "刚接下来，地方腾好了。", P.FS_LABEL, P.INK_MID, false, r.size.x - 40.0)
+
+
 class Front extends Control:
 	const H := 292.0
 	const GROUND := 236.0

@@ -123,7 +123,7 @@ function rounds(s, id, way, n, on = () => {}) {
 // ---------- 4. 从新来的干到升职：考评、交代的活、对头、三个人 ----------
 {
   const s = lifeAt(27, { flags: ["job_desk"], seed: 13 }), p = s.persons.qing, seen = [];
-  const all = rounds(s, "office", "wk_of_copy", 150, (x) => {
+  const all = rounds(s, "office", "wk_of_copy", 190, (x) => { // 七级起大活也占来问的空，多走几轮
     const k = x.free.knock, v = G("freeAskView")(x, C);
     if (k.id.startsWith("wk_")) seen.push([k.id, v.text, v.who]);
     G("freeAskPick")(x, C, "qing", 0);
@@ -371,4 +371,48 @@ function rounds(s, id, way, n, on = () => {}) {
   assert.deepEqual([...till.hung], [2, 1, 3], "一起守着了，TA 写的也摆");
   for (const k of W.shops) if (k.show) assert.equal(k.show.say.length, 3);
   console.log("✓ 自己做的摆进自己的店，一件一回；两个人守着的都算");
+}
+
+// ───────────────────────── 13. 大活：七级来问，两件挑一件；做到一半出岔子；做成了进作品单子；九级再来另一件；没人答也做得成
+{
+  const s = lifeAt(33, { flags: ["job_craft"], money: 20 }), p = s.persons.qing, k = W.careers.find((x) => x.id === "craft"), PW = G("PART_WORK");
+  G("careerJob")(s, C, "qing");
+  G("careerLift")(s, C, "qing", "craft", 6);
+  const j = p.job, def = C.pursuits.list.find((x) => x.id === "craft"), way = def.ways.find((w) => w.lv === 6);
+  j.path = "hand";
+  assert.equal(G("careerGreatAsk")(s, "qing", k, j, 6), null, "六级还早");
+  const ask = G("careerGreatAsk")(s, "qing", k, j, 7);
+  assert.equal(ask.options.map((o) => o.label).join(), k.greats.map((g) => g.name).join());
+  PW.picked(s, C, "qing", "wk_great", 1);
+  assert.equal(j.great.i, 1);
+  const run = (n) => { const out = []; for (let i = 0; i < n; i++) { const m = G("careerGreat")(s, "qing", k, j, 7, way); if (m) out.push(m); } return out; };
+  const need = G("JOB_GREAT").need;
+  assert.equal(run(need[0] * 2).map((m) => m.text).join(), k.greats[1].steps.slice(0, 2).join());
+  assert.equal(G("careerGreatAsk")(s, "qing", k, j, 7).text, k.greats[1].snag);
+  PW.picked(s, C, "qing", "wk_snag", 1);
+  assert.equal(G("careerGreatAsk")(s, "qing", k, j, 7), null, "岔子只出一回");
+  assert.equal(JSON.stringify(PW.view(s, C).qing.great), JSON.stringify([k.greats[1].name, 2, 0, need[0], k.greats[1].steps[1]]));
+  const end = run(need[0] * 3).pop();
+  assert.equal(end.text, k.greats[1].end[1]);
+  assert.equal(end.tag, "great");
+  s.works = [{ id: 1, p: "craft", m: "x", by: "qing", with: false, age: 33, turn: s.turn, title: end.title, q: 80, tag: "great", at: "home" }];
+  j.n += G("JOB_GREAT").rest;
+  assert.equal(G("careerGreatAsk")(s, "qing", k, j, 8), null, "第二件要九级");
+  assert.equal(G("careerGreatAsk")(s, "qing", k, j, 9).options[0].label, k.greats[0].name);
+  PW.picked(s, C, "qing", "wk_great", 1);
+  assert.equal(G("careerGreatAsk")(s, "qing", k, j, 9), null, "回了就隔一阵再问");
+  j.n += G("JOB_GREAT").rest;
+  PW.picked(s, C, "qing", "wk_great", 0);
+  assert.equal(j.great.i, 0);
+  assert.equal(run(need[1] * 5).pop().text, k.greats[0].end[0], "没人答岔子也做得成，照头一样算");
+  assert.ok(PW.aims(s, C, "qing").some((a) => a.id === "wk_great_craft1" && a.have === a.need));
+  // 真的过一轮一轮，作品单子上记得下来
+  const s2 = lifeAt(33, { flags: ["job_craft"], money: 20 });
+  G("careerJob")(s2, C, "qing"); G("careerLift")(s2, C, "qing", "craft", 7);
+  s2.persons.qing.job.path = "hand"; s2.persons.qing.job.great = { i: 0, k: 4, n: 13.5 };
+  assert.equal(G("freeDo")(s2, C, "qing", "craft", way.id), null);
+  for (let i = 0; i < 6000 && s2.persons.qing.job.great; i++) G("freeTick")(s2, C, 0.3, 0.1, 3);
+  assert.ok((s2.works || []).some((w) => w.title === k.greats[0].name && w.tag === "great"), "做成了进作品单子");
+  assert.ok(s2.persons.qing.flags.includes("wk_great"));
+  console.log("✓ 大活两件：七级挑一件，岔子记得住，做成进单子，九级再来另一件");
 }

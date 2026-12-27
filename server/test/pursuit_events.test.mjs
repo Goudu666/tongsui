@@ -29,9 +29,9 @@ for (const e of events) {
   for (const f of e.requires.notFlags ?? []) assert.ok(!flags.includes(f), `${e.id}：不许带 ${f}，可走到这儿一定带着它`);
   const w = e.requires.work, works = [];
   if (w) {
-    const k = C.pursuits.list.find((x) => (!w.p || x.id === w.p) && x.ways.some((y) => y.makes.some((m) => (!w.m || m.id === w.m) && (!w.tag || m.tag === w.tag))));
+    const k = w.tag === "great" ? C.pursuits.list.find((x) => x.line === "work") : C.pursuits.list.find((x) => (!w.p || x.id === w.p) && x.ways.some((y) => y.makes.some((m) => (!w.m || m.id === w.m) && (!w.tag || m.tag === w.tag)))); // 大活是规则做出来的（content/greats.yaml）
     assert.ok(k, `${e.id}：没有哪样爱好做得出它要的作品`);
-    const m = k.ways.flatMap((y) => y.makes).find((x) => (!w.m || x.id === w.m) && (!w.tag || x.tag === w.tag));
+    const m = w.tag === "great" ? { id: "great", tag: "great" } : k.ways.flatMap((y) => y.makes).find((x) => (!w.m || x.id === w.m) && (!w.tag || x.tag === w.tag));
     works.push({ id: 1, p: k.id, m: m.id, by: w.by === "ta" ? "mei" : "qing", with: !!w.with, age: Math.max(k.ages[0], minAge(e) - (w.old ?? 0)), turn: 1, title: "那一样", q: 60, tag: m.tag, at: "" });
   }
   const bond = { close: Math.max(e.requires.minClose ?? 50, 0), sync: Math.max(e.requires.minSync ?? 50, 0), distance: e.requires.minDistance ?? 0 };

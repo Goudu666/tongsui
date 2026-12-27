@@ -505,6 +505,7 @@ for _i, _n in enumerate("abc"):
     WORK["work_clear_" + _n] = lambda n=_n, i=_i: _birdie("clear" + n, .45 + .1 * i)
     WORK["work_tap_" + _n] = lambda n=_n: _birdie("tap" + n, .1)
 WORK["work_shuttle"] = _birdie_floor
+WORK = field.use(WORK)
 
 PEAKS = {"tap": -8, "page": -12, "toast": -10, "type": -16, "error": -8, "stamp": -6, "coin": -10}
 # 脚步按响度对齐（不然走起来一步轻一步重），峰值不过 -6。

@@ -43,7 +43,7 @@ def build():
             sn += [(o + 3.25, .5), (o + 3.5, .7), (o + 3.75, .85)]
     s.kicks = [x for x, _ in k]
     crash = [(B(CH1), 1), (B(CH1 + 8), .7), (B(CH2), 1), (B(CH2 + 8), .7), (B(OUT), .9)]
-    s.put("drums", "kit", real_kit(s, {"k": k, "s": sn + [(a, v * .6) for a, v in gh], "h": hh, "r": rd, "c": crash}, tune=1.0, room=.2, rt=.4, squash=.8), -16.5)
+    s.put("drums", "kit", real_kit(s, {"k": k, "s": sn + [(a, v * .6) for a, v in gh], "h": hh, "r": rd, "c": crash}, tune=1.0, room=.2, rt=.4, squash=.8), -19.5)
     f = s.buf()
     s.add(f, s.t(B(4)), riser(s.t(15), 300, 8000, 95)), s.add(f, s.t(B(BRK)), riser(s.t(15), 300, 9000, 96))
     s.put("drums", "riser", f, -31)
@@ -54,18 +54,18 @@ def build():
     ree = mono_line(oct(N, 1), s.n, .05, 4, 28, .8, 0, 380, 700, .3, .9, .01, .1, (5, 0, 1), s=.9, seed=97)        # 失谐的锯齿慢慢拍，reese
     x = mix((lp(sub, 260), 1), (hp(ree, 160), .55))
     x = sat(x, 1.8)
-    s.put("base", "bass", s.duck(peak(x, 115, .8, 3), .5, .09), -18.5)
+    s.put("base", "bass", s.duck(phone(peak(x, 115, .8, 3)), .5, .09), -15.5)
     pn = voiced(ch, set(range(BARS - 1)), lambda b, du, r, h, nm: ([(b, 1.8, r + 12, .55)] + strum(h, b, 1.4, .62, gap=.02) + strum(h[1:], b + 1.5, .9, .5) + strum([m + 12 for m in h[-2:]], b + 2.5, 1.2, .5)) if b < B(OUT + 2) else strum([r + 12] + h, b, 7, .6, gap=.06))
     p = peak(hp(font(s.notes(pn, "pn", human=.006), s.n, 8, 0), 160), 350, .8, -3)
-    s.put("base", "piano", s.duck(verb(p, 2.2, .3), .2, .1), -21)
+    s.put("base", "piano", s.duck(verb(p, 2.2, .3), .2, .1), -18)
     pad = s.play(voiced(ch, range(BARS), lambda b, du, r, h, nm: [(b, du * .99, m, .6) for m in h] + [(b, du * .99, max(h) + 12, .4)]), lambda m, d, v: synth(m, d, v, 7, 18, 1, 0, 900, 600, 1.2, .7, .15, .5, .9, .6), "pad", human=0)
-    s.put("base", "pad", s.duck(verb(hp(pad, 230), 3.0, .45), .35, .12), -25)
+    s.put("base", "pad", s.duck(verb(hp(pad, 230), 3.0, .45), .35, .12), -28)
     stg = font(s.notes(voiced(ch, set(range(CH2, OUT)), lambda b, du, r, h, nm: [(b, du * .99, max(h) + 12, .6), (b, du * .99, sorted(h)[1] + 12, .5)]), "st", human=0), s.n, 0, 49)
     s.put("base", "strings", verb(width(hp(stg, 350), 1.3), 2.6, .4), -26)
     q = L(slow(HOOK_Q[:5]), 0, vel=.6) + L(slow(HOOK_Q), B(CH1), vel=.8) + L([(0, 1, 3, 0), (1, 1, 5, 0), (2, 5, 6, 0)], B(BRK), vel=.6) + L(slow(HOOK2_Q), B(CH2), vel=.85)
     m = L(slow(HOOK_M[:5])[0:5], 0, vel=.6) + L(slow(HOOK_M), B(CH1), vel=.8) + L([(8, 1, 6, 0), (9, 1, 1, 1), (10, 5, 2, 1)], B(BRK), vel=.65) + L(slow(HOOK2_M), B(CH2), vel=.85) + L([(1, 1, 1, 0), (2, 1, 2, 0), (3, 8, 3, 0)], B(OUT), vel=.55)
     s.put("qing", "q", .8 * norm(q_teen(s, q)) + .6 * norm(verb(pan(font(s.notes(q, "qp"), s.n, 8, 0), -.1), 2.2, .3)), -18.5)
-    s.put("mei", "m", m_teen(s, m), -18)
+    s.put("mei", "m", m_teen(s, m), -15)
     hv = vox_line(s.notes(L(slow(HOOK_H), B(CH2), vel=.6), "h"), ["u", "o"], s.n, .08, (5.2, 14, .4), .14, .06, .3, 98, 5, 14)
     s.put("he", "harm", verb(width(hp(hv, 280), 1.7), 3, .45), -26)
     s.warm(4.5, 0, 0, -.5)

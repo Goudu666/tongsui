@@ -559,6 +559,20 @@ def _comp(det, thr, ratio, at, rl, knee):
     return g
 
 
+def phone(b, under=16.0):
+    """手机喇叭放不出两三百赫兹以下，低音整条没了。拿贝斯自己压平、偏着削一刀，生出几百赫兹的泛音并在底下：
+    喇叭小的时候耳朵照着泛音把低音补出来，喇叭大的时候几乎听不出多了东西（docs/AUDIO_STUDY.md 第十轮）。"""
+    b = st(b)
+    m = b.mean(1)
+    if np.abs(m).max() < 1e-6:
+        return b
+    m = m / np.sqrt((m ** 2).mean())
+    m = comp(st(m * .1), -24, 4, .005, .08).mean(1)
+    g = np.tanh(1.6 * m / np.sqrt((m ** 2).mean()) + .6)
+    g = st(lp(hp(g - g.mean(), 280), 1100))
+    return b + g * db(loud(b) - under - loud(g))
+
+
 def comp(x, thr=-18, ratio=3, attack=0.01, release=0.12, knee=6, makeup=0.0):
     """左右一起压的压缩器。"""
     x = st(x)

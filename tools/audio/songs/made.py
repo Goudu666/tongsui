@@ -335,24 +335,29 @@ def check():
         print("%-9s %4.1f 秒 %2d 个音 %d~%d %s" % (k, sec, len(m), lo, hi, say))
 
 
-if __name__ == "__main__":
+def save(want, how, pre):
+    """一首一个文件，单声道，记进 manifest.json。"""
     import json
-    import sys
     from multiprocessing import Pool
 
-    if "--check" in sys.argv:
-        check()
-        sys.exit()
     from tongsui_audio.dsp import lufs, peak_db, write_ogg
     out = Path(__file__).resolve().parents[3] / "client" / "audio"
-    want = [n for n in NAMES if not sys.argv[1:] or n in sys.argv[1:] or n[:-2] in sys.argv[1:]]
     with Pool(4) as p:
-        got = p.map(render, want, chunksize=1)
+        got = p.map(how, want, chunksize=1)
     man = json.loads((out / "manifest.json").read_text())
     for nm, y in zip(want, got):
-        rel, y = "sfx/made_%s.ogg" % nm, y.mean(1)
+        rel, y = "sfx/%s%s.ogg" % (pre, nm), y.mean(1)
         write_ogg(out / rel, y, 0.0)
         man["files"][rel] = dict(seconds=round(len(y) / SR, 3), lufs=round(lufs(y), 1), peak=round(peak_db(y), 1), loop=False, bytes=(out / rel).stat().st_size)
         print(rel, man["files"][rel])
     man["files"] = dict(sorted(man["files"].items()))
     (out / "manifest.json").write_text(json.dumps(man, ensure_ascii=False, indent=1) + "\n")
+
+
+if __name__ == "__main__":
+    import sys
+
+    if "--check" in sys.argv:
+        check()
+        sys.exit()
+    save([n for n in NAMES if not sys.argv[1:] or n in sys.argv[1:] or n[:-2] in sys.argv[1:]], render, "made_")

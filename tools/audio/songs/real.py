@@ -205,7 +205,7 @@ def fingers(s, seq, key="fb", prog=32, late=.0, soft=.4, sub=0.0):
     N = loose(s.notes(seq, key, late=late), key, .004)
     if live.ready():                                                   # 真贝斯自己就有身子和手指声
         x = comp(norm_(hp(font(N, s.n, 0, prog), 36)), -21, 3, .012, .12)
-        return st(peak(sat(norm_(x), 1.2), 95, .8, 1.5).mean(1))
+        return phone(peak(sat(norm_(x), 1.2), 95, .8, 1.5).mean(1))
     x = norm_(font(N, s.n, 0, prog)) + soft * norm_(upright(N, s.n, key))
     if sub:
         x = x + sub * norm_(mono_line([y[:4] for y in N], s.n, voices=1, cut=380, env=600, envd=.12, vib=(5, 0, 1), r=.05, a=.005, q=.7, s=.75))

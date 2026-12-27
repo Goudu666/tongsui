@@ -29,11 +29,12 @@ LIBS = {  # live.USED 里的库名 → 出处
     "karoryfer.emilyguitar": "Emilyguitar，Karoryfer Samples，CC0，https://github.com/sfzinstruments/karoryfer.emilyguitar",
     "karoryfer.shinyguitar": "Shinyguitar，Karoryfer Samples，CC0，https://github.com/sfzinstruments/karoryfer.shinyguitar",
     "spanish-classical-guitar": "Spanish classical guitar，FreePats，CC0，https://github.com/freepats/spanish-classical-guitar",
+    "VCSL-pick": "Versilian Community Sample Library，Versilian Studios，CC0，https://github.com/sgossner/VCSL",
     "karoryfer.weresax": "Weresax，Karoryfer Samples，CC0，https://github.com/sfzinstruments/karoryfer.weresax",
 }
 KIT = "Colombo Acoustic Drumkit，Marcos Guglielmetti，GPL（用在曲子里不受 GPL 约束），https://packages.ubuntu.com/noble/hydrogen-drumkits"
 AGES = ("child", "teen", "young", "middle", "old")
-SECOND = tuple(a + "2" for a in AGES) + ("young3", "middle3", "old3")      # 一个年纪的第二首、第三首
+SECOND = tuple(a + "2" for a in AGES) + ("young3", "middle3", "old3", "child3", "teen3")      # 一个年纪的第二首、第三首
 LOOPS = ("title", "roll")
 SHORTS = ("rich",)
 

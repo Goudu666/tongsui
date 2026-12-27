@@ -54,7 +54,7 @@ def build():
     bs = voiced(ch, range(OUT), lambda b, du, r, h, nm: [(b + i * .25, .2, (r + 12 if r < 31 else r) + (12 if i % 4 == 2 else 0), .9 if i % 4 == 0 else .7) for i in range(int(du * 4))]) + [(B(OUT), 7, 35, .9)]
     x = s.play(bs, lambda m, d, v: synth(m, d, v, 2, 9, .25, 0, 260, 1900, .09, 1.5, .003, .15, .55, .04, 4, .5), "b", human=0)
     x = s.sweep(x, [(0, 500), (B(V1), 1200), (B(CH1) - 1, 2500), (B(CH1), 6000), (B(OUT), 6000), (B(BARS), 400)])
-    s.put("base", "bass", s.duck(sat(norm(x), 1.8), .5, .14), -18.5)
+    s.put("base", "bass", s.duck(phone(sat(norm(x), 1.8)), .5, .14), -18.5)
     pd = voiced(ch, range(BARS), lambda b, du, r, h, nm: [(b, du * .99, m, .7) for m in h] + [(b, du * .99, r + 24 if r < 33 else r + 12, .6)])
     pad = s.play(pd, lambda m, d, v: synth(m, d, v, 7, 20, 1, 0, 900, 1800, 1.0, .8, .06, .6, .8, .5), "pad", human=0)
     s.put("base", "pad", s.duck(verb(chorus(hp(pad, 200), .003, .5, .6), 2.4, .3), .35, .2), -23.5)

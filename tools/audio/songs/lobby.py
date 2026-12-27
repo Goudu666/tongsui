@@ -35,11 +35,11 @@ def build():
             hh += [(o + i * .25, .5) for i in range(16) if i % 4 in (1, 3)]
     s.kicks = [x for x, _ in k]
     kd = kick(51, 210, .028, .2, .45, 2.2)
-    s.put("drums", "kick", s.hits(k, kd * .85 + fit(shot("bd_haus"), kd) * .4, "k", human=0), -17.5)
-    s.put("drums", "clap", verb(s.hits(cl, lambda v, i: mix((clap(.14, 1500, i % 3), 1), (fit(snare(210, .09), clap(.14, 1500, 0)), .5)), "c"), .9, .2), -21.5)
-    s.put("drums", "open", lp(s.hits(oh, hat(.12, 7000, 9), "o"), 12000), -30)
+    s.put("drums", "kick", s.hits(k, kd * .85 + fit(shot("bd_haus"), kd) * .4, "k", human=0), -14.5)
+    s.put("drums", "clap", verb(s.hits(cl, lambda v, i: mix((clap(.14, 1500, i % 3), 1), (fit(snare(210, .09), clap(.14, 1500, 0)), .5)), "c"), .9, .2), -18.5)
+    s.put("drums", "open", lp(s.hits(oh, hat(.12, 7000, 9), "o"), 12000), -33)
     s.put("drums", "hat", lp(s.hits(hh, lambda v, i: hat(.018, 8200, i % 4), "h", p=.2), 12000), -36)
-    s.put("drums", "shaker", s.hits(sh, lambda v, i: shaker(.04, i % 6), "sh", p=-.3), -36)
+    s.put("drums", "shaker", s.hits(sh, lambda v, i: shaker(.04, i % 6), "sh", p=-.3), -33)
     s.put("drums", "snap", verb(s.hits(rm, shot("perc_snap"), "r"), 1.2, .3), -31)
     s.put("drums", "crash", verb(s.hits([(B(V1), .7), (B(CH1), 1), (B(CH2), 1), (B(OUT), .8)], lp(shot("drum_splash_hard"), 9500), "cr"), 1.8, .25), -33)
     f = s.buf()
@@ -63,7 +63,7 @@ def build():
     smp = mix((font(s.notes(sg, "sg"), s.n, 0, 48), 1), (ep(s, ek, bright=1.5), .9), (pan(hp(font(s.notes(gt, "gt"), s.n, 8, 28), 400), .4), .5))
     smp = sat(comp(norm(hp(smp, 200)), -18, 4, .005, .1), 2.0)
     smp = s.sweep(smp, [(0, 350), (B(V1), 900), (B(CH1) - 1, 3500), (B(CH1), 9000), (B(BRK), 9000), (B(BRK) + 1, 700), (B(CH2) - 1, 7000), (B(CH2), 10000), (B(OUT), 9000), (B(BARS), 1500)], q=1.3)
-    s.put("base", "loop", s.duck(verb(width(smp, 1.2), 1.0, .12), .7, .26), -19.5)
+    s.put("base", "loop", s.duck(verb(width(smp, 1.2), 1.0, .12), .7, .26), -22.5)
     pad = s.play(voiced(ch, cho | set(range(BRK, CH2)), lambda b, du, r, h, nm: [(b, du * .98, m, .6) for m in h]), lambda m, d, v: synth(m, d, v, 7, 20, 1, 0, 1000, 1500, .8, .7, .04, .5, .8, .3), "pad", human=0)
     s.put("base", "pad", s.duck(verb(hp(pad, 240), 2, .3), .7, .28), -27)
 
@@ -73,7 +73,7 @@ def build():
     q = L(cq, B(V1), vel=.7) + L(cq, B(V1 + 4), vel=.7) + L(cq, B(CH1)) + L(cq, B(CH1 + 4)) + L(cq, B(BRK), vel=.6) + L(HOOK_Q, B(CH2)) + L(cq, B(OUT), vel=.6)
     m = L(cm, B(V1), vel=.7) + L(cm, B(V1 + 4), vel=.7) + L(cm, B(CH1)) + L(cm, B(CH1 + 4)) + L(cm[:5], B(BRK), vel=.6) + L(HOOK_M[:5] + [(24, .5, 6, 0), (24.5, .5, 1, 1), (25, .75, 2, 1), (26, .5, 3, 1), (26.5, 1, 2, 1), (27.5, 2.5, 6, 0)], B(CH2)) + L([(8, 4, 6, 0)], B(OUT), vel=.6)
     talk = lambda seq, key, vs, sd: verb(pingpong(comp(hp(mix((vox_line(s.notes(seq, key), vs, s.n, .03, (5.4, 12, .3), .04, .008, .07, sd, 4, 12), 1), (mono_line(s.notes(seq, key), s.n, .02, 3, 9, .5, 0, 900, 3000, .12, 2.0, .004, .07, (5, 0, 1), s=.6, seed=sd), .5)), 250), -20, 3, .004, .1), s.t(.75), .4, .25), 1.5, .2)
-    s.put("qing", "q", pan(talk(q, "q", ["a", "e", "a", "o"], 92), -.12), -18.3)
+    s.put("qing", "q", pan(talk(q, "q", ["a", "e", "a", "o"], 92), -.12), -21.3)
     s.put("mei", "m", pan(talk(m, "m", ["o", "a", "ua", "e"], 93), .12), -18.3)
     layers.tails(s, ch, q + m, (0, 9), -26.5)
     s.warm(2, -1, 0, -3)

@@ -40,7 +40,7 @@ const CUE_DB := {
 	"work_page_a": -6.0, "work_page_b": -6.0, "work_pant": -6.0, "work_ball_a": -6.0, "work_kick_a": -6.0,
 	# 行动（audio_director.act 另外再 -4）
 	"act_abacus": -4.0, "act_ball": 1.0, "act_bath": -6.5, "act_brush": -7.5, "act_bus": -4.5, "act_cabin": -1.5,
-	"act_cards": -4.0, "act_carousel": -1.0, "act_cassette": -2.5, "act_chalk": -4.0, "act_chat": -4.0, "act_chess": 1.0,
+	"act_cards": -4.0, "act_camel": -5.0, "act_slide": -5.0, "act_raft": -4.0, "act_groom": -6.0, "act_iced": -7.0, "act_catpet": -6.0, "act_wipe": -8.0, "act_penguin": -6.0, "act_carousel": -1.0, "act_cassette": -2.5, "act_chalk": -4.0, "act_chat": -4.0, "act_chess": 1.0,
 	"act_cinema": -5.5, "act_claps": -3.5, "act_claw": -1.5, "act_cook": -6.5, "act_craft": -6.0, "act_dance_pad": 1.0,
 	"act_dish_wash": -3.0, "act_drink": -0.5, "act_eat": -5.0, "act_eat_out": -6.0, "act_feast": -7.0, "act_feed": -5.0,
 	"act_fish": -3.0, "act_gamepad": -6.0, "act_haircut": -8.5, "act_heave": -1.0, "act_hoe": 1.5, "act_hop": 4.0,

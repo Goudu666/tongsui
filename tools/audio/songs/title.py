@@ -80,7 +80,7 @@ def build():
     x = sat(x / np.abs(x).max(), 2.4)
     mid = s.play([(a, d, m + 12, v) for a, d, m, v in b8], lambda m, d, v: synth(m, d, v, 5, 14, .7, 0, 500, 1500, .12, 1.1, .004, .3, .5, .06), "mb", human=0)
     x = peak(x / np.abs(x).max(), 130, .8, 3) + .5 * hp(mid, 180) / np.abs(mid).max()
-    s.put("base", "bass", s.duck(shelf(lp(x, 5000), 70, -3.5, high=False), .75, .16), -18.5)
+    s.put("base", "bass", s.duck(phone(shelf(lp(x, 5000), 70, -3.5, high=False)), .75, .16), -18.5)
     y = mono_line(s.notes(bs, "sub", human=0), s.n, .08, 2, 5, 0, 0, 300, 500, .3, .7, .02, .2, (5, 0, 1), s=.9)
     s.put("base", "sub", s.duck(sat(y / np.abs(y).max(), 1.8), .4, .2), -23)
 

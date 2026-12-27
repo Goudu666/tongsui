@@ -29,31 +29,31 @@ def build():
         gh += [(o + 1.75, .4), (o + 2.25, .4)]
         hh += [(o + i * .5, .6 if i % 2 == 0 else .4) for i in range(8)] + [(o + 2.75, .35)]
     s.kicks = [x for x, _ in k]
-    s.put("drums", "kick", s.hits(k, lp(kick(50, 130, .03, .17, .1, 1.5), 3500), "k", human=0), -20)
-    s.put("drums", "snare", verb(s.hits(sn, lp(mix((snare(185, .1), 1), (fit(shot("perc_snap"), snare(185, .1)), .4)), 7500), "s", late=.018), .7, .15), -21)
+    s.put("drums", "kick", s.hits(k, lp(kick(50, 130, .03, .17, .1, 1.5), 3500), "k", human=0), -23)
+    s.put("drums", "snare", verb(s.hits(sn, lp(mix((snare(185, .1), 1), (fit(shot("perc_snap"), snare(185, .1)), .4)), 7500), "s", late=.018), .7, .15), -24)
     s.put("drums", "ghost", s.hits(gh, lp(snare(190, .05), 3000), "g", late=.01), -34)
-    s.put("drums", "hat", lp(s.hits(hh, lambda v, i: hat(.02, 7000, i % 5), "h", late=.006, p=.15), 9500), -32.5)
+    s.put("drums", "hat", lp(s.hits(hh, lambda v, i: hat(.02, 7000, i % 5), "h", late=.006, p=.15), 9500), -35.5)
     bs = [(b, 1.6, r + (12 if r < 30 else 0), .9) for b, du, r, h, _ in ch if b < B(OUT)] + [(b + 1.75, .5, r + (12 if r < 30 else 0), .6) for b, du, r, h, _ in ch if b < B(OUT)] + [(b + 2.5, 1.2, r + (19 if r < 30 else 7 if r < 36 else -5), .75) for b, du, r, h, _ in ch if b < B(OUT)] + [(B(OUT), 6, 38, .8)]
-    s.put("base", "bass", s.duck(bass(s, bs, pop=0, prog=32, drive=1.5, late=.008), .16, .2), -19.5)
+    s.put("base", "bass", s.duck(bass(s, bs, pop=0, prog=32, drive=1.5, late=.008), .16, .2), -16.5)
     e = ep(s, voiced(ch, range(BARS), lambda b, du, r, h, nm: strum(h, b, 3.4, .72, gap=.02) + strum(h[2:], b + 2.5, 1, .45) if b < B(OUT) else (strum(h + [74], b, 7, .65, gap=.05) if b == B(OUT) else [])), late=.012)
     t = np.arange(s.n)                                                       # 旧磁带：慢的晃加一点快的抖
     w = t - (np.sin(TAU * .55 * t / SR) * 8 / (TAU * .55) + np.sin(TAU * 6.3 * t / SR) * 2 / (TAU * 6.3)) / 1200 * np.log(2) * SR
     e = np.stack([np.interp(w, t, e[:, c]) for c in (0, 1)], 1)
     s.put("base", "ep", s.duck(verb(lp(sat(norm(e), 1.3), 6500), 1.3, .18), .2, .24), -20)
-    s.put("base", "nylon", verb(pan(hp(font(s.notes(voiced(ch, set(range(CH1, OUT)), lambda b, du, r, h, nm: [(b + a, .8, sorted(h)[j] + (12 if j < 2 else 0), .55) for a, j in ((.5, 1), (1.25, 2), (2, 3), (2.75, 0), (3.5, 2))]), "ny"), s.n, 0, 24), 200), -.35), 1.2, .2), -26)
+    s.put("base", "nylon", verb(pan(hp(font(s.notes(voiced(ch, set(range(CH1, OUT)), lambda b, du, r, h, nm: [(b + a, .8, sorted(h)[j] + (12 if j < 2 else 0), .55) for a, j in ((.5, 1), (1.25, 2), (2, 3), (2.75, 0), (3.5, 2))]), "ny"), s.n, 0, 24), 200), -.35), 1.2, .2), -23)
     nz = lp(hp(rng("vinyl").standard_normal((s.n, 2)), 500), 5000) * .15
     g = rng("crackle")
     for i in g.integers(0, s.n - 200, int(s.n / SR * 7)):
         nz[i:i + 60] += g.normal(0, 1, (1, 2)) * np.exp(-np.arange(60) / 9)[:, None] * g.random() * 3
     s.put("base", "vinyl", nz, -50)
     pad = s.play(voiced(ch, range(BARS), lambda b, du, r, h, nm: [(b, du * .99, m, .6) for m in h]), lambda m, d, v: synth(m, d, v, 5, 14, 1, 0, 700, 300, 1.2, .7, .3, .5, .9, .6), "pad", human=0)
-    s.put("base", "pad", s.duck(verb(hp(pad, 230), 2, .3), .22, .24), -29)
+    s.put("base", "pad", s.duck(verb(hp(pad, 230), 2, .3), .22, .24), -32)
     q = L(VQ, B(V1), vel=.65) + L(HOOK_Q, B(CH1), vel=.75) + L([(1, 1, 3, 0), (2, 1, 5, 0), (3, 4, 6, 0)], B(OUT), vel=.5)
     m = L(VM, B(V1), vel=.65) + L(HOOK_M, B(CH1), vel=.75)
     s.put("qing", "q", q_middle(s, q), -18.5)
     N = s.notes(m, "m", late=.012)
     hm = mix((lp(font([(a, d, mm, v, *((-1.0,) if d > .9 else ())) for a, d, mm, v in N], s.n, 0, 22, slide_t=.08, vib=(5.2, 12, .35)), 5000), 1), (vox_line(N, ["u", "o"], s.n, .06, (5, 14, .3), .12, .03, .12, 101, 3, 9), .5))
-    s.put("mei", "m", verb(pan(hp(hm, 260), .12), 1.6, .25), -19)
+    s.put("mei", "m", verb(pan(hp(hm, 260), .12), 1.6, .25), -16)
     s.put("he", "bell", verb(font(s.notes(voiced(ch, set(range(CH1, OUT)), lambda b, du, r, h, nm: [(b + 1.5, 1, sorted(h)[3] + 12, .45), (b + 3.25, .7, sorted(h)[1] + 12, .4)]), "v"), s.n, 0, 11), 1.8, .3), -29)
     layers.arp(s, ch, (0, 46), -30)
     s.warm(1, -1, 1.5)

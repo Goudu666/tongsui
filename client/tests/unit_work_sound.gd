@@ -8,7 +8,9 @@ const Pursuit := preload("res://scripts/world3d/pursuit3d.gd")
 
 
 const LOOP := {"pore": "read", "strum": "sing", "keys": "piano", "draw": "brush", "laps": "exercise", "juggle": "kick", "dribble": "kick", "rally": "kick", "birdie": "kick", "swim": "exercise", "sing": "sing", "lead": "sing", "score": "write", "huqin": "sing",
-	"recite": "read", "chalk": "chalk", "tell": "talk", "lab": "write", "pen": "write", "mural": "brush"}
+	"recite": "read", "chalk": "chalk", "tell": "talk", "lab": "write", "pen": "write", "mural": "brush",
+	"wok": "cook", "dough": "cook", "soup": "cook", "garden": "busy", "prune": "busy", "repot": "busy",
+	"mason": "fix", "filing": "fix", "till": "type", "books": "write", "ward": "write"}
 
 
 class Ears extends Node:
@@ -40,7 +42,7 @@ func _initialize() -> void:
 	var pursuit := FileAccess.get_file_as_string("res://scripts/world3d/pursuit3d.gd")
 	for prop: String in Obs.PURSUIT_READS:
 		_need(pursuit.contains("\nvar %s" % prop), "pursuit3d.gd 里没有属性 %s 了（见 main_observer.gd 的 PURSUIT_READS）" % prop)
-	for row: Array in [["birdie3d", Obs.BIRDIE_READS], ["swim3d", Obs.POOL_READS], ["study3d", Obs.STUDY_READS]]:
+	for row: Array in [["birdie3d", Obs.BIRDIE_READS], ["swim3d", Obs.POOL_READS], ["study3d", Obs.STUDY_READS], ["chores3d", Obs.CHORE_READS]]:
 		var text := FileAccess.get_file_as_string("res://scripts/world3d/%s.gd" % row[0])
 		for prop: String in row[1]:
 			_need(text.contains("\nvar %s" % prop), "%s.gd 里没有属性 %s 了（见 main_observer.gd）" % [row[0], prop])
@@ -51,7 +53,9 @@ func _initialize() -> void:
 	var f := _build("qing", "young")
 	# 一样做 40 秒：[响的是什么, 最少, 最多]
 	var want := {"pore": ["work_page", 3, 9], "dribble": ["work_ball", 25, 70], "juggle": ["work_kick", 15, 75], "laps": ["steps", 40, 120], "rally": ["work_paddle", 20, 50], "birdie": ["work_tap", 12, 45], "swim": ["none", 0, 0],
-		"recite": ["steps", 14, 30], "chalk": ["work_chalk", 35, 110], "lab": ["work_drip", 10, 60], "mural": ["work_bristle", 18, 46]}
+		"recite": ["steps", 14, 30], "chalk": ["work_chalk", 35, 110], "lab": ["work_drip", 10, 60], "mural": ["work_bristle", 18, 46],
+		"wok": ["work_chop", 14, 60], "dough": ["work_knead", 6, 16], "soup": ["work_lid", 1, 5], "garden": ["work_pour", 2, 14], "prune": ["work_snip", 5, 16], "repot": ["work_soil", 14, 50],
+		"mason": ["work_brick", 9, 20], "filing": ["work_file", 7, 16], "till": ["work_bead", 12, 60], "books": ["work_bead", 25, 90], "ward": ["work_film", 1, 4]}
 	for what: String in Work.OWN:
 		var ears := Ears.new()
 		root.add_child(ears)
@@ -77,7 +81,7 @@ func _initialize() -> void:
 			_need(loud > 0.8 and (what == "score" or w._tune_id.begins_with("play_")), "%s 没弹出声" % what)
 		if what == "sing":
 			_need(w._tune_id.begins_with("play_sing_m"), "青长大了该是男声：" + w._tune_id)
-		if what in ["draw", "score", "pen"]:
+		if what in ["draw", "score", "pen", "books", "ward"]:
 			_need(w._loops.has("qing") and w._loops["qing"].stream != null, "%s 没有笔声" % what)
 		w.stop()
 		_need(w.playing == 0.0, "停了还在响")
@@ -85,6 +89,8 @@ func _initialize() -> void:
 		ears.free()
 	_hands(f, motion)
 	_study_clock()
+	_chore_clock()
+	_trade_clock()
 	_own_songs(f)
 	_wet(f)
 	_match(f)
@@ -141,6 +147,37 @@ func _study_clock() -> void:
 	for line: String in ["var a := 0.24 * T", "var b := 0.47 * T", "var c := 0.76 * T", "var d := 0.90 * T", "(q - d - 1.2) / (T - d - 1.6)", "maxf(_beat(u, 0.9, 1.0, 1.02, 1.12), _beat(u, 1.25, 1.35, 1.37, 1.47))", "smoothstep(0.95, 1.05, u)",
 		"_beat(q, 0.02, 0.05, 0.42, 0.45)", "_beat(q, 0.45, 0.49, 0.56, 0.60)", "_beat(q, 0.73, 0.77, 0.93, 0.97)", "lerpf(3.0, 1.2, smoothstep(0.2, 0.42, q))", "var part := T * 0.27", "var beat := 1.7 * lerpf(1.2, 0.9, f.skill)"]:
 		_need(text.contains(line), "study3d.gd 里手到的时候改了，work_sound.gd 的 _study 要跟着改：" + line)
+
+
+## 做饭养花的钟：几秒一轮、第几成干什么，两边是同一份数
+func _chore_clock() -> void:
+	var on: Dictionary = (load("res://scripts/world3d/chores3d.gd") as GDScript).get_script_constant_map()
+	var here: Dictionary = (load("res://scripts/audio/chore_sound.gd") as GDScript).get_script_constant_map()
+	for k: String in ["FEAST", "NOODLE", "SIMMER", "DAY"]:
+		_need(is_equal_approx(float(on[k]), float(here[k])), "chores3d.gd 的 %s 改了，chore_sound.gd 要跟着改" % k)
+	_need(on.TEND == here.TEND and on.ALL == here.KINDS, "养花各占几成、有哪几样活改了，chore_sound.gd 要跟着改")
+	var text := FileAccess.get_file_as_string("res://scripts/world3d/chores3d.gd")
+	for line: String in ["FEAST * lerpf(1.18, 0.88, f.skill)", "T * 0.40", "lerpf(1.5, 3.6, f.skill)", "smoothstep(0.392, 0.41, q)", "fmod(s, 5.6)", "_beat(q, 0.66, 0.68, 0.745, 0.765)", "NOODLE * lerpf(1.15, 0.90, f.skill)", "T * 0.45", "lerpf(1.9, 1.35, f.skill)",
+		"lerpf(0.65, 1.0, f.skill)", "s - 0.79 * T", "lerpf(1.6, 3.2, f.skill)", "SIMMER * 0.5", "smoothstep(0.525, 0.565, q)", "smoothstep(0.865, 0.905, q)", "DAY * lerpf(1.1, 0.92, f.skill)", "lerpf(1.0, 1.5, f.skill)", "roundf(each / 2.4)",
+		"var T := 3.4", "var go := 2.6", "_beat(u, 0.3, 0.9, 1.15, 1.32)"]:
+		_need(text.contains(line), "chores3d.gd 里手到的时候改了，chore_sound.gd 要跟着改：" + line)
+
+
+## 干活的钟：砌墙锉活打算盘查房，两边是同一份数；算盘上一笔几位数也得对得上
+func _trade_clock() -> void:
+	var on: Dictionary = (load("res://scripts/world3d/trades3d.gd") as GDScript).get_script_constant_map()
+	var Here: GDScript = load("res://scripts/audio/trade_sound.gd")
+	var here: Dictionary = Here.get_script_constant_map()
+	for k: String in ["FITTER", "SELL", "ROUNDS"]:
+		_need(is_equal_approx(float(on[k]), float(here[k])), "trades3d.gd 的 %s 改了，trade_sound.gd 要跟着改" % k)
+	_need(on.ALL == here.KINDS, "干活的有哪几样改了，trade_sound.gd 要跟着改")
+	_need(int(on.Works.ROWS * on.Works.ACROSS) == int(here.BRICKS), "一面墙几块砖改了，trade_sound.gd 要跟着改")
+	var text := FileAccess.get_file_as_string("res://scripts/world3d/trades3d.gd")
+	for line: String in ["lerpf(10.6, 7.0, f.skill)", "var rest := 5.0", "T * 0.43", "smoothstep(0.05, 0.085, v)", "smoothstep(0.17, 0.265, v)", "(v - 0.41) / 0.105", "smoothstep(0.60, 0.645, v)", "sin((v - 0.69) * one * TAU * hz)", "smoothstep(0.825, 0.915, v)", "(u - 1.30) / 0.62",
+		"FITTER * lerpf(1.18, 0.92, f.skill)", "T * 0.46", "lerpf(24.0, 40.0, f.skill) / 60.0", "smoothstep(0.50, 0.53, q)", "_beat(q, 0.515, 0.54, 0.585, 0.605)", "lerpf(1.4, 2.1, f.skill)", "fposmod(m, 4.0)",
+		"lerpf(1.18, 0.90, f.skill)", "T * 0.47", "lerpf(3.3, 1.9, f.skill)", "(q - 0.060) * T", "(v - 0.30) / 0.62", "hash(\"%s%d,%d\" % [f.role, n, i])", "(q - 0.50) / 0.47", "smoothstep(0.20, 0.31, v)", "smoothstep(0.33, 0.44, v)", "_beat(v, 0.67, 0.71, 0.79, 0.82)", "sin(u * 21.0)", "lerpf(2.2, 4.6, f.skill)",
+		"ROUNDS * lerpf(1.12, 0.94, f.skill)", "T * 0.5", "_beat(q, 0.415, 0.455, 0.655, 0.690)", "sin((v - 0.17) * T * 0.24 * TAU * 2.1)"]:
+		_need(text.contains(line), "trades3d.gd 里手到的时候改了，trade_sound.gd 要跟着改：" + line)
 
 
 ## 写过的歌：写成那一下从头响一遍；练一阵弹一首；头上冒出歌名就换成那一首；台上不练，专弹自己的

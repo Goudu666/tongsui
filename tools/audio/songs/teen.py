@@ -1,4 +1,5 @@
 """teen《车棚后面》：两步车库（2-step），132 BPM，48 小节。底鼓跳着走，合成人声轻轻的，是现在十几岁的人会循环的那种歌。"""
+from . import layers
 from .engine import *
 from .palette import *
 from .theme import *
@@ -93,6 +94,7 @@ def build():
     cp = voiced(ch, cho, lambda b, du, r, h, nm: [(b + a, .18, sorted(h)[j] + 12, v) for a, j, v in ((.75, 2, .7), (1.25, 3, .6), (2.0, 1, .7), (2.75, 3, .6), (3.25, 2, .7))])
     cv = vox_line(s.notes(cp, "cp"), ["a", "o", "e", "a"], s.n, .0, (5, 0, 1), .05, .006, .05, 52, 2, 8)
     s.put("he", "chop", verb(pingpong(width(hp(cv, 350), 1.5), s.t(.75), .45, .35), 1.6, .25), -29)
+    layers.tails(s, ch, q + m, (0, 9), -27)
     night(s, ch, -27, step=.5)
     s.warm(2.5, -1.5, 1, -3.5)
     s.arc([(0, -2), (V1, -2.8), (PRE, -2), (CH1, 0), (BRK, -3), (CH2, .4), (OUT, -2)])

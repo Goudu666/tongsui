@@ -53,7 +53,7 @@ function roomFreeHear(nk: nkruntime.Nakama, logger: nkruntime.Logger, d: nkrunti
   if (typeof body.do === "string") {
     err = freeCant(life, CONTENT, role);
     if (err && !life.free && life.world && life.persons && life.persons[role].alive && (life.world.playing || life.world.event)) {
-      f.want = { role: role, body: { do: body.do, way: String(body.way), duo: body.duo === true }, at: state.tick }; // 眼前这件事完了就去
+      f.want = { role: role, body: { do: body.do, way: String(body.way), duo: body.duo === true, mix: body.mix === true }, at: state.tick }; // 眼前这件事完了就去
       return;
     }
     if (!err) err = roomFreeGo(d, state, role, body);
@@ -63,7 +63,11 @@ function roomFreeHear(nk: nkruntime.Nakama, logger: nkruntime.Logger, d: nkrunti
   if (typeof body.part === "string") {
     err = partHear(life, CONTENT, role, body);
     if (err) sendError(d, sender, err);
-    else if (partFind(body.part)!.sight) roomFreeSnap(d, state); // 只给自己看的那一份跟着换
+    else {
+      var part = partFind(body.part)!;
+      if (part.sight) roomFreeSnap(d, state); // 只给自己看的那一份跟着换
+      if (part.reply && sender) send(d, OP.PURSUIT, { part: part.key, reply: partReply(state.record.life!, CONTENT, role, body) }, [sender]);
+    }
     return;
   }
   if (body.stop === true) {
@@ -97,8 +101,9 @@ function freeOffWith(f: FreeState, role: Role, on: boolean): FreeState["off"] {
 }
 
 function roomFreeGo(d: nkruntime.MatchDispatcher, state: LifelineMatch, role: Role, body: any): string | null {
-  var life = state.record.life!, you = lifeOther(role), def = pursuitFind(CONTENT, body.do), way = def && pursuitWay(def, body.way);
-  if (!def || !way) return "没有这样爱好";
+  var life = state.record.life!, you = lifeOther(role), def = pursuitFind(CONTENT, body.do), mix = body.way === MIX_WAY || body.mix === true;
+  var way = def && (body.way === MIX_WAY ? mixNext(life, CONTENT, role, def, []) : pursuitWay(def, body.way));
+  if (!def || !way) return def && mix ? "这会儿哪种都做不了" : "没有这样爱好";
   var self = roomFreeSelf(state, you), ta = life.free && life.free.who[you];
   if (way.who === "duo" && !self && !(ta && ta.id === def.id)) {
     if (state.presences[you]) send(d, OP.PURSUIT, { ask: "duo", by: role, id: def.id, way: way.id }, [state.presences[you]!]);
@@ -107,6 +112,7 @@ function roomFreeGo(d: nkruntime.MatchDispatcher, state: LifelineMatch, role: Ro
   if (state.walk && state.walk.pair) walkDrop(d, state, "act", role);
   var fresh = !life.free, err = freeDo(life, CONTENT, role, def.id, way.id);
   if (err) { if (fresh && life.free && !life.free.who.qing && !life.free.who.mei) freeEnd(life, CONTENT); return err; }
+  if (mix) life.free!.who[role]!.mix = [way.id];
   life.free!.off = freeOffWith(life.free!, role, false);
   // 叫上 TA：替自己过日子的马上跟来，真人收到一声
   if (body.duo === true || way.who === "duo") {
@@ -122,7 +128,9 @@ function roomFreeGo(d: nkruntime.MatchDispatcher, state: LifelineMatch, role: Ro
 }
 
 function roomFreeEnd(nk: nkruntime.Nakama, logger: nkruntime.Logger, d: nkruntime.MatchDispatcher, state: LifelineMatch): void {
+  var sums = ROLES.map(function (r) { return { r: r, s: freeSum(state.record.life!, r) }; });
   var e = freeEnd(state.record.life!, CONTENT);
+  sums.forEach(function (x) { if (x.s && x.s.rows.length && state.presences[x.r]) send(d, OP.PURSUIT, { done: x.s }, [state.presences[x.r]!]); });
   if (e) broadcastLog(d, state, [e]);
   if (state.autos) for (var i = 0; i < ROLES.length; i++) if (state.autos[ROLES[i]]) state.autos[ROLES[i]]!.pal.plan = null;
   save(nk, logger, state, state.tick);

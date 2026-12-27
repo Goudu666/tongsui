@@ -24,6 +24,8 @@ const Look := preload("res://scripts/world3d/look3d.gd")
 const Mood := preload("res://scripts/world3d/mood3d.gd")
 const Cine := preload("res://scripts/world3d/cine3d.gd")
 const Traces := preload("res://scripts/world3d/traces3d.gd")
+const Nest := preload("res://scripts/world3d/nest3d.gd")
+const Strung := preload("res://scripts/world3d/pair3d.gd")
 const Weld := preload("res://scripts/world3d/weld3d.gd")
 const Pool := preload("res://scripts/world3d/pool3d.gd")
 
@@ -125,6 +127,7 @@ var _shown_for := 0.0             ## 到这张图几秒了
 var cine := Cine.new()           ## 镜头自己的动作：开场、推背景、跟走
 
 var world: Node = null          ## world_view
+var _nest: Dictionary = {}      ## 自己攒回来的东西摆在哪（WORLD.part_home，nest3d.gd）
 var vp: SubViewport             ## 实时 3D
 var soft_vp: SubViewport        ## 四分之一糊图
 var glow_vp: SubViewport        ## 十六分之一：亮处透出来的光（look3d.gd）
@@ -144,6 +147,7 @@ var _sets: Dictionary = {}      ## 图 id -> 搭好的 3D（不在眼前的藏�
 var _recent: Array = []         ## 最近去过的有 3D 的图，最后一个是眼前这张
 const KEEP_SETS := 3            ## 最多留几张搭好的图（楼下、楼里，再加一张）
 var scene_id := ""
+var _strung: Dictionary = {}    ## 两个人合着做成的那几样夹在谁家的绳子上（WORLD.part_pair.line，pair3d.gd）
 var ground_y := 760.0           ## 这张图最下一层地面（世界 y）
 var figures: Dictionary = {}    ## role -> Figure
 var notes: Dictionary = {}      ## role -> 我贴在 TA 背上那张的笔画（duet/back_ui.gd）；TA 的手机上永远是空的
@@ -642,6 +646,22 @@ func recall() -> void:
 	var main: Node = world.get_parent() if world != null else null
 	if main != null and "life" in main:
 		Traces.put(set3d, scene_id, main.life, season)
+	nest(_nest)
+	strung(_strung)
+
+
+## 自己攒回来的东西（nest3d.gd）：WORLD.part_home 来了新的一份、换了图都来一趟。摆的没变就不动。fresh 是刚搬进来的那样
+func nest(part: Dictionary, fresh := "") -> void:
+	_nest = part
+	if part.is_empty() or world == null:
+		return
+	Nest.put(set3d, scene_id, part, str(world.my_role) if "my_role" in world else "qing", world.get_parent(), season, fresh)
+
+
+## 两个人合着做成的，夹在屋里的绳子上（pair3d.gd）：来了新的一份、换了图都来一趟，没变就不动
+func strung(line: Dictionary) -> void:
+	_strung = line
+	Strung.put(set3d, scene_id, line)
 
 
 ## 2D 的雨雪不该落进去的框（世界坐标像素）：只有敞着前脸的屋里（set3d.open_dry，学校教室剖面、车棚）。
@@ -865,10 +885,14 @@ const DAY := [
 ]
 const NIGHT := ["#56649c", "#24203f", "#14122a", "#1f1d42", "#37366e", "#2f2e60", "#1a1836"]
 const OVERCAST := ["#dcdedd", "#7c86ae", "#7583a4", "#97a6ba", "#c2ccd4", "#b4bfcc", "#8590aa"]
+## 下雨、下雪各是各的天（docs/SCENE_CRAFT.md「第四轮」）。以前两样共用上面那套灰，看着只是把晴天调脏了。
+## 雨：青绿的，叶子和砖淋湿了更浓，亮的只有天边一条；雪：天比地暗一档，雪才是画面里最亮的，影子蓝紫，天边透一点粉
+const RAINY := ["#c4d8d2", "#46697a", "#3f6472", "#6f9698", "#c6d8c8", "#a3bcba", "#56757f"]
+const SNOWY := ["#f8efec", "#7580c0", "#5468a2", "#7f95c4", "#e8cdd0", "#b4bcd6", "#6e7cb0"]
 
 
 ## 这会儿的七个颜色：主光、影、天顶、半空、天边、云亮、云影
-static func palette_at(p_minute: float, p_night: float, overcast: float) -> Array:
+static func palette_at(p_minute: float, p_night: float, overcast: float, falling := "") -> Array:
 	var i := 0
 	while i < DAY.size() - 2 and p_minute > float(DAY[i + 1][0]):
 		i += 1
@@ -877,7 +901,7 @@ static func palette_at(p_minute: float, p_night: float, overcast: float) -> Arra
 	for k in 7:
 		var c := Color(str(DAY[i][k + 1])).lerp(Color(str(DAY[i + 1][k + 1])), u)
 		# 阴天压灰，夜里压墨
-		c = c.lerp(Color(OVERCAST[k]), overcast)
+		c = c.lerp(Color(str((RAINY if falling == "rain" else SNOWY if falling == "snow" else OVERCAST)[k])), overcast)
 		out.append(c.lerp(Color(NIGHT[k]).lerp(Color(NIGHT[k]).lightened(0.05), overcast), p_night))
 	return out
 
@@ -895,8 +919,8 @@ func _apply_time() -> void:
 	var elev := sin(t * PI)
 	var rain := 1.0 if weather == "rain" else 0.0
 	var snow := 1.0 if weather == "snow" else 0.0
-	var overcast := maxf(rain * 0.9, maxf(snow * 0.6, 0.75 if weather == "cloudy" else 0.0))  # 光阴着不下，只有拍照时借得到
-	var pal := Mood.tint(palette_at(minute, night, overcast), _tone, Look.dusk(minute), night, overcast)
+	var overcast := maxf(rain * 0.9, maxf(snow * lerpf(0.72, 0.42, Look.dusk(minute)), 0.75 if weather == "cloudy" else 0.0))  # 光阴着不下，只有拍照时借得到
+	var pal := Mood.tint(palette_at(minute, night, overcast, weather), _tone, Look.dusk(minute), night, overcast)
 	pal[0] = moment.get("key", pal[0])
 	var key: Color = pal[0]
 	var shade: Color = pal[1]
@@ -905,7 +929,7 @@ func _apply_time() -> void:
 		var tint := Color(str(SET_TINT[scene_id]))
 		var lum := shade.get_luminance() / maxf(tint.get_luminance(), 0.01)
 		shade = shade.lerp(Color(minf(tint.r * lum, 1.0), minf(tint.g * lum, 1.0), minf(tint.b * lum, 1.0)), lerpf(0.36, 0.22, night))
-	shade = Look.shade_for(scene_id, key, shade, minute, night, overcast, float(moment.get("ratio", 0.0)), _tone.ratio, 2.5 if scene_id in SLANT_SETS else 1.8)
+	shade = Look.shade_for(scene_id, key, shade, minute, night, overcast, float(moment.get("ratio", 0.0)), _tone.ratio, 2.5 if scene_id in SLANT_SETS else (1.8 if snow < 0.5 else 3.6))
 	var day_dir := Look.sun_dir(scene_id, minute, scene_id in SLANT_SETS, scene_id in CLASS_SETS)
 	if set3d != null and "sun_to" in set3d and not set3d.sun_to.is_empty():
 		var by_day: Vector3 = set3d.sun_to.get("day", day_dir)
@@ -921,7 +945,7 @@ func _apply_time() -> void:
 	sun.light_energy = 1.0 - (0.5 if minute < 720.0 else 0.22) * early  # 早上的主光更亮，多让一点
 	if scene_id in SLANT_SETS:
 		sun.light_energy *= 1.0 - 0.6 * night  # 屋里开着灯，地上的月光只留淡淡几道
-	sun.shadow_opacity = 1.0
+	sun.shadow_opacity = 1.0 - (0.72 * rain + 0.40 * snow) * (1.0 - night)   # 下雨天的影子只剩脚底下一团，下雪天浅一档
 	env.ambient_light_color = shade
 	# 逆光的时候正脸朝着暗处，夜里站得离灯远也看不清脸：镜头这边补一点光，只照人（FIG_LAYER）。夜里脸得是画面里最亮的那一块，不能比身后的墙还暗
 	var behind := clampf(dir.z * 1.4, 0.0, 1.0) * (1.0 - night)
@@ -932,7 +956,7 @@ func _apply_time() -> void:
 	var edge: Array = moment.get("rim", Look.rim(dir, key, minute, night, overcast, duo))
 	rim.visible = true
 	rim.look_at_from_position(Vector3.ZERO, edge[0], Vector3.UP)
-	rim.light_color = edge[1]
+	rim.light_color = (edge[1] as Color).lerp(Color("#a6e8c8"), 0.55 * rain * (1.0 - night))   # 雨天的边光是绿的：四下的湿叶子映过来的
 	rim.light_energy = float(edge[2]) * (1.0 + 0.4 * _swell)
 	var other: Array = Look.rim_b(edge[0], night, duo)
 	rim_b.visible = not moment.has("rim") and float(other[2]) > 0.01
@@ -947,7 +971,7 @@ func _apply_time() -> void:
 	sky.set_shader_parameter("cloud_shadow", pal[6])
 	sky.set_shader_parameter("disc_col", Color("#f6f1e6").lerp(Color("#ffdf8c"), smoothstep(900.0, 1000.0, minute) * (1.0 - night)).lerp(pal[3], overcast))
 	sky.set_shader_parameter("night_k", night * (1.0 - overcast))
-	sky.set_shader_parameter("cloud_amt", lerpf(0.36, 0.28, night) + overcast * 0.4)   # 夜里云少一点，天上留给星星和灯
+	sky.set_shader_parameter("cloud_amt", lerpf(0.36, 0.28, night) + overcast * (0.4 if snow < 0.5 else 0.5))   # 夜里云少一点，天上留给星星和灯
 	# 镜头朝 -Z，主灯从镜头后照人。天空把同一段日弧投在前方，水面也用这条弧线。
 	var low := smoothstep(900.0, 1080.0, minute)
 	var disc := Vector3(lerpf(-0.20, 0.17, t), lerpf(0.15, 0.055, low), -1.0)
@@ -957,15 +981,17 @@ func _apply_time() -> void:
 	sky.set_shader_parameter("town", 0.0 if scene_id in WILD else 1.0)
 	# 天没黑透，店里、家里的灯先亮，窗户也跟着亮几格
 	early = _early(minute)
-	RenderingServer.global_shader_parameter_set("g_night", clampf(maxf(night * 1.15 + overcast * 0.2, early * 0.5), 0.0, 1.0))
+	RenderingServer.global_shader_parameter_set("g_night", clampf(maxf(night * 1.15 + maxf(overcast * 0.2, 0.36 * maxf(rain, snow)), early * 0.5), 0.0, 1.0))   # 下着雨雪的白天，窗户里也有几格亮着
 	# 阴天、下雨下雪的白天：屋里早早开了灯，灯是暖的、窗外是冷的，不然一屋子一个灰
-	_lamp_on = clampf(maxf((night - 0.15) / 0.45 + overcast * (0.75 if scene_id in SLANT_SETS else 0.4), early * 0.4), 0.0, 1.0)
+	_lamp_on = clampf(maxf((night - 0.15) / 0.45 + overcast * (0.75 if scene_id in SLANT_SETS else 0.4 + 0.35 * maxf(rain, snow)), early * 0.4), 0.0, 1.0)
 	_lamp_on = float(moment.get("lamp", _lamp_on))
 	_apply_lamps()
 	if set3d != null and set3d.has_method("dim_bulbs"):
 		set3d.dim_bulbs(float(moment.get("lamp", 1.0)))
 	if set3d != null and "neon_lift" in set3d:
 		set3d.neon_lift = 0.85 + 0.55 * _swell
+	if set3d != null and set3d.has_method("set_mirror"):
+		set3d.set_mirror(soft_vp.get_texture() if rain > 0.5 else null)
 	if set3d != null and set3d.has_method("set_sky_tint"):
 		set3d.set_sky_tint((pal[3] as Color).lerp(pal[2], 0.35))
 		var clear := (1.0 - overcast) * (1.0 - night)
@@ -978,7 +1004,7 @@ func _apply_time() -> void:
 	veil_col = (pal[0] as Color).lerp(pal[4], 0.45).lerp((pal[3] as Color).lerp(Color.WHITE, 0.45), night)
 	veil_on = 0.12 if age == "childhood" else 0.27 + 0.13 * night   # 小孩的衣服亮，后头垫亮了反而糊在一起；夜里墙黑，大人的深色裤子要多垫一点
 	if post != null:
-		Look.dress(post, minute, night, overcast, scene_id in SLANT_SETS, _tone.vivid * (1.0 + 0.05 * _swell), [key, shade], 1.0 + 0.35 * _swell)
+		Look.dress(post, minute, night, overcast, scene_id in SLANT_SETS, _tone.vivid * (1.0 + 0.05 * _swell), [key, shade], 1.0 + 0.35 * _swell, snow)
 
 
 func _process(delta: float) -> void:
@@ -1970,7 +1996,9 @@ func _folk_look(n: Variant, walker := "") -> Dictionary:
 		kind = str(kin.kind)
 	var row: Array = FOLK_LOOK[kind]
 	var top := Color(str(row[2][rng.randi() % row[2].size()]))
-	var wear := "autumn" if season == "winter" and not kin.is_empty() else clothes_season()  # 家里人在自己家，不穿大衣
+	if str(kin.get("top", "")) != "":
+		top = Color(str(kin.top))  # 有名有姓的街坊：一辈子爱穿那个颜色（content/folk.yaml）
+	var wear := "autumn" if season == "winter" and not kin.is_empty() and str(kin.get("top", "")) == "" else clothes_season()  # 家里人在自己家，不穿大衣
 	if id in VEST_ALL_YEAR:
 		wear = "summer"
 	var thin := wear == "summer" and Figure.outfit("folk_" + kind, wear) != "folk_" + kind

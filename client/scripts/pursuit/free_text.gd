@@ -6,6 +6,7 @@ const P := preload("res://scripts/ui/palette.gd")
 
 const STATS := ["mind", "body", "charm"]
 const TOP := 10
+const MIX := "mix"  ## 「轮着来」发给服务器写这个（free_mix.ts 的 MIX_WAY）
 
 
 static func dict(v: Variant) -> Dictionary:
@@ -218,6 +219,17 @@ static func eta(content: Dictionary, r: Array, minute: float, gain: float, spd: 
 	return "快了" if secs < 45.0 else "再有 %d 分钟" % maxi(1, int(round(secs / 60.0)))
 
 
+## 冲着 TA 做的那几样，TA 在旁边干什么。没写的是坐着听
+const HEARING := {"cook": "坐着等开饭", "photo": "站好了，等着照"}
+
+
+## 离着还有几年：「明年：头一朵茉莉」「再过 4 年：……」
+static func waiting(w: Array) -> String:
+	if w.size() < 2:
+		return ""
+	return "%s：%s" % ["明年" if int(w[1]) == 1 else "再过 %d 年" % int(w[1]), str(w[0])]
+
+
 ## 手上在忙什么：「弹给人听」「去那边」「先吃口饭」「歇会儿」「睡了」
 static func doing(content: Dictionary, d: Dictionary) -> String:
 	if d.has("err"):  # 口子打发去办件小事（free.ts 的 freeSend）
@@ -230,10 +242,10 @@ static func doing(content: Dictionary, d: Dictionary) -> String:
 		"rest":
 			return "累了，歇会儿"
 		"hear":
-			return "坐在旁边听"
+			return str(HEARING.get(str(d.get("id", "")), "坐在旁边听"))
 		"sleep":
 			return "睡了"
-	return _name(content, d)
+	return ("轮着来 · " if bool(d.get("mix", false)) else "") + _name(content, d)
 
 
 ## TA 要弹给我听、写了等我来画：叫我过去那一句

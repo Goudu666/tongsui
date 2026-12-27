@@ -1,6 +1,7 @@
 """teen2《下课铃》：独立摇滚，164 BPM，56 小节。两把吉他、一套真鼓。跑着下楼的那种快，跟《车棚后面》换着放。
 
 青是左手边那把一颗一颗拨的亮吉他，梅是一直拖着不断的过载吉他：一个抛，一个接着往上托。"""
+from . import layers
 from .band import *
 from .palette import night
 from .theme import *
@@ -82,6 +83,7 @@ def build():
     hm += [(a + B(CH2 - CH1 - 8), d, mm, v) for a, d, mm, v in hm] + [(a + B(CH2 - CH1), d, mm, v) for a, d, mm, v in hm]
     hv = font(s.notes(hm, "he"), s.n, 0, 27, vib=(5.2, 12, .3)).mean(1)
     s.put("he", "harm", verb(width(chorus(pan(amp(hv, "crunch", -3), -.4) + pan(amp(np.roll(hv, 700), "crunch", -3, 1), .4)), 1.3), 1.8, .3), -25)
+    layers.arp(s, ch, (0, 27), -28)
     night(s, ch, -26)
     s.warm(3, -4, 1.5)
     s.arc([(0, -3), (4, -.5), (V1, -2.5), (PRE, -1.2), (CH1, 0), (BRK, -3.5), (CH2, .4), (OUT, 0)])

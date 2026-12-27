@@ -33,7 +33,9 @@ const anyone = P.list.find((k) => k.ages[0] <= 8 && first(k.id).anywhere && Obje
 {
   assert.equal(OP.PURSUIT, 51);
   assert.ok(Array.from(G("CLIENT_OPS")).includes(51));
-  assert.deepEqual([...new Set(P.list.map((k) => k.line))].sort(), ["music", "paint", "read", "sport", "study", "work"], "六条线都有");
+  const lines = new Set(P.list.map((k) => k.line));
+  for (const line of ["music", "paint", "read", "sport", "study", "live", "work", "folk"]) assert.ok(lines.has(line), `${line} 这条线有东西练`);
+  for (const line of lines) assert.ok(P.lines.some((l) => l.id === line), `${line} 在按钮页那一排里`);
   const ways = P.list.flatMap((k) => k.ways.map((w) => w.id));
   assert.equal(new Set(ways).size, ways.length, "做法的 id 不重");
   for (const k of P.list) for (const w of k.ways) assert.ok(w.spots.length || w.anywhere, `${w.id}：有地方做`);
@@ -184,7 +186,7 @@ const anyone = P.list.find((k) => k.ages[0] <= 8 && first(k.id).anywhere && Obje
   s.free.nextKnock = 1;
   const rng = s.rng;
   G("freeAskTick")(s, C, 2);
-  const k = s.free.knock, a = P.asks.find((x) => x.id === k.id);
+  const k = s.free.knock, a = k.def || P.asks.find((x) => x.id === k.id); // 口子（家里、街坊）来问的，那件原样带着
   assert.equal(k.role, "qing", "替自己过的那个不问");
   assert.ok(!a.line || a.line === anyone.line);
   assert.deepEqual(J(G("freeAskView")(s, C)).options.length, 2);
@@ -328,6 +330,98 @@ const anyone = P.list.find((k) => k.ages[0] <= 8 && first(k.id).anywhere && Obje
   s.free.nextVisit = 0.01;
   G("freeTick")(s, C, 0.6, 0.2, 3);
   assert.ok(!s.free.who.qing, "停了手，日子照走");
+}
+
+// ---------- 3i. 盼头（part_aims.ts）：三样一直挂着、做成一样马上补一样、自己挑的留着；没人管的照脾气过（temper.ts） ----------
+{
+  const SPANS = ["now", "years", "life"], tick = (s, sec) => { const l = []; for (let t = 0; t < sec; t += 0.2) l.push(...G("freeTick")(s, C, 0.6, 0.2, 3).logs); return l; };
+  const top = (s, id) => { const k = P.list.find((x) => x.id === id), w = k.ways.filter((x) => x.who !== "duo" && !x.near && !G("pursuitCant")(s, C, "qing", k, x)).sort((a, b) => b.lv - a.lv)[0]; assert.equal(G("freeDo")(s, C, "qing", id, w.id), null); };
+  for (const [age, id] of [[10, "paint"], [25, "guitar"], [66, "read"]]) {
+    const s = lifeAt(age, 7);
+    top(s, id);
+    let all = 0, n = 0, hits = 0, was = 0, lv = 0;
+    for (let i = 0; i < 1500; i++) {
+      tick(s, 1);
+      const v = G("partViews")(s, C, {}).part_aims, row = v.qing;
+      n++; if (SPANS.every((k) => row[k])) all++;
+      for (const k of SPANS) if (row[k]) { assert.ok(row[k][1].length <= 18 && row[k][2] >= 0 && row[k][2] <= 99, row[k].join()); if (row[k][5]) assert.equal(G("pursuitCant")(s, C, "qing", P.list.find((x) => x.id === row[k][5][0]), P.list.find((x) => x.id === row[k][5][0]).ways.find((w) => w.id === row[k][5][1])), null, "点一下就去的，去得了"); }
+      if (row.now && row.years) assert.notEqual(row.now[0], row.years[0]);
+      if (row.hit && row.hit[0] !== was) { was = row.hit[0]; hits++; assert.ok(row.hit[4] || row.hit[1] === "now", "成一样，马上有下一样"); }
+      const e = s.persons.qing.pursuits?.[id];
+      if (e?.lv > lv) { lv = e.lv; top(s, id); }
+      if (s.free.who.qing?.id === id && e?.wall && !e.wall.how) G("wallChoose")(s, C, "qing", "grind");
+      if (!s.free.who.qing) top(s, id);
+    }
+    assert.ok(all / n >= 0.95, `${age} 岁 ${id}：三样都在的时候占 ${Math.round((all / n) * 100)}%`);
+    assert.ok(hits >= 4, `${age} 岁 ${id}：二十五分钟里成了 ${hits} 样`);
+    assert.deepEqual(J(JSON.parse(JSON.stringify(s))), J(s));
+  }
+  // 要等几年的：一环一环数，日子到了就轮到它；活不到那天的不提
+  {
+    const s = lifeAt(30, 5), p = s.persons.qing, read = (id) => G("aimRead")(s, C, "qing", id, 0, []);
+    const far = read("al_tree");
+    assert.ok(far.have === 0 && far.unit === "要过 21 年" && far.do[0] === "grow", JSON.stringify(far));
+    p.pursuits = { grow: { lv: 4, xp: P.xp[3], done: { sapling: 1 }, at: { sapling: 28 }, wip: {} } };
+    const near = read("al_tree"), bud = read("mk:grow:treeflower");
+    assert.ok(near.unit === "要过 19 年" && near.have / near.need > 0.1 && bud.unit === "再过 1 年" && bud.have < bud.need, JSON.stringify([near, bud]));
+    assert.ok(G("aimIds")(s, C, "qing", "years", []).includes("mk:grow:treeflower") && !G("aimIds")(s, C, "qing", "years", []).some((x) => /treefruit|treetall/.test(x)), "前一环没成，后一环不提");
+    const old = lifeAt(72, 5);
+    assert.equal(G("aimRead")(old, C, "qing", "al_rail", 0, []), null, "照不满三十年的不提");
+  }
+  // 自己挑的：换了事做也留着，做成了进长卷、打标记、不再冒出来
+  const s = lifeAt(30, 9), p = () => s.persons.qing;
+  top(s, "guitar"); tick(s, 5);
+  const pool = G("partReply")(s, C, "qing", { part: "aims", list: true });
+  assert.ok(SPANS.every((k) => pool[k].length <= 6) && pool.life.length >= 3);
+  assert.equal(G("partHear")(s, C, "qing", { part: "aims", span: "life", id: "al_show" }), null, "点哪样挂哪样");
+  assert.ok(G("partHear")(s, C, "qing", { part: "aims", span: "life", id: "没有的" }) && G("partHear")(s, C, "qing", { part: "aims", span: "x" }), "没有的挑不了");
+  top(s, "read"); tick(s, 400);
+  assert.deepEqual([p().aims.life.id, p().aims.life.mine], ["al_show", true], "自己挑的不会被换掉");
+  const need = G("aimMake")(P.list.find((k) => k.id === "paint"), "show"), lv = Math.max(need.way.lv, need.make.lv), xp = { xp: P.xp[lv - 1], n: 9, lv, from: 20, over: lv, wip: {}, done: {} };
+  p().pursuits = { ...p().pursuits, paint: xp }; tick(s, 3);
+  assert.ok(p().aims.life.have / p().aims.life.need > 0.7, "练到能做就过了一大半");
+  p().pursuits = { ...p().pursuits, paint: { ...xp, done: { show: 1 } } };
+  const logs = tick(s, 3), hit = logs.find((l) => l.pursuit?.aim);
+  assert.ok(hit && hit.text === P.aims.life.find((a) => a.id === "al_show").done && s.log.includes(hit), "做成那天进长卷");
+  assert.ok(p().flags.includes("al_show") && p().aims.life.id !== "al_show" && !p().aims.life.mine);
+  assert.ok(!G("partReply")(s, C, "qing", { part: "aims" }).life.some((r) => r[0] === "al_show"), "做成过的不再冒出来");
+  // 这辈子的事坐一下午做不完：从头做起要一个钟头往上，或者得跨好些个岁数、等好些年
+  {
+    const x = lifeAt(20);
+    for (const a of P.aims.life) { const r = G("aimRead")(x, C, "qing", a.id, 0, []); assert.ok(a.count?.ages ? r.left === undefined && r.unit === `0/${a.count.ages}` : r.need >= 180 || Number(/^要过 (\d+) 年$/.exec(r.unit ?? "")?.[1]) >= 10, `${a.id}：从头做起只要 ${Math.round(r.need)} 轮`); }
+    const river = () => G("aimRead")(x, C, "qing", "al_river", 0, []);
+    for (const [age, unit] of [[20, "1/8"], [20, "1/8"], [23, "2/8"]]) {
+      x.turn = turnAtAge(age); G("worldStartDay")(x, C);
+      assert.equal(G("freeDo")(x, C, "qing", "swim", "sp_sw_dip"), null);
+      pass(x, 930); G("freeEnd")(x, C);
+      assert.equal(river().unit, unit, "一个岁数只算一回");
+    }
+    x.turn = turnAtAge(75);
+    assert.equal(river(), null, "剩下的岁数不够了，不提");
+  }
+  // 内容改了：悬着的摘掉
+  p().aims = { ...p().aims, years: { ...p().aims.years, id: "mk:没有的:x" } };
+  const notes = []; G("PART_AIMS").repair(s, C, notes);
+  assert.ok(notes.length === 1 && !p().aims.years);
+
+  // 脾气：胆子大的多半在外头跑，爱一个人待着的多半在看书画画；坐久了换一样
+  const kinds = (nature) => {
+    const got = {}, seen = new Set();
+    for (let sd = 1; sd <= 12; sd++) {
+      const x = lifeAt(25, sd);
+      x.persons.mei.talentId = "none"; x.persons.mei.flags = x.persons.mei.flags.filter((f) => !f.startsWith("tal_"));
+      const all = Object.fromEntries(C.nature.list.map((d) => [d.id, 0]));
+      x.persons.mei.nature = { n: 40, off: { ...all, [nature]: 20 }, got: { ...all, [nature]: 16 }, exp: { ...all, [nature]: 6 } };
+      G("freeStart")(x); G("freePick")(x, C, "mei", null);
+      for (let i = 0; i < 300; i++) { for (let k = 0; k < 5; k++) G("freeTick")(x, C, 0.6, 0.2, 3); const d = x.free.who.mei; if (!d) { G("freePick")(x, C, "mei", null); continue; } const l = P.list.find((k) => k.id === d.id).line; got[l] = (got[l] ?? 0) + 1; seen.add(sd + d.id); }
+    }
+    const n = Object.values(got).reduce((a, b) => a + b, 0);
+    return { share: (...ls) => ls.reduce((a, l) => a + (got[l] ?? 0), 0) / n, each: seen.size / 12 };
+  };
+  const bold = kinds("adventure"), alone = kinds("solitude");
+  assert.ok(bold.share("sport") > alone.share("sport") + 0.2, `胆子大的在外头 ${bold.share("sport").toFixed(2)}，爱待着的 ${alone.share("sport").toFixed(2)}`);
+  assert.ok(alone.share("read", "paint") > bold.share("read", "paint") + 0.2);
+  assert.ok(bold.each >= 1.5, `五分钟里换过 ${bold.each.toFixed(1)} 样`);
 }
 
 // ---------- 3h. 口子（parts.ts）：借街坊那个口子接一个假的，走一遍每个钩子 ----------
@@ -510,6 +604,12 @@ const go = { do: anyone.id, way: first(anyone.id).id };
   assert.deepEqual([R.life().turn, R.life().world.minute], [turn, minute], "岁数停着");
   say(qing, { spot: "desk_qing", once: true }, OP.ACT);
   assert.match(err(qing).at(-1), /停在这儿/);
+  say(qing, { do: anyone.id, way: "mix" });
+  assert.deepEqual(J(R.life().free.who.qing.mix), [R.life().free.who.qing.way], "轮着来");
+  say(qing, go);
+  assert.ok(!R.life().free.who.qing.mix, "点了哪一种就一直做那一种");
+  say(qing, { ...go, mix: true });
+  assert.equal(R.life().free.who.qing.mix[0], go.way, "从盼头点过来的，做完接着轮");
   say(qing, { stop: true });
   const day = R.life().free.min, k = R.life().persons.qing.pursuits[anyone.id].xp;
   run(300);
@@ -590,5 +690,63 @@ const go = { do: anyone.id, way: first(anyone.id).id };
   assert.ok(R.life().free || R.state.freeing.want, "没白点");
   for (let i = 0; i < 400 && !R.life().free; i++) R.loop();
   assert.ok(R.life().free, "腾出空就去了");
+}
+
+// ---------- 6b. 名字当场换的那几样（pursuit_vary.ts），做成一样以后下一样起的头 ----------
+{
+  const s = lifeAt(25), def = P.list.find((k) => k.id === "paint"), way = def.ways.find((w) => w.id === "pt_sketch"), m = way.makes.find((x) => x.vary);
+  const names = Array.from({ length: 29 }, (_, n) => G("varyFill")(s, C, "qing", m, n, m.title));
+  assert.equal(new Set(names).size, 29, "二十九回一回一个名");
+  assert.ok(names.every((x) => !/[{}]/.test(x) && x.length <= 14));
+  assert.equal(G("varyFill")(s, C, "qing", m, 3, m.title), names[3], "同一回叫同一个名");
+  s.persons.qing.pursuits = { paint: { xp: P.xp[3], n: 90, lv: 4, from: 8, over: 4, done: Object.fromEntries(way.makes.filter((x) => !x.vary).map((x) => [x.id, 9])), wip: {} } };
+  G("freeDo")(s, C, "qing", "paint", "pt_sketch");
+  let title = "", made = null, next = null;
+  pass(s, 1800, () => { const d = s.free.who.qing, v = G("freeView")(s, C).who.qing; if (d.last?.made && !made) { made = d.last.made; next = v.make; } else if (!made) title = v.make[0]; });
+  assert.equal(made.title, title, "做着的时候写的名字，就是做成那天的");
+  assert.ok(s.works.some((w) => w.title === title && w.tag === "pencil"));
+  assert.deepEqual(J(made.next), [next[0], next[1]], "卡上写的下一样，就是手上那样");
+  assert.ok(made.next[1] >= 10, `下一样已经起了头：${made.next[1]}%`);
+  // 带步子的，头一步不跳过
+  for (const k of P.list) for (const w of k.ways) for (const x of w.makes) if (x.steps) { const n = Math.ceil(x.rounds * G("PURSUIT_LEAD")); assert.ok(n < x.rounds || x.rounds === 1); }
+}
+
+// ---------- 7. 轮着来（free_mix.ts）：点一下，会的几种自己换；想起自己做过的（pursuit_echo.ts） ----------
+{
+  const run = (id, age, min, each) => {
+    const s = lifeAt(age), def = P.list.find((k) => k.id === id), w = G("mixNext")(s, C, "qing", def, []);
+    assert.equal(G("freeDo")(s, C, "qing", id, w.id), null);
+    s.free.who.qing.mix = [w.id];
+    const used = [], says = [], ups = [];
+    let k = -1;
+    pass(s, min, () => {
+      const d = s.free.who.qing;
+      if (used.at(-1) !== d.way) used.push(d.way);
+      if (d.last && d.k !== k) { k = d.k; if (d.last.say) says.push(d.last.say); if (d.last.lv) ups.push([d.last.open, G("pursuitWay")(def, d.way).name]); }
+      each?.(d);
+    });
+    return { s, def, used, says, ups };
+  };
+  const a = run("guitar", 25, 3 * 930, (d) => assert.ok(d.mix[0] === d.way && !d.self, "一直是轮着的，睡醒了也是"));
+  assert.ok(new Set(a.used).size >= 5, `三天里换过 ${new Set(a.used).size} 种`);
+  const solo = a.ups.filter(([open]) => open.some((n) => { const w = a.def.ways.find((x) => x.name === n); return w.who !== "duo" && !w.near; }));
+  assert.ok(solo.length >= 3 && solo.filter(([open, now]) => open.includes(now)).length >= solo.length * 0.7, "开了新的，多半这就去试；升级那一轮没丢");
+  assert.ok(G("freeView")(a.s, C).who.qing.mix);
+  assert.ok(a.says.some((x) => a.s.works.some((w) => x.includes(`「${w.title.replace(/[《》「」]/g, "")}」`))), "想得起自己做过的");
+  assert.ok(a.says.every((x) => !/[{}]/.test(x) && x.length <= 40), "空都填上了");
+  for (const k of P.list) for (const age of [8, 25, 66]) {
+    if (age < k.ages[0] || age > k.ages[1]) continue;
+    const s = lifeAt(age), w = G("mixNext")(s, C, "qing", k, []);
+    if (w) assert.equal(G("freeDo")(s, C, "qing", k.id, w.id), null, `${k.name} ${age} 岁轮着来开得了头`);
+  }
+  // 伤着了不停手，换一种伤着也能干的
+  const b = run("pingpong", 25, 930);
+  b.s.persons.qing.flags = b.s.persons.qing.flags.concat(["inj_wrist"]);
+  b.s.free.who.qing.way = "sp_pp_serve";
+  assert.ok(G("mixSave")(b.s, C, "qing", "手腕扭了一下，拍子攥不住。养几天。"));
+  assert.equal(G("pursuitCant")(b.s, C, "qing", b.def, G("pursuitWay")(b.def, b.s.free.who.qing.way)), null);
+  assert.match(b.s.free.visit.text, /^手腕扭了一下，拍子攥不住，先去/);
+  delete b.s.free.who.qing.mix;
+  assert.equal(G("mixSave")(b.s, C, "qing", "x"), false, "没在轮着来的照旧停下");
 }
 console.log(`✓ 爱好：${P.list.length} 样，${P.list.reduce((n, k) => n + k.ways.length, 0)} 种做法；点一下一直做、岁数停着、两个人商量着走`);

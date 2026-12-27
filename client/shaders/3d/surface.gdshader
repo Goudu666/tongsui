@@ -9,7 +9,6 @@ render_mode specular_disabled;
 #include "set_shade.gdshaderinc"
 #include "grain.gdshaderinc"
 
-global uniform float g_wet;
 global uniform float g_snow;
 global uniform float g_night;
 
@@ -33,7 +32,30 @@ uniform vec3 dry_hi[8];           // 最大角
 
 uniform vec3 sky_tint : source_color = vec3(0.42, 0.62, 0.72);  // 玻璃上那两刀天光，stage3d 按时段给
 
+uniform sampler2D last_shot : filter_linear, repeat_disable, hint_default_black;   // 上一帧的糊图：下雨天湿地里照出来的就是它
+uniform float mirror_on = 0.0;
+
 varying vec3 wnrm;
+
+// 湿地里照出来的东西。真的镜子只照得见墙根那一截，画画的人都往下多拉几倍（docs/SCENE_CRAFT.md「第四轮」），这里拉四倍。
+// 人跟前的地照人，人身后的地照后头那排房子。竖着多取几下，倒影就是拖长的
+vec3 wet_mirror(vec3 at, vec3 eye, mat4 to_clip, float wob) {
+	float wall = mix(-4.2, -0.15, smoothstep(-0.35, 0.05, at.z));
+	vec3 v = at - eye;
+	float k = (wall - at.z) / min(v.z, -0.01);
+	vec3 c = vec3(0.0);
+	float sum = 0.0;
+	for (int i = 0; i < 4; i++) {
+		float up = max(-v.y * k, 0.0) * (3.0 + 1.1 * float(i)) + 0.05;
+		vec4 p = to_clip * vec4(at.x + v.x * k + wob * (0.5 + up), at.y + up, wall, 1.0);
+		vec2 uv = p.xy / p.w * 0.5 + 0.5;
+		uv.y = 1.0 - uv.y;
+		float w = 1.0 - 0.18 * float(i);
+		c += texture(last_shot, clamp(uv, vec2(0.004), vec2(0.996))).rgb * w;
+		sum += w;
+	}
+	return c / sum;
+}
 
 float hash(vec2 p) {
 	vec3 q = fract(vec3(p.xyx) * 0.1031);
@@ -333,6 +355,8 @@ void fragment() {
 	float level = step(0.97, wnrm.y) * step(-20.0, wpos.z);  // 远山、斜坡上不积水
 	float pool_n = wet * level > 0.0 ? grain_at(wpos.xz + 3.0, vec2(9.0, 3.1), G_DIRT).r : 0.0;
 	float pool = step(0.60, pool_n);
+	float drip = 0.0;          // 雨点打出来的圈
+	vec3 sheet = sky_tint * mix(0.86, 0.60, g_night);
 	puddle = wet * step(0.97, wnrm.y) * mix(0.35, 1.0, pool);  // 只有平地映得出灯，斜的瓦顶不映
 	if (wet * pool > 0.0) {
 		// 水洼：剪出来的一片天，边上一道亮，里头横着几条淡的水光，雨点打出一圈圈
@@ -344,9 +368,22 @@ void fragment() {
 		float band = step(0.62, noise(vec2(wpos.x * 0.7, wpos.z * 9.0)));
 		vec3 sky_c = sky_tint * mix(0.86, 0.60, g_night);
 		sky_c = mix(sky_c, sky_tint, band * 0.45);
-		sky_c = mix(sky_c, PAPER, max(ring * 0.55, step(pool_n, 0.615) * 0.25) * (1.0 - g_night * 0.6));
-		col = mix(col, vec3(0.0), 0.72 * wet);
-		emission = mix(emission, sky_c, 0.72 * wet);
+		drip = ring;
+		sheet = sky_c;
+	}
+	if (wet * level > 0.0) {
+		// 湿透的地是一面暗镜子：水洼里照得清楚，别处只有一层影子
+		float deep = smoothstep(0.52, 0.64, pool_n);
+		float shine = wet * mix(0.30, 0.74, deep);
+		vec3 seen = sheet;
+		if (mirror_on > 0.5 && wpos.z > -6.0) {
+			float wob = (noise(vec2(wpos.x * 1.3, wpos.z * 11.0 + TIME * 0.35)) - 0.5) * 0.10;
+			seen = wet_mirror(wpos, CAMERA_POSITION_WORLD, PROJECTION_MATRIX * VIEW_MATRIX, wob) * mix(0.92, 0.82, g_night);
+			seen = mix(seen, sky_tint, 0.16 * (1.0 - g_night));
+		}
+		seen = mix(seen, PAPER, drip * 0.34 * (1.0 - g_night * 0.6));
+		col *= 1.0 - shine;
+		emission = mix(emission, seen, shine);
 	}
 	// 积雪：朝上的面盖成纸白，边缘是剪出来的；雪面有起伏，低处发蓝
 	if (g_snow > 0.0) {

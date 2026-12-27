@@ -502,6 +502,14 @@ func set_sky_tint(c: Color) -> void:
 			(m as ShaderMaterial).set_shader_parameter("sky_tint", c)
 
 
+## 湿地里照出来的那张图（stage3d 的糊图，上一帧的）。不下雨的时候不接：着色器里那一段整个跳过
+func set_mirror(t: Texture2D) -> void:
+	for m in _mats.values():
+		if m is ShaderMaterial and (m as ShaderMaterial).shader == SURF:
+			(m as ShaderMaterial).set_shader_parameter("last_shot", t)
+			(m as ShaderMaterial).set_shader_parameter("mirror_on", 1.0 if t != null else 0.0)
+
+
 var _sky_tint := Color(0.42, 0.62, 0.72)
 
 

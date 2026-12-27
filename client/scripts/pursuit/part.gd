@@ -18,6 +18,11 @@ func fill(_box: VBoxContainer) -> void:
 	pass
 
 
+## 造好以后叫一回：要自己常驻一块小东西的，在这儿 ui.add_child
+func setup() -> void:
+	pass
+
+
 ## WORLD 来了新的一份。was 是上一份
 func on_state(_was: Dictionary) -> void:
 	pass
@@ -28,13 +33,23 @@ func on_sight(_mine: Dictionary) -> void:
 	pass
 
 
-## 做着的时候，顶上那条底下多一张小签：{ title 写什么, pct 几成（不写就没有条）, step 后头再跟一句 }。{} 是不摆
+## 发了 send 以后服务器那头 reply 回来的那一份
+func on_reply(_got: Dictionary) -> void:
+	pass
+
+
+## 做着的时候，顶上那条底下多一张小签：{ title 写什么, pct 几成（不写就没有条）, step 后头再跟一句, short 地方窄的时候 title 换成它 }。{} 是不摆
 func note() -> Dictionary:
 	return {}
 
 
 ## 这种做法摆出来是灰的，返回写什么；"" 是不管。服务器那头写 cant，两边要一致
 func lock(_hobby: Dictionary, _way: Dictionary) -> String:
+	return ""
+
+
+## 挑的那页，这种做法的票上写去哪儿做。"" 是不管，照旧写
+func place(_hobby: Dictionary, _way: Dictionary) -> String:
 	return ""
 
 

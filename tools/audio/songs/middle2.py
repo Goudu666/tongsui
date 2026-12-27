@@ -1,4 +1,5 @@
 """middle2《周末买菜》：民谣，96 BPM，34 小节。两把木吉他，一把指弹一把扫，箱鼓、低音提琴、口琴、小提琴。没有一样插电的。"""
+from . import layers
 from .band import *
 from .palette import night
 from .theme import *
@@ -59,6 +60,7 @@ def build():
     s.put("mei", "lead_m", verb(pan(comp(norm_(lp(har, 6500)) + .55 * norm_(fid), -20, 2.5, .01, .12), .15), 1.8, .24), -16.6)
     hm = under(CQ + CM, B(CH1))
     s.put("he", "viola", verb(pan(bow(s, hm + [(a + B(CH2 - CH1), d, mm, v) for a, d, mm, v in hm if a < B(CH1) + 26], "va", 41), .3), 2, .3), -25)
+    layers.arp(s, ch, (0, 46), -29.5, .25)
     night(s, ch, -26, rt=2.4)
     s.warm(4, -2, 1)
     s.arc([(0, -2), (V1, -2.4), (CH1, 0), (BRK, -3), (CH2, .4), (OUT, -2)])

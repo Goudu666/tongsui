@@ -238,8 +238,8 @@ function rounds(s, id, way, n, on = () => {}) {
   assert.equal(new Set(W.pupils.map((x) => x.name)).size, W.pupils.length);
   // 一直能做的那几样换着说，说完一圈才回头
   for (const k of W.careers) for (const y of hob(k.id).ways) for (const m of y.makes.filter((x) => x.again)) {
-    const n = m.more.length + 1, texts = Array.from({ length: n }, (_, i) => G("pursuitTold")(m, i + 1));
-    assert.ok(n >= (y.lv >= 8 ? 6 : 3) && new Set(texts).size === n && G("pursuitTold")(m, n + 1) === m.text, `${y.id}.${m.id} 有 ${n} 句轮着说`);
+    const n = m.also.length + 1, texts = Array.from({ length: n }, (_, i) => G("pursuitTold")(m, i + 1).text);
+    assert.ok(n >= (y.lv >= 8 ? 6 : 3) && new Set(texts).size === n && G("pursuitTold")(m, n + 1).text === m.text, `${y.id}.${m.id} 有 ${n} 句轮着说`);
   }
   // 挣钱：一小时净攒六十到两百，家里的价目照它定
   const e = lifeAt(33, { flags: ["job_cook"], lv: { chef: 5 }, money: 0 });
@@ -250,7 +250,7 @@ function rounds(s, id, way, n, on = () => {}) {
 
 // ---------- 9. 有人来请：别的行当、空着的门脸 ----------
 {
-  const s = lifeAt(33, { flags: ["job_desk", "pu_read_4"], lv: { office: 5, read: 6 }, money: 5 }), p = s.persons.qing;
+  const s = lifeAt(33, { flags: ["job_desk", "pu_read_4"], lv: { office: 5, read: 6 }, money: 5 });
   assert.equal(G("freeDo")(s, C, "qing", "office", "wk_of_books"), null);
   const j = G("careerJob")(s, C, "qing"), offers = () => G("PART_WORK").asks(s, C, "qing").filter((a) => /^wk_(go|let)_/.test(a.id));
   Object.assign(j, { n: 45, rev: 40 });

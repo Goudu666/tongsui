@@ -26,6 +26,7 @@ const WAYS := {
 	"run": "laps", "running": "laps", "football": "juggle", "soccer": "juggle", "basketball": "dribble", "pingpong": "rally", "badminton": "birdie",
 	"swim": "swim", "swimming": "swim", "sing": "sing", "huqin": "huqin", "mu_sg_choir": "lead", "mu_pn_choir": "lead",
 	"mu_gt_write": "score", "mu_gt_set": "score", "mu_sg_words": "score", "mu_pn_print": "score",
+	"gr_seed": "dig", "gr_pot": "dig", "gr_two": "dig", "gr_tree": "dig", "gr_roof": "dig",   # 先借挖沙子那套，等 T-VIS-42
 }
 const ALL := ["jog", "taiji", "dance", "skate", "dig", "toss", "feed", "drink", "candy", "photo", "cheer", "huqin", "pore", "strum", "keys", "draw", "laps", "juggle", "dribble", "rally", "birdie", "sing", "lead", "score", "swim"]
 

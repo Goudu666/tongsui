@@ -1,0 +1,1030 @@
+# 街坊朋友里那九位的大事（content/folk.yaml、docs/FOLK.md）。
+#
+# 写了 folk 的不进随机池：抽到小事的那天，要是有一件在等，就换成它（server/src/folk.ts → folkToday），日子不会因此变挤。
+#   folk: { who 谁, st / no 那个人身上的记号, lv 处到第几层才来, dead: true 人走了以后的 }
+#   选项里 effects.folk: { 谁: 近几分 }，-8 往下会冷下来；做过的事打标记 fk_<谁>_<mems 里的名字>，后头几十年都认它
+# 一个年纪最多两三件（FOLK_QUOTA）。常走动的、记着你做过什么的那几件先来。
+# 借出去的钱、入的股都有下文：开成了、赔光了、几十年后还上，照那个人自己的日子走。
+# 写法守文风手册。岁数从关口后一岁起。
+
+# ======================== 童年 ========================
+
+- id: ff_tian_egg
+  kind: solo
+  stage: childhood
+  folk: { who: tian }
+  weight: 3
+  requires: { minAge: 7, maxAge: 11 }
+  title: 碎鸡蛋
+  text: 春游，田壮的饭盒让车门挤扁了，两个煮鸡蛋全碎在里头。他坐在最后一排，说自己不饿。
+  options:
+    - id: egg
+      text: 把自己的鸡蛋给他
+      tags: [gentle]
+      effects: { self: { mood: 3 }, folk: { tian: 9 }, flags: [fk_tian_egg] }
+    - id: bread
+      text: 面包掰成两半
+      tags: [responsible]
+      effects: { self: { mood: 4 }, folk: { tian: 7 } }
+    - id: alone
+      text: 让他一个人待会儿
+      tags: [solitude]
+      effects: { self: { mind: 0.3 }, folk: { tian: 2 } }
+
+- id: ff_wei_plane
+  kind: solo
+  stage: childhood
+  folk: { who: wei }
+  weight: 3
+  requires: { minAge: 10, maxAge: 11 }
+  title: 坐过飞机
+  text: 魏来说飞机上发糖。后排有人说，明明发的是汽水。一屋子人都扭过头来看你。
+  options:
+    - id: face
+      text: 说，糖也发
+      tags: [gentle]
+      effects: { self: { charm: 0.3 }, folk: { wei: 9 }, flags: [fk_wei_face] }
+    - id: seat
+      text: 问他坐第几排
+      tags: [competitive]
+      effects: { self: { mind: 0.4 }, folk: { wei: -4 }, flags: [fk_wei_exposed] }
+    - id: bell
+      text: 说，打铃了
+      tags: [patient]
+      effects: { self: { mood: 3 }, folk: { wei: 4 } }
+
+- id: ff_qin_loud
+  kind: solo
+  stage: childhood
+  folk: { who: qin }
+  weight: 3
+  requires: { minAge: 10, maxAge: 11 }
+  title: 小点声
+  text: 排练合唱，老师说有人太大声。站你旁边的秦燕不出声了，光动嘴唇。
+  options:
+    - id: say
+      text: 小声说，就你唱得准
+      tags: [gentle]
+      effects: { self: { charm: 0.3 }, folk: { qin: 9 }, flags: [fk_qin_heard] }
+    - id: quiet
+      text: 你也只动嘴唇
+      tags: [adventure]
+      effects: { self: { mood: 4 }, folk: { qin: 8 } }
+    - id: own
+      text: 唱好自己的
+      tags: [responsible]
+      effects: { self: { charm: 0.5 }, folk: { qin: 1 } }
+
+- id: ff_ding_seat
+  kind: solo
+  stage: childhood
+  folk: { who: ding }
+  weight: 3
+  requires: { minAge: 7, maxAge: 11 }
+  title: 占地方
+  text: 河边丁大爷的老地方让人坐了。丁大爷拎着鱼竿站在后头，也不言语。
+  options:
+    - id: ask
+      text: 去跟那人说一声
+      tags: [responsible]
+      effects: { self: { charm: 0.4 }, folk: { ding: 8 } }
+    - id: stool
+      text: 回家搬个小板凳
+      tags: [gentle]
+      effects: { self: { body: 0.2, mood: 2 }, folk: { ding: 9 } }
+    - id: stand
+      text: 陪着站一会儿
+      tags: [patient]
+      effects: { self: { mood: 4 }, folk: { ding: 7 } }
+
+- id: ff_he_notch
+  kind: solo
+  stage: childhood
+  folk: { who: he }
+  weight: 3
+  requires: { minAge: 7, maxAge: 11 }
+  title: 豁了一块
+  text: 贺师傅正给你剃头，门口有人喊他。他手一偏，你耳朵后头豁了一块。
+  options:
+    - id: fine
+      text: 说，不碍事
+      tags: [patient]
+      effects: { self: { charm: 0.2 }, folk: { he: 9 }, flags: [fk_he_trust] }
+    - id: cry
+      text: 捂着耳朵掉眼泪
+      tags: [gentle]
+      effects: { self: { mood: 5 }, folk: { he: 3 } }
+    - id: hat
+      text: 一声不吭，回家找帽子
+      tags: [solitude]
+      effects: { self: { mind: 0.3 }, folk: { he: 6 }, flags: [fk_he_trust] }
+
+- id: ff_fang_eraser
+  kind: solo
+  stage: childhood
+  folk: { who: fang }
+  weight: 3
+  requires: { minAge: 8, maxAge: 11 }
+  title: 半块橡皮
+  text: 方小雨那半块橡皮用没了，铅笔写错的地方，拿手指头蹭出个黑印子。
+  options:
+    - id: give
+      text: 把自己那块也掰开
+      tags: [gentle]
+      effects: { self: { mood: 4 }, folk: { fang: 8 } }
+    - id: check
+      text: 先帮着对一遍再写
+      tags: [responsible]
+      effects: { self: { mind: 0.4 }, folk: { fang: 7 } }
+    - id: copy
+      text: 这回换你抄方小雨的
+      tags: [adventure]
+      effects: { self: { mind: 0.2, mood: 3 }, folk: { fang: 6 } }
+
+# ======================== 少年 ========================
+
+- id: ff_fang_home
+  kind: solo
+  stage: teen
+  folk: { who: fang }
+  weight: 3
+  requires: { minAge: 13, maxAge: 14 }
+  title: 灶台边
+  text: 方小雨三天没来上课。你去送作业，她背着弟弟在搅粥。里屋有人说，念到初中也够了。
+  options:
+    - id: speak
+      text: 进里屋去说两句
+      tags: [responsible]
+      effects: { self: { charm: 0.4 }, folk: { fang: 13 }, flags: [fk_fang_spoke] }
+    - id: teacher
+      text: 去告诉袁老师
+      tags: [patient]
+      effects: { self: { mind: 0.2 }, folk: { fang: 9, yuan: 5 }, flags: [fk_fang_spoke] }
+    - id: stir
+      text: 替她搅一会儿粥
+      tags: [gentle]
+      effects: { self: { mood: 3 }, folk: { fang: 9 }, flags: [fk_fang_desk] }
+
+- id: ff_tian_potato
+  kind: solo
+  stage: teen
+  folk: { who: tian, st: [cook] }
+  weight: 6
+  requires: { minAge: 16, maxAge: 17 }
+  title: 一筐土豆
+  text: 饭店后门，田壮蹲着削土豆，手上缠着胶布。他头也没抬，问你，念高中有意思吗。
+  options:
+    - id: peel
+      text: 蹲下跟他一块儿削
+      tags: [gentle]
+      effects: { self: { body: 0.3 }, folk: { tian: 10 } }
+    - id: same
+      text: 说，也累，累得不一样
+      tags: [patient]
+      effects: { self: { mood: 4 }, folk: { tian: 7 } }
+    - id: note
+      text: 把课本留给他一本
+      tags: [responsible]
+      effects: { self: { mind: 0.2 }, folk: { tian: 7 }, flags: [fk_tian_taught] }
+
+- id: ff_qin_river
+  kind: solo
+  stage: teen
+  folk: { who: qin }
+  weight: 3
+  requires: { minAge: 13, maxAge: 17 }
+  title: 第九遍
+  text: 秦燕在河边练一首歌，练到第九遍。对岸有人喊，换一首吧。
+  options:
+    - id: tenth
+      text: 陪着练第十遍
+      tags: [patient]
+      effects: { self: { charm: 0.4 }, folk: { qin: 11 }, flags: [fk_qin_river] }
+    - id: shout
+      text: 冲对岸喊回去
+      tags: [adventure]
+      effects: { self: { mood: 6 }, folk: { qin: 9 } }
+    - id: home
+      text: 说天黑了，先回家
+      tags: [responsible]
+      effects: { self: { mind: 0.3 }, folk: { qin: 3 } }
+
+- id: ff_wei_train
+  kind: solo
+  stage: teen
+  folk: { who: wei, st: [south, away] }
+  weight: 12
+  requires: { minAge: 16, maxAge: 18 }
+  title: 隔着玻璃
+  text: 魏来走的那天，车窗打不开。他隔着玻璃跟你比画，像是少带了什么。
+  options:
+    - id: sock
+      text: 买双袜子，托人递上去
+      tags: [gentle]
+      effects: { self: { mood: 2 }, folk: { wei: 11 }, flags: [fk_wei_sock] }
+    - id: wave
+      text: 招手，招到车没影
+      tags: [patient]
+      effects: { self: { mood: 3 }, folk: { wei: 8 } }
+    - id: write
+      text: 也比画：写信
+      tags: [responsible]
+      effects: { self: { mind: 0.2 }, folk: { wei: 7 } }
+
+- id: ff_yuan_board
+  kind: solo
+  stage: teen
+  folk: { who: yuan }
+  weight: 3
+  requires: { minAge: 13, maxAge: 17 }
+  title: 玻璃板
+  text: 你回小学看袁老师。她正讲课，玻璃板底下压着你们那年的合影，你那张脸让墨水染了一点。
+  options:
+    - id: wait
+      text: 在窗户外头听完一堂
+      tags: [patient]
+      effects: { self: { mind: 0.3 }, folk: { yuan: 10 }, flags: [fk_yuan_visit] }
+    - id: wipe
+      text: 进办公室把墨水擦了
+      tags: [gentle]
+      effects: { self: { mood: 4 }, folk: { yuan: 7 } }
+    - id: go
+      text: 没进去，从操场走了
+      tags: [solitude]
+      effects: { self: { mind: 0.2 }, folk: { yuan: 4 } }
+
+# ======================== 青年 ========================
+
+- id: ff_ding_bowl
+  kind: solo
+  stage: young
+  folk: { who: ding, st: [alone] }
+  weight: 3
+  requires: { minAge: 20, maxAge: 27 }
+  title: 两副碗筷
+  text: 年三十，丁大爷的门开着一条缝。桌上两副碗筷，电视开着，没出声。
+  options:
+    - id: sit
+      text: 进去坐下吃两口
+      tags: [gentle]
+      effects: { self: { mood: 5 }, folk: { ding: 13 } }
+    - id: dish
+      text: 端一盘饺子过去
+      tags: [responsible]
+      effects: { self: { mood: 3 }, folk: { ding: 10 } }
+    - id: door
+      text: 在门口拜个年
+      tags: [patient]
+      effects: { self: { mood: 2 }, folk: { ding: 5 } }
+
+- id: ff_ding_eyes
+  kind: solo
+  stage: young
+  folk: { who: ding, st: [blind] }
+  weight: 3
+  requires: { minAge: 23, maxAge: 31 }
+  title: 报子
+  text: 丁大爷跟贺师傅下棋，眼睛看不清，对面走了什么，他偏过头问你。
+  options:
+    - id: tell
+      text: 一步一步报给他
+      tags: [patient]
+      effects: { self: { mind: 0.3 }, folk: { ding: 11 }, flags: [fk_ding_eyes] }
+    - id: lie
+      text: 把贺师傅那步臭棋瞒了
+      tags: [adventure]
+      effects: { self: { mood: 6 }, folk: { ding: 7, he: 3 } }
+    - id: slow
+      text: 请贺师傅下得慢点
+      tags: [gentle]
+      effects: { self: { mood: 3 }, folk: { ding: 6, he: 6 } }
+
+- id: ff_tian_look
+  kind: solo
+  stage: young
+  folk: { who: tian, st: [dream], no: [shop, lost] }
+  weight: 3
+  requires: { minAge: 23, maxAge: 27, notFlags: [fk_tian_look] }
+  title: 定金
+  text: 田壮看中一间门脸。房东催着交定金，说下午还有人来看。他攥着信封，问你行不行。
+  options:
+    - id: ask
+      text: 拉他去问问左右街坊
+      tags: [patient]
+      effects: { self: { mind: 0.4 }, folk: { tian: 9 }, flags: [fk_tian_look] }
+    - id: go
+      text: 说行，就它了
+      tags: [adventure]
+      effects: { self: { mood: 5 }, folk: { tian: 6 } }
+    - id: sleep
+      text: 劝他睡一觉再说
+      tags: [responsible]
+      effects: { self: { mind: 0.2 }, folk: { tian: 4 } }
+
+- id: ff_tian_lend
+  kind: solo
+  stage: young
+  folk: { who: tian, st: [dream], no: [shop, lost] }
+  weight: 4
+  requires: { minAge: 23, maxAge: 27 }
+  title: 差一截
+  text: 田壮来了三趟，都没开口。第四趟，他说盘那间小门脸，还差一截。
+  options:
+    - id: lend
+      text: 把存折拿出来
+      tags: [gentle]
+      cost: 12
+      effects: { self: { mood: 3 }, bond: { close: -2 }, folk: { tian: 14 }, flags: [fk_tian_lent] }
+    - id: bank
+      text: 陪他去问贷款
+      tags: [responsible]
+      effects: { self: { mind: 0.3 }, folk: { tian: 6 } }
+    - id: no
+      text: 说自己手头也紧
+      tags: [solitude]
+      effects: { self: { mood: -2 }, folk: { tian: -2 } }
+
+- id: ff_tian_lost
+  kind: solo
+  stage: young
+  folk: { who: tian, st: [lost], no: [shop] }
+  weight: 6
+  requires: { minAge: 26, maxAge: 31 }
+  title: 一笔定金
+  text: 田壮坐在台阶上。定金让人卷跑了，他掰着指头，算要颠几年勺。
+  options:
+    - id: sit
+      text: 挨着他坐下，一块儿算
+      tags: [patient]
+      effects: { self: { mood: 2 }, folk: { tian: 10 } }
+    - id: report
+      text: 拉他去报案
+      tags: [responsible]
+      effects: { self: { mind: 0.3 }, folk: { tian: 8 } }
+    - id: noodle
+      text: 请他去吃碗面
+      tags: [gentle]
+      effects: { self: { mood: 4 }, folk: { tian: 9 } }
+
+- id: ff_fang_er
+  kind: solo
+  stage: young
+  folk: { who: fang, st: [hosp] }
+  weight: 3
+  requires: { minAge: 20, maxAge: 29 }
+  title: 急诊
+  text: 半夜你肚子疼得直不起腰。急诊值班的抬起头，是方小雨。
+  options:
+    - id: do
+      text: 让查什么就查什么
+      tags: [responsible]
+      effects: { self: { body: 0.4 }, folk: { fang: 7 }, flags: [fk_fang_checked] }
+    - id: eat
+      text: 先问她吃饭了没有
+      tags: [gentle]
+      effects: { self: { mood: 4 }, folk: { fang: 10 } }
+    - id: fine
+      text: 直起腰说，好了
+      tags: [adventure]
+      effects: { self: { mood: 1 }, folk: { fang: 3 } }
+
+- id: ff_wei_borrow
+  kind: solo
+  stage: young
+  folk: { who: wei, st: [broke] }
+  weight: 10
+  requires: { minAge: 27, maxAge: 32, notFlags: [fk_wei_lent] }
+  title: 三个月
+  text: 魏来半夜来的，站在门口，没坐。他说想挪一笔，三个月，准还。
+  options:
+    - id: lend
+      text: 借给他
+      tags: [gentle]
+      cost: 10
+      effects: { bond: { close: -2 }, folk: { wei: 14 }, flags: [fk_wei_lent] }
+    - id: meal
+      text: 没提钱，留他吃饭
+      tags: [patient]
+      effects: { self: { mood: 2 }, folk: { wei: 8 }, flags: [fk_wei_fed] }
+    - id: no
+      text: 说拿不出来
+      tags: [solitude]
+      effects: { self: { mood: -2 }, folk: { wei: -3 } }
+
+- id: ff_wei_stake
+  kind: solo
+  stage: young
+  folk: { who: wei, st: [rich] }
+  weight: 12
+  requires: { minAge: 28, maxAge: 32 }
+  title: 扩一倍
+  text: 魏来把图纸铺了一桌，说厂子要扩一倍。他拍拍旁边的椅子：「你也来一股。」
+  options:
+    - id: in
+      text: 入一股
+      tags: [adventure]
+      cost: 14
+      effects: { self: { mood: 3 }, bond: { close: -2 }, folk: { wei: 9 }, flags: [fk_wei_stake] }
+    - id: warn
+      text: 劝他先把旧账清了
+      tags: [responsible]
+      effects: { self: { mind: 0.4 }, folk: { wei: 4 }, flags: [fk_wei_warned] }
+    - id: no
+      text: 说自己不懂这个
+      tags: [patient]
+      effects: { self: { mood: 2 }, folk: { wei: 3 } }
+
+- id: ff_qin_phone
+  kind: solo
+  stage: young
+  folk: { who: qin, st: [north, away] }
+  weight: 3
+  requires: { minAge: 23, maxAge: 31 }
+  title: 那头是风
+  text: 半夜电话响，那头先是风声。秦燕说，没事，就想听听家里的动静。
+  options:
+    - id: window
+      text: 把话筒举到窗户外头
+      tags: [gentle]
+      effects: { self: { mood: 4 }, folk: { qin: 11 } }
+    - id: sing
+      text: 唱一句给她听
+      tags: [adventure]
+      effects: { self: { charm: 0.4 }, folk: { qin: 10 }, flags: [fk_qin_sang] }
+    - id: back
+      text: 说，回来吧
+      tags: [responsible]
+      effects: { self: { mood: 1 }, folk: { qin: 5 } }
+
+- id: ff_qin_last
+  kind: solo
+  stage: young
+  folk: { who: qin, st: [bar] }
+  weight: 3
+  requires: { minAge: 24, maxAge: 32 }
+  title: 散了场
+  text: 夜场散了，椅子都倒扣上了。秦燕把刚才让人掐掉的那首，从头唱了一遍。
+  options:
+    - id: clap
+      text: 一个人鼓掌
+      tags: [gentle]
+      effects: { self: { mood: 4 }, folk: { qin: 10 }, flags: [fk_qin_heard] }
+    - id: join
+      text: 上去和一声
+      tags: [adventure]
+      effects: { self: { charm: 0.4 }, folk: { qin: 11 }, flags: [fk_qin_sang] }
+    - id: wire
+      text: 帮着收话筒线
+      tags: [responsible]
+      effects: { self: { body: 0.2 }, folk: { qin: 7 } }
+
+# ======================== 中年 ========================
+
+- id: ff_ding_box
+  kind: solo
+  stage: middle
+  folk: { who: ding, lv: 2, dead: true }
+  weight: 8
+  requires: { minAge: 33, maxAge: 45 }
+  title: 一副棋
+  text: 收拾丁大爷屋子的人送来一个木匣，盖上写着你的名字。里头是那副棋，少一个炮。
+  options:
+    - id: cap
+      text: 拿瓶盖补上那个炮
+      tags: [patient]
+      effects: { self: { mood: 5 }, flags: [fk_ding_chess] }
+    - id: he
+      text: 拿去跟贺师傅下一盘
+      tags: [gentle]
+      effects: { self: { mood: 4 }, folk: { he: 10 }, flags: [fk_ding_chess] }
+    - id: river
+      text: 摆到河边，谁来谁下
+      tags: [adventure]
+      effects: { self: { charm: 0.6, mood: 3 } }
+
+- id: ff_tian_back
+  kind: solo
+  stage: middle
+  folk: { who: tian, st: [shop] }
+  weight: 9
+  requires: { minAge: 33, maxAge: 57, flags: [fk_tian_lent] }
+  title: 鱼底下
+  text: 田壮拎来一兜鱼，鱼底下压着信封。他说，鱼是鱼，钱是钱。
+  options:
+    - id: take
+      text: 把信封收下
+      tags: [responsible]
+      effects: { self: { mood: 3 }, money: 20, folk: { tian: 6 } }
+    - id: half
+      text: 只留下本钱
+      tags: [gentle]
+      effects: { self: { mood: 5 }, money: 13, folk: { tian: 10 } }
+    - id: wall
+      text: 让他记着，往后吃饭抵
+      tags: [patient]
+      effects: { self: { mood: 8, charm: 0.3 }, folk: { tian: 14 } }
+
+- id: ff_tian_paper
+  kind: solo
+  stage: middle
+  folk: { who: tian, no: [sick, fit] }
+  weight: 5
+  requires: { minAge: 38, maxAge: 47, notFlags: [fk_tian_nag] }
+  title: 体检单
+  text: 田壮把体检单折成小块，夹在账本里，让你翻着了。上头圈了三个红圈。
+  options:
+    - id: tea
+      text: 把他的酒瓶灌上茶
+      tags: [adventure]
+      effects: { self: { mood: 4 }, folk: { tian: 6 }, flags: [fk_tian_nag] }
+    - id: tell
+      text: 告诉他媳妇
+      tags: [responsible]
+      effects: { self: { mind: 0.2 }, folk: { tian: -3 }, flags: [fk_tian_nag] }
+    - id: fold
+      text: 照原样折回去
+      tags: [solitude]
+      effects: { self: { mood: -1 }, folk: { tian: 3 } }
+
+- id: ff_tian_ward
+  kind: solo
+  stage: middle
+  folk: { who: tian, st: [sick] }
+  weight: 6
+  requires: { minAge: 48, maxAge: 58 }
+  title: 关三天
+  text: 田壮躺在病房里，左手攥不上。他说，馆子关三天，就没人来了。
+  options:
+    - id: mind
+      text: 替他看三天馆子
+      tags: [responsible]
+      effects: { self: { body: -0.2, mood: 4 }, bond: { close: -2 }, folk: { tian: 15 }, flags: [fk_tian_minded] }
+    - id: fang
+      text: 去问方小雨怎么养
+      tags: [patient]
+      effects: { self: { mind: 0.2 }, folk: { tian: 8, fang: 5 } }
+    - id: sit
+      text: 坐着听他报菜单
+      tags: [gentle]
+      effects: { self: { mood: 3 }, folk: { tian: 9 } }
+
+- id: ff_wei_late
+  kind: solo
+  stage: middle
+  folk: { who: wei, st: [broke] }
+  weight: 4
+  requires: { minAge: 33, maxAge: 39, notFlags: [fk_wei_lent] }
+  title: 抵出去了
+  text: 魏来的车抵了，人是走来的。他问你能不能挪一笔，说完先看地。
+  options:
+    - id: lend
+      text: 借给他
+      tags: [gentle]
+      cost: 12
+      effects: { bond: { close: -2 }, folk: { wei: 14 }, flags: [fk_wei_lent] }
+    - id: job
+      text: 托人给他找个活
+      tags: [responsible]
+      effects: { self: { charm: 0.3 }, folk: { wei: 10 }, flags: [fk_wei_fed] }
+    - id: walk
+      text: 陪他走回去
+      tags: [patient]
+      effects: { self: { mood: 2 }, folk: { wei: 8 } }
+
+- id: ff_wei_slip
+  kind: solo
+  stage: middle
+  folk: { who: wei, st: [broke] }
+  weight: 9
+  requires: { minAge: 33, maxAge: 52, flags: [fk_wei_stake], notFlags: [fk_wei_lent] }
+  title: 退股
+  text: 魏来把你那一股的条子送回来，上头多了个手印。他说，这个我认。
+  options:
+    - id: keep
+      text: 把条子收进抽屉
+      tags: [patient]
+      effects: { self: { mood: 1 }, folk: { wei: 10 }, flags: [fk_wei_lent] }
+    - id: tear
+      text: 当面撕了
+      tags: [gentle]
+      effects: { self: { mood: 3 }, folk: { wei: 13 } }
+    - id: count
+      text: 坐下来一笔一笔算
+      tags: [responsible]
+      effects: { self: { mind: 0.4 }, money: 4, folk: { wei: 5 } }
+
+- id: ff_wei_gain
+  kind: solo
+  stage: middle
+  folk: { who: wei, st: [safe] }
+  weight: 9
+  requires: { minAge: 33, maxAge: 52, flags: [fk_wei_stake] }
+  title: 你那一股
+  text: 魏来赶在落价前把厂子卖了，头一个来找你，兜子搁在桌上，挺沉。
+  options:
+    - id: take
+      text: 收下，点清楚
+      tags: [responsible]
+      effects: { self: { mood: 5 }, money: 40, folk: { wei: 8 } }
+    - id: feast
+      text: 留一半，请老同学吃饭
+      tags: [gentle]
+      effects: { self: { mood: 9 }, money: 22, folk: { wei: 10, tian: 6, qin: 6 } }
+
+- id: ff_wei_repay
+  kind: solo
+  stage: middle
+  folk: { who: wei, st: [clear] }
+  weight: 9
+  requires: { minAge: 40, maxAge: 59, flags: [fk_wei_lent] }
+  title: 末一笔
+  text: 魏来把钱一张一张数在桌上。数完又添了两张，说这些年总算睡踏实了。
+  options:
+    - id: take
+      text: 一张不少，收下
+      tags: [responsible]
+      effects: { self: { mood: 4 }, money: 17, folk: { wei: 8 } }
+    - id: back
+      text: 把添的两张塞回去
+      tags: [gentle]
+      effects: { self: { mood: 6 }, money: 12, folk: { wei: 11 } }
+    - id: table
+      text: 拉上田壮，一块儿吃了
+      tags: [adventure]
+      effects: { self: { mood: 9 }, money: 4, folk: { wei: 12, tian: 8 } }
+
+- id: ff_fang_list
+  kind: solo
+  stage: middle
+  folk: { who: fang, st: [hosp] }
+  weight: 5
+  requires: { minAge: 46, maxAge: 59 }
+  title: 一张单子
+  text: 方小雨给你开了张单子，比谁的都长。她说，全查，别挑。
+  options:
+    - id: all
+      text: 一样不落，全查
+      tags: [responsible]
+      effects: { self: { body: 0.8 }, folk: { fang: 9 }, flags: [fk_fang_checked] }
+    - id: some
+      text: 挑两样查
+      tags: [adventure]
+      effects: { self: { body: 0.3 }, folk: { fang: 3 }, flags: [fk_fang_checked] }
+    - id: later
+      text: 说，过一阵
+      tags: [solitude]
+      effects: { self: { mood: 2 }, folk: { fang: -6 } }
+
+- id: ff_qin_alto
+  kind: solo
+  stage: middle
+  folk: { who: qin, st: [choir] }
+  weight: 3
+  requires: { minAge: 51, maxAge: 59 }
+  title: 中音
+  text: 公园合唱队缺个中音。秦燕指着你说，这儿有一个。
+  options:
+    - id: stand
+      text: 站到第二排去
+      tags: [adventure]
+      effects: { self: { charm: 0.5, mood: 5 }, folk: { qin: 11 }, flags: [fk_qin_sang] }
+    - id: page
+      text: 替她们翻谱子
+      tags: [gentle]
+      effects: { self: { mood: 5 }, folk: { qin: 8 } }
+    - id: shy
+      text: 躲到树后头
+      tags: [solitude]
+      effects: { self: { mood: 3 }, folk: { qin: 4 } }
+
+- id: ff_he_chair
+  kind: solo
+  stage: middle
+  folk: { who: he, st: [closed] }
+  weight: 6
+  requires: { minAge: 42, maxAge: 51 }
+  title: 老椅子
+  text: 贺师傅摘了招牌。那把椅子太沉，没人要，他问你认不认得收旧货的。
+  options:
+    - id: keep
+      text: 搬回自己家
+      tags: [gentle]
+      effects: { self: { mood: 5 }, folk: { he: 15 }, flags: [fk_he_chair] }
+    - id: once
+      text: 请他再给你剃一回
+      tags: [patient]
+      effects: { self: { mood: 6 }, folk: { he: 12 }, flags: [fk_he_trust] }
+    - id: call
+      text: 替他叫一个来
+      tags: [responsible]
+      effects: { self: { mind: 0.2 }, folk: { he: 4 } }
+
+- id: ff_he_shake
+  kind: solo
+  stage: middle
+  folk: { who: he, st: [shake], no: [closed] }
+  weight: 5
+  requires: { minAge: 36, maxAge: 41 }
+  title: 改天再来
+  text: 贺师傅手抖。排你前头那位看了看，说改天再来。轮到你了。
+  options:
+    - id: sit
+      text: 坐下，闭上眼
+      tags: [gentle]
+      effects: { self: { mood: 4 }, folk: { he: 13 }, flags: [fk_he_trust] }
+    - id: chess
+      text: 说不剃，下盘棋
+      tags: [patient]
+      effects: { self: { mood: 4 }, folk: { he: 9 } }
+    - id: no
+      text: 说头发还不长
+      tags: [solitude]
+      effects: { self: { mood: -2 }, folk: { he: -5 } }
+
+- id: ff_yuan_roll
+  kind: solo
+  stage: middle
+  folk: { who: yuan, no: [fade] }
+  weight: 3
+  requires: { minAge: 33, maxAge: 42 }
+  title: 没来的那个
+  text: 老同学凑了两桌。袁老师站起来点名，点到一个没来的，停住了。
+  options:
+    - id: here
+      text: 替他喊一声到
+      tags: [gentle]
+      effects: { self: { mood: 5 }, folk: { yuan: 10 } }
+    - id: pour
+      text: 过去给袁老师倒茶
+      tags: [responsible]
+      effects: { self: { charm: 0.2, mood: 3 }, folk: { yuan: 8 } }
+    - id: home
+      text: 散了场送她回家
+      tags: [patient]
+      effects: { self: { mood: 4 }, folk: { yuan: 12 }, flags: [fk_yuan_visit] }
+
+- id: ff_yuan_board2
+  kind: solo
+  stage: middle
+  folk: { who: yuan, st: [fade] }
+  weight: 6
+  requires: { minAge: 45, maxAge: 59 }
+  title: 上黑板
+  text: 袁老师把来看她的人都当成学生。她递给你半截粉笔：「上来做这道题。」
+  options:
+    - id: write
+      text: 在墙上把题做了
+      tags: [gentle]
+      effects: { self: { mind: 0.4 }, folk: { yuan: 13 }, flags: [fk_yuan_class] }
+    - id: stand
+      text: 喊一声起立
+      tags: [adventure]
+      effects: { self: { mood: 7 }, folk: { yuan: 13 }, flags: [fk_yuan_class] }
+    - id: chalk
+      text: 陪着她找板擦
+      tags: [patient]
+      effects: { self: { mood: 3 }, folk: { yuan: 9 }, flags: [fk_yuan_visit] }
+
+- id: ff_miao_note
+  kind: solo
+  stage: middle
+  folk: { who: miao }
+  weight: 3
+  requires: { minAge: 33, maxAge: 41 }
+  title: 门底下
+  text: 门底下塞进来一张纸条：我离家出走了，在你家门口。苗苗。
+  options:
+    - id: write
+      text: 也写一张，塞出去
+      tags: [adventure]
+      effects: { self: { mood: 7 }, folk: { miao: 12 } }
+    - id: open
+      text: 开门，什么也不问
+      tags: [gentle]
+      effects: { self: { mood: 4 }, folk: { miao: 10 } }
+    - id: call
+      text: 先给她家里报个信
+      tags: [responsible]
+      effects: { self: { mind: 0.2 }, folk: { miao: 5, fang: 4 } }
+
+- id: ff_miao_form
+  kind: solo
+  stage: middle
+  folk: { who: miao, no: [away, near] }
+  weight: 7
+  requires: { minAge: 42, maxAge: 45, notFlags: [fk_miao_go, fk_miao_stay] }
+  title: 两张表
+  text: 苗苗要报志愿，家里吵了两天。她来敲门，问你当年是怎么选的。
+  options:
+    - id: go
+      text: 说，能走就走远点
+      tags: [adventure]
+      effects: { self: { mood: 2 }, folk: { miao: 9 }, flags: [fk_miao_go] }
+    - id: stay
+      text: 说，近点也好
+      tags: [gentle]
+      effects: { self: { mood: 3 }, folk: { miao: 9 }, flags: [fk_miao_stay] }
+    - id: real
+      text: 说，选完也没想明白
+      tags: [patient]
+      effects: { self: { mind: 0.3 }, folk: { miao: 12 } }
+
+- id: ff_duan_eve
+  kind: solo
+  stage: middle
+  folk: { who: duan, no: [wed] }
+  weight: 5
+  requires: { minAge: 33, maxAge: 42 }
+  title: 四楼的灯
+  text: 年三十，四楼就段飞那间亮着灯。楼道里一股泡面味。
+  options:
+    - id: table
+      text: 喊他下来吃饺子
+      tags: [gentle]
+      effects: { self: { mood: 5 }, folk: { duan: 13 }, flags: [fk_duan_table] }
+    - id: bowl
+      text: 端一碗上去
+      tags: [responsible]
+      effects: { self: { mood: 3 }, folk: { duan: 9 } }
+    - id: wave
+      text: 隔着窗户招招手
+      tags: [patient]
+      effects: { self: { mood: 2 }, folk: { duan: 4 } }
+
+- id: ff_duan_pipe
+  kind: solo
+  stage: middle
+  folk: { who: duan, lv: 2 }
+  weight: 3
+  requires: { minAge: 45, maxAge: 59 }
+  title: 跑水
+  text: 半夜家里跑了水。你还没下楼，段飞已经拎着扳手站在门口了。
+  options:
+    - id: both
+      text: 一块儿堵
+      tags: [responsible]
+      effects: { self: { body: 0.2, mood: 3 }, folk: { duan: 9 } }
+    - id: tea
+      text: 给他找毛巾、烧水
+      tags: [gentle]
+      effects: { self: { mood: 4 }, folk: { duan: 8 } }
+    - id: learn
+      text: 让他教你怎么拧
+      tags: [patient]
+      effects: { self: { mind: 0.4 }, folk: { duan: 8 } }
+
+# ======================== 老年 ========================
+
+- id: ff_tian_secret
+  kind: solo
+  stage: old
+  folk: { who: tian, st: [heir] }
+  weight: 3
+  requires: { minAge: 60, maxAge: 72 }
+  title: 末一桌
+  text: 打了烊，田壮给你炒了一个菜单上没有的菜。
+  options:
+    - id: salt
+      text: 吃完，说咸了
+      tags: [gentle]
+      effects: { self: { mood: 7 }, folk: { tian: 8 } }
+    - id: name
+      text: 问这菜叫什么
+      tags: [patient]
+      effects: { self: { mood: 6 }, folk: { tian: 7 } }
+    - id: bowl
+      text: 给他也盛一碗
+      tags: [responsible]
+      effects: { self: { mood: 7 }, folk: { tian: 9 } }
+
+- id: ff_tian_table
+  kind: solo
+  stage: old
+  folk: { who: tian, lv: 2, dead: true }
+  weight: 8
+  requires: { minAge: 68, maxAge: 88 }
+  title: 靠窗那张
+  text: 馆子照开。靠窗那张桌子，豆包给你留着。
+  options:
+    - id: two
+      text: 坐下，要两碗面
+      tags: [gentle]
+      effects: { self: { mood: 5 } }
+    - id: chop
+      text: 去后厨看看他的案板
+      tags: [patient]
+      effects: { self: { mood: 3 } }
+    - id: rate
+      text: 跟豆包说，咸了
+      tags: [adventure]
+      effects: { self: { mood: 8 } }
+
+- id: ff_qin_big
+  kind: solo
+  stage: old
+  folk: { who: qin, st: [stage] }
+  weight: 5
+  requires: { minAge: 61, maxAge: 72 }
+  title: 留的座
+  text: 合唱队上大台子。秦燕给你留了头一排正中。
+  options:
+    - id: sit
+      text: 坐着，一首不落听完
+      tags: [patient]
+      effects: { self: { mood: 8 }, folk: { qin: 9 } }
+    - id: sing
+      text: 在底下跟着唱
+      tags: [adventure]
+      effects: { self: { mood: 9 }, folk: { qin: 9 }, flags: [fk_qin_sang] }
+    - id: late
+      text: 散了场去后台
+      tags: [gentle]
+      effects: { self: { mood: 7 }, folk: { qin: 9 } }
+
+- id: ff_fang_walk
+  kind: solo
+  stage: old
+  folk: { who: fang }
+  weight: 3
+  requires: { minAge: 66, maxAge: 84 }
+  title: 看脸色
+  text: 方小雨在河边走，走两步，看看你的脸色。
+  options:
+    - id: arm
+      text: 伸胳膊让她号脉
+      tags: [gentle]
+      effects: { self: { mood: 6 }, folk: { fang: 8 }, flags: [fk_fang_checked] }
+    - id: same
+      text: 也看看她的
+      tags: [patient]
+      effects: { self: { mood: 7 }, folk: { fang: 8 } }
+    - id: race
+      text: 说，走快点试试
+      tags: [adventure]
+      effects: { self: { body: 0.2, mood: 6 }, folk: { fang: 7 } }
+
+- id: ff_wei_tale
+  kind: solo
+  stage: old
+  folk: { who: wei }
+  weight: 3
+  requires: { minAge: 62, maxAge: 74 }
+  title: 数目
+  text: 魏来跟人讲当年。讲到数目，他看了你一眼。
+  options:
+    - id: big
+      text: 替他往大里说
+      tags: [gentle]
+      effects: { self: { mood: 7 }, folk: { wei: 9 }, flags: [fk_wei_face] }
+    - id: real
+      text: 说个实数
+      tags: [responsible]
+      effects: { self: { mood: 5 }, folk: { wei: 7 } }
+    - id: plane
+      text: 问他，飞机坐哪排
+      tags: [adventure]
+      effects: { self: { mood: 8 }, folk: { wei: 9 } }
+
+- id: ff_miao_key
+  kind: solo
+  stage: old
+  folk: { who: miao, lv: 2 }
+  weight: 3
+  requires: { minAge: 62, maxAge: 84 }
+  title: 不用敲
+  text: 苗苗来了，把一把钥匙搁在你桌上。
+  options:
+    - id: swap
+      text: 也给她一把
+      tags: [gentle]
+      effects: { self: { mood: 7 }, folk: { miao: 9 } }
+    - id: ask
+      text: 问开哪扇门的
+      tags: [patient]
+      effects: { self: { mood: 8 }, folk: { miao: 9 } }
+    - id: cook
+      text: 留她吃饭
+      tags: [responsible]
+      effects: { self: { mood: 7 }, folk: { miao: 8 } }
+
+- id: ff_duan_new
+  kind: solo
+  stage: old
+  folk: { who: duan }
+  weight: 3
+  requires: { minAge: 66, maxAge: 84 }
+  title: 新来的
+  text: 三楼新来的租户走路没声。段飞说，跟我那会儿一样。
+  options:
+    - id: eat
+      text: 喊人下来吃饭
+      tags: [gentle]
+      effects: { self: { mood: 8 }, folk: { duan: 9 } }
+    - id: greet
+      text: 跟段飞上去认个门
+      tags: [patient]
+      effects: { self: { mood: 6 }, folk: { duan: 8 } }
+    - id: nod
+      text: 在楼道里点个头
+      tags: [solitude]
+      effects: { self: { mood: 5 }, folk: { duan: 5 } }

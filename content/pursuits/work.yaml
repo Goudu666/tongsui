@@ -21,67 +21,67 @@
         says: { raw: [这个字认不出来, 抄串行了, 一式三份, 墨水又见底了, 印章在哪个抽屉], good: [一上午抄完一摞, 没有一处涂改, 看个开头就知道结尾, 顺手改了个错字], mate: [你念我抄, 你那份抄到哪儿了] },
         makes: [
           { id: first, title: 头一份交上去的, rounds: 3, text: 处长翻了两页，没说话，搁进了左手那一摞。 },
-          { id: stack, title: 抄完的一摞, rounds: 5, again: true, text: 边角对齐，拿夹子夹好，跟砖头一样方。, more: [复写纸垫了四层，最底下那张也看得清。, 抄到末一页，窗外已经有人在锁自行车了。] },
-          { id: typo, title: 逮住的一个错字, rounds: 7, lv: 1, again: true, text: 错在第九页。印出去以前逮住的，全处就你看见了。, more: [少了一点，意思全反了。你拿刀片刮掉，重描了一遍。, 是个人名。改完了，你替那个人松了口气。] } ] }
+          { id: stack, title: 抄完的一摞, rounds: 5, again: true, text: 边角对齐，拿夹子夹好，跟砖头一样方。, also: [复写纸垫了四层，最底下那张也看得清。, 抄到末一页，窗外已经有人在锁自行车了。] },
+          { id: typo, title: 逮住的一个错字, rounds: 7, lv: 1, again: true, text: 错在第九页。印出去以前逮住的，全处就你看见了。, also: [少了一点，意思全反了。你拿刀片刮掉，重描了一遍。, 是个人名。改完了，你替那个人松了口气。] } ] }
     - { id: wk_of_phone, name: 接电话跑腿, lv: 1, spots: [office_desk, away_work], anywhere: true, like: chat, stats: { charm: 0.24, mind: 0.05 }, needs: { energy: -5, mood: 1 }, money: 0.4,
         says: { raw: [您稍等，我去问问, 三楼还是四楼来着, 腿都跑细了, 刚坐下又响了], good: [您贵姓，我记下了, 这事找孙姐就行, 哪扇门找谁，门儿清, 一趟办了三件事], mate: [楼上那趟我替你跑, 你接左边那部] },
         makes: [
           { id: book, title: 自己画的一张分机表, rounds: 4, text: 谁在几楼、几点在，全写上了。后来人人桌上压着一张。 },
-          { id: errand, title: 一趟跑齐的五个章, rounds: 6, again: true, text: 五个科室五个章，中午以前全盖上了。, more: [第三个科室的章锁在抽屉里，你等着人家吃完了午饭。, 盖到最后一个，印泥没了，哈了口气，也盖上了。] },
-          { id: thanks, title: 一句道谢的话, rounds: 5, lv: 2, again: true, text: 办事的大爷走到门口又折回来，说了声辛苦。, more: [电话那头先叹了口气，说，头一个没让我再打一遍的。, 老太太塞给你一把炒花生，你追到楼下也没还回去。] } ] }
+          { id: errand, title: 一趟跑齐的五个章, rounds: 6, again: true, text: 五个科室五个章，中午以前全盖上了。, also: [第三个科室的章锁在抽屉里，你等着人家吃完了午饭。, 盖到最后一个，印泥没了，哈了口气，也盖上了。] },
+          { id: thanks, title: 一句道谢的话, rounds: 5, lv: 2, again: true, text: 办事的大爷走到门口又折回来，说了声辛苦。, also: [电话那头先叹了口气，说，头一个没让我再打一遍的。, 老太太塞给你一把炒花生，你追到楼下也没还回去。] } ] }
     - { id: wk_of_minutes, name: 做会议记录, lv: 2, spots: [office_desk, away_work], anywhere: true, like: study, stats: { mind: 0.3 }, needs: { energy: -5, mood: -2 }, money: 0.6,
         says: { raw: [说得太快了, 这句到底要不要记, 手腕酸, 茶都凉了还没散], good: [三个钟头，记成半页, 吵的什么我都记着, 散会先交稿, 该省的省了], mate: [你记前半场, 对一对，别漏了] },
         makes: [
           { id: six, title: 写满的六页, rounds: 5, text: 一下午的会，六页。处长在最后一页批了两个字，清楚。 },
-          { id: half, title: 半页纸的纪要, rounds: 6, again: true, text: 吵了三个钟头，落到纸上四行，两边都认。, more: [有句气话你没往上写。散会以后，说话的人过来看了一眼，走了。, 开了一下午，要紧的就半句，你拿红笔圈上了。] } ] }
+          { id: half, title: 半页纸的纪要, rounds: 6, again: true, text: 吵了三个钟头，落到纸上四行，两边都认。, also: [有句气话你没往上写。散会以后，说话的人过来看了一眼，走了。, 开了一下午，要紧的就半句，你拿红笔圈上了。] } ] }
     - { id: wk_of_draft, name: 写材料, lv: 3, spots: [office_desk, "@desk", away_work], anywhere: true, like: study, stats: { mind: 0.36 }, needs: { energy: -6, mood: -2 }, money: 0.8, xp: 1.1,
         says: { raw: [开头写了八遍, 这话说过一回了, 去年那份借我看看, 天都黑了], good: [先把数对准, 一句废话没有, 一稿就过了, 换个说法，更硬气], mate: [你替我念一遍, 这段你看顺不顺] },
         makes: [
           { id: report, title: 处长念的那份, rounds: 8, steps: [列了三条，划了两条, 数对了三遍, 半夜改完末一句], feat: true, text: 礼堂里坐着三百人，台上念的每一句都是你写的。 },
-          { id: draft, title: 一稿过的材料, rounds: 6, again: true, text: 送上去没退回来。这在处里是件稀罕事。, more: [退回来过，只退了一页，那页上写着，这页留下。, 念的那天你站在最后头，嘴跟着动。] },
-          { id: seven, title: 改了七遍的一份, rounds: 9, lv: 4, again: true, text: 改到第七遍，又改回了头一遍。你把七遍都留着。, more: [第四遍最好，谁也没看见第四遍。, 改到后来，只有日期没动过。] } ] }
+          { id: draft, title: 一稿过的材料, rounds: 6, again: true, text: 送上去没退回来。这在处里是件稀罕事。, also: [退回来过，只退了一页，那页上写着，这页留下。, 念的那天你站在最后头，嘴跟着动。] },
+          { id: seven, title: 改了七遍的一份, rounds: 9, lv: 4, again: true, text: 改到第七遍，又改回了头一遍。你把七遍都留着。, also: [第四遍最好，谁也没看见第四遍。, 改到后来，只有日期没动过。] } ] }
     - { id: wk_of_books, name: 对账, lv: 4, spots: [office_desk, away_work], anywhere: true, like: study, stats: { mind: 0.38 }, needs: { energy: -6, mood: -2 }, money: 1, xp: 1.15,
         says: { raw: [差了两毛, 从头再来一遍, 这张票没日期, 眼睛看花了], good: [差在第三页, 平了, 一眼看出不对, 年底不用愁了], mate: [你报数我打, 你那本多了一笔] },
         makes: [
           { id: cents, title: 找着的那两毛, rounds: 7, text: 找了两天，夹在去年的凭证里。账平了，两个人都笑了。 },
-          { id: year, title: 平了的一本账, rounds: 8, again: true, text: 最后一个数落下去，两头一样。合上，封条贴好。, more: [多出来一分。找了一晚上，是去年的。, 算盘响了一天，停下来，屋里静得能听见钟。] } ] }
+          { id: year, title: 平了的一本账, rounds: 8, again: true, text: 最后一个数落下去，两头一样。合上，封条贴好。, also: [多出来一分。找了一晚上，是去年的。, 算盘响了一天，停下来，屋里静得能听见钟。] } ] }
     - { id: wk_of_lead, name: 带一个组, lv: 5, spots: [office_desk, away_work], anywhere: true, like: chat, stats: { charm: 0.32, mind: 0.12 }, needs: { energy: -6, mood: -1 }, money: 1.2,
         says: { raw: [分活分得不匀, 都看着我, 说重了一句, 自己干还快些], good: [各人干各人拿手的, 有错算我的, 早干完早走, 新来的坐我旁边], mate: [你那组借我一个人, 晚上一块儿走] },
         makes: [
           { id: early, title: 提早下班的一天, rounds: 6, text: 活干完了，四点半。你说都走吧，屋里愣了一下，才有人笑。 },
           { id: flag, title: 一面流动红旗, rounds: 9, lv: 6, feat: true, text: 挂在你们组门后头，挂了三个月，没流动。 },
-          { id: rookie, title: 带出来的新人, rounds: 8, again: true, text: 刚来时电话都不敢接，如今替你顶了一下午。, more: [头一回自己去送文件，走错了楼，也送到了。, 新人学你倒水的样子，先烫杯子，一点没差。, 转正那天请全组吃冰棍，一人一根，没给自己买。] } ] }
+          { id: rookie, title: 带出来的新人, rounds: 8, again: true, text: 刚来时电话都不敢接，如今替你顶了一下午。, also: [头一回自己去送文件，走错了楼，也送到了。, 新人学你倒水的样子，先烫杯子，一点没差。, 转正那天请全组吃冰棍，一人一根，没给自己买。] } ] }
     - { id: wk_of_visit, name: 下去跑一趟, lv: 6, spots: [market_walk, away_work, office_desk], anywhere: true, like: carry_bags, stats: { charm: 0.24, mind: 0.2, body: 0.06 }, needs: { energy: -8, mood: 2 }, money: 1.2, xp: 1.2,
         says: { raw: [纸上写的不是这样, 鞋里进了沙子, 人家不肯说, 得多坐一会儿], good: [坐下来先喝口水, 问三家就清楚了, 本子记满了, 这个数是真的], mate: [你问左边那家, 分头走，桥头见] },
         makes: [
           { id: truth, title: 一份说实话的材料, rounds: 8, feat: true, text: 跟前头几份都对不上。处长看了两遍，批了：照这份办。 },
-          { id: shoes, title: 走平的一双鞋底, rounds: 7, again: true, text: 十一户，一户没落。有一家留你吃了碗面。, more: [第七户养了条狗，认生。第二回去，它摇尾巴了。, 走到末一家，天黑了，人家拿手电送你到大路上。, 记回来三页，头一条是，路灯。] } ] }
+          { id: shoes, title: 走平的一双鞋底, rounds: 7, again: true, text: 十一户，一户没落。有一家留你吃了碗面。, also: [第七户养了条狗，认生。第二回去，它摇尾巴了。, 走到末一家，天黑了，人家拿手电送你到大路上。, 记回来三页，头一条是，路灯。] } ] }
     - { id: wk_of_argue, name: 开会争一争, lv: 7, spots: [office_desk, away_work], anywhere: true, like: chat, stats: { charm: 0.36, mind: 0.1 }, needs: { energy: -7, mood: -3 }, money: 1.5, xp: 1.2,
         says: { raw: [话到嘴边没说出来, 脸都红了, 说完手心全是汗, 又被岔开了], good: [我说三条, 先把数摆出来, 争的是事, 散了会还是同事], mate: [一会儿你先说, 你给我递那张表] },
         makes: [
           { id: won, title: 争下来的一间屋子, rounds: 7, text: 给楼下烧锅炉的老师傅争的。钥匙是你送过去的。 },
-          { id: sentence, title: 会上说出口的一句, rounds: 6, again: true, text: 屋里静了一会儿。散会以后，有三个人来跟你握手。, more: [坐下来手还抖着，你把手压在本子底下。, 上头没表态，可是下回开会，座位给你往前挪了一排。, 说完了，窗外正好放学，满屋子都是孩子的声音。] } ] }
+          { id: sentence, title: 会上说出口的一句, rounds: 6, again: true, text: 屋里静了一会儿。散会以后，有三个人来跟你握手。, also: [坐下来手还抖着，你把手压在本子底下。, 上头没表态，可是下回开会，座位给你往前挪了一排。, 说完了，窗外正好放学，满屋子都是孩子的声音。] } ] }
     - { id: wk_of_plan, name: 定一年的事, lv: 8, spots: [office_desk, away_work], anywhere: true, like: study, stats: { mind: 0.36, charm: 0.14 }, needs: { energy: -7, mood: -2 }, money: 1.8, xp: 1.2,
         says: { raw: [十件事只办得了四件, 哪头都不能得罪, 笔在纸上转圈, 再想想], good: [先办难的那件, 这一条谁也别动, 三月以前见着样子, 留一成余地], mate: [你看漏了哪样, 你那边先动] },
         makes: [
           { id: lamps, title: 亮起来的一条街, rounds: 10, steps: [跑了四趟才批下来, 杆子立到第九根，下雨停了, 合闸那天你站在街口], feat: true, text: 二十四盏路灯。你家那条街，你特意排在了最后。 },
           { id: big_bus, title: 多出来的一站, rounds: 18, feat: true, steps: [数了三天，早上有多少人走着去, 线路图上点了一个小点, 站牌立起来了，漆没干], text: 从前要走两里地。头一天，站牌底下排了一溜人，都没说话，笑着。 },
           { id: big_bath, title: 重新烧热的一个澡堂, rounds: 22, feat: true, steps: [锅炉上的锈敲了三天, 池子放满水，漏，又放, 烟囱冒烟了，老人都出来看], text: 关了四年。开门那天，里头又有人唱戏了，回声比从前还大。 },
-          { id: done, title: 年底划掉的一条, rounds: 8, again: true, text: 年初写的十二条，又划掉一条。笔道很重。, more: [划到第七条，笔没水了，换了一支接着划。, 有一条划不掉，挪到了明年，写在头一个。, 自来水通到了三排房。你路过，听见有人在院子里洗菜。, 食堂添了一扇窗户，排队的人少站了一半工夫。, 这一条是孙姐从前提的。划掉那天，你给孙姐打了个电话。] } ] }
+          { id: done, title: 年底划掉的一条, rounds: 8, again: true, text: 年初写的十二条，又划掉一条。笔道很重。, also: [划到第七条，笔没水了，换了一支接着划。, 有一条划不掉，挪到了明年，写在头一个。, 自来水通到了三排房。你路过，听见有人在院子里洗菜。, 食堂添了一扇窗户，排队的人少站了一半工夫。, 这一条是孙姐从前提的。划掉那天，你给孙姐打了个电话。] } ] }
     - { id: wk_of_public, name: 坐堂听人说事, lv: 9, spots: [office_desk, away_work], anywhere: true, like: chat, stats: { charm: 0.4, mind: 0.1 }, needs: { energy: -7 }, money: 2, xp: 1.2,
         says: { raw: [门口排到楼梯了, 一下午没喝上水, 这件我也没办法, 嗓子哑了], good: [您坐下慢慢说, 这事我记着, 给您写个条，去二楼, 下礼拜您再来，准有信], mate: [你先吃口饭，我顶着, 后头还有几位] },
         makes: [
           { id: paper, title: 二十年前的一张条, rounds: 9, feat: true, text: 老人揣着一张旧条来的，字是你抄的。你当天就给办了。 },
           { id: big_deed, title: 找回来的一张房契, rounds: 18, feat: true, steps: [从旧册子查起，一页一页, 找着了，写的是从前的街名, 拿到窗户跟前，对着光看章], text: 压在三个柜子最底下。拿到的人没看字，先闻了闻。 },
           { id: big_clean, title: 清空了的一只箱子, rounds: 24, feat: true, steps: [四十一张，按急的排, 剩七张了，都是难办的, 末一张，写的是谢谢], text: 意见箱里头一回一张纸也没有。你拿手摸了摸底，又锁上了。 },
-          { id: line, title: 送走的最后一位, rounds: 6, again: true, text: 天黑了，走廊里最后一位也下了楼。桌上十九张条。, more: [有一位不是来办事的，说家里太静了，坐坐。, 暖气管子的事，说了三个冬天。你当着面拨的电话。, 一张条上写着谢谢，没写名字，搁在凳子上。, 来的人嗓门很大，走的时候，轻轻带上了门。, 末一位说话听不清，你换了支铅笔，两个人写着说。] } ] }
+          { id: line, title: 送走的最后一位, rounds: 6, again: true, text: 天黑了，走廊里最后一位也下了楼。桌上十九张条。, also: [有一位不是来办事的，说家里太静了，坐坐。, 暖气管子的事，说了三个冬天。你当着面拨的电话。, 一张条上写着谢谢，没写名字，搁在凳子上。, 来的人嗓门很大，走的时候，轻轻带上了门。, 末一位说话听不清，你换了支铅笔，两个人写着说。] } ] }
     - { id: wk_of_heir, name: 带一带年轻人, lv: 10, spots: [office_desk, away_work], anywhere: true, like: chat, stats: { charm: 0.3, mind: 0.2 }, needs: { energy: -4, mood: 3 }, money: 2, xp: 1.1,
         says: { raw: [这孩子不爱说话, 我那时候也这样, 忍住了没替着写], good: [错了不要紧, 你自己拿主意, 比我当年强, 这份给你署名], mate: [这个像你, 你带的那个上台了] },
         makes: [
           { id: drawer, title: 交出去的一把钥匙, rounds: 10, feat: true, text: 抽屉清空了，钥匙放在桌上。里头只留了那张分机表。 },
           { id: big_book, title: 一本手抄的规矩, rounds: 20, feat: true, steps: [想起来一条写一条, 年轻人在后头添了两条, 装订好了，封皮没写名字], text: 头一条写的是：先给人搬把椅子。 },
           { id: big_plant, title: 分了七盆的吊兰, rounds: 24, feat: true, steps: [剪了七根，泡在水杯里, 出根了，白的, 一个屋子送一盆], text: 从孙姐那盆上剪下来的。整层楼，窗台上都垂着绿的。 },
-          { id: seat, title: 放手的一件事, rounds: 7, again: true, text: 从头到尾没插一句嘴。办得比你想的好。, more: [电话打来问你，你说，你看着办。放下电话，你在屋里转了两圈。, 那份材料你一个字没改，签了名，递回去。, 年轻人搬进了你从前那张桌子，抽屉里还有你刻的一道印。, 会上问到你，你往旁边让了让，说，问我们科里的。, 错了一处。你没说，等到下午，年轻人自己跑回来改了。] } ] }
+          { id: seat, title: 放手的一件事, rounds: 7, again: true, text: 从头到尾没插一句嘴。办得比你想的好。, also: [电话打来问你，你说，你看着办。放下电话，你在屋里转了两圈。, 那份材料你一个字没改，签了名，递回去。, 年轻人搬进了你从前那张桌子，抽屉里还有你刻的一道印。, 会上问到你，你往旁边让了让，说，问我们科里的。, 错了一处。你没说，等到下午，年轻人自己跑回来改了。] } ] }
 
 # ======================== 教书 ========================
 - id: teach
@@ -97,65 +97,65 @@
         says: { raw: [四十分钟怎么填满, 这题得先自己做一遍, 写多了，讲不完, 粉笔带几根], good: [这儿准有人走神, 留三分钟让人问, 一页纸就够了, 换个新例子], mate: [你当学生，听我讲, 这个例子好不好懂] },
         makes: [
           { id: first, title: 头一本教案, rounds: 4, text: 四十分钟的课，写了十一页。讲完还剩一刻钟。 },
-          { id: page, title: 一页纸的教案, rounds: 5, again: true, text: 正面写要讲的，背面写谁上回没听懂。, more: [编了一道题，说的是楼下卖冰棍的。肯定都听得懂。, 上回讲快了的那一段，这回画了张图。] } ] }
+          { id: page, title: 一页纸的教案, rounds: 5, again: true, text: 正面写要讲的，背面写谁上回没听懂。, also: [编了一道题，说的是楼下卖冰棍的。肯定都听得懂。, 上回讲快了的那一段，这回画了张图。] } ] }
     - { id: wk_te_mark, name: 批作业, lv: 1, spots: [class_desk, "@desk", middle_desk], anywhere: true, like: study, stats: { mind: 0.24, charm: 0.06 }, needs: { energy: -5, mood: -1 }, money: 0.4,
         says: { raw: [还有二十八本, 两个人错得一模一样, 这写的是什么, 红笔没水了], good: [这孩子开窍了, 错在哪儿一看就知道, 写两句，别光打叉, 这本得留着], mate: [你批算术我批生字, 你看这句写的] },
         makes: [
           { id: line, title: 作业本里的一句话, rounds: 4, text: 末尾写着：老师你的鞋开胶了。你低头看，真开了。 },
-          { id: pile, title: 批完的四十六本, rounds: 5, again: true, text: 摞起来到下巴。明早一本一本发下去。, more: [有一本夹着一片树叶，你原样夹了回去。, 批到最后一本，红墨水正好用完。] },
-          { id: red, title: 一朵补上的小红花, rounds: 6, lv: 2, again: true, text: 交得最晚的那本，字是一笔一笔写的。你翻回去补了一朵。, more: [字还是歪，可是每个都在格子里了。, 错了七处，比上回少四处。你在边上写了个四。] } ] }
+          { id: pile, title: 批完的四十六本, rounds: 5, again: true, text: 摞起来到下巴。明早一本一本发下去。, also: [有一本夹着一片树叶，你原样夹了回去。, 批到最后一本，红墨水正好用完。] },
+          { id: red, title: 一朵补上的小红花, rounds: 6, lv: 2, again: true, text: 交得最晚的那本，字是一笔一笔写的。你翻回去补了一朵。, also: [字还是歪，可是每个都在格子里了。, 错了七处，比上回少四处。你在边上写了个四。] } ] }
     - { id: wk_te_class, name: 上课, lv: 2, spots: [class_board, middle_desk], anywhere: true, like: blackboard, stats: { charm: 0.3, mind: 0.1 }, needs: { energy: -7, mood: 1 }, money: 0.6,
         says: { raw: [后头的别说话, 板书写歪了, 讲到哪儿了, 嗓子冒烟], good: [最后一排也举手了, 停一下，等着想, 铃响了没人动, 看眼睛就知道懂没懂], mate: [你坐最后一排听听, 隔壁都听见你的声了] },
         makes: [
           { id: hand, title: 头一回举起来的手, rounds: 5, text: 最后一排那个，一个学期没出过声。答错了，坐下还笑着。 },
-          { id: bell, title: 没人听见的下课铃, rounds: 6, again: true, text: 铃响完了，四十六双眼睛还看着黑板。, more: [有个孩子问了一句，你想了半天，说，明天告诉你。, 粉笔断了三回，谁也没笑。] } ] }
+          { id: bell, title: 没人听见的下课铃, rounds: 6, again: true, text: 铃响完了，四十六双眼睛还看着黑板。, also: [有个孩子问了一句，你想了半天，说，明天告诉你。, 粉笔断了三回，谁也没笑。] } ] }
     - { id: wk_te_home, name: 家访, lv: 3, spots: [alley_rope, compound_bench, yard_step, tongzi_play, villa_bench], anywhere: true, like: chat, stats: { charm: 0.34 }, needs: { energy: -6, mood: 1 }, money: 0.6, xp: 1.1,
         says: { raw: [是这个门吧, 孩子躲在里屋, 话不知道怎么开头, 茶续了三回], good: [先夸一样, 我今天不是来告状的, 灯底下那张桌子我看见了, 坐坐就走], mate: [这家你熟，你先敲, 你陪孩子玩会儿] },
         makes: [
           { id: desk, title: 一张垫平的桌子, rounds: 6, text: 桌腿短一截，孩子趴着写了两年。你折了块纸板垫上。 },
-          { id: door, title: 敲开的一扇门, rounds: 5, again: true, text: 走的时候，一家三口送到楼门口。孩子头一回叫你老师好。, more: [家里就一把椅子，让给了你，一家人都站着。, 孩子躲在门帘后头，露着两只脚，听了一晚上。] } ] }
+          { id: door, title: 敲开的一扇门, rounds: 5, again: true, text: 走的时候，一家三口送到楼门口。孩子头一回叫你老师好。, also: [家里就一把椅子，让给了你，一家人都站着。, 孩子躲在门帘后头，露着两只脚，听了一晚上。] } ] }
     - { id: wk_te_late, name: 放学留下补课, lv: 4, spots: [class_back, middle_desk], anywhere: true, like: side_tutor, stats: { mind: 0.2, charm: 0.22 }, needs: { energy: -7 }, money: 0.9, xp: 1.15,
         says: { raw: [再讲一遍也行, 天要黑了, 这步怎么跟你说呢, 别怕问], good: [换个法子讲, 你来给我讲一遍, 对了，就是这样, 走，我送你们到路口], mate: [你带那三个, 灯你关还是我关] },
         makes: [
           { id: sixty, title: 一张六十一分, rounds: 8, text: 孩子举着卷子从操场那头跑过来，跑掉了一只鞋。 },
-          { id: road, title: 送到路口的三个, rounds: 6, again: true, text: 路灯亮了。三个人走远了，又回头冲你喊再见。, more: [有一个走到半道跑回来，说，老师，我懂了。, 下雨了，三个人一把伞，你在后头给打着手电。] } ] }
+          { id: road, title: 送到路口的三个, rounds: 6, again: true, text: 路灯亮了。三个人走远了，又回头冲你喊再见。, also: [有一个走到半道跑回来，说，老师，我懂了。, 下雨了，三个人一把伞，你在后头给打着手电。] } ] }
     - { id: wk_te_head, name: 带一个班, lv: 5, spots: [school_yard, middle_yard], anywhere: true, like: chat, stats: { charm: 0.34, mind: 0.08 }, needs: { energy: -8, mood: 1 }, money: 1.1,
         says: { raw: [玻璃谁打的, 一个也不能少, 座位又调了一回, 今天嗓子不行了], good: [我数到三, 四十六个，齐了, 这事你们自己商量, 谁家的钥匙忘拿了], mate: [跟你们班拔河, 我们班的歌比你们响] },
         makes: [
           { id: photo, title: 一张毕业合影, rounds: 10, steps: [第三排有人闭了眼, 重照一张，又有人笑场, 第三张，都看着你], feat: true, text: 四十六个人，你坐中间。照片洗了四十七张。 },
-          { id: rope, title: 拔河赢来的一箱汽水, rounds: 6, again: true, text: 一人一口轮着喝。最后一口留给了你。, more: [输了。汽水还是买了，一箱，更甜。, 绳子中间那块红布，全班一人剪了一条。] },
-          { id: names, title: 一口气点完的名, rounds: 5, again: true, text: 不看本子，从第一排叫到最后一排，一个没落。, more: [点到末一个，全班替着喊了声到。人在后头系鞋带。, 有两个名字换过座位，声音没换，你听出来了。] } ] }
+          { id: rope, title: 拔河赢来的一箱汽水, rounds: 6, again: true, text: 一人一口轮着喝。最后一口留给了你。, also: [输了。汽水还是买了，一箱，更甜。, 绳子中间那块红布，全班一人剪了一条。] },
+          { id: names, title: 一口气点完的名, rounds: 5, again: true, text: 不看本子，从第一排叫到最后一排，一个没落。, also: [点到末一个，全班替着喊了声到。人在后头系鞋带。, 有两个名字换过座位，声音没换，你听出来了。] } ] }
     - { id: wk_te_open, name: 上公开课, lv: 6, spots: [class_board, middle_desk], anywhere: true, like: broadcast, stats: { charm: 0.3, mind: 0.16 }, needs: { energy: -8, mood: -2 }, money: 1.2, xp: 1.25,
         says: { raw: [后头坐了一排老师, 粉笔断了三根, 孩子们比我还紧张, 讲快了], good: [忘了后头有人, 孩子问了个好问题, 这题我也没想过, 正好四十分钟], mate: [你坐后排替我壮胆, 我手抖没抖] },
         makes: [
           { id: question, title: 答不上来的一问, rounds: 7, feat: true, text: 孩子问的，你没答上来。你说：我回去想想。后排鼓了掌。 },
-          { id: open, title: 坐满后排的一节课, rounds: 7, again: true, text: 走廊上还站着三个。下了课，有人来抄你的板书。, more: [你忘了后头有人，照着平常讲的。散了才想起来出汗。, 有一问没人会。你也坐下来，跟着一块儿想。] } ] }
+          { id: open, title: 坐满后排的一节课, rounds: 7, again: true, text: 走廊上还站着三个。下了课，有人来抄你的板书。, also: [你忘了后头有人，照着平常讲的。散了才想起来出汗。, 有一问没人会。你也坐下来，跟着一块儿想。] } ] }
     - { id: wk_te_book, name: 编一本讲义, lv: 7, spots: ["@desk", lib_seat, middle_desk], anywhere: true, like: study, stats: { mind: 0.4 }, needs: { energy: -6, mood: -1 }, money: 1.4, xp: 1.25,
         says: { raw: [这一章重写, 例题得自己出, 桌上摊不开了, 又改到半夜], good: [孩子问过的都写进去, 这一页给学得慢的, 不难，也不哄人, 目录定了], mate: [你做做这道，掐个表, 插图你来画] },
         makes: [
           { id: blue, title: 一本蓝皮讲义, rounds: 12, steps: [把十年的教案翻了一遍, 删到只剩一半, 蓝墨水印的，一翻一手蓝], feat: true, text: 头一版印了两百本，一个月借光了。还回来的都卷了边。 },
-          { id: chapter, title: 重写的一章, rounds: 8, again: true, text: 删了三道难题，添了一道孩子出的。, more: [例题里的人都用了班里的名字，念到谁，谁就坐直了。, 印出来有一页倒着，后来那几届都管它叫倒页。] } ] }
+          { id: chapter, title: 重写的一章, rounds: 8, again: true, text: 删了三道难题，添了一道孩子出的。, also: [例题里的人都用了班里的名字，念到谁，谁就坐直了。, 印出来有一页倒着，后来那几届都管它叫倒页。] } ] }
     - { id: wk_te_mentor, name: 听年轻老师讲, lv: 8, spots: [class_back, middle_desk], anywhere: true, like: listen, stats: { charm: 0.24, mind: 0.22 }, needs: { energy: -5, mood: 2 }, money: 1.6,
         says: { raw: [跟我头一年一样, 手里的本子攥皱了, 先别说不好], good: [先说好的，三处, 板书比我强, 你别管我，看孩子, 这一问问得好], mate: [你听出来没有, 像不像你当年] },
         makes: [
           { id: note, title: 塞过去的一张纸条, rounds: 6, text: 三条，头两条都是夸的。后来那张纸条压在人家玻璃板底下。 },
           { id: big_song, title: 编成歌的一张表, rounds: 18, feat: true, steps: [头一句押上了, 第三句卡了两天, 拿到班里试，都跟着拍桌子], text: 年轻老师说背不下来。你俩编成了歌，下课，操场上都在唱。 },
           { id: big_film, title: 自己拍的一堂课, rounds: 22, feat: true, steps: [借来一台机器，扛着, 拍了四十五分钟，手酸了, 两个人坐在黑屋子里看], text: 年轻老师头一回看见自己讲课，看完说，原来我老看窗户。 },
-          { id: seat, title: 最后一排听完的课, rounds: 6, again: true, text: 椅子矮，腿伸不直。听到一半，忘了是来听课的。, more: [年轻老师讲错了一处，底下的孩子自己改过来了。你把本子合上。, 讲到一半，回头看了你一眼。你也举了手。, 下了课，黑板没舍得擦，两个人站着看了一会儿。, 你记了四条，走到门口，撕了三条，剩一条好的递过去。, 有句话是你从前常说的，不知道传了几个人，传到了这儿。] } ] }
+          { id: seat, title: 最后一排听完的课, rounds: 6, again: true, text: 椅子矮，腿伸不直。听到一半，忘了是来听课的。, also: [年轻老师讲错了一处，底下的孩子自己改过来了。你把本子合上。, 讲到一半，回头看了你一眼。你也举了手。, 下了课，黑板没舍得擦，两个人站着看了一会儿。, 你记了四条，走到门口，撕了三条，剩一条好的递过去。, 有句话是你从前常说的，不知道传了几个人，传到了这儿。] } ] }
     - { id: wk_te_run, name: 管一所学校, lv: 9, spots: [school_yard, middle_yard, school_gate], anywhere: true, like: chat, stats: { charm: 0.34, mind: 0.16 }, needs: { energy: -8, mood: -1 }, money: 1.9, xp: 1.2,
         says: { raw: [暖气又停了, 哪儿都要钱, 房顶漏雨, 三个家长等在门口], good: [先修教室，再修我那间, 操场今年必须平, 孩子的事排前头, 每天头一个到], mate: [校门口碰头, 你帮我盯着锅炉] },
         makes: [
           { id: field, title: 一片平了的操场, rounds: 11, steps: [拉来二十车土, 高年级的一人搬一块砖, 白线画了两遍], feat: true, text: 头一场雨下完，没有一个水坑。孩子们在上头打滚。 },
           { id: big_lib, title: 一间半夜亮灯的图书室, rounds: 20, feat: true, steps: [腾出来一间放杂物的, 桌子是自己锯的, 灯拉了七盏，都亮], text: 钥匙挂在门口，谁来谁开。一个学期，书没丢，多了十一本。 },
           { id: big_bell, title: 重新响起来的一口钟, rounds: 24, feat: true, steps: [在库房找着了，倒扣着, 绳子换了新的, 全校轮着敲，一人一天], text: 电铃坏了，你叫人把老钟挂了回去。头一声，半条街都停了一下。 },
-          { id: stove, title: 都暖和了的一层楼, rounds: 7, again: true, text: 六间教室挨个摸了暖气。你那间，最后一个热的。, more: [厕所的灯修好了，晚自习没人再结伴去了。, 图书室添了四十本，头一天就借空了。, 门卫的狗下了崽，一个班抱走一只，周末轮着接回家。, 食堂的勺子换大了一号，没跟谁说，孩子们头一天就发现了。, 台风天停了一天课，你一个人在楼里关了一百多扇窗户。] } ] }
+          { id: stove, title: 都暖和了的一层楼, rounds: 7, again: true, text: 六间教室挨个摸了暖气。你那间，最后一个热的。, also: [厕所的灯修好了，晚自习没人再结伴去了。, 图书室添了四十本，头一天就借空了。, 门卫的狗下了崽，一个班抱走一只，周末轮着接回家。, 食堂的勺子换大了一号，没跟谁说，孩子们头一天就发现了。, 台风天停了一天课，你一个人在楼里关了一百多扇窗户。] } ] }
     - { id: wk_te_gate, name: 站在校门口, lv: 10, spots: [school_gate, middle_gate], anywhere: true, like: chat, stats: { charm: 0.4 }, needs: { energy: -3, mood: 4 }, money: 2, xp: 1.1,
         says: { raw: [帽子戴好, 慢点跑, 这个是谁家的来着], good: [你爸爸我也教过, 叫得出一校的名字, 红领巾歪了, 今天考试，别慌], mate: [你站那边，我站这边, 送完这拨吃早点去] },
         makes: [
           { id: tree, title: 一棵自己栽的树, rounds: 9, feat: true, text: 栽的那年跟孩子一般高。如今要三个孩子才抱得过来。 },
           { id: big_wall, title: 一面写满名字的墙, rounds: 20, feat: true, steps: [翻出来三十本点名册, 描了一半，梯子挪了九回, 末一个名字留了块空], text: 每一届的，从左写到右。有人领着孩子来，找着了自己，拿手摸了一下。 },
           { id: big_reply, title: 二十年后的一次点名, rounds: 26, feat: true, steps: [有人寄来一封信，问还记不记得, 课桌摆成了从前的样子, 粉笔准备了新的一盒], text: 四十六个，来了四十一个。你没看本子，从第一排叫到最后一排。 },
-          { id: morning, title: 站满的一个早上, rounds: 5, again: true, text: 四百多声老师好。你一声一声都应了。, more: [有个孩子扣子扣错了一个。你蹲下来，重新扣上。, 送孩子来的那个人站住了，叫了声老师。是你教过的。, 下雪，头一个到的孩子在你脚边写了个早字。, 迟到的那个不敢进。你把头转过去，看了一会儿树。, 校服换了新样子，跑起来还是那个样子。] } ] }
+          { id: morning, title: 站满的一个早上, rounds: 5, again: true, text: 四百多声老师好。你一声一声都应了。, also: [有个孩子扣子扣错了一个。你蹲下来，重新扣上。, 送孩子来的那个人站住了，叫了声老师。是你教过的。, 下雪，头一个到的孩子在你脚边写了个早字。, 迟到的那个不敢进。你把头转过去，看了一会儿树。, 校服换了新样子，跑起来还是那个样子。] } ] }
 
 # ======================== 厂里 ========================
 - id: factory
@@ -171,63 +171,63 @@
         says: { raw: [扎手, 刚扫完又一地, 离机器远点, 曹师傅让我先看], good: [听声就知道转得匀, 磁铁一吸，省一半工, 哪台爱掉屑我清楚, 地上能照见人], mate: [你扫那头, 手套给你一只] },
         makes: [
           { id: floor, title: 一条扫亮的过道, rounds: 3, text: 曹师傅从头走到尾，低头看了看鞋底，说：明天跟我上机器。 },
-          { id: bucket, title: 装满的三桶铁屑, rounds: 5, again: true, text: 过了磅，搬上车。手上又多一道小口子。, more: [扫出来一个好螺母，你擦干净，搁回了零件盒。, 扫到师傅脚底下，师傅抬了抬脚，没停手。] } ] }
+          { id: bucket, title: 装满的三桶铁屑, rounds: 5, again: true, text: 过了磅，搬上车。手上又多一道小口子。, also: [扫出来一个好螺母，你擦干净，搁回了零件盒。, 扫到师傅脚底下，师傅抬了抬脚，没停手。] } ] }
     - { id: wk_fa_hand, name: 给师傅递家伙, lv: 1, spots: [factory_bath, bike_bench], anywhere: true, like: work, stats: { body: 0.16, mind: 0.12 }, needs: { energy: -5 }, money: 0.4,
         says: { raw: [是这把吧, 递错了, 师傅不说话就是对了, 活扳手，大的], good: [没开口我就递过去了, 下一步该换细的, 手伸过来，家伙到了, 这把得磨了], mate: [你递左边，我递右边] },
         makes: [
           { id: box, title: 一只擦亮的工具箱, rounds: 4, text: 四十二件，长短挨着放。闭着眼也摸得着。 },
-          { id: day, title: 没递错的一天, rounds: 5, again: true, text: 从早到晚没递错一回。师傅把自己的茶缸推了过来。, more: [今天要的是十七号的，手还没伸，你已经递过去了。, 师傅说了句什么，机器响，没听清。递对了。] } ] }
+          { id: day, title: 没递错的一天, rounds: 5, again: true, text: 从早到晚没递错一回。师傅把自己的茶缸推了过来。, also: [今天要的是十七号的，手还没伸，你已经递过去了。, 师傅说了句什么，机器响，没听清。递对了。] } ] }
     - { id: wk_fa_lathe, name: 看一台机器, lv: 2, spots: [factory_bath, bike_bench], anywhere: true, like: work, stats: { body: 0.2, mind: 0.16 }, needs: { energy: -7 }, money: 0.6,
         says: { raw: [眼睛不敢眨, 差一丝，废了, 心跳得比机器快, 先停下量一量], good: [一百二十件，没废, 手一摸就知道, 声不对，刀该换了, 跟机器一个拍子], mate: [你那台快还是我这台快, 替我看一分钟] },
         makes: [
           { id: part, title: 头一个合格的件, rounds: 5, text: 卡尺量了三遍。曹师傅说留着吧，你就揣兜里带回了家。 },
-          { id: batch, title: 一百件，一件没废, rounds: 6, again: true, text: 码成十排十列，油光光的。检验的看都没多看。, more: [第六十三件有道印，你单拿出来，搁在一边，自己认下。, 铁屑卷成一条一条的，亮得跟过年的彩纸一样。] } ] }
+          { id: batch, title: 一百件，一件没废, rounds: 6, again: true, text: 码成十排十列，油光光的。检验的看都没多看。, also: [第六十三件有道印，你单拿出来，搁在一边，自己认下。, 铁屑卷成一条一条的，亮得跟过年的彩纸一样。] } ] }
     - { id: wk_fa_draw, name: 学看图纸, lv: 3, spots: ["@desk", lib_seat, factory_bath], anywhere: true, like: study, stats: { mind: 0.36 }, needs: { energy: -5, mood: -1 }, money: 0.6, xp: 1.15,
         says: { raw: [虚线是背面, 上北下南不管用, 看了半天，拿反了, 这个圈是孔还是柱], good: [脑子里能转起来了, 图上错了一处, 看一眼就知道怎么下刀, 自己画了一张], mate: [你说这是个什么, 你念尺寸我画] },
         makes: [
           { id: error, title: 图上挑出来的错, rounds: 7, feat: true, text: 尺寸标反了。全车间做了一礼拜，就你停下来问了一句。 },
-          { id: sheet, title: 自己画的一张图, rounds: 6, again: true, text: 铅笔描，鸭嘴笔上墨，三个面都对得上。, more: [画完才看出来，少一个孔。装的人会骂的，你又描了一遍。, 图上的件，过了三天摆在桌上，跟纸上的一样大。] } ] }
+          { id: sheet, title: 自己画的一张图, rounds: 6, again: true, text: 铅笔描，鸭嘴笔上墨，三个面都对得上。, also: [画完才看出来，少一个孔。装的人会骂的，你又描了一遍。, 图上的件，过了三天摆在桌上，跟纸上的一样大。] } ] }
     - { id: wk_fa_contest, name: 练比武, lv: 4, spots: [factory_bath, bike_bench], anywhere: true, like: work, stats: { body: 0.26, mind: 0.14 }, needs: { energy: -9, mood: -1 }, money: 0.8, xp: 1.25,
         says: { raw: [小陆比我快三秒, 手别抖, 再来一回, 汗滴到件上了], good: [闭着眼也装得上, 又快了一秒, 省掉那一下转身, 掐表吧], mate: [你掐表, 你喊开始] },
         makes: [
           { id: cup, title: 一只印着红字的搪瓷缸, rounds: 9, feat: true, text: 全厂头一名。缸子底下磕掉一块瓷，用了好些年。 },
-          { id: sec, title: 又快了的一秒, rounds: 5, again: true, text: 本子上记着，从四十一秒，到二十九秒。, more: [闭着眼做了一回，也是二十九秒。, 看表的人忘了按表，都说快，谁也说不出多快。] } ] }
+          { id: sec, title: 又快了的一秒, rounds: 5, again: true, text: 本子上记着，从四十一秒，到二十九秒。, also: [闭着眼做了一回，也是二十九秒。, 看表的人忘了按表，都说快，谁也说不出多快。] } ] }
     - { id: wk_fa_fix, name: 听机器毛病, lv: 5, spots: [factory_bath, bike_bench], anywhere: true, like: side_fix, stats: { mind: 0.32, body: 0.1 }, needs: { energy: -7 }, money: 1.1, xp: 1.1,
         says: { raw: [拆开了装不回去, 不是这儿, 油弄了一脸, 再转一圈我听听], good: [左边那个轴承, 垫一张纸就好, 不用拆, 半夜叫我就对了], mate: [你按着我拧, 你也听听，这儿] },
         makes: [
           { id: third, title: 重新转起来的三号机, rounds: 7, text: 停了四天。你垫了一片铜皮，它转起来，满车间都回头。 },
-          { id: ear, title: 听出来的一处松, rounds: 6, again: true, text: 螺丝刀抵着机壳，另一头搁在耳朵上，听了一根烟的工夫。, more: [人家拆了两回没找着，你站着听，说，左边，第三个。, 是只蟋蟀，住在护罩里。请了出去。] } ] }
+          { id: ear, title: 听出来的一处松, rounds: 6, again: true, text: 螺丝刀抵着机壳，另一头搁在耳朵上，听了一根烟的工夫。, also: [人家拆了两回没找着，你站着听，说，左边，第三个。, 是只蟋蟀，住在护罩里。请了出去。] } ] }
     - { id: wk_fa_team, name: 带一个班组, lv: 6, spots: [factory_bath, bike_bench], anywhere: true, like: chat, stats: { charm: 0.3, body: 0.1 }, needs: { energy: -7 }, money: 1.2,
         says: { raw: [三个请假的, 夜班谁顶, 两个人又闹起来了, 说话得比机器响], good: [我先上夜班, 老的带小的, 今天的活今天清, 吃饭排前头去], mate: [你们组借两个人, 澡堂门口等你] },
         makes: [
           { id: safe, title: 一百天没出事, rounds: 9, feat: true, text: 黑板上的数写到一百。那天你给每人买了一瓶汽水。 },
-          { id: shift, title: 交得干净的一个班, rounds: 5, again: true, text: 机器擦了，数对了，下一班的人进门没话说。, more: [交班本上写，一切正常。你又添了一句，水壶是新换的。, 少了一把扳手，全班找，在你自己兜里。] } ] }
+          { id: shift, title: 交得干净的一个班, rounds: 5, again: true, text: 机器擦了，数对了，下一班的人进门没话说。, also: [交班本上写，一切正常。你又添了一句，水壶是新换的。, 少了一把扳手，全班找，在你自己兜里。] } ] }
     - { id: wk_fa_tool, name: 琢磨一样新家伙, lv: 7, spots: [bike_bench, "@desk", factory_bath], anywhere: true, like: side_overhaul, stats: { mind: 0.4, body: 0.06 }, needs: { energy: -7, mood: 1 }, money: 1.4, xp: 1.3,
         says: { raw: [头一个卡住了, 梦里都在转, 拿废料先试, 又得重来], good: [少走一步，省一刻钟, 简单，才不坏, 徒弟都会用, 这回对了], mate: [你说像不像个蚂蚱, 你来踩一脚试试] },
         makes: [
           { id: jig, title: 用你名字叫的夹具, rounds: 12, steps: [拿硬纸板做了个样子, 头三个都卡死了, 第四个，一踩就松], feat: true, text: 厂里的本子上写着型号，车间里都叫你的名字。 },
-          { id: trick, title: 省下来的一道工, rounds: 7, again: true, text: 从七道变六道。黑板报上登了豆腐块那么大。, more: [隔壁车间来借，借走了没还，说，再做一个吧。, 是拿自行车闸改的。你那几天走着上下班。] } ] }
+          { id: trick, title: 省下来的一道工, rounds: 7, again: true, text: 从七道变六道。黑板报上登了豆腐块那么大。, also: [隔壁车间来借，借走了没还，说，再做一个吧。, 是拿自行车闸改的。你那几天走着上下班。] } ] }
     - { id: wk_fa_floor, name: 管一个车间, lv: 8, spots: [factory_bath, office_desk], anywhere: true, like: chat, stats: { charm: 0.32, mind: 0.16 }, needs: { energy: -8, mood: -2 }, money: 1.7, xp: 1.2,
         says: { raw: [料没到, 上头催，底下累, 一天没坐下, 电话接了二十个], good: [先保人，再保数, 灯换亮一点, 哪台机器几岁我知道, 名额给夜班的], mate: [食堂给你留了份饭, 晚上别等我] },
         makes: [
           { id: light, title: 换亮了的一排灯, rounds: 8, text: 四十盏。头一天晚上，夜班的人都抬头看了一会儿。 },
           { id: big_heat, title: 不冻手的一个冬天, rounds: 18, feat: true, steps: [管子从旧库房拖出来, 焊了二十七个口, 通水，挨个拿耳朵听], text: 三排暖气，铁管是自己弯的。头一个早上，有人把手套摘了，搁了一天。 },
           { id: big_song, title: 自己写的一首厂歌, rounds: 22, feat: true, steps: [词改了，把轰隆改没了, 又把轰隆改回来了, 四十一个人站了三排], text: 词是锻工写的，曲是食堂的写的。汇演唱完，隔壁厂来要谱子。 },
-          { id: month, title: 提前两天完的活, rounds: 8, again: true, text: 二十八号，最后一箱装上车。你说这两天都歇着。, more: [最后一箱上写了四十一个人的名字，都用粉笔。, 停了半天电，都没走，坐在门口择菜。来电了，接着干。, 有人的孩子发烧，你替着顶了一个班。手没生。, 月底墙上那条线，头一回画出了纸边。, 夜里下大雨，来了二十多个人，没人通知过。] } ] }
+          { id: month, title: 提前两天完的活, rounds: 8, again: true, text: 二十八号，最后一箱装上车。你说这两天都歇着。, also: [最后一箱上写了四十一个人的名字，都用粉笔。, 停了半天电，都没走，坐在门口择菜。来电了，接着干。, 有人的孩子发烧，你替着顶了一个班。手没生。, 月底墙上那条线，头一回画出了纸边。, 夜里下大雨，来了二十多个人，没人通知过。] } ] }
     - { id: wk_fa_line, name: 起一条新线, lv: 9, spots: [factory_bath, office_desk], anywhere: true, like: side_overhaul, stats: { mind: 0.36, charm: 0.14 }, needs: { energy: -9, mood: -1 }, money: 2, xp: 1.3,
         says: { raw: [图纸铺了一地, 地基差两公分, 说明书没人看得懂, 三天没回家], good: [合闸, 头一件出来了, 老机器别卖，留一台, 数对得上], mate: [你给我送件衣裳来, 出来透口气] },
         makes: [
           { id: line, title: 头一件从新线下来, rounds: 12, steps: [老机器挪走，地上留着印子, 合了三回闸，跳了两回, 第三回，带子动了], feat: true, text: 一屋子人都没说话。你拿起来，还是烫的。 },
           { id: big_name, title: 出厂的头一千台, rounds: 20, feat: true, steps: [第一百台，数着, 第五百台，忘了数, 第九百九十九台，都停下来等], text: 第一千台没卖，搁在大门口。有人路过，总要拿手拍一下。 },
           { id: big_wash, title: 会自己喊停的一条线, rounds: 26, feat: true, steps: [画了个铃铛，都笑, 装反了，不停地响, 试了一回，差半指停住了], text: 卡住就响，不用拿手去拦。这一年，手都是齐的。 },
-          { id: tune, title: 调顺了的一段, rounds: 7, again: true, text: 从早调到黑，声音终于连成了一条。, more: [从头到尾走了一遍，正好是一支歌的工夫。, 差的那点声音找着了，是颗垫圈，垫反了。, 头三天老停，第四天没停，大伙反倒都站起来看。, 图纸上没有的那块挡板，是扫地的老师傅出的主意。, 新线的头一个班，谁都把工作服洗了。] } ] }
+          { id: tune, title: 调顺了的一段, rounds: 7, again: true, text: 从早调到黑，声音终于连成了一条。, also: [从头到尾走了一遍，正好是一支歌的工夫。, 差的那点声音找着了，是颗垫圈，垫反了。, 头三天老停，第四天没停，大伙反倒都站起来看。, 图纸上没有的那块挡板，是扫地的老师傅出的主意。, 新线的头一个班，谁都把工作服洗了。] } ] }
     - { id: wk_fa_heir, name: 带徒弟, lv: 10, spots: [factory_bath, bike_bench], anywhere: true, like: learn_craft, stats: { mind: 0.2, charm: 0.24 }, needs: { energy: -4, mood: 3 }, money: 2, xp: 1.1,
         says: { raw: [先扫铁屑, 急什么, 手给我看看, 再磨], good: [你听，它在说话, 这把扳手归你, 比我那年早半年, 自己来，我看着], mate: [你那个徒弟嘴甜, 咱俩当年谁先出师] },
         makes: [
           { id: caliper, title: 传下去的一把卡尺, rounds: 9, feat: true, text: 曹师傅给你的，柄上磨得发亮。你又给了下一个。 },
           { id: big_wall, title: 一墙的老家什, rounds: 20, feat: true, steps: [库房里挑出来四十件, 每一件都打听着了主人, 挂上去，歪了，正过来], text: 从头一把锉到末一把卡尺，底下写着谁用过。孩子们来看，都想摸。 },
           { id: big_three, title: 三代人一块儿干的活, rounds: 26, feat: true, steps: [老机器搬来了，谁都没见过, 拆开，画了张图, 合上盖，三个人都往后退了一步], text: 你扶，徒弟拧，徒孙递。谁也没说话，跟一个人长了六只手似的。 },
-          { id: pupil, title: 徒弟单独干的一天, rounds: 7, again: true, text: 你在过道那头站了一天，没走过去。没用上你。, more: [徒弟问你一句，你说，你听。听了一会儿，自己说，左边。, 徒弟的茶缸换了个大的，跟你那个一样，磕掉了漆。, 比武那天你在底下数秒，数得比上头的人还急。, 徒弟也带了徒弟。你去看，三个人站的姿势一样。, 你把那双旧手套留在了机器上。第二天，有人戴着。] } ] }
+          { id: pupil, title: 徒弟单独干的一天, rounds: 7, again: true, text: 你在过道那头站了一天，没走过去。没用上你。, also: [徒弟问你一句，你说，你听。听了一会儿，自己说，左边。, 徒弟的茶缸换了个大的，跟你那个一样，磕掉了漆。, 比武那天你在底下数秒，数得比上头的人还急。, 徒弟也带了徒弟。你去看，三个人站的姿势一样。, 你把那双旧手套留在了机器上。第二天，有人戴着。] } ] }
 
 # ======================== 手艺 ========================
 - id: craft
@@ -241,64 +241,64 @@
         says: { raw: [磨了一天还不平, 师傅看都没看, 手指头磨秃了, 再磨], good: [对着光看，一条线, 不用使劲, 声音匀了, 磨着磨着天就黑了], mate: [比比谁的平, 你手稳，我手快] },
         makes: [
           { id: flat, title: 一块磨平的铁, rounds: 4, text: 师傅拿起来对着窗户看，放下了。第二天给了你一把锤子。 },
-          { id: edge, title: 开好的一把刃, rounds: 5, again: true, text: 吹一根头发上去，断了。, more: [切西红柿试了试，刀放上去，自己就下去了。, 磨到第三块石头，声音细了，像下小雨。] } ] }
+          { id: edge, title: 开好的一把刃, rounds: 5, again: true, text: 吹一根头发上去，断了。, also: [切西红柿试了试，刀放上去，自己就下去了。, 磨到第三块石头，声音细了，像下小雨。] } ] }
     - { id: wk_cr_help, name: 给师傅打下手, lv: 1, spots: [bike_bench], anywhere: true, like: learn_craft, stats: { body: 0.16, mind: 0.16 }, needs: { energy: -6 }, money: 0.4,
         says: { raw: [扶稳了, 别光看手，看东西, 师傅说话就一个字, 看会了，手不会], good: [师傅哼一声就是行, 先看底下, 该我接手了, 师兄教的那招管用], mate: [你扶着我敲, 你看出门道没有] },
         makes: [
           { id: under, title: 翻过来也干净的一件, rounds: 5, text: 师傅翻过来看了看底下，这回没放下，直接递给了主顾。 },
-          { id: day, title: 师傅喝了三遍茶的一天, rounds: 5, again: true, text: 茶喝了三遍，就是说今天没什么要骂的。, more: [师傅出门没交代，回来看了看，坐下接着喝茶。, 要的家伙你都摆在了右手边，师傅是左手。你又换了一回。] } ] }
+          { id: day, title: 师傅喝了三遍茶的一天, rounds: 5, again: true, text: 茶喝了三遍，就是说今天没什么要骂的。, also: [师傅出门没交代，回来看了看，坐下接着喝茶。, 要的家伙你都摆在了右手边，师傅是左手。你又换了一回。] } ] }
     - { id: wk_cr_small, name: 修小东西, lv: 2, spots: [bike_bench, "@corner"], anywhere: true, like: side_fix, stats: { mind: 0.24, body: 0.1 }, needs: { energy: -5, mood: 1 }, money: 0.6,
         says: { raw: [多出来一个螺丝, 装反了, 弹簧蹦哪儿去了, 拆的时候挺顺], good: [换个垫就好, 您听，走了, 不用换，还能使十年, 收您个零件钱], mate: [你帮我照个亮, 找着没有，弹簧] },
         makes: [
           { id: clock, title: 又走起来的一座钟, rounds: 5, text: 停了十一年。走起来那天，老太太搬了把椅子坐在跟前听。 },
-          { id: radio, title: 修好的一台收音机, rounds: 5, again: true, text: 拍一下才响的毛病没了，主人倒有点不习惯。, more: [修好了，头一声是报时，你俩都对了对表。, 里头住着一只蜘蛛，你给搬到了窗台上。] },
-          { id: umbrella, title: 一把补好的伞, rounds: 4, again: true, text: 换了两根骨子。撑开，跟新的一样圆。, more: [撑开看，补丁缝成了一片叶子，主人当是原来就有的。, 取伞那天是个晴天，人家也撑着走的。] } ] }
+          { id: radio, title: 修好的一台收音机, rounds: 5, again: true, text: 拍一下才响的毛病没了，主人倒有点不习惯。, also: [修好了，头一声是报时，你俩都对了对表。, 里头住着一只蜘蛛，你给搬到了窗台上。] },
+          { id: umbrella, title: 一把补好的伞, rounds: 4, again: true, text: 换了两根骨子。撑开，跟新的一样圆。, also: [撑开看，补丁缝成了一片叶子，主人当是原来就有的。, 取伞那天是个晴天，人家也撑着走的。] } ] }
     - { id: wk_cr_lock, name: 上门修, lv: 3, spots: [hall_stool, compound_bench, tongzi_tap, yard_tap, villa_bench], anywhere: true, like: help_neighbor, stats: { charm: 0.16, body: 0.14, mind: 0.1 }, needs: { energy: -7, mood: 1 }, money: 0.8,
         says: { raw: [家伙忘带了一样, 水关了没有, 这是谁修的, 又溅一身], good: [一刻钟的事, 顺手把门也给您弄好了, 不喝水，还有两家, 往后别使劲拧], mate: [你背包我开锁, 你先去楼上看看] },
         makes: [
           { id: tap, title: 不响了的一根水管, rounds: 5, text: 响了三年，楼上楼下都习惯了。那天晚上，谁也没睡着。 },
-          { id: five, title: 跑完的五家, rounds: 6, again: true, text: 工具包比早上沉，多了两个苹果，半斤糖。, more: [第四家说门不响了，睡不着，让你修得再响一点。, 末一家没人，钥匙在脚垫底下，压着一张条，写着辛苦。] } ] }
+          { id: five, title: 跑完的五家, rounds: 6, again: true, text: 工具包比早上沉，多了两个苹果，半斤糖。, also: [第四家说门不响了，睡不着，让你修得再响一点。, 末一家没人，钥匙在脚垫底下，压着一张条，写着辛苦。] } ] }
     - { id: wk_cr_order, name: 接一件整活, lv: 4, spots: [bike_bench], anywhere: true, like: side_overhaul, stats: { mind: 0.24, body: 0.2 }, needs: { energy: -8, mood: -1 }, money: 1, xp: 1.2,
         says: { raw: [应早了, 料买贵了, 还差一个角, 今天得熬夜], good: [先画个样子, 卯是卯，榫是榫, 不赶，赶出来不经用, 您坐坐试试], mate: [你试试晃不晃, 漆你来上] },
         makes: [
           { id: chair, title: 一把会摇的椅子, rounds: 9, steps: [木头晾了一个夏天, 腿锯长了一寸，留着, 坐上去，不响], feat: true, text: 给楼下老先生打的。后来那把椅子天天搬到太阳底下。 },
-          { id: order, title: 按日子交的一件, rounds: 7, again: true, text: 说好初八，就是初八。来取的人绕着看了一圈。, more: [人家要的是方的，量了门，你做窄了一寸，正好进得去。, 来取的是两口子，抬到门口，又放下来看了看。] } ] }
+          { id: order, title: 按日子交的一件, rounds: 7, again: true, text: 说好初八，就是初八。来取的人绕着看了一圈。, also: [人家要的是方的，量了门，你做窄了一寸，正好进得去。, 来取的是两口子，抬到门口，又放下来看了看。] } ] }
     - { id: wk_cr_hard, name: 救别人修坏的, lv: 5, spots: [bike_bench], anywhere: true, like: side_overhaul, stats: { mind: 0.36, body: 0.08 }, needs: { energy: -7 }, money: 1.3, xp: 1.2,
         says: { raw: [这手法我认得, 越修越坏, 先别拆, 谁给拧死的], good: [救得回来, 不提是谁修的, 补在里头，外头看不见, 比新的结实], mate: [你猜坏在哪儿, 给我吹口气，有灰] },
         makes: [
           { id: violin, title: 裂了又合上的一把琴, rounds: 8, feat: true, text: 主人拉了一下，站着没动。声音跟从前差一点，差的那点更好。 },
-          { id: save, title: 救回来的一件, rounds: 6, again: true, text: 三个铺子都说扔了吧。你修了两天，收了一样的钱。, more: [拆开一看，里头还有上一位师傅塞的纸条，写着，对不住。, 主人说不修也行，就是个念想。你说，响了。] } ] }
+          { id: save, title: 救回来的一件, rounds: 6, again: true, text: 三个铺子都说扔了吧。你修了两天，收了一样的钱。, also: [拆开一看，里头还有上一位师傅塞的纸条，写着，对不住。, 主人说不修也行，就是个念想。你说，响了。] } ] }
     - { id: wk_cr_named, name: 做点名要的活, lv: 6, spots: [bike_bench, "@corner"], anywhere: true, like: work, stats: { mind: 0.28, body: 0.16, charm: 0.06 }, needs: { energy: -7, mood: 1 }, money: 1.5,
         says: { raw: [人家大老远来的, 可别砸在手里, 这个得想两天, 先打个小样], good: [您信得过，我就做, 这儿留个记号, 不急，好东西不急, 样子在我脑子里], mate: [你说这儿要不要雕, 人家问你是不是也会] },
         makes: [
           { id: mark, title: 刻在底下的一个记号, rounds: 7, text: 小小一个，不翻过来看不见。后来有人专找这个记号。 },
-          { id: far, title: 外地寄来的一封信, rounds: 7, again: true, text: 说东西收到了，用着合手。信封里还夹着一张照片。, more: [信里画了张图，还要一个，给对面床的。, 寄来的是一包干虾米，没写别的，闻着就知道是谁。] } ] }
+          { id: far, title: 外地寄来的一封信, rounds: 7, again: true, text: 说东西收到了，用着合手。信封里还夹着一张照片。, also: [信里画了张图，还要一个，给对面床的。, 寄来的是一包干虾米，没写别的，闻着就知道是谁。] } ] }
     - { id: wk_cr_new, name: 改一样老东西, lv: 7, spots: [bike_bench, "@corner"], anywhere: true, like: side_overhaul, stats: { mind: 0.42 }, needs: { energy: -7, mood: 2 }, money: 1.7, xp: 1.3,
         says: { raw: [师傅看见得骂我, 老法子有老法子的道理, 不对，还是不对, 拆了重想], good: [轻了一半, 老样子，新骨头, 师傅看了半天，没骂, 就这么着], mate: [你坐上去试试, 名字你来起] },
         makes: [
           { id: cart, title: 一辆能叠起来的小车, rounds: 11, steps: [画了十几张样子, 叠是叠上了，打不开, 换了个活扣，啪一声], feat: true, text: 买菜的老太太头一个来订。没几个月，半条街都推着。 },
-          { id: better, title: 改顺手的一样家伙, rounds: 7, again: true, text: 柄短了一寸，重心往后挪了一点。用过的都不肯还。, more: [师傅拿过去使了一天，没说好，也没还。, 给左撇子做的。那人接过去，愣了愣，说，头一回。] } ] }
+          { id: better, title: 改顺手的一样家伙, rounds: 7, again: true, text: 柄短了一寸，重心往后挪了一点。用过的都不肯还。, also: [师傅拿过去使了一天，没说好，也没还。, 给左撇子做的。那人接过去，愣了愣，说，头一回。] } ] }
     - { id: wk_cr_shop, name: 照应铺子, lv: 8, spots: [bike_bench, breakfast_back], anywhere: true, like: chat, stats: { charm: 0.3, mind: 0.14 }, needs: { energy: -6 }, money: 2, xp: 1.15,
         says: { raw: [三个人等着, 徒弟又睡过头, 账本找不着了, 招牌歪了], good: [先坐，马上到您, 这件让徒弟做，我看着, 修不好不收钱, 今天早点关], mate: [你看会儿铺子, 饭送过来了] },
         makes: [
           { id: sign, title: 一块自己写的招牌, rounds: 8, feat: true, text: 五个字，写坏了三块板。挂上去那天，师傅搬着板凳来看。 },
           { id: big_wait, title: 一把专给等人坐的椅子, rounds: 18, feat: true, steps: [拿剩下的料做的, 坐了十几个人，磨了四回, 搁在窗户底下，对着太阳], text: 坐上去就不着急了。有人东西修好了，还坐着。 },
           { id: big_box, title: 装满螺丝的一面墙, rounds: 22, feat: true, steps: [抽屉做了一个礼拜, 分大小分了三天, 每个抽屉外头粘了一颗], text: 三百六十个小抽屉。要哪一颗，闭着眼也拉得开。 },
-          { id: busy, title: 坐满板凳的一天, rounds: 6, again: true, text: 三条板凳坐满了人。有两位没东西修，就是来坐坐。, more: [有个孩子天天来看，今天自己带了个小板凳。, 刨花扫了三回，烧水正好。, 有一位坐到关门，才从怀里掏出个不走的表。, 三个人为一把椅子是哪年的争起来，你翻过来，底下写着呢。, 下雨，躲雨的都进来了，走的时候修好了两把伞。] } ] }
+          { id: busy, title: 坐满板凳的一天, rounds: 6, again: true, text: 三条板凳坐满了人。有两位没东西修，就是来坐坐。, also: [有个孩子天天来看，今天自己带了个小板凳。, 刨花扫了三回，烧水正好。, 有一位坐到关门，才从怀里掏出个不走的表。, 三个人为一把椅子是哪年的争起来，你翻过来，底下写着呢。, 下雨，躲雨的都进来了，走的时候修好了两把伞。] } ] }
     - { id: wk_cr_share, name: 跟同行切磋, lv: 9, spots: [bike_bench, tea_seat], anywhere: true, like: chat, stats: { charm: 0.24, mind: 0.26 }, needs: { energy: -5, mood: 3 }, money: 1.8, xp: 1.3,
         says: { raw: [人家那一手，真干净, 想藏一招，没藏住, 茶喝了一壶, 不服不行], good: [您这招跟谁学的, 我那法子，您拿去, 两样合一样, 手底下见真章], mate: [你也说两句, 人家夸你呢] },
         makes: [
           { id: swap, title: 换来的一手绝招, rounds: 8, text: 教出去一招，学回来一招。两个人都觉得自己占了便宜。 },
           { id: big_boat, title: 五个铺子做的一条船, rounds: 20, feat: true, steps: [图是在茶壶底下压着画的, 五家抬着各自的一块来了, 合拢了，差一指，刨掉], text: 木匠、铁匠、漆匠都有份。下水那天，漏了，也没沉。 },
           { id: big_book, title: 传来传去的一个本子, rounds: 26, feat: true, steps: [你写了头一页，咬了咬牙, 本子去了河那边, 回来了，厚了一倍], text: 一家写一页，都是从前不外传的。末一页写着：看完，添一页，给下一家。 },
-          { id: tea, title: 说到散场的一壶茶, rounds: 6, again: true, text: 桌上画满了水道子，都是榫头。茶房等着擦桌子。, more: [两个人各做了半个榫，一合，严丝合缝。, 有一位什么也没说，把自己的刨子推过来，让你试。, 争了一晚上用什么胶，末了都承认，还是老的好。, 茶房学会了一样，拿筷子搭了个小凳子。, 散的时候，每人兜里都多了一样别人的小家伙。] } ] }
+          { id: tea, title: 说到散场的一壶茶, rounds: 6, again: true, text: 桌上画满了水道子，都是榫头。茶房等着擦桌子。, also: [两个人各做了半个榫，一合，严丝合缝。, 有一位什么也没说，把自己的刨子推过来，让你试。, 争了一晚上用什么胶，末了都承认，还是老的好。, 茶房学会了一样，拿筷子搭了个小凳子。, 散的时候，每人兜里都多了一样别人的小家伙。] } ] }
     - { id: wk_cr_heir, name: 收徒弟, lv: 10, spots: [bike_bench], anywhere: true, like: learn_craft, stats: { charm: 0.24, body: 0.1, mind: 0.12 }, needs: { energy: -4, mood: 3 }, money: 2, xp: 1.1,
         says: { raw: [先磨一个月, 看底下, 不对, 重来], good: [嗯, 这件你去交, 你比我手巧, 家伙放哪儿你知道], mate: [你当年也这么磨, 徒弟说你偏心] },
         makes: [
           { id: hammer, title: 递出去的一把锤子, rounds: 9, feat: true, text: 当年师傅怎么给你的，你就怎么给出去。一句话没说。 },
           { id: big_door, title: 师徒俩做的一扇门, rounds: 20, feat: true, steps: [木头阴干了一年, 你做左边，徒弟做右边, 合上，中间插不进一张纸], text: 装在巷子口的学校。一开一关，没有声儿，孩子们都不信，来回开。 },
           { id: big_sign, title: 换了字的招牌, rounds: 26, feat: true, steps: [旧的摘下来，背面还能用, 你写，徒弟扶着, 挂上去，两个人过了街看], text: 徒弟的名字添在了你的边上。漆还没干，徒弟拿手挡着风。 },
-          { id: piece, title: 徒弟交的一件活, rounds: 7, again: true, text: 你翻过来，看了看底下。放下了，又拿起来看了一眼。, more: [徒弟在底下也刻了个记号，比你的小一圈。, 做坏了一件，没扔，挂在墙上，天天看着。, 徒弟问，怎么才算好。你说，三年以后你再来看它。, 有人进门喊师傅，两个人都抬了头。, 你教的是往左，徒弟往右，做出来比你的还顺。] } ] }
+          { id: piece, title: 徒弟交的一件活, rounds: 7, again: true, text: 你翻过来，看了看底下。放下了，又拿起来看了一眼。, also: [徒弟在底下也刻了个记号，比你的小一圈。, 做坏了一件，没扔，挂在墙上，天天看着。, 徒弟问，怎么才算好。你说，三年以后你再来看它。, 有人进门喊师傅，两个人都抬了头。, 你教的是往左，徒弟往右，做出来比你的还顺。] } ] }
 
 # ======================== 后厨 ========================
 - id: chef
@@ -314,63 +314,63 @@
         says: { raw: [手都泡白了, 又来一摞, 滑手，差点摔了, 油得用热水], good: [左手进右手出, 一摞二十个，不碰响, 剩得最少的那道，是真好吃, 听见炒勺就知道是哪道], mate: [你涮我擦, 别往我身上甩水] },
         makes: [
           { id: hundred, title: 刷完的三百个碗, rounds: 3, text: 摞到齐肩高。案板上的老康递过来半个馒头，夹着肉。 },
-          { id: clean, title: 一晚上没摔一个, rounds: 5, again: true, text: 数了数，一个不少。擦干手，手指头还是皱的。, more: [最后一个碗底下，贴着一颗米粒。洗掉了，才算完。, 水凉了换，换了七回，后厨的灯一盏一盏灭了。] } ] }
+          { id: clean, title: 一晚上没摔一个, rounds: 5, again: true, text: 数了数，一个不少。擦干手，手指头还是皱的。, also: [最后一个碗底下，贴着一颗米粒。洗掉了，才算完。, 水凉了换，换了七回，后厨的灯一盏一盏灭了。] } ] }
     - { id: wk_ck_pick, name: 择菜剥蒜, lv: 1, spots: [hotel_corner, breakfast_back], anywhere: true, like: hm_piece, stats: { body: 0.12, charm: 0.12 }, needs: { energy: -4, mood: 1 }, money: 0.4,
         says: { raw: [辣眼睛, 还有半筐, 这叶子要不要, 指甲都绿了], good: [黄叶子一把掐了, 蒜一拍就脱皮, 边剥边听人说笑, 冬瓜比昨天的好], mate: [你那筐比我多, 蒜皮飞你头上了] },
         makes: [
           { id: basket, title: 剥完的一筐蒜, rounds: 4, text: 手上的味儿三天没散。小郝说你这双手，往后能掌勺。 },
-          { id: heap, title: 择干净的一案子菜, rounds: 5, again: true, text: 青是青，白是白，码得跟画的一样。, more: [菜心里爬出来一只虫，你给放到了后门的草里。, 葱剥多了，眼睛红红的，人都问你怎么了。] } ] }
+          { id: heap, title: 择干净的一案子菜, rounds: 5, again: true, text: 青是青，白是白，码得跟画的一样。, also: [菜心里爬出来一只虫，你给放到了后门的草里。, 葱剥多了，眼睛红红的，人都问你怎么了。] } ] }
     - { id: wk_ck_knife, name: 练刀工, lv: 2, spots: [hotel_corner, "@corner"], anywhere: true, like: work, stats: { body: 0.22, mind: 0.12 }, needs: { energy: -6 }, money: 0.6, xp: 1.1,
         says: { raw: [粗的粗细的细, 切着手了, 萝卜先练三筐, 别看我，看刀], good: [土豆丝能穿针, 听声儿，一条线, 刀比手熟, 豆腐也能切成丝], mate: [比比谁切得细, 你退后点] },
         makes: [
           { id: needle, title: 穿过针眼的土豆丝, rounds: 6, text: 老康拿根针比了比，真穿过去了。自己的刀，借你用了一天。 },
-          { id: tofu, title: 一碗豆腐丝, rounds: 5, again: true, text: 倒进水里，散开了，像一朵白菊花。, more: [切断了两根，你挑出来自己吃了。, 刀声连成一片，大师傅在外头说，这是谁。] } ] }
+          { id: tofu, title: 一碗豆腐丝, rounds: 5, again: true, text: 倒进水里，散开了，像一朵白菊花。, also: [切断了两根，你挑出来自己吃了。, 刀声连成一片，大师傅在外头说，这是谁。] } ] }
     - { id: wk_ck_staff, name: 炒员工饭, lv: 3, spots: [hotel_corner, "@corner"], anywhere: true, like: cook, stats: { charm: 0.2, body: 0.14 }, needs: { energy: -6, hunger: 6, mood: 2 }, money: 0.7,
         says: { raw: [盐放了两回, 锅小人多, 糊了一层底, 都不说话，坏了], good: [盘子都见底了, 剩菜也能出新样, 有人来盛第三碗, 火大点], mate: [你先尝一口, 给你留了块锅巴] },
         makes: [
           { id: third, title: 盛了三回的一锅饭, rounds: 5, text: 邱师傅平常不夸人。那天，盛了三回。 },
-          { id: left, title: 剩菜凑的一大锅, rounds: 5, again: true, text: 六样剩菜一锅烩。传菜的站着就吃完了。, more: [咸了。都多盛了半碗饭，说正好下饭。, 洗碗的那位头一回添了饭，冲你抬了抬勺子。] } ] }
+          { id: left, title: 剩菜凑的一大锅, rounds: 5, again: true, text: 六样剩菜一锅烩。传菜的站着就吃完了。, also: [咸了。都多盛了半碗饭，说正好下饭。, 洗碗的那位头一回添了饭，冲你抬了抬勺子。] } ] }
     - { id: wk_ck_wok, name: 颠大勺, lv: 4, spots: [hotel_corner], anywhere: true, like: cook, stats: { body: 0.32 }, needs: { energy: -9, mood: -1 }, money: 1, xp: 1.2,
         says: { raw: [胳膊抬不起来, 菜飞出去了, 先拿沙子练, 火苗子燎眉毛], good: [一勺翻个儿，一片不落, 手腕使劲，不是胳膊, 火候就这一口气, 出锅], mate: [你躲着点油, 眉毛还在不在] },
         makes: [
           { id: sand, title: 颠熟了的一锅沙子, rounds: 7, text: 颠了一个月沙子，头一回换成菜，轻得差点扔到房梁上。 },
-          { id: hot, title: 上桌还响着的一盘, rounds: 6, again: true, text: 端出去的时候还滋滋响着。一屋子人扭头。, more: [火苗蹿起来一人高，你没往后躲。, 有人端着盘子找到后厨，问，刚才那盘谁炒的。] } ] }
+          { id: hot, title: 上桌还响着的一盘, rounds: 6, again: true, text: 端出去的时候还滋滋响着。一屋子人扭头。, also: [火苗蹿起来一人高，你没往后躲。, 有人端着盘子找到后厨，问，刚才那盘谁炒的。] } ] }
     - { id: wk_ck_night, name: 顶一晚上灶, lv: 5, spots: [hotel_corner, hotel_sink], anywhere: true, like: side_feast, stats: { body: 0.24, mind: 0.14 }, needs: { energy: -10, mood: 1 }, money: 1.3, xp: 1.15,
         says: { raw: [单子贴了一墙, 哪桌先来的, 汗流到眼睛里, 催，催，就知道催], good: [三个灶一块儿走, 十六桌的先出, 下一道, 单子空了], mate: [你帮我报单子, 收工吃碗热的] },
         makes: [
           { id: forty, title: 四十桌的一晚上, rounds: 8, feat: true, text: 最后一道出去，你靠着墙坐下了。墙是热的。 },
-          { id: empty, title: 空着回来的盘子, rounds: 6, again: true, text: 端回来的盘子，连汤都蘸干净了。, more: [有一桌把盘子底下的花都露出来了，拿馒头擦的。, 一碗面，端回来只剩两粒葱花，摆成一对眼睛。] } ] }
+          { id: empty, title: 空着回来的盘子, rounds: 6, again: true, text: 端回来的盘子，连汤都蘸干净了。, also: [有一桌把盘子底下的花都露出来了，拿馒头擦的。, 一碗面，端回来只剩两粒葱花，摆成一对眼睛。] } ] }
     - { id: wk_ck_market, name: 天不亮去挑菜, lv: 6, spots: [veg_stall, market_walk, haul_dock], anywhere: true, like: buy_veg, stats: { charm: 0.2, mind: 0.16, body: 0.06 }, needs: { energy: -7, mood: 1 }, money: 1.3,
         says: { raw: [天还没亮, 挑花眼了, 买贵了一筐, 鱼从手里蹦了], good: [捏一下就知道, 鱼看眼睛, 这筐给我留着, 今天吃什么，菜说了算], mate: [你拎着我挑, 先喝碗热豆浆] },
         makes: [
           { id: fish, title: 头一网的鱼, rounds: 5, text: 四点半到的，掌秤的说来早了。你说，就要这一网。 },
-          { id: cart, title: 挑满的一车菜, rounds: 6, again: true, text: 天亮了，一车菜上头全是露水。, more: [卖鱼的给你留了一条，拿湿草盖着，别人问都不卖。, 西红柿挑了一筐，闻着就是夏天。] } ] }
+          { id: cart, title: 挑满的一车菜, rounds: 6, again: true, text: 天亮了，一车菜上头全是露水。, also: [卖鱼的给你留了一条，拿湿草盖着，别人问都不卖。, 西红柿挑了一筐，闻着就是夏天。] } ] }
     - { id: wk_ck_dish, name: 试一道新菜, lv: 7, spots: [hotel_corner, "@corner"], anywhere: true, like: learn_cook, stats: { mind: 0.36, charm: 0.1 }, needs: { energy: -6, mood: 2, hunger: 5 }, money: 1.6, xp: 1.3,
         says: { raw: [差一味，说不上来, 第九回, 倒了可惜，自己吃, 盐早了], good: [是小时候那个味, 少放一样，更好, 就它了, 单子上给我留一行], mate: [你闭上眼尝, 像不像那年吃的] },
         makes: [
           { id: sign, title: 单子上你的那道菜, rounds: 11, steps: [试到第九回，还差一味, 想起小时候那碗汤, 末了撒一把葱花，对了], feat: true, text: 菜单上添了一行字。头一天卖了三十一份。 },
-          { id: test, title: 又试成的一道, rounds: 7, again: true, text: 后厨的人一人一筷子，没等你问，盘子空了。, more: [第六回，还是差一口气。搁了一勺醋，对了。, 传菜的尝完，站了一会儿，问，还有吗。] } ] }
+          { id: test, title: 又试成的一道, rounds: 7, again: true, text: 后厨的人一人一筷子，没等你问，盘子空了。, also: [第六回，还是差一口气。搁了一勺醋，对了。, 传菜的尝完，站了一会儿，问，还有吗。] } ] }
     - { id: wk_ck_feast, name: 掌勺办席, lv: 8, spots: [hotel_table_a, hotel_corner], anywhere: true, like: side_feast, stats: { charm: 0.24, body: 0.16, mind: 0.08 }, needs: { energy: -10, mood: 1 }, money: 2, xp: 1.2,
         says: { raw: [三十桌，一口锅, 新娘子还没到, 汤别早了, 数数盘子], good: [起菜, 凉的先走, 那桌有老人，炖烂点, 听见外头鼓掌了], mate: [你去前头看看到哪儿了, 给你留了只鸡腿] },
         makes: [
           { id: wedding, title: 一场三十桌的喜酒, rounds: 10, steps: [头天夜里就吊上了汤, 鼓乐响了，凉菜出去, 新人端着酒进了后厨], feat: true, text: 新人敬的头一杯酒，是在后厨敬的，敬你。 },
           { id: big_long, title: 摆满一条街的长桌, rounds: 18, feat: true, steps: [借了四十二张桌子, 灶在路当间垒起来了, 头一道菜往前传，都站起来接], text: 从街口摆到桥头。菜是接力传过去的，到末一桌，还是热的。 },
           { id: big_hundred, title: 一位老人的百岁席, rounds: 22, feat: true, steps: [去问了小时候吃什么, 试了四种火候, 端上去，都不敢出声], text: 牙没了，菜都蒸得软软的。老人吃了三口，说，跟妈做的一样。 },
-          { id: table, title: 吃到最后的一桌, rounds: 6, again: true, text: 客都散了，还有一桌老人没走，就着汤说话。, more: [新娘子换了衣裳跑进后厨，自己盛了碗饭，蹲着吃的。, 末一道菜上桌，你从门缝里看，一屋子筷子都伸过去了。, 有个老人把喜糖包进手绢，菜没动，说带回去给老伴。你又盛了一份。, 两家人本来不说话，吃到第六道菜，换了座。, 剩下半锅汤，后厨的人一人一碗，也碰了杯。] } ] }
+          { id: table, title: 吃到最后的一桌, rounds: 6, again: true, text: 客都散了，还有一桌老人没走，就着汤说话。, also: [新娘子换了衣裳跑进后厨，自己盛了碗饭，蹲着吃的。, 末一道菜上桌，你从门缝里看，一屋子筷子都伸过去了。, 有个老人把喜糖包进手绢，菜没动，说带回去给老伴。你又盛了一份。, 两家人本来不说话，吃到第六道菜，换了座。, 剩下半锅汤，后厨的人一人一碗，也碰了杯。] } ] }
     - { id: wk_ck_run, name: 管一个后厨, lv: 9, spots: [hotel_corner, hotel_sink], anywhere: true, like: chat, stats: { charm: 0.32, mind: 0.12, body: 0.06 }, needs: { energy: -8 }, money: 2, xp: 1.15,
         says: { raw: [两个人都要头灶, 冰柜坏了, 刀少了一把, 嗓子喊哑了], good: [先吃饭，再干活, 骂归骂，教归教, 灶台擦到能照人, 刷碗的也叫师傅], mate: [给你端碗汤, 今天谁惹你了] },
         makes: [
           { id: long, title: 后厨的一张长桌, rounds: 8, text: 从前都蹲着吃。你叫人打了张长桌，十六个人坐得下。 },
           { id: big_window, title: 后墙上开的一扇小窗, rounds: 20, feat: true, steps: [墙上画了个框, 砖敲下来十一块, 头一天晚上，有人敲了两下], text: 谁饿了都能来敲。一碗面，不问名字，碗洗干净搁回来就行。 },
           { id: big_night, title: 两个城的厨子换的一天, rounds: 26, feat: true, steps: [写了封信，问敢不敢, 坐火车来了六个，背着刀, 灶台一人让出来半边], text: 灶都不顺手，菜倒都卖光了。走的时候，换了围裙。 },
-          { id: quiet, title: 没人喊的一晚上, rounds: 6, again: true, text: 三十桌，谁也没扯嗓子。抬抬下巴，都明白。, more: [刷碗的升了切菜，头一天，大伙都绕过去看了一眼。, 停煤气，改吃凉面，外头的人还以为是新添的。, 有人摔了一摞盘子，一屋子人一块喊，岁岁平安。, 打烊以后，长桌上多摆了一副碗筷，说是给要来的那个新人的。, 灶台擦得照见人。你照了照，帽子是歪的。] } ] }
+          { id: quiet, title: 没人喊的一晚上, rounds: 6, again: true, text: 三十桌，谁也没扯嗓子。抬抬下巴，都明白。, also: [刷碗的升了切菜，头一天，大伙都绕过去看了一眼。, 停煤气，改吃凉面，外头的人还以为是新添的。, 有人摔了一摞盘子，一屋子人一块喊，岁岁平安。, 打烊以后，长桌上多摆了一副碗筷，说是给要来的那个新人的。, 灶台擦得照见人。你照了照，帽子是歪的。] } ] }
     - { id: wk_ck_heir, name: 把方子教出去, lv: 10, spots: [hotel_corner, "@corner"], anywhere: true, like: learn_cook, stats: { charm: 0.28, mind: 0.16 }, needs: { energy: -4, mood: 4 }, money: 2, xp: 1.1,
         says: { raw: [盐少许，少许是多少, 这步不能省, 别看表，看颜色], good: [闻，就是这会儿, 你自己加一样, 写下来，传下去, 比我做的好], mate: [你记一下，我说, 这道你最会吃] },
         makes: [
           { id: book, title: 油乎乎的一本方子, rounds: 10, feat: true, text: 四十二道菜，每一页都沾着那道菜的油。你给了刷碗的那个孩子。 },
           { id: big_card, title: 一人一道菜的一桌, rounds: 20, feat: true, steps: [没让你进后厨, 闻着像着火了，忍着没去, 八个人站成一排], text: 徒弟八个，一人端来一道。你尝了一圈，说，我这桌让你们坐。 },
           { id: big_soup, title: 没断过的一锅老汤, rounds: 26, feat: true, steps: [火一夜没熄，轮着看, 舀出来，拿棉被裹着, 那边来电话，说开了，味儿对], text: 从你师傅那儿舀来的一勺，养到今天。你又舀出去一勺，给徒弟带走。 },
-          { id: taste, title: 徒弟端来的一碗, rounds: 6, again: true, text: 你尝了一口，没说话，把碗里的都吃了。, more: [盐多了一点。你说，正好，是给出力气的人吃的。, 方子上写着少许。徒弟问少许是多少，你捏了一撮搁在那只手心里。, 徒弟改了一味，端来不敢说。你吃出来了，也没说。, 有客人说今天的菜跟从前一样。那天你没来。, 徒弟把帽子压扁了，说高了顶灯。你从前也这样。] } ] }
+          { id: taste, title: 徒弟端来的一碗, rounds: 6, again: true, text: 你尝了一口，没说话，把碗里的都吃了。, also: [盐多了一点。你说，正好，是给出力气的人吃的。, 方子上写着少许。徒弟问少许是多少，你捏了一撮搁在那只手心里。, 徒弟改了一味，端来不敢说。你吃出来了，也没说。, 有客人说今天的菜跟从前一样。那天你没来。, 徒弟把帽子压扁了，说高了顶灯。你从前也这样。] } ] }
 
 # ======================== 报馆 ========================
 - id: news
@@ -386,63 +386,63 @@
         says: { raw: [的地得，看混了, 眼睛发酸, 漏了一个逗号, 倒着念才看得出来], good: [一眼扫到那个错字, 标点也不放过, 全版没有一个错, 老段说我眼毒], mate: [你念我看, 你看左半版] },
         makes: [
           { id: name, title: 改回来的一个名字, rounds: 3, text: 讣告上的名字错了一笔。印机响之前，你跑下楼改了。 },
-          { id: page, title: 一个错字没有的版, rounds: 5, again: true, text: 油墨还没干。从头到尾，干干净净。, more: [念出声来念了三遍，屋里的猫都换了两个地方睡。, 挑出来一个多余的逗号，像从米里挑出一粒沙子。] } ] }
+          { id: page, title: 一个错字没有的版, rounds: 5, again: true, text: 油墨还没干。从头到尾，干干净净。, also: [念出声来念了三遍，屋里的猫都换了两个地方睡。, 挑出来一个多余的逗号，像从米里挑出一粒沙子。] } ] }
     - { id: wk_nw_brief, name: 写豆腐块, lv: 1, spots: [office_desk, away_work, "@desk"], anywhere: true, like: study, stats: { mind: 0.3 }, needs: { energy: -5 }, money: 0.5,
         says: { raw: [一百字，写了三张纸, 时间地点谁, 又给删了一半, 没登上], good: [头一句就说事, 九十八个字, 删得只剩骨头, 登在中缝，也是登了], mate: [你替我数数字数, 这句你看明不明白] },
         makes: [
           { id: first, title: 头一回印出来的字, rounds: 4, text: 中缝里，八十六个字。你买了五份，都剪下来了。 },
-          { id: brief, title: 登出来的豆腐块, rounds: 4, again: true, text: 桥头的路灯修好了。五十四个字，那条街的人都看见了。, more: [丢了一只鹦鹉，会说吃了没有。登出来第二天，找着了。, 四十个字，讲明白了一场雨。] } ] }
+          { id: brief, title: 登出来的豆腐块, rounds: 4, again: true, text: 桥头的路灯修好了。五十四个字，那条街的人都看见了。, also: [丢了一只鹦鹉，会说吃了没有。登出来第二天，找着了。, 四十个字，讲明白了一场雨。] } ] }
     - { id: wk_nw_run, name: 出去跑新闻, lv: 2, spots: [river_rail, market_walk, station_bench, alley_rope], anywhere: true, like: chat, stats: { charm: 0.26, mind: 0.12 }, needs: { energy: -8, mood: 1 }, money: 0.6,
         says: { raw: [人家不理我, 跑到地方散了, 本子淋湿了, 问重了一个问题], good: [先别掏本子, 站在卖菜的旁边听, 比救火的还早到, 问问扫地的，都知道], mate: [你往东我往西, 那边出什么事了] },
         makes: [
           { id: well, title: 一口没盖的井, rounds: 5, text: 登出来的第二天，井盖上了。盖子上还有新水泥的印子。 },
-          { id: scoop, title: 头一个赶到的事, rounds: 5, again: true, text: 别家来的时候，你的本子已经合上了。, more: [赶到了，什么事也没有，一屋子人留你吃饺子。, 鞋跑掉了一只，本子没湿。] } ] }
+          { id: scoop, title: 头一个赶到的事, rounds: 5, again: true, text: 别家来的时候，你的本子已经合上了。, also: [赶到了，什么事也没有，一屋子人留你吃饺子。, 鞋跑掉了一只，本子没湿。] } ] }
     - { id: wk_nw_talk, name: 跟人坐下来聊, lv: 3, spots: [tea_seat, lake_bench, lane_wait], anywhere: true, like: chat, stats: { charm: 0.34 }, needs: { energy: -5, mood: 2 }, money: 0.8, xp: 1.1,
         says: { raw: [问完了，没话了, 光顾着记，没听, 人家看了看钟, 这句能写吗], good: [别急，等人接着说, 停一停，真话就来了, 本子早搁下了, 一坐一下午], mate: [你问，我记, 老人家问咱俩是不是一对] },
         makes: [
           { id: ferry, title: 最后一个摆渡的, rounds: 8, feat: true, text: 撑了四十一年船。登出来那天，有人坐了三趟车去坐那条船。 },
-          { id: person, title: 记下来的一个人, rounds: 6, again: true, text: 没做过什么大事。半版。好多人剪下来寄给了家里。, more: [聊到最后，人家问你，你呢，你怎么样。, 说到要紧的地方，停下来，给你续了一回水。] } ] }
+          { id: person, title: 记下来的一个人, rounds: 6, again: true, text: 没做过什么大事。半版。好多人剪下来寄给了家里。, also: [聊到最后，人家问你，你呢，你怎么样。, 说到要紧的地方，停下来，给你续了一回水。] } ] }
     - { id: wk_nw_night, name: 守夜班, lv: 4, spots: [office_desk, away_work], anywhere: true, like: overtime, stats: { mind: 0.34 }, needs: { energy: -8, mood: -1 }, money: 1, xp: 1.15,
         says: { raw: [两点了还没定版, 茶都喝淡了, 头版空着一块, 电话千万别响], good: [换这条，来得及, 听见印机响，踏实了, 头一份是烫手的, 天亮前都是我的], mate: [给你送了碗馄饨, 你先回，我等开印] },
         makes: [
           { id: hot, title: 头一份烫手的报纸, rounds: 6, text: 四点一刻，从机器上揭下来的。你夹在胳肢窝里走回家，一路是热的。 },
-          { id: change, title: 半夜换下来的头条, rounds: 6, again: true, text: 离开印还有二十分钟。整个楼道都是跑步的声音。, more: [三点钟电话响了，是打错的，两个人聊了会儿天气。, 换下来的那条，你剪下来，贴在自己的本子里。] } ] }
+          { id: change, title: 半夜换下来的头条, rounds: 6, again: true, text: 离开印还有二十分钟。整个楼道都是跑步的声音。, also: [三点钟电话响了，是打错的，两个人聊了会儿天气。, 换下来的那条，你剪下来，贴在自己的本子里。] } ] }
     - { id: wk_nw_dig, name: 追一件事, lv: 5, spots: [lib_papers, office_desk, away_work], anywhere: true, like: lib_read, stats: { mind: 0.36, charm: 0.1 }, needs: { energy: -8, mood: -2 }, money: 1.3, xp: 1.25,
         says: { raw: [线断了, 没人肯签字, 跟着我那辆车是谁, 总编说再等等], good: [账对不上，就是这儿, 三个人说法一样, 不改，一个字也不改, 第七趟，门开了], mate: [你帮我藏好这个本子, 今晚走大路] },
         makes: [
           { id: water, title: 一条河的事, rounds: 12, steps: [河水是哪天变的颜色, 走了七趟，有人开了门, 稿子压了九天], feat: true, text: 登了三天。一个月以后，有人在桥上钓上来一条鱼。 },
-          { id: follow, title: 追到底的一件事, rounds: 9, again: true, text: 本子用了两个。最后一句是：该关的，都关了。, more: [那扇门敲了九回，第十回，门自己开了。, 所有人说的都对得上，就一个人说的是下雨。你去查了天气。] } ] }
+          { id: follow, title: 追到底的一件事, rounds: 9, again: true, text: 本子用了两个。最后一句是：该关的，都关了。, also: [那扇门敲了九回，第十回，门自己开了。, 所有人说的都对得上，就一个人说的是下雨。你去查了天气。] } ] }
     - { id: wk_nw_column, name: 写专栏, lv: 6, spots: ["@desk", lib_seat, tea_seat], anywhere: true, like: letter, stats: { mind: 0.34, charm: 0.12 }, needs: { energy: -6, mood: 1 }, money: 1.5, xp: 1.15,
         says: { raw: [礼拜五又到了, 没什么可写, 写了半篇，撕了, 这个写过了], good: [写楼下修车的吧, 小事，写小, 有人拿它包过鱼, 末一句不要], mate: [写你行不行, 你念念，我听听] },
         makes: [
           { id: letters, title: 一麻袋读者来信, rounds: 9, feat: true, text: 传达室让你自己来扛。有一封只写了四个字：我也这样。 },
-          { id: friday, title: 礼拜五见报的一篇, rounds: 6, again: true, text: 右下角，巴掌大。有人就为看这一块买的报。, more: [写的是楼下修鞋的。修鞋的把那块报纸垫在了工具箱底。, 没写出来，写了写不出来的事，信反倒最多。] } ] }
+          { id: friday, title: 礼拜五见报的一篇, rounds: 6, again: true, text: 右下角，巴掌大。有人就为看这一块买的报。, also: [写的是楼下修鞋的。修鞋的把那块报纸垫在了工具箱底。, 没写出来，写了写不出来的事，信反倒最多。] } ] }
     - { id: wk_nw_layout, name: 排一个整版, lv: 7, spots: [office_desk, away_work], anywhere: true, like: study, stats: { mind: 0.36, charm: 0.06 }, needs: { energy: -7 }, money: 1.6, xp: 1.2,
         says: { raw: [照片大了放不下, 多出三行, 谁的稿子都舍不得, 尺子呢], good: [留白，别填满, 这张照片放最大, 标题就六个字, 看一眼就走不动], mate: [你看先看见哪儿, 把那支红笔给我] },
         makes: [
           { id: blank, title: 只有一张照片的版, rounds: 8, feat: true, text: 整版就一张照片，一行字。报摊上那天，好多人拿起来没放下。 },
-          { id: draw, title: 自己排的一版, rounds: 6, again: true, text: 画了四张版样，用的是第一张。, more: [空了一大块白。主任问是不是漏了，看了半天，说，别动。, 标题短了两个字，左右都亮堂了。] } ] }
+          { id: draw, title: 自己排的一版, rounds: 6, again: true, text: 画了四张版样，用的是第一张。, also: [空了一大块白。主任问是不是漏了，看了半天，说，别动。, 标题短了两个字，左右都亮堂了。] } ] }
     - { id: wk_nw_meet, name: 开早会定稿, lv: 8, spots: [office_desk, away_work], anywhere: true, like: chat, stats: { charm: 0.32, mind: 0.16 }, needs: { energy: -7, mood: -1 }, money: 1.8, xp: 1.15,
         says: { raw: [吵成一锅粥, 哪条上头版, 有人摔了门, 我说了不算了], good: [这条我担着, 小方那篇，放头里, 写得好的先说, 散会，都出去跑], mate: [你昨晚那条争来了, 中午别等我] },
         makes: [
           { id: stand, title: 你签了字的一条, rounds: 7, text: 谁都不敢签。你签了。那天晚上，你坐到开印才走。 },
           { id: big_map, title: 读者画的一张地图, rounds: 18, feat: true, steps: [登了一张空白的地图, 寄回来两千多张, 拼成一张，铺了一地], text: 哪儿的灯不亮，哪儿的井没盖，画满了。过了三个月，又印了一回，都打了勾。 },
           { id: big_quiet, title: 没有字的一版, rounds: 22, feat: true, steps: [一桌人坐了一个钟头，没人开口, 有人把标题划了, 开印了，都站在机器边上], text: 那天整版只印了一张照片。没人打电话来问为什么。 },
-          { id: young, title: 新人的头一个头条, rounds: 7, again: true, text: 你把自己那篇撤了，换上去的。那孩子在楼道里蹦了一下。, more: [桌上两条都想要头条，你把两个人的茶杯换了个位置。, 今天没大事。头条给了一棵开花的老树。, 有一条谁都说不能上。你看完，说，上，我签字。, 开到一半停电了，点着蜡烛，争得比平常还响。, 散了会，有人把划掉的那条捡起来，叠好，揣走了。] } ] }
+          { id: young, title: 新人的头一个头条, rounds: 7, again: true, text: 你把自己那篇撤了，换上去的。那孩子在楼道里蹦了一下。, also: [桌上两条都想要头条，你把两个人的茶杯换了个位置。, 今天没大事。头条给了一棵开花的老树。, 有一条谁都说不能上。你看完，说，上，我签字。, 开到一半停电了，点着蜡烛，争得比平常还响。, 散了会，有人把划掉的那条捡起来，叠好，揣走了。] } ] }
     - { id: wk_nw_special, name: 做一期特刊, lv: 9, spots: [office_desk, lib_papers, away_work], anywhere: true, like: study, stats: { mind: 0.32, charm: 0.2 }, needs: { energy: -9 }, money: 2, xp: 1.3,
         says: { raw: [十六个版，还空十个, 老照片从哪儿找, 三天没睡整觉, 又撤一篇], good: [把门口那条街写全, 一家一张照片, 留着，过二十年再看, 齐了], mate: [你小时候那张借我, 咱们楼也写进去] },
         makes: [
           { id: street, title: 写满一条街的特刊, rounds: 12, steps: [一家一家敲的门, 翻出来一百多张老照片, 末一版，留给搬走的人], feat: true, text: 当天就卖光了。搬走的人写信来，问还有没有。 },
           { id: big_hundred, title: 一百个人的早饭, rounds: 20, feat: true, steps: [派出去二十个人，都饿着, 记回来的本子上都是油, 一百张照片，挑瞎了眼], text: 从四点钟的豆浆，记到九点钟的剩馒头。那天，全城的早点铺都卖光了。 },
           { id: big_lost, title: 找着人的一期, rounds: 26, feat: true, steps: [信堆了半间屋子, 一个一个打电话核, 头一个电话打进来，手都抖了], text: 登了三十一个走散了的名字。后来找着了九个，有两个就隔着一条街。 },
-          { id: issue, title: 加印的一期, rounds: 8, again: true, text: 早上印的不够，中午又开了一回机器。, more: [报摊的老人给自己留了一份，压在玻璃底下。, 有一版全是孩子画的，印出来，家长排队来找哪张是自己家的。, 有人在车站把一整期念给不认字的老伴听，念了三站。, 末一版印的是全城人投来的菜谱，第二天，满街都是炒菜味。, 错了一处，第二天有四十封信来告诉你。] } ] }
+          { id: issue, title: 加印的一期, rounds: 8, again: true, text: 早上印的不够，中午又开了一回机器。, also: [报摊的老人给自己留了一份，压在玻璃底下。, 有一版全是孩子画的，印出来，家长排队来找哪张是自己家的。, 有人在车站把一整期念给不认字的老伴听，念了三站。, 末一版印的是全城人投来的菜谱，第二天，满街都是炒菜味。, 错了一处，第二天有四十封信来告诉你。] } ] }
     - { id: wk_nw_heir, name: 改年轻人的稿, lv: 10, spots: [office_desk, "@desk", away_work], anywhere: true, like: study, stats: { mind: 0.26, charm: 0.2 }, needs: { energy: -4, mood: 3 }, money: 2, xp: 1.1,
         says: { raw: [忍住，别全改了, 我头一篇比这还差, 红笔放下, 这句像我写的], good: [只划了一处, 你再去一趟, 这篇不用我看, 署你自己的名], mate: [你看这孩子写的, 又想起你改我那篇] },
         makes: [
           { id: pen, title: 用秃了的一支红笔, rounds: 9, feat: true, text: 改过的稿子不知道有多少张。最后一张上，你一个字没动。 },
           { id: big_desk, title: 一张让出来的桌子, rounds: 20, feat: true, steps: [抽屉腾了三天, 玻璃板底下的照片留了一张, 你搬到了门口，进出都看得见], text: 靠窗那张。年轻人搬进来，头一样是把你的红笔插回了笔筒。 },
           { id: big_walk, title: 带着走的一条老路, rounds: 26, feat: true, steps: [从桥头走起, 敲开了从前那扇门, 本子换着看了看], text: 你头一回跑新闻走的那条。年轻人走完，写了四百字，有一半你不知道。 },
-          { id: draft, title: 只划了一处的稿, rounds: 6, again: true, text: 划掉的是最后一句。那孩子看了半天，说，真是。, more: [你在边上画了个圈，没写为什么。年轻人改完了，正是那个毛病。, 八百字，你划到三百。年轻人又划了二十，说，这样。, 头一句删了，第二句才是头一句。, 你没改。年轻人不放心，又送来一回，你还是没改。, 稿子里有一句，是你二十年前写过的意思。你划了个好字。] } ] }
+          { id: draft, title: 只划了一处的稿, rounds: 6, again: true, text: 划掉的是最后一句。那孩子看了半天，说，真是。, also: [你在边上画了个圈，没写为什么。年轻人改完了，正是那个毛病。, 八百字，你划到三百。年轻人又划了二十，说，这样。, 头一句删了，第二句才是头一句。, 你没改。年轻人不放心，又送来一回，你还是没改。, 稿子里有一句，是你二十年前写过的意思。你划了个好字。] } ] }
 
 # ======================== 开店（做买卖、自己的铺子） ========================
 - id: shop
@@ -456,68 +456,68 @@
         says: { raw: [一上午没人进来, 找错钱了, 东西放哪儿了, 看看不要钱], good: [您还是老样子, 掀帘子听步子就知道, 零头抹了, 雨天，得支个棚子], mate: [你看着，我去吃口饭, 你比我会招呼] },
         makes: [
           { id: first, title: 开张的头一笔, rounds: 3, text: 头一个主顾给的那张票子，你没花，压在柜台玻璃底下。 },
-          { id: day, title: 没空坐下的一天, rounds: 5, again: true, text: 关门才想起来，凳子一天没坐过。, more: [来了一位问价，问了一圈，买了一根针。明天准还来。, 中午饭热了三回，末了是凉着吃的。] } ] }
+          { id: day, title: 没空坐下的一天, rounds: 5, again: true, text: 关门才想起来，凳子一天没坐过。, also: [来了一位问价，问了一圈，买了一根针。明天准还来。, 中午饭热了三回，末了是凉着吃的。] } ] }
     - { id: wk_sh_call, name: 上街招呼人, lv: 1, spots: [market_walk, breakfast_stall, fair_booth], anywhere: true, like: night_market, stats: { charm: 0.3 }, needs: { energy: -6, mood: 1 }, money: 0.5,
         says: { raw: [张不开嘴, 嗓子喊劈了, 人家绕着走, 声音小得自己听不见], good: [进来瞧瞧，不买也行, 对门那家还没我早, 说一句，笑一个, 门口站住三个人], mate: [你喊上句我喊下句, 你一笑就有人来] },
         makes: [
           { id: crowd, title: 门口围住的一圈人, rounds: 4, text: 本来是看热闹的，走的时候，一人手里拎着一样。 },
-          { id: word, title: 顺口的一句吆喝, rounds: 5, again: true, text: 没几天，楼下的孩子跳皮筋都喊这一句。, more: [喊破了音，一条街都笑了，笑完了都过来看。, 对面也跟着喊，两边喊成了一问一答。] } ] }
+          { id: word, title: 顺口的一句吆喝, rounds: 5, again: true, text: 没几天，楼下的孩子跳皮筋都喊这一句。, also: [喊破了音，一条街都笑了，笑完了都过来看。, 对面也跟着喊，两边喊成了一问一答。] } ] }
     - { id: wk_sh_stock, name: 进货, lv: 2, spots: [haul_dock, scrap_scale, station_carry], anywhere: true, like: haul_crate, stats: { body: 0.18, mind: 0.16 }, needs: { energy: -8 }, money: 0.6,
         says: { raw: [进多了, 人家说是最低价, 车带又瘪了, 一箱里有三个碎的], good: [先看底下那一层, 我走了，真走了, 拿两箱，搭一箱, 这个月爱要红的], mate: [你讲价，我装车, 慢点，别颠着] },
         makes: [
           { id: bargain, title: 讲下来的一车货, rounds: 5, text: 走出去三回，被叫回来三回。第三回，成了。 },
-          { id: right, title: 三天卖空的一批, rounds: 6, again: true, text: 进的时候人家说你傻。三天，架子空了。, more: [货压在车底下，捆得跟粽子一样，一样没碎。, 剩了最后一件，两个人抢，你又骑车去拿了一趟。] } ] }
+          { id: right, title: 三天卖空的一批, rounds: 6, again: true, text: 进的时候人家说你傻。三天，架子空了。, also: [货压在车底下，捆得跟粽子一样，一样没碎。, 剩了最后一件，两个人抢，你又骑车去拿了一趟。] } ] }
     - { id: wk_sh_shelf, name: 摆架子, lv: 3, spots: [shop_counter, breakfast_back, store_candy], anywhere: true, like: mall_clerk, stats: { mind: 0.24, charm: 0.12 }, needs: { energy: -5, mood: 1 }, money: 0.7,
         says: { raw: [挪过来又挪过去, 够不着, 灰擦了三遍, 谁把价签贴反了], good: [孩子的放底下, 贵的搁在眼睛跟前, 灯往左挪一点, 一进门就看见], mate: [你站门口看看正不正, 帮我扶着梯子] },
         makes: [
           { id: window, title: 一面亮堂的橱窗, rounds: 6, text: 晚上不关灯。有人下了夜班，特意绕过来站一会儿。 },
-          { id: shelf, title: 重新码过的架子, rounds: 5, again: true, text: 一样的东西，换了个地方，当天多卖了一半。, more: [最底下那层，摆的都是小孩够得着的。, 挪出来一块空，猫先占上了，来看猫的人不少。] } ] }
+          { id: shelf, title: 重新码过的架子, rounds: 5, again: true, text: 一样的东西，换了个地方，当天多卖了一半。, also: [最底下那层，摆的都是小孩够得着的。, 挪出来一块空，猫先占上了，来看猫的人不少。] } ] }
     - { id: wk_sh_credit, name: 记账, lv: 4, spots: [shop_counter, "@desk"], anywhere: true, like: side_books, stats: { mind: 0.36 }, needs: { energy: -5, mood: -1 }, money: 0.9, xp: 1.1,
         says: { raw: [少了一笔, 赊出去的比进来的多, 算盘又响了半夜, 这个月白干], good: [房租有了, 这一样最挣钱, 赊的那几家，不催, 留一份压箱底], mate: [你念我记, 今天剩多少，你猜] },
         makes: [
           { id: even, title: 头一个不赔的月, rounds: 6, feat: true, text: 算了三遍，多出来一点点。那天晚上多炒了一个菜。 },
-          { id: debt, title: 划掉的一笔赊账, rounds: 6, again: true, text: 那家搬走了，过了两年寄来的。一分没少，还多一包花生。, more: [有一笔忘了是谁的。人家自己来了，说，是我。, 本子翻到头，还剩两行，都是老人的，你没往后誊。] } ] }
+          { id: debt, title: 划掉的一笔赊账, rounds: 6, again: true, text: 那家搬走了，过了两年寄来的。一分没少，还多一包花生。, also: [有一笔忘了是谁的。人家自己来了，说，是我。, 本子翻到头，还剩两行，都是老人的，你没往后誊。] } ] }
     - { id: wk_sh_pair, name: 两个人守铺子, lv: 3, spots: [shop_counter, breakfast_stall], anywhere: true, like: stall_sell, who: duo, stats: { charm: 0.26, mind: 0.08 }, needs: { energy: -4, mood: 4 }, money: 1, xp: 1.15,
         says: { raw: [你收钱还是我收, 又记两回账, 撞着头了], good: [你包我扎, 不用说话, 一人一头, 客人说你俩真像], mate: [你坐会儿，我来, 晚上吃什么, 剩最后一个，归你] },
         makes: [
           { id: stool, title: 柜台后头的两只凳子, rounds: 5, with: [same], text: 一高一矮。矮的那只后来垫高了一截。 },
-          { id: close, title: 一块儿上的门板, rounds: 5, with: [same], again: true, text: 十二块门板，一人递一人上。最后一块，两个人一起抬。, more: [门板上差一道缝，两个人一边一个往里看，灯还亮着。, 上到第七块，都忘了数，拆下来重新上。] } ] }
+          { id: close, title: 一块儿上的门板, rounds: 5, with: [same], again: true, text: 十二块门板，一人递一人上。最后一块，两个人一起抬。, also: [门板上差一道缝，两个人一边一个往里看，灯还亮着。, 上到第七块，都忘了数，拆下来重新上。] } ] }
     - { id: wk_sh_front, name: 收拾门脸, lv: 5, spots: [shop_counter, breakfast_back], anywhere: true, like: help_out, stats: { body: 0.16, charm: 0.2 }, needs: { energy: -7, mood: 2 }, money: 1.2,
         says: { raw: [漆蹭了一身, 门框是歪的, 花钱的地方太多, 灯装反了], good: [门槛锯低一寸, 老人好进来, 门口搁条板凳, 远远就看见], mate: [左边高了，再低点, 漆成什么色你定] },
         makes: [
           { id: bench, title: 门口的一条长板凳, rounds: 7, text: 等公交的、歇脚的、吵了架的，都在上头坐过。 },
-          { id: paint, title: 新刷的一层漆, rounds: 6, again: true, text: 路过的人慢了半步，抬头又看了一眼。, more: [漆没干，有人靠了一下，后背带走一块绿，也没恼。, 檐底下搭了燕子窝，那一块你没刷。] } ] }
+          { id: paint, title: 新刷的一层漆, rounds: 6, again: true, text: 路过的人慢了半步，抬头又看了一眼。, also: [漆没干，有人靠了一下，后背带走一块绿，也没恼。, 檐底下搭了燕子窝，那一块你没刷。] } ] }
     - { id: wk_sh_hire, name: 教伙计, lv: 6, spots: [shop_counter, breakfast_back], anywhere: true, like: chat, stats: { charm: 0.32, mind: 0.08 }, needs: { energy: -5 }, money: 1.4,
         says: { raw: [又把糖当盐了, 说一句动一下, 自己干更快, 别站着，找活儿], good: [先学笑，再学算, 老人来了搬凳子, 错了算铺子的, 钥匙你拿一把], mate: [你去说，我不忍心, 这孩子像你] },
         makes: [
           { id: key, title: 配的第二把钥匙, rounds: 7, text: 早上你到的时候，门板已经下了，地也扫了。 },
-          { id: alone, title: 伙计自己看的一天, rounds: 6, again: true, text: 你在街对面坐了一下午，忍着没过去。, more: [找错了一回钱，伙计追出去三条街，喘着回来的。, 伙计学会了一边说话一边包，绳子一绕，一咬。] } ] }
+          { id: alone, title: 伙计自己看的一天, rounds: 6, again: true, text: 你在街对面坐了一下午，忍着没过去。, also: [找错了一回钱，伙计追出去三条街，喘着回来的。, 伙计学会了一边说话一边包，绳子一绕，一咬。] } ] }
     - { id: wk_sh_wall, name: 打通隔壁, lv: 7, spots: [shop_counter, breakfast_back], anywhere: true, like: work, stats: { body: 0.18, mind: 0.22 }, needs: { energy: -9, mood: 1 }, money: 1.6, xp: 1.25,
         says: { raw: [墙里还有根管子, 一嘴灰, 停业一天亏一天, 地面差着一截], good: [从这儿开个门, 留半堵墙，放桌子, 光照进来了, 今天都算便宜], mate: [你砸头一锤, 灰都落你头发上了] },
         makes: [
           { id: hole, title: 砸开的一堵墙, rounds: 9, steps: [头一锤砸下去，掉一层灰, 透过来碗口大一片光, 整面墙倒了，满屋子亮], feat: true, text: 两间连成一间。那天来的人都先站在中间转一圈。 },
-          { id: room, title: 又腾出来的一角, rounds: 6, again: true, text: 摆了张小桌。没说干什么用，天天有人坐。, more: [两个老头把棋盘搬来了，下到关门，灯钱也不提。, 有人在那儿写信，写完问你借了张邮票。] } ] }
+          { id: room, title: 又腾出来的一角, rounds: 6, again: true, text: 摆了张小桌。没说干什么用，天天有人坐。, also: [两个老头把棋盘搬来了，下到关门，灯钱也不提。, 有人在那儿写信，写完问你借了张邮票。] } ] }
     - { id: wk_sh_whole, name: 往外批货, lv: 8, spots: [haul_dock, station_carry, shop_counter], anywhere: true, like: haul_crate, stats: { mind: 0.26, charm: 0.16, body: 0.06 }, needs: { energy: -8 }, money: 2, xp: 1.15,
         says: { raw: [发错了一箱, 车皮订不上, 人家要三百件, 押着一屋子货], good: [按箱走, 说好的数，一件不少, 老主顾打个招呼就发, 火车明早就到], mate: [你数箱子，我写单子, 这批发到海边去] },
         makes: [
           { id: train, title: 上了火车的一批货, rounds: 8, text: 站台上码了一长溜，都印着你家铺子的名字。 },
           { id: big_sea, title: 过了海的一箱货, rounds: 18, feat: true, steps: [箱子上写的是外国字，描的, 船期改了三回, 收条寄回来，盖着没见过的章], text: 过了两个月来信，说那边的人不知道怎么用，挂在墙上了，也挺好看。 },
           { id: big_road, title: 连上十二个镇的单子, rounds: 22, feat: true, steps: [骑着车跑了头四个镇, 有一家不信你，留你住了一宿, 第十二家，是自己找上门的], text: 一个镇一家，都是跟你一样的小铺子。年底聚在一块儿，坐了三桌。 },
-          { id: order, title: 一张外地来的单子, rounds: 6, again: true, text: 地名没听说过。你拿地图找了半天，找着了。, more: [箱子上写了向上两个字，到了那边，人家来信说，一个没倒。, 夜里装车，有人路过，搭了把手，后来才知道是同行。, 单子上夹了一张照片，你的货摆在一间不认识的铺子里。, 对方只要了三件，说先试试。过了一个月，要三百件。, 有一箱走丢了，转了半年，又转了回来，封条都没开。] } ] }
+          { id: order, title: 一张外地来的单子, rounds: 6, again: true, text: 地名没听说过。你拿地图找了半天，找着了。, also: [箱子上写了向上两个字，到了那边，人家来信说，一个没倒。, 夜里装车，有人路过，搭了把手，后来才知道是同行。, 单子上夹了一张照片，你的货摆在一间不认识的铺子里。, 对方只要了三件，说先试试。过了一个月，要三百件。, 有一箱走丢了，转了半年，又转了回来，封条都没开。] } ] }
     - { id: wk_sh_branch, name: 照看分号, lv: 9, spots: [store_bench, market_walk, shop_counter], anywhere: true, like: window_shop, stats: { charm: 0.26, mind: 0.22 }, needs: { energy: -8, mood: 1 }, money: 2, xp: 1.2,
         says: { raw: [两头跑, 那边淡得很, 人手不够, 招牌挂低了], good: [两边一个价, 那边的伙计也会搬凳子, 一条街一个样, 当年就两块门板], mate: [你守老的，我跑新的, 晚上在哪边吃] },
         makes: [
           { id: open, title: 河对岸的头一间分号, rounds: 11, steps: [看了九处房子, 招牌照着老的描了一块, 开门那天，老主顾过桥来了], feat: true, text: 老主顾坐了四站车来的。进门说：还是你们家的味儿。 },
           { id: big_boat, title: 开在船上的一间铺子, rounds: 20, feat: true, steps: [买了条旧船，补了三处, 架子钉死了，浪来不倒, 头一趟，猫也上了船], text: 顺着河走，到哪儿都有人在岸上等。招手就靠过去。 },
           { id: big_night, title: 不关门的一间分号, rounds: 26, feat: true, steps: [排了三班，都抢着上夜里的, 添了个炉子，坐着壶, 半夜三点，进来第一位], text: 全城就这一盏灯亮到天明。夜班下来的人，都来坐一坐。 },
-          { id: good, title: 两边都旺的一天, rounds: 7, again: true, text: 晚上两本账摆一块儿，差不出几笔。, more: [那头的伙计把招牌擦得比你这边还亮。, 两边同一天断了货，伙计在桥上碰见，一人扛着一箱。, 有个老主顾搬到河那边，进门一看，说，搬来搬去没搬出去。, 你进门，新来的伙计问你要点什么。你说，随便看看。, 桥上堵了，你走着过去的，两头都有人冲你招手。] } ] }
+          { id: good, title: 两边都旺的一天, rounds: 7, again: true, text: 晚上两本账摆一块儿，差不出几笔。, also: [那头的伙计把招牌擦得比你这边还亮。, 两边同一天断了货，伙计在桥上碰见，一人扛着一箱。, 有个老主顾搬到河那边，进门一看，说，搬来搬去没搬出去。, 你进门，新来的伙计问你要点什么。你说，随便看看。, 桥上堵了，你走着过去的，两头都有人冲你招手。] } ] }
     - { id: wk_sh_heir, name: 坐在门口说话, lv: 10, spots: [alley_rope, breakfast_stall, shop_counter], anywhere: true, like: chat, stats: { charm: 0.38 }, needs: { energy: -2, mood: 5 }, money: 2, xp: 1.1,
         says: { raw: [如今插不上手了, 用不着我了, 茶又凉了], good: [我开张那年还没这棵树, 你爸爸小时候赊过我一块糖, 进去坐，算我的, 门板还是那十二块], mate: [挪过来点，有太阳, 你还记得头一笔吗] },
         makes: [
           { id: plank, title: 磨亮了的十二块门板, rounds: 9, feat: true, text: 如今用不着上门板了。你一块没扔，靠墙立着。 },
           { id: big_book, title: 一本不卖的账本, rounds: 20, feat: true, steps: [线断了，重新穿上, 有几页是孩子画的, 摆进了玻璃柜子里], text: 头一页写着开张那天卖了什么。有人出钱要买，伙计说，这个不卖。 },
           { id: big_street, title: 一条街一块儿熄的灯, rounds: 26, feat: true, steps: [挨家敲门说了一遍, 对街那家头一个点了头, 都站在门口，等着], text: 过年那天，整条街约好了一个时辰关门。灯一盏一盏灭过来，末一盏是你的。 },
-          { id: sun, title: 门口晒太阳的一天, rounds: 5, again: true, text: 进进出出的人都跟你点个头。你一个一个都认得。, more: [有人问路，你指了。过一会儿人家回来，买了包糖，说找着了。, 从前欠账跑了的那个孩子，领着孙子来的，进门先鞠了个躬。, 伙计喊你进来吃饭。你说，再坐会儿，太阳还没过门槛。, 对街那家也搬了把椅子出来。隔着一条街，谁也没说话，都晒着。, 一个小孩问你是卖什么的。你想了想，说，以前什么都卖。] } ] }
+          { id: sun, title: 门口晒太阳的一天, rounds: 5, again: true, text: 进进出出的人都跟你点个头。你一个一个都认得。, also: [有人问路，你指了。过一会儿人家回来，买了包糖，说找着了。, 从前欠账跑了的那个孩子，领着孙子来的，进门先鞠了个躬。, 伙计喊你进来吃饭。你说，再坐会儿，太阳还没过门槛。, 对街那家也搬了把椅子出来。隔着一条街，谁也没说话，都晒着。, 一个小孩问你是卖什么的。你想了想，说，以前什么都卖。] } ] }
 
 # ======================== 工地、码头 ========================
 - id: build
@@ -531,63 +531,63 @@
         says: { raw: [肩膀破了, 腿打晃, 老冯走过去三趟了, 手套磨穿了], good: [使腰，不使胳膊, 一趟四摞, 踩着号子走, 歇一口，再来], mate: [一根杠子两头抬, 你慢点，我跟着你] },
         makes: [
           { id: hundred, title: 扛完的一百四十件, rounds: 3, text: 老冯两百，你一百四。收工的时候，扔过来一副护肩。 },
-          { id: day, title: 卸空的一条船, rounds: 5, again: true, text: 船浮起来一大截。河风一吹，汗都是凉的。, more: [肩膀上垫了块毛巾，拧出来半碗水。, 数到末一包，都没数，一块儿喊了一声。] } ] }
+          { id: day, title: 卸空的一条船, rounds: 5, again: true, text: 船浮起来一大截。河风一吹，汗都是凉的。, also: [肩膀上垫了块毛巾，拧出来半碗水。, 数到末一包，都没数，一块儿喊了一声。] } ] }
     - { id: wk_bd_mix, name: 和灰递砖, lv: 1, spots: [away_work, haul_dock, river_bridge], anywhere: true, like: coal, stats: { body: 0.3 }, needs: { energy: -8 }, money: 0.5,
         says: { raw: [水多了，稀了, 上头喊灰, 眼睛进沙子了, 一锹灰一锹沙], good: [不稠不稀，正好, 砖递到手边上, 听铲子声就知道够不够, 上头没喊过一声], mate: [你扔我接, 接住了] },
         makes: [
           { id: catch, title: 一天没掉一块砖, rounds: 4, text: 底下扔，上头接，一天一千多块，一块没掉。 },
-          { id: mix, title: 和得正好的一池灰, rounds: 5, again: true, text: 大工挑了一铲子看了看，说，就照这个来。, more: [抄起来不散，放下去不塌，锹把上一滴没溅。, 天热，灰干得快，你一上午没直腰。] } ] }
+          { id: mix, title: 和得正好的一池灰, rounds: 5, again: true, text: 大工挑了一铲子看了看，说，就照这个来。, also: [抄起来不散，放下去不塌，锹把上一滴没溅。, 天热，灰干得快，你一上午没直腰。] } ] }
     - { id: wk_bd_wall, name: 学砌墙, lv: 2, spots: [away_work, bike_bench, river_bridge], anywhere: true, like: work, stats: { body: 0.26, mind: 0.12 }, needs: { energy: -8 }, money: 0.7, xp: 1.1,
         says: { raw: [歪了三层, 拆了重来, 线绷紧了没有, 灰缝宽了], good: [一铲灰，一块砖, 闭一只眼看, 横平竖直, 手里有数了], mate: [你给我看看直不直, 你那边高了半指] },
         makes: [
           { id: straight, title: 一堵直溜溜的墙, rounds: 5, text: 包工头拿吊线比了比，把线收起来走了，没说话。 },
-          { id: wall, title: 天黑前收的一面墙, rounds: 6, again: true, text: 太阳落下去，正好照在你最后一块砖上。, more: [拿眼一瞄，直的。拿线一比，还是直的。, 有一块砖上印着个猫爪子，你把那面砌在了外头。] } ] }
+          { id: wall, title: 天黑前收的一面墙, rounds: 6, again: true, text: 太阳落下去，正好照在你最后一块砖上。, also: [拿眼一瞄，直的。拿线一比，还是直的。, 有一块砖上印着个猫爪子，你把那面砌在了外头。] } ] }
     - { id: wk_bd_high, name: 上架子, lv: 3, spots: [away_work, roof_pigeon, river_bridge], anywhere: true, like: haul_crate, stats: { body: 0.34, mind: 0.06 }, needs: { energy: -9, mood: 1 }, money: 0.9, xp: 1.15,
         says: { raw: [别往下看, 腿肚子转筋, 风真大, 绳子再检查一遍], good: [全城都在脚底下, 看得见咱们楼, 鸽子从底下飞过去, 走架子跟走平地一样], mate: [上来看看，真高, 你在底下喊一声] },
         makes: [
           { id: view, title: 最高处看见的一眼, rounds: 6, text: 河，桥，学校，都小小的。你找了半天，找着了自己家的窗户。 },
-          { id: floor, title: 又长高的一层, rounds: 6, again: true, text: 昨天站的地方，今天成了楼板。, more: [中午在上头吃的饭，风大，汤泡着云。, 看得见自己家的窗户，窗户里有人在晾被子。] } ] }
+          { id: floor, title: 又长高的一层, rounds: 6, again: true, text: 昨天站的地方，今天成了楼板。, also: [中午在上头吃的饭，风大，汤泡着云。, 看得见自己家的窗户，窗户里有人在晾被子。] } ] }
     - { id: wk_bd_corner, name: 砌墙角, lv: 4, spots: [away_work, bike_bench], anywhere: true, like: work, stats: { body: 0.28, mind: 0.16 }, needs: { energy: -8 }, money: 1.1, xp: 1.2,
         says: { raw: [角最难砌, 差一指，上头就差一尺, 老冯盯着呢, 手不敢快], good: [角正了，墙就正, 一层压一层, 大刘那边歪了, 吊线纹丝不动], mate: [两个人两个角, 你那头到哪儿了] },
         makes: [
           { id: plumb, title: 分毫不差的一个角, rounds: 7, text: 从一层到六层，线坠放下来，一点没晃。 },
-          { id: corner, title: 抢在雨前收的角, rounds: 6, again: true, text: 头一滴雨下来，你刚把油布盖严。, more: [两边的墙走到这儿碰头，一丝不差，像商量过。, 大工拿手背蹭了蹭，点了根烟，走了。] } ] }
+          { id: corner, title: 抢在雨前收的角, rounds: 6, again: true, text: 头一滴雨下来，你刚把油布盖严。, also: [两边的墙走到这儿碰头，一丝不差，像商量过。, 大工拿手背蹭了蹭，点了根烟，走了。] } ] }
     - { id: wk_bd_lead, name: 领一架人, lv: 5, spots: [away_work, haul_dock], anywhere: true, like: chat, stats: { charm: 0.26, body: 0.18 }, needs: { energy: -8 }, money: 1.3,
         says: { raw: [有人没系绳子, 吵起来了, 饭里没肉都找我, 天热，得换个钟点], good: [中午不干，傍晚补, 绳子系好再上, 先教一遍，再骂人, 一个不少，下来了], mate: [你给大伙讲个笑话, 给你留了块西瓜] },
         makes: [
           { id: melon, title: 井里镇着的西瓜, rounds: 7, text: 四十度的天，你叫大伙歇到四点。十二个人，三个西瓜。 },
-          { id: safe, title: 平平安安的一层, rounds: 7, again: true, text: 点名，都在。你把安全帽摘下来，头发是湿的。, more: [有人恐高没敢说。你看出来了，让在底下管绳子。, 中秋那天在架子上分的月饼，一人掰一角。] } ] }
+          { id: safe, title: 平平安安的一层, rounds: 7, again: true, text: 点名，都在。你把安全帽摘下来，头发是湿的。, also: [有人恐高没敢说。你看出来了，让在底下管绳子。, 中秋那天在架子上分的月饼，一人掰一角。] } ] }
     - { id: wk_bd_plan, name: 看图放线, lv: 6, spots: [away_work, "@desk", office_desk], anywhere: true, like: study, stats: { mind: 0.38, body: 0.06 }, needs: { energy: -6 }, money: 1.5, xp: 1.2,
         says: { raw: [这条虚线是什么, 量了三遍，三个数, 图湿了一角, 尺子短了], good: [白灰一撒，房子就出来了, 图上错了，我去说, 先找北, 一步是两尺半], mate: [你拉着尺子那头, 站着别动] },
         makes: [
           { id: line, title: 白灰画出来的一间屋, rounds: 7, text: 地上几道白线。你走进去站了站，说，这是窗户，那是床。 },
-          { id: plan, title: 一张揉烂了的图纸, rounds: 7, again: true, text: 折痕都破了，拿胶布粘了三回。都在脑子里了。, more: [图上差了一拳，你拿脚量出来的。, 线放完，白灰还没干，一个孩子在线里头跳起了房子。] } ] }
+          { id: plan, title: 一张揉烂了的图纸, rounds: 7, again: true, text: 折痕都破了，拿胶布粘了三回。都在脑子里了。, also: [图上差了一拳，你拿脚量出来的。, 线放完，白灰还没干，一个孩子在线里头跳起了房子。] } ] }
     - { id: wk_bd_wage, name: 替大伙要工钱, lv: 7, spots: [office_desk, away_work], anywhere: true, like: chat, stats: { charm: 0.38 }, needs: { energy: -7, mood: -3 }, money: 1.5, xp: 1.2,
         says: { raw: [说老板出门了, 坐了一上午, 又给倒了杯茶, 让下礼拜来], good: [不吵，坐着等, 三十一个人的，一分不能差, 本子上记得清楚, 今天不走了], mate: [你给我送饭来, 陪我坐会儿] },
         makes: [
           { id: thirty, title: 年三十前到手的工钱, rounds: 9, feat: true, text: 三十一个信封。你一个一个发完，自己那个最后才拆。 },
-          { id: due, title: 要回来的一笔账, rounds: 7, again: true, text: 拿报纸包着，数了三遍。回去的路上，走得比平常快。, more: [坐在人家门口等了一天，人家出来，说，进来吃饭吧。, 分的时候，有人把自己的推过来，说你跑的鞋钱。] } ] }
+          { id: due, title: 要回来的一笔账, rounds: 7, again: true, text: 拿报纸包着，数了三遍。回去的路上，走得比平常快。, also: [坐在人家门口等了一天，人家出来，说，进来吃饭吧。, 分的时候，有人把自己的推过来，说你跑的鞋钱。] } ] }
     - { id: wk_bd_crew, name: 带自己的班子, lv: 8, spots: [away_work, haul_dock], anywhere: true, like: chat, stats: { charm: 0.28, body: 0.1, mind: 0.1 }, needs: { energy: -8 }, money: 2, xp: 1.15,
         says: { raw: [二十个人等着吃饭, 下个月的活在哪儿, 垫出去的还没回来, 半夜也睡不踏实], good: [活儿好，不愁没人找, 家里有事的先走, 老冯看料，我放心, 说几号就几号], mate: [账你帮我看看, 大伙都管你叫一声] },
         makes: [
           { id: name, title: 写在安全帽上的字, rounds: 8, text: 二十顶帽子，一样的红字。是你家的姓。 },
           { id: big_school, title: 给孩子盖的一间教室, rounds: 18, feat: true, steps: [地基挖出来一窝刺猬，挪了, 梁上去了，都抬头看, 刷了一面绿的，剩的漆画了只刺猬], text: 没要工钱，管了顿饭。窗台砌得矮，坐着也看得见外头。 },
           { id: big_bridge, title: 自己搭的一座小桥, rounds: 22, feat: true, steps: [蹚着水量了一天, 桥墩站住了, 末一块板，大伙一人钉一颗钉子], text: 从前要绕三里。通了那天，头一个过去的是条狗。 },
-          { id: done, title: 按日子交的一栋, rounds: 9, again: true, text: 钥匙交出去，你又绕着楼走了一圈。, more: [收工那天，大伙把手印按在了地下室的水泥上。, 住户搬进来，头一家问，这墙能不能钉钉子。你说，使劲钉。, 有一户的窗户朝着桥，你在那儿多站了一会儿。, 工地的狗跟着班子走了三处，这回送给了看门的老人。, 两个徒工头一回自己封的顶，拉着你在底下照了张相。] } ] }
+          { id: done, title: 按日子交的一栋, rounds: 9, again: true, text: 钥匙交出去，你又绕着楼走了一圈。, also: [收工那天，大伙把手印按在了地下室的水泥上。, 住户搬进来，头一家问，这墙能不能钉钉子。你说，使劲钉。, 有一户的窗户朝着桥，你在那儿多站了一会儿。, 工地的狗跟着班子走了三处，这回送给了看门的老人。, 两个徒工头一回自己封的顶，拉着你在底下照了张相。] } ] }
     - { id: wk_bd_tower, name: 盖一栋楼, lv: 9, spots: [away_work, office_desk], anywhere: true, like: work, stats: { mind: 0.28, charm: 0.14, body: 0.1 }, needs: { energy: -9 }, money: 2, xp: 1.3,
         says: { raw: [地底下挖出条老河道, 雨停不了, 钢筋晚了三天, 图又改了], good: [地基多打两米, 窗户朝南, 楼道灯多装一盏, 封顶], mate: [给咱家留扇朝河的窗, 上来，我扶着你] },
         makes: [
           { id: tower, title: 亮了灯的一栋楼, rounds: 13, steps: [地基多打了两米, 十二层封顶，挂了红布, 头一家搬进来，亮了一盏], feat: true, text: 你站在河对岸数，亮了四十一扇窗。都是你盖的。 },
           { id: big_roof, title: 楼顶上的一块地, rounds: 20, feat: true, steps: [土是一桶一桶提上去的, 先试了一排葱, 下雨了，没漏], text: 图上写的是空着。你叫人铺了土，头一年，长出来四十斤黄瓜。 },
           { id: big_old, title: 搬回来住的十九户, rounds: 26, feat: true, steps: [旧楼的门牌都收着, 有一家的窗户挪了一尺，要对着树, 十九把钥匙，写了十九个名字], text: 拆的时候答应过，原来几楼还几楼。你拿着旧本子，一家一家对着给的钥匙。 },
-          { id: stair, title: 好走的一段楼梯, rounds: 7, again: true, text: 每一级矮了一指。图上没要求，老人上得去。, more: [拐角留了一扇小窗，搬东西的人都在那儿歇脚。, 电梯没来以前，你每层贴了一句，还有几层。, 楼道的灯，按钮低了一截，孩子够得着。, 阳台多挑出来一尺，过了一年，全是花。, 地下挖出来一口老井，图改了，井留在了院子当间。] } ] }
+          { id: stair, title: 好走的一段楼梯, rounds: 7, again: true, text: 每一级矮了一指。图上没要求，老人上得去。, also: [拐角留了一扇小窗，搬东西的人都在那儿歇脚。, 电梯没来以前，你每层贴了一句，还有几层。, 楼道的灯，按钮低了一截，孩子够得着。, 阳台多挑出来一尺，过了一年，全是花。, 地下挖出来一口老井，图改了，井留在了院子当间。] } ] }
     - { id: wk_bd_heir, name: 领人看老楼, lv: 10, spots: [river_rail, away_work, compound_bench], anywhere: true, like: rail_talk, stats: { charm: 0.3, mind: 0.12 }, needs: { energy: -3, mood: 4 }, money: 2, xp: 1.1,
         says: { raw: [这栋当年是片水坑, 膝盖下雨就疼, 走到哪儿都摸摸墙], good: [墙角看见没有，我砌的, 里头有我一枚钢镚, 三十年了，一道缝没有, 你们比我们那时候快], mate: [那扇窗是给你留的, 坐这儿歇歇] },
         makes: [
           { id: coin, title: 墙里的一枚钢镚, rounds: 8, feat: true, text: 二十几岁砌进去的，只有你知道在第几层、第几块砖后头。 },
           { id: big_model, title: 拿牙签搭的一条街, rounds: 20, feat: true, steps: [先搭了头一栋，记得最清楚, 有两栋想不起来，去看了一趟, 点了几颗小灯泡，亮了], text: 你盖过的都在上头，连歪的那一栋也歪着。 },
           { id: big_save, title: 没拆成的一栋老楼, rounds: 26, feat: true, steps: [领着人看了墙里头的砖, 画了张图，怎么加固, 等了四十天，来了个电话], text: 你讲了一下午。后来图上那个圈，改成了绕过去的一道弯。 },
-          { id: walk, title: 指给人看的一栋, rounds: 6, again: true, text: 年轻人问，您怎么知道。你说，那天下着雨。, more: [你拿手拍了拍墙，说，这面是我砌的，那面是老尹。, 楼里出来一位倒垃圾的，听了一会儿，说，难怪冬天暖和。, 年轻人拿仪器量，歪了一指。你说，知道，那天刮大风。, 有一栋拆了。你领着人看了看那块空地，也讲了讲。, 走到第四栋，墙根底下有人刻的字，两个名字，中间一颗心。你没讲。] } ] }
+          { id: walk, title: 指给人看的一栋, rounds: 6, again: true, text: 年轻人问，您怎么知道。你说，那天下着雨。, also: [你拿手拍了拍墙，说，这面是我砌的，那面是老尹。, 楼里出来一位倒垃圾的，听了一会儿，说，难怪冬天暖和。, 年轻人拿仪器量，歪了一指。你说，知道，那天刮大风。, 有一栋拆了。你领着人看了看那块空地，也讲了讲。, 走到第四栋，墙根底下有人刻的字，两个名字，中间一颗心。你没讲。] } ] }
 
 # ======================== 跑车送货（打零工起步） ========================
 - id: haul
@@ -601,68 +601,68 @@
         says: { raw: [柜子卡在楼梯口, 这箱是书，真沉, 慢点，墙别蹭了, 没电梯，七楼], good: [绳子在这儿打个扣, 先上床，后上柜, 大件我来, 您先上去开门], mate: [一二，起, 你在前头看着点] },
         makes: [
           { id: piano, title: 抬上六楼的一架琴, rounds: 4, text: 四个人，歇了五回。放下以后，主人弹了一段给你们听。 },
-          { id: home, title: 搬空的一个家, rounds: 5, again: true, text: 墙上留着柜子的印子。你把门带上，钥匙放在窗台。, more: [锅碗包在被子里，到了地方，一个没碎，被子上有酱油。, 鱼缸最后搬，里头两条鱼，端了一路，没说话。] } ] }
+          { id: home, title: 搬空的一个家, rounds: 5, again: true, text: 墙上留着柜子的印子。你把门带上，钥匙放在窗台。, also: [锅碗包在被子里，到了地方，一个没碎，被子上有酱油。, 鱼缸最后搬，里头两条鱼，端了一路，没说话。] } ] }
     - { id: wk_hl_wait, name: 桥头等活, lv: 0, spots: [river_rail, river_bridge, station_bench], anywhere: true, like: wait_sit, stats: { charm: 0.2 }, needs: { energy: -2, mood: 1 }, money: 0.3, xp: 0.9,
         says: { raw: [一上午没人问, 牌子上写点什么呢, 风挺大, 那人看了我一眼，走了], good: [韩老板又来了, 什么都干, 挑活，也挑人, 说好了再走], mate: [两个人，算一份半, 你也来晒太阳了] },
         makes: [
           { id: sign, title: 一块纸板牌子, rounds: 3, text: 正面写着搬家、送货、修灯，背面是谁家孩子画的一只猫。 },
-          { id: job, title: 等来的一趟活, rounds: 4, again: true, text: 那辆车停在你跟前，摇下窗户，说，就你吧。, more: [等到晌午没活，大伙把凉馒头放一块儿烤了。, 来的人要两个，你拽上了旁边那位。] } ] }
+          { id: job, title: 等来的一趟活, rounds: 4, again: true, text: 那辆车停在你跟前，摇下窗户，说，就你吧。, also: [等到晌午没活，大伙把凉馒头放一块儿烤了。, 来的人要两个，你拽上了旁边那位。] } ] }
     - { id: wk_hl_deliver, name: 蹬车送货, lv: 1, spots: [market_walk, haul_dock, bike_shed], anywhere: true, like: carry_bags, stats: { body: 0.3 }, needs: { energy: -8, mood: 1 }, money: 0.6,
         says: { raw: [上坡，下来推, 车链子又掉了, 门牌号跳着走, 雨衣还在家], good: [这条胡同能穿过去, 十二家，一趟, 按铃三下，都知道是我, 下坡不用蹬], mate: [你坐后头扶着箱子, 我蹬，你指路] },
         makes: [
           { id: rain, title: 雨里没湿的一箱, rounds: 5, text: 雨衣盖在箱子上。人是湿透的，鸡蛋一个没碎。 },
-          { id: round, title: 一趟送完的十二家, rounds: 5, again: true, text: 空车回来，车把上挂着人家给的一把葱。, more: [第九家的狗跟着车跑了两站，送回去了。, 上坡有人在后头推了一把，回头看，已经走远了。] } ] }
+          { id: round, title: 一趟送完的十二家, rounds: 5, again: true, text: 空车回来，车把上挂着人家给的一把葱。, also: [第九家的狗跟着车跑了两站，送回去了。, 上坡有人在后头推了一把，回头看，已经走远了。] } ] }
     - { id: wk_hl_map, name: 背全城的路, lv: 2, spots: [bus_hood, station_window, river_rail], anywhere: true, like: bus_look, stats: { mind: 0.32 }, needs: { energy: -4, mood: 1 }, money: 0.5, xp: 1.15,
         says: { raw: [单行道，白绕了, 这儿什么时候拆的, 走到死胡同了, 地图折反了], good: [三点以后别走桥, 哪个灯长我知道, 从菜市后头抄, 闭着眼也走得到], mate: [考考我，随便说一个, 前头左拐对不对] },
         makes: [
           { id: map, title: 自己画的一张路线图, rounds: 6, text: 哪儿有坑、哪儿有狗、哪家的门在背面，全标上了。 },
-          { id: short, title: 新找着的一条近道, rounds: 5, again: true, text: 省了一刻钟。穿过一个院子，院里的人冲你点头。, more: [地图上没有的一条胡同，尽头是家卖豆腐的。, 塌了半边的桥，走着能过。你画了个小人在上头。] } ] }
+          { id: short, title: 新找着的一条近道, rounds: 5, again: true, text: 省了一刻钟。穿过一个院子，院里的人冲你点头。, also: [地图上没有的一条胡同，尽头是家卖豆腐的。, 塌了半边的桥，走着能过。你画了个小人在上头。] } ] }
     - { id: wk_hl_drive, name: 学着开车, lv: 3, spots: [drive_yard, away_drive, villa_curb], anywhere: true, like: learn_drive, stats: { mind: 0.24, body: 0.1 }, needs: { energy: -6, mood: 1 }, money: 0.6, xp: 1.2,
         says: { raw: [又熄火了, 离合离合, 老尤抓着扶手不撒手, 倒进沟里了], good: [听声换挡, 贴着边过去了, 一把倒进去, 老尤睡着了], mate: [你坐稳了, 你帮我看着后头] },
         makes: [
           { id: solo, title: 头一回自己开的一段, rounds: 6, text: 四十里，老尤在旁边打呼噜。到了地方，你手心还是湿的。 },
-          { id: park, title: 一把倒进去的窄巷, rounds: 5, again: true, text: 两边各剩一拳。看热闹的人往后退了半步，又鼓了掌。, more: [倒进去才发现，进的是人家菜园子。, 前后都贴着，下不来车，从窗户爬出来的。] } ] }
+          { id: park, title: 一把倒进去的窄巷, rounds: 5, again: true, text: 两边各剩一拳。看热闹的人往后退了半步，又鼓了掌。, also: [倒进去才发现，进的是人家菜园子。, 前后都贴着，下不来车，从窗户爬出来的。] } ] }
     - { id: wk_hl_long, name: 跟车跑长途, lv: 4, spots: [drive_yard, away_drive, station_sign], anywhere: true, like: night_cab, stats: { body: 0.2, mind: 0.16 }, needs: { energy: -9, mood: 1 }, money: 1.1, xp: 1.15,
         says: { raw: [困，拧自己一把, 前头还有三百里, 车灯里全是虫子, 老尤，换我], good: [天亮正好到海边, 听着车就知道没事, 一座山接一座山, 热水瓶还是热的], mate: [你跟我说说话, 看，太阳出来了] },
         makes: [
           { id: dawn, title: 在路上看见的天亮, rounds: 7, text: 翻过最后一道梁，前头整片天都是红的。你把车停了一会儿。 },
-          { id: trip, title: 跑完的一趟长途, rounds: 7, again: true, text: 来回九百里。车熄了火，耳朵里还在响。, more: [收音机一路换了四个地方的口音。, 路边有人卖瓜，切开的那半个，给你留了红的。] } ] }
+          { id: trip, title: 跑完的一趟长途, rounds: 7, again: true, text: 来回九百里。车熄了火，耳朵里还在响。, also: [收音机一路换了四个地方的口音。, 路边有人卖瓜，切开的那半个，给你留了红的。] } ] }
     - { id: wk_hl_steady, name: 跑固定的线, lv: 5, spots: [drive_yard, haul_dock, away_drive], anywhere: true, like: night_cab, stats: { mind: 0.18, charm: 0.18, body: 0.06 }, needs: { energy: -7 }, money: 1.3,
         says: { raw: [天天一样的路, 又堵在桥上, 晚了十分钟，人家等着, 油又见底了], good: [几点到哪儿，分毫不差, 路口卖烟的跟我招手, 顺道捎上老人, 到点就响喇叭], mate: [顺路接上你, 你在站牌底下等我] },
         makes: [
           { id: clock, title: 拿你对钟的一条街, rounds: 8, text: 七点四十过桥头。那一片的人听见喇叭，才出门上班。 },
-          { id: ride, title: 顺路捎上的一位, rounds: 5, again: true, text: 老太太下车时，往你座上搁了两个热包子。, more: [捎了个赶考的，下车跑出去老远，又回头鞠了个躬。, 一篮子小鸡，叽叽喳喳坐了一路，下车少一只，在你座底下。] } ] }
+          { id: ride, title: 顺路捎上的一位, rounds: 5, again: true, text: 老太太下车时，往你座上搁了两个热包子。, also: [捎了个赶考的，下车跑出去老远，又回头鞠了个躬。, 一篮子小鸡，叽叽喳喳坐了一路，下车少一只，在你座底下。] } ] }
     - { id: wk_hl_own, name: 伺候自己的车, lv: 6, spots: [bike_bench, drive_yard, away_drive], anywhere: true, like: side_overhaul, stats: { mind: 0.28, body: 0.14 }, needs: { energy: -6, mood: 3 }, money: 1.2, xp: 1.2,
         says: { raw: [又漏油, 这声不对, 躺在底下，滴了一脸, 零件比车贵], good: [擦得能照人, 换了个垫，好了, 它跟我一个脾气, 发动机跟钟一样], mate: [给它起个名吧, 你擦玻璃我擦轮子] },
         makes: [
           { id: truck, title: 一辆二手的绿卡车, rounds: 9, steps: [车门关不严，拿绳子拴着, 发动机拆开，摆了一地, 钥匙一拧，着了], feat: true, text: 头一趟没拉货。你开着它，在河边转了三圈。 },
-          { id: wash, title: 擦亮了的一回车, rounds: 5, again: true, text: 刚擦完就下雨了。你坐在里头，听了一会儿。, more: [轮胎缝里抠出来十一颗石子，摆了一溜。, 喇叭修好了，声音变了，楼下的人当是换了车。] } ] }
+          { id: wash, title: 擦亮了的一回车, rounds: 5, again: true, text: 刚擦完就下雨了。你坐在里头，听了一会儿。, also: [轮胎缝里抠出来十一颗石子，摆了一溜。, 喇叭修好了，声音变了，楼下的人当是换了车。] } ] }
     - { id: wk_hl_deal, name: 揽大活, lv: 7, spots: [station_bench, office_desk, haul_dock], anywhere: true, like: chat, stats: { charm: 0.36 }, needs: { energy: -6 }, money: 1.8, xp: 1.15,
         says: { raw: [人家嫌我车少, 价压得没法干, 说了半天，没定, 名片还没印], good: [丢一件，我赔两件, 不用签，说话算话, 三辆车，后天早上, 您去打听打听], mate: [你在车上等我, 你说这活接不接] },
         makes: [
           { id: school, title: 一个学校的搬家, rounds: 8, text: 四百张课桌，一天搬完。有张桌面上刻着字，你认得是谁刻的。 },
-          { id: deal, title: 说成的一单, rounds: 6, again: true, text: 没写条子，拍了拍手。人家说，你那声喇叭我听过。, more: [人家嫌贵，走了。走到桥头，又走回来了。, 算漏了一趟路钱。你没提，人家后来自己补上的。] } ] }
+          { id: deal, title: 说成的一单, rounds: 6, again: true, text: 没写条子，拍了拍手。人家说，你那声喇叭我听过。, also: [人家嫌贵，走了。走到桥头，又走回来了。, 算漏了一趟路钱。你没提，人家后来自己补上的。] } ] }
     - { id: wk_hl_crew, name: 派车, lv: 8, spots: [drive_yard, haul_dock, away_drive], anywhere: true, like: chat, stats: { charm: 0.24, mind: 0.2 }, needs: { energy: -6 }, money: 2, xp: 1.15,
         says: { raw: [两辆车一条路, 小秦还没回来, 有一辆趴在半道, 下雪了，都别走], good: [新手跑近的, 过年的先回家, 到了都来个电话, 五辆，都回来了], mate: [你替我接着电话, 给大伙煮锅面] },
         makes: [
           { id: snow, title: 雪夜里都回来的车, rounds: 9, feat: true, text: 五辆车。你在院子里亮着灯等到四点，一辆一辆数进来。 },
           { id: big_snow, title: 送进雪里的二十车煤, rounds: 18, feat: true, steps: [链子不够，拿草绳缠, 头车陷了，都下来推, 山底下的灯亮了，有人在敲锣], text: 路封了两天。二十辆车，一辆推着一辆，天亮前都到了。 },
           { id: big_wed, title: 二十辆车接的一个新娘, rounds: 22, feat: true, steps: [司机里最小的那个要成家了, 红布买了两匹, 排好了，从街头排到桥上], text: 都是自己擦的，系了红布。拉砖的那辆排在末了，响得最亮。 },
-          { id: board, title: 排满的一块派车板, rounds: 6, again: true, text: 粉笔写了又擦。末一格，你给自己留了一趟近的。, more: [有人家里添了孩子，你把那格擦了，写了个喜字。, 七辆车都在路上，院子空空的，你拿水冲了一遍地。, 两个人都不愿意跑山路。你自己把名字写了上去。, 有一趟是空车去、空车回，接一位老司机回家过年。, 板上有个格子写错了地名，车跑到了海边，回来带了半车螃蟹。] } ] }
+          { id: board, title: 排满的一块派车板, rounds: 6, again: true, text: 粉笔写了又擦。末一格，你给自己留了一趟近的。, also: [有人家里添了孩子，你把那格擦了，写了个喜字。, 七辆车都在路上，院子空空的，你拿水冲了一遍地。, 两个人都不愿意跑山路。你自己把名字写了上去。, 有一趟是空车去、空车回，接一位老司机回家过年。, 板上有个格子写错了地名，车跑到了海边，回来带了半车螃蟹。] } ] }
     - { id: wk_hl_line, name: 开一条新线, lv: 9, spots: [station_sign, away_drive, drive_yard], anywhere: true, like: night_cab, stats: { mind: 0.26, charm: 0.2 }, needs: { energy: -9, mood: 1 }, money: 2, xp: 1.3,
         says: { raw: [这段是土路, 回程空着，不划算, 问了一路, 村口没个牌子], good: [山里的果子能出来了, 去带盐，回带枣, 走两回就有了车印, 站牌我自己立], mate: [这条线叫你的名字, 这儿风景好，停一停] },
         makes: [
           { id: line, title: 通到山里的一条线, rounds: 12, steps: [头一趟陷了两回, 村里人拿石头垫的路, 第五趟，路口有人等着了], feat: true, text: 山里的枣头一回卖到了城里。你车上一年到头都是枣味。 },
           { id: big_school, title: 早上六点的头班车, rounds: 20, feat: true, steps: [试了三回，掐着上课的钟点, 座位矮，拿木头垫高了, 头一天，上来十一个，还有只羊], text: 山里的孩子，从前五点出门走着去。如今在车上睡，到了，你按一声喇叭。 },
           { id: big_far, title: 开到海边的一条线, rounds: 26, feat: true, steps: [跑了四趟，记下来七个坑, 半路上搭了个歇脚的棚子, 头一车，坐满了老人], text: 路是土的，末一段看得见海。有人坐了一辈子头一回看见，下了车没说话。 },
-          { id: stop, title: 新立的一块站牌, rounds: 7, again: true, text: 木头的，自己写的字。没两天，底下多了条石凳。, more: [站牌底下有人搭了个棚子，后来又有人挂了口钟。, 头班车没人。第二天，站着一位，拎着一篮鸡蛋。, 有个村子的孩子没坐过车，你拉着绕场院转了三圈。, 山里的信从前走六天，如今搭你的车，一天。, 有一站没名字，坐车的人叫它大柳树，你就写了大柳树。] } ] }
+          { id: stop, title: 新立的一块站牌, rounds: 7, again: true, text: 木头的，自己写的字。没两天，底下多了条石凳。, also: [站牌底下有人搭了个棚子，后来又有人挂了口钟。, 头班车没人。第二天，站着一位，拎着一篮鸡蛋。, 有个村子的孩子没坐过车，你拉着绕场院转了三圈。, 山里的信从前走六天，如今搭你的车，一天。, 有一站没名字，坐车的人叫它大柳树，你就写了大柳树。] } ] }
     - { id: wk_hl_heir, name: 教新来的认路, lv: 10, spots: [bus_hood, drive_yard, river_rail], anywhere: true, like: bus_look, stats: { charm: 0.3, mind: 0.12 }, needs: { energy: -3, mood: 4 }, money: 2, xp: 1.1,
         says: { raw: [这条路从前没有, 慢点，前头有个学校, 眼睛不如从前了], good: [不抢，早不了几分钟, 闻见面包味就该拐了, 图给你，坑都在上头, 你开，我打个盹], mate: [带你再走一遍那条线, 还记得那回看日出吗] },
         makes: [
           { id: pass, title: 传下去的路线图, rounds: 8, feat: true, text: 改了三十来年，折痕都透亮。你又添了一笔，才递出去。 },
           { id: big_song, title: 编成顺口溜的一条路, rounds: 20, feat: true, steps: [坑都编进去了, 黑猫不在了，换成了白猫, 后来全队出车都哼], text: 左一弯，右一弯，桥头有只大黑猫。新来的唱着就开到了。 },
           { id: big_star, title: 夜里停下来看的一片星, rounds: 26, feat: true, steps: [半道没油了，等着, 装的，油够, 两个人靠着车头站了一会儿], text: 你叫新来的熄了火。灯一灭，满天都是。那孩子说，跑了半年，没抬过头。 },
-          { id: nap, title: 副座上的一觉, rounds: 6, again: true, text: 新来的开了四十里，你在旁边睡着了。跟当年老尤一样。, more: [新来的在岔口停下来看你。你闭着眼，说，左边。, 新来的把你那张图翻烂了，自己又画了一张，多了三条路。, 新来的按了两声喇叭，跟你按的一样长。, 新来的问那个坑还在不在。你说，减速，三，二，一。, 新来的头一回一个人出车，你送到桥头，说忘了东西，又送了二里。] } ] }
+          { id: nap, title: 副座上的一觉, rounds: 6, again: true, text: 新来的开了四十里，你在旁边睡着了。跟当年老尤一样。, also: [新来的在岔口停下来看你。你闭着眼，说，左边。, 新来的把你那张图翻烂了，自己又画了一张，多了三条路。, 新来的按了两声喇叭，跟你按的一样长。, 新来的问那个坑还在不在。你说，减速，三，二，一。, 新来的头一回一个人出车，你送到桥头，说忘了东西，又送了二里。] } ] }
 
 # ======================== 乐团（琴练到能吃饭的） ========================
 - id: stage
@@ -674,63 +674,63 @@
         says: { raw: [三十二个架子, 谱子刮跑了, 灯光师嫌我挡着, 幕后真黑], good: [闭着眼也摆得齐, 谁爱坐高一点我知道, 台上几块板响，都记着, 站在幕后听，最清楚], mate: [你数椅子我数架子, 从这儿看，像不像另一个天] },
         makes: [
           { id: side, title: 幕后听完的一整场, rounds: 3, text: 侧幕那儿有一条缝。你从头站到尾，手指头一直在裤腿上动。 },
-          { id: set, title: 摆齐的一台, rounds: 5, again: true, text: 三十二把椅子，对着指挥台，一圈一圈的。还没人来。, more: [有一把椅子短一条腿，你垫了张旧节目单。, 灯一盏一盏试，照到第四排，有个人在打瞌睡，是指挥。] } ] }
+          { id: set, title: 摆齐的一台, rounds: 5, again: true, text: 三十二把椅子，对着指挥台，一圈一圈的。还没人来。, also: [有一把椅子短一条腿，你垫了张旧节目单。, 灯一盏一盏试，照到第四排，有个人在打瞌睡，是指挥。] } ] }
     - { id: wk_sg_score, name: 抄分谱, lv: 1, spots: ["@desk", tea_stage], anywhere: true, like: study, stats: { mind: 0.26, charm: 0.06 }, needs: { energy: -4 }, money: 0.5,
         says: { raw: [抄漏了一个休止, 蝌蚪一样, 这一页全是十六分, 墨洇了], good: [抄着抄着就听见了, 翻页的地方留个空, 这个声部真孤单, 一夜，抄完了], mate: [你哼我抄, 这段是写给两个人的] },
         makes: [
           { id: part, title: 一套抄齐的分谱, rounds: 5, text: 三十二份。排练那天，每个人眼前都是你的字。 },
-          { id: night, title: 抄到天亮的一份, rounds: 5, again: true, text: 最后一个音落下，窗外头有鸟接着往下唱。, more: [抄到鼓那一份，四十二页，敲一下。, 有个休止符你画得圆了点，后来都说那儿歇得舒服。] } ] }
+          { id: night, title: 抄到天亮的一份, rounds: 5, again: true, text: 最后一个音落下，窗外头有鸟接着往下唱。, also: [抄到鼓那一份，四十二页，敲一下。, 有个休止符你画得圆了点，后来都说那儿歇得舒服。] } ] }
     - { id: wk_sg_back, name: 坐后排合奏, lv: 2, spots: [tea_stage, pavilion_choir], anywhere: true, like: side_music, stats: { charm: 0.3 }, needs: { energy: -6, mood: 1 }, money: 0.7,
         says: { raw: [抢了半拍, 不敢出声, 指挥往这边看了, 跟着前头的弓子走], good: [听别人，别听自己, 三十二个人一口气, 混进去就对了, 这一段，地板都在响], mate: [隔着两排看见你了, 你那边先起] },
         makes: [
           { id: seat, title: 头一回坐上台, rounds: 5, text: 最后一排靠边。灯一亮，底下黑的，只听见有人咳嗽。 },
-          { id: tutti, title: 齐成一口气的一段, rounds: 5, again: true, text: 收住那一下，谁也没多出半个音。指挥把棒子放下，笑了。, more: [前排的回头看了一眼，又转过去了，嘴角翘着。, 大伙都快了半拍，快得一样齐。] } ] }
+          { id: tutti, title: 齐成一口气的一段, rounds: 5, again: true, text: 收住那一下，谁也没多出半个音。指挥把棒子放下，笑了。, also: [前排的回头看了一眼，又转过去了，嘴角翘着。, 大伙都快了半拍，快得一样齐。] } ] }
     - { id: wk_sg_tour, name: 下乡演出, lv: 3, spots: [fair_booth, fair_bench, away_club], anywhere: true, like: perform, stats: { charm: 0.32, body: 0.06 }, needs: { energy: -8, mood: 3 }, money: 0.9, xp: 1.1,
         says: { raw: [卡车颠了四个钟头, 台子是门板搭的, 冻得按不住弦, 灯一亮，飞来一群蛾子], good: [树上都坐着人, 再来一个，都喊, 台底下有狗跟着叫, 老乡塞了一兜枣], mate: [车上挨着我坐, 唱完去看星星] },
         makes: [
           { id: tree, title: 树上坐满人的一场, rounds: 6, text: 散了以后，有个孩子跟着卡车跑了好远，还在唱。 },
-          { id: door, title: 门板上的一场, rounds: 6, again: true, text: 踩重了，台子就响。后来大家都踩着那个响走。, more: [拉到一半下雨了，底下没人走，把草帽都扣在了你们头上。, 完了没掌声，静了一会儿，有人说，再来一个。] } ] }
+          { id: door, title: 门板上的一场, rounds: 6, again: true, text: 踩重了，台子就响。后来大家都踩着那个响走。, also: [拉到一半下雨了，底下没人走，把草帽都扣在了你们头上。, 完了没掌声，静了一会儿，有人说，再来一个。] } ] }
     - { id: wk_sg_cover, name: 替人顶一场, lv: 4, spots: [tea_stage], anywhere: true, like: perform, stats: { charm: 0.36 }, needs: { energy: -7, mood: -1 }, money: 1.1, xp: 1.25,
         says: { raw: [还有一刻钟, 谱子借我看一眼, 手凉, 别人的衣裳，袖子长], good: [那一段我早会了, 底下没人听出换了人, 团长冲我点了下头, 下来腿才软], mate: [你坐第一排，别走, 帮我把袖子别上] },
         makes: [
           { id: sick, title: 救下来的一场, rounds: 7, feat: true, text: 首席发烧。你穿着别人的衣裳上去，下来的时候，是你自己的掌声。 },
-          { id: ready, title: 早背熟的一部谱, rounds: 6, again: true, text: 没人叫你背。万一呢。, more: [人家的嗓子好了，没用上你。谱子你还是带着睡的。, 换衣裳只有半分钟，扣子扣串了一个，灯底下看不出来。] } ] }
+          { id: ready, title: 早背熟的一部谱, rounds: 6, again: true, text: 没人叫你背。万一呢。, also: [人家的嗓子好了，没用上你。谱子你还是带着睡的。, 换衣裳只有半分钟，扣子扣串了一个，灯底下看不出来。] } ] }
     - { id: wk_sg_pit, name: 给戏班托腔, lv: 5, spots: [tea_stage, fair_bench], anywhere: true, like: side_music, stats: { charm: 0.24, mind: 0.16 }, needs: { energy: -6 }, money: 1.3,
         says: { raw: [唱的快了，我没跟上, 眼睛得盯着袖子, 掐断了一句, 锣鼓点听岔了], good: [换气的地方我垫着, 一抬手我就知道, 托住了，高的那句上去了, 底下叫好，是叫给两个人的], mate: [你唱，我给你托着, 这句拖长一点] },
         makes: [
           { id: high, title: 托上去的一句高腔, rounds: 7, text: 唱的那位下台头一件事，是来跟你握手，手都是抖的。 },
-          { id: fit, title: 严丝合缝的一晚, rounds: 6, again: true, text: 唱的往哪儿走，你早一步在那儿等着。, more: [台上忘了词，你多拉了一个过门，等着。想起来了。, 那口气长得吓人，你跟着憋，两个人一块儿换的气。] } ] }
+          { id: fit, title: 严丝合缝的一晚, rounds: 6, again: true, text: 唱的往哪儿走，你早一步在那儿等着。, also: [台上忘了词，你多拉了一个过门，等着。想起来了。, 那口气长得吓人，你跟着憋，两个人一块儿换的气。] } ] }
     - { id: wk_sg_solo, name: 练独奏那段, lv: 6, spots: [tea_stage, "@corner", pavilion_choir], anywhere: true, like: side_music, stats: { charm: 0.34, mind: 0.08 }, needs: { energy: -7, mood: -1 }, money: 1.4, xp: 1.3,
         says: { raw: [八个小节，练了一个月, 到这儿就僵, 小骆也在练, 再慢一半], good: [三十一个人停下来等我, 就当底下只坐着一个人, 不赶, 这一口气，用完它], mate: [你坐那儿，我拉给你, 你闭上眼听] },
         makes: [
           { id: eight, title: 八个小节, rounds: 9, steps: [头一回，到第五小节断了, 夜里把窗户关严了再来, 那天晚上，一口气到底], feat: true, text: 全场就你一个人出声。最后那个音完了，静了好一会儿。 },
-          { id: solo, title: 又磨亮的一段独奏, rounds: 7, again: true, text: 改了一个指法。别人听不出来，你听得出来。, more: [最难那几个音，今天自己就过去了，像下台阶。, 隔壁敲墙。你停了，那边喊，别停。] } ] }
+          { id: solo, title: 又磨亮的一段独奏, rounds: 7, again: true, text: 改了一个指法。别人听不出来，你听得出来。, also: [最难那几个音，今天自己就过去了，像下台阶。, 隔壁敲墙。你停了，那边喊，别停。] } ] }
     - { id: wk_sg_first, name: 坐首席, lv: 7, spots: [tea_stage], anywhere: true, like: side_music, stats: { charm: 0.32, mind: 0.12 }, needs: { energy: -8 }, money: 1.7, xp: 1.15,
         says: { raw: [后头三十双眼睛, 弦断了，换琴, 指挥今天起快了, 肩膀绷着], good: [我一动，都动, 弦断了也不停, 给后排一个眼神, 先跟指挥握手，再坐下], mate: [散场等我, 你那条围巾我围着呢] },
         makes: [
           { id: string, title: 断了弦也没停的一场, rounds: 8, feat: true, text: 后头递上来一把琴，一个传一个。你接住，正好是下一句。 },
-          { id: bow, title: 谢了三回幕的一场, rounds: 7, again: true, text: 幕落下，又拉开，又落下，又拉开。, more: [末一个音落了，隔了三下，底下才响起来。, 有个孩子跑上台，把自己的糖给了你。] } ] }
+          { id: bow, title: 谢了三回幕的一场, rounds: 7, again: true, text: 幕落下，又拉开，又落下，又拉开。, also: [末一个音落了，隔了三下，底下才响起来。, 有个孩子跑上台，把自己的糖给了你。] } ] }
     - { id: wk_sg_lead, name: 带全团排练, lv: 8, spots: [tea_stage, pavilion_choir], anywhere: true, like: broadcast, stats: { charm: 0.34, mind: 0.14 }, needs: { energy: -7 }, money: 2, xp: 1.15,
         says: { raw: [从第九小节，再来, 有人看表, 铜管太响, 说轻了没用，说重了难受], good: [先唱一遍，再动手, 弦乐，像风过麦子, 这儿停，等一口气, 今天到这儿，好听], mate: [你在后头听听匀不匀, 这一段你来说] },
         makes: [
           { id: wind, title: 像风过麦子的一段, rounds: 8, text: 说了多少遍都不对。你把大伙带到地里站了一下午，回来就有了。 },
           { id: big_dark, title: 停电也没散的一场, rounds: 18, feat: true, steps: [拉到第二段，全黑了, 你拿棒子敲着谱架打拍子, 头一束手电照过来了], text: 底下的人打着手电，照着你们的谱子。后来谱子也不用了。 },
           { id: big_noise, title: 拿锅碗奏的一段, rounds: 22, feat: true, steps: [挑了一上午，找着了一只响得准的锅, 排了三回，锅老抢拍, 上台，大厨系着领结], text: 后厨来了四个人，站在大鼓边上。听的人先是笑，后来不笑了。 },
-          { id: run, title: 从头到尾没停的一遍, rounds: 6, again: true, text: 一遍下来，你没喊过停。收拾琴的时候，都在哼。, more: [你把棒子放下，走到台底下听。没有你，也走得好好的。, 新来的那个慢了一点，一整排都等着，到底等上了。, 灯灭了，黑着排完的，谁也没翻错页。, 大鼓请假，一屋子人到那儿都跺了一下脚。, 有一小段你说不好怎么改，哼了一遍，都懂了。] } ] }
+          { id: run, title: 从头到尾没停的一遍, rounds: 6, again: true, text: 一遍下来，你没喊过停。收拾琴的时候，都在哼。, also: [你把棒子放下，走到台底下听。没有你，也走得好好的。, 新来的那个慢了一点，一整排都等着，到底等上了。, 灯灭了，黑着排完的，谁也没翻错页。, 大鼓请假，一屋子人到那儿都跺了一下脚。, 有一小段你说不好怎么改，哼了一遍，都懂了。] } ] }
     - { id: wk_sg_season, name: 排一台大戏, lv: 9, spots: [tea_stage], anywhere: true, like: broadcast, stats: { charm: 0.3, mind: 0.22 }, needs: { energy: -9 }, money: 2, xp: 1.3,
         says: { raw: [布景还没干, 票卖了一半, 两个主演不说话, 预算见底了], good: [开场不要锣鼓，要静, 末一幕换这支曲子, 灯暗一点，再暗一点, 开幕], mate: [你给提提，哪儿闷, 头一排给你留着] },
         makes: [
           { id: river, title: 写这条河的一台戏, rounds: 13, steps: [本子改到第六稿, 台上真放了一条船, 开演前，满场都在找座], feat: true, text: 演了三十一场。末一场，台底下站着的人比坐着的多。 },
           { id: big_river, title: 摆在河上的一台戏, rounds: 20, feat: true, steps: [借了九条船，拿绳子拴着, 琴怕潮，拿被子裹着, 岸上坐满了，桥上也坐满了], text: 船连着船。风一来，台子晃，唱的人也晃，正好演的是坐船。 },
           { id: big_silent, title: 给听不见的人演的一场, rounds: 26, feat: true, steps: [去学了三个月手语, 鼓挪到了最前头, 灯跟着拍子一明一暗], text: 听的人把手按在地板上、按在鼓边上。散场了，一屋子手举起来，晃着。 },
-          { id: full, title: 挂出客满牌子的一晚, rounds: 8, again: true, text: 票房窗口关了，外头还有人问，站着行不行。, more: [戏里那场雪是碎纸，散了场，扫出来三大筐，孩子们抢着扬。, 有人看了四回，第四回带了一家子，坐了一整排。, 演到桥塌，后台真断了一根绳子，都当是设计好的。, 末一场，拉幕的老师傅拉得特别慢。, 有个人散了场不走，说演的就是那年那条街。] } ] }
+          { id: full, title: 挂出客满牌子的一晚, rounds: 8, again: true, text: 票房窗口关了，外头还有人问，站着行不行。, also: [戏里那场雪是碎纸，散了场，扫出来三大筐，孩子们抢着扬。, 有人看了四回，第四回带了一家子，坐了一整排。, 演到桥塌，后台真断了一根绳子，都当是设计好的。, 末一场，拉幕的老师傅拉得特别慢。, 有个人散了场不走，说演的就是那年那条街。] } ] }
     - { id: wk_sg_heir, name: 听孩子考团, lv: 10, spots: [tea_seat, tea_stage], anywhere: true, like: listen, stats: { charm: 0.32, mind: 0.12 }, needs: { energy: -3, mood: 4 }, money: 2, xp: 1.1,
         says: { raw: [手比我当年还抖, 又一个拉太快的, 耳朵不如从前了], good: [别怕，当我不在, 错的那个音，挺好, 你先从搬谱架干起, 这孩子留下], mate: [你听，像不像你, 你给打几分] },
         makes: [
           { id: chair, title: 最后一排的一把椅子, rounds: 8, feat: true, text: 头一回坐的那把。你退下来那天，坐回去听了一整场。 },
           { id: big_hall, title: 走廊里的一个乐队, rounds: 20, feat: true, steps: [少个打鼓的，拿垃圾桶, 吵了一架，又坐下来, 完整的一首，里头的人都出来了], text: 没考上的那几个，在走廊里自己凑了一队。你把门开着，听了一下午。 },
           { id: big_old, title: 又拉了一回末一排, rounds: 26, feat: true, steps: [琴弓换了毛, 新来的给你挪了挪谱架, 衬衫熨了，这回是自己的], text: 有人请假，你坐了上去，还是头一回那把椅子。棒子落下来，你慢了一点，跟当年一样。 },
-          { id: child, title: 留下来的一个孩子, rounds: 6, again: true, text: 差了两个音。可是停的那一下，停得真好。, more: [有个孩子忘了词，自己编了一段。你问，这叫什么。, 有个孩子的琴比人高，坐下去看不见脸，一拉，都不说话了。, 考完了，那孩子回来把椅子摆正了，才走。, 有个孩子一直看窗户，问看什么。说，鸟唱的是降调。, 你说下一位，进来的跟你头一回考的时候穿得一样，白衬衫，借的。] } ] }
+          { id: child, title: 留下来的一个孩子, rounds: 6, again: true, text: 差了两个音。可是停的那一下，停得真好。, also: [有个孩子忘了词，自己编了一段。你问，这叫什么。, 有个孩子的琴比人高，坐下去看不见脸，一拉，都不说话了。, 考完了，那孩子回来把椅子摆正了，才走。, 有个孩子一直看窗户，问看什么。说，鸟唱的是降调。, 你说下一位，进来的跟你头一回考的时候穿得一样，白衬衫，借的。] } ] }
 
 # ======================== 美工（画练到能吃饭的） ========================
 - id: art
@@ -746,63 +746,63 @@
         says: { raw: [这红差一点, 刷子掉毛了, 手上洗不掉, 老宫一眼就看出不对], good: [三桶，一模一样, 笔洗干净了，毛不散, 天的蓝要兑一点黄, 不用看，闻着就行], mate: [你手上那点绿是我的, 这个颜色像你那件衣裳] },
         makes: [
           { id: red, title: 兑对了的一桶红, rounds: 3, text: 老宫拿棍子搅了搅，提起来看它往下淌，说，这回是了。 },
-          { id: brush, title: 洗干净的一把笔, rounds: 4, again: true, text: 大大小小十七支，毛朝上，插了一罐子。, more: [笔洗了三遍，水里还是有一点蓝。, 有一支毛都秃了，写大字正合适，你单放着。] } ] }
+          { id: brush, title: 洗干净的一把笔, rounds: 4, again: true, text: 大大小小十七支，毛朝上，插了一罐子。, also: [笔洗了三遍，水里还是有一点蓝。, 有一支毛都秃了，写大字正合适，你单放着。] } ] }
     - { id: wk_ar_fill, name: 填底色, lv: 1, spots: [cinema_poster, store_window, away_club], anywhere: true, like: sketch, stats: { mind: 0.2, body: 0.1 }, needs: { energy: -6 }, money: 0.5,
         says: { raw: [出线了, 梯子晃, 刷匀，别留印子, 一整面都是蓝], good: [一笔接一笔，不断, 干了才看得出好坏, 边上收得利索, 半天，一整面], mate: [你刷左边我刷右边, 中间碰头] },
         makes: [
           { id: sky, title: 刷匀的一整片天, rounds: 4, text: 四张床单那么大，没有一道刷子印。有人仰头问，今天什么天。 },
-          { id: base, title: 打好底的一块板, rounds: 5, again: true, text: 平平整整，就等着往上画了。, more: [刷得匀，苍蝇落上去，站不稳。, 干了以后有一道印，你拿砂纸打了一下午。] } ] }
+          { id: base, title: 打好底的一块板, rounds: 5, again: true, text: 平平整整，就等着往上画了。, also: [刷得匀，苍蝇落上去，站不稳。, 干了以后有一道印，你拿砂纸打了一下午。] } ] }
     - { id: wk_ar_word, name: 写大字, lv: 2, spots: [store_window, cinema_poster, alley_rope], anywhere: true, like: side_couplets, stats: { mind: 0.28, charm: 0.06 }, needs: { energy: -5 }, money: 0.6, xp: 1.1,
         says: { raw: [头一个字写大了, 后头挤不下, 横不平, 退后十步才看得见], good: [先数格子，再动笔, 远了看才算数, 一个字一人高, 笔画粗的，心要细], mate: [你站远点看看, 歪没歪] },
         makes: [
           { id: open, title: 一人高的四个大字, rounds: 5, text: 今日开张。那天下雨，字一点没花。 },
-          { id: sign, title: 街对面也认得的字, rounds: 5, again: true, text: 对面楼的老花眼，说不戴镜子也念得出来。, more: [写到末一个字，地方小了，你把前头的都擦了。, 一条街走过去，有六块是你写的。] } ] }
+          { id: sign, title: 街对面也认得的字, rounds: 5, again: true, text: 对面楼的老花眼，说不戴镜子也念得出来。, also: [写到末一个字，地方小了，你把前头的都擦了。, 一条街走过去，有六块是你写的。] } ] }
     - { id: wk_ar_poster, name: 画电影海报, lv: 3, spots: [cinema_poster, cinema_steps], anywhere: true, like: sketch, stats: { mind: 0.3, charm: 0.1 }, needs: { energy: -7, mood: 1 }, money: 0.9, xp: 1.15,
         says: { raw: [脸画大了，像发面, 眼睛不看人, 明天就上映了, 踩着颜料了], good: [打好格子，一格一格来, 眼睛里点一点白, 看着跟真的一样, 夜里没人，画得顺], mate: [我画的这个像你, 你在底下给我扶梯子] },
         makes: [
           { id: eye, title: 会看人的一双眼睛, rounds: 6, feat: true, text: 三米宽的一张脸。往哪边走，都觉得在看你。好多人站着不走。 },
-          { id: film, title: 礼拜六换上去的海报, rounds: 6, again: true, text: 旧的那张没舍得撕，新的直接画在上头。, more: [画完了才知道，这人在片子里头五分钟就走了。, 有人撕了一角带走，撕的是眼睛。] } ] }
+          { id: film, title: 礼拜六换上去的海报, rounds: 6, again: true, text: 旧的那张没舍得撕，新的直接画在上头。, also: [画完了才知道，这人在片子里头五分钟就走了。, 有人撕了一角带走，撕的是眼睛。] } ] }
     - { id: wk_ar_wall, name: 画墙, lv: 4, spots: [alley_rope, school_yard, compound_table, river_rail], anywhere: true, like: sketch, stats: { mind: 0.24, body: 0.16 }, needs: { energy: -8, mood: 2 }, money: 1.1, xp: 1.15,
         says: { raw: [太阳晒得颜料起皮, 墙不平, 孩子们都来摸, 脖子抬酸了], good: [裂缝那儿画条河, 给孩子也发支笔, 下雨前收完, 走近看，走远也看], mate: [你画那只鸟, 我托着你，够得着吗] },
         makes: [
           { id: crack, title: 裂缝变成的一条河, rounds: 8, text: 墙上原来有道裂缝。你顺着它画了条河，画了桥，画了灯。 },
-          { id: hand, title: 印满小手的一面墙, rounds: 6, again: true, text: 底下那一溜，是孩子们拿手按上去的，红的黄的。, more: [墙角有个小洞，你给画了扇门，后来有人在门口搁了块饼干。, 画到夜里，看门的给你举着灯，举了一个钟头。] } ] }
+          { id: hand, title: 印满小手的一面墙, rounds: 6, again: true, text: 底下那一溜，是孩子们拿手按上去的，红的黄的。, also: [墙角有个小洞，你给画了扇门，后来有人在门口搁了块饼干。, 画到夜里，看门的给你举着灯，举了一个钟头。] } ] }
     - { id: wk_ar_own, name: 画自己的稿, lv: 5, spots: ["@corner", "@desk", tea_seat], anywhere: true, like: sketch, stats: { mind: 0.34, charm: 0.06 }, needs: { energy: -6, mood: 1 }, money: 1, xp: 1.25,
         says: { raw: [像别人画的, 撕了，又捡回来, 主任说再改改, 到底要画什么], good: [少画一样, 谁一看都知道是我的, 空着，别填, 就楼下那棵树], mate: [你看出是哪儿了吧, 我把你画进去了] },
         makes: [
           { id: stamp, title: 角上不用签名的画, rounds: 8, feat: true, text: 没写名字就贴出去了。第二天，有人在楼下喊你，说看见了。 },
-          { id: draft, title: 留下来的一张稿, rounds: 6, again: true, text: 撕了十一张，留了一张。留的是头一张。, more: [搁了一宿再看，好的地方是滴上去的那块水。, 改到末了，又改成了一张白纸，剩一条线，够了。] } ] }
+          { id: draft, title: 留下来的一张稿, rounds: 6, again: true, text: 撕了十一张，留了一张。留的是头一张。, also: [搁了一宿再看，好的地方是滴上去的那块水。, 改到末了，又改成了一张白纸，剩一条线，够了。] } ] }
     - { id: wk_ar_book, name: 给书画插图, lv: 6, spots: ["@desk", lib_seat], anywhere: true, like: sketch, stats: { mind: 0.36 }, needs: { energy: -5, mood: 1 }, money: 1.5, xp: 1.15,
         says: { raw: [书里没说长什么样, 小兔子画成了狗, 编辑要改第七页, 巴掌大，真难画], good: [先把书看三遍, 画没写出来的那一下, 大人看字，孩子看画, 每页藏一只猫], mate: [你念我画, 找找猫在哪儿] },
         makes: [
           { id: cat, title: 每页藏一只猫的书, rounds: 10, steps: [书看了三遍才动笔, 第七页改了四回, 末一页的猫，睡着了], feat: true, text: 孩子们不听故事了，一页一页找猫。书都翻散了。 },
-          { id: page, title: 一页小插图, rounds: 5, again: true, text: 巴掌大。有人写信问，窗台上那双鞋是谁的。, more: [编辑说少画了一只鞋。你说，那只在下一页。, 有个孩子写信来，画了一张你画的那只狗的背面。] } ] }
+          { id: page, title: 一页小插图, rounds: 5, again: true, text: 巴掌大。有人写信问，窗台上那双鞋是谁的。, also: [编辑说少画了一只鞋。你说，那只在下一页。, 有个孩子写信来，画了一张你画的那只狗的背面。] } ] }
     - { id: wk_ar_window, name: 设计橱窗, lv: 7, spots: [store_window, store_mannequin], anywhere: true, like: window_shop, stats: { mind: 0.28, charm: 0.2 }, needs: { energy: -7 }, money: 1.7, xp: 1.2,
         says: { raw: [主任嫌花钱, 模特胳膊掉了, 灯照得不对, 棉花当雪，像棉花], good: [玻璃里头下场雪, 只放一双鞋, 晚上比白天好看, 有人贴着玻璃看], mate: [你站外头，冲我比划, 冷不冷，进来暖暖] },
         makes: [
           { id: snow, title: 一橱窗的雪, rounds: 8, feat: true, text: 夏天最热的那几天，你在橱窗里下了一场雪。门口天天围着人。 },
-          { id: week, title: 新换的一面橱窗, rounds: 6, again: true, text: 夜里换的。早上头一个路过的人，退回来又看了一遍。, more: [有对老人天天路过，今天站住了，指着里头那把椅子笑。, 灯往下挪了一尺，晚上看，像有人住。] } ] }
+          { id: week, title: 新换的一面橱窗, rounds: 6, again: true, text: 夜里换的。早上头一个路过的人，退回来又看了一遍。, also: [有对老人天天路过，今天站住了，指着里头那把椅子笑。, 灯往下挪了一尺，晚上看，像有人住。] } ] }
     - { id: wk_ar_head, name: 带一屋子画匠, lv: 8, spots: [cinema_poster, office_desk, store_window], anywhere: true, like: chat, stats: { charm: 0.28, mind: 0.18 }, needs: { energy: -6 }, money: 2, xp: 1.15,
         says: { raw: [两个人抢一面墙, 都想画脸，没人画天, 稿子又堆着, 上头说太素], good: [底色我来刷, 你画得比我好，你画, 不催，画完再说, 墙归你，字归我], mate: [你来给评评理, 今晚一块儿刷墙] },
         makes: [
           { id: gate, title: 十一个人画的一张, rounds: 9, text: 谁画了哪一块，自己都说不清了。远远看，是一口气画的。 },
           { id: big_train, title: 画满一列的火车, rounds: 18, feat: true, steps: [借了条旧轨道，停着画, 画到八月，下雨了，拿伞挡着, 末一节是雪，差点白漆], text: 十二节，一节一个月份。开出去那天，田里的人都直起了腰。 },
           { id: big_curtain, title: 三层楼高的一块幕布, rounds: 22, feat: true, steps: [脱了鞋上去画, 有个角让狗踩了，改成了梅花, 四十个人抬着走，像条龙], text: 铺开来占了半个操场。挂上去，才头一回看见自己画的是什么。 },
-          { id: floor, title: 五颜六色的一间屋, rounds: 6, again: true, text: 地上的颜料踩了好几层，谁也舍不得擦。, more: [新来的踩翻了一桶绿，大伙就着画了片草。, 梯子不够，个子最高的那个扛着个子最小的。, 中午一屋子人睡在画布底下，头上是蓝天。, 有两个人吵架，各画各的一半，拼起来，正好。, 有一块留着没画，谁问都不说。等到完工，写了十一个名字。] } ] }
+          { id: floor, title: 五颜六色的一间屋, rounds: 6, again: true, text: 地上的颜料踩了好几层，谁也舍不得擦。, also: [新来的踩翻了一桶绿，大伙就着画了片草。, 梯子不够，个子最高的那个扛着个子最小的。, 中午一屋子人睡在画布底下，头上是蓝天。, 有两个人吵架，各画各的一半，拼起来，正好。, 有一块留着没画，谁问都不说。等到完工，写了十一个名字。] } ] }
     - { id: wk_ar_album, name: 出一本画册, lv: 9, spots: ["@desk", lib_seat_b, office_desk], anywhere: true, like: sketch, stats: { mind: 0.36, charm: 0.12 }, needs: { energy: -6, mood: 1 }, money: 2, xp: 1.3,
         says: { raw: [早年的稿子找不着了, 印出来颜色不对, 挑了一百张，剩四十, 那张舍不得给人看], good: [从楼下那棵树开始, 坏的也放一张, 一页一年, 封面空着], mate: [这张你坐了一下午, 扉页写给你] },
         makes: [
           { id: album, title: 一本一年一页的画册, rounds: 12, steps: [床底下翻出一卷旧稿, 印厂跑了五趟，颜色才对, 末一页空着，没画], feat: true, text: 四十页，都是这条街。有人翻着翻着，指着说，这是我奶奶。 },
           { id: big_face, title: 三百六十五张脸, rounds: 20, feat: true, steps: [画到第四十天，认得的人都画过了, 有人专门来，坐好了等着, 剩末一页了，想了想], text: 一天一个，都是路上碰见的。末一张是照着镜子画的。 },
           { id: big_map, title: 拿颜色画的一座城, rounds: 26, feat: true, steps: [骑着车转了一个月, 河是什么颜色，换了六回, 摊开了，有人拿手指头从家走到桥头], text: 菜市场是红的，医院是淡绿的，学校是黄的。没写字，都找得着自己家。 },
-          { id: again, title: 又整理出来的一沓, rounds: 7, again: true, text: 边都黄了。背面写着日子，还有那天的天气。, more: [有一张找不着了，凭记性又画了一回，比原来那张老。, 翻出来一张画坏的，背面有人写过，这张好。, 按颜色排了一遍，蓝的最多，那几年住在河边。, 有个人找来，说画里那把伞是自己的，把伞也带来了。, 有一张空着，底下写了日期。你记得那天，没画，去看了场电影。] } ] }
+          { id: again, title: 又整理出来的一沓, rounds: 7, again: true, text: 边都黄了。背面写着日子，还有那天的天气。, also: [有一张找不着了，凭记性又画了一回，比原来那张老。, 翻出来一张画坏的，背面有人写过，这张好。, 按颜色排了一遍，蓝的最多，那几年住在河边。, 有个人找来，说画里那把伞是自己的，把伞也带来了。, 有一张空着，底下写了日期。你记得那天，没画，去看了场电影。] } ] }
     - { id: wk_ar_heir, name: 教孩子画墙, lv: 10, spots: [school_yard, alley_rope, "@corner"], anywhere: true, like: sketch, stats: { charm: 0.3, mind: 0.12 }, needs: { energy: -4, mood: 5 }, money: 2, xp: 1.1,
         says: { raw: [颜料全倒一块儿了, 谁把太阳画成蓝的, 蹲不下去了], good: [蓝太阳，行, 我不动手，你们画, 哪儿都能画，除了隔壁的车, 画错了就是新的], mate: [你也来按个手印, 这个最像你小时候画的] },
         makes: [
           { id: sun, title: 一面墙的太阳, rounds: 8, feat: true, text: 二十七个太阳，没有一个颜色一样。你站在底下，一个一个看完。 },
           { id: big_long, title: 一条画到河边的路, rounds: 20, feat: true, steps: [头一块是只鞋, 下了场雨，重来, 末一块留给了看门的老人], text: 从学校门口画起，一块砖一个孩子。走到河边，正好三百块。 },
           { id: big_show, title: 挂在晾衣绳上的画展, rounds: 26, feat: true, steps: [四十张，大的小的, 挨家借了晾衣绳, 有张画得最小的，围的人最多], text: 夹子夹着，一条巷子都是。风大，追着跑了好几张，看的人也帮着追。 },
-          { id: chalk, title: 跟孩子画的一溜, rounds: 5, again: true, text: 从墙根一直画到台阶上，画到粉笔用完。, more: [有个孩子画了个方的月亮，你在旁边也画了一个。, 下了场雨，都没了。第二天孩子们提着粉笔来，说，正好。, 有个孩子不肯画，蹲着看了一天，走的时候要了一截红的。, 画到邮筒那儿，绕过去了，邮筒上多了两只眼睛。, 有个大人站着看，看着看着，也蹲下来了。] } ] }
+          { id: chalk, title: 跟孩子画的一溜, rounds: 5, again: true, text: 从墙根一直画到台阶上，画到粉笔用完。, also: [有个孩子画了个方的月亮，你在旁边也画了一个。, 下了场雨，都没了。第二天孩子们提着粉笔来，说，正好。, 有个孩子不肯画，蹲着看了一天，走的时候要了一截红的。, 画到邮筒那儿，绕过去了，邮筒上多了两只眼睛。, 有个大人站着看，看着看着，也蹲下来了。] } ] }
 
 # ======================== 教练（体育练出来的） ========================
 - id: coach
@@ -818,64 +818,64 @@
         says: { raw: [球少了三个, 沙坑里有玻璃, 白线又花了, 天没亮就得来], good: [线画得笔直, 球都打足了气, 垫子晒过了, 一颗石子也没有], mate: [你拉绳我撒灰, 看谁先跑到那头] },
         makes: [
           { id: line, title: 画得笔直的一条跑道, rounds: 3, text: 老柯踩着白线走了一趟，说，行，明天你带着跑。 },
-          { id: field, title: 天亮前收拾好的场子, rounds: 5, again: true, text: 头一个孩子翻墙进来的时候，太阳刚好照着球门。, more: [捡回来四十一个球，少一个，在树上。, 下过雨，你拿竹扫帚把水一点一点赶到沟里。] } ] }
+          { id: field, title: 天亮前收拾好的场子, rounds: 5, again: true, text: 头一个孩子翻墙进来的时候，太阳刚好照着球门。, also: [捡回来四十一个球，少一个，在树上。, 下过雨，你拿竹扫帚把水一点一点赶到沟里。] } ] }
     - { id: wk_co_warm, name: 带着热身, lv: 1, spots: [school_yard, middle_yard, away_field], anywhere: true, like: club_sport, stats: { body: 0.24, charm: 0.1 }, needs: { energy: -7, mood: 1 }, money: 0.5,
         says: { raw: [后头的偷懒, 一二一，乱了, 口哨吹不响, 有人鞋带开了], good: [边跑边认名字, 我跑最后一个, 压腿，不许叫, 一圈下来都笑了], mate: [你领头我压阵, 你喊口令] },
         makes: [
           { id: step, title: 踩齐了的一圈, rounds: 4, text: 十九个人，跑到第三圈，脚步成了一个声。 },
-          { id: warm, title: 都出了汗的一早, rounds: 5, again: true, text: 呼出来的都是白气，外套扔了一地。, more: [有个孩子围巾没摘，跑完一圈，脸跟围巾一个色。, 喊一二一，喊到后来，路过的人步子都对上了。] } ] }
+          { id: warm, title: 都出了汗的一早, rounds: 5, again: true, text: 呼出来的都是白气，外套扔了一地。, also: [有个孩子围巾没摘，跑完一圈，脸跟围巾一个色。, 喊一二一，喊到后来，路过的人步子都对上了。] } ] }
     - { id: wk_co_basic, name: 教基本功, lv: 2, spots: [school_yard, middle_yard], anywhere: true, like: club_sport, stats: { charm: 0.22, body: 0.12, mind: 0.06 }, needs: { energy: -7 }, money: 0.7, xp: 1.1,
         says: { raw: [说了八遍了, 光想比赛，不想练, 有个孩子哭了, 我示范，又做错了], good: [膝盖再弯一点, 对，就停在这儿, 慢慢来，先对再快, 你看，会了吧], mate: [你当那个孩子，我教你, 你讲得比我清楚] },
         makes: [
           { id: knee, title: 会弯的一个膝盖, rounds: 5, text: 那孩子练了两个月，就差这一弯。今天弯下去了，自己还不知道。 },
-          { id: thou, title: 数到一千的一组, rounds: 5, again: true, text: 一千个。数到后来，是孩子们替你数的。, more: [有个孩子数错了，多做了八十个。你没告诉那孩子。, 腿抖得站不住，几个人靠在一块儿，也站住了。] } ] }
+          { id: thou, title: 数到一千的一组, rounds: 5, again: true, text: 一千个。数到后来，是孩子们替你数的。, also: [有个孩子数错了，多做了八十个。你没告诉那孩子。, 腿抖得站不住，几个人靠在一块儿，也站住了。] } ] }
     - { id: wk_co_pick, name: 挑苗子, lv: 3, spots: [school_yard, alley_rope, middle_yard], anywhere: true, like: chat, stats: { charm: 0.2, mind: 0.2 }, needs: { energy: -5, mood: 1 }, money: 0.8, xp: 1.15,
         says: { raw: [家里不让来, 高的不一定行, 看走眼过一回, 跑得快，坐不住], good: [看脚踝，看眼神, 输了不走的那个, 追猫那孩子，真快, 饭钱我去说], mate: [你看那个怎么样, 你小时候准被挑上] },
         makes: [
           { id: cat, title: 追着猫跑的那个孩子, rounds: 6, feat: true, text: 从巷子这头追到那头，猫都没跑过。你在树底下等了三天，才说上话。 },
-          { id: talk, title: 说通了的一家, rounds: 6, again: true, text: 孩子的奶奶把门开了一条缝，问，管饭吗。你说，管。, more: [人家说孩子要写作业。你说，写，写完我来接。, 跳起来摸门框的那个，把人家门框摸黑了，你去给擦了。] } ] }
+          { id: talk, title: 说通了的一家, rounds: 6, again: true, text: 孩子的奶奶把门开了一条缝，问，管饭吗。你说，管。, also: [人家说孩子要写作业。你说，写，写完我来接。, 跳起来摸门框的那个，把人家门框摸黑了，你去给擦了。] } ] }
     - { id: wk_co_drill, name: 盯着练, lv: 4, spots: [middle_yard, school_yard, away_field], anywhere: true, like: club_sport, stats: { body: 0.16, charm: 0.2, mind: 0.06 }, needs: { energy: -8, mood: -1 }, money: 1, xp: 1.15,
         says: { raw: [下雨了，练不练, 我是不是太狠了, 又有人装肚子疼, 嗓子喊劈了], good: [再来一组，我陪着, 累了再练十分钟，才长, 毛巾，水，歇, 秒表不骗人], mate: [你也来跑一组, 你掐表我陪跑] },
         makes: [
           { id: rain, title: 雨里跑完的五公里, rounds: 7, text: 谁也没停。跑到最后，孩子们在雨里笑，你也笑。 },
-          { id: sec, title: 快了半秒的一天, rounds: 5, again: true, text: 半秒。你把秒表举起来，让孩子自己看。, more: [秒表坏了，拿手表掐的。没人信，又跑了一回，还是快。, 那孩子说跑的时候听见风了。你说，那就对了。] } ] }
+          { id: sec, title: 快了半秒的一天, rounds: 5, again: true, text: 半秒。你把秒表举起来，让孩子自己看。, also: [秒表坏了，拿手表掐的。没人信，又跑了一回，还是快。, 那孩子说跑的时候听见风了。你说，那就对了。] } ] }
     - { id: wk_co_game, name: 带队打比赛, lv: 5, spots: [middle_yard, away_field, school_yard], anywhere: true, like: chat, stats: { charm: 0.3, mind: 0.12 }, needs: { energy: -8, mood: 1 }, money: 1.3, xp: 1.2,
         says: { raw: [换人换晚了, 自己人撞自己人, 小樊那队真齐, 腿比孩子还软], good: [叫停，喝口水, 就照平常练的来, 输了也抬着头走, 你上，别怕], mate: [你在看台上喊大声点, 赢了请你吃面] },
         makes: [
           { id: bench, title: 板凳上那个孩子上场, rounds: 7, text: 坐了一个赛季的板凳。最后三分钟，你叫了那孩子的名字。 },
-          { id: win, title: 赢下来的一场, rounds: 6, again: true, text: 十几个孩子压在你身上。你喊疼，谁也没听见。, more: [赢了，孩子们先跑过去，扶对面那个哭的。, 比分牌翻过去，卡住了，拿竿子捅了三回才翻上。] },
-          { id: lose, title: 输了也唱着回来的路, rounds: 7, again: true, text: 差一分。公交车上先是没人说话，后来不知道谁起了个头。, more: [更衣室里没人说话，你把橘子一个一个剥好，摆了一排。, 对面的教练走过来，问，十二号那孩子，哪儿找的。] } ] }
+          { id: win, title: 赢下来的一场, rounds: 6, again: true, text: 十几个孩子压在你身上。你喊疼，谁也没听见。, also: [赢了，孩子们先跑过去，扶对面那个哭的。, 比分牌翻过去，卡住了，拿竿子捅了三回才翻上。] },
+          { id: lose, title: 输了也唱着回来的路, rounds: 7, again: true, text: 差一分。公交车上先是没人说话，后来不知道谁起了个头。, also: [更衣室里没人说话，你把橘子一个一个剥好，摆了一排。, 对面的教练走过来，问，十二号那孩子，哪儿找的。] } ] }
     - { id: wk_co_film, name: 琢磨打法, lv: 6, spots: ["@desk", lib_seat, class_desk], anywhere: true, like: chess, stats: { mind: 0.36 }, needs: { energy: -5 }, money: 1.4, xp: 1.2,
         says: { raw: [画了一本子箭头, 纸上赢了，场上不行, 老柯摇头, 花生米当人摆], good: [个子小，就打快, 对面怕这一下, 这孩子放左边, 看明白了], mate: [你当对面，我走一步, 花生别吃，那是前锋] },
         makes: [
           { id: peanut, title: 花生米摆出来的一招, rounds: 7, feat: true, text: 十一颗花生，挪了半宿。礼拜天用上了，对面愣是没看懂。 },
-          { id: book, title: 画满箭头的一本, rounds: 6, again: true, text: 翻过来倒过来都是圈和叉。只有你和孩子们看得懂。, more: [半夜想起来一招，拿鞋在地上摆，摆到天亮。, 孩子在本子上添了一个箭头，指着场外，写着，卖冰棍的。] } ] }
+          { id: book, title: 画满箭头的一本, rounds: 6, again: true, text: 翻过来倒过来都是圈和叉。只有你和孩子们看得懂。, also: [半夜想起来一招，拿鞋在地上摆，摆到天亮。, 孩子在本子上添了一个箭头，指着场外，写着，卖冰棍的。] } ] }
     - { id: wk_co_city, name: 带队打市里, lv: 7, spots: [away_field, middle_yard], anywhere: true, like: chat, stats: { charm: 0.32, mind: 0.12 }, needs: { energy: -9, mood: 1 }, money: 1.7, xp: 1.25,
         says: { raw: [人家的鞋比咱的好, 晚上都睡不着, 手心里全是汗, 看台上全是别人的人], good: [一场一场来, 我什么也不说，你们都知道, 怕就对了, 看我干什么，看球], mate: [你坐替补席，跟我一块儿, 数到十，睁眼看结果] },
         makes: [
           { id: cup, title: 一只掉了耳朵的奖杯, rounds: 11, steps: [头一场就加时, 第二场，下着雨, 末一场，还剩四秒], feat: true, text: 抢着举，摔了一下，掉了个耳朵。就那么摆在门口的柜子里。 },
-          { id: medal, title: 又挂上的一块牌子, rounds: 8, again: true, text: 孩子把牌子摘下来，挂在了你脖子上。沉的。, more: [奖状贴在场边的树上，第二天，树底下多了三个报名的。, 坐大客车回来，睡了一车，你一个一个给盖上衣裳。] } ] }
+          { id: medal, title: 又挂上的一块牌子, rounds: 8, again: true, text: 孩子把牌子摘下来，挂在了你脖子上。沉的。, also: [奖状贴在场边的树上，第二天，树底下多了三个报名的。, 坐大客车回来，睡了一车，你一个一个给盖上衣裳。] } ] }
     - { id: wk_co_head, name: 管一所体校, lv: 8, spots: [middle_yard, office_desk, school_yard], anywhere: true, like: chat, stats: { charm: 0.28, mind: 0.18 }, needs: { energy: -7 }, money: 2, xp: 1.15,
         says: { raw: [食堂的肉又少了, 三个队抢一块场, 孩子的功课落下了, 屋顶漏在垫子上], good: [先写完作业，再上场, 一人一天一个鸡蛋, 场子排开了，都有份, 练不出来的，也得有出路], mate: [鸡蛋你帮我煮, 哪个孩子又瘦了] },
         makes: [
           { id: egg, title: 一人一个的鸡蛋, rounds: 8, text: 八十四个，天天早上。你跑了一个月，跑下来的。 },
           { id: big_pool, title: 不要票的一个泳池, rounds: 18, feat: true, steps: [池底的裂缝补了三回, 放水，放了一天一夜, 头一个跳下去的，忘了脱鞋], text: 夏天，附近的孩子都来了。你坐在高凳子上，数了一下午脑袋。 },
           { id: big_girl, title: 头一支女子足球队, rounds: 22, feat: true, steps: [报名的先来了两个, 鞋小，前头塞了棉花, 十一个，站了一排，都扎着辫子], text: 头一场输了七个。第二年，输了一个。第三年，对面的来借人。 },
-          { id: home, title: 写完才许上场的作业, rounds: 6, lv: 8, again: true, text: 场边一溜小板凳，写完一个，跑出去一个。, more: [食堂添了牛奶，有个孩子舍不得喝，要带回家。你给了两份。, 半夜查房，有张床是空的，在操场上，对着墙踢球。, 过年没回家的有六个，跟你回去吃的饺子。, 成绩单发下来，有四个及格了，绕着操场跑了一圈，举着。, 新来的想家，抱着球坐在门口。你也搬了个凳子过去。] } ] }
+          { id: home, title: 写完才许上场的作业, rounds: 6, lv: 8, again: true, text: 场边一溜小板凳，写完一个，跑出去一个。, also: [食堂添了牛奶，有个孩子舍不得喝，要带回家。你给了两份。, 半夜查房，有张床是空的，在操场上，对着墙踢球。, 过年没回家的有六个，跟你回去吃的饺子。, 成绩单发下来，有四个及格了，绕着操场跑了一圈，举着。, 新来的想家，抱着球坐在门口。你也搬了个凳子过去。] } ] }
     - { id: wk_co_star, name: 送孩子去省里, lv: 9, spots: [station_sign, station_bench], anywhere: true, like: train_watch, stats: { charm: 0.34, mind: 0.1 }, needs: { energy: -5, mood: 1 }, money: 2, xp: 1.3,
         says: { raw: [往后不归我管了, 多穿点, 话到嘴边又咽了, 车怎么这么快就来了], good: [到那儿听新教练的, 想家就跑一圈, 别回头，走, 名字我在报上找], mate: [你说几句吧，我说不出, 咱们走着回去] },
         makes: [
           { id: train, title: 站台上跑起来的孩子, rounds: 10, feat: true, text: 火车开了，那孩子在车里跟着跑，从这头跑到那头，冲你挥手。 },
           { id: big_tv, title: 守着看的一场决赛, rounds: 20, feat: true, steps: [天线拿竹竿举着, 半夜两点，没一个睡的, 站上去了，个子还是最小的那个], text: 食堂那台小的，挤了一百多人。喊完名字，都哑了。 },
           { id: big_back, title: 回来看你的那个冠军, rounds: 26, feat: true, steps: [门口的树底下扫了三回, 从前那条跑道重新画了, 孩子们都翻上了墙头], text: 没坐车，从桥头一路跑过来的。进门第一句是，鸡蛋还有吗。 },
-          { id: letter, title: 省里寄来的一封信, rounds: 7, again: true, text: 说食堂的鸡蛋一天有两个。底下画了一条跑道。, more: [信里说那边的床软，睡不惯，睡的地上。, 寄来一双旧跑鞋，说给下一个。底磨平了一半，另一半是歪的。, 信封里有张报纸，名字圈了三道，照片上只有个后脑勺。, 说受伤了，不要紧。你当天晚上就买了票。, 信很短，问，场边那棵树还在不在。] } ] }
+          { id: letter, title: 省里寄来的一封信, rounds: 7, again: true, text: 说食堂的鸡蛋一天有两个。底下画了一条跑道。, also: [信里说那边的床软，睡不惯，睡的地上。, 寄来一双旧跑鞋，说给下一个。底磨平了一半，另一半是歪的。, 信封里有张报纸，名字圈了三道，照片上只有个后脑勺。, 说受伤了，不要紧。你当天晚上就买了票。, 信很短，问，场边那棵树还在不在。] } ] }
     - { id: wk_co_heir, name: 坐在场边, lv: 10, spots: [gate_wait, school_yard, middle_yard], anywhere: true, like: step_sit, stats: { charm: 0.32, body: 0.04 }, needs: { energy: -2, mood: 5 }, money: 2, xp: 1.1,
         says: { raw: [喊不动了, 腿想跑，人站不起来, 如今的孩子真高], good: [膝盖再弯一点, 那个教练，是我带的, 一个都没忘, 哨子给你], mate: [咱俩也走一圈, 你跑得动我就跑得动] },
         makes: [
           { id: whistle, title: 传下去的一只哨子, rounds: 8, feat: true, text: 铜的，磨得发亮。接哨子的，是当年追着猫跑的那个孩子。 },
           { id: big_match, title: 老头老太太的一场球, rounds: 20, feat: true, steps: [打了四十个电话, 球衣还是从前那几件，紧, 哨子是你吹的，吹了两回，没气了], text: 都是你头几年带的。跑不动，走着踢。踢了个零比零，谁都说赢了。 },
           { id: big_name, title: 刻在场边的一张长凳, rounds: 26, feat: true, steps: [木头是体校那扇旧门, 刻歪了，磨掉，重刻, 叫你闭着眼坐下], text: 你坐的那个地方，孩子们给刻了个哨子。底下没写字，都知道是谁的。 },
-          { id: round, title: 陪着走完的一圈, rounds: 5, again: true, text: 孩子们跑，你在里圈走。每回跑过来，都喊你一声。, more: [有个孩子跑过来不喊你，喊的是爷爷。旁边的都笑了。, 年轻教练喊错了一个口令，看了你一眼。你看天。, 球滚到脚边，你踢了回去，还挺正。, 从前那个板凳上的孩子，如今站在场边喊，喊的是你那几句。, 天黑了，灯亮起来。你说再看一个，看了七个。] } ] }
+          { id: round, title: 陪着走完的一圈, rounds: 5, again: true, text: 孩子们跑，你在里圈走。每回跑过来，都喊你一声。, also: [有个孩子跑过来不喊你，喊的是爷爷。旁边的都笑了。, 年轻教练喊错了一个口令，看了你一眼。你看天。, 球滚到脚边，你踢了回去，还挺正。, 从前那个板凳上的孩子，如今站在场边喊，喊的是你那几句。, 天黑了，灯亮起来。你说再看一个，看了七个。] } ] }
 
 # ======================== 医院（念书念出来的） ========================
 - id: med
@@ -891,60 +891,60 @@
         says: { raw: [问我了，没答上来, 记不过来, 走廊真长, 听诊器捂热了再放], good: [先看人，再看单子, 九床昨晚没睡, 问一句吃了没有, 主任点了下头], mate: [你考考我, 你走前头，我记] },
         makes: [
           { id: nine, title: 头一个答上来的问题, rounds: 4, text: 主任问九床为什么喘。你说，枕头太低。全屋人都看了一眼枕头。 },
-          { id: book, title: 口袋里写满的小本, rounds: 5, again: true, text: 巴掌大，正反都是字。睡觉也搁在枕头边。, more: [主任问，你翻本子，主任说，别翻，看人。, 本子湿过一回，晾干了，字还认得。] } ] }
+          { id: book, title: 口袋里写满的小本, rounds: 5, again: true, text: 巴掌大，正反都是字。睡觉也搁在枕头边。, also: [主任问，你翻本子，主任说，别翻，看人。, 本子湿过一回，晾干了，字还认得。] } ] }
     - { id: wk_md_night, name: 值夜班, lv: 1, spots: [ward_chair], anywhere: true, like: accompany, stats: { mind: 0.24, charm: 0.1 }, needs: { energy: -9, mood: -1 }, money: 0.6,
         says: { raw: [铃又响了, 刚闭上眼, 三点钟最难熬, 走廊的灯一闪一闪], good: [脚步放轻, 给十二床掖了掖被子, 听呼吸就知道, 天亮了，都平安], mate: [给你带了热包子, 靠我肩膀眯五分钟] },
         makes: [
           { id: dawn, title: 都平安的一夜, rounds: 5, text: 四十一张床，走了六趟。天亮的时候，窗户上全是雾气。 },
-          { id: hand, title: 握到睡着的一只手, rounds: 5, again: true, text: 老人不肯睡，说怕。你坐了一个钟头，手才松开。, more: [三点钟，有人按铃，说没事，看看有没有人。, 走廊尽头那盏灯一闪一闪，你站在凳子上给拧紧了。] } ] }
+          { id: hand, title: 握到睡着的一只手, rounds: 5, again: true, text: 老人不肯睡，说怕。你坐了一个钟头，手才松开。, also: [三点钟，有人按铃，说没事，看看有没有人。, 走廊尽头那盏灯一闪一闪，你站在凳子上给拧紧了。] } ] }
     - { id: wk_md_needle, name: 练手上功夫, lv: 2, spots: [ward_chair, "@desk"], anywhere: true, like: hm_piece, stats: { mind: 0.18, body: 0.16 }, needs: { energy: -5 }, money: 0.5, xp: 1.15,
         says: { raw: [拿橘子练, 线又打结了, 手抖什么, 剪刀拿反了], good: [单手打结, 葡萄皮缝上了, 又快又平, 比护士长还利索], mate: [橘子缝完归你吃, 给我数着秒] },
         makes: [
           { id: grape, title: 缝好的一颗葡萄, rounds: 6, text: 皮上六针，没破一点。护士长拿去给一屋子人看。 },
-          { id: knot, title: 桌腿上的一排线结, rounds: 4, again: true, text: 吃饭的桌子，四条腿都绑满了。家里人绕着走。, more: [给家里的抹布缝了个边，针脚跟书上印的一样。, 闭着眼打了一个，睁开看，是死的，也是对的。] } ] }
+          { id: knot, title: 桌腿上的一排线结, rounds: 4, again: true, text: 吃饭的桌子，四条腿都绑满了。家里人绕着走。, also: [给家里的抹布缝了个边，针脚跟书上印的一样。, 闭着眼打了一个，睁开看，是死的，也是对的。] } ] }
     - { id: wk_md_clinic, name: 坐门诊, lv: 3, spots: [hosp_queue, ward_chair], anywhere: true, like: chat, stats: { charm: 0.24, mind: 0.16 }, needs: { energy: -8 }, money: 1, xp: 1.1,
         says: { raw: [后头还有六十个, 说了半天，没说哪儿疼, 忘了喝水, 老人耳朵背，拿笔写], good: [哪儿不舒服，慢慢说, 这药一天两回，不是三回, 不用开，回去睡觉, 您的老毛病，我记得], mate: [你帮我叫下一位, 下班在门口等我] },
         makes: [
           { id: big, title: 写得斗大的药方, rounds: 6, text: 老人眼睛花，你拿毛笔写的，早一粒，晚一粒，画了太阳和月亮。 },
-          { id: last, title: 看到最后的一位, rounds: 5, again: true, text: 走廊空了，还有一位坐着，说不看病，就是来说声好了。, more: [说了半天腰疼，末了说，其实是睡不着。你把笔放下了。, 一家子来了六口，看一个感冒，坐满了一屋。] } ] }
+          { id: last, title: 看到最后的一位, rounds: 5, again: true, text: 走廊空了，还有一位坐着，说不看病，就是来说声好了。, also: [说了半天腰疼，末了说，其实是睡不着。你把笔放下了。, 一家子来了六口，看一个感冒，坐满了一屋。] } ] }
     - { id: wk_md_study, name: 啃病历, lv: 4, spots: ["@desk", lib_seat, ward_chair], anywhere: true, like: study, stats: { mind: 0.42 }, needs: { energy: -6, mood: -1 }, money: 0.9, xp: 1.25,
         says: { raw: [两个病长得一模一样, 翻了三本，没有, 眼睛都直了, 漏掉了一行], good: [二十年前有过一例, 原来看的是指甲, 对上了, 回去再问病人一句], mate: [你念症状我来猜, 咖啡给你也倒了] },
         makes: [
           { id: nail, title: 看指甲看出来的病, rounds: 8, feat: true, text: 三家医院没看出来。你看了一眼那双手，回去翻了一夜的书。 },
-          { id: file, title: 重新翻过的一摞病历, rounds: 6, again: true, text: 从头翻到尾。每一本里，都有个人。, more: [夹着一张糖纸，不知道是哪年哪个孩子的，你没动。, 三十年前那位大夫的字难认，认出来，写的是，不放心，再看一次。] } ] }
+          { id: file, title: 重新翻过的一摞病历, rounds: 6, again: true, text: 从头翻到尾。每一本里，都有个人。, also: [夹着一张糖纸，不知道是哪年哪个孩子的，你没动。, 三十年前那位大夫的字难认，认出来，写的是，不放心，再看一次。] } ] }
     - { id: wk_md_cut, name: 上手术台, lv: 5, spots: [ward_chair], anywhere: true, like: work, stats: { mind: 0.28, body: 0.16 }, needs: { energy: -10 }, money: 1.5, xp: 1.25,
         says: { raw: [口罩里全是汗, 灯真亮, 别看钟, 手，稳住], good: [剪刀，线, 听着心跳，一下一下, 六个钟头，像六分钟, 醒了就好], mate: [出来先抱我一下, 给你捂捂手] },
         makes: [
           { id: child, title: 门外头跪下来的人, rounds: 9, feat: true, text: 你出来，摘了口罩，说，睡着了，明天就醒。那家人腿一软。 },
-          { id: hours, title: 站完的六个钟头, rounds: 7, again: true, text: 出来才觉着饿。靠着墙，吃了半块凉的馒头。, more: [外头的灯灭了，坐着的人都站起来了。你点了点头。, 洗手的时候，手才开始抖。] } ] }
+          { id: hours, title: 站完的六个钟头, rounds: 7, again: true, text: 出来才觉着饿。靠着墙，吃了半块凉的馒头。, also: [外头的灯灭了，坐着的人都站起来了。你点了点头。, 洗手的时候，手才开始抖。] } ] }
     - { id: wk_md_village, name: 下乡看病, lv: 6, spots: [compound_bench, yard_step, alley_rope, tongzi_table], anywhere: true, like: chat, stats: { charm: 0.32, body: 0.08, mind: 0.06 }, needs: { energy: -8, mood: 3 }, money: 1.2, xp: 1.15,
         says: { raw: [药箱带子断了, 排队的到村口了, 狗追了二里地, 光线太暗], good: [树底下支张桌子, 水要烧开了喝, 大娘，抬抬胳膊, 鸡蛋真不能要], mate: [你量血压我开药, 你哄着孩子] },
         makes: [
           { id: tree, title: 大树底下的一桌门诊, rounds: 7, text: 一天看了九十七个。走的时候，后备箱里不知谁塞了一只鸡。 },
-          { id: well, title: 教会了一村人的事, rounds: 7, again: true, text: 水烧开了再喝。你编成了顺口溜，孩子们跳着皮筋唱。, more: [有人牵了头牛来，也排着队。你给看了，说不会，又去问了兽医。, 住在老乡家，早起门口搁着一双新鞋垫。] } ] }
+          { id: well, title: 教会了一村人的事, rounds: 7, again: true, text: 水烧开了再喝。你编成了顺口溜，孩子们跳着皮筋唱。, also: [有人牵了头牛来，也排着队。你给看了，说不会，又去问了兽医。, 住在老乡家，早起门口搁着一双新鞋垫。] } ] }
     - { id: wk_md_talk, name: 跟家属说话, lv: 7, spots: [hosp_queue, ward_chair], anywhere: true, like: chat, stats: { charm: 0.4 }, needs: { energy: -6, mood: -3 }, money: 1.6, xp: 1.2,
         says: { raw: [话怎么开头, 没有别的办法了, 走廊里都看着我, 哭的是个孩子], good: [先坐下，喝口水, 不瞒您, 能做的，我们一样一样做, 今晚您就睡这儿], mate: [今天不想说话, 抱一会儿就好] },
         makes: [
           { id: seat, title: 走廊里的一把椅子, rounds: 7, text: 你叫人在走廊尽头放了把椅子。家里人难受了，有个地方坐。 },
-          { id: truth, title: 坐下来说的一句实话, rounds: 6, again: true, text: 说完了，谁也没说话。过了一会儿，那人说，谢谢你告诉我。, more: [写在纸上给人看的。那人看完，把纸叠好，放进了上衣兜。, 人家问，要是您家里人呢。你想了很久，照实说了。] } ] }
+          { id: truth, title: 坐下来说的一句实话, rounds: 6, again: true, text: 说完了，谁也没说话。过了一会儿，那人说，谢谢你告诉我。, also: [写在纸上给人看的。那人看完，把纸叠好，放进了上衣兜。, 人家问，要是您家里人呢。你想了很久，照实说了。] } ] }
     - { id: wk_md_dept, name: 管一个科, lv: 8, spots: [ward_chair, hosp_queue, office_desk], anywhere: true, like: chat, stats: { charm: 0.24, mind: 0.22 }, needs: { energy: -8 }, money: 2, xp: 1.15,
         says: { raw: [床不够，走廊加了六张, 小岳跟人吵起来了, 排班表又改, 药没到], good: [重的先看，不看条子, 护士先下班, 这责任我来担, 窗帘换个颜色], mate: [你今天又没吃饭, 花放在护士站了] },
         makes: [
           { id: curtain, title: 换成黄色的窗帘, rounds: 8, text: 从前是白的。换了以后，病房里早上像有太阳，阴天也是。 },
           { id: big_play, title: 病房里的一间游戏屋, rounds: 18, feat: true, steps: [木马是修理铺送的，瘸着腿, 墙上画了一片海, 门改矮了，大人得弯腰], text: 储物间腾出来的。有个孩子打完针不哭了，先问，那屋开着没有。 },
           { id: big_bus, title: 开到门口的一辆诊车, rounds: 22, feat: true, steps: [旧客车，拆了一半座, 楼道里试了试担架，拐得过来, 头一天看了三十一位], text: 老人下不了楼，车就停在楼底下。喇叭一响，窗户都开了。 },
-          { id: bed, title: 都住上了的一天, rounds: 6, again: true, text: 走廊里的加床都撤了。地擦得亮亮的，能听见自己走路。, more: [护士站的钟慢了五分钟，你调过来，过两天又慢了，由它去了。, 夜班的饭送来是热的，你问谁办的，都不说。, 三床和五床下棋，查房都不抬头。你站着看了一步。, 窗台上摆了一溜康复的人送的花，有一盆是葱。, 有个孩子出院，不肯走，说这儿的护士会折纸。] } ] }
+          { id: bed, title: 都住上了的一天, rounds: 6, again: true, text: 走廊里的加床都撤了。地擦得亮亮的，能听见自己走路。, also: [护士站的钟慢了五分钟，你调过来，过两天又慢了，由它去了。, 夜班的饭送来是热的，你问谁办的，都不说。, 三床和五床下棋，查房都不抬头。你站着看了一步。, 窗台上摆了一溜康复的人送的花，有一盆是葱。, 有个孩子出院，不肯走，说这儿的护士会折纸。] } ] }
     - { id: wk_md_first, name: 做没人做过的, lv: 9, spots: [ward_chair, office_desk], anywhere: true, like: work, stats: { mind: 0.38, body: 0.08 }, needs: { energy: -10, mood: -1 }, money: 2, xp: 1.35,
         says: { raw: [书上没有, 在兔子身上做了三十回, 都说再等等, 一宿没合眼], good: [画了四十张图, 病人说，我信你, 每一步都想好了, 开始], mate: [我在外头等着你, 不管成不成，回家吃饭] },
         makes: [
           { id: first, title: 头一个成的, rounds: 13, steps: [图画了四十张, 屋里站了十一个人，没人说话, 第九个钟头，心跳回来了], feat: true, text: 那人后来每年那天都来，也不说什么，放下一兜苹果就走。 },
           { id: big_walk, title: 重新站起来的一个人, rounds: 20, feat: true, steps: [从前没人这么接过, 十一个钟头，换了三双手套, 脚趾头动了一下], text: 扶着墙，走了四步。一走廊的人都贴着墙站着，给让出路来。 },
           { id: big_letter, title: 写给全城大夫的一封信, rounds: 26, feat: true, steps: [头一回错在哪儿，写在最前头, 图是自己画的，一根一根的, 寄出去一百二十封], text: 怎么做的，哪一步容易错，都写了。没署名。后来有人在上头添，添成了一本。 },
-          { id: more, title: 又往前走的一步, rounds: 8, again: true, text: 本子上写着，第十七回，比第十六回好一点。, more: [画了张图，贴在食堂墙上，谁吃着饭想起来，就往上添一笔。, 没成。本子上写了为什么，写得比成了的那几回还长。, 外地来了封信，照着做，也成了一个。, 头一个成的那位来复查，是跑着上的楼。, 有人说这不能写进书里。你说，先写在黑板上。] } ] }
+          { id: more, title: 又往前走的一步, rounds: 8, again: true, text: 本子上写着，第十七回，比第十六回好一点。, also: [画了张图，贴在食堂墙上，谁吃着饭想起来，就往上添一笔。, 没成。本子上写了为什么，写得比成了的那几回还长。, 外地来了封信，照着做，也成了一个。, 头一个成的那位来复查，是跑着上的楼。, 有人说这不能写进书里。你说，先写在黑板上。] } ] }
     - { id: wk_md_heir, name: 教年轻大夫, lv: 10, spots: [ward_chair, hosp_queue], anywhere: true, like: accompany, stats: { charm: 0.26, mind: 0.2 }, needs: { energy: -4, mood: 4 }, money: 2, xp: 1.1,
         says: { raw: [光看单子，不看人, 走慢点，等等我, 手不行了，嘴还行], good: [听诊器先捂热了, 问一句吃了没有, 枕头太低了, 记住人，别记床号], mate: [你也来给孩子们讲讲, 当年你给我送的包子] },
         makes: [
           { id: warm, title: 捂热了的一副听诊器, rounds: 8, feat: true, text: 用了一辈子。你先在手心里捂了捂，才递给那孩子。 },
           { id: big_birth, title: 接生的那个孩子来报到, rounds: 20, feat: true, steps: [翻出来二十三年前的本子, 那天写的是，哭声响亮, 你把那一页抄了一份给带走], text: 名字还是你给起的。白大褂大一号，袖子卷了两道。 },
           { id: big_school, title: 办在村里的一间医学堂, rounds: 26, feat: true, steps: [黑板是门板刷的, 头一课来了九个，抱着孩子来的, 结业那天，一人一个药箱], text: 学的都是村里人，教的是怎么数脉、怎么烧水、什么时候一定得送走。 },
-          { id: walk, title: 慢慢走完的一趟查房, rounds: 5, again: true, text: 后头跟着七个。每个床前，你都先问，昨晚睡得好不好。, more: [有一位年轻的，查房先把听诊器捂热了。谁也没教过。, 问到末一床，老人说，你们这么多人，坐会儿吧。都坐下了。, 走得慢，后头的本子记得密密麻麻。你说，别记了，看。, 从前你缝过的那个孩子，也穿着白大褂，走在末一个。, 有一床空了。你站了站，说，走吧，下一位。] } ] }
+          { id: walk, title: 慢慢走完的一趟查房, rounds: 5, again: true, text: 后头跟着七个。每个床前，你都先问，昨晚睡得好不好。, also: [有一位年轻的，查房先把听诊器捂热了。谁也没教过。, 问到末一床，老人说，你们这么多人，坐会儿吧。都坐下了。, 走得慢，后头的本子记得密密麻麻。你说，别记了，看。, 从前你缝过的那个孩子，也穿着白大褂，走在末一个。, 有一床空了。你站了站，说，走吧，下一位。] } ] }

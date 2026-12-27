@@ -9,6 +9,7 @@ extends RefCounted
 ##   Speeds     快慢三档
 ##   LevelUp    升级那一下：几级、怎么叫、开了什么
 ##   Kept       攒下的一样东西（「攒下的」那一页）
+##   Bye        接着往前过那一下：停了几天、各样练到哪儿、还惦记着什么
 ##   Made       做成了一样东西：从左边递进来的一张小卡
 
 const P := preload("res://scripts/ui/palette.gd")
@@ -164,6 +165,7 @@ class WayTicket extends BaseButton:
 	var color := P.QING
 	var now := false   ## 正做着
 	var duo := false   ## 得两个人
+	var lead := false  ## 排头那张：影子带颜色
 
 	func _init(w: Dictionary, why: String, place: String, make: String, c: Color, doing: bool) -> void:
 		title = str(w.get("name", ""))
@@ -187,7 +189,7 @@ class WayTicket extends BaseButton:
 		var hot := is_hovered() and not disabled
 		var lift := 6.0 if hot and not button_pressed else 0.0
 		var r := Rect2(Vector2(3, 9.0 - lift), size - Vector2(12, 20))
-		Paper.sheet(get_canvas_item(), r, P.PAPER_HI if not disabled else P.PAPER_DARK, P.INK if not disabled else P.INK_SOFT, color if hot or now else P.SHADE, Vector2(6, 7), 3.0)
+		Paper.sheet(get_canvas_item(), r, P.PAPER_HI if not disabled else P.PAPER_DARK, P.INK if not disabled else P.INK_SOFT, color if hot or now or lead else P.SHADE, Vector2(6, 7), 3.0)
 		var x := r.position.x + 20.0
 		var y := r.position.y
 		var w := r.size.x - 40.0
@@ -296,6 +298,7 @@ class LevelUp extends BaseButton:
 	var rank := ""
 	var open: Array = []
 	var over := ""     ## 卡了一回才升的：怎么过去的
+	var trying := ""   ## 轮着来的，自己已经去试的那种
 	var ring := 0      ## 十级往上：功夫第几层
 	var stamp := 0.0   ## 印盖下来走到哪（0~1）
 
@@ -336,7 +339,40 @@ class LevelUp extends BaseButton:
 			Kit.text(self, Vector2(x, 114.0), "本事又长了一点，做出来的东西也更好了" if ring > 0 else (over if over != "" else "手上越来越有数了"), P.FS_CAPTION, P.INK_MID)
 			return
 		Kit.text(self, Vector2(x, 114.0), "会了：" + "、".join(PackedStringArray(open)), P.FS_LABEL, P.INK, false, size.x - x - 24.0)
-		Kit.text(self, Vector2(x, 152.0), (over + "。" if over != "" else "") + "点一下，换成%s" % str(open[0]), P.FS_CAPTION, P.INK_MID, false, size.x - x - 24.0)
+		Kit.text(self, Vector2(x, 152.0), (over + "。" if over != "" else "") + ("这就去试试%s" % trying if trying != "" else "点一下，换成%s" % str(open[0])), P.FS_CAPTION, P.INK_MID, false, size.x - x - 24.0)
+
+
+class Bye extends BaseButton:
+	const W := 760.0
+	var color := P.QING
+	var days := 1
+	var rows: Array = []   ## [叫什么, 练到哪儿]
+	var aim := ""
+
+	func _init(c: Color, n: int, r: Array, left: String) -> void:
+		color = c
+		days = n
+		rows = r
+		aim = left
+		size = Vector2(W, 96.0 + rows.size() * 44.0 + (46.0 if aim != "" else 0.0))
+		focus_mode = Control.FOCUS_NONE
+		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		accessibility_name = "停了 %d 天" % days
+		pressed.connect(queue_free)
+
+	func _draw() -> void:
+		Paper.sheet(get_canvas_item(), Rect2(Vector2.ZERO, size), P.PAPER_HI, P.INK, color, Vector2(7, 9), 4.0)
+		Paper.tape(self, Vector2(size.x / 2.0, 0.0), 150.0)
+		Kit.text(self, Vector2(32.0, 60.0), "停了 %d 天" % days, P.FS_H, P.INK, false, -1.0, P.serif())
+		Kit.text(self, Vector2(W - 32.0, 58.0), "岁数接着走", P.FS_CAPTION, P.INK_MID, true)
+		var y := 108.0
+		for r in rows:
+			Kit.text(self, Vector2(32.0, y), str(r[0]), P.FS_LABEL, P.INK, false, -1.0, P.display())
+			Kit.text(self, Vector2(W - 32.0, y), str(r[1]), P.FS_LABEL, color, true, -1.0, P.display())
+			y += 44.0
+		if aim != "":
+			Kit.hair(self, Vector2(32.0, y - 24.0), Vector2(W - 32.0, y - 24.0))
+			Kit.text(self, Vector2(32.0, y + 12.0), "还惦记着 " + aim, P.FS_CAPTION, P.INK_MID, false, W - 64.0)
 
 
 ## 攒下的一样：票面朝上摆着，看看，点不动
@@ -384,6 +420,7 @@ class Made extends Control:
 	var won: Variant = null
 	var head := ""       ## 那行小字：做成了 / 赢了 / 季度考评。服务器给了就用它的
 	var with := ""
+	var next := ""       ## 接着做哪一样，已经起了几成头
 	var art_h := 0.0     ## 画画的那张：上头留这么高给画
 
 	func _init(c: Color, m: Dictionary, partner: String, art := 0.0) -> void:
@@ -401,7 +438,10 @@ class Made extends Control:
 		art_h = art
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var lines := P.font().get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, W - 48.0, P.FS_CAPTION).y
-		size = Vector2(W, art_h + 122.0 + lines)
+		var then: Variant = m.get("next")
+		if then is Array and then.size() == 2:
+			next = "接着做：%s" % str(then[0]) + ("，已经有 %d%%" % int(then[1]) if int(then[1]) > 0 else "")
+		size = Vector2(W, art_h + 122.0 + lines + (44.0 if next != "" else 0.0))
 
 	func _draw() -> void:
 		Paper.sheet(get_canvas_item(), Rect2(Vector2.ZERO, size), P.PAPER_HI, P.INK, color, Vector2(5, 7), 3.4)
@@ -416,3 +456,6 @@ class Made extends Control:
 			fs -= 2
 		Kit.text(self, Vector2(24.0, y + 66.0), title, fs, P.INK, false, size.x - 48.0, P.serif())
 		draw_multiline_string(P.font(), Vector2(24.0, y + 82.0 + P.font().get_ascent(P.FS_CAPTION)), text, HORIZONTAL_ALIGNMENT_LEFT, size.x - 48.0, P.FS_CAPTION, -1, P.INK_MID)
+		if next != "":
+			Kit.hair(self, Vector2(24.0, size.y - 52.0), Vector2(size.x - 24.0, size.y - 52.0))
+			Kit.text(self, Vector2(24.0, size.y - 20.0), next, P.FS_CAPTION, color.darkened(0.12), false, size.x - 48.0, P.display())

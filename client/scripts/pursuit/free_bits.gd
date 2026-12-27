@@ -446,7 +446,7 @@ class Made extends Control:
 		var lines := P.font().get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, W - 48.0, P.FS_CAPTION).y
 		var then: Variant = m.get("next")
 		if then is Array and then.size() == 2:
-			next = "接着做：%s" % str(then[0]) + ("，已经有 %d%%" % int(then[1]) if int(then[1]) > 0 else "")
+			next = "接着做 %s" % str(then[0]) + ("  %d%%" % int(then[1]) if int(then[1]) > 0 else "")
 		size = Vector2(W, art_h + 122.0 + lines + (44.0 if next != "" else 0.0))
 
 	func _draw() -> void:

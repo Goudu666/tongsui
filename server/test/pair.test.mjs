@@ -228,6 +228,39 @@ const pick = (s, r, i) => assert.equal(G("freeAskPick")(s, C, r, i), null);
   assert.match(hear(s, "mei", { gift: "没有的" }), /做不了/);
 }
 
+// ---------- 4a. 少问几句：接着做、照看 TA、没拆的，都不用回回来问 ----------
+{
+  const s = two();
+  G("pairJointStart")(s, C, "song");
+  s.pair.joint.parts = s.pair.joint.need.map((n) => n - 1);
+  assert.ok(run(s, 400, (x) => x.pair.done.length === 1), "做成了，名字也起了");
+  assert.ok(run(s, 200, (x) => !!x.pair.joint), "歇一会儿自己接下一件");
+  assert.match(said(s, "joint").at(-1).t, /接着合做/);
+  hear(s, "qing", { drop: "joint" });
+  assert.ok(!run(s, 200, (x) => !!x.pair.joint), "搁下了就不再自己起头");
+
+  const w = two();
+  w.persons.mei.needs.hunger = 25;
+  knock(w, "qing", "pr_serve_", 60);
+  pick(w, "qing", 0);
+  assert.ok(w.pair.kind.qing && !w.pair.kind.mei);
+  const n = w.pair.serve.qing;
+  let asked = 0;
+  assert.ok(run(w, 900, (x) => { x.persons.mei.needs.hunger = Math.min(x.persons.mei.needs.hunger, 25); if (x.free.knock?.id.startsWith("pr_serve_") && x.free.knock.role === "qing") asked++; return x.pair.serve.qing >= n + 3; }), "往后看见就自己过去");
+  assert.equal(asked, 0);
+
+  const b = two();
+  b.pair.box = { mei: { id: X.gifts[0].id, by: "qing" } };
+  knock(b, "mei", "pr_box", 40);
+  delete b.free.knock;
+  assert.ok(!run(b, 200, (x) => !!x.free.knock?.id.startsWith("pr_box")), "没理就先搁着，不追着问");
+  assert.equal(G("pairSight")(b, C, "mei").box, X.gifts[0].id);
+  assert.equal(G("pairSight")(b, C, "qing").box, "");
+  assert.equal(hear(b, "mei", { open: 1 }), null);
+  assert.equal(b.pair.kept[0].how, X.keep[1].id);
+  assert.match(hear(b, "mei", { open: 1 }), /没有/);
+}
+
 // ---------- 4b. 出去一会儿再回来：TA 这阵子做了什么，说给回来的那个听 ----------
 {
   const s = two();

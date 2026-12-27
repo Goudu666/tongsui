@@ -14,7 +14,7 @@ const STEP_SECS := 14.0
 const HERE_SECS := 30.0    ## 隔多久跟服务器报一声「我在」：隔久了没报，回来的时候 TA 这阵子做了什么说一遍
 const TURN_SECS := 9.0     ## 手上有合做的又打着赌：小签上两件轮着写
 ## 落下来一句话的那几种；step 写在小签后头，cheer 冒在头上，named 摆横幅
-const TOLD := ["joint", "part", "made", "asked", "no", "swap", "start", "bet", "win", "tie", "owe", "paid", "sly", "serve", "thank", "secret", "ready", "left", "peek", "caught", "kept", "drop", "back"]
+const TOLD := ["joint", "part", "made", "asked", "no", "swap", "start", "bet", "win", "tie", "owe", "paid", "sly", "serve", "thank", "secret", "ready", "left", "peek", "caught", "kept", "drop", "back", "kind"]
 const CUES := {"joint": "seal", "bet": "seal", "win": "settle", "made": "settle", "serve": "bell_duet", "thank": "bell_duet", "left": "page", "kept": "settle", "ready": "page"}
 const NEED := {"hungry": "肚子叫了", "tired": "直打哈欠", "low": "没精打采", "wall": "卡住了"}
 
@@ -227,7 +227,7 @@ func fill(box: VBoxContainer) -> void:
 		["joint", "合", "合做一件", "做到 %d%%" % _pct() if now.has("joint") else "挑一件，一人添一半"],
 		["bet", "赌", "打个赌", "赌着呢" if not b.is_empty() else ("还没两清" if now.has("owe") else "输了要认")],
 		["serve", "帮", "搭把手", ta + str(NEED[need]) if NEED.has(need) else "%s好着呢" % ta],
-		["gift", "瞒", "偷偷做一样", "做到 %d%%" % int(_of("hush", _me())) if _of("hush", _me()) != null else ("%s好像在忙什么" % ta if _of("hush", ui._other()) != null else "谁也不告诉")]]
+		["gift", "瞒", "偷偷做一样", "枕头边有样东西" if str(mine.get("box", "")) != "" else "做到 %d%%" % int(_of("hush", _me())) if _of("hush", _me()) != null else ("%s好像在忙什么" % ta if _of("hush", ui._other()) != null else "谁也不告诉")]]
 	for t in tabs:
 		var k := str(t[0])
 		var one := Bits.Tab.new(t[1], t[2], t[3], c, k == _tab)
@@ -395,6 +395,17 @@ func _fill_serve(box: VBoxContainer, c: Color, ta: String, need: String) -> void
 
 func _fill_gift(box: VBoxContainer, c: Color, ta: String) -> void:
 	var X := _x()
+	var got := _find(X.get("gifts"), str(mine.get("box", "")))
+	if not got.is_empty():  # 早上没顾上拆的：在这儿随时拆
+		_say(box, str(got.get("open", "")))
+		var ways := _cards(box, 3)
+		for i in T.list(X.get("keep")).size():
+			var card := Pair.Card.new(str(X.keep[i].label), "", "", c, false, 104.0)
+			card.pressed.connect(func():
+				mine["box"] = ""
+				_go({"open": i}))
+			ways.add_child(card)
+		return
 	var pct: Variant = _of("hush", _me())
 	if pct != null:
 		var g := _find(X.get("gifts"), str(mine.get("secret", "")))

@@ -146,6 +146,13 @@ func _run() -> void:
 	check(all.any(func(b): return b is Pair.Plain and b.title == str(list[0].name) and b.pct == 40), "自己这边看得见做的是什么")
 	press(all, "凑过去瞄一眼阿蘅在忙什么")
 	check(sent({"part": "pair", "peek": true}) == 1, "瞄一眼")
+	# 早上没顾上拆的，那一页随时拆
+	var gift: Dictionary = X.gifts[0]
+	q.mine = {"box": str(gift.id)}
+	all = await page("gift", {"box": {"qing": true}})
+	press(all, str(X.keep[1].label))
+	check(sent({"part": "pair", "open": 1}) == 1 and str(q.mine.box) == "", "枕头边那样，挑一样处置")
+	q.mine = {}
 	# 挨着做
 	all = await page("joint")
 	press(all, "✓ 挨着做")

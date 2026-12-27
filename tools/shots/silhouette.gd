@@ -3,10 +3,11 @@ extends SceneTree
 ## 站姿、发型、随身的东西改完都用它量一遍，最像的一对要压到 0.65 以下。
 ##   xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/shots/silhouette.gd -- --out=/tmp/sil \
 ##     [--who=qing:teen,qing:young] [--season=rich] [--stands]（每种站法都拍，不光是平常那一种） [--inside]（在屋里，不带随身的东西）
+## 人站着也在喘气、晃，差一口气重合就差两三个点。所以每人按固定的 --samples=8 个时刻各拍一张，报平均和最像的那一下；只拍一张的数不能拿来比前后
 const Figure := preload("res://scripts/world3d/figure3d.gd")
 const W := 520
 const H := 600
-var opt := {"out": "/tmp/sil", "who": "", "season": ""}
+var opt := {"out": "/tmp/sil", "who": "", "season": "", "samples": "8"}
 
 
 func _initialize() -> void:
@@ -51,38 +52,48 @@ func _run() -> void:
 		if opt.has("stands"):
 			stands.append_array(preload("res://scripts/world3d/stands3d.gd").OF.get("%s_%s" % w, []))
 		for s: String in stands:
-			var f := Figure.new()
-			vp.add_child(f)
-			f.build(w[0], w[1], {"season": str(opt.season)})
-			f.set_process(false)
-			f.dir = 1 if w[0] == "qing" else -1
-			f._blink_t = 99.0
-			f.air = {"inside": opt.has("inside")}
-			f.animate(0.01)
-			f._actor().deck.stand = s
-			f._actor().deck.only("")
-			for i in 45:
-				f.animate(1.0 / 30.0)
-			var span: float = f.height * 1.25
-			cam.look_at_from_position(Vector3(0, f.height * 0.62, span * 0.5 / tan(deg_to_rad(7.0))), Vector3(0, f.height * 0.52, 0))
-			for i in 3:
-				await process_frame
-			await RenderingServer.frame_post_draw
-			var im := vp.get_texture().get_image()
-			im.convert(Image.FORMAT_RGB8)
+			var shots: Array = []
+			for n in int(opt.samples):
+				var f := Figure.new()
+				vp.add_child(f)
+				f.build(w[0], w[1], {"season": str(opt.season)})
+				f._seed = 0.1 + 0.785 * n + 1.3 * names.size()      # 不照实例编号给，每回跑都一样
+				f.set_process(false)
+				f.dir = 1 if w[0] == "qing" else -1
+				f._blink_t = 99.0
+				f.air = {"inside": opt.has("inside")}
+				f.animate(0.01)
+				f._actor().deck.stand = s
+				f._actor().deck.only("")
+				for i in 45 + 9 * n:
+					f.animate(1.0 / 30.0)
+				var span: float = f.height * 1.25
+				cam.look_at_from_position(Vector3(0, f.height * 0.62, span * 0.5 / tan(deg_to_rad(7.0))), Vector3(0, f.height * 0.52, 0))
+				for i in 2:
+					await process_frame
+				await RenderingServer.frame_post_draw
+				var im := vp.get_texture().get_image()
+				im.convert(Image.FORMAT_RGB8)
+				shots.append(_mask(im, cam.unproject_position((f.j.head as Node3D).global_position + Vector3(0, 0.08, 0)).x))
+				f.free()
 			names.append(("%s_%s %s" % [w[0], w[1], s]).strip_edges())
-			masks.append(_mask(im, cam.unproject_position((f.j.head as Node3D).global_position + Vector3(0, 0.08, 0)).x))
-			f.free()
-	_sheet(masks)
+			masks.append(shots)
+	_sheet(masks.map(func(m: Array) -> PackedByteArray: return m[0]))
 	var worst: Array = []
 	for i in masks.size():
 		for k in range(i + 1, masks.size()):
 			if names[i].get_slice(" ", 0) != names[k].get_slice(" ", 0):
-				worst.append([_iou(masks[i], masks[k]), names[i], names[k]])
+				var sum := 0.0
+				var top := 0.0
+				for n in masks[i].size():
+					var v := _iou(masks[i][n], masks[k][n])
+					sum += v
+					top = maxf(top, v)
+				worst.append([sum / masks[i].size(), top, names[i], names[k]])
 	worst.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
 	for p: Array in worst.slice(0, 16):
-		print("%.2f  %s ~ %s" % p)
-	print("最像的一对 %.2f，过 0.65 的有 %d 对，一共 %d 对" % [worst[0][0], worst.filter(func(p: Array) -> bool: return p[0] > 0.65).size(), worst.size()])
+		print("%.3f（最像的一下 %.2f）  %s ~ %s" % p)
+	print("最像的一对平均 %.3f，过 0.65 的有 %d 对，一共 %d 对" % [worst[0][0], worst.filter(func(p: Array) -> bool: return p[0] > 0.65).size(), worst.size()])
 	quit()
 
 

@@ -392,7 +392,7 @@ func _write_flat(look: Vector2, blink: float) -> void:
 	var tense := _press * (1.0 - laugh) * (1.0 - smoothstep(0.1, 0.4, open))
 	pout = maxf(pout, tense * lerpf(0.85, 0.45, joy))
 	var talk := (1.0 - laugh) * (1.0 - pout) * (1.0 - wail)
-	out.browInnerUp = clampf(float(a.au1) * 1.15 * (1.0 - 0.55 * clampf(joy, 0.0, 1.0)) + (0.5 + 1.2 * calm) * sad + 0.10 * clampf(joy, 0.0, 1.0) - 0.4 * knit + 0.5 * down + calm * (1.0 - clampf(knit * 2.0, 0.0, 1.0)) * (1.0 - 0.8 * clampf(joy, 0.0, 1.0)) + hum, 0.0, 1.0 + 1.2 * calm)      # 低着头干活，刘海只露出眉头那一截，眉头不松开就像在瞪人；笑的时候不能松，松了就成了苦笑
+	out.browInnerUp = clampf(float(a.au1) * 1.15 * (1.0 - 0.55 * clampf(joy, 0.0, 1.0)) + (0.5 + 1.2 * calm) * sad + 0.10 * clampf(joy, 0.0, 1.0) - 0.4 * knit + 0.32 * down + calm * (1.0 - clampf(knit * 2.0, 0.0, 1.0)) * (1.0 - 0.8 * clampf(joy, 0.0, 1.0)) + hum, 0.0, 1.0 + 1.2 * calm)      # 低着头干活，刘海只露出眉头那一截，眉头不松开就像在瞪人；笑的时候不能松，松了就成了苦笑。眉梢也跟着提（下头 outer 那个 down），光提眉头是八字眉，看个书像在发愁
 	# 笑开了（张嘴笑、笑眯眼）：整条眉毛一起飞起来，眉梢不低于眉头。眉头高过眉梢，配上闭着的眼就是在哭
 	var beam := maxf(laugh, arc) * smoothstep(0.35, 0.75, joy)
 	beam *= 1.0 - _ache
@@ -421,7 +421,7 @@ func _write_flat(look: Vector2, blink: float) -> void:
 		var side := 1.0 if i == 0 else -1.0
 		var g := 1.0 + 1.5 * _lean * side
 		var cross := maxf(0.0, -_smirk * side)                                   # 嘴挑左边，眉抬右边
-		out["browOuterUp" + s] = clampf(float(a.au2) * (1.1 - 0.5 * float(a.au1)) * g * (1.0 - 0.45 * clampf(joy, 0.0, 1.0)) + 0.75 * cross + 0.10 * maxf(0.0, look.y) + hum * side, 0.0, 1.0)
+		out["browOuterUp" + s] = clampf(float(a.au2) * (1.1 - 0.5 * float(a.au1)) * g * (1.0 - 0.45 * clampf(joy, 0.0, 1.0)) + (0.10 if brow_top > 1.5 and calm < 0.1 else 0.32) * down * (1.0 - clampf(knit * 2.5, 0.0, 1.0)) * (1.0 - _ache) * (1.0 - clampf(sad * 2.0, 0.0, 1.0)) + 0.75 * cross + 0.10 * maxf(0.0, look.y) + hum * side, 0.0, 1.0)
 		out["browOuterUp" + s] = lerpf(out["browOuterUp" + s], clampf((lift + 0.16 + perk) * g + 0.4 * cross, 0.0, 1.0), beam)
 		out["browOuterUp" + s] = lerpf(out["browOuterUp" + s], lerpf(0.95, 1.25, gleam), _wide * (1.0 - _ache)) * (1.0 - _ache)
 		out["browDown" + s] = (1.0 - maxf(_ache, 0.8 * _wide)) * clampf(knit * (1.0 + 0.8 * _lean * side) + (0.25 * float(a.au7) + 0.22 * maxf(0.0, _smirk * side)) * (1.0 - joy) * (1.0 - 0.8 * down), 0.0, 1.0)      # 笑着压眉、只挑眉梢，都成了反派

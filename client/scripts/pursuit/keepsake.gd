@@ -16,6 +16,8 @@ const PIC := Vector2(400, 300)      ## 画最宽、最高
 const COVERS := [Color("#2F7F78"), Color("#B8434F"), Color("#C98F2B"), Color("#4A5D86"), Color("#6B4A6E"), Color("#5E7A4B")]
 const FADED := Color("#CDBFA3")
 const RULE := Color(0.72, 0.30, 0.28, 0.30)
+const WORDS := {"河边": "tide", "码头": "tide", "桥": "across", "站台": "car", "电车": "car", "停电": "tiger", "半夜": "night", "电影院": "night", "钟": "clock", "晌午": "clock", "月圆": "sky", "楼顶": "sky",
+	"楼梯": "floors", "邮": "rivermail", "传达室": "rivermail", "锅炉": "home", "早点": "home", "搪瓷缸": "home", "椅": "wood", "公园": "tree", "开春": "tree", "菜市场": "sand", "粮店": "sand", "后门": "tongsui", "胡同": "ustwo", "雪": "slow", "布鞋": "slow"}
 const BOOKS := ["book", "mybook", "picturebook", "copybook", "draft", "novel", "thick", "strip", "manual"]
 
 var piece: Dictionary
@@ -63,6 +65,12 @@ func _init(p: Dictionary, age: int) -> void:
 	size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 
 
+## 当场起的名字自己带着书名号，印在书皮上就不要了
+func _title() -> String:
+	var t := str(piece.get("title", ""))
+	return t.substr(1, t.length() - 2) if t.begins_with("《") and t.ends_with("》") else t
+
+
 func is_book() -> bool:
 	return str(piece.get("tag", "")) in BOOKS
 
@@ -102,7 +110,7 @@ func _book(r: Rect2) -> void:
 	draw_rect(Rect2(r.position + Vector2(3, 3), Vector2(17, r.size.y - 6)), Color(P.INK, 0.20))
 	draw_line(r.position + Vector2(27, 5), Vector2(r.position.x + 27, r.end.y - 5), Color(P.PAPER_HI, 0.22), 1.5)
 	# 书名竖着写在一条白签上，图印在右边底下
-	var name := str(piece.get("title", ""))
+	var name := _title()
 	var chars := name.replace("，", " ").replace("、", " ")
 	var n := chars.length()
 	var fs := clampi(int((r.size.y - 62.0) / (maxi(n, 5) * 1.12)), 20, 38)
@@ -135,13 +143,23 @@ func _wear(r: Rect2, ink: Color) -> void:
 		draw_line(Vector2(x, y), Vector2(x + 14.0 + i * 3.0, y + 5.0), Color(P.PAPER_HI, 0.35), 2.0, true)
 
 
+## 印哪个图。写死的书各有各的；名字当场起的（content/pursuits/vary.yaml）看名字里有哪个词
+func _motif() -> String:
+	var m := str(piece.get("m", ""))
+	if m.begins_with("v_"):
+		for word: String in WORDS:
+			if word in _title():
+				return WORDS[word]
+	return m
+
+
 ## 书皮上那个小图：认得的书各有各的，不认得的印一枚圆章。k 是一百像素见方缩到多大
 func _mark(at: Vector2, k: float, a: Color, b: Color) -> void:
 	var v := func(x: float, y: float) -> Vector2: return at + Vector2(x, y) * k
 	var line := func(x0: float, y0: float, x1: float, y1: float, c: Color, w := 5.0) -> void: draw_line(v.call(x0, y0), v.call(x1, y1), c, w * k, true)
 	var dot := func(x: float, y: float, rad: float, c: Color) -> void: draw_circle(v.call(x, y), rad * k, c, true, -1.0, true)
 	var bar := func(x: float, y: float, w: float, h: float, c: Color) -> void: draw_rect(Rect2(v.call(x, y), Vector2(w, h) * k), c)
-	match str(piece.get("m", "")):
+	match _motif():
 		"lamp":  # 灯塔
 			draw_colored_polygon(PackedVector2Array([v.call(-12, -18), v.call(12, -18), v.call(20, 44), v.call(-20, 44)]), a)
 			bar.call(-15, 0, 30, 9, b)
@@ -167,7 +185,7 @@ func _mark(at: Vector2, k: float, a: Color, b: Color) -> void:
 			for j in 3:
 				for i in 4:
 					draw_arc(v.call(-36 + i * 24, -18 + j * 22), 12.0 * k, 0.2, PI - 0.2, 12, a, 4.5 * k, true)
-			if str(piece.m) == "across": line.call(-48, -34, 48, -34, a, 6)
+			if _motif() == "across": line.call(-48, -34, 48, -34, a, 6)
 		"car":  # 八号车厢
 			bar.call(-46, -24, 92, 42, a)
 			for i in 4: bar.call(-38 + i * 21, -14, 13, 14, b if i != 1 else P.LAMP)
@@ -207,10 +225,10 @@ func _leaf(r: Rect2) -> void:
 	var ink := P.INK.lerp(P.INK_SOFT, worn() * 0.6)
 	var face := P.PAPER_HI.lerp(Color("#E8D9B8"), worn())
 	Paper.sheet(ci, r, face, ink, Color(P.INK, 0.18), Vector2(5, 7), 2.6, 3.0)
-	var name := str(piece.get("title", ""))
+	var name := _title()
 	var fs := 34
 	var f := P.hand()
-	while fs > 22 and f.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > r.size.x - 36.0:
+	while fs > 15 and f.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x > r.size.x - 36.0:
 		fs -= 2
 	draw_string(f, r.position + Vector2(18, 26 + f.get_ascent(fs) * 0.8), name, HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 36.0, fs, ink)
 	var top := r.position.y + 78.0

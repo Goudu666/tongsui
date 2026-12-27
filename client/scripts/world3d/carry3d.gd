@@ -6,6 +6,8 @@ extends RefCounted
 ## 手里的东西跟着演员的左右镜像走：转个身，包就从身前倒到另一只手上。
 const Kit := preload("res://scripts/world3d/kit3d.gd")
 const Bags := preload("res://scripts/world3d/bags3d.gd")
+const Ware := preload("res://scripts/world3d/ware3d.gd")
+const Friend := preload("res://scripts/world3d/friend3d.gd")
 
 ## 谁带什么。arm 是演员的哪只手（按脸朝右写，和 acting3d.gd 一样）；at 拎在手里还是挎在臂弯；stands 是带着它的时候会换的站法
 const OF := {
@@ -20,11 +22,22 @@ const OF := {
 	"mei_young": {"kind": "worn"},
 	"qing_old": {"kind": "worn"},
 }
+## 街坊朋友手里的（friend3d.gd）：一眼看得出是干什么的。望着街景也拎着，两只手都有活才不带
+const FRIEND := {
+	"duan": {"kind": "kit", "arm": "r", "at": "hand", "friend": true},
+	"ding": {"kind": "angler", "arm": "r", "at": "hand", "friend": true},
+	"he": {"kind": "clipper", "arm": "r", "at": "hand", "friend": true},
+	"bai": {"kind": "paint", "arm": "r", "at": "hand", "friend": true},
+}
 ## 富贵、清贫各是什么颜色：[包身, 提手和扣子]
 const PAINT := {
 	"pack": {"": ["#77804F", "#434A30"], "rich": ["#33353F", "#C99A4B"], "poor": ["#6B7257", "#4C5140"]},
 	"case": {"": ["#6B4229", "#C99A4B"], "rich": ["#2E2429", "#D8B25A"], "poor": ["#4E5964", "#30363D"]},
 	"tote": {"": ["#8E3340", "#5C2029"], "rich": ["#2E2A35", "#D8B25A"], "poor": ["#B98C58", "#7D5730"]},
+	"kit": {"": ["#C4483C", "#3A3A42"]},
+	"angler": {"": ["#A9763F", "#3E6B62"]},
+	"clipper": {"": ["#C9CDD4", "#2B2A33"]},
+	"paint": {"": ["#D8D3C6", "#8A8D94"]},
 	"sack": {"": ["#3F6078", "#2C4456"], "rich": ["#5A3A48", "#C99A4B"], "poor": ["#5F7480", "#43545E"]},
 }
 ## 书包带让手拽着的那一点（胸口坐标，按身高算，x 往外）。acting_teen3d.gd 的 _strap 把手放在这儿
@@ -47,19 +60,24 @@ var _worn: RefCounted     ## 挎着、背着的那件（bags3d.gd）
 
 ## 这个人有没有随身的东西，没有就是 null
 static func of(figure: Node3D) -> RefCounted:
-	var own: Dictionary = OF.get("%s_%s" % [figure.role, figure.stage], {})
+	var own := _own_of(figure)
 	return new(figure) if not own.is_empty() and (own.kind != "worn" or Bags.fits(figure)) else null
+
+
+static func _own_of(figure: Node3D) -> Dictionary:
+	var who := Friend.face(str(figure.look.get("model", ""))).get_slice("_", 0)
+	return OF.get("%s_%s" % [figure.role, figure.stage], {}) if who == "" else FRIEND.get(who, {})
 
 
 func _init(figure: Node3D) -> void:
 	f = figure
-	_own = OF["%s_%s" % [f.role, f.stage]]
+	_own = _own_of(f)
 	kind = _own.kind
 
 
 ## 这会儿带不带着
 func out() -> bool:
-	return not f.asleep and (f.loop == "" or f.resting and kind != "pack") and not f.umbrella and f.umbrella_side == 0 and not f.posed and not bool(f.air.get("inside", false))
+	return not f.asleep and (f.loop == "" or f.loop == "gaze" and _own.has("friend") or f.resting and kind != "pack") and not f.umbrella and f.umbrella_side == 0 and not f.posed and not bool(f.air.get("inside", false))
 
 
 ## 手里真拎着（书包背在背上，不占手）
@@ -87,17 +105,17 @@ func clashes(what: String) -> bool:
 
 
 func stands() -> Array:
-	return _own.stands
+	return _own.get("stands", [])
 
 
 ## 走着、跑着的时候，拎包的那只手不大甩，挎包的那只小臂端着
 func pose(p: Dictionary, dir: int) -> void:
-	if not holding() or not f.walking:
+	if not holding() or not f.walking and not _own.has("friend"):
 		return
 	var sg := _want(dir)
 	var n := "l" if sg > 0.0 else "r"
 	f._free_arm(p, sg)
-	var sw: float = (p["sh_" + n] as Vector3).x
+	var sw: float = (p["sh_" + n] as Vector3).x if f.walking else 0.0
 	if _own.get("at", "") == "elbow":
 		p["sh_" + n] = Vector3(-0.10 + 0.10 * clampf(sw, -1.0, 1.0), 0.0, sg * 0.20)
 		p["el_" + n] = Vector3(-2.05, 0.0, 0.0)
@@ -191,6 +209,8 @@ func _build() -> void:
 	node.name = "carry"
 	(f.j.chest if kind == "pack" else f.j.root).add_child(node)
 	call("_build_" + kind, body, trim, f.height, means)
+	if _own.has("friend"):
+		Ware._fuse(f, node)      # 五六个零件焊成一张，少画几遍
 	f._layers(node)
 
 
@@ -344,3 +364,76 @@ func _build_sack(body: Material, trim: Material, H: float, _means: String) -> vo
 		f._mesh(node, Kit.tube(_pts([Vector3(q[0], -0.110, 0.030), Vector3(q[0] * 1.5, -0.020, q[1] + 0.020), Vector3(q[0] * 2.0, 0.050 + q[2], q[1] + 0.062)], H), 0.0075 * H, 6, 0.0050 * H), f._toon(Color("#6F9A58")))
 	node.set_meta("tall", 0.225 * H)
 	node.set_meta("out", 0.018 * H)      # 兜子肚子大，往外让一点，不蹭进腿里
+
+
+# ---------------------------------------------------------------- 街坊朋友
+
+## 段飞的工具箱：铁皮的，盖子收着肩，两个扣，提手上缠着胶布
+func _build_kit(body: Material, trim: Material, H: float, _means: String) -> void:
+	f._mesh(node, Kit.box(Vector3(0.088, 0.078, 0.210) * H), body, Vector3(0, -0.092, 0) * H)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	Kit.box_into(st, Vector3(0.080, 0.014, 0.202) * H, Transform3D(Basis.IDENTITY, Vector3(0, -0.047, 0) * H))
+	Kit.box_into(st, Vector3(0.056, 0.012, 0.190) * H, Transform3D(Basis.IDENTITY, Vector3(0, -0.036, 0) * H))
+	f._mesh(node, st.commit(), body)
+	st = SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	Kit.tube_into(st, _pts([Vector3(0, -0.032, -0.050), Vector3(0, -0.004, -0.044), Vector3(0, 0, -0.030), Vector3(0, 0, 0.030), Vector3(0, -0.004, 0.044), Vector3(0, -0.032, 0.050)], H), 0.0065 * H, 6)
+	Kit.box_into(st, Vector3(0.090, 0.005, 0.212) * H, Transform3D(Basis.IDENTITY, Vector3(0, -0.055, 0) * H))
+	f._mesh(node, st.commit(), trim)
+	st = SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for z: float in [-0.066, 0.066]:
+		Kit.box_into(st, Vector3(0.094, 0.026, 0.016) * H, Transform3D(Basis.IDENTITY, Vector3(0, -0.058, z) * H))
+	f._mesh(node, st.commit(), f._toon(Color("#D9C08E")))
+	node.set_meta("tall", 0.131 * H)
+	node.set_meta("out", 0.012 * H)
+
+
+## 丁大爷的马扎和鱼竿：马扎合起来拎着，两节竿子并在一块儿，梢朝后上
+func _build_angler(body: Material, trim: Material, H: float, _means: String) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for q: Array in [[-0.010, 1.0], [0.010, -1.0]]:
+		for z: float in [-0.072, 0.072]:
+			Kit.tube_into(st, _pts([Vector3(q[0], -0.012, z), Vector3(q[0] + 0.012 * q[1], -0.215, z * 1.02)], H), 0.0062 * H, 6)
+		for y: float in [-0.012, -0.212]:
+			Kit.tube_into(st, _pts([Vector3(q[0] + (0.012 * q[1] if y < -0.1 else 0.0), y, -0.080), Vector3(q[0] + (0.012 * q[1] if y < -0.1 else 0.0), y, 0.080)], H), 0.0070 * H, 6)
+	f._mesh(node, st.commit(), body)
+	f._mesh(node, Kit.loft(_rings([[-0.082, 0.004, 0.058], [-0.060, 0.013, 0.062], [-0.020, 0.011, 0.062], [-0.010, 0.015, 0.062], [-0.004, 0.012, 0.060]], H), 14, true, true), trim)
+	for q: Array in [[0.022, 0.62, "#7A5230"], [0.030, 0.56, "#8E6238"]]:
+		f._mesh(node, Kit.tube(_pts([Vector3(q[0], -0.120, 0.210), Vector3(q[0], -0.010, 0.010), Vector3(q[0], q[1] * 0.42, -q[1] * 0.78)], H), 0.0052 * H, 6, 0.0018 * H), f._toon(Color(q[2])))
+	f._mesh(node, Kit.box(Vector3(0.026, 0.012, 0.012) * H), f._toon(Color("#D9485F")), Vector3(0.024, 0.020, -0.045) * H)
+	node.set_meta("tall", 0.222 * H)
+	node.set_meta("out", 0.010 * H)
+
+
+## 贺师傅的手推子：两根弯把，攥在手里，齿朝下；手腕上搭一条白毛巾
+func _build_clipper(body: Material, trim: Material, H: float, _means: String) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for sg: float in [-1.0, 1.0]:
+		Kit.tube_into(st, _pts([Vector3(0, 0.034, 0.026 * sg), Vector3(0, 0.010, 0.017 * sg), Vector3(0, -0.018, 0.013 * sg), Vector3(0, -0.044, 0.005 * sg)], H), 0.0050 * H, 6)
+	Kit.box_into(st, Vector3(0.012, 0.024, 0.024) * H, Transform3D(Basis.IDENTITY, Vector3(0, -0.052, 0) * H))
+	Kit.box_into(st, Vector3(0.009, 0.007, 0.042) * H, Transform3D(Basis.IDENTITY, Vector3(0, -0.066, 0) * H))
+	f._mesh(node, st.commit(), body)
+	st = SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 6:
+		Kit.box_into(st, Vector3(0.007, 0.010, 0.0032) * H, Transform3D(Basis.IDENTITY, Vector3(0, -0.073, (i - 2.5) * 0.0068) * H))
+	f._mesh(node, st.commit(), trim)
+	node.set_meta("tall", 0.078 * H)
+
+
+## 白叔的颜料桶：旧铁皮桶，边上淌着几道颜色，插着三支刷子
+func _build_paint(body: Material, trim: Material, H: float, _means: String) -> void:
+	f._mesh(node, Kit.loft(_rings([[-0.235, 0.044, 0.044], [-0.110, 0.054, 0.054], [-0.104, 0.057, 0.057], [-0.100, 0.053, 0.053], [-0.118, 0.050, 0.050]], H), 18, true, false), body)
+	f._mesh(node, Kit.loft(_rings([[-0.122, 0.050, 0.050], [-0.121, 0.0, 0.0]], H), 14, false, false), f._toon(Color("#2F7F8C")))
+	f._mesh(node, Kit.tube(_pts([Vector3(0, -0.108, -0.054), Vector3(0, -0.040, -0.046), Vector3(0, -0.006, -0.018), Vector3(0, 0, 0), Vector3(0, -0.006, 0.018), Vector3(0, -0.040, 0.046), Vector3(0, -0.108, 0.054)], H), 0.0026 * H, 5), trim)
+	for q: Array in [[0.9, 0.050, "#D9485F"], [1.5, 0.075, "#2F7F8C"], [2.2, 0.036, "#E8B23C"], [4.4, 0.062, "#D9485F"], [5.2, 0.030, "#E8B23C"]]:
+		var out_ := Vector3(sin(q[0]), 0, cos(q[0]))
+		f._mesh(node, Kit.tube(_pts([out_ * 0.056 + Vector3(0, -0.101, 0), out_ * 0.0535 + Vector3(0, -0.120, 0), out_ * (0.0535 - q[1] * 0.08) + Vector3(0, -0.110 - q[1], 0)], H), 0.0068 * H, 5, 0.0048 * H), f._toon(Color(q[2])))
+	for q: Array in [[0.030, 0.012, 0.010, "#8E6238"], [0.026, -0.016, -0.012, "#C9973F"], [0.034, -0.004, 0.030, "#6B4A2B"]]:
+		f._mesh(node, Kit.tube(_pts([Vector3(0.010, -0.150, q[2] * 0.4), Vector3(q[0] * 1.35, -0.020 + q[1], q[2] * 1.4)], H), 0.0046 * H, 5), f._toon(Color(q[3])))
+	node.set_meta("tall", 0.236 * H)
+	node.set_meta("out", 0.014 * H)

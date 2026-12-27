@@ -161,6 +161,21 @@ def paint(name, c, parts, g, out, size):
         col = lay(col, rgb("#F6DDBE"), soft(.2, -.2, box(3.6, 3.0, .6)) * fr)
         dots = np.hypot((np.abs(u_) - 5.2) % 2.2 - 1.1, (v_ + 10) % 2.2 - 1.1)
         col = lay(col, rgb("#B97E58"), soft(.45, .25, dots) * (np.abs(u_) > 4.6) * soft(.0, -.8, box(9, 3.0, 2.6)) * fr)
+    if c.get("tache"):                                # 上唇两撇：人中断开，往两边走、梢头往下带。(多长, 多厚, 往下带多少, 颜色)
+        long_, fat, drop_, hue = c["tache"]
+        t_ = np.clip((ax / mm - 1.0) / (long_ - 1.0), 0, 1)
+        mid = (tip[1] / mm - np.interp(0, m[:, 0], m[:, 1]) / mm) * .40 - drop_ * t_ ** 2.0
+        d_ = np.abs(y / mm - np.interp(0, m[:, 0], m[:, 1]) / mm - mid) - fat * .5 * np.sin(np.pi * np.clip(.16 + .80 * t_, 0, 1)) ** .7
+        comb_ = .5 + .5 * np.sin(ax / mm * 5.2 + (y / mm) * 2.2)                       # 一根根往外顺的毛
+        on_ = soft(.55, -.25, d_ + .5 * comb_ * t_) * soft(.6, 1.4, ax / mm) * soft(long_ + .4, long_ - .4, ax / mm)
+        col = lay(col, rgb(hue), on_ * .94 * fr)
+        col = lay(col, rgb(hue) * .5 + .5, on_ * soft(.75, 1.0, comb_) * .22 * fr)
+    if c.get("freckles"):                             # 雀斑：鼻梁两边散着几粒，两边不对称
+        rng = np.random.default_rng(11)
+        for i in range(15):
+            sx_, u_ = (1 if i % 2 else -1), rng.random(4)
+            px_, py_ = sx_ * (9 + 24 * u_[0]), -17 - 11 * u_[1]
+            col = lay(col, rgb("#B06A48"), soft(.95, .35, np.hypot(x / mm - px_, (y - ec[1]) / mm - py_) / (.75 + .5 * u_[2])) * c["freckles"] * fr)
     if c.get("mole"):
         d = np.hypot(x - c["mole"][0] * mm, y - ec[1] - c["mole"][1] * mm) / mm
         col = lay(col, rgb("#5A2E2C"), soft(1.35, .85, d) * fr)

@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cfnkvfit3u1m3"
-path="res://.godot/imported/nine.png-e6cbeebf31adf2ab45d5c01e17b22b9e.ctex"
+path="res://.godot/imported/friends.png-e718adde6f55a961505a87777525f2b1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/folks/nine.png"
-dest_files=["res://.godot/imported/nine.png-e6cbeebf31adf2ab45d5c01e17b22b9e.ctex"]
+source_file="res://art/folks/friends.png"
+dest_files=["res://.godot/imported/friends.png-e718adde6f55a961505a87777525f2b1.ctex"]
 
 [params]
 

@@ -8,7 +8,7 @@ type AimSpan = "now" | "years" | "life";
 interface AimLife { id: string; name: string; done: string; make?: [string, string]; count?: { tag?: string; p?: string; line?: string; with?: boolean; n?: number; /** 有几个不一样的岁数做成过 */ ages?: number }; lvs?: { n: number; lv: number } }
 
 /** 挂着的一样。have、need 按「轮」算（口子交来的按它自己的单位）；left 照现在这样再做几轮；p 是哪样爱好的 */
-interface AimPick { id: string; name: string; have: number; need: number; left?: number; unit?: string; p?: string; do?: [string, string]; mine?: boolean; base?: number; on?: string; /** 多少回没动了 */ still?: number; done: string }
+interface AimPick { id: string; name: string; have: number; need: number; left?: number; unit?: string; p?: string; do?: [string, string]; mine?: boolean; base?: number; on?: string; /** 多少回没动了 */ still?: number; done: string; told?: boolean }
 
 interface Person {
   aims?: { [span: string]: AimPick };
@@ -174,6 +174,7 @@ function aimRead(s: LifeState, c: Content, role: Role, id: string, base: number,
     x = theirs.filter(function (t) { return t.id === id; })[0];
     if (!x) return null;
     out = { id: id, name: x.name, have: x.have, need: x.need, done: x.done };
+    if (x.told) out.told = true;
     if (x.do) { out.do = x.do; out.p = x.do[0]; }
     out.unit = x.unit ? Math.floor(x.have) + "/" + x.need + x.unit : "";
     if (!out.unit) { delete out.unit; out.left = Math.max(1, Math.ceil(x.need - x.have)); } // 没写单位的按轮算
@@ -325,7 +326,7 @@ function aimOff(s: LifeState, role: Role, id: string): void {
 
 function aimHit(s: LifeState, role: Role, span: AimSpan, a: AimPick): LogEntry[] {
   var p = s.persons![role], f = s.free;
-  if (f) {
+  if (f && !a.told) {
     var ta = lifeOther(role), was = f.aimed || {}, now: FreeState["aimed"] = {};
     if (was[ta]) now![ta] = was[ta];
     now![role] = { n: (was[role] ? was[role]!.n : 0) + 1, span: span, name: a.name, done: a.done, next: "" };

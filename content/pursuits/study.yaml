@@ -277,7 +277,7 @@
       makes:
         - { id: contents, title: 一页目录, rounds: 4, text: 十二章，写在一张日历背面。贴在桌子前头的墙上。 }
         - { id: chapter, title: 又写完一章, rounds: 6, again: true, text: 从头念了一遍，把最得意的那句删了。 }
-        - { id: book, title: 自己写的一本书, rounds: 24, feat: true, text: 样书寄到了。你翻到最后一页，看了看自己的名字。 }
+        - { id: book, title: 自己写的一本书, rounds: 24, feat: true, steps: [写到第三章，发现第一章得重写, 稿子摞起来，正好垫高台灯, 一整章只为讲明白一个词, 送印厂了，忽然想起漏了致谢], text: 样书寄到了。你翻到最后一页，看了看自己的名字。 }
         - { id: reader, title: 读者的一张条子, rounds: 9, again: true, text: 条子上写着，第四十页有个错字，别的都看懂了，谢谢。 }
     - id: st_mentor
       name: 带学生

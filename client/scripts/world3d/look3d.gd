@@ -20,7 +20,8 @@ const DAY := [
 	[1150.0, 0.80, "#ffb48c", "#e8688a", 0.34, "#746f9c", "#8c7c74", 0.20, 1.04, 1.12, 0.24],
 ]
 const NIGHT := [0.0, 0.95, "#ffc98a", "#5a64b8", 0.16, "#747a9e", "#8a7f70", 0.22, 1.10, 1.12, 0.28]
-const RAIN := [0.0, 0.55, "#d8e4f0", "#a9bccb", 0.14, "#747e92", "#7c8086", 0.12, 0.96, 1.06, 0.22]
+const RAIN := [0.0, 0.70, "#dcf0e4", "#a4c8bc", 0.16, "#6c8292", "#7e8a80", 0.24, 1.12, 1.08, 0.24]
+const SNOW := [0.0, 0.60, "#ffe8d8", "#ffd9cc", 0.26, "#747ca4", "#8a827e", 0.24, 1.14, 1.12, 0.18]
 
 
 ## 主次光比（key ratio）：太阳照到的那面比背光那面亮几倍（按线性亮度算）。[白天, 傍晚]
@@ -107,12 +108,12 @@ static func rim_b(first: Vector3, night: float, duo: float) -> Array:
 	return [Vector3(-first.x, first.y, first.z), Color("#ffca94").lerp(Color("#5fe6ff"), duo), maxf(0.95 * night, 1.4 * duo)]
 
 
-static func at(minute: float, night: float, wet: float) -> Array:
+static func at(minute: float, night: float, wet: float, snow := 0.0) -> Array:
 	var i := 0
 	while i < DAY.size() - 2 and minute > float(DAY[i + 1][0]):
 		i += 1
 	var u := clampf((minute - float(DAY[i][0])) / (float(DAY[i + 1][0]) - float(DAY[i][0])), 0.0, 1.0)
-	return _mix(_mix(_mix(DAY[i], DAY[i + 1], u), RAIN, wet * (1.0 - night)), NIGHT, night)
+	return _mix(_mix(_mix(DAY[i], DAY[i + 1], u), SNOW if snow > 0.5 else RAIN, wet * (1.0 - night)), NIGHT, night)
 
 
 static func _mix(a: Array, b: Array, u: float) -> Array:
@@ -130,8 +131,8 @@ static func _col(v: Variant) -> Color:
 
 
 ## inside：大半是屋里。光从窗户来，不从屏幕那一角整片染
-static func dress(post: ShaderMaterial, minute: float, night: float, wet: float, inside := false, vivid := 1.0, lean := [], lit := 1.0) -> void:
-	var g := at(minute, night, wet)
+static func dress(post: ShaderMaterial, minute: float, night: float, wet: float, inside := false, vivid := 1.0, lean := [], lit := 1.0, snow := 0.0) -> void:
+	var g := at(minute, night, wet, snow)
 	if lean.size() == 2:
 		Mood.grade(g, lean[0], lean[1])
 	post.set_shader_parameter("glow", float(g[1]) * (0.75 if inside else 1.0) * lit)

@@ -159,3 +159,4 @@ APK 连哪台服务器、怎么配正式签名，见 [docs/DEPLOY.md](docs/DEPLO
 
 品类灵感来自人生模拟 RPG。《同岁》的名字、角色、世界观、美术、音乐音效与全部剧情均为原创（声音全部程序合成，没有采样，见 docs/AUDIO.md）；
 「河畔里」是虚构的地方，城市氛围取自天津市区，不涉及真实店铺与品牌。
+站姿的底子和几段舞步抽自 CMU 的动作捕捉库（[出处与许可](tools/art/life/README.md)）：The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.

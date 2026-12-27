@@ -438,11 +438,18 @@ func _run() -> void:
 		var both := _doing({"xp": 14.0, "s": {"body": 0.04}, "money": 0, "made": {"title": "一脚没踩着的一支", "text": "从头到尾，一脚没踩着。末了 TA 轻轻踩了你一下，说，欠的还了。", "q": 84, "with": true}}, 9)
 		for r in ["qing", "mei"]:
 			both.who[r].merge({"id": "dance", "way": "dn_two", "st": "do", "make": null}, true)
-		_world(_doing(null, 8), "square_dance", "river_rail", "square_dance")
-		await _wait(0.6)
+		var before := both.duplicate(true)
+		for r in ["qing", "mei"]:
+			before.who[r].last = null
+			before.who[r].k = 8
+		_world(before, "square_dance", "river_rail", "square_dance")
+		await _wait(6.0)
 		_world(both, "square_dance", "river_rail", "square_dance")
 		await _wait(2.4)
 		await _snap("dance")
+		for n in 3:   # 看步子动没动
+			await _wait(0.55)
+			await _snap("dance_%d" % n)
 		await _wait(6.0)
 	# 过日子那四样：手上在做的、旁边等着日子的，照片那样连成品一起
 	for d: Array in [
@@ -621,7 +628,7 @@ func _ink() -> void:
 	up.who.qing.merge({"id": "ink", "way": "ik_give", "make": null}, true)
 	ta_off = 260
 	_world(up, "side_couplets", "hall_stool")
-	await _wait(3.0)
+	await _wait(6.0)
 	main.world.stage3d.nest({})
 	await _wait(0.4)
 	await _snap("ink_door")

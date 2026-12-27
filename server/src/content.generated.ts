@@ -117907,7 +117907,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
    "minAge": 21,
    "maxAge": 29,
    "flags": [
-    "pu_study_6"
+    "pu_study_7"
    ],
    "notFlags": [
     "left_city"
@@ -119380,7 +119380,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
    ]
   },
   "title": "沈舟来电话",
-  "text": "半夜电话响，是沈舟，说你头一回考过去那天，哭了一路。停了停，又说，别往外讲。",
+  "text": "半夜电话响，是沈舟，说当年头一回输给你，哭了一路。停了停，又说，别往外讲。",
   "options": [
    {
     "id": "me",
@@ -119839,7 +119839,8 @@ var CONTENT_EVENTS_5: Content["events"] = [
    "minAge": 45,
    "maxAge": 57,
    "flags": [
-    "sd_shen"
+    "sd_shen",
+    "pu_study_7"
    ]
   },
   "title": "有什么用",
@@ -120206,7 +120207,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
    ],
    "ta": {
     "flags": [
-     "pu_study_5"
+     "pu_study_7"
     ]
    }
   },
@@ -120833,7 +120834,8 @@ var CONTENT_EVENTS_5: Content["events"] = [
    "minAge": 77,
    "maxAge": 95,
    "flags": [
-    "sd_shen"
+    "sd_shen",
+    "pu_study_7"
    ]
   },
   "title": "末一道",
@@ -158684,7 +158686,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "155e8979bcae",
+ "version": "07b3829e6d29",
  "drama": {
   "recall": {
    "letter": {

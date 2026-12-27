@@ -89,6 +89,26 @@ function folkCalled(s: LifeState, c: Content, role: Role, way: string): void {
   for (var who in f.tie[role]) if (folkHere(f.who[who])) folkNearCapped(s, c, role, who, c.folk!.call / 5);
 }
 
+/** 坐在楼下唠的（不去谁家的那几种）：三轮里有一轮，嘴上说的是街坊家这几年真出的事，刚说过的不重 */
+function folkGossip(x: PartRound): void {
+  var f = x.s.folk, d = x.s.free && x.s.free.who[x.role], list: string[] = [];
+  if (!f || !d || x.t.step || x.t.made || folkFind(x.c, x.way.id.split("_")[1]) || freeRand(x.s) > 0.35) return;
+  folkDefs(x.c).forEach(function (def) {
+    var life = f!.who[def.id];
+    life && life.news.split(";").forEach(function (n) {
+      var p = n.split(","), turn = n && f!.age - Number(p[0]) <= FOLK_FRESH ? def.turns.filter(function (t) { return t.id === p[1]; })[0] : null; // meet 不在 turns 里
+      if (turn && !(d!.heard && d!.heard[turn.text] !== undefined)) list.push(turn.text);
+    });
+  });
+  if (!list.length) return;
+  x.t.say = list[Math.floor(freeRand(x.s) * list.length)];
+  if (!d.heard) d.heard = {};
+  d.heard[x.t.say] = d.k;
+}
+
+/** 几年里的事还算新鲜 */
+var FOLK_FRESH = 4;
+
 /** 发给客户端的：两个人同一份。谁身上有什么记号、出过哪些事、和谁处到几分。字在内容里，这儿只有短的代号 */
 function folkView(s: LifeState, c: Content): any {
   var f = s.folk;
@@ -166,7 +186,7 @@ var PART_FOLK: LifePart = {
     });
   },
   round: function (x) {
-    if (x.def.line === "folk") { folkCalled(x.s, x.c, x.role, x.way.id); return; }
+    if (x.def.line === "folk") { folkCalled(x.s, x.c, x.role, x.way.id); folkGossip(x); return; }
     var def = folkCoach(x.s, x.c, x.role, x.def.id);
     if (def) folkNearCapped(x.s, x.c, x.role, def.id, x.c.folk!.round);
   },

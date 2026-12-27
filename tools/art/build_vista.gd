@@ -93,6 +93,20 @@ const PLACES := {
 		],
 		"walls": [], "trees": 0,
 	},
+	# 灯塔岛：一道岬角伸进海里，上头平、边上是崖（mesa：脊两边平的那一截多宽），灯塔立在尖上（beacon3d.gd）。
+	# surf：海面多高；贴着岸线另烘一圈浅水，浪花画在上头（art3d/vista/beacon_surf.res）
+	"beacon": {
+		"x": [-150.0, 190.0], "z": [-5.0, -205.0], "cols": 220, "rows": 128, "floor": -4.6, "slope": 2.7, "round": 0.0, "rough": 0.32, "mesa": 4.6, "surf": -0.9,
+		"ridges": [
+			[[10, -35, 4.2], [15, -36, 4.7], [22, -38, 5.3], [32, -41, 6.2], [44, -38, 7.4], [57, -33, 8.4], [70, -30, 9.5], [100, -30, 11.0], [190, -34, 12.0]],
+			[[64, -28, 8.6], [57, -20, 5.2], [52, -12, 2.2], [50, -5, 0.2]],
+			[[-150, -1.6, 0.0], [190, -1.6, 0.0]],
+			[[-60, -30, 4.6], [-40, -27, 3.0], [-27, -30, 1.8]],
+			[[-96, -150, 11.0], [-70, -156, 17.0], [-46, -150, 9.0]], [[-10, -186, 7.0], [14, -190, 12.0], [34, -186, 6.0]], [[66, -176, 13.0], [104, -184, 22.0], [140, -176, 14.0]],
+		],
+		"towers": [[-9, -46, 2.5, 6.2], [-14, -52, 3.6, 10.5], [-5.5, -53, 1.7, 3.6], [-23, -64, 4.2, 8.0], [3.6, -40.5, 1.5, 2.6]],
+		"walls": [], "trees": 90, "dry": 3.0, "bare": [[2.0, -48.0, 29.0]],
+	},
 }
 const TILE := 47.0      ## 一条多宽（米）：整片山是一件的话，镜头外的那大半也得交给显卡算
 var fbm := FastNoiseLite.new()
@@ -148,6 +162,10 @@ func _height(p: Dictionary, x: float, z: float) -> float:
 			var top := lerpf(r[i][2], r[i + 1][2], t)
 			# 近脊陡、远了缓：山是尖的，谷是圆的
 			var e := minf(d, 60.0)
+			if p.has("mesa"):      # 岬角：上头平平的一截，到边上一下子落下去
+				var w := float(p.mesa) * (1.0 + 0.45 * fbm.get_noise_2d(x * 2.2 + 90.0, z * 2.2))
+				best = maxf(best, top - 0.10 * minf(d, w) - p.slope * maxf(d - w, 0.0))
+				continue
 			best = maxf(best, top - p.slope * d * (1.0 + 4.0 / (d + 6.0)) + 0.0048 * float(p.get("round", 1.0)) * e * e)
 	var far := clampf(-z / 160.0, 0.0, 1.0)
 	var rib := 1.0 - absf(fbm.get_noise_2d(x * 1.6 + 40.0, z * 1.6))   # 一道道的山筋
@@ -237,6 +255,8 @@ func _bake(id: String, p: Dictionary) -> void:
 			var dip := clampf(((l.y + r.y + n.y + f.y) * 0.25 - q.y) * 0.9, 0.0, 1.0)
 			var steep := 1.0 - nor.y
 			var stone := smoothstep(0.34, 0.58, steep)
+			if p.has("mesa"):      # 崖：一过坡沿就是石头
+				stone = smoothstep(0.16, 0.34, steep)
 			if p.has("curve"):   # 沙山：法线照坡面算、不跨着脊抹平；g 记离脊多远（vista_land.gdshader 的 crest）
 				var gap := _ridge_gap(p, Vector2(q.x, q.z))
 				var e := clampf(gap * 0.6, 0.04, 4.0)      # 离脊越远看得越宽，坡面上不会一小块一小块地翻
@@ -306,6 +326,8 @@ func _bake(id: String, p: Dictionary) -> void:
 		st.generate_normals()
 		st.commit(mesh)
 		mesh.surface_set_name(2, "wall")
+	if p.has("surf"):
+		_surf(id, p)
 	var path := "res://art3d/vista/%s.res" % id
 	DirAccess.make_dir_recursive_absolute("res://art3d/vista")
 	ResourceSaver.save(_tiles(mesh), path, ResourceSaver.FLAG_COMPRESS)
@@ -313,6 +335,41 @@ func _bake(id: String, p: Dictionary) -> void:
 	for i in mesh.get_surface_count():
 		tris += mesh.surface_get_array_index_len(i) / 3 if mesh.surface_get_array_index_len(i) > 0 else mesh.surface_get_array_len(i) / 3
 	print("✓ %s：%d 面，%d 棵树，%d KB" % [id, tris, made, FileAccess.get_file_as_bytes(path).size() / 1024])
+
+
+## 岸边那圈浅水：贴着海面的一层格子，顶点颜色 r 记那儿多深（0 岸线、1 两米多），浪花照着它一圈圈往岸上推（surf.gdshader）
+func _surf(id: String, p: Dictionary) -> void:
+	var y := float(p.surf)
+	var cell := 0.55
+	var wide := 2.4
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var deep := func(x: float, z: float) -> float:
+		var d := y - _height(p, x, z)
+		for t: Array in p.get("towers", []):
+			d = minf(d, (Vector2(x - t[0], z - t[1]).length() - float(t[2]) * 1.12) * 0.9)
+		return d
+	var nx := int(118.0 / cell)
+	var nz := int(66.0 / cell)
+	var grid := PackedFloat32Array()
+	for j in nz + 1:
+		for i in nx + 1:
+			grid.append(deep.call(-44.0 + i * cell, -5.0 - j * cell))
+	var tris := 0
+	for j in nz:
+		for i in nx:
+			var k := j * (nx + 1) + i
+			var four := [grid[k], grid[k + 1], grid[k + nx + 1], grid[k + nx + 2]]
+			if four.min() > wide or four.max() < -0.25:
+				continue
+			for c: Array in [[0, 0], [0, 1], [1, 0], [1, 0], [0, 1], [1, 1]]:
+				st.set_color(Color(clampf(grid[k + c[1] * (nx + 1) + c[0]] / wide, 0.0, 1.0), 0, 0))
+				st.add_vertex(Vector3(-44.0 + (i + c[0]) * cell, y + 0.03, -5.0 - (j + c[1]) * cell))
+			tris += 2
+	st.index()
+	var path := "res://art3d/vista/%s_surf.res" % id
+	ResourceSaver.save(st.commit(), path, ResourceSaver.FLAG_COMPRESS)
+	print("✓ %s 的浪花：%d 面，%d KB" % [id, tris, FileAccess.get_file_as_bytes(path).size() / 1024])
 
 
 ## 一座石灰岩的山：平地上拔起来，身子直、头圆、脚底往外撇一点；朝哪边歪、哪一面是崖都随机。崖上露石头，别处盖着树

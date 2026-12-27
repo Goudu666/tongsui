@@ -259,6 +259,51 @@
    }
   }
  ],
+ "beacon": [
+  {
+   "id": "be_keeper",
+   "name": "守灯塔的",
+   "at": 2400,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "morning",
+    "am",
+    "pm",
+    "evening",
+    "night"
+   ],
+   "lines": {
+    "childhood": [
+     "灯塔不会走路，所以船才找得着它。"
+    ],
+    "default": [
+     "四只猫，都是坐补给船来的，来了就没走。"
+    ],
+    "old": [
+     "我替别人亮了四十年，船上的人我一个也不认识。"
+    ]
+   }
+  },
+  {
+   "id": "be_boatman",
+   "name": "开渡船的",
+   "at": 590,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "morning",
+    "am",
+    "pm",
+    "evening"
+   ],
+   "lines": {
+    "default": [
+     "末一班看天，不看表。起雾了就都住下。"
+    ]
+   }
+  }
+ ],
  "blossom": [
   {
    "id": "bloom_florist",

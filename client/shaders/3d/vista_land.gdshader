@@ -25,6 +25,7 @@ uniform float thick = 0.0085;   // 空气多厚
 uniform float mist_y = -6.0;    // 雾到多高
 uniform float snow_min = 0.0;   // 高山上的雪不等今天下不下
 uniform float turf = 0.0;       // 1：坡上是草不是树，不画一颗颗的树冠，只有大片的深浅
+uniform float cliff = 0.0;      // 1：草坡边上露着石头的崖（turf 本来不画石头）
 uniform float dune = 0.0;       // 1：沙山。脊像刀刃，朝太阳的一面整片亮、背着的一面整片暗，不管太阳多高
 uniform float lit_wall = 0.0;   // 夜里城墙上的灯亮几成
 
@@ -100,8 +101,13 @@ void fragment() {
 			float comb = n2(vec2(wp.x * 0.16 + wp.z * 0.10, wp.z * 0.62));
 			base *= 1.0 + turf * mix(0.16, 0.05, dune) * (step(0.52, comb) - 0.5) * (1.0 - smoothstep(40.0, 130.0, d));
 		}
-		float stone = smoothstep(0.25, 0.75, COLOR.g + (n2(wp.xz * 0.35 + wp.y) - 0.5) * 0.7) * (1.0 - turf);
+		float stone = smoothstep(0.25, 0.75, COLOR.g + (n2(wp.xz * 0.35 + wp.y) - 0.5) * 0.7) * max(1.0 - turf, cliff);
 		vec3 rk = rock * (0.82 + 0.3 * n2(vec2(wp.x + wp.z, wp.y * 2.6) * 0.8));
+		if (cliff > 0.0) {   // 崖：边一刀切，竖着的裂缝、横着的层，水线上头一道湿的
+			stone = smoothstep(0.42, 0.50, stone);
+			float crack = n2(vec2((wp.x - wp.z) * 1.3, wp.y * 0.35)) * 0.6 + n2(vec2((wp.x + wp.z) * 0.5, wp.y * 2.4)) * 0.4;
+			rk = rock * mix(0.70, 1.08, smoothstep(0.38, 0.46, crack)) * mix(0.62, 1.0, smoothstep(-0.55, -0.25, wp.y + 0.3 * n2(wp.xz)));
+		}
 		base = mix(base * mix(1.0, 0.72 + 0.42 * smoothstep(0.0, 0.55, crown), fine), rk, stone);
 		lit = smoothstep(-0.06, 0.20, dot(mix(bump, n, stone), to_sun));
 		if (dune > 0.0) {

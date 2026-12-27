@@ -42,7 +42,7 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 	_base_mats()
 	extra_mats.merge({
 		"white": [6, "#ffffff", "#000000", Vector2.ONE, 0.92, 0.35, 0.28, 0.06, 0.0],
-		"paint_wall": [6, "#ffffff", "#000000", Vector2.ONE, 0.94, 0.30, 0.25, 0.05, 0.0],
+		"paint_wall": [0, "#ffffff", "#000000", Vector2.ONE, 0.94, 0.30, 0.25, 0.05, 0.0],
 		"boards": [10, "#b08252", "#84603c", Vector2(0.14, 1.0), 0.66, 0.8, 0.2, 0.14, 0.0],
 		"tile_red": [2, "#9c6250", "#7a4232", Vector2(0.4, 0.4), 0.7, 1.0, 0.35, 0.10, 0.0],
 		"tile_mint": [2, "#d5e2d8", "#a9c0b6", Vector2(0.4, 0.4), 0.5, 1.0, 0.2, 0.06, 0.0],
@@ -51,7 +51,7 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 		"lanebrick": [2, "#a08f7e", "#6f6257", Vector2(0.24, 0.12), 0.9, 1.0, 0.5, 0.16, 0.0],
 		"rooftile": [11, "#66605f", "#000000", Vector2(0.2, 0.26), 0.8, 1.2, 0.3, 0.12, 0.0],
 	})
-	(_mat("paint_wall") as ShaderMaterial).set_shader_parameter("keep", 0.55)   # 刷过的墙本来多亮就多亮，人站在前头才显
+	(_mat("paint_wall") as ShaderMaterial).set_shader_parameter("keep", 0.8)   # 刷过的墙本来多亮就多亮，人站在前头才显
 	for x: float in AT.values():
 		open_dry.append(_dry_lo.size())
 		_dry(Vector3(x, -0.05, ZB - 0.3), Vector3(x + WIDE, TOP + 0.05, ZF + 0.2))

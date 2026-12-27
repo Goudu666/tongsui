@@ -1587,6 +1587,9 @@ func _tint_leaves() -> void:
 		elif kind == "poplar":      # 胡杨：秋天金黄，不红；别的时候也比别的树黄一点
 			a = {"spring": Color("#5d7d3e"), "autumn": Color("#c98a1c")}.get(season, Color("#4a7440"))
 			b = {"spring": Color("#b4c662"), "autumn": Color("#ffd23c")}.get(season, Color("#9ab854"))
+		if kind == "pine":          # 海边的松：一年到头墨绿
+			a = Color("#23493f")
+			b = Color("#7f9c50") if season != "winter" else Color("#6a8458")
 		if kind == "hedge":
 			a = Color("#24463f")
 			b = Color("#5a7d4a")
@@ -1599,7 +1602,7 @@ func _tint_leaves() -> void:
 			b = b.darkened(0.42)
 		mat.set_shader_parameter("leaf", a)
 		mat.set_shader_parameter("leaf2", b)
-		(f[0] as Node3D).visible = season != "winter" or kind in ["hedge", "bamboo"]
+		(f[0] as Node3D).visible = season != "winter" or kind in ["hedge", "bamboo", "pine"]
 
 
 ## 颜色跟着歌走（stage3d 在换图、长大的时候喊）：树叶和水一起偏过去

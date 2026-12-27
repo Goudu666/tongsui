@@ -181,7 +181,7 @@ func _run() -> void:
 				bw = maxf(bw, scape._weight(c, zone_centers[zid], 500.0, 0, "summer"))
 		_ok(found and bw > 0.0, "新铺底声 %s 在 %s 的权重应该大于 0（实测 %.3f）" % [bed_name, zid, bw])
 	# 离城远的地方听不见城里：车流、汽车喇叭、学校的铃传不到长城和草原，风和虫声还在
-	for zid: String in ["wall_high", "snow_yard", "sand", "step_ovoo", "li_pier", "du_slope"]:
+	for zid: String in ["wall_high", "snow_yard", "sand", "step_ovoo", "li_pier", "du_slope", "be_meadow"]:
 		_ok(zone_centers.has(zid), "缺少测试地点：" + zid)
 		for cfg: Dictionary in table.beds + table.shots:
 			var f := str(cfg.get("file", (cfg.get("files", [""]) as Array)[0]))

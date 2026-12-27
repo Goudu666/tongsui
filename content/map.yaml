@@ -1229,6 +1229,36 @@ actions:
     requires: { hours: [1200, 1440] }
     needs: { mood: 15, energy: 5 }
     together: { needs: { mood: 9 }, bond: { close: 2 }, text: 沙子还留着白天的热。躺着看天，看久了觉得是自己在往上掉。 }
+  # 灯塔岛（beacon.yaml）：看海、看灯、逗猫不要钱
+  - id: sea_far
+    label: 看一会儿海
+    minutes: 30
+    needs: { mood: 11 }
+    together: { needs: { mood: 7 }, bond: { close: 2 }, text: 一条船从左边走到右边，走了半个钟头。你们谁也没催谁。 }
+  - id: beacon_turn
+    label: 看灯塔转
+    minutes: 40
+    requires: { hours: [1110, 1440] }
+    needs: { mood: 15 }
+    together: { needs: { mood: 8 }, bond: { close: 2 }, text: 光扫过来一下，看得见 TA 的脸。扫过去，又没了。你们数着，等下一下。 }
+  - id: beacon_cat
+    label: 喂灯塔上的猫
+    minutes: 20
+    needs: { mood: 10 }
+    together: { needs: { mood: 6 }, bond: { close: 1 }, text: 四只猫，三只围着 TA。剩下那只看了看你，也过去了。 }
+  - id: beacon_chess
+    label: 跟守塔人下盘棋
+    minutes: 60
+    requires: { hours: [360, 1260] }
+    needs: { mood: 11 }
+    stats: { mind: 0.12 }
+    together: { needs: { mood: 6 }, bond: { close: 1 }, text: 你走棋，TA 在旁边直吸气。守塔的说，观棋的比下棋的累。 }
+  - id: lens_wipe
+    label: 上去帮着擦灯罩
+    minutes: 50
+    requires: { hours: [360, 1080] }
+    needs: { mood: 12, energy: -7 }
+    together: { needs: { mood: 7 }, bond: { close: 2 }, text: 一百零八级台阶，一人一块布。隔着玻璃，TA 的脸让棱镜切成了好几个。 }
   # 花堤（blossom.yaml）：看花、荡秋千不要钱
   - id: lane_stroll
     label: 往林荫道里走走

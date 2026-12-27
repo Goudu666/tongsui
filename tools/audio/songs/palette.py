@@ -84,7 +84,7 @@ def m_teen(s, seq, key="m"):
     """单簧管，底下跟着一点哼唱。"""
     N = s.notes(seq, key)
     v = vox_line(N, ["u", "ua", "a", "o"], s.n, .05, (5.4, 14, .3), .13, .02, .12, 43, 3, 9)
-    x = comp(peak(hp(mix((font(N, s.n, 0, 71), 1), (v, .3)), 180), 2800, .8, 2), -20, 3, .006, .1)
+    x = comp(peak(hp(mix((font(N, s.n, 0, 71), .6), (v, 1)), 180), 2800, .8, 2), -20, 3, .006, .1)
     return verb(pingpong(pan(x, .12), s.t(.75), .36, .18), 1.8, .22)
 
 
@@ -92,7 +92,7 @@ def m_young(s, seq, key="m"):
     N = s.notes(seq, key)
     v1 = vox_line(N, ["a", "a", "a", "o", "a"], s.n, .05, (5.6, 20, .26), .05, .014, .1, 2, 3, 9)
     v2 = mono_line(N, s.n, .05, 5, 12, .8, 0, 1400, 2200, .3, .8, .01, .12, (5.6, 14, .28), s=.8, seed=2)
-    x = comp(peak(peak(hp(mix((v1, 1), (v2, .45)), 240), 3000, .8, 2.5), 500, .8, -1.5), -20, 3, .005, .1)
+    x = comp(peak(peak(hp(mix((v1, 1), (v2, .2)), 240), 3000, .8, 2.5), 500, .8, -1.5), -20, 3, .005, .1)
     return verb(pingpong(pan(chorus(x, .0015, .5, .35), .12), s.t(.75), .35, .2), 1.6, .2)
 
 
@@ -102,7 +102,7 @@ def m_middle(s, seq, key="m"):
     v = vox_line([n[:4] for n in N], ["u", "ua", "o", "a"], s.n, .07, (5, 16, .3), .12, .025, .14, 45, 3, 9)
     y = mono_line([n[:4] for n in N], s.n, .07, 2, 6, .5, 0, 700, 1300, .25, .9, .02, .1, (5, 14, .3), s=.85, seed=46)     # 话筒管那种含着说的合成器
     br = flute([(a, d, m - 12, v) for a, d, m, v, *_ in N], s.n, key)                   # 底下垫一支低八度的长笛，给嗓子一口气
-    x = mix((v, 1), (y, .35), (br, .3))
+    x = mix((v, 1), (y, .12), (br, .3))
     x = comp(peak(peak(hp(x, 200), 700, .8, -1.5), 3000, .8, 3), -20, 2.5, .01, .12)
     return verb(pingpong(pan(x, .12), s.t(.75), .3, .12), 1.9, .26)
 

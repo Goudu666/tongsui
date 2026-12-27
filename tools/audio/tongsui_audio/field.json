@@ -114,5 +114,9 @@
  "work_ball_c": {"id": "381410", "set": "eval", "by": "fattirewhitey", "title": "Outdoor Basketball Shot.wav", "sha": "fda393b6f1362f2818a25f2179a04fb22fdd1a24026017a03f28c301f0e50359", "cut": [4.665, 0.34], "hp": 40},
  "work_kick_a": {"id": "88499", "set": "dev", "by": "shakaharu", "title": "ball tap catch basketball.wav", "sha": "dbbc5f4eb370cb7d5a1e558e13cc3144caa8dc58bb3f1083559a530f06868cc3", "cut": [3.86, 0.22], "hp": 45},
  "work_kick_b": {"id": "88499", "set": "dev", "by": "shakaharu", "title": "ball tap catch basketball.wav", "sha": "dbbc5f4eb370cb7d5a1e558e13cc3144caa8dc58bb3f1083559a530f06868cc3", "cut": [8.92, 0.22], "hp": 45},
- "work_kick_c": {"id": "88499", "set": "dev", "by": "shakaharu", "title": "ball tap catch basketball.wav", "sha": "dbbc5f4eb370cb7d5a1e558e13cc3144caa8dc58bb3f1083559a530f06868cc3", "cut": [10.835, 0.22], "hp": 45}
+ "work_kick_c": {"id": "88499", "set": "dev", "by": "shakaharu", "title": "ball tap catch basketball.wav", "sha": "dbbc5f4eb370cb7d5a1e558e13cc3144caa8dc58bb3f1083559a530f06868cc3", "cut": [10.835, 0.22], "hp": 45},
+ "voice_a": {"id": "211628", "set": "eval", "by": "maurolupo", "title": "Aaahh", "sha": "500d114c54277602e7900d18090fdd1ac5bb6821c7b1fede5cfcd389d1c94ca9", "cut": [0.6, 5.4]},
+ "voice_u": {"id": "211629", "set": "eval", "by": "maurolupo", "title": "Uuuhh", "sha": "8e7f4fcff56c8eb8b4fab5c44ea5de71723a5f40936a0062c24a328a26291067", "cut": [0.6, 5.6]},
+ "voice_la": {"id": "213259", "set": "eval", "by": "maurolupo", "title": "Girl sings \"Laa\"", "sha": "45b36dff22a40688655229ba2a3ef2943b6d6e3d9ee3c6ceff9d878fb1518d81", "cut": [0.6, 4.2]},
+ "voice_lo": {"id": "213258", "set": "eval", "by": "maurolupo", "title": "Man Sings \"Looo\"", "sha": "ad73cc1d29b4e8783715f7cea0028d90132234ce85e06393e14c682d2e2d552e", "cut": [0.7, 2.0]}
 }

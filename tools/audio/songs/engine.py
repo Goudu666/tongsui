@@ -227,7 +227,10 @@ VOWEL = {  # 女声的五个共振峰（Hz, dB, 带宽）
 
 
 def vox_line(notes, vowels, n, glide=0.06, vib=(5.6, 22, 0.28), breath=0.05, a=0.02, r=0.09, seed=0, layers=2, det=7):
-    """人声切片那种主音：声带脉冲过五个共振峰，元音一个音一个音地换。不唱字，只有「啊、哦、呜」。"""
+    """人声：有录音就让真人的嗓子唱（voice.py）；没有，才用声带脉冲过五个共振峰。元音一个音一个音地换，不唱字。"""
+    from . import voice
+    if voice.ready() and notes:
+        return voice.line(sorted(notes), vowels, n, glide, vib, breath, seed, layers)
     f, amp, e = _contour(notes, n, glide, a, r, vib, 0.15, 0.9)
     g = rng("vox", seed)
     kn = np.arange(0, n + 2205, 2205)

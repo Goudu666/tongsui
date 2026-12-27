@@ -587,7 +587,8 @@ for (let seed = 1; seed <= LIVES; seed++) {
   const career = (id) => id.replace(/_r[12]$/, "");
   const careerSeen = new Set([...trackSeen].map(career));
   // 后厨、报馆这几行要先有本事才收（docs/WORK.md），抽样的人碰不上几回：去报到、走上哪条路、升两级换哪条，由 work.test 一行一行钉着
-  const hired = new Set(C.story.events.concat(C.events).find((e) => e.id === "m_job").options.filter((o) => o.hidden).flatMap((o) => o.effects.flags ?? []));
+  const ways = C.events.find((e) => e.id === "m_job").options, given = (hide) => ways.filter((o) => !!o.hide === hide).flatMap((o) => o.effects.flags ?? []);
+  const hired = new Set(given(true).filter((f) => !given(false).includes(f)));
   for (const t of C.tracks.filter((x) => x.duty && !practised.tracks.has(x.id) && !hired.has(career(x.id)) && (x.requires.minAge ?? 0) <= 40 && (x.requires.maxAge ?? 99) >= 40)) assert.ok(careerSeen.has(career(t.id)), `没有人走上「${t.label}」这条路`);
   for (const f of ["p_wall_names", "p_capsule", "p_pigeon", "p_promise", "p_seaside", "p_lovers", "p_married", "p_partners", "p_reunited", "took_over"]) {
     assert.ok((flagsSeen.get(f) ?? 0) > 0, `故事线索 ${f} 从来没被打上`);

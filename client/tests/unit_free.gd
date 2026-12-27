@@ -11,6 +11,7 @@ class FakeNet extends "res://scripts/net/lifeline_client.gd":
 
 
 const T := preload("res://scripts/pursuit/free_text.gd")
+const P := preload("res://scripts/ui/palette.gd")
 const Bits := preload("res://scripts/pursuit/free_bits.gd")
 const OP := preload("res://scripts/net/protocol.gd")
 
@@ -72,6 +73,9 @@ func _texts() -> void:
 	check(is_equal_approx(T.span(c, 1), 60.0), "第 1 级到第 2 级要 60")
 	check(is_equal_approx(T.bar(c, [1, 50, 0], 30.0, 12.0), 0.6), "这一轮走过的一半也画上去")
 	check(T.bar(c, [1, 50, 1], 0.0, 12.0) == 1.0 and T.pct_text([1, 50, 1]) == "长大了才上得去", "岁数压着：满着，写明白")
+	var caps := {"pursuits": {"caps": [[12, 5], [18, 8]]}}
+	check(T.grown(caps, 8) == "12 岁才上得去" and T.grown(caps, 12) == "18 岁才上得去", "岁数压着：写明几岁")
+	check(T.home_spot("yard_corner_qing", "music") == "家里，放琴的那个角" and T.home_spot("desk_mei") == "家里，书桌跟前" and T.home_spot("river_rail") == "", "家里的点位写成哪儿")
 	check(T.pct_text([3, 40, 0]) == "离 4 级还差 60%" and T.pct_text([10, 0, 0]) == "到顶了", "还差多少")
 	check(T.floats({"xp": 12.0, "s": {"mind": 0.03, "charm": 0.08}}, {"mind": 50.4, "charm": 30.6}).map(func(r): return r[0]) == ["熟练度", "心智"], "满一分的那项归爽感层飘，这里不重飘")
 	var makes := {"makes": [{"id": "a"}, {"id": "b"}, {"id": "c", "again": true}, {"id": "d", "keep": false}]}
@@ -152,6 +156,32 @@ func _run() -> void:
 	check(str(ui._say.qing.text) == "这一口气长了", "头上冒一句")
 	ui._process(0.1)
 	check(ui._shown is Bits.LevelUp, "先演升级")
+	# 升级那张：哪样爱好、哪一级的叫法都写得全，也不宽过两排按钮当中
+	var cut := []
+	for h in main.content.get("pursuits", {}).get("list", []):
+		for i in (h.ranks as Array).size():
+			var up := Bits.LevelUp.new(P.QING, str(h.name), i + 1, str(h.ranks[i]), [])
+			if up.rank_x() + P.display().get_string_size(up.rank, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_BODY).x > up.size.x - 24.0 or up.size.x > 1000.0:
+				cut.append(up.accessibility_name)
+			up.free()
+	check(cut.is_empty(), "升级那张写不全：%s" % str(cut))
+	var bar: Rect2 = ui._shown.get_rect()
+	check(bar.position.x > ui.go_key.get_rect().end.x and bar.end.x < ui.swap_key.position.x, "升级那张在两边按钮当中，谁也不压")
+	# 头一世的小纸条讲的都是往前过日子：岁数停着的时候让开，也不出新的
+	main.guide._tip.visible = true
+	main.guide._tip_id = "auto"
+	main.guide._process(0.1)
+	check(main.guide._tip.modulate.a == 0.0, "停下来做爱好：小纸条让开")
+	main.guide._tip.visible = false
+	# 性子、外号那两张要我说一句的卡也等一等：别在他正练着的时候盖上来
+	main.natures.list = [{"at": 19, "mine": null, "ta": true}]
+	main.nicks.view = {"ask": "new", "answer": false, "mine": null, "theirs": null, "list": [], "max": 4}
+	for i in 40:
+		main.natures._process(0.5)
+		main.nicks._process(0.5)
+	check(not main.modal.visible, "正练着，不拿卡来问")
+	main.natures.reset()
+	main.nicks.reset()
 	ui._shown.pressed.emit()
 	check(sent({"do": "zz_flute", "way": "zz_street"}) == 1, "点升级那张，换成新开的做法")
 	world(doing({"k": 2, "last": {"xp": 12.0, "s": {}}}), {"zz_flute": [2, 3, 0]})
@@ -174,6 +204,15 @@ func _run() -> void:
 	check(sent({"do": "zz_flute", "way": "zz_blow"}) == 2, "接着做刚才那样")
 	ui.go_key.pressed.emit()
 	check(sent({"go": true}) == 1, "接着往前过")
+	# 十级往上：条接着走，满一层有横幅
+	var high := doing()
+	high.who.qing["last"] = {"xp": 10.0, "s": {"charm": 0.04}, "money": 0, "ring": 3}
+	high.who.qing["k"] = 77
+	var before: int = ui._queue.size()
+	world(high, {"zz_flute": [10, 20, 0, 3]})
+	ui._process(0.1)
+	check(ui.strip.k < 0.6 and ui.strip.rank == "功夫第 3 层" and ui.strip.sub.begins_with("功夫第 4 层"), "到顶以后条还在走：%s，%s" % [ui.strip.rank, ui.strip.sub])
+	check(ui._queue.size() > before or ui._shown != null and ui._shown.get("ring") == 3, "满一层有横幅")
 	# 坎
 	var hard := doing()
 	hard.who.qing["wall"] = {"lv": 4, "left": 6, "text": "老是断在同一个地方", "fee": 8}
@@ -216,6 +255,12 @@ func _run() -> void:
 	check(ui.ask_box.get_child_count() == 3, "TA 叫我一起")
 	(ui.ask_box.get_child(1) as Button).pressed.emit()
 	check(sent({"do": "zz_flute", "way": "zz_blow", "duo": true}) == 1, "坐下一起")
+	check(T.calling("小满", {"name": "弹给 TA 听", "near": "hear"}) == "小满要弹给你听", "叫我去听")
+	check(T.doing({}, {"st": "hear"}) == "坐在旁边听", "听着的那个")
+	ui.on_msg({"ask": "near", "by": "mei", "id": "zz_flute", "way": "zz_blow"})
+	check(ui.ask_box.visible, "叫我过去")
+	ui._go_near()
+	check(sent({"near": true}) == 1 and not ui.ask_box.visible, "过去")
 	ui._process(0.1)
 	check(ui.entry.visible, "入口又回来了")
 	# 站着做的，话摆在脸旁边：不盖脸，不压角上的牌子

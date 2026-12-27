@@ -92,7 +92,7 @@ void sky() {
 			float t = TIME * 0.0016 + cloud_at;
 			float k = clamp(cloud_amt * 2.8, 0.0, 1.0);
 			vec4 w = cloud_row(cloud_tex, at, t * 0.6, 2.6, 0.05, ROW_HIGH, sun, low, cloud_col, mix(cloud_shadow, mid, 0.55), disc_col);
-			c = mix(c, w.rgb, w.a * k * 0.60 * (1.0 - night_k * 0.5));
+			c = mix(c, w.rgb, w.a * k * 0.38 * (1.0 - night_k * 0.5));
 			w = cloud_row(cloud_tex, at, t + 0.4, 1.45, -0.012, ROW_FAR, sun, low, cloud_col, cloud_shadow, disc_col);
 			c = mix(c, mix(w.rgb, horizon, 0.42 - 0.25 * smoothstep(0.0, 0.10, at.y)), w.a * k * 0.92);
 			w = cloud_row(cloud_tex, at, t * 1.7, 2.0, 0.035, ROW_NEAR, sun, low, cloud_col, cloud_shadow, disc_col);

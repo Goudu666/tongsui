@@ -227,7 +227,10 @@ VOWEL = {  # 女声的五个共振峰（Hz, dB, 带宽）
 
 
 def vox_line(notes, vowels, n, glide=0.06, vib=(5.6, 22, 0.28), breath=0.05, a=0.02, r=0.09, seed=0, layers=2, det=7):
-    """人声切片那种主音：声带脉冲过五个共振峰，元音一个音一个音地换。不唱字，只有「啊、哦、呜」。"""
+    """人声：有录音就让真人的嗓子唱（voice.py）；没有，才用声带脉冲过五个共振峰。元音一个音一个音地换，不唱字。"""
+    from . import voice
+    if voice.ready() and notes:
+        return voice.line(sorted(notes), vowels, n, glide, vib, breath, seed, layers)
     f, amp, e = _contour(notes, n, glide, a, r, vib, 0.15, 0.9)
     g = rng("vox", seed)
     kn = np.arange(0, n + 2205, 2205)
@@ -269,7 +272,17 @@ def fm(m, dur, vel=0.8, ratio=1.0, idx=1.6, idec=0.6, dec=2.2, r=0.25, tine=0.12
 # ------------------------------------------------------------ 音色库 ----
 
 def font(notes, n, bank, prog, ch_n=8, slide_t=0.05, vib=None, gain=1.0, sustain=None):
-    """用 MuseScore_General（MIT）弹一整轨，留着立体声。notes: (秒, 秒, midi, 力度0~1[, 从差几个半音滑进来])。"""
+    """弹一整轨，留着立体声。notes: (秒, 秒, midi, 力度0~1[, 从差几个半音滑进来])。
+    有真录音的乐器用 live.py 里的采样库弹，响度对齐到 MuseScore_General（MIT）那一版；没有的就用后者。"""
+    from . import live
+    y = live.play(notes, n, bank, prog, slide_t, vib) if sustain is None else None
+    if y is not None:
+        like = loud(_gm(notes, n, bank, prog, ch_n, slide_t, vib))
+        return y * db(like - loud(y)) * gain
+    return _gm(notes, n, bank, prog, ch_n, slide_t, vib) * gain
+
+
+def _gm(notes, n, bank, prog, ch_n=8, slide_t=0.05, vib=None):
     import fluidsynth as fsmod
     s = _font()
     fs = s.fs
@@ -326,7 +339,7 @@ def font(notes, n, bank, prog, ch_n=8, slide_t=0.05, vib=None, gain=1.0, sustain
         else:
             fs.pitch_bend(c, int(b / 12 * 8191))
     run(n)
-    return out[:n].astype(np.float64) * gain
+    return out[:n].astype(np.float64)
 
 
 DETUNED = {(0, 52), (0, 53), (0, 65), (0, 48), (20, 48), (0, 60)}   # 录得偏的几件，先量一下再弹
@@ -597,11 +610,12 @@ def loud(x):
 class Song:
     STEMS = ("drums", "base", "qing", "mei", "he", "night")
 
-    def __init__(self, bpm, bars, swing=0.0, tail=0.0, human=0.004, name=""):
-        self.bpm, self.bars, self.swing, self.human, self.name = bpm, bars, swing, human, name
-        self.n = n_of(bars * 4 * 60 / bpm + tail)
+    def __init__(self, bpm, bars, swing=0.0, tail=0.0, human=0.004, name="", beats=4):
+        self.bpm, self.bars, self.swing, self.human, self.name, self.beats = bpm, bars, swing, human, name, beats
+        self.n = n_of(bars * beats * 60 / bpm + tail)
         self.stems = {k: np.zeros((self.n, 2)) for k in self.STEMS}
         self.tracks = {}
+        self.parts = {}                                      # 一件一件的，听音模型「抽掉谁更好」用
         self.kicks = []
 
     def t(self, beat):
@@ -678,6 +692,7 @@ class Song:
         y = x * g
         self.stems[stem] += y
         self.tracks[name] = (stem, lu, float(np.abs(y).max()))
+        self.parts[name] = y.astype(np.float32)
         return y
 
     def auto(self, x, pts):
@@ -689,7 +704,7 @@ class Song:
         """整首的起伏：[(小节, dB), …] 台阶式，主旋律只跟着动一部分。"""
         e = np.zeros(self.n)
         for b, d in pts:
-            e[int(self.t(b * 4) * SR):] = d
+            e[int(self.t(b * self.beats) * SR):] = d
         e = uniform_filter1d(e, n_of(0.02))
         for k in self.STEMS:
             if k in stems:
@@ -697,11 +712,18 @@ class Song:
             elif k in ("qing", "mei"):
                 self.stems[k] *= db(e * lead)[:, None]
 
+    def warm(self, low=2.5, mid=-3.0, body=1.0, air=0.0):
+        """整首往下沉一点：弦、拨片、镲都挤在两三千赫兹，不收这一刀就吵；两百赫兹上下垫厚，听着才像在一间屋子里。
+        每条分轨同样处理，加起来还是那首歌。dB：low 150 Hz 以下，body 320，mid 2600，air 7500 以上。"""
+        for k, x in self.stems.items():
+            x = peak(peak(shelf(x, 150, low, high=False), 2600, .55, mid), 320, .8, body)
+            self.stems[k] = shelf(x, 7500, air) if air else x
+
     def bloom(self, spans, side=4.5, air=3.5, dair=3.5):
         """副歌掀开：伴奏和「合」的两边（250 Hz 以上）推开，伴奏和鼓的高频各亮一档。spans: [(起小节, 止小节), …]"""
         e = np.zeros(self.n)
         for a, b in spans:
-            e[int(self.t(a * 4) * SR):int(self.t(b * 4) * SR)] = 1
+            e[int(self.t(a * self.beats) * SR):int(self.t(b * self.beats) * SR)] = 1
         e = uniform_filter1d(e, n_of(0.015))[:, None]
         for k in ("base", "he", "drums"):
             x = self.stems[k]

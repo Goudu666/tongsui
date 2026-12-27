@@ -1,4 +1,5 @@
 """middle《阳台灯》：neo-soul，84 BPM，32 小节。底鼓钉在格子上，军鼓和电钢往后拖。旋律还是那段，换成吉他的八度和含着唱的嗓子，说得慢了。"""
+from .band import drums as real_kit
 from .engine import *
 from .palette import *
 from .theme import *
@@ -35,12 +36,8 @@ def build():
         if b in cho:
             rd += [(o + i, .5 if i % 2 else .35) for i in range(4)] + [(o + i + .75, .22) for i in (0, 2)]
     s.kicks = [x for x, _ in k]
-    s.put("drums", "kick", s.hits(k, kick(50, 140, .03, .17, .15, 1.4), "k", human=0), -21)
-    s.put("drums", "snare", verb(s.hits(sn, lambda v, i: mix((fit(kit("drum_snare_soft")(v, i), snare(180, .1)), 1), (lp(snare(172, .08), 5000), .45), (fit(shot("perc_snap"), snare(180, .1)), .3)), "s", late=.02), .7, .16), -21.5)
-    s.put("drums", "ghost", s.hits(gh, kit("drum_snare_soft", .5, (1200, 3500)), "g", late=.012), -34)
-    s.put("drums", "hat", lp(s.hits(hh, lambda v, i: hp(kit("drum_cymbal_closed", .4, (5000, 13000))(v, i), 3500), "h", late=.008, p=.15), 11000), -32.5)
-    s.put("drums", "ride", hp(lp(s.hits(rd, kit("drum_cymbal_soft", .2, (4000, 9000)), "rd", p=-.3), 8500), 1800), -35)
-    s.put("drums", "crash", verb(s.hits([(B(CH1), .8), (B(CH2), .9), (B(OUT), .7)], lp(shot("drum_cymbal_soft"), 8500), "cr"), 1.6, .2), -36)
+    crash = [(B(CH1), .8), (B(CH2), .9), (B(OUT), .7)]
+    s.put("drums", "kit", real_kit(s, {"k": k, "s": [(a, v * .85) for a, v in sn] + [(a, v * .5) for a, v in gh], "h": hh, "r": rd, "c": crash}, tune=-1.0, room=.12, rt=.3, squash=.5), -18.5)
 
     bs = []
     for i, (b, du, r, h, nm) in enumerate(ch):
@@ -86,6 +83,7 @@ def build():
     s.put("he", "vibes", verb(font(s.notes(vb, "vb", late=.012), s.n, 0, 11), 2, .3), -30)
     night(s, ch, -26)
     room(s)
+    s.warm(1.5, -1, -.5, -2)
     s.arc([(0, -2), (V1, -2.6), (CH1, 0), (BRG, -2.5), (CH2, .4), (OUT, -1.5)])
     s.bloom([(CH1, BRG), (CH2, OUT)], 5, 5, 5)
     return s

@@ -277,7 +277,8 @@ func _process(delta: float) -> void:
 	_since_tip += delta
 	if _tip.visible:
 		# 弹窗（事件、关口）压上来时纸条先让开、计时停住，弹窗关了再接着显示：不然纸条正好盖在事件的字上
-		var covered: bool = main != null and (main.modal.visible or main.after.on or main.knocks.busy() or main.keeps.busy() or main.sealed.mode != "")
+		var covered: bool = main != null and (main.modal.visible or main.after.on or main.knocks.busy() or main.keeps.busy() or main.sealed.mode != "" \
+			or main.hobby.on())  # 岁数停着做爱好（pursuit/）：讲的都是往前过日子的事，等接着过了再说
 		# 让开的时候也别挡手：纸条这层（4）在弹窗（1）上面，透明了还接着吃点击，正好吞掉底下选项的第一下
 		_tip.mouse_filter = Control.MOUSE_FILTER_IGNORE if covered else Control.MOUSE_FILTER_STOP
 		if covered:
@@ -423,7 +424,7 @@ func _first_times(world, w: Dictionary) -> void:
 		return
 	if main.world.hush:  # 一世头一天牌子还没露全：先别讲
 		return
-	if main.modal.visible:  # 头一道关口那句话在关口卡里头（gate_note）
+	if main.modal.visible or main.hobby.on():  # 头一道关口那句话在关口卡里头（gate_note）；岁数停着的时候先不讲
 		return
 	var me = world.me()
 	if me == null or not me.visible:
@@ -598,6 +599,8 @@ func _draw_marks() -> void:
 	_main_rect = Rect2()
 	var world = main.world if main != null else null
 	if world == null or main.modal.visible or main.screen.visible or main.offline_preview or main.after.on or main.sealed.mode != "" or main.keeps.busy() or main.knocks.busy() or main.backs.busy():
+		return
+	if main.hobby.on():  # 停下来做爱好：岁数停着，今天该去哪儿先不指
 		return
 	var f := P.font()
 	var xf: Transform2D = world.get_canvas_transform()

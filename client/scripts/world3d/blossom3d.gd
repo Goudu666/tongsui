@@ -279,12 +279,13 @@ func _flowers() -> void:
 ## 地上落的一层：林荫道、秋千底下、走道边。水面上也漂着些
 func _petals() -> void:
 	var spots: Array = []
-	for i in 620:
+	for i in 400:
 		var z := -2.0 - pow(_rng.randf(), 1.4) * 26.0
 		var side := _rng.randf_range(-1.0, 1.0)
 		spots.append(Vector3(LANE + signf(side) * pow(absf(side), 0.6) * 1.9, 0.012, z))
-	for i in 420:
-		spots.append(Vector3(_rng.randf_range(-1.0, 25.0), 0.012, lerpf(-2.1, 1.35, pow(_rng.randf(), 1.7))))
+	for i in 260:      # 花瓣归成几片，落在树底下和路边；路当中留着空地给人站
+		var at := Vector2([1.4, 6.8, 13.6, 18.2, 23.4][i % 5], [-1.7, -1.4, -1.8, -1.3, -1.6][i % 5])
+		spots.append(Vector3(at.x + _rng.randfn(0.0, 0.95), 0.012, minf(at.y + _rng.randfn(0.0, 0.42), 1.2)))
 	for i in 170:
 		spots.append(Vector3(20.8 + _rng.randfn(0.0, 1.3), 0.012, -1.9 + _rng.randf_range(-1.0, 1.4)))
 	for i in 150:

@@ -1,7 +1,7 @@
 extends SceneTree
 ## 爱好的界面快照（docs/PURSUITS.md）：入口、挑的那页、做着的样子、过一轮飘的字、升级、做成东西、TA 想走。
 ##   xvfb-run -a -s "-screen 0 2600x1300x24" godot --path client --rendering-driver opengl3 --resolution 1920x1080 --fixed-fps 60 \
-##     --script res://../tools/shots/free.gd -- --out=<目录> [--flat] [--notch=96] [--only=entry,pick,doing,round,level,made,paint,ask,wall,knock,pingpong,sing,huqin,idle]
+##     --script res://../tools/shots/free.gd -- --out=<目录> [--flat] [--notch=96] [--only=entry,pick,doing,round,level,made,paint,ask,wall,ring,knock,pingpong,sing,huqin,idle]
 ## 数据是假的，形状和服务器发来的一样；爱好和做法是真内容。
 
 var out_dir := "user://shots"
@@ -53,10 +53,12 @@ func _spot(id: String) -> Array:
 	return [1610, 720]
 
 
+var ta_off := 150   ## TA 站在我旁边多远
+
 func _world(free: Dictionary, act: Variant = null, spot := "", ta: Variant = null) -> void:
 	var at := _spot(spot) if spot != "" else [1610, 720]
 	var w := {"tick": int(main.last_world.get("tick", 0)) + 2, "minute": 1000.0, "slot": 3, "ready": {"qing": false, "mei": false}, "playing": false, "rest": true, "event": null,
-		"actors": {"qing": {"x": at[0], "y": at[1], "act": act, "spot": spot if spot != "" else null, "sleep": false}, "mei": {"x": at[0] + 150, "y": at[1], "act": ta, "spot": null, "sleep": false}},
+		"actors": {"qing": {"x": at[0], "y": at[1], "act": act, "spot": spot if spot != "" else null, "sleep": false}, "mei": {"x": at[0] + ta_off, "y": at[1], "act": ta, "spot": null, "sleep": false}},
 		"needs": {"qing": {"hunger": 72, "energy": 58, "mood": 81}}, "money": {"qing": 46}, "bond": {"sync": 30, "close": 58},
 		"goals": {"qing": null, "mei": null}, "stats": {"qing": {"body": 4.1, "mind": 5.6, "charm": 6.3, "luck": 5.0}, "mei": {"body": 4.4, "mind": 6.6, "charm": 6.9, "luck": 3.0}},
 		"fine": {"qing": {"body": 41.2, "mind": 56.4, "charm": 63.7}}, "eff": {"qing": 1.1, "mei": 0.9}, "story": {"chapter": 3, "title": "长个子", "next": {"qing": null, "mei": null}},
@@ -133,6 +135,20 @@ func _run() -> void:
 	await _wait(1.6)
 	if _wants("doing"):
 		await _snap("doing")
+	if _wants("hear"):  # 弹给 TA 听：TA 坐过来了；换 TA 弹，问我去不去
+		var f := _doing({"xp": 14.0, "s": {}, "money": 0, "say": "这句是故意弹错的"}, 5)
+		f.who.qing.way = "mu_gt_ask"
+		f.who.mei = {"id": "guitar", "way": "mu_gt_ask", "st": "hear", "m": 0, "n": 0, "k": 0, "spark": 0, "last": null}
+		ta_off = -130
+		for i in 4:
+			_world(f, "huqin", at, "listen")
+			await _wait(0.5)
+		await _snap("hear")
+		main.hobby.on_msg({"ask": "near", "by": "mei", "id": "guitar", "way": "mu_gt_ask"})
+		await _wait(0.4)
+		await _snap("hear_ask")
+		main.hobby._call = {}
+		ta_off = 150
 	if _wants("round"):
 		pursuit.guitar = [3, 49, 0]
 		_world(_doing({"xp": 14.0, "s": {"charm": 0.04, "mind": 0.03}, "money": 0, "say": "换和弦不用看手了", "step": "前奏顺下来了"}, 5), "huqin", at)
@@ -179,6 +195,12 @@ func _run() -> void:
 		_world(q, "huqin", at)
 		await _wait(0.6)
 		await _snap("wall")
+	if _wants("ring"):
+		pursuit.guitar = [10, 34, 0, 3]
+		_world(_doing({"xp": 14.0, "s": {"charm": 0.04}, "money": 0, "ring": 3}, 11), "huqin", at)
+		await _wait(1.4)
+		await _snap("ring")
+		await _wait(6.0)
 	if _wants("knock"):
 		pursuit.guitar = [3, 40, 0]
 		_world(_doing(null, 7, {"knock": {"role": "qing", "id": "ak_mu_hum", "text": "楼下有人在哼你昨天弹的那段，哼错了一个音。", "options": ["照错的弹一遍", "探头教一句"]}}), "huqin", at)
@@ -195,6 +217,18 @@ func _run() -> void:
 		_world(both, d[2], at, d[2])
 
 		await _wait(3.0)
+		await _snap(d[0])
+	for d in [["hear_piano", "piano", "mu_pn_four", "piano", "palace_piano"], ["hear_sing", "sing", "mu_sg_for", "choir", "corner_qing"]]:
+		if not _wants(d[0]):
+			continue
+		pursuit[d[1]] = [6, 40, 0]
+		var on := _doing({"xp": 14.0, "s": {}, "money": 0}, 12)
+		on.who.qing.merge({"id": d[1], "way": d[2], "make": null}, true)
+		on.who.mei.merge({"id": d[1], "way": d[2], "st": "hear"}, true)
+		ta_off = -130
+		for i in 4:
+			_world(on, d[3], d[4], "listen")
+			await _wait(0.5)
 		await _snap(d[0])
 	if _wants("idle"):
 		var g := _doing(null, 7)

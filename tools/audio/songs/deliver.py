@@ -1,6 +1,6 @@
 """python3 -m songs.deliver young …  → TONGSUI_DELIVER（默认 /tmp/songs/deliver）/<id>/ 的分轨和 song.json，交给 pack_songs.py 压进游戏。
 
-年纪的歌交六条，按地方放的歌交 drums 和 base 两条，循环的和短的交一条成品。交之前自己先验一遍。"""
+年纪的歌交六条（第二首 teen2 这些白天放，不交 night），按地方放的歌交 drums 和 base 两条，循环的和短的交一条成品。交之前自己先验一遍。"""
 import importlib
 import json
 import os
@@ -13,11 +13,26 @@ import soundfile as sf
 from scipy.signal import resample_poly
 
 from . import engine as E
+from . import live
 
 OUT = Path(os.environ.get("TONGSUI_DELIVER", "/tmp/songs/deliver"))
 CREDITS = ["MuseScore_General 音色库，MIT，https://packages.ubuntu.com/noble/musescore-general-soundfont",
            "sonic-pi-samples 单发采样，CC0，https://github.com/sonic-pi-net/sonic-pi/tree/dev/etc/samples"]
+LIBS = {  # live.USED 里的库名 → 出处
+    "SplendidGrandPiano": "Splendid Grand Piano，AKAI 录音，公有领域，https://github.com/sfzinstruments/SplendidGrandPiano",
+    "jlearman.jRhodes3d": "jRhodes3d，Jeff Learman，CC BY 4.0，https://github.com/sfzinstruments/jlearman.jRhodes3d",
+    "VSCO-2-CE": "VSCO 2 Community Edition，Versilian Studios，CC0，https://github.com/sgossner/VSCO-2-CE",
+    "virtuosity_drums": "Virtuosity Drums，Versilian Studios 与 Karoryfer Samples，CC0，https://github.com/sfzinstruments/virtuosity_drums",
+    "karoryfer.swirly-drums": "Swirly Drums，Karoryfer Samples，CC0，https://github.com/sfzinstruments/karoryfer.swirly-drums",
+    "karoryfer.black-and-blue-basses": "Black And Blue Basses，Karoryfer Samples，CC0，https://github.com/sfzinstruments/karoryfer.black-and-blue-basses",
+    "karoryfer.meatbass": "Meatbass，Karoryfer Samples，CC0，https://github.com/sfzinstruments/karoryfer.meatbass",
+    "karoryfer.emilyguitar": "Emilyguitar，Karoryfer Samples，CC0，https://github.com/sfzinstruments/karoryfer.emilyguitar",
+    "karoryfer.shinyguitar": "Shinyguitar，Karoryfer Samples，CC0，https://github.com/sfzinstruments/karoryfer.shinyguitar",
+    "karoryfer.weresax": "Weresax，Karoryfer Samples，CC0，https://github.com/sfzinstruments/karoryfer.weresax",
+}
+KIT = "Colombo Acoustic Drumkit，Marcos Guglielmetti，GPL（用在曲子里不受 GPL 约束），https://packages.ubuntu.com/noble/hydrogen-drumkits"
 AGES = ("child", "teen", "young", "middle", "old")
+SECOND = tuple(a + "2" for a in AGES)
 LOOPS = ("title", "roll")
 SHORTS = ("rich",)
 
@@ -28,11 +43,12 @@ def tp(x):
 
 def one(name):
     mod = importlib.import_module("songs." + name)
+    live.USED.clear()
     s = mod.build()
-    info = dict(id=name, name=mod.__doc__.split("《")[1].split("》")[0] if "《" in mod.__doc__ else name, bpm=s.bpm, beats=4,
-                key=getattr(mod, "KEY_NAME", "D"), bars=s.bars, seconds=round(s.bars * 240 / s.bpm, 4),
-                sections=[dict(name=a, bar=b) for a, b in mod.SECTIONS], mono=[], credits=CREDITS)
-    n = E.n_of(s.bars * 240 / s.bpm)
+    info = dict(id=name, name=mod.__doc__.split("《")[1].split("》")[0] if "《" in mod.__doc__ else name, bpm=s.bpm, beats=s.beats,
+                key=getattr(mod, "KEY_NAME", "D"), bars=s.bars, seconds=round(s.bars * s.beats * 60 / s.bpm, 4),
+                sections=[dict(name=a, bar=b) for a, b in mod.SECTIONS], mono=[], credits=CREDITS + [LIBS[k] for k in LIBS if k in live.USED] + [KIT] * (not live.ready() and "kit" in s.tracks))
+    n = E.n_of(s.bars * s.beats * 60 / s.bpm)
     if name in LOOPS:
         x = mod.finish(s, -18.0)
         x = E.limit(x, -2.2)
@@ -42,7 +58,10 @@ def one(name):
         files = {"mix": _tail(st["mix"], getattr(mod, "FADE", 1.2))}
     else:
         stems = dict(s.stems)
-        if name not in AGES:
+        if name in SECOND:
+            info["age"] = name[:-1]
+            stems.pop("night")
+        elif name not in AGES:
             stems = {"drums": stems["drums"], "base": sum(v for k, v in stems.items() if k not in ("drums", "night"))}
         files = {k: _tail(v[:n], .6) for k, v in E.deliver(s, stems).items()}
     for k in ("HITS", "PLACE"):
@@ -50,7 +69,7 @@ def one(name):
             info[k.lower()] = getattr(mod, k)
     # 主旋律站中间，左右只差在回声上；和声、鼓要是本来就窄（两边比中间低 8 dB、20 dB 以上），也存单声道省体积
     side = lambda x: 20 * np.log10(np.std(x[:, 0] - x[:, 1]) / np.std(x.sum(1)) + 1e-9)
-    info["mono"] = [k for k in files if k in ("qing", "mei") or name in AGES and (k == "he" and side(files[k]) < -8 or k == "drums" and side(files[k]) < -20)]
+    info["mono"] = [k for k in files if k in ("qing", "mei") or name in AGES + SECOND and (k == "he" and side(files[k]) < -8 or k == "drums" and side(files[k]) < -20)]
     d = OUT / ("shorts" if name in SHORTS else name)
     d.mkdir(parents=True, exist_ok=True)
     for k, v in files.items():

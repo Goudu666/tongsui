@@ -114,7 +114,14 @@ def build():
     w = s.play(stab, lambda m, d, v: synth(m, d, v, 7, 22, 1, 0, 1500, 6500, .34, .7, .012, .5, .75, .06, 2, 0, .05, .03), "w", human=0)
     w = shelf(peak(peak(hp(w, 170), 420, .8, -4), 1000, .7, -3), 6500, 0)
     w = s.duck(verb(width(w, 1.25), 1.5, .22), .8, .24)
-    s.put("base", "wall", w, -19.5)
+    s.put("base", "wall", w, -24.5)
+    # 墙不能全是锯齿：真弦乐长长地垫着，钢琴和清音电吉他跟着切分一起敲
+    drop_ch = [c for c in ch if DROP <= int(c[0] // 4) < POST]
+    st_ = font(s.notes([(b, du, m + o, .75) for b, du, _, h, _ in drop_ch for m in h for o in (0, 12)], "st", human=0), s.n, 0, 48)
+    hit = [(b + a, d, m, .75) for b, du, _, h, _ in drop_ch for a, d in ((0, .7), (.75, .6), (1.5, .5), (2.25, .45), (2.75, .7), (3.5, .45)) if a < du for m in h]
+    s.put("base", "strings", s.duck(verb(hp(st_, 200), 1.8, .25), .4, .22), -24)
+    s.put("base", "keys", s.duck(verb(hp(font(s.notes(hit, "ky"), s.n, 0, 0), 160), 1.2, .16), .4, .2), -22)
+    s.put("base", "gtr", s.duck(verb(width(chorus(font(s.notes(hit, "gt"), s.n, 0, 27)), 1.3), 1.2, .16), .3, .2), -25)
     pad = s.play([(b, du * .99, m, .6) for b, du, r, h, _ in ch for m in h], lambda m, d, v: synth(m, d, v, 6, 16, 1, 0, 700, 500, 1.5, .7, .3, .5, .85, .8), "pad", human=0)
     pad = s.sweep(hp(pad, 220), [(0, 900), (B(BLD), 1200), (B(DROP) - 1, 6000), (B(DROP), 1500), (B(POST), 3000), (B(BARS), 900)])
     s.put("base", "pad", s.duck(verb(pad, 2.8, .4), .5, .3), -28)

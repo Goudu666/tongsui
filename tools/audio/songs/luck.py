@@ -40,9 +40,9 @@ def build(short=False):
     s.put("base", "trem", _gate(verb(s.sweep(tr, [(0, 500), (B(WIN) - 1, 5000), (B(BARS), 5000)]), 2.0, .3), cut), -21)
     gr = s.play([(b, du * .98, r + 12, .8) for b, du, r, h, _ in cw], lambda m, d, v: synth(m, d, v, 5, 20, .8, 0, 160, 500, .8, 1.4, .02, .5, .8, .1, 4), "gr", human=0)
     s.put("base", "growl", _gate(s.sweep(gr, [(0, 200), (B(WIN) - 1, 2600), (B(BARS), 2600)]), cut), -21)
-    c = font(s.notes(cho, "ch"), s.n, 0, 52)
+    c = font(s.notes(cho, "ch", human=0), s.n, 0, 48)
     c = s.auto(hp(c, 200), [(0, -8), (B(WIN) - 1, 3), (B(BARS), 3)])
-    s.put("base", "choir", _gate(verb(c, 2.4, .35), cut), -25)
+    s.put("base", "strings", _gate(verb(c, 2.4, .35), cut), -25)
     hb = s.play(sub, lambda m, d, v: st(sat(np.sin(TAU * hz(m) * np.arange(n_of(.5)) / SR) * np.exp(-np.arange(n_of(.5)) / SR / .16), 2.0)) * v, "hb", human=0)
     s.put("base", "heart", _gate(hb, cut), -22)
     tick = [(B(b) + i, .9 if i % 2 == 0 else .6) for b in range(WIN) for i in range(4)][:-1]
@@ -139,7 +139,7 @@ def build(short=False):
     v1 = vox_line(mn, ["a", "a", "a", "e", "a"], s.n, .045, (5.6, 20, .26), .05, .012, .1, 21, 4, 12)
     v2 = mono_line(mn, s.n, .04, 5, 14, .8, 0, 2000, 3800, .25, .9, .005, .1, (5.5, 14, .3), s=.8, seed=7)
     v3 = font(mn, s.n, 0, 61)
-    v4 = font([(a, d, m - 12, v) for a, d, m, v in mn], s.n, 0, 57) + font(mn, s.n, 0, 52)
+    v4 = font([(a, d, m - 12, v) for a, d, m, v in mn], s.n, 0, 57) + font(mn, s.n, 0, 48)
     lm = .35 * v1 / np.abs(v1).max() + .5 * v2 / np.abs(v2).max() + .9 * v3 / np.abs(v3).max() + .7 * v4 / np.abs(v4).max()
     s.put("mei", "lead_m", verb(pingpong(pan(comp(peak(hp(lm, 240), 3000, .8, 2.5), -20, 3, .005, .1), .1), s.t(.75), .35, .2), 1.8, .24), -17.5)
     bl = [(b + a, .3, sorted(h)[j] + 12, v) for b, du, r, h, _ in cr_ if b < B(END + 2) for a, j, v in ((.25, 3, .7), (.75, 2, .5), (1.25, 1, .6), (2.25, 3, .7), (2.75, 1, .5), (3.25, 2, .6)) if a < du]

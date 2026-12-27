@@ -921,6 +921,17 @@ func apply_world(view: Dictionary) -> void:
 	queue_redraw()
 
 
+## 一个弹一个听（爱好里的「弹给 TA 听」，WORLD.free 的 st 是 hear）：都站定了就脸对着脸
+func _hearing(q: Actor, m: Actor) -> bool:
+	if q.position.distance_to(m.position) > 260.0 or q.walking or m.walking:
+		return false
+	var who: Variant = free_now.get("who")
+	for r in ["qing", "mei"]:
+		if who is Dictionary and who.get(r) is Dictionary and str(who[r].get("st", "")) == "hear":
+			return true
+	return false
+
+
 ## 搭伴：面对面的几样转过脸来；两人从远处走到一块儿时招个手
 func _pair_faces(side_by_side: bool) -> void:
 	var q: Actor = actors.get("qing")
@@ -935,7 +946,7 @@ func _pair_faces(side_by_side: bool) -> void:
 	m.pass_lead = false
 	var lp := q.loop_name()
 	var facing := side_by_side and (passing or (lp in Actor.FACE_LOOPS and lp == m.loop_name()))
-	if facing:
+	if facing or _hearing(q, m):
 		q.face_to = 2 if q.position.x <= m.position.x else 3
 		m.face_to = 3 if q.position.x <= m.position.x else 2
 	elif q._emote == "" and m._emote == "":

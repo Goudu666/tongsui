@@ -86,8 +86,8 @@ func to_open() -> Dictionary:
 func _process(delta: float) -> void:
 	if list.is_empty() or m.world == null or m.offline_preview or not m.hud.visible or m.after.on:
 		return
-	if m.focus._covered() or m.drama.on or m.last_world.get("event") is Dictionary or not m._held_event.is_empty() or m.keeps.busy():
-		_lead = maxf(_lead, REST) if _lead > 0.0 else 0.0  # 两个人都说了，当场翻开，不等
+	if m.focus._covered() or m.hobby.on() or m.drama.on or m.last_world.get("event") is Dictionary or not m._held_event.is_empty() or m.keeps.busy():
+		_lead = maxf(_lead, REST) if _lead > 0.0 else 0.0  # 两个人都说了，当场翻开，不等。岁数停着做爱好的时候不拿卡盖住人，接着过了再问
 		return
 	if to_open().is_empty() and owed().is_empty():
 		_lead = LEAD

@@ -286,7 +286,8 @@ class Speeds extends Control:
 
 ## 升级：一张横幅从底下升上来，盖一颗印；开了新做法的，点一下就换过去
 class LevelUp extends BaseButton:
-	const W := 760.0
+	const W := 760.0   ## 至少这么宽
+	const LEFT := 184.0  ## 印右边，字从这儿起
 	const H := 178.0
 	var color := P.QING
 	var lv := 0
@@ -294,20 +295,30 @@ class LevelUp extends BaseButton:
 	var rank := ""
 	var open: Array = []
 	var over := ""     ## 卡了一回才升的：怎么过去的
+	var ring := 0      ## 十级往上：功夫第几层
 	var stamp := 0.0   ## 印盖下来走到哪（0~1）
 
-	func _init(c: Color, name: String, level: int, called: String, ways: Array, passed := "") -> void:
+	func _init(c: Color, name: String, level: int, called: String, ways: Array, passed := "", layer := 0) -> void:
 		color = c
 		head = name
 		lv = level
 		rank = called
 		open = ways
 		over = passed
-		size = Vector2(W, H if not ways.is_empty() else H - 44.0)
+		ring = layer
+		# 名字长、叫法也长的（好好学习 10 级、场上场下都看得懂）纸条跟着放宽，字不裁
+		size = Vector2(maxf(W, rank_x() + Ink.width(P.display(), rank, P.FS_BODY) + 36.0), H if not ways.is_empty() else H - 44.0)
 		focus_mode = Control.FOCUS_NONE
 		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		pivot_offset = size / 2.0
-		accessibility_name = "%s %d 级，%s" % [name, level, called]
+		accessibility_name = "%s功夫第 %d 层" % [name, layer] if layer > 0 else "%s %d 级，%s" % [name, level, called]
+
+	func title() -> String:
+		return "%s · 功夫第 %d 层" % [head, ring] if ring > 0 else "%s %d 级" % [head, lv]
+
+	## 「怎么叫」从哪儿写起：跟在标题后头
+	func rank_x() -> float:
+		return LEFT + Ink.width(P.serif(), title(), P.FS_TITLE) + 20.0
 
 	func _draw() -> void:
 		Paper.sheet(get_canvas_item(), Rect2(Vector2.ZERO, size), P.PAPER_HI, P.INK, color, Vector2(7, 9), 4.0)
@@ -317,11 +328,11 @@ class LevelUp extends BaseButton:
 			Ink.draw_level(self, Vector2(96.0, size.y / 2.0 + 5.0), 58.0 * s, lv, Color(color, minf(1.0, stamp * 1.4)), -0.12)
 			if stamp < 1.0:
 				draw_arc(Vector2(96.0, size.y / 2.0 + 5.0), 62.0 + 60.0 * stamp, 0.0, TAU, 48, Color(P.LAMP, 1.0 - stamp), 6.0, true)
-		var x := 184.0
-		var w := Kit.text(self, Vector2(x, 74.0), "%s %d 级" % [head, lv], P.FS_TITLE, P.INK, false, -1.0, P.serif())
-		Kit.text(self, Vector2(x + w + 20.0, 70.0), rank, P.FS_BODY, color, false, size.x - x - w - 40.0, P.display())
+		var x := LEFT
+		Kit.text(self, Vector2(x, 74.0), title(), P.FS_TITLE, P.INK, false, -1.0, P.serif())
+		Kit.text(self, Vector2(rank_x(), 70.0), rank, P.FS_BODY, color, false, -1.0, P.display())
 		if open.is_empty():
-			Kit.text(self, Vector2(x, 114.0), over if over != "" else "手上越来越有数了", P.FS_CAPTION, P.INK_MID)
+			Kit.text(self, Vector2(x, 114.0), "本事又长了一点，做出来的东西也更好了" if ring > 0 else (over if over != "" else "手上越来越有数了"), P.FS_CAPTION, P.INK_MID)
 			return
 		Kit.text(self, Vector2(x, 114.0), "会了：" + "、".join(PackedStringArray(open)), P.FS_LABEL, P.INK, false, size.x - x - 24.0)
 		Kit.text(self, Vector2(x, 152.0), (over + "。" if over != "" else "") + "点一下，换成%s" % str(open[0]), P.FS_CAPTION, P.INK_MID, false, size.x - x - 24.0)

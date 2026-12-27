@@ -105,6 +105,11 @@ static func rank(h: Dictionary, lv: int) -> String:
 	return str(ranks[lv - 1]) if lv >= 1 and lv <= ranks.size() else "刚开始"
 
 
+## 十级往上没有级了，走的是功夫（WORLD.pursuit 第四格）：下一程叫什么
+static func next_name(r: Array) -> String:
+	return "功夫第 %d 层" % (int(r[3]) + 1) if int(r[0]) >= TOP and r.size() > 3 else "%d 级" % (int(r[0]) + 1)
+
+
 ## 标记、岁数合不合。和服务器 pursuitMeets 一样
 static func meets(req: Dictionary, age: int, flags: Array) -> bool:
 	if req.has("minAge") and age < int(req.minAge) or req.has("maxAge") and age > int(req.maxAge):
@@ -171,7 +176,9 @@ static func gains(w: Dictionary) -> String:
 ## 离下一级的熟练度要多少（content/pursuits/common.yaml 的 xp：到第 n 级一共要多少）
 static func span(content: Dictionary, lv: int) -> float:
 	var xp: Array = list(dict(content.get("pursuits")).get("xp"))
-	if lv < 0 or lv >= xp.size():
+	if lv >= xp.size():
+		return float(dict(content.get("pursuits")).get("ring", 0.0))  # 十级往上：一层功夫要多少
+	if lv < 0:
 		return 0.0
 	return float(xp[lv]) - (float(xp[lv - 1]) if lv > 0 else 0.0)
 
@@ -179,7 +186,7 @@ static func span(content: Dictionary, lv: int) -> float:
 ## 条上画到哪儿（0~1）：服务器一轮报一回，这一轮走过的那几分钟也先画上去，条是一点点往前爬的。
 ## gain 是一轮大约长多少熟练度；永远不越过服务器说的下一格
 static func bar(content: Dictionary, r: Array, minute: float, gain: float) -> float:
-	if int(r[2]) == 1 or int(r[0]) >= TOP:
+	if int(r[2]) == 1 or int(r[0]) >= TOP and r.size() < 4:
 		return 1.0
 	var need := span(content, int(r[0]))
 	var creep := gain / need * clampf(minute / 60.0, 0.0, 1.0) if need > 0.0 else 0.0
@@ -195,7 +202,7 @@ static func gain_of(content: Dictionary, w: Dictionary, last: Dictionary) -> flo
 
 ## 照这一轮的劲头，离下一级还要现实里多久。一轮六十分钟，一秒走 spd 分钟
 static func eta(content: Dictionary, r: Array, minute: float, gain: float, spd: int) -> String:
-	if int(r[2]) == 1 or int(r[0]) >= TOP or gain <= 0.0:
+	if int(r[2]) == 1 or int(r[0]) >= TOP and r.size() < 4 or gain <= 0.0:
 		return ""
 	var left := span(content, int(r[0])) * (100.0 - float(r[1])) / 100.0
 	var secs := maxf(0.0, ceilf(left / gain) * 60.0 - minute) / maxf(1.0, spd)
@@ -211,9 +218,18 @@ static func doing(content: Dictionary, d: Dictionary) -> String:
 			return "先吃口饭"
 		"rest":
 			return "累了，歇会儿"
+		"hear":
+			return "坐在旁边听"
 		"sleep":
 			return "睡了"
 	return _name(content, d)
+
+
+## TA 要弹给我听、写了等我来画：叫我过去那一句
+static func calling(name: String, w: Dictionary) -> String:
+	if str(w.get("near", "")) == "hear":
+		return "%s要%s" % [name, str(w.get("name", "")).replace(" TA ", "你")]
+	return "%s写好了，等你来画" % name
 
 
 static func _name(content: Dictionary, d: Dictionary) -> String:
@@ -244,10 +260,27 @@ static func stars(q: int) -> int:
 	return clampi(int(round(q / 20.0)), 1, 5)
 
 
+## 家里的点位写成哪儿；不是家里的返回空的
+static func home_spot(id: String, line := "") -> String:
+	if id.contains("desk_"):
+		return "家里，书桌跟前"
+	if not id.contains("corner_"):
+		return ""
+	return "家里，放琴的那个角" if line == "music" else "家里，空着的那个角"
+
+
+## 岁数压着的那一级，几岁上得去（common.yaml 的 caps：[几岁以前, 封在几级]）
+static func grown(content: Dictionary, age: int) -> String:
+	for c in list(dict(content.get("pursuits")).get("caps")):
+		if age < int(c[0]):
+			return "%d 岁才上得去" % int(c[0])
+	return "长大了才上得去"
+
+
 ## 底下那句「离下一级」
 static func pct_text(r: Array) -> String:
 	if int(r[0]) >= TOP:
-		return "到顶了"
+		return "离功夫第 %d 层还差 %d%%" % [int(r[3]) + 1, 100 - int(r[1])] if r.size() > 3 else "到顶了"
 	if int(r[2]) == 1:
 		return "长大了才上得去"
 	return "离 %d 级还差 %d%%" % [int(r[0]) + 1, 100 - int(r[1])]

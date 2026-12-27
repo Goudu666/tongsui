@@ -49,6 +49,12 @@
 | `tv_color` | [television_02](https://polyhaven.com/a/television_02) |
 | `suitcase_old` | [vintage_suitcase](https://polyhaven.com/a/vintage_suitcase) |
 | `suitcase_tan` | [vintage_suitcase](https://polyhaven.com/a/vintage_suitcase) |
+| `vase_old` | [antique_ceramic_vase_01](https://polyhaven.com/a/antique_ceramic_vase_01) |
+| `armchair_old` | [chinese_armchair](https://polyhaven.com/a/chinese_armchair) |
+| `drum_stool` | [chinese_stool](https://polyhaven.com/a/chinese_stool) |
+| `lifebuoy` | [lifebuoy](https://polyhaven.com/a/lifebuoy) |
+
+试过没用的：一匹瓷马、一只酒桶，减面以后碎成一块块的，看不出是什么。
 
 ### 天空
 

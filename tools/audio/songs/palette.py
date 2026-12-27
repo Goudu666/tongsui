@@ -4,6 +4,7 @@
 每件返回一整轨立体声，还没定音量。"""
 from tongsui_audio import sampler
 
+from . import live
 from .engine import *
 from .real import archtop, flute, fingers, kit, loose, nylon, room, suitcase, upright  # noqa: F401
 
@@ -31,19 +32,20 @@ def oct(N, k):
 
 # ---- 青 ----
 def q_child(s, seq, key="q"):
-    N = s.notes(seq, key, leg=.9)
+    """木琴带一层钟琴，底下还留一点玩具琴的响。"""
+    N = s.notes(seq, key, leg=.95)
     toy = s.play(seq, lambda m, d, v: fm(m + 12, .5, v, 3.0, .9, .1, .7, .35, .25, 7.0), key)
-    chip = mono_line(N, s.n, .01, 1, 0, 0, 1, 2600, 1500, .1, .7, .002, .05, (6.5, 10, .25), s=.45, seed=31)
-    x = mix((font(oct(N, 1), s.n, 0, 9), .55), (font(N, s.n, 0, 108), .8), (toy, .4), (lp(chip, 5000), .30))
-    return verb(pingpong(pan(hp(x, 260), -.12), s.t(.5), .3, .16), 1.0, .16)
+    x = mix((font(oct(N, 1), s.n, 0, 12), 1), (font(oct(N, 1), s.n, 0, 9), .45), (toy, .14))
+    return verb(pingpong(pan(hp(x, 260), -.12), s.t(.5), .3, .12), 1.0, .14)
 
 
 def q_teen(s, seq, key="q"):
-    N = s.notes(seq, key, leg=.95)
+    """钢琴和清音电吉他一起弹，再留一点拨弦合成器的亮。"""
+    N = s.notes(seq, key, leg=.97)
     pl = mono_line(N, s.n, .02, 3, 9, .7, 0, 900, 4200, .1, 1.1, .002, .12, (5.5, 8, .3), s=.4, seed=32)
-    x = mix((pl, .7), (chorus(font(N, s.n, 0, 27)), .9), (s.play(seq, bell, key), .3))
-    x = comp(peak(hp(x, 240), 2600, .8, 2), -20, 3, .004, .1)
-    return verb(pingpong(pan(x, -.12), s.t(.75), .38, .24), 1.6, .22)
+    x = mix((font(N, s.n, 8, 0), 1), (chorus(font(N, s.n, 0, 27)), .6), (pl, .25))
+    x = comp(peak(hp(x, 180), 2800, .8, 2), -20, 3, .006, .1)
+    return verb(pingpong(pan(x, -.12), s.t(.75), .36, .18), 1.7, .22)
 
 
 def q_young(s, seq, key="q"):
@@ -72,25 +74,25 @@ def q_old(s, seq, key="q"):
 
 # ---- 梅 ----
 def m_child(s, seq, key="m"):
+    """长笛，掺一点哼。"""
     N = s.notes(seq, key, leg=.98)
-    wh = mono_line(N, s.n, .05, 1, 0, 0, 1, 700, 200, .1, .7, .02, .06, (6.0, 22, .2), s=.9, seed=41)   # 滤得只剩身子的方波：口哨
-    x = mix((lp(wh, 2600), .6), (font(N, s.n, 0, 78), .55), (vox_line(N, ["u", "i"], s.n, .04, (6, 20, .25), .05, .02, .07, 42, 1, 0), .45))
-    return verb(pingpong(pan(hp(x, 300), .12), s.t(.5), .3, .16), 1.0, .18)
+    x = mix((font(N, s.n, 0, 73), 1), (vox_line(N, ["u", "i"], s.n, .04, (6, 20, .25), .05, .02, .07, 42, 1, 0), .35))
+    return verb(pingpong(pan(hp(x, 240), .12), s.t(.5), .3, .1), 1.0, .17)
 
 
 def m_teen(s, seq, key="m"):
+    """单簧管，底下跟着一点哼唱。"""
     N = s.notes(seq, key)
     v = vox_line(N, ["u", "ua", "a", "o"], s.n, .05, (5.4, 14, .3), .13, .02, .12, 43, 3, 9)
-    y = mono_line(N, s.n, .04, 4, 12, .9, 0, 1100, 1500, .3, .7, .02, .12, (5.5, 10, .3), s=.8, seed=44)
-    x = comp(peak(peak(hp(mix((v, 1), (y, .38)), 250), 3200, .8, 2.5), 520, .8, -2), -20, 3, .006, .1)
-    return verb(pingpong(pan(chorus(x, .0018, .6, .4), .12), s.t(.75), .38, .24), 2.0, .26)
+    x = comp(peak(hp(mix((font(N, s.n, 0, 71), .6), (v, 1)), 180), 2800, .8, 2), -20, 3, .006, .1)
+    return verb(pingpong(pan(x, .12), s.t(.75), .36, .18), 1.8, .22)
 
 
 def m_young(s, seq, key="m"):
     N = s.notes(seq, key)
     v1 = vox_line(N, ["a", "a", "a", "o", "a"], s.n, .05, (5.6, 20, .26), .05, .014, .1, 2, 3, 9)
     v2 = mono_line(N, s.n, .05, 5, 12, .8, 0, 1400, 2200, .3, .8, .01, .12, (5.6, 14, .28), s=.8, seed=2)
-    x = comp(peak(peak(hp(mix((v1, 1), (v2, .45)), 240), 3000, .8, 2.5), 500, .8, -1.5), -20, 3, .005, .1)
+    x = comp(peak(peak(hp(mix((v1, 1), (v2, .2)), 240), 3000, .8, 2.5), 500, .8, -1.5), -20, 3, .005, .1)
     return verb(pingpong(pan(chorus(x, .0015, .5, .35), .12), s.t(.75), .35, .2), 1.6, .2)
 
 
@@ -100,7 +102,7 @@ def m_middle(s, seq, key="m"):
     v = vox_line([n[:4] for n in N], ["u", "ua", "o", "a"], s.n, .07, (5, 16, .3), .12, .025, .14, 45, 3, 9)
     y = mono_line([n[:4] for n in N], s.n, .07, 2, 6, .5, 0, 700, 1300, .25, .9, .02, .1, (5, 14, .3), s=.85, seed=46)     # 话筒管那种含着说的合成器
     br = flute([(a, d, m - 12, v) for a, d, m, v, *_ in N], s.n, key)                   # 底下垫一支低八度的长笛，给嗓子一口气
-    x = mix((v, 1), (y, .35), (br, .3))
+    x = mix((v, 1), (y, .12), (br, .3))
     x = comp(peak(peak(hp(x, 200), 700, .8, -1.5), 3000, .8, 3), -20, 2.5, .01, .12)
     return verb(pingpong(pan(x, .12), s.t(.75), .3, .12), 1.9, .26)
 
@@ -128,6 +130,10 @@ def ep(s, seq, key="ep", late=.004, bright=1.3, trem=.5):
 def bass(s, seq, key="bass", pop=.55, prog=33, drive=1.7, late=0.0, sub=.8):
     """指弹贝斯 + 勾弦 + 正弦底，再并一条削得很狠的中频：手机上没有低音，靠它听见贝斯在走。"""
     N = s.notes(seq, key, human=.002, late=late)
+    if live.ready():                                            # 真贝斯自己就有身子和手指的声音，压一道、提一点中频就够，别再垫正弦
+        y = norm(comp(norm(hp(font(N, s.n, 0, prog).mean(1), 36)), -22, 3.5, .012, .12))
+        y = norm(sat(y, 1.15).mean(1))
+        return st(peak(peak(y + .15 * norm(hp(lp(y, 3500), 300)), 80, .8, 1.5), 250, .9, -1.5))
     y = norm(font(N, s.n, 0, prog))
     short = [x for x in N if x[1] < .3]
     if pop and short:

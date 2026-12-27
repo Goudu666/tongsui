@@ -12,7 +12,26 @@
 ## 新写的歌里的鼓和特效：sonic-pi-samples（CC0）
 
 `songs/*.ogg` 里的单发采样（鼓、镲、特效）取自 [sonic-pi 的 etc/samples](https://github.com/sonic-pi-net/sonic-pi/tree/dev/etc/samples)，
-CC0，不要求署名，记在这里方便查。旋律、和声、编曲原创；其余乐器是下面的 MuseScore_General 音色库和程序合成。每首用了什么写在 `songs/songs.json` 的 `credits`。
+CC0，不要求署名，记在这里方便查。旋律、和声、编曲原创；其余乐器是下面几家的录音、MuseScore_General 音色库和程序合成。每首用了什么写在 `songs/songs.json` 的 `credits`。
+
+## 新写的歌、练琴声里的真乐器
+
+`songs/*.ogg` 和 `sfx/{play_*,made_song}.ogg` 里的钢琴、电钢、吉他、贝斯、鼓、弦乐、管乐，是用下面这些录音弹出来再混好的。库不在仓库里，每首用了哪几样写在 `songs/songs.json` 的 `credits`。
+
+| 库 | 许可 |
+| --- | --- |
+| [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE)，Versilian Studios | CC0 |
+| [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums)，Versilian Studios 与 Karoryfer Samples | CC0 |
+| [Swirly Drums](https://github.com/sfzinstruments/karoryfer.swirly-drums)、[Black And Blue Basses](https://github.com/sfzinstruments/karoryfer.black-and-blue-basses)、[Meatbass](https://github.com/sfzinstruments/karoryfer.meatbass)、[Emilyguitar](https://github.com/sfzinstruments/karoryfer.emilyguitar)、[Shinyguitar](https://github.com/sfzinstruments/karoryfer.shinyguitar)、[Weresax](https://github.com/sfzinstruments/karoryfer.weresax)，Karoryfer Samples | CC0 |
+| [Splendid Grand Piano](https://github.com/sfzinstruments/SplendidGrandPiano) | 公有领域 |
+| [jRhodes3d](https://github.com/sfzinstruments/jlearman.jRhodes3d)，Jeff Learman | 录音 CC BY 4.0，拿来做音乐 CC0 |
+
+歌里和 `sfx/play_{sing,choir}_*.ogg` 的人声：maurolupo 录在 freesound 上的「Aaahh」「Uuuhh」「Girl sings "Laa"」「Man Sings "Looo"」，CC0，拆开以后唱的是我们自己的旋律。
+
+## 真实的声音：FSD50K 里标 CC0 的录音（freesound）
+
+`amb/` 和 `sfx/` 里的鸡叫、猫狗、鸟、虫、雨、水、海浪、车、门铃、脚步、翻书、铅笔、拍球等，剪自 [FSD50K](https://huggingface.co/datasets/Fhrozen/FSD50k) 里标 CC0 的录音。
+哪个声音用了谁录的哪一条，逐条记在 [`tools/audio/tongsui_audio/field.json`](../../tools/audio/tongsui_audio/field.json)（freesound 编号、录音的人、标题）。CC0 不要求署名，记着是为了查得到，也谢谢他们。
 
 ## 配乐和部分环境声的乐器：MuseScore_General 音色库（MIT，部分 PD / CC0）
 

@@ -484,6 +484,7 @@
     # ------------------------------------------------ 一个写一个画
     - id: rd_pair
       name: 你写，TA 画
+      near: paint
       lv: 5
       spots: ["@desk", "@corner", lib_seat, compound_bench, villa_bench]
       anywhere: true

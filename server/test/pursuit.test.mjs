@@ -215,6 +215,82 @@ const anyone = P.list.find((k) => k.ages[0] <= 8 && first(k.id).anywhere && Obje
   assert.ok(!s.free.knock, "删了的问话撤掉");
 }
 
+// ---------- 3h. 十级往上还有功夫可长；一岁里停几回只记一条 ----------
+{
+  const s = lifeAt(40), id = anyone.id, e = () => s.persons.qing.pursuits[id];
+  s.persons.qing.pursuits = { [id]: { xp: P.xp[9] + P.ring - 1, n: 900, lv: 10, from: 8, over: 10 } };
+  const was = J(s.persons.qing.stats), t = G("pursuitRound")(s, C, "qing", anyone, first(id), { spark: 1, mate: null, nth: 0, at: "" }).t;
+  assert.equal(t.ring, 1);
+  assert.equal(e().lv, 10);
+  assert.ok(Object.keys(was).some((k) => s.persons.qing.stats[k] > was[k] + P.levelStat * 0.4), "一层长一点本事");
+  assert.equal(G("pursuitView")(s, C, "qing")[id][3], 1);
+  assert.ok(s.log.some((l) => l.text.includes("功夫第 1 层")));
+  const logs = () => s.log.filter((l) => l.free);
+  let days = 0;
+  for (let i = 0; i < 3; i++) { G("freeDo")(s, C, "qing", id, first(id).id); pass(s, 930); days += s.free.day; G("freeEnd")(s, C); }
+  assert.equal(logs().length, 1, "同一岁只留一条");
+  assert.equal(logs()[0].free.days, days, "天数加起来");
+  s.turn = turnAtAge(43);
+  G("worldStartDay")(s, C);
+  assert.equal(G("freeDo")(s, C, "qing", id, first(id).id), null);
+  pass(s, 930);
+  G("freeEnd")(s, C);
+  assert.equal(logs().length, 2);
+  assert.notEqual(logs()[1].text.slice(4, 8), logs()[0].text.slice(4, 8), "换一种写法");
+}
+
+// ---------- 3i. 冲着 TA 的那几种：TA 得在跟前 ----------
+{
+  const nears = P.list.flatMap((k) => k.ways.filter((w) => w.near).map((w) => [k, w])), top = { xp: P.xp[9], n: 900, lv: 10, from: 8, over: 10 };
+  assert.ok(nears.length >= 4);
+  const at = (s, r) => s.world.actors[r];
+  for (const [k, w] of nears) {
+    const s = lifeAt(26);
+    s.persons.qing.pursuits = { [k.id]: { ...top } };
+    G("freePick")(s, C, "mei", anyone.id);
+    s.free.who.mei.self = true;
+    assert.equal(G("freeDo")(s, C, "qing", k.id, w.id), null);
+    assert.equal(G("freeBring")(s, C, "qing", true), null);
+    for (let i = 0; i < 400 && s.free.who.qing.st !== "do" || s.free.who.mei.st === "go"; i++) G("freeTick")(s, C, 0.1, 0.2, 3);
+    const m = s.free.who.mei;
+    assert.equal(at(s, "qing").y, at(s, "mei").y, w.id);
+    assert.ok(Math.abs(at(s, "qing").x - at(s, "mei").x) < 135, `${w.id}：就在旁边`);
+    if (w.near !== "hear") { assert.equal(m.id, w.near, "TA 在旁边做自己那样"); continue; }
+    assert.equal(m.st, "hear");
+    assert.equal(G("freeAct")(s, C, "mei").act, "listen");
+    const n = J(s.persons.mei.pursuits ?? {})[k.id]?.n ?? 0;
+    pass(s, 1200);
+    assert.ok(s.free.day === 2 && s.free.who.mei.hear, "睡一觉起来接着听");
+    assert.equal(J(s.persons.mei.pursuits ?? {})[k.id]?.n ?? 0, n, "听的那个不算练");
+    G("freeStop")(s, "qing");
+    pass(s, 2);
+    assert.equal(s.free.who.mei.id, anyone.id, "听完回去做原来的");
+    assert.ok(!s.free.who.mei.hear && s.free.who.mei.self);
+  }
+  // 说到 TA 的那几样，TA 在听才做得成；坐着听的不算一块儿弹；TA 没来也总有一样做得了
+  for (const [k, w] of nears.filter(([, w]) => w.near === "hear")) for (const hear of [true, false]) {
+    const s = lifeAt(26), said = new Set(), heard = new Set(w.says.mate ?? []);
+    s.persons.qing.pursuits = { [k.id]: { ...top } };
+    G("freeStart")(s);
+    for (let i = 0; i < 80; i++) {
+      const t = G("pursuitRound")(s, C, "qing", k, w, { spark: 1, mate: hear ? { id: k.id, way: "hear" } : null, nth: i, at: "", alone: !hear }).t;
+      if (t.made) said.add(t.made.title);
+      assert.ok(!heard.has(t.say), "一块儿弹的那几句不说");
+    }
+    for (const m of w.makes) if (m.with) assert.equal(said.has(m.title), hear && m.with.includes("hear"), `${m.title} ${hear}`);
+    assert.ok(said.size >= 2, `${w.id} ${hear}`);
+  }
+  // TA 不在跟前：不冲着空气说话
+  const [k, w] = nears[0], say = (alone) => { const s = lifeAt(26); s.persons.qing.pursuits = { [k.id]: { ...top } }; G("freeStart")(s); let n = 0; for (let i = 0; i < 30; i++) if (G("pursuitRound")(s, C, "qing", k, w, { spark: 1, mate: null, nth: i, at: "", alone }).t.say) n++; return n; };
+  assert.equal(say(true), 0);
+  assert.ok(say(false) > 5);
+  // 替自己过的那个不会自己跑来弹给 TA 听
+  const s = lifeAt(26);
+  s.persons.mei.pursuits = { [k.id]: { ...top } };
+  G("freeStart")(s);
+  for (let i = 0; i < 40; i++) { G("freePick")(s, C, "mei", null); assert.ok(!nears.some(([, x]) => x.id === s.free.who.mei.way)); }
+}
+
 // ---------- 3g. 列表上能点的，就去得了：各种家境、各个岁数都有地方做 ----------
 {
   const stuck = new Set();
@@ -231,6 +307,13 @@ const anyone = P.list.find((k) => k.ages[0] <= 8 && first(k.id).anywhere && Obje
     }
   }
   assert.deepEqual([...stuck], [], "没地方做，给 spots 添一处");
+  // 票上写「家里」的就在家做：不在家、这张图上又没有，回今晚睡的那处家，不去外头找更近的
+  const s = lifeAt(14), a = s.world.actors.qing, w = P.list.flatMap((k) => k.ways).find((x) => x.id === "mu_gt_ask");
+  const river = C.map.spots.find((x) => x.id === "river_rail"), stop = C.map.spots.find((x) => x.id === "class_desk");
+  [a.x, a.y] = stop.at;
+  assert.match(G("freePlace")(s, C, "qing", w).sp, /corner_qing$/, "放了学回家弹");
+  [a.x, a.y] = river.at;
+  assert.equal(G("freePlace")(s, C, "qing", w).sp, "river_rail", "人在河边就在河边弹");
 }
 
 // ---------- 3f. 节奏：不闷、不啰嗦、问话八九分钟一回（tools/freebeat.mjs 量全套） ----------
@@ -399,6 +482,28 @@ const go = { do: anyone.id, way: first(anyone.id).id };
   say(qing, { stop: true });
   say(mei, { go: true });
   assert.equal(R.life().free, undefined, "手上都没事，一个人点就走");
+}
+{
+  // 弹给 TA 听：电脑陪着的直接坐过来，真人先问一声
+  const near = P.list.flatMap((k) => k.ways.map((w) => [k, w])).find(([, w]) => w.near === "hear"), play = { do: near[0].id, way: near[1].id };
+  for (const solo of [true, false]) {
+    const { R, say, err } = start(solo);
+    R.life().persons.qing.pursuits = { [near[0].id]: { xp: P.xp[9], n: 900, lv: 10, from: 8, over: 10 } };
+    R.life().turn = turnAtAge(26);
+    for (const r of ROLES) if (!R.life().persons[r].flags.includes("p_known")) R.life().persons[r].flags.push("p_known");
+    R.sent.length = 0;
+    say(qing, play);
+    assert.equal(R.life().free.who.qing.way, near[1].id, err(qing).at(-1));
+    const asked = R.sent.filter((m) => m.op === OP.PURSUIT && m.data.ask === "near");
+    if (!solo) {
+      assert.equal(asked.length, 1);
+      assert.equal(asked[0].to.join(), mei.sessionId, "只问 TA");
+      assert.ok(!R.life().free.who.mei, "没答应就不替 TA 过去");
+      say(mei, { near: true });
+    } else assert.equal(asked.length, 0);
+    assert.ok(R.life().free.who.mei.hear, "坐过来听");
+    if (!solo) { say(mei, { stop: true }); assert.ok(!R.life().free.who.mei, "不想听了就走开"); say(qing, { stop: true }); say(mei, { near: true }); assert.ok(!R.life().free.who.mei, "没人在弹，过不去"); }
+  }
 }
 {
   // 这一段正在过的时候点了：记着，过完就去

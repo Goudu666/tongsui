@@ -17,9 +17,10 @@ const AGES := {"childhood": "child", "teen": "teen", "young": "young", "middle":
 const PLACES := {
 	"seaside": "seaside_day", "park": "seaside_day", "greatwall": "seaside_day", "blossom": "seaside_day", "arcade": "neon", "store": "lobby", "hotel": "lobby",
 	"station": "platform", "villa": "courtyard", "nook": "courtyard", "rental": "tenement", "yard": "tenement",
+	"market": "market", "fair": "market", "lantern": "lantern", "snowtown": "lantern", "village": "village", "zoo": "village",
 }
 ## 一张图里只有一段有自己的歌（歌单里写 zones 的）：走到那一段才换
-const ZONES := {"rink": "neon"}
+const ZONES := {"rink": "neon", "market": "market"}
 const FADE_ZONE := 1.6   ## 走进去那几步，颜色走多久
 
 ## day / dusk / night：[主光, 影, 天顶, 半空, 天边, 云亮, 云影]，后五个可以不写（天照旧）；dusk 不写就用 day 的主光和影
@@ -86,6 +87,22 @@ const TONES := {
 		"day": ["#ffd89c", "#5a4060", "#5488ac", "#a4c0bc", "#f4dcac", "#f8ecd0", "#a08ca0"],
 		"dusk": ["#ffb464", "#52385c"], "night": ["#544c78", "#221a38"],
 		"leaf": ["#475c40", "#a4a450"], "water": "#46685c", "vivid": 1.0, "ratio": 1.12, "lone": 0.28, "pool": 0.9},
+	# 《赶集》：红棚布底下的光，灯泡黄，影子发绿
+	"market": {
+		"day": ["#ffe2a8", "#4e6a5c", "#3c8cb4", "#9cc8c4", "#fbe6b8", "#fff4dc", "#b09a90"],
+		"dusk": ["#ffab58", "#4a5058", "#34386c", "#96587c", "#ff9458", "#ffc48c", "#6a4668"], "night": ["#8c5c50", "#26263a"],
+		"leaf": ["#3a5a34", "#b0b048"], "water": "#3c7468", "vivid": 1.12, "ratio": 1.08, "lone": 0.62},
+	# 《放灯》：雪和水都是蓝的，只有灯是橙的
+	"lantern": {
+		"day": ["#eef2fc", "#5474a8", "#3c78b8", "#94bce0", "#e2ecf4", "#ffffff", "#9cb0d0"],
+		"dusk": ["#ffb070", "#364a8c", "#1c2c70", "#4c5cac", "#f0907c", "#dca4a8", "#404c8c"],
+		"night": ["#5870b0", "#141e4c", "#080e30", "#14205a", "#34488c", "#384c8c", "#101844"],
+		"leaf": ["#2c4c54", "#7c9470"], "water": "#1c3c78", "vivid": 1.06, "ratio": 1.1, "lone": 0.5},
+	# 《二八大杠》：麦子黄，土路，天很高
+	"village": {
+		"day": ["#fff0b8", "#76764c", "#2c84c8", "#84c0e0", "#f8ecc0", "#fffcec", "#b4b8a8"],
+		"dusk": ["#ffb850", "#6c5444", "#46589c", "#d08474", "#ffc460", "#ffd890", "#886470"], "night": ["#546898", "#1c2a3c"],
+		"leaf": ["#3c6430", "#c8b83c"], "water": "#3c8480", "vivid": 1.08, "ratio": 0.98},
 }
 
 

@@ -108,10 +108,10 @@ func _outside() -> void:
 		f(8.2 + (i % 3) * 0.27, 8.42 + (i % 3) * 0.27, 1.14 + (i / 3) * 0.28, 1.36 + (i / 3) * 0.28, z + 0.058, [PAPER_C, Color("#e6c96a"), Color("#c9d9d4")][i % 3])
 	_label("开馆 八点", Vector3(8.58, 1.9, z + 0.03), 0.0042, Color("#5a4a30"))
 	# 墙上爬着藤；两只石花盆，旧自行车
-	for i in 70:
+	for i in 30:      # 叶子一大片一大片的：小叶子挤着，墙上就是一片麻点
 		var x := 0.7 + 1.9 * pow(_rng.randf(), 1.6)
 		var y := 3.1 + _rng.randf_range(-0.2, 1.7) - 0.4 * x
-		ell(Vector3(x, y, z + 0.05), Vector3(0.13, 0.11, 0.05), Color("#4f7a4c") if i % 3 else Color("#6f9455"), 6, 4)
+		ell(Vector3(x, y, z + 0.05), Vector3(0.24, 0.17, 0.05), Color("#4f7a4c") if i % 4 else Color("#5f8850"), 7, 4)
 	for x in [2.75, 10.25]:
 		lathe(Vector3(x, 0.0, -1.75), [[0.24, 0.0], [0.24, 0.1], [0.14, 0.18], [0.3, 0.55], [0.36, 0.6], [0.3, 0.6]], STONE, 14)
 		prop("snake_plant", Vector3(x, 0.52, -1.75), 0.3, 0.85)
@@ -378,8 +378,9 @@ func _far() -> void:
 func _season() -> void:
 	# 秋天一地银杏叶；冬天廊柱边堆着扫开的雪
 	_begin()
-	for i in 80:
-		bc("flat", Vector3(_rng.randf_range(-1.0, 10.6), 0.008, _rng.randf_range(-1.15, 0.85)), Vector3(0.1, 0.006, 0.09), _rng.randf() * TAU, 0.0, Color("#e6b63e") if i % 3 else Color("#d69a34"))
+	for i in 48:      # 风把叶子归到台阶根和廊柱脚下，中间的地是干净的
+		var at := Vector2([0.2, 2.6, 10.1][i % 3], [-0.9, -1.0, -0.8][i % 3])
+		bc("flat", Vector3(at.x + _rng.randfn(0.0, 0.42), 0.008, at.y + _rng.randfn(0.0, 0.16)), Vector3(0.1, 0.006, 0.09), _rng.randf() * TAU, 0.0, Color("#e6b63e") if i % 3 else Color("#d69a34"))
 	_season_nodes.append([part("leaves", false), ["autumn"]])
 	_begin()
 	for p in [[2.4, 0.5], [10.4, 0.4]]:

@@ -72,7 +72,10 @@ void fragment() {
 	// 叶子两面都按团的朝向受光，不按叶片自己的朝向
 	NORMAL = normalize((VIEW_MATRIX * vec4(wnrm, 0.0)).xyz);
 	// 底色分两档：上头、外头的浅，芯里、底下的深
-	float up = wnrm.y * 0.9 + (rnd - 0.5) * 0.35 + (noise(wpos * 1.1) - 0.5) * 0.8;   // 深浅成片：不是一片叶子一个色
+	// 离人远的树、跟前花池里的灌木：叶子片片都清楚就碎了，只留大块的亮暗和剪出来的边
+	float front = smoothstep(0.9, 1.7, wpos.z);
+	float still = max(hush(wpos), front);
+	float up = wnrm.y * 0.9 + (rnd - 0.5) * 0.35 * (1.0 - 0.8 * still) + (noise(wpos * 1.1) - 0.5) * mix(0.8, 0.45, still) + 0.16 * still * (1.0 - front);   // 深浅成片：不是一片叶子一个色
 	vec3 c = mix(leaf, leaf2, step(0.18, up) * (card > 0.5 || distant ? 1.0 : 0.6));
 	if (card < 0.5) {
 		c = mix(c, leaf * 0.72, distant ? 0.2 : 0.75);
@@ -88,7 +91,7 @@ void fragment() {
 				vec2 f = fract(g) - 0.5;
 				vec4 s = sprig(vec2(f.x * cos(a) - f.y * sin(a), f.x * sin(a) + f.y * cos(a)) * 1.02);
 				if (s.x > 0.5) {
-					vec3 tone = k == 0 ? leaf * 0.92 : mix(leaf, leaf2, 0.18 + 0.30 * step(0.45, h + up * 0.4));
+					vec3 tone = mix(k == 0 ? leaf * 0.92 : mix(leaf, leaf2, 0.18 + 0.30 * step(0.45, h + up * 0.4)), c, 0.75 * still);
 					c = tone * mix(0.90, 1.06, s.y) * (1.0 - 0.08 * (1.0 - smoothstep(0.05, 0.18, s.z)));
 				}
 			}
@@ -98,16 +101,18 @@ void fragment() {
 		// 一片叶子不是一块色：叶柄那头深、叶尖透亮，中间一道叶脉，两片之间差一点；大片里再有深有浅
 		float each = fract(lf.w * 0.37 + rnd * 5.3);
 		// 一树的叶子片片都清楚，树冠就成了一团麻：一片片的花收着点，靠大块的亮暗说话
-		c *= mix(0.90, 1.07, lf.y) * mix(0.95, 1.05, each);
-		c *= 1.0 - 0.08 * (1.0 - smoothstep(0.05, 0.16, lf.z)) * step(lf.y, 0.86);
-		c += leaf2 * 0.10 * smoothstep(0.55, 1.0, lf.y) * smoothstep(-0.2, 0.6, wnrm.y);
+		float own = 1.0 - 0.8 * still;
+		c *= mix(1.0, mix(0.90, 1.07, lf.y) * mix(0.95, 1.05, each), own);
+		c *= 1.0 - 0.08 * own * (1.0 - smoothstep(0.05, 0.16, lf.z)) * step(lf.y, 0.86);
+		c += leaf2 * 0.10 * own * smoothstep(0.55, 1.0, lf.y) * smoothstep(-0.2, 0.6, wnrm.y);
 	}
+	c = mix(c, leaf * 0.42, 0.78 * front);   // 跟前的灌木是一道深色的剪影，把画面兜住，不和人抢
 	c *= mix(0.84, 1.08, noise(wpos * 0.8 + 4.0));
 	glassy = card > 0.5 ? mix(0.35, 1.0, lf.y) : 0.30;
 	// 雪只压在朝天的那几片上，而且压在叶尖那半截、底下还露着叶子：整丛刷白就成了一蓬纸花
 	float cap = wnrm.y * 0.75 + (rnd - 0.5) * 0.5 + (card > 0.5 ? (lf.y - 0.55) * 0.5 : 0.0);
 	float snow = step(0.46, g_snow * cap);
-	c = mix(c, vec3(0.93, 0.95, 0.98) * mix(vec3(1.0), vec3(0.74, 0.78, 0.90), g_night), snow * step(0.3, g_snow));
+	c = mix(c, vec3(0.93, 0.95, 0.98) * mix(vec3(1.0), vec3(0.74, 0.78, 0.90), g_night), snow * step(0.3, g_snow) * (1.0 - 0.72 * front));
 	ALBEDO = mix(mix(c, grouped(c, wpos), 0.5), HAZE, haze_at(wpos));
 	ROUGHNESS = 1.0;
 	dot_px = VIEWPORT_SIZE.y / 1080.0 * 5.0;

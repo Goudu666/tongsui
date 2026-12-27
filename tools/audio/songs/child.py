@@ -42,7 +42,7 @@ def build():
     s.put("drums", "clap", verb(s.hits(cl, lambda v, i: mix((clap(.09, 1700, i % 3), 1), (fit(shot("perc_snap"), clap(.09, 1700, 0)), .5)), "c"), .6, .2), -22)
     s.put("drums", "snare", verb(s.hits(sn, hp(snare(240, .07), 180), "s"), .6, .15), -28)
     s.put("drums", "tamb", s.hits(tb, lambda v, i: shaker(.03, i % 6), "t", p=.25), -38)
-    s.put("drums", "wood", verb(s.hits(wb, lambda v, i: shot("elec_wood", (12, 15, 10)[i % 3]), "w", p=-.3), .5, .12), -32)
+    s.put("drums", "wood", verb(s.hits(wb, lambda v, i: shot("elec_wood", (12, 15, 10)[i % 3]), "w", p=-.3), .5, .12), -40)
     s.put("drums", "pop", verb(pingpong(s.hits(pop, lambda v, i: shot("elec_blip2", (0, 5, 7, 2)[i % 4]), "p", p=.3), s.t(.5), .3, .3), .8, .2), -35)
     s.put("drums", "crash", verb(s.hits([(B(CH1), 1), (B(CH2), 1), (B(OUT), .6)], lp(hp(shot("drum_splash_soft"), 600), 9000), "cr"), 1.2, .2), -35)
 
@@ -89,6 +89,7 @@ def build():
     ar = voiced(ch, cho, lambda b, du, r, h, nm: [(b + i * .25, .12, (sorted(h) + [sorted(h)[0] + 12])[(i * 3) % 5] + 12, .7 if i % 4 == 0 else .45) for i in range(16)])
     s.put("he", "chip", verb(pingpong(lp(s.play(ar, lambda m, d, v: synth(m, d, v, 1, 0, 0, 1, 3000, 1500, .05, .7, .002, .08, .15, .04), "ar", human=0), 5000), s.t(.75), .3, .25), .8, .15), -32)
     night(s, ch)
+    s.warm(3, -1, -.5, -4)
     s.arc([(0, -1.5), (V1, -2.5), (PRE, -2.5), (CH1, 0), (BRK, -2.5), (CH2, .3), (OUT, -2)])
     s.bloom([(CH1, BRK), (CH2, OUT)], 4, 1.5, 0)
     return s

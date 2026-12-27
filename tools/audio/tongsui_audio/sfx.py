@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from . import amb, foley, inst
+from . import amb, field, foley, inst
 from .dsp import (SR, Mix, bp, bursts, fade, glue, level, lp, midi, modal, moving_band, reson, reverb, rng_for, sec, softclip,
                   swell, times, to_stereo, trim, white)
 from .music import P
@@ -442,6 +442,39 @@ UI = {
 # 行动（act_<名字>）和脚步在 foley.py；睡觉是拉灯，上学是电铃
 ACTIONS = {**foley.ACTIONS, "sleep": cord, "school": lambda: amb.school_bell(True)}
 STEPS = foley.STEPS
+WORK = {k: v for k, v in field.use({k: None for k in field.CLIPS if k.startswith("work_")}).items() if v}      # 一直做一件事（client/scripts/audio/work_sound.gd）：翻书、铅笔、拍球……
+
+
+
+def _pong(name: str, wood: bool) -> np.ndarray:
+    """乒乓球：赛璐珞的空壳碰一下，不到一毫秒就弹开。碰台子是台面的木头跟着响，碰拍子隔着一层胶皮，闷一点、短一点。"""
+    rng = rng_for(name)
+    k = 1 + rng.uniform(-.04, .04)
+    n = sec(0.16)
+    shell = modal(n, [3150 * k, 5400 * k, 7900 * k], [0.007, 0.005, 0.003], [0.55, 0.4, 0.25], rng, 0.0004)
+    if wood:
+        body = modal(n, [405 * k, 760 * k, 1290 * k, 2050 * k], [0.022, 0.018, 0.012, 0.008], [0.5, 0.75, 0.8, 0.45], rng, 0.0008)
+    else:
+        body = lp(modal(n, [560 * k, 980 * k, 1450 * k], [0.013, 0.011, 0.008], [0.8, 0.9, 0.5], rng, 0.0016), 3800)
+        shell = shell * 0.5
+    return body + shell
+
+
+def _erhu_train() -> np.ndarray:
+    """拿二胡学火车：短弓越拉越快，末了两声汽笛。"""
+    from . import sampler
+    seq, t, gap = [], 0.35, 0.34
+    while t < 3.2:
+        seq.append((t, gap * 0.55, 62 if len(seq) % 4 else 57, 0.75 if len(seq) % 4 == 0 else 0.5))
+        t, gap = t + gap, max(0.085, gap * 0.93)
+    seq += [(3.45, 0.42, 81, 0.8), (3.95, 0.75, 78, 0.85)]
+    return sampler.line(seq, 5.2, "erhu")
+
+
+for _n in "ab":
+    WORK["work_paddle_" + _n] = lambda n=_n: _pong("paddle" + n, False)
+    WORK["work_table_" + _n] = lambda n=_n: _pong("table" + n, True)
+WORK["work_train"] = _erhu_train
 
 PEAKS = {"tap": -8, "page": -12, "toast": -10, "type": -16, "error": -8, "stamp": -6, "coin": -10}
 # 脚步按响度对齐（不然走起来一步轻一步重），峰值不过 -6。
@@ -451,16 +484,18 @@ STEP_LUFS = {"brick": -23.0, "asphalt": -23.0, "dirt": -23.5, "gravel": -23.5, "
 
 def render(name: str) -> np.ndarray:
     """文件都按峰值放到 -4 dBFS 左右（上面 PEAKS 的几个例外），谁该多响由 client/scripts/audio/mix_table.gd 的 CUE_DB 管。"""
-    table = {**UI, **{"act_" + k: v for k, v in ACTIONS.items()}, **STEPS}
+    table = field.use({**UI, **{"act_" + k: v for k, v in ACTIONS.items()}, **STEPS, **WORK})
+    if "join" in field.CLIPS.get(name, {}):                                   # 循环的那两条不修尾巴
+        return level(table[name]().mean(axis=1), None, -6.0)
     y = trim(to_stereo(table[name]()), -52 if name.startswith("act_") else -58, 0.12)
     if name.startswith("step"):
-        return level(glue(y, 12.0), STEP_LUFS.get(name.split("_")[1], -21.5), -6.0)[:, 0]
+        return field.loud(name, level(glue(y, 12.0), STEP_LUFS.get(name.split("_")[1], -21.5), -6.0)[:, 0], -6.0)
     if name.startswith("act_") and np.allclose(y[:, 0], y[:, 1]):
         y = y[:, 0]  # 手边的声音没有左右，存成单声道
     if name.startswith("act_"):
         y = glue(y)
-    return level(y, None, PEAKS.get(name, -4.0))
+    return field.loud(name, level(y, None, PEAKS.get(name, -4.0)))
 
 
 def names():
-    return list(UI) + ["act_" + k for k in ACTIONS] + list(STEPS)
+    return list(UI) + ["act_" + k for k in ACTIONS] + list(STEPS) + list(WORK)

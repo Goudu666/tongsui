@@ -92,8 +92,8 @@ func _ground() -> void:
 	# 排水沟：棚子前沿底下一道铁箅子
 	bx("iron", -2.0, 34.0, -0.02, 0.006, BZ + 0.05, BZ + 0.22)
 	# 菜叶子：绿的、黄的小片
-	for i in 90:
-		var x := _rng.randf_range(4.5, 24.0)
+	for i in 36:      # 菜叶子掉在摊子跟前，一小片一小片的，不是撒匀了一地
+		var x: float = [6.2, 9.8, 13.4, 22.6][i % 4] + _rng.randf_range(-0.8, 0.8)
 		var z := _rng.randf_range(-0.6, 1.3)
 		var c: Color = [Color("#6f9a4a"), Color("#a7b85c"), Color("#c9b35a"), Color("#557d3c")][_rng.randi() % 4]
 		bc("produce", Vector3(x, 0.006, z), Vector3(_rng.randf_range(0.05, 0.12), 0.006, _rng.randf_range(0.03, 0.07)), _rng.randf() * TAU, 0.0, c)
@@ -282,7 +282,7 @@ func _wholesale(x0: float, x1: float) -> void:
 		while cx < float(side[1]) - 0.3:
 			var hh := _rng.randi_range(4, 7)
 			for ky in hh:
-				_carton(cx, cx + 0.5, ky * 0.45, ky * 0.45 + 0.43, -3.4, -2.2, Color.WHITE.darkened(_rng.randf() * 0.18))
+				_carton(cx, cx + 0.5, ky * 0.45, ky * 0.45 + 0.43, -3.4, -2.2, Color.WHITE.darkened(_rng.randf() * 0.06))
 			cx += 0.52
 	var crx := x0 + 0.6
 	while crx < x1 - 0.6:
@@ -304,8 +304,8 @@ func _wholesale(x0: float, x1: float) -> void:
 func _carton(x0: float, x1: float, y0: float, y1: float, z0: float, z1: float, col: Color) -> void:
 	bx("cardboard", x0, x1, y0, y1, z0, z1, col)
 	var cx := (x0 + x1) * 0.5
-	bx("tarp", cx - 0.03, cx + 0.03, y0, y1, z1, z1 + 0.004, Color("#d9b978"))
-	if _rng.randf() < 0.6:
+	bx("tarp", cx - 0.03, cx + 0.03, y0, y1, z1, z1 + 0.004, Color("#c9a468"))
+	if _rng.randf() < 0.2:
 		bx("tarp", x0 + 0.05, x0 + 0.17, y0 + 0.08, y0 + 0.2, z1 + 0.001, z1 + 0.005, [Color("#c9473c"), Color("#3f8a5a"), Color("#3f6b9a")][_rng.randi() % 3])
 
 

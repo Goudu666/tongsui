@@ -30,7 +30,7 @@ def report(name):
     z = np.load(OUT / name / "stems.npz")
     lead = z["qing"] + z["mei"]
     rest = z["drums"] + z["base"] + z["he"]
-    bar = 4 * 60 / info["bpm"]
+    bar = info.get("beats", 4) * 60 / info["bpm"]
     secs = info["sections"] + [["end", info["bars"]]]
     for (n, a), (_, c) in zip(secs[:-1], secs[1:]):
         i, j = int(a * bar * E.SR), int(c * bar * E.SR)

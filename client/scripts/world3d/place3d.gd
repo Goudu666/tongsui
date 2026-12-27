@@ -439,6 +439,15 @@ func book_pile(at: Vector3, cols: Array, w := 0.24, d := 0.17) -> void:
 func book_row(x0: float, x1: float, y: float, z: float, h: float, cols: Array, d := 0.16) -> void:
 	var x := x0
 	var i := 0
+	if z < -2.4:
+		# 靠后墙的书架：一本一本各画各的颜色，远看是一墙的麻点。五六本并成一段，一段一个颜色，都往木头色里收（各是各的艳色就成了彩格子），隔几段空一小截
+		while x < x1 - 0.03:
+			var run := 0.16 + 0.05 * float((i * 5 + int(x0 * 3.0)) % 4)
+			var tall := h * (0.84 + 0.12 * float((i * 3 + 1) % 3) / 2.0)
+			bx("flat", x, minf(x + run, x1), y, y + tall, z, z + d, Color(cols[(i * 3 + int(x0 * 7.0) + int(y * 4.0)) % cols.size()]).lerp(Color("#7d5a46"), 0.62))
+			x += run + (0.09 if i % 4 == 3 else 0.006)
+			i += 1
+		return
 	while x < x1 - 0.03:
 		var w := 0.03 + 0.022 * float((i * 7 + 3) % 4) / 3.0
 		var hh := h * (0.78 + 0.22 * float((i * 5 + 1) % 6) / 5.0)

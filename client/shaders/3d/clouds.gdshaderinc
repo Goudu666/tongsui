@@ -14,7 +14,8 @@ vec4 cloud_row(sampler2D tex, vec2 at, float slip, float span, float lift, vec2 
 	float d = length(to * vec2(1.0, 1.3));
 	vec2 l = normalize(mix(vec2(0.35 * clamp(to.x * 2.5, -1.0, 1.0), 0.85), to, low * 0.8) + vec2(0.0001));
 	float k = (dot(n, l) * 0.85 + mix(0.42, 0.16, low)) * mix(0.35, 1.0, t.b);
-	vec3 c = mix(shade, lit, smoothstep(0.02, 0.52, k));
+	// 云是陪着的，不抢人：亮部和暗部之间慢慢过，差得也不大，只有顶上那一条是利落的（docs/SCENE_CRAFT.md「云」）
+	vec3 c = mix(mix(lit, shade, 0.72), lit, smoothstep(-0.04, 0.62, k));
 	// 顶上最亮的那一下：白天发白，夜里只比云亮一点（以前夜里也往白里提，满天白花花的，把星星和灯都比下去了）
 	float day = smoothstep(0.25, 0.65, dot(lit, vec3(0.30, 0.56, 0.14)));
 	c = mix(c, mix(lit, vec3(1.0), mix(0.10, 0.55, day) * (1.0 - low)), smoothstep(0.50, 0.95, k));

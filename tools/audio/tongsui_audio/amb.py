@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from . import inst, mat, places
+from . import field, inst, mat, places
 from .dsp import (SR, TAU, Mix, bp, bursts, cents, colored, echo, fade, far, glue, hp, level, lfo_noise, loop_wrap, loop_xfade, lp,
                   modal, moving_band, peak, reson, reverb, rng_for, sec, softclip, swell, times, to_stereo, trim,
                   white)
@@ -949,6 +949,9 @@ WIDE = ("firecracker", "thunder_a", "thunder_b", "leaf_a", "leaf_b", "flap", "gu
         "tea_laugh", "tea_clap", "whistle_a", "whistle_b", "snow_step_a", "snow_step_b")
 
 
+LOOPS, SHOTS = field.use(LOOPS), field.use(SHOTS)
+
+
 def render_loop(name: str) -> np.ndarray:
     y = LOOPS[name]()
     if y.ndim == 2:  # 两边随机摆的东西难免一边沉：铺底的左右拉平，谁在哪边由游戏里的声像说了算
@@ -960,4 +963,4 @@ def render_loop(name: str) -> np.ndarray:
 
 def render_shot(name: str) -> np.ndarray:
     y = trim(to_stereo(SHOTS[name]()), -50, 0.15)
-    return level(glue(y if name in WIDE else y.mean(axis=1), 16.0, 5.0), None, SHOT_PEAK)
+    return field.loud(name, level(glue(y if name in WIDE else y.mean(axis=1), 16.0, 5.0), None, SHOT_PEAK))

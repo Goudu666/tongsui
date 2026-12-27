@@ -17,8 +17,8 @@ def build():
     k = [(B(b) + x, v) for b in range(V1 + 4, OUT) for x, v in ((0, .8), (.5, .45))]        # 心跳
     s.kicks = []
     s.put("drums", "heart", lp(s.hits(k, kick(46, 90, .03, .2, .0, 1.0), "k"), 900), -30)
-    br = [(B(b) + i * .5, .1, 40 if i % 4 == 2 else 42, .30 if i % 4 == 2 else .22) for b in cho for i in range(8)]
-    s.put("drums", "brush", verb(lp(font(s.notes(br, "br"), s.n, 128, 40), 6500), 1.4, .2), -36)
+    br = {"stir": [(B(b) + i, .35) for b in cho for i in (0, 2)], "stir2": [(B(b) + i, .4) for b in cho for i in (1, 3)], "s": [(B(b) + i, .16) for b in cho for i in (1, 3)]}
+    s.put("drums", "brush", verb(lp(live.brushes(s, br), 7500), 1.4, .2), -39)
 
     def piano(b, du, r, h, nm):
         bar = int(b // 4)

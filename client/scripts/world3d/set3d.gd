@@ -309,7 +309,7 @@ const HULL_W := 0.011        ## 线多宽（米）：1080p 下 2 像素
 const HULL_BACK := -4.2      ## 比这儿还靠后的不描
 ## 透明的玻璃也不能描：外壳是实心的墨色，隔着玻璃看进去整块发黑
 const NO_HULL := ["brick", "brick_dark", "brick_grey", "plaster", "plaster_grey", "plaster_green", "plaster_far", "pavers", "curb", "asphalt",
-	"glass", "glass_far", "shopglass", "pane", "vitrine", "tar", "lamp", "water", "trunk", "tuft", "mark"]
+	"glass", "glass_far", "shopglass", "pane", "vitrine", "tar", "lamp", "water", "trunk", "tuft", "mark", "leaf_flat"]
 var _hull: SurfaceTool = null
 static var _hull_mat: ShaderMaterial = null
 
@@ -333,6 +333,9 @@ func _hull_tool() -> SurfaceTool:
 func _hull_box(key: String, size: Vector3, xf: Transform3D) -> void:
 	# 贴着地的平板（路面、沙地、矮台阶）是地，不是物件：描了就是地上横着几道黑杠
 	if size.z > 1.0 and xf.origin.y + size.y * 0.5 < 0.06:
+		return
+	# 地上的粉笔道、糖纸、落叶薄得贴着地：描了就是一地的黑框
+	if size.y < 0.02 and absf(xf.origin.y) < 0.05 and absf(xf.basis.y.y) > 0.8:
 		return
 	if _hull_ok(key, xf.origin.z + size.z * 0.5, size):
 		Kit.box_into(_hull_tool(), size + Vector3.ONE * HULL_W * 2.0, xf)
@@ -518,7 +521,8 @@ func _commit(parent: Node3D, shadows := true) -> void:
 		mi.mesh = st.commit()
 		mi.material_override = _mat(key)
 		mi.name = key
-		if not shadows or key.ends_with("~") or key in ["glass", "glass_far", "vitrine", "lamp", "paper", "tuft", "mark", "bottle", "produce"]:
+		# 栏杆的细竖条不投影：太阳一低，影子是一地密密的道道，把人脚下全占满了；阴影图也少画一批
+		if not shadows or key.ends_with("~") or key.begins_with("rail_") or key in ["glass", "glass_far", "vitrine", "lamp", "paper", "tuft", "mark", "bottle", "produce"]:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		parent.add_child(mi)
 	_st = {}
@@ -577,7 +581,6 @@ func fireflies(at: Vector3, n := 10, spread := 1.8) -> Node3D:
 func kerb_road(x0: float, x1: float, z: float) -> void:
 	bx("curb", x0, x1, -2.2, 0.0, z, z + 0.26)
 	bx("asphalt", x0, x1, -2.2, -0.16, z + 0.26, 26.0)
-	bx("paint", x0, x1, -0.16, -0.155, z + 0.46, z + 0.55)
 	var x := x0 + 1.0
 	while x < x1:
 		bx("paint", x, x + 2.2, -0.16, -0.155, 5.6, 5.75)

@@ -147,7 +147,7 @@ func minute() -> float:
 func labels() -> Dictionary:
 	var out := {}
 	for r in T.dict(state.get("who")):
-		if str(state.who[r].get("st", "")) == "do":
+		if str(state.who[r].get("st", "")) in ["do", "hear"]:
 			out[r] = T.doing(m.content, state.who[r])
 	return out
 
@@ -233,7 +233,8 @@ func on_world(data: Dictionary) -> void:
 		m.world.bar_says = str(m.my_role) if on() else ""
 	var me := _me()
 	if not me.is_empty():
-		_last = [str(me.id), str(me.way)]
+		if str(me.st) != "hear":
+			_last = [str(me.id), str(me.way)]
 		if str(me.st) == "do":
 			_min = maxf(_min, float(me.get("m", 0))) if int(me.get("k", 0)) == int(_k.get(m.my_role, -1)) else float(me.get("m", 0))
 	for r in T.dict(state.get("who")):
@@ -286,6 +287,8 @@ func _hear_round(role: String, d: Dictionary, fine: Dictionary) -> void:
 		_step_until = _t + STEP_SECS
 	if last.get("lv") != null:
 		_queue.append(["lv", {"id": str(d.id), "lv": int(last.lv), "rank": str(last.get("rank", "")), "over": str(T.dict(last.get("over")).get("text", "")), "open": T.list(last.get("open"))}])
+	if last.get("ring") != null:
+		_queue.append(["lv", {"id": str(d.id), "lv": T.TOP, "ring": int(last.ring), "rank": "", "over": "", "open": []}])
 	if last.get("made") is Dictionary:
 		_keep(last.made.get("work"))
 		_queue.append(["made", {"id": str(d.id), "made": last.made}])
@@ -344,8 +347,8 @@ func on_entry(e: Dictionary) -> void:
 
 
 func on_msg(data: Dictionary) -> void:
-	if str(data.get("ask", "")) == "duo" and str(data.get("by", "")) != str(m.my_role):
-		_call = {"id": str(data.get("id", "")), "way": str(data.get("way", "")), "until": _t + 25.0}
+	if str(data.get("ask", "")) in ["duo", "near"] and str(data.get("by", "")) != str(m.my_role):
+		_call = {"near": str(data.ask) == "near", "id": str(data.get("id", "")), "way": str(data.get("way", "")), "until": _t + 25.0}
 		m.juice.cue("bell_duet", -4.0)
 		_ask_sig = ""
 		_asks()
@@ -355,7 +358,7 @@ func on_msg(data: Dictionary) -> void:
 
 func _asks() -> void:
 	var a := T.dict(state.get("ask"))
-	if not _call.is_empty() and (_t > float(_call.until) or str(_me().get("id", "")) == str(_call.id)):
+	if not _call.is_empty() and (_t > float(_call.until) or _called_off()):
 		_call = {}
 	# 坎（wall.ts）：不点也会过去，问一阵子就收，别一直占着底边
 	var wall := T.dict(_me().get("wall")) if on() else {}
@@ -384,7 +387,9 @@ func _asks() -> void:
 	if not _call.is_empty():
 		var h := T.hobby(m.content, str(_call.id))
 		line = "%s在%s，叫你一起" % [_name(), str(h.get("name", ""))]
-		keys = [["坐下一起", func(): _join()], ["这会儿不了", func(): _call = {}; _asks()]]
+		if bool(_call.near):
+			line = T.calling(_name(), T.way(h, str(_call.way)))
+		keys = [["过去", func(): _go_near()], ["这会儿不了", func(): _call = {}; _asks()]] if bool(_call.near) else [["坐下一起", func(): _join()], ["这会儿不了", func(): _call = {}; _asks()]]
 	elif not a.is_empty():
 		var left := int(a.get("left", 0))
 		var when := "再过 %d 天就走" % left if left > 0 else "今晚就走"
@@ -418,6 +423,19 @@ func _asks() -> void:
 		var b := Kit.button(ask_box, str(k[0]), k[1])
 		b.autowrap_mode = TextServer.AUTOWRAP_OFF
 		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+
+
+## 叫我的那件事过去了：我已经坐下了，或者 TA 换了一样
+func _called_off() -> bool:
+	if bool(_call.near):
+		return str(_me().get("st", "")) == "hear" or (not _ta().is_empty() and str(_ta().get("way", "")) != str(_call.way))
+	return str(_me().get("id", "")) == str(_call.id)
+
+
+func _go_near() -> void:
+	_call = {}
+	_send({"near": true})
+	_asks()
 
 
 func _answer(id: String, i: int) -> void:
@@ -525,7 +543,7 @@ func _lay(delta: float) -> void:
 	if str(me.get("st", "")) == "do" and not bool(state.get("night", false)):
 		_min = minf(60.0, _min + delta * float(state.get("spd", 3)))
 	var target := T.bar(m.content, row, _min if not me.is_empty() else 0.0, T.gain_of(m.content, w, T.dict(me.get("last"))))
-	var of := "%s%d" % [id, int(row[0])]
+	var of := "%s%d.%d" % [id, int(row[0]), int(row[3]) if row.size() > 3 else 0]
 	if of != _bar_of:
 		_bar_of = of
 		_bar = target if not me.is_empty() else float(row[1]) / 100.0
@@ -536,11 +554,13 @@ func _lay(delta: float) -> void:
 	strip.doing = T.doing(m.content, me) if not me.is_empty() else ("停着手" if id != "" else "")
 	strip.lv = int(row[0])
 	strip.rank = T.rank(h, int(row[0])) if not h.is_empty() else ""
-	strip.sub = T.pct_text(row) if not h.is_empty() else "右下角挑"
+	if row.size() > 3 and int(row[3]) > 0:
+		strip.rank = "功夫第 %d 层" % int(row[3])
+	strip.sub = "右下角挑" if h.is_empty() else (T.grown(m.content, _age()) if int(row[2]) == 1 else T.pct_text(row))
 	if str(me.get("st", "")) == "do":  # 正做着：离下一级还要几分钟；叫法和「下一级会什么」轮着写
 		var left := T.eta(m.content, row, _min, T.gain_of(m.content, w, T.dict(me.get("last"))), int(state.get("spd", 3)))
 		if left != "":
-			strip.sub = "%d 级，%s" % [int(row[0]) + 1, left]
+			strip.sub = "%s，%s" % [T.next_name(row), left]
 		var next := T.next_open(h, int(row[0]), _age(), _flags())
 		if not next.is_empty() and fmod(_t, 14.0) > 7.0:
 			strip.rank = "%d 级会：%s" % [int(next[0]), str(next[1][0])]
@@ -665,11 +685,11 @@ func _drop_next() -> void:
 
 func _show_level(d: Dictionary) -> void:
 	var h := T.hobby(m.content, str(d.id))
-	var b := Bits.LevelUp.new(_color(), str(h.get("name", "")), int(d.lv), str(d.rank), d.open, str(d.get("over", "")))
+	var b := Bits.LevelUp.new(_color(), str(h.get("name", "")), int(d.lv), str(d.rank), d.open, str(d.get("over", "")), int(d.get("ring", 0)))
 	_shown = b
 	add_child(b)
-	# 贴着底边、两排按钮中间升上来：摆上头正好盖住两张脸
-	var at := Vector2((size.x - b.size.x) / 2.0, (ask_box.position.y - 12.0 if ask_box.visible else size.y - BOTTOM) - b.size.y)
+	# 贴着底边、左右两边按钮的正当中升上来，谁也不压：摆上头正好盖住两张脸
+	var at := Vector2((go_key.position.x + go_key.size.x + swap_key.position.x - b.size.x) / 2.0, (ask_box.position.y - 12.0 if ask_box.visible else size.y - BOTTOM) - b.size.y)
 	b.position = at + Vector2(0, 60)
 	b.modulate.a = 0.0
 	b.pressed.connect(func():
@@ -714,7 +734,7 @@ func _show_made(d: Dictionary) -> void:
 	b.rotation = -0.02
 	var tw := b.create_tween()
 	tw.tween_property(b, "position", at, 0.42).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	m.juice.cue("coin" if d.made.get("won") == true else "seal", -6.0)
+	m.juice.cue("coin" if d.made.get("won") == true else "made_song" if str(h.get("line", "")) == "music" else "seal", -6.0)      # 写成一首歌，收尾那几个音响一下
 	_go_away(b, MADE_SECS + (5.0 if pic != null else 0.0))  # 画要现画，露出来还得一会儿
 
 
@@ -808,7 +828,7 @@ func _fill() -> void:
 	var hob := T.hobby(m.content, _pick)
 	var row := T.row(mine, _pick)
 	var lv := int(row[0])
-	var prog := _Progress.new(c, row, str(hob.get("name", "")), T.rank(hob, lv), T.next_open(hob, lv, _age(), _flags()), T.row(theirs, _pick) if _ta_here() else [], _name())
+	var prog := _Progress.new(c, row, str(hob.get("name", "")), T.rank(hob, lv), T.next_open(hob, lv, _age(), _flags()), T.row(theirs, _pick) if _ta_here() else [], _name(), T.grown(m.content, _age()) if int(row[2]) == 1 else T.pct_text(row))
 	box.add_child(prog)
 	var grid := GridContainer.new()
 	grid.columns = 4
@@ -821,7 +841,7 @@ func _fill() -> void:
 	var rows := T.order(T.ways(hob, lv, _age(), _flags()), str(me.get("way", "")))
 	for it in rows.slice(0, rows.size() if _all else FEW):
 		var w: Dictionary = it[0]
-		var doing := str(me.get("way", "")) == str(w.id)
+		var doing := str(me.get("way", "")) == str(w.id) and str(me.get("st", "")) != "hear"
 		var mk: Variant = me.get("make")
 		var t := Bits.WayTicket.new(w, str(it[1]), _place(w), "手上 · %s %d%%" % [str(mk[0]), int(mk[1])] if doing and mk is Array else T.makes_text(T.makes(w, works, str(m.my_role), _pick)), c, doing)
 		t.pressed.connect(_choose.bind(_pick, str(w.id)))
@@ -908,20 +928,32 @@ func _choose(id: String, way: String) -> void:
 	m.juice.cue("seal", -4.0)
 
 
-## 去哪儿做：家里的桌子、外头的哪一片
+## 去哪儿做，和服务器 free.ts 的 freePlace 一个挑法：这张图上有就在这儿，没有就回今晚睡的那处家，再没有才去外头
 func _place(w: Dictionary) -> String:
 	var spots := T.list(w.get("spots"))
 	if spots.is_empty():
 		return "在哪儿都行"
-	var ids := " ".join(PackedStringArray(spots))
-	if ids.contains("desk_"):
-		return "家里，书桌跟前"
-	if ids.contains("corner_"):
-		return "家里，放琴的那个角"
-	for sp in m.world.map.spots:
-		if str(sp.id) == str(spots[0]):
-			return "去" + m.world.place_name(Vector2(float(sp.at[0]), float(sp.at[1])), str(m.my_role))
-	return ""
+	var here := str(m.world.scene.get("id", ""))
+	var bed: Dictionary = m.world._spot(str(m.world.beds.get(str(m.my_role), "")))
+	var mine_at := str(bed.get("scene", ""))
+	var home := ""
+	var out := ""
+	for id in spots:
+		var sp: Dictionary = m.world._spot(str(id))
+		if sp.is_empty():
+			continue
+		var where: String = m.world.place_name(Vector2(float(sp.at[0]), float(sp.at[1])), str(m.my_role))
+		var inside := T.home_spot(str(id), _line)
+		if inside != "" and where != "家里":
+			continue  # 对门家的，或者谁也不住的那处
+		var at := str(sp.get("scene", ""))
+		if at == here:
+			return inside if inside != "" and (at == mine_at or mine_at == "") else "就在" + where
+		if at == mine_at or (mine_at == "" and inside != ""):
+			home = inside if inside != "" else "家里"
+		elif inside == "" and out == "":
+			out = where
+	return home if home != "" else ("去" + out if out != "" else "哪儿近去哪儿")
 
 
 ## 挑好哪一样以后那一行：几级、怎么叫、条、再往上开什么、TA 几级
@@ -934,8 +966,9 @@ class _Progress extends Control:
 	var next: Array = []
 	var ta: Array = []
 	var ta_name := ""
+	var left := ""   ## 离下一级还差多少，或者几岁才上得去
 
-	func _init(c: Color, r: Array, name: String, called: String, up: Array, partner: Array, who: String) -> void:
+	func _init(c: Color, r: Array, name: String, called: String, up: Array, partner: Array, who: String, gap: String) -> void:
 		color = c
 		row = r
 		head = name
@@ -943,6 +976,7 @@ class _Progress extends Control:
 		next = up
 		ta = partner
 		ta_name = who
+		left = gap
 		custom_minimum_size = Vector2(0, 96)
 		size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -956,8 +990,8 @@ class _Progress extends Control:
 		if not ta.is_empty() and int(ta[0]) > 0:
 			Kit.text(self, Vector2(right, 36.0), "%s %d 级" % [ta_name, int(ta[0])], P.FS_CAPTION, P.INK_MID, true, -1.0, P.display())
 		var bar := Rect2(92.0, 58.0, size.x * 0.42, 20.0)
-		Ink.draw_bar(self, bar, 1.0 if int(row[2]) == 1 or int(row[0]) >= T.TOP else float(row[1]) / 100.0, color)
-		Kit.text(self, Vector2(bar.end.x + 18.0, 77.0), T.pct_text(row), P.FS_CAPTION, P.INK, false, -1.0, P.display())
+		Ink.draw_bar(self, bar, 1.0 if int(row[2]) == 1 or int(row[0]) >= T.TOP and row.size() < 4 else float(row[1]) / 100.0, color)
+		Kit.text(self, Vector2(bar.end.x + 18.0, 77.0), left, P.FS_CAPTION, P.INK, false, -1.0, P.display())
 		if not next.is_empty():
 			var say := "%d 级会：%s" % [int(next[0]), "、".join(PackedStringArray(next[1]))]
 			Kit.text(self, Vector2(right, 77.0), say, P.FS_CAPTION, P.INK_MID, true, -1.0)

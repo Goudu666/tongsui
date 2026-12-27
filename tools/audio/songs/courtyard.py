@@ -60,6 +60,7 @@ def build():
     s.put("mei", "m", verb(pingpong(pan(peak(hp(fl, 300), 2800, .8, 3), .14), s.t(1.5), .3, .1), 1.9, .28), -18.5)
     s.put("he", "answer", verb(pan(nylon(s.notes(voiced(ch, set(range(CH1, OUT)), lambda b, du, r, h, nm: [(b + 1, 1, sorted(h)[3] + 12, .5), (b + 2.5, 1, sorted(h)[1] + 12, .45)]), "v"), s.n, "v"), .45), 2, .35), -29)
     room(s, .16, .6)
+    s.warm(3, -1, -.5)
     s.arc([(0, -1.5), (V1, -1.5), (CH1, .3), (OUT, -1.5)])
     s.bloom([(CH1, OUT)], 3, 4, 3)
     return s

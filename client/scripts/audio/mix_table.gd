@@ -36,6 +36,8 @@ const CUE_DB := {
 	"gate_open_top": -2.0, "gate_rush": -8.0, "gate_beat": -3.5, "gate_top": -1.5,
 	# 仪式
 	"birth": -2.5, "day_end": -6.0, "death": -6.5,
+	# 一直做一件事（audio/work_sound.gd 每一下另外再压 3 到 10）
+	"work_page_a": -6.0, "work_page_b": -6.0, "work_pant": -6.0, "work_ball_a": -6.0, "work_kick_a": -6.0,
 	# 行动（audio_director.act 另外再 -4）
 	"act_abacus": -4.0, "act_ball": 1.0, "act_bath": -6.5, "act_brush": -7.5, "act_bus": -4.5, "act_cabin": -1.5,
 	"act_cards": -4.0, "act_carousel": -1.0, "act_cassette": -2.5, "act_chalk": -4.0, "act_chat": -4.0, "act_chess": 1.0,

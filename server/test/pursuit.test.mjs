@@ -202,7 +202,7 @@ const go = { do: anyone.id, way: first(anyone.id).id };
 }
 {
   // 两个真人：一个想走，一个还想待
-  const { R, say, run, err } = start(false);
+  const { R, say, err } = start(false);
   say(qing, go);
   say(mei, go);
   assert.equal(R.life().free.who.mei.id, anyone.id);
@@ -230,7 +230,7 @@ const go = { do: anyone.id, way: first(anyone.id).id };
 }
 {
   // 这一段正在过的时候点了：记着，过完就去
-  const { R, say, run } = start(true);
+  const { R, say } = start(true);
   R.life().world.playing = true;
   say(qing, go);
   assert.ok(R.life().free || R.state.freeing.want, "没白点");

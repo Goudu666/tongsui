@@ -1,0 +1,491 @@
+# 体育这条路：练着练着，人生怎么跟着拐弯（docs/SPORT.md）。前缀 sp_，标记 rx_sp_。
+# 认的标记：pu_<运动>_<级>（练到几级）、pl_sport_5 / 8（体育里最高那样到了几级），都是主循环打的（server/src/pursuit.ts）；
+#   sp_hurt 伤过 / sp_scar 同一处伤过两回 / sp_rival 有个分不出高低的对手 / sp_cup 拿过头名 / sp_mara 跑完过马拉松 /
+#   sp_vs 两个人互相比过十回以上 / sp_ten 有一样练到了十级，都是 server/src/sport.ts 打的。
+# 链：
+#   选拔：sp_t_pick（少年，五级）→ rx_sp_squad → sp_y_call（青年，检定）→ rx_sp_pro / rx_sp_cut / rx_sp_free
+#         → 专业队退下来 sp_m_shirt → rx_sp_whistle / rx_sp_hall / rx_sp_plain → 一生小结
+#   岁数：sp_m_uncle（中年）→ rx_sp_slow；老伤 sp_m_film → rx_sp_stop / rx_sp_brace / rx_sp_slow → 老年 sp_o_stairs、sp_o_slow
+#   传下去：sp_m_kid → rx_sp_kid → sp_m_kid_win；老年 sp_o_give → rx_sp_gave
+#   老对手：sp_m_last → rx_sp_last → 老年 sp_o_rival
+#   两个人：sp_d_rain（操场）、sp_d_tally（楼下，互相比过十回的）
+# 和体校那条链（fork_teen.yaml 的 fy_sport_*）两不相干：那条是教练来挑人，这条是自己练出来的；走了体校的不再碰上选拔。
+
+# ======================== 刚上手 ========================
+
+- id: sp_c_shoe
+  kind: solo
+  stage: childhood
+  weight: 6
+  hint: 操场上有人笑成一团。
+  requires: { minAge: 7, maxAge: 11, flags: [pu_football_1] }
+  title: 球没动
+  text: 你助跑了七八步，一脚抡出去。球没动，鞋上了车棚顶。一圈人仰着脸，看那只鞋转了两圈，趴住了。
+  options:
+    - id: barefoot
+      text: 光着一只脚接着踢
+      tags: [adventure]
+      effects: { self: { body: 0.4, mood: 5, energy: -6 } }
+    - id: pole
+      text: 去传达室借竿子
+      tags: [patient]
+      effects: { self: { mind: 0.3, charm: 0.2 } }
+    - id: lift
+      text: 踩着对门的肩膀上去够
+      tags: [gentle]
+      effects: { self: { body: 0.2, mood: 3 }, other: { mood: 3 }, bond: { close: 1 } }
+
+- id: sp_c_water
+  kind: solo
+  stage: childhood
+  weight: 6
+  hint: 衣裳在绳上滴着水。
+  requires: { minAge: 7, maxAge: 11, flags: [pu_swim_1] }
+  title: 三秒
+  text: 你跟人说自己能在水里憋一分钟。盆里打满了水，几个脑袋围着，有人掰着手指头数。数到三，你就上来了。
+  options:
+    - id: again
+      text: 抹把脸，说再来
+      tags: [competitive]
+      effects: { self: { body: 0.4, mood: 2, energy: -5 } }
+    - id: leak
+      text: 说这盆漏水
+      tags: [solitude]
+      effects: { self: { charm: 0.4, mood: 3 } }
+    - id: you
+      text: 让对门也憋一个
+      tags: [gentle]
+      effects: { self: { mood: 3 }, other: { mood: 2 }, bond: { close: 1 } }
+
+# ======================== 少年 ========================
+
+- id: sp_t_baton
+  kind: solo
+  stage: teen
+  weight: 6
+  hint: 跑道上洒了新石灰。
+  requires: { minAge: 12, maxAge: 17, flags: [pu_run_3], notFlags: [dropout] }
+  title: 最后一棒
+  text: 运动会四乘一百，最后一棒是你。棒子递过来的时候，前头还有两个后背。
+  options:
+    - id: burst
+      text: 头一步就冲出去
+      tags: [competitive]
+      effects: { self: { body: 0.6, charm: 0.4, mood: 6, energy: -10 }, flags: [rx_sp_baton] }
+    - id: hold
+      text: 先把棒攥稳了
+      tags: [patient]
+      effects: { self: { body: 0.4, mind: 0.3, energy: -8 } }
+    - id: shout
+      text: 边跑边喊让一让
+      tags: [adventure]
+      effects: { self: { charm: 0.5, mood: 4, energy: -8 } }
+
+- id: sp_t_pick
+  kind: solo
+  stage: teen
+  weight: 40
+  hint: 场边有个人站了三天。
+  requires: { minAge: 13, maxAge: 17, flags: [pl_sport_5], notFlags: [rx_fy_sport, dropout] }
+  title: 一张表
+  text: 场边那个人看了三天，没说过话。第四天掏出一张表，区队的，姓名那栏空着。
+  options:
+    - id: sign
+      text: 趴在台阶上就填了
+      tags: [competitive]
+      effects: { self: { body: 1, mood: 5, energy: -8 }, flags: [rx_sp_squad] }
+    - id: pocket
+      text: 折起来，说回家商量
+      tags: [responsible]
+      effects: { self: { mind: 0.5 }, flags: [rx_sp_squad] }
+    - id: baton
+      text: 说运动会最后一棒是我
+      requires: { flags: [rx_sp_baton] }
+      lock: 你没跑过最后一棒
+      tags: [adventure]
+      effects: { self: { body: 0.8, charm: 0.4, mood: 6 }, flags: [rx_sp_squad] }
+    - id: play
+      text: 说我就是玩玩
+      tags: [solitude]
+      effects: { self: { mood: 5, charm: 0.3 } }
+
+# ======================== 青年 ========================
+
+- id: sp_y_call
+  kind: solo
+  stage: young
+  weight: 50
+  hint: 传达室有人喊接电话。
+  requires: { minAge: 18, maxAge: 23, flags: [rx_sp_squad], notFlags: [uni_away, uni_abroad, army, left_city] }
+  title: 礼拜三报到
+  text: 省队的电话打到传达室，让你礼拜三去试训，自己带鞋。看门的把听筒捂着，冲你直点头。
+  options:
+    - id: go
+      text: 礼拜三一早就去
+      tags: [competitive]
+      effects: { self: { body: 0.8, mood: 5, energy: -10 }, flags: [rx_sp_pro] }
+    - id: stay
+      text: 说不去了，在家门口玩
+      tags: [solitude]
+      effects: { self: { mood: 4, charm: 0.4 }, flags: [rx_sp_free] }
+    - id: night
+      text: 跟对门说了一晚上再定
+      tags: [gentle]
+      effects: { self: { mood: 3 }, other: { mood: 2 }, bond: { close: 2 }, flags: [rx_sp_free] }
+
+- id: sp_y_leg
+  kind: solo
+  stage: young
+  weight: 10
+  hint: 楼下拍球的声音一下一下。
+  requires: { minAge: 18, maxAge: 29, flags: [sp_hurt] }
+  title: 养伤
+  text: 旧伤又犯了，躺了一个礼拜。窗户底下有人拍球，一下，一下，停了，又一下。
+  options:
+    - id: hop
+      text: 单腿蹦到窗口看
+      tags: [adventure]
+      effects: { self: { body: -0.2, mood: 5 } }
+    - id: book
+      text: 拿本书盖住脸
+      tags: [patient]
+      effects: { self: { mind: 0.5, body: 0.2 } }
+    - id: call
+      text: 冲楼下喊，手腕抬高点
+      tags: [responsible]
+      effects: { self: { charm: 0.5, mood: 3 } }
+
+- id: sp_y_boss
+  kind: solo
+  stage: young
+  weight: 8
+  hint: 食堂门口贴了张对阵表。
+  requires: { minAge: 22, maxAge: 29, flags: [job_desk, pl_sport_5] }
+  title: 对面是主任
+  text: 单位比赛，头一轮抽着了主任。主任换了双新鞋，热身的时候一直冲你笑。
+  options:
+    - id: win
+      text: 该怎么打怎么打
+      tags: [competitive]
+      effects: { self: { body: 0.5, mood: 6, charm: -0.2 } }
+    - id: close
+      text: 赢，就赢一分
+      tags: [responsible]
+      effects: { self: { charm: 0.6, mind: 0.2 } }
+    - id: water
+      text: 说肚子疼，去发汽水
+      tags: [solitude]
+      effects: { self: { charm: 0.2, mood: -2 }, money: 1 }
+
+# ======================== 中年 ========================
+
+- id: sp_m_shirt
+  kind: solo
+  stage: middle
+  weight: 60
+  hint: 走廊里新人在喊号。
+  requires: { minAge: 30, maxAge: 45, flags: [rx_sp_pro] }
+  title: 交背心
+  text: 队里来了一拨十六七的。管器材的摊开手，你把背心叠好递过去，号码朝上。
+  options:
+    - id: whistle
+      text: 留下，带那拨十六七的
+      tags: [responsible]
+      effects: { self: { charm: 0.5, mood: 3 }, flags: [rx_sp_whistle] }
+    - id: hall
+      text: 回来租间旧仓库开场子
+      tags: [adventure]
+      cost: 4
+      effects: { self: { charm: 0.4, mood: 4 }, flags: [rx_sp_hall] }
+    - id: plain
+      text: 找份工，背心要了回来
+      tags: [patient]
+      effects: { self: { mind: 0.4, mood: -2 }, money: 2, flags: [rx_sp_plain] }
+
+- id: sp_m_uncle
+  kind: solo
+  stage: middle
+  weight: 20
+  hint: 场边搁着一排书包。
+  requires: { minAge: 34, maxAge: 50, flags: [pl_sport_5] }
+  title: 老师傅
+  text: 场上换了一拨人，没一个比你大。有人喊「老师傅传我」，你回头找，喊的是你。
+  options:
+    - id: run
+      text: 跟着跑满全场
+      tags: [competitive]
+      effects: { self: { body: 0.5, mood: 3, energy: -12 } }
+    - id: slow
+      text: 站住了，让他们跑
+      tags: [patient]
+      effects: { self: { mind: 0.5, mood: 4 }, flags: [rx_sp_slow] }
+    - id: soda
+      text: 请他们一人一瓶汽水
+      tags: [gentle]
+      cost: 1
+      effects: { self: { charm: 0.6, mood: 4 } }
+
+- id: sp_m_film
+  kind: solo
+  stage: middle
+  weight: 50
+  hint: 灯箱上插着张片子。
+  requires: { minAge: 30, maxAge: 57, flags: [sp_scar] }
+  title: 片子
+  text: 大夫拿笔帽点着片子上那条缝，说还这么练，往后上楼得歇着上。问你听没听见。
+  options:
+    - id: stop
+      text: 听见了，不练了
+      tags: [responsible]
+      effects: { self: { body: 0.3, mood: -6 }, flags: [rx_sp_stop] }
+    - id: brace
+      text: 去药店买一副护具
+      tags: [competitive]
+      cost: 1
+      effects: { self: { body: 0.4, mood: 3 }, flags: [rx_sp_brace] }
+    - id: slow
+      text: 问大夫慢着练行不行
+      tags: [patient]
+      effects: { self: { mind: 0.4, mood: 1 }, flags: [rx_sp_slow] }
+
+- id: sp_m_kid
+  kind: solo
+  stage: middle
+  weight: 20
+  hint: 门后头那样东西不见了。
+  requires: { kidAge: [6, 12], flags: [pl_sport_5] }
+  title: 拿反了
+  text: 孩子把你那套家什翻出来了，拿反了，站在屋当中，学你的样子哈了口气。
+  options:
+    - id: teach
+      text: 蹲下去给翻个个儿
+      tags: [gentle]
+      effects: { self: { mood: 6, charm: 0.4 }, flags: [rx_sp_kid] }
+    - id: down
+      text: 说走，下楼
+      tags: [adventure]
+      effects: { self: { body: 0.4, mood: 5, energy: -6 }, flags: [rx_sp_kid] }
+    - id: work
+      text: 说先把作业写完
+      tags: [responsible]
+      effects: { self: { mind: 0.3, mood: -1 } }
+
+- id: sp_m_kid_win
+  kind: solo
+  stage: middle
+  weight: 50
+  hint: 孩子的鞋比你的大一号。
+  requires: { kidAge: [13, 22], flags: [rx_sp_kid] }
+  title: 孩子赢了
+  text: 孩子头一回赢了你。没喊，也没蹦，走过来问你渴不渴。
+  options:
+    - id: again
+      text: 说再来一局
+      tags: [competitive]
+      effects: { self: { body: 0.4, mood: 5, energy: -8 } }
+    - id: water
+      text: 说渴，你去买
+      tags: [gentle]
+      effects: { self: { charm: 0.4, mood: 6 } }
+    - id: tell
+      text: 上楼先告诉对门
+      tags: [gentle]
+      effects: { self: { mood: 5 }, other: { mood: 4 }, bond: { close: 1 } }
+
+- id: sp_m_last
+  kind: solo
+  stage: middle
+  weight: 40
+  hint: 楼下有人喊你名字。
+  requires: { minAge: 40, maxAge: 57, flags: [sp_rival], notFlags: [left_city] }
+  title: 最后一场
+  text: 跟你比了半辈子的那位来了，扶着腰，说大夫不让动了。问你今天有没有空。
+  options:
+    - id: play
+      text: 下楼，拿出全力打
+      tags: [competitive]
+      effects: { self: { body: 0.4, mood: 5, energy: -10 }, flags: [rx_sp_last] }
+    - id: sit
+      text: 搬两个凳子，算老账
+      tags: [gentle]
+      effects: { self: { charm: 0.5, mood: 5 }, flags: [rx_sp_last] }
+    - id: rest
+      text: 说养好了再比，不急
+      tags: [responsible]
+      effects: { self: { mind: 0.3, mood: -2 } }
+
+# ======================== 老年 ========================
+
+- id: sp_o_stairs
+  kind: solo
+  stage: old
+  weight: 50
+  hint: 护具晾在窗台上。
+  requires: { flags: [rx_sp_brace] }
+  title: 三楼
+  text: 上三楼歇了两回。歇的时候，手还在空着比划。
+  options:
+    - id: count
+      text: 数着台阶上
+      tags: [patient]
+      effects: { self: { body: 0.3, mind: 0.2 } }
+    - id: down
+      text: 歇够了，又下去了
+      tags: [adventure]
+      effects: { self: { body: 0.2, mood: 5, energy: -5 } }
+
+- id: sp_o_slow
+  kind: solo
+  stage: old
+  weight: 45
+  hint: 小伙子的背心湿透了。
+  requires: { flags: [rx_sp_slow] }
+  title: 没挪步
+  text: 小伙子跑了一身汗，你没挪过步。小伙子问，您练的哪门功夫？
+  options:
+    - id: teach
+      text: 说站着别动，我教你
+      tags: [gentle]
+      effects: { self: { charm: 0.5, mood: 5 } }
+    - id: knee
+      text: 说膝盖教的
+      tags: [solitude]
+      effects: { self: { mind: 0.3, mood: 4 } }
+
+- id: sp_o_give
+  kind: solo
+  stage: old
+  weight: 35
+  hint: 柜顶上落了一层灰。
+  requires: { minAge: 62, flags: [pl_sport_5] }
+  title: 柜顶那套
+  text: 柜顶那套家什拿下来擦了擦。楼下有个孩子，正拿木板子凑合。
+  options:
+    - id: give
+      text: 拿下楼，说借你的
+      tags: [gentle]
+      effects: { self: { charm: 0.4, mood: 6 }, flags: [rx_sp_gave] }
+    - id: keep
+      text: 擦完放回去
+      tags: [solitude]
+      effects: { self: { mind: 0.3, mood: 1 } }
+    - id: use
+      text: 下楼跟孩子来一局
+      tags: [adventure]
+      effects: { self: { body: 0.4, mood: 5, energy: -8 } }
+
+- id: sp_o_rival
+  kind: solo
+  stage: old
+  weight: 50
+  hint: 场边多了一把凳子。
+  requires: { flags: [rx_sp_last] }
+  title: 旁边那位
+  text: 你俩坐场边看人打。那位说，这球换我就赢了。你说，换你也输。
+  options:
+    - id: bet
+      text: 赌一根冰棍
+      tags: [competitive]
+      effects: { self: { mood: 5, charm: 0.3 } }
+    - id: home
+      text: 送到楼门口才回来
+      tags: [gentle]
+      effects: { self: { body: 0.3, mood: 4 } }
+
+- id: sp_o_medal
+  kind: solo
+  stage: old
+  weight: 35
+  hint: 抽屉里叮当响了一声。
+  requires: { flags: [sp_cup] }
+  title: 门后头的钩
+  text: 奖牌挂了几十年，绳子糟了，掉下来滚到床底下。
+  options:
+    - id: rope
+      text: 找根鞋带重新拴上
+      tags: [patient]
+      effects: { self: { mind: 0.3, mood: 4 } }
+    - id: door
+      text: 拿给对门看哪年的
+      tags: [gentle]
+      effects: { self: { mood: 4 }, other: { mood: 3 }, bond: { close: 1 } }
+
+# ======================== 两个人 ========================
+
+- id: sp_d_rain
+  kind: mirror
+  stage: teen
+  where: middle_field
+  hint: 操场上起了一阵凉风。
+  weight: 3
+  requires: { either: { flags: [pl_sport_5] } }
+  title: 踢到一半
+  text: 场上一个，看台上一个。踢到一半，雨点子砸下来，操场上的人往屋檐底下跑。
+  options:
+    - id: stay
+      text: 不走，淋着
+      tags: [adventure]
+      effects: { self: { body: 0.4, mood: 4 } }
+    - id: coat
+      text: 去拿那件外套
+      tags: [gentle]
+      effects: { self: { charm: 0.3 }, other: { mood: 3 } }
+    - id: eave
+      text: 喊一声，往屋檐跑
+      tags: [responsible]
+      effects: { self: { mood: 3 } }
+  resonance:
+    stay:
+      text: 整个操场就剩你俩。球在水里漂着，谁也不去捡。
+      memory: 雨里那个球
+      bond: { close: 3, sync: 2 }
+    coat:
+      text: 你俩一人拽住外套一个袖子，都说给对方。外套淋得最湿。
+      memory: 一人一个袖子
+      bond: { close: 3, sync: 3 }
+    eave:
+      text: 你俩挤在屋檐底下喘气，鞋里咕叽咕叽响，比谁的响。
+      memory: 会响的鞋
+      bond: { close: 2, sync: 3 }
+  dissonance:
+    text: 一个跑远了，一个还在原地。雨停了，两个人隔着半个操场拧衣裳。
+    bond: { close: 0 }
+
+- id: sp_d_tally
+  kind: mirror
+  stage: middle
+  where: alley
+  hint: 树底下搁着两瓶水。
+  weight: 30
+  requires: { flags: [sp_vs], alone: false }
+  title: 谁赢得多
+  text: 你俩比了这些年，谁赢得多，一人一个数，对不上。旁边下棋的说，那就今天再比一回。
+  options:
+    - id: play
+      text: 比就比，现在
+      tags: [competitive]
+      effects: { self: { body: 0.4, mood: 4, energy: -8 } }
+    - id: yield
+      text: 说算你赢得多
+      tags: [gentle]
+      effects: { self: { charm: 0.3 }, other: { mood: 5 } }
+    - id: count
+      text: 一回一回重新数
+      tags: [patient]
+      effects: { self: { mind: 0.4, mood: 2 } }
+  resonance:
+    play:
+      text: 你俩比到路灯亮。下棋的收了摊，问谁赢了，你俩都说自己。
+      memory: 路灯底下
+      bond: { close: 3, sync: 3 }
+    yield:
+      text: 你俩抢着说自己输得多，抢到后来，嗓门比争赢的时候还大。
+      memory: 抢着认输
+      bond: { close: 4, sync: 2 }
+    count:
+      text: 你俩从头一回数起，数到第七回就吵起来了，那回到底踩没踩线。
+      memory: 第七回
+      bond: { close: 3, sync: 3 }
+  dissonance:
+    text: 一个撸起了袖子，一个还掰着手指头。下棋的说，你俩先商量商量。
+    bond: { close: 1 }

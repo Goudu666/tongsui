@@ -179,6 +179,7 @@
 | `T-AUD-33` | 动作声换真录音（四十一样）；炒菜、修车、写字、打字、下棋、写黑板、搬箱子、拍照、养花这些手上的活，声音跟着手一下一下响 | Tongsui Pt.2 | `tools/audio/tongsui_audio/field.{py,json}`, `client/audio/sfx/{act,work}_*.ogg`, `client/scripts/audio/{work_sound,main_observer}.gd` | `T-GP-32` | `DONE` | 归谁响看 `work_sound.gd` 的 `HANDS`；`motion3d.gd` 里那几套循环改了节拍，`unit_work_sound.gd` 会报。做法见 `docs/AUDIO.md` |
 | `T-AUD-34` | 再写四首歌，换没用过的风格：大学校园《银杏道》，十八岁、三十岁、五十五岁往后各加第三首《夜宵》《晾衣绳》《老电台》 | Tongsui Pt.2 | `tools/audio/songs/{campus,young3,middle3,old3}.py`, `client/audio/songs/**` | `T-AUD-33` | `DONE` | 《海边那班车》不再管大学校园。歌单封顶提到 49 MB，安装包多约 8.8 MB |
 | `T-AUD-35` | 环境声八十多样换真录音；大学校园配上声音（车铃、粉笔、咳嗽、烧瓶、排风），教室、图书馆、樱花堤补单发 | Tongsui Pt.2 | `tools/audio/tongsui_audio/{field.py,field.json,amb.py}`, `client/audio/{amb/**,soundscape.json}`, `tools/audio/ear_want.json` | `T-AUD-34` | `DONE` | 文件名、响度都没变，混音表不用动 |
+| `T-AUD-36` | 夜里的三首歌《台灯底下》《纳凉》《十一点半》，入夜以后和本年纪的头一首轮着放；念书画画那几样新动作配上声音；《同岁》《灯管》《等开奖》重混 | Tongsui Pt.2 | `tools/audio/songs/{night1,night2,night3,title,neon,roll}.py`, `client/audio/{songs/**,sfx/work_*}`, `client/scripts/ui/song_book.gd`, `client/scripts/audio/work_sound.gd` | `T-AUD-35` | `DONE` | 歌单多一个 `night` 字段；封顶提到 53 MB。`study3d.gd` 改了节拍，`unit_work_sound.gd` 会报 |
 
 ---
 

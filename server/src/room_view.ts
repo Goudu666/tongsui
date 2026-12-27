@@ -331,6 +331,8 @@ function worldView(s: LifelineMatch) {
     skim: roomSkims(s, life),
     // 叫车、抄近路（lift.ts）：各自会哪一种，这一段里谁刚叫过。只加了可选字段，PROTOCOL_VERSION 不动
     lift: liftView(life, CONTENT),
+    // 这一段里做过了的顺手的事（"qing:wash"）：同一件一段只做一回，按钮照它灰掉。只加了可选字段，PROTOCOL_VERSION 不动
+    quick: w.quick,
     // 等（tandem.ts）：今天那件默契事谁先到了地方、等了多久。没人在等就是 null
     early: tandemEarlyView(life, CONTENT),
     // 拉钩（promise.ts）：这会儿摆着的钩、各伸了哪一个，拉上了还没到岁数的。没有就是 null。只加了可选字段，PROTOCOL_VERSION 不动

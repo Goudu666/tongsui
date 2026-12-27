@@ -185,6 +185,18 @@ const led = (r) => J(G("walkView")(r.state));
   }
 }
 
+// 顺手的事一段只做一回：做过了的写在 WORLD 的 quick 里，按钮照它灰掉（按了只会被挡回来）
+{
+  const { r, qa, errs } = pair(20);
+  const act = C.map.actions.find((a) => a.id === "wash" && a.quick) || C.map.actions.find((a) => a.quick && !a.requires && !(a.needs.hunger > 0));
+  const sp = C.map.spots.find((x) => x.action === act.id && G("worldSceneAt")(C, x.at[1]).id === "street") || C.map.spots.find((x) => x.action === act.id && !G("worldCanAct")(r.life(), C, "qing", x.id, true));
+  Object.assign(at(r, "qing"), { x: sp.at[0], y: sp.at[1] });
+  assert.deepEqual(J(G("worldView")(r.state).quick), []);
+  r.loop([r.msg(qa, OP.ACT, { spot: sp.id, action: act.id })]);
+  assert.equal(errs(qa).pop(), undefined);
+  assert.deepEqual(J(G("worldView")(r.state).quick), ["qing:" + act.id]);
+}
+
 // ---------- 5. 一个人赶路 ----------
 {
   const { r, qa, say, errs } = pair(20);

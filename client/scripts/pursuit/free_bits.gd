@@ -8,6 +8,7 @@ extends RefCounted
 ##   Key        右下角的按钮：大字加一行小字
 ##   Speeds     快慢三档
 ##   LevelUp    升级那一下：几级、怎么叫、开了什么
+##   Kept       攒下的一样东西（「攒下的」那一页）
 ##   Made       做成了一样东西：从左边递进来的一张小卡
 
 const P := preload("res://scripts/ui/palette.gd")
@@ -326,6 +327,41 @@ class LevelUp extends BaseButton:
 		Kit.text(self, Vector2(x, 152.0), (over + "。" if over != "" else "") + "点一下，换成%s" % str(open[0]), P.FS_CAPTION, P.INK_MID, false, size.x - x - 24.0)
 
 
+## 攒下的一样：票面朝上摆着，看看，点不动
+class Kept extends Control:
+	const H := 146.0
+	var color := P.QING
+	var title := ""
+	var sub := ""
+	var stars := 0
+	var best := false
+
+	func _init(c: Color, name: String, line: String, n: int, top: bool) -> void:
+		color = c
+		title = name
+		sub = line
+		stars = n
+		best = top
+		custom_minimum_size = Vector2(0, H)
+		size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		accessibility_name = "%s，%s，%d 颗星" % [name, line, n]
+
+	func _draw() -> void:
+		var r := Rect2(Vector2(3, 6), size - Vector2(12, 16))
+		Paper.sheet(get_canvas_item(), r, P.PAPER_HI, P.INK, color, Vector2(5, 6), 3.0)
+		var w := r.size.x - 36.0
+		var fs := P.FS_BODY
+		while fs > P.FS_CAPTION and Ink.width(P.serif(), title, fs) > w:
+			fs -= 1
+		Kit.text(self, Vector2(r.position.x + 18.0, r.position.y + 42.0), title, fs, P.INK, false, w, P.serif())
+		Kit.text(self, Vector2(r.position.x + 18.0, r.position.y + 74.0), sub, P.FS_CAPTION, P.INK_MID, false, w)
+		for i in 5:
+			Ink.draw_star(self, Vector2(r.position.x + 30.0 + i * 27.0, r.position.y + 100.0), 11.0, i < stars)
+		if best:
+			Kit.text(self, Vector2(r.end.x - 16.0, r.position.y + 109.0), "最好的一件", P.FS_CAPTION, color, true, -1.0, P.display())
+
+
 ## 做成了一样东西
 class Made extends Control:
 	const W := 470.0
@@ -357,18 +393,9 @@ class Made extends Control:
 		Kit.text(self, Vector2(24.0, y + 18.0), head + (" · " + with if with != "" else ""), P.FS_CAPTION, color, false, -1.0, P.display())
 		if won != false:
 			for i in 5:
-				_star(Vector2(size.x - 32.0 - (4 - i) * 28.0, y + 9.0), 11.0, i < stars)
+				Ink.draw_star(self, Vector2(size.x - 32.0 - (4 - i) * 28.0, y + 9.0), 11.0, i < stars)
 		var fs := P.FS_H
 		while fs > P.FS_LABEL and Ink.width(P.serif(), title, fs) > size.x - 48.0:
 			fs -= 2
 		Kit.text(self, Vector2(24.0, y + 66.0), title, fs, P.INK, false, size.x - 48.0, P.serif())
 		draw_multiline_string(P.font(), Vector2(24.0, y + 82.0 + P.font().get_ascent(P.FS_CAPTION)), text, HORIZONTAL_ALIGNMENT_LEFT, size.x - 48.0, P.FS_CAPTION, -1, P.INK_MID)
-
-	func _star(at: Vector2, r: float, on: bool) -> void:
-		var pts := PackedVector2Array()
-		for i in 10:
-			pts.append(at + Vector2.from_angle(-PI / 2.0 + TAU * i / 10.0) * (r if i % 2 == 0 else r * 0.45))
-		if on:
-			draw_colored_polygon(pts, P.LAMP)
-		pts.append(pts[0])
-		draw_polyline(pts, P.INK if on else P.INK_SOFT, 1.6, true)

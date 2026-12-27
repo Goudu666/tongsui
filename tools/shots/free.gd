@@ -110,6 +110,19 @@ func _run() -> void:
 		main.hobby._fill()
 		await _wait(0.6)
 		await _snap("pick_paint")
+		main.hobby._line = "sport"
+		main.hobby._pick = "pingpong"
+		main.hobby._fill()
+		await _wait(0.6)
+		await _snap("pick_sport")
+		var works: Array = []
+		for i in 9:
+			works.append({"id": i + 1, "p": "guitar" if i % 3 else "paint", "m": "x", "by": "mei" if i % 4 == 0 else "qing", "with": i == 5, "age": 20 + i, "turn": 50, "title": ["头一首会弹的歌", "窗台上的影子", "又一首曲子", "又一首曲子", "一张水彩", "桥上吹的那支", "写给楼下那只猫", "旧歌翻新", "河面上的光"][i], "q": 40 + i * 6})
+		main.life["works"] = works
+		main.life["legacy"] = {"works": [{"life": 1, "p": "guitar", "by": "qing", "with": true, "name": "小满", "age": 61, "title": "敲三下", "q": 92}]}
+		main.hobby._shelf()
+		await _wait(0.6)
+		await _snap("shelf")
 		main._close_modal()
 	var at := "corner_qing"
 	for i in 4:

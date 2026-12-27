@@ -79,6 +79,10 @@ func _texts() -> void:
 	check(T.makes_text([1, 1]) == "做成 1 样，还有 1 样" and T.makes_text([0, 0]) == "", "票上那行字")
 	var curve := {"pursuits": {"xp": [30, 90, 180, 310, 480, 710, 1010, 1410, 1940, 2640], "round": 10}}
 	check(T.eta(curve, [3, 40, 0], 0.0, 13.0, 3) == "再有 2 分钟" and T.eta(curve, [3, 95, 0], 0.0, 13.0, 3) == "快了" and T.eta(curve, [10, 0, 0], 0.0, 13.0, 3) == "", "离下一级几分钟")
+	var row := T.shelf([{"by": "qing", "p": "a", "title": "甲", "q": 40}, {"by": "qing", "p": "a", "title": "甲", "q": 70}, {"by": "mei", "p": "a", "title": "甲", "q": 50}], [{"life": 1, "by": "qing", "p": "a", "title": "甲", "q": 90}])
+	check(row.size() == 3 and int(row[1].n) == 2 and int(row[1].work.q) == 70 and int(row[2].work.life) == 1, "攒下的：同一样摆最好的一回，各人的各摆，上辈子的在后头")
+	var order := T.order([[{"id": "a", "lv": 0}, ""], [{"id": "b", "lv": 2}, ""], [{"id": "c", "lv": 9}, "9 级"], [{"id": "d", "lv": 4}, "4 级"]], "a").map(func(r): return r[0].id)
+	check(order == ["a", "b", "d", "c"], "先摆正做着的、做得了的，再摆快开了的")
 	check(T.stars(0) == 1 and T.stars(72) == 4 and T.stars(100) == 5, "几颗星")
 	# 真内容：每样每级都有叫法、每种做法都理得出字
 	var real: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/content.json"))

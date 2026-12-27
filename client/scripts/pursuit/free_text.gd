@@ -43,6 +43,17 @@ static func row(mine: Dictionary, id: String) -> Array:
 	return r if r is Array and r.size() >= 3 else [0, 0, 0]
 
 
+## 挑的那页先摆哪些：正做着的，做得了的从难到易，再是没开的从近到远
+static func order(rows: Array, now: String) -> Array:
+	var out := rows.duplicate()
+	var rank := func(r: Array) -> int:
+		if str(r[0].id) == now:
+			return -100
+		return -int(r[0].lv) if str(r[1]) == "" else 100 + int(r[0].lv)
+	out.sort_custom(func(a, b): return rank.call(a) < rank.call(b))
+	return out
+
+
 ## 一种做法能做成的东西：[做成过几样, 还有几样]。一直能做的（again）和不进单子的（keep: false）不算
 static func makes(w: Dictionary, works: Array, role: String, id: String) -> Array:
 	var got := {}
@@ -54,6 +65,27 @@ static func makes(w: Dictionary, works: Array, role: String, id: String) -> Arra
 		if not k is Dictionary or bool(k.get("again", false)) or not bool(k.get("keep", true)):
 			continue
 		out[0 if got.has(str(k.id)) else 1] += 1
+	return out
+
+
+## 攒下的东西一样一张：同一个人做的同一样只摆最好的那回，记做过几回。新的在前，上几世的排在后头
+static func shelf(works: Array, old: Array) -> Array:
+	var out: Array = []
+	var seen := {}
+	for from in [works, old]:
+		var part: Array = []
+		for i in range(from.size() - 1, -1, -1):
+			var x: Variant = from[i]
+			if not x is Dictionary or str(x.get("title", "")) == "":
+				continue
+			var key := "%s|%s|%s|%s" % [x.get("life", 0), x.get("by", ""), x.get("p", ""), x.title]
+			if not seen.has(key):
+				seen[key] = {"work": x, "n": 0}
+				part.append(seen[key])
+			seen[key].n += 1
+			if int(x.get("q", 0)) > int(seen[key].work.get("q", 0)):
+				seen[key].work = x
+		out.append_array(part)
 	return out
 
 

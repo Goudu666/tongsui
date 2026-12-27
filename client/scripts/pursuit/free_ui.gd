@@ -31,6 +31,7 @@ const ART_H := 340.0
 const LEVEL_SECS := 6.5
 const MADE_SECS := 6.0
 const STEP_SECS := 9.0
+const FEW := 8             ## 挑的那页先摆几种做法：两排，底下的按钮不用翻
 const STUCK_SECS := 40.0
 const SAY_AFTER := 1.7    ## 飘的数字先走，话后冒，别叠在一处
 
@@ -65,6 +66,7 @@ var _visit := -1
 var _lv_was := {}
 var _why := ""
 var _ask_sig := ""
+var _all := false                  ## 挑的那页：做法全摆出来了
 var _stuck := ""                   ## 正卡在哪样、几级跟前，还没挑怎么过
 var _stuck_until := 0.0
 var _call: Dictionary = {}         ## TA 叫我一起：{ id, way, until }
@@ -678,6 +680,7 @@ func open() -> void:
 	if not list.any(func(h): return str(h.id) == _pick):
 		_pick = _best(list)
 	_line = str(T.hobby(m.content, _pick).get("line", ""))
+	_all = false
 	m._open_modal(m.MODAL_WIDE, true)
 	_fill()
 	m.juice.cue("page", -8.0)
@@ -700,7 +703,7 @@ func _fill() -> void:
 	m._clear(m.modal_body)
 	var box := VBoxContainer.new()
 	box.name = BOX
-	box.add_theme_constant_override("separation", 12)
+	box.add_theme_constant_override("separation", 8)
 	m.modal_body.add_child(box)
 	var c := _color()
 	var head := HBoxContainer.new()
@@ -754,7 +757,8 @@ func _fill() -> void:
 	var me := _me()
 	var works: Array = T.list(m.life.get("works")) if m.life is Dictionary else []
 	var i := 0
-	for it in T.ways(hob, lv, _age(), _flags()):
+	var rows := T.order(T.ways(hob, lv, _age(), _flags()), str(me.get("way", "")))
+	for it in rows.slice(0, rows.size() if _all else FEW):
 		var w: Dictionary = it[0]
 		var doing := str(me.get("way", "")) == str(w.id)
 		var mk: Variant = me.get("make")
@@ -776,7 +780,60 @@ func _fill() -> void:
 		m._button(foot, ("✓ " if _with else "") + "叫上%s一起" % _name(), func():
 			_with = not _with
 			_fill.call_deferred())
+	if rows.size() > FEW and not _all:
+		m._quiet(foot, "全部 %d 种" % rows.size(), func():
+			_all = true
+			_fill.call_deferred())
+	var kept := _kept()
+	if not kept.is_empty():
+		m._quiet(foot, "攒下的 %d 样" % kept.size(), _shelf)
 	m._quiet(foot, "先不了" if not on() else "接着手上的", m._close_modal)
+
+
+func _kept() -> Array:
+	if not m.life is Dictionary:
+		return []
+	return T.shelf(T.list(m.life.get("works")), T.list(T.dict(m.life.get("legacy")).get("works")))
+
+
+## 攒下的：这辈子、上几辈子做成的东西，两个人的都在
+func _shelf() -> void:
+	m._clear(m.modal_body)
+	m.modal_scroll.scroll_vertical = 0
+	var box := VBoxContainer.new()
+	box.name = BOX
+	box.add_theme_constant_override("separation", 12)
+	m.modal_body.add_child(box)
+	Kit.title(box, "攒下的", 54, _color())
+	var kept := _kept()
+	var top := 0
+	for it in kept:
+		if int(it.work.get("life", 0)) == 0:
+			top = maxi(top, int(it.work.get("q", 0)))
+	var grid := GridContainer.new()
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 2)
+	box.add_child(grid)
+	var marked := false
+	for it in kept:
+		var w: Dictionary = it.work
+		var by := str(w.get("by", m.my_role))
+		var line := "%s · %d 岁" % [str(T.hobby(m.content, str(w.p)).get("name", "")), int(w.get("age", 0))]
+		if int(w.get("life", 0)) > 0:
+			line = "第 %d 世 · %d 岁" % [int(w.life), int(w.get("age", 0))]
+		elif bool(w.get("with", false)):
+			line += " · 一起做的"
+		elif int(it.n) > 1:
+			line += " · %d 回" % int(it.n)
+		var best: bool = not marked and int(w.get("life", 0)) == 0 and int(w.get("q", 0)) == top
+		marked = marked or best
+		grid.add_child(Bits.Kept.new(P.role_color(by), str(w.title), line, T.stars(int(w.get("q", 60))), best))
+	for i in posmod(-kept.size(), 4):
+		var pad := Control.new()
+		pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		grid.add_child(pad)
+	m._quiet(box, "回去挑", _fill)
 
 
 func _choose(id: String, way: String) -> void:

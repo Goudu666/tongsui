@@ -30,3 +30,13 @@ static func draw_level(c: CanvasItem, at: Vector2, r: float, lv: int, color: Col
 	var s := str(lv)
 	c.draw_string(f, Vector2(-width(f, s, fs) / 2.0, (f.get_ascent(fs) - f.get_descent(fs)) / 2.0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, P.PAPER_HI)
 	c.draw_set_transform(Vector2.ZERO)
+
+
+static func draw_star(c: CanvasItem, at: Vector2, r: float, on: bool) -> void:
+	var pts := PackedVector2Array()
+	for i in 10:
+		pts.append(at + Vector2.from_angle(-PI / 2.0 + TAU * i / 10.0) * (r if i % 2 == 0 else r * 0.45))
+	if on:
+		c.draw_colored_polygon(pts, P.LAMP)
+	pts.append(pts[0])
+	c.draw_polyline(pts, P.INK if on else P.INK_SOFT, 1.6, true)

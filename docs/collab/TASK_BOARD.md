@@ -182,6 +182,7 @@
 | `T-AUD-33` | 动作声换真录音（四十一样）；炒菜、修车、写字、打字、下棋、写黑板、搬箱子、拍照、养花这些手上的活，声音跟着手一下一下响 | Tongsui Pt.2 | `tools/audio/tongsui_audio/field.{py,json}`, `client/audio/sfx/{act,work}_*.ogg`, `client/scripts/audio/{work_sound,main_observer}.gd` | `T-GP-32` | `DONE` | 归谁响看 `work_sound.gd` 的 `HANDS`；`motion3d.gd` 里那几套循环改了节拍，`unit_work_sound.gd` 会报。做法见 `docs/AUDIO.md` |
 | `T-AUD-34` | 再写四首歌，换没用过的风格：大学校园《银杏道》，十八岁、三十岁、五十五岁往后各加第三首《夜宵》《晾衣绳》《老电台》 | Tongsui Pt.2 | `tools/audio/songs/{campus,young3,middle3,old3}.py`, `client/audio/songs/**` | `T-AUD-33` | `DONE` | 《海边那班车》不再管大学校园。歌单封顶提到 49 MB，安装包多约 8.8 MB |
 | `T-AUD-35` | 环境声八十多样换真录音；大学校园配上声音（车铃、粉笔、咳嗽、烧瓶、排风），教室、图书馆、樱花堤补单发 | Tongsui Pt.2 | `tools/audio/tongsui_audio/{field.py,field.json,amb.py}`, `client/audio/{amb/**,soundscape.json}`, `tools/audio/ear_want.json` | `T-AUD-34` | `DONE` | 文件名、响度都没变，混音表不用动 |
+| `T-AUD-36` | 夜里的三首歌《台灯底下》《纳凉》《十一点半》，入夜以后和本年纪的头一首轮着放；念书画画那几样新动作配上声音；《同岁》《灯管》《等开奖》重混 | Tongsui Pt.2 | `tools/audio/songs/{night1,night2,night3,title,neon,roll}.py`, `client/audio/{songs/**,sfx/work_*}`, `client/scripts/ui/song_book.gd`, `client/scripts/audio/work_sound.gd` | `T-AUD-35` | `DONE` | 歌单多一个 `night` 字段；封顶提到 53 MB。`study3d.gd` 改了节拍，`unit_work_sound.gd` 会报 |
 
 ---
 
@@ -288,3 +289,4 @@
 | `T-ENG-18` | 手机玩着少发热：没人碰的时候画 30 帧，手机浏览器认得出是手机，整页盖住街景就停 3D，菜单里看得见电池几度、一小时掉多少 | `[CLAUDE]` | `client/scripts/world3d/{rest3d,pace3d,heat3d,stage3d}.gd`, `client/scripts/ui/system_menu.gd`, `client/web/shell.html` | 无 | `DONE` | 起因是 Goudu 说两台高端机都明显发热；真机省多少要看菜单里那句 |
 | `T-ENG-19` | 人多的地方少费显卡：手机上街坊只算画得到的那一截点，嘴没张开不算口腔，早市从 10.6 万压到 7 万上下 | `[CLAUDE]` | `client/import/pack_person.gd`, `client/scripts/world3d/{person_pack,figure3d,muscles3d}.gd` | T-ENG-18 | `DONE` | 主角的样子没动；动了导入脚本，拉下来要把人物模型重新导入一遍 |
 | `T-ENG-20` | 停下来过的日子接着主线从头走到尾：一头扎进吉他、一路念书念到教授，各走几世，加乱点和一百多回断线重连。修走查出来的：岁数停着还拿箭头催上学、小纸条盖住人、长到几岁才升得上去没写明、去哪儿练写得和真去的不一样、升级那张的叫法被裁掉一个字 | `[CLAUDE]` | `server/src/free.ts`（`freePlace`）, `client/scripts/pursuit/{free_ui,free_text,free_bits}.gd`, `client/scripts/ui/guide.gd` | `T-GP-32` | `DONE` | 练的地方：眼前这张图上有就在眼前，没有就回今晚睡的那个家，再没有才找最近的。要 Pt.2 帮忙的在 `T-VIS-37` |
+| `T-ENG-21` | 工作、攒家、街坊、四样新爱好、两人一起过日子合进来以后，再从投胎走到结局：单机两世、两个真客户端联机两对，贫富各一，乱点新页面、断线、退出再进。修走查出来的：牵着手过门正赶上断线，跟着的那个重连后被送回家；一出生章首卡盖着开场戏；升级那张盖住后来的问话按钮；「停了几天」那张盖住「就这么过」 | `[CLAUDE]` | `server/src/room_walk.ts`, `client/scripts/pursuit/free_ui.gd`, `client/scripts/ui/drama_ui.gd`, `client/tests/{two_lives,clash_probe}.gd` | `T-GP-40` | `DONE` | 走法：`tools/two_lives.sh` 带 `--pages --pair --nest`，`--hobby=` 可以用加号连着写几回。贴着底边升上来的卡都走 `free_ui.gd` 的 `_low_mid`，别自己定死位置 |

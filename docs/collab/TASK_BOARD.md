@@ -170,6 +170,8 @@
 | `T-AUD-12` | 先学再找素材再改：声音功课笔记；真乐器、真人声重做二十二首歌；环境声、动作声换成 CC0 真录音 | Tongsui Pt.2 | `docs/AUDIO_STUDY.md`, `tools/audio/**`, `client/audio/**`, `client/scripts/audio/**` | `T-AUD-11` | `DONE` | 随登记这一行的 PR 合入。拿评分模型比过，没有人耳听过，等 `T-AUD-06` |
 | `T-AUD-30` | 练琴的声音：同一支曲子，生手和十级听着不一样 | Tongsui Pt.2 | `client/audio/sfx/play_*.ogg`, `client/scripts/audio/work_sound.gd` | `T-GP-32` | `DONE` | 吉他、钢琴、二胡、男声女声、合唱各三段（八小节循环，按级数换），写成一首歌的收尾 `made_song`，台上鞠躬有掌声。声音跟着小人手上的动作走，`content/pursuits/music.yaml` 不用改。做法见 `docs/AUDIO.md` 第 6 节 |
 | `T-AUD-42` | **给 Pt.2 的单子**：过日子四样的声音：下锅、切菜、砂锅咕嘟；喷壶、剪刀、松土；落子（木子、石子两种）、按快棋钟；快门、过片、暗房的水声 | Tongsui Pt.2 | `client/audio/sfx/**`, `client/scripts/audio/**` | `T-GP-42` | `OPEN` | 现在照借来的行动响（做饭 `cook`、养花 `flowers`、下棋 `chess`），照相没有声音 |
+| `T-AUD-31` | 羽毛球和下水游泳出声；二十二首歌加层次、手机外放不空、鼓和贝斯补音质 | Tongsui Pt.2 | `tools/audio/songs/**`, `client/audio/{songs,sfx}/**`, `client/scripts/audio/work_sound.gd` | `T-AUD-30` | `DONE` | 哪首加了什么、为什么有的不加、量法，见 `docs/AUDIO_STUDY.md` 第 6 节。歌单 39.6 MB，预算 40 |
+| `T-AUD-32` | 玩家写的歌各有各的曲子：写成那一下、往后练琴、台上弹、街上有人哼，响的是那首歌，不是一律弹主题 | Tongsui Pt.2 | `tools/audio/songs/made.py`, `client/audio/sfx/made_*.ogg`, `client/scripts/audio/work_sound.gd` | `T-GP-32` | `IN_PROGRESS` | 照 `content/pursuits/music.yaml` 里 `tag: song` 的歌名和那句词写曲，不改内容文件 |
 
 ---
 

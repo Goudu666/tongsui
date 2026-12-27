@@ -8,7 +8,7 @@ from __future__ import annotations
 import numpy as np
 
 from . import amb, field, foley, inst
-from .dsp import (SR, Mix, bp, bursts, fade, glue, level, lp, midi, modal, moving_band, reson, reverb, rng_for, sec, softclip,
+from .dsp import (SR, Mix, bp, bursts, fade, glue, hp, level, lp, midi, modal, moving_band, reson, reverb, rng_for, sec, softclip,
                   swell, times, to_stereo, trim, white)
 from .music import P
 
@@ -460,6 +460,31 @@ def _pong(name: str, wood: bool) -> np.ndarray:
     return body + shell
 
 
+def _birdie(name: str, hard: float) -> np.ndarray:
+    """羽毛球碰拍：软木球托撞在绷紧的线床上，嘣的一声短响。线床的音高按弦算：0.68 毫米的尼龙线、二十二厘米长、十来公斤，
+    f = 1/2L·√(T/μ) ≈ 1160 Hz（同一个式子算网球拍是 600 Hz 上下，和量出来的对得上）。打得越狠，线床陷得越深：起头更脆、更亮，拍杆跟着嗡一下。"""
+    rng = rng_for(name)
+    k = 1 + rng.uniform(-.03, .03)
+    n = sec(0.22)
+    f = 1160 * k * (1 + .04 * hard)
+    bed = modal(n, [f, f * 1.59, f * 2.14, f * 2.65, f * 3.5], [0.014, 0.010, 0.008, 0.006, 0.004], [1.0, .55, .42, .25 + .25 * hard, .1 + .35 * hard], rng, 0.0016 - .0011 * hard)
+    cork = modal(n, [520 * k, 860 * k], [0.009, 0.007], [.55, .4], rng, 0.0009)
+    shaft = modal(n, [128 * k, 305 * k], [0.030, 0.016], [.8, .5], rng, 0.0012) * (.12 + .4 * hard)
+    crack = hp(rng.standard_normal(n) * np.exp(-np.arange(n) / SR / (.0025 + .003 * hard)), 1800) * .22 * hard
+    y = bed + cork + shaft + crack
+    return y if hard > .3 else lp(y, 5200)
+
+
+def _birdie_floor() -> np.ndarray:
+    """球落了地：球托磕一下，羽毛蹭着地弹一小下。"""
+    rng = rng_for("birdie_floor")
+    n = sec(0.4)
+    y = modal(n, [430, 990, 1740], [0.012, 0.008, 0.005], [1, .5, .3], rng, .0012)
+    y[sec(.13):] += .3 * y[:n - sec(.13)]
+    e = np.exp(-np.arange(n) / SR / .035)
+    return y + hp(lp(rng.standard_normal(n), 7000), 2500) * e * .06
+
+
 def _erhu_train() -> np.ndarray:
     """拿二胡学火车：短弓越拉越快，末了两声汽笛。"""
     from . import sampler
@@ -475,6 +500,11 @@ for _n in "ab":
     WORK["work_paddle_" + _n] = lambda n=_n: _pong("paddle" + n, False)
     WORK["work_table_" + _n] = lambda n=_n: _pong("table" + n, True)
 WORK["work_train"] = _erhu_train
+for _i, _n in enumerate("abc"):
+    WORK["work_smash_" + _n] = lambda n=_n: _birdie("smash" + n, 1.0)
+    WORK["work_clear_" + _n] = lambda n=_n, i=_i: _birdie("clear" + n, .45 + .1 * i)
+    WORK["work_tap_" + _n] = lambda n=_n: _birdie("tap" + n, .1)
+WORK["work_shuttle"] = _birdie_floor
 
 PEAKS = {"tap": -8, "page": -12, "toast": -10, "type": -16, "error": -8, "stamp": -6, "coin": -10}
 # 脚步按响度对齐（不然走起来一步轻一步重），峰值不过 -6。

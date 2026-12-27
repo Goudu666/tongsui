@@ -305,6 +305,8 @@ func _process(delta: float) -> void:
 	if not m.modal.visible:  # 换了一页（离开河畔、进结局）
 		stop()
 		return
+	if m.fx.is_busy():
+		return  # 上头还盖着一张墨卡（一出生的章首卡、年代卡）：等人看完了再开口，不然头一句在底下就写完了
 	_t += delta
 	_open += delta
 	if _after > 0.0:

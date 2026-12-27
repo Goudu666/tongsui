@@ -1,6 +1,6 @@
 """python3 -m songs.deliver young …  → TONGSUI_DELIVER（默认 /tmp/songs/deliver）/<id>/ 的分轨和 song.json，交给 pack_songs.py 压进游戏。
 
-年纪的歌交六条（第二首、第三首 teen2、young3 这些白天放，不交 night），按地方放的歌交 drums 和 base 两条，循环的和短的交一条成品。交之前自己先验一遍。"""
+年纪的歌交六条（第二首、第三首 teen2、young3 这些白天放，不交 night），夜里的歌（模块里写 NIGHT）交 base、qing、mei、he 四条，按地方放的歌交 drums 和 base 两条，循环的和短的交一条成品。交之前自己先验一遍。"""
 import importlib
 import json
 import os
@@ -63,15 +63,17 @@ def one(name):
         if name in SECOND:
             info["age"] = name[:-1]
             stems.pop("night")
+        elif hasattr(mod, "NIGHT"):                       # 夜里的歌：轻的鼓跟着 base 走，入夜不撤
+            stems["base"] = stems["base"] + stems.pop("drums", 0) + stems.pop("night", 0)
         elif name not in AGES:
             stems = {"drums": stems["drums"], "base": sum(v for k, v in stems.items() if k not in ("drums", "night"))}
         files = {k: _tail(v[:n], .6) for k, v in E.deliver(s, stems).items()}
-    for k in ("HITS", "PLACE"):
+    for k in ("HITS", "PLACE", "NIGHT"):
         if hasattr(mod, k):
             info[k.lower()] = getattr(mod, k)
     # 主旋律站中间，左右只差在回声上；和声、鼓要是本来就窄（两边比中间低 8 dB、20 dB 以上），也存单声道省体积
     side = lambda x: 20 * np.log10(np.std(x[:, 0] - x[:, 1]) / np.std(x.sum(1)) + 1e-9)
-    info["mono"] = [k for k in files if k in ("qing", "mei") or name in AGES + SECOND and (k == "he" and side(files[k]) < -8 or k == "drums" and side(files[k]) < -20)]
+    info["mono"] = [k for k in files if k in ("qing", "mei") or (name in AGES + SECOND or hasattr(mod, "NIGHT")) and (k == "he" and side(files[k]) < -8 or k == "drums" and side(files[k]) < -20)]
     d = OUT / ("shorts" if name in SHORTS else name)
     d.mkdir(parents=True, exist_ok=True)
     for k, v in files.items():

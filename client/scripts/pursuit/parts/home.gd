@@ -370,6 +370,7 @@ func tick(_delta: float) -> void:
 	var c: Array = _cards.pop_front()
 	var b := _Card.new(self, c)
 	ui._shown = b
+	ui._low_at = INF
 	ui.add_child(b)
 	var at := Vector2(ui.SIDE + Kit.safe_sides(ui).x, clampf(m.hud.left_end() + 26.0, 0.0, ui.size.y - ui.BOTTOM - ui.KEY.y - b.size.y - 24.0))
 	b.position = at + Vector2(-b.size.x - 60.0, 0)

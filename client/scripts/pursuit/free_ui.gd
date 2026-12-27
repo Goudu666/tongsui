@@ -90,6 +90,7 @@ var _stuck_until := 0.0
 var _call: Dictionary = {}         ## TA 叫我一起：{ id, way, until }
 var _queue: Array = []             ## 等着落下来的横幅、小卡
 var _shown: Control = null
+var _low_at := INF                 ## 贴着底边升上来的那张（升级、停了几天）从什么时候起跟着底下走：来了问话、按钮回来了就往上让
 var _t := 0.0
 var _was_on := false
 var camera: Control
@@ -660,6 +661,8 @@ func _process(delta: float) -> void:
 		if (not _call.is_empty() and _t > float(_call.until)) or (_stuck != "" and _stuck_until > 0.0 and _t > _stuck_until):
 			_stuck_until = 0.0
 			_asks()
+	if is_instance_valid(_shown) and _t > _low_at:
+		_shown.position = _shown.position.lerp(_low_mid(_shown.size), minf(1.0, delta * 14.0))
 	if live:
 		_lay(delta)
 	else:
@@ -892,6 +895,7 @@ func drop(card: Variant, secs := 5.0) -> void:
 func _rise(it: Variant, secs: float) -> void:
 	var card: Control = it.call() if it is Callable else it
 	_shown = card
+	_low_at = _t + 0.32
 	add_child(card)
 	var at := _low_mid(card.size)
 	card.position = at + Vector2(0, 60)
@@ -903,9 +907,14 @@ func _rise(it: Variant, secs: float) -> void:
 	_go_away(card, secs)
 
 
-## 贴着底边、左右两边按钮的正当中
+## 贴着底边、左右两边按钮的正当中。底下摆着问话、或者已经接着往前过（「就这么过」那一排按钮回来了）：站到它们上头，别把按钮盖住
 func _low_mid(s: Vector2) -> Vector2:
-	return Vector2((go_key.position.x + go_key.size.x + swap_key.position.x - s.x) / 2.0, (ask_box.position.y - 12.0 if ask_box.visible else size.y - BOTTOM) - s.y)
+	var low := size.y - BOTTOM
+	if ask_box.visible:
+		low = ask_box.position.y - 12.0
+	elif not on():
+		low = minf(low, m.slot_btn.position.y - 16.0)
+	return Vector2((go_key.position.x + go_key.size.x + swap_key.position.x - s.x) / 2.0, low - s.y)
 
 
 ## 左上角的牌子和它底下挂着的盼头，一共占到哪儿
@@ -921,6 +930,7 @@ func _show_level(d: Dictionary) -> void:
 	if d.open.has(trying):  # 轮着来的，这会儿已经往那儿去了
 		b.trying = trying
 	_shown = b
+	_low_at = _t + 0.32
 	add_child(b)
 	# 贴着底边、左右两边按钮的正当中升上来，谁也不压：摆上头正好盖住两张脸
 	var at := _low_mid(b.size)
@@ -965,6 +975,7 @@ func _show_made(d: Dictionary) -> void:
 		pic.position = Vector2((Bits.Made.W - pic.size.x) / 2.0, 14.0)
 	var b := Bits.Made.new(_color(), d.made, _name(), pic.size.y if pic != null else 0.0, wide)
 	_shown = b
+	_low_at = INF
 	add_child(b)
 	if pic != null:
 		b.add_child(pic)

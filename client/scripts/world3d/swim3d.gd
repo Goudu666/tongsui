@@ -193,7 +193,7 @@ func play(p: Dictionary, t: float, dir: int) -> void:
 		if g < 1.0:
 			_tread(1.0 - g)
 		if g > 0.0:
-			_stroke(kind, g)
+			_stroke("frog" if kind in STILL else kind, g)      # 游着游着改成憋气、教人：剩下那几下照蛙泳收住
 	p.lay = (0.0 if kind == "wade" else (-1.0 if kind == "back" else 1.0)) * g
 	var up := smoothstep(0.50, 1.40, wet)                      # 刚落水：从水底下冒上来
 	var chin := (float(f.j.neck.position.y + f.j.chest.position.y + f.j.spine.position.y) if f.j.has("chest") else 0.30 * H)

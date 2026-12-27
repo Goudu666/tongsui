@@ -3,7 +3,7 @@
 
 interface FreeAskOption { label: string; text: string; mood?: number; money?: number; spark?: boolean; xp?: number; close?: number }
 /** p 只在练这样爱好的时候问。now、wait 只有口子（parts.ts）用：now 马上摆，不等那八九分钟（十分钟最多插一回，ta 是真人叫的，不受这条管）；wait 自己定摆几秒；who 来的是谁，原样发给客户端 */
-interface FreeAskDef { id: string; line?: string; p?: string; now?: boolean; ta?: boolean; wait?: number; who?: string; ages?: [number, number]; lv?: number; duo?: boolean; text: string; options: FreeAskOption[] }
+interface FreeAskDef { id: string; line?: string; p?: string; now?: boolean; ta?: boolean; wait?: number; who?: string; ages?: [number, number]; lv?: number; duo?: boolean; /** 在屋里才说得通 */ home?: boolean; text: string; options: FreeAskOption[] }
 interface PursuitContent { asks: FreeAskDef[] }
 interface FreeState {
   /** 正等着谁答：left 还等几秒 */
@@ -22,7 +22,7 @@ interface FreeState {
 /** 两回之间隔多少秒，问话摆多久。按现实里的钟算：快进的时候不会问得更勤，也来得及看 */
 var ASK_GAP = [450, 570];
 var ASK_WAIT = 50;
-var ASK_KEEP = 6;
+var ASK_KEEP = 24;
 
 /** 口子的急事多久看一回；问过一件以后歇多久；急事自己多久才能再插一回，插了以后平常那回至少再等多久。合起来一小时十回上下 */
 var ASK_LOOK = 2;
@@ -90,10 +90,13 @@ function freeAskTick(s: LifeState, c: Content, sec: number): void {
   // 写到 TA 的那几件：对门是真人、手上正忙着，就别替 TA 说话
   var both = freeAlive(s, other) && (!ta || !!ta.self);
   var may = c.pursuits!.asks.filter(function (a) {
-    return (!a.line || a.line === line) && (!a.p || a.p === d.id) && (!a.ages || (age >= a.ages[0] && age <= a.ages[1])) && lv >= (a.lv || 0) && (!a.duo || both);
+    return (!a.line || a.line === line) && (!a.p || a.p === d.id) && (!a.ages || (age >= a.ages[0] && age <= a.ages[1])) && lv >= (a.lv || 0) && (!a.duo || both) && !(a.home && line === "sport");
   });
   var can = may.filter(function (a) { return past.indexOf(a.id) < 0; });
-  if (!can.length) can = may; // 能问的都问过一圈了，从头来
+  if (!can.length) { // 能问的都问过一圈了：忘掉早先那一半，近来那几件还是不问
+    past = f.knocked = past.slice(-Math.floor(may.length / 2));
+    can = may.filter(function (a) { return past.indexOf(a.id) < 0; });
+  }
   if (!can.length) return;
   var own = can.filter(function (a) { return !!a.line || !!a.p; });
   if (own.length && freeRand(s) < 0.7) can = own; // 一多半认得手上在做什么

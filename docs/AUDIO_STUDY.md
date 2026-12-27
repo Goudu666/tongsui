@@ -110,6 +110,8 @@
 - 混音：Izhaki《Mixing Audio》；SOS [十项检查](https://www.soundonsound.com/sound-advice/10-essential-mix-checks)、[远近](https://www.soundonsound.com/techniques/how-create-depth-field-your-mixes)、[混响怎么调](https://www.soundonsound.com/techniques/how-optimise-your-reverb-treatments)；iZotope 的混音词表
 - 编曲：SOS [流行乐编曲](https://www.soundonsound.com/techniques/arranging-pop)、[编曲救混音](https://www.soundonsound.com/techniques/mix-rescue-strong-arrangements)、《Making Arrangements》二三篇、《Top Brass》；Hit Songs Deconstructed 2017 年结构统计
 - 鼓和律动：SOS《Programming Realistic Drum Parts》；Witek 等 2014，[切分和想动的关系](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3989225/)；Jakubowski 等 2016，什么样的旋律钻耳朵
+- 第二轮编曲：Open Music Theory [配器的几条根本](https://viva.pressbooks.pub/openmusictheory/chapter/core-principles-of-orchestration/)、Game Developer [竖着叠的配乐](https://gamedeveloper.com/audio/arrangement-for-vertical-layers-pt-2)、MusicRadar [编曲的小办法](https://www.musicradar.com/how-to/creative-music-arranging-tips)
+- 羽毛球：[杀球和吊球各多响](https://www.frontiersin.org/journals/human-neuroscience/articles/10.3389/fnhum.2021.779343/full)、Cross [拍弦的松紧和音高](https://www.physics.sydney.edu.au/~cross/String%20sounds/StringTension.htm)
 - 游戏：IESD 响度建议；Wwise 的环境声做法；《黑色洛城》《旗帜传说》《动物森友会》《女神异闻录 5》的访谈
 - 评分模型：[Audiobox-Aesthetics](https://arxiv.org/abs/2502.05139)
 
@@ -140,5 +142,18 @@
 - 合成贝斯换真贝斯、合成主奏换真主奏，涨得最多：《海边那班车》7.06 → 7.84，《小皮球》7.35 → 7.82。
 - 共振峰滤波器做的人声，听音模型听成「特雷门琴、警报」。换成真人的元音过 WORLD 声码器（`voice.py`），听成「哼歌、摇篮曲、清唱」，单放的爱听分 5.5 → 7.0。
 - 萨克斯放进《霓虹》反而掉分，没用。
+
+**加层次**（12-28，第二轮）：二十二首各试了八种加法，每种单独打分，只留涨分的。
+
+- 编曲书上说同时在说话的最多五样，鼓算一样；多一条就要在另一个音区、另一种节奏上，还得自己能唱成一句。`layers.py` 照这个写了四招：副旋律（主旋律歇着它走，级进，避开主旋律的音）、远处的长音、高处滚着走的分解和弦、每四小节收尾的小过门。
+- 十二首有好处，一首歌一般只加一层：《等开奖》层次 +0.24，《灯管》+0.16、爱听 +0.11，《慢慢走》+0.12，《一生》+0.11。《跳房子》《放灯》《赶集》加了等于没加，退回去了；《小皮球》《车棚后面》《站台》加分解和弦要掉 0.14 到 0.28，不碰。几样一起加多半不如只加最好的那一样。
+- 沙锤、铃鼓一加就掉（录音质量 −0.2 到 −0.4）。
+- 民谣和爵士的参考曲层次中位数本来就是 5.5 和 5.9，流行是 6.7。慢歌不该硬追流行的数。
+
+**左右太宽，手机上会空**：手机两个喇叭挨着，左右在空气里就加成了一路。参考曲折成单声道，中频一般只轻 0.5 dB；我们《小皮球》《等开奖》《旋转门》《站台》轻 2 到 3 dB，伴奏听着往后缩。`engine.py` 的 `fold()` 把推得太宽的那几段收回来，每首最多轻 1.3 dB 上下。打分的模型先把歌并成一路再听，所以这个毛病它报不出来，得自己量。
+
+**压得够不够清楚**：拿掩蔽模型算编码的杂音比听得见的线高多少。六条分轨各压各的，杂音会加起来：合着 140 到 220 kbps，听着只有单条 80 kbps 的样子，大头在鼓和贝斯。鼓和贝斯从 Q 0.5 提到 1.5，杂音少 1.5 dB 上下，多占四兆多；再往下压歌省不出体积，只会更脏。
+
+**羽毛球**：找不到能用的录音，照物理算。球拍的弦比网球拍细得多、绷得紧，拍面的音在 1.1 到 1.2 kHz（网球拍 600 Hz 上下）；杀球比吊球响二十分贝左右，球头是软木，响得短。游泳全是真水声：入水、划水、蹬水、泼水、呛水各是一条录音。
 
 **这些分不是人的耳朵**：模型学的是大家打的平均分，对「像不像这个地方、这个岁数」一无所知。它只用来找毛病和比两版，拿主意还得靠听。

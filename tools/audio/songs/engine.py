@@ -759,6 +759,38 @@ def master(x, target=-12.0, tilt=0.0, glue=True, ceil=-1.0):
     return limit(x, ceil)
 
 
+SIDE_BANDS = (200, 1000, 4000)
+FOLD = 1.3                                         # 手机两个喇叭挨得近，左右各半在空气里加起来。参考曲折成单声道以后一般只轻 0.5 dB，九成在 2 dB 以内
+
+
+def fold_loss(x):
+    """左右合成一路，200~1k、1k~4k、4k 以上各轻几 dB。"""
+    m, d = x.mean(1), (x[:, 0] - x[:, 1]) / 2
+    F = np.fft.rfftfreq(len(m), 1 / SR)
+    M, S = np.abs(np.fft.rfft(m)) ** 2, np.abs(np.fft.rfft(d)) ** 2
+    e = SIDE_BANDS + (12000,)
+    return [10 * np.log10(1 + S[(F >= a) & (F < b)].sum() / max(M[(F >= a) & (F < b)].sum(), 1e-12)) for a, b in zip(e, e[1:])]
+
+
+def fold(stems, want=FOLD):
+    """推得太宽的那几段收回来，折成单声道最多轻 want dB。照整首合起来算，每条分轨同样处理，加起来还是那首歌。"""
+    core = sum(v for k, v in stems.items() if k != "night")
+    top = 10 ** (want / 10) - 1
+    g = [min(1.0, np.sqrt(top / max(10 ** (q / 10) - 1, 1e-9))) for q in fold_loss(core)]
+    if min(g) > .97:
+        return stems
+    out = {}
+    for k, x in stems.items():
+        d = (x[:, 0] - x[:, 1]) / 2
+        D = np.fft.rfft(d)
+        F = np.maximum(np.fft.rfftfreq(len(d), 1 / SR), 1)
+        mid = [np.log(np.sqrt(a * b)) for a, b in zip(SIDE_BANDS, SIDE_BANDS[1:] + (12000,))]
+        d2 = np.fft.irfft(D * np.interp(np.log(F), mid, g), len(d))          # 三段之间按频率平着过渡，不留台阶，也不挪相位
+        m = x.mean(1)
+        out[k] = np.stack([m + d2, m - d2], 1)
+    return out
+
+
 def fit(x, like):
     """截或补到和 like 一样长（叠鼓用）。"""
     y = np.zeros_like(like)

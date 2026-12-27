@@ -1,4 +1,5 @@
 """neon《灯管》：合成器浪潮，B 小调，104 BPM，28 小节 65 秒。滚着走的十六分贝斯、关了门的军鼓混响、又长又直的锯齿主音。"""
+from . import layers
 from .engine import *
 from .palette import *
 from .theme import *
@@ -68,6 +69,7 @@ def build():
     gq = verb(pingpong(comp(peak(hp(chorus(font(s.notes(q, "q", leg=.98), s.n, 0, 27)), 200), 2800, .8, 2), -20, 3, .006, .1), s.t(.75), .4, .24), 2.2, .26)
     s.put("qing", "q", norm(gq) + .35 * norm(ld(q, "q", 81)), -19)
     s.put("mei", "m", .7 * norm(ld(m, "m", 82)) + .7 * norm(m_young(s, m)), -19)
+    layers.arp(s, ch, (0, 9), -30)                            # 远处一层钟琴，合成器的骨架上多一点亮
     s.warm(2.5, -.5, 0, -3)
     s.arc([(0, -2.5), (V1, -2), (CH1, 0), (OUT, -1.5)])
     s.bloom([(CH1, OUT)], 4, 3, 2)

@@ -5,7 +5,7 @@
 type AimSpan = "now" | "years" | "life";
 
 /** 这辈子那一格（content/pursuits/aims.yaml） */
-interface AimLife { id: string; name: string; done: string; make?: [string, string]; count?: { tag?: string; p?: string; line?: string; with?: boolean; n: number }; lvs?: { n: number; lv: number } }
+interface AimLife { id: string; name: string; done: string; make?: [string, string]; count?: { tag?: string; p?: string; line?: string; with?: boolean; n?: number; /** 有几个不一样的岁数做成过 */ ages?: number }; lvs?: { n: number; lv: number } }
 
 /** 挂着的一样。have、need 按「轮」算（口子交来的按它自己的单位）；left 照现在这样再做几轮；p 是哪样爱好的 */
 interface AimPick { id: string; name: string; have: number; need: number; left?: number; unit?: string; p?: string; do?: [string, string]; mine?: boolean; base?: number; on?: string; /** 多少回没动了 */ still?: number; done: string }
@@ -27,6 +27,8 @@ var AIM_XP = 11;
 /** 搁着的做到几成才值得提一句 */
 var AIM_SHELF = 0.3;
 var AIM_KEEP = 60;
+/** 按岁数算的，只指望到这个岁数 */
+var AIM_LAST = 80;
 var AIM_LIST = 6;
 /** 两秒看一回，一百五十回（五分钟）没动的，换一样提（这辈子那格不换） */
 var AIM_STILL = 150;
@@ -60,6 +62,31 @@ function aimToMake(s: LifeState, c: Content, role: Role, def: PursuitDef, x: { w
   return { have: done ? need : Math.min(up, Math.max(0, aimXp(p, def.id) - base) / AIM_XP) + wip, need: need, do: aimWay(s, c, role, def, x.way.id) };
 }
 
+/** 有几个岁数做成过：一个岁数只算一回，得往前过才够得着。剩下的岁数不够了返回 null */
+function aimAges(s: LifeState, c: Content, role: Role, a: AimLife, out: AimPick): AimPick | null {
+  var p = s.persons![role], k = a.count!, age = lifeAgeAt(s.turn), got: number[] = [], best: PursuitDef | null = null, top = 0, last = age;
+  c.pursuits!.list.forEach(function (d) {
+    if ((k.p && d.id !== k.p) || (k.line && d.line !== k.line)) return;
+    var e = pursuitOf(p, d.id);
+    ((e && (k.with ? e.both : e.ages)) || []).forEach(function (x) { if (got.indexOf(x) < 0) got.push(x); });
+    if (age < d.ages[0] || age > d.ages[1]) return;
+    top = Math.max(top, d.ages[1]);
+    if (!best || pursuitLv(p, d.id) > pursuitLv(p, best.id)) best = d;
+  });
+  var more = got.indexOf(age) < 0 ? 1 : 0;
+  for (var t = s.turn + 1; t < s.turn + 200; t++) {
+    var x = lifeAgeAt(t);
+    if (x > Math.min(top, AIM_LAST)) break;
+    if (x !== last) { last = x; more++; }
+  }
+  if (!best || (got.length < k.ages! && got.length + more < k.ages!)) return null;
+  out.need = k.ages!;
+  out.have = Math.min(got.length, k.ages!);
+  out.unit = out.have + "/" + k.ages;
+  if (!k.with) { out.p = (best as PursuitDef).id; out.do = aimWay(s, c, role, best); }
+  return out;
+}
+
 /** 照 id 现算这一样走到哪儿了；没有这一样、这辈子做不了了，返回 null */
 function aimRead(s: LifeState, c: Content, role: Role, id: string, base: number, theirs: AimDef[]): AimPick | null {
   var p = s.persons![role], P = c.pursuits!, age = lifeAgeAt(s.turn), bit = id.split(":"), def = pursuitFind(c, bit[1]), x: any, out: AimPick;
@@ -73,7 +100,7 @@ function aimRead(s: LifeState, c: Content, role: Role, id: string, base: number,
     x = def && aimMake(def, bit[2]);
     if (!def || !x || age > def.ages[1] || !pursuitMeets(p, age, x.way.requires) || !pursuitMeets(p, age, x.make.requires)) return null;
     var e = pursuitOf(p, def.id), go = aimToMake(s, c, role, def, x, bit[0] === "wip" ? aimNeed(c, 10) : base);
-    if (bit[0] === "wip" && !(e && e.wip && e.wip[bit[2]])) go.have = go.need; // 搁着的不见了就是做成了
+    if (bit[0] === "wip") go.have = (e && e.wip && e.wip[bit[2]]) || go.need; // 搁着的不见了就是做成了；从前做成过一回的（again），这一回照样从头数
     out = { id: id, name: bit[0] === "wip" ? x.make.title : def.name + "：" + x.make.title, have: go.have, need: go.need, p: def.id, do: go.do, done: x.make.text };
   } else if (bit[0].indexOf("al_") === 0) {
     var a = P.aims.life.filter(function (l) { return l.id === id; })[0];
@@ -90,8 +117,10 @@ function aimRead(s: LifeState, c: Content, role: Role, id: string, base: number,
       out.need = (goal * a.lvs.n) / AIM_XP;
       out.have = next ? tops.reduce(function (n, t) { return n + t.xp; }, 0) / AIM_XP : out.need;
       if (next) { out.p = next.d.id; out.do = aimWay(s, c, role, next.d); }
+    } else if (a.count && a.count.ages) {
+      return aimAges(s, c, role, a, out);
     } else if (a.count) {
-      var k = a.count, n = (s.works || []).filter(function (w) {
+      var k = a.count, all = k.n!, n = (s.works || []).filter(function (w) {
         var d = pursuitFind(c, w.p);
         return (k.with ? w.with : w.by === role) && (!k.tag || w.tag === k.tag) && (!k.p || w.p === k.p) && (!k.line || (!!d && d.line === k.line));
       }).length;
@@ -107,10 +136,10 @@ function aimRead(s: LifeState, c: Content, role: Role, id: string, base: number,
       });
       var got = way as { d: PursuitDef; lv: number; gap: number; w: string } | null, road = got ? aimNeed(c, got.lv) : 0;
       if (k.tag && !got) return null;
-      out.need = road / AIM_XP + k.n * 8;
-      out.have = n >= k.n ? out.need : (got ? (road - got.gap) / AIM_XP : 0) + n * 8;
+      out.need = road / AIM_XP + all * 8;
+      out.have = n >= all ? out.need : (got ? (road - got.gap) / AIM_XP : 0) + n * 8;
       if (got) { out.p = got.d.id; out.do = aimWay(s, c, role, got.d, got.w); }
-      out.unit = Math.min(n, k.n) + "/" + k.n;
+      out.unit = Math.min(n, all) + "/" + all;
     }
   } else {
     x = theirs.filter(function (t) { return t.id === id; })[0];
@@ -136,9 +165,19 @@ function aimIds(s: LifeState, c: Content, role: Role, span: AimSpan, theirs: Aim
     var lv = e ? e.lv : 0;
     if (span === "now") {
       if (lv < 10) out.push("lv:" + def.id + ":" + (lv + 1));
+      var full = lv >= Math.min(10, pursuitCap(c, age));
+      // 岁数压着、或者到顶了，没有下一级可练：做得了、还没做成过的头一样
+      if (full) {
+        var fresh = "";
+        def.ways.forEach(function (w) {
+          if (fresh || w.near || w.who === "duo" || pursuitCant(s, c, role, def, w)) return;
+          w.makes.forEach(function (y) { if (!fresh && !y.again && !y.with && y.lv <= lv && pursuitMeets(p, age, y.requires) && !(e && e.done && e.done[y.id])) fresh = y.id; });
+        });
+        if (fresh) out.push("mk:" + def.id + ":" + fresh);
+      }
       for (var m in (e && e.wip) || {}) {
         var x = aimMake(def, m);
-        if (x && !(x.make.with && x.make.with.length) && e!.wip![m] >= x.make.rounds * AIM_SHELF && !pursuitCant(s, c, role, def, x.way)) out.push("wip:" + def.id + ":" + m);
+        if (x && !(x.make.with && x.make.with.length) && (full || e!.wip![m] >= x.make.rounds * AIM_SHELF) && !pursuitCant(s, c, role, def, x.way)) out.push("wip:" + def.id + ":" + m);
       }
       return;
     }

@@ -76,15 +76,3 @@ function workLog(s: LifeState, c: Content, pe: PendingEvent, entry: LogEntry): v
     return on;
   });
 }
-
-/** 做着做着提起一件从前的：chance 几成，tags 是哪几类（null 是这样爱好做的都算），pick 按那一件挑一组话，# 换成名字。至少是两年前的 */
-function workSay(x: PursuitCtx, chance: number, tags: string[] | null, pick: (w: PursuitWork) => string[]): { say: string } | null {
-  if (freeRand(x.s) >= chance) return null;
-  var known = x.s.persons![x.role].flags.indexOf("p_known") >= 0 || !x.s.abode;
-  var fit = (x.s.works || []).filter(function (w) {
-    return w.p === x.id && x.age - w.age >= 2 && (!tags || tags.indexOf(w.tag || "") >= 0) && w.title.length <= 7 && (w.by === x.role || w.with || known);
-  });
-  if (!fit.length) return null;
-  var w = fit[Math.floor(freeRand(x.s) * fit.length)], says = pick(w);
-  return { say: says[Math.floor(freeRand(x.s) * says.length)].replace("#", w.title) };
-}

@@ -1,4 +1,5 @@
 """roll《等开奖》：B 小调，140 BPM 对半拍，12 小节 20.6 秒无缝循环。钩子的头三个音一遍遍地问，没人答。"""
+from . import layers
 from .engine import *
 from .palette import *
 from .theme import *
@@ -57,6 +58,7 @@ def build():
     lead = lambda seq, key: mix((font(s.notes(seq, key), s.n, 8, 0), 1), (font(oct(s.notes(seq, key), 1), s.n, 0, 9), .4), (font(s.notes(seq, key), s.n, 0, 60), .4))
     s.put("qing", "ask_q", verb(pingpong(pan(lead(q, "q"), -.2), s.t(.75), .4, .3), 2.2, .35), -20)
     s.put("mei", "ask_m", verb(pingpong(pan(lead(m, "m"), .2), s.t(.75), .4, .3), 2.2, .35), -20)
+    layers.arp(s, ch, (0, 9), -33, .25)
     return s
 
 

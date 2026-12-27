@@ -45,6 +45,7 @@ def one(name):
     mod = importlib.import_module("songs." + name)
     live.USED.clear()
     s = mod.build()
+    s.stems = E.fold(s.stems)
     info = dict(id=name, name=mod.__doc__.split("《")[1].split("》")[0] if "《" in mod.__doc__ else name, bpm=s.bpm, beats=s.beats,
                 key=getattr(mod, "KEY_NAME", "D"), bars=s.bars, seconds=round(s.bars * s.beats * 60 / s.bpm, 4),
                 sections=[dict(name=a, bar=b) for a, b in mod.SECTIONS], mono=[], credits=CREDITS + [LIBS[k] for k in LIBS if k in live.USED] + [KIT] * (not live.ready() and "kit" in s.tracks))

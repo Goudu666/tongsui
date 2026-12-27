@@ -25,6 +25,7 @@ const VIDEO := [["auto", "自动"], ["on", "实时 3D"], ["off", "2D"]]
 const Director := preload("res://scripts/world3d/director3d.gd")
 const SongBook := preload("res://scripts/ui/song_book.gd")
 
+const BUSY := "离开以后，手上的活接着练"   ## 停下来的日子里走开（server/src/free_away.ts）
 const LAYER := 8                 ## 界面（1）、开局纸条（4）、搭伴小游戏（5）上面，转场（50）下面
 const BUTTON_SIZE := Vector2(88, 60)
 const BUTTON_TOP_MENU := 28.0
@@ -611,11 +612,17 @@ func _build() -> void:
 			q.text = "再点一下退出"
 			q.add_theme_color_override("font_color", P.MEI))
 	if mode == "online":
-		Kit.label(_body, "离开以后，影子替你照常过；回大厅点这条人生线就接上", P.FS_CAPTION, P.INK_MID, HORIZONTAL_ALIGNMENT_CENTER)
+		Kit.label(_body, (BUSY if _busy() else "离开以后，影子替你照常过") + "；回大厅点这条人生线就接上", P.FS_CAPTION, P.INK_MID, HORIZONTAL_ALIGNMENT_CENTER)
 	elif mode == "solo":
 		var local: bool = main.get("net") != null and main.net.has_method("is_local") and main.net.is_local()
-		var where := "存档在这个浏览器里" if local else "你不在的时候日子停着等你"
+		var where := BUSY if _busy() else ("存档在这个浏览器里" if local else "你不在的时候日子停着等你")
 		Kit.label(_body, where + "；回大厅点这条人生线就接上", P.FS_CAPTION, P.INK_MID, HORIZONTAL_ALIGNMENT_CENTER)
+
+
+## 日子停着、手上正做着一样
+func _busy() -> bool:
+	var h: Variant = main.get("hobby")
+	return h is Object and h.has_method("on") and h.on() and not h._me().is_empty()
 
 
 func _swap_songs() -> void:

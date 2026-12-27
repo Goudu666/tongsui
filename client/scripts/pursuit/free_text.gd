@@ -284,6 +284,26 @@ static func stars(q: int) -> int:
 
 
 ## 家里的点位写成哪儿；不是家里的返回空的
+## 今天带着手上的活去了哪儿（server/src/free_roam.ts）；在老地方是 ""
+static func roam_name(content: Dictionary, sp: String) -> String:
+	for p in list(dict(dict(content.get("pursuits")).get("roam")).get("places")):
+		if str(p.get("sp", "")) == sp:
+			return str(p.name)
+	return ""
+
+
+## 这种做法带不带得走，和服务器的 roamCan、roamOpen 一个说法
+static func roams(content: Dictionary, id: String, way: Dictionary, sp: String) -> bool:
+	var r := dict(dict(content.get("pursuits")).get("roam"))
+	if sp == "" or not dict(r.get("with")).has(id) or way.has("near"):
+		return false
+	for p in list(r.get("places")):
+		if str(p.sp) == sp and (p.has("only") and not list(p.only).has(id) or list(p.get("not")).has(id)):
+			return false
+	var own: Variant = dict(r.get("ways")).get(id)
+	return list(own).has(str(way.get("id", ""))) if own != null else bool(way.get("anywhere", false))
+
+
 static func home_spot(id: String, corner := "") -> String:
 	if id.contains("desk_"):
 		return "家里，书桌跟前"

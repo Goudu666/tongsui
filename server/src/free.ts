@@ -45,6 +45,8 @@ interface FreeState {
   ask?: { by: Role; due: number; more: number };
   visit?: { n: number; text: string; role?: Role };
   nextVisit: number;
+  /** 头上刚冒过一句：谁说的，还安静几秒 */
+  hush?: { by: Role; left: number };
   /** 近来来过的，先不再来 */
   visited?: string[];
   /** 这一阵各自做了几轮、做成了几样，收场那一句用 */
@@ -201,7 +203,7 @@ function freeDo(s: LifeState, c: Content, role: Role, id: string, wayId: string,
   var no = pursuitCant(s, c, role, def, way);
   if (no) return no;
   freeStart(s);
-  var f = s.free!, was = f.who[role], you = lifeOther(role), ta = f.who[you], at = freePlace(s, c, role, way);
+  var f = s.free!, was = f.who[role], you = lifeOther(role), ta = f.who[you], at = roamAt(s, c, role, def, way) || freePlace(s, c, role, way);
   if (!at) return "那儿现在去不了";
   // 两个人做同一样：挨着。位子有人了就挪开一步
   if (ta && ta.id === id && Math.abs(ta.to[1] - at.to[1]) < 1 && Math.abs(ta.to[0] - at.to[0]) < 60) at.to = [ta.to[0] + (ta.to[0] > 200 ? -86 : 86), at.to[1]];
@@ -336,6 +338,7 @@ function freeTick(s: LifeState, c: Content, min: number, sec: number, spd: numbe
     return out;
   }
   f.min += min;
+  if (f.hush) { f.hush.left -= sec; if (f.hush.left <= 0) delete f.hush; }
   if (f.min >= FREE_DUSK) { freeDusk(s, c); return out; }
   for (i = 0; i < busy.length; i++) freeStep(s, c, busy[i], min, sec * Math.min(spd, 3), sec, out);
   f.nextVisit -= min;
@@ -343,6 +346,15 @@ function freeTick(s: LifeState, c: Content, min: number, sec: number, spd: numbe
   freeAskTick(s, c, sec);
   out.logs = out.logs.concat(partTick(s, c, sec, min));
   return out;
+}
+
+/** 头上冒过一句，两个人合着安静这么多秒（现实里的）；到了后半截让给另一位先说。随口的话才受管，比赛、赶功课这些要紧的照冒 */
+var FREE_TALK = 50;
+var FREE_TURN = 20;
+
+function freeQuiet(s: LifeState, role: Role): boolean {
+  var h = s.free!.hush, you = s.free!.who[lifeOther(role)];
+  return !!h && h.left > (h.by !== role || !you || you.st !== "do" ? FREE_TURN : 0);
 }
 
 /** 一句话说过以后，隔这么多轮（平常快慢十分钟）才再说 */
@@ -406,7 +418,7 @@ function freeStep(s: LifeState, c: Content, role: Role, min: number, walk: numbe
     d.m -= 60;
     var mate = freeMate(s, role);
     if (way.who === "duo" && !(mate && mate.id === d.id)) { freeStop(s, role, "TA 走开了，一个人做不来"); return; }
-    var got = pursuitRound(s, c, role, def, way, { spark: d.spark > 0 ? P.spark.x : 1, mate: mate, nth: d.n, at: freeWhere(s, c, role), mute: d.heard, gift: d.gift, alone: freeAlone(s, c, role) });
+    var got = pursuitRound(s, c, role, def, way, { spark: d.spark > 0 ? P.spark.x : 1, mate: mate, nth: d.n, at: freeWhere(s, c, role), mute: d.heard, quiet: freeQuiet(s, role), gift: d.gift, alone: freeAlone(s, c, role) });
     delete d.gift;
     lifeApplySelf(p, way.needs);
     lifeApplySelf(p, { hunger: -5 });
@@ -423,6 +435,7 @@ function freeStep(s: LifeState, c: Content, role: Role, min: number, walk: numbe
     }
     if (!d.self && (got.t.lv || got.t.made || got.t.step)) f.nextVisit = FREE_QUIET[0] + freeRand(s) * FREE_QUIET[1];
     d.heard = freeHeard(d.heard, d.k, got.t.say);
+    if (got.t.say) f.hush = { by: role, left: FREE_TALK };
     f.sum[role][d.id].n++;
     if (got.t.made && got.t.made.won !== false && !got.t.made.head) f.sum[role][d.id].made++;
     out.logs = out.logs.concat(got.logs, partRound({ s: s, c: c, role: role, def: def, way: way, t: got.t, self: !!d.self }));
@@ -464,6 +477,7 @@ function freeDawn(s: LifeState, c: Content): void {
   f.day++;
   f.min = FREE_DAWN;
   sportDawn(s, c);
+  roamDawn(s, c);
   for (var i = 0; i < ROLES.length; i++) {
     var r = ROLES[i], d = f.who[r], p = s.persons![r];
     p.needs = { hunger: Math.max(70, p.needs.hunger), energy: 100, mood: Math.round(p.needs.mood + (60 - p.needs.mood) * 0.3), clean: p.needs.clean };
@@ -498,7 +512,7 @@ function freeVisit(s: LifeState, c: Content, busy: Role[]): void {
   var doing = busy.filter(function (r) { return !!f.who[r] && f.who[r]!.st === "do"; }); // 这一跳里刚停了手的（受伤、做不了了）不算
   if (!doing.length) { f.nextVisit = 60; return; }
   // 一半是口子那边的（街坊楼下喊一声、家里的灯坏了）：只跟一个人说
-  var who = doing[Math.floor(freeRand(s) * doing.length)], theirs = lifeParts().reduce(function (out: { text: string; mood?: number; spark?: boolean; said?: () => void }[], p) { return out.concat(p.visits ? p.visits(s, c, who) : []); }, [])
+  var who = doing[Math.floor(freeRand(s) * doing.length)], theirs = lifeParts().reduce(function (out: { text: string; mood?: number; spark?: boolean; said?: () => void }[], p) { return out.concat(p.visits ? p.visits(s, c, who) : []); }, roamSee(s, c, who))
     .filter(function (v) { return (f.visited || []).indexOf(v.text) < 0; });
   if (theirs.length && freeRand(s) < 0.5) {
     var one = theirs[Math.floor(freeRand(s) * theirs.length)];
@@ -571,6 +585,8 @@ function freeView(s: LifeState, c: Content): any {
   var out: any = { day: f.day, min: Math.floor(f.min), night: f.night > 0, who: who };
   if (f.ask) out.ask = { by: f.ask.by, left: Math.max(0, f.ask.due - f.day), more: FREE_MORE - f.ask.more };
   if (f.visit) out.visit = f.visit;
+  if (f.roam) out.roam = f.roam;
+  if (f.first) out.first = true;
   var knock = freeAskView(s, c);
   if (knock) out.knock = knock;
   if (f.why) out.why = f.why;
@@ -595,6 +611,7 @@ function freeAct(s: LifeState, c: Content, role: Role): { act: string | null; sp
 /** 内容改了：正做着的那样没了就停手 */
 function freeRepair(s: LifeState, c: Content, notes: string[]): void {
   var f = s.free;
+  if (c.pursuits) roamRepair(s, c, notes);
   if (!f) return;
   if (!c.pursuits || !s.world || s.phase !== "life") { delete s.free; notes.push("停下来的日子对不上内容，收了"); return; }
   for (var i = 0; i < ROLES.length; i++) {

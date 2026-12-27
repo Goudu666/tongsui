@@ -264,6 +264,28 @@ const pick = (s, r, i) => assert.equal(G("freeAskPick")(s, C, r, i), null);
   assert.match(hear(b, "mei", { open: 1 }), /没有/);
 }
 
+// ---------- 4a1. 盼头：做到了的也报一回满的，下一级接着摆出来 ----------
+{
+  const s = two(), one = (id) => ({ id, title: id, age: 20, who: { qing: 2, mei: 2 } }), aims = () => Object.fromEntries(G("pairAims")(s, C, "qing").map((a) => [a.id, a]));
+  s.pair.done = ["song", "tape", "song", "kite"].map(one);
+  let a = aims();
+  assert.equal(a.pr_n_4.have, 4);
+  assert.equal(a.pr_n_8.have, 4);
+  assert.ok(!a.pr_n_14);
+  assert.equal(a.pr_kinds.have, 3);
+}
+
+// ---------- 4a2. 好些年前合着做的，又碰上了 ----------
+{
+  const s = two(40, "guitar", "read");
+  s.pair.done = [{ id: "song", title: "只有两句的自行车", age: 25, who: { qing: 7, mei: 7 } }, { id: "tape", title: "夏天录的喷嚏", age: 38, who: { qing: 7, mei: 7 } }];
+  assert.ok(run(s, 300, () => said(s, "later").length > 0), "隔了十五年的那首歌");
+  assert.ok(said(s, "later")[0].t.includes("《只有两句的自行车》") && !said(s, "later")[0].to);
+  assert.equal(s.pair.done[0].back, G("lifeAgeAt")(s.turn));
+  s.pair.t = {};
+  assert.ok(!run(s, 60, () => said(s, "later").length > 1), "才碰上过的、才做成的，不提");
+}
+
 // ---------- 4b. 出去一会儿再回来：TA 这阵子做了什么，说给回来的那个听 ----------
 {
   const s = two();

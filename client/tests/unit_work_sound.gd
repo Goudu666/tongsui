@@ -78,12 +78,69 @@ func _initialize() -> void:
 		_need(w.playing == 0.0, "停了还在响")
 		w.free()
 		ears.free()
+	_own_songs(f)
 	_wet(f)
 	_match(f)
 	f.free()
 	if bad == 0:
 		print("✓ unit_work_sound：翻书、弹琴、画画、跑步、颠球、拍球、乒乓球、羽毛球、游泳、唱歌、二胡、写歌都跟着手脚响")
 	quit(1 if bad else 0)
+
+
+## 写过的歌：写成那一下从头响一遍；练一阵弹一首；头上冒出歌名就换成那一首；台上不练，专弹自己的
+func _own_songs(f: Node3D) -> void:
+	var text := FileAccess.get_file_as_string("res://data/content.json")
+	var content: Dictionary = JSON.parse_string(text)
+	var kinds := {}
+	for p: Dictionary in content.pursuits.list:
+		for way: Dictionary in p.ways:
+			for m: Dictionary in way.get("makes", []):
+				if str(m.get("tag", "")) == "song" and str(m.id).begins_with("v_"):
+					_need(Work.LEND.has(p.id), "%s 的歌名当场起，LEND 里得有它能借的曲子" % p.id)
+				elif str(m.get("tag", "")) == "song":
+					kinds[m.id] = p.id
+					_need(ResourceLoader.exists("res://audio/sfx/made_%s.ogg" % m.id) or ResourceLoader.exists("res://audio/sfx/made_%s_f.ogg" % m.id) and ResourceLoader.exists("res://audio/sfx/made_%s_m.ogg" % m.id),
+						"《%s》没有曲子：在 tools/audio/songs/made.py 里给 %s 谱一段" % [m.title, m.id])
+	_need(kinds.size() >= 40, "内容里的歌怎么只有 %d 首了" % kinds.size())
+	for p: String in Work.LEND:
+		for id: String in Work.LEND[p]:
+			_need(kinds.get(id, "") == p and ResourceLoader.exists("res://audio/sfx/made_%s.ogg" % id), "借的曲子 %s 不是 %s 的" % [id, p])
+	var ears := Ears.new()
+	root.add_child(ears)
+	var w := Work.new()
+	w.audio = ears
+	root.add_child(w)
+	var go := func(what: String, act: String, secs: float) -> Dictionary:
+		var seen := {}
+		f.loop = LOOP[what]
+		f.live = what
+		for i in int(secs / DT):
+			f.animate(DT)
+			w.watch({"qing": f}, "qing", {"qing": Vector2.ZERO}, {"qing": 1.0}, DT, {"qing": act})
+			seen[w._tune_id] = true
+		return seen
+	f.skill = 0.7
+	var works: Array = [{"id": 1, "p": "guitar", "m": "knock", "by": "qing", "title": "敲三下", "tag": "song"}, {"id": 2, "p": "piano", "m": "tide", "by": "mei", "title": "退潮", "tag": "song"}]
+	w.written(works)
+	var got: Dictionary = go.call("strum", "learn_music", 10.0)
+	_need(got.has("play_guitar_good") and not got.has("made_knock"), "刚坐下先练琴：%s" % [got])
+	got = go.call("strum", "learn_music", 25.0)
+	_need(got.has("made_knock") and not got.has("made_tide"), "练一阵该弹一首自己写的吉他曲：%s" % [got])
+	w.stop()
+	works.append({"id": 3, "p": "guitar", "m": "platform", "by": "qing", "title": "站台", "tag": "song"})
+	w.written(works)
+	got = go.call("score", "letter", 7.0)
+	_need(w._tune_id == "made_platform" and w.playing > 0.5, "写成了该从头响一遍：%s" % [got])
+	w.stop()
+	go.call("strum", "learn_music", 3.0)
+	w.named("qing", "把《敲三下》又过了一遍")
+	go.call("strum", "learn_music", 3.0)
+	_need(w._tune_id == "made_knock", "冒出歌名就弹那一首：" + w._tune_id)
+	w.stop()
+	got = go.call("strum", "perform", 3.0)
+	_need(w._tune_id.begins_with("made_"), "台上弹自己的：%s" % [got])
+	w.free()
+	ears.free()
 
 
 ## 真下了水：蹦进去响一声，自由泳手入水一下一下响，蛙泳蹬水响，歇着有踩水声，呛了会咳

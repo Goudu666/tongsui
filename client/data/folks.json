@@ -444,6 +444,51 @@
    }
   }
  ],
+ "campus": [
+  {
+   "id": "cam_teacher",
+   "name": "讲课的老先生",
+   "at": 1720,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "am",
+    "pm"
+   ],
+   "lines": {
+    "childhood": [
+     "后头那个小不点儿，听得懂也坐下。"
+    ],
+    "teen": [
+     "旁听的也算学生，往前坐。"
+    ],
+    "default": [
+     "这一章我讲了三十年，还是头一回讲给你听。"
+    ]
+   }
+  },
+  {
+   "id": "cam_bikes",
+   "name": "看自行车的",
+   "at": 330,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "morning",
+    "am",
+    "pm",
+    "evening"
+   ],
+   "lines": {
+    "childhood": [
+     "将来考这儿，车我给你白看。"
+    ],
+    "default": [
+     "叶子天天扫，扫完又一地。不扫了，好看。"
+    ]
+   }
+  }
+ ],
  "cinema": [
   {
    "id": "cinema_usher",

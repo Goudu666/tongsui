@@ -406,6 +406,8 @@ func _score_two(p: Dictionary, dir: int) -> void:
 		his = (f.j.root as Node3D).global_transform.affine_inverse() * ((f.vs.j.root as Node3D).global_transform * (f.vs._pose.prop_at as Vector3))
 	# 身子：说这句的时候挑头的探过去，听的往回让一点、头凑过来；一起哼的时候一个方向晃；最后撞一下肩膀
 	var near := ask * (0.16 if lead else 0.05) + bump * (0.15 if lead else -0.04) + note * (0.09 if lead else 0.0) + hum * 0.04
+	if f.stage == "old":
+		near *= 0.7                                 # 老了背弯，头本来就往前，再凑这么近就碰上了
 	f._bend(p, 0.05 * ask * float(lead) - 0.16 * hum, fd * 0.16 * ask * float(lead), -fd * near + 0.055 * sway, 0.45)
 	var turn := ask * (0.30 if lead else 0.10) + note * (0.34 if lead else 0.0) + glad * 0.42 + hum * 0.22 * _beat(u, 14.6, 15.2, 16.6, 17.2)
 	_add(p, "neck", Vector3(0.10 * ask * float(lead) - 0.10 * hum - 0.10 * glad + 0.04 * hum * cos(beat * TAU), fd * turn, -fd * 0.08 * (ask + note * float(lead)) + 0.07 * sway))

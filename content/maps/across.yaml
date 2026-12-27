@@ -32,6 +32,7 @@ areas:
 exits:
   - { id: to_river, at: 60, to: river, arrive: 3560, label: 过桥回去, ride: 60 }
   - { id: to_newhome, at: 880, to: newhome, arrive: 2740, label: 进小区 }
+  - { id: to_campus, at: 4560, to: campus, arrive: 160, label: 进大学 }
 
 spots:
   # 老厂：童年少年是厂区和澡堂，青年拆成工地，中年起是新楼小区的大门（exits 里的 newhome）

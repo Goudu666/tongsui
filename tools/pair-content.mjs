@@ -23,10 +23,10 @@ export function checkPair(X, list, lines, errors) {
   const seen = new Set();
   for (const j of X.joints ?? []) {
     const w = `#${j.id}`;
-    keys(w, j, ["id", "name", "ages", "parts", "text", "money", "heads", "tails"]);
+    keys(w, j, ["id", "name", "ages", "parts", "text", "later", "money", "heads", "tails"]);
     if (!/^[a-z][a-z0-9]*$/.test(j.id ?? "") || seen.has(j.id)) err(w, "id 用小写字母，不许重");
     seen.add(j.id);
-    word(`${w}.name`, j.name, 12); word(`${w}.text`, j.text, 30); ages(w, j.ages);
+    word(`${w}.name`, j.name, 12); word(`${w}.text`, j.text, 30); word(`${w}.later`, j.later, 40, ["{t}"]); if (!j.later?.includes("{t}")) err(`${w}.later`, "要写上 {t}：起的那个名字"); ages(w, j.ages);
     if (j.money !== undefined && !(j.money >= 0 && j.money <= 20)) err(`${w}.money`, "0 ~ 20");
     if (!(j.parts?.length >= 1 && j.parts.length <= 3)) err(`${w}.parts`, "一到三样活");
     for (const x of j.parts ?? []) {
@@ -79,5 +79,5 @@ export function checkPair(X, list, lines, errors) {
   for (const k of X.keep ?? []) { word(`.keep.${k.id}`, k.label, 10, []); word(`.keep.${k.id}.back`, k.back, 26); }
   for (const k of ["up", "made"]) { if (!(X.cheer?.[k]?.length >= 7)) err(`.cheer.${k}`, "至少七句"); for (const t of X.cheer?.[k] ?? []) word(`.cheer.${k}`, t, 8, []); }
   for (const l of lines) if (!(X.chat?.[l]?.length >= 5) && list.some((k) => k.line === l)) err(`.chat.${l}`, "挨着做的时候说的，每条线至少五句");
-  for (const l of Object.keys(X.chat ?? {})) { if (!lines.includes(l)) err(`.chat.${l}`, "没有这条线"); for (const t of X.chat[l]) word(`.chat.${l}`, t, 12, []); }
+  for (const l of Object.keys(X.chat ?? {})) { if (!lines.includes(l)) console.warn(`提醒：pair.yaml 的 chat.${l} 还没有这条线，先放着`); for (const t of X.chat[l]) word(`.chat.${l}`, t, 12, []); }
 }

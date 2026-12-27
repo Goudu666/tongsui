@@ -1003,7 +1003,7 @@ func _why_line(head: Control) -> void:
 func _fill_lines(box: VBoxContainer, c: Color) -> void:
 	var list := _hobbies()
 	var tabs := HBoxContainer.new()
-	tabs.add_theme_constant_override("separation", 10)
+	tabs.add_theme_constant_override("separation", 4)
 	box.add_child(tabs)
 	for l in T.lines(m.content):
 		var line := str(l.id)

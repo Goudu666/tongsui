@@ -19,6 +19,8 @@ interface FreeState {
   aimT?: number;
   /** 各人刚做成的那样：n 是第几回，next 是补上来的 */
   aimed?: { [r in Role]?: { n: number; span: AimSpan; name: string; done: string; next: string } };
+  /** 各人挂了半天没人理、换下来的那几条 */
+  aimOff?: { [role: string]: string[] };
 }
 
 var AIM_SPANS: AimSpan[] = ["now", "years", "life"];
@@ -36,6 +38,9 @@ var AIM_LAST = 80;
 var AIM_LIST = 6;
 /** 两秒看一回，一百五十回（五分钟）没动的，换一样提（这辈子那格不换） */
 var AIM_STILL = 150;
+/** 眼前那条没人理，两分半就换；换下来的近几条先不再提 */
+var AIM_STILL_NOW = 75;
+var AIM_OFF = 4;
 
 function aimXp(p: Person, id: string): number { var e = pursuitOf(p, id); return e ? e.xp : 0; }
 
@@ -271,13 +276,13 @@ function aimSync(s: LifeState, c: Content, role: Role): LogEntry[] {
   var p = s.persons![role], d = s.free && s.free.who[role], cur = d && !d.hear ? d.id : "", logs: LogEntry[] = [], theirs = partAims(s, c, role);
   if (!p.alive || !c.pursuits) return logs;
   AIM_SPANS.forEach(function (span) {
-    var was = p.aims && p.aims[span], stale = "", a = was ? aimRead(s, c, role, was.id, was.base || 0, theirs) : null;
+    var was = p.aims && p.aims[span], a = was ? aimRead(s, c, role, was.id, was.base || 0, theirs) : null;
     if (was && a) {
       if (was.mine) a.mine = true;
       if (was.base) a.base = was.base;
       a.on = was.on;
       a.still = a.have > was.have ? 0 : (was.still || 0) + 1;
-      if (span !== "life" && !a.mine && a.still > AIM_STILL) { stale = a.id; a = null; was = undefined; }
+      if (span !== "life" && !a.mine && a.still > (span === "now" ? AIM_STILL_NOW : AIM_STILL)) { aimOff(s, role, a.id); a = null; was = undefined; }
     }
     if (was && a) {
       if (a.have >= a.need) {
@@ -288,7 +293,8 @@ function aimSync(s: LifeState, c: Content, role: Role): LogEntry[] {
     }
     if (!a) {
       var pool = aimPool(s, c, role, span, theirs);
-      a = pool.filter(function (x) { return x.id !== stale; })[0] || pool[0] || null;
+      var off = (s.free && s.free.aimOff && s.free.aimOff[role]) || [];
+      a = pool.filter(function (x) { return off.indexOf(x.id) < 0; })[0] || pool[0] || null;
       if (a && cur) a.on = cur;
       var hit = s.free && s.free.aimed && s.free.aimed[role];
       if (a && hit && hit.span === span && !hit.next) hit.next = a.name;
@@ -296,6 +302,15 @@ function aimSync(s: LifeState, c: Content, role: Role): LogEntry[] {
     aimSet(p, span, a);
   });
   return logs;
+}
+
+/** 挂了半天没人理的，记下来 */
+function aimOff(s: LifeState, role: Role, id: string): void {
+  var f = s.free, ta = lifeOther(role), all: { [role: string]: string[] } = {};
+  if (!f) return;
+  if (f.aimOff && f.aimOff[ta]) all[ta] = f.aimOff[ta];
+  all[role] = ((f.aimOff && f.aimOff[role]) || []).filter(function (x) { return x !== id; }).concat([id]).slice(-AIM_OFF);
+  f.aimOff = all;
 }
 
 function aimHit(s: LifeState, role: Role, span: AimSpan, a: AimPick): LogEntry[] {

@@ -7,8 +7,8 @@
 """
 from pathlib import Path
 
-from . import live, voice
-from .band import bars_of, chords, picking, steel, strum as strums
+from . import voice
+from .band import bars_of, chords, picking, steel, strum as strums, wood
 from .engine import *
 from .palette import norm
 from .theme import *
@@ -37,15 +37,13 @@ def guitar(level):
         c = [x for bar in (4, 5, 6) for x in strums(bars_of(chords([["Em"], ["A"], ["D"]], 16), {bar}), "D.D.D...", .55)]
         g = rng("dead")
         c = [(b, d, m, v, i, True if g.random() < .3 else mu) for b, d, m, v, i, mu in c]        # 有几根弦没按实，噗的一声
-        x = steel(s, [*[(b, d, m, v, i, mu) for b, d, m, v, i, mu in a], *c], "g")
+        x = wood(s, [*[(b, d, m, v, i, mu) for b, d, m, v, i, mu in a], *c], "g")
     elif level == "mid":
-        x = steel(s, strums(bars_of(chords(ROWS), range(8)), "D.DU.UDU", .62), "g")
+        x = wood(s, strums(bars_of(chords(ROWS), range(8)), "D.DU.UDU", .62), "g")
     else:
         pk = picking(bars_of(chords(ROWS), range(8)), "b.3.b.4.", .42, ring=2.6)
-        x = norm(steel(s, pk, "p")) * .75 + norm(steel(s, [(*x, 0, False) for x in L(HOOK, 0, vel=.75)], "m"))
-        if live.ready():
-            x = x + .5 * norm(live.sfz([(s.t(b), d * .6, m, v) for b, d, m, v in L(HOOK, 0, vel=.7)], s.n, live._file(live.K + "shinyguitar/Programs/main.sfz"), ((100, 127),)))
-    return s, peak(hp(x, 75), 3200, .8, 2)
+        x = norm(wood(s, pk, "p")) * .75 + norm(wood(s, [(*x, 0, False) for x in L(HOOK, 0, vel=.75)], "m"))
+    return s, x
 
 
 def piano(level):
@@ -67,13 +65,13 @@ def piano(level):
 
 
 def _erhu(N, n, key, rough=0.0):
-    """小提琴的录音，过二胡的身子：蟒皮蒙的小琴筒，低的没有，中间鼻音重；音和音之间滑过去。"""
-    x = font(N, n, 0, 40, slide_t=.07, vib=(5.8, 30, .22))
-    x = norm(hp(x, 260))
+    """中提琴独奏的录音，过二胡的身子：琴筒小，低的没有，九百赫兹鼻音重；音和音之间滑过去。
+    先前用小提琴，听着又尖又干；中提琴在这个音区正是撑着唱的地方，和二胡一样。"""
+    x = norm(hp(font([(a, d, m, v, *(q * .5 for q in r)) for a, d, m, v, *r in N], n, 0, 41, slide_t=.06, vib=(5.5, 20, .25)), 250))
     if rough:                                                       # 弓没走直：毛毛的一层沙声跟着响
         e = np.sqrt(np.maximum(0, uniform_filter1d(x.mean(1) ** 2, 2000)))
         x = x + rough * (hp(lp(rng(key, "bow").standard_normal(n), 6000), 1500) * e)[:, None]
-    return lp(peak(peak(peak(x, 620, 1.4, 4), 1350, 1.6, 5), 2900, 1.2, 4), 7500)
+    return lp(peak(peak(x, 900, 1.2, 3), 2400, 1.2, 1.5), 7000)
 
 
 def huqin(level):

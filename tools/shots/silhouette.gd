@@ -4,7 +4,7 @@ extends SceneTree
 ##   xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/shots/silhouette.gd -- --out=/tmp/sil \
 ##     [--who=qing:teen,qing:young] [--season=rich] [--stands]（每种站法都拍，不光是平常那一种） [--inside]（在屋里，不带随身的东西）
 ##     [--head=0]（只看头：连头发带脖子，照头半径缩到一样大、头心对齐，孩子头大、大人头小都不算数。数字是转过去几度：正面 0，三分侧 35，侧面 90。
-##                 几个头得靠发型分开，最像的一对要压到 0.75 以下）
+##                 几个头得靠发型分开，最像的一对要压到 0.75 以下。要和 --inside 一起用，不然背着的琴盒也算进头里）
 ## 人站着也在喘气、晃，差一口气重合就差两三个点。所以每人按固定的 --samples=8 个时刻各拍一张，报平均和最像的那一下；只拍一张的数不能拿来比前后
 const Figure := preload("res://scripts/world3d/figure3d.gd")
 const W := 520

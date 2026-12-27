@@ -86,6 +86,15 @@ func _run() -> void:
 	check(gap >= 90.0, "来敲门的和本来在那儿的不叠在一起（最近隔 %d）" % int(gap))
 	for x in [["fk_tian_hall", ""], ["fk_tian_dish", ""], ["fk_all_sit", ""], ["fk_fang_walk", "人在外地"], ["fk_ding_fish", "人不在了"], ["fk_qin_sing", "正跟你闹别扭"], ["fk_yuan_book", "还不认得"], ["fk_he_blade", "先处成说得上话"]]:
 		check(Book.call_lock(content, NOW, "qing", x[0]) == x[1], "%s 收不收：%s" % [x[0], Book.call_lock(content, NOW, "qing", x[0])])
+	# ---- 一辈子走完：来送的人 ----
+	var Farewell := load("res://scripts/ui/folk_farewell.gd")
+	var over := {"persons": {"qing": {"diedAtAge": 70}}, "part_folk": {"age": 80, "who": {"tian": ["", ";7,meet"], "ding": ["", ";5,meet", "died", 30], "wei": ["", ";9,meet", "died", 77], "qin": ["", ";8,meet"]},
+		"qing": {"tian": [90, 4, 1, 0, ";14,_2;29,_4"], "ding": [18, 1, 0, 0, ";20,eyes"], "wei": [12, 1, 0, 0, ""], "qin": [2, 0, 0, 0, ""]}, "mei": {}}}
+	var came: Array = Farewell.rows(over, content, "qing")
+	check(came.map(func(x): return str(x.d.id)) == ["tian", "wei", "ding"], "处过的来送，先走的排后头，只认得的不来（%s）" % [came.map(func(x): return x.d.id)])
+	check(came.size() == 3 and not came[1].gone and came[2].gone and int(came[2].age) == 30, "我走的时候 TA 还在，就算来送的")
+	check(came.size() == 3 and came[0].mem == "29 岁，处成了自己人" and came[2].mem.begins_with("20 岁，"), "底下写两个人之间末一件事")
+	check(Farewell.rows({}, content, "qing") == [] and Farewell.rows({"part_folk": null}, content, "mei") == [], "老存档没有就不摆")
 	# ---- 真的主场景 ----
 	change_scene_to_file("res://scenes/main.tscn")
 	await process_frame

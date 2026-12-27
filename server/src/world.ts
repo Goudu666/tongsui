@@ -396,7 +396,7 @@ function worldStartDay(s: LifeState, c: Content) {
     }
     // 街坊朋友的事（folk.ts）：不多挤。谁都碰得上、也没下文的小事换成它；今天本来空着的，也来
     var held = fate[role] ? lifeFindEvent(c, fate[role]!) : null;
-    if (held ? !(held.requires.flags || []).length && !breathLeads(held) : breathCrowd(s, story, msDue, fate, role) <= FOLK_ROOM + (t.stage === "childhood" ? 1 : 0)) fate[role] = folkToday(s, c, role, mayMeet) || fate[role];
+    if (held ? !(held.requires.flags || []).length && !breathLeads(held) : breathCrowd(s, story, msDue, fate, role) <= FOLK_ROOM + (t.stage === "childhood" ? 1 : 0)) fate[role] = folkToday(s, c, role, mayMeet, !!held) || fate[role];
   }
 
   // 主线今天在另一片上（在外地念书的人，过年那天的楼里、临走那天的楼下）：这一天就在那一片醒来——放假回来了、要走的那天还在家。

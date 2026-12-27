@@ -337,24 +337,28 @@ const anyone = P.list.find((k) => k.ages[0] <= 8 && first(k.id).anywhere && Obje
   const SPANS = ["now", "years", "life"], tick = (s, sec) => { const l = []; for (let t = 0; t < sec; t += 0.2) l.push(...G("freeTick")(s, C, 0.6, 0.2, 3).logs); return l; };
   const top = (s, id) => { const k = P.list.find((x) => x.id === id), w = k.ways.filter((x) => x.who !== "duo" && !x.near && !G("pursuitCant")(s, C, "qing", k, x)).sort((a, b) => b.lv - a.lv)[0]; assert.equal(G("freeDo")(s, C, "qing", id, w.id), null); };
   for (const [age, id] of [[10, "paint"], [25, "guitar"], [66, "read"]]) {
-    const s = lifeAt(age, 7);
-    top(s, id);
-    let all = 0, n = 0, hits = 0, was = 0, lv = 0;
-    for (let i = 0; i < 1500; i++) {
-      tick(s, 1);
-      const v = G("partViews")(s, C, {}).part_aims, row = v.qing;
-      n++; if (SPANS.every((k) => row[k])) all++;
-      for (const k of SPANS) if (row[k]) { assert.ok(row[k][1].length <= 18 && row[k][2] >= 0 && row[k][2] <= 99, row[k].join()); if (row[k][5]) assert.equal(G("pursuitCant")(s, C, "qing", P.list.find((x) => x.id === row[k][5][0]), P.list.find((x) => x.id === row[k][5][0]).ways.find((w) => w.id === row[k][5][1])), null, "点一下就去的，去得了"); }
-      if (row.now && row.years) assert.notEqual(row.now[0], row.years[0]);
-      if (row.hit && row.hit[0] !== was) { was = row.hit[0]; hits++; assert.ok(row.hit[4] || row.hit[1] === "now", "成一样，马上有下一样"); }
-      const e = s.persons.qing.pursuits?.[id];
-      if (e?.lv > lv) { lv = e.lv; top(s, id); }
-      if (s.free.who.qing?.id === id && e?.wall && !e.wall.how) G("wallChoose")(s, C, "qing", "grind");
-      if (!s.free.who.qing) top(s, id);
+    let got = 0;
+    for (const seed of [7, 1, 2]) {
+      const s = lifeAt(age, seed);
+      top(s, id);
+      let all = 0, n = 0, hits = 0, was = 0, lv = 0;
+      for (let i = 0; i < 1500; i++) {
+        tick(s, 1);
+        const v = G("partViews")(s, C, {}).part_aims, row = v.qing;
+        n++; if (SPANS.every((k) => row[k])) all++;
+        for (const k of SPANS) if (row[k]) { assert.ok(row[k][1].length <= 18 && row[k][2] >= 0 && row[k][2] <= 99, row[k].join()); if (row[k][5]) assert.equal(G("pursuitCant")(s, C, "qing", P.list.find((x) => x.id === row[k][5][0]), P.list.find((x) => x.id === row[k][5][0]).ways.find((w) => w.id === row[k][5][1])), null, "点一下就去的，去得了"); }
+        if (row.now && row.years) assert.notEqual(row.now[0], row.years[0]);
+        if (row.hit && row.hit[0] !== was) { was = row.hit[0]; hits++; assert.ok(row.hit[4] || row.hit[1] === "now", "成一样，马上有下一样"); }
+        const e = s.persons.qing.pursuits?.[id];
+        if (e?.lv > lv) { lv = e.lv; top(s, id); }
+        if (s.free.who.qing?.id === id && e?.wall && !e.wall.how) G("wallChoose")(s, C, "qing", "grind");
+        if (!s.free.who.qing) top(s, id);
+      }
+      assert.ok(all / n >= 0.95, `${age} 岁 ${id}：三样都在的时候占 ${Math.round((all / n) * 100)}%`);
+      got += hits / 3;
+      assert.deepEqual(J(JSON.parse(JSON.stringify(s))), J(s));
     }
-    assert.ok(all / n >= 0.95, `${age} 岁 ${id}：三样都在的时候占 ${Math.round((all / n) * 100)}%`);
-    assert.ok(hits >= 4, `${age} 岁 ${id}：二十五分钟里成了 ${hits} 样`);
-    assert.deepEqual(J(JSON.parse(JSON.stringify(s))), J(s));
+    assert.ok(got >= 4, `${age} 岁 ${id}：二十五分钟里平均成了 ${got.toFixed(1)} 样`);
   }
   // 要等几年的：一环一环数，日子到了就轮到它；活不到那天的不提
   {

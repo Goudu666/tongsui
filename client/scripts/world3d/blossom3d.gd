@@ -203,34 +203,10 @@ func _tree_kit(salt: int, full: float) -> Dictionary:
 
 ## 摆一丛：list = [[位置, 大小, 朝向, 用哪棵], …]
 func _grove(nm: String, list: Array, kits: Array, shadows: bool) -> Node3D:
-	var root := Node3D.new()
-	root.name = nm
-	add_child(root)
-	for k in 2:
-		var mine: Array = list.filter(func(t: Array) -> bool: return int(t[3]) == k)
-		if mine.is_empty():
-			continue
-		var pieces := [["wood", "wood", _mat("c")], ["bloom", "crown", _bloom], ["leaf", "crown", _leaf], ["plum", "plum", _plum]]
-		if shadows:
-			pieces.append_array([["bloom", "shade", _bloom], ["leaf", "shade", _leaf]])
-		for piece: Array in pieces:
-			var mm := MultiMesh.new()
-			mm.transform_format = MultiMesh.TRANSFORM_3D
-			mm.mesh = kits[k][piece[1]]
-			mm.instance_count = mine.size()
-			for i in mine.size():
-				mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, mine[i][2] * 0.35).scaled(Vector3.ONE * float(mine[i][1])), mine[i][0]))
-			var mi := MultiMeshInstance3D.new()
-			mi.name = "%s_%d" % [piece[0], k]
-			mi.set_meta("piece", piece[0])
-			mi.multimesh = mm
-			mi.material_override = piece[2]
-			if piece[1] == "shade":
-				mi.name += "_shade"
-				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
-			elif not shadows or piece[0] != "wood":
-				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			root.add_child(mi)
+	var pieces := [["wood", "wood", _mat("c")], ["bloom", "crown", _bloom], ["leaf", "crown", _leaf], ["plum", "plum", _plum]]
+	if shadows:
+		pieces.append_array([["bloom", "shade", _bloom], ["leaf", "shade", _leaf]])
+	var root := grove(nm, list, kits, pieces, shadows)
 	_groves.append(root)
 	return root
 
@@ -290,57 +266,8 @@ func _petals() -> void:
 		spots.append(Vector3(20.8 + _rng.randfn(0.0, 1.3), 0.012, -1.9 + _rng.randf_range(-1.0, 1.4)))
 	for i in 150:
 		spots.append(Vector3(_rng.randf_range(POND + 0.2, 36.0), level + 0.012, BANK - 0.2 - pow(_rng.randf(), 1.5) * 8.0))
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for p: Vector3 in [Vector3(-0.5, 0, 0), Vector3(-0.1, 0, -0.34), Vector3(0.5, 0, -0.10), Vector3(-0.5, 0, 0), Vector3(0.5, 0, -0.10), Vector3(0.05, 0, 0.32)]:
-		st.set_normal(Vector3.UP)
-		st.set_color(Color.WHITE)
-		st.add_vertex(p)
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_colors = true
-	mm.mesh = st.commit()
-	mm.instance_count = spots.size()
-	for i in spots.size():
-		mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, _rng.randf() * TAU).scaled(Vector3.ONE * _rng.randf_range(0.055, 0.10)), spots[i]))
-	var mi := MultiMeshInstance3D.new()
-	mi.name = "litter"
-	mi.multimesh = mm
-	mi.material_override = _mat("flat")
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(mi)
-	_litter = [mi, mm]
-	# 还在往下飘的
-	_drift = CPUParticles3D.new()
-	_drift.name = "drift"
-	_drift.position = Vector3(13.0, 5.4, -3.6)
-	_drift.amount = 90
-	_drift.lifetime = 9.0
-	_drift.preprocess = 9.0
-	_drift.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	_drift.emission_box_extents = Vector3(15.0, 0.8, 4.6)
-	_drift.direction = Vector3(-0.5, -1, 0.1)
-	_drift.spread = 20.0
-	_drift.gravity = Vector3.ZERO
-	_drift.initial_velocity_min = 0.45
-	_drift.initial_velocity_max = 0.8
-	_drift.angular_velocity_min = -120.0
-	_drift.angular_velocity_max = 120.0
-	_drift.tangential_accel_min = -0.12
-	_drift.tangential_accel_max = 0.12
-	_drift.scale_amount_min = 0.7
-	_drift.scale_amount_max = 1.3
-	var pm := QuadMesh.new()
-	pm.size = Vector2(0.075, 0.05)
-	var sm := StandardMaterial3D.new()
-	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	sm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	sm.billboard_keep_scale = true
-	sm.vertex_color_use_as_albedo = true
-	pm.material = sm
-	_drift.mesh = pm
-	_drift.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(_drift)
+	_litter = litter(spots, [Vector3(-0.5, 0, 0), Vector3(-0.1, 0, -0.34), Vector3(0.5, 0, -0.10), Vector3(-0.5, 0, 0), Vector3(0.5, 0, -0.10), Vector3(0.05, 0, 0.32)], 0.055, 0.10)
+	_drift = drift(Vector3(13.0, 5.4, -3.6), Vector3(15.0, 0.8, 4.6), 90, Vector2(0.075, 0.05))
 
 
 # ---------------------------------------------------------------- 荷塘

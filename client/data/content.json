@@ -1,5 +1,5 @@
 {
- "version": "76c5f51436c2",
+ "version": "02574c494f14",
  "drama": {
   "recall": {
    "letter": {
@@ -203775,6 +203775,29 @@
     "by": "好椅子帮的忙"
    },
    {
+    "id": "chairboss",
+    "shop": "book",
+    "slot": "chair",
+    "name": "老皮椅",
+    "price": 46,
+    "minAge": 35,
+    "nice": 8,
+    "x": {
+     "study": 0.14,
+     "read": 0.12,
+     "paint": 0.07,
+     "music": 0.07
+    },
+    "rest": {
+     "sit": {
+      "energy": 12
+     }
+    },
+    "does": "坐下去整个人陷进去",
+    "text": "皮面磨得发亮，扶手上有个前人留下的圆印子。",
+    "by": "老皮椅帮的忙"
+   },
+   {
     "id": "shelfbox",
     "shop": "book",
     "slot": "shelf",
@@ -203825,6 +203848,29 @@
     "by": "落地灯帮的忙"
    },
    {
+    "id": "lampglass",
+    "keep": true,
+    "shop": "book",
+    "slot": "lamp",
+    "name": "彩玻璃灯",
+    "price": 38,
+    "minAge": 35,
+    "nice": 9,
+    "x": {
+     "read": 0.09,
+     "study": 0.07,
+     "paint": 0.08
+    },
+    "rest": {
+     "sit": {
+      "mood": 4
+     }
+    },
+    "does": "一拉绳，墙上全是颜色",
+    "text": "灯罩是一片一片玻璃拼的。拉一下绳，满墙都是花。",
+    "by": "彩玻璃灯帮的忙"
+   },
+   {
     "id": "board",
     "shop": "book",
     "slot": "board",
@@ -203841,6 +203887,7 @@
    },
    {
     "id": "globe",
+    "keep": true,
     "shop": "book",
     "slot": "globe",
     "name": "地球仪",
@@ -203857,6 +203904,7 @@
    },
    {
     "id": "guitarold",
+    "keep": true,
     "shop": "music",
     "slot": "guitar",
     "name": "二手吉他",
@@ -203873,6 +203921,7 @@
    },
    {
     "id": "guitargood",
+    "keep": true,
     "shop": "music",
     "slot": "guitar",
     "name": "好木头吉他",
@@ -203888,7 +203937,25 @@
     "by": "好琴帮的忙"
    },
    {
+    "id": "guitarmade",
+    "keep": true,
+    "shop": "music",
+    "slot": "guitar",
+    "name": "定做的吉他",
+    "price": 72,
+    "minAge": 30,
+    "carry": true,
+    "nice": 9,
+    "x": {
+     "guitar": 0.2
+    },
+    "does": "照你的手做的，背得出门",
+    "text": "等了半年才做好。琴箱里头贴着张小纸，写着你的名字。",
+    "by": "照手做的，合手"
+   },
+   {
     "id": "erhu",
+    "keep": true,
     "shop": "music",
     "slot": "huqin",
     "name": "老红木二胡",
@@ -203921,6 +203988,23 @@
     "by": "自己的钢琴帮的忙"
    },
    {
+    "id": "pianogrand",
+    "shop": "music",
+    "slot": "piano",
+    "name": "三角钢琴",
+    "price": 200,
+    "minAge": 35,
+    "big": true,
+    "nice": 20,
+    "x": {
+     "piano": 0.2,
+     "sing": 0.1
+    },
+    "does": "一个音下去，满屋都响",
+    "text": "窗户拆了，吊车伸进来。落地那一声，全楼都听见了。",
+    "by": "三角钢琴帮的忙"
+   },
+   {
     "id": "cassette",
     "shop": "music",
     "slot": "audio",
@@ -203944,6 +204028,7 @@
    },
    {
     "id": "record",
+    "keep": true,
     "shop": "music",
     "slot": "audio",
     "name": "唱片机",
@@ -203967,6 +204052,31 @@
     "by": "唱片听多了，耳朵准了"
    },
    {
+    "id": "tube",
+    "keep": true,
+    "shop": "music",
+    "slot": "audio",
+    "name": "胆机音响",
+    "price": 84,
+    "minAge": 35,
+    "nice": 12,
+    "x": {
+     "sing": 0.15,
+     "music": 0.09
+    },
+    "rest": {
+     "sit": {
+      "mood": 12
+     },
+     "dawn": {
+      "mood": 3
+     }
+    },
+    "does": "灯丝一红，声音是暖的",
+    "text": "等灯丝红了才出声。头一支放完，没人起来关。",
+    "by": "好音响养耳朵"
+   },
+   {
     "id": "stand",
     "shop": "music",
     "slot": "stand",
@@ -203983,6 +204093,7 @@
    },
    {
     "id": "metro",
+    "keep": true,
     "shop": "music",
     "slot": "metro",
     "name": "节拍器",
@@ -204043,7 +204154,23 @@
     "by": "颜色齐了，好使"
    },
    {
+    "id": "canvasbig",
+    "shop": "art",
+    "slot": "easel",
+    "name": "一人高的画布",
+    "price": 58,
+    "minAge": 30,
+    "nice": 10,
+    "x": {
+     "paint": 0.2
+    },
+    "does": "胳膊放得开，画画快得多",
+    "text": "画布立起来比人还高。站在跟前，先发了一下午的呆。",
+    "by": "大画布放得开手"
+   },
+   {
     "id": "camera",
+    "keep": true,
     "shop": "art",
     "slot": "camera",
     "name": "好镜头相机",
@@ -204060,7 +204187,25 @@
     "by": "好镜头帮的忙"
    },
    {
+    "id": "bellows",
+    "keep": true,
+    "shop": "art",
+    "slot": "camera",
+    "name": "老皮腔相机",
+    "price": 78,
+    "minAge": 35,
+    "carry": true,
+    "nice": 10,
+    "x": {
+     "photo": 0.2
+    },
+    "does": "慢，可是一张是一张",
+    "text": "蒙上黑布往里看，外头的人都是倒着的。",
+    "by": "慢下来，拍得准"
+   },
+   {
     "id": "plaster",
+    "keep": true,
     "shop": "art",
     "slot": "plaster",
     "name": "石膏像",
@@ -204092,6 +204237,23 @@
     "by": "新跑鞋帮的忙"
    },
    {
+    "id": "shoeslight",
+    "shop": "sport",
+    "slot": "shoes",
+    "name": "轻底跑鞋",
+    "price": 26,
+    "minAge": 22,
+    "carry": true,
+    "nice": 3,
+    "x": {
+     "run": 0.18,
+     "sport": 0.06
+    },
+    "does": "跑步轻一大截",
+    "text": "拿在手里跟没拿一样。绑好鞋带，先在屋里跳了两下。",
+    "by": "鞋底轻，脚下快"
+   },
+   {
     "id": "ball",
     "shop": "sport",
     "slot": "ball",
@@ -204110,6 +204272,7 @@
    },
    {
     "id": "racket",
+    "keep": true,
     "shop": "sport",
     "slot": "racket",
     "name": "一副好拍子",
@@ -204161,6 +204324,28 @@
     "does": "腿上有劲，早上出门也高兴",
     "text": "车擦得锃亮，舍不得搁楼下，扛上来了。",
     "by": "天天骑车，腿有劲"
+   },
+   {
+    "id": "bikeroad",
+    "shop": "sport",
+    "slot": "bike",
+    "name": "弯把公路车",
+    "price": 62,
+    "minAge": 28,
+    "big": true,
+    "nice": 7,
+    "x": {
+     "run": 0.1,
+     "sport": 0.07
+    },
+    "rest": {
+     "dawn": {
+      "mood": 4
+     }
+    },
+    "does": "一蹬就窜出去，长腿劲",
+    "text": "轻得两根手指头就提起来。头一天骑到城外才想起回。",
+    "by": "骑车骑出来的腿"
    },
    {
     "id": "wok",
@@ -204247,6 +204432,27 @@
     "by": "花架帮的忙"
    },
    {
+    "id": "glasshouse",
+    "shop": "live",
+    "slot": "plants",
+    "name": "玻璃花柜",
+    "price": 66,
+    "minAge": 35,
+    "big": true,
+    "nice": 13,
+    "x": {
+     "grow": 0.2
+    },
+    "rest": {
+     "dawn": {
+      "mood": 7
+     }
+    },
+    "does": "冬天也开花，养花快得多",
+    "text": "柜子里头是夏天。外面下雪，里头开了三朵。",
+    "by": "花柜里暖和"
+   },
+   {
     "id": "leaf",
     "shop": "live",
     "slot": "leaf",
@@ -204293,6 +204499,32 @@
     "by": "咖啡顶着，坐得住"
    },
    {
+    "id": "espresso",
+    "shop": "live",
+    "slot": "coffee",
+    "name": "蒸汽咖啡机",
+    "price": 52,
+    "minAge": 30,
+    "from": 2000,
+    "nice": 7,
+    "x": {
+     "study": 0.07,
+     "read": 0.06,
+     "work": 0.03
+    },
+    "rest": {
+     "dawn": {
+      "energy": 10
+     },
+     "sit": {
+      "energy": 10
+     }
+    },
+    "does": "早上一杯，一上午都醒着",
+    "text": "蒸汽嗤的一声，隔壁敲墙问是不是漏气了。",
+    "by": "一杯下去，醒着呢"
+   },
+   {
     "id": "tea",
     "shop": "live",
     "slot": "tea",
@@ -204315,6 +204547,7 @@
    },
    {
     "id": "chessset",
+    "keep": true,
     "shop": "live",
     "slot": "chess",
     "name": "一副好棋",
@@ -204327,6 +204560,21 @@
     "does": "棋子沉，落下去好听",
     "text": "棋子是木头的，落在盘上，嗒的一声。",
     "by": "好棋子帮的忙"
+   },
+   {
+    "id": "chessstone",
+    "shop": "live",
+    "slot": "chess",
+    "name": "石头棋桌",
+    "price": 48,
+    "minAge": 40,
+    "nice": 8,
+    "x": {
+     "chess": 0.18
+    },
+    "does": "坐下就不想起来，长棋",
+    "text": "四个人抬进来的。往后家里什么都能挪，它不挪。",
+    "by": "石头棋桌坐得住"
    },
    {
     "id": "quilt",
@@ -204363,6 +204611,25 @@
     },
     "does": "一觉睡到天亮",
     "text": "旧床板拆下来，靠在楼道里，第二天就让人搬走了。"
+   },
+   {
+    "id": "silk",
+    "shop": "cozy",
+    "slot": "bed",
+    "name": "蚕丝被",
+    "price": 44,
+    "minAge": 40,
+    "nice": 8,
+    "rest": {
+     "dawn": {
+      "mood": 10
+     },
+     "sit": {
+      "energy": 14
+     }
+    },
+    "does": "轻得像没盖，一觉到天亮",
+    "text": "抱在怀里没有分量。半夜醒了一回，摸摸还在不在。"
    },
    {
     "id": "fan",
@@ -204460,6 +204727,25 @@
     "text": "地毯铺开，四个角压了四本书，压了三天。"
    },
    {
+    "id": "rugwool",
+    "shop": "cozy",
+    "slot": "rug",
+    "name": "手织羊毛毯",
+    "price": 54,
+    "minAge": 35,
+    "nice": 11,
+    "rest": {
+     "sit": {
+      "mood": 8
+     },
+     "dawn": {
+      "mood": 3
+     }
+    },
+    "does": "往地上一坐就不想起来",
+    "text": "织的人在角上留了个小记号，找了一晚上才找着。"
+   },
+   {
     "id": "lights",
     "shop": "cozy",
     "slot": "lights",
@@ -204477,6 +204763,7 @@
    },
    {
     "id": "clock",
+    "keep": true,
     "shop": "cozy",
     "slot": "clock",
     "name": "座钟",
@@ -204492,7 +204779,28 @@
     "text": "座钟上了弦，头一晚听着它走，睡不着。"
    },
    {
+    "id": "clockfloor",
+    "shop": "cozy",
+    "slot": "clock",
+    "name": "落地大钟",
+    "price": 88,
+    "minAge": 45,
+    "big": true,
+    "nice": 14,
+    "rest": {
+     "dawn": {
+      "energy": 8
+     },
+     "sit": {
+      "mood": 5
+     }
+    },
+    "does": "到点当当响，心里有数",
+    "text": "摆锤慢慢走。头一个整点，放下筷子数完了才接着吃。"
+   },
+   {
     "id": "bear",
+    "keep": true,
     "shop": "cozy",
     "slot": "bear",
     "name": "布熊",
@@ -204540,7 +204848,25 @@
     "text": "汽水瓶洗干净，插了三枝，放在进门看得见的地方。"
    },
    {
+    "id": "vaseblue",
+    "keep": true,
+    "shop": "cozy",
+    "slot": "vase",
+    "name": "青花大瓶",
+    "price": 36,
+    "minAge": 40,
+    "nice": 9,
+    "rest": {
+     "sit": {
+      "mood": 6
+     }
+    },
+    "does": "往那儿一摆，屋子就静了",
+    "text": "瓶底有道补过的纹。卖的人先说了，你还是搬回来了。"
+   },
+   {
     "id": "ship",
+    "keep": true,
     "shop": "cozy",
     "slot": "ship",
     "name": "船模",
@@ -204609,6 +204935,23 @@
     "text": "鱼缸摆好，六条鱼，起了七个名字。"
    },
    {
+    "id": "tankbig",
+    "shop": "cozy",
+    "slot": "tank",
+    "name": "水草缸",
+    "price": 64,
+    "minAge": 30,
+    "big": true,
+    "nice": 13,
+    "rest": {
+     "sit": {
+      "mood": 14
+     }
+    },
+    "does": "关了灯，它自己是一扇窗",
+    "text": "水草长了一个月才放鱼。放进去那晚，灯都没开。"
+   },
+   {
     "id": "cat",
     "shop": "cozy",
     "slot": "cat",
@@ -204626,6 +204969,30 @@
     },
     "does": "早上踩着你叫你起来",
     "text": "猫进门先钻床底，半夜自己出来了。"
+   },
+   {
+    "id": "dog",
+    "shop": "cozy",
+    "slot": "dog",
+    "name": "抱来的狗",
+    "price": 14,
+    "minAge": 10,
+    "nice": 6,
+    "x": {
+     "run": 0.05
+    },
+    "rest": {
+     "dawn": {
+      "energy": 4,
+      "mood": 4
+     },
+     "sit": {
+      "mood": 5
+     }
+    },
+    "does": "天不亮就叼着鞋来喊你",
+    "text": "狗进门先闻了一圈，挑了你的鞋趴下。",
+    "by": "狗跑在前头带着"
    },
    {
     "id": "scope",
@@ -204731,7 +205098,7 @@
      "mattress",
      "chairgood",
      "shelfwall",
-     "piano",
+     "pianogrand",
      "rug",
      "globe",
      "clock",
@@ -204788,6 +205155,21 @@
     "at": 72,
     "name": "哪儿也不去",
     "text": "一样一样攒到今天。站在屋当中看了一圈，哪儿也不想去。"
+   },
+   {
+    "at": 100,
+    "name": "一屋子念想",
+    "text": "随便指一样，都说得出是哪年、跟谁、怎么搬回来的。"
+   },
+   {
+    "at": 135,
+    "name": "有名的一家",
+    "text": "问路的人都说：就是屋里样样讲究的那家。"
+   },
+   {
+    "at": 175,
+    "name": "几十年的家",
+    "text": "屋里没有一样是随便来的。关了灯摸着黑走，一样都碰不着。"
    }
   ],
   "gift": [
@@ -204796,6 +205178,11 @@
    "{ta}说顺路买的。{a}可一点也不顺路。"
   ],
   "chip": "{ta}往你攒的那份钱里添了一把：差得不多了。",
+  "kept": {
+   "own": "翻柜子翻出{a}，背面刻着「{who}」。家里谁也说不上是哪来的，拿起来倒是顺手。",
+   "gift": "柜子最里头收着{a}，贴着张条：{ta}送给{who}。字都快看不清了。",
+   "again": "柜子底下摸出{a}，背面刻着一串名字，最后一个是「{who}」。底下还空着一行。"
+  },
   "asks": [
    {
     "id": "nt_catfish",
@@ -204835,6 +205222,104 @@
       "text": "训到一半，它打了个哈欠，你也打了一个。",
       "mood": 6,
       "xp": 6
+     }
+    ]
+   },
+   {
+    "id": "nt_dogshoe",
+    "needs": [
+     "dog"
+    ],
+    "text": "狗把两只鞋都叼来了，坐在门口看你。",
+    "options": [
+     {
+      "label": "带它跑一圈",
+      "text": "回来一人一狗，舌头都在外头。",
+      "spark": true
+     },
+     {
+      "label": "摸摸头再说",
+      "text": "它叹了口气，枕着鞋睡了。",
+      "mood": 8
+     }
+    ]
+   },
+   {
+    "id": "nt_dogcat",
+    "needs": [
+     "dog",
+     "cat"
+    ],
+    "text": "猫占了狗的垫子，狗站在边上，不知道该怎么办。",
+    "options": [
+     {
+      "label": "再铺一块",
+      "text": "第二天，猫睡在新的那块上。",
+      "mood": 10
+     },
+     {
+      "label": "不管它们",
+      "text": "到晚上一看，两个挤在一块儿。",
+      "spark": true
+     }
+    ]
+   },
+   {
+    "id": "nt_tube",
+    "needs": [
+     "tube"
+    ],
+    "text": "音响里有一点沙沙声，听了三遍也没找着毛病。",
+    "options": [
+     {
+      "label": "拆开看看",
+      "text": "拧紧一颗螺丝，顺手把那支曲子也听熟了。",
+      "xp": 16
+     },
+     {
+      "label": "就这么听",
+      "text": "沙沙的，像外头在下小雨。",
+      "mood": 11
+     }
+    ]
+   },
+   {
+    "id": "nt_clockfloor",
+    "needs": [
+     "clockfloor"
+    ],
+    "text": "大钟停了，停在三点一刻。",
+    "options": [
+     {
+      "label": "上弦",
+      "text": "拧了二十下。当的一声，屋子又活过来了。",
+      "mood": 11
+     },
+     {
+      "label": "先不管",
+      "text": "那一下午没人看钟，手上的活格外长。",
+      "xp": 16
+     }
+    ]
+   },
+   {
+    "id": "nt_grand",
+    "needs": [
+     "pianogrand"
+    ],
+    "duo": true,
+    "text": "TA 掀开琴盖，说想听你头一回会弹的那支。",
+    "options": [
+     {
+      "label": "弹给 TA 听",
+      "text": "就三个和弦。TA 说，跟那会儿一样。",
+      "close": 1.8
+     },
+     {
+      "label": "两个人一起弹",
+      "text": "四只手抢一个键，谁也没让谁。",
+      "close": 1.2,
+      "spark": true
      }
     ]
    },

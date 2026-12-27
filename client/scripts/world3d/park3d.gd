@@ -11,6 +11,7 @@ extends "res://scripts/world3d/set3d.gd"
 
 const WATER := preload("res://shaders/3d/river_water.gdshader")
 
+const Vista := preload("res://scripts/world3d/vista3d.gd")
 const W := 32.0
 const WY := -0.65       ## 湖面高度
 const LAKE_Z0 := -1.65  ## 近岸湖水边缘
@@ -18,6 +19,7 @@ const LAKE_FAR := -36.0 ## 远岸堤线
 const MAX_LAMPS := 8    ## 兼容渲染器单物体最多吃 8 盏灯
 
 var _water_mat: ShaderMaterial
+var _hills: Vista   ## 湖对岸的山和塔（art3d/vista/park.res）
 var _boats: Array = []          ## [Node3D, 基准 Y, 相位]
 var _season_nodes: Array = []   ## [Node3D, 适用季节数组]
 var _t := 0.0
@@ -101,7 +103,6 @@ func _materials() -> void:
 		"granite": [6, "#bcb4a6", "#000000", Vector2.ONE, 0.82, 0.7, 0.35, 0.09, 0.0],
 		"grass": [6, "#5d8a4b", "#000000", Vector2.ONE, 0.98, 1.0, 0.0, 0.25, 0.0],
 		"grass_far": [6, "#4d7843", "#000000", Vector2.ONE, 1.0, 0.4, 0.0, 0.18, 0.0],
-		"hill_far": [6, "#5d7e7c", "#000000", Vector2.ONE, 1.0, 0.2, 0.0, 0.1, 0.0],
 		"soil": [6, "#66503b", "#000000", Vector2.ONE, 1.0, 0.9, 0.0, 0.2, 0.0],
 		"tile_roof": [11, "#35434d", "#000000", Vector2(0.2, 0.24), 0.65, 1.15, 0.25, 0.1, 0.08],
 		"pav_red": [4, "#a6352c", "#74211b", Vector2(0.14, 1.0), 0.52, 0.6, 0.2, 0.06, 0.0],
@@ -415,11 +416,9 @@ func _far_park() -> void:
 	bx("brick_grey", -18.0, 48.0, WY - 0.5, 0.35, -36.8, -35.8)
 	bx("granite", -18.0, 48.0, 0.35, 0.5, -37.0, -35.7)
 	bx("grass_far", -24.0, 56.0, -0.2, 0.45, -56.0, -36.5)
-	# 远岸圆润小土坡（柔和日漫层次）
-	var hills := [[-10.0, -49.0, 14.0, 4.5], [10.0, -52.0, 18.0, 6.2], [29.0, -50.0, 16.0, 5.4], [46.0, -54.0, 18.0, 6.8]]
-	for h in hills:
-		var mound := Kit.ellipsoid(Vector3(float(h[2]) * 0.84, float(h[3]) * 0.82, 7.0), 14, 6)
-		_tool("hill_far").append_from(mound, 0, Transform3D(Basis.IDENTITY, Vector3(h[0], -0.2, h[1])))
+	_hills = Vista.backdrop(self, "park")
+	_hills.night_wall = 0.8     # 天黑了塔亮着
+	_hills.thick_k = 2.0
 	# 湖中石拱桥（X = 11.5..18.5, Z = -20.5，映在湖面上）
 	var brx := 14.5
 	var brz := -20.5
@@ -640,8 +639,17 @@ func _season_props() -> void:
 # 四季与每帧更新
 # ======================================================================
 
+func air(st: Node) -> void:
+	_hills.air(st)
+
+
 func set_season(season: String) -> void:
 	super.set_season(season)
+	_hills.set_season(season)
+	if season == "autumn":     # 满山的红叶太跳，压过了跟前的人：收成赭的，红的只留几片
+		for k: Array in [["leaf_a", "#a88443"], ["leaf_b", "#c09c4e"], ["leaf_c", "#76703f"], ["bloom", "#b45a34"]]:
+			_hills.land(k[0], Color(str(k[1])))
+		_hills.land("bloom_k", 0.30)
 	for f in _foliage:
 		var mat: ShaderMaterial = f[1]
 		var kind: String = str(f[2])

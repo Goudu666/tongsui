@@ -40,7 +40,8 @@ export function readWork({ careers, shops, pupils, pursuits, produced, errors, c
     for (const h of k.kin ?? []) if (!ids.has(h)) errors.push(`${at}.kin: 没有爱好 "${h}"`);
     word(`${at}.in`, k.in, 40);
     word(`${at}.out`, k.out, 40);
-    checkKeys(`${at}.people`, k.people, WHO);
+    checkKeys(`${at}.people`, k.people, [...WHO, "old"]);
+    if (k.people?.old !== undefined) { if (!(k.people.old[0] >= 7 && k.people.old[0] <= 10)) errors.push(`${at}.people.old: [几级起改口（7 ~ 10）, 改叫什么]`); word(`${at}.people.old`, k.people.old[1], 4); }
     for (const w of WHO) word(`${at}.people.${w}`, k.people?.[w], 4);
     checkKeys(`${at}.review`, k.review, ["name", "good", "fair", "poor"]);
     word(`${at}.review.name`, k.review?.name, 5);

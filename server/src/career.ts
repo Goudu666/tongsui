@@ -8,7 +8,7 @@ type CareerWho = "boss" | "mate" | "foe";
 interface CareerNeed { any: string[]; say: string; money?: number }
 interface CareerDef {
   id: string; flags: string[]; all?: boolean; need: CareerNeed; kin: string[]; in: string; out: string;
-  people: { boss: string; mate: string; foe: string };
+  people: { boss: string; mate: string; foe: string; /** 你升到几级（跟上司一样大了），上司改叫什么 */ old?: [number, string] };
   review: { name: string; good: string; fair: string; poor: string };
   seat: string[];
   fork: { text: string; lead: { label: string; text: string; ranks: string[] }; hand: { label: string; text: string; ranks: string[] } };
@@ -294,6 +294,12 @@ function careerTitle(c: Content, p: Person, id: string, lv: number): string {
   return (k && path && lv >= 8 && k.fork[path].ranks[lv - 8]) || def.ranks[lv - 1];
 }
 
+/** 你升到跟上司一样大了，话里的上司跟着改口：处长改叫老处长 */
+function careerCall(k: CareerDef, lv: number, text: string): string {
+  var o = k.people.old;
+  return o && lv >= o[0] ? text.replace(new RegExp(k.people.boss + "|老?" + k.people.boss.slice(-2), "g"), o[1]) : text;
+}
+
 /** 交代下来的活：够得着的里头挑一种，多半是最高那两级的 */
 function careerAssign(s: LifeState, c: Content, role: Role, j: CareerJob): void {
   var def = pursuitFind(c, j.id)!, lv = pursuitLv(s.persons![role], j.id), old = j.task && j.task.way;
@@ -317,7 +323,7 @@ function careerReview(s: LifeState, c: Content, role: Role, k: CareerDef, j: Car
   j.grade = g;
   j.rev = j.n;
   j.perf = JOB_PERF.from;
-  var out: PursuitMade = { head: k.review.name, rate: g === "good" ? 5 : g === "fair" ? 3 : 1, title: g === "good" ? "优" : g === "fair" ? "合格" : "要改", text: g === "good" && j.stars ? JOB_AGAIN[(j.stars - 1) % JOB_AGAIN.length].replace("{人}", k.people.boss) : k.review[g], keep: false };
+  var out: PursuitMade = { head: k.review.name, rate: g === "good" ? 5 : g === "fair" ? 3 : 1, title: g === "good" ? "优" : g === "fair" ? "合格" : "要改", text: careerCall(k, lv, g === "good" && j.stars ? JOB_AGAIN[(j.stars - 1) % JOB_AGAIN.length].replace("{人}", k.people.boss) : k.review[g]), keep: false };
   if (g === "good") {
     j.stars++;
     out.xp = 3;
@@ -394,7 +400,7 @@ function careerFoe(s: LifeState, c: Content, role: Role, k: CareerDef, j: Career
     if (j.heat !== 1) careerSay(s, role, line[Math.floor(roll * 1000) % line.length].replace("{人}", k.people.foe));
   }
   var was = pursuitLevelOf(c, j.foe), xp = 10 * (0.7 + freeRand(s) * 0.7) * (was < lv - 1 ? 1.5 : was > lv ? 0.35 : 1) * (j.heat || 1);
-  j.foe = Math.round((j.foe + xp) * 10) / 10;
+  j.foe = Math.round(Math.min(j.foe + xp, c.pursuits!.xp[9] - 1) * 10) / 10; // 十级只有一个，对头最多跟到九级
   var now = pursuitLevelOf(c, j.foe);
   if (now <= was || now < 3 || (now === JOB_SEAT.lv && j.seat === "open")) return;
   var name = pursuitFind(c, j.id)!.ranks[now - 1];

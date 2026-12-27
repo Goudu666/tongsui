@@ -173,7 +173,9 @@ var PART_WORK: LifePart = {
     if (t && way && t.n < t.need && t.day === s.free!.day && d.way !== t.way && s.free!.min < 1080) {
       out.push({ id: JOB_ASK + "task", who: k.people.boss, text: k.people.boss + "问：" + way.name + "，今天能弄完吗？", options: [{ label: "这就去", text: "手上的先搁下了。" }, { label: "先干完这个", text: "那边等着，这边也快了。", xp: 6 }] });
     }
-    return out;
+    return out.map(function (a) { // 跟上司一样大了，改口
+      return { id: a.id, now: a.now, who: careerCall(k, lv, a.who || ""), text: careerCall(k, lv, a.text), options: a.options.map(function (o) { var q: any = {}; for (var x in o) q[x] = (o as any)[x]; q.text = careerCall(k, lv, o.text); return q as FreeAskOption; }) };
+    });
   },
 
   picked: function (s, c, role, id, i) {
@@ -227,9 +229,9 @@ var PART_WORK: LifePart = {
     var p = s.persons![role], j = careerJob(s, c, role), k = j && careerFind(c, j.id), out: { text: string; mood?: number; spark?: boolean }[] = [], d = s.free!.who[role];
     if (!j || !k) return out;
     if (d && d.id === j.id) {
-      k.small.boss.forEach(function (t) { out.push({ text: t }); });
+      k.small.boss.forEach(function (t) { out.push({ text: careerCall(k!, pursuitLv(p, j!.id), t) }); });
       k.small.mate.forEach(function (t) { out.push({ text: t, mood: 5 }); });
-      k.small.foe.forEach(function (t) { out.push({ text: t, spark: true }); });
+      k.small.foe.forEach(function (t) { out.push({ text: careerCall(k!, pursuitLv(p, j!.id), t), spark: true }); });
     }
     var t = careerTill(s, role), shop = t && careerShop(c, t.k);
     if (shop) shop.guests.forEach(function (g) { out.push({ text: g, mood: 6 }); });
@@ -275,10 +277,10 @@ var PART_WORK: LifePart = {
       for (var g = Math.max(0, t!.goods - 1); g < Math.min(shop.goods.length, t!.goods + 1); g++) put("goods_" + shop.id + g, "years", "店里添上" + shop.goods[g].title, t!.goods, g + 1, shop.goods[g].text, "样");
       for (var n = Math.max(0, (t!.grow || 0) - 1); n < Math.min(shop.grow.length, (t!.grow || 0) + 1); n++) {
         var big = shop.grow[n], got = n < (t!.grow || 0);
-        put("grow_" + shop.id + n, "years", "攒钱添" + big.title, got ? big.cost * 100 : Math.min(big.cost * 99, Math.floor(p.money * 100)), big.cost * 100, big.text, "块"); // 钱够了也还差办下来那一下
+        put("grow_" + shop.id + n, "years", "攒钱添" + big.title, got ? big.cost * MONEY_YEAR : Math.max(0, Math.min(big.cost * MONEY_YEAR - 1, Math.floor(p.money * MONEY_YEAR))), big.cost * MONEY_YEAR, big.text, "块"); // 钱够了也还差办下来那一下
       }
     }
-    if (dream) put("shop_" + dream.id, "years", "攒够本钱开" + dream.name, Math.max(0, Math.floor(p.money * 100)), dream.cost * 100, "本钱够了，去看门脸。", "块");
+    if (dream) put("shop_" + dream.id, "years", "攒够本钱开" + dream.name, Math.max(0, Math.floor(p.money * MONEY_YEAR)), dream.cost * MONEY_YEAR, "本钱够了，去看门脸。", "块");
     return out;
   },
 

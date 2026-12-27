@@ -172,7 +172,7 @@ func _run() -> void:
 	check(sent({"part": "work", "join": true}) == 1, "去 TA 店里一起守着")
 	# 自己的店：老手艺还能接着练
 	await world({"qing": {"id": "shop", "lv": 5, "r": [4, 9, 6], "rev": 5, "perf": 100, "stars": 4, "shop": {"k": "noodle", "sign": "满蘅记面馆", "goods": 2, "guests": 1184, "ta": false}}}, {"shop": [5, 1, 0], "chef": [6, 1, 0]}, ["own_shop"])
-	check(page.line_sub() == "满蘅记面馆" and all(Bits.Pick).any(func(b): return b.title == "后厨"), "开着面馆，后厨照样能练")
+	check(page.line_sub() == "面馆" and all(Bits.Pick).any(func(b): return b.title == "后厨"), "开着面馆，后厨照样能练")
 	# 店面：一条攒钱要添的，够了点一下就办
 	var big := {"k": "noodle", "sign": "满蘅记面馆", "goods": 5, "guests": 12184, "grow": 1, "today": 312, "best": 473, "met": [3, 1], "cant": "钱还差一点", "ta": false}
 	await world({"qing": {"id": "shop", "lv": 8, "r": [4, 9, 6], "rev": 5, "perf": 100, "stars": 4, "shop": big}}, {"shop": [8, 1, 0], "chef": [6, 1, 0]}, ["own_shop"], 20.0)

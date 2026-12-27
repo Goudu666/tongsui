@@ -38,7 +38,7 @@ var PURSUIT_JOB: PursuitHooks = {
       if (t.n >= t.need) {
         j.perf += JOB_PERF.task;
         careerNear(j, "boss", 0.5);
-        return { made: { head: "交差了", title: x.way.name, text: JOB_DONE[j.n % JOB_DONE.length].replace("{人}", k.people.boss), keep: false, xp: 2, money: Math.round((0.6 + x.lv * 0.25) * 10) / 10 } };
+        return { made: { head: "交差了", title: x.way.name, text: careerCall(k, x.lv, JOB_DONE[j.n % JOB_DONE.length].replace("{人}", k.people.boss)), keep: false, xp: 2, money: Math.round((0.6 + x.lv * 0.25) * 10) / 10 } };
       }
       return { say: say || "还差 " + (t.need - t.n) + " 轮就交差" };
     }

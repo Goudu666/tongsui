@@ -1356,7 +1356,7 @@ const pursuitSpots = []; // [在哪儿写的, 做法, 点位选择]
       if (bare.length) console.warn(`! ${w}：升到 ${bare.join("、")} 级什么都没开出来（没有 lv 等于它的做法，也没有东西可做）`);
       pursuits.list.push({ id: k.id, line, name: k.name, ages: k.ages, requires: k.requires ?? {}, counts: k.counts ?? [], ranks, ways });
     }
-    if (line === "sport") for (const f of ["sp_hurt", "sp_scar", "sp_rival", "sp_beat", "sp_cup", "sp_cup_city", "sp_mara", "sp_vs", "sp_ten", "inj_wrist", "inj_shoulder", "inj_knee", "inj_ankle"]) produced.add(f); // server/src/sport.ts 打的
+    if (line === "sport") for (const f of ["sp_hurt", "sp_scar", "sp_rival", "sp_beat", "sp_cup", "sp_cup_city", "sp_mara", "sp_vs", "sp_ten", "sp_taught", "inj_wrist", "inj_shoulder", "inj_knee", "inj_ankle"]) produced.add(f); // server/src/sport.ts 打的
     for (const lv of [5, 8]) produced.add(`pl_${line}_${lv}`);
   }
   for (const [z, id] of pairs) if (!byId.has(id) && !wayIds.has(id)) errors.push(`${z}.with: 没有做法或者爱好 "${id}"`);
@@ -2143,8 +2143,8 @@ const sealed = { max: sealedRaw.max, mood: sealedRaw.mood, moodAlone: sealedRaw.
 // ---------- 体育的比赛、对手、伤（sport.yaml，规则在 server/src/sport.ts，说明见 docs/SPORT.md） ----------
 
 const sportRaw = load("sport.yaml") ?? {};
-checkKeys("sport.yaml", sportRaw, ["matches", "foes", "drills", "hurts", "risk", "talk", "after", "versus"]);
-const sport = { matches: {}, foes: [], drills: {}, hurts: sportRaw.hurts ?? {}, risk: sportRaw.risk ?? {}, talk: {}, after: sportRaw.after ?? {}, versus: sportRaw.versus ?? {} };
+checkKeys("sport.yaml", sportRaw, ["matches", "foes", "drills", "hurts", "risk", "talk", "after", "versus", "pupils", "bits"]);
+const sport = { pupils: {}, bits: {}, matches: {}, foes: [], drills: {}, hurts: sportRaw.hurts ?? {}, risk: sportRaw.risk ?? {}, talk: {}, after: sportRaw.after ?? {}, versus: sportRaw.versus ?? {} };
 {
   const SPORTS = new Map((load("pursuits/sport.yaml") ?? []).map((p) => [p.id, new Set((p.ways ?? []).map((w) => w.id))]));
   const PARTS = ["wrist", "shoulder", "knee", "ankle"], foeIds = new Map();
@@ -2178,6 +2178,30 @@ const sport = { matches: {}, foes: [], drills: {}, hurts: sportRaw.hurts ?? {}, 
     sport.matches[way] = { every: m.every, foes: m.foes ?? [], pair: !!m.pair, dist: m.dist ?? 0, cup: m.cup ? { money: 0, ...m.cup } : null };
   }
   for (const id of foeIds.keys()) if (!met.has(id)) errors.push(`sport.foes#${id}: 哪场比赛都碰不上`);
+  for (const [sp, k] of Object.entries(sportRaw.pupils ?? {})) {
+    const at = `sport.pupils.${sp}`;
+    checkKeys(at, k, ["way", "every", "hold", "list"]);
+    if (!SPORTS.get(sp)?.has(k.way)) errors.push(`${at}.way: pursuits/sport.yaml 里没有这种练法`);
+    if (sport.matches[k.way]) errors.push(`${at}.way: 教人的练法不能又是比赛`);
+    if (!Number.isInteger(k.every) || k.every < 1) errors.push(`${at}.every: 几轮一段`);
+    if (!(k.hold?.length >= 2) || !(k.list?.length >= 2)) errors.push(`${at}: hold 至少两句，list 至少两个徒弟`);
+    for (const x of k.hold ?? []) needText(`${at}.hold`, x, 40);
+    for (const x of k.list ?? []) {
+      checkKeys(`${at}#${x.name}`, x, ["name", "meet", "up", "win", "beat", "leave", "back"]);
+      needText(`${at}.name`, x.name, 4);
+      if (x.up?.length !== 3) errors.push(`${at}#${x.name}.up: 三段`);
+      for (const line of [x.meet, ...(x.up ?? []), x.win, x.beat, x.leave, x.back]) needText(`${at}#${x.name}`, line, 40);
+    }
+    sport.pupils[sp] = k;
+  }
+  for (const [way, b] of Object.entries(sportRaw.bits ?? {})) {
+    const at = `sport.bits.${way}`;
+    checkKeys(at, b, ["every", "list"]);
+    if (![...SPORTS.values()].some((w) => w.has(way))) errors.push(`${at}: pursuits/sport.yaml 里没有这种练法`);
+    if (!Number.isInteger(b.every) || b.every < 1 || !(b.list?.length >= 6)) errors.push(`${at}: every 是几轮一件，list 至少六件`);
+    for (const x of b.list ?? []) { checkKeys(at, x, ["title", "text"]); needText(at, x.title, 8); needText(at, x.text, 40); }
+    sport.bits[way] = b;
+  }
   for (const [way, d] of Object.entries(sportRaw.drills ?? {})) {
     const at = `sport.drills.${way}`;
     checkKeys(at, d, ["every", "name", "unit", "at", "less", "lines"]);

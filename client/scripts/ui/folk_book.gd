@@ -5,6 +5,7 @@ extends RefCounted
 ##   who: { id: [身上的记号「,cook,shop,」, 出过的事「;8,soup;12,fight」, 走了是 died, 几岁那年] }
 ##   qing / mei: { id: [几分, 第几层, 常走动, 冷着, 做过的事「;10,taught;24,_2;33,!sides」] }
 
+const Friend := preload("res://scripts/world3d/friend3d.gd")  ## 各自的脸和头发
 const FACES := "res://art/folks/nine.png"  ## 画像：一位一行，BANDS 一列（tools/shots/folk_faces.gd 拍的）
 const CELL := 176
 const BANDS := [13, 45, 60, 999]           ## 小时候 / 年轻 / 中年 / 老了，岁数到这儿为止（按那个人自己的岁数）
@@ -201,7 +202,7 @@ static func rows(book_: Dictionary, now: Dictionary, role: String, scene: Dictio
 		out.append({
 			"id": KIN[k], "owner": "folk_" + str(d.id), "name": called(d, age),
 			"lines": ["……"] if int(tie[3]) == 1 else says(d, str(life[0]), age, str(tie[4])),
-			"at": at, "kind": k, "work": work, "top": str(d.top),
+			"at": at, "kind": k, "work": work, "top": str(d.top), "face": Friend.who(str(d.id), y),
 			"height": minf(1.72 if str(d.sex) == "m" else 1.60, lerpf(0.86, 1.72 if str(d.sex) == "m" else 1.60, clampf((y - 2) / 15.0, 0.0, 1.0))) if y < 18 else 0.0,
 		})
 	return apart(out, guest.values(), float(scene.get("width", 2000)))

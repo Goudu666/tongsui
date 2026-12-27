@@ -4,6 +4,7 @@ extends SceneTree
 ## 改了 content/folk.yaml 里谁的 top（衣裳颜色）、先后，或者人物模子换了，重拍一回。
 
 const Book := preload("res://scripts/ui/folk_book.gd")
+const Friend := preload("res://scripts/world3d/friend3d.gd")
 const Portrait := preload("res://scripts/world3d/portrait_stage.gd")
 const Stage3D := preload("res://scripts/world3d/stage3d.gd")
 const N := 2  ## 拍两倍大再缩，边上不毛
@@ -40,7 +41,8 @@ func _run() -> void:
 				pal.top = pal.bottom
 			var st := Portrait.new()
 			st.size = Vector2(c, c) * N
-			st.dress = {"model": "folk_" + kind, "season": "", "girl": str(d.sex) == "f", "old": row[0] == "old", "height": row[1], "pal": pal, "stance": ""}
+			var own := Friend.who(str(d.id), Book.years(d, age))
+			st.dress = {"model": own if own != "" else "folk_" + kind, "season": "", "girl": str(d.sex) == "f", "old": row[0] == "old", "height": row[1], "pal": pal, "stance": ""}
 			root.add_child(st)
 			st.show_model("folk", str(row[0]), "idle", true)
 			var who: Node3D = st._person

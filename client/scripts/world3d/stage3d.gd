@@ -2020,7 +2020,7 @@ func _folk_look(n: Variant, walker := "") -> Dictionary:
 	elif kind == "girl" and wear != "winter":
 		pal.top = pal.bottom  # 背带裙上下是一块布
 	return {
-		"model": "folk_" + kind, "season": wear, "stage": row[0], "girl": kind in ["woman", "aunt", "granny", "girl"], "old": row[0] == "old",
+		"model": str(kin.face) if str(kin.get("face", "")) != "" else "folk_" + kind, "season": wear, "stage": row[0], "girl": kind in ["woman", "aunt", "granny", "girl"], "old": row[0] == "old",
 		"height": float(kin.height) if float(kin.get("height", 0.0)) > 0.0 else float(row[1]) * rng.randf_range(0.965, 1.035),
 		"pal": pal,
 		"stance": {"man": "pockets", "grandpa": "behind", "granny": "clasp", "aunt": "", "woman": ["clasp", ""][rng.randi() % 2], "uncle": ["behind", "arms"][rng.randi() % 2]}.get(kind, ""),

@@ -48,7 +48,7 @@
 ## 6. 怎么加、怎么量
 
 - 加一件事：`turns` 里添一条，`npm run content` 会查岔路、记号、标记对不对得上。文字不写他 / 她（那一页两位玩家都看得见）；`events/folk.yaml` 里可以写。
-- 加一位：照着写全，再跑 `tools/shots/folk_faces.gd` 重拍画像（一位一行，四个年纪）。
+- 加一位：照着写全，再跑 `tools/shots/folk_faces.gd` 重拍画像（一位一行，四个年纪）。脸和头发要另捏：做法在 [`CHARACTERS_HAIR_CLOTH.md`](CHARACTERS_HAIR_CLOTH.md) §12，没捏之前用路人的脸。
 - `node server/test/folk.test.mjs`：岔路走得到、做过的事管用、交情只涨不塌、旧存档补得上、一世碰上几件。
 - 出图：`node tools/shots/folk_data.mjs /tmp/folk.json` 造一份真规则过出来的，再跑 `tools/shots/folk.gd`。
 - 改了 `FOLK_QUOTA`、`FOLK_ROOM` 要重量一世多长（`docs/PACE.md`）和「伏笔回收」（`node tools/variety.mjs --lives 400`，别低于 10）。

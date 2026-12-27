@@ -730,9 +730,7 @@
    "place": {
     "scenes": [
      "lantern",
-     "snowtown",
-     "lijiang",
-     "dunes"
+     "snowtown"
     ]
    },
    "credits": [
@@ -993,8 +991,7 @@
    "place": {
     "scenes": [
      "village",
-     "zoo",
-     "steppe"
+     "zoo"
     ]
    },
    "credits": [
@@ -1404,6 +1401,156 @@
     "qing",
     "mei",
     "he"
+   ]
+  },
+  "steppe": {
+   "name": "跑马",
+   "bpm": 126,
+   "beats": 4,
+   "key": "D",
+   "bars": 34,
+   "sections": [
+    {
+     "name": "intro",
+     "bar": 0
+    },
+    {
+     "name": "verse",
+     "bar": 4
+    },
+    {
+     "name": "chorus",
+     "bar": 12
+    },
+    {
+     "name": "break",
+     "bar": 20
+    },
+    {
+     "name": "chorus2",
+     "bar": 24
+    },
+    {
+     "name": "outro",
+     "bar": 32
+    }
+   ],
+   "place": {
+    "scenes": [
+     "steppe"
+    ]
+   },
+   "credits": [
+    "MuseScore_General 音色库，MIT，https://packages.ubuntu.com/noble/musescore-general-soundfont",
+    "sonic-pi-samples 单发采样，CC0，https://github.com/sonic-pi-net/sonic-pi/tree/dev/etc/samples",
+    "VSCO 2 Community Edition，Versilian Studios，CC0，https://github.com/sgossner/VSCO-2-CE",
+    "Virtuosity Drums，Versilian Studios 与 Karoryfer Samples，CC0，https://github.com/sfzinstruments/virtuosity_drums",
+    "Black And Blue Basses，Karoryfer Samples，CC0，https://github.com/sfzinstruments/karoryfer.black-and-blue-basses",
+    "Spanish classical guitar，FreePats，CC0，https://github.com/freepats/spanish-classical-guitar",
+    "Versilian Community Sample Library，Versilian Studios，CC0，https://github.com/sgossner/VCSL"
+   ],
+   "seconds": 64.7619,
+   "stems": [
+    "drums",
+    "base"
+   ]
+  },
+  "lijiang": {
+   "name": "竹筏",
+   "bpm": 80,
+   "beats": 4,
+   "key": "D",
+   "bars": 22,
+   "sections": [
+    {
+     "name": "intro",
+     "bar": 0
+    },
+    {
+     "name": "verse",
+     "bar": 3
+    },
+    {
+     "name": "chorus",
+     "bar": 11
+    },
+    {
+     "name": "outro",
+     "bar": 20
+    }
+   ],
+   "place": {
+    "scenes": [
+     "lijiang"
+    ]
+   },
+   "credits": [
+    "MuseScore_General 音色库，MIT，https://packages.ubuntu.com/noble/musescore-general-soundfont",
+    "sonic-pi-samples 单发采样，CC0，https://github.com/sonic-pi-net/sonic-pi/tree/dev/etc/samples",
+    "jRhodes3d，Jeff Learman，CC BY 4.0，https://github.com/sfzinstruments/jlearman.jRhodes3d",
+    "VSCO 2 Community Edition，Versilian Studios，CC0，https://github.com/sgossner/VSCO-2-CE",
+    "Virtuosity Drums，Versilian Studios 与 Karoryfer Samples，CC0，https://github.com/sfzinstruments/virtuosity_drums",
+    "Black And Blue Basses，Karoryfer Samples，CC0，https://github.com/sfzinstruments/karoryfer.black-and-blue-basses",
+    "Meatbass，Karoryfer Samples，CC0，https://github.com/sfzinstruments/karoryfer.meatbass",
+    "Spanish classical guitar，FreePats，CC0，https://github.com/freepats/spanish-classical-guitar",
+    "Versilian Community Sample Library，Versilian Studios，CC0，https://github.com/sgossner/VCSL"
+   ],
+   "seconds": 66.0,
+   "stems": [
+    "drums",
+    "base"
+   ]
+  },
+  "dunes": {
+   "name": "沙山",
+   "bpm": 96,
+   "beats": 4,
+   "key": "D",
+   "bars": 26,
+   "sections": [
+    {
+     "name": "intro",
+     "bar": 0
+    },
+    {
+     "name": "verse",
+     "bar": 2
+    },
+    {
+     "name": "chorus",
+     "bar": 10
+    },
+    {
+     "name": "break",
+     "bar": 16
+    },
+    {
+     "name": "chorus2",
+     "bar": 18
+    },
+    {
+     "name": "outro",
+     "bar": 24
+    }
+   ],
+   "place": {
+    "scenes": [
+     "dunes"
+    ]
+   },
+   "credits": [
+    "MuseScore_General 音色库，MIT，https://packages.ubuntu.com/noble/musescore-general-soundfont",
+    "sonic-pi-samples 单发采样，CC0，https://github.com/sonic-pi-net/sonic-pi/tree/dev/etc/samples",
+    "VSCO 2 Community Edition，Versilian Studios，CC0，https://github.com/sgossner/VSCO-2-CE",
+    "Virtuosity Drums，Versilian Studios 与 Karoryfer Samples，CC0，https://github.com/sfzinstruments/virtuosity_drums",
+    "Black And Blue Basses，Karoryfer Samples，CC0，https://github.com/sfzinstruments/karoryfer.black-and-blue-basses",
+    "Emilyguitar，Karoryfer Samples，CC0，https://github.com/sfzinstruments/karoryfer.emilyguitar",
+    "Versilian Community Sample Library，Versilian Studios，CC0，https://github.com/sgossner/VCSL"
+   ],
+   "seconds": 65.0,
+   "stems": [
+    "drums",
+    "base"
    ]
   }
  },

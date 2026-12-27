@@ -146,6 +146,8 @@ static func look(main: Node, work: Dictionary) -> Image:
 	var me: Node = stage.figures.get(str(main.world.my_role)) if stage.get("figures") != null else null
 	var lent: Array = []
 	for v: VisualInstance3D in stage.root3d.find_children("*", "VisualInstance3D", true, false):
+		if v == stage._back:   # 人背后那层虚的是照整屏糊的，会把自己的影子印进画里
+			continue
 		if me == null or not me.is_ancestor_of(v):
 			v.layers |= OTHERS
 			lent.append(v)
@@ -314,8 +316,8 @@ static func _shoot(vp: SubViewport) -> Image:
 
 # ---------------------------------------------------------------- 摆出来
 
-## 在一张卡上摆这张画。立刻占好地方，画好了再显出来
-static func show_on(card: Control, work: Dictionary) -> Control:
-	var hung: Control = load("res://scripts/pursuit/paint_card.gd").new(work)
+## 在一张卡上摆这张画。立刻占好地方，画好了再显出来。底下那张卡自己粘着胶带的，taped 给 false
+static func show_on(card: Control, work: Dictionary, taped := true) -> Control:
+	var hung: Control = load("res://scripts/pursuit/paint_card.gd").new(work, taped)
 	card.add_child(hung)
 	return hung

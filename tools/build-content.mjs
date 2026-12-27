@@ -1198,10 +1198,10 @@ const home = { items: [] };
 const homeItem = new Map(home.items.map((it) => [it.id, it]));
 // ---------- 攒家（nest.yaml，规则在 server/src/nest.ts，说明见 docs/HOME.md 第七节）：爱好的 id、图的 id 等读完了再对（文件末尾 nestCheck） ----------
 const nestRaw = load("nest.yaml") ?? {};
-const nest = { items: [], rooms: nestRaw.rooms ?? {}, ranks: nestRaw.ranks ?? [], gift: nestRaw.gift ?? [], chip: nestRaw.chip ?? "" };
+const nest = { items: [], rooms: nestRaw.rooms ?? {}, ranks: nestRaw.ranks ?? [], gift: nestRaw.gift ?? [], chip: nestRaw.chip ?? "", asks: nestRaw.asks ?? [] };
 {
   const len = (t) => [...String(t ?? "")].length, num = (v, lo, hi) => typeof v === "number" && v >= lo && v <= hi, ids = new Set();
-  checkKeys("nest.yaml", nestRaw, ["items", "rooms", "ranks", "gift", "chip"]);
+  checkKeys("nest.yaml", nestRaw, ["items", "rooms", "ranks", "gift", "chip", "asks"]);
   for (const it of nestRaw.items ?? []) {
     const at = `nest.items#${it.id}`;
     checkKeys(at, it, ["id", "shop", "slot", "name", "price", "minAge", "from", "big", "carry", "nice", "x", "rest", "does", "text", "by", "house"]);
@@ -1240,6 +1240,25 @@ const nest = { items: [], rooms: nestRaw.rooms ?? {}, ranks: nestRaw.ranks ?? []
     if (i) produced.add(`nest_${i}`);
   });
   if (nest.gift.length < 2 || nest.gift.some((t) => !t.includes("{ta}") || !t.includes("{a}"))) errors.push("nest.gift: 至少两句，都带 {ta} 和 {a}");
+  const askSeen = new Set();
+  for (const a of nest.asks) {
+    const at = `nest.asks#${a.id}`;
+    checkKeys(at, a, ["id", "needs", "lacks", "rank", "ages", "duo", "text", "options"]);
+    if (!/^nt_[a-z]+$/.test(a.id ?? "") || askSeen.has(a.id)) errors.push(`${at}: id 要写 nt_ 开头，不许重`);
+    askSeen.add(a.id);
+    for (const id of [...(a.needs ?? []), ...(a.lacks ? [a.lacks] : []), ...(a.options ?? []).flatMap((o) => [o.gets, o.sells].filter(Boolean))]) if (!ids.has(id)) errors.push(`${at}: 没有 "${id}" 这样东西`);
+    if (!a.needs && !a.lacks && !a.rank) errors.push(`${at}: 和屋里的东西没关系（needs、lacks、rank 至少写一样）`);
+    if (a.rank !== undefined && !nest.ranks[a.rank]) errors.push(`${at}.rank: 没有这一等`);
+    if (!a.text || len(a.text) > 30) errors.push(`${at}.text: 三十字以内`);
+    if ((a.options ?? []).length !== 2) errors.push(`${at}.options: 两样`);
+    for (const o of a.options ?? []) {
+      checkKeys(`${at}.options`, o, ["label", "text", "mood", "money", "spark", "xp", "close", "gets", "sells"]);
+      if (!o.label || len(o.label) > 8 || !o.text || len(o.text) > 28) errors.push(`${at}.options「${o.label}」: 按钮八字、那一句二十八字以内`);
+      if (!["mood", "money", "spark", "xp", "close", "gets", "sells"].some((k) => o[k])) errors.push(`${at}.options「${o.label}」: 得有点什么`);
+      if (o.gets && a.lacks !== o.gets) errors.push(`${at}: gets 的那样要写进 lacks`);
+      if (o.sells && !(a.needs ?? []).includes(o.sells)) errors.push(`${at}: sells 的那样要写进 needs`);
+    }
+  }
   if (!nest.chip.includes("{ta}")) errors.push("nest.chip: 带 {ta}");
   for (const f of ["nest_gift", "nest_gifted", "nest_both", "nest_house", "nest_moved"]) produced.add(f); // server/src/nest.ts 打的
 }

@@ -11,13 +11,13 @@ var PART_HOME: LifePart = {
   },
   asks: function (s, c, role) {
     var o = nestOwn(s, role), d = nestFind(c, o.old);
-    if (!d) return [];
+    if (!d) return nestAsks(s, c, role);
     var pass = nestPassOk(s, c, role), you = s.persons![lifeOther(role)].name, options: FreeAskDef["options"] = [{ label: "卖了", text: "收旧货的来了，掂了掂，给了几个钱。" }];
     if (pass) options.unshift({ label: "给" + you + "搬去", text: "擦干净了搬过去。" + you + "说正缺这个。" });
     return [{ id: "nest_old", now: true, text: "换下来的" + d.name + "堆在门边，绊了你一下。怎么着？", options: options }];
   },
   picked: function (s, c, role, id, i) {
-    if (id !== "nest_old") return;
+    if (id !== "nest_old") { nestPicked(s, c, role, id, i); return; }
     nestHear(s, c, role, { old: i === 0 && nestPassOk(s, c, role) ? "pass" : "sell" }, []);
   },
   sight: function (s) { return { qing: nestMoved(s, "qing"), mei: nestMoved(s, "mei") }; }, // 自己攒钱搬过去住在哪张图：地图上的门牌照它改

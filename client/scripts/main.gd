@@ -830,7 +830,7 @@ func _toast_place(drop: float) -> void:
 		var key: Control = hobby.go_key if hobby.go_key.visible else hobby.entry  # 那个角上摆着「爱好」或者「接着往前过」
 		if key.visible:
 			mid = key.position.y - ui.size.y - 16.0 - _toast_box.y / 2.0
-		if hobby._shown is Control and is_instance_valid(hobby._shown) and hobby._shown.position.x > toast.offset_left + 60.0 and hobby._shown.position.x < toast.offset_right + 8.0:  # 底下正当中升着一张：挪到它上头，别压着左半边
+		if is_instance_valid(hobby._shown) and hobby._shown.position.x > toast.offset_left + 60.0 and hobby._shown.position.x < toast.offset_right + 8.0:  # 底下正当中升着一张：挪到它上头，别压着左半边
 			mid = minf(mid, hobby._low_mid(hobby._shown.size).y - ui.size.y - 14.0 - _toast_box.y / 2.0)
 	toast.offset_top = mid + drop - _toast_box.y / 2.0
 	toast.offset_bottom = mid + drop + _toast_box.y / 2.0

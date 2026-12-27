@@ -996,6 +996,7 @@ function pairCheer(s: LifeState, c: Content, def: PursuitDef, t: PursuitTurn): s
 function pairWorth(s: LifeState, role: Role, def: PursuitDef, t: PursuitTurn): boolean {
   var w = s.works && s.works.length ? s.works[s.works.length - 1] : null, since = PAIR_CHEER[1] - (pairOf(s).t["ch_" + role] || 0);
   var first = !!w && !!t.made && w.title === t.made.title && s.works!.filter(function (x) { return x.p === w!.p && x.m === w!.m && x.by === role; }).length === 1;
+  if (t.lv === 1 && !t.made) return false; // 刚摸着门，还不到夸的时候
   return since >= (t.lv || first ? PAIR_CHEER[0] : PAIR_CHEER[1]);
 }
 

@@ -197,6 +197,9 @@ func _run() -> void:
 	main._toast("说好了，两个人合做：一百盘的输赢账")
 	main._toast_place(0.0)
 	check(main._toast_at == "corner" and not main.toast.get_global_rect().intersects(Rect2(ui._low_mid(bar.size), bar.size)), "小纸条不压着横幅")
+	ui._shown.free()
+	main._toast_place(0.0)
+	check(main.toast.offset_bottom < 0.0, "横幅收走了，小纸条照样落得下")
 	var wide: Array = []
 	for one in X.joints:
 		for h in one.heads:

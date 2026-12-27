@@ -82,6 +82,18 @@ func _aims(ui: Control) -> void:
 	check(not a.board.visible and a.tab().is_empty(), "旧服务器没有这一栏：不摆")
 
 
+func _bye(ui: Control) -> void:
+	world(doing(), {"zz_flute": [2, 40, 0]})
+	ui.on_msg({"done": {"days": 3, "rows": [["zz_flute", 9, 2, 0, 2]]}})
+	check(ui._queue.is_empty(), "还停着：先不摆")
+	world({}, {"zz_flute": [2, 40, 0]})
+	check(ui._queue.size() == 1 and ui._queue[0][1].rows == [["笛子", "从头练到 2 级，做成 2 样"]], "接着往前过：摆一张，写停了几天、练到哪儿")
+	ui._queue[0][1].free()
+	ui._queue = []
+	world(doing({"last": {"xp": 1.0, "s": {}, "full": true}}), {"zz_flute": [2, 40, 0]})
+	check(ui._ahead() == "本事长满了，往前又能长", "长满了，说一声往前走又有得长")
+
+
 func _parts(ui: Control) -> void:
 	var at: int = ui.PARTS.find("folk")
 	var real: RefCounted = ui.parts[at]
@@ -354,6 +366,7 @@ func _run() -> void:
 			check(not r.intersects(face), "「%s」没盖住脸" % words)
 			check(not r.intersects(Rect2(32, 28, 352, 296)), "「%s」没压着左上角的牌子" % words)
 	_aims(ui)
+	_bye(ui)
 	_parts(ui)
 	main._leave_world()
 	check(not ui.on() and not ui.entry.visible, "离开河畔里都收掉")

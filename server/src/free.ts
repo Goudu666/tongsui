@@ -114,6 +114,15 @@ function freeEnd(s: LifeState, c: Content): LogEntry | null {
   return e;
 }
 
+/** 往前过那一下给本人看的：停了几天，练得最多的三样 [哪样, 几轮, 做成几样, 从几级, 到几级] */
+function freeSum(s: LifeState, role: Role): { days: number; rows: any[][] } | null {
+  var f = s.free, rows: any[][] = [];
+  if (!f) return null;
+  for (var id in f.sum[role]) { var x = f.sum[role][id]; if (x.n > 0) rows.push([id, x.n, x.made, x.lv0, pursuitLv(s.persons![role], id)]); }
+  rows.sort(function (a, b) { return b[1] - a[1]; });
+  return { days: f.day, rows: rows.slice(0, 3) };
+}
+
 /** did：各人那几天做得最像样的一件，[几分像样, 怎么写] */
 interface LogEntry { free?: { days: number; did?: { [r in Role]?: [number, string] } } }
 

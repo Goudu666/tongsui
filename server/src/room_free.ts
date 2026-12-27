@@ -126,7 +126,9 @@ function roomFreeGo(d: nkruntime.MatchDispatcher, state: LifelineMatch, role: Ro
 }
 
 function roomFreeEnd(nk: nkruntime.Nakama, logger: nkruntime.Logger, d: nkruntime.MatchDispatcher, state: LifelineMatch): void {
+  var sums = ROLES.map(function (r) { return { r: r, s: freeSum(state.record.life!, r) }; });
   var e = freeEnd(state.record.life!, CONTENT);
+  sums.forEach(function (x) { if (x.s && x.s.rows.length && state.presences[x.r]) send(d, OP.PURSUIT, { done: x.s }, [state.presences[x.r]!]); });
   if (e) broadcastLog(d, state, [e]);
   if (state.autos) for (var i = 0; i < ROLES.length; i++) if (state.autos[ROLES[i]]) state.autos[ROLES[i]]!.pal.plan = null;
   save(nk, logger, state, state.tick);

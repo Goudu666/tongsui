@@ -56,6 +56,8 @@ var ask_box: HBoxContainer
 
 var parts: Array = []              ## 口子，照 PARTS 的先后
 var notes: Array = []              ## 它们的小签（Bits.Making）
+var _sum: Dictionary = {}          ## 往前过那一下服务器给的：停了几天、各样练到哪儿
+var _byed := false
 var _page := ""                    ## 挑的那页停在哪个口子的签上，"" 是挑爱好
 var _line := ""                    ## 挑的那页停在哪条线、哪一样
 var _pick := ""
@@ -303,6 +305,20 @@ func _leave() -> void:
 	if is_instance_valid(_shown):
 		_shown.queue_free()
 	_shown = null
+	_bye()
+
+
+## 接着往前过：停了几天、练到哪儿了、还惦记着什么，摆几秒自己收
+func _bye() -> void:
+	if _sum.is_empty() or on():
+		return
+	var rows: Array = []
+	for r in T.list(_sum.get("rows")):
+		var up := "%d 级" % int(r[4]) if int(r[4]) <= int(r[3]) else ("从头练到 %d 级" % int(r[4]) if int(r[3]) == 0 else "%d 级到 %d 级" % [int(r[3]), int(r[4])])
+		rows.append([str(T.hobby(m.content, str(r[0])).get("name", "")), up + ("，做成 %d 样" % int(r[2]) if int(r[2]) > 0 else "")])
+	var aim: Variant = part("aims").mine().get("years")
+	drop(Bits.Bye.new(_color(), int(_sum.get("days", 1)), rows, "%s，%d%%" % [str(aim[1]), int(aim[2])] if aim is Array else ""), 8.0)
+	_sum = {}
 
 
 ## 过了一轮：飘字、头上冒一句、升级、做成了东西
@@ -380,7 +396,9 @@ func _hear_levels() -> void:
 ## 长卷来了一条：TA 练到了几级、做成了什么；收场那一句两个人都看
 func on_entry(e: Dictionary) -> void:
 	var p := T.dict(e.get("pursuit"))
-	if p.is_empty():
+	if p.is_empty() and e.has("free") and _byed:
+		_byed = false  # 那张单子上都写着了
+	elif p.is_empty():
 		m._toast(str(e.get("text", "")))
 	elif str(p.get("role", "")) != str(m.my_role):
 		m._toast("%s：%s" % [_name(), str(e.get("text", ""))])
@@ -390,6 +408,11 @@ func on_msg(data: Dictionary) -> void:
 	if data.has("part"):
 		if part(str(data.part)) != null:
 			part(str(data.part)).on_reply(T.dict(data.get("reply")))
+		return
+	if data.has("done"):
+		_sum = T.dict(data.done)
+		_byed = true
+		_bye()
 		return
 	if str(data.get("ask", "")) in ["duo", "near"] and str(data.get("by", "")) != str(m.my_role):
 		_call = {"near": str(data.ask) == "near", "id": str(data.get("id", "")), "way": str(data.get("way", "")), "until": _t + 25.0}
@@ -574,7 +597,12 @@ func _lay_entry() -> void:
 	if want == str(m.my_role):
 		entry.put("爱好", "手上这件完了就去", _color(), "paper")
 	else:
-		entry.put("爱好", "停下来学点什么" if mine.is_empty() else "挑一样一直做", _color(), "paper")
+		entry.put("爱好", "停下来学点什么" if mine.is_empty() else "有三样等着做成" if part("aims").mine().size() >= 3 else "挑一样一直做", _color(), "paper")
+
+
+## 「接着往前过」底下那行：本事今年长满了，说一声往前走又有得长
+func _ahead() -> String:
+	return "本事长满了，往前又能长" if bool(T.dict(_me().get("last")).get("full", false)) else "%d 岁的日子还在等你" % _age()
 
 
 func _lay(delta: float) -> void:
@@ -677,7 +705,7 @@ func _lay(delta: float) -> void:
 	go_key.size = Vector2(KEY.x + 40.0, KEY.y)
 	go_key.position = Vector2(SIDE + inset.x, y)
 	var waiting := str(T.dict(state.get("ask")).get("by", "")) == str(m.my_role)
-	go_key.put("接着往前过", "在等%s" % _name() if waiting else "%d 岁的日子还在等你" % _age(), _color(), "paper")
+	go_key.put("接着往前过", "在等%s" % _name() if waiting else _ahead(), _color(), "paper")
 	go_key.disabled = waiting
 	speeds.position = Vector2(right - speeds.size.x, y - GAP - speeds.size.y)
 	if speeds.now != int(state.get("spd", 3)) or speeds.color != _color():

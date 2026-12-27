@@ -159,6 +159,15 @@ func _run() -> void:
 		await _snap("aim_hit")
 		aims = {}
 		await _wait(7.0)
+		main.hobby.on_msg({"done": {"days": 4, "rows": [["guitar", 61, 9, 0, 5], ["paint", 14, 2, 4, 4], ["read", 6, 0, 1, 2]]}})
+		_world({}, null, at)
+		main.last_world["part_aims"] = AIMS
+		main.hobby.part("aims").now = AIMS
+		await _wait(1.0)
+		await _snap("bye")
+		for i in 3:
+			_world(_doing(), "huqin", at)
+			await _wait(0.4)
 	if _wants("hear"):  # 弹给 TA 听：TA 坐过来了；换 TA 弹，问我去不去
 		var f := _doing({"xp": 14.0, "s": {}, "money": 0, "say": "这句是故意弹错的"}, 5)
 		f.who.qing.way = "mu_gt_ask"

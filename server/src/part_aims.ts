@@ -277,14 +277,13 @@ var PART_AIMS: LifePart = {
   },
   view: function (s) {
     var out: any = {};
-    if (!s.free) return out;
     ROLES.forEach(function (r) {
       var p = s.persons![r], row: any = {};
-      if (!p.alive || !p.aims) return;
+      if (!p || !p.alive || !p.aims) return;
       AIM_SPANS.forEach(function (k) { if (p.aims![k]) row[k] = aimRow(p.aims![k]); });
       out[r] = row;
     });
-    var hit = s.free.aimed;
+    var hit = s.free && s.free.aimed;
     if (hit) out.hit = [hit.n, hit.role, hit.span, hit.name, hit.done, hit.next];
     return out;
   },

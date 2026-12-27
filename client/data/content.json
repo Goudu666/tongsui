@@ -1,5 +1,5 @@
 {
- "version": "54eaab37ace7",
+ "version": "ebd0f9b54b8d",
  "drama": {
   "recall": {
    "letter": {
@@ -189171,7 +189171,7 @@
        "bike_shed"
       ],
       "anywhere": true,
-      "like": "learn_music_tea",
+      "like": "huqin",
       "requires": {},
       "stats": {
        "charm": 0.15,
@@ -189261,7 +189261,7 @@
        "bike_shed"
       ],
       "anywhere": true,
-      "like": "learn_music_tea",
+      "like": "huqin",
       "requires": {},
       "stats": {
        "charm": 0.25,
@@ -189384,7 +189384,7 @@
        "alley_rope"
       ],
       "anywhere": true,
-      "like": "learn_music_tea",
+      "like": "huqin",
       "requires": {},
       "stats": {
        "charm": 0.3
@@ -189467,7 +189467,7 @@
        "river_rail"
       ],
       "anywhere": false,
-      "like": "learn_music_tea",
+      "like": "huqin",
       "requires": {},
       "stats": {
        "charm": 0.3
@@ -189552,7 +189552,7 @@
        "chess_table"
       ],
       "anywhere": false,
-      "like": "learn_music_tea",
+      "like": "huqin",
       "requires": {},
       "stats": {
        "charm": 0.35
@@ -189636,7 +189636,7 @@
        "pavilion_choir"
       ],
       "anywhere": false,
-      "like": "side_music",
+      "like": "huqin",
       "requires": {
        "minAge": 10
       },
@@ -189740,7 +189740,7 @@
        "tea_seat"
       ],
       "anywhere": true,
-      "like": "learn_music_tea",
+      "like": "huqin",
       "requires": {},
       "stats": {
        "charm": 0.25,
@@ -189909,7 +189909,7 @@
        "tea_seat"
       ],
       "anywhere": true,
-      "like": "learn_music_tea",
+      "like": "huqin",
       "requires": {},
       "stats": {
        "charm": 0.28,
@@ -189996,7 +189996,7 @@
        "tea_stage"
       ],
       "anywhere": false,
-      "like": "side_music",
+      "like": "huqin",
       "requires": {
        "minAge": 14
       },
@@ -190108,7 +190108,7 @@
        "tea_stage"
       ],
       "anywhere": false,
-      "like": "side_music",
+      "like": "huqin",
       "requires": {
        "minAge": 16
       },
@@ -190342,7 +190342,7 @@
        "bike_shed"
       ],
       "anywhere": false,
-      "like": "learn_music_tea",
+      "like": "huqin",
       "requires": {
        "minAge": 18
       },

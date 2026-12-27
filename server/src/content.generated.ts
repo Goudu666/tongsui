@@ -130321,7 +130321,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "54eaab37ace7",
+ "version": "ebd0f9b54b8d",
  "drama": {
   "recall": {
    "letter": {
@@ -189181,7 +189181,7 @@ var CONTENT: Content = {
        "bike_shed"
       ],
       "anywhere": true,
-      "like": "learn_music_tea",
+      "like": "huqin",
       "requires": {},
       "stats": {
        "charm": 0.15,
@@ -189271,7 +189271,7 @@ var CONTENT: Content = {
        "bike_shed"
       ],
       "anywhere": true,
-      "like": "learn_music_tea",
+      "like": "huqin",
       "requires": {},
       "stats": {
        "charm": 0.25,
@@ -189394,7 +189394,7 @@ var CONTENT: Content = {
        "alley_rope"
       ],
       "anywhere": true,
-      "like": "learn_music_tea",
+      "like": "huqin",
       "requires": {},
       "stats": {
        "charm": 0.3
@@ -189477,7 +189477,7 @@ var CONTENT: Content = {
        "river_rail"
       ],
       "anywhere": false,
-      "like": "learn_music_tea",
+      "like": "huqin",
       "requires": {},
       "stats": {
        "charm": 0.3
@@ -189562,7 +189562,7 @@ var CONTENT: Content = {
        "chess_table"
       ],
       "anywhere": false,
-      "like": "learn_music_tea",
+      "like": "huqin",
       "requires": {},
       "stats": {
        "charm": 0.35
@@ -189646,7 +189646,7 @@ var CONTENT: Content = {
        "pavilion_choir"
       ],
       "anywhere": false,
-      "like": "side_music",
+      "like": "huqin",
       "requires": {
        "minAge": 10
       },
@@ -189750,7 +189750,7 @@ var CONTENT: Content = {
        "tea_seat"
       ],
       "anywhere": true,
-      "like": "learn_music_tea",
+      "like": "huqin",
       "requires": {},
       "stats": {
        "charm": 0.25,
@@ -189919,7 +189919,7 @@ var CONTENT: Content = {
        "tea_seat"
       ],
       "anywhere": true,
-      "like": "learn_music_tea",
+      "like": "huqin",
       "requires": {},
       "stats": {
        "charm": 0.28,
@@ -190006,7 +190006,7 @@ var CONTENT: Content = {
        "tea_stage"
       ],
       "anywhere": false,
-      "like": "side_music",
+      "like": "huqin",
       "requires": {
        "minAge": 14
       },
@@ -190118,7 +190118,7 @@ var CONTENT: Content = {
        "tea_stage"
       ],
       "anywhere": false,
-      "like": "side_music",
+      "like": "huqin",
       "requires": {
        "minAge": 16
       },
@@ -190352,7 +190352,7 @@ var CONTENT: Content = {
        "bike_shed"
       ],
       "anywhere": false,
-      "like": "learn_music_tea",
+      "like": "huqin",
       "requires": {
        "minAge": 18
       },

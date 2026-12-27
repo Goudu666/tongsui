@@ -749,7 +749,7 @@
       lv: 0
       spots: [ tea_seat, river_bank, bike_shed ]
       anywhere: true
-      like: learn_music_tea
+      like: huqin
       stats: { charm: 0.15, body: 0.05 }
       needs: { energy: -5, mood: -1 }
       says:
@@ -765,7 +765,7 @@
       lv: 1
       spots: [ tea_seat, river_bank, bike_shed ]
       anywhere: true
-      like: learn_music_tea
+      like: huqin
       stats: { charm: 0.25, mind: 0.05 }
       needs: { energy: -5, mood: 3 }
       says:
@@ -784,7 +784,7 @@
       lv: 2
       spots: [ chess_table, tea_seat, alley_rope ]
       anywhere: true
-      like: learn_music_tea
+      like: huqin
       stats: { charm: 0.3 }
       needs: { energy: -4, mood: 8 }
       says:
@@ -799,7 +799,7 @@
       name: 桥底下拉
       lv: 3
       spots: [ river_bank, river_rail ]
-      like: learn_music_tea
+      like: huqin
       money: 0.5
       stats: { charm: 0.3 }
       needs: { energy: -6, mood: 6 }
@@ -815,7 +815,7 @@
       name: 学火车叫
       lv: 4
       spots: [ alley_rope, chess_table ]
-      like: learn_music_tea
+      like: huqin
       stats: { charm: 0.35 }
       needs: { energy: -5, mood: 9 }
       says:
@@ -830,7 +830,7 @@
       name: 给唱的人托着
       lv: 5
       spots: [ tea_stage, pavilion_choir ]
-      like: side_music
+      like: huqin
       requires: { minAge: 10 }
       money: 1
       stats: { charm: 0.35 }
@@ -849,7 +849,7 @@
       lv: 6
       spots: [ river_bank, tea_seat ]
       anywhere: true
-      like: learn_music_tea
+      like: huqin
       xp: 1.2
       stats: { charm: 0.25, mind: 0.2 }
       needs: { energy: -6, mood: 3 }
@@ -872,7 +872,7 @@
       lv: 6
       spots: [ river_bank, tea_seat ]
       anywhere: true
-      like: learn_music_tea
+      like: huqin
       xp: 1.2
       stats: { charm: 0.28, mind: 0.15 }
       needs: { energy: -6, mood: 5 }
@@ -887,7 +887,7 @@
       name: 茶馆坐场
       lv: 7
       spots: [ tea_stage ]
-      like: side_music
+      like: huqin
       requires: { minAge: 14 }
       money: 1.5
       stats: { charm: 0.4 }
@@ -906,7 +906,7 @@
       name: 跟台口走一场
       lv: 8
       spots: [ fair_under, tea_stage ]
-      like: side_music
+      like: huqin
       requires: { minAge: 16 }
       money: 2
       stats: { charm: 0.45, body: 0.05 }
@@ -944,7 +944,7 @@
       name: 带徒弟
       lv: 10
       spots: [ tea_seat, bike_shed ]
-      like: learn_music_tea
+      like: huqin
       requires: { minAge: 18 }
       stats: { charm: 0.3, mind: 0.15 }
       needs: { energy: -5, mood: 9 }

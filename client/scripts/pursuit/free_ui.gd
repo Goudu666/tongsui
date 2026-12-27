@@ -511,6 +511,13 @@ func _lay(delta: float) -> void:
 	strip.lv = int(row[0])
 	strip.rank = T.rank(h, int(row[0])) if not h.is_empty() else ""
 	strip.sub = T.pct_text(row) if not h.is_empty() else "右下角挑"
+	if str(me.get("st", "")) == "do":  # 正做着：离下一级还要几分钟；叫法和「下一级会什么」轮着写
+		var left := T.eta(m.content, row, _min, T.gain_of(m.content, w, T.dict(me.get("last"))), int(state.get("spd", 3)))
+		if left != "":
+			strip.sub = "%d 级，%s" % [int(row[0]) + 1, left]
+		var next := T.next_open(h, int(row[0]), _age(), _flags())
+		if not next.is_empty() and fmod(_t, 14.0) > 7.0:
+			strip.rank = "%d 级会：%s" % [int(next[0]), str(next[1][0])]
 	var wall := T.dict(me.get("wall"))
 	if not wall.is_empty():
 		strip.sub = "卡住了，再有 %d 轮" % int(wall.get("left", 1))

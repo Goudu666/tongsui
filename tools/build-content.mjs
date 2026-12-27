@@ -1268,11 +1268,11 @@ const pursuitSpots = []; // [在哪儿写的, 做法, 点位选择]
   const P = pursuitRaw, at = "pursuits/common.yaml", num = (x, lo, hi) => typeof x === "number" && x >= lo && x <= hi;
   const word = (w, t, max) => { if (typeof t !== "string" || !t.trim() || [...t].length > max) errors.push(`${w}: 1 ~ ${max} 个字（${t}）`); else if (/[她]|(?<!吉)他/.test(t)) errors.push(`${w}: 不写他 / 她`); };
   const ages = (w, a) => { if (!(Array.isArray(a) && a.length === 2 && a[0] >= 3 && a[1] > a[0])) errors.push(`${w}: [几岁起, 到几岁]`); };
-  checkKeys(at, P, ["xp", "round", "caps", "auto", "autoTop", "grow", "growLv", "close", "levelStat", "duo", "spark", "pay", "works", "visits", "walls"]);
+  checkKeys(at, P, ["xp", "round", "caps", "auto", "autoTop", "grow", "growLv", "close", "levelStat", "duo", "teach", "spark", "pay", "works", "visits", "walls"]);
   if (!(Array.isArray(P.xp) && P.xp.length === 10 && P.xp.every((x, i) => x > (P.xp[i - 1] ?? 0)))) errors.push(`${at}.xp: 十个数，一个比一个大`);
   if (!(Array.isArray(P.caps) && P.caps.every((x) => Array.isArray(x) && x.length === 2 && num(x[1], 1, 10)))) errors.push(`${at}.caps: [几岁以前, 封在几级] 的列表`);
   if (!(Array.isArray(P.pay) && P.pay.length === 11)) errors.push(`${at}.pay: 0 到 10 级一级一个，十一个数`);
-  for (const [k, lo, hi] of [["round", 1, 100], ["auto", 0, 100], ["autoTop", 1, 10], ["grow", 0, 3], ["growLv", 0, 1], ["close", 0, 20], ["levelStat", 0, 1], ["duo", 1, 2], ["works", 20, 200]]) if (!num(P[k], lo, hi)) errors.push(`${at}.${k}: ${lo} ~ ${hi}`);
+  for (const [k, lo, hi] of [["round", 1, 100], ["auto", 0, 100], ["autoTop", 1, 10], ["grow", 0, 3], ["growLv", 0, 1], ["close", 0, 20], ["levelStat", 0, 1], ["duo", 1, 2], ["teach", 1, 2], ["works", 20, 200]]) if (!num(P[k], lo, hi)) errors.push(`${at}.${k}: ${lo} ~ ${hi}`);
   checkKeys(`${at}.spark`, P.spark, ["chance", "rounds", "x"]);
   if (!(num(P.spark?.chance, 0, 1) && num(P.spark?.rounds, 1, 20) && num(P.spark?.x, 1, 3))) errors.push(`${at}.spark: { chance, rounds, x }`);
   for (const [i, v] of (P.visits ?? []).entries()) {

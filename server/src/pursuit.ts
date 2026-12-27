@@ -30,7 +30,7 @@ interface PursuitDef {
 }
 
 interface PursuitContent {
-  xp: number[]; round: number; caps: [number, number][]; auto: number; autoTop: number; grow: number; growLv: number; close: number; levelStat: number; duo: number;
+  xp: number[]; round: number; caps: [number, number][]; auto: number; autoTop: number; grow: number; growLv: number; close: number; levelStat: number; duo: number; teach: number;
   spark: { chance: number; rounds: number; x: number };
   pay: number[]; works: number;
   visits: { line?: string; ages?: [number, number]; text: string; mood?: number; spark?: boolean }[];
@@ -284,7 +284,7 @@ function pursuitRound(s: LifeState, c: Content, role: Role, def: PursuitDef, way
   }
 
   // 熟练度
-  t.xp = Math.round(P.round * way.xp * eff * o.spark * (duo ? P.duo : 1) * ((said && said.made && said.made.xp) || 1) * 10) / 10;
+  t.xp = Math.round(P.round * way.xp * eff * o.spark * (!duo ? 1 : pursuitLv(s.persons![lifeOther(role)], def.id) >= lv0 + 2 ? P.teach : P.duo) * ((said && said.made && said.made.xp) || 1) * 10) / 10;
   logs = logs.concat(pursuitGain(s, c, role, def, t.xp, 10, t));
   var e = pursuitCopy(pursuitOf(p, def.id) as any) as any as PursuitEntry;
   e.n = (e.n || 0) + 1;

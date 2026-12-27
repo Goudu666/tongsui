@@ -166,6 +166,16 @@ const anyone = P.list.find((k) => k.ages[0] <= 8 && first(k.id).anywhere && Obje
   }
 }
 
+// ---------- 3d. TA 比我强两级，坐一块儿就算带我 ----------
+{
+  const id = anyone.id, way = first(id), xp = (lv) => {
+    const s = lifeAt(30);
+    s.persons.mei.pursuits = { [id]: { xp: lv ? P.xp[lv - 1] : 0, n: 1, lv, from: 10 } };
+    return G("pursuitRound")(s, C, "qing", anyone, way, { spark: 1, mate: { id, way: way.id }, nth: 0, at: "" }).t.xp;
+  };
+  assert.ok(Math.abs(xp(2) / xp(1) - P.teach / P.duo) < 0.02, "高两级才算带");
+}
+
 // ---------- 4. 主线那一天原样放回去 ----------
 {
   const s = lifeAt(16), before = J(s);

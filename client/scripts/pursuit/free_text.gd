@@ -161,6 +161,15 @@ static func gain_of(content: Dictionary, w: Dictionary, last: Dictionary) -> flo
 	return float(dict(content.get("pursuits")).get("round", 10.0)) * float(w.get("xp", 1.0))
 
 
+## 照这一轮的劲头，离下一级还要现实里多久。一轮六十分钟，一秒走 spd 分钟
+static func eta(content: Dictionary, r: Array, minute: float, gain: float, spd: int) -> String:
+	if int(r[2]) == 1 or int(r[0]) >= TOP or gain <= 0.0:
+		return ""
+	var left := span(content, int(r[0])) * (100.0 - float(r[1])) / 100.0
+	var secs := maxf(0.0, ceilf(left / gain) * 60.0 - minute) / maxf(1.0, spd)
+	return "快了" if secs < 45.0 else "再有 %d 分钟" % maxi(1, int(round(secs / 60.0)))
+
+
 ## 手上在忙什么：「弹给人听」「去那边」「先吃口饭」「歇会儿」「睡了」
 static func doing(content: Dictionary, d: Dictionary) -> String:
 	match str(d.get("st", "")):

@@ -129336,7 +129336,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "e5f69b0fba4c",
+ "version": "3f2bbd7568bd",
  "drama": {
   "recall": {
    "letter": {
@@ -182899,6 +182899,7 @@ var CONTENT: Content = {
   "close": 4,
   "levelStat": 0.08,
   "duo": 1.25,
+  "teach": 1.4,
   "spark": {
    "chance": 0.12,
    "rounds": 4,

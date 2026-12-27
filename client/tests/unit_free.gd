@@ -77,6 +77,8 @@ func _texts() -> void:
 	var makes := {"makes": [{"id": "a"}, {"id": "b"}, {"id": "c", "again": true}, {"id": "d", "keep": false}]}
 	check(T.makes(makes, [{"by": "qing", "p": "zz", "m": "a"}, {"by": "mei", "p": "zz", "m": "b"}], "qing", "zz") == [1, 1], "做成过几样、还有几样：各算各的，一直能做的不算")
 	check(T.makes_text([1, 1]) == "做成 1 样，还有 1 样" and T.makes_text([0, 0]) == "", "票上那行字")
+	var curve := {"pursuits": {"xp": [30, 90, 180, 310, 480, 710, 1010, 1410, 1940, 2640], "round": 10}}
+	check(T.eta(curve, [3, 40, 0], 0.0, 13.0, 3) == "再有 2 分钟" and T.eta(curve, [3, 95, 0], 0.0, 13.0, 3) == "快了" and T.eta(curve, [10, 0, 0], 0.0, 13.0, 3) == "", "离下一级几分钟")
 	check(T.stars(0) == 1 and T.stars(72) == 4 and T.stars(100) == 5, "几颗星")
 	# 真内容：每样每级都有叫法、每种做法都理得出字
 	var real: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/content.json"))

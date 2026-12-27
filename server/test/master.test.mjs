@@ -47,6 +47,10 @@ function play(s, rounds, pick = () => 0, look = () => {}) {
   const s = life(25, 1.1), no = play(s, 40, () => 1);
   assert.equal(s.master.qing.p.guitar.kid, undefined);
   assert.ok(no.asked.filter((x) => x === "ms_kid").length <= 2, "推了的，三十轮以后才再来");
+  // 没收的那位不会隔一会儿又来问，换一个人来
+  const w = life(25, 1.1), came = [];
+  play(w, 130, (id) => { if (id === "ms_kid") came.push(G("masterNext")(w, C, "qing", "guitar").id); return 1; });
+  assert.ok(came.length >= 3 && new Set(came).size === came.length, came.join());
   const t = life(25, 1.1);
   play(t, 80, (id) => id === "ms_kid" ? 0 : -1);
   assert.equal(t.master.qing.out.length, 1);

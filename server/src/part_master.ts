@@ -15,6 +15,8 @@ interface MasterOne {
   kid?: { id: string; n: number; k: number; how?: "kind" | "firm" };
   /** 做到第几轮以后再有人来 */
   next?: number;
+  /** 没收过几回：没收的那位先不来，换下一个人 */
+  no?: number;
   /** 正做着的点名那件：第几件，还要几轮 */
   order?: { i: number; left: number };
   /** 做到第几轮以后再有人点名，交过几件 */
@@ -62,7 +64,8 @@ function masterNext(s: LifeState, c: Content, role: Role, pid: string): MasterKi
     for (var k in m.p) if (m.p[k].kid) used[m.p[k].kid!.id] = true;
   });
   var can = c.pursuits!.master.kids.filter(function (k) { return !used[k.id]; });
-  return can.length ? can[aimHash(s.seed + role + pid + can.length) % can.length] : null;
+  var m = masterSide(s, role), no = (m && m.p[pid] && m.p[pid].no) || 0;
+  return can.length ? can[(aimHash(s.seed + role + pid + can.length) + no) % can.length] : null;
 }
 
 /** 点名的第 i 件，空都填好了：来问的时候和交出去的时候是同一个人 */
@@ -109,7 +112,7 @@ function masterPicked(s: LifeState, c: Content, role: Role, id: string, i: numbe
   if (id === "ms_kid") {
     var come = masterNext(s, c, role, at.def.id);
     if (i === 0 && come && !one.kid) one.kid = { id: come.id, n: 0, k: 0 };
-    else one.next = one.n + pace.no;
+    else { one.next = one.n + pace.no; one.no = (one.no || 0) + 1; }
     return;
   }
   if (id.indexOf("ms_order_") !== 0) return;

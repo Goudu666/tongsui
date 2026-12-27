@@ -104,12 +104,12 @@
 ```ts
 interface PursuitHooks {
   round?(x: PursuitCtx): { made?: { title: string; text: string; won?: boolean; money?: number; feat?: boolean; xp?: number; tag?: string; flags?: string[] };
-                           say?: string; stop?: string } | null;
+                           say?: string; stop?: string; echo?: boolean } | null;
 }
 interface PursuitCtx { s: LifeState; c: Content; role: Role; id: string; way: PursuitWay; lv: number; age: number; duo: boolean; nth: number; own: any }
 ```
 
-- `made` 当成这一轮出的东西；`say` 是这会儿头上冒的话；`stop` 把人停住，这句摆给玩家看（「脚崴了」）。
+- `made` 当成这一轮出的东西；`say` 是这会儿头上冒的话；`stop` 把人停住，这句摆给玩家看（「脚崴了」）；`echo` 是这一轮不说自己的，让给当场拼的那一份。
 - `own` 是你自己的一格，直接改，公共层存。一人一样，封顶 48 KB，不发给客户端。
 - 要掷骰子用 `freeRand(x.s)`，不许用 `lifeRand`（会把主线后头抽到的事换掉）、`Math.random`、`Date`。
 
@@ -179,6 +179,7 @@ interface PursuitCtx { s: LifeState; c: Content; role: Role; id: string; way: Pu
 
 - 一直做得下去的那几样里，有一些名字和字里留着空：`{who}` `{thing}` `{place}` `{when}`。每做成一回换一个，一栏轮过了才回头，两三栏拼起来几百回不重。写死的只做一回的先做，之后轮到它们的回数是写死的 `again` 的八倍。
 - 填哪个只看这一世的种子、是谁、做过几回，不另存。做着的时候顶上写的名字，和做成那天的是同一个。
+- 高级别的做法（教徒弟、伴奏、办展、合唱、走着踢）尤其要有：人练到那儿就停在那一种上，写死的四五样半个钟头就转完了。只有打比赛的（字照比分写）和靠回数攒出名头的（西红柿炒鸡蛋）不加。
 - 添一样：在 `vary.yaml` 的 `makes` 里写哪样爱好、哪种做法。填满了标题十四个字以内，歌名连书名号八个字以内。
 - **做成一样，下一样已经起了头**（`pursuitLead`）：一成多，真算进去，做成那张卡底下写「接着做 …… 16%」。带步子的不跳过头一步。
 
@@ -208,7 +209,7 @@ interface PursuitCtx { s: LifeState; c: Content; role: Role; id: string; way: Pu
 
 到了十级条还在涨，可光涨数没盼头。所以一层功夫开一样，都不用动手，来问的时候点一下就行：
 
-- **第一层，有人来跟着学**：十四个人，各有各的脾气。收下以后一步一步学，中间拿头一件来给你看，先夸还是挑毛病，出师那句不一样。四十来轮（平常快慢一刻钟）出师，进长卷，过两年还捎话回来。两个人教过的不重。没人答也不会卡住。
+- **第一层，有人来跟着学**：十四个人，各有各的脾气。收下以后一步一步学，中间拿头一件来给你看，先夸还是挑毛病，出师那句不一样。四十来轮（平常快慢一刻钟）出师，进长卷，过两年还捎话回来。两个人教过的不重；没收的那位先不来，过三十轮换一个人来问。没人答也不会卡住。
 - **第二层，有人点名来要一件**：接了，手上做着做着八轮就交得出去，进作品单子，另有工钱（照样受一个岁数的封顶管）。人、东西、地方当场填，和 `vary.yaml` 同一套空。
 - **第三层，街上管这一手叫个名字**：两个里头认一个，往后一直写在顶上，「桥头那一派，6 层功夫」。
 - 盼头里跟着多两样：把谁带出师（这几年）、带出三个、六个、十个徒弟（这辈子）。

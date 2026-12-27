@@ -145,7 +145,7 @@ const pick = (s, r, i) => assert.equal(G("freeAskPick")(s, C, r, i), null);
   assert.equal(s.pair.win.mei, 1, "天黑了谁也没叫：更饿的那个输");
   // 叫好的话都说过一圈也有话说（从前这儿会没话，整间屋子的钟跟着停）
   const gt = C.pursuits.list.find((k) => k.id === "guitar");
-  s.pair.said = X.cheer.up.map((_, i) => "u" + i).concat(X.cheer.made.map((_, i) => "m" + i));
+  s.pair.said = X.cheer.up.map((_, i) => "u" + i).concat(X.cheer.made.map((_, i) => "m" + i), X.cheer.did.map((_, i) => "d" + i));
   assert.match(G("pairCheer")(s, C, gt, { lv: 5 }), /吉他/, "夸的是哪一样，说得出来");
   assert.match(G("pairCheer")(s, C, gt, { made: { title: "没人来的站台", q: 80 } }), /「没人来的站台」/);
   // 夸一句歇一阵：升级、头一回做成的两分钟，别的八分钟
@@ -385,6 +385,11 @@ const pick = (s, r, i) => assert.equal(G("freeAskPick")(s, C, r, i), null);
     assert.match(said(s, "give").at(-1).t, /「(夜班车|胡同口的动静)」/);
   }
   s.works = [];
+  // 起过外号的，屏上叫外号；记进长卷的还是本名
+  s.nick = { mei: { n: "夜猫子", st: "ok", at: 1 } };
+  assert.match(G("pairWords")(s, "{a}看{b}", "qing"), /看夜猫子$/);
+  assert.ok(!G("pairWords")(s, "{a}看{b}", "qing", true).includes("夜猫子"));
+  delete s.nick;
   // 好几天没等来就不催了；存档里点的那样没了就撤
   s.pair.t = {};
   assert.equal(hear(s, "mei", { want: J(G("pairWishes")(s, C, "mei"))[0] }), null);
@@ -455,7 +460,7 @@ const pick = (s, r, i) => assert.equal(G("freeAskPick")(s, C, r, i), null);
   assert.deepEqual(J(s.free.who.mei.to), at, "挨着了就不再挪来挪去");
   assert.ok(run(s, 300, () => said(s, "chat").length > 0), "隔一阵冒一句");
   const n = said(s, "chat")[0], other = s.free.who[n.by === "qing" ? "mei" : "qing"].id;
-  assert.ok(!n.to && X.chat[hob(other).line].includes(n.t), "说的是 TA 手上那样");
+  assert.ok(!n.to && [...(X.chat[hob(other).id] ?? []), ...X.chat[hob(other).line]].includes(n.t), "说的是 TA 手上那样");
   const w = two(25, "guitar", "read");
   hear(w, "mei", { side: false });
   hear(w, "qing", { side: false });

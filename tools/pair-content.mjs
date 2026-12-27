@@ -77,7 +77,7 @@ export function checkPair(X, list, lines, errors) {
   if ((X.gifts ?? []).filter((g) => g.by?.includes("any") && (g.ages?.[0] ?? 3) <= 9 && (g.ages?.[1] ?? 120) >= 90).length < 3) err(".gifts", "做什么都行、哪个岁数都行的至少三样");
   if (JSON.stringify((X.keep ?? []).map((k) => k.id)) !== JSON.stringify(KEEPS)) err(".keep", `三样，照 ${KEEPS.join("、")} 写`);
   for (const k of X.keep ?? []) { word(`.keep.${k.id}`, k.label, 10, []); word(`.keep.${k.id}.back`, k.back, 26); }
-  for (const k of ["up", "made"]) { if (!(X.cheer?.[k]?.length >= 7)) err(`.cheer.${k}`, "至少七句"); for (const t of X.cheer?.[k] ?? []) { const h = k === "up" ? ["{p}", "{n}"] : ["{w}"]; word(`.cheer.${k}`, t, 16, h); if (!t.includes(h[0])) err(`.cheer.${k}`, `夸的是哪一样，写上 ${h[0]}（${t}）`); } }
+  for (const k of ["up", "made", "did"]) { if (!(X.cheer?.[k]?.length >= 7)) err(`.cheer.${k}`, "至少七句"); for (const t of X.cheer?.[k] ?? []) { const h = k === "up" ? ["{p}", "{n}"] : ["{w}"]; word(`.cheer.${k}`, t, 16, h); if (!t.includes(h[0])) err(`.cheer.${k}`, `夸的是哪一样，写上 ${h[0]}（${t}）`); } }
   const WHEN = ["childhood", "teen", "young", "middle", "old", "spring", "summer", "autumn", "winter", "morning", "night"];
   const O = X.bond ?? {}, G = ["add", "done", "serve", "bet", "gift", "hand", "give"];
   keys(".bond", O, ["gain", "levels", "talks", "hands"]); keys(".bond.gain", O.gain, G);
@@ -111,5 +111,5 @@ export function checkPair(X, list, lines, errors) {
     for (const o of X.orders?.[l] ?? []) { word(`.orders.${l}`, o?.[0], 9, []); word(`.orders.${l}`, o?.[1], 46, ["{a}", "{b}", "{w}"]); if (!o?.[1]?.includes("{w}")) err(`.orders.${l}`, `送到那句写上 {w}（${o?.[1]}）`); }
   }
   for (const l of lines) if (!(X.chat?.[l]?.length >= 5) && list.some((k) => k.line === l)) err(`.chat.${l}`, "挨着做的时候说的，每条线至少五句");
-  for (const l of Object.keys(X.chat ?? {})) { if (!lines.includes(l)) console.warn(`提醒：pair.yaml 的 chat.${l} 还没有这条线，先放着`); for (const t of X.chat[l]) word(`.chat.${l}`, t, 12, []); }
+  for (const l of Object.keys(X.chat ?? {})) { if (!lines.includes(l) && !list.some((k) => k.id === l)) err(`.chat.${l}`, "既不是一条线，也不是一样爱好"); for (const t of X.chat[l]) word(`.chat.${l}`, t, 12, []); }
 }

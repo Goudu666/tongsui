@@ -235,7 +235,7 @@ func _named(bit: PackedStringArray) -> Control:
 			if title.begins_with(str(h)) and str(h).length() > cut and title.substr(str(h).length()) in T.list(j.tails):
 				cut = str(h).length()
 	var b := "mei" if a == "qing" else "qing"
-	var c := Pair.Named.new(title.substr(0, cut), title.substr(cut), "%s · 一人起了半个" % bit[1], P.role_color(a), P.role_color(b), 1100.0)
+	var c := Pair.Named.new(title.substr(0, cut), title.substr(cut), "%s · 一人起了半个" % bit[1], P.role_color(a), P.role_color(b), minf(1100.0, _room()))
 	var tw := c.create_tween()
 	tw.tween_method(func(v: float): c.k = v; c.queue_redraw(), 0.0, 1.0, 0.7).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
 	tw.tween_callback(func():
@@ -364,6 +364,11 @@ func _grow(bit: PackedStringArray) -> Control:
 	return c
 
 
+## 底边两头的按钮当中还有多宽
+func _room() -> float:
+	return ui.swap_key.position.x - ui.go_key.position.x - ui.go_key.size.x - 40.0 if ui.swap_key.position.x > 0.0 else 1000.0
+
+
 ## 点的那样送到了。单子上记着点的什么；断线回来的不知道，就只写谁点的
 func _gift(text: String, by: String) -> Control:
 	var to := "mei" if by == "qing" else "qing"
@@ -371,7 +376,7 @@ func _gift(text: String, by: String) -> Control:
 	var who: String = "你" if to == _me() else ui._name()
 	var asked := who + "点的" + (" · " + _wish(str(w.line), int(w.i)) if not w.is_empty() else "")
 	_asked.erase(to)
-	var c := Pair.Gift.new(asked, text, "给你的" if to == _me() else "送到了", P.role_color(by))
+	var c := Pair.Gift.new(asked, text, "给你的" if to == _me() else "送到了", P.role_color(by), _room())
 	var tw := c.create_tween()
 	tw.tween_interval(0.35)
 	tw.tween_method(func(v: float): c.stamp = v; c.queue_redraw(), 0.0, 1.0, 0.28).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)

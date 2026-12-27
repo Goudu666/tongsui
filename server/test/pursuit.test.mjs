@@ -186,7 +186,7 @@ const anyone = P.list.find((k) => k.ages[0] <= 8 && first(k.id).anywhere && Obje
   s.free.nextKnock = 1;
   const rng = s.rng;
   G("freeAskTick")(s, C, 2);
-  const k = s.free.knock, a = P.asks.find((x) => x.id === k.id);
+  const k = s.free.knock, a = G("freeAskOf")(s, C, k.id); // 也可能是哪条线递来的
   assert.equal(k.role, "qing", "替自己过的那个不问");
   assert.ok(!a.line || a.line === anyone.line);
   assert.deepEqual(J(G("freeAskView")(s, C)).options.length, 2);

@@ -145,8 +145,9 @@
       makes:
         - { id: request, rounds: 6, title: 点来点去那一首, text: 点来点去总是同一首。后来不用点，坐下就是它。, feat: true }
         - { id: two, rounds: 6, with: [ same, piano, sing, huqin ], title: 两个人凑一首, steps: [ 一个快一个慢, 谁也不让谁, 让了一下，合上了 ], text: 末尾那个音，两个人谁也没看谁，一块儿收的。, tag: gig, feat: true }
-        - { id: ask_ask, rounds: 5, title: 点了一首, steps: [ TA 说随便, 说了随便又不满意 ], text: 换到第四首，TA 不说话了，就是那首。, again: true, keep: false }
-        - { id: ask_hum, rounds: 5, title: 哼出来的一段, steps: [ TA 哼了两句，忘了名字, 照着哼的往下找 ], text: 找着了。TA 说，对，就是这个，后来呢。, again: true, keep: false }
+        - { id: ask_ask, rounds: 5, with: [ hear ], title: 点了一首, steps: [ TA 说随便, 说了随便又不满意 ], text: 换到第四首，TA 不说话了，就是那首。, again: true, keep: false }
+        - { id: ask_hum, rounds: 5, with: [ hear ], title: 哼出来的一段, steps: [ TA 哼了两句，忘了名字, 照着哼的往下找 ], text: 找着了。TA 说，对，就是这个，后来呢。, again: true, keep: false }
+        - { id: ask_ready, rounds: 5, title: 先练熟一首, steps: [ 挑 TA 爱听的, 难的那句单练 ], text: 练顺了，留着，哪天坐下就能弹。, again: true, keep: false }
 
     - id: mu_gt_write
       name: 写自己的歌
@@ -399,8 +400,9 @@
       makes:
         - { id: lid, rounds: 7, title: 趴在琴盖上听, text: 说趴在那儿听，低音是从胳膊肘里上来的。, feat: true }
         - { id: bench, rounds: 6, with: [ same ], title: 半张琴凳, steps: [ 胳膊打架了, 换了个坐法, 四只手谁也没停 ], text: 凳子就那么宽，一人坐一半，弹完谁也没起来。, tag: gig, feat: true }
-        - { id: four_lid, rounds: 5, title: 弹到一半说话, steps: [ TA 靠在琴边上, 说了句什么，没听清 ], text: 停下来问说的什么。TA 说，没说话，接着弹。, again: true, keep: false }
-        - { id: four_turn, rounds: 5, title: 翻谱子的, steps: [ TA 不认谱, 看你点头就翻 ], text: 翻早了一页。你把那页硬凑过去了。, again: true, keep: false }
+        - { id: four_lid, rounds: 5, with: [ hear ], title: 弹到一半说话, steps: [ TA 靠在琴边上, 说了句什么，没听清 ], text: 停下来问说的什么。TA 说，没说话，接着弹。, again: true, keep: false }
+        - { id: four_turn, rounds: 5, with: [ hear ], title: 翻谱子的, steps: [ TA 不认谱, 看你点头就翻 ], text: 翻早了一页。你把那页硬凑过去了。, again: true, keep: false }
+        - { id: four_ready, rounds: 5, title: 留一首短的, steps: [ 挑一首两页的, 背下来不看谱 ], text: 两页纸，背下来了。哪天 TA 坐过来就弹这个。, again: true, keep: false }
     - id: mu_pn_write
       name: 谱一支曲子
       lv: 6
@@ -634,7 +636,7 @@
       makes:
         - { id: back, rounds: 5, title: 背对背那首, text: 说好了谁也不许回头。唱完一回头，那边早转过来了。, feat: true }
         - { id: both, rounds: 6, with: [ same, guitar, piano, huqin ], title: 一高一低, steps: [ 低的那部总让高的带跑, 捂着一只耳朵唱, 不捂也不跑了 ], text: 一个高一个低，中间隔着三个音，谁也没踩着谁。, tag: gig, feat: true }
-        - { id: for_tired, rounds: 5, title: 唱到 TA 睡着, steps: [ 从头一首开始, 越唱越低 ], text: 唱到第三首，TA 睡着了。末尾那句，留到明天。, again: true, keep: false }
+        - { id: for_tired, rounds: 5, with: [ hear ], title: 唱到 TA 睡着, steps: [ 从头一首开始, 越唱越低 ], text: 唱到第三首，TA 睡着了。末尾那句，留到明天。, again: true, keep: false }
         - { id: for_walk, rounds: 5, title: 走着唱的, steps: [ 一边走一边唱, 走到路口，还有半首 ], text: 绕了一圈，又回到路口，正好唱完。, again: true, keep: false }
     - id: mu_sg_tea
       name: 茶馆唱两段

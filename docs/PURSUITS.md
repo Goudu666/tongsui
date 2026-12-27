@@ -78,7 +78,7 @@
           rounds: 6              # 几轮做得成。不写就是一轮一步
           lv: 8                  # 可选：到几级才出，不写就是做法的级数
           requires: { minAge, maxAge, flags, notFlags }        # 可选
-          with: [rd_lyric]       # 可选：TA 这会儿正在做这几种做法（或者这几样爱好）之一才往前走；"same" 是和我一样的。做成了算两个人的
+          with: [rd_lyric]       # 可选：TA 这会儿正在做这几种做法（或者这几样爱好）之一才往前走；"same" 是和我一样的，"hear" 是 TA 坐在旁边听（只有 near: hear 的做法能写）。做成了算两个人的
           text: 唱给 TA 听，TA 半天没说话。    # 做成那一刻的一句，四十字以内
           money: 3               # 可选
           feat: true             # 可选：进长卷

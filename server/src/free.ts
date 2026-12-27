@@ -288,6 +288,12 @@ function freePick(s: LifeState, c: Content, role: Role, mate: string | null): st
   return err;
 }
 
+/** TA 这会儿在做哪样。坐着听的写 hear，不算在弹；还在路上的不算 */
+function freeMate(s: LifeState, role: Role): { id: string; way: string } | null {
+  var you = lifeOther(role), ta = s.free!.who[you];
+  return ta && ta.st !== "go" && freeAlive(s, you) ? { id: ta.id, way: ta.hear ? "hear" : ta.way } : null;
+}
+
 /** TA 不在跟前：不在世了、不在这张图上、隔得远 */
 function freeAlone(s: LifeState, c: Content, role: Role): boolean {
   return freeWhere(s, c, role).split("|")[4] !== "1";
@@ -359,7 +365,7 @@ function freeStep(s: LifeState, c: Content, role: Role, min: number, walk: numbe
     var def = pursuitFind(c, d.id), way = def && pursuitWay(def, d.way);
     if (!def || !way) { freeStop(s, role); return; }
     d.m -= 60;
-    var ta = f.who[lifeOther(role)], mate = ta && ta.st !== "go" && freeAlive(s, lifeOther(role)) ? { id: ta.id, way: ta.way } : null;
+    var mate = freeMate(s, role);
     if (way.who === "duo" && !(mate && mate.id === d.id)) { freeStop(s, role, "TA 走开了，一个人做不来"); return; }
     var got = pursuitRound(s, c, role, def, way, { spark: d.spark > 0 ? P.spark.x : 1, mate: mate, nth: d.n, at: freeWhere(s, c, role), mute: d.heard, gift: d.gift, alone: freeAlone(s, c, role) });
     delete d.gift;
@@ -484,7 +490,7 @@ function freeView(s: LifeState, c: Content): any {
     var r = ROLES[i], d = f.who[r];
     if (!d) continue;
     var def = pursuitFind(c, d.id), way = def && pursuitWay(def, d.way), e = pursuitOf(s.persons![r], d.id);
-    var m = way && pursuitNext(s, r, way, e || { xp: 0, n: 0, lv: 0, from: 0 });
+    var m = way && pursuitNext(s, r, way, e || { xp: 0, n: 0, lv: 0, from: 0 }, freeMate(s, r));
     who[r] = { id: d.id, way: d.way, st: f.night > 0 ? "sleep" : d.st, m: d.st === "do" ? Math.floor(d.m) : 0, n: d.n, k: d.k, spark: d.spark, last: d.last || null };
     if (d.self) who[r].self = true;
     var wall = d.hear ? null : wallView(s, c, r, d.id, e);

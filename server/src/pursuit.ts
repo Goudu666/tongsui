@@ -254,12 +254,12 @@ function pursuitGain(s: LifeState, c: Content, role: Role, def: PursuitDef, xp: 
   return logs;
 }
 
-/** 手上轮到哪样东西：照写的先后，头一样够得着、没做成过的；都做成了就在 again 的里头挑做得最少的。alone：要两个人凑的（with）不算 */
-function pursuitNext(s: LifeState, role: Role, way: PursuitWay, e: PursuitEntry, alone?: boolean): PursuitMake | null {
+/** 手上轮到哪样东西：照写的先后，头一样够得着、没做成过的；都做成了就在 again 的里头挑做得最少的。要两个人凑的（with），TA 这会儿没在凑就先跳过 */
+function pursuitNext(s: LifeState, role: Role, way: PursuitWay, e: PursuitEntry, mate: { id: string; way: string } | null): PursuitMake | null {
   var p = s.persons![role], age = lifeAgeAt(s.turn), best: PursuitMake | null = null;
   for (var i = 0; i < way.makes.length; i++) {
     var m = way.makes[i], n = (e.done && e.done[m.id]) || 0;
-    if (m.lv > e.lv || (alone && m.with) || !pursuitMeets(p, age, m.requires)) continue;
+    if (m.lv > e.lv || (m.with && !pursuitWithOk(m, way, mate)) || !pursuitMeets(p, age, m.requires)) continue;
     if (!m.again) { if (!n) return m; continue; }
     if (!best || n < ((e.done && e.done[best.id]) || 0)) best = m;
   }
@@ -332,8 +332,7 @@ function pursuitRound(s: LifeState, c: Content, role: Role, def: PursuitDef, way
   // 手上那样东西
   var made: PursuitMade | null = (said && said.made) || null, mid = "", withTa = duo && !!made;
   if (!made) {
-    var m = pursuitNext(s, role, way, e), ok = !!m && (!m.with || pursuitWithOk(m, way, o.mate));
-    if (m && !ok) m = pursuitNext(s, role, way, e, true); // TA 没在凑：先做自己做得了的
+    var m = pursuitNext(s, role, way, e, o.mate);
     if (m) {
       var n = ((e.wip && e.wip[m.id]) || 0) + 1, wip = pursuitCopy(e.wip);
       if (m.steps) {
@@ -385,7 +384,7 @@ function pursuitRound(s: LifeState, c: Content, role: Role, def: PursuitDef, way
   if (said && said.say && !(o.mute && o.mute[said.say] !== undefined)) t.say = said.say;
   else if (!t.step && !t.made && !(way.near && o.alone)) { // 冲着 TA 说的话，TA 不在跟前就不说
     var green = way.lv >= 9 ? o.nth < 6 : e.lv < way.lv + 2; // 九级、十级才开的，等级再高不上去：照这回做了几轮算手生
-    var says = duo && way.says.mate && freeRand(s) < 0.4 ? way.says.mate : green ? way.says.raw : way.says.good;
+    var says = duo && o.mate!.way !== "hear" && way.says.mate && freeRand(s) < 0.4 ? way.says.mate : green ? way.says.raw : way.says.good;
     // 近来说过的先不说；都说过了就安静着，手上的活还在动，不差这一句
     says = says.filter(function (x) { return !o.mute || o.mute[x] === undefined; });
     if (says.length) t.say = says[Math.floor(freeRand(s) * says.length)];

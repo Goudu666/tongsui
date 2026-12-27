@@ -1377,8 +1377,8 @@ const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项:
           if (m.lv !== undefined && !(Number.isInteger(m.lv) && m.lv >= 0 && m.lv <= 10)) errors.push(`${z}.lv: 0 ~ 10`);
           if (m.money !== undefined && !num(m.money, -50, 200)) errors.push(`${z}.money: -50 ~ 200`);
           for (const b of ["feat", "again"]) if (m[b] !== undefined && m[b] !== true) errors.push(`${z}.${b}: 只能写 true`);
-          for (const x of m.with ?? []) if (x !== "same") pairs.push([z, x]);
-          if (m.with !== undefined && !(Array.isArray(m.with) && m.with.length)) errors.push(`${z}.with: 做法 id、爱好 id 或 "same" 的列表`);
+          for (const x of m.with ?? []) if (x !== "same" && !(x === "hear" && y.near === "hear")) pairs.push([z, x]);
+          if (m.with !== undefined && !(Array.isArray(m.with) && m.with.length)) errors.push(`${z}.with: 做法 id、爱好 id、"same" 或者 "hear" 的列表`);
           if (m.keep !== undefined && (m.keep !== false || m.tag)) errors.push(`${z}.keep: 只能写 false（不进作品单子），写了就不写 tag`);
           if (m.tag !== undefined && !/^[a-z]+$/.test(m.tag)) errors.push(`${z}.tag: 小写字母`);
           for (const f of m.flags ?? []) produced.add(f);

@@ -267,6 +267,19 @@ const anyone = P.list.find((k) => k.ages[0] <= 8 && first(k.id).anywhere && Obje
     assert.equal(s.free.who.mei.id, anyone.id, "听完回去做原来的");
     assert.ok(!s.free.who.mei.hear && s.free.who.mei.self);
   }
+  // 说到 TA 的那几样，TA 在听才做得成；坐着听的不算一块儿弹；TA 没来也总有一样做得了
+  for (const [k, w] of nears.filter(([, w]) => w.near === "hear")) for (const hear of [true, false]) {
+    const s = lifeAt(26), said = new Set(), heard = new Set(w.says.mate ?? []);
+    s.persons.qing.pursuits = { [k.id]: { ...top } };
+    G("freeStart")(s);
+    for (let i = 0; i < 80; i++) {
+      const t = G("pursuitRound")(s, C, "qing", k, w, { spark: 1, mate: hear ? { id: k.id, way: "hear" } : null, nth: i, at: "", alone: !hear }).t;
+      if (t.made) said.add(t.made.title);
+      assert.ok(!heard.has(t.say), "一块儿弹的那几句不说");
+    }
+    for (const m of w.makes) if (m.with) assert.equal(said.has(m.title), hear && m.with.includes("hear"), `${m.title} ${hear}`);
+    assert.ok(said.size >= 2, `${w.id} ${hear}`);
+  }
   // TA 不在跟前：不冲着空气说话
   const [k, w] = nears[0], say = (alone) => { const s = lifeAt(26); s.persons.qing.pursuits = { [k.id]: { ...top } }; G("freeStart")(s); let n = 0; for (let i = 0; i < 30; i++) if (G("pursuitRound")(s, C, "qing", k, w, { spark: 1, mate: null, nth: i, at: "", alone }).t.say) n++; return n; };
   assert.equal(say(true), 0);

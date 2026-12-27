@@ -24,7 +24,7 @@ const WORLD_READS := ["actors", "weather", "stage3d"]
 ## 从 main.world.stage3d（scripts/world3d/stage3d.gd）读的：3D 小人在哪张表里
 const STAGE3D_READS := ["figures"]
 ## 一直做一件事（audio/work_sound.gd）另外从小人身上读的：演哪一出、演到第几秒、几分功夫、是不是在跑圈；从 pursuit3d.gd 读的：排好的花样、球的一脚一脚、歇了几秒
-const WORK_READS := ["live", "loop_t", "skill", "stage", "jogging", "vs", "vs_t"]
+const WORK_READS := ["live", "loop", "role", "_t", "loop_t", "skill", "stage", "jogging", "vs", "vs_t"]
 const PURSUIT_READS := ["_plan", "_hits", "_breath", "birdie"]
 ## 羽毛球（birdie3d.gd）的单子；水里（swim3d.gd）在哪儿、下水几秒、这一帧溅起来的水
 const BIRDIE_READS := ["_shots"]
@@ -55,6 +55,7 @@ var _page := ""
 var _toast_alpha := 0.0
 var _acts := {}
 var _dids := {}  ## role -> 看过的最后一条 did 的序号（一回一回做的事）
+var _rounds := {}  ## role -> 爱好做到第几轮了（WORLD 的 pursuit.who[谁].k）
 var _money := -1
 var _other_chosen := false
 var _paired := false  ## 这会儿两人正搭伴做同一件事（world_state 里 actors[我].tg）
@@ -220,6 +221,15 @@ func _on_world_state(data: Dictionary) -> void:
 		if _money >= 0 and m > _money:
 			audio.cue("coin")
 		_money = m
+	# 练着练着头上冒出一首歌的名字：手上就弹那一首
+	var hobby: Variant = data.get("pursuit")
+	if hobby is Dictionary and hobby.get("who") is Dictionary:
+		for r: String in hobby.who:
+			var one: Dictionary = hobby.who[r]
+			var k := int(one.get("k", 0))
+			if _rounds.has(r) and int(_rounds[r]) != k and one.get("last") is Dictionary:
+				audio.work.named(r, str(one.last.get("say", "")))
+			_rounds[r] = k
 	# 默契事件里对方选好了：听得见 TA 开了口，听不出 TA 说的是什么
 	var ev: Variant = data.get("event")
 	if ev is Dictionary and str(ev.get("kind", "")) == "mirror" and ev.get("chosen") is Dictionary:
@@ -343,12 +353,16 @@ func _process(delta: float) -> void:
 		_last_pos[r] = pos
 		var gain := 1.0 if r == me else 1.0 - smoothstep(150.0, 900.0, pos.distance_to(a.position))
 		var fig: Variant = figures.get(r)
+		var way: Variant = actor.get("way")
+		audio.work.ways[str(r)] = way if way is String else ""
 		spots[str(r)] = pos
 		near[str(r)] = gain if actor.visible else 0.0
 		if fig is Object and is_instance_valid(fig):
 			_watch_feet(str(r), fig, pos, r == me, gain if actor.visible else 0.0, delta)
 		elif moved > 0.0 and moved < 80.0 and bool(actor.get("walking")) and actor.visible:
 			audio.step(str(r), pos, moved, r == me, gain)
+	var works: Variant = life.get("works")
+	audio.work.written(works if works is Array else [])
 	audio.work.watch(figures, me, spots, near, delta, _acts)
 
 
@@ -392,7 +406,7 @@ func _watch_acts(delta: float) -> void:
 			var first: bool = _fresh.get(r, false)
 			_fresh[r] = false
 			_again[r] = randf_range(audio.ACT_AGAIN.x, audio.ACT_AGAIN.y)
-			if audio.work.owns(_figs.get(r)):
+			if audio.work.owns(_figs.get(r), str(act)):
 				continue
 			audio.act(str(act), r == _role(), _near(), not first)
 

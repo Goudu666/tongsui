@@ -421,7 +421,7 @@ function freeStep(s: LifeState, c: Content, role: Role, min: number, walk: numbe
       got.t.made.work = { id: w.id, p: w.p, m: w.m, by: w.by, with: w.with, age: w.age, turn: w.turn, title: w.title, q: w.q, at: w.at };
       if (w.tag) got.t.made.work.tag = w.tag;
     }
-    if (!d.self && (got.t.lv || got.t.made || got.t.step)) f.nextVisit = Math.max(f.nextVisit, FREE_QUIET[0]);
+    if (!d.self && (got.t.lv || got.t.made || got.t.step)) f.nextVisit = FREE_QUIET[0] + freeRand(s) * FREE_QUIET[1];
     d.heard = freeHeard(d.heard, d.k, got.t.say);
     f.sum[role][d.id].n++;
     if (got.t.made && got.t.made.won !== false && !got.t.made.head) f.sum[role][d.id].made++;
@@ -485,8 +485,8 @@ function freeDawn(s: LifeState, c: Content): void {
   }
 }
 
-/** 安静多少分钟来个小岔子（平常快慢八十到一百二十秒）。升了级、做成了、有进展就重新数：热闹的时候不凑，闷的时候才来 */
-var FREE_QUIET = [240, 120];
+/** 安静多少分钟来个小岔子（平常快慢六十到七十几秒）。升了级、做成了、有进展就重新数：热闹的时候不凑，闷的时候才来 */
+var FREE_QUIET = [180, 40];
 
 /** 近来来过的岔子记几样，这几样先不来 */
 var VISIT_KEEP = 40;
@@ -513,6 +513,8 @@ function freeVisit(s: LifeState, c: Content, busy: Role[]): void {
   var can = P.visits.filter(function (v) { return past.indexOf(v.text) < 0 && (!v.ages || (age >= v.ages[0] && age <= v.ages[1])) && (!v.line || lines.indexOf(v.line) >= 0) && (!v.p || ids.indexOf(v.p) >= 0) && !(v.home && lines.indexOf("sport") >= 0); });
   var own = can.filter(function (v) { return !!v.line || !!v.p; });
   if (own.length && freeRand(s) < 0.6) can = own; // 一多半认得他在干什么
+  var fresh = can.filter(function (v) { return v.text.indexOf("{") >= 0; });
+  if (fresh.length && freeRand(s) < 0.5) can = fresh; // 一半挑当场填名字的：写死的那些留着慢慢用
   if (!can.length) { f.visited = past.slice(-Math.floor(past.length / 2)); return; }
   var v = can[Math.floor(freeRand(s) * can.length)];
   for (var i = 0; i < doing.length; i++) {
@@ -521,7 +523,7 @@ function freeVisit(s: LifeState, c: Content, busy: Role[]): void {
     if (v.spark) f.who[doing[i]]!.spark = Math.max(f.who[doing[i]]!.spark, P.spark.rounds);
   }
   f.visited = past.concat([v.text]).slice(-VISIT_KEEP);
-  f.visit = { n: (f.visit ? f.visit.n : 0) + 1, text: v.text };
+  f.visit = { n: (f.visit ? f.visit.n : 0) + 1, text: slotFill(s, c, v.text) };
 }
 
 /** 想往前走。返回 true 是这就走 */

@@ -3,9 +3,13 @@ extends Node
 ##   看书   翻页那一下纸响                      画画   起稿是铅笔，上色是画笔，抬手蘸颜料就停
 ##   弹吉他、弹琴   真弹：手生磕磕绊绊，会了，手熟了，三段都是游戏的主题；弹错、调弦的时候轻下去
 ##   拉二胡、唱歌、带合唱   一样是真拉真唱，分三段；写歌是铅笔响，哼一遍的时候真哼
+##          自己写过的歌（人生里 works 那张单子，tag 是 song）各有各的曲子（sfx/made_<哪首>.ogg，tools/audio/songs/made.py）：
+##          刚写成的那一下从头响一遍；练一阵琴弹一首；台上专弹自己的；头上冒出「《哪首》」就换成哪首
 ##   乒乓球   碰拍、碰墙、落台，照 pursuit3d.gd 的球走
 ##   羽毛球 碰拍那一下照 birdie3d.gd 的单子：杀球最响最脆，吊球、往上颠的最轻；头顶球拍子先呼一声；没接着的落地
 ##   下水游泳   蹦进去、手入水、打水、蹬水、扎猛子、泼水、歇着踩水，照 swim3d.gd 溅起来的水走；呛了一口会咳
+##   手上的活（motion3d.gd 的那几套循环，_hands 里一样一段）：炒菜的铲子和颠锅、扳子、搓衣服、写字的笔、键盘、粉笔、毛笔、棋子、
+##          搬箱子、鱼咬钩、按快门、浇花剪枝、铲土，都是手到了那一下才响，不再隔十秒放同一小段
 ##   跑步   原地颠着的脚步，歇下来喘两口        颠球、拍球   球碰着脚、碰着地的那一下
 ## 观察者（main_observer.gd）每帧喂 watch()。素材：sfx/work_*.ogg（真录音）、sfx/play_*.ogg（tools/audio/songs/practice.py，唱的是真人的嗓子）。
 ## 两个人都在弹的时候只放一个人的（自己的先），两段同一支曲子速度不同，叠着听是乱的。
@@ -13,11 +17,14 @@ extends Node
 const SFX_DIR := "res://audio/sfx/"
 ## 这几样自己出声，观察者就不再放行动音了（借来的动作带着借来的声音：练吉他会响二胡）
 const OWN := ["pore", "strum", "keys", "draw", "laps", "juggle", "dribble", "rally", "birdie", "swim", "sing", "lead", "score", "huqin"]
+## 手上的活：哪套动作 → 原来放哪几条行动音的才归这儿管（一套动作借给好多件事：买东西也是「抱着」，不该响箱子）；空的是都管
+const HANDS := {"cook": [], "chalk": [], "camera": [], "wash": ["act_wash"], "fix": ["act_work"], "write": ["act_study"], "type": ["act_typing", "act_stamp"],
+	"brush": ["act_brush"], "chess": ["act_chess"], "carry": ["act_heave", "act_sweep"], "fish": ["act_fish", "act_wade"], "busy": ["act_water"], "dig": ["act_water", "act_sand"]}
 const PLAYS := {"strum": "guitar", "keys": "piano", "huqin": "huqin", "sing": "sing", "lead": "choir", "score": "sing"}
 ## 几分功夫算「会了」、算「手熟」
 const LEVELS := [["good", 0.65], ["mid", 0.3], ["raw", 0.0]]
 const PLAY_DB := -3.0
-const LOOP_DB := {"work_pencil": -12.0, "work_brush": -12.0, "work_tread": -15.0}
+const LOOP_DB := {"work_pencil": -12.0, "work_brush": -12.0, "work_tread": -15.0, "work_sizzle": -17.0, "work_type": -9.0}
 ## 羽毛球打出去的是哪种球：[响的是什么, 多响]。录音棚里量过，杀球比吊球响二十分贝（docs/AUDIO_STUDY.md），游戏里收成八分贝，轻的也听得见
 const SHOTS := {"smash": ["work_smash_", -5.0], "clear": ["work_clear_", -8.0], "lift": ["work_clear_", -9.5], "serve": ["work_clear_", -10.0], "drive": ["work_clear_", -7.5],
 	"high": ["work_clear_", -9.0], "drop": ["work_tap_", -12.0], "tap": ["work_tap_", -13.0]}
@@ -25,14 +32,30 @@ const LATE := 0.055                   ## 画出来的球拍比单子上慢这么
 const HUSH := {"strum": ["flub", "tune"], "keys": ["flub", "page"], "draw": ["measure", "lean", "dip", "smudge"],
 	"sing": ["crack", "learn", "bow"], "lead": ["cutoff"], "huqin": ["flub", "train"], "score": ["hum", "strike", "count", "aha"]}   ## 演到这几出，手不在弦上、纸上
 const THEIRS_DB := -6.0
+const DRILL := 26.0                   ## 练这么多秒，弹一首自己的
+## 歌名当场起的那几首（vary.yaml，id 是 v_ 开头）一首一个名字，谱不过来：照歌名借一首同一样乐器的，同一个名字总是同一首
+const LEND := {
+	"guitar": ["again", "wide", "sleep", "sack", "names", "tin", "roof", "umbrella", "lamp", "stairs", "scrap", "half", "beat", "ahead"],
+	"piano": ["hush", "pigeon", "snow", "chair", "steps", "sketch", "onion", "dodge", "deaf"],
+	"huqin": ["unload", "kite", "sun", "cabbage", "horn", "bit", "river", "stone"],
+}
+const FANFARE := 4.0                  ## 写成一首，收尾那几个音（made_song）先响完，再从头弹
+const ASK_LIVES := 20.0               ## 点了一首，这么多秒里手上腾不出来就算了
 
 var audio: Node                       ## 声音导演
+var ways := {}                        ## 角色 → 爱好里的哪种做法（gr_water 浇水……），观察者每帧递来
 var playing := 0.0                    ## 琴声多响（0~1）：配乐照它让开
 
 var _was := {}                        ## 角色 → 上一帧：{what, t, …}
 var _tune: AudioStreamPlayer
 var _tune_id := ""
 var _tune_by := ""
+var _songs := {}                      ## 歌名 → {id 哪首, p 哪样乐器}：写过的歌，TA 写的也弹
+var _shelf := []                      ## 作品单子上回看见时 [几件, 末一件的号]；空的是还没看过
+var _asked := {}                      ## 角色 → [哪首, 还等几秒]：刚写成的、有人点的
+var _drilled := 0.0                   ## 练了几秒了
+var _turn := 0                        ## 弹到第几首了
+var _last := {}                       ## 哪一下 → 上一回用的是哪条
 var _loops := {}                      ## 角色 → 铅笔、画笔那条循环的播放器
 
 
@@ -43,8 +66,19 @@ func _ready() -> void:
 
 
 ## 这个人手上的事是不是这儿出声
-func owns(fig: Object) -> bool:
-	return fig != null and is_instance_valid(fig) and str(fig.get("live")) in OWN and not bool(fig.get("walking")) or fig != null and is_instance_valid(fig) and bool(fig.get("jogging"))
+func owns(fig: Object, act := "") -> bool:
+	if fig == null or not is_instance_valid(fig):
+		return false
+	return bool(fig.get("jogging")) or not bool(fig.get("walking")) and (str(fig.get("live")) in OWN or _craft(fig, act) != "")
+
+
+## 手上是哪样活（HANDS 里的名字），"" 是没有
+func _craft(fig: Object, act: String) -> String:
+	var live := str(fig.get("live"))
+	var lp := live if live != "" else str(fig.get("loop"))
+	if act == "" or not HANDS.has(lp):
+		return ""
+	return lp if HANDS[lp].is_empty() or audio.act_cue(act, "young") in HANDS[lp] else ""
 
 
 ## 每帧一回。figs：角色 → 3D 小人（没有 3D 就是空的）；gain：角色 → 离听的人多近（0~1，自己是 1）
@@ -53,8 +87,11 @@ func watch(figs: Dictionary, me: String, where: Dictionary, gain: Dictionary, de
 	for r: String in where:
 		var fig: Variant = figs.get(r)
 		var g := float(gain.get(r, 0.0))
-		var ok: bool = fig is Object and owns(fig) and g > 0.05
+		var act := str(acts.get(r, "")) if acts.get(r) != null else ""
+		var ok: bool = fig is Object and owns(fig, act) and g > 0.05
 		var what := str(fig.get("live")) if ok else ""
+		if ok and not what in OWN and not bool(fig.get("jogging")):
+			what = _craft(fig, act)
 		var st: Dictionary = _was.get(r, {})
 		if st.get("what", "") != what:
 			st = {"what": what}
@@ -63,6 +100,9 @@ func watch(figs: Dictionary, me: String, where: Dictionary, gain: Dictionary, de
 			var t := float(fig.get("loop_t"))
 			var skill := clampf(float(fig.get("skill")), 0.0, 1.0)
 			var trick := _trick(fig, what, t)
+			if HANDS.has(what):
+				t = _clock(fig, what)
+				scratch = _hands(what, r == me, g, t, float(st.get("t", t)), str(ways.get(r, "")))
 			match what:
 				"pore":
 					_pore(r, r == me, g, t, skill, trick, st)
@@ -85,19 +125,29 @@ func watch(figs: Dictionary, me: String, where: Dictionary, gain: Dictionary, de
 					if trick != str(st.get("trick", "")):
 						if trick == "train":
 							_hit("work_train", r == me, g, -8.0)
-						elif trick == "bow" and str(acts.get(r, "")) == "perform":      # 台上唱完鞠躬，底下拍手
+						elif trick == "bow" and act == "perform":      # 台上唱完鞠躬，底下拍手
 							_hit("act_claps", r == me, g, -8.0)
 					st.trick = trick
 					if by == "" or r == me:
 						by = r
-						_pick_tune(what, _voice(r, fig) if what == "sing" else str(PLAYS[what]), skill, trick, r == me, g, delta)
+						_pick_tune(what, _voice(r, fig) if what == "sing" else str(PLAYS[what]), skill, trick, r == me, g, delta, _next_song(r, what, act == "perform", _voice(r, fig)))
+						_tune_by = r
 				"score":
-					if trick == "hum" and (by == "" or r == me):
+					var fresh := _next_song(r, what, false, "") if by == "" or r == me else ""
+					if fresh != "":                                                 # 写成了：放下笔，从头弹一遍
+						by = r
+						_pick_tune(what, "", skill, "", r == me, g, delta, fresh)
+						_tune_by = r
+					elif trick == "hum" and (by == "" or r == me):
 						by = r
 						_pick_tune(what, _voice(r, fig), minf(skill, 0.6), "", r == me, g * 0.6, delta)
 					elif not trick in HUSH.score:
 						scratch = "work_pencil"
 			st.t = t
+		if _asked.has(r):
+			_asked[r][1] -= delta
+			if _asked[r][1] <= 0.0:
+				_asked.erase(r)
 		_was[r] = st
 		_scratch(r, scratch, r == me, g, delta)
 	if by == "":
@@ -108,6 +158,7 @@ func watch(figs: Dictionary, me: String, where: Dictionary, gain: Dictionary, de
 ## 页面走了、断线了：都停
 func stop() -> void:
 	_was.clear()
+	_asked.clear()
 	_tune.stop()
 	_tune_id = ""
 	playing = 0.0
@@ -231,6 +282,84 @@ func _birdie(mine: bool, g: float, fig: Object, t: float, st: Dictionary) -> voi
 			_hit(str(SHOTS[kind][0]) + ["a", "b", "c"][randi() % 3], mine, g, float(SHOTS[kind][1]))
 
 
+## 这套动作自己的钟走到第几秒：下棋两个人错开半盘（motion3d.gd 的 _pose_chess），别的照 _beat_t
+func _clock(fig: Object, what: String) -> float:
+	if what == "chess":
+		return float(fig.get("_t")) + (4.0 if str(fig.get("role")) == "mei" else 0.0)
+	return float(fig.get("loop_t")) if what == "dig" else float(fig.call("_beat_t"))
+
+
+## 每 long 秒一回，这一帧是不是刚走过第 at 秒
+static func _at(t: float, was: float, long: float, at: float) -> bool:
+	return t > was and t - was < 0.5 and floorf((t - at) / long) > floorf((was - at) / long)
+
+
+## 手上的活。几秒一圈、第几秒手到，和 motion3d.gd 里同名那一段是同一个数。回来的是该铺着哪条循环
+func _hands(what: String, mine: bool, g: float, t: float, was: float, way: String) -> String:
+	match what:
+		"cook":
+			if _at(t, was, 5.0, 4.05):                      # 颠一下锅，油跟着炸开
+				_hit("work_toss", mine, g, -12.0)
+			elif _at(t, was, TAU / 4.6, 0.3) and fmod(t, 5.0) < 3.9 and randf() < 0.75:
+				_hit(_one("work_scrape_", "abc"), mine, g, -19.0)
+			return "work_sizzle"
+		"fix":
+			if _at(t, was, 1.5, 0.12):
+				_hit(_one("work_wrench_", "abc"), mine, g, -15.0)
+			elif _at(t, was, 1.5, 1.38) and randf() < 0.4:
+				_hit("work_clink", mine, g, -22.0)
+		"wash":
+			if _at(t, was, PI / 5.2, 0.0):
+				_hit(_one("work_rub_", "abc"), mine, g, -16.0)
+		"write":                                            # 一行写到头挪回来，想不出来的时候停笔
+			var think := fmod(t + 2.0, 11.0)
+			return "work_pencil" if fmod(t, 3.2) < 2.75 and (think < 8.2 or think > 10.8) else ""
+		"type":                                             # 低头找键的时候手慢下来
+			return "work_type" if sin(t * 0.8) > -0.6 else ""
+		"chalk":
+			if fmod(t, 7.0) < 5.3 and _at(t, was, TAU / 8.0, 0.2):
+				_hit(_one("work_chalk_", "abcd"), mine, g, -15.0)
+		"brush":
+			if _at(t, was, 2.6, 0.3):
+				_hit(_one("work_ink_", "ab"), mine, g, -17.0)
+		"chess":
+			if _at(t, was, 8.0, 2.42):
+				_hit(_one("work_stone_", "abc"), mine, g, -11.0)
+		"carry":
+			if _at(t, was, 4.2, 3.55):
+				_hit(_one("work_box_", "ab"), mine, g, -17.0)
+		"fish":
+			if _at(t, was, 8.0, 6.25):
+				_hit("work_reel", mine, g, -19.0)
+			elif _at(t, was, 8.0, 6.75) and randf() < 0.6:
+				_hit("work_dunk", mine, g, -20.0, 1.2)
+		"camera":
+			if _at(t, was, 6.0, 2.53):
+				_hit(_one("work_shutter_", "ab"), mine, g, -12.0)
+			elif _at(t, was, 6.0, 4.3) and randf() < 0.6:   # 放下来，过一格胶卷
+				_hit("work_wind", mine, g, -19.0)
+		"dig":
+			if fmod(t, 5.6) < 4.0 and _at(t, was, 5.6, floorf(fmod(t, 5.6) / 1.33) * 1.33 + 0.32):
+				_hit(_one("work_soil_", "abc"), mine, g, -15.0)
+		"busy":                                             # 伺候花草：浇一遍，剪两下，松松土
+			var step := int(floorf(t / 2.4)) % 5
+			if _at(t, was, 2.4, 0.2):
+				var tool := "snip" if way == "gr_prune" else "pour" if way == "gr_water" or step < 2 else "snip" if step < 4 else "soil"
+				_hit(_one("work_%s_" % tool, "abc" if tool == "soil" else "ab"), mine, g, -13.0 if tool == "snip" else -17.0)
+			elif way == "gr_prune" and _at(t, was, 2.4, 1.1):
+				_hit(_one("work_snip_", "ab"), mine, g, -14.0)
+	return ""
+
+
+## 同一下有几条录音，随便挑一条，别连着两回一样
+func _one(stem: String, takes: String) -> String:
+	var k := randi() % takes.length()
+	if takes[k] == _last.get(stem, ""):
+		k = (k + 1) % takes.length()
+	_last[stem] = takes[k]
+	return stem + takes[k]
+
+
 ## 水里的声音跟着溅起来的水走（swim3d.gd 的 splashes，pool3d.gd 每帧收走一回，所以一朵水花只听见一回）。回来的是该铺着哪条循环
 func _swim(r: String, mine: bool, g: float, fig: Object, delta: float, st: Dictionary, seen: bool) -> String:
 	var pool: Object = fig.call("_everyday").pool()
@@ -299,21 +428,82 @@ static func _voice(r: String, fig: Object) -> String:
 	return "sing_m" if r == "qing" and str(fig.get("stage")) != "childhood" else "sing_f"
 
 
-func _pick_tune(what: String, kind: String, skill: float, trick: String, mine: bool, g: float, delta: float) -> void:
-	var id := "play_%s_%s" % [kind, level_of(skill, _tune_id.get_slice("_", _tune_id.get_slice_count("_") - 1) if _tune_id.begins_with("play_" + kind) else "")]
+## 观察者每帧递来这辈子的作品单子（LifeState.works）。多出来一首歌，就是刚写成的
+func written(works: Array) -> void:
+	var now := [works.size(), int(works[-1].get("id", 0)) if not works.is_empty() and works[-1] is Dictionary else 0]
+	if now == _shelf:
+		return
+	var known := int(_shelf[1]) if not _shelf.is_empty() else 1 << 30
+	_shelf = now
+	_songs.clear()
+	for w: Variant in works:
+		if not w is Dictionary or str(w.get("tag", "")) != "song":
+			continue
+		_songs[str(w.get("title", ""))] = {"id": tune_of(w), "p": str(w.get("p", ""))}
+		if int(w.get("id", 0)) > known:
+			_asked[str(w.get("by", ""))] = [tune_of(w), ASK_LIVES + FANFARE]
+
+
+## 这一件是哪首曲子
+static func tune_of(w: Dictionary) -> String:
+	var id := str(w.get("m", ""))
+	if not id.begins_with("v_") or not LEND.has(str(w.get("p", ""))):
+		return id
+	var lend: Array = LEND[str(w.p)]
+	return str(lend[str(w.get("title", "")).hash() % lend.size()])
+
+
+## 头上冒出一首歌的名字：手上就换成那一首
+func named(r: String, say: String) -> void:
+	var title := say.get_slice("《", 1).get_slice("》", 0) if say.contains("《") else ""
+	if _songs.has(title):
+		_asked[r] = [str(_songs[title].id), ASK_LIVES]
+
+
+## 接下来弹哪一首自己写的；"" 是接着练琴。正弹着的那首弹完为止，除非又点了别的
+func _next_song(r: String, what: String, stage: bool, voice: String) -> String:
+	var on := _tune_id if _tune_id.begins_with("made_") and _tune.playing and _tune_by == r else ""
+	if not _asked.has(r) and on == "" and what != "score" and (stage or _drilled >= DRILL):
+		var mine: Array = []
+		for title: String in _songs:
+			if _songs[title].p == str(PLAYS[what]) and _file_of(_songs[title].id, voice) != "":
+				mine.append(_songs[title].id)
+		if not mine.is_empty():
+			_turn += 1
+			_asked[r] = [mine[_turn % mine.size()], ASK_LIVES]
+	if _asked.has(r) and float(_asked[r][1]) <= ASK_LIVES:
+		var want := _file_of(str(_asked[r][0]), voice)
+		if want != "" and want != on:
+			return want
+		_asked.erase(r)
+	return on
+
+
+## 那首歌的录音。唱的分男声女声
+func _file_of(id: String, voice: String) -> String:
+	for f: String in ["made_" + id, "made_%s_%s" % [id, "m" if voice == "sing_m" else "f"]]:
+		if ResourceLoader.exists(SFX_DIR + f + ".ogg"):
+			return f
+	return ""
+
+
+func _pick_tune(what: String, kind: String, skill: float, trick: String, mine: bool, g: float, delta: float, song := "") -> void:
+	var id := song if song != "" else "play_%s_%s" % [kind, level_of(skill, _tune_id.get_slice("_", _tune_id.get_slice_count("_") - 1) if _tune_id.begins_with("play_" + kind) else "")]
 	if id != _tune_id:
 		if _tune.playing and _tune.volume_db > -45.0:       # 先把上一段收下去
 			_fade_tune(-60.0, delta)
 			return
-		var s := _loop_stream(id)
+		var s := _loop_stream(id) if song == "" else audio._load(id) as AudioStream
 		if s == null:
 			return
 		_tune_id = id
+		_drilled = 0.0
 		_tune.stream = s
-		_tune.volume_db = -45.0
+		_tune.volume_db = -45.0 if song == "" else PLAY_DB - 12.0
 		_tune.play()
 	elif not _tune.playing:
 		_tune.play()
+	_drilled += delta
 	_tune.bus = "Steps" if mine else "Theirs"
 	_fade_tune(PLAY_DB + (0.0 if mine else THEIRS_DB) + linear_to_db(g) - (20.0 if trick in HUSH[what] else 0.0), delta)
 

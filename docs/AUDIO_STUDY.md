@@ -110,6 +110,7 @@
 - 混音：Izhaki《Mixing Audio》；SOS [十项检查](https://www.soundonsound.com/sound-advice/10-essential-mix-checks)、[远近](https://www.soundonsound.com/techniques/how-create-depth-field-your-mixes)、[混响怎么调](https://www.soundonsound.com/techniques/how-optimise-your-reverb-treatments)；iZotope 的混音词表
 - 编曲：SOS [流行乐编曲](https://www.soundonsound.com/techniques/arranging-pop)、[编曲救混音](https://www.soundonsound.com/techniques/mix-rescue-strong-arrangements)、《Making Arrangements》二三篇、《Top Brass》；Hit Songs Deconstructed 2017 年结构统计
 - 鼓和律动：SOS《Programming Realistic Drum Parts》；Witek 等 2014，[切分和想动的关系](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3989225/)；Jakubowski 等 2016，什么样的旋律钻耳朵
+- 词和曲：Kirby [汉语、粤语歌里声调和旋律怎么对](https://www.phonetik.uni-muenchen.de/~jkirby/docs/kirby2023comparative.pdf)、[Language Log 的讨论](https://languagelog.ldc.upenn.edu/nll/?p=69330)、MusicRadar [重复着写的钩子](https://www.musicradar.com/how-to/songwriting-repeated-hooks)
 - 第二轮编曲：Open Music Theory [配器的几条根本](https://viva.pressbooks.pub/openmusictheory/chapter/core-principles-of-orchestration/)、Game Developer [竖着叠的配乐](https://gamedeveloper.com/audio/arrangement-for-vertical-layers-pt-2)、MusicRadar [编曲的小办法](https://www.musicradar.com/how-to/creative-music-arranging-tips)
 - 羽毛球：[杀球和吊球各多响](https://www.frontiersin.org/journals/human-neuroscience/articles/10.3389/fnhum.2021.779343/full)、Cross [拍弦的松紧和音高](https://www.physics.sydney.edu.au/~cross/String%20sounds/StringTension.htm)
 - 游戏：IESD 响度建议；Wwise 的环境声做法；《黑色洛城》《旗帜传说》《动物森友会》《女神异闻录 5》的访谈
@@ -126,6 +127,7 @@
 | [Swirly Drums](https://github.com/sfzinstruments/karoryfer.swirly-drums) | 独立摇滚的鼓，刷子、小打击乐 | CC0 | 老年两首的鼓刷 |
 | [Black And Blue Basses](https://github.com/sfzinstruments/karoryfer.black-and-blue-basses)、[Growlybass](https://github.com/sfzinstruments/karoryfer.growlybass)、[Meatbass](https://github.com/sfzinstruments/karoryfer.meatbass) | 电贝斯两把，低音提琴一把 | CC0 | 贝斯 |
 | [Emilyguitar](https://github.com/sfzinstruments/karoryfer.emilyguitar)、[Shinyguitar](https://github.com/sfzinstruments/karoryfer.shinyguitar) | 电吉他干声，空心爵士吉他 | CC0 | 清音和失真吉他、爵士吉他 |
+| [Spanish classical guitar](https://github.com/freepats/spanish-classical-guitar)（FreePats） | 古典吉他，尼龙弦 | CC0 | 练琴声、玩家写的歌、《周末买菜》《二八大杠》《葡萄架》等六首里的吉他 |
 | [Weresax](https://github.com/sfzinstruments/karoryfer.weresax) | 中音萨克斯 | CC0 | 萨克斯 |
 | [Splendid Grand Piano](https://github.com/sfzinstruments/SplendidGrandPiano) | 斯坦威 | 公有领域 | 钢琴 |
 | [jRhodes3d](https://github.com/sfzinstruments/jlearman.jRhodes3d) | 1977 年的 Rhodes 电钢 | 录音 CC BY 4.0，拿来做音乐 CC0 | 电钢 |
@@ -155,5 +157,23 @@
 **压得够不够清楚**：拿掩蔽模型算编码的杂音比听得见的线高多少。六条分轨各压各的，杂音会加起来：合着 140 到 220 kbps，听着只有单条 80 kbps 的样子，大头在鼓和贝斯。鼓和贝斯从 Q 0.5 提到 1.5，杂音少 1.5 dB 上下，多占四兆多；再往下压歌省不出体积，只会更脏。
 
 **羽毛球**：找不到能用的录音，照物理算。球拍的弦比网球拍细得多、绷得紧，拍面的音在 1.1 到 1.2 kHz（网球拍 600 Hz 上下）；杀球比吊球响二十分贝左右，球头是软木，响得短。游泳全是真水声：入水、划水、蹬水、泼水、呛水各是一条录音。
+
+**玩家写的歌**（12-28，第三轮）：人生里写得出的四十六首，原先弹的都是主题，现在各有各的曲子（`songs/made.py`）。
+
+- **字和旋律**：汉语一句词的声调往哪儿走，旋律跟着走最顺；拧着来（字往上、音往下）听着像念错字。量过八对同曲异词的歌，粤语只有 5% 是拧着的，国语 25%（Kirby 2023）。我们一个字一个音地对过（`python3 -m songs.made --check`），二十七首有词的里头平均 6%。
+- **曲子照那句话写**：《敲三下》唱「敲一下」就敲一下琴箱，两下敲两下；《退潮》每一遍少两个音；《五十四级》五十四个音，歇两回；《空椅子》每四小节空一拍；《关门声》哐完就低了半音，再没回来；《慢半拍》两个声部差半拍，末一句才合上；《两只手》是差半小节的卡农；《没名字的一段》《半页草稿》写到一半就停。
+- **换真琴**：算出来的钢弦，听音模型听成古筝、大键琴；换成 FreePats 那把录音的古典吉他，练琴声爱听 6.88 → 7.84，《周末买菜》+0.17，《二八大杠》+0.06。二胡本来是小提琴录音加鼻音，又尖又干；改用中提琴，写的那几首从 4.5～6.8 到 6.5～7.6。真二胡的可用录音没找到。
+
+**动作声换真录音**（12-28，第四轮）：六十多样动作声，原来只有九样是真录音。
+
+- 拿听音模型一样样认（`ear.py --want`，前五名里有就算对，答案写在 `ear_want.json`）：算出来的那一版，放鸽子听成爆炸、滑旱冰听成开枪、扫地听成拍照、浇花听成放炮，五十六样只认得 20 样。四十一样换成 FSD50K 的真录音，认得 49 样。
+- 一件事不止一声：切三刀、下锅、翻两铲。`field.json` 的 `mix` 把几条录音拼成一件事，每段先放到一样的峰值再分轻重；底噪大的先压底噪（`clean`），压过头会把脚步声也压没，压不动就换一条录音。
+- 剩下认不出的七样（洗牌、下棋、手柄、剪头发、敲门、跳绳、放风筝）：本来就轻、短，没有上下文人也难认。
+- 单看录音质量分，真录音比算出来的低一点（6.8 → 6.5）：真录音有房间味。这里先要像，不追分。
+
+**做一下午的事，声音要跟着手走**：行当、做饭、养花、下棋一做就是几个钟头，原来隔七到十二秒放同一小段。
+
+- 听烦了不是因为响，是因为一模一样。[做游戏声音的人给每一下配几个变体、一层层拼](https://www.asoundeffect.com/game-audio-immersion/)，也提醒变体里不能有一条特别扎耳朵的，那条会一直被认出来。
+- 声音和画面差多少看得出来：[国际电联量过](https://en.wikipedia.org/wiki/Audio-to-video_synchronization)，声音早到 45 毫秒、晚到 125 毫秒就露馅。所以每条录音从最响的那一下往前只留几十毫秒。
 
 **这些分不是人的耳朵**：模型学的是大家打的平均分，对「像不像这个地方、这个岁数」一无所知。它只用来找毛病和比两版，拿主意还得靠听。

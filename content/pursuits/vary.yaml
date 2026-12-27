@@ -91,3 +91,58 @@ makes:
     - { way: sp_sw_frog, title: "{who}教的一下", rounds: 7, text: "{who}站在岸上比划，蹬完等一等。照着试，真往前多滑了一截。" }
     - { way: sp_sw_cross, title: "{when}过的河", rounds: 8, text: "上了岸，{who}递过来一个{thing}，说歇会儿再往回游。" }
     - { way: sp_sw_free, title: "{when}的两千米", rounds: 8, text: "数着趟数，数到后来跟{who}说的对不上，按少的算。" }
+  cook:
+    - { way: ck_wash, title: "一把{place}买的菜", rounds: 4, text: "{who}说这把是{when}刚摘的。择到末了，根上还带着泥。" }
+    - { way: ck_noodle, title: "{when}的一碗面", rounds: 5, tag: dish, text: "{who}闻着味儿来了，坐下就吃，碗底刮得干干净净。" }
+    - { way: ck_fry, title: "{who}教的一道菜", rounds: 5, tag: dish, text: "在{place}站着听来的，三句话。回来照着炒，是那个味儿。" }
+    - { way: ck_jar, title: "{when}封的一坛", rounds: 5, tag: dish, text: "坛口拿{thing}压着。{who}天天来问，好了没有。" }
+    - { way: ck_table, title: "请{who}的一桌", rounds: 6, tag: feast, text: "凳子不够，有人坐在{thing}上。菜一上来，谁也不说话了。" }
+    - { way: ck_soup, title: "{when}的一锅汤", rounds: 6, tag: dish, text: "从{when}守到开锅，盛头一碗，端给{who}。" }
+    - { way: ck_shop, title: "{who}点的菜", rounds: 6, text: "单子上没有这道。{who}说从前在{place}吃过，你试着做出来了。" }
+    - { way: ck_book, title: "{who}说的方子", rounds: 6, tag: recipe, text: "记在菜谱里，旁边画了个{thing}，怕忘了是谁说的。" }
+    - { way: ck_teach, title: "{who}炒的头一盘", rounds: 6, text: "手抖，盐搁了两回。你尝了一口，说，行，再来。" }
+  grow:
+    - { way: gr_sprout, title: "{thing}里发的芽", rounds: 4, tag: plant, text: "没地方搁，找了个{thing}。{who}路过，说这也能长。" }
+    - { way: gr_water, title: "{when}开的一朵", rounds: 5, tag: plant, text: "{who}头一个看见的，喊你下来看，声音压得很低。" }
+    - { way: gr_seed, title: "{place}收的花籽", rounds: 5, text: "包在纸里，写了日子。分了一半给{who}。" }
+    - { way: gr_pot, title: "种在{thing}里的花", rounds: 5, tag: plant, text: "{thing}漏了个眼，正好走水。{who}说它比原来有用。" }
+    - { way: gr_prune, title: "给{who}剪的一枝", rounds: 5, tag: plant, text: "{who}插在{thing}旁边，隔天来说，又开了一朵。" }
+    - { way: gr_split, title: "分给{who}的一盆", rounds: 5, tag: plant, text: "{when}送过去的。后来在{place}看见，长得比你那盆还好。" }
+    - { way: gr_roof, title: "{when}摘的一篮", rounds: 6, text: "从楼顶提下来，走到底楼剩半篮。{who}抓得最多。" }
+    - { way: gr_sit, title: "{when}闻见的香", rounds: 6, text: "不知哪盆开了。{who}在楼底下也闻见了，抬头找。" }
+    - { way: gr_sell, title: "{who}买走的一盆", rounds: 6, tag: plant, text: "挑了半天，要了最歪的那盆，说跟{place}那棵树一个样。" }
+    - { way: gr_teach, title: "救活{who}那盆", rounds: 6, text: "抱来的时候就剩一根杆。{when}冒了芽，{who}差点哭了。" }
+  chess:
+    - { way: ch_look, title: "{when}看的一盘", rounds: 5, text: "{who}对着个生人下，棋盘边上搁着{thing}，谁也没碰。" }
+    - { way: ch_self, title: "{thing}上摆的一盘", rounds: 5, text: "没有棋盘，拿{thing}比划的。自己赢了自己，不知道该不该高兴。" }
+    - { way: ch_puzzle, title: "{who}摆的残局", rounds: 5, tag: puzzle, text: "在{place}摆的，说没人解得开。你蹲到{when}，解开了。" }
+    - { way: ch_mail, title: "{when}寄来的一步", rounds: 6, text: "明信片上画着{place}，背面就一步棋。想了两天才回。" }
+    - { way: ch_fast, title: "在{place}下的快棋", rounds: 7, text: "一边下一边数秒，{who}数得比表还快。" }
+    - { way: ch_blind, title: "{when}的盲棋", rounds: 7, text: "从{place}走回家，一路报着步子。{who}听了半天，以为你在对暗号。" }
+    - { way: ch_teach, title: "{who}赢的头一盘", rounds: 7, text: "赢了你，不信，又数了一遍子。拿{thing}敲了三下当锣。" }
+  photo:
+    - { way: ph_snap, title: "{who}没看镜头", rounds: 4, tag: photo, text: "站在{place}，正低头找{thing}。这样照着反倒像。" }
+    - { way: ph_light, title: "{when}的{place}", rounds: 5, tag: photo, text: "等了好一会儿。光从{place}那头过来，就停了一下。" }
+    - { way: ph_place, title: "{place}，{when}", rounds: 5, tag: photo, text: "同一个地方，这回多了个{thing}。翻出旧的一张，对着看。" }
+    - { way: ph_street, title: "{who}和{thing}", rounds: 5, tag: studio, text: "问能不能照，先把{thing}擦了擦，才点的头。" }
+    - { way: ph_dark, title: "水里出来的{place}", rounds: 5, tag: bw, text: "先出来的是{place}的房檐，末了才是{who}，正往外走。" }
+    - { way: ph_studio, title: "{who}的一张相", rounds: 6, tag: studio, text: "抱着{thing}来照的，不肯放下。那就一起照。" }
+    - { way: ph_series, title: "一套《{thing}》", rounds: 7, tag: photo, text: "跑了半座城，照了十二家的{thing}，没有两个一样。" }
+    - { way: ph_mend, title: "{who}的老照片", rounds: 6, tag: studio, text: "补到末了，认出后头是{place}。{who}看了很久。" }
+    - { way: ph_show, title: "挂在{place}的一张", rounds: 6, tag: photo, text: "{who}天天路过，天天站一会儿。没说为什么。" }
+    - { way: ph_teach, title: "{who}照的一张", rounds: 6, tag: photo, text: "照的是{place}，歪的。你说别扶正，就要这个歪。" }
+  visit:
+    - { way: fk_all_sit, title: "{who}家的新闻", rounds: 5, text: "说是{when}的事，传到{place}已经换了三个样。" }
+    - { way: fk_ding_fish, title: "{when}的鱼漂", rounds: 6, text: "半天没动。丁大爷说，等着就是钓鱼。钓上来个{thing}。" }
+    - { way: fk_he_shop, title: "{who}的头", rounds: 5, text: "贺师傅剪着，说着{place}的事。你扫地，扫出一枚{thing}。" }
+    - { way: fk_tian_veg, title: "{when}的一筐菜", rounds: 5, text: "择到底下，翻出个{thing}。田壮说，那是上回丢的。" }
+    - { way: fk_wei_brag, title: "拿{thing}发财", rounds: 6, text: "魏来说要在{place}卖{thing}，算了一晚上，赔的。" }
+    - { way: fk_fang_walk, title: "{when}的夜路", rounds: 6, text: "走到{place}，方小雨说了句什么，正好有车过去，没听清。" }
+    - { way: fk_qin_sing, title: "{place}的一嗓子", rounds: 6, text: "秦燕对着{place}喊了一声，{who}在那头应了。" }
+    - { way: fk_duan_box, title: "一箱{thing}", rounds: 6, text: "段飞说送到{place}，抬了四层楼。{who}开的门，给了两个橘子。" }
+    - { way: fk_tian_hall, title: "{who}坐的那桌", rounds: 6, text: "{when}来的，要了碗热的。走的时候把{thing}落下了，追出去还的。" }
+    - { way: fk_wei_haul, title: "一车{thing}", rounds: 6, text: "跟魏来拉到{place}，{when}才回。路上唱了一道。" }
+    - { way: fk_he_blade, title: "给{who}刮的脸", rounds: 7, text: "贺师傅站在后头看，一句没说。刮完了，把{thing}递给你。" }
+    - { way: fk_duan_ride, title: "送到{place}的一单", rounds: 6, text: "收件的是{who}，里头是个{thing}。说等了三个月。" }
+    - { way: fk_tian_dish, title: "菜名叫《{when}》", rounds: 6, text: "田壮起的。{who}尝了，说名字比菜好，菜也行。" }
+    - { way: fk_all_dump, title: "端给{who}的一碗", rounds: 6, text: "碗还回来的时候，里头搁着个{thing}。" }

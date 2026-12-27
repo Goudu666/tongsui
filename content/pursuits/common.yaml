@@ -280,7 +280,37 @@ visits:
   - { p: photo, text: 有人冲镜头招手，招完才看清不认识, mood: 7 }
   - { p: photo, text: 猫在屋檐上站住，等你照完才走, spark: true }
 
-# 头上冒的话里当场拼的那一份（server/src/pursuit_echo.ts）：{work} 做过的一样、{hours} 练了多少个钟头、{ta} 对门的名字、{way} TA 正做的、{hobby} 和 {lv} TA 做哪样几级。when 几点到几点
+  # 当场填的
+  - { text: "{who}路过，往这边看了一眼", mood: 3 }
+  - { text: "{who}塞过来一把瓜子", mood: 5 }
+  - { text: "{who}问{thing}修好了没有", mood: 3 }
+  - { text: "窗台上不知谁搁了个{thing}", mood: 4 }
+  - { text: "{who}在底下喊，说{place}出太阳了", mood: 5 }
+  - { home: true, text: "翻抽屉，翻出从前那个{thing}", mood: 5 }
+  - { home: true, text: "{who}来借{thing}，站着说了会儿话", mood: 5 }
+  - { text: "{who}在{place}绊了一下，先笑了", mood: 4 }
+  - { text: "有人从{place}捎来一句话，说都好", mood: 6 }
+  - { text: "{who}家的猫叼走一个{thing}", mood: 6 }
+  - { text: "{place}那边放了一挂鞭", mood: 4 }
+  - { text: "{who}说，{when}准下雨，你信吗", mood: 3 }
+  - { text: "地上有个{thing}，等了半天没人来认", mood: 3 }
+  - { line: music, text: "{who}跟着哼，哼到别处去了", mood: 6 }
+  - { line: music, text: "{place}有人应了一嗓子，正好在调上", mood: 6 }
+  - { line: paint, text: "{who}在后头站着，说像，又说不像", mood: 5 }
+  - { line: paint, text: "{thing}上落了一点颜色，没舍得擦", mood: 4 }
+  - { line: read, text: "书里掉出张条：去{place}", mood: 6 }
+  - { line: read, text: "{who}问看的什么，你把封皮给人家看", mood: 4 }
+  - { line: study, text: "{who}说，念书的人，吃个这个", mood: 6 }
+  - { line: study, text: "草稿纸背面，有人画了个{thing}", mood: 5 }
+  - { line: sport, text: "{who}停下来，看你做完这一组才走", mood: 5 }
+  - { line: sport, text: "球场边搁着个{thing}，不知谁的", mood: 3 }
+  - { line: work, text: "{who}找过来，专等你这个窗口", mood: 6 }
+  - { line: work, text: "抽屉里那个{thing}，还是头一天来那会儿的", mood: 5 }
+  - { line: live, text: "{who}趴在门口闻了半天，问这是什么", mood: 6 }
+  - { line: live, text: "拿{thing}垫了一下，不晃了", mood: 3 }
+  - { line: folk, text: "{who}也搬了凳子过来听", mood: 6 }
+  - { line: folk, text: "说着说着，说到{place}那年的事", mood: 5 }
+# 头上冒的话里当场拼的那一份（server/src/pursuit_echo.ts）：{work} 做过的一样、{hours} 练了多少个钟头、{ta} 对门的名字、{way} TA 正做的、{hobby} 和 {lv} TA 做哪样几级、{who} {thing} {place} {when} 照 vary.yaml 的几栏当场挑。when 几点到几点
 echoes:
   - { text: "{work}那回，也是这么个天。" }
   - { text: "又想起{work}了。" }
@@ -359,3 +389,93 @@ echoes:
   - { line: sport, when: [12, 14], text: "地都晒烫了。" }
   - { line: sport, when: [17, 19], text: "影子拉得比我长。" }
   - { line: sport, when: [19, 22], text: "天都黑了，还看得清。" }
+  # {who} {thing} {place} {when} 是 vary.yaml 里那几栏，当场挑一个
+  - { text: "{who}刚从底下过去了。" }
+  - { text: "{who}又在{place}跟人说话呢。" }
+  - { text: "想起{place}那个{thing}。" }
+  - { text: "{when}也这么做过一回。" }
+  - { text: "家里那个{thing}，该拾掇了。" }
+  - { text: "{who}要是在，准得说两句。" }
+  - { text: "等会儿去{place}走走。" }
+  - { text: "{thing}搁哪儿了来着。" }
+  - { text: "听见{place}那头有人笑。" }
+  - { text: "{who}借的{thing}还没还。" }
+  - { line: music, text: "这一段像{who}走路。" }
+  - { line: music, text: "{place}那股回声，学不来。" }
+  - { line: music, text: "{when}听这个正好。" }
+  - { line: music, text: "有个音像{thing}掉地上。" }
+  - { line: music, text: "这一句给{who}听听。" }
+  - { line: music, text: "在{place}准能招来一圈人。" }
+  - { line: study, text: "拿{thing}打个比方就懂了。" }
+  - { line: study, text: "{who}都会背头一句了。" }
+  - { line: study, text: "这题像在{place}绕圈。" }
+  - { line: study, text: "{when}那天要会这个就好了。" }
+  - { line: study, text: "记不住，就想成{thing}。" }
+  - { line: study, text: "写字的手比{thing}还沉。" }
+  - { line: read, text: "书里这人，真像{who}。" }
+  - { line: read, text: "这一页写的像{place}。" }
+  - { line: read, text: "书里也有个{thing}。" }
+  - { line: read, text: "{who}说这本看哭过。" }
+  - { line: read, text: "{when}再看一遍。" }
+  - { line: read, text: "看到这儿，想去{place}了。" }
+  - { line: paint, text: "{place}的影子是紫的。" }
+  - { line: paint, text: "{who}的脸，三笔就像。" }
+  - { line: paint, text: "{thing}最难画，全是弯。" }
+  - { line: paint, text: "{when}的天是什么色。" }
+  - { line: paint, text: "下回画{place}。" }
+  - { line: paint, text: "把{thing}也添进去。" }
+  - { line: sport, text: "{who}在边上数着呢。" }
+  - { line: sport, text: "够跑到{place}一个来回了。" }
+  - { line: sport, text: "腿上像绑着个{thing}。" }
+  - { line: sport, text: "{when}也没落下。" }
+  - { line: read, text: "{who}要是书里的人，得排第二页。" }
+  - { line: read, text: "拿{thing}压着页。" }
+  - { line: read, text: "这段念给{who}听。" }
+  - { line: read, text: "像是在{place}写的。" }
+  - { line: music, text: "{thing}一响，正好是个 A。" }
+  - { line: music, text: "{who}准听得出弹错了。" }
+  - { line: music, text: "{when}的调子，慢一点。" }
+  - { line: music, text: "想着{place}，手就松了。" }
+  - { line: music, text: "这几个音像{who}叫人吃饭。" }
+  - { line: live, text: "{who}要是闻见了，准得来。" }
+  - { line: live, text: "这个搁{thing}旁边正好。" }
+  - { line: live, text: "给{who}留一份。" }
+  - { line: live, text: "{when}得多备点。" }
+  - { line: live, text: "{place}有卖更新鲜的。" }
+  - { line: live, text: "跟{who}学的这一手。" }
+  - { line: live, text: "用{thing}也凑合。" }
+  - { line: live, text: "拿到{place}去晒晒。" }
+  - { line: live, text: "{who}那儿缺一样，回头送去。" }
+  - { line: live, text: "{when}弄的最好。" }
+  - { line: sport, text: "做完去{place}喝口水。" }
+  - { line: sport, text: "{who}说我腿脚利索。" }
+  - { line: sport, text: "{place}那头的风凉快。" }
+  - { line: sport, text: "一口气能到{place}。" }
+  - { line: sport, text: "{who}也来了，在后头。" }
+  - { line: sport, text: "{thing}要是有我这劲就好了。" }
+  - { line: sport, text: "输给{who}那回，还记着。" }
+  - { line: sport, text: "{when}的地滑，当心。" }
+  - { line: sport, text: "{who}让我慢点。" }
+  - { line: sport, text: "想着{place}的凉粉，又来一组。" }
+  - { line: sport, text: "等练出来，扛{thing}上楼不喘。" }
+  - { line: sport, text: "{when}练的，今天用上了。" }
+  - { line: sport, text: "{who}昨天也来了。" }
+  - { line: sport, text: "出完汗去{place}吹风。" }
+  - { line: work, text: "{who}上午来过一趟。" }
+  - { line: work, text: "这活比{when}那回顺。" }
+  - { line: work, text: "{place}那头也在忙。" }
+  - { line: work, text: "谁把{thing}落这儿了。" }
+  - { line: work, text: "干完去{place}吃口热的。" }
+  - { line: work, text: "{who}说我手快了。" }
+  - { line: live, text: "这个给{who}留一份。" }
+  - { line: live, text: "拿{thing}凑合使也行。" }
+  - { line: live, text: "{place}那家的，没这个好。" }
+  - { line: live, text: "{when}弄这个最合适。" }
+  - { line: live, text: "这一手是{who}教的。" }
+  - { line: live, text: "改天拿到{place}去显摆。" }
+  - { line: folk, text: "{who}也打这儿过。" }
+  - { line: folk, text: "听说{place}那边又热闹了。" }
+  - { line: folk, text: "这家的{thing}还是老样子。" }
+  - { line: folk, text: "{when}那回也坐在这儿。" }
+  - { line: folk, text: "{who}的事，回头再说。" }
+  - { line: folk, text: "走的时候捎上{thing}。" }

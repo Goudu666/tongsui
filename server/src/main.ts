@@ -56,7 +56,7 @@ var TANDEM_SINCE_PROTOCOL = 10;
 var EMOTE_SINCE_PROTOCOL = 11;
 /** 认增量的安装包每隔这么多回 WORLD 收一回整份（5 秒）：万一哪一回没并上，最多错这么久 */
 var WORLD_KEYFRAME_EVERY = 25;
-var CONTENT_CHUNK = 48000; // content_get 一次回多少个字符：整份内容约 17 万字符，分几次取，不撞单条消息的大小上限
+var CONTENT_CHUNK = 48000; // content_get 一次回多少个字符：整份内容两百多万字符，分几十次取，不撞单条消息的大小上限（客户端最多取 200 次）
 
 /** 客户端 ↔ 服务端消息号，client/scripts/net/protocol.gd 里保持一致 */
 var OP = {

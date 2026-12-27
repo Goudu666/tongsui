@@ -52,6 +52,9 @@ SCANS = {
     "barrel_stove": ("barrel_stove", 1300, 2, 0, 1.0, [], "#5a5450"),
     "tea_table_old": ("chinese_tea_table", 700, 1, 0, 1.0, [], "#7e3b2c"),
     "duck_toy": ("rubber_duck_toy", 500, 2, 0, 1.0, [], "#f0b93a"),
+    "microscope": ("vintage_microscope", 1400, 3, 0, 1.0, [], ""),
+    "bust": ("marble_bust_01", 1300, 1, 0, 1.0, [], "#d9d2c2"),
+    "board_stand": ("standing_chalkboard_01", 900, 3, 0, 1.0, [], ""),
 }
 
 

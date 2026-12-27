@@ -102,7 +102,16 @@ func _initialize() -> void:
 				f.animate(0.05)
 			_need(f.height > (1.0 if stage == "childhood" else 1.4), "%s %s 的身高不对" % [role, stage])
 			# 站直了耳朵大致在肩的正上方（老人背弯，宽一点；老年小满的身形就是驼的，再宽一点，见 acting3d.gd 的 FORM）；捧着书看上半天，身子不会越弯越低
-			_need(_ahead(f) < (0.03 if stage != "old" else (0.115 if role == "qing" else 0.09)), "%s %s 站着时头往前探了 %.0f 毫米" % [role, stage, _ahead(f) * 1000.0])
+			# 站着的人本来就前后晃（真人动作的底子），只看一眼会碰运气：换十二个起头，每回重新站一个，取平均
+			var ahead := 0.0
+			for q in 12:
+				var g := _build(role, stage)
+				g._seed = 0.05 + q * 0.52
+				for i in 30:
+					g.animate(0.05)
+				ahead += _ahead(g) / 12.0
+				g.free()
+			_need(ahead < (0.03 if stage != "old" else (0.115 if role == "qing" else 0.09)), "%s %s 站着时头往前探了 %.0f 毫米" % [role, stage, ahead * 1000.0])
 			var tall: float = f._rel(f.j.head).origin.y
 			f.loop = "read"
 			for i in 240:

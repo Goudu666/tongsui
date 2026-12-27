@@ -28,6 +28,7 @@ LIBS = {  # live.USED 里的库名 → 出处
     "karoryfer.meatbass": "Meatbass，Karoryfer Samples，CC0，https://github.com/sfzinstruments/karoryfer.meatbass",
     "karoryfer.emilyguitar": "Emilyguitar，Karoryfer Samples，CC0，https://github.com/sfzinstruments/karoryfer.emilyguitar",
     "karoryfer.shinyguitar": "Shinyguitar，Karoryfer Samples，CC0，https://github.com/sfzinstruments/karoryfer.shinyguitar",
+    "spanish-classical-guitar": "Spanish classical guitar，FreePats，CC0，https://github.com/freepats/spanish-classical-guitar",
     "karoryfer.weresax": "Weresax，Karoryfer Samples，CC0，https://github.com/sfzinstruments/karoryfer.weresax",
 }
 KIT = "Colombo Acoustic Drumkit，Marcos Guglielmetti，GPL（用在曲子里不受 GPL 约束），https://packages.ubuntu.com/noble/hydrogen-drumkits"

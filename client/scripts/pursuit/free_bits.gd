@@ -125,9 +125,15 @@ class Tab extends BaseButton:
 		var r := Rect2(Vector2(2, 4), size - Vector2(10, 14))
 		Paper.sheet(get_canvas_item(), r, color if on else P.PAPER_HI, P.INK, P.SHADE if on or not is_hovered() else color, Vector2(4, 5), 3.0)
 		var ink := P.PAPER_HI if on else P.INK
-		Seals.draw_seal(self, Vector2(r.position.x + 42.0, r.get_center().y), 25.0, mark, P.INK if on else color)
-		Kit.text(self, Vector2(r.position.x + 80.0, r.position.y + 38.0), title, P.FS_BODY, ink, false, -1.0, P.serif())
-		Kit.text(self, Vector2(r.position.x + 80.0, r.position.y + 66.0), sub, P.FS_CAPTION, Color(ink, 0.8) if on else P.INK_MID, false, r.size.x - 92.0)
+		var tight := r.size.x < 180.0  # 八条线一排的时候：圆印收小，底下那行放不下就只留后半截（「吉他 4 级」留「4 级」）
+		var x := r.position.x + (46.0 if tight else 80.0)
+		var room := r.end.x - x - (4.0 if tight else 12.0)
+		var small := sub
+		while tight and " " in small and Ink.width(P.face(P.FS_CAPTION), small, P.FS_CAPTION) > room and small.get_slice_count(" ") > 2:
+			small = small.substr(small.find(" ") + 1)
+		Seals.draw_seal(self, Vector2(r.position.x + (25.0 if tight else 42.0), r.get_center().y), 17.0 if tight else 25.0, mark, P.INK if on else color)
+		Kit.text(self, Vector2(x, r.position.y + 38.0), title, P.FS_BODY, ink, false, -1.0, P.serif())
+		Kit.text(self, Vector2(x, r.position.y + 66.0), small, P.FS_CAPTION, Color(ink, 0.8) if on else P.INK_MID, false, room)
 
 
 class Pick extends BaseButton:
@@ -440,7 +446,7 @@ class Made extends Control:
 		var lines := P.font().get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, W - 48.0, P.FS_CAPTION).y
 		var then: Variant = m.get("next")
 		if then is Array and then.size() == 2:
-			next = "接着做：%s" % str(then[0]) + ("，已经有 %d%%" % int(then[1]) if int(then[1]) > 0 else "")
+			next = "接着做 %s" % str(then[0]) + ("  %d%%" % int(then[1]) if int(then[1]) > 0 else "")
 		size = Vector2(W, art_h + 122.0 + lines + (44.0 if next != "" else 0.0))
 
 	func _draw() -> void:

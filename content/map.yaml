@@ -1108,6 +1108,26 @@ actions:
     needs: { mood: 6, energy: -8 }
     stats: { body: 0.12 }
     together: { needs: { mood: 5 }, bond: { close: 2 }, text: 一个递一个码，码得比人家原先的还齐。主人家往你们兜里塞了把瓜子。 }
+  # 大学校园（campus.yaml）：进门、旁听不要钱
+  - id: ginkgo_walk
+    label: 银杏道上走走
+    minutes: 40
+    needs: { mood: 11 }
+    together: { needs: { mood: 8 }, bond: { close: 2 }, text: 数着树往里走，数到钟楼底下，你说二十，TA 说十九。返回去又数了一遍。 }
+  - id: class_listen
+    label: 旁听一堂课
+    minutes: 90
+    requires: { minAge: 6, hours: [480, 1230] }
+    needs: { energy: -8, mood: 1 }
+    stats: { mind: 0.36 }
+    together: { needs: { mood: 5 }, bond: { close: 1 }, text: 听不懂的地方，TA 在本子边上画了个小人，正挠头。你给小人添了个伴儿。 }
+  - id: lab_note
+    label: 给实验记数
+    minutes: 60
+    requires: { minAge: 12, hours: [480, 1290] }
+    needs: { energy: -7, mood: 2 }
+    stats: { mind: 0.24 }
+    together: { needs: { mood: 5 }, bond: { close: 1 }, text: 一个报数，一个往本子上写。念到最后一个，瓶子里的水变了颜色。 }
   # 花堤（blossom.yaml）：看花、荡秋千不要钱
   - id: lane_stroll
     label: 往林荫道里走走

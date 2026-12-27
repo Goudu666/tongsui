@@ -346,4 +346,38 @@ const near = (a, b) => assert.ok(Math.abs(a - b) < 0.051, `${a} ≈ ${b}`);
   assert.equal(z.keepsake.qing.id, "globe");
 }
 
+// ---------- 街坊给的：处成老交情自己送上门，买不来、卖不掉 ----------
+{
+  const gifts = N.items.filter((d) => d.folk);
+  assert.deepEqual(gifts.map((d) => d.folk).sort(), C.folk.folks.map((f) => f.id).sort(), "十二位一人一样");
+  const s = lifeAt(30), p = s.persons.qing, day = () => G("nestDay")(s, C, false).filter((e) => e.home?.item), box = it("tinbox");
+  G("folkSync")(s, C);
+  p.money = 900;
+  for (const r of ROLES) s.persons[r].flags = s.persons[r].flags.filter((f) => !/^fk_/.test(f)); // 从三岁补到现在，有自己处深了的：从头来
+  assert.ok(s.folk.who.tian && !s.folk.who.tian.gone);
+  s.folk.who.tian.st = "";
+  assert.match(G("nestCant")(s, C, "qing", "tinbox"), /田壮处成老交情/);
+  assert.ok(hear(s, "qing", { buy: "tinbox" }) && hear(s, "qing", { want: "tinbox" }), "有钱也买不来");
+  assert.equal(p.money, 900);
+  assert.equal(day().length, 0, "没处到不送");
+  p.flags.push("fk_tian_3");
+  s.folk.who.tian.st = ";away";
+  assert.equal(day().length, G("folkHere")(s.folk.who.tian) ? 1 : 0, "人在外地，等回来");
+  if (!s.nest.qing.got.length) { s.folk.who.tian.st = ""; assert.equal(day()[0].text, box.text); }
+  assert.ok(p.flags.includes("nb_tinbox") && p.flags.includes("nest_folk"));
+  assert.ok(!s.nest.mei.got.some((g) => g.id === "tinbox"), "谁处的归谁");
+  assert.equal(day().length, 0, "只送一回");
+  assert.equal(s.nest.news.at(-1).kind, "folk");
+  assert.ok(J(G("nestView")(s, C)).qing.put.includes("tinbox"), "摆出来了");
+  assert.equal(hear(s, "qing", { sell: "tinbox" }), "人家送的，不卖");
+  assert.ok(own(s, "qing").includes("tinbox"));
+  // 一天一样；人走了的没赶上，丁大爷那副棋是人走了才留下的
+  p.flags.push("fk_fang_3", "fk_yuan_3", "fk_ding_chess");
+  s.folk.who.fang.st = ""; s.folk.who.yuan.gone = [29, "died"]; s.folk.who.ding.gone = [28, "died"];
+  const got = []; for (let i = 0; i < 5; i++) { const d = day(); assert.ok(d.length <= 1); got.push(...d.map((e) => e.home.item)); }
+  assert.deepEqual(J(got).sort(), ["errata", "oldchess"]);
+  assert.equal(G("nestWorth")(s, C, "qing"), 0, "不算家底");
+  assert.deepEqual(J(JSON.parse(JSON.stringify(s))), J(s));
+}
+
 console.log("✓ nest");

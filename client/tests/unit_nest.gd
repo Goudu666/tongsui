@@ -47,6 +47,8 @@ func _items(items: Array) -> void:
 		check(s[0] in ["", "wall"] or seen.has(s[0]), "%s 那一格是空的" % s[1])
 	for s: String in seen:
 		check(Page.SHOPS.any(func(x: Array) -> bool: return x[0] == s), "%s 没有哪一格收" % s)
+	for id: String in Nest.AT:   # 街坊给的那块架子，八处家都有，至少摆得下四样
+		check(Nest.AT[id].has("folk") and int(Nest.AT[id].folk[3]) >= 4, "%s 没有街坊给的那块架子" % id)
 	var tex: Texture2D = load(Page.SHEET)
 	check(tex.get_width() == Page.CELL * Page.COLS and tex.get_height() == Page.CELL * ceili(items.size() / float(Page.COLS)), "小图的格数和 nest.yaml 对不上，重跑 tools/shots/nest_sheet.gd")
 
@@ -72,6 +74,7 @@ func acts(id: String, role := "qing") -> Array:
 
 
 func _run() -> void:
+	load("res://scripts/pursuit/free_first.gd").seen_all = true  # 不是来看怎么露面的：全摆着
 	main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await process_frame
@@ -152,6 +155,13 @@ func _run() -> void:
 	check(part.price("qing", part.thing("houseflat")) == 90.0 and part.price("qing", part.thing("bear")) == float(part.thing("bear").price), "房子照服务器算好的价")
 	world({"shared": false, "qing": side({"own": ["guitarold"], "put": ["guitarold"], "past": "guitarold"}), "mei": side({"side": "mei"})}, 300.0)
 	check(acts("guitarold").is_empty(), "上辈子留下的不卖")
+	world({"shared": false, "qing": side({"own": ["tinbox"], "put": ["tinbox"], "no": {"tinbox": "已经有了", "rosin": "跟贺师傅处成老交情才有"}}), "mei": side({"side": "mei"})}, 300.0)
+	check(acts("tinbox").is_empty() and acts("rosin").is_empty(), "街坊给的买不来也卖不掉")
+	check(not part.picks("qing").any(func(d: Dictionary) -> bool: return d.has("folk") and str(d.id) in ["tinbox", "rosin"]), "不往挑给我的里摆")
+	part._cards.clear()
+	world({"shared": false, "qing": side({"own": ["tinbox"], "put": ["tinbox"]}), "mei": side({"side": "mei"}), "news": [{"n": 5, "kind": "folk", "role": "qing", "by": "qing", "id": "tinbox", "text": "饭盒。"}]}, 300.0)
+	check(not part._cards.is_empty() and str(part._cards[-1][0]) == "街坊送来的", "街坊送来的，递一张卡：%s" % [part._cards])
+	part._cards.clear()
 	check(acts("houseflat") == ["搬过去"] and acts("housevilla") == ["攒着它"], "房子不能送：%s %s" % [acts("houseflat"), acts("housevilla")])
 	check(part.picks("qing").back().has("house"), "挑给我的末一个是房子")
 	world({"shared": false, "qing": side({"at": "newhome"}), "mei": side({"side": "mei"}), "news": [{"n": 9, "kind": "move", "role": "qing", "by": "qing", "id": "houseflat", "text": "钥匙是一串。头一晚睡在纸箱子上。"}]}, 11.0)

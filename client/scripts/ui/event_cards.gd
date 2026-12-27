@@ -172,8 +172,13 @@ func on_event_started(data: Dictionary) -> void:
 	if mirror:
 		Kit.chip(head, "默契时刻 · 不要商量", P.role_color(m.my_role))
 	head_when(head)
-	Kit.title(m.modal_body, str(ev.get("title", "")), TITLE_FS)
-	m._label(m.modal_body, body_text(ev, _dict(_dict(m.life.get("persons")).get(m.my_role)).get("flags")), P.FS_BODY + 2, P.INK)
+	var said := body_text(ev, _dict(_dict(m.life.get("persons")).get(m.my_role)).get("flags"))
+	# 说的是从前做的一件：那张画、那本书摆在正文边上（pursuit/keepsake.gd）
+	if not mirror and pe.get("piece") is Dictionary:
+		m.Keepsake.beside(m.modal_body, str(ev.get("title", "")), TITLE_FS, said, pe.piece, int(m.world.age) if m.world != null else 0)
+	else:
+		Kit.title(m.modal_body, str(ev.get("title", "")), TITLE_FS)
+		m._label(m.modal_body, said, P.FS_BODY + 2, P.INK)
 	m._gap(m.modal_body, 4)
 	# 选项：四条以内一级级往下错开，再多就并排
 	var grid: Container = m._option_stairs(m.modal_body) if stairs else m._options(m.modal_body, opts.size())

@@ -75,6 +75,7 @@ func build(sc: Dictionary, p_look: String, season: String) -> void:
 	_seasonal()
 	set_look(look)
 	_props_in(["winter"], [["snow_heap", Vector3(6.4, 0, -0.95), 0.0, 0.85], ["ice_sled", Vector3(12.3, 0, -0.85), 0.5], ["snow_bank", Vector3(17.4, 0, -0.95)]])
+	Plum.plant(self, [[Vector3(21.6, 0, -0.9), 0.95, 2.8], [Vector3(8.2, 0, -0.9), 0.95, 0.4]])
 	set_season(season)
 
 

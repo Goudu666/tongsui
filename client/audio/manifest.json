@@ -1976,10 +1976,10 @@
    "bytes": 22573
   },
   "sfx/act_chat.ogg": {
-   "seconds": 3.226,
-   "lufs": -18.3,
-   "peak": -4.0,
-   "bytes": 30952
+   "seconds": 2.9,
+   "lufs": -18.4,
+   "peak": -4.9,
+   "bytes": 21304
   },
   "sfx/act_chess.ogg": {
    "seconds": 1.085,
@@ -2258,10 +2258,10 @@
    "bytes": 23043
   },
   "sfx/act_sit.ogg": {
-   "seconds": 1.766,
-   "lufs": -20.6,
-   "peak": -4.0,
-   "bytes": 15929
+   "seconds": 0.63,
+   "lufs": -21.2,
+   "peak": -3.5,
+   "bytes": 8375
   },
   "sfx/act_skate.ogg": {
    "seconds": 2.389,
@@ -2270,10 +2270,10 @@
    "bytes": 26210
   },
   "sfx/act_sleep.ogg": {
-   "seconds": 0.438,
-   "lufs": -15.8,
-   "peak": -4.0,
-   "bytes": 9841
+   "seconds": 0.4,
+   "lufs": -17.1,
+   "peak": -3.1,
+   "bytes": 7313
   },
   "sfx/act_slide.ogg": {
    "seconds": 4.9,
@@ -2324,10 +2324,10 @@
    "bytes": 20532
   },
   "sfx/act_tv.ogg": {
-   "seconds": 2.798,
-   "lufs": -20.6,
-   "peak": -4.0,
-   "bytes": 26900
+   "seconds": 2.9,
+   "lufs": -20.5,
+   "peak": -7.9,
+   "bytes": 20936
   },
   "sfx/act_typing.ogg": {
    "seconds": 4.07,
@@ -4154,10 +4154,10 @@
    "bytes": 12083
   },
   "sfx/xingmu.ogg": {
-   "seconds": 0.948,
-   "lufs": -15.2,
+   "seconds": 0.6,
+   "lufs": -15.5,
    "peak": -4.0,
-   "bytes": 15089
+   "bytes": 9663
   }
  },
  "stages": {

@@ -89,16 +89,21 @@ function folkCalled(s: LifeState, c: Content, role: Role, way: string): void {
   for (var who in f.tie[role]) if (folkHere(f.who[who])) folkNearCapped(s, c, role, who, c.folk!.call / 5);
 }
 
-/** 坐在楼下唠的（不去谁家的那几种）：三轮里有一轮，嘴上说的是街坊家这几年真出的事，刚说过的不重 */
+/** 嘴上说的是街坊家这几年真出的事，刚说过的不重。坐在楼下唠的，三轮里有一轮；陪着谁的，自己那几句说完了才说，也提起从前给这位做过的事 */
 function folkGossip(x: PartRound): void {
-  var f = x.s.folk, d = x.s.free && x.s.free.who[x.role], list: string[] = [];
-  if (!f || !d || x.t.step || x.t.made || folkFind(x.c, x.way.id.split("_")[1]) || freeRand(x.s) > 0.35) return;
+  var f = x.s.folk, d = x.s.free && x.s.free.who[x.role], list: string[] = [], host = folkFind(x.c, x.way.id.split("_")[1]);
+  if (!f || !d || x.t.step || x.t.made || (host ? x.t.say || freeRand(x.s) > 0.6 : freeRand(x.s) > 0.35)) return;
+  var add = function (say: string): void { if (!(d!.heard && d!.heard[say] !== undefined)) list.push(say); };
   folkDefs(x.c).forEach(function (def) {
     var life = f!.who[def.id];
-    life && life.news.split(";").forEach(function (n) {
+    life && life !== (host && f!.who[host.id]) && life.news.split(";").forEach(function (n) {
       var p = n.split(","), turn = n && f!.age - Number(p[0]) <= FOLK_FRESH ? def.turns.filter(function (t) { return t.id === p[1]; })[0] : null; // meet 不在 turns 里
-      if (turn && !(d!.heard && d!.heard[turn.text] !== undefined)) list.push(turn.text);
+      if (turn) add(turn.text);
     });
+  });
+  if (host) folkTie(f, x.role, host.id).mem.split(";").forEach(function (n) {
+    var p = n.split(","), did = n && f!.age - Number(p[0]) > FOLK_FRESH && host!.mems[p[1]];
+    if (did) add(p[0] + " 岁那年，" + did.replace(/你/g, "我") + "。");
   });
   if (!list.length) return;
   x.t.say = list[Math.floor(freeRand(x.s) * list.length)];

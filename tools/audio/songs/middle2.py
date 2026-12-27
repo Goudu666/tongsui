@@ -41,7 +41,7 @@ def build():
     s.put("base", "bass", fingers(s, bs, prog=32, soft=.7), -16.5)
     pk = picking(bars_of(ch, set(range(0, OUT + 2))), "p.3b2.1b", .68, .5, 2.2) + picking(bars_of(ch, set(range(0, OUT + 2))), "..2...3.", .4, .5, 1.5)
     pk += strum([(B(OUT + 2), 8, "Dsus2")], "d...............", .5, gap=.05)
-    s.put("base", "finger", verb(pan(steel(s, sorted(pk), "pk"), -.4), 1.1, .16), -19)
+    s.put("base", "finger", verb(pan(wood(s, sorted(pk), "pk"), -.4), 1.1, .16), -19)
     st2 = strum(bars_of(ch, cho), "D.dU.UdU", .62, gap=.013)
     s.put("base", "strum", verb(pan(steel(s, st2, "st", 1, True), .55), .9, .13), -21.5)
     pn = [(b + k, 1.1, m + (12 if j == 2 else 0), .5) for b, du, _, h, _ in ch if int(b // 4) in cho for k in range(0, int(du), 2) for j, m in enumerate(h[-3:])]
@@ -54,7 +54,7 @@ def build():
     qd = [(a, d * 1.3, mm, v, 0, False) for a, d, mm, v in q]
     qo = [(a + .01, d, mm - 12, v * .5, 0, False) for a, d, mm, v in q if d >= 1]
     mand = font(s.notes(q, "mn", leg=1.2), s.n, 16, 25)
-    s.put("qing", "lead_q", verb(pan(comp(peak(norm_(steel(s, sorted(qd + qo), "lead", 2)) + .45 * norm_(mand), 2500, .8, 2), -20, 3, .006, .1), -.15), 1.4, .2), -16.6)
+    s.put("qing", "lead_q", verb(pan(comp(peak(norm_(wood(s, sorted(qd + qo), "lead", 2)) + .45 * norm_(mand), 2500, .8, 2), -20, 3, .006, .1), -.15), 1.4, .2), -16.6)
     har = bow(s, m, "har", 22, 0, 1, .01)
     fid = bow(s, [x for x in m if x[0] >= B(CH1)], "fid", 40, 0, 1, .015)
     s.put("mei", "lead_m", verb(pan(comp(norm_(lp(har, 6500)) + .55 * norm_(fid), -20, 2.5, .01, .12), .15), 1.8, .24), -16.6)

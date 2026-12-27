@@ -42,7 +42,7 @@ def build():
     chop = [(b + k + .5 + j * .005, .1, m + 12, .85) for b, du, _, h, _ in ch if b < B(BARS - 1) for k in np.arange(0, du, 1.0) for j, m in enumerate(h[-3:])]
     s.put("base", "chop", verb(pan(font(s.notes(chop, "mc"), s.n, 16, 25), .55), .6, .12), -24)
     st2 = strum(bars_of(ch, set(range(V1, OUT + 1))), "B.DUB.DU", .62)
-    s.put("base", "guitar", verb(pan(steel(s, st2, "gt"), .2), .8, .12), -21.5)
+    s.put("base", "guitar", verb(pan(wood(s, st2, "gt"), .2), .8, .12), -21.5)
     dro = [(b, du * .98, m, .5) for b, du, _, h, _ in ch if int(b // 4) in cho for m in (h[0] if h[0] > 54 else h[0] + 12, h[1] + 12 if h[1] < 60 else h[1])]
     s.put("base", "fiddles", verb(pan(font(s.notes(dro, "dr"), s.n, 0, 41, vib=(5, 8, .3)), -.2), 1.3, .2), -26.5)
 
@@ -53,7 +53,7 @@ def build():
     for a, d, mm, v in q:
         k = max(1, int(round(d / .25))) if d >= 1 else 1
         mn += [(a + i * .25, .25 if k > 1 else d, mm, v * (1 if i == 0 else .6)) for i in range(k)]
-    x = norm_(font(s.notes(mn, "mn"), s.n, 16, 25)) + .5 * norm_(steel(s, [(a, d, mm, v, 0, False) for a, d, mm, v in q], "ld", 2))
+    x = norm_(font(s.notes(mn, "mn"), s.n, 16, 25)) + .5 * norm_(wood(s, [(a, d, mm, v, 0, False) for a, d, mm, v in q], "ld", 2))
     s.put("qing", "q", verb(pan(comp(peak(x, 2500, .8, 1.5), -20, 3, .006, .1), -.14), .9, .15), -17.8)
     s.put("mei", "m", verb(pan(bow(s, m, "fd", 110, 0, 1, .006), .14), 1.1, .18), -17.8)
     s.put("he", "fd2", verb(pan(bow(s, under(CQ + CM, B(CH2)), "fd2", 40, 0, 0), .4), 1.2, .2), -24)

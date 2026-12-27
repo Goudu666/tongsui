@@ -1,5 +1,5 @@
 {
- "version": "749173ae0ba3",
+ "version": "f4de2c28cf54",
  "drama": {
   "recall": {
    "letter": {
@@ -265321,6 +265321,38 @@
          "向阳门第春常在|积善人家庆有余|万象更新",
          "粗茶淡饭有真味|旧友老邻是故人|常来坐坐"
         ]
+       },
+       {
+        "id": "v_ik_give1",
+        "title": "{who}要的一副",
+        "text": "{who}指着当中一个字，问念什么。你念了，{who}说，就爱这个。",
+        "rounds": 5,
+        "lv": 5,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "couplet",
+        "ink": [
+         "天增岁月人增寿|春满乾坤福满门|四季长安",
+         "向阳门第春常在|积善人家庆有余|万象更新",
+         "粗茶淡饭有真味|旧友老邻是故人|常来坐坐"
+        ]
+       },
+       {
+        "id": "v_ik_give2",
+        "title": "{when}送去的一副",
+        "text": "{who}家没有浆糊，熬了半碗粥。贴完了，剩下的粥一人一口喝了。",
+        "rounds": 5,
+        "lv": 5,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "couplet",
+        "ink": [
+         "天增岁月人增寿|春满乾坤福满门|四季长安",
+         "向阳门第春常在|积善人家庆有余|万象更新",
+         "粗茶淡饭有真味|旧友老邻是故人|常来坐坐"
+        ]
        }
       ]
      },
@@ -265421,6 +265453,24 @@
         "id": "v_ik_shop",
         "title": "{place}的牌子",
         "text": "{when}挂上去的。{who}说，字一挂，那儿像有人管了。",
+        "rounds": 6,
+        "lv": 6,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "board",
+        "ink": [
+         "借光",
+         "常来",
+         "小心台阶",
+         "慢慢走",
+         "有热水"
+        ]
+       },
+       {
+        "id": "v_ik_shop1",
+        "title": "写给{place}的字",
+        "text": "隔天，底下多了一行粉笔字，是{who}添的：写得真不赖。",
         "rounds": 6,
         "lv": 6,
         "requires": {},
@@ -265550,6 +265600,23 @@
          "静",
          "龙"
         ]
+       },
+       {
+        "id": "v_ik_big1",
+        "title": "{place}晾的大字",
+        "text": "{who}说得站远了看，一步一步往后退，退到{thing}上坐下了。",
+        "rounds": 6,
+        "lv": 7,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "scroll",
+        "ink": [
+         "山高水长",
+         "自在",
+         "静",
+         "龙"
+        ]
        }
       ]
      },
@@ -265666,6 +265733,38 @@
         "id": "v_ik_run",
         "title": "{when}的一张草",
         "text": "写完念给{who}听，{who}说，写的是这个啊，我当是{thing}。",
+        "rounds": 6,
+        "lv": 8,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "scroll",
+        "ink": [
+         "小楼一夜听春雨",
+         "莫听穿林打叶声",
+         "晓看天色暮看云"
+        ]
+       },
+       {
+        "id": "v_ik_run1",
+        "title": "{place}写的一张草",
+        "text": "{who}数了数，说少一个字。你说没少，那两个连着呢。",
+        "rounds": 6,
+        "lv": 8,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "scroll",
+        "ink": [
+         "小楼一夜听春雨",
+         "莫听穿林打叶声",
+         "晓看天色暮看云"
+        ]
+       },
+       {
+        "id": "v_ik_run2",
+        "title": "第四张，{when}",
+        "text": "写坏了三张，第四张没多想，成了。坏的那三张，{who}拿去包了{thing}。",
         "rounds": 6,
         "lv": 8,
         "requires": {},
@@ -265847,6 +265946,20 @@
         "id": "v_ik_teach",
         "title": "{who}写的头一个",
         "text": "手比笔杆还硬。写完举到{place}去，给人看了一圈。",
+        "rounds": 5,
+        "lv": 8,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "trace",
+        "ink": [
+         "好好好好好好"
+        ]
+       },
+       {
+        "id": "v_ik_teach1",
+        "title": "{who}的描红",
+        "text": "{who}把墨蹭到鼻尖上了。没人告诉，笑了一下午。",
         "rounds": 5,
         "lv": 8,
         "requires": {},
@@ -266644,6 +266757,17 @@
         "again": true,
         "vary": true,
         "keep": false
+       },
+       {
+        "id": "v_dn_hall1",
+        "title": "{who}带的一圈",
+        "text": "{who}说别看脚。你一抬头，踩上了。{who}说，这回算我的。",
+        "rounds": 5,
+        "lv": 4,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "keep": false
        }
       ]
      },
@@ -266730,6 +266854,17 @@
         "id": "v_dn_street",
         "title": "{place}的一段",
         "text": "{when}，人都围过来。{who}把{thing}搁下，腾出手来拍巴掌。",
+        "rounds": 5,
+        "lv": 5,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "keep": false
+       },
+       {
+        "id": "v_dn_street1",
+        "title": "{when}街边的一段",
+        "text": "下起了小雨，没人走。{who}把{thing}顶在头上，接着看。",
         "rounds": 5,
         "lv": 5,
         "requires": {},
@@ -266830,6 +266965,28 @@
         "again": true,
         "vary": true,
         "keep": false
+       },
+       {
+        "id": "v_dn_square1",
+        "title": "{who}领的一晚",
+        "text": "你去晚了。{who}站在头一排，领得像模像样，看见你，赶紧往后退。",
+        "rounds": 5,
+        "lv": 5,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "keep": false
+       },
+       {
+        "id": "v_dn_square2",
+        "title": "{place}又添一排",
+        "text": "队伍排到{place}去了。{who}在末尾喊，前头的，慢一拍。",
+        "rounds": 5,
+        "lv": 5,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "keep": false
        }
       ]
      },
@@ -266913,6 +267070,17 @@
         "id": "v_dn_stage",
         "title": "在{place}的一场",
         "text": "台子是现搭的。{who}坐头一排，膝盖上搁着{thing}。",
+        "rounds": 7,
+        "lv": 6,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "keep": false
+       },
+       {
+        "id": "v_dn_stage1",
+        "title": "{when}的一场",
+        "text": "音乐卡了半截。{who}在底下拍着巴掌打拍子，全场跟着拍，就这么跳完了。",
         "rounds": 7,
         "lv": 6,
         "requires": {},
@@ -267070,6 +267238,17 @@
         "again": true,
         "vary": true,
         "tag": "dance"
+       },
+       {
+        "id": "v_dn_make1",
+        "title": "舞《{when}》",
+        "text": "{who}说没看懂。走出去老远，又回头说，怎么想起{place}来了。",
+        "rounds": 7,
+        "lv": 7,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "dance"
        }
       ]
      },
@@ -267155,6 +267334,17 @@
         "id": "v_dn_teach",
         "title": "{who}学会的一步",
         "text": "学了七天就这一步。{when}在{place}，看见{who}一个人在走。",
+        "rounds": 6,
+        "lv": 8,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "keep": false
+       },
+       {
+        "id": "v_dn_teach1",
+        "title": "{who}走顺的一段",
+        "text": "数到八就忘了转。{when}那回忽然转过去了，自己吓了一跳。",
         "rounds": 6,
         "lv": 8,
         "requires": {},

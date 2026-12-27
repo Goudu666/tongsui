@@ -47,6 +47,13 @@ func _run() -> void:
 	for k: String in Art.POSED:
 		ok(ids.has(k), "坐着照的「%s」内容里没有了" % k)
 	ok(not Art.is_photo({"m": "ta", "tag": "portrait"}), "画的像不是照片")
+	# 隔几年回同一个地方照的：和头一张并排，只认自己照的、同一处的
+	var spot := func(id: int, m: String, by: String, age: int) -> Dictionary: return {"id": id, "p": "photo", "m": m, "by": by, "age": age, "tag": "photo"}
+	var roll := [spot.call(1, "place", "mei", 18), spot.call(2, "place", "qing", 20), spot.call(3, "placeone", "qing", 21), spot.call(4, "roll", "qing", 12)]
+	ok(int(Art.before(roll, spot.call(5, "placefive", "qing", 25)).get("id", 0)) == 2, "五年那张和自己头一张并排")
+	ok(Art.before(roll, spot.call(2, "place", "qing", 20)).is_empty() and Art.before(roll, spot.call(6, "roll", "qing", 30)).is_empty(), "头一张、别处照的不并排")
+	for id: String in Art.SAME_SPOT:
+		ok((photo.ways as Array).any(func(k: Dictionary) -> bool: return (k.makes as Array).any(func(x: Dictionary) -> bool: return x.id == id)), "SAME_SPOT 里的 %s 内容里没有" % id)
 	ok(Art.skill_of({"q": 20}) == 0.0 and Art.skill_of({"q": 95}) == 1.0, "手艺在 0 到 1 之间")
 	ok(Art.skill_of({"q": 40}) < Art.skill_of({"q": 70}), "分数高的手更稳")
 	ok(Art.size_of({"m": "ta"}) == Art.TALL and Art.size_of({"m": "dusk"}) == Art.WIDE, "画人竖着，画景横着")

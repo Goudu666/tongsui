@@ -1028,3 +1028,269 @@
       text: 在楼道里点个头
       tags: [solitude]
       effects: { self: { mood: 5 }, folk: { duan: 5 } }
+
+# ---------- 后来添的三位：白叔、马教练、冬冬 ----------
+
+- id: ff_bai_ladder
+  kind: solo
+  stage: teen
+  folk: { who: bai, no: [idle] }
+  weight: 4
+  requires: { minAge: 13, maxAge: 18, notFlags: [fk_bai_hold] }
+  title: 三滴红漆
+  text: 白叔在梯子上写招牌，风大，梯子晃。他低头看见了你。
+  options:
+    - id: hold
+      text: 两只手扶住
+      tags: [responsible]
+      effects: { self: { body: 0.1, mood: 3 }, folk: { bai: 11 }, flags: [fk_bai_hold] }
+    - id: shout
+      text: 在底下喊左边低了
+      tags: [adventure]
+      effects: { self: { mind: 0.1, mood: 4 }, folk: { bai: 8 } }
+    - id: wait
+      text: 站着看他写完
+      tags: [patient]
+      effects: { self: { mind: 0.2 }, folk: { bai: 6 } }
+
+- id: ff_bai_idle
+  kind: solo
+  stage: young
+  folk: { who: bai, st: [idle] }
+  weight: 5
+  requires: { minAge: 21, maxAge: 30 }
+  title: 没人要的红漆
+  text: 招牌都改成印的了。白叔把剩下的红漆拎到楼下，问谁家用得着。
+  options:
+    - id: sign
+      text: 请他写自家的门牌
+      tags: [gentle]
+      effects: { self: { mood: 4 }, folk: { bai: 12 }, flags: [fk_bai_sign] }
+    - id: kids
+      text: 说，教孩子画画吧
+      tags: [responsible]
+      effects: { self: { mood: 2 }, folk: { bai: 10 }, flags: [fk_bai_sign] }
+    - id: take
+      text: 把红漆拎回家
+      tags: [solitude]
+      effects: { self: { mood: 1 }, folk: { bai: 4 } }
+
+- id: ff_bai_wall
+  kind: solo
+  stage: middle
+  folk: { who: bai, no: [wall, grey] }
+  weight: 6
+  requires: { minAge: 33, maxAge: 37, notFlags: [fk_bai_wall] }
+  title: 一面白墙
+  text: 街口空着一面白墙。白叔每天路过，都站一会儿。
+  options:
+    - id: ask
+      text: 替他去问这墙归谁
+      tags: [responsible]
+      effects: { self: { mood: 3 }, folk: { bai: 13 }, flags: [fk_bai_wall] }
+    - id: night
+      text: 说，夜里画，画完再说
+      tags: [adventure]
+      effects: { self: { mood: 6 }, folk: { bai: 9 } }
+    - id: stand
+      text: 陪他站一会儿
+      tags: [patient]
+      effects: { self: { mood: 2 }, folk: { bai: 8 } }
+
+- id: ff_bai_gift
+  kind: solo
+  stage: middle
+  folk: { who: bai, lv: 2 }
+  weight: 3
+  requires: { minAge: 46, maxAge: 57 }
+  title: 卷着的画
+  text: 白叔送来一卷画，说回家再看。打开，是你二十岁的样子。他那时候就画了。
+  options:
+    - id: hang
+      text: 挂在正当中
+      tags: [gentle]
+      effects: { self: { mood: 8 }, folk: { bai: 9 } }
+    - id: ask
+      text: 去问他怎么才给
+      tags: [adventure]
+      effects: { self: { mood: 7 }, folk: { bai: 9 } }
+    - id: roll
+      text: 卷好，收起来
+      tags: [solitude]
+      effects: { self: { mood: 5 }, folk: { bai: 6 } }
+
+- id: ff_ma_dawn
+  kind: solo
+  stage: teen
+  folk: { who: ma }
+  weight: 4
+  requires: { minAge: 13, maxAge: 18 }
+  title: 早上六点
+  text: 早上六点，马教练在楼下喊你的名字，整栋楼都醒了。
+  options:
+    - id: down
+      text: 穿上鞋就下去
+      tags: [adventure]
+      effects: { self: { body: 0.2, mood: 4 }, folk: { ma: 11 }, flags: [fk_ma_lap] }
+    - id: window
+      text: 从窗户里应一声
+      tags: [solitude]
+      effects: { self: { mood: 2 }, folk: { ma: 5 } }
+    - id: tomorrow
+      text: 说，明天一定
+      tags: [patient]
+      effects: { self: { mood: 1 }, folk: { ma: 6 } }
+
+- id: ff_ma_cheer
+  kind: solo
+  stage: young
+  folk: { who: ma, st: [team] }
+  weight: 5
+  requires: { minAge: 24, maxAge: 32, notFlags: [fk_ma_cheer] }
+  title: 看台
+  text: 马教练的队比赛，看台上空着大半。孩子们一个劲往上看。
+  options:
+    - id: yell
+      text: 一个人喊出十个人的响
+      tags: [adventure]
+      effects: { self: { mood: 6 }, folk: { ma: 12 }, flags: [fk_ma_cheer] }
+    - id: call
+      text: 把整栋楼的人叫来
+      tags: [responsible]
+      effects: { self: { charm: 0.2, mood: 4 }, folk: { ma: 13 }, flags: [fk_ma_cheer] }
+    - id: sit
+      text: 坐着看完
+      tags: [patient]
+      effects: { self: { mood: 3 }, folk: { ma: 6 } }
+
+- id: ff_ma_stairs
+  kind: solo
+  stage: middle
+  folk: { who: ma, st: [knee] }
+  weight: 3
+  requires: { minAge: 36, maxAge: 52 }
+  title: 三层楼
+  text: 楼梯上，马教练扶着墙，一步一步往下挪。看见你，她站直了。
+  options:
+    - id: arm
+      text: 伸过一只胳膊
+      tags: [gentle]
+      effects: { self: { mood: 4 }, folk: { ma: 10 } }
+    - id: race
+      text: 说，比谁慢
+      tags: [adventure]
+      effects: { self: { mood: 6 }, folk: { ma: 11 } }
+    - id: ahead
+      text: 走在前头，走慢点
+      tags: [patient]
+      effects: { self: { mood: 2 }, folk: { ma: 7 } }
+
+- id: ff_ma_pool
+  kind: solo
+  stage: old
+  folk: { who: ma }
+  weight: 3
+  requires: { minAge: 62, maxAge: 76 }
+  title: 闭气
+  text: 马教练在澡堂里摁着你的头：吸气，下去，数到十。
+  options:
+    - id: ten
+      text: 数到十
+      tags: [adventure]
+      effects: { self: { body: 0.2, mood: 8 }, folk: { ma: 9 } }
+    - id: three
+      text: 数到三，冒上来
+      tags: [gentle]
+      effects: { self: { mood: 9 }, folk: { ma: 8 } }
+    - id: splash
+      text: 泼她一脸水
+      tags: [adventure]
+      effects: { self: { mood: 9 }, folk: { ma: 8 } }
+
+- id: ff_dong_light
+  kind: solo
+  stage: middle
+  folk: { who: dong }
+  weight: 5
+  requires: { minAge: 57, maxAge: 59 }
+  title: 楼梯上
+  text: 楼道灯坏了。三楼的冬冬坐在你家门口那一级，说不是在等谁。
+  options:
+    - id: open
+      text: 把门开着
+      tags: [gentle]
+      effects: { self: { mood: 6 }, folk: { dong: 13 }, flags: [fk_dong_lamp] }
+    - id: bulb
+      text: 搬椅子换灯泡
+      tags: [responsible]
+      effects: { self: { mood: 4 }, folk: { dong: 10 }, flags: [fk_dong_lamp] }
+    - id: sit
+      text: 也在楼梯上坐下
+      tags: [patient]
+      effects: { self: { mood: 6 }, folk: { dong: 11 } }
+
+- id: ff_dong_wheel
+  kind: solo
+  stage: old
+  folk: { who: dong }
+  weight: 4
+  requires: { minAge: 61, maxAge: 66, notFlags: [fk_dong_wheel] }
+  title: 别松手
+  text: 冬冬推来一辆大一号的车：「你扶着我，别松手。」
+  options:
+    - id: let
+      text: 跑起来，悄悄松开
+      tags: [adventure]
+      effects: { self: { mood: 9 }, folk: { dong: 13 }, flags: [fk_dong_wheel] }
+    - id: hold
+      text: 一直扶着
+      tags: [gentle]
+      effects: { self: { mood: 7 }, folk: { dong: 11 }, flags: [fk_dong_wheel] }
+    - id: seat
+      text: 先把车座调低
+      tags: [responsible]
+      effects: { self: { mood: 5 }, folk: { dong: 9 } }
+
+- id: ff_dong_call
+  kind: solo
+  stage: old
+  folk: { who: dong, st: [away] }
+  weight: 4
+  requires: { minAge: 69, maxAge: 75 }
+  title: 外地打来的
+  text: 冬冬从外地打来，问你家门口那盏灯，还亮不亮。
+  options:
+    - id: yes
+      text: 说亮着呢，天天亮
+      tags: [gentle]
+      effects: { self: { mood: 9 }, folk: { dong: 10 } }
+    - id: no
+      text: 说坏了，等你回来修
+      tags: [adventure]
+      effects: { self: { mood: 9 }, folk: { dong: 11 } }
+    - id: ask
+      text: 问他那边黑不黑
+      tags: [patient]
+      effects: { self: { mood: 8 }, folk: { dong: 10 } }
+
+- id: ff_dong_arm
+  kind: solo
+  stage: old
+  folk: { who: dong, no: [away], lv: 2 }
+  weight: 3
+  requires: { minAge: 74, maxAge: 92 }
+  title: 最后一级
+  text: 下楼，冬冬走在你前头半步，手往后伸着，也不说话。
+  options:
+    - id: take
+      text: 扶上去
+      tags: [gentle]
+      effects: { self: { mood: 9 }, folk: { dong: 9 } }
+    - id: tease
+      text: 问他还怕不怕黑
+      tags: [adventure]
+      effects: { self: { mood: 10 }, folk: { dong: 9 } }
+    - id: alone
+      text: 自己下，让他看着
+      tags: [solitude]
+      effects: { self: { body: 0.1, mood: 7 }, folk: { dong: 7 } }

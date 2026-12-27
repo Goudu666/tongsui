@@ -1,4 +1,4 @@
-// 街坊朋友（server/src/folk.ts、part_folk.ts，docs/FOLK.md）：九个人各过各的一辈子，记得你做过什么；常走动的自己就近，不用一直点。
+// 街坊朋友（server/src/folk.ts、part_folk.ts，docs/FOLK.md）：十二个人各过各的一辈子，记得你做过什么；常走动的自己就近，不用一直点。
 import assert from "node:assert/strict";
 import { G, C, J, NAMES } from "./harness.mjs";
 import { periodCheck, periodTable } from "../../tools/period.mjs";
@@ -47,7 +47,17 @@ function playLife(seed, near = []) {
     }
   }
   assert.deepEqual(J(at(5, 60).folk), J(at(5, 60).folk), "同一个种子，同一条命");
-  console.log("✓ 九个人各过各的：每人至少变三回 / 一岁最多一件 / 岔路只走一条 / 写了的大事都出得来");
+  console.log("✓ 十二个人各过各的：每人至少变三回 / 一岁最多一件 / 岔路只走一条 / 写了的大事都出得来");
+}
+
+// ---------- 他们的事碰得着我 ----------
+{
+  const s = at(11, 41), p = s.persons.qing, fat = F.folks.find((d) => d.id === "tian").turns.find((t) => t.mine?.mood > 0);
+  p.needs.mood = 40;
+  const mood = (cold) => { p.needs.mood = 40; if (cold) G("folkTie")(s.folk, "qing", "tian").cold = 1; else delete G("folkTie")(s.folk, "qing", "tian").cold; G("folkMine")(s, C, F.folks.find((d) => d.id === "tian"), fat.mine); return p.needs.mood; };
+  assert.ok(mood(false) > 40, "田壮家的事，落到我身上一笔");
+  assert.equal(mood(true), 40, "正闹别扭的没有");
+  console.log("✓ 碰得着我：他们家的事落到我身上一笔，闹别扭的时候没有");
 }
 
 // ---------- 你做过的事改他们的路 ----------
@@ -57,7 +67,26 @@ function playLife(seed, near = []) {
     const a = share(id, turn, []), b = share(id, turn, [flag]);
     assert.ok(b > a + 10, `${flag}：${turn} 从 ${a}% 到 ${b}%，帮了和没帮一个样`);
   }
-  console.log("✓ 做过的事改他们的路：借过钱的馆子多半开得起来，劝过的多半收得住手");
+  // 只有一条路的大事，做过的也换个样：两个人看见的是同一件，做过的那个近一点；补着过的那些年不算
+  const s = at(12, 6);
+  s.persons.mei.flags.push("fk_ding_wrote");
+  s.turn = Array.from({ length: 400 }, (_, t) => t).find((t) => G("lifeTimeAt")(t).age >= 15);
+  G("folkSync")(s, C);
+  const letter = F.folks.find((d) => d.id === "ding").turns.find((t) => t.id === "letter");
+  assert.match(s.folk.tie.mei.ding.mem, /,=letter\.0/, "是我的缘故");
+  assert.match(s.folk.tie.qing.ding.mem, /,~letter\.0/, "是对门的缘故");
+  assert.equal(G("folkSaid")(s.folk, F.folks.find((d) => d.id === "ding"), letter), letter.yours[0].text);
+  const was = { qing: s.folk.tie.qing.ding.c, mei: s.folk.tie.mei.ding.c };
+  G("folkDue")(s, C, F.folks.find((d) => d.id === "ding"), letter, 15);
+  assert.ok(s.folk.tie.mei.ding.c > was.mei && s.folk.tie.qing.ding.c === was.qing, "做过的那个近一点");
+  delete s.folk;
+  G("folkSync")(s, C);
+  assert.ok(s.folk.who.ding && !/[=~]/.test(JSON.stringify(s.folk.tie)), "旧存档补着过的，不硬说是谁的缘故");
+  // 每件大事都有来由：从前的事、别人的事，或者你做过什么
+  const why = (t) => (t.st ?? []).length || t.with || Object.keys(t.sway ?? {}).length || (t.yours ?? []).length;
+  const loose = F.folks.flatMap((d) => d.turns.filter((t) => !why(t)).map((t) => `${d.id}.${t.id}`));
+  assert.equal(loose.length, 0, `没来由的大事：${loose.join("、")}`);
+  console.log("✓ 做过的事改他们的路：借过钱的馆子多半开得起来，劝过的多半收得住手；没得选的那几件也换个样，件件有来由");
 }
 
 // ---------- 处得深：不用点；冷了会好；到过的那一层不掉 ----------
@@ -117,6 +146,30 @@ function playLife(seed, near = []) {
   assert.ok(JSON.stringify(v).length < 2600, `发给客户端的不大（${JSON.stringify(v).length}）`);
   assert.deepEqual(J(s), J(J(s)));
   console.log("✓ 停下来的日子：来敲门 / 答了就近 / 内行点拨 / 有顶 / 发出去的不大");
+}
+
+// ---------- 从街坊嘴里听见 TA 做过的事 ----------
+{
+  const s = at(12, 30), tie = (r) => s.folk.tie[r].tian, def = F.folks.find((d) => d.id === "tian");
+  for (const r of ROLES) { tie(r).mem = ""; tie(r).keep = true; delete tie(r).cold; tie(r).c = 60; tie(r).top = 3; }
+  s.folk.who.tian = { st: ",cook,", news: ";7,meet" };
+  assert.equal(G("folkLeak")(s, C, "qing", def), null, "TA 什么也没做过，没得说");
+  tie("mei").mem = ";10,egg;24,lent";
+  const one = G("folkLeak")(s, C, "qing", def);
+  assert.ok(one.key === "egg" && one.text.startsWith(NAMES.mei + " 10 岁那年，给过我一个鸡蛋。"), one.text);
+  const hear = G("folkVisits")(s, C, "qing").find((v) => v.said);
+  assert.ok(hear.text.startsWith("田壮路过：「" + NAMES.mei), hear.text);
+  const mood = s.persons.qing.needs.mood;
+  hear.said();
+  assert.ok(s.persons.qing.needs.mood > mood && G("folkView")(s, C).qing.tian[5] === ",egg,", "听过了，记在那一页上");
+  assert.match(G("folkLeak")(s, C, "qing", def).text, new RegExp(`^24 岁那年，开馆子的钱，有${NAMES.mei}一份。`), "一回说一件，说过的不重");
+  assert.equal(G("folkLeak")(s, C, "mei", def), null, "我没做过的，TA 那边也没得听");
+  s.free = { ...(s.free ?? {}), day: 1, who: { qing: { id: "visit", way: "fk_tian_veg", st: "do" } } };
+  assert.ok(!G("folkVisits")(s, C, "qing").some((v) => v.text.startsWith("田壮路过")), "正坐在田壮跟前，田壮不会又从边上路过");
+  delete s.free;
+  s.persons.mei.alive = false;
+  assert.ok(F.leak.gone.some((x) => G("folkLeak")(s, C, "qing", def).text.endsWith(x)), "人走了，换一种说法");
+  console.log("✓ 听街坊说起 TA：一件说一回 / 名字对得上 / 人走了还有人说");
 }
 
 // ---------- 主线里的大事 ----------

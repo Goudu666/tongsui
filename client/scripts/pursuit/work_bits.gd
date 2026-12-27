@@ -3,6 +3,8 @@ extends RefCounted
 ##   Badge   工牌：哪一行、什么职位、十级的楼梯（我和对头各站在哪一级）、三个人各有多近、离考评还多远
 ##   Offer   换一行、开店的一张票
 ##   Task    今天交代的那件活：点一下就去干；店里攒钱要添的那样也用它（画成一条）
+##   Hand    手底下的一个人：站着的样子、长到几成，点一下多教教
+##   Hard    别人做不了的难题：四件做成了几件、手上这件几成把握，点一下拉上对头
 ##   Front   自己的店面：招牌、橱窗里的招牌货、做大了几步、门口站着的熟客、今天来了几位
 
 const P := preload("res://scripts/ui/palette.gd")
@@ -171,6 +173,56 @@ class Offer extends BaseButton:
 			Kit.text(self, Vector2(x, y + 157.0), note, P.FS_CAPTION, color.darkened(0.12), false, w, P.display())
 
 
+## 履历上的一行当：升到哪一级、两件大活做成了哪件。没干过的是淡的
+class Past extends BaseButton:
+	const H := 184.0
+	var color := P.QING
+	var mark := ""
+	var title := ""
+	var rank := ""           ## 升到了哪一级；没干过是空的
+	var lv := 0
+	var greats: Array = []   ## 两件大活的名字，没做成的是 ""
+	var here := false        ## 正干着这一行
+
+	func _init(c: Color, d: Dictionary) -> void:
+		color = c
+		for k in d:
+			set(k, d[k])
+		custom_minimum_size = Vector2(0, H)
+		size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		focus_mode = Control.FOCUS_NONE
+		mouse_default_cursor_shape = Control.CURSOR_ARROW if disabled else Control.CURSOR_POINTING_HAND
+		accessibility_name = "%s，%s，大活：%s" % [title, rank if rank != "" else "没干过", "、".join(PackedStringArray(greats.map(func(x): return x if x != "" else "还没做")))]
+		mouse_entered.connect(queue_redraw)
+		mouse_exited.connect(queue_redraw)
+
+	func _draw() -> void:
+		var done := lv > 0
+		var full := not greats.has("")
+		var r := Rect2(Vector2(3, 5), size - Vector2(12, 14))
+		Paper.sheet(get_canvas_item(), r, P.PAPER_HI if done else P.PAPER_DARK.lerp(P.PAPER_HI, 0.5), P.INK if done else P.INK_SOFT, P.LAMP if full else (color if here or (is_hovered() and not disabled) else P.SHADE), Vector2(5, 6), 3.0)
+		var x := r.position.x + 18.0
+		var y := r.position.y
+		var w := r.size.x - 36.0
+		Seals.draw_seal(self, Vector2(x + 20.0, y + 38.0), 20.0, mark, color if done else P.INK_SOFT)
+		var tw := Kit.text(self, Vector2(x + 52.0, y + 49.0), title, P.FS_BODY, P.INK if done else P.INK_MID, false, -1.0, P.serif())
+		var tail := rank if done else "没干过"
+		if Ink.width(P.face(P.FS_CAPTION), tail, P.FS_CAPTION) > w - 64.0 - tw:
+			tail = "%d 级" % lv
+		Kit.text(self, Vector2(x + 64.0 + tw, y + 47.0), tail, P.FS_CAPTION, P.INK_MID, false, w - 64.0 - tw)
+		var step := w / 10.0
+		for i in 10:
+			var b := Rect2(x + i * step, y + 68.0, step - 4.0, 12.0)
+			draw_rect(b, (P.LAMP if lv >= 10 else color) if i < lv else P.PAPER_DARK)
+			draw_rect(b, P.INK if done else P.INK_SOFT, false, 1.5)
+		for i in greats.size():
+			var at := y + 118.0 + i * 38.0
+			var name := str(greats[i])
+			draw_circle(Vector2(x + 9.0, at - 9.0), 8.0, P.LAMP if name != "" else P.PAPER_DARK)
+			draw_arc(Vector2(x + 9.0, at - 9.0), 8.0, 0, TAU, 20, P.INK if name != "" else P.INK_SOFT, 2.0, true)
+			Kit.text(self, Vector2(x + 28.0, at), name if name != "" else "还没做", P.FS_CAPTION, P.INK if name != "" else P.INK_SOFT, false, w - 28.0)
+
+
 class Task extends BaseButton:
 	const H := 76.0
 	var color := P.QING
@@ -217,6 +269,164 @@ class Task extends BaseButton:
 			draw_rect(b, P.INK, false, 2.0)
 		var tail := "交了" if n >= need else ("正干着" if doing else "点一下就去")
 		Kit.text(self, Vector2(r.end.x - 20.0, y + 9.0), tail, P.FS_CAPTION, color.darkened(0.12), true, -1.0, P.display())
+
+
+## 手上的大活：五步，做完一步砌上一块，底下是刚做成的那步
+class Great extends Control:
+	const H := 128.0
+	var color := P.QING
+	var title := ""  ## 一座走人的桥
+	var k := 0       ## 做完几步
+	var n := 0       ## 这一步干了几轮
+	var need := 14
+	var line := ""
+
+	func _init(c: Color, d: Dictionary) -> void:
+		color = c
+		for x in d:
+			set(x, d[x])
+		custom_minimum_size = Vector2(0, H)
+		size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		accessibility_name = "手上的大活，%s，五步做完 %d 步。%s" % [title, k, line]
+
+	func _draw() -> void:
+		var r := Rect2(Vector2(3, 3), size - Vector2(12, 12))
+		Paper.sheet(get_canvas_item(), r, P.PAPER_HI, P.INK, color, Vector2(4, 5), 3.0)
+		var y := r.position.y + 42.0
+		var x := r.position.x + 20.0
+		x += Kit.text(self, Vector2(x, y), "手上的大活", P.FS_CAPTION, P.INK_MID, false, -1.0, P.display()) + 16.0
+		x += Kit.text(self, Vector2(x, y + 3.0), title, P.FS_BODY, P.INK, false, -1.0, P.serif()) + 28.0
+		var tail := "再干 %d 轮走一步" % maxi(1, need - n)
+		var right := r.end.x - 20.0 - Ink.width(P.display(), tail, P.FS_CAPTION) - 20.0
+		Kit.text(self, Vector2(r.end.x - 20.0, y), tail, P.FS_CAPTION, color.darkened(0.12), true, -1.0, P.display())
+		var w := (right - x) / 5.0
+		for i in 5:
+			var b := Rect2(x + i * w, y - 22.0, w - 8.0, 26.0)
+			draw_rect(b, P.PAPER_DARK)
+			var full := 1.0 if i < k else (clampf(float(n) / need, 0.0, 1.0) if i == k else 0.0)
+			draw_rect(Rect2(b.position, Vector2(b.size.x * full, b.size.y)), color if i < k else color.lerp(P.PAPER_HI, 0.45))
+			draw_rect(b, P.INK, false, 2.0)
+		Kit.text(self, Vector2(r.position.x + 20.0, r.end.y - 20.0), line if line != "" else "刚接下来，地方腾好了。", P.FS_LABEL, P.INK_MID, false, r.size.x - 40.0)
+
+
+## 手底下的一个人（选了带人的）：越有本事站得越高，出挑了头上有星，去了别处的只剩一个影子
+class Hand extends BaseButton:
+	const H := 150.0
+	var color := P.QING
+	var title := ""     ## 小苗
+	var at := 0         ## 0 刚来 / 1 长了本事 / 2 出挑了 / 3 去了别处
+	var pct := 0
+	var pick := false   ## 正多教着 TA
+
+	func _init(c: Color, d: Dictionary) -> void:
+		color = c
+		for x in d:
+			set(x, d[x])
+		custom_minimum_size = Vector2(0, H)
+		size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		focus_mode = Control.FOCUS_NONE
+		disabled = at >= 2
+		mouse_default_cursor_shape = Control.CURSOR_ARROW if disabled else Control.CURSOR_POINTING_HAND
+		accessibility_name = "%s，%s" % [title, says()]
+		mouse_entered.connect(queue_redraw)
+		mouse_exited.connect(queue_redraw)
+
+	func state() -> String:
+		return ["刚来", "长了本事", "出挑了", "去了别处"][clampi(at, 0, 3)]
+
+	func says() -> String:
+		return state() if at >= 2 else ("正多教着" if pick else "点一下，多教教")
+
+	func _draw() -> void:
+		var hot := is_hovered() and not disabled
+		var gone := at == 3
+		var r := Rect2(Vector2(3, 3), size - Vector2(12, 12))
+		Paper.sheet(get_canvas_item(), r, P.PAPER_HI if not gone else P.PAPER_DARK.lerp(P.PAPER_HI, 0.5), P.INK if not gone else P.INK_SOFT, P.LAMP if at == 2 else (color if pick or hot else P.SHADE), Vector2(4, 5), 3.0)
+		# 站着的人：脚底下的台子一级比一级高
+		var x := r.position.x + 48.0
+		var foot := r.end.y - 18.0
+		var step := 8.0 + mini(at, 2) * 12.0
+		var box := Rect2(x - 26.0, foot - step, 52.0, step)
+		draw_rect(box, P.PAPER_DARK if gone else color.lerp(P.PAPER_HI, 0.45))
+		draw_rect(box, P.INK_SOFT if gone else P.INK, false, 2.0)
+		if not gone:
+			var o := Vector2(x, box.position.y)
+			var c := color if at < 2 else color.darkened(0.12)
+			draw_circle(o + Vector2(0, -44), 11.0, c)
+			draw_colored_polygon(PackedVector2Array([o + Vector2(-13, 0), o + Vector2(-10, -31), o + Vector2(10, -31), o + Vector2(13, 0)]), c)
+			if at == 2:
+				Ink.draw_star(self, o + Vector2(22.0, -52.0), 10.0, true)
+		var left := x + 44.0
+		var right := r.end.x - 18.0
+		var w := Kit.text(self, Vector2(left, r.position.y + 44.0), title, P.FS_BODY, P.INK if not gone else P.INK_MID, false, -1.0, P.serif())
+		if at < 2 and left + w + 14.0 + Ink.width(P.face(P.FS_CAPTION), state(), P.FS_CAPTION) < right:
+			Kit.text(self, Vector2(left + w + 14.0, r.position.y + 42.0), state(), P.FS_CAPTION, P.INK_MID)
+		if not gone:
+			Ink.draw_bar(self, Rect2(left, r.position.y + 62.0, right - left, 14.0), clampf(pct / 100.0, 0.0, 1.0), P.LAMP if at == 2 else color)
+		Kit.text(self, Vector2(left, r.end.y - 20.0), says(), P.FS_CAPTION, color.darkened(0.12) if at < 2 else P.INK_MID, false, right - left, P.display())
+
+
+## 别人做不了的难题（选了磨手艺的）：左边四个印是做成了几件，手上有活的时候整张点得动，点一下拉上对头
+class Hard extends BaseButton:
+	const H := 172.0
+	var color := P.QING
+	var title := ""     ## 没有钥匙的锁
+	var line := ""      ## 刚说的那句
+	var done := 0       ## 做成了几件
+	var odds := -1      ## 几成把握；手上没有的时候是 -1
+	var pct := 0
+	var tail := ""      ## 再干 9 轮，下一件就来
+	var foe := ""
+	var both := false   ## 拉上对头了
+
+	func _init(c: Color, d: Dictionary) -> void:
+		color = c
+		for x in d:
+			set(x, d[x])
+		custom_minimum_size = Vector2(0, H)
+		size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		focus_mode = Control.FOCUS_NONE
+		disabled = odds < 0
+		mouse_default_cursor_shape = Control.CURSOR_ARROW if disabled else Control.CURSOR_POINTING_HAND
+		accessibility_name = "难题，%s，做成了 %d 件。%s" % [title, done, says()]
+		mouse_entered.connect(queue_redraw)
+		mouse_exited.connect(queue_redraw)
+
+	func says() -> String:
+		if odds < 0:
+			return tail
+		return "跟%s一起，功劳对半" % foe if both else "拉上%s一起" % foe
+
+	func _draw() -> void:
+		var hot := is_hovered() and not disabled
+		var r := Rect2(Vector2(3, 3), size - Vector2(12, 12))
+		Paper.sheet(get_canvas_item(), r, P.PAPER_HI, P.INK, P.MEI if both else (color if hot or not disabled else P.SHADE), Vector2(4, 5), 3.0)
+		var x := r.position.x + 20.0
+		var y := r.position.y + 42.0
+		var right := r.end.x - 20.0
+		for i in 4:  # 四件：做成的盖了章，手上的是半个，没来的空着
+			var at := Vector2(right - 16.0 - (3 - i) * 42.0, y - 8.0)
+			draw_circle(at, 15.0, P.LAMP if i < done else P.PAPER_DARK)
+			if i == done and odds >= 0:
+				draw_arc(at, 9.0, -PI / 2.0, -PI / 2.0 + TAU * clampf(pct / 100.0, 0.02, 1.0), 28, color, 7.0, true)
+			draw_arc(at, 15.0, 0.0, TAU, 28, P.INK if i <= done else P.INK_SOFT, 2.0, true)
+			if i < done:
+				draw_polyline(PackedVector2Array([at + Vector2(-7, 0), at + Vector2(-2, 6), at + Vector2(8, -6)]), P.INK, 3.0, true)
+		x += Kit.text(self, Vector2(x, y), "别人做不了的", P.FS_CAPTION, P.INK_MID, false, -1.0, P.display()) + 16.0
+		Kit.text(self, Vector2(x, y + 3.0), title, P.FS_BODY, P.INK, false, right - 170.0 - x, P.serif())
+		x = r.position.x + 20.0
+		Kit.text(self, Vector2(x, y + 46.0), line, P.FS_LABEL, P.INK_MID, false, right - x)
+		y = r.end.y - 20.0
+		if odds < 0:
+			Kit.text(self, Vector2(x, y), tail, P.FS_CAPTION, color.darkened(0.12), false, right - x, P.display())
+			return
+		x += Kit.text(self, Vector2(x, y), "%s成把握" % ["没", "一", "两", "三", "四", "五", "六", "七", "八", "九", "十"][clampi(odds, 0, 10)], P.FS_CAPTION, P.INK, false, -1.0, P.display()) + 16.0
+		for i in 10:
+			var b := Rect2(x + i * 24.0, y - 17.0, 18.0, 16.0)
+			draw_rect(b, (P.MEI if both else color) if i < odds else P.PAPER_DARK)
+			draw_rect(b, P.INK, false, 1.6)
+		Kit.text(self, Vector2(right, y), says(), P.FS_CAPTION, P.MEI if both else color.darkened(0.12), true, -1.0, P.display())
 
 
 class Front extends Control:

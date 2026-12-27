@@ -86,7 +86,7 @@ var led := false:
 var lag := 0.0
 var camera: Camera2D
 var doing_names := {}  ## role -> 头上那行字写什么：做爱好的时候动作是借来的，字写做法自己的名字（pursuit/free_ui.gd）
-var folk_now := {}    ## WORLD.part_folk：九位街坊这会儿过到哪儿了（pursuit/parts/folk.gd 填）
+var folk_now := {}    ## WORLD.part_folk：十二位街坊这会儿过到哪儿了（pursuit/parts/folk.gd 填）
 var folk_book := {}   ## content 的 folk
 var folk_guest := {}  ## 正在跟前的 { 谁: 站哪儿 }：来敲门的、去串门陪着的
 var free_now := {}    ## WORLD.free 和 WORLD.pursuit 原样（docs/PURSUITS.md）：小人照做的是哪一样、练到几级来演（stage3d.gd）
@@ -456,6 +456,8 @@ func _push_want() -> float:
 	var want := push_for(_gap(a), _wide(), paired, idle, _still_ta, absf(a.going), small)
 	if bar_says != "":
 		want = minf(want, PUSH_HOBBY * small)
+	if stage3d.look_wide > 0.0:
+		return 1.0
 	return lerpf(want, 1.0, stage3d.stand_back)   # 车、墙从镜头跟前过，得让出地方来（ride3d.gd）
 
 
@@ -1533,14 +1535,15 @@ func partner_doing(spot: Dictionary, act: Dictionary) -> bool:
 # ======================================================================
 
 func draw_marks(c: CanvasItem) -> void:
+	# 点位不写的时候（停下来做爱好）人脚下的名字、头顶的话照样写着，得照样缩
+	tag_k = clampf(1.12 / camera.zoom.x, 0.24, 1.0)
+	for r in actors:
+		actors[r].tag_k = tag_k
 	if map.is_empty() or watching != "" or hush:
 		return
 	var f := P.display()
 	var near := nearest_spot()
 	var t := _tap_t
-	tag_k = clampf(1.12 / camera.zoom.x, 0.24, 1.0)
-	for r in actors:
-		actors[r].tag_k = tag_k
 	_taken = body_rects()
 	var seen := seen_rect()
 	var labeled: Array = []  ## 挨得很近的同名互动点（两扇门）只写一次

@@ -49,7 +49,7 @@ static func _left_at(life: Dictionary, me: String, age: int) -> int:
 ## 两个人之间末一件做过的事；没做过哪件，光是走动着处深了的，写哪年处成的
 static func _last(content: Dictionary, d: Dictionary, mem: String) -> String:
 	var all := Book.marks(mem)
-	var got := all.filter(func(x): return not str(x[1]).begins_with("_") and not str(x[1]).begins_with("!"))
+	var got := all.filter(func(x): return not str(x[1])[0] in ["_", "!", "=", "~"])
 	if got.is_empty():
 		var up := all.filter(func(x): return str(x[1]).begins_with("_"))
 		return "%d 岁，处成了%s" % [up[-1][0], str(Book.book(content).names[int(str(up[-1][1]).substr(1))])] if not up.is_empty() else ""

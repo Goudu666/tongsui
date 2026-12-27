@@ -231,6 +231,8 @@ func acts(d: Dictionary, role: String) -> Array:
 	var on := not w.is_empty() and str(w[0]) == id
 	var left := maxf(0.0, cost - (_saved(w) if on else 0.0))
 	if role == _me():
+		if id == str(_of(role).get("past", "")):   # 上辈子留下的，不卖
+			return []
 		if id in T.list(_of(role).get("own")):
 			return [["卖了，得 %s" % Money.text(maxf(0.5, snappedf(cost * 0.4, 0.5))), {"sell": id}, false]]
 		if why(role, id) == "":
@@ -315,7 +317,7 @@ func on_state(_was: Dictionary) -> void:
 		_half = ""
 	elif int(n.pct) >= 50 and int(n.pct) < 95 and _half != str(n.title) and not _was.is_empty():
 		_half = str(n.title)
-		ui.m._toast("%s，过半了" % n.title)
+		ui.tell("%s，过半了" % n.title)
 	if ui.m.modal.visible and ui._page == key and ui.m.modal_body.get_node_or_null(NodePath(ui.BOX)) != null:
 		ui.refill()
 
@@ -342,14 +344,14 @@ func _tell(x: Dictionary) -> void:
 		return
 	if not mine and not by_me and not bool(now.get("shared", false)):
 		if kind == "move":
-			ui.m._toast("%s搬家了：%s" % [who, name])
+			ui.tell("%s搬家了：%s" % [who, name])
 		if kind == "buy":
-			ui.m._toast("%s屋里添了%s" % [who, name])
+			ui.tell("%s屋里添了%s" % [who, name])
 		elif kind == "rank":
-			ui.m._toast("%s的屋子：%s" % [who, str(_rank(_you()).get("name", ""))])
+			ui.tell("%s的屋子：%s" % [who, str(_rank(_you()).get("name", ""))])
 		return
-	var head := {"buy": "搬回来了", "gift": "%s送来的" % who, "pass": "%s搬过来的" % who, "chip": "%s添了 %s" % [who, Money.text(float(x.get("amt", 0)))], "rank": "屋里"}.get(kind, "") as String
-	if by_me and kind != "buy":
+	var head := {"past": "上辈子留下的", "buy": "搬回来了", "gift": "%s送来的" % who, "pass": "%s搬过来的" % who, "chip": "%s添了 %s" % [who, Money.text(float(x.get("amt", 0)))], "rank": "屋里"}.get(kind, "") as String
+	if by_me and not kind in ["buy", "past"]:
 		head = {"gift": "给%s送到了" % who, "pass": "给%s搬过去了" % who, "chip": "给%s添了 %s" % [who, Money.text(float(x.get("amt", 0)))]}.get(kind, head)
 	elif kind == "buy" and not mine:
 		head = "%s搬回来的" % who
@@ -465,7 +467,7 @@ class _Thing extends BaseButton:
 		Kit.text(self, Vector2(x, r.position.y + 46.0), str(d.name), fs, P.INK if not shut else P.INK_MID, false, w, P.serif())
 		var tag := Money.text(float(d.price) if shut else part.price(role, d))
 		if own:
-			tag = "在屋里了"
+			tag = "上辈子的" if str(d.id) == str(part._of(role).get("past", "")) else "在屋里了"
 		var tw := Ink.width(P.display(), tag, P.FS_CAPTION) + 20.0
 		draw_rect(Rect2(x - 2.0, r.position.y + 62.0, tw, 34.0), Color(P.LAMP, 0.85) if not own and not shut else (color if own else P.PAPER))
 		Kit.text(self, Vector2(x + 8.0, r.position.y + 88.0), tag, P.FS_CAPTION, P.PAPER_HI if own else (P.INK if not shut else P.INK_MID), false, -1.0, P.display())

@@ -107,6 +107,39 @@ const PLACES := {
 		"towers": [[-9, -46, 2.5, 6.2], [-14, -52, 3.6, 10.5], [-5.5, -53, 1.7, 3.6], [-23, -64, 4.2, 8.0], [3.6, -40.5, 1.5, 2.6]],
 		"walls": [], "trees": 90, "dry": 3.0, "bare": [[2.0, -48.0, 29.0]],
 	},
+	# 公园湖对岸：三层山，一层比一层高、一层比一层淡；头一层的山头上一座八面七层的塔（pagodas：[x, z, 底半径, 高]）
+	"park": {
+		"x": [-120.0, 155.0], "z": [-37.0, -180.0], "cols": 62, "rows": 30, "floor": -0.6, "slope": 0.52, "round": 0.10, "rough": 0.34,
+		"valley": [-37.0, 0.02],
+		"ridges": [
+			[[-70, -58, 7.0], [-34, -62, 8.6], [-12, -58, 6.4], [2, -60, 3.6]], [[12, -62, 4.2], [25, -60, 8.8], [34, -62, 7.2], [44, -58, 4.6]], [[56, -60, 7.4], [76, -56, 9.6], [120, -62, 11.0]],
+			[[-110, -96, 17.0], [-56, -100, 15.0], [-22, -96, 19.5], [4, -102, 14.0], [36, -98, 18.5], [66, -104, 15.0], [112, -98, 21.0]],
+			[[-120, -156, 27.0], [-60, -160, 23.0], [-30, -154, 29.0], [6, -162, 23.0], [30, -158, 31.0], [70, -160, 25.0], [104, -156, 33.0], [155, -160, 28.0]],
+		],
+		"walls": [], "trees": 170, "pagodas": [[25.0, -60.0, 1.15, 8.2]], "dry": -0.2, "woods": [-46.0, -100.0],
+	},
+	# 乡下：地那头的坡上一级级梯田（vista_land 的 terrace 照高度切），再往后是两道青山
+	"village": {
+		"x": [-125.0, 160.0], "z": [-27.0, -185.0], "cols": 66, "rows": 34, "floor": -0.4, "slope": 0.48, "round": 0.08, "rough": 0.22,
+		"valley": [-29.0, 0.05],
+		"ridges": [
+			[[-70, -50, 9.0], [-30, -56, 11.5], [-8, -60, 8.0], [6, -66, 5.0]], [[24, -64, 6.4], [40, -56, 11.0], [58, -52, 12.0], [110, -50, 10.0]],
+			[[-120, -98, 21.0], [-50, -104, 24.0], [-14, -98, 18.0], [16, -106, 23.0], [52, -100, 19.0], [96, -102, 26.0], [160, -98, 23.0]],
+			[[-125, -166, 34.0], [-52, -170, 28.0], [-16, -164, 36.0], [22, -172, 29.0], [58, -166, 39.0], [108, -170, 31.0], [160, -166, 36.0]],
+		],
+		"walls": [], "trees": 120, "dry": 0.4, "copse": 0.12, "woods": [-36.0, -96.0],
+	},
+	# 海边：右手一道长长的岬角伸到灯塔底下，左手另一道；海面在 -0.38
+	"seaside": {
+		"x": [-150.0, 190.0], "z": [-54.0, -150.0], "cols": 124, "rows": 42, "floor": -3.4, "slope": 1.7, "round": 0.0, "rough": 0.30, "mesa": 3.4, "hole": -1.4,
+		"ridges": [
+			[[41, -64, 1.6], [49, -66.5, 2.7], [58, -68, 4.4], [70, -74, 7.2], [92, -78, 9.0], [190, -84, 13.0]],
+			[[-150, -66, 13.0], [-78, -70, 10.0], [-54, -72, 7.6], [-38, -70, 4.6], [-28, -66, 2.2]],
+			[[-150, -120, 24.0], [-96, -126, 20.0], [-56, -128, 15.0], [-30, -124, 7.0]], [[96, -130, 15.0], [130, -134, 22.0], [190, -130, 26.0]],
+		],
+		"towers": [[33.5, -61.5, 1.5, 3.4], [-19.5, -68, 2.6, 6.8], [-14.0, -64, 1.3, 2.6]],
+		"walls": [], "trees": 80, "dry": 2.4, "bare": [[40.0, -75.0, 55.0]], "woods": [-60.0, -90.0],
+	},
 }
 const TILE := 47.0      ## 一条多宽（米）：整片山是一件的话，镜头外的那大半也得交给显卡算
 var fbm := FastNoiseLite.new()
@@ -294,6 +327,8 @@ func _bake(id: String, p: Dictionary) -> void:
 	while made < int(p.trees) and tries < 20000:
 		tries += 1
 		var z := -14.0 - pow(rng.randf(), 1.3) * 84.0
+		if p.has("woods"):   # 从多远长到多远（湖对岸、地那头）
+			z = lerpf(p.woods[0], p.woods[1], pow(rng.randf(), 1.3))
 		if p.has("belt"):    # 只长在这一溜（江岸上的竹林）
 			z = lerpf(p.belt[0], p.belt[1], rng.randf())
 		var half := 20.0 - z * 0.75
@@ -307,6 +342,8 @@ func _bake(id: String, p: Dictionary) -> void:
 		for q: Array in p.get("bare", []):   # 村子、场院那块不长树：[左, 远, 右]
 			held = held or (x > q[0] and x < q[2] and z > q[1])
 		if held:
+			continue
+		if p.has("copse") and fbm.get_noise_2d(x * 1.7 + 11.0, z * 1.7) < float(p.copse):   # 成林子长，田里空着
 			continue
 		var s := rng.randf_range(0.8, 1.6) * lerpf(1.0, 1.35, clampf(-z / 70.0, 0.0, 1.0))
 		if str(p.get("tree", "")) == "pine":
@@ -326,6 +363,14 @@ func _bake(id: String, p: Dictionary) -> void:
 		st.generate_normals()
 		st.commit(mesh)
 		mesh.surface_set_name(2, "wall")
+	if p.has("pagodas"):
+		st = SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for t: Array in p.pagodas:
+			_pagoda(st, Vector3(t[0], _height(p, t[0], t[1]) - 0.3, t[1]), t[2], t[3])
+		st.generate_normals()
+		st.commit(mesh)
+		mesh.surface_set_name(mesh.get_surface_count() - 1, "pagodas")
 	if p.has("surf"):
 		_surf(id, p)
 	var path := "res://art3d/vista/%s.res" % id
@@ -412,6 +457,37 @@ func _tower(st: SurfaceTool, at: Vector3, r: float, h: float, rng: RandomNumberG
 		for i in seg:
 			for c: Array in [[j, i], [j + 1, i], [j, i + 1], [j, i + 1], [j + 1, i], [j + 1, i + 1]]:
 				put.call(c[0], c[1])
+
+
+## 八面七层的塔，瘦长的（照西湖边的保俶塔）：每层往里收，出一圈檐，四面开窗，顶上一根铁刹
+func _pagoda(st: SurfaceTool, at: Vector3, r: float, tall: float) -> void:
+	var drum := func(y0: float, y1: float, r0: float, r1: float, tone: float) -> void:
+		st.set_color(Color(tone, 0.0, 0.0, 0.5))
+		st.set_smooth_group(-1)
+		for i in 8:
+			var a := TAU * (i + 0.5) / 8.0
+			var c := TAU * (i + 1.5) / 8.0
+			var p0 := at + Vector3(cos(a) * r0, y0, sin(a) * r0)
+			var p1 := at + Vector3(cos(c) * r0, y0, sin(c) * r0)
+			var q0 := at + Vector3(cos(a) * r1, y1, sin(a) * r1)
+			var q1 := at + Vector3(cos(c) * r1, y1, sin(c) * r1)
+			for v: Vector3 in [p0, p1, q0, q0, p1, q1]:
+				st.add_vertex(v)
+	var body := tall * 0.80
+	var y := 0.0
+	for k in 7:
+		var h := body / 7.0 * lerpf(1.16, 0.84, k / 6.0)
+		var a := r * lerpf(1.0, 0.56, k / 7.0)
+		var c := r * lerpf(1.0, 0.56, (k + 0.8) / 7.0)
+		drum.call(y, y + h * 0.80, a, c, 0.1)
+		drum.call(y + h * 0.74, y + h * 0.84, c, c * 1.30, 0.6)     # 檐：往外挑，再收回来
+		drum.call(y + h * 0.84, y + h, c * 1.30, c * 0.94, 0.75)
+		for i in 8:
+			var t := TAU * i / 8.0
+			_box(st, at + Vector3(cos(t), 0, sin(t)) * (a + c) * 0.47 + Vector3(0, y + h * 0.40, 0), Vector3(0.10, h * 0.34, a * 0.26), Basis(Vector3.UP, -t), 0.0, 1.0)
+		y += h
+	drum.call(y, y + tall * 0.05, r * 0.52, r * 0.10, 0.75)
+	drum.call(y + tall * 0.05, tall, r * 0.09, 0.0, 0.8)
 
 
 ## 一丛凤尾竹：十来根从一处冒出来，往外弯、梢头垂着

@@ -11,11 +11,18 @@ extends "res://scripts/world3d/set3d.gd"
 const Glow := preload("res://scripts/world3d/glow3d.gd")
 const WATER := preload("res://shaders/3d/river_water.gdshader")
 
+const Vista := preload("res://scripts/world3d/vista3d.gd")
 const W := 36.0
+## 梯田一季一个样：[一种田, 另一种, 田埂]。春天刚放水，映着天；秋天稻子黄了
+const PADDY := {
+	"spring": ["#a9cfd2", "#8fbf6a", "#5b7a3e"], "summer": ["#6fae45", "#93c552", "#3f6b36"],
+	"autumn": ["#e3b545", "#c99a3c", "#7d6a34"], "winter": ["#a3957a", "#8d8168", "#6a604e"],
+}
 const CREEK_Y := -0.35
 const MAX_LAMPS := 8
 
 var _water_mat: ShaderMaterial
+var _hills: Vista   ## 地那头的梯田和山（art3d/vista/village.res）
 var _clothes: Node3D
 var _chick_head: Node3D
 var _corn_tall: Node3D
@@ -80,8 +87,6 @@ func _materials() -> void:
 		"mud_wall": [6, "#e1d3b4", "#000000", Vector2.ONE, 0.94, 0.75, 0.25, 0.12, 0.0],
 		"tile_grey": [11, "#505458", "#000000", Vector2(0.2, 0.24), 0.78, 1.15, 0.28, 0.12, 0.0],
 		"grass": [6, "#5c8c42", "#000000", Vector2.ONE, 0.98, 1.0, 0.0, 0.24, 0.0],
-		"hill_a": [6, "#668f60", "#000000", Vector2.ONE, 1.0, 0.3, 0.0, 0.1, 0.0],
-		"hill_b": [6, "#6f8d94", "#000000", Vector2.ONE, 1.0, 0.2, 0.0, 0.08, 0.0],
 		"straw": [4, "#d6b25e", "#a88339", Vector2(0.08, 0.5), 0.95, 0.8, 0.15, 0.18, 0.0],
 		"quilt_red": [7, "#c94c48", "#f3d8d2", Vector2(0.28, 1.0), 0.92, 0.25, 0.0, 0.0, 0.0],
 		"slab_stone": [2, "#a9a396", "#787268", Vector2(0.65, 0.45), 0.88, 1.0, 0.32, 0.12, 0.0],
@@ -358,14 +363,9 @@ func _threshing(x0: float, x1: float) -> void:
 # ======================================================================
 
 func _hills_bg() -> void:
-	var near_hills := [[-10.0, -32.0, 22.0, 6.8], [14.0, -36.0, 26.0, 8.2], [38.0, -34.0, 24.0, 7.6]]
-	for h in near_hills:
-		var rise := Kit.ellipsoid(Vector3(float(h[2]) * 0.74, float(h[3]) * 0.45, 8.0), 14, 6)
-		_tool("hill_a").append_from(rise, 0, Transform3D(Basis.IDENTITY, Vector3(h[0], -0.6, h[1])))
-	var far_hills := [[-16.0, -54.0, 32.0, 12.5], [16.0, -58.0, 36.0, 14.8], [48.0, -56.0, 32.0, 13.0]]
-	for h2 in far_hills:
-		var rise := Kit.ellipsoid(Vector3(float(h2[2]) * 0.7, float(h2[3]) * 0.48, 10.0), 14, 6)
-		_tool("hill_b").append_from(rise, 0, Transform3D(Basis.IDENTITY, Vector3(h2[0], -1.2, h2[1])))
+	_hills = Vista.backdrop(self, "village")
+	_hills.thick_k = 1.4
+	_hills.land("terrace", 7.5)
 
 
 ## 地那头还有人家：几座青瓦房、田埂上一排排钻天杨（夏天绿、秋天黄、冬天光着，杈上有喜鹊窝）
@@ -582,14 +582,19 @@ func _creek_water() -> void:
 # 四季与每帧更新
 # ======================================================================
 
+func air(st: Node) -> void:
+	_hills.air(st)
+
+
 func set_season(season: String) -> void:
 	super.set_season(season)
 	for s in _season_nodes:
 		(s[0] as Node3D).visible = (s[1] as Array).has(season)
 	var g := {"spring": "#6b994a", "summer": "#4d823b", "autumn": "#9f8742", "winter": "#8a826c"}
 	(_mat("grass") as ShaderMaterial).set_shader_parameter("col_a", Color(str(g.get(season, "#5c8c42"))))
-	var hill := {"spring": "#7fa566", "summer": "#668f60", "autumn": "#a58d55", "winter": "#bcc4c6"}
-	(_mat("hill_a") as ShaderMaterial).set_shader_parameter("col_a", Color(str(hill.get(season, "#668f60"))))
+	_hills.set_season(season)
+	for i in 3:
+		_hills.land(["paddy_a", "paddy_b", "bund"][i], Color(str(PADDY[season][i])))
 	if _corn_tall != null:
 		var c_tint := {
 			"spring": Color("#d8f0ad"),

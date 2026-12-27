@@ -26,6 +26,10 @@ uniform float mist_y = -6.0;    // 雾到多高
 uniform float snow_min = 0.0;   // 高山上的雪不等今天下不下
 uniform float turf = 0.0;       // 1：坡上是草不是树，不画一颗颗的树冠，只有大片的深浅
 uniform float cliff = 0.0;      // 1：草坡边上露着石头的崖（turf 本来不画石头）
+uniform float terrace = 0.0;    // 梯田修到多高（0 没有）：照高度一级一级切，田埂一道深线，每块田种的不一样
+uniform vec3 paddy_a : source_color = vec3(0.55, 0.74, 0.32);
+uniform vec3 paddy_b : source_color = vec3(0.80, 0.78, 0.38);
+uniform vec3 bund : source_color = vec3(0.30, 0.42, 0.22);
 uniform float dune = 0.0;       // 1：沙山。脊像刀刃，朝太阳的一面整片亮、背着的一面整片暗，不管太阳多高
 uniform float lit_wall = 0.0;   // 夜里城墙上的灯亮几成
 
@@ -109,6 +113,18 @@ void fragment() {
 			rk = rock * mix(0.70, 1.08, smoothstep(0.38, 0.46, crack)) * mix(0.62, 1.0, smoothstep(-0.55, -0.25, wp.y + 0.3 * n2(wp.xz)));
 		}
 		base = mix(base * mix(1.0, 0.72 + 0.42 * smoothstep(0.0, 0.55, crown), fine), rk, stone);
+		if (terrace > 0.0) {
+			float up = wp.y + 0.35 * n2(wp.xz * 0.12);
+			float in_field = step(up, terrace * (0.55 + 0.9 * n2(wp.xz * 0.045 + 3.0))) * (1.0 - smoothstep(70.0, 110.0, d));
+			float tall = 0.62;
+			float k = floor(up / tall);
+			float f = fract(up / tall);
+			float plot = h2(vec2(k, floor((wp.x + k * 3.7) / (9.0 + 5.0 * h2(vec2(k, 2.0))))));
+			vec3 crop = mix(paddy_a, paddy_b, step(0.52, plot)) * (0.90 + 0.18 * h2(vec2(plot * 91.0, k)));
+			crop = mix(crop, bund, 1.0 - step(0.24, f));
+			base = mix(base, crop, in_field);
+			bump = normalize(mix(bump, vec3(0.0, 1.0, 0.0), in_field * 0.7));
+		}
 		lit = smoothstep(-0.06, 0.20, dot(mix(bump, n, stone), to_sun));
 		if (dune > 0.0) {
 			// 当太阳偏在后头一点：正对着人的坡是分界，脊两边才一亮一暗。沙纹：坡越陡越密，顺着坡横着走，背光那面看不见

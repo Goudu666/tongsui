@@ -36,7 +36,22 @@ var parked := false:
 			pond.material_override = flat
 var _fire: Array = []          ## 火堆的灯：[灯, 本来多亮]
 var _burn := 0.0
+var thick_k := 1.0             ## 空气比平常厚几倍：山只是垫在后头的图（公园、乡下），要淡一点，不跟人抢
 var night_wall := 0.0          ## 夜里远处那道城墙上的灯亮几成（天全黑时）
+
+
+## 不是从这儿长出来的图（公园、乡下、海边）也要一片烘好的山：挂一个在它底下，换季、换钟点时那张图转告一声（set_season、air）
+static func backdrop(root: Node3D, id: String) -> Node3D:
+	var v := new()
+	v.name = "backdrop"
+	root.add_child(v)
+	v.hills(id)
+	return v
+
+
+## 山的料上改一个数
+func land(what: String, v: Variant) -> void:
+	_land.set_shader_parameter(what, v)
 
 
 ## 远山：id 是 build_vista.gd 里那片山的名字
@@ -163,7 +178,7 @@ func air(st: Node) -> void:
 		_land.set_shader_parameter("key", key)
 		_land.set_shader_parameter("shade", shade)
 		_land.set_shader_parameter("haze_up", mid)
-		_land.set_shader_parameter("thick", lerpf(0.0062, 0.015, gray))
+		_land.set_shader_parameter("thick", lerpf(0.0062, 0.015, gray) * thick_k)
 		_land.set_shader_parameter("lit_wall", night_wall * clampf((night - 0.35) * 1.8, 0.0, 1.0))
 		_copy_to_wet()
 	for m: ShaderMaterial in _clouds:

@@ -39,6 +39,7 @@ const TIPS := {
 	"goal": ["顶上那条是下一道关口：还有几个日子，差几分。", "goal"],
 	## 字按规则表现算（free_text，rules.yaml 的 growth.chosenWeight），这里只是没有那几岁时的兜底
 	"free": ["放了学的时间是你自己的。", "goal"],
+	"hobby": ["点这儿，挑一样想做的，人就一直做下去。岁数停着等你。", "hobby"],
 	"auto": ["日子自己往下过，碰上事才停下来问你。想自己来，点一下地面。", "act"],
 }
 
@@ -431,6 +432,7 @@ func _first_times(world, w: Dictionary) -> void:
 		return
 	if main.focus.auto():  # 照着心思过（ui/focus_ui.gd）：怎么走、怎么做一回都用不着讲
 		want("auto")
+		_want_hobby()
 		if _done.has("auto") and main.goal_panel.visible:
 			want("goal")
 		return
@@ -454,6 +456,7 @@ func _first_times(world, w: Dictionary) -> void:
 			want("together")
 		if int(main.life.get("turn", 0)) >= 1 and main.goal_panel.visible:
 			want("goal")
+		_want_hobby()
 		# 九到十一岁（rules.yaml 的 growth.chosenWeight）头一回放了学：自己挑的事长得快，小升初看的就是这几年
 		# 等到晚上那段：傍晚有的孩子还在上班、帮家里（日程到 18:30），那会儿逃了学写的不算
 		if _done.has("goal") and int(w.get("slot", 0)) == 4 and main.goal_panel.visible:
@@ -462,6 +465,12 @@ func _first_times(world, w: Dictionary) -> void:
 				want("free")
 	elif state == "decided" and not main.dock.ready_of(main._other()):
 		want("wait")
+
+
+## 左下角「想做点什么」摆出来了、还一样都没碰过：指一下。讲过怎么过日子（auto 或者 goal）以后再说
+func _want_hobby() -> void:
+	if main.hobby.entry.visible and main.hobby.green() and (_done.has("auto") or _done.has("goal")):
+		want("hobby")
 
 
 ## 这个岁数落在 growth.chosenWeight 的哪一段（自己挑的事算得更重）；不在就是空的
@@ -514,10 +523,20 @@ func want(id: String) -> void:
 
 func _remember(id: String) -> void:
 	_done[id] = true
+	jot("tips", id, true)
+
+
+## 这台手机上记一笔、查一笔（pursuit/free_first.gd 也记在这儿）
+static func jot(section: String, id: String, v: Variant) -> void:
 	var cfg := ConfigFile.new()
 	cfg.load(SAVE)
-	cfg.set_value("tips", id, true)
+	cfg.set_value(section, id, v)
 	SafeFile.save(cfg, SAVE)
+
+
+static func noted(section: String, id: String, fallback: Variant) -> Variant:
+	var cfg := ConfigFile.new()
+	return cfg.get_value(section, id, fallback) if cfg.load(SAVE) == OK else fallback
 
 
 ## 头一道关口卡上要不要带一句怎么看这张卡（ui/event_cards.gd 摆卡时来问）。头一世、这台手机上没讲过才有；
@@ -570,6 +589,9 @@ func _place_tip() -> void:
 		"partner":
 			# TA 的牌底下那一排按钮，纸条让到它下面
 			at = Vector2(view.x - sz.x - 40.0 - main.hud.inset.y, main.hud.right_slot_top() + 88.0 + 20.0)
+		"hobby":
+			var e: Control = main.hobby.entry
+			at = Vector2(e.position.x, e.position.y - sz.y - 26.0)
 		"goal":
 			var g: Rect2 = main.hud.strip_rect()
 			at = Vector2(clampf(g.get_center().x - sz.x / 2.0, 40.0, view.x - sz.x - 40.0), main.hud.tags_at().y + 44.0 + 22.0)

@@ -146,7 +146,8 @@ func show_spot_action() -> void:
 	elif bool(act.get("duty", false)):
 		cost = ActionText.duty_cost(act)
 	elif bool(act.get("quick", false)):
-		cost.append("顺手的事")
+		cost.append(quick_no(m.last_world, m.my_role, act))
+		idle = cost[0] != "顺手的事"
 	else:
 		cost = ActionText.act_cost(act, left, needs_factor(act))
 	# 上课（content/skills.yaml）：学费、上到第几回摆在最前头；学到手能让关口哪条线低几分跟在后头
@@ -199,6 +200,18 @@ func show_spot_action() -> void:
 		m.fill_btn.set_meta("act", str(act.get("id", "")))
 		m.fill_btn.set_meta("first", str(m.action_btn.get_meta("first", "")))
 		m.fill_btn.visible = not bool(act.get("_late", false))
+
+
+## 顺手的事底下那行小字：这一段做过了、还不饿的，服务器不收（world.ts 的 worldCanAct），照实写上，别让人一直按
+static func quick_no(world: Dictionary, role: String, act: Dictionary) -> String:
+	var done: Variant = world.get("quick")
+	if done is Array and done.has("%s:%s" % [role, str(act.get("id", ""))]):
+		return "刚做过，等下一段"
+	var eats: Variant = act.get("needs")
+	var needs: Variant = world.get("needs")
+	if eats is Dictionary and float(eats.get("hunger", 0)) > 0.0 and needs is Dictionary and needs.get(role) is Dictionary and float(needs[role].get("hunger", 0)) > 90.0:
+		return "还不饿"
+	return "顺手的事"
 
 
 ## 两个人是不是分在两片（一个在外地、一个在河畔里）：看各自今晚回哪张床，和服务器 post.ts 的 postApart 一样

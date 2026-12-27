@@ -262,6 +262,8 @@ func _process(delta: float) -> void:
 		var b: Node2D = m.walk._seen()
 		var side := -1.0 if m.world.me().position.x < b.position.x else 1.0  # 露在两个人当中：从我手里递过去
 		var at := _spot(b, 0.60)
+		if absf(_spot(m.world.me(), 0.60).x - at.x) < 118.0 + TAB.x / 2.0 + 60.0:
+			side = -side  # 挨着坐、挨着站的时候当中没地方，再摆就盖住我自己：露到 TA 那一头
 		tab.position = Vector2(clampf(at.x + side * 118.0 - TAB.x / 2.0, 20.0, size.x - TAB.x - 20.0), at.y - TAB.y / 2.0)
 		tab.queue_redraw()
 	queue_redraw()

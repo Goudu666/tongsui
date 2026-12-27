@@ -375,6 +375,16 @@ const pick = (s, r, i) => assert.equal(G("freeAskPick")(s, C, r, i), null);
   s.pair.want = { mei: { line: "music", i: 0, day: s.free.day, at: 0 } };
   assert.ok(G("pairBring")(s, C, "qing", gt, { made: { ...made.made, title: "《左手的茧》", bit: true } }));
   assert.ok(X.instead.some((t) => said(s, "give").at(-1).t.endsWith(t.slice(-4))) && said(s, "give").at(-1).t.includes("《左手的茧》") && !said(s, "give").at(-1).t.includes("「《"), "只练成一小步，先拿它顶上；名字带着书名号的不再套引号");
+  // 从前正经做成过一首：翻出来弹。「大横按」那样的不是歌，不算
+  const work = (id, m, title, tag) => ({ id, p: "guitar", m, by: "qing", with: false, age: 20, turn: 1, title, q: 50, at: "", ...(tag ? { tag } : {}) });
+  s.works = [work(1, "a", "夜班车", "cover"), work(2, "v_mu_gt_copy", "胡同口的动静"), work(3, "cross", "大横按"), work(4, "b", "七十大寿", "gig")];
+  assert.deepEqual(J(G("pairOlds")(s, "qing", "music")).map((w) => w.title), ["夜班车", "胡同口的动静"]);
+  for (let i = 0; i < 8; i++) {
+    s.pair.want = { mei: { line: "music", i: 0, day: s.free.day, at: 0 } };
+    assert.ok(G("pairBring")(s, C, "qing", gt, { made: { ...made.made, title: "换过来了", bit: true } }));
+    assert.match(said(s, "give").at(-1).t, /「(夜班车|胡同口的动静)」/);
+  }
+  s.works = [];
   // 好几天没等来就不催了；存档里点的那样没了就撤
   s.pair.t = {};
   assert.equal(hear(s, "mei", { want: J(G("pairWishes")(s, C, "mei"))[0] }), null);

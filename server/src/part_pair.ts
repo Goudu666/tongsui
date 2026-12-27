@@ -25,6 +25,10 @@ interface PairContent {
   cheer: { up: string[]; made: string[] };
   chat: { [line: string]: string[] };
   orders: { [line: string]: [string, string][] };
+  /** 手上只练成一小步，拿从前做成的顶上（music、paint） */
+  again: { [line: string]: string[] };
+  /** 手上在练指头，现学一小段 */
+  learn: string[];
   instead: string[];
   bond: { gain: { [k in PairGain]: number }; levels: { need: number; name: string; perk: string }[]; talks: [string, string, string?][]; hands: [string, string][] };
 }
@@ -496,6 +500,24 @@ function pairWork(s: LifeState, role: Role): string {
   return all.length ? all[all.length - 1].title : "";
 }
 
+/** 算得上一首、一幅的作品标签：拿得出来给人听、给人看（墙上那幅搬不动，「大横按」不是歌） */
+var PAIR_PIECE: { [line: string]: string[] } = { music: ["cover", "song", "disc"], paint: ["crayon", "pencil", "water", "portrait", "illustration", "oil"] };
+
+/** 这条线上自己从前做成的 */
+function pairOlds(s: LifeState, role: Role, line: string): PursuitWork[] {
+  return (s.works || []).filter(function (w) {
+    if (w.by !== role || w.with) return false;
+    return w.tag ? PAIR_PIECE[line].indexOf(w.tag) >= 0 : line === "music" && /^v_mu_(?!.*(busk|bridge|window)$)/.test(w.m); // v_ 是会换名字的那几首（「胡同口的动静」）；摆摊、桥洞、窗户底下的写的是地方，不是歌
+  });
+}
+
+/** 这样乐器几级会的歌都有哪几首（内容里标着 cover 的） */
+function pairTunes(s: LifeState, role: Role, def: PursuitDef): string[] {
+  var e = s.persons![role].pursuits && s.persons![role].pursuits![def.id], lv = e ? e.lv : 0, out: string[] = [];
+  def.ways.forEach(function (way) { (way.makes || []).forEach(function (m) { if (m.tag === "cover" && (m.lv || way.lv || 0) <= lv && m.title.indexOf("{") < 0) out.push(m.title); }); });
+  return out;
+}
+
 function pairFill(s: LifeState, t: string, by: Role): string {
   var P = pairOf(s), d = P.done[(P.done.length * 7 + P.n) % Math.max(1, P.done.length)];
   return t.replace("{t}", d ? d.title : "").replace("{n}", String(P.done.length)).replace(/「?\{w\}」?/, pairQuote(pairWork(s, lifeOther(by))));
@@ -898,8 +920,18 @@ function pairBring(s: LifeState, c: Content, role: Role, def: PursuitDef, t: Pur
   P.given = { qing: P.given ? P.given.qing : 0, mei: P.given ? P.given.mei : 0 };
   P.given[you]++;
   pairClock(P, "w_" + you, 420);
-  var O = c.pursuits!.pair, less = t.made.bit && (w.line === "music" || w.line === "paint"); // 点的是歌、是画，手上只练成了一小步：先拿它顶上
-  var text = (less ? O.instead[P.given[you] % O.instead.length] : O.orders[w.line][w.i][1]).replace(/「?\{w\}」?/, pairQuote(t.made.title));
+  var O = c.pursuits!.pair, n = P.given[you], title = t.made.title, text = O.orders[w.line][w.i][1];
+  if (PAIR_PIECE[w.line]) { // 点的是歌、是画：手上这样算不上一首、一幅的，翻一样从前做成的；从前也没有，先拿它顶上
+    var olds = pairOlds(s, role, w.line), tunes = w.line === "music" && (!olds.length || n % 3 === 0) ? pairTunes(s, role, def) : [];
+    if (olds.length && olds[olds.length - 1].title === title) tunes = []; // 刚做成的就是一首
+    if (tunes.length) { title = tunes[(n * 5 + s.turn) % tunes.length]; text = O.learn[n % O.learn.length]; }
+    else if (!olds.length) text = O.instead[n % O.instead.length];
+    else if (olds[olds.length - 1].title !== title) {
+      title = olds[olds.length - 1 - n % olds.length].title;
+      if (w.line === "paint" || n % 2) text = O.again[w.line][(n >> 1) % O.again[w.line].length]; // 是歌就照点的弹，隔一回换个说法
+    }
+  }
+  text = text.replace(/「?\{w\}」?/, pairQuote(title));
   pairSay(s, "give", text, role);
   P.news[P.news.length - 1].by = role;
   pairLog(s, lifeEntry(s, "pursuit", pairWords(s, text, role)));

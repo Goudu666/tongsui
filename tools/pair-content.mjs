@@ -18,7 +18,7 @@ export function checkPair(X, list, lines, errors) {
   const ages = (w, a) => { if (!(Array.isArray(a) && a.length === 2 && a[0] >= 3 && a[1] > a[0])) err(w, "ages: [几岁起, 到几岁]"); };
   const known = new Set([...lines, ...list.map((k) => k.id)]);
   const by = (w, b, any) => { if (!Array.isArray(b) || !b.length) err(w, "by: 至少一样"); for (const x of b ?? []) if (!known.has(x) && !(any && x === "any")) err(w, `by: 没有这条线、也没有这样爱好（${x}）`); };
-  keys("", X, ["numbers", "joints", "bets", "serve", "gifts", "keep", "cheer", "chat", "orders", "instead", "bond"]);
+  keys("", X, ["numbers", "joints", "bets", "serve", "gifts", "keep", "cheer", "chat", "orders", "again", "learn", "instead", "bond"]);
   for (const [k, [lo, hi]] of Object.entries(NUMBERS)) if (!(X.numbers?.[k] >= lo && X.numbers[k] <= hi)) err(`.numbers.${k}`, `${lo} ~ ${hi}`);
   const seen = new Set();
   for (const j of X.joints ?? []) {
@@ -97,8 +97,14 @@ export function checkPair(X, list, lines, errors) {
       if (/\{[tw]\}/.test(p?.[1] ?? "")) err(`.bond.${k}`, `名字写在头半句里（${p}）`);
     }
   }
-  if (!(X.instead?.length >= 3)) err(".instead", "至少三句");
-  for (const t of X.instead ?? []) { word(".instead", t, 46, ["{a}", "{b}", "{w}"]); if (!t.includes("{w}")) err(".instead", `写上 {w}（${t}）`); }
+  for (const l of ["music", "paint"]) {
+    if (!(X.again?.[l]?.length >= 3)) err(`.again.${l}`, "至少三句");
+    for (const t of X.again?.[l] ?? []) { word(`.again.${l}`, t, 46, ["{a}", "{b}", "{w}"]); if (!t.includes("{w}")) err(`.again.${l}`, `写上 {w}（${t}）`); }
+  }
+  for (const k of ["learn", "instead"]) {
+    if (!(X[k]?.length >= 3)) err(`.${k}`, "至少三句");
+    for (const t of X[k] ?? []) { word(`.${k}`, t, 46, ["{a}", "{b}", "{w}"]); if (!t.includes("{w}")) err(`.${k}`, `写上 {w}（${t}）`); }
+  }
   for (const l of new Set([...lines, ...Object.keys(X.orders ?? {})])) {
     if (!lines.includes(l)) err(`.orders.${l}`, "没有这条线");
     if (!(X.orders?.[l]?.length >= 3)) err(`.orders.${l}`, "跟 TA 点的，每条线至少三样");

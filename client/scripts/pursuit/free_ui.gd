@@ -974,9 +974,11 @@ func fill_hobbies(box: VBoxContainer) -> void:
 		var doing := str(me.get("way", "")) == str(w.id) and str(me.get("st", "")) != "hear"
 		var mk: Variant = me.get("make")
 		var no := str(it[1])
+		var where := ""
 		for q in parts:
+			where = where if where != "" else str(q.place(hob, w))
 			no = no if no != "" else str(q.lock(hob, w))
-		var t := Bits.WayTicket.new(w, no, _place(w), "手上 · %s %d%%" % [str(mk[0]), int(mk[1])] if doing and mk is Array else T.makes_text(T.makes(w, works, str(m.my_role), _pick)), c, doing)
+		var t := Bits.WayTicket.new(w, no, where if where != "" else _place(w), "手上 · %s %d%%" % [str(mk[0]), int(mk[1])] if doing and mk is Array else T.makes_text(T.makes(w, works, str(m.my_role), _pick)), c, doing)
 		t.pressed.connect(_choose.bind(_pick, str(w.id)))
 		grid.add_child(t)
 		t.modulate.a = 0.0

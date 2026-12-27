@@ -87,7 +87,7 @@ func on_state(was: Dictionary) -> void:
 
 ## 那一页上摆的东西变了没有：变了才重摆，不然手指底下的票一直在换
 func _face(d: Dictionary) -> Array:
-	return [T.dict(d.get("joint")), d.get("menu"), T.dict(d.get("bet")), T.dict(d.get("owe")).get("who"), T.dict(d.get("offer")), d.get("need"), T.dict(d.get("hush")).keys(), d.get("rest"), d.get("made")]
+	return [T.dict(d.get("joint")), d.get("menu"), T.dict(d.get("bet")), T.dict(d.get("owe")).get("who"), T.dict(d.get("offer")), d.get("need"), T.dict(d.get("hush")).keys(), d.get("rest"), d.get("apart"), d.get("made")]
 
 
 func _open() -> bool:
@@ -101,10 +101,11 @@ func _hear(one: Dictionary) -> void:
 		"step":
 			_step = text
 			_step_until = _t + STEP_SECS
-		"cheer":
+		"cheer", "chat":
 			var by := str(one.get("by", ui._other()))
 			if by != _me() and not ui.m.juice._head(by) is Vector2:  # TA 不在眼前这张图上：头上冒的看不见，写成一句话
-				_line.append(["%s：%s" % [ui._name(), text], ""])
+				if k == "cheer":
+					_line.append(["%s：%s" % [ui._name(), text], ""])
 				return
 			ui._say[by] = {"text": text, "from": _t_ui() + 0.6, "until": _t_ui() + 0.6 + Speech.seconds(text)}
 		"named":
@@ -248,6 +249,8 @@ func fill(box: VBoxContainer) -> void:
 	var l := Kit.label(foot, sum, P.FS_CAPTION, P.INK_MID)
 	l.autowrap_mode = TextServer.AUTOWRAP_OFF
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var side: bool = _of("apart", _me()) == null
+	ui.m._quiet(foot, "✓ 挨着%s做" % ta if side else "挨着%s做" % ta, func(): send({"side": not side}))
 	ui.m._quiet(foot, "接着手上的", ui.m._close_modal)
 
 
@@ -419,6 +422,14 @@ func _fill_gift(box: VBoxContainer, c: Color, ta: String) -> void:
 		ui.m._button(keys, "凑过去瞄一眼%s在忙什么" % ta, _go.bind({"peek": true}))
 	if pct != null and int(pct) < 100:
 		ui.m._quiet(keys, "不做这样了", func(): send({"drop": "gift"}))
+
+
+## 挑的那页，票上写去哪儿做：在哪儿都做得了的，会搬到 TA 跟前（服务器 pairSide）
+func place(_hobby: Dictionary, way: Dictionary) -> String:
+	var ta: Dictionary = ui._ta()
+	if now.is_empty() or _of("apart", _me()) != null or not bool(way.get("anywhere", false)) or way.has("near") or str(way.get("who", "")) == "duo" or not str(ta.get("st", "")) in ["do", "go"]:
+		return ""
+	return "挨着%s" % ui._name()
 
 
 ## 这会儿做得了哪几样（和服务器 pairGifts 一个算法）：岁数合、手上做的搭得上；没送过的先来

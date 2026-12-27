@@ -146,6 +146,14 @@ func _run() -> void:
 	check(all.any(func(b): return b is Pair.Plain and b.title == str(list[0].name) and b.pct == 40), "自己这边看得见做的是什么")
 	press(all, "凑过去瞄一眼阿蘅在忙什么")
 	check(sent({"part": "pair", "peek": true}) == 1, "瞄一眼")
+	# 挨着做
+	all = await page("joint")
+	press(all, "✓ 挨着阿蘅做")
+	check(sent({"part": "pair", "side": false}) == 1, "不想挨着就各做各的")
+	check(q.place({}, {"anywhere": true}) == "挨着阿蘅" and q.place({}, {"spots": ["a"]}) == "", "票上写去哪儿做")
+	all = await page("joint", {"apart": {"qing": true}})
+	press(all, "挨着阿蘅做")
+	check(sent({"part": "pair", "side": true}) == 1 and q.place({}, {"anywhere": true}) == "", "再点一下又挨着")
 	# 落下来的话
 	main._close_modal()
 	q._line = []

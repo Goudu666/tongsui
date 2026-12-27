@@ -233,7 +233,15 @@ var PART_FOLK: LifePart = {
     });
   },
   round: function (x) {
-    if (x.def.line === "folk") { folkCalled(x.s, x.c, x.role, x.way.id); folkGossip(x); return; }
+    if (x.def.line === "folk") {
+      if (x.t.open) x.t.open = x.t.open.filter(function (name) { // 升了级报新做法：人不在了、还没处到的先不报
+        return x.def.ways.some(function (w) { return w.name === name && !folkCallLock(x.s, x.c, x.role, w.id); });
+      });
+      if (x.t.open && !x.t.open.length) delete x.t.open;
+      folkCalled(x.s, x.c, x.role, x.way.id);
+      folkGossip(x);
+      return;
+    }
     var def = folkCoach(x.s, x.c, x.role, x.def.id);
     if (def) folkNearCapped(x.s, x.c, x.role, def.id, x.c.folk!.round);
   },

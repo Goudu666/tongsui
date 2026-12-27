@@ -151456,7 +151456,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "bdb638dae88f",
+ "version": "267546946dd4",
  "drama": {
   "recall": {
    "letter": {
@@ -248795,6 +248795,16 @@ var CONTENT: Content = {
         "requires": {},
         "again": true,
         "vary": true
+       },
+       {
+        "id": "v_fk_all_sit1",
+        "title": "{who}说的一段",
+        "text": "从{place}说起，绕了一大圈，末了是来借{thing}的。",
+        "rounds": 5,
+        "lv": 0,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -248965,6 +248975,16 @@ var CONTENT: Content = {
         "id": "v_fk_he_shop",
         "title": "{who}的头",
         "text": "贺师傅剪着，说着{place}的事。你扫地，扫出一枚{thing}。",
+        "rounds": 5,
+        "lv": 0,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_fk_he_shop1",
+        "title": "{when}的满座",
+        "text": "三个人等一把椅子。{who}说不急，一等等到了天黑。",
         "rounds": 5,
         "lv": 0,
         "requires": {},
@@ -249148,6 +249168,16 @@ var CONTENT: Content = {
         "requires": {},
         "again": true,
         "vary": true
+       },
+       {
+        "id": "v_fk_wei_brag1",
+        "title": "{when}的主意",
+        "text": "魏来说得站起来了，{who}听完，问晚饭吃了没有。",
+        "rounds": 6,
+        "lv": 0,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -249322,6 +249352,16 @@ var CONTENT: Content = {
         "lv": 2,
         "requires": {},
         "feat": true
+       },
+       {
+        "id": "v_fk_dong_fix",
+        "title": "{who}送来的{thing}",
+        "text": "冬冬围着转了三圈，拍了一下，好了。说不收钱，收一个故事。",
+        "rounds": 6,
+        "lv": 0,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -249403,6 +249443,16 @@ var CONTENT: Content = {
         "lv": 3,
         "requires": {},
         "feat": true
+       },
+       {
+        "id": "v_fk_bai_ladder",
+        "title": "{place}的那块招牌",
+        "text": "风大，写了两回。{who}在底下念出来，念对了。",
+        "rounds": 6,
+        "lv": 1,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -249475,6 +249525,16 @@ var CONTENT: Content = {
          "今天多游了一个来回，说是你数错了。",
          "岸上站了五六个看的，马教练游得特别直。"
         ]
+       },
+       {
+        "id": "v_fk_ma_watch",
+        "title": "{when}的那一趟",
+        "text": "从{place}游回来，快了两秒。马教练让你再看一眼表。",
+        "rounds": 6,
+        "lv": 1,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -249550,6 +249610,16 @@ var CONTENT: Content = {
         "id": "v_fk_fang_walk",
         "title": "{when}的夜路",
         "text": "走到{place}，方小雨说了句什么，正好有车过去，没听清。",
+        "rounds": 6,
+        "lv": 1,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_fk_fang_walk1",
+        "title": "{place}那盏路灯",
+        "text": "忽明忽暗的。方小雨在底下站了站，说像在眨眼睛。",
         "rounds": 6,
         "lv": 1,
         "requires": {},
@@ -249859,6 +249929,16 @@ var CONTENT: Content = {
         "lv": 3,
         "requires": {},
         "feat": true
+       },
+       {
+        "id": "v_fk_dong_wheel",
+        "title": "骑到{place}",
+        "text": "冬冬骑，你在后头走。到了，冬冬说歇会儿，等的是你。",
+        "rounds": 6,
+        "lv": 2,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -249948,6 +250028,16 @@ var CONTENT: Content = {
         "requires": {},
         "again": true,
         "vary": true
+       },
+       {
+        "id": "v_fk_duan_box1",
+        "title": "{who}等着的一件",
+        "text": "拆开是个{thing}。人家当场就用上了，非留你们坐一会儿。",
+        "rounds": 6,
+        "lv": 2,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -250028,6 +250118,16 @@ var CONTENT: Content = {
         "lv": 5,
         "requires": {},
         "feat": true
+       },
+       {
+        "id": "v_fk_bai_face",
+        "title": "手里拿着{thing}的你",
+        "text": "白叔嫌你两只手没处放，塞给你一个{thing}。画出来还挺像样。",
+        "rounds": 6,
+        "lv": 3,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -250117,6 +250217,36 @@ var CONTENT: Content = {
         "requires": {},
         "again": true,
         "vary": true
+       },
+       {
+        "id": "v_fk_tian_hall1",
+        "title": "{when}的头一锅",
+        "text": "头一锅归了{who}。人家吃完没走，坐着看你们忙到打烊。",
+        "rounds": 6,
+        "lv": 3,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_fk_tian_hall2",
+        "title": "{who}带来的一桌人",
+        "text": "从{place}带来八个，凳子不够，有两个坐着面口袋吃的。",
+        "rounds": 6,
+        "lv": 3,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_fk_tian_hall3",
+        "title": "赊给{who}的一碗",
+        "text": "说好{when}还。到了日子，拎来一个{thing}，田壮说抵了。",
+        "rounds": 6,
+        "lv": 3,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -250196,6 +250326,16 @@ var CONTENT: Content = {
         "rounds": 8,
         "lv": 6,
         "requires": {}
+       },
+       {
+        "id": "v_fk_ma_team",
+        "title": "{when}的加练",
+        "text": "岸上站着{who}，抱着六条毛巾，一条也没递错。",
+        "rounds": 6,
+        "lv": 4,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -250517,6 +250657,16 @@ var CONTENT: Content = {
         "lv": 7,
         "requires": {},
         "feat": true
+       },
+       {
+        "id": "v_fk_bai_wall",
+        "title": "墙上的{who}",
+        "text": "照着真人画的，手里添了个{thing}。本人来看了，说胖了。",
+        "rounds": 6,
+        "lv": 5,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -250765,6 +250915,16 @@ var CONTENT: Content = {
         "lv": 7,
         "requires": {},
         "feat": true
+       },
+       {
+        "id": "v_fk_ma_slow",
+        "title": "{who}也来憋气",
+        "text": "头一回下池子，抱着个{thing}不撒手。憋了三下，笑场了。",
+        "rounds": 6,
+        "lv": 6,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },

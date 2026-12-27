@@ -33,6 +33,7 @@ const BOTTOM := 36.0
 const GAP := 18.0
 const SIDE := 32.0
 const ART_H := 340.0
+const PAIR_W := 760.0        ## 从前和如今两张照片并排的那张卡多宽
 const LEVEL_SECS := 6.5
 const MADE_SECS := 6.0
 const STEP_SECS := 9.0
@@ -888,32 +889,65 @@ func _show_level(d: Dictionary) -> void:
 func _show_made(d: Dictionary) -> void:
 	var h := T.hobby(m.content, str(d.id))
 	var pic: Control = null
+	var wide := Bits.Made.W
 	if (str(h.get("line", "")) == "paint" or str(d.id) == "photo") and d.made.get("work") is Dictionary and ResourceLoader.exists(PAINT_ART):
-		pic = Control.new()
-		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var hung: Control = load(PAINT_ART).show_on(pic, d.made.work, false)
-		var full := hung.get_combined_minimum_size()
-		hung.size = full
-		var k := minf((Bits.Made.W - 28.0) / full.x, ART_H / full.y)  # 横的顶满宽，竖的（画像）顶满高
-		pic.scale = Vector2(k, k)
-		pic.position = Vector2((Bits.Made.W - full.x * k) / 2.0, 16.0)
-		pic.size = full
+		var art: GDScript = load(PAINT_ART)
+		var works: Variant = m.life.get("works")
+		var old: Dictionary = art.before(works if works is Array else [], d.made.work)
+		if old.is_empty():
+			pic = _print(art, d.made.work, Vector2(Bits.Made.W - 28.0, ART_H))  # 横的顶满宽，竖的（画像）顶满高
+			pic.position = Vector2((Bits.Made.W - pic.size.x) / 2.0, 16.0)
+		else:
+			wide = PAIR_W
+			pic = _then_and_now(art, old, d.made.work)
 	elif str(h.get("line", "")) == "read" and d.made.get("work") is Dictionary and str(d.made.work.get("tag", "")) in Keepsake.BOOKS + ["poem"]:
 		pic = Keepsake.cover(d.made.work, _age())   # 看完的、写成的书露出书皮，诗是一页稿纸
 		pic.size = pic.custom_minimum_size
 		pic.position = Vector2((Bits.Made.W - pic.size.x) / 2.0, 14.0)
-	var b := Bits.Made.new(_color(), d.made, _name(), pic.size.y * pic.scale.y if pic != null else 0.0)
+	var b := Bits.Made.new(_color(), d.made, _name(), pic.size.y if pic != null else 0.0, wide)
 	_shown = b
 	add_child(b)
 	if pic != null:
 		b.add_child(pic)
 	var at := Vector2(SIDE + Kit.safe_sides(self).x, clampf(left_low() + 26.0, 0.0, size.y - BOTTOM - KEY.y - b.size.y - 24.0))
-	b.position = at + Vector2(-Bits.Made.W - 60.0, 0)
+	b.position = at + Vector2(-wide - 60.0, 0)
 	b.rotation = -0.02
 	var tw := b.create_tween()
 	tw.tween_property(b, "position", at, 0.42).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	m.juice.cue("coin" if d.made.get("won") == true else "made_song" if str(h.get("line", "")) == "music" else "seal", -6.0)      # 写成一首歌，收尾那几个音响一下
 	_go_away(b, MADE_SECS + (5.0 if pic != null else 0.0))  # 画要现画，露出来还得一会儿
+
+
+## 一张画或者照片，缩到放得进 room
+func _print(art: GDScript, work: Dictionary, room: Vector2) -> Control:
+	var box := Control.new()
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var hung: Control = art.show_on(box, work, false)
+	var full := hung.get_combined_minimum_size()
+	var k := minf(room.x / full.x, room.y / full.y)
+	hung.size = full
+	hung.scale = Vector2(k, k)
+	box.size = full * k
+	return box
+
+
+## 回同一个地方照的：头一张和今天这张并排，底下各写几岁
+func _then_and_now(art: GDScript, old: Dictionary, now: Dictionary) -> Control:
+	var both := Control.new()
+	both.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var each := (PAIR_W - 28.0 - 12.0) / 2.0
+	var x := 14.0
+	for w: Dictionary in [old, now]:
+		var one := _print(art, w, Vector2(each, ART_H))
+		one.position = Vector2(x + (each - one.size.x) / 2.0, 16.0)
+		both.add_child(one)
+		var age := Kit.label(both, "%d 岁" % int(w.get("age", 0)), P.FS_CAPTION, P.INK if w == now else P.INK_MID)
+		age.position = Vector2(x, 18.0 + one.size.y)
+		age.size = Vector2(each, 34.0)
+		age.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		both.size = Vector2(PAIR_W, one.size.y + 44.0)
+		x += each + 12.0
+	return both
 
 
 func _go_away(c: Control, after: float) -> void:

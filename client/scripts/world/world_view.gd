@@ -84,6 +84,10 @@ var led := false:
 ## 画面比平常再晚几秒（剪接的日子，ui/skim_ui.gd）：换场的色版盖满了，人再换地方；地上的点位牌子这时候也不画
 var lag := 0.0
 var camera: Camera2D
+var doing_names := {}  ## role -> 头上那行字写什么：做爱好的时候动作是借来的，字写做法自己的名字（pursuit/free_ui.gd）
+var free_now := {}    ## WORLD.free 和 WORLD.pursuit 原样（docs/PURSUITS.md）：小人照做的是哪一样、练到几级来演（stage3d.gd）
+var pursuit := {}
+var bar_says := ""    ## 这个人在做什么顶上那条已经写着了，头上不再写一遍（爱好的条，pursuit/free_ui.gd）
 var hush := false     ## 重场戏演着、一世头一天牌子还没露面：路牌、点位的钉子都不画（main.gd 每帧定）
 var watching := ""  ## 我先走了：镜头跟着这个人（对门），地上的点位牌子都不画
 var _taking_photo := false
@@ -887,7 +891,7 @@ func apply_world(view: Dictionary) -> void:
 		a.asleep = bool(s.get("sleep", false))
 		a.doing = "" if act == null else str(act)
 		a.at_spot = str(s.get("spot", "")) if s.get("spot") != null else ""
-		a.action_label = "" if act == null or a.asleep else _doing_label(r, str(act))
+		a.action_label = "" if act == null or a.asleep else str(doing_names.get(r, _doing_label(r, str(act))))
 		a.together = bool(s.get("tg", false)) and a.action_label != ""
 		_apply_flash(r, a, act == null and not a.asleep)
 		if a.is_local and not led:
@@ -939,12 +943,13 @@ func _pair_faces(side_by_side: bool) -> void:
 	var near := d < 130.0 or (passing and d < PASS_GAP * 2.0 + 30.0)
 	var left: Actor = q if q.position.x <= m.position.x else m
 	var right: Actor = m if left == q else q
-	left.quiet_label = false
-	right.quiet_label = near and q.together and m.together and q.doing == m.doing
+	var one := near and q.together and m.together and q.doing == m.doing
+	left.quiet_label = not one and left.role == bar_says
+	right.quiet_label = one or right.role == bar_says
 	var push := maxf(0.0, (130.0 - d) / 2.0) / maxf(q.scale.x, 0.01) if near else 0.0
 	left.tag_dx = -push
 	right.tag_dx = push
-	left.label_dx = (absf(right.position.x - left.position.x) / 2.0) / maxf(q.scale.x, 0.01) if right.quiet_label else 0.0
+	left.label_dx = (absf(right.position.x - left.position.x) / 2.0) / maxf(q.scale.x, 0.01) if one else 0.0
 	right.label_dx = 0.0
 	left.label_dy = 0.0
 	# 挨着各做各的事（两行字会叠）：右边那个人的字抬高一行

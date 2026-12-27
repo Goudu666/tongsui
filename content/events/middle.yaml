@@ -547,7 +547,7 @@
   kind: solo
   stage: middle
   weight: 2
-  requires: { minAge: 39, maxAge: 51, notFlags: [job_teach, job_trade, job_craft, job_odd, own_shop, own_stall, laid_off, no_job, left_city] }
+  requires: { minAge: 39, maxAge: 51, notFlags: [job_teach, job_trade, job_craft, job_odd, own_shop, own_stall, laid_off, no_job, left_city, job_univ, job_lab] }
   title: 名单上
   text: 单位一纸通知，名单上有你的名字。回家路上，你在早点铺门口站了很久，没进去，也没走。
   options:

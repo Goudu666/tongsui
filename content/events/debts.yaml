@@ -22,7 +22,7 @@
   kind: solo
   arc: compound.2
   stage: young
-  requires: { near: true, minAge: 23, maxAge: 27, flags: [ born_compound, p_known ], notFlags: [ fam_cut, left_city, no_job, own_shop, own_stall, p_estranged, p_married, rx_bd_quota, rx_bd_went ], gap: [ 2, 4 ], minClose: 20, ta: { notFlags: [ left_city, no_job, own_shop, own_stall ] }, alone: false }
+  requires: { near: true, minAge: 23, maxAge: 27, flags: [ born_compound, p_known ], notFlags: [fam_cut, left_city, no_job, own_shop, own_stall, p_estranged, p_married, rx_bd_quota, rx_bd_went, grad, phd], gap: [ 2, 4 ], minClose: 20, ta: { notFlags: [ left_city, no_job, own_shop, own_stall ] }, alone: false }
   title: 头一个
   text: 进修名额就一个，几家单位一块儿考。头一名是 TA，你第三。你爸放下电话：「名单上，你在头一个。」
   options:
@@ -34,7 +34,7 @@
   kind: solo
   arc: compound_ta.2
   stage: young
-  requires: { minAge: 23, maxAge: 29, notFlags: [ left_city, p_estranged ], ta: { flags: [ rx_quota_hid ] }, alone: false }
+  requires: { minAge: 23, maxAge: 29, notFlags: [left_city, p_estranged, grad, phd], ta: { flags: [ rx_quota_hid ] }, alone: false }
   title: 第二行
   text: 进修的名单贴在单位门口。考了头一名的是你，上头没有你。最上头那个名字，你认得。
   options:

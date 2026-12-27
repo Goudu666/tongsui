@@ -1,0 +1,120 @@
+# 念书这条路上多出来的两道关（docs/STUDY.md）：二十五岁研究生毕业、二十九岁博士答辩。只有考上了研究生的人碰得上。
+# 前头是 milestones.yaml：十八岁高考（考上了打 uni）、二十二岁「接着念，考研究生」（打 grad）。
+# 后头是 career.yaml 三十六岁评副教授 / 副研究员、milestones.yaml 四十五岁评教授 / 研究员。每天去哪、领多少津贴在 tracks.yaml。
+# 字段和别的关口一样。这几条线低几分看「好好学习」几级（content/pursuits/study.yaml 的 lines）。
+
+- id: m_grad
+  kind: milestone
+  stage: young
+  age: 25
+  score: { mind: 1 }
+  withStory: true
+  requires: { flags: [grad] }
+  title: 研究生毕业
+  text: 论文装订好了，三本，蓝皮。导师把一张表推过来：接着往下念，还是出去做事？
+  options:
+    - id: phd
+      text: 接着念，读博士
+      min: 9.4
+      tags: [patient, competitive]
+      effects: { self: { mood: 3 }, bond: { close: -4 }, drop: [grad], flags: [ms, phd] }
+    - id: lab
+      text: 进研究所
+      min: 9.2
+      tags: [patient]
+      effects: { self: { mood: 4 }, bond: { close: -3 }, drop: [grad], flags: [ms, scholar, job_lab] }
+    - id: desk
+      text: 考进机关，坐办公室
+      min: 8.3
+      tags: [competitive]
+      effects: { drop: [grad], flags: [ms, job_desk] }
+    - id: teach
+      text: 去中学教书
+      score: { mind: 0.6, charm: 0.4 }
+      min: 6.6
+      tags: [patient, gentle]
+      effects: { drop: [grad], flags: [ms, job_teach] }
+    - id: odd
+      text: 先歇一歇，打点零工
+      tags: [solitude]
+      effects: { self: { mood: 6 }, drop: [grad], flags: [ms, job_odd] }
+  resonance:
+    phd:
+      text: 两张表交到同一个窗口。老师盖完章抬头看了一眼：「你们俩，还没念够？」
+      memory: 还没念够
+      bond: { sync: 3, close: 2 }
+    lab:
+      text: 研究所在河东，两个人分在两层楼。中午打饭，谁先到谁占靠窗那张桌。
+      memory: 靠窗那张桌
+      bond: { sync: 3, close: 2 }
+    desk:
+      text: 考场里前后座。交了卷出来，两个人都没对答案，先去吃了碗面。
+      memory: 没对的答案
+      bond: { sync: 2, close: 2 }
+    teach:
+      text: 同一所中学，一个教数学，一个教语文。学生在黑板上把你们俩的名字写在了一块儿。
+      memory: 黑板上的名字
+      bond: { sync: 3, close: 2 }
+    odd:
+      text: 念了十九年书，头一个没有课的礼拜一。你们在河边坐了一上午，数过去了几条船。
+      memory: 没有课的礼拜一
+      bond: { sync: 2, close: 2 }
+  dissonance:
+    text: 一个往楼里走，一个往校门外走。走出去的那个回头看了一眼，楼上的灯已经亮了。
+    bond: { close: -2 }
+
+- id: m_phd
+  kind: milestone
+  stage: young
+  age: 29
+  score: { mind: 1 }
+  swing: true
+  withStory: true
+  requires: { flags: [phd] }
+  title: 答辩
+  text: 长桌那头坐着五位先生。头一位翻到第七页，抬起头：「这个数，你从哪儿来的？」
+  grades:
+    - { min: 9.4, label: 五位先生都站起来了, flags: [dr, dr_top] }
+    - { min: 8.6, label: 过了, flags: [dr] }
+    - { min: 0, label: 再改一年, flags: [dr_late] }
+  options:
+    - id: stay
+      text: 留校，站上讲台
+      score: { mind: 0.8, charm: 0.2 }
+      min: 8.9
+      tags: [patient, competitive]
+      effects: { self: { mood: 8 }, bond: { close: -3 }, drop: [phd], flags: [scholar, job_univ] }
+    - id: lab
+      text: 进研究所
+      min: 9.5
+      tags: [patient]
+      effects: { self: { mood: 6 }, bond: { close: -4 }, drop: [phd], flags: [scholar, job_lab] }
+    - id: desk
+      text: 考进机关，坐办公室
+      min: 8.3
+      tags: [competitive]
+      effects: { self: { mood: 2 }, drop: [phd], flags: [job_desk, rank1] }
+    - id: teach
+      text: 去中学教书
+      tags: [gentle]
+      effects: { self: { mood: 4 }, drop: [phd], flags: [job_teach, rank1] }
+  resonance:
+    stay:
+      text: 头一堂课，教室挨着。讲到一半，两边同时安静了，隔着墙听见对方在写粉笔字。
+      memory: 隔着墙的粉笔声
+      bond: { sync: 3, close: 2 }
+    lab:
+      text: 报到那天领了两件白大褂，都大一号。袖子挽了三道，拍了张合影。
+      memory: 大一号的白大褂
+      bond: { sync: 3, close: 2 }
+    desk:
+      text: 两个念到头的人，坐进了同一层楼。打水的时候碰上，都笑了一下。
+      memory: 打水的时候
+      bond: { sync: 2, close: 2 }
+    teach:
+      text: 两个人都回了中学。校门口卖烤山芋的还认得你们，一人挑了个最大的。
+      memory: 最大的烤山芋
+      bond: { sync: 3, close: 2 }
+  dissonance:
+    text: 答辩完那顿饭，两个人说好了吃涮肉。一个说往后，一个说从前，说到锅都烧干了。
+    bond: { close: -2 }

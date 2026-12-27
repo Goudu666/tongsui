@@ -1,0 +1,190 @@
+extends SceneTree
+## 爱好的界面快照（docs/PURSUITS.md）：入口、挑的那页、做着的样子、过一轮飘的字、升级、做成东西、TA 想走。
+##   xvfb-run -a -s "-screen 0 2600x1300x24" godot --path client --rendering-driver opengl3 --resolution 1920x1080 --fixed-fps 60 \
+##     --script res://../tools/shots/free.gd -- --out=<目录> [--flat] [--notch=96] [--only=entry,pick,doing,round,level,made,paint,ask,wall,knock,idle]
+## 数据是假的，形状和服务器发来的一样；爱好和做法是真内容。
+
+var out_dir := "user://shots"
+var only: Array = []
+var main: Node
+var pursuit := {"guitar": [3, 42, 0], "paint": [4, 71, 0], "read": [1, 20, 0]}
+
+
+func _initialize() -> void:
+	load("res://scripts/world3d/stage3d.gd").mode = "on"
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--out="):
+			out_dir = a.trim_prefix("--out=")
+		if a.begins_with("--only="):
+			only = Array(a.trim_prefix("--only=").split(","))
+		if a == "--flat":
+			load("res://scripts/world3d/stage3d.gd").mode = "off"
+		if a.begins_with("--notch="):
+			var n := float(a.trim_prefix("--notch="))
+			load("res://scripts/ui/kit.gd").safe_override = Vector2(n, n)
+	DirAccess.make_dir_recursive_absolute(out_dir)
+	_run()
+
+
+func _wants(id: String) -> bool:
+	return only.is_empty() or only.has(id)
+
+
+## 等着的时候不画（没有显卡的机器上画一帧要一秒多），出图前头五帧再画。
+## 得带 --fixed-fps 60：不画的帧极短，不带的话一眨眼就过完了。哪天游戏里用了 GPU 粒子就得把这个开关去掉
+func _wait(sec: float) -> void:
+	RenderingServer.render_loop_enabled = false
+	await create_timer(sec).timeout
+	RenderingServer.render_loop_enabled = true
+	for i in 5:
+		await process_frame
+
+
+func _snap(name: String) -> void:
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png("%s/%s.png" % [out_dir, name])
+	print("shot ", name)
+
+
+func _spot(id: String) -> Array:
+	for sp in main.content.map.spots:
+		if str(sp.id) == id:
+			return sp.at
+	return [1610, 720]
+
+
+func _world(free: Dictionary, act: Variant = null, spot := "") -> void:
+	var at := _spot(spot) if spot != "" else [1610, 720]
+	var w := {"tick": int(main.last_world.get("tick", 0)) + 2, "minute": 1000.0, "slot": 3, "ready": {"qing": false, "mei": false}, "playing": false, "rest": true, "event": null,
+		"actors": {"qing": {"x": at[0], "y": at[1], "act": act, "spot": spot if spot != "" else null, "sleep": false}, "mei": {"x": at[0] + 150, "y": at[1], "act": null, "spot": null, "sleep": false}},
+		"needs": {"qing": {"hunger": 72, "energy": 58, "mood": 81}}, "money": {"qing": 46}, "bond": {"sync": 30, "close": 58},
+		"goals": {"qing": null, "mei": null}, "stats": {"qing": {"body": 4.1, "mind": 5.6, "charm": 6.3, "luck": 5.0}, "mei": {"body": 4.4, "mind": 6.6, "charm": 6.9, "luck": 3.0}},
+		"fine": {"qing": {"body": 41.2, "mind": 56.4, "charm": 63.7}}, "eff": {"qing": 1.1, "mei": 0.9}, "story": {"chapter": 3, "title": "长个子", "next": {"qing": null, "mei": null}},
+		"tracks": {"qing": {"id": "high", "label": "上高中"}, "mei": {"id": "high", "label": "上高中"}},
+		"free": free, "pursuit": {"qing": pursuit, "mei": {"guitar": [5, 10, 0], "read": [2, 0, 0]}}}
+	main._on_world_state(w)
+
+
+func _doing(last: Variant = null, k := 4, over := {}) -> Dictionary:
+	var f := {"day": 3, "min": 1015, "night": false, "spd": 3, "who": {
+		"qing": {"id": "guitar", "way": "mu_gt_chord", "st": "do", "m": 34, "n": 4, "k": k, "spark": 0, "last": last, "make": ["头一首会弹的歌", 60, 5]},
+		"mei": {"id": "read", "way": "rd_page", "st": "go", "m": 0, "n": 0, "k": 0, "spark": 0, "last": null}}}
+	f.merge(over, true)
+	return f
+
+
+func _run() -> void:
+	change_scene_to_file("res://scenes/main.tscn")
+	await _wait(0.4)
+	main = current_scene
+	main.guide.process_mode = Node.PROCESS_MODE_DISABLED
+	main._start_preview()
+	main.names = {"qing": "小满", "mei": "阿蘅"}
+	main.real_names = main.names
+	for r in ["qing", "mei"]:
+		main.world.actors[r].display_name = main.names[r]
+	main.toast.visible = false
+	await _wait(1.0)
+	main.net = load((get_script() as Script).resource_path.get_base_dir().path_join("fake_net.gd")).new()
+	main.add_child(main.net)
+	main.offline_preview = false
+	main.life = {"turn": 60, "persons": {"qing": {"flags": [], "needs": {}}, "mei": {"flags": [], "needs": {}}}}
+	main._stage_shown = "young"
+	main.world.set_stage("young")
+	main._partner_online = true
+	main._met = true
+	_world({})
+	await _wait(1.2)
+	while main.fx.is_busy():  # 头一回见面那张整屏的卡
+		main.fx._era_tap_at = 0.0
+		main.fx.dismiss()
+		await _wait(0.4)
+	if _wants("entry"):
+		await _snap("entry")
+	if _wants("pick"):
+		main.hobby.open()
+		await _wait(0.9)
+		await _snap("pick")
+		main.hobby._line = "paint"
+		main.hobby._pick = "paint"
+		main.hobby._fill()
+		await _wait(0.6)
+		await _snap("pick_paint")
+		main.hobby._line = "sport"
+		main.hobby._pick = "pingpong"
+		main.hobby._fill()
+		await _wait(0.6)
+		await _snap("pick_sport")
+		var works: Array = []
+		for i in 9:
+			works.append({"id": i + 1, "p": "guitar" if i % 3 else "paint", "m": "x", "by": "mei" if i % 4 == 0 else "qing", "with": i == 5, "age": 20 + i, "turn": 50, "title": ["头一首会弹的歌", "窗台上的影子", "又一首曲子", "又一首曲子", "一张水彩", "桥上吹的那支", "写给楼下那只猫", "旧歌翻新", "河面上的光"][i], "q": 40 + i * 6})
+		main.life["works"] = works
+		main.life["legacy"] = {"works": [{"life": 1, "p": "guitar", "by": "qing", "with": true, "name": "小满", "age": 61, "title": "敲三下", "q": 92}]}
+		main.hobby._shelf()
+		await _wait(0.6)
+		await _snap("shelf")
+		main._close_modal()
+	var at := "corner_qing"
+	for i in 4:
+		_world(_doing(), "huqin", at)
+		await _wait(0.5)
+	main.toast.modulate.a = 0.0
+	main.toast.visible = false
+	await _wait(1.6)
+	if _wants("doing"):
+		await _snap("doing")
+	if _wants("round"):
+		pursuit.guitar = [3, 49, 0]
+		_world(_doing({"xp": 14.0, "s": {"charm": 0.04, "mind": 0.03}, "money": 0, "say": "换和弦不用看手了", "step": "前奏顺下来了"}, 5), "huqin", at)
+		await _wait(0.55)
+		await _snap("round")
+		await _wait(0.7)
+		await _snap("round_land")
+	if _wants("level"):
+		pursuit.guitar = [4, 2, 0]
+		var f := _doing({"xp": 14.0, "s": {}, "money": 0, "lv": 4, "rank": "会弹几首了", "open": ["边弹边唱"]}, 6)
+		f.who.qing.spark = 3
+		_world(f, "huqin", at)
+		await _wait(1.1)
+		await _snap("level")
+		await _wait(6.5)
+	if _wants("made"):
+		_world(_doing({"xp": 14.0, "s": {}, "money": 0, "made": {"title": "头一首会弹的歌", "text": "从头到尾没断。弹完抬头，窗外天都黑了。", "q": 78, "with": false}}, 7), "huqin", at)
+		await _wait(1.0)
+		await _snap("made")
+		await _wait(6.0)
+	if _wants("paint"):
+		var pd := _doing({"xp": 14.0, "s": {}, "money": 0, "made": {"title": "窗台上的影子", "text": "画完才看见，影子里有两个人。", "q": 82, "with": false,
+			"work": {"id": 3, "p": "paint", "m": "water", "by": "qing", "with": false, "age": 30, "turn": 60, "title": "窗台上的影子", "q": 82, "tag": "water", "at": "compound|1610|autumn|1010|1"}}}, 9)
+		pd.who.qing.merge({"id": "paint", "way": "pt_doodle", "make": null}, true)
+		_world(_doing(null, 8), "sketch", at)
+		await _wait(0.4)
+		pd.who.qing.k = 9
+		_world(pd, "sketch", at)
+		await _wait(5.0)
+		await _snap("paint")
+	if _wants("ask"):
+		_world(_doing(null, 7, {"ask": {"by": "mei", "left": 3, "more": 2}}), "huqin", at)
+		await _wait(0.6)
+		await _snap("ask")
+	if _wants("wall"):
+		var q := _doing(null, 7)
+		q.who.qing["wall"] = {"lv": 4, "left": 6, "text": "老是断在同一个地方", "fee": 8}
+		q.who.qing["hurt"] = ["手腕", 6]
+		q.who.qing["vs"] = [3, 5]
+		pursuit.guitar = [3, 91, 0]
+		_world(q, "huqin", at)
+		await _wait(0.6)
+		await _snap("wall")
+	if _wants("knock"):
+		pursuit.guitar = [3, 40, 0]
+		_world(_doing(null, 7, {"knock": {"role": "qing", "id": "ak_mu_hum", "text": "楼下有人在哼你昨天弹的那段，哼错了一个音。", "options": ["照错的弹一遍", "探头教一句"]}}), "huqin", at)
+		await _wait(0.6)
+		await _snap("knock")
+	if _wants("idle"):
+		var g := _doing(null, 7)
+		g.who.erase("qing")
+		_world(g, null, at)
+		await _wait(0.6)
+		await _snap("idle")
+	quit()

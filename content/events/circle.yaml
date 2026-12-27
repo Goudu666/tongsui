@@ -179,7 +179,7 @@
   kind: solo
   stage: young
   weight: 3
-  requires: { minAge: 23, maxAge: 29, notFlags: [send_home, job_trade, job_odd, own_shop, own_stall, no_job, laid_off] }
+  requires: { minAge: 23, maxAge: 29, notFlags: [send_home, job_trade, job_odd, own_shop, own_stall, no_job, laid_off, grad, phd] }
   title: 玻璃板底下
   text: 同事结婚，喜帖压在你桌上的玻璃板底下。这个月已经是第三张了。
   options:

@@ -401,7 +401,7 @@
       min: 8.4
       tags: [adventure, competitive]
       # 清贫人家没拿过助学金的，背一笔助学贷款（loan：往后的工钱打折，rules.yaml）
-      effects: { bond: { distance: 2 }, flags: [uni_away], flagsIf: [{ flags: [fam_poor], notFlags: [aid], add: [loan] }] }
+      effects: { bond: { distance: 2 }, flags: [uni_away, uni], flagsIf: [{ flags: [fam_poor], notFlags: [aid], add: [loan] }] }
     - id: abroad
       text: 家里送你出国念书
       # 比考外地（8.4）低半分多，留给差一口气的人。6.3 的时候等于花钱买了最好的那所大学（玩法评审）
@@ -412,12 +412,12 @@
       lock: 家里供不起
       lockBy: { fam_cut: 家里已经不管你了 }
       tags: [adventure]
-      effects: { bond: { distance: 3 }, flags: [uni_abroad] }
+      effects: { bond: { distance: 3 }, flags: [uni_abroad, uni] }
     - id: local
       text: 念本市的大学
       min: 6.8
       tags: [gentle]
-      effects: { flags: [uni_near], flagsIf: [{ flags: [fam_poor], notFlags: [aid], add: [loan] }] }
+      effects: { flags: [uni_near, uni], flagsIf: [{ flags: [fam_poor], notFlags: [aid], add: [loan] }] }
     - id: army
       text: 报名去当兵
       score: { body: 1 }
@@ -501,7 +501,7 @@
       text: 去外地念大学
       min: 8.4
       tags: [adventure, competitive]
-      effects: { bond: { distance: 2 }, flags: [uni_away], flagsIf: [{ flags: [fam_poor], notFlags: [aid], add: [loan] }] }
+      effects: { bond: { distance: 2 }, flags: [uni_away, uni], flagsIf: [{ flags: [fam_poor], notFlags: [aid], add: [loan] }] }
     - id: abroad
       text: 家里送你出国念书
       min: 7.8
@@ -511,12 +511,12 @@
       lock: 家里供不起
       lockBy: { fam_cut: 家里已经不管你了 }
       tags: [adventure]
-      effects: { bond: { distance: 3 }, flags: [uni_abroad] }
+      effects: { bond: { distance: 3 }, flags: [uni_abroad, uni] }
     - id: local
       text: 念本市的大学
       min: 6.8
       tags: [gentle]
-      effects: { flags: [uni_near], flagsIf: [{ flags: [fam_poor], notFlags: [aid], add: [loan] }] }
+      effects: { flags: [uni_near, uni], flagsIf: [{ flags: [fam_poor], notFlags: [aid], add: [loan] }] }
     - id: army
       text: 报名去当兵
       score: { body: 1 }
@@ -611,6 +611,18 @@
       joins: pull
       tags: [competitive]
       effects: { self: { mood: -3 }, drop: [tie_unit], flags: [job_pull, owe_kin] }
+    # 念书的路（docs/STUDY.md）：念过大学、「好好学习」到五级的人才摆这一条。考上了不领工钱，领一点津贴，三年以后（m_grad）再说。
+    # 一门心思念书是要拿陪 TA 的工夫换的：往上念一步，两个人淡一点（两个人都念，靠一块儿念书的那些事补得回来）
+    - id: grad
+      text: 接着念，考研究生
+      score: { mind: 1 }
+      min: 9.2
+      requires: { flags: [uni, pu_study_5] }
+      lock: 没念过大学
+      lockBy: { uni: 学习要到五级 }
+      hide: true
+      tags: [patient, competitive]
+      effects: { self: { mood: 4 }, bond: { close: -3 }, flags: [grad] }
     - id: teach
       text: 回小学教书
       score: { mind: 0.6, charm: 0.4 }
@@ -660,6 +672,15 @@
       joins: succeed
       tags: [responsible]
       effects: { flags: [job_succeed, army_placed] }
+    # 琴练到了那份上的（docs/MUSIC.md）：拿它吃饭。算打零工那条路，钱多一点、来得没准，往上走的线也一样。没练到的人看不见
+    - id: gigs
+      text: 背上琴，跟着班子跑场
+      requires: { flags: [pl_music_5] }
+      lock: 手艺还不够换饭吃
+      hide: true
+      joins: odd
+      tags: [adventure, solitude]
+      effects: { self: { mood: 4 }, flags: [job_odd, mu_pro] }
     - id: odd
       text: 先打零工
       tags: [solitude]
@@ -669,6 +690,10 @@
       text: 同一趟早班车，一个在第三站下，一个在第五站下。
       memory: 同一趟早班车
       bond: { sync: 2, close: 2 }
+    grad:
+      text: 录取的红纸贴在校门口，两个名字隔着一行。你们把纸从头看到尾，又从尾看到头。
+      memory: 隔着一行的名字
+      bond: { sync: 3, close: 2 }
     teach:
       text: 当年你们坐过的那间教室，现在一人教一个班。
       memory: 一人一个班
@@ -900,6 +925,27 @@
       min: 8.8
       tags: [competitive]
       effects: { self: { mood: 6 }, flags: [mid_post] }
+    # 大学里、研究所里的人（docs/STUDY.md）：副教授、副研究员往上那一级。算和争位子同一条路，工钱照样乘（mid_post）
+    - id: prof
+      text: 评教授
+      score: { mind: 0.8, charm: 0.2 }
+      min: 9.0
+      requires: { flags: [job_univ, rank2], notFlags: [own_shop, own_stall, no_job, laid_off] }
+      lock: 不是你这一行
+      hide: true
+      joins: post
+      tags: [competitive]
+      effects: { self: { mood: 8 }, bond: { close: -3 }, flags: [mid_post, prof] }
+    - id: prof_lab
+      text: 评研究员
+      score: { mind: 1 }
+      min: 9.7
+      requires: { flags: [job_lab, rank2], notFlags: [own_shop, own_stall, no_job, laid_off] }
+      lock: 不是你这一行
+      hide: true
+      joins: post
+      tags: [competitive]
+      effects: { self: { mood: 8 }, bond: { close: -3 }, flags: [mid_post, prof] }
     - id: home
       text: 把钱和工夫都花在家里
       score: { money: 1 }

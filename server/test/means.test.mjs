@@ -469,7 +469,9 @@ const shown = (o, why) => !(o.hide && why === (o.lock || "这条路不是给你�
   const N = 80;
   const HOMES = ["home_own", "home_share", "home_fixed"];
   const homeOf = (o) => (o.effects.flags.includes("home_own") ? 2 : HOMES.some((h) => o.effects.flags.includes(h)) ? 1 : 0);
+  // 二十二岁都去上班：读研的三十岁还在念书、刚毕业，谁家的孩子都买不起房（那条路由 study.test 管），混进来比不出家境
   const settleFirst = (s, r, e, open) => {
+    if (e.id === "m_job") return climb(s, r, e, open.filter((o) => o.id !== "grad"));
     if (e.id !== "m_settle") return climb(s, r, e, open);
     const homes = open.filter((o) => homeOf(o)).sort((a, b) => homeOf(b) - homeOf(a) || (b.min || 0) - (a.min || 0));
     return homes.length ? homes[0].id : climb(s, r, e, open);

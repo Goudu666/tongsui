@@ -12,6 +12,7 @@ extends Node
 ##       @agree、@half、@fist、@tell、@alibi、@nick、@page、@back：头一回碰上这一样、正做着的时候出（商量着来、一人半句、猜拳、亲口说、串供、起外号、正写纸条、TA 背着我贴的纸）。
 ##       一回只出一样，下回再碰上出下一样；--pile 是全堆在头一回上
 ##       drop 硬断 socket；sleep 切后台几秒；lobby 回大厅待几秒再进来；idle 人放下手机（连着线，什么也不按）；quit 直接退出（退出码 7）
+##   --hobby=<第几天>:<过几天>[:<爱好>]   到那天就停下来做爱好（docs/PURSUITS.md），岁数停着过这么多天再接着往前；不写爱好就随便挑一样
 ##   --resume             接着上回那条线（同一个 --device 再开一回：隔天再上）
 ##   --solo=qing|mei      一个人过（电脑陪着），一个进程就行；--name=<名字> 给自己起名
 ##   --stage3d            无头也把 3D 舞台搭起来：剧情镜头照切，查得出镜头和别的东西抢屏幕
@@ -22,6 +23,7 @@ const Main := preload("res://scenes/main.tscn")
 const Guide := preload("res://scripts/ui/guide.gd")
 const Probe := preload("res://tests/clash_probe.gd")
 const Stage3D := preload("res://scripts/world3d/stage3d.gd")
+const Bits := preload("res://scripts/pursuit/free_bits.gd")
 const LOOK := 0.1
 const STUCK := 150.0  ## 两边都不动这么久（现实里的秒）就算卡死
 
@@ -76,6 +78,7 @@ var _lobby_at := -99.0
 var _talk_at := 0.0
 var _talk_key := ""
 var _alibi_key := ""
+var _hobby := {}       ## 停下来做爱好：{ turn 哪天起, days 过几天, id 哪样, at 上回按的时候, done }
 var _hit_on := ""      ## 这一回已经出过岔子了：等它过去，下回碰上再出下一样
 
 
@@ -120,6 +123,9 @@ func _ready() -> void:
 	film = float(_arg("film", "0"))
 	_again = _has("again")
 	rng.seed = int(_arg("seed", "1")) * 2 + (0 if bot == "qing" else 1)
+	if _arg("hobby") != "":
+		var hb := (_arg("hobby") + "::").split(":")
+		_hobby = {"turn": int(hb[0]), "days": maxi(1, int(hb[1])), "id": hb[2], "at": 0.0, "done": false, "seen": ""}
 	if _arg("trace") != "":
 		trace = FileAccess.open(_arg("trace"), FileAccess.READ_WRITE if _has("resume") and FileAccess.file_exists(_arg("trace")) else FileAccess.WRITE)
 		trace.seek_end()
@@ -273,6 +279,8 @@ func _where_am_i(btns: Array) -> String:
 		return "tell_" + str(m.tells.step)
 	if m.after.on:
 		return "after"
+	if m.hobby.on():
+		return "hobby"
 	if m.knocks.busy():
 		return "knock"
 	if m.keeps.busy():
@@ -417,7 +425,7 @@ func _process(delta: float) -> void:
 	if not _busy_fault:
 		_enter_state(_where_am_i(btns.filter(func(b): return m._page_id != "roll" or _face(b).contains("出生")) if m.screen.visible else btns))
 	var now := "%s|%s|%s|%s|%s|%s" % [_turn, m._page_id, _state, m.last_world.get("slot"), m.last_world.get("playing"), _card_sig + str(m.drama._i if m.drama.on else -1) + m.tells.step]
-	if m.after.on:
+	if m.after.on or m.hobby.on():
 		now += "|%d" % int(m.last_world.get("minute", 0))  # 看着 TA 过：钟在走就不算卡
 	if m.waits.still() != _still:
 		_still = not _still
@@ -447,6 +455,8 @@ func _process(delta: float) -> void:
 		return
 	if m.screen.visible:
 		_do_page(btns)
+	elif _do_hobby():
+		return
 	elif m.modal.visible:
 		_do_card(btns)
 	elif m.world != null and not m.after.on:
@@ -455,6 +465,72 @@ func _process(delta: float) -> void:
 			return
 		if not m.focus.auto():  # 照着心思过的时候人不用动
 			_do_world()
+
+
+## 停下来做爱好：点开、挑一张票，往后就看着；卡住了挑个办法，天数够了接着往前过。返回 true 是这会儿归它管
+func _do_hobby() -> bool:
+	var h: Control = m.hobby
+	var page: bool = m.modal.visible and m.modal_body.has_node(h.BOX)
+	if h.on() and not page:
+		_hobby_log(h)
+	if h.on() and not m.modal.visible and h.ask_box.visible and _now() - float(_hobby.get("ask", 0.0)) > 3.0:
+		_hobby["ask"] = _now()
+		var keys := _buttons(h.ask_box)
+		if not keys.is_empty():
+			_press(keys[rng.randi_range(0, keys.size() - 1)], "hobby")
+		return true
+	if not _hobby.has("turn"):
+		return h.on() and not m.modal.visible
+	if page:
+		if _now() - float(_hobby.at) < 1.0 + think:
+			return true
+		_hobby.at = _now()
+		if str(_hobby.id) != "" and h._pick != str(_hobby.id):
+			h._pick = str(_hobby.id)
+			h._line = str(h.T.hobby(m.content, h._pick).get("line", ""))
+			h._fill()
+			return true
+		var tickets: Array = m.modal_body.find_children("*", "BaseButton", true, false).filter(func(b): return b is Bits.WayTicket and not b.disabled)
+		if tickets.is_empty():
+			m._close_modal()
+			_hobby.done = true
+		else:
+			var t: BaseButton = tickets[-1]  # 够得着的里头最难的那种
+			_say("hobby", {"pick": h._pick, "way": t.title})
+			_log("停下来：%s，%s" % [h._pick, t.title])
+			t.pressed.emit()
+		return true
+	if m.modal.visible:
+		return false
+	if h.on():
+		if int(h.state.day) > int(_hobby.days) and _now() - float(_hobby.at) > 5.0:
+			_hobby.at = _now()
+			_hobby.done = true
+			_log("接着往前过，停了 %d 天" % int(h.state.day))
+			h.go_key.pressed.emit()
+		elif h._me().is_empty() and _now() - float(_hobby.at) > 4.0:  # 叫停了、搁下了：再挑一样
+			_hobby.at = _now()
+			h.open()
+		return true
+	if bool(_hobby.done) or _turn < int(_hobby.turn) or not h.entry.visible:
+		return false
+	if _now() - float(_hobby.at) > 4.0:
+		_hobby.at = _now()
+		h.entry.pressed.emit()
+	return true
+
+
+## 每过一轮记一笔：几级、条到哪了、能力值
+func _hobby_log(h: Control) -> void:
+	var me: Dictionary = h._me()
+	var sig := "%s|%s" % [me.get("id", ""), me.get("k", 0)]
+	if me.is_empty() or sig == str(_hobby.get("seen", "")):
+		return
+	_hobby["seen"] = sig
+	var last: Variant = me.get("last")
+	_say("round", {"day": h.state.day, "min": h.state.min, "id": me.id, "way": me.way, "k": me.k, "row": h.T.row(h.mine, str(me.id)), "last": last, "stats": m.last_world.get("fine"), "wall": me.get("wall")})
+	if last is Dictionary and (last.get("lv") != null or last.get("made") is Dictionary):
+		_shot("hobby")
 
 
 ## 亲口告诉 TA：TA 走过来了就挑一样接，别的一句一句点过去
@@ -499,6 +575,12 @@ func _do_page(btns: Array) -> void:
 				for b in btns:
 					if _face(b) == ("当阿蘅" if solo == "mei" else "当小满"):
 						_once("who", func(): _press(b))
+				return
+			if (_has("resume") or _turn >= 0) and m.net != null and m.net.last_lifeline() != "":
+				for b in btns:
+					if m.lobby.lobby_list != null and m.lobby.lobby_list.is_ancestor_of(b):  # 上回那条排在头一个
+						_once("open", func(): _press(b, "接着过"))
+						return
 				return
 			for b in btns:
 				if _face(b) == "从三岁开始":

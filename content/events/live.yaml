@@ -1,0 +1,464 @@
+# 过日子这条路（lv_ 前缀）：做饭、养花、下棋、拍照的人，日子接着往前过的时候会碰上的人和事。
+# 练什么、做出什么在 content/pursuits/live.yaml，这里只管「世界怎么回话」。怎么想的见 docs/LIVE.md。
+#
+# 认的标记：pu_<cook/grow/chess/photo>_<级> 练到几级，pm_<爱好>_<东西> 做成了哪样；cs_* 下棋赢出来的（server/src/sport.ts）；
+#   ck_ gr_ ch_ ph_ 做成要紧的那几样时给的。正文里的 {work} 换成做的那道菜、养的那盆花、照的那张相叫什么。
+# 全写了 arc：够条件的那天傍晚一定来。四样各八件上下，一辈子练一样的人碰得上六件以上。
+#
+# 线（谁埋 → 谁收）：
+#   饭盒    lv_ck_box 同桌拿包子换 [rx_lv_box] → lv_ck_wed 同桌的喜帖
+#   两粒豆  lv_gr_sill 窗台上最高那根 [rx_lv_bean] → lv_gr_beanback 种豆的来信
+#   葛大爷  lv_ch_dusk 天黑的棋摊 → lv_ch_rook 让了一辈子的车 [rx_lv_rook] → lv_ch_seat 那张马扎 [rx_lv_passed]
+#   毕业照  lv_ph_grad 按快门的人不在里头 [rx_lv_grad] → lv_ph_class 照片里没有你
+#   那棵树  lv_gr_red 树上画了红圈 [rx_lv_tree] → lv_gr_shade 树底下的人
+#   门框    lv_ch_door 门框上的账 → 两个人的结局 e_lv_door
+
+# ======================== 做饭 ========================
+
+- id: lv_ck_stool
+  kind: solo
+  stage: childhood
+  weight: 10
+  arc: lvcook.1
+  requires: { minAge: 7, maxAge: 11, flags: [pu_cook_2] }
+  title: 板凳上的厨子
+  text: 灶台太高，你踩着板凳炒了头一盘端得上桌的菜。一家人都举着筷子，谁也不先动，都看着你。
+  options:
+    - { id: first, text: 自己先尝一口, tags: [responsible], effects: { self: { charm: 0.4, mood: 5 } } }
+    - { id: serve, text: 一人碗里夹一筷子, tags: [gentle], effects: { self: { charm: 0.6, mood: 5 } } }
+    - { id: hide, text: 躲到门后头听动静, tags: [solitude], effects: { self: { mind: 0.4, mood: 6 } } }
+
+- id: lv_ck_box
+  kind: solo
+  stage: teen
+  weight: 10
+  arc: lvcook.2
+  requires: { minAge: 12, maxAge: 17, work: { p: cook, tag: dish } }
+  title: 换饭盒
+  text: 中午打开饭盒，是你昨晚做的{work}。同桌的筷子停在半空，把自己的两个肉包子推过来了。
+  options:
+    - { id: swap, text: 换，一整盒都给, tags: [gentle], effects: { self: { charm: 0.4, mood: 6 }, flags: [rx_lv_box] } }
+    - { id: half, text: 一人一半，包子也一人一个, tags: [patient], effects: { self: { charm: 0.3, mood: 7, energy: 4 }, flags: [rx_lv_box] } }
+    - { id: teach, text: 不换，放学教你做, tags: [competitive], effects: { self: { mind: 0.4, mood: 4 }, flags: [rx_lv_box] } }
+
+- id: lv_ck_wed
+  kind: solo
+  stage: young
+  weight: 10
+  arc: lvcook.3
+  requires: { minAge: 23, maxAge: 29, flags: [rx_lv_box] }
+  title: 同桌的喜帖
+  text: 拿包子换你饭盒的那位同桌要办喜事，来送帖子，捎带问一句，当年那个菜，搁没搁糖。
+  options:
+    - { id: come, text: 那天去后厨，亲手做一盘, tags: [responsible], effects: { self: { charm: 0.6, mood: 7, energy: -8 } } }
+    - { id: write, text: 写在喜帖背面，让人带走, tags: [patient], effects: { self: { mind: 0.3, mood: 4 } } }
+    - { id: bun, text: 先拿两个包子来, tags: [adventure], effects: { self: { charm: 0.3, mood: 9 } } }
+
+- id: lv_ck_cover
+  kind: solo
+  stage: young
+  weight: 10
+  arc: lvcook.4
+  requires: { minAge: 20, maxAge: 29, alone: false, notFlags: [p_estranged], work: { p: cook, tag: dish, by: ta } }
+  title: 扣着的盘子
+  text: 夜里回来，门口小凳上扣着个盘子。揭开，是 TA 做的{work}，盘子底下还压着一双筷子。
+  options:
+    - { id: eat, text: 就坐在门口吃完, tags: [gentle], effects: { self: { mood: 8, energy: 5 }, bond: { close: 2 } } }
+    - { id: knock, text: 端过去，两个人吃, tags: [adventure], effects: { self: { mood: 6 }, other: { mood: 6 }, bond: { close: 2 } } }
+    - { id: wash, text: 盘子刷净，里头搁个橘子还回去, tags: [responsible], effects: { self: { mood: 5 }, other: { mood: 6 }, bond: { close: 1 } } }
+
+- id: lv_ck_menu
+  kind: solo
+  stage: middle
+  weight: 10
+  arc: lvcook.5
+  requires: { minAge: 32, maxAge: 56, flags: [pu_cook_6], work: { p: cook, tag: dish } }
+  title: 菜牌上的三楼
+  text: 街角小馆子的菜牌上，添了一行粉笔字：三楼的{work}。老板说，都这么问，就这么写了。
+  options:
+    - { id: order, text: 坐下，要一份尝尝, tags: [patient], cost: 1, effects: { self: { mood: 6, mind: 0.2 } } }
+    - { id: cook, text: 进后厨，手把手教一遍, tags: [responsible], effects: { self: { charm: 0.5, mood: 5, energy: -6 } } }
+    - { id: name, text: 让老板把门牌号写全了, tags: [competitive], effects: { self: { charm: 0.4, mood: 7 } } }
+
+- id: lv_ck_fever
+  kind: solo
+  stage: middle
+  weight: 10
+  arc: lvcook.6
+  requires: { minAge: 34, maxAge: 59, alone: false, notFlags: [p_estranged], flags: [pm_cook_sick] }
+  title: 糊了的粥
+  text: 你发烧躺着。TA 端来一碗粥，糊的，说照你当年那么熬的，不知道哪一步错了。
+  options:
+    - { id: all, text: 全喝了，说一步没错, tags: [gentle], effects: { self: { mood: 6 }, other: { mood: 5 }, bond: { close: 2 } } }
+    - { id: truth, text: 告诉 TA，得搅，不能走开, tags: [responsible], effects: { self: { mood: 4 }, other: { mind: 0.2 }, bond: { close: 1 } } }
+    - { id: up, text: 披上衣服，两个人重熬一锅, tags: [adventure], effects: { self: { mood: 7, energy: -8 }, other: { mood: 6 }, bond: { close: 2 } } }
+
+- id: lv_ck_phone
+  kind: solo
+  stage: middle
+  weight: 10
+  arc: lvcook.7
+  requires: { minAge: 44, maxAge: 59, flags: [pu_cook_5] }
+  title: 少许是多少
+  text: 楼里长大的一个孩子从外地打来电话，锅在响：您那个菜，盐放少许，少许是多少？
+  options:
+    - { id: stay, text: 别挂，我听着锅，说倒就倒, tags: [patient], effects: { self: { charm: 0.4, mood: 7 } } }
+    - { id: pinch, text: 三个手指头捏一撮, tags: [responsible], effects: { self: { charm: 0.3, mood: 5 } } }
+    - { id: send, text: 做好一罐，给孩子寄去, tags: [gentle], cost: 1, effects: { self: { mood: 6, energy: -5 } } }
+
+- id: lv_ck_salt
+  kind: solo
+  stage: old
+  weight: 10
+  arc: lvcook.8
+  requires: { minAge: 62, maxAge: 88, alone: false, notFlags: [p_estranged], flags: [pu_cook_5] }
+  title: 放了两回盐
+  text: 舌头不灵了，盐放了两回。TA 喝下去半碗，没吭声，添了点水。
+  options:
+    - { id: ask, text: 把勺子递过去，往后你来尝, tags: [gentle], effects: { self: { mood: 5 }, other: { mood: 4 }, bond: { close: 2 } } }
+    - { id: count, text: 拿盐勺刻道印，一回一勺, tags: [responsible], effects: { self: { mind: 0.2, mood: 4 } } }
+    - { id: laugh, text: 倒了，两个人下楼吃面, tags: [adventure], cost: 1, effects: { self: { mood: 7 }, other: { mood: 5 }, bond: { close: 1 } } }
+
+- id: lv_ck_last
+  kind: solo
+  stage: old
+  weight: 10
+  arc: lvcook.9
+  requires: { minAge: 66, maxAge: 95, flags: [pu_cook_8], work: { p: cook, tag: dish, old: 10 } }
+  title: 桌上缺的一个菜
+  text: 一桌年轻人做的菜。动筷子前都停了，说，就差您的{work}。
+  options:
+    - { id: up, text: 系上围裙，都等着, tags: [competitive], effects: { self: { mood: 9, energy: -10 } } }
+    - { id: say, text: 我坐着说，你们动手, tags: [responsible], effects: { self: { mood: 7, charm: 0.2 } } }
+    - { id: eat, text: 不差，先吃, tags: [patient], effects: { self: { mood: 6 } } }
+
+# ======================== 养花 ========================
+
+- id: lv_gr_sill
+  kind: solo
+  stage: childhood
+  weight: 10
+  arc: lvgrow.1
+  requires: { minAge: 7, maxAge: 11, flags: [pm_grow_bean] }
+  title: 最高的那根
+  text: 教室窗台一溜豆子，就你那杯长得最高，弯着脖子找太阳。边上那杯没动静，它的主人天天早上来看两遍。
+  options:
+    - { id: give, text: 从家里带两粒发了芽的给他, tags: [gentle], effects: { self: { charm: 0.5, mood: 5 }, flags: [rx_lv_bean] } }
+    - { id: teach, text: 告诉他水浇多了, tags: [responsible], effects: { self: { mind: 0.5, mood: 3 }, flags: [rx_lv_bean] } }
+    - { id: turn, text: 每天把自己那杯转半圈, tags: [patient], effects: { self: { mind: 0.6, mood: 4 } } }
+
+- id: lv_gr_keys
+  kind: solo
+  stage: teen
+  weight: 10
+  arc: lvgrow.2
+  requires: { minAge: 12, maxAge: 17, flags: [pu_grow_3] }
+  title: 七盆花的钥匙
+  text: 楼上那家出远门，把钥匙和七盆花交给你。第九天，有一盆一夜之间掉光了叶子。
+  options:
+    - { id: save, text: 剪到根，搬回自己屋里守着, tags: [responsible], effects: { self: { mind: 0.5, energy: -6 } } }
+    - { id: tell, text: 写封信，照实说, tags: [patient], effects: { self: { charm: 0.4, mood: -2 } } }
+    - { id: swap, text: 买盆一样的摆上, tags: [adventure], cost: 1, effects: { self: { mood: -3, mind: 0.2 } } }
+
+- id: lv_gr_across
+  kind: solo
+  stage: young
+  weight: 10
+  arc: lvgrow.3
+  requires: { minAge: 19, maxAge: 29, flags: [pu_grow_3], work: { p: grow, tag: plant } }
+  title: 对面窗台
+  text: 你把{work}搬上窗台。过了几天，对面楼的窗台上也摆出一盆，朝着你这边。
+  options:
+    - { id: more, text: 再添一盆，看它怎么回, tags: [adventure], effects: { self: { mood: 8 } } }
+    - { id: wave, text: 站到窗口，招招手, tags: [gentle], effects: { self: { charm: 0.5, mood: 6 } } }
+    - { id: same, text: 照样浇水，不去猜, tags: [solitude], effects: { self: { mind: 0.3, mood: 4 } } }
+
+- id: lv_gr_trip
+  kind: solo
+  stage: young
+  weight: 10
+  arc: lvgrow.4
+  requires: { minAge: 21, maxAge: 29, alone: false, notFlags: [p_estranged], flags: [pu_grow_4] }
+  title: 一盆没死
+  text: 出门半个月，回来花一盆没死。窗台上有张纸，TA 画了表，哪天哪盆喝了几口，还有一栏写着：说话。
+  options:
+    - { id: ask, text: 问 TA，都跟花说什么了, tags: [adventure], effects: { self: { mood: 7 }, other: { mood: 5 }, bond: { close: 2 } } }
+    - { id: pot, text: 分一盆给 TA, tags: [gentle], effects: { self: { mood: 5 }, other: { mood: 7 }, bond: { close: 2 } } }
+    - { id: keep, text: 把那张纸收起来, tags: [solitude], effects: { self: { mood: 7 }, bond: { close: 1 } } }
+
+- id: lv_gr_beanback
+  kind: solo
+  stage: middle
+  weight: 10
+  arc: lvgrow.5
+  requires: { minAge: 31, maxAge: 52, flags: [rx_lv_bean] }
+  title: 种豆的来信
+  text: 信封里是一粒豆子。当年豆子没发芽的那位，如今种着三千亩，说头一粒算你的。
+  options:
+    - { id: plant, text: 找个杯子，泡上, tags: [patient], effects: { self: { mood: 8, mind: 0.2 } } }
+    - { id: go, text: 坐车去看看三千亩, tags: [adventure], cost: 3, effects: { self: { mood: 9, energy: -10 } } }
+    - { id: write, text: 回信问，还天天看两遍吗, tags: [gentle], effects: { self: { charm: 0.4, mood: 6 } } }
+
+- id: lv_gr_red
+  kind: solo
+  stage: middle
+  weight: 10
+  arc: lvgrow.6
+  requires: { minAge: 31, maxAge: 56, flags: [gr_tree] }
+  title: 树上的红圈
+  text: 楼下要划车位，你那棵石榴树的树干上，画了个红圈。
+  options:
+    - { id: talk, text: 去找画圈的人，说这棵有主, tags: [competitive], effects: { self: { charm: 0.6, mood: 4, energy: -6 }, flags: [rx_lv_tree] } }
+    - { id: sit, text: 搬把椅子，坐在树底下, tags: [patient], effects: { self: { mood: 3, mind: 0.3, energy: -4 }, flags: [rx_lv_tree] } }
+    - { id: move, text: 叫上一楼人，把它挪到墙根, tags: [responsible], effects: { self: { body: 0.4, charm: 0.3, energy: -12 }, flags: [rx_lv_tree] } }
+
+- id: lv_gr_fourth
+  kind: solo
+  stage: middle
+  weight: 10
+  arc: lvgrow.7
+  requires: { minAge: 38, maxAge: 59, flags: [pu_grow_6] }
+  title: 第四代
+  text: 花市上一盆花，叶子长得眼熟。卖花的说，这是三楼那盆的第四代，不讲价。
+  options:
+    - { id: buy, text: 不讲价，买回来, tags: [gentle], cost: 2, effects: { self: { mood: 8 } } }
+    - { id: say, text: 告诉他，三楼就是我, tags: [competitive], effects: { self: { charm: 0.5, mood: 7 } } }
+    - { id: look, text: 蹲下看看根，放回去, tags: [patient], effects: { self: { mind: 0.3, mood: 5 } } }
+
+- id: lv_gr_shade
+  kind: solo
+  stage: old
+  weight: 10
+  arc: lvgrow.8
+  requires: { minAge: 60, maxAge: 92, flags: [rx_lv_tree] }
+  title: 树底下的人
+  text: 石榴树底下坐满了人。有个孩子问，这树是谁家的？
+  options:
+    - { id: yours, text: 你的, tags: [gentle], effects: { self: { mood: 8, charm: 0.2 } } }
+    - { id: pick, text: 够一个最大的，掰开分了, tags: [adventure], effects: { self: { mood: 9 } } }
+    - { id: age, text: 比了比，说它那会儿才这么高, tags: [patient], effects: { self: { mood: 7 } } }
+
+- id: lv_gr_water
+  kind: solo
+  stage: old
+  weight: 10
+  arc: lvgrow.9
+  requires: { minAge: 64, maxAge: 95, flags: [pu_grow_5], work: { p: grow, tag: plant } }
+  title: 浇花的人
+  text: 水壶提不动了。早上醒来，{work}的土是湿的。
+  options:
+    - { id: wait, text: 第二天早起，躲在门后看, tags: [adventure], effects: { self: { mood: 8, energy: -3 } } }
+    - { id: leave, text: 换把小壶，搁在门口, tags: [gentle], effects: { self: { mood: 7 } } }
+    - { id: half, text: 每回只提半壶，多走两趟, tags: [competitive], effects: { self: { body: 0.2, mood: 4 } } }
+
+# ======================== 下棋 ========================
+
+- id: lv_ch_dusk
+  kind: solo
+  stage: childhood
+  weight: 10
+  arc: lvchess.1
+  requires: { minAge: 7, maxAge: 11, flags: [pu_chess_2] }
+  title: 天黑的棋摊
+  text: 天黑得看不清棋子了，家里来人找你。葛大爷伸手把人拦住：「等等，这盘孩子要赢。」
+  options:
+    - { id: win, text: 摸着黑，把它下完, tags: [competitive], effects: { self: { mind: 0.8, mood: 7, energy: -4 } } }
+    - { id: seal, text: 记住棋子在哪儿，明天接着下, tags: [patient], effects: { self: { mind: 1, mood: 2 } } }
+    - { id: go, text: 跟着回家吃饭, tags: [gentle], effects: { self: { mood: 5, charm: 0.3 } } }
+
+- id: lv_ch_paper
+  kind: solo
+  stage: teen
+  weight: 10
+  arc: lvchess.2
+  requires: { minAge: 12, maxAge: 17, flags: [pu_chess_3] }
+  title: 纸上多了一步
+  text: 上课在本子上画棋盘，跟后桌一人一步地传，让老师收走了。放学还回来，上头多了一步红笔走的棋。
+  options:
+    - { id: reply, text: 想一晚上，第二天夹在作业里交, tags: [competitive], effects: { self: { mind: 0.8, mood: 6 } } }
+    - { id: sorry, text: 去办公室认个错, tags: [responsible], effects: { self: { charm: 0.4, mood: 2 } } }
+    - { id: keep, text: 那一步，留着不擦, tags: [solitude], effects: { self: { mind: 0.3, mood: 6 } } }
+
+- id: lv_ch_boss
+  kind: solo
+  stage: young
+  weight: 10
+  arc: lvchess.3
+  requires: { minAge: 22, maxAge: 29, flags: [pu_chess_5], notFlags: [grad, phd, job_odd] }
+  title: 午休那盘棋
+  text: 单位里管事的那位爱下棋，午休时谁跟他下谁输。今天轮到你坐到对面，屋里的人都朝你使眼色。
+  options:
+    - { id: win, text: 该怎么下怎么下，赢了, tags: [competitive], effects: { self: { mind: 0.4, mood: 7 } } }
+    - { id: draw, text: 费了大力气，下成和棋, tags: [patient], effects: { self: { mind: 0.6, mood: 4 }, money: 1 } }
+    - { id: lose, text: 输给他，输得像真的, tags: [responsible], effects: { self: { charm: 0.5, mood: -4 }, money: 3 } }
+
+- id: lv_ch_rival
+  kind: solo
+  stage: young
+  weight: 10
+  arc: lvchess.4
+  requires: { minAge: 19, maxAge: 29, flags: [cs_rival] }
+  title: 老对手搬家
+  text: 跟你互有输赢的那位老对手要搬走了，把棋钟搁在你门口，底下压张纸：你那边还没拍呢。
+  options:
+    - { id: run, text: 抱着钟追到车站, tags: [adventure], effects: { self: { mood: 6, energy: -10 } } }
+    - { id: letter, text: 照纸上的地址，寄一步棋去, tags: [patient], effects: { self: { mind: 0.4, mood: 5 } } }
+    - { id: tick, text: 不拍，让它一直走着, tags: [gentle], effects: { self: { mood: 4, charm: 0.3 } } }
+
+- id: lv_ch_rook
+  kind: solo
+  stage: middle
+  weight: 12
+  arc: lvchess.5
+  requires: { minAge: 32, maxAge: 52, flags: [pu_chess_4] }
+  title: 让了一辈子的车
+  text: 葛大爷走了。家里人给你送来一颗车，说交代过的：让了你一辈子，这颗该还你了。
+  options:
+    - { id: set, text: 摆上棋盘，替两边下一盘, tags: [solitude], effects: { self: { mind: 0.3, mood: -3 }, flags: [rx_lv_rook] } }
+    - { id: pocket, text: 揣在兜里，天天带着, tags: [gentle], effects: { self: { mood: 2, charm: 0.2 }, flags: [rx_lv_rook] } }
+    - { id: stool, text: 去棋摊，坐到他那张马扎上, tags: [responsible], effects: { self: { charm: 0.4, mood: -1 }, flags: [rx_lv_rook] } }
+
+- id: lv_ch_keeper
+  kind: solo
+  stage: middle
+  weight: 10
+  arc: lvchess.6
+  requires: { minAge: 34, maxAge: 59, flags: [pm_chess_mailend] }
+  title: 守灯塔的
+  text: 敲门的是个晒得很黑的人，提着两条咸鱼。你问找谁，他说，马八进七。
+  options:
+    - { id: board, text: 棋盘还摆着呢，进来, tags: [gentle], effects: { self: { mood: 10 } } }
+    - { id: move, text: 站在门口回他一步, tags: [competitive], effects: { self: { mind: 0.3, mood: 8 } } }
+    - { id: drink, text: 先问问灯塔上刮不刮风, tags: [patient], effects: { self: { charm: 0.4, mood: 8 } } }
+
+- id: lv_ch_door
+  kind: solo
+  stage: middle
+  weight: 10
+  arc: lvchess.7
+  requires: { minAge: 36, maxAge: 59, alone: false, notFlags: [p_estranged], flags: [cs_vs] }
+  title: 门框上的账
+  text: 跟 TA 下棋的输赢，正字一直记在门框上。今天刷墙，刷子到了跟前。
+  options:
+    - { id: leave, text: 绕过去，这一块不刷, tags: [gentle], effects: { self: { mood: 7 }, bond: { close: 2 }, flags: [rx_lv_door] } }
+    - { id: copy, text: 拿纸拓下来，再刷, tags: [responsible], effects: { self: { mind: 0.3, mood: 5 }, bond: { close: 1 }, flags: [rx_lv_door] } }
+    - { id: zero, text: 刷了，从头记, tags: [adventure], effects: { self: { mood: 6 }, other: { mood: 4 }, bond: { close: 1 } } }
+
+- id: lv_ch_seat
+  kind: solo
+  stage: old
+  weight: 10
+  arc: lvchess.8
+  requires: { minAge: 61, maxAge: 94, flags: [rx_lv_rook] }
+  title: 那张马扎
+  text: 有个孩子坐到棋摊对面，仰着头问你，您能让我一个车吗？
+  options:
+    - { id: give, text: 从兜里掏出那颗，搁在边上, tags: [gentle], effects: { self: { mood: 10, charm: 0.3 }, flags: [rx_lv_passed] } }
+    - { id: two, text: 让你两个，坐稳了, tags: [adventure], effects: { self: { mood: 9 }, flags: [rx_lv_passed] } }
+    - { id: none, text: 不让，你坐得下来就行, tags: [competitive], effects: { self: { mind: 0.2, mood: 7 } } }
+
+# ======================== 拍照 ========================
+
+- id: lv_ph_roll
+  kind: solo
+  stage: childhood
+  weight: 10
+  arc: lvphoto.1
+  requires: { minAge: 7, maxAge: 11, flags: [pm_photo_first] }
+  title: 三十六张
+  text: 一卷洗出来，三十六张里有三十一张是糊的。家里人把它们在桌上铺开，一张一张地猜照的是谁。
+  options:
+    - { id: guess, text: 不说，让他们猜, tags: [adventure], effects: { self: { charm: 0.4, mood: 8 } } }
+    - { id: sort, text: 把清楚的那五张挑出来, tags: [responsible], effects: { self: { mind: 0.6, mood: 3 } } }
+    - { id: tell, text: 一张一张讲当时怎么了, tags: [patient], effects: { self: { charm: 0.6, mood: 4 } } }
+
+- id: lv_ph_grad
+  kind: solo
+  stage: teen
+  weight: 10
+  arc: lvphoto.2
+  requires: { minAge: 14, maxAge: 17, flags: [pu_photo_3] }
+  title: 按快门的人
+  text: 照毕业照那天，照相的师傅闹肚子，全班推你来按。数到三，四十张脸都冲着你，就你那个位子空着。
+  options:
+    - { id: press, text: 按下去，空着就空着, tags: [responsible], effects: { self: { charm: 0.5, mood: 2 }, flags: [rx_lv_grad] } }
+    - { id: run, text: 上了定时，往位子上跑, tags: [adventure], effects: { self: { body: 0.3, mood: 8 }, flags: [rx_lv_grad] } }
+    - { id: bag, text: 把书包搁在自己的位子上, tags: [gentle], effects: { self: { charm: 0.3, mood: 6 }, flags: [rx_lv_grad] } }
+
+- id: lv_ph_drawer
+  kind: solo
+  stage: young
+  weight: 10
+  arc: lvphoto.3
+  requires: { minAge: 19, maxAge: 29, alone: false, notFlags: [p_estranged], work: { p: photo, tag: studio, by: ta } }
+  title: 一抽屉的你
+  text: 去 TA 那儿借剪子，拉错了抽屉。里头一沓照片，有打瞌睡的，有系鞋带的，都是你。
+  options:
+    - { id: close, text: 轻轻推回去，说没找着剪子, tags: [gentle], effects: { self: { mood: 7 }, bond: { close: 2 } } }
+    - { id: pick, text: 抽一张走，看 TA 发没发现, tags: [adventure], effects: { self: { mood: 8 }, other: { mood: 4 }, bond: { close: 1 } } }
+    - { id: ask, text: 问，怎么没一张睁眼的, tags: [competitive], effects: { self: { mood: 6 }, other: { mood: 6 }, bond: { close: 2 } } }
+
+- id: lv_ph_stranger
+  kind: solo
+  stage: young
+  weight: 10
+  arc: lvphoto.4
+  requires: { minAge: 21, maxAge: 29, flags: [pu_photo_4], work: { p: photo } }
+  title: 贴在车棚里的
+  text: 车棚的墙上贴着你照的{work}。看车的说，捡的，贴在这儿，下雨天看看，不闷。
+  options:
+    - { id: sign, text: 借支笔，在角上签个名, tags: [competitive], effects: { self: { charm: 0.4, mood: 7 } } }
+    - { id: more, text: 第二天再送三张来, tags: [gentle], effects: { self: { mood: 7, charm: 0.3 } } }
+    - { id: quiet, text: 说照得还行，推车走了, tags: [solitude], effects: { self: { mood: 8 } } }
+
+- id: lv_ph_class
+  kind: solo
+  stage: middle
+  weight: 10
+  arc: lvphoto.5
+  requires: { minAge: 34, maxAge: 56, flags: [rx_lv_grad] }
+  title: 照片里没有你
+  text: 老同学聚会，一屋子人围着那张毕业照找你。找了两遍，才想起来是谁按的。
+  options:
+    - { id: again, text: 都站好，原样再照一张, tags: [competitive], effects: { self: { charm: 0.5, mood: 9 } } }
+    - { id: finger, text: 说，左下角那个黑边是我手指头, tags: [adventure], effects: { self: { mood: 9 } } }
+    - { id: hand, text: 把相机交给别人，坐进去, tags: [gentle], effects: { self: { mood: 7, charm: 0.3 } } }
+
+- id: lv_ph_road
+  kind: solo
+  stage: middle
+  weight: 10
+  arc: lvphoto.6
+  requires: { minAge: 36, maxAge: 59, flags: [pm_photo_placefive] }
+  title: 从前这儿什么样
+  text: 修河边路的工程队找上门，问这一片从前什么样。你把同一处的照片，一年一张排开。
+  options:
+    - { id: lend, text: 都借走，记着还, tags: [responsible], effects: { self: { charm: 0.4, mood: 5 } } }
+    - { id: rail, text: 照可以借，那段栏杆得留下, tags: [competitive], effects: { self: { charm: 0.5, mood: 8 } } }
+    - { id: next, text: 路修好了，叫我去照, tags: [patient], effects: { self: { mind: 0.3, mood: 6 } } }
+
+- id: lv_ph_name
+  kind: solo
+  stage: old
+  weight: 10
+  arc: lvphoto.7
+  requires: { minAge: 62, maxAge: 95, flags: [pu_photo_5] }
+  title: 叫不上名字
+  text: 翻相册，有一张脸怎么也叫不上名字。照片背面，字让水洇了。
+  options:
+    - { id: ask, text: 拿到楼下，挨个问, tags: [patient], effects: { self: { charm: 0.3, mood: 7 } } }
+    - { id: name, text: 现给它起一个, tags: [adventure], effects: { self: { mood: 7 } } }
+    - { id: hello, text: 摆在桌上，早晚打个招呼, tags: [gentle], effects: { self: { mood: 6 } } }
+
+- id: lv_ph_later
+  kind: solo
+  stage: old
+  weight: 10
+  arc: lvphoto.8
+  requires: { minAge: 66, maxAge: 95, alone: false, notFlags: [p_estranged], flags: [pu_photo_6] }
+  title: 以后用的
+  text: TA 换了件新衣裳，坐得很直，说，给我照张以后用的。
+  options:
+    - { id: laugh, text: 说个笑话，笑的时候按, tags: [gentle], effects: { self: { mood: 4 }, other: { mood: 8 }, bond: { close: 3 }, flags: [rx_lv_later] } }
+    - { id: two, text: 上了定时，坐过去一块儿照, tags: [adventure], effects: { self: { mood: 7 }, other: { mood: 8 }, bond: { close: 3 }, flags: [rx_lv_later] } }
+    - { id: empty, text: 说没胶卷了，明年吧, tags: [patient], effects: { self: { mood: 2 }, other: { mood: 3 }, bond: { close: 2 } } }

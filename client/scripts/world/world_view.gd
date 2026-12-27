@@ -19,6 +19,7 @@ const Weather := preload("res://scripts/world/weather.gd")
 const Folks := preload("res://scripts/world/folks.gd")
 const Atmos := preload("res://scripts/world/atmos.gd")
 const Era := preload("res://scripts/ui/era.gd")
+const Folk := preload("res://scripts/ui/folk_book.gd")
 const Kin := preload("res://scripts/world/kin.gd")
 const HomeLife := preload("res://scripts/world/home_life.gd")
 const Stage3D := preload("res://scripts/world3d/stage3d.gd")
@@ -85,6 +86,9 @@ var led := false:
 var lag := 0.0
 var camera: Camera2D
 var doing_names := {}  ## role -> 头上那行字写什么：做爱好的时候动作是借来的，字写做法自己的名字（pursuit/free_ui.gd）
+var folk_now := {}    ## WORLD.part_folk：九位街坊这会儿过到哪儿了（pursuit/parts/folk.gd 填）
+var folk_book := {}   ## content 的 folk
+var folk_guest := {}  ## 正在跟前的 { 谁: 站哪儿 }：来敲门的、去串门陪着的
 var free_now := {}    ## WORLD.free 和 WORLD.pursuit 原样（docs/PURSUITS.md）：小人照做的是哪一样、练到几级来演（stage3d.gd）
 var pursuit := {}
 var bar_says := ""    ## 这个人在做什么顶上那条已经写着了，头上不再写一遍（爱好的条，pursuit/free_ui.gd）
@@ -222,7 +226,7 @@ func _enter_scene(sc: Dictionary) -> void:
 		weather.set_scene(str(sc.id))
 	if street != null:
 		street.show_scene(sc, three)
-		_sync_kin()
+		sync_kin()
 	if atmos != null:
 		atmos.set_scene(sc)
 	if home != null:
@@ -894,6 +898,10 @@ func apply_world(view: Dictionary) -> void:
 			busy.append(str(act))
 		a.asleep = bool(s.get("sleep", false))
 		a.doing = "" if act == null else str(act)
+		var hob: Dictionary = _free_of(r)
+		a.way = str(hob.get("way", "")) if str(hob.get("st", "")) == "do" else ""
+		if str(hob.get("st", "")) == "hear" and str(hob.get("id", "")) == "photo":
+			a.doing = "photo_take"  # TA 在照我：站好了摆样子
 		a.at_spot = str(s.get("spot", "")) if s.get("spot") != null else ""
 		a.action_label = "" if act == null or a.asleep else str(doing_names.get(r, _doing_label(r, str(act))))
 		a.together = bool(s.get("tg", false)) and a.action_label != ""
@@ -911,7 +919,7 @@ func apply_world(view: Dictionary) -> void:
 	for r in ["qing", "mei"]:
 		var row: Variant = view.actors.get(r)
 		family[r] = {"mate": row.get("mate"), "kid": row.get("kid")} if row is Dictionary else {}
-	_sync_kin()
+	sync_kin()
 	var needs: Variant = view.get("needs")
 	if needs is Dictionary:
 		for r in actors:
@@ -919,6 +927,13 @@ func apply_world(view: Dictionary) -> void:
 				actors[r].needs = needs[r]
 	_pair_faces(side_by_side)
 	queue_redraw()
+
+
+## WORLD.free 里这个人那一行（没停下来做爱好是空的）
+func _free_of(r: String) -> Dictionary:
+	var who: Variant = free_now.get("who")
+	var row: Variant = who.get(r) if who is Dictionary else null
+	return row if row is Dictionary else {}
 
 
 ## 一个弹一个听（爱好里的「弹给 TA 听」，WORLD.free 的 st 是 hear）：都站定了就脸对着脸
@@ -1092,10 +1107,12 @@ func place_name(pos: Vector2, role: String) -> String:
 
 
 ## 跟前的出口（门、楼梯、街口）。没有返回 {}
-## 家里人（爱人、孩子）该在眼前这张图上的摆出来
-func _sync_kin() -> void:
+## 家里人（爱人、孩子）、有名有姓的街坊，该在眼前这张图上的摆出来
+func sync_kin() -> void:
 	if street != null:
-		street.set_kin(Kin.rows(family, beds, map, str(scene.get("id", "")), street.SLOT_IDS[street._slot_of(minute)], _season, street.stage == "old"))
+		var slot := str(street.SLOT_IDS[street._slot_of(minute)])
+		var rows := Kin.rows(family, beds, map, str(scene.get("id", "")), slot, _season, street.stage == "old")
+		street.set_kin(rows + Folk.rows(folk_book, folk_now, my_role, scene, slot, folk_guest), Folk.known(folk_book, folk_now))
 
 
 func nearest_exit() -> Dictionary:

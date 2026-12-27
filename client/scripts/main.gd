@@ -260,7 +260,7 @@ func _apply_content(c: Dictionary) -> void:
 ## moving：同一条人生里搬了家（大杂院拆了），只换世界，挂着的卡、排着队的年代卡都留着
 func _fit_content(moving := false) -> void:
 	_fitted_for = _fit_key()
-	content = Near.fit(_base_content, life.get("abode"), my_role, _moved_out())
+	content = Near.fit(_base_content, life.get("abode"), my_role, _moved_out(), _dict(life.get("part_home")))
 	events_by_id.clear()
 	families.clear()
 	talents.clear()
@@ -288,7 +288,7 @@ func _moved_out() -> Array:
 
 
 func _fit_key() -> String:
-	return "%s%s%s" % [life.get("abode"), my_role, _moved_out()]
+	return "%s%s%s%s" % [life.get("abode"), my_role, _moved_out(), _dict(life.get("part_home"))]
 
 
 func _other() -> String:
@@ -2109,9 +2109,10 @@ func _on_log_entries(data: Dictionary) -> void:
 				_toast(Era.log_line(e))
 		elif kind == "home":
 			# 家里添了样东西（content/home.yaml）：一行字带过，不弹窗。屋里那样东西当天就摆出来了（home_life.gd）
+			# 自己攒回来的（nest）不走这行：有自己的卡（pursuit/parts/home.gd）
 			var h := _dict(e.get("home"))
 			var thing := str(h.get("name", ""))
-			if thing == "":
+			if thing == "" or bool(h.get("nest", false)):
 				continue
 			if str(h.get("role", "")) == my_role:
 				var line := str(e.get("text", ""))

@@ -44,19 +44,24 @@ function workPick(s: LifeState, ev: LifeEvent, role: Role | undefined): PursuitW
   return fit.length ? fit[n % fit.length] : null;
 }
 
+/** 当场起的名字自己带着书名号（vary.yaml），事件的正文里又写了一层：外头那层去掉，里头的换成单的 */
+function workBare(title: string): string {
+  return title.replace(/^《([^《》]*)》$/, "$1").replace(/《/g, "〈").replace(/》/g, "〉");
+}
+
 /** 摆给人看的那件事要带的名字：{ work: "敲三下" }。不认作品的事是 undefined */
 function workName(s: LifeState, c: Content, pe: PendingEvent): string | undefined {
   var ev = lifeFindEvent(c, pe.eventId);
   if (!ev.requires || !ev.requires.work) return undefined;
   var w = workPick(s, ev, pe.roles[0]);
-  return w ? w.title : "从前那个"; // 单子满了、那件给挤掉了：话还得说得通
+  return w ? workBare(w.title) : "从前那个"; // 单子满了、那件给挤掉了：话还得说得通
 }
 
 /** 说的是一张画：把那张画也送过去，卡上摆的就是当年那一张（paint_art.gd 认 id，在自己画的那台设备上存着） */
 function workPiece(s: LifeState, c: Content, pe: PendingEvent): PursuitWork | undefined {
   var ev = lifeFindEvent(c, pe.eventId), w = ev.requires && ev.requires.work ? workPick(s, ev, pe.roles[0]) : null;
   if (!w) return undefined;
-  var out: PursuitWork = { id: w.id, p: w.p, m: w.m, by: w.by, with: w.with, age: w.age, turn: w.turn, title: w.title, q: w.q, at: w.at };
+  var out: PursuitWork = { id: w.id, p: w.p, m: w.m, by: w.by, with: w.with, age: w.age, turn: w.turn, title: workBare(w.title), q: w.q, at: w.at };
   if (w.tag) out.tag = w.tag;
   return out;
 }

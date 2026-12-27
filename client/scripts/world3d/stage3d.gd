@@ -24,6 +24,8 @@ const Look := preload("res://scripts/world3d/look3d.gd")
 const Mood := preload("res://scripts/world3d/mood3d.gd")
 const Cine := preload("res://scripts/world3d/cine3d.gd")
 const Traces := preload("res://scripts/world3d/traces3d.gd")
+const Nest := preload("res://scripts/world3d/nest3d.gd")
+const Strung := preload("res://scripts/world3d/pair3d.gd")
 const Weld := preload("res://scripts/world3d/weld3d.gd")
 const Pool := preload("res://scripts/world3d/pool3d.gd")
 
@@ -125,6 +127,7 @@ var _shown_for := 0.0             ## 到这张图几秒了
 var cine := Cine.new()           ## 镜头自己的动作：开场、推背景、跟走
 
 var world: Node = null          ## world_view
+var _nest: Dictionary = {}      ## 自己攒回来的东西摆在哪（WORLD.part_home，nest3d.gd）
 var vp: SubViewport             ## 实时 3D
 var soft_vp: SubViewport        ## 四分之一糊图
 var glow_vp: SubViewport        ## 十六分之一：亮处透出来的光（look3d.gd）
@@ -144,6 +147,7 @@ var _sets: Dictionary = {}      ## 图 id -> 搭好的 3D（不在眼前的藏�
 var _recent: Array = []         ## 最近去过的有 3D 的图，最后一个是眼前这张
 const KEEP_SETS := 3            ## 最多留几张搭好的图（楼下、楼里，再加一张）
 var scene_id := ""
+var _strung: Dictionary = {}    ## 两个人合着做成的那几样夹在谁家的绳子上（WORLD.part_pair.line，pair3d.gd）
 var ground_y := 760.0           ## 这张图最下一层地面（世界 y）
 var figures: Dictionary = {}    ## role -> Figure
 var notes: Dictionary = {}      ## role -> 我贴在 TA 背上那张的笔画（duet/back_ui.gd）；TA 的手机上永远是空的
@@ -642,6 +646,22 @@ func recall() -> void:
 	var main: Node = world.get_parent() if world != null else null
 	if main != null and "life" in main:
 		Traces.put(set3d, scene_id, main.life, season)
+	nest(_nest)
+	strung(_strung)
+
+
+## 自己攒回来的东西（nest3d.gd）：WORLD.part_home 来了新的一份、换了图都来一趟。摆的没变就不动。fresh 是刚搬进来的那样
+func nest(part: Dictionary, fresh := "") -> void:
+	_nest = part
+	if part.is_empty() or world == null:
+		return
+	Nest.put(set3d, scene_id, part, str(world.my_role) if "my_role" in world else "qing", world.get_parent(), season, fresh)
+
+
+## 两个人合着做成的，夹在屋里的绳子上（pair3d.gd）：来了新的一份、换了图都来一趟，没变就不动
+func strung(line: Dictionary) -> void:
+	_strung = line
+	Strung.put(set3d, scene_id, line)
 
 
 ## 2D 的雨雪不该落进去的框（世界坐标像素）：只有敞着前脸的屋里（set3d.open_dry，学校教室剖面、车棚）。
@@ -1976,7 +1996,9 @@ func _folk_look(n: Variant, walker := "") -> Dictionary:
 		kind = str(kin.kind)
 	var row: Array = FOLK_LOOK[kind]
 	var top := Color(str(row[2][rng.randi() % row[2].size()]))
-	var wear := "autumn" if season == "winter" and not kin.is_empty() else clothes_season()  # 家里人在自己家，不穿大衣
+	if str(kin.get("top", "")) != "":
+		top = Color(str(kin.top))  # 有名有姓的街坊：一辈子爱穿那个颜色（content/folk.yaml）
+	var wear := "autumn" if season == "winter" and not kin.is_empty() and str(kin.get("top", "")) == "" else clothes_season()  # 家里人在自己家，不穿大衣
 	if id in VEST_ALL_YEAR:
 		wear = "summer"
 	var thin := wear == "summer" and Figure.outfit("folk_" + kind, wear) != "folk_" + kind

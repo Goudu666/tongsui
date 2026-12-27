@@ -3,6 +3,8 @@ extends Node
 ##   paint_flow    每个点上笔该顺着哪边走
 ##   paint_stroke  细碎的收成一笔一笔
 ##   paint_finish  落到纸上：蜡笔、铅笔、水彩、油画、插图、墙上的漆
+## 照的相也走这儿（tag 是 photo、bw、studio）：同样是那一刻的地方、季节、钟点，不下笔，过一遍 photo_finish，
+## 从屏幕那台相机的画面里再取一块景。头一卷里歪的、糊的、漏光的、手指头挡着的都有。
 ## 画得好不好看作品的分数（q）：头一回拿笔歪歪扭扭、颜色淌出去，画了一辈子的收得住、敢留白。
 ##
 ## 画完存在这台设备上（user://paint/<人生线>_<第几世>/<作品>.jpg），往后墙上、箱子里翻出来还是那一张。
@@ -19,6 +21,8 @@ const FLOW := preload("res://shaders/paint_flow.gdshader")
 const STROKE := preload("res://shaders/paint_stroke.gdshader")
 const FINISH := preload("res://shaders/paint_finish.gdshader")
 
+const PHOTO := preload("res://shaders/photo_finish.gdshader")
+
 const ROOT := "user://paint"
 const LIVES := 6                    ## 一台设备留几世的画
 const WIDE := Vector2i(960, 640)
@@ -26,7 +30,15 @@ const OTHERS := 1 << 15             ## 取景那一帧，除了自己，台上�
 const TALL := Vector2i(640, 800)
 
 ## 作品的 tag → 落在什么纸上。没写的按水彩
-const MEDIUM := {"crayon": 0, "pencil": 1, "water": 2, "oil": 3, "show": 3, "illustration": 4, "mural": 5, "class": 1, "portrait": 1}
+const MEDIUM := {"crayon": 0, "pencil": 1, "water": 2, "oil": 3, "show": 3, "illustration": 4, "mural": 5, "class": 1, "portrait": 1, "photo": 6, "bw": 7, "studio": 8}
+const FILM := 6                     ## 从这儿起是照片
+## 相片里有人坐着的那几样（写法同 SITTER）。side 是没看镜头：偷着照的；wound 是补过的（photo_finish 的 wound）
+const POSED := {
+	"tafirst": "ta", "tasecret": "ta", "tayears": "ta", "portrait": "?", "hands": "worker", "family": "aunt", "window": "woman",
+	"half": "woman", "mended": "?", "heir": "me",
+}
+const SIDE := {"tasecret": 62.0, "heir": -30.0, "hands": 34.0, "portrait": 8.0, "tafirst": 6.0, "tayears": 12.0}
+const WOUND := {"mended": 1, "half": 2}
 ## 画的是人的那几样：ta 是对门，me 是自己，别的是街坊的模子（stage3d.gd 的 FOLK_LOOK）
 const SITTER := {
 	"first": "ta", "ta": "ta", "ta_mid": "ta", "ta_old": "ta", "pupil": "me", "postman": "grandpa", "ma": "aunt",
@@ -41,7 +53,12 @@ static var _busy: Dictionary = {}   ## 正在画的
 
 
 static func medium_of(work: Dictionary) -> int:
-	return int(SITTER_MEDIUM.get(str(work.get("m", "")), MEDIUM.get(str(work.get("tag", "")), 2)))
+	var at: int = MEDIUM.get(str(work.get("tag", "")), 2)
+	return at if at >= FILM else int(SITTER_MEDIUM.get(str(work.get("m", "")), at))
+
+
+static func is_photo(work: Dictionary) -> bool:
+	return medium_of(work) >= FILM
 
 
 ## 手有多熟，0~1
@@ -54,7 +71,7 @@ static func stage_at(age: int) -> String:
 
 
 static func sitter_of(work: Dictionary) -> String:
-	var who := str(SITTER.get(str(work.get("m", "")), ""))
+	var who := str((POSED if is_photo(work) else SITTER).get(str(work.get("m", "")), ""))
 	if who == "?":
 		var all := ["man", "worker", "uncle", "woman", "aunt", "granny", "grandpa", "boy", "girl"]
 		who = all[hash(int(work.get("id", 0))) % all.size()]
@@ -163,6 +180,8 @@ static func look(main: Node, work: Dictionary) -> Image:
 	eye.add_child(cam)
 	main.add_child(eye)
 	cam.global_transform = stage.cam.global_transform
+	if is_photo(work):
+		_frame(cam, work)
 	cam.current = true
 	eye.render_target_update_mode = SubViewport.UPDATE_ONCE
 	var vp := _canvas(main, WIDE)
@@ -187,6 +206,18 @@ static func look(main: Node, work: Dictionary) -> Image:
 	return img
 
 
+## 照相的人自己取景：不出屏幕上那一框（框外头没搭景），往里凑近，偏一点。一张一个样
+static func _frame(cam: Camera3D, work: Dictionary) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("%s%d" % [work.get("m", ""), int(work.get("id", 0))])
+	var near := rng.randf_range(0.52, 0.72)
+	var tall := cam.fov
+	var wide := rad_to_deg(2.0 * atan(tan(deg_to_rad(tall) / 2.0) * float(WIDE.x) / WIDE.y))
+	cam.fov = tall * near
+	cam.rotate_object_local(Vector3.UP, deg_to_rad(wide * (1.0 - near) * rng.randf_range(-0.42, 0.42)))
+	cam.rotate_object_local(Vector3.RIGHT, deg_to_rad(tall * (1.0 - near) * rng.randf_range(-0.10, 0.22)))
+
+
 ## 现成的底子：那几张照着游戏拍的图，按岁数挑一张
 static func _stock(work: Dictionary) -> Image:
 	var ch: int = {"childhood": 1, "teen": 2, "young": 4, "middle": 5, "old": 7}[stage_at(int(work.get("age", 10)))]
@@ -204,8 +235,10 @@ static func _sit(main: Node, work: Dictionary) -> Image:
 	var ta := "mei" if by == "qing" else "qing"
 	var season := str(work.get("at", "")).get_slice("|", 2)
 	var vp := _canvas(main, TALL)
-	var back := ColorRect.new()
-	back.color = [Color("#FBF7EC"), Color("#F7F3EA"), Color("#E9DCC6"), Color("#A98F74"), Color("#F1E6D2"), Color("#C9B79C")][medium_of(work)]
+	var film := is_photo(work)
+	var back: Control = await _behind(main, work) if film else ColorRect.new()
+	if not film:
+		back.color = [Color("#FBF7EC"), Color("#F7F3EA"), Color("#E9DCC6"), Color("#A98F74"), Color("#F1E6D2"), Color("#C9B79C")][medium_of(work)]
 	back.size = TALL
 	vp.add_child(back)
 	var st: Control = Portrait.new()
@@ -223,7 +256,7 @@ static func _sit(main: Node, work: Dictionary) -> Image:
 		st.show_model("folk", str(row[0]), "idle", true, "")
 	for i in 30:   # 从摊着手到坐稳
 		st._person.animate(0.05)
-	st.rotate_by(deg_to_rad(16.0) - st._angle)   # 稍微侧着点坐，脸还朝着画的人
+	st.rotate_by(deg_to_rad(float(SIDE.get(str(work.get("m", "")), 16.0)) if film else 16.0) - st._angle)   # 稍微侧着点坐，脸还朝着画的人
 	for i in 2:
 		await main.get_tree().process_frame
 	# 头摆到纸的正当中
@@ -234,10 +267,50 @@ static func _sit(main: Node, work: Dictionary) -> Image:
 	return img
 
 
+## 相片里人后头那一片：照相馆是一块画出来的布景，街上照的是虚掉的街
+static func _behind(main: Node, work: Dictionary) -> Control:
+	var back := TextureRect.new()
+	back.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	if str(work.get("m", "")) in ["family", "window", "half", "mended", "idphoto"]:
+		var wash := GradientTexture2D.new()
+		wash.fill = GradientTexture2D.FILL_RADIAL
+		wash.fill_from = Vector2(0.5, 0.36)
+		wash.fill_to = Vector2(0.5, 1.12)
+		wash.gradient = Gradient.new()
+		wash.gradient.set_color(0, Color("#B9C3BE"))
+		wash.gradient.set_color(1, Color("#4E5F63"))
+		back.texture = wash
+		return back
+	var img: Image = _crop(await look(main, work), TALL)
+	for s: int in [80, 20]:   # 缩小再放大，虚得匀，不费一遍着色器
+		img.resize(s, s * TALL.y / TALL.x, Image.INTERPOLATE_TRILINEAR)
+	img.resize(TALL.x / 2, TALL.y / 2, Image.INTERPOLATE_CUBIC)
+	back.texture = ImageTexture.create_from_image(img)
+	return back
+
+
+## 洗一张：一遍就好
+static func _develop(host: Node, src: Image, work: Dictionary) -> Image:
+	var size := size_of(work)
+	var tex := ImageTexture.create_from_image(_crop(src, size))
+	var id := int(work.get("id", 1))
+	var vp := _pass(host, PHOTO, tex, size, {"medium": medium_of(work), "skill": skill_of(work), "seed": float(id % 97), "aspect": float(size.x) / size.y,
+		"px": Vector2.ONE / Vector2(size), "fault": hash(id * 31 + 7) % 5, "wound": int(WOUND.get(str(work.get("m", "")), 0))})
+	await _drawn(host)
+	var img: Image = vp.get_texture().get_image()
+	vp.queue_free()
+	if img == null or img.is_empty():
+		return null
+	img.convert(Image.FORMAT_RGB8)
+	return img
+
+
 ## 三遍画完。src 多大都行，按画的尺寸裁
 static func brush(host: Node, src: Image, work: Dictionary) -> Image:
 	if src == null or DisplayServer.get_name() == "headless":
 		return null
+	if is_photo(work):
+		return await _develop(host, src, work)
 	var size := size_of(work)
 	var medium := medium_of(work)
 	var skill := skill_of(work)

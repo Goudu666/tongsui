@@ -233,7 +233,7 @@
   kind: solo
   stage: middle
   weight: 2
-  requires: { minAge: 33, maxAge: 45, notFlags: [job_trade, job_craft, job_labor, job_odd, job_succeed, left_city, own_shop, own_stall, laid_off, no_job, rx_r8_tingxin_no] }
+  requires: { minAge: 33, maxAge: 45, notFlags: [job_trade, job_craft, job_labor, job_odd, job_cook, job_news, job_art, job_coach, job_med, job_succeed, left_city, own_shop, own_stall, laid_off, no_job, rx_r8_tingxin_no] }
   title: 来不来
   text: 一块儿念书的同学辞了职自己干，回来请客，手腕上一块新表。散席时他问你：来不来？
   options:

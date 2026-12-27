@@ -95,13 +95,14 @@ function fateOn(s) { G("worldStartDay")(s, C); return s.world.fate; }
   s.free = { rng: 3 };
   s.persons.qing.pursuits = { read: { xp: P.xp[9], n: 1, lv: 10, from: 8 } };
   const says = [], books = [];
-  for (let i = 0; i < 120; i++) { const t = one(s, "qing", "read", "rd_write", i); if (t.say) says.push(t.say); if (t.made) books.push(t.made.title); }
+  for (let i = 0; i < 320; i++) { const t = one(s, "qing", "read", "rd_write", i); if (t.say) says.push(t.say); if (t.made) books.push(t.made.title); }
   assert.ok(books.includes("灯塔上的猫") && books.includes("看天") && books.includes("三楼到四楼"), "手上的书照写，枕边的也看完了");
   assert.ok(["pm_read_lamp", "pm_read_home", "pm_read_sky"].every((f) => s.persons.qing.flags.includes(f)), "算看过，往后用得上");
   assert.ok(says.includes("枕边搁着《看天》") && says.every((x) => !x.includes("#") && [...x].length <= 18));
   assert.equal(new Set(s.works.filter((w) => w.m === "lamp").map((w) => w.id)).size, 1, "一本只看完一回");
   const drawn = s.works.filter((w) => w.m === "another").map((w) => w.title);
   assert.ok(new Set(drawn).size >= 2 && drawn.includes("借伞的人"), "又写一本，各有各的书名");
+  assert.deepEqual(["《粮店旧事》", "写给《河边》", "看天"].map(G("workBare")), ["粮店旧事", "写给〈河边〉", "看天"], "正文里已经有书名号，不套两层");
   // 说起过的那件不挤出单子
   s.works = Array.from({ length: P.works }, (_, i) => ({ id: i + 1, p: "read", m: "x" + i, by: "qing", with: false, age: 20, turn: 1, title: "一件", q: i ? 60 : 1, at: "", ...(i ? {} : { on: ["rb_c_note"] }) }));
   G("pursuitKeep")(s, C, { id: 999, p: "read", m: "y", by: "qing", with: false, age: 30, turn: 2, title: "新的", q: 50, at: "" });

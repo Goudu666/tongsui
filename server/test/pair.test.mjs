@@ -1,0 +1,390 @@
+// 停下来过日子时两个人之间的事（server/src/part_pair.ts，docs/PAIR.md）。钉住：
+// 合做一件：叫了 TA、答应了才开始，没人答也照样起头，换一件轮到 TA 点名 / 两个人都往里添，一个人添多了只慢不停 / 名字一人半个，挑的时候互相看不见 /
+// 打赌四种输赢、三样赌注、耍赖 / 搭把手真的管饱、真的过坎 / 偷偷做的那样对门的机器上没有、天亮在枕头边 /
+// 卡住了问 TA，真人真的收到 / 一个人不在了就没有这些 / 存档往返、内容改了摘得掉 / 真房间里两个连接走一遍。
+import assert from "node:assert/strict";
+import { G, C, J, NAMES, fakeNakama, room } from "./harness.mjs";
+
+const ROLES = ["qing", "mei"], P = C.pursuits, X = P.pair, N = X.numbers, OP = G("OP");
+const turnAtAge = (age) => { for (let t = 0; t < 400; t++) if (G("lifeTimeAt")(t).age >= age) return t; return -1; };
+const hob = (id) => P.list.find((k) => k.id === id);
+const start = (s, r, id) => assert.equal(G("freeDo")(s, C, r, id, hob(id).ways.find((w) => w.lv === 0).id), null);
+
+/** 两个真人各做各的 */
+function two(age = 25, a = "guitar", b = "read", sd = 11) {
+  const s = G("lifeCreate")(sd, C, undefined, "c92");
+  for (const r of ROLES) G("lifeConfirm")(s, C, r, NAMES);
+  s.turn = turnAtAge(age);
+  G("worldStartDay")(s, C);
+  s.world.fate = { mirror: null, qing: null, mei: null };
+  start(s, "qing", a);
+  start(s, "mei", b);
+  G("freeTick")(s, C, 0.3, 0.1, 3);
+  return s;
+}
+/** 过现实里这么多秒；each 返回 true 就停 */
+function run(s, sec, each) {
+  for (let t = 0; t < sec && s.free; t += 0.2) {
+    G("freeTick")(s, C, 0.6, 0.2, 3);
+    if (each && each(s)) return true;
+  }
+  return !each;
+}
+const hear = (s, r, body) => G("pairHear")(s, C, r, body);
+const said = (s, k) => s.pair.news.filter((n) => n.k === k);
+/** 底边摆给这个人的那一件，等它出来 */
+const knock = (s, r, id, sec = 6) => assert.ok(run(s, sec, (x) => x.free.knock && x.free.knock.role === r && x.free.knock.id.startsWith(id)), `${r} 该看见 ${id}`);
+const pick = (s, r, i) => assert.equal(G("freeAskPick")(s, C, r, i), null);
+
+// ---------- 0. 内容 ----------
+{
+  assert.ok(X.joints.length >= 20 && X.gifts.length >= 12);
+  for (const age of [6, 9, 12, 16, 20, 30, 45, 60, 75]) {
+    const s = two(age, "read", "read");
+    const ok = X.joints.filter((j) => G("pairJointOk")(s, C, j));
+    assert.ok(ok.length >= 3, `${age} 岁有得挑：${ok.length} 件`);
+  }
+}
+
+// ---------- 1. 合做一件：叫 TA、答应、往里添、一人起半个名字 ----------
+{
+  const s = two(), id = s.pair.menu[0];
+  assert.equal(s.pair.menu.length, 3);
+  assert.equal(hear(s, "qing", { joint: id }), null);
+  assert.match(hear(s, "mei", { joint: id }), /TA 正问你/);
+  knock(s, "mei", "pr_offer", 2);
+  pick(s, "mei", 0);
+  assert.equal(s.pair.joint.id, id);
+  assert.match(hear(s, "qing", { joint: id }), /没做完/);
+  const was = s.bond.close, moods = J(s.persons);
+  assert.ok(run(s, 900, (x) => !!x.pair.naming), "两个人各做各的，十几分钟里做得成");
+  const J2 = J(s);
+  assert.ok(run(J2, 40, (x) => ROLES.every((r) => x.free.who[r].err?.on && x.free.who[r].err.act === "photo_take")), "做成了，两个人凑到一块儿看");
+  assert.ok(Math.abs(J2.world.actors.qing.x - J2.world.actors.mei.x) < 120 && J2.world.actors.qing.y === J2.world.actors.mei.y);
+  assert.ok(run(J2, 60, (x) => ROLES.every((r) => x.free.who[r].st === "do" && !x.free.who[r].err)), "看完各回各的");
+  const g = J(s.pair.naming), j = X.joints.find((x) => x.id === id);
+  assert.ok(g.who.qing > 0 && g.who.mei > 0, "两个人都添了");
+  const pv = J(G("pairView")(s, C)), view = JSON.stringify({ ...pv, news: pv.news.filter((x) => x.k !== "cheer") }); // 叫好的「行啊你」撞上名字里的「你」不算漏
+  for (const w of [...g.h.map((i) => j.heads[i]), ...g.t.map((i) => j.tails[i])]) assert.ok(!view.includes(w), "名字没起好，谁也看不见有哪些字");
+  G("pairName")(s, C, g.a, 1);
+  assert.ok(s.pair.naming && !JSON.stringify(G("pairView")(s, C)).includes(j.heads[g.h[1]]), "一个起了，另一个不知道是什么");
+  G("pairName")(s, C, g.a, 2);
+  assert.equal(s.pair.naming.ph, 1, "起了就不改了");
+  G("pairName")(s, C, g.a === "qing" ? "mei" : "qing", 0);
+  const title = j.heads[g.h[1]] + j.tails[g.t[0]];
+  assert.equal(s.pair.done[0].title, title);
+  assert.ok(said(s, "named")[0].t.startsWith(title + "|"));
+  assert.ok(s.works.some((w) => w.title === title && w.with), "收在攒下的那一页");
+  assert.ok(s.persons.qing.flags.includes("pj_" + id) && s.persons.mei.flags.includes("pair_joint"));
+  assert.ok(s.bond.close >= was && s.persons.qing.needs && moods);
+  run(s, 1);
+  assert.ok(s.log.some((l) => l.text.includes(title)), "进长卷");
+}
+
+// ---------- 1b. 没人答也照样起头；换一件轮到 TA 点名 ----------
+{
+  const s = two(), [a, b] = s.pair.menu;
+  hear(s, "qing", { joint: a });
+  assert.ok(run(s, N.offer + 3, (x) => !!x.pair.joint), "TA 没空答，先起个头，谁也不等谁");
+  const t = two();
+  hear(t, "qing", { joint: a });
+  knock(t, "mei", "pr_offer", 2);
+  pick(t, "mei", 1);
+  assert.deepEqual([t.pair.offer.by, t.pair.offer.id], ["mei", b]);
+  knock(t, "qing", "pr_offer", 2);
+  pick(t, "qing", 0);
+  assert.equal(t.pair.joint.id, b);
+  const u = two();
+  hear(u, "qing", { joint: a });
+  knock(u, "mei", "pr_offer", 2);
+  pick(u, "mei", 2);
+  assert.ok(!u.pair.offer && !u.pair.joint && said(u, "no").length === 1);
+}
+
+// ---------- 1c. 一个人往里添：过了六成半慢一半，可一直在走 ----------
+{
+  const s = two(25, "read", "read"), j = X.joints.find((x) => x.parts.length > 1 && x.parts.every((p) => p.by.some((b) => ["read", "study"].includes(b)) || p.by.includes("any"))) ?? null;
+  const solo = X.joints.find((x) => x.parts.length === 1 && G("pairJointOk")(s, C, x)) ?? j;
+  G("pairJointStart")(s, C, solo.id);
+  const all = s.pair.joint.need[0], def = P.list.find((d) => G("pairFits")(solo.parts[0].by, d));
+  let n = 0;
+  while (s.pair.joint && n < 200) { G("pairAdd")(s, C, "qing", def); n++; }
+  assert.ok(n > all && n <= all + Math.ceil(all * 0.35) + 2, `要 ${all} 轮的，一个人做了 ${n} 轮也做得成`);
+}
+
+// ---------- 2. 打赌 ----------
+{
+  const bet = (kind, stake, a, b) => { const s = two(25, a, b); s.pair.t = {}; assert.equal(hear(s, "qing", { bet: kind, stake }), null); knock(s, "mei", "pr_offer", 2); pick(s, "mei", 0); assert.equal(s.pair.bet.kind, kind); return s; };
+  let s = bet("xp", "serve");
+  assert.match(hear(s, "mei", { bet: "xp", stake: "serve" }), /一回赌一样/);
+  assert.ok(run(s, 900, (x) => !x.pair.bet), "两三天里分得出来");
+  assert.equal(s.pair.win.qing + s.pair.win.mei, 1);
+  assert.equal(s.pair.owe.stake, "serve");
+  assert.ok(run(s, 400, (x) => !x.pair.owe), "伺候一天就两清");
+
+  s = bet("stay", "sign");
+  G("freeStop")(s, "mei");
+  run(s, 1);
+  assert.equal(s.pair.win.qing, 1, "先站起来的输");
+  assert.ok(X.bets.signs.includes(G("pairView")(s, C).sign));
+
+  // 隔了几天又停下来，日子从头数：赌约不会越拖越长
+  s = bet("xp", "serve");
+  s.pair.bet = { ...s.pair.bet, until: 40 };
+  run(s, 1);
+  assert.equal(s.pair.bet.until, s.free.day + X.bets.kinds.find((k) => k.id === "xp").days);
+  // 到日子了：比一比，不再动不动就打平
+  s = bet("stay", "serve", "guitar", "read");
+  s.pair.bet = { ...s.pair.bet, have: { qing: 30, mei: 20 } };
+  G("pairBetDue")(s, C);
+  assert.equal(said(s, "win")[0].t.includes("练得多"), true);
+  s = bet("hungry", "serve");
+  s.persons.qing.needs.hunger = 40;
+  s.persons.mei.needs.hunger = 60;
+  G("pairBetDue")(s, C);
+  assert.equal(s.pair.win.mei, 1, "天黑了谁也没叫：更饿的那个输");
+  // 叫好的话都说过一圈也有话说（从前这儿会没话，整间屋子的钟跟着停）
+  s.pair.said = X.cheer.made.concat(X.cheer.up);
+  assert.ok(G("pairCheer")(s, C, true).length > 0);
+
+  s = bet("hungry", "lead");
+  s.persons.mei.needs.hunger = 20;
+  assert.ok(run(s, 120, (x) => !x.pair.bet));
+  assert.equal(s.pair.win.qing, 1);
+  knock(s, "qing", "pr_order", 3);
+  assert.equal(s.free.knock.options?.length ?? G("freeAskView")(s, C).options.length, 3);
+  const to = s.pair.owe.pick[1];
+  pick(s, "qing", 1);
+  assert.deepEqual([s.free.who.mei.id, s.free.who.mei.way], J(to), "输的真去做那样");
+  const paid = J(s);
+  assert.ok(run(s, 400, (x) => !x.pair.owe));
+  assert.equal(s.free.who.mei.id, "read", "三个钟头到了，回去做原来的");
+  start(paid, "mei", "read");
+  G("freeTick")(paid, C, 0.6, 0.2, 3);
+  assert.equal(paid.pair.sly.mei, 1, "没到点就跑了，算耍赖");
+
+  s = two();
+  s.pair.t = {};
+  hear(s, "qing", { bet: "xp", stake: "sign" });
+  assert.ok(run(s, N.offer + 3, (x) => !x.pair.offer));
+  assert.ok(!s.pair.bet, "没人答，赌约作罢");
+  assert.match(hear(s, "qing", { bet: "没有的", stake: "sign" }), /没有这种/);
+}
+
+// ---------- 3. 搭把手 ----------
+{
+  const s = two();
+  assert.match(hear(s, "qing", { serve: true }), /什么也不缺/);
+  assert.ok(run(s, 60, (x) => x.free.who.mei.st === "do" && x.free.who.qing.st === "do"));
+  s.persons.mei.needs.hunger = 38;
+  const was = s.persons.mei.needs.hunger, id = s.free.who.qing.id;
+  assert.equal(hear(s, "qing", { serve: true }), null);
+  assert.ok(run(s, 90, (x) => x.pair.serve.qing === 1), "走过去了");
+  assert.ok(s.persons.mei.needs.hunger > was + 40, "真的管饱");
+  assert.ok(said(s, "serve")[0].to === "mei" && said(s, "thank")[0].to === "qing");
+  assert.ok(run(s, 60, (x) => x.free.who.qing.st === "do" && x.free.who.qing.id === id), "办完自己回来接着做");
+  s.persons.mei.needs.hunger = 38;
+  assert.match(hear(s, "qing", { serve: true }), /才去过/);
+}
+
+// ---------- 3b. 卡住了问 TA：对门是真人，真的收到 ----------
+{
+  const lv = P.walls.at[0], at = () => {
+    const s = two(25, "guitar", "guitar");
+    s.persons.mei.pursuits = { guitar: { xp: P.xp[lv - 1], n: 1, lv, from: 10 } };
+    s.persons.qing.pursuits = { guitar: { xp: P.xp[lv - 1] - 15, n: 5, lv: lv - 1, from: 18 } };
+    assert.ok(run(s, 120, (x) => !!x.persons.qing.pursuits.guitar.wall));
+    assert.equal(G("wallChoose")(s, C, "qing", "ask"), null);
+    return s;
+  };
+  const s = at();
+  assert.ok(!s.persons.qing.pursuits.guitar.wall.how, "还没过，等 TA 来");
+  knock(s, "mei", "pr_call", 2);
+  pick(s, "mei", 0);
+  assert.ok(run(s, 90, (x) => x.pair.serve.mei === 1));
+  assert.ok(!s.persons.qing.pursuits.guitar.wall || s.persons.qing.pursuits.guitar.wall.how === "ask");
+  const t = at();
+  assert.ok(run(t, N.offer + 5, (x) => !x.pair.call), "没人应，照旧算问过了");
+  assert.ok(!t.persons.qing.pursuits.guitar.wall || t.persons.qing.pursuits.guitar.wall.how === "ask");
+}
+
+// ---------- 4. 偷偷做一样 ----------
+{
+  const s = two();
+  s.pair.t = {};
+  const g = G("pairGifts")(s, C, "qing")[0];
+  assert.equal(hear(s, "qing", { gift: g.id }), null);
+  assert.equal(G("pairSight")(s, C, "qing").secret, g.id);
+  const leak = () => { const all = JSON.stringify([G("pairView")(s, C), G("pairSight")(s, C, "mei")]); return all.includes(`"${g.id}"`) || all.includes(g.name) || all.includes(g.open); };
+  assert.ok(!leak(), "对门的机器上查不出是什么");
+  assert.equal(hear(s, "mei", { peek: true }), null);
+  assert.match(hear(s, "mei", { peek: true }), /刚瞄过/);
+  assert.ok(said(s, "peek")[0].to === "mei" && said(s, "caught")[0].to === "qing");
+  assert.ok(run(s, 700, (x) => { assert.ok(x.pair.box.mei || !leak()); return !!x.pair.box.mei; }), "天亮了，搁在枕头边");
+  knock(s, "mei", "pr_box", 40); // 屏幕底下要是正摆着别的，等它过去
+  pick(s, "mei", 0);
+  assert.deepEqual(J(s.pair.kept[0]), { id: g.id, by: "qing", how: "out", age: 25 });
+  assert.match(hear(s, "qing", { gift: g.id }), /才送过/);
+  assert.match(hear(s, "mei", { gift: "没有的" }), /做不了/);
+}
+
+// ---------- 4a. 少问几句：接着做、照看 TA、没拆的，都不用回回来问 ----------
+{
+  const s = two();
+  G("pairJointStart")(s, C, "song");
+  s.pair.joint.parts = s.pair.joint.need.map((n) => n - 1);
+  assert.ok(run(s, 400, (x) => x.pair.done.length === 1), "做成了，名字也起了");
+  assert.ok(run(s, 200, (x) => !!x.pair.joint), "歇一会儿自己接下一件");
+  assert.match(said(s, "joint").at(-1).t, /接着合做/);
+  const line = G("pairView")(s, C).line;
+  assert.deepEqual(J(line.ids), ["song"], "做成的夹到绳子上");
+  assert.ok(G("palSceneOf")(C, line.at.qing[0]) && line.at.qing[1] > 0);
+  hear(s, "qing", { drop: "joint" });
+  assert.ok(!run(s, 200, (x) => !!x.pair.joint), "搁下了就不再自己起头");
+
+  const w = two();
+  w.persons.mei.needs.hunger = 25;
+  knock(w, "qing", "pr_serve_", 60);
+  pick(w, "qing", 0);
+  assert.ok(w.pair.kind.qing && !w.pair.kind.mei);
+  const n = w.pair.serve.qing;
+  let asked = 0;
+  assert.ok(run(w, 900, (x) => { x.persons.mei.needs.hunger = Math.min(x.persons.mei.needs.hunger, 25); if (x.free.knock?.id.startsWith("pr_serve_") && x.free.knock.role === "qing") asked++; return x.pair.serve.qing >= n + 3; }), "往后看见就自己过去");
+  assert.equal(asked, 0);
+
+  const b = two();
+  b.pair.box = { mei: { id: X.gifts[0].id, by: "qing" } };
+  knock(b, "mei", "pr_box", 40);
+  delete b.free.knock;
+  assert.ok(!run(b, 200, (x) => !!x.free.knock?.id.startsWith("pr_box")), "没理就先搁着，不追着问");
+  assert.equal(G("pairSight")(b, C, "mei").box, X.gifts[0].id);
+  assert.equal(G("pairSight")(b, C, "qing").box, "");
+  assert.equal(hear(b, "mei", { open: 1 }), null);
+  assert.equal(b.pair.kept[0].how, X.keep[1].id);
+  assert.match(hear(b, "mei", { open: 1 }), /没有/);
+}
+
+// ---------- 4b. 出去一会儿再回来：TA 这阵子做了什么，说给回来的那个听 ----------
+{
+  const s = two();
+  hear(s, "qing", { here: true });
+  run(s, 20);
+  hear(s, "qing", { here: true });
+  assert.equal(said(s, "back").length, 0, "一直在的不说");
+  G("pairJointStart")(s, C, "song");
+  s.pair.t = {};
+  run(s, 140);
+  hear(s, "qing", { here: true });
+  assert.match(said(s, "back")[0].t, /^你不在这阵子，梅(往一首歌里|合着做的)添了 \d+ 笔/);
+  assert.equal(said(s, "back")[0].to, "qing");
+}
+
+// ---------- 4c. 挨着做：手上的活搬得动，就搬到 TA 跟前 ----------
+{
+  const gap = (s) => (s.world.actors.qing.y === s.world.actors.mei.y ? Math.abs(s.world.actors.qing.x - s.world.actors.mei.x) : Infinity);
+  const s = two(25, "guitar", "read");
+  assert.ok(run(s, 60, (x) => gap(x) <= 131 && ROLES.every((r) => x.free.who[r].st === "do")), "搬过来了，两个人都在做");
+  assert.deepEqual([s.free.who.qing.id, s.free.who.mei.id], ["guitar", "read"], "做的还是自己那样");
+  const at = J(s.free.who.mei.to);
+  run(s, 20);
+  assert.deepEqual(J(s.free.who.mei.to), at, "挨着了就不再挪来挪去");
+  assert.ok(run(s, 300, () => said(s, "chat").length > 0), "隔一阵冒一句");
+  const n = said(s, "chat")[0], other = s.free.who[n.by === "qing" ? "mei" : "qing"].id;
+  assert.ok(!n.to && X.chat[hob(other).line].includes(n.t), "说的是 TA 手上那样");
+  const w = two(25, "guitar", "read");
+  hear(w, "mei", { side: false });
+  hear(w, "qing", { side: false });
+  start(w, "mei", "read");
+  run(w, 30);
+  assert.ok(gap(w) > 500 && G("pairView")(w, C).apart.mei, "说了不搬就不搬");
+  hear(w, "mei", { side: true });
+  assert.ok(run(w, 60, (x) => gap(x) <= 131), "又想挨着了，再搬过来");
+}
+
+// ---------- 5. 一个人不在了，就没有两个人的事 ----------
+{
+  const s = two(70, "read", "read");
+  s.persons.mei.alive = false;
+  delete s.free.who.mei;
+  if (!G("pairBoth")(s)) {
+    assert.equal(hear(s, "qing", { joint: s.pair.menu[0] }), "得两个人都在，都停下来");
+    assert.deepEqual(J(G("pairAsks")(s, C, "qing")), []);
+    assert.deepEqual(J(G("pairAims")(s, C, "qing")), []);
+    run(s, 30);
+  } else assert.fail("换个写法标记人不在了");
+}
+
+// ---------- 6. 存档往返、内容改了摘得掉 ----------
+{
+  const s = two();
+  s.pair.t = {};
+  hear(s, "qing", { joint: s.pair.menu[0] });
+  hear(s, "mei", { gift: G("pairGifts")(s, C, "mei")[0].id });
+  run(s, 200);
+  const a = J(s), b = J(s);
+  run(a, 300);
+  const c = J(b);
+  run(c, 300);
+  assert.deepEqual(J(a), J(c), "存了再接着过，一个字不差");
+  const x = J(s);
+  x.pair.joint = { id: "没了", parts: [0], need: [1], who: { qing: 0, mei: 0 }, hob: {}, turn: 0 };
+  x.pair.bet = { kind: "没了", stake: "sign", by: "qing", have: { qing: 0, mei: 0 }, way: {}, until: 9 };
+  x.pair.secret = { qing: { id: "没了", n: 1, peek: 0, day: 0 } };
+  x.pair.box = { mei: { id: "没了", by: "qing" } };
+  x.pair.menu = ["没了"];
+  G("lifeRepair")(x, C);
+  assert.ok(!x.pair.joint && !x.pair.bet && !x.pair.secret.qing && !x.pair.box.mei && !x.pair.menu.length);
+  run(x, 60);
+}
+
+// ---------- 7. 真房间，两个连接 ----------
+{
+  const { nk, rpc } = fakeNakama(), qing = { userId: "user-a", sessionId: "sa" }, mei = { userId: "user-b", sessionId: "sb" };
+  const a = rpc("rpcLifelineCreate", qing.userId, { name: "小青" });
+  rpc("rpcLifelineJoin", mei.userId, { code: a.code, name: "小梅" });
+  const r = room(nk, rpc("rpcLifelineOpen", qing.userId, { lifelineId: a.lifelineId }).matchId);
+  for (const p of [qing, mei]) assert.ok(r.attempt(p, { protocol: String(G("PROTOCOL_VERSION")) }).accept);
+  r.join([qing, mei]);
+  r.loop([qing, mei].map((p) => r.msg(p, OP.ROLL, { confirm: true })));
+  for (let n = 0; r.life().phase !== "life" && n < 150; n++) assert.ok(r.loop());
+  Object.assign(r.life(), { turn: turnAtAge(25) });
+  Object.assign(r.life().world, { event: null, playing: false, fate: { mirror: null, qing: null, mei: null } });
+  const tell = (p, body) => assert.ok(r.loop([r.msg(p, OP.PURSUIT, body)]));
+  tell(qing, { do: "guitar", way: hob("guitar").ways.find((w) => w.lv === 0).id });
+  tell(mei, { do: "read", way: hob("read").ways.find((w) => w.lv === 0).id });
+  for (let i = 0; i < 20; i++) r.loop();
+  const s = r.life();
+  assert.ok(s.pair && s.pair.menu.length === 3);
+  s.pair.t = {};
+  tell(qing, { part: "pair", joint: s.pair.menu[0] });
+  for (let i = 0; i < 12; i++) r.loop();
+  const seen = r.to(mei, OP.WORLD).map((m) => m.data.free?.knock).filter(Boolean);
+  assert.ok(seen.some((k) => k.role === "mei" && /想和你合做/.test(k.text)), "TA 那台机器上问出来了");
+  tell(mei, { pick: 0 });
+  for (let i = 0; i < 6; i++) r.loop();
+  assert.ok(r.to(qing, OP.WORLD).some((m) => m.data.part_pair?.joint), "两边都看得见手上那件");
+  const g = G("pairGifts")(r.life(), C, "qing")[0], from = r.sent.length;
+  tell(qing, { part: "pair", gift: g.id });
+  for (let i = 0; i < 30; i++) r.loop();
+  const later = r.sent.slice(from);
+  assert.ok(later.some((m) => m.to && m.to.includes("sa") && JSON.stringify(m.data).includes(g.id)), "自己那台知道在做什么");
+  for (const m of later) if (m.to === null || m.to.includes("sb")) assert.ok(!JSON.stringify({ ...m.data, part_home: null }).includes(`"${g.id}"`), "对门那台一个字也收不到");
+}
+console.log("✓ 两个人一起过自由日子：合做、打赌、搭把手、偷偷做一样");
+
+// ---------- 问话的总数：电脑陪着的时候，五条线都接着，一小时也就十来回 ----------
+for (const id of ["guitar", "run"]) {
+  const s = two(25, id), def = hob(id);
+  G("freePick")(s, C, "mei", null);
+  let last = null, n = 0;
+  for (let t = 0; t < 3600; t++) {
+    if (!s.free?.who.qing) def.ways.filter((w) => w.who !== "duo" && !w.near).some((w) => !G("freeDo")(s, C, "qing", id, w.id));
+    if (!s.free.who.mei) G("freePick")(s, C, "mei", null);
+    G("freeTick")(s, C, 3, 1, 3);
+    const k = s.free.knock;
+    if (k && k !== last && k.role === "qing") n++;
+    last = k ?? last;
+  }
+  assert.ok(n >= 5 && n <= 15, `${id}：一小时问了 ${n} 回`);
+}
+console.log("✓ 问话的总数压得住");

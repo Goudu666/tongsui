@@ -38,7 +38,7 @@ func on_reply(_got: Dictionary) -> void:
 	pass
 
 
-## 做着的时候，顶上那条底下多一张小签：{ title 写什么, pct 几成（不写就没有条）, step 后头再跟一句 }。{} 是不摆
+## 做着的时候，顶上那条底下多一张小签：{ title 写什么, pct 几成（不写就没有条）, step 后头再跟一句, short 地方窄的时候 title 换成它 }。{} 是不摆
 func note() -> Dictionary:
 	return {}
 

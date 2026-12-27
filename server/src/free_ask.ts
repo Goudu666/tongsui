@@ -10,6 +10,7 @@ interface FreeState {
   knock?: { n: number; id: string; role: Role; left: number; /** 口子当场拼的那件：谁的，原样存着 */ part?: string; def?: FreeAskDef };
   /** 口子那边等不得的，隔几秒看一回 */
   nextNow?: number;
+  nextTa?: number;
   /** 还要多久才能再插一件急事 */
   hushNow?: number;
   /** 上一回是哪个口子来问的，下一回先让别家 */
@@ -27,6 +28,7 @@ var ASK_KEEP = 24;
 /** 口子的急事多久看一回；问过一件以后歇多久；急事自己多久才能再插一回，插了以后平常那回至少再等多久。合起来一小时十回上下 */
 var ASK_LOOK = 2;
 var ASK_NOW = 45;
+var ASK_TA = 0.5;
 var ASK_HOT = 600;
 var ASK_PUSH = 270;
 
@@ -61,12 +63,16 @@ function freeAskTick(s: LifeState, c: Content, sec: number): void {
   // 等不得的：手上没活的人也问得着
   if (f.hushNow) f.hushNow = Math.max(0, f.hushNow - sec);
   f.nextNow = (f.nextNow === undefined ? ASK_LOOK : f.nextNow) - sec;
-  if (f.nextNow <= 0) {
-    f.nextNow = ASK_LOOK;
+  // TA 亲手点了叫我的（ta）不等那四十几秒：对面正看着屏幕等回话
+  f.nextTa = (f.nextTa || 0) - sec;
+  if (f.nextTa <= 0 || f.nextNow <= 0) {
+    var full = f.nextNow <= 0;
+    f.nextTa = ASK_TA;
+    if (full) f.nextNow = ASK_LOOK;
     for (var i = 0; i < ROLES.length; i++) {
       var who = ROLES[(i + f.day) % 2], own0 = f.who[who];
       if (!freeAlive(s, who) || (own0 && (own0.self || own0.err))) continue;
-      var hot = freeAskParts(s, c, who).filter(function (x) { return !!x.def.now && (!!x.def.ta || !f.hushNow); })[0];
+      var hot = freeAskParts(s, c, who).filter(function (x) { return !!x.def.now && (!!x.def.ta || (full && !f.hushNow)); })[0];
       if (hot) {
         freeAskPut(s, who, hot.def, hot.key);
         if (!hot.def.ta) f.hushNow = ASK_HOT;

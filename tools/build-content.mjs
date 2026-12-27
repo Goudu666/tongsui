@@ -20,6 +20,7 @@ import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
 import { readWork } from "./content-work.mjs";
 import { buildDuo, inkOf } from "./duo-content.mjs";
+import { checkPair } from "./pair-content.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dir = join(root, "content", "events");
@@ -1321,7 +1322,7 @@ const PURSUIT_REQ_KEYS = ["minAge", "maxAge", "flags", "notFlags"];
 const PURSUIT_ANCHORS = { "@desk": /(^|_)desk(_|$)/, "@corner": /(^|_)corner(_|$)/ }; // 各家的书桌、各家放大件的那个角
 const pursuitRaw = load("pursuits/common.yaml") ?? {};
 const PURSUIT_LINES = (pursuitRaw.lines ?? []).map((l) => l.id); // 按钮页照这个先后摆，一条线一个同名的文件
-const pursuits = { ...pursuitRaw, asks: load("pursuits/asks.yaml") ?? [], aims: load("pursuits/aims.yaml") ?? {}, list: [] };
+const pursuits = { ...pursuitRaw, asks: load("pursuits/asks.yaml") ?? [], aims: load("pursuits/aims.yaml") ?? {}, pair: load("pursuits/pair.yaml") ?? {}, list: [] };
 const pursuitSpots = []; // [在哪儿写的, 做法, 点位选择]
 const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项: -几分 } }]，关口读完再编
 {
@@ -1523,6 +1524,8 @@ const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项:
   const holds = (t) => JSON.stringify(t ?? "").includes("{work}");
   for (const e of events) if (!e.requires?.work && holds([e.text, e.options, e.resonance, e.dissonance])) errors.push(`${e.file ?? "events"}#${e.id}: 用了 {work} 就要写 requires.work`);
   for (const e of events) if (holds(e.title) || holds(e.hint)) errors.push(`${e.file ?? "events"}#${e.id}: 标题和提示里不写 {work}`);
+  checkPair(pursuits.pair, pursuits.list, PURSUIT_LINES, errors);
+  for (const f of ["pair_joint", "pair_gift", ...(pursuits.pair.joints ?? []).map((j) => `pj_${j.id}`)]) produced.add(f); // server/src/part_pair.ts 打的
   const counted = new Map();
   for (const k of pursuits.list) for (const c of k.counts) { if (counted.has(c)) errors.push(`pursuits: 行动 ${c} 同时算在 ${counted.get(c)} 和 ${k.id} 上`); counted.set(c, k.id); }
 { // 攒家（nest.yaml）里写的爱好、线：对得上才算。别的线正在加的先只提醒

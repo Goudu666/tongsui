@@ -690,6 +690,10 @@ func _lay(delta: float) -> void:
 		n.title = str(say.get("title", ""))
 		n.pct = int(say.get("pct", -1))
 		n.step = str(say.get("step", ""))
+		if n.want_w(INF) > r.end.x - at.x:  # 摆不下：先去掉后头那句，再换短的叫法
+			n.step = ""
+		if n.want_w(INF) > r.end.x - at.x:
+			n.title = str(say.get("short", n.title))
 		if n.want_w(INF) > r.end.x - at.x:
 			continue
 		n.visible = true
@@ -794,12 +798,14 @@ func _drop_next() -> void:
 		_show_made(it[1])
 
 
-## 口子要摆一张大点的卡（盼头成了、升职了）：排队，从底边升上来，几秒自己收
-func drop(card: Control, secs := 5.0) -> void:
+## 口子要摆一张大点的卡（盼头成了、升职了、合做的成了）：排队，轮到了从底边升上来，secs 秒自己收。
+## card 可以是现成的一张，也可以是造它的函数（轮到了才造）
+func drop(card: Variant, secs := 5.0) -> void:
 	_queue.append(["card", card, secs])
 
 
-func _rise(card: Control, secs: float) -> void:
+func _rise(it: Variant, secs: float) -> void:
+	var card: Control = it.call() if it is Callable else it
 	_shown = card
 	add_child(card)
 	var at := _low_mid(card.size)

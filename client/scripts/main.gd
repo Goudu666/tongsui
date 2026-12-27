@@ -825,6 +825,8 @@ func _toast_place(drop: float) -> void:
 		mid = _toast_box.y / 2.0 + 8.0
 	elif _toast_at == "corner":
 		mid = (banner.offset_top - 14.0 if banner.visible else action_btn.offset_bottom) - _toast_box.y / 2.0
+		if hobby.on():  # 停下来做爱好的时候，那个角上是「接着往前过」
+			mid = hobby.go_key.position.y - ui.size.y - 16.0 - _toast_box.y / 2.0
 	toast.offset_top = mid + drop - _toast_box.y / 2.0
 	toast.offset_bottom = mid + drop + _toast_box.y / 2.0
 

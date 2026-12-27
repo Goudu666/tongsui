@@ -154,6 +154,10 @@ func _run() -> void:
 	check(ui._queue.size() == n, "同一轮不听第二遍")
 	for i in 30:
 		await process_frame
+	main._toast("楼上有人跟着哼了两句")
+	await create_timer(0.5).timeout  # 它是从下头升上来的
+	check(main.toast.get_global_rect().end.y < ui.go_key.get_global_rect().position.y, "提示条让开「接着往前过」")
+	main.hush_toast()
 	# 停、接着、往前过
 	ui.stop_key.pressed.emit()
 	check(sent({"stop": true}) == 1, "停下")

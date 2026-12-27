@@ -90,6 +90,10 @@ func _bye(ui: Control) -> void:
 	check(ui._queue.size() == 1 and ui._queue[0][1].rows == [["笛子", "从头练到 2 级，做成 2 样"]], "接着往前过：摆一张，写停了几天、练到哪儿")
 	ui._queue[0][1].free()
 	ui._queue = []
+	ui.on_msg({"away": {"id": "zz_flute", "n": 30, "lv0": 1, "lv": 2, "hours": 5, "made": ["头一支曲子"], "more": 0}})
+	check(ui._queue.size() == 1 and ui._queue[0][1].row == ["笛子", "1 级到 2 级"] and ui._queue[0][1].made == ["头一支曲子"], "关了游戏又回来：手上那样练到哪儿了")
+	ui._queue[0][1].free()
+	ui._queue = []
 	world(doing({"last": {"xp": 1.0, "s": {}, "full": true}}), {"zz_flute": [2, 40, 0]})
 	check(ui._ahead() == "本事长满了，往前又能长", "长满了，说一声往前走又有得长")
 

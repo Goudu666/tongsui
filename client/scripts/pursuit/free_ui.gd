@@ -336,6 +336,14 @@ func _bye() -> void:
 	_sum = {}
 
 
+## 关了游戏又回来：手上那样自己练到哪儿了
+func _away(d: Dictionary) -> void:
+	var a := int(d.get("lv0", 0))
+	var b := int(d.get("lv", 0))
+	var row := [str(T.hobby(m.content, str(d.get("id", ""))).get("name", "")), "%d 级到 %d 级" % [a, b] if b > a and a > 0 else ("从头练到 %d 级" % b if b > a else "%d 级，又练了 %d 轮" % [b, int(d.get("n", 0))])]
+	drop(Bits.Away.new(_color(), int(d.get("hours", 0)), row, T.list(d.get("made")), int(d.get("more", 0))), 12.0)
+
+
 ## 过了一轮：飘字、头上冒一句、升级、做成了东西
 func _hear_round(role: String, d: Dictionary, fine: Dictionary) -> void:
 	var k := int(d.get("k", 0))
@@ -425,6 +433,9 @@ func on_msg(data: Dictionary) -> void:
 	if data.has("part"):
 		if part(str(data.part)) != null:
 			part(str(data.part)).on_reply(T.dict(data.get("reply")))
+		return
+	if data.has("away"):
+		_away(T.dict(data.away))
 		return
 	if data.has("done"):
 		_sum = T.dict(data.done)

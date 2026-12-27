@@ -250,6 +250,11 @@ func _run() -> void:
 		for i in 3:
 			_world(_doing(), "huqin", at)
 			await _wait(0.4)
+	if _wants("away"):  # 关了游戏又回来
+		main.hobby.on_msg({"away": {"id": "guitar", "n": 48, "lv0": 3, "lv": 5, "hours": 9, "made": ["半夜那一场", "《搪瓷缸》", "修车的大爷哼的那段"], "more": 2}})
+		await _wait(1.2)
+		await _snap("away")
+		await _wait(1.0)
 	if _wants("hear"):  # 弹给 TA 听：TA 坐过来了；换 TA 弹，问我去不去
 		var f := _doing({"xp": 14.0, "s": {}, "money": 0, "say": "这句是故意弹错的"}, 5)
 		f.who.qing.way = "mu_gt_ask"

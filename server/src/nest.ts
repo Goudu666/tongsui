@@ -14,6 +14,7 @@ interface NestDef {
   does: string; text: string; by?: string;
   /** 传得下去的 */ keep?: boolean;
   /** 这一样是一处住处：买下来就搬过去 */ house?: string;
+  /** 街坊给的：谁给的、身上有哪个标记才送来（买不来、卖不掉，price 是 0） */ folk?: string; flag?: string;
 }
 interface NestRoom { nice: number; small?: boolean; base: string[] }
 interface Content { nest?: { items: NestDef[]; rooms: { [scene: string]: NestRoom }; ranks: { at: number; name: string; text?: string }[]; gift: string[]; chip: string; kept: { own: string; gift: string; again: string }; asks: NestAsk[] } }
@@ -41,7 +42,7 @@ interface NestOwn {
   /** 上回送 TA 东西是哪一天 */
   gave?: number;
 }
-interface NestNews { n: number; role: Role; kind: "buy" | "gift" | "chip" | "rank" | "sold" | "pass" | "move" | "past"; id?: string; by?: Role; text: string; amt?: number; /** 刚升到第几等；跟着搬东西一起升的，up 是那一等的一句 */ rank?: number; up?: string }
+interface NestNews { n: number; role: Role; kind: "buy" | "gift" | "chip" | "rank" | "sold" | "pass" | "move" | "past" | "folk"; id?: string; by?: Role; text: string; amt?: number; /** 刚升到第几等；跟着搬东西一起升的，up 是那一等的一句 */ rank?: number; up?: string }
 interface LifeState { nest?: { [R in Role]: NestOwn } & { /** 最近四件，客户端照 n 认哪件没说过 */ news?: NestNews[] }; /** 上一世留下、还没翻出来的那样 */ keepsake?: { [R in Role]?: { id: string } & NestPast } }
 
 var NEST_FLAG = "nb_";
@@ -158,6 +159,7 @@ function nestCant(s: LifeState, c: Content, role: Role, id: string): string | nu
   if (!d || !p || s.phase !== "life") return "没有这样东西";
   if (!p.alive) return "人已经不在了";
   if (nestOwn(s, role).got.some(function (g) { return g.id === id; })) return nestRoom(c, nestAt(s, c, role)).small && d.big ? "买过了，这屋放不下，先存着" : "已经有了";
+  if (d.folk) return nestFolkWhy(s, c, role, d);
   if (d.house) {
     var here = nestAt(s, c, role), sc = c.map.scenes.filter(function (x) { return x.id === here; })[0];
     if (lifeAgeAt(s.turn) < d.minAge) return d.minAge + " 岁再说";
@@ -172,6 +174,39 @@ function nestCant(s: LifeState, c: Content, role: Role, id: string): string | nu
   if (d.from !== undefined && eraYear(s, c) < d.from) return "外头还没有卖的";
   if (d.big && nestRoom(c, nestAt(s, c, role)).small) return "这屋子小，放不下";
   return null;
+}
+
+/** 街坊给的那样为什么还没来 */
+function nestFolkWhy(s: LifeState, c: Content, role: Role, d: NestDef): string {
+  var def = folkFind(c, d.folk!), life = s.folk && s.folk.who[d.folk!], name = def ? def.name : "";
+  if (lifeHasFlag(s.persons![role], d.flag!)) return "过些日子送来";
+  if (!life) return "还不认得";
+  if (!nestFolkNear(d)) return life.gone ? "没留到你手上" : name + "一直使着呢";
+  return life.gone ? "没赶上" : "跟" + name + "处成老交情才有";
+}
+
+/** 处到了就送的（得人在跟前）；不是的那几样是人走了留下的 */
+function nestFolkNear(d: NestDef): boolean {
+  return d.flag === "fk_" + d.folk + "_3";
+}
+
+/** 街坊送东西上门：一天最多一样。人在外地的等回来，没赶上的就没赶上 */
+function nestFolk(s: LifeState, c: Content, role: Role): LogEntry[] {
+  var p = s.persons![role], age = lifeAgeAt(s.turn), f = s.folk;
+  if (!f || !p.alive) return [];
+  var d = c.nest!.items.filter(function (x) {
+    return !!x.folk && lifeHasFlag(p, x.flag!) && age >= x.minAge && (x.from === undefined || eraYear(s, c) >= x.from) && (!nestFolkNear(x) || folkHere(f!.who[x.folk!])) && !nestOwn(s, role).got.some(function (g) { return g.id === x.id; });
+  })[0];
+  if (!d) return [];
+  nestSettle(s, c);
+  nestOf(s)[role].got = nestOwn(s, role).got.concat([{ id: d.id, age: age, by: role }]);
+  lifeAddFlags(p, [NEST_FLAG + d.id, "nest_folk"]);
+  lifeApplySelf(p, { mood: 8 });
+  var e = lifeEntry(s, "home", d.text);
+  e.home = { role: role, item: d.id, name: d.name, bought: true, nest: true };
+  s.log.push(e);
+  nestTell(s, { role: role, kind: "folk", id: d.id, by: role, text: d.text });
+  return [e].concat(nestGrade(s, c, role, true));
 }
 
 /** 还差多少钱：价钱减去罐子里已经有的 */
@@ -355,6 +390,7 @@ function nestHear(s: LifeState, c: Content, role: Role, body: any, out: LogEntry
   if (typeof body.sell === "string") {
     if (!o.got.some(function (g) { return g.id === body.sell; })) return "屋里没有这一样";
     if (o.got.some(function (g) { return g.id === body.sell && !!g.past; })) return "上辈子留下的，舍不得";
+    if (nestFind(c, body.sell)!.folk) return "人家送的，不卖";
     o.got = o.got.filter(function (g) { return g.id !== body.sell; });
     var back = nestSell(s, c, role, body.sell);
     nestTell(s, { role: role, kind: "sold", id: body.sell, amt: back, text: "" });
@@ -417,7 +453,7 @@ function nestKind(d: PursuitDef): string {
 /** 又是一天（主线的、停下来的都算）：攒够了搬回来，换下来的没人答就卖了，墙上重挂一遍 */
 function nestDay(s: LifeState, c: Content, free: boolean): LogEntry[] {
   if (!c.nest || !s.persons) return [];
-  var logs = nestFound(s, c);
+  var logs = nestFound(s, c).concat(nestFolk(s, c, "qing"), nestFolk(s, c, "mei"));
   if (!s.nest) return logs;
   ROLES.forEach(function (r) {
     if (!s.persons![r].alive) { if (s.nest![r].want) nestRefund(s, r); return; }

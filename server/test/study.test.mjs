@@ -170,4 +170,38 @@ const rounds = (s, r, way, n, each) => {
   }
   for (let lv = 0; lv <= 10; lv++) assert.ok(def.ways.some((w) => w.lv === lv || w.makes.some((m) => m.lv === lv)), `${lv} 级开得出东西`);
 }
+
+// ---------- 10. 每件事、每种结局都走得到：从生下来就有的标记和练得出来的级数出发，一轮一轮往外发 ----------
+// story.test 那几千世不点爱好，这条路上的事它碰不着，在这儿按链条钉着
+{
+  const mine = (e) => /^sd_/.test(e.id) || e.id === "m_grad" || e.id === "m_phd";
+  const own = new Set([...C.families.flatMap((f) => f.traits), "p_known"]);
+  for (const k of C.pursuits.list) {
+    for (let lv = 1; lv <= 10; lv++) own.add(`pu_${k.id}_${lv}`);
+    for (const f of [...(k.gives ?? []), ...k.ways.flatMap((w) => w.makes.flatMap((m) => [...(m.flags ?? []), `pm_${k.id}_${m.id}`]))]) own.add(f);
+  }
+  const can = (rq) => (rq?.flags ?? []).every((f) => own.has(f)) && !(rq?.flags ?? []).some((f) => (rq.notFlags ?? []).includes(f));
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const e of [...C.events, ...C.story.events].filter((x) => can(x.requires))) {
+      const flags = [...e.options.filter((o) => can(o.requires)).flatMap((o) => o.effects?.flags ?? []), ...e.options.flatMap((o) => o.check?.success?.flags ?? []),
+        ...Object.values(e.resonance ?? {}).flatMap((r) => r.flags ?? [])];
+      for (const f of flags) if (!own.has(f)) { own.add(f); grew = true; }
+    }
+  }
+  const lost = C.events.filter((e) => mine(e) && !can(e.requires)).map((e) => `${e.id}（${e.requires.flags.filter((f) => !own.has(f))}）`);
+  assert.equal(lost.join("、"), "", "碰不上的事");
+  for (const e of C.events.filter(mine)) for (const o of e.options) assert.ok(can(o.requires), `${e.id}.${o.id} 走不到`);
+  const LIVES = ["l_field_math", "l_field_star", "l_field_bridge", "l_field_med", "l_field_word", "l_prof", "l_lab", "l_late_uni", "l_quit", "l_zikao", "l_bell"];
+  for (const id of LIVES) {
+    const e = C.endings.lives.find((x) => x.id === id);
+    assert.ok(can(e.requires), `${id} 凑不齐：${e.requires.flags.filter((f) => !own.has(f))}`);
+    // 只带着它要的那几样的人，一生小结就是它（没被排在前头的挡住）
+    const p = { flags: [...e.requires.flags], stats: { body: 5, mind: 8, charm: 5, luck: 5 }, diedAtAge: 78 };
+    assert.equal(C.endings.lives.find((x) => G("lifeLifeEndingOk")(p, x)).id, id);
+  }
+  for (const id of ["e_star", "e_lunchbox"]) assert.ok(can(C.endings.pair.find((x) => x.id === id).requires), `${id} 走得到`);
+  console.log(`✓ 都走得到：${C.events.filter(mine).length} 件事、${LIVES.length + 2} 种结局，标记一件一件发得出来`);
+}
+
 console.log("✓ 念书这条路：门给谁开 / 换路换工钱 / 出得来 / 七级往上低几分 / 自考接得上考研 / 旧存档 / 不来说不通的事");

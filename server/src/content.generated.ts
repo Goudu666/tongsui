@@ -5618,7 +5618,9 @@ var CONTENT_EVENTS_1: Content["events"] = [
       "mood": 6
      },
      "other": {},
-     "bond": {},
+     "bond": {
+      "close": -3
+     },
      "flags": [
       "rank2"
      ]
@@ -5668,7 +5670,9 @@ var CONTENT_EVENTS_1: Content["events"] = [
       "mood": 6
      },
      "other": {},
-     "bond": {},
+     "bond": {
+      "close": -3
+     },
      "flags": [
       "rank2"
      ]
@@ -76540,7 +76544,9 @@ var CONTENT_EVENTS_3: Content["events"] = [
       "mood": 4
      },
      "other": {},
-     "bond": {},
+     "bond": {
+      "close": -3
+     },
      "flags": [
       "grad"
      ]
@@ -77613,7 +77619,9 @@ var CONTENT_EVENTS_3: Content["events"] = [
       "mood": 8
      },
      "other": {},
-     "bond": {},
+     "bond": {
+      "close": -3
+     },
      "flags": [
       "mid_post",
       "prof"
@@ -77658,7 +77666,9 @@ var CONTENT_EVENTS_3: Content["events"] = [
       "mood": 8
      },
      "other": {},
-     "bond": {},
+     "bond": {
+      "close": -3
+     },
      "flags": [
       "mid_post",
       "prof"
@@ -93260,7 +93270,9 @@ var CONTENT_EVENTS_4: Content["events"] = [
       "mood": 3
      },
      "other": {},
-     "bond": {},
+     "bond": {
+      "close": -4
+     },
      "flags": [
       "ms",
       "phd"
@@ -93296,7 +93308,9 @@ var CONTENT_EVENTS_4: Content["events"] = [
       "mood": 4
      },
      "other": {},
-     "bond": {},
+     "bond": {
+      "close": -3
+     },
      "flags": [
       "ms",
       "scholar",
@@ -93471,7 +93485,9 @@ var CONTENT_EVENTS_4: Content["events"] = [
       "mood": 8
      },
      "other": {},
-     "bond": {},
+     "bond": {
+      "close": -3
+     },
      "flags": [
       "scholar",
       "job_univ"
@@ -93507,7 +93523,9 @@ var CONTENT_EVENTS_4: Content["events"] = [
       "mood": 6
      },
      "other": {},
-     "bond": {},
+     "bond": {
+      "close": -4
+     },
      "flags": [
       "scholar",
       "job_lab"
@@ -130976,7 +130994,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "a205897239bd",
+ "version": "b1b62556b0d4",
  "drama": {
   "recall": {
    "letter": {
@@ -156045,7 +156063,7 @@ var CONTENT: Content = {
      420,
      540
     ],
-    "until": 1080,
+    "until": 1170,
     "needs": {
      "hunger": 25,
      "energy": -22,
@@ -156075,7 +156093,7 @@ var CONTENT: Content = {
      420,
      540
     ],
-    "until": 1020,
+    "until": 1080,
     "needs": {
      "hunger": 25,
      "energy": -18,
@@ -156478,7 +156496,7 @@ var CONTENT: Content = {
      450,
      570
     ],
-    "until": 990,
+    "until": 1050,
     "needs": {
      "hunger": 25,
      "energy": -18
@@ -156509,7 +156527,7 @@ var CONTENT: Content = {
      450,
      570
     ],
-    "until": 990,
+    "until": 1050,
     "needs": {
      "hunger": 25,
      "energy": -20
@@ -156539,7 +156557,7 @@ var CONTENT: Content = {
      450,
      570
     ],
-    "until": 990,
+    "until": 1050,
     "needs": {
      "hunger": 25,
      "energy": -20
@@ -156570,7 +156588,7 @@ var CONTENT: Content = {
      420,
      540
     ],
-    "until": 1050,
+    "until": 1110,
     "needs": {
      "hunger": 25,
      "energy": -20
@@ -156600,7 +156618,7 @@ var CONTENT: Content = {
      420,
      540
     ],
-    "until": 1050,
+    "until": 1110,
     "needs": {
      "hunger": 25,
      "energy": -22
@@ -156629,7 +156647,7 @@ var CONTENT: Content = {
      420,
      540
     ],
-    "until": 1050,
+    "until": 1110,
     "needs": {
      "hunger": 25,
      "energy": -22
@@ -185118,6 +185136,24 @@ var CONTENT: Content = {
         "lv": 1,
         "requires": {},
         "again": true
+       },
+       {
+        "id": "fast",
+        "title": "比上回早做完的一套",
+        "text": "撂下笔看钟，比上回早了一刻钟。",
+        "rounds": 6,
+        "lv": 1,
+        "requires": {},
+        "again": true
+       },
+       {
+        "id": "pages",
+        "title": "写满正反的草稿纸",
+        "text": "横着写完竖着写，对着灯看，哪一行都认得。",
+        "rounds": 5,
+        "lv": 0,
+        "requires": {},
+        "again": true
        }
       ]
      },
@@ -185209,6 +185245,24 @@ var CONTENT: Content = {
         "lv": 2,
         "requires": {},
         "again": true
+       },
+       {
+        "id": "mark",
+        "title": "折了角的一本书",
+        "text": "要紧的地方都折了角，合上以后厚了一圈。",
+        "rounds": 7,
+        "lv": 1,
+        "requires": {},
+        "again": true
+       },
+       {
+        "id": "late",
+        "title": "亮到半夜的一盏灯",
+        "text": "看到最后一段才抬头，对面楼的窗户全黑了。",
+        "rounds": 6,
+        "lv": 0,
+        "requires": {},
+        "again": true
        }
       ]
      },
@@ -185276,6 +185330,24 @@ var CONTENT: Content = {
         "text": "合上书，从头到尾，一个磕巴没打。",
         "rounds": 5,
         "lv": 1,
+        "requires": {},
+        "again": true
+       },
+       {
+        "id": "walk",
+        "title": "走着背下来的一篇",
+        "text": "绕着楼走了三圈，走完，也背完了。",
+        "rounds": 4,
+        "lv": 1,
+        "requires": {},
+        "again": true
+       },
+       {
+        "id": "frost",
+        "title": "背到天亮的一早上",
+        "text": "嘴里的白气散了，路灯一盏一盏灭了。",
+        "rounds": 6,
+        "lv": 3,
         "requires": {},
         "again": true
        }
@@ -185348,6 +185420,24 @@ var CONTENT: Content = {
         "text": "老师说，这道题问得好。粉笔灰拍了你一肩膀。",
         "rounds": 5,
         "lv": 2,
+        "requires": {},
+        "again": true
+       },
+       {
+        "id": "stand",
+        "title": "站着听完的一道题",
+        "text": "说好就问一句，一问一答，水壶都凉了。",
+        "rounds": 4,
+        "lv": 2,
+        "requires": {},
+        "again": true
+       },
+       {
+        "id": "back",
+        "title": "老师反问的一句",
+        "text": "老师没答，先问你怎么想。你想了一路。",
+        "rounds": 7,
+        "lv": 3,
         "requires": {},
         "again": true
        }
@@ -185447,6 +185537,24 @@ var CONTENT: Content = {
         "text": "这一本比上一本薄了一半，没那么多可错的了。",
         "rounds": 8,
         "lv": 4,
+        "requires": {},
+        "again": true
+       },
+       {
+        "id": "gone",
+        "title": "划掉的一类错题",
+        "text": "这一类连着三回没错，整页折起来，不看了。",
+        "rounds": 6,
+        "lv": 3,
+        "requires": {},
+        "again": true
+       },
+       {
+        "id": "red",
+        "title": "用完的一瓶红墨水",
+        "text": "瓶底晃一晃，没声了。错的也快抄完了。",
+        "rounds": 10,
+        "lv": 5,
         "requires": {},
         "again": true
        }
@@ -185550,6 +185658,24 @@ var CONTENT: Content = {
         "lv": 4,
         "requires": {},
         "again": true
+       },
+       {
+        "id": "ontime",
+        "title": "掐着钟做完的一套",
+        "text": "离打铃还有两分钟，名字看了两遍，写对了。",
+        "rounds": 5,
+        "lv": 4,
+        "requires": {},
+        "again": true
+       },
+       {
+        "id": "last",
+        "title": "做出来的压轴题",
+        "text": "最后一问空了三回，这回写满了。",
+        "rounds": 9,
+        "lv": 6,
+        "requires": {},
+        "again": true
        }
       ]
      },
@@ -185646,6 +185772,24 @@ var CONTENT: Content = {
         "title": "讲通的一道题",
         "text": "TA 拿过笔，自己从头写了一遍，写对了。",
         "rounds": 4,
+        "lv": 5,
+        "requires": {},
+        "again": true
+       },
+       {
+        "id": "laugh",
+        "title": "讲岔了的一道题",
+        "text": "讲到一半发现自己错了。两个人对着看，都乐了。",
+        "rounds": 4,
+        "lv": 5,
+        "requires": {},
+        "again": true
+       },
+       {
+        "id": "sketch",
+        "title": "给 TA 画的一张图",
+        "text": "画了个歪歪扭扭的三角，TA 说，这回看懂了。",
+        "rounds": 6,
         "lv": 5,
         "requires": {},
         "again": true
@@ -185785,6 +185929,24 @@ var CONTENT: Content = {
         "lv": 4,
         "requires": {},
         "again": true
+       },
+       {
+        "id": "night",
+        "title": "上完班看的一章",
+        "text": "工作服还没换，先把这一章看完了。",
+        "rounds": 5,
+        "lv": 4,
+        "requires": {},
+        "again": true
+       },
+       {
+        "id": "bus",
+        "title": "车上背完的一册",
+        "text": "坐过了两站，往回走的时候又背了一遍。",
+        "rounds": 7,
+        "lv": 4,
+        "requires": {},
+        "again": true
        }
       ]
      },
@@ -185900,6 +186062,24 @@ var CONTENT: Content = {
         "lv": 6,
         "requires": {},
         "again": true
+       },
+       {
+        "id": "tried",
+        "title": "试错的第九条路",
+        "text": "走不通也记下来，省得下回再走一遍。",
+        "rounds": 7,
+        "lv": 6,
+        "requires": {},
+        "again": true
+       },
+       {
+        "id": "short",
+        "title": "三行写完的解法",
+        "text": "头一回写了两页，今儿早上醒来，三行就够。",
+        "rounds": 9,
+        "lv": 6,
+        "requires": {},
+        "again": true
        }
       ]
      },
@@ -185973,6 +186153,24 @@ var CONTENT: Content = {
         "title": "又一组数",
         "text": "抄进表里，这一行没有划掉。",
         "rounds": 7,
+        "lv": 6,
+        "requires": {},
+        "again": true
+       },
+       {
+        "id": "fail",
+        "title": "没做成的一回",
+        "text": "又没成。日子、天气、哪一步，都记上。",
+        "rounds": 5,
+        "lv": 6,
+        "requires": {},
+        "again": true
+       },
+       {
+        "id": "repeat",
+        "title": "对得上的第三遍",
+        "text": "三遍都是这个数。你把椅子往后一推，站起来了。",
+        "rounds": 9,
         "lv": 6,
         "requires": {},
         "again": true
@@ -186060,6 +186258,24 @@ var CONTENT: Content = {
         "title": "一摞草稿",
         "text": "从一稿到七稿，拿夹子夹着，厚得合不上。",
         "rounds": 9,
+        "lv": 7,
+        "requires": {},
+        "again": true
+       },
+       {
+        "id": "cut",
+        "title": "删掉的三千字",
+        "text": "舍不得，另存了一份。读一遍，是顺多了。",
+        "rounds": 6,
+        "lv": 7,
+        "requires": {},
+        "again": true
+       },
+       {
+        "id": "cite",
+        "title": "核完的一页出处",
+        "text": "一条一条找着原书对，有一条差了一年，改了。",
+        "rounds": 7,
         "lv": 7,
         "requires": {},
         "again": true
@@ -186263,6 +186479,24 @@ var CONTENT: Content = {
         "lv": 8,
         "requires": {},
         "again": true
+       },
+       {
+        "id": "talk",
+        "title": "散会路上说的一句",
+        "text": "同行追上来问了一句，两个人在路灯底下站了半天。",
+        "rounds": 6,
+        "lv": 8,
+        "requires": {},
+        "again": true
+       },
+       {
+        "id": "far",
+        "title": "外地寄来的一封信",
+        "text": "没见过面的人，把你那篇从头到尾问了一遍。",
+        "rounds": 10,
+        "lv": 8,
+        "requires": {},
+        "again": true
        }
       ]
      },
@@ -186368,6 +186602,24 @@ var CONTENT: Content = {
         "title": "又送走一个",
         "text": "送到校门口。桌上留着一本还给你的书。",
         "rounds": 10,
+        "lv": 10,
+        "requires": {},
+        "again": true
+       },
+       {
+        "id": "fix",
+        "title": "改满红字的一稿",
+        "text": "改得比原文还长。末尾补了一句，写得不错。",
+        "rounds": 6,
+        "lv": 10,
+        "requires": {},
+        "again": true
+       },
+       {
+        "id": "visit",
+        "title": "回来看你的学生",
+        "text": "坐了半个钟头，临走把你桌上的茶续上了。",
+        "rounds": 9,
         "lv": 10,
         "requires": {},
         "again": true

@@ -379,6 +379,7 @@
       tags: [competitive]
       effects:
         self: {mood: 6}
+        bond: {close: -3}
         flags: [rank2]
     - id: ac_lab
       text: 评上副研究员
@@ -393,6 +394,7 @@
       tags: [competitive]
       effects:
         self: {mood: 6}
+        bond: {close: -3}
         flags: [rank2]
     # 看本事的几行（坐办公室、托关系、教书、厂里、外地）另有一条花钱的路：读个在职、进修。中年属性长不太动了，
     # 三十到三十六这两个日子里挪得动的是积蓄：买了房的人从零攒起，下了班多揽活的人攒得快（清贫人家拿时间换钱）

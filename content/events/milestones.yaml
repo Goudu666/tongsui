@@ -612,7 +612,7 @@
       tags: [competitive]
       effects: { self: { mood: -3 }, drop: [tie_unit], flags: [job_pull, owe_kin] }
     # 念书的路（docs/STUDY.md）：念过大学、「好好学习」到五级的人才摆这一条。考上了不领工钱，领一点津贴，三年以后（m_grad）再说。
-    # 排在坐办公室、进单位后头：两条都够得着的时候，机器人（tools/paths.mjs 的 climb）照旧先去上班，量出来的收入不跟着变
+    # 一门心思念书是要拿陪 TA 的工夫换的：往上念一步，两个人淡一点（两个人都念，靠一块儿念书的那些事补得回来）
     - id: grad
       text: 接着念，考研究生
       score: { mind: 1 }
@@ -622,7 +622,7 @@
       lockBy: { uni: 学习要到五级 }
       hide: true
       tags: [patient, competitive]
-      effects: { self: { mood: 4 }, flags: [grad] }
+      effects: { self: { mood: 4 }, bond: { close: -3 }, flags: [grad] }
     - id: teach
       text: 回小学教书
       score: { mind: 0.6, charm: 0.4 }
@@ -926,7 +926,7 @@
       hide: true
       joins: post
       tags: [competitive]
-      effects: { self: { mood: 8 }, flags: [mid_post, prof] }
+      effects: { self: { mood: 8 }, bond: { close: -3 }, flags: [mid_post, prof] }
     - id: prof_lab
       text: 评研究员
       score: { mind: 1 }
@@ -936,7 +936,7 @@
       hide: true
       joins: post
       tags: [competitive]
-      effects: { self: { mood: 8 }, flags: [mid_post, prof] }
+      effects: { self: { mood: 8 }, bond: { close: -3 }, flags: [mid_post, prof] }
     - id: home
       text: 把钱和工夫都花在家里
       score: { money: 1 }

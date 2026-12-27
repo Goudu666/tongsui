@@ -232,11 +232,11 @@
 - id: phd
   label: 读博士
   requires: { minAge: 22, maxAge: 59, flags: [phd] }
-  duty: { label: 去实验室, spot: uni_gate, arrive: [420, 540], until: 1080, needs: { hunger: 25, energy: -22, mood: -3 }, stats: { mind: 0.42 }, money: 9 }
+  duty: { label: 去实验室, spot: uni_gate, arrive: [420, 540], until: 1170, needs: { hunger: 25, energy: -22, mood: -3 }, stats: { mind: 0.42 }, money: 9 }
 - id: grad
   label: 念研究生
   requires: { minAge: 22, maxAge: 59, flags: [grad] }
-  duty: { label: 去上课, spot: uni_gate, arrive: [420, 540], until: 1020, needs: { hunger: 25, energy: -18, mood: -1 }, stats: { mind: 0.4, charm: 0.05 }, money: 6 }
+  duty: { label: 去上课, spot: uni_gate, arrive: [420, 540], until: 1080, needs: { hunger: 25, energy: -18, mood: -1 }, stats: { mind: 0.4, charm: 0.05 }, money: 6 }
 
 # ---- 22~59 工作 ----
 # 升了级的路排在原来那份工前头（content/events/career.yaml 的两道升迁关打 rank1 / rank2）：路的名字换了，工钱涨一截
@@ -304,30 +304,30 @@
   label: 在大学教书 · 教授
   group: job_univ
   requires: { minAge: 22, maxAge: 59, flags: [job_univ, prof] }
-  duty: { label: 去上课, spot: uni_gate, arrive: [450, 570], until: 990, needs: { hunger: 25, energy: -18 }, stats: { mind: 0.14, charm: 0.1 }, money: 29 }
+  duty: { label: 去上课, spot: uni_gate, arrive: [450, 570], until: 1050, needs: { hunger: 25, energy: -18 }, stats: { mind: 0.14, charm: 0.1 }, money: 29 }
 - id: job_univ_r2
   label: 在大学教书 · 副教授
   group: job_univ
   requires: { minAge: 22, maxAge: 59, flags: [job_univ, rank2] }
-  duty: { label: 去上课, spot: uni_gate, arrive: [450, 570], until: 990, needs: { hunger: 25, energy: -20 }, stats: { mind: 0.14, charm: 0.08 }, money: 29 }
+  duty: { label: 去上课, spot: uni_gate, arrive: [450, 570], until: 1050, needs: { hunger: 25, energy: -20 }, stats: { mind: 0.14, charm: 0.08 }, money: 29 }
 - id: job_univ
   label: 在大学教书
   requires: { minAge: 22, maxAge: 59, flags: [job_univ] }
-  duty: { label: 去上课, spot: uni_gate, arrive: [450, 570], until: 990, needs: { hunger: 25, energy: -20 }, stats: { mind: 0.14, charm: 0.07 }, money: 21 }
+  duty: { label: 去上课, spot: uni_gate, arrive: [450, 570], until: 1050, needs: { hunger: 25, energy: -20 }, stats: { mind: 0.14, charm: 0.07 }, money: 21 }
 - id: job_lab_r3
   label: 在研究所 · 研究员
   group: job_lab
   requires: { minAge: 22, maxAge: 59, flags: [job_lab, prof] }
-  duty: { label: 过桥去所里, spot: office_desk, arrive: [420, 540], until: 1050, needs: { hunger: 25, energy: -20 }, stats: { mind: 0.17 }, money: 30 }
+  duty: { label: 过桥去所里, spot: office_desk, arrive: [420, 540], until: 1110, needs: { hunger: 25, energy: -20 }, stats: { mind: 0.17 }, money: 30 }
 - id: job_lab_r2
   label: 在研究所 · 副研究员
   group: job_lab
   requires: { minAge: 22, maxAge: 59, flags: [job_lab, rank2] }
-  duty: { label: 过桥去所里, spot: office_desk, arrive: [420, 540], until: 1050, needs: { hunger: 25, energy: -22 }, stats: { mind: 0.17 }, money: 30 }
+  duty: { label: 过桥去所里, spot: office_desk, arrive: [420, 540], until: 1110, needs: { hunger: 25, energy: -22 }, stats: { mind: 0.17 }, money: 30 }
 - id: job_lab
   label: 在研究所
   requires: { minAge: 22, maxAge: 59, flags: [job_lab] }
-  duty: { label: 过桥去所里, spot: office_desk, arrive: [420, 540], until: 1050, needs: { hunger: 25, energy: -22 }, stats: { mind: 0.17 }, money: 21 }
+  duty: { label: 过桥去所里, spot: office_desk, arrive: [420, 540], until: 1110, needs: { hunger: 25, energy: -22 }, stats: { mind: 0.17 }, money: 21 }
 - id: job_teach_r2
   label: 教书 · 教研组长
   group: job_teach

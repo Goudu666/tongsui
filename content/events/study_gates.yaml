@@ -17,12 +17,12 @@
       text: 接着念，读博士
       min: 9.4
       tags: [patient, competitive]
-      effects: { self: { mood: 3 }, drop: [grad], flags: [ms, phd] }
+      effects: { self: { mood: 3 }, bond: { close: -4 }, drop: [grad], flags: [ms, phd] }
     - id: lab
       text: 进研究所
       min: 9.2
       tags: [patient]
-      effects: { self: { mood: 4 }, drop: [grad], flags: [ms, scholar, job_lab] }
+      effects: { self: { mood: 4 }, bond: { close: -3 }, drop: [grad], flags: [ms, scholar, job_lab] }
     - id: desk
       text: 考进机关，坐办公室
       min: 8.3
@@ -83,12 +83,12 @@
       score: { mind: 0.8, charm: 0.2 }
       min: 8.9
       tags: [patient, competitive]
-      effects: { self: { mood: 8 }, drop: [phd], flags: [scholar, job_univ] }
+      effects: { self: { mood: 8 }, bond: { close: -3 }, drop: [phd], flags: [scholar, job_univ] }
     - id: lab
       text: 进研究所
       min: 9.5
       tags: [patient]
-      effects: { self: { mood: 6 }, drop: [phd], flags: [scholar, job_lab] }
+      effects: { self: { mood: 6 }, bond: { close: -4 }, drop: [phd], flags: [scholar, job_lab] }
     - id: desk
       text: 考进机关，坐办公室
       min: 8.3

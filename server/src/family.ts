@@ -236,7 +236,7 @@ function kidGateTurns(s: LifeState, c: Content, kid: Kid, ev: LifeEvent): number
   for (var n = 0; n < 6; n++) {
     var own = lifeMilestoneAt(c, lifeAgeAt(s.turn + k));
     // 自己的关口要真有人过才占那一天（答辩只有念博士的人过，见 worldStartDay）
-    if (!own || !ROLES.some(function (r) { return lifeMilestoneFor(own!, s.persons[r]); })) break;
+    if (!own || !ROLES.some(function (r) { return !!s.persons && lifeMilestoneFor(own!, s.persons[r]); })) break;
     k++;
   }
   return k;

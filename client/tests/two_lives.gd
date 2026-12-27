@@ -519,20 +519,22 @@ func _do_nest(h: Control) -> bool:
 func _do_folk(h: Control) -> bool:
 	if not (_has("folk") or _arg("folk") != "") or not h.on():
 		return false
-	var open: bool = m.modal.visible and h._page == "folk"
+	var open: bool = m.modal.visible and h._page == "" and h._line == "folk" and m.modal_body.has_node(h.BOX)
 	if _now() - float(_hobby.get("folk", 0.0)) < 1.0 + think:
 		return open
 	if not open and (m.modal.visible or _now() - float(_hobby.get("folk", 0.0)) < 12.0):
 		return false
 	_hobby["folk"] = _now()
 	var part: RefCounted = h.part("folk")
-	if part == null or part.tab().is_empty():
+	if part == null or part._met().is_empty():
 		_say("folk", {"none": m.last_world.keys()})
 		return false
 	var ids: Array = Array(_arg("folk").split(",", false)) if _arg("folk") != "" else part._met().map(func(d: Dictionary) -> String: return str(d.id))
 	if not open:
 		h.open()
-		h._page = "folk"
+		h._page = ""
+		h._pick = "visit"
+		h._line = "folk"
 		part._go(str(ids[rng.randi_range(0, ids.size() - 1)]))
 		_shot("folk")
 		return true

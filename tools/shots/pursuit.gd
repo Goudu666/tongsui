@@ -15,6 +15,7 @@ const SHOTS := [
 	["song", "park", 2750, 1080, "young", "summer", 150, "side_music", "side_music"],
 	["pong", "middle", 2080, 960, "teen", "autumn", 230, "pingpong", ""],
 	["pongs", "compound", 1500, 1000, "young", "summer", 90, "pingpong", "pingpong"],
+	["hoop", "middle", 2080, 960, "teen", "autumn", 230, "study", "", "sp_bk_shoot", "basketball"],
 	["birdie", "middle", 2080, 960, "teen", "autumn", 230, "badminton", ""],
 	["birdies", "compound", 1500, 1000, "young", "summer", 90, "badminton", "badminton"],
 	["dance", "park", 2950, 1130, "young", "summer", 90, "square_dance", "square_dance"],
@@ -104,6 +105,9 @@ func _run() -> void:
 		w.set_stage(str(s[4]))
 		w.set_season(str(s[5]), 0)
 		w.free_now = {"who": {"qing": {"st": "do", "way": s[9]}, "mei": {"st": "do", "way": s[9]}}} if s.size() > 9 else {}
+		if s.size() > 10:       # 做法没有自己的动作，照爱好的来
+			for r: String in w.free_now.who:
+				w.free_now.who[r].id = s[10]
 		for i in 2:
 			var a: Node2D = w.actors[["qing", "mei"][i]]
 			a.visible = true

@@ -49,7 +49,7 @@ func _start(f: Node3D, what: String) -> void:
 
 func _all_of(f: Node3D, what: String, label: String) -> void:
 	_start(f, what)
-	var hops := what == "laps"
+	var hops := what in ["laps", "dribble"]      # 投篮那一出要起跳；别的几出下面单演的时候照样查脚
 	for i in 30:
 		f.animate(DT)
 	var m := {}
@@ -79,7 +79,7 @@ func _all_of(f: Node3D, what: String, label: String) -> void:
 				if not k.begins_with("own_") and n.visible and f._rel(n).origin.length() < 0.05 * f.height:
 					_need(false, "%s %s：%s 掉在脚边（第 %.1f 秒）" % [label, trick, k, i * DT])
 					break
-		_judge(m, "%s %s" % [label, trick], hops, 0.045)
+		_judge(m, "%s %s" % [label, trick], what == "laps" or trick == "shoot", 0.045)
 		_need(hid < len * 0.55, "%s %s：手挡着脸 %.2f 秒" % [label, trick, hid])
 
 

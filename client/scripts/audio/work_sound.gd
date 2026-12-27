@@ -230,7 +230,7 @@ func _laps(r: String, mine: bool, g: float, fig: Object, t: float, trick: String
 func _dribble(mine: bool, g: float, fig: Object, t: float, skill: float, trick: String, st: Dictionary) -> void:
 	var long := lerpf(0.78, 0.62, skill) * (1.25 if str(fig.get("stage")) == "old" else 1.0)
 	var k := int(floorf(t / long + 0.5))                    # 半拍上落地
-	if st.has("k") and k != int(st.k) and not trick in ["spin", "wipe", "slip"]:
+	if st.has("k") and k != int(st.k) and not trick in ["spin", "wipe", "slip", "shoot"]:
 		_hit("work_ball_" + ["a", "b", "c"][randi() % 3], mine, g, -9.0 - (3.0 if trick == "low" else 0.0))
 	st.k = k
 

@@ -48,6 +48,8 @@ interface FolkState {
   asked: { [R in Role]: { [ask: string]: number } };
   /** 自己动过「常走动」没有：动过的，空着就空着 */
   hand: { [R in Role]?: boolean };
+  /** 串门的时候唠过哪几件：[几岁, 「,duan.hurt,both3,」]，长一岁重新数 */
+  gab?: { [R in Role]?: [number, string] };
 }
 interface LifeState { folk?: FolkState }
 

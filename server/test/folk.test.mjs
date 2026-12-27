@@ -145,6 +145,9 @@ function playLife(seed, near = []) {
   assert.ok(s.persons.qing.needs.mood > mood && G("folkView")(s, C).qing.tian[5] === ",egg,", "听过了，记在那一页上");
   assert.match(G("folkLeak")(s, C, "qing", def).text, new RegExp(`^24 岁那年，开馆子的钱，有${NAMES.mei}一份。`), "一回说一件，说过的不重");
   assert.equal(G("folkLeak")(s, C, "mei", def), null, "我没做过的，TA 那边也没得听");
+  s.free = { ...(s.free ?? {}), day: 1, who: { qing: { id: "visit", way: "fk_tian_veg", st: "do" } } };
+  assert.ok(!G("folkVisits")(s, C, "qing").some((v) => v.text.startsWith("田壮路过")), "正坐在田壮跟前，田壮不会又从边上路过");
+  delete s.free;
   s.persons.mei.alive = false;
   assert.ok(F.leak.gone.some((x) => G("folkLeak")(s, C, "qing", def).text.endsWith(x)), "人走了，换一种说法");
   console.log("✓ 听街坊说起 TA：一件说一回 / 名字对得上 / 人走了还有人说");

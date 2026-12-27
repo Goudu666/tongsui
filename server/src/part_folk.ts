@@ -70,13 +70,15 @@ function folkVisits(s: LifeState, c: Content, role: Role): { text: string; mood?
   c.folk!.beats.forEach(function (b) {
     if (f!.age >= b.ages[0] && f!.age <= b.ages[1] && folkWith(f!, b.with) && b.who.every(function (x) { return folkHere(f!.who[x]); })) out.push({ text: b.text, mood: 3 });
   });
+  var me = s.free && s.free.who[role], host = me ? me.way.split("_")[1] : "", day = s.free ? s.free.day : 0;
   folkDefs(c).forEach(function (def) {
     var tie = f!.tie[role][def.id];
+    if (def.id === host) return; // 正坐在 TA 跟前呢
     if (!tie || !tie.keep || tie.cold || !folkHere(f!.who[def.id])) return;
     def.says.forEach(function (x) {
       if (folkMeets(f!.who[def.id], x, f!.age) && (!x.mem || lifeHasFlag(s.persons![role], "fk_" + def.id + "_" + x.mem))) out.push({ text: def.name + "路过：「" + x.text.replace(/[。]$/, "") + "」", mood: x.mem ? 6 : 4 });
     });
-    folkBoth(s, c, role, def).forEach(function (t) { out.push({ text: def.name + "路过：「" + t.replace(/[。]$/, "") + "」", mood: 4 }); });
+    folkBoth(s, c, role, def).forEach(function (t, i, all) { if (i === (day + 3) % all.length) out.push({ text: def.name + "路过：「" + t.replace(/[。]$/, "") + "」", mood: 4 }); });
     var leak = folkLeak(s, c, role, def);
     if (leak) out.push({ text: def.name + "路过：「" + leak.text.replace(/[。]$/, "") + "」", said: function () { folkTold(s, role, def.id, leak!.key); } });
   });
@@ -116,31 +118,39 @@ function folkCalled(s: LifeState, c: Content, role: Role, way: string): void {
   for (var who in f.tie[role]) if (folkHere(f.who[who])) folkNearCapped(s, c, role, who, c.folk!.call / 5);
 }
 
-/** 嘴上说的是街坊家这几年真出的事，刚说过的不重。坐在楼下唠的，三轮里有一轮；陪着谁的，自己那几句说完了才说，也提起从前给这位做过的事，听这位说起对门的事 */
+/** 嘴上说的是街坊家这几年真出的事，一个岁数里一件只说一回。三轮里有一轮。陪着谁的，也提起从前给这位做过的事，听这位说起对门的事 */
 function folkGossip(x: PartRound): void {
-  var f = x.s.folk, d = x.s.free && x.s.free.who[x.role], list: string[] = [], host = folkFind(x.c, x.way.id.split("_")[1]);
-  if (!f || !d || x.t.step || x.t.made || (host ? x.t.say || freeRand(x.s) > 0.6 : freeRand(x.s) > 0.35)) return;
-  var add = function (say: string): void { if (!(d!.heard && d!.heard[say] !== undefined)) list.push(say); };
+  var f = x.s.folk, list: [string, string][] = [], host = folkFind(x.c, x.way.id.split("_")[1]);
+  if (!f || x.t.step || x.t.made || freeRand(x.s) > 0.35) return;
+  var gab = f.gab || (f.gab = {}), mine = gab[x.role];
+  if (!mine || mine[0] !== f.age) mine = gab[x.role] = [f.age, ","];
+  // 说起对门的，一天一句：连着说就成了念账
+  var day = x.s.free ? x.s.free.day : 0, about = "ta" + day, leak = host && folkLeak(x.s, x.c, x.role, host), ta = host && mine[1].indexOf("," + about + ",") < 0;
+  if (host && ta && leak && freeRand(x.s) < 0.4) {
+    x.t.say = host.name + "说：「" + leak.text + "」";
+    folkTold(x.s, x.role, host.id, leak.key);
+    mine[1] += about + ",";
+    return;
+  }
+  var add = function (key: string, say: string): void { if (mine![1].indexOf("," + key + ",") < 0) list.push([key, say]); };
   folkDefs(x.c).forEach(function (def) {
     var life = f!.who[def.id];
-    life && life !== (host && f!.who[host.id]) && life.news.split(";").forEach(function (n) {
+    life && def !== host && life.news.split(";").forEach(function (n) {
       var p = n.split(","), turn = n && f!.age - Number(p[0]) <= FOLK_FRESH ? def.turns.filter(function (t) { return t.id === p[1]; })[0] : null; // meet 不在 turns 里
-      if (turn) add(turn.text);
+      if (turn) add(def.id + "." + turn.id, turn.text);
     });
   });
-  if (host) folkTie(f, x.role, host.id).mem.split(";").forEach(function (n) {
-    var p = n.split(","), did = n && f!.age - Number(p[0]) > FOLK_FRESH && host!.mems[p[1]];
-    if (did) add(p[0] + " 岁那年，" + did.replace(/你/g, "我") + "。");
-  });
   if (host) {
-    var leak = folkLeak(x.s, x.c, x.role, host);
-    if (leak && freeRand(x.s) < 0.3) { x.t.say = host.name + "说：「" + leak.text + "」"; folkTold(x.s, x.role, host.id, leak.key); return; }
-    folkBoth(x.s, x.c, x.role, host).forEach(function (t) { add(host!.name + "说：「" + t + "」"); });
+    folkTie(f, x.role, host.id).mem.split(";").forEach(function (n) {
+      var p = n.split(","), did = n && f!.age - Number(p[0]) > FOLK_FRESH && host!.mems[p[1]];
+      if (did) add(host!.id + "!" + p[1], p[0] + " 岁那年，" + did.replace(/你/g, "我") + "。");
+    });
+    if (ta) folkBoth(x.s, x.c, x.role, host).forEach(function (t, i, all) { if (i === day % all.length) add(about, host!.name + "说：「" + t + "」"); });
   }
   if (!list.length) return;
-  x.t.say = list[Math.floor(freeRand(x.s) * list.length)];
-  if (!d.heard) d.heard = {};
-  d.heard[x.t.say] = d.k;
+  var one = list[Math.floor(freeRand(x.s) * list.length)];
+  x.t.say = one[1];
+  mine[1] += one[0] + ",";
 }
 
 /** 几年里的事还算新鲜 */

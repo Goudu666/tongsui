@@ -150420,7 +150420,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "fb20fcc38ae6",
+ "version": "5cad0753a7b0",
  "drama": {
   "recall": {
    "letter": {
@@ -209003,27 +209003,42 @@ var CONTENT: Content = {
     "text": "{who}又在{place}跟人说话呢。"
    },
    {
+    "not": [
+     "folk"
+    ],
     "text": "想起{place}那个{thing}。"
    },
    {
     "text": "{when}也这么做过一回。"
    },
    {
+    "not": [
+     "folk"
+    ],
     "text": "家里那个{thing}，该拾掇了。"
    },
    {
     "text": "{who}要是在，准得说两句。"
    },
    {
+    "not": [
+     "folk"
+    ],
     "text": "等会儿去{place}走走。"
    },
    {
+    "not": [
+     "folk"
+    ],
     "text": "{thing}搁哪儿了来着。"
    },
    {
     "text": "听见{place}那头有人笑。"
    },
    {
+    "not": [
+     "folk"
+    ],
     "text": "{who}借的{thing}还没还。"
    },
    {

@@ -22,7 +22,7 @@ function slotFill(s: LifeState, c: Content, text: string): string {
   return text.replace(/\{(\w+)\}/g, function (all, slot) {
     var list = c.pursuits!.slots[slot];
     return list ? list[Math.floor(freeRand(s) * list.length)] : all;
-  });
+  }).replace(/的的/g, "的"); // 「修鞋的」的事
 }
 
 /** 这一样这回叫什么：做过几回了，就是第几个名字 */

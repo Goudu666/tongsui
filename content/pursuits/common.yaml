@@ -392,14 +392,14 @@ echoes:
   # {who} {thing} {place} {when} 是 vary.yaml 里那几栏，当场挑一个
   - { text: "{who}刚从底下过去了。" }
   - { text: "{who}又在{place}跟人说话呢。" }
-  - { text: "想起{place}那个{thing}。" }
+  - { not: [folk], text: "想起{place}那个{thing}。" }
   - { text: "{when}也这么做过一回。" }
-  - { text: "家里那个{thing}，该拾掇了。" }
+  - { not: [folk], text: "家里那个{thing}，该拾掇了。" }
   - { text: "{who}要是在，准得说两句。" }
-  - { text: "等会儿去{place}走走。" }
-  - { text: "{thing}搁哪儿了来着。" }
+  - { not: [folk], text: "等会儿去{place}走走。" }
+  - { not: [folk], text: "{thing}搁哪儿了来着。" }
   - { text: "听见{place}那头有人笑。" }
-  - { text: "{who}借的{thing}还没还。" }
+  - { not: [folk], text: "{who}借的{thing}还没还。" }
   - { line: music, text: "这一段像{who}走路。" }
   - { line: music, text: "{place}那股回声，学不来。" }
   - { line: music, text: "{when}听这个正好。" }

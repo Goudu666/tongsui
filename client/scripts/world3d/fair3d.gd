@@ -42,7 +42,10 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 	part("far", false)
 	_begin()
 	crowd(5.6, 10.6, -3.6, 7)
-	crowd(12.0, 26.0, -4.3, 17, 0.8)
+	# 人往摊子跟前扎堆，堆和堆之间露出一段红墙，眼睛才有地方歇（docs/SCENE_CRAFT.md「扎堆」）
+	crowd(11.2, 13.2, -4.3, 4, 0.8)
+	crowd(18.6, 21.2, -4.0, 5, 0.9)
+	crowd(24.2, 25.8, -4.5, 3, 0.6)
 	crowd(37.0, 40.0, -3.0, 4)
 	part("crowd", false)
 	_strings()
@@ -57,8 +60,8 @@ func _ground() -> void:
 	bx("slab", -6.0, W + 6.0, -0.06, 0.0, -9.2, ZF)
 	kerb_road(-6.0, W + 6.0, ZF)
 	# 地上的竹签子、糖纸、瓜子皮
-	for i in 60:
-		var x := _rng.randf() * W
+	for i in 24:
+		var x: float = [9.2, 12.4, 23.8, 28.6][i % 4] + _rng.randf_range(-0.9, 0.9)
 		var z := _rng.randf_range(-1.0, 0.8)
 		bc("flat", Vector3(x, 0.004, z), Vector3(0.07, 0.004, 0.05) if i % 3 else Vector3(0.18, 0.006, 0.012), _rng.randf() * TAU, 0.0,
 			[Color("#d3574a"), Color("#e6c96a"), Color("#efe6d2"), Color("#8fb3a4")][i % 4])
@@ -78,13 +81,15 @@ func _eaves(cx: float, w: float, y: float, h: float, z0: float, z1: float, tile:
 		p.append(Vector2(cx + u * w * 0.36, y + h * (0.86 + 0.14 * pow(absf(u), 3.0))))
 	prism(p, z0, z1, tile)
 	# 瓦垄
-	var k := int(w / 0.24)
+	var far := z1 < -8.0
+	var k := int(w / (0.62 if far else 0.24))      # 远处的大殿瓦垄疏一点、淡一点：一整片屋顶是一块颜色
 	for i in k:
 		var u := (i + 0.5) / k * 2.0 - 1.0
 		var yb := y + 0.36 * h * pow(absf(u), 4.0)
 		var tip := Vector3(cx + u * w * 0.5, yb + 0.03, z1 + 0.03)
-		rod([tip, Vector3(cx + u * w * 0.37, y + h * 0.84, z1 + 0.012)], 0.03, tile.darkened(0.2), 5)
-		cyl("c", tip - Vector3(0, 0.03, 0), 0.045, 0.045, 0.05, 6, GOLD)
+		rod([tip, Vector3(cx + u * w * 0.37, y + h * 0.84, z1 + 0.012)], 0.03, tile.darkened(0.06 if far else 0.14), 5)
+		if not far:
+			cyl("c", tip - Vector3(0, 0.03, 0), 0.045, 0.045, 0.05, 6, GOLD)
 	# 正脊、两头的兽
 	b(cx - w * 0.37, cx + w * 0.37, y + h * 0.88, y + h * 1.04, z0 - 0.02, z1 + 0.05, ridge)
 	for s in [-1.0, 1.0]:
@@ -98,7 +103,7 @@ func _beam(x0: float, x1: float, y0: float, y1: float, z: float) -> void:
 	f(x0 + 0.05, x1 - 0.05, y0 + 0.03, y0 + 0.055, z + 0.12, GOLD)
 	f(x0 + 0.05, x1 - 0.05, y1 - 0.055, y1 - 0.03, z + 0.12, GOLD)
 	var n := maxi(1, int((x1 - x0) / 0.62))
-	for i in n:
+	for i in n if z > -8.0 else 0:      # 大殿上的远了，只留两道金线
 		var x := lerpf(x0, x1, (i + 0.5) / n)
 		var c := (y0 + y1) * 0.5
 		var hh := (y1 - y0) * 0.3
@@ -204,17 +209,19 @@ func _stalls() -> void:
 	b(12.38, 12.46, 0.8, 1.0, -1.5, -1.46, WOOD)
 	_banner("糖 画", Vector3(11.75, 2.72, -1.2), 1.15)
 
+	prop("drum_stool", Vector3(13.25, 0.0, -1.35), 0.3, 0.72)
+
 	# 风车、面具、泼浪鼓：一面架子
 	stall(13.7, 16.1, -1.6, [Color("#3f7a66"), PAPER_C], Color("#2f5a4c"))
 	for i in 3:
 		b(13.8, 16.0, 1.08 + i * 0.44, 1.1 + i * 0.44, -2.42, -2.4, WOOD_L)
 	for i in 5:
 		_mask(Vector3(14.05 + i * 0.44, 1.98, -2.36), i)
-	for i in 8:
-		var x := 13.95 + i * 0.28
+	for i in 5:
+		var x := 14.0 + i * 0.44
 		rod([Vector3(x, 0.8, -1.75), Vector3(x + 0.02, 1.36 + 0.1 * (i % 2), -1.7)], 0.008, WOOD_L, 4)
-	for i in 6:
-		ell(Vector3(14.0 + i * 0.36, 0.88, -1.72 + 0.1 * (i % 2)), Vector3(0.09, 0.08, 0.08), [Color("#d9485f"), Color("#e6b84a"), Color("#5a86b8")][i % 3], 10, 6)
+	for i in 3:      # 泼浪鼓、皮球堆在一头，另一头的台面空着
+		ell(Vector3(15.3 + i * 0.24, 0.89, -1.72 + 0.1 * (i % 2)), Vector3(0.10, 0.09, 0.09), [Color("#d9485f"), Color("#e6b84a"), Color("#5a86b8")][i % 3], 10, 6)
 
 	# 套圈：红布铺了一地，摆着瓷兔子、暖壶、搪瓷盆；前头一道绳
 	bx("flat", 17.0, 21.6, 0.0, 0.012, -2.9, -1.15, Color("#a83a38"))
@@ -223,17 +230,16 @@ func _stalls() -> void:
 		pole(Vector3(x, 0.0, -0.95), 0.022, 0.42, WOOD_L, 0.022, 6)
 	_wire(Vector3(17.0, 0.38, -0.95), Vector3(19.3, 0.38, -0.95), 0.03)
 	_wire(Vector3(19.3, 0.38, -0.95), Vector3(21.6, 0.38, -0.95), 0.03)
-	for i in 24:
-		var row := i / 8
-		var x := 17.35 + (i % 8) * 0.56 + 0.12 * (row % 2)
-		var p := Vector3(x, 0.016, -1.4 - row * 0.58)
-		match (i * 5 + row) % 6:
-			0, 3: _rabbit(p, Color("#f4efe4") if i % 2 else Color("#f0d9c4"))
-			1: lathe(p, [[0.05, 0.0], [0.1, 0.1], [0.04, 0.24], [0.06, 0.28]], Color("#6f9ab0"), 10)
-			2: bowl(p, 0.13, 0.09, Color("#e8e2d2"), Color("#d98a6a"))
-			4: thermos(p, Color("#3f8a78"))
-			_: _pig(p)
-	for p in [[17.9, -1.4], [19.05, -1.95], [20.6, -1.38], [20.1, -2.55]]:
+	# 摆法是三堆：兔子一排在前头，暖壶一堆，最里头一只大瓷瓶（谁都想套、谁都套不着）。以前二十四件匀着摆，远看是一地点子
+	for i in 4:
+		_rabbit(Vector3(17.45 + i * 0.40, 0.016, -1.45 - 0.10 * (i % 2)), Color("#f4efe4") if i % 2 else Color("#f0d9c4"))
+	for i in 3:
+		thermos(Vector3(19.55 + i * 0.30, 0.016, -2.10 + 0.22 * (i % 2)), Color("#3f8a78"))
+	_pig(Vector3(20.75, 0.016, -1.45))
+	_pig(Vector3(21.15, 0.016, -1.62))
+	bowl(Vector3(18.55, 0.016, -2.35), 0.17, 0.11, Color("#e8e2d2"), Color("#d98a6a"))
+	prop("vase_old", Vector3(20.95, 0.016, -2.45), 0.0, 1.25)
+	for p in [[17.85, -1.55], [19.10, -1.75], [20.75, -1.45]]:
 		_ring_flat(Vector3(p[0], 0.03, p[1]), 0.17, Color("#d2b06a"))
 	b(21.85, 22.35, 0.0, 0.5, -2.0, -1.5, Color("#a5855a"))
 	for i in 6:
@@ -389,6 +395,8 @@ func _opera() -> void:
 		bench(26.3 - i * 0.12, 27.0, -1.0 - i * 0.55, 0.4, Color("#8a5f3e"), 0.1)
 	bench(33.2, 35.0, -0.92, 0.38, Color("#8a5f3e"), 0.11)
 	bench(36.3, 37.6, -1.2, 0.38, Color("#7c5a3e"), 0.11)
+	prop("armchair_old", Vector3(30.55, STAGE_H, -3.55), 0.45, 0.86)
+	prop("armchair_old", Vector3(32.65, STAGE_H, -3.55), -0.45, 0.86)
 	lathe(Vector3(34.6, STAGE_H + 0.45, -3.5), [[0.2, 0.0], [0.28, 0.12], [0.28, 0.3], [0.2, 0.42]], Color("#b8322e"), 14)
 	cyl("c", Vector3(34.6, STAGE_H + 0.87, -3.5), 0.21, 0.21, 0.015, 14, Color("#efe0be"))
 	legs(34.35, 34.85, -3.7, -3.3, STAGE_H, 0.02, WOOD)
@@ -511,10 +519,9 @@ func _strings() -> void:
 	_begin()
 	for x in [0.4, 10.1, 16.6, 25.5, 39.4]:
 		pole(Vector3(x, 0.0, -3.1), 0.045, 4.2, WOOD_D, 0.04, 7)
-	_wire(Vector3(10.1, 4.1, -3.1), Vector3(16.6, 4.1, -3.1), 0.3)
-	_wire(Vector3(16.6, 4.1, -3.1), Vector3(25.5, 4.1, -3.1), 0.35)
-	light_string(Vector3(10.1, 3.75, -3.0), Vector3(16.6, 3.75, -3.0), 0.32, 16, ["#ffd98a", "#ffb46a", "#fff0c4"])
-	light_string(Vector3(16.6, 3.75, -3.0), Vector3(25.5, 3.75, -3.0), 0.4, 22, ["#ffd98a", "#ff9a7a", "#fff0c4", "#a8e0cc"])
+	# 灯笼和灯串挂在一根线上：两根线上下错着走，天上就是一团乱麻
+	light_string(Vector3(10.1, 4.1, -3.1), Vector3(16.6, 4.1, -3.1), 0.08, 13, ["#ffd98a", "#ffb46a", "#fff0c4"])
+	light_string(Vector3(16.6, 4.1, -3.1), Vector3(25.5, 4.1, -3.1), 0.10, 18, ["#ffd98a", "#ff9a7a", "#fff0c4", "#a8e0cc"])
 	light_string(Vector3(36.6, 3.6, -1.9), Vector3(39.4, 3.75, -3.0), 0.2, 8, ["#ffd98a", "#fff0c4"])
 	# 三角小旗
 	for i in 26:
@@ -534,15 +541,15 @@ func _strings() -> void:
 		lantern(Vector3(x, 2.72, -2.3), 1.1)
 	# 风车：插在摊子上，自己转
 	var cols := ["#d9485f", "#2e8b7a", "#e6b84a", "#5a86b8"]
-	for i in 8:
+	for i in 5:
 		_begin()
 		for k in 4:
 			var a := TAU * k / 4.0
 			var d := Vector2(cos(a), sin(a))
 			var e := Vector2(-d.y, d.x)
-			prism([Vector2.ZERO, d * 0.15, d * 0.11 + e * 0.09], 0.0, 0.008, Color(cols[(k + i) % 4]))
+			prism([Vector2.ZERO, d * 0.19, d * 0.14 + e * 0.115], 0.0, 0.008, Color(cols[(k + i) % 4]))
 		cyl("c", Vector3(0, -0.012, 0.01), 0.014, 0.014, 0.02, 6, Color("#efe6d2"))
-		var n := part("pinwheel", false, Vector3(13.97 + i * 0.28, 1.38 + 0.1 * (i % 2), -1.68))
+		var n := part("pinwheel", false, Vector3(14.02 + i * 0.44, 1.38 + 0.1 * (i % 2), -1.68))
 		_spins.append([n, Vector3.BACK, 2.2 + 0.7 * (i % 3)])
 	puff(Vector3(17.6, 1.6, -7.3), 6, 2.6, 0.32, Color("#dcd6cf"), 0.4, 6.0)
 	puff(Vector3(12.05, 1.0, -1.9), 3, 0.6, 0.08)

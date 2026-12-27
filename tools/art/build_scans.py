@@ -44,6 +44,10 @@ SCANS = {
     "tv_color": ("television_02", 900, 4, 0, 1.25, [], ""),
     "suitcase_old": ("vintage_suitcase", 900, 3, 0, 1.0, ["_02_"], "#7c4a34"),
     "suitcase_tan": ("vintage_suitcase", 900, 3, 0, 1.0, ["_01_"], "#c39a62"),
+    "vase_old": ("antique_ceramic_vase_01", 500, 1, 0, 1.0, [], "#5f93b4"),
+    "armchair_old": ("chinese_armchair", 900, 1, 0, 1.0, [], "#8a3a2e"),
+    "drum_stool": ("chinese_stool", 500, 1, 0, 1.0, [], "#9a4a36"),
+    "lifebuoy": ("lifebuoy", 1500, 2, 0, 1.0, [], ""),
 }
 
 

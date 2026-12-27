@@ -113,12 +113,14 @@ void fragment() {
 	base *= mix(0.90, 1.08, smoothstep(0.25, 0.75, body));
 	base = mix(base, mix(murk, tone * 0.8, tone_k), 0.18 * (1.0 - smoothstep(6.0, 26.0, dist)) * (1.0 - night));
 	vec3 c = base;
+	// 水纹成片：一片平的照着天，一片起着纹。满河都是道道，水就成了一张席子
+	float calm = mix(0.22, 1.0, smoothstep(0.46, 0.66, noise(vec2(p.x * 0.09 + 7.0, p.y * 0.20))));
 	// 细波：一道道窄的，近看才有
 	float fine_k = clamp(0.10 / max(aa * 2.0, 0.0001), 0.0, 1.0);
-	c = mix(c, mix(base, light, 0.55), strips(p * vec2(1.0, 1.0) + vec2(t * 0.22, 1.3), vec2(1.1, 0.17), 0.42, aa) * fine_k);
-	c = mix(c, mix(base, dark, 0.60), strips(p + vec2(t * 0.10, 5.1), vec2(1.7, 0.23), 0.40, aa) * fine_k);
-	c = mix(c, dark, strips(p + 3.7, vec2(3.6, 0.62), 0.42, aa) * thin * 0.42);
-	c = mix(c, light, strips(p * vec2(1.0, 1.0) + vec2(-t * 0.18, 0.0), vec2(2.4, 0.46), 0.34, aa) * thin * 0.46);
+	c = mix(c, mix(base, light, 0.55), strips(p * vec2(1.0, 1.0) + vec2(t * 0.22, 1.3), vec2(1.1, 0.17), 0.30, aa) * fine_k * calm);
+	c = mix(c, mix(base, dark, 0.60), strips(p + vec2(t * 0.10, 5.1), vec2(1.7, 0.23), 0.30, aa) * fine_k * calm);
+	c = mix(c, dark, strips(p + 3.7, vec2(3.6, 0.62), 0.42, aa) * thin * 0.42 * calm);
+	c = mix(c, light, strips(p * vec2(1.0, 1.0) + vec2(-t * 0.18, 0.0), vec2(2.4, 0.46), 0.34, aa) * thin * 0.46 * calm);
 	// 对岸的影子
 	float bank = step(wpos.z + wob, far_z + 9.0);
 	float hang = 0.5 + 0.5 * noise(vec2(wpos.x * 0.35, 2.0));   // 有的楼高、影子拖得长

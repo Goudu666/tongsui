@@ -214,10 +214,10 @@ func _lake_shore(x0: float, x1: float) -> void:
 			continue
 		bx("granite", a, b, 0.04, 0.2, -1.59, -1.41)
 		bx("granite", a, b, 0.8, 0.89, -1.6, -1.4)
-		var m := int(maxf(2.0, floorf((b - a) / 0.28)))
+		var m := int(maxf(2.0, floorf((b - a) / 0.40)))
 		for k in range(1, m):
 			var rx: float = lerpf(a, b, float(k) / float(m))
-			bx("granite", rx - 0.035, rx + 0.035, 0.2, 0.8, -1.54, -1.46)
+			bx(ns("granite"), rx - 0.045, rx + 0.045, 0.2, 0.8, -1.54, -1.46)      # 细柱子不投影，地上只落石柱和扶手的大影子
 	# 游船小木栈道与台阶（lake_walk = 10.8）
 	for s in 3:
 		bx("granite", 10.08, 11.52, -0.02 - s * 0.16, 0.04 - s * 0.16, -2.05 - s * 0.34, -1.65 - s * 0.34)

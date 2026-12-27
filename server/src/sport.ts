@@ -1,5 +1,6 @@
 // 体育自己的规矩：比赛照练出来的本事当场算，对手有名有姓、记得上回，会伤、会好，两个人一辈子互相赢了几回。
 // 说明见 docs/SPORT.md。练法在 content/pursuits/sport.yaml，对手和话在 content/sport.yaml，路上碰的事在 content/events/sport.yaml。
+// 下棋（过日子那条线）的输赢也借这儿：本事看见识不看身子骨，伤不着人，标记是 cs_ 打头，体育那些事不会认错人。
 // 纯函数，不依赖 Nakama。主循环（free.ts）每过一轮来问一次 sportRound，日子往前过一天来一次 sportNight。
 //
 // 没有一处要人操作：人只管点「打街道比赛」，打谁、几比几、赢没赢，都在这儿按两边的本事掷出来。
@@ -74,9 +75,12 @@ interface LifeState { versus?: { [sport: string]: SportVersus } }
 /** 到几岁还在长、几岁开始往下走、一年走多少 */
 var SPORT_PRIME: { [sport: string]: [number, number, number] } = {
   pingpong: [18, 40, 0.55], badminton: [18, 35, 0.8], run: [18, 38, 0.8], basketball: [18, 32, 0.95], football: [18, 31, 1], swim: [17, 36, 0.6],
+  chess: [20, 60, 0.3], // 棋下得老
 };
 /** 三局两胜的，一局打到几分 */
 var SPORT_SETS: { [sport: string]: number } = { pingpong: 11, badminton: 21 };
+/** 照盘算、三盘两胜的：身子骨换成见识，输了也不伤筋动骨 */
+var SPORT_MIND = ["chess"];
 var SPORT_LEVEL = 8.5;
 /** 小时候每差一岁少多少 */
 var SPORT_GREEN = 2.6;
@@ -94,6 +98,15 @@ var SPORT_PUPIL_UP = 0.8;
 /** 隔了几年算「又碰上了」 */
 var SPORT_LONG = 8;
 var SPORT_PARTS: SportPart[] = ["wrist", "shoulder", "knee", "ankle"];
+
+function sportMind(sport: string): boolean {
+  return SPORT_MIND.indexOf(sport) >= 0;
+}
+
+/** 这样运动打的标记：sp_cup；下棋是 cs_cup */
+function sportFlag(p: Person, sport: string, what: string): void {
+  lifeAddFlags(p, [(sportMind(sport) ? "cs_" : "sp_") + what]);
+}
 
 function sportOf(p: Person): PersonSport {
   if (!p.sport) p.sport = { n: {}, foes: {}, cups: {}, best: {}, scars: {}, said: [], told: [] };
@@ -117,7 +130,7 @@ function sportAge(sport: string, age: number): number {
 function sportPower(p: Person, sport: string, lv: number, age: number): number {
   var sp = p.sport, scars = 0;
   if (sp) for (var i = 0; i < SPORT_PARTS.length; i++) if ((sp.scars[SPORT_PARTS[i]] || 0) >= 2) scars++;
-  return Math.max(1, lv * SPORT_LEVEL + (p.stats.body - 5) * 1.6 + sportAge(sport, age) - scars * SPORT_SCAR - (p.needs.energy < 25 ? 5 : 0));
+  return Math.max(1, lv * SPORT_LEVEL + ((sportMind(sport) ? p.stats.mind : p.stats.body) - 5) * 1.6 + sportAge(sport, age) - scars * SPORT_SCAR - (p.needs.energy < 25 ? 5 : 0));
 }
 
 /** 跟这个人打，摸着了多少门道：连着输一回多一点，赢了就清掉 */
@@ -177,7 +190,10 @@ function sportPlay(s: LifeState, sport: string, m: SportMatch, mine: number, f: 
     var t = sportPace(sport, m.dist, mine + (freeRand(s) - 0.5) * 14), u = sportPace(sport, m.dist, his + (f.steady ? 0 : (freeRand(s) - 0.5) * 14));
     return { won: t < u, score: sportClock(t), gap: lifeClamp((u - t) / u * 8, -1, 1), sec: Math.round(t * 10) / 10 };
   }
-  if (SPORT_SETS[sport]) { // 三局两胜
+  if (sportMind(sport)) { // 三盘两胜，一盘一盘掷：差一级就看得出来
+    var o = 0.5 + lifeClamp(d * 0.012, -0.4, 0.4);
+    while (a < 2 && b < 2) if (freeRand(s) < o) a++; else b++;
+  } else if (SPORT_SETS[sport]) { // 三局两胜
     var p = 0.5 + lifeClamp(d * 0.007, -0.32, 0.32);
     while (a < 2 && b < 2) { var g = sportGame(s, p, SPORT_SETS[sport]); if (g[0] > g[1]) a++; else b++; }
   } else if (sport === "basketball") {
@@ -194,7 +210,7 @@ function sportPlay(s: LifeState, sport: string, m: SportMatch, mine: number, f: 
     b = sportGoals(s, mean * Math.exp(-lifeClamp(d * 0.022, -1.2, 1.2)));
     if (a === b) { if (freeRand(s) < 0.5 + lifeClamp(d * 0.006, -0.3, 0.3)) a++; else b++; } // 踢到分出来为止
   }
-  return { won: a > b, score: a + " 比 " + b, gap: SPORT_SETS[sport] ? (a - b) / 2 : sport === "football" ? lifeClamp((a - b) / 5, -1, 1) : lifeClamp((a - b) / (m.cup ? 30 : 9), -1, 1) };
+  return { won: a > b, score: a + " 比 " + b, gap: SPORT_SETS[sport] || sportMind(sport) ? (a - b) / 2 : sport === "football" ? lifeClamp((a - b) / 5, -1, 1) : lifeClamp((a - b) / (m.cup ? 30 : 9), -1, 1) };
 }
 
 /** 这会儿碰得上的对手：岁数对得上；差得太远的少碰，上一场刚碰过的先让开，输过还没赢回来的多碰 */
@@ -236,14 +252,14 @@ function sportNote(s: LifeState, c: Content, p: Person, f: SportFoe, r: SportSco
   else if (age - b.age >= SPORT_LONG) text = f.back;
   else if (won && b.w === 0 && b.l >= 2) { text = f.first; first = true; }
   else {
-    var own = won ? f.win : f.lose, tight = Math.abs(r.gap) < 0.2 || (!!SPORT_SETS[f.sport] && Math.abs(r.gap) <= 0.5);
+    var own = won ? f.win : f.lose, tight = Math.abs(r.gap) < 0.2 || ((!!SPORT_SETS[f.sport] || sportMind(f.sport)) && Math.abs(r.gap) <= 0.5);
     text = sp.told.indexOf(own) < 0 && freeRand(s) < 0.6 ? sportSay(s, [own], sp.told) : sportSay(s, tight && freeRand(s) < 0.6 ? a.tight : r.gap > 0.75 && freeRand(s) < 0.6 ? a.rout : r.gap < -0.75 && freeRand(s) < 0.6 ? a.beaten : won ? a.win : a.lose, sp.told);
   }
   if (won) { b.w++; delete b.run; } else { b.l++; b.run = (b.run || 0) + 1; }
   b.age = age;
   sp.last = f.id;
-  if (b.w >= 2 && b.l >= 2 && b.w + b.l >= 6) lifeAddFlags(p, ["sp_rival"]);
-  if (first) lifeAddFlags(p, ["sp_beat"]);
+  if (b.w >= 2 && b.l >= 2 && b.w + b.l >= 6) sportFlag(p, f.sport, "rival");
+  if (first) sportFlag(p, f.sport, "beat");
   return { text: text, first: first };
 }
 
@@ -283,7 +299,8 @@ function sportCup(s: LifeState, c: Content, p: Person, sport: string, m: SportMa
   }
   if (r.won) {
     var sp = sportOf(p), nth = (sp.cups[way] = (sp.cups[way] || 0) + 1);
-    lifeAddFlags(p, ["sp_cup"].concat(way.slice(-5) === "_city" ? ["sp_cup_city"] : []));
+    sportFlag(p, sport, "cup");
+    if (way.slice(-5) === "_city") sportFlag(p, sport, "cup_city");
     var line = nth > 1 ? sportSay(s, c.sport!.after[sport].again, sp.told) : cup.champ;
     return { title: cup.name + (nth > 1 ? "第" + sportNum(nth) + "个" : "") + "头名", text: line, won: true, money: cup.money, feat: nth === 1, keep: nth === 1 };
   }
@@ -292,18 +309,18 @@ function sportCup(s: LifeState, c: Content, p: Person, sport: string, m: SportMa
 }
 
 /** 两个人自己比一回，记一辈子的账。谁先到这一轮谁来掷，另一个那一轮把结果领走 */
-function sportVersus(s: LifeState, c: Content, role: Role, sport: string, age: number): PursuitMade | null {
+function sportVersus(s: LifeState, c: Content, role: Role, sport: string, age: number, often: number): PursuitMade | null {
   if (!s.versus) s.versus = {};
   var v = s.versus[sport] || (s.versus[sport] = { n: 0, qing: 0, mei: 0 }), other = lifeOther(role), ps = s.persons!, lines = c.sport!.versus[sport];
   if (!v.tell && role === "qing") {
     v.n++;
-    if (v.n % SPORT_VERSUS) return null;
+    if (v.n % often) return null;
     var d = sportPower(ps.qing, sport, pursuitLv(ps.qing, sport), age) - sportPower(ps.mei, sport, pursuitLv(ps.mei, sport), age);
     var p = 0.5 + lifeClamp(d * 0.012, -0.38, 0.38), r = freeRand(s);
     if (freeRand(s) < 0.08) v.tell = { qing: "tie", mei: "tie" };
     else if (r < p) { v.qing++; v.tell = { qing: "win", mei: "lose" }; }
     else { v.mei++; v.tell = { qing: "lose", mei: "win" }; }
-    if (v.qing + v.mei >= 10) { lifeAddFlags(ps.qing, ["sp_vs"]); lifeAddFlags(ps.mei, ["sp_vs"]); }
+    if (v.qing + v.mei >= 10) { sportFlag(ps.qing, sport, "vs"); sportFlag(ps.mei, sport, "vs"); }
   }
   var how = v.tell && v.tell[role];
   if (!how) return null;
@@ -351,7 +368,7 @@ function sportPupil(s: LifeState, c: Content, p: Person, sport: string, way: str
     return { title: r.score + " 赢" + kid.name, text: kid.name + sportSay(s, k.hold, sp.told), won: true, keep: false };
   }
   at.i++; at.k = 0; at.t = 0;
-  lifeAddFlags(p, ["sp_taught"]);
+  sportFlag(p, sport, "taught");
   return { title: "教出来的" + kid.name, text: kid.leave, won: true, feat: true };
 }
 
@@ -411,9 +428,9 @@ function sportRound(x: PursuitCtx): ReturnType<NonNullable<PursuitHooks["round"]
   var s = x.s, c = x.c, p = s.persons![x.role], sport = x.id, way = x.way;
   if (!c.sport || !SPORT_PRIME[sport]) return null;
   var sp = sportOf(p), n = (sp.n[way.id] = (sp.n[way.id] || 0) + 1), m = c.sport.matches[way.id];
-  if (x.lv >= 10) lifeAddFlags(p, ["sp_ten"]);
-  if (sp.hurt && --sp.hurt.left <= 0) return { say: sportWell(c, p)! };
-  if (!sp.hurt) {
+  if (x.lv >= 10) sportFlag(p, sport, "ten");
+  if (sp.hurt && !sportMind(sport) && --sp.hurt.left <= 0) return { say: sportWell(c, p)! };
+  if (!sp.hurt && !sportMind(sport)) {
     var at = sportRisk(s, c, p, sport, way, x.age);
     if (at) {
       sp.scars[at] = (sp.scars[at] || 0) + 1;
@@ -430,7 +447,7 @@ function sportRound(x: PursuitCtx): ReturnType<NonNullable<PursuitHooks["round"]
     }
     made = m.cup ? sportCup(s, c, p, sport, m, way.id, x.age, mine) : sportSingle(s, c, p, sport, m, x.age, mine);
   }
-  if (!made && x.duo && !(m && (m.pair || m.cup))) made = sportVersus(s, c, x.role, sport, x.age);
+  if (!made && x.duo && !(m && (m.pair || m.cup))) made = sportVersus(s, c, x.role, sport, x.age, way.who === "duo" && sportMind(sport) ? 2 : SPORT_VERSUS); // 坐下来就是为了下这一盘的，勤一点
   if (!made && !m) made = sportDrill(s, c, p, sport, way.id, x.lv, x.age);
   if (!made) made = sportPupil(s, c, p, sport, way.id, x.age, mine) || sportBit(c, p, way.id);
   if (made) return { made: made };

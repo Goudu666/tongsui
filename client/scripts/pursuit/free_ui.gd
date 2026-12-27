@@ -779,7 +779,7 @@ func _show_level(d: Dictionary) -> void:
 func _show_made(d: Dictionary) -> void:
 	var h := T.hobby(m.content, str(d.id))
 	var pic: Control = null
-	if str(h.get("line", "")) == "paint" and d.made.get("work") is Dictionary and ResourceLoader.exists(PAINT_ART):
+	if (str(h.get("line", "")) == "paint" or str(d.id) == "photo") and d.made.get("work") is Dictionary and ResourceLoader.exists(PAINT_ART):
 		pic = Control.new()
 		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var hung: Control = load(PAINT_ART).show_on(pic, d.made.work, false)

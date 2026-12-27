@@ -543,6 +543,8 @@ function freeView(s: LifeState, c: Content): any {
     if (vs && vs.n) who[r].vs = [vs[r], vs[lifeOther(r)]];
     if (hurt && c.sport && c.sport.hurts[hurt.at]) who[r].hurt = [c.sport.hurts[hurt.at].name, hurt.left];
     if (m) who[r].make = [m.title, Math.floor((((e && e.wip && e.wip[m.id]) || 0) / m.rounds) * 100), m.rounds];
+    var wait = def && !d.hear ? pursuitDue(s.persons![r], def, e, lifeAgeAt(s.turn)) : null;
+    if (wait) who[r].wait = wait; // 养着的花、泡着的酒：往前过几年才等得到
   }
   var out: any = { day: f.day, min: Math.floor(f.min), night: f.night > 0, who: who };
   if (f.ask) out.ask = { by: f.ask.by, left: Math.max(0, f.ask.due - f.day), more: FREE_MORE - f.ask.more };

@@ -55,6 +55,7 @@ var _page := ""
 var _toast_alpha := 0.0
 var _acts := {}
 var _dids := {}  ## role -> 看过的最后一条 did 的序号（一回一回做的事）
+var _rounds := {}  ## role -> 爱好做到第几轮了（WORLD 的 pursuit.who[谁].k）
 var _money := -1
 var _other_chosen := false
 var _paired := false  ## 这会儿两人正搭伴做同一件事（world_state 里 actors[我].tg）
@@ -220,6 +221,15 @@ func _on_world_state(data: Dictionary) -> void:
 		if _money >= 0 and m > _money:
 			audio.cue("coin")
 		_money = m
+	# 练着练着头上冒出一首歌的名字：手上就弹那一首
+	var hobby: Variant = data.get("pursuit")
+	if hobby is Dictionary and hobby.get("who") is Dictionary:
+		for r: String in hobby.who:
+			var one: Dictionary = hobby.who[r]
+			var k := int(one.get("k", 0))
+			if _rounds.has(r) and int(_rounds[r]) != k and one.get("last") is Dictionary:
+				audio.work.named(r, str(one.last.get("say", "")))
+			_rounds[r] = k
 	# 默契事件里对方选好了：听得见 TA 开了口，听不出 TA 说的是什么
 	var ev: Variant = data.get("event")
 	if ev is Dictionary and str(ev.get("kind", "")) == "mirror" and ev.get("chosen") is Dictionary:
@@ -349,6 +359,8 @@ func _process(delta: float) -> void:
 			_watch_feet(str(r), fig, pos, r == me, gain if actor.visible else 0.0, delta)
 		elif moved > 0.0 and moved < 80.0 and bool(actor.get("walking")) and actor.visible:
 			audio.step(str(r), pos, moved, r == me, gain)
+	var works: Variant = life.get("works")
+	audio.work.written(works if works is Array else [])
 	audio.work.watch(figures, me, spots, near, delta, _acts)
 
 

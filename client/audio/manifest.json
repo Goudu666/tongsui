@@ -2181,12 +2181,341 @@
    "peak": -4.0,
    "bytes": 10638
   },
+  "sfx/made_again.ogg": {
+   "seconds": 20.8,
+   "lufs": -22.0,
+   "peak": -3.5,
+   "loop": false,
+   "bytes": 94816
+  },
+  "sfx/made_ahead.ogg": {
+   "seconds": 26.863,
+   "lufs": -22.0,
+   "peak": -5.9,
+   "loop": false,
+   "bytes": 110742
+  },
+  "sfx/made_beat.ogg": {
+   "seconds": 18.743,
+   "lufs": -22.0,
+   "peak": -6.1,
+   "loop": false,
+   "bytes": 87195
+  },
+  "sfx/made_bit.ogg": {
+   "seconds": 11.145,
+   "lufs": -22.0,
+   "peak": -10.9,
+   "loop": false,
+   "bytes": 55413
+  },
+  "sfx/made_cabbage.ogg": {
+   "seconds": 16.6,
+   "lufs": -22.0,
+   "peak": -10.1,
+   "loop": false,
+   "bytes": 84060
+  },
+  "sfx/made_chair.ogg": {
+   "seconds": 24.85,
+   "lufs": -22.0,
+   "peak": -5.0,
+   "loop": false,
+   "bytes": 106140
+  },
+  "sfx/made_deaf.ogg": {
+   "seconds": 24.457,
+   "lufs": -22.0,
+   "peak": -6.5,
+   "loop": false,
+   "bytes": 102125
+  },
+  "sfx/made_dodge.ogg": {
+   "seconds": 16.362,
+   "lufs": -22.0,
+   "peak": -7.5,
+   "loop": false,
+   "bytes": 69918
+  },
+  "sfx/made_door.ogg": {
+   "seconds": 25.6,
+   "lufs": -22.0,
+   "peak": -7.9,
+   "loop": false,
+   "bytes": 126551
+  },
+  "sfx/made_half.ogg": {
+   "seconds": 24.457,
+   "lufs": -22.0,
+   "peak": -5.6,
+   "loop": false,
+   "bytes": 103168
+  },
+  "sfx/made_horn.ogg": {
+   "seconds": 19.861,
+   "lufs": -22.0,
+   "peak": -6.3,
+   "loop": false,
+   "bytes": 96346
+  },
+  "sfx/made_hush.ogg": {
+   "seconds": 26.863,
+   "lufs": -27.0,
+   "peak": -10.3,
+   "loop": false,
+   "bytes": 77815
+  },
+  "sfx/made_kite.ogg": {
+   "seconds": 21.6,
+   "lufs": -22.0,
+   "peak": -10.9,
+   "loop": false,
+   "bytes": 100739
+  },
+  "sfx/made_knock.ogg": {
+   "seconds": 21.6,
+   "lufs": -22.4,
+   "peak": -3.0,
+   "loop": false,
+   "bytes": 101196
+  },
+  "sfx/made_lamp.ogg": {
+   "seconds": 24.85,
+   "lufs": -22.0,
+   "peak": -7.0,
+   "loop": false,
+   "bytes": 102586
+  },
+  "sfx/made_lastbus.ogg": {
+   "seconds": 17.136,
+   "lufs": -22.0,
+   "peak": -7.1,
+   "loop": false,
+   "bytes": 75001
+  },
+  "sfx/made_lover.ogg": {
+   "seconds": 25.6,
+   "lufs": -22.0,
+   "peak": -4.1,
+   "loop": false,
+   "bytes": 112930
+  },
+  "sfx/made_moon.ogg": {
+   "seconds": 26.863,
+   "lufs": -22.0,
+   "peak": -4.7,
+   "loop": false,
+   "bytes": 116982
+  },
+  "sfx/made_names.ogg": {
+   "seconds": 26.215,
+   "lufs": -22.0,
+   "peak": -6.8,
+   "loop": false,
+   "bytes": 110825
+  },
+  "sfx/made_onion.ogg": {
+   "seconds": 17.6,
+   "lufs": -22.0,
+   "peak": -3.7,
+   "loop": false,
+   "bytes": 71124
+  },
+  "sfx/made_paper.ogg": {
+   "seconds": 16.145,
+   "lufs": -22.0,
+   "peak": -5.7,
+   "loop": false,
+   "bytes": 83666
+  },
+  "sfx/made_pigeon.ogg": {
+   "seconds": 13.6,
+   "lufs": -22.0,
+   "peak": -6.4,
+   "loop": false,
+   "bytes": 60963
+  },
+  "sfx/made_pinky.ogg": {
+   "seconds": 22.47,
+   "lufs": -22.0,
+   "peak": -4.5,
+   "loop": false,
+   "bytes": 104009
+  },
+  "sfx/made_platform.ogg": {
+   "seconds": 22.47,
+   "lufs": -22.0,
+   "peak": -7.4,
+   "loop": false,
+   "bytes": 117310
+  },
+  "sfx/made_river.ogg": {
+   "seconds": 24.457,
+   "lufs": -22.0,
+   "peak": -10.5,
+   "loop": false,
+   "bytes": 120880
+  },
+  "sfx/made_roof.ogg": {
+   "seconds": 23.418,
+   "lufs": -22.0,
+   "peak": -6.2,
+   "loop": false,
+   "bytes": 92667
+  },
+  "sfx/made_sack.ogg": {
+   "seconds": 22.47,
+   "lufs": -22.0,
+   "peak": -5.2,
+   "loop": false,
+   "bytes": 107609
+  },
+  "sfx/made_scrap.ogg": {
+   "seconds": 11.243,
+   "lufs": -22.0,
+   "peak": -6.2,
+   "loop": false,
+   "bytes": 50270
+  },
+  "sfx/made_sketch.ogg": {
+   "seconds": 10.464,
+   "lufs": -22.0,
+   "peak": -6.8,
+   "loop": false,
+   "bytes": 44334
+  },
+  "sfx/made_sleep.ogg": {
+   "seconds": 29.426,
+   "lufs": -22.0,
+   "peak": -3.8,
+   "loop": false,
+   "bytes": 122628
+  },
+  "sfx/made_snow.ogg": {
+   "seconds": 17.252,
+   "lufs": -22.0,
+   "peak": -7.4,
+   "loop": false,
+   "bytes": 74496
+  },
   "sfx/made_song.ogg": {
    "seconds": 5.2,
    "lufs": -18.0,
    "peak": -5.2,
    "loop": false,
    "bytes": 52222
+  },
+  "sfx/made_stairs.ogg": {
+   "seconds": 28.267,
+   "lufs": -22.0,
+   "peak": -3.0,
+   "loop": false,
+   "bytes": 121093
+  },
+  "sfx/made_steps.ogg": {
+   "seconds": 16.6,
+   "lufs": -22.0,
+   "peak": -8.2,
+   "loop": false,
+   "bytes": 67000
+  },
+  "sfx/made_stone.ogg": {
+   "seconds": 23.418,
+   "lufs": -22.0,
+   "peak": -9.7,
+   "loop": false,
+   "bytes": 112334
+  },
+  "sfx/made_sun.ogg": {
+   "seconds": 23.418,
+   "lufs": -22.0,
+   "peak": -11.2,
+   "loop": false,
+   "bytes": 111859
+  },
+  "sfx/made_table.ogg": {
+   "seconds": 23.418,
+   "lufs": -22.0,
+   "peak": -7.4,
+   "loop": false,
+   "bytes": 104677
+  },
+  "sfx/made_tide.ogg": {
+   "seconds": 15.767,
+   "lufs": -27.0,
+   "peak": -9.6,
+   "loop": false,
+   "bytes": 47886
+  },
+  "sfx/made_tin.ogg": {
+   "seconds": 19.378,
+   "lufs": -22.0,
+   "peak": -6.8,
+   "loop": false,
+   "bytes": 86711
+  },
+  "sfx/made_trash.ogg": {
+   "seconds": 15.691,
+   "lufs": -22.0,
+   "peak": -6.5,
+   "loop": false,
+   "bytes": 79405
+  },
+  "sfx/made_umbrella.ogg": {
+   "seconds": 20.8,
+   "lufs": -22.0,
+   "peak": -6.2,
+   "loop": false,
+   "bytes": 97969
+  },
+  "sfx/made_unload.ogg": {
+   "seconds": 25.6,
+   "lufs": -22.0,
+   "peak": -10.8,
+   "loop": false,
+   "bytes": 130347
+  },
+  "sfx/made_usual.ogg": {
+   "seconds": 18.743,
+   "lufs": -22.0,
+   "peak": -5.4,
+   "loop": false,
+   "bytes": 98832
+  },
+  "sfx/made_wage.ogg": {
+   "seconds": 17.671,
+   "lufs": -22.0,
+   "peak": -6.5,
+   "loop": false,
+   "bytes": 88698
+  },
+  "sfx/made_wed.ogg": {
+   "seconds": 14.725,
+   "lufs": -22.0,
+   "peak": -10.9,
+   "loop": false,
+   "bytes": 73478
+  },
+  "sfx/made_whose_f.ogg": {
+   "seconds": 24.457,
+   "lufs": -22.0,
+   "peak": -7.3,
+   "loop": false,
+   "bytes": 114336
+  },
+  "sfx/made_whose_m.ogg": {
+   "seconds": 24.457,
+   "lufs": -22.0,
+   "peak": -9.0,
+   "loop": false,
+   "bytes": 110349
+  },
+  "sfx/made_wide.ogg": {
+   "seconds": 25.6,
+   "lufs": -22.0,
+   "peak": -5.4,
+   "loop": false,
+   "bytes": 115382
   },
   "sfx/miss.ogg": {
    "seconds": 2.029,
@@ -2229,45 +2558,45 @@
   },
   "sfx/play_guitar_good.ogg": {
    "seconds": 20.211,
-   "lufs": -22.2,
-   "peak": -4.4,
+   "lufs": -22.1,
+   "peak": -3.7,
    "loop": true,
-   "bytes": 126342
+   "bytes": 115166
   },
   "sfx/play_guitar_mid.ogg": {
    "seconds": 22.857,
-   "lufs": -22.2,
-   "peak": -3.9,
+   "lufs": -22.1,
+   "peak": -4.5,
    "loop": true,
-   "bytes": 143207
+   "bytes": 131634
   },
   "sfx/play_guitar_raw.ogg": {
    "seconds": 26.667,
-   "lufs": -22.2,
-   "peak": -3.0,
+   "lufs": -22.1,
+   "peak": -3.2,
    "loop": true,
-   "bytes": 103707
+   "bytes": 100127
   },
   "sfx/play_huqin_good.ogg": {
    "seconds": 24.0,
-   "lufs": -24.3,
-   "peak": -11.0,
+   "lufs": -22.1,
+   "peak": -11.7,
    "loop": true,
-   "bytes": 137485
+   "bytes": 131013
   },
   "sfx/play_huqin_mid.ogg": {
    "seconds": 26.667,
-   "lufs": -24.2,
-   "peak": -10.9,
+   "lufs": -22.1,
+   "peak": -11.8,
    "loop": true,
-   "bytes": 152044
+   "bytes": 143664
   },
   "sfx/play_huqin_raw.ogg": {
    "seconds": 32.0,
-   "lufs": -24.2,
-   "peak": -10.1,
+   "lufs": -22.1,
+   "peak": -9.1,
    "loop": true,
-   "bytes": 108511
+   "bytes": 100068
   },
   "sfx/play_piano_good.ogg": {
    "seconds": 21.333,

@@ -147592,7 +147592,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "775d2bf0057d",
+ "version": "b7fa6378305f",
  "drama": {
   "recall": {
    "letter": {
@@ -161261,6 +161261,99 @@ var CONTENT: Content = {
     "menu": false
    },
    {
+    "id": "ginkgo_walk",
+    "label": "银杏道上走走",
+    "minutes": 40,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 11
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 8
+     },
+     "bond": {
+      "close": 2
+     },
+     "text": "数着树往里走，数到钟楼底下，你说二十，TA 说十九。返回去又数了一遍。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "class_listen",
+    "label": "旁听一堂课",
+    "minutes": 90,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 6,
+     "hours": [
+      480,
+      1230
+     ]
+    },
+    "needs": {
+     "energy": -8,
+     "mood": 1
+    },
+    "stats": {
+     "mind": 0.36
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "听不懂的地方，TA 在本子边上画了个小人，正挠头。你给小人添了个伴儿。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "lab_note",
+    "label": "给实验记数",
+    "minutes": 60,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 12,
+     "hours": [
+      480,
+      1290
+     ]
+    },
+    "needs": {
+     "energy": -7,
+     "mood": 2
+    },
+    "stats": {
+     "mind": 0.24
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "一个报数，一个往本子上写。念到最后一个，瓶子里的水变了颜色。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
     "id": "lane_stroll",
     "label": "往林荫道里走走",
     "minutes": 40,
@@ -164542,6 +164635,20 @@ var CONTENT: Content = {
      "minAge": 5
     },
     "far": false
+   },
+   {
+    "id": "campus",
+    "name": "大学校园",
+    "index": 34,
+    "top": 68000,
+    "width": 3500,
+    "floors": [
+     68760
+    ],
+    "unlock": {
+     "minAge": 6
+    },
+    "far": false
    }
   ],
   "zones": [
@@ -164944,6 +165051,54 @@ var CONTENT: Content = {
      1000,
      54360,
      1000,
+     420
+    ]
+   },
+   {
+    "id": "cam_lane",
+    "name": "银杏道",
+    "scene": "campus",
+    "floor": 0,
+    "span": [
+     0,
+     1460
+    ],
+    "rect": [
+     0,
+     68360,
+     1460,
+     420
+    ]
+   },
+   {
+    "id": "cam_hall",
+    "name": "阶梯教室",
+    "scene": "campus",
+    "floor": 0,
+    "span": [
+     1460,
+     2380
+    ],
+    "rect": [
+     1460,
+     68360,
+     920,
+     420
+    ]
+   },
+   {
+    "id": "cam_lab",
+    "name": "研究所",
+    "scene": "campus",
+    "floor": 0,
+    "span": [
+     2380,
+     3500
+    ],
+    "rect": [
+     2380,
+     68360,
+     1120,
      420
     ]
    },
@@ -167218,6 +167373,61 @@ var CONTENT: Content = {
      "read"
     ],
     "action": "bus_round"
+   },
+   {
+    "id": "cam_ginkgo",
+    "zone": "cam_lane",
+    "scene": "campus",
+    "at": [
+     800,
+     68760
+    ],
+    "actions": [
+     "ginkgo_walk"
+    ],
+    "action": "ginkgo_walk"
+   },
+   {
+    "id": "cam_bench",
+    "zone": "cam_lane",
+    "scene": "campus",
+    "at": [
+     1250,
+     68760
+    ],
+    "actions": [
+     "wait_sit",
+     "chat"
+    ],
+    "action": "wait_sit"
+   },
+   {
+    "id": "cam_seat",
+    "zone": "cam_hall",
+    "scene": "campus",
+    "at": [
+     2015,
+     68760
+    ],
+    "actions": [
+     "class_listen",
+     "study",
+     "learn_english"
+    ],
+    "action": "class_listen"
+   },
+   {
+    "id": "cam_bench_lab",
+    "zone": "cam_lab",
+    "scene": "campus",
+    "at": [
+     2790,
+     68760
+    ],
+    "actions": [
+     "lab_note"
+    ],
+    "action": "lab_note"
    },
    {
     "id": "cinema_poster",
@@ -170159,6 +170369,21 @@ var CONTENT: Content = {
     "ride": 0
    },
    {
+    "id": "across.to_campus",
+    "scene": "across",
+    "at": [
+     4560,
+     10760
+    ],
+    "to": "campus",
+    "arrive": [
+     160,
+     68760
+    ],
+    "label": "进大学",
+    "ride": 0
+   },
+   {
     "id": "arcade.to_cinema",
     "scene": "arcade",
     "at": [
@@ -170291,6 +170516,21 @@ var CONTENT: Content = {
      46760
     ],
     "label": "动物园下车",
+    "ride": 0
+   },
+   {
+    "id": "campus.to_across",
+    "scene": "campus",
+    "at": [
+     100,
+     68760
+    ],
+    "to": "across",
+    "arrive": [
+     4560,
+     10760
+    ],
+    "label": "出校门",
     "ride": 0
    },
    {
@@ -171212,7 +171452,7 @@ var CONTENT: Content = {
   "stride": 2000,
   "size": [
    5600,
-   68000
+   70000
   ],
   "spawn": {
    "qing": [

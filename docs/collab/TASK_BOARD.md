@@ -150,6 +150,7 @@
 | `T-SCN-34` | 场景画面第二轮，治「太碎」：地砖缝、路沿、栏杆、落叶、书架、云和水纹都收一道；庙会、海河边、长城、批发市场、动物园、图书馆、花堤重新归置；再添四件实拍道具 | `[CLAUDE]` | `client/shaders/3d/**`, `client/scripts/world3d/{set3d,place3d,fair3d,river3d,greatwall3d,market3d,zoo3d,park3d,library3d,blossom3d,bus3d}.gd`, `tools/art/build_scans.py` | `T-SCN-33` | `DONE` | 136 张平均 8.81 → 8.90，庙会 7.81 → 8.09。还欠见 [`SCENE_CRAFT.md`](../SCENE_CRAFT.md)「第二轮」 |
 | `T-SCN-35` | 场景画面第三轮，找「太碎」的根：细条不落影、树影收成圆团、远处分两层化淡、人身后飘云影；白天的太阳调暖、影子调凉；公交换胶皮地板和蓝座椅，长城改青砖加黄栌，动物园门口摆石象和烤红薯，庙会地面调暖、添小黄鸭和茶几 | `[CLAUDE]` | `client/shaders/3d/**`, `client/scripts/world3d/{kit3d,set3d,stage3d,look3d,bus3d,greatwall3d,zoo3d,fair3d}.gd`, `tools/art/build_scans.py` | `T-SCN-34` | `DONE` | 136 张平均 8.90 → 8.99，长城 8.65 → 9.03，公交 8.26 → 8.58。还欠见 [`SCENE_CRAFT.md`](../SCENE_CRAFT.md)「第三轮」 |
 | `T-SCN-36` | 场景画面第四轮，雨和雪各配一套天色和灯光：湿地照得出摊子和人，雨丝、雪片分远近；进图头九秒没有雪的毛病 | `[CLAUDE]` | `client/scripts/world/weather.gd`, `client/scripts/world3d/{stage3d,look3d,set3d,zoo3d}.gd`, `client/shaders/3d/{surface.gdshader,set_light.gdshaderinc}` | `T-SCN-35` | `DONE` | 冬天室外十六张 8.82 → 8.93。见 [`SCENE_CRAFT.md`](../SCENE_CRAFT.md)「第四轮」 |
+| `T-SCN-37` | 新图「大学校园」：银杏道、钟楼、阶梯教室、研究所的实验室，从河对岸的大学门口进；四季换样，四个取景点 | `[CLAUDE]` | `client/scripts/world3d/{campus3d,shore3d,blossom3d}.gd`, `content/maps/{campus,across}.yaml`, `content/map.yaml`, `client/art/scenes/campus_*`, `tools/art/{build_scans,folks}.py` | — | `PR_OPEN` | 协议、存档不变，图排在 `SCENE_ORDER` 最后。`T-CNT-30` 要的「大学教室和研究所里头」有了：点位 `cam_seat`（阶梯教室头两排，坐着写）、`cam_bench_lab`（实验台后头，坐着写）、`cam_ginkgo`、`cam_bench`。上课、去实验室的 `duty.spot` 和学习爱好的 `spots` 还指着 `uni_gate`，要不要挪进来由玩法那边定 |
 
 ---
 
@@ -172,7 +173,7 @@
 | `T-AUD-30` | 练琴的声音：同一支曲子，生手和十级听着不一样 | Tongsui Pt.2 | `client/audio/sfx/play_*.ogg`, `client/scripts/audio/work_sound.gd` | `T-GP-32` | `DONE` | 吉他、钢琴、二胡、男声女声、合唱各三段（八小节循环，按级数换），写成一首歌的收尾 `made_song`，台上鞠躬有掌声。声音跟着小人手上的动作走，`content/pursuits/music.yaml` 不用改。做法见 `docs/AUDIO.md` 第 6 节 |
 | `T-AUD-42` | **给 Pt.2 的单子**：过日子四样的声音：下锅、切菜、砂锅咕嘟；喷壶、剪刀、松土；落子（木子、石子两种）、按快棋钟；快门、过片、暗房的水声 | Tongsui Pt.2 | `client/audio/sfx/**`, `client/scripts/audio/**` | `T-GP-42` | `OPEN` | 现在照借来的行动响（做饭 `cook`、养花 `flowers`、下棋 `chess`），照相没有声音 |
 | `T-AUD-31` | 羽毛球和下水游泳出声；二十二首歌加层次、手机外放不空、鼓和贝斯补音质 | Tongsui Pt.2 | `tools/audio/songs/**`, `client/audio/{songs,sfx}/**`, `client/scripts/audio/work_sound.gd` | `T-AUD-30` | `DONE` | 哪首加了什么、为什么有的不加、量法，见 `docs/AUDIO_STUDY.md` 第 6 节。歌单 39.6 MB，预算 40 |
-| `T-AUD-32` | 玩家写的歌各有各的曲子：写成那一下、往后练琴、台上弹、街上有人哼，响的是那首歌，不是一律弹主题 | Tongsui Pt.2 | `tools/audio/songs/made.py`, `client/audio/sfx/made_*.ogg`, `client/scripts/audio/work_sound.gd` | `T-GP-32` | `IN_PROGRESS` | 照 `content/pursuits/music.yaml` 里 `tag: song` 的歌名和那句词写曲，不改内容文件 |
+| `T-AUD-32` | 玩家写的歌各有各的曲子：写成那一下、往后练琴、台上弹、街上有人哼，响的是那首歌，不是一律弹主题 | Tongsui Pt.2 | `tools/audio/songs/made.py`, `client/audio/sfx/made_*.ogg`, `client/scripts/audio/work_sound.gd` | `T-GP-32` | `DONE` | 照 `content/pursuits/music.yaml` 里 `tag: song` 的歌名和那句词写曲，不改内容文件。以后加歌要跟着谱曲，单测看着；做法在 `docs/AUDIO.md` 第 6 节 |
 
 ---
 

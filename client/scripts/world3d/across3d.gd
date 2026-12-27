@@ -25,6 +25,22 @@ var _screen_bands: Array = []       ## [MeshInstance3D, base_y, phase]
 var _drift_spring: Array = []       ## [MeshInstance3D, base_pos, phase, speed]
 
 
+## 玻璃里头点着灯的墙、地、水：不吃外头的光影，白天隔着玻璃也是亮堂堂的一间（平涂，比打灯省）
+const LIT := {
+	"lit_tile": "#7fc6cf", "lit_grout": "#62aebd", "lit_pool": "#2795ba", "lit_glint": "#c8eeee", "lit_sky": "#eefaf0",
+	"lit_lobby": "#d9a566", "lit_lobby2": "#c08a50", "lit_floor": "#a87848", "lit_wood": "#8a4e2a", "lit_wood2": "#ad6f3c", "lit_ceiling": "#ecc88e",
+}
+
+
+func _mat(key: String) -> Material:
+	if LIT.has(key) and not _mats.has(key):
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.albedo_color = Color(str(LIT[key]))
+		_mats[key] = m
+	return super._mat(key)
+
+
 func build(sc: Dictionary, p_look: String, season: String) -> void:
 	_rng.seed = 20261201
 	look = p_look
@@ -50,7 +66,9 @@ func build(sc: Dictionary, p_look: String, season: String) -> void:
 		"palace_trim": [0, "#fff6e2", "#000000", Vector2.ONE, 0.85, 0.15, 0.0, 0.0, 0.0],
 		"aqua_tile": [2, "#9fd6dc", "#d8f0f0", Vector2(0.24, 0.12), 0.5, 0.3, 0.1, 0.02, 0.0],
 		"mural": [0, "#ffffff", "#000000", Vector2.ONE, 0.8, 0.0, 0.0, 0.0, 0.0],
-		"pool": [0, "#6fb3c8", "#000000", Vector2.ONE, 0.1, 0.0, 0.0, 0.0, 0.0],
+		"pool_sign": [0, "#1f6f94", "#000000", Vector2.ONE, 0.7, 0.1, 0.0, 0.0, 0.0],
+		"swim_skin": [0, "#f0c3a0", "#000000", Vector2.ONE, 0.8, 0.0, 0.0, 0.0, 0.0],
+		"cap_yellow": [0, "#f2b53a", "#000000", Vector2.ONE, 0.7, 0.0, 0.0, 0.0, 0.0],
 	}
 	extra_glow = {"screen": [0.7, "#5f8fd0"], "mall_lamp": [0.8, "#ffd9a0"], "mall_wall": [0.46, "#e08a48"], "mall_in": [0.36, "#c8783c"], "mall_floor": [0.30, "#b86a34"]}
 	extra_mats["screen"] = [0, "#283c55", "#000000", Vector2.ONE, 0.3, 0.0, 0.0, 0.0, 0.0]
@@ -68,6 +86,7 @@ func build(sc: Dictionary, p_look: String, season: String) -> void:
 	_commit(self)
 	_factory_eras(5.1, 12.4)
 	_office_eras(48.1, 56.0)
+	_palace_eras()
 	_mall_screen()
 	_dynamic_parts()
 	for mi in find_children("vitrine", "MeshInstance3D", true, false):
@@ -89,7 +108,6 @@ func _props() -> void:
 	prop("scooter", Vector3(16.3, 0, -1.0))
 	prop("bicycle", Vector3(22.6, 0, -1.1), -0.06)
 	prop("bicycle", Vector3(23.5, 0, -1.25), 0.1)
-	prop("vending", Vector3(20.6, 0, -1.2))
 	prop("scooter", Vector3(37.4, 0, -1.0), 3.2)
 	prop("trash_bins", Vector3(36.2, 0, -1.2))
 	prop("boxes", Vector3(38.6, 0, -1.2))
@@ -211,6 +229,9 @@ func _youth_palace(x0: float, x1: float) -> void:
 		var px := x0 + 0.2 + i * (pool0 - x0 - 0.4) / n
 		bx("palace_trim", px - 0.16, px + 0.16, 0.18, FLOOR_H - 0.35, z - 0.25, z + 0.05)
 		bx("granite", px - 0.22, px + 0.22, 0.18, 0.4, z - 0.3, z + 0.1)
+		# 柱子上一班一块牌子
+		bx("mural", px - 0.12, px + 0.12, 1.35, 2.2, z + 0.05, z + 0.08, Color(["#d9485f", "#2e8b7a", "#e39a2d", "#3f78a8"][i]))
+		_label(["音\n乐", "美\n术", "舞\n蹈", "棋\n艺"][i], Vector3(px, 1.775, z + 0.085), 0.0048, Color("#fff6e2"))
 	_dry(Vector3(x0, -0.05, z - 2.9), Vector3(pool0, FLOOR_H - 0.36, z + 0.1))
 	for wx: float in [x0 + 0.5, x0 + 1.02]:
 		bx("wood_red", wx, wx + 0.49, 0.18, 2.3, z - 2.72, z - 2.66)
@@ -230,25 +251,116 @@ func _youth_palace(x0: float, x1: float) -> void:
 	bx("palace_trim", pool0, x1, 0.0, 0.5, z, z + 0.05)
 	wall("palace_trim", pool0, x1, 0.0, 4.6, z, 0.3, [Rect2(pool0 + 0.25, 0.5, x1 - pool0 - 0.5, 3.4)])
 	bx("vitrine", pool0 + 0.25, x1 - 0.25, 0.5, 3.9, z - 0.2, z - 0.19)
-	_room(pool0 + 0.3, x1 - 0.3, 0.0, 4.2, z, 6.0, "aqua_tile", "aqua_tile")
-	bx("pool", pool0 + 0.4, x1 - 0.4, 0.0, 0.03, z - 5.6, z - 1.0)
+	_room(pool0 + 0.3, x1 - 0.3, 0.0, 4.2, z, 6.0, "lit_tile", "lit_tile")
+	_pool_hall(pool0 + 0.3, x1 - 0.3, z)
 	bx("palace_trim", pool0, x1, 4.6, 5.0, z - 6.2, z + 0.05)
 	# 玻璃分格；池子里两道浮标、墙上一条蓝腰线、救生圈、扶梯
 	bx("metal_white", (pool0 + x1) / 2.0 - 0.025, (pool0 + x1) / 2.0 + 0.025, 0.5, 3.9, z - 0.22, z - 0.16)
 	bx("metal_white", pool0 + 0.25, x1 - 0.25, 2.55, 2.6, z - 0.22, z - 0.16)
-	bx("pool", pool0 + 0.3, x1 - 0.3, 1.5, 1.72, z - 5.99, z - 5.96)
-	for li in 2:
-		var lx := pool0 + 0.85 + li * 0.7
-		var lz := z - 5.5
-		while lz < z - 1.1:
-			bx("sign_red" if int((lz - z) * 5.0) % 2 == 0 else "metal_white", lx, lx + 0.07, 0.03, 0.08, lz, lz + 0.18)
-			lz += 0.2
-	for rx in [pool0 + 1.62, pool0 + 1.98]:
-		tube("chrome", PackedVector3Array([Vector3(rx, 0.0, z - 1.3), Vector3(rx, 0.75, z - 1.25), Vector3(rx, 0.8, z - 0.95), Vector3(rx, 0.0, z - 0.85)]), 0.022, 6)
-	_label("游泳馆", Vector3((pool0 + x1) / 2.0, 4.25, z + 0.01), 0.0055, Color("#b53a30"))
+	# 门头：一块蓝底白字的牌子，底下一道浪
+	bx("pool_sign", pool0 + 0.3, x1 - 0.3, 4.0, 4.5, z + 0.05, z + 0.1)
+	_wave("palace_trim", pool0 + 0.36, x1 - 0.36, 4.07, 0.035, z + 0.105)
+	_label("游 泳 馆", Vector3((pool0 + x1) / 2.0, 4.29, z + 0.11), 0.0062, Color("#fff6e2"))
 	_add_lamp(Vector3((pool0 + x1) / 2.0, 3.0, z - 2.6), Color(0.86, 0.95, 1.0), 7.0, 2.2, 0.35)
 	_lamp_wall(Vector3(mid, FLOOR_H - 0.45, z - 1.4))
 	_tree(Vector3(x0 + 0.4, 0, -0.9), 1.05, "huai")
+
+
+## 一道浪：细细一条起伏的带子，立着贴在墙上
+func _wave(key: String, x0: float, x1: float, y: float, amp: float, z: float, thick := 0.03) -> void:
+	var n := maxi(8, int((x1 - x0) / 0.11))
+	var pts := PackedVector3Array()
+	for i in n + 1:
+		var u := float(i) / n
+		pts.append(Vector3(lerpf(x0, x1, u), y + sin(u * (x1 - x0) * 7.0) * amp, z))
+	tube(key, pts, thick * 0.5, 4)
+
+
+## 游泳馆里头：水面抬到窗台那么高，站在街上就看得见一池蓝水、浮标、三个戴泳帽的孩子；
+## 后墙上一排高窗透亮，墙上画着浪，挂着救生圈和「水深」牌子
+func _pool_hall(x0: float, x1: float, z: float) -> void:
+	var back := z - 6.0
+	var top := 0.46
+	# 池沿和水
+	bx("palace_trim", x0, x1, 0.0, top + 0.05, z - 0.95, z - 0.6)
+	bx("lit_pool", x0, x1, 0.0, top, back + 0.5, z - 0.95)
+	bx("palace_trim", x0, x1, 0.0, top + 0.12, back, back + 0.5)
+	# 水面上的光：长短不一的亮条，近的宽、远的窄
+	for i in 16:
+		var lz := z - 1.15 - i * 0.27
+		var cx := x0 + 0.2 + fmod(i * 0.77, 1.0) * (x1 - x0 - 0.7)
+		var w := 0.16 + fmod(i * 0.41, 0.3)
+		bx("lit_glint", cx, minf(cx + w, x1 - 0.05), top, top + 0.004, lz, lz + 0.035)
+	# 两道浮标
+	for li in 2:
+		var lx := x0 + (x1 - x0) * (0.34 + li * 0.34)
+		var bz := back + 0.6
+		var k := 0
+		while bz < z - 1.05:
+			bx("sign_red" if k % 2 == 0 else "metal_white", lx, lx + 0.06, top, top + 0.05, bz, bz + 0.2)
+			bz += 0.22
+			k += 1
+	# 三个学游泳的：泳帽露在水面上，前头推着打水板
+	for one: Array in [[0.17, -2.0, "sign_red"], [0.52, -3.1, "cap_yellow"], [0.83, -2.4, "sign_red"]]:
+		var at := Vector3(x0 + (x1 - x0) * float(one[0]), top, z + float(one[1]))
+		cyl("swim_skin", at, 0.085, 0.09, 0.09, 8)
+		cyl(one[2], at + Vector3(0, 0.09, 0), 0.098, 0.05, 0.09, 8)
+		bc("palace_trim", at + Vector3(0.0, 0.03, 0.3), Vector3(0.24, 0.03, 0.3))
+		for dx in [-0.1, 0.1]:
+			bc("swim_skin", at + Vector3(dx, 0.045, 0.16), Vector3(0.045, 0.045, 0.24))
+	# 两边的墙暗一档，看得出是个往里去的厅
+	for sx in [x0, x1 - 0.01]:
+		bx("lit_grout", sx, sx + 0.01, 0.0, 4.18, back, z - 0.32)
+	# 后墙：砖缝、高窗、蓝腰线、浪、救生圈
+	for i in 9:
+		bx("lit_grout", x0, x1, 0.75 + i * 0.4, 0.765 + i * 0.4, back, back + 0.008)
+	for i in 6:
+		var gx := x0 + (i + 0.5) * (x1 - x0) / 6.0
+		bx("lit_grout", gx, gx + 0.015, 0.6, 4.2, back, back + 0.008)
+	for i in 3:
+		var wx := x0 + 0.1 + i * (x1 - x0 - 0.1) / 3.0
+		bx("lit_sky", wx, wx + (x1 - x0 - 0.1) / 3.0 - 0.1, 2.5, 3.7, back + 0.01, back + 0.03)
+	bx("pool_sign", x0, x1, 1.05, 1.5, back + 0.01, back + 0.03)
+	_wave("palace_trim", x0, x1, 1.33, 0.05, back + 0.05, 0.05)
+	_wave("lit_glint", x0, x1, 1.19, 0.04, back + 0.05, 0.04)
+	var ring := PackedVector3Array()
+	for i in 13:
+		ring.append(Vector3((x0 + x1) / 2.0 + cos(TAU * i / 12.0) * 0.2, 2.02 + sin(TAU * i / 12.0) * 0.2, back + 0.08))
+	tube("sign_red", ring, 0.05, 6)
+	# 池边的扶梯
+	for rx in [x1 - 0.55, x1 - 0.2]:
+		tube("chrome", PackedVector3Array([Vector3(rx, top, z - 1.2), Vector3(rx, top + 0.62, z - 1.15), Vector3(rx, top + 0.66, z - 0.88), Vector3(rx, top, z - 0.78)]), 0.022, 6)
+
+
+## 少年宫门前跟着年代换的：小时候是一块招生的宣传栏，后来才有自动售货机
+func _palace_eras() -> void:
+	var z := FZ
+	var kid := Node3D.new()
+	add_child(kid)
+	_begin()
+	var x := 19.85
+	for px in [x, x + 1.25]:
+		bx("metal_green", px - 0.035, px + 0.035, 0.0, 2.0, z + 0.32, z + 0.39)
+	bx("metal_green", x - 0.12, x + 1.37, 1.98, 2.08, z + 0.2, z + 0.5)
+	bx("paper", x + 0.03, x + 1.22, 0.75, 1.95, z + 0.33, z + 0.36, Color("#f2efe6"))
+	bx("sign_red", x + 0.03, x + 1.22, 1.68, 1.95, z + 0.36, z + 0.37)
+	_label_in(kid, "暑期班招生", Vector3(x + 0.625, 1.815, z + 0.375), 0.0033, Color("#f3d98a"))
+	# 四张小画：太阳、鱼、房子、花（隔着两米只认得出颜色和大形）
+	var cols := ["#f2b13c", "#4aa9c8", "#d9485f", "#2e8b7a"]
+	for i in 4:
+		var cx := x + 0.2 + i * 0.285
+		bx("mural", cx - 0.12, cx + 0.12, 1.3, 1.6, z + 0.36, z + 0.366, Color(cols[i]))
+		bx("mural", cx - 0.07, cx + 0.07, 1.38, 1.5, z + 0.366, z + 0.37, Color(cols[(i + 2) % 4]))
+		for k in 3:
+			bx("mural", cx - 0.11, cx + 0.11 - k * 0.03, 0.9 + k * 0.1, 0.925 + k * 0.1, z + 0.36, z + 0.366, Color("#6d6470"))
+	_commit(kid)
+	_era_nodes.append([kid, 0, 1])
+	var late := Node3D.new()
+	add_child(late)
+	_begin()
+	prop("vending", Vector3(20.6, 0, -1.2))
+	_commit(late)
+	_era_nodes.append([late, 2, 4])
 
 
 ## 少年宫廊子里的壁画：天上一轮大太阳、一枚火箭、两只鸽子，底下几道山和河
@@ -682,6 +794,11 @@ func _factory_eras(x0: float, x1: float) -> void:
 	for gx in [gate0 - 0.3, gate1]:
 		bx("brick", gx, gx + 0.3, 0.0, 3.2, z - 0.35, z + 0.05)
 	bx("metal_green", gate0, gate0 + 0.7, 0.0, 2.2, z - 0.2, z - 0.15)
+	for ry in [0.3, 1.1, 1.9]:
+		bx("iron", gate0 + 0.04, gate0 + 0.66, ry, ry + 0.05, z - 0.15, z - 0.13)
+	# 墙头刷着一行白字
+	bx("plaster_grey", gate1 + 0.42, x1 - 0.1, 1.62, 2.3, z, z + 0.012)
+	_label_in(fac, "安全生产", Vector3((gate1 + 0.42 + x1 - 0.1) / 2.0, 1.96, z + 0.02), 0.0078, Color("#b53a30"))
 	bx("concrete", gate0 - 0.3, gate1 + 0.3, 3.2, 3.6, z - 0.35, z + 0.05)
 	_label_in(fac, "红星机械厂", Vector3((gate0 + gate1) / 2.0, 3.4, z + 0.06), 0.0062, Color("#b53a30"))
 	bx("concrete", gate0, gate1, -0.2, 0.002, -14.0, z)
@@ -810,16 +927,24 @@ func _office_eras(x0: float, x1: float) -> void:
 	bx("vitrine", x0, x1, 0.15, 3.9, z - 0.86, z - 0.84)
 	bx("granite", x0, x1, 3.9, 4.2, z - 1.0, z - 0.5)
 	bx("granite", x0, x1, 0.0, 0.15, z - 1.0, z - 0.5)
-	_room(x0 + 0.1, x1 - 0.1, 0.0, 3.9, z - 0.86, 8.0, "plaster_cream", "tile_white")
+	_room(x0 + 0.1, x1 - 0.1, 0.0, 3.9, z - 0.86, 8.0, "lit_lobby", "lit_floor")
+	# 顶是亮的，后墙一格一格的石材缝
+	bx("lit_ceiling", x0 + 0.1, x1 - 0.1, 3.86, 3.89, z - 8.8, z - 1.2)
+	for sx in [x0 + 0.1, x1 - 0.11]:
+		bx("lit_lobby2", sx, sx + 0.01, 0.0, 3.86, z - 8.8, z - 1.2)
+	for k in 5:
+		bx("lit_lobby2", x0 + 0.1, x1 - 0.1, 0.7 + k * 0.7, 0.72 + k * 0.7, z - 8.85, z - 8.84)
+	for k in 6:
+		bx("lit_lobby2", x0 + 0.6 + k * 1.3, x0 + 0.62 + k * 1.3, 0.0, 3.86, z - 8.85, z - 8.84)
 	bx("granite", x0, x1, 0.0, 4.2, z - 14.0, z - 8.96)
-	bx("wood", x0 + 4.6, x0 + 7.0, 0.0, 1.1, z - 6.5, z - 5.8)
+	bx("lit_wood", x0 + 4.6, x0 + 7.0, 0.0, 1.1, z - 6.5, z - 5.8)
 	bx("chrome", x0 + 4.6, x0 + 7.0, 1.1, 1.14, z - 6.55, z - 5.75)
 	# 大堂里：前台后头一面木格墙、四根长灯、闸机、等人的沙发、绿植、楼层牌
-	bx("wood", x0 + 3.9, x0 + 7.6, 0.0, 3.2, z - 8.7, z - 8.6)
+	bx("lit_wood", x0 + 3.9, x0 + 7.6, 0.0, 3.2, z - 8.7, z - 8.6)
 	for k in 12:
-		bx("wood_light", x0 + 4.0 + k * 0.3, x0 + 4.12 + k * 0.3, 0.0, 3.2, z - 8.6, z - 8.54)
+		bx("lit_wood2", x0 + 4.0 + k * 0.3, x0 + 4.12 + k * 0.3, 0.0, 3.2, z - 8.6, z - 8.54)
 	for k in 4:
-		bx("lamp", x0 + 0.9 + k * 1.8, x0 + 1.9 + k * 1.8, 3.72, 3.78, z - 4.4, z - 4.2)
+		bx("lit_sky", x0 + 0.9 + k * 1.8, x0 + 1.9 + k * 1.8, 3.72, 3.78, z - 4.4, z - 4.2)
 	for k in 4:
 		var tx := x0 + 0.9 + k * 0.62
 		bx("chrome", tx, tx + 0.16, 0.0, 0.95, z - 5.4, z - 4.4)
@@ -831,6 +956,14 @@ func _office_eras(x0: float, x1: float) -> void:
 	prop("monstera", Vector3(x1 - 0.7, 0, z - 2.2), 0.0, 1.15)
 	prop("snake_plant", Vector3(x0 + 0.7, 0, z - 2.0))
 	bx("granite", x0 + 1.6, x0 + 6.4, 3.8, 4.2, z - 0.6, z + 1.8)
+	# 雨搭底下一排筒灯，门两边的柱子上一边一块铜牌
+	for k in 5:
+		cyl("lamp", Vector3(x0 + 2.2 + k * 0.9, 3.785, z + 1.0), 0.1, 0.1, 0.02, 10)
+	for i: int in [1, 3]:
+		var bcx := x0 + 0.35 + i * (x1 - x0 - 0.7) / 4.0
+		bx("mall_brass", bcx - 0.22, bcx + 0.22, 1.3, 2.1, z - 0.5, z - 0.47)
+		for k in 5:
+			bx("sign_ink", bcx - 0.16, bcx + 0.16 - (k % 3) * 0.05, 1.42 + k * 0.12, 1.455 + k * 0.12, z - 0.47, z - 0.465)
 	# 上头玻璃幕墙：一层一圈横梁，一格一格的玻璃（每格自己一个随机数，夜里亮不亮）
 	bx("granite", x0, x1, 4.2, h, z - 14.0, z - 1.0)
 	for f in 15:

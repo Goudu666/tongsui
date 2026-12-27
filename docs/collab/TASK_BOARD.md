@@ -168,6 +168,7 @@
 | `T-SCN-45` | 新地图「水族馆」：一整面大水槽、企鹅馆、水母屋 | `[CLAUDE]` | `client/scripts/world3d/aquarium3d.gd`, `client/shaders/3d/{aqua,aqua_glow}.gdshader`, `content/maps/{aquarium,across}.yaml`, `content/map.yaml` | — | `PR_OPEN` | 协议、存档不变。歌和环境声先借海边的，声音那条线想换随时换 |
 | `T-SCN-46` | 冬天的树：细枝、柳条、压枝的雪，二十多张图一起换 | `[CLAUDE]` | `client/scripts/world3d/{twig3d,set3d,river3d,shore3d,campus3d}.gd`, `client/shaders/3d/twig.gdshader`, `tools/shots/budget3d.gd` | — | `PR_OPEN` | 协议、存档不变。自己写的树把主枝交给 `Twigs.grow` 就有 |
 | `T-SCN-47` | 动物园翻新：叠石的猴山和跌水、矮墙上的小动物、墙外的青山；校园银杏、花堤樱花不再露光芯子 | `[CLAUDE]` | `client/scripts/world3d/{zoo3d,shore3d,campus3d,blossom3d}.gd`, `client/shaders/3d/cascade.gdshader` | — | `PR_OPEN` | 协议、存档不变 |
+| `T-SCN-48` | 河对岸的门脸：游泳馆里看得见一池水和学游泳的孩子、少年宫廊柱的牌子和宣传栏、写字楼大堂亮起来 | `[CLAUDE]` | `client/scripts/world3d/across3d.gd` | — | `PR_OPEN` | 协议、存档不变。`swim3d.gd` 的 `SITES` 没加：池子只有两米宽，是给街上看的 |
 
 ---
 

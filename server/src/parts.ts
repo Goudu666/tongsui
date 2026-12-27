@@ -27,6 +27,8 @@ interface LifePart {
   visits?(s: LifeState, c: Content, role: Role): { text: string; mood?: number; spark?: boolean }[];
   /** 客户端发来的 { part: 名, … }。平常日子里也收。返回字是做不了的原因 */
   hear?(s: LifeState, c: Content, role: Role, body: any): string | null;
+  /** 听完了（hear 没说不行）只回给发的人的一份，客户端那边是 on_reply。要翻一页才算得出来的放这儿，别挂在 view 上一直发 */
+  reply?(s: LifeState, c: Content, role: Role, body: any): any;
   /** WORLD.part_<名>，平常日子里也发。两个人收到的是同一份，瞒着谁的别放 */
   view?(s: LifeState, c: Content): any;
   /** 没人管的那个挑做什么的时候，这种做法多几分（一般在 -1 到 1） */
@@ -121,6 +123,11 @@ function partViews(s: LifeState, c: Content, out: any): any {
 function partHear(s: LifeState, c: Content, role: Role, body: any): string | null {
   var p = partFind(String(body.part));
   return p && p.hear ? p.hear(s, c, role, body) : "这儿还没有这回事";
+}
+
+function partReply(s: LifeState, c: Content, role: Role, body: any): any {
+  var p = partFind(String(body.part));
+  return p && p.reply ? p.reply(s, c, role, body) : null;
 }
 
 function partRepair(s: LifeState, c: Content, notes: string[]): void {

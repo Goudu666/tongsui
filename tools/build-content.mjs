@@ -2275,6 +2275,8 @@ const sport = { pupils: {}, bits: {}, matches: {}, foes: [], drills: {}, hurts: 
   }
   for (const sp of SPORTS.keys()) {
     const r = sport.risk[sp], t = sportRaw.talk?.[sp] ?? {};
+    if (!Object.keys(sportRaw.matches?.[sp] ?? {}).length) errors.push(`sport.matches.${sp}: 这样运动一场比赛也没有`);
+    if (!sport.pupils[sp]) errors.push(`sport.pupils.${sp}: 十级没有徒弟可带`);
     if (!r?.at?.length || !r.at.every((k) => PARTS.includes(k)) || !(r.chance > 0 && r.chance < 0.1)) errors.push(`sport.risk.${sp}: { at: [${PARTS.join(" / ")}], chance: 0 ~ 0.1 }`);
     checkKeys(`sport.talk.${sp}`, t, ["raw", "good", "old", "rival", "near", "vs"]);
     sport.talk[sp] = {};

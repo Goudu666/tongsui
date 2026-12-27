@@ -215,7 +215,7 @@ Goudu 12-22 看了半写实那版：「你得把 p5 那种美少男美少女的�
 - **手上几分功夫**：`figure.skill`，0 是生手，1 是老手。`stage3d.gd` 的 `_skill_of` 照爱好的等级（`WORLD.pursuit`）给，上课的照上到第几回给，别的给 0.5。生手常出错、眼睛盯着手；老手快、稳，会露两手。小动作按 `DECK` 里 `[几秒, 生手的分量, 老手的分量]` 抽，刚演过的两出不抽。
 - **哪种做法演哪一套**：手上正做着什么从 `world_view` 的 `free_now` 读（服务器发的 `WORLD.free`；成员变量叫 `free` 会和 `Object.free` 撞名），等级读 `pursuit`。先查 `daily3d.gd` 的 `WAYS`（键是做法的 id 或者爱好的 id），没有就照 `like` 借的那件行动查 `LIVE`。加一种爱好，在 `WAYS` 里添一行就行。
 - **音乐那几样**在 `music3d.gd`，发牌还走 `pursuit3d.gd` 的 `DECK`。
-- **还没有的**：站着背书、在黑板前讲题。羽毛球的动作接好了（`WAYS` 的 `badminton`），爱好里还没有这一样，在任务板上请 Pt.1 加。
+- **还没有的**：站着背书、在黑板前讲题。
 - **看一出**：`tools/shots/motion3d.gd -- --grid --jobs="strum/solo@qing:young" --skill=0.9`；放进真场景看：`tools/shots/pursuit.gd`。
 - **拦着的**：`unit_pursuit.gd`、`unit_pursuit_music.gd` 十个人、十二样、每出小动作都演一遍，量脚、量手、量脸挡没挡着，再看十分钟里生手和老手演的是不是两回事。
 

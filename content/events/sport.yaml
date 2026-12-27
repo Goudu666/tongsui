@@ -37,6 +37,28 @@
       tags: [gentle]
       effects: { self: { body: 0.2, mood: 3 }, other: { mood: 3 }, bond: { close: 1 } }
 
+- id: sp_c_tree
+  kind: solo
+  stage: childhood
+  weight: 6
+  hint: 槐树底下围了几个人。
+  requires: { minAge: 7, maxAge: 11, flags: [pu_badminton_1] }
+  title: 槐树收走了
+  text: 球挂在槐树上。拿鞋去砸，鞋也挂上了。拿拍子去砸，拍子也挂上了。你光着一只脚，站在树底下。
+  options:
+    - id: climb
+      text: 抱住树干往上爬
+      tags: [adventure]
+      effects: { self: { body: 0.5, mood: 3, energy: -6 } }
+    - id: wait
+      text: 坐在树底下等风
+      tags: [patient]
+      effects: { self: { mind: 0.3, mood: 2 } }
+    - id: shoe
+      text: 借对门一只鞋再砸
+      tags: [gentle]
+      effects: { self: { mood: 4 }, other: { mood: 2 }, bond: { close: 1 } }
+
 - id: sp_c_water
   kind: solo
   stage: childhood

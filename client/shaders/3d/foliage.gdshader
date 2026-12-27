@@ -62,7 +62,10 @@ vec4 sprig(vec2 q) {
 void fragment() {
 	float rnd = 0.5;
 	vec4 lf = vec4(0.0);
-	if (card > 0.5) {
+	if (IN_SHADOW_PASS) {
+		// 树影是一团一团的圆边，不是一地碎叶子
+		if (card > 0.5 && length(UV - vec2(2.5, 0.5)) > 0.46) discard;
+	} else if (card > 0.5) {
 		lf = sprig(UV - vec2(2.5, 0.5));
 		if (lf.x < 0.5) discard;
 		rnd = COLOR.r;
@@ -125,7 +128,7 @@ void light() {
 		// 树冠自己的影子碎，不认；只按团的朝向分亮暗两块
 		// 太阳在树后头：叶子是透的，树冠边上、叶尖上亮成一层金绿，芯子还是暗的。不然一逆光整棵树就是一坨褐
 		float behind = smoothstep(0.15, 0.85, -LIGHT.z) * (1.0 - smoothstep(0.25, 0.95, dot(NORMAL, VIEW)));
-		DIFFUSE_LIGHT += lc * max(vec3(ink_step(0.10, ndl)), vec3(1.55, 1.40, 0.70) * behind * glassy);
+		DIFFUSE_LIGHT += lc * max(vec3(ink_step(0.10, ndl)), vec3(1.55, 1.40, 0.70) * behind * glassy) * cloud_cover(wpos, mat3(INV_VIEW_MATRIX) * LIGHT);
 	} else {
 		DIFFUSE_LIGHT = max(DIFFUSE_LIGHT, lamp_lit(lc, ndl, ATTENUATION, FRAGCOORD.xy, dot_px, 0.0) * 0.6);
 	}

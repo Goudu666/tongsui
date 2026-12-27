@@ -4,6 +4,9 @@ extends RefCounted
 ## 单位是米；人朝 +Z（对着镜头），+Y 朝上。
 
 const TAU_ := TAU
+## 细长的东西（栏杆、扶手、灯杆、桌腿）：横着量不到这么宽的，顶点色的透明度记成一半，场景的着色器在画阴影图的时候把它收成一个点。
+## 太阳一低，细条的影子是一地密密的道道，人脚下全是线（docs/SCENE_CRAFT.md「第三轮」）
+const THIN := 0.085
 
 
 ## 放样：沿 Y 轴一圈一圈的椭圆连起来。rings = [[y, 半宽 rx, 半厚 rz, 中心 x 偏, 中心 z 偏, 明暗, 褶], ...]（后面的可省）
@@ -108,6 +111,8 @@ static func tube(points: PackedVector3Array, radius: float, seg := 6, r_end := -
 ## normals = false：并进 loft_into 那种不带法线、最后统一 generate_normals 的批次（一张网格里顶点格式得一样，
 ## 不然 SurfaceTool 每个顶点报一条错）
 static func tube_into(st: SurfaceTool, points: PackedVector3Array, radius: float, seg := 6, r_end := -1.0, color := Color.WHITE, normals := true) -> void:
+	if radius < THIN * 0.5:
+		color.a *= 0.5
 	if r_end < 0.0:
 		r_end = radius
 	var n := points.size()
@@ -153,6 +158,8 @@ const FACE_UV: Array[Vector2] = [Vector2(4, 4), Vector2(5, 4), Vector2(5, 5), Ve
 
 ## 往一个 SurfaceTool 里加一个盒子（街景大量的方块：墙、窗框、货架、招牌），可带变换
 static func box_into(st: SurfaceTool, size: Vector3, xf := Transform3D.IDENTITY, color := Color.WHITE) -> void:
+	if size.x + size.y + size.z - maxf(size.x, maxf(size.y, size.z)) - minf(size.x, minf(size.y, size.z)) < THIN:
+		color.a *= 0.5
 	var h := size / 2.0
 	var c := [
 		Vector3(-h.x, -h.y, -h.z), Vector3(h.x, -h.y, -h.z), Vector3(h.x, h.y, -h.z), Vector3(-h.x, h.y, -h.z),
@@ -172,6 +179,8 @@ static func box_into(st: SurfaceTool, size: Vector3, xf := Transform3D.IDENTITY,
 
 ## 往 SurfaceTool 里加一根竖着的圆柱（电线杆、桌腿、蒸笼）：底面中心 base，半径 r0（底）r1（顶）
 static func cyl_into(st: SurfaceTool, base: Vector3, r0: float, r1: float, h: float, seg := 10, color := Color.WHITE, caps := true) -> void:
+	if maxf(r0, r1) < THIN * 0.5 and h > THIN:
+		color.a *= 0.5
 	for i in seg:
 		var a0 := TAU_ * float(i) / float(seg)
 		var a1 := TAU_ * float(i + 1) / float(seg)

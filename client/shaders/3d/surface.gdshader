@@ -48,6 +48,7 @@ float noise(vec2 p) {
 }
 
 void vertex() {
+	if (IN_SHADOW_PASS && COLOR.a < 0.75) VERTEX = vec3(0.0, -50.0, 0.0);   // 细条不落影（kit3d.gd 的 THIN）
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wnrm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 }
@@ -368,7 +369,7 @@ void fragment() {
 		bn = normalize(mix(bn, wnrm, snow * 0.8));
 	}
 	bump = normalize((VIEW_MATRIX * vec4(bn, 0.0)).xyz);
-	float air = haze_at(wpos);  // 玻璃的底色是黑的，靠 emission 上色
+	float air = haze_at(wpos) * (1.0 - 0.6 * in_room);  // 玻璃的底色是黑的，靠 emission 上色
 	col = mix(col, HAZE, air * (pattern == 8 ? 0.0 : 1.0));
 	emission = mix(emission, HAZE * step(0.001, dot(emission, emission)), air * (1.0 - g_night) * 0.8);
 	ALBEDO = grouped(col, wpos) * (1.0 - step(0.5, emit) * step(0.4, g_night));

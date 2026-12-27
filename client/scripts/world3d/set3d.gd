@@ -1565,6 +1565,9 @@ func _tint_leaves() -> void:
 		elif kind == "willow":  # 柳树秋天是黄的，不红
 			a = Color("#7d6a2e")
 			b = Color("#d3b04a")
+		elif kind == "maple" and season == "autumn":  # 黄栌、枫树红透了
+			a = Color("#9c2f2c")
+			b = Color("#ee6a34")
 		if kind == "hedge":
 			a = Color("#24463f")
 			b = Color("#5a7d4a")

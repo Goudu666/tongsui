@@ -576,6 +576,12 @@ const go = { do: anyone.id, way: first(anyone.id).id };
   assert.deepEqual([R.life().turn, R.life().world.minute], [turn, minute], "岁数停着");
   say(qing, { spot: "desk_qing", once: true }, OP.ACT);
   assert.match(err(qing).at(-1), /停在这儿/);
+  say(qing, { do: anyone.id, way: "mix" });
+  assert.deepEqual(J(R.life().free.who.qing.mix), [R.life().free.who.qing.way], "轮着练");
+  say(qing, go);
+  assert.ok(!R.life().free.who.qing.mix, "点了哪一种就一直做那一种");
+  say(qing, { ...go, mix: true });
+  assert.equal(R.life().free.who.qing.mix[0], go.way, "从盼头点过来的，做完接着轮");
   say(qing, { stop: true });
   const day = R.life().free.min, k = R.life().persons.qing.pursuits[anyone.id].xp;
   run(300);
@@ -656,5 +662,44 @@ const go = { do: anyone.id, way: first(anyone.id).id };
   assert.ok(R.life().free || R.state.freeing.want, "没白点");
   for (let i = 0; i < 400 && !R.life().free; i++) R.loop();
   assert.ok(R.life().free, "腾出空就去了");
+}
+
+// ---------- 7. 轮着练（free_mix.ts）：点一下，会的几种自己换；想起自己做过的（pursuit_echo.ts） ----------
+{
+  const run = (id, age, min, each) => {
+    const s = lifeAt(age), def = P.list.find((k) => k.id === id), w = G("mixNext")(s, C, "qing", def, []);
+    assert.equal(G("freeDo")(s, C, "qing", id, w.id), null);
+    s.free.who.qing.mix = [w.id];
+    const used = [], says = [], ups = [];
+    let k = -1;
+    pass(s, min, () => {
+      const d = s.free.who.qing;
+      if (used.at(-1) !== d.way) used.push(d.way);
+      if (d.last && d.k !== k) { k = d.k; if (d.last.say) says.push(d.last.say); if (d.last.lv) ups.push([d.last.open, G("pursuitWay")(def, d.way).name]); }
+      each?.(d);
+    });
+    return { s, def, used, says, ups };
+  };
+  const a = run("guitar", 25, 3 * 930, (d) => assert.ok(d.mix[0] === d.way && !d.self, "一直是轮着的，睡醒了也是"));
+  assert.ok(new Set(a.used).size >= 5, `三天里换过 ${new Set(a.used).size} 种`);
+  const solo = a.ups.filter(([open]) => open.some((n) => { const w = a.def.ways.find((x) => x.name === n); return w.who !== "duo" && !w.near; }));
+  assert.ok(solo.length >= 3 && solo.filter(([open, now]) => open.includes(now)).length >= solo.length * 0.7, "开了新的，多半这就去试；升级那一轮没丢");
+  assert.ok(G("freeView")(a.s, C).who.qing.mix);
+  assert.ok(a.says.some((x) => a.s.works.some((w) => x.includes(`「${w.title.replace(/[《》「」]/g, "")}」`))), "想得起自己做过的");
+  assert.ok(a.says.every((x) => !/[{}]/.test(x) && x.length <= 40), "空都填上了");
+  for (const k of P.list) for (const age of [8, 25, 66]) {
+    if (age < k.ages[0] || age > k.ages[1]) continue;
+    const s = lifeAt(age), w = G("mixNext")(s, C, "qing", k, []);
+    if (w) assert.equal(G("freeDo")(s, C, "qing", k.id, w.id), null, `${k.name} ${age} 岁轮着练开得了头`);
+  }
+  // 伤着了不停手，换一种伤着也能干的
+  const b = run("pingpong", 25, 930);
+  b.s.persons.qing.flags = b.s.persons.qing.flags.concat(["inj_wrist"]);
+  b.s.free.who.qing.way = "sp_pp_serve";
+  assert.ok(G("mixSave")(b.s, C, "qing", "手腕扭了一下，拍子攥不住。养几天。"));
+  assert.equal(G("pursuitCant")(b.s, C, "qing", b.def, G("pursuitWay")(b.def, b.s.free.who.qing.way)), null);
+  assert.match(b.s.free.visit.text, /^手腕扭了一下，拍子攥不住，先去/);
+  delete b.s.free.who.qing.mix;
+  assert.equal(G("mixSave")(b.s, C, "qing", "x"), false, "没在轮着练的照旧停下");
 }
 console.log(`✓ 爱好：${P.list.length} 样，${P.list.reduce((n, k) => n + k.ways.length, 0)} 种做法；点一下一直做、岁数停着、两个人商量着走`);

@@ -11,7 +11,7 @@ interface FreeDoing {
   id: string; way: string;
   st: "go" | "do" | "eat" | "rest" | "hear";
   /** 不是自己在做，是坐在 TA 旁边听 TA 弹（做法里写了 near 的）。back 是听之前在做什么，听完回去 */
-  hear?: boolean; back?: { id: string; way: string; self?: boolean };
+  hear?: boolean; back?: { id: string; way: string; self?: boolean; mix?: string[] };
   /** 去哪个点位、站哪儿。sp 是 null：就地做 */
   sp: string | null; to: [number, number];
   /** 这一轮（或者这顿饭、这一歇）过了几分钟；这一坐做了几轮 */
@@ -243,7 +243,7 @@ function freeBring(s: LifeState, c: Content, by: Role, self: boolean): string | 
   err = freeTravel(s, c, you, to, FREE_ENTER);
   if (err) return err;
   var next: FreeDoing = { id: host.id, way: host.way, st: "go", sp: null, to: to, m: 0, n: 0, spark: 0, k: was ? was.k : 0, hear: true };
-  if (was) { if (was.hear) { if (was.back) next.back = was.back; } else { next.back = { id: was.id, way: was.way }; if (was.self) next.back.self = true; } }
+  if (was) { if (was.hear) { if (was.back) next.back = was.back; } else { next.back = { id: was.id, way: was.way }; if (was.self) next.back.self = true; if (was.mix) next.back.mix = was.mix; } }
   if (self) next.self = true;
   freeSet(f, you, next);
   return null;
@@ -255,7 +255,7 @@ function freeHearing(s: LifeState, c: Content, role: Role, d: FreeDoing): boolea
   if (host && way && way.near === "hear" && host.id === d.id && host.way === d.way) return true;
   var b = d.back;
   freeSet(s.free!, role, null);
-  if (b) freeDo(s, c, role, b.id, b.way, b.self);
+  if (b && !freeDo(s, c, role, b.id, b.way, b.self) && b.mix) s.free!.who[role]!.mix = b.mix;
   return false;
 }
 
@@ -427,11 +427,12 @@ function freeStep(s: LifeState, c: Content, role: Role, min: number, walk: numbe
     if (got.t.made && got.t.made.won !== false) f.sum[role][d.id].made++;
     out.logs = out.logs.concat(got.logs, partRound({ s: s, c: c, role: role, def: def, way: way, t: got.t, self: !!d.self }));
     if (f.who[role] !== d) return; // 口子把人叫走了
-    if (got.t.stop) { freeStop(s, role, got.t.stop); return; }
-    if (pursuitCant(s, c, role, def, way)) { freeStop(s, role, "这会儿做不了这个了"); return; }
+    if (got.t.stop) { if (!mixSave(s, c, role, got.t.stop)) freeStop(s, role, got.t.stop); return; }
+    if (pursuitCant(s, c, role, def, way)) { if (!mixSave(s, c, role, "这会儿做不了这个了")) freeStop(s, role, "这会儿做不了这个了"); return; }
     // 自己挑的那个：开了新做法就换上；坐够了、手上这样也做成了，换一样过过
     if (d.self && got.t.open && got.t.open.length) freePick(s, c, role, d.id);
     else if (d.self && got.t.made && d.n >= temperStay(c, p)) freePick(s, c, role, null);
+    else mixRound(s, c, role, got.t);
   }
   if (f.who[role] !== d) return;
   if (p.needs.hunger < 25 || p.needs.energy < 12 || p.needs.mood < 15) {
@@ -472,6 +473,7 @@ function freeDawn(s: LifeState, c: Content): void {
     if (again) { freeStop(s, r, again); continue; }
     now!.m = d.m; now!.n = d.n; now!.spark = d.spark;
     if (d.last) now!.last = d.last;
+    if (d.mix) now!.mix = d.mix;
   }
   // 睡醒了各回各的地方：昨天在听的、在旁边画的，接着凑过来
   for (i = 0; i < ROLES.length; i++) {
@@ -550,6 +552,7 @@ function freeView(s: LifeState, c: Content): any {
     var m = way && pursuitNext(s, r, way, e || { xp: 0, n: 0, lv: 0, from: 0 }, freeMate(s, r));
     who[r] = { id: d.id, way: d.way, st: f.night > 0 ? "sleep" : d.st, m: d.st === "do" ? Math.floor(d.m) : 0, n: d.n, k: d.k, spark: d.spark, last: d.last || null };
     if (d.self) who[r].self = true;
+    if (d.mix) who[r].mix = true;
     if (d.err && !f.night) { who[r].st = d.err.on ? "err" : "go"; who[r].err = d.err.word || ""; }
     var wall = d.hear ? null : wallView(s, c, r, d.id, e);
     if (wall) who[r].wall = wall;

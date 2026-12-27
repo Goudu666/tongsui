@@ -1281,7 +1281,7 @@ const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项:
   const P = pursuitRaw, at = "pursuits/common.yaml", num = (x, lo, hi) => typeof x === "number" && x >= lo && x <= hi;
   const word = (w, t, max) => { if (typeof t !== "string" || !t.trim() || [...t].length > max) errors.push(`${w}: 1 ~ ${max} 个字（${t}）`); else if (/[她]|(?<!吉)他/.test(t)) errors.push(`${w}: 不写他 / 她`); };
   const ages = (w, a) => { if (!(Array.isArray(a) && a.length === 2 && a[0] >= 3 && a[1] > a[0])) errors.push(`${w}: [几岁起, 到几岁]`); };
-  checkKeys(at, P, ["lines", "xp", "ring", "round", "caps", "auto", "autoTop", "grow", "growLv", "close", "levelStat", "duo", "teach", "spark", "pay", "works", "visits", "walls"]);
+  checkKeys(at, P, ["lines", "xp", "ring", "round", "caps", "auto", "autoTop", "grow", "growLv", "close", "levelStat", "duo", "teach", "spark", "pay", "works", "visits", "walls", "echoes"]);
   for (const [i, l] of (P.lines ?? []).entries()) {
     checkKeys(`${at}.lines[${i}]`, l, ["id", "name", "mark", "corner", "up", "pay", "page"]);
     if (!/^[a-z]+$/.test(l.id ?? "") || PURSUIT_LINES.indexOf(l.id) !== i) errors.push(`${at}.lines[${i}].id: 小写字母，不许重`);
@@ -1306,6 +1306,16 @@ const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项:
     if (v.line !== undefined && !PURSUIT_LINES.includes(v.line)) errors.push(`${w}.line: ${PURSUIT_LINES.join(" / ")}`);
     if (v.ages) ages(`${w}.ages`, v.ages);
   }
+  for (const [i, x] of (P.echoes ?? []).entries()) {
+    const w = `${at}.echoes[${i}]`;
+    checkKeys(w, x, ["line", "when", "ages", "text"]);
+    word(`${w}.text`, x.text, 24);
+    if (x.line !== undefined && !PURSUIT_LINES.includes(x.line)) errors.push(`${w}.line: ${PURSUIT_LINES.join(" / ")}`);
+    if (x.when && !(num(x.when[0], 6, 22) && num(x.when[1], 6, 22) && x.when[1] > x.when[0])) errors.push(`${w}.when: 6 点到 22 点之间`);
+    if (x.ages) ages(`${w}.ages`, x.ages);
+    for (const [, k] of (x.text ?? "").matchAll(/\{(\w+)\}/g)) if (!["work", "hours", "ta", "way", "hobby", "lv"].includes(k)) errors.push(`${w}.text: 不认得 {${k}}`);
+  }
+  if (!(P.echoes?.length >= 5)) errors.push(`${at}.echoes: 至少五句`);
   if (!(P.visits?.length >= 5)) errors.push(`${at}.visits: 至少五样`);
   checkKeys(`${at}.walls`, P.walls, ["at", "rounds", "fee", "lines", "pursuits"]);
   if (!(Array.isArray(P.walls?.at) && P.walls.at.every((x) => num(x, 2, 10)) && num(P.walls.rounds, 2, 30) && num(P.walls.fee, 0, 20))) errors.push(`${at}.walls: { at: [级], rounds: 2 ~ 30, fee: 0 ~ 20, lines }`);

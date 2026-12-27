@@ -87,7 +87,7 @@ var SPORT_VERSUS = 6;
 var SPORT_OFTEN = 14;
 /** 近来说过的话记几句 */
 var SPORT_TOLD = 14;
-var SPORT_SAID = 30;
+var SPORT_SAID = 60;
 /** 徒弟教到能赢头一场的时候几级，往后跟你比一回长多少 */
 var SPORT_PUPIL_LV = 7.5;
 var SPORT_PUPIL_UP = 0.8;
@@ -434,6 +434,7 @@ function sportRound(x: PursuitCtx): ReturnType<NonNullable<PursuitHooks["round"]
   if (!made && !m) made = sportDrill(s, c, p, sport, way.id, x.lv, x.age);
   if (!made) made = sportPupil(s, c, p, sport, way.id, x.age, mine) || sportBit(c, p, way.id);
   if (made) return { made: made };
+  if (freeRand(s) < ECHO_ODDS) return null; // 让一份给当场拼的（pursuit_echo.ts）
   var say = sportTalkOf(s, c, p, x.role, x);
   if (!say) return null;
   sp.said = sp.said.concat([say]).slice(-SPORT_SAID);

@@ -159,7 +159,8 @@ func _go(r: Array) -> void:
 	if r[5] is Array:
 		ui.m._close_modal()
 		if _going(r) != "正做着":
-			ui.send({"do": str(r[5][0]), "way": str(r[5][1])})
+			var me: Dictionary = ui._me()
+			ui.send({"do": str(r[5][0]), "way": str(r[5][1]), "mix": bool(me.get("mix", false)) and str(me.get("id", "")) == str(r[5][0])})
 
 
 ## 左上角牌子底下那张：一行一样，点一下摊开

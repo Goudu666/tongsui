@@ -138455,7 +138455,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "6ad39ebd4108",
+ "version": "7ad409520215",
  "drama": {
   "recall": {
    "letter": {
@@ -193691,6 +193691,413 @@ var CONTENT: Content = {
     "p": "swim",
     "text": "一条小鱼从胳膊底下过去了",
     "mood": 6
+   }
+  ],
+  "echoes": [
+   {
+    "text": "{work}那回，也是这么个天。"
+   },
+   {
+    "text": "又想起{work}了。"
+   },
+   {
+    "text": "要是{work}能重来一遍就好了。"
+   },
+   {
+    "text": "{work}，那会儿怎么做出来的？"
+   },
+   {
+    "text": "比{work}那阵强点了。"
+   },
+   {
+    "text": "{work}还搁在柜子上呢。"
+   },
+   {
+    "text": "手上有 {hours} 个钟头了。"
+   },
+   {
+    "text": "{hours} 个钟头，都去哪儿了。"
+   },
+   {
+    "text": "{ta}那头忙着「{way}」呢。"
+   },
+   {
+    "text": "{ta}的{hobby}都 {lv} 级了。"
+   },
+   {
+    "text": "听动静，{ta}还没歇着。"
+   },
+   {
+    "text": "一抬头，{ta}也正抬头。"
+   },
+   {
+    "text": "{ta}不停，我也不停。"
+   },
+   {
+    "text": "等会儿讲给{ta}听。"
+   },
+   {
+    "text": "{ta}在忙「{way}」，不吵。"
+   },
+   {
+    "when": [
+     6,
+     8
+    ],
+    "text": "天刚亮，路上还没人。"
+   },
+   {
+    "when": [
+     6,
+     8
+    ],
+    "text": "头一口气是凉的。"
+   },
+   {
+    "when": [
+     6,
+     9
+    ],
+    "text": "早点摊该支起来了。"
+   },
+   {
+    "when": [
+     7,
+     10
+    ],
+    "text": "上午的手最稳。"
+   },
+   {
+    "when": [
+     11,
+     13
+    ],
+    "text": "谁家炒菜了，葱花的。"
+   },
+   {
+    "when": [
+     11,
+     13
+    ],
+    "text": "晌午了，影子最短。"
+   },
+   {
+    "when": [
+     12,
+     14
+    ],
+    "text": "这个点，满楼都在睡午觉。"
+   },
+   {
+    "when": [
+     13,
+     15
+    ],
+    "text": "知了叫得人犯困。"
+   },
+   {
+    "when": [
+     16,
+     18
+    ],
+    "text": "放学的孩子跑过去了。"
+   },
+   {
+    "when": [
+     17,
+     19
+    ],
+    "text": "太阳斜过来了。"
+   },
+   {
+    "when": [
+     17,
+     19
+    ],
+    "text": "再做一会儿就该吃饭了。"
+   },
+   {
+    "when": [
+     18,
+     20
+    ],
+    "text": "新闻联播的声音。"
+   },
+   {
+    "when": [
+     19,
+     22
+    ],
+    "text": "灯都亮了。"
+   },
+   {
+    "when": [
+     20,
+     22
+    ],
+    "text": "这个点最安静。"
+   },
+   {
+    "when": [
+     21,
+     22
+    ],
+    "text": "再一会儿就睡。"
+   },
+   {
+    "when": [
+     20,
+     22
+    ],
+    "text": "明天接着来。"
+   },
+   {
+    "line": "music",
+    "text": "{work}里那个弯，现在过得去了。"
+   },
+   {
+    "line": "music",
+    "text": "把{work}又在心里过了一遍。"
+   },
+   {
+    "line": "music",
+    "text": "{work}换个快慢试试。"
+   },
+   {
+    "line": "music",
+    "text": "拿{work}开开手。"
+   },
+   {
+    "line": "music",
+    "text": "{work}要是有人唱就好了。"
+   },
+   {
+    "line": "music",
+    "text": "{hours} 个钟头，磨出来一个音。"
+   },
+   {
+    "line": "music",
+    "text": "{ta}忙「{way}」，正好打着拍子。"
+   },
+   {
+    "line": "music",
+    "when": [
+     6,
+     9
+    ],
+    "text": "早上嗓子和手都没醒。"
+   },
+   {
+    "line": "music",
+    "when": [
+     20,
+     22
+    ],
+    "text": "晚上弹，自己都觉得好听。"
+   },
+   {
+    "line": "music",
+    "when": [
+     12,
+     14
+    ],
+    "text": "轻点，隔壁睡着呢。"
+   },
+   {
+    "line": "study",
+    "text": "{work}那会儿，还不会这一步。"
+   },
+   {
+    "line": "study",
+    "text": "{work}的草稿还夹在书里。"
+   },
+   {
+    "line": "study",
+    "text": "照着{work}的路子再想想。"
+   },
+   {
+    "line": "study",
+    "text": "{hours} 个钟头，纸摞到膝盖了。"
+   },
+   {
+    "line": "study",
+    "text": "{ta}忙「{way}」，我在这儿算数。"
+   },
+   {
+    "line": "study",
+    "when": [
+     6,
+     8
+    ],
+    "text": "早上记东西快。"
+   },
+   {
+    "line": "study",
+    "when": [
+     20,
+     22
+    ],
+    "text": "夜里做题，没人催。"
+   },
+   {
+    "line": "study",
+    "when": [
+     13,
+     15
+    ],
+    "text": "字开始打架了。"
+   },
+   {
+    "line": "read",
+    "text": "{work}里也写过这么一段。"
+   },
+   {
+    "line": "read",
+    "text": "想起{work}，又翻回去看了眼。"
+   },
+   {
+    "line": "read",
+    "text": "这本跟{work}能聊到一块儿去。"
+   },
+   {
+    "line": "read",
+    "text": "{work}看完那天，也这么坐着。"
+   },
+   {
+    "line": "read",
+    "text": "{hours} 个钟头，书签换了好几张。"
+   },
+   {
+    "line": "read",
+    "text": "{ta}忙「{way}」，我在书里。"
+   },
+   {
+    "line": "read",
+    "when": [
+     6,
+     8
+    ],
+    "text": "早上的光，正照在这一行。"
+   },
+   {
+    "line": "read",
+    "when": [
+     16,
+     18
+    ],
+    "text": "看到这儿，天黄了。"
+   },
+   {
+    "line": "read",
+    "when": [
+     20,
+     22
+    ],
+    "text": "就剩一盏灯，和这一页。"
+   },
+   {
+    "line": "paint",
+    "text": "{work}那个颜色，再调不出来了。"
+   },
+   {
+    "line": "paint",
+    "text": "这一笔，跟{work}里的一样。"
+   },
+   {
+    "line": "paint",
+    "text": "{work}要是现在画，不这么画。"
+   },
+   {
+    "line": "paint",
+    "text": "把{work}翻出来，对着看。"
+   },
+   {
+    "line": "paint",
+    "text": "{hours} 个钟头，笔秃了一把。"
+   },
+   {
+    "line": "paint",
+    "text": "{ta}忙「{way}」，画下来正好。"
+   },
+   {
+    "line": "paint",
+    "when": [
+     6,
+     8
+    ],
+    "text": "早上的影子是蓝的。"
+   },
+   {
+    "line": "paint",
+    "when": [
+     17,
+     19
+    ],
+    "text": "趁着这点黄光。"
+   },
+   {
+    "line": "paint",
+    "when": [
+     12,
+     14
+    ],
+    "text": "太亮了，颜色都白了。"
+   },
+   {
+    "line": "sport",
+    "text": "{work}那天的劲，今天也有。"
+   },
+   {
+    "line": "sport",
+    "text": "想着{work}，腿就不酸了。"
+   },
+   {
+    "line": "sport",
+    "text": "{work}那回，风比今天大。"
+   },
+   {
+    "line": "sport",
+    "text": "再来一个{work}那样的。"
+   },
+   {
+    "line": "sport",
+    "text": "{hours} 个钟头，汗都流成河了。"
+   },
+   {
+    "line": "sport",
+    "text": "{ta}忙「{way}」，我在这儿出汗。"
+   },
+   {
+    "line": "sport",
+    "when": [
+     6,
+     8
+    ],
+    "text": "早上凉快，多来两下。"
+   },
+   {
+    "line": "sport",
+    "when": [
+     12,
+     14
+    ],
+    "text": "地都晒烫了。"
+   },
+   {
+    "line": "sport",
+    "when": [
+     17,
+     19
+    ],
+    "text": "影子拉得比我长。"
+   },
+   {
+    "line": "sport",
+    "when": [
+     19,
+     22
+    ],
+    "text": "天都黑了，还看得清。"
    }
   ],
   "asks": [

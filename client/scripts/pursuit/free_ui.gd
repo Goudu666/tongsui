@@ -270,7 +270,7 @@ func on_world(data: Dictionary) -> void:
 	var me := _me()
 	if not me.is_empty():
 		if str(me.st) != "hear":
-			_last = [str(me.id), str(me.way)]
+			_last = [str(me.id), T.MIX if bool(me.get("mix", false)) else str(me.way)]
 		if str(me.st) == "do":
 			_min = maxf(_min, float(me.get("m", 0))) if int(me.get("k", 0)) == int(_k.get(m.my_role, -1)) else float(me.get("m", 0))
 	for r in T.dict(state.get("who")):
@@ -815,6 +815,9 @@ func left_low() -> float:
 func _show_level(d: Dictionary) -> void:
 	var h := T.hobby(m.content, str(d.id))
 	var b := Bits.LevelUp.new(_color(), str(h.get("name", "")), int(d.lv), str(d.rank), d.open, str(d.get("over", "")), int(d.get("ring", 0)))
+	var trying := str(T.way(h, str(_me().get("way", ""))).get("name", "")) if bool(_me().get("mix", false)) else ""
+	if d.open.has(trying):  # 轮着练的，这会儿已经往那儿去了
+		b.trying = trying
 	_shown = b
 	add_child(b)
 	# 贴着底边、左右两边按钮的正当中升上来，谁也不压：摆上头正好盖住两张脸
@@ -826,7 +829,7 @@ func _show_level(d: Dictionary) -> void:
 		for w in T.list(h.get("ways")):
 			if not d.open.is_empty() and str(w.name) == str(d.open[0]):
 				to = str(w.id)
-		if to != "" and on():
+		if to != "" and on() and b.trying == "":
 			_send({"do": str(d.id), "way": to})
 		_go_away(b, 0.0))
 	var tw := b.create_tween()
@@ -1013,7 +1016,14 @@ func fill_hobbies(box: VBoxContainer) -> void:
 	var works: Array = T.list(m.life.get("works")) if m.life is Dictionary else []
 	var i := 0
 	var rows := T.order(T.ways(hob, lv, _age(), _flags()), str(me.get("way", "")))
-	for it in rows.slice(0, rows.size() if _all else FEW):
+	if rows.any(func(x): return x[1] == ""):  # 头一张：不挑哪一种，会的轮着来
+		var mixing := bool(me.get("mix", false)) and str(me.get("id", "")) == _pick
+		var mix := Bits.WayTicket.new({"id": T.MIX, "name": "轮着练"}, "", "会的几种换着来", "开了新的，自己就去试", c, mixing)
+		mix.gain = "点一下，一直练下去"
+		mix.pressed.connect(_choose.bind(_pick, T.MIX))
+		grid.add_child(mix)
+		i += 1
+	for it in rows.slice(0, rows.size() if _all else FEW - i):
 		var w: Dictionary = it[0]
 		var doing := str(me.get("way", "")) == str(w.id) and str(me.get("st", "")) != "hear"
 		var mk: Variant = me.get("make")
@@ -1038,7 +1048,7 @@ func fill_hobbies(box: VBoxContainer) -> void:
 		m._button(foot, ("✓ " if _with else "") + "叫上%s一起" % _name(), func():
 			_with = not _with
 			_fill.call_deferred())
-	if rows.size() > FEW and not _all:
+	if rows.size() >= FEW and not _all:
 		m._quiet(foot, "全部 %d 种" % rows.size(), func():
 			_all = true
 			_fill.call_deferred())

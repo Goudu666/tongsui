@@ -297,6 +297,7 @@ class LevelUp extends BaseButton:
 	var rank := ""
 	var open: Array = []
 	var over := ""     ## 卡了一回才升的：怎么过去的
+	var trying := ""   ## 轮着练的，自己已经去试的那种
 	var ring := 0      ## 十级往上：功夫第几层
 	var stamp := 0.0   ## 印盖下来走到哪（0~1）
 
@@ -337,7 +338,7 @@ class LevelUp extends BaseButton:
 			Kit.text(self, Vector2(x, 114.0), "本事又长了一点，做出来的东西也更好了" if ring > 0 else (over if over != "" else "手上越来越有数了"), P.FS_CAPTION, P.INK_MID)
 			return
 		Kit.text(self, Vector2(x, 114.0), "会了：" + "、".join(PackedStringArray(open)), P.FS_LABEL, P.INK, false, size.x - x - 24.0)
-		Kit.text(self, Vector2(x, 152.0), (over + "。" if over != "" else "") + "点一下，换成%s" % str(open[0]), P.FS_CAPTION, P.INK_MID, false, size.x - x - 24.0)
+		Kit.text(self, Vector2(x, 152.0), (over + "。" if over != "" else "") + ("这就去试试%s" % trying if trying != "" else "点一下，换成%s" % str(open[0])), P.FS_CAPTION, P.INK_MID, false, size.x - x - 24.0)
 
 
 class Bye extends BaseButton:

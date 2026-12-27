@@ -6,6 +6,7 @@ const P := preload("res://scripts/ui/palette.gd")
 
 const STATS := ["mind", "body", "charm"]
 const TOP := 10
+const MIX := "mix"  ## 「轮着练」发给服务器写这个（free_mix.ts 的 MIX_WAY）
 
 
 static func dict(v: Variant) -> Dictionary:
@@ -233,7 +234,7 @@ static func doing(content: Dictionary, d: Dictionary) -> String:
 			return "坐在旁边听"
 		"sleep":
 			return "睡了"
-	return _name(content, d)
+	return ("轮着练 · " if bool(d.get("mix", false)) else "") + _name(content, d)
 
 
 ## TA 要弹给我听、写了等我来画：叫我过去那一句

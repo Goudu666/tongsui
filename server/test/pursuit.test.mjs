@@ -385,10 +385,10 @@ const anyone = P.list.find((k) => k.ages[0] <= 8 && first(k.id).anywhere && Obje
   assert.ok(hit && hit.text === P.aims.life.find((a) => a.id === "al_show").done && s.log.includes(hit), "做成那天进长卷");
   assert.ok(p().flags.includes("al_show") && p().aims.life.id !== "al_show" && !p().aims.life.mine);
   assert.ok(!G("partReply")(s, C, "qing", { part: "aims" }).life.some((r) => r[0] === "al_show"), "做成过的不再冒出来");
-  // 这辈子的事坐一下午做不完：从头做起要一个钟头往上，或者得跨好些个岁数
+  // 这辈子的事坐一下午做不完：从头做起要一个钟头往上，或者得跨好些个岁数、等好些年
   {
     const x = lifeAt(20);
-    for (const a of P.aims.life) { const r = G("aimRead")(x, C, "qing", a.id, 0, []); assert.ok(a.count?.ages ? r.left === undefined && r.unit === `0/${a.count.ages}` : r.need >= 180, `${a.id}：从头做起只要 ${Math.round(r.need)} 轮`); }
+    for (const a of P.aims.life) { const r = G("aimRead")(x, C, "qing", a.id, 0, []); assert.ok(a.count?.ages ? r.left === undefined && r.unit === `0/${a.count.ages}` : r.need >= 180 || Number(/^要过 (\d+) 年$/.exec(r.unit ?? "")?.[1]) >= 10, `${a.id}：从头做起只要 ${Math.round(r.need)} 轮`); }
     const river = () => G("aimRead")(x, C, "qing", "al_river", 0, []);
     for (const [age, unit] of [[20, "1/8"], [20, "1/8"], [23, "2/8"]]) {
       x.turn = turnAtAge(age); G("worldStartDay")(x, C);

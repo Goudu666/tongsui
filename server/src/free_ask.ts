@@ -16,6 +16,8 @@ interface FreeState {
   /** 上一回是哪个口子来问的，下一回先让别家 */
   lastPart?: string;
   nextKnock?: number;
+  /** 没人答就过去了的，还要歇多少秒才再问 */
+  missed?: { [askId: string]: number };
   /** 近来问过的，别老问那几件 */
   knocked?: string[];
 }
@@ -31,6 +33,8 @@ var ASK_NOW = 45;
 var ASK_TA = 0.5;
 var ASK_HOT = 600;
 var ASK_PUSH = 270;
+/** 没人答就过去了的同一件，至少歇这么久再问 */
+var ASK_REST = 900;
 
 function freeAskOf(s: LifeState, c: Content, id: string): FreeAskDef | null {
   var k = s.free && s.free.knock;
@@ -40,8 +44,9 @@ function freeAskOf(s: LifeState, c: Content, id: string): FreeAskDef | null {
 
 /** 口子那边这会儿想问这个人的 */
 function freeAskParts(s: LifeState, c: Content, role: Role): { key: string; def: FreeAskDef }[] {
+  var rest = s.free!.missed || {};
   return lifeParts().reduce(function (out: { key: string; def: FreeAskDef }[], p) {
-    return out.concat((p.asks ? p.asks(s, c, role) : []).map(function (a) { return { key: p.key, def: a }; }));
+    return out.concat((p.asks ? p.asks(s, c, role) : []).filter(function (a) { return !rest[a.id]; }).map(function (a) { return { key: p.key, def: a }; }));
   }, []);
 }
 
@@ -54,9 +59,15 @@ function freeAskPut(s: LifeState, role: Role, a: FreeAskDef, part?: string): voi
 
 /** 走一跳：到点了就挑一件问。只问人点着做的，替自己过日子的那个不问 */
 function freeAskTick(s: LifeState, c: Content, sec: number): void {
-  var f = s.free!;
+  var f = s.free!, rest = f.missed;
+  if (rest) {
+    f.missed = {};
+    for (var gone in rest) if (rest[gone] > sec) f.missed[gone] = rest[gone] - sec;
+    if (!Object.keys(f.missed).length) delete f.missed;
+  }
   if (f.knock) {
     f.knock.left -= sec;
+    if (f.knock.left <= 0) { f.missed = f.missed || {}; f.missed[f.knock.id] = ASK_REST; }
     if (f.knock.left <= 0 || (!f.knock.part && !f.who[f.knock.role]) || !freeAlive(s, f.knock.role)) { delete f.knock; f.nextNow = ASK_NOW; }
     return;
   }
@@ -72,10 +83,11 @@ function freeAskTick(s: LifeState, c: Content, sec: number): void {
     for (var i = 0; i < ROLES.length; i++) {
       var who = ROLES[(i + f.day) % 2], own0 = f.who[who];
       if (!freeAlive(s, who) || (own0 && (own0.self || own0.err))) continue;
-      var hot = freeAskParts(s, c, who).filter(function (x) { return !!x.def.now && (!!x.def.ta || (full && !f.hushNow)); })[0];
+      var you = f.who[lifeOther(who)], live = !(you && you.self); // 对门是电脑陪着的，没人在屏幕那头等：不算亲手叫的，照样排队
+      var hot = freeAskParts(s, c, who).filter(function (x) { return !!x.def.now && ((!!x.def.ta && live) || (full && !f.hushNow)); })[0];
       if (hot) {
         freeAskPut(s, who, hot.def, hot.key);
-        if (!hot.def.ta) f.hushNow = ASK_HOT;
+        if (!(hot.def.ta && live)) f.hushNow = ASK_HOT;
         f.nextKnock = Math.max(f.nextKnock || 0, ASK_PUSH);
         return;
       }

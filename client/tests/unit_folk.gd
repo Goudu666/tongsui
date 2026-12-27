@@ -78,6 +78,12 @@ func _run() -> void:
 	check(not "folk_ding" in who and not "folk_fang" in who, "走了的、在外地的不在街上")
 	check(Book.known(content.folk, NOW) == ["barber"], "认得贺师傅了，画里那个剃头的收起来")
 	check(Book.rows(content.folk, NOW, "qing", street, "pm", {"qin": Vector2(900, 720)}).any(func(k): return k.owner == "folk_qin" and k.at.x == 900.0 and k.lines == ["……"]), "来敲门的站到跟前；冷着的不说话")
+	var near_: Array = Book.rows(content.folk, NOW, "qing", street, "pm", {"qin": Vector2(float(rows[0].at.x) + 8.0, float(street.floors[-1]))})
+	var gap := INF
+	for i in near_.size():
+		for j in i:
+			gap = minf(gap, absf(near_[i].at.x - near_[j].at.x))
+	check(gap >= 90.0, "来敲门的和本来在那儿的不叠在一起（最近隔 %d）" % int(gap))
 	for x in [["fk_tian_hall", ""], ["fk_tian_dish", ""], ["fk_all_sit", ""], ["fk_fang_walk", "人在外地"], ["fk_ding_fish", "人不在了"], ["fk_qin_sing", "正跟你闹别扭"], ["fk_yuan_book", "还不认得"], ["fk_he_blade", "先处成说得上话"]]:
 		check(Book.call_lock(content, NOW, "qing", x[0]) == x[1], "%s 收不收：%s" % [x[0], Book.call_lock(content, NOW, "qing", x[0])])
 	# ---- 真的主场景 ----

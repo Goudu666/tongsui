@@ -142482,7 +142482,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "f88d1972f5f3",
+ "version": "9bcf54c285e1",
  "drama": {
   "recall": {
    "letter": {
@@ -218724,7 +218724,7 @@ var CONTENT: Content = {
       "map": "street",
       "at": 620,
       "work": "gaze",
-      "do": "坐在馆子门口剥蒜"
+      "do": "在馆子门口剥蒜"
      },
      {
       "ages": [
@@ -219315,7 +219315,7 @@ var CONTENT: Content = {
       "map": "street",
       "at": 1240,
       "work": "read",
-      "do": "在楼下路灯底下看书"
+      "do": "在路灯底下看书"
      },
      {
       "st": [
@@ -221123,7 +221123,7 @@ var CONTENT: Content = {
       "map": "park",
       "at": 1200,
       "work": "gaze",
-      "do": "在公园里看别人的头"
+      "do": "在公园看人的头"
      },
      {
       "slots": [
@@ -221448,7 +221448,7 @@ var CONTENT: Content = {
       "map": "park",
       "at": 760,
       "work": "read",
-      "do": "在公园给孩子讲题"
+      "do": "在公园给人讲题"
      },
      {
       "st": [
@@ -221476,7 +221476,7 @@ var CONTENT: Content = {
       "slots": [
        "night"
       ],
-      "do": "灯底下还在判作业"
+      "do": "灯底下判着作业"
      }
     ],
     "says": [
@@ -221909,7 +221909,7 @@ var CONTENT: Content = {
       "map": "river",
       "at": 1850,
       "work": "read",
-      "do": "在河边练自己那样"
+      "do": "在河边自己练着"
      },
      {
       "st": [

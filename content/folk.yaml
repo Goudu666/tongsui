@@ -132,7 +132,7 @@ folks:
       - { ages: [15, 40], no: [shop], slots: [am, pm, evening], do: 在河口饭店后厨 }
       - { ages: [18, 99], slots: [morning], map: market, at: 1420, work: talk, do: 在菜市场挑菜 }
       - { ages: [25, 62], st: [shop], no: [sick], slots: [pm, evening, night], map: street, at: 620, work: cook, do: 在灶台跟前颠勺 }
-      - { ages: [47, 90], st: [sick], slots: [pm, evening, night], map: street, at: 620, work: gaze, do: 坐在馆子门口剥蒜 }
+      - { ages: [47, 90], st: [sick], slots: [pm, evening, night], map: street, at: 620, work: gaze, do: 在馆子门口剥蒜 }
       - { ages: [47, 90], st: [fit], slots: [am], map: river, at: 1250, work: exercise, do: 绕着河走圈 }
       - { ages: [60, 90], slots: [am, pm, evening], map: street, at: 620, work: gaze, do: 在馆子门口坐着 }
       - { ages: [7, 99], slots: [night], do: 睡得早，打呼噜 }
@@ -205,7 +205,7 @@ folks:
       - { ages: [7, 14], slots: [am, pm], map: primary, at: 1420, work: read, do: 在教室后排对答案 }
       - { ages: [7, 18], slots: [morning], map: street, at: 1240, work: read, do: 边走边背课文 }
       - { ages: [11, 18], slots: [evening], do: 在灶台边写作业 }
-      - { ages: [7, 11], slots: [evening], map: street, at: 1240, work: read, do: 在楼下路灯底下看书 }
+      - { ages: [7, 11], slots: [evening], map: street, at: 1240, work: read, do: 在路灯底下看书 }
       - { st: [away], slots: [am, pm, evening], do: 在外地，离这儿一夜火车 }
       - { st: [hosp], ages: [18, 62], slots: [am, pm], map: hospital, at: 1300, work: write, do: 在医院里写病历 }
       - { st: [hosp], ages: [18, 62], slots: [evening, night], map: hospital, at: 1300, work: read, do: 值夜班 }
@@ -451,7 +451,7 @@ folks:
     days:
       - { no: [closed], slots: [am, pm, evening], map: street, at: 1420, work: sweep, do: 在铺子里剃头 }
       - { no: [closed], slots: [morning], map: street, at: 1420, work: sweep, do: 在门口扫头发 }
-      - { st: [closed], slots: [am, pm], map: park, at: 1200, work: gaze, do: 在公园里看别人的头 }
+      - { st: [closed], slots: [am, pm], map: park, at: 1200, work: gaze, do: 在公园看人的头 }
       - { slots: [night], do: 在屋里拉二胡 }
     says:
       - { text: 坐好，别动，一动就是个豁儿。 }
@@ -504,10 +504,10 @@ folks:
       - { ages: [7, 27], slots: [am, pm], map: primary, at: 1240, work: chalk, do: 在黑板前讲题 }
       - { ages: [7, 30], slots: [evening], map: primary, at: 1240, work: write, do: 在办公室判作业 }
       - { ages: [27, 33], no: [retired], slots: [am, pm], do: 在新学校，头一排还没认全 }
-      - { st: [retired], no: [fade], slots: [am, pm, evening], map: park, at: 760, work: read, do: 在公园给孩子讲题 }
+      - { st: [retired], no: [fade], slots: [am, pm, evening], map: park, at: 760, work: read, do: 在公园给人讲题 }
       - { st: [fade], slots: [am, pm], map: park, at: 760, work: gaze, do: 坐着，手里攥着半截粉笔 }
       - { slots: [morning], map: street, at: 900, work: gaze, do: 拎着布兜去买菜 }
-      - { slots: [night], do: 灯底下还在判作业 }
+      - { slots: [night], do: 灯底下判着作业 }
     says:
       - { ages: [7, 13], text: 作业写完了？拿来我看。 }
       - { ages: [7, 20], text: 粗心不是毛病，是没当回事。 }
@@ -561,7 +561,7 @@ folks:
       - { ages: [32, 39], slots: [morning, evening], map: street, at: 760, work: gaze, do: 在楼下疯跑 }
       - { ages: [32, 39], slots: [am, pm], map: primary, at: 900, work: gaze, do: 在学校，多半在罚站 }
       - { ages: [39, 46], slots: [am, pm], do: 在桥那边上学 }
-      - { ages: [39, 46], slots: [evening], map: river, at: 1850, work: read, do: 在河边练自己那样 }
+      - { ages: [39, 46], slots: [evening], map: river, at: 1850, work: read, do: 在河边自己练着 }
       - { st: [away], slots: [morning, am, pm, evening], do: 在外地上学 }
       - { st: [music, work], slots: [am, pm, evening], do: 在琴行里调弦 }
       - { st: [paint, work], slots: [am, pm], map: river, at: 1850, work: write, do: 在河边画速写 }

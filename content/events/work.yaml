@@ -347,7 +347,7 @@
   kind: solo
   stage: young
   weight: 2
-  requires: { minAge: 23, maxAge: 25, flags: [job_odd], notFlags: [left_city, own_shop, own_stall, no_job, laid_off] }
+  requires: { minAge: 23, maxAge: 25, flags: [job_odd], notFlags: [mu_pro, left_city, own_shop, own_stall, no_job, laid_off] }
   title: 还来吗
   text: 搬家公司的韩老板叫了你三回。第三回结账的时候，他多问了一句：明天还来吗？
   options:
@@ -368,7 +368,7 @@
   kind: solo
   stage: middle
   weight: 4   # 同 cr_trade_price
-  requires: { minAge: 31, maxAge: 35, flags: [job_odd, rank1], notFlags: [left_city, own_shop, own_stall, no_job, laid_off] }
+  requires: { minAge: 31, maxAge: 35, flags: [job_odd, rank1], notFlags: [mu_pro, left_city, own_shop, own_stall, no_job, laid_off] }
   title: 头一回被叫师傅
   text: 仓库新来了几个比你小十岁的，管事的让你带。他们张口叫你师傅，你愣了一下才应。
   options:

@@ -1,33 +1,959 @@
-# 音乐（线：music）。字段说明见 docs/PURSUITS.md 第 2 节
+# 音乐：吉他、钢琴、唱歌、二胡。点一下，人就一直练下去；升一级开一样新做法（字段和规矩见 docs/PURSUITS.md，这条路怎么想的见 docs/MUSIC.md）。
+#
+# 四样各有各的一辈子，别写成一样的：
+#   吉他  从手指头磨疼，到楼下敞着琴盒，到写自己的歌、寄出去、带一支乐队
+#   钢琴  从音阶，到开着窗户弹，到饭店大堂弹一晚上，到曲子印成谱
+#   唱歌  哪儿都能唱，不要钱。写词在这儿：TA 在谱曲，你在写词，凑成两个人的歌
+#   二胡  从锯木头，到桥底下拉，到茶馆坐场，到把琴传给徒弟
+#
+# 三条规矩：
+#   一，手生的时候好笑，不难受。没有「练砸了扣什么」。
+#   二，自己写的歌（tag: song）写的都是这个人真过过的日子：敲过三下的才写得出《敲三下》，离过家的才写得出《站台》。
+#       谁都写得出的那几首按年纪分，十五岁写的和六十岁写的不是一回事。照写的先后出，所以带条件的排前头。
+#   三，写出来的歌往后会回来：弹的时候冒出它的名字（server/src/pursuit_music.ts），过几年街上有人哼（content/events/music.yaml）。
+#
+# 曲名都是编的，不用真歌名、不点名歌手。词写在「」里，一两句，得像真有人会唱的话。
+# tag：cover 学会的 / song 自己写的 / words 只有词 / gig 上台 / disc 录下来的
+
+# ============================================================ 吉他 ====
 - id: guitar
   name: 吉他
-  ages: [6, 120]
-  ranks: { 1: 按得响了, 2: 会三个和弦, 3: 能弹一整首, 4: 边弹边唱, 5: 楼下有人听, 6: 会扒歌了, 7: 上得了台, 8: 自己写歌, 9: 歌有人唱, 10: 一把琴一辈子 }
+  ages: [8, 120]
+  ranks:
+    1: 手指头磨疼了
+    2: 换和弦不停了
+    3: 楼下有人站住听
+    4: 能边弹边唱
+    5: 有人专门来听
+    6: 有自己的歌
+    7: 上得了台
+    8: 歌寄出去了
+    9: 台下跟着唱
+    10: 教出人来了
   ways:
     - id: mu_gt_chord
       name: 练和弦
       lv: 0
-      spots: ["@corner"]
+      spots: [ "@desk" ]
       anywhere: true
-      like: huqin
-      stats: { charm: 0.22, mind: 0.08 }
-      needs: { energy: -4, mood: 3 }
+      like: learn_music
+      stats: { charm: 0.18, mind: 0.08 }
+      needs: { energy: -5, mood: -1 }
       says:
-        raw: [手指头疼, 这根弦怎么不响, 隔壁关窗户了]
-        good: [换得越来越顺了, 这个音对了]
-        mate: [你数拍子，我来弹]
+        raw: [ 手指头疼, 这根弦按不实, 楼下关窗户了, 又按错一根, 怎么有股怪声, 换得太慢了, 先数到四再换, 指头不够长, 大横按谁发明的, 这一段老过不去 ]
+        good: [ 换过去了, 不用看手了, 再来一圈, 今天手顺, 六根弦都响了, 茧子比弦硬了, 大横按也过去了, 闭着眼换了一圈 ]
+        mate: [ 你听这个像不像样, 别笑, 你数拍子, 你按左边我拨右边 ]
       makes:
-        - { id: first, title: 头一首曲子, rounds: 4, tag: cover, text: 磕磕绊绊弹到了最后一个音，没停。 }
-        - { id: tune, title: 又一首曲子, rounds: 6, lv: 2, again: true, tag: cover, text: 这一首也能从头弹到尾了。 }
+        - { id: callus, rounds: 5, title: 左手的茧, text: 指头尖上硬了一层。按弦不疼了，系扣子有点笨。, feat: true }
+        - { id: string, rounds: 8, lv: 2, title: 头一根断弦, text: 没舍得扔，绕成一圈，挂在墙上的钉子上。, feat: true }
+        - { id: cross, rounds: 12, lv: 4, title: 大横按, text: 一根指头压住六根弦，一个都没哑。胳膊酸到了第二天。 }
+        - { id: chord_ring, rounds: 5, title: 一个没哑的和弦, steps: [ 左边那根哑着, 换个指头试试 ], text: 六根弦都响了。松开手，再按，又哑了一根。, again: true, keep: false }
+        - { id: chord_switch, rounds: 5, title: 换过来了, steps: [ 从头一个换到第二个, 中间断了半拍 ], text: 两个和弦来回换了一百下，中间没断。, again: true, keep: false }
+
+    - id: mu_gt_copy
+      name: 扒一首歌
+      lv: 1
+      spots: [ "@desk" ]
+      anywhere: true
+      like: hm_tape
+      stats: { charm: 0.2, mind: 0.12 }
+      needs: { energy: -5, mood: 3 }
+      says:
+        raw: [ 倒回去再听一遍, 这一句到底是什么, 差半个音, 听了二十遍了, 是升的还是降的, 前奏会了后头不会, 抄错一格, 这得长六根指头 ]
+        good: [ 听一遍就有了, 原来就四个和弦, 这儿写歌的偷懒了, 换个把位更顺, 这个尾巴我来改改, 低音自己会走了, 谱子不用抄了, 这句比原来的好 ]
+        mate: [ 这句你听是什么, 你唱一遍我找, 就是这个音, 你按住别松 ]
+      makes:
+        - { id: theme, title: 片头曲, steps: [ 前奏四下找着了, 副歌还差一句, 从头弹了一遍 ], rounds: 3, text: 前奏弹到第三下，全家都听出来是什么了。, tag: cover }
+        - { id: birthday, title: 生日歌, rounds: 3, text: 三个和弦就够。往后谁家过生日都来喊你。, tag: cover }
+        - { id: jasmine, title: 茉莉花, lv: 2, rounds: 5, text: 你妈在厨房跟着唱，唱到高处，把火关小了。, tag: cover }
+        - { id: june, title: 毕业那首, lv: 3, rounds: 6, requires: { minAge: 11 }, steps: [ 间奏太长, 长就长吧, 尾巴慢下来 ], text: 间奏特别长，够一个人低头假装系一回鞋带。, tag: cover }
+        - { id: night, title: 夜班车, lv: 4, rounds: 7, text: 右手一直不停，左手半天才动一下。, tag: cover }
+        - { id: finger, title: 指弹的那首, lv: 6, rounds: 9, steps: [ 低音归大拇指, 旋律归无名指, 两边打架, 不打了 ], text: 一把琴听着像两把。录音里那人好像有六根手指头。, tag: cover }
+        - { id: three, title: 练了三年那首, lv: 8, rounds: 14, text: 头一回从头到尾没停。弹完看了看手，还是五根。, tag: cover, feat: true }
+        - { id: copy_half, rounds: 5, title: 扒了半首, steps: [ 倒回去八遍, 听出来低音在走 ], text: 前半首有了。后半首那一句，歌里也唱得含糊。, again: true, keep: false }
+        - { id: copy_jingle, rounds: 5, title: 电视里的那段, steps: [ 广告一共十五秒, 等它再播一回 ], text: 一段卖糖的广告，等了四回，扒全了。, again: true, keep: false }
+
+    - id: mu_gt_back
+      name: 给唱的人伴奏
+      lv: 2
+      spots: [ pavilion_choir, alley_rope ]
+      anywhere: true
+      like: choir
+      stats: { charm: 0.26 }
+      needs: { energy: -5, mood: 5 }
+      says:
+        raw: [ 起低了, 唱的唱弹的弹, 跟丢了, 怎么一口气到底了, 调门换了没告诉我, 我先停一下找找, 小孩唱得比我准, 这段我装弹 ]
+        good: [ 起高我也高, 换气的空留着呢, 随便起什么调都行, 压着点别抢, 这句托住了, 忘词了我多弹一圈, 收得真齐, 再来一首不收钱 ]
+        mate: [ 你起头, 你唱你的我跟着, 高的那句归你, 你又抢拍 ]
+      makes:
+        - { id: rope, rounds: 5, title: 跳皮筋的伴奏, text: 底下越跳越快，你越弹越快。皮筋断了，才停下来。, tag: gig }
+        - { id: birthday_eve, rounds: 7, lv: 4, title: 七十大寿, text: 寿星点了一首老的。满桌人唱，你跟在后头找调。, tag: gig, money: 2, feat: true }
+        - { id: back_uncle, rounds: 5, title: 给人伴一首, steps: [ 先问什么调, 说随便，就是没调 ], text: 唱的人每段换一个调。你跟到末了，一回没丢。, again: true, keep: false }
+        - { id: back_table, rounds: 5, title: 饭桌边上一段, steps: [ 碗筷推到一边, 有人拿勺子打拍子 ], text: 菜凉了，没人动。唱完热了热，接着吃。, again: true, keep: false }
+
+    - id: mu_gt_busk
+      name: 楼下敞着琴盒弹
+      lv: 3
+      spots: [ alley_night, river_rail, square_ground, station_bench ]
+      like: perform
+      money: 0.5
+      stats: { charm: 0.3 }
+      needs: { energy: -8, mood: 5 }
+      says:
+        raw: [ 都绕着走, 扔进来一颗糖, 狗坐下来听了, 有人问会不会别的, 有人扔了个瓶盖, 小孩站着不走, 天冷手僵了, 一共就会六首 ]
+        good: [ 站住了三个人, 有人跟着点脚, 还是那首, 天都黑了, 前头那位来三天了, 自行车都停下来了, 有人把孩子抱起来看, 今天不要钱 ]
+        mate: [ 你帮我看着琴盒, 你往前站站, 今天挣的归你, 你带头扔一个 ]
+      makes:
+        - { id: coin, rounds: 4, title: 琴盒里头一枚硬币, text: 扔钱的是个小孩，扔完就跑。硬币没花，粘在琴盒里了。, money: 1, tag: gig, feat: true }
+        - { id: dark, rounds: 7, lv: 4, title: 停电的晚上, steps: [ 路灯灭了, 有人搬凳子出来, 站满半条街 ], text: 弹到来电，没人走。灯一亮，都有点不好意思。, money: 3, tag: gig, feat: true }
+        - { id: slip, rounds: 9, lv: 6, requires: { minAge: 15 }, title: 琴盒里的纸条, text: 上头写着一个歌名。第二天，写字的人又来了。, money: 4, tag: gig, feat: true }
+        - { id: busk_dusk, rounds: 5, title: 一个傍晚, steps: [ 琴盒打开了, 有人蹲下来系鞋带，系了半首歌 ], text: 路灯亮了才收。琴盒里几枚硬币，一颗糖。, again: true, keep: false }
+        - { id: busk_dogwalk, rounds: 5, title: 遛狗的站了一会儿, steps: [ 狗先坐下的, 绳子放松了 ], text: 人听了三首，狗听睡着了。, again: true, keep: false }
+        - { id: busk_rain, rounds: 5, title: 躲雨的听众, steps: [ 雨点落在琴板上, 都挤到檐底下来了 ], text: 雨停了，有两个人没走，问还有没有。, again: true, keep: false }
+
     - id: mu_gt_sing
       name: 边弹边唱
       lv: 4
-      spots: ["@corner"]
+      spots: [ "@corner" ]
+      anywhere: true
+      like: choir
+      stats: { charm: 0.32 }
+      needs: { energy: -6, mood: 7 }
+      says:
+        raw: [ 一唱手就停, 起高了, 词忘了哼过去, 手和嘴对不上, 唱快了弹慢了, 这句没气了, 先弹会了再张嘴, 嗓子劈了一下 ]
+        good: [ 楼上有人和了一句, 换个调更好听, 这句轻点, 手自己会走, 不用想下一句, 唱给自己听也行, 窗户都开着呢, 最后一句不唱了 ]
+        mate: [ 你唱高的那句, 你起头, 第二段归你, 咱俩一个调了 ]
+      makes:
+        - { id: first, rounds: 6, title: 头一回没断, steps: [ 第一段下来了, 第二段词串了, 再来 ], text: 弹和唱走到一块儿去了，三分钟，一个磕巴没有。, feat: true }
+        - { id: upstairs, rounds: 9, lv: 5, title: 楼上和的那声, text: 唱到副歌，楼上不知谁家和了一句，调还挺准。 }
+        - { id: sing_low, rounds: 6, title: 降了两个调, steps: [ 高的那句上不去, 往下挪了两格 ], text: 降下来唱，倒像是说话了。, again: true, keep: false }
+        - { id: sing_dark, rounds: 6, title: 关了灯唱, steps: [ 灯关了, 手自己找得着地方 ], text: 黑着灯唱完一首。一个弦没按错。, again: true, keep: false }
+
+    - id: mu_gt_ask
+      name: 弹给 TA 听
+      lv: 5
+      spots: [ "@corner", river_rail ]
       anywhere: true
       like: perform
-      stats: { charm: 0.32 }
-      needs: { energy: -5, mood: 5 }
-      xp: 1.15
-      says: { raw: [唱着唱着手停了, 起高了], good: [再来一首, 楼下有人停住了] }
+      stats: { charm: 0.26 }
+      needs: { energy: -4, mood: 9 }
+      says:
+        raw: [ 这首不会换一首, 怎么总点难的, 等我找找调, 别盯着我手看, 重来一遍行吗, 这句是故意弹错的, 弦松了拧拧, 就快到好听的了 ]
+        good: [ 还是这首吧, 知道要点它, 闭上眼睛听, 这遍慢一点, 不用点了我知道, 中间那段加了点东西, 弹完了别说话, 再来一遍也行 ]
+        mate: [ 还是点那首, 弹慢点, 就要刚才那段, 你睡着了吧 ]
       makes:
-        - { id: song, title: 一首会唱的歌, rounds: 6, again: true, tag: cover, text: 唱完了，楼下有人鼓了两下掌。 }
+        - { id: request, rounds: 6, title: 点来点去那一首, text: 点来点去总是同一首。后来不用点，坐下就是它。, feat: true }
+        - { id: two, rounds: 6, with: [ same, piano, sing, huqin ], title: 两个人凑一首, steps: [ 一个快一个慢, 谁也不让谁, 让了一下，合上了 ], text: 末尾那个音，两个人谁也没看谁，一块儿收的。, tag: gig, feat: true }
+        - { id: ask_ask, rounds: 5, title: 点了一首, steps: [ TA 说随便, 说了随便又不满意 ], text: 换到第四首，TA 不说话了，就是那首。, again: true, keep: false }
+        - { id: ask_hum, rounds: 5, title: 哼出来的一段, steps: [ TA 哼了两句，忘了名字, 照着哼的往下找 ], text: 找着了。TA 说，对，就是这个，后来呢。, again: true, keep: false }
+
+    - id: mu_gt_write
+      name: 写自己的歌
+      lv: 6
+      spots: [ "@desk" ]
+      anywhere: true
+      like: letter
+      xp: 1.2
+      stats: { charm: 0.2, mind: 0.25 }
+      needs: { energy: -7, mood: 2 }
+      says:
+        raw: [ 第一句写了八遍, 这句像别人的, 撕了, 韵脚凑不上, 先哼着, 词太多唱不下, 副歌呢, 写着写着饿了, 这一段老过不去 ]
+        good: [ 有了, 别说话我记一下, 副歌出来了, 就差最后一句, 划掉更好, 这句不用押韵, 少一个字正好, 半夜想起来一句 ]
+        mate: [ 你听听这句, 写的不是你, 真不是你, 你把上一句再念一遍 ]
+      makes:
+        # ---- 真过过的日子 ----
+        - { id: knock, rounds: 9, requires: { flags: [ p_knock ] }, title: 敲三下, steps: [ 拿指节在琴板上敲, 三下当前奏, 第二段没词, 没词就再敲三下 ], text: 「敲一下是我，敲两下还是我，敲三下你就开门吧。」, tag: song, feat: true, flags: [ mu_song ] }
+        - { id: platform, rounds: 9, requires: { flags: [ uni_away ] }, title: 站台, steps: [ 想起那趟绿皮车, 有一句写得太长, 截在汽笛那儿 ], text: 「车开了，你还在窗口底下，举着那瓶没递上来的水。」, tag: song, feat: true, flags: [ mu_song ] }
+        - { id: moon, rounds: 9, requires: { flags: [ left_city ] }, title: 外地的月亮, steps: [ 这边的琴行贵, 先用旧弦, 隔壁敲墙了，小声点 ], text: 「月亮倒是同一个，就是照不见咱们那条河。」, tag: song, feat: true, flags: [ mu_song ] }
+        - { id: usual, rounds: 9, requires: { flags: [ came_back ] }, title: 老样子, steps: [ 从一套煎饼写起, 老板娘那句不用改 ], text: 「我说来一套，老样子。老板娘抬头：你是哪家的？」, tag: song, feat: true, flags: [ mu_song ] }
+        - { id: wide, rounds: 9, requires: { flags: [ p_estranged ] }, title: 靠边走, steps: [ 写了封信，没寄, 信里挑了两句, 剩下的撕了 ], text: 「路就那么窄，你靠那边我靠这边，中间空出一个人。」, tag: song, feat: true, flags: [ mu_song ] }
+        - { id: again, rounds: 9, requires: { flags: [ p_reunited ] }, title: 接着说, steps: [ 旧的那首翻出来了, 改了个尾巴 ], text: 「上回说到你转身走。那就从转身，接着说。」, tag: song, feat: true, flags: [ mu_song ] }
+        - { id: table, rounds: 9, requires: { flags: [ p_married ] }, title: 两双筷子, steps: [ 在厨房写的, 锅开了去关火, 回来接着写 ], text: 「菜咸了你不说，两双筷子还是往那盘里伸。」, tag: song, feat: true, flags: [ mu_song ] }
+        - { id: sleep, rounds: 7, requires: { flags: [ has_kid ] }, title: 睡吧, steps: [ 只能小声写, 孩子翻了个身, 停了半天 ], text: 「睡吧，楼下的狗也睡了，就剩我一个醒着唱。」, tag: song, feat: true, flags: [ mu_song ] }
+        - { id: sack, rounds: 9, requires: { flags: [ job_labor ] }, title: 一百斤, steps: [ 手抖，肩膀是木的, 节奏就是喘气 ], text: 「一袋一百斤，肩膀上那块皮，比我先认了命。」, tag: song, feat: true, flags: [ mu_song ] }
+        - { id: names, rounds: 9, requires: { minAge: 18, flags: [ p_wall_names ] }, title: 矮处的名字, steps: [ 去楼道里看了一眼, 蹲着写了头两句 ], text: 「名字刻得那么矮，如今得蹲下，才跟自己碰得上面。」, tag: song, feat: true, flags: [ mu_song ] }
+        - { id: tin, rounds: 9, requires: { flags: [ p_capsule ] }, title: 铁皮盒子, steps: [ 里头装的什么来着, 想不全了，就写想得起的 ], text: 「说好了谁也不许先挖。我路过九回，一回也没说。」, tag: song, feat: true, flags: [ mu_song ] }
+        - { id: pinky, rounds: 9, requires: { flags: [ p_promise ] }, title: 小拇指, steps: [ 这根弦用小拇指按, 使不上劲, 就要这个声 ], text: 「十根手指头数它没力气，偏偏是它答应的你。」, tag: song, feat: true, flags: [ mu_song ] }
+        # ---- 谁都有的日子，按年纪 ----
+        - { id: paper, rounds: 7, requires: { maxAge: 19 }, title: 卷子背面, steps: [ 老师过来了，翻过去, 走了，翻回来 ], text: 「正面都是别人的题，背面写的，谁也别要答案。」, tag: song, feat: true, flags: [ mu_song ] }
+        - { id: roof, rounds: 8, requires: { maxAge: 29 }, title: 楼顶的风, steps: [ 本子让风翻了页, 记在手背上 ], text: 「话说到一半起风了，后头半句，你没问，我没补。」, tag: song, feat: true, flags: [ mu_song ] }
+        - { id: wage, rounds: 8, requires: { minAge: 19, maxAge: 34 }, title: 新鞋, text: 「头个月的钱买了双新鞋，走回家才想起来，没地方去。」, tag: song, feat: true, flags: [ mu_song ] }
+        - { id: umbrella, rounds: 8, requires: { minAge: 20, maxAge: 62 }, title: 没还的伞, steps: [ 外头正下着, 雨点当拍子 ], text: 「借你的伞，晴了三个月。你也不还，我也不说。」, tag: song, feat: true, flags: [ mu_song ] }
+        - { id: lamp, rounds: 8, requires: { minAge: 36, maxAge: 60 }, title: 开着的灯, text: 「加班回来，窗户亮着。上楼一看，是早上忘了关。」, tag: song, feat: true, flags: [ mu_song ] }
+        - { id: stairs, rounds: 8, requires: { minAge: 56 }, title: 慢慢下楼, steps: [ 从前一步三级, 如今一级歇一歇 ], text: 「慢慢下楼，正好把每一家的饭，都闻一遍。」, tag: song, feat: true, flags: [ mu_song ] }
+        - { id: scrap, rounds: 10, again: true, title: 没名字的一段, text: 记在本子上，没起名。先放着，早晚用得上。, tag: song }
+    # 两个人爱好不一样也凑得到一块儿：TA 那边写词、写诗，你这边谱。TA 不写，手上这首就停着等
+    - id: mu_gt_set
+      name: 谱 TA 的词
+      lv: 6
+      spots: [ "@desk" ]
+      anywhere: true
+      like: letter
+      xp: 1.2
+      stats: { charm: 0.25, mind: 0.2 }
+      needs: { energy: -6, mood: 5 }
+      says:
+        raw: [ 词比调子长, 这个字唱出来像别的, 你写得也太多了, 念三遍再说, 第二段比第一段多一句, 这句怎么断, 词是好词, 调子配不上 ]
+        good: [ 念着念着就有调了, 这句不用改, 空两拍留给这个字, 词自己会走, 末一句往下放, 谱完了先别看, 就当是你在说话, 一个字也没动 ]
+        mate: [ 多两个字你让让, 那我多给两拍, 你念我弹, 这句是写谁的 ]
+      makes:
+        - { id: half, rounds: 8, with: [ mu_sg_words ], title: 一人一半, steps: [ 你那边写了半句, 调子空着等词, 词来了，长了两个字, 调子让了两拍 ], text: 「你写了上半句就睡了，下半句我压在你枕头边。」, tag: song, feat: true, flags: [ mu_song, mu_song_two ] }
+        - { id: beat, rounds: 8, with: [ mu_sg_words ], requires: { maxAge: 30 }, title: 慢半拍, steps: [ 谁抢拍谁请汽水, 又抢了, 那就写成抢拍的 ], text: 「你总抢半拍，我总慢半拍，合到一块儿，刚好一拍。」, tag: song, feat: true, flags: [ mu_song, mu_song_two ] }
+        - { id: trash, rounds: 8, with: [ mu_sg_words ], requires: { minAge: 28, maxAge: 60 }, title: 谁去倒垃圾, steps: [ 石头剪子布, 三局两胜, 五局三胜 ], text: 「你赢了二十年，一回楼也没下过。」, tag: song, feat: true, flags: [ mu_song, mu_song_two ] }
+        - { id: ahead, rounds: 8, with: [ mu_sg_words ], requires: { minAge: 58 }, title: 路口等等我, steps: [ 这句别写了, 写吧, 唱得轻一点 ], text: 「你先走一步，路口等等我。别走太快，我还得锁门。」, tag: song, feat: true, flags: [ mu_song, mu_song_two ] }
+    - id: mu_gt_stage
+      name: 上台弹
+      lv: 7
+      spots: [ tea_stage, away_club, middle_yard ]
+      like: perform
+      requires: { minAge: 13 }
+      money: 1
+      stats: { charm: 0.45 }
+      needs: { energy: -11, mood: 8 }
+      says:
+        raw: [ 灯太亮看不见人, 手心全是汗, 话筒架矮了, 第一个音就错了, 笑一笑接着弹, 底下有人喝水, 弦不听话, 数错了一段 ]
+        good: [ 今天坐满了, 这首送给靠墙那桌, 再来最后一首, 后排站起来了, 灯灭了也弹得了, 前奏一起就有人喊, 别拍手听这段, 弹完鞠了两个躬 ]
+        mate: [ 你坐第一排, 你上来唱一句, 我看见你打哈欠了, 这首给你的 ]
+      makes:
+        - { id: debut, rounds: 4, title: 头一回登台, steps: [ 后台有股胶水味, 报幕的念错了一个字, 灯打过来了 ], text: 报幕的把名字念错了。弹完，底下有人喊对了。, money: 2, tag: gig, feat: true }
+        - { id: encore, rounds: 7, title: 返场, text: 琴都装盒里了，底下还在拍桌子。又拿了出来。, money: 4, tag: gig, feat: true }
+        - { id: chorus, rounds: 9, lv: 9, requires: { flags: [ mu_song ] }, title: 台下唱完的, text: 你停了，词是台下唱完的。那是你自己写的那首。, money: 6, tag: gig, feat: true }
+        - { id: night_out, rounds: 8, again: true, title: 又一晚, text: 收了线，扫了地，跟看门的一块儿走的。, money: 2, tag: gig }
+        - { id: stage_plug, rounds: 7, title: 线松了的那晚, steps: [ 头一首就没声了, 底下有人把线踩实了 ], text: 没声的那半首，底下替你唱过去了。, again: true, keep: false }
+        - { id: stage_small, rounds: 7, title: 只来了九个人, steps: [ 数了数，九个, 让大伙儿都坐到前头来 ], text: 九个人，坐成一个圈。这场弹得最长。, again: true, keep: false }
+        - { id: stage_after, rounds: 7, title: 散场以后, steps: [ 椅子翻上去了, 扫地的说，再来一段 ], text: 弹给扫地的听的，比台上那几首都好。, again: true, keep: false }
+
+    - id: mu_gt_disc
+      name: 录一盘寄出去
+      lv: 8
+      spots: [ radio_mic, "@desk" ]
+      like: hm_tape
+      requires: { minAge: 15 }
+      stats: { charm: 0.25, mind: 0.2 }
+      needs: { energy: -7, mood: 1 }
+      says:
+        raw: [ 录进去一声狗叫, 再来一遍, 谁在楼上走路, 吸气声太大, 忘了按录音, 第十一遍了, 楼下在吵架, 冰箱嗡嗡响 ]
+        good: [ 这遍留着, 狗叫也留着, 地址写清楚了, 一遍过, 屋里挂床被子就好了, 尾巴让它自己没, 邮票贴正了, 听着像另一个人 ]
+        mate: [ 你别出声, 你那声笑录进去了, 笑声留着吧, 你去把门关上 ]
+      makes:
+        - { id: dog, rounds: 7, title: 录进去的狗叫, steps: [ 窗户关严了, 第三首录好了, 狗叫了一声 ], text: 第三首后半截有一声狗叫。寄出去的那盘，没重录。, tag: disc, feat: true, flags: [ mu_disc ] }
+        - { id: reply, rounds: 9, requires: { flags: [ mu_song ] }, title: 一封回信, steps: [ 寄出去第七盘, 寄出去第十一盘, 信箱响了 ], text: 歌收下了，说词要改两个字。你想了一夜，没改。, money: 8, tag: disc, feat: true, flags: [ mu_disc ] }
+        - { id: order, rounds: 12, lv: 9, requires: { flags: [ mu_song ] }, title: 汇款单, text: 有人唱了你的歌。邮局的人念完数目，又看了你一眼。, money: 14, tag: disc, feat: true, flags: [ mu_paid ] }
+        - { id: disc_take, rounds: 7, title: 一条能用的, steps: [ 第六条，楼上拖椅子, 第九条，自己咳嗽了 ], text: 第十一条能用。听了两遍，把头半句又重录了。, again: true, keep: false }
+        - { id: disc_blanket, rounds: 7, title: 蒙着被子录, steps: [ 窗户上挂了床棉被, 热出一身汗 ], text: 声音闷了一点，像在人耳朵边上弹。, again: true, keep: false }
+        - { id: disc_mail, rounds: 7, title: 又寄出去一盘, steps: [ 信封上写了地址, 少贴了一张邮票，又跑一趟 ], text: 寄出去了。邮筒那一声，听着像个鼓点。, again: true, keep: false }
+        - { id: disc_b, rounds: 7, title: 翻过来录背面, steps: [ 正面满了, 背面留给慢的 ], text: 背面录了一首最慢的。后来有人说，就爱听背面。, again: true, keep: false }
+
+    - id: mu_gt_band
+      name: 带乐队排练
+      lv: 9
+      spots: [ bike_shed, tea_stage ]
+      like: perform
+      requires: { minAge: 16 }
+      stats: { charm: 0.5 }
+      needs: { energy: -11, mood: 10 }
+      says:
+        raw: [ 鼓又快了, 谁把线拔了, 从第二段再来, 你们倒是看我呀, 贝斯迟到了, 楼上往下倒水了 ]
+        good: [ 就是这个劲儿, 这遍谁也没错, 再来一遍过瘾, 点个头就知道, 鼓停一下只留我, 今天到这儿谁也别走 ]
+        mate: [ 你来唱, 你站中间, 听你的, 你敲桌子就行 ]
+      makes:
+        - { id: shed, rounds: 8, title: 车棚里的专场, steps: [ 四块床板拼的台子, 自行车都推出去了, 插座只有一个 ], text: 来了一百多人。散了场，满地找自己的车。, money: 5, tag: gig, feat: true }
+        - { id: ours, rounds: 10, with: [ same, piano, sing, huqin ], title: 两个人的专场, steps: [ 节目单商量了三天, 谁先上场，猜拳 ], text: 节目单上两个名字，一般大。, money: 8, tag: gig, feat: true }
+        - { id: band_late, rounds: 7, title: 有人迟到的一晚, steps: [ 鼓手堵在路上, 先不带鼓走一遍 ], text: 不带鼓走了一遍，倒听出来是谁一直在抢。, again: true, keep: false }
+        - { id: band_argue, rounds: 7, title: 吵了一架的那首, steps: [ 快了还是慢了，吵起来了, 各弹各的，弹了一遍 ], text: 吵完了，按中间那个快慢来。都说是自己赢了。, again: true, keep: false }
+        - { id: band_one, rounds: 7, title: 一晚上磨四小节, steps: [ 就那四小节, 第三十遍 ], text: 四小节磨了一晚上。收工的时候，谁也没说行，都在点头。, again: true, keep: false }
+        - { id: band_noodle, rounds: 7, title: 排练完的面, steps: [ 插座跳闸了, 摸黑又走了一遍 ], text: 一人一碗面，还在桌沿上敲那个拍子。, again: true, keep: false }
+
+    - id: mu_gt_teach
+      name: 教楼里孩子弹
+      lv: 10
+      spots: [ alley_rope, "@corner" ]
+      like: learn_music
+      requires: { minAge: 18 }
+      money: 1
+      stats: { charm: 0.3, mind: 0.2 }
+      needs: { energy: -6, mood: 8 }
+      says:
+        raw: [ 手腕抬起来, 不疼就是没按实, 先别管好不好听, 回去剪剪指甲, 别看我看你的手, 数出声来 ]
+        good: [ 你比我那会儿强, 这句不是我教的吧, 行了出师了, 错得挺好听, 这把旧的你拿去弹, 下礼拜不用来了 ]
+        mate: [ 你也坐下一块儿学, 你教唱我教弹, 你别惯着, 你给倒杯水 ]
+      makes:
+        - { id: pupil, rounds: 8, title: 头一个徒弟, text: 喊手指头疼。你把左手摊开，让徒弟摸了摸那层茧。, feat: true }
+        - { id: tail, rounds: 12, requires: { flags: [ mu_song ] }, title: 改了尾巴的那首, text: 徒弟弹的是你的歌，自己改了个尾巴。改得比原来好。, feat: true }
+        - { id: teach_nail, rounds: 7, title: 剪指甲, steps: [ 先把指甲剪了, 剪完又不想学了 ], text: 头一课就剪了指甲。第二课，自己剪好了才来。, again: true, keep: false }
+        - { id: teach_door, rounds: 7, title: 门外头那个, steps: [ 门外头蹲着一个, 不进来，就听 ], text: 叫进来坐下。原来天天蹲着听，会了一半了。, again: true, keep: false }
+        - { id: teach_first, rounds: 7, title: 头一个响的音, steps: [ 按着小手，按实了, 再拨一下 ], text: 响了。小孩吓了一跳，又拨一下。, again: true, keep: false }
+
+# ============================================================ 钢琴 ====
+- id: piano
+  name: 钢琴
+  ages: [5, 120]
+  counts: [ piano ]
+  ranks:
+    1: 认得中央那个键
+    2: 两只手一起动了
+    3: 楼下听得出是什么
+    4: 给合唱队伴奏
+    5: 大人搬凳子来听
+    6: 自己谱曲子了
+    7: 大堂里弹一晚上
+    8: 一个人一架琴
+    9: 谱子印出来了
+    10: 收学生了
+  ways:
+    - id: mu_pn_scale
+      name: 弹音阶
+      lv: 0
+      spots: [ palace_piano ]
+      like: piano
+      stats: { charm: 0.15, mind: 0.15 }
+      needs: { energy: -5, mood: -1 }
+      says:
+        raw: [ 四指不听话, 手腕又塌了, 上去了下不来, 还有四十遍, 黑键滑手, 左手在偷懒, 腿够不着地, 这一段老过不去 ]
+        good: [ 一口气上去了, 左手也匀了, 闭着眼也行, 像串珠子, 十个指头一般重, 快一格, 再快一格, 手自己会走 ]
+        mate: [ 你帮我翻页, 你别按低音那个键, 你数着遍数, 你坐高音那边 ]
+      makes:
+        - { id: pencil, rounds: 5, title: 谱子上的铅笔圈, text: 老师圈了十四处。练到后来，圈比音符还黑。, feat: true }
+        - { id: coin, rounds: 8, lv: 2, title: 手背上的硬币, text: 手背上搁一枚硬币，弹完一条音阶，没掉。 }
+        - { id: scale_even, rounds: 5, title: 一条匀的音阶, steps: [ 四指老抢, 慢下来，一个一个数 ], text: 上去下来，一颗一颗，像珠子一般大。, again: true, keep: false }
+        - { id: scale_eyes, rounds: 5, title: 闭着眼弹, steps: [ 眼睛闭上了, 左手摸错了一回 ], text: 闭着眼上下走了四趟。睁眼，天暗了。, again: true, keep: false }
+    - id: mu_pn_piece
+      name: 学一支曲子
+      lv: 1
+      spots: [ palace_piano ]
+      like: piano
+      stats: { charm: 0.22, mind: 0.15 }
+      needs: { energy: -6, mood: 2 }
+      says:
+        raw: [ 就卡在这一小节, 左手等等右手, 从头再来, 踏板踩早了, 翻页翻过了, 隔壁也在弹这首, 错的地方总是一处, 数着数着数丢了 ]
+        good: [ 过去了, 这段像下楼梯, 踏板松一点, 谱子可以合上了, 轻的地方更难, 右手让左手先说, 这儿喘口气, 再弹一遍舍不得 ]
+        mate: [ 你听出是什么了吗, 你别跟着哼, 哼得还挺准, 你挑下一首 ]
+      makes:
+        - { id: star, title: 小星星, steps: [ 右手会了, 左手会了, 两只手不认识 ], rounds: 4, text: 弹到第三个变奏，一闪一闪的，成了满天。, tag: cover }
+        - { id: minuet, title: 小步舞曲, lv: 2, rounds: 5, text: 三拍子。隔壁练声的那位，踩着它走完了走廊。, tag: cover }
+        - { id: boat, title: 船歌, lv: 3, rounds: 6, text: 左手是水，右手是桨。弹得太快，船就翻了。, tag: cover }
+        - { id: drip, title: 雨滴那首, lv: 5, rounds: 7, text: 一个音从头滴到尾。外头真下起来了，分不清谁是谁。, tag: cover }
+        - { id: torn, title: 缺一角的旧谱, lv: 7, rounds: 9, text: 谱子缺了个角。少的那几个音，是你自己补上的。, tag: cover, feat: true }
+        - { id: octave, title: 两页跨八度, lv: 8, rounds: 12, text: 弹完，整个人从凳子上往后滑了半寸。, tag: cover, feat: true }
+        - { id: piece_left, rounds: 5, title: 左手先会了, steps: [ 左手单练, 右手在膝盖上比划 ], text: 左手会了。右手一进来，左手又不会了。, again: true, keep: false }
+        - { id: piece_page, rounds: 5, title: 翻过一页, steps: [ 这一页都是黑的, 数了数，二十四小节 ], text: 翻过去一页。后头那页，也是黑的。, again: true, keep: false }
+    - id: mu_pn_hymn
+      name: 弹会儿听来的
+      lv: 2
+      spots: [ palace_piano ]
+      like: piano
+      stats: { charm: 0.28, mind: 0.05 }
+      needs: { energy: -5, mood: 6 }
+      says:
+        raw: [ 楼下卖豆腐的那句, 电话铃是哪几个音, 差一点就是了, 广告歌怎么那么难, 摸着黑找, 换个黑键试试 ]
+        good: [ 卖豆腐的回头看了一眼, 听一遍就弹得出, 给它配了个左手, 比原来的热闹, 救护车过去了是这样, 谁家的门铃都会 ]
+        mate: [ 你哼什么我弹什么, 你说个声音, 弹的是你打呼噜 ]
+      makes:
+        - { id: tofu, rounds: 4, title: 卖豆腐的那一声, text: 弹给窗户底下听。推车的站住了，又喊了一遍，对上了。, feat: true }
+        - { id: hymn_ad, rounds: 5, title: 门口的叫卖, steps: [ 磨剪子的过去了, 那两声记下来了 ], text: 磨剪子那一嗓子，在琴上找着了，差一点点。, again: true, keep: false }
+        - { id: hymn_bell, rounds: 5, title: 下课铃, steps: [ 铃响了四个音, 再等四十分钟 ], text: 下课铃会弹了。上课的时候不敢弹。, again: true, keep: false }
+    - id: mu_pn_window
+      name: 开着窗户弹
+      lv: 3
+      spots: [ palace_piano ]
+      like: piano
+      stats: { charm: 0.32 }
+      needs: { energy: -5, mood: 7 }
+      says:
+        raw: [ 楼下喊换一首, 鸟都飞了, 有人在学我弹错的那句, 风把谱子吹跑了, 底下孩子在笑, 弹轻点吧 ]
+        good: [ 底下没声了, 有人搬了凳子, 再弹一遍吧, 鸟又回来了, 对面窗户也开了, 路灯底下站着人 ]
+        mate: [ 你下去听听响不响, 你站树底下挥手呢, 你点一首 ]
+      makes:
+        - { id: under, rounds: 6, title: 窗户底下的人, text: 连着三天站在那儿。第四天下雨，伞也来了。, feat: true }
+        - { id: broom, rounds: 7, lv: 5, title: 扫街的停了扫帚, text: 等你弹完，才接着扫。沙沙的，像鼓刷。 }
+        - { id: window_leaf, rounds: 5, title: 一片叶子落在琴键上, steps: [ 窗户推开了, 风把谱子翻了一页 ], text: 叶子落在中央那个键上。弹到那儿，绕过去了。, again: true, keep: false }
+        - { id: window_call, rounds: 5, title: 楼下喊了一声, steps: [ 楼下没声了, 有人在喊再来一遍 ], text: 又来了一遍。没露脸，喊的那位也没露脸。, again: true, keep: false }
+    - id: mu_pn_choir
+      name: 给合唱伴奏
+      lv: 4
+      spots: [ radio_mic, pavilion_choir ]
+      like: choir
+      stats: { charm: 0.35 }
+      needs: { energy: -8, mood: 6 }
+      says:
+        raw: [ 底下唱得比我快, 指挥在瞪我, 少弹了一段, 琴比人响, 前奏弹长了, 谁在那儿跑调 ]
+        good: [ 跟着我走, 这口气一起吸, 压着点别跑, 间奏让大伙儿喝口水, 四十个人一条线, 收 ]
+        mate: [ 你站第二排中间, 看我点头你再唱, 你唱得比谁都响 ]
+      makes:
+        - { id: breath, rounds: 5, title: 四十个人一口气, text: 前奏最后一个音落下，四十个人同时吸了一口气。, tag: gig, feat: true }
+        - { id: choir_row, rounds: 5, title: 后排跑调的那个, steps: [ 停下来找是谁, 都说不是自己 ], text: 没找出来。前奏弹响了一点，盖过去了。, again: true, keep: false }
+        - { id: choir_breath, rounds: 5, title: 一块儿换的那口气, steps: [ 手抬起来等一等, 四十个人吸气 ], text: 那口气吸得真齐，像风过了一下。, again: true, keep: false }
+    - id: mu_pn_four
+      name: 弹给 TA 听
+      lv: 5
+      spots: [ palace_piano ]
+      like: piano
+      stats: { charm: 0.3 }
+      needs: { energy: -5, mood: 9 }
+      says:
+        raw: [ 别趴在琴盖上, 弹错了你也听不出来, 等我把手搓热, 换一首短的, 你一看我就错, 刚才那句不算 ]
+        good: [ 坐过来点, 这首不用看手, 弹到你说停, 轻的这段给你, 就两个人不用踩踏板, 再来一遍也不腻 ]
+        mate: [ 你手过来了, 你低我高, 往那边坐坐, 一块儿收 ]
+      makes:
+        - { id: lid, rounds: 7, title: 趴在琴盖上听, text: 说趴在那儿听，低音是从胳膊肘里上来的。, feat: true }
+        - { id: bench, rounds: 6, with: [ same ], title: 半张琴凳, steps: [ 胳膊打架了, 换了个坐法, 四只手谁也没停 ], text: 凳子就那么宽，一人坐一半，弹完谁也没起来。, tag: gig, feat: true }
+        - { id: four_lid, rounds: 5, title: 弹到一半说话, steps: [ TA 靠在琴边上, 说了句什么，没听清 ], text: 停下来问说的什么。TA 说，没说话，接着弹。, again: true, keep: false }
+        - { id: four_turn, rounds: 5, title: 翻谱子的, steps: [ TA 不认谱, 看你点头就翻 ], text: 翻早了一页。你把那页硬凑过去了。, again: true, keep: false }
+    - id: mu_pn_write
+      name: 谱一支曲子
+      lv: 6
+      spots: [ palace_piano ]
+      like: piano
+      xp: 1.2
+      stats: { charm: 0.18, mind: 0.3 }
+      needs: { energy: -7, mood: 2 }
+      says:
+        raw: [ 跟想的不一样, 太像练习曲了, 橡皮用完了, 音太多了, 左手不知道干什么, 忘了刚才那句, 五线谱画歪了, 这一段老过不去 ]
+        good: [ 停在这儿正好, 左手再空一点, 有了别碰谱子, 划掉一半, 就差一个尾巴, 不用写快慢了, 这个音等一等, 从头听一遍 ]
+        mate: [ 你听像什么, 不是鸽子是雪, 你说像就像, 你那句词再念念 ]
+      makes:
+        - { id: lover, rounds: 9, requires: { flags: [ p_lovers ] }, title: 两只手, steps: [ 左手先走了半小节, 右手追, 不追了，等着 ], text: 两只手一直差半小节。最后四小节，走到一块儿了。, tag: song, feat: true, flags: [ mu_song ] }
+        - { id: hush, rounds: 7, requires: { flags: [ has_kid ] }, title: 别吵醒, text: 整支曲子都是轻的。弹响一个音，隔壁屋就要醒。, tag: song, feat: true, flags: [ mu_song ] }
+        - { id: tide, rounds: 9, requires: { flags: [ p_seaside ] }, title: 退潮, text: 每一遍都比上一遍少两个音。剩的最后一个，也收回去了。, tag: song, feat: true, flags: [ mu_song ] }
+        - { id: pigeon, rounds: 9, requires: { flags: [ p_pigeon ] }, title: 鸽子不下来, text: 右手一直在高处转。末尾落下一个音，算是回来了一只。, tag: song, feat: true, flags: [ mu_song ] }
+        - { id: snow, rounds: 8, requires: { maxAge: 40 }, title: 头场雪, text: 开头八小节只用一只手。另一只在窗户上画圈。, tag: song, feat: true, flags: [ mu_song ] }
+        - { id: lastbus, rounds: 8, requires: { minAge: 22, maxAge: 60 }, title: 末班车, text: 车轮过铁轨的节奏。到站了，还差两个音没弹完。, tag: song, feat: true, flags: [ mu_song ] }
+        - { id: chair, rounds: 8, requires: { minAge: 58 }, title: 空椅子, text: 每隔四小节停一拍。那一拍，是给对面椅子留的。, tag: song, feat: true, flags: [ mu_song ] }
+        - { id: steps, rounds: 9, title: 五十四级, text: 上三楼五十四级台阶，五十四个音，中间歇两回。, tag: song, feat: true, flags: [ mu_song ] }
+        - { id: sketch, rounds: 10, again: true, title: 半页草稿, text: 夹在谱子里，没写完。右上角画了个小人。, tag: song }
+    # 两个人爱好不一样也凑得到一块儿：TA 那边写词、写诗，你这边谱。TA 不写，手上这首就停着等
+    - id: mu_pn_set
+      name: 谱 TA 的词
+      lv: 6
+      spots: [ palace_piano ]
+      like: piano
+      xp: 1.2
+      stats: { charm: 0.22, mind: 0.25 }
+      needs: { energy: -6, mood: 5 }
+      says:
+        raw: [ 词比调子长, 这个字落在黑键上, 念起来是三拍的, 左手抢了词的话, 第二段多一句, 这句怎么断 ]
+        good: [ 念着念着就有调了, 前奏四小节就够, 空一拍留给这个字, 左手只当脚步声, 这句不用改, 末一句往下放 ]
+        mate: [ 多两个字你让让, 那我多给一小节, 你念我弹, 坐这边来念 ]
+      makes:
+        - { id: onion, rounds: 8, with: [ mu_sg_words ], title: 借根葱, steps: [ 词写得像说话, 那调子也得像说话 ], text: 「隔着门借根葱，还的时候多了两头蒜，谁也没提。」, tag: song, feat: true, flags: [ mu_song, mu_song_two ] }
+        - { id: dodge, rounds: 8, with: [ mu_sg_words ], requires: { maxAge: 32 }, title: 你往左我往左, steps: [ 左手学你, 右手学我, 撞上了 ], text: 「楼梯上碰见，你往左我也往左，让了三回没走成。」, tag: song, feat: true, flags: [ mu_song, mu_song_two ] }
+        - { id: deaf, rounds: 8, with: [ mu_sg_words ], requires: { minAge: 55 }, title: 耳朵不好使了, steps: [ 你说什么, 我说这句好 ], text: 「我说天凉了，你说面汤了。那就面汤吧，趁热。」, tag: song, feat: true, flags: [ mu_song, mu_song_two ] }
+    - id: mu_pn_hotel
+      name: 去饭店大堂弹
+      lv: 7
+      spots: [ hotel_table_a ]
+      like: piano
+      requires: { minAge: 16 }
+      money: 2
+      stats: { charm: 0.35 }
+      needs: { energy: -11, mood: 2 }
+      says:
+        raw: [ 端菜的从我背后过, 没人听也得弹, 有人问厕所在哪儿, 琴有个键是哑的, 肚子叫了, 有人拿琴盖当桌子 ]
+        good: [ 那桌不说话了, 有人把凳子转过来了, 弹首自己的, 哑的那个键绕过去, 后厨探出个脑袋, 弹到最后一桌走 ]
+        mate: [ 你点碗面坐会儿, 就你一桌鼓掌, 等我一块儿走 ]
+      makes:
+        - { id: tip, rounds: 6, title: 琴盖上压的钱, text: 底下有张字条：刚才那首叫什么。人已经走了。, money: 4, tag: gig, feat: true }
+        - { id: lastcall, rounds: 8, again: true, title: 弹到打烊, text: 椅子都扣到桌上了。最后一首，是弹给拖地的人听的。, money: 2, tag: gig }
+        - { id: hotel_wed, rounds: 7, title: 大堂里过生日, steps: [ 有一桌插蜡烛了, 往生日那首上拐 ], text: 一拐就拐过去了，那桌人抬起头，找是谁弹的。, again: true, keep: false }
+        - { id: hotel_luggage, rounds: 7, title: 拖箱子的站住了, steps: [ 一个拖着箱子的, 箱子立在边上 ], text: 听完一首，拉着箱子走了。门转了两圈。, again: true, keep: false }
+        - { id: hotel_sleep, rounds: 7, title: 沙发上睡着的, steps: [ 有人在沙发上睡着了, 越弹越轻 ], text: 轻到快没声了。醒了，说好久没睡这么踏实。, again: true, keep: false }
+    - id: mu_pn_solo
+      name: 登台独奏
+      lv: 8
+      spots: [ away_club, tea_stage ]
+      like: perform
+      requires: { minAge: 14 }
+      money: 1.5
+      stats: { charm: 0.5 }
+      needs: { energy: -12, mood: 6 }
+      says:
+        raw: [ 琴凳高了两指, 灯底下全是灰, 忘了鞠躬, 脚在抖踩不稳, 有人咳嗽, 第二乐章从哪儿起 ]
+        good: [ 先让它静一会儿, 手一放上去就好了, 最后这个音等它没, 整个屋子都在听, 错了一个谁也不知道, 不急着站起来 ]
+        mate: [ 你替我扣后头那颗扣子, 别在底下使劲咳嗽, 你坐靠门那边 ]
+      makes:
+        - { id: silence, rounds: 6, title: 末尾那一下静, text: 最后一个音没了以后，过了好几秒，才有人拍手。, money: 6, tag: gig, feat: true }
+        - { id: solo_cough, rounds: 7, title: 台下的一声咳嗽, steps: [ 头一个音等了很久, 正静着，咳了一声 ], text: 等那声咳完，才落手。那一下，比排练时都轻。, again: true, keep: false }
+        - { id: solo_bow, rounds: 7, title: 多鞠了一个躬, steps: [ 掌声起早了, 还有一段没弹 ], text: 掌声起早了，你鞠了个躬，坐下把末一段弹完。, again: true, keep: false }
+        - { id: solo_shoe, rounds: 7, title: 踩踏板的那只鞋, steps: [ 新鞋，踏板打滑, 第二首脱了鞋弹 ], text: 脱了一只鞋弹完的。谢幕的时候没往前走。, again: true, keep: false }
+        - { id: solo_backstage, rounds: 7, title: 后台的热水, steps: [ 手是凉的, 抱着缸子焐了一会儿 ], text: 焐热了才上去。缸子搁在琴腿边上，忘了拿。, again: true, keep: false }
+    - id: mu_pn_print
+      name: 誊一份谱子
+      lv: 9
+      spots: [ "@desk" ]
+      like: letter
+      requires: { minAge: 16 }
+      stats: { mind: 0.4, charm: 0.1 }
+      needs: { energy: -6, mood: 1 }
+      says:
+        raw: [ 小蝌蚪点歪了, 这页洒了茶, 手酸, 数错一小节, 墨洇了, 重抄 ]
+        good: [ 一笔没改, 名字写在右上角, 誊完了, 不看琴也听得见, 牛皮纸包好了, 这页比弹的还好看 ]
+        mate: [ 你字好看你写题目, 你数数几页, 你拿吹风机吹干 ]
+      makes:
+        - { id: page, rounds: 10, requires: { flags: [ mu_song ] }, title: 第三十七页, steps: [ 誊了两份, 寄出去一份, 样书到了 ], text: 印在一本曲集里。右上角你的名字，字很小。, money: 12, tag: disc, feat: true, flags: [ mu_paid ] }
+        - { id: gift, rounds: 8, title: 手抄的一本, text: 拿线订好，封皮是旧挂历。送出去以后，自己又默了一遍。, feat: true }
+        - { id: print_clean, rounds: 7, title: 誊干净的一页, steps: [ 墨水洇了一点, 从头誊 ], text: 一页誊了三遍。洇了的那张，留着垫桌脚了。, again: true, keep: false }
+        - { id: print_finger, rounds: 7, title: 标指法, steps: [ 这儿用三指, 三指够不着，改四指 ], text: 每个音上头都有个小数字。照着弹，手就不打架。, again: true, keep: false }
+        - { id: print_letter, rounds: 7, title: 寄谱子的信, steps: [ 有人来信要谱子, 问能不能慢一点弹 ], text: 回了信：能。又在谱子上添了三个字，慢慢弹。, again: true, keep: false }
+        - { id: print_wrong, rounds: 7, title: 印错的那个音, steps: [ 样张寄回来了, 第二行就不对 ], text: 错了一个音。弹了弹，没改，比原来的好听。, again: true, keep: false }
+    - id: mu_pn_teach
+      name: 教学生弹琴
+      lv: 10
+      spots: [ palace_piano ]
+      like: piano
+      requires: { minAge: 18 }
+      money: 1.5
+      stats: { charm: 0.25, mind: 0.25 }
+      needs: { energy: -7, mood: 7 }
+      says:
+        raw: [ 手里像握个鸡蛋, 鸡蛋碎了, 慢一倍再来, 数出声来, 指甲该剪了, 哭完了接着弹 ]
+        good: [ 这儿我也错了三年, 不用我数了, 下回换一本, 你自己听出来了, 这句比我好, 跟你家里说不用交钱了 ]
+        mate: [ 你给孩子倒杯水, 你坐那儿孩子就紧张, 你也来一只手 ]
+      makes:
+        - { id: circles, rounds: 8, title: 又十四个铅笔圈, text: 你在学生谱子上圈了十四处。圈完，自己先乐了。, feat: true }
+        - { id: teach_coin, rounds: 7, title: 手背上的硬币, steps: [ 手背上搁一枚硬币, 掉了 ], text: 掉了七回。第八回没掉，硬币归学生了。, again: true, keep: false }
+        - { id: teach_cry, rounds: 7, title: 哭着弹完的, steps: [ 眼泪掉在键上, 拿袖子擦了擦，接着 ], text: 哭着弹完的。临走问你，下礼拜还是这个点吗。, again: true, keep: false }
+        - { id: teach_same, rounds: 7, title: 跟你一个毛病, steps: [ 手腕又塌了, 跟你小时候一样 ], text: 你这毛病也有过。没说破，把椅子调高了一格。, again: true, keep: false }
+
+# ============================================================ 唱歌 ====
+- id: sing
+  name: 唱歌
+  ages: [3, 120]
+  counts: [ choir ]
+  ranks:
+    1: 哼得出调了
+    2: 楼道里有回声了
+    3: 会唱一整首
+    4: 会写两句词
+    5: 有人要听你唱
+    6: 茶馆给留了座
+    7: 唱得满一个礼堂
+    8: 收音机里有你
+    9: 唱自己一场
+    10: 带一队人唱
+  ways:
+    - id: mu_sg_hum
+      name: 哼两句
+      lv: 0
+      spots: [ "@corner" ]
+      anywhere: true
+      like: choir
+      stats: { charm: 0.18 }
+      needs: { energy: -2, mood: 5 }
+      says:
+        raw: [ 就会这两句, 跑到隔壁调上了, 高的那句先欠着, 词是现编的, 哼到哪儿了, 又绕回第一句了, 牙漏风, 这一段老过不去 ]
+        good: [ 随口就来, 哼着哼着天黑了, 不用想调, 洗碗的水也在拍子上, 楼梯踩成了鼓点, 哼完一首忘了要干什么, 换个调接着哼, 声音在鼻子里转 ]
+        mate: [ 你接下一句, 你别学我跑调, 你哼的跟我不是一首, 谁先忘词谁输 ]
+      makes:
+        - { id: stuck, rounds: 5, title: 赶不走的调子, text: 一个调子在脑子里转了三天。第四天，全家都在哼它。 }
+        - { id: hum_dish, rounds: 5, title: 洗碗的调子, steps: [ 水哗哗的, 碗洗完了，还没哼完 ], text: 碗洗完了又洗了一遍，把后头那段哼完。, again: true, keep: false }
+        - { id: hum_road, rounds: 5, title: 一路哼到家, steps: [ 车铃打着拍子, 到了楼门口，还差两句 ], text: 在楼门口站着，哼完了才上去。, again: true, keep: false }
+    - id: mu_sg_hall
+      name: 楼道里开嗓
+      lv: 1
+      spots: [ hall_stool, compound_board, tongzi_play, yard_step, villa_bench, river_bank ]
+      like: choir
+      stats: { charm: 0.25, body: 0.05 }
+      needs: { energy: -5, mood: 4 }
+      says:
+        raw: [ 咳, 楼上跺脚了, 狗跟着叫起来了, 破音了, 气使在脖子上了, 谁家孩子吓哭了, 再低点, 嗓子眼儿发干 ]
+        good: [ 这儿回声好, 气够了, 再高半个音, 声音自己上去了, 从脚后跟提上来的, 楼上没动静了，在听, 今天嗓子亮, 收住了 ]
+        mate: [ 你站远点听, 你喊一声我接, 你也来一嗓子, 你带的水呢 ]
+      makes:
+        - { id: pear, rounds: 6, title: 递过来的梨, text: 天天开嗓，邻居递来一个梨。没说是夸，还是求你歇歇。, feat: true }
+        - { id: hall_echo, rounds: 5, title: 四楼的回声, steps: [ 冲着楼梯井唱了一声, 四楼回了一声 ], text: 等回声下来，再唱下一句。一个人，像两个人。, again: true, keep: false }
+        - { id: hall_dog, rounds: 5, title: 跟着唱的狗, steps: [ 二楼的狗叫了, 高一点，狗也高一点 ], text: 你停，狗也停。你唱，狗又跟上了。, again: true, keep: false }
+    - id: mu_sg_learn
+      name: 学一首新歌
+      lv: 2
+      spots: [ "@corner" ]
+      anywhere: true
+      like: hm_radio
+      stats: { charm: 0.25, mind: 0.08 }
+      needs: { energy: -4, mood: 5 }
+      says:
+        raw: [ 第二段串到第一段了, 换气换晚了, 这句太长了, 听不清唱的什么, 抄词抄串行了, 这个字怎么念, 起高了, 就高潮会 ]
+        good: [ 词都在心里了, 这儿得收着唱, 不学那个腔, 换成自己的味儿, 这句留到最后使劲, 三遍就会, 唱着唱着懂了, 尾音往下放 ]
+        mate: [ 你考我第二段, 你唱低的那部, 你记前半首, 一人一句 ]
+      makes:
+        - { id: rock, title: 摇啊摇, steps: [ 奶奶教了一段, 又教了一段 ], rounds: 4, text: 一共三段。你奶奶自己，只记得两段半。, tag: cover }
+        - { id: trip, title: 春游那首, rounds: 4, text: 一车人都会。唱到最高那句，全车都假装咳嗽。, tag: cover }
+        - { id: seeoff, title: 送人那首, lv: 3, rounds: 5, text: 四句词，来回唱。车站里、巷子口，都合适。, tag: cover }
+        - { id: bside, title: 磁带背面第一首, lv: 5, rounds: 6, requires: { minAge: 11 }, text: 正面人人会唱。背面这首，唱出来有人回头。, tag: cover }
+        - { id: long, title: 一口气的长腔, lv: 7, rounds: 9, text: 从头到尾不换气的那句，憋红了脸，过去了。, tag: cover, feat: true }
+        - { id: learn_copy, rounds: 5, title: 抄下来的词, steps: [ 歌里那句听不清, 先空着一个框 ], text: 抄了一整页。那个框，唱到第四遍才填上。, again: true, keep: false }
+        - { id: learn_verse, rounds: 5, title: 第三段, steps: [ 都只会前两段, 第三段没人唱 ], text: 把没人唱的第三段学会了，正好讲完了那件事。, again: true, keep: false }
+    - id: mu_sg_stall
+      name: 帮人吆喝
+      lv: 3
+      spots: [ market_walk, veg_stall, fair_walk ]
+      like: choir
+      money: 0.5
+      stats: { charm: 0.3, body: 0.05 }
+      needs: { energy: -7, mood: 6 }
+      says:
+        raw: [ 喊完没人理, 把价钱喊错了, 嗓门让对面盖过去了, 鸡先叫了, 一紧张唱成歌了, 老板让我小点声 ]
+        good: [ 整条街都回头了, 对面也跟着我的调喊, 白菜两毛唱成三句, 尾巴甩到街那头去了, 有人光听不买, 卖完了还想喊 ]
+        mate: [ 你喊上半句我喊下半句, 你收钱我喊, 你笑场了 ]
+      makes:
+        - { id: cabbage, rounds: 5, title: 唱着卖的白菜, text: 一车白菜半上午没了。摊主多给了一棵，说是嗓子钱。, money: 1, feat: true }
+        - { id: stall_fish, rounds: 5, title: 卖鱼的调, steps: [ 活的，鲜的，一句到底, 换口气，再来 ], text: 卖鱼的说你嗓子亮，就是把鱼唱贵了，没人敢问。, again: true, keep: false }
+        - { id: stall_queue, rounds: 5, title: 排队的跟着喊, steps: [ 排队的先笑了, 后头有人接下半句 ], text: 一条街，你喊前半句，后半句有人接。, again: true, keep: false }
+    - id: mu_sg_words
+      name: 写词
+      lv: 4
+      spots: [ "@desk" ]
+      anywhere: true
+      like: letter
+      stats: { mind: 0.3, charm: 0.12 }
+      needs: { energy: -4, mood: 2 }
+      says:
+        raw: [ 韵脚压不上, 写一页划一页, 这不成顺口溜了, 三个字唱不出来, 笔帽咬扁了, 太酸了，划掉, 这句像作文, 下一句呢 ]
+        good: [ 就这四个字, 少说一句, 给唱的人留口气, 说了一半正好, 不押韵也顺, 实话最好唱, 这句夹在本子里等着, 念出来就有调了 ]
+        mate: [ 你那边调子慢点, 这句给你量着写的, 你先哼一遍, 多两个字你让让 ]
+      makes:
+        - { id: homework, rounds: 5, requires: { maxAge: 15 }, title: 作业本上的词, text: 「太阳下山我回家，我妈喊我第三遍。」老师批了个阅。, tag: words, feat: true }
+        - { id: nobody, rounds: 6, requires: { minAge: 12, maxAge: 26 }, title: 没署名的词, text: 「我没看你，我看你后头那棵树。」没写给谁。, tag: words, feat: true }
+        - { id: slip, rounds: 6, requires: { minAge: 20, maxAge: 55 }, title: 工资条背面, text: 「上月剩下的，下月欠着的，中间夹着一个我。」, tag: words, feat: true }
+        - { id: pills, rounds: 6, requires: { minAge: 55 }, title: 药盒上的词, text: 「早一片，晚一片，中间那一整天，是白给的。」, tag: words, feat: true }
+        - { id: draft, rounds: 8, again: true, title: 半首词, text: 夹进本子里，等个调子。, tag: words }
+    - id: mu_sg_for
+      name: 唱给 TA 听
+      lv: 5
+      spots: [ "@corner", river_rail ]
+      anywhere: true
+      like: choir
+      stats: { charm: 0.28 }
+      needs: { energy: -3, mood: 9 }
+      says:
+        raw: [ 别看着我, 转过去我再唱, 忘词了不算, 唱小点声, 嗓子突然紧了, 刚才是热身 ]
+        good: [ 就两个人不用使劲, 这首就你听过, 靠着墙唱的, 唱着唱着没声了, 第二段是给你的, 听完别鼓掌 ]
+        mate: [ 再唱一遍, 我没笑, 接着唱别停, 我和一句 ]
+      makes:
+        - { id: back, rounds: 5, title: 背对背那首, text: 说好了谁也不许回头。唱完一回头，那边早转过来了。, feat: true }
+        - { id: both, rounds: 6, with: [ same, guitar, piano, huqin ], title: 一高一低, steps: [ 低的那部总让高的带跑, 捂着一只耳朵唱, 不捂也不跑了 ], text: 一个高一个低，中间隔着三个音，谁也没踩着谁。, tag: gig, feat: true }
+        - { id: for_tired, rounds: 5, title: 唱到 TA 睡着, steps: [ 从头一首开始, 越唱越低 ], text: 唱到第三首，TA 睡着了。末尾那句，留到明天。, again: true, keep: false }
+        - { id: for_walk, rounds: 5, title: 走着唱的, steps: [ 一边走一边唱, 走到路口，还有半首 ], text: 绕了一圈，又回到路口，正好唱完。, again: true, keep: false }
+    - id: mu_sg_tea
+      name: 茶馆唱两段
+      lv: 6
+      spots: [ tea_stage, fair_under ]
+      like: perform
+      requires: { minAge: 12 }
+      money: 1
+      stats: { charm: 0.4 }
+      needs: { energy: -9, mood: 6 }
+      says:
+        raw: [ 嗑瓜子比我响, 茶壶盖都在响, 有人喊大点声, 下棋的头都没抬, 站哪儿都挡着人, 忘了先鞠躬 ]
+        good: [ 瓜子停了, 今天这壶茶没人续, 再饶一段, 下棋的举着棋子忘了落, 门口也站了人, 点的还是那几首 ]
+        mate: [ 你给我端杯温的, 你起头拍手, 你坐靠墙那桌 ]
+      makes:
+        - { id: seeds, rounds: 5, title: 瓜子停了, text: 唱到后半段，满屋嗑瓜子的声没了。唱完又一齐响起来。, money: 2, tag: gig, feat: true }
+        - { id: whose, rounds: 7, requires: { flags: [ pm_sing_nobody ] }, title: 没署名的那首, text: 自己谱了几句，唱了。底下问谁写的，你说忘了。, tag: song, feat: true, flags: [ mu_song ] }
+        - { id: tea_cup, rounds: 6, title: 一盖碗茶的工夫, steps: [ 头一段，还在倒茶, 第二段，没人动茶碗了 ], text: 唱完了，满屋子才有盖碗响。, again: true, keep: false }
+        - { id: tea_regular, rounds: 6, title: 老主顾, steps: [ 靠窗那位又来了, 还是那一首 ], text: 唱完，靠窗那位把帽子戴上，走了。天天如此。, again: true, keep: false }
+        - { id: tea_chess, rounds: 6, title: 下到一半的棋, steps: [ 车举着没落, 等你这句唱完 ], text: 落子的时候说，这步棋是你唱臭的。, again: true, keep: false }
+    - id: mu_sg_hallbig
+      name: 礼堂里唱
+      lv: 7
+      spots: [ middle_yard, away_club ]
+      like: perform
+      requires: { minAge: 12 }
+      money: 1
+      stats: { charm: 0.5 }
+      needs: { energy: -12, mood: 8 }
+      says:
+        raw: [ 腿有点软, 话筒叫了一声, 后排听得见吗, 领口太紧, 伴奏起了我没起, 眼睛不知道看哪儿 ]
+        good: [ 声音自己走到最后一排了, 灯灭了接着唱, 这句不唱，留给台下, 一开口就静了, 能听见灯在响, 不想下去了 ]
+        mate: [ 你在哪一排, 你举手我看看, 下一首你上来 ]
+      makes:
+        - { id: blackout, rounds: 6, title: 停电接着唱, text: 没了话筒，没了伴奏，唱到最后一排也听得见。, money: 4, tag: gig, feat: true }
+        - { id: hallbig_curtain, rounds: 7, title: 幕布后头, steps: [ 扒着幕布缝看了一眼, 坐满了，过道里也有 ], text: 幕一开，那一眼看见的脸，一张也想不起来了。, again: true, keep: false }
+        - { id: hallbig_mic, rounds: 7, title: 没用话筒的一段, steps: [ 往后退了两步, 话筒够不着了 ], text: 索性不要话筒了。后排有人把手拢在耳朵上。, again: true, keep: false }
+        - { id: hallbig_flower, rounds: 7, title: 一把野花, steps: [ 有个小孩上来了, 手里攥着一把 ], text: 一把野花，根上带着泥。拿着唱完了下一首。, again: true, keep: false }
+    - id: mu_sg_radio
+      name: 去台里录音
+      lv: 8
+      spots: [ radio_mic ]
+      like: broadcast
+      requires: { minAge: 14 }
+      money: 1.5
+      stats: { charm: 0.4, mind: 0.1 }
+      needs: { energy: -8, mood: 5 }
+      says:
+        raw: [ 红灯亮了, 不能咽唾沫, 纸别抖, 离话筒太近了, 肚子叫录进去了, 再来一条 ]
+        good: [ 一遍过, 当人就在对面坐着, 笑着唱听得出来, 离近点小声唱, 这口气留着, 出来天都黑了 ]
+        mate: [ 别在玻璃外头做鬼脸, 你听着录好了没, 你也进来说一句 ]
+      makes:
+        - { id: radio, rounds: 7, title: 收音机里的自己, text: 早点铺放着你唱的歌。老板娘说：这人嗓子还行。, money: 6, tag: disc, feat: true, flags: [ mu_disc ] }
+        - { id: radio_light, rounds: 7, title: 红灯亮着, steps: [ 红灯亮了, 冲玻璃外头点了点头 ], text: 一条过。红灯灭了，才敢咽那口唾沫。, again: true, keep: false }
+        - { id: radio_mail, rounds: 7, title: 听众来信, steps: [ 一封信，没写名字, 说夜班车上听的 ], text: 信上说，开夜班车，听着不困。你把词又唱慢了些。, again: true, keep: false }
+        - { id: radio_night, rounds: 7, title: 半夜的那一档, steps: [ 楼里就剩两个人, 对着话筒小声唱 ], text: 半夜的节目，不知道有没有人听。唱得比白天好。, again: true, keep: false }
+        - { id: radio_wind, rounds: 7, title: 录进去的风, steps: [ 窗户没关严, 风也录进去了 ], text: 重录了一条没风的。后来播的，还是有风那条。, again: true, keep: false }
+    - id: mu_sg_own
+      name: 办自己一场
+      lv: 9
+      spots: [ tea_stage, away_club ]
+      like: perform
+      requires: { minAge: 16 }
+      money: 2
+      stats: { charm: 0.55 }
+      needs: { energy: -15, mood: 10 }
+      says:
+        raw: [ 节目单印错了, 数了三遍来了多少人, 第一首唱急了, 水放哪儿了, 鞋不该穿新的, 底下全是熟人 ]
+        good: [ 先唱小时候那首, 今天不赶时间, 讲了两句，忘了词, 底下比我唱得响, 最后一首唱了两遍, 灯亮了都不走 ]
+        mate: [ 中间那张座给你留着, 你上来合一首, 你别老鼓掌 ]
+      makes:
+        - { id: bill, rounds: 8, title: 一张节目单, steps: [ 定下十二首, 又划掉两首, 门口挂了块牌子 ], text: 十二首。节目单后来在好几家抽屉里都见过。, money: 10, tag: gig, feat: true }
+        - { id: stools, rounds: 9, title: 加的那排凳子, text: 早点铺的凳子都借来了。坐上去一晃，全场跟着响。, money: 8, tag: gig, feat: true }
+        - { id: own_late, rounds: 7, title: 迟到的一家子, steps: [ 唱到第二首，门开了, 进来五个，猫着腰 ], text: 等坐好了，把头一首又唱了一遍。, again: true, keep: false }
+        - { id: own_ask, rounds: 7, title: 递上来的条子, steps: [ 条子从后头传过来, 字让手汗洇了 ], text: 条子上点的歌不会。让写条子的上来唱，你和着。, again: true, keep: false }
+        - { id: own_light, rounds: 7, title: 灯坏了半边, steps: [ 左边的灯灭了, 往右边挪了两步 ], text: 左边那半场在黑里唱的，倒有人说，黑的那半好。, again: true, keep: false }
+        - { id: own_stairs, rounds: 7, title: 坐在楼梯上的, steps: [ 座不够了, 楼梯上坐了一溜 ], text: 唱到末一首，楼梯上那溜人站起来，一块儿唱了。, again: true, keep: false }
+    - id: mu_sg_choir
+      name: 带街坊合唱
+      lv: 10
+      spots: [ pavilion_choir ]
+      like: choir
+      requires: { minAge: 18 }
+      stats: { charm: 0.45 }
+      needs: { energy: -6, mood: 11 }
+      says:
+        raw: [ 三个声部唱成五个, 后排的别光张嘴, 看我手, 低音的别打毛衣了, 谁的手绢掉了, 从头来 ]
+        good: [ 合上了, 就这一口气, 再来谁也别抢, 手一放全停, 路过的也站进来了, 今天谁也没看词 ]
+        mate: [ 你站低音那边镇着, 你一唱全跟着你跑, 你替我打会儿拍子 ]
+      makes:
+        - { id: thirty, rounds: 8, title: 三十一个人的声音, text: 修鞋的唱低音，卖菜的唱高音，三十一个人都没看谱。, tag: gig, feat: true }
+        - { id: choir_low, rounds: 7, title: 低音部那三位, steps: [ 低音部就来了三位, 三位顶十位 ], text: 三位都是搬煤的出身，一开口，窗户嗡嗡响。, again: true, keep: false }
+        - { id: choir_rain, rounds: 7, title: 下雨也来了, steps: [ 亭子漏雨, 伞撑在谱子上 ], text: 来了二十六个，撑着伞唱的。指挥没伞，都往你头上举。, again: true, keep: false }
+        - { id: choir_new, rounds: 7, title: 新来的不张嘴, steps: [ 后排有个新来的, 光对口型，不出声 ], text: 练到第三首，出声了。旁边的都装没听见。, again: true, keep: false }
+
+# ============================================================ 二胡 ====
+- id: huqin
+  name: 二胡
+  ages: [7, 120]
+  counts: [ learn_music, learn_music_tea, side_music ]
+  ranks:
+    1: 像在锯木头
+    2: 听得出是二胡了
+    3: 桥底下有人给钱
+    4: 会学火车叫
+    5: 托得住唱的人
+    6: 有自己的调子
+    7: 茶馆有把椅子
+    8: 台口请你去
+    9: 声音留下来了
+    10: 琴传下去了
+  ways:
+    - id: mu_hq_open
+      name: 拉空弦
+      lv: 0
+      spots: [ tea_seat, river_bank, bike_shed ]
+      anywhere: true
+      like: learn_music_tea
+      stats: { charm: 0.15, body: 0.05 }
+      needs: { energy: -5, mood: -1 }
+      says:
+        raw: [ 谁家锯木头呢, 猫走了, 弓子又跑了, 松香抹多了, 右胳膊不是自己的, 吱, 越使劲越难听, 这一段老过不去 ]
+        good: [ 一弓拉到头了, 不颤了, 声音坐住了, 轻轻搭着就响, 弓子贴住了, 换弓听不出来, 屋里都是这一个音, 猫没走 ]
+        mate: [ 你离远点听, 你捂耳朵我看见了, 你给抹点松香, 你也锯一下 ]
+      makes:
+        - { id: cat, rounds: 5, title: 猫回来了, text: 头一天跑掉的那只猫，半个月后，又趴回窗台上了。, feat: true }
+        - { id: open_long, rounds: 5, title: 一弓拉到头, steps: [ 数到八，断了, 数到十二 ], text: 一弓拉到头，没抖。楼上的脚步停了一下。, again: true, keep: false }
+        - { id: open_rosin, rounds: 5, title: 松香, steps: [ 松香抹多了, 一拉，一股白烟 ], text: 粉落了一裤腿。声音不劈了。, again: true, keep: false }
+    - id: mu_hq_short
+      name: 学一支短的
+      lv: 1
+      spots: [ tea_seat, river_bank, bike_shed ]
+      anywhere: true
+      like: learn_music_tea
+      stats: { charm: 0.25, mind: 0.05 }
+      needs: { energy: -5, mood: 3 }
+      says:
+        raw: [ 音往下掉了, 找不着把位, 师傅只拉一遍, 滑过头了, 哭腔重了, 弓子不够长, 记住前头忘后头, 揉弦像打哆嗦 ]
+        good: [ 滑上去正好, 手指头认得地方了, 快弓也不乱, 一口气一句, 少揉一点更好, 师傅点了下头, 这个弯儿是自己的, 不用想就到了 ]
+        mate: [ 你哼着我找, 你说哪句像哭, 你敲着点拍子, 这支给你拉的 ]
+      makes:
+        - { id: cradle, title: 摇篮里那支, rounds: 4, text: 六句。拉到第四句，楼下的孩子真不闹了。, tag: cover }
+        - { id: newyear, title: 过年那支, lv: 2, rounds: 5, text: 弓子跳起来，松香沫子落了一裤子。, tag: cover }
+        - { id: fair, title: 赶集那支, lv: 4, rounds: 6, steps: [ 驴叫有了, 吆喝有了, 过桥那段还差点 ], text: 有驴叫，有吆喝，还有一段是过桥。, tag: cover }
+        - { id: master, title: 师傅的那支, lv: 6, rounds: 10, text: 师傅说这支不教，自己听。听了两个冬天，会了。, tag: cover, feat: true }
+        - { id: short_two, rounds: 5, title: 四句, steps: [ 头两句会了, 后两句拧着 ], text: 四句连上了。拉给墙听的，墙没说什么。, again: true, keep: false }
+        - { id: short_slow, rounds: 5, title: 慢一半, steps: [ 慢一半再来, 还是滑过了 ], text: 慢着拉，倒听出来这支是讲什么的了。, again: true, keep: false }
+    - id: mu_hq_talk
+      name: 拿琴学人说话
+      lv: 2
+      spots: [ chess_table, tea_seat, alley_rope ]
+      anywhere: true
+      like: learn_music_tea
+      stats: { charm: 0.3 }
+      needs: { energy: -4, mood: 8 }
+      says:
+        raw: [ 你好, 听着像骂人, 吃了吗, 没人听懂, 再来一遍吃了吗, 孩子笑趴下了 ]
+        good: [ 下棋的回了一句吃了, 学楼长咳嗽，楼长回头了, 骂街也学得像, 喊吃饭喊出来一楼人, 叹了口气, 孩子追着点 ]
+        mate: [ 你猜这句是什么, 学的就是你, 你回我一句 ]
+      makes:
+        - { id: eaten, rounds: 4, title: 吃了吗, text: 三个音，拉给下棋的听。那边头也没抬：吃了。, feat: true }
+        - { id: talk_call, rounds: 5, title: 喊吃饭, steps: [ 一长一短, 尾巴往上挑 ], text: 拉了一声喊吃饭的，三楼真有孩子答应了。, again: true, keep: false }
+        - { id: talk_argue, rounds: 5, title: 琴上吵架, steps: [ 一根弦说一句, 另一根弦顶回去 ], text: 两根弦吵了半天，里弦赢了。, again: true, keep: false }
+    - id: mu_hq_bridge
+      name: 桥底下拉
+      lv: 3
+      spots: [ river_bank, river_rail ]
+      like: learn_music_tea
+      money: 0.5
+      stats: { charm: 0.3 }
+      needs: { energy: -6, mood: 6 }
+      says:
+        raw: [ 有人扔下一毛钱就跑, 桥上按了声喇叭, 风把弓子吹歪了, 蚊子专咬拉琴的, 钓鱼的说鱼跑了, 手冻硬了 ]
+        good: [ 桥洞里像有两把琴, 船也慢下来了, 钓鱼的说鱼来了, 水面上都是这个音, 桥上趴着一排人, 拉到灯亮了 ]
+        mate: [ 你上桥听听, 你在那头喊一声, 你带的热水真热 ]
+      makes:
+        - { id: echo, rounds: 5, title: 桥洞里的回声, text: 拉一句，桥洞还一句，慢半拍。跟它对拉了一下午。, money: 1, tag: gig, feat: true }
+        - { id: bridge_train, rounds: 5, title: 等车过去, steps: [ 桥上过车，听不见了, 手没停 ], text: 车过去了，曲子也走了半截，接着往下拉。, again: true, keep: false }
+        - { id: bridge_fish, rounds: 5, title: 钓鱼的, steps: [ 钓鱼的看了你一眼, 往这边挪了挪马扎 ], text: 钓鱼的说，你一拉，鱼就不咬钩了。没让你停。, again: true, keep: false }
+    - id: mu_hq_mimic
+      name: 学火车叫
+      lv: 4
+      spots: [ alley_rope, chess_table ]
+      like: learn_music_tea
+      stats: { charm: 0.35 }
+      needs: { energy: -5, mood: 9 }
+      says:
+        raw: [ 像牛, 更像牛了, 孩子说是放屁, 火车出轨了, 再远一点才像, 狗急了 ]
+        good: [ 进站了, 蒸汽也有了, 孩子们又来点了, 马叫也会了, 车走远了, 连着学了一趟集 ]
+        mate: [ 你猜这回是什么, 学的是你打呼噜, 你学马蹄子 ]
+      makes:
+        - { id: train, rounds: 6, title: 火车进站, text: 拉完，三岁的那个孩子站起来，往街口看了半天。, tag: gig, feat: true }
+        - { id: mimic_bird, rounds: 5, title: 学一只鸟, steps: [ 树上叫了两声, 弓子根上找 ], text: 树上那只听了一会儿，换了个叫法。, again: true, keep: false }
+        - { id: mimic_door, rounds: 5, title: 学门轴, steps: [ 吱呀，差一点, 再紧一紧 ], text: 一声门响，屋里人回头看门。门关着呢。, again: true, keep: false }
+    - id: mu_hq_follow
+      name: 给唱的人托着
+      lv: 5
+      spots: [ tea_stage, pavilion_choir ]
+      like: side_music
+      requires: { minAge: 10 }
+      money: 1
+      stats: { charm: 0.35 }
+      needs: { energy: -7, mood: 6 }
+      says:
+        raw: [ 唱的跑了我追谁, 早了半拍, 人家看我一眼, 过门拉长了, 弦断在正当间, 换词没告诉我 ]
+        good: [ 一喘气我就接上, 托住了, 一个眼神就知道, 过门多给两拍, 忘词了我替着唱, 散了场递来根烟 ]
+        mate: [ 你唱你的我跟着, 你跑我也跟着跑, 你看我弓子 ]
+      makes:
+        - { id: offkey, rounds: 5, title: 跟着跑调, text: 唱的高了半个音，你也高了半个音。台下没人听出来。, money: 2, tag: gig, feat: true }
+        - { id: pair, rounds: 6, with: [ same, sing, guitar, piano ], title: 一个拉一个和, text: 过门拉完，那边正好开口。茶馆里没人续水。, money: 3, tag: gig, feat: true }
+        - { id: follow_breath, rounds: 5, title: 等的那口气, steps: [ 唱的换气，你垫着, 垫长了半拍 ], text: 那口气让你垫过去了，台下没听出来。, again: true, keep: false }
+        - { id: follow_high, rounds: 5, title: 抬上去的一句, steps: [ 那句高，怕上不去, 先在底下托一把 ], text: 托上去了。唱的人下来，拿胳膊碰了碰你。, again: true, keep: false }
+    - id: mu_hq_write
+      name: 琢磨自己的调子
+      lv: 6
+      spots: [ river_bank, tea_seat ]
+      anywhere: true
+      like: learn_music_tea
+      xp: 1.2
+      stats: { charm: 0.25, mind: 0.2 }
+      needs: { energy: -6, mood: 3 }
+      says:
+        raw: [ 拉着拉着成了别人的, 忘了刚才那句, 记在烟盒上, 太满了，拿掉几个, 这个弯儿不对, 师傅会骂的, 这一段老过不去, 再想想那天 ]
+        good: [ 就是这个弯儿, 这句不用使劲, 后头让它自己走, 停一停比拉着好, 拉完自己愣了一下, 不用起名也行, 桥洞也说好, 少一句正好 ]
+        mate: [ 你听着像哪儿, 就是那天那段路, 你那句词搁这儿, 你说停就停 ]
+      makes:
+        - { id: unload, rounds: 9, requires: { flags: [ job_labor ] }, title: 卸船, text: 一弓一袋。拉到后半段，弓子也沉了。, tag: song, feat: true, flags: [ mu_song ] }
+        - { id: door, rounds: 9, requires: { flags: [ p_estranged ] }, title: 关门声, text: 中间「哐」的一下。后头再没回到原来那个调上。, tag: song, feat: true, flags: [ mu_song ] }
+        - { id: wed, rounds: 8, requires: { flags: [ p_married ] }, title: 迎门那支, text: 快得手忙脚乱，跟那天一样。, tag: song, feat: true, flags: [ mu_song ] }
+        - { id: kite, rounds: 8, requires: { maxAge: 40 }, title: 风筝线, text: 里弦是手里的线，外弦是天上那头。中间断过一回。, tag: song, feat: true, flags: [ mu_song ] }
+        - { id: sun, rounds: 8, requires: { minAge: 58 }, title: 晒太阳, text: 没有一个急的音。拉到一半打了个盹，醒了接着拉。, tag: song, feat: true, flags: [ mu_song ] }
+        - { id: cabbage, rounds: 8, title: 码白菜, text: 末尾那个滑音，是最顶上那棵滚下来了。, tag: song, feat: true, flags: [ mu_song ] }
+        - { id: horn, rounds: 9, title: 船过去了, text: 汽笛一声，后头全是水。拉完了，桥底下还在晃。, tag: song, feat: true, flags: [ mu_song ] }
+        - { id: bit, rounds: 10, again: true, title: 烟盒上的一段, text: 记在烟盒背面，跟别的烟盒摞在一起。, tag: song }
+    # 两个人爱好不一样也凑得到一块儿：TA 那边写词、写诗，你这边谱。TA 不写，手上这首就停着等
+    - id: mu_hq_set
+      name: 谱 TA 的词
+      lv: 6
+      spots: [ river_bank, tea_seat ]
+      anywhere: true
+      like: learn_music_tea
+      xp: 1.2
+      stats: { charm: 0.28, mind: 0.15 }
+      needs: { energy: -6, mood: 5 }
+      says:
+        raw: [ 词是平的弦是弯的, 念快了, 这个字拉不出来, 拉长了像哭, 第二段多一句, 再念一遍 ]
+        good: [ 念着念着就有调了, 这个字滑上去正好, 一弓一句, 过门让它喘口气, 这句不用改, 弦替你说了 ]
+        mate: [ 你念我拉, 慢点念, 多两个字你让让, 这句写的是哪天 ]
+      makes:
+        - { id: river, rounds: 8, with: [ mu_sg_words ], title: 河水记性好, steps: [ 词在岸上写的, 弓子跟着水走 ], text: 「河水记性好，你扔过几块石头，它都给你留着。」, tag: song, feat: true, flags: [ mu_song, mu_song_two ] }
+        - { id: stone, rounds: 8, with: [ mu_sg_words ], requires: { minAge: 40 }, title: 磨刀石, text: 「磨薄了三把刀，磨刀石自己，也弯了腰。」, tag: song, feat: true, flags: [ mu_song, mu_song_two ] }
+    - id: mu_hq_house
+      name: 茶馆坐场
+      lv: 7
+      spots: [ tea_stage ]
+      like: side_music
+      requires: { minAge: 14 }
+      money: 1.5
+      stats: { charm: 0.4 }
+      needs: { energy: -9, mood: 5 }
+      says:
+        raw: [ 椅子腿短了一截, 茶凉了没人续, 底下光顾着说话, 点的那支不会, 蒲扇扇着我谱子了, 屁股坐麻了 ]
+        good: [ 这把椅子没人坐了, 老样子先来三支, 说话的声音小了, 有人专门来等末一支, 掌柜的给换了好茶, 外头下雨都不走 ]
+        mate: [ 你那壶记我账上, 你点一支, 你给孩子讲讲这支 ]
+      makes:
+        - { id: seat, rounds: 7, title: 留着的椅子, text: 有天你没去，那把椅子空了一晚上，没人坐。, money: 3, tag: gig, feat: true }
+        - { id: evening, rounds: 8, again: true, title: 又坐了一晚, text: 末一支拉完，掌柜的才上门板。, money: 2, tag: gig }
+        - { id: house_snow, rounds: 7, title: 下雪天的一场, steps: [ 外头下雪, 就坐了四桌 ], text: 四桌人，炉子边上挤成一桌。拉到炉子灭了。, again: true, keep: false }
+        - { id: house_string, rounds: 7, title: 断了一根弦, steps: [ 外弦断了, 就剩里弦 ], text: 剩一根弦，把那支拉完了。底下以为就该这样。, again: true, keep: false }
+        - { id: house_nap, rounds: 7, title: 听睡着的, steps: [ 靠柱子那位头低了, 呼噜也在板上 ], text: 呼噜打在板上。你就着那个板，又拉了一遍。, again: true, keep: false }
+    - id: mu_hq_troupe
+      name: 跟台口走一场
+      lv: 8
+      spots: [ fair_under, tea_stage ]
+      like: side_music
+      requires: { minAge: 16 }
+      money: 2
+      stats: { charm: 0.45, body: 0.05 }
+      needs: { energy: -13, mood: 7 }
+      says:
+        raw: [ 台子是木板搭的, 开戏了琴码倒了, 锣一响我就忘, 坐在敲锣的边上, 棚子漏雨, 戏还没完弦先断了 ]
+        good: [ 锣鼓一停就是我, 底下站到路上去了, 角儿冲我点了个头, 换了三根弦没人知道, 站着的比坐着的多, 散了戏还有人哼 ]
+        mate: [ 你坐侧幕那儿, 给你留了个饼, 你听末一出 ]
+      makes:
+        - { id: hush, rounds: 7, title: 锣鼓停下那一段, text: 满台就剩一把琴。底下抱着的孩子也不哭了。, money: 6, tag: gig, feat: true }
+        - { id: troupe_truck, rounds: 7, title: 卡车上的后台, steps: [ 后台就是卡车斗, 幕布拿绳子系在树上 ], text: 风一来，幕布贴在脸上。琴没停。, again: true, keep: false }
+        - { id: troupe_field, rounds: 7, title: 地头上的台, steps: [ 台底下是麦茬, 凳子是自己扛来的 ], text: 散了戏，扛着凳子的往四个方向走，手电晃了半天。, again: true, keep: false }
+        - { id: troupe_sick, rounds: 7, title: 救一场, steps: [ 唱的嗓子哑了, 那段你拿琴唱 ], text: 一整段拿琴唱下来的。台下静着，都听懂了词。, again: true, keep: false }
+        - { id: troupe_dawn, rounds: 7, title: 赶夜路, steps: [ 箱子上车了, 天亮前要到下一处 ], text: 车上都睡了。你把琴抱着，怕颠。, again: true, keep: false }
+    - id: mu_hq_record
+      name: 录一段留着
+      lv: 9
+      spots: [ radio_mic ]
+      like: broadcast
+      requires: { minAge: 16 }
+      money: 1.5
+      stats: { charm: 0.3, mind: 0.15 }
+      needs: { energy: -7, mood: 3 }
+      says:
+        raw: [ 松香掉话筒上了, 喘气比琴响, 椅子咯吱一声, 太安静了不会拉, 再来一条, 弓子碰着架子了 ]
+        good: [ 一条就够了, 错的那个音留着, 当是在桥底下, 最后留十秒别动, 机器比我紧张, 放出来听，像师傅 ]
+        mate: [ 你也说句话录进去, 就说你在边上, 你别咳嗽 ]
+      makes:
+        - { id: cough, rounds: 7, title: 末尾一声咳嗽, text: 不是你的，是坐在边上听的那个人。没剪。, money: 6, tag: disc, feat: true, flags: [ mu_disc ] }
+        - { id: record_cough, rounds: 7, title: 留了一声咳嗽, steps: [ 机器转起来了, 外头有人咳嗽 ], text: 听的人说，那声咳嗽在，就知道是真人拉的。, again: true, keep: false }
+        - { id: record_old, rounds: 7, title: 师傅那一版, steps: [ 先放师傅那一版, 再录自己的 ], text: 两版搁一块儿听。有一个地方，抖得一模一样。, again: true, keep: false }
+        - { id: record_quiet, rounds: 7, title: 等楼里静下来, steps: [ 等到都睡了, 冰箱嗡嗡响，拔了插头 ], text: 录完了才想起插头。冰箱里化了一摊水。, again: true, keep: false }
+        - { id: record_name, rounds: 7, title: 报一遍名字, steps: [ 开头要报曲名, 那支没名字 ], text: 没名字的那支，就报：随便拉的。后来都管它叫这个。, again: true, keep: false }
+    - id: mu_hq_heir
+      name: 带徒弟
+      lv: 10
+      spots: [ tea_seat, bike_shed ]
+      like: learn_music_tea
+      requires: { minAge: 18 }
+      stats: { charm: 0.3, mind: 0.15 }
+      needs: { energy: -5, mood: 9 }
+      says:
+        raw: [ 谁家锯木头呢, 别瞪弓子, 我只拉一遍, 胳膊别使劲, 猫都走了, 回去拉一个月空弦 ]
+        good: [ 你听桥洞, 往后你坐这把椅子, 这支不教自己听, 比我那会儿快, 猫没走，行了, 琴你拿去 ]
+        mate: [ 你给抹点松香, 像不像我那会儿, 你别替徒弟说情 ]
+      makes:
+        - { id: carve, rounds: 10, title: 琴筒里的名字, text: 刻着师傅的名字，师傅的师傅的名字。底下还空一行。, feat: true }
+        - { id: heir_chair, rounds: 7, title: 椅子上的垫子, steps: [ 腿够不着地, 垫了两本厚书 ], text: 一年后撤了一本。又一年，都撤了。, again: true, keep: false }
+        - { id: heir_wrong, rounds: 7, title: 拉错的那一声, steps: [ 拉错了，自己先笑了, 那声倒不难听 ], text: 拉错的那一声，你记下来，回去试了半宿。, again: true, keep: false }
+        - { id: heir_hand, rounds: 7, title: 扶着手拉的一弓, steps: [ 手扶着手, 慢，再慢 ], text: 松开手，弓子自己走了一截，才慌的。, again: true, keep: false }

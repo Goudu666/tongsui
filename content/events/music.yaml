@@ -1,0 +1,712 @@
+# 音乐这条路（mu_ 前缀）：练着琴、唱着歌的人，日子接着往前过的时候会碰上的人和事。
+# 练什么、写什么在 content/pursuits/music.yaml，这里只管「世界怎么回话」。怎么想的见 docs/MUSIC.md。
+#
+# 认的标记（server/src/pursuit.ts 打的）：
+#   pl_music_2/5/8   不挑乐器，最高的那样到了几级
+#   pu_<爱好>_<级>    某一样到了几级        pm_<爱好>_<东西>  做成了某一样
+#   mu_song          写过自己的歌          mu_song_two       和 TA 一人一半写的
+#   mu_disc          寄出去过、录进去过     mu_paid           歌换回来过钱
+# 正文里的 {work} 换成这个人写过的一首歌的名字，写了 requires.work 才有（server/src/pursuit_work.ts）。
+#
+# 线（谁埋 → 谁收）：
+#   乐队    mu_t_lunchbox 敲饭盒的 [rx_mu_band] → mu_y_van 借来的车 → mu_m_wok 卖锅的 [rx_mu_again] → mu_o_reunion 三个人二百岁 [rx_mu_oldband]
+#   卖歌    mu_y_paper 一张合同 [rx_mu_sold / rx_mu_name] → mu_m_heard 别人唱的 / mu_m_young 找上门的
+#   二胡    mu_m_chair 师傅的椅子 [rx_mu_heir] → mu_o_pass 琴给谁 [rx_mu_passed]
+#   钢琴    mu_m_haul 旧琴拉走 [rx_mu_key] → mu_o_key 抽屉里的键
+#   从头学  mu_m_junk 旧货摊 [rx_mu_late] → mu_m_latehand 头一回给人听 [rx_mu_late_ok]
+#   歌回来  mu_y_rope、mu_m_stall、mu_m_school、mu_m_party、mu_o_forgot、mu_y_whose、mu_o_book
+
+# ======================== 小时候、少年 ========================
+
+- id: mu_c_broom
+  kind: solo
+  stage: childhood
+  weight: 6
+  hint: 墙那边咚咚两声。
+  requires: { minAge: 8, maxAge: 11, flags: [pl_music_2] }
+  title: 笤帚把敲墙
+  text: 练到第十遍，隔壁拿笤帚把敲墙了。咚，咚咚。再听听，敲的正好在你的拍子上。
+  options:
+    - id: keep
+      text: 跟着笤帚把接着练
+      tags: [adventure]
+      effects: { self: { charm: 0.8, mood: 6 } }
+    - id: roof
+      text: 搬到外头去练
+      tags: [patient]
+      effects: { self: { body: 0.5, mood: 3, energy: -4 } }
+    - id: ask
+      text: 过去问问人家想听什么
+      tags: [gentle]
+      effects: { self: { charm: 0.6, mood: 4 } }
+
+- id: mu_c_stage
+  kind: solo
+  stage: childhood
+  weight: 6
+  requires: { minAge: 9, maxAge: 11, flags: [pl_music_5] }
+  title: 掉下来的蝴蝶结
+  text: 六一轮到你一个人上台。红绸蝴蝶结别得太松，刚开头就掉在脚面上，台下几百双眼睛都看着它。
+  options:
+    - id: go
+      text: 不捡，接着往下来
+      tags: [competitive]
+      effects: { self: { charm: 1, energy: -5 } }
+    - id: pick
+      text: 捡起来别好，从头再来
+      tags: [patient]
+      effects: { self: { mind: 0.6, charm: 0.4 } }
+    - id: kick
+      text: 一脚踢给台下
+      tags: [adventure]
+      effects: { self: { charm: 0.6, mood: 8 } }
+
+- id: mu_t_lunchbox
+  kind: solo
+  stage: teen
+  weight: 9
+  hint: 教室后排叮叮当当。
+  requires: { minAge: 13, maxAge: 17, flags: [pl_music_2] }
+  title: 敲饭盒的
+  text: 你拿手指头在课桌上打拍子。后排有人用两根筷子敲饭盒，敲着敲着，跟你敲到了一块儿。
+  options:
+    - id: turn
+      text: 回头跟他对敲一段
+      tags: [adventure]
+      effects: { self: { charm: 0.4, mood: 7 }, flags: [rx_mu_band] }
+    - id: three
+      text: 叫上 TA，凑成三个人
+      tags: [gentle]
+      effects: { self: { mood: 6 }, other: { mood: 5 }, bond: { close: 1 }, flags: [rx_mu_band] }
+    - id: stop
+      text: 把手收进课桌里
+      tags: [patient]
+      effects: { self: { mind: 0.4, mood: -2 } }
+
+- id: mu_t_gala
+  kind: solo
+  stage: teen
+  weight: 7
+  requires: { minAge: 13, maxAge: 17, flags: [pl_music_5] }
+  title: 压轴那个节目
+  text: 联欢会的单子贴出来，你排在最末一个。前头那个节目是变魔术的，鸽子飞上了房梁，谁也弄不下来。
+  options:
+    - id: slow
+      text: 来一首慢的，等鸽子下来
+      tags: [patient]
+      effects: { self: { charm: 0.6, mood: 4 } }
+    - id: loud
+      text: 来一首最响的
+      tags: [competitive]
+      effects: { self: { charm: 0.4, body: 0.2, mood: 6 } }
+    - id: ta
+      text: 冲台下的 TA 招手，一起上
+      tags: [adventure]
+      effects: { self: { charm: 0.3, mood: 5 }, other: { mood: 4, charm: 0.2 }, bond: { close: 1 } }
+
+# ======================== 青年 ========================
+
+- id: mu_y_van
+  kind: solo
+  stage: young
+  weight: 9
+  hint: 楼下一声喇叭，两声鼓。
+  requires: { minAge: 18, maxAge: 28, flags: [rx_mu_band] }
+  title: 借来的面包车
+  text: 敲饭盒的那位借了辆面包车，后座拆了，塞着一套鼓。「外地三场，来回一个礼拜，走不走？」
+  options:
+    - id: go
+      text: 拎上家伙，上车
+      tags: [adventure]
+      effects: { self: { charm: 0.6, mood: 10, energy: -18 }, money: 4, flags: [rx_mu_road] }
+    - id: lend
+      text: 走不开，把琴弦钱给他添上
+      tags: [gentle]
+      cost: 3
+      effects: { self: { charm: 0.2, mood: -3 } }
+    - id: one
+      text: 就去近的那一场
+      tags: [responsible]
+      effects: { self: { charm: 0.3, mood: 4, energy: -8 }, money: 1 }
+
+# 面包车那三场的下文：散在哪儿
+- id: mu_y_last_gig
+  kind: solo
+  stage: young
+  weight: 9
+  requires: { minAge: 24, maxAge: 29, flags: [rx_mu_road] }
+  title: 退了的那身衣服
+  text: 鼓手要成家了，丈人给找了个事由，下礼拜上班。最后一场，他把演出穿的那件花衬衫叠好，递给你。
+  options:
+    - id: wear
+      text: 当场套上，再唱一首
+      tags: [adventure]
+      effects: { self: { charm: 0.4, mood: 5 } }
+    - id: back
+      text: 塞回他包里，让他留着
+      tags: [gentle]
+      effects: { self: { mood: 2, charm: 0.2 } }
+    - id: sticks
+      text: 衣服不要，要他那副鼓槌
+      tags: [patient]
+      effects: { self: { mind: 0.2, mood: 4 } }
+
+# 拿琴吃饭的头几年（m_job 的 gigs）
+- id: mu_y_pay
+  kind: solo
+  stage: young
+  weight: 6
+  requires: { minAge: 22, maxAge: 29, flags: [mu_pro] }
+  title: 二十斤苹果
+  text: 跑了一趟县里的开业庆典，主家说现钱没凑齐，拿苹果顶。二十斤，装在一个化肥袋子里。
+  options:
+    - id: carry
+      text: 扛回去，楼里一家分几个
+      tags: [gentle]
+      effects: { self: { charm: 0.4, body: 0.1, energy: -8 } }
+    - id: sit
+      text: 坐在台阶上，等现钱
+      tags: [competitive]
+      effects: { self: { mood: -4 }, money: 4 }
+    - id: sell
+      text: 就地支个摊，边弹边卖
+      tags: [adventure]
+      effects: { self: { charm: 0.3, mood: 4, energy: -10 }, money: 2 }
+
+- id: mu_m_noon
+  kind: solo
+  stage: middle
+  weight: 5
+  requires: { minAge: 31, maxAge: 50, flags: [mu_pro, job_odd] }
+  title: 中午十二点
+  text: 你中午才起，下楼买早点。楼下择菜的问：「今儿没上班呀？」你说上，夜里上。
+  options:
+    - id: help
+      text: 坐下，帮着择两把
+      tags: [gentle]
+      effects: { self: { charm: 0.3, mood: 4 } }
+    - id: ticket
+      text: 掏两张票，请人家来听
+      tags: [adventure]
+      effects: { self: { charm: 0.4, mood: 3, energy: -3 } }
+    - id: early
+      text: 打明天起，早睡早起
+      tags: [responsible]
+      effects: { self: { body: 0.3, mood: -2 } }
+
+# TA 写的歌，先让我听见了
+- id: mu_y_tape
+  kind: solo
+  stage: young
+  weight: 9
+  requires: { work: { tag: song, by: ta }, minAge: 18, maxAge: 29, alone: false, notFlags: [p_estranged] }
+  title: 门口的喇叭
+  text: 小卖部门口的喇叭在放一首歌，《{work}》。这调子你隔着墙听了小半年，是 TA 写的。
+  options:
+    - id: loud
+      text: 让老板把声音拧大
+      tags: [adventure]
+      effects: { self: { mood: 5 }, other: { mood: 5 }, bond: { close: 1 } }
+    - id: call
+      text: 跑回去喊 TA 来听
+      tags: [gentle]
+      effects: { self: { mood: 4, energy: -4 }, other: { mood: 8 }, bond: { close: 2 } }
+    - id: tell
+      text: 跟老板说，写歌的我认识
+      tags: [competitive]
+      effects: { self: { charm: 0.2, mood: 5 }, bond: { close: 1 } }
+
+- id: mu_y_paper
+  kind: solo
+  stage: young
+  weight: 9
+  requires: { work: { tag: song }, minAge: 20, maxAge: 29, flags: [mu_song, pl_music_8] }
+  title: 一张合同
+  text: 有人找上门，要买《{work}》。钱给得不少，就一条：唱的人是谁，写的人是谁，都由他们说了算。
+  options:
+    - id: sell
+      text: 签，钱拿走
+      tags: [responsible]
+      effects: { self: { mood: -3 }, money: 18, flags: [rx_mu_sold] }
+    - id: name
+      text: 钱少点行，名字得写上
+      tags: [competitive]
+      effects: { self: { charm: 0.3, mood: 5 }, money: 6, flags: [rx_mu_name] }
+    - id: no
+      text: 不卖，留着自己唱
+      tags: [solitude]
+      effects: { self: { charm: 0.3, mood: 6 }, flags: [rx_mu_name] }
+
+- id: mu_y_rope
+  kind: solo
+  stage: young
+  weight: 8
+  hint: 楼下跳皮筋的换了词。
+  requires: { work: { tag: song }, minAge: 19, maxAge: 29, flags: [mu_song], local: true }
+  title: 皮筋上的调子
+  text: 楼下几个孩子跳皮筋，词是乱编的，调子你一听就站住了：是《{work}》。
+  options:
+    - id: count
+      text: 站在边上替她们数数
+      tags: [gentle]
+      effects: { self: { charm: 0.3, mood: 8 } }
+    - id: teach
+      text: 把真词教给她们
+      tags: [patient]
+      effects: { self: { mind: 0.3, mood: 5 } }
+    - id: jump
+      text: 跳进去来一段
+      tags: [adventure]
+      effects: { self: { body: 0.3, mood: 7, energy: -5 } }
+
+- id: mu_y_office
+  kind: solo
+  stage: young
+  weight: 5
+  requires: { minAge: 23, maxAge: 29, flags: [pl_music_5], notFlags: [no_job, laid_off] }
+  title: 年底那台节目
+  text: 上班的地方要出个节目，不知谁把你供出来了。领导拍着你的肩膀：「就你了。跟大伙儿一块儿跳个舞。」
+  options:
+    - id: dance
+      text: 跳，排在最后一排
+      tags: [responsible]
+      effects: { self: { body: 0.2, charm: 0.2, mood: -2 } }
+    - id: play
+      text: 说好了，只来自己那一样
+      tags: [competitive]
+      effects: { self: { charm: 0.5, mood: 5 } }
+    - id: both
+      text: 他们跳，你给伴奏
+      tags: [gentle]
+      effects: { self: { charm: 0.4, mood: 3, energy: -5 } }
+
+# 两个人一人一半写的那首，有人要印。先写谁的名字
+- id: mu_y_whose
+  kind: mirror
+  stage: young
+  where: alley
+  hint: 传达室桌上摊着一张小报。
+  weight: 9
+  requires: { minAge: 18, maxAge: 29, flags: [mu_song_two], notFlags: [p_estranged] }
+  title: 先写谁的名字
+  text: 你俩一人一半写的那首歌，小报要登。底下留了一行空，写作者。笔就一支，传过来传过去。
+  options:
+    - id: ta
+      text: 先写对方的名字
+      tags: [gentle]
+      effects: { self: { mood: 4 } }
+    - id: me
+      text: 先写自己的名字
+      tags: [competitive]
+      effects: { self: { mood: 3 } }
+    - id: made
+      text: 编一个合用的名字
+      tags: [adventure]
+      effects: { self: { mood: 5 } }
+  resonance:
+    ta:
+      text: 一人写了对方的名字，纸上两行，谁都在头一个。登出来，编辑没敢改。
+      memory: 都在头一个
+      bond: { sync: 5, close: 4 }
+    me:
+      text: 都抢着写自己的，叠在了一块儿。登出来是一团墨，底下注着：字迹不清。
+      memory: 一团墨
+      bond: { sync: 4, close: 3 }
+    made:
+      text: 一人出一个字，凑了个谁也不认识的名字。后来真有人给这个人写过信。
+      memory: 合用的名字
+      bond: { sync: 5, close: 4 }
+  dissonance:
+    text: 传了三圈，那一行还空着。登出来的时候，写的是「佚名」。
+    bond: { close: 1 }
+
+# ======================== 中年 ========================
+
+- id: mu_m_junk
+  kind: solo
+  stage: middle
+  weight: 6
+  requires: { minAge: 31, maxAge: 52, notFlags: [pl_music_2, rx_mu_late] }
+  title: 旧货摊上的琴
+  text: 旧货摊上立着一把吉他，断了两根弦。摊主说：「您拨一下，剩下的都是好的。」
+  options:
+    - id: buy
+      text: 买回去，从头学
+      tags: [adventure]
+      cost: 4
+      effects: { self: { mood: 8 }, flags: [rx_mu_late] }
+    - id: touch
+      text: 拨一下，放回去
+      tags: [patient]
+      effects: { self: { mood: 1, mind: 0.1 } }
+    - id: string
+      text: 告诉他上哪儿配弦
+      tags: [gentle]
+      effects: { self: { charm: 0.2, mood: 2 } }
+
+- id: mu_m_latehand
+  kind: solo
+  stage: middle
+  weight: 9
+  requires: { minAge: 33, maxAge: 59, flags: [rx_mu_late, pl_music_2] }
+  title: 四十岁的生手
+  text: 家里来客人，墙上那把旧琴让人看见了：「你会这个？来一段。」你会的一共就两首。
+  options:
+    - id: play
+      text: 来一段，错了就笑
+      tags: [adventure]
+      effects: { self: { charm: 0.4, mood: 8 }, flags: [rx_mu_late_ok] }
+    - id: both
+      text: 两首都来了
+      tags: [competitive]
+      effects: { self: { charm: 0.3, mood: 6, energy: -4 }, flags: [rx_mu_late_ok] }
+    - id: tea
+      text: 说弦断了，去倒茶
+      tags: [solitude]
+      effects: { self: { mood: -1, energy: 3 } }
+
+- id: mu_m_wok
+  kind: solo
+  stage: middle
+  weight: 10
+  hint: 早市上有人敲锅。
+  requires: { minAge: 34, maxAge: 56, flags: [rx_mu_band] }
+  title: 卖锅的
+  text: 早市有个卖铁锅的，拿勺子挨个敲给人听。你站住了：那个点，是当年饭盒上的点。
+  options:
+    - id: join
+      text: 抄起一把勺子，跟上
+      tags: [adventure]
+      effects: { self: { charm: 0.4, mood: 10 }, flags: [rx_mu_again] }
+    - id: buy
+      text: 买口锅，等他抬头
+      tags: [gentle]
+      cost: 2
+      effects: { self: { mood: 6 }, flags: [rx_mu_again] }
+    - id: far
+      text: 站远处，听他敲完
+      tags: [solitude]
+      effects: { self: { mind: 0.2, mood: -2 } }
+
+- id: mu_m_heard
+  kind: solo
+  stage: middle
+  weight: 10
+  hint: 理发店的收音机开着。
+  requires: { minAge: 31, maxAge: 56, flags: [rx_mu_sold] }
+  title: 别人唱的
+  text: 理发店的收音机放着你卖出去的那首。推子停了一下，师傅说：「这歌写得真好，谁写的？」
+  options:
+    - id: hum
+      text: 围着白布，跟着哼
+      tags: [patient]
+      effects: { self: { mood: 5 }, flags: [rx_mu_hum] }
+    - id: say
+      text: 我写的
+      tags: [competitive]
+      effects: { self: { charm: 0.3, mood: 3 }, flags: [rx_mu_hum] }
+    - id: down
+      text: 请他先理完后头
+      tags: [solitude]
+      effects: { self: { mood: -3, mind: 0.2 }, flags: [rx_mu_hum] }
+
+- id: mu_m_young
+  kind: solo
+  stage: middle
+  weight: 10
+  hint: 门口站着个背琴的。
+  requires: { work: { tag: song, old: 8 }, minAge: 34, maxAge: 57, flags: [rx_mu_name] }
+  title: 找上门的
+  text: 年轻人背着琴，手里一张旧谱子，右上角是你的名字：「《{work}》，您写的？」
+  options:
+    - id: in
+      text: 让进来，一块儿弹一遍
+      tags: [gentle]
+      effects: { self: { charm: 0.4, mood: 9 } }
+    - id: fix
+      text: 接过谱子，改了一个音
+      tags: [patient]
+      effects: { self: { mind: 0.4, mood: 5 } }
+    - id: give
+      text: 翻出没发表的，都给他
+      tags: [adventure]
+      effects: { self: { charm: 0.3, mood: 6 } }
+
+- id: mu_m_stall
+  kind: solo
+  stage: middle
+  weight: 7
+  requires: { work: { tag: song, old: 5 }, minAge: 31, maxAge: 56, flags: [mu_song], local: true }
+  title: 哼错的那个音
+  text: 掌勺的一边摊一边哼，哼的是《{work}》，第二句错了一个音。
+  options:
+    - id: right
+      text: 接过来，哼对的那句
+      tags: [competitive]
+      effects: { self: { charm: 0.2, mood: 5 } }
+    - id: wrong
+      text: 跟着错的那个哼
+      tags: [gentle]
+      effects: { self: { mood: 8, hunger: 10 } }
+    - id: line
+      text: 听听后头排队的会不会
+      tags: [patient]
+      effects: { self: { mind: 0.2, mood: 5 } }
+
+- id: mu_m_school
+  kind: solo
+  stage: middle
+  weight: 8
+  requires: { minAge: 32, maxAge: 52, flags: [mu_song, has_kid] }
+  title: 作者的名字
+  text: 孩子放学回来唱了一首新教的歌，唱完说：「写歌的那人，跟你一个名。」
+  options:
+    - id: same
+      text: 是，重名的多
+      tags: [solitude]
+      effects: { self: { mood: 5 } }
+    - id: book
+      text: 把写歌的本子拿出来
+      tags: [gentle]
+      effects: { self: { mood: 8, charm: 0.2 } }
+    - id: verse
+      text: 接着唱课本上没有的第三段
+      tags: [adventure]
+      effects: { self: { charm: 0.3, mood: 7 } }
+
+- id: mu_m_party
+  kind: solo
+  stage: middle
+  weight: 6
+  requires: { work: { tag: song, old: 3 }, minAge: 31, maxAge: 54, flags: [mu_song, mu_disc] }
+  title: 喜事上放的歌
+  text: 吃喜酒，台上放的是《{work}》。新人不知道，写它的坐在七号桌，正剥虾。
+  options:
+    - id: eat
+      text: 接着剥虾
+      tags: [patient]
+      effects: { self: { mood: 7, hunger: 15 } }
+    - id: up
+      text: 上台去，现唱一遍
+      tags: [competitive]
+      effects: { self: { charm: 0.5, mood: 6, energy: -6 } }
+    - id: elbow
+      text: 拿胳膊肘碰碰旁边的 TA
+      tags: [gentle]
+      effects: { self: { mood: 5 }, other: { mood: 5 }, bond: { close: 1 } }
+
+- id: mu_m_chair
+  kind: solo
+  stage: middle
+  weight: 9
+  requires: { minAge: 30, maxAge: 57, flags: [pu_huqin_7] }
+  title: 师傅的椅子
+  text: 师傅的手抖得按不住弦了。散了场，他把琴往你跟前一推，自己坐到了听的那边。
+  options:
+    - id: take
+      text: 接过来，把末一支拉完
+      tags: [responsible]
+      effects: { self: { charm: 0.4, mood: 4 }, flags: [rx_mu_heir] }
+    - id: fix
+      text: 给他换副软弦，再试试
+      tags: [gentle]
+      effects: { self: { mind: 0.3, mood: 5 }, flags: [rx_mu_heir] }
+    - id: side
+      text: 椅子空着，你还坐边上
+      tags: [patient]
+      effects: { self: { mood: 1, mind: 0.3 } }
+
+- id: mu_m_haul
+  kind: solo
+  stage: middle
+  weight: 9
+  hint: 琴房那边在搬东西。
+  requires: { minAge: 30, maxAge: 57, flags: [pu_piano_5] }
+  title: 拉走的旧琴
+  text: 少年宫换新琴，你练过的那架靠墙放着，等着拉走当柴。中央那个键，已经不响了。
+  options:
+    - id: last
+      text: 站着弹完最后一遍
+      tags: [solitude]
+      effects: { self: { charm: 0.3, mood: 3 } }
+    - id: key
+      text: 跟工人要那个不响的键
+      tags: [gentle]
+      effects: { self: { mood: 5 }, flags: [rx_mu_key] }
+    - id: home
+      text: 雇辆车，拉回自己家
+      tags: [adventure]
+      cost: 12
+      effects: { self: { mood: 9 }, flags: [rx_mu_key] }
+
+- id: mu_m_voice
+  kind: solo
+  stage: middle
+  weight: 9
+  requires: { minAge: 40, maxAge: 57, flags: [pu_sing_7] }
+  title: 哑了三天
+  text: 嗓子哑了三天没回来。大夫说歇半年，别唱，也别嚷。你点点头，没出声。
+  options:
+    - id: rest
+      text: 真歇半年，拿本子说话
+      tags: [patient]
+      effects: { self: { body: 0.3, mood: -4, mind: 0.3 } }
+    - id: low
+      text: 降两个调，接着唱
+      tags: [competitive]
+      effects: { self: { charm: 0.4, body: -0.2, mood: 4 } }
+    - id: write
+      text: 不唱了，写给别人唱
+      tags: [gentle]
+      effects: { self: { mind: 0.4, mood: 2 } }
+
+# ======================== 老年 ========================
+
+- id: mu_o_reunion
+  kind: solo
+  stage: old
+  weight: 12
+  requires: { minAge: 60, maxAge: 80, flags: [rx_mu_again] }
+  title: 三个人二百岁
+  text: 卖锅的打来电话：鼓修好了，就差你。
+  options:
+    - id: shirt
+      text: 翻出那件花衬衫，去
+      tags: [adventure]
+      effects: { self: { charm: 0.3, mood: 12, energy: -8 }, flags: [rx_mu_oldband] }
+    - id: here
+      text: 叫他们都上你家来
+      tags: [gentle]
+      effects: { self: { mood: 10 }, flags: [rx_mu_oldband] }
+    - id: phone
+      text: 电话里听他敲一段
+      tags: [solitude]
+      effects: { self: { mood: 5 } }
+
+- id: mu_o_forgot
+  kind: solo
+  stage: old
+  weight: 12
+  requires: { work: { tag: song, old: 20 }, minAge: 62, maxAge: 88, flags: [mu_song], alone: false, notFlags: [p_estranged] }
+  title: 忘了的第二段
+  text: "《{work}》唱到第二段，词没了。TA 接着唱了下去。"
+  options:
+    - id: listen
+      text: 不接了，听 TA 唱完
+      tags: [patient]
+      effects: { self: { mood: 10 }, other: { mood: 6 }, bond: { close: 2, sync: 1 } }
+    - id: again
+      text: 从头再来，再忘一回
+      tags: [adventure]
+      effects: { self: { mood: 9 }, other: { mood: 7 }, bond: { close: 2 } }
+    - id: write
+      text: 拿笔，记在手心里
+      tags: [responsible]
+      effects: { self: { mind: 0.2, mood: 6 }, other: { mood: 3 }, bond: { close: 1 } }
+
+- id: mu_o_book
+  kind: mirror
+  stage: old
+  where: hallway
+  hint: 楼道里摊了一地旧本子。
+  weight: 12
+  requires: { minAge: 60, flags: [mu_song_two], notFlags: [p_estranged] }
+  title: 写歌的本子
+  text: 翻出当年一块儿写歌的本子。有一句，两个人都说是自己写的。
+  options:
+    - id: mine
+      text: 这句是我的
+      tags: [competitive]
+      effects: { self: { mood: 5 } }
+    - id: yours
+      text: 行，算你的
+      tags: [gentle]
+      effects: { self: { mood: 3 }, other: { mood: 5 } }
+    - id: sing
+      text: 先唱一遍再说
+      tags: [adventure]
+      effects: { self: { mood: 7 } }
+  resonance:
+    mine:
+      text: 争到天黑，翻到背面，有一行小字：这句谁也不许认。两个人的笔迹都在。
+      memory: 谁也不许认
+      bond: { sync: 4, close: 4 }
+      flags: [p_mu_book]
+    yours:
+      text: 都不要了，那句就空着。往后再唱，到那儿一块儿停一下。
+      memory: 停一下的那句
+      bond: { sync: 5, close: 4 }
+      flags: [p_mu_book]
+    sing:
+      text: 唱到那句，两张嘴一块儿张开，一个字没差。也就不问了。
+      memory: 一个字没差
+      bond: { sync: 5, close: 5 }
+      flags: [p_mu_book]
+  dissonance:
+    text: 没争出来。本子合上，放回去的时候，多垫了一层牛皮纸。
+    bond: { close: 1 }
+    flags: [p_mu_book]
+
+- id: mu_o_pass
+  kind: solo
+  stage: old
+  weight: 12
+  requires: { minAge: 60, maxAge: 85, flags: [rx_mu_heir] }
+  title: 往哪儿传
+  text: 徒弟要去外地了，来辞行。琴挂在墙上。
+  options:
+    - id: give
+      text: 摘下来，让他背走
+      tags: [gentle]
+      effects: { self: { charm: 0.2, mood: 6 }, flags: [rx_mu_passed] }
+    - id: carve
+      text: 先在琴筒里刻上他的名字
+      tags: [patient]
+      effects: { self: { mind: 0.2, mood: 6 }, flags: [rx_mu_passed] }
+    - id: wait
+      text: 等你回来再说
+      tags: [responsible]
+      effects: { self: { mood: 3 } }
+
+- id: mu_o_key
+  kind: solo
+  stage: old
+  weight: 11
+  requires: { minAge: 60, maxAge: 88, flags: [rx_mu_key] }
+  title: 不响的那个键
+  text: 楼里的小孩来串门，按了按那个旧琴键：「它怎么不响？」
+  options:
+    - id: hum
+      text: 他按一下，你哼一下
+      tags: [gentle]
+      effects: { self: { mood: 10, charm: 0.2 } }
+    - id: tell
+      text: 告诉他，这个音叫什么
+      tags: [patient]
+      effects: { self: { mind: 0.2, mood: 6 } }
+    - id: give
+      text: 送给他，让他去配一架琴
+      tags: [adventure]
+      effects: { self: { mood: 8 } }
+
+# TA 先走了。写过的歌还在
+- id: mu_o_alone
+  kind: solo
+  stage: old
+  weight: 12
+  requires: { work: { tag: song, by: ta }, minAge: 60, alone: true, flags: [p_known], notFlags: [p_estranged] }
+  title: 隔壁的调子
+  text: 楼下有人放《{work}》。你把窗户推开了一点。
+  options:
+    - id: window
+      text: 听完，再关上
+      tags: [patient]
+      effects: { self: { mood: 4 } }
+    - id: sing
+      text: 跟着唱，唱 TA 那一半
+      tags: [gentle]
+      effects: { self: { mood: 6, energy: -3 } }
+    - id: ask
+      text: 下楼问问，谁放的
+      tags: [adventure]
+      effects: { self: { charm: 0.2, mood: 3 } }

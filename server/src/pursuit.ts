@@ -9,6 +9,8 @@ interface PursuitMake {
   id: string; title: string; text: string; rounds: number; lv: number;
   requires: { minAge?: number; maxAge?: number; flags?: string[]; notFlags?: string[] };
   steps?: string[]; with?: string[]; money?: number; feat?: boolean; again?: boolean; flags?: string[]; tag?: string;
+  /** false：一段小事，不算一件作品，不进单子（剪指甲、停电接着弹） */
+  keep?: false;
 }
 
 interface PursuitWay {
@@ -60,7 +62,7 @@ interface Legacy { works?: { life: number; p: string; by: Role; with: boolean; n
 interface LogEntry { pursuit?: { role: Role; id: string; name: string; lv?: number; rank?: string; work?: string } }
 
 interface PursuitCtx { s: LifeState; c: Content; role: Role; id: string; way: PursuitWay; lv: number; age: number; duo: boolean; nth: number; own: any }
-interface PursuitMade { title: string; text: string; won?: boolean; money?: number; feat?: boolean; xp?: number; tag?: string; flags?: string[] }
+interface PursuitMade { title: string; text: string; won?: boolean; money?: number; feat?: boolean; xp?: number; tag?: string; flags?: string[]; keep?: false }
 interface PursuitHooks { round?(x: PursuitCtx): { made?: PursuitMade; say?: string; stop?: string } | null }
 
 /** 做完一轮，给人看的 */
@@ -187,7 +189,7 @@ function pursuitGain(s: LifeState, c: Content, role: Role, def: PursuitDef, xp: 
   if (full > lv) out.held = true;
   for (var n = e.lv + 1; n <= lv; n++) {
     lifeAddFlags(p, [PURSUIT_PREFIX + def.id + "_" + n]);
-    if (n === 5 || n === 8) lifeAddFlags(p, ["pl_" + def.line + "_" + n]);
+    if (n === 2 || n === 5 || n === 8) lifeAddFlags(p, ["pl_" + def.line + "_" + n]);
   }
   if (lv > e.lv) {
     var best: StatKey = "mind", bv = -1, sum: any = {};
@@ -211,12 +213,12 @@ function pursuitGain(s: LifeState, c: Content, role: Role, def: PursuitDef, xp: 
   return logs;
 }
 
-/** 手上轮到哪样东西：照写的先后，头一样够得着、没做成过的；都做成了就在 again 的里头挑做得最少的 */
-function pursuitNext(s: LifeState, role: Role, way: PursuitWay, e: PursuitEntry): PursuitMake | null {
+/** 手上轮到哪样东西：照写的先后，头一样够得着、没做成过的；都做成了就在 again 的里头挑做得最少的。alone：要两个人凑的（with）不算 */
+function pursuitNext(s: LifeState, role: Role, way: PursuitWay, e: PursuitEntry, alone?: boolean): PursuitMake | null {
   var p = s.persons![role], age = lifeAgeAt(s.turn), best: PursuitMake | null = null;
   for (var i = 0; i < way.makes.length; i++) {
     var m = way.makes[i], n = (e.done && e.done[m.id]) || 0;
-    if (m.lv > e.lv || !pursuitMeets(p, age, m.requires)) continue;
+    if (m.lv > e.lv || (alone && m.with) || !pursuitMeets(p, age, m.requires)) continue;
     if (!m.again) { if (!n) return m; continue; }
     if (!best || n < ((e.done && e.done[best.id]) || 0)) best = m;
   }
@@ -290,7 +292,7 @@ function pursuitRound(s: LifeState, c: Content, role: Role, def: PursuitDef, way
   var made: PursuitMade | null = (said && said.made) || null, mid = "", withTa = duo && !!made;
   if (!made) {
     var m = pursuitNext(s, role, way, e), ok = !!m && (!m.with || pursuitWithOk(m, way, o.mate));
-    if (m && !ok) { m = null; for (var mi = 0; mi < way.makes.length && !m; mi++) { var mm = way.makes[mi]; if (!mm.with && mm.lv <= e.lv && pursuitMeets(p, age, mm.requires) && (mm.again || !(e.done && e.done[mm.id]))) m = mm; } }
+    if (m && !ok) m = pursuitNext(s, role, way, e, true); // TA 没在凑：先做自己做得了的
     if (m) {
       var n = ((e.wip && e.wip[m.id]) || 0) + 1, wip = pursuitCopy(e.wip);
       if (m.steps) {
@@ -302,7 +304,7 @@ function pursuitRound(s: LifeState, c: Content, role: Role, def: PursuitDef, way
         var done = pursuitCopy(e.done);
         done[m.id] = (done[m.id] || 0) + 1;
         e.done = done;
-        made = { title: m.title, text: m.text, money: m.money, feat: m.feat, tag: m.tag, flags: m.flags };
+        made = { title: m.title, text: m.text, money: m.money, feat: m.feat, tag: m.tag, flags: m.flags, keep: m.keep };
         mid = m.id; withTa = !!m.with || duo;
         if (!m.again) lifeAddFlags(p, ["pm_" + def.id + "_" + m.id]);
       } else wip[m.id] = n;
@@ -313,7 +315,7 @@ function pursuitRound(s: LifeState, c: Content, role: Role, def: PursuitDef, way
   if (made) {
     var q = Math.round(lifeClamp(28 + e.lv * 6 + (eff - 0.9) * 30 + (freeRand(s) - 0.5) * 20, 5, 100));
     if (made.flags) lifeAddFlags(p, made.flags);
-    if (made.won !== false) {
+    if (made.won !== false && made.keep !== false) {
       var last = s.works && s.works.length ? s.works[s.works.length - 1].id : 0;
       var work: PursuitWork = { id: last + 1, p: def.id, m: mid, by: role, with: withTa, age: age, turn: s.turn, title: made.title, q: q, at: o.at };
       if (made.tag) work.tag = made.tag;

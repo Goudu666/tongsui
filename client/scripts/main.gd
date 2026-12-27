@@ -40,6 +40,7 @@ const Stage3D := preload("res://scripts/world3d/stage3d.gd")
 const Rest3D := preload("res://scripts/world3d/rest3d.gd")
 const Traces := preload("res://scripts/world3d/traces3d.gd")
 const Near := preload("res://scripts/ui/near.gd")
+const WorkWords := preload("res://scripts/ui/work_words.gd")
 const ContentStore := preload("res://scripts/net/content_store.gd")
 const DuetUI := preload("res://scripts/duet/duet_ui.gd")
 const TalkUI := preload("res://scripts/duet/talk_ui.gd")
@@ -1294,6 +1295,7 @@ func _on_snapshot(data: Dictionary) -> void:
 		_fit_content(true)
 	if life.get("log") is Array:
 		life.log = Near.say_all(life.log, life.get("abode"), events_by_id, my_role)
+		WorkWords.from_log(events_by_id, life.log, my_role)
 	var entries: Array = life.log if life.get("log") is Array else []
 	_puppet_recent = entries.filter(func(e): return e is Dictionary and e.get("puppet") is Dictionary).slice(-2)
 	keeps.on_life(life)
@@ -2007,6 +2009,7 @@ func _replay_held() -> bool:
 
 func _on_log_entries(data: Dictionary) -> void:
 	data.entries = Near.say_all(data.entries, life.get("abode"), events_by_id, my_role)
+	WorkWords.from_log(events_by_id, data.entries, my_role)
 	if Traces.note(life, data.entries) and world != null:
 		world.stage3d.recall()
 	var mine_gone: bool = after.on or data.entries.any(func(x): return str(x.get("kind", "")) == "death" and AfterMe.who(x, real_names) == my_role)

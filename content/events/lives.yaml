@@ -164,7 +164,7 @@
   kind: solo
   stage: young
   weight: 3
-  requires: { minAge: 22, maxAge: 29, flags: [job_odd] }
+  requires: { minAge: 22, maxAge: 29, flags: [job_odd], notFlags: [mu_pro] }
   title: 五个地方
   text: 这个月你送过煤气、看过仓库、替人排过队。晚上算了算，换了五个地方。
   options:

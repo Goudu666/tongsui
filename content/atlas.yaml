@@ -28,6 +28,7 @@ sad: [e_drifted, e_two_roads, e_knock_far, e_own_ways, e_strangers, e_nod, e_bri
 riddles:
   # 两个人
   e_same_year: 拉过的钩，到老也没松开。
+  e_mu_two: 一人一半，写过一首歌。
   e_puppet: 少时开过锣，白头又同台。
   e_white_hair: 成了一家，到老还亲。
   e_garlic: 门第不一样，成了一家。
@@ -90,6 +91,15 @@ riddles:
   l_fa_sea_home: 去海那边干过活，又回来了。
   l_fa_sea_stay: 去海那边干活，干到退休才回来。
   # 岔路：换一种活法（fork_ways.endings.yaml）
+  # 音乐这条路（docs/MUSIC.md）
+  l_mu_band: 敲饭盒的那几位，老了又凑齐了。
+  l_mu_heir: 师傅把琴给了你，你又给了别人。
+  l_mu_sold: 满街在哼，没人知道是你写的。
+  l_mu_song: 写的歌，右上角有自己的名字。
+  l_mu_choir: 把一楼的街坊，教成了一个合唱团。
+  l_mu_piano: 弹到头，教别人家的孩子弹。
+  l_mu_late: 过了三十，才买下头一把琴。
+  l_mu_amateur: 练得一手好琴，不靠它吃饭。
   l_fw_sing_out: 唱了一辈子，晚会年年请。
   l_fw_sing_small: 茶馆里，周六晚上唱两段。
   l_fw_write_book: 自己掏钱，印过一本薄薄的书。
@@ -173,6 +183,17 @@ says:
   sk_run: 跟校队把长跑练下来
   sm_drift: 几回没赶上对门的事
   sm_far: 大半辈子没赶上对门的事
+  mu_song: 写出自己的头一首歌
+  mu_song_two: 跟对门一人一半写首歌
+  p_mu_book: 老了把写歌的本子翻出来
+  pl_music_8: 把一样乐器练到八级
+  pu_sing_10: 把歌唱到第十级
+  pu_piano_10: 把钢琴弹到第十级
+  rx_mu_name: 在歌上写下自己的名字
+  rx_mu_oldband: 老了把当年的班子凑齐
+  rx_mu_passed: 把师傅的琴传给徒弟
+  rx_mu_hum: 听见自己卖出去的那首歌
+  rx_mu_late_ok: 四十岁学琴，弹给人听一回
   p_married: 跟对门成一家
   p_promise: 在楼顶拉个钩
   p_four_names: 在旧名字旁边刻上自己的

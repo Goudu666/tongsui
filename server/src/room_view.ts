@@ -171,6 +171,7 @@ function snapshot(s: LifelineMatch, role: Role) {
         tandem: tandemView(CONTENT, w.event),
         duo: duoView(life, CONTENT, w.event),
         talk: talkView(life, CONTENT, w.event, role),
+        work: workName(life, CONTENT, w.event),
       };
     }
     view.world = { minute: Math.floor(w.minute), slot: w.slot, ready: worldReadyView(life), playing: w.playing, rest: w.rest, actors: w.actors, event: ev, story: storyView(life, CONTENT) };
@@ -185,8 +186,10 @@ function snapshot(s: LifelineMatch, role: Role) {
 function eventView(life: LifeState, pe: PendingEvent): any {
   var duo = duoView(life, CONTENT, pe);
   var aside = asideView(life, CONTENT, pe);
-  if (!pe.tandem && !duo && !aside && !pe.talk) return pe;
+  var work = workName(life, CONTENT, pe);
+  if (!pe.tandem && !duo && !aside && !pe.talk && work === undefined) return pe;
   var out: any = {};
+  if (work !== undefined) out.work = work; // 正文里的 {work}（pursuit_work.ts）
   if (pe.talk) out.talk = { kind: pe.talk.kind }; // 要商量的（talk.ts）：只说开了，细的各人一份，走 TALK
   if (pe.talk && pe.talk.kind === "agree") out.talk.no = talkNo(life, lifeFindEvent(CONTENT, pe.eventId)); // 走不了的那几项摆卡的时候就得知道
   for (var k in pe) if (k !== "duo" && k !== "talk") out[k] = k === "tandem" ? tandemView(CONTENT, pe) : (pe as any)[k];

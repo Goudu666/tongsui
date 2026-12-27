@@ -119,12 +119,12 @@ const FORM := {
 	"mei_childhood": {"yaw": 28.0, "hips": Vector3(0, 0, -0.10), "spine": Vector3(0, 0, 0.12), "chest": Vector3(0, 0, 0.06), "x": -0.022},          # 身子往一边歪着，站不直
 	"qing_teen": {"yaw": 48.0, "hips": Vector3(0, 0, -0.10), "spine": Vector3(0, 0, 0.12), "chest": Vector3(0, 0, 0.06), "x": -0.012, "z": -0.008, "apart": 1.6},          # 侧着身叉开脚，重心靠在镜头这边的腿上，上身懒懒地歪过去
 	"mei_teen": {"yaw": 50.0, "hips": Vector3(0, 0, 0.12), "spine": Vector3(0, 0, -0.14), "chest": Vector3(0, 0, -0.08), "head": Vector3(0, 0, 0.10), "x": 0.026},          # 侧着身站，胯往后头那条腿上一送
-	"qing_young": {"yaw": 18.0, "hips": Vector3(0, 0, 0.14), "spine": Vector3(0, 0, -0.17), "chest": Vector3(0, 0, -0.09), "head": Vector3(0, 0, 0.09), "x": 0.027, "z": -0.015},        # 正对着人，歪着胯，肩膀往回找
-	"mei_young": {"yaw": 22.0, "apart": 1.6},          # 正对着人，站得大大方方
-	"qing_middle": {"yaw": 18.0, "hips": Vector3(0.04, 0, 0.11), "spine": Vector3(0.05, 0, -0.13), "chest": Vector3(0.10, 0, -0.075), "head": Vector3(-0.10, 0, 0.07), "x": 0.022, "sink": 0.030, "z": -0.010, "apart": 1.6},   # 坐了半辈子办公桌：肩往前扣，脖子往前伸
+	"qing_young": {"yaw": 18.0, "hips": Vector3(0, 0, 0.14), "spine": Vector3(0, 0, -0.17), "chest": Vector3(0, 0, -0.09), "head": Vector3(0, 0, 0.09), "x": 0.010, "z": -0.015, "apart": 2.0},        # 正对着人，歪着胯，肩膀往回找
+	"mei_young": {"yaw": 34.0, "hips": Vector3(0, 0, -0.08), "spine": Vector3(0, 0, 0.10), "chest": Vector3(0, 0, 0.06), "x": -0.020, "apart": 2.2},          # 正对着人，站得大大方方
+	"qing_middle": {"yaw": 18.0, "hips": Vector3(0.04, 0, 0.11), "spine": Vector3(0.05, 0, -0.13), "chest": Vector3(0.10, 0, -0.075), "head": Vector3(-0.10, 0, 0.07), "x": 0.028, "sink": 0.030, "z": -0.002, "apart": 1.24},   # 坐了半辈子办公桌：肩往前扣，脖子往前伸；重心实实在在坐在一条腿上，另一条松着
 	"mei_middle": {"yaw": 46.0, "hips": Vector3(-0.05, 0, 0), "spine": Vector3(-0.08, 0, 0), "chest": Vector3(-0.10, 0, 0), "neck": Vector3(0.04, 0, 0), "head": Vector3(0.09, 0, 0), "z": 0.013},   # 侧着身，腰背是直的
 	"qing_old": {"yaw": 48.0, "hips": Vector3(0.05, 0, 0), "spine": Vector3(0.10, 0, 0), "chest": Vector3(0.18, 0, 0), "neck": Vector3(0.02, 0, 0), "head": Vector3(-0.18, 0, 0), "sink": 0.028, "z": -0.012},   # 驼了，膝盖伸不直，脸抬着看人
-	"mei_old": {"yaw": 18.0, "hips": Vector3(-0.04, 0, 0), "spine": Vector3(-0.06, 0, 0), "chest": Vector3(-0.07, 0, 0), "neck": Vector3(0.04, 0, 0), "head": Vector3(0.03, 0, 0), "z": 0.008, "apart": 1.5},   # 一辈子腰板挺着，正对着人
+	"mei_old": {"yaw": 24.0, "hips": Vector3(-0.04, 0, -0.09), "spine": Vector3(-0.06, 0, 0.09), "chest": Vector3(-0.07, 0, 0.05), "neck": Vector3(0.04, 0, 0), "head": Vector3(0.03, 0, -0.04), "x": -0.026, "sink": 0.016, "z": 0.008, "apart": 1.0},   # 一辈子腰板挺着，正对着人
 }
 var form: Dictionary = {}
 var _sink := 0.0

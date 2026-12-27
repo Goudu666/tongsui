@@ -3,24 +3,39 @@ extends RefCounted
 ## 晨跑原地颠着步、太极云手、广场舞、滑冰、挖沙、套圈、喂鸡、喝豆浆、吃棉花糖、照相摆姿势、看戏拍巴掌、拉二胡。
 ## stage3d 按正在做的那件事（content 里的行动 id）告诉小人演哪一出；摆好的椅子、桌子照旧归 contacts3d.gd
 
+const Pursuit := preload("res://scripts/world3d/pursuit3d.gd")
 const LIVE := {
-	"laps": "jog", "river_run": "jog", "learn_run": "jog", "run_dawn": "jog", "kid_run": "jog",
+	"laps": "laps", "river_run": "laps", "learn_run": "laps", "run_dawn": "laps", "kid_run": "laps",
+	# 一直做一件事（pursuit3d.gd）
+	"picture_book": "pore", "read": "pore", "read_store": "pore", "borrow_book": "pore", "lib_read": "pore", "paper_read": "pore", "hm_books": "pore",
+	"english_corner": "pore", "learn_english": "pore", "kid_class": "pore",
+	"piano": "keys", "learn_music": "keys", "side_music": "strum", "sketch": "draw", "ball": "juggle", "club_sport": "juggle",
 	"learn_taiji": "taiji", "square_dance": "dance", "dance_pad": "dance", "skate": "skate",
 	"sand_castle": "dig", "tide_dig": "dig", "ring_toss": "toss", "feed_chicken": "feed",
 	"soy_milk": "drink", "bath_tea": "drink", "hm_milk": "drink", "soda_share": "drink", "cotton_candy": "candy", "photo_take": "photo",
 	"vl_dance": "dance", "vl_elephant": "feed", "vl_sweets": "candy", "vl_treat": "drink", "vl_sparks": "cheer", "vl_night": "cheer", "vl_ride": "cheer",
 	"opera_watch": "cheer", "stage_crawl": "cheer", "wedding_watch": "cheer", "rink_watch": "cheer", "huqin": "huqin",
 }
-const ALL := ["jog", "taiji", "dance", "skate", "dig", "toss", "feed", "drink", "candy", "photo", "cheer", "huqin"]
+## 爱好（docs/PURSUITS.md）里哪种做法演哪一套：先认做法，再认爱好；都没写就照它借的那件行动（LIVE）
+const WAYS := {
+	"guitar": "strum", "piano": "keys", "organ": "keys", "keyboard": "keys", "paint": "draw", "sketch": "draw", "read": "pore",
+	"run": "laps", "running": "laps", "football": "juggle", "soccer": "juggle", "basketball": "dribble",
+}
+const ALL := ["jog", "taiji", "dance", "skate", "dig", "toss", "feed", "drink", "candy", "photo", "cheer", "huqin", "pore", "strum", "keys", "draw", "laps", "juggle", "dribble"]
 
 var f: Node3D
+var pursuit: Pursuit
 
 
 func _init(figure: Node3D) -> void:
 	f = figure
+	pursuit = Pursuit.new(figure)
 
 
 func play(p: Dictionary, what: String, t: float, dir: int) -> void:
+	if what in Pursuit.ALL:
+		pursuit.play(p, what, t, dir)
+		return
 	call("_" + what, p, t, dir)
 
 

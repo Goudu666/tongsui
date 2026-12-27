@@ -1,0 +1,40 @@
+extends SceneTree
+## 画画的成品（scripts/pursuit/paint_art.gd）里不用显卡就能查的那几条：每件东西落在什么画材上、手艺怎么算、画的是谁、
+## 内容里写的 tag 和坐着的人都认得、没有显卡时安安静静给空。画出来好不好看用 tools/shots/paint.gd 看。
+const Art := preload("res://scripts/pursuit/paint_art.gd")
+const Stage3D := preload("res://scripts/world3d/stage3d.gd")
+var bad := 0
+
+
+func _initialize() -> void:
+	_run()
+
+
+func ok(yes: bool, what: String) -> void:
+	if not yes:
+		bad += 1
+		printerr("✗ ", what)
+
+
+func _run() -> void:
+	var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/content.json"))
+	var paint: Dictionary = (raw.pursuits.list as Array).filter(func(k: Dictionary) -> bool: return k.id == "paint")[0]
+	var n := 0
+	for way: Dictionary in paint.ways:
+		for m: Dictionary in way.makes:
+			n += 1
+			ok(Art.MEDIUM.has(str(m.get("tag", ""))), "%s 的 tag「%s」不认得，会按水彩画" % [m.id, m.get("tag", "")])
+			var who := Art.sitter_of({"id": n, "m": m.id})
+			ok(who in ["", "ta", "me"] or Stage3D.FOLK_LOOK.has(who), "%s 画的「%s」没有这个街坊" % [m.id, who])
+	ok(Art.skill_of({"q": 20}) == 0.0 and Art.skill_of({"q": 95}) == 1.0, "手艺在 0 到 1 之间")
+	ok(Art.skill_of({"q": 40}) < Art.skill_of({"q": 70}), "分数高的手更稳")
+	ok(Art.size_of({"m": "ta"}) == Art.TALL and Art.size_of({"m": "dusk"}) == Art.WIDE, "画人竖着，画景横着")
+	for age in [5, 15, 25, 45, 75]:
+		ok(Art._stock({"age": age}) != null, "%d 岁有现成的底子" % age)
+	var host := Node.new()
+	root.add_child(host)
+	await process_frame
+	ok(await Art.make(host, {"id": 1, "m": "dusk", "tag": "water"}) == null, "没有显卡给空，不报错")
+	if bad == 0:
+		print("✓ 画出来的画：%d 样东西的画材和坐着的人都认得" % n)
+	quit(1 if bad else 0)

@@ -1362,6 +1362,7 @@ const pursuitSpots = []; // [在哪儿写的, 做法, 点位选择]
       if (bare.length) console.warn(`! ${w}：升到 ${bare.join("、")} 级什么都没开出来（没有 lv 等于它的做法，也没有东西可做）`);
       pursuits.list.push({ id: k.id, line, name: k.name, ages: k.ages, requires: k.requires ?? {}, counts: k.counts ?? [], ranks, ways });
     }
+    if (line === "sport") for (const f of ["sp_hurt", "sp_scar", "sp_rival", "sp_beat", "sp_cup", "sp_cup_city", "sp_mara", "sp_vs", "sp_ten", "inj_wrist", "inj_shoulder", "inj_knee", "inj_ankle"]) produced.add(f); // server/src/sport.ts 打的
     for (const lv of [5, 8]) produced.add(`pl_${line}_${lv}`);
   }
   for (const [z, id] of pairs) if (!byId.has(id) && !wayIds.has(id)) errors.push(`${z}.with: 没有做法或者爱好 "${id}"`);
@@ -2145,6 +2146,85 @@ const sealed = { max: sealedRaw.max, mood: sealedRaw.mood, moodAlone: sealedRaw.
   }
 }
 
+// ---------- 体育的比赛、对手、伤（sport.yaml，规则在 server/src/sport.ts，说明见 docs/SPORT.md） ----------
+
+const sportRaw = load("sport.yaml") ?? {};
+checkKeys("sport.yaml", sportRaw, ["matches", "foes", "drills", "hurts", "risk", "talk", "after", "versus"]);
+const sport = { matches: {}, foes: [], drills: {}, hurts: sportRaw.hurts ?? {}, risk: sportRaw.risk ?? {}, talk: {}, after: sportRaw.after ?? {}, versus: sportRaw.versus ?? {} };
+{
+  const SPORTS = new Map((load("pursuits/sport.yaml") ?? []).map((p) => [p.id, new Set((p.ways ?? []).map((w) => w.id))]));
+  const PARTS = ["wrist", "shoulder", "knee", "ankle"], foeIds = new Map();
+  for (const [i, f] of (sportRaw.foes ?? []).entries()) {
+    const at = `sport.foes#${f.id ?? i}`;
+    checkKeys(at, f, ["id", "sport", "name", "age", "lv", "when", "team", "young", "pair", "steady", "meet", "win", "lose", "first", "back"]);
+    if (!f.id || foeIds.has(f.id)) errors.push(`${at}: id 缺了或者重了`);
+    foeIds.set(f.id, f);
+    if (!SPORTS.has(f.sport)) errors.push(`${at}.sport: 没有这样运动`);
+    if (!f.name || len(f.name) > 7) errors.push(`${at}.name: 1 ~ 7 字`);
+    if (!Number.isInteger(f.age) || !(f.lv >= 0 && f.lv <= 10)) errors.push(`${at}: age 是整数，lv 是 0 ~ 10`);
+    if (!(Array.isArray(f.when) && f.when.length === 2 && f.when[0] < f.when[1])) errors.push(`${at}.when: [几岁, 几岁]`);
+    for (const k of ["meet", "win", "lose", "first", "back"]) needText(`${at}.${k}`, f[k], 40);
+    sport.foes.push({ ...f, team: !!f.team, young: !!f.young, pair: !!f.pair, steady: !!f.steady });
+  }
+  const met = new Set();
+  for (const [sp, ms] of Object.entries(sportRaw.matches ?? {})) for (const [way, m] of Object.entries(ms ?? {})) {
+    const at = `sport.matches.${sp}.${way}`;
+    checkKeys(at, m, ["every", "foes", "pair", "dist", "cup"]);
+    if (!SPORTS.get(sp)?.has(way)) errors.push(`${at}: pursuits/sport.yaml 里没有这种练法`);
+    if (!Number.isInteger(m.every) || m.every < 1) errors.push(`${at}.every: 几轮打一场`);
+    if (!m.foes?.length) errors.push(`${at}.foes: 至少一个`);
+    for (const id of m.foes ?? []) { met.add(id); if (foeIds.get(id)?.sport !== sp) errors.push(`${at}.foes: ${id} 没有这个对手，或者不是这样运动的`); }
+    if (["run", "swim"].includes(sp) && !(m.dist > 0)) errors.push(`${at}.dist: 跑步游泳要写多少公里`);
+    if (m.cup) {
+      checkKeys(`${at}.cup`, m.cup, ["name", "rounds", "champ", "money"]);
+      needText(`${at}.cup.name`, m.cup.name, 6);
+      needText(`${at}.cup.champ`, m.cup.champ, 40);
+      if (!(m.cup.rounds >= 1 && m.cup.rounds <= 4)) errors.push(`${at}.cup.rounds: 1 ~ 4`);
+    }
+    sport.matches[way] = { every: m.every, foes: m.foes ?? [], pair: !!m.pair, dist: m.dist ?? 0, cup: m.cup ? { money: 0, ...m.cup } : null };
+  }
+  for (const id of foeIds.keys()) if (!met.has(id)) errors.push(`sport.foes#${id}: 哪场比赛都碰不上`);
+  for (const [way, d] of Object.entries(sportRaw.drills ?? {})) {
+    const at = `sport.drills.${way}`;
+    checkKeys(at, d, ["every", "name", "unit", "at", "less", "lines"]);
+    if (![...SPORTS.values()].some((w) => w.has(way))) errors.push(`${at}: pursuits/sport.yaml 里没有这种练法`);
+    if (sport.matches[way]) errors.push(`${at}: 比赛不用记这个`);
+    if (!Number.isInteger(d.every) || d.every < 2) errors.push(`${at}.every: 2 以上的整数`);
+    if (!(d.at?.length === 2 && d.at[0] > 0 && d.at[1] > 0 && (d.less ? d.at[0] > d.at[1] : d.at[0] < d.at[1]))) errors.push(`${at}.at: [零级多少, 十级多少]`);
+    needText(`${at}.name`, d.name, 7);
+    needText(`${at}.unit`, d.unit, 1);
+    if (!(d.lines?.length >= 2)) errors.push(`${at}.lines: 至少 2 句`);
+    for (const x of d.lines ?? []) needText(`${at}.lines`, x, 40);
+    sport.drills[way] = { less: false, ...d };
+  }
+  for (const k of PARTS) {
+    const h = sport.hurts[k], at = `sport.hurts.${k}`;
+    checkKeys(at, h, ["name", "mend", "stop", "well"]);
+    if (!(h?.mend >= 1)) errors.push(`${at}.mend: 养几轮`);
+    needText(`${at}.stop`, h?.stop, 40);
+    needText(`${at}.well`, h?.well, 20);
+  }
+  for (const sp of SPORTS.keys()) {
+    const r = sport.risk[sp], t = sportRaw.talk?.[sp] ?? {};
+    if (!r?.at?.length || !r.at.every((k) => PARTS.includes(k)) || !(r.chance > 0 && r.chance < 0.1)) errors.push(`sport.risk.${sp}: { at: [${PARTS.join(" / ")}], chance: 0 ~ 0.1 }`);
+    checkKeys(`sport.talk.${sp}`, t, ["raw", "good", "old", "rival", "near", "vs"]);
+    sport.talk[sp] = {};
+    for (const [k, least] of [["raw", 6], ["good", 6], ["old", 2], ["rival", 2], ["near", 2], ["vs", 2]]) {
+      if (!Array.isArray(t[k]) || t[k].length < least) errors.push(`sport.talk.${sp}.${k}: 至少 ${least} 句`);
+      for (const x of t[k] ?? []) needText(`sport.talk.${sp}.${k}`, typeof x === "string" ? x.replace("{foe}", "某某").replace(/\{(me|ta)\}/g, "3") : x, 14);
+      sport.talk[sp][k] = t[k] ?? [];
+    }
+    for (const [part, keys] of [["after", ["tight", "rout", "beaten", "win", "lose", "again"]], ["versus", ["win", "lose", "tie"]]]) {
+      const list = sport[part][sp] ?? {};
+      checkKeys(`sport.${part}.${sp}`, list, keys);
+      for (const k of keys) {
+        if (!Array.isArray(list[k]) || list[k].length < 2) errors.push(`sport.${part}.${sp}.${k}: 至少 2 句`);
+        for (const x of list[k] ?? []) needText(`sport.${part}.${sp}.${k}`, x, 40);
+      }
+    }
+  }
+}
+
 // ---------- 性子（nature.yaml，规则在 server/src/nature.ts，说明见 docs/NATURE.md） ----------
 
 const natureRaw = load("nature.yaml") ?? {};
@@ -2610,7 +2690,7 @@ const prank = { back: prankRaw.back ?? {}, nick: prankRaw.nick ?? {} };
   for (const k of ["kid", "adult"]) if (N[k]?.length !== 6 || new Set(N[k]).size !== 6 || N[k].some((t) => len(t) < 1 || len(t) > N.max)) errors.push(`prank.yaml.nick.${k}: 六个不一样的，每个最多 ${N.max} 字`);
 }
 
-const body = { drama, events, families, talents, map, tracks, endings, rules, checks, duet, duo, letters, heirlooms, remembered, legacy: { traces: legacyTraces, marks: legacyMarks }, atlas, story, eras, home, circle, skills: { many: skills.many, list: skills.list.map(({ lines, ...k }) => k) }, wishes, promises, habits, sealed, focus, nature, prank, tell, shifts, pal, birth, secrets, pursuits };
+const body = { drama, events, families, talents, map, tracks, endings, rules, checks, duet, duo, letters, heirlooms, remembered, legacy: { traces: legacyTraces, marks: legacyMarks }, atlas, story, eras, home, circle, skills: { many: skills.many, list: skills.list.map(({ lines, ...k }) => k) }, wishes, promises, habits, sealed, focus, nature, prank, tell, shifts, pal, birth, secrets, pursuits, sport };
 const version = createHash("sha256").update(JSON.stringify(body)).digest("hex").slice(0, 12);
 const content = { version, ...body };
 const json = JSON.stringify(content, null, 1);

@@ -60,7 +60,8 @@ interface Legacy { works?: { life: number; p: string; by: Role; with: boolean; n
 interface LogEntry { pursuit?: { role: Role; id: string; name: string; lv?: number; rank?: string; work?: string } }
 
 interface PursuitCtx { s: LifeState; c: Content; role: Role; id: string; way: PursuitWay; lv: number; age: number; duo: boolean; nth: number; own: any }
-interface PursuitMade { title: string; text: string; won?: boolean; money?: number; feat?: boolean; xp?: number; tag?: string; flags?: string[] }
+/** won 是 false（输了）、keep 是 false（平常赢一场）的都不进作品单子 */
+interface PursuitMade { title: string; text: string; won?: boolean; keep?: boolean; money?: number; feat?: boolean; xp?: number; tag?: string; flags?: string[] }
 interface PursuitHooks { round?(x: PursuitCtx): { made?: PursuitMade; say?: string; stop?: string } | null }
 
 /** 做完一轮，给人看的 */
@@ -316,7 +317,7 @@ function pursuitRound(s: LifeState, c: Content, role: Role, def: PursuitDef, way
   if (made) {
     var q = Math.round(lifeClamp(28 + e.lv * 6 + (eff - 0.9) * 30 + (freeRand(s) - 0.5) * 20, 5, 100));
     if (made.flags) lifeAddFlags(p, made.flags);
-    if (made.won !== false) {
+    if (made.won !== false && made.keep !== false) {
       var last = s.works && s.works.length ? s.works[s.works.length - 1].id : 0;
       var work: PursuitWork = { id: last + 1, p: def.id, m: mid, by: role, with: withTa, age: age, turn: s.turn, title: made.title, q: q, at: o.at };
       if (made.tag) work.tag = made.tag;

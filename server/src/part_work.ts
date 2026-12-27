@@ -1,3 +1,198 @@
-// 自由日子里的工作：同事、老板、业绩（docs/PURSUITS.md 第 7 节）。钩子见 parts.ts 的 LifePart。
+// 自由日子里的工作（docs/WORK.md）：身边的人来说话、换一行、开店、盼头。钩子见 parts.ts 的 LifePart；账和规则在 career.ts，过一轮在 pursuit_job.ts。
 
-var PART_WORK: LifePart = { key: "work" };
+var JOB_ASK = "wk_";
+
+/** 该轮到哪几件：每个人各自的下一件，级数到了、隔得够久 */
+function careerBeats(s: LifeState, c: Content, role: Role, k: CareerDef, j: CareerJob): { i: number; who: CareerWho }[] {
+  var lv = pursuitLv(s.persons![role], j.id), seen: { [w: string]: boolean } = {}, out: { i: number; who: CareerWho }[] = [];
+  if (j.n - j.beat < (j.beat ? JOB_BEAT : 4)) return out;
+  for (var i = 0; i < k.beats.length; i++) {
+    var b = k.beats[i];
+    if (j.got[i] || seen[b.who]) continue;
+    seen[b.who] = true;
+    if (b.lv <= lv) out.push({ i: i, who: b.who });
+  }
+  return out;
+}
+
+/** 同一个人上回来，挑的是哪样 */
+function careerLast(k: CareerDef, j: CareerJob, i: number): string {
+  for (var n = i - 1; n >= 0; n--) if (k.beats[n].who === k.beats[i].who && j.got[n]) return j.got[n];
+  return "a";
+}
+
+function careerFx(o: CareerSide): FreeAskOption {
+  var out: FreeAskOption = { label: o.label, text: o.text };
+  if (o.fx.mood) out.mood = o.fx.mood;
+  if (o.fx.money) out.money = o.fx.money;
+  if (o.fx.xp) out.xp = o.fx.xp;
+  if (o.fx.spark) out.spark = true;
+  return out;
+}
+
+/** 手上正干着自己这一行的 */
+function careerAt(s: LifeState, c: Content, role: Role): { j: CareerJob; k: CareerDef } | null {
+  var d = s.free && s.free.who[role], j = d && !d.self ? careerJob(s, c, role) : null, k = j && careerFind(c, j.id);
+  return j && k && d!.id === j.id ? { j: j, k: k } : null;
+}
+
+/** 最近的那个盼头：够格开、还没开的店里最省钱的 */
+function careerDream(c: Content, p: Person): CareerShop | null {
+  var list = (c.work ? c.work.shops : []).filter(function (k) { return k.need.any.length && careerMeets(p, k.need); });
+  return list.sort(function (a, b) { return a.cost - b.cost; })[0] || null;
+}
+
+function careerSee(s: LifeState, c: Content, role: Role): any {
+  var p = s.persons![role], now = careerOf(c, p, lifeAgeAt(s.turn)), j = p.job && p.job.id === now.id ? p.job : null, k = careerFind(c, now.id);
+  if (!k) return { why: now.why };
+  var lv = pursuitLv(p, now.id), out: any = { id: now.id, lv: lv, title: careerTitle(c, p, now.id, lv) };
+  if (!j) return out;
+  out.r = [Math.round(j.r.boss), Math.round(j.r.mate), Math.round(j.r.foe)];
+  out.foe = pursuitLevelOf(c, j.foe);
+  out.rev = Math.max(0, JOB_REVIEW - (j.n - j.rev));
+  out.perf = Math.min(100, Math.round(((j.perf + j.r.boss * 1.5) / JOB_PERF.good) * 100));
+  if (j.stars) out.stars = j.stars;
+  if (j.grade) out.grade = j.grade;
+  if (j.path) out.path = j.path;
+  if (j.task && s.free && j.task.turn === s.turn && j.task.day === s.free.day) out.task = [j.task.way, j.task.n, j.task.need];
+  var t = careerTill(s, role);
+  if (t) out.shop = { k: t.k, sign: careerSign(s, c, role), goods: t.goods, guests: t.guests, ta: !!(j.shop && j.shop.ta) };
+  return out;
+}
+
+var PART_WORK: LifePart = {
+  key: "work",
+
+  round: function (x) {
+    if (x.def.line !== "work") return;
+    careerRank(x.s, x.c, x.role);
+    var p = x.s.persons![x.role], j = p.job, k = j && careerFind(x.c, j.id);
+    if (!j || !k || x.def.id !== j.id) return;
+    if (x.t.lv && x.t.lv >= 5 && !x.self) {
+      var foe = pursuitLevelOf(x.c, j.foe);
+      var up = foe >= x.t.lv ? JOB_FOE_UP.ahead : j.r.foe >= 5 ? JOB_FOE_UP.near : JOB_FOE_UP.far;
+      careerSay(x.s, x.role, up[x.t.lv % up.length].replace("{人}", k.people.foe));
+    }
+    if (!x.self && (!j.task || j.task.day !== x.s.free!.day || j.task.turn !== x.s.turn)) careerAssign(x.s, x.c, x.role, j);
+  },
+
+  turn: function (s, c) {
+    for (var i = 0; i < ROLES.length; i++) {
+      var r = ROLES[i], p = s.persons![r], id = p.alive ? careerOf(c, p, lifeAgeAt(s.turn)).id : "", def = pursuitFind(c, id);
+      if (!def) continue;
+      careerRank(s, c, r);
+      if (lifeAgeAt(s.turn) < 60) pursuitGain(s, c, r, def, JOB_DAY_XP, lifeHasFlag(p, "rank2") ? 8 : lifeHasFlag(p, "rank1") ? 5 : 4, { xp: 0, s: {}, money: 0 });
+    }
+  },
+
+  cant: function (s, c, role, def) {
+    if (def.line !== "work") return null;
+    var p = s.persons![role], now = careerOf(c, p, lifeAgeAt(s.turn)), shop = p.job && p.job.shop ? careerShop(c, p.job.shop.k) : null;
+    if (now.id === def.id || (now.id === "shop" && shop && shop.also === def.id)) return null;
+    return now.why === "study" ? "还在念书做学问" : now.why === "none" ? "先找份工作" : "你不干这一行";
+  },
+
+  like: function (s, c, role, def) {
+    return def.line === "work" ? 0.1 : 0;
+  },
+
+  boost: function (s, c, role, def, way) {
+    var p = s.persons![role], j = p.job, k = j && careerFind(c, j.id);
+    if (!j || !k || def.id !== j.id) return null;
+    var kin = careerKin(c, p, k, j.shop && careerShop(c, j.shop.k)), a = 1 + kin.lv * 0.012, b = 1 + j.r.mate * 0.008, w = j.path && k.ways[j.path].indexOf(way.id) >= 0 ? 1.18 : 1;
+    return { x: a * b * w, by: w > 1 ? "走的正是这条路" : a >= b ? kin.name + "的底子" : k.people.mate + "帮着" };
+  },
+
+  asks: function (s, c, role) {
+    var at = careerAt(s, c, role), out: FreeAskDef[] = [];
+    if (!at) return out;
+    var j = at.j, k = at.k, lv = pursuitLv(s.persons![role], j.id), late = j.n - j.beat >= JOB_BEAT_LATE;
+    if (lv >= 6 && !j.path) out.push({ id: JOB_ASK + "fork", now: true, who: k.people.boss, text: k.fork.text, options: [{ label: k.fork.lead.label, text: k.fork.lead.text, mood: 6 }, { label: k.fork.hand.label, text: k.fork.hand.text, mood: 6 }] });
+    careerBeats(s, c, role, k, j).forEach(function (x) {
+      var b = k.beats[x.i], a: FreeAskDef = { id: JOB_ASK + "b" + x.i, who: k.people[b.who], text: b.text[careerLast(k, j, x.i) === "b" && b.text.length > 1 ? 1 : 0], options: [careerFx(b.a), careerFx(b.b)] };
+      if (late) a.now = true;
+      out.push(a);
+    });
+    var t = j.task, d = s.free!.who[role]!, def = pursuitFind(c, j.id)!, way = t && pursuitWay(def, t.way);
+    if (t && way && t.n < t.need && t.day === s.free!.day && d.way !== t.way && s.free!.min < 1080) {
+      out.push({ id: JOB_ASK + "task", who: k.people.boss, text: k.people.boss + "问：" + way.name + "，今天能弄完吗？", options: [{ label: "这就去", text: "手上的先搁下了。" }, { label: "先干完这个", text: "那边等着，这边也快了。", xp: 6 }] });
+    }
+    return out;
+  },
+
+  picked: function (s, c, role, id, i) {
+    var j = s.persons![role].job, k = j && careerFind(c, j.id), what = id.slice(JOB_ASK.length);
+    if (!j || !k) return;
+    if (what === "fork") {
+      j.path = i ? "hand" : "lead";
+      lifeAddFlags(s.persons![role], [i ? "wk_hand" : "wk_lead"]);
+    } else if (what === "task") {
+      if (!i && j.task) freeDo(s, c, role, j.id, j.task.way);
+    } else {
+      var n = Number(what.slice(1)), b = k.beats[n], o = b && (i ? b.b : b.a), got: { [i: string]: string } = {};
+      if (!o) return;
+      for (var x in j.got) got[x] = j.got[x];
+      got[n] = i ? "b" : "a";
+      j.got = got;
+      j.beat = j.n;
+      careerNear(j, b.who, o.fx.r || 0);
+      if (o.fx.perf) j.perf += o.fx.perf;
+      if (j.r.mate >= 8) lifeAddFlags(s.persons![role], ["wk_pal"]);
+      if (j.r.foe >= 7) lifeAddFlags(s.persons![role], ["wk_rival"]);
+    }
+  },
+
+  visits: function (s, c, role) {
+    var p = s.persons![role], j = careerJob(s, c, role), k = j && careerFind(c, j.id), out: { text: string; mood?: number; spark?: boolean }[] = [], d = s.free!.who[role];
+    if (!j || !k) return out;
+    if (d && d.id === j.id) {
+      k.small.boss.forEach(function (t) { out.push({ text: t }); });
+      k.small.mate.forEach(function (t) { out.push({ text: t, mood: 5 }); });
+      k.small.foe.forEach(function (t) { out.push({ text: t, spark: true }); });
+    }
+    var t = careerTill(s, role), shop = t && careerShop(c, t.k);
+    if (shop) shop.guests.forEach(function (g) { out.push({ text: g, mood: 6 }); });
+    (j.was || []).forEach(function (id) {
+      var old = careerFind(c, id);
+      if (old) out.push({ text: "从前的" + old.people.mate + "捎来话，问你好不好", mood: 8 });
+    });
+    return out;
+  },
+
+  hear: function (s, c, role, body) {
+    if (!s.persons || s.phase !== "life") return "人生还没开始";
+    if (!s.free) { var no = freeCant(s, c, role); if (no) return no; }
+    if (typeof body.hire === "string") return careerHire(s, c, role, body.hire);
+    if (typeof body.open === "string") return careerOpen(s, c, role, body.open);
+    if (body.join) return careerJoin(s, c, role);
+    return "没有这回事";
+  },
+
+  view: function (s, c) {
+    return s.persons && s.phase === "life" ? { qing: careerSee(s, c, "qing"), mei: careerSee(s, c, "mei") } : {};
+  },
+
+  aims: function (s, c, role) {
+    var p = s.persons![role], now = careerOf(c, p, lifeAgeAt(s.turn)), def = pursuitFind(c, now.id), out: AimDef[] = [];
+    if (!def) return out;
+    var lv = pursuitLv(p, now.id), e = pursuitOf(p, now.id), best = def.ways.filter(function (w) { return w.lv <= lv && w.who !== "duo"; }).sort(function (a, b) { return b.lv - a.lv; })[0], go: [string, string] = [def.id, best.id];
+    if (lv < 10) out.push({ id: "wk_next", span: "now", name: "升到" + careerTitle(c, p, now.id, lv + 1), have: e ? pursuitPct(c, e) : 0, need: 100, unit: "%", do: go, done: "升上去了，" + careerTitle(c, p, now.id, lv + 1) + "。" });
+    if (lv < 8) out.push({ id: "wk_mid", span: "years", name: "当上" + careerTitle(c, p, now.id, 8), have: lv, need: 8, unit: "级", do: go, done: "干到了" + careerTitle(c, p, now.id, 8) + "。" });
+    if (lv < 10) out.push({ id: "wk_top", span: "life", name: "做到" + careerTitle(c, p, now.id, 10), have: lv, need: 10, unit: "级", do: go, done: "这一行走到头了，" + careerTitle(c, p, now.id, 10) + "。" });
+    var t = careerTill(s, role), shop = t && careerShop(c, t.k), dream = shop ? null : careerDream(c, p);
+    if (shop && t!.goods < shop.goods.length) out.push({ id: "wk_goods", span: "years", name: "店里添上" + shop.goods[t!.goods].title, have: t!.goods, need: shop.goods.length, unit: "样", do: go, done: shop.goods[t!.goods].text });
+    if (dream) out.push({ id: "wk_shop", span: "years", name: "攒够本钱开" + dream.name, have: Math.min(dream.cost, Math.floor(p.money)), need: dream.cost, unit: "块", do: go, done: "本钱够了，去看门脸。" });
+    return out;
+  },
+
+  repair: function (s, c, notes) {
+    for (var i = 0; i < ROLES.length && s.persons; i++) {
+      var p = s.persons[ROLES[i]], j = p && p.job;
+      if (!j) continue;
+      if (!careerFind(c, j.id)) { delete p.job; notes.push("persons." + ROLES[i] + " 的工作 " + j.id + " 已不存在，摘掉"); continue; }
+      if (j.shop && !careerShop(c, j.shop.k)) { notes.push("persons." + ROLES[i] + " 的店 " + j.shop.k + " 已不存在，收了"); delete j.shop; }
+      if (j.task && !pursuitWay(pursuitFind(c, j.id)!, j.task.way)) delete j.task;
+      if (j.was && j.was.some(function (x) { return !careerFind(c, x); })) j.was = j.was.filter(function (x) { return !!careerFind(c, x); });
+    }
+  },
+};

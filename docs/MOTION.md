@@ -226,6 +226,9 @@ Goudu 12-22 看了半写实那版：「你得把 p5 那种美少男美少女的�
 | `till` | 站柜台：清盘、看一眼账本加一笔、记账、扯张纸包东西、绕两道绳一勒、摞到边上。算盘珠子照真数走 | 算岔了挠头、数钱、抹台面拍拍手、捶腰；熟手眼睛不看盘，手指头自己跑 |
 | `books` | 只算账、记账。有自己的办公桌就坐着写（`pen`） | 同上，不数钱 |
 | `ward` | 大夫查房，站着、坐着都行：夹着病历写，抽出片子举起来看，体温计甩几下横过来读 | 看表、揉后脖颈、打哈欠、冲病人笑一笑讲两句 |
+| `board` | 下棋（`leisure3d.gd`），真下象棋：想一会儿、伸手、捏起来、啪地落下去，吃了子带回来搁到边上，闲着的手转那颗吃来的子。两个人对着下走的是同一盘，一人一步；将死了赢的攥拳、输的挠头，两人一块儿归子。生手伸出去的手会缩回来，熟手落得重，满盘的子跟着一跳 | 喝口茶、挠头、手指敲桌、点着格子算步数、往后一靠 |
+| `lens` | 照相：找景、端起来、拧对焦环、屏住气按、扳过片。站着、蹲下、踮脚举过头顶、竖过来四样轮着，刚用过的不接着用 | 两手比个框、哈气擦镜头、手搭凉棚等光、摆手叫人往边上站 |
+| `tray` | 暗房洗相：夹着纸放进显影盘，左手一抬一放晃盘子，白纸上慢慢出影子，凑近了看，挪到停影、定影，举起来端详，夹到绳上。照片是四张轮着的 | 药水冲鼻子蹭一蹭、点着手指数秒、捶腰 |
 
 - **手上几分功夫**：`figure.skill`，0 是生手，1 是老手。`stage3d.gd` 的 `_skill_of` 照爱好的等级（`WORLD.pursuit`）给，上课的照上到第几回给，别的给 0.5。生手常出错、眼睛盯着手；老手快、稳，会露两手。小动作按 `DECK` 里 `[几秒, 生手的分量, 老手的分量]` 抽，刚演过的两出不抽。
 - **哪种做法演哪一套**：手上正做着什么从 `world_view` 的 `free_now` 读（服务器发的 `WORLD.free`；成员变量叫 `free` 会和 `Object.free` 撞名），等级读 `pursuit`。先查 `daily3d.gd` 的 `WAYS`（键是做法的 id 或者爱好的 id），没有就照 `like` 借的那件行动查 `LIVE`。加一种爱好，在 `WAYS` 里添一行就行。
@@ -244,8 +247,14 @@ Goudu 12-22 看了半写实那版：「你得把 p5 那种美少男美少女的�
 	- **腿长胳膊短的够不着**（青年两位胯高、台子显矮）：照胯高多弯一点、多蹲一点，见 `leggy`。炒菜也补上了，青年阿蘅左手离锅把从最差 21 毫米收到 4 毫米以内。
 	- **调色板的格子有讲究**：`figure.gdshader` 把 0 号当皮肤、4 和 9 号当发亮的、12 号画条纹。`_fuse` 按 `SLOTS` 的次序用，别自己写格子号。
 	- **路过的人绕着走**：谁带着台子站在哪记在 `stage3d.gd` 的 `_stands`，路人走到跟前往外让，不从台子里穿过去。
+- **下棋、照相、暗房**在 `leisure3d.gd`，棋盘、相机、暗房台子在 `toys3d.gd`。
+	- **棋谱是真棋**：三盘都从中炮对屏风马起手，后头由 `tools/art/xiangqi.py` 那个小引擎自己下到将死，存成 131 步。`unit_leisure.gd` 按蹩马腿、塞象眼、将帅不照面一步一步查过。
+	- **两个人一盘棋**：`stage3d.gd` 把对家写进 `place.mate`，第几步两边都照左边那位的钟算，棋盘大小也照左边那位的身量，谁高谁矮棋子都在同一个地方。
+	- **小动作不许打断换手**：手正从这件家什挪到那件（颠勺的 `last.turning`、晃盘的 `last_busy`、端相机的 `free_lens`），活的钟不停，等挪完了再演；不然手停在半道上够着空气。
+	- **够不着就蹲低一点**（`pursuit3d.gd` 的 `_stoop`）：上一帧胳膊伸直了还差多少，就慢慢多蹲（坐着是多弯腰）多少。只认胳膊伸直了的，手腕别着的不算，那种要改手和胳膊肘的朝向。砌墙的右手就是手腕别着：胳膊肘从朝外改成朝后，十个人、每人六种起头都够得着了。
+	- **薄得像纸的板子用 `Ware._bare`**：描边那层壳比板子还厚，会把正面盖成黑的。
 - **看一出**：`tools/shots/motion3d.gd -- --grid --jobs="strum/solo@qing:young" --skill=0.9`；放进真场景看：`tools/shots/pursuit.gd`。
-- **拦着的**：`unit_pursuit.gd`、`unit_pursuit_music.gd`、`unit_study.gd`、`unit_chores.gd`、`unit_trades.gd` 十个人、每样每出小动作都演一遍，量脚、量手、量脸挡没挡着，再看十分钟里生手和老手演的是不是两回事。
+- **拦着的**：`unit_pursuit.gd`、`unit_pursuit_music.gd`、`unit_study.gd`、`unit_chores.gd`、`unit_trades.gd`、`unit_leisure.gd` 十个人、每样每出小动作都演一遍，量脚、量手、量脸挡没挡着，再看十分钟里生手和老手演的是不是两回事。
 
 第八轮念书、画大画的分数（`tests/unit_study.gd -- --say`）：
 
@@ -267,6 +276,14 @@ Goudu 12-22 看了半写实那版：「你得把 p5 那种美少男美少女的�
 - 指头点到算盘珠 0，笔尖离账本最近 1 到 6 毫米（线是 8），离病历纸 11 毫米（线是 18，换行抬笔也算在里头）。
 - 定住的时间（真人站着干活 31 到 61%）：砌墙 12 到 15%，锉活 27 到 28%，柜台 21 到 23%，算账 29%，查房 6 到 9%。
 - 多画几次：砌墙 7，锉活 5，柜台 7，算账 8，查房 3（炒菜是 20）。脚本每帧 0.59 到 0.70 毫秒，站着是 0.61 到 0.75。手机上没量过。
+
+第十二轮下棋、照相、暗房的分数（`tests/unit_leisure.gd -- --say`，四个人）：
+
+- 131 步棋步步合规矩；手离捏着的棋子 1.5 到 2.6 毫米（线是 12）；对着下的两个人，同一颗子最多差 2.6 毫米（线是 30）。
+- 两只手离机身 3.4 到 5.6 毫米（线是 14），取景的时候相机离眼睛 0 到 0.4 毫米。
+- 夹子尖离照片 5 到 11 毫米（线是 14）。
+- 定住的时间（真人站着干活 31 到 61%）：下棋 26 到 29%，照相 19 到 25%，暗房 45 到 50%。原来借来的下棋是干坐着；暗房静，是因为等影子本来就要等。
+- 多画几次：下棋 16，照相 5，暗房 24（炒菜是 21）。脚本每帧 0.55 到 0.70 毫秒，站着是 0.63 往上。手机上没量过。
 
 花费（一个人一帧，阿蘅青年，同一台机器）：脚本 311 到 389 微秒，都比平常站着的 451 便宜；画架多画 18 次，吉他多 10 次。手机上没量过。
 
@@ -596,6 +613,9 @@ xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/sho
 - 锉削（`_filing`）：钳口和胳膊肘平齐，两脚一前一后隔 300 毫米，一分钟 20 到 40 趟，往前推才使劲、回来轻轻滑过：[河北工业大学实训讲义](https://etc.hebut.edu.cn/docs/2023-06/78f594dd51264b8cbd013405256bf4de.pdf)；角尺透光看平不平：[华东理工大学工训讲义](https://gczx.ecust.edu.cn/_upload/article/files/ec/90/964d0e5646db9ee9621acf477126/21bbc3ba-6f2c-4379-acb4-cbe49716af87.pdf)；身子跟着锉刀走：[Machine Shop Work](https://chestofbooks.com/home-improvement/workshop/Machine-Shop-Work/Files-Part-2.html)。
 - 算盘（`_counter`）：上珠一颗当五、下珠一颗当一，拇指往上拨、食指往下拨，顺着横梁一划就清盘：[多伦多都会大学](https://www.ee.torontomu.ca/~elf/abacus/intro.html)。
 - 查房（`_ward`）的写病历、看片子、甩体温计没找到量过的数，照平常人的做法写的。
+- 照相（`leisure3d.gd` 的 `_lens`）：两脚和肩一样宽，胳膊肘夹着身子，左手在底下托着镜头，蹲下时胳膊肘架在膝盖上，气呼到底再按：[SLR Lounge](https://www.slrlounge.com/how-to-properly-hold-your-camera/)。
+- 洗相（`_tray`）：轻轻抬盘子一个角晃，显影两分钟、停影三十秒、定影两到四分钟，用夹子：[Parallax](https://parallaxphotographic.coop/how-to-make-a-darkroom-print/)、[哈维穆德学院](https://pages.hmc.edu/beckman/artclasses/TechnicalDarkroom.htm)。游戏里整套压到四十多秒。
+- 下棋（`_board`）：摸子走子、落子无悔：[世界象棋联合会规则](https://www.wxf-xiangqi.org/images/hangzhou-chess/0138_2019.pdf)。棋盘棋子多大没找到数，是估的。
 - 《罪恶装备 Xrd》不补中间、每格都是关键姿势、手脚放大来夸张透视：[本村的 GDC 讲稿](https://www.ggxrd.com/Motomura_Junya_GuiltyGearXrd.pdf)；停一张画停多久、只动嘴和头发：[讲 Xrd 和《龙珠战士Z》动画的片子](https://amara.org/videos/bDmpkclvfB5I/en/3103527)的字幕。都没给一个姿势停几格。
 - 游戏里怎么用十二条动画原则（预备太长手感就钝、姿势要多停一会儿、跟随让人看出分量）：[Game Developer](https://www.gamedeveloper.com/production/the-12-principles-of-animation-in-video-games)。
 - 剪影、关节要交替着斜、别摆成双胞胎：[Animator Island](https://www.animatorisland.com/perfect-posing-2-appealing-and-readable/)。

@@ -1154,6 +1154,8 @@ func _build_prop(kind: String) -> void:
 				Ware.build(self, kind, n)
 			elif kind in Works.KINDS:
 				Works.build(self, kind, n)
+			elif kind in Toys.KINDS:
+				Toys.build(self, kind, n)
 			else:
 				Gear.build(self, kind, n)
 	_layers(n)

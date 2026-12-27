@@ -21,6 +21,7 @@ const LIVE := {
 	"choir": "sing", "perform": "sing", "study": "pen",
 	"cook": "wok", "learn_cook": "wok", "pair_cook": "wok", "side_feast": "wok", "flowers": "garden",
 	"stall_sell": "till", "side_books": "books", "learn_abacus": "books",
+	"chess": "board", "teach_chess": "board",
 	"work": "filing", "side_fix": "filing", "learn_craft": "filing", "side_overhaul": "filing",
 }
 ## 爱好（docs/PURSUITS.md）里哪种做法演哪一套：先认做法，再认爱好；都没写就照它借的那件行动（LIVE）
@@ -43,9 +44,12 @@ const WAYS := {
 	"wk_fa_hand": "filing", "wk_fa_lathe": "filing", "wk_fa_contest": "filing", "wk_fa_fix": "filing", "wk_fa_tool": "filing", "wk_fa_line": "filing",
 	"wk_cr_file": "filing", "wk_cr_small": "filing", "wk_cr_order": "filing", "wk_cr_hard": "filing", "wk_cr_named": "filing", "wk_cr_new": "filing", "wk_hl_own": "filing",
 	"wk_sh_mind": "till", "wk_sh_pair": "till", "wk_sh_shelf": "till", "wk_sh_credit": "books", "wk_of_books": "books",
+	# 消遣（leisure3d.gd）
+	"ch_self": "board", "ch_puzzle": "board", "ch_mail": "pen",
+	"ph_snap": "lens", "ph_light": "lens", "ph_place": "lens", "ph_ta": "lens", "ph_street": "lens", "ph_series": "lens", "ph_studio": "lens", "ph_teach": "lens", "ph_dark": "tray", "ph_mend": "pen",
 	"wk_md_round": "ward", "wk_md_night": "ward", "wk_md_cut": "ward", "wk_md_first": "ward", "wk_md_heir": "ward",
 }
-const ALL := ["jog", "taiji", "dance", "skate", "dig", "toss", "feed", "drink", "candy", "photo", "cheer", "huqin", "pore", "strum", "keys", "draw", "laps", "juggle", "dribble", "rally", "birdie", "sing", "lead", "score", "recite", "chalk", "tell", "lab", "pen", "mural", "wok", "dough", "soup", "garden", "prune", "repot", "mason", "filing", "till", "books", "ward", "swim"]
+const ALL := ["jog", "taiji", "dance", "skate", "dig", "toss", "feed", "drink", "candy", "photo", "cheer", "huqin", "pore", "strum", "keys", "draw", "laps", "juggle", "dribble", "rally", "birdie", "sing", "lead", "score", "recite", "chalk", "tell", "lab", "pen", "mural", "wok", "dough", "soup", "garden", "prune", "repot", "mason", "filing", "till", "books", "ward", "board", "lens", "tray", "swim"]
 
 var f: Node3D
 var pursuit: Pursuit

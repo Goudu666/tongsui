@@ -3,7 +3,7 @@ extends "res://tests/unit_moves.gd"
 ## 花样不重样地轮，生手常出错、熟手常露一手；跑圈跑得回来、快慢不突变。--say 把数全打出来
 ##   godot --headless --path client -s res://tests/unit_pursuit.gd -- --say [--stage=teen]
 const Pursuit := preload("res://scripts/world3d/pursuit3d.gd")
-const LOOP := {"pore": "read", "strum": "sing", "keys": "piano", "draw": "brush", "laps": "exercise", "juggle": "kick", "dribble": "kick", "rally": "kick", "birdie": "kick", "sing": "sing", "lead": "sing", "score": "write", "huqin": "sing", "recite": "read", "chalk": "write", "tell": "sing", "lab": "write", "pen": "write", "mural": "brush", "wok": "cook", "dough": "cook", "soup": "cook", "garden": "gaze", "prune": "gaze", "repot": "gaze", "mason": "work", "filing": "work", "till": "work", "books": "work", "ward": "gaze"}
+const LOOP := {"pore": "read", "strum": "sing", "keys": "piano", "draw": "brush", "laps": "exercise", "juggle": "kick", "dribble": "kick", "rally": "kick", "birdie": "kick", "sing": "sing", "lead": "sing", "score": "write", "huqin": "sing", "recite": "read", "chalk": "write", "tell": "sing", "lab": "write", "pen": "write", "mural": "brush", "wok": "cook", "dough": "cook", "soup": "cook", "garden": "gaze", "prune": "gaze", "repot": "gaze", "mason": "work", "filing": "work", "till": "work", "books": "work", "ward": "gaze", "board": "chess", "lens": "gaze", "tray": "gaze"}
 
 
 func _initialize() -> void:
@@ -28,7 +28,7 @@ func _initialize() -> void:
 
 ## 音乐、念书那几样和羽毛球另开文件跑（unit_pursuit_music.gd、unit_study.gd、unit_sport.gd），一个文件跑不过两分钟的限
 func _which() -> Array:
-	return Pursuit.ALL.filter(func(n: String) -> bool: return not n in Pursuit.Music.ALL + Pursuit.Study.ALL + Pursuit.Chores.ALL + Pursuit.Trades.ALL and n != "birdie")
+	return Pursuit.ALL.filter(func(n: String) -> bool: return not n in Pursuit.Music.ALL + Pursuit.Study.ALL + Pursuit.Chores.ALL + Pursuit.Trades.ALL + Pursuit.Leisure.ALL and n != "birdie")
 
 
 func _rest() -> void:
@@ -60,6 +60,8 @@ func _all_of(f: Node3D, what: String, label: String) -> void:
 	for trick: String in Pursuit.DECK[what]:
 		if not f._everyday().pursuit._suits(what, trick):
 			continue
+		if what == "lens":
+			_start(f, what)      # 相机贴着眼的时候不演小动作（手本来就在脸前），从头找景的那两秒里演
 		f._everyday().pursuit._plan[what] = [[f.loop_t + 1.2, 0.01, trick]]      # 平常两出当中总隔着几秒，这里也先干一秒
 		for i in 36:
 			f.animate(DT)

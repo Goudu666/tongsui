@@ -94,6 +94,16 @@
 
 试过没用的：一匹瓷马、一只酒桶，减面以后碎成一块块的，看不出是什么。一门老炮（`cannon_01`），零件太多，减到五千多面就减不动了，一件顶别的四五件，没要。一套化学器皿（`chemistry_set`）收成平涂以后玻璃全黑了，实验室里的瓶瓶罐罐是手搭的。
 
+### 下棋、照相、暗房的家什 → `client/art3d/props/play.res`（`tools/art/build_ware.py play`、`tools/art/pack_ware.gd -- play`）
+
+| 道具名 | 编号 |
+| --- | --- |
+| `thermos` | [plastic_thermos](https://polyhaven.com/a/plastic_thermos) |
+| `bulb` | [lightbulb_01](https://polyhaven.com/a/lightbulb_01) |
+| `jug` | [bleach_bottle](https://polyhaven.com/a/bleach_bottle) |
+
+棋盘棋子、相机、暗房台子和四张黑白照片是代码搭的（`toys3d.gd`）。棋谱是 `tools/art/xiangqi.py` 自己下出来的，没抄现成的谱。
+
 ### 天空
 
 没有放进游戏。16 个地方的全景照片拿来定 [SCENE_CRAFT.md](SCENE_CRAFT.md) 里七个数的范围。游戏里的云是 `tools/art/build_clouds.py` 算出来的。

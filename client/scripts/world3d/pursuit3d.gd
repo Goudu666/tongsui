@@ -9,7 +9,8 @@ const Birdie := preload("res://scripts/world3d/birdie3d.gd")
 const Study := preload("res://scripts/world3d/study3d.gd")
 const Chores := preload("res://scripts/world3d/chores3d.gd")
 const Trades := preload("res://scripts/world3d/trades3d.gd")
-const ALL := ["pore", "strum", "keys", "draw", "laps", "juggle", "dribble", "rally", "birdie", "sing", "lead", "score", "huqin", "recite", "chalk", "tell", "lab", "pen", "mural", "wok", "dough", "soup", "garden", "prune", "repot", "mason", "filing", "till", "books", "ward"]
+const Leisure := preload("res://scripts/world3d/leisure3d.gd")
+const ALL := ["pore", "strum", "keys", "draw", "laps", "juggle", "dribble", "rally", "birdie", "sing", "lead", "score", "huqin", "recite", "chalk", "tell", "lab", "pen", "mural", "wok", "dough", "soup", "garden", "prune", "repot", "mason", "filing", "till", "books", "ward", "board", "lens", "tray"]
 
 ## 花样：名字 → [几秒, 生手多常来, 熟手多常来]。加一出：这儿写一行，再在那件事里写 `"名字":` 怎么摆
 const DECK := {
@@ -43,13 +44,17 @@ const DECK := {
 	"till": {"lost": [4.6, 1.8, 0.1], "fast": [4.2, 0.0, 1.7], "count": [5.0, 0.8, 1.3], "dust": [3.8, 1.0, 0.8], "tired": [4.2, 0.8, 0.6]},
 	"books": {"lost": [4.6, 1.8, 0.2], "fast": [4.2, 0.0, 1.7], "dust": [3.8, 0.8, 0.7], "tired": [4.2, 1.0, 0.8]},
 	"ward": {"watch": [3.2, 0.9, 1.0], "neck": [4.2, 1.0, 1.0], "yawn": [4.0, 1.2, 0.7], "kind": [4.2, 0.6, 1.5]},
+	"board": {"sip": [4.6, 0.9, 1.1], "scratch": [3.4, 1.6, 0.3], "drum": [3.6, 0.4, 1.3], "lean": [3.4, 0.9, 0.8], "count": [4.4, 0.8, 1.3]},
+	"lens": {"frame": [4.6, 0.9, 1.2], "clean": [4.6, 0.8, 1.1], "sun": [4.4, 0.8, 1.2], "wave": [4.6, 1.0, 1.0]},
+	"tray": {"nose": [3.4, 1.5, 0.6], "count": [4.4, 1.1, 1.0], "back": [4.2, 0.8, 0.8]},
 }
 ## 两出花样中间踏实干几秒：[最短, 最长]
 const WORK := {"pore": [6.0, 11.0], "strum": [6.0, 11.0], "keys": [6.0, 10.0], "draw": [5.0, 10.0], "laps": [9.0, 15.0], "dribble": [4.0, 7.5], "rally": [5.0, 9.0],
 	"sing": [9.0, 16.0], "lead": [9.0, 15.0], "score": [5.0, 9.0], "huqin": [8.0, 14.0],
 	"recite": [6.0, 11.0], "chalk": [8.0, 14.0], "tell": [7.0, 12.0], "lab": [8.0, 14.0], "pen": [7.0, 12.0], "mural": [8.0, 14.0],
 	"wok": [7.0, 12.0], "dough": [7.0, 12.0], "soup": [7.0, 12.0], "garden": [7.0, 13.0], "prune": [7.0, 13.0], "repot": [7.0, 13.0],
-	"mason": [9.0, 15.0], "filing": [8.0, 13.0], "till": [8.0, 13.0], "books": [8.0, 13.0], "ward": [8.0, 14.0]}
+	"mason": [9.0, 15.0], "filing": [8.0, 13.0], "till": [8.0, 13.0], "books": [8.0, 13.0], "ward": [8.0, 14.0],
+	"board": [6.0, 11.0], "lens": [9.0, 16.0], "tray": [9.0, 15.0]}
 
 var f: Node3D
 var music: Music
@@ -57,6 +62,7 @@ var birdie: Birdie
 var study: Study
 var chores: Chores
 var trades: Trades
+var leisure: Leisure
 var _plan := {}          ## 哪件事 → 排好的花样 [[从第几秒, 几秒, 名字], …]，只留眼前这几出
 var _dice := RandomNumberGenerator.new()
 var _bag := {}           ## 哪件事 → 刚演过的两出
@@ -70,6 +76,7 @@ func _init(figure: Node3D) -> void:
 	study = Study.new(figure, self)
 	chores = Chores.new(figure, self)
 	trades = Trades.new(figure, self)
+	leisure = Leisure.new(figure, self)
 
 
 func play(p: Dictionary, what: String, t: float, dir: int) -> void:
@@ -84,6 +91,9 @@ func play(p: Dictionary, what: String, t: float, dir: int) -> void:
 		return
 	if what in Trades.ALL:
 		trades.play(p, what, t, dir)
+		return
+	if what in Leisure.ALL:
+		leisure.play(p, what, t, dir)
 		return
 	if what == "birdie":
 		birdie.play(p, t, dir)
@@ -184,6 +194,31 @@ func _suits(what: String, n: String) -> bool:
 func _to(p: Dictionary, sg: float, e: float, at: Vector3, fingers: Vector3, palm: Vector3, pole: Vector3, point := "palm", grip := "relax") -> void:
 	if e > 0.004:
 		f._hand_over(p, sg, at, fingers, palm, pole, point, grip, e)
+
+
+## 够不着就把身子放低：上一帧手离该碰的地方还差多少，就慢慢多蹲（坐着是多弯腰）一点，够着了再慢慢起来。
+## 家什摆多高是照一般人的胳膊定的，胳膊短的、腿长的靠这个补上。动作函数收尾时叫一声，t 用这件事自己的秒数
+var _sag := {"t": 0.0, "low": 0.0}
+
+func _stoop(p: Dictionary, t: float, sit := false) -> void:
+	var H: float = f.height
+	var dt := t - float(_sag.t)
+	_sag.t = t
+	if dt < 0.0 or dt > 0.5:
+		_sag.low = 0.0
+		return
+	var miss := 0.0
+	for n: String in ["l", "r"]:
+		if float(f._pose.get("w_" + n, 0.0)) > 0.9 and f._pose.has("ik_at_" + n):
+			var hand: Transform3D = f._rel(f.j["hand_" + n])
+			if hand.origin.distance_to(f._rel(f.j["sh_" + n]).origin) > 0.965 * (float(f._spec.upper) + float(f._spec.fore)):      # 胳膊伸直了还差的才算，手腕别着的不算
+				miss = maxf(miss, (hand * (f._pose["ik_of_" + n] as Vector3)).distance_to(f._pose["ik_at_" + n]) / H)
+	var go := (miss - 0.004) * 7.0 if miss > 0.004 else -0.012
+	_sag.low = clampf(float(_sag.low) + go * dt, 0.0, 0.085)
+	if sit:
+		f._bend(p, 2.6 * float(_sag.low), 0.0, 0.0, -0.3)
+	else:
+		f._dip(p, float(_sag.low) * H)
 
 
 func _lap(p: Dictionary) -> float:

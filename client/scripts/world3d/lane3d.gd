@@ -270,7 +270,7 @@ func _barber() -> void:
 		else:
 			lathe(Vector3(x, 0.88, ZB + 0.25), [[0.04, 0.0], [0.042, 0.13], [0.015, 0.18], [0.02, 0.22]], [Color("#7fb0a4"), Color("#e6b84a"), Color("#c8566a"), Color("#efe6d2")][i % 4], 8)
 	for x in [14.9, 16.8, 18.7]:
-		_barber_chair(x, -2.72)
+		prop("barber_chair", Vector3(x, 0.0, -2.6), 0.25 if x < 18.0 else 0.0)
 	bystander(Vector3(18.28, 0.0, -3.1), 1.68, Color("#f4efe4"), IRON)
 	# 坐着的那位：围着白布，只露个脑袋
 	lathe(Vector3(18.7, 0.55, -2.72), [[0.36, 0.0], [0.3, 0.3], [0.22, 0.58], [0.08, 0.68]], Color("#f6f1e6"), 14)
@@ -297,19 +297,7 @@ func _barber() -> void:
 		var q := 0.35 + 0.3 * _rng.randf()
 		bc("flat", Vector3(18.7 + cos(a) * q, 0.01, -2.5 + sin(a) * q * 0.7), Vector3(0.09, 0.004, 0.02), _rng.randf() * 3.0, 0.0, Color("#2c2629"))
 	prop("snake_plant", Vector3(13.85, 0.0, -2.9), 0.0, 1.3)
-
-
-func _barber_chair(x: float, z: float) -> void:
-	lathe(Vector3(x, 0.0, z), [[0.3, 0.0], [0.28, 0.05], [0.08, 0.1], [0.07, 0.4]], CREAM, 16)
-	b(x - 0.27, x + 0.27, 0.44, 0.55, z - 0.26, z + 0.26, WINE)
-	b(x - 0.28, x + 0.28, 0.4, 0.45, z - 0.27, z + 0.27, CREAM)
-	for s in [-0.31, 0.31]:
-		b(x + s - 0.045, x + s + 0.045, 0.7, 0.75, z - 0.24, z + 0.26, WINE)
-		rod([Vector3(x + s, 0.45, z + 0.1), Vector3(x + s, 0.7, z + 0.1)], 0.022, CREAM, 6)
-	b(x - 0.25, x + 0.25, 0.55, 1.12, z - 0.3, z - 0.22, WINE)
-	b(x - 0.12, x + 0.12, 1.14, 1.3, z - 0.3, z - 0.22, WINE)
-	b(x - 0.2, x + 0.2, 0.14, 0.18, z + 0.36, z + 0.56, CREAM)
-	rod([Vector3(x, 0.42, z + 0.24), Vector3(x, 0.16, z + 0.44)], 0.025, CREAM, 6)
+	prop("boombox", Vector3(19.25, 0.88, ZB + 0.26), 0.0, 0.7)
 
 
 ## 门口转着的三色柱：斜条一直往上走

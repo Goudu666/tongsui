@@ -63,7 +63,10 @@ func _props() -> void:
 	prop("bicycle", Vector3(6.6, 0, -1.2))
 	prop("cat_sit", Vector3(28.6, 0, -0.8), 0.3)
 	prop("crates", Vector3(30.4, 0, -1.0))
-	prop("suitcase", Vector3(36.6, 0, -1.0), 0.2)
+	prop("suitcase_tan", Vector3(36.6, 0, -1.0), 0.2)
+	prop("chair_plastic", Vector3(13.2, 0, -1.15), 0.35)
+	prop("chair_plastic_red", Vector3(14.3, 0, -1.15), -0.4)
+	prop("football_old", Vector3(15.3, 0, -0.75))
 
 
 func _materials() -> void:

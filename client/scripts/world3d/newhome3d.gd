@@ -317,8 +317,7 @@ func _flat_room() -> void:
 	prop("snake_plant", Vector3(11.95, 0.03, -2.3))
 	prop("laundry_rack", Vector3(11.12, 0.03, -1.75), 0.0, 0.95)
 	# 小绿水壶
-	cyl("sage_cloth", Vector3(11.02, 0.03, -2.18), 0.085, 0.07, 0.18, 8)
-	tube("sage_cloth", PackedVector3Array([Vector3(11.09, 0.1, -2.18), Vector3(11.22, 0.22, -2.18)]), 0.014, 5)
+	prop("watering_can", Vector3(10.75, 0.03, -2.1), 0.2)
 
 
 ## 孩子那角的墙贴：两层山、一个太阳、两朵云

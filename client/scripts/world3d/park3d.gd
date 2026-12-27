@@ -54,6 +54,9 @@ func _props() -> void:
 	prop("bird_cage", Vector3(20.8, 2.5, -1.0))
 	prop("cat_sleep", Vector3(12.6, 0, -0.8))
 	prop("kid_toys", Vector3(27.0, 0, -0.8))
+	prop("football_old", Vector3(28.1, 0, -0.7))
+	prop("boombox", Vector3(23.0, 0, -0.75), 0.15)
+	prop("thermos_old", Vector3(23.55, 0, -0.7), -0.3)
 	prop("trike", Vector3(30.6, 0, -1.3))
 	# 会动的小东西（critters3d.gd）
 	sparrows(Vector3(9.4, 0.0, 0.5), 5, 1.0)

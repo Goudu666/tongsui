@@ -116,6 +116,7 @@ func _outside() -> void:
 		lathe(Vector3(x, 0.0, -1.75), [[0.24, 0.0], [0.24, 0.1], [0.14, 0.18], [0.3, 0.55], [0.36, 0.6], [0.3, 0.6]], STONE, 14)
 		prop("snake_plant", Vector3(x, 0.52, -1.75), 0.3, 0.85)
 	prop("bicycle", Vector3(1.55, 0.0, -1.7), 0.08)
+	prop("cat_stone", Vector3(7.75, 0.3, -1.95), -0.25)
 	_tree(Vector3(-0.3, 0.0, -2.6), 1.45, "huai")
 
 

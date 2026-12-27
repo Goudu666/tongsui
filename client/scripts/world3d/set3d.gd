@@ -367,7 +367,8 @@ func _line_mi(parent: Node3D, n: String, st: SurfaceTool) -> MeshInstance3D:
 const PROPS_PATH := "res://art3d/props/props.res"
 ## 道具库可以有几个（几条线各做各的，二进制文件不撞）：从前往后找，先找到的算数
 const Critters := preload("res://scripts/world3d/critters3d.gd")
-const PROP_LIBS := [PROPS_PATH]
+const SCANS_PATH := "res://art3d/props/scans.res"   ## 实拍模型减面来的（tools/art/build_scans.py，来源记在 docs/ASSETS.md）
+const PROP_LIBS := [PROPS_PATH, SCANS_PATH]
 static var _prop_mesh := {}   ## 名字 → 网格
 ## 一张图的道具按 x 切成几段，各是一个网格：镜头外的那几段整个不画（合成一个的时候，拐角那头的菜摊也跟着画一遍）
 const PROP_SPAN := 9.0

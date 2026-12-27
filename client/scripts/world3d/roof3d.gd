@@ -336,7 +336,8 @@ func _coop() -> void:
 func _living() -> void:
 	prop("cat_sit", Vector3(3.78, PH, 0.0), -0.35)
 	prop("pothos", Vector3(4.86, 0.0, 1.12), 0.3)
-	prop("stool", Vector3(-2.4, 0.0, 1.15), 0.5)
+	prop("chair_plastic", Vector3(-2.4, 0.0, 1.05), 0.5)
+	prop("boombox", Vector3(-1.55, 0.0, 1.15), -0.2)
 	prop("crates", Vector3(6.35, 0.0, 0.55), -0.15)
 	prop("bucket_mop", Vector3(-4.6, 0.0, 0.5), 0.2)
 

@@ -264,6 +264,7 @@ func _ward_hall() -> void:
 	prop("vending", Vector3(10.16, 0.0, -2.3))
 	prop("wheelchair", Vector3(14.92, 0.0, -1.85), 0.12)
 	prop("med_cart", Vector3(12.96, 0.0, -1.95))
+	prop("wet_sign", Vector3(16.2, 0.0, -1.35), 0.3)
 	prop("notice_board", Vector3(11.05, 2.1, ZB + 0.02), 0.0, 0.62)
 	# 走廊墙上：病人送的锦旗、卫生宣传画
 	_flag_text("jinqi", Vector3(14.62, 2.22, ZB), "医者\n仁心", 0.0062)

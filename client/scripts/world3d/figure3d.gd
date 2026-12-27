@@ -8,6 +8,7 @@ extends "res://scripts/world3d/motion3d.gd"
 ## 画风见 docs/ART_DIRECTION.md。
 
 const Kit := preload("res://scripts/world3d/kit3d.gd")
+const Gear := preload("res://scripts/world3d/gear3d.gd")
 const Build := preload("res://scripts/world3d/build3d.gd")
 const Pack := preload("res://scripts/world3d/person_pack.gd")
 const BODY := preload("res://shaders/3d/figure.gdshader")
@@ -952,6 +953,12 @@ func _build_prop(kind: String) -> void:
 				var leaf := Basis(Vector3.UP, sg * 0.24)
 				_mesh(n, Kit.box(Vector3(0.108, 0.155, 0.006) * k), _toon(Color("#A8483A")), leaf * Vector3(sg * 0.054, 0, 0.004) * k, Vector3(0, sg * 0.24, 0))
 				_mesh(n, Kit.box(Vector3(0.100, 0.147, 0.010) * k), _toon(Color("#F2EBDC")), leaf * Vector3(sg * 0.051, 0, -0.002) * k, Vector3(0, sg * 0.24, 0))
+			var page := Node3D.new()      # 正在翻的那一页（_place_props 转它）
+			page.name = "leaf"
+			page.position.z = -0.006 * k
+			page.visible = false
+			n.add_child(page)
+			_mesh(page, Kit.box(Vector3(0.098, 0.145, 0.0012) * k), _toon(Color("#FBF6EA")), Vector3(-0.050, 0, 0) * k)
 		"pad":
 			_mesh(n, Kit.box(Vector3(0.115, 0.155, 0.008) * H), _toon(Color("#C9A46A")))
 			_mesh(n, Kit.box(Vector3(0.106, 0.146, 0.008) * H), _toon(Color("#F2EBDC")), Vector3(0, 0, -0.002) * H)
@@ -1073,6 +1080,9 @@ func _build_prop(kind: String) -> void:
 					if i % 7 != 2 and i % 7 != 6:
 						_mesh(top, Kit.box(Vector3(0.010, 0.010, 0.055)), dark, Vector3((i - 12.5) * (wide - 0.05) / 26.0 + 0.010, 0.005, 0.022))
 				_mesh(top, Kit.box(Vector3(wide + 0.05, 0.10, 0.12)), wood, Vector3(0, 0.025, 0.15))
+				# 谱子：两张纸靠在谱架上
+				for x: float in [-1.0, 1.0]:
+					_mesh(top, Kit.box(Vector3(0.105, 0.150, 0.003)), _toon(Color("#F6F1E6")), Vector3(x * 0.054, 0.145, 0.112), Vector3(0.24, x * 0.06, 0))
 			else:
 				for x: float in [-1.0, 1.0]:
 					for z: float in [0.0, 1.0]:
@@ -1100,6 +1110,8 @@ func _build_prop(kind: String) -> void:
 			Kit.chess_into(men[0], men[1], men[2], Vector3(0, 0.977, 0), 0.27)
 			for k in 3:
 				_mesh(n, men[k].commit(), _toon(Color(["#5a4632", "#ecd49c", "#a8452f"][k])))
+		_:
+			Gear.build(self, kind, n)
 	_layers(n)
 
 

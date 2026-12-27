@@ -120,6 +120,8 @@ const SPOTS := {
 		{"x": 24.2, "reach": 1.0, "loops": ["read", "talk"], "slots": [[23.90, -1.75, 15], [24.50, -1.75, -15]], "seat": 0.45},
 	],
 	"villa": [
+		{"x": 8.2, "reach": 1.2, "loops": ["piano"], "slots": [[7.23, -1.97, 90], [7.23, -1.45, 90]], "seat": 0.52, "table": 0.795, "edge": 0.44, "keys": true},
+		{"x": 42.8, "reach": 1.2, "loops": ["piano"], "slots": [[43.77, -1.97, -90], [43.77, -1.45, -90]], "seat": 0.52, "table": 0.795, "edge": 0.44, "keys": true},
 		{"x": 5.4, "reach": 0.8, "loops": ["write", "brush"], "slots": [[5.05, -2.29, 6], [5.68, -2.29, -6]], "seat": 0.48, "own": [1, 1], "table": 0.82, "edge": 0.24},
 		{"x": 5.4, "reach": 0.8, "loops": ["read"], "slots": [[5.35, -0.82, 15], [6.30, -0.95, -25]], "seat": 0.46, "own": [0, 1]},
 		{"x": 6.9, "reach": 0.6, "loops": ["write"], "slots": [[6.78, -1.92, 6], [7.24, -1.92, -6]], "seat": 0.34, "own": [1, 1], "table": 0.6, "edge": 0.22},
@@ -231,7 +233,7 @@ static func _seat(best: Dictionary, k: int) -> Dictionary:
 	if best.has("seat"):
 		place.seat = best.seat
 		place.own = best.has("own") and int(best.own[k]) == 1
-	for key in ["table", "edge", "rail", "back"]:
+	for key in ["table", "edge", "rail", "back", "keys"]:
 		if best.has(key):
 			place[key] = best[key]
 	var pos := Vector3(float(c[0]), 0.0, float(c[1]))

@@ -7,7 +7,7 @@ const Fidgets := preload("res://scripts/world3d/fidgets3d.gd")
 const Duo := preload("res://scripts/world3d/duo3d.gd")
 const DT := 1.0 / 30.0
 const STAGES := ["childhood", "teen", "young", "middle", "old"]   ## --stage= 只量一个
-const HOPS := ["spin", "hop", "jog"]          # 本来就要离地的
+const HOPS := ["spin", "hop", "jog", "laps"]          # 本来就要离地的
 var bad := 0
 var say := false
 

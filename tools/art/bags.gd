@@ -144,7 +144,7 @@ func _fit(f: Node3D, kind: String) -> Dictionary:
 	if way.has("handle"):
 		_handles(net, s, way, xf, k)
 	else:
-		_cross(net, s, way, xf, k, 0.017 if "winter" in str(f.wearing) else 0.005)     # 冬天的衣服一棱一棱的，动起来会顶出来
+		_cross(net, s, way, xf, k, 0.017 if "winter" in str(f.wearing) else 0.010)     # 冬天的衣服一棱一棱的，动起来会顶出来
 	return {"at": xf, "strap": _skin_mesh(pts, bones, ws, torso, bone, way), "bind": mi.skin.get_bind_pose(bone)}
 
 
@@ -178,8 +178,9 @@ func _cross(net: TriangleMesh, s: Dictionary, way: Dictionary, xf: Transform3D, 
 		# 前头一道，两头收到背后那件东西上
 		var hi: Vector3 = xf * (way.tie[0] as Vector3)
 		var lo: Vector3 = xf * (way.tie[1] as Vector3)
-		_reach(line, hi, true)
-		_reach(line, lo, false)
+		var o := Vector3(top.x * 0.55, float(s.shoulder_y) - 0.13 * k, 0)
+		_reach(net, o, line, hi, true, lift)
+		_reach(net, Vector3(0, low.y, 0), line, lo, false, lift)
 	_ribbon(line, 3, 0.0025, not way.has("back"))
 
 
@@ -201,13 +202,35 @@ static func _even(ring: PackedVector2Array, o: Vector3, u: Vector3, half: bool) 
 	return out
 
 
-static func _reach(line: Array, to: Vector3, first: bool) -> void:
+## 带子的一头收到包上：贴着布绕过去，不从肩膀里穿
+static func _reach(net: TriangleMesh, o: Vector3, line: Array, to: Vector3, first: bool, lift: float) -> void:
 	var from: Array = line[0] if first else line[-1]
 	var c: Vector3 = (from[0] + from[1]) * 0.5
 	var w: Vector3 = (from[1] - from[0]) * 0.5
-	for i in range(1, 6):
-		var q := c.lerp(to, i / 5.0) + Vector3(0, 0.010 * sin(PI * i / 5.0), 0)
-		var pair := [q - w * (1.0 - 0.12 * i), q + w * (1.0 - 0.12 * i)]
+	var wide := w.length()
+	const N := 12
+	# 拉直的一根绳：先走直线，压进身子里的顶到布外头，再抻两遍匀
+	var path := PackedVector3Array()
+	for i in N + 1:
+		path.append(c.lerp(to, i / float(N)))
+	for pass_ in 3:
+		for i in range(1, N):
+			if pass_ > 0:
+				path[i] = path[i].lerp((path[i - 1] + path[i + 1]) * 0.5, 0.6)
+			var arm := path[i] - o
+			var d := arm.normalized()
+			var hit := net.intersect_ray(o + d * 0.7, -d)
+			if not hit.is_empty() and ((hit.position as Vector3) - o).dot(d) + lift > arm.length():
+				path[i] = (hit.position as Vector3) + d * lift
+	for i in range(1, N + 1):
+		# 带面贴着身子：宽的方向横着走路，又横着朝外那一面
+		var along := (path[mini(i + 1, N)] - path[i - 1]).normalized()
+		var out := path[i] - o
+		var flat := along.cross(out).normalized()
+		if flat.dot(w) < 0.0:
+			flat = -flat
+		var side := w.normalized().lerp(flat, smoothstep(0.0, 0.35, i / float(N))).normalized() * wide * lerpf(1.0, 0.72, i / float(N))
+		var pair := [path[i] - side, path[i] + side]
 		if first:
 			line.push_front(pair)
 		else:
@@ -222,7 +245,7 @@ func _handles(net: TriangleMesh, s: Dictionary, way: Dictionary, xf: Transform3D
 		var half := 0.011 * k
 		var x0: float = side * (float(s.sh_half) * 0.57 + h * 0.015 * k)
 		for i in 21:
-			var t := lerpf(-1.45, 1.45, i / 20.0)     # 从身前绕过肩头到背后
+			var t := lerpf(-1.15, 1.15, i / 20.0)     # 从身前绕过肩头到背后
 			var pair := []
 			for e: float in [-1.0, 1.0]:
 				var o := Vector3(x0 + e * half, float(s.shoulder_y) - 0.10 * k, -0.01)
@@ -235,8 +258,9 @@ func _handles(net: TriangleMesh, s: Dictionary, way: Dictionary, xf: Transform3D
 				if line.is_empty() or c.distance_to((line[-1][0] + line[-1][1]) * 0.5) < 0.09 * k:
 					line.append([c - w, c + w])
 		var rim: Array = way.handle
-		_reach(line, xf * Vector3(-float(rim[0]) * side, float(rim[1]), h * float(rim[2])), true)
-		_reach(line, xf * Vector3(float(rim[0]) * side, float(rim[1]), h * float(rim[2])), false)
+		var o := Vector3(side * float(s.sh_half) * 0.30, float(s.shoulder_y) - 0.16 * k, 0)
+		_reach(net, o, line, xf * Vector3(-float(rim[0]) * side, float(rim[1]), h * float(rim[2])), true, 0.008)
+		_reach(net, o, line, xf * Vector3(float(rim[0]) * side, float(rim[1]), h * float(rim[2])), false, 0.008)
 		_ribbon(line, 3, 0.002, false)
 
 

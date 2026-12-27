@@ -557,3 +557,35 @@ function rounds(s, id, way, n, on = () => {}) {
   assert.ok(!rounds(young, "craft", way.id, 5).some((t) => t.made && /退下来/.test(t.made.head)));
   console.log("✓ 六十岁退下来：带出来的人接班，往后四回，没有考评也没人派活");
 }
+
+// ---------- 17. 老熟人：隔几年还回来 ----------
+{
+  const s = lifeAt(24, { flags: ["job_med", "maj_med"], money: 40 }), p = s.persons.qing, k = career("med"), way = hob("med").ways[0], heads = ["头一回见", "又来了", "隔了几年", "好些年没见", "还记得"];
+  const seen = () => rounds(s, "med", way.id, 90).filter((t) => t.made && heads.includes(t.made.head)).map((t) => t.made);
+  const to = (age) => { while (G("lifeTimeAt")(s.turn).age < age) s.turn++; };
+  G("careerJob")(s, C, "qing");
+  const first = seen();
+  assert.equal(first.map((m) => m.head).join(), "头一回见,头一回见,又来了,又来了", "眼下只来两回，后头的要等几年");
+  assert.equal(first.map((m) => m.title).join(), [k.known[0].who, k.known[1].who, k.known[0].who, k.known[1].who].join());
+  to(29);
+  assert.equal(seen().map((m) => m.head).join(), "隔了几年,隔了几年");
+  // 换了行当再回来，还认得
+  G("careerHire")(s, C, "qing", "haul");
+  rounds(s, "haul", hob("haul").ways[0].id, 40);
+  assert.ok(p.known.haul0 && p.known.med0[0] === 3);
+  G("careerHire")(s, C, "qing", "med");
+  to(40);
+  assert.equal(seen().map((m) => m.text).join(), [k.known[0].says[3], k.known[1].says[3]].join());
+  to(50); // 退下来以后也来
+  const last = seen();
+  assert.equal(last.map((m) => m.head).join(), "还记得,还记得");
+  assert.ok(last.every((m) => s.log.some((l) => l.text === m.text)), "末一回上长卷");
+  assert.equal(seen().length, 0, "五回说完就不来了");
+  const v = G("PART_WORK").view(s, C).qing;
+  assert.deepEqual(JSON.parse(JSON.stringify(v.known.find((x) => x[0] === "med" && x[1] === 0))), ["med", 0, 5]);
+  // 没有了的那行，读档时摘掉
+  p.known = { ...p.known, gone0: [2, 30] };
+  G("PART_WORK").repair(s, C, []);
+  assert.ok(!p.known.gone0 && p.known.med0);
+  console.log("✓ 老熟人：眼下两回，隔四年、十二年、二十四年再来，换了行也认得");
+}

@@ -81,9 +81,15 @@ function careerDream(c: Content, p: Person): CareerShop | null {
 
 function careerSee(s: LifeState, c: Content, role: Role): any {
   var p = s.persons![role], now = careerOf(c, p, lifeAgeAt(s.turn)), j = p.job && p.job.id === now.id ? p.job : null, k = careerFind(c, now.id);
-  if (!k) return p.greats ? { why: now.why, done: p.greats } : { why: now.why };
+  if (!k) {
+    var idle: any = { why: now.why };
+    if (p.greats) idle.done = p.greats;
+    if (p.known) idle.known = careerKnownSee(p);
+    return idle;
+  }
   var lv = pursuitLv(p, now.id), out: any = { id: now.id, lv: lv, title: careerTitle(c, p, now.id, lv) };
   if (p.greats) out.done = p.greats;
+  if (p.known) out.known = careerKnownSee(p);
   if (careerBare(s, c, role)) out.bare = true;
   if (!j) return out;
   out.r = [Math.round(j.r.boss), Math.round(j.r.mate), Math.round(j.r.foe)];
@@ -367,6 +373,7 @@ var PART_WORK: LifePart = {
       var p = s.persons[ROLES[i]], j = p && p.job;
       if (p && p.greats && p.greats.some(function (x) { return !careerGreatOf(c, x); })) { p.greats = p.greats.filter(function (x) { return !!careerGreatOf(c, x); }); notes.push("persons." + ROLES[i] + " 做成的大活里有已不存在的，摘掉"); }
       if (p && p.did && p.did.some(function (x) { return !careerFind(c, x.split(".")[0]); })) p.did = p.did.filter(function (x) { return !!careerFind(c, x.split(".")[0]); });
+      if (p && p.known) for (var o in p.known) if (!careerFind(c, o.slice(0, -1))) { p.known = careerKnownFix(c, p.known); break; }
       if (!j) continue;
       if (!careerFind(c, j.id)) { delete p.job; notes.push("persons." + ROLES[i] + " 的工作 " + j.id + " 已不存在，摘掉"); continue; }
       if (j.shop && !careerShop(c, j.shop.k)) { notes.push("persons." + ROLES[i] + " 的店 " + j.shop.k + " 已不存在，收了"); delete j.shop; }

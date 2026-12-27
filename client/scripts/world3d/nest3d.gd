@@ -7,6 +7,7 @@ extends RefCounted
 
 const Kit := preload("res://scripts/world3d/kit3d.gd")
 const P := preload("res://scripts/ui/palette.gd")
+const Ink := preload("res://scripts/ui/ink_art.gd")
 const WOOD := Color("#8a5a38")
 const WOOD_D := Color("#5a3a28")
 const WOOD_L := Color("#c0935c")
@@ -44,7 +45,7 @@ const AT := {
 		"tea": [9.20, 0.00, 0.60], "bike": [15.30, 0.00, -1.70], "chair": [6.35, 0.00, -0.95, -0.40], "shelf": [1.10, 3.05, -2.60], "lamp": [2.60, 0.00, -1.70], "board": [9.45, 1.60, -2.56], "guitar": [6.35, 0.00, -2.35],
 		"huqin": [6.55, 1.35, -2.55], "stand": [3.95, 0.00, -0.60], "mic": [7.10, 0.00, -0.55], "easel": [2.05, 0.00, -0.60, 0.30], "shoes": [1.90, 0.00, 0.55], "ball": [4.00, 0.00, 0.62], "racket": [2.00, 3.10, -2.55],
 		"weights": [4.60, 0.00, 0.66], "plants": [3.00, 0.00, 0.62], "chess": [7.60, 0.00, 0.62], "bed": [0.95, 0.52, -1.50], "bear": [0.90, 0.75, -1.15], "seat": [9.10, 0.00, -0.70, 0.30], "rug": [5.60, 0.00, 0.10],
-		"lights": [0.40, 3.45, -2.55, 0.00, 10.60], "tank": [10.50, 0.00, -1.95], "cat": [6.50, 0.00, 0.60], "dog": [5.45, 0.00, 0.66], "tall": [9.15, 0.00, -2.38], "bird": [6.50, 3.35, -2.20], "fan": [2.35, 0.00, -2.20], "aircon": [3.15, 3.35, -2.56], "chime": [8.00, 3.25, -2.30],
+		"lights": [0.40, 3.45, -2.55, 0.00, 10.60], "tank": [10.50, 0.00, -1.95], "cat": [6.50, 0.00, 0.60], "dog": [5.45, 0.00, 0.66], "tall": [9.15, 0.00, -2.38], "bird": [6.50, 3.35, -2.20], "fan": [4.75, 0.00, -0.35], "aircon": [3.15, 3.35, -2.56], "chime": [8.00, 3.25, -2.30],
 		"audio": [9.35, 0.77, -2.20], "stove": [9.95, 0.77, -2.20]},
 	"compound": {"w": 46.0, "folk": [9.50, 2.88, -2.80, 4, 0.32], "rows": [[4.75, 2.68, -2.80, 5, 0.42], [0.30, 2.55, -2.80, 5, 0.42]],
 		"hang": [[0.65, 1.95, -2.74, 0.62], [1.60, 2.00, -2.74, 0.75], [2.30, 1.95, -2.74, 0.42], [6.82, 2.00, -2.74, 0.48], [7.40, 1.75, -2.74, 0.50]],
@@ -52,7 +53,7 @@ const AT := {
 		"tea": [11.00, 0.00, 0.60], "bike": [13.30, 0.00, -1.90], "chair": [6.55, 0.00, -1.40, -0.40], "shelf": [1.30, 1.42, -2.78], "lamp": [2.45, 0.00, -0.90], "board": [11.30, 2.75, -2.76], "guitar": [4.72, 0.00, -2.45],
 		"huqin": [7.30, 1.30, -2.74], "stand": [4.65, 0.00, -0.90], "mic": [9.30, 0.00, -0.50], "easel": [6.50, 0.00, -0.60, 0.30], "shoes": [4.00, 0.00, 0.55], "ball": [5.70, 0.00, 0.62], "racket": [6.50, 1.55, -2.74],
 		"weights": [6.30, 0.00, 0.66], "plants": [4.90, 0.00, 0.62], "chess": [9.50, 0.00, 0.62], "bed": [1.10, 0.62, -1.60], "bear": [0.60, 0.70, -1.40], "seat": [9.30, 0.00, -0.70, 0.30], "rug": [5.00, 0.00, 0.10],
-		"lights": [0.30, 3.25, -2.74, 0.00, 11.40], "tank": [2.40, 0.00, -2.30], "cat": [10.20, 0.00, 0.60], "dog": [7.70, 0.00, 0.60], "tall": [10.90, 0.00, -2.55], "bird": [10.20, 2.62, -2.40], "fan": [6.60, 0.00, -1.90], "aircon": [3.20, 2.98, -2.76], "chime": [9.00, 2.62, -2.50]},
+		"lights": [0.30, 3.25, -2.74, 0.00, 11.40], "tank": [2.40, 0.00, -2.30], "cat": [10.20, 0.00, 0.60], "dog": [7.70, 0.00, 0.60], "tall": [10.90, 0.00, -2.55], "bird": [10.20, 2.62, -2.40], "fan": [5.35, 0.00, -0.80], "aircon": [3.20, 2.98, -2.76], "chime": [9.00, 2.62, -2.50]},
 	"villa": {"w": 51.0, "folk": [1.15, 3.36, -3.30, 6, 0.36], "rows": [[10.25, 3.20, -3.30, 5, 0.42], [3.35, 2.65, -3.30, 2, 0.36], [3.35, 1.95, -3.30, 2, 0.36]],
 		"hang": [[11.35, 2.35, -3.18, 1.30], [13.20, 2.55, -3.22, 0.66], [14.00, 3.00, -3.22, 0.66], [14.80, 3.45, -3.22, 0.62], [12.65, 2.50, -3.22, 0.46]],
 		"books": [5.60, 0.00, -3.28], "sofa": [13.70, 0.00, -1.95], "rack": [17.40, 0.00, -2.00], "piano": [9.00, 0.00, -2.00], "screen": [3.90, 0.00, -1.00], "scope": [10.00, 0.00, -1.70], "leaf": [12.95, 0.00, -1.10],
@@ -70,16 +71,16 @@ const AT := {
 	"newhome": {"w": 28.0, "solo": true, "folk": [0.80, 1.30, -2.70, 6, 0.30], "rows": [[6.55, 2.85, -2.70, 5, 0.42], [3.75, 2.95, -2.70, 5, 0.42]],
 		"hang": [[1.20, 2.05, -2.62, 0.72], [1.95, 2.05, -2.62, 0.62], [2.60, 2.05, -2.62, 0.42], [1.20, 2.75, -2.62, 0.55], [1.90, 2.75, -2.62, 0.50]],
 		"books": [8.90, 0.00, -2.68], "sofa": [6.50, 0.00, -0.98], "rack": [10.90, 0.00, -2.20], "piano": [9.00, 0.00, -1.60], "screen": [3.35, 0.00, -0.95], "scope": [11.60, 0.00, -0.90], "leaf": [9.80, 0.00, -0.90],
-		"tea": [5.90, 0.00, 0.62], "bike": [11.30, 0.00, -0.40], "chair": [6.50, 0.00, -1.10, 0.50], "shelf": [1.60, 3.10, -2.68], "lamp": [3.05, 0.00, -2.00], "board": [9.30, 3.10, -2.66], "guitar": [6.50, 0.00, -2.40],
+		"tea": [5.90, 0.00, 0.62], "bike": [11.30, 0.00, -0.40], "chair": [6.50, 0.00, -1.10, 0.50], "shelf": [1.60, 3.10, -2.68], "lamp": [4.35, 0.00, -1.25], "board": [9.30, 3.10, -2.66], "guitar": [6.50, 0.00, -2.40],
 		"huqin": [8.25, 1.35, -2.64], "stand": [5.95, 0.00, -0.65], "mic": [8.62, 0.00, -0.45], "easel": [7.70, 0.00, -0.70, -0.20], "shoes": [3.50, 0.00, 0.55], "ball": [4.30, 0.00, 0.62], "racket": [9.60, 2.20, -2.64],
 		"weights": [4.90, 0.00, 0.66], "plants": [2.80, 0.00, 0.62], "chess": [7.90, 0.00, 0.62], "bed": [1.75, 0.72, -1.50], "bear": [1.00, 0.82, -1.90], "seat": [6.40, 0.00, -0.75, 0.30], "rug": [5.20, 0.00, 0.10],
-		"lights": [0.30, 3.45, -2.64, 0.00, 9.40], "tank": [8.35, 0.00, -2.20], "cat": [6.90, 0.00, 0.60], "dog": [8.95, 0.00, 0.60], "tall": [3.20, 0.00, -2.40], "bird": [10.60, 3.30, -1.20], "fan": [2.95, 0.00, -1.30], "aircon": [8.00, 3.50, -2.66], "chime": [11.40, 3.20, -1.60]},
+		"lights": [0.30, 3.45, -2.64, 0.00, 9.40], "tank": [8.35, 0.00, -2.20], "cat": [6.90, 0.00, 0.60], "dog": [8.95, 0.00, 0.60], "tall": [3.00, 0.00, -2.40], "bird": [10.60, 3.30, -1.20], "fan": [2.05, 0.00, -0.50], "aircon": [8.00, 3.50, -2.66], "chime": [11.40, 3.20, -1.60]},
 	"rental": {"w": 19.2, "solo": true, "folk": [1.35, 2.86, -2.65, 6, 0.32], "rows": [[6.10, 2.05, -2.65, 5, 0.42], [3.95, 2.72, -2.65, 5, 0.42]],
 		"hang": [[2.00, 2.05, -2.60, 0.62], [3.05, 2.02, -2.60, 0.66], [1.20, 2.15, -2.60, 0.46], [7.00, 1.60, -2.60, 0.46], [6.40, 1.60, -2.60, 0.40]],
 		"chair": [7.95, 0.00, -1.15, -0.40], "shelf": [8.95, 2.50, -2.63], "lamp": [0.30, 0.00, -0.70], "board": [9.05, 2.10, -2.62], "guitar": [5.95, 0.00, -2.40], "huqin": [8.95, 1.15, -2.60], "stand": [3.85, 0.00, -0.85],
 		"mic": [9.30, 0.00, -0.40], "easel": [5.75, 0.00, -0.65, 0.30], "shoes": [1.60, 0.00, 0.50], "ball": [3.60, 0.00, 0.62], "racket": [7.75, 1.60, -2.62], "weights": [5.30, 0.00, 0.66], "plants": [2.60, 0.00, 0.62],
 		"chess": [7.10, 0.00, 0.62], "bed": [2.60, 0.62, -1.60], "bear": [1.60, 0.66, -1.50], "seat": [8.40, 0.00, -0.70, -0.35], "rug": [4.60, 0.00, 0.10], "lights": [4.00, 3.30, -2.60, 0.00, 5.40], "tank": [8.50, 0.00, -1.80],
-		"cat": [6.20, 0.00, 0.60], "dog": [8.10, 0.00, 0.60], "bird": [6.00, 3.50, -1.20], "fan": [3.60, 0.00, -1.20], "aircon": [9.00, 2.90, -2.62], "chime": [5.00, 2.70, -2.45]},
+		"cat": [6.20, 0.00, 0.60], "dog": [8.10, 0.00, 0.60], "bird": [6.00, 3.50, -1.20], "fan": [3.30, 0.00, -0.55], "aircon": [9.00, 2.90, -2.62], "chime": [5.00, 2.70, -2.45]},
 }
 
 
@@ -128,6 +129,24 @@ static func put(set3d: Node3D, id: String, part: Dictionary, me: String, main: N
 		one.s = set3d
 		one.root = root3
 		one._home(AT[id], h[0], h[1], h[2], works, main, fresh)
+
+
+## 门上的春联换成自己写的：各家最近写的那一副，一人半副的两家都贴。没写过的还是原来那副
+static func couplets(set3d: Node3D, main: Node) -> void:
+	if set3d == null or not set3d.has_method("paste") or main == null or not "life" in main or not main.life.get("works") is Array:
+		return
+	var last := {}
+	for w: Dictionary in main.life.works:
+		if Ink.on_door(w):
+			for r: String in (["qing", "mei"] if Ink.is_pair(w) else [str(w.get("by", ""))]):
+				last[r] = w
+	for r: String in last:
+		var bits := Ink.text_of(main.content, last[r]).split("|")
+		var kai: Font = load(Ink.FACES % "kai")
+		var down: Font = load(Ink.FACES % "xing") if Ink.is_pair(last[r]) else kai
+		if Ink.is_swapped(last[r]) and bits.size() == 3:
+			bits = PackedStringArray([bits[1], bits[0], bits[2]])
+		set3d.paste(r, bits, [kai, down, kai])
 
 
 ## 一块架子占哪几个位子：这处家里 slot 摆在哪。没写的给空的
@@ -1534,7 +1553,9 @@ func _work(w: Dictionary, main: Node) -> void:
 			if str(d.id) == str(w.p):
 				line = str(d.line)
 	var t := str(w.get("title", ""))
-	if str(w.p) in ["paint", "photo"]:
+	if str(w.p) == "ink":
+		_scroll(w, main)
+	elif str(w.p) in ["paint", "photo"]:
 		bx(0, 0, 0.015, 1.10, 0.86, 0.045, GOLD.darkened(0.25) if str(w.p) == "paint" else DARK)
 		bx(0, 0, 0.040, 1.00, 0.76, 0.012, CREAM, 0.0, 0.0, "paper")
 		_canvas(w)
@@ -1559,6 +1580,98 @@ func _work(w: Dictionary, main: Node) -> void:
 			bx(-0.02 - 0.05 * (i % 3), 0.20 - i * 0.085, 0.032, 0.50 - 0.08 * (i % 3), 0.014, 0.004, Color("#8a8478"), 0.0, 0.0, "mark")
 
 
+## 写的字：条幅带轴挂着，福字斜着贴，春联两长一横，匾是黑底金字，扇面、田字格装在框里。
+## 这台手机上写过的贴写出来的那张，没有的拿毛笔字的字体写一张
+func _scroll(w: Dictionary, main: Node) -> void:
+	var tag := Ink.tag_of(w)
+	var say := Ink.text_of(main.content if main != null and "content" in main else {}, w)
+	var tex: Texture2D = picture.call(w) if picture.is_valid() else null
+	var red := Color("#b3261e")
+	match tag:
+		"fu":
+			# 斗方是斜的：图上那块红纸也是斜的，纸片转四十五度，图再转回来
+			if tex != null:
+				_diamond(tex)
+			else:
+				bx(0, 0, 0.014, 0.74, 0.74, 0.010, red, 0.0, 0.0, "paper")
+				_brush(say, 0, 0, 0.022, 0.56, DARK)
+		"couplet":
+			var bits := say.split("|")
+			for i in 3:
+				var at := [Vector2(-0.36, -0.08), Vector2(0.36, -0.08), Vector2(0, 0.56)][i] as Vector2
+				var size := [Vector2(0.20, 1.0), Vector2(0.20, 1.0), Vector2(0.60, 0.156)][i] as Vector2
+				bx(at.x, at.y, 0.012, size.x + 0.012, size.y + 0.012, 0.008, red.darkened(0.12), 0.0, 0.0, "paper")
+				if tex != null:
+					_print(tex, Vector3(at.x, at.y, 0.019), size, [Rect2(40, 196, 104, 548), Rect2(496, 196, 104, 548), Rect2(126, 44, 388, 96)][i])
+				elif i < bits.size():
+					for n in bits[i].length():
+						var d: float = (n + 0.5) / (bits[i] as String).length() - 0.5
+						_brush(bits[i][n], at.x + (d * size.x if i == 2 else 0.0), at.y - (d * size.y if i < 2 else 0.0), 0.020, 0.13, DARK)
+		"board":
+			bx(0, 0, 0.022, 1.16, 0.46, 0.045, Color("#8a5a2b"))
+			bx(0, 0, 0.040, 1.08, 0.38, 0.020, Color("#1d1512"))
+			if tex != null:
+				_print(tex, Vector3(0, 0, 0.053), Vector2(1.08, 0.38), Rect2(74, 78, 812, 276))
+			else:
+				_brush(say, 0, 0, 0.055, 0.98 / maxf(3.0, say.length()), GOLD)
+		"scroll":
+			bx(0, 0, 0.012, 0.56, 1.10, 0.010, Color("#8d9a86"), 0.0, 0.0, "paper")
+			for y: float in [0.56, -0.56]:
+				rod(Vector3(-0.31, y, 0.022), Vector3(0.31, y, 0.022), 0.018, WOOD_D)
+			line([Vector3(-0.18, 0.57, 0.02), Vector3(0, 0.70, 0.01), Vector3(0.18, 0.57, 0.02)], 0.004, WOOD_D)
+			if tex != null:
+				_print(tex, Vector3(0, 0, 0.019), Vector2(0.54, 1.08), Rect2(56, 48, 408, 750))
+			else:
+				bx(0, 0, 0.018, 0.42, 0.84, 0.004, CREAM, 0.0, 0.0, "paper")
+				var n := mini(say.length(), 7)
+				for i in n:
+					_brush(say[i], 0, 0.38 - 0.76 * (i + 0.5) / n, 0.022, minf(0.34, 0.74 / n), DARK)
+		_:   # 田字格、临的帖、扇面、地上的水字：装在框里
+			var s := Vector2(Ink.size_of(w))
+			s *= 0.84 / maxf(s.x, s.y)
+			bx(0, 0, 0.015, s.x + 0.12, s.y + 0.12, 0.030, WOOD)
+			bx(0, 0, 0.031, s.x + 0.05, s.y + 0.05, 0.006, CREAM, 0.0, 0.0, "paper")
+			if tex != null:
+				_print(tex, Vector3(0, 0, 0.036), s)
+			else:
+				_brush(say.left(4), 0, 0, 0.038, s.x / 4.6, DARK)
+
+
+## 毛笔字：size 是一个字多高
+func _brush(t: String, x: float, y: float, z: float, size: float, col: Color) -> void:
+	var l := Label3D.new()
+	l.text = t
+	l.font = load(Ink.FACES % "kai")
+	l.font_size = 96
+	l.outline_size = 0
+	l.pixel_size = size * k / 96.0
+	l.modulate = col
+	l.shaded = true
+	l.position = at3(Vector3(x, y, z))
+	l.rotation.y = yaw
+	root.add_child(l)
+
+
+## 斜着的方纸：四个角正好是图上那块红纸的四个尖
+func _diamond(tex: Texture2D) -> void:
+	var r := 0.52
+	var u := 0.455
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for v: Vector2 in [Vector2(0, 1), Vector2(1, 0), Vector2(0, -1), Vector2(0, 1), Vector2(0, -1), Vector2(-1, 0)]:
+		st.set_normal(Basis(Vector3.UP, yaw) * Vector3(0, 0, 1))
+		st.set_uv(Vector2(0.5 + v.x * u * 0.985, 0.5 - v.y * u * 0.985))
+		st.add_vertex(at3(Vector3(v.x * r, v.y * r, 0.014)))
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = tex
+	m.roughness = 0.9
+	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(mi)
+
+
 ## 画框里那张：这台手机上画过、存着的就贴那一张，没有的给一张色块拼的
 func _canvas(w: Dictionary) -> void:
 	var tex: Texture2D = picture.call(w) if picture.is_valid() and str(w.p) == "paint" else null
@@ -1570,12 +1683,21 @@ func _canvas(w: Dictionary) -> void:
 		orb(Vector3(-0.2 + 0.1 * (int(w.id) % 5), 0.14, 0.046), Vector3(0.09, 0.09, 0.008), Color("#f3d58a"), 14, 5)
 		bx(-0.22 + 0.13 * (int(w.id) % 4), -0.06, 0.052, 0.10, 0.22, 0.004, DARK, 0.0, 0.0, "mark")
 		return
+	_print(tex, Vector3(0, 0, 0.052), Vector2(0.88, 0.66))
+
+
+## 一张贴着图的纸片。cut 是取图上的哪一块（像素），turn 是贴歪了多少
+func _print(tex: Texture2D, at: Vector3, size: Vector2, cut := Rect2(), turn := 0.0) -> void:
 	var mi := MeshInstance3D.new()
 	var q := QuadMesh.new()
-	q.size = Vector2(0.88, 0.66) * k
+	q.size = size * k
 	mi.mesh = q
-	mi.position = at3(Vector3(0, 0, 0.052))
+	mi.position = at3(at)
+	mi.rotation = Vector3(0, yaw, turn)
 	var m := StandardMaterial3D.new()
+	if cut.has_area():
+		m.uv1_scale = Vector3(cut.size.x / tex.get_width(), cut.size.y / tex.get_height(), 1)
+		m.uv1_offset = Vector3(cut.position.x / tex.get_width(), cut.position.y / tex.get_height(), 0)
 	m.albedo_texture = tex
 	m.roughness = 0.9
 	mi.material_override = m

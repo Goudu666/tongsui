@@ -6,6 +6,13 @@
 #   field.1～2   大学分专业 → 四五十岁，那一样东西到手的那天（五个专业五样；没做学问的人，是箱底那本旧课本）
 #   grad.1～2    念研究生、读博士：同学都挣钱了 → 第三年，机器坏了
 #   late.1～3    没赶上大学的人：公交车上的报名表 → 膝盖顶着桌斗 → 毕业照
+#   往后回来的（练过「好好学习」的人才碰得上，认的是作品单子 requires.work 和 pm_study_*、st_*）：
+#   teacher.1～3  老师送的那本书，扉页上有一道题：来信问 → 病床边上还问 → 添上自己的名字送出去
+#   sheets、errbook、mybook、paper、pupil  .1 是二十来岁到五十来岁又碰上，.2 是老了再碰上，说的是同一件
+#   shencall.1～3 沈舟半夜的电话 → 领着孩子来 → 不认得人了，还记得末一道
+#   backrow、award、proof、asked、draft  后排那位、垫抽屉的奖状、黑板上的证法、谁头一个问的、两种笔迹
+#   都要停下来念过（作品单子、st_*，或者 pu_study_7：平常写作业最多到六级），不念的人一辈子和原来一样。
+#   这些都写 weight: 0.5（不写是 1，大的先来）：同一天有想要的那样东西、三位爱人那几条线的步子，让它们先来，这些补空着的日子。
 #   *_ta         TA 那一头：对门亮着的灯、凉了的饭盒、书末尾的名字
 #
 # 正文上限：童年 60 / 少年 55 / 青年 50 / 中年 45 / 老年 30 字。下文在 content/after/，成不成在 content/checks.yaml。
@@ -175,6 +182,47 @@
     - { id: guard, text: 交给看门的，走了, tags: [ responsible ], effects: { self: { mood: -1 }, bond: { close: 2 }, flags: [ sd_fed ] } }
     - { id: eat, text: 坐在台阶上，自己吃了, tags: [ solitude ], effects: { self: { mood: -4 }, bond: { close: -2 } } }
 
+# ---- 往后回来的 ----
+
+- id: sd_flyleaf
+  kind: solo
+  weight: 0.5
+  arc: teacher.1
+  stage: young
+  requires: { work: { p: study, m: gift }, minAge: 19, maxAge: 29 }
+  title: 扉页上那道题
+  text: 老师调走了，来信末一句问：扉页那道题，做了没有？你翻开当年送的那本书，还真有一道。
+  options:
+    - { id: night, text: 摊开纸，做到天亮, tags: [ patient ], effects: { self: { mind: 0.5, energy: -12, mood: 3 } } }
+    - { id: reply, text: 回信说：还没做出来, tags: [ responsible ], effects: { self: { charm: 0.2, mood: 4 } } }
+    - { id: shen, text: 抄下来，寄给沈舟, tags: [ adventure ], effects: { self: { mind: 0.3, mood: 5 } } }
+
+- id: sd_stack
+  kind: solo
+  weight: 0.5
+  arc: sheets.1
+  stage: young
+  requires: { work: { p: study, m: stack }, minAge: 19, maxAge: 29 }
+  title: 收废品的在门口
+  text: 家里来电话：收废品的在门口等着呢，你那堆半人高的卷子，卖还是不卖？
+  options:
+    - { id: sell, text: 全卖了，买个西瓜, tags: [ adventure ], effects: { self: { mood: 6 } } }
+    - { id: one, text: 抽一张留下，别的卖, tags: [ responsible ], effects: { self: { mood: 4 }, flags: [ sd_sheet ] } }
+    - { id: back, text: 赶回去，自己挑, tags: [ patient ], effects: { self: { energy: -8, mood: 5 }, flags: [ sd_sheet ] } }
+
+- id: sd_backrow
+  kind: solo
+  weight: 0.5
+  arc: backrow.1
+  stage: young
+  requires: { minAge: 21, maxAge: 29, flags: [ pu_study_7 ], notFlags: [ left_city ] }
+  title: 后排那位
+  text: 当年坐你后排的开了修车铺，补完胎不收钱，说那会儿考试，全靠看你胳膊肘底下。
+  options:
+    - { id: ask, text: 问：那你考过我没有, tags: [ competitive ], effects: { self: { mood: 7 }, flags: [ sd_backrow ] } }
+    - { id: pay, text: 把钱压在气筒底下, tags: [ responsible ], effects: { self: { charm: 0.3, mood: 3 }, flags: [ sd_backrow ] } }
+    - { id: sit, text: 搬个马扎，坐下聊, tags: [ gentle ], effects: { self: { charm: 0.3, mood: 6 }, flags: [ sd_backrow ] } }
+
 # ======================== 中年 ========================
 
 - id: sd_chalk
@@ -337,6 +385,151 @@
     - { id: tease, text: 打电话：有个字印错了, tags: [ adventure ], effects: { self: { mood: 7 }, bond: { close: 3 } } }
     - { id: shelf, text: 摆在一进门就看见的地方, tags: [ gentle ], effects: { self: { mood: 6 }, bond: { close: 3 } } }
 
+# ---- 往后回来的 ----
+
+- id: sd_train
+  kind: solo
+  weight: 0.5
+  arc: mybook.1
+  stage: middle
+  requires: { work: { p: study, m: book, old: 2 }, minAge: 30, maxAge: 48 }
+  title: 第四十页
+  text: 火车上，对面那位在看你写的书。看到第四十页，头一歪，睡着了。
+  options:
+    - { id: wait, text: 等人醒了，问写得怎么样, tags: [ adventure ], effects: { self: { charm: 0.3, mood: 8 } } }
+    - { id: pick, text: 把书捡起来，替人夹好, tags: [ gentle ], effects: { self: { mood: 6 } } }
+    - { id: fix, text: 掏出笔，改了个错字, tags: [ patient ], effects: { self: { mind: 0.2, mood: 5 } } }
+
+- id: sd_stall
+  kind: solo
+  weight: 0.5
+  arc: errbook.1
+  stage: middle
+  requires: { work: { p: study, m: wrong, old: 15 }, minAge: 33, maxAge: 51 }
+  title: 论斤卖
+  text: 旧书摊上有本错题本，跟旧报纸捆在一块儿论斤卖。翻开一看，是你自己的字。
+  options:
+    - { id: buy, text: 买回来, tags: [ gentle ], effects: { self: { mood: 6 } } }
+    - { id: add, text: 末页添一道新的，放回去, tags: [ adventure ], effects: { self: { mind: 0.3, mood: 7 }, flags: [ sd_err_left ] } }
+    - { id: squat, text: 蹲着看完，放回去, tags: [ patient ], effects: { self: { mood: 6 }, flags: [ sd_err_left ] } }
+
+- id: sd_award
+  kind: solo
+  weight: 0.5
+  arc: award.1
+  stage: middle
+  requires: { work: { p: study, m: city, old: 15 }, minAge: 33, maxAge: 54 }
+  title: 垫抽屉的
+  text: 家里换柜子。抽屉底上垫着张硬纸，翻过来一看，是你那张竞赛奖状。
+  options:
+    - { id: ask, text: 问家里人，谁垫的, tags: [ gentle ], effects: { self: { mood: 7 } } }
+    - { id: glass, text: 擦干净，挂到墙上, tags: [ responsible ], effects: { self: { mood: 6 } } }
+    - { id: back, text: 原样垫回去, tags: [ solitude ], effects: { self: { mood: 5 } } }
+
+- id: sd_sickbed
+  kind: solo
+  weight: 0.5
+  arc: teacher.2
+  stage: middle
+  requires: { work: { p: study, seen: sd_flyleaf }, minAge: 36, maxAge: 57 }
+  title: 做到哪儿了
+  text: 老师住院了，枕头边搁着放大镜。见了你，头一句不问好，问扉页那道题做到哪儿了。
+  options:
+    - { id: tell, text: 坐在床沿上，从头讲, tags: [ gentle ], effects: { self: { mood: 6, charm: 0.2 } } }
+    - { id: pen, text: 要支笔，两个人接着算, tags: [ patient ], effects: { self: { mind: 0.4, mood: 7 } } }
+    - { id: honest, text: 说：卡在第三步了, tags: [ responsible ], effects: { self: { mood: 5 } } }
+
+- id: sd_shen_call
+  kind: solo
+  weight: 0.5
+  arc: shencall.1
+  stage: middle
+  requires: { minAge: 33, maxAge: 51, flags: [ st_beat ] }
+  title: 沈舟来电话
+  text: 半夜电话响，是沈舟，说当年头一回输给你，哭了一路。停了停，又说，别往外讲。
+  options:
+    - { id: me, text: 说：你考过我那些回，我也哭, tags: [ gentle ], effects: { self: { mood: 7 } } }
+    - { id: why, text: 问：怎么想起这个了, tags: [ patient ], effects: { self: { charm: 0.3, mood: 4 } } }
+    - { id: come, text: 说：礼拜天，上我这儿来, tags: [ adventure ], effects: { self: { mood: 7 } } }
+
+- id: sd_proof_win
+  kind: solo
+  weight: 0.5
+  arc: proof.1
+  stage: middle
+  requires: { work: { p: study, m: proof, old: 15 }, minAge: 36, maxAge: 57, notFlags: [ left_city ] }
+  title: 窗户里头
+  text: 路过母校，老师正往黑板上写一种证法，说是从前一个学生想出来的。是你那种。
+  options:
+    - { id: stand, text: 站在窗外，听到下课, tags: [ patient ], effects: { self: { mood: 9 } } }
+    - { id: knock, text: 敲敲窗户：少写了一步, tags: [ competitive ], effects: { self: { mind: 0.3, mood: 8 } } }
+    - { id: go, text: 走了，一路哼着歌, tags: [ solitude ], effects: { self: { mood: 8 } } }
+
+- id: sd_island
+  kind: solo
+  weight: 0.5
+  arc: paper.1
+  stage: middle
+  requires: { work: { p: study, tag: paper, old: 2 }, minAge: 36, maxAge: 57 }
+  title: 没见过的鸟
+  text: 小岛上来了封信，走了两个月，邮票上是没见过的鸟。说照您那篇《{work}》试了，成了。
+  options:
+    - { id: map, text: 翻开地图，找那座岛, tags: [ adventure ], effects: { self: { mood: 9 } } }
+    - { id: answer, text: 当晚就回信, tags: [ responsible ], effects: { self: { mind: 0.3, mood: 7 } } }
+    - { id: stamp, text: 把邮票揭下来，压在台灯底下, tags: [ gentle ], effects: { self: { mood: 8 } } }
+
+- id: sd_backrow_kid
+  kind: solo
+  weight: 0.5
+  arc: backrow.2
+  stage: middle
+  requires: { minAge: 36, maxAge: 54, flags: [ sd_backrow ], notFlags: [ left_city ] }
+  title: 三十八分
+  text: 修车铺打烊早。后排那位领着孩子来敲门，捏着张三十八分的卷子，手上还有机油。
+  options:
+    - { id: teach, text: 腾出桌子，从头讲, tags: [ patient ], effects: { self: { charm: 0.3, energy: -8, mood: 6 } } }
+    - { id: both, text: 叫大人也坐下，一块儿听, tags: [ gentle ], effects: { self: { charm: 0.4, mood: 8 } } }
+    - { id: same, text: 说：我也考过三十八, tags: [ adventure ], effects: { self: { mood: 6 } } }
+
+- id: sd_asked
+  kind: solo
+  weight: 0.5
+  arc: asked.1
+  stage: middle
+  requires: { work: { p: study, m: q, old: 18 }, minAge: 42, maxAge: 57 }
+  title: 谁头一个问的
+  text: 外国杂志上，有人做出了你写在台历背面的那个问题。末尾说：最早谁问的，查不到了。
+  options:
+    - { id: write, text: 写封信去：是我, tags: [ adventure ], effects: { self: { mood: 10 }, flags: [ sd_ask_first ] } }
+    - { id: clip, text: 剪下来，夹进台历里, tags: [ gentle ], effects: { self: { mood: 8 } } }
+    - { id: more, text: 往下看，后头还有个问题, tags: [ patient ], effects: { self: { mind: 0.5, mood: 8 } } }
+
+- id: sd_heirs
+  kind: solo
+  weight: 0.5
+  arc: pupil.1
+  stage: middle
+  requires: { work: { p: study, m: first, old: 12 }, minAge: 42, maxAge: 57 }
+  title: 站了半走廊
+  text: 你头一个学生，如今也带学生了。领来一串人，站了半条走廊，挨个叫你太老师。
+  options:
+    - { id: names, text: 掏出笔，挨个记名字, tags: [ responsible ], effects: { self: { charm: 0.3, mood: 8 } } }
+    - { id: tell, text: 讲那位当年错的头一道题, tags: [ adventure ], effects: { self: { charm: 0.3, mood: 9 } } }
+    - { id: eat, text: 说：都别站着，吃饭去, tags: [ gentle ], effects: { self: { mood: 9 } } }
+
+- id: sd_shen_kid
+  kind: solo
+  weight: 0.5
+  arc: shencall.2
+  stage: middle
+  requires: { minAge: 45, maxAge: 57, flags: [ sd_shen, pu_study_7 ] }
+  title: 有什么用
+  text: 沈舟领着孩子来串门，把孩子往前一推：「你问这位，念书到底有什么用。」
+  options:
+    - { id: none, text: 说：没什么用，好玩, tags: [ adventure ], effects: { self: { charm: 0.3, mood: 7 } } }
+    - { id: show, text: 拿一把筷子，搭了座桥, tags: [ patient ], effects: { self: { mind: 0.2, mood: 7 } } }
+    - { id: ask, text: 反问孩子：你爱干什么, tags: [ gentle ], effects: { self: { charm: 0.3, mood: 6 } } }
+
 # ======================== 老年 ========================
 
 - id: sd_box
@@ -385,3 +578,122 @@
     - { id: front, text: 坐头一排，正当中, tags: [ adventure ], effects: { self: { mind: 0.4, mood: 8 } } }
     - { id: back, text: 还是坐最后一排, tags: [ solitude ], effects: { self: { mood: 6 } } }
     - { id: two, text: 占两个座，等 TA, tags: [ gentle ], effects: { self: { mood: 5 }, bond: { close: 2 } } }
+
+# ---- 往后回来的 ----
+
+- id: sd_lamp_again
+  kind: solo
+  weight: 0.5
+  arc: lamp_ta.2
+  stage: old
+  requires: { near: true, alone: false, minAge: 60, maxAge: 80, flags: [ p_known ], notFlags: [ p_estranged ], ta: { flags: [ pu_study_7 ] } }
+  title: 那扇窗
+  text: 三点了，TA 那扇窗又亮着。趴着的样子，跟十几岁时一样。
+  options:
+    - { id: milk, text: 焐一袋奶，送过去, tags: [ gentle ], effects: { self: { mood: 6 }, bond: { close: 2 } } }
+    - { id: light, text: 也把灯点上，陪着, tags: [ patient ], effects: { self: { mood: 6 }, bond: { close: 2 } } }
+    - { id: stone, text: 扔一颗小石子, tags: [ adventure ], effects: { self: { mood: 7 }, bond: { close: 1 } } }
+
+- id: sd_sheet
+  kind: solo
+  weight: 0.5
+  arc: sheets.2
+  stage: old
+  requires: { work: { p: study, seen: sd_stack }, minAge: 60, maxAge: 76, flags: [ sd_sheet ] }
+  title: 柜子后头
+  text: 挪柜子，后头掉出一张卷子，是你的。末一道空着。
+  options:
+    - { id: do, text: 翻过来，把它做完, tags: [ patient ], effects: { self: { mind: 0.3, mood: 8 } } }
+    - { id: ring, text: 打电话，念给沈舟听, tags: [ adventure ], effects: { self: { mood: 8 } } }
+    - { id: wall, text: 贴在一进门的墙上, tags: [ gentle ], effects: { self: { mood: 7 } } }
+
+- id: sd_err_back
+  kind: solo
+  weight: 0.5
+  arc: errbook.2
+  stage: old
+  requires: { work: { p: study, seen: sd_stall }, minAge: 60, maxAge: 84, flags: [ sd_err_left ] }
+  title: 还东西
+  text: 有人上门，还你一本错题本，说是靠它考上的。
+  options:
+    - { id: ask, text: 问：哪道最难, tags: [ competitive ], effects: { self: { mood: 8 } } }
+    - { id: pass, text: 说：别还我，再借出去, tags: [ gentle ], effects: { self: { mood: 9 }, flags: [ sd_err_on ] } }
+    - { id: tea, text: 留下喝杯茶, tags: [ responsible ], effects: { self: { charm: 0.2, mood: 7 } } }
+
+- id: sd_pass_on
+  kind: solo
+  weight: 0.5
+  arc: teacher.3
+  stage: old
+  requires: { work: { p: study, seen: sd_flyleaf }, minAge: 63, maxAge: 86 }
+  title: 就在架上
+  text: 楼里的孩子来问题，问到天黑。老师送的那本书，就在架上。
+  options:
+    - { id: sign, text: 写上自己的名，送出去, tags: [ gentle ], effects: { self: { mood: 9 }, flags: [ sd_gift_on ] } }
+    - { id: lend, text: 借，说好做完再还, tags: [ responsible ], effects: { self: { mood: 7 } } }
+    - { id: keep, text: 自己再翻一遍, tags: [ solitude ], effects: { self: { mind: 0.2, mood: 6 } } }
+
+- id: sd_errata
+  kind: solo
+  weight: 0.5
+  arc: paper.2
+  stage: old
+  requires: { work: { p: study, seen: sd_island }, minAge: 60, maxAge: 76 }
+  title: 错了一处
+  text: 有人来信，说《{work}》错了一处。算了一夜，真错了。
+  options:
+    - { id: print, text: 登一条更正，写上自己的名, tags: [ responsible ], effects: { self: { mood: 8 }, flags: [ sd_errata ] } }
+    - { id: thank, text: 写信去谢人家, tags: [ gentle ], effects: { self: { charm: 0.2, mood: 8 } } }
+    - { id: on, text: 从那一处，接着做, tags: [ competitive ], effects: { self: { mind: 0.4, mood: 9 } } }
+
+- id: sd_cart
+  kind: solo
+  weight: 0.5
+  arc: mybook.2
+  stage: old
+  requires: { work: { p: study, seen: sd_train }, minAge: 63, maxAge: 86 }
+  title: 三轮车上
+  text: 收废品的三轮上有本你写的书，末页写满了孩子的算式。
+  options:
+    - { id: red, text: 买回来，拿红笔批了, tags: [ patient ], effects: { self: { mood: 7 } } }
+    - { id: who, text: 问：这是哪家的, tags: [ gentle ], effects: { self: { charm: 0.2, mood: 8 } } }
+    - { id: sign, text: 末页签个名，放回去, tags: [ adventure ], effects: { self: { mood: 8 } } }
+
+- id: sd_draft
+  kind: solo
+  weight: 0.5
+  arc: draft.1
+  stage: old
+  requires: { work: { p: study, m: draw, with: true, old: 20 }, alone: false, minAge: 60, maxAge: 86, flags: [ p_known ], notFlags: [ p_estranged ] }
+  title: 两种笔迹
+  text: 词典里掉出张草稿，两种笔迹，箭头指来指去。
+  options:
+    - { id: again, text: 拿给 TA，再讲一遍, tags: [ gentle ], effects: { self: { mood: 9 }, bond: { close: 2 } } }
+    - { id: walk, text: 自己顺着箭头走一遍, tags: [ patient ], effects: { self: { mood: 8 } } }
+    - { id: back, text: 夹回原来那页, tags: [ solitude ], effects: { self: { mood: 6 } } }
+
+- id: sd_roll
+  kind: solo
+  weight: 0.5
+  arc: pupil.2
+  stage: old
+  requires: { work: { p: study, seen: sd_heirs }, minAge: 68, maxAge: 92 }
+  title: 站到楼道里
+  text: 你过生日。学生来了一屋子，还有的在门外头站着。
+  options:
+    - { id: roll, text: 照着老花名册，点一遍, tags: [ responsible ], effects: { self: { mood: 9 } } }
+    - { id: quiz, text: 出道题，会的先吃蛋糕, tags: [ competitive ], effects: { self: { mood: 10 } } }
+    - { id: look, text: 坐着，一张脸一张脸看, tags: [ gentle ], effects: { self: { mood: 9 } } }
+
+- id: sd_shen_last
+  kind: solo
+  weight: 0.5
+  arc: shencall.3
+  stage: old
+  requires: { minAge: 77, maxAge: 95, flags: [ sd_shen, pu_study_7 ] }
+  title: 末一道
+  text: 沈舟不大认得人了，见了你张口就问：「末一道，你怎么算的？」
+  options:
+    - { id: ground, text: 捡颗石子，写在地上, tags: [ patient ], effects: { self: { mood: 6 } } }
+    - { id: tell, text: 挨着坐下，从头讲, tags: [ gentle ], effects: { self: { mood: 8 } } }
+    - { id: ask, text: 反问：你怎么算的, tags: [ competitive ], effects: { self: { mood: 6 } } }

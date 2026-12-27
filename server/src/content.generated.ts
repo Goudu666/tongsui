@@ -50950,7 +50950,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "kind": "solo",
   "stage": "young",
   "seasons": [],
-  "weight": 2,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -51030,7 +51030,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 2,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -51111,7 +51111,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 2,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -51190,7 +51190,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 2,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -51270,7 +51270,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 2,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -51329,7 +51329,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 3,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -51419,7 +51419,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 3,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -51486,7 +51486,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 2,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -51569,7 +51569,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 2,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -51655,7 +51655,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 2,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -51732,7 +51732,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 2,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -51791,7 +51791,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 1,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -51867,7 +51867,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 3,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -51972,7 +51972,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 3,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -52030,7 +52030,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 3,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -52116,7 +52116,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 3,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -52199,7 +52199,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 2,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -52257,7 +52257,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 1,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -52332,7 +52332,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 2,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -52410,7 +52410,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 2,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -52469,7 +52469,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 2,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -52549,7 +52549,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 3,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -52612,7 +52612,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 2,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -52671,7 +52671,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 3,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -52729,7 +52729,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 3,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -63643,7 +63643,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "childhood",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -63719,7 +63719,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "teen",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -63803,7 +63803,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "young",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -63880,7 +63880,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "young",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -63970,7 +63970,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -64052,7 +64052,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -64142,7 +64142,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -64219,7 +64219,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -64306,7 +64306,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -64386,7 +64386,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "childhood",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -64466,7 +64466,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "teen",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -64543,7 +64543,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "young",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -64622,7 +64622,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "young",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -64709,7 +64709,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -64786,7 +64786,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -64871,7 +64871,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -64947,7 +64947,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -65021,7 +65021,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -65100,7 +65100,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "childhood",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -65177,7 +65177,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "teen",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -65253,7 +65253,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "young",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -65336,7 +65336,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "young",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -65412,7 +65412,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 12,
+  "weight": 0.6,
   "where": null,
   "when": null,
   "hint": null,
@@ -65494,7 +65494,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -65569,7 +65569,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -65659,7 +65659,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -65738,7 +65738,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "childhood",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -65814,7 +65814,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "teen",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -65896,7 +65896,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "young",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -65985,7 +65985,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "young",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -66063,7 +66063,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -66138,7 +66138,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -66214,7 +66214,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -66288,7 +66288,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -66374,6 +66374,1607 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "resonance": null,
   "dissonance": null,
   "arc": "lvphoto.8",
+  "catches": []
+ },
+ {
+  "id": "lv_ik_board",
+  "kind": "solo",
+  "stage": "childhood",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 7,
+   "maxAge": 11,
+   "flags": [
+    "pu_ink_1"
+   ]
+  },
+  "title": "黑板报的题头",
+  "text": "黑板报缺一行大字，全班都回头看你。凳子上又摞了一张凳子，你踩上去，底下有八只手扶着。",
+  "options": [
+   {
+    "id": "big",
+    "text": "写满，一个字一尺高",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.6,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "下来一看，满身白灰。底下的人念了一遍，没念错。"
+   },
+   {
+    "id": "slow",
+    "text": "先拿铅笔打格子",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.5,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "格子打了一节课。字站得比排队还齐。"
+   },
+   {
+    "id": "share",
+    "text": "留一个字给扶凳子的写",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.4,
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "那个字歪在当中，后来全班都说，就它好看。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "lvink.1",
+  "catches": []
+ },
+ {
+  "id": "lv_ik_layer",
+  "kind": "solo",
+  "stage": "teen",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 12,
+   "maxAge": 17,
+   "work": {
+    "p": "ink",
+    "tag": "fu"
+   }
+  },
+  "title": "没揭的那张",
+  "text": "楼上换新门，奶奶不让扔旧门板。你从前写的那张福字还在上头，红的褪成了粉的。",
+  "options": [
+   {
+    "id": "new",
+    "text": "当场再写一张新的",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.5,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "奶奶把两张并排贴着，说，看，长个儿了。"
+   },
+   {
+    "id": "saw",
+    "text": "帮着把那块板子锯下来",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.3,
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "锯下来的那块，后来当了桌面，福字朝上。"
+   },
+   {
+    "id": "red",
+    "text": "脸红了，说那会儿写得丑",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.3,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "奶奶说，丑什么，它看了我四年门。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "lvink.2",
+  "catches": []
+ },
+ {
+  "id": "lv_ik_pen",
+  "kind": "solo",
+  "stage": "teen",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 13,
+   "maxAge": 17,
+   "flags": [
+    "pu_ink_3"
+   ]
+  },
+  "title": "替人写的信",
+  "text": "同桌塞来一张信纸，说自己的字拿不出手，求你抄一封信，给隔壁班的。",
+  "options": [
+   {
+    "id": "copy",
+    "text": "一个字不改，抄",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.3,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_lv_ikpen"
+     ]
+    },
+    "after": "抄到末一句，你也觉得写得挺好。"
+   },
+   {
+    "id": "teach",
+    "text": "教同桌自己写",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.5,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_lv_ikpen"
+     ]
+    },
+    "after": "同桌练了三个晚上，信里只有名字是歪的。"
+   },
+   {
+    "id": "blot",
+    "text": "抄完，故意滴一滴墨",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 8
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_lv_ikpen"
+     ]
+    },
+    "after": "隔壁班的回信说，那滴墨像只小狗。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "lvink.3",
+  "catches": []
+ },
+ {
+  "id": "lv_ik_wed",
+  "kind": "solo",
+  "stage": "young",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 23,
+   "maxAge": 29,
+   "flags": [
+    "rx_lv_ikpen"
+   ]
+  },
+  "title": "那封信的喜帖",
+  "text": "当年求你抄信的同桌来了，抱着一沓红帖子。新人是隔壁班那位，说帖子还得你写。",
+  "options": [
+   {
+    "id": "all",
+    "text": "八十张，一张一张写",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.6,
+      "mood": 6,
+      "energy": -8
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "写到第六十张，手自己会写那两个名字了。"
+   },
+   {
+    "id": "one",
+    "text": "写一张，剩下的让同桌抄",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.4,
+      "mood": 8
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "同桌的字还是歪。宾客都说，这份帖子最真。"
+   },
+   {
+    "id": "ask",
+    "text": "先问那封信还在不在",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 9
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "在。压在新家玻璃板底下，那滴墨也在。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "lvink.4",
+  "catches": []
+ },
+ {
+  "id": "lv_ik_name",
+  "kind": "solo",
+  "stage": "young",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 19,
+   "maxAge": 29,
+   "alone": false,
+   "notFlags": [
+    "p_estranged"
+   ],
+   "work": {
+    "p": "ink",
+    "by": "ta"
+   }
+  },
+  "title": "一张纸的你",
+  "text": "TA 桌上垫碗的那张旧纸，翻过来，密密麻麻写的都是你的名字，越往后写得越好。",
+  "options": [
+   {
+    "id": "back",
+    "text": "照原样翻过去，碗也放好",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 8
+     },
+     "other": {},
+     "bond": {
+      "close": 2
+     },
+     "flags": []
+    },
+    "after": "碗底的水印，正好圈着头一个。"
+   },
+   {
+    "id": "add",
+    "text": "拿笔在末尾添上 TA 的名字",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {
+      "mood": 8
+     },
+     "bond": {
+      "close": 3
+     },
+     "flags": []
+    },
+    "after": "过了两天再看，垫碗的换了张报纸。"
+   },
+   {
+    "id": "point",
+    "text": "指着一个说，这个少一笔",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 7
+     },
+     "other": {
+      "mood": 4
+     },
+     "bond": {
+      "close": 2
+     },
+     "flags": []
+    },
+    "after": "TA 抢过去塞进抽屉，耳朵红到了脖子。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "lvink.5",
+  "catches": []
+ },
+ {
+  "id": "lv_ik_stone",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 38,
+   "maxAge": 59,
+   "flags": [
+    "pu_ink_5"
+   ]
+  },
+  "title": "请你写的名字",
+  "text": "楼里走了一位老街坊。家里人来，说碑上的名字，生前交代过，要你写。",
+  "options": [
+   {
+    "id": "slow",
+    "text": "关上门，写了一夜",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.5,
+      "mood": -2
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "末了用的那张，笔画最平常。"
+   },
+   {
+    "id": "light",
+    "text": "写成跟平常签收条那样",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.4,
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "家里人一看就哭了，说，就是这么个人。"
+   },
+   {
+    "id": "gone",
+    "text": "去了那片坡地，照着风写",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.4,
+      "mood": 2
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "纸老让风掀起来，你压着，写完了。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "lvink.6",
+  "catches": []
+ },
+ {
+  "id": "lv_ik_sign",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 32,
+   "maxAge": 57,
+   "flags": [
+    "ik_sign"
+   ]
+  },
+  "title": "换下来的匾",
+  "text": "你写头一块招牌的那家要换灯箱，旧匾靠在墙根，老板问你要不要。",
+  "options": [
+   {
+    "id": "keep",
+    "text": "扛回家，当床板",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 7,
+      "energy": -5
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_lv_iksign"
+     ]
+    },
+    "after": "半夜翻身，背底下硌着一个撇。"
+   },
+   {
+    "id": "lamp",
+    "text": "灯箱上的字，也给写了",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.6,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_lv_iksign"
+     ]
+    },
+    "after": "晚上一通电，整条街都看得见那一捺。"
+   },
+   {
+    "id": "leave",
+    "text": "说留着吧，挂在后厨",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_lv_iksign"
+     ]
+    },
+    "after": "油烟熏了几年，字更黑，底更黄了。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "lvink.7",
+  "catches": []
+ },
+ {
+  "id": "lv_ik_back",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 60,
+   "maxAge": 95,
+   "flags": [
+    "rx_lv_iksign"
+   ]
+  },
+  "title": "又挂回去了",
+  "text": "那家铺子传给了孙女。灯箱摘了，旧匾又挂了回去。",
+  "options": [
+   {
+    "id": "look",
+    "text": "站在马路对过看一会儿",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": 9
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "红灯绿灯换了三回，你没过马路。"
+   },
+   {
+    "id": "gold",
+    "text": "补一遍掉了的金粉",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.4,
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "孙女扶着梯子，喊，左边再高点。"
+   },
+   {
+    "id": "eat",
+    "text": "进去吃碗面，不说是谁写的",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 8
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "结账的说，您那碗，匾请了。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "lvink.8",
+  "catches": []
+ },
+ {
+  "id": "lv_ik_shake",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 62,
+   "maxAge": 95,
+   "flags": [
+    "pu_ink_4"
+   ]
+  },
+  "title": "横成了波浪",
+  "text": "手抖了，一横写成了波浪。孩子说，像河。",
+  "options": [
+   {
+    "id": "river",
+    "text": "那就再写一条河",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.4,
+      "mood": 9
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "写了一张纸的横。远看，水是往外流的。"
+   },
+   {
+    "id": "two",
+    "text": "两只手一块儿攥着写",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.3,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "笔稳了，末一笔还是翘起来一点。"
+   },
+   {
+    "id": "kid",
+    "text": "笔递过去，你写我看",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 8,
+      "charm": 0.3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "孩子的那一横，跟你六岁那年一个样。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "lvink.9",
+  "catches": []
+ },
+ {
+  "id": "lv_ik_peel",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 66,
+   "maxAge": 95,
+   "flags": [
+    "ik_door"
+   ]
+  },
+  "title": "门框上的红纸",
+  "text": "老楼刷墙，门框上揭下来厚厚一沓红纸，全是你的字。",
+  "options": [
+   {
+    "id": "count",
+    "text": "一层一层揭，数一数",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 8
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_lv_layers"
+     ]
+    },
+    "after": "最底下那层，上联下联是反的。"
+   },
+   {
+    "id": "stay",
+    "text": "说这一块别刷",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 8
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_lv_layers"
+     ]
+    },
+    "after": "刷墙的绕着刷，留下两条红的。"
+   },
+   {
+    "id": "new",
+    "text": "揭干净，今天就写新的",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_lv_layers"
+     ]
+    },
+    "after": "不过年，也贴上了。上楼的都多看一眼。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "lvink.10",
+  "catches": []
+ },
+ {
+  "id": "lv_dn_june",
+  "kind": "solo",
+  "stage": "childhood",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 6,
+   "maxAge": 11,
+   "flags": [
+    "pu_dance_1"
+   ]
+  },
+  "title": "缺一个跳舞的",
+  "text": "六一的节目缺一个人，跳小白兔。老师拿着两只纸耳朵，在走廊里问谁会。",
+  "options": [
+   {
+    "id": "go",
+    "text": "抢过耳朵就戴上",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.6,
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "耳朵歪了一只，底下笑成一片，你蹦得更高。"
+   },
+   {
+    "id": "pull",
+    "text": "拉上后头那个一块儿去",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.4,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "多了一只兔子。老师连夜又糊了一对耳朵。"
+   },
+   {
+    "id": "tree",
+    "text": "说我演树行不行",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.4,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "那棵树从头到尾，树梢都在拍子上。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "lvdance.1",
+  "catches": []
+ },
+ {
+  "id": "lv_dn_mop",
+  "kind": "solo",
+  "stage": "teen",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 12,
+   "maxAge": 17,
+   "flags": [
+    "pu_dance_2"
+   ]
+  },
+  "title": "跟墩布跳",
+  "text": "值日就剩你一个，喇叭里放着歌，你跟墩布跳上了。一回头，窗户外头一排脑袋。",
+  "options": [
+   {
+    "id": "bow",
+    "text": "扶着墩布，谢个幕",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.6,
+      "mood": 8
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "第二天，值日表上写满了要跟你一组的。"
+   },
+   {
+    "id": "on",
+    "text": "装没看见，跳完",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.3,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "有人在外头替你把脚步踩出了声。"
+   },
+   {
+    "id": "in",
+    "text": "一人发一把墩布",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.5,
+      "mood": 9
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "那天的地拖得最干净，水漫到了楼梯口。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "lvdance.2",
+  "catches": []
+ },
+ {
+  "id": "lv_dn_shoes",
+  "kind": "solo",
+  "stage": "teen",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 13,
+   "maxAge": 17,
+   "flags": [
+    "pu_dance_3"
+   ]
+  },
+  "title": "磨穿的白鞋",
+  "text": "白球鞋的前脚掌磨穿了。早上起来，鞋里多了一双厚鞋垫，针脚密密的，没人认账。",
+  "options": [
+   {
+    "id": "wear",
+    "text": "穿上就转了一圈",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 8,
+      "body": 0.3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "厨房里有人探头，又缩回去了。"
+   },
+   {
+    "id": "gate",
+    "text": "舍不得踩，揣着去学校",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6,
+      "mind": 0.2
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "揣了一天，到底还是垫上了。软的。"
+   },
+   {
+    "id": "ask",
+    "text": "饭桌上说，鞋垫有点硬",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "第二天换了双软的。这回知道是谁了。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "lvdance.3",
+  "catches": []
+ },
+ {
+  "id": "lv_dn_wed",
+  "kind": "solo",
+  "stage": "young",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 20,
+   "maxAge": 29,
+   "alone": false,
+   "notFlags": [
+    "p_estranged"
+   ],
+   "flags": [
+    "dn_owe"
+   ]
+  },
+  "title": "喜宴上的空地",
+  "text": "朋友的喜宴，乐队起了头，没人下场。TA 在桌子底下踩了你一脚，说，去不去。",
+  "options": [
+   {
+    "id": "go",
+    "text": "拉着 TA 走到当中",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 8
+     },
+     "other": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 2
+     },
+     "flags": [
+      "rx_lv_dnwed"
+     ]
+    },
+    "after": "跳到一半，全场都下来了，挤得谁也转不开。"
+   },
+   {
+    "id": "foot",
+    "text": "踩回去，说你先",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 7
+     },
+     "other": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 2
+     },
+     "flags": [
+      "rx_lv_dnwed"
+     ]
+    },
+    "after": "两个人是一路踩着对方的脚下的场。"
+   },
+   {
+    "id": "door",
+    "text": "说这儿人多，去外头",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 7
+     },
+     "other": {
+      "mood": 7
+     },
+     "bond": {
+      "close": 3
+     },
+     "flags": [
+      "rx_lv_dnwed"
+     ]
+    },
+    "after": "饭店后门，曲子隔着墙，慢了半拍，两个人跟着慢了半拍。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "lvdance.4",
+  "catches": []
+ },
+ {
+  "id": "lv_dn_bus",
+  "kind": "solo",
+  "stage": "young",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 19,
+   "maxAge": 29,
+   "flags": [
+    "pu_dance_4"
+   ]
+  },
+  "title": "末班车上",
+  "text": "末班车就剩你和司机。车里放着一首快歌，司机从镜子里看了你一眼，把声音拧大了。",
+  "options": [
+   {
+    "id": "pole",
+    "text": "扶着杆子就跳",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.5,
+      "mood": 9
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "到站了，车没开门。司机说，这首还有一分钟。"
+   },
+   {
+    "id": "foot",
+    "text": "坐着，脚尖跟着点",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": 7,
+      "mind": 0.2
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "司机在红灯那儿，也拍了两下方向盘。"
+   },
+   {
+    "id": "name",
+    "text": "问，这首叫什么",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.4,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "第二回坐上这趟车，磁带已经搁在头一排座上了。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "lvdance.5",
+  "catches": []
+ },
+ {
+  "id": "lv_dn_dark",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 33,
+   "maxAge": 56,
+   "alone": false,
+   "notFlags": [
+    "p_estranged"
+   ],
+   "flags": [
+    "pu_dance_3"
+   ]
+  },
+  "title": "停电的楼道",
+  "text": "停电了，楼道里伸手不见五指。黑处有人哼了两句从前的曲子，是 TA。",
+  "options": [
+   {
+    "id": "hand",
+    "text": "把手伸过去",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 9
+     },
+     "other": {
+      "mood": 8
+     },
+     "bond": {
+      "close": 3
+     },
+     "flags": []
+    },
+    "after": "来电的时候，两个人站在三楼半，都装作在找蜡烛。"
+   },
+   {
+    "id": "hum",
+    "text": "接着往下哼",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 7
+     },
+     "other": {
+      "mood": 7
+     },
+     "bond": {
+      "close": 2
+     },
+     "flags": []
+    },
+    "after": "哼到副歌，楼上楼下都接上了。"
+   },
+   {
+    "id": "wrong",
+    "text": "说，你起高了",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 7
+     },
+     "other": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 2
+     },
+     "flags": []
+    },
+    "after": "TA 清清嗓子，又起了一个，更高。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "lvdance.6",
+  "catches": []
+ },
+ {
+  "id": "lv_dn_knee",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 42,
+   "maxAge": 58,
+   "flags": [
+    "pu_dance_4"
+   ]
+  },
+  "title": "膝盖响了",
+  "text": "转到第三圈，膝盖咯噔一声。大夫说，跳可以，别转。",
+  "options": [
+   {
+    "id": "slow",
+    "text": "那就改跳慢的",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.4,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_lv_knee"
+     ]
+    },
+    "after": "慢下来才看见，屋顶上那盏灯是歪的。"
+   },
+   {
+    "id": "arm",
+    "text": "脚不转，胳膊转",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.4,
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_lv_knee"
+     ]
+    },
+    "after": "后头一排人都跟着学，当是新动作。"
+   },
+   {
+    "id": "one",
+    "text": "再转末一圈",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 8,
+      "body": -0.3
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_lv_knee"
+     ]
+    },
+    "after": "转得最圆的一圈。第二天扶着墙下的楼。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "lvdance.7",
+  "catches": []
+ },
+ {
+  "id": "lv_dn_ticket",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 30,
+   "maxAge": 59,
+   "flags": [
+    "dn_heir"
+   ]
+  },
+  "title": "寄来的戏票",
+  "text": "站在门外的那个学生，寄来两张票。座位是头一排，票背面写着：老师，门开着。",
+  "options": [
+   {
+    "id": "go",
+    "text": "穿上最好的那双鞋去",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 10,
+      "charm": 0.3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "谢幕的时候，那孩子冲着头一排，先鞠了一躬。"
+   },
+   {
+    "id": "back",
+    "text": "坐到末一排去看",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": 8,
+      "mind": 0.3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "末一排也看得见手。这句是你教的。"
+   },
+   {
+    "id": "kid",
+    "text": "带上现在班里最怕生的那个",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.5,
+      "mood": 8
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "看完出来，那孩子一路上脚尖都踮着。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "lvdance.8",
+  "catches": []
+ },
+ {
+  "id": "lv_dn_chair",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 62,
+   "maxAge": 95,
+   "flags": [
+    "rx_lv_knee"
+   ]
+  },
+  "title": "椅子上的舞",
+  "text": "音乐一响，你坐在椅子上，脚尖先动了。",
+  "options": [
+   {
+    "id": "sit",
+    "text": "就坐着，跳完",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 9,
+      "charm": 0.3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "旁边几把椅子上，也都动起来了。"
+   },
+   {
+    "id": "up",
+    "text": "扶着椅背站起来",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 8,
+      "body": 0.2
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "晃了四个八拍。椅子一步没离开你。"
+   },
+   {
+    "id": "hand",
+    "text": "伸手，等人来拉",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 9
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "来的是个小娃娃，个子正好跟椅子一般高。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "lvdance.9",
+  "catches": []
+ },
+ {
+  "id": "lv_dn_tile",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 65,
+   "maxAge": 95,
+   "alone": false,
+   "notFlags": [
+    "p_estranged"
+   ],
+   "flags": [
+    "pu_dance_5"
+   ]
+  },
+  "title": "磨白的地砖",
+  "text": "厨房当中有两块地砖，磨得比别处白。",
+  "options": [
+   {
+    "id": "step",
+    "text": "拉 TA 站上去，再磨磨",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 9
+     },
+     "other": {
+      "mood": 9
+     },
+     "bond": {
+      "close": 3
+     },
+     "flags": [
+      "rx_lv_tile"
+     ]
+    },
+    "after": "锅开了，谁也没去关。"
+   },
+   {
+    "id": "ask",
+    "text": "问 TA，这是怎么磨的",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 7
+     },
+     "other": {
+      "mood": 7
+     },
+     "bond": {
+      "close": 2
+     },
+     "flags": [
+      "rx_lv_tile"
+     ]
+    },
+    "after": "TA 说，你切菜切的。说完自己先笑了。"
+   },
+   {
+    "id": "keep",
+    "text": "修地的来了，说这两块别换",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 8
+     },
+     "other": {},
+     "bond": {
+      "close": 2
+     },
+     "flags": [
+      "rx_lv_tile"
+     ]
+    },
+    "after": "一屋子新砖，当中两块旧的，站上去正好。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "lvdance.10",
   "catches": []
  },
  {
@@ -83141,7 +84742,9 @@ var CONTENT_EVENTS_3: Content["events"] = [
    "flags": []
   },
   "catches": []
- },
+ }
+];
+var CONTENT_EVENTS_4: Content["events"] = [
  {
   "id": "m_sign_poor",
   "kind": "solo",
@@ -84919,9 +86522,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "swing": false,
   "grades": [],
   "catches": []
- }
-];
-var CONTENT_EVENTS_4: Content["events"] = [
+ },
  {
   "id": "m_school",
   "kind": "milestone",
@@ -88782,7 +90383,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "teen",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -88865,7 +90466,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "teen",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -88947,7 +90548,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "young",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -89030,7 +90631,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "young",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -89106,7 +90707,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "young",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -89185,7 +90786,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -89263,7 +90864,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "young",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -89353,7 +90954,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "young",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -89440,7 +91041,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "young",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -89786,7 +91387,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -89868,7 +91469,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -89948,7 +91549,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -90029,7 +91630,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -90109,7 +91710,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -90190,7 +91791,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -90271,7 +91872,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -90347,7 +91948,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -90432,7 +92033,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -90512,7 +92113,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -90591,7 +92192,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -90669,7 +92270,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -90748,7 +92349,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -90950,7 +92551,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -91029,7 +92630,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -91104,7 +92705,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -98629,7 +100230,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "childhood",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -98709,7 +100310,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "childhood",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -98785,7 +100386,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "teen",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -98862,7 +100463,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "teen",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -98937,7 +100538,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "young",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -99013,7 +100614,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "young",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -99090,7 +100691,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -99176,7 +100777,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -99250,7 +100851,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -99325,7 +100926,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -99404,7 +101005,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -99479,7 +101080,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -99563,7 +101164,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -99637,7 +101238,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -99711,7 +101312,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -99784,7 +101385,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "childhood",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -99876,7 +101477,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "childhood",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -99959,7 +101560,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "teen",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -100061,7 +101662,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "young",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -100164,7 +101765,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "young",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -100249,7 +101850,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -100336,7 +101937,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -100417,7 +102018,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -100499,7 +102100,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -100593,7 +102194,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -100691,7 +102292,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -100772,7 +102373,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -100861,7 +102462,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "teen",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -100964,7 +102565,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -101292,7 +102893,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "childhood",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -101373,7 +102974,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "teen",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -101450,7 +103051,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "young",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -101543,7 +103144,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -101625,7 +103226,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -101708,7 +103309,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "childhood",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -101792,7 +103393,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "teen",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -101876,7 +103477,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "young",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -101973,7 +103574,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -102056,7 +103657,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -102141,7 +103742,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "teen",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -102217,7 +103818,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -102295,7 +103896,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "childhood",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -102374,7 +103975,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "seasons": [
    "summer"
   ],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -102458,7 +104059,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "teen",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -102542,7 +104143,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "young",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -102618,7 +104219,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "young",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -102707,7 +104308,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -102782,7 +104383,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -102869,7 +104470,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -102955,7 +104556,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -103028,7 +104629,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "childhood",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -103112,7 +104713,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "teen",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -103189,7 +104790,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "young",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -103274,7 +104875,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "young",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -103350,7 +104951,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -103435,7 +105036,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -103510,7 +105111,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -103585,7 +105186,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -103665,7 +105266,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -103742,7 +105343,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -103828,7 +105429,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "childhood",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -103910,7 +105511,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "teen",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -104001,7 +105602,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "young",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -104078,7 +105679,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "young",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -104157,7 +105758,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -104235,7 +105836,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -104316,7 +105917,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -104397,7 +105998,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -104492,7 +106093,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -104567,7 +106168,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -104642,7 +106243,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -104721,7 +106322,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -104800,7 +106401,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -104879,7 +106480,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -104974,7 +106575,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -105053,7 +106654,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -105135,7 +106736,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "young",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -105230,7 +106831,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 10,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -111071,7 +112672,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "teen",
   "seasons": [],
-  "weight": 2,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -111181,7 +112782,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "young",
   "seasons": [],
-  "weight": 2,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -111425,7 +113026,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 2,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -111509,7 +113110,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 2,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -111589,7 +113190,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 2,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -111672,7 +113273,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 2,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -111755,7 +113356,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 2,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -111837,7 +113438,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 2,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -111921,7 +113522,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 2,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -111979,7 +113580,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 2,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -112036,7 +113637,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 2,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -112114,7 +113715,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 2,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -112171,7 +113772,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 2,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -112231,7 +113832,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 2,
+  "weight": 0.5,
   "where": null,
   "when": null,
   "hint": null,
@@ -112511,6 +114112,4117 @@ var CONTENT_EVENTS_4: Content["events"] = [
    },
    "flags": []
   },
+  "catches": []
+ },
+ {
+  "id": "sp_pp_kit",
+  "kind": "solo",
+  "stage": "childhood",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 6,
+   "maxAge": 11,
+   "flags": [
+    "pu_pingpong_1"
+   ]
+  },
+  "title": "一块胶皮",
+  "text": "头一块自己的拍子，胶皮是拿攒了三个月的早点钱换的。你冲它哈了口气，拿袖子擦了擦，又哈了一口。",
+  "options": [
+   {
+    "id": "carve",
+    "text": "拿小刀在拍柄上刻名字",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_pp_kit"
+     ]
+    },
+    "after": "刻到第二个字，拍柄短了一截，字倒是深。"
+   },
+   {
+    "id": "pillow",
+    "text": "夜里搁在枕头边上",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_pp_kit"
+     ]
+    },
+    "after": "半夜翻身，脑门上印了一片小疙瘩。"
+   },
+   {
+    "id": "lend",
+    "text": "让对门先打头一局",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.2,
+      "mood": 3
+     },
+     "other": {
+      "mood": 4
+     },
+     "bond": {
+      "close": 2
+     },
+     "flags": [
+      "rx_sp_pp_kit"
+     ]
+    },
+    "after": "对门打完还回来，胶皮上也哈了口气，擦了。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.1",
+  "catches": []
+ },
+ {
+  "id": "sp_bd_kit",
+  "kind": "solo",
+  "stage": "childhood",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 6,
+   "maxAge": 11,
+   "flags": [
+    "pu_badminton_1"
+   ]
+  },
+  "title": "塑料膜",
+  "text": "新拍子柄上的塑料膜，你不让撕。打了一个礼拜，一挥哗啦一声，对面说像在跟塑料袋打球。",
+  "options": [
+   {
+    "id": "keep",
+    "text": "就不撕，撕了就旧了",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_bd_kit"
+     ]
+    },
+    "after": "膜自己破了，剩一圈，粘得牢牢的。"
+   },
+   {
+    "id": "half",
+    "text": "撕一半，留一半",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.2,
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_bd_kit"
+     ]
+    },
+    "after": "撕下来那半张，夹在书里当书签了。"
+   },
+   {
+    "id": "you",
+    "text": "让对门来撕头一下",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {
+      "mood": 4
+     },
+     "bond": {
+      "close": 2
+     },
+     "flags": [
+      "rx_sp_bd_kit"
+     ]
+    },
+    "after": "对门撕得很慢，撕到一半，剩下的不舍得撕了。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.1",
+  "catches": []
+ },
+ {
+  "id": "sp_rn_kit",
+  "kind": "solo",
+  "stage": "childhood",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 6,
+   "maxAge": 11,
+   "flags": [
+    "pu_run_1"
+   ]
+  },
+  "title": "一人一只鞋",
+  "text": "跑鞋买大了两号，说能穿到后年。鞋头塞着棉花，跑一圈掉一回，掉一回捡一回。",
+  "options": [
+   {
+    "id": "tie",
+    "text": "拿绳子连脚带鞋捆上",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.3,
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_rn_kit"
+     ]
+    },
+    "after": "鞋不掉了。解绳子解了一刻钟。"
+   },
+   {
+    "id": "hand",
+    "text": "拎着鞋，光脚跑完",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.4,
+      "mood": 4,
+      "energy": -5
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_rn_kit"
+     ]
+    },
+    "after": "到了桥头，两只鞋比你干净。"
+   },
+   {
+    "id": "you",
+    "text": "分对门一只，一人一只跑",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {
+      "mood": 4
+     },
+     "bond": {
+      "close": 2
+     },
+     "flags": [
+      "rx_sp_rn_kit"
+     ]
+    },
+    "after": "两个人一脚高一脚低，跑到头，都没喊停。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.1",
+  "catches": []
+ },
+ {
+  "id": "sp_bk_kit",
+  "kind": "solo",
+  "stage": "childhood",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 7,
+   "maxAge": 11,
+   "flags": [
+    "pu_basketball_1"
+   ]
+  },
+  "title": "四家的球",
+  "text": "球是四个孩子凑钱买的，一家放一个礼拜。轮到你家头一天，家里人踢了一脚，问这西瓜怎么是橙的。",
+  "options": [
+   {
+    "id": "names",
+    "text": "拿粉笔写上四个名字",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_bk_kit"
+     ]
+    },
+    "after": "拍了三天，四个名字全拍进地里去了。"
+   },
+   {
+    "id": "sleep",
+    "text": "抱着睡了七天",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_bk_kit"
+     ]
+    },
+    "after": "第八天早上，人家来敲门，你闭着眼递出去的。"
+   },
+   {
+    "id": "late",
+    "text": "多留一天，说忘了",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4,
+      "charm": -0.1
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_bk_kit"
+     ]
+    },
+    "after": "下一家的孩子蹲在你家门口，蹲了一天。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.1",
+  "catches": []
+ },
+ {
+  "id": "sp_fb_kit",
+  "kind": "solo",
+  "stage": "childhood",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 6,
+   "maxAge": 11,
+   "flags": [
+    "pu_football_1"
+   ]
+  },
+  "title": "墨汁球鞋",
+  "text": "你把白布鞋拿墨汁刷黑了，远看跟真球鞋一个样。踢到一半下了场雨，袜子也黑了，脚也黑了。",
+  "options": [
+   {
+    "id": "again",
+    "text": "回家再刷一遍",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.2,
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_fb_kit"
+     ]
+    },
+    "after": "这回刷了三遍。晾在窗台上，窗台也黑了。"
+   },
+   {
+    "id": "style",
+    "text": "说如今兴这种花的",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.4,
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_fb_kit"
+     ]
+    },
+    "after": "礼拜一，有两个人的鞋也花了。"
+   },
+   {
+    "id": "you",
+    "text": "给对门也刷上一双",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {
+      "mood": 3
+     },
+     "bond": {
+      "close": 2
+     },
+     "flags": [
+      "rx_sp_fb_kit"
+     ]
+    },
+    "after": "两双黑鞋摆在楼道里，墙上多了四个脚印。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.1",
+  "catches": []
+ },
+ {
+  "id": "sp_sw_kit",
+  "kind": "solo",
+  "stage": "childhood",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 6,
+   "maxAge": 11,
+   "flags": [
+    "pu_swim_1"
+   ]
+  },
+  "title": "一只手",
+  "text": "泳裤是旧秋裤改的，一沾水就往下坠。你一只手划水，一只手提着裤子，在原地转圈。",
+  "options": [
+   {
+    "id": "rope",
+    "text": "上岸找根麻绳系上",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.2,
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_sw_kit"
+     ]
+    },
+    "after": "裤子是不掉了。绳子泡了水，解不开。"
+   },
+   {
+    "id": "stay",
+    "text": "就在水里待着，不上去",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.3,
+      "mood": 2,
+      "energy": -4
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_sw_kit"
+     ]
+    },
+    "after": "待到天擦黑，手指头泡得跟核桃似的。"
+   },
+   {
+    "id": "towel",
+    "text": "喊对门扔条毛巾下来",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 3
+     },
+     "other": {
+      "mood": 4
+     },
+     "bond": {
+      "close": 2
+     },
+     "flags": [
+      "rx_sp_sw_kit"
+     ]
+    },
+    "after": "对门笑得扔了三回才扔准。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.1",
+  "catches": []
+ },
+ {
+  "id": "sp_pp_teen",
+  "kind": "solo",
+  "stage": "teen",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 12,
+   "maxAge": 16,
+   "flags": [
+    "pu_pingpong_3"
+   ],
+   "notFlags": [
+    "dropout"
+   ]
+  },
+  "title": "铅笔盒",
+  "text": "两张课桌一拼，一排铅笔盒当网。你一板抽在铅笔盒上，哗啦一声，抬头，老师站在门口。",
+  "options": [
+   {
+    "id": "foot",
+    "text": "把球踩在脚底下",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.2,
+      "mood": 1
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "老师走了。抬起脚来，球是扁的。"
+   },
+   {
+    "id": "serve",
+    "text": "说老师，该您发球了",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.6,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "老师把袖子挽上去了。全班围过来，那节课晚上了五分钟。"
+   },
+   {
+    "id": "pick",
+    "text": "蹲下去给人捡铅笔",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 2
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "捡回来三十一支，还有半块橡皮，没人认。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.2",
+  "catches": []
+ },
+ {
+  "id": "sp_bd_teen",
+  "kind": "solo",
+  "stage": "teen",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 12,
+   "maxAge": 16,
+   "flags": [
+    "pu_badminton_3"
+   ]
+  },
+  "title": "楼道没风",
+  "text": "外头刮风，你跟对门在楼道里打。灯泡碎了第二个，楼上楼下的门，一扇一扇开了。",
+  "options": [
+   {
+    "id": "wind",
+    "text": "说是风刮的",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.4,
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "门一扇一扇又关上了。楼下那位说，这风还会数数。"
+   },
+   {
+    "id": "bulb",
+    "text": "当场掏钱去买灯泡",
+    "tags": [
+     "responsible"
+    ],
+    "cost": 1,
+    "effects": {
+     "self": {
+      "charm": 0.4,
+      "mood": 1
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "新灯泡比原来的亮。上楼的都说，这回看得见了。"
+   },
+   {
+    "id": "half",
+    "text": "跟对门一人赔半个",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 3
+     },
+     "other": {
+      "mood": 2
+     },
+     "bond": {
+      "close": 2
+     },
+     "flags": []
+    },
+    "after": "灯泡是对门举着、你扶着凳子安上的。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.2",
+  "catches": []
+ },
+ {
+  "id": "sp_rn_teen",
+  "kind": "solo",
+  "stage": "teen",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 12,
+   "maxAge": 16,
+   "flags": [
+    "pu_run_3"
+   ]
+  },
+  "title": "前头那个",
+  "text": "天黑了还差两圈。对门骑车在后头打着手电，你的影子老长，一直跑在你前头。",
+  "options": [
+   {
+    "id": "chase",
+    "text": "加劲追那个影子",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.6,
+      "mood": 3,
+      "energy": -8
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "追到弯道，影子拐到你边上来了，一块儿跑的。"
+   },
+   {
+    "id": "swap",
+    "text": "换你骑车，对门跑",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {
+      "body": 0.3,
+      "mood": 3
+     },
+     "bond": {
+      "close": 2
+     },
+     "flags": []
+    },
+    "after": "对门跑了半圈，说车还我。"
+   },
+   {
+    "id": "off",
+    "text": "说关了吧，看得见",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.3,
+      "mood": 4
+     },
+     "other": {
+      "mood": 3
+     },
+     "bond": {
+      "close": 2
+     },
+     "flags": []
+    },
+    "after": "手电灭了。黑地里就剩脚步声和车链子响。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.2",
+  "catches": []
+ },
+ {
+  "id": "sp_bk_teen",
+  "kind": "solo",
+  "stage": "teen",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 12,
+   "maxAge": 16,
+   "flags": [
+    "pu_basketball_3"
+   ]
+  },
+  "title": "歪筐",
+  "text": "篮筐让人掰歪了，往左撇着。你练了一学期，投得准极了。今天换了个正的筐，一个没进。",
+  "options": [
+   {
+    "id": "fix",
+    "text": "借把扳子，把歪的正过来",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.3,
+      "charm": 0.3,
+      "mood": 2
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "筐正了。来打球的人都说，今天这筐怎么歪了。"
+   },
+   {
+    "id": "home",
+    "text": "专约人上歪筐底下打",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "一个礼拜没输过。后来他们也学会了。"
+   },
+   {
+    "id": "relearn",
+    "text": "对着正的从头练",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.6,
+      "mood": -1,
+      "energy": -6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "练了一个月，再回歪筐底下，两个都不准了。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.2",
+  "catches": []
+ },
+ {
+  "id": "sp_fb_teen",
+  "kind": "solo",
+  "stage": "teen",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 12,
+   "maxAge": 16,
+   "flags": [
+    "pu_football_3"
+   ]
+  },
+  "title": "十二个人",
+  "text": "场子当中有棵树，没人舍得砍。你练会一招，拿树撞墙过人。对面不干了，说你们多一个。",
+  "options": [
+   {
+    "id": "ref",
+    "text": "说那是裁判",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.5,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "对面真冲树喊了声裁判。树没理他们。"
+   },
+   {
+    "id": "half",
+    "text": "说下半场树归你们",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "下半场，你自己撞在树上了。"
+   },
+   {
+    "id": "soda",
+    "text": "给树底下也搁瓶汽水",
+    "tags": [
+     "gentle"
+    ],
+    "cost": 1,
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "第二天去看，汽水没了，瓶子还在。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.2",
+  "catches": []
+ },
+ {
+  "id": "sp_sw_teen",
+  "kind": "solo",
+  "stage": "teen",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 12,
+   "maxAge": 16,
+   "flags": [
+    "pu_swim_3"
+   ]
+  },
+  "title": "一道白印",
+  "text": "家里人拿指甲在你胳膊上划了一下，一道白印。下过河的，一划就知道。对门把手背到了身后。",
+  "options": [
+   {
+    "id": "own",
+    "text": "认了，说下河了",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": -1
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "罚你三天不许出门。窗户底下，有人拍水盆给你听。"
+   },
+   {
+    "id": "alone",
+    "text": "说就我一个人去的",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.2,
+      "mood": 1
+     },
+     "other": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 3
+     },
+     "flags": []
+    },
+    "after": "第二天门把手上挂着根冰棍，化了一半。"
+   },
+   {
+    "id": "tap",
+    "text": "说在水龙头底下冲的",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.3,
+      "mood": 2
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "家里人去看了看水龙头，停水，停了两天了。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.2",
+  "catches": []
+ },
+ {
+  "id": "sp_pp_owe",
+  "kind": "solo",
+  "stage": "teen",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 12,
+   "maxAge": 17,
+   "who": {
+    "p": "pingpong",
+    "games": 1
+   },
+   "flags": [
+    "pu_pingpong_3"
+   ]
+  },
+  "title": "十比十",
+  "text": "十比十，球踩扁了，就剩这一个。{work}把扁球捡起来揣进兜里，说这场没完，球我收着。",
+  "options": [
+   {
+    "id": "ok",
+    "text": "说行，丢了算你输",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "往后每回碰上，那个兜都要拍一拍。"
+   },
+   {
+    "id": "steam",
+    "text": "说拿来，开水烫烫还能打",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.3,
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "上哪儿找开水去。兜里那个球，咔嗒响了一声。"
+   },
+   {
+    "id": "draw",
+    "text": "说那就算平的",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "走出去老远，回头喊，平什么平。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.3",
+  "catches": []
+ }
+];
+var CONTENT_EVENTS_5: Content["events"] = [
+ {
+  "id": "sp_bd_owe",
+  "kind": "solo",
+  "stage": "teen",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 12,
+   "maxAge": 17,
+   "who": {
+    "p": "badminton",
+    "games": 1
+   },
+   "flags": [
+    "pu_badminton_3"
+   ]
+  },
+  "title": "电线上的球",
+  "text": "二十平，球挂在电线上了，谁也不敢够。{work}仰着头看了半天，说这球不算完，它总得下来。",
+  "options": [
+   {
+    "id": "wait",
+    "text": "坐下来，等它下来",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "坐到天黑，麻雀落下来看了看，又走了。"
+   },
+   {
+    "id": "mine",
+    "text": "说下来了也是我发球",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.2,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "那年冬天下雪，球上也落了一层，还没下来。"
+   },
+   {
+    "id": "chalk",
+    "text": "在墙根记下二十平",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.3,
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "粉笔字让雨冲了。那两个数，你俩都记着。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.3",
+  "catches": []
+ },
+ {
+  "id": "sp_rn_owe",
+  "kind": "solo",
+  "stage": "teen",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 12,
+   "maxAge": 17,
+   "who": {
+    "p": "run",
+    "games": 1
+   },
+   "flags": [
+    "pu_run_3"
+   ]
+  },
+  "title": "剩下半截",
+  "text": "说好跑到桥头算完。半道上下起雹子，{work}跟你钻进桥洞，抱着脑袋说，剩那半截先欠着。",
+  "options": [
+   {
+    "id": "now",
+    "text": "说欠什么，这就跑",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.5,
+      "mood": 4,
+      "energy": -8
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "跑出去十步，又都抱着脑袋跑回来了。"
+   },
+   {
+    "id": "lead",
+    "text": "说欠着，我领先两步",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "那个人伸手比了比，说一步半。"
+   },
+   {
+    "id": "hail",
+    "text": "捡颗大的，比谁的化得慢",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "你的先化的。两只手都冻红了。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.3",
+  "catches": []
+ },
+ {
+  "id": "sp_bk_owe",
+  "kind": "solo",
+  "stage": "teen",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 12,
+   "maxAge": 17,
+   "who": {
+    "p": "basketball",
+    "id": [
+     "bk_little",
+     "bk_grill",
+     "bk_ta"
+    ],
+    "games": 1
+   },
+   "flags": [
+    "pu_basketball_3"
+   ]
+  },
+  "title": "寄在筐上",
+  "text": "十比十，谁进谁赢。天黑得看不见筐，球扔上去光听响。{work}说，这个先寄在筐上，改天来取。",
+  "options": [
+   {
+    "id": "listen",
+    "text": "听声音，再投一个",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.3,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "当的一声。等了半天，球从你后头滚过来了。"
+   },
+   {
+    "id": "keep",
+    "text": "说寄着，利息另算",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.4,
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "对面说行。走的时候，都回头看了看那个筐。"
+   },
+   {
+    "id": "home",
+    "text": "说回家吃饭，都饿了",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "走到路口还在争，刚才那下算不算犯规。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.3",
+  "catches": []
+ },
+ {
+  "id": "sp_fb_owe",
+  "kind": "solo",
+  "stage": "teen",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 12,
+   "maxAge": 17,
+   "who": {
+    "p": "football",
+    "id": [
+     "fb_lane",
+     "fb_rail",
+     "fb_slip"
+    ],
+    "games": 1
+   },
+   "flags": [
+    "pu_football_3"
+   ]
+  },
+  "title": "三比三",
+  "text": "三比三，球滚上马路，让卡车轧成了一张饼。{work}把那张饼竖起来看了看，说不算完，记着。",
+  "options": [
+   {
+    "id": "flat",
+    "text": "说扁的也是球，接着踢",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.4,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "飞得倒挺远。落在人家房顶上，跟张烙饼似的。"
+   },
+   {
+    "id": "write",
+    "text": "在砖上刻下三比三",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.2,
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "砖上那三个字，下雨天看得最清楚。"
+   },
+   {
+    "id": "pool",
+    "text": "说凑钱，下回踢新的",
+    "tags": [
+     "gentle"
+    ],
+    "cost": 1,
+    "effects": {
+     "self": {
+      "charm": 0.5,
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "凑了一兜子钢镚，还差一点。差的那点也记上了。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.3",
+  "catches": []
+ },
+ {
+  "id": "sp_sw_owe",
+  "kind": "solo",
+  "stage": "teen",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 12,
+   "maxAge": 17,
+   "who": {
+    "p": "swim",
+    "games": 1
+   },
+   "flags": [
+    "pu_swim_3"
+   ]
+  },
+  "title": "运沙的船",
+  "text": "说好比到对岸。游到当中来了条运沙船，两个人都退回来了。{work}拧着裤腿说，这趟欠着。",
+  "options": [
+   {
+    "id": "after",
+    "text": "等船过去，再下水",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.5,
+      "mood": 3,
+      "energy": -8
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "船过去了，浪还没过去。喝了两口，又回来了。"
+   },
+   {
+    "id": "wave",
+    "text": "冲船上的人招招手",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "船上的人也招手，扔过来半个西瓜，没接着。"
+   },
+   {
+    "id": "owe",
+    "text": "说欠着，我先到的当中",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "那个人说当中哪有先后。争到裤子都干了。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.3",
+  "catches": []
+ },
+ {
+  "id": "sp_b_stops",
+  "kind": "solo",
+  "stage": "young",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 19,
+   "maxAge": 29,
+   "who": {
+    "years": 4,
+    "games": 2
+   },
+   "flags": [
+    "pl_sport_2"
+   ]
+  },
+  "title": "两站地",
+  "text": "电车上有人拿手在膝盖上比划，那个动作你认得。一抬头，是{work}。还有两站地，够说什么的。",
+  "options": [
+   {
+    "id": "ask",
+    "text": "问，还练着呢",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "那位把手揣回兜里，说没练，手自己动的。"
+   },
+   {
+    "id": "ride",
+    "text": "多坐了两站",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6,
+      "energy": -3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "下了车往回走，走了四十分钟，也没觉得远。"
+   },
+   {
+    "id": "back",
+    "text": "也比划一个，还回去",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "旁边的人往边上让了让，以为你俩要打架。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.4",
+  "catches": []
+ },
+ {
+  "id": "sp_b_armband",
+  "kind": "solo",
+  "stage": "young",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 19,
+   "maxAge": 29,
+   "who": {
+    "id": [
+     "bk_little",
+     "bk_grill",
+     "bk_next",
+     "fb_lane",
+     "fb_rail",
+     "fb_slip",
+     "fb_six"
+    ],
+    "years": 4,
+    "games": 2
+   },
+   "flags": [
+    "pl_sport_2"
+   ]
+  },
+  "title": "袖标",
+  "text": "菜市场卖鱼的，围裙上别着个队长袖标，是{work}的。看见你，把刀搁下，先擦了擦手。",
+  "options": [
+   {
+    "id": "fish",
+    "text": "买条鱼，说挑条能跑的",
+    "tags": [
+     "adventure"
+    ],
+    "cost": 1,
+    "effects": {
+     "self": {
+      "charm": 0.4,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "挑了条最欢的。找钱的时候，抹了你的零头。"
+   },
+   {
+    "id": "shake",
+    "text": "不等擦干就握上了",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "两只手都是鱼鳞，亮晶晶的，谁也没擦。"
+   },
+   {
+    "id": "when",
+    "text": "问，礼拜天几点收摊",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.3,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "说四点。礼拜天三点半，袖标就戴在胳膊上了。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.4",
+  "catches": []
+ },
+ {
+  "id": "sp_pp_young",
+  "kind": "solo",
+  "stage": "young",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 20,
+   "maxAge": 29,
+   "flags": [
+    "pu_pingpong_5"
+   ]
+  },
+  "title": "灯憋了",
+  "text": "台子上头拉了盏灯，来的人一晚上凑一份电钱。今晚灯泡憋了，六个人站在黑地里，谁也没走。",
+  "options": [
+   {
+    "id": "bulb",
+    "text": "回去拧下自家的灯泡",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.5,
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "灯亮了。你家黑着，家里人摸黑下来看你打球。"
+   },
+   {
+    "id": "dark",
+    "text": "听着声打，谁怕谁",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.4,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "打了十来个，全在找球。找着了，笑了半天。"
+   },
+   {
+    "id": "sit",
+    "text": "坐在台子上聊到散",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "说到半夜。那份电钱，第二天还是照交了。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.5",
+  "catches": []
+ },
+ {
+  "id": "sp_bd_young",
+  "kind": "solo",
+  "stage": "young",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 20,
+   "maxAge": 29,
+   "flags": [
+    "pu_badminton_5"
+   ]
+  },
+  "title": "四块秃地",
+  "text": "背风的墙根，你跟人打了一夏天。草秃了四小块，正好四只脚。看门的说，种什么都不长了。",
+  "options": [
+   {
+    "id": "seed",
+    "text": "买包草籽撒上",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "第二年长出来了，就那四块最绿。"
+   },
+   {
+    "id": "fit",
+    "text": "站上去，正合脚",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.4,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "看门的也站上去试了试，说，你脚外八。"
+   },
+   {
+    "id": "move",
+    "text": "往边上挪两步再打",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.2,
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "到秋天，秃地变成了八块。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.5",
+  "catches": []
+ },
+ {
+  "id": "sp_rn_young",
+  "kind": "solo",
+  "stage": "young",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 20,
+   "maxAge": 29,
+   "flags": [
+    "pu_run_5"
+   ]
+  },
+  "title": "少了一个",
+  "text": "天不亮的街上就三个人，扫街的，送报的，你。跑了两年，没说过话。今天送报的没来。",
+  "options": [
+   {
+    "id": "ask",
+    "text": "头一回停下来问扫街的",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.5,
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "扫街的说，感冒了。又说，他也老打听你。"
+   },
+   {
+    "id": "detour",
+    "text": "往报摊那边绕一趟",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.3,
+      "mood": 3,
+      "energy": -5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "报摊开着，人裹着棉袄，冲你把报纸扬了扬。"
+   },
+   {
+    "id": "on",
+    "text": "照跑，拐弯时回头看看",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.4,
+      "mood": 1
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "第二天，那辆车又从对面来了，按了一下铃。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.5",
+  "catches": []
+ },
+ {
+  "id": "sp_bk_young",
+  "kind": "solo",
+  "stage": "young",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 20,
+   "maxAge": 29,
+   "flags": [
+    "pu_basketball_5"
+   ]
+  },
+  "title": "十点关灯",
+  "text": "球场的灯十点关。九点五十九，球在你手里，看灯的大爷把手搭在闸上，等你投完。",
+  "options": [
+   {
+    "id": "shoot",
+    "text": "投了，管它进不进",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.4,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "灯灭了，球还在天上。响了一声，没人知道进没进。"
+   },
+   {
+    "id": "pass",
+    "text": "传给一晚上没投过的",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.6,
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "那人愣了一下才投的。灯晚关了一分钟。"
+   },
+   {
+    "id": "old",
+    "text": "说大爷，这个您来",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.5,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "大爷两只手从底下往上一端，进了。闸都忘了拉。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.5",
+  "catches": []
+ },
+ {
+  "id": "sp_fb_young",
+  "kind": "solo",
+  "stage": "young",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 20,
+   "maxAge": 29,
+   "flags": [
+    "pu_football_5"
+   ]
+  },
+  "title": "半夜转播",
+  "text": "半夜看转播，屋里挤了十一个人，都捂着嘴，怕吵着楼上。球进了，楼上先喊了出来。",
+  "options": [
+   {
+    "id": "up",
+    "text": "上楼把人请下来",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.5,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "门一开，楼上那屋里也挤着九个。"
+   },
+   {
+    "id": "stamp",
+    "text": "十一个人一块儿蹦",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 7,
+      "charm": -0.1
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "楼下敲了敲暖气管。敲的是进球那个点儿。"
+   },
+   {
+    "id": "hush",
+    "text": "接着捂嘴，笑得肚子疼",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "天亮散的。十一个人的嗓子都是好的，腮帮子酸。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.5",
+  "catches": []
+ },
+ {
+  "id": "sp_sw_young",
+  "kind": "solo",
+  "stage": "young",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 20,
+   "maxAge": 29,
+   "flags": [
+    "pu_swim_5"
+   ]
+  },
+  "title": "没脱鞋",
+  "text": "河边有人喊，一个孩子在水里扑腾。你鞋都没脱就下去了。上来的时候，腿才开始抖。",
+  "options": [
+   {
+    "id": "coat",
+    "text": "拿干衣裳把孩子裹上",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.4,
+      "mood": 4,
+      "energy": -10
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_sw_save"
+     ]
+    },
+    "after": "孩子一直攥着你的袖子，到家门口才撒手。"
+   },
+   {
+    "id": "teach",
+    "text": "说明天来，我教你游",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.5,
+      "mood": 4,
+      "energy": -10
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_sw_save"
+     ]
+    },
+    "after": "第二天孩子没来。门口搁着一双新鞋垫。"
+   },
+   {
+    "id": "go",
+    "text": "趁人多，湿着走了",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": 3,
+      "energy": -10
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_sw_save"
+     ]
+    },
+    "after": "一路的湿脚印，走到楼门口才干。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.5",
+  "catches": []
+ },
+ {
+  "id": "sp_pp_mid",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 30,
+   "maxAge": 48,
+   "flags": [
+    "pu_pingpong_5"
+   ]
+  },
+  "title": "改车棚",
+  "text": "那张水泥台子要砸了改车棚。工人拄着锤子等，说你们还打不打，不打我可砸了。",
+  "options": [
+   {
+    "id": "last",
+    "text": "打最后一局，打慢点",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.3,
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "工人看着看着，把锤子靠墙上，问谁赢了。"
+   },
+   {
+    "id": "chip",
+    "text": "砸完了，捡一块角走",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": 2
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "那块角摆在窗台上，来人都问是什么石头。"
+   },
+   {
+    "id": "talk",
+    "text": "递根烟，商量挪个地方",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.6,
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "工人说，得八个人抬。第二天来了十一个。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.6",
+  "catches": []
+ },
+ {
+  "id": "sp_bd_mid",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 30,
+   "maxAge": 48,
+   "flags": [
+    "pu_badminton_5"
+   ]
+  },
+  "title": "粗一圈",
+  "text": "做衣裳，裁缝量了两遍胳膊，右边比左边粗一圈。裁缝叼着针问，您是干什么的？",
+  "options": [
+   {
+    "id": "ball",
+    "text": "说打球的，比划了一下",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "裁缝也比划了一下，说，袖子给你放宽一指。"
+   },
+   {
+    "id": "hammer",
+    "text": "说抡大锤的",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.4,
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "裁缝看看你的手，没言语，袖子还是放宽了。"
+   },
+   {
+    "id": "left",
+    "text": "回去改练左手",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.5,
+      "mood": 2,
+      "energy": -6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "左手打了一个月，端碗也换过来了。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.6",
+  "catches": []
+ },
+ {
+  "id": "sp_rn_mid",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 30,
+   "maxAge": 48,
+   "flags": [
+    "pu_run_5"
+   ]
+  },
+  "title": "第三道",
+  "text": "从前一圈一圈跑的那片地，盖成了小区。保安拦住问找哪家。你说，我找第三道。",
+  "options": [
+   {
+    "id": "tell",
+    "text": "跟保安指，弯道在哪儿",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.4,
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "保安听完，低头看了看脚底下，往外道挪了一步。"
+   },
+   {
+    "id": "lap",
+    "text": "绕着围墙跑了一圈",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.4,
+      "mood": 5,
+      "energy": -7
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "围墙一圈八百步。从前那圈，也差不多。"
+   },
+   {
+    "id": "stand",
+    "text": "站了会儿，认认方向",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.3,
+      "mood": 1
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "有扇窗户开着，正好在终点那块。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.6",
+  "catches": []
+ },
+ {
+  "id": "sp_bk_mid",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 32,
+   "maxAge": 48,
+   "flags": [
+    "pu_basketball_5"
+   ]
+  },
+  "title": "带个话",
+  "text": "一个半大小子拦住你，说他爸让带个话。当年你背后传的那一下，他爸练了十年，没练会。",
+  "options": [
+   {
+    "id": "show",
+    "text": "就地教给这小子",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.2,
+      "charm": 0.4,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "小子学会了，说先不告诉他爸。"
+   },
+   {
+    "id": "self",
+    "text": "说让你爸自己来问",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "过了两天，楼下有人拍球，拍了半天，不好意思喊。"
+   },
+   {
+    "id": "luck",
+    "text": "说那回我也是蒙的",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.5,
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "小子说，我爸说您准这么说。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.6",
+  "catches": []
+ },
+ {
+  "id": "sp_fb_mid",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 30,
+   "maxAge": 48,
+   "flags": [
+    "pu_football_5"
+   ]
+  },
+  "title": "偏心",
+  "text": "孩子们踢球缺个裁判，把你推上去了。吹到一半你发现，自己老向着输的那边。",
+  "options": [
+   {
+    "id": "even",
+    "text": "往回偏一偏，找平",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.4,
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "吹到完场，两边都说你偏心。"
+   },
+   {
+    "id": "lean",
+    "text": "偏就偏，下半场换边",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.4,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "下半场换了边，输的换了，你也跟着换了。"
+   },
+   {
+    "id": "give",
+    "text": "把哨子给了捡球的那个",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.6,
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "那孩子头一声吹得太响，自己吓了一跳。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.6",
+  "catches": []
+ },
+ {
+  "id": "sp_sw_mid",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 34,
+   "maxAge": 58,
+   "flags": [
+    "rx_sp_sw_save"
+   ]
+  },
+  "title": "鞋干了没有",
+  "text": "一个高个子在街上拦住你，看了半天，问，您那双鞋后来干了没有？你想起来了，河边那回。",
+  "options": [
+   {
+    "id": "dry",
+    "text": "说晾了三天，缩了一号",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 8
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_sw_shoe"
+     ]
+    },
+    "after": "高个子低头看你的脚，看了半天，眼睛红了。"
+   },
+   {
+    "id": "swim",
+    "text": "问，后来会游了吗",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mood": 8
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_sw_shoe"
+     ]
+    },
+    "after": "他说会了，在池子边上当教练，专教怕水的。"
+   },
+   {
+    "id": "look",
+    "text": "仰着头看这人多高了",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 9
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_sw_shoe"
+     ]
+    },
+    "after": "他弯下腰来让你看。那年他才到你腰。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.6",
+  "catches": []
+ },
+ {
+  "id": "sp_b_parents",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 1,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "kidAge": [
+    6,
+    14
+   ],
+   "who": {
+    "years": 12,
+    "games": 2,
+    "peer": true
+   },
+   "flags": [
+    "pl_sport_2"
+   ]
+  },
+  "title": "家长会",
+  "text": "家长会，椅子矮，膝盖顶着桌子。旁边那位也顶着。一扭头，是{work}。",
+  "options": [
+   {
+    "id": "kid",
+    "text": "问，你家的练了没有",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "那位说练了，练的是二胡。"
+   },
+   {
+    "id": "note",
+    "text": "传张条子，散会操场见",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.3,
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "条子让老师收走了，当着全班家长念的。"
+   },
+   {
+    "id": "score",
+    "text": "小声说，我记得比分",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "旁边竖起一个指头，嘴型是，差一个。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.7",
+  "catches": []
+ },
+ {
+  "id": "sp_b_stairs",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 36,
+   "maxAge": 57,
+   "who": {
+    "years": 12,
+    "games": 2,
+    "peer": true
+   },
+   "flags": [
+    "pl_sport_2"
+   ],
+   "notFlags": [
+    "has_kid"
+   ]
+  },
+  "title": "一上一下",
+  "text": "扶梯上，你往上，{work}往下。两个人同时喊了一声，谁也站不住，就这么错过去了。",
+  "options": [
+   {
+    "id": "run",
+    "text": "倒着往下跑",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.3,
+      "mood": 7,
+      "energy": -4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "跑到底下一看，那位正倒着往上跑。"
+   },
+   {
+    "id": "top",
+    "text": "到了上头，等着",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "等了一会儿，那位从电梯里出来了，喘着。"
+   },
+   {
+    "id": "sign",
+    "text": "比划当年那个动作",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "整条扶梯的人都回头。那位也比划了一个。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.7",
+  "catches": []
+ },
+ {
+  "id": "sp_b_roll",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 34,
+   "maxAge": 57,
+   "who": {
+    "id": [
+     "bk_little",
+     "bk_grill",
+     "bk_repair",
+     "bk_next",
+     "fb_lane",
+     "fb_rail",
+     "fb_slip",
+     "fb_six"
+    ],
+    "years": 12,
+    "games": 2
+   },
+   "flags": [
+    "pl_sport_2"
+   ]
+  },
+  "title": "拼桌",
+  "text": "面馆里拼桌，对面老看你。吃到一半他放下筷子，说，{work}，守后头那个，就是我。",
+  "options": [
+   {
+    "id": "bowl",
+    "text": "给他碗里夹块肉",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.4,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "他又夹回来半块。面都坨了。"
+   },
+   {
+    "id": "fat",
+    "text": "说难怪，当年没这么宽",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.2,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "他拍拍肚子，说现在更过不去了。"
+   },
+   {
+    "id": "lineup",
+    "text": "俩人把当年名单数一遍",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.3,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "数到末一个，都想不起名字，就记得穿七号。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.7",
+  "catches": []
+ },
+ {
+  "id": "sp_pp_owe_m",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 42,
+   "maxAge": 59,
+   "who": {
+    "p": "pingpong",
+    "seen": "sp_pp_owe"
+   }
+  },
+  "title": "扁球",
+  "text": "{work}来了，从兜里摸出个扁球，说十比十，还差两个。三十年了，这球真还收着。",
+  "options": [
+   {
+    "id": "play",
+    "text": "开水烫鼓了，接着打",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.4,
+      "mood": 8
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_draw"
+     ]
+    },
+    "after": "球上一道折印，拐着弯跑。谁赢的，你俩都没往外说。"
+   },
+   {
+    "id": "keep",
+    "text": "说再收三十年",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_owing"
+     ]
+    },
+    "after": "球又揣回兜里，拍了拍，跟那年一样。"
+   },
+   {
+    "id": "drink",
+    "text": "说算平的，进屋吃饭",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.4,
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_owing"
+     ]
+    },
+    "after": "球搁在酒盅旁边。吃完饭，又让人揣走了。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.8",
+  "catches": []
+ },
+ {
+  "id": "sp_bd_owe_m",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 42,
+   "maxAge": 59,
+   "who": {
+    "p": "badminton",
+    "seen": "sp_bd_owe"
+   }
+  },
+  "title": "它下来了",
+  "text": "旧电线拆了，工人摘下来一个秃了毛的球。{work}捏着它来敲门，说，二十平，谁发？",
+  "options": [
+   {
+    "id": "play",
+    "text": "换鞋，下楼",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.4,
+      "mood": 8
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_draw"
+     ]
+    },
+    "after": "毛就剩四根，落得快。两下就完了，笑了一晚上。"
+   },
+   {
+    "id": "shelf",
+    "text": "摆柜子上，先看两天",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_owing"
+     ]
+    },
+    "after": "看到第三天，又来敲门了。"
+   },
+   {
+    "id": "throw",
+    "text": "说扔回去，再等三十年",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.4,
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_owing"
+     ]
+    },
+    "after": "真扔了。新电线埋在地底下，球落在草里。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.8",
+  "catches": []
+ },
+ {
+  "id": "sp_rn_owe_m",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 42,
+   "maxAge": 59,
+   "who": {
+    "p": "run",
+    "seen": "sp_rn_owe"
+   }
+  },
+  "title": "那半截路",
+  "text": "旧桥明天封。{work}打来电话，说下雹子那回，还剩半截没跑。我在桥洞底下呢。",
+  "options": [
+   {
+    "id": "run",
+    "text": "换上鞋就去",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.4,
+      "mood": 8,
+      "energy": -8
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_draw"
+     ]
+    },
+    "after": "桥洞比那年矮。跑到头，封桥的给你俩让了条道。"
+   },
+   {
+    "id": "walk",
+    "text": "说我膝盖不行，走着比",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_draw"
+     ]
+    },
+    "after": "走了二十分钟，谁也没好意思超谁。"
+   },
+   {
+    "id": "owe",
+    "text": "说欠着吧，桥封了再说",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_owing"
+     ]
+    },
+    "after": "电话那头说，行，那我还得活着。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.8",
+  "catches": []
+ },
+ {
+  "id": "sp_bk_owe_m",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 42,
+   "maxAge": 59,
+   "who": {
+    "p": "basketball",
+    "seen": "sp_bk_owe"
+   }
+  },
+  "title": "来取球",
+  "text": "旧操场要拆，篮筐落了地。{work}也来看，拿脚蹭出那条罚球线，说，寄的那个，取不取？",
+  "options": [
+   {
+    "id": "shot",
+    "text": "对着地上的筐投一个",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.3,
+      "mood": 8
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_draw"
+     ]
+    },
+    "after": "筐在地上，更难进。投到第九个，当的一声。"
+   },
+   {
+    "id": "carry",
+    "text": "一块儿把篮筐抬回家",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.3,
+      "mood": 7,
+      "energy": -8
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_owing"
+     ]
+    },
+    "after": "半道上歇了四回。街上的人问，这锅卖不卖。"
+   },
+   {
+    "id": "interest",
+    "text": "说先算三十年利息",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.5,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_owing"
+     ]
+    },
+    "after": "算出来，一人欠一人三百顿饭。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.8",
+  "catches": []
+ },
+ {
+  "id": "sp_fb_owe_m",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 42,
+   "maxAge": 59,
+   "who": {
+    "p": "football",
+    "seen": "sp_fb_owe"
+   }
+  },
+  "title": "六个膝盖",
+  "text": "楼下来了三个人，六个膝盖坏了四个，说是{work}的。网兜里一个新球，三比三，接着踢。",
+  "options": [
+   {
+    "id": "play",
+    "text": "踢，谁先坐下谁输",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.3,
+      "mood": 9
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_draw"
+     ]
+    },
+    "after": "五分钟全坐下了。球自己滚进了门。"
+   },
+   {
+    "id": "call",
+    "text": "挨家打电话凑人",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.6,
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_draw"
+     ]
+    },
+    "after": "来了七个，还有两个是让孩子推着来的。"
+   },
+   {
+    "id": "ball",
+    "text": "说球留下，人进屋喝茶",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.4,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_owing"
+     ]
+    },
+    "after": "茶喝到天黑。球在桌子底下，谁都拿脚够着。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.8",
+  "catches": []
+ },
+ {
+  "id": "sp_sw_owe_m",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 42,
+   "maxAge": 59,
+   "who": {
+    "p": "swim",
+    "seen": "sp_sw_owe"
+   }
+  },
+  "title": "走桥过去",
+  "text": "河边立了牌子，不让下水了。{work}趴在栏杆上说，运沙船那趟还欠着，咱走桥过去？",
+  "options": [
+   {
+    "id": "walk",
+    "text": "比谁先走到对岸",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.3,
+      "mood": 8
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_draw"
+     ]
+    },
+    "after": "桥当中都站住了，往下看，正过一条船。"
+   },
+   {
+    "id": "pool",
+    "text": "说上池子里还去",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.4,
+      "mood": 6,
+      "energy": -6
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_draw"
+     ]
+    },
+    "after": "池子里没浪，都嫌不过瘾。游完一块儿吃的早点。"
+   },
+   {
+    "id": "boat",
+    "text": "趴在旁边，等船来",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_owing"
+     ]
+    },
+    "after": "等了一下午。如今的船不运沙了，拉的是游客。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.8",
+  "catches": []
+ },
+ {
+  "id": "sp_b_paper",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 36,
+   "maxAge": 59,
+   "work": {
+    "tag": [
+     "cup",
+     "beat"
+    ],
+    "old": 14
+   },
+   "flags": [
+    "pl_sport_5"
+   ]
+  },
+  "title": "柜子后头",
+  "text": "挪柜子，后头掉出张发黄的纸，是你自己的字：{work}。底下画了三道杠，还描了一遍。",
+  "options": [
+   {
+    "id": "glass",
+    "text": "压到玻璃板底下",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.2,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "跟电费单子压在一块儿，天天看得见。"
+   },
+   {
+    "id": "read",
+    "text": "冲着空屋子念了一遍",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "念完，自己先鼓了两下掌。"
+   },
+   {
+    "id": "back",
+    "text": "柜子推回去，还搁那儿",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "下回搬家，还得掉出来一回。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.9",
+  "catches": []
+ },
+ {
+  "id": "sp_b_seat",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 32,
+   "maxAge": 59,
+   "who": {
+    "pupil": true,
+    "apart": 2
+   },
+   "flags": [
+    "sp_taught"
+   ]
+  },
+  "title": "贴着字的椅子",
+  "text": "{work}托人捎来张票，头一排。到了一看，椅背上贴着张纸，写着两个字：师傅。",
+  "options": [
+   {
+    "id": "sit",
+    "text": "坐下，把腰挺直了",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 8
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "一场下来腰酸。散场的时候，前头的人都回头看你。"
+   },
+   {
+    "id": "tear",
+    "text": "把那张纸揭下来揣兜里",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": 8
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "纸在兜里，回家的路上摸了两回。"
+   },
+   {
+    "id": "shout",
+    "text": "站起来喊了一嗓子",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 8,
+      "energy": -3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "场上那位听见了，站住，朝你鞠了个躬。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportpupil.2",
+  "catches": []
+ },
+ {
+  "id": "sp_pp_kit_o",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 2,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "flags": [
+    "rx_sp_pp_kit"
+   ]
+  },
+  "title": "还合手",
+  "text": "头一块拍子，胶皮脆得像饼干。一攥，那个坑还合手。",
+  "options": [
+   {
+    "id": "skin",
+    "text": "去换块新胶皮",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "卖胶皮的说，这拍子比我岁数大。"
+   },
+   {
+    "id": "wall",
+    "text": "对着墙打两下",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.3,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "打了五个。隔壁敲了敲墙，也是五下。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.10",
+  "catches": []
+ },
+ {
+  "id": "sp_bd_kit_o",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 2,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "flags": [
+    "rx_sp_bd_kit"
+   ]
+  },
+  "title": "没撕干净",
+  "text": "旧拍柄上还粘着一小块塑料膜。抠了一下，没抠动。",
+  "options": [
+   {
+    "id": "leave",
+    "text": "不抠了，还是新的",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "挂回墙上，风一吹，还哗啦了一声。"
+   },
+   {
+    "id": "string",
+    "text": "拿去穿根新弦",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.2,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "师傅问要多少磅。你说，照小孩的来。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.10",
+  "catches": []
+ },
+ {
+  "id": "sp_rn_kit_o",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 2,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "flags": [
+    "rx_sp_rn_kit"
+   ]
+  },
+  "title": "一团棉花",
+  "text": "鞋盒里那双小跑鞋，鞋头还塞着棉花，黄了。",
+  "options": [
+   {
+    "id": "row",
+    "text": "摆到门口那排鞋里",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "来的客人都低头看，问家里来孩子了？"
+   },
+   {
+    "id": "finger",
+    "text": "伸两个手指头进去走走",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "从桌子这头走到那头，也算跑过一趟。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.10",
+  "catches": []
+ },
+ {
+  "id": "sp_bk_kit_o",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 2,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "flags": [
+    "rx_sp_bk_kit"
+   ]
+  },
+  "title": "该谁家了",
+  "text": "四家凑钱买的那个球，瘪在柜顶。算算，该轮到谁家了。",
+  "options": [
+   {
+    "id": "phone",
+    "text": "挨家打电话问问",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "通了两家。都说，再放你那儿一个礼拜吧。"
+   },
+   {
+    "id": "mine",
+    "text": "说忘了，再留一天",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "冲着球说的。球没言语。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.10",
+  "catches": []
+ },
+ {
+  "id": "sp_fb_kit_o",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 2,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "flags": [
+    "rx_sp_fb_kit"
+   ]
+  },
+  "title": "里头是白的",
+  "text": "箱底一双小黑鞋。拿湿布一擦，墨汁掉了，里头是白的。",
+  "options": [
+   {
+    "id": "half",
+    "text": "擦一只，留一只",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "一黑一白摆在窗台上，看着像两个人的。"
+   },
+   {
+    "id": "ink",
+    "text": "找墨汁再刷上",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.3,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "刷得比那年匀。手上的墨，洗了三天。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.10",
+  "catches": []
+ },
+ {
+  "id": "sp_sw_kit_o",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 2,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "flags": [
+    "rx_sp_sw_kit"
+   ]
+  },
+  "title": "像顶帽子",
+  "text": "翻出那条秋裤改的泳裤，小得像顶帽子。",
+  "options": [
+   {
+    "id": "hat",
+    "text": "套头上照了照镜子",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "镜子里那位乐了半天。"
+   },
+   {
+    "id": "fold",
+    "text": "叠好了，放回最上头",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.2,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "裤腰上还有水印子，一圈一圈的。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.10",
+  "catches": []
+ },
+ {
+  "id": "sp_b_ward",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 1,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 60,
+   "who": {
+    "years": 25,
+    "games": 2
+   },
+   "flags": [
+    "pl_sport_2"
+   ]
+  },
+  "title": "谁的药多",
+  "text": "医院走廊，旁边坐的是{work}。两个人先比谁的药多。",
+  "options": [
+   {
+    "id": "count",
+    "text": "掏出来，一瓶一瓶数",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "你多两瓶。那位说，这也算你赢。"
+   },
+   {
+    "id": "number",
+    "text": "挨着坐，等叫号",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.2,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "先叫的是你。出来的时候，那位还在那儿坐着。"
+   },
+   {
+    "id": "pair",
+    "text": "说看完了下楼来一局",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.3,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "那位说行，先把吊瓶打完。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.11",
+  "catches": []
+ },
+ {
+  "id": "sp_b_bench",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 1,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 60,
+   "who": {
+    "id": [
+     "bk_little",
+     "bk_grill",
+     "bk_repair",
+     "bk_next",
+     "fb_lane",
+     "fb_rail",
+     "fb_slip",
+     "fb_six"
+    ],
+    "years": 25,
+    "games": 2
+   },
+   "flags": [
+    "pl_sport_2"
+   ]
+  },
+  "title": "正好一桌",
+  "text": "{work}还剩三个，坐在公园门口，说等你半天了，正好一桌。",
+  "options": [
+   {
+    "id": "sit",
+    "text": "坐下，先摸牌",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "摸着一手好牌。三个人都说，还是那个手气。"
+   },
+   {
+    "id": "score",
+    "text": "说先把当年比分对对",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.2,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "对了一下午，四个人四个数。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.11",
+  "catches": []
+ },
+ {
+  "id": "sp_b_book",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 3,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 68,
+   "who": {
+    "years": 30,
+    "games": 4,
+    "gone": true
+   },
+   "flags": [
+    "pl_sport_5"
+   ]
+  },
+  "title": "一本账",
+  "text": "{work}家里人送来个本子，谁赢谁输，全记着。",
+  "options": [
+   {
+    "id": "last",
+    "text": "翻到最后一页",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": -2
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_book"
+     ]
+    },
+    "after": "最后一行写着，还差三场，等暖和了。"
+   },
+   {
+    "id": "fix",
+    "text": "找着记错的那回，改了",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.2,
+      "mood": 1
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_book"
+     ]
+    },
+    "after": "改完一看，旁边有行小字：TA 准得改。"
+   },
+   {
+    "id": "on",
+    "text": "往下接着记一笔",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 1
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "rx_sp_book"
+     ]
+    },
+    "after": "你写的是，今天没打，算平。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportback.12",
+  "catches": []
+ },
+ {
+  "id": "sp_b_call",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 1,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "who": {
+    "pupil": true,
+    "apart": 8
+   },
+   "flags": [
+    "sp_taught"
+   ]
+  },
+  "title": "等着呢",
+  "text": "{work}来电话，问您那句话怎么说的，学生们等着呢。",
+  "options": [
+   {
+    "id": "say",
+    "text": "清清嗓子，说了一遍",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "那头静了一下，二十来个孩子一块儿跟着念。"
+   },
+   {
+    "id": "which",
+    "text": "问，哪句",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "那头说，就是那句，别急。你说，对，别急。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sportpupil.1",
   "catches": []
  },
  {
@@ -113627,6 +119339,247 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "catches": []
  },
  {
+  "id": "sd_flyleaf",
+  "kind": "solo",
+  "stage": "young",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "work": {
+    "p": "study",
+    "m": "gift"
+   },
+   "minAge": 19,
+   "maxAge": 29
+  },
+  "title": "扉页上那道题",
+  "text": "老师调走了，来信末一句问：扉页那道题，做了没有？你翻开当年送的那本书，还真有一道。",
+  "options": [
+   {
+    "id": "night",
+    "text": "摊开纸，做到天亮",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.5,
+      "energy": -12,
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "天亮时就差一步。那一步边上，老师自己也画过一个问号。"
+   },
+   {
+    "id": "reply",
+    "text": "回信说：还没做出来",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.2,
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "回信很快：我也没有。等了三十年，就等一个比我强的。"
+   },
+   {
+    "id": "shen",
+    "text": "抄下来，寄给沈舟",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.3,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "沈舟回了两页纸，头一行写着：你那个老师，真坏。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "teacher.1",
+  "catches": []
+ },
+ {
+  "id": "sd_stack",
+  "kind": "solo",
+  "stage": "young",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "work": {
+    "p": "study",
+    "m": "stack"
+   },
+   "minAge": 19,
+   "maxAge": 29
+  },
+  "title": "收废品的在门口",
+  "text": "家里来电话：收废品的在门口等着呢，你那堆半人高的卷子，卖还是不卖？",
+  "options": [
+   {
+    "id": "sell",
+    "text": "全卖了，买个西瓜",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "电话里听见秤砣往外挪，挪了三回。西瓜是沙瓤的。"
+   },
+   {
+    "id": "one",
+    "text": "抽一张留下，别的卖",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "sd_sheet"
+     ]
+    },
+    "after": "那一张随手塞在柜子边上，后来滑到后头去了，谁也没想起来。"
+   },
+   {
+    "id": "back",
+    "text": "赶回去，自己挑",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "energy": -8,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "sd_sheet"
+     ]
+    },
+    "after": "挑到天黑，就留了一张：末一道空着的那张。搁在了柜顶上。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sheets.1",
+  "catches": []
+ },
+ {
+  "id": "sd_backrow",
+  "kind": "solo",
+  "stage": "young",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 21,
+   "maxAge": 29,
+   "flags": [
+    "pu_study_7"
+   ],
+   "notFlags": [
+    "left_city"
+   ]
+  },
+  "title": "后排那位",
+  "text": "当年坐你后排的开了修车铺，补完胎不收钱，说那会儿考试，全靠看你胳膊肘底下。",
+  "options": [
+   {
+    "id": "ask",
+    "text": "问：那你考过我没有",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "sd_backrow"
+     ]
+    },
+    "after": "「考过一回。那回你算错了，我抄的时候给改过来了。」"
+   },
+   {
+    "id": "pay",
+    "text": "把钱压在气筒底下",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 3
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "sd_backrow"
+     ]
+    },
+    "after": "骑出去半条街，才看见车筐里多了包花生，钱也在里头。"
+   },
+   {
+    "id": "sit",
+    "text": "搬个马扎，坐下聊",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "sd_backrow"
+     ]
+    },
+    "after": "聊到天黑，来了三拨补胎的，你给递了三回扳手。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "backrow.1",
+  "catches": []
+ },
+ {
   "id": "sd_chalk",
   "kind": "solo",
   "stage": "middle",
@@ -114704,6 +120657,854 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "catches": []
  },
  {
+  "id": "sd_train",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "work": {
+    "p": "study",
+    "m": "book",
+    "old": 2
+   },
+   "minAge": 30,
+   "maxAge": 48
+  },
+  "title": "第四十页",
+  "text": "火车上，对面那位在看你写的书。看到第四十页，头一歪，睡着了。",
+  "options": [
+   {
+    "id": "wait",
+    "text": "等人醒了，问写得怎么样",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 8
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "「写得好。」那人揉着眼说，「我都失眠两年了。」"
+   },
+   {
+    "id": "pick",
+    "text": "把书捡起来，替人夹好",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "那人醒了，道了声谢，从第四十页接着看，坐过了两站。"
+   },
+   {
+    "id": "fix",
+    "text": "掏出笔，改了个错字",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.2,
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "过了几年有读者来信问：四十页那个字，是谁给改对的？"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "mybook.1",
+  "catches": []
+ },
+ {
+  "id": "sd_stall",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "work": {
+    "p": "study",
+    "m": "wrong",
+    "old": 15
+   },
+   "minAge": 33,
+   "maxAge": 51
+  },
+  "title": "论斤卖",
+  "text": "旧书摊上有本错题本，跟旧报纸捆在一块儿论斤卖。翻开一看，是你自己的字。",
+  "options": [
+   {
+    "id": "buy",
+    "text": "买回来",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "摊主没收钱，说这本老有人翻，就是没人买。"
+   },
+   {
+    "id": "add",
+    "text": "末页添一道新的，放回去",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.3,
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "sd_err_left"
+     ]
+    },
+    "after": "过了一礼拜再去，答案有人写上了。写错了。"
+   },
+   {
+    "id": "squat",
+    "text": "蹲着看完，放回去",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "sd_err_left"
+     ]
+    },
+    "after": "看着看着乐了。摊主问，这里头还有笑话？"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "errbook.1",
+  "catches": []
+ },
+ {
+  "id": "sd_award",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "work": {
+    "p": "study",
+    "m": "city",
+    "old": 15
+   },
+   "minAge": 33,
+   "maxAge": 54
+  },
+  "title": "垫抽屉的",
+  "text": "家里换柜子。抽屉底上垫着张硬纸，翻过来一看，是你那张竞赛奖状。",
+  "options": [
+   {
+    "id": "ask",
+    "text": "问家里人，谁垫的",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "说是你妈垫的。怕你骄傲，又想天天看见。"
+   },
+   {
+    "id": "glass",
+    "text": "擦干净，挂到墙上",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "茶缸底子印了一圈，不偏不倚，圈住了「一等奖」。"
+   },
+   {
+    "id": "back",
+    "text": "原样垫回去",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "新柜子，还是头一个抽屉。拉开的时候，纸响了一声。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "award.1",
+  "catches": []
+ },
+ {
+  "id": "sd_sickbed",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "work": {
+    "p": "study",
+    "seen": "sd_flyleaf"
+   },
+   "minAge": 36,
+   "maxAge": 57
+  },
+  "title": "做到哪儿了",
+  "text": "老师住院了，枕头边搁着放大镜。见了你，头一句不问好，问扉页那道题做到哪儿了。",
+  "options": [
+   {
+    "id": "tell",
+    "text": "坐在床沿上，从头讲",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6,
+      "charm": 0.2
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "老师闭着眼听，听到第三步，敲了敲床沿：不对。"
+   },
+   {
+    "id": "pen",
+    "text": "要支笔，两个人接着算",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.4,
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "护士来量体温，床单上铺满了纸，找不着胳膊在哪儿。"
+   },
+   {
+    "id": "honest",
+    "text": "说：卡在第三步了",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mood": 5
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "老师乐了，说：我也是。那顿饭，老师吃了一整碗。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "teacher.2",
+  "catches": []
+ },
+ {
+  "id": "sd_shen_call",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 33,
+   "maxAge": 51,
+   "flags": [
+    "st_beat"
+   ]
+  },
+  "title": "沈舟来电话",
+  "text": "半夜电话响，是沈舟，说当年头一回输给你，哭了一路。停了停，又说，别往外讲。",
+  "options": [
+   {
+    "id": "me",
+    "text": "说：你考过我那些回，我也哭",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "那头半天没声。挂电话以前，沈舟说：「那就好。」"
+   },
+   {
+    "id": "why",
+    "text": "问：怎么想起这个了",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "「孩子今天考砸了，在屋里哭呢。我站在门口，不知道说什么。」"
+   },
+   {
+    "id": "come",
+    "text": "说：礼拜天，上我这儿来",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "礼拜天沈舟真来了，拎着两瓶汽水，还是上学那会儿的牌子。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "shencall.1",
+  "catches": []
+ },
+ {
+  "id": "sd_proof_win",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "work": {
+    "p": "study",
+    "m": "proof",
+    "old": 15
+   },
+   "minAge": 36,
+   "maxAge": 57,
+   "notFlags": [
+    "left_city"
+   ]
+  },
+  "title": "窗户里头",
+  "text": "路过母校，老师正往黑板上写一种证法，说是从前一个学生想出来的。是你那种。",
+  "options": [
+   {
+    "id": "stand",
+    "text": "站在窗外，听到下课",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 9
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "有学生举手：「那人后来呢？」老师说：「不知道，应该挺好。」"
+   },
+   {
+    "id": "knock",
+    "text": "敲敲窗户：少写了一步",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.3,
+      "mood": 8
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "老师添上那一步，回头再找，窗外就剩一棵树。"
+   },
+   {
+    "id": "go",
+    "text": "走了，一路哼着歌",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": 8
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "哼到家门口，发觉哼的是当年的课间操。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "proof.1",
+  "catches": []
+ },
+ {
+  "id": "sd_island",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "work": {
+    "p": "study",
+    "tag": "paper",
+    "old": 2
+   },
+   "minAge": 36,
+   "maxAge": 57
+  },
+  "title": "没见过的鸟",
+  "text": "小岛上来了封信，走了两个月，邮票上是没见过的鸟。说照您那篇《{work}》试了，成了。",
+  "options": [
+   {
+    "id": "map",
+    "text": "翻开地图，找那座岛",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 9
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "比芝麻还小。你拿红笔圈上，圈比岛大。"
+   },
+   {
+    "id": "answer",
+    "text": "当晚就回信",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.3,
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "写了三页，临封口又拆开，添了一句：你们那儿下雪吗？"
+   },
+   {
+    "id": "stamp",
+    "text": "把邮票揭下来，压在台灯底下",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 8
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "看久了，那只鸟有点像沈舟。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "paper.1",
+  "catches": []
+ },
+ {
+  "id": "sd_backrow_kid",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 36,
+   "maxAge": 54,
+   "flags": [
+    "sd_backrow"
+   ],
+   "notFlags": [
+    "left_city"
+   ]
+  },
+  "title": "三十八分",
+  "text": "修车铺打烊早。后排那位领着孩子来敲门，捏着张三十八分的卷子，手上还有机油。",
+  "options": [
+   {
+    "id": "teach",
+    "text": "腾出桌子，从头讲",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "energy": -8,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "孩子听懂了。后排那位先叹了口气：「原来是这么回事。」"
+   },
+   {
+    "id": "both",
+    "text": "叫大人也坐下，一块儿听",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.4,
+      "mood": 8
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "二十来年了，后排那位头一回坐到了你前头。"
+   },
+   {
+    "id": "same",
+    "text": "说：我也考过三十八",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "孩子抬起头，把卷子铺平了。大人在后头直冲你使眼色。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "backrow.2",
+  "catches": []
+ },
+ {
+  "id": "sd_asked",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "work": {
+    "p": "study",
+    "m": "q",
+    "old": 18
+   },
+   "minAge": 42,
+   "maxAge": 57
+  },
+  "title": "谁头一个问的",
+  "text": "外国杂志上，有人做出了你写在台历背面的那个问题。末尾说：最早谁问的，查不到了。",
+  "options": [
+   {
+    "id": "write",
+    "text": "写封信去：是我",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 10
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "sd_ask_first"
+     ]
+    },
+    "after": "回信走了四十天。一张照片，满黑板外国字，当中三个是中文。"
+   },
+   {
+    "id": "clip",
+    "text": "剪下来，夹进台历里",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 8
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "夹在你写问题的那一天。两张纸，一张黄，一张白。"
+   },
+   {
+    "id": "more",
+    "text": "往下看，后头还有个问题",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.5,
+      "mood": 8
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "你又找了一张台历，翻过来，写在背面。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "asked.1",
+  "catches": []
+ },
+ {
+  "id": "sd_heirs",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "work": {
+    "p": "study",
+    "m": "first",
+    "old": 12
+   },
+   "minAge": 42,
+   "maxAge": 57
+  },
+  "title": "站了半走廊",
+  "text": "你头一个学生，如今也带学生了。领来一串人，站了半条走廊，挨个叫你太老师。",
+  "options": [
+   {
+    "id": "names",
+    "text": "掏出笔，挨个记名字",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 8
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "记了十一个。末一个凑过来看：「我那个字，您少写了一点。」"
+   },
+   {
+    "id": "tell",
+    "text": "讲那位当年错的头一道题",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 9
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "一走廊的人都笑。你那个学生也笑，耳朵红了。"
+   },
+   {
+    "id": "eat",
+    "text": "说：都别站着，吃饭去",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 9
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "拼了三张桌子。吃到一半，又拿筷子蘸着汤画起来了。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "pupil.1",
+  "catches": []
+ },
+ {
+  "id": "sd_shen_kid",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 45,
+   "maxAge": 57,
+   "flags": [
+    "sd_shen",
+    "pu_study_7"
+   ]
+  },
+  "title": "有什么用",
+  "text": "沈舟领着孩子来串门，把孩子往前一推：「你问这位，念书到底有什么用。」",
+  "options": [
+   {
+    "id": "none",
+    "text": "说：没什么用，好玩",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "孩子头一回抬起头：「好玩？」你说：「坐下，给你看一个。」"
+   },
+   {
+    "id": "show",
+    "text": "拿一把筷子，搭了座桥",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.2,
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "搁上一个碗，没塌。孩子接着往上摞，摞到了第六个。"
+   },
+   {
+    "id": "ask",
+    "text": "反问孩子：你爱干什么",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "孩子说，爱拆闹钟。你把自家那个递了过去。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "shencall.2",
+  "catches": []
+ },
+ {
   "id": "sd_box",
   "kind": "solo",
   "stage": "old",
@@ -114983,6 +121784,716 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "resonance": null,
   "dissonance": null,
   "arc": "oldclass.1",
+  "catches": []
+ },
+ {
+  "id": "sd_lamp_again",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "near": true,
+   "alone": false,
+   "minAge": 60,
+   "maxAge": 80,
+   "flags": [
+    "p_known"
+   ],
+   "notFlags": [
+    "p_estranged"
+   ],
+   "ta": {
+    "flags": [
+     "pu_study_7"
+    ]
+   }
+  },
+  "title": "那扇窗",
+  "text": "三点了，TA 那扇窗又亮着。趴着的样子，跟十几岁时一样。",
+  "options": [
+   {
+    "id": "milk",
+    "text": "焐一袋奶，送过去",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {
+      "close": 2
+     },
+     "flags": []
+    },
+    "after": "TA 摘下花镜看了你半天：「你怎么还不睡？」"
+   },
+   {
+    "id": "light",
+    "text": "也把灯点上，陪着",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {
+      "close": 2
+     },
+     "flags": []
+    },
+    "after": "两盏灯亮到天快亮。谁也没先关。"
+   },
+   {
+    "id": "stone",
+    "text": "扔一颗小石子",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 7
+     },
+     "other": {},
+     "bond": {
+      "close": 1
+     },
+     "flags": []
+    },
+    "after": "没扔准，砸着了别人家。那家开灯，骂了一句。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "lamp_ta.2",
+  "catches": []
+ },
+ {
+  "id": "sd_sheet",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "work": {
+    "p": "study",
+    "seen": "sd_stack"
+   },
+   "minAge": 60,
+   "maxAge": 76,
+   "flags": [
+    "sd_sheet"
+   ]
+  },
+  "title": "柜子后头",
+  "text": "挪柜子，后头掉出一张卷子，是你的。末一道空着。",
+  "options": [
+   {
+    "id": "do",
+    "text": "翻过来，把它做完",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.3,
+      "mood": 8
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "做了两天。你在右上角，给自己添了十二分。"
+   },
+   {
+    "id": "ring",
+    "text": "打电话，念给沈舟听",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 8
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "沈舟听完半天没言语，末了说：「这题出错了。」"
+   },
+   {
+    "id": "wall",
+    "text": "贴在一进门的墙上",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "来串门的都站着看，看完都说：这道我会。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "sheets.2",
+  "catches": []
+ },
+ {
+  "id": "sd_err_back",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "work": {
+    "p": "study",
+    "seen": "sd_stall"
+   },
+   "minAge": 60,
+   "maxAge": 84,
+   "flags": [
+    "sd_err_left"
+   ]
+  },
+  "title": "还东西",
+  "text": "有人上门，还你一本错题本，说是靠它考上的。",
+  "options": [
+   {
+    "id": "ask",
+    "text": "问：哪道最难",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 8
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "那人翻到后头：「这三十页，是我们一个一个接着写的。」"
+   },
+   {
+    "id": "pass",
+    "text": "说：别还我，再借出去",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 9
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "sd_err_on"
+     ]
+    },
+    "after": "第二年又有人来敲门，抱着的还是那本，又厚了一指。"
+   },
+   {
+    "id": "tea",
+    "text": "留下喝杯茶",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.2,
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "那人坐得笔直，像等着你发卷子。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "errbook.2",
+  "catches": []
+ },
+ {
+  "id": "sd_pass_on",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "work": {
+    "p": "study",
+    "seen": "sd_flyleaf"
+   },
+   "minAge": 63,
+   "maxAge": 86
+  },
+  "title": "就在架上",
+  "text": "楼里的孩子来问题，问到天黑。老师送的那本书，就在架上。",
+  "options": [
+   {
+    "id": "sign",
+    "text": "写上自己的名，送出去",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 9
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "sd_gift_on"
+     ]
+    },
+    "after": "孩子没走，就在你桌上摊开了。你起来给倒了杯水。"
+   },
+   {
+    "id": "lend",
+    "text": "借，说好做完再还",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "半年后还回来，扉页那道题底下，多了一行铅笔字。"
+   },
+   {
+    "id": "keep",
+    "text": "自己再翻一遍",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.2,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "从头做起。又卡在第三步，跟二十来岁那回一样。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "teacher.3",
+  "catches": []
+ },
+ {
+  "id": "sd_errata",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "work": {
+    "p": "study",
+    "seen": "sd_island"
+   },
+   "minAge": 60,
+   "maxAge": 76
+  },
+  "title": "错了一处",
+  "text": "有人来信，说《{work}》错了一处。算了一夜，真错了。",
+  "options": [
+   {
+    "id": "print",
+    "text": "登一条更正，写上自己的名",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mood": 8
+     },
+     "other": {},
+     "bond": {},
+     "flags": [
+      "sd_errata"
+     ]
+    },
+    "after": "沈舟来电话：「你这辈子，就数这半页写得好。」"
+   },
+   {
+    "id": "thank",
+    "text": "写信去谢人家",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.2,
+      "mood": 8
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "回信里夹着张照片。那人站得笔直，手里举着你的信。"
+   },
+   {
+    "id": "on",
+    "text": "从那一处，接着做",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.4,
+      "mood": 9
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "错的那一处拐进去，里头还有一条路。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "paper.2",
+  "catches": []
+ },
+ {
+  "id": "sd_cart",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "work": {
+    "p": "study",
+    "seen": "sd_train"
+   },
+   "minAge": 63,
+   "maxAge": 86
+  },
+  "title": "三轮车上",
+  "text": "收废品的三轮上有本你写的书，末页写满了孩子的算式。",
+  "options": [
+   {
+    "id": "red",
+    "text": "买回来，拿红笔批了",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 7
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "错了两处。批完了，不知道该还给谁。"
+   },
+   {
+    "id": "who",
+    "text": "问：这是哪家的",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.2,
+      "mood": 8
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "顺着找过去，开门的是个大小伙子：「我就是看它学的。」"
+   },
+   {
+    "id": "sign",
+    "text": "末页签个名，放回去",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "mood": 8
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "三轮走远了，喇叭还喊着：旧书，旧报纸。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "mybook.2",
+  "catches": []
+ },
+ {
+  "id": "sd_draft",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "work": {
+    "p": "study",
+    "m": "draw",
+    "with": true,
+    "old": 20
+   },
+   "alone": false,
+   "minAge": 60,
+   "maxAge": 86,
+   "flags": [
+    "p_known"
+   ],
+   "notFlags": [
+    "p_estranged"
+   ]
+  },
+  "title": "两种笔迹",
+  "text": "词典里掉出张草稿，两种笔迹，箭头指来指去。",
+  "options": [
+   {
+    "id": "again",
+    "text": "拿给 TA，再讲一遍",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 9
+     },
+     "other": {},
+     "bond": {
+      "close": 2
+     },
+     "flags": []
+    },
+    "after": "TA 说：「当年头一遍我就听懂了，就是想让你多讲会儿。」"
+   },
+   {
+    "id": "walk",
+    "text": "自己顺着箭头走一遍",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 8
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "走到末一个箭头，指的是页边三个小字：饿了吗。"
+   },
+   {
+    "id": "back",
+    "text": "夹回原来那页",
+    "tags": [
+     "solitude"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "那一页查的是「懂」。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "draft.1",
+  "catches": []
+ },
+ {
+  "id": "sd_roll",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "work": {
+    "p": "study",
+    "seen": "sd_heirs"
+   },
+   "minAge": 68,
+   "maxAge": 92
+  },
+  "title": "站到楼道里",
+  "text": "你过生日。学生来了一屋子，还有的在门外头站着。",
+  "options": [
+   {
+    "id": "roll",
+    "text": "照着老花名册，点一遍",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mood": 9
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "点到一个，没人应。屋里静了一会儿，你接着往下点。"
+   },
+   {
+    "id": "quiz",
+    "text": "出道题，会的先吃蛋糕",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 10
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "蜡烛都化了，也没人做出来。你说：「我也不会。」"
+   },
+   {
+    "id": "look",
+    "text": "坐着，一张脸一张脸看",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 9
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "有几张得想一会儿。先想起来的，都是他们写的字。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "pupil.2",
+  "catches": []
+ },
+ {
+  "id": "sd_shen_last",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 77,
+   "maxAge": 95,
+   "flags": [
+    "sd_shen",
+    "pu_study_7"
+   ]
+  },
+  "title": "末一道",
+  "text": "沈舟不大认得人了，见了你张口就问：「末一道，你怎么算的？」",
+  "options": [
+   {
+    "id": "ground",
+    "text": "捡颗石子，写在地上",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "沈舟蹲下来，也捡了一颗，在你错的地方点了三下。"
+   },
+   {
+    "id": "tell",
+    "text": "挨着坐下，从头讲",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "mood": 8
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "讲完了，沈舟说：「我会。我就是想听你讲一遍。」"
+   },
+   {
+    "id": "ask",
+    "text": "反问：你怎么算的",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "沈舟从头说到尾，一步没错。说完问：「您是哪位？」"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "shencall.3",
   "catches": []
  },
  {
@@ -115517,9 +123028,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   },
   "catches": [],
   "talk": "agree"
- }
-];
-var CONTENT_EVENTS_5: Content["events"] = [
+ },
  {
   "id": "f_head_meter",
   "kind": "solo",
@@ -133215,7 +140724,9 @@ var CONTENT_EVENTS_5: Content["events"] = [
   "resonance": null,
   "dissonance": null,
   "catches": []
- },
+ }
+];
+var CONTENT_EVENTS_6: Content["events"] = [
  {
   "id": "y_retake",
   "kind": "solo",
@@ -142410,9 +149921,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
   },
   "catches": [],
   "talk": "agree"
- }
-];
-var CONTENT_EVENTS_6: Content["events"] = [
+ },
  {
   "id": "pl_ln_cut",
   "kind": "mirror",
@@ -152778,7 +160287,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "fe608c432464",
+ "version": "749173ae0ba3",
  "drama": {
   "recall": {
    "letter": {
@@ -181666,6 +189175,36 @@ var CONTENT: Content = {
     }
    },
    {
+    "id": "e_lv_half",
+    "title": "一人半副",
+    "text": "两家门当间那副春联，一边一种字。先是一边胖一边瘦，后来越写越像。末了一年，路过的都当是一个人写的。",
+    "requires": {
+     "flags": [
+      "ik_pair",
+      "rx_lv_layers"
+     ],
+     "minClose": 45
+    },
+    "apart": {
+     "text": "两家门当间那副春联，一边一种字。有一年只贴出来半副，另外半边空着，那圈旧红印还在。谁也没去补。"
+    }
+   },
+   {
+    "id": "e_lv_tile",
+    "title": "两块磨白的砖",
+    "text": "厨房当中两块地砖，磨得比别处白。没有音乐，锅咕嘟咕嘟地响，两个人站着晃一晃，就算跳过一支了。",
+    "requires": {
+     "flags": [
+      "rx_lv_tile",
+      "dn_paid"
+     ],
+     "minClose": 45
+    },
+    "apart": {
+     "text": "厨房当中两块地砖，磨得比别处白。后来一个人站在上头等水开，脚尖还往外让半步，像怕踩着谁。"
+    }
+   },
+   {
     "id": "e_puppet",
     "title": "往后走半步",
     "text": "每逢开场，鼓槌还没落，小毛驴就往后退半步。台下的孩子等的就是这半步。哪回走对了，底下倒不乐意了。",
@@ -182725,6 +190264,46 @@ var CONTENT: Content = {
     }
    },
    {
+    "id": "l_sd_errata",
+    "title": "半页更正",
+    "text": "{name} 末一篇文章只有半页，改的是自己年轻时候的一处错。沈舟说，这辈子就数这半页写得好。",
+    "requires": {
+     "flags": [
+      "sd_errata"
+     ]
+    }
+   },
+   {
+    "id": "l_sd_flyleaf",
+    "title": "扉页",
+    "text": "{name} 送出去的那本书，扉页上后来有了四个名字。那道题还空着，铅笔印一年比一年厚。",
+    "requires": {
+     "flags": [
+      "sd_gift_on"
+     ]
+    }
+   },
+   {
+    "id": "l_sd_errbook",
+    "title": "错题本",
+    "text": "{name} 的错题本还在外头传着，换过两回书皮。头一页还是那行字：这道，我错过四回。",
+    "requires": {
+     "flags": [
+      "sd_err_on"
+     ]
+    }
+   },
+   {
+    "id": "l_sd_asked",
+    "title": "头一个问的",
+    "text": "{name} 没做出来过那道题。可后来的书上都写着，那道题，是 {name} 头一个问的。",
+    "requires": {
+     "flags": [
+      "sd_ask_first"
+     ]
+    }
+   },
+   {
     "id": "l_prof",
     "title": "末一堂课",
     "text": "{name} 讲完末一堂课，拿起板擦。底下有个学生喊：先别擦。黑板就那么留了三天。",
@@ -183243,6 +190822,26 @@ var CONTENT: Content = {
     }
    },
    {
+    "id": "l_lv_ink",
+    "title": "门上的字",
+    "text": "{name} 写了一辈子字，没几张在自己家。一栋楼的门上，几条街的招牌上，抬头就是。有人不认识 {name}，认识那一捺。",
+    "requires": {
+     "flags": [
+      "pu_ink_8"
+     ]
+    }
+   },
+   {
+    "id": "l_lv_dance",
+    "title": "脚尖还在动",
+    "text": "{name} 跳了一辈子舞，从收音机跟前跳到台上，又跳回厨房里。后来坐着的时候多了，音乐一响，看脚尖就知道是 {name}。",
+    "requires": {
+     "flags": [
+      "pu_dance_8"
+     ]
+    }
+   },
+   {
     "id": "l_lv_days",
     "title": "会过日子",
     "text": "{name} 没干过什么惊天动地的事。菜做得香，花开得旺，棋下得慢，照片洗得清楚。街坊提起来，说，那是个会过日子的人。",
@@ -183561,6 +191160,16 @@ var CONTENT: Content = {
     }
    },
    {
+    "id": "l_sp_shoe",
+    "title": "湿着的鞋",
+    "text": "{name} 二十来岁下河拽上来过一个孩子，鞋都没脱。后来那孩子也教人游泳，头一堂课总先讲这双鞋。",
+    "requires": {
+     "flags": [
+      "rx_sp_sw_shoe"
+     ]
+    }
+   },
+   {
     "id": "l_sp_gave",
     "title": "说好是借的",
     "text": "{name} 练了一辈子，老了把那套家什借给楼下一个孩子。那孩子后来也长大了，每回来都说，还没还您呢。",
@@ -183588,6 +191197,29 @@ var CONTENT: Content = {
     "requires": {
      "flags": [
       "sp_mara",
+      "pl_sport_8"
+     ]
+    }
+   },
+   {
+    "id": "l_sp_draw",
+    "title": "三十年一场",
+    "text": "{name} 十几岁那年有一场没分出输赢，欠了三十来年，那个人又找上门来，接着比完了。谁赢的，两个人都不说。",
+    "requires": {
+     "flags": [
+      "rx_sp_draw",
+      "pl_sport_8",
+      "rx_sp_book"
+     ]
+    }
+   },
+   {
+    "id": "l_sp_owing",
+    "title": "还差一场",
+    "text": "{name} 跟人欠着一场，从十几岁欠到头发白。碰见了都说改天，改天了一辈子，谁也没舍得把它打完。",
+    "requires": {
+     "flags": [
+      "rx_sp_owing",
       "pl_sport_8"
      ]
     }
@@ -187606,6 +195238,8 @@ var CONTENT: Content = {
    "e_wj_sign": "一块招牌，两个人守着。",
    "e_two_names_book": "一个写，一个画，做成一本。",
    "e_lv_door": "门框上的正字，刷墙绕了过去。",
+   "e_lv_half": "春联一人写半副，写了很多年。",
+   "e_lv_tile": "厨房里有两块磨白的砖。",
    "e_lv_spoon": "一个做饭，一个照相。",
    "e_white_hair": "成了一家，到老还亲。",
    "e_star": "天上有一颗，叫 TA 的小名。",
@@ -187679,6 +195313,10 @@ var CONTENT: Content = {
    "l_field_bridge": "画了一座桥，天天有人过。",
    "l_field_med": "下了班，还有五个号。",
    "l_field_word": "认出了一个没人认得的字。",
+   "l_sd_errata": "老了，登过一条更正。",
+   "l_sd_flyleaf": "老师送的书，又送了出去。",
+   "l_sd_errbook": "错过的题，传了几十年。",
+   "l_sd_asked": "有个问题，是头一个问的。",
    "l_prof": "书念到了头，又讲了几十年。",
    "l_lab": "念书念了一辈子，没念够。",
    "l_quit": "念到第三年，不念了。",
@@ -187692,6 +195330,9 @@ var CONTENT: Content = {
    "l_sp_whistle": "省队退下来，留下带孩子。",
    "l_sp_plain": "进过省队，没跟人提过。",
    "l_sp_cut": "试训三天，在楼下打了一辈子。",
+   "l_sp_shoe": "下河救过一个孩子，后来又碰上了。",
+   "l_sp_draw": "欠了三十年的一场，接着比完了。",
+   "l_sp_owing": "有一场欠了一辈子，没舍得打完。",
    "l_sp_gave": "练到了头，家什借给了楼下的孩子。",
    "l_sp_last": "有个比了半辈子的对手。",
    "l_sp_mara": "跑完过马拉松，不止一回。",
@@ -187725,6 +195366,8 @@ var CONTENT: Content = {
    "l_lv_cook": "饭点从来不关门。",
    "l_lv_grow": "花送出去的比留下的多。",
    "l_lv_chess": "下了一辈子棋，越下越慢。",
+   "l_lv_ink": "有一笔字，满街的人都认得。",
+   "l_lv_dance": "坐着的时候，脚尖也没停。",
    "l_lv_photo": "照了一辈子别人。",
    "l_lv_days": "街坊都说会过日子。",
    "l_fw_sing_out": "唱了一辈子，晚会年年请。",
@@ -212441,6 +220084,20 @@ var CONTENT: Content = {
      "grind": "照了三卷，末一张，成了",
      "ask": "人家说，再往前走两步，就两步",
      "leave": "两天没带相机，满眼都是照片"
+    },
+    "ink": {
+     "stuck": "笔画都对，合在一块儿，就是不像个字",
+     "wait": "看着檐下的水往下滴，手里那一竖直了",
+     "grind": "一刀纸写完，末一张，站住了",
+     "ask": "人家没说话，把你的笔往后挪了一寸",
+     "leave": "两天没碰墨，再写，手轻了"
+    },
+    "dance": {
+     "stuck": "步子都会，连起来就像在找东西",
+     "wait": "等车的时候脚自己动了，动对了",
+     "grind": "同一个转身，转了八十遍，不晃了",
+     "ask": "人家拿两根手指头，把你下巴抬高了一点",
+     "leave": "歇了两天，音乐一响，肩膀先松了"
     }
    }
   },
@@ -213233,6 +220890,56 @@ var CONTENT: Content = {
    {
     "p": "cook",
     "text": "想起小时候一个味儿，手跟着动了",
+    "spark": true
+   },
+   {
+    "p": "ink",
+    "text": "墨里落进一片叶子，正好压着纸",
+    "mood": 5
+   },
+   {
+    "p": "ink",
+    "text": "过路的把你写的念出了声，念对了",
+    "spark": true
+   },
+   {
+    "p": "ink",
+    "text": "纸角让风掀起来，拿苹果压住了",
+    "mood": 5
+   },
+   {
+    "p": "ink",
+    "text": "洗笔的水里开了一朵黑花",
+    "mood": 6
+   },
+   {
+    "p": "ink",
+    "text": "有个孩子问，这个字为什么有尾巴",
+    "spark": true
+   },
+   {
+    "p": "dance",
+    "text": "楼下敲了敲暖气，敲在拍子上",
+    "spark": true
+   },
+   {
+    "p": "dance",
+    "text": "影子在墙上，比人慢了半拍",
+    "mood": 5
+   },
+   {
+    "p": "dance",
+    "text": "一个小娃娃在旁边跟着蹲，蹲下起不来了",
+    "mood": 7
+   },
+   {
+    "p": "dance",
+    "text": "鞋带松了，就势转了一圈",
+    "mood": 5
+   },
+   {
+    "p": "dance",
+    "text": "拎着菜的站住看，脚尖在点地",
     "spark": true
    },
    {
@@ -214136,6 +221843,126 @@ var CONTENT: Content = {
    {
     "line": "sport",
     "text": "出完汗去{place}吹风。"
+   },
+   {
+    "line": "sport",
+    "text": "{place}那伙人准在议论我。"
+   },
+   {
+    "line": "sport",
+    "text": "{who}说我这架势像回事。"
+   },
+   {
+    "line": "sport",
+    "text": "输给过{who}，记着呢。"
+   },
+   {
+    "line": "sport",
+    "text": "{when}也没落下过。"
+   },
+   {
+    "line": "sport",
+    "text": "练完请{who}喝汽水。"
+   },
+   {
+    "line": "sport",
+    "text": "{thing}都比我站得稳。"
+   },
+   {
+    "line": "sport",
+    "text": "绕{place}再来一圈都行。"
+   },
+   {
+    "line": "sport",
+    "text": "{when}那场，赢得悬。"
+   },
+   {
+    "line": "sport",
+    "text": "{who}家的狗也跟着跑。"
+   },
+   {
+    "line": "sport",
+    "text": "腿沉得像绑了{thing}。"
+   },
+   {
+    "line": "music",
+    "text": "{who}今天又来听了。"
+   },
+   {
+    "line": "music",
+    "text": "{thing}响起来也有调。"
+   },
+   {
+    "line": "music",
+    "text": "这句留到{when}再用。"
+   },
+   {
+    "line": "music",
+    "text": "{place}的回声真好。"
+   },
+   {
+    "line": "read",
+    "text": "{who}也该看看这页。"
+   },
+   {
+    "line": "read",
+    "text": "{thing}还能这么写。"
+   },
+   {
+    "line": "read",
+    "text": "{when}看最合适。"
+   },
+   {
+    "line": "read",
+    "text": "像在{place}见过这个人。"
+   },
+   {
+    "line": "paint",
+    "text": "{thing}的影子是蓝的。"
+   },
+   {
+    "line": "paint",
+    "text": "{who}的侧脸好画。"
+   },
+   {
+    "line": "paint",
+    "text": "{when}的光留不住。"
+   },
+   {
+    "line": "paint",
+    "text": "{place}缺一棵树。"
+   },
+   {
+    "line": "live",
+    "text": "{who}上回说淡了。"
+   },
+   {
+    "line": "live",
+    "text": "{when}那回可没这么顺。"
+   },
+   {
+    "line": "live",
+    "text": "{thing}别搁这儿，碍手。"
+   },
+   {
+    "line": "live",
+    "text": "学会了，教给{who}。"
+   },
+   {
+    "line": "study",
+    "text": "{who}都比我算得快。"
+   },
+   {
+    "line": "study",
+    "text": "{thing}也能出道题。"
+   },
+   {
+    "line": "study",
+    "text": "{when}以前弄明白它。"
+   },
+   {
+    "line": "study",
+    "text": "去{place}路上接着想。"
    },
    {
     "line": "work",
@@ -215620,6 +223447,153 @@ var CONTENT: Content = {
     ]
    },
    {
+    "id": "ak_ik_wish",
+    "p": "ink",
+    "text": "有人站了半天，问能不能替写个福字。",
+    "options": [
+     {
+      "label": "写个大的",
+      "text": "双手托着走的，下台阶都没低头看。",
+      "mood": 9
+     },
+     {
+      "label": "握着手，一块儿写",
+      "text": "歪了一点。人家说，自己写的，福气大。",
+      "spark": true
+     }
+    ]
+   },
+   {
+    "id": "ak_ik_blot",
+    "p": "ink",
+    "text": "一滴墨掉在写好的纸上，就在正当中。",
+    "options": [
+     {
+      "label": "改成一只鸟",
+      "text": "添了两笔翅膀。这张反倒被人要走了。",
+      "spark": true
+     },
+     {
+      "label": "重写一张",
+      "text": "第二张比头一张好，墨点立了功。",
+      "xp": 14
+     }
+    ]
+   },
+   {
+    "id": "ak_ik_old",
+    "p": "ink",
+    "ages": [
+     14,
+     95
+    ],
+    "text": "有位老人看了会儿，说，你这一横，没站住。",
+    "options": [
+     {
+      "label": "请老人写一横",
+      "text": "就一横。一屋子的人都不说话了。",
+      "xp": 15
+     },
+     {
+      "label": "再写一横给看",
+      "text": "写到第九横，老人点了一下头，走了。",
+      "spark": true
+     }
+    ]
+   },
+   {
+    "id": "ak_ik_ta",
+    "p": "ink",
+    "duo": true,
+    "text": "TA 趴在桌边看，说，写个我的名字呗。",
+    "options": [
+     {
+      "label": "好好写一个",
+      "text": "写完了 TA 没说话，把纸吹干，叠进兜里了。",
+      "close": 1.6
+     },
+     {
+      "label": "写在手心里",
+      "text": "痒得直躲。那天吃饭，TA 用的是另一只手。",
+      "close": 1.4,
+      "mood": 5
+     }
+    ]
+   },
+   {
+    "id": "ak_dn_kid",
+    "p": "dance",
+    "text": "有个孩子躲在柱子后头，学你的胳膊。",
+    "options": [
+     {
+      "label": "放慢了跳给看",
+      "text": "柱子后头，也慢下来了。",
+      "mood": 9
+     },
+     {
+      "label": "冲柱子招招手",
+      "text": "出来了，还拉出来另外两个。",
+      "spark": true
+     }
+    ]
+   },
+   {
+    "id": "ak_dn_song",
+    "p": "dance",
+    "text": "音乐停了，磁带绞住了。满场的人都站着。",
+    "options": [
+     {
+      "label": "拍手，接着跳",
+      "text": "一个人拍，后来一场人都拍。带子修好了没人管。",
+      "spark": true
+     },
+     {
+      "label": "拿铅笔卷带子",
+      "text": "卷了十分钟，再响起来，全场叫了一声好。",
+      "mood": 9
+     }
+    ]
+   },
+   {
+    "id": "ak_dn_step",
+    "p": "dance",
+    "ages": [
+     12,
+     80
+    ],
+    "text": "旁边那位跳错了，一直往你这边撞。",
+    "options": [
+     {
+      "label": "跟着错",
+      "text": "你也往那边拐，两个人倒跳齐了。",
+      "mood": 10
+     },
+     {
+      "label": "小声数给听",
+      "text": "数到第三遍，对上了。散场塞给你一块糖。",
+      "xp": 14
+     }
+    ]
+   },
+   {
+    "id": "ak_dn_ta",
+    "p": "dance",
+    "duo": true,
+    "text": "曲子完了，手还搭着。TA 说，下一支什么。",
+    "options": [
+     {
+      "label": "随便，都行",
+      "text": "下一支是快的。两个人慢慢跳完了。",
+      "close": 1.6
+     },
+     {
+      "label": "还放刚才那支",
+      "text": "倒带的声音吱吱响，谁也没把手放下来。",
+      "close": 1.5
+     }
+    ]
+   },
+   {
     "id": "ak_folk_stool",
     "line": "folk",
     "text": "隔壁大妈塞给你一把瓜子，让你坐下。",
@@ -215667,6 +223641,440 @@ var CONTENT: Content = {
       "label": "端两碗水过去",
       "text": "喝完水，谁也想不起刚才吵到哪句了。",
       "mood": 9
+     }
+    ]
+   },
+   {
+    "id": "ak_v_lend",
+    "text": "{who}来借{thing}，说晚上就还。",
+    "options": [
+     {
+      "label": "借了",
+      "text": "晚上真还来了，还多带了两个橘子。",
+      "mood": 8
+     },
+     {
+      "label": "说正用着",
+      "text": "{who}说那我等等，在边上看了一会儿。",
+      "spark": true
+     }
+    ]
+   },
+   {
+    "id": "ak_v_lost",
+    "text": "{who}满楼找{thing}，问你见着没有。",
+    "options": [
+     {
+      "label": "帮着找",
+      "text": "在{place}找着了。{who}一路谢到家门口。",
+      "mood": 9
+     },
+     {
+      "label": "说没见着",
+      "text": "过了一会儿，听见楼下喊，找着了。",
+      "xp": 12
+     }
+    ]
+   },
+   {
+    "id": "ak_v_place",
+    "text": "{who}说{place}今天热闹，叫你一块儿去。",
+    "options": [
+     {
+      "label": "去看一眼",
+      "text": "站了十分钟，笑了八分钟。",
+      "mood": 10
+     },
+     {
+      "label": "回来讲给我听",
+      "text": "{who}回来讲了半天，比去了还热闹。",
+      "spark": true
+     }
+    ]
+   },
+   {
+    "id": "ak_v_news",
+    "text": "{who}说{place}要拆了，问你听说没有。",
+    "options": [
+     {
+      "label": "放下手去看看",
+      "text": "还没拆。你站那儿，多看了几眼。",
+      "mood": 7
+     },
+     {
+      "label": "把它记下来",
+      "text": "手上做着，心里一直是{place}的样子。",
+      "spark": true
+     }
+    ]
+   },
+   {
+    "id": "ak_v_fix",
+    "home": true,
+    "text": "{who}抱来个坏了的{thing}，说你手巧。",
+    "options": [
+     {
+      "label": "给看看",
+      "text": "拧了两下，好了。{who}非要留下几个钱。",
+      "mood": 5,
+      "money": 2
+     },
+     {
+      "label": "先搁这儿",
+      "text": "搁在窗台上，做一会儿，看它一眼。",
+      "xp": 12
+     }
+    ]
+   },
+   {
+    "id": "ak_v_guess",
+    "text": "{who}和人打赌，赌你手上这个今天做不做得完。",
+    "options": [
+     {
+      "label": "赌做得完",
+      "text": "真做完了。{who}赢了一顿早点，分你一半。",
+      "spark": true
+     },
+     {
+      "label": "说不好说",
+      "text": "两边都急了，围着你看了半天。",
+      "mood": 8
+     }
+    ]
+   },
+   {
+    "id": "ak_v_smell",
+    "home": true,
+    "text": "{place}那边飘来一阵香，肚子叫了一声。",
+    "options": [
+     {
+      "label": "出去买一份",
+      "text": "烫嘴，站在路边吃完的。",
+      "mood": 11,
+      "money": -1
+     },
+     {
+      "label": "闻着接着来",
+      "text": "越闻越精神，手也快了。",
+      "xp": 14
+     }
+    ]
+   },
+   {
+    "id": "ak_v_when",
+    "text": "{who}问你记不记得{when}那回。",
+    "options": [
+     {
+      "label": "记得",
+      "text": "两个人把那回又说了一遍，说得不一样。",
+      "mood": 9
+     },
+     {
+      "label": "你先说",
+      "text": "{who}说着，你做着，都没耽误。",
+      "xp": 12
+     }
+    ]
+   },
+   {
+    "id": "ak_v_kid",
+    "text": "楼下的孩子拿{thing}当宝贝，问你换不换。",
+    "options": [
+     {
+      "label": "换",
+      "text": "换来一颗玻璃珠。孩子跑得飞快，怕你反悔。",
+      "mood": 9
+     },
+     {
+      "label": "教孩子怎么玩",
+      "text": "教着教着，自己先想出个新主意。",
+      "spark": true
+     }
+    ]
+   },
+   {
+    "id": "ak_v_quiet",
+    "text": "{who}路过，说你今天看着没精神。",
+    "options": [
+     {
+      "label": "歇一会儿",
+      "text": "靠着坐了一刻钟，眼睛亮了。",
+      "mood": 10
+     },
+     {
+      "label": "越做越有精神",
+      "text": "{who}再路过的时候，说这回对了。",
+      "xp": 14
+     }
+    ]
+   },
+   {
+    "id": "ak_v_sell",
+    "text": "{who}要卖{thing}，问你收不收。",
+    "options": [
+     {
+      "label": "收下",
+      "text": "也不知道有什么用，看着高兴。",
+      "mood": 10,
+      "money": -2
+     },
+     {
+      "label": "帮着吆喝一声",
+      "text": "喊了一嗓子，真来人了。",
+      "mood": 6
+     }
+    ]
+   },
+   {
+    "id": "ak_v_letter",
+    "home": true,
+    "text": "有封信送错了，是{place}那边{who}的。",
+    "options": [
+     {
+      "label": "给送过去",
+      "text": "{who}拆开当场就念了，念给你听的。",
+      "mood": 9
+     },
+     {
+      "label": "等人来取",
+      "text": "傍晚有人来敲门，信在桌上放得好好的。",
+      "xp": 12
+     }
+    ]
+   },
+   {
+    "id": "ak_v_wait",
+    "text": "{who}在等人，问能不能在你这儿坐会儿。",
+    "options": [
+     {
+      "label": "拿把椅子",
+      "text": "坐了一下午，人没来，{who}倒不急了。",
+      "mood": 8
+     },
+     {
+      "label": "你坐你的",
+      "text": "旁边有个人喘气，做得比平常稳。",
+      "spark": true
+     }
+    ]
+   },
+   {
+    "id": "ak_v_photo",
+    "text": "{who}翻出张老照片，问你这是不是{place}。",
+    "options": [
+     {
+      "label": "凑过去看",
+      "text": "是{place}，那棵树还没这么高。",
+      "mood": 9
+     },
+     {
+      "label": "等手上这点完了",
+      "text": "做完再看，{who}已经认出三个人来了。",
+      "xp": 12
+     }
+    ]
+   },
+   {
+    "id": "ak_v_mu_what",
+    "line": "music",
+    "text": "{who}问，能不能来一段像{thing}的。",
+    "options": [
+     {
+      "label": "试试",
+      "text": "像不像不知道，{who}笑得蹲下了。",
+      "mood": 10
+     },
+     {
+      "label": "记下来慢慢想",
+      "text": "想着想着，出来一句没听过的。",
+      "spark": true
+     }
+    ]
+   },
+   {
+    "id": "ak_v_mu_where",
+    "line": "music",
+    "text": "{who}说在{place}听见了你昨天那段。",
+    "options": [
+     {
+      "label": "问哼得对不对",
+      "text": "{who}哼了一遍，错的那处比原来好听。",
+      "spark": true
+     },
+     {
+      "label": "当面再来一遍",
+      "text": "这一遍，比昨天那遍稳。",
+      "xp": 14
+     }
+    ]
+   },
+   {
+    "id": "ak_v_mu_stop",
+    "line": "music",
+    "text": "{who}敲墙，说{when}那段能不能再来一回。",
+    "options": [
+     {
+      "label": "再来一回",
+      "text": "墙那头跟着打拍子，打得挺准。",
+      "mood": 10
+     },
+     {
+      "label": "来个新的",
+      "text": "安静了一会儿，又敲了三下。",
+      "xp": 14
+     }
+    ]
+   },
+   {
+    "id": "ak_v_rd_what",
+    "line": "read",
+    "text": "{who}问，书里有没有写{thing}的。",
+    "options": [
+     {
+      "label": "翻给看看",
+      "text": "真有，在第六十页。{who}站着看完了。",
+      "mood": 9
+     },
+     {
+      "label": "说我来写一个",
+      "text": "写了半页，写得比找着的好玩。",
+      "spark": true
+     }
+    ]
+   },
+   {
+    "id": "ak_v_rd_end",
+    "line": "read",
+    "text": "{who}看过这本，忍不住要说结局。",
+    "options": [
+     {
+      "label": "捂上耳朵",
+      "text": "{who}憋得脸都红了，走了。",
+      "xp": 14
+     },
+     {
+      "label": "你说吧",
+      "text": "说的是另外一本。",
+      "mood": 11
+     }
+    ]
+   },
+   {
+    "id": "ak_v_pt_in",
+    "line": "paint",
+    "text": "{who}问，能不能把{thing}也画进去。",
+    "options": [
+     {
+      "label": "画进去",
+      "text": "画在角上，{who}每回都先找它。",
+      "mood": 9
+     },
+     {
+      "label": "把人也画上",
+      "text": "{who}一动不敢动，坐了一个钟头。",
+      "spark": true
+     }
+    ]
+   },
+   {
+    "id": "ak_v_pt_col",
+    "line": "paint",
+    "text": "{who}说，{place}{when}不是这个颜色。",
+    "options": [
+     {
+      "label": "去看一眼",
+      "text": "真不是。回来改了，一下就对了。",
+      "xp": 14
+     },
+     {
+      "label": "就要这个颜色",
+      "text": "{who}看久了，说好像也对。",
+      "mood": 9
+     }
+    ]
+   },
+   {
+    "id": "ak_v_sp_bet",
+    "line": "sport",
+    "text": "{who}说，跑到{place}再回来，数到二百。",
+    "options": [
+     {
+      "label": "跑",
+      "text": "数到一百九十。{who}说数快了。",
+      "xp": 14
+     },
+     {
+      "label": "你跟我一块儿",
+      "text": "{who}跑了一半，坐下给你数。",
+      "mood": 10
+     }
+    ]
+   },
+   {
+    "id": "ak_v_sp_see",
+    "line": "sport",
+    "text": "{who}说，{place}那边有个人比你厉害。",
+    "options": [
+     {
+      "label": "去会会",
+      "text": "真厉害。临走，人家教了一手。",
+      "spark": true
+     },
+     {
+      "label": "先练自己的",
+      "text": "想着那位，多练了两组。",
+      "xp": 14
+     }
+    ]
+   },
+   {
+    "id": "ak_v_st_q",
+    "line": "study",
+    "text": "{who}拿来一道题，说是{place}墙上贴的。",
+    "options": [
+     {
+      "label": "一块儿做",
+      "text": "做了半天，题抄错了一个数。",
+      "mood": 9
+     },
+     {
+      "label": "记在本子上",
+      "text": "睡前想通的，披着衣服写下来。",
+      "spark": true
+     }
+    ]
+   },
+   {
+    "id": "ak_v_lv_try",
+    "line": "live",
+    "text": "{who}说，{when}得换个弄法，你信不信。",
+    "options": [
+     {
+      "label": "照着试试",
+      "text": "还真不一样。{who}得意了一下午。",
+      "spark": true
+     },
+     {
+      "label": "照自己的来",
+      "text": "弄完了请{who}看，{who}没话说。",
+      "xp": 14
+     }
+    ]
+   },
+   {
+    "id": "ak_v_lv_more",
+    "line": "live",
+    "text": "{who}问，下回能不能给自己也留一份。",
+    "options": [
+     {
+      "label": "现在就给",
+      "text": "{who}捧着走的，走得很慢。",
+      "mood": 11
+     },
+     {
+      "label": "教你自己弄",
+      "text": "{who}学会了，第二天端来给你尝。",
+      "xp": 12
      }
     ]
    }
@@ -215834,6 +224242,33 @@ var CONTENT: Content = {
      },
      "name": "十个岁数都记着棋",
      "done": "十个岁数的棋记在同一个本子上，头一盘是输的。"
+    },
+    {
+     "id": "al_yong",
+     "make": [
+      "ink",
+      "forever"
+     ],
+     "name": "把一个永字写好",
+     "done": "八笔的永字写成了。头一张描红也找出来，搁在边上。"
+    },
+    {
+     "id": "al_hall",
+     "make": [
+      "ink",
+      "hall"
+     ],
+     "name": "楼道里挂满自己的字",
+     "done": "从一楼看到顶楼，六岁那张挂在头一个，折痕都断了。"
+    },
+    {
+     "id": "al_line",
+     "make": [
+      "dance",
+      "street"
+     ],
+     "name": "领着一条街跳舞",
+     "done": "从胡同口跳到河边，公交车都停下来，多等了一站。"
     },
     {
      "id": "al_rail",
@@ -217397,6 +225832,7 @@ var CONTENT: Content = {
         "read",
         "study",
         "paint",
+        "ink",
         "photo"
        ],
        "need": 7,
@@ -217450,6 +225886,7 @@ var CONTENT: Content = {
        "name": "布置",
        "by": [
         "paint",
+        "ink",
         "photo",
         "read",
         "study"
@@ -217505,6 +225942,7 @@ var CONTENT: Content = {
        "by": [
         "music",
         "sport",
+        "dance",
         "chess",
         "photo"
        ],
@@ -217661,6 +226099,7 @@ var CONTENT: Content = {
        "name": "张罗",
        "by": [
         "paint",
+        "ink",
         "cook",
         "read",
         "study",
@@ -217851,7 +226290,7 @@ var CONTENT: Content = {
      {
       "need": 80,
       "name": "接得上话",
-      "perk": "一个说半句，另一个接下半句"
+      "perk": "一个说半句另一个接；绳子上亮起小灯"
      },
      {
       "need": 150,
@@ -217866,7 +226305,7 @@ var CONTENT: Content = {
      {
       "need": 420,
       "name": "挨得近了",
-      "perk": "做成一样，凑在一块儿看半天"
+      "perk": "做成一样挽着看；绳子上的灯多一倍"
      },
      {
       "need": 640,
@@ -217886,7 +226325,7 @@ var CONTENT: Content = {
      {
       "need": 1720,
       "name": "一个人似的",
-      "perk": "做成一样，抱一下"
+      "perk": "做成一样，抱一下；绳子上的灯全亮了"
      }
     ],
     "talks": [
@@ -217977,6 +226416,285 @@ var CONTENT: Content = {
      [
       "你听",
       "听见了，是水开了"
+     ],
+     [
+      "刚才你唱的什么",
+      "我唱出声了？"
+     ],
+     [
+      "你数到几了",
+      "你一问就忘了"
+     ],
+     [
+      "几点了",
+      "还早，接着来"
+     ],
+     [
+      "这一下怎么样",
+      "比上一下好"
+     ],
+     [
+      "我是不是胖了",
+      "是椅子变小了"
+     ],
+     [
+      "我要是比你做得好",
+      "那就你来教我"
+     ],
+     [
+      "你手怎么这么凉",
+      "你手怎么这么热"
+     ],
+     [
+      "别学我",
+      "是你在学我"
+     ],
+     [
+      "我梦见你了",
+      "我在里头干嘛呢"
+     ],
+     [
+      "这个送你",
+      "本来就是我的"
+     ],
+     [
+      "你刚才叫我了？",
+      "没有，正想叫"
+     ],
+     [
+      "声音小一点",
+      "我都没出声"
+     ],
+     [
+      "你怎么总有劲",
+      "看你做就有劲"
+     ],
+     [
+      "这回我没走神",
+      "你纸拿反了"
+     ],
+     [
+      "往那边挪挪",
+      "再挪就到门外了"
+     ],
+     [
+      "「{t}」还夹在绳子上呢",
+      "往上头再夹一样"
+     ],
+     [
+      "做「{t}」那回，你急了",
+      "急的是你"
+     ],
+     [
+      "「{t}」这名字怎么起的",
+      "一人一半，凑巧"
+     ],
+     [
+      "我昨晚梦见「{t}」了",
+      "梦里做成了没有"
+     ],
+     [
+      "再做一回「{t}」？",
+      "做新的，那个留着"
+     ],
+     [
+      "咱俩做成 {n} 件了",
+      "我数的也是 {n} 件"
+     ],
+     [
+      "才 {n} 件，不算多",
+      "往后还长着呢"
+     ],
+     [
+      "你那个「{w}」，我又看了一遍",
+      "看出什么来了"
+     ],
+     [
+      "「{w}」怎么弄出来的",
+      "你在旁边，就弄出来了"
+     ],
+     [
+      "「{w}」送我行不行",
+      "你先拿一样来换"
+     ],
+     [
+      "我跟人说起「{w}」了",
+      "说是我做的没有"
+     ],
+     [
+      "长大了你想干嘛",
+      "还跟你一块儿玩",
+      "childhood"
+     ],
+     [
+      "我妈喊我了",
+      "再玩一会儿就一会儿",
+      "childhood"
+     ],
+     [
+      "拉钩了啊",
+      "拉过了，不许变",
+      "childhood"
+     ],
+     [
+      "你作业写完了？",
+      "你写完我就写完了",
+      "childhood"
+     ],
+     [
+      "这个长大了还做吗",
+      "做，做个大的",
+      "childhood"
+     ],
+     [
+      "往后不在一个学校呢",
+      "那就写信",
+      "teen"
+     ],
+     [
+      "你最近话变少了",
+      "都攒着呢",
+      "teen"
+     ],
+     [
+      "别告诉别人",
+      "我连你都没告诉",
+      "teen"
+     ],
+     [
+      "我以后要去很远",
+      "多远，管饭吗",
+      "teen"
+     ],
+     [
+      "以后咱们住多大的",
+      "能摆下这些就行",
+      "young"
+     ],
+     [
+      "上班真累",
+      "所以才回来做这个",
+      "young"
+     ],
+     [
+      "等有钱了",
+      "有钱了也做这个",
+      "young"
+     ],
+     [
+      "你说咱俩算大人了吗",
+      "吃饭的时候不算",
+      "young"
+     ],
+     [
+      "你有白头发了",
+      "那是颜料",
+      "middle"
+     ],
+     [
+      "腰还行吗",
+      "行，你别看我",
+      "middle"
+     ],
+     [
+      "小时候可没这么慢",
+      "小时候也没这么好",
+      "middle"
+     ],
+     [
+      "忙了半辈子",
+      "就这会儿不算忙",
+      "middle"
+     ],
+     [
+      "眼镜呢",
+      "在你头上",
+      "old"
+     ],
+     [
+      "这个咱们做过没有",
+      "做过，再做一回也高兴",
+      "old"
+     ],
+     [
+      "我耳朵不好",
+      "我说你好看",
+      "old"
+     ],
+     [
+      "慢点",
+      "又没人催咱们",
+      "old"
+     ],
+     [
+      "小时候你也这样",
+      "哪样，你说说",
+      "old"
+     ],
+     [
+      "天都亮了",
+      "亮了才好干活",
+      "morning"
+     ],
+     [
+      "昨晚睡得好吗",
+      "你说梦话了",
+      "morning"
+     ],
+     [
+      "灯是不是暗了",
+      "是你困了",
+      "night"
+     ],
+     [
+      "外头都没声了",
+      "就剩咱俩了",
+      "night"
+     ],
+     [
+      "再做一会儿就睡",
+      "这话我听过了",
+      "night"
+     ],
+     [
+      "院子里开花了",
+      "做完这点就去看",
+      "spring"
+     ],
+     [
+      "风里有股土味",
+      "是春天到了",
+      "spring"
+     ],
+     [
+      "热得纸都粘手",
+      "我去切西瓜",
+      "summer"
+     ],
+     [
+      "蝉叫得真齐",
+      "比咱俩齐",
+      "summer"
+     ],
+     [
+      "树叶掉你头上了",
+      "留着，当书签",
+      "autumn"
+     ],
+     [
+      "今天天真高",
+      "高得想喊一声",
+      "autumn"
+     ],
+     [
+      "外头下雪了",
+      "看你手，先捂捂",
+      "winter"
+     ],
+     [
+      "窗户上能画画了",
+      "画个你，已经化了",
+      "winter"
      ]
     ],
     "hands": [
@@ -218007,6 +226725,58 @@ var CONTENT: Content = {
      [
       "快",
       "早备好了"
+     ],
+     [
+      "往左一点",
+      "正好"
+     ],
+     [
+      "你按住这头",
+      "按住了"
+     ],
+     [
+      "这点我来",
+      "那点归我"
+     ],
+     [
+      "缺个角",
+      "给你补上了"
+     ],
+     [
+      "我数一二",
+      "我都做完了"
+     ],
+     [
+      "你看着",
+      "看着呢"
+     ],
+     [
+      "别松手",
+      "没松"
+     ],
+     [
+      "最后一下",
+      "一起"
+     ],
+     [
+      "这样对吗",
+      "再斜一点，对了"
+     ],
+     [
+      "手给我",
+      "给"
+     ],
+     [
+      "我撑着",
+      "我快点"
+     ],
+     [
+      "你先我后",
+      "后面有我"
+     ],
+     [
+      "合上了？",
+      "合上了"
      ]
     ]
    },
@@ -218116,6 +226886,26 @@ var CONTENT: Content = {
         50,
         120
        ]
+      },
+      {
+       "t": "{a}塞过来一个煮鸡蛋，还烫手"
+      },
+      {
+       "t": "{a}端来一碟炒花生，剥好了一半"
+      },
+      {
+       "t": "{a}买回两个包子，大的给了你"
+      },
+      {
+       "t": "{a}下了碗挂面，葱花撒成了一个笑脸"
+      },
+      {
+       "t": "{a}端来一碗绿豆汤，井水里镇过的",
+       "season": "summer"
+      },
+      {
+       "t": "{a}揣着个烤红薯回来，掰开还冒热气",
+       "season": "winter"
       }
      ]
     },
@@ -218141,6 +226931,18 @@ var CONTENT: Content = {
         3,
         40
        ]
+      },
+      {
+       "t": "{a}把灯往你这边挪了挪"
+      },
+      {
+       "t": "{a}替你收拾了桌子，你一抬头全整齐了"
+      },
+      {
+       "t": "{a}打来一盆热水，让你泡泡手"
+      },
+      {
+       "t": "{a}把收音机拧小了，自己踮着脚走"
       }
      ]
     },
@@ -218159,6 +226961,15 @@ var CONTENT: Content = {
       },
       {
        "t": "{a}什么也没说，挨着你坐了会儿"
+      },
+      {
+       "t": "{a}折了只纸青蛙，在你手边跳了三下"
+      },
+      {
+       "t": "{a}把你最爱听的那首哼了一遍，跑调了"
+      },
+      {
+       "t": "{a}塞给你一张纸条，上头就画了个笑脸"
       }
      ]
     },
@@ -218170,7 +226981,7 @@ var CONTENT: Content = {
        "t": "{a}看了半天，指了指：就这儿"
       },
       {
-       "t": "{a}说自己当年也卡在这儿，慢半拍就过了"
+       "t": "{a}说自己上回也卡在这儿，慢半拍就过了"
       },
       {
        "t": "{a}在旁边做了一遍，做得很慢"
@@ -218185,7 +226996,15 @@ var CONTENT: Content = {
      "{b}头也没抬，嘴角动了一下",
      "{b}说了声谢，声音很小",
      "{b}腾出一只手，拉了拉你的袖子",
-     "{b}冲你笑了笑，接着忙"
+     "{b}冲你笑了笑，接着忙",
+     "{b}说正好，刚才还在想这个",
+     "{b}把最好的那块又推回给你",
+     "{b}没说谢，碰了碰你的胳膊肘",
+     "{b}说你怎么知道的",
+     "{b}眼睛一下亮了",
+     "{b}说下回该我了",
+     "{b}让你先别走，再坐一会儿",
+     "{b}一边点头一边腾不出嘴"
     ]
    },
    "gifts": [
@@ -218424,6 +227243,40 @@ var CONTENT: Content = {
      "open": "一块奖牌，名字磨掉了，刻的是你的。背面写着：陪练第一名。"
     },
     {
+     "id": "scroll",
+     "name": "一张写给 TA 的字",
+     "by": [
+      "ink"
+     ],
+     "ages": [
+      8,
+      120
+     ],
+     "need": 7,
+     "peek": [
+      "{a}的袖口上有墨",
+      "门后头晾着一张纸，脸朝着墙"
+     ],
+     "open": "卷着的一张字，写的是你说过的一句话，你自己都忘了。"
+    },
+    {
+     "id": "steps",
+     "name": "一支只给 TA 的舞",
+     "by": [
+      "dance"
+     ],
+     "ages": [
+      8,
+      120
+     ],
+     "need": 7,
+     "peek": [
+      "{a}一个人在屋里数拍子",
+      "地板上有粉笔画的脚印"
+     ],
+     "open": "灯一关一开，一支舞，两分钟。末一步停在你跟前，手伸着。"
+    },
+    {
      "id": "lunch",
      "name": "一盒明天的饭",
      "by": [
@@ -218510,7 +227363,13 @@ var CONTENT: Content = {
      "{n} 级的{p}，服了",
      "等我{p}追上你",
      "照这么练，{p}我不敢比了",
-     "往后{p}听你的"
+     "往后{p}听你的",
+     "{p}你都 {n} 级了，请客",
+     "早说你行，{p}看见没",
+     "{p}教我头一样就行",
+     "跟你一比，我那点{p}白练了",
+     "{p} {n} 级，记下来记下来",
+     "什么时候偷偷练的{p}"
     ],
     "made": [
      "「{w}」给我看看",
@@ -218520,7 +227379,27 @@ var CONTENT: Content = {
      "头一个夸「{w}」的是我",
      "「{w}」收好，别丢",
      "就冲「{w}」，晚上加个菜",
-     "「{w}」，我记一辈子"
+     "「{w}」，我记一辈子",
+     "「{w}」摆哪儿好呢",
+     "「{w}」拿出去能唬住人",
+     "等等，「{w}」我再看一眼",
+     "「{w}」我能跟人显摆不",
+     "有「{w}」，今天没白过",
+     "「{w}」够你得意三天"
+    ],
+    "did": [
+     "「{w}」，讲给我听听",
+     "「{w}」，我可都看见了",
+     "「{w}」？再说一遍",
+     "「{w}」，亏你做得到",
+     "「{w}」，回头跟楼里说说",
+     "头一个夸「{w}」的是我",
+     "就冲「{w}」，晚上加个菜",
+     "「{w}」，我记一辈子",
+     "「{w}」我能跟人显摆不",
+     "有「{w}」，今天没白过",
+     "「{w}」够你得意三天",
+     "「{w}」，记到墙上去"
     ]
    },
    "chat": {
@@ -218528,10 +227407,17 @@ var CONTENT: Content = {
      "刚才那段再来一遍",
      "又跑调了，我听见了",
      "这首叫什么",
-     "手疼不疼",
      "停，这儿好听",
-     "你弹你的，我听着呢",
-     "慢一点更好"
+     "你来你的，我听着呢",
+     "慢一点更好",
+     "这段我会哼了",
+     "楼上也在听呢",
+     "刚才那个音真亮",
+     "来个慢的吧",
+     "你闭着眼也行？",
+     "换个调试试",
+     "我脚跟着动了",
+     "再快我就跟不上了"
     ],
     "read": [
      "看到哪儿了",
@@ -218540,7 +227426,15 @@ var CONTENT: Content = {
      "后来呢",
      "这本看完借我",
      "抬头，歇歇眼睛",
-     "你那页看半天了"
+     "你那页看半天了",
+     "书签掉了",
+     "翻慢点，我也想看",
+     "哭了？风吹的？",
+     "讲的什么呀",
+     "这页折了个角",
+     "看完告诉我结尾",
+     "别告诉我结尾",
+     "你嘴唇在动"
     ],
     "paint": [
      "画的是我吗",
@@ -218549,16 +227443,29 @@ var CONTENT: Content = {
      "这块蓝好看",
      "我能添一笔吗",
      "画完挂哪儿",
-     "像，又不太像"
+     "像，又不太像",
+     "别动，颜色要滴了",
+     "这是树还是云",
+     "留块白的给我",
+     "你退远点看看",
+     "手上比纸上还花",
+     "天画得真大",
+     "这只猫认识我",
+     "签个名吧"
     ],
     "sport": [
      "喝口水",
      "我给你数着",
-     "鞋带开了",
-     "慢点，看路",
      "还有力气吗",
      "擦擦汗",
-     "这下漂亮"
+     "这下漂亮",
+     "刚才那下没看清",
+     "歇一口气再来",
+     "你脸红透了",
+     "再来我可数不过来了",
+     "站稳了再来",
+     "水在这儿",
+     "比昨天强"
     ],
     "study": [
      "这题我也不会",
@@ -218567,14 +227474,27 @@ var CONTENT: Content = {
      "草稿纸借我一张",
      "你又咬笔头",
      "背给我听听",
-     "我小声点"
+     "我小声点",
+     "这页快翻烂了",
+     "先喝口水再算",
+     "你转笔转得真好",
+     "错的那道，再看看",
+     "我帮你看着点",
+     "就差最后一问了",
+     "字写得比我好",
+     "背到第几课了"
     ],
     "work": [
      "今天累不累",
      "有人找你",
      "忙你的，我等着",
      "几点能完",
-     "手别停，我说着玩的"
+     "手别停，我说着玩的",
+     "吃了再忙",
+     "你这样真像个大人物",
+     "明天再弄也行",
+     "刚才那句说得好",
+     "替你把门关上了"
     ],
     "live": [
      "给我看看",
@@ -218582,7 +227502,115 @@ var CONTENT: Content = {
      "教教我",
      "这个我喜欢",
      "慢慢来，不急",
-     "用我搭把手吗"
+     "用我搭把手吗",
+     "你做的都好",
+     "你一弄这个就不说话"
+    ],
+    "guitar": [
+     "手疼不疼",
+     "换根弦吧",
+     "你那根哑了一下",
+     "指头给我看看"
+    ],
+    "piano": [
+     "踏板踩轻点",
+     "手腕抬一抬",
+     "这架琴认你",
+     "左手慢了半拍"
+    ],
+    "sing": [
+     "润润嗓子",
+     "高的那句再来",
+     "你换气我听见了",
+     "窗户关不关"
+    ],
+    "huqin": [
+     "像人在说话",
+     "弓子拉满",
+     "松香给你递过来",
+     "听得鼻子酸"
+    ],
+    "run": [
+     "鞋带开了",
+     "慢点，看路",
+     "我骑车跟着你",
+     "前头有个坎"
+    ],
+    "swim": [
+     "水凉不凉",
+     "换气别着急",
+     "毛巾在这儿",
+     "你一下就没影了"
+    ],
+    "basketball": [
+     "胳膊抬高一点",
+     "手腕压下去",
+     "篮板我给你捡",
+     "往左偏了"
+    ],
+    "football": [
+     "抬头看人",
+     "踢我这儿来",
+     "球又跑沟里了",
+     "左脚也练练"
+    ],
+    "pingpong": [
+     "擦边也算",
+     "你这下带转",
+     "球滚到床底下了",
+     "再来十一分"
+    ],
+    "badminton": [
+     "风往你那边刮",
+     "球又上树了",
+     "拍子握松点",
+     "这个球毛掉光了"
+    ],
+    "cook": [
+     "真香，好了没有",
+     "我就尝一口",
+     "火小一点",
+     "盐放过了没有",
+     "围裙带子开了",
+     "给我留个锅底",
+     "闻着就饿"
+    ],
+    "grow": [
+     "这盆又长高了",
+     "别浇了，要淹着了",
+     "这个是草还是花",
+     "挪过去晒晒",
+     "冒芽了，你看",
+     "虫子我来抓"
+    ],
+    "chess": [
+     "这一步妙",
+     "你先想，我喝口水",
+     "我看出来了，不说",
+     "马能跳这儿吗",
+     "悔一步算一步",
+     "该你了"
+    ],
+    "photo": [
+     "洗出来给我一张",
+     "别拍我，没梳头",
+     "往右站一点",
+     "这光正好",
+     "你拍我我拍你",
+     "又糊了一张吧"
+    ],
+    "factory": [
+     "耳朵还响吗",
+     "袖口扎紧点"
+    ],
+    "teach": [
+     "嗓子哑了吧",
+     "这本子谁的",
+     "又一摞要批"
+    ],
+    "build": [
+     "图纸别压着袖子",
+     "帽子戴上"
     ],
     "folk": [
      "你们聊，我听着",
@@ -218593,13 +227621,28 @@ var CONTENT: Content = {
      "该回去做饭了",
      "替我也问声好",
      "又帮谁的忙了",
-     "人家正夸你呢"
+     "人家正夸你呢",
+     "这个人我也见过",
+     "聊什么笑成这样",
+     "回来讲给我听",
+     "又给人帮忙去了",
+     "大伙都喊你名字了",
+     "别光站着说",
+     "带把伞去"
     ]
    },
    "orders": {
     "music": [
      [
-      "弹一首给我听",
+      "来段我心里那样的",
+      "{a}听{b}说了半天，来了一段「{w}」。{b}说就是它"
+     ],
+     [
+      "教我头一句",
+      "{a}把「{w}」头一句教了{b}五遍。{b}会了，转身又忘了"
+     ],
+     [
+      "来一首给我听",
       "{a}把「{w}」从头来了一遍，就给{b}一个人听"
      ],
      [
@@ -218608,10 +227651,18 @@ var CONTENT: Content = {
      ],
      [
       "来一首睡觉前听的",
-      "「{w}」弹到末一段，{a}把声音放得很轻。{b}没睡着，也没动"
+      "「{w}」到了末一段，{a}把声音放得很轻。{b}没睡着，也没动"
      ]
     ],
     "read": [
+     [
+      "给我挑本好看的",
+      "{a}看完「{w}」，头一个塞给{b}，说前十页忍一忍"
+     ],
+     [
+      "替我把结尾改了",
+      "「{w}」的结尾，{a}照{b}想要的重讲了一遍"
+     ],
      [
       "念一段给我听",
       "{a}翻开「{w}」，挑最好的一段念给{b}听，念完两个人都没说话"
@@ -218627,6 +227678,14 @@ var CONTENT: Content = {
     ],
     "paint": [
      [
+      "画我小时候",
+      "{a}照着记得的样子画，「{w}」里多了个小{b}"
+     ],
+     [
+      "送我一张小的",
+      "{a}把「{w}」又画了张巴掌大的，{b}夹进了钱包"
+     ],
+     [
       "画一张我",
       "{a}把「{w}」举起来给{b}看。角上那个小人，一看就是谁"
      ],
@@ -218641,6 +227700,14 @@ var CONTENT: Content = {
     ],
     "sport": [
      [
+      "替我出口气",
+      "「{w}」。{a}冲{b}比了个手势，两个人都懂"
+     ],
+     [
+      "练完陪我走走",
+      "「{w}」。{a}高兴完了擦擦汗，陪{b}绕着走了两圈"
+     ],
+     [
       "赢一场给我看",
       "「{w}」。{a}下了场头一个朝{b}这边跑过来"
      ],
@@ -218650,10 +227717,18 @@ var CONTENT: Content = {
      ],
      [
       "教我一招",
-      "{a}练完「{w}」，手把手教了{b}一招，教了八遍"
+      "「{w}」。{a}歇都没歇，手把手教了{b}一招，教了八遍"
      ]
     ],
     "study": [
+     [
+      "把我也教会",
+      "{a}把「{w}」拆成三段，{b}听到第二段就会了"
+     ],
+     [
+      "学完陪我吃饭",
+      "「{w}」一放下，{a}拉着{b}就去吃饭，边走边背"
+     ],
      [
       "讲道题给我听",
       "{a}拿「{w}」当例子，给{b}从头讲了一道，讲完自己也更明白了"
@@ -218669,6 +227744,14 @@ var CONTENT: Content = {
     ],
     "live": [
      [
+      "给我露一手",
+      "{a}当着{b}的面弄「{w}」，袖子挽得老高"
+     ],
+     [
+      "留到晚上一块儿",
+      "「{w}」{a}没舍得动，等{b}一块儿"
+     ],
+     [
       "给我也留一份",
       "「{w}」留了一份最好的，{a}端到{b}跟前"
      ],
@@ -218682,6 +227765,14 @@ var CONTENT: Content = {
      ]
     ],
     "work": [
+     [
+      "得了夸讲给我听",
+      "「{w}」成了，{a}把人家夸的话学了一遍，{b}又夸了一遍"
+     ],
+     [
+      "带我去看看",
+      "{a}带{b}去了上班的地方，指着说，「{w}」就是在这儿成的"
+     ],
      [
       "早点忙完陪我",
       "「{w}」一交，{a}没多坐，收拾了就往{b}这儿来"
@@ -218697,6 +227788,14 @@ var CONTENT: Content = {
     ],
     "folk": [
      [
+      "替我问声好",
+      "「{w}」。{a}替{b}问了好，人家让捎回来一把葱"
+     ],
+     [
+      "也带上我",
+      "「{w}」。{a}把{b}也喊上了，回来的路上还在笑"
+     ],
+     [
       "替我带句好话",
       "「{w}」。{a}把话带到了，回来原样学给{b}听"
      ],
@@ -218709,7 +227808,35 @@ var CONTENT: Content = {
       "「{w}」。{a}搬了凳子坐下，给{b}从头讲"
      ]
     ]
-   }
+   },
+   "again": {
+    "music": [
+     "{a}没现学，把原先那首「{w}」又来了一遍。{b}还记得头一回听是在哪儿",
+     "{a}刚起了「{w}」的头，{b}头一句就听出来了，跟到末一句",
+     "{a}说新的还没练好，先来「{w}」。{b}说就爱听这首",
+     "「{w}」有一阵没练，{a}错了两处，{b}一处也没说"
+    ],
+    "paint": [
+     "{a}从床底下翻出「{w}」，掸掸灰递过去。{b}找地方挂了起来",
+     "{a}把「{w}」又添了几笔，拿来给{b}。{b}看出来添在哪",
+     "{a}说新的还没干，先拿「{w}」。{b}说早就想要这张",
+     "{b}一直惦记「{w}」，{a}这回大大方方给了"
+    ]
+   },
+   "learn": [
+    "{a}现学了半首「{w}」，到会的地方就停。{b}说够了",
+    "{a}把「{w}」学了四句，来回三遍。{b}后来也会哼了",
+    "{a}躲着练了一阵，出来就是「{w}」。{b}听出来停了两回，没说",
+    "{b}听见「{w}」响了，跑过来。{a}说还没到能听的时候，接着练",
+    "{a}的「{w}」比原来的慢一半。{b}说慢的好听",
+    "{a}头一回当着人来「{w}」，眼睛看着地。{b}看着{a}"
+   ],
+   "instead": [
+    "点的那样还没练好，{a}先把「{w}」拿来。{b}说这个也算",
+    "{a}说欠着，先拿「{w}」顶上。{b}收下了",
+    "{a}一头汗跑过来，先给{b}看「{w}」，点的那样往后补",
+    "{a}献宝似的拿来「{w}」。{b}本来想要别的，看着看着笑了"
+   ]
   },
   "roam": {
    "with": {
@@ -218718,6 +227845,8 @@ var CONTENT: Content = {
     "huqin": "提上琴匣子",
     "read": "揣上书",
     "paint": "夹着画板",
+    "ink": "提着水桶大笔",
+    "dance": "换上软底鞋",
     "study": "夹着本子",
     "run": "系紧鞋带"
    },
@@ -219570,6 +228699,50 @@ var CONTENT: Content = {
       "text": "下得很慢，两个人都不想先走完。"
      }
     ],
+    "ink": [
+     {
+      "ask": "{who}家要一副春联，点名不要现成的话。",
+      "title": "给{who}编的一副",
+      "text": "上联写{place}，下联写{thing}。{who}念了两遍，说这写的就是我家。"
+     },
+     {
+      "ask": "{place}的牌子掉了，点名请你重写。",
+      "title": "{place}的新牌子",
+      "text": "照着旧的写了一个，又照自己的写了一个。{who}挑的是第二个。"
+     },
+     {
+      "ask": "{who}不识字，想看看自己名字长什么样。",
+      "title": "{who}的名字",
+      "text": "写得比什么都大。{who}拿手指头照着走了一遍，走得很慢。"
+     },
+     {
+      "ask": "{who}要一个字，挂在床头，睡不着看。",
+      "title": "{who}床头的字",
+      "text": "写了个慢字。{when}碰见，说看着看着，就看睡着了。"
+     }
+    ],
+    "dance": [
+     {
+      "ask": "{who}家办喜事，点名请你教新人一支。",
+      "title": "新人那一支",
+      "text": "学了三个晚上。那天踩了一脚，两个人都笑了，比练的时候好。"
+     },
+     {
+      "ask": "{who}摔过一跤，不敢出门了，来请你。",
+      "title": "扶着{who}走的一支",
+      "text": "先是在屋里走，后来走到{place}。{who}说，这不叫走，叫跳。"
+     },
+     {
+      "ask": "{place}要办晚会，点名要你压轴。",
+      "title": "{place}的末一个节目",
+      "text": "{when}冻得要命，没一个人先走。{who}把{thing}都拍响了。"
+     },
+     {
+      "ask": "{who}想跳给一个人看，又不会。",
+      "title": "替{who}编的一支",
+      "text": "一共四步，练了一个月。那个人看没看懂，{who}没说，光是笑。"
+     }
+    ],
     "photo": [
      {
       "ask": "{who}没照过一张像样的，点名找你。",
@@ -220105,7 +229278,8 @@ var CONTENT: Content = {
         "text": "扉页上写着老师的名字，日期比你岁数还大。",
         "rounds": 9,
         "lv": 4,
-        "requires": {}
+        "requires": {},
+        "tag": "given"
        },
        {
         "id": "again",
@@ -220230,7 +229404,8 @@ var CONTENT: Content = {
         "text": "错过的题抄了一整本，再看都会了。",
         "rounds": 8,
         "lv": 3,
-        "requires": {}
+        "requires": {},
+        "tag": "notebook"
        },
        {
         "id": "lend",
@@ -220240,7 +229415,8 @@ var CONTENT: Content = {
         "lv": 5,
         "requires": {
          "maxAge": 18
-        }
+        },
+        "tag": "notebook"
        },
        {
         "id": "thin",
@@ -220268,6 +229444,16 @@ var CONTENT: Content = {
         "lv": 5,
         "requires": {},
         "again": true
+       },
+       {
+        "id": "v_st_wrong",
+        "title": "{when}抄的错题",
+        "text": "抄到{thing}那道，看出来了，不是不会，是看错了一个字。",
+        "rounds": 6,
+        "lv": 3,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -220358,7 +229544,8 @@ var CONTENT: Content = {
         "text": "靠墙摞着，跟桌子一边高，拿来垫暖壶正好。",
         "rounds": 12,
         "lv": 4,
-        "requires": {}
+        "requires": {},
+        "tag": "sheets"
        },
        {
         "id": "full",
@@ -220395,6 +229582,16 @@ var CONTENT: Content = {
         "lv": 6,
         "requires": {},
         "again": true
+       },
+       {
+        "id": "v_st_paper",
+        "title": "{when}的一张卷子",
+        "text": "剩下十分钟，回头把{thing}那道又算了一遍，改对了。",
+        "rounds": 7,
+        "lv": 4,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -220484,7 +229681,8 @@ var CONTENT: Content = {
         "text": "一张草稿纸，两种笔迹，箭头指来指去，就两个人看得懂。",
         "rounds": 5,
         "lv": 5,
-        "requires": {}
+        "requires": {},
+        "tag": "scratch"
        },
        {
         "id": "swap",
@@ -220682,6 +229880,16 @@ var CONTENT: Content = {
         "lv": 4,
         "requires": {},
         "again": true
+       },
+       {
+        "id": "v_st_zikao",
+        "title": "{when}过的一门",
+        "text": "从{place}赶过去，还差两分钟。{who}替你占着座，座上搁着{thing}。",
+        "rounds": 8,
+        "lv": 4,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -220786,7 +229994,8 @@ var CONTENT: Content = {
         "requires": {
          "maxAge": 18
         },
-        "feat": true
+        "feat": true,
+        "tag": "award"
        },
        {
         "id": "proof",
@@ -220795,7 +230004,8 @@ var CONTENT: Content = {
         "rounds": 14,
         "lv": 8,
         "requires": {},
-        "feat": true
+        "feat": true,
+        "tag": "sheets"
        },
        {
         "id": "next",
@@ -220935,6 +230145,16 @@ var CONTENT: Content = {
         "lv": 6,
         "requires": {},
         "again": true
+       },
+       {
+        "id": "v_st_project",
+        "title": "《{thing}》实验",
+        "text": "做了四十回，三十九回不对。末一回{when}成的，屋里就你一个人。",
+        "rounds": 9,
+        "lv": 6,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -221048,6 +230268,16 @@ var CONTENT: Content = {
         "lv": 7,
         "requires": {},
         "again": true
+       },
+       {
+        "id": "v_st_write",
+        "title": "《论{thing}》",
+        "text": "改到第七稿，{who}看了标题，说，这也能写两万字？",
+        "rounds": 11,
+        "lv": 7,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -221136,7 +230366,8 @@ var CONTENT: Content = {
         "text": "写在台历背面。查遍了，还没有人问过。",
         "rounds": 6,
         "lv": 8,
-        "requires": {}
+        "requires": {},
+        "tag": "scratch"
        },
        {
         "id": "math",
@@ -221398,7 +230629,8 @@ var CONTENT: Content = {
          "一整章只为讲明白一个词",
          "送印厂了，忽然想起漏了致谢"
         ],
-        "feat": true
+        "feat": true,
+        "tag": "mybook"
        },
        {
         "id": "reader",
@@ -221552,6 +230784,26 @@ var CONTENT: Content = {
         "lv": 10,
         "requires": {},
         "again": true
+       },
+       {
+        "id": "v_st_mentor",
+        "title": "讲给学生的{thing}",
+        "text": "拿{thing}讲的，讲到一半，底下有人先喊出了答案。",
+        "rounds": 8,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_st_mentor1",
+        "title": "{when}的答疑",
+        "text": "就来了一个，问了一个钟头。走的时候说，其实一开始就想通了。",
+        "rounds": 8,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      }
@@ -230415,7 +239667,7 @@ var CONTENT: Content = {
        {
         "id": "chair",
         "title": "最后一排的一把椅子",
-        "text": "头一回坐的那把。你退下来那天，坐回去听了一整场。",
+        "text": "头一回坐的那把。晚上没你的事，你坐回去，听了一整场。",
         "rounds": 8,
         "lv": 10,
         "requires": {},
@@ -234290,6 +243542,17 @@ var CONTENT: Content = {
         ],
         "again": true,
         "tag": "aloud"
+       },
+       {
+        "id": "v_rd_aloud",
+        "title": "念了一晚《{thing}》",
+        "text": "念到{place}那段，那头没声了。又念了一页，才把灯关上。",
+        "rounds": 6,
+        "lv": 5,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "aloud"
        }
       ]
      },
@@ -235243,6 +244506,28 @@ var CONTENT: Content = {
         ],
         "again": true,
         "tag": "talk"
+       },
+       {
+        "id": "v_rd_talk",
+        "title": "讲《{place}》那一场",
+        "text": "底下坐着{who}，听完举手，说书里那个人，是自己。",
+        "rounds": 8,
+        "lv": 9,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "talk"
+       },
+       {
+        "id": "v_rd_talk1",
+        "title": "{when}讲的一本",
+        "text": "备了三张纸，一张没用上。{who}问了一句，就顺着讲下去了。",
+        "rounds": 8,
+        "lv": 9,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "talk"
        }
       ]
      },
@@ -235386,6 +244671,28 @@ var CONTENT: Content = {
          "念到雨停，谁也没提走。"
         ],
         "again": true,
+        "tag": "class"
+       },
+       {
+        "id": "v_rd_teach",
+        "title": "{who}认的头一页",
+        "text": "指着{thing}那几个字，念对了，满屋子找{thing}去了。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "class"
+       },
+       {
+        "id": "v_rd_teach1",
+        "title": "{when}念的一课",
+        "text": "孩子们争着念，念串了，把{who}念进书里去了。大伙说，就这么着吧。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true,
         "tag": "class"
        }
       ]
@@ -235547,6 +244854,16 @@ var CONTENT: Content = {
         ],
         "again": true,
         "keep": false
+       },
+       {
+        "id": "v_mu_gt_chord",
+        "title": "{when}按响的和弦",
+        "text": "手指头疼了三天，忽然全响了。{who}说，这回不像敲{thing}了。",
+        "rounds": 6,
+        "lv": 0,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -235845,6 +245162,16 @@ var CONTENT: Content = {
         ],
         "again": true,
         "keep": false
+       },
+       {
+        "id": "v_mu_gt_back",
+        "title": "给{who}伴的一首",
+        "text": "{who}起高了，你把调子往下挪了半个。{place}的人都没听出来。",
+        "rounds": 6,
+        "lv": 2,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -237409,6 +246736,17 @@ var CONTENT: Content = {
         ],
         "again": true,
         "keep": false
+       },
+       {
+        "id": "v_mu_gt_band",
+        "title": "{when}的排练",
+        "text": "鼓手没来，拿{thing}顶的。{who}敲着门说小点声，又说别停。",
+        "rounds": 8,
+        "lv": 9,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "gig"
        }
       ]
      },
@@ -237533,6 +246871,26 @@ var CONTENT: Content = {
         ],
         "again": true,
         "keep": false
+       },
+       {
+        "id": "v_mu_gt_teach",
+        "title": "教会{who}的一首",
+        "text": "就三个和弦，学了一礼拜。{when}在{place}听见有人弹，弹得挺慢。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_mu_gt_teach1",
+        "title": "{who}抱来的琴",
+        "text": "琴是从{place}捡的，少一根弦。你给配上了，先教的怎么调音。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      }
@@ -237555,7 +246913,7 @@ var CONTENT: Content = {
      "两只手一起动了",
      "楼下听得出是什么",
      "给合唱队伴奏",
-     "大人搬凳子来听",
+     "有人搬凳子来听",
      "自己谱曲子了",
      "大堂里弹一晚上",
      "一个人一架琴",
@@ -237658,6 +247016,16 @@ var CONTENT: Content = {
         ],
         "again": true,
         "keep": false
+       },
+       {
+        "id": "v_mu_pn_scale",
+        "title": "{when}的音阶",
+        "text": "一溜上去，一溜下来，一个没绊着。{who}在楼下跟着哼上了。",
+        "rounds": 6,
+        "lv": 0,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -238093,6 +247461,17 @@ var CONTENT: Content = {
         ],
         "again": true,
         "keep": false
+       },
+       {
+        "id": "v_mu_pn_choir",
+        "title": "给{place}伴的合唱",
+        "text": "来了三十个人，{who}站头一排，嗓门最大，词错得也最大。",
+        "rounds": 7,
+        "lv": 4,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "gig"
        }
       ]
      },
@@ -238954,6 +248333,16 @@ var CONTENT: Content = {
         ],
         "again": true,
         "keep": false
+       },
+       {
+        "id": "v_mu_pn_print",
+        "title": "誊给{who}的谱子",
+        "text": "誊到末一页，袖子蹭了一道。{who}说这道好，知道是手写的。",
+        "rounds": 8,
+        "lv": 9,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -239053,6 +248442,26 @@ var CONTENT: Content = {
         ],
         "again": true,
         "keep": false
+       },
+       {
+        "id": "v_mu_pn_teach",
+        "title": "{who}弹的头一首",
+        "text": "两只手总算碰到一块儿了。弹完看看手，说，是我弹的吗。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_mu_pn_teach1",
+        "title": "{when}的一堂课",
+        "text": "孩子不肯弹，你就弹{thing}的动静给猜。猜着猜着，手自己上去了。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      }
@@ -239279,6 +248688,16 @@ var CONTENT: Content = {
         ],
         "again": true,
         "keep": false
+       },
+       {
+        "id": "v_mu_sg_hall",
+        "title": "{when}的楼道",
+        "text": "楼道拢音，唱一句，回来两句。{who}在四楼接了下一句。",
+        "rounds": 6,
+        "lv": 1,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -240024,6 +249443,17 @@ var CONTENT: Content = {
         ],
         "again": true,
         "keep": false
+       },
+       {
+        "id": "v_mu_sg_hallbig",
+        "title": "{when}的礼堂",
+        "text": "唱到一半停了电。{who}划了根火柴，后头跟着亮了一片。",
+        "rounds": 8,
+        "lv": 7,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "gig"
        }
       ]
      },
@@ -240283,6 +249713,17 @@ var CONTENT: Content = {
         ],
         "again": true,
         "keep": false
+       },
+       {
+        "id": "v_mu_sg_own",
+        "title": "《{when}》专场",
+        "text": "门票是手写的，头一张给了{who}。末一首唱完，没人站起来走。",
+        "rounds": 9,
+        "lv": 9,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "gig"
        }
       ]
      },
@@ -240385,6 +249826,28 @@ var CONTENT: Content = {
         ],
         "again": true,
         "keep": false
+       },
+       {
+        "id": "v_mu_sg_choir",
+        "title": "{place}的大合唱",
+        "text": "{who}总慢半拍，全队就跟着慢半拍，听着倒齐了。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "gig"
+       },
+       {
+        "id": "v_mu_sg_choir1",
+        "title": "{who}领的一句",
+        "text": "{when}练得好好的，轮到自己那句，{who}忘了。底下三十个人替着唱了。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "gig"
        }
       ]
      }
@@ -240504,6 +249967,16 @@ var CONTENT: Content = {
         ],
         "again": true,
         "keep": false
+       },
+       {
+        "id": "v_mu_hq_open",
+        "title": "{when}的空弦",
+        "text": "就两个音，拉匀了。{who}说，头一回听着不像锯{thing}。",
+        "rounds": 6,
+        "lv": 0,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -240627,6 +250100,17 @@ var CONTENT: Content = {
         ],
         "again": true,
         "keep": false
+       },
+       {
+        "id": "v_mu_hq_short",
+        "title": "{who}点的小段",
+        "text": "才八句，拉了四遍。{who}说够了，坐着没动。",
+        "rounds": 6,
+        "lv": 1,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "cover"
        }
       ]
      },
@@ -241014,6 +250498,17 @@ var CONTENT: Content = {
         ],
         "again": true,
         "keep": false
+       },
+       {
+        "id": "v_mu_hq_follow",
+        "title": "托着{who}唱的",
+        "text": "{who}唱到哪儿，你跟到哪儿。末一句拖长了，弓子正好够。",
+        "rounds": 7,
+        "lv": 5,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "gig"
        }
       ]
      },
@@ -241522,6 +251017,17 @@ var CONTENT: Content = {
         ],
         "again": true,
         "keep": false
+       },
+       {
+        "id": "v_mu_hq_troupe",
+        "title": "{place}搭的台",
+        "text": "台子搭在{place}，{when}开的锣。散了戏，{who}还在台底下坐着。",
+        "rounds": 8,
+        "lv": 8,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "gig"
        }
       ]
      },
@@ -241750,6 +251256,26 @@ var CONTENT: Content = {
         ],
         "again": true,
         "keep": false
+       },
+       {
+        "id": "v_mu_hq_heir",
+        "title": "{who}拉响的一声",
+        "text": "拉了半个月，头一声像样的。{who}赶紧停了，怕第二声不像。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_mu_hq_heir1",
+        "title": "{when}的一课",
+        "text": "没教拉，教怎么听。两个人坐在{place}，听了半天{thing}响。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      }
@@ -242075,6 +251601,17 @@ var CONTENT: Content = {
          "退两步看。歪了，歪得正好。"
         ],
         "again": true,
+        "tag": "pencil"
+       },
+       {
+        "id": "v_pt_copy",
+        "title": "描下来的{thing}",
+        "text": "描到第三遍，把画册合上了。这个{thing}，是自己画出来的。",
+        "rounds": 6,
+        "lv": 1,
+        "requires": {},
+        "again": true,
+        "vary": true,
         "tag": "pencil"
        }
       ]
@@ -242780,6 +252317,17 @@ var CONTENT: Content = {
         ],
         "again": true,
         "tag": "illustration"
+       },
+       {
+        "id": "v_pt_pair",
+        "title": "{when}那首的配图",
+        "text": "诗里没提{place}，你画上了。写诗的看了半天，把诗改了。",
+        "rounds": 7,
+        "lv": 5,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "illustration"
        }
       ]
      },
@@ -242929,6 +252477,17 @@ var CONTENT: Content = {
          "歌名那块空着，画了一条横线。"
         ],
         "again": true,
+        "tag": "illustration"
+       },
+       {
+        "id": "v_pt_cover",
+        "title": "《{thing}》的封面",
+        "text": "歌里就唱了一回{thing}，你画了满满一张。{who}说看着就想听。",
+        "rounds": 7,
+        "lv": 5,
+        "requires": {},
+        "again": true,
+        "vary": true,
         "tag": "illustration"
        }
       ]
@@ -243619,6 +253178,17 @@ var CONTENT: Content = {
         "money": 2,
         "again": true,
         "tag": "show"
+       },
+       {
+        "id": "v_pt_show",
+        "title": "《{place}》画展",
+        "text": "来了四十多个人。{who}在一张画前头站住了，画的正是{who}。",
+        "rounds": 9,
+        "lv": 9,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "show"
        }
       ]
      },
@@ -243762,6 +253332,28 @@ var CONTENT: Content = {
         ],
         "again": true,
         "tag": "class"
+       },
+       {
+        "id": "v_pt_teach",
+        "title": "{who}画的{thing}",
+        "text": "你说哪儿都别改。{who}不信，拿回去看了一晚上，也说不改了。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "class"
+       },
+       {
+        "id": "v_pt_teach1",
+        "title": "{place}的写生课",
+        "text": "领了六个孩子到{place}，五个画了树，一个画了{thing}。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "class"
        }
       ]
      }
@@ -243865,6 +253457,16 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 2,
         "requires": {}
+       },
+       {
+        "id": "v_sp_pp_wall",
+        "title": "墙上的{thing}印",
+        "text": "对着墙上那块{thing}大的印子打，打中了八十回，{who}数的。",
+        "rounds": 6,
+        "lv": 0,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -244422,6 +254024,16 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 8,
         "requires": {}
+       },
+       {
+        "id": "v_sp_pp_chop",
+        "title": "削给{who}的一板",
+        "text": "球走得慢，到了那头往下一沉。{who}搓着手，说有鬼。",
+        "rounds": 7,
+        "lv": 8,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -244524,6 +254136,26 @@ var CONTENT: Content = {
         "lv": 10,
         "requires": {},
         "feat": true
+       },
+       {
+        "id": "v_sp_pp_teach",
+        "title": "{who}的头一板",
+        "text": "总算过了网，{who}扔了拍子满院子跑，球滚到{place}去了。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_sp_pp_teach1",
+        "title": "{when}教的发球",
+        "text": "拿{thing}摆在台角上当靶子。砸着了三回，{thing}归打着的人。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      }
@@ -244627,6 +254259,16 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 2,
         "requires": {}
+       },
+       {
+        "id": "v_sp_bd_tap",
+        "title": "{when}颠的球",
+        "text": "颠了二百来个，脖子酸了。{who}仰着头陪着数，也酸了。",
+        "rounds": 6,
+        "lv": 0,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -245197,6 +254839,16 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 8,
         "requires": {}
+       },
+       {
+        "id": "v_sp_bd_net",
+        "title": "网前那个{thing}",
+        "text": "手腕一抖，球贴着网翻过去，落得比搁{thing}还轻。",
+        "rounds": 7,
+        "lv": 8,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -245300,6 +254952,26 @@ var CONTENT: Content = {
         "lv": 10,
         "requires": {},
         "feat": true
+       },
+       {
+        "id": "v_sp_bd_teach",
+        "title": "{who}打着的一个",
+        "text": "挥空了三十回，第三十一回响了。{who}说，再听一回那个响。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_sp_bd_teach1",
+        "title": "{when}的步法课",
+        "text": "地上画了格子，{who}踩成了跳房子。你想了想，说这也行。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      }
@@ -245324,7 +254996,7 @@ var CONTENT: Content = {
      "跑得完一圈",
      "喘得匀了",
      "能跑到桥头",
-     "班里跑前头",
+     "追得上自行车",
      "五公里不歇",
      "天天有人跟",
      "越跑越远了",
@@ -245723,6 +255395,16 @@ var CONTENT: Content = {
          "same"
         ],
         "feat": true
+       },
+       {
+        "id": "v_sp_rn_side",
+        "title": "并排到{place}",
+        "text": "脚步对上了，一路没人说话。到了{place}，一块儿停的。",
+        "rounds": 6,
+        "lv": 3,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -246098,6 +255780,26 @@ var CONTENT: Content = {
         "lv": 10,
         "requires": {},
         "feat": true
+       },
+       {
+        "id": "v_sp_rn_lead",
+        "title": "带{who}跑的头圈",
+        "text": "说好就一圈。到了{place}，{who}自己又往前跑了。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_sp_rn_lead1",
+        "title": "{when}的一队人",
+        "text": "出发的时候九个，回来十一个，有两个是在{place}跟上的。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      }
@@ -246196,6 +255898,16 @@ var CONTENT: Content = {
         "lv": 0,
         "requires": {},
         "again": true
+       },
+       {
+        "id": "v_sp_bk_drib",
+        "title": "拍到{place}",
+        "text": "左手拍过去，右手拍回来。{who}开了窗，说听着就知道是你。",
+        "rounds": 6,
+        "lv": 0,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -246759,6 +256471,16 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 8,
         "requires": {}
+       },
+       {
+        "id": "v_sp_bk_old",
+        "title": "站着投给{who}看",
+        "text": "不跳了，脚跟都没离地。进了七个，{who}说老了还这么气人。",
+        "rounds": 7,
+        "lv": 8,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -246862,6 +256584,26 @@ var CONTENT: Content = {
         "lv": 10,
         "requires": {},
         "feat": true
+       },
+       {
+        "id": "v_sp_bk_coach",
+        "title": "{who}进的头一个",
+        "text": "球在框上转了三圈。全场都没出声，{who}自己先叫了。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_sp_bk_coach1",
+        "title": "画在{thing}上的战术",
+        "text": "没有板子，拿粉笔画在{thing}上。比完了，那几道线谁也不让擦。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      }
@@ -246884,7 +256626,7 @@ var CONTENT: Content = {
      "停得住球",
      "能过一个人",
      "胡同里头号",
-     "进了校队",
+     "挑人先挑你",
      "一脚能过半场",
      "踢过整场球",
      "不跑也能踢",
@@ -246964,6 +256706,16 @@ var CONTENT: Content = {
         "lv": 0,
         "requires": {},
         "again": true
+       },
+       {
+        "id": "v_sp_fb_alley",
+        "title": "{when}的胡同",
+        "text": "拿{thing}当门柱。{who}路过，也抬脚来了一下，踢飞了一只鞋。",
+        "rounds": 6,
+        "lv": 0,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -247536,6 +257288,26 @@ var CONTENT: Content = {
         "rounds": 5,
         "lv": 8,
         "requires": {}
+       },
+       {
+        "id": "v_sp_fb_walk",
+        "title": "{who}走着踢的球",
+        "text": "谁也不许跑，{who}还是跑了两步，罚去捡球，捡着捡着又跑了。",
+        "rounds": 7,
+        "lv": 8,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_sp_fb_walk1",
+        "title": "{when}的慢球",
+        "text": "一场下来出了三身汗。{who}坐在{place}，说明天还走着来。",
+        "rounds": 7,
+        "lv": 8,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -247647,6 +257419,36 @@ var CONTENT: Content = {
         "lv": 10,
         "requires": {},
         "feat": true
+       },
+       {
+        "id": "v_sp_fb_coach",
+        "title": "{who}踢进的头球",
+        "text": "本来是想躲的，球自己撞上脑门了。进了，就算是练过的。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_sp_fb_coach1",
+        "title": "{when}的一堂球",
+        "text": "下课的时候少了一个人，在{place}找着了，还在颠，没听见哨。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_sp_fb_coach2",
+        "title": "抢{thing}的练习",
+        "text": "不踢球，抢{thing}。抢完了才说，刚才那几步，就是盘带。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      }
@@ -247743,6 +257545,16 @@ var CONTENT: Content = {
         "lv": 0,
         "requires": {},
         "again": true
+       },
+       {
+        "id": "v_sp_sw_dip",
+        "title": "{when}憋的一口气",
+        "text": "在水底下看见个{thing}，多看了两眼，上来一问，破了纪录。",
+        "rounds": 6,
+        "lv": 0,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -248359,6 +258171,16 @@ var CONTENT: Content = {
         "lv": 8,
         "requires": {},
         "feat": true
+       },
+       {
+        "id": "v_sp_sw_winter",
+        "title": "{when}下的水",
+        "text": "水面冒着白气。{who}裹着棉袄站在岸上，替你打的哆嗦。",
+        "rounds": 7,
+        "lv": 8,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -248460,6 +258282,26 @@ var CONTENT: Content = {
         "lv": 10,
         "requires": {},
         "feat": true
+       },
+       {
+        "id": "v_sp_sw_teach",
+        "title": "{who}漂起来了",
+        "text": "你把手松开了，没说。漂了有五六下，{who}才知道，吓得沉下去了。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_sp_sw_teach1",
+        "title": "{when}教的换气",
+        "text": "先拿脸盆练，吹了一地水。到了水里，头一口就换上了。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      }
@@ -249229,6 +259071,17 @@ var CONTENT: Content = {
           ]
          }
         ]
+       },
+       {
+        "id": "v_ck_two",
+        "title": "{when}合着炒的",
+        "text": "一个切，一个炒，谁也没催谁。端上桌才想起来，盐都搁了。",
+        "rounds": 5,
+        "lv": 4,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "dish"
        }
       ]
      },
@@ -250288,6 +260141,26 @@ var CONTENT: Content = {
         "requires": {},
         "again": true,
         "vary": true
+       },
+       {
+        "id": "v_ck_teach1",
+        "title": "{who}颠起的一勺",
+        "text": "菜飞起来，有一半回来了。{who}看看地上，说下回接得住。",
+        "rounds": 6,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true
+       },
+       {
+        "id": "v_ck_teach2",
+        "title": "教{who}的一刀",
+        "text": "土豆切成了条，说是丝。你照样炒了，端上去，都说是丝。",
+        "rounds": 6,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      }
@@ -251056,6 +260929,16 @@ var CONTENT: Content = {
          "晚了两天，老了，嚼不动。明年记着。",
          "竿子上绑把剪子，对门在底下拿脸盆接着。"
         ]
+       },
+       {
+        "id": "v_gr_tree",
+        "title": "树上挂的{thing}",
+        "text": "不知谁挂的。{when}风一吹，叮当响。{who}说留着，招鸟。",
+        "rounds": 6,
+        "lv": 4,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -251290,6 +261173,17 @@ var CONTENT: Content = {
          "两双手都是泥，电话响了，谁也没法接。",
          "你说这盆该挪，TA 说不用。明天再看谁对。"
         ]
+       },
+       {
+        "id": "v_gr_two",
+        "title": "{when}比的两盆",
+        "text": "拿尺子量的，差一指。{who}当的裁判，说这根手指头算谁的。",
+        "rounds": 5,
+        "lv": 3,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "plant"
        }
       ]
      },
@@ -252167,6 +262061,16 @@ var CONTENT: Content = {
         "steps": [
          "跟小卖部要了一下午瓶盖。"
         ]
+       },
+       {
+        "id": "v_ch_kids",
+        "title": "让{who}一匹马",
+        "text": "让了马，还是下了半天。{who}赢了，把马还给你，说下回不用。",
+        "rounds": 6,
+        "lv": 2,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -252225,6 +262129,16 @@ var CONTENT: Content = {
          "下雨了，棋盘搬进楼道，接着下。",
          "收棋盒的时候少个卒，全体猫着腰找。"
         ]
+       },
+       {
+        "id": "v_ch_table",
+        "title": "{place}那盘棋",
+        "text": "围了七个人，八张嘴。你落了子，{who}叹口气，说早该这么走。",
+        "rounds": 6,
+        "lv": 3,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -252480,6 +262394,16 @@ var CONTENT: Content = {
          "一个输了耍赖，把棋盘转了个个儿，接着下。",
          "猫从棋盘上走过去，谁也说不清刚才是什么样了。"
         ]
+       },
+       {
+        "id": "v_ch_ta",
+        "title": "{when}没下完的棋",
+        "text": "棋盘没收，拿{thing}压着，都说自己那边好走。",
+        "rounds": 6,
+        "lv": 2,
+        "requires": {},
+        "again": true,
+        "vary": true
        }
       ]
      },
@@ -254287,6 +264211,3167 @@ var CONTENT: Content = {
         "again": true,
         "vary": true,
         "tag": "photo"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "ink",
+    "line": "live",
+    "name": "书法",
+    "ages": [
+     6,
+     120
+    ],
+    "requires": {},
+    "counts": [
+     "learn_brush",
+     "ground_write",
+     "side_couplets"
+    ],
+    "ranks": [
+     "握笔握出一手汗",
+     "描得进红格子",
+     "横是横，竖是竖",
+     "字站得住了",
+     "敢往红纸上写",
+     "一栋楼的门都认得",
+     "求字的排着队",
+     "一笔带得过去",
+     "墨干了还在动",
+     "看字就知道是谁"
+    ],
+    "ways": [
+     {
+      "id": "ik_trace",
+      "name": "描红",
+      "lv": 0,
+      "spots": [
+       "office_desk",
+       "away_desk",
+       "desk_qing",
+       "kid_desk_qing",
+       "desk_mei",
+       "kid_desk_mei",
+       "compound_desk_qing",
+       "compound_kid_desk_qing",
+       "compound_desk_mei",
+       "compound_kid_desk_mei",
+       "middle_desk",
+       "new_desk",
+       "kid_new_desk",
+       "nook_desk_qing",
+       "nook_desk_mei",
+       "class_desk",
+       "rent_desk",
+       "tongzi_desk_qing",
+       "tongzi_kid_desk_qing",
+       "tongzi_desk_mei",
+       "tongzi_kid_desk_mei",
+       "villa_desk_qing",
+       "villa_kid_desk_qing",
+       "villa_desk_mei",
+       "villa_kid_desk_mei",
+       "yard_desk_qing",
+       "yard_kid_desk_qing",
+       "yard_desk_mei",
+       "yard_kid_desk_mei"
+      ],
+      "anywhere": true,
+      "like": "learn_brush",
+      "requires": {},
+      "stats": {
+       "mind": 0.2
+      },
+      "needs": {
+       "mood": 3,
+       "energy": -3
+      },
+      "money": 0,
+      "xp": 1,
+      "says": {
+       "raw": [
+        "墨蹭到鼻子上了",
+        "这一捺出格了",
+        "笔怎么自己分叉",
+        "手腕酸",
+        "写成个墨疙瘩",
+        "红的呢，全盖住了",
+        "纸粘袖子上了"
+       ],
+       "good": [
+        "一笔就盖住了红",
+        "笔尖自己找着格",
+        "慢一点，再慢一点",
+        "这张没有墨疙瘩",
+        "写着写着，屋里静了"
+       ],
+       "mate": [
+        "你那个大字缺一点",
+        "墨分我一半",
+        "你下巴上有墨"
+       ]
+      },
+      "makes": [
+       {
+        "id": "first",
+        "title": "头一张描红",
+        "text": "红字一个也没盖严。家里人拿胶条贴在碗柜门上，贴了三年。",
+        "rounds": 4,
+        "lv": 0,
+        "requires": {},
+        "steps": [
+         "倒了半瓶墨。瓶盖找不着了。",
+         "一横写了三回，越描越粗。"
+        ],
+        "feat": true,
+        "tag": "trace",
+        "ink": [
+         "上大人丘乙己"
+        ]
+       },
+       {
+        "id": "sheet",
+        "title": "一张大字",
+        "text": "十二个字，圈了一个红圈。就那一个，看了好几遍。",
+        "rounds": 4,
+        "lv": 0,
+        "requires": {},
+        "again": true,
+        "tag": "trace",
+        "ink": [
+         "一去二三里烟村四五家亭台",
+         "日月水火山石田土人口手足",
+         "天地人你我春夏秋冬东西南"
+        ],
+        "also": [
+         "末一个字没地方了，缩在角上，像在躲雨。",
+         "写完晾在绳上，跟袜子挨着。",
+         "猫从上头走过去，多了四个梅花印。"
+        ],
+        "nth": [
+         {
+          "at": 5,
+          "text": "圈了五个红圈。你数了，家里人也数了。"
+         },
+         {
+          "at": 12,
+          "title": "满纸红圈的一张",
+          "text": "十二个字，十二个圈。你自己倒觉得，有两个还差点。"
+         }
+        ]
+       },
+       {
+        "id": "v_ik_trace",
+        "title": "写{thing}的一张",
+        "text": "最后剩一格，画了个{thing}。{who}说，这个字好认。",
+        "rounds": 4,
+        "lv": 0,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "trace",
+        "ink": [
+         "日月水火山石田土人口手足"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "ik_water",
+      "name": "蘸水写地上",
+      "lv": 1,
+      "spots": [
+       "square_ground",
+       "river_rail",
+       "yard_step",
+       "middle_yard"
+      ],
+      "anywhere": true,
+      "like": "ground_write",
+      "requires": {},
+      "stats": {
+       "mind": 0.12,
+       "charm": 0.08
+      },
+      "needs": {
+       "mood": 9,
+       "energy": -3
+      },
+      "money": 0,
+      "xp": 1.05,
+      "says": {
+       "raw": [
+        "头一个字已经没了",
+        "水滴了一路",
+        "别踩，别踩",
+        "笔杆比我高",
+        "这块砖不吃水",
+        "太阳跟我抢",
+        "写歪了，等它干"
+       ],
+       "good": [
+        "干了就干了",
+        "一步一个字往后退",
+        "有人跟着念出声了",
+        "水少了，正好出飞白",
+        "末一笔写完，头一个走了",
+        "风一吹，淡了一半"
+       ],
+       "mate": [
+        "你写上句，我写下句",
+        "我那个字还湿着呢",
+        "你踩着我的捺了"
+       ]
+      },
+      "makes": [
+       {
+        "id": "sun",
+        "title": "写给太阳看的字",
+        "text": "从左写到右，回头一看，左边的已经没了。地是干的，像没人来过。",
+        "rounds": 4,
+        "lv": 1,
+        "requires": {},
+        "steps": [
+         "海绵绑在旧拖把杆上，蘸一下，写半个字。",
+         "有个孩子蹲在边上，等着看它没。"
+        ],
+        "feat": true,
+        "tag": "water",
+        "ink": [
+         "人间好天气"
+        ]
+       },
+       {
+        "id": "slab",
+        "title": "一地的水字",
+        "text": "写了四十块砖。扫地的绕开走，等它自己干。",
+        "rounds": 5,
+        "lv": 1,
+        "requires": {},
+        "again": true,
+        "keep": false,
+        "also": [
+         "一位大爷接着你的往下写，写了一整首，谁也没说话。",
+         "下了几个雨点，字还没干，又都湿了。",
+         "孩子拿脚印在后头添了一串逗号。"
+        ],
+        "nth": [
+         {
+          "at": 7,
+          "text": "你一来，下棋的就挪桌子，给你腾出那片好砖。"
+         }
+        ]
+       },
+       {
+        "id": "name",
+        "title": "写在地上的名字",
+        "text": "写了 TA 的名字。太阳大，你拿影子挡着，让它晚干一会儿。",
+        "rounds": 4,
+        "lv": 3,
+        "requires": {},
+        "steps": [
+         "四下看了看，没人。"
+        ],
+        "flags": [
+         "ik_name"
+        ],
+        "keep": false
+       },
+       {
+        "id": "v_ik_water",
+        "title": "{place}的水字",
+        "text": "{who}念了一遍，念到末了那个字，已经干了。",
+        "rounds": 4,
+        "lv": 1,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "keep": false
+       }
+      ]
+     },
+     {
+      "id": "ik_copy",
+      "name": "临帖",
+      "lv": 2,
+      "spots": [
+       "office_desk",
+       "away_desk",
+       "desk_qing",
+       "kid_desk_qing",
+       "desk_mei",
+       "kid_desk_mei",
+       "compound_desk_qing",
+       "compound_kid_desk_qing",
+       "compound_desk_mei",
+       "compound_kid_desk_mei",
+       "middle_desk",
+       "new_desk",
+       "kid_new_desk",
+       "nook_desk_qing",
+       "nook_desk_mei",
+       "class_desk",
+       "rent_desk",
+       "tongzi_desk_qing",
+       "tongzi_kid_desk_qing",
+       "tongzi_desk_mei",
+       "tongzi_kid_desk_mei",
+       "villa_desk_qing",
+       "villa_kid_desk_qing",
+       "villa_desk_mei",
+       "villa_kid_desk_mei",
+       "yard_desk_qing",
+       "yard_kid_desk_qing",
+       "yard_desk_mei",
+       "yard_kid_desk_mei"
+      ],
+      "anywhere": true,
+      "like": "learn_brush",
+      "requires": {},
+      "stats": {
+       "mind": 0.26
+      },
+      "needs": {
+       "mood": 3,
+       "energy": -4
+      },
+      "money": 0,
+      "xp": 1.1,
+      "says": {
+       "raw": [
+        "看着容易，一写就不是",
+        "这一撇哪儿来的劲",
+        "帖上那个字在笑我",
+        "又胖了",
+        "对着看，差得远",
+        "屏着气，忘了喘"
+       ],
+       "good": [
+        "原来是先往左藏一下",
+        "一千年前这儿停过",
+        "这个字，摸着门了",
+        "字小，胆子得大",
+        "写到这儿，也没墨了吧",
+        "帖合上，手还记得"
+       ],
+       "mate": [
+        "你临左页，我临右页",
+        "你翻快了",
+        "这个字你比我像"
+       ]
+      },
+      "makes": [
+       {
+        "id": "tie",
+        "title": "临了一页的帖",
+        "text": "蒙在窗玻璃上对着光看，叠不上。差的那点，说不清在哪儿。",
+        "rounds": 5,
+        "lv": 2,
+        "requires": {},
+        "again": true,
+        "tag": "tie",
+        "ink": [
+         "永和九年岁在癸丑",
+         "惠风和畅天朗气清",
+         "清风徐来水波不兴",
+         "寒来暑往秋收冬藏"
+        ],
+        "also": [
+         "一页临了八遍，第六遍最像。后两遍，太想像了。",
+         "有一竖，自己都没想到。盯着看了半天，不敢再写。"
+        ],
+        "nth": [
+         {
+          "at": 6,
+          "title": "背着帖写的一页",
+          "text": "帖没翻开，写完才翻。有三个字，连歪的地方都一样。"
+         }
+        ]
+       },
+       {
+        "id": "thin",
+        "title": "磨秃的头一支笔",
+        "text": "笔毛就剩一小撮，洗干净，搁在笔筒最里头，没扔。",
+        "rounds": 6,
+        "lv": 3,
+        "requires": {},
+        "steps": [
+         "掉了一根毛，粘在字里，捏不出来。",
+         "换了新笔，写什么都不听话。"
+        ],
+        "flags": [
+         "ik_bald"
+        ],
+        "keep": false
+       },
+       {
+        "id": "v_ik_copy",
+        "title": "{when}临的一页",
+        "text": "{who}借去看，还回来的时候，纸边上多了一个指头印。",
+        "rounds": 5,
+        "lv": 2,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "tie",
+        "ink": [
+         "寒来暑往秋收冬藏",
+         "清风徐来水波不兴"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "ik_spring",
+      "name": "写春联",
+      "lv": 3,
+      "spots": [
+       "office_desk",
+       "away_desk",
+       "desk_qing",
+       "kid_desk_qing",
+       "desk_mei",
+       "kid_desk_mei",
+       "compound_desk_qing",
+       "compound_kid_desk_qing",
+       "compound_desk_mei",
+       "compound_kid_desk_mei",
+       "middle_desk",
+       "new_desk",
+       "kid_new_desk",
+       "nook_desk_qing",
+       "nook_desk_mei",
+       "class_desk",
+       "rent_desk",
+       "tongzi_desk_qing",
+       "tongzi_kid_desk_qing",
+       "tongzi_desk_mei",
+       "tongzi_kid_desk_mei",
+       "villa_desk_qing",
+       "villa_kid_desk_qing",
+       "villa_desk_mei",
+       "villa_kid_desk_mei",
+       "yard_desk_qing",
+       "yard_kid_desk_qing",
+       "yard_desk_mei",
+       "yard_kid_desk_mei",
+       "alley_rope",
+       "hall_stool"
+      ],
+      "anywhere": true,
+      "like": "side_couplets",
+      "requires": {},
+      "stats": {
+       "charm": 0.16,
+       "mind": 0.12
+      },
+      "needs": {
+       "mood": 7,
+       "energy": -4
+      },
+      "money": 0,
+      "xp": 1.1,
+      "says": {
+       "raw": [
+        "红纸贵，别写坏了",
+        "七个字，下头挤了",
+        "哪边是上联来着",
+        "金粉弄了一裤子",
+        "墨往下流了，快放平",
+        "福字，倒着贴还是正着"
+       ],
+       "good": [
+        "纸对折两回，格就有了",
+        "一口气，七个字",
+        "晾一楼道，没处下脚",
+        "今年这副，喜庆",
+        "谁家的，自己来认",
+        "末一个字，留着劲"
+       ],
+       "mate": [
+        "你按着纸，别动",
+        "这副你拿回去贴",
+        "浆糊抹你手上了"
+       ]
+      },
+      "makes": [
+       {
+        "id": "door",
+        "title": "自家门上那一副",
+        "text": "上联下联贴反了，初三才有人说。没揭，就这么贴了一年。",
+        "rounds": 5,
+        "lv": 3,
+        "requires": {},
+        "steps": [
+         "踩着凳子贴的，底下的人喊，左边再高点。",
+         "熬了半锅浆糊，小孩尝了一口。"
+        ],
+        "feat": true,
+        "flags": [
+         "ik_door"
+        ],
+        "tag": "couplet",
+        "ink": [
+         "爆竹声中辞旧岁|梅花香里报新春|喜迎新春"
+        ]
+       },
+       {
+        "id": "fu",
+        "title": "一张福字",
+        "text": "写了一沓，挑一张最胖的，贴在门正当中。",
+        "rounds": 3,
+        "lv": 3,
+        "requires": {},
+        "again": true,
+        "tag": "fu",
+        "ink": [
+         "福",
+         "春",
+         "喜",
+         "福",
+         "满",
+         "福"
+        ],
+        "also": [
+         "墨还没干就让人拿走了，手上印着半个福字。",
+         "纸裁剩一条边，写了四个小字，贴在自行车上。",
+         "灶台上贴一张，水缸上贴一张，米缸上也贴一张。"
+        ],
+        "nth": [
+         {
+          "at": 8,
+          "title": "第八张福字",
+          "text": "楼里走一圈，抬头低头，都是你的字。"
+         }
+        ]
+       },
+       {
+        "id": "year",
+        "title": "又一年的春联",
+        "text": "旧的揭下来，门上留着一圈淡红的印。新的照着印贴。",
+        "rounds": 6,
+        "lv": 3,
+        "requires": {},
+        "again": true,
+        "tag": "couplet",
+        "ink": [
+         "天增岁月人增寿|春满乾坤福满门|四季长安",
+         "向阳门第春常在|积善人家庆有余|万象更新",
+         "粗茶淡饭有真味|旧友老邻是故人|常来坐坐",
+         "一帆风顺年年好|万事如意步步高|吉星高照"
+        ],
+        "also": [
+         "揭旧的，揭下来三层。最底下那层，字歪得认不出是你。",
+         "这回上下联没贴反。底下的人还是喊，左边再高点。"
+        ],
+        "nth": [
+         {
+          "at": 5,
+          "text": "今年写之前，楼里已经有人把裁好的红纸搁在你门口了。"
+         }
+        ],
+        "after": {
+         "m": "door",
+         "years": 1
+        }
+       },
+       {
+        "id": "v_ik_spring",
+        "title": "{who}家的福字",
+        "text": "从{place}一路举着回去的，见人就说，墨还没干。",
+        "rounds": 4,
+        "lv": 3,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "fu",
+        "ink": [
+         "福",
+         "春",
+         "喜"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "ik_fan",
+      "name": "写扇面",
+      "lv": 4,
+      "spots": [
+       "office_desk",
+       "away_desk",
+       "desk_qing",
+       "kid_desk_qing",
+       "desk_mei",
+       "kid_desk_mei",
+       "compound_desk_qing",
+       "compound_kid_desk_qing",
+       "compound_desk_mei",
+       "compound_kid_desk_mei",
+       "middle_desk",
+       "new_desk",
+       "kid_new_desk",
+       "nook_desk_qing",
+       "nook_desk_mei",
+       "class_desk",
+       "rent_desk",
+       "tongzi_desk_qing",
+       "tongzi_kid_desk_qing",
+       "tongzi_desk_mei",
+       "tongzi_kid_desk_mei",
+       "villa_desk_qing",
+       "villa_kid_desk_qing",
+       "villa_desk_mei",
+       "villa_kid_desk_mei",
+       "yard_desk_qing",
+       "yard_kid_desk_qing",
+       "yard_desk_mei",
+       "yard_kid_desk_mei",
+       "tea_seat",
+       "villa_bench"
+      ],
+      "anywhere": true,
+      "like": "learn_brush",
+      "requires": {},
+      "stats": {
+       "charm": 0.18,
+       "mind": 0.12
+      },
+      "needs": {
+       "mood": 7,
+       "energy": -3
+      },
+      "money": 0,
+      "xp": 1.1,
+      "says": {
+       "raw": [
+        "纸是一折一折的",
+        "笔走到褶子上就跳",
+        "字得跟着弯",
+        "墨一多就串",
+        "扇骨子硌手",
+        "写错一个字，废一把"
+       ],
+       "good": [
+        "褶子上轻一点",
+        "上头宽，下头窄",
+        "扇起来，有墨味",
+        "留一大块白，凉快",
+        "四个字，够了",
+        "合上，字就藏起来了"
+       ],
+       "mate": [
+        "你给我扇，我来写",
+        "这把归你",
+        "背面你写"
+       ]
+      },
+      "makes": [
+       {
+        "id": "cool",
+        "title": "一把写了字的扇子",
+        "text": "扇了一夏天，字让汗洇了一个角，风还是一样的风。",
+        "rounds": 5,
+        "lv": 4,
+        "requires": {},
+        "again": true,
+        "tag": "fan",
+        "ink": [
+         "清风徐来",
+         "心静自然凉",
+         "好风",
+         "不急",
+         "明月清风"
+        ],
+        "also": [
+         "停电那晚，一楼道的人都坐着扇，就这把有字。",
+         "落在公交车上，第二天司机给捎回来了，说认得这字。"
+        ]
+       },
+       {
+        "id": "tafan",
+        "title": "只写半句的扇子",
+        "text": "正面就写了半句。背面空着，等着看谁来接。",
+        "rounds": 5,
+        "lv": 5,
+        "requires": {},
+        "steps": [
+         "下半句谁都会背。你偏不写。"
+        ],
+        "flags": [
+         "ik_half"
+        ],
+        "tag": "fan",
+        "ink": [
+         "晚来天欲雪"
+        ]
+       },
+       {
+        "id": "v_ik_fan",
+        "title": "送{who}的扇子",
+        "text": "{when}还拿着扇。问冷不冷，说，看字呢。",
+        "rounds": 5,
+        "lv": 4,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "fan",
+        "ink": [
+         "清风徐来",
+         "不急",
+         "好风"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "ik_ta",
+      "name": "写给 TA",
+      "lv": 4,
+      "spots": [
+       "office_desk",
+       "away_desk",
+       "desk_qing",
+       "kid_desk_qing",
+       "desk_mei",
+       "kid_desk_mei",
+       "compound_desk_qing",
+       "compound_kid_desk_qing",
+       "compound_desk_mei",
+       "compound_kid_desk_mei",
+       "middle_desk",
+       "new_desk",
+       "kid_new_desk",
+       "nook_desk_qing",
+       "nook_desk_mei",
+       "class_desk",
+       "rent_desk",
+       "tongzi_desk_qing",
+       "tongzi_kid_desk_qing",
+       "tongzi_desk_mei",
+       "tongzi_kid_desk_mei",
+       "villa_desk_qing",
+       "villa_kid_desk_qing",
+       "villa_desk_mei",
+       "villa_kid_desk_mei",
+       "yard_desk_qing",
+       "yard_kid_desk_qing",
+       "yard_desk_mei",
+       "yard_kid_desk_mei"
+      ],
+      "anywhere": true,
+      "like": "learn_brush",
+      "requires": {},
+      "near": "hear",
+      "stats": {
+       "charm": 0.24,
+       "mind": 0.08
+      },
+      "needs": {
+       "mood": 9,
+       "energy": -3
+      },
+      "money": 0,
+      "xp": 1.15,
+      "says": {
+       "raw": [
+        "别看，还没写完",
+        "名字最难写",
+        "你那个字笔画真多",
+        "你一看我就抖",
+        "墨磨得太稀了",
+        "写坏了，不算"
+       ],
+       "good": [
+        "你磨墨，我写",
+        "别说话，末一笔",
+        "照着你走路的样子写的",
+        "这个字像你",
+        "坐近点，挡着风了",
+        "墨香吧",
+        "你念，我写"
+       ]
+      },
+      "makes": [
+       {
+        "id": "word",
+        "title": "送 TA 的一个字",
+        "text": "问要个什么字。TA 想了想说，慢。你写得很慢。",
+        "rounds": 5,
+        "lv": 4,
+        "requires": {},
+        "steps": [
+         "TA 磨墨，磨着磨着，磨出个圈来，谁也没说话。",
+         "写废了三张。废的那三张，TA 也要。"
+        ],
+        "with": [
+         "hear"
+        ],
+        "feat": true,
+        "flags": [
+         "ik_word"
+        ],
+        "tag": "fu",
+        "ink": [
+         "慢"
+        ]
+       },
+       {
+        "id": "grind",
+        "title": "TA 磨的一池墨",
+        "text": "墨磨好了，舍不得一下子写完，两个人又添了几笔闲字。",
+        "rounds": 4,
+        "lv": 4,
+        "requires": {},
+        "with": [
+         "hear"
+        ],
+        "again": true,
+        "keep": false,
+        "also": [
+         "磨得浓了，笔都拉不动。TA 说，这叫有劲。",
+         "TA 拿笔在你手背上画了一道，说，盖章。"
+        ]
+       },
+       {
+        "id": "line",
+        "title": "抄给 TA 的一句",
+        "text": "抄完折了三折，塞在 TA 的门缝底下。",
+        "rounds": 5,
+        "lv": 4,
+        "requires": {},
+        "again": true,
+        "tag": "scroll",
+        "ink": [
+         "晓看天色暮看云",
+         "海内存知己天涯若比邻",
+         "但愿人长久千里共婵娟"
+        ],
+        "also": [
+         "第二天见着了，都没提。TA 的兜里露着一个纸角。",
+         "抄错一个字，没改。TA 看见了，说错得好。"
+        ]
+       },
+       {
+        "id": "blot",
+        "title": "写坏了的一沓",
+        "text": "都是那一个字，都差一点。背面拿来记了菜账。",
+        "rounds": 4,
+        "lv": 4,
+        "requires": {},
+        "again": true,
+        "keep": false,
+        "also": [
+         "写坏的团成球，投进纸篓里，十个进了七个。"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "ik_two",
+      "name": "一人写半副",
+      "lv": 5,
+      "spots": [
+       "office_desk",
+       "away_desk",
+       "desk_qing",
+       "kid_desk_qing",
+       "desk_mei",
+       "kid_desk_mei",
+       "compound_desk_qing",
+       "compound_kid_desk_qing",
+       "compound_desk_mei",
+       "compound_kid_desk_mei",
+       "middle_desk",
+       "new_desk",
+       "kid_new_desk",
+       "nook_desk_qing",
+       "nook_desk_mei",
+       "class_desk",
+       "rent_desk",
+       "tongzi_desk_qing",
+       "tongzi_kid_desk_qing",
+       "tongzi_desk_mei",
+       "tongzi_kid_desk_mei",
+       "villa_desk_qing",
+       "villa_kid_desk_qing",
+       "villa_desk_mei",
+       "villa_kid_desk_mei",
+       "yard_desk_qing",
+       "yard_kid_desk_qing",
+       "yard_desk_mei",
+       "yard_kid_desk_mei",
+       "alley_rope"
+      ],
+      "anywhere": true,
+      "like": "side_couplets",
+      "requires": {},
+      "who": "duo",
+      "stats": {
+       "charm": 0.22,
+       "mind": 0.12
+      },
+      "needs": {
+       "mood": 11,
+       "energy": -4
+      },
+      "money": 0,
+      "xp": 1.2,
+      "says": {
+       "raw": [
+        "你那半边比我大一圈",
+        "等等我，还差两个字",
+        "你怎么写起草来了",
+        "说好一样高的",
+        "你先写，我照着"
+       ],
+       "good": [
+        "你上联，我下联",
+        "横批一人两个字",
+        "两种字，贴着也好看",
+        "纸一块儿裁，才一般长",
+        "不看你的，也对上了"
+       ],
+       "mate": [
+        "这一捺，伸我这边了",
+        "你写完了叫我",
+        "平手"
+       ]
+      },
+      "makes": [
+       {
+        "id": "half",
+        "title": "一人半副的春联",
+        "text": "左边一种字，右边一种字。贴在两家门当间，谁家的都算。",
+        "rounds": 6,
+        "lv": 5,
+        "requires": {},
+        "steps": [
+         "上联写完，下联等了一刻钟，还没想好。",
+         "横批一人两个字，中间差点打起来。"
+        ],
+        "with": [
+         "same"
+        ],
+        "feat": true,
+        "flags": [
+         "ik_pair"
+        ],
+        "tag": "couplet",
+        "ink": [
+         "同年同月同楼住|一日一灯一处明|岁岁同岁"
+        ]
+       },
+       {
+        "id": "again2",
+        "title": "今年的一人半副",
+        "text": "去年写上联的，今年写下联。纸还是一块儿裁的。",
+        "rounds": 6,
+        "lv": 5,
+        "requires": {},
+        "with": [
+         "same"
+        ],
+        "again": true,
+        "tag": "couplet",
+        "ink": [
+         "你添柴火我添水|左邻灯火右邻春|两家一灶",
+         "门前雪共两家扫|窗外春分一半来|开门见你",
+         "吵过几回还对门|写来半副又成双|不散"
+        ],
+        "also": [
+         "有一年闹别扭，各写各的，贴出来一看，对得上。",
+         "下联短了一截，拿半个福字补的。"
+        ],
+        "nth": [
+         {
+          "at": 5,
+          "title": "第五年的一人半副",
+          "text": "路过的说，这两种字，越来越像一个人写的了。"
+         }
+        ],
+        "after": {
+         "m": "half",
+         "years": 1
+        }
+       },
+       {
+        "id": "chain",
+        "title": "你一笔我一笔的字",
+        "text": "写的是个龙字，轮到末了那一笔，两个人都往后躲。",
+        "rounds": 4,
+        "lv": 5,
+        "requires": {},
+        "with": [
+         "same"
+        ],
+        "again": true,
+        "keep": false,
+        "also": [
+         "写完了谁也不认识，两个人都说是对方那笔的事。"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "ik_give",
+      "name": "给街坊写字",
+      "lv": 5,
+      "spots": [
+       "alley_rope",
+       "hall_stool",
+       "yard_step",
+       "tongzi_table"
+      ],
+      "anywhere": true,
+      "like": "side_couplets",
+      "requires": {},
+      "stats": {
+       "charm": 0.28
+      },
+      "needs": {
+       "mood": 8,
+       "energy": -5
+      },
+      "money": 2,
+      "xp": 1.1,
+      "says": {
+       "raw": [
+        "您慢点说，我记不住",
+        "是哪个祥，吉祥的祥",
+        "墨不够了，兑点水",
+        "排队的都看着我",
+        "这字要写多大",
+        "写错了，我再裁一张"
+       ],
+       "good": [
+        "一家一副，别抢",
+        "您家得写个宽敞的",
+        "要喜庆的，还是要实在的",
+        "不收钱，搁俩枣就行",
+        "拿平了，还没干",
+        "明年还找我"
+       ],
+       "mate": [
+        "你裁纸我写",
+        "你家那副我早写好了",
+        "收了一兜花生，分你"
+       ]
+      },
+      "makes": [
+       {
+        "id": "floor",
+        "title": "一层楼的春联",
+        "text": "四家的门，四副字。晚上回来，一路念着上楼。",
+        "rounds": 6,
+        "lv": 5,
+        "requires": {},
+        "steps": [
+         "头一家要发财的，第二家要平安的。",
+         "第三家说，写什么都行，字大点，眼花。",
+         "第四家没人在，你挑了一副最好的，塞在门把手上。"
+        ],
+        "feat": true,
+        "flags": [
+         "ik_floor"
+        ],
+        "tag": "couplet",
+        "ink": [
+         "粗茶淡饭有真味|旧友老邻是故人|常来坐坐"
+        ]
+       },
+       {
+        "id": "board",
+        "title": "看车棚的牌子",
+        "text": "请勿停车的请字写大了，停车的看了，都不好意思。",
+        "rounds": 5,
+        "lv": 5,
+        "requires": {},
+        "again": true,
+        "tag": "board",
+        "ink": [
+         "车棚",
+         "开水房",
+         "借光",
+         "常来",
+         "小心台阶",
+         "传达室"
+        ],
+        "also": [
+         "挂上去那天下雨，墨没掉，纸掉了。又写了一块。",
+         "写完人家不给钱，塞给你一袋热花生。"
+        ]
+       },
+       {
+        "id": "letter",
+        "title": "替人写的一封信",
+        "text": "说的人说到一半不说了。你等着，墨在笔尖上，没往下催。",
+        "rounds": 5,
+        "lv": 5,
+        "requires": {},
+        "again": true,
+        "keep": false,
+        "also": [
+         "念给人听，听完说，就这些，又说，添一句，都好。",
+         "信封上的地名没听过。你一个字一个字写清楚了。"
+        ]
+       },
+       {
+        "id": "v_ik_give",
+        "title": "{who}家门上的",
+        "text": "贴上去，{who}退到楼梯口看，又上来，拿{thing}压了压边。",
+        "rounds": 5,
+        "lv": 5,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "couplet",
+        "ink": [
+         "天增岁月人增寿|春满乾坤福满门|四季长安",
+         "向阳门第春常在|积善人家庆有余|万象更新",
+         "粗茶淡饭有真味|旧友老邻是故人|常来坐坐"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "ik_shop",
+      "name": "写招牌",
+      "lv": 6,
+      "spots": [
+       "alley_rope",
+       "tea_seat",
+       "market_walk"
+      ],
+      "anywhere": true,
+      "like": "side_couplets",
+      "requires": {
+       "minAge": 14
+      },
+      "lock": "十四岁才有人请",
+      "stats": {
+       "charm": 0.26,
+       "mind": 0.08
+      },
+      "needs": {
+       "mood": 5,
+       "energy": -7
+      },
+      "money": 5,
+      "xp": 1.2,
+      "says": {
+       "raw": [
+        "一个字比脸盆还大",
+        "退到马路对过看看",
+        "梯子扶稳了",
+        "金粉糊手上了",
+        "歪没歪，你说实话"
+       ],
+       "good": [
+        "三个字，一口气",
+        "站远了看，字才说话",
+        "这个店字，收着点",
+        "风吹日晒，墨得浓",
+        "老板，横着念竖着念都行",
+        "字挂上去，就不归我了"
+       ],
+       "mate": [
+        "你在对过喊，高还是低",
+        "梯子扶好，别走神",
+        "招牌上那个点，是你点的"
+       ]
+      },
+      "makes": [
+       {
+        "id": "sign",
+        "title": "头一块招牌",
+        "text": "揭红布那会儿，你躲在对过电线杆后头。有人念出了声，念对了。",
+        "rounds": 6,
+        "lv": 6,
+        "requires": {},
+        "steps": [
+         "老板说随便写。你在家写了二十张。",
+         "末了用的是第三张，后头的都太使劲了。"
+        ],
+        "money": 60,
+        "feat": true,
+        "flags": [
+         "ik_sign"
+        ],
+        "tag": "board",
+        "ink": [
+         "老街面馆",
+         "春来照相",
+         "对门茶馆"
+        ]
+       },
+       {
+        "id": "signs",
+        "title": "一块匾",
+        "text": "挂得高，走过去得仰着头。你每回路过，也仰一下头。",
+        "rounds": 7,
+        "lv": 6,
+        "requires": {},
+        "money": 24,
+        "again": true,
+        "tag": "board",
+        "ink": [
+         "和气生财",
+         "有朋来",
+         "四海一家",
+         "老地方",
+         "慢慢吃"
+        ],
+        "also": [
+         "老板非要个贵字，你写了个和字，老板看了看，也行。",
+         "刻匾的师傅说，这字好刻，知道在哪儿拐弯。"
+        ]
+       },
+       {
+        "id": "v_ik_shop",
+        "title": "{place}的牌子",
+        "text": "{when}挂上去的。{who}说，字一挂，那儿像有人管了。",
+        "rounds": 6,
+        "lv": 6,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "board",
+        "ink": [
+         "借光",
+         "常来",
+         "小心台阶",
+         "慢慢走",
+         "有热水"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "ik_big",
+      "name": "写大字",
+      "lv": 7,
+      "spots": [
+       "square_ground",
+       "corner_qing",
+       "corner_mei",
+       "compound_corner_qing",
+       "compound_corner_mei",
+       "hotel_corner",
+       "tongzi_corner_qing",
+       "tongzi_corner_mei",
+       "villa_corner_qing",
+       "villa_corner_mei",
+       "yard_corner_qing",
+       "yard_corner_mei"
+      ],
+      "anywhere": true,
+      "like": "ground_write",
+      "requires": {},
+      "stats": {
+       "body": 0.1,
+       "charm": 0.2,
+       "mind": 0.1
+      },
+      "needs": {
+       "mood": 8,
+       "energy": -9
+      },
+      "money": 0,
+      "xp": 1.25,
+      "says": {
+       "raw": [
+        "笔比扫帚还沉",
+        "墨是拿盆装的",
+        "站在字里头写字",
+        "胳膊抡不圆",
+        "鞋上全是墨"
+       ],
+       "good": [
+        "腰上使劲，不是手",
+        "一圈人往后退了一步",
+        "末一笔，甩出去",
+        "纸响了一声",
+        "收不住也好看",
+        "写完才知道喘"
+       ],
+       "mate": [
+        "纸你按那头",
+        "你踩着我的点了",
+        "你拿盆，跟着我走"
+       ]
+      },
+      "makes": [
+       {
+        "id": "river",
+        "title": "比人还大的一个字",
+        "text": "写的是个水字。末一捺甩出去，溅了头一排的人，都没躲。",
+        "rounds": 6,
+        "lv": 7,
+        "requires": {},
+        "steps": [
+         "四张纸拼的，接缝拿米饭粒粘上。",
+         "脱了鞋，站到纸当中。"
+        ],
+        "feat": true,
+        "flags": [
+         "ik_big"
+        ],
+        "tag": "scroll",
+        "ink": [
+         "水"
+        ]
+       },
+       {
+        "id": "bigone",
+        "title": "一幅大字",
+        "text": "铺了半间屋子，晾了一夜。早上绕着边走去刷牙。",
+        "rounds": 7,
+        "lv": 7,
+        "requires": {},
+        "again": true,
+        "tag": "scroll",
+        "ink": [
+         "龙",
+         "山高水长",
+         "静",
+         "大江东去",
+         "虎",
+         "自在"
+        ],
+        "also": [
+         "笔上的墨快没了，拖出一道一道的白。就那道白最好。",
+         "卷起来扛在肩上走，路上有人问，卖凉席吗。"
+        ]
+       },
+       {
+        "id": "v_ik_big",
+        "title": "{when}的大字",
+        "text": "晾在{place}，{who}绕着走了三圈，怕踩着。",
+        "rounds": 6,
+        "lv": 7,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "scroll",
+        "ink": [
+         "山高水长",
+         "自在",
+         "静",
+         "龙"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "ik_run",
+      "name": "写行草",
+      "lv": 8,
+      "spots": [
+       "office_desk",
+       "away_desk",
+       "desk_qing",
+       "kid_desk_qing",
+       "desk_mei",
+       "kid_desk_mei",
+       "compound_desk_qing",
+       "compound_kid_desk_qing",
+       "compound_desk_mei",
+       "compound_kid_desk_mei",
+       "middle_desk",
+       "new_desk",
+       "kid_new_desk",
+       "nook_desk_qing",
+       "nook_desk_mei",
+       "class_desk",
+       "rent_desk",
+       "tongzi_desk_qing",
+       "tongzi_kid_desk_qing",
+       "tongzi_desk_mei",
+       "tongzi_kid_desk_mei",
+       "villa_desk_qing",
+       "villa_kid_desk_qing",
+       "villa_desk_mei",
+       "villa_kid_desk_mei",
+       "yard_desk_qing",
+       "yard_kid_desk_qing",
+       "yard_desk_mei",
+       "yard_kid_desk_mei",
+       "tea_seat",
+       "river_rail"
+      ],
+      "anywhere": true,
+      "like": "learn_brush",
+      "requires": {},
+      "stats": {
+       "mind": 0.2,
+       "charm": 0.18
+      },
+      "needs": {
+       "mood": 9,
+       "energy": -4
+      },
+      "money": 0,
+      "xp": 1.3,
+      "says": {
+       "raw": [
+        "收不住了",
+        "这个字自己跑了",
+        "写完自己也不认得",
+        "笔比脑子快"
+       ],
+       "good": [
+        "一根线，没断",
+        "墨没了，接着走",
+        "这儿喘口气",
+        "像下楼梯，三步并两步",
+        "写到酒字，手就松了",
+        "停在哪儿，手知道",
+        "干的地方像风"
+       ],
+       "mate": [
+        "你念慢点，我追不上",
+        "这是你名字，没认出来吧",
+        "你说像什么，就像什么"
+       ]
+      },
+      "makes": [
+       {
+        "id": "rain",
+        "title": "下雨天的一张字",
+        "text": "外头的雨多急，字就多急。雨停了，正好写到末一个字。",
+        "rounds": 6,
+        "lv": 8,
+        "requires": {},
+        "again": true,
+        "tag": "scroll",
+        "ink": [
+         "桃李春风一杯酒江湖夜雨十年灯",
+         "行到水穷处坐看云起时",
+         "小楼一夜听春雨",
+         "莫听穿林打叶声"
+        ],
+        "also": [
+         "写到一半水开了，去关火，回来接着写，接不上了，也好。",
+         "天亮再看，不像自己写的。舍不得盖章。"
+        ]
+       },
+       {
+        "id": "blind",
+        "title": "摸黑写的一张",
+        "text": "停电了，手没停。点上蜡一看，一行也没歪。",
+        "rounds": 6,
+        "lv": 9,
+        "requires": {},
+        "steps": [
+         "屋里就听见笔擦纸的声。"
+        ],
+        "feat": true,
+        "tag": "scroll",
+        "ink": [
+         "夜深忽梦少年事"
+        ]
+       },
+       {
+        "id": "v_ik_run",
+        "title": "{when}的一张草",
+        "text": "写完念给{who}听，{who}说，写的是这个啊，我当是{thing}。",
+        "rounds": 6,
+        "lv": 8,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "scroll",
+        "ink": [
+         "小楼一夜听春雨",
+         "莫听穿林打叶声",
+         "晓看天色暮看云"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "ik_show",
+      "name": "办个字展",
+      "lv": 9,
+      "spots": [
+       "tea_stage",
+       "hall_stool",
+       "square_ground"
+      ],
+      "anywhere": true,
+      "like": "side_couplets",
+      "requires": {
+       "minAge": 18
+      },
+      "lock": "十八岁才借得到墙",
+      "stats": {
+       "charm": 0.36
+      },
+      "needs": {
+       "mood": 9,
+       "energy": -8
+      },
+      "money": 0,
+      "xp": 1.35,
+      "says": {
+       "raw": [
+        "挂高了，看着像通知",
+        "图钉不够",
+        "人站在前头，都不说话",
+        "有人在找落款"
+       ],
+       "good": [
+        "小时候那张挂头一个",
+        "按岁数挂的",
+        "别卖那张，那张不卖",
+        "站着看的，念出声来了",
+        "灯低一点，照着墨"
+       ],
+       "mate": [
+        "你站那儿，挡着别人看你那副了",
+        "这面墙归你挂"
+       ]
+      },
+      "makes": [
+       {
+        "id": "hall",
+        "title": "楼道里的字展",
+        "text": "从一楼挂到顶楼。头一张是描红，末一张是昨天。上楼要走半个钟头。",
+        "rounds": 8,
+        "lv": 9,
+        "requires": {},
+        "steps": [
+         "翻箱子，翻出六岁那张，折痕都断了。",
+         "街坊把自家门上的也揭下来，借你挂。",
+         "买菜的拎着菜看，菜叶子滴了一路水。"
+        ],
+        "feat": true,
+        "flags": [
+         "ik_hall"
+        ],
+        "tag": "scroll",
+        "ink": [
+         "一层一层往上走"
+        ]
+       },
+       {
+        "id": "hang",
+        "title": "又挂了一面墙",
+        "text": "末了一个人看，从头走到尾，又从尾走到头。",
+        "rounds": 7,
+        "lv": 9,
+        "requires": {},
+        "again": true,
+        "keep": false,
+        "also": [
+         "有个孩子指着一个字问，这个人是不是写的时候很高兴。",
+         "收的时候少了一张。墙上留了五块钱，一张条，写着谢谢。"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "ik_teach",
+      "name": "教孩子写字",
+      "lv": 8,
+      "spots": [
+       "yard_step",
+       "hall_stool",
+       "tongzi_table",
+       "villa_bench"
+      ],
+      "anywhere": true,
+      "like": "learn_brush",
+      "requires": {
+       "minAge": 20
+      },
+      "lock": "二十岁才教得了人",
+      "stats": {
+       "charm": 0.3,
+       "mind": 0.1
+      },
+      "needs": {
+       "mood": 10,
+       "energy": -6
+      },
+      "money": 4,
+      "xp": 1.2,
+      "says": {
+       "raw": [
+        "笔不是筷子",
+        "先别写字，先画横",
+        "墨别喝",
+        "一人一支，别拿它打架",
+        "袖子，袖子"
+       ],
+       "good": [
+        "手搁在我手上",
+        "歪的也留着",
+        "这一横里有力气了",
+        "写慢的那个，写得最好",
+        "我小时候也这样",
+        "回家别忘了洗笔"
+       ],
+       "mate": [
+        "你管左边那排",
+        "你握着那个小的写",
+        "有个孩子写得像你"
+       ]
+      },
+      "makes": [
+       {
+        "id": "hold",
+        "title": "握着手写的人字",
+        "text": "小手在你手里，一撇，一捺。松开手，又写了一个，站住了。",
+        "rounds": 5,
+        "lv": 8,
+        "requires": {},
+        "steps": [
+         "手心全是汗，笔杆滑。"
+        ],
+        "feat": true,
+        "flags": [
+         "ik_heir"
+        ],
+        "tag": "trace",
+        "ink": [
+         "人人人人人人"
+        ]
+       },
+       {
+        "id": "class",
+        "title": "一屋子孩子的大字",
+        "text": "晾了一院子，风一来，哗啦哗啦的，像在念。",
+        "rounds": 6,
+        "lv": 8,
+        "requires": {},
+        "again": true,
+        "keep": false,
+        "also": [
+         "有个孩子只写自己的名字，写了一百遍。",
+         "有一张背面写着：老师的墨最黑。"
+        ]
+       },
+       {
+        "id": "v_ik_teach",
+        "title": "{who}写的头一个",
+        "text": "手比笔杆还硬。写完举到{place}去，给人看了一圈。",
+        "rounds": 5,
+        "lv": 8,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "trace",
+        "ink": [
+         "好好好好好好"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "ik_one",
+      "name": "只写一个字",
+      "lv": 10,
+      "spots": [
+       "office_desk",
+       "away_desk",
+       "desk_qing",
+       "kid_desk_qing",
+       "desk_mei",
+       "kid_desk_mei",
+       "compound_desk_qing",
+       "compound_kid_desk_qing",
+       "compound_desk_mei",
+       "compound_kid_desk_mei",
+       "middle_desk",
+       "new_desk",
+       "kid_new_desk",
+       "nook_desk_qing",
+       "nook_desk_mei",
+       "class_desk",
+       "rent_desk",
+       "tongzi_desk_qing",
+       "tongzi_kid_desk_qing",
+       "tongzi_desk_mei",
+       "tongzi_kid_desk_mei",
+       "villa_desk_qing",
+       "villa_kid_desk_qing",
+       "villa_desk_mei",
+       "villa_kid_desk_mei",
+       "yard_desk_qing",
+       "yard_kid_desk_qing",
+       "yard_desk_mei",
+       "yard_kid_desk_mei"
+      ],
+      "anywhere": true,
+      "like": "learn_brush",
+      "requires": {},
+      "stats": {
+       "mind": 0.3
+      },
+      "needs": {
+       "mood": 12,
+       "energy": -2
+      },
+      "money": 0,
+      "xp": 1.4,
+      "says": {
+       "raw": [
+        "坐了一早上，没动笔",
+        "不急"
+       ],
+       "good": [
+        "笔还没下去，字已经有了",
+        "就这一个",
+        "手抖了，抖得正好",
+        "今天写到这儿",
+        "纸还是那张纸",
+        "小时候也写过这个字"
+       ],
+       "mate": [
+        "你来写，我看着",
+        "这个字，你说写给谁"
+       ]
+      },
+      "makes": [
+       {
+        "id": "forever",
+        "title": "写了一辈子的永字",
+        "text": "八笔，写了几十年。末了这个，跟头一张描红搁一块儿，有点像。",
+        "rounds": 8,
+        "lv": 10,
+        "requires": {},
+        "steps": [
+         "磨墨磨了一个钟头。",
+         "写完没看，先去把笔洗了。"
+        ],
+        "feat": true,
+        "flags": [
+         "ik_yong"
+        ],
+        "tag": "scroll",
+        "ink": [
+         "永"
+        ]
+       },
+       {
+        "id": "today",
+        "title": "今天的一个字",
+        "text": "一天一个，写了搁在桌上，晚上看一眼，收起来。",
+        "rounds": 5,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "tag": "fu",
+        "ink": [
+         "安",
+         "家",
+         "静",
+         "好",
+         "岁",
+         "灯",
+         "暖",
+         "归"
+        ],
+        "also": [
+         "手抖，横写成了波浪。TA 说，这是河。",
+         "写完发现昨天也写的这个字。两张并排搁着，不一样。"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "dance",
+    "line": "live",
+    "name": "跳舞",
+    "ages": [
+     5,
+     120
+    ],
+    "requires": {},
+    "counts": [
+     "square_dance",
+     "dance_pad",
+     "vl_dance"
+    ],
+    "ranks": [
+     "左脚绊右脚",
+     "踩得上拍子了",
+     "敢当着人跳",
+     "转圈不晕了",
+     "有人学你的步子",
+     "音乐一响就让开",
+     "站前头那一排",
+     "编得出一支舞",
+     "一屋子跟着动",
+     "站着不动也像跳"
+    ],
+    "ways": [
+     {
+      "id": "dn_radio",
+      "name": "跟着收音机扭",
+      "lv": 0,
+      "spots": [
+       "corner_qing",
+       "corner_mei",
+       "compound_corner_qing",
+       "compound_corner_mei",
+       "hotel_corner",
+       "tongzi_corner_qing",
+       "tongzi_corner_mei",
+       "villa_corner_qing",
+       "villa_corner_mei",
+       "yard_corner_qing",
+       "yard_corner_mei"
+      ],
+      "anywhere": true,
+      "like": "square_dance",
+      "requires": {},
+      "stats": {
+       "body": 0.16,
+       "charm": 0.06
+      },
+      "needs": {
+       "mood": 9,
+       "energy": -5
+      },
+      "money": 0,
+      "xp": 1,
+      "says": {
+       "raw": [
+        "左脚，不对，右脚",
+        "广告也能扭",
+        "撞着桌子角了",
+        "袜子滑",
+        "屁股先动还是脚先动",
+        "楼下敲暖气了",
+        "转晕了，扶着墙"
+       ],
+       "good": [
+        "这首短，再来一遍",
+        "天气预报也有拍子",
+        "脚后跟自己知道",
+        "扭着扭着，菜糊了",
+        "地板第三块会响"
+       ],
+       "mate": [
+        "你踩我了",
+        "你跟我反着来",
+        "小点声，楼下睡了"
+       ]
+      },
+      "makes": [
+       {
+        "id": "first",
+        "title": "头一回从头扭到尾",
+        "text": "曲子放完了，你还多扭了两下。门口站着一家人，鼓掌了。",
+        "rounds": 4,
+        "lv": 0,
+        "requires": {},
+        "steps": [
+         "拖鞋飞出去一只，没捡，接着扭。",
+         "对着大衣柜的镜子，自己先笑了。"
+        ],
+        "feat": true,
+        "keep": false
+       },
+       {
+        "id": "sock",
+        "title": "一支袜子舞",
+        "text": "穿着袜子在水泥地上滑，滑到门口，正好最后一拍。",
+        "rounds": 4,
+        "lv": 0,
+        "requires": {},
+        "again": true,
+        "keep": false,
+        "also": [
+         "袜子磨了个洞，大脚趾也出来听歌了。",
+         "收音机没电了，自己哼着跳完的。",
+         "猫坐在正当中，绕着猫跳了一圈。"
+        ],
+        "nth": [
+         {
+          "at": 6,
+          "text": "楼下不敲暖气了。改成跟着拍子敲。"
+         }
+        ]
+       },
+       {
+        "id": "v_dn_radio",
+        "title": "{when}扭的一段",
+        "text": "收音机里在讲{thing}。{who}上来问，讲{thing}也能跳啊。",
+        "rounds": 4,
+        "lv": 0,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "keep": false
+       }
+      ]
+     },
+     {
+      "id": "dn_count",
+      "name": "数着拍子走",
+      "lv": 1,
+      "spots": [
+       "corner_qing",
+       "corner_mei",
+       "compound_corner_qing",
+       "compound_corner_mei",
+       "hotel_corner",
+       "tongzi_corner_qing",
+       "tongzi_corner_mei",
+       "villa_corner_qing",
+       "villa_corner_mei",
+       "yard_corner_qing",
+       "yard_corner_mei",
+       "hall_stool",
+       "yard_step"
+      ],
+      "anywhere": true,
+      "like": "square_dance",
+      "requires": {},
+      "stats": {
+       "body": 0.18,
+       "mind": 0.08
+      },
+      "needs": {
+       "mood": 5,
+       "energy": -5
+      },
+      "money": 0,
+      "xp": 1.05,
+      "says": {
+       "raw": [
+        "一二三，三呢",
+        "五六七八，又从一来",
+        "数着数着忘了走",
+        "走着走着忘了数",
+        "手往哪儿搁",
+        "肩膀掉下来，别耸"
+       ],
+       "good": [
+        "不数了，脚在数",
+        "三跟四当中，有个空",
+        "那个空，才好看",
+        "慢的比快的难",
+        "脚尖先到，人后到"
+       ],
+       "mate": [
+        "你数，我走",
+        "你数快了",
+        "换你走，我数"
+       ]
+      },
+      "makes": [
+       {
+        "id": "eight",
+        "title": "一个干净的八拍",
+        "text": "八拍走完，正好停在那块花砖上，一步没多。",
+        "rounds": 4,
+        "lv": 1,
+        "requires": {},
+        "again": true,
+        "keep": false,
+        "also": [
+         "走廊二十步，两个半八拍，那半个一直多出来。",
+         "倒着走也走下来了，后脑勺没磕着门。"
+        ]
+       },
+       {
+        "id": "chalk",
+        "title": "粉笔画的脚印",
+        "text": "照着画的脚印走。第二天，一楼道的孩子都踩着它上学。",
+        "rounds": 5,
+        "lv": 1,
+        "requires": {},
+        "steps": [
+         "左脚白的，右脚红的，到末了画岔了。",
+         "有人拿拖把过来，看了看，绕过去了。"
+        ],
+        "flags": [
+         "dn_chalk"
+        ],
+        "keep": false
+       },
+       {
+        "id": "v_dn_count",
+        "title": "走到{place}的八拍",
+        "text": "一步没乱。{who}在后头走，也踩上了，自己没觉着。",
+        "rounds": 4,
+        "lv": 1,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "keep": false
+       }
+      ]
+     },
+     {
+      "id": "dn_pad",
+      "name": "踩跳舞毯",
+      "lv": 2,
+      "spots": [
+       "arcade_pad",
+       "corner_qing",
+       "corner_mei",
+       "compound_corner_qing",
+       "compound_corner_mei",
+       "hotel_corner",
+       "tongzi_corner_qing",
+       "tongzi_corner_mei",
+       "villa_corner_qing",
+       "villa_corner_mei",
+       "yard_corner_qing",
+       "yard_corner_mei"
+      ],
+      "anywhere": true,
+      "like": "dance_pad",
+      "requires": {},
+      "stats": {
+       "body": 0.24
+      },
+      "needs": {
+       "mood": 10,
+       "energy": -8
+      },
+      "money": 0,
+      "xp": 1.1,
+      "says": {
+       "raw": [
+        "上上下下，左",
+        "脚不够用了",
+        "箭头跑得比我快",
+        "鞋带开了，不能停",
+        "踩错了，都看着呢",
+        "围栏扶一下，就一下"
+       ],
+       "good": [
+        "不看脚了",
+        "后背对着屏幕也行",
+        "这关背下来了",
+        "有人投币等着看",
+        "汗滴在箭头上",
+        "最后一串，踩满了"
+       ],
+       "mate": [
+        "你踩左边，我踩右边",
+        "你挡我箭头了",
+        "输的买汽水"
+       ]
+      },
+      "makes": [
+       {
+        "id": "full",
+        "title": "一颗星没掉的那关",
+        "text": "屏幕上全亮了。旁边等机器的不吭声，往币槽里又替你投了一个。",
+        "rounds": 5,
+        "lv": 2,
+        "requires": {},
+        "steps": [
+         "末一段掉过六回，回回掉在同一个箭头上。"
+        ],
+        "feat": true,
+        "keep": false
+       },
+       {
+        "id": "crowd",
+        "title": "围了一圈人的一局",
+        "text": "跳完一回头，后头站了两排。有个小孩学你喘气的样子。",
+        "rounds": 5,
+        "lv": 2,
+        "requires": {},
+        "again": true,
+        "keep": false,
+        "also": [
+         "下来腿都软了，扶着栏杆，装作在看别人。",
+         "有个大爷也上去试，踩了三下，说，这不就是跺脚吗。"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "dn_two",
+      "name": "拉着 TA 跳",
+      "lv": 2,
+      "spots": [
+       "corner_qing",
+       "corner_mei",
+       "compound_corner_qing",
+       "compound_corner_mei",
+       "hotel_corner",
+       "tongzi_corner_qing",
+       "tongzi_corner_mei",
+       "villa_corner_qing",
+       "villa_corner_mei",
+       "yard_corner_qing",
+       "yard_corner_mei",
+       "river_rail",
+       "square_ground"
+      ],
+      "anywhere": true,
+      "like": "square_dance",
+      "requires": {},
+      "who": "duo",
+      "stats": {
+       "body": 0.16,
+       "charm": 0.2
+      },
+      "needs": {
+       "mood": 13,
+       "energy": -5
+      },
+      "money": 0,
+      "xp": 1.2,
+      "says": {
+       "raw": [
+        "又踩着了",
+        "你往哪边",
+        "别看脚，看我",
+        "谁带谁啊",
+        "手心出汗了",
+        "我喊一二，你走三",
+        "笑什么，接着来"
+       ],
+       "good": [
+        "你一抬肩我就知道",
+        "这一圈，你转",
+        "不用数了",
+        "往左，嗯，知道",
+        "今天一脚没踩着",
+        "灯关一盏吧"
+       ],
+       "mate": [
+        "你带，还是我带",
+        "该你转了",
+        "再来一遍，就那段"
+       ]
+      },
+      "makes": [
+       {
+        "id": "toes",
+        "title": "踩了十七脚的那支",
+        "text": "你踩了 TA 九脚，TA 踩了你八脚。TA 说，还欠你一脚，留着。",
+        "rounds": 5,
+        "lv": 2,
+        "requires": {},
+        "steps": [
+         "头一件难事，是手往哪儿放。",
+         "两个人一块儿往左，一块儿往右，撞了三回头。"
+        ],
+        "with": [
+         "same"
+        ],
+        "feat": true,
+        "flags": [
+         "dn_owe"
+        ],
+        "keep": false
+       },
+       {
+        "id": "clean",
+        "title": "一脚没踩着的一支",
+        "text": "从头到尾，一脚没踩着。末了 TA 轻轻踩了你一下，说，欠的还了。",
+        "rounds": 6,
+        "lv": 2,
+        "requires": {},
+        "steps": [
+         "都不说话，都在心里数。"
+        ],
+        "with": [
+         "same"
+        ],
+        "feat": true,
+        "flags": [
+         "dn_paid"
+        ],
+        "keep": false,
+        "after": {
+         "m": "toes",
+         "years": 1
+        }
+       },
+       {
+        "id": "turn",
+        "title": "一圈接一圈的一支",
+        "text": "转到第五圈，两个人都站不住，靠在一块儿等屋子停下来。",
+        "rounds": 5,
+        "lv": 2,
+        "requires": {},
+        "with": [
+         "same"
+        ],
+        "again": true,
+        "keep": false,
+        "also": [
+         "带子放完了，沙沙地响，跳到了沙沙声里头。",
+         "椅子都挪到墙边了，还是碰倒了一把。",
+         "对面楼有人开着窗看，看完把灯闪了两下。"
+        ],
+        "nth": [
+         {
+          "at": 7,
+          "text": "换了首没听过的。谁也没商量，头一步迈的是同一边。"
+         }
+        ]
+       },
+       {
+        "id": "v_dn_two",
+        "title": "{when}的一支",
+        "text": "{who}在{place}放收音机，两个人听见了，就地跳完了。",
+        "rounds": 5,
+        "lv": 2,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "keep": false
+       }
+      ]
+     },
+     {
+      "id": "dn_glass",
+      "name": "对着玻璃练",
+      "lv": 3,
+      "spots": [
+       "station_bench",
+       "tea_stage",
+       "corner_qing",
+       "corner_mei",
+       "compound_corner_qing",
+       "compound_corner_mei",
+       "hotel_corner",
+       "tongzi_corner_qing",
+       "tongzi_corner_mei",
+       "villa_corner_qing",
+       "villa_corner_mei",
+       "yard_corner_qing",
+       "yard_corner_mei"
+      ],
+      "anywhere": true,
+      "like": "dance_pad",
+      "requires": {},
+      "stats": {
+       "body": 0.24,
+       "charm": 0.06
+      },
+      "needs": {
+       "mood": 6,
+       "energy": -8
+      },
+      "money": 0,
+      "xp": 1.15,
+      "says": {
+       "raw": [
+        "玻璃里那个比我像样",
+        "胳膊没伸直",
+        "里头的人在吃饭，看着我",
+        "这一下像抽筋",
+        "站住，站不住"
+       ],
+       "good": [
+        "定住的那下，最费劲",
+        "影子跟上了",
+        "肩膀松开，就对了",
+        "同一下，练八十遍",
+        "玻璃后头有人学呢"
+       ],
+       "mate": [
+        "你站我左边，对齐",
+        "你比我早半拍",
+        "看玻璃，别看我"
+       ]
+      },
+      "makes": [
+       {
+        "id": "wave",
+        "title": "从手指头走到脚的一下",
+        "text": "像有股水从左手进来，右手出去。练了一个月，就这一下。",
+        "rounds": 5,
+        "lv": 3,
+        "requires": {},
+        "steps": [
+         "走到胳膊肘就断了，回回断在那儿。",
+         "夜里躺着，被窝里也走了两遍。"
+        ],
+        "feat": true,
+        "keep": false
+       },
+       {
+        "id": "night",
+        "title": "关了门以后的橱窗",
+        "text": "铺子黑了灯，玻璃正好当镜子。末班车过去，照亮了一下。",
+        "rounds": 5,
+        "lv": 3,
+        "requires": {},
+        "again": true,
+        "keep": false,
+        "also": [
+         "巡夜的拿手电照了照，照成了一束光，等你跳完才走。",
+         "橱窗里的假人摆着一个姿势，你也摆了一个。"
+        ]
+       },
+       {
+        "id": "v_dn_glass",
+        "title": "跟{who}学的一下",
+        "text": "{who}弯腰搬{thing}，那一下好看。你对着玻璃练了一晚上。",
+        "rounds": 5,
+        "lv": 3,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "keep": false
+       }
+      ]
+     },
+     {
+      "id": "dn_hall",
+      "name": "跳交谊舞",
+      "lv": 4,
+      "spots": [
+       "square_dance",
+       "tea_stage",
+       "corner_qing",
+       "corner_mei",
+       "compound_corner_qing",
+       "compound_corner_mei",
+       "hotel_corner",
+       "tongzi_corner_qing",
+       "tongzi_corner_mei",
+       "villa_corner_qing",
+       "villa_corner_mei",
+       "yard_corner_qing",
+       "yard_corner_mei"
+      ],
+      "anywhere": true,
+      "like": "square_dance",
+      "requires": {
+       "minAge": 14
+      },
+      "lock": "十四岁才进得了舞场",
+      "near": "hear",
+      "stats": {
+       "charm": 0.28,
+       "body": 0.1
+      },
+      "needs": {
+       "mood": 11,
+       "energy": -5
+      },
+      "money": 0,
+      "xp": 1.15,
+      "says": {
+       "raw": [
+        "慢，慢，快快",
+        "腰挺直，别端着",
+        "手搭上去，轻点",
+        "拐弯先迈哪只",
+        "撞着后头那对了"
+       ],
+       "good": [
+        "舞场的地，洒了滑石粉",
+        "灯球转得比人慢",
+        "一步一步，像说话",
+        "退的那只脚，得信得过",
+        "这支完了，下一支还是你",
+        "三步像水，四步像走路"
+       ]
+      },
+      "makes": [
+       {
+        "id": "ask",
+        "title": "请 TA 跳的头一支",
+        "text": "你伸手，TA 看了看手，又看了看你，站起来了。",
+        "rounds": 5,
+        "lv": 4,
+        "requires": {},
+        "steps": [
+         "从那头走到这头，十一步。走到第八步想拐弯。",
+         "曲子都放了一半，才走到跟前。"
+        ],
+        "with": [
+         "hear"
+        ],
+        "feat": true,
+        "flags": [
+         "dn_ask"
+        ],
+        "keep": false
+       },
+       {
+        "id": "last",
+        "title": "最后一支慢曲子",
+        "text": "都知道这是末一支了，步子迈得特别小，想让它长一点。",
+        "rounds": 5,
+        "lv": 4,
+        "requires": {},
+        "with": [
+         "hear"
+        ],
+        "again": true,
+        "keep": false,
+        "also": [
+         "灯亮了，都眯着眼。你们俩又多走了四步。",
+         "出门下雨了，两个人在屋檐底下，把剩的半支跳完了。"
+        ]
+       },
+       {
+        "id": "polka",
+        "title": "满场转的一支快三",
+        "text": "绕着场子转了三圈，把一对新手绕到了墙边，说声对不住。",
+        "rounds": 4,
+        "lv": 4,
+        "requires": {},
+        "again": true,
+        "keep": false,
+        "also": [
+         "地上洒多了滑石粉，一场人都像在冰上。",
+         "裤脚全白了，一路走一路掉，像留了记号。"
+        ]
+       },
+       {
+        "id": "old",
+        "title": "陪老人跳的一支",
+        "text": "那位奶奶说四十年没跳了，一搭上手，带着你走了一场。",
+        "rounds": 4,
+        "lv": 4,
+        "requires": {},
+        "again": true,
+        "keep": false,
+        "also": [
+         "老人数拍子用的是老话，听不懂，脚听得懂。"
+        ]
+       },
+       {
+        "id": "v_dn_hall",
+        "title": "跟{who}跳的一支",
+        "text": "{who}一步三晃，说腿脚不行，曲子一快，转得比谁都圆。",
+        "rounds": 5,
+        "lv": 4,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "keep": false
+       }
+      ]
+     },
+     {
+      "id": "dn_street",
+      "name": "在街边跳",
+      "lv": 5,
+      "spots": [
+       "alley_night",
+       "square_ground",
+       "river_rail"
+      ],
+      "anywhere": true,
+      "like": "dance_pad",
+      "requires": {
+       "maxAge": 59
+      },
+      "lock": "膝盖说不行了",
+      "stats": {
+       "body": 0.28,
+       "charm": 0.14
+      },
+      "needs": {
+       "mood": 9,
+       "energy": -10
+      },
+      "money": 0,
+      "xp": 1.2,
+      "says": {
+       "raw": [
+        "地太硬",
+        "帽子掉了，算动作",
+        "手撑着，别拿头",
+        "没人看，先热热身",
+        "有人看，更慌了"
+       ],
+       "good": [
+        "音箱往墙角搁，有回声",
+        "围上来了，圈再大点",
+        "来一段，换你",
+        "倒着也听得见拍子",
+        "地是凉的，正好",
+        "城管来了，这是末一下"
+       ],
+       "mate": [
+        "你接我这一下",
+        "该你进圈了",
+        "帽子归你捡"
+       ]
+      },
+      "makes": [
+       {
+        "id": "ring",
+        "title": "圈子里的一段",
+        "text": "圈子让出来了。你进去，四个八拍，出来的时候有人拍你后背。",
+        "rounds": 5,
+        "lv": 5,
+        "requires": {},
+        "again": true,
+        "keep": false,
+        "also": [
+         "对面那位比你高一头，跳完冲你抱了个拳。",
+         "一个送牛奶的停了车，进圈子跳了一段，走了。"
+        ]
+       },
+       {
+        "id": "hat",
+        "title": "帽子里的钱",
+        "text": "一帽子毛票，还有一颗奶糖。糖当场吃了。",
+        "rounds": 6,
+        "lv": 5,
+        "requires": {},
+        "steps": [
+         "帽子是跳掉的，人家当是收钱的。"
+        ],
+        "money": 30,
+        "feat": true,
+        "flags": [
+         "dn_hat"
+        ],
+        "keep": false
+       },
+       {
+        "id": "v_dn_street",
+        "title": "{place}的一段",
+        "text": "{when}，人都围过来。{who}把{thing}搁下，腾出手来拍巴掌。",
+        "rounds": 5,
+        "lv": 5,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "keep": false
+       }
+      ]
+     },
+     {
+      "id": "dn_square",
+      "name": "跟广场的队伍",
+      "lv": 5,
+      "spots": [
+       "square_dance",
+       "square_ground"
+      ],
+      "anywhere": true,
+      "like": "square_dance",
+      "requires": {},
+      "stats": {
+       "body": 0.2,
+       "charm": 0.2
+      },
+      "needs": {
+       "mood": 12,
+       "energy": -5
+      },
+      "money": 0,
+      "xp": 1.15,
+      "says": {
+       "raw": [
+        "我站末一排",
+        "转身全转反了",
+        "前头阿姨回头看我了",
+        "这手怎么还带扇子",
+        "都往左，就我往右"
+       ],
+       "good": [
+        "音箱一响，腿就到了",
+        "第三排左数第二个，我的",
+        "新曲子，今晚学会",
+        "晚风一吹，不出汗",
+        "扇子哗一下，齐了",
+        "收音箱的绳给我"
+       ],
+       "mate": [
+        "站我边上来",
+        "你转反了，跟着我",
+        "明晚还来"
+       ]
+      },
+      "makes": [
+       {
+        "id": "row",
+        "title": "齐齐整整的一晚",
+        "text": "四十多个人，一块儿转身，风都跟着转了一下。",
+        "rounds": 5,
+        "lv": 5,
+        "requires": {},
+        "again": true,
+        "keep": false,
+        "also": [
+         "放错了曲子，放成了眼保健操，也跳完了。",
+         "下雨了没散，挪到桥底下接着跳，声音更大。",
+         "末了一位大妈塞给你半个石榴，说，腰上有功夫。"
+        ],
+        "nth": [
+         {
+          "at": 6,
+          "title": "站到头一排的一晚",
+          "text": "前头空出一个位置。一排人都往边上让，看着你。"
+         }
+        ]
+       },
+       {
+        "id": "fan",
+        "title": "一把红绸扇",
+        "text": "领队的送你的，说旧了点，开得响。",
+        "rounds": 5,
+        "lv": 6,
+        "requires": {},
+        "steps": [
+         "扇子一开，前头的帽子扇掉了。"
+        ],
+        "flags": [
+         "dn_fan"
+        ],
+        "keep": false
+       },
+       {
+        "id": "v_dn_square",
+        "title": "带{who}入队",
+        "text": "站了三晚末一排，第四晚往前挪了一排，还穿了双新鞋。",
+        "rounds": 5,
+        "lv": 5,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "keep": false
+       }
+      ]
+     },
+     {
+      "id": "dn_stage",
+      "name": "上台跳",
+      "lv": 6,
+      "spots": [
+       "tea_stage",
+       "fair_under"
+      ],
+      "anywhere": true,
+      "like": "perform",
+      "requires": {},
+      "stats": {
+       "charm": 0.3,
+       "body": 0.14
+      },
+      "needs": {
+       "mood": 8,
+       "energy": -9
+      },
+      "money": 5,
+      "xp": 1.25,
+      "says": {
+       "raw": [
+        "腿在幕布后头抖",
+        "灯一打，看不见人",
+        "鞋带系了三回",
+        "第几拍上，第几拍上",
+        "台板有块是空的"
+       ],
+       "good": [
+        "灯热，正好",
+        "底下有人咳嗽，在拍子上",
+        "末一下，站住，数三",
+        "那块空台板，绕开了",
+        "掌声比音乐晚半拍",
+        "最后一排也看得见手"
+       ],
+       "mate": [
+        "你从那边上，我从这边",
+        "台上看着我",
+        "谢幕，手给我"
+       ]
+      },
+      "makes": [
+       {
+        "id": "debut",
+        "title": "头一回上台",
+        "text": "忘了一个八拍，站着转了一圈。底下当是编好的，鼓了掌。",
+        "rounds": 6,
+        "lv": 6,
+        "requires": {},
+        "steps": [
+         "后台镜子前头挤了六个人，你看见半张脸。",
+         "报幕的把你名字念错了一个音。"
+        ],
+        "feat": true,
+        "flags": [
+         "dn_stage"
+        ],
+        "keep": false
+       },
+       {
+        "id": "bow",
+        "title": "谢了三回幕的一场",
+        "text": "幕拉上又拉开，拉到第三回，你都不知道该先迈哪只脚了。",
+        "rounds": 7,
+        "lv": 6,
+        "requires": {},
+        "money": 18,
+        "again": true,
+        "keep": false,
+        "also": [
+         "台板那块空的，踩响了，跟鼓点对上了。",
+         "有人扔上来一朵花，是从门口花坛掐的。"
+        ]
+       },
+       {
+        "id": "v_dn_stage",
+        "title": "在{place}的一场",
+        "text": "台子是现搭的。{who}坐头一排，膝盖上搁着{thing}。",
+        "rounds": 7,
+        "lv": 6,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "keep": false
+       }
+      ]
+     },
+     {
+      "id": "dn_make",
+      "name": "编一支舞",
+      "lv": 7,
+      "spots": [
+       "corner_qing",
+       "corner_mei",
+       "compound_corner_qing",
+       "compound_corner_mei",
+       "hotel_corner",
+       "tongzi_corner_qing",
+       "tongzi_corner_mei",
+       "villa_corner_qing",
+       "villa_corner_mei",
+       "yard_corner_qing",
+       "yard_corner_mei",
+       "tea_stage",
+       "office_desk",
+       "away_desk",
+       "desk_qing",
+       "kid_desk_qing",
+       "desk_mei",
+       "kid_desk_mei",
+       "compound_desk_qing",
+       "compound_kid_desk_qing",
+       "compound_desk_mei",
+       "compound_kid_desk_mei",
+       "middle_desk",
+       "new_desk",
+       "kid_new_desk",
+       "nook_desk_qing",
+       "nook_desk_mei",
+       "class_desk",
+       "rent_desk",
+       "tongzi_desk_qing",
+       "tongzi_kid_desk_qing",
+       "tongzi_desk_mei",
+       "tongzi_kid_desk_mei",
+       "villa_desk_qing",
+       "villa_kid_desk_qing",
+       "villa_desk_mei",
+       "villa_kid_desk_mei",
+       "yard_desk_qing",
+       "yard_kid_desk_qing",
+       "yard_desk_mei",
+       "yard_kid_desk_mei"
+      ],
+      "anywhere": true,
+      "like": "sketch",
+      "requires": {},
+      "stats": {
+       "mind": 0.22,
+       "charm": 0.16
+      },
+      "needs": {
+       "mood": 7,
+       "energy": -6
+      },
+      "money": 0,
+      "xp": 1.3,
+      "says": {
+       "raw": [
+        "记在烟盒背面了",
+        "小人儿画了一页",
+        "这段像做操",
+        "前头好，后头接不上"
+       ],
+       "good": [
+        "少一下，好看",
+        "从扫地那下变来的",
+        "停一拍，让人喘",
+        "这一段给安静的人跳",
+        "手别那么忙",
+        "看人等车，看出一段"
+       ],
+       "mate": [
+        "你走一遍我看看",
+        "这一段，本来就是你",
+        "你那下别改，留着"
+       ]
+      },
+      "makes": [
+       {
+        "id": "stairs",
+        "title": "舞《楼道》",
+        "text": "上楼，掏钥匙，跺脚，灯亮了。都是天天做的，连起来是一支舞。",
+        "rounds": 7,
+        "lv": 7,
+        "requires": {},
+        "steps": [
+         "跟着送煤的上了三趟楼，记下了那个弯腰。",
+         "声控灯不亮的那一下，编成了停。",
+         "对门开门的那一下，编成了转身。"
+        ],
+        "feat": true,
+        "flags": [
+         "dn_piece"
+        ],
+        "tag": "dance"
+       },
+       {
+        "id": "small",
+        "title": "一支短舞",
+        "text": "就两分钟。跳完，看的人才想起来自己也天天这么动。",
+        "rounds": 6,
+        "lv": 7,
+        "requires": {},
+        "again": true,
+        "tag": "dance",
+        "titles": [
+         "等车舞",
+         "晾衣舞",
+         "择菜舞",
+         "下雨舞",
+         "打蚊子舞"
+        ],
+        "also": [
+         "编到末了一下，怎么都不对。坐下来，对了，就是坐下来。",
+         "记在烟盒背面，画了十二个小人，有一个像 TA。"
+        ]
+       },
+       {
+        "id": "forta",
+        "title": "舞《对门》",
+        "text": "两把椅子，一扇门。跳的人一直没碰着，末了一块儿站起来了。",
+        "rounds": 8,
+        "lv": 8,
+        "requires": {},
+        "steps": [
+         "把门拆成一根绳子，一个人在左，一个人在右。",
+         "末一个动作试了十九种，用的是第一种。"
+        ],
+        "feat": true,
+        "flags": [
+         "dn_door"
+        ],
+        "tag": "dance"
+       },
+       {
+        "id": "v_dn_make",
+        "title": "舞《{thing}》",
+        "text": "看{who}摆弄{thing}看出来的。跳完，{who}说，我有这么好看吗。",
+        "rounds": 7,
+        "lv": 7,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "tag": "dance"
+       }
+      ]
+     },
+     {
+      "id": "dn_teach",
+      "name": "教人跳舞",
+      "lv": 8,
+      "spots": [
+       "square_ground",
+       "tea_stage",
+       "yard_step"
+      ],
+      "anywhere": true,
+      "like": "square_dance",
+      "requires": {
+       "minAge": 18
+      },
+      "lock": "十八岁才教得了人",
+      "stats": {
+       "charm": 0.32,
+       "body": 0.08
+      },
+      "needs": {
+       "mood": 9,
+       "energy": -7
+      },
+      "money": 5,
+      "xp": 1.2,
+      "says": {
+       "raw": [
+        "跟着我，这边的左",
+        "别憋气",
+        "都停，鞋带系上",
+        "谁把我的拍子数丢了"
+       ],
+       "good": [
+        "错了接着跳，别停",
+        "你那下比我好",
+        "听，别看我",
+        "手松开，像刚洗完手",
+        "胖怎么了，胖的转起来稳",
+        "先笑一个，再起步"
+       ],
+       "mate": [
+        "你带后头那排",
+        "示范一下，来",
+        "你一站这儿，都学你了"
+       ]
+      },
+      "makes": [
+       {
+        "id": "shy",
+        "title": "站在门外的那个学生",
+        "text": "看了四回，第五回进来了。站末一排，跳得最响。",
+        "rounds": 6,
+        "lv": 8,
+        "requires": {},
+        "steps": [
+         "门外头那双鞋，天天擦得很干净。",
+         "你把门开着，没叫。"
+        ],
+        "feat": true,
+        "flags": [
+         "dn_heir"
+        ],
+        "keep": false
+       },
+       {
+        "id": "class",
+        "title": "学会一支舞的一屋人",
+        "text": "头一回从头到尾没人停下。停了以后，谁也不想先走。",
+        "rounds": 6,
+        "lv": 8,
+        "requires": {},
+        "again": true,
+        "keep": false,
+        "also": [
+         "有对老两口，学了仨月，学会了一件事：不抢。",
+         "有个小伙子学快三是为了婚礼。婚礼那天，请柬寄来了。"
+        ]
+       },
+       {
+        "id": "v_dn_teach",
+        "title": "{who}学会的一步",
+        "text": "学了七天就这一步。{when}在{place}，看见{who}一个人在走。",
+        "rounds": 6,
+        "lv": 8,
+        "requires": {},
+        "again": true,
+        "vary": true,
+        "keep": false
+       }
+      ]
+     },
+     {
+      "id": "dn_lead",
+      "name": "领一条街跳",
+      "lv": 9,
+      "spots": [
+       "square_dance",
+       "square_ground",
+       "alley_night"
+      ],
+      "anywhere": true,
+      "like": "square_dance",
+      "requires": {},
+      "stats": {
+       "charm": 0.36,
+       "body": 0.1
+      },
+      "needs": {
+       "mood": 12,
+       "energy": -9
+      },
+      "money": 0,
+      "xp": 1.35,
+      "says": {
+       "raw": [
+        "后头听得见吗",
+        "队伍拐不过弯来",
+        "有人跳到对街去了"
+       ],
+       "good": [
+        "不用喊，我抬手",
+        "卖菜的也进来了",
+        "这条街，一块儿抬脚",
+        "末一排是个小孩，跟上了",
+        "红灯，原地踏"
+       ],
+       "mate": [
+        "你在队尾，我放心",
+        "你领那头，我领这头"
+       ]
+      },
+      "makes": [
+       {
+        "id": "street",
+        "title": "一条街都在跳的晚上",
+        "text": "从胡同口跳到河边，回头一看，看不见队尾。公交车停下来等了一站。",
+        "rounds": 7,
+        "lv": 9,
+        "requires": {},
+        "steps": [
+         "先是八个人，过了菜市口，成了三十个。",
+         "有人在楼上开窗，把收音机搁在窗台上，声音拧到头。"
+        ],
+        "feat": true,
+        "flags": [
+         "dn_line"
+        ],
+        "keep": false
+       },
+       {
+        "id": "more",
+        "title": "又领了一晚",
+        "text": "散了以后，一路上的人，走道都还踩着拍子。",
+        "rounds": 6,
+        "lv": 9,
+        "requires": {},
+        "again": true,
+        "keep": false,
+        "also": [
+         "停电了，没停舞。四十多把手电，照着脚。",
+         "有个娃娃在推车里，手跟着动，一下没错。"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "dn_slow",
+      "name": "在厨房慢慢跳",
+      "lv": 10,
+      "spots": [
+       "table_qing",
+       "table_mei",
+       "compound_table_qing",
+       "compound_table_mei",
+       "new_table",
+       "nook_stove",
+       "rent_stove",
+       "tongzi_table_qing",
+       "tongzi_table_mei",
+       "tongzi_stove",
+       "villa_table_qing",
+       "villa_table_mei",
+       "yard_table_qing",
+       "yard_table_mei",
+       "corner_qing",
+       "corner_mei",
+       "compound_corner_qing",
+       "compound_corner_mei",
+       "hotel_corner",
+       "tongzi_corner_qing",
+       "tongzi_corner_mei",
+       "villa_corner_qing",
+       "villa_corner_mei",
+       "yard_corner_qing",
+       "yard_corner_mei"
+      ],
+      "anywhere": true,
+      "like": "square_dance",
+      "requires": {},
+      "near": "hear",
+      "stats": {
+       "charm": 0.24,
+       "mind": 0.14
+      },
+      "needs": {
+       "mood": 14,
+       "energy": -2
+      },
+      "money": 0,
+      "xp": 1.4,
+      "says": {
+       "raw": [
+        "锅里炖着呢，来",
+        "就站着，晃一晃"
+       ],
+       "good": [
+        "围裙别解了",
+        "水快开了，再转半圈",
+        "没放音乐，听得见",
+        "一步顶从前十步",
+        "灯关了，灶上那点火够了",
+        "站着不动，也算跳着"
+       ]
+      },
+      "makes": [
+       {
+        "id": "kitchen",
+        "title": "厨房里的一支",
+        "text": "没有音乐，锅咕嘟咕嘟地响。跳到汤快干了，谁也没说停。",
+        "rounds": 7,
+        "lv": 10,
+        "requires": {},
+        "steps": [
+         "地方就一张桌子那么大，正好转得开。",
+         "TA 的手搭在你肩上，沾着面。"
+        ],
+        "with": [
+         "hear"
+        ],
+        "feat": true,
+        "flags": [
+         "dn_kitchen"
+        ],
+        "keep": false
+       },
+       {
+        "id": "soup",
+        "title": "等汤开的一支",
+        "text": "汤开了，关了火，又站着晃了一会儿。",
+        "rounds": 4,
+        "lv": 10,
+        "requires": {},
+        "with": [
+         "hear"
+        ],
+        "again": true,
+        "keep": false,
+        "also": [
+         "TA 说，踩我一下，你欠着呢。你说，不是还了吗。",
+         "窗户上全是哈气，外头看，就两团影子。"
+        ]
+       },
+       {
+        "id": "alone",
+        "title": "一个人的慢三步",
+        "text": "扶着椅背转了一圈，椅子腿轻轻响了一下，像应了一声。",
+        "rounds": 4,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "keep": false,
+        "also": [
+         "手抬到那么高，停着。那个高度，记得很准。"
+        ]
+       },
+       {
+        "id": "chair",
+        "title": "坐着跳的一支",
+        "text": "就脚尖在动。看见的人说，这支最好看。",
+        "rounds": 4,
+        "lv": 10,
+        "requires": {},
+        "again": true,
+        "keep": false,
+        "also": [
+         "膝盖上搭着毯子，毯子一角跟着拍子抖。"
+        ]
        }
       ]
      }
@@ -257736,6 +270821,113 @@ var CONTENT: Content = {
     "开春",
     "赶集那天",
     "月圆那晚"
+   ]
+  },
+  "steps": {
+   "music": [
+    "起头像{place}的动静，改了三回。",
+    "{who}在门口停了一下，没进来。",
+    "把{thing}的响声也放进去了。",
+    "中间那段空着，等{when}再说。",
+    "{who}说后头那句好，前头那句再想想。",
+    "到了一半，楼下的{thing}也响了。",
+    "删了一句，又从{place}捡回来一句。",
+    "慢了一点，像{when}走路。",
+    "{who}跟着哼，哼到别处去了。",
+    "末一个音拖长了，拖到{place}那头。",
+    "把{thing}挪远一点，它老跟着响。",
+    "忽然顺了，{who}敲了敲墙。",
+    "这段给{who}留着。"
+   ],
+   "read": [
+    "翻到一页，里头夹着{place}的票根。",
+    "读到{thing}那段，放下书去看了看家里那个。",
+    "{who}问看的什么，说了半天没说清。",
+    "{when}那一章看了两遍。",
+    "有一句像{who}说的，折了个角。",
+    "到{place}那段就停住了，出去走了一圈。",
+    "把{thing}那句念出声，念了两遍。",
+    "跳着看了几页，回头从{when}那儿重来。",
+    "{who}借去看了一晚，还回来多了个茶印。",
+    "书里的{place}，和这儿的差不多。",
+    "本子上只记了两个字：{thing}。",
+    "看困了，把{thing}压在书上当记号。",
+    "总觉得里头有个人，就是{who}。"
+   ],
+   "paint": [
+    "先画{thing}，把{place}往后挪了挪。",
+    "{who}站在后头看，说左边重了。",
+    "颜色照着{when}调的。",
+    "擦掉半边，{place}反倒空得好看。",
+    "多了一笔，像{thing}，就留下了。",
+    "{who}问这是不是自己，没敢说不是。",
+    "影子画反了，{when}的光不从那头来。",
+    "远处添了个小人，走着，像{who}。",
+    "把{thing}画小了，整张松了口气。",
+    "这块蓝，是{place}{when}的那种。",
+    "水洒了，正好洒在{place}上头。",
+    "退到门口看，{who}也跟着退了一步。",
+    "画了三个{thing}，挑了最歪的那个。"
+   ],
+   "sport": [
+    "{who}在边上数，数丢了一个。",
+    "跟{place}那几位比，今天快一点。",
+    "{when}练的那下，这回用上了。",
+    "歇口气，挨着{thing}坐了一会儿。",
+    "{who}说胳膊低了，抬起来真好些。",
+    "从{place}那头开始，换了只脚起步。",
+    "喘匀了，{who}递过来一口水。",
+    "同一下做了二十遍，{who}说末一遍像样。",
+    "{who}家的孩子也跟着比划。",
+    "想着{place}那回，又顶着练了一组。",
+    "差一点碰着{thing}，收住了。",
+    "想起{when}输的那回，多练了一组。",
+    "身子热了，{place}的灯也亮了。"
+   ],
+   "live": [
+    "{who}说老法子不是这样，听了一半。",
+    "少了一样，拿{thing}顶上，也行。",
+    "想起{place}见过的那种，照着改了改。",
+    "{when}该怎么弄，翻本子查了查。",
+    "{who}闻着味儿、听着动静就来了。",
+    "没急着动手，先把{thing}擦干净。",
+    "{when}那回错在这一步，这回慢着来。",
+    "{who}要学，站边上看了一会儿。",
+    "放一放，等{place}那边响过再看。",
+    "换了个手势，像{when}那回。",
+    "差不多了，再等一等。{who}先坐下了。",
+    "把{thing}挪开，地方才够。",
+    "弄到一半，{place}那边有人喊，没去。"
+   ],
+   "study": [
+    "算到第三行，把{thing}当成单位了。",
+    "{who}问这有什么用，想了想，没答上来。",
+    "拿{place}打了个比方，忽然就通了。",
+    "草稿纸用完了，写在{thing}的包装上。",
+    "{when}卡住的那步，今天一眼就过。",
+    "从后头往前推，推到{place}停了。",
+    "讲给{who}听，讲到一半自己发现错了。",
+    "换了一种画法，像个{thing}。",
+    "这一页空着，等{when}回头再补。",
+    "查了两本，讲{thing}的说法不一样，都记下了。",
+    "{who}家的灯灭了，这边还差一问。",
+    "把题里的数换成{thing}，好懂多了。",
+    "对了一遍，错在抄{when}那行。"
+   ],
+   "folk": [
+    "说到{place}从前的样子，说了好久。",
+    "{who}也来了，添了把椅子。",
+    "翻出个{thing}，说这个有年头了。",
+    "说起{when}那回，都笑了。",
+    "茶凉了，{who}又续上，话还没完。",
+    "{who}的事说了一半，不说了。",
+    "帮着把{thing}修了修，接着坐下。",
+    "从{place}那头传来的，说得跟真的一样。",
+    "看相片，认出{who}年轻的时候。",
+    "孩子跑进来，要{thing}，给了。",
+    "说{when}再来，谁也没起身。",
+    "剥着豆子说的，{who}剥了一小盆。",
+    "窗外是{place}，说着说着都往外看。"
    ]
   }
  },
@@ -261445,6 +274637,28 @@ var CONTENT: Content = {
      "有份材料没人看得懂，{人}拿来了。是你三十年前写的。",
      "楼里装了电梯。你还是走楼梯，在三楼拐角歇了歇。",
      "你去办事，排在队里。{人}从窗口抬头看见你，站了起来。"
+    ],
+    "known": [
+     {
+      "who": "没名字的孩子",
+      "says": [
+       "有个孩子踮着脚趴在窗口，问，没有名字能不能上户口。",
+       "名字想好了，叫豆包。你说再想想。第二天来，还是豆包。",
+       "豆包来改名字。笔递过去，想了半天，又不改了。",
+       "豆包来开证明，要去外地念书。签名签得挺大，签完自己先笑了。",
+       "豆包抱着个孩子趴在窗口，问你，这个叫馒头，行不行。"
+      ]
+     },
+     {
+      "who": "问路灯的大爷",
+      "says": [
+       "一位大爷天天来问，门口那条路什么时候有灯。",
+       "大爷又来了，带着一张自己画的图，路上画了九个圈。",
+       "头一个圈亮了灯。大爷搬了把椅子，坐在底下看报。",
+       "九盏都亮了。椅子还在头一盏底下，空着，有人天天擦。",
+       "路要拓宽，头一盏灯没挪。新图纸上，有人照着画了个圈。"
+      ]
+     }
     ]
    },
    {
@@ -261873,6 +275087,28 @@ var CONTENT: Content = {
      "路上有个中年人立正，喊了声老师好，手里的菜掉了一地。",
      "教室换了新黑板。旧的那块，{人}锯了一小片给你。",
      "校庆那天来了三届学生。你点名，一个没漏。"
+    ],
+    "known": [
+     {
+      "who": "刻橡皮的阿茂",
+      "says": [
+       "末一排有个孩子叫阿茂，上课拿橡皮刻东西。",
+       "阿茂交上来一块橡皮，刻的是你，眼镜一边高一边低。",
+       "收到一封信，里头就一个红印，是你的名字。没写谁寄的。",
+       "校门口新开了间刻章铺。阿茂不收你的钱，要了你半截粉笔。",
+       "学校换牌子，字是阿茂刻的。翻过来，背面刻着，末一排。"
+      ]
+     },
+     {
+      "who": "背妹妹的孩子",
+      "says": [
+       "有个孩子背着妹妹来上课，妹妹坐在桌子底下玩。",
+       "你搬了把小椅子。点名点到末一个，妹妹也喊了声到。",
+       "妹妹自己来报名，坐的还是那把小椅子，腿伸不开。",
+       "两个人一块来看你，过门槛的时候，换成妹妹背了。",
+       "妹妹也教书了。那间教室的末一排，放着一把小椅子。"
+      ]
+     }
     ]
    },
    {
@@ -262083,11 +275319,11 @@ var CONTENT: Content = {
       "who": "mate",
       "lv": 3,
       "text": [
-       "锉过的那块方铁，曹师傅拿来压图纸了。问你学不学看图。",
-       "没锉完的那块铁还在曹师傅桌上。问你学不学看图。"
+       "锉过的那块方铁，曹师傅拿来压图纸了。新机器的图，一块儿看？",
+       "没锉完的那块铁还在曹师傅桌上。新机器的图，一块儿看？"
       ],
       "a": {
-       "label": "学",
+       "label": "看",
        "text": "一张图看了三个晚上，梦里都是虚线。",
        "fx": {
         "r": 3,
@@ -262296,6 +275532,28 @@ var CONTENT: Content = {
      "厂门口看门的换了人，不让进。{人}一路跑着来接你。",
      "你走到车间门口，先站住听了听。{人}问怎么样，你说，还行。",
      "{人}送来一颗螺丝。老机器拆了，这颗是你头一天拧上去的。"
+    ],
+    "known": [
+     {
+      "who": "看机器的孩子",
+      "says": [
+       "门房家的孩子扒着窗户看机器，一看一下午。",
+       "你给了一个报废的齿轮。第二天，孩子拿根绳挂在脖子上来的。",
+       "那孩子来告诉你，考上了，学机械。领口鼓着一块，是齿轮。",
+       "来了位工程师调新线，一弯腰，领口掉出来一个齿轮。",
+       "齿轮装进了头一台新机器，不大不小。你听了听，转得挺匀。"
+      ]
+     },
+     {
+      "who": "抱电扇的客人",
+      "says": [
+       "有人抱着台坏电扇找到车间，说，就找做它的那个人。",
+       "修好了。那人坐在厂门口，吹了一会儿才走。",
+       "电扇又来了。这回没坏，要换个红的，家里办喜事。",
+       "电扇是个孩子抱来的，说，家里交代了，别处的手生。",
+       "电扇转不动了。你没修，摆进厂里的玻璃柜，底下写着那家的姓。"
+      ]
+     }
     ]
    },
    {
@@ -262715,6 +275973,28 @@ var CONTENT: Content = {
      "有人抱来一样东西，是你三十年前修的。还好使，就是来看看你。",
      "你的锉刀，{人}挂在墙上，不让人碰。",
      "手慢了，一把小板凳做了一个月。做完，孩子们轮着坐。"
+    ],
+    "known": [
+     {
+      "who": "订小椅子的",
+      "says": [
+       "有个人来订一把小椅子，说，孩子还没生，先做着。",
+       "椅子取走了。过了半个月，托人送来两个红鸡蛋。",
+       "椅子送回来了，嫌矮。你给四条腿都接上一寸。",
+       "那孩子自己扛着椅子来，说，再接一寸。坐上去，脚早就着地了。",
+       "那孩子也快有孩子了。椅子又送回来，让你把接的两截拆了。"
+      ]
+     },
+     {
+      "who": "配钥匙的奶奶",
+      "says": [
+       "一位奶奶来配钥匙，配了五把，说家里五个孩子。",
+       "奶奶又来配一把，说，丢的是老三，从小丢三落四。",
+       "过年回来了三个。奶奶把多的两把挂在门框上，叫你去看挂得齐不齐。",
+       "老三来了，拿着把锈了的问，还能不能开。你磨了磨，能。",
+       "老房子拆了，五个人把钥匙都送来了。你穿成一串，挂在铺子里。"
+      ]
+     }
     ]
    },
    {
@@ -263134,6 +276414,28 @@ var CONTENT: Content = {
      "你去吃饭，没说是谁。菜上来，多了一碟，切得能穿针。",
      "{人}颠勺，落下来一片葱。你伸手，接住了。",
      "除夕夜{人}打来电话，说一百桌都出完了。那头全是碗响。"
+    ],
+    "known": [
+     {
+      "who": "只点面的客人",
+      "says": [
+       "有个人天天来，只点一碗素面，坐靠门的位子。",
+       "你往面底下卧了个蛋。那人吃到底，抬头往后厨看了一眼。",
+       "靠门的位子空了几年。有天你一抬头，又坐着，点了两碗。",
+       "来了五口人，坐满一桌。一人一碗素面，都先翻底下。",
+       "有人问，那碗面怎么不写在单子上。一桌人一块说，不用写。"
+      ]
+     },
+     {
+      "who": "窗外的孩子",
+      "says": [
+       "后厨窗户外头有个孩子，看你切菜，手在墙上比划。",
+       "你扔出去一个萝卜。第二天窗台上放着一盘丝，粗的像筷子。",
+       "窗台上又有一盘萝卜丝，这回细得能穿针。",
+       "城那头开了家馆子，招牌菜是萝卜丝。你去尝，掌勺的站在边上，没敢坐。",
+       "那家馆子后墙开了扇窗，窗台底下垫了两块砖，正好够孩子看。"
+      ]
+     }
     ]
    },
    {
@@ -263562,6 +276864,28 @@ var CONTENT: Content = {
      "报纸送来，你先找错字。今天一个没有，你又找了一遍。",
      "有人拿着张发黄的剪报来敲门，说，这上头写的是我。",
      "{人}送回来一箱你的采访本。头一本，纸都脆了。"
+    ],
+    "known": [
+     {
+      "who": "寻人的老太太",
+      "says": [
+       "有位老太太年年来登一条寻人，就一行字，找妹妹。",
+       "你把那行字挪到了有花边的一格。老太太拿手指头描了一圈。",
+       "老太太看不清了，叫你念。念错一个字，都听得出来。",
+       "外地寄来一封信，夹着剪下来的那行字。信封上写，姐姐收。",
+       "有花边的那一格，登了两个人的合影，底下一行字，找着了。"
+      ]
+     },
+     {
+      "who": "送报的孩子",
+      "says": [
+       "送报的是个孩子，天不亮来取，先蹲在门口看完一张。",
+       "孩子指出来一个错字。你一看，真是。",
+       "收到一篇稿子，写的是凌晨四点的街，字压着报纸的折印。",
+       "那孩子坐到你对面的桌子上了，头一件事，是挑错字。",
+       "头版署着那孩子的名字。你拿红笔找了一早上，没找着错的。"
+      ]
+     }
     ]
    },
    {
@@ -263980,6 +277304,28 @@ var CONTENT: Content = {
      "{人}把账算错了，你咳嗽一声。{人}又算了一遍。",
      "招牌旧了，{人}说换。你说描一遍就行，描了一下午。",
      "有个孩子问，天天坐这儿干什么。你说，看你长高了没有。"
+    ],
+    "known": [
+     {
+      "who": "赊账的学生",
+      "says": [
+       "有个学生来赊东西，写了张欠条，字写得特别工整。",
+       "欠条摞到第七张，学生来还，零钱码了一柜台。",
+       "外地寄来一个信封，里头是第八张的钱。你都忘了有第八张。",
+       "有人开着车来，进门先问，还能不能赊。你把本子翻开了。",
+       "那人在街口也开了间铺子，柜台上压着一沓欠条，都没催。"
+      ]
+     },
+     {
+      "who": "躲雨的人",
+      "says": [
+       "有个人推门进来，什么也不买，问能不能躲会儿雨。",
+       "又下雨，那人带了两把伞来，说，这把搁你这儿。",
+       "门口那把伞借出去几十回，回回都还，伞骨换了两根。",
+       "伞多成了一筐，不知道谁送的。那人路过，往里又添了一把。",
+       "如今一条街的铺子，门口都放着一筐伞。"
+      ]
+     }
     ]
    },
    {
@@ -264397,6 +277743,28 @@ var CONTENT: Content = {
      "{人}接你上楼顶。电梯到了，你还是伸手摸了摸墙。",
      "晚上那片楼亮了灯。你一扇一扇数，数到一半，眼花了。",
      "{人}拿来块旧砖，上头有个手印。你比了比，大小正好。"
+    ],
+    "known": [
+     {
+      "who": "四层的两口子",
+      "says": [
+       "楼还没封顶，有两个人站在底下数，数到四层，说，就那间。",
+       "四层装窗户那天，两个人又来了，在楼底下吃的饭，一边吃一边指。",
+       "你路过，四层阳台晾着一排小衣服，有人冲你招手。",
+       "四层的孩子拿粉笔画了栋楼，问你，哪块砖是你砌的。",
+       "楼旧了，要加电梯。四层的人说，找盖它的那个人来看看。"
+      ]
+     },
+     {
+      "who": "送凉茶的老人",
+      "says": [
+       "工地旁边有位老人，天天提一壶凉茶来，放下就走。",
+       "你去还壶，看见屋顶漏了。下了工，你上去铺了一下午瓦。",
+       "壶又送来了，提手换成了铜的。老人说，一滴没漏。",
+       "送茶的换了人，壶还是那把。说，老人交代的，夏天别断。",
+       "那把壶摆在新楼的门厅里，天天有人续水。"
+      ]
+     }
     ]
    },
    {
@@ -264601,8 +277969,8 @@ var CONTENT: Content = {
       "who": "mate",
       "lv": 3,
       "text": [
-       "抬过柜子的老尤，教你开车，头一条是别信后视镜。",
-       "墙上蹭过一块的事老尤没提。今天教你开车。"
+       "抬过柜子的老尤，新换了辆大车，叫你上去试试。",
+       "墙上蹭过一块的事老尤没提。新换了辆大车，叫你上去试试。"
       ],
       "a": {
        "label": "先练倒车",
@@ -264814,6 +278182,28 @@ var CONTENT: Content = {
      "你坐边上，{人}开。到了岔口，{人}先说，知道，走左边。",
      "路上那家面馆还在。掌柜的也老了，说，两碗，对吧。",
      "有人搬家，从柜子后头找着张条子，是你写的：轻放。"
+    ],
+    "known": [
+     {
+      "who": "搭车的学生",
+      "says": [
+       "路边有个学生招手，要去三百里外考试，没赶上班车。",
+       "学生考完了，在路口等你，抱着个西瓜，等了一整天。",
+       "还是那个路口，多了块木牌，画着个西瓜。你按了声喇叭。",
+       "新桥头上有人拦车，说，桥是我修的，你头一个过。",
+       "西瓜牌子换了新的，还在老地方，底下多了一把椅子。"
+      ]
+     },
+     {
+      "who": "看小站的人",
+      "says": [
+       "山里有个小站，就一个人看着。你的车一到，灯就亮了。",
+       "你多带了一份报纸。那人隔着车窗接过去，先闻了闻。",
+       "小站上多了条狗，听见你的车就叫，别的车不叫。",
+       "小站要撤了。那人把灯摘下来，问你，车头上能不能挂。",
+       "夜里过那个弯，灯挂在车头上，亮着。山坡上有人晃了晃手电。"
+      ]
+     }
     ]
    },
    {
@@ -265244,6 +278634,28 @@ var CONTENT: Content = {
      "窗户底下有人练琴，错了一个音。你拿筷子敲了敲碗。",
      "那张唱片还有人放。你走过人家门口，站着听完了。",
      "手指头硬了。一支慢的，你弄了一下午，猫没走。"
+    ],
+    "known": [
+     {
+      "who": "站着听的人",
+      "says": [
+       "末一排总有个人站着听，有座也不坐。",
+       "散了场你去问。那人说，站着，看得见你的手。",
+       "那人带来一个孩子，举在肩膀上，让孩子也看。",
+       "团里招考，有个孩子的手势跟你一样。问跟谁学的，说，看的。",
+       "那孩子坐了你从前的位子。末一排，有个老人站着。"
+      ]
+     },
+     {
+      "who": "点曲子的灯塔",
+      "says": [
+       "每个月有封信，点同一支曲子，落款是一座灯塔。",
+       "电台里放了你们奏的那支。下封信说，三条船都听见了。",
+       "信上的字抖了，点的还是那支。你们奏得比从前慢了一点。",
+       "团里坐船过海，路过灯塔。灯闪了几下，正好是头一句的拍子。",
+       "灯塔不用人看了。信还来，地址换成了城里，点的还是那支。"
+      ]
+     }
     ]
    },
    {
@@ -265669,6 +279081,28 @@ var CONTENT: Content = {
      "你画的那面墙颜色淡了，{人}带着一队孩子来描。",
      "眼睛花了，画大的。一片叶子，画了一整张纸。",
      "有人指着墙说画得真好。你在边上说，那只猫腿短了。"
+    ],
+    "known": [
+     {
+      "who": "画像的老两口",
+      "says": [
+       "老两口来画像，一个说画年轻点，一个说，照实了画。",
+       "画取走了。第二天又抱回来，说，忘了画那盆花。",
+       "花换了一盆，两个人捧着来，让你把画上的也换了。",
+       "这回来了一个人，捧着花，说，不用换，添一朵就行。",
+       "画送回你这儿了，花也送来了。你摆在画底下，开着呢。"
+      ]
+     },
+     {
+      "who": "涂墙的孩子",
+      "says": [
+       "刚刷好的墙上多了个太阳，歪的。墙后头露出半个脑袋。",
+       "你给了那孩子一桶颜色。第二天，太阳有了胳膊有了腿。",
+       "那孩子来考画匠，带的画里有一张，是你刷墙的背影。",
+       "城里好些墙是那孩子画的，每一面的角上，都有个歪太阳。",
+       "你那面老墙要重刷。刷到角上，那孩子拿手给挡住了。"
+      ]
+     }
     ]
    },
    {
@@ -266100,6 +279534,28 @@ var CONTENT: Content = {
      "从前最慢的那个来看你，头发白了，还是跑着来的。",
      "运动会请你发枪。你举了半天，先笑了。",
      "你去河边走圈。走着走着，后头跟了一串人，步子都齐了。"
+    ],
+    "known": [
+     {
+      "who": "绑米袋的孩子",
+      "says": [
+       "操场边有个孩子在跑，腿上绑着两袋米，说，自己练的。",
+       "米漏了一路，麻雀跟了一路。你给换成了沙袋。",
+       "那孩子比赛跑丢了一只鞋，没停。你拎着鞋，在终点等。",
+       "那孩子也带队了。头一天，先把两只沙袋挂在了墙上。",
+       "有个新来的，腿上绑着两袋米。你们俩看着，笑得直不起腰。"
+      ]
+     },
+     {
+      "who": "看门的老人",
+      "says": [
+       "体校看门的老人，抽屉里有块奖牌，拿来压饭票。",
+       "你请老人给孩子们讲一堂课。老人就讲了一句，鞋带系紧。",
+       "如今全队上场前，都低头系一遍鞋带。",
+       "奖牌挂进了大厅，是老人自己拿来的，拿根鞋带穿着。",
+       "门房换了人。抽屉里留着一副新鞋带，写着，给下一个。"
+      ]
+     }
     ]
    },
    {
@@ -266526,6 +279982,28 @@ var CONTENT: Content = {
      "菜市场里有人挽起袖子，说，你看，长好了。二十年前的事。",
      "你去量血压，{人}给量的。你说，手比从前稳了。",
      "从前你抱过的那个孩子，抱着自己的孩子来了。"
+    ],
+    "known": [
+     {
+      "who": "怕打针的孩子",
+      "says": [
+       "有个孩子怕打针，爬到了柜子顶上，谁叫也不下来。",
+       "你也爬了上去。两个人坐在柜子顶上，说好了，数到十。",
+       "那孩子又来了，高了一大截，袖子自己卷的，嘴里还在数。",
+       "来了一批实习的，有一位给孩子打针以前，先爬上了柜子。",
+       "柜子旧了，要扔。那位大夫拦住了，说，留着，有用。"
+      ]
+     },
+     {
+      "who": "送鸡蛋的大爷",
+      "says": [
+       "桥边住的大爷，病好了不走，帮护士长推了三天车。",
+       "大爷提来一篮鸡蛋，每个上头写着一位大夫的名字。",
+       "篮子又来了。写着你名字的那个，个头最大。",
+       "篮子是个年轻人提来的，说，爷爷走不动了，名字还是爷爷写的。",
+       "每年那天还有一篮。新来的大夫也有，字换了一个人的。"
+      ]
+     }
     ]
    }
   ],

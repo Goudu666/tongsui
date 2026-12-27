@@ -13,7 +13,7 @@ var PURSUIT_JOB: PursuitHooks = {
     var off = careerOff(x.s, x.c, x.role, k, j, x.lv);
     if (off) return { made: off };
     if (j.off) { // 退下来了：没有考评、大日子、对头，也没人派活；大活、难题、跟着学的照样来
-      var more = careerPupil(x.s, x.c, x.role, j, x.lv) || careerGreat(x.s, x.role, k, j, x.lv, x.way) || careerHard(x.s, x.role, k, j, x.lv, x.way) || till;
+      var more = careerKnown(x.s, x.role, k, j) || careerPupil(x.s, x.c, x.role, j, x.lv) || careerGreat(x.s, x.role, k, j, x.lv, x.way) || careerHard(x.s, x.role, k, j, x.lv, x.way) || till;
       return more ? { made: more } : null;
     }
     j.perf = Math.round((j.perf + (x.way.lv >= x.lv - 2 ? JOB_PERF.hard : JOB_PERF.easy)) * 10) / 10;
@@ -38,6 +38,8 @@ var PURSUIT_JOB: PursuitHooks = {
     }
 
     if (j.n - j.rev >= JOB_REVIEW) return { made: careerReview(x.s, x.c, x.role, k, j, x.lv) };
+    var known = careerKnown(x.s, x.role, k, j);
+    if (known) return { made: known };
     var pupil = careerPupil(x.s, x.c, x.role, j, x.lv);
     if (pupil) return { made: pupil };
     var great = careerGreat(x.s, x.role, k, j, x.lv, x.way);

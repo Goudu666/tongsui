@@ -1,10 +1,10 @@
-// 过日子这条线（content/pursuits/live.yaml：做饭、养花、下棋、拍照，docs/LIVE.md）。钉住：
+// 过日子这条线（content/pursuits/live.yaml：做饭、养花、下棋、拍照、书法、跳舞，docs/LIVE.md）。钉住：
 // 同一道菜做到第几回换个样、话轮着说 / 种下去的要过了年才开，日子停着等不来 / 下棋照见识算输赢，伤不着人，标记不和体育混 /
-// 跟 TA 的账两边对得上 / 往后碰上的事每样六件以上，一心练一样的人这辈子碰得上 / 九种一生、两个两人的结局走得到。
+// 跟 TA 的账两边对得上 / 春联一年一副，做成作品的字都写得出来，照片和字在家里各挂各的 / 跟 TA 跳要两个人，隔一年才一脚不踩 / 往后碰上的事每样六件以上，一心练一样的人这辈子碰得上 / 十一种一生、四个两人的结局走得到。
 import assert from "node:assert/strict";
 import { G, C, J, NAMES } from "./harness.mjs";
 
-const P = C.pursuits, hobby = (id) => P.list.find((k) => k.id === id), IDS = ["cook", "grow", "chess", "photo"];
+const P = C.pursuits, hobby = (id) => P.list.find((k) => k.id === id), IDS = ["cook", "grow", "chess", "photo", "ink", "dance"];
 const make = (id, m) => hobby(id).ways.flatMap((w) => w.makes).find((x) => x.id === m);
 const ages = Array.from({ length: 400 }, (_, t) => G("lifeTimeAt")(t)).filter((t) => t && t.age !== undefined);
 function lifeAt(age, sd = 7) {
@@ -85,9 +85,54 @@ const pass = (s, days, each) => { for (let m = 0; m < days * 930 && s.free; m +=
   console.log(`✓ 下棋：见识说了算，伤不着人；跟 TA 四天 ${v.qing} 比 ${v.mei}`);
 }
 
+// ---------- 3b. 书法 ----------
+{
+  const s = lifeAt(30), p = s.persons.qing, year = make("ink", "year"), door = make("ink", "door");
+  assert.ok(year.again && year.after.m === door.id);
+  p.pursuits = { ink: at(3) };
+  assert.equal(G("freeDo")(s, C, "qing", "ink", "ik_spring"), null);
+  pass(s, 6);
+  assert.equal(p.pursuits.ink.done.door, 1, "自家门上贴了头一副");
+  assert.ok(!p.pursuits.ink.done.year, "还没过年，写不了又一年的");
+  s.turn = ages.findIndex((t) => t.age >= 31);
+  pass(s, 6);
+  assert.equal(p.pursuits.ink.done.year, 1, "过了一年写一副，一年就这一副");
+  s.turn = ages.findIndex((t) => t.age >= 37);
+  G("freeDo")(s, C, "qing", "ink", "ik_spring");
+  pass(s, 6);
+  assert.equal(p.pursuits.ink.done.year, 2, "再过年再写一副");
+  for (const w of hobby("ink").ways) for (const m of w.makes) assert.equal(!!m.ink?.length, m.keep !== false, `书法/${m.id}：进作品单子的都写得出那几个字`);
+  // 墙上：照片和字各挂各的，都上得了墙
+  assert.deepEqual([G("nestKind")(hobby("ink")), G("nestKind")(hobby("photo")), G("nestKind")(hobby("dance"))], ["ink", "photo", ""]);
+  s.works = [...["photo", "ink"].flatMap((k, i) => [1, 2, 3].map((n) => ({ id: i * 3 + n, p: k, m: "x", by: "qing", age: 20, turn: 1, title: "一张", q: 50 + n, at: "" })))];
+  G("nestHang")(s, C, "qing");
+  const hung = G("nestOf")(s).qing.hang.map((id) => s.works.find((w) => w.id === id).p);
+  assert.ok(hung.includes("ink") && hung.includes("photo"), `墙上字和照片都有：${hung}`);
+  assert.deepEqual([hobby("ink").line, hobby("dance").line], ["live", "live"], "算过日子这条线，不算会画画、会乐器");
+  console.log("✓ 书法：春联一年一副，写的字上得了墙");
+}
+
+// ---------- 3c. 跟 TA 跳 ----------
+{
+  const s = lifeAt(24, 9);
+  for (const r of ["qing", "mei"]) s.persons[r].pursuits = { dance: at(3) };
+  assert.equal(G("freeDo")(s, C, "qing", "dance", "dn_two"), null);
+  assert.equal(G("freeDo")(s, C, "mei", "dance", "dn_two"), null);
+  pass(s, 5);
+  for (const r of ["qing", "mei"]) {
+    assert.ok(s.persons[r].flags.includes("dn_owe"), `${r} 踩过那十七脚了`);
+    assert.ok(!s.persons[r].flags.includes("dn_paid"), "欠的那一脚，得隔年还");
+  }
+  s.turn = ages.findIndex((t) => t.age >= 25);
+  for (const r of ["qing", "mei"]) G("freeDo")(s, C, r, "dance", "dn_two");
+  pass(s, 5);
+  assert.ok(s.persons.qing.flags.includes("dn_paid") && s.persons.mei.flags.includes("dn_paid"), "隔了一年，一脚没踩着，两边都记得");
+  console.log("✓ 跳舞：头一支踩十七脚，隔年一脚没踩着");
+}
+
 // ---------- 4. 往后的日子回来找他 ----------
 {
-  const pre = { cook: "ck", grow: "gr", chess: "ch", photo: "ph" }, mine = C.events.filter((e) => /^lv_(ck|gr|ch|ph)_/.test(e.id));
+  const pre = { cook: "ck", grow: "gr", chess: "ch", photo: "ph", ink: "ik", dance: "dn" }, mine = C.events.filter((e) => /^lv_(ck|gr|ch|ph|ik|dn)_/.test(e.id));
   for (const e of mine) assert.ok(e.arc, `${e.id}：写了 arc，到时候一定来`);
   const tell = [];
   for (const id of IDS) {
@@ -132,11 +177,13 @@ const pass = (s, days, each) => { for (let m = 0; m < days * 930 && s.free; m +=
 // ---------- 5. 走到头是什么样 ----------
 {
   const end = (flags) => C.endings.lives.find((e) => G("lifeLifeEndingOk")({ flags, stats: { body: 5, mind: 5, charm: 5, luck: 5 }, diedAtAge: 75 }, e)).id;
-  for (const [flags, id] of [[["rx_lv_passed", "pu_chess_10"], "l_lv_seat"], [["ck_heir", "pu_cook_10"], "l_lv_dish"], [["ph_thirty"], "l_lv_thirty"], [["gr_treetall"], "l_lv_tree"], [["pu_cook_10"], "l_lv_cook"], [["pu_grow_10"], "l_lv_grow"], [["pu_chess_10"], "l_lv_chess"], [["pu_photo_10"], "l_lv_photo"], [["pl_live_8"], "l_lv_days"]]) assert.equal(end(flags), id);
+  for (const [flags, id] of [[["rx_lv_passed", "pu_chess_10"], "l_lv_seat"], [["ck_heir", "pu_cook_10"], "l_lv_dish"], [["ph_thirty"], "l_lv_thirty"], [["gr_treetall"], "l_lv_tree"], [["pu_cook_10"], "l_lv_cook"], [["pu_grow_10"], "l_lv_grow"], [["pu_chess_10"], "l_lv_chess"], [["pu_photo_10"], "l_lv_photo"], [["pu_ink_8", "pl_live_8"], "l_lv_ink"], [["pu_dance_8", "pl_live_8"], "l_lv_dance"], [["pl_live_8"], "l_lv_days"]]) assert.equal(end(flags), id);
   assert.ok(!end(["pu_cook_1", "pm_grow_bean"]).startsWith("l_lv_"), "只煮过一锅饭的不算");
   const pair = (close, flags) => C.endings.pair.find((e) => G("lifePairEndingOk")({ persons: { qing: { flags: flags[0] }, mei: { flags: flags[1] } }, bond: { close, sync: 40, distance: 0 }, memories: [] }, e, { rate: 40, together: 0 })).id;
   assert.equal(pair(60, [["rx_lv_door", "cs_vs"], ["cs_vs"]]), "e_lv_door");
   assert.equal(pair(60, [["rx_lv_later"], ["pu_cook_5"]]), "e_lv_spoon", "一个照相，一个做饭");
+  assert.equal(pair(60, [["ik_pair"], ["ik_pair", "rx_lv_layers"]]), "e_lv_half", "一人半副，贴到刷墙那天");
+  assert.equal(pair(60, [["dn_paid", "rx_lv_tile"], ["dn_paid"]]), "e_lv_tile");
   assert.notEqual(pair(20, [["rx_lv_door", "cs_vs"], ["cs_vs"]]), "e_lv_door", "后来不来往了的不是它");
-  console.log("✓ 九种一生、两个两人的结局都走得到");
+  console.log("✓ 十一种一生、四个两人的结局都走得到");
 }

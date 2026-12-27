@@ -122,6 +122,18 @@ walls:
       grind: 照了三卷，末一张，成了
       ask: 人家说，再往前走两步，就两步
       leave: 两天没带相机，满眼都是照片
+    ink:
+      stuck: 笔画都对，合在一块儿，就是不像个字
+      wait: 看着檐下的水往下滴，手里那一竖直了
+      grind: 一刀纸写完，末一张，站住了
+      ask: 人家没说话，把你的笔往后挪了一寸
+      leave: 两天没碰墨，再写，手轻了
+    dance:
+      stuck: 步子都会，连起来就像在找东西
+      wait: 等车的时候脚自己动了，动对了
+      grind: 同一个转身，转了八十遍，不晃了
+      ask: 人家拿两根手指头，把你下巴抬高了一点
+      leave: 歇了两天，音乐一响，肩膀先松了
 visits:
   - { home: true, text: 窗外下起雨来，屋里更静了, mood: 4 }
   - { home: true, text: 楼下有人喊吃饭，喊的不是你, mood: 3 }
@@ -270,6 +282,16 @@ visits:
   - { p: cook, text: 楼上探出头来问，做什么呢，这么香, mood: 7 }
   - { p: cook, text: 蒸汽糊了窗户，画了个笑脸, mood: 5 }
   - { p: cook, text: 想起小时候一个味儿，手跟着动了, spark: true }
+  - { p: ink, text: 墨里落进一片叶子，正好压着纸, mood: 5 }
+  - { p: ink, text: 过路的把你写的念出了声，念对了, spark: true }
+  - { p: ink, text: 纸角让风掀起来，拿苹果压住了, mood: 5 }
+  - { p: ink, text: 洗笔的水里开了一朵黑花, mood: 6 }
+  - { p: ink, text: 有个孩子问，这个字为什么有尾巴, spark: true }
+  - { p: dance, text: 楼下敲了敲暖气，敲在拍子上, spark: true }
+  - { p: dance, text: 影子在墙上，比人慢了半拍, mood: 5 }
+  - { p: dance, text: 一个小娃娃在旁边跟着蹲，蹲下起不来了, mood: 7 }
+  - { p: dance, text: 鞋带松了，就势转了一圈, mood: 5 }
+  - { p: dance, text: 拎着菜的站住看，脚尖在点地, spark: true }
   - { p: grow, text: 一只蜜蜂进来转了一圈，记住了路, mood: 6 }
   - { p: grow, text: 昨天还没有的一片叶子，今天有了, spark: true }
   - { p: grow, text: 泥里翻出一颗玻璃球，不知谁的, mood: 5 }
@@ -461,6 +483,36 @@ echoes:
   - { line: sport, text: "{when}练的，今天用上了。" }
   - { line: sport, text: "{who}昨天也来了。" }
   - { line: sport, text: "出完汗去{place}吹风。" }
+  - { line: sport, text: "{place}那伙人准在议论我。" }
+  - { line: sport, text: "{who}说我这架势像回事。" }
+  - { line: sport, text: "输给过{who}，记着呢。" }
+  - { line: sport, text: "{when}也没落下过。" }
+  - { line: sport, text: "练完请{who}喝汽水。" }
+  - { line: sport, text: "{thing}都比我站得稳。" }
+  - { line: sport, text: "绕{place}再来一圈都行。" }
+  - { line: sport, text: "{when}那场，赢得悬。" }
+  - { line: sport, text: "{who}家的狗也跟着跑。" }
+  - { line: sport, text: "腿沉得像绑了{thing}。" }
+  - { line: music, text: "{who}今天又来听了。" }
+  - { line: music, text: "{thing}响起来也有调。" }
+  - { line: music, text: "这句留到{when}再用。" }
+  - { line: music, text: "{place}的回声真好。" }
+  - { line: read, text: "{who}也该看看这页。" }
+  - { line: read, text: "{thing}还能这么写。" }
+  - { line: read, text: "{when}看最合适。" }
+  - { line: read, text: "像在{place}见过这个人。" }
+  - { line: paint, text: "{thing}的影子是蓝的。" }
+  - { line: paint, text: "{who}的侧脸好画。" }
+  - { line: paint, text: "{when}的光留不住。" }
+  - { line: paint, text: "{place}缺一棵树。" }
+  - { line: live, text: "{who}上回说淡了。" }
+  - { line: live, text: "{when}那回可没这么顺。" }
+  - { line: live, text: "{thing}别搁这儿，碍手。" }
+  - { line: live, text: "学会了，教给{who}。" }
+  - { line: study, text: "{who}都比我算得快。" }
+  - { line: study, text: "{thing}也能出道题。" }
+  - { line: study, text: "{when}以前弄明白它。" }
+  - { line: study, text: "去{place}路上接着想。" }
   - { line: work, text: "{who}上午来过一趟。" }
   - { line: work, text: "这活比{when}那回顺。" }
   - { line: work, text: "{place}那头也在忙。" }

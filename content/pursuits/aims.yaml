@@ -29,6 +29,9 @@ life:
   - { id: al_tree, make: [grow, treetall], name: 种一棵高过二楼的树, done: 石榴树高过了二楼，楼里的孩子没一个知道它原来多矮。 }
   - { id: al_sill, make: [grow, building], name: 家家窗台都有花, done: 从街对面数过来，一层楼的窗台上，都是同一棵分出来的。 }
   - { id: al_games, count: { p: chess, ages: 10 }, name: 十个岁数都记着棋, done: 十个岁数的棋记在同一个本子上，头一盘是输的。 }
+  - { id: al_yong, make: [ink, forever], name: 把一个永字写好, done: 八笔的永字写成了。头一张描红也找出来，搁在边上。 }
+  - { id: al_hall, make: [ink, hall], name: 楼道里挂满自己的字, done: 从一楼看到顶楼，六岁那张挂在头一个，折痕都断了。 }
+  - { id: al_line, make: [dance, street], name: 领着一条街跳舞, done: 从胡同口跳到河边，公交车都停下来，多等了一站。 }
   - { id: al_rail, make: [photo, placethirty], name: 一个地方照三十年, done: 三十年的栏杆摆成一排，最左边那张已经发黄了。 }
   - { id: al_album, count: { p: photo, ages: 10 }, name: 十个岁数都照过相, done: 十个岁数的照片订成一本，头一页上还有个手指头印。 }
   - { id: al_ten, lvs: { n: 1, lv: 10 }, name: 把一样练到头, done: 有一样练到了头，往后再没有人能教了。 }

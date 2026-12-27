@@ -128,7 +128,10 @@ func fill(box: VBoxContainer) -> void:
 			var top := Ticket.new(r, left_text(r), c, true, _going(r))
 			top.pressed.connect(_go.bind(r))
 			col.add_child(top)
+		var hung := str(got[s][0]) if got.get(s) is Array else ""
 		for r in T.list(pool.get(s)):
+			if str(r[0]) == hung:  # 头上那张就是它，底下不再列一遍
+				continue
 			var t := Ticket.new(r, left_text(r), c, false, "")
 			t.pressed.connect(func():
 				send({"span": s, "id": str(r[0])})

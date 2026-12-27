@@ -16,6 +16,8 @@ mkdir -p "$OUT"
 run="${RUN:-$(date +%s)$RANDOM}"  # 写死 RUN 和 OUT，再带 --resume，就是同两个人接着上回那条线
 code="$OUT/code"
 rm -f "$code"
+# 接着上回那条线走：上回的记录挪开，不然两趟的同一跳会拿来互相比，报出假的「对不上」
+for who in qing mei; do [ -f "$OUT/$who.ndjson" ] && mv -f "$OUT/$who.ndjson" "$OUT/$who.last.ndjson"; done
 
 side() {
   local who="$1" extra="$2" more=""

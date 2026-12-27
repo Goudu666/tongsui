@@ -8,6 +8,7 @@
 | 练法、每级开什么、头上冒的话 | `content/pursuits/sport.yaml` |
 | 比赛、对手、练着记的数、伤、赛后的话、徒弟、零碎 | `content/sport.yaml` |
 | 怎么算输赢 | `server/src/sport.ts`（`pursuit_sport.ts` 只是把它接到主循环的 `round` 口子上） |
+| 几十年后回来的事 | `content/events/sport_back.yaml`，认人的规则 `server/src/sport_back.ts`（第 8 节） |
 | 路上碰上的事 | `content/events/sport.yaml`，检定在 `checks.yaml`，下文在 `after/`，结局在 `endings.yaml`（`l_sp_*`） |
 
 ## 1. 六样运动
@@ -80,12 +81,34 @@
 
 和体校那条链（`fork_teen.yaml`）两不相干：走了体校的不再碰上选拔。
 
-## 8. 标记
+## 8. 几十年后回来
+
+`content/events/sport_back.yaml`，五十三件。练过的事隔些年自己找回来：头一副家什老了又翻出来；少年时候打到十比十没打完的那场，三十年后**还是那个人**来接着打；家长会上旁边坐的是老对手；老了，那个人家里送来一本账。
+
+- **一步只来一件**：几样运动写同一个 `arc`（`sportback.1` 到 `.12`，单子在 yaml 文件头），来的是他练的那一样。再加一样运动，1、2、3、5、6、8、10 这七步各补一件（`sport_back.test.mjs` 会数）。
+- **认得出是谁**：事件写 `requires.who`，照自己的账（`Person.sport.foes`）挑一个真打过的，正文、选项、下文里的 `{who}` 换成 TA 的名字，卡上摆着两个人的账（两行「正」字，`keepsake.gd`）。规则在 `server/src/sport_back.ts`。
+
+| `who` 里写 | 是什么 |
+| --- | --- |
+| `p` / `id` | 哪样运动 / 就是哪几个对手。不写 `id` 只挑一个一个的人；一队人、一对人要写明，因为话不一样 |
+| `years` / `apart` / `games` | 认识至少几年 / 至少几年没碰上 / 至少打过几场 |
+| `peer: true` | 岁数差六岁以内（家长会） |
+| `seen: <事件>` | 就是从前那件事里说过的那一个 |
+| `gone: true` | 说完这件事人就不在了：场上碰不着，别的事也不再提 |
+| `pupil: true` | 教出来的徒弟，不是对手（只配 `p`、`apart`） |
+
+- 头名、头一回赢了谁、教出来的徒弟，在作品单子里带类别 `cup` / `beat` / `pupil`，事件用 `requires.work.tag` 认。
+- **`weight` 压得比别的一辈子的线低**：一开始给了 10，出身那条线、爱人那条线让它挤掉一半。改低以后它补空着的日子。老年一共六七个日子，只抬高要紧的两件。
+
+量过（机器人，八岁起隔一天练二十四轮，六样各十二世）：一世 15 到 22 件，改之前 6 到 8 件（真走一世量的，有一世 13 件）；别的一辈子的线 8.4 件到 7 件上下。没有真人数据。
+
+## 9. 标记
 
 `sp_hurt` 伤过，`sp_scar` 老伤，`sp_rival` 有个分不出高低的，`sp_beat` 老输的人赢了一回，`sp_cup` / `sp_cup_city` 拿过头名，`sp_mara` 跑完过马拉松，`sp_vs` 两个人比过十回，`sp_ten` 有一样到了十级，`sp_taught` 教出来过一个徒弟。
+事件里打的：`rx_sp_draw` 欠着的那场打完了，`rx_sp_owing` 还欠着，`rx_sp_book` 收着 TA 那本账，`rx_sp_sw_shoe` 救过的孩子又碰上了（各管一种一生）。
 新加一个，在 `tools/build-content.mjs` 里体育那一行登记（`produced`），事件才认。
 
-## 9. 再加一样运动
+## 10. 再加一样运动
 
 羽毛球是照这个单子加的：
 
@@ -93,12 +116,13 @@
 2. `content/sport.yaml` 每一节都要有它：`matches`、`foes`、`drills`、`risk`、`talk`、`after`、`versus`、`pupils`。少哪节 `npm run content` 会说（`drills` 可以没有）。
 3. `server/src/sport.ts` 的 `SPORT_PRIME`（好年纪）；三局两胜的还要在 `SPORT_SETS` 写一局几分。
 4. `sport.test.mjs` 第 1 节的单子加一行；跑到十级以后看一眼闷不闷（第 6 节）。
+5. `content/events/sport_back.yaml` 七步各补一件（第 8 节）。
 
-## 10. 下棋也用这一套
+## 11. 下棋也用这一套
 
 爱好 `chess`（归「过日子」那条线）的比赛、棋友、徒弟也写在 `content/sport.yaml`。`sport.ts` 的 `SPORT_MIND` 里的爱好看心智不看体魄，不受伤，标记用 `cs_` 开头，三盘两胜。见 [`LIVE.md`](LIVE.md) 第 3 节。
 
-## 11. 约束
+## 12. 约束
 
 - 掷骰子只用 `freeRand`，不动主线的随机数。
 - 都是可选字段（`Person.sport`、`LifeState.versus`），没抬协议，没抬存档版本。

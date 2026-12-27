@@ -729,6 +729,7 @@ function lifeEligible(ev: LifeEvent, t: TimeInfo, flags: string[], seen: { [id: 
   }
   if (rq.ta && !(ctx && ctx.ta && lifeHasAll(ctx.ta, rq.ta.flags) && lifeHasNone(ctx.ta, rq.ta.notFlags))) return false;
   if (rq.work && !(ctx && workFit(rq.work.past ? ctx.past : ctx.works, rq.work, ev.kind === "mirror" ? undefined : ctx.role, t.age).length)) return false; // 认作品的事（pursuit_work.ts）
+  if (rq.who && !(ctx && ctx.who && ctx.who(rq.who))) return false; // 老对手、徒弟（sport_back.ts）
   if (!birthRequires(rq, flags)) return false;
   return lifeHasAll(flags, rq.flags) && lifeHasNone(flags, rq.notFlags);
 }

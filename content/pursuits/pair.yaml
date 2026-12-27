@@ -229,7 +229,7 @@ joints:
 # ---------- 打赌 ----------
 #   kinds   比什么。xp 谁先攒够这么多熟练度；made 谁先做成这么多样；stay 谁先坐不住（停手、换一样）；hungry 谁的肚子先叫
 #           days 过了几天还没分出来就算平
-#   stakes  输的怎么着。lead 听赢的安排三个钟头；serve 端茶倒水一天；sign 头上顶个牌子一天
+#   stakes  输的怎么着。lead 听赢的安排三个钟头；serve 端茶倒水一天；sign 胸前挂块牌子一天
 bets:
   kinds:
     - { id: xp, name: 谁先攒够 120 点, goal: 120, days: 3, win: "{a}先攒够的，差{b}一口气" }
@@ -240,7 +240,7 @@ bets:
   stakes:
     - { id: lead, name: 听赢的安排三个钟头, rounds: 3 }
     - { id: serve, name: 端茶倒水一天 }
-    - { id: sign, name: 头上顶个牌子一天 }
+    - { id: sign, name: 胸前挂块牌子一天 }
   signs: [手下败将, 小跟班, 愿赌服输, 我错了, 天下第二, 请我吃糖, 下回一定赢]
   sly: "{a}没到点就跑了，耍赖"
   paid: "{a}愿赌服输，三个钟头一分没少"

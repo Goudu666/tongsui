@@ -44,6 +44,7 @@ func _run() -> void:
 		await _wait(0.4)
 	_pair({})
 	await _wait(3.6)
+	main.toast.visible = true
 	var joint := {"id": "song", "parts": [5, 2], "need": [7, 7], "who": {"qing": 5, "mei": 2}}
 	await _page("joint", "menu", {})
 	await _page("joint", "joint", {"joint": joint, "menu": []})

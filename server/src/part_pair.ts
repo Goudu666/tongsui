@@ -71,7 +71,7 @@ var PAIR_AT = { hungry: 42, tired: 30, low: 30 };
 var PAIR_THINK = 4;
 /** 到 TA 跟前站多远 */
 var PAIR_NEAR = 84;
-/** 端茶倒水、顶牌子：现实里几秒（平常快慢的一天） */
+/** 端茶倒水、挂牌子：现实里几秒（平常快慢的一天） */
 var PAIR_OWE = 300;
 
 function pairNew(): PairState {

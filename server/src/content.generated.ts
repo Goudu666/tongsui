@@ -138455,7 +138455,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "5903502540a6",
+ "version": "068e5702d600",
  "drama": {
   "recall": {
    "letter": {
@@ -194687,7 +194687,7 @@ var CONTENT: Content = {
      },
      {
       "id": "sign",
-      "name": "头上顶个牌子一天"
+      "name": "胸前挂块牌子一天"
      }
     ],
     "signs": [

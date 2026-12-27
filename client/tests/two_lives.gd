@@ -12,6 +12,7 @@ extends Node
 ##       @agree、@half、@fist、@tell、@alibi、@nick、@page、@back：头一回碰上这一样、正做着的时候出（商量着来、一人半句、猜拳、亲口说、串供、起外号、正写纸条、TA 背着我贴的纸）。
 ##       一回只出一样，下回再碰上出下一样；--pile 是全堆在头一回上
 ##       drop 硬断 socket；sleep 切后台几秒；lobby 回大厅待几秒再进来；idle 人放下手机（连着线，什么也不按）；quit 直接退出（退出码 7）
+##   --pair                     停着的时候隔一阵翻开「和 TA」那一页点一样：合做、打赌、搭把手、偷偷做（docs/PAIR.md）
 ##   --hobby=<第几天>:<过几天>[:<爱好>[:<做法>]]   到那天就停下来做爱好（docs/PURSUITS.md），岁数停着过这么多天再接着往前；不写爱好就随便挑一样，不写做法就挑摆在最后的那种
 ##   --join               TA 叫我一起、叫我过去听，都答应（不写就随手点）
 ##   --resume             接着上回那条线（同一个 --device 再开一回：隔天再上）
@@ -20,6 +21,7 @@ extends Node
 ##   --shots=<目录>       关键的几屏存图（要真渲染器）
 ##   --film=<秒>          不管在干什么，每隔这么多秒也存一张：镜头、双人戏、换季都在卡片以外，光存卡片看不见
 
+const PairBits := preload("res://scripts/pursuit/pair_bits.gd")
 const Main := preload("res://scenes/main.tscn")
 const Guide := preload("res://scripts/ui/guide.gd")
 const Probe := preload("res://tests/clash_probe.gd")
@@ -79,6 +81,7 @@ var _lobby_at := -99.0
 var _talk_at := 0.0
 var _talk_key := ""
 var _alibi_key := ""
+var _pair := {}        ## --pair：看到第几条了、上回翻那一页是什么时候、翻到第几个签
 var _hobby := {}       ## 停下来做爱好：{ turn 哪天起, days 过几天, id 哪样, at 上回按的时候, done }
 var _hit_on := ""      ## 这一回已经出过岔子了：等它过去，下回碰上再出下一样
 
@@ -480,9 +483,12 @@ func _do_hobby() -> bool:
 		if not keys.is_empty():
 			_press(keys[0] if OS.get_cmdline_user_args().has("--join") else keys[rng.randi_range(0, keys.size() - 1)], "hobby")
 		return true
+	if h.on() and OS.get_cmdline_user_args().has("--pair") and _do_pair(h):
+		return true
 	if not _hobby.has("turn"):
 		return h.on() and not m.modal.visible
 	if page:
+		h._page = ""
 		if _now() - float(_hobby.at) < 1.0 + think:
 			return true
 		_hobby.at = _now()
@@ -522,6 +528,44 @@ func _do_hobby() -> bool:
 		_hobby.at = _now()
 		h.entry.pressed.emit()
 	return true
+
+
+## --pair：停着的时候隔一阵翻开「和 TA」那一页，挑一个签、点一样（docs/PAIR.md）。返回 true 是这一下归它
+func _do_pair(h: Control) -> bool:
+	var q: RefCounted = h.part("pair")
+	for one in h.T.list(q.now.get("news")):
+		if int(one.n) > int(_pair.get("seen", 0)):
+			_pair["seen"] = int(one.n)
+			_say("pair", {"k": one.k, "text": one.t, "to": one.get("to", "")})
+			_log("[%s] %s" % [one.k, one.t])
+			if str(one.k) in ["joint", "named", "win", "owe", "serve", "left"]:
+				_later_shot("pair_" + str(one.k))
+	if m.modal.visible and h._page == "pair":
+		if _now() - float(_pair.at) > 2.0 + think:
+			_pair.at = _now()
+			var can: Array = m.modal_body.find_children("*", "BaseButton", true, false).filter(func(b): return b is PairBits.Card or (b is Button and not b.text in ["先搁下这件", "不做这样了", "接着手上的"]))
+			_shot("page_" + str(q._tab))
+			if can.is_empty():
+				m._close_modal()
+			else:
+				var b: BaseButton = can[rng.randi_range(0, can.size() - 1)]
+				_log("和 TA：点了「%s」" % (b.title if b is PairBits.Card else b.text))
+				b.pressed.emit()
+		return true
+	if m.modal.visible or h._me().is_empty() or h.ask_box.visible or _now() - float(_pair.get("at", 0.0)) < 14.0:
+		return false
+	_pair["at"] = _now()
+	_pair["tab"] = int(_pair.get("tab", rng.randi_range(0, 3))) + 1
+	q._tab = ["joint", "bet", "serve", "gift"][int(_pair.tab) % 4]
+	h._page = "pair"
+	h.open()
+	return true
+
+
+## 等它落稳了再拍
+func _later_shot(tag: String) -> void:
+	await get_tree().create_timer(1.4).timeout
+	_shot(tag)
 
 
 ## 每过一轮记一笔：几级、条到哪了、能力值

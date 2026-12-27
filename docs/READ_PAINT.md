@@ -9,7 +9,7 @@
 | 往后碰上的事 | [`content/events/read.yaml`](../content/events/read.yaml)（`rb_`）、[`paint.yaml`](../content/events/paint.yaml)（`pb_`），下文在 [`content/after/pursuits.yaml`](../content/after/pursuits.yaml) |
 | 走到头 | [`content/endings.yaml`](../content/endings.yaml) 的 `l_rp_*`、`e_two_names_book` |
 | 把画画出来 | [`paint_art.gd`](../client/scripts/pursuit/paint_art.gd)、[`paint_card.gd`](../client/scripts/pursuit/paint_card.gd)、`client/shaders/paint_{flow,stroke,finish}.gdshader` |
-| 测试 | [`server/test/read_paint.test.mjs`](../server/test/read_paint.test.mjs) |
+| 测试 | [`server/test/read_paint.test.mjs`](../server/test/read_paint.test.mjs)、[`client/tests/unit_paint.gd`](../client/tests/unit_paint.gd) |
 
 ## 1. 两条路怎么走
 
@@ -37,7 +37,7 @@
 
 存在本机 `user://paint/`，只留最近六世，不上传。取不到 3D 画面的设备退回章首画。整套只在画成那一下跑，三遍、三帧，平时不占一点。
 
-出一张样子图：`tools/shots/paint.gd`（`--out --from --only=look,sit --tags --who`）。
+取景另开一台相机从同一个地方看，只看一帧，**单单不画自己**（自己在画画）；TA 和街上的人都在。出样子图：`tools/shots/paint.gd`（`--only=look,sit` 排一张大图，`--only=live` 开着真舞台现画）。
 
 ## 4. 往后找回来
 
@@ -52,5 +52,6 @@
 ## 5. 接着加的时候
 
 - 加一件做得出的东西：写进 `paint.yaml` / `read.yaml`；想让它往后回来，就在 `events/` 里认它的 `pm_`。
+- 画上是什么由取景说了算，所以画的名字和那句话**别写死画的是哪样东西**（一个杯子、一双手），写怎么画的、画的时候碰上了什么。画人的在 `paint_art.gd` 的 `SITTER` 里写明是谁坐着；`client/tests/unit_paint.gd` 查画材和坐着的人认不认得。
 - 只有 `again: true` 的东西（随手画的、又写一本）不打 `pm_`，别拿来当条件。
 - 新事件的 id 用 `rb_` / `pb_` 开头，`read_paint.test` 会自动查它排不排得上。`story.test` 不练爱好，读 `pu_` / `pm_` 的它一律放过去。

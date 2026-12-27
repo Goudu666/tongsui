@@ -31,9 +31,10 @@ const MEDIUM := {"crayon": 0, "pencil": 1, "water": 2, "oil": 3, "show": 3, "ill
 const SITTER := {
 	"first": "ta", "ta": "ta", "ta_mid": "ta", "ta_old": "ta", "pupil": "me", "postman": "grandpa", "ma": "aunt",
 	"neighbor": "?", "opening": "man", "couple": "woman", "stallday": "?",
+	"fidget": "boy", "nosmile": "?", "kidsday": "girl", "rainstall": "man", "sendhome": "worker",
 }
 ## 画像用什么画：年纪小、手生用铅笔，后来上颜色，末了是油画
-const SITTER_MEDIUM := {"first": 0, "pupil": 0, "ta_mid": 2, "ta_old": 3, "couple": 2}
+const SITTER_MEDIUM := {"first": 0, "pupil": 0, "ta_mid": 2, "ta_old": 3, "couple": 2, "fidget": 0, "kidsday": 2}
 
 static var _tex: Dictionary = {}    ## 路径 → 贴图
 static var _busy: Dictionary = {}   ## 正在画的

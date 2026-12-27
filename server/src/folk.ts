@@ -270,7 +270,7 @@ var FOLK_ROOM = 2;
  * 今天命运给这个人排了一件小事：要是有街坊的事等着，换成它（那天还是一件，不多出来）。
  * 常走动的、记着你做过什么的先来。收从前那一笔的小事（breathBacks）不换。没有就是 null。
  */
-function folkToday(s: LifeState, c: Content, role: Role, ok: (e: LifeEvent) => boolean): string | null {
+function folkToday(s: LifeState, c: Content, role: Role, ok: (e: LifeEvent) => boolean, held: boolean): string | null {
   var f = s.folk;
   if (!f || outsideFar(s, c, role)) return null;
   var stage = lifeTimeAt(s.turn).stage, seen = lifeSeenIds(s, role), n = 0, sum = 0;
@@ -287,6 +287,8 @@ function folkToday(s: LifeState, c: Content, role: Role, ok: (e: LifeEvent) => b
   // 十岁才同班的（魏来、秦燕）来得晚，小时候那一件多半早让院里的占了：十岁起再给一件
   else if (n >= FOLK_QUOTA[stage] + (stage === "childhood" && lifeAgeAt(s.turn) >= 10 ? 1 : 0)) return null;
   if (!can.length) return null;
+  // 已经排了一件的，一半的日子让它来：窗口窄的那几件（六十五岁那天的结伴出门、借钱）一辈子就这一天，回回换掉就再也碰不上
+  if (held && !owed.length && folkDice(s, "swap" + role + s.turn) < 0.5) return null;
   var ws = can.map(function (e) {
     var tie = f!.tie[role][e.folk!.who], w = e.weight * (tie && tie.keep ? 4 : 1) * (e.folk!.dead ? 4 : 1);
     sum += w;

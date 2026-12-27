@@ -1,4 +1,5 @@
 """young《压马路》：城市流行，两个人逛街。108 BPM，40 小节。"""
+from .band import drums as real_kit
 from .engine import *
 from .palette import *
 from .theme import *
@@ -50,18 +51,10 @@ def build():
         if b in (V1 + 7, CH1 + 7, CH2 + 3, CH2 + 7):   # 句尾过门
             sn += [(o + 3.25, .5), (o + 3.5, .7), (o + 3.75, .9)]
     s.kicks = sorted(x for x, _ in k)
-    kk = s.hits(k, lambda v, i: kick(50, 170, .03, .2, .35, 1.8) * .8 + _pad(shot("bd_haus"), kick(50, 170, .03, .2, .35, 1.8)) * .45, "k", human=0)
-    s.put("drums", "kick", kk, -19.5)
-    ss = s.hits(sn, lambda v, i: snare(200, .12) if v > .4 else snare(200, .12), "s", late=.004)
-    s.put("drums", "snare", verb(ss, .7, .16, 8000, .008), -21.5)
-    s.put("drums", "ghost", s.hits(gh, lp(snare(215, .06), 5000), "g"), -36)
+    crash = [(B(V1), .5), (B(CH1), 1), (B(BRK), .6), (B(CH2), 1), (B(CH2 + 4), .6), (B(OUT), .8)]
+    s.put("drums", "kit", real_kit(s, {"k": k, "s": sn + gh, "h": hh, "o": oh, "c": crash}, room=.12, rt=.35, squash=.45), -17)
     s.put("drums", "clap", verb(s.hits(cl, clap(.13), "c", late=.006), .9, .22), -26)
-    h = s.hits(hh, lambda v, i: hat(.022 + .012 * v, 7800, i % 5), "h", p=.18)
-    s.put("drums", "hat", lp(h, 12500), -34)
-    s.put("drums", "open", lp(s.hits(oh, hat(.11, 7200, 9), "o", p=-.15), 12000), -33.5)
     s.put("drums", "shaker", s.hits(sh, lambda v, i: shaker(.045, i % 6), "sh", p=-.35), -37)
-    cr = s.hits([(B(V1), .5), (B(CH1), 1), (B(BRK), .6), (B(CH2), 1), (B(CH2 + 4), .6), (B(OUT), .8)], lp(shot("drum_splash_hard"), 9000), "cr")
-    s.put("drums", "crash", verb(cr, 1.4, .2), -35)
     cb = s.hits([(B(b) + x, v) for b in cho for x, v in ((.75, .5), (2.75, .6), (3.25, .4))], lambda v, i: shot("elec_wood", 7), "perc", p=.45)
     s.put("drums", "perc", hp(cb, 300), -39)
 
@@ -158,6 +151,7 @@ def build():
     nn = s.play(ng, lambda mm, d, v: fm(mm, 1.2, v, 1.0, .7, .5, 1.4, .5, .22), "ng", late=.006)
     np_ = s.play([(b, du, mm, .6) for b, du, _, h, _ in ch for mm in h], lambda mm, d, v: synth(mm, d, v, 5, 12, 1, 0, 600, 200, 1, .7, .4, .5, .9, .9), "np", human=0)
     s.put("night", "night", verb(nn / np.abs(nn).max() * .8 + hp(np_, 200) / np.abs(np_).max(), 2.6, .4, 5000), -27)
+    s.warm(2.5, -1, 0, -3)
     s.arc([(0, -1.5), (V1, -3), (PRE, -2), (CH1, 0), (BRK, -3), (CH2, .3), (OUT, -2)])
     s.bloom([(CH1, BRK), (CH2, OUT)], 5, 4, 4)
     return s

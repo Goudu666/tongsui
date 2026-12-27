@@ -74,6 +74,7 @@ def build():
     talk = lambda seq, key, vs, sd: verb(pingpong(comp(hp(mix((vox_line(s.notes(seq, key), vs, s.n, .03, (5.4, 12, .3), .04, .008, .07, sd, 4, 12), 1), (mono_line(s.notes(seq, key), s.n, .02, 3, 9, .5, 0, 900, 3000, .12, 2.0, .004, .07, (5, 0, 1), s=.6, seed=sd), .5)), 250), -20, 3, .004, .1), s.t(.75), .4, .25), 1.5, .2)
     s.put("qing", "q", pan(talk(q, "q", ["a", "e", "a", "o"], 92), -.12), -18.3)
     s.put("mei", "m", pan(talk(m, "m", ["o", "a", "ua", "e"], 93), .12), -18.3)
+    s.warm(2, -1, 0, -3)
     s.arc([(0, -2.5), (V1, -2), (CH1, 0), (BRK, -2.5), (CH2, .3), (OUT, -1.5)], stems=("drums", "base", "he"))
     s.bloom([(CH1, BRK), (CH2, OUT)], 3, 3, 2)
     return s

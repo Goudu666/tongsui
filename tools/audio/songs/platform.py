@@ -1,4 +1,5 @@
 """platform《站台》：液态鼓打贝斯，172 BPM，48 小节 67 秒。鼓跑得飞快，旋律慢慢走：车快开了，话还没说完。"""
+from .band import drums as real_kit
 from .engine import *
 from .palette import *
 from .theme import *
@@ -41,12 +42,8 @@ def build():
         if b % 8 == 7:
             sn += [(o + 3.25, .5), (o + 3.5, .7), (o + 3.75, .85)]
     s.kicks = [x for x, _ in k]
-    s.put("drums", "kick", s.hits(k, kick(54, 220, .022, .12, .5, 2.2), "k", human=0), -19.5)
-    s.put("drums", "snare", verb(s.hits(sn, lambda v, i: mix((snare(215, .1), 1), (fit(shot("drum_snare_hard"), snare(215, .1)), .7)), "s"), .7, .16), -18.5)
-    s.put("drums", "ghost", s.hits(gh, lambda v, i: hp(shot("drum_snare_soft"), 250), "g"), -29)
-    s.put("drums", "hat", lp(s.hits(hh, lambda v, i: hat(.014 + .012 * v, 8200, i % 5), "h", p=.15), 12000), -31)
-    s.put("drums", "ride", hp(lp(s.hits(rd, lambda v, i: shot("drum_cymbal_soft"), "rd", p=-.25), 10000), 3000), -36)
-    s.put("drums", "crash", verb(s.hits([(B(CH1), 1), (B(CH1 + 8), .7), (B(CH2), 1), (B(CH2 + 8), .7), (B(OUT), .9)], lp(shot("drum_splash_hard"), 9500), "cr"), 2, .3), -32)
+    crash = [(B(CH1), 1), (B(CH1 + 8), .7), (B(CH2), 1), (B(CH2 + 8), .7), (B(OUT), .9)]
+    s.put("drums", "kit", real_kit(s, {"k": k, "s": sn + [(a, v * .6) for a, v in gh], "h": hh, "r": rd, "c": crash}, tune=1.0, room=.2, rt=.4, squash=.8), -16.5)
     f = s.buf()
     s.add(f, s.t(B(4)), riser(s.t(15), 300, 8000, 95)), s.add(f, s.t(B(BRK)), riser(s.t(15), 300, 9000, 96))
     s.put("drums", "riser", f, -31)
@@ -71,6 +68,7 @@ def build():
     s.put("mei", "m", m_teen(s, m), -18)
     hv = vox_line(s.notes(L(slow(HOOK_H), B(CH2), vel=.6), "h"), ["u", "o"], s.n, .08, (5.2, 14, .4), .14, .06, .3, 98, 5, 14)
     s.put("he", "harm", verb(width(hp(hv, 280), 1.7), 3, .45), -26)
+    s.warm(4.5, 0, 0, -.5)
     s.arc([(0, -1.5), (CH1, 0), (BRK, -2), (CH2, .3), (OUT, -1.5)])
     s.bloom([(CH1, BRK), (CH2, OUT)], 4, 3, 2)
     return s

@@ -14,6 +14,11 @@
 `songs/*.ogg` 里的单发采样（鼓、镲、特效）取自 [sonic-pi 的 etc/samples](https://github.com/sonic-pi-net/sonic-pi/tree/dev/etc/samples)，
 CC0，不要求署名，记在这里方便查。旋律、和声、编曲原创；其余乐器是下面的 MuseScore_General 音色库和程序合成。每首用了什么写在 `songs/songs.json` 的 `credits`。
 
+## 新写的歌里的真鼓：Colombo Acoustic Drumkit（GPL-2+，附作曲例外）
+
+`songs/` 里 `credits` 写了它的那几首，鼓是 Marcos Guglielmetti 录的 [Colombo Acoustic Drumkit](https://packages.ubuntu.com/noble/hydrogen-drumkits)（2006）。
+许可是 GPL-2+，带一条例外：把采样混进自己写的曲子，曲子不因此受 GPL 约束。这里只有混好的曲子，没有单独的采样；采样也不在仓库里。
+
 ## 配乐和部分环境声的乐器：MuseScore_General 音色库（MIT，部分 PD / CC0）
 
 `music/*.ogg` 和 `amb/mus_*.ogg` 等里的钢琴、吉他、大提琴、单簧管、竖笛、口琴、鼓等，是用这个音色库里的录音渲染的

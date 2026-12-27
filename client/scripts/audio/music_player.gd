@@ -14,7 +14,8 @@ extends Node
 ##
 ## 新写的歌（song_book.gd，res://audio/songs/）换的是「放什么」，上面这些规矩不变：
 ##   分轨是 drums 鼓 / base 和弦贝斯 / qing、mei 主旋律一人一句 / he 同框才有的和声 / night 入夜、下雨顶上鼓的那一层。
-##   一段就是整首歌放一遍。同一首轮着三种放法（SONG_ROTATION）：整的、不带鼓的（soft）、不带主旋律的（bed）。
+##   一段就是整首歌放一遍。每个年纪两首，一段一首换着来（SongBook.turn）；同一首再轮着三种放法（SONG_ROTATION）：
+##   整的、不带鼓的（soft）、不带主旋律的（bed）。没有 night 分轨的那首没有 soft，入夜以后也不放它。
 ##   有的地方有自己的歌（海边、旱冰场、大杂院……）：人到了就换成它，走了再换回本年纪的（set_place）。
 ##   一首放过一遍，八分钟里再来就不放了（PLACE_AGAIN）：家也算地方，天天回，不能天天一进门就是那一首。
 ##   考试过线、长大：配乐先收干净，高光一放开就从副歌头上进来（_drop）。
@@ -29,6 +30,8 @@ const VOICES := ["bed", "qing", "mei", "he", "morn", "eve", "drums", "base", "ni
 const ROTATION := ["a", "b", "a", "b", "bed"]
 const SONG_STEMS := ["drums", "base", "qing", "mei", "he", "night"]
 const SONG_ROTATION := ["a", "soft", "a", "bed"]
+const DAY_ROTATION := ["a", "bed"]  ## 没有 night 分轨的：撤了鼓就空了
+const DARK := 1100.0      ## 过了这个钟点算入夜（和 set_mix 里撤鼓是同一个钟点）
 const BUS := "Music"
 const SILENT := -60.0
 const FADE_RATE := 28.0   ## 分轨音量每秒最多变多少 dB
@@ -68,6 +71,9 @@ var _place_want := ""      ## 人这会儿在的地方；站够了才当真（_p
 var _place_want_keep := false
 var _place_wait := 0.0
 var _place_now := ""       ## 装着的是哪首地方的歌；"" 是本年纪的
+var _id := ""              ## 装着的是哪一首（歌单里的 id，或者老的那套的年纪）
+var _turn := 0             ## 装着的这首是第几回放（轮着哪种放法用）
+var _minute := 600.0       ## 游戏里几点（set_mix 每帧喂）
 var _heard := {}           ## 地方的歌 → 上回起头是 _clock 的第几秒
 var _plays := {}           ## 歌 / 年纪 → 放过几段（轮着放用）
 var _clock := 0.0
@@ -280,6 +286,7 @@ func _place_due() -> String:
 ##   早上 morn 浮着、bed 轻；白天正常；傍晚 eve 进、bed 退；晚上 bed 撤、eve 托着两条旋律
 ##   下雨 eve 上、morn 撤，总线上低通 + 混响；下雪 morn 上、bed 退
 func set_mix(my_role: String, near: float, partner_live: bool, sync: float, minute: float, weather := "") -> void:
+	_minute = minute
 	var other := "mei" if my_role == "qing" else "qing"
 	var rain := 1.0 if weather == "rain" else 0.0
 	var snow := 1.0 if weather == "snow" else 0.0
@@ -503,13 +510,17 @@ func _apply_stage(s: String) -> void:
 	stage = s
 	_pending_stage = ""
 	_place_now = _place_due()
-	var id := _place_now if _place_now != "" else s
+	var next := [_place_now, int(_plays.get(_place_now, 0))] if _place_now != "" else SongBook.turn(s, int(_plays.get(s, 0)), _minute >= DARK)
+	var id: String = next[0]
+	_turn = next[1]
 	_song = SongBook.song(id)
 	_names = _song.get("stems", []) if not _song.is_empty() else _stage_stems(s)
 	if _names.is_empty():
 		_song = {}
 		id = s
+		_turn = int(_plays.get(s, 0))
 		_names = _stage_stems(s)
+	_id = id
 	var dir := "songs/" if not _song.is_empty() else ""
 	_sync = AudioStreamSynchronized.new()
 	_sync.stream_count = _names.size()
@@ -521,6 +532,18 @@ func _apply_stage(s: String) -> void:
 	_stems.stop()
 	_stems.stream = _sync
 	_len = float(_song.seconds if not _song.is_empty() else manifest.get("stages", {}).get(s, {}).get("seconds", 40.0))
+
+
+## 起下一段之前看一眼该哪首：地方的歌放过一遍了换回本年纪的，本年纪的两首换着来。还是这首就不重装
+func _next_song() -> void:
+	if _place_due() == _place_now:
+		var key := _place_now if _place_now != "" else stage
+		var n := int(_plays.get(key, 0))
+		var next := [_id, n] if _song.is_empty() or _place_now != "" else SongBook.turn(stage, n, _minute >= DARK)
+		if next[0] == _id:
+			_turn = next[1]
+			return
+	_apply_stage(stage)
 
 
 ## 一条分轨现在该多响：A 曲的时候 B 曲那两条不出声，反过来也一样；只放伴奏的那一段两条旋律都不出声
@@ -546,9 +569,9 @@ func _start_piece(from := 0.0) -> void:
 	_hush_rest = 0.0
 	if stage == "" or _sync == null:
 		return
-	var order: Array = ROTATION if _song.is_empty() else SONG_ROTATION
+	var order: Array = ROTATION if _song.is_empty() else SONG_ROTATION if "night" in _names or _place_now != "" else DAY_ROTATION
 	var key := _place_now if _place_now != "" else stage
-	_variant = order[int(_plays.get(key, 0)) % order.size()]
+	_variant = order[_turn % order.size()]
 	_plays[key] = int(_plays.get(key, 0)) + 1
 	if _place_now != "":
 		_heard[_place_now] = _clock
@@ -728,8 +751,8 @@ func _process(delta: float) -> void:
 			if _rest <= 0.0 and _hold <= 0.0 and mode == "life":
 				if _pending_stage != "":
 					_apply_stage(_pending_stage)
-				elif _place_due() != _place_now:
-					_apply_stage(stage)  # 地方的歌放过一遍了，换回本年纪的；或者又轮到它了
+				else:
+					_next_song()
 				_start_piece()
 		PLAY:
 			_t += delta

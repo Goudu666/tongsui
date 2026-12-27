@@ -28,7 +28,7 @@ def one(name):
     x = mod.finish(s) if hasattr(mod, "finish") else E.master(mixdown(s))
     sf.write(d / "demo.wav", x, E.SR, subtype="PCM_16")
     np.savez(d / "stems.npz", **{k: v.astype(np.float32) for k, v in s.stems.items()})
-    json.dump(dict(tracks=s.tracks, bpm=s.bpm, bars=s.bars, sections=getattr(mod, "SECTIONS", [])), open(d / "info.json", "w"), ensure_ascii=False)
+    json.dump(dict(tracks=s.tracks, bpm=s.bpm, bars=s.bars, beats=s.beats, sections=getattr(mod, "SECTIONS", [])), open(d / "info.json", "w"), ensure_ascii=False)
     print("%s %.1fs 长，%.1f LUFS，用了 %.0fs" % (name, len(x) / E.SR, E.loud(x), time.time() - t), flush=True)
 
 

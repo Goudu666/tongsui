@@ -100,6 +100,7 @@ def build():
     cv = vox_line(s.notes(cp, "cp"), ["a", "o", "e", "a"], s.n, .0, (5, 0, 1), .05, .006, .05, 52, 2, 8)
     s.put("he", "chop", verb(pingpong(width(hp(cv, 350), 1.5), s.t(.75), .45, .35), 1.6, .25), -29)
     night(s, ch, -27, step=.5)
+    s.warm(2.5, -1.5, 1, -3.5)
     s.arc([(0, -2), (V1, -2.8), (PRE, -2), (CH1, 0), (BRK, -3), (CH2, .4), (OUT, -2)])
     s.bloom([(CH1, BRK), (CH2, OUT)], 3.5, 3, 2.5)
     return s

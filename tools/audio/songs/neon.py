@@ -65,6 +65,7 @@ def build():
     ld = lambda seq, key, sd: verb(pingpong(comp(peak(hp(mono_line(s.notes(seq, key), s.n, .06, 5, 16, .7, 0, 1500, 3200, .4, .8, .008, .15, (5.4, 18, .3), s=.9, seed=sd), 230), 2800, .8, 2), -20, 3, .006, .1), s.t(.75), .42, .28), 2.4, .3)
     s.put("qing", "q", ld(q, "q", 81), -18.5)
     s.put("mei", "m", .7 * norm(ld(m, "m", 82)) + .7 * norm(m_young(s, m)), -18.5)
+    s.warm(2.5, -.5, 0, -3)
     s.arc([(0, -2.5), (V1, -2), (CH1, 0), (OUT, -1.5)])
     s.bloom([(CH1, OUT)], 4, 3, 2)
     return s

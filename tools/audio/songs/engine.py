@@ -597,9 +597,9 @@ def loud(x):
 class Song:
     STEMS = ("drums", "base", "qing", "mei", "he", "night")
 
-    def __init__(self, bpm, bars, swing=0.0, tail=0.0, human=0.004, name=""):
-        self.bpm, self.bars, self.swing, self.human, self.name = bpm, bars, swing, human, name
-        self.n = n_of(bars * 4 * 60 / bpm + tail)
+    def __init__(self, bpm, bars, swing=0.0, tail=0.0, human=0.004, name="", beats=4):
+        self.bpm, self.bars, self.swing, self.human, self.name, self.beats = bpm, bars, swing, human, name, beats
+        self.n = n_of(bars * beats * 60 / bpm + tail)
         self.stems = {k: np.zeros((self.n, 2)) for k in self.STEMS}
         self.tracks = {}
         self.kicks = []
@@ -689,7 +689,7 @@ class Song:
         """整首的起伏：[(小节, dB), …] 台阶式，主旋律只跟着动一部分。"""
         e = np.zeros(self.n)
         for b, d in pts:
-            e[int(self.t(b * 4) * SR):] = d
+            e[int(self.t(b * self.beats) * SR):] = d
         e = uniform_filter1d(e, n_of(0.02))
         for k in self.STEMS:
             if k in stems:
@@ -697,11 +697,18 @@ class Song:
             elif k in ("qing", "mei"):
                 self.stems[k] *= db(e * lead)[:, None]
 
+    def warm(self, low=2.5, mid=-3.0, body=1.0, air=0.0):
+        """整首往下沉一点：弦、拨片、镲都挤在两三千赫兹，不收这一刀就吵；两百赫兹上下垫厚，听着才像在一间屋子里。
+        每条分轨同样处理，加起来还是那首歌。dB：low 150 Hz 以下，body 320，mid 2600，air 7500 以上。"""
+        for k, x in self.stems.items():
+            x = peak(peak(shelf(x, 150, low, high=False), 2600, .55, mid), 320, .8, body)
+            self.stems[k] = shelf(x, 7500, air) if air else x
+
     def bloom(self, spans, side=4.5, air=3.5, dair=3.5):
         """副歌掀开：伴奏和「合」的两边（250 Hz 以上）推开，伴奏和鼓的高频各亮一档。spans: [(起小节, 止小节), …]"""
         e = np.zeros(self.n)
         for a, b in spans:
-            e[int(self.t(a * 4) * SR):int(self.t(b * 4) * SR)] = 1
+            e[int(self.t(a * self.beats) * SR):int(self.t(b * self.beats) * SR)] = 1
         e = uniform_filter1d(e, n_of(0.015))[:, None]
         for k in ("base", "he", "drums"):
             x = self.stems[k]

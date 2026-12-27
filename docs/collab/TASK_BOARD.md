@@ -150,6 +150,7 @@
 | `T-AUD-08` | 29 张图的声景重做：现场音乐、左右远近、各处的回声（含 `T-AUD-02`、`T-AUD-03`） | `[CLAUDE]` | `tools/audio/tongsui_audio/**`, `client/audio/{amb,soundscape.json}`, `client/scripts/audio/**` | `T-AUD-07` | `DONE` | 随登记这一行的 PR 合入。没有人耳听过，等 `T-AUD-06` |
 | `T-AUD-09` | 动作拟音和分地面的脚步，脚步对上人物步态 | `[CLAUDE]` | `tools/audio/tongsui_audio/**`, `client/audio/sfx/**`, `client/scripts/audio/**` | `T-AUD-08` | `DONE` | 和上一条同一个 PR。只读 `motion3d.gd` 的步态相位，不改它 |
 | `T-AUD-10` | 现代流行的新配乐：十四首歌加四十五段短的，菜单里能换回老的 | `[CLAUDE]` | `client/audio/songs/**`, `client/scripts/audio/**`, `client/scripts/ui/{life_replay_timeline,life_replay,system_menu}.gd`, `tools/audio/{pack_songs.py,songs/**}` | `T-AUD-07` | `DONE` | 做法见 `docs/AUDIO.md` 第 7 节「两套配乐」。没有人耳听过，等 `T-AUD-06`；Goudu 选定以后再定老的那套要不要从安装包里拿掉 |
+| `T-AUD-11` | 真乐队录音棚，再写八首歌（每个年纪第二首、菜市场、河灯、乡下），老歌重混 | `[CLAUDE]` | `tools/audio/{pack_songs.py,songs/**}`, `client/audio/songs/**`, `client/scripts/audio/music_player.gd`, `client/scripts/ui/song_book.gd`, `client/scripts/world3d/mood3d.gd`（只加三套颜色） | `T-AUD-10` | `DONE` | 做法见 `docs/AUDIO.md` 第 7 节。没有人耳听过，等 `T-AUD-06` |
 
 ---
 

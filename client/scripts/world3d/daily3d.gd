@@ -19,6 +19,7 @@ const LIVE := {
 	"vl_dance": "dance", "vl_elephant": "feed", "vl_sweets": "candy", "vl_treat": "drink", "vl_sparks": "cheer", "vl_night": "cheer", "vl_ride": "cheer",
 	"opera_watch": "cheer", "stage_crawl": "cheer", "wedding_watch": "cheer", "rink_watch": "cheer", "huqin": "huqin",
 	"choir": "sing", "perform": "sing", "study": "pen",
+	"cook": "wok", "learn_cook": "wok", "pair_cook": "wok", "side_feast": "wok", "flowers": "garden",
 }
 ## 爱好（docs/PURSUITS.md）里哪种做法演哪一套：先认做法，再认爱好；都没写就照它借的那件行动（LIVE）
 const WAYS := {
@@ -30,8 +31,12 @@ const WAYS := {
 	"st_home": "pen", "st_wrong": "pen", "st_paper": "pen", "st_hard": "pen", "st_zikao": "pen", "st_write": "pen", "st_book": "pen",
 	"st_recite": "recite", "st_teach": "chalk", "st_field": "chalk", "st_mentor": "chalk", "st_project": "lab",
 	"rd_copy": "pen", "rd_write": "pen", "rd_talk": "tell", "rd_teach": "tell", "pt_wall": "mural", "pt_big": "mural",
+	# 做饭、养花（chores3d.gd）；开店当厨子、画海报、教书也用得上
+	"ck_noodle": "dough", "ck_soup": "soup", "ck_jar": "soup", "chef": "wok", "ck_shop": "wok",
+	"grow": "garden", "gr_water": "garden", "gr_two": "garden", "gr_teach": "garden", "gr_prune": "prune", "gr_pot": "repot", "gr_split": "repot", "gr_sprout": "garden",
+	"teach": "chalk", "art": "mural", "office": "pen",
 }
-const ALL := ["jog", "taiji", "dance", "skate", "dig", "toss", "feed", "drink", "candy", "photo", "cheer", "huqin", "pore", "strum", "keys", "draw", "laps", "juggle", "dribble", "rally", "birdie", "sing", "lead", "score", "recite", "chalk", "tell", "lab", "pen", "mural", "swim"]
+const ALL := ["jog", "taiji", "dance", "skate", "dig", "toss", "feed", "drink", "candy", "photo", "cheer", "huqin", "pore", "strum", "keys", "draw", "laps", "juggle", "dribble", "rally", "birdie", "sing", "lead", "score", "recite", "chalk", "tell", "lab", "pen", "mural", "wok", "dough", "soup", "garden", "prune", "repot", "swim"]
 
 var f: Node3D
 var pursuit: Pursuit

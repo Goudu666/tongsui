@@ -8,9 +8,10 @@ const EDGE := -1.9
 const S0 := 11.0        ## 石阶左右
 const S1 := 19.0
 const FAR := -32.0
-const TILE := Color("#4a4e58")
-const LIME := Color("#ded5c2")
+const TILE := Color("#38404e")
+const LIME := Color("#f4ecdc")
 const GRANITE := Color("#a8a092")
+const LAMP_COL := [Color("#f2482e"), Color("#ffb63e"), Color("#ff7f96")]   ## 纸灯笼：红、黄、粉。夜里一种颜色一种料（发光的颜色是整块料的）
 const PAPER := [Color("#ff8f6a"), Color("#ffb85c"), Color("#ff7f94"), Color("#ffe6b0")]
 
 
@@ -19,10 +20,13 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 	look = p_look
 	_base_mats()
 	extra_mats.merge({
-		"flag": [2, "#a39c90", "#726b62", Vector2(0.8, 0.5), 0.9, 1.0, 0.45, 0.14, 0.0],
+		"flag": [2, "#989792", "#686768", Vector2(0.8, 0.5), 0.9, 1.0, 0.45, 0.14, 0.0],
 		"quay": [1, "#8e877b", "#b1a999", Vector2(0.72, 0.30), 0.9, 1.0, 0.5, 0.14, 0.0],
 		"greybrick": [1, "#777a80", "#a3a4a4", Vector2(0.36, 0.12), 0.9, 1.0, 0.4, 0.10, 0.0],
 	})
+	for i in LAMP_COL.size():
+		extra_mats["paper%d" % i] = extra_mats["glow"]
+		extra_glow["paper%d" % i] = [0.95, "#" + (LAMP_COL[i] as Color).lightened(0.10).to_html(false)]
 	_begin()
 	_ground()
 	part("ground")
@@ -59,6 +63,9 @@ func build(_sc: Dictionary, p_look: String, season: String) -> void:
 	willow(Vector3(29.6, 0.0, -1.5), 1.05, Vector3(-0.8, 0, -1.2))
 	part("willows")
 	_strings()
+	_paper_lanterns()
+	_leaves()
+	Plum.plant(self, [[Vector3(0.6, 0, -1.72), 0.95, 0.3], [Vector3(20.6, 0, -1.72), 1.0, 2.9]])
 	fireflies(Vector3(9.0, 1.0, -2.6), 12, 2.6)
 	fireflies(Vector3(27.0, 0.9, -2.6), 10, 2.6)
 	_dry(Vector3(23.4, level, -4.6), Vector3(25.4, 1.1, -3.2))   # 船篷底下不积雪
@@ -124,6 +131,10 @@ func _stall() -> void:
 	pole(Vector3(6.1, 0, -1.33), 0.018, 0.65, WOOD, 0.018, 5)
 	pole(Vector3(6.6, 0, -1.33), 0.018, 0.65, WOOD, 0.018, 5)
 	prop("stool", Vector3(2.3, 0, -1.2))
+	prop("bucket_wood", Vector3(2.72, 0, -1.5), 0.4)
+	prop("basket_flat", Vector3(5.66, 0, -1.0), 0.3, 1.25)
+	prop("lantern_wood", Vector3(19.75, 0.0, -1.66), 0.25)
+	prop("lantern_wood", Vector3(10.35, 0.0, -1.66), -0.2)
 
 
 func _paper_lotus(at: Vector3, s: float, col: Color) -> void:
@@ -206,7 +217,7 @@ func _far_bank() -> void:
 	for k in 23:
 		var lx := -38.0 + k * 5.0
 		pole(Vector3(lx, 0.7, FAR - 0.9), 0.05, 2.3, IRON, 0.04, 5)
-		ell(Vector3(lx, 3.05, FAR - 0.9), Vector3(0.20, 0.24, 0.20), Color("#ffcf8a"), 8, 6, "glow")
+		ell(Vector3(lx, 3.05, FAR - 0.9), Vector3(0.34, 0.38, 0.34), LAMP_COL[0], 8, 6, "paper0")
 
 
 ## 白墙灰瓦的老房子：两坡顶、一排木窗，夜里有的亮有的黑
@@ -281,10 +292,12 @@ func _far_trees() -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = FOLIAGE
 	mat.set_shader_parameter("distant", true)
+	mat.set_shader_parameter("haze_k", 0.35)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for x: float in [-30.0, -19.0, -13.5, 1.5, 9.5, 33.5, 38.0, 47.0, 58.0]:
-		var s := _rng.randf_range(0.9, 1.3)
+	# 桥两头各一丛大的，把桥夹在当中：灰桥、红叶、青水，秋天白天这张图就立住了
+	for x: float in [-30.0, -19.0, -13.5, 1.5, 6.6, 9.6, 32.6, 35.2, 38.0, 47.0, 58.0]:
+		var s := _rng.randf_range(0.9, 1.3) * (1.35 if x > 6.0 and x < 36.0 else 1.0)
 		for k in 4:
 			_crown(st, Vector3(x + _rng.randf_range(-1.2, 1.2) * s, 3.4 * s + _rng.randf_range(-0.5, 1.3), FAR - 1.2 + _rng.randf_range(-0.4, 0.4)), Vector3(1.5, 1.15, 1.2) * s, 12, 1.0)
 	var root := Node3D.new()
@@ -295,11 +308,43 @@ func _far_trees() -> void:
 	root.add_child(mi)
 	add_child(root)
 	reflect(root)
-	_foliage.append([root, mat, "tree"])
-	_foliage.append([get_node("far_trees_in_water"), mat, "tree"])
+	_foliage.append([root, mat, "far_maple"])
+	_foliage.append([get_node("far_trees_in_water"), mat, "far_maple"])
 
 
 # ---------------------------------------------------------------- 灯
+
+## 灯串底下再挂一溜纸灯笼：红的、橘的、鹅黄的，圆的长的都有。夜里是一串亮的，白天是一串颜色
+func _paper_lanterns() -> void:
+	_begin()
+	for k: Array in [[Vector3(5.6, 3.3, -1.5), Vector3(11.0, 3.2, -1.7), 0.35, 4], [Vector3(19.0, 3.2, -1.7), Vector3(29.0, 3.4, -1.6), 0.55, 8]]:
+		for i in int(k[3]):
+			var t := (i + 0.5) / float(k[3])
+			var at: Vector3 = (k[0] as Vector3).lerp(k[1], t) - Vector3(0, float(k[2]) * 4.0 * t * (1.0 - t) + 0.24, 0)
+			var tall := i % 3 == 1
+			ell(at, Vector3(0.12, 0.20, 0.12) if tall else Vector3(0.17, 0.15, 0.17), LAMP_COL[i % 3], 12, 8, "paper%d" % (i % 3))
+			var hh := 0.20 if tall else 0.15
+			for y: float in [-hh, hh]:
+				cyl("c", at + Vector3(0, y - 0.015, 0), 0.055, 0.055, 0.03, 8, Color("#5a3428"))
+			rod([at + Vector3(0, hh, 0), at + Vector3(0, 0.24, 0)], 0.006, IRON, 3)
+			rod([at - Vector3(0, hh, 0), at - Vector3(0, hh + 0.13, 0)], 0.010, Color("#c8402c"), 3)
+	part("paper_lanterns", false)
+
+
+## 秋天岸上、石阶上落的红叶
+func _leaves() -> void:
+	var spots: Array = []
+	for i in 260:
+		var x := _rng.randf_range(-1.0, 31.0)
+		if x > S0 and x < S1 and i % 3:
+			continue
+		var z := EDGE + 0.42 + pow(_rng.randf(), 1.8) * 2.4
+		spots.append(Vector3(x, 0.012, z))
+	var fall := litter(spots, [Vector3(-0.5, 0, 0), Vector3(0, 0, -0.32), Vector3(0.5, 0, 0), Vector3(-0.5, 0, 0), Vector3(0.5, 0, 0), Vector3(0, 0, 0.32)], 0.07, 0.13)
+	for i in spots.size():
+		(fall[1] as MultiMesh).set_instance_color(i, [Color("#e2572c"), Color("#f0a23a"), Color("#c23a28")][i % 3])
+	_by_season.append([fall[0], ["autumn"]])
+
 
 func _strings() -> void:
 	# 两棵柳树、摊子之间拉两道灯串；石阶两边各一盏纸灯笼

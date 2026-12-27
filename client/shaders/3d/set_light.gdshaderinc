@@ -52,6 +52,14 @@ float sun_lit(float ndl, float att, vec2 frag, float px) {
 	return ink_step(0.05, ndl) * shadow_edge(att, frag, px);
 }
 
+// 灯有灯罩，光往下走：人身后的墙，灯只照亮下半截，越往上越沉进夜色里。
+// 以前一面墙从地到顶一样亮、一样黄，夜里拍出来像傍晚；上头暗了，招牌、窗子和人才是亮的（docs/SCENE_CRAFT.md 第六轮）
+// 快照不到的地方颜色先偏紫再黑，不是黄乘着黑（那是一片泥）
+vec3 lamp_reach(vec3 world) {
+	float up = smoothstep(0.4, 1.4, -world.z) * smoothstep(1.5, 3.6, world.y);
+	return mix(vec3(1.0), vec3(0.34, 0.22, 0.42), up);
+}
+
 // 路灯、台灯：灯底下整块亮，外头一窄圈网点，再外头淡下去。
 // back：离人身后多远（0 到 1）。人跟前的地上是网点；身后的墙上慢慢暗下去，不然墙上印着一个硬边的圆，像舞台追光
 // 灯开得多足只管亮度封顶，不管圈的大小（圈由 omni_range 定）

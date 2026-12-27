@@ -12,6 +12,7 @@ uniform vec3 leaf : source_color = vec3(0.16, 0.36, 0.30);
 uniform vec3 leaf2 : source_color = vec3(0.46, 0.62, 0.26);
 uniform float sway = 1.0;
 uniform bool distant = false;
+uniform float haze_k = 1.0;   // 隔着水的那排树是这张图的主角时，少给几成空气
 
 varying vec3 wpos;
 varying vec3 wnrm;
@@ -116,7 +117,7 @@ void fragment() {
 	float cap = wnrm.y * 0.75 + (rnd - 0.5) * 0.5 + (card > 0.5 ? (lf.y - 0.55) * 0.5 : 0.0);
 	float snow = step(0.46, g_snow * cap);
 	c = mix(c, vec3(0.93, 0.95, 0.98) * mix(vec3(1.0), vec3(0.74, 0.78, 0.90), g_night), snow * step(0.3, g_snow) * (1.0 - 0.72 * front));
-	ALBEDO = mix(mix(c, grouped(c, wpos), 0.5), HAZE, haze_at(wpos));
+	ALBEDO = mix(mix(c, grouped(c, wpos), 0.5), HAZE, haze_at(wpos) * haze_k);
 	ROUGHNESS = 1.0;
 	dot_px = VIEWPORT_SIZE.y / 1080.0 * 5.0;
 }
@@ -127,9 +128,9 @@ void light() {
 	if (LIGHT_IS_DIRECTIONAL) {
 		// 树冠自己的影子碎，不认；只按团的朝向分亮暗两块
 		// 太阳在树后头：叶子是透的，树冠边上、叶尖上亮成一层金绿，芯子还是暗的。不然一逆光整棵树就是一坨褐
-		float behind = smoothstep(0.15, 0.85, -LIGHT.z) * (1.0 - smoothstep(0.25, 0.95, dot(NORMAL, VIEW)));
+		float behind = smoothstep(0.15, 0.85, -LIGHT.z) * (0.40 + 0.60 * (1.0 - smoothstep(0.25, 0.95, dot(NORMAL, VIEW))));   // 正对着镜头的叶子也透得过一点光，不然逆光的柳树是一堵褐墙
 		DIFFUSE_LIGHT += lc * max(vec3(ink_step(0.10, ndl)), vec3(1.55, 1.40, 0.70) * behind * glassy) * cloud_cover(wpos, mat3(INV_VIEW_MATRIX) * LIGHT);
 	} else {
-		DIFFUSE_LIGHT = max(DIFFUSE_LIGHT, lamp_lit(lc, ndl, ATTENUATION, FRAGCOORD.xy, dot_px, 0.0) * 0.6);
+		DIFFUSE_LIGHT = max(DIFFUSE_LIGHT, lamp_lit(lc, ndl, ATTENUATION, FRAGCOORD.xy, dot_px, 0.0) * 0.6 * lamp_reach(wpos));
 	}
 }

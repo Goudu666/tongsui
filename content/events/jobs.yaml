@@ -483,3 +483,57 @@
       text: 让人接着往下讲
       tags: [patient]
       effects: { self: { charm: 0.3, mood: 10, energy: -3 } }
+
+- id: wj_let_back
+  kind: solo
+  arc: joblet.1
+  stage: middle
+  weight: 2
+  requires: { minAge: 34, maxAge: 57, flags: [wk_let] }
+  title: 放走的那个
+  text: 当年放走的那个来了，身后也带着三个人。四个人站成一排，等你说话。
+  options:
+    - id: sit
+      text: 叫三个小的先坐
+      tags: [gentle]
+      effects: { self: { charm: 0.4, mood: 10 } }
+    - id: test
+      text: 递过去一样活，看看手
+      tags: [competitive]
+      effects: { self: { mind: 0.3, mood: 8 } }
+
+- id: wj_crew_old
+  kind: solo
+  arc: jobcrew.1
+  stage: old
+  weight: 3
+  requires: { minAge: 62, maxAge: 82, flags: [wk_crew] }
+  title: 三把椅子
+  text: 你带出来的三个人约好了一块来，进门为坐哪把椅子争了起来。
+  options:
+    - id: order
+      text: 照当年的次序坐
+      tags: [patient]
+      effects: { self: { mood: 12 } }
+    - id: floor
+      text: 四个人都坐地上
+      tags: [adventure]
+      effects: { self: { mood: 13, energy: -3 } }
+
+- id: wj_hard_old
+  kind: solo
+  arc: jobhard.1
+  stage: old
+  weight: 3
+  requires: { minAge: 62, maxAge: 82, flags: [wk_hard] }
+  title: 送上门的
+  text: 有个孩子敲门，说大人都弄不了。手里是一只不响的哨子。
+  options:
+    - id: slow
+      text: 戴上眼镜，慢慢来
+      tags: [patient]
+      effects: { self: { mind: 0.3, mood: 11 } }
+    - id: teach
+      text: 让孩子自己动手
+      tags: [gentle]
+      effects: { self: { charm: 0.3, mood: 11 } }

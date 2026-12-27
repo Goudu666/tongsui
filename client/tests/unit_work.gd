@@ -182,6 +182,26 @@ func _run() -> void:
 	check(row.slice(shut).all(func(l): return l != "") and row[shut].contains("再练"), "收的在前，快收的跟着")
 	for b in all(Papers.Offer):
 		_fits(b)
+	# 六级那天挑的路：带人的点一个多教教，出挑了的点不动；磨手艺的手上有难题才点得动
+	var hands := {"id": "build", "lv": 8, "path": "lead", "r": [6, 8, 3], "foe": 7, "rev": 12, "perf": 74, "stars": 2, "crew": {"at": [2, 1, 0], "pts": [100, 60, 30], "go": 4, "pick": 1, "say": "大牛砌了一堵墙，线一量，直的。自己绕着看了三圈。"}}
+	await world({"qing": hands}, {"build": [8, 45, 0]}, ["job_labor"])
+	var trio := all(Papers.Hand)
+	check(trio.map(func(b): return b.title) == page.career("build").crew.map(func(x): return x[0]), "三个人都站着：%s" % [trio.map(func(b): return b.title)])
+	check(trio[0].disabled and trio[1].pick and not trio[2].disabled, "出挑了的不用教")
+	trio[2].pressed.emit()
+	check(sent({"part": "work", "teach": 2}) == 1, "点一下，多教教")
+	var tough := {"id": "craft", "lv": 8, "path": "hand", "r": [6, 8, 3], "foe": 7, "rev": 12, "perf": 74, "stars": 2, "hard": {"i": 2, "tries": 1, "pct": 55, "odds": 7, "say": "x"}}
+	await world({"qing": tough}, {"craft": [8, 45, 0]}, ["job_craft"])
+	var q: Control = all(Papers.Hard)[0]
+	check(q.title == str(page.career("craft").hard[2][0]) and q.done == 2 and not q.disabled, "手上这件难题")
+	q.pressed.emit()
+	check(sent({"part": "work", "both": true}) == 1, "点一下，拉上对头")
+	tough.hard = {"i": 4, "tries": 0, "say": "x"}
+	await world({"qing": tough}, {"craft": [8, 45, 0]}, ["job_craft"])
+	check(all(Papers.Hard)[0].disabled and all(Papers.Hard)[0].done == 4, "四件都做成了")
+	for id in ["build", "craft", "office", "med"]:  # 哪一行的长话都写得下
+		for x in page.career(id).hard:
+			check(Ink.width(P.face(P.FS_LABEL), str(x[3]), P.FS_LABEL) <= 1560.0, "难题的话写得下：%s" % x[3])
 	# 开店
 	await world({"qing": job}, {"office": [8, 45, 0], "read": [5, 0, 0]}, ["job_desk", "pu_read_5"], 0.0)
 	await tab("自己开店")

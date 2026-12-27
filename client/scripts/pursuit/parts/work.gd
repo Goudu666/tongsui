@@ -175,6 +175,7 @@ func _mine(box: VBoxContainer) -> void:
 	var great := T.list(d.get("great"))
 	if great.size() == 5:
 		box.add_child(Papers.Great.new(ui._color(), {"title": str(great[0]), "k": int(great[1]), "n": int(great[2]), "need": int(great[3]), "line": str(great[4])}))
+	_fork(box, c, d, str(who.foe))
 	if not till.is_empty():
 		_front(box, till)
 	# 店里还接着老手艺的（面馆里照样颠勺）：两样都摆
@@ -193,6 +194,36 @@ func _mine(box: VBoxContainer) -> void:
 				ui.refill())
 			flow.add_child(b)
 	ui.fill_ways(box)
+
+
+## 六级那天挑的路：带人的是手底下三个人，磨手艺的是送上门的难题（服务器那头 career_fork.ts）
+func _fork(box: VBoxContainer, c: Dictionary, d: Dictionary, foe: String) -> void:
+	var crew := T.dict(d.get("crew"))
+	if not crew.is_empty():
+		var left := T.list(crew.get("at")).any(func(x): return int(x) < 2)
+		var say := str(crew.get("say", ""))
+		Kit.label(box, "手底下的人%s%s" % ["，再干 %d 轮派一个出去。" % maxi(1, int(crew.get("go", 0))) if left else "，三个都出挑了。", say], P.FS_LABEL, P.INK_MID)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 12)
+		box.add_child(row)
+		var folk := T.list(c.get("crew"))
+		for i in mini(folk.size(), T.list(crew.get("at")).size()):
+			var h := Papers.Hand.new(ui._color(), {"title": str(folk[i][0]), "at": int(crew.at[i]), "pct": int(crew.pts[i]), "pick": int(crew.get("pick", -1)) == i})
+			h.pressed.connect(func(): send({"teach": i}))
+			row.add_child(h)
+	var hard := T.dict(d.get("hard"))
+	if not hard.is_empty():
+		var list := T.list(c.get("hard"))
+		var at := int(hard.get("i", 0))
+		var over := at >= list.size()
+		var tail := "四件都从你手上过去了"
+		if not over:
+			tail = "升到 %d 级，更难的才送得来" % int(hard.lv) if hard.has("lv") else "再干 %d 轮，%s" % [int(hard.get("wait", 1)), "再试一回" if int(hard.get("tries", 0)) > 0 else "下一件就送来"]
+		var on := hard.has("odds")
+		var b := Papers.Hard.new(ui._color(), {"title": str(list[at][0]) if not over and (on or int(hard.get("tries", 0)) > 0) else ("都做成了" if over else "难题"), "line": str(hard.get("say", "外头还不知道你有这双手。")), "done": at,
+			"odds": int(hard.odds) if on else -1, "pct": int(hard.get("pct", 0)), "tail": tail, "foe": foe, "both": bool(hard.get("both", false))})
+		b.pressed.connect(func(): send({"both": true}))
+		box.add_child(b)
 
 
 ## 自己的店：店面画出来，底下一条是攒钱要添的下一样

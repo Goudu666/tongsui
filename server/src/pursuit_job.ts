@@ -36,6 +36,8 @@ var PURSUIT_JOB: PursuitHooks = {
     if (pupil) return { made: pupil };
     var great = careerGreat(x.s, x.role, k, j, x.lv, x.way);
     if (great) return { made: great };
+    var fork = careerCrew(x.s, x.role, k, j) || careerHard(x.s, x.role, k, j, x.lv, x.way);
+    if (fork) return { made: careerForkCall(k, x.lv, fork) };
     var t = j.task;
     if (t && t.way === x.way.id && t.n < t.need) {
       t.n++;

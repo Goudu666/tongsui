@@ -451,3 +451,83 @@ function rounds(s, id, way, n, on = () => {}) {
   assert.equal(heard(["pair", "folk", "work"]), "1,2");
   console.log("✓ 主线里开的店：挂招牌不要钱，级数和交情留着；几家都有话的轮着来");
 }
+
+// ---------- 15. 六级那天挑的两条路：带人的、磨手艺的 ----------
+{
+  const PW = G("PART_WORK"), CREW = G("JOB_CREW"), HARD = G("JOB_HARD");
+  const start = (path, lv = 8, seed = 11) => {
+    const s = lifeAt(33, { flags: ["job_labor"], money: 20, seed });
+    G("careerJob")(s, C, "qing"); G("careerLift")(s, C, "qing", "build", lv);
+    s.persons.qing.job.path = path;
+    s.free = s.free || null;
+    assert.equal(G("freeDo")(s, C, "qing", "build", hob("build").ways[0].id), null);
+    return [s, s.persons.qing, s.persons.qing.job, career("build")];
+  };
+  // 带人：头一轮见着三个人；点了名的长得快；三个都出挑，打上标记；别处来要，放走了就不算在一起快的里头
+  {
+    const [s, p, j, k] = start("lead"), out = [];
+    const turn = () => { j.n++; const m = G("careerCrew")(s, "qing", k, j); if (m) out.push(m); };
+    turn();
+    assert.equal(out[0].title, k.crew.map((x) => x[0]).join("、"));
+    assert.equal(hear(s, { teach: 1 }), null);
+    assert.equal(PW.view(s, C).qing.crew.pick, 1);
+    assert.equal(hear(s, { teach: 7 }), "这会儿不用教");
+    for (let i = 0; i < 400 && !out.some((m) => m.flags?.length); i++) turn();
+    const best = out.filter((m) => /出挑/.test(m.head));
+    assert.equal(best[0].title, k.crew[1][0], "点了名的头一个出挑");
+    assert.equal(best.map((m) => m.title).sort().join(), J(k.crew).map((x) => x[0]).sort().join());
+    assert.equal(String(best[2].flags), "wk_crew");
+    assert.ok(out.filter((m) => /长了本事/.test(m.head)).length === 3, "每个人先长本事，再出挑");
+    assert.equal(G("careerCrew")(s, "qing", k, j), null, "都出挑了，不再派");
+    const x3 = G("careerCrewX")(p, k, j);
+    assert.ok(x3 > 1.2, "三个人顶上来，大伙都快");
+    const ask = PW.asks(s, C, "qing").find((a) => /let\d/.test(a.id));
+    assert.ok(ask, "别处来要人");
+    PW.picked(s, C, "qing", ask.id, 0);
+    assert.ok(p.flags.includes("wk_let") && G("careerCrewX")(p, k, j) < x3);
+    const next = PW.asks(s, C, "qing").find((a) => /let\d/.test(a.id));
+    assert.ok(next && next.id !== ask.id, "一个人只来要一回");
+    PW.picked(s, C, "qing", next.id, 1);
+    assert.ok(!PW.asks(s, C, "qing").some((a) => a.id === next.id));
+    // 换了行当再回来，带出来的人还在
+    const did = [...p.did];
+    assert.equal(hear(s, { hire: "haul" }), null);
+    assert.equal(hear(s, { hire: "build" }), null);
+    p.job.path = "lead"; p.job.n++; G("careerCrew")(s, "qing", k, p.job);
+    assert.equal(p.did.join(), did.join());
+    assert.equal(PW.view(s, C).qing.crew.at.filter((x) => x >= 2).length, 3);
+  }
+  // 磨手艺：一件一件来，没成的过一阵把握更大；拉上对头更稳，跟对头近一截
+  {
+    const [s, p, j, k] = start("hand", 6), way = hob("build").ways.at(-1);
+    const go = (n, lv) => { const out = []; for (let i = 0; i < n; i++) { j.n++; const m = G("careerHard")(s, "qing", k, j, lv, way); if (m) out.push(m); } return out; };
+    assert.equal(hear(s, { both: true }), "手上没有难题");
+    assert.equal(go(HARD.first + 1, 6).pop().title, k.hard[0][0]);
+    const odds = PW.view(s, C).qing.hard.odds;
+    assert.equal(hear(s, { both: true }), null);
+    assert.ok(PW.view(s, C).qing.hard.odds > odds, "拉上对头，把握大些");
+    assert.equal(hear(s, { both: true }), null);
+    assert.ok(!PW.view(s, C).qing.hard.both, "再点一下，自己来");
+    const first = G("careerHardOdds")(j, 0, 6);
+    j.hard.tries = 1;
+    assert.ok(G("careerHardOdds")(j, 0, 6) > first + 0.2, "试过一回，下回把握大");
+    j.hard.tries = 0;
+    const seen = go(600, 10), won = seen.filter((m) => m.tag === "hard");
+    assert.equal(won.map((m) => m.title).join(), k.hard.map((x) => x[0]).join(), "四件照次序做成");
+    assert.equal(String(won[3].flags), "wk_hard");
+    for (const m of seen.filter((m) => m.head === "这回没成")) assert.ok(k.hard.some((x) => x[2] === m.text));
+    assert.ok(PW.aims(s, C, "qing").some((a) => a.id === "wk_hard_build" && a.have === 4));
+    p.did.push("gone.h1");
+    PW.repair(s, C, []);
+    assert.ok(!p.did.includes("gone.h1"));
+  }
+  // 难度不够的不送来
+  {
+    const [s, , j, k] = start("hand", 6);
+    s.persons.qing.did = ["build.h0", "build.h1", "build.h2"];
+    for (let i = 0; i < 100; i++) { j.n++; assert.equal(G("careerHard")(s, "qing", k, j, 6, hob("build").ways[0]), null); }
+    assert.equal(PW.view(s, C).qing.hard.lv, HARD.lv[3]);
+    assert.ok(CREW.every > 0);
+  }
+  console.log("✓ 六级挑的两条路：带人的一个个出挑、放得走；难题一件件送来，没成的下回把握更大");
+}

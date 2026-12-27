@@ -100,6 +100,7 @@ function careerSee(s: LifeState, c: Content, role: Role): any {
   if (j.pupil && j.pupil.k >= 0) out.pupil = [c.work!.pupils[j.pupil.i % c.work!.pupils.length].name, j.pupil.k];
   if (j.taught) out.taught = j.taught;
   if (j.great && k.greats[j.great.i]) out.great = [k.greats[j.great.i].name, j.great.k, Math.floor(j.great.n), careerGreatNeed(s, role, k), j.great.k ? k.greats[j.great.i].steps[j.great.k - 1] : ""];
+  careerForkSee(s, role, k, j, lv, out);
   if (j.task && s.free && j.task.turn === s.turn && j.task.day === s.free.day) out.task = [j.task.way, j.task.n, j.task.need];
   var t = careerTill(s, role);
   if (t) {
@@ -190,19 +191,23 @@ var PART_WORK: LifePart = {
   boost: function (s, c, role, def, way) {
     var p = s.persons![role], j = p.job, k = j && careerFind(c, j.id);
     if (!j || !k || def.id !== j.id) return null;
-    var kin = careerKin(c, p, k, j.shop && careerShop(c, j.shop.k)), a = 1 + kin.lv * 0.012, b = 1 + j.r.mate * 0.008, w = j.path && k.ways[j.path].indexOf(way.id) >= 0 ? 1.18 : 1;
+    var kin = careerKin(c, p, k, j.shop && careerShop(c, j.shop.k)), a = 1 + kin.lv * 0.012, b = 1 + j.r.mate * 0.008, w = j.path && k.ways[j.path].indexOf(way.id) >= 0 ? 1.18 : 1, crew = careerCrewX(p, k, j);
+    a *= crew;
     if (j.big) return { x: a * b * w * JOB_BIG.x, by: "今天" + k.days[j.big.i].name };
-    return { x: a * b * w, by: w > 1 ? "走的正是这条路" : a >= b ? kin.name + "的底子" : k.people.mate + "帮着" };
+    return { x: a * b * w, by: crew > 1.1 ? "手底下的人顶上来了" : w > 1 ? "走的正是这条路" : a >= b ? kin.name + "的底子" : k.people.mate + "帮着" };
   },
 
   asks: function (s, c, role) {
-    var at = careerAt(s, c, role), out = careerShopAsks(s, c, role);
-    if (!at) return out;
-    var j = at.j, k = at.k, lv = pursuitLv(s.persons![role], j.id), late = j.n - j.beat >= JOB_BEAT_LATE, kind = careerKindAsk(s, c, role, k);
+    var at = careerAt(s, c, role), shop = careerShopAsks(s, c, role), out: FreeAskDef[] = [];
+    if (!at) return shop;
+    var j = at.j, k = at.k, lv = pursuitLv(s.persons![role], j.id), late = j.n - j.beat >= JOB_BEAT_LATE;
+    // 急的只摆头一件：卖什么、走哪条路、大活、要人，排在来说话的和熟客前头
+    var kind = careerKindAsk(s, c, role, k), great = careerGreatAsk(s, role, k, j, lv), away = careerCrewAsk(s, role, k, j);
     if (kind) out.push(kind);
     if (lv >= 6 && !j.path) out.push({ id: JOB_ASK + "fork", now: true, who: k.people.boss, text: k.fork.text, options: [{ label: k.fork.lead.label, text: k.fork.lead.text, mood: 6 }, { label: k.fork.hand.label, text: k.fork.hand.text, mood: 6 }] });
-    var great = careerGreatAsk(s, role, k, j, lv);
-    if (great) out.push(great); // 排在来说话的人前头：急的只摆头一件
+    if (great) out.push(great);
+    if (away) out.push(away);
+    out = out.concat(shop);
     careerBeats(s, c, role, k, j).forEach(function (x) {
       var b = k.beats[x.i], a: FreeAskDef = { id: JOB_ASK + "b" + x.i, who: k.people[b.who], text: b.text[careerLast(k, j, x.i) === "b" && b.text.length > 1 ? 1 : 0], options: [careerFx(b.a), careerFx(b.b)] };
       if (late) a.now = true;
@@ -234,6 +239,9 @@ var PART_WORK: LifePart = {
       var left = careerGreats(s, role, k), first = left.length === k.greats.length;
       if (!first && i) j.greatAt = j.n;
       else if (left.length) j.great = { i: first ? i : left[0], k: 0, n: 0 };
+    } else if (/^let\d$/.test(what)) {
+      careerDo(s.persons![role], k.id + (i ? ".s" : ".g") + what.slice(3));
+      if (!i) lifeAddFlags(s.persons![role], ["wk_let"]);
     } else if (what === "snag") {
       if (j.great) j.great.pick = i ? "b" : "a";
     } else if (what === "grow") {
@@ -298,6 +306,7 @@ var PART_WORK: LifePart = {
     if (typeof body.hire === "string") return careerHire(s, c, role, body.hire);
     if (typeof body.open === "string") return careerOpen(s, c, role, body.open);
     if (body.grow) return careerGrow(s, c, role);
+    if (typeof body.teach === "number" || body.both) return careerForkHear(s, c, role, body);
     if (body.join) return careerJoin(s, c, role);
     return "没有这回事";
   },
@@ -331,6 +340,8 @@ var PART_WORK: LifePart = {
       var on = j && j.great && j.great.i === i ? j.great : null, made = (p.greats || []).indexOf(now.id + i) >= 0;
       if (on || made) put("great_" + now.id + i, "years", "做成" + g.name, on ? on.k : JOB_GREAT.steps, JOB_GREAT.steps, g.name + "，做成了。", "步");
     });
+    if (j && j.crew) put("crew_" + now.id, "years", "三个人都带出来", 3 - careerCrewLeft(p, now.id, j.crew).length, 3, "三个人，拎出哪一个都撑得起一摊。", "个");
+    if (j && j.hard) put("hard_" + now.id, "years", "别人做不了的四件难题", careerHardDone(p, k), k.hard.length, "四件难题，都从你手上过去了。", "件");
     var t = careerTill(s, role), shop = t && careerShop(c, t.k), dream = shop ? null : careerDream(c, p);
     if (shop) {
       for (var g = Math.max(0, t!.goods - 1); g < Math.min(shop.goods.length, t!.goods + 1); g++) put("goods_" + shop.id + g, "years", "店里添上" + shop.goods[g].title, t!.goods, g + 1, shop.goods[g].text, "样");
@@ -347,6 +358,7 @@ var PART_WORK: LifePart = {
     for (var i = 0; i < ROLES.length && s.persons; i++) {
       var p = s.persons[ROLES[i]], j = p && p.job;
       if (p && p.greats && p.greats.some(function (x) { return !careerGreatOf(c, x); })) { p.greats = p.greats.filter(function (x) { return !!careerGreatOf(c, x); }); notes.push("persons." + ROLES[i] + " 做成的大活里有已不存在的，摘掉"); }
+      if (p && p.did && p.did.some(function (x) { return !careerFind(c, x.split(".")[0]); })) p.did = p.did.filter(function (x) { return !!careerFind(c, x.split(".")[0]); });
       if (!j) continue;
       if (!careerFind(c, j.id)) { delete p.job; notes.push("persons." + ROLES[i] + " 的工作 " + j.id + " 已不存在，摘掉"); continue; }
       if (j.shop && !careerShop(c, j.shop.k)) { notes.push("persons." + ROLES[i] + " 的店 " + j.shop.k + " 已不存在，收了"); delete j.shop; }

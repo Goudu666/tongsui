@@ -39,9 +39,6 @@ const WAYS := {
 	"ck_noodle": "dough", "ck_soup": "soup", "ck_jar": "soup", "chef": "wok", "ck_shop": "wok",
 	"grow": "garden", "gr_water": "garden", "gr_two": "garden", "gr_teach": "garden", "gr_prune": "prune", "gr_pot": "repot", "gr_split": "repot", "gr_sprout": "garden", "gr_seed": "garden",
 	"teach": "chalk", "art": "mural", "office": "pen",
-	# 书法（ink3d.gd）、两个人搂着跳（ballroom3d.gd；TA 不在跟前就自己跳自己的）、一个人跳
-	"ink": "ink", "ik_water": "water", "ik_big": "water", "ik_shop": "mural", "ik_teach": "chalk",
-	"dance": "dance", "dn_two": "waltz", "dn_hall": "waltz", "dn_slow": "sway", "dn_make": "score", "dn_pad": "pad",
 	# 干活（trades3d.gd）
 	"wk_bd_wall": "mason", "wk_bd_corner": "mason", "wk_bd_tower": "mason", "wk_sh_wall": "mason",
 	"wk_fa_hand": "filing", "wk_fa_lathe": "filing", "wk_fa_contest": "filing", "wk_fa_fix": "filing", "wk_fa_tool": "filing", "wk_fa_line": "filing",
@@ -52,7 +49,21 @@ const WAYS := {
 	"ph_snap": "lens", "ph_light": "lens", "ph_place": "lens", "ph_ta": "lens", "ph_street": "lens", "ph_series": "lens", "ph_studio": "lens", "ph_teach": "lens", "ph_dark": "tray", "ph_mend": "pen",
 	"wk_md_round": "ward", "wk_md_night": "ward", "wk_md_cut": "ward", "wk_md_first": "ward", "wk_md_heir": "ward",
 }
+## 有自己专门动作的做法，先查这张、再查 WAYS（live_for）：书法（ink3d.gd）、两个人搂着跳（ballroom3d.gd；TA 不在跟前就自己跳自己的）、跳舞毯（pad3d.gd）。
+## 单放一张，是因为 WAYS 那几行好几条线都在加，同一个键写两遍脚本就读不进来
+const WAYS_OWN := {
+	"ink": "ink", "ik_water": "water", "ik_big": "water", "ik_shop": "mural", "ik_teach": "chalk", "ik_one": "ink",
+	"dance": "dance", "dn_two": "waltz", "dn_hall": "waltz", "dn_slow": "sway", "dn_make": "score", "dn_pad": "pad",
+}
 const ALL := ["jog", "taiji", "dance", "skate", "dig", "toss", "feed", "drink", "candy", "photo", "cheer", "huqin", "pore", "strum", "keys", "draw", "laps", "juggle", "dribble", "rally", "birdie", "sing", "lead", "score", "recite", "chalk", "tell", "lab", "pen", "mural", "wok", "dough", "soup", "garden", "prune", "repot", "mason", "filing", "till", "books", "ward", "board", "lens", "tray", "swim", "waltz", "sway", "ink", "water", "pad"]
+
+## 这种做法演哪一套：先认做法，再认爱好，都没有就照平常那件事的
+static func live_for(way: String, hobby: String, base: String) -> String:
+	for k: String in [way, hobby]:
+		if k != "" and (WAYS_OWN.has(k) or WAYS.has(k)):
+			return str(WAYS_OWN.get(k, WAYS.get(k, "")))
+	return base
+
 
 var f: Node3D
 var pursuit: Pursuit

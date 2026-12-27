@@ -1,6 +1,6 @@
 extends "res://tests/unit_pursuit.gd"
 ## 踩跳舞毯（pad3d.gd）：点上那一刻脚真落在该踩的那格里，踩着的脚不打滑，两只脚不踩一块儿；亮的那格就是踩着的那格。
-## 每句编得对：挨着的两拍不踩同一格，头尾接得上
+## 每句编得对：挨着的两拍不踩同一格，头尾接得上。顺便查每种做法认的动作都真有
 ##   godot --headless --path client -s res://tests/unit_pad.gd -- --say
 const Toys := preload("res://scripts/world3d/toys3d.gd")
 
@@ -10,6 +10,11 @@ func _which() -> Array:
 
 
 func _rest() -> void:
+	var D := Figure.Daily
+	for table: Dictionary in [D.WAYS, D.WAYS_OWN]:
+		for k: String in table:
+			_need(table[k] == "" or table[k] in D.ALL, "做法 %s 要演 %s，daily3d.gd 的 ALL 里没有" % [k, table[k]])
+	_need(D.live_for("dn_pad", "dance", "") == "pad" and D.live_for("dn_radio", "dance", "") == "dance" and D.live_for("", "", "jog") == "jog", "做法认错了动作")
 	for line: String in Pursuit.Pad.PHRASES:
 		_need(line.length() == 8 and line[0] in "lj" and line[-1] == "r", "「%s」头尾接不上下一句" % line)
 		for i in 7:

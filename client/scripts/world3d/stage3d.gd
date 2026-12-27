@@ -1665,7 +1665,7 @@ func _take_seat(r: String, a: Node2D, f: Node3D, delta: float) -> void:
 func _live_of(r: String, doing: String) -> String:
 	var now := _hobby(r)
 	var base := str(Figure.Daily.LIVE.get(doing, ""))
-	return str(Figure.Daily.WAYS.get(str(now.get("way", "")), Figure.Daily.WAYS.get(str(now.get("id", "")), base)))
+	return Figure.Daily.live_for(str(now.get("way", "")), str(now.get("id", "")), base)
 
 
 ## 这件事自己带着台子、墙的，两个人要隔开多远（米）；不带就是 0

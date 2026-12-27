@@ -142482,7 +142482,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "1a3fcf87cf30",
+ "version": "920a20365022",
  "drama": {
   "recall": {
    "letter": {
@@ -217840,6 +217840,7 @@ var CONTENT: Content = {
   "round": 0.4,
   "cap": 14,
   "lose": 1,
+  "mark": 6,
   "cold": 2,
   "coach": 1.15,
   "beats": [

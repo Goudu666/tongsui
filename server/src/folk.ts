@@ -21,7 +21,7 @@ interface FolkDef {
   calls?: { way: string; lv?: number; st?: string[]; no?: string[]; why?: string }[];
 }
 interface FolkContent {
-  at: number[]; names: string[]; keep: number; year: number; dawn: number; call: number; round: number; cap: number; lose: number; coach: number; cold: number;
+  at: number[]; names: string[]; keep: number; year: number; dawn: number; call: number; round: number; cap: number; lose: number; mark: number; coach: number; cold: number;
   beats: { who: string[]; ages: [number, number]; with?: { [who: string]: string[] }; text: string }[];
   spats: { id: string; who: string; lv: number; ages: [number, number]; both?: string; st?: string[]; with?: { [who: string]: string[] }; not?: string; text: string }[];
   peace: { text: string; options: (FreeAskOption & { fk: number })[] };
@@ -105,6 +105,12 @@ function folkTie(f: FolkState, role: Role, id: string): FolkTie {
 
 function folkNote(tie: FolkTie, age: number, key: string): void {
   if ((tie.mem + ";").indexOf("," + key + ";") < 0) tie.mem += ";" + age + "," + key;
+}
+
+/** 不走动的淡到哪儿为止：一条街上住了十年的，见面总要点个头；为 TA 做过的事，一件是一件，淡不下去。光靠这些处不到说得上话 */
+function folkRest(c: Content, f: FolkState, tie: FolkTie, id: string): number {
+  var met = parseInt((f.who[id].news || "").replace(/^;/, ""), 10), did = tie.mem.split(";").filter(function (x) { return !!x && x.indexOf(",_") < 0; }).length;
+  return Math.min(c.folk!.at[2] - 2, (f.age - met >= 10 ? c.folk!.at[1] : 0) + did * c.folk!.mark);
 }
 
 /** 近几分（负的是疏远）。到过的那一层保底；升了一层打标记 fk_<谁>_<层>，关口的线、多活几年都认它 */
@@ -195,7 +201,7 @@ function folkAge(s: LifeState, c: Content, age: number): void {
       var tie = folkTie(f, role, id);
       if (f.who[id].gone) { if (tie.keep) delete tie.keep; continue; }
       if (tie.cold) { tie.cold -= 1; if (tie.cold <= 0) delete tie.cold; continue; }
-      folkNear(s, c, role, id, tie.keep ? F.year : -F.lose);
+      folkNear(s, c, role, id, tie.keep ? F.year : lifeClamp(folkRest(c, f, tie, id) - tie.c, -F.lose, F.lose));
     }
     folkFill(s, c, role);
     folkSpat(s, c, role, age);

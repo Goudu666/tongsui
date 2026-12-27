@@ -262,23 +262,28 @@ Goudu 12-22 看了半写实那版：「你得把 p5 那种美少男美少女的�
 
 | 量什么 | 是什么意思 | 真人 | 加底子之前 | 现在 |
 | --- | --- | --- | --- | --- |
-| 站着时像定住了的时间 | 头、胸、胯、两只手平均不到每秒 3 厘米，看着就像停了的木偶 | 1 到 8% | 青年 46 到 49%，中年 46 到 48%，老年 41 到 48%，少年 32 到 43%，小孩 11 到 26% | 青年 15 到 16%，中年 10 到 13%，老年 15 到 17%，少年 9 到 13%，小孩 4 到 5% |
-| 手上有活时胸口多快（厘米每秒） | 光手在动、身子不动，像坐着的模型 | 5 到 14 | 0 到 1 | 1.4 到 3.6 |
+| 站着时像定住了的时间 | 头、胸、胯、两只手平均不到每秒 3 厘米，看着就像停了的木偶 | 1 到 8% | 青年 46 到 49%，中年 46 到 48%，老年 41 到 48%，少年 32 到 43%，小孩 11 到 26% | 青年 10 到 12%，中年 6 到 11%，老年 9 到 10%，少年 5 到 10%，小孩 2% |
+| 手上有活时胸口多快（厘米每秒） | 光手在动、身子不动，像坐着的模型 | 5 到 14 | 0 到 1 | 0.4 到 3.2（修东西、织毛衣最静） |
 | 走路左右晃（毫米） | 重心从一条腿倒到另一条腿 | 31 到 61 | 青年小满 25 | 43 到 54 |
 | 走路肩膀转几度 | 转多了像走秀 | 4 到 12 | 青年 22 | 12 到 19 |
 | 走路胯歪几度 | 抬腿那边的胯往下掉 | 11 到 14 | 中年 6 | 4 到 11 |
 | 跳舞的肢体朝向差几度 | 九节胳膊腿和真人那一格比，0 是一模一样 | 0 | 没有 | 7 到 15 |
 
-和真人比还差：青年站着、坐着画画、老人下棋（40%）还是偏静；肩膀转得还是比真人多，这是有意留的，远处要看得出是谁在走。
+12-28 第七轮（`T-MOD-35`）手上有活时像定住的时间：下棋 40 到 43% → 26 到 27%，看书 53% → 29%，画画 31 到 32% → 24%，用功 15% → 3%。
+
+和真人比还差：青年站着（10 到 12%，真人 1 到 8%）、闲坐着、坐着画画还是偏静；肩膀转得还是比真人多，这是有意留的，远处要看得出是谁在走。
 
 **怎么做的**
 
 - 站着、手上有活：姿势还是我们摆的，真人那点「离开平常姿势多少」叠在上头（`_undertone`）。两段叠着放，快慢差一点，不会看出一圈一圈。上身往哪边歪，胯往另一边让一点，重心才留在脚底下。脚照旧踩死（`_keep_feet`）。
+- **隔几秒挪一下**（`_resettle`）：真人站着不是匀速晃，是停一会儿、快快挪到新地方、再停一会儿。胯先挪（0.7 秒），胸晚 0.14 秒跟过去，垂着的胳膊再荡一下。站着四秒上下一回，坐着干活四秒半，老人慢些。真人大的倒重心平均二十秒一回，那种在 `fidgets3d.gd`，这里是当中那些小的。下棋、两个人头挨着头的时候收着挪，不然手够不着、头碰上。
+- 真人的底子放快到 1.35 倍：我们的幅度收过，照原速放就偏静。
+- 转身时头 0.28 秒到位（以前 0.36），十个人的头都比胯先转过一半。
 - 自己管整个身子的（跑、踢、蹦、打球、跳舞）写进 `Life.OWN`，不叠。
 - 跳舞：胯和脚按腿长折，手从肩膀算、按臂长折（`steps3d.gd` 的 `_put`），一份舞步十个人都跳得了。地面跟着标记点走，蹦起来最多离地三厘米。小孩、少年、青年用真人的；中老年的广场舞还是自己写的。
 - 学到的词：**重定向 retarget**（把一个人的动作搬到另一个身量上）、**循环点 loop point**（头尾姿势和速度都接得上的地方）、**落点 ictus** 和**弹起 rebound**（指挥打拍子，点在一条平线上，快弹慢落）、**辅助动作 ancillary movement**（演奏的人身子跟着乐句走，不出声但看得出在唱什么）。
 
-读过的：站着半小时重心怎么挪（[PubMed 21041088](https://pubmed.ncbi.nlm.nih.gov/21041088/)，老人大幅倒脚少到四分之一）、动作顺不顺怎么量（[PMC9919347](https://pmc.ncbi.nlm.nih.gov/articles/PMC9919347/)）、乒乓球正手的关节角度和先后（[PMC7429436](https://pmc.ncbi.nlm.nih.gov/articles/PMC7429436/)）、唱歌的人怎么动（[Frontiers 2023](https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2023.1220904/full)）、指挥的手势（[Music in Motion](https://pressbooks.pub/musicinmotion/chapter/chapter-6-expressivity-in-gesture/)）、二胡初学者常见的毛病（[说明](https://www.zgmzyq.cn/en/operating-guide/the-most-common-problems-when-learning-erhu.html)）。后两样读的是网页摘要。
+读过的：不拘束地站着时重心怎么动，分挪（shift，走了不回来）、动一下（fidget，几秒就回来）、漂（drift）三种，平均二十秒一回（[Duarte、Zatsiorsky 等](https://bmclab.pesquisa.ufabc.edu.br/pubs/pmcvii.pdf)）、待机动作太少像雕像，太多显得假，还要看镜头多远（[GamesRadar 访动画师](https://www.gamesradar.com/deceptively-complex-art-doing-nothing-standing-around)）、站着半小时重心怎么挪（[PubMed 21041088](https://pubmed.ncbi.nlm.nih.gov/21041088/)，老人大幅倒脚少到四分之一）、动作顺不顺怎么量（[PMC9919347](https://pmc.ncbi.nlm.nih.gov/articles/PMC9919347/)）、乒乓球正手的关节角度和先后（[PMC7429436](https://pmc.ncbi.nlm.nih.gov/articles/PMC7429436/)）、唱歌的人怎么动（[Frontiers 2023](https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2023.1220904/full)）、指挥的手势（[Music in Motion](https://pressbooks.pub/musicinmotion/chapter/chapter-6-expressivity-in-gesture/)）、二胡初学者常见的毛病（[说明](https://www.zgmzyq.cn/en/operating-guide/the-most-common-problems-when-learning-erhu.html)）。后两样读的是网页摘要。
 
 ## 关键时刻
 

@@ -402,7 +402,7 @@ func _turn(delta: float, want: float) -> void:
 
 ## 原地转身的先后（秒，[开始, 到位]）：头、胸、胯，然后外侧那只脚、另一只脚。
 ## 真人转身就是这个次序：眼和头先去，胸晚三五十毫秒，胯再晚一点，脚两三百毫秒以后才挪（出处见 docs/MOTION.md）
-const PIVOT := {"head": [0.0, 0.36], "chest": [0.05, 0.46], "hips": [0.10, 0.62], "lead": [0.18, 0.42], "rear": [0.34, 0.62]}
+const PIVOT := {"head": [0.0, 0.28], "chest": [0.05, 0.46], "hips": [0.10, 0.62], "lead": [0.18, 0.42], "rear": [0.34, 0.62]}
 var _pivot_t := -1.0        ## 转到第几秒；-1 没在转
 var _pivot_gap := 0.0
 var _pivot_yaw := 0.0
@@ -1394,9 +1394,13 @@ func _alive(p: Dictionary, what: String) -> void:
 		return
 	var row: Array = Life.WORK.get(what, Life.ANY)
 	var some := 1.0 - 0.85 * clampf(float(p.get("squat", 0.0)), 0.0, 1.0)      # 蹲着：膝盖折紧了，胯没处挪
+	if is_instance_valid(vs) or what == "chess" and stage != "old":
+		some *= 0.4 if is_instance_valid(vs) else 0.55          # 两个人头挨着头、胳膊伸到头了：身子倒多了会撞上、够不着
 	var feet := [_ankle_of(p, 1.0), _ankle_of(p, -1.0)]
 	var roll := (p.get("hips", Vector3.ZERO) as Vector3).z
 	_undertone(p, row[0], row[1], float(row[2]) * some, float(row[3]) * some * (0.5 if stage == "childhood" else 1.0), place.has("seat") or p.has("own_stool"))
+	if stage != "childhood":
+		_resettle(p, 4.5 if stage != "old" else 6.0, some * float(NUDGE.get(what, 1.6)), place.has("seat") or p.has("own_stool"))
 	roll -= (p.hips as Vector3).z
 	_keep_feet(p, feet, roll)
 
@@ -1405,7 +1409,7 @@ func _alive(p: Dictionary, what: String) -> void:
 func _undertone(p: Dictionary, a: String, b: String, body: float, head: float, seated := false, shift := 1.0) -> void:
 	if _life == null:
 		_life = Life.new()
-	var r: PackedFloat32Array = _life.at(a, b, _life_t, _seed)
+	var r: PackedFloat32Array = _life.at(a, b, _life_t * 1.35, _seed)
 	var m := _mirror
 	var hips := body * (0.35 if seated else 1.0)
 	if not seated:
@@ -1420,6 +1424,48 @@ func _undertone(p: Dictionary, a: String, b: String, body: float, head: float, s
 	var top := Vector3(r[8], m * r[9], m * r[10]) * head
 	_add(p, "neck", top * 0.45)
 	_add(p, "head", top * 0.55)
+
+
+## 做着这件事的时候身子挪多大。下棋胳膊伸到头了，挪大了手够不着棋子；闲坐着没有手上的事拴着
+const NUDGE := {"chess": 0.7, "sit": 2.4}
+
+## 隔几秒挪一下身子：真人站着、坐着从不匀速地晃，是停一会儿、挪一下、再停一会儿（大的二十来秒一回，小的一直有）。
+## 胯先挪，胸晚一拍跟过去，垂着的胳膊再晚一点荡回来。every 平均多久一回，k 挪多大
+func _resettle(p: Dictionary, every: float, k: float, seated := false) -> void:
+	var q := _t / every + _seed * 2.3
+	var i := floorf(q)
+	var u := (q - i - 0.35 * _dice(i + 0.5)) * every      # 有时早有时晚
+	var a := Vector3(_dice(i - 1.0), _dice(i + 40.0), _dice(i + 90.0)) * 2.0 - Vector3.ONE
+	var b := Vector3(_dice(i), _dice(i + 41.0), _dice(i + 91.0)) * 2.0 - Vector3.ONE
+	var way := Vector3(_mirror, _mirror, 1.0)      # 朝左朝右是镜像
+	a *= way
+	b *= way
+	var low := a.lerp(b, smoothstep(0.0, 0.70, u)) * k
+	var top := a.lerp(b, smoothstep(0.14, 1.05, u)) * k
+	if seated:
+		_add(p, "hips", Vector3(0.0, 0.0, 0.035 * low.x))
+		_add(p, "spine", Vector3(0.045 * top.z, 0.05 * top.y, -0.075 * top.x))
+	else:
+		p.x = float(p.get("x", 0.0)) + 0.011 * low.x * height
+		_add(p, "hips", Vector3(0.0, 0.02 * low.y, 0.020 * low.x))
+		_add(p, "spine", Vector3(0.020 * top.z, 0.02 * top.y, -0.040 * top.x))
+	_add(p, "chest", Vector3(0.025 * top.z, 0.05 * top.y, -0.030 * top.x))
+	_add(p, "head", Vector3(-0.03 * top.z, -0.05 * top.y, 0.035 * top.x))
+	var swing := (b.x - a.x) * k * sin(clampf((u - 0.15) / 1.5, 0.0, 1.0) * TAU) * (1.0 - smoothstep(0.4, 1.6, u))
+	for n: String in ["l", "r"]:
+		_add(p, "sh_" + n, Vector3(0.10 * absf(swing), 0.0, 0.05 * swing))
+
+
+## 隔 every 秒换一个地方、换过去要半秒多的一个数，负一到一；n 是第几样，各换各的
+func _now_and_then(every: float, n: float) -> float:
+	var q := _t / every + _dice(n)
+	var i := floorf(q)
+	return (lerpf(_dice(i + n * 7.0), _dice(i + 1.0 + n * 7.0), smoothstep(0.0, 0.75, (q - i) * every)) - 0.5) * 2.0
+
+
+## 第 i 回的一个数，0 到 1：同一个人同一回总是它
+func _dice(i: float) -> float:
+	return fposmod(sin(i * 12.9898 + _seed * 41.7) * 43758.5453, 1.0)
 
 
 ## 走路一步和一步不一样：腰往上叠一点真人的动静，胯和脚不碰（碰了脚就在地上滑）
@@ -2564,6 +2610,7 @@ func _pose_sit(p: Dictionary, arms := true) -> void:
 	if not arms:
 		return
 	var ty: float = hy + float(s.leg_r) * 1.18
+	var rub := _now_and_then(6.0, 20.0)      # 手搁在腿上也不是粘住的：隔几秒往前捋一下，过会儿再收回来
 	if place.has("table"):
 		# 跟前有桌子：两只小臂搭在桌沿上，手松松地叠着
 		_bend(p, 0.22, 0.0, 0.0, -0.3)
@@ -2578,14 +2625,14 @@ func _pose_sit(p: Dictionary, arms := true) -> void:
 			_hand(p, sg, Vector3(sg * 0.012 * height, ty + (0.012 if sg > 0.0 else -0.004) * height, fz * 1.02), Vector3(-sg * 0.55, -0.62, 0.55), Vector3(-sg * 0.8, -0.3, -0.45), Vector3(sg * 1.0, -0.5, -0.2), "palm", "relax")
 	elif girl and stage != "childhood":
 		for sg: float in [1.0, -1.0]:
-			_hand(p, sg, Vector3(sg * 0.012 * height, ty + (0.016 if sg < 0.0 else 0.002) * height, fz * 0.56), Vector3(-sg * 0.80, -0.22, 0.55), Vector3(0, -1, 0.1), Vector3(sg * 1.0, -0.2, -0.5), "palm", "drape")
+			_hand(p, sg, Vector3(sg * 0.012 * height, ty + (0.016 if sg < 0.0 else 0.002) * height, fz * (0.56 + rub * 0.10)), Vector3(-sg * 0.80, -0.22, 0.55), Vector3(0, -1, 0.1), Vector3(sg * 1.0, -0.2, -0.5), "palm", "drape")
 	elif stage == "childhood":
 		# 小孩：两手撑着坐面边
 		for sg: float in [1.0, -1.0]:
 			_hand(p, sg, Vector3(sg * hh * 1.5, seat + 0.01, 0.04 * height), Vector3(sg * 0.25, -0.35, 0.9), Vector3(0, -1, -0.2), Vector3(sg * 0.7, 0.2, -1.0), "palm", "drape")
 	else:
 		for sg: float in [1.0, -1.0]:
-			_hand(p, sg, Vector3(sg * hh * 0.95, ty, fz * 0.80), Vector3(-sg * 0.22, -0.30, 0.95), Vector3(0, -1, -0.15), Vector3(sg * 1.0, 0.0, -0.5), "palm", "drape")
+			_hand(p, sg, Vector3(sg * hh * 0.95, ty, fz * (0.76 + 0.11 * _now_and_then(7.0, 20.0 + sg))), Vector3(-sg * 0.22, -0.30, 0.95), Vector3(0, -1, -0.15), Vector3(sg * 1.0, 0.0, -0.5), "palm", "drape")
 
 
 func _pose_sleep(p: Dictionary) -> void:

@@ -332,7 +332,7 @@ func fill(box: VBoxContainer) -> void:
 	l.autowrap_mode = TextServer.AUTOWRAP_OFF
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	if int(now.get("made", 0)) > 0:
-		ui.m._quiet(foot, "翻做成的 %d 件" % int(now.made), func():
+		ui.m._quiet(foot, "做成的 %d 件" % int(now.made), func():
 			_tab = "past"
 			_leaf = 0
 			ui.refill())

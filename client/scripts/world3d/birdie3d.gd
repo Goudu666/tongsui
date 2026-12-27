@@ -125,7 +125,7 @@ func _after(was: Dictionary, good: float) -> Dictionary:
 		return {"t": float(was.t) + _dice.randf_range(1.7, 2.2), "by": was.by, "how": "pick", "n": 0, "x": was.x, "z": was.z}
 	var t := float(was.t) + float(was.fly)
 	var n := int(was.n) + 1
-	var most := int(lerpf(2.0, 14.0, good) + _dice.randf() * lerpf(4.0, 12.0, good))
+	var most := int(lerpf(2.0 if _duo else 3.0, 14.0, good) + _dice.randf() * lerpf(4.0, 12.0, good))      # 自己颠的生手也得颠上三个，不然净弯腰捡球
 	var lost := n > most
 	var c := _dice.randf()
 	if not _duo:

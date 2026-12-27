@@ -2,8 +2,8 @@ extends RefCounted
 ## 爱好界面上的几样小部件，只画，字和数都是 free_text.gd 理好的（docs/PURSUITS.md、docs/UI.md）：
 ##   Strip      顶上那条：在做什么、几级、熟练度往前爬、离下一级还差多少
 ##   Making     底下那张小签：手上在做的那样东西，做到几成
-##   Tab        挑的时候上头一排：五条线（学习、读书、音乐、画画、体育）
-##   Pick       一条线里的哪一样（吉他、口琴……）
+##   Tab        一排大签：「和 TA」那一页的几栏
+##   Pick       小签：翻页、换一栏
 ##   WayTicket  一种做法一张票，没开的灰着写几级开
 ##   Key        右下角的按钮：大字加一行小字
 ##   Speeds     快慢三档
@@ -157,7 +157,7 @@ class Pick extends BaseButton:
 	func _draw() -> void:
 		var r := Rect2(Vector2(2, 4), size - Vector2(8, 12))
 		Paper.sheet(get_canvas_item(), r, P.INK if on else P.PAPER_HI, P.INK, color if on else P.SHADE, Vector2(3, 4), 2.6)
-		var x := r.position.x + 18.0
+		var x := r.position.x + (18.0 if lv > 0 else (r.size.x - Ink.width(P.display(), title, P.FS_LABEL)) / 2.0)
 		x += Kit.text(self, Vector2(x, r.get_center().y + 11.0), title, P.FS_LABEL, P.PAPER_HI if on else P.INK, false, -1.0, P.display()) + 12.0
 		if lv > 0:
 			Ink.draw_level(self, Vector2(x + 16.0, r.get_center().y), 17.0, lv, color, 0.0)

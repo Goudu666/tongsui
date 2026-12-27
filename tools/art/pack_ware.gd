@@ -1,15 +1,16 @@
 extends SceneTree
-## 把 build_ware.py 写的 out/ware.json 装成 client/art3d/props/ware.res。
+## 把 build_ware.py 写的 out/ware.json 装成 client/art3d/props/ware.res（带 -- trade 就是 trade.json 装成 trade.res）。
 ##   godot --headless --path client -s ../tools/art/pack_ware.gd
 ## 这些东西拿在人手里，用人身上那套料（figure.gdshader）：颜色收进调色板，UV.x 记第几格，UV2.x 是描边粗细。
 ## 尺寸化成「占身高几分之几」（真人一米七），用的时候乘 height。
 
-const OUT := "res://art3d/props/ware.res"
+const OUT := "res://art3d/props/%s.res"
 const TALL := 1.70
 
 
 func _initialize() -> void:
-	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../tools/art/out/ware.json")))
+	var which := "trade" if "trade" in OS.get_cmdline_user_args() else "ware"
+	var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../tools/art/out/%s.json" % which)))
 	var book := {}
 	for n: String in d:
 		var v: Array = d[n].v
@@ -31,6 +32,6 @@ func _initialize() -> void:
 		book[n] = {"mesh": st.commit(), "pal": pal}
 	var out := Resource.new()
 	out.set_meta("ware", book)
-	var e := ResourceSaver.save(out, OUT, ResourceSaver.FLAG_COMPRESS)
+	var e := ResourceSaver.save(out, OUT % which, ResourceSaver.FLAG_COMPRESS)
 	print("装好 %d 件：%s" % [book.size(), error_string(e)])
 	quit(0 if e == OK else 1)

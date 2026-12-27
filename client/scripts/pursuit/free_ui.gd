@@ -23,6 +23,8 @@ const T := preload("res://scripts/pursuit/free_text.gd")
 const Bits := preload("res://scripts/pursuit/free_bits.gd")
 const Money := preload("res://scripts/ui/money.gd")
 const Ink := preload("res://scripts/pursuit/free_ink.gd")
+const Shelf := preload("res://scripts/pursuit/free_shelf.gd")
+const First := preload("res://scripts/pursuit/free_first.gd")
 const Keepsake := preload("res://scripts/pursuit/keepsake.gd")
 const PAINT_ART := "res://scripts/pursuit/paint_art.gd"  ## 画出来的那张长什么样（读书画画那条线的），没有就只写字
 const BOX := "FreePick"
@@ -66,7 +68,7 @@ var notes: Array = []              ## 它们的小签（Bits.Making）
 var _sum: Dictionary = {}          ## 往前过那一下服务器给的：停了几天、各样练到哪儿
 var _byed := false
 var _page := ""                    ## 挑的那页停在哪个口子的签上，"" 是挑爱好
-var _line := ""                    ## 挑的那页停在哪条线、哪一样
+var _line := ""                    ## 翻到了哪条线、哪一样的做法；"" 是头一页，全摆着
 var _pick := ""
 var _last: Array = []              ## 上回做的 [爱好, 做法]：停下来以后「接着弹」
 var _with := false                 ## 叫上 TA
@@ -84,7 +86,8 @@ var _why := ""
 var _ask_sig := ""
 var _ask_fresh := 0                ## 刚摆上底边那一格，还差几帧才排好
 var _answered := ""  # 刚答过的那一件，等服务器撤掉
-var _all := false                  ## 挑的那页：做法全摆出来了
+var _all := false                  ## 挑的那页：全摆出来了
+var first := First.new()           ## 头一回玩：什么时候露什么
 var _stuck := ""                   ## 正卡在哪样、几级跟前，还没挑怎么过
 var _stuck_until := 0.0
 var _call: Dictionary = {}         ## TA 叫我一起：{ id, way, until }
@@ -304,6 +307,7 @@ func on_world(data: Dictionary) -> void:
 	state = T.dict(data.get("free"))
 	var p := T.dict(data.get("pursuit"))
 	mine = T.dict(p.get(str(m.my_role)))
+	first.meet(mine, int(m.life.get("life", 1)) if m.life is Dictionary else 1)
 	theirs = T.dict(p.get(_other()))
 	if on() and not _was_on:
 		_enter()
@@ -405,6 +409,8 @@ func _hear_round(role: String, d: Dictionary, fine: Dictionary) -> void:
 	if role != str(m.my_role):
 		return
 	_min = float(d.get("m", 0))
+	for what in first.count():
+		_unveil(what)
 	if not m.modal.visible:
 		_hot = 1.0
 		m.juice._pop_items(role, T.floats(last, fine), 0.0, true)
@@ -423,6 +429,18 @@ func _hear_round(role: String, d: Dictionary, fine: Dictionary) -> void:
 		tell("%d 岁能长的都长够了。再练是练手艺，明年又能长" % _age())
 	elif not bool(last.get("full", false)):
 		_lv_was["full"] = false
+
+
+## 头一回露面的：跳出来一下。签在挑的那页上，下回打开就看见了
+func _unveil(what: String) -> void:
+	var c: Control = {"swap": swap_key, "speed": speeds, "aims": part("aims").board}.get(what)
+	if c == null:
+		return
+	c.offset_transform_enabled = true
+	c.offset_transform_pivot_ratio = Vector2(0.5, 0.5)
+	c.offset_transform_scale = Vector2(0.6, 0.6)
+	c.create_tween().tween_property(c, "offset_transform_scale", Vector2.ONE, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	m.juice.cue("settle", -10.0)
 
 
 ## 刚做成的那件先记进手上这份人生：快照要等进出河畔里才来，票上数「做成几样」等不了
@@ -631,8 +649,9 @@ func _on_go() -> void:
 
 ## 入口摆不摆：在河畔里、认得 51、这个岁数有得挑、眼前没有别的事
 func _entry_ok() -> bool:
+	var list := _hobbies()
 	return known and not on() and not m.offline_preview and Unveil.of(m) == Unveil.ALL and not m.after.on \
-		and not m.cinema.hiding() and not m.aside.showing() and not m.banner.visible and not _hobbies().is_empty()
+		and not m.cinema.hiding() and not m.aside.showing() and not m.banner.visible and (list.size() > 1 or list.any(func(h): return mine.has(str(h.id))))
 
 
 func _process(delta: float) -> void:
@@ -648,6 +667,8 @@ func _process(delta: float) -> void:
 		_snap_here(delta)
 	for c in [strip, stop_key, swap_key, go_key, speeds]:
 		c.visible = live
+	swap_key.visible = live and first.open("swap")
+	speeds.visible = live and first.open("speed")
 	ask_box.visible = clear and ask_box.get_child_count() > 0
 	if entry.visible:
 		_lay_entry()
@@ -679,9 +700,24 @@ func _lay_entry() -> void:
 	entry.position = Vector2(SIDE + inset.x, size.y - BOTTOM - ENTRY.y)
 	var want := str(state.get("want", ""))
 	if want == str(m.my_role):
-		entry.put("爱好", "手上这件完了就去", _color(), "paper")
+		entry.put("想做点什么", "手上这件完了就去", _color(), "paper")
 	else:
-		entry.put("爱好", "停下来学点什么" if mine.is_empty() else "有三样等着做成" if part("aims").mine().size() >= 3 else "挑一样一直做", _color(), "paper")
+		entry.put("想做点什么", _tempt(), _color(), "paper")
+
+
+## 哪样都还没练到一级。上班那行自己会攒一点，不算碰过
+func green() -> bool:
+	return not _hobbies().any(func(h): return T.level(mine, str(h.id)) > 0)
+
+
+## 入口底下那行：练过的写自己最拿手的那样；没碰过的写两三样这个岁数做得了的，别写空话
+func _tempt() -> String:
+	var list := _hobbies()
+	if not green():
+		var top := T.hobby(m.content, _best(list))
+		return "%s %d 级" % [str(top.name), T.level(mine, str(top.id))]
+	var names: Array = Shelf.cards(self).slice(0, 3).map(func(c): return str(c[0].name))
+	return "、".join(PackedStringArray(names))
 
 
 ## 「接着往前过」底下那行：本事今年长满了，说一声往前走又有得长
@@ -770,7 +806,7 @@ func _lay(delta: float) -> void:
 	for n in notes:
 		n.visible = false
 	for q in parts:
-		var say: Dictionary = q.note()
+		var say: Dictionary = q.note() if first.open("slips") else {}
 		if say.is_empty() or i >= notes.size():
 			continue
 		var n: Bits.Making = notes[i]
@@ -1042,7 +1078,7 @@ func open(page := "") -> void:
 		_pick = str(_last[0])
 	if not list.any(func(h): return str(h.id) == _pick):
 		_pick = _best(list)
-	_line = str(T.hobby(m.content, _pick).get("line", ""))
+	_line = ""
 	_all = false
 	_page = page
 	m._open_modal(m.MODAL_WIDE, true)
@@ -1070,27 +1106,47 @@ func _fill() -> void:
 	box.add_theme_constant_override("separation", 8)
 	m.modal_body.add_child(box)
 	var c := _color()
+	var pages := parts.map(func(q): return [q.key, q.tab()]).filter(func(x): return not x[1].is_empty())
+	var inside: bool = _page != "" and pages.any(func(x): return x[0] == _page)
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 22)
 	box.add_child(head)
+	if not inside and _line != "":  # 翻到了一样的做法：上头只留一颗回去的
+		var back := Bits.Pick.new("回去挑", 0, c, false)
+		back.pressed.connect(look.bind("", ""))
+		head.add_child(back)
+		_fill_line(box)
+		return
 	Kit.title(head, "想做点什么", 54, c)
-	var pages := parts.map(func(q): return [q.key, q.tab()]).filter(func(x): return not x[1].is_empty())
-	if not pages.is_empty():
+	pages = pages.filter(func(x): return x[0] == _page or first.open("aims" if x[0] == "aims" else "pages"))
+	if pages.is_empty():
+		_why_line(head)
+	else:
 		var gap := Control.new()
 		gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		head.add_child(gap)
-		for x in [["", {"name": "手上的活"}]] + pages:
+		for x in [["", {"name": "挑一样"}]] + pages:
 			var b := Bits.Pick.new(str(x[1].name), 0, c, _page == x[0])
+			b.custom_minimum_size.x = maxf(b.custom_minimum_size.x, 112.0)  # 一个字的签也按得准
 			b.pressed.connect(func():
 				_page = str(x[0])
 				refill())
 			head.add_child(b)
-	if _page != "" and pages.any(func(x): return x[0] == _page):
+	if inside:
 		part(_page).fill(box)
-		return
-	if pages.is_empty():
-		_why_line(head)
-	_fill_lines(box, c)
+	else:
+		Shelf.fill(self, box)
+
+
+## 翻到哪一样的做法；都空着就是回头一页
+func look(line: String, id: String) -> void:
+	_line = line
+	if id != "":
+		_pick = id
+	_all = false
+	m.modal_scroll.scroll_vertical = 0
+	m.juice.cue("page", -10.0)
+	refill()
 
 
 func refill() -> void:
@@ -1103,35 +1159,13 @@ func _fill_late() -> void:
 
 
 func _why_line(head: Control) -> void:
-	var why := Kit.label(head, "点一样就一直做下去，本事跟着涨。岁数停在这儿，做多久都行", P.FS_LABEL, P.INK_MID, HORIZONTAL_ALIGNMENT_RIGHT)
+	var why := Kit.label(head, "点一样，人就一直做下去。岁数停着，做多久都行", P.FS_LABEL, P.INK_MID, HORIZONTAL_ALIGNMENT_RIGHT)
 	why.size_flags_vertical = Control.SIZE_SHRINK_END
 	why.size_flags_stretch_ratio = 2.2
 
 
-## 一条条线的签，和这条线底下的
-func _fill_lines(box: VBoxContainer, c: Color) -> void:
-	var list := _hobbies()
-	var tabs := HBoxContainer.new()
-	tabs.add_theme_constant_override("separation", 4)
-	box.add_child(tabs)
-	for l in T.lines(m.content):
-		var line := str(l.id)
-		var its := list.filter(func(h): return str(h.line) == line)
-		if its.is_empty():
-			continue
-		var top: Dictionary = its[0]
-		for h in its:
-			if T.level(mine, str(h.id)) > T.level(mine, str(top.id)):
-				top = h
-		var lv := T.level(mine, str(top.id))
-		var own := part(str(l.get("page", "")))
-		var say := "%s %d 级" % [str(top.name), lv] if lv > 0 else "还没碰过"
-		var t := Bits.Tab.new(str(l.mark), str(l.name), own.line_sub() if own != null and own.has_method("line_sub") else say, c, line == _line)
-		t.pressed.connect(func():
-			_line = line
-			_pick = _best(its)
-			_fill.call_deferred())
-		tabs.add_child(t)
+## 翻进去的那一页：工作、街坊归口子自己画，别的是这一样的几种做法
+func _fill_line(box: VBoxContainer) -> void:
 	var page := str(T.line(m.content, _line).get("page", ""))
 	if page != "" and part(page).has_method("fill_line"):
 		part(page).fill_line(box)
@@ -1139,21 +1173,9 @@ func _fill_lines(box: VBoxContainer, c: Color) -> void:
 		fill_hobbies(box)
 
 
-## 一条线里的几样爱好：挑哪样、几级、几种做法。page 写了归口子画的那条线，也能叫它来摆这一段
+## 手上挑着的这一样：几级、几种做法。page 写了归口子画的那条线，也能叫它来摆这一段
 func fill_hobbies(box: VBoxContainer) -> void:
 	var c := _color()
-	var here := _hobbies().filter(func(h): return str(h.line) == _line)
-	if here.size() > 1:
-		var flow := HFlowContainer.new()
-		flow.add_theme_constant_override("h_separation", 10)
-		flow.add_theme_constant_override("v_separation", 4)
-		box.add_child(flow)
-		for h in here:
-			var b := Bits.Pick.new(str(h.name), T.level(mine, str(h.id)), c, str(h.id) == _pick)
-			b.pressed.connect(func():
-				_pick = str(h.id)
-				_fill.call_deferred())
-			flow.add_child(b)
 	var hob := T.hobby(m.content, _pick)
 	var row := T.row(mine, _pick)
 	var lv := int(row[0])
@@ -1204,21 +1226,29 @@ func fill_ways(box: VBoxContainer) -> void:
 		pad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		grid.add_child(pad)
 		i += 1
-	var foot := HBoxContainer.new()
-	foot.add_theme_constant_override("separation", 20)
-	box.add_child(foot)
+	foot(box, "全部 %d 种" % rows.size() if rows.size() >= FEW and not _all else "")
+
+
+## 挑的那页底下一排：叫上 TA、摆全（more 写什么，"" 是都摆着了）、攒下的、先不了
+func foot(box: VBoxContainer, more: String) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 20)
+	box.add_child(row)
 	if _ta_here():
-		m._button(foot, ("✓ " if _with else "") + "叫上%s一起" % _name(), func():
+		m._button(row, ("✓ " if _with else "") + "叫上%s一起" % _name(), func():
 			_with = not _with
 			_fill.call_deferred())
-	if rows.size() >= FEW and not _all:
-		m._quiet(foot, "全部 %d 种" % rows.size(), func():
+	if more != "":
+		m._quiet(row, more, func():
 			_all = true
 			_fill.call_deferred())
 	var kept := _kept()
 	if not kept.is_empty():
-		m._quiet(foot, "攒下的 %d 样" % kept.size(), _shelf)
-	m._quiet(foot, "先不了" if not on() else "接着手上的", m._close_modal)
+		m._quiet(row, "攒下的 %d 样" % kept.size(), _shelf)
+	m._quiet(row, "先不了" if not on() else "接着手上的", m._close_modal)
+	for b in row.get_children():  # 名字长的别折成两行，把底下那排撑高
+		b.autowrap_mode = TextServer.AUTOWRAP_OFF
+		b.alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 
 func _kept() -> Array:

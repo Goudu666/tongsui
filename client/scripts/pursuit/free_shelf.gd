@@ -44,10 +44,12 @@ static func cards(ui: Control) -> Array:
 	return out
 
 
-## 工作、街坊：有自己一页的那条线。有活干的工作点一下就去上班，别的翻到那一页
+## 工作、街坊：有自己一页的那条线。有活干的点一下就去上班，没活干的翻到找工作；串门点一下就出门，找谁翻进去挑
 static func _page_card(ui: Control, line: Dictionary, any: Dictionary) -> Array:
 	if str(line.id) != "work":
-		return [any, T.row(ui.mine, str(any.id)), true]
+		var door := any.duplicate()
+		door["more"] = "找谁"
+		return [door, T.row(ui.mine, str(any.id)), false]
 	var part: RefCounted = ui.part("work")
 	var id := str(part.mine().get("id", ""))
 	if id == "" or T.hobby(ui.m.content, id).is_empty():
@@ -81,9 +83,9 @@ static func fill(ui: Control, box: VBoxContainer) -> void:
 				ui._choose(id, T.MIX))
 		grid.add_child(card)
 		if card.more and not it[2]:
-			var b := More.new(c)
+			var b := More.new(c, str(h.get("more", "做法")))
 			b.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
-			b.offset_left = -More.W
+			b.offset_left = -card.strip_w()
 			b.pressed.connect(func(): ui.look(str(h.line), id))
 			card.add_child(b)
 		card.modulate.a = 0.0
@@ -131,31 +133,35 @@ class Card extends BaseButton:
 		row = r
 		color = c
 		now = doing
-		more = int(r[0]) > 0
+		more = int(r[0]) > 0 or h.has("more")
 		custom_minimum_size = Vector2(0, tall)
 		size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		focus_mode = Control.FOCUS_NONE
-		accessibility_name = "%s，%s" % [title, ("%d 级" % int(r[0]) if more else sub)]
+		accessibility_name = "%s，%s" % [title, ("%d 级" % int(r[0]) if int(r[0]) > 0 else sub)]
 		mouse_entered.connect(queue_redraw)
 		mouse_exited.connect(queue_redraw)
 		button_down.connect(queue_redraw)
 		button_up.connect(queue_redraw)
+
+	## 右边那一条多宽：摆全了的小张上窄一点，名字才写得大
+	func strip_w() -> float:
+		return 92.0 if custom_minimum_size.y > 180.0 else 76.0
 
 	func _draw() -> void:
 		var hot := is_hovered()
 		var r := Rect2(Vector2(3, 8 if button_pressed else 3), size - Vector2(11, 12))
 		Paper.sheet(get_canvas_item(), r, P.PAPER_HI, P.INK, color if hot or now else P.SHADE, Vector2(2, 2) if button_pressed else Vector2(6, 7), 3.0)
 		var tall := size.y > 180.0
-		var room := r.size.x - (More.W if more else 0.0)
-		var rad := 46.0 if tall else 34.0
-		var at := Vector2(r.position.x + 22.0 + rad, r.position.y + (76.0 if tall else 56.0))
+		var room := r.size.x - (strip_w() if more else 0.0)
+		var rad := 46.0 if tall else 28.0 if more else 34.0
+		var at := Vector2(r.position.x + (22.0 if tall else 16.0) + rad, r.position.y + (76.0 if tall else 56.0))
 		if mark in Marks.Kinds:
 			Marks.draw(self, mark, at, rad, color.lerp(P.PAPER_HI, 0.35))
 		else:
 			Seals.draw_seal(self, at, rad * 0.8, seal, color)
-		var x := at.x + rad + 20.0
-		var w := r.position.x + room - x - 18.0
+		var x := at.x + rad + (20.0 if tall else 14.0)
+		var w := r.position.x + room - x - (18.0 if tall else 8.0)
 		var fs := 44 if tall else 36
 		while fs > P.FS_CAPTION and Ink.width(P.serif(), title, fs) > w:
 			fs -= 2
@@ -166,22 +172,24 @@ class Card extends BaseButton:
 		if int(row[0]) == 0 and float(row[1]) <= 0.0:
 			Kit.text(self, Vector2(left, low), sub, P.FS_CAPTION, P.INK_MID, false, wide)
 			return
-		Kit.text(self, Vector2(left, low - 24.0), "正做着" if now else sub, P.FS_CAPTION, color.darkened(0.12) if now else P.INK_MID, false, wide, P.display() if now else null)
-		if more:
+		if tall:  # 小张上写不下叫法，印和条就够看了
+			Kit.text(self, Vector2(left, low - 24.0), "正做着" if now else sub, P.FS_CAPTION, color.darkened(0.12) if now else P.INK_MID, false, wide, P.display() if now else null)
+		if int(row[0]) > 0:
 			Ink.draw_level(self, at + Vector2(rad, -rad) * 0.72, 21.0 if tall else 17.0, int(row[0]), color.darkened(0.12))
 		Ink.draw_bar(self, Rect2(left, low - 14.0, wide, 14.0), 1.0 if int(row[2]) == 1 else float(row[1]) / 100.0, color)
 
 
 ## 卡片右边那一条：翻到这样爱好的几种做法
 class More extends BaseButton:
-	const W := 92.0
 	var color := P.QING
+	var title := ""
 
-	func _init(c: Color) -> void:
+	func _init(c: Color, s: String) -> void:
 		color = c
+		title = s
 		focus_mode = Control.FOCUS_NONE
 		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		accessibility_name = "挑做法"
+		accessibility_name = s
 		mouse_entered.connect(queue_redraw)
 		mouse_exited.connect(queue_redraw)
 
@@ -189,7 +197,7 @@ class More extends BaseButton:
 		var top := 16.0
 		var end := size.y - 24.0
 		Kit.hair(self, Vector2(2.0, top), Vector2(2.0, end))
-		var mid := Vector2(W / 2.0 - 4.0, (top + end) / 2.0)
+		var mid := Vector2(size.x / 2.0 - 5.0, (top + end) / 2.0)
 		var ink := color.darkened(0.12) if is_hovered() else P.INK_MID
-		Kit.text(self, mid + Vector2(-24.0, 2.0), "做法", P.FS_CAPTION, ink, false, -1.0, P.display())
+		Kit.text(self, mid + Vector2(-24.0, 2.0), title, P.FS_CAPTION, ink, false, -1.0, P.display())
 		draw_polyline(PackedVector2Array([mid + Vector2(-6, 18), mid + Vector2(4, 28), mid + Vector2(-6, 38)]), ink, 4.0, true)

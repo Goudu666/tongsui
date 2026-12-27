@@ -1112,7 +1112,7 @@ func _fill() -> void:
 	head.add_theme_constant_override("separation", 22)
 	box.add_child(head)
 	if not inside and _line != "":  # 翻到了一样的做法：上头只留一颗回去的
-		var back := Bits.Pick.new("‹ 都有什么", 0, c, false)
+		var back := Bits.Pick.new("回去挑", 0, c, false)
 		back.pressed.connect(look.bind("", ""))
 		head.add_child(back)
 		_fill_line(box)

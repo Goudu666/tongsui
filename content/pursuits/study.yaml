@@ -1,0 +1,23 @@
+# 学业（线：study）：上学、考试、做学问。和课外看书（read.yaml）是两样。字段说明见 docs/PURSUITS.md 第 3 节
+- id: study
+  name: 学习
+  ages: [6, 120]
+  counts: [study, club_math, tutor]
+  ranks: { 1: 坐得住了, 2: 作业写得完, 3: 错题会改了, 4: 上课听得懂, 5: 老师记住你了, 6: 能给人讲题, 7: 年级里有名, 8: 啃得动难题, 9: 自己找题做, 10: 一门学问在身 }
+  ways:
+    - id: st_home
+      name: 写作业
+      lv: 0
+      spots: ["@desk", lib_seat]
+      anywhere: true
+      like: study
+      stats: { mind: 0.34 }
+      needs: { energy: -5, mood: -1 }
+      says:
+        raw: [这题怎么又错了, 橡皮都擦黑了, 还有三道]
+        good: [这道换个法子更快, 做完这页就歇, 原来考的是这个]
+        mate: [你第三题得多少, 别抄，自己想想]
+      makes:
+        - { id: page, title: 写完的一本作业, rounds: 4, text: 最后一页写完，合上，压在铅笔盒底下。 }
+        - { id: wrong, title: 一本错题本, rounds: 8, lv: 3, text: 错过的题抄了一整本，再看都会了。 }
+        - { id: more, title: 又一套题, rounds: 6, lv: 1, again: true, text: 又做完一套，对了答案，红笔没用上几回。 }

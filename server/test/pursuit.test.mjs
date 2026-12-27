@@ -1,0 +1,240 @@
+// 爱好、停下来过的日子（server/src/pursuit.ts、free.ts、room_free.ts，docs/PURSUITS.md）。钉住：
+// 内容齐整 / 点一样就一直做、熟练度和能力值看着涨、做得出东西 / 能力值一个岁数有顶、手艺没有 / 岁数压着、长大那天跳上去 /
+// 主线那一天原样冻着、放回去一个字不差 / 平常日子里练也算 / 换世带得走 / 内容改了摘得掉 /
+// 房间：停着的时候日子不走、做不了主线的事；电脑陪着的自己挑一样；叫上 TA；停手不等于往前走；两个人商量着走；存档往返；眼前有事先记着；不泄露。
+import assert from "node:assert/strict";
+import { G, C, J, NAMES, fakeNakama, room } from "./harness.mjs";
+
+const ROLES = ["qing", "mei"];
+const OP = G("OP"), P = C.pursuits;
+const qing = { userId: "user-a", sessionId: "sa" }, mei = { userId: "user-b", sessionId: "sb" };
+let seed = 41;
+Math.random = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
+const turnAtAge = (age) => { for (let t = 0; t < 400; t++) if (G("lifeTimeAt")(t).age >= age) return t; return -1; };
+
+function lifeAt(age, sd = 11) {
+  const s = G("lifeCreate")(sd, C, undefined, "c92");
+  for (const r of ROLES) G("lifeConfirm")(s, C, r, NAMES);
+  s.turn = turnAtAge(age);
+  G("worldStartDay")(s, C);
+  s.world.fate = { mirror: null, qing: null, mei: null };
+  return s;
+}
+/** 过这么多分钟 */
+function pass(s, min, each) {
+  const logs = [];
+  for (let m = 0; m < min && s.free; m += 0.5) { logs.push(...G("freeTick")(s, C, 0.5, 0.2, 3).logs); if (each) each(s); }
+  return logs;
+}
+const first = (id) => P.list.find((k) => k.id === id).ways.find((w) => w.lv === 0);
+const anyone = P.list.find((k) => k.ages[0] <= 8 && first(k.id).anywhere && Object.keys(first(k.id).stats).length);
+
+// ---------- 0. 内容 ----------
+{
+  assert.equal(OP.PURSUIT, 51);
+  assert.ok(Array.from(G("CLIENT_OPS")).includes(51));
+  assert.deepEqual([...new Set(P.list.map((k) => k.line))].sort(), ["music", "paint", "read", "sport", "study"], "五条线都有");
+  const ways = P.list.flatMap((k) => k.ways.map((w) => w.id));
+  assert.equal(new Set(ways).size, ways.length, "做法的 id 不重");
+  for (const k of P.list) for (const w of k.ways) assert.ok(w.spots.length || w.anywhere, `${w.id}：有地方做`);
+}
+
+// ---------- 1. 点一下，一直做下去 ----------
+{
+  const s = lifeAt(20), id = anyone.id, way = first(id).id, was = J(s.persons.qing.stats);
+  assert.equal(G("freeDo")(s, C, "qing", id, way), null);
+  assert.equal(s.free.day, 1);
+  assert.equal(J(s.world.actors.qing).action, null);
+  let ks = [], fed = false, slept = false;
+  const logs = pass(s, 3 * 930, (x) => {
+    const d = x.free.who.qing;
+    if (!ks.includes(d.k)) ks.push(d.k);
+    fed ||= d.st === "eat"; slept ||= x.free.night > 0;
+  });
+  const e = s.persons.qing.pursuits[id];
+  assert.ok(ks.length > 25, `没人再点，三天做了 ${ks.length} 轮`);
+  assert.ok(fed && slept, "饿了自己吃，天黑了自己睡");
+  assert.ok(e.lv >= 3, `三天练到 ${e.lv} 级`);
+  assert.ok(Object.keys(was).some((k) => s.persons.qing.stats[k] > was[k] + 0.2), "能力值跟着涨");
+  assert.ok(s.persons.qing.flags.includes(`pu_${id}_3`) && s.log.some((l) => l.kind === "pursuit"), "打标记，进长卷");
+  assert.ok(logs.length >= 1);
+  assert.ok(s.works.length >= 1 && s.works.every((w) => w.at.split("|").length === 5 && w.q >= 5), "做得出东西");
+  assert.match(G("freeDo")(s, C, "qing", id, "nope"), /没有这样/);
+  const hard = P.list.flatMap((k) => k.ways.map((w) => [k, w])).find(([k, w]) => w.lv >= 4 && k.id !== id);
+  if (hard) assert.match(G("freeDo")(s, C, "qing", hard[0].id, hard[1].id), /级才会|太小/);
+}
+
+// ---------- 2. 能力值一个岁数有顶，手艺没有；换个岁数又能长 ----------
+{
+  const s = lifeAt(20), id = anyone.id, stat = Object.keys(first(id).stats)[0], cap = P.grow + P.growLv * 3 + P.levelStat * 10;
+  const was = s.persons.qing.stats[stat];
+  G("freeDo")(s, C, "qing", id, first(id).id);
+  pass(s, 12 * 930);
+  const got = s.persons.qing.stats[stat] - was, xp = s.persons.qing.pursuits[id].xp;
+  assert.ok(got > P.grow * 0.8 && got <= cap + 1e-6, `长了 ${got}，顶是 ${cap}`);
+  pass(s, 930);
+  assert.ok(s.persons.qing.pursuits[id].xp > xp + 50, "手艺接着长");
+  G("freeEnd")(s, C);
+  s.turn += 1;
+  const two = s.persons.qing.stats[stat];
+  G("freeDo")(s, C, "qing", id, first(id).id);
+  pass(s, 930);
+  assert.ok(s.persons.qing.stats[stat] > two, "下一岁又能长");
+}
+
+// ---------- 3. 岁数压着 ----------
+{
+  const s = lifeAt(8), id = anyone.id, cap = P.caps[0][1];
+  G("freeDo")(s, C, "qing", id, first(id).id);
+  pass(s, 12 * 930);
+  assert.equal(s.persons.qing.pursuits[id].lv, cap);
+  assert.equal(G("pursuitView")(s, C, "qing")[id][2], 1, "看得见是岁数压着");
+  assert.ok(s.free.who.qing.last.held);
+  G("freeEnd")(s, C);
+  s.turn = turnAtAge(12);
+  G("freeDo")(s, C, "qing", id, first(id).id);
+  pass(s, 100);
+  assert.ok(s.persons.qing.pursuits[id].lv > cap, "长大了，一下子跳上去");
+  assert.ok(s.persons.qing.flags.includes(`pu_${id}_${cap + 1}`));
+}
+
+// ---------- 4. 主线那一天原样放回去 ----------
+{
+  const s = lifeAt(16), before = J(s);
+  G("freeDo")(s, C, "qing", anyone.id, first(anyone.id).id);
+  G("freePick")(s, C, "mei", anyone.id);
+  assert.equal(s.free.who.mei.id, anyone.id, "叫着一起的，跟着做同一样");
+  pass(s, 2 * 930);
+  assert.ok(s.bond.close > before.bond.close, "一起做，亲近也长");
+  const e = G("freeEnd")(s, C), after = J(s);
+  assert.match(e.text, /16 岁上停了停，多过了 \d+ 天/);
+  for (const k of ["world", "rng", "turn", "phase"]) assert.deepEqual(after[k], before[k], `${k} 一个字不差`);
+  for (const r of ROLES) for (const k of ["hunger", "energy"]) assert.equal(after.persons[r].needs[k], before.persons[r].needs[k]);
+  assert.equal(after.free, undefined);
+  G("freeDo")(s, C, "qing", anyone.id, first(anyone.id).id);
+  assert.equal(G("freeEnd")(s, C), null, "点开又关上，长卷上不留");
+}
+
+// ---------- 5. 平常日子里练也算；有顶 ----------
+{
+  const s = lifeAt(20), k = P.list.find((x) => x.counts.length), act = G("worldFindAction")(C, k.counts[0]);
+  for (let i = 0; i < 200; i++) G("pursuitCount")(s, C, "qing", act, 1);
+  assert.equal(G("pursuitLv")(s.persons.qing, k.id), P.autoTop, "自己过的日子最多练到这儿");
+  assert.deepEqual(G("pursuitCount")(s, C, "qing", G("worldFindAction")(C, "eat"), 1).length, 0);
+}
+
+// ---------- 6. 换世、修存档、不泄露 ----------
+{
+  const s = lifeAt(20);
+  G("freeDo")(s, C, "qing", anyone.id, first(anyone.id).id);
+  pass(s, 3 * 930);
+  s.persons.qing.pursuits[anyone.id].own = JSON.stringify({ secret: 1 });
+  assert.ok(!JSON.stringify(G("pursuitSight")(s.persons)).includes("secret"));
+  assert.ok(JSON.stringify(s.persons).includes("secret"), "只是不发，存档里还在");
+  const n = G("legacyRebirth")(s, C);
+  assert.ok(n.legacy.works.length >= 1 && n.legacy.works[0].name === "青", "做得最好的几件带着走");
+  assert.equal(n.works, undefined);
+  s.persons.qing.pursuits.gone = { xp: 5, n: 1, lv: 0, from: 3 };
+  s.free.who.mei = { id: "gone", way: "x", st: "do", sp: null, to: [0, 0], m: 0, n: 0, spark: 0, k: 0 };
+  const notes = G("lifeRepair")(s, C);
+  assert.ok(notes.some((x) => x.includes("gone")));
+  assert.ok(!s.persons.qing.pursuits.gone && !s.free.who.mei && s.free.who.qing);
+}
+
+// ---------- 7. 房间 ----------
+function start(solo) {
+  const { rpc, nk, record } = fakeNakama();
+  const a = rpc("rpcLifelineCreate", qing.userId, { name: "小青", solo });
+  if (!solo) rpc("rpcLifelineJoin", mei.userId, { code: a.code, name: "小梅" });
+  const open = () => rpc("rpcLifelineOpen", qing.userId, { lifelineId: a.lifelineId });
+  const R = room(nk, open().matchId), who = solo ? [qing] : [qing, mei];
+  for (const p of who) assert.ok(R.attempt(p, { protocol: String(G("PROTOCOL_VERSION")) }).accept);
+  R.join(who);
+  R.loop(who.map((p) => R.msg(p, OP.ROLL, { confirm: true })));
+  for (let n = 0; R.life().phase !== "life" && n < 150; n++) assert.ok(R.loop());
+  const l = R.life();
+  l.turn = turnAtAge(20);
+  l.world.event = null;
+  l.world.playing = false;
+  l.world.fate = { mirror: null, qing: null, mei: null };
+  const say = (p, body, op = OP.PURSUIT) => assert.ok(R.loop([R.msg(p, op, body)]));
+  const run = (n) => { for (let i = 0; i < n; i++) assert.ok(R.loop()); };
+  const world = () => { R.sent.length = 0; run(60); const m = R.sent.filter((x) => x.op === OP.WORLD); return m.map((x) => x.data).reduce((o, d) => Object.assign(o, d), {}); };
+  const err = (p) => R.to(p, OP.ERROR).map((m) => m.data.message);
+  return { R, say, run, world, err, nk, open, saved: () => record(a.lifelineId) };
+}
+const go = { do: anyone.id, way: first(anyone.id).id };
+{
+  const { R, say, run, world, err, saved } = start(true);
+  assert.deepEqual(J(world().free), {}, "有这一栏，安装包才知道能点");
+  const turn = R.life().turn, minute = R.life().world.minute;
+  say(qing, go);
+  run(900);
+  const w = world();
+  assert.equal(w.free.who.qing.id, anyone.id);
+  assert.ok(w.free.who.mei.self, "电脑陪着的那个自己挑了一样");
+  assert.equal(w.actors.qing.act, first(anyone.id).like, "人身上看得见动作");
+  assert.ok(w.pursuit.qing[anyone.id][1] > 0);
+  assert.deepEqual([R.life().turn, R.life().world.minute], [turn, minute], "岁数停着");
+  say(qing, { spot: "desk_qing", once: true }, OP.ACT);
+  assert.match(err(qing).at(-1), /停在这儿/);
+  say(qing, { stop: true });
+  const day = R.life().free.min, k = R.life().persons.qing.pursuits[anyone.id].xp;
+  run(300);
+  assert.equal(R.life().free.min, day, "停了手，钟也停着，不催");
+  assert.equal(R.life().persons.qing.pursuits[anyone.id].xp, k);
+  say(qing, { do: anyone.id, way: go.way, duo: true });
+  assert.equal(R.life().free.who.mei.id, anyone.id, "叫上 TA，TA 就跟来");
+  say(qing, { spd: 7 });
+  const m0 = R.life().free.min;
+  run(20);
+  assert.ok(R.life().free.min - m0 >= 13, "快进");
+  R.leave([qing]);
+  assert.equal(saved().life.free.day, 1, "走开了也存着");
+  assert.ok(!JSON.stringify(R.sent.filter((x) => x.op === OP.SNAPSHOT)).includes('"keep":{"qing"'), "冻着的那一天不发出去");
+  R.join([qing]);
+  run(5);
+  assert.ok(R.life().free.who.qing, "回来接着做");
+  say(qing, { go: true });
+  assert.equal(R.life().free, undefined);
+  run(5);
+  assert.equal(R.life().turn, turn);
+}
+{
+  // 两个真人：一个想走，一个还想待
+  const { R, say, run, err } = start(false);
+  say(qing, go);
+  say(mei, go);
+  assert.equal(R.life().free.who.mei.id, anyone.id);
+  say(mei, { go: true });
+  assert.deepEqual(J(R.life().free.ask), { by: "mei", due: 1 + G("FREE_STAY"), more: 0 }, "TA 手上忙着：商量");
+  say(qing, { stay: true });
+  say(qing, { stay: true });
+  say(qing, { stay: true });
+  assert.match(err(qing).at(-1), /说好了/);
+  assert.equal(R.life().free.ask.due, 1 + 3 * G("FREE_STAY"));
+  say(mei, { spd: 7 });
+  say(qing, { spd: 7 });
+  let n = 0;
+  while (R.life().free && n++ < 40000) R.loop();
+  assert.ok(!R.life().free && n > 1000, "到时候就走，不用谁再按");
+  say(qing, go);
+  say(mei, { go: true });
+  assert.ok(R.life().free, "TA 忙着，先问一声");
+  say(qing, { go: true });
+  assert.equal(R.life().free, undefined, "两个人都点头，这就走");
+  say(qing, go);
+  say(qing, { stop: true });
+  say(mei, { go: true });
+  assert.equal(R.life().free, undefined, "手上都没事，一个人点就走");
+}
+{
+  // 这一段正在过的时候点了：记着，过完就去
+  const { R, say, run } = start(true);
+  R.life().world.playing = true;
+  say(qing, go);
+  assert.ok(R.life().free || R.state.freeing.want, "没白点");
+  for (let i = 0; i < 400 && !R.life().free; i++) R.loop();
+  assert.ok(R.life().free, "腾出空就去了");
+}
+console.log(`✓ 爱好：${P.list.length} 样，${P.list.reduce((n, k) => n + k.ways.length, 0)} 种做法；点一下一直做、岁数停着、两个人商量着走`);

@@ -342,6 +342,7 @@ function roomAutoOf(state: LifelineMatch, role: Role): RoomAuto {
 /** 这会儿这个人的日子是不是自己在过：定了心思、开着、人在房间里、这一段没被要回去、也不到重新定的时候 */
 function roomAutoOn(state: LifelineMatch, role: Role): boolean {
   var life = state.record.life!;
+  if (life.free) return false; // 岁数停着：那一套也停着（free.ts 自己替他挑）
   if (!state.presences[role] || life.phase !== "life" || !life.world || !life.persons || state.record.solo === role || state.record.pilot) return false;
   var p = life.persons[role];
   if (!p.alive || !p.focus || !p.focus.on || focusDue(life, CONTENT, role)) return false;
@@ -527,6 +528,10 @@ function roomHandle(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: 
   var life = state.record.life!;
   var tick = state.tick;
 
+  if (op === OP.PURSUIT) { roomFreeHear(nk, logger, dispatcher, state, role, body, sender); return; }
+  if (life.free && FREE_SHUT.indexOf(op) >= 0) { sendError(dispatcher, sender, "日子停在这儿呢，接着往前过再说"); return; }
+  if (op === OP.MOVE && life.free && life.free.who[role]) return; // 正一直做着：走路那一下不认，要走先停手
+  if (op === OP.WALK && life.free && (body.hold === true || (body.go !== undefined && life.free.who[role]))) { sendError(dispatcher, sender, "手上正做着呢"); return; }
   if (life.world) breathPage(life.world, op, body);
   if (op === OP.ROLL) {
     if (body.reroll) {
@@ -715,6 +720,7 @@ function sealedPush(d: nkruntime.MatchDispatcher, state: LifelineMatch): void {
 
 /** 这一跳日子走不走（wait.ts 的 waitRuns；有人正对着纸写字、拆信，停着等他；两个人都在楼顶看天，也停着） */
 function roomRuns(state: LifelineMatch, life: LifeState): boolean {
+  if (life.free) return false; // 岁数停着（free.ts）
   if (roomPens(state).length || sideStill(state) || life.tell) return false; // 正等着人亲口说（tell.ts），也停着
   var here = online(state);
   var gone = 0;
@@ -794,7 +800,7 @@ var lifelineLoop: nkruntime.MatchLoopFunction<LifelineMatch> = function (ctx, lo
   tellTick(nk, logger, dispatcher, state);
 
   // 电脑陪着的座位（一个人过；调试自动驾驶连真人那个座位也走）：真人在房间里才动
-  if (state.pals) {
+  if (state.pals && !life.free) {
     for (var pr0 in state.pals) {
       var palRole = pr0 as Role;
       var pal = state.pals[palRole]!;
@@ -819,7 +825,8 @@ var lifelineLoop: nkruntime.MatchLoopFunction<LifelineMatch> = function (ctx, lo
   }
 
   for (var au = 0; au < ROLES.length; au++) roomAuto(nk, logger, dispatcher, state, ROLES[au]);
-  walkTick(dispatcher, state);
+  if (!life.free) walkTick(dispatcher, state);
+  roomFreeTick(nk, logger, dispatcher, state);
   life = state.record.life!;
 
   // 两个人都点了「再来一世」：先把走完的这一世归档，再在同一份存档上换成新的一世，像翻天那样马上存。

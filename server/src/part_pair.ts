@@ -251,7 +251,7 @@ function pairNamed(s: LifeState, c: Content): void {
   pairClock(P, "lead", c.pursuits!.pair.numbers.again);
   var e = lifeEntry(s, "pursuit", pairWords(s, "{a}和{b}合着做成了" + j.name + "，一人起了半个名字，叫《" + title + "》。", lead));
   pairLog(s, e);
-  pairSay(s, "named", title + "|" + j.name, lead);
+  pairSay(s, "named", title + "|" + j.name + "|" + g.a, lead); // 名字、是件什么、前半个谁起的
 }
 
 /** 替自己过日子的那个：手上这样添不进去，就换一样添得进去的 */
@@ -326,7 +326,7 @@ function pairBetEnd(s: LifeState, c: Content, win: Role | null): void {
   P.owe = { who: lose, stake: b.stake, left: PAIR_OWE };
   if (b.stake === "sign") P.owe.sign = B.signs[Math.floor(freeRand(s) * B.signs.length)];
   if (b.stake === "lead") { P.owe.left = c.pursuits!.pair.numbers.offer; P.owe.pick = pairOrders(s, c, lose); if (!P.owe.pick.length) delete P.owe; else P.owe.way = ""; }
-  if (P.owe && b.stake !== "lead") pairSay(s, "owe", b.stake === "sign" ? "{a}头上顶着「" + P.owe.sign + "」，得顶一天" : "{a}这一天给{b}" + stake.name.replace("一天", ""), lose);
+  if (P.owe && b.stake !== "lead") pairSay(s, "owe", b.stake === "sign" ? "{a}胸前挂上了「" + P.owe.sign + "」，得挂一天" : "{a}这一天给{b}" + stake.name.replace("一天", ""), lose);
 }
 
 /** 让输的干点什么去：三样，尽量不是一条线的，也别是 TA 正做着的 */
@@ -603,7 +603,7 @@ function pairTick(s: LifeState, c: Content, sec: number): LogEntry[] {
   if (P.call && (P.callLeft = (P.callLeft || 0) - sec) <= 0 && !P.going[lifeOther(P.call)]) pairCalled(s, P.call);
   if (P.owe) {
     if (P.owe.pick) { P.owe.left -= sec; if (P.owe.left <= 0) pairOrder(s, c, Math.floor(freeRand(s) * P.owe.pick.length)); }
-    else if (P.owe.stake !== "lead") { P.owe.left -= sec; if (P.owe.left <= 0) { pairSay(s, "paid", P.owe.stake === "sign" ? "{a}头上的牌子摘下来了" : "{a}伺候了一天，两清了", P.owe.who); delete P.owe; } }
+    else if (P.owe.stake !== "lead") { P.owe.left -= sec; if (P.owe.left <= 0) { pairSay(s, "paid", P.owe.stake === "sign" ? "{a}把牌子摘下来了" : "{a}伺候了一天，两清了", P.owe.who); delete P.owe; } }
     else pairSly(s, c);
   }
   if (P.bet) {
@@ -764,14 +764,16 @@ function pairView(s: LifeState, c: Content): any {
   if (P.owe && P.owe.sign) out.sign = P.owe.sign;
   if (P.offer) out.offer = { by: P.offer.by, kind: P.offer.kind, id: P.offer.id };
   if (P.naming) out.naming = { id: P.naming.id };
-  var hush: any = {}, box: any = {}, rest: any = {};
+  var hush: any = {}, box: any = {}, rest: any = {}, need: any = {};
   for (var i = 0; i < ROLES.length; i++) {
     var r = ROLES[i], x = P.secret[r], g = x && pairFind(c.pursuits.pair.gifts, x.id);
     if (x && g) hush[r] = Math.floor((x.n / g.need) * 100);
     if (P.box[r]) box[r] = true;
     if (!pairReady(P, "g_" + r)) rest[r] = true;
+    var lack = pairNeed(s, r);
+    if (lack) need[r] = lack;
   }
-  out.hush = hush; out.box = box; out.rest = rest;
+  out.hush = hush; out.box = box; out.rest = rest; out.need = need;
   return out;
 }
 

@@ -646,6 +646,10 @@ func _lay(delta: float) -> void:
 		n.title = str(say.get("title", ""))
 		n.pct = int(say.get("pct", -1))
 		n.step = str(say.get("step", ""))
+		if n.want_w(INF) > r.end.x - at.x:  # 摆不下：先去掉后头那句，再换短的叫法
+			n.step = ""
+		if n.want_w(INF) > r.end.x - at.x:
+			n.title = str(say.get("short", n.title))
 		if n.want_w(INF) > r.end.x - at.x:
 			continue
 		n.visible = true
@@ -742,10 +746,25 @@ func _drop_next() -> void:
 	if is_instance_valid(_shown) or _queue.is_empty() or m.modal.visible or m.screen.visible or m.fx.is_busy():
 		return
 	var it: Array = _queue.pop_front()
-	if it[0] == "lv":
+	if it[0] == "drop":
+		_show_drop(it[1], it[2])
+	elif it[0] == "lv":
 		_show_level(it[1])
 	else:
 		_show_made(it[1])
+
+
+## 口子要摆一张横幅：排在升级、做成了的后头，轮到了才叫 build() 造出来，摆在底边正当中，过 secs 秒自己收
+func drop(build: Callable, secs := LEVEL_SECS) -> void:
+	_queue.append(["drop", build, secs])
+
+
+func _show_drop(build: Callable, secs: float) -> void:
+	var b: Control = build.call()
+	_shown = b
+	add_child(b)
+	b.position = Vector2((go_key.position.x + go_key.size.x + swap_key.position.x - b.size.x) / 2.0, (ask_box.position.y - 12.0 if ask_box.visible else size.y - BOTTOM) - b.size.y)
+	_go_away(b, secs)
 
 
 func _show_level(d: Dictionary) -> void:

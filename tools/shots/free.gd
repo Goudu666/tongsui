@@ -75,7 +75,8 @@ func _doing(last: Variant = null, k := 4, over := {}) -> Dictionary:
 	return f
 
 
-func _run() -> void:
+## 进到河畔，头一回见面那张卡收掉（pair.gd 也从这儿进）
+func _enter_river() -> void:
 	change_scene_to_file("res://scenes/main.tscn")
 	await _wait(0.4)
 	main = current_scene
@@ -101,6 +102,10 @@ func _run() -> void:
 		main.fx._era_tap_at = 0.0
 		main.fx.dismiss()
 		await _wait(0.4)
+
+
+func _run() -> void:
+	await _enter_river()
 	if _wants("entry"):
 		await _snap("entry")
 	if _wants("pick"):

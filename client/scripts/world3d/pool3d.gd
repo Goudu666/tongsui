@@ -148,7 +148,7 @@ func _swim(r: String, a: Node2D, f: Node3D, delta: float, site: Dictionary) -> v
 	var off := pool.step(delta, half)
 	var want := Vector3(mid, site.y, float(site.lane) - (0.0 if near else LANE)) + off
 	if two:                  # 一里一外错开一点，靠里那个不叫挨着镜头的整个挡住
-		want.x += side * (0.62 if pool.stroke() == "wade" else 0.34)
+		want.x += side * (0.62 if pool.stroke() == "wade" else 0.52)
 	if pool.rest > 0.0 or pool.stroke() in Swim.STILL:
 		want = Vector3(mid + (side * CHAT if two else 0.0), site.y, float(site.lane) - (0.0 if near else 0.30))
 	# 蹦进去先在水底下潜一段，冒头的时候已经在自己那条道边上了
@@ -219,5 +219,9 @@ func tag(r: String, a: Node2D, f: Node3D, tall: float) -> Array:
 		spot += Basis(Vector3.UP, pool.yaw) * Vector3(0, 0, 0.30 * f.height * f.scale.x * pool.go * (-1.0 if pool.stroke() == "back" else 1.0))
 	var foot: Vector2 = flat.call(spot)
 	var head: float = foot.y - (flat.call(spot + Vector3(0.0, (0.40 if swimming(r) else 1.0) * f.height * f.scale.x, 0.0)) as Vector2).y
-	var hi := lerpf(40.0, 86.0, f._everyday().pool().go) if r != stage.world.my_role and _who.size() > 1 and suited(r) else 0.0
-	return [foot.x - a.position.x, foot.y - head - hi - (a.position.y - tall), tall - head - hi]
+	var far: bool = r != stage.world.my_role and _who.size() > 1 and suited(r)
+	var go: float = f._everyday().pool().go if far else 0.0
+	var hi := lerpf(40.0, 96.0, go) if far else 0.0
+	# 靠里那个游起来，脚下的名字牌正好落在靠外那个的脸上：挪到自己头顶上去
+	var up := go * (head + 30.0)
+	return [foot.x - a.position.x, foot.y - head - hi - (a.position.y - tall), tall - head - hi + up]

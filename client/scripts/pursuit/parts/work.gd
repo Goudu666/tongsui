@@ -196,7 +196,7 @@ func _jobs(box: VBoxContainer) -> void:
 	var d := mine()
 	Kit.label(box, "换一行，身边的人也换。从前练到的级数留着，哪天回来接着干", P.FS_LABEL, P.INK_MID)
 	var grid := _grid(box)
-	for c in careers():
+	for c in _near_first(careers()):
 		if str(c.id) == str(d.get("id", "")):
 			continue
 		var hob := T.hobby(ui.m.content, str(c.id))
@@ -217,7 +217,7 @@ func _shops(box: VBoxContainer) -> void:
 		var j := Papers.Offer.new(ui._color(), {"mark": SHOP_MARKS.get(str(ta_till.k), "店"), "title": str(ta_till.get("sign", "")), "line": "%s的店" % ui._name(), "note": "去一起守着，招牌写两个人"})
 		j.pressed.connect(_ask.bind(["join", str(ta_till.k)]))
 		grid.add_child(j)
-	for k in shops():
+	for k in _near_first(shops()):
 		var cost := float(k.cost)
 		var no := why_not(T.dict(k.need), cost)
 		if not till.is_empty():
@@ -322,8 +322,38 @@ func why_not(need: Dictionary, cost: float) -> String:
 	var flags: Array = ui._flags()
 	var any := T.list(need.get("any"))
 	if not any.is_empty() and not any.any(func(f): return flags.has(f)):
-		return str(need.get("say", "还不够"))
+		var g := gap(need)
+		return "%s再练 %d 级就收" % [str(g[1]), int(g[0])] if int(g[0]) <= 2 else str(need.get("say", "还不够"))
 	return "本钱还差一点" if cost > purse() else ""
+
+
+## 离够格还差几级、是哪一样：[几级, 叫什么]。不是靠练级的给 99
+func gap(need: Dictionary) -> Array:
+	var out: Array = [99, ""]
+	for f in T.list(need.get("any")):
+		var bits := str(f).split("_")
+		if bits.size() != 3 or not bits[0] in ["pu", "pl"]:
+			continue
+		for h in T.hobbies(ui.m.content):
+			if str(h.id if bits[0] == "pu" else h.line) != bits[1]:
+				continue
+			var lv := T.level(ui.mine, str(h.id))
+			if lv > 0 and int(bits[2]) - lv < int(out[0]):
+				out = [maxi(1, int(bits[2]) - lv), str(h.name)]
+	return out
+
+
+## 收我的排前头，再练几级就收的跟着，差得远的在后头。一样的照原来的次序
+func _near_first(rows: Array) -> Array:
+	var flags: Array = ui._flags()
+	var far := func(x) -> int:
+		var need := T.dict(x.need)
+		var any := T.list(need.get("any"))
+		var ok := any.is_empty() or any.any(func(f): return flags.has(f))
+		return (0 if float(need.get("money", x.get("cost", 0))) <= purse() else 1) if ok else 1 + int(gap(need)[0])
+	var out: Array = range(rows.size()).map(func(i): return [far.call(rows[i]), i])
+	out.sort()
+	return out.map(func(r): return rows[r[1]])
 
 
 func purse() -> float:

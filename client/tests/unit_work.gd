@@ -137,6 +137,15 @@ func _run() -> void:
 	check(sent({"do": "office", "way": "wk_of_draft"}) == 1, "点交代的那张，直接去干")
 	check(page.lock({"id": "cook", "line": "work"}, {}) == "你不干这一行" and page.lock({"id": "guitar", "line": "music"}, {}) == "", "别的行当做不了，爱好照旧")
 
+	# 差两级就收的写明白，排在差得远的前头
+	await world({"qing": job}, {"office": [6, 45, 0], "read": [4, 0, 0]}, ["job_desk"])
+	await tab("换一行")
+	var row: Array = all(Papers.Offer).map(func(b): return b.lock)
+	check(row.any(func(l): return l == "读书再练 1 级就收" or l == "读书再练 2 级就收"), "写着读书再练几级就收：%s" % [row])
+	var shut: int = row.find_custom(func(l): return l != "")
+	check(row.slice(shut).all(func(l): return l != "") and row[shut].contains("再练"), "收的在前，快收的跟着")
+	for b in all(Papers.Offer):
+		_fits(b)
 	# 开店
 	await world({"qing": job}, {"office": [8, 45, 0], "read": [5, 0, 0]}, ["job_desk", "pu_read_5"], 0.0)
 	await tab("自己开店")

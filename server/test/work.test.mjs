@@ -194,9 +194,9 @@ function rounds(s, id, way, n, on = () => {}) {
 // ---------- 7. 盼头、存档修复 ----------
 {
   const s = lifeAt(30, { flags: ["job_cook", "sk_cook"], lv: { cook: 5 }, money: 20 }), aims = J(G("PART_WORK").aims(s, C, "qing"));
-  assert.deepEqual(aims.map((a) => a.span), ["now", "years", "life", "years"]);
+  assert.deepEqual(aims.map((a) => a.span), ["now", "now", "years", "life", "years"], "刚升上来的那级也交（满的），盼头那边才认得出是做成了");
   assert.ok(aims.every((a) => a.name && a.need > 0 && a.have <= a.need && a.done));
-  assert.ok(aims.some((a) => a.id === "wk_shop"));
+  assert.ok(aims.some((a) => a.id.startsWith("wk_shop_")));
   G("careerJob")(s, C, "qing");
   s.persons.qing.job.shop = { k: "zz", goods: 0, n: 0, guests: 0 };
   s.persons.qing.job.task = { way: "zz", need: 3, n: 0, day: 1, turn: 1 };

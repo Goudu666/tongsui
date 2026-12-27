@@ -94,6 +94,7 @@ function careerSee(s: LifeState, c: Content, role: Role): any {
 }
 
 /** 干出点名堂以后，有人来请：旁的本事够得着的那一行（没去过、没回绝过的里头底子最厚的），够本钱的那种店。隔这么多轮才来一回 */
+var JOB_AIM_XP = 11; // 一轮大约长多少熟练度，盼头里拿来估还要几轮
 var JOB_OFFER = { gap: 40, lv: 4, kin: 5, shop: 5 };
 
 function careerOffer(s: LifeState, c: Content, role: Role, j: CareerJob, lv: number): FreeAskDef | null {
@@ -257,14 +258,27 @@ var PART_WORK: LifePart = {
     var p = s.persons![role], now = careerOf(c, p, lifeAgeAt(s.turn)), def = pursuitFind(c, now.id), out: AimDef[] = [];
     if (!def) return out;
     var lv = pursuitLv(p, now.id), e = pursuitOf(p, now.id), best = def.ways.filter(function (w) { return w.lv <= lv && w.who !== "duo"; }).sort(function (a, b) { return b.lv - a.lv; })[0], go: [string, string] = [def.id, best.id];
-    if (lv < 10) out.push({ id: "wk_next", span: "now", name: "升到" + careerTitle(c, p, now.id, lv + 1), have: e ? pursuitPct(c, e) : 0, need: 100, unit: "%", do: go, done: "升上去了，" + careerTitle(c, p, now.id, lv + 1) + "。" });
-    if (lv < 8) out.push({ id: "wk_mid", span: "years", name: "当上" + careerTitle(c, p, now.id, 8), have: lv, need: 8, unit: "级", do: go, done: "干到了" + careerTitle(c, p, now.id, 8) + "。" });
-    if (lv < 10) out.push({ id: "wk_top", span: "life", name: "做到" + careerTitle(c, p, now.id, 10), have: lv, need: 10, unit: "级", do: go, done: "这一行走到头了，" + careerTitle(c, p, now.id, 10) + "。" });
+    // 刚做成的也留着交一份（满的），盼头那边才认得出是做成了，不是没了
+    var put = function (id: string, span: AimDef["span"], name: string, have: number, need: number, done: string, unit?: string): void {
+      var a: AimDef = { id: JOB_ASK + id, span: span, name: name, have: Math.min(have, need), need: need, do: go, done: done };
+      if (unit) a.unit = unit;
+      out.push(a);
+    };
+    for (var i = Math.max(1, lv); i <= Math.min(10, lv + 1); i++) {
+      var xps = c.pursuits!.xp, from = i > 1 ? xps[i - 2] : 0;
+      put("next_" + now.id + i, "now", "升到" + careerTitle(c, p, now.id, i), ((e ? e.xp : 0) - from) / JOB_AIM_XP, (xps[i - 1] - from) / JOB_AIM_XP, "升上去了，" + careerTitle(c, p, now.id, i) + "。");
+    }
+    put("mid_" + now.id, "years", "当上" + careerTitle(c, p, now.id, 8), lv, 8, "干到了" + careerTitle(c, p, now.id, 8) + "。", "级");
+    put("top_" + now.id, "life", "做到" + careerTitle(c, p, now.id, 10), lv, 10, "这一行走到头了，" + careerTitle(c, p, now.id, 10) + "。", "级");
     var t = careerTill(s, role), shop = t && careerShop(c, t.k), dream = shop ? null : careerDream(c, p);
-    if (shop && t!.goods < shop.goods.length) out.push({ id: "wk_goods", span: "years", name: "店里添上" + shop.goods[t!.goods].title, have: t!.goods, need: shop.goods.length, unit: "样", do: go, done: shop.goods[t!.goods].text });
-    var big = shop && shop.grow[t!.grow || 0];
-    if (big) out.push({ id: "wk_grow", span: "years", name: "攒钱添" + big.title, have: Math.min(big.cost, Math.floor(p.money)), need: big.cost, unit: "块", do: go, done: "钱够了，去把" + big.title + "办下来。" });
-    if (dream) out.push({ id: "wk_shop", span: "years", name: "攒够本钱开" + dream.name, have: Math.min(dream.cost, Math.floor(p.money)), need: dream.cost, unit: "块", do: go, done: "本钱够了，去看门脸。" });
+    if (shop) {
+      for (var g = Math.max(0, t!.goods - 1); g < Math.min(shop.goods.length, t!.goods + 1); g++) put("goods_" + shop.id + g, "years", "店里添上" + shop.goods[g].title, t!.goods, g + 1, shop.goods[g].text, "样");
+      for (var n = Math.max(0, (t!.grow || 0) - 1); n < Math.min(shop.grow.length, (t!.grow || 0) + 1); n++) {
+        var big = shop.grow[n], got = n < (t!.grow || 0);
+        put("grow_" + shop.id + n, "years", "攒钱添" + big.title, got ? big.cost * 100 : Math.min(big.cost * 99, Math.floor(p.money * 100)), big.cost * 100, big.text, "块"); // 钱够了也还差办下来那一下
+      }
+    }
+    if (dream) put("shop_" + dream.id, "years", "攒够本钱开" + dream.name, Math.max(0, Math.floor(p.money * 100)), dream.cost * 100, "本钱够了，去看门脸。", "块");
     return out;
   },
 

@@ -70,12 +70,13 @@ static func fill(ui: Control, box: VBoxContainer) -> void:
 	grid.add_theme_constant_override("h_separation", int(GAP))
 	grid.add_theme_constant_override("v_separation", int(GAP) - 4)
 	box.add_child(grid)
+	var tall := 212.0 if shown.size() <= COLS * 2 else 160.0 if grid.columns == COLS else 146.0 if shown.size() <= WIDE_COLS * 4 else 130.0  # 摆到五行就矮一点，底下那排键还得在页里
 	var c: Color = ui._color()
 	var i := 0
 	for it in shown:
 		var h: Dictionary = it[0]
 		var id := str(h.id)
-		var card := Card.new(h, T.line(ui.m.content, str(h.line)), it[1], c, str(ui._me().get("id", "")) == id, _sub(ui, it), 212.0 if shown.size() <= COLS * 2 else 160.0 if grid.columns == COLS else 146.0)
+		var card := Card.new(h, T.line(ui.m.content, str(h.line)), it[1], c, str(ui._me().get("id", "")) == id, _sub(ui, it), tall)
 		card.pressed.connect(func():
 			if it[2]:
 				ui.look(str(h.line), id)
@@ -153,9 +154,10 @@ class Card extends BaseButton:
 		var r := Rect2(Vector2(3, 8 if button_pressed else 3), size - Vector2(11, 12))
 		Paper.sheet(get_canvas_item(), r, P.PAPER_HI, P.INK, color if hot or now else P.SHADE, Vector2(2, 2) if button_pressed else Vector2(6, 7), 3.0)
 		var tall := size.y > 180.0
+		var low_row := size.y < 140.0   # 摆到五行的矮张：画往上提，给底下那行字让地方
 		var room := r.size.x - (strip_w() if more else 0.0)
-		var rad := 46.0 if tall else 28.0 if more else 34.0
-		var at := Vector2(r.position.x + (22.0 if tall else 16.0) + rad, r.position.y + (76.0 if tall else 56.0))
+		var rad := 46.0 if tall else 28.0 if more else 29.0 if low_row else 34.0
+		var at := Vector2(r.position.x + (22.0 if tall else 16.0) + rad, r.position.y + (76.0 if tall else 43.0 if low_row else 56.0))
 		if mark in Marks.Kinds:
 			Marks.draw(self, mark, at, rad, color.lerp(P.PAPER_HI, 0.35))
 		else:
@@ -166,7 +168,7 @@ class Card extends BaseButton:
 		while fs > P.FS_CAPTION and Ink.width(P.serif(), title, fs) > w:
 			fs -= 2
 		Kit.text(self, Vector2(x, at.y + fs * 0.36), title, fs, P.INK, false, -1.0, P.serif())
-		var low := r.end.y - (24.0 if tall else 18.0)
+		var low := r.end.y - (24.0 if tall else 13.0 if low_row else 18.0)
 		var left := r.position.x + 22.0
 		var wide := room - 36.0
 		if int(row[0]) == 0 and float(row[1]) <= 0.0:

@@ -168,6 +168,7 @@ func zone_weights(pos: Vector2, reach: float) -> Dictionary:
 			inside = maxf(inside, clampf(1.0 - d / 90.0, 0.0, 1.0))
 	w["in"] = inside
 	w["out"] = 1.0 - inside
+	w["far"] = 1.0 if zone_at(pos) in table.get("far", []) else 0.0   # 离城远：只有写了 wild 的声音还算 out
 	return w
 
 
@@ -273,6 +274,8 @@ func _weight(cfg: Dictionary, pos: Vector2, minute: float, stage_i: int, season:
 	var zw: Dictionary = _zw[reach]
 	var best := 0.0
 	for zid in cfg.get("zones", {}):
+		if zid == "out" and float(zw.far) > 0.0 and not cfg.get("wild", false):
+			continue
 		best = maxf(best, float(cfg.zones[zid]) * float(zw.get(zid, 0.0)))
 	return f * best
 

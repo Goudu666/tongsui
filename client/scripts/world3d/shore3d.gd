@@ -4,6 +4,7 @@ extends "res://scripts/world3d/vista3d.gd"
 
 const MIRROR := preload("res://shaders/3d/mirror_water.gdshader")
 const LAMP := preload("res://shaders/3d/float_lamp.gdshader")
+const FIELD := preload("res://shaders/3d/flower_field.gdshader")
 const LAMP_GLOW := preload("res://shaders/3d/float_glow.gdshader")
 
 var level := -0.62             ## 水面多高（米）
@@ -112,11 +113,13 @@ func willow(at: Vector3, s := 1.0, to := Vector3(0.6, 0, -0.9)) -> void:
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var top := at + Vector3(to.x, 3.7 * s, to.z)
 	tube("trunk", PackedVector3Array([at, at + Vector3(to.x * 0.05, 1.3 * s, to.z * 0.1), at + Vector3(to.x * 0.5, 2.7 * s, to.z * 0.5), top]), 0.21 * s, 9, 0.11 * s)
+	var limbs: Array = []
 	for k in 8:
 		var a := TAU * k / 8.0 + _rng.randf() * 0.4
 		var tip := top + Vector3(cos(a) * 2.0, _rng.randf_range(0.5, 1.1), sin(a) * 1.4) * s
 		var mid := top.lerp(tip, 0.5) + Vector3(0, 0.45 * s, 0)
 		tube("trunk", PackedVector3Array([top, mid, tip]), 0.07 * s, 5, 0.02)
+		limbs.append([PackedVector3Array([top, mid, tip]), 0.07 * s, 0.02])
 		for j in 6:
 			var t := 0.25 + 0.75 * j / 5.0
 			var q: Vector3 = top.lerp(mid, t * 2.0) if t < 0.5 else mid.lerp(tip, (t - 0.5) * 2.0)
@@ -136,6 +139,7 @@ func willow(at: Vector3, s := 1.0, to := Vector3(0.6, 0, -0.9)) -> void:
 	mi.material_override = mat
 	add_child(mi)
 	_foliage.append([mi, mat, "willow"])
+	Twigs.grow(self, limbs, s, "willow")
 
 
 ## 一条柳丝：一小片片窄叶顺着往下挂
@@ -268,3 +272,33 @@ func drift(at: Vector3, box: Vector3, n: int, size: Vector2) -> CPUParticles3D:
 	d.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(d)
 	return d
+
+
+## 一片草、一片花、一片芦苇：一丛一张竖着的方片，一个 MultiMesh。spots = [[位置, 颜色 0..1, 大小], …]，size 一片多宽多高；
+## 样子在 flower_field.gdshader 里挑（kind），高矮（tall）换季时改
+func spread(nm: String, spots: Array, size: Vector2) -> MultiMeshInstance3D:
+	var q := SurfaceTool.new()
+	q.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for k: Array in [[-0.5, 0.0], [0.5, 1.0], [0.5, 0.0], [-0.5, 0.0], [-0.5, 1.0], [0.5, 1.0]]:
+		q.set_uv(Vector2(k[0] + 0.5, 1.0 - k[1]))
+		q.set_uv2(Vector2(k[1], 0))
+		q.set_normal(Vector3.BACK)
+		q.add_vertex(Vector3(k[0] * size.x, k[1] * size.y, 0))
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.mesh = q.commit()
+	mm.instance_count = spots.size()
+	for i in spots.size():
+		mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, _rng.randf_range(-0.4, 0.4)).scaled(Vector3.ONE * float(spots[i][2])), spots[i][0]))
+		mm.set_instance_custom_data(i, Color(spots[i][1], _rng.randf(), _rng.randf(), _rng.randf()))
+	var m := ShaderMaterial.new()
+	m.shader = FIELD
+	var mi := MultiMeshInstance3D.new()
+	mi.name = nm
+	mi.multimesh = mm
+	mi.material_override = m
+	mi.custom_aabb = AABB(Vector3(-18.0, -0.1, -14.5), Vector3(70.0, 1.2, 13.0))
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+	return mi

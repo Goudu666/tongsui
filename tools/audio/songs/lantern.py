@@ -5,7 +5,7 @@ from .theme import *
 
 INTRO, V1, CH1, OUT = 0, 4, 14, 22
 BARS = 24
-PLACE = {"scenes": ["lantern", "snowtown"]}
+PLACE = {"scenes": ["lantern", "snowtown", "lijiang", "dunes"]}
 A = [["Dsus2"], ["Dsus2"], ["Bm11"], ["Gmaj7"]]
 C = [["Gmaj7"], ["D/F#"], ["Bm7"], ["Asus4"], ["Gmaj7"], ["D/F#"], ["Em9"], ["Asus4"]]
 Q1 = [(0, 2, 3, 0), (2, 1, 5, 0), (3, 3, 6, 0), (8, 2, 3, 0), (10, 1, 5, 0), (11, 2, 1, 1), (13, 2.5, 6, 0)]

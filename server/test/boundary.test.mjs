@@ -53,6 +53,7 @@ const stripGd = (s) => s.replace(/(^|\s)#.*$/gm, "$1");
     net: [],
     audio: ["ui"],
     duet: ["ui", "world3d"], // world3d：双人戏背后的实景（duo_set.gd）
+    pursuit: ["ui"], // 爱好（docs/PURSUITS.md）
     ui: ["duet", "net", "world3d"],
     world: ["net", "ui", "world3d"],
     world3d: ["ui", "world"],

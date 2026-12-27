@@ -277,6 +277,12 @@ function freeStep(s: LifeState, c: Content, role: Role, min: number, walk: numbe
     d.n++;
     d.k++;
     d.last = got.t;
+    // 作品的那一条跟着送过去：长卷还没到，画画的卡这会儿就要照着它画
+    var w = got.t.made && s.works && s.works.length ? s.works[s.works.length - 1] : null;
+    if (got.t.made && w && w.by === role && w.turn === s.turn && w.title === got.t.made.title) {
+      got.t.made.work = { id: w.id, p: w.p, m: w.m, by: w.by, with: w.with, age: w.age, turn: w.turn, title: w.title, q: w.q, at: w.at };
+      if (w.tag) got.t.made.work.tag = w.tag;
+    }
     if (got.t.say) d.said = got.t.say;
     f.sum[role][d.id].n++;
     if (got.t.made && got.t.made.won !== false) f.sum[role][d.id].made++;

@@ -72,7 +72,7 @@ interface PursuitTurn {
   held?: boolean;
   /** 这个岁数能力值长够了 */
   full?: boolean;
-  step?: string; made?: { title: string; text: string; q: number; with: boolean; won?: boolean };
+  step?: string; made?: { title: string; text: string; q: number; with: boolean; won?: boolean; work?: PursuitWork };
   say?: string; stop?: string;
 }
 

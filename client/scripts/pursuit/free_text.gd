@@ -1,0 +1,192 @@
+extends RefCounted
+## 爱好在界面上的字和数（docs/PURSUITS.md）：全是不带状态的 static 函数，单测 tests/unit_free.gd。
+## 规则在服务器（pursuit.ts、free.ts），这里只照着内容和 WORLD 把该写什么理出来。
+
+const P := preload("res://scripts/ui/palette.gd")
+
+const LINES := ["study", "read", "music", "paint", "sport"]
+const LINE_NAME := {"study": "学习", "read": "读书", "music": "音乐", "paint": "画画", "sport": "体育"}
+const LINE_MARK := {"study": "学", "read": "书", "music": "乐", "paint": "画", "sport": "动"}
+const STATS := ["mind", "body", "charm"]
+const TOP := 10
+
+
+static func dict(v: Variant) -> Dictionary:
+	return v if v is Dictionary else {}
+
+
+static func list(v: Variant) -> Array:
+	return v if v is Array else []
+
+
+static func hobbies(content: Dictionary) -> Array:
+	return list(dict(content.get("pursuits")).get("list"))
+
+
+static func hobby(content: Dictionary, id: String) -> Dictionary:
+	for h in hobbies(content):
+		if str(h.id) == id:
+			return h
+	return {}
+
+
+static func way(h: Dictionary, id: String) -> Dictionary:
+	for w in list(h.get("ways")):
+		if str(w.id) == id:
+			return w
+	return {}
+
+
+## 我这样爱好 [几级, 离下一级几成, 岁数压着没有]。没碰过就是零
+static func row(mine: Dictionary, id: String) -> Array:
+	var r: Variant = mine.get(id)
+	return r if r is Array and r.size() >= 3 else [0, 0, 0]
+
+
+static func level(mine: Dictionary, id: String) -> int:
+	return int(row(mine, id)[0])
+
+
+## 级数怎么叫：「3 级 · 会弹几首了」；零级还没有叫法
+static func rank(h: Dictionary, lv: int) -> String:
+	var ranks: Array = list(h.get("ranks"))
+	return str(ranks[lv - 1]) if lv >= 1 and lv <= ranks.size() else "刚开始"
+
+
+## 标记、岁数合不合。和服务器 pursuitMeets 一样
+static func meets(req: Dictionary, age: int, flags: Array) -> bool:
+	if req.has("minAge") and age < int(req.minAge) or req.has("maxAge") and age > int(req.maxAge):
+		return false
+	return list(req.get("flags")).all(func(f): return flags.has(f)) and not list(req.get("notFlags")).any(func(f): return flags.has(f))
+
+
+## 这个岁数、这个人，摆不摆这样爱好
+static func shown(h: Dictionary, age: int, flags: Array) -> bool:
+	var ages: Array = list(h.get("ages"))
+	if ages.size() == 2 and (age < int(ages[0]) or age > int(ages[1])):
+		return false
+	return meets(dict(h.get("requires")), age, flags)
+
+
+## 这种做法现在做不做得了："" 能做；"3 级" 级数不够；别的是内容写的由头；"-" 是不摆出来
+static func lock(w: Dictionary, lv: int, age: int, flags: Array) -> String:
+	if not meets(dict(w.get("requires")), age, flags):
+		return str(w.get("lock", "-")) if str(w.get("lock", "")) != "" else "-"
+	return "%d 级" % int(w.lv) if lv < int(w.lv) else ""
+
+
+## 摆哪几种，先能做的、再没开的
+static func ways(h: Dictionary, lv: int, age: int, flags: Array) -> Array:
+	var open: Array = []
+	var shut: Array = []
+	for w in list(h.get("ways")):
+		var why := lock(w, lv, age, flags)
+		if why == "":
+			open.append([w, why])
+		elif why != "-":
+			shut.append([w, why])
+	return open + shut
+
+
+## 下一回升级开什么：[几级, [做法名]]；没有了是空的
+static func next_open(h: Dictionary, lv: int, age: int, flags: Array) -> Array:
+	var at := 99
+	var names: Array = []
+	for w in list(h.get("ways")):
+		var n := int(w.lv)
+		if n <= lv or not meets(dict(w.get("requires")), age, flags):
+			continue
+		if n < at:
+			at = n
+			names = []
+		if n == at:
+			names.append(str(w.name))
+	return [] if names.is_empty() else [at, names]
+
+
+## 长什么：「长心智、魅力」，长得多的在前
+static func gains(w: Dictionary) -> String:
+	var st := dict(w.get("stats"))
+	var keys: Array = st.keys().filter(func(k): return float(st[k]) > 0.0 and P.STAT_NAME.has(k))
+	keys.sort_custom(func(a, b): return float(st[a]) > float(st[b]))
+	var out: Array = keys.map(func(k): return P.STAT_NAME[k])
+	var text := "长" + "、".join(PackedStringArray(out)) if not out.is_empty() else ""
+	if float(w.get("money", 0.0)) > 0.0:
+		text += (" · " if text != "" else "") + "能挣钱"
+	return text
+
+
+## 离下一级的熟练度要多少（content/pursuits/common.yaml 的 xp：到第 n 级一共要多少）
+static func span(content: Dictionary, lv: int) -> float:
+	var xp: Array = list(dict(content.get("pursuits")).get("xp"))
+	if lv < 0 or lv >= xp.size():
+		return 0.0
+	return float(xp[lv]) - (float(xp[lv - 1]) if lv > 0 else 0.0)
+
+
+## 条上画到哪儿（0~1）：服务器一轮报一回，这一轮走过的那几分钟也先画上去，条是一点点往前爬的。
+## gain 是一轮大约长多少熟练度；永远不越过服务器说的下一格
+static func bar(content: Dictionary, r: Array, minute: float, gain: float) -> float:
+	if int(r[2]) == 1 or int(r[0]) >= TOP:
+		return 1.0
+	var need := span(content, int(r[0]))
+	var creep := gain / need * clampf(minute / 60.0, 0.0, 1.0) if need > 0.0 else 0.0
+	return clampf(float(r[1]) / 100.0 + creep, 0.0, 1.0)
+
+
+## 这一轮大约长多少：刚过的那一轮有就照它，没有就照内容算
+static func gain_of(content: Dictionary, w: Dictionary, last: Dictionary) -> float:
+	if float(last.get("xp", 0.0)) > 0.0:
+		return float(last.xp)
+	return float(dict(content.get("pursuits")).get("round", 10.0)) * float(w.get("xp", 1.0))
+
+
+## 手上在忙什么：「弹给人听」「去那边」「先吃口饭」「歇会儿」「睡了」
+static func doing(content: Dictionary, d: Dictionary) -> String:
+	match str(d.get("st", "")):
+		"go":
+			return "这就去" + _name(content, d)
+		"eat":
+			return "先吃口饭"
+		"rest":
+			return "累了，歇会儿"
+		"sleep":
+			return "睡了"
+	return _name(content, d)
+
+
+static func _name(content: Dictionary, d: Dictionary) -> String:
+	return str(way(hobby(content, str(d.get("id", ""))), str(d.get("way", ""))).get("name", ""))
+
+
+## 刚过的那一轮头上飘什么：[[小字, 数, 飞去哪, 零点几分]]，juice.gd 的 _pop_items 收的那种。
+## 能力值满一分的那一下 juice.gd 自己会飘「+1」，这里只飘零点几分的
+static func floats(last: Dictionary, fine: Dictionary) -> Array:
+	var out: Array = []
+	var xp := int(round(float(last.get("xp", 0.0))))
+	if xp > 0:
+		out.append(["熟练度", xp, "pursuit"])
+	var s := dict(last.get("s"))
+	for k in STATS:
+		var add := float(s.get(k, 0.0)) * 10.0
+		if add < 0.05:
+			continue
+		var now := float(fine.get(k, 0.0))
+		if floorf(now + 0.001) > floorf(now - add + 0.001):
+			continue
+		out.append([P.STAT_NAME[k], snappedf(add, 0.1), k, true])
+	return out
+
+
+## 几颗星（作品的分数 0~100）
+static func stars(q: int) -> int:
+	return clampi(int(round(q / 20.0)), 1, 5)
+
+
+## 底下那句「离下一级」
+static func pct_text(r: Array) -> String:
+	if int(r[0]) >= TOP:
+		return "到顶了"
+	if int(r[2]) == 1:
+		return "长大了才上得去"
+	return "离 %d 级还差 %d%%" % [int(r[0]) + 1, 100 - int(r[1])]

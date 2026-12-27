@@ -426,6 +426,8 @@ func _feet(role: String) -> Variant:
 
 ## 飞去哪：成长账的那一格、零花钱、两个圆
 func _target(key: String) -> Variant:
+	if key == "pursuit":  # 熟练度（pursuit/free_ui.gd）
+		return main.hobby.bar_at()
 	var strip: Variant = main.get("stat_strip")
 	if key in KEYS and strip is Control and strip.visible:
 		return strip.cell_rect(key).get_center()

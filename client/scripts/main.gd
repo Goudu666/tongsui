@@ -17,6 +17,7 @@ const LiftUi := preload("res://scripts/ui/lift_ui.gd")
 const HabitUi := preload("res://scripts/ui/habit_ui.gd")
 const SealedUi := preload("res://scripts/ui/sealed_ui.gd")
 const FocusUi := preload("res://scripts/ui/focus_ui.gd")
+const FreeUi := preload("res://scripts/pursuit/free_ui.gd")
 const AfterMe := preload("res://scripts/ui/after_me.gd")
 const KnockUi := preload("res://scripts/duet/knock_ui.gd")
 const KeepUi := preload("res://scripts/duet/keep_ui.gd")
@@ -103,6 +104,7 @@ var knocks: KnockUi  ## 敲三下：按钮、定暗号、最后一回（duet/kno
 var drama: DramaUi  ## 重场戏：弹卡之前、选完以后一句一句演的那几句（ui/drama_ui.gd）
 var after: AfterMe  ## 人走了以后：离世那一页、我先走了看着 TA 过的那几年（ui/after_me.gd）
 var sealed: SealedUi  ## 封着的一行字：小时候写、老了拆（ui/sealed_ui.gd）
+var hobby: FreeUi  ## 爱好：点一样就一直做下去，岁数停着，本事跟着涨（pursuit/free_ui.gd，docs/PURSUITS.md）
 var focus: FocusUi  ## 心思：过一道关定一回这几年图什么，日子照着它自己过（ui/focus_ui.gd）
 var lifts: LiftUi  ## 叫车、抄近路、上 TA 的车（ui/lift_ui.gd）
 var habits: HabitUi  ## 习惯：过一道坎挑一个，和「这个人」那一页（ui/habit_ui.gd）
@@ -363,6 +365,8 @@ func _build_layers() -> void:
 	hud.add_child(sealed)
 	focus = FocusUi.new(self)
 	hud.add_child(focus)
+	hobby = FreeUi.new(self)
+	hud.add_child(hobby)
 	after = AfterMe.new(self)
 	hud.add_child(after)
 	aside = AsideUI.new(self)
@@ -1015,7 +1019,7 @@ func _process(delta: float) -> void:
 	_refresh_partner()
 	_sweep_clock(delta)
 	var veiled := not offline_preview and Unveil.of(self) != Unveil.ALL  # 一世头一天：牌子还没露全，底下也没什么可按
-	world.hush = veiled or drama.on or tells.on
+	world.hush = veiled or drama.on or tells.on or hobby.on()  # 停下来做爱好的时候，点位上的事都做不了
 	if veiled or modal.visible or after.on or cinema.hiding() or aside.showing():  # TA 那件事没完，日子停着，底下没什么可按
 		action_btn.visible = false
 		slot_btn.visible = false
@@ -1024,6 +1028,10 @@ func _process(delta: float) -> void:
 		return
 	fill_btn.visible = false
 	menu_box.visible = false
+	if hobby.on():  # 停下来做爱好：底下那几颗按钮是它自己的
+		action_btn.visible = false
+		slot_btn.visible = false
+		return
 	if focus.auto():
 		dock.show_auto(focus.sub_text())
 		return
@@ -1054,7 +1062,7 @@ func _process(delta: float) -> void:
 ## 自己动手、等着定心思、点开看的那几秒、头一天牌子还没露全的时候摊开（docs/UI.md「收着和摊开」）
 func _hud_mood(delta: float) -> void:
 	_hud_open = maxf(0.0, _hud_open - delta)
-	var slim := not offline_preview and not after.on and _hud_open <= 0.0 and focus.auto() and not focus.due() and Unveil.of(self) == Unveil.ALL
+	var slim := not offline_preview and not after.on and _hud_open <= 0.0 and focus.auto() and not hobby.on() and not focus.due() and Unveil.of(self) == Unveil.ALL
 	if slim == hud.slim:
 		return
 	hud.slim = slim
@@ -1072,6 +1080,8 @@ func _place_banner() -> void:
 ## 钟上显示几点：这一段在过就是大家的钟；还在定的时候是我自己的钟（一件一件做掉的已经拨过去了）；刚做完一回，钟在眼前拨过去
 func _shown_minute() -> float:
 	var m := float(last_world.get("minute", 390))
+	if hobby.on():
+		return hobby.minute()
 	if _clock_to >= 0.0:
 		return lerpf(_clock_from, _clock_to, ease(clampf(_clock_t / CLOCK_SWEEP, 0.0, 1.0), -2.0))
 	var me: Dictionary = _dict(_dict(last_world.get("actors")).get(_other() if after.on else my_role))
@@ -1082,6 +1092,8 @@ func _shown_minute() -> float:
 ## 一段正好做满时我的钟停在段尾（比如 8:00），8:00 已经算下一段：街坊会按下一段整批重搭，
 ## 而下一个 WORLD 又把钟拨回这一段，一秒来回五趟；底下的按钮也会按下一段的空当说「还能改主意」
 func _world_minute(m: float) -> float:
+	if hobby.on():
+		return m
 	var s := clampi(int(last_world.get("slot", world.slot if world != null else 0)), 0, WorldView.SLOTS.size() - 1)
 	return minf(m, float(WorldView.SLOTS[s][1]) - 0.5)
 
@@ -1200,6 +1212,7 @@ func _make_net() -> void:
 		net.tandem_beat.connect(tandem.on_beat)
 		net.duo_beat.connect(duo.on_msg)
 		net.side_heard.connect(skies.on_msg)
+		net.pursuit_heard.connect(hobby.on_msg)
 		net.connection_changed.connect(skies.on_line)
 		net.aside_beat.connect(aside.on_beat)
 		net.talk_state.connect(talk.on_talk)
@@ -1475,6 +1488,7 @@ func _leave_world() -> void:
 	tells.reset()
 	sealed.reset()
 	focus.reset()
+	hobby.reset()
 	aside.reset()
 	walk.reset()
 	after.reset()
@@ -1627,7 +1641,7 @@ func _refresh_hud() -> void:
 	# 日历牌色条上的那个词：今天要去哪（上学 / 上班 / 出摊），不用去就是休息
 	var my_track: Dictionary = _dict(_dict(last_world.get("tracks")).get(my_role))
 	var duty: Dictionary = _dict(my_track.get("duty"))
-	hud.tag = str(duty.get("label", "")) if not duty.is_empty() else ("休息" if bool(last_world.get("rest", false)) and int(t.age) >= 6 else "")
+	hud.tag = "岁数停着" if hobby.on() else str(duty.get("label", "")) if not duty.is_empty() else ("休息" if bool(last_world.get("rest", false)) and int(t.age) >= 6 else "")
 	_refresh_goal(my_track)
 	hud.note = _ping_text()
 	var needs: Dictionary = last_world.get("needs", {}).get(my_role, {})
@@ -1644,7 +1658,7 @@ func _refresh_hud() -> void:
 	hud.bond = last_world.get("bond", life.get("bond", {}))
 	world.bond_close = float(hud.bond.get("close", 0.0))
 	var st: Dictionary = _dict(last_world.get("story"))
-	hud.story = {} if st.is_empty() else {"chapter": st.get("chapter", 0), "title": guide.chapter_title(int(st.get("chapter", 0)), str(st.get("title", ""))), "next": _told(_dict(st.get("next")).get(my_role)), "force": st.get("force", false)}
+	hud.story = {} if st.is_empty() or hobby.on() else {"chapter": st.get("chapter", 0), "title": guide.chapter_title(int(st.get("chapter", 0)), str(st.get("title", ""))), "next": _told(_dict(st.get("next")).get(my_role)), "force": st.get("force", false)}
 	hud.kid = _kid_of(my_role)
 	if world != null:
 		world.kid_age = int(hud.kid.get("age", 0)) if not hud.kid.is_empty() else -1
@@ -1764,7 +1778,7 @@ static func _dict(v: Variant) -> Dictionary:
 
 func _refresh_goal(my_track: Dictionary) -> void:
 	var goals: Dictionary = _dict(last_world.get("goals"))
-	goal_panel.visible = last_world.has("goals") and hud.visible
+	goal_panel.visible = last_world.has("goals") and hud.visible and not hobby.on()  # 停下来的时候那儿摆熟练度
 	goal_panel.goal = goals.get(my_role)
 	goal_panel.their_goal = goals.get(_other())
 	goal_panel.hush = tells.hides(goal_panel.their_goal)
@@ -1802,6 +1816,7 @@ static func goal_keys(goal: Variant, evs: Dictionary) -> Array:
 
 
 func _on_world_state(data: Dictionary) -> void:
+	data = hobby.bend(data)
 	last_world = data
 	# 压着的那件事：EVENT 之后到的 WORLD 里没有它了（TA 先选完、影子替我选了），就是结了，关卡时别再弹
 	if not _held_event.is_empty():
@@ -1820,6 +1835,7 @@ func _on_world_state(data: Dictionary) -> void:
 	habits.on_world(data)
 	knocks.on_world(data)
 	walk.on_world(data)
+	hobby.on_world(data)  # 在心思前头：人由谁领着走，要两边都看
 	focus.on_world(data)
 	if world != null:
 		world.apply_world(data)
@@ -2058,6 +2074,8 @@ func _on_log_entries(data: Dictionary) -> void:
 			habits.on_entry(e)
 		elif kind == "focus":
 			focus.on_entry(e)
+		elif kind == "pursuit":
+			hobby.on_entry(e)
 		elif kind == "hush":
 			# TA 瞒着我的事（服务器 secret.ts）：只知道有这么一件。还不认识的人，连这一句也没有
 			if Near.known(life):

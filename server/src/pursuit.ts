@@ -454,9 +454,10 @@ function pursuitRound(s: LifeState, c: Content, role: Role, def: PursuitDef, way
     var m = pursuitNext(s, role, way, e, o.mate);
     if (m) {
       var n = ((e.wip && e.wip[m.id]) || 0) + 1, wip = pursuitCopy(e.wip);
-      if (m.steps) {
-        var a = Math.floor(((n - 1) * m.steps.length) / m.rounds), b = Math.floor((n * m.steps.length) / m.rounds);
-        if (b > a) t.step = m.steps[b - 1];
+      var steps = varySteps(s, c, role, def, m, (e.done && e.done[m.id]) || 0);
+      if (steps && steps.length) {
+        var a = Math.floor(((n - 1) * steps.length) / m.rounds), b = Math.floor((n * steps.length) / m.rounds);
+        if (b > a) t.step = steps[b - 1];
       }
       if (n >= m.rounds) {
         delete wip[m.id];

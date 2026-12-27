@@ -182,6 +182,8 @@ interface PursuitCtx { s: LifeState; c: Content; role: Role; id: string; way: Pu
 - 添一样：在 `vary.yaml` 的 `makes` 里写哪样爱好、哪种做法。填满了标题十四个字以内，歌名连书名号八个字以内。
 - **做成一样，下一样已经起了头**（`pursuitLead`）：一成多，真算进去，做成那张卡底下写「接着做 …… 16%」。带步子的不跳过头一步。
 
+路上的话也一样：写死的 `steps` 只在头一回说，往后几回和当场起名的那些，从 `vary.yaml` 的 `steps` 里挑几句填上空（`varySteps`），一回一个样。
+
 ## 3h. 关了游戏，手上的活没搁下（`server/src/free_away.ts`）
 
 停下来的日子里点了一样，关了游戏，角色照着那样接着练。回来头一眼是一张单子：你不在的时候，练到几级、做成了哪几样。

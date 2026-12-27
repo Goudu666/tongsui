@@ -1422,7 +1422,7 @@ const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项:
   }
   // 名字当场换的那几样（vary.yaml）：接到各种做法的 makes 后头
   const vary = load("pursuits/vary.yaml") ?? {}, slots = vary.slots ?? {}, usedVary = new Set();
-  checkKeys("pursuits/vary.yaml", vary, ["slots", "makes"]);
+  checkKeys("pursuits/vary.yaml", vary, ["slots", "steps", "makes"]);
   for (const [k, list] of Object.entries(slots)) {
     for (const [i, x] of list.entries()) word(`pursuits/vary.yaml#slots.${k}[${i}]`, x, k === "who" ? 6 : 5);
     if (list.length < 12 || list.length % 11 === 0 || new Set(list).size !== list.length) errors.push(`pursuits/vary.yaml#slots.${k}: 至少十二个、不重，个数别是 11 的倍数（隔十一个一跳，轮不全）`);
@@ -1553,6 +1553,12 @@ const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项:
     for (const [id, x] of Object.entries(A.talents ?? {})) lean(`${w}.talents.${id}`, x);
   }
   pursuits.slots = slots;
+  pursuits.steps = vary.steps ?? {};
+  for (const [k, list] of Object.entries(pursuits.steps)) {
+    if (!PURSUIT_LINES.includes(k) && !byId.has(k)) errors.push(`pursuits/vary.yaml#steps: 没有 "${k}" 这条线、这样爱好`);
+    if (list.length < 12 || list.length % 5 === 0) errors.push(`pursuits/vary.yaml#steps.${k}: 至少十二句，个数别是 5 的倍数（隔五个一跳，轮不全）`);
+    for (const [i, t] of list.entries()) { word(`pursuits/vary.yaml#steps.${k}[${i}]`, fullest(t), 30); if (!/\{\w+\}/.test(t)) errors.push(`pursuits/vary.yaml#steps.${k}[${i}]: 至少一个空`); }
+  }
   for (const [id, list] of Object.entries(vary.makes ?? {})) for (const m of list) { checkKeys(`pursuits/vary.yaml#${id}`, m, ["way", "title", "text", "rounds", "tag"]); if (!usedVary.has(m)) errors.push(`pursuits/vary.yaml#${id}: 没有做法 "${m.way}"`); }
   const lineOf = (x) => x.line ?? pursuits.list.find((k) => k.id === x.p)?.line;
   for (const line of PURSUIT_LINES) if (pursuits.list.some((k) => k.line === line) && pursuits.asks.filter((a) => lineOf(a) === line).length < 3) errors.push(`pursuits/asks.yaml: ${line} 至少三件`);

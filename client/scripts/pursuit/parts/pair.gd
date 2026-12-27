@@ -67,6 +67,8 @@ func on_sight(got: Dictionary) -> void:
 
 
 func on_state(was: Dictionary) -> void:
+	if ui.m.world != null and ui.m.world.stage3d != null:
+		ui.m.world.stage3d.strung(T.dict(now.get("line")))
 	if now.is_empty():
 		_seen = -1
 		_here = 0.0
@@ -436,8 +438,10 @@ func _fill_gift(box: VBoxContainer, c: Color, ta: String) -> void:
 
 
 ## 挑的那页，票上写去哪儿做：在哪儿都做得了的，会搬到 TA 跟前（服务器 pairSide）
-func place(_hobby: Dictionary, way: Dictionary) -> String:
+func place(hobby: Dictionary, way: Dictionary) -> String:
 	var ta: Dictionary = ui._ta()
+	if str(hobby.get("line", "")) == "work" or str(T.hobby(ui.m.content, str(ta.get("id", ""))).get("line", "")) == "work":
+		return ""
 	if now.is_empty() or _of("apart", _me()) != null or not bool(way.get("anywhere", false)) or way.has("near") or str(way.get("who", "")) == "duo" or not str(ta.get("st", "")) in ["do", "go"]:
 		return ""
 	return "挨着%s" % ui._name()

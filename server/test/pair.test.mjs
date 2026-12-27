@@ -236,6 +236,9 @@ const pick = (s, r, i) => assert.equal(G("freeAskPick")(s, C, r, i), null);
   assert.ok(run(s, 400, (x) => x.pair.done.length === 1), "做成了，名字也起了");
   assert.ok(run(s, 200, (x) => !!x.pair.joint), "歇一会儿自己接下一件");
   assert.match(said(s, "joint").at(-1).t, /接着合做/);
+  const line = G("pairView")(s, C).line;
+  assert.deepEqual(J(line.ids), ["song"], "做成的夹到绳子上");
+  assert.ok(G("palSceneOf")(C, line.at.qing[0]) && line.at.qing[1] > 0);
   hear(s, "qing", { drop: "joint" });
   assert.ok(!run(s, 200, (x) => !!x.pair.joint), "搁下了就不再自己起头");
 
@@ -356,7 +359,7 @@ const pick = (s, r, i) => assert.equal(G("freeAskPick")(s, C, r, i), null);
   tell(qing, { part: "pair", joint: s.pair.menu[0] });
   for (let i = 0; i < 12; i++) r.loop();
   const seen = r.to(mei, OP.WORLD).map((m) => m.data.free?.knock).filter(Boolean);
-  assert.ok(seen.some((k) => k.role === "mei" && /想和你合着做/.test(k.text)), "TA 那台机器上问出来了");
+  assert.ok(seen.some((k) => k.role === "mei" && /想和你合做/.test(k.text)), "TA 那台机器上问出来了");
   tell(mei, { pick: 0 });
   for (let i = 0; i < 6; i++) r.loop();
   assert.ok(r.to(qing, OP.WORLD).some((m) => m.data.part_pair?.joint), "两边都看得见手上那件");

@@ -145,6 +145,12 @@ func _run() -> void:
 	check(all.any(func(b): return b is Pair.Plain and b.title == str(list[0].name) and b.pct == 40), "自己这边看得见做的是什么")
 	press(all, "凑过去瞄一眼阿蘅在忙什么")
 	check(sent({"part": "pair", "peek": true}) == 1, "瞄一眼")
+	# 做成的夹在屋里的绳子上：每一件都有自己的样子，八处家都拉得起来
+	var Strung: GDScript = load("res://scripts/world3d/pair3d.gd")
+	for one in X.joints:
+		check(Strung.LOOK.has(str(one.id)) and Strung.new().has_method("_" + str(Strung.LOOK[str(one.id)][0])), "pair3d.gd 的 LOOK 里没有「%s」" % one.name)
+	for id in Strung.LINE:
+		check(main.world.scenes.has(id) and float(Strung.LINE[id].at[0]) + float(Strung.LINE[id].at[3]) < float(Strung.LINE[id].w) / (1.0 if Strung.LINE[id].get("solo", false) else 2.0), "%s 的绳子拉出了屋" % id)
 	# 早上没顾上拆的，那一页随时拆
 	var gift: Dictionary = X.gifts[0]
 	q.mine = {"box": str(gift.id)}

@@ -141193,7 +141193,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "ea23c6a83df1",
+ "version": "7bb28d2a7cf7",
  "drama": {
   "recall": {
    "letter": {
@@ -196987,10 +196987,10 @@ var CONTENT: Content = {
      "id": "al_games",
      "count": {
       "p": "chess",
-      "n": 12
+      "n": 10
      },
-     "name": "攒下十二盘好棋",
-     "done": "第十二盘也记下来了，本子上头一盘是输的。"
+     "name": "攒下十盘好棋",
+     "done": "第十盘也记下来了，本子上头一盘是输的。"
     },
     {
      "id": "al_rail",

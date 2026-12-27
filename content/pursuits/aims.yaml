@@ -36,7 +36,7 @@ life:
   - { id: al_dish, make: [cook, heir], name: 把一道菜传下去, done: 那道菜，往后别人也做得出来了，盐还是少许。 }
   - { id: al_tree, make: [grow, treetall], name: 种一棵高过二楼的树, done: 石榴树高过了二楼，楼里的孩子没一个知道它原来多矮。 }
   - { id: al_sill, make: [grow, building], name: 家家窗台都有花, done: 从街对面数过来，一层楼的窗台上，都是同一棵分出来的。 }
-  - { id: al_games, count: { p: chess, n: 12 }, name: 攒下十二盘好棋, done: 第十二盘也记下来了，本子上头一盘是输的。 }
+  - { id: al_games, count: { p: chess, n: 10 }, name: 攒下十盘好棋, done: 第十盘也记下来了，本子上头一盘是输的。 }
   - { id: al_rail, make: [photo, placethirty], name: 一个地方照三十年, done: 三十年的栏杆摆成一排，最左边那张已经发黄了。 }
   - { id: al_doors, make: [photo, doors], name: 照下楼里十一扇门, done: 十一扇门都照齐了，贴在一块儿，像又搬回去了一趟。 }
   - { id: al_ten, lvs: { n: 1, lv: 10 }, name: 把一样练到头, done: 有一样练到了头，往后再没有人能教了。 }

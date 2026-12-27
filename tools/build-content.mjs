@@ -1212,7 +1212,7 @@ const nest = { items: [], rooms: nestRaw.rooms ?? {}, ranks: nestRaw.ranks ?? []
   checkKeys("nest.yaml", nestRaw, ["items", "rooms", "ranks", "gift", "chip", "kept", "asks"]);
   for (const it of nestRaw.items ?? []) {
     const at = `nest.items#${it.id}`;
-    checkKeys(at, it, ["id", "shop", "slot", "name", "price", "minAge", "from", "big", "keep", "carry", "nice", "x", "rest", "does", "text", "by", "house"]);
+    checkKeys(at, it, ["id", "shop", "slot", "name", "price", "minAge", "from", "big", "keep", "carry", "nice", "x", "rest", "does", "text", "by", "house", "folk", "flag"]);
     if (!/^[a-z]+$/.test(it.id ?? "")) errors.push(`${at}: id 只用小写字母（标记是 nb_<id>）`);
     if (ids.has(it.id)) errors.push(`${at}: id 重复`);
     ids.add(it.id);
@@ -1221,9 +1221,11 @@ const nest = { items: [], rooms: nestRaw.rooms ?? {}, ranks: nestRaw.ranks ?? []
       if (!it[k]) { if (must) errors.push(`${at}.${k}: 缺少文字`); }
       else if (len(it[k]) > max) errors.push(`${at}.${k}: ${len(it[k])} 字，超过 ${max} 字（${it[k]}）`);
     }
-    if (!["book", "music", "art", "sport", "live", "cozy", "house"].includes(it.shop)) errors.push(`${at}.shop: book / music / art / sport / live / cozy / house`);
+    if (!["book", "music", "art", "sport", "live", "cozy", "house", "folk"].includes(it.shop)) errors.push(`${at}.shop: book / music / art / sport / live / cozy / house / folk`);
+    if ((it.shop === "folk") !== !!it.folk || (it.folk && (it.price !== undefined || it.keep || it.big || it.slot !== `folk${it.folk}` || !new RegExp(`^fk_${it.folk}_`).test(it.flag ?? "")))) errors.push(`${at}: 街坊给的写 shop: folk、folk 是谁、slot: folk<谁>、flag: fk_<谁>_…，不写价`);
+    if (it.folk) it.price = 0;
     if ((it.shop === "house") !== !!it.house || (it.house && (it.slot !== "house" || !nestRaw.rooms?.[it.house] || it.minAge < 30))) errors.push(`${at}: 房子要 shop、slot 都写 house，house 写 rooms 里有的图，三十岁起`);
-    if (!num(it.price, 1, it.house ? 1000 : 200)) errors.push(`${at}.price: 1~200 块（房子 1000）`);
+    if (!it.folk && !num(it.price, 1, it.house ? 1000 : 200)) errors.push(`${at}.price: 1~200 块（房子 1000）`);
     if (!Number.isInteger(it.minAge) || it.minAge < 3) errors.push(`${at}.minAge: 三岁以上的整数`);
     if (it.from !== undefined && !(Number.isInteger(it.from) && it.from >= 1900 && it.from <= 2100)) errors.push(`${at}.from: 年份`);
     if (!num(it.nice, 0, 20)) errors.push(`${at}.nice: 0~20`);
@@ -1270,7 +1272,7 @@ const nest = { items: [], rooms: nestRaw.rooms ?? {}, ranks: nestRaw.ranks ?? []
   }
   for (const [k, must] of [["own", ["{a}", "{who}"]], ["gift", ["{a}", "{who}", "{ta}"]], ["again", ["{a}", "{who}"]]]) if (!nest.kept[k] || len(nest.kept[k]) > 50 || must.some((x) => !nest.kept[k].includes(x))) errors.push(`nest.kept.${k}: 带 ${must.join("、")}，50 字以内`);
   if (!nest.chip.includes("{ta}")) errors.push("nest.chip: 带 {ta}");
-  for (const f of ["nest_gift", "nest_gifted", "nest_both", "nest_house", "nest_moved", "nest_kept"]) produced.add(f); // server/src/nest.ts 打的
+  for (const f of ["nest_gift", "nest_gifted", "nest_both", "nest_house", "nest_moved", "nest_kept", "nest_folk"]) produced.add(f); // server/src/nest.ts 打的
 }
 // ---------- 本事（skills.yaml，规则在 server/src/skill.ts，说明见 docs/SKILLS.md） ----------
 // 学到手是标记 sk_<id>。lines 和年代大事一样编进关口选项的 eraLines（等关口读完，在年代那一节后面编）；
@@ -1637,6 +1639,7 @@ const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项:
 const work = readWork({ careers: load("careers.yaml") ?? [], shops: load("shops.yaml") ?? [], pupils: load("pupils.yaml") ?? [], greats: load("greats.yaml") ?? {}, forks: load("forks.yaml") ?? {}, pursuits: pursuits.list, produced, errors, checkKeys });
 // ---------- 街坊朋友（folk.yaml，规则在 server/src/folk.ts，说明见 docs/FOLK.md） ----------
 const folk = load("folk.yaml") ?? {};
+for (const it of nest.items) if (it.folk && !(folk.folks ?? []).some((f) => f.id === it.folk && (it.flag === `fk_${f.id}_3` || Object.keys(f.mems ?? {}).some((m) => it.flag === `fk_${f.id}_${m}`)))) errors.push(`nest.items#${it.id}: 没有这个街坊，或者 flag 不是处到第三层、也不是为 TA 做过的事（mems）`);
 {
   const at = "folk.yaml", F = folk, num = (x, lo, hi) => typeof x === "number" && x >= lo && x <= hi;
   const text = (w, t, max) => { if (typeof t !== "string" || !t.trim() || [...t].length > max) errors.push(`${w}: 1 ~ ${max} 个字（${t}）`); else if (/她|(?<!吉)他/.test(t)) errors.push(`${w}: 不写他 / 她，直接写名字（${t}）`); };

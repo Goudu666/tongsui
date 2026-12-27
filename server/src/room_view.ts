@@ -128,7 +128,7 @@ function snapshot(s: LifelineMatch, role: Role) {
     // 封着的字（sealed.ts）一个都不许漏出去，只走 sealedView()
     // 背后贴的条（back.ts）、起的外号（nick.ts）：各人看得见的那一份走 OP.BACK、OP.NICK（room_prank.ts），这儿一个字不带
     // duet 不原样给：里面有「对门当年猜我会选什么」，只走 duetView()
-    if (k === "rng" || k === "seed" || k === "world" || k === "duet" || k === "sealed" || k === "back" || k === "nick" || k === "tell" || k === "free") continue; // free：停下来的日子，走 WORLD
+    if (k === "rng" || k === "seed" || k === "world" || k === "duet" || k === "sealed" || k === "back" || k === "nick" || k === "tell" || k === "free" || partHides(k)) continue; // free：停下来的日子，走 WORLD
     view[k] = k === "persons" ? pursuitSight(life.persons) : (life as any)[k]; // 爱好里各条线自己的一格不带（pursuit.ts）
   }
   // 生在几等人家、住哪儿（birth.ts）：投胎页上头那一条、对门牌子上「TA 住哪儿」读它。只加了可选字段
@@ -137,6 +137,7 @@ function snapshot(s: LifelineMatch, role: Role) {
   view.knock = knockOf(life); // 敲三下（knock.ts）：投胎那会儿还没有 WORLD，安装包看这一栏知道这台服务器认 KNOCK、隔壁小床敲过没有
   view.said = natureView(life, role); // 性子（nature.ts）：TA 说了我什么，两个人都说了才给
   view.tell = tellView(s.record.life!, CONTENT, role); // 亲口告诉 TA（tell.ts）：有这一栏的服务器才认 TELL，没有正在说的是 null
+  partSights(life, CONTENT, role, view); // 自由日子的几个口子（parts.ts）各自愿意给这个人看的
   view.keep = keepView(life, role); // 留一天（keep.ts）：TA 留的是哪天，走完了才给
   view.abode = { qing: birthHomeOf(life, "qing"), mei: birthHomeOf(life, "mei") };
   if (life.phase !== "roll") view.duet = duetView(life, role);
@@ -309,7 +310,7 @@ function worldView(s: LifelineMatch) {
   var ev = w.event ? { eventId: w.event.eventId, kind: w.event.kind, roles: w.event.roles, chosen: { qing: !!w.event.choices.qing, mei: !!w.event.choices.mei }, tandem: tandemView(CONTENT, w.event), duo: duoView(life, CONTENT, w.event) } : null;
   // tick：服务器时间轴（每秒 TICK_RATE 跳），客户端按它做插值缓冲
   // bond 一项一项写：局面里的对象每一跳键的先后不一定（goja 里是 Go 的 map），原样交出去 worldDelta 会当成变了
-  return {
+  return partViews(life, CONTENT, {
     tick: s.tick, minute: Math.floor(w.minute), slot: w.slot, ready: worldReadyView(life), playing: w.playing, wait: Math.floor(w.wait), rest: w.rest, actors: actors, needs: needs, money: money, event: ev, bond: { sync: life.bond.sync, close: life.bond.close, distance: life.bond.distance }, hints: hints,
     stats: stats, fine: fine, eff: eff, goals: goals, tracks: tracks,
     // 纸带：这一章，和今天的「下一件事」（主线，story.ts）
@@ -346,5 +347,5 @@ function worldView(s: LifelineMatch) {
     // 等谁、还有几秒影子替他定；still：日子停着（走了的那个人在看，活着的那个人不在）。只加了可选字段，PROTOCOL_VERSION 不动
     hold: holdView(s),
     still: !life.free && !s.record.life!.tell && !roomRuns(s, life) && !roomPens(s).length && !sideStill(s), // 有人对着纸写字、两个人在楼顶看天也停着，那不是「等 TA 回来」（谁在写走 SEALED 的 pen）
-  };
+  });
 }

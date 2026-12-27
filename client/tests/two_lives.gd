@@ -486,6 +486,19 @@ func _do_hobby() -> bool:
 		if _now() - float(_hobby.at) < 1.0 + think:
 			return true
 		_hobby.at = _now()
+		if h._page == "aims":  # 盼头那一页：这辈子那一格换一样，换上了就关
+			var aims: RefCounted = h.part("aims")
+			var could: Array = h.T.list(aims.pool.get("life"))
+			var want := str(_hobby.get("aim", ""))
+			if want != "" and str(h.T.list(aims.mine().get("life"))[0]) == want:
+				_log("盼头换上了：%s" % str(aims.mine().life[1]))
+				m._close_modal()
+			elif want == "" and not could.is_empty():
+				_hobby["aim"] = str(could[-1][0])
+				for t in m.modal_body.find_children("*", "BaseButton", true, false):
+					if t.get("row") is Array and t.row[0] == could[-1][0]:
+						t.pressed.emit()
+			return true
 		if str(_hobby.id) != "" and h._pick != str(_hobby.id):
 			h._pick = str(_hobby.id)
 			h._line = str(h.T.hobby(m.content, h._pick).get("line", ""))
@@ -507,6 +520,11 @@ func _do_hobby() -> bool:
 	if m.modal.visible:
 		return false
 	if h.on():
+		if h.part("aims").board.visible and not _hobby.has("aim") and int(h._me().get("k", 0)) >= 2:
+			_hobby["aim"] = ""
+			_hobby.at = _now()
+			h.part("aims").board.pressed.emit()
+			return true
 		if int(h.state.day) > int(_hobby.days) and _now() - float(_hobby.at) > 5.0:
 			_hobby.at = _now()
 			_hobby.done = true
@@ -532,6 +550,7 @@ func _hobby_log(h: Control) -> void:
 		return
 	_hobby["seen"] = sig
 	var last: Variant = me.get("last")
+	_say("aims", {"mine": h.part("aims").mine(), "board": h.part("aims").board.rows.map(func(r): return "%s %s" % [r[1], r[3]])})
 	_say("round", {"day": h.state.day, "min": h.state.min, "id": me.id, "way": me.way, "k": me.k, "row": h.T.row(h.mine, str(me.id)), "last": last, "stats": m.last_world.get("fine"), "wall": me.get("wall")})
 	if last is Dictionary and (last.get("lv") != null or last.get("made") is Dictionary):
 		_shot("hobby")

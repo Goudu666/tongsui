@@ -33,7 +33,7 @@
 
 ## 3. 内容怎么写
 
-一条线一个文件：`study.yaml`、`read.yaml`、`music.yaml`、`paint.yaml`、`sport.yaml`。写完 `npm run content`，写错了会一条一条指出来。
+一条线一个文件，有哪几条线、叫什么、摆在第几个，写在 `common.yaml` 的 `lines` 里（最多八条）；服务器和客户端都从那儿读，添一条线不改代码。写完 `npm run content`，写错了会一条一条指出来。
 
 ```yaml
 - id: guitar                 # 小写字母和数字，全仓库不重，定了别改
@@ -129,7 +129,8 @@ interface PursuitCtx { s: LifeState; c: Content; role: Role; id: string; way: Pu
 - 间隔和等多久按平常快慢算，快进不会问得更勤。近来问过的六件先不问，问完一圈从头来；一多半问的是手上正做的那条线。
 - 只问人自己点着做的，替自己过日子的那个不问。写到 TA 的（`duo: true`），对门是真人又正忙着就不来，不替真人说话。
 - 内容在 [`content/pursuits/asks.yaml`](../content/pursuits/asks.yaml)，一条线至少三件，写法在文件头上。
-- 消息：c→s `{ pick: 0 | 1 }`；`WORLD.free.knock` 是 `{ role, id, text, options }`。记在 `LifeState.free`，答完的那一句走 `visit`，带着 `role`，只给答的人看。
+- 底边一次只问一件，口子（第 7 节）的话也排这个队：一半的回数让给它们，别老是同一家。等不得的（`now`）马上摆，十分钟最多插一回，插了平常那回就往后挪，合起来一小时十回上下；真人叫的（`ta`）不受这条管。
+- 消息：c→s `{ pick: 0 | 1 }`；`WORLD.free.knock` 是 `{ role, id, text, options, part?, who? }`。记在 `LifeState.free`，答完的那一句走 `visit`，带着 `role`，只给答的人看。
 
 ## 3d. 节奏，怎么量
 
@@ -182,9 +183,12 @@ interface PursuitCtx { s: LifeState; c: Content; role: Role; id: string; way: Pu
 | c→s | `{ wall: "grind" \| "ask" \| "leave" }` | 卡住了，怎么过 |
 | c→s | `{ pick: 0 \| 1 }` | 有人来问，挑哪一样 |
 | c→s | `{ near: true }` | TA 叫我过去听、过去画，这就去 |
+| c→s | `{ part: 口子的名字, … }` | 口子自己的消息（第 7 节），平常日子里也收 |
 | c→s | `{ spd: 1 \| 3 \| 7 }` | 快慢。两个人都在就照慢的那个 |
 | s→c | `{ ask: "duo", by, id, way }` | TA 叫你一起做 |
 | s→c | `{ ask: "near", by, id, way }` | TA 要弹给你听、写了等你来画 |
+| s→c | `{ part, reply }` | 口子回给发的人的那一份 |
+| s→c | `{ done: { days, rows } }` | 接着往前过那一下：停了几天，练得最多的三样各 `[哪样, 几轮, 做成几样, 从几级, 到几级]` |
 
 别的都在 `WORLD` 里：`free`（停着没有、第几天、几点、谁在做什么、这一轮走到哪儿、刚过的那一轮长了什么）和 `pursuit`（各样几级、离下一级几成）。有 `free` 这一栏的服务器才认 51。
 协议和存档版本都不抬：`Person.pursuits`、`LifeState.free`、`LifeState.works` 都是可选字段。
@@ -199,3 +203,55 @@ interface PursuitCtx { s: LifeState; c: Content; role: Role; id: string; way: Pu
 - **头顶那行字**：自己的不写（顶上那条已经写着），TA 的写做法自己的名字，不写借来的那件行动。
 - `world_view` 上的 `free_now`、`pursuit` 是 WORLD 那两栏的原样，3D 小人照它挑动作、看手上几分功夫（[`MOTION.md`](MOTION.md)）。成员不能叫 `free`，和引擎的 `Object.free` 撞名。
 - 出图：`tools/shots/free.gd`；单测：`client/tests/unit_free.gd`。
+
+## 7. 往里接一条线：口子（`server/src/parts.ts`、`client/scripts/pursuit/part.gd`）
+
+工作、家、街坊、两个人、盼头都长在停下来的日子里。每样一个自己的文件，两头名字一样：`server/src/part_<名>.ts` 和 `client/scripts/pursuit/parts/<名>.gd`。里头填几个钩子，没填的当没有；`free.ts`、`room_free.ts`、`free_ui.gd` 不用改。
+
+| 服务器这头 | 什么时候叫 |
+| --- | --- |
+| `tick(s, c, sec, min)` | 每一跳。`sec` 现实里几秒，`min` 钟上几分钟，天黑那几秒 `min` 是 0。只数时间 |
+| `round(x)` `dawn` `turn` | 做完一轮；停着的日子天亮；主线翻过一天（平常日子里也来） |
+| `asks` `picked` `visits` | 来问一句；答了第几样；飘过一句不用答的。字当场拼好也行 |
+| `boost` `rest` `cant` `like` | 熟练度乘几（几个口子乘起来最多 1.3）；吃、歇、睡多恢复多少；这种做法他做不做得了；没人管的时候多挑它几分 |
+| `aims` | 交给盼头的候选：`{ id, span, name, have, need, unit, do, done }` |
+| `view` `sight` `keep` | `WORLD.part_<名>`，两个人同一份；快照里只给一个人看的 `part_<名>`；`LifeState` 上归你的那几栏，不原样发 |
+| `hear(s, c, role, body)` `reply` | 客户端发来的 `{ part, … }`，返回字是做不了的原因；没说不行就把 `reply` 给的那份只回给他（客户端 `on_reply`），要翻一页才算得出来的放这儿 |
+| `repair` | 存档里悬着的旧 id 在这儿摘 |
+
+打发人去办件小事再回来接着做：`freeSend(s, c, role, 去哪儿, 借哪件行动的动作, 几秒, 顶上那条写什么)`。
+
+| 客户端这头 | 摆在哪儿 |
+| --- | --- |
+| `setup()` | 造好以后叫一回。要常驻一块小东西的在这儿 `ui.add_child` |
+| `tab()` `fill(box)` | 「想做点什么」页顶上多一个签，点开是自己的一页。改了东西叫 `ui.refill()` |
+| `fill_line(box)` | 线上写了 `page` 的，点那条线摆自己的；还想摆原来那一段就叫 `ui.fill_hobbies(box)` |
+| `note()` | 做着的时候顶上那条底下一张小签，最多三张，摆不下就不摆 |
+| `lock(hobby, way)` | 这种做法摆成灰的，写什么。和服务器的 `cant` 要一致 |
+| `ui.drop(card, 秒)` | 摆一张大点的卡：排队，从底边升上来，几秒自己收 |
+| `on_state(was)` `on_sight(mine)` `tick` `send(body)` | 换了一份、快照里自己那份、每一帧、发消息 |
+
+一条线自己的爱好照旧写 `content/pursuits/<线>.yaml`，过一轮的规则写 `pursuit_<线>.ts`（工作那条叫 `pursuit_job.ts`，`pursuit_work.ts` 是作品）。线上写了 `pay` 的，挣的钱照自己那张表一年封一回，和别的爱好分开。
+
+规矩：不替真人说话；屏幕底边只有问话那一处，别自己摆按钮、弹卡；玩法状态都在 `LifeState` 里；随机只用 `freeRand`。钩子一个个走一遍的测试在 `pursuit.test.mjs` 的 3h。
+
+## 8. 盼头和脾气
+
+### 盼头（`server/src/part_aims.ts`、`parts/aims.gd`、`content/pursuits/aims.yaml`）
+
+停下来的日子里，左上角一直挂着三样想做成的事：**眼前**（十分钟里做得成）、**这几年**（十来分钟到半个钟头，或者得长几岁）、**这辈子**（一个钟头往上）。各写到了几成：手上正做着它的写「再 3 分钟」，数得出件数的写「2/10」。过了八成，条的那头亮一盏灯。
+
+- **不用管它。** 空了一格自己补：照手上在做的、快成了的、合脾气的、别和另一格挤在一条线上来挑。做成一样，下一样当场就在那儿。五分钟没动的换一样提；换了事做，才起头的也跟着换。
+- **想管就点开。** 每格六样能换，自己挑的一直留到做成。挂着的点一下就去做。
+- 眼前：再练一级开什么，或者搁着做了三成以上的那几件。这几年：隔一级往上能做成的头一样，或者五级、八级、十级。这辈子写在 `aims.yaml`，三种算法（做成哪一样、攒够几件、几样练到几级）。进度从练到能做那天之前就开始数，所以头一天就看得见在动。
+- 眼前的成了，在那一行上亮一下；这几年的、这辈子的升一张卡，这辈子的进长卷、打标记 `aim_life` 和自己的 id。做成过的不再冒出来。
+- 口子从 `aims` 交候选，`id` 带自己的名字开头（`work:raise`），做成那一刻 `have >= need` 的那条还得交着，下一回再收。
+- 存在 `Person.aims`、`aimed`，都可选。候选不存，两秒数一回。
+
+### 脾气（`server/src/temper.ts`，数在 `aims.yaml` 的 `tempers`、`talents`）
+
+没人管的那个（电脑陪着的、照着心思过的）照自己的性子挑：[性子](NATURE.md)头一样算足、第二样六成，还看不出来的时候照天赋。胆子大的多半在外头跑、坐不住；沉得住气的能画一下午。一样做够了 `stay` 轮、手上这件也做成了，就换一样；心里惦记着的（盼头）多几分。人点了什么就做什么，脾气不插手。
+
+### 接着往前过
+
+按下去摆一张单子：停了几天、练得最多的三样从几级到几级、还惦记着什么。八秒自己收，点一下也收。本事今年长满了，那颗按钮底下写「往前又能长」。

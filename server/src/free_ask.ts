@@ -2,11 +2,18 @@
 // 不挑就过去了，手上的活一直没停。纯函数；掷骰子用 freeRand，不动主线的随机数。
 
 interface FreeAskOption { label: string; text: string; mood?: number; money?: number; spark?: boolean; xp?: number; close?: number }
-interface FreeAskDef { id: string; line?: string; ages?: [number, number]; lv?: number; duo?: boolean; text: string; options: FreeAskOption[] }
+/** p 只在练这样爱好的时候问。now、wait 只有口子（parts.ts）用：now 马上摆，不等那八九分钟（十分钟最多插一回，ta 是真人叫的，不受这条管）；wait 自己定摆几秒；who 来的是谁，原样发给客户端 */
+interface FreeAskDef { id: string; line?: string; p?: string; now?: boolean; ta?: boolean; wait?: number; who?: string; ages?: [number, number]; lv?: number; duo?: boolean; text: string; options: FreeAskOption[] }
 interface PursuitContent { asks: FreeAskDef[] }
 interface FreeState {
   /** 正等着谁答：left 还等几秒 */
-  knock?: { n: number; id: string; role: Role; left: number };
+  knock?: { n: number; id: string; role: Role; left: number; /** 口子当场拼的那件：谁的，原样存着 */ part?: string; def?: FreeAskDef };
+  /** 口子那边等不得的，隔几秒看一回 */
+  nextNow?: number;
+  /** 还要多久才能再插一件急事 */
+  hushNow?: number;
+  /** 上一回是哪个口子来问的，下一回先让别家 */
+  lastPart?: string;
   nextKnock?: number;
   /** 近来问过的，别老问那几件 */
   knocked?: string[];
@@ -17,8 +24,30 @@ var ASK_GAP = [450, 570];
 var ASK_WAIT = 50;
 var ASK_KEEP = 6;
 
-function freeAskOf(c: Content, id: string): FreeAskDef | null {
+/** 口子的急事多久看一回；问过一件以后歇多久；急事自己多久才能再插一回，插了以后平常那回至少再等多久。合起来一小时十回上下 */
+var ASK_LOOK = 2;
+var ASK_NOW = 45;
+var ASK_HOT = 600;
+var ASK_PUSH = 270;
+
+function freeAskOf(s: LifeState, c: Content, id: string): FreeAskDef | null {
+  var k = s.free && s.free.knock;
+  if (k && k.id === id && k.def) return k.def;
   return c.pursuits!.asks.filter(function (a) { return a.id === id; })[0] || null;
+}
+
+/** 口子那边这会儿想问这个人的 */
+function freeAskParts(s: LifeState, c: Content, role: Role): { key: string; def: FreeAskDef }[] {
+  return lifeParts().reduce(function (out: { key: string; def: FreeAskDef }[], p) {
+    return out.concat((p.asks ? p.asks(s, c, role) : []).map(function (a) { return { key: p.key, def: a }; }));
+  }, []);
+}
+
+function freeAskPut(s: LifeState, role: Role, a: FreeAskDef, part?: string): void {
+  var f = s.free!, d = f.who[role];
+  f.knocked = (f.knocked || []).concat([a.id]).slice(-ASK_KEEP);
+  f.knock = { n: d ? d.k : 0, id: a.id, role: role, left: a.wait || ASK_WAIT };
+  if (part) { f.knock.part = part; f.knock.def = a; f.lastPart = part; }
 }
 
 /** 走一跳：到点了就挑一件问。只问人点着做的，替自己过日子的那个不问 */
@@ -26,8 +55,25 @@ function freeAskTick(s: LifeState, c: Content, sec: number): void {
   var f = s.free!;
   if (f.knock) {
     f.knock.left -= sec;
-    if (f.knock.left <= 0 || !f.who[f.knock.role]) delete f.knock;
+    if (f.knock.left <= 0 || (!f.knock.part && !f.who[f.knock.role]) || !freeAlive(s, f.knock.role)) { delete f.knock; f.nextNow = ASK_NOW; }
     return;
+  }
+  // 等不得的：手上没活的人也问得着
+  if (f.hushNow) f.hushNow = Math.max(0, f.hushNow - sec);
+  f.nextNow = (f.nextNow === undefined ? ASK_LOOK : f.nextNow) - sec;
+  if (f.nextNow <= 0) {
+    f.nextNow = ASK_LOOK;
+    for (var i = 0; i < ROLES.length; i++) {
+      var who = ROLES[(i + f.day) % 2], own0 = f.who[who];
+      if (!freeAlive(s, who) || (own0 && (own0.self || own0.err))) continue;
+      var hot = freeAskParts(s, c, who).filter(function (x) { return !!x.def.now && (!!x.def.ta || !f.hushNow); })[0];
+      if (hot) {
+        freeAskPut(s, who, hot.def, hot.key);
+        if (!hot.def.ta) f.hushNow = ASK_HOT;
+        f.nextKnock = Math.max(f.nextKnock || 0, ASK_PUSH);
+        return;
+      }
+    }
   }
   if (f.nextKnock === undefined) f.nextKnock = ASK_GAP[0] * 0.6;
   f.nextKnock -= sec;
@@ -36,42 +82,50 @@ function freeAskTick(s: LifeState, c: Content, sec: number): void {
   if (!roles.length) { f.nextKnock = 20; return; }
   var role = roles[Math.floor(freeRand(s) * roles.length)], d = f.who[role]!, line = pursuitFind(c, d.id)!.line, age = lifeAgeAt(s.turn), lv = pursuitLv(s.persons![role], d.id);
   var past = f.knocked || [], other = lifeOther(role), ta = f.who[other];
+  f.nextKnock = ASK_GAP[0] + freeRand(s) * (ASK_GAP[1] - ASK_GAP[0]);
+  // 口子那边有话（街坊、同事、家里），一半让给它们
+  var theirs = freeAskParts(s, c, role).filter(function (x) { return !x.def.now && past.indexOf(x.def.id) < 0; }), fresh = theirs.filter(function (x) { return x.key !== f.lastPart; });
+  if (fresh.length) theirs = fresh; // 别老是同一家
+  if (theirs.length && freeRand(s) < 0.5) { var t = theirs[Math.floor(freeRand(s) * theirs.length)]; freeAskPut(s, role, t.def, t.key); return; }
   // 写到 TA 的那几件：对门是真人、手上正忙着，就别替 TA 说话
   var both = freeAlive(s, other) && (!ta || !!ta.self);
   var may = c.pursuits!.asks.filter(function (a) {
-    return (!a.line || a.line === line) && (!a.ages || (age >= a.ages[0] && age <= a.ages[1])) && lv >= (a.lv || 0) && (!a.duo || both);
+    return (!a.line || a.line === line) && (!a.p || a.p === d.id) && (!a.ages || (age >= a.ages[0] && age <= a.ages[1])) && lv >= (a.lv || 0) && (!a.duo || both);
   });
   var can = may.filter(function (a) { return past.indexOf(a.id) < 0; });
   if (!can.length) can = may; // 能问的都问过一圈了，从头来
-  f.nextKnock = ASK_GAP[0] + freeRand(s) * (ASK_GAP[1] - ASK_GAP[0]);
   if (!can.length) return;
-  var own = can.filter(function (a) { return !!a.line; });
+  var own = can.filter(function (a) { return !!a.line || !!a.p; });
   if (own.length && freeRand(s) < 0.7) can = own; // 一多半认得手上在做什么
-  var a = can[Math.floor(freeRand(s) * can.length)];
-  f.knocked = past.concat([a.id]).slice(-ASK_KEEP);
-  f.knock = { n: d.k, id: a.id, role: role, left: ASK_WAIT };
+  freeAskPut(s, role, can[Math.floor(freeRand(s) * can.length)]);
 }
 
 /** 答一样。做不了返回原因 */
 function freeAskPick(s: LifeState, c: Content, role: Role, at: number): string | null {
   var f = s.free, k = f && f.knock;
   if (!f || !k || k.role !== role) return null;
-  var a = freeAskOf(c, k.id), o = a && a.options[at], p = s.persons![role], d = f.who[role];
-  if (!a || !o || !d) return null;
+  var a = freeAskOf(s, c, k.id), o = a && a.options[at], p = s.persons![role], d = f.who[role];
+  if (!a || !o || (!d && !k.part)) return null;
   if (o.money && p.money + o.money < 0) return "兜里不够";
   if (o.money) p.money = Math.round((p.money + o.money) * 10) / 10;
   if (o.mood) lifeApplySelf(p, { mood: o.mood });
   if (o.close) lifeApplyBond(s, c, { close: o.close });
-  if (o.spark) d.spark = Math.max(d.spark, c.pursuits!.spark.rounds);
-  if (o.xp) d.gift = (d.gift || 0) + o.xp; // 跟下一轮一起涨：升了级，横幅和新做法才跟得上
+  if (o.spark && d) d.spark = Math.max(d.spark, c.pursuits!.spark.rounds);
+  if (o.xp && d) d.gift = (d.gift || 0) + o.xp; // 跟下一轮一起涨：升了级，横幅和新做法才跟得上
   delete f.knock;
-  f.visit = { n: (f.visit ? f.visit.n : 0) + 1, text: o.text, role: role };
+  f.nextNow = ASK_NOW;
+  if (o.text) f.visit = { n: (f.visit ? f.visit.n : 0) + 1, text: o.text, role: role };
+  var part = k.part && partFind(k.part);
+  if (part && part.picked) part.picked(s, c, role, a.id, at);
   return null;
 }
 
 /** 给客户端的：谁、问什么、两样怎么写 */
 function freeAskView(s: LifeState, c: Content): any {
-  var k = s.free && s.free.knock, a = k && freeAskOf(c, k.id);
+  var k = s.free && s.free.knock, a = k && freeAskOf(s, c, k.id);
   if (!k || !a) return null;
-  return { role: k.role, id: a.id, text: a.text, options: a.options.map(function (o) { return o.money && o.money < 0 ? o.label + " · 花 " + -o.money : o.label; }) };
+  var out: any = { role: k.role, id: a.id, text: a.text, options: a.options.map(function (o) { return o.money && o.money < 0 ? o.label + " · 花 " + -o.money : o.label; }) };
+  if (k.part) out.part = k.part;
+  if (a.who) out.who = a.who;
+  return out;
 }

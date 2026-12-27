@@ -1115,6 +1115,7 @@ function lifeEndDay(s: LifeState, c: Content): LogEntry[] {
 
   sportNight(s, c); // 伤着的，过了这一天就养好了（sport.ts）
   s.turn += 1;
+  partTurn(s, c); // 自由日子的几个口子（parts.ts）跟着过一天
   knockDawn(s);
   // 朝下一道关挪了多少（「再过一天」的钩子：照这样还要几个日子）
   for (var gi = 0; gi < ROLES.length; gi++) {

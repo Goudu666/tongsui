@@ -10,6 +10,7 @@ extends "res://scripts/world3d/motion3d.gd"
 const Kit := preload("res://scripts/world3d/kit3d.gd")
 const Build := preload("res://scripts/world3d/build3d.gd")
 const Pack := preload("res://scripts/world3d/person_pack.gd")
+const Friend := preload("res://scripts/world3d/friend3d.gd")
 const BODY := preload("res://shaders/3d/figure.gdshader")
 const FACE := preload("res://shaders/3d/figure_face.gdshader")
 const HAIR := preload("res://shaders/3d/figure_hair.gdshader")
@@ -167,6 +168,7 @@ static func _model(id: String) -> Dictionary:
 
 
 static func _home(id: String) -> String:
+	id = Friend.body(id)
 	return HUMANS if humans and dir_path.begins_with("res://") and ResourceLoader.exists(HUMANS + id + ".glb") else dir_path
 
 
@@ -240,6 +242,8 @@ static func trim(keep: int) -> void:
 ## 从文件读一个人，身上那一身放在 worn 里。可能在后台线程上跑，这里不许写静态变量
 static func _read(id: String, season := "") -> Dictionary:
 	var home := _home(id)
+	var face := Friend.face(id)      # 有名有姓的街坊：借这副身子，换一颗自己的头
+	id = Friend.body(id)
 	var scene: Node
 	var from_res := home.begins_with("res://")
 	if from_res:
@@ -273,9 +277,14 @@ static func _read(id: String, season := "") -> Dictionary:
 		if m.tex_iris == null:                         # 主角一辈子一双眼睛，五个岁数用同一张（mei_iris、qing_iris）；街坊没有自己的用 folk_iris
 			m.tex_iris = _picture(home.path_join(id.get_slice("_", 0) + "_iris"), from_res)
 		m.lut = load("res://art3d/figures/skin_lut.png")
+		if face != "":
+			Friend.put(m, face, LEAN if lean else {})
+			meta = m.meta
 		m.lid = _lid(m)
 		var wear := _wear_of(home, id, from_res, meta.joints, m)
 		m.hair = wear.hair
+		if m.has("own_hair"):
+			m.hair = {"mesh": m.own_hair.mesh, "tones": m.own_hair.tones, "cards": wear.hair.cards}
 		var packs := {}                                # 衣服的包跟着衣服走，换季一起让出来
 		if m.get("packs", {}).has("cloth"):
 			packs.cloth = m.packs.cloth
@@ -306,6 +315,7 @@ static func _lid(m: Dictionary) -> float:
 ## 季节前头可以带家境（means3d.gd）：rich_winter、poor_summer、rich。富贵、清贫的春秋那身不带季节，就叫 <名字>_rich；
 ## 这个岁数没做那身的，先看家境的春秋那身能不能顶上（夏天不行，热），再退回平常的季节衣服
 static func outfit(id: String, season: String) -> String:
+	id = Friend.body(id)
 	if season == "" or not humans:
 		return id
 	var means := season.get_slice("_", 0)
@@ -362,6 +372,12 @@ static func _fitted(body: Dictionary, home: String, one: String, wear: Dictionar
 				packs.skin.erase("near_mesh")
 				packs.skin.hide = hide
 		parts.append(q)
+	if body.has("friend"):
+		wear.cloth.mesh = Friend.alter(wear.cloth.mesh, wear.cloth.skin, body.friend)
+		if packs.has("cloth"):
+			packs.cloth = (packs.cloth as Dictionary).duplicate()
+			packs.cloth.erase("near_mesh")
+			packs.cloth.alter = [wear.cloth.skin, body.friend]
 	parts.append(["cloth", wear.cloth.mesh, wear.cloth.skin])
 	if wear.has("bare"):
 		parts.append(["bare", wear.bare[0], wear.bare[1]])
@@ -407,6 +423,8 @@ func sharpen(on: bool) -> void:
 			pack.near_mesh = Pack.open(pack, "near")
 			if pack.has("hide"):
 				pack.near_mesh = _cut(pack.near_mesh, pack.hide)
+			if pack.has("alter"):
+				pack.near_mesh = Friend.alter(pack.near_mesh, pack.alter[0], pack.alter[1])
 		for mi: MeshInstance3D in _worn.get(key, []):
 			if not mi.has_meta("far_mesh"):
 				mi.set_meta("far_mesh", mi.mesh)
@@ -600,7 +618,14 @@ func _assemble_human(m: Dictionary) -> void:
 		_worn[q[0]] = _worn.get(q[0], []) + [mi]
 		_skel.add_child(mi)
 	if not m.hair.is_empty() and not mats.has("locks"):
-		_wear_hair(m.hair, big, m.cloth.get("under", []))
+		_wear_hair(m.hair, big * k, m.cloth.get("under", []) if not m.has("friend") or not m.friend.bare else [])
+	if not (m.get("extra", {}) as Dictionary).is_empty():      # 自己的眼镜、草帽
+		var own := _toon(Color.WHITE)
+		own.set_shader_parameter("pal", m.extra.pal)
+		own.set_shader_parameter("prop", 0.0)
+		var worn := _mesh(j.head, m.extra.mesh, own)
+		worn.name = "extra"
+		worn.basis = (_twist.head as Basis).inverse().scaled(Vector3.ONE * big * k)
 	if mats.has("cloth"):
 		hem = Hem.new()
 		hem.mat = mats.cloth
@@ -1127,6 +1152,8 @@ func _build_prop(kind: String) -> void:
 		_:
 			if kind in Ware.KINDS:
 				Ware.build(self, kind, n)
+			elif kind in Works.KINDS:
+				Works.build(self, kind, n)
 			else:
 				Gear.build(self, kind, n)
 	_layers(n)

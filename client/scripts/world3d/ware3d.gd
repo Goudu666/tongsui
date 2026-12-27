@@ -4,7 +4,7 @@ extends RefCounted
 ## 数都是「身高的几分之几」。灶台、花架子的原点在地上、东西正中；手里拿的，原点是攥着的地方。
 const Kit := preload("res://scripts/world3d/kit3d.gd")
 const Gear := preload("res://scripts/world3d/gear3d.gd")
-const PATH := "res://art3d/props/ware.res"
+const PATH := "res://art3d/props/%s.res"        ## ware 是过日子的，trade 是干活的（works3d.gd）
 const KINDS := ["own_range", "own_rack", "wok", "cleaver", "ladle", "can", "trowel", "snips"]
 
 const COUNTER := Vector3(0.60, 0.480, 0.200)        ## 台子：宽、多高、多深
@@ -72,10 +72,10 @@ static func build(f: Node3D, kind: String, n: Node3D) -> void:
 
 
 ## 摆一件减面来的模型。原件一个格一种颜色，用人身上那套料，和手、衣服一个打光
-static func scan(f: Node3D, n: Node3D, what: String, at: Vector3, size: float, turn: Vector3, H: float) -> MeshInstance3D:
-	if _book.is_empty():
-		_book = (load(PATH) as Resource).get_meta("ware")
-	var one: Dictionary = _book[what]
+static func scan(f: Node3D, n: Node3D, what: String, at: Vector3, size: float, turn: Vector3, H: float, book := "ware") -> MeshInstance3D:
+	if not _book.has(book):
+		_book[book] = (load(PATH % book) as Resource).get_meta("ware")
+	var one: Dictionary = _book[book][what]
 	var m: ShaderMaterial = f._toon(Color.WHITE)
 	m.set_shader_parameter("pal", one.pal)
 	m.set_shader_parameter("prop", 0.0)
@@ -124,6 +124,11 @@ static func _quiet(mi: MeshInstance3D) -> MeshInstance3D:
 	return mi
 
 
+static func _quiet_all(mi: GeometryInstance3D) -> GeometryInstance3D:
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return mi
+
+
 ## 薄片、碎块不描边：一圈黑把里头的颜色全吃了
 static func _bare(mi: MeshInstance3D) -> MeshInstance3D:
 	(mi.material_override as ShaderMaterial).next_pass = null
@@ -137,6 +142,9 @@ static func _part(n: Node3D, name: String, at := Vector3.ZERO) -> Node3D:
 	n.add_child(g)
 	return g
 
+
+## 调色板里先用哪几格：figure.gdshader 把 0 当皮肤、4 和 9 当发亮的，排到最后；12 画条纹，不能用
+const SLOTS := [1, 2, 3, 5, 6, 7, 8, 10, 11, 13, 14, 15, 9, 4, 0]
 
 ## 把一件东西底下摆着不动的零件焊成一张网格（描边的一张、不描边的一张），颜色收进调色板。
 ## 十来个零件本来一人画两遍（面和描边），焊完总共画两三遍，手机少发热。keep 是还要单独动的那几件。
@@ -169,16 +177,19 @@ static func _fuse(f: Node3D, n: Node3D, keep := []) -> void:
 					if slot < 0:
 						slot = pal.size()
 						pal.append(c)
-					st.set_uv(Vector2((slot + 0.5) / 16.0, 0.0))
+					st.set_uv(Vector2((SLOTS[mini(slot, 14)] + 0.5) / 16.0, 0.0))
 					st.set_uv2(Vector2(1.0, 0.0))
 					st.set_normal((turn * up[i]).normalized())
 					st.add_vertex(xf * at[i])
 			mi.free()
-		assert(pal.size() <= 16, "%s 焊在一块颜色超过十六种" % n.name)
-		pal.resize(16)
+		assert(pal.size() <= SLOTS.size(), "%s 焊在一块颜色超过十五种" % n.name)
+		var put := PackedVector3Array()
+		put.resize(16)
+		for i in mini(pal.size(), SLOTS.size()):
+			put[SLOTS[i]] = pal[i]
 		st.index()
 		var m: ShaderMaterial = f._toon(Color.WHITE)
-		m.set_shader_parameter("pal", pal)
+		m.set_shader_parameter("pal", put)
 		m.set_shader_parameter("prop", 0.0)
 		var one: MeshInstance3D = f._mesh(n, st.commit(), m)
 		if bare == 1:

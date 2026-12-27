@@ -1508,7 +1508,7 @@ def swept_side(sc, seed=7, front=41, long=1.25, loose=.45, part=24, peak=0.0, pu
     return g.done()
 
 
-def curtain_tail(sc, seed=15, low=True):
+def curtain_tail(sc, seed=15, low=True, beard=0.0):
     """小媳妇：中分八字刘海往两边弯，后头低低地扎一把长马尾，垂到肩胛骨。"""
     g = Groom(sc, hairline(front=42, temple=32, burn=2, ear=8, nape=-34), seed)
     g.crowd = 90.0
@@ -1525,10 +1525,12 @@ def curtain_tail(sc, seed=15, low=True):
         temple_lock(g, sd, -1.05, .12)
     crown(g, ((150, .22), (180, .26), (210, .22), (120, .20), (240, .20)), (.17, .20, .22, .21, .19, .17))
     tuft(g, [(0, -.16, -1.02), (0, -.24, -1.24), (0, -.52, -1.40), (0, -.98, -1.42), (.02, -1.46, -1.34), (.04, -1.92, -1.28), (.05, -2.30, -1.34)], [.14, .24, .33, .37, .34, .25, .13], n=9, flip=.08)
+    if beard:
+        goatee(g, beard)
     return g.done()
 
 
-def bowl(sc, seed=31, cut=2):
+def bowl(sc, seed=31, cut=2, tuft_=True):
     """锅盖头：从发旋一圈圈铺下来，齐着耳朵上沿剪一刀，刘海盖到眉毛上头，底下推得短短的。"""
     g = Groom(sc, hairline(front=48, temple=36, burn=-2, ear=10, nape=-34), seed)
     g.crowd = 90.0
@@ -1542,7 +1544,7 @@ def bowl(sc, seed=31, cut=2):
             b = a * .55 + 180 * .45 * np.sign(a) if abs(a) > 1 else a
             g.lock(g.path([(b, 84, .05 + up), (a * .9 + b * .1, 72, .17 + up), (a, 52, .24 + up), (a, 32, .25 + up), (a + r.uniform(-2, 2), e, .19 + up * .6)], 15, clear=.06), w, thick=.38, root=.35, belly=.68, tip=.42, layer=.35 + .25 * k, split=2 if k else 0, stray=0, spread=.30, lift=-.03)
     # 头顶一根不听话的
-    for a, h in ((-20, .34), (14, .26)):
+    for a, h in ((-20, .34), (14, .26)) if tuft_ else ():
         g.lock(g.path([(160, 80, .10), (a, 86, .26), (a, 80, .26 + h * .7), (a * 1.5, 70, .24 + h)], 11, clear=.08), .07, thick=.4, root=.6, belly=.35, layer=.9, split=0, stray=0)
     return g.done()
 

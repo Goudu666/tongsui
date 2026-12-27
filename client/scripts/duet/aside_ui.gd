@@ -90,15 +90,15 @@ func on_world(world: Dictionary) -> void:
 		reset()
 
 
-## 开着别的卡（收工页、上一件事的结果、整屏的年代卡和章首卡）就等它合上再递
+## 开着别的卡（收工页、上一件事的结果、整屏的年代卡和章首卡、章末挑哪天留着）就等它合上再递
 func _process(delta: float) -> void:
 	if _data.is_empty():
 		return
 	if sheet == null:
-		if not m.modal.visible and not m.drama.on and not m.fx.is_busy():
+		if not m.modal.visible and not m.drama.on and not m.fx.is_busy() and not m.keeps.busy():
 			_show()
 		return
-	sheet.visible = not m.modal.visible
+	sheet.visible = not m.modal.visible and not m.keeps.busy()
 	_in = minf(_in + delta / 0.34, 1.0)
 	var k := 1.0 - pow(1.0 - _in, 3.0)
 	var side := Kit.safe_sides(self)

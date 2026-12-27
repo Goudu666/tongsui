@@ -1386,7 +1386,7 @@ const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项:
     if (x.line !== undefined && !PURSUIT_LINES.includes(x.line)) errors.push(`${w}.line: ${PURSUIT_LINES.join(" / ")}`);
     if (x.when && !(num(x.when[0], 6, 22) && num(x.when[1], 6, 22) && x.when[1] > x.when[0])) errors.push(`${w}.when: 6 点到 22 点之间`);
     if (x.ages) ages(`${w}.ages`, x.ages);
-    for (const [, k] of (x.text ?? "").matchAll(/\{(\w+)\}/g)) if (!["work", "hours", "ta", "way", "hobby", "lv"].includes(k)) errors.push(`${w}.text: 不认得 {${k}}`);
+    for (const [, k] of (x.text ?? "").matchAll(/\{(\w+)\}/g)) if (!["work", "hours", "ta", "way", "hobby", "lv", "who", "thing", "place", "when"].includes(k)) errors.push(`${w}.text: 不认得 {${k}}`);
   }
   if (!(P.echoes?.length >= 5)) errors.push(`${at}.echoes: 至少五句`);
   if (!(P.visits?.length >= 5)) errors.push(`${at}.visits: 至少五样`);

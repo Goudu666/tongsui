@@ -486,7 +486,7 @@ function pursuitRound(s: LifeState, c: Content, role: Role, def: PursuitDef, way
     var says = duo && o.mate!.way !== "hear" && way.says.mate && freeRand(s) < 0.4 ? way.says.mate : green ? way.says.raw : way.says.good;
     // 近来说过的先不说；都说过了就安静着，手上的活还在动，不差这一句
     says = says.filter(function (x) { return !o.mute || o.mute[x] === undefined; });
-    var echo = !says.length || freeRand(s) < ECHO_ODDS ? echoSay(s, c, role, def, e, age, o.mute) : null;
+    var echo = !says.length || freeRand(s) < (e.n >= ECHO_LONG ? ECHO_ODDS_LONG : ECHO_ODDS) ? echoSay(s, c, role, def, e, age, o.mute) : null;
     if (echo) t.say = echo;
     else if (says.length) t.say = says[Math.floor(freeRand(s) * says.length)];
   }

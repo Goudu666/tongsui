@@ -23,7 +23,7 @@ const pass = (s, days, each) => { for (let m = 0; m < days * 930 && s.free; m +=
   const m = { id: "x", title: "面", text: "一", also: ["二", "三"], nth: [{ at: 5, title: "拿手的面", text: "五", flags: ["f"] }, { at: 9, text: "九", feat: true }] };
   const told = [1, 2, 3, 4, 5, 6, 9, 10].map((n) => { const t = J(G("pursuitTold")(m, n)); return [t.title, t.text, t.flags?.[0] ?? "", !!t.feat].join(); });
   assert.deepEqual(told, ["面,一,,false", "面,二,,false", "面,三,,false", "面,一,,false", "拿手的面,五,f,false", "拿手的面,三,,false", "拿手的面,九,,true", "拿手的面,一,,false"]);
-  for (const id of IDS) for (const w of hobby(id).ways) for (const x of w.makes) if (x.again) assert.ok(x.also?.length || x.nth?.length, `${id}/${x.id}：能一直出的，不许回回一句话`);
+  for (const id of IDS) for (const w of hobby(id).ways) for (const x of w.makes) if (x.again) assert.ok(x.also?.length || x.nth?.length || x.vary, `${id}/${x.id}：能一直出的，不许回回一句话`);
   const s = lifeAt(25);
   s.persons.qing.pursuits = { cook: at(3) };
   assert.equal(G("freeDo")(s, C, "qing", "cook", "ck_egg"), null);

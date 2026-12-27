@@ -66,7 +66,7 @@
 
 ## 五、怎么加
 
-- **加一首歌**：在 `mu_*_write` 底下写一条 `tag: song`。有来历的写 `requires.flags`（p_ 开头的是两个人一起过过的事），不然按岁数。歌名八个字以内、不重；`text` 写歌里的一句词，用「」。别写真歌的名字和词。
+- **加一首歌**：在 `mu_*_write` 底下写一条 `tag: song`。有来历的写 `requires.flags`（p_ 开头的是两个人一起过过的事），不然按岁数。歌名八个字以内、不重；`text` 写歌里的一句词，用「」。别写真歌的名字和词。再在 `tools/audio/songs/made.py` 照那句词谱一段曲子（一个字一个音），跑 `python3 -m songs.made <id>`。没有音频工具的话在任务板挂给 Tongsui Pt.2。
 - **加一件事**：标记用 `rx_mu_…`，打了就得有人读。要叫出歌名，`requires` 里写 `work: { tag: song }`，正文写《{work}》，歌名自己带书名号。
 - **跑**：`npm run content`、`node tools/check-events.mjs content/events/music.yaml`、`node server/test/music.test.mjs`。
 

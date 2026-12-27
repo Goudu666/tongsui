@@ -3,6 +3,8 @@ extends Node
 ##   看书   翻页那一下纸响                      画画   起稿是铅笔，上色是画笔，抬手蘸颜料就停
 ##   弹吉他、弹琴   真弹：手生磕磕绊绊，会了，手熟了，三段都是游戏的主题；弹错、调弦的时候轻下去
 ##   拉二胡、唱歌、带合唱   一样是真拉真唱，分三段；写歌是铅笔响，哼一遍的时候真哼
+##          自己写过的歌（人生里 works 那张单子，tag 是 song）各有各的曲子（sfx/made_<哪首>.ogg，tools/audio/songs/made.py）：
+##          刚写成的那一下从头响一遍；练一阵琴弹一首；台上专弹自己的；头上冒出「《哪首》」就换成哪首
 ##   乒乓球   碰拍、碰墙、落台，照 pursuit3d.gd 的球走
 ##   羽毛球 碰拍那一下照 birdie3d.gd 的单子：杀球最响最脆，吊球、往上颠的最轻；头顶球拍子先呼一声；没接着的落地
 ##   下水游泳   蹦进去、手入水、打水、蹬水、扎猛子、泼水、歇着踩水，照 swim3d.gd 溅起来的水走；呛了一口会咳
@@ -25,6 +27,9 @@ const LATE := 0.055                   ## 画出来的球拍比单子上慢这么
 const HUSH := {"strum": ["flub", "tune"], "keys": ["flub", "page"], "draw": ["measure", "lean", "dip", "smudge"],
 	"sing": ["crack", "learn", "bow"], "lead": ["cutoff"], "huqin": ["flub", "train"], "score": ["hum", "strike", "count", "aha"]}   ## 演到这几出，手不在弦上、纸上
 const THEIRS_DB := -6.0
+const DRILL := 26.0                   ## 练这么多秒，弹一首自己的
+const FANFARE := 4.0                  ## 写成一首，收尾那几个音（made_song）先响完，再从头弹
+const ASK_LIVES := 20.0               ## 点了一首，这么多秒里手上腾不出来就算了
 
 var audio: Node                       ## 声音导演
 var playing := 0.0                    ## 琴声多响（0~1）：配乐照它让开
@@ -33,6 +38,11 @@ var _was := {}                        ## 角色 → 上一帧：{what, t, …}
 var _tune: AudioStreamPlayer
 var _tune_id := ""
 var _tune_by := ""
+var _songs := {}                      ## 歌名 → {id 哪首, p 哪样乐器}：写过的歌，TA 写的也弹
+var _shelf := []                      ## 作品单子上回看见时 [几件, 末一件的号]；空的是还没看过
+var _asked := {}                      ## 角色 → [哪首, 还等几秒]：刚写成的、有人点的
+var _drilled := 0.0                   ## 练了几秒了
+var _turn := 0                        ## 弹到第几首了
 var _loops := {}                      ## 角色 → 铅笔、画笔那条循环的播放器
 
 
@@ -90,14 +100,24 @@ func watch(figs: Dictionary, me: String, where: Dictionary, gain: Dictionary, de
 					st.trick = trick
 					if by == "" or r == me:
 						by = r
-						_pick_tune(what, _voice(r, fig) if what == "sing" else str(PLAYS[what]), skill, trick, r == me, g, delta)
+						_pick_tune(what, _voice(r, fig) if what == "sing" else str(PLAYS[what]), skill, trick, r == me, g, delta, _next_song(r, what, str(acts.get(r, "")) == "perform", _voice(r, fig)))
+						_tune_by = r
 				"score":
-					if trick == "hum" and (by == "" or r == me):
+					var fresh := _next_song(r, what, false, "") if by == "" or r == me else ""
+					if fresh != "":                                                 # 写成了：放下笔，从头弹一遍
+						by = r
+						_pick_tune(what, "", skill, "", r == me, g, delta, fresh)
+						_tune_by = r
+					elif trick == "hum" and (by == "" or r == me):
 						by = r
 						_pick_tune(what, _voice(r, fig), minf(skill, 0.6), "", r == me, g * 0.6, delta)
 					elif not trick in HUSH.score:
 						scratch = "work_pencil"
 			st.t = t
+		if _asked.has(r):
+			_asked[r][1] -= delta
+			if _asked[r][1] <= 0.0:
+				_asked.erase(r)
 		_was[r] = st
 		_scratch(r, scratch, r == me, g, delta)
 	if by == "":
@@ -108,6 +128,7 @@ func watch(figs: Dictionary, me: String, where: Dictionary, gain: Dictionary, de
 ## 页面走了、断线了：都停
 func stop() -> void:
 	_was.clear()
+	_asked.clear()
 	_tune.stop()
 	_tune_id = ""
 	playing = 0.0
@@ -299,21 +320,73 @@ static func _voice(r: String, fig: Object) -> String:
 	return "sing_m" if r == "qing" and str(fig.get("stage")) != "childhood" else "sing_f"
 
 
-func _pick_tune(what: String, kind: String, skill: float, trick: String, mine: bool, g: float, delta: float) -> void:
-	var id := "play_%s_%s" % [kind, level_of(skill, _tune_id.get_slice("_", _tune_id.get_slice_count("_") - 1) if _tune_id.begins_with("play_" + kind) else "")]
+## 观察者每帧递来这辈子的作品单子（LifeState.works）。多出来一首歌，就是刚写成的
+func written(works: Array) -> void:
+	var now := [works.size(), int(works[-1].get("id", 0)) if not works.is_empty() and works[-1] is Dictionary else 0]
+	if now == _shelf:
+		return
+	var known := int(_shelf[1]) if not _shelf.is_empty() else 1 << 30
+	_shelf = now
+	_songs.clear()
+	for w: Variant in works:
+		if not w is Dictionary or str(w.get("tag", "")) != "song":
+			continue
+		_songs[str(w.get("title", ""))] = {"id": str(w.get("m", "")), "p": str(w.get("p", ""))}
+		if int(w.get("id", 0)) > known:
+			_asked[str(w.get("by", ""))] = [str(w.get("m", "")), ASK_LIVES + FANFARE]
+
+
+## 头上冒出一首歌的名字：手上就换成那一首
+func named(r: String, say: String) -> void:
+	var title := say.get_slice("《", 1).get_slice("》", 0) if say.contains("《") else ""
+	if _songs.has(title):
+		_asked[r] = [str(_songs[title].id), ASK_LIVES]
+
+
+## 接下来弹哪一首自己写的；"" 是接着练琴。正弹着的那首弹完为止，除非又点了别的
+func _next_song(r: String, what: String, stage: bool, voice: String) -> String:
+	var on := _tune_id if _tune_id.begins_with("made_") and _tune.playing and _tune_by == r else ""
+	if not _asked.has(r) and on == "" and what != "score" and (stage or _drilled >= DRILL):
+		var mine: Array = []
+		for title: String in _songs:
+			if _songs[title].p == str(PLAYS[what]) and _file_of(_songs[title].id, voice) != "":
+				mine.append(_songs[title].id)
+		if not mine.is_empty():
+			_turn += 1
+			_asked[r] = [mine[_turn % mine.size()], ASK_LIVES]
+	if _asked.has(r) and float(_asked[r][1]) <= ASK_LIVES:
+		var want := _file_of(str(_asked[r][0]), voice)
+		if want != "" and want != on:
+			return want
+		_asked.erase(r)
+	return on
+
+
+## 那首歌的录音。唱的分男声女声
+func _file_of(id: String, voice: String) -> String:
+	for f: String in ["made_" + id, "made_%s_%s" % [id, "m" if voice == "sing_m" else "f"]]:
+		if ResourceLoader.exists(SFX_DIR + f + ".ogg"):
+			return f
+	return ""
+
+
+func _pick_tune(what: String, kind: String, skill: float, trick: String, mine: bool, g: float, delta: float, song := "") -> void:
+	var id := song if song != "" else "play_%s_%s" % [kind, level_of(skill, _tune_id.get_slice("_", _tune_id.get_slice_count("_") - 1) if _tune_id.begins_with("play_" + kind) else "")]
 	if id != _tune_id:
 		if _tune.playing and _tune.volume_db > -45.0:       # 先把上一段收下去
 			_fade_tune(-60.0, delta)
 			return
-		var s := _loop_stream(id)
+		var s := _loop_stream(id) if song == "" else audio._load(id) as AudioStream
 		if s == null:
 			return
 		_tune_id = id
+		_drilled = 0.0
 		_tune.stream = s
-		_tune.volume_db = -45.0
+		_tune.volume_db = -45.0 if song == "" else PLAY_DB - 12.0
 		_tune.play()
 	elif not _tune.playing:
 		_tune.play()
+	_drilled += delta
 	_tune.bus = "Steps" if mine else "Theirs"
 	_fade_tune(PLAY_DB + (0.0 if mine else THEIRS_DB) + linear_to_db(g) - (20.0 if trick in HUSH[what] else 0.0), delta)
 

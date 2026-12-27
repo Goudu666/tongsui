@@ -33,6 +33,7 @@ var _dim: Array = []       ## 正淡下去的那几块牌子
 var _dimmed := 0.0
 var _touching := false
 var _slept := false
+var _low: Control = null
 var board: Pair.Board
 
 
@@ -148,6 +149,11 @@ func tick(delta: float) -> void:
 	_sign()
 	_clear_sky(delta)
 	_touch()
+	var low: Control = ui._shown if is_instance_valid(ui._shown) else null
+	if low != _low:  # 底下升起来一张、或者收走了：小纸条跟着让一让
+		_low = low
+		if ui.m._toast_at == "corner" and ui.m.toast.modulate.a > 0.0:
+			ui.m._toast_place(ui.m._toast_drop)
 	var sec := Time.get_ticks_msec() / 1000.0  # 照现实里的钟：手机卡的时候 _t 走得慢，会被当成出去了
 	if _seen >= 0 and ui.on() and sec >= _here:
 		_here = sec + HERE_SECS

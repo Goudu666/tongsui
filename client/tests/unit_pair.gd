@@ -194,6 +194,9 @@ func _run() -> void:
 	check(ui._shown is Pair.Named and ui._shown.head == j.heads[1] and ui._shown.tail == j.tails[2], "两个半截拆得对")
 	var bar: Rect2 = ui._shown.get_rect()
 	check(bar.end.x < ui.swap_key.position.x or ui.swap_key.position.x == 0.0, "不压右边的按钮")
+	main._toast("说好了，两个人合做：一百盘的输赢账")
+	main._toast_place(0.0)
+	check(main._toast_at == "corner" and not main.toast.get_global_rect().intersects(Rect2(ui._low_mid(bar.size), bar.size)), "小纸条不压着横幅")
 	var wide: Array = []
 	for one in X.joints:
 		for h in one.heads:

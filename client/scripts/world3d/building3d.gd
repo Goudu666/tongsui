@@ -871,8 +871,8 @@ func _hall_doors() -> void:
 		bx("furn_light", dx - 0.46, dx - 0.4, 0.0, 2.18, ZB - 0.05, ZB + 0.04)
 		bx("furn_light", dx + 0.4, dx + 0.46, 0.0, 2.18, ZB - 0.05, ZB + 0.04)
 		# 春联（贴在墙裙外头）、横批、门牌
-		bx("paper", dx - 0.62, dx - 0.5, 0.55, 2.0, ZB + 0.012, ZB + 0.018, Color("#c8352c"))
-		bx("paper", dx + 0.5, dx + 0.62, 0.55, 2.0, ZB + 0.012, ZB + 0.018, Color("#c8352c"))
+		bx("paper", dx - 0.64, dx - 0.48, 0.55, 2.0, ZB + 0.012, ZB + 0.018, Color("#c8352c"))
+		bx("paper", dx + 0.48, dx + 0.64, 0.55, 2.0, ZB + 0.012, ZB + 0.018, Color("#c8352c"))
 		bx("paper", dx - 0.4, dx + 0.4, 2.22, 2.36, ZB, ZB + 0.006, Color("#c8352c"))
 		bx("metal_white", dx - 0.14, dx + 0.14, 2.42, 2.56, ZB, ZB + 0.012)
 		# 门口的脚垫，各家拿剩布条编的，跟自家床单一个色
@@ -1074,7 +1074,11 @@ func paste(role: String, bits: PackedStringArray, brush: Array) -> void:
 		var l: Label3D = on[i]
 		l.font = brush[i]
 		l.text = _vert(bits[i]) if i < 2 else bits[i]
-		l.pixel_size = 0.0031 if i < 2 else 0.0030
+		# 红纸竖条宽 0.16 高 1.45，横批高 0.14：字得留在纸里头，七个字也要写得下
+		var tall := 0.176 if i < 2 else 0.146
+		l.pixel_size = tall / l.font_size
+		if i < 2:
+			l.line_spacing = minf(0.195, 1.38 / maxi(bits[i].length(), 1)) / l.pixel_size - brush[i].get_height(l.font_size)
 
 
 ## 竖排的字（春联）：一个字一行

@@ -1,5 +1,5 @@
 {
- "version": "889bf74f5d22",
+ "version": "c7998c5c1861",
  "drama": {
   "recall": {
    "letter": {
@@ -211137,6 +211137,126 @@
    {
     "line": "sport",
     "text": "出完汗去{place}吹风。"
+   },
+   {
+    "line": "sport",
+    "text": "{place}那伙人准在议论我。"
+   },
+   {
+    "line": "sport",
+    "text": "{who}说我这架势像回事。"
+   },
+   {
+    "line": "sport",
+    "text": "输给过{who}，记着呢。"
+   },
+   {
+    "line": "sport",
+    "text": "{when}也没落下过。"
+   },
+   {
+    "line": "sport",
+    "text": "练完请{who}喝汽水。"
+   },
+   {
+    "line": "sport",
+    "text": "{thing}都比我站得稳。"
+   },
+   {
+    "line": "sport",
+    "text": "绕{place}再来一圈都行。"
+   },
+   {
+    "line": "sport",
+    "text": "{when}那场，赢得悬。"
+   },
+   {
+    "line": "sport",
+    "text": "{who}家的狗也跟着跑。"
+   },
+   {
+    "line": "sport",
+    "text": "腿沉得像绑了{thing}。"
+   },
+   {
+    "line": "music",
+    "text": "{who}今天又来听了。"
+   },
+   {
+    "line": "music",
+    "text": "{thing}响起来也有调。"
+   },
+   {
+    "line": "music",
+    "text": "这句留到{when}再用。"
+   },
+   {
+    "line": "music",
+    "text": "{place}的回声真好。"
+   },
+   {
+    "line": "read",
+    "text": "{who}也该看看这页。"
+   },
+   {
+    "line": "read",
+    "text": "{thing}还能这么写。"
+   },
+   {
+    "line": "read",
+    "text": "{when}看最合适。"
+   },
+   {
+    "line": "read",
+    "text": "像在{place}见过这个人。"
+   },
+   {
+    "line": "paint",
+    "text": "{thing}的影子是蓝的。"
+   },
+   {
+    "line": "paint",
+    "text": "{who}的侧脸好画。"
+   },
+   {
+    "line": "paint",
+    "text": "{when}的光留不住。"
+   },
+   {
+    "line": "paint",
+    "text": "{place}缺一棵树。"
+   },
+   {
+    "line": "live",
+    "text": "{who}上回说淡了。"
+   },
+   {
+    "line": "live",
+    "text": "{when}那回可没这么顺。"
+   },
+   {
+    "line": "live",
+    "text": "{thing}别搁这儿，碍手。"
+   },
+   {
+    "line": "live",
+    "text": "学会了，教给{who}。"
+   },
+   {
+    "line": "study",
+    "text": "{who}都比我算得快。"
+   },
+   {
+    "line": "study",
+    "text": "{thing}也能出道题。"
+   },
+   {
+    "line": "study",
+    "text": "{when}以前弄明白它。"
+   },
+   {
+    "line": "study",
+    "text": "去{place}路上接着想。"
    },
    {
     "line": "work",

@@ -425,7 +425,7 @@ function rounds(s, id, way, n, on = () => {}) {
 
 // ---------- 14. 主线里开的店先挂招牌；好几家都有话的，轮着开口 ----------
 {
-  const PW = G("PART_WORK"), s = lifeAt(24, { flags: ["own_shop"], money: 1, lv: { read: 5 } }), p = s.persons.qing;
+  const PW = G("PART_WORK"), s = lifeAt(24, { flags: ["job_trade"], money: 1, lv: { read: 5 } }), p = s.persons.qing;
   assert.equal(of(s).id, "shop");
   assert.ok(PW.view(s, C).qing.bare, "门脸有了，还没说卖什么");
   assert.equal(G("careerOpenCant")(s, C, "qing", "grocer"), null, "挂招牌不要本钱");
@@ -438,7 +438,7 @@ function rounds(s, id, way, n, on = () => {}) {
   assert.equal(p.job.shop.k, "books");
   assert.equal(p.money, 1);
   assert.equal(p.job.r.mate, 5, "跟人的交情留着");
-  assert.ok(p.flags.includes("rank1") && p.flags.includes("wk_open") && !p.flags.includes("wk_moved"));
+  assert.ok(["rank1", "own_shop", "wk_open"].every((f) => p.flags.includes(f)) && !p.flags.includes("job_trade") && !p.flags.includes("wk_moved"));
   assert.ok(s.free.who.qing, "手上的活没停");
   assert.ok(!PW.view(s, C).qing.bare);
   assert.ok(!PW.asks(s, C, "qing").some((a) => /kind/.test(a.id)));

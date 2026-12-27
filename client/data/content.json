@@ -1,5 +1,5 @@
 {
- "version": "313fd7e72f5d",
+ "version": "802ecfcee806",
  "drama": {
   "recall": {
    "letter": {
@@ -204646,7 +204646,7 @@
      37,
      50
     ],
-    "over": 0.4
+    "over": 0.2
    },
    {
     "id": "read",

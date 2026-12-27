@@ -233,10 +233,11 @@ function careerSettle(s: LifeState, c: Content, role: Role, k: CareerDef, shop: 
   careerRank(s, c, role);
 }
 
-/** 主线里开的店：门脸有了，还没说卖什么。这时候挂招牌不要本钱 */
+/** 主线里做买卖、开店的：门脸有了，还没说卖什么。这时候挂招牌不要本钱。下岗支的摊、人在外地的不算 */
 function careerBare(s: LifeState, c: Content, role: Role): boolean {
   var p = s.persons![role];
-  return lifeHasFlag(p, "own_shop") && !(p.job && p.job.shop) && careerOf(c, p, lifeAgeAt(s.turn)).id === "shop";
+  if (lifeHasFlag(p, "own_stall") || (lifeHasFlag(p, "left_city") && !lifeHasFlag(p, "came_back"))) return false;
+  return !(p.job && p.job.shop) && careerOf(c, p, lifeAgeAt(s.turn)).id === "shop";
 }
 
 /** 开得了哪种店。开不了返回原因 */
@@ -267,7 +268,8 @@ function careerOpen(s: LifeState, c: Content, role: Role, kind: string): string 
   if (careerBare(s, c, role)) { // 店早就是自己的：干出来的级数、跟人的交情都留着，只是挂上招牌
     var j = careerJob(s, c, role)!, e = lifeEntry(s, "pursuit", "");
     j.shop = { k: k.id, goods: 0, n: 0, guests: 0 };
-    lifeAddFlags(p, ["wk_open"]);
+    p.flags = p.flags.filter(function (f) { return f !== "job_trade"; });
+    lifeAddFlags(p, ["own_shop", "wk_open"]);
     e.text = "「" + careerSign(s, c, role) + "」挂上了招牌。";
     e.pursuit = { role: role, id: shop.id, name: pursuitFind(c, shop.id)!.name };
     s.log.push(e);

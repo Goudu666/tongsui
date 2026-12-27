@@ -8,6 +8,8 @@
 interface PursuitMake {
   id: string; title: string; text: string; rounds: number; lv: number;
   requires: { minAge?: number; maxAge?: number; flags?: string[]; notFlags?: string[] };
+  /** 一直能做的（again）往后几回换着说的话 */
+  more?: string[];
   steps?: string[]; with?: string[]; money?: number; feat?: boolean; again?: boolean; flags?: string[]; tag?: string;
   /** false：一段小事，不算一件作品，不进单子（剪指甲、停电接着弹） */
   keep?: false;
@@ -35,7 +37,7 @@ interface PursuitDef {
 
 interface PursuitContent {
   /** 一条条线，按钮页照这个先后摆 */
-  lines: { id: string; name: string; mark: string; corner?: string; up?: string; pay?: number[]; page?: string }[];
+  lines: { id: string; name: string; mark: string; corner?: string; up?: string; pay?: number[]; over?: number; page?: string }[];
   xp: number[]; ring: number; round: number; caps: [number, number][]; auto: number; autoTop: number; grow: number; growLv: number; close: number; levelStat: number; duo: number; teach: number;
   spark: { chance: number; rounds: number; x: number };
   pay: number[]; works: number;
@@ -67,7 +69,8 @@ interface LogEntry { pursuit?: { role: Role; id: string; name: string; lv?: numb
 
 interface PursuitCtx { s: LifeState; c: Content; role: Role; id: string; way: PursuitWay; lv: number; age: number; duo: boolean; nth: number; own: any }
 /** won 是 false（输了）、keep 是 false（平常赢一场）的都不进作品单子 */
-interface PursuitMade { title: string; text: string; won?: boolean; keep?: boolean; money?: number; feat?: boolean; xp?: number; tag?: string; flags?: string[] }
+/** head 是卡上那行小字（不写就是「做成了」），写了就不打星；rate 是要打几颗星（考评） */
+interface PursuitMade { title: string; text: string; head?: string; rate?: number; won?: boolean; keep?: boolean; money?: number; feat?: boolean; xp?: number; tag?: string; flags?: string[] }
 interface PursuitHooks { round?(x: PursuitCtx): { made?: PursuitMade; say?: string; stop?: string } | null }
 
 /** 做完一轮，给人看的 */
@@ -81,7 +84,7 @@ interface PursuitTurn {
   held?: boolean;
   /** 这个岁数能力值长够了 */
   full?: boolean;
-  step?: string; made?: { title: string; text: string; q: number; with: boolean; won?: boolean; work?: PursuitWork };
+  step?: string; made?: { title: string; text: string; q: number; with: boolean; won?: boolean; head?: string; rate?: number; work?: PursuitWork };
   say?: string; stop?: string;
 }
 
@@ -281,6 +284,12 @@ function pursuitNext(s: LifeState, role: Role, way: PursuitWay, e: PursuitEntry,
   return best;
 }
 
+/** 做成的第几回说哪一句：一直能做的写了 more 就轮着来，不写就老是那一句 */
+function pursuitTold(m: PursuitMake, n: number): string {
+  var i = m.more ? (n - 1) % (m.more.length + 1) : 0;
+  return i ? m.more![i - 1] : m.text;
+}
+
 /** 两个人凑着做的：TA 这会儿正做的（爱好 id、做法 id）对得上没有 */
 function pursuitWithOk(m: PursuitMake, way: PursuitWay, mate: { id: string; way: string } | null): boolean {
   if (!m.with) return false;
@@ -304,11 +313,11 @@ function pursuitKeep(s: LifeState, c: Content, w: PursuitWork): void {
   s.works = list;
 }
 
-/** 挣的钱按这一个日子封顶，超出的只给一成 */
+/** 挣的钱按这一个日子封顶，超出的只给一成（工作这条线自己写了几成） */
 function pursuitPay(c: Content, p: Person, yr: PursuitYear, def: PursuitDef, lv: number, money: number): number {
   if (money <= 0) { var cost = Math.min(p.money, -money); p.money = Math.round((p.money - cost) * 10) / 10; return -cost; }
-  var own = pursuitLine(c, def).pay, had = own ? (yr.pay || {})[def.line] || 0 : yr.money;
-  var room = Math.max(0, (own || c.pursuits!.pay)[lv] - had), got = Math.round((Math.min(money, room) + Math.max(0, money - room) * 0.1) * 10) / 10;
+  var line = pursuitLine(c, def), own = line.pay, had = own ? (yr.pay || {})[def.line] || 0 : yr.money;
+  var room = Math.max(0, (own || c.pursuits!.pay)[lv] - had), got = Math.round((Math.min(money, room) + Math.max(0, money - room) * (line.over || 0.1)) * 10) / 10;
   had = Math.round((had + got) * 10) / 10;
   if (own) { yr.pay = yr.pay || {}; yr.pay[def.line] = had; } else yr.money = had;
   p.money = Math.round((p.money + got) * 10) / 10;
@@ -363,7 +372,7 @@ function pursuitRound(s: LifeState, c: Content, role: Role, def: PursuitDef, way
         var done = pursuitCopy(e.done);
         done[m.id] = (done[m.id] || 0) + 1;
         e.done = done;
-        made = { title: m.title, text: m.text, money: m.money, feat: m.feat, tag: m.tag, flags: m.flags, keep: m.keep };
+        made = { title: m.title, text: pursuitTold(m, done[m.id]), money: m.money, feat: m.feat, tag: m.tag, flags: m.flags, keep: m.keep };
         mid = m.id; withTa = !!m.with || duo;
         if (!m.again) lifeAddFlags(p, ["pm_" + def.id + "_" + m.id]);
       } else wip[m.id] = n;
@@ -382,6 +391,8 @@ function pursuitRound(s: LifeState, c: Content, role: Role, def: PursuitDef, way
     }
     t.made = { title: made.title, text: made.text, q: q, with: withTa };
     if (made.won !== undefined) t.made.won = made.won;
+    if (made.head) t.made.head = made.head;
+    if (made.rate) t.made.rate = made.rate;
     if (made.feat) {
       var g = lifeEntry(s, "pursuit", made.text);
       g.pursuit = { role: role, id: def.id, name: def.name, work: made.title };

@@ -54,6 +54,10 @@ function careerSee(s: LifeState, c: Content, role: Role): any {
   if (j.stars) out.stars = j.stars;
   if (j.grade) out.grade = j.grade;
   if (j.path) out.path = j.path;
+  if (j.heat && j.heat > 1) out.hot = true;
+  if (j.seat) out.seat = j.seat;
+  if (j.pupil && j.pupil.k >= 0) out.pupil = [c.work!.pupils[j.pupil.i % c.work!.pupils.length].name, j.pupil.k];
+  if (j.taught) out.taught = j.taught;
   if (j.task && s.free && j.task.turn === s.turn && j.task.day === s.free.day) out.task = [j.task.way, j.task.n, j.task.need];
   var t = careerTill(s, role);
   if (t) out.shop = { k: t.k, sign: careerSign(s, c, role), goods: t.goods, guests: t.guests, ta: !!(j.shop && j.shop.ta) };

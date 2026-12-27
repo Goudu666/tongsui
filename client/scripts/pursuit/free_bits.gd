@@ -382,6 +382,7 @@ class Made extends Control:
 	var text := ""
 	var stars := 0
 	var won: Variant = null
+	var head := ""       ## 那行小字：做成了 / 赢了 / 季度考评。服务器给了就用它的
 	var with := ""
 	var art_h := 0.0     ## 画画的那张：上头留这么高给画
 
@@ -391,6 +392,11 @@ class Made extends Control:
 		text = str(m.get("text", ""))
 		stars = T.stars(int(m.get("q", 60)))
 		won = m.get("won")
+		head = str(m.get("head", ""))
+		if head != "":
+			stars = int(m.get("rate", 0))
+		else:
+			head = "没赢" if won == false else ("赢了" if won == true else "做成了")
 		with = "和%s一起" % partner if bool(m.get("with", false)) else ""
 		art_h = art
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -401,9 +407,8 @@ class Made extends Control:
 		Paper.sheet(get_canvas_item(), Rect2(Vector2.ZERO, size), P.PAPER_HI, P.INK, color, Vector2(5, 7), 3.4)
 		Paper.tape(self, Vector2(size.x / 2.0, 2.0), 130.0)
 		var y := art_h + 28.0
-		var head := "没赢" if won == false else ("赢了" if won == true else "做成了")
 		Kit.text(self, Vector2(24.0, y + 18.0), head + (" · " + with if with != "" else ""), P.FS_CAPTION, color, false, -1.0, P.display())
-		if won != false:
+		if won != false and stars > 0:
 			for i in 5:
 				Ink.draw_star(self, Vector2(size.x - 32.0 - (4 - i) * 28.0, y + 9.0), 11.0, i < stars)
 		var fs := P.FS_H

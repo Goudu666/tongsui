@@ -414,7 +414,7 @@ function freeStep(s: LifeState, c: Content, role: Role, min: number, walk: numbe
     if (!d.self && (got.t.lv || got.t.made || got.t.step)) f.nextVisit = Math.max(f.nextVisit, FREE_QUIET[0]);
     d.heard = freeHeard(d.heard, d.k, got.t.say);
     f.sum[role][d.id].n++;
-    if (got.t.made && got.t.made.won !== false) f.sum[role][d.id].made++;
+    if (got.t.made && got.t.made.won !== false && !got.t.made.head) f.sum[role][d.id].made++;
     out.logs = out.logs.concat(got.logs, partRound({ s: s, c: c, role: role, def: def, way: way, t: got.t, self: !!d.self }));
     if (f.who[role] !== d) return; // 口子把人叫走了
     if (got.t.stop) { freeStop(s, role, got.t.stop); return; }

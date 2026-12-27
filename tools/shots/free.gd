@@ -73,7 +73,7 @@ func _work() -> void:
 	main.world.age = 29
 	main.life.persons.qing.merge({"flags": ["uni", "job_desk", "rank1", "pl_music_5", "pu_study_5", "sk_cook", "pu_read_5"], "money": 34.0}, true)
 	pursuit = {"office": [6, 45, 0], "guitar": [6, 20, 0], "read": [5, 10, 0], "study": [5, 2, 0], "shop": [5, 30, 0], "cook": [6, 40, 0]}
-	var office := {"id": "office", "lv": 6, "title": "拿得了主意", "r": [6, 8, 3], "foe": 7, "rev": 12, "perf": 74, "stars": 2, "grade": "good", "task": ["wk_of_draft", 1, 3]}
+	var office := {"id": "office", "lv": 6, "title": "拿得了主意", "r": [6, 8, 3], "foe": 7, "rev": 12, "perf": 74, "stars": 2, "grade": "good", "hot": true, "seat": "open", "task": ["wk_of_draft", 1, 3]}
 	var ta := {"id": "cook", "lv": 4, "title": "能炒员工饭了", "r": [3, 5, 4], "foe": 4, "rev": 20, "perf": 40}
 	part_work = {"qing": office, "mei": ta}
 	var f := _doing(null, 7)
@@ -82,6 +82,13 @@ func _work() -> void:
 	_world(f, "study", "office_desk")
 	await _wait(6.0)
 	await _snap("work_doing")
+	f.erase("knock")
+	for x in [["review", {"head": "季度考评", "rate": 5, "title": "优", "text": "处长念到你名字，停了一下，说往这个标准看齐。", "q": 60}], ["seat", {"head": "先坐上了", "title": "靠窗那间屋", "text": "钥匙是处长给的。小宋帮你把文件搬进去，搬了四趟。", "q": 60}]]:
+		f.who.qing.merge({"k": int(f.who.qing.k) + 1, "last": {"xp": 14.0, "s": {"mind": 0.02}, "money": 2.0, "say": "", "made": x[1]}}, true)
+		_world(f, "study", "office_desk")
+		await _wait(1.4)
+		await _snap("work_" + x[0])
+		await _wait(7.0)
 	var h: Control = main.hobby
 	h._line = "work"
 	h.open()
@@ -98,6 +105,11 @@ func _work() -> void:
 		await _snap("work_" + (x[0] if x[1].is_empty() else "sure"))
 	w.tab_at = ""
 	w.sure = []
+	part_work = {"qing": {"id": "med", "lv": 10, "title": "院长", "path": "lead", "r": [10, 10, 7], "foe": 9, "rev": 20, "perf": 88, "stars": 5, "seat": "me", "pupil": ["小秋", 2], "taught": 1}}
+	pursuit["med"] = [10, 0, 0]
+	h._fill()
+	await _wait(0.6)
+	await _snap("work_top")
 	part_work = {"qing": {"id": "shop", "lv": 5, "title": "有了门脸", "r": [4, 9, 6], "foe": 4, "rev": 5, "perf": 100, "stars": 4, "path": "", "shop": {"k": "noodle", "sign": "满蘅记面馆", "goods": 2, "guests": 1184, "ta": false}}, "mei": {"id": "shop", "lv": 3, "title": "有了熟客", "shop": {"k": "noodle", "sign": "满蘅记面馆", "goods": 2, "guests": 1184, "ta": true}}}
 	f.erase("knock")
 	f.who.qing.merge({"id": "shop", "way": "wk_sh_mind"}, true)

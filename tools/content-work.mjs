@@ -2,12 +2,12 @@
 const FX = { r: [-3, 5], mood: [-10, 12], money: [-10, 10], xp: [0, 25], perf: [-20, 20], spark: null };
 const WHO = ["boss", "mate", "foe"];
 /** 规则代码（server/src/career.ts）打的标记 */
-const GIVES = ["wk_lead", "wk_hand", "wk_star", "wk_star3", "wk_pal", "wk_rival", "wk_moved", "wk_open", "wk_two", "wk_goods"];
+const GIVES = ["wk_lead", "wk_hand", "wk_star", "wk_star3", "wk_pal", "wk_rival", "wk_moved", "wk_open", "wk_two", "wk_goods", "wk_taught"];
 
 /** 句尾没标点的补一个句号（清单里写着省事） */
 const dot = (t) => (typeof t === "string" && !/[。？！…]$/.test(t) ? t + "。" : t);
 
-export function readWork({ careers, shops, pursuits, produced, errors, checkKeys }) {
+export function readWork({ careers, shops, pupils, pursuits, produced, errors, checkKeys }) {
   const jobs = pursuits.filter((p) => p.line === "work"), wayOf = new Map(jobs.map((p) => [p.id, new Set(p.ways.map((w) => w.id))])), ids = new Set(pursuits.map((p) => p.id));
   const word = (at, t, max) => {
     if (typeof t !== "string" || !t.trim() || [...t].length > max) errors.push(`${at}: 1 ~ ${max} 个字（${t}）`);
@@ -31,7 +31,7 @@ export function readWork({ careers, shops, pursuits, produced, errors, checkKeys
   const seen = new Set();
   const outCareers = careers.map((k) => {
     const at = `careers.yaml#${k.id}`;
-    checkKeys(at, k, ["id", "flags", "all", "need", "kin", "in", "out", "people", "review", "fork", "ways", "small", "beats"]);
+    checkKeys(at, k, ["id", "flags", "all", "need", "kin", "in", "out", "people", "review", "seat", "fork", "ways", "small", "beats"]);
     if (!wayOf.has(k.id) || seen.has(k.id)) errors.push(`${at}: 要在 pursuits/work.yaml 里有同名的一行，不许重`);
     seen.add(k.id);
     if (!(Array.isArray(k.flags) && k.flags.every((f) => /^(job|mu)_[a-z]+$/.test(f)))) errors.push(`${at}.flags: 主线认这一行的 job_ 标记`);
@@ -44,6 +44,8 @@ export function readWork({ careers, shops, pursuits, produced, errors, checkKeys
     checkKeys(`${at}.review`, k.review, ["name", "good", "fair", "poor"]);
     word(`${at}.review.name`, k.review?.name, 5);
     for (const g of ["good", "fair", "poor"]) word(`${at}.review.${g}`, k.review?.[g], 40);
+    if (!Array.isArray(k.seat) || k.seat.length !== 4) errors.push(`${at}.seat: [叫什么, 先到八级的那句, 让对头先到的那句, 十级又空出来的那句]`);
+    for (const [i, x] of (k.seat ?? []).entries()) word(`${at}.seat[${i}]`, x, i ? 40 : 8);
     checkKeys(`${at}.fork`, k.fork, ["text", "lead", "hand"]);
     word(`${at}.fork.text`, k.fork?.text, 30);
     const fork = { text: k.fork?.text };
@@ -76,7 +78,7 @@ export function readWork({ careers, shops, pursuits, produced, errors, checkKeys
       return { who: b.who, lv: b.lv, text: text.map(dot), a: side(`${z}.a`, b.a), b: side(`${z}.b`, b.b) };
     });
     if (count.mate < 2 || count.foe < 2 || count.boss < 2) errors.push(`${at}.beats: 三个人各至少来两回`);
-    return { id: k.id, flags: k.flags, ...(k.all ? { all: true } : {}), need: need(`${at}.need`, k.need), kin: k.kin ?? [], in: k.in, out: k.out, people: k.people, review: { name: k.review?.name, good: dot(k.review?.good), fair: dot(k.review?.fair), poor: dot(k.review?.poor) }, fork, ways: k.ways, small: k.small, beats };
+    return { id: k.id, flags: k.flags, ...(k.all ? { all: true } : {}), need: need(`${at}.need`, k.need), kin: k.kin ?? [], in: k.in, out: k.out, people: k.people, review: { name: k.review?.name, good: dot(k.review?.good), fair: dot(k.review?.fair), poor: dot(k.review?.poor) }, seat: (k.seat ?? []).map((x, i) => (i ? dot(x) : x)), fork, ways: k.ways, small: k.small, beats };
   });
   for (const p of jobs) if (!seen.has(p.id)) errors.push(`careers.yaml: 少了 "${p.id}"（pursuits/work.yaml 里有这一行）`);
   const kinds = new Set();
@@ -100,5 +102,18 @@ export function readWork({ careers, shops, pursuits, produced, errors, checkKeys
     if (m ? !ids.has(m[1]) || +m[2] < 1 || +m[2] > 10 : !produced.has(f) && !/^(sk|pl|maj)_/.test(f)) errors.push(`${x.id}.need.any: 没人给的标记 "${f}"`);
   }
   for (const f of [...GIVES, "own_shop"]) produced.add(f);
-  return { careers: outCareers, shops: outShops, gives: GIVES };
+  const named = new Set();
+  const outPupils = pupils.map((k) => {
+    const at = `pupils.yaml#${k.id}`;
+    checkKeys(at, k, ["id", "name", "in", "steps", "out", "back"]);
+    if (!/^[a-z]+$/.test(k.id ?? "") || named.has(k.id)) errors.push(`${at}: id 用小写字母，不许重`);
+    named.add(k.id);
+    word(`${at}.name`, k.name, 3);
+    if (k.steps?.length !== 4) errors.push(`${at}.steps: 四步`);
+    for (const [i, x] of [k.in, ...(k.steps ?? []), k.out].entries()) word(`${at}[${i}]`, x, 40);
+    word(`${at}.back`, k.back, 24);
+    return { name: k.name, in: dot(k.in), steps: (k.steps ?? []).map(dot), out: dot(k.out), back: k.back };
+  });
+  if (pupils.length < 6) errors.push("pupils.yaml: 至少六个，不然教着教着就重了");
+  return { careers: outCareers, shops: outShops, pupils: outPupils, gives: GIVES };
 }

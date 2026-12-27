@@ -128,8 +128,8 @@ function rounds(s, id, way, n, on = () => {}) {
     if (k.id.startsWith("wk_")) seen.push([k.id, v.text, v.who]);
     G("freeAskPick")(x, C, "qing", 0);
   });
-  const made = all.filter((t) => t.made).map((t) => t.made.title);
-  assert.ok(made.filter((t) => t.startsWith("季度考评")).length >= 3, "隔一阵考评一回");
+  const made = all.filter((t) => t.made).map((t) => t.made.head);
+  assert.ok(made.filter((t) => t === "季度考评").length >= 3, "隔一阵考评一回");
   assert.ok(p.job.foe > 200, "对头也在往上走");
   assert.ok(p.flags.includes("wk_lead") || G("pursuitLv")(p, "office") < 6, "六级那天问一回往哪头走");
   const people = seen.filter((x) => x[0].startsWith("wk_b")).map((x) => x[2]);
@@ -207,4 +207,43 @@ function rounds(s, id, way, n, on = () => {}) {
   G("PART_WORK").repair(s, C, notes);
   assert.equal(s.persons.qing.job, undefined);
   console.log("✓ 盼头有近有远；旧 id 摘得掉");
+}
+
+// ---------- 8. 对头的劲头、八级那个位置、十级以后带人、换着说的话、挣多少 ----------
+{
+  const job = (over) => { const s = lifeAt(33, { flags: ["job_cook"], lv: { cook: over.lv ?? 6 } }); G("careerJob")(s, C, "qing"); return Object.assign(s.persons.qing.job, { n: 50, rev: 40, beat: 50 }, over.job), s; };
+  const seat = (s) => { G("freeStart")?.(s); return G("careerSeat")(s, C, "qing", career("cook"), s.persons.qing.job, G("pursuitLv")(s.persons.qing, "cook")); };
+  const top = C.pursuits.xp, [name, win, lose, back] = career("cook").seat;
+  const s = job({ job: { foe: 10 } });
+  assert.equal(seat(s), null);
+  assert.equal(s.persons.qing.job.seat, "open", "两个人都没到八级，位置空着");
+  assert.ok(G("PART_WORK").view(s, C).qing.seat === "open");
+  s.persons.qing.job.foe = top[7] + 1;
+  assert.deepEqual([seat(s).text, s.persons.qing.job.seat], [lose, "foe"], "对头先到八级，让它坐了");
+  assert.equal(seat(s), null, "只说一回");
+  const w = job({ lv: 8, job: { foe: 10, seat: "open" } });
+  assert.deepEqual([seat(w).title, w.persons.qing.job.seat], [name, "me"], "自己先到");
+  const b = job({ lv: 10, job: { foe: top[9], seat: "foe" } });
+  assert.equal(seat(b).text, back, "十级那天又空出来");
+  assert.equal(seat(job({ lv: 9, job: { foe: 10 } })), null, "来的时候就过了八级的，没有这回事");
+  assert.ok(win);
+  // 带人：来、四步、出师，换下一个；没到十级不来
+  const h = job({ lv: 10, job: { seat: "me" } }), j = h.persons.qing.job, said = [];
+  G("freeStart")?.(h);
+  for (let i = 0; i < 160; i++) { j.n++; const m = G("careerPupil")(h, C, "qing", j, 10); if (m) said.push(m.text); }
+  const [a1, a2] = W.pupils;
+  assert.deepEqual(said.slice(0, 7), [a1.in, ...J(a1.steps), a1.out, a2.in], "一个教完了再来一个");
+  assert.equal(j.taught, 2);
+  assert.equal(G("careerPupil")(job({}), C, "qing", {}, 9), null);
+  assert.equal(new Set(W.pupils.map((x) => x.name)).size, W.pupils.length);
+  // 一直能做的那几样换着说，说完一圈才回头
+  for (const k of W.careers) for (const y of hob(k.id).ways) for (const m of y.makes.filter((x) => x.again)) {
+    const n = m.more.length + 1, texts = Array.from({ length: n }, (_, i) => G("pursuitTold")(m, i + 1));
+    assert.ok(n >= (y.lv >= 8 ? 6 : 3) && new Set(texts).size === n && G("pursuitTold")(m, n + 1) === m.text, `${y.id}.${m.id} 有 ${n} 句轮着说`);
+  }
+  // 挣钱：一小时净攒六十到两百，家里的价目照它定
+  const e = lifeAt(33, { flags: ["job_cook"], lv: { cook: 5 }, money: 0 });
+  rounds(e, "cook", "wk_ck_night", 180);
+  assert.ok(e.persons.qing.money > 60 && e.persons.qing.money < 200, `一小时净攒 ${e.persons.qing.money}`);
+  console.log(`✓ 八级那个位置谁先到归谁；十级以后带人（${W.pupils.length} 个）；话换着说；一小时净攒 ${Math.round(e.persons.qing.money)}`);
 }

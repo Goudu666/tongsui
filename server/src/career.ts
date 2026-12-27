@@ -10,13 +10,14 @@ interface CareerDef {
   id: string; flags: string[]; all?: boolean; need: CareerNeed; kin: string[]; in: string; out: string;
   people: { boss: string; mate: string; foe: string };
   review: { name: string; good: string; fair: string; poor: string };
+  seat: string[];
   fork: { text: string; lead: { label: string; text: string; ranks: string[] }; hand: { label: string; text: string; ranks: string[] } };
   ways: { lead: string[]; hand: string[] };
   small: { boss: string[]; mate: string[]; foe: string[] };
   beats: { who: CareerWho; lv: number; text: string[]; a: CareerSide; b: CareerSide }[];
 }
 interface CareerShop { id: string; name: string; sign: string; need: CareerNeed; cost: number; also?: string; goods: { title: string; text: string }[]; guests: string[] }
-interface Content { work?: { careers: CareerDef[]; shops: CareerShop[]; /** 只有停下来干活才打得上的标记 */ gives: string[] } }
+interface Content { work?: { careers: CareerDef[]; shops: CareerShop[]; pupils: { name: string; in: string; steps: string[]; out: string; back: string }[]; /** 只有停下来干活才打得上的标记 */ gives: string[] } }
 
 /** 一份工作。换一行就从头来一份（级数记在 Person.pursuits 里，不丢） */
 interface CareerJob {
@@ -27,6 +28,10 @@ interface CareerJob {
   perf: number;
   /** 三个人各近到什么份上（0 到 10）；对头的熟练度 */
   r: { boss: number; mate: number; foe: number }; foe: number;
+  /** 对头这一阵的劲头（1 平常，大了是憋着劲，小了是泄了气） */
+  heat?: number;
+  /** 八级那个位置：open 还空着、me 我先坐上的、foe 让对头坐了 */
+  seat?: "open" | "me" | "foe";
   /** 来过的那几件，各挑了哪样：a、b */
   got: { [i: string]: string };
   /** 评过几回好、上一回是哪档 */
@@ -37,6 +42,8 @@ interface CareerJob {
   task?: { way: string; need: number; n: number; day: number; turn: number };
   /** 自己的店。ta：在 TA 店里帮忙，账都记在 TA 那边 */
   shop?: { k: string; ta?: boolean; goods: number; n: number; guests: number };
+  /** 十级以后跟着学的人：清单里第几个、走了几步（0 是刚来）、上一步是第几轮；教出来过几个 */
+  pupil?: { i: number; k: number; n: number }; taught?: number;
   /** 从前干过哪几行 */
   was?: string[];
 }
@@ -78,6 +85,15 @@ var JOB_FOE_UP = {
   near: ["{人}头一个过来，跟你握了握手", "{人}往你桌上搁了个橘子", "{人}说，下回就轮到我了"],
   far: ["{人}在门口站了站，没进来", "{人}今天走得很晚，灯还亮着", "{人}看了那张名单，又看了一遍", "{人}从你身边走过去，走得很快"],
 };
+
+/** 考评过后没几天，对头换个劲头：憋着劲的时候两三级一口气赶上来，泄了气就停在那儿 */
+var JOB_HEAT = {
+  at: 3, up: 1.8, down: 0.45,
+  hot: ["{人}这几天来得比谁都早", "{人}把名次抄在了本子头一页", "{人}中午也不歇了，灯一直亮着", "{人}看见你，步子快了一截"],
+  cold: ["{人}这一阵老看窗户外头", "{人}请了几天假，桌上落了层灰", "{人}叹了口气，把本子合上了", "{人}跟人说，歇一歇再说"],
+};
+/** 抢位置：几级归谁；从哪一级起算数；十级又空出来 */
+var JOB_SEAT = { lv: 8, from: 5, back: 10 };
 
 function careerFind(c: Content, id: string | null | undefined): CareerDef | null {
   var list = c.work && id ? c.work.careers : [];
@@ -284,7 +300,7 @@ function careerReview(s: LifeState, c: Content, role: Role, k: CareerDef, j: Car
   j.grade = g;
   j.rev = j.n;
   j.perf = JOB_PERF.from;
-  var out: PursuitMade = { title: k.review.name + "：" + (g === "good" ? "优" : g === "fair" ? "合格" : "要改"), text: g === "good" && j.stars ? JOB_AGAIN[(j.stars - 1) % JOB_AGAIN.length].replace("{人}", k.people.boss) : k.review[g], keep: false };
+  var out: PursuitMade = { head: k.review.name, rate: g === "good" ? 5 : g === "fair" ? 3 : 1, title: g === "good" ? "优" : g === "fair" ? "合格" : "要改", text: g === "good" && j.stars ? JOB_AGAIN[(j.stars - 1) % JOB_AGAIN.length].replace("{人}", k.people.boss) : k.review[g], keep: false };
   if (g === "good") {
     j.stars++;
     out.xp = 3;
@@ -306,18 +322,69 @@ function careerShopRound(s: LifeState, c: Content, role: Role, lv: number): Purs
   t.guests += Math.round((2 + lv + t.goods * 2) * (0.7 + freeRand(s) * 0.6));
   if (t.goods < k.goods.length && t.n >= JOB_GOODS * (t.goods + 1) * (1 + t.goods * 0.25)) {
     var g = k.goods[t.goods++];
-    return { title: g.title, text: g.text, feat: true, xp: 1.6, money: 2 + t.goods * 2, tag: "shop", flags: t.goods >= k.goods.length ? ["wk_goods"] : [] };
+    return { head: "店里添了一样", title: g.title, text: g.text, feat: true, xp: 1.6, money: 2 + t.goods * 2, tag: "shop", flags: t.goods >= k.goods.length ? ["wk_goods"] : [] };
   }
-  for (var i = 0; i < JOB_GUESTS.length; i++) if (was < JOB_GUESTS[i] && t.guests >= JOB_GUESTS[i]) return { title: JOB_GUEST_NAMES[i], text: JOB_GUEST_TEXTS[i], feat: i >= 2, xp: 1.4, money: 1 + i, tag: "shop" };
+  for (var i = 0; i < JOB_GUESTS.length; i++) if (was < JOB_GUESTS[i] && t.guests >= JOB_GUESTS[i]) return { head: "数着呢", title: JOB_GUEST_NAMES[i], text: JOB_GUEST_TEXTS[i], feat: i >= 2, xp: 1.4, money: 1 + i, tag: "shop" };
   return null;
 }
 
-/** 对头也在往上走：落下多了赶一赶，领先多了等一等 */
+/** 对头也在往上走：落下多了赶一赶，领先多了等一等；隔一阵换一回劲头 */
 function careerFoe(s: LifeState, c: Content, role: Role, k: CareerDef, j: CareerJob, lv: number): void {
-  var was = pursuitLevelOf(c, j.foe), xp = 10 * (0.7 + freeRand(s) * 0.7) * (was < lv - 1 ? 1.5 : was > lv ? 0.35 : 1);
+  if (j.n - j.rev === JOB_HEAT.at) {
+    var roll = freeRand(s), hot = roll < 0.4, line = hot ? JOB_HEAT.hot : JOB_HEAT.cold;
+    j.heat = hot ? JOB_HEAT.up : roll < 0.65 ? JOB_HEAT.down : 1;
+    if (j.heat !== 1) careerSay(s, role, line[Math.floor(roll * 1000) % line.length].replace("{人}", k.people.foe));
+  }
+  var was = pursuitLevelOf(c, j.foe), xp = 10 * (0.7 + freeRand(s) * 0.7) * (was < lv - 1 ? 1.5 : was > lv ? 0.35 : 1) * (j.heat || 1);
   j.foe = Math.round((j.foe + xp) * 10) / 10;
   var now = pursuitLevelOf(c, j.foe);
-  if (now <= was || now < 3) return;
+  if (now <= was || now < 3 || (now === JOB_SEAT.lv && j.seat === "open")) return;
   var name = pursuitFind(c, j.id)!.ranks[now - 1];
   careerSay(s, role, k.people.foe + (now > lv ? "抢先一步：" : "也赶上来了：") + name);
+}
+
+/** 跟着学的人隔几轮走一步；一个出师了，隔几轮再来下一个 */
+var JOB_PUPIL = { step: 13, rest: 9 };
+
+/** 十级以后带人：来一个，四步，出师，再来一个。从前教出来的偶尔捎句话 */
+function careerPupil(s: LifeState, c: Content, role: Role, j: CareerJob, lv: number): PursuitMade | null {
+  var list = c.work!.pupils, u = j.pupil;
+  if (lv < 10 || !list.length) return null;
+  if (!u) { j.pupil = { i: (j.taught || 0) % list.length, k: -1, n: j.n }; return null; }
+  if (j.n - u.n < (u.k < 0 ? JOB_PUPIL.rest : JOB_PUPIL.step)) {
+    if (u.k === 1 && j.taught && j.n - u.n === 6) careerSay(s, role, list[(u.i + list.length - 1) % list.length].back);
+    return null;
+  }
+  var who = list[u.i % list.length];
+  u.n = j.n;
+  u.k++;
+  if (u.k === 0) return { head: "来了个跟着学的", title: who.name, text: who.in, keep: false };
+  if (u.k <= who.steps.length) return { head: "跟着你学，" + ["头一步", "第二步", "第三步", "末一步"][u.k - 1], title: who.name, text: who.steps[u.k - 1], keep: false, xp: 1.4 };
+  j.taught = (j.taught || 0) + 1;
+  j.pupil = { i: j.taught % list.length, k: -1, n: j.n };
+  lifeApplySelf(s.persons![role], { mood: 8 });
+  return { head: "出师了", title: who.name, text: who.out, feat: true, keep: false, xp: 2.5, money: 6, flags: ["wk_taught"] };
+}
+
+/** 八级那个位置只有一个，谁先到归谁。让对头坐了的，十级那天又空出来 */
+function careerSeat(s: LifeState, c: Content, role: Role, k: CareerDef, j: CareerJob, lv: number): PursuitMade | null {
+  var foe = pursuitLevelOf(c, j.foe);
+  if (!j.seat && lv >= JOB_SEAT.from && lv < JOB_SEAT.lv && foe < JOB_SEAT.lv) {
+    j.seat = "open";
+    careerSay(s, role, k.seat[0] + "空着，" + k.people.foe + "也在看");
+  } else if (j.seat === "open" && lv >= JOB_SEAT.lv) {
+    j.seat = "me";
+    lifeApplySelf(s.persons![role], { mood: 10 });
+    return { head: "先坐上了", title: k.seat[0], text: k.seat[1], feat: true, keep: false, xp: 2.5, money: 5 };
+  } else if (j.seat === "open" && foe >= JOB_SEAT.lv) {
+    j.seat = "foe";
+    lifeApplySelf(s.persons![role], { mood: -5 });
+    careerNear(j, "mate", 1);
+    return { head: "慢了一步", title: k.seat[0], text: k.seat[2], keep: false, xp: 1.5 };
+  } else if (j.seat === "foe" && lv >= JOB_SEAT.back) {
+    j.seat = "me";
+    lifeApplySelf(s.persons![role], { mood: 10 });
+    return { head: "轮到你了", title: k.seat[0], text: k.seat[3], feat: true, keep: false, xp: 2, money: 5 };
+  }
+  return null;
 }

@@ -14,6 +14,7 @@
 #   levelStat  升一级，这样爱好最长的那一项另加多少
 #   duo        两个人做同一样，熟练度乘几；teach TA 比我高两级以上，坐一块儿就算带我，乘这个
 #   spark      灵感：心情好的时候一轮有多大机会来，来了管几轮，熟练度乘几
+#              over 超出那张表以后给几成（不写一成。上班一小时净攒六十到一百二，家里的价目照它定）
 #   pay        几级的时候（0 到 10），一个日子（成年以后就是一年）里最多挣多少（规则里的块，坐办公室一年 24）；超出的只给一成
 #   works      一世最多留几件作品
 #   visits     做着做着来的小岔子，一天一两回：line 只在做这条线、p 只在练这样爱好的时候来，mood 心情，spark 来灵感
@@ -21,7 +22,7 @@
 #              pursuits 哪样爱好想自己说（不写的用线的）；lines 各条线的话：stuck 卡住了，后头四句是过去那一下（wait 自己磨过去的 / grind 咬牙磨的 / ask 问来的 / leave 搁了两天）
 lines:
   - { id: study, name: 学习, mark: 学 }
-  - { id: work, name: 工作, mark: 工, up: 升到, page: work, pay: [3, 4, 5, 6, 8, 11, 14, 19, 26, 37, 50] }
+  - { id: work, name: 工作, mark: 工, up: 升到, page: work, pay: [3, 4, 5, 6, 8, 11, 14, 19, 26, 37, 50], over: 0.4 }
   - { id: read, name: 读书, mark: 书 }
   - { id: music, name: 音乐, mark: 乐, corner: 放琴的那个角 }
   - { id: paint, name: 画画, mark: 画 }

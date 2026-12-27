@@ -1270,7 +1270,7 @@ for (const f of FAMILY_ENGINE_FLAGS) if (!produced.has(f)) errors.push(`成家�
 const PURSUIT_PARTS = ["aims", "pair", "work", "home", "folk"];
 const PURSUIT_KEYS = ["id", "name", "ages", "requires", "counts", "ranks", "ways", "lines", "gives"];
 const PURSUIT_WAY_KEYS = ["id", "name", "lv", "spots", "anywhere", "like", "requires", "lock", "who", "near", "stats", "needs", "money", "xp", "says", "makes"];
-const PURSUIT_MAKE_KEYS = ["id", "title", "text", "steps", "rounds", "lv", "requires", "with", "money", "feat", "again", "flags", "tag", "keep"];
+const PURSUIT_MAKE_KEYS = ["id", "title", "text", "more", "steps", "rounds", "lv", "requires", "with", "money", "feat", "again", "flags", "tag", "keep"];
 const PURSUIT_REQ_KEYS = ["minAge", "maxAge", "flags", "notFlags"];
 const PURSUIT_ANCHORS = { "@desk": /(^|_)desk(_|$)/, "@corner": /(^|_)corner(_|$)/ }; // 各家的书桌、各家放大件的那个角
 const pursuitRaw = load("pursuits/common.yaml") ?? {};
@@ -1284,13 +1284,14 @@ const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项:
   const ages = (w, a) => { if (!(Array.isArray(a) && a.length === 2 && a[0] >= 3 && a[1] > a[0])) errors.push(`${w}: [几岁起, 到几岁]`); };
   checkKeys(at, P, ["lines", "xp", "ring", "round", "caps", "auto", "autoTop", "grow", "growLv", "close", "levelStat", "duo", "teach", "spark", "pay", "works", "visits", "walls"]);
   for (const [i, l] of (P.lines ?? []).entries()) {
-    checkKeys(`${at}.lines[${i}]`, l, ["id", "name", "mark", "corner", "up", "pay", "page"]);
+    checkKeys(`${at}.lines[${i}]`, l, ["id", "name", "mark", "corner", "up", "pay", "over", "page"]);
     if (!/^[a-z]+$/.test(l.id ?? "") || PURSUIT_LINES.indexOf(l.id) !== i) errors.push(`${at}.lines[${i}].id: 小写字母，不许重`);
     word(`${at}.lines[${i}].name`, l.name, 4);
     word(`${at}.lines[${i}].mark`, l.mark, 1);
     if (l.corner !== undefined) word(`${at}.lines[${i}].corner`, l.corner, 10);
     if (l.page !== undefined && !PURSUIT_PARTS.includes(l.page)) errors.push(`${at}.lines[${i}].page: ${PURSUIT_PARTS.join(" / ")}（server/src/part_<名>.ts）`);
     if (l.up !== undefined) word(`${at}.lines[${i}].up`, l.up, 4);
+    if (l.over !== undefined && !(l.pay && num(l.over, 0, 1))) errors.push(`${at}.lines[${i}].over: 0 ~ 1，有自己那张 pay 的线才写`);
     if (l.pay !== undefined && !(Array.isArray(l.pay) && l.pay.length === 11 && l.pay.every((x) => num(x, 0, 200)))) errors.push(`${at}.lines[${i}].pay: 0 到 10 级一级一个，十一个数`);
   }
   if (PURSUIT_LINES.length > 8) errors.push(`${at}.lines: 按钮页一排最多摆八条线`);
@@ -1383,6 +1384,8 @@ const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项:
           word(`${z}.title`, m.title, 12);
           word(`${z}.text`, m.text, 40);
           for (const [i, x] of (m.steps ?? []).entries()) word(`${z}.steps[${i}]`, x, 30);
+          for (const [i, x] of (m.more ?? []).entries()) word(`${z}.more[${i}]`, x, 40);
+          if (m.more !== undefined && !(m.again && Array.isArray(m.more) && m.more.length)) errors.push(`${z}.more: 一直能做的（again）往后几回换着说的话，至少一句`);
           const rounds = m.rounds ?? m.steps?.length;
           if (!(Number.isInteger(rounds) && rounds >= Math.max(1, m.steps?.length ?? 1) && rounds <= 60)) errors.push(`${z}.rounds: 几轮做得成（1 ~ 60 的整数，写了 steps 就不能比它少；不写就是一轮一步）`);
           checkRequires(z, m.requires, PURSUIT_REQ_KEYS);
@@ -1398,7 +1401,7 @@ const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项:
           return {
             id: m.id, title: m.title, text: m.text, rounds, lv: m.lv ?? y.lv, requires: m.requires ?? {},
             ...(m.steps ? { steps: m.steps } : {}), ...(m.with ? { with: m.with } : {}), ...(m.money ? { money: m.money } : {}), ...(m.feat ? { feat: true } : {}),
-            ...(m.again ? { again: true } : {}), ...(m.flags ? { flags: m.flags } : {}), ...(m.tag ? { tag: m.tag } : {}), ...(m.keep === false ? { keep: false } : {}),
+            ...(m.again ? { again: true } : {}), ...(m.more ? { more: m.more } : {}), ...(m.flags ? { flags: m.flags } : {}), ...(m.tag ? { tag: m.tag } : {}), ...(m.keep === false ? { keep: false } : {}),
           };
         });
         return { id: y.id, name: y.name, lv: y.lv, spots: [], anywhere: !!y.anywhere, like: y.like, requires: y.requires ?? {}, ...(y.lock ? { lock: y.lock } : {}), ...(y.who ? { who: y.who } : {}), ...(y.near ? { near: y.near } : {}), stats: y.stats ?? {}, needs: y.needs ?? {}, money: y.money ?? 0, xp: y.xp ?? 1, says: y.says, makes };
@@ -1435,7 +1438,7 @@ const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项:
   for (const k of pursuits.list) for (const c of k.counts) { if (counted.has(c)) errors.push(`pursuits: 行动 ${c} 同时算在 ${counted.get(c)} 和 ${k.id} 上`); counted.set(c, k.id); }
 }
 // 工作（careers.yaml、shops.yaml）：校验在 tools/content-work.mjs
-const work = readWork({ careers: load("careers.yaml") ?? [], shops: load("shops.yaml") ?? [], pursuits: pursuits.list, produced, errors, checkKeys });
+const work = readWork({ careers: load("careers.yaml") ?? [], shops: load("shops.yaml") ?? [], pupils: load("pupils.yaml") ?? [], pursuits: pursuits.list, produced, errors, checkKeys });
 const mapDir = join(root, "content", "maps");
 const sceneFiles = readdirSync(mapDir).filter((f) => f.endsWith(".yaml")).sort();
 const rawScenes = sceneFiles.map((f) => ({ file: f, ...parse(readFileSync(join(mapDir, f), "utf8")) }));

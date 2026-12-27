@@ -23,6 +23,8 @@ class Badge extends Control:
 	var pct := 0
 	var next := ""            ## 下一级叫什么
 	var foe := 0              ## 对头几级
+	var hot := false          ## 对头这一阵憋着劲
+	var seat := ""            ## 八级那个位置：open 空着 / me 我坐着 / foe 让对头坐了
 	var people: Array = []    ## [叫什么, 几分近（0~10）, 是什么人]
 	var review := ""          ## 离季度考评还有 12 轮
 	var perf := 0
@@ -64,8 +66,10 @@ class Badge extends Control:
 				var nw := Ink.width(P.num(), n, P.FS_CAPTION)
 				if s.size.y > 30.0:
 					Kit.text(self, Vector2(s.get_center().x - nw / 2.0, s.end.y - 8.0), n, P.FS_CAPTION, P.PAPER_HI if on else P.INK_MID, false, -1.0, P.num())
+		if seat != "":
+			_chair(stair(8), {"me": color, "foe": P.MEI}.get(seat, P.PAPER_HI))
 		if foe > 0 and people.size() == 3:
-			_stand(foe, str(people[2][0]), P.INK_MID, foe == lv)
+			_stand(foe, str(people[2][0]), P.MEI if hot else P.INK_MID, foe == lv)
 		if lv > 0:
 			_stand(lv, "我", color, false)
 		# 右边：三个人，考评
@@ -93,6 +97,14 @@ class Badge extends Control:
 			Kit.text(self, Vector2(left, y + 72.0), ta, P.FS_CAPTION, P.INK_MID, false, right - left)
 		elif next != "":
 			Kit.text(self, Vector2(left, y + 72.0), next, P.FS_CAPTION, P.INK_MID, false, right - left)
+
+	## 八级台阶上那把椅子：空着是白的，谁坐上了是谁的颜色
+	func _chair(s: Rect2, c: Color) -> void:
+		var o := Vector2(s.get_center().x - 11.0, s.position.y - 2.0)
+		for q in [Rect2(o + Vector2(0, -34), Vector2(5, 34)), Rect2(o + Vector2(0, -17), Vector2(22, 5)), Rect2(o + Vector2(18, -13), Vector2(4, 13))]:
+			draw_rect(q.grow(1.6), P.INK)
+		for q in [Rect2(o + Vector2(0, -34), Vector2(5, 34)), Rect2(o + Vector2(0, -17), Vector2(22, 5)), Rect2(o + Vector2(18, -13), Vector2(4, 13))]:
+			draw_rect(q, c)
 
 	## 站在第几级上的一个小人，头顶写着是谁
 	func _stand(i: int, who: String, c: Color, aside: bool) -> void:

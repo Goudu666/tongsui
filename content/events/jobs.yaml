@@ -1,6 +1,7 @@
 # 停下来干活的人，日子怎么跟着拐弯（docs/WORK.md 第 6 节）。前缀 wj_，标记 rx_wj_。
 # 认的标记都是 server/src/career.ts、part_work.ts 打的，主线自己不会给：
 #   wk_open 自己开了店 / wk_two 两个人守一间 / wk_goods 五样招牌货添齐了 / wk_star3 考评拿过三回优
+#   wk_taught 十级以后教出来过人
 #   wk_lead 六级挑了带人 / wk_hand 挑了钻手艺 / wk_pal 和搭档处到了八分 / wk_rival 和对头处到了七分 / wk_moved 换过行
 # 都写了 arc（server/src/arc.ts）：不进随机池，够条件的那天傍晚一定来。
 # 链：
@@ -361,6 +362,24 @@
       requires: { flags: [rx_wj_pupil] }
       lock: 没教过人
       tags: [responsible]
+      effects: { self: { mood: 12 } }
+
+- id: wj_taught_old
+  kind: solo
+  arc: jobtaught.1
+  stage: old
+  weight: 2
+  requires: { minAge: 64, maxAge: 82, flags: [wk_taught] }
+  title: 一楼道的鞋
+  text: 过年，教过的人一个带一个来了。鞋脱在外头，摆到了三楼。
+  options:
+    - id: test
+      text: 一人出一道题
+      tags: [competitive]
+      effects: { self: { mind: 0.2, mood: 11 } }
+    - id: count
+      text: 去楼道里数鞋
+      tags: [gentle]
       effects: { self: { mood: 12 } }
 
 - id: wj_moved_old

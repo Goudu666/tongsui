@@ -131,10 +131,21 @@ func _mine(box: VBoxContainer) -> void:
 	box.add_child(Papers.Badge.new(ui._color(), {
 		"mark": SHOP_MARKS.get(str(till.get("k", "")), MARKS.get(id, "工")), "title": rank(id, lv, d), "trade": _trade(d), "lv": lv, "pct": int(row[1]),
 		"next": "再往上是" + rank(id, lv + 1, d) if lv < 10 else "这一行走到头了", "foe": int(d.get("foe", 0)), "people": people,
+		"hot": bool(d.get("hot", false)), "seat": str(d.get("seat", "")),
 		"review": "%s还有 %d 轮" % [str(T.dict(c.get("review")).get("name", "考评")), int(d.get("rev", 0))] if d.has("rev") else "干上一轮就认识人了",
 		"perf": int(d.get("perf", 0)), "stars": int(d.get("stars", 0)),
 		"ta": "%s：%s · %s" % [ui._name(), _trade(ta), rank(str(ta.id), int(ta.get("lv", 0)), ta)] if ta.has("id") and ui._ta_here() else "",
 	}))
+	if str(d.get("seat", "")) == "open":
+		Kit.label(box, "%s还空着，谁先到八级归谁" % str(T.list(c.get("seat"))[0]), P.FS_LABEL, P.INK_MID)
+	var pupil := T.list(d.get("pupil"))
+	if pupil.size() == 2 or int(d.get("taught", 0)) > 0:
+		var bits := PackedStringArray()
+		if pupil.size() == 2:
+			bits.append("%s跟着你学，学了 %d%%" % [str(pupil[0]), int(pupil[1]) * 25])
+		if int(d.get("taught", 0)) > 0:
+			bits.append("教出来过 %d 个" % int(d.taught))
+		Kit.label(box, "。".join(bits), P.FS_LABEL, P.INK_MID)
 	var task := T.list(d.get("task"))
 	if task.size() >= 3:
 		var w := T.way(T.hobby(ui.m.content, id), str(task[0]))

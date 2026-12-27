@@ -98,6 +98,20 @@ func _run() -> void:
 	check(main.toast_label.text == "" and main.waits.slot_mine_text() == "TA 在等你 · 30 秒", "这一段：写在按钮底下")
 	world({"role": "mei", "sec": 30, "away": false, "slot": true})
 	check(main.waits.slot_wait_text() == "等 TA 定这一段 · 再等 30 秒" and main.waits.slot_mine_text() == "", "等的那一边也看得见")
+
+	# 头一世指着「爱好」的纸条也在左下角：小字站到它上头，不压在底下
+	main.hobby.entry.position = Vector2(40.0, main.ui.size.y - 180.0)
+	main.guide._tip_id = "hobby"
+	main.guide._tip.visible = true
+	main.guide._tip.modulate.a = 1.0
+	main.guide._place_tip()
+	main._toast("TA 在等你。再过 58 秒，影子替你定这一段。")
+	main._toast_place(0.0)
+	var tip: Rect2 = main.guide.tip_rect()
+	var note := Rect2(main.toast.position, main.toast.size)
+	check(main._toast_at == "corner" and tip.has_area() and note.end.y <= tip.position.y, "小字让开纸条：%s %s" % [note, tip])
+	main.guide._hide_tip()
+	check(not main.guide.tip_rect().has_area(), "纸条收了就不用让")
 	world(null)
 	check(main.waits.slot_tail() == "", "不等了就不写")
 

@@ -3,9 +3,10 @@
 
     python3 tools/art/life/bake.py 放 cmu-mocap 的目录
 
-两份东西：
+三份东西：
 1. life.json，身子的底子。抽的不是姿势，是「离开平常那个姿势多少」：胯往哪边挪、胯和胸和头各歪了几度。姿势还是我们自己摆的，这一层加在上头（life3d.gd）。
 2. steps.json，整段的舞步。胯、胸、头、两只手、两只脚全抽，折成腿长、臂长的几分之几，按各人的身量重新摆（steps3d.gd）。
+3. strokes.json，划水：蛙泳、自由泳、仰泳。人是趴着、躺着的，先把整个人扶直了再抽（头朝上、肚子朝前），用的时候再放平（swim3d.gd）。
 出处和许可见同目录的 README.md。
 """
 import base64
@@ -47,6 +48,13 @@ STEP_RATE = 30
 STEP_TOP = 8.0          # 跳舞的手脚快，留到八赫兹
 STEP_PARTS = ["x", "y", "z"] + ["%s_%s" % (a, b) for a in ("hips", "chest", "head") for b in "xyz"] + [
     "%s_%s_%s" % (a, s, b) for s in "lr" for a, n in (("hand", "xyz"), ("fingers", "xyz"), ("palm", "xyz"), ("elbow", "xyz"), ("foot", "xyz"), ("toe", "py")) for b in n]
+
+# 划水：[哪一段, 在哪几秒里头找接得上的头尾, 一圈最少几秒, 肚子朝下 -1、朝上 1, 两边是不是一样]
+STROKES = {
+    "frog": ["126_05", 0.5, 12.5, 3.2, -1, True],
+    "crawl": ["125_06", 5.0, 40.0, 3.2, -1],
+    "back": ["126_02", 0.5, 14.0, 4.8, 1],
+}
 
 
 def turn(axis, a):
@@ -182,7 +190,12 @@ def step(root, clip, start, stop, least, where=False):
     rows = np.column_stack(col)
     rows[:, 12:] = smooth(rows[:, 12:])
     rows = rows[int(start * rate):int(stop * rate)][::int(round(rate / STEP_RATE))]
-    # 找头尾最接得上的一圈：姿势像，动的方向也像
+    body, i, j = ring(rows, least, clip, start)
+    return (start + i / STEP_RATE, j - i) if where else body          # 量的时候要知道这一圈从第几秒起、几格
+
+
+def ring(rows, least, clip, start):
+    """找头尾最接得上的一圈：姿势像，动的方向也像。"""
     now = np.column_stack([rows, np.gradient(rows, 1 / STEP_RATE, axis=0) * 0.12])
     n, wide = int(least * STEP_RATE), int(0.25 * STEP_RATE)
     best = min((np.square(now[i:i + wide] - now[j:j + wide]).mean(), i, j) for i in range(len(rows) - n - wide) for j in range(i + n, len(rows) - wide))
@@ -190,9 +203,56 @@ def step(root, clip, start, stop, least, where=False):
     w = (0.5 - 0.5 * np.cos(np.linspace(0, np.pi, wide)))[:, None]
     body = rows[i:j].copy()
     body[:wide] = rows[j:j + wide] * (1 - w) + rows[i:i + wide] * w
-    if where:
-        return start + i / STEP_RATE, j - i          # 量的时候要知道这一圈从第几秒起、几格
     print("%-11s %-7s 接口差 %.4f  %.2f 到 %.2f 秒" % ("", clip, best[0], start + i / STEP_RATE, start + j / STEP_RATE))
+    return body, i, j
+
+
+def stroke(root, clip, start, stop, least, belly, both=False):
+    """一圈划水。竖着的人的坐标：x 左手边，y 往头，z 往前（趴着时就是往水底）。手从肩膀算，脚从髋关节算。"""
+    pos, rot, rate = read(next(root.glob("**/%s.bvh" % clip)))
+    rest = {n: v[0] for n, v in pos.items()}
+    cut = slice(1, None)
+    b, a = butter(3, STEP_TOP / (rate / 2))
+    smooth = lambda v: filtfilt(b, a, v, axis=0)
+    size = lambda p, q: np.linalg.norm(rest[p] - rest[q])
+    leg = size("LeftUpLeg", "LeftLeg") + size("LeftLeg", "LeftFoot")
+    arm = size("LeftArm", "LeftForeArm") + size("LeftForeArm", "LeftHand")
+    y = np.median((pos["Neck1"] - pos["Hips"])[cut][int(start * rate):int(stop * rate)], axis=0) * [1, 0, 1]
+    y /= np.linalg.norm(y)
+    z = np.array([0.0, belly, 0.0])
+    M = np.stack([np.cross(y, z), y, z])
+    P = {n: smooth(v[cut] @ M.T) for n, v in pos.items()}
+    R = {n: M @ rot[n][cut] for n in ("Hips", "Spine1", "Head", "LeftHand", "RightHand")}
+    hips = (P["LeftUpLeg"] + P["RightUpLeg"]) * 0.5
+    away = (hips - uniform_filter1d(hips, int(3.0 * rate) | 1, axis=0, mode="nearest")) / leg
+    col = [away, euler(R["Hips"]), euler(np.swapaxes(R["Hips"], 1, 2) @ R["Spine1"]), euler(np.swapaxes(R["Spine1"], 1, 2) @ R["Head"])]
+    unit = lambda v, least=1e-6: v / np.maximum(np.linalg.norm(v, axis=1, keepdims=True), least)
+    for side in ("Left", "Right"):
+        ahead = 1.0 if side == "Left" else -1.0
+        own = lambda v: np.einsum("nji,nj->ni", R["Spine1"], v)          # 手的事全跟着胸口走：身子一滚，胳膊带着滚
+        col += [own(P[side + "Hand"] - P[side + "Arm"]) / arm, own(np.einsum("nij,j->ni", R[side + "Hand"], np.array([ahead, 0, 0]))),
+                own(np.einsum("nij,j->ni", R[side + "Hand"], np.array([0, -1.0, 0]))),
+                own(unit(P[side + "ForeArm"] - (P[side + "Arm"] + P[side + "Hand"]) * 0.5, 0.04 * arm)),
+                np.einsum("nji,nj->ni", R["Hips"], P[side + "Foot"] - P[side + "UpLeg"]) / leg]
+        d = np.einsum("nji,nj->ni", R["Hips"], P[side + "ToeBase"] - P[side + "Foot"])
+        flat = rest[side + "ToeBase"] - rest[side + "Foot"]
+        col += [(np.arctan2(-d[:, 1], d[:, 2]) - np.arctan2(-flat[1], np.hypot(flat[0], flat[2])))[:, None], np.arctan2(d[:, 0], np.maximum(np.abs(d[:, 2]), 0.6 * np.linalg.norm(d, axis=1)))[:, None]]
+    rows = np.column_stack(col)
+    rows[:, 3:] = smooth(rows[:, 3:])
+    body = ring(rows[int(start * rate):int(stop * rate)][::int(round(rate / STEP_RATE))], least, clip, start)[0]
+    body[:, 4] -= body[:, 4].mean()              # 人没有正好顺着那条线趴
+    if belly > 0:                                 # 仰泳是躺在架子上录的，屁股往下坐、腿耷拉着：水里人是漂平的，把这个平常的弯收回来，只留动静
+        sag = np.arctan2(body[:, [26, 43]].mean(), -body[:, [25, 42]].mean()) * 0.80
+        for k in (24, 41):
+            y, z = body[:, k + 1].copy(), body[:, k + 2].copy()
+            body[:, k + 1], body[:, k + 2] = y * np.cos(sag) - z * np.sin(sag), y * np.sin(sag) + z * np.cos(sag)
+        body[:, 3] -= body[:, 3].mean() * 0.85
+        body[:, 6] -= body[:, 6].mean() * 0.75
+    if both:                                      # 蛙泳两边一样：左边和右边照镜子取平均，标记点歪的那点就没了
+        far = body[:, 29:46] * np.array([-1, 1, 1] * 5 + [1, -1])
+        near = (body[:, 12:29] + far) * 0.5
+        body[:, 12:29], body[:, 29:46] = near, near * np.array([-1, 1, 1] * 5 + [1, -1])
+        body[:, [0, 4, 5, 7, 8, 10, 11]] = 0.0
     return body
 
 
@@ -219,6 +279,10 @@ def main():
     for name, (clip, start, stop, least) in STEPS.items():
         out["takes"][name] = pack(clip, step(root, clip, start, stop, least))
     save("steps.json", out)
+    out = {"rate": STEP_RATE, "parts": STEP_PARTS, "takes": {}}
+    for name, one in STROKES.items():
+        out["takes"][name] = pack(one[0], stroke(root, *one))
+    save("strokes.json", out)
 
 
 if __name__ == "__main__":

@@ -120,7 +120,7 @@ func build(p_role: String, p_stage: String, p_look: Dictionary = {}) -> void:
 		muscles.seen = _seen
 		if bool(look.get("thrift", false)):
 			muscles.far_least = Muscles.FOLK_LEAST
-		bag = Carry.of(self)
+		bag = Carry.of(self) if str(look.get("season", "")) != "swim" else null      # 下水不背包
 		if role == "qing":
 			muscles.calm = {"childhood": 0.2, "teen": 0.6, "middle": 0.0, "old": 0.0}.get(stage, 0.75)      # 中年往后眉是平的，再松就成了愁眉
 			muscles.bow = {"childhood": 0.40, "middle": 0.12, "old": 0.05, "teen": 0.75, "young": 1.05}.get(stage, 0.0)
@@ -428,7 +428,7 @@ static func _wear_of(home: String, id: String, from_res: bool, joints: Dictionar
 				out.hair = {"mesh": _mesh_of(mi, "hair", model), "tones": look.hair, "cards": _picture(home.path_join("hair_cards"), from_res)}
 			"cloth":
 				out.cloth = {"mesh": _mesh_of(mi, "cloth", model), "skirt": _skirt(mi), "skin": _skin_by_name(mi.skin, sk, joints), "pal": look.pal, "weave": look.weave, "under": look.get("under", []),
-					"baked": _picture(home.path_join(id + "_cloth"), from_res)}
+					"baked": _picture(home.path_join(str(look.get("cloth", id)) + "_cloth"), from_res)}      # wear.json 写了 cloth 的，布的图和那一身共用
 			"bare":
 				out.bare = [_mesh_of(mi, "bare", model), _skin_by_name(mi.skin, sk, joints)]
 	scene.free()

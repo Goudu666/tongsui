@@ -3,7 +3,7 @@ extends "res://tests/unit_moves.gd"
 ## 花样不重样地轮，生手常出错、熟手常露一手；跑圈跑得回来、快慢不突变。--say 把数全打出来
 ##   godot --headless --path client -s res://tests/unit_pursuit.gd -- --say [--stage=teen]
 const Pursuit := preload("res://scripts/world3d/pursuit3d.gd")
-const LOOP := {"pore": "read", "strum": "sing", "keys": "piano", "draw": "brush", "laps": "exercise", "juggle": "kick", "dribble": "kick", "rally": "kick", "sing": "sing", "lead": "sing", "score": "write", "huqin": "sing"}
+const LOOP := {"pore": "read", "strum": "sing", "keys": "piano", "draw": "brush", "laps": "exercise", "juggle": "kick", "dribble": "kick", "rally": "kick", "birdie": "kick", "sing": "sing", "lead": "sing", "score": "write", "huqin": "sing"}
 
 
 func _initialize() -> void:
@@ -26,9 +26,9 @@ func _initialize() -> void:
 	quit(1 if bad else 0)
 
 
-## 音乐那几样另开一个文件跑（unit_pursuit_music.gd），一个文件跑不过两分钟的限
+## 音乐那几样、羽毛球另开文件跑（unit_pursuit_music.gd、unit_sport.gd），一个文件跑不过两分钟的限
 func _which() -> Array:
-	return Pursuit.ALL.filter(func(n: String) -> bool: return not n in Pursuit.Music.ALL)
+	return Pursuit.ALL.filter(func(n: String) -> bool: return not n in Pursuit.Music.ALL and n != "birdie")
 
 
 func _rest() -> void:

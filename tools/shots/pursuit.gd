@@ -15,15 +15,25 @@ const SHOTS := [
 	["song", "park", 2750, 1080, "young", "summer", 150, "side_music", "side_music"],
 	["pong", "middle", 2080, 960, "teen", "autumn", 230, "pingpong", ""],
 	["pongs", "compound", 1500, 1000, "young", "summer", 90, "pingpong", "pingpong"],
+	["birdie", "middle", 2080, 960, "teen", "autumn", 230, "badminton", ""],
+	["birdies", "compound", 1500, 1000, "young", "summer", 90, "badminton", "badminton"],
 	["dance", "park", 2950, 1130, "young", "summer", 90, "square_dance", "square_dance"],
 	["kids", "park", 2950, 960, "childhood", "spring", 90, "square_dance", "square_dance"],
 	["write", "park", 2750, 1080, "young", "summer", 130, "letter", "letter", "mu_gt_write"],
 	["writes", "compound", 1500, 1000, "teen", "autumn", 110, "letter", "letter", "mu_gt_write"],
 	["choir", "park", 2750, 1080, "young", "autumn", 110, "choir", "choir"],
 	["huqin", "park", 2750, 600, "old", "autumn", 110, "huqin", "choir"],
+	["frog", "river", 560, 960, "young", "summer", 150, "learn_swim", "learn_swim", "sp_sw_frog"],
+	["crawl", "seaside", 1150, 900, "young", "summer", 150, "learn_swim", "learn_swim", "sp_sw_free"],
+	["paddle", "river", 560, 900, "childhood", "summer", 150, "learn_swim", "learn_swim"],
+	["float", "seaside", 1150, 1040, "old", "summer", 150, "learn_swim", "learn_swim", "sp_sw_float"],
+	["wade", "seaside", 1150, 900, "childhood", "summer", 150, "learn_swim", "learn_swim", "sp_sw_wade"],
+	["dip", "river", 560, 960, "teen", "summer", 150, "learn_swim", "", "sp_sw_dip"],
+	["ice", "river", 560, 960, "middle", "winter", 150, "learn_swim", "learn_swim", "sp_sw_winter"],
+	["pool", "across", 1880, 900, "teen", "summer", 150, "learn_swim", "learn_swim", "sp_sw_free"],
 	["old", "park", 2750, 480, "old", "spring", 170, "run_dawn", "sketch"],
 ]
-var opt := {"out": "/tmp/pu", "only": "", "at": "3,6,9", "wide": "960"}
+var opt := {"out": "/tmp/pu", "only": "", "at": "3,6,9", "wide": "960", "skill": "", "push": "0"}
 
 
 func _initialize() -> void:
@@ -54,6 +64,9 @@ func _run() -> void:
 	var w: Node = main.world
 	w.actions["pingpong"] = (w.actions.club_sport as Dictionary).duplicate()      # 爱好里的做法，map.yaml 里没有
 	w.actions.pingpong.label = "打乒乓球"
+	w.actions["badminton"] = w.actions.pingpong.duplicate()
+	w.actions.badminton.label = "打羽毛球"
+	w.push_lock = float(opt.push)
 	var only: PackedStringArray = str(opt.only).split(",", false)
 	var box := Vector2i(int(opt.wide), int(opt.wide) * root.size.y / root.size.x)
 	for s: Array in SHOTS:
@@ -71,6 +84,12 @@ func _run() -> void:
 			a.walk_target = a.position
 			a.doing = str(s[7 + i])
 			a.action_label = "" if a.doing == "" else str(w.actions.get(a.doing, {}).get("label", a.doing))
+		if str(opt.skill) != "":        # 手上几级（0 到 10）
+			for r in ["qing", "mei"]:
+				var id := str(w.free_now.get("who", {}).get(r, {}).get("id", "swim"))
+				if s.size() > 9:
+					w.free_now.who[r].id = id
+				w.pursuit[r] = {id: [int(opt.skill), 0]}
 		main.hud.visible = false
 		for n in ["toast", "action_btn", "slot_btn", "goal_panel", "fill_btn", "menu_box"]:
 			var c: Variant = main.get(n)

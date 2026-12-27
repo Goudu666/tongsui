@@ -784,7 +784,7 @@ func _process(delta: float) -> void:
 	_marks_t += delta
 	if _marks_t >= MARKS_EVERY:
 		_marks_t = 0.0
-		_marks.visible = lag <= 0.0
+		_marks.visible = lag <= 0.0 and not (stage3d != null and stage3d.pool.away())      # 镜头跟到水里去了，岸上的牌子对不上
 		_marks.queue_redraw()
 	seen.no_tag = watching != ""
 	if watching != "":

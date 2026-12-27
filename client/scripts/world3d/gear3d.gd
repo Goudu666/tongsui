@@ -3,7 +3,7 @@ extends RefCounted
 ## 照 figure3d._build_prop 的规矩搭：原点是手攥着、或者东西正当中的地方，单位是身高 H；一样颜色并成一张网格，一件东西三四次绘制。
 const Kit := preload("res://scripts/world3d/kit3d.gd")
 const SKETCH := preload("res://shaders/3d/sketch.gdshader")
-const KINDS := ["guitar", "football", "hoopball", "palette", "brush", "own_easel", "paddle", "pingball", "own_board", "own_table"]
+const KINDS := ["guitar", "football", "hoopball", "palette", "brush", "own_easel", "paddle", "pingball", "own_board", "own_table", "racket", "shuttle"]
 
 ## 吉他（单位：身高）。+Y 顺着琴颈往琴头，+Z 是琴面，原点在琴身正中。手按哪、扫哪照这几个数
 const NUT := 0.330        ## 琴枕
@@ -52,6 +52,10 @@ static func build(f: Node3D, kind: String, n: Node3D) -> void:
 			f._mesh(n, wood.commit(), f._toon(Color("#C99E68")))
 		"pingball":
 			f._mesh(n, Kit.ellipsoid(Vector3.ONE * PING * H, 12, 8), f._toon(Color("#FFF6DC")))
+		"racket":
+			_bat(f, n, H)
+		"shuttle":
+			_shuttle(f, n, H)
 		"own_board":
 			_board(f, n, H)
 		"own_table":
@@ -296,3 +300,65 @@ static func _easel(f: Node3D, n: Node3D, H: float) -> void:
 	for x: float in [-0.075, 0.075]:
 		Kit.box_into(clip, Vector3(0.022, 0.018, 0.012) * H, Transform3D(Basis.IDENTITY, Vector3(x, PAPER.y * 0.5 + 0.004, 0.0) * H))
 	f._mesh(n, clip.commit(), f._toon(Color("#5C6470")))
+
+
+# ----------------------------------------------------------------------
+# 羽毛球拍、羽毛球
+# ----------------------------------------------------------------------
+
+const SWEET := 0.300      ## 攥着的地方到拍面正中
+const HEAD := Vector2(0.0640, 0.0800)      ## 拍头半宽、半高
+const SKIRT := 0.052      ## 球多长。真的六厘多，放大了一半，隔着一条街也看得见
+
+## 拍子：原点在握把正中，+Y 朝拍头，+Z 是拍面
+static func _bat(f: Node3D, n: Node3D, H: float) -> void:
+	var ring := PackedVector3Array()
+	for i in 25:
+		var a := TAU * i / 24.0
+		ring.append(Vector3(sin(a) * HEAD.x * (1.0 - 0.06 * cos(a)), SWEET + cos(a) * HEAD.y, 0) * H)
+	var red := Kit.tube(ring, 0.0034 * H, 5)
+	f._mesh(n, red, f._toon(Color("#D9485F")))
+	f._mesh(n, Kit.tube(PackedVector3Array([Vector3(0, 0.050, 0) * H, Vector3(0, SWEET - HEAD.y, 0) * H]), 0.0026 * H, 6), f._toon(Color("#3A3E4C")))
+	f._mesh(n, Kit.tube(PackedVector3Array([Vector3(0, -0.052, 0) * H, Vector3(0, 0.040, 0) * H, Vector3(0, 0.056, 0) * H]), 0.0088 * H, 8, 0.0040 * H), f._toon(Color("#2E8B7A")))
+	var net := _st()
+	for i in 9:
+		var x := lerpf(-0.84, 0.84, i / 8.0)
+		var y := sqrt(1.0 - x * x) * HEAD.y * 1.96
+		Kit.box_into(net, Vector3(0.0011, y, 0.0008) * H, Transform3D(Basis.IDENTITY, Vector3(x * HEAD.x, SWEET, 0) * H))
+	for i in 11:
+		var y := lerpf(-0.86, 0.86, i / 10.0)
+		var x := sqrt(1.0 - y * y) * HEAD.x * 1.96
+		Kit.box_into(net, Vector3(x, 0.0011, 0.0008) * H, Transform3D(Basis.IDENTITY, Vector3(0, SWEET + y * HEAD.y, 0) * H))
+	f._mesh(n, net.commit(), f._toon(Color("#F4EEE1"))).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+## 球：球托朝 -Y，羽毛往 +Y 撒开，边上一圈尖
+static func _shuttle(f: Node3D, n: Node3D, H: float) -> void:
+	var s := SKIRT
+	f._mesh(n, Kit.ellipsoid(Vector3(0.0125, 0.0120, 0.0125) * H, 10, 6), f._toon(Color("#FFFDF4")), Vector3(0, -s * 0.36, 0) * H)
+	f._mesh(n, Kit.tube(PackedVector3Array([Vector3(0, -s * 0.34, 0) * H, Vector3(0, -s * 0.22, 0) * H]), 0.0132 * H, 10), f._toon(Color("#2E8B7A")))
+	var st := _st()
+	for i in 12:
+		var a := TAU * i / 12.0
+		var b := TAU * (i + 1) / 12.0
+		var m := (a + b) * 0.5
+		var p0 := Vector3(cos(a) * 0.0105, -s * 0.26, sin(a) * 0.0105)
+		var p1 := Vector3(cos(b) * 0.0105, -s * 0.26, sin(b) * 0.0105)
+		var q0 := Vector3(cos(a) * 0.0250, s * 0.50, sin(a) * 0.0250)
+		var q1 := Vector3(cos(b) * 0.0250, s * 0.50, sin(b) * 0.0250)
+		var tip := Vector3(cos(m) * 0.0290, s * 0.66, sin(m) * 0.0290)
+		var up := Vector3(cos(m), -0.25, sin(m)).normalized()
+		for v: Vector3 in [p0, q1, q0, p0, p1, q1, q0, q1, tip]:
+			st.set_normal(up)
+			st.add_vertex(v * H)
+	var plume: ShaderMaterial = f._toon(Color("#FBF8EE"))
+	plume.next_pass = null          # 空心的一圈，描边会把里头整个涂黑
+	f._mesh(n, st.commit(), plume)
+
+
+## 球托朝着 way 飞：-Y 对准它
+static func along(way: Vector3) -> Basis:
+	var d := way.normalized()
+	if not d.is_finite() or d.length_squared() < 0.5:
+		d = Vector3.DOWN
+	return Basis(Quaternion(Vector3.DOWN, d)) if d.y < 0.999 else Basis(Vector3.RIGHT, PI)

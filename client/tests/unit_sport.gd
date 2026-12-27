@@ -1,0 +1,208 @@
+extends "res://tests/unit_pursuit.gd"
+## 羽毛球（birdie3d.gd）和游泳（swim3d.gd）。球：碰球那一刻球就在拍面上，拍头最快在碰球前后，脚踩着地不滑，没接着的会去捡；
+## 水：来回游的路线接得上，换气那一下嘴在水面上，别的时候人不飞出来，两个人并排照一个钟。--say 把数全打出来
+##   godot --headless --path client -s res://tests/unit_sport.gd -- --say [--stage=teen]
+const Swim := preload("res://scripts/world3d/swim3d.gd")
+const Gear := preload("res://scripts/world3d/gear3d.gd")
+
+
+func _which() -> Array:
+	return ["birdie"]
+
+
+func _rest() -> void:
+	for stage: String in STAGES:
+		for skill: float in [0.0, 0.9]:
+			_solo(stage, skill)
+			_pair(stage, skill)
+	_strokes()
+	_lengths()
+
+
+func _sweet(f: Node3D) -> Vector3:
+	return (f.props.racket as Node3D).global_transform * Vector3(0, Gear.SWEET * f.height, 0)
+
+
+func _ball(f: Node3D) -> Vector3:
+	return (f.j.root as Node3D).global_transform * (f.props.shuttle as Node3D).position
+
+
+func _solo(stage: String, skill: float) -> void:
+	var f := _build("mei", stage)
+	f.skill = skill
+	f.loop = "kick"
+	f.live = "birdie"
+	_play("%s 颠球 %.1f" % [stage, skill], [f], 26.0)
+	f.free()
+
+
+func _pair(stage: String, skill: float) -> void:
+	var a := _build("qing", stage, 1)
+	var b := _build("mei", stage, -1)
+	a.position.x = -Pursuit.Birdie.FAR
+	b.position.x = Pursuit.Birdie.FAR
+	for f: Node3D in [a, b]:
+		f.skill = skill
+		f.loop = "kick"
+		f.live = "birdie"
+	a.vs = b
+	b.vs = a
+	_play("%s 对打 %.1f" % [stage, skill], [a, b], 40.0)
+	a.free()
+	b.free()
+
+
+## 演 long 秒，按单子上的时刻一下一下对。手和东西都过弹簧，慢 LAG 秒，照慢了的那一刻量
+func _play(label: String, who: Array, long: float) -> void:
+	var f: Node3D = who[0]
+	var book: RefCounted = f._everyday().pursuit.birdie
+	var worst := 0.0
+	var hits := 0
+	var most := 0
+	var drops := 0
+	var slip := 0.0
+	var hand := 0.0
+	var peak: Array = []
+	var was := {}
+	var fast := {}
+	var seen := {}
+	var miss := {}        ## 碰球前后三帧里最近的一回：拍头一帧就走三十厘米，单看一帧看不准
+	var how := {}
+	for i in int(long / DT):
+		var t := i * DT
+		for g: Node3D in who:
+			g.vs_t = t
+		for g: Node3D in who:
+			g.animate(DT)
+		var clock: float = t if who.size() > 1 else f.loop_t
+		if i < 90:
+			continue
+		var ball := Vector3.INF
+		for g: Node3D in who:
+			if g.props.has("shuttle") and (g.props.shuttle as Node3D).visible:
+				ball = _ball(g)
+				_need(ball.is_finite() and ball.y > -0.02 and ball.y < 4.2 * f.height, "%s：球飞到 %s" % [label, ball])
+		_need(ball != Vector3.INF, "%s：第 %.2f 秒球没了" % [label, t])
+		for k in who.size():
+			var g: Node3D = who[k]
+			var at := _sweet(g)
+			for n: String in ["l", "r"]:
+				var foot: Vector3 = (g.j["an_" + n] as Node3D).global_position
+				var key := "%d%s" % [k, n]
+				if was.has(key) and _sole(g, n) < 0.012 and float(was[key + "low"]) < 0.012:
+					var d: Vector3 = foot - was[key]
+					slip = maxf(slip, Vector2(d.x, d.z).length() / DT)
+				was[key] = foot
+				was[key + "low"] = _sole(g, n)
+			hand = maxf(hand, ((g.j["hand_l" if g.dir < 0 else "hand_r"] as Node3D).global_position).distance_to((g.props.racket as Node3D).global_position) / g.scale.x if g.dir != 0 else 0.0)
+			var far: Vector3 = ball - at
+			var near := Geometry3D.get_closest_point_to_segment(Vector3.ZERO, was.get("f%d" % k, far), far).length() / g.scale.x      # 两帧当中也算：拍头一帧就走三十厘米
+			was["f%d" % k] = far
+			var speed := (at - (was.get("s%d" % k, at) as Vector3)).length() / DT
+			was["s%d" % k] = at
+			for one: Dictionary in book._shots:
+				if int(one.by) != k or one.how == "pick" or i < 90 + int(0.2 / DT):
+					continue
+				var u: float = clock - float(one.t) - Pursuit.Birdie.LAG
+				if absf(u) > 0.13:
+					continue
+				var id := "%d %.4f" % [k, one.t]
+				var top: Array = fast.get(id, [0.0, 0.0, one.how])
+				if speed > float(top[0]):
+					fast[id] = [speed, u, one.how]
+				if absf(u) < DT * 1.6 and not one.get("miss", false):
+					miss[id] = minf(miss.get(id, INF), near)
+					how[id] = one.how
+				if absf(u) <= DT * 0.51 and not seen.has(id):
+					seen[id] = true
+					most = maxi(most, int(one.n))
+					if one.get("miss", false):
+						drops += 1
+					else:
+						hits += 1
+	var worse := ""
+	for id: String in miss:
+		if float(miss[id]) > worst:
+			worst = miss[id]
+			worse = how[id]
+	var over: Array = []
+	for id: String in fast:
+		var top: Array = fast[id]
+		if top[2] == "over":
+			over.append(float(top[0]))
+			peak.append(float(top[1]))
+	var mean := func(q: Array) -> float: return q.reduce(func(x: float, y: float) -> float: return x + y, 0.0) / maxf(q.size(), 1.0)
+	if say:
+		print("%-24s 碰球 %2d 下，最长一串 %2d，没接着 %d；球离拍面最远 %3.0f 毫米（%s），手离握把 %3.0f 毫米，脚滑 %.2f 米每秒；头顶球拍头 %.1f 米每秒，最快在碰球 %+.0f 毫秒" % [label, hits, most, drops, worst * 1000.0, worse, hand * 1000.0, slip, mean.call(over), 1000.0 * mean.call(peak)])
+	_need(hits > long / 4.0, "%s：%.0f 秒才碰了 %d 下球" % [label, long, hits])
+	_need(worst < 0.18, "%s：碰球那一刻球离拍面 %.0f 毫米" % [label, worst * 1000.0])
+	if f.skill < 0.1:
+		_need(drops > 0, "%s：生手一个也没漏" % label)
+	else:
+		_need(most >= 8, "%s：熟手最多才连着打 %d 下" % [label, most])
+
+
+## 每一种游法在每个岁数身上摆一遍：手够得着，胯不出水面，头在水面上下
+func _strokes() -> void:
+	for stage: String in STAGES:
+		for way: String in ["sp_sw_frog", "sp_sw_free", "sp_sw_float", "sp_sw_wade", "sp_sw_dip", "sp_sw_teach"]:
+			for skill: float in [0.0, 0.9]:
+				var f := _build("mei", stage)
+				f.way = way
+				f.skill = skill
+				f.loop = "kick"
+				f.live = "swim"
+				var pool: Swim = f._everyday().pool()
+				var mouth := -INF
+				var hips := -INF
+				var under := INF
+				var kind := ""
+				for i in int(16.0 / DT):
+					pool.spot = {"st": "in", "two": false}
+					pool.step(DT, 2.6)
+					f.animate(DT)
+					pool.splashes.clear()
+					for n: String in ["head", "hips", "hand_l", "hand_r", "an_l", "an_r"]:
+						_need((f.j[n] as Node3D).global_position.is_finite(), "%s %s：%s 飞了" % [stage, way, n])
+					if pool.go > 0.98:
+						kind = pool.stroke()
+						var head: Vector3 = f._on_head(Vector3(0, -0.5, 0.9))
+						head = (f.j.root as Node3D).transform * head
+						mouth = maxf(mouth, head.y)
+						under = minf(under, head.y)
+						hips = maxf(hips, ((f.j.root as Node3D).transform * (f._rel(f.j.hips).origin as Vector3)).y)
+				if kind != "" and say:
+					print("%-10s %-7s %.1f：嘴最高离水面 %+.2f 米，最低 %+.2f；胯最高 %+.2f" % [stage, kind, skill, mouth, under, hips])
+				if kind != "":
+					_need(mouth > 0.0, "%s %s：一直没换上气，嘴最高在水面下 %.2f 米" % [stage, kind, -mouth])
+					_need(kind == "wade" or hips < 0.12, "%s %s：胯露出水面 %.2f 米" % [stage, kind, hips])
+				f.free()
+
+
+## 路线：一帧一帧接得上，不出道；两个人照一个钟
+func _lengths() -> void:
+	var a := _build("qing", "young")
+	var b := _build("mei", "young", -1)
+	for f: Node3D in [a, b]:
+		f.way = "sp_sw_free"
+		f.skill = 0.7
+	var pa: Swim = a._everyday().pool()
+	var pb: Swim = b._everyday().pool()
+	var was := pa.step(0.0, 2.6)
+	var laps := 0
+	var still := true
+	for i in int(90.0 / DT):
+		pa.spot = {"st": "in", "two": true, "pal": null}
+		pb.spot = {"st": "in", "two": true, "pal": pa}
+		var off := pa.step(DT, 2.6)
+		var mate := pb.step(DT, 2.6)
+		_need(off.distance_to(was) < 3.2 * DT, "游泳：一帧跳了 %.0f 毫米" % (off.distance_to(was) * 1000.0))
+		_need(absf(off.x) < 2.7 and absf(off.z) < 1.4, "游泳：游出道了 %s" % off)
+		_need(off.distance_to(mate) < 0.10, "游泳：并排的两个人差了 %.2f 米" % off.distance_to(mate))
+		if still and pa.go > 0.9:
+			laps += 1
+		still = pa.go < 0.5 or still and pa.go <= 0.9
+		was = off
+	_need(laps >= 2, "游泳：一分半钟只游了 %d 趟" % laps)
+	a.free()
+	b.free()

@@ -168,6 +168,9 @@ var no_tag := false              ## 底下已经有一条字幕写着是谁（ui
 var quiet_label := false         ## 搭伴挨着做同一件事：「一起……中」只让一个人写（world_view 设）
 var tag_k := 1.0                 ## 名字牌缩到几成（world_view.gd 按镜头远近给，屏幕上总是一般大小）
 var tag_dx := 0.0                ## 两人挨得太近时名字牌往两边让一让（画布坐标）
+var fig_dy := 0.0                ## 3D 小人在水里、比站着的地方高低多少（世界像素，pool3d.gd 给）
+var fig_low := 0.0               ## 露在水面上的只有脑袋：比站着矮多少，脚下的名字跟着提上来
+var ashore := false              ## 镜头跟着另一个人下水去了，这个人还在岸上：名字和「……中」不画，免得孤零零挂着
 var fig_dx := 0.0                ## 3D 小人比这个节点落后多少（世界像素，stage3d 的 _glide 给）：名字牌、气泡跟着人
 var label_dx := 0.0              ## 「一起……中」挪到两人中间写
 var label_dy := 0.0              ## 两人挨着各做各的：一个人的那行字抬高一行，不叠在一起
@@ -374,7 +377,7 @@ func _process(delta: float) -> void:
 	_update_frame()
 	queue_redraw()
 	if _over != null:
-		_over.position.x = fig_dx / maxf(scale.x, 0.01) if body_3d else 0.0
+		_over.position = Vector2(fig_dx, fig_dy) / maxf(scale.x, 0.01) if body_3d else Vector2.ZERO
 		_over.queue_redraw()
 	# 球那层：对着踢时每帧重画；刚解对那一帧也再画一次，把上一帧留下的球擦掉
 	var ball_on := pass_lead and _loop == "pass"
@@ -652,11 +655,11 @@ func _draw_over(cv: CanvasItem) -> void:
 	var c := P.role_color(role)
 	# 实时 3D 的人偶比 2D 精灵高两成（stage3d.FIG_SCALE），头发还蓬出去一截：字和气泡跟着抬，别盖在脸上
 	var head := -_height() * (BODY_3D_K if body_3d else 1.0) / maxf(scale.x, 0.01) - (24.0 if body_3d else 14.0)
-	if not no_tag:
+	if not no_tag and not ashore:
 		_name_tag(cv, c)
 	if asleep:
 		_text(cv, "z z", Vector2(34, head + 30 + sin(_t * 2.0) * 6.0), 28, P.INK_SOFT)
-	elif action_label != "" and not quiet_label:
+	elif action_label != "" and not quiet_label and not ashore:
 		_doing_tag(cv, Vector2(label_dx, label_dy + head - 18 + sin(_t * 3.0) * 3.0), P.OVERLAP if together else P.INK)
 	_draw_bubbles(cv, head, c)
 
@@ -698,7 +701,7 @@ const NAME_FS := 26
 func name_box() -> Rect2:
 	var w := P.display().get_string_size(display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_FS).x
 	var k := tag_k / maxf(scale.x, 0.01)
-	return Rect2((-w / 2.0 - 16.0) * k + tag_dx, 14.0, (w + 32.0) * k, 36.0 * k)
+	return Rect2((-w / 2.0 - 16.0) * k + tag_dx, 14.0 - fig_low / maxf(scale.x, 0.01), (w + 32.0) * k, 36.0 * k)
 
 
 ## 脚下的名字：自己的是整块专色反白，对门的是白纸黑字、边是 TA 的颜色

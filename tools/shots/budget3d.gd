@@ -3,6 +3,7 @@ extends SceneTree
 ## 一帧里脚本自己花多少毫秒。帧率在软件渲染器上没有意义，这些数在哪台机器上量都一样（毫秒数除外，看相对的）。
 ##   xvfb-run -a godot --path client --rendering-driver opengl3 --resolution 1920x1080 \
 ##     -s ../tools/shots/budget3d.gd -- --phone [--quick] [--scene=street,market] [--minute=600] [--shot=/tmp/看图]
+## --do=learn_swim 让两个人都做着这件事再量（游泳、打羽毛球）。
 ## 不写 --scene 就把 29 张图都量一遍。--phone 是照手机的档位（docs/STAGE3D.md「手机上」）。
 ## --quick 只数不看：3D 缩到八分之一画（减面、头多大照原来的尺寸算，数出来一样），没有显卡的机器上快好几倍。
 ## 超了预算的后头标一个「!」，有一项超了退出码就是 1。
@@ -13,6 +14,7 @@ var scenes: Array = []
 var minute := 600.0
 var shot := ""
 var quick := false
+var act := ""
 
 
 func _initialize() -> void:
@@ -23,6 +25,8 @@ func _initialize() -> void:
 			minute = float(a.trim_prefix("--minute="))
 		elif a.begins_with("--shot="):
 			shot = a.trim_prefix("--shot=")
+		elif a.begins_with("--do="):
+			act = a.trim_prefix("--do=")
 		elif a == "--quick":
 			quick = true
 	_run()
@@ -60,6 +64,9 @@ func _run() -> void:
 			a.walk_target = a.position
 			a.net_target = a.position
 			a.visible = true
+			if act != "":
+				a.doing = act
+				a.action_label = act
 		main._preview_minute = minute
 		var t0 := Time.get_ticks_usec()
 		w._enter_scene(sc)

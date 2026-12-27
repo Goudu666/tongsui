@@ -1025,10 +1025,10 @@ def tuft(g, axis, fat, n=9, wave=.05, flip=.0, tip=.75, neat=False):
     def out(u, t):  # 朝外：离中间那根线远的那一面
         P = at(u, t)
         return unit(P - c(t))
-    for k, up, m, end, la in ((.62, 0, n - 3, (.82, .94), .3), (1.0, 0, n, (.88, 1.0), .5), (1.0, .035, n - 2, (.72, .98), .8)):
+    for k, up, m, end, la in ((.62, 0, n - 3, (.82, .94), .3), (1.0, 0, n, (.93, 1.0) if neat else (.88, 1.0), .5), (1.0, .035, n - 2, (.86, .98) if neat else (.72, .98), .8)):
         f = ring(k)
         at = f[0]
-        g.strokes((f[0], out), m, .74 if k == 1.0 else .9, up, la, (0, 1), end, wave, 17, thick=.42, root=.35, belly=.45, tip=tip, split=1 if neat else 2, stray=0 if neat else 2, spread=.22 if neat else .45, lift=flip, reach=.36 if neat else .62)
+        g.strokes((f[0], out), m, .74 if k == 1.0 else .9, up, la, (0, 1), end, wave, 17, thick=.42, root=.35, belly=.45, tip=tip, split=1 if neat else 2, stray=0 if neat else 2, spread=.10 if neat else .45, lift=flip, reach=.16 if neat else .62)
 
 
 def round_(az, y, k=1.0, back=0.0):
@@ -1206,8 +1206,8 @@ def girl_knot(sc, seed=5, low=-.30, size=.44, turn=26, short=1.0, front=46, wisp
 
 def temple_lock(g, sd, y=-1.25, w=.15):
     """鬓角一束长的，收着脸，盖住刘海和梳上去那片中间的缝。"""
-    g.lock(g.path([(34 * sd, 66, .06), (50 * sd, 54, .15), (62 * sd, 34, .15), (70 * sd, 10, .12), round_(72 * sd, -.42, .98), round_(70 * sd, -.85, .96), round_(66 * sd, y, 1.0)], 18), w, thick=.40, root=.5, belly=.5, layer=.7, split=1, stray=0, lift=.06, spread=.3, reach=.40)
-    g.lock(g.path([(48 * sd, 60, .06), (66 * sd, 46, .13), (78 * sd, 24, .13), (82 * sd, 4, .11), round_(82 * sd, -.35, 1.0), round_(80 * sd, y * .72, 1.02)], 16), w * .8, thick=.40, root=.5, belly=.5, layer=.6, split=1, stray=0, lift=.05, spread=.3, reach=.40)
+    g.lock(g.path([(34 * sd, 66, .06), (50 * sd, 54, .15), (62 * sd, 34, .15), (70 * sd, 10, .12), round_(72 * sd, -.42, .98), round_(70 * sd, -.85, .96), round_(66 * sd, y, 1.0)], 18), w, thick=.40, root=.5, belly=.5, layer=.7, split=1, stray=0, lift=.06, spread=.16, reach=.18)
+    g.lock(g.path([(48 * sd, 60, .06), (66 * sd, 46, .13), (78 * sd, 24, .13), (82 * sd, 4, .11), round_(82 * sd, -.35, 1.0), round_(80 * sd, y * .72, 1.02)], 16), w * .8, thick=.40, root=.5, belly=.5, layer=.6, split=1, stray=0, lift=.05, spread=.16, reach=.18)
 
 
 PIG = [(.72, .84, -.34), (.90, 1.08, -.40), (1.16, 1.22, -.44), (1.44, 1.12, -.46), (1.62, .84, -.44), (1.70, .50, -.40), (1.82, .22, -.34)]  # 冲天的小辫：先往上再往外落

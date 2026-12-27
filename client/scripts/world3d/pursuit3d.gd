@@ -5,7 +5,8 @@ extends RefCounted
 ## 名字挂在 daily3d.gd 的 LIVE 上，和别的日常走同一条路；家什在 gear3d.gd。
 const Gear := preload("res://scripts/world3d/gear3d.gd")
 const Music := preload("res://scripts/world3d/music3d.gd")
-const ALL := ["pore", "strum", "keys", "draw", "laps", "juggle", "dribble", "rally", "sing", "lead", "score", "huqin"]
+const Birdie := preload("res://scripts/world3d/birdie3d.gd")
+const ALL := ["pore", "strum", "keys", "draw", "laps", "juggle", "dribble", "rally", "birdie", "sing", "lead", "score", "huqin"]
 
 ## 花样：名字 → [几秒, 生手多常来, 熟手多常来]。加一出：这儿写一行，再在那件事里写 `"名字":` 怎么摆
 const DECK := {
@@ -15,6 +16,7 @@ const DECK := {
 	"draw": {"measure": [4.6, 0.8, 1.3], "lean": [4.8, 1.0, 1.0], "dip": [3.4, 1.4, 1.6], "smudge": [3.2, 1.2, 0.5]},
 	"laps": {"pant": [5.6, 1.6, 0.5], "calf": [5.4, 0.8, 1.2], "wipe": [3.8, 1.0, 1.0], "arms": [4.6, 0.6, 1.2]},
 	"juggle": {},
+	"birdie": {},
 	"dribble": {"cross": [5.0, 0.4, 1.6], "low": [4.4, 0.5, 1.3], "spin": [5.6, 0.1, 1.2], "wipe": [4.2, 1.4, 0.6], "slip": [3.2, 1.6, 0.1]},
 	"rally": {"serve": [3.0, 1.0, 1.2], "bounce": [4.6, 1.2, 0.9], "wipe": [3.6, 0.8, 0.8], "miss": [3.8, 2.0, 0.1], "smash": [2.6, 0.0, 1.6]},
 	"sing": {"crack": [3.4, 1.8, 0.1], "learn": [3.8, 1.4, 0.4], "ear": [4.6, 1.0, 0.7], "high": [5.2, 0.0, 1.6], "bow": [4.0, 0.2, 0.8]},
@@ -28,6 +30,7 @@ const WORK := {"pore": [6.0, 11.0], "strum": [6.0, 11.0], "keys": [6.0, 10.0], "
 
 var f: Node3D
 var music: Music
+var birdie: Birdie
 var _plan := {}          ## 哪件事 → 排好的花样 [[从第几秒, 几秒, 名字], …]，只留眼前这几出
 var _dice := RandomNumberGenerator.new()
 var _bag := {}           ## 哪件事 → 刚演过的两出
@@ -37,11 +40,15 @@ var _hits: Array = []    ## 颠球：一脚一脚排好的 {t, sg, by, at, len}
 func _init(figure: Node3D) -> void:
 	f = figure
 	music = Music.new(figure, self)
+	birdie = Birdie.new(figure)
 
 
 func play(p: Dictionary, what: String, t: float, dir: int) -> void:
 	if what in Music.ALL:
 		music.play(p, what, t, dir)
+		return
+	if what == "birdie":
+		birdie.play(p, t, dir)
 		return
 	call("_" + what, p, t, dir)
 
@@ -258,7 +265,7 @@ func _pore(p: Dictionary, t: float, dir: int) -> void:
 			var top := _beat(u, 0.5, 1.3, 2.6, 3.3)
 			var rub := _beat(u, 2.7, 3.3, 4.0, 4.7)
 			_to(p, -1.0, top, f._on_head(Vector3(-1.15, 1.55, 0.05)), Vector3(0.35, 0.92, -0.10), Vector3(0.1, 0.1, 1.0), Vector3(-1.0, -0.2, 0.6), "palm", "fist")
-			_to(p, -1.0, rub, f._on_head(Vector3(-0.62, -1.10, -0.40)), Vector3(0.70, 0.25, -0.55), Vector3(0.45, 0.0, 0.85), Vector3(-0.75, -0.75, 0.75), "palm", "drape")
+			_to(p, -1.0, rub, f._on_head(Vector3(-0.80, -0.95, -0.30)), Vector3(0.70, 0.25, -0.55), Vector3(0.45, 0.0, 0.85), Vector3(-0.75, -0.75, 0.75), "palm", "drape")
 			f._bend(p, -0.30 * top - 0.06 * rub, 0.0, -0.10 * top, 0.2)
 			_add(p, "neck", Vector3(-0.20 * top, 0.0, 0.22 * rub + 0.08 * rub * sin(u * 6.0)))
 			p.open = 0.85 * _beat(u, 0.9, 1.4, 2.2, 2.8)
@@ -385,7 +392,7 @@ func _strum(p: Dictionary, t: float, dir: int) -> void:
 		"tune":
 			# 调弦：左手去拧弦钮，右手一根一根拨，耳朵贴过去听
 			var turn := sin(u * 3.4)
-			_to(p, 1.0, e, at + g * (Vector3(0.026, Gear.NUT + 0.045, Gear.FACE - 0.012) * H), Vector3(-0.55, 0.75, 0.25), Vector3(-0.55, -0.35, -0.75), Vector3(1.0, -0.6 + 0.2 * turn, 0.0), "pinch", "pinch")
+			_to(p, 1.0, e, at + g * (Vector3(0.026, Gear.NUT + 0.045, Gear.FACE - 0.012) * H), Vector3(-0.10, 0.80, 0.55), Vector3(-0.25, 0.10, -0.95), Vector3(1.0, -0.6 + 0.2 * turn, 0.0), "pinch", "pinch")
 			_to(p, -1.0, e, at + g * (Vector3(0.012 * floorf(sin(u * 1.7) * 2.0) * 0.5, Gear.HOLE - 0.03, Gear.FACE + 0.010 + 0.014 * maxf(0.0, sin(u * 5.0))) * H), Vector3(0.70, -0.58, 0.05), Vector3(0.10, -0.05, -1.0), Vector3(-1.0, 0.05, 0.1), "tips", "tap")
 			_add(p, "neck", Vector3(-0.14 * e, 0.16 * e, -0.20 * e))
 			f._bend(p, -0.10 * e, 0.04 * e, -0.03 * e, 0.0)

@@ -241,7 +241,13 @@ func _whisper(p: Dictionary, t: float, dir: int) -> void:
 			f._add(p, "chest", Vector3(0.10, 0, 0) * on)
 			f._add(p, "neck", Vector3(-0.12, 0.10 * dir, 0) * on)
 			f._add(p, "head", Vector3(clampf(-gap * 1.2, -0.25, 0.2), 0.05 * dir, 0) * on)
-			p.y = float(p.y) + clampf(gap * 0.35, 0.0, 0.03) * on
+			# 够不着耳朵就踮一点：人起来多少，脚跟就抬多少，脚尖还踩着地
+			var rise := clampf(gap * 0.35, 0.0, 0.03) * on
+			var tip := asin(clampf(rise / (float(f._spec.foot) * 0.45), 0.0, 0.6))
+			p.y = float(p.y) + rise
+			for k: String in ["l", "r"]:
+				f._add(p, "an_" + k, Vector3(tip, 0, 0))
+				f._add(p, "ft_" + k, Vector3(-tip, 0, 0))
 			var n := "r" if dir > 0 else "l"
 			var sg := 1.0 if n == "l" else -1.0
 			# 靠镜头那只手拢在嘴边：看得见手，看不见嘴

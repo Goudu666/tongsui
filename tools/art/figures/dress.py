@@ -391,12 +391,14 @@ def install(who, own, out, game, tone, side):
         shutil.copy(hide, game)
     elif os.path.exists(os.path.join(game, who + "_hide.json")):
         os.remove(os.path.join(game, who + "_hide.json"))
-    im = Image.open(os.path.join(out, who + "_cloth.png"))
-    im = Image.merge(im.mode, [b.resize((side, side), Image.LANCZOS) for b in im.split()])  # 四个通道各管一样，不能按透明度混着缩
-    im.save(os.path.join(game, who + "_cloth.webp"), quality=93, method=4, exact=True)
+    own_cloth = "cloth" not in tone  # 布的图和别的一身共用就不另存：一模一样的图存两份，安装包白大（arch.test.mjs 会拦）
+    if own_cloth:
+        im = Image.open(os.path.join(out, who + "_cloth.png"))
+        im = Image.merge(im.mode, [b.resize((side, side), Image.LANCZOS) for b in im.split()])  # 四个通道各管一样，不能按透明度混着缩
+        im.save(os.path.join(game, who + "_cloth.webp"), quality=93, method=4, exact=True)
     for ext, kind in ("_cloth.webp", 'importer="texture"\ntype="CompressedTexture2D"'), ("_wear.glb", 'importer="scene"\nimporter_version=1\ntype="PackedScene"'):
         t = os.path.join(game, who + ext + ".import")
-        if not os.path.exists(t):
+        if not os.path.exists(t) and (own_cloth or ext != "_cloth.webp"):
             s = open(os.path.join(game, own + ext + ".import")).read()
             open(t, "w").write("[remap]\n\n" + kind + "\n\n" + s[s.index("[params]"):])
     f = os.path.join(game, "wear.json")

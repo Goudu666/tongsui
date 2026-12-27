@@ -470,7 +470,7 @@
   weight: 0.5
   requires: { minAge: 20, maxAge: 29, flags: [pu_pingpong_5] }
   title: 灯憋了
-  text: 台子上头拉了盏灯，来的人一晚上一毛电钱。今晚灯泡憋了，六个人站在黑地里，谁也没走。
+  text: 台子上头拉了盏灯，来的人一晚上凑一份电钱。今晚灯泡憋了，六个人站在黑地里，谁也没走。
   options:
     - id: bulb
       text: 回去拧下自家的灯泡

@@ -113898,7 +113898,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
      "bond": {},
      "flags": []
     },
-    "after": "凑了一兜子钢镚，差两毛。那两毛也记上了。"
+    "after": "凑了一兜子钢镚，还差一点。差的那点也记上了。"
    }
   ],
   "resonance": null,
@@ -114113,7 +114113,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
      "bond": {},
      "flags": []
     },
-    "after": "挑了条最欢的。找钱的时候，少收了你五毛。"
+    "after": "挑了条最欢的。找钱的时候，抹了你的零头。"
    },
    {
     "id": "shake",
@@ -114172,7 +114172,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
    ]
   },
   "title": "灯憋了",
-  "text": "台子上头拉了盏灯，来的人一晚上一毛电钱。今晚灯泡憋了，六个人站在黑地里，谁也没走。",
+  "text": "台子上头拉了盏灯，来的人一晚上凑一份电钱。今晚灯泡憋了，六个人站在黑地里，谁也没走。",
   "options": [
    {
     "id": "bulb",
@@ -114223,7 +114223,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
      "bond": {},
      "flags": []
     },
-    "after": "说到半夜。那一毛电钱，第二天还是照交了。"
+    "after": "说到半夜。那份电钱，第二天还是照交了。"
    }
   ],
   "resonance": null,
@@ -158684,7 +158684,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "539da83a097f",
+ "version": "98fd2332413c",
  "drama": {
   "recall": {
    "letter": {

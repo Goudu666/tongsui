@@ -40,6 +40,7 @@
 | [KEEP.md](KEEP.md) | `keep.ts`、`room_keep.ts` | 留一天：一章过完两个人各留一天，只告诉是不是同一天，走到最后翻开对着看 |
 | [PURSUITS.md](PURSUITS.md) | `pursuit.ts` `free.ts` | 爱好：点一下就一直做下去，岁数停在这一年 |
 | [PAIR.md](PAIR.md) | `part_pair.ts` | 停下来的日子里两个人互相之间的事：合做一件、打赌、搭把手、偷偷做一样 |
+| [FOLK.md](FOLK.md) | `folk.ts` `part_folk.ts` | 街坊朋友：九个人各过各的一辈子，记得你做过什么 |
 | [MUSIC.md](MUSIC.md) | `pursuit_music.ts` `pursuit_work.ts` | 音乐这条路：四样乐器各十级，写过的歌后来怎么回来，一辈子怎么跟着变 |
 | [STUDY.md](STUDY.md) | `pursuit_study.ts` | 好好学习：从红榜念到教授，考试排名次、投稿、考研读博，没赶上的三四十岁再考 |
 | [READ_PAINT.md](READ_PAINT.md) | `pursuits/read.yaml` `paint.yaml` `paint_art.gd` | 读书和画画两条路：十级各开什么、画怎么真画出来、往后几十年怎么找回来 |

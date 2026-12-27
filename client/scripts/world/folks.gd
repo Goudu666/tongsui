@@ -51,6 +51,7 @@ var _walkers: Array = []      ## 正在走的路人（Walker）
 var _spawn_wait := 1.5
 var _slot := -1
 var kin: Array = []            ## 家里人（kin.gd 的 rows）：爱人、孩子，照街坊的样子摆
+var known: Array = []          ## 这几位有名有姓地活着呢（街坊朋友，ui/folk_book.gd）：画里替他们站着的那位收起来
 var talk_until := 0.0  ## 同一时间只让一位街坊开口（几个人挨着站时纸条不叠在一块）
 ## 这张图是实时 3D：街坊、路人照旧在这儿干活、搭腔、让路，身子由 world3d/stage3d.gd 换成 3D 小人演，这里只留说的话和气泡。
 ## 两张图集（一张图的街坊 + 路人，带 mipmap 共 28 MB 显存）这时候不读；回到 2D 再读、贴回各人身上。
@@ -171,7 +172,7 @@ func _rebuild() -> void:
 			continue
 		if not slots.is_empty() and not SLOT_IDS[clampi(_slot, 0, 4)] in slots:
 			continue
-		if not _index.get("folks", {}).has(str(n.id)):
+		if not _index.get("folks", {}).has(str(n.id)) or str(n.id) in known:
 			continue
 		want[str(n.id)] = n
 	for f in _people.duplicate():
@@ -217,10 +218,11 @@ func _rebuild() -> void:
 
 
 ## 眼前这张图上该有哪几位家里人（world_view 每次收到 WORLD、换图时给）
-func set_kin(rows: Array) -> void:
-	if str(rows) == str(kin):
+func set_kin(rows: Array, names: Array = []) -> void:
+	if str(rows) == str(kin) and names == known:
 		return
 	kin = rows
+	known = names
 	_rebuild()
 
 
@@ -229,7 +231,7 @@ func _kin_key(k: Dictionary) -> String:
 
 
 func _kin_look(k: Dictionary) -> Dictionary:
-	return {"kind": k.kind, "height": k.height, "work": k.work, "at": k.at}
+	return {"kind": k.kind, "height": k.height, "work": k.work, "at": k.at, "top": k.get("top", "")}
 
 
 func _add_kin(k: Dictionary, sid: String) -> void:

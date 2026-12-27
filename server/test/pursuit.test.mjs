@@ -34,7 +34,7 @@ const anyone = P.list.find((k) => k.ages[0] <= 8 && first(k.id).anywhere && Obje
   assert.equal(OP.PURSUIT, 51);
   assert.ok(Array.from(G("CLIENT_OPS")).includes(51));
   const lines = new Set(P.list.map((k) => k.line));
-  for (const line of ["music", "paint", "read", "sport", "study", "live", "work"]) assert.ok(lines.has(line), `${line} 这条线有东西练`);
+  for (const line of ["music", "paint", "read", "sport", "study", "live", "work", "folk"]) assert.ok(lines.has(line), `${line} 这条线有东西练`);
   for (const line of lines) assert.ok(P.lines.some((l) => l.id === line), `${line} 在按钮页那一排里`);
   const ways = P.list.flatMap((k) => k.ways.map((w) => w.id));
   assert.equal(new Set(ways).size, ways.length, "做法的 id 不重");

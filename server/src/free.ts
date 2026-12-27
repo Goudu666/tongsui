@@ -201,7 +201,7 @@ function freeDo(s: LifeState, c: Content, role: Role, id: string, wayId: string,
   var no = pursuitCant(s, c, role, def, way);
   if (no) return no;
   freeStart(s);
-  var f = s.free!, was = f.who[role], you = lifeOther(role), ta = f.who[you], at = freePlace(s, c, role, way);
+  var f = s.free!, was = f.who[role], you = lifeOther(role), ta = f.who[you], at = roamAt(s, c, role, def, way) || freePlace(s, c, role, way);
   if (!at) return "那儿现在去不了";
   // 两个人做同一样：挨着。位子有人了就挪开一步
   if (ta && ta.id === id && Math.abs(ta.to[1] - at.to[1]) < 1 && Math.abs(ta.to[0] - at.to[0]) < 60) at.to = [ta.to[0] + (ta.to[0] > 200 ? -86 : 86), at.to[1]];
@@ -464,6 +464,7 @@ function freeDawn(s: LifeState, c: Content): void {
   f.day++;
   f.min = FREE_DAWN;
   sportDawn(s, c);
+  roamDawn(s, c);
   for (var i = 0; i < ROLES.length; i++) {
     var r = ROLES[i], d = f.who[r], p = s.persons![r];
     p.needs = { hunger: Math.max(70, p.needs.hunger), energy: 100, mood: Math.round(p.needs.mood + (60 - p.needs.mood) * 0.3), clean: p.needs.clean };
@@ -498,7 +499,7 @@ function freeVisit(s: LifeState, c: Content, busy: Role[]): void {
   var doing = busy.filter(function (r) { return !!f.who[r] && f.who[r]!.st === "do"; }); // 这一跳里刚停了手的（受伤、做不了了）不算
   if (!doing.length) { f.nextVisit = 60; return; }
   // 一半是口子那边的（街坊楼下喊一声、家里的灯坏了）：只跟一个人说
-  var who = doing[Math.floor(freeRand(s) * doing.length)], theirs = lifeParts().reduce(function (out: { text: string; mood?: number; spark?: boolean }[], p) { return out.concat(p.visits ? p.visits(s, c, who) : []); }, [])
+  var who = doing[Math.floor(freeRand(s) * doing.length)], theirs = lifeParts().reduce(function (out: { text: string; mood?: number; spark?: boolean }[], p) { return out.concat(p.visits ? p.visits(s, c, who) : []); }, roamSee(s, c, who))
     .filter(function (v) { return (f.visited || []).indexOf(v.text) < 0; });
   if (theirs.length && freeRand(s) < 0.5) {
     var one = theirs[Math.floor(freeRand(s) * theirs.length)];
@@ -570,6 +571,7 @@ function freeView(s: LifeState, c: Content): any {
   var out: any = { day: f.day, min: Math.floor(f.min), night: f.night > 0, who: who };
   if (f.ask) out.ask = { by: f.ask.by, left: Math.max(0, f.ask.due - f.day), more: FREE_MORE - f.ask.more };
   if (f.visit) out.visit = f.visit;
+  if (f.roam) out.roam = f.roam;
   var knock = freeAskView(s, c);
   if (knock) out.knock = knock;
   if (f.why) out.why = f.why;
@@ -594,6 +596,7 @@ function freeAct(s: LifeState, c: Content, role: Role): { act: string | null; sp
 /** 内容改了：正做着的那样没了就停手 */
 function freeRepair(s: LifeState, c: Content, notes: string[]): void {
   var f = s.free;
+  if (c.pursuits) roamRepair(s, c, notes);
   if (!f) return;
   if (!c.pursuits || !s.world || s.phase !== "life") { delete s.free; notes.push("停下来的日子对不上内容，收了"); return; }
   for (var i = 0; i < ROLES.length; i++) {

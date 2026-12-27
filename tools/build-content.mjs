@@ -1346,7 +1346,7 @@ const PURSUIT_REQ_KEYS = ["minAge", "maxAge", "flags", "notFlags"];
 const PURSUIT_ANCHORS = { "@desk": /(^|_)desk(_|$)/, "@corner": /(^|_)corner(_|$)/, "@stove": /^((compound|tongzi|villa|yard)_)?table_(mei|qing)$|^(nook|rent|tongzi)_stove$|^new_table$/ }; // 各家的书桌、放大件的那个角、做饭的地方
 const pursuitRaw = load("pursuits/common.yaml") ?? {};
 const PURSUIT_LINES = (pursuitRaw.lines ?? []).map((l) => l.id); // 按钮页照这个先后摆，一条线一个同名的文件
-const pursuits = { ...pursuitRaw, asks: load("pursuits/asks.yaml") ?? [], aims: load("pursuits/aims.yaml") ?? {}, pair: load("pursuits/pair.yaml") ?? {}, list: [] };
+const pursuits = { ...pursuitRaw, asks: load("pursuits/asks.yaml") ?? [], aims: load("pursuits/aims.yaml") ?? {}, pair: load("pursuits/pair.yaml") ?? {}, roam: load("pursuits/roam.yaml") ?? {}, list: [] };
 const pursuitSpots = []; // [在哪儿写的, 做法, 点位选择]
 const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项: -几分 } }]，关口读完再编
 {
@@ -1566,6 +1566,23 @@ const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项:
   for (const e of events) if (!e.requires?.work && holds([e.text, e.options, e.resonance, e.dissonance])) errors.push(`${e.file ?? "events"}#${e.id}: 用了 {work} 就要写 requires.work`);
   for (const e of events) if (holds(e.title) || holds(e.hint)) errors.push(`${e.file ?? "events"}#${e.id}: 标题和提示里不写 {work}`);
   checkPair(pursuits.pair, pursuits.list, PURSUIT_LINES, errors);
+  { // 换个地方（roam.yaml）：带得走的爱好、去哪个点位、看见什么
+    const at0 = "pursuits/roam.yaml", R = pursuits.roam, can = new Set(Object.keys(R.with ?? {})), seen = new Set();
+    checkKeys(at0, R, ["with", "ways", "places"]);
+    for (const [id, t] of Object.entries(R.with ?? {})) { if (!byId.has(id)) errors.push(`${at0}#with: 没有爱好 "${id}"`); word(`${at0}#with.${id}`, t, 8); }
+    for (const [id, list] of Object.entries(R.ways ?? {})) for (const w of list) if (!pursuits.list.find((k) => k.id === id)?.ways.some((x) => x.id === w)) errors.push(`${at0}#ways.${id}: 没有做法 "${w}"`);
+    for (const p of R.places ?? []) {
+      const w = `${at0}#${p.sp}`;
+      checkKeys(w, p, ["sp", "name", "only", "not", "seasons", "see"]);
+      for (const x of [p, ...(p.see ?? [])]) for (const q of x.seasons ?? []) if (!["spring", "summer", "autumn", "winter"].includes(q)) errors.push(`${w}.seasons: 没有 "${q}" 这一季`);
+      if (seen.has(p.sp)) errors.push(`${w}: 写了两回`);
+      seen.add(p.sp);
+      word(`${w}.name`, p.name, 8);
+      for (const id of [...(p.only ?? []), ...(p.not ?? [])]) if (!can.has(id)) errors.push(`${w}: "${id}" 不在 with 里`);
+      if ((p.see ?? []).length < 4) errors.push(`${w}.see: 至少四句`);
+      for (const [i, v] of (p.see ?? []).entries()) { word(`${w}.see[${i}]`, v.text, 24); if (!num(v.mood, 0, 10)) errors.push(`${w}.see[${i}].mood: 0 ~ 10`); }
+    }
+  }
   for (const f of ["pair_joint", "pair_gift", ...(pursuits.pair.joints ?? []).map((j) => `pj_${j.id}`)]) produced.add(f); // server/src/part_pair.ts 打的
   const counted = new Map();
   for (const k of pursuits.list) for (const c of k.counts) { if (counted.has(c)) errors.push(`pursuits: 行动 ${c} 同时算在 ${counted.get(c)} 和 ${k.id} 上`); counted.set(c, k.id); }
@@ -1788,6 +1805,7 @@ for (const sc of rawScenes) {
     spots.push({ id: sp.id, zone: sp.area, scene: sc.id, at: [sp.at, fy(ar.floor, w)], actions: acts, action: acts[0] });
   }
 }
+for (const p of pursuits.roam.places ?? []) if (!spots.some((s) => s.id === p.sp)) errors.push(`pursuits/roam.yaml#${p.sp}: 没有这个点位`);
 for (const [w, y, sel] of pursuitSpots) {
   const hit = spots.filter((s) => (PURSUIT_ANCHORS[sel] ? PURSUIT_ANCHORS[sel].test(s.id) : s.id === sel)).map((s) => s.id);
   if (!hit.length) errors.push(`${w}.spots: 没有点位 "${sel}"（各家的书桌写 "@desk"，放大件的那个角写 "@corner"，做饭的地方写 "@stove"）`);

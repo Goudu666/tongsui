@@ -680,7 +680,7 @@ func _lay(delta: float) -> void:
 	strip.tag = "%s伤着，再养 %d 轮" % hurt if hurt.size() == 2 else ("灵感来了" if int(me.get("spark", 0)) > 0 else "")
 	strip.tag_bad = hurt.size() == 2
 	var vs := T.list(me.get("vs"))
-	strip.tail = "和%s %d 比 %d" % [_name(), int(vs[0]), int(vs[1])] if vs.size() == 2 else "第 %d 天" % int(state.get("day", 1))
+	strip.tail = "和%s %d 比 %d" % [_name(), int(vs[0]), int(vs[1])] if vs.size() == 2 else "第 %d 天" % int(state.get("day", 1)) + ("，" + T.roam_name(m.content, str(state.roam)) if state.has("roam") else "")
 	strip.idle = me.is_empty()
 	strip.t = _t
 	strip.queue_redraw()
@@ -1180,8 +1180,11 @@ func _choose(id: String, way: String) -> void:
 	m.juice.cue("seal", -4.0)
 
 
-## 去哪儿做，和服务器 free.ts 的 freePlace 一个挑法：这张图上有就在这儿，没有就回今晚睡的那处家，再没有才去外头
+## 去哪儿做，和服务器 free.ts 的 freePlace 一个挑法：今天出了门、这一种带得走，就在那儿；这张图上有就在这儿，没有就回今晚睡的那处家，再没有才去外头
 func _place(w: Dictionary) -> String:
+	var out_at := str(state.get("roam", ""))
+	if T.roams(m.content, _pick, w, out_at):
+		return "就在" + T.roam_name(m.content, out_at)
 	var spots := T.list(w.get("spots"))
 	if spots.is_empty():
 		return "在哪儿都行"

@@ -255,6 +255,20 @@ func _run() -> void:
 		await _wait(1.2)
 		await _snap("away")
 		await _wait(1.0)
+	if only.has("roam"):  # 换个地方：两个人带着手上的活，一处一张
+		for p in main.content.pursuits.roam.places:
+			if only.size() > 1 and not only.has(p.sp):
+				continue
+			var g := _doing({"xp": 14.0, "s": {}, "money": 0}, 5)
+			g["roam"] = p.sp
+			g.who.mei = {"id": "paint", "way": "pt_water", "st": "do", "m": 20, "n": 3, "k": 3, "spark": 0, "last": null}
+			ta_off = 150
+			for i in 4:
+				_world(g, "huqin", p.sp, "sketch")
+				await _wait(0.6)
+			await _wait(2.0)
+			await _snap("roam_" + str(p.sp))
+		ta_off = 150
 	if _wants("hear"):  # 弹给 TA 听：TA 坐过来了；换 TA 弹，问我去不去
 		var f := _doing({"xp": 14.0, "s": {}, "money": 0, "say": "这句是故意弹错的"}, 5)
 		f.who.qing.way = "mu_gt_ask"

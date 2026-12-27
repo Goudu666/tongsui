@@ -312,6 +312,7 @@ function freeDawn(s: LifeState, c: Content): void {
   var f = s.free!;
   f.day++;
   f.min = FREE_DAWN;
+  sportDawn(s, c);
   for (var i = 0; i < ROLES.length; i++) {
     var r = ROLES[i], d = f.who[r], p = s.persons![r];
     p.needs = { hunger: Math.max(70, p.needs.hunger), energy: 100, mood: Math.round(p.needs.mood + (60 - p.needs.mood) * 0.3), clean: p.needs.clean };

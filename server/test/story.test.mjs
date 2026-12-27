@@ -48,6 +48,8 @@ function story(seed, choose, rerolls = 0, near = 0.5, legacy = undefined, skip =
   // 这里不走地图，没人写作业也没人踢球，属性不会自己长。按种子把属性铺开，
   // 好让每条分数线都有人够得着、有人够不着（考上的和没考上的剧情都要有人走到）
   for (const r of ["qing", "mei"]) for (const k of ["body", "mind", "charm"]) s.persons[r].stats[k] = 3 + Math.floor(lifeRand(s) * 71) / 10;
+  // 这里也没人停下来练爱好（server/src/free.ts）。奔着「练出来才碰得上」的事走的时候，把练出来的标记先给上（toward 挑的，见下）
+  for (const r of ["qing", "mei"]) G("lifeAddFlags")(s.persons[r], choose.trained);
   const seen = [];
   let guard = 0;
   while (s.phase !== "ended") {
@@ -397,17 +399,20 @@ for (let seed = 1; seed <= LIVES; seed++) {
   const gives = new Map();
   for (const e of C.events) for (const o of e.options) for (const f of o.effects.flags) gives.set(f, [...(gives.get(f) ?? []), [e, o.id]]);
   for (const e of [...C.events, ...C.story.events]) for (const [o, r] of Object.entries(e.resonance ?? {})) for (const f of r.flags ?? []) gives.set(f, [...(gives.get(f) ?? []), [e, o]]); // 两个人选到一块儿才给的（楼顶拉钩）
+  const TRAINED = /^(pu|pl|pm|sp)_/; // 爱好主循环和各条线的口子打的标记（docs/PURSUITS.md 第 4 节），没有哪个选项给
   const toward = (id) => {
-    const want = new Set(byId.get(id).requires.flags ?? []), picks = {}, not = new Set(byId.get(id).requires.notFlags ?? []);
+    const rq = byId.get(id).requires, want = new Set([...(rq.flags ?? []), ...(rq.either?.flags ?? [])]), picks = {}, not = new Set(byId.get(id).requires.notFlags ?? []);
     for (const f of want) for (const [e, o] of gives.get(f) ?? []) { (picks[e.id] ??= new Set()).add(o); for (const g of e.requires.flags ?? []) want.add(g); }
     const base = want.has("has_kid") || want.has("wed") ? kidChoice : focusedChoice;
-    return (s, role, ev) => {
+    const go = (s, role, ev) => {
       const o = ev.options.find((x) => picks[ev.id]?.has(x.id)) ?? null;
       if (o) return o.id;
       const near = byId.get(id).requires.maxDistance === undefined ? null : ev.options.filter((x) => !((x.effects.bond?.distance ?? 0) > 0)); // 要住得近的，不挑搬远的
       const back0 = base(s, role, ev), back = near?.length && !near.some((x) => x.id === back0) ? near[0].id : back0;
       return ev.options.find((x) => x.id === back).effects.flags.some((f) => not.has(f)) ? (ev.options.find((x) => !x.effects.flags.some((f) => not.has(f))) ?? { id: back }).id : back;
     };
+    go.trained = [...want].filter((f) => TRAINED.test(f) && !gives.has(f));
+    return go;
   };
   const aimed = [];
   for (const id of never) for (let seed = 1; seed <= TRIES; seed++) {

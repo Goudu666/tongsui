@@ -534,6 +534,47 @@ lives:
     text: "{name} 中学时心里有过一个人，借过一块橡皮。后来各走各的，没打听过。借了本旧书，借书卡上那个人的名字就在前头一行。"
     requires: { flags: [rx_fh_other_gone, rx_fh_other_name], notFlags: [p_married] }
 
+  # ---- 体育这条路（content/events/sport.yaml，docs/SPORT.md） ----
+  - id: l_sp_hall
+    title: 旧仓库
+    text: "{name} 从省队退下来，租了间旧仓库开场子。地面补过七回，头一拨学生的孩子也来了，还是不收钱。"
+    requires: { flags: [rx_sp_hall] }
+  - id: l_sp_whistle
+    title: 十六七的
+    text: "{name} 在省队待过十年，后来带十六七的孩子。人一拨一拨换，{name}手里的秒表没换过。"
+    requires: { flags: [rx_sp_whistle] }
+  - id: l_sp_plain
+    title: 叠好的背心
+    text: "{name} 进过省队，回来上班，没跟同事提过。柜子最底下压着件背心，叠得方方正正，号码朝上。"
+    requires: { flags: [rx_sp_plain] }
+  - id: l_sp_cut
+    title: 回程票
+    text: "{name} 年轻时去省队试训过三天，回程票一直夹在本子里。后来在楼下打了一辈子，谁来都能上场。"
+    requires: { flags: [rx_sp_cut, pl_sport_8] }
+  - id: l_sp_gave
+    title: 说好是借的
+    text: "{name} 练了一辈子，老了把那套家什借给楼下一个孩子。那孩子后来也长大了，每回来都说，还没还您呢。"
+    requires: { flags: [sp_ten, rx_sp_gave] }
+  - id: l_sp_last
+    title: 分不出来
+    text: "{name} 跟一个人比了大半辈子，谁赢得多，两边记的数不一样。后来都打不动了，坐在场边接着争。"
+    requires: { flags: [rx_sp_last] }
+  - id: l_sp_mara
+    title: 四十二公里
+    text: "{name} 跑完过四十二公里，不止一回。门后头挂着一排奖牌，开门关门都叮当响。"
+    requires: { flags: [sp_mara, pl_sport_8] }
+  - id: l_sp_stop
+    title: 场边的凳子
+    text: "{name} 练到半道伤了两回，大夫说停就停了。后来天天还下楼，坐在场边，球滚过来就给踢回去。"
+    requires: { flags: [rx_sp_stop] }
+  - id: l_sp_slow
+    title: 站着不动
+    text: "{name} 年轻时满场跑，后来站着打，老了坐着看。楼下的孩子都知道，场边那个凳子不能占。"
+    requires: { flags: [rx_sp_slow, pl_sport_8] }
+  - id: l_sp_free
+    title: 礼拜三
+    text: "{name} 接过省队一个电话，没去。那个礼拜三在楼下打到天黑，输了两局，赢了五局。"
+    requires: { flags: [rx_sp_free] }
   # ---- 岔路：少年的岔路（content/events/fork_teen.yaml） ----
   - id: l_fy_sport_team
     title: 一只哨子

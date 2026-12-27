@@ -669,10 +669,11 @@ func strung(line: Dictionary) -> void:
 	_strung = line
 	var ids := Strung.put(set3d, scene_id, line)
 	var all: Array = (line.get("ids", []) as Array).slice(-Strung.MOST)
+	var lamps := " %d" % Strung.lit(line)
 	if _strung_seen == "" and all.size() > 1:   # 才进来：早先挂着的不算新的
-		_strung_seen = str(all)
-	if not ids.is_empty() and str(ids) != _strung_seen:   # 新夹上去一样：退开几步，让人看见它挂在哪儿
-		_strung_seen = str(ids)
+		_strung_seen = str(all) + lamps
+	if not ids.is_empty() and str(ids) + lamps != _strung_seen:   # 新夹上去一样、小灯多了一档：退开几步，让人看见
+		_strung_seen = str(ids) + lamps
 		look_wide = LINE_LOOK
 
 

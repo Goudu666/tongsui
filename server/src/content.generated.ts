@@ -151775,7 +151775,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "bee1137a1242",
+ "version": "c6425659846d",
  "drama": {
   "recall": {
    "letter": {
@@ -214864,7 +214864,7 @@ var CONTENT: Content = {
      {
       "need": 80,
       "name": "接得上话",
-      "perk": "一个说半句，另一个接下半句"
+      "perk": "一个说半句另一个接；绳子上亮起小灯"
      },
      {
       "need": 150,
@@ -214879,7 +214879,7 @@ var CONTENT: Content = {
      {
       "need": 420,
       "name": "挨得近了",
-      "perk": "做成一样，凑在一块儿看半天"
+      "perk": "做成一样挽着看；绳子上的灯多一倍"
      },
      {
       "need": 640,
@@ -214899,7 +214899,7 @@ var CONTENT: Content = {
      {
       "need": 1720,
       "name": "一个人似的",
-      "perk": "做成一样，抱一下"
+      "perk": "做成一样，抱一下；绳子上的灯全亮了"
      }
     ],
     "talks": [

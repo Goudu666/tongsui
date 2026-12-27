@@ -151,6 +151,7 @@ func _run() -> void:
 		check(Strung.LOOK.has(str(one.id)) and Strung.new().has_method("_" + str(Strung.LOOK[str(one.id)][0])), "pair3d.gd 的 LOOK 里没有「%s」" % one.name)
 	for id in Strung.LINE:
 		check(main.world.scenes.has(id) and float(Strung.LINE[id].at[0]) + float(Strung.LINE[id].at[3]) < float(Strung.LINE[id].w) / (1.0 if Strung.LINE[id].get("solo", false) else 2.0), "%s 的绳子拉出了屋" % id)
+	check([1, 3, 6, 10].map(func(n): return Strung.lit({"lv": n})) == [0, 1, 2, 3] and Strung.lit({}) == 0, "搭伙到 3、6、10 级，绳子上的灯多一档")
 	# 早上没顾上拆的，那一页随时拆
 	var gift: Dictionary = X.gifts[0]
 	q.mine = {"box": str(gift.id)}

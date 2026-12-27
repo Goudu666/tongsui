@@ -1173,7 +1173,7 @@ function pairView(s: LifeState, c: Content): any {
   if (P.done.length && s.world) {
     var at: any = {};
     ROLES.forEach(function (r) { var bed = worldHomeBed(s, c, r); at[r] = [bed.scene, Math.round(bed.at[0] / 100)]; });
-    out.line = { ids: P.done.slice(-10).map(function (d) { return d.id; }), at: at };
+    out.line = { ids: P.done.slice(-10).map(function (d) { return d.id; }), at: at, lv: pairLv(s, c) };
   }
   out.hush = hush; out.box = box; out.rest = rest; out.need = need; out.order = order;
   return out;

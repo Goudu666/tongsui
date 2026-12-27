@@ -114351,7 +114351,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
    }
   },
   "title": "扁球",
-  "text": "{work}来了，从兜里摸出个扁球，说十比十，还差两个。三十年了，这球他真收着。",
+  "text": "{work}来了，从兜里摸出个扁球，说十比十，还差两个。三十年了，这球真还收着。",
   "options": [
    {
     "id": "play",
@@ -114388,7 +114388,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
       "rx_sp_owing"
      ]
     },
-    "after": "他把球揣回去，拍了拍兜，跟那年一样。"
+    "after": "球又揣回兜里，拍了拍，跟那年一样。"
    },
    {
     "id": "drink",
@@ -114407,7 +114407,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
       "rx_sp_owing"
      ]
     },
-    "after": "球搁在酒盅旁边。吃完饭，他又揣走了。"
+    "after": "球搁在酒盅旁边。吃完饭，又让人揣走了。"
    }
   ],
   "resonance": null,
@@ -155884,7 +155884,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "cbdf790c5e95",
+ "version": "4ee938757b83",
  "drama": {
   "recall": {
    "letter": {

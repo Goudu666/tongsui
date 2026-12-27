@@ -302,7 +302,7 @@ func _tally(r: Rect2, top: float, ink: Color) -> void:
 		draw_string(f, Vector2(r.position.x + 20, y + 26), "我" if row == 0 else "TA", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, pen)
 		draw_string(f, Vector2(r.position.x + 20, y + 26), "%d 回" % n, HORIZONTAL_ALIGNMENT_RIGHT, r.size.x - 42.0, 24, pen)
 		for i in mini(n, TALLY_MAX):
-			_stroke(Vector2(r.position.x + 22.0 + (i / 5) * 38.0, y + 42.0), i % 5, pen, i / 5)
+			_stroke(Vector2(r.position.x + 22.0 + (i / 5) * 38.0, y + 35.0), i % 5, pen, i / 5)
 
 
 ## 「正」字的第几笔，三十见方

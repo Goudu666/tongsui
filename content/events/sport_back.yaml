@@ -802,7 +802,7 @@
   weight: 0.5
   requires: { minAge: 42, maxAge: 59, who: { p: pingpong, seen: sp_pp_owe } }
   title: 扁球
-  text: "{who}来了，从兜里摸出个扁球，说十比十，还差两个。三十年了，这球他真收着。"
+  text: "{who}来了，从兜里摸出个扁球，说十比十，还差两个。三十年了，这球真还收着。"
   options:
     - id: play
       text: 开水烫鼓了，接着打

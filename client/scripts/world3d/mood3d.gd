@@ -17,7 +17,7 @@ const AGES := {"childhood": "child", "teen": "teen", "young": "young", "middle":
 const PLACES := {
 	"seaside": "seaside_day", "park": "seaside_day", "greatwall": "seaside_day", "blossom": "seaside_day", "campus": "campus", "arcade": "neon", "store": "lobby", "hotel": "lobby",
 	"station": "platform", "villa": "courtyard", "nook": "courtyard", "rental": "tenement", "yard": "tenement",
-	"market": "market", "fair": "market", "lantern": "lantern", "snowtown": "lantern", "village": "village", "zoo": "village",
+	"market": "market", "fair": "market", "lantern": "lantern", "snowtown": "lantern", "village": "village", "zoo": "village", "steppe": "village", "lijiang": "lantern", "dunes": "lantern",
 }
 ## 一张图里只有一段有自己的歌（歌单里写 zones 的）：走到那一段才换
 const ZONES := {"rink": "neon", "market": "market"}

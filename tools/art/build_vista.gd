@@ -44,6 +44,55 @@ const PLACES := {
 		],
 		"walls": [], "trees": 620, "bare": [[-10.0, -58.0, 60.0]],
 	},
+	# 草原：一面缓坡往天边抬上去，一条河拐着弯从坡上下来（river：河心一串 [x, z] 和半边多宽，那一溜压平、略低，水面由 steppe3d.gd 铺）
+	"steppe": {
+		"x": [-150.0, 190.0], "z": [-13.6, -205.0], "cols": 170, "rows": 96, "floor": -3.0, "slope": 0.15, "round": 0.11, "rough": 0.10,
+		"valley": [-14.0, 0.085], "ease": [52.0, 150.0],
+		"river": [[70, -15.5], [48, -17.0], [32, -17.5], [20, -20.0], [12, -24.5], [12, -30.0], [21, -34.5], [32, -39.0], [34, -45.0], [25, -51.0], [12, -56.5], [5, -64.0], [10, -73.0], [24, -80.0], [32, -90.0], [26, -102.0], [12, -112.0], [8, -124.0]], "half": 1.9,
+		"ridges": [
+			[[-96, -36, 9.0], [-62, -58, 12.0], [-46, -92, 16.0], [-20, -122, 17.0]], [[118, -40, 11.0], [84, -66, 14.0], [70, -100, 17.0], [44, -126, 17.5]],
+			[[-140, -150, 27.0], [-60, -158, 23.0], [0, -168, 28.0], [60, -160, 24.0], [176, -156, 30.0]],
+		],
+		"walls": [], "trees": 15, "bare": [[-90.0, -62.0, 130.0]],
+	},
+	# 漓江：两岸是低平的滩和竹林，山一座一座从平地上拔起来（towers：[x, z, 底半径, 高]），江从当中拐到山后头去。
+	# 江面由 lijiang3d.gd 铺在 -0.62；floor 比它低，没有岸的地方就是水
+	"lijiang": {
+		"x": [-150.0, 190.0], "z": [-20.0, -205.0], "cols": 90, "rows": 44, "floor": -1.6, "slope": 0.14, "round": 0.0, "rough": 0.05,
+		"ridges": [
+			[[-150, -44, 0.5], [-40, -42, 0.3], [-14, -46, 0.2], [-4, -58, 0.4], [-2, -80, 0.8]], [[-60, -62, 1.2], [-20, -70, 1.0]],
+			[[190, -40, 0.6], [60, -38, 0.4], [38, -42, 0.2], [30, -54, 0.4], [34, -74, 0.7], [52, -90, 1.0]], [[90, -60, 1.2], [50, -66, 1.0]],
+			[[-150, -112, 2.0], [0, -114, 1.6], [60, -116, 1.6], [190, -112, 2.0]], [[-150, -160, 3.0], [190, -160, 3.0]],
+		],
+		"towers": [
+			[-12, -56, 6.6, 17.0], [-22, -54, 6.0, 12.5], [-31, -62, 9.0, 22.0], [-46, -58, 8.0, 16.0], [-60, -66, 11.0, 24.0], [-76, -60, 9.0, 17.0], [-3, -72, 6.4, 20.5],
+			[37, -53, 5.6, 13.5], [45, -58, 7.4, 21.0], [55, -54, 6.0, 14.0], [64, -64, 10.0, 25.0], [80, -60, 9.0, 18.0], [96, -66, 10.0, 23.0],
+			[2, -112, 9.0, 23.0], [10, -122, 8.5, 34.0], [31, -118, 8.0, 27.0], [40, -124, 9.5, 39.0], [50, -114, 7.0, 21.0], [62, -124, 12.0, 34.0], [82, -118, 10.0, 24.0], [96, -126, 13.0, 41.0], [118, -120, 12.0, 28.0],
+			[-14, -124, 10.5, 29.0], [-27, -116, 8.0, 40.0], [-38, -124, 12.0, 25.0], [-58, -120, 11.0, 36.0], [-78, -126, 14.0, 27.0], [-100, -118, 12.0, 38.0],
+			[-4, -170, 16.0, 40.0], [17, -186, 13.0, 30.0], [27, -176, 12.0, 47.0], [52, -170, 17.0, 34.0], [74, -180, 15.0, 56.0], [104, -174, 20.0, 38.0], [-30, -180, 15.0, 54.0], [-56, -172, 19.0, 36.0], [-88, -180, 18.0, 52.0], [-116, -172, 18.0, 38.0], [134, -178, 18.0, 52.0],
+		],
+		"walls": [], "trees": 170, "tree": "bamboo", "belt": [-41.0, -60.0], "dry": -0.5,
+	},
+	# 月牙泉：三面沙山围着一弯水。沙山是一道道刀刃一样的脊（curve：把 ridges 的点连成弯的），水面由 dunes3d.gd 铺在 -0.42；
+	# river 每个点第三个数是那儿水面有几成宽（两头收成尖，才是月牙），deep 挖多深
+	"dunes": {
+		"x": [-150.0, 190.0], "z": [-4.8, -205.0], "cols": 200, "rows": 120, "floor": -4.0, "slope": 0.52, "round": 0.18, "rough": 0.0, "curve": 8, "hole": -0.75,
+		"valley": [-4.8, 0.0], "deep": 1.25,
+		"river": [[-9, -6.6, 0.05], [-3, -8.6, 0.5], [5, -10.6, 0.9], [13, -11.4, 1.0], [21, -10.6, 0.9], [29, -8.6, 0.5], [35, -6.6, 0.05]], "half": 3.4,
+		"ridges": [
+			# 左边一座：尖在后头，脊拧着往泉边下来
+			[[-20, -74, 20.0], [-11, -66, 17.5], [-13, -56, 13.5], [-4, -48, 10.0], [-6, -39, 6.0], [2, -33, 2.0]],
+			[[-20, -74, 20.0], [-38, -66, 17.0], [-50, -50, 14.0], [-64, -40, 11.0]],
+			# 右边一座高的：S 形的脊一直伸到木梯子后头
+			[[56, -80, 27.0], [45, -70, 23.0], [47, -58, 18.0], [36, -49, 13.5], [38, -39, 8.5], [29, -32, 3.0]],
+			[[56, -80, 27.0], [72, -66, 23.0], [80, -50, 18.0], [96, -38, 14.0]],
+			# 当中远处一道，矮下去一截，天从这儿露出来
+			[[-20, -74, 20.0], [-2, -96, 17.0], [16, -104, 21.0], [34, -98, 18.0], [56, -80, 27.0]],
+			[[16, -104, 21.0], [10, -90, 15.0], [16, -78, 9.0], [11, -66, 4.0]],
+			[[-150, -120, 34.0], [-100, -130, 30.0], [-60, -122, 36.0], [-34, -140, 30.0], [0, -150, 35.0], [40, -146, 31.0], [80, -136, 40.0], [130, -150, 46.0], [190, -140, 40.0]],
+		],
+		"walls": [], "trees": 0,
+	},
 }
 const TILE := 47.0      ## 一条多宽（米）：整片山是一件的话，镜头外的那大半也得交给显卡算
 var fbm := FastNoiseLite.new()
@@ -63,11 +112,34 @@ func _initialize() -> void:
 	quit()
 
 
+## 山脊那几串点。写了 curve 的（沙山）先连成弯的：每两点之间补这么多个
+var _bent := {}
+func _ridges(p: Dictionary) -> Array:
+	var n := int(p.get("curve", 0))
+	if n == 0:
+		return p.ridges
+	if not _bent.has(p):
+		var all: Array = []
+		for r: Array in p.ridges:
+			var line: Array = []
+			for i in r.size() - 1:
+				var v := func(k: int) -> Vector3:
+					var g: Array = r[clampi(k, 0, r.size() - 1)]
+					return Vector3(g[0], g[2], g[1])
+				for j in n:
+					var q: Vector3 = v.call(i).cubic_interpolate(v.call(i + 1), v.call(i - 1), v.call(i + 2), float(j) / n)
+					line.append([q.x, q.z, q.y])
+			line.append(r[-1])
+			all.append(line)
+		_bent[p] = all
+	return _bent[p]
+
+
 ## 离最近那道山脊多远，脊上那点多高
 func _height(p: Dictionary, x: float, z: float) -> float:
 	var best := -1e9
 	var at := Vector2(x, z)
-	for r: Array in p.ridges:
+	for r: Array in _ridges(p):
 		for i in r.size() - 1:
 			var a := Vector2(r[i][0], r[i][1])
 			var b := Vector2(r[i + 1][0], r[i + 1][1])
@@ -84,18 +156,31 @@ func _height(p: Dictionary, x: float, z: float) -> float:
 	var up := 0.0
 	if p.has("valley"):   # 谷底：平着往里抬；山脚和它接圆
 		up = maxf(p.valley[0] - z, 0.0) * float(p.valley[1])
+		if p.has("ease"):   # 坡很缓的地方，天边那道岗的山脚会一路拖到跟前来：近处按谷底算，走远了才是岗
+			h = lerpf(up - 2.6, maxf(h, up), smoothstep(float(p.ease[0]), float(p.ease[1]), -z))
 		var k := clampf((h - up) / 5.0 + 0.5, 0.0, 1.0)
 		h = lerpf(up, h, k) + 5.0 * k * (1.0 - k) * 0.5
 		off *= k
 	h += (fbm.get_noise_2d(x, z) * lerpf(3.4, 7.0, far) + (rib * rib - 0.55) * lerpf(2.6, 6.0, far)) * off * p.rough
 	if p.has("valley"):
 		h += fbm.get_noise_2d(x * 2.0, z * 2.0) * 0.5 * clampf((p.valley[0] - z) / 10.0, 0.0, 1.0)
+	if p.has("river"):   # 河道：压到比坡面低一点，两边慢慢接上去
+		var gap := 1e9
+		for i in p.river.size() - 1:
+			var a := Vector2(p.river[i][0], p.river[i][1])
+			var b := Vector2(p.river[i + 1][0], p.river[i + 1][1])
+			var q := Geometry2D.get_closest_point_to_segment(at, a, b)
+			var wide := 1.0
+			if p.river[i].size() > 2:
+				wide = lerpf(p.river[i][2], p.river[i + 1][2], a.distance_to(q) / a.distance_to(b))
+			gap = minf(gap, at.distance_to(q) + float(p.half) * (1.0 - wide))
+		h = lerpf(up - float(p.get("deep", 0.30)), h, smoothstep(float(p.half), float(p.half) + 3.4, gap))
 	return maxf(h, p.floor)
 
 
 func _ridge_gap(p: Dictionary, at: Vector2) -> float:
 	var best := 1e9
-	for r: Array in p.ridges:
+	for r: Array in _ridges(p):
 		for i in r.size() - 1:
 			best = minf(best, at.distance_to(Geometry2D.get_closest_point_to_segment(at, Vector2(r[i][0], r[i][1]), Vector2(r[i + 1][0], r[i + 1][1]))))
 	return best
@@ -116,6 +201,25 @@ func _bake(id: String, p: Dictionary) -> void:
 			var u := float(i) / cols * 2.0 - 1.0
 			var x: float = lerpf(p.x[0], p.x[1], 0.5) + signf(u) * pow(absf(u), 1.35) * (p.x[1] - p.x[0]) * 0.5
 			pos.append(Vector3(x, _height(p, x, z), z))
+	# 沙山的脊要一刀切：离脊不到半格的点挪到脊上去，明暗、天边那道线才不锯齿
+	var on := {}
+	if p.has("curve"):
+		var grid := pos.duplicate()
+		for j in range(1, rows):
+			for i in range(1, cols):
+				var k := j * (cols + 1) + i
+				var g := Vector2(grid[k].x, grid[k].z)
+				var cell := Vector2(grid[k + 1].x - grid[k - 1].x, grid[k - cols - 1].z - grid[k + cols + 1].z) * 0.5
+				var near := 1e9
+				for r: Array in _ridges(p):
+					for s in r.size() - 1:
+						var q := Geometry2D.get_closest_point_to_segment(g, Vector2(r[s][0], r[s][1]), Vector2(r[s + 1][0], r[s + 1][1]))
+						var off := (q - g) / cell
+						var far := maxf(absf(off.x), absf(off.y))
+						if far < 0.52 and far < near:
+							near = far
+							pos[k] = Vector3(q.x, _height(p, q.x, q.y), q.y)
+							on[k] = true
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	st.set_smooth_group(0)
@@ -132,16 +236,36 @@ func _bake(id: String, p: Dictionary) -> void:
 				nor = -nor
 			var dip := clampf(((l.y + r.y + n.y + f.y) * 0.25 - q.y) * 0.9, 0.0, 1.0)
 			var steep := 1.0 - nor.y
+			var stone := smoothstep(0.34, 0.58, steep)
+			if p.has("curve"):   # 沙山：法线照坡面算、不跨着脊抹平；g 记离脊多远（vista_land.gdshader 的 crest）
+				var gap := _ridge_gap(p, Vector2(q.x, q.z))
+				var e := clampf(gap * 0.6, 0.04, 4.0)      # 离脊越远看得越宽，坡面上不会一小块一小块地翻
+				nor = Vector3(_height(p, q.x - e, q.z) - _height(p, q.x + e, q.z), 2.0 * e, _height(p, q.x, q.z - e) - _height(p, q.x, q.z + e)).normalized()
+				stone = clampf(gap / 2.5, 0.0, 1.0)
 			st.set_normal(nor)
-			st.set_color(Color(clampf(1.15 - steep * 1.6, 0.0, 1.0), smoothstep(0.34, 0.58, steep), dip, 1.0))
+			st.set_color(Color(clampf(1.15 - steep * 1.6, 0.0, 1.0), stone, dip, 1.0))
 			st.add_vertex(q)
 	for j in rows:
 		for i in cols:
 			var k := j * (cols + 1) + i
-			for t in [k, k + cols + 1, k + 1, k + 1, k + cols + 1, k + cols + 2]:
-				st.add_index(t)
+			var cut := [[k, k + cols + 1, k + 1], [k + 1, k + cols + 1, k + cols + 2]]
+			if on.has(k) and on.has(k + cols + 2) and not (on.has(k + 1) and on.has(k + cols + 1)):   # 脊斜着过这一格：对角线顺着它切
+				cut = [[k, k + cols + 1, k + cols + 2], [k, k + cols + 2, k + 1]]
+			for t: Array in cut:
+				# 照得出倒影的水：水底下那块不铺，不然挡住翻在底下的那份山
+				if p.has("hole") and maxf(pos[t[0]].y, maxf(pos[t[1]].y, pos[t[2]].y)) < float(p.hole):
+					continue
+				for q: int in t:
+					st.add_index(q)
 	mesh = st.commit(mesh)
 	mesh.surface_set_name(0, "land")
+	if p.has("towers"):
+		st = SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for t: Array in p.towers:
+			_tower(st, Vector3(t[0], -1.2, t[1]), t[2], float(t[3]) + 1.2, rng, 26 if t[1] > -90.0 else 18, 18 if t[1] > -90.0 else 12)
+		st.commit(mesh)
+		mesh.surface_set_name(mesh.get_surface_count() - 1, "towers")
 	# 近处山坡上的树：一团团的冠，越近越大
 	st = SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -150,12 +274,14 @@ func _bake(id: String, p: Dictionary) -> void:
 	while made < int(p.trees) and tries < 20000:
 		tries += 1
 		var z := -14.0 - pow(rng.randf(), 1.3) * 84.0
+		if p.has("belt"):    # 只长在这一溜（江岸上的竹林）
+			z = lerpf(p.belt[0], p.belt[1], rng.randf())
 		var half := 20.0 - z * 0.75
 		var x := rng.randf_range(15.0 - half, 15.0 + half)
 		if _ridge_gap(p, Vector2(x, z)) < 1.9:
 			continue
 		var y := _height(p, x, z)
-		if y < -6.5:
+		if y < float(p.get("dry", -6.5)):
 			continue
 		var held := false
 		for q: Array in p.get("bare", []):   # 村子、场院那块不长树：[左, 远, 右]
@@ -165,11 +291,13 @@ func _bake(id: String, p: Dictionary) -> void:
 		var s := rng.randf_range(0.8, 1.6) * lerpf(1.0, 1.35, clampf(-z / 70.0, 0.0, 1.0))
 		if str(p.get("tree", "")) == "pine":
 			_pine(st, Vector3(x, y - 0.1, z), s * 0.85, rng)
+		elif str(p.get("tree", "")) == "bamboo":
+			_bamboo(st, Vector3(x, y - 0.1, z), s, rng)
 		else:
 			_blob(st, Vector3(x, y + s * 0.55, z), Vector3(s, s * rng.randf_range(0.9, 1.35), s), rng, rng.randf())
 		made += 1
 	st.commit(mesh)
-	mesh.surface_set_name(1, "trees")
+	mesh.surface_set_name(mesh.get_surface_count() - 1, "trees")
 	if not (p.walls as Array).is_empty():
 		st = SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -185,6 +313,74 @@ func _bake(id: String, p: Dictionary) -> void:
 	for i in mesh.get_surface_count():
 		tris += mesh.surface_get_array_index_len(i) / 3 if mesh.surface_get_array_index_len(i) > 0 else mesh.surface_get_array_len(i) / 3
 	print("✓ %s：%d 面，%d 棵树，%d KB" % [id, tris, made, FileAccess.get_file_as_bytes(path).size() / 1024])
+
+
+## 一座石灰岩的山：平地上拔起来，身子直、头圆、脚底往外撇一点；朝哪边歪、哪一面是崖都随机。崖上露石头，别处盖着树
+func _tower(st: SurfaceTool, at: Vector3, r: float, h: float, rng: RandomNumberGenerator, seg: int, rings: int) -> void:
+	var seed_at := Vector2(rng.randf() * 200.0, rng.randf() * 200.0)
+	var lean := Vector2(rng.randf_range(-0.22, 0.22), rng.randf_range(-0.1, 0.1)) * r
+	var flat := rng.randf_range(0.80, 1.0)
+	var bluff := rng.randf() * TAU            # 崖朝哪边
+	var blunt := rng.randf_range(2.2, 4.2)    # 头有多圆
+	var pts: Array = []
+	for j in rings + 1:
+		var t := 1.0 - pow(1.0 - float(j) / rings, 1.7)      # 山头那儿圈密些：圆的，不是一个尖
+		var w := pow(maxf(1.0 - pow(t, blunt), 0.0), 0.62) * 0.92 + 0.30 * pow(maxf(1.0 - t / 0.20, 0.0), 2.0)
+		var row: Array = []
+		for i in seg:
+			var a := TAU * i / seg
+			var c := Vector2(cos(a), sin(a))
+			var rough := fbm.get_noise_2d(seed_at.x + c.x * 26.0 + t * 30.0, seed_at.y + c.y * 26.0) * 0.55 + fbm.get_noise_2d(seed_at.x + a * 40.0, t * 60.0) * 0.10
+			var cut := smoothstep(0.55, 0.95, cos(a - bluff)) * smoothstep(0.16, 0.30, t) * (1.0 - smoothstep(0.62, 0.86, t))    # 崖：削进去一块
+			var k := r * maxf(w * (1.0 + rough) - cut * 0.16, 0.0)
+			row.append(at + Vector3(c.x * k + lean.x * t * t, h * t + (fbm.get_noise_2d(seed_at.x + c.x * 18.0, seed_at.y + c.y * 18.0 + 70.0) * h * 0.07 * (1.0 - t * t)), c.y * k * flat + lean.y * t * t))
+		pts.append(row)
+	var nor := func(j: int, i: int) -> Vector3:
+		var u: Vector3 = pts[j][(i + 1) % seg] - pts[j][(i + seg - 1) % seg]
+		var v: Vector3 = pts[mini(j + 1, rings)][i] - pts[maxi(j - 1, 0)][i]
+		var n := v.cross(u).normalized()
+		var out: Vector3 = pts[j][i] - at - Vector3(0, h * 0.3, 0)
+		return Vector3.UP if j == rings else (n if n.dot(out) > 0.0 else -n)
+	var put := func(j: int, i: int) -> void:
+		var q: Vector3 = pts[j][i % seg]
+		var n: Vector3 = nor.call(j, i % seg)
+		var a := TAU * (i % seg) / seg
+		var t := (q.y - at.y) / h
+		var bare := smoothstep(0.35, 0.85, cos(a - bluff)) * smoothstep(0.12, 0.26, t) * (1.0 - smoothstep(0.66, 0.90, t))
+		bare = maxf(bare, smoothstep(0.10, 0.30, fbm.get_noise_2d(seed_at.x + a * 22.0, q.y * 1.4)) * 0.75 * (1.0 - smoothstep(0.75, 0.95, t)))
+		st.set_normal(n)
+		st.set_color(Color(1.0, bare * (1.0 - smoothstep(0.45, 0.75, n.y)), 0.35 * (1.0 - smoothstep(0.0, 0.22, t)), 1.0))
+		st.add_vertex(q)
+	for j in rings:
+		for i in seg:
+			for c: Array in [[j, i], [j + 1, i], [j, i + 1], [j, i + 1], [j + 1, i], [j + 1, i + 1]]:
+				put.call(c[0], c[1])
+
+
+## 一丛凤尾竹：十来根从一处冒出来，往外弯、梢头垂着
+func _bamboo(st: SurfaceTool, at: Vector3, s: float, rng: RandomNumberGenerator) -> void:
+	var tone := rng.randf()
+	var n := 9
+	for k in n:
+		var a := TAU * k / n + rng.randf() * 0.5
+		var out := Vector3(cos(a), 0, sin(a)) * s * rng.randf_range(0.9, 1.7)
+		var tall := s * rng.randf_range(2.6, 4.0)
+		var side := Vector3(-sin(a), 0, cos(a))
+		var line := [at, at + out * 0.40 + Vector3(0, tall * 0.52, 0), at + out * 0.72 + Vector3(0, tall * 0.96, 0), at + out * 1.15 + Vector3(0, tall * 0.86, 0)]
+		var wide := [0.34 * s, 0.52 * s, 0.46 * s, 0.02 * s]
+		for j in 3:
+			for e: float in [-1.0, 1.0]:      # 一根是屋脊一样的两片，中间高两边垂
+				var p0: Vector3 = line[j]
+				var p1: Vector3 = line[j + 1]
+				var q0: Vector3 = p0 + side * e * wide[j] - Vector3(0, wide[j] * 0.8, 0)
+				var q1: Vector3 = p1 + side * e * wide[j + 1] - Vector3(0, wide[j + 1] * 0.8, 0)
+				var nn := (side * e * 0.5 + out.normalized() * 0.45 + Vector3(0, 0.75, 0)).normalized()
+				for tri: Array in [[p0, q0, p1], [q0, q1, p1]]:
+					var f: Vector3 = ((tri[1] as Vector3) - tri[0]).cross((tri[2] as Vector3) - tri[0])
+					for v: Vector3 in (tri if f.dot(nn) < 0.0 else [tri[0], tri[2], tri[1]]):
+						st.set_normal(nn)
+						st.set_color(Color(tone, 0.0, clampf(0.62 - (v.y - at.y) / tall * 0.6, 0.0, 1.0), 0.0))
+						st.add_vertex(v)
 
 
 ## 一团树冠：低面数的疙瘩球，法线往外撇，亮暗自己成团

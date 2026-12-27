@@ -53,6 +53,10 @@
    "compound_guard",
    "compound_coach"
   ],
+  "dunes": [
+   "du_seller",
+   "du_driver"
+  ],
   "fair": [
    "fair_sugar_man",
    "fair_ring_man",
@@ -100,6 +104,10 @@
   "library": [
    "lib_keeper",
    "lib_oldman"
+  ],
+  "lijiang": [
+   "li_boatman",
+   "li_noodle"
   ],
   "market": [
    "soy_seller",
@@ -153,6 +161,10 @@
   "station": [
    "station_boiler",
    "station_guard"
+  ],
+  "steppe": [
+   "step_host",
+   "step_herder"
   ],
   "store": [
    "store_toy_clerk",
@@ -410,6 +422,24 @@
     "heart"
    ]
   },
+  "du_seller": {
+   "scene": "dunes",
+   "row": 0,
+   "sit": false,
+   "bubbles": [
+    "talk",
+    "note"
+   ]
+  },
+  "du_driver": {
+   "scene": "dunes",
+   "row": 1,
+   "sit": false,
+   "bubbles": [
+    "dots",
+    "talk"
+   ]
+  },
   "fair_sugar_man": {
    "scene": "fair",
    "row": 0,
@@ -663,6 +693,24 @@
    "bubbles": [
     "dots",
     "zzz"
+   ]
+  },
+  "li_boatman": {
+   "scene": "lijiang",
+   "row": 0,
+   "sit": false,
+   "bubbles": [
+    "dots",
+    "talk"
+   ]
+  },
+  "li_noodle": {
+   "scene": "lijiang",
+   "row": 1,
+   "sit": false,
+   "bubbles": [
+    "talk",
+    "note"
    ]
   },
   "soy_seller": {
@@ -925,6 +973,24 @@
    "sit": false,
    "bubbles": [
     "bang"
+   ]
+  },
+  "step_host": {
+   "scene": "steppe",
+   "row": 0,
+   "sit": false,
+   "bubbles": [
+    "talk",
+    "note"
+   ]
+  },
+  "step_herder": {
+   "scene": "steppe",
+   "row": 1,
+   "sit": false,
+   "bubbles": [
+    "dots",
+    "talk"
    ]
   },
   "store_toy_clerk": {

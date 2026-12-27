@@ -103,6 +103,7 @@ var _seed := 0.0
 var _set_bones := false
 
 const Gear := preload("res://scripts/world3d/gear3d.gd")
+const Ware := preload("res://scripts/world3d/ware3d.gd")
 const Hair := preload("res://scripts/world3d/hair3d.gd")
 const Hem := preload("res://scripts/world3d/hem3d.gd")
 const Rig := preload("res://scripts/world3d/rig3d.gd")
@@ -3683,6 +3684,8 @@ func _place_props(p: Dictionary) -> void:
 			leaf.rotation.y = lerpf(0.24, -PI - 0.24, clampf(float(p.get("leaf", 0.0)), 0.0, 1.0))
 		elif want == "flask":
 			Gear.stain(n, float(p.get("tint", 0.0)))
+		elif want == "wok":
+			Ware.run_wok(n, p.pan, height)
 	if pens and props.has(pen_k):
 		var pen: Node3D = props[pen_k]
 		pen.position = _pose.pen_at
@@ -3706,11 +3709,11 @@ func _place_props(p: Dictionary) -> void:
 ## 自己带的家什：马扎、打字机小桌、脚踏风琴、当棋桌的木箱。没有现成家具的地方，人也不坐在空气上、不敲空气
 func _place_own(p: Dictionary) -> void:
 	var desk := "own_" + str(p.get("own_desk_kind", ""))
-	var show := {"own_stool": p.has("own_stool") and not walking, desk: p.has("own_desk"), "own_crate": p.has("own_crate"), "own_easel": p.has("own_easel"), "own_board": p.has("own_board"), "own_table": p.has("own_table"), "own_bench": p.has("own_bench")}
+	var show := {"own_stool": p.has("own_stool") and not walking, desk: p.has("own_desk"), "own_crate": p.has("own_crate"), "own_easel": p.has("own_easel"), "own_board": p.has("own_board"), "own_table": p.has("own_table"), "own_bench": p.has("own_bench"), "own_range": p.has("own_range"), "own_rack": p.has("own_rack")}
 	var wall: Dictionary = p.get("own_slate", {})      # 黑板、大画布
 	if not wall.is_empty():
 		show[wall.kind] = true
-	for k: String in ["own_stool", "own_typer", "own_organ", "own_crate", "own_easel", "own_board", "own_table", "own_bench", "own_slate", "own_canvas"]:
+	for k: String in ["own_stool", "own_typer", "own_organ", "own_crate", "own_easel", "own_board", "own_table", "own_bench", "own_slate", "own_canvas", "own_range", "own_rack"]:
 		var on := bool(show.get(k, false))
 		if on and not props.has(k):
 			_build_prop(k)
@@ -3746,6 +3749,17 @@ func _place_own(p: Dictionary) -> void:
 			face.set_shader_parameter(k, wall.put[k])
 	if bool(show.own_bench):
 		Gear.run_bench(props.own_bench, p.own_bench, height)
+	if bool(show.own_range):
+		Ware.run_range(props.own_range, p.own_range, height)
+	if bool(show.own_rack):
+		Ware.run_rack(props.own_rack, p.own_rack, height)
+	if props.has("can"):
+		var can: Node3D = props.can
+		var out: Array = p.get("pour", [0.0, 0.0])
+		var nose := can.transform * (Ware.ROSE * height)
+		Ware.pour(can, nose, Vector3(nose.x, float(out[1]), nose.z), float(out[0]))
+	if props.has("snips") and p.has("snip"):
+		Ware.snip(props.snips, p.snip)
 	if bool(show.own_crate):
 		var c: Vector3 = p.own_crate
 		var n: Node3D = props.own_crate

@@ -729,7 +729,9 @@
    "place": {
     "scenes": [
      "lantern",
-     "snowtown"
+     "snowtown",
+     "lijiang",
+     "dunes"
     ]
    },
    "credits": [
@@ -990,7 +992,8 @@
    "place": {
     "scenes": [
      "village",
-     "zoo"
+     "zoo",
+     "steppe"
     ]
    },
    "credits": [

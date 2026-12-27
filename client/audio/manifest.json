@@ -181,6 +181,12 @@
    "peak": -4.6,
    "bytes": 16531
   },
+  "amb/cat_purr.ogg": {
+   "seconds": 4.095,
+   "lufs": -22.0,
+   "peak": -4.7,
+   "bytes": 37128
+  },
   "amb/chair_up.ogg": {
    "seconds": 1.4,
    "lufs": -21.2,
@@ -229,6 +235,13 @@
    "peak": -17.4,
    "loop": true,
    "bytes": 139328
+  },
+  "amb/cliff_surf.ogg": {
+   "seconds": 24.6,
+   "lufs": -28.0,
+   "peak": -8.0,
+   "loop": true,
+   "bytes": 231101
   },
   "amb/clipper.ogg": {
    "seconds": 3.2,
@@ -450,6 +463,12 @@
    "peak": -5.0,
    "bytes": 13310
   },
+  "amb/foghorn.ogg": {
+   "seconds": 7.8,
+   "lufs": -22.0,
+   "peak": -13.5,
+   "bytes": 50235
+  },
   "amb/freezer.ogg": {
    "seconds": 18.5,
    "lufs": -28.0,
@@ -488,6 +507,12 @@
    "peak": -4.2,
    "bytes": 27238
   },
+  "amb/gull_flock.ogg": {
+   "seconds": 5.155,
+   "lufs": -22.0,
+   "peak": -5.8,
+   "bytes": 40472
+  },
   "amb/gust.ogg": {
    "seconds": 4.6,
    "lufs": -15.2,
@@ -500,6 +525,18 @@
    "peak": -15.9,
    "loop": true,
    "bytes": 125997
+  },
+  "amb/halyard_a.ogg": {
+   "seconds": 3.0,
+   "lufs": -22.1,
+   "peak": -4.0,
+   "bytes": 29001
+  },
+  "amb/halyard_b.ogg": {
+   "seconds": 2.6,
+   "lufs": -22.1,
+   "peak": -4.0,
+   "bytes": 25414
   },
   "amb/hammer.ogg": {
    "seconds": 1.48,
@@ -665,6 +702,13 @@
    "peak": -7.0,
    "loop": true,
    "bytes": 127179
+  },
+  "amb/lamp_gear.ogg": {
+   "seconds": 4.3,
+   "lufs": -28.0,
+   "peak": -12.9,
+   "loop": true,
+   "bytes": 47149
   },
   "amb/leaf_a.ogg": {
    "seconds": 4.67,
@@ -1881,6 +1925,12 @@
    "peak": -4.0,
    "bytes": 32453
   },
+  "sfx/act_catpet.ogg": {
+   "seconds": 3.4,
+   "lufs": -22.0,
+   "peak": -5.3,
+   "bytes": 33625
+  },
   "sfx/act_chalk.ogg": {
    "seconds": 2.3,
    "lufs": -18.9,
@@ -2264,6 +2314,12 @@
    "lufs": -18.6,
    "peak": -4.6,
    "bytes": 30241
+  },
+  "sfx/act_wipe.ogg": {
+   "seconds": 2.26,
+   "lufs": -22.0,
+   "peak": -6.2,
+   "bytes": 18458
   },
   "sfx/act_work.ogg": {
    "seconds": 2.75,

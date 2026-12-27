@@ -775,5 +775,12 @@
  "sand_slide_b": ["sand", "rub", "scrape"],
  "fish_a": ["splash", "water"],
  "bamboo_knock_a": ["wood"],
- "bamboo_knock_b": ["wood"]
+ "bamboo_knock_b": ["wood"],
+ "cliff_surf": ["ocean", "waves", "water"],
+ "lamp_gear": ["mechanisms", "sewing machine", "gears"],
+ "foghorn": ["foghorn", "ship", "brass"],
+ "gull_flock": ["gull", "bird", "animal"],
+ "halyard_a": ["typewriter", "clink", "wind"],
+ "halyard_b": ["outside", "clink", "wind"],
+ "cat_purr": ["purr", "cat"]
 }

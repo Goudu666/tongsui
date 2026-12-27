@@ -396,11 +396,15 @@ audio.ending_restart()                  # 结局曲从头再放
 | 《末班车》 `young2` | 18~29 岁第二首 | 64 | 83 |
 | 《周末买菜》 `middle2` | 30~54 岁第二首 | 96 | 85 |
 | 《下盘棋》 `old2` | 55 岁以后第二首，三拍子 | 144 | 83 |
+| 《夜宵》 `young3` | 18~29 岁第三首 | 104 | 83 |
+| 《晾衣绳》 `middle3` | 30~54 岁第三首 | 76 | 88 |
+| 《老电台》 `old3` | 55 岁以后第三首 | 100 | 86 |
+| 《银杏道》 `campus` | 大学校园 | 92 | 83 |
 | 《赶集》 `market` | 菜市场、庙会、异乡夜市 | 106 | 72 |
 | 《放灯》 `lantern` | 河灯、雪乡、漓江、月牙泉 | 76 | 76 |
 | 《二八大杠》 `village` | 乡下、动物园、草原 | 116 | 66 |
 
-年纪的第二首在歌单里写 `age`（`"age": "teen"`），`SongBook.turn` 让两首一段一首换着来。它没有 `night` 分轨，所以入夜（1100 分以后）只放第一首，也没有「不带鼓」那种放法。
+年纪的第二首、第三首在歌单里写 `age`（`"age": "teen"`），`SongBook.turn` 让它们一段一首换着来。它们没有 `night` 分轨，所以入夜（1100 分以后）只放第一首，也没有「不带鼓」那种放法。
 
 短的 45 段：五个年纪的揭晓、乐句，四段长大，和 `rich`。`pass`、`top` 减掉 `HL_RELEASE` 正好整拍，`grow` 减掉 `GROW_TAIL` 正好整小节，副歌接进来才不错拍：**改这两个常量要重出这些文件**。
 
@@ -439,13 +443,13 @@ godot --headless --path client -s res://tests/audio_capture.gd -- --out=/tmp/t.w
 
 全部声音由 `tools/audio/` 的 Python 代码生成。配乐的乐器取自录下来的音色库（`sampler.py`）；
 环境音和音效是一件件材料搭出来的（`mat.py`：敲木头瓷器铁皮、气泡、水流、摩擦、发动机、人声），洗碗、水龙头是真录音（`recordings/`）。
-12-27 起，鸡鸭猫狗、虫鸟、雨、水、海、车、门铃、脚步这些世上真有的声音，换成了 FSD50K 里标 CC0 的录音（`tongsui_audio/field.py`，哪条用在哪儿在 `field.json`）；新歌的乐器和人声也是真录音（`songs/live.py`、`songs/voice.py`）。为什么这么改、拿什么判断好坏，见 [`AUDIO_STUDY.md`](AUDIO_STUDY.md)。混响是卷积一个合成出来的房间。详见 [tools/audio/README.md](../tools/audio/README.md)。
+12-27 起，鸡鸭猫狗、虫鸟、雨、水、海、车、门铃、脚步、人群、车铃、锅碗、澡堂、工地这些世上真有的声音，换成了 FSD50K 里标 CC0 的录音（`tongsui_audio/field.py`，哪条用在哪儿在 `field.json`）；新歌的乐器和人声也是真录音（`songs/live.py`、`songs/voice.py`）。为什么这么改、拿什么判断好坏，见 [`AUDIO_STUDY.md`](AUDIO_STUDY.md)。混响是卷积一个合成出来的房间。详见 [tools/audio/README.md](../tools/audio/README.md)。
 
 - 旋律、编曲、声景均为《同岁》原创，随仓库同一授权。**用到的别人的录音只有 `client/audio/LICENSE.md` 里列的那些**，加新的先核实许可、写进那份文件。
   口诀「小皮球，架脚踢」是民间童谣，这里只借了它的说话节奏，音高是新写的。
 - 话匣子里的相声没有任何真实的词句和人声。
 - 同一份代码生成的文件逐字节相同，所以没改的声音不会在 git 里显示为改动。
-- 体积：老的那套和环境音、音效 401 个文件共 26.4 MB（配乐 13.1、环境音 11.0、音效 2.3），新歌另算，封顶 40 MB（`pack_songs.py --check` 会报），全部 Ogg Vorbis。morn / eve 用低码率（Q 0.0）；没有左右之分的单发、拟音、脚步存单声道。
+- 体积：老的那套和环境音、音效 401 个文件共 26.4 MB（配乐 13.1、环境音 11.0、音效 2.3），新歌另算，封顶 49 MB（`pack_songs.py --check` 会报），全部 Ogg Vorbis。morn / eve 用低码率（Q 0.0）；没有左右之分的单发、拟音、脚步存单声道。
 - 音量：三条总线和每个音效的 dB 都在 `client/scripts/audio/mix_table.gd`，口径写在表的注释里（点按最轻；反馈清楚；结果类最重但不超过配乐 +2 LU）。
   `python3 tools/audio/analyze.py client/audio/sfx --out /tmp/an --game` 按这张表算每个声音在游戏里多响。
 - 响度：配乐四轨全开 −20 LUFS，循环环境音 −28 LUFS 再按声景表各自加减，游戏里实录整体约 −18~−21 LUFS；关掉配乐，29 张图静听在 −26（庙会、动物园）到 −39 LUFS（各家屋里）之间，左右差大多在 1 dB 上下。

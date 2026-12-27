@@ -182,6 +182,8 @@
 | `T-AUD-31` | 羽毛球和下水游泳出声；二十二首歌加层次、手机外放不空、鼓和贝斯补音质 | Tongsui Pt.2 | `tools/audio/songs/**`, `client/audio/{songs,sfx}/**`, `client/scripts/audio/work_sound.gd` | `T-AUD-30` | `DONE` | 哪首加了什么、为什么有的不加、量法，见 `docs/AUDIO_STUDY.md` 第 6 节。歌单 39.6 MB，预算 40 |
 | `T-AUD-32` | 玩家写的歌各有各的曲子：写成那一下、往后练琴、台上弹、街上有人哼，响的是那首歌，不是一律弹主题 | Tongsui Pt.2 | `tools/audio/songs/made.py`, `client/audio/sfx/made_*.ogg`, `client/scripts/audio/work_sound.gd` | `T-GP-32` | `DONE` | 照 `content/pursuits/music.yaml` 里 `tag: song` 的歌名和那句词写曲，不改内容文件。以后加歌要跟着谱曲，单测看着；做法在 `docs/AUDIO.md` 第 6 节 |
 | `T-AUD-33` | 动作声换真录音（四十一样）；炒菜、修车、写字、打字、下棋、写黑板、搬箱子、拍照、养花这些手上的活，声音跟着手一下一下响 | Tongsui Pt.2 | `tools/audio/tongsui_audio/field.{py,json}`, `client/audio/sfx/{act,work}_*.ogg`, `client/scripts/audio/{work_sound,main_observer}.gd` | `T-GP-32` | `DONE` | 归谁响看 `work_sound.gd` 的 `HANDS`；`motion3d.gd` 里那几套循环改了节拍，`unit_work_sound.gd` 会报。做法见 `docs/AUDIO.md` |
+| `T-AUD-34` | 再写四首歌，换没用过的风格：大学校园《银杏道》，十八岁、三十岁、五十五岁往后各加第三首《夜宵》《晾衣绳》《老电台》 | Tongsui Pt.2 | `tools/audio/songs/{campus,young3,middle3,old3}.py`, `client/audio/songs/**` | `T-AUD-33` | `DONE` | 《海边那班车》不再管大学校园。歌单封顶提到 49 MB，安装包多约 8.8 MB |
+| `T-AUD-35` | 环境声八十多样换真录音；大学校园配上声音（车铃、粉笔、咳嗽、烧瓶、排风），教室、图书馆、樱花堤补单发 | Tongsui Pt.2 | `tools/audio/tongsui_audio/{field.py,field.json,amb.py}`, `client/audio/{amb/**,soundscape.json}`, `tools/audio/ear_want.json` | `T-AUD-34` | `DONE` | 文件名、响度都没变，混音表不用动 |
 
 ---
 

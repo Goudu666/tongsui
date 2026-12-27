@@ -395,8 +395,7 @@
      "seaside",
      "park",
      "greatwall",
-     "blossom",
-     "campus"
+     "blossom"
     ]
    },
    "credits": [
@@ -1054,6 +1053,215 @@
     "Black And Blue Basses，Karoryfer Samples，CC0，https://github.com/sfzinstruments/karoryfer.black-and-blue-basses"
    ],
    "seconds": 82.5,
+   "stems": [
+    "drums",
+    "base",
+    "qing",
+    "mei",
+    "he"
+   ]
+  },
+  "campus": {
+   "name": "银杏道",
+   "bpm": 92,
+   "beats": 4,
+   "key": "D",
+   "bars": 32,
+   "sections": [
+    {
+     "name": "intro",
+     "bar": 0
+    },
+    {
+     "name": "verse",
+     "bar": 4
+    },
+    {
+     "name": "chorus",
+     "bar": 12
+    },
+    {
+     "name": "break",
+     "bar": 20
+    },
+    {
+     "name": "chorus2",
+     "bar": 22
+    },
+    {
+     "name": "outro",
+     "bar": 30
+    }
+   ],
+   "place": {
+    "scenes": [
+     "campus"
+    ]
+   },
+   "credits": [
+    "MuseScore_General 音色库，MIT，https://packages.ubuntu.com/noble/musescore-general-soundfont",
+    "sonic-pi-samples 单发采样，CC0，https://github.com/sonic-pi-net/sonic-pi/tree/dev/etc/samples",
+    "Splendid Grand Piano，AKAI 录音，公有领域，https://github.com/sfzinstruments/SplendidGrandPiano",
+    "jRhodes3d，Jeff Learman，CC BY 4.0，https://github.com/sfzinstruments/jlearman.jRhodes3d",
+    "VSCO 2 Community Edition，Versilian Studios，CC0，https://github.com/sgossner/VSCO-2-CE",
+    "Virtuosity Drums，Versilian Studios 与 Karoryfer Samples，CC0，https://github.com/sfzinstruments/virtuosity_drums",
+    "Black And Blue Basses，Karoryfer Samples，CC0，https://github.com/sfzinstruments/karoryfer.black-and-blue-basses",
+    "Emilyguitar，Karoryfer Samples，CC0，https://github.com/sfzinstruments/karoryfer.emilyguitar"
+   ],
+   "seconds": 83.4783,
+   "stems": [
+    "drums",
+    "base"
+   ]
+  },
+  "middle3": {
+   "name": "晾衣绳",
+   "bpm": 76,
+   "beats": 4,
+   "key": "D",
+   "bars": 28,
+   "sections": [
+    {
+     "name": "intro",
+     "bar": 0
+    },
+    {
+     "name": "verse",
+     "bar": 2
+    },
+    {
+     "name": "chorus",
+     "bar": 10
+    },
+    {
+     "name": "break",
+     "bar": 18
+    },
+    {
+     "name": "chorus2",
+     "bar": 19
+    },
+    {
+     "name": "outro",
+     "bar": 27
+    }
+   ],
+   "age": "middle",
+   "credits": [
+    "MuseScore_General 音色库，MIT，https://packages.ubuntu.com/noble/musescore-general-soundfont",
+    "sonic-pi-samples 单发采样，CC0，https://github.com/sonic-pi-net/sonic-pi/tree/dev/etc/samples",
+    "Splendid Grand Piano，AKAI 录音，公有领域，https://github.com/sfzinstruments/SplendidGrandPiano",
+    "VSCO 2 Community Edition，Versilian Studios，CC0，https://github.com/sgossner/VSCO-2-CE",
+    "Virtuosity Drums，Versilian Studios 与 Karoryfer Samples，CC0，https://github.com/sfzinstruments/virtuosity_drums",
+    "Black And Blue Basses，Karoryfer Samples，CC0，https://github.com/sfzinstruments/karoryfer.black-and-blue-basses",
+    "Shinyguitar，Karoryfer Samples，CC0，https://github.com/sfzinstruments/karoryfer.shinyguitar",
+    "Spanish classical guitar，FreePats，CC0，https://github.com/freepats/spanish-classical-guitar",
+    "Weresax，Karoryfer Samples，CC0，https://github.com/sfzinstruments/karoryfer.weresax"
+   ],
+   "seconds": 88.421,
+   "stems": [
+    "drums",
+    "base",
+    "qing",
+    "mei",
+    "he"
+   ]
+  },
+  "young3": {
+   "name": "夜宵",
+   "bpm": 104,
+   "beats": 4,
+   "key": "D",
+   "bars": 36,
+   "sections": [
+    {
+     "name": "intro",
+     "bar": 0
+    },
+    {
+     "name": "verse",
+     "bar": 4
+    },
+    {
+     "name": "chorus",
+     "bar": 12
+    },
+    {
+     "name": "break",
+     "bar": 20
+    },
+    {
+     "name": "chorus2",
+     "bar": 24
+    },
+    {
+     "name": "outro",
+     "bar": 32
+    }
+   ],
+   "age": "young",
+   "credits": [
+    "MuseScore_General 音色库，MIT，https://packages.ubuntu.com/noble/musescore-general-soundfont",
+    "sonic-pi-samples 单发采样，CC0，https://github.com/sonic-pi-net/sonic-pi/tree/dev/etc/samples",
+    "jRhodes3d，Jeff Learman，CC BY 4.0，https://github.com/sfzinstruments/jlearman.jRhodes3d",
+    "VSCO 2 Community Edition，Versilian Studios，CC0，https://github.com/sgossner/VSCO-2-CE",
+    "Virtuosity Drums，Versilian Studios 与 Karoryfer Samples，CC0，https://github.com/sfzinstruments/virtuosity_drums",
+    "Black And Blue Basses，Karoryfer Samples，CC0，https://github.com/sfzinstruments/karoryfer.black-and-blue-basses",
+    "Emilyguitar，Karoryfer Samples，CC0，https://github.com/sfzinstruments/karoryfer.emilyguitar",
+    "Spanish classical guitar，FreePats，CC0，https://github.com/freepats/spanish-classical-guitar"
+   ],
+   "seconds": 83.0769,
+   "stems": [
+    "drums",
+    "base",
+    "qing",
+    "mei",
+    "he"
+   ]
+  },
+  "old3": {
+   "name": "老电台",
+   "bpm": 100,
+   "beats": 4,
+   "key": "D",
+   "bars": 36,
+   "sections": [
+    {
+     "name": "intro",
+     "bar": 0
+    },
+    {
+     "name": "verse",
+     "bar": 4
+    },
+    {
+     "name": "chorus",
+     "bar": 12
+    },
+    {
+     "name": "break",
+     "bar": 20
+    },
+    {
+     "name": "chorus2",
+     "bar": 24
+    },
+    {
+     "name": "outro",
+     "bar": 32
+    }
+   ],
+   "age": "old",
+   "credits": [
+    "MuseScore_General 音色库，MIT，https://packages.ubuntu.com/noble/musescore-general-soundfont",
+    "sonic-pi-samples 单发采样，CC0，https://github.com/sonic-pi-net/sonic-pi/tree/dev/etc/samples",
+    "Splendid Grand Piano，AKAI 录音，公有领域，https://github.com/sfzinstruments/SplendidGrandPiano",
+    "VSCO 2 Community Edition，Versilian Studios，CC0，https://github.com/sgossner/VSCO-2-CE",
+    "Virtuosity Drums，Versilian Studios 与 Karoryfer Samples，CC0，https://github.com/sfzinstruments/virtuosity_drums",
+    "Meatbass，Karoryfer Samples，CC0，https://github.com/sfzinstruments/karoryfer.meatbass",
+    "Spanish classical guitar，FreePats，CC0，https://github.com/freepats/spanish-classical-guitar"
+   ],
+   "seconds": 86.4,
    "stems": [
     "drums",
     "base",

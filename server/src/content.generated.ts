@@ -114266,7 +114266,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
    ]
   },
   "title": "沈舟来电话",
-  "text": "半夜电话响，是沈舟，说你头一回考过去那天，哭了一路。停了停，又说，别往外讲。",
+  "text": "半夜电话响，是沈舟，说当年头一回输给你，哭了一路。停了停，又说，别往外讲。",
   "options": [
    {
     "id": "me",
@@ -153572,7 +153572,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "0e9a60b5fc4f",
+ "version": "aa796afe7172",
  "drama": {
   "recall": {
    "letter": {

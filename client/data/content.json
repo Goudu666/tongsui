@@ -1,5 +1,5 @@
 {
- "version": "8cc74743ae8c",
+ "version": "495e9976b152",
  "drama": {
   "recall": {
    "letter": {
@@ -109452,6 +109452,1009 @@
    "catches": []
   },
   {
+   "id": "wl_r_stall",
+   "kind": "solo",
+   "stage": "childhood",
+   "seasons": [],
+   "weight": 10,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "work": {
+     "p": "read",
+     "tag": [
+      "mybook",
+      "picturebook",
+      "poem"
+     ],
+     "past": true
+    },
+    "minAge": 9,
+    "maxAge": 11
+   },
+   "title": "书摊上的一本",
+   "text": "书摊上有本《{work}》，封皮磨白了。你念了一句，下一句还没看，嘴里就出来了。",
+   "options": [
+    {
+     "id": "buy",
+     "text": "掏零钱买下来",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 7
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "摊主说，这本搁了好几年，可算有人要了。"
+    },
+    {
+     "id": "stand",
+     "text": "站着看完",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.3,
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "看到天擦黑。末一页写什么，你早就知道。"
+    },
+    {
+     "id": "ask",
+     "text": "问摊主谁写的",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.2,
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "摊主翻开扉页，写名字那儿让水洇了。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "pastbook.1",
+   "catches": []
+  },
+  {
+   "id": "wl_r_line",
+   "kind": "solo",
+   "stage": "teen",
+   "seasons": [],
+   "weight": 10,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "work": {
+     "p": "read",
+     "tag": "book",
+     "past": true
+    },
+    "minAge": 13,
+    "maxAge": 17
+   },
+   "title": "划过的线",
+   "text": "图书馆的《{work}》，有人拿铅笔划过线。划的那几句，正是你想划的。",
+   "options": [
+    {
+     "id": "write",
+     "text": "在旁边接着写",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.2,
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "写完一看，两行字像一个人写的。"
+    },
+    {
+     "id": "card",
+     "text": "翻后头的借书卡",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.3,
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "头一个名字磨没了，只剩个日期。"
+    },
+    {
+     "id": "rub",
+     "text": "找块橡皮擦掉",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "擦了一半，又照原样描上了。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "pastbook.2",
+   "catches": []
+  },
+  {
+   "id": "wl_r_next",
+   "kind": "solo",
+   "stage": "young",
+   "seasons": [],
+   "weight": 10,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "work": {
+     "p": "read",
+     "tag": [
+      "mybook",
+      "picturebook",
+      "poem"
+     ],
+     "by": "ta",
+     "past": true
+    },
+    "minAge": 19,
+    "maxAge": 29,
+    "flags": [
+     "p_known"
+    ],
+    "notFlags": [
+     "p_estranged"
+    ],
+    "alone": false
+   },
+   "title": "下一句",
+   "text": "你念了一句《{work}》，TA 接了下一句。TA 说没看过，顺嘴说的。",
+   "options": [
+    {
+     "id": "again",
+     "text": "再念一句试试",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 8
+      },
+      "other": {},
+      "bond": {
+       "close": 1
+      },
+      "flags": []
+     },
+     "after": "连着试了三句，TA 接上了两句。"
+    },
+    {
+     "id": "hand",
+     "text": "把书递过去",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {
+       "close": 1
+      },
+      "flags": []
+     },
+     "after": "TA 翻了翻，说，这人写得真啰嗦。"
+    },
+    {
+     "id": "end",
+     "text": "让 TA 接着编",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 7
+      },
+      "other": {},
+      "bond": {
+       "close": 1
+      },
+      "flags": []
+     },
+     "after": "TA 编的那个结尾，跟书上就差一个字。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "pastbook.3",
+   "catches": []
+  },
+  {
+   "id": "wl_r_print",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 10,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "work": {
+     "p": "read",
+     "past": true,
+     "tag": [
+      "mybook",
+      "picturebook",
+      "poem"
+     ],
+     "seen": "wl_r_stall"
+    },
+    "minAge": 40,
+    "maxAge": 56
+   },
+   "title": "又印了一回",
+   "text": "《{work}》又印了。书店里堆着一摞，序里写，作者的照片没找着。",
+   "options": [
+    {
+     "id": "two",
+     "text": "买两本，送人一本",
+     "tags": [
+      "gentle"
+     ],
+     "cost": 2,
+     "effects": {
+      "self": {
+       "mood": 7
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "送出去那本，过两天人家说，看着像你说话。"
+    },
+    {
+     "id": "letter",
+     "text": "写信说印错一个字",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.3,
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "书店回信说，找着原稿了，是您说的那个字。"
+    },
+    {
+     "id": "shelf",
+     "text": "给它挪到中间那层",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "第二天再去，又让人挪到了更前头。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "pastbook.4",
+   "catches": []
+  },
+  {
+   "id": "wl_r_sign",
+   "kind": "solo",
+   "stage": "old",
+   "seasons": [],
+   "weight": 10,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "work": {
+     "p": "read",
+     "past": true,
+     "tag": [
+      "mybook",
+      "picturebook",
+      "poem"
+     ],
+     "seen": "wl_r_stall"
+    },
+    "minAge": 65,
+    "maxAge": 84
+   },
+   "title": "早就知道的那页",
+   "text": "书摊上那本《{work}》，你又翻到了末一页。",
+   "options": [
+    {
+     "id": "recite",
+     "text": "合上，背出来",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 7
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "背到最后一个字，外头的灯正好亮了。"
+    },
+    {
+     "id": "sign",
+     "text": "在末页写上名字",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 8
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rx_wl_sign"
+      ]
+     },
+     "after": "写完一看，跟扉页洇了的那个，一个写法。"
+    },
+    {
+     "id": "back",
+     "text": "送回书摊上去",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6,
+       "charm": 0.1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "有个孩子拿起来，念了一句，愣住了。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "pastbook.5",
+   "catches": []
+  },
+  {
+   "id": "wl_p_left",
+   "kind": "solo",
+   "stage": "childhood",
+   "seasons": [],
+   "weight": 10,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "work": {
+     "p": "paint",
+     "tag": [
+      "crayon",
+      "pencil",
+      "water",
+      "portrait",
+      "oil",
+      "illustration"
+     ],
+     "past": true
+    },
+    "minAge": 8,
+    "maxAge": 11
+   },
+   "title": "没人要的画",
+   "text": "楼里有人搬走，扔下一张画，背面写着《{work}》。你看着看着，手跟着比划起来了。",
+   "options": [
+    {
+     "id": "home",
+     "text": "抱回家",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 7
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "家里人看了半天，说，这地方怎么这么眼熟。"
+    },
+    {
+     "id": "ask",
+     "text": "追出去问谁画的",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "body": 0.2,
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "搬家的说，来的时候就在墙上，不知道谁的。"
+    },
+    {
+     "id": "chalk",
+     "text": "拿粉笔照着画",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.3,
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "画完退后两步，连画歪的地方都一样。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "pastpic.1",
+   "catches": []
+  },
+  {
+   "id": "wl_p_wrong",
+   "kind": "solo",
+   "stage": "teen",
+   "seasons": [],
+   "weight": 10,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "work": {
+     "p": "paint",
+     "tag": [
+      "crayon",
+      "pencil",
+      "water",
+      "portrait",
+      "oil",
+      "illustration"
+     ],
+     "past": true
+    },
+    "minAge": 14,
+    "maxAge": 17
+   },
+   "title": "画错的一笔",
+   "text": "美术书末一页有张小图，《{work}》，作者不详。你一眼看出来，有一笔画错了。",
+   "options": [
+    {
+     "id": "say",
+     "text": "举手说",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.3,
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "老师凑近了看，半天才说，你怎么知道。"
+    },
+    {
+     "id": "fix",
+     "text": "拿铅笔改过来",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 7
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "改完顺眼多了，像早就该改。"
+    },
+    {
+     "id": "quiet",
+     "text": "没吭声",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.2,
+       "mood": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "放学走到半路，手还在兜里改那一笔。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "pastpic.2",
+   "catches": []
+  },
+  {
+   "id": "wl_p_market",
+   "kind": "solo",
+   "stage": "young",
+   "seasons": [],
+   "weight": 10,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "work": {
+     "p": "paint",
+     "tag": [
+      "crayon",
+      "pencil",
+      "water",
+      "portrait",
+      "oil",
+      "illustration"
+     ],
+     "by": "ta",
+     "past": true
+    },
+    "minAge": 20,
+    "maxAge": 29,
+    "flags": [
+     "p_known"
+    ],
+    "notFlags": [
+     "p_estranged"
+    ],
+    "alone": false
+   },
+   "title": "靠墙的一张",
+   "text": "旧货市场的墙根靠着一张《{work}》。TA 走过去，又倒回来，蹲下了。",
+   "options": [
+    {
+     "id": "buy",
+     "text": "买下来，扛回去",
+     "tags": [
+      "gentle"
+     ],
+     "cost": 3,
+     "effects": {
+      "self": {
+       "mood": 7
+      },
+      "other": {},
+      "bond": {
+       "close": 1
+      },
+      "flags": []
+     },
+     "after": "TA 扛着走在前头，画底下就露两只脚。"
+    },
+    {
+     "id": "squat",
+     "text": "挨着蹲下",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {
+       "close": 1
+      },
+      "flags": []
+     },
+     "after": "蹲到腿都麻了，谁也没说走。"
+    },
+    {
+     "id": "like",
+     "text": "说，像你画的",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 7
+      },
+      "other": {},
+      "bond": {
+       "close": 1
+      },
+      "flags": []
+     },
+     "after": "TA 说，我哪儿会画这个。说完又看了一眼。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "pastpic.3",
+   "catches": []
+  },
+  {
+   "id": "wl_p_print",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 10,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "work": {
+     "p": "paint",
+     "past": true,
+     "tag": [
+      "crayon",
+      "pencil",
+      "water",
+      "portrait",
+      "oil",
+      "illustration"
+     ]
+    },
+    "minAge": 42,
+    "maxAge": 58
+   },
+   "title": "一下午",
+   "text": "展厅里挂着《{work}》。看门的过来说，您在这张跟前，站一下午了。",
+   "options": [
+    {
+     "id": "more",
+     "text": "说，再看一会儿",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 7
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "关门的时候，给你多留了一盏灯。"
+    },
+    {
+     "id": "close",
+     "text": "问能不能凑近点",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 8
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "右下角有个指头印。你比了比，正好。"
+    },
+    {
+     "id": "card",
+     "text": "买一张明信片",
+     "tags": [
+      "gentle"
+     ],
+     "cost": 1,
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "明信片背面印着：作者不详。你拿笔描了描。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "pastpic.4",
+   "catches": []
+  },
+  {
+   "id": "wl_p_hang",
+   "kind": "solo",
+   "stage": "old",
+   "seasons": [],
+   "weight": 10,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "work": {
+     "p": "paint",
+     "past": true,
+     "tag": [
+      "crayon",
+      "pencil",
+      "water",
+      "portrait",
+      "oil",
+      "illustration"
+     ],
+     "seen": "wl_p_left"
+    },
+    "minAge": 66,
+    "maxAge": 84
+   },
+   "title": "楼里捡的那张",
+   "text": "小时候见过的那张《{work}》，又让你碰上了。",
+   "options": [
+    {
+     "id": "wipe",
+     "text": "翻过来，擦擦灰",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 7
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "背面的字，跟你如今写的一样抖。"
+    },
+    {
+     "id": "hang",
+     "text": "挂到自己床头",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 8
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rx_wl_hang"
+      ]
+     },
+     "after": "墙上有个旧钉子，高矮正好。"
+    },
+    {
+     "id": "kid",
+     "text": "送给楼下的孩子",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 8
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "孩子看着看着，手跟着比划起来了。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "pastpic.5",
+   "catches": []
+  },
+  {
+   "id": "wl_s_radio",
+   "kind": "solo",
+   "stage": "teen",
+   "seasons": [],
+   "weight": 10,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "work": {
+     "tag": "song",
+     "past": true
+    },
+    "minAge": 12,
+    "maxAge": 17
+   },
+   "title": "查不到是谁写的",
+   "text": "收音机放了首《{work}》，说查不到是谁写的。头一回听，你跟着哼到了底。",
+   "options": [
+    {
+     "id": "write",
+     "text": "把词抄下来",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.2,
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "有一句没听清，照自己想的填，填对了。"
+    },
+    {
+     "id": "call",
+     "text": "打电话再点一遍",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.2,
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "接电话的说，今天你是第一个问的。"
+    },
+    {
+     "id": "hum",
+     "text": "关了，自己接着哼",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 7
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "哼到末了，多出来一段，收音机里没有。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "pastsong.1",
+   "catches": []
+  },
+  {
+   "id": "wl_s_hum",
+   "kind": "solo",
+   "stage": "old",
+   "seasons": [],
+   "weight": 10,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "work": {
+     "tag": "song",
+     "past": true,
+     "seen": "wl_s_radio"
+    },
+    "minAge": 62,
+    "maxAge": 84
+   },
+   "title": "没教过的歌",
+   "text": "门外有个孩子哼《{work}》。你没教过，谁也没教过。",
+   "options": [
+    {
+     "id": "join",
+     "text": "隔着门跟着哼",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 8
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rx_wl_song"
+      ]
+     },
+     "after": "门外头停了一下，又从头哼了一遍。"
+    },
+    {
+     "id": "ask",
+     "text": "开门问跟谁学的",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6,
+       "charm": 0.1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "孩子说，没跟谁学，睡醒就会了。"
+    },
+    {
+     "id": "listen",
+     "text": "听完再开门",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 7
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "门一开，人跑了。楼梯上还剩半句。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "pastsong.2",
+   "catches": []
+  },
+  {
    "id": "rb_pot",
    "kind": "solo",
    "stage": "childhood",
@@ -181528,6 +182531,36 @@
     }
    },
    {
+    "id": "l_rp_sign",
+    "title": "一个写法",
+    "text": "{name} 小时候在书摊上碰见一本旧书，老了在末页签了名。跟扉页上洇了的那个，一个写法。",
+    "requires": {
+     "flags": [
+      "rx_wl_sign"
+     ]
+    }
+   },
+   {
+    "id": "l_rp_hang",
+    "title": "高矮正好",
+    "text": "{name} 小时候见过一张没人要的画，老了又碰上，挂到床头。墙上有个旧钉子，高矮正好。",
+    "requires": {
+     "flags": [
+      "rx_wl_hang"
+     ]
+    }
+   },
+   {
+    "id": "l_rp_tune",
+    "title": "查不到是谁写的",
+    "text": "{name} 小时候在收音机里听过一首歌，查不到是谁写的。老了，隔着门跟人合过一回。",
+    "requires": {
+     "flags": [
+      "rx_wl_song"
+     ]
+    }
+   },
+   {
     "id": "l_rp_corner",
     "title": "楼里的读书角",
     "text": "{name} 在楼门口摆了一架书，谁都能拿，不记账。丢过一些，后来架上反倒多出来好些 {name} 没买过的。",
@@ -186726,6 +187759,9 @@
    "l_rp_redo": "说好长大再画一遍，真画了。",
    "l_rp_note": "夹在书里问自己的话，后来回了。",
    "l_rp_gave": "书送出去，又让人搬回来。",
+   "l_rp_sign": "旧书末页签的名，像见过。",
+   "l_rp_hang": "没人要的画，老了挂床头。",
+   "l_rp_tune": "没人教过的歌，都会哼。",
    "l_rp_reader": "看了一辈子书，一个字没写。",
    "l_rp_sketch": "画了一辈子，谁也没给看。",
    "l_puppet_paid": "跑过堂会，老了回楼顶。",

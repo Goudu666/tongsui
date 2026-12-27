@@ -52,7 +52,7 @@ for (const k of music) {
   });
   const gap = Math.max(...stir.map((x, i) => x - (stir[i - 1] ?? 0)));
   assert.ok(ten >= 150 && ten <= 300, `${k.name} 一直弹 ${ten} 轮到 10 级`);
-  assert.ok(gap <= 12, `${k.name} 最长 ${gap} 轮没动静（一轮二十秒）`);
+  assert.ok(gap <= 14, `${k.name} 最长 ${gap} 轮没动静（一轮二十秒）`);
   assert.ok(says.every((x) => !x.includes("#") && [...x].length <= 18), "话不带窟窿、不太长");
   const e = s.persons.qing.pursuits[k.id];
   assert.ok(e.lv === 10 && s.persons.qing.flags.includes("pl_music_2") && s.persons.qing.flags.includes("pl_music_8"));

@@ -33,12 +33,12 @@ pair:
     text: 每逢开场，鼓槌还没落，小毛驴就往后退半步。台下的孩子等的就是这半步。哪回走对了，底下倒不乐意了。
     requires: { flags: [p_puppet_encore] }
 
-  # 一人一半写过歌，老了又把那个本子翻出来（docs/MUSIC.md）
+  # 一人一半写过歌，到老还亲近（docs/MUSIC.md）
   - id: e_mu_two
     title: 两个人的歌
     text: 有一首歌，词是一个人写的，曲是另一个人写的。后来谁也说不清，哪一句是谁的。两个人还住着对门，一个起头，另一个就接上了。
     apart: { text: "有一首歌，词是一个人写的，曲是另一个人写的。后来谁也说不清，哪一句是谁的。隔着几条街，一个在电话里起头，另一个就接上了。" }
-    requires: { flags: [mu_song_two, p_mu_book], minClose: 45, notFlags: [p_estranged] }
+    requires: { flags: [mu_song_two], minClose: 55, notFlags: [p_estranged] }
 
   # 门不当户不对，成了一家（两个人不住一处，一个殷实以上、一个清贫以下）
   - id: e_garlic
@@ -464,6 +464,14 @@ lives:
     title: 楼里的琴声
     text: "{name} 教出来的孩子，多半没当成弹琴的。可是楼里哪年都有一户，下午四点开始弹音阶，听着像是 {name} 那几个指法。"
     requires: { flags: [pu_piano_10] }
+  - id: l_mu_guitar
+    title: 琴盒里的硬币
+    text: "{name} 把一把吉他弹到漆都磨没了。头一回在楼下弹，挣的那枚硬币没花，粘在琴盒里。后来换过三个琴盒，硬币跟着换。"
+    requires: { flags: [pu_guitar_10] }
+  - id: l_mu_huqin
+    title: 桥底下的弓子
+    text: "{name} 的二胡会学火车，会喊人吃饭。桥上早不走绿皮车了，傍晚从那儿过的人，还能听见一趟进站的。"
+    requires: { flags: [pu_huqin_10] }
   - id: l_mu_late
     title: 四十岁头一课
     text: "{name} 四十来岁才摸着琴，从旧货摊上买的，断了两根弦。到老一共会了十一首，家里来客人，一首不落，都弹。"

@@ -98,6 +98,8 @@ riddles:
   l_mu_song: 写的歌，右上角有自己的名字。
   l_mu_choir: 把一楼的街坊，教成了一个合唱团。
   l_mu_piano: 弹到头，教别人家的孩子弹。
+  l_mu_guitar: 一把吉他，弹到漆都磨没了。
+  l_mu_huqin: 拿二胡学火车，学了一辈子。
   l_mu_late: 过了三十，才买下头一把琴。
   l_mu_amateur: 练得一手好琴，不靠它吃饭。
   l_fw_sing_out: 唱了一辈子，晚会年年请。
@@ -185,9 +187,10 @@ says:
   sm_far: 大半辈子没赶上对门的事
   mu_song: 写出自己的头一首歌
   mu_song_two: 跟对门一人一半写首歌
-  p_mu_book: 老了把写歌的本子翻出来
   pl_music_8: 把一样乐器练到八级
   pu_sing_10: 把歌唱到第十级
+  pu_guitar_10: 把吉他弹到第十级
+  pu_huqin_10: 把二胡拉到第十级
   pu_piano_10: 把钢琴弹到第十级
   rx_mu_name: 在歌上写下自己的名字
   rx_mu_oldband: 老了把当年的班子凑齐

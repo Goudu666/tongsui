@@ -77843,7 +77843,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "childhood",
   "seasons": [],
-  "weight": 6,
+  "weight": 24,
   "where": null,
   "when": null,
   "hint": "墙那边咚咚两声。",
@@ -77919,7 +77919,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "childhood",
   "seasons": [],
-  "weight": 6,
+  "weight": 24,
   "where": null,
   "when": null,
   "hint": null,
@@ -77994,10 +77994,10 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "teen",
   "seasons": [],
-  "weight": 9,
+  "weight": 10,
   "where": null,
   "when": null,
-  "hint": "教室后排叮叮当当。",
+  "hint": null,
   "requires": {
    "minAge": 13,
    "maxAge": 17,
@@ -78069,6 +78069,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "muband.1",
   "catches": []
  },
  {
@@ -78076,7 +78077,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "teen",
   "seasons": [],
-  "weight": 7,
+  "weight": 10,
   "where": null,
   "when": null,
   "hint": null,
@@ -78150,6 +78151,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "muteen.1",
   "catches": []
  },
  {
@@ -78157,10 +78159,10 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "young",
   "seasons": [],
-  "weight": 9,
+  "weight": 10,
   "where": null,
   "when": null,
-  "hint": "楼下一声喇叭，两声鼓。",
+  "hint": null,
   "requires": {
    "minAge": 18,
    "maxAge": 28,
@@ -78232,6 +78234,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "muband.2",
   "catches": []
  },
  {
@@ -78239,7 +78242,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "young",
   "seasons": [],
-  "weight": 9,
+  "weight": 10,
   "where": null,
   "when": null,
   "hint": null,
@@ -78307,6 +78310,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "muband.3",
   "catches": []
  },
  {
@@ -78314,7 +78318,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "young",
   "seasons": [],
-  "weight": 6,
+  "weight": 10,
   "where": null,
   "when": null,
   "hint": null,
@@ -78385,6 +78389,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "mupro.1",
   "catches": []
  },
  {
@@ -78392,7 +78397,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 5,
+  "weight": 10,
   "where": null,
   "when": null,
   "hint": null,
@@ -78462,6 +78467,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "mupro.2",
   "catches": []
  },
  {
@@ -78469,7 +78475,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "young",
   "seasons": [],
-  "weight": 9,
+  "weight": 10,
   "where": null,
   "when": null,
   "hint": null,
@@ -78551,6 +78557,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "muta.1",
   "catches": []
  },
  {
@@ -78558,7 +78565,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "young",
   "seasons": [],
-  "weight": 9,
+  "weight": 10,
   "where": null,
   "when": null,
   "hint": null,
@@ -78570,7 +78577,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
    "maxAge": 29,
    "flags": [
     "mu_song",
-    "pl_music_8"
+    "pl_music_5"
    ]
   },
   "title": "一张合同",
@@ -78629,7 +78636,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
      "other": {},
      "bond": {},
      "flags": [
-      "rx_mu_name"
+      "rx_mu_own"
      ]
     },
     "after": "来人把茶喝完了，说：您别后悔。你送到楼下。"
@@ -78637,6 +78644,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "musong.1",
   "catches": []
  },
  {
@@ -78644,10 +78652,10 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "young",
   "seasons": [],
-  "weight": 8,
+  "weight": 10,
   "where": null,
   "when": null,
-  "hint": "楼下跳皮筋的换了词。",
+  "hint": null,
   "requires": {
    "work": {
     "tag": "song"
@@ -78717,6 +78725,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "musong.3",
   "catches": []
  },
  {
@@ -78805,7 +78814,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "mirror",
   "stage": "young",
   "seasons": [],
-  "weight": 9,
+  "weight": 40,
   "where": "alley",
   "when": null,
   "hint": "传达室桌上摊着一张小报。",
@@ -78989,7 +78998,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 9,
+  "weight": 10,
   "where": null,
   "when": null,
   "hint": null,
@@ -79063,6 +79072,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "mulate.1",
   "catches": []
  },
  {
@@ -79073,7 +79083,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "weight": 10,
   "where": null,
   "when": null,
-  "hint": "早市上有人敲锅。",
+  "hint": null,
   "requires": {
    "minAge": 34,
    "maxAge": 56,
@@ -79142,6 +79152,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "muband.4",
   "catches": []
  },
  {
@@ -79152,7 +79163,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "weight": 10,
   "where": null,
   "when": null,
-  "hint": "理发店的收音机开着。",
+  "hint": null,
   "requires": {
    "minAge": 31,
    "maxAge": 56,
@@ -79222,6 +79233,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "musong.2",
   "catches": []
  },
  {
@@ -79232,7 +79244,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "weight": 10,
   "where": null,
   "when": null,
-  "hint": "门口站着个背琴的。",
+  "hint": null,
   "requires": {
    "work": {
     "tag": "song",
@@ -79301,6 +79313,88 @@ var CONTENT_EVENTS_3: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "musong.2",
+  "catches": []
+ },
+ {
+  "id": "mu_m_drawer",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 10,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "work": {
+    "tag": "song",
+    "old": 8
+   },
+   "minAge": 32,
+   "maxAge": 57,
+   "flags": [
+    "rx_mu_own"
+   ]
+  },
+  "title": "没写字的磁带",
+  "text": "收拾抽屉，翻出一盘没写字的磁带。放进去一听，是你自己：《{work}》，那年没卖的那首。",
+  "options": [
+   {
+    "id": "again",
+    "text": "照着现在的嗓子，再录一遍",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.4,
+      "mood": 7,
+      "energy": -4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "低了一个调。两遍接在一起放，像两个人在说话。"
+   },
+   {
+    "id": "label",
+    "text": "拿笔在上头写上名字",
+    "tags": [
+     "responsible"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.2,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "名字写上了。想了想，把那年的岁数也写上了。"
+   },
+   {
+    "id": "lend",
+    "text": "借给楼上学琴的孩子",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.3,
+      "mood": 6
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "还回来的时候，背面录满了那孩子弹的，还是这一首。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "musong.2",
   "catches": []
  },
  {
@@ -79308,7 +79402,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 7,
+  "weight": 10,
   "where": null,
   "when": null,
   "hint": null,
@@ -79381,6 +79475,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "musong.4",
   "catches": []
  },
  {
@@ -79388,7 +79483,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 8,
+  "weight": 10,
   "where": null,
   "when": null,
   "hint": null,
@@ -79456,6 +79551,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "musong.5",
   "catches": []
  },
  {
@@ -79463,7 +79559,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 6,
+  "weight": 10,
   "where": null,
   "when": null,
   "hint": null,
@@ -79540,6 +79636,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "musong.4",
   "catches": []
  },
  {
@@ -79547,7 +79644,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 9,
+  "weight": 10,
   "where": null,
   "when": null,
   "hint": null,
@@ -79619,6 +79716,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "muheir.1",
   "catches": []
  },
  {
@@ -79626,10 +79724,10 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 9,
+  "weight": 10,
   "where": null,
   "when": null,
-  "hint": "琴房那边在搬东西。",
+  "hint": null,
   "requires": {
    "minAge": 30,
    "maxAge": 57,
@@ -79697,6 +79795,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "mukey.1",
   "catches": []
  },
  {
@@ -79704,7 +79803,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 9,
+  "weight": 10,
   "where": null,
   "when": null,
   "hint": null,
@@ -79774,6 +79873,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "muvoice.1",
   "catches": []
  },
  {
@@ -79781,7 +79881,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 12,
+  "weight": 10,
   "where": null,
   "when": null,
   "hint": null,
@@ -79852,6 +79952,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "muband.5",
   "catches": []
  },
  {
@@ -79859,7 +79960,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 12,
+  "weight": 10,
   "where": null,
   "when": null,
   "hint": null,
@@ -79946,6 +80047,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "musong.6",
   "catches": []
  },
  {
@@ -79953,7 +80055,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "mirror",
   "stage": "old",
   "seasons": [],
-  "weight": 12,
+  "weight": 40,
   "where": "hallway",
   "when": null,
   "hint": "楼道里摊了一地旧本子。",
@@ -80025,9 +80127,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
      "sync": 4,
      "close": 4
     },
-    "flags": [
-     "p_mu_book"
-    ]
+    "flags": []
    },
    "yours": {
     "text": "都不要了，那句就空着。往后再唱，到那儿一块儿停一下。",
@@ -80036,9 +80136,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
      "sync": 5,
      "close": 4
     },
-    "flags": [
-     "p_mu_book"
-    ]
+    "flags": []
    },
    "sing": {
     "text": "唱到那句，两张嘴一块儿张开，一个字没差。也就不问了。",
@@ -80047,9 +80145,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
      "sync": 5,
      "close": 5
     },
-    "flags": [
-     "p_mu_book"
-    ]
+    "flags": []
    }
   },
   "dissonance": {
@@ -80057,9 +80153,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
    "bond": {
     "close": 1
    },
-   "flags": [
-    "p_mu_book"
-   ]
+   "flags": []
   },
   "catches": []
  },
@@ -80068,7 +80162,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 12,
+  "weight": 10,
   "where": null,
   "when": null,
   "hint": null,
@@ -80139,6 +80233,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "muheir.2",
   "catches": []
  },
  {
@@ -80146,7 +80241,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 11,
+  "weight": 10,
   "where": null,
   "when": null,
   "hint": null,
@@ -80213,6 +80308,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "mukey.2",
   "catches": []
  },
  {
@@ -80220,7 +80316,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "kind": "solo",
   "stage": "old",
   "seasons": [],
-  "weight": 12,
+  "weight": 10,
   "where": null,
   "when": null,
   "hint": null,
@@ -80294,6 +80390,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   ],
   "resonance": null,
   "dissonance": null,
+  "arc": "muta.2",
   "catches": []
  },
  {
@@ -88303,7 +88400,9 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "textTa": "TA 说在屋里弹没意思，家里就把三角钢琴搬到了草地上。六个人抬了一下午，琴腿下头垫着四块地毯。",
   "catches": [],
   "talk": "agree"
- },
+ }
+];
+var CONTENT_EVENTS_4: Content["events"] = [
  {
   "id": "rj_vl_coins",
   "kind": "mirror",
@@ -88414,9 +88513,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
   "treat": true,
   "catches": [],
   "talk": "agree"
- }
-];
-var CONTENT_EVENTS_4: Content["events"] = [
+ },
  {
   "id": "rj_vl_key",
   "kind": "mirror",
@@ -115111,7 +115208,9 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "resonance": null,
   "dissonance": null,
   "catches": []
- },
+ }
+];
+var CONTENT_EVENTS_5: Content["events"] = [
  {
   "id": "pl_bd_aircon",
   "kind": "solo",
@@ -115192,9 +115291,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "resonance": null,
   "dissonance": null,
   "catches": []
- }
-];
-var CONTENT_EVENTS_5: Content["events"] = [
+ },
  {
   "id": "pl_bd_blackout",
   "kind": "mirror",
@@ -130224,7 +130321,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "9bcc3c5ac4d4",
+ "version": "54eaab37ace7",
  "drama": {
   "recall": {
    "letter": {
@@ -156325,10 +156422,9 @@ var CONTENT: Content = {
     "text": "有一首歌，词是一个人写的，曲是另一个人写的。后来谁也说不清，哪一句是谁的。两个人还住着对门，一个起头，另一个就接上了。",
     "requires": {
      "flags": [
-      "mu_song_two",
-      "p_mu_book"
+      "mu_song_two"
      ],
-     "minClose": 45,
+     "minClose": 55,
      "notFlags": [
       "p_estranged"
      ]
@@ -157386,6 +157482,26 @@ var CONTENT: Content = {
     "requires": {
      "flags": [
       "pu_piano_10"
+     ]
+    }
+   },
+   {
+    "id": "l_mu_guitar",
+    "title": "琴盒里的硬币",
+    "text": "{name} 把一把吉他弹到漆都磨没了。头一回在楼下弹，挣的那枚硬币没花，粘在琴盒里。后来换过三个琴盒，硬币跟着换。",
+    "requires": {
+     "flags": [
+      "pu_guitar_10"
+     ]
+    }
+   },
+   {
+    "id": "l_mu_huqin",
+    "title": "桥底下的弓子",
+    "text": "{name} 的二胡会学火车，会喊人吃饭。桥上早不走绿皮车了，傍晚从那儿过的人，还能听见一趟进站的。",
+    "requires": {
+     "flags": [
+      "pu_huqin_10"
      ]
     }
    },
@@ -161655,6 +161771,8 @@ var CONTENT: Content = {
    "l_mu_song": "写的歌，右上角有自己的名字。",
    "l_mu_choir": "把一楼的街坊，教成了一个合唱团。",
    "l_mu_piano": "弹到头，教别人家的孩子弹。",
+   "l_mu_guitar": "一把吉他，弹到漆都磨没了。",
+   "l_mu_huqin": "拿二胡学火车，学了一辈子。",
    "l_mu_late": "过了三十，才买下头一把琴。",
    "l_mu_amateur": "练得一手好琴，不靠它吃饭。",
    "l_fw_sing_out": "唱了一辈子，晚会年年请。",
@@ -161758,9 +161876,10 @@ var CONTENT: Content = {
    "sm_far": "大半辈子没赶上对门的事",
    "mu_song": "写出自己的头一首歌",
    "mu_song_two": "跟对门一人一半写首歌",
-   "p_mu_book": "老了把写歌的本子翻出来",
    "pl_music_8": "把一样乐器练到八级",
    "pu_sing_10": "把歌唱到第十级",
+   "pu_guitar_10": "把吉他弹到第十级",
+   "pu_huqin_10": "把二胡拉到第十级",
    "pu_piano_10": "把钢琴弹到第十级",
    "rx_mu_name": "在歌上写下自己的名字",
    "rx_mu_oldband": "老了把当年的班子凑齐",

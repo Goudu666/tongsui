@@ -1173,6 +1173,7 @@ func _sync_actors(delta: float) -> void:
 		f.tired = clampf((32.0 - float(a.needs.get("energy", 60.0))) / 26.0, 0.0, 1.0)
 		_take_seat(r, a, f, delta)
 		_run_laps(r, a, f, delta, part.is_empty() and not posed)
+		_face_off(r, a, f, delta, part.is_empty() and not posed)
 		if part.is_empty():
 			a.fig_dx = f.position.x * 100.0 - a.position.x       # 名字牌跟着坐到椅子上、跑远了的人
 		if part.has("at"):
@@ -1612,6 +1613,47 @@ func _run_laps(r: String, a: Node2D, f: Node3D, delta: float, free: bool) -> voi
 		f.heading = float(go.heading)
 		f.winded = clampf(f.winded + delta, 0.0, 8.0)
 		f.phase = fmod(f.phase + v * delta / f._stride_len(), 1.0)
+
+
+## 两个人都在打乒乓球：各自往两头让开，隔着一张台子对打（pursuit3d.gd 的 _rally）。2D 那边的站位不动
+var _aside := {}          ## 谁让开多远（米，左负右正）
+var _rally_t := 0.0
+const ACROSS := 1.30      ## 各离正当中多远
+
+func _face_off(r: String, a: Node2D, f: Node3D, delta: float, free: bool) -> void:
+	var o: Node3D = figures.get("mei" if r == "qing" else "qing")
+	var b: Node2D = world.actors.get("mei" if r == "qing" else "qing")
+	var wide := float(world.scene.get("width", 0.0)) / 100.0
+	var on: bool = free and o != null and b != null and f.live == "rally" and o.live == "rally" and a.visible and b.visible and not a.walking and not b.walking \
+		and not a.asleep and not b.asleep and absf(a.position.x - b.position.x) < 320.0 and absf(a.position.y - b.position.y) < 20.0
+	var was: float = _aside.get(r, 0.0)
+	var want := 0.0
+	var side := 1.0
+	if on:
+		var gap := a.position.x - b.position.x
+		side = signf(gap) if absf(gap) > 4.0 else (-1.0 if r == "qing" else 1.0)
+		var mid := clampf((a.position.x + b.position.x) / 200.0, ACROSS + 0.5, maxf(wide - ACROSS - 0.5, ACROSS + 0.5))
+		want = mid + side * ACROSS - f.position.x
+	var go := move_toward(was, want, delta * 1.3)
+	if absf(go) < 0.001 and not on:
+		if f.vs != null or _aside.has(r):
+			f.vs = null
+			_aside.erase(r)
+		return
+	_aside[r] = go
+	f.position.x += go
+	var step := absf(go - was) / maxf(delta, 0.001) / FIG_SCALE
+	if step > 0.12:           # 迈两步走过去，不平着滑
+		f.walking = true
+		f.speed = step
+		f.heading = signf(go - was) * PI * 0.5
+		f.phase = fmod(f.phase + step * delta / f._stride_len(), 1.0)
+	elif on:
+		f.dir = -int(side)
+	f.vs = o if on and absf(go - want) < 0.05 and o.live == "rally" else null
+	if r == "qing":
+		_rally_t += delta
+	f.vs_t = _rally_t
 
 
 func _stow_umbrella() -> void:

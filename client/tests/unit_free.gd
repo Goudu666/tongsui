@@ -373,6 +373,12 @@ func _run() -> void:
 	for i in 60:
 		ui._process(0.05)
 	check(ui._shown is Bits.Bye and ui._shown.get_rect().end.y < main.slot_btn.position.y, "停了几天那张不压底下的按钮：%s / %s" % [ui._shown.get_rect(), main.slot_btn.get_rect()])
+	main._toast("「开门喊一声」这一段刚做过，等下一段吧，别急着再按一回")
+	for i in 60:
+		await process_frame
+		ui._process(0.05)
+	check(not ui._shown.get_rect().intersects(main.toast.get_rect()), "也不压着左下角的小纸条：%s / %s" % [ui._shown.get_rect(), main.toast.get_rect()])
+	main.hush_toast()
 	ui._shown.free()
 	ui.on_msg({"ask": "duo", "by": "mei", "id": "zz_flute", "way": "zz_blow"})
 	check(ui.ask_box.get_child_count() == 3, "TA 叫我一起")

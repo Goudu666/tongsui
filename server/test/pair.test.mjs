@@ -383,6 +383,25 @@ const pick = (s, r, i) => assert.equal(G("freeAskPick")(s, C, r, i), null);
   assert.ok(!s.pair.want.mei);
 }
 
+// ---------- 4a1e. 搭话分时候：岁数、早晚对得上；没一起做成过的，不提 ----------
+{
+  const s = two(), has = (w) => G("pairTalks")(s, C, "qing").some((x) => x[0].includes(w) || x[2] === w);
+  s.free.min = 8 * 60;
+  s.works = [];
+  s.pair.done = [];
+  assert.ok(has("morning") && !has("night") && has("young") && !has("childhood") && !has("old"));
+  assert.ok(!has("{t}") && !has("{n}") && !has("{w}"));
+  s.free.min = 21 * 60;
+  s.works = [{ id: 1, p: "read", m: "x", by: "mei", with: false, age: 25, turn: 1, title: "雨天的窗户", q: 50, at: "home" }];
+  s.pair.done = [{ id: "song", title: "半夜的水壶", age: 24, who: { qing: 1, mei: 1 } }];
+  assert.ok(has("night") && !has("morning") && has("{t}") && has("{w}") && !G("pairTalks")(s, C, "mei").some((x) => x[0].includes("{w}")), "提的是对面做的那样");
+  assert.equal(G("pairFill")(s, "「{t}」和「{w}」", "qing"), "「半夜的水壶」和「雨天的窗户」");
+  // 说过的先不重
+  s.pair.said = [];
+  const picks = X.serve.hungry.does.map((_, i) => i), got = picks.map(() => G("pairFresh")(s, picks.map((i) => "h" + i), picks));
+  assert.equal(new Set(got).size, picks.length, "一圈说完才从头来");
+}
+
 // ---------- 4a2. 好些年前合着做的，又碰上了 ----------
 {
   const s = two(40, "guitar", "read");

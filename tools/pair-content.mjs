@@ -78,6 +78,7 @@ export function checkPair(X, list, lines, errors) {
   if (JSON.stringify((X.keep ?? []).map((k) => k.id)) !== JSON.stringify(KEEPS)) err(".keep", `三样，照 ${KEEPS.join("、")} 写`);
   for (const k of X.keep ?? []) { word(`.keep.${k.id}`, k.label, 10, []); word(`.keep.${k.id}.back`, k.back, 26); }
   for (const k of ["up", "made"]) { if (!(X.cheer?.[k]?.length >= 7)) err(`.cheer.${k}`, "至少七句"); for (const t of X.cheer?.[k] ?? []) { const h = k === "up" ? ["{p}", "{n}"] : ["{w}"]; word(`.cheer.${k}`, t, 16, h); if (!t.includes(h[0])) err(`.cheer.${k}`, `夸的是哪一样，写上 ${h[0]}（${t}）`); } }
+  const WHEN = ["childhood", "teen", "young", "middle", "old", "spring", "summer", "autumn", "winter", "morning", "night"];
   const O = X.bond ?? {}, G = ["add", "done", "serve", "bet", "gift", "hand", "give"];
   keys(".bond", O, ["gain", "levels", "talks", "hands"]); keys(".bond.gain", O.gain, G);
   for (const k of G) if (!(O.gain?.[k] > 0 && O.gain[k] <= 30)) err(`.bond.gain.${k}`, "0 ~ 30");
@@ -89,7 +90,12 @@ export function checkPair(X, list, lines, errors) {
   });
   for (const [k, least] of [["talks", 16], ["hands", 6]]) {
     if (!(O[k]?.length >= least)) err(`.bond.${k}`, `至少 ${least} 对`);
-    for (const p of O[k] ?? []) { if (p?.length !== 2) err(`.bond.${k}`, `一对两句（${p}）`); for (const t of p ?? []) word(`.bond.${k}`, t, 12, []); }
+    for (const p of O[k] ?? []) {
+      if (p?.length !== 2 && !(k === "talks" && p?.length === 3)) err(`.bond.${k}`, `一对两句（${p}）`);
+      if (p?.[2] && !WHEN.includes(p[2])) err(`.bond.${k}`, `什么时候说：${WHEN.join("、")}（${p[2]}）`);
+      for (const t of (p ?? []).slice(0, 2)) word(`.bond.${k}`, t, 17, k === "talks" ? ["{t}", "{w}", "{n}"] : []);
+      if (/\{[tw]\}/.test(p?.[1] ?? "")) err(`.bond.${k}`, `名字写在头半句里（${p}）`);
+    }
   }
   for (const l of new Set([...lines, ...Object.keys(X.orders ?? {})])) {
     if (!lines.includes(l)) err(`.orders.${l}`, "没有这条线");

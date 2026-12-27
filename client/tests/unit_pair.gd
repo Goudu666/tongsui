@@ -176,6 +176,10 @@ func _run() -> void:
 					wide.append(str(h) + str(t))
 				c.free()
 	check(wide.is_empty(), "名字太长摆不下：%s" % str(wide))
+	main.hush_toast()
+	main.toast_label.text = ""
+	ui.on_entry({"kind": "pursuit", "text": "长卷里那一句", "quiet": true})
+	check(main.toast_label.text == "", "横幅演过了，不再弹一张小纸条")
 	# 换世、离开都收干净
 	main._leave_world()
 	check(not ui.on(), "离开都收掉")

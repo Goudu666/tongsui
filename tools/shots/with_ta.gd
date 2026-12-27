@@ -1,7 +1,7 @@
 extends "free.gd"
 ## 两个人之间的事的界面快照（docs/PAIR.md）：「两个人」那一页的四个签、顶上小签、名字揭开、头上顶牌子。用法和 free.gd 一样：
 ##   xvfb-run -a -s "-screen 0 2600x1300x24" godot --path client --rendering-driver opengl3 --resolution 1920x1080 --fixed-fps 60 \
-##     --script res://../tools/shots/with_ta.gd -- --out=<目录> [--only=menu,joint,bet,betting,serve,gift,secret,note,named,sign,offer]
+##     --script res://../tools/shots/with_ta.gd -- --out=<目录> [--only=menu,joint,bet,betting,serve,gift,secret,note,named,meet,sign,offer]
 
 const NONE := {"news": [], "serve": {"qing": 3, "mei": 5}, "win": {"qing": 1, "mei": 2}, "made": 2, "last": "只有两句的自行车", "hush": {}, "box": {}, "rest": {}, "need": {}, "menu": ["song", "kite", "far"]}
 var n := 1
@@ -69,6 +69,18 @@ func _run() -> void:
 		await _wait(1.0)
 		await _snap("named")
 		await _wait(7.0)
+	if _wants("meet"):  # 做成了，走到一块儿看
+		ta_off = 84
+		for i in 4:
+			_pair({"naming": {"id": "song"}}, 9)
+			for r in ["qing", "mei"]:
+				main.last_world.free.who[r].merge({"st": "err", "err": "一块儿看成品"}, true)
+				main.last_world.actors[r].act = "photo_take"
+			main.last_world.tick += 2
+			main._on_world_state(main.last_world.duplicate(true))
+			await _wait(0.6)
+		await _snap("meet")
+		ta_off = 150
 	if _wants("sign"):
 		_pair({"owe": {"who": "mei", "stake": "sign", "left": 200, "way": ""}, "sign": "手下败将"}, 8)
 		await _wait(1.0)

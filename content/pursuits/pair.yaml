@@ -232,7 +232,7 @@ joints:
 #   stakes  输的怎么着。lead 听赢的安排三个钟头；serve 端茶倒水一天；sign 胸前挂块牌子一天
 bets:
   kinds:
-    - { id: xp, name: 谁先攒够 120 点, goal: 120, days: 3, win: "{a}先攒够的，差{b}一口气" }
+    - { id: xp, name: 谁先攒够 120 点, goal: 120, days: 3, win: "{a}先攒够的，{b}就差一口气" }
     - { id: made, name: 谁先做成两样, goal: 2, days: 4, win: "{a}先做成两样，摆在{b}眼前" }
     - { id: stay, name: 谁先坐不住, days: 2, win: "{b}先站起来的，{a}没动", tie: 坐了两天，谁也没动窝。算平手 }
     - { id: hungry, name: 谁的肚子先叫, days: 1, win: "{b}的肚子先叫了，{a}听得真真的", tie: 天都黑了，谁的肚子也没叫。算平手 }

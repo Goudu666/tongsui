@@ -138455,7 +138455,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "068e5702d600",
+ "version": "075c1c6c70da",
  "drama": {
   "recall": {
    "letter": {
@@ -194650,7 +194650,7 @@ var CONTENT: Content = {
       "name": "谁先攒够 120 点",
       "goal": 120,
       "days": 3,
-      "win": "{a}先攒够的，差{b}一口气"
+      "win": "{a}先攒够的，{b}就差一口气"
      },
      {
       "id": "made",

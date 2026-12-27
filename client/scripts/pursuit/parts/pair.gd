@@ -102,7 +102,11 @@ func _hear(one: Dictionary) -> void:
 			_step = text
 			_step_until = _t + STEP_SECS
 		"cheer":
-			ui._say[str(one.get("by", ui._other()))] = {"text": text, "from": _t_ui() + 0.6, "until": _t_ui() + 0.6 + Speech.seconds(text)}
+			var by := str(one.get("by", ui._other()))
+			if by != _me() and not ui.m.juice._head(by) is Vector2:  # TA 不在眼前这张图上：头上冒的看不见，写成一句话
+				_line.append(["%s：%s" % [ui._name(), text], ""])
+				return
+			ui._say[by] = {"text": text, "from": _t_ui() + 0.6, "until": _t_ui() + 0.6 + Speech.seconds(text)}
 		"named":
 			var bit := text.split("|")
 			ui.drop(func(): return _named(bit), NAMED_SECS)

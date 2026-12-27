@@ -69,6 +69,8 @@ interface PairState {
 /** at 是停下来的第几分钟（一天按 1440 算） */
 interface PairTally { add: number; made: number; lv: number; at: number }
 
+/** quiet 是只进长卷，不再弹一张小纸条：屏幕上已经另外演过了 */
+interface LogEntry { quiet?: boolean }
 interface LifeState { pair?: PairState }
 
 var PAIR_NEWS = 6;
@@ -134,6 +136,7 @@ function pairSay(s: LifeState, k: string, text: string, a: Role, to?: Role): voi
 /** 进长卷；下一跳交出去广播 */
 function pairLog(s: LifeState, e: LogEntry): void {
   var P = pairOf(s);
+  e.quiet = true;
   s.log.push(e);
   P.out = (P.out || []).concat([e]);
 }
@@ -248,7 +251,7 @@ function pairAdd(s: LifeState, c: Content, role: Role, def: PursuitDef): void {
 
 /** 做成了：一个放下手里的走过去，到了跟前两个人一块儿站一会儿，再各回各的。走不开就算了，不耽误起名字 */
 function pairMeet(s: LifeState, c: Content, sec: number): void {
-  var P = pairOf(s), m = P.meet!, a = s.world!.actors[lifeOther(m.go)]!, d = s.free!.who[m.go], word = "看看刚做成的那件", act = "photo_take", stay = 7;
+  var P = pairOf(s), m = P.meet!, a = s.world!.actors[lifeOther(m.go)]!, d = s.free!.who[m.go], word = "一块儿看成品", act = "photo_take", stay = 7;
   if ((m.left -= sec) <= 0) { delete P.meet; return; }
   if (!m.on) { m.on = !freeSend(s, c, m.go, [a.x + (a.x > 240 ? -PAIR_NEAR : PAIR_NEAR), a.y], act, stay, word); return; }
   if (!d || !d.err) { delete P.meet; return; }
@@ -421,7 +424,7 @@ function pairServeStart(s: LifeState, c: Content, by: Role, need: PairNeed): str
   pairClock(P, "s_" + by, c.pursuits!.pair.numbers.serve);
   // 手上正做着的：放下活走过去，办完自己回来。手空着的、正吃着歇着的，就算在路上了
   var a = s.world!.actors[you]!;
-  freeSend(s, c, by, [a.x + (a.x > 240 ? -PAIR_NEAR : PAIR_NEAR), a.y], need === "hungry" ? "eat" : "listen", c.pursuits!.pair.numbers.sec, pairWords(s, need === "hungry" ? "给{b}端过去" : "去看看{b}", by));
+  freeSend(s, c, by, [a.x + (a.x > 240 ? -PAIR_NEAR : PAIR_NEAR), a.y], need === "hungry" ? "eat" : "listen", c.pursuits!.pair.numbers.sec, pairWords(s, need === "hungry" ? "给{b}端吃的" : "照看{b}", by));
   return null;
 }
 

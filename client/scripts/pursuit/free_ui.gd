@@ -73,6 +73,7 @@ var _visit := -1
 var _lv_was := {}
 var _why := ""
 var _ask_sig := ""
+var _ask_fresh := 0                ## 刚摆上底边那一格，还差几帧才排好
 var _answered := ""  # 刚答过的那一件，等服务器撤掉
 var _all := false                  ## 挑的那页：做法全摆出来了
 var _stuck := ""                   ## 正卡在哪样、几级跟前，还没挑怎么过
@@ -167,7 +168,7 @@ func minute() -> float:
 func labels() -> Dictionary:
 	var out := {}
 	for r in T.dict(state.get("who")):
-		if str(state.who[r].get("st", "")) in ["do", "hear"]:
+		if str(state.who[r].get("st", "")) in ["do", "hear", "err"]:
 			out[r] = T.doing(m.content, state.who[r])
 	return out
 
@@ -379,6 +380,8 @@ func _hear_levels() -> void:
 ## 长卷来了一条：TA 练到了几级、做成了什么；收场那一句两个人都看
 func on_entry(e: Dictionary) -> void:
 	var p := T.dict(e.get("pursuit"))
+	if bool(e.get("quiet", false)):
+		return  # 屏幕上已经另外演过了（两个人起的名字、拆开的那样），长卷里留着就行
 	if p.is_empty():
 		m._toast(str(e.get("text", "")))
 	elif str(p.get("role", "")) != str(m.my_role):
@@ -454,6 +457,8 @@ func _asks() -> void:
 	ask_box.visible = line != ""
 	if line == "":
 		return
+	ask_box.modulate.a = 0.0  # 头一帧字还没排版，量出来是一竖条的高：排好了再露出来
+	_ask_fresh = 2
 	var card := Kit.card(_color() if (asking or not knock.is_empty()) and _call.is_empty() and a.is_empty() else P.role_color(_other()), 22.0, false, 5.0)
 	ask_box.add_child(card)
 	var l := Kit.label(card, line, P.FS_LABEL, P.INK)
@@ -545,6 +550,8 @@ func _process(delta: float) -> void:
 	if entry.visible:
 		_lay_entry()
 	if ask_box.visible:
+		_ask_fresh = maxi(0, _ask_fresh - 1)
+		ask_box.modulate.a = 1.0 if _ask_fresh == 0 else 0.0
 		ask_box.reset_size()  # 刚加进去那一下字还没排版，量出来是一竖条的高
 		ask_box.position = Vector2((size.x - ask_box.size.x) / 2.0, size.y - BOTTOM - KEY.y - ask_box.size.y - 34.0)
 		if speeds.visible and ask_box.position.x + ask_box.size.x > speeds.position.x - 16.0:

@@ -318,7 +318,7 @@ func _run() -> void:
 	world(hard, {"zz_flute": [3, 91, 0]})
 	ui._process(0.1)
 	check(ui.ask_box.get_child_count() == 4 and ui.strip.sub.contains("6 轮"), "卡住了：三个办法，条上写还要几轮")
-	check(str(ui.ask_box.get_child(2).text).contains("花 8"), "找人教要多少钱写在按钮上")
+	check(str(ui.ask_box.get_child(2).text).contains("花 " + load("res://scripts/ui/money.gd").text(8.0)), "找人教要多少钱写在按钮上")
 	(ui.ask_box.get_child(1) as Button).pressed.emit()
 	check(sent({"wall": "grind"}) == 1 and ui.ask_box.get_child_count() == 0, "点了就收")
 	hard.who.qing.wall["how"] = "grind"
@@ -332,6 +332,10 @@ func _run() -> void:
 	kn.knock.role = "qing"
 	world(kn, {"zz_flute": [2, 3, 0]})
 	check(ui.ask_box.get_child_count() == 3, "问我的：一句话两个按钮")
+	ui._process(0.1)
+	check(ui.ask_box.modulate.a == 0.0, "头一帧字还没排版，先不露出来")
+	ui._process(0.1)
+	check(ui.ask_box.modulate.a == 1.0, "排好了再摆")
 	(ui.ask_box.get_child(2) as Button).pressed.emit()
 	check(sent({"pick": 1}) == 1 and ui.ask_box.get_child_count() == 0, "点了就收")
 	world(kn, {"zz_flute": [2, 3, 0]})

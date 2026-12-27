@@ -26,6 +26,7 @@ const WAYS := {
 	"run": "laps", "running": "laps", "football": "juggle", "soccer": "juggle", "basketball": "dribble", "pingpong": "rally", "badminton": "birdie",
 	"swim": "swim", "swimming": "swim", "sing": "sing", "huqin": "huqin", "mu_sg_choir": "lead", "mu_pn_choir": "lead",
 	"mu_gt_write": "score", "mu_gt_set": "score", "mu_sg_words": "score", "mu_pn_print": "score",
+	"gr_seed": "dig", "gr_pot": "dig", "gr_two": "dig", "gr_tree": "dig", "gr_roof": "dig",   # 先借挖沙子那套，等 T-VIS-42
 	# 念书、画画那两路（study3d.gd）
 	"st_home": "pen", "st_wrong": "pen", "st_paper": "pen", "st_hard": "pen", "st_zikao": "pen", "st_write": "pen", "st_book": "pen",
 	"st_recite": "recite", "st_teach": "chalk", "st_field": "chalk", "st_mentor": "chalk", "st_project": "lab",

@@ -421,18 +421,20 @@ function freeStep(s: LifeState, c: Content, role: Role, min: number, walk: numbe
       got.t.made.work = { id: w.id, p: w.p, m: w.m, by: w.by, with: w.with, age: w.age, turn: w.turn, title: w.title, q: w.q, at: w.at };
       if (w.tag) got.t.made.work.tag = w.tag;
     }
-    if (!d.self && (got.t.lv || got.t.made || got.t.step)) f.nextVisit = Math.max(f.nextVisit, FREE_QUIET[0]);
+    if (!d.self && (got.t.lv || got.t.made || got.t.step)) f.nextVisit = FREE_QUIET[0] + freeRand(s) * FREE_QUIET[1];
     d.heard = freeHeard(d.heard, d.k, got.t.say);
     f.sum[role][d.id].n++;
-    if (got.t.made && got.t.made.won !== false) f.sum[role][d.id].made++;
+    if (got.t.made && got.t.made.won !== false && !got.t.made.head) f.sum[role][d.id].made++;
     out.logs = out.logs.concat(got.logs, partRound({ s: s, c: c, role: role, def: def, way: way, t: got.t, self: !!d.self }));
     if (f.who[role] !== d) return; // 口子把人叫走了
     if (got.t.stop) { if (!mixSave(s, c, role, got.t.stop)) freeStop(s, role, got.t.stop); return; }
     if (pursuitCant(s, c, role, def, way)) { if (!mixSave(s, c, role, "这会儿做不了这个了")) freeStop(s, role, "这会儿做不了这个了"); return; }
     // 自己挑的那个：开了新做法就换上；坐够了、手上这样也做成了，换一样过过
     if (d.self && got.t.open && got.t.open.length) freePick(s, c, role, d.id);
-    else if (d.self && got.t.made && d.n >= temperStay(c, p)) freePick(s, c, role, null);
+    else if (d.self && (got.t.made ? d.n >= temperStay(c, p) : d.n >= temperStay(c, p) * 1.5)) freePick(s, c, role, null); // 坐不住的，没做成也搁下
     else mixRound(s, c, role, got.t);
+    var then = f.who[role], to = then && then.id === def.id && !then.hear ? pursuitWay(def, then.way) : null;
+    if (got.t.made && got.t.made.won !== false && to) got.t.made.next = pursuitLead(s, c, role, def, to, freeMate(s, role));
   }
   if (f.who[role] !== d) return;
   if (p.needs.hunger < 25 || p.needs.energy < 12 || p.needs.mood < 15) {
@@ -483,8 +485,8 @@ function freeDawn(s: LifeState, c: Content): void {
   }
 }
 
-/** 安静多少分钟来个小岔子（平常快慢八十到一百二十秒）。升了级、做成了、有进展就重新数：热闹的时候不凑，闷的时候才来 */
-var FREE_QUIET = [240, 120];
+/** 安静多少分钟来个小岔子（平常快慢六十到七十几秒）。升了级、做成了、有进展就重新数：热闹的时候不凑，闷的时候才来 */
+var FREE_QUIET = [180, 40];
 
 /** 近来来过的岔子记几样，这几样先不来 */
 var VISIT_KEEP = 40;
@@ -511,6 +513,8 @@ function freeVisit(s: LifeState, c: Content, busy: Role[]): void {
   var can = P.visits.filter(function (v) { return past.indexOf(v.text) < 0 && (!v.ages || (age >= v.ages[0] && age <= v.ages[1])) && (!v.line || lines.indexOf(v.line) >= 0) && (!v.p || ids.indexOf(v.p) >= 0) && !(v.home && lines.indexOf("sport") >= 0); });
   var own = can.filter(function (v) { return !!v.line || !!v.p; });
   if (own.length && freeRand(s) < 0.6) can = own; // 一多半认得他在干什么
+  var fresh = can.filter(function (v) { return v.text.indexOf("{") >= 0; });
+  if (fresh.length && freeRand(s) < 0.5) can = fresh; // 一半挑当场填名字的：写死的那些留着慢慢用
   if (!can.length) { f.visited = past.slice(-Math.floor(past.length / 2)); return; }
   var v = can[Math.floor(freeRand(s) * can.length)];
   for (var i = 0; i < doing.length; i++) {
@@ -519,7 +523,7 @@ function freeVisit(s: LifeState, c: Content, busy: Role[]): void {
     if (v.spark) f.who[doing[i]]!.spark = Math.max(f.who[doing[i]]!.spark, P.spark.rounds);
   }
   f.visited = past.concat([v.text]).slice(-VISIT_KEEP);
-  f.visit = { n: (f.visit ? f.visit.n : 0) + 1, text: v.text };
+  f.visit = { n: (f.visit ? f.visit.n : 0) + 1, text: slotFill(s, c, v.text) };
 }
 
 /** 想往前走。返回 true 是这就走 */
@@ -559,7 +563,9 @@ function freeView(s: LifeState, c: Content): any {
     var vs = s.versus && s.versus[d.id], hurt = s.persons![r].sport && s.persons![r].sport!.hurt;
     if (vs && vs.n) who[r].vs = [vs[r], vs[lifeOther(r)]];
     if (hurt && c.sport && c.sport.hurts[hurt.at]) who[r].hurt = [c.sport.hurts[hurt.at].name, hurt.left];
-    if (m) who[r].make = [m.title, Math.floor((((e && e.wip && e.wip[m.id]) || 0) / m.rounds) * 100), m.rounds];
+    if (m) who[r].make = [varyTitle(s, c, r, m, e), Math.floor((((e && e.wip && e.wip[m.id]) || 0) / m.rounds) * 100), m.rounds];
+    var wait = def && !d.hear ? pursuitDue(s.persons![r], def, e, lifeAgeAt(s.turn)) : null;
+    if (wait) who[r].wait = wait; // 养着的花、泡着的酒：往前过几年才等得到
   }
   var out: any = { day: f.day, min: Math.floor(f.min), night: f.night > 0, who: who };
   if (f.ask) out.ask = { by: f.ask.by, left: Math.max(0, f.ask.due - f.day), more: FREE_MORE - f.ask.more };

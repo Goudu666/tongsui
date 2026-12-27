@@ -37,7 +37,7 @@ const song = (id, title, by, age, o = {}) => ({ id, p: "guitar", m: "x" + id, by
   const songs = music.flatMap((k) => k.ways.flatMap((w) => w.makes)).filter((m) => m.tag === "song");
   assert.ok(songs.length >= 40, `写得出 ${songs.length} 首歌`);
   assert.equal(new Set(songs.map((m) => m.title)).size, songs.length, "歌名不重");
-  for (const m of songs) assert.ok([...m.title].length <= 8, `${m.title}：歌名要放得进一句话里`);
+  for (const m of songs) for (let n = 0; n < (m.vary ? 30 : 1); n++) { const t = G("varyFill")({ seed: 5 }, C, "qing", m, n, m.title); assert.ok([...t].length <= 8, `${t}：歌名要放得进一句话里`); }
   for (const k of music) for (const w of k.ways) assert.ok(w.says.raw.length >= 6 && w.says.good.length >= 6, `${w.id}：话够换着说`);
 }
 

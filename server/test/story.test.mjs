@@ -385,9 +385,11 @@ for (let seed = 1; seed <= LIVES; seed++) {
   const mateGone = (id) => /^mt8_\w+_gone$/.test(id) && C.events.some((e) => e.arc === "mate.1" && e.options.every((o) => byId.get(id).requires.flags.every((f) => o.effects.flags.includes(f))));
   // 饭店翻修前最后一天（pl_ht_last）：年轻时在那道弹簧门跟前碰上过的，一百世里三四个，老了两个人的事又少，
   // 主线上 1000 世、这边 2500 世里 0 到 1 回（分量加了也是）。钉住那个标记有人带着走完过一世，不靠抽样
+  // 街坊的事里要处成说得上话的（folk.lv）：得自己挑着常走动，这里没人挑。folk.test 钉着，挑了就碰得上
+  const folkDeep = (id) => (byId.get(id).folk?.lv ?? 0) > 0;
   const doorRare = (id) => id === "pl_ht_last" && byId.get(id).requires.flags.every((f) => (flagsSeen.get(f) ?? 0) > 0);
   // fixed 的（events/last.yaml）不进池子，什么时候来由 last.ts 定，drama.test 钉着
-  let never = [...hit].filter(([id, n]) => n === 0 && !byId.get(id).fixed && !focusedEvents.has(id) && !waits(id) && !tripBack(id) && !kidsRare(byId.get(id).requires?.flags) && !splitRare(byId.get(id).requires?.flags) && !mateGone(id) && !doorRare(id) && !practised.events.has(id)).map(([id]) => id);
+  let never = [...hit].filter(([id, n]) => n === 0 && !byId.get(id).fixed && !focusedEvents.has(id) && !waits(id) && !tripBack(id) && !kidsRare(byId.get(id).requires?.flags) && !splitRare(byId.get(id).requires?.flags) && !mateGone(id) && !doorRare(id) && !folkDeep(id) && !practised.events.has(id)).map(([id]) => id);
   // 补抽：1500 条里落空的事件，接着往下过（种子接着往后排，三世一串的规矩照旧），只看它们出没出现，别的数不动。
   // 内容一加池子就宽一点，本来 1500 条里只有两三回的事跟着随机数落到 0：各自的 PR 都绿，合到一起就红
   // （12-20 一天里三回：#119 合进来 kd_dark、t_gate_dropout 落空，加四张图的事件 kd_queue、cr_away_note 落空）。
@@ -586,7 +588,10 @@ for (let seed = 1; seed <= LIVES; seed++) {
   // 升了级的路（content/tracks.yaml 的 <行当>_r1 / _r2，docs/CAREER.md）和原来那条算一个行当：干上了这一行、升没升到哪一级都算
   const career = (id) => id.replace(/_r[12]$/, "");
   const careerSeen = new Set([...trackSeen].map(career));
-  for (const t of C.tracks.filter((x) => x.duty && !practised.tracks.has(x.id) && (x.requires.minAge ?? 0) <= 40 && (x.requires.maxAge ?? 99) >= 40)) assert.ok(careerSeen.has(career(t.id)), `没有人走上「${t.label}」这条路`);
+  // 后厨、报馆这几行要先有本事才收（docs/WORK.md），抽样的人碰不上几回：去报到、走上哪条路、升两级换哪条，由 work.test 一行一行钉着
+  const ways = C.events.find((e) => e.id === "m_job").options, given = (hide) => ways.filter((o) => !!o.hide === hide).flatMap((o) => o.effects.flags ?? []);
+  const hired = new Set(given(true).filter((f) => !given(false).includes(f)));
+  for (const t of C.tracks.filter((x) => x.duty && !practised.tracks.has(x.id) && !hired.has(career(x.id)) && (x.requires.minAge ?? 0) <= 40 && (x.requires.maxAge ?? 99) >= 40)) assert.ok(careerSeen.has(career(t.id)), `没有人走上「${t.label}」这条路`);
   for (const f of ["p_wall_names", "p_capsule", "p_pigeon", "p_promise", "p_seaside", "p_lovers", "p_married", "p_partners", "p_reunited", "took_over"]) {
     assert.ok((flagsSeen.get(f) ?? 0) > 0, `故事线索 ${f} 从来没被打上`);
   }

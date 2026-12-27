@@ -10,11 +10,14 @@ interface FreeState {
   knock?: { n: number; id: string; role: Role; left: number; /** 口子当场拼的那件：谁的，原样存着 */ part?: string; def?: FreeAskDef };
   /** 口子那边等不得的，隔几秒看一回 */
   nextNow?: number;
+  nextTa?: number;
   /** 还要多久才能再插一件急事 */
   hushNow?: number;
   /** 上一回是哪个口子来问的，下一回先让别家 */
   lastPart?: string;
   nextKnock?: number;
+  /** 没人答就过去了的，还要歇多少秒才再问 */
+  missed?: { [askId: string]: number };
   /** 近来问过的，别老问那几件 */
   knocked?: string[];
 }
@@ -27,8 +30,11 @@ var ASK_KEEP = 24;
 /** 口子的急事多久看一回；问过一件以后歇多久；急事自己多久才能再插一回，插了以后平常那回至少再等多久。合起来一小时十回上下 */
 var ASK_LOOK = 2;
 var ASK_NOW = 45;
+var ASK_TA = 0.5;
 var ASK_HOT = 600;
 var ASK_PUSH = 270;
+/** 没人答就过去了的同一件，至少歇这么久再问 */
+var ASK_REST = 900;
 
 function freeAskOf(s: LifeState, c: Content, id: string): FreeAskDef | null {
   var k = s.free && s.free.knock;
@@ -38,8 +44,9 @@ function freeAskOf(s: LifeState, c: Content, id: string): FreeAskDef | null {
 
 /** 口子那边这会儿想问这个人的 */
 function freeAskParts(s: LifeState, c: Content, role: Role): { key: string; def: FreeAskDef }[] {
+  var rest = s.free!.missed || {};
   return lifeParts().reduce(function (out: { key: string; def: FreeAskDef }[], p) {
-    return out.concat((p.asks ? p.asks(s, c, role) : []).map(function (a) { return { key: p.key, def: a }; }));
+    return out.concat((p.asks ? p.asks(s, c, role) : []).filter(function (a) { return !rest[a.id]; }).map(function (a) { return { key: p.key, def: a }; }));
   }, []);
 }
 
@@ -52,24 +59,35 @@ function freeAskPut(s: LifeState, role: Role, a: FreeAskDef, part?: string): voi
 
 /** 走一跳：到点了就挑一件问。只问人点着做的，替自己过日子的那个不问 */
 function freeAskTick(s: LifeState, c: Content, sec: number): void {
-  var f = s.free!;
+  var f = s.free!, rest = f.missed;
+  if (rest) {
+    f.missed = {};
+    for (var gone in rest) if (rest[gone] > sec) f.missed[gone] = rest[gone] - sec;
+    if (!Object.keys(f.missed).length) delete f.missed;
+  }
   if (f.knock) {
     f.knock.left -= sec;
+    if (f.knock.left <= 0) { f.missed = f.missed || {}; f.missed[f.knock.id] = ASK_REST; }
     if (f.knock.left <= 0 || (!f.knock.part && !f.who[f.knock.role]) || !freeAlive(s, f.knock.role)) { delete f.knock; f.nextNow = ASK_NOW; }
     return;
   }
   // 等不得的：手上没活的人也问得着
   if (f.hushNow) f.hushNow = Math.max(0, f.hushNow - sec);
   f.nextNow = (f.nextNow === undefined ? ASK_LOOK : f.nextNow) - sec;
-  if (f.nextNow <= 0) {
-    f.nextNow = ASK_LOOK;
+  // TA 亲手点了叫我的（ta）不等那四十几秒：对面正看着屏幕等回话
+  f.nextTa = (f.nextTa || 0) - sec;
+  if (f.nextTa <= 0 || f.nextNow <= 0) {
+    var full = f.nextNow <= 0;
+    f.nextTa = ASK_TA;
+    if (full) f.nextNow = ASK_LOOK;
     for (var i = 0; i < ROLES.length; i++) {
       var who = ROLES[(i + f.day) % 2], own0 = f.who[who];
       if (!freeAlive(s, who) || (own0 && (own0.self || own0.err))) continue;
-      var hot = freeAskParts(s, c, who).filter(function (x) { return !!x.def.now && (!!x.def.ta || !f.hushNow); })[0];
+      var you = f.who[lifeOther(who)], live = !(you && you.self); // 对门是电脑陪着的，没人在屏幕那头等：不算亲手叫的，照样排队
+      var hot = freeAskParts(s, c, who).filter(function (x) { return !!x.def.now && ((!!x.def.ta && live) || (full && !f.hushNow)); })[0];
       if (hot) {
         freeAskPut(s, who, hot.def, hot.key);
-        if (!hot.def.ta) f.hushNow = ASK_HOT;
+        if (!(hot.def.ta && live)) f.hushNow = ASK_HOT;
         f.nextKnock = Math.max(f.nextKnock || 0, ASK_PUSH);
         return;
       }
@@ -127,7 +145,7 @@ function freeAskPick(s: LifeState, c: Content, role: Role, at: number): string |
 function freeAskView(s: LifeState, c: Content): any {
   var k = s.free && s.free.knock, a = k && freeAskOf(s, c, k.id);
   if (!k || !a) return null;
-  var out: any = { role: k.role, id: a.id, text: a.text, options: a.options.map(function (o) { return o.money && o.money < 0 ? o.label + " · 花 " + -o.money : o.label; }) };
+  var out: any = { role: k.role, id: a.id, text: a.text, options: a.options.map(function (o) { return o.money && o.money < 0 ? o.label + " · 花 " + moneyText(-o.money, moneyGrown(s)) : o.label; }) };
   if (k.part) out.part = k.part;
   if (a.who) out.who = a.who;
   return out;

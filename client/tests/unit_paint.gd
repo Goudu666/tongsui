@@ -26,6 +26,22 @@ func _run() -> void:
 			ok(Art.MEDIUM.has(str(m.get("tag", ""))), "%s 的 tag「%s」不认得，会按水彩画" % [m.id, m.get("tag", "")])
 			var who := Art.sitter_of({"id": n, "m": m.id})
 			ok(who in ["", "ta", "me"] or Stage3D.FOLK_LOOK.has(who), "%s 画的「%s」没有这个街坊" % [m.id, who])
+	# 照的相（过日子那条线的拍照）：tag 都是相纸，坐着的人都认得，照人的竖着
+	var photo: Dictionary = (raw.pursuits.list as Array).filter(func(k: Dictionary) -> bool: return k.id == "photo")[0]
+	var ids := {}
+	for way: Dictionary in photo.ways:
+		for m: Dictionary in way.makes:
+			ids[m.id] = true
+			if m.get("keep", true) == false:
+				continue
+			n += 1
+			var w := {"id": n, "m": m.id, "tag": m.get("tag", "")}
+			ok(Art.is_photo(w), "照片 %s 的 tag「%s」不是相纸" % [m.id, m.get("tag", "")])
+			var who := Art.sitter_of(w)
+			ok(who in ["", "ta", "me"] or Stage3D.FOLK_LOOK.has(who), "%s 照的「%s」没有这个街坊" % [m.id, who])
+	for k: String in Art.POSED:
+		ok(ids.has(k), "坐着照的「%s」内容里没有了" % k)
+	ok(not Art.is_photo({"m": "ta", "tag": "portrait"}), "画的像不是照片")
 	ok(Art.skill_of({"q": 20}) == 0.0 and Art.skill_of({"q": 95}) == 1.0, "手艺在 0 到 1 之间")
 	ok(Art.skill_of({"q": 40}) < Art.skill_of({"q": 70}), "分数高的手更稳")
 	ok(Art.size_of({"m": "ta"}) == Art.TALL and Art.size_of({"m": "dusk"}) == Art.WIDE, "画人竖着，画景横着")

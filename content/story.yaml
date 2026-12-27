@@ -5444,6 +5444,8 @@ events:
       flags:
         - p_promise
         - home_own
+      notFlags:
+        - nest_moved
     title: 新楼的窗户
     text: 老楼贴了红纸。夜里你站在新楼的窗户跟前，河那边的灯一片一片灭了，三楼那两扇亮到最晚。
     options:

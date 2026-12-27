@@ -257,7 +257,7 @@
   arc: tongzi.3
   stage: middle
   weight: 2
-  requires: { minAge: 36, maxAge: 51, flags: [ born_tongzi, rx_wt_tz_late ], notFlags: [own_shop, own_stall, no_job, laid_off, job_trade, job_odd, job_univ, job_lab] }
+  requires: { minAge: 36, maxAge: 51, flags: [ born_tongzi, rx_wt_tz_late ], notFlags: [own_shop, own_stall, no_job, laid_off, job_trade, job_odd, job_cook, job_news, job_art, job_coach, job_med, job_univ, job_lab] }
   title: 理由一栏
   text: 单位要减人，名单上末一个是你，先回家等信儿。理由那一栏写着：迟到过一回。
   options:
@@ -455,7 +455,7 @@
   kind: solo
   arc: compound.3
   stage: middle
-  requires: { minAge: 39, maxAge: 51, flags: [ born_compound ], notFlags: [ own_shop, own_stall, no_job, laid_off, job_trade, job_odd, parent_gone ] }
+  requires: { minAge: 39, maxAge: 51, flags: [ born_compound ], notFlags: [ own_shop, own_stall, no_job, laid_off, job_trade, job_odd, job_cook, job_news, job_art, job_coach, job_med, parent_gone ] }
   title: 第四名
   text: 单位里竞聘。你爸退了，头一回没人打招呼。红榜贴出来，取三个，你排第四。
   options:

@@ -256,6 +256,16 @@
   duty: { label: 上班, spot: away_work, arrive: [390, 480], until: 1170, needs: { hunger: 25, energy: -28, mood: -3 }, money: 16 }
 # ---- 半路上换了的活法（content/events/lives.yaml）：下海、下岗、再就业。排在原来那份工前头，换了就按新的过 ----
 # 自己开的铺子：钱比坐办公室少一点、比摆摊多，看铺子从早到晚；铺子关了（shop_closed）就落回打零工
+- id: job_own_r2
+  label: 自己开了个铺子 · 开了分号
+  group: job_own
+  requires: { minAge: 22, maxAge: 59, flags: [own_shop, rank2], notFlags: [shop_closed] }
+  duty: { label: 看铺子, spot: breakfast_stall, arrive: [420, 510], until: 1110, needs: { hunger: 25, energy: -24, mood: -2 }, stats: { charm: 0.12, mind: 0.05 }, money: 31 }
+- id: job_own_r1
+  label: 自己开了个铺子 · 有了熟客
+  group: job_own
+  requires: { minAge: 22, maxAge: 59, flags: [own_shop, rank1], notFlags: [shop_closed] }
+  duty: { label: 看铺子, spot: breakfast_stall, arrive: [420, 510], until: 1110, needs: { hunger: 25, energy: -24, mood: -2 }, stats: { charm: 0.12 }, money: 26 }
 - id: job_own
   label: 自己开了个铺子
   requires: { minAge: 22, maxAge: 59, flags: [own_shop], notFlags: [shop_closed] }
@@ -384,6 +394,77 @@
   label: 卖力气
   requires: { minAge: 22, maxAge: 59, flags: [job_labor] }
   duty: { label: 过桥上工, spot: river_bridge, arrive: [390, 450], until: 1050, needs: { hunger: 15, energy: -32 }, stats: { body: 0.14 }, money: 16 }
+# 后来添的五行（docs/WORK.md）：练到了那一步才摆在二十二岁那道关上，平常也能半路换进来（server/src/career.ts）
+- id: job_cook_r2
+  label: 在后厨干活 · 掌勺
+  group: job_cook
+  requires: { minAge: 22, maxAge: 59, flags: [job_cook, rank2] }
+  duty: { label: 去后厨, spot: breakfast_stall, arrive: [540, 630], until: 1140, needs: { energy: -28 }, stats: { body: 0.07, charm: 0.07 }, money: 26 }
+- id: job_cook_r1
+  label: 在后厨干活 · 二灶
+  group: job_cook
+  requires: { minAge: 22, maxAge: 59, flags: [job_cook, rank1] }
+  duty: { label: 去后厨, spot: breakfast_stall, arrive: [540, 630], until: 1140, needs: { energy: -28 }, stats: { body: 0.1 }, money: 19 }
+- id: job_cook
+  label: 在后厨干活
+  requires: { minAge: 22, maxAge: 59, flags: [job_cook] }
+  duty: { label: 去后厨, spot: breakfast_stall, arrive: [540, 630], until: 1140, needs: { energy: -28 }, stats: { body: 0.09 }, money: 15 }
+- id: job_news_r2
+  label: 在报馆 · 编辑部主任
+  group: job_news
+  requires: { minAge: 22, maxAge: 59, flags: [job_news, rank2] }
+  duty: { label: 过桥去报馆, spot: office_desk, arrive: [480, 600], until: 1110, needs: { hunger: 25, energy: -24, mood: -1 }, stats: { mind: 0.1, charm: 0.1 }, money: 30 }
+- id: job_news_r1
+  label: 在报馆 · 首席记者
+  group: job_news
+  requires: { minAge: 22, maxAge: 59, flags: [job_news, rank1] }
+  duty: { label: 过桥去报馆, spot: office_desk, arrive: [480, 600], until: 1110, needs: { hunger: 25, energy: -24, mood: -1 }, stats: { mind: 0.1, charm: 0.06 }, money: 24 }
+- id: job_news
+  label: 在报馆
+  requires: { minAge: 22, maxAge: 59, flags: [job_news] }
+  duty: { label: 过桥去报馆, spot: office_desk, arrive: [480, 600], until: 1110, needs: { hunger: 25, energy: -24, mood: -1 }, stats: { mind: 0.09, charm: 0.05 }, money: 19 }
+- id: job_art_r2
+  label: 画海报 · 美术主任
+  group: job_art
+  requires: { minAge: 22, maxAge: 59, flags: [job_art, rank2] }
+  duty: { label: 去画海报, spot: bike_bench, arrive: [510, 600], until: 1050, needs: { energy: -20 }, stats: { mind: 0.07, charm: 0.08 }, money: 25 }
+- id: job_art_r1
+  label: 画海报 · 有自己的样子
+  group: job_art
+  requires: { minAge: 22, maxAge: 59, flags: [job_art, rank1] }
+  duty: { label: 去画海报, spot: bike_bench, arrive: [510, 600], until: 1050, needs: { energy: -20 }, stats: { mind: 0.08, charm: 0.04 }, money: 18 }
+- id: job_art
+  label: 画海报
+  requires: { minAge: 22, maxAge: 59, flags: [job_art] }
+  duty: { label: 去画海报, spot: bike_bench, arrive: [510, 600], until: 1050, needs: { energy: -20 }, stats: { mind: 0.07 }, money: 14 }
+- id: job_coach_r2
+  label: 当教练 · 总教练
+  group: job_coach
+  requires: { minAge: 22, maxAge: 59, flags: [job_coach, rank2] }
+  duty: { label: 去带孩子练, spot: middle_gate, arrive: [390, 480], until: 960, needs: { hunger: 20, energy: -26 }, stats: { body: 0.07, charm: 0.1 }, money: 23 }
+- id: job_coach_r1
+  label: 当教练 · 主教练
+  group: job_coach
+  requires: { minAge: 22, maxAge: 59, flags: [job_coach, rank1] }
+  duty: { label: 去带孩子练, spot: middle_gate, arrive: [390, 480], until: 960, needs: { hunger: 20, energy: -26 }, stats: { body: 0.1, charm: 0.07 }, money: 18 }
+- id: job_coach
+  label: 当教练
+  requires: { minAge: 22, maxAge: 59, flags: [job_coach] }
+  duty: { label: 去带孩子练, spot: middle_gate, arrive: [390, 480], until: 960, needs: { hunger: 20, energy: -26 }, stats: { body: 0.1, charm: 0.05 }, money: 14 }
+- id: job_med_r2
+  label: 在医院当大夫 · 主任
+  group: job_med
+  requires: { minAge: 22, maxAge: 59, flags: [job_med, rank2] }
+  duty: { label: 去查房, spot: ward_chair, arrive: [420, 480], until: 1140, needs: { hunger: 25, energy: -28, mood: -2 }, stats: { mind: 0.12, charm: 0.08 }, money: 33 }
+- id: job_med_r1
+  label: 在医院当大夫 · 主治医
+  group: job_med
+  requires: { minAge: 22, maxAge: 59, flags: [job_med, rank1] }
+  duty: { label: 去查房, spot: ward_chair, arrive: [420, 480], until: 1140, needs: { hunger: 25, energy: -28, mood: -2 }, stats: { mind: 0.13, charm: 0.04 }, money: 26 }
+- id: job_med
+  label: 在医院当大夫
+  requires: { minAge: 22, maxAge: 59, flags: [job_med] }
+  duty: { label: 去查房, spot: ward_chair, arrive: [420, 480], until: 1140, needs: { hunger: 25, energy: -28, mood: -2 }, stats: { mind: 0.12 }, money: 20 }
 # 接班 / 退伍安置进厂（m_job 的 succeed、placed）：不用考，钱不多不少，三十岁能等厂里分房
 - id: job_succeed_r2
   label: 在厂里上班 · 车间主任

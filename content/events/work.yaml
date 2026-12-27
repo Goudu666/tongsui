@@ -464,7 +464,7 @@
   kind: solo
   stage: young
   weight: 2
-  requires: { minAge: 23, maxAge: 25, notFlags: [job_trade, job_odd, own_shop, own_stall, no_job, laid_off, grad, phd], local: true }
+  requires: { minAge: 23, maxAge: 25, notFlags: [job_trade, job_odd, job_cook, job_news, job_art, job_coach, job_med, own_shop, own_stall, no_job, laid_off, grad, phd], local: true }
   title: 搬家
   text: 礼拜天领导搬家，叫了几个年轻的去搭把手。对门前天就约好了跟你去河边。
   options:
@@ -485,7 +485,7 @@
   kind: solo
   stage: young
   weight: 2
-  requires: { minAge: 27, maxAge: 29, notFlags: [job_trade, job_odd, own_shop, own_stall, no_job, laid_off, grad, phd] }
+  requires: { minAge: 27, maxAge: 29, notFlags: [job_trade, job_odd, job_cook, job_news, job_art, job_coach, job_med, own_shop, own_stall, no_job, laid_off, grad, phd] }
   title: 年终那顿饭
   text: 年终聚餐，领导端着杯子挨桌敬过来。一桌人都站起来了，你手里攥着一瓶汽水。
   options:
@@ -512,7 +512,7 @@
   kind: solo
   stage: middle
   weight: 2
-  requires: { minAge: 31, maxAge: 35, notFlags: [job_trade, job_odd, job_labor, job_craft, own_shop, own_stall, no_job, laid_off] }
+  requires: { minAge: 31, maxAge: 35, notFlags: [job_trade, job_odd, job_cook, job_news, job_art, job_coach, job_med, job_labor, job_craft, own_shop, own_stall, no_job, laid_off] }
   title: 签字的是你
   text: 一张单子出了错。字是你签的，事是隔壁桌小宋办的。领导问到底是谁。
   options:

@@ -5,7 +5,7 @@
   kind: solo
   stage: young
   weight: 3
-  requires: { minAge: 23, maxAge: 29, flags: [era_xiahai], notFlags: [job_trade, job_craft, job_labor, job_odd, left_city, own_shop, own_stall, laid_off, no_job, quit_job, grad, phd] }
+  requires: { minAge: 23, maxAge: 29, flags: [era_xiahai], notFlags: [job_trade, job_craft, job_labor, job_odd, job_cook, job_news, job_art, job_coach, job_med, left_city, own_shop, own_stall, laid_off, no_job, quit_job, grad, phd] }
   title: 停薪留职
   text: 同屋的老同事办了停薪留职，在街口盘了个门脸卖衣裳。他来找你：缺个合伙的。
   options:
@@ -32,7 +32,7 @@
   kind: solo
   stage: middle
   weight: 8
-  requires: { minAge: 33, maxAge: 45, flags: [rx_r8_tingxin_no], notFlags: [job_trade, job_craft, job_labor, job_odd, job_succeed, left_city, own_shop, own_stall, laid_off, no_job] }
+  requires: { minAge: 33, maxAge: 45, flags: [rx_r8_tingxin_no], notFlags: [job_trade, job_craft, job_labor, job_odd, job_cook, job_news, job_art, job_coach, job_med, job_succeed, left_city, own_shop, own_stall, laid_off, no_job] }
   title: 三间门脸
   text: 当年停薪留职的那个同事又来了。门脸从一间开成了三间，他说：这回还缺个人。
   options:

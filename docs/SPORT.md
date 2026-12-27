@@ -94,7 +94,11 @@
 3. `server/src/sport.ts` 的 `SPORT_PRIME`（好年纪）；三局两胜的还要在 `SPORT_SETS` 写一局几分。
 4. `sport.test.mjs` 第 1 节的单子加一行；跑到十级以后看一眼闷不闷（第 6 节）。
 
-## 10. 约束
+## 10. 下棋也用这一套
+
+爱好 `chess`（归「过日子」那条线）的比赛、棋友、徒弟也写在 `content/sport.yaml`。`sport.ts` 的 `SPORT_MIND` 里的爱好看心智不看体魄，不受伤，标记用 `cs_` 开头，三盘两胜。见 [`LIVE.md`](LIVE.md) 第 3 节。
+
+## 11. 约束
 
 - 掷骰子只用 `freeRand`，不动主线的随机数。
 - 都是可选字段（`Person.sport`、`LifeState.versus`），没抬协议，没抬存档版本。

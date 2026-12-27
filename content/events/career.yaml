@@ -131,6 +131,76 @@
       effects:
         self: {mood: 5}
         flags: [rank1]
+    - id: up_cook
+      text: 邱师傅让你上了二灶
+      score: {body: 0.6, mind: 0.4}
+      min: 7.8
+      requires:
+        flags: [job_cook]
+        notFlags: [own_shop, own_stall, no_job, laid_off, rank1]
+      lock: 不是你这一行
+      hide: true
+      joins: up_desk
+      tags: [competitive]
+      effects:
+        self: {mood: 5}
+        flags: [rank1]
+    - id: up_news
+      text: 当上首席记者
+      score: {mind: 0.6, charm: 0.4}
+      min: 8.8
+      requires:
+        flags: [job_news]
+        notFlags: [own_shop, own_stall, no_job, laid_off, rank1]
+      lock: 不是你这一行
+      hide: true
+      joins: up_desk
+      tags: [competitive]
+      effects:
+        self: {mood: 5}
+        flags: [rank1]
+    - id: up_art
+      text: 画出了自己的样子
+      score: {mind: 0.6, charm: 0.4}
+      min: 8.6
+      requires:
+        flags: [job_art]
+        notFlags: [own_shop, own_stall, no_job, laid_off, rank1]
+      lock: 不是你这一行
+      hide: true
+      joins: up_desk
+      tags: [competitive]
+      effects:
+        self: {mood: 5}
+        flags: [rank1]
+    - id: up_coach
+      text: 接下一个队，当主教练
+      score: {body: 0.6, charm: 0.4}
+      min: 8.0
+      requires:
+        flags: [job_coach]
+        notFlags: [own_shop, own_stall, no_job, laid_off, rank1]
+      lock: 不是你这一行
+      hide: true
+      joins: up_desk
+      tags: [competitive]
+      effects:
+        self: {mood: 5}
+        flags: [rank1]
+    - id: up_med
+      text: 考过主治医
+      score: {mind: 1}
+      min: 9.2
+      requires:
+        flags: [job_med]
+        notFlags: [own_shop, own_stall, no_job, laid_off, rank1]
+      lock: 不是你这一行
+      hide: true
+      joins: up_desk
+      tags: [competitive]
+      effects:
+        self: {mood: 5}
+        flags: [rank1]
     - id: up_away
       text: 在外地站住了脚
       score: {mind: 0.6, charm: 0.4}
@@ -165,7 +235,7 @@
       lock: 这一步你用不着
       hide: true
       tags: [competitive]
-      effects: { self: { mood: 3 }, drop: [job_desk, job_pull, job_teach, job_trade, job_craft, job_labor, job_succeed, job_odd, job_univ, job_lab, rank1, rank2], flags: [job_desk, switched] }
+      effects: { self: { mood: 3 }, drop: [job_desk, job_pull, job_teach, job_trade, job_craft, job_labor, job_succeed, job_odd, job_univ, job_lab, job_cook, job_news, job_art, job_coach, job_med, rank1, rank2], flags: [job_desk, switched] }
     - id: to_trade
       text: 辞了，出来做买卖
       score: { charm: 0.7, luck: 0.3 }
@@ -175,7 +245,7 @@
       lock: 这一步你用不着
       hide: true
       tags: [adventure]
-      effects: { self: { mood: 2 }, drop: [job_desk, job_pull, job_teach, job_trade, job_craft, job_labor, job_succeed, job_odd, job_univ, job_lab, rank1, rank2], flags: [job_trade, switched] }
+      effects: { self: { mood: 2 }, drop: [job_desk, job_pull, job_teach, job_trade, job_craft, job_labor, job_succeed, job_odd, job_univ, job_lab, job_cook, job_news, job_art, job_coach, job_med, rank1, rank2], flags: [job_trade, switched] }
     - id: to_craft
       text: 拜个师傅学手艺
       score: { body: 0.5, mind: 0.5 }
@@ -184,7 +254,7 @@
       lock: 这一步你用不着
       hide: true
       tags: [patient]
-      effects: { self: { mood: 2 }, drop: [job_desk, job_pull, job_teach, job_trade, job_craft, job_labor, job_succeed, job_odd, job_univ, job_lab, rank1, rank2], flags: [job_craft, switched] }
+      effects: { self: { mood: 2 }, drop: [job_desk, job_pull, job_teach, job_trade, job_craft, job_labor, job_succeed, job_odd, job_univ, job_lab, job_cook, job_news, job_art, job_coach, job_med, rank1, rank2], flags: [job_craft, switched] }
     # 殷实：家里托人调个好位置。线比本行升一级低一截，要花钱，钱从三十岁安家那头出
     - id: seat
       text: 家里托人，调个好位置
@@ -343,6 +413,76 @@
       cost: 15
       requires:
         flags: [job_odd, rank1]
+        notFlags: [own_shop, own_stall, no_job, laid_off, rank2]
+      lock: 不是你这一行
+      hide: true
+      joins: top_desk
+      tags: [competitive]
+      effects:
+        self: {mood: 6}
+        flags: [rank2]
+    - id: top_cook
+      text: 掌勺，后厨听你的
+      score: {body: 0.4, charm: 0.6}
+      min: 8.8
+      requires:
+        flags: [job_cook, rank1]
+        notFlags: [own_shop, own_stall, no_job, laid_off, rank2]
+      lock: 不是你这一行
+      hide: true
+      joins: top_desk
+      tags: [competitive]
+      effects:
+        self: {mood: 6}
+        flags: [rank2]
+    - id: top_news
+      text: 当编辑部主任
+      score: {mind: 0.6, charm: 0.4}
+      min: 9.2
+      requires:
+        flags: [job_news, rank1]
+        notFlags: [own_shop, own_stall, no_job, laid_off, rank2]
+      lock: 不是你这一行
+      hide: true
+      joins: top_desk
+      tags: [competitive]
+      effects:
+        self: {mood: 6}
+        flags: [rank2]
+    - id: top_art
+      text: 当上美术主任
+      score: {mind: 0.5, charm: 0.5}
+      min: 9.1
+      requires:
+        flags: [job_art, rank1]
+        notFlags: [own_shop, own_stall, no_job, laid_off, rank2]
+      lock: 不是你这一行
+      hide: true
+      joins: top_desk
+      tags: [competitive]
+      effects:
+        self: {mood: 6}
+        flags: [rank2]
+    - id: top_coach
+      text: 当上总教练
+      score: {body: 0.4, charm: 0.6}
+      min: 9.0
+      requires:
+        flags: [job_coach, rank1]
+        notFlags: [own_shop, own_stall, no_job, laid_off, rank2]
+      lock: 不是你这一行
+      hide: true
+      joins: top_desk
+      tags: [competitive]
+      effects:
+        self: {mood: 6}
+        flags: [rank2]
+    - id: top_med
+      text: 当上科主任
+      score: {mind: 0.7, charm: 0.3}
+      min: 9.5
+      requires:
+        flags: [job_med, rank1]
         notFlags: [own_shop, own_stall, no_job, laid_off, rank2]
       lock: 不是你这一行
       hide: true

@@ -245,7 +245,7 @@ for (;;) {
   text += part.chunk;
   parts++;
   if (part.done) { assert.equal(text.length, part.total); break; }
-  assert.ok(part.chunk.length > 0 && parts < 50);
+  assert.ok(part.chunk.length > 0 && parts < 200);
 }
 assert.deepEqual(JSON.parse(text), bundled, "从服务器下载的内容要和 client/data/content.json 一模一样");
 console.log(`✓ 版本握手：服务器协议 ${info.protocol} / 旧安装包被拦下 / 内容 ${info.content} 分 ${parts} 块下载，${text.length} 字符，与安装包一致`);

@@ -158,6 +158,13 @@ func _run() -> void:
 	press(all, str(X.keep[1].label))
 	check(sent({"part": "pair", "open": 1}) == 1 and str(q.mine.box) == "", "枕头边那样，挑一样处置")
 	q.mine = {}
+	# 跟 TA 点一样：TA 什么也不缺的时候在搭把手那一格
+	all = await page("serve", {"order": {"qing": [["music", 1], ["music", 2], ["paint", 0]]}})
+	press(all, str(X.orders.music[2][0]))
+	check(sent({"part": "pair", "want": ["music", 2]}) == 1, "点哪样发哪样")
+	all = await page("serve", {"want": {"qing": {"line": "paint", "i": 0}, "mei": {"line": "music", "i": 0}}})
+	check(all.any(func(x): return x is Pair.Plain and x.title.contains(str(X.orders.paint[0][0]))), "点了的写着等")
+	check(str(q.note().title).contains(str(X.orders.music[0][0])), "TA 点的，顶上挂着")
 	# 挨着做
 	all = await page("joint")
 	press(all, "✓ 挨着做")
@@ -196,6 +203,14 @@ func _run() -> void:
 					wide.append(str(h) + str(t))
 				c.free()
 	check(wide.is_empty(), "名字太长摆不下：%s" % str(wide))
+	# 天黑那几秒的小条：一夜一张；两个人之间什么也没有的那天不念叨
+	var today := func() -> int: return ui.get_children().filter(func(x): return x is Pair.Today and not x.is_queued_for_deletion()).size()
+	world({"today": [0.0, 0, 0, 0, 0, "", "搭伙 2 级"]})
+	check(today.call() == 0, "各忙各的那天没有小条")
+	world({})
+	world({"today": [12.5, 6, 0, 7, 1, "小梅端来一碗面，底下卧着个鸡蛋", "再添 4 笔，一首歌就做成了"]})
+	world({"today": [12.5, 6, 0, 7, 1, "小梅端来一碗面，底下卧着个鸡蛋", "再添 4 笔，一首歌就做成了"]})
+	check(today.call() == 1, "一夜一张")
 	main.hush_toast()
 	main.toast_label.text = ""
 	ui.on_entry({"kind": "pursuit", "text": "长卷里那一句", "quiet": true})

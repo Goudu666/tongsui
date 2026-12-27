@@ -13,8 +13,8 @@ interface FreeState {
   nextTa?: number;
   /** 还要多久才能再插一件急事 */
   hushNow?: number;
-  /** 上一回是哪个口子来问的，下一回先让别家 */
-  lastPart?: string;
+  /** 近来是哪几个口子来问的，先来的在前：下一回先让最久没开口的那家 */
+  spoke?: string[];
   nextKnock?: number;
   /** 没人答就过去了的，还要歇多少秒才再问 */
   missed?: { [askId: string]: number };
@@ -50,11 +50,17 @@ function freeAskParts(s: LifeState, c: Content, role: Role): { key: string; def:
   }, []);
 }
 
+/** 好几家都有话：只留最久没开口的那一家的，一家里头照它自己排的先后 */
+function freeAskTurn(s: LifeState, all: { key: string; def: FreeAskDef }[]): { key: string; def: FreeAskDef }[] {
+  var spoke = s.free!.spoke || [], first = all.reduce(function (k: string, x) { return !k || spoke.indexOf(x.key) < spoke.indexOf(k) ? x.key : k; }, "");
+  return all.filter(function (x) { return x.key === first; });
+}
+
 function freeAskPut(s: LifeState, role: Role, a: FreeAskDef, part?: string): void {
   var f = s.free!, d = f.who[role];
   f.knocked = (f.knocked || []).concat([a.id]).slice(-ASK_KEEP);
   f.knock = { n: d ? d.k : 0, id: a.id, role: role, left: a.wait || ASK_WAIT };
-  if (part) { f.knock.part = part; f.knock.def = a; f.lastPart = part; }
+  if (part) { f.knock.part = part; f.knock.def = a; f.spoke = (f.spoke || []).filter(function (k) { return k !== part; }).concat([part]); }
 }
 
 /** 走一跳：到点了就挑一件问。只问人点着做的，替自己过日子的那个不问 */
@@ -84,7 +90,8 @@ function freeAskTick(s: LifeState, c: Content, sec: number): void {
       var who = ROLES[(i + f.day) % 2], own0 = f.who[who];
       if (!freeAlive(s, who) || (own0 && (own0.self || own0.err))) continue;
       var you = f.who[lifeOther(who)], live = !(you && you.self); // 对门是电脑陪着的，没人在屏幕那头等：不算亲手叫的，照样排队
-      var hot = freeAskParts(s, c, who).filter(function (x) { return !!x.def.now && ((!!x.def.ta && live) || (full && !f.hushNow)); })[0];
+      var press = freeAskParts(s, c, who).filter(function (x) { return !!x.def.now && ((!!x.def.ta && live) || (full && !f.hushNow)); });
+      var hot = press.filter(function (x) { return !!x.def.ta && live; })[0] || freeAskTurn(s, press)[0]; // 真人叫的最先
       if (hot) {
         freeAskPut(s, who, hot.def, hot.key);
         if (!(hot.def.ta && live)) f.hushNow = ASK_HOT;
@@ -102,8 +109,7 @@ function freeAskTick(s: LifeState, c: Content, sec: number): void {
   var past = f.knocked || [], other = lifeOther(role), ta = f.who[other];
   f.nextKnock = ASK_GAP[0] + freeRand(s) * (ASK_GAP[1] - ASK_GAP[0]);
   // 口子那边有话（街坊、同事、家里），一半让给它们
-  var theirs = freeAskParts(s, c, role).filter(function (x) { return !x.def.now && past.indexOf(x.def.id) < 0; }), fresh = theirs.filter(function (x) { return x.key !== f.lastPart; });
-  if (fresh.length) theirs = fresh; // 别老是同一家
+  var theirs = freeAskTurn(s, freeAskParts(s, c, role).filter(function (x) { return !x.def.now && past.indexOf(x.def.id) < 0; }));
   if (theirs.length && freeRand(s) < 0.5) { var t = theirs[Math.floor(freeRand(s) * theirs.length)]; freeAskPut(s, role, t.def, t.key); return; }
   // 写到 TA 的那几件：对门是真人、手上正忙着，就别替 TA 说话
   var both = freeAlive(s, other) && (!ta || !!ta.self);

@@ -50,7 +50,7 @@ func _done(r: String, hit: Array) -> void:
 	var span := str(hit[1])
 	if r != str(ui.m.my_role):
 		if span != "now":
-			ui.m._toast("%s%s想做的，成了：%s" % [ui._name(), SPAN_NAME[span], str(hit[2])])
+			ui.tell("%s%s想做的，成了：%s" % [ui._name(), SPAN_NAME[span], str(hit[2])])
 		return
 	board.done(SPANS.find(span), str(hit[2]))
 	if span == "now":

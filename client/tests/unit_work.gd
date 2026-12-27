@@ -137,6 +137,37 @@ func _run() -> void:
 	check(sent({"do": "office", "way": "wk_of_draft"}) == 1, "点交代的那张，直接去干")
 	check(page.lock({"id": "chef", "line": "work"}, {}) == "你不干这一行" and page.lock({"id": "guitar", "line": "music"}, {}) == "", "别的行当做不了，爱好照旧")
 
+	# 大活：做到第几步；换行那页写明要撂下
+	job["great"] = ["不收票的公园", 3, 9, 14, "树苗到了，来领树的排到了桥上。"]
+	await world({"qing": job, "mei": {"id": "chef", "lv": 4}}, {"office": [8, 45, 0]}, ["job_desk"])
+	check(main.modal_body.find_children("*", "Control", true, false).any(func(b): return is_instance_of(b, Papers.Great) and b.k == 3 and b.title == "不收票的公园"), "手上的大活画在工牌底下")
+	var due: Array = job.task
+	job.task = ["wk_of_draft", 3, 3]
+	await world({"qing": job, "mei": {"id": "chef", "lv": 4}}, {"office": [8, 45, 0]}, ["job_desk"])
+	main.hobby.state = {"who": {"qing": {"id": "office", "way": "wk_of_draft"}}}
+	check(page.note().get("title", "") == "大活：不收票的公园" and int(page.note().pct) == 72, "今天的交了，顶上写大活")
+	job.task = due
+	await world({"qing": job, "mei": {"id": "chef", "lv": 4}}, {"office": [8, 45, 0]}, ["job_desk"])
+	page.sure = ["hire", "chef"]
+	main.hobby.refill()
+	await process_frame
+	await process_frame
+	check(main.modal_body.find_children("*", "Label", true, false).any(func(l): return l.text.contains("「不收票的公园」得撂下")), "换行之前说清楚")
+	page.sure = []
+	job["done"] = ["office1", "build0"]
+	page.tab_at = "past"
+	await world({"qing": job, "mei": {"id": "chef", "lv": 4}}, {"office": [8, 45, 0], "build": [7, 10, 0]}, ["job_desk"])
+	page.tab_at = "past"
+	main.hobby.refill()
+	await process_frame
+	await process_frame
+	var past := all(Papers.Past)
+	check(past.size() == 13 and past.filter(func(b): return b.lv > 0).size() == 2, "履历十三行，干过的两行")
+	check(past.filter(func(b): return b.title == "工地")[0].greats == ["一座走人的桥", ""], "做成的写名字，没做成的空着")
+	page.tab_at = ""
+	job.erase("great")
+	job.erase("done")
+
 	# 大日子：几天前就写着，到了那天顶上也写
 	var big_job: Dictionary = job.duplicate(true)
 	big_job["big"] = ["年底交总结", 2]
@@ -151,6 +182,31 @@ func _run() -> void:
 	check(row.slice(shut).all(func(l): return l != "") and row[shut].contains("再练"), "收的在前，快收的跟着")
 	for b in all(Papers.Offer):
 		_fits(b)
+	# 六级那天挑的路：带人的点一个多教教，出挑了的点不动；磨手艺的手上有难题才点得动
+	var hands := {"id": "build", "lv": 8, "path": "lead", "r": [6, 8, 3], "foe": 7, "rev": 12, "perf": 74, "stars": 2, "crew": {"at": [2, 1, 0], "pts": [100, 60, 30], "go": 4, "pick": 1, "say": "大牛砌了一堵墙，线一量，直的。自己绕着看了三圈。"}}
+	await world({"qing": hands}, {"build": [8, 45, 0]}, ["job_labor"])
+	var trio := all(Papers.Hand)
+	check(trio.map(func(b): return b.title) == page.career("build").crew.map(func(x): return x[0]), "三个人都站着：%s" % [trio.map(func(b): return b.title)])
+	check(trio[0].disabled and trio[1].pick and not trio[2].disabled, "出挑了的不用教")
+	trio[2].pressed.emit()
+	check(sent({"part": "work", "teach": 2}) == 1, "点一下，多教教")
+	var tough := {"id": "craft", "lv": 8, "path": "hand", "r": [6, 8, 3], "foe": 7, "rev": 12, "perf": 74, "stars": 2, "hard": {"i": 2, "tries": 1, "pct": 55, "odds": 7, "say": "x"}}
+	await world({"qing": tough}, {"craft": [8, 45, 0]}, ["job_craft"])
+	var q: Control = all(Papers.Hard)[0]
+	check(q.title == str(page.career("craft").hard[2][0]) and q.done == 2 and not q.disabled, "手上这件难题")
+	q.pressed.emit()
+	check(sent({"part": "work", "both": true}) == 1, "点一下，拉上对头")
+	tough.hard = {"i": 4, "tries": 0, "say": "x"}
+	await world({"qing": tough}, {"craft": [8, 45, 0]}, ["job_craft"])
+	check(all(Papers.Hard)[0].disabled and all(Papers.Hard)[0].done == 4, "四件都做成了")
+	# 六十岁退下来：头一个是接班的，没有换一行
+	await world({"qing": {"id": "craft", "lv": 9, "path": "hand", "r": [6, 8, 3], "stars": 2, "off": ["小豆", 2]}}, {"craft": [9, 45, 0]}, ["job_craft"])
+	var badge: Control = main.modal_body.find_children("*", "Control", true, false).filter(func(b): return is_instance_of(b, Papers.Badge) and not b.is_queued_for_deletion())[0]
+	check(badge.people[0][0] == "小豆" and badge.review == "退下来了，爱来就来", "接班的写在头一个")
+	check(not all(Bits.Pick).any(func(b): return b.title == "换一行"), "退下来的不换行了")
+	for id in ["build", "craft", "office", "med"]:  # 哪一行的长话都写得下
+		for x in page.career(id).hard:
+			check(Ink.width(P.face(P.FS_LABEL), str(x[3]), P.FS_LABEL) <= 1560.0, "难题的话写得下：%s" % x[3])
 	# 开店
 	await world({"qing": job}, {"office": [8, 45, 0], "read": [5, 0, 0]}, ["job_desk", "pu_read_5"], 0.0)
 	await tab("自己开店")
@@ -167,6 +223,19 @@ func _run() -> void:
 	await process_frame
 	await press("挂招牌")
 	check(sent({"part": "work", "open": "books"}) == 1, "开店也是两下")
+	# 主线里开的店：门脸有了，挂招牌不要钱，也不说人不在身边
+	await world({"qing": {"id": "shop", "lv": 3, "r": [4, 5, 6], "rev": 5, "perf": 40, "bare": true}}, {"shop": [3, 10, 0]}, ["own_shop"], 0.0)
+	await tab("自己开店")
+	check(not offer("小卖部").disabled, "门脸现成的，兜里没钱也挂得了招牌")
+	for b in all(Papers.Offer):
+		_fits(b)
+	offer("小卖部").pressed.emit()
+	await process_frame
+	await process_frame
+	var said: Array = main.modal_body.find_children("*", "Label", true, false).filter(func(l): return not l.is_queued_for_deletion()).map(func(l): return l.text)
+	check(not said.any(func(l): return l.contains("不在身边") or l.contains("本钱")), "没换行当，不写丢下谁、花多少：%s" % [said])
+	await press("挂招牌")
+	check(sent({"part": "work", "open": "grocer"}) == 1, "招牌挂上")
 	# TA 有店
 	await world({"qing": job, "mei": {"id": "shop", "lv": 5, "shop": {"k": "noodle", "sign": "蘅记面馆", "goods": 1, "guests": 9, "ta": false}}}, {"office": [8, 45, 0]}, ["job_desk"])
 	await tab("自己开店")

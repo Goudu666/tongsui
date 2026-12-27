@@ -10,6 +10,7 @@
 function save(nk: nkruntime.Nakama, logger: nkruntime.Logger, s: LifelineMatch, tick: number): boolean {
   s.lastSaveTick = tick;
   if (s.superseded) return false;
+  if (s.presences.qing || s.presences.mei) s.record.idle = Date.now(); // 走开了多久从这儿数（free_away.ts）
   try {
     s.version = saveLifeline(nk, s.record, s.version);
     return true;
@@ -104,6 +105,7 @@ var matchJoin: nkruntime.MatchJoinFunction<LifelineMatch> = function (ctx, logge
   state = roomPlain(state);
   state.tick = tick;
   worldDelta.forget(); // 进门的人手里没有上一份 WORLD：下一回发整份
+  if (!state.presences.qing && !state.presences.mei) awayBack(state, Date.now());
   for (var i = 0; i < presences.length; i++) {
     var role = roleOf(state.record, presences[i].userId)!;
     // 同一个人换了连接（断线重连、切网络）：新连接顶掉旧的，旧连接的 leave 会被忽略
@@ -139,6 +141,8 @@ var matchJoin: nkruntime.MatchJoinFunction<LifelineMatch> = function (ctx, logge
     var away = roomAway(state, jr);
     if (away) snap.away = away; // 只在进门这一份里带：你不在的时候过了什么
     send(dispatcher, OP.SNAPSHOT, snap, [presences[j]]);
+    var did = awayTell(state, jr);
+    if (did) send(dispatcher, OP.PURSUIT, { away: did }, [presences[j]]);
     if (state.record.left) delete state.record.left[jr];
   }
   state.emptyTicks = 0;
@@ -148,6 +152,7 @@ var matchJoin: nkruntime.MatchJoinFunction<LifelineMatch> = function (ctx, logge
 
 var matchLeave: nkruntime.MatchLeaveFunction<LifelineMatch> = function (ctx, logger, nk, dispatcher, tick, state, presences) {
   state = roomPlain(state);
+  state.record.idle = Date.now();
   for (var i = 0; i < presences.length; i++) {
     var role = roleOf(state.record, presences[i].userId);
     if (role && state.presences[role] && state.presences[role]!.sessionId === presences[i].sessionId) {

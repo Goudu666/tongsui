@@ -1,7 +1,7 @@
 // 工作这条线过一轮（docs/WORK.md）：交代的活、考评、店里的生意、凭旁的本事过坎。没有这些事就照 content/pursuits/work.yaml 的 makes 走。
 
 /** 交代的活交上去那一句：轮着来 */
-var JOB_DONE = ["{人}接过去翻了翻，搁在了最上头。", "天黑以前交的，{人}没再说第二句。", "{人}看完，把下一件也推了过来。", "交上去的时候，{人}正等着。"];
+var JOB_DONE = ["{人}来看了一圈，点了点头。", "天黑以前弄完的，{人}没再说第二句。", "{人}看完，把下一件也说了。", "弄完的时候，{人}正往这边走。", "{人}说，这么快。又看了一眼钟。", "{人}在本子上打了个勾，勾打得挺长。"];
 
 var PURSUIT_JOB: PursuitHooks = {
   round: function (x) {
@@ -10,6 +10,12 @@ var PURSUIT_JOB: PursuitHooks = {
     var till = careerShopRound(x.s, x.c, x.role, x.lv);
     if (x.id !== j.id) return till ? { made: till } : null; // 面馆里颠勺：练的是后厨，账还是店里的
     j.n++;
+    var off = careerOff(x.s, x.c, x.role, k, j, x.lv);
+    if (off) return { made: off };
+    if (j.off) { // 退下来了：没有考评、大日子、对头，也没人派活；大活、难题、跟着学的照样来
+      var more = careerPupil(x.s, x.c, x.role, j, x.lv) || careerGreat(x.s, x.role, k, j, x.lv, x.way) || careerHard(x.s, x.role, k, j, x.lv, x.way) || till;
+      return more ? { made: more } : null;
+    }
     j.perf = Math.round((j.perf + (x.way.lv >= x.lv - 2 ? JOB_PERF.hard : JOB_PERF.easy)) * 10) / 10;
     var big = careerBig(x.s, x.role, k, j, x.lv, x.way);
     if (big) return { made: big };
@@ -34,6 +40,10 @@ var PURSUIT_JOB: PursuitHooks = {
     if (j.n - j.rev >= JOB_REVIEW) return { made: careerReview(x.s, x.c, x.role, k, j, x.lv) };
     var pupil = careerPupil(x.s, x.c, x.role, j, x.lv);
     if (pupil) return { made: pupil };
+    var great = careerGreat(x.s, x.role, k, j, x.lv, x.way);
+    if (great) return { made: great };
+    var fork = careerCrew(x.s, x.role, k, j) || careerHard(x.s, x.role, k, j, x.lv, x.way);
+    if (fork) return { made: careerForkCall(k, x.lv, fork) };
     var t = j.task;
     if (t && t.way === x.way.id && t.n < t.need) {
       t.n++;

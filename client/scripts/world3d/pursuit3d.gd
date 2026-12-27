@@ -265,7 +265,7 @@ func _pore(p: Dictionary, t: float, dir: int) -> void:
 			var top := _beat(u, 0.5, 1.3, 2.6, 3.3)
 			var rub := _beat(u, 2.7, 3.3, 4.0, 4.7)
 			_to(p, -1.0, top, f._on_head(Vector3(-1.15, 1.55, 0.05)), Vector3(0.35, 0.92, -0.10), Vector3(0.1, 0.1, 1.0), Vector3(-1.0, -0.2, 0.6), "palm", "fist")
-			_to(p, -1.0, rub, f._on_head(Vector3(-0.62, -1.10, -0.40)), Vector3(0.70, 0.25, -0.55), Vector3(0.45, 0.0, 0.85), Vector3(-0.75, -0.75, 0.75), "palm", "drape")
+			_to(p, -1.0, rub, f._on_head(Vector3(-0.80, -0.95, -0.30)), Vector3(0.70, 0.25, -0.55), Vector3(0.45, 0.0, 0.85), Vector3(-0.75, -0.75, 0.75), "palm", "drape")
 			f._bend(p, -0.30 * top - 0.06 * rub, 0.0, -0.10 * top, 0.2)
 			_add(p, "neck", Vector3(-0.20 * top, 0.0, 0.22 * rub + 0.08 * rub * sin(u * 6.0)))
 			p.open = 0.85 * _beat(u, 0.9, 1.4, 2.2, 2.8)
@@ -392,7 +392,7 @@ func _strum(p: Dictionary, t: float, dir: int) -> void:
 		"tune":
 			# 调弦：左手去拧弦钮，右手一根一根拨，耳朵贴过去听
 			var turn := sin(u * 3.4)
-			_to(p, 1.0, e, at + g * (Vector3(0.026, Gear.NUT + 0.045, Gear.FACE - 0.012) * H), Vector3(-0.55, 0.75, 0.25), Vector3(-0.55, -0.35, -0.75), Vector3(1.0, -0.6 + 0.2 * turn, 0.0), "pinch", "pinch")
+			_to(p, 1.0, e, at + g * (Vector3(0.026, Gear.NUT + 0.045, Gear.FACE - 0.012) * H), Vector3(-0.10, 0.80, 0.55), Vector3(-0.25, 0.10, -0.95), Vector3(1.0, -0.6 + 0.2 * turn, 0.0), "pinch", "pinch")
 			_to(p, -1.0, e, at + g * (Vector3(0.012 * floorf(sin(u * 1.7) * 2.0) * 0.5, Gear.HOLE - 0.03, Gear.FACE + 0.010 + 0.014 * maxf(0.0, sin(u * 5.0))) * H), Vector3(0.70, -0.58, 0.05), Vector3(0.10, -0.05, -1.0), Vector3(-1.0, 0.05, 0.1), "tips", "tap")
 			_add(p, "neck", Vector3(-0.14 * e, 0.16 * e, -0.20 * e))
 			f._bend(p, -0.10 * e, 0.04 * e, -0.03 * e, 0.0)

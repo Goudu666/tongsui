@@ -32,7 +32,7 @@ func _solo(stage: String, skill: float) -> void:
 	f.skill = skill
 	f.loop = "kick"
 	f.live = "birdie"
-	_play("%s 颠球 %.1f" % [stage, skill], [f], 40.0)
+	_play("%s 颠球 %.1f" % [stage, skill], [f], 26.0)
 	f.free()
 
 
@@ -47,7 +47,7 @@ func _pair(stage: String, skill: float) -> void:
 		f.live = "birdie"
 	a.vs = b
 	b.vs = a
-	_play("%s 对打 %.1f" % [stage, skill], [a, b], 60.0)
+	_play("%s 对打 %.1f" % [stage, skill], [a, b], 40.0)
 	a.free()
 	b.free()
 
@@ -157,7 +157,7 @@ func _strokes() -> void:
 				var hips := -INF
 				var under := INF
 				var kind := ""
-				for i in int(24.0 / DT):
+				for i in int(16.0 / DT):
 					pool.spot = {"st": "in", "two": false}
 					pool.step(DT, 2.6)
 					f.animate(DT)

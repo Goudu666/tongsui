@@ -73,7 +73,7 @@ func _initialize() -> void:
 				_need(_faces(f, "skin") < _faces(plain, "skin"), "%s 盖住的皮没去掉（近看 %s）" % [one, near])
 		if not id.begins_with("folk"):  # 街坊只有台上那份
 			f.sharpen(true)
-			_need(_faces(f, "cloth") > 20000, "%s 近看不是细的那份" % one)
+			_need(_faces(f, "cloth") > (4000 if one.ends_with("_swim") else 20000), "%s 近看不是细的那份" % one)      # 泳衣贴身、没有褶子和口袋，做出来一共就四千多面
 			f.sharpen(false)
 		_need(_faces(f, "cloth") < 20000, "%s 台上还穿着细的那份" % one)
 		for loop: String in ["", "sit", "read"]:

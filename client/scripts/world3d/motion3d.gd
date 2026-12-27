@@ -2514,7 +2514,10 @@ func _leg_ik(p: Dictionary, n: String, sg: float, foot: Vector3, pitch: float, t
 	var tx := wrapf(atan2(d.z, d.y) - atan2(ez, ey * cos(tz)), -PI, PI)
 	p["th_" + n] = Vector3(tx, ty, tz)
 	p["kn_" + n] = Vector3(k, 0, 0)
-	p["an_" + n] = Vector3(pitch - tx - k - (hp.x - clampf(hp.x, -0.2, 0.2)) - float(p.get("tip", 0.0)), 0, -tz - hp.z)     # 弯腰弯得深（撑膝盖、起蹲），脚踝要抬回来，脚底才是平的
+	# 脚踝把胯和腿转过的都转回来，脚底才平。胯一歪一拧，几个角直接相加就不准了，脚尖会扎进地里，所以按转动来算
+	var leg := hb * Basis.from_euler(p["th_" + n]) * Basis(Vector3.RIGHT, k)
+	var flat := Basis(Vector3.UP, sg * toe_out) * Basis(Vector3.RIGHT, pitch - float(p.get("tip", 0.0)))
+	p["an_" + n] = (leg.inverse() * flat).get_euler()
 
 
 # ----------------------------------------------------------------------

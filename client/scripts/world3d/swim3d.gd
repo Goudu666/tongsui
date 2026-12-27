@@ -197,7 +197,7 @@ func play(p: Dictionary, t: float, dir: int) -> void:
 	p.lay = (0.0 if kind == "wade" else (-1.0 if kind == "back" else 1.0)) * g
 	var up := smoothstep(0.50, 1.40, wet)                      # 刚落水：从水底下冒上来
 	var chin := (float(f.j.neck.position.y + f.j.chest.position.y + f.j.spine.position.y) if f.j.has("chest") else 0.30 * H)
-	p.sink = lerpf(chin - 0.035 * H + 0.012 * H * sin(wet * 2.6), {"crawl": 0.016, "back": 0.055, "paddle": 0.065, "wade": 0.13}.get(kind, 0.028) * H, g) + (1.0 - up) * 0.42 * H
+	p.sink = lerpf(chin - 0.035 * H + 0.012 * H * sin(wet * 2.6), {"crawl": 0.006, "back": 0.055, "paddle": 0.065, "wade": 0.13}.get(kind, 0.028) * H, g) + (1.0 - up) * 0.42 * H
 	# 上身抬起来换气：抬的是肩膀，不是把人掀出水面。肩膀还在原来那么高，胯跟着往下沉，腿就不会翘到水上来
 	p.sink += maxf(0.0, -_row[3] - _row[6] * 0.5 - 0.06) * 0.15 * H * g
 	p.yaw = yaw

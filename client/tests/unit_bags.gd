@@ -23,6 +23,10 @@ func _initialize() -> void:
 			root.add_child(f)
 			f.build(who.get_slice("_", 0), who.get_slice("_", 1), {"season": season})
 			f.set_process(false)
+			if season == "swim":        # 下水不背包
+				_need(f.bag == null, "%s 背着包就下水了" % f.wearing)
+				f.free()
+				continue
 			var b: RefCounted = Bags.wear(f)
 			if f.wearing in Bags.OWN:
 				_need(b == null, "%s 自己就带着包，不该再挂一只" % f.wearing)

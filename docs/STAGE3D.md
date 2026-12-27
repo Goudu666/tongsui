@@ -332,6 +332,8 @@ godot --headless --path client -s ../tools/art/pack_props.gd -- --in=$PWD/tools/
 - 玻璃后头的水（水族馆 `aquarium3d.gd`）：`aqua.gdshader` 一份料管水、沙、礁、鱼；`water=1` 是最后头那面水，`swim=1` 是会游的一群（`ring` 圈心、`oval` 半径、`pace` 快慢，每条的相位写在 MultiMesh 的自定义数据里）。`aqua_glow.gdshader` 是叠加的水母和地上的水光。
 - 场景脚本里写了 `develop(post)` 的，`Look.dress` 之后会叫它一声，改这张图自己的调色。只在整张都在屋里、光很怪的图上用。
 - 冬天的树（`twig3d.gd`）：`_tree`、海河的柳、`shore3d` 的 `willow`、校园的银杏都把主枝交给 `Twigs.grow(self, limbs, 大小, 种类)`，入冬那一下才长出来，别的季节不花一点。新写的树照样交一份，不然冬天就是几根锯断的棍子。
+- 成排的树（`shore3d.grove`）：叶片只插在朝镜头的半边，所以每棵最多偏三十来度，摆法一律走 `stand(t)`，别自己写转角。
+- 假山上的跌水、池子（动物园）：`cascade.gdshader`，`still=1` 是池子，`ln` 是这道水多长，落到底的一截自动起白沫。下雪就冻住。
 - 普通的图后头也能垫一片烘好的山：`Vista.backdrop(self, "名字")`（公园、乡下、海边在用），自己的 `set_season`、`air` 里转告它。`thick_k` 管淡多少，`land("terrace", 高度)` 开梯田，`PLACES` 的 `pagodas` 立塔，`woods` 管树从多远长到多远
 - 圆身子的东西（马、草卷）用 `place3d.gd` 的 `loft`：一串圆环连起来，两头自己封上，描边一起出。白东西放远了会被「明度分组」压成灰，给那份材质设 `keep`（毡房、羊）。
 

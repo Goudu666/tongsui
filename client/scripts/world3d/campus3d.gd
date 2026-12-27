@@ -168,7 +168,7 @@ func _trees() -> void:
 		for t: Array in set_of[1]:
 			if (t[0] as Vector3).z < -15.0:
 				continue
-			var xf := Transform3D(Basis(Vector3.UP, float(t[2]) * 0.35).scaled(Vector3.ONE * float(t[1])), t[0])      # 和 grove 里摆树的转法一样
+			var xf := stand(t)
 			for l: Array in (set_of[2] as Array)[t[3]].limbs:
 				bare.append([xf * (l[0] as PackedVector3Array), l[1], l[2]])
 		Twigs.grow(self, bare, 0.8, "ginkgo")

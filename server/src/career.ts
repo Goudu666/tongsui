@@ -16,7 +16,7 @@ interface CareerDef {
   beats: { who: CareerWho; lv: number; text: string[]; a: CareerSide; b: CareerSide }[];
 }
 interface CareerShop { id: string; name: string; sign: string; need: CareerNeed; cost: number; also?: string; goods: { title: string; text: string }[]; guests: string[] }
-interface Content { work?: { careers: CareerDef[]; shops: CareerShop[] } }
+interface Content { work?: { careers: CareerDef[]; shops: CareerShop[]; /** 只有停下来干活才打得上的标记 */ gives: string[] } }
 
 /** 一份工作。换一行就从头来一份（级数记在 Person.pursuits 里，不丢） */
 interface CareerJob {
@@ -197,7 +197,7 @@ function careerOpenCant(s: LifeState, c: Content, role: Role, kind: string): str
   if (lifeHasFlag(p, "left_city") && !lifeHasFlag(p, "came_back")) return "人在外地，回来再开";
   if (p.job && p.job.shop && now.id === "shop") return p.job.shop.k === kind ? "正开着" : "先守好这一间";
   if (!careerMeets(p, k.need)) return k.need.say;
-  if (p.money < k.cost) return "本钱要 " + k.cost;
+  if (p.money < k.cost) return "本钱还差一点";
   return null;
 }
 

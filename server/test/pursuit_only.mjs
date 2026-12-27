@@ -11,6 +11,7 @@ export function pursuitOnly(C) {
     for (const f of k.gives ?? []) made.add(f); // 口子里发的（考了头名、登了论文）
     for (const w of k.ways) for (const m of w.makes) { made.add(`pm_${k.id}_${m.id}`); for (const f of m.flags ?? []) made.add(f); }
   }
+  for (const f of C.work.gives) made.add(f); // 停下来干活打的（career.ts）
   const all = [...C.events, ...C.story.events], from = new Map(), give = (f, e, o) => from.set(f, [...(from.get(f) ?? []), { e, o }]);
   for (const e of all) {
     for (const o of e.options) for (const f of [...(o.effects.flags ?? []), ...(o.effects.flagsIf ?? []).flatMap((w) => w.add), ...(o.check?.success?.flags ?? []), ...(o.check?.fail?.flags ?? [])]) give(f, e, o);

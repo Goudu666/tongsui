@@ -208,6 +208,12 @@ func _ta_here() -> bool:
 	return T.dict(m.last_world.get("actors")).get(_other()) != null and not m.partner_gone(T.dict(m.last_world.get("actors")), m.my_role, _other())
 
 
+## 第几级怎么叫。工作挑过路的，八级往上各叫各的（parts/work.gd）
+func _rank(h: Dictionary, lv: int) -> String:
+	var w := part("work")
+	return w.rank(str(h.get("id", "")), lv, w.mine()) if str(h.get("line", "")) == "work" and lv > 0 else T.rank(h, lv)
+
+
 func _hobbies() -> Array:
 	return T.hobbies(m.content).filter(func(h): return T.shown(h, _age(), _flags()))
 
@@ -373,7 +379,7 @@ func _hear_levels() -> void:
 		_lv_was[id] = lv
 		if was == null or lv <= int(was) or on():
 			continue
-		m._toast("%s %d 级了，%s" % [str(T.hobby(m.content, id).get("name", "")), lv, T.rank(T.hobby(m.content, id), lv)])
+		m._toast("%s %d 级了，%s" % [str(T.hobby(m.content, id).get("name", "")), lv, _rank(T.hobby(m.content, id), lv)])
 
 
 ## 长卷来了一条：TA 练到了几级、做成了什么；收场那一句两个人都看
@@ -595,7 +601,7 @@ func _lay(delta: float) -> void:
 	strip.head = str(h.get("name", "挑一样"))
 	strip.doing = T.doing(m.content, me) if not me.is_empty() else ("停着手" if id != "" else "")
 	strip.lv = int(row[0])
-	strip.rank = T.rank(h, int(row[0])) if not h.is_empty() else ""
+	strip.rank = _rank(h, int(row[0])) if not h.is_empty() else ""
 	if row.size() > 3 and int(row[3]) > 0:
 		strip.rank = "功夫第 %d 层" % int(row[3])
 	strip.sub = "右下角挑" if h.is_empty() else (T.grown(m.content, _age()) if int(row[2]) == 1 else T.pct_text(row))
@@ -901,7 +907,9 @@ func _fill_lines(box: VBoxContainer, c: Color) -> void:
 			if T.level(mine, str(h.id)) > T.level(mine, str(top.id)):
 				top = h
 		var lv := T.level(mine, str(top.id))
-		var t := Bits.Tab.new(str(l.mark), str(l.name), "%s %d 级" % [str(top.name), lv] if lv > 0 else "还没碰过", c, line == _line)
+		var own := part(str(l.get("page", "")))
+		var say := "%s %d 级" % [str(top.name), lv] if lv > 0 else "还没碰过"
+		var t := Bits.Tab.new(str(l.mark), str(l.name), own.line_sub() if own != null and own.has_method("line_sub") else say, c, line == _line)
 		t.pressed.connect(func():
 			_line = line
 			_pick = _best(its)
@@ -934,6 +942,14 @@ func fill_hobbies(box: VBoxContainer) -> void:
 	var lv := int(row[0])
 	var prog := _Progress.new(c, row, str(hob.get("name", "")), T.rank(hob, lv), T.next_open(hob, lv, _age(), _flags()), T.row(theirs, _pick) if _ta_here() else [], _name(), T.grown(m.content, _age()) if int(row[2]) == 1 else T.pct_text(row))
 	box.add_child(prog)
+	fill_ways(box)
+
+
+## 手上挑着的这一样有哪几种做法，连底下那排小按钮
+func fill_ways(box: VBoxContainer) -> void:
+	var c := _color()
+	var hob := T.hobby(m.content, _pick)
+	var lv := T.level(mine, _pick)
 	var grid := GridContainer.new()
 	grid.columns = 4
 	grid.add_theme_constant_override("h_separation", 10)

@@ -46,7 +46,7 @@ const HEIRLOOM_MAX_BONUS = 0.5;
 // 开局从上一世带来的钱，老物件和家业加起来的上限。买房那条线很陡（十块钱在线附近差十来个点），钱得是这辈子挣的
 const LEGACY_MAX_MONEY = 10;
 // 传承的规则（server/src/legacy.ts）按名字读的标记：接了家业、找工作那一关走的路。内容里改了名，家业和小传会悄悄失效
-const LEGACY_ENGINE_FLAGS = ["took_over", "job_desk", "job_teach", "job_univ", "job_lab", "job_trade", "job_craft", "job_labor", "job_odd"];
+const LEGACY_ENGINE_FLAGS = ["took_over", "job_desk", "job_teach", "job_univ", "job_lab", "job_trade", "job_craft", "job_labor", "job_cook", "job_news", "job_art", "job_coach", "job_med", "job_odd"];
 // 人生结束时规则算出来的标记（legacyDerive），结局和街坊记住的事可以读；出生时带上的 leg_any / leg_house（legacyBirth）
 const LEGACY_DERIVED_FLAGS = ["x_same_year", "x_opposites", "x_many_mirrors", "x_same_trade", "x_plain_life", "x_promises_kept"];
 const LEGACY_BIRTH_FLAGS = ["leg_any", "leg_house"];

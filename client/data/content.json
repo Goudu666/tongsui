@@ -1,5 +1,5 @@
 {
- "version": "8d9c23fee67a",
+ "version": "962cc028c3b4",
  "drama": {
   "recall": {
    "letter": {
@@ -12966,6 +12966,230 @@
      ]
     },
     {
+     "id": "up_cook",
+     "text": "邱师傅让你上了二灶",
+     "score": {
+      "body": 0.6,
+      "mind": 0.4
+     },
+     "min": 7.8,
+     "requires": {
+      "flags": [
+       "job_cook"
+      ],
+      "notFlags": [
+       "own_shop",
+       "own_stall",
+       "no_job",
+       "laid_off",
+       "rank1"
+      ]
+     },
+     "lock": "不是你这一行",
+     "hide": true,
+     "joins": "up_desk",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rank1"
+      ]
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "pu_cook_5"
+       ],
+       "d": -0.2
+      }
+     ]
+    },
+    {
+     "id": "up_news",
+     "text": "当上首席记者",
+     "score": {
+      "mind": 0.6,
+      "charm": 0.4
+     },
+     "min": 8.8,
+     "requires": {
+      "flags": [
+       "job_news"
+      ],
+      "notFlags": [
+       "own_shop",
+       "own_stall",
+       "no_job",
+       "laid_off",
+       "rank1"
+      ]
+     },
+     "lock": "不是你这一行",
+     "hide": true,
+     "joins": "up_desk",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rank1"
+      ]
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "pu_news_5"
+       ],
+       "d": -0.2
+      }
+     ]
+    },
+    {
+     "id": "up_art",
+     "text": "画出了自己的样子",
+     "score": {
+      "mind": 0.6,
+      "charm": 0.4
+     },
+     "min": 8.6,
+     "requires": {
+      "flags": [
+       "job_art"
+      ],
+      "notFlags": [
+       "own_shop",
+       "own_stall",
+       "no_job",
+       "laid_off",
+       "rank1"
+      ]
+     },
+     "lock": "不是你这一行",
+     "hide": true,
+     "joins": "up_desk",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rank1"
+      ]
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "pu_art_5"
+       ],
+       "d": -0.2
+      }
+     ]
+    },
+    {
+     "id": "up_coach",
+     "text": "接下一个队，当主教练",
+     "score": {
+      "body": 0.6,
+      "charm": 0.4
+     },
+     "min": 8,
+     "requires": {
+      "flags": [
+       "job_coach"
+      ],
+      "notFlags": [
+       "own_shop",
+       "own_stall",
+       "no_job",
+       "laid_off",
+       "rank1"
+      ]
+     },
+     "lock": "不是你这一行",
+     "hide": true,
+     "joins": "up_desk",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rank1"
+      ]
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "pu_coach_5"
+       ],
+       "d": -0.2
+      }
+     ]
+    },
+    {
+     "id": "up_med",
+     "text": "考过主治医",
+     "score": {
+      "mind": 1
+     },
+     "min": 9.2,
+     "requires": {
+      "flags": [
+       "job_med"
+      ],
+      "notFlags": [
+       "own_shop",
+       "own_stall",
+       "no_job",
+       "laid_off",
+       "rank1"
+      ]
+     },
+     "lock": "不是你这一行",
+     "hide": true,
+     "joins": "up_desk",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rank1"
+      ]
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "pu_med_5"
+       ],
+       "d": -0.2
+      }
+     ]
+    },
+    {
      "id": "up_away",
      "text": "在外地站住了脚",
      "score": {
@@ -13102,6 +13326,11 @@
        "job_odd",
        "job_univ",
        "job_lab",
+       "job_cook",
+       "job_news",
+       "job_art",
+       "job_coach",
+       "job_med",
        "rank1",
        "rank2"
       ]
@@ -13166,6 +13395,11 @@
        "job_odd",
        "job_univ",
        "job_lab",
+       "job_cook",
+       "job_news",
+       "job_art",
+       "job_coach",
+       "job_med",
        "rank1",
        "rank2"
       ]
@@ -13233,6 +13467,11 @@
        "job_odd",
        "job_univ",
        "job_lab",
+       "job_cook",
+       "job_news",
+       "job_art",
+       "job_coach",
+       "job_med",
        "rank1",
        "rank2"
       ]
@@ -13805,6 +14044,266 @@
         "sk_license"
        ],
        "d": -8
+      }
+     ]
+    },
+    {
+     "id": "top_cook",
+     "text": "掌勺，后厨听你的",
+     "score": {
+      "body": 0.4,
+      "charm": 0.6
+     },
+     "min": 8.8,
+     "requires": {
+      "flags": [
+       "job_cook",
+       "rank1"
+      ],
+      "notFlags": [
+       "own_shop",
+       "own_stall",
+       "no_job",
+       "laid_off",
+       "rank2"
+      ]
+     },
+     "lock": "不是你这一行",
+     "hide": true,
+     "joins": "top_desk",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rank2"
+      ]
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "pu_cook_6"
+       ],
+       "d": -0.2
+      },
+      {
+       "flags": [
+        "pu_cook_7"
+       ],
+       "d": -0.2
+      }
+     ]
+    },
+    {
+     "id": "top_news",
+     "text": "当编辑部主任",
+     "score": {
+      "mind": 0.6,
+      "charm": 0.4
+     },
+     "min": 9.2,
+     "requires": {
+      "flags": [
+       "job_news",
+       "rank1"
+      ],
+      "notFlags": [
+       "own_shop",
+       "own_stall",
+       "no_job",
+       "laid_off",
+       "rank2"
+      ]
+     },
+     "lock": "不是你这一行",
+     "hide": true,
+     "joins": "top_desk",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rank2"
+      ]
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "pu_news_6"
+       ],
+       "d": -0.2
+      },
+      {
+       "flags": [
+        "pu_news_7"
+       ],
+       "d": -0.2
+      }
+     ]
+    },
+    {
+     "id": "top_art",
+     "text": "当上美术主任",
+     "score": {
+      "mind": 0.5,
+      "charm": 0.5
+     },
+     "min": 9.1,
+     "requires": {
+      "flags": [
+       "job_art",
+       "rank1"
+      ],
+      "notFlags": [
+       "own_shop",
+       "own_stall",
+       "no_job",
+       "laid_off",
+       "rank2"
+      ]
+     },
+     "lock": "不是你这一行",
+     "hide": true,
+     "joins": "top_desk",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rank2"
+      ]
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "pu_art_6"
+       ],
+       "d": -0.2
+      },
+      {
+       "flags": [
+        "pu_art_7"
+       ],
+       "d": -0.2
+      }
+     ]
+    },
+    {
+     "id": "top_coach",
+     "text": "当上总教练",
+     "score": {
+      "body": 0.4,
+      "charm": 0.6
+     },
+     "min": 9,
+     "requires": {
+      "flags": [
+       "job_coach",
+       "rank1"
+      ],
+      "notFlags": [
+       "own_shop",
+       "own_stall",
+       "no_job",
+       "laid_off",
+       "rank2"
+      ]
+     },
+     "lock": "不是你这一行",
+     "hide": true,
+     "joins": "top_desk",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rank2"
+      ]
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "pu_coach_6"
+       ],
+       "d": -0.2
+      },
+      {
+       "flags": [
+        "pu_coach_7"
+       ],
+       "d": -0.2
+      }
+     ]
+    },
+    {
+     "id": "top_med",
+     "text": "当上科主任",
+     "score": {
+      "mind": 0.7,
+      "charm": 0.3
+     },
+     "min": 9.5,
+     "requires": {
+      "flags": [
+       "job_med",
+       "rank1"
+      ],
+      "notFlags": [
+       "own_shop",
+       "own_stall",
+       "no_job",
+       "laid_off",
+       "rank2"
+      ]
+     },
+     "lock": "不是你这一行",
+     "hide": true,
+     "joins": "top_desk",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rank2"
+      ]
+     },
+     "eraLines": [
+      {
+       "flags": [
+        "pu_med_6"
+       ],
+       "d": -0.2
+      },
+      {
+       "flags": [
+        "pu_med_7"
+       ],
+       "d": -0.2
       }
      ]
     },
@@ -18587,6 +19086,11 @@
      "send_home",
      "job_trade",
      "job_odd",
+     "job_cook",
+     "job_news",
+     "job_art",
+     "job_coach",
+     "job_med",
      "own_shop",
      "own_stall",
      "no_job",
@@ -21059,7 +21563,12 @@
      "own_shop",
      "own_stall",
      "job_trade",
-     "job_odd"
+     "job_odd",
+     "job_cook",
+     "job_news",
+     "job_art",
+     "job_coach",
+     "job_med"
     ],
     "minClose": 25,
     "ta": {
@@ -26090,6 +26599,11 @@
      "job_craft",
      "job_labor",
      "job_odd",
+     "job_cook",
+     "job_news",
+     "job_art",
+     "job_coach",
+     "job_med",
      "left_city",
      "own_shop",
      "own_stall",
@@ -26210,6 +26724,11 @@
      "job_craft",
      "job_labor",
      "job_odd",
+     "job_cook",
+     "job_news",
+     "job_art",
+     "job_coach",
+     "job_med",
      "job_succeed",
      "left_city",
      "own_shop",
@@ -45485,6 +46004,11 @@
        "job_odd",
        "job_univ",
        "job_lab",
+       "job_cook",
+       "job_news",
+       "job_art",
+       "job_coach",
+       "job_med",
        "rank1",
        "rank2"
       ]
@@ -45665,6 +46189,11 @@
        "job_odd",
        "job_univ",
        "job_lab",
+       "job_cook",
+       "job_news",
+       "job_art",
+       "job_coach",
+       "job_med",
        "rank1",
        "rank2"
       ]
@@ -45845,6 +46374,11 @@
        "job_odd",
        "job_univ",
        "job_lab",
+       "job_cook",
+       "job_news",
+       "job_art",
+       "job_coach",
+       "job_med",
        "rank1",
        "rank2"
       ]
@@ -46026,6 +46560,11 @@
        "job_odd",
        "job_univ",
        "job_lab",
+       "job_cook",
+       "job_news",
+       "job_art",
+       "job_coach",
+       "job_med",
        "rank1",
        "rank2"
       ]
@@ -53559,6 +54098,1330 @@
    ],
    "resonance": null,
    "dissonance": null,
+   "catches": []
+  },
+  {
+   "id": "wj_shop_wind",
+   "kind": "solo",
+   "stage": "young",
+   "seasons": [],
+   "weight": 2,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 23,
+    "maxAge": 29,
+    "flags": [
+     "wk_open"
+    ],
+    "notFlags": [
+     "shop_closed"
+    ]
+   },
+   "title": "少了一块",
+   "text": "夜里一场大风，招牌刮走半边。早上来的人站在门口念，念出来的是另一家店。",
+   "options": [
+    {
+     "id": "chase",
+     "text": "顺着风的方向去找",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "body": 0.4,
+       "mood": 4,
+       "energy": -6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "在三条街外的鸡窝顶上找着了。鸡不让拿，换了两把米。"
+    },
+    {
+     "id": "write",
+     "text": "拿粉笔先把字补上",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.4,
+       "mood": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "粉笔字挂了一个月。换新招牌那天，有人站在底下找原来那几个字。"
+    },
+    {
+     "id": "keep",
+     "text": "就叫这个名，挺好",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.5,
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "过了半年，真有人写信来，信封上写的就是那半个名字。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "jobshop.1",
+   "catches": []
+  },
+  {
+   "id": "wj_shop_wrong",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 2,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 30,
+    "maxAge": 54,
+    "flags": [
+     "wk_open"
+    ],
+    "notFlags": [
+     "shop_closed"
+    ]
+   },
+   "title": "半夜拍门",
+   "text": "后半夜有人拍门板，要的东西你这儿从来不卖。门缝里看，是个抱着孩子的人。",
+   "options": [
+    {
+     "id": "open",
+     "text": "先开门，让进来坐",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.4,
+       "mood": 5,
+       "energy": -8
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "孩子睡着了，大人也睡着了。你坐在柜台后头，坐到天亮。"
+    },
+    {
+     "id": "run",
+     "text": "披上衣裳替人去买",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "body": 0.3,
+       "mood": 6,
+       "energy": -12
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "买回来，人已经把你的炉子添旺了，地也扫了。"
+    },
+    {
+     "id": "stock",
+     "text": "指路，天亮就去进货",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.4
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "money": 2
+     },
+     "after": "货进来搁了两年，落了灰。有一天又有人半夜拍门。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "jobshop.2",
+   "catches": []
+  },
+  {
+   "id": "wj_shop_paper",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 2,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 30,
+    "maxAge": 57,
+    "flags": [
+     "wk_goods"
+    ],
+    "notFlags": [
+     "shop_closed"
+    ]
+   },
+   "title": "上了报",
+   "text": "报上登了你的店，豆腐块大小。电话响了一上午，头一个打来的，说地址印错了。",
+   "options": [
+    {
+     "id": "fix",
+     "text": "去错的那个地址贴张条",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.4,
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "money": 3
+     },
+     "after": "条上写着往前走二百步。有人真数了，进门说，二百一十三步。"
+    },
+    {
+     "id": "frame",
+     "text": "剪下来，镶进镜框",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mood": 8
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "镜框挂得有点歪。来的人都先歪着头看一眼。"
+    },
+    {
+     "id": "move",
+     "text": "去看看那个地址空不空",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.4
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "money": 5
+     },
+     "after": "空着。房东也看了报，正站在门口等人来租。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "jobgoods.1",
+   "catches": []
+  },
+  {
+   "id": "wj_shop_last",
+   "kind": "solo",
+   "stage": "old",
+   "seasons": [],
+   "weight": 2,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 62,
+    "maxAge": 76,
+    "flags": [
+     "wk_open"
+    ],
+    "notFlags": [
+     "shop_closed"
+    ]
+   },
+   "title": "上门板",
+   "text": "末一天。老主顾一个个进来，手里都没空着。",
+   "options": [
+    {
+     "id": "give",
+     "text": "架上的东西随便拿",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 10
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "架子空了，柜台上多出来一堆鸡蛋、点心和一只活鸡。"
+    },
+    {
+     "id": "key",
+     "text": "钥匙交给伙计",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 8,
+       "charm": 0.2
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rx_wj_heir"
+      ]
+     },
+     "after": "第二天你起了个大早，走到门口，才想起门不归你开了。"
+    },
+    {
+     "id": "late",
+     "text": "再开一天",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": 7
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "money": 2
+     },
+     "after": "又开了一天，又一天。上门板的那块地，磨出一道新的印子。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "jobshop.3",
+   "catches": []
+  },
+  {
+   "id": "wj_shop_heir",
+   "kind": "solo",
+   "stage": "old",
+   "seasons": [],
+   "weight": 2,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 66,
+    "maxAge": 84,
+    "flags": [
+     "rx_wj_heir"
+    ]
+   },
+   "title": "换了灯",
+   "text": "伙计把店里的灯换成了白的，柜台也挪了。你站在从前站的地方。",
+   "options": [
+    {
+     "id": "sit",
+     "text": "找个凳子坐下看",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.2,
+       "mood": 9
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "凳子还是那张，短一条腿的那张。伙计说，扔了三回，都没舍得。"
+    },
+    {
+     "id": "buy",
+     "text": "排队，买一样",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.2,
+       "mood": 11
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "轮到你，伙计低着头问要点什么。抬起头来，找零的手停住了。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "jobshop.4",
+   "catches": []
+  },
+  {
+   "id": "wj_two_price",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 3,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 30,
+    "maxAge": 56,
+    "flags": [
+     "wk_two"
+    ],
+    "notFlags": [
+     "p_estranged",
+     "shop_closed"
+    ]
+   },
+   "title": "两个价",
+   "text": "同一样东西，你说一个价，TA 说一个价。买东西的人看看你，又看看柜台那头。",
+   "options": [
+    {
+     "id": "low",
+     "text": "按 TA 说的来",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 2
+      },
+      "other": {
+       "mood": 5
+      },
+      "bond": {
+       "close": 3
+      },
+      "flags": []
+     },
+     "after": "晚上算账，两个人都少写了一笔，差的正好一样多。"
+    },
+    {
+     "id": "middle",
+     "text": "猜拳，谁赢听谁的",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {
+       "mood": 6
+      },
+      "bond": {
+       "close": 2,
+       "sync": 2
+      },
+      "flags": []
+     },
+     "after": "买东西的人也伸了手。三个人出的一样，重来。"
+    },
+    {
+     "id": "gift",
+     "text": "不卖了，送人家",
+     "tags": [
+      "solitude"
+     ],
+     "cost": 1,
+     "effects": {
+      "self": {
+       "charm": 0.4,
+       "mood": 4
+      },
+      "other": {},
+      "bond": {
+       "close": 1
+      },
+      "flags": []
+     },
+     "after": "过了些天，那人送来一篮子桃，又问，这个你俩算多少钱。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "jobtwo.1",
+   "catches": []
+  },
+  {
+   "id": "wj_two_bed",
+   "kind": "solo",
+   "stage": "old",
+   "seasons": [],
+   "weight": 3,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 62,
+    "maxAge": 78,
+    "flags": [
+     "wk_two"
+    ],
+    "notFlags": [
+     "p_estranged"
+    ]
+   },
+   "title": "旧账本",
+   "text": "翻出头一年的账本。一页你的字，一页 TA 的字。",
+   "options": [
+    {
+     "id": "read",
+     "text": "一人念一页",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 9
+      },
+      "other": {
+       "mood": 6
+      },
+      "bond": {
+       "close": 3
+      },
+      "flags": []
+     },
+     "after": "念到腊月二十九，两个人都停了一下。那天一样也没卖出去。"
+    },
+    {
+     "id": "sum",
+     "text": "从头再算一遍",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.2,
+       "mood": 6
+      },
+      "other": {},
+      "bond": {
+       "close": 2
+      },
+      "flags": []
+     },
+     "after": "算到半夜，多出来一块糖钱。谁也想不起是怎么来的，买了糖。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "jobtwo.2",
+   "catches": []
+  },
+  {
+   "id": "wj_rival_go",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 2,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 31,
+    "maxAge": 55,
+    "flags": [
+     "wk_rival"
+    ]
+   },
+   "title": "楼下那个人",
+   "text": "跟你争了这些年的那个人明天要调走。今晚站在你家楼下，拎着两瓶酒，没上来。",
+   "options": [
+    {
+     "id": "up",
+     "text": "下去把人拽上来",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.4,
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rx_wj_rival"
+      ]
+     },
+     "after": "喝到后来才说，头一天上班，那把椅子是给你留的。"
+    },
+    {
+     "id": "stairs",
+     "text": "坐在楼梯上喝完",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 8,
+       "energy": -8
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rx_wj_rival"
+      ]
+     },
+     "after": "灯一会儿灭了，两个人轮着跺脚。楼上有人开门看了看，又关上了。"
+    },
+    {
+     "id": "bet",
+     "text": "再约一个十年后的输赢",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.4,
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rx_wj_rival",
+       "rx_wj_bet"
+      ]
+     },
+     "after": "写在烟盒纸上，一人撕了一半。你那半夹在工作证里。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "jobrival.1",
+   "catches": []
+  },
+  {
+   "id": "wj_rival_old",
+   "kind": "solo",
+   "stage": "old",
+   "seasons": [],
+   "weight": 2,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 60,
+    "maxAge": 76,
+    "flags": [
+     "rx_wj_rival"
+    ]
+   },
+   "title": "对面坐下来的",
+   "text": "公园里摆着棋。对面坐下一个人，先咳了一声。",
+   "options": [
+    {
+     "id": "play",
+     "text": "让你先走",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 10
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rx_wj_rival_end"
+      ]
+     },
+     "after": "下到天黑，谁也没赢。约了明天，还是这张桌子。"
+    },
+    {
+     "id": "settle",
+     "text": "先把当年那笔算清",
+     "requires": {
+      "flags": [
+       "rx_wj_bet"
+      ]
+     },
+     "lock": "当年没约过输赢",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.2,
+       "mood": 10
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rx_wj_rival_end"
+      ]
+     },
+     "after": "两半烟盒纸对上了。算下来差一分，谁都说是自己输。"
+    },
+    {
+     "id": "tea",
+     "text": "把茶缸子推过去",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 9
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rx_wj_rival_end"
+      ]
+     },
+     "after": "茶缸子推过来，又推过去，里头的茶一口没少。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "jobrival.2",
+   "catches": []
+  },
+  {
+   "id": "wj_pal_hands",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 2,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 31,
+    "maxAge": 57,
+    "flags": [
+     "wk_pal"
+    ]
+   },
+   "title": "主桌",
+   "text": "老搭档嫁闺女，非让你坐主桌。司仪念错了，念成是你家的喜事，底下鼓了掌。",
+   "options": [
+    {
+     "id": "stand",
+     "text": "站起来鞠个躬",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.5,
+       "mood": 7
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "照片洗出来，主桌那张，你笑得比新郎还厉害。"
+    },
+    {
+     "id": "toast",
+     "text": "端着杯子去各桌认错",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.4,
+       "mood": 5,
+       "energy": -6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "认到第九桌，没人记得是认什么错，都来碰杯。"
+    },
+    {
+     "id": "gift",
+     "text": "红包悄悄再添一份",
+     "tags": [
+      "gentle"
+     ],
+     "cost": 3,
+     "effects": {
+      "self": {
+       "mood": 8
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "过年时红包原样回来了，里头多夹了一张合影。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "jobpal.1",
+   "catches": []
+  },
+  {
+   "id": "wj_pal_old",
+   "kind": "solo",
+   "stage": "old",
+   "seasons": [],
+   "weight": 2,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 60,
+    "maxAge": 74,
+    "flags": [
+     "wk_pal"
+    ]
+   },
+   "title": "两把椅子",
+   "text": "单位要拆了。老搭档打电话来，问那两把椅子要不要。",
+   "options": [
+    {
+     "id": "carry",
+     "text": "去，一人扛一把",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "body": 0.2,
+       "mood": 10,
+       "energy": -8
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "走到半路累了，正好，一人一把，坐下歇着。"
+    },
+    {
+     "id": "swap",
+     "text": "换着拿，你坐我那把",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 11
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "坐下去，椅子面磨出来的坑，是另一个人的。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "jobpal.2",
+   "catches": []
+  },
+  {
+   "id": "wj_star_photo",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 1,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 30,
+    "maxAge": 52,
+    "flags": [
+     "wk_star3"
+    ]
+   },
+   "title": "光荣榜",
+   "text": "你的照片贴在大门口，进门的人都看得见。第三天早上，照片上多了两撇胡子。",
+   "options": [
+    {
+     "id": "leave",
+     "text": "留着，挺像",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.4,
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "换届的时候榜撤了，看门的大爷把那张揭下来，自己贴在了屋里。"
+    },
+    {
+     "id": "match",
+     "text": "照着留两撇来上班",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.5,
+       "mood": 8
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "到中午，屋里有四个人都留上了，拿笔画的。"
+    },
+    {
+     "id": "find",
+     "text": "挨个看谁手上有墨",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.4,
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "找了一圈，墨在自己袖口上。前一天写标语蹭的。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "jobstar.1",
+   "catches": []
+  },
+  {
+   "id": "wj_lead_list",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 3,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 31,
+    "maxAge": 55,
+    "flags": [
+     "wk_lead"
+    ],
+    "notFlags": [
+     "laid_off",
+     "no_job"
+    ]
+   },
+   "title": "少一个",
+   "text": "上头给了张单子，说你手底下的人要少一个。那栏空着，等你填。",
+   "options": [
+    {
+     "id": "refuse",
+     "text": "空着交回去",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.5,
+       "mood": 2,
+       "energy": -6
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rx_wj_kept"
+      ]
+     },
+     "after": "上头来了三回电话，后来不来了。那栏一直空到年底。"
+    },
+    {
+     "id": "share",
+     "text": "大伙一人少拿一点",
+     "tags": [
+      "responsible"
+     ],
+     "cost": 3,
+     "effects": {
+      "self": {
+       "charm": 0.4,
+       "mood": 3
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rx_wj_kept"
+      ]
+     },
+     "after": "发钱那天，信封都薄了一点。没人问，桌上多了一包喜糖。"
+    },
+    {
+     "id": "self",
+     "text": "填上自己的名字",
+     "tags": [
+      "solitude"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rx_wj_kept"
+      ]
+     },
+     "after": "单子在桌上搁了一夜。早上来，那栏让人拿笔涂黑了，涂得很厚。"
+    },
+    {
+     "id": "fill",
+     "text": "填一个，请人吃顿饭",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.3,
+       "mood": -6
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "money": 2
+     },
+     "after": "那顿饭吃了很久。出来下雨，伞只有一把，你给了人家。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "joblead.1",
+   "catches": []
+  },
+  {
+   "id": "wj_lead_old",
+   "kind": "solo",
+   "stage": "old",
+   "seasons": [],
+   "weight": 3,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 60,
+    "maxAge": 76,
+    "flags": [
+     "rx_wj_kept"
+    ]
+   },
+   "title": "一屋子人",
+   "text": "开门，外头站了七八个，都喊你当年的职位。",
+   "options": [
+    {
+     "id": "seat",
+     "text": "凳子不够，坐床上",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 12
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "床塌了一条腿。七八个人蹲着修，跟从前一样，谁也不听谁的。"
+    },
+    {
+     "id": "roll",
+     "text": "照当年点一遍名",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.2,
+       "mood": 11
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "点到一个没来的，屋里静了静，有人替着喊了声到。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "joblead.2",
+   "catches": []
+  },
+  {
+   "id": "wj_hand_offer",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 3,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 31,
+    "maxAge": 55,
+    "flags": [
+     "wk_hand"
+    ],
+    "notFlags": [
+     "laid_off",
+     "no_job"
+    ]
+   },
+   "title": "一张车票",
+   "text": "外地来的人把车票搁在你桌上，说那边等着你这双手。票是单程的。",
+   "options": [
+    {
+     "id": "go",
+     "text": "去半个月，教会了就回",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.4,
+       "mood": 3,
+       "energy": -8
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "money": 6
+     },
+     "after": "半个月拖成二十天。回来时包里塞满了吃的，都说是师傅路上带的。"
+    },
+    {
+     "id": "stay",
+     "text": "把票退了，人留下学",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.4,
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rx_wj_pupil"
+      ]
+     },
+     "after": "学的人睡在你外屋，睡了一冬天，走的时候比你还会挑料。"
+    },
+    {
+     "id": "draw",
+     "text": "画成图，让人带走",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.5
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "rx_wj_pupil"
+      ],
+      "money": 2
+     },
+     "after": "图画了十一张。过了一年寄回来一张照片，做出来了，摆在大厅里。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "jobhand.1",
+   "catches": []
+  },
+  {
+   "id": "wj_hand_old",
+   "kind": "solo",
+   "stage": "old",
+   "seasons": [],
+   "weight": 3,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 60,
+    "maxAge": 76,
+    "flags": [
+     "wk_hand"
+    ]
+   },
+   "title": "最后一件",
+   "text": "手抖了。桌上还剩一件，答应过人家的。",
+   "options": [
+    {
+     "id": "slow",
+     "text": "一天做一点",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 10
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "做了一百零三天。交出去那天，人家的孩子都会走了。"
+    },
+    {
+     "id": "hold",
+     "text": "叫对门来扶着手腕",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 9
+      },
+      "other": {
+       "mood": 5
+      },
+      "bond": {
+       "close": 2
+      },
+      "flags": []
+     },
+     "after": "有一处歪了一点。对门说那是自己扶的，得算两个人做的。"
+    },
+    {
+     "id": "pupil",
+     "text": "教过的那个来接着做",
+     "requires": {
+      "flags": [
+       "rx_wj_pupil"
+      ]
+     },
+     "lock": "没教过人",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 12
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "做完了，刻名字的地方空着，推过来让你先刻。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "jobhand.2",
+   "catches": []
+  },
+  {
+   "id": "wj_moved_old",
+   "kind": "solo",
+   "stage": "middle",
+   "seasons": [],
+   "weight": 1,
+   "where": null,
+   "when": null,
+   "hint": null,
+   "requires": {
+    "minAge": 32,
+    "maxAge": 57,
+    "flags": [
+     "wk_moved"
+    ]
+   },
+   "title": "从前那一行",
+   "text": "路过从前干活的地方，里头有个年轻人，手上那个动作不对。你站住了。",
+   "options": [
+    {
+     "id": "teach",
+     "text": "进去比划一下",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "charm": 0.4,
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "比划到第三下，手自己就会了。年轻人问你贵姓。"
+    },
+    {
+     "id": "watch",
+     "text": "看到对了再走",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mind": 0.3,
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "看了四十分钟，对了。你在窗户外头点了点头，没人看见。"
+    },
+    {
+     "id": "tools",
+     "text": "问旧家伙还在不在",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 7
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "还在，挂在原来那颗钉子上，把上缠的布也没换。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "arc": "jobmoved.1",
    "catches": []
   },
   {
@@ -65175,6 +67038,11 @@
      "job_craft",
      "job_labor",
      "job_odd",
+     "job_cook",
+     "job_news",
+     "job_art",
+     "job_coach",
+     "job_med",
      "job_succeed",
      "left_city",
      "own_shop",
@@ -82151,6 +84019,11 @@
      "job_trade",
      "job_craft",
      "job_odd",
+     "job_cook",
+     "job_news",
+     "job_art",
+     "job_coach",
+     "job_med",
      "own_shop",
      "own_stall",
      "laid_off",
@@ -85043,6 +86916,157 @@
       "flags": [
        "job_succeed",
        "army_placed"
+      ]
+     }
+    },
+    {
+     "id": "med",
+     "text": "进医院，从值夜班干起",
+     "score": {
+      "mind": 1
+     },
+     "min": 9,
+     "requires": {
+      "flags": [
+       "maj_med"
+      ]
+     },
+     "lock": "没念过医科",
+     "hide": true,
+     "joins": "desk",
+     "tags": [
+      "responsible",
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "job_med"
+      ]
+     }
+    },
+    {
+     "id": "news",
+     "text": "去报馆，从校对干起",
+     "score": {
+      "mind": 0.8,
+      "charm": 0.2
+     },
+     "min": 8.2,
+     "requires": {
+      "flags": [
+       "pu_read_6"
+      ]
+     },
+     "lock": "书还读得不够",
+     "hide": true,
+     "joins": "desk",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "job_news"
+      ]
+     }
+    },
+    {
+     "id": "art",
+     "text": "去影院画海报",
+     "score": {
+      "mind": 0.6,
+      "charm": 0.4
+     },
+     "min": 7,
+     "requires": {
+      "flags": [
+       "pu_paint_5"
+      ]
+     },
+     "lock": "画得还不够换饭吃",
+     "hide": true,
+     "joins": "craft",
+     "tags": [
+      "solitude",
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "job_art"
+      ]
+     }
+    },
+    {
+     "id": "coach",
+     "text": "回体校，带孩子练",
+     "score": {
+      "body": 0.7,
+      "charm": 0.3
+     },
+     "min": 7,
+     "requires": {
+      "flags": [
+       "pl_sport_5"
+      ]
+     },
+     "lock": "练得还不够带人",
+     "hide": true,
+     "joins": "teach",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "job_coach"
+      ]
+     }
+    },
+    {
+     "id": "cook",
+     "text": "进后厨，从刷碗干起",
+     "score": {
+      "body": 0.5,
+      "mind": 0.5
+     },
+     "min": 6.2,
+     "requires": {
+      "flags": [
+       "sk_cook"
+      ]
+     },
+     "lock": "还没学会做饭",
+     "hide": true,
+     "joins": "craft",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4
+      },
+      "other": {},
+      "bond": {},
+      "flags": [
+       "job_cook"
       ]
      }
     },
@@ -90722,6 +92746,11 @@
      "work_early",
      "job_trade",
      "job_odd",
+     "job_cook",
+     "job_news",
+     "job_art",
+     "job_coach",
+     "job_med",
      "own_shop",
      "own_stall",
      "no_job",
@@ -90834,6 +92863,11 @@
      "work_early",
      "job_trade",
      "job_odd",
+     "job_cook",
+     "job_news",
+     "job_art",
+     "job_coach",
+     "job_med",
      "own_shop",
      "own_stall",
      "no_job",
@@ -103652,6 +105686,11 @@
     "notFlags": [
      "job_trade",
      "job_odd",
+     "job_cook",
+     "job_news",
+     "job_art",
+     "job_coach",
+     "job_med",
      "job_labor",
      "job_craft",
      "own_shop",
@@ -103743,6 +105782,11 @@
     "notFlags": [
      "job_trade",
      "job_odd",
+     "job_cook",
+     "job_news",
+     "job_art",
+     "job_coach",
+     "job_med",
      "own_shop",
      "own_stall",
      "no_job",
@@ -118532,6 +120576,11 @@
      "job_craft",
      "job_labor",
      "job_odd",
+     "job_cook",
+     "job_news",
+     "job_art",
+     "job_coach",
+     "job_med",
      "job_succeed",
      "own_shop",
      "own_stall",
@@ -121710,6 +123759,11 @@
      "laid_off",
      "job_trade",
      "job_odd",
+     "job_cook",
+     "job_news",
+     "job_art",
+     "job_coach",
+     "job_med",
      "job_univ",
      "job_lab"
     ]
@@ -123122,6 +125176,11 @@
      "laid_off",
      "job_trade",
      "job_odd",
+     "job_cook",
+     "job_news",
+     "job_art",
+     "job_coach",
+     "job_med",
      "parent_gone"
     ]
    },
@@ -126274,6 +128333,11 @@
     "notFlags": [
      "job_trade",
      "job_odd",
+     "job_cook",
+     "job_news",
+     "job_art",
+     "job_coach",
+     "job_med",
      "own_shop",
      "own_stall",
      "no_job",
@@ -126363,6 +128427,11 @@
     "notFlags": [
      "job_trade",
      "job_odd",
+     "job_cook",
+     "job_news",
+     "job_art",
+     "job_coach",
+     "job_med",
      "own_shop",
      "own_stall",
      "no_job",
@@ -126471,6 +128540,11 @@
     "notFlags": [
      "job_trade",
      "job_odd",
+     "job_cook",
+     "job_news",
+     "job_art",
+     "job_coach",
+     "job_med",
      "job_labor",
      "job_craft",
      "own_shop",
@@ -129010,6 +131084,11 @@
     "notFlags": [
      "job_labor",
      "job_odd",
+     "job_cook",
+     "job_news",
+     "job_art",
+     "job_coach",
+     "job_med",
      "army_placed",
      "job_teach",
      "job_trade",
@@ -163756,6 +165835,75 @@
    }
   },
   {
+   "id": "job_own_r2",
+   "label": "自己开了个铺子 · 开了分号",
+   "requires": {
+    "minAge": 22,
+    "maxAge": 59,
+    "flags": [
+     "own_shop",
+     "rank2"
+    ],
+    "notFlags": [
+     "shop_closed"
+    ]
+   },
+   "group": "job_own",
+   "duty": {
+    "label": "看铺子",
+    "spot": "breakfast_stall",
+    "arrive": [
+     420,
+     510
+    ],
+    "until": 1110,
+    "needs": {
+     "hunger": 25,
+     "energy": -24,
+     "mood": -2
+    },
+    "stats": {
+     "charm": 0.12,
+     "mind": 0.05
+    },
+    "money": 31
+   }
+  },
+  {
+   "id": "job_own_r1",
+   "label": "自己开了个铺子 · 有了熟客",
+   "requires": {
+    "minAge": 22,
+    "maxAge": 59,
+    "flags": [
+     "own_shop",
+     "rank1"
+    ],
+    "notFlags": [
+     "shop_closed"
+    ]
+   },
+   "group": "job_own",
+   "duty": {
+    "label": "看铺子",
+    "spot": "breakfast_stall",
+    "arrive": [
+     420,
+     510
+    ],
+    "until": 1110,
+    "needs": {
+     "hunger": 25,
+     "energy": -24,
+     "mood": -2
+    },
+    "stats": {
+     "charm": 0.12
+    },
+    "money": 26
+   }
+  },
+  {
    "id": "job_own",
    "label": "自己开了个铺子",
    "requires": {
@@ -164566,6 +166714,462 @@
    }
   },
   {
+   "id": "job_cook_r2",
+   "label": "在后厨干活 · 掌勺",
+   "requires": {
+    "minAge": 22,
+    "maxAge": 59,
+    "flags": [
+     "job_cook",
+     "rank2"
+    ]
+   },
+   "group": "job_cook",
+   "duty": {
+    "label": "去后厨",
+    "spot": "breakfast_stall",
+    "arrive": [
+     540,
+     630
+    ],
+    "until": 1140,
+    "needs": {
+     "energy": -28
+    },
+    "stats": {
+     "body": 0.07,
+     "charm": 0.07
+    },
+    "money": 26
+   }
+  },
+  {
+   "id": "job_cook_r1",
+   "label": "在后厨干活 · 二灶",
+   "requires": {
+    "minAge": 22,
+    "maxAge": 59,
+    "flags": [
+     "job_cook",
+     "rank1"
+    ]
+   },
+   "group": "job_cook",
+   "duty": {
+    "label": "去后厨",
+    "spot": "breakfast_stall",
+    "arrive": [
+     540,
+     630
+    ],
+    "until": 1140,
+    "needs": {
+     "energy": -28
+    },
+    "stats": {
+     "body": 0.1
+    },
+    "money": 19
+   }
+  },
+  {
+   "id": "job_cook",
+   "label": "在后厨干活",
+   "requires": {
+    "minAge": 22,
+    "maxAge": 59,
+    "flags": [
+     "job_cook"
+    ]
+   },
+   "group": null,
+   "duty": {
+    "label": "去后厨",
+    "spot": "breakfast_stall",
+    "arrive": [
+     540,
+     630
+    ],
+    "until": 1140,
+    "needs": {
+     "energy": -28
+    },
+    "stats": {
+     "body": 0.09
+    },
+    "money": 15
+   }
+  },
+  {
+   "id": "job_news_r2",
+   "label": "在报馆 · 编辑部主任",
+   "requires": {
+    "minAge": 22,
+    "maxAge": 59,
+    "flags": [
+     "job_news",
+     "rank2"
+    ]
+   },
+   "group": "job_news",
+   "duty": {
+    "label": "过桥去报馆",
+    "spot": "office_desk",
+    "arrive": [
+     480,
+     600
+    ],
+    "until": 1110,
+    "needs": {
+     "hunger": 25,
+     "energy": -24,
+     "mood": -1
+    },
+    "stats": {
+     "mind": 0.1,
+     "charm": 0.1
+    },
+    "money": 30
+   }
+  },
+  {
+   "id": "job_news_r1",
+   "label": "在报馆 · 首席记者",
+   "requires": {
+    "minAge": 22,
+    "maxAge": 59,
+    "flags": [
+     "job_news",
+     "rank1"
+    ]
+   },
+   "group": "job_news",
+   "duty": {
+    "label": "过桥去报馆",
+    "spot": "office_desk",
+    "arrive": [
+     480,
+     600
+    ],
+    "until": 1110,
+    "needs": {
+     "hunger": 25,
+     "energy": -24,
+     "mood": -1
+    },
+    "stats": {
+     "mind": 0.1,
+     "charm": 0.06
+    },
+    "money": 24
+   }
+  },
+  {
+   "id": "job_news",
+   "label": "在报馆",
+   "requires": {
+    "minAge": 22,
+    "maxAge": 59,
+    "flags": [
+     "job_news"
+    ]
+   },
+   "group": null,
+   "duty": {
+    "label": "过桥去报馆",
+    "spot": "office_desk",
+    "arrive": [
+     480,
+     600
+    ],
+    "until": 1110,
+    "needs": {
+     "hunger": 25,
+     "energy": -24,
+     "mood": -1
+    },
+    "stats": {
+     "mind": 0.09,
+     "charm": 0.05
+    },
+    "money": 19
+   }
+  },
+  {
+   "id": "job_art_r2",
+   "label": "画海报 · 美术主任",
+   "requires": {
+    "minAge": 22,
+    "maxAge": 59,
+    "flags": [
+     "job_art",
+     "rank2"
+    ]
+   },
+   "group": "job_art",
+   "duty": {
+    "label": "去画海报",
+    "spot": "bike_bench",
+    "arrive": [
+     510,
+     600
+    ],
+    "until": 1050,
+    "needs": {
+     "energy": -20
+    },
+    "stats": {
+     "mind": 0.07,
+     "charm": 0.08
+    },
+    "money": 25
+   }
+  },
+  {
+   "id": "job_art_r1",
+   "label": "画海报 · 有自己的样子",
+   "requires": {
+    "minAge": 22,
+    "maxAge": 59,
+    "flags": [
+     "job_art",
+     "rank1"
+    ]
+   },
+   "group": "job_art",
+   "duty": {
+    "label": "去画海报",
+    "spot": "bike_bench",
+    "arrive": [
+     510,
+     600
+    ],
+    "until": 1050,
+    "needs": {
+     "energy": -20
+    },
+    "stats": {
+     "mind": 0.08,
+     "charm": 0.04
+    },
+    "money": 18
+   }
+  },
+  {
+   "id": "job_art",
+   "label": "画海报",
+   "requires": {
+    "minAge": 22,
+    "maxAge": 59,
+    "flags": [
+     "job_art"
+    ]
+   },
+   "group": null,
+   "duty": {
+    "label": "去画海报",
+    "spot": "bike_bench",
+    "arrive": [
+     510,
+     600
+    ],
+    "until": 1050,
+    "needs": {
+     "energy": -20
+    },
+    "stats": {
+     "mind": 0.07
+    },
+    "money": 14
+   }
+  },
+  {
+   "id": "job_coach_r2",
+   "label": "当教练 · 总教练",
+   "requires": {
+    "minAge": 22,
+    "maxAge": 59,
+    "flags": [
+     "job_coach",
+     "rank2"
+    ]
+   },
+   "group": "job_coach",
+   "duty": {
+    "label": "去带孩子练",
+    "spot": "middle_gate",
+    "arrive": [
+     390,
+     480
+    ],
+    "until": 960,
+    "needs": {
+     "hunger": 20,
+     "energy": -26
+    },
+    "stats": {
+     "body": 0.07,
+     "charm": 0.1
+    },
+    "money": 23
+   }
+  },
+  {
+   "id": "job_coach_r1",
+   "label": "当教练 · 主教练",
+   "requires": {
+    "minAge": 22,
+    "maxAge": 59,
+    "flags": [
+     "job_coach",
+     "rank1"
+    ]
+   },
+   "group": "job_coach",
+   "duty": {
+    "label": "去带孩子练",
+    "spot": "middle_gate",
+    "arrive": [
+     390,
+     480
+    ],
+    "until": 960,
+    "needs": {
+     "hunger": 20,
+     "energy": -26
+    },
+    "stats": {
+     "body": 0.1,
+     "charm": 0.07
+    },
+    "money": 18
+   }
+  },
+  {
+   "id": "job_coach",
+   "label": "当教练",
+   "requires": {
+    "minAge": 22,
+    "maxAge": 59,
+    "flags": [
+     "job_coach"
+    ]
+   },
+   "group": null,
+   "duty": {
+    "label": "去带孩子练",
+    "spot": "middle_gate",
+    "arrive": [
+     390,
+     480
+    ],
+    "until": 960,
+    "needs": {
+     "hunger": 20,
+     "energy": -26
+    },
+    "stats": {
+     "body": 0.1,
+     "charm": 0.05
+    },
+    "money": 14
+   }
+  },
+  {
+   "id": "job_med_r2",
+   "label": "在医院当大夫 · 主任",
+   "requires": {
+    "minAge": 22,
+    "maxAge": 59,
+    "flags": [
+     "job_med",
+     "rank2"
+    ]
+   },
+   "group": "job_med",
+   "duty": {
+    "label": "去查房",
+    "spot": "ward_chair",
+    "arrive": [
+     420,
+     480
+    ],
+    "until": 1140,
+    "needs": {
+     "hunger": 25,
+     "energy": -28,
+     "mood": -2
+    },
+    "stats": {
+     "mind": 0.12,
+     "charm": 0.08
+    },
+    "money": 33
+   }
+  },
+  {
+   "id": "job_med_r1",
+   "label": "在医院当大夫 · 主治医",
+   "requires": {
+    "minAge": 22,
+    "maxAge": 59,
+    "flags": [
+     "job_med",
+     "rank1"
+    ]
+   },
+   "group": "job_med",
+   "duty": {
+    "label": "去查房",
+    "spot": "ward_chair",
+    "arrive": [
+     420,
+     480
+    ],
+    "until": 1140,
+    "needs": {
+     "hunger": 25,
+     "energy": -28,
+     "mood": -2
+    },
+    "stats": {
+     "mind": 0.13,
+     "charm": 0.04
+    },
+    "money": 26
+   }
+  },
+  {
+   "id": "job_med",
+   "label": "在医院当大夫",
+   "requires": {
+    "minAge": 22,
+    "maxAge": 59,
+    "flags": [
+     "job_med"
+    ]
+   },
+   "group": null,
+   "duty": {
+    "label": "去查房",
+    "spot": "ward_chair",
+    "arrive": [
+     420,
+     480
+    ],
+    "until": 1140,
+    "needs": {
+     "hunger": 25,
+     "energy": -28,
+     "mood": -2
+    },
+    "stats": {
+     "mind": 0.12
+    },
+    "money": 20
+   }
+  },
+  {
    "id": "job_succeed_r2",
    "label": "在厂里上班 · 车间主任",
    "requires": {
@@ -164883,6 +167487,21 @@
     },
     "apart": {
      "text": "那本书薄薄的，三楼半住着一只老虎。封皮上并排两个名字，一个写的，一个画的。两家的书架上各有一本，都翻得起了毛。"
+    }
+   },
+   {
+    "id": "e_wj_sign",
+    "title": "一块招牌",
+    "text": "招牌上两个字，一个是你的，一个是 TA 的。漆描过六回，描到后来，谁也说不清哪一笔是谁写的。",
+    "requires": {
+     "flags": [
+      "wk_two"
+     ],
+     "minClose": 55,
+     "notFlags": [
+      "p_estranged",
+      "shop_closed"
+     ]
     }
    },
    {
@@ -165680,6 +168299,49 @@
     "requires": {
      "flags": [
       "pm_paint_show"
+     ]
+    }
+   },
+   {
+    "id": "l_wj_street",
+    "title": "老字号",
+    "text": "{name} 的店开了半辈子。门槛磨下去一道弯，进门的人都在那儿顿一顿，像跟谁打了声招呼。",
+    "requires": {
+     "flags": [
+      "wk_goods"
+     ],
+     "notFlags": [
+      "shop_closed"
+     ]
+    }
+   },
+   {
+    "id": "l_wj_rival",
+    "title": "争了一辈子",
+    "text": "{name} 跟一个人争了一辈子。后来两个人天天在公园碰面，还是争，争的是今天谁先到。",
+    "requires": {
+     "flags": [
+      "rx_wj_rival_end"
+     ]
+    }
+   },
+   {
+    "id": "l_wj_kept",
+    "title": "一个没少",
+    "text": "{name} 手底下的人，来的时候多少，走的时候还是多少。逢年过节，家里的凳子从来不够坐。",
+    "requires": {
+     "flags": [
+      "rx_wj_kept"
+     ]
+    }
+   },
+   {
+    "id": "l_wj_pupil",
+    "title": "这双手",
+    "text": "{name} 的手艺在好几个城市里还在干活。那些人比划起来，小拇指都往外翘一点，跟 {name} 一样。",
+    "requires": {
+     "flags": [
+      "rx_wj_pupil"
      ]
     }
    },
@@ -170551,6 +173213,7 @@
    "e_same_year": "拉过的钩，到老也没松开。",
    "e_mu_two": "一人一半，写过一首歌。",
    "e_puppet": "少时开过锣，白头又同台。",
+   "e_wj_sign": "一块招牌，两个人守着。",
    "e_two_names_book": "一个写，一个画，做成一本。",
    "e_white_hair": "成了一家，到老还亲。",
    "e_star": "天上有一颗，叫 TA 的小名。",
@@ -170600,6 +173263,10 @@
    "l_rp_corner": "摆了一架书，谁都能拿。",
    "l_rp_author": "看了一辈子书，后来自己写。",
    "l_rp_pupil": "画到后来，有人跟着学。",
+   "l_wj_street": "五样招牌货，一样不缺。",
+   "l_wj_rival": "和一个人争到老。",
+   "l_wj_kept": "单子上那一栏，没填。",
+   "l_wj_pupil": "本事留给了外地来的人。",
    "l_rp_show": "画了一辈子，挂出来一回。",
    "l_puppet_paid": "跑过堂会，老了回楼顶。",
    "l_puppet_teacher": "教过徒弟，老了回楼顶。",
@@ -192239,6 +194906,26 @@
    "job_succeed": {
     "push": "多顶一班",
     "half": "倒半天班"
+   },
+   "job_cook": {
+    "push": "顶一晚上灶",
+    "half": "只干中午"
+   },
+   "job_news": {
+    "push": "守夜班",
+    "half": "出去跑半天"
+   },
+   "job_art": {
+    "push": "赶一张海报",
+    "half": "画完就走"
+   },
+   "job_coach": {
+    "push": "加练一组",
+    "half": "只带上午"
+   },
+   "job_med": {
+    "push": "替人值夜班",
+    "half": "跟人调半天"
    },
    "job_odd": {
     "push": "多揽一趟",
@@ -225575,6 +228262,18 @@
      "上回发烧的那个，蹦着进来的"
     ]
    }
+  ],
+  "gives": [
+   "wk_lead",
+   "wk_hand",
+   "wk_star",
+   "wk_star3",
+   "wk_pal",
+   "wk_rival",
+   "wk_moved",
+   "wk_open",
+   "wk_two",
+   "wk_goods"
   ]
  }
 }

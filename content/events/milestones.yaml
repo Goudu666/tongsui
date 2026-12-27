@@ -672,6 +672,57 @@
       joins: succeed
       tags: [responsible]
       effects: { flags: [job_succeed, army_placed] }
+    # 练到了那份上才摆的几行（docs/WORK.md）：念医科的进医院，读书画画练球、会做饭的拿本事换饭吃。没练到的人看不见
+    - id: med
+      text: 进医院，从值夜班干起
+      score: { mind: 1 }
+      min: 9.0
+      requires: { flags: [maj_med] }
+      lock: 没念过医科
+      hide: true
+      joins: desk
+      tags: [responsible, competitive]
+      effects: { self: { mood: 4 }, flags: [job_med] }
+    - id: news
+      text: 去报馆，从校对干起
+      score: { mind: 0.8, charm: 0.2 }
+      min: 8.2
+      requires: { flags: [pu_read_6] }
+      lock: 书还读得不够
+      hide: true
+      joins: desk
+      tags: [adventure]
+      effects: { self: { mood: 4 }, flags: [job_news] }
+    - id: art
+      text: 去影院画海报
+      score: { mind: 0.6, charm: 0.4 }
+      min: 7.0
+      requires: { flags: [pu_paint_5] }
+      lock: 画得还不够换饭吃
+      hide: true
+      joins: craft
+      tags: [solitude, patient]
+      effects: { self: { mood: 4 }, flags: [job_art] }
+    - id: coach
+      text: 回体校，带孩子练
+      score: { body: 0.7, charm: 0.3 }
+      min: 7.0
+      requires: { flags: [pl_sport_5] }
+      lock: 练得还不够带人
+      hide: true
+      joins: teach
+      tags: [responsible]
+      effects: { self: { mood: 4 }, flags: [job_coach] }
+    - id: cook
+      text: 进后厨，从刷碗干起
+      score: { body: 0.5, mind: 0.5 }
+      min: 6.2
+      requires: { flags: [sk_cook] }
+      lock: 还没学会做饭
+      hide: true
+      joins: craft
+      tags: [patient]
+      effects: { self: { mood: 4 }, flags: [job_cook] }
     # 琴练到了那份上的（docs/MUSIC.md）：拿它吃饭。算打零工那条路，钱多一点、来得没准，往上走的线也一样。没练到的人看不见
     - id: gigs
       text: 背上琴，跟着班子跑场

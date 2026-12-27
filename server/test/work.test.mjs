@@ -1,0 +1,210 @@
+// 工作（docs/WORK.md）：干哪一行看身上的标记、换一行、开店、两个人一起守店、考评、交代的活、对头、身边的人记得上回的事、
+// 级数和主线两级互相跟上、不点的人主线不动。节奏用 `node tools/freebeat.mjs --id=office` 量，这里只钉规矩。
+import assert from "node:assert/strict";
+import { G, C, J, NAMES } from "./harness.mjs";
+
+const ROLES = ["qing", "mei"], W = C.work;
+const turnAtAge = (age) => { for (let t = 0; t < 400; t++) if (G("lifeTimeAt")(t).age >= age) return t; return -1; };
+const hob = (id) => C.pursuits.list.find((k) => k.id === id), career = (id) => W.careers.find((k) => k.id === id);
+function lifeAt(age, { flags = [], money = 60, seed = 11, lv = {} } = {}) {
+  const s = G("lifeCreate")(seed, C, undefined, "c92");
+  for (const r of ROLES) G("lifeConfirm")(s, C, r, NAMES);
+  s.turn = turnAtAge(age);
+  G("worldStartDay")(s, C);
+  s.world.fate = { mirror: null, qing: null, mei: null };
+  const p = s.persons.qing;
+  p.money = money;
+  p.flags = p.flags.filter((f) => !G("JOB_DROPS").includes(f)).concat(flags);
+  for (const [id, n] of Object.entries(lv)) G("pursuitGain")(s, C, "qing", hob(id), C.pursuits.xp[n - 1], 10, { xp: 0, s: {}, money: 0 });
+  for (const [id, n] of Object.entries(lv)) if (G("pursuitLv")(p, id) < n) { p.pursuits[id].over = 10; delete p.pursuits[id].wall; G("pursuitGain")(s, C, "qing", hob(id), C.pursuits.xp[n - 1] - p.pursuits[id].xp, 10, { xp: 0, s: {}, money: 0 }); }
+  for (const [id, n] of Object.entries(lv)) assert.equal(G("pursuitLv")(p, id), n);
+  return s;
+}
+const hear = (s, body, r = "qing") => G("PART_WORK").hear(s, C, r, body);
+const of = (s, r = "qing") => G("careerOf")(C, s.persons[r], G("lifeAgeAt")(s.turn));
+const track = (s, r = "qing") => G("lifeTrack")(C, s.persons[r], G("lifeAgeAt")(s.turn));
+/** 做 n 轮，返回每一轮 */
+function rounds(s, id, way, n, on = () => {}) {
+  assert.equal(G("freeDo")(s, C, "qing", id, way), null);
+  const out = [];
+  let k = s.free.who.qing.k;
+  for (let t = 0; out.length < n && t < 400000; t++) {
+    G("freeTick")(s, C, 0.3, 0.1, 3);
+    const d = s.free.who.qing;
+    if (s.free.knock) on(s);
+    if (!d) assert.equal(G("freeDo")(s, C, "qing", id, way), null);
+    else if (d.k !== k) { k = d.k; if (d.last) out.push(d.last); s.persons.qing.needs = { hunger: 90, energy: 90, mood: 80, clean: 80 }; }
+  }
+  return out;
+}
+
+// ---------- 1. 干哪一行只看标记 ----------
+{
+  for (const k of W.careers) assert.equal(of(lifeAt(30, { flags: k.all ? J(k.flags) : [k.flags[0]] })).id, k.id, k.id);
+  assert.equal(of(lifeAt(30, { flags: ["job_pull"] })).id, "office");
+  assert.equal(of(lifeAt(30, { flags: ["left_city"] })).id, "office", "在外地上班的");
+  assert.equal(of(lifeAt(30, { flags: ["job_desk", "own_shop"] })).id, "shop", "开了铺子的按铺子算");
+  assert.deepEqual(J(of(lifeAt(40, { flags: ["job_succeed", "laid_off", "no_job"] }))), { id: "", why: "none" });
+  assert.deepEqual(J(of(lifeAt(26, { flags: ["phd"] }))), { id: "", why: "study" });
+  assert.equal(of(lifeAt(18)).why, "small");
+  // 别的行当做不了，自己这行做得了；没着落的先找工作
+  const s = lifeAt(25, { flags: ["job_craft"] }), cant = (x, id) => G("pursuitCant")(x, C, "qing", hob(id), hob(id).ways[0]);
+  assert.equal(cant(s, "craft"), null);
+  assert.equal(cant(s, "med"), "你不干这一行");
+  assert.equal(cant(lifeAt(40, { flags: ["no_job"] }), "craft"), "先找份工作");
+  // 每一行的路和工钱跟着标记走，升一级路也换一条、工钱高一截
+  for (const id of ["cook", "news", "art", "coach", "med"]) {
+    const pay = [[], ["rank1"], ["rank1", "rank2"]].map((up, i) => { const t = track(lifeAt(40, { flags: [...J(career(id).flags), ...up] })); assert.equal(t.id, `job_${id}${["", "_r1", "_r2"][i]}`); return t.duty.money; });
+    assert.ok(pay[0] < pay[1] && pay[1] < pay[2], `${id} 升一级多挣一截：${pay}`);
+  }
+  for (const k of W.careers) { const s1 = lifeAt(24, { flags: J(k.flags) }), t = track(s1); assert.ok(t.duty && t.duty.money > 0, `${k.id} 有一份工`); }
+  console.log(`✓ ${W.careers.length} 行：标记认得出是哪一行，别行的活做不了`);
+}
+
+// ---------- 2. 换一行 ----------
+{
+  const s = lifeAt(30, { flags: ["job_desk", "rank1"], lv: { read: 6 } }), p = s.persons.qing;
+  assert.equal(hear(s, { hire: "med" }), career("med").need.say);
+  assert.equal(hear(s, { hire: "office" }), "正干着这一行");
+  assert.equal(hear(s, { hire: "zz" }), "没有这一行");
+  assert.equal(hear(s, { hire: "news" }), null, "读书六级，报馆收");
+  assert.equal(of(s).id, "news");
+  assert.ok(!p.flags.includes("job_desk") && !p.flags.includes("rank1") && p.flags.includes("switched"), "原来那一行、升到的级都摘了");
+  assert.equal(track(s).id, "job_news", "第二天就去报馆上班");
+  assert.equal(G("pursuitLv")(p, "news"), 2, "读书的底子，起步高两级");
+  assert.deepEqual(J(p.job.was ?? []), [], "没停下来干过的，不算有老同事");
+  assert.equal(hear(s, { hire: "cook" }), null);
+  assert.deepEqual(J(p.job.was), ["news"]);
+  assert.ok(G("PART_WORK").visits.call(null, Object.assign(s, { free: s.free ?? { who: {} } }), C, "qing").some((v) => v.text.includes("老段")), "从前的搭档捎话来");
+  // 掉过头回去，级数还在
+  s.free = undefined;
+  assert.equal(hear(s, { hire: "news" }), null);
+  assert.equal(G("pursuitLv")(p, "news"), 2);
+  // 在念书的、太小的换不了
+  assert.match(hear(lifeAt(25, { flags: ["grad"] }), { hire: "cook" }), /念书/);
+  assert.match(hear(lifeAt(18), { hire: "cook" }), /22/);
+  console.log("✓ 换一行：门槛、起步、摘干净、老搭档还认得");
+}
+
+// ---------- 3. 开店、两个人守一间 ----------
+{
+  const s = lifeAt(32, { flags: ["job_cook"], lv: { cook: 6 }, money: 50 }), p = s.persons.qing, noodle = W.shops.find((k) => k.id === "noodle");
+  assert.equal(hear(s, { open: "clinic" }), "医院六级");
+  assert.equal(hear(lifeAt(32, { flags: ["job_cook"], lv: { cook: 6 }, money: 3 }), { open: "noodle" }), "本钱还差一点");
+  assert.equal(hear(lifeAt(32, { flags: ["left_city", "sk_cook"], money: 90 }), { open: "noodle" }), "人在外地，回来再开");
+  assert.equal(hear(s, { open: "noodle" }), null);
+  assert.equal(p.money, 50 - noodle.cost);
+  assert.equal(track(s).id, "job_own");
+  assert.equal(of(s).id, "shop");
+  const sign = G("careerSign")(s, C, "qing");
+  assert.equal(sign, p.name.slice(-1) + "记面馆");
+  assert.ok(s.log.at(-1).text.includes(sign) || s.log.some((e) => e.text.includes(sign)), "长卷上记着哪天开的张");
+  assert.equal(G("pursuitCant")(s, C, "qing", hob("cook"), hob("cook").ways[0]), null, "面馆里照样颠勺");
+  assert.equal(hear(s, { open: "grocer" }), "先守好这一间");
+  // TA 来一起守
+  const before = s.bond.close;
+  assert.equal(hear(s, { join: true }, "mei"), null);
+  assert.equal(of(s, "mei").id, "shop");
+  assert.equal(G("careerSign")(s, C, "qing"), G("careerSign")(s, C, "mei"), "一块招牌");
+  assert.equal(G("careerSign")(s, C, "qing").length, sign.length + 1, "两个人的字");
+  assert.ok(s.bond.close > before);
+  // 招牌货一样样添出来，客人越来越多
+  const made = rounds(s, "shop", "wk_sh_mind", 60).filter((t) => t.made).map((t) => t.made.title);
+  assert.ok(made.includes(noodle.goods[0].title) && made.includes(noodle.goods[1].title), made.join());
+  assert.ok(G("careerTill")(s, "mei").guests > 100 && G("careerTill")(s, "mei") === p.job.shop, "账记在一本上");
+  // 换走了，店就没了；JSON 往返一字不差
+  assert.deepEqual(J(s.persons.qing.job), JSON.parse(JSON.stringify(s.persons.qing.job)));
+  assert.equal(hear(s, { hire: "cook" }), null);
+  assert.ok(!p.flags.includes("own_shop") && !p.job.shop);
+  assert.equal(G("careerJoin")(lifeAt(30, { flags: ["job_desk"] }), C, "qing"), "TA 还没有店");
+  console.log(`✓ 开店：「${sign}」开张、两个人的字、招牌货、客人，账记在一处`);
+}
+
+// ---------- 4. 从新来的干到升职：考评、交代的活、对头、三个人 ----------
+{
+  const s = lifeAt(27, { flags: ["job_desk"], seed: 13 }), p = s.persons.qing, seen = [];
+  const all = rounds(s, "office", "wk_of_copy", 150, (x) => {
+    const k = x.free.knock, v = G("freeAskView")(x, C);
+    if (k.id.startsWith("wk_")) seen.push([k.id, v.text, v.who]);
+    G("freeAskPick")(x, C, "qing", 0);
+  });
+  const made = all.filter((t) => t.made).map((t) => t.made.title);
+  assert.ok(made.filter((t) => t.startsWith("季度考评")).length >= 3, "隔一阵考评一回");
+  assert.ok(p.job.foe > 200, "对头也在往上走");
+  assert.ok(p.flags.includes("wk_lead") || G("pursuitLv")(p, "office") < 6, "六级那天问一回往哪头走");
+  const people = seen.filter((x) => x[0].startsWith("wk_b")).map((x) => x[2]);
+  assert.ok(new Set(people).size < people.length, `同一个人来过不止一回：${people}`);
+  assert.equal(new Set(seen.filter((x) => x[0].startsWith("wk_b")).map((x) => x[0])).size, people.length, "一件事只来一回");
+  // 五级、二十七岁：主线那一级跟上了，工钱涨了
+  assert.ok(G("pursuitLv")(p, "office") >= 5);
+  assert.ok(p.flags.includes("rank1"));
+  assert.equal(track(s).id, "job_desk_r1");
+  // 老干头一级的活，考评上不去
+  const lazy = lifeAt(27, { flags: ["job_desk"], lv: { office: 5 } });
+  rounds(lazy, "office", "wk_of_copy", 36);
+  assert.equal(lazy.persons.qing.job.grade, "poor", "五级的人天天抄文件，评不上");
+  const keen = lifeAt(27, { flags: ["job_desk"], lv: { office: 5 } });
+  rounds(keen, "office", "wk_of_lead", 36);
+  assert.notEqual(keen.persons.qing.job.grade, "poor");
+  console.log(`✓ 上班：${all.length} 轮升到 ${G("careerTitle")(C, p, "office", G("pursuitLv")(p, "office"))}，来过 ${people.length} 回人（${people.join("、")}）`);
+}
+
+// ---------- 5. 上回挑了什么，这回认得 ----------
+{
+  for (const k of W.careers) for (const [i, b] of k.beats.entries()) {
+    if (b.text.length < 2) continue;
+    const prev = k.beats.slice(0, i).map((x, n) => [x, n]).filter(([x]) => x.who === b.who).at(-1)[1];
+    const j = { got: { [prev]: "a" } };
+    assert.equal(G("careerLast")(k, j, i), "a");
+    j.got[prev] = "b";
+    assert.equal(G("careerLast")(k, j, i), "b");
+  }
+  const s = lifeAt(27, { flags: ["job_desk"], lv: { office: 4 } });
+  const j = G("careerJob")(s, C, "qing");
+  G("freeDo")(s, C, "qing", "office", "wk_of_copy");
+  j.n = 20; j.got = { 0: "b", 1: "b" };
+  const texts = G("PART_WORK").asks(s, C, "qing").map((a) => a.text);
+  assert.ok(texts.includes(career("office").beats[3].text[1]), "孙姐记得饭盒搁在暖气上");
+  assert.ok(texts.every((t) => [...t].length <= 32));
+  G("PART_WORK").picked(s, C, "qing", "wk_b3", 0);
+  assert.equal(j.got[3], "a");
+  assert.equal(j.beat, 20, "说过话，歇一阵再来人");
+  assert.equal(G("PART_WORK").asks(s, C, "qing").filter((a) => a.id.startsWith("wk_b")).length, 0);
+  console.log("✓ 同一个人再来，说的是上回那件事");
+}
+
+// ---------- 6. 主线和级数互相跟上；不点的人关口的线不动 ----------
+{
+  const s = lifeAt(28, { flags: ["job_teach", "rank1"] });
+  G("PART_WORK").turn(s, C);
+  assert.equal(G("pursuitLv")(s.persons.qing, "teach"), 5, "主线当上班主任的，级数跟到五级");
+  assert.equal(G("careerTitle")(C, s.persons.qing, "teach", 5), "班主任");
+  const plain = lifeAt(22, { flags: ["job_desk"] });
+  for (let i = 0; i < 60; i++) G("PART_WORK").turn(plain, C);
+  assert.equal(G("pursuitLv")(plain.persons.qing, "office"), 4, "平常上班最多干到四级");
+  const up = C.events.find((e) => e.id === "m_rise").options.find((o) => o.id === "up_desk");
+  const at = (flags) => { const x = lifeAt(26, { flags: ["job_desk", ...flags] }); for (const k of ["body", "mind", "charm", "luck"]) x.persons.qing.stats[k] = up.min - 0.15; x.world.event = { eventId: "m_rise", kind: "milestone", roles: ["qing"], choices: {}, shadow: [] }; return (G("lifeMilestoneLocks")(x, C) || {}).qing?.up_desk; };
+  assert.match(at(["pu_office_4"]) ?? "", /分，线是/, "平常人的线一分不动");
+  assert.equal(at(["pu_office_5"]), undefined, "停下来干到组长的，站住脚那道关低两分");
+  // 每一行都有八级九级十级的两套叫法
+  for (const k of W.careers) { const q = { job: { id: k.id, path: "hand" } }; assert.equal(G("careerTitle")(C, q, k.id, 10), k.fork.hand.ranks[2]); }
+  console.log("✓ 主线升了级、级数升到了，两边互相跟上；不点的人线不动");
+}
+
+// ---------- 7. 盼头、存档修复 ----------
+{
+  const s = lifeAt(30, { flags: ["job_cook", "sk_cook"], lv: { cook: 5 }, money: 20 }), aims = J(G("PART_WORK").aims(s, C, "qing"));
+  assert.deepEqual(aims.map((a) => a.span), ["now", "years", "life", "years"]);
+  assert.ok(aims.every((a) => a.name && a.need > 0 && a.have <= a.need && a.done));
+  assert.ok(aims.some((a) => a.id === "wk_shop"));
+  G("careerJob")(s, C, "qing");
+  s.persons.qing.job.shop = { k: "zz", goods: 0, n: 0, guests: 0 };
+  s.persons.qing.job.task = { way: "zz", need: 3, n: 0, day: 1, turn: 1 };
+  const notes = [];
+  G("PART_WORK").repair(s, C, notes);
+  assert.ok(!s.persons.qing.job.shop && !s.persons.qing.job.task && notes.length);
+  s.persons.qing.job.id = "zz";
+  G("PART_WORK").repair(s, C, notes);
+  assert.equal(s.persons.qing.job, undefined);
+  console.log("✓ 盼头有近有远；旧 id 摘得掉");
+}

@@ -100,5 +100,5 @@ export function readWork({ careers, shops, pursuits, produced, errors, checkKeys
     if (m ? !ids.has(m[1]) || +m[2] < 1 || +m[2] > 10 : !produced.has(f) && !/^(sk|pl|maj)_/.test(f)) errors.push(`${x.id}.need.any: 没人给的标记 "${f}"`);
   }
   for (const f of [...GIVES, "own_shop"]) produced.add(f);
-  return { careers: outCareers, shops: outShops };
+  return { careers: outCareers, shops: outShops, gives: GIVES };
 }

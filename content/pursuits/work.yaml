@@ -281,6 +281,10 @@
   name: 后厨
   ages: [22, 70]
   ranks: { 1: 刷碗的, 2: 择菜的, 3: 切配, 4: 能炒员工饭了, 5: 二灶, 6: 头灶, 7: 有了拿手菜, 8: 掌勺, 9: 管整个后厨, 10: 总厨 }
+  lines:
+    5: { m_rise.up_cook: -2 }
+    6: { m_rise2.top_cook: -2 }
+    7: { m_rise2.top_cook: -2 }
   ways:
     - { id: wk_ck_wash, name: 刷碗, lv: 0, spots: [hotel_sink, breakfast_back], anywhere: true, like: dish_wash, stats: { body: 0.24 }, needs: { energy: -6 }, money: 0.3,
         says: { raw: [手都泡白了, 又来一摞, 滑手，差点摔了, 油得用热水], good: [左手进右手出, 一摞二十个，不碰响, 剩得最少的那道，是真好吃, 听见炒勺就知道是哪道], mate: [你涮我擦, 别往我身上甩水] },
@@ -343,6 +347,10 @@
   name: 报馆
   ages: [22, 70]
   ranks: { 1: 跑腿的, 2: 见习记者, 3: 记者, 4: 有人等着看了, 5: 首席记者, 6: 有了一个专栏, 7: 版面编辑, 8: 编辑部主任, 9: 副总编, 10: 总编 }
+  lines:
+    5: { m_rise.up_news: -2 }
+    6: { m_rise2.top_news: -2 }
+    7: { m_rise2.top_news: -2 }
   ways:
     - { id: wk_nw_proof, name: 校对, lv: 0, spots: [office_desk, away_work, lib_seat], anywhere: true, like: paper_read, stats: { mind: 0.28 }, needs: { energy: -4, mood: -1 }, money: 0.3,
         says: { raw: [的地得，看混了, 眼睛发酸, 漏了一个逗号, 倒着念才看得出来], good: [一眼扫到那个错字, 标点也不放过, 全版没有一个错, 老段说我眼毒], mate: [你念我看, 你看左半版] },
@@ -669,6 +677,10 @@
   name: 美工
   ages: [22, 75]
   ranks: { 1: 洗笔的, 2: 填底色的, 3: 能写大字了, 4: 画得了海报, 5: 有自己的样子, 6: 点名要你画, 7: 美工组长, 8: 美术主任, 9: 出了画册, 10: 一条街都是你画的 }
+  lines:
+    5: { m_rise.up_art: -2 }
+    6: { m_rise2.top_art: -2 }
+    7: { m_rise2.top_art: -2 }
   ways:
     - { id: wk_ar_wash, name: 洗笔调色, lv: 0, spots: [cinema_poster, store_window, "@corner"], anywhere: true, like: work, stats: { mind: 0.14, body: 0.12 }, needs: { energy: -4, mood: 1 }, money: 0.3,
         says: { raw: [这红差一点, 刷子掉毛了, 手上洗不掉, 老宫一眼就看出不对], good: [三桶，一模一样, 笔洗干净了，毛不散, 天的蓝要兑一点黄, 不用看，闻着就行], mate: [你手上那点绿是我的, 这个颜色像你那件衣裳] },
@@ -731,6 +743,10 @@
   name: 教练
   ages: [22, 72]
   ranks: { 1: 捡球的, 2: 带准备活动的, 3: 助理教练, 4: 孩子肯跟你练, 5: 主教练, 6: 带出过前三, 7: 带出过冠军, 8: 总教练, 9: 市里来请, 10: 老教头 }
+  lines:
+    5: { m_rise.up_coach: -2 }
+    6: { m_rise2.top_coach: -2 }
+    7: { m_rise2.top_coach: -2 }
   ways:
     - { id: wk_co_ball, name: 收拾场地, lv: 0, spots: [school_yard, middle_yard, away_field], anywhere: true, like: coal, stats: { body: 0.24 }, needs: { energy: -6 }, money: 0.3,
         says: { raw: [球少了三个, 沙坑里有玻璃, 白线又花了, 天没亮就得来], good: [线画得笔直, 球都打足了气, 垫子晒过了, 一颗石子也没有], mate: [你拉绳我撒灰, 看谁先跑到那头] },
@@ -794,6 +810,10 @@
   name: 医院
   ages: [22, 75]
   ranks: { 1: 实习的, 2: 能值夜班了, 3: 住院医, 4: 病人记得你, 5: 主治医, 6: 有人慕名来, 7: 副主任, 8: 主任, 9: 会诊总叫你, 10: 老大夫 }
+  lines:
+    5: { m_rise.up_med: -2 }
+    6: { m_rise2.top_med: -2 }
+    7: { m_rise2.top_med: -2 }
   ways:
     - { id: wk_md_round, name: 跟着查房, lv: 0, spots: [ward_chair, hosp_queue], anywhere: true, like: accompany, stats: { mind: 0.26, charm: 0.06 }, needs: { energy: -6 }, money: 0.4,
         says: { raw: [问我了，没答上来, 记不过来, 走廊真长, 听诊器捂热了再放], good: [先看人，再看单子, 九床昨晚没睡, 问一句吃了没有, 主任点了下头], mate: [你考考我, 你走前头，我记] },

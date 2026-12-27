@@ -40,7 +40,7 @@ const TITLE := {
 	# 天上的太阳在哪个方向（从人看过去）：两个人中间偏左，贴着对岸的楼顶；key 是照人的光往哪边走
 	"sun": Vector3(0.335, 0.088, -0.938), "disc_r": 0.062, "sky_height": 0.20,
 	"key": Vector3(0.74, -0.34, -0.58), "lift": 0.16, "windows": 0.42,
-	"clouds": Vector2(0.20, 1.75),   # 云多少、从云图的哪儿铺起：人坐在天前头，头边上留空
+	"clouds": Vector2(0.20, 1.75),   # 云多少、从云图的哪儿铺起：人坐在天前头，头边上留空。天没亮的时候只有淡淡一层，太阳出来才亮起来
 	"tilt": 0.0,
 	"fig_scale": 1.12,
 	"leaves": true,
@@ -323,7 +323,7 @@ func _apply_light() -> void:
 	var clouds: Vector2 = shot.get("clouds", Vector2(0.36, 0.0))
 	for kv in [["zenith", pal[2]], ["mid", pal[3]], ["horizon", pal[4]], ["cloud_col", pal[5]], ["cloud_shadow", pal[6]],
 			["disc_col", Color("#ffe9a8").lerp(Color("#f6f1e6"), night).lerp(pal[3], overcast)], ["night_k", night * (1.0 - overcast)],
-			["cloud_amt", clouds.x + overcast * 0.4], ["cloud_at", clouds.y], ["sun_dir", disc], ["disc_r", float(shot.get("disc_r", 0.05))],
+			["cloud_amt", clouds.x * (lerpf(0.3, 1.0, rise) if dawn else 1.0) + overcast * 0.4], ["cloud_at", clouds.y], ["sun_dir", disc], ["disc_r", float(shot.get("disc_r", 0.05))],
 			["sky_height", float(shot.get("sky_height", 0.2))]]:
 		sky.set_shader_parameter(kv[0], kv[1])
 	RenderingServer.global_shader_parameter_set("g_wet", 1.0 if weather == "rain" else 0.0)

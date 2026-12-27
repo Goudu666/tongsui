@@ -2,7 +2,7 @@
 // 抽样过一辈子的测试（story.test）里没有人停下来练，抽多少世也抽不到它们；走不走得到由 pursuit_events.test 按链条钉着。
 // 从爱好打的标记（pu_、pl_、pm_、makes 的 flags）往下推：要这种标记的事，它打的标记别处又没有，要那个标记的也算。
 
-/** @returns {{ events: Set<string>, ends: Set<string>, flags: Set<string>, from: Map<string, object[]> }} from：标记 → 打它的事 */
+/** @returns {{ events: Set<string>, ends: Set<string>, tracks: Set<string>, flags: Set<string>, from: Map<string, object[]> }} from：标记 → 打它的事 */
 export function pursuitOnly(C) {
   const made = new Set();
   for (const k of C.pursuits.list) {
@@ -26,5 +26,6 @@ export function pursuitOnly(C) {
     for (const [f, list] of from) if (!flags.has(f) && list.every(({ e, o }) => events.has(e.id) || needs(o?.requires))) { flags.add(f); more = true; }
   }
   const ends = new Set([...C.endings.pair, ...C.endings.lives].filter((e) => needs(e.requires)).map((e) => e.id));
-  return { events, ends, flags, from };
+  const tracks = new Set(C.tracks.filter((t) => needs(t.requires)).map((t) => t.id)); // 拿练出来的本事吃饭的行当（跑场子）
+  return { events, ends, tracks, flags, from };
 }

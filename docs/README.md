@@ -40,6 +40,7 @@
 | [KEEP.md](KEEP.md) | `keep.ts`、`room_keep.ts` | 留一天：一章过完两个人各留一天，只告诉是不是同一天，走到最后翻开对着看 |
 | [PURSUITS.md](PURSUITS.md) | `pursuit.ts` `free.ts` | 爱好：点一下就一直做下去，岁数停在这一年 |
 | [MUSIC.md](MUSIC.md) | `pursuit_music.ts` `pursuit_work.ts` | 音乐这条路：四样乐器各十级，写过的歌后来怎么回来，一辈子怎么跟着变 |
+| [SPORT.md](SPORT.md) | `sport.ts` | 体育：比赛照本事当场算、记得上回的对手、伤和老伤、两个人一辈子的账 |
 | [SIDE.md](SIDE.md) | `room_side.ts` | 拼一片天（样机，没进主线）：两台手机挨着放，接成一整片夜空 |
 | [BIRTH.md](BIRTH.md) | `birth.ts` | 投胎定家境：五等人家各住各的，在公共地方碰面，认识了才上得了门 |
 | [MEET.md](MEET.md) | `content/events/{meet,born}.yaml`、`story.yaml` | 不同家境的人生和相遇：不住一处的主线怎么写、在哪儿碰上、四种住处各自的事 |

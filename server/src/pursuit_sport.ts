@@ -1,4 +1,4 @@
-// 体育这条线自己的口子（docs/PURSUITS.md 第 3 节「round 口子」）。每过一轮先问它，它不管（没写、返回 null）就照 content/pursuits/sport.yaml 的 makes 走。
-// 纯函数：掷骰子用 freeRand(x.s)，自己要记的东西写在 x.own 里。
+// 体育这条线自己的口子（docs/PURSUITS.md 第 3 节「round 口子」）。每过一轮先问它：比赛、受伤、两个人比一回、破自己的纪录，都在 sport.ts 里当场算；
+// 它返回 null 就照 content/pursuits/sport.yaml 的 makes 走。
 
-var PURSUIT_SPORT: PursuitHooks = {};
+var PURSUIT_SPORT: PursuitHooks = { round: sportRound };

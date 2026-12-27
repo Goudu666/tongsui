@@ -67,6 +67,7 @@
 | `T-VIS-07` | 将 `#122` 显影管线接入游戏回忆卡/长卷界面 | `[CLAUDE]` | `client/scripts/main.gd`, `client/scripts/ui/**`, `client/shaders/xdog.gdshader` | `#122`, `#124` | `TODO` | 已接入街景留影，长卷回忆卡待接 |
 | `T-VIS-08` | 剧情镜头：约定、和好、分开、重场戏、头一回到一个地方切成真正的镜头，切在音乐的小节头上 | `[CLAUDE]` | `client/scripts/world3d/{shots3d,director3d,cine_plan}.gd`, `client/scripts/ui/{cine_ui,drama_ui}.gd`, `tools/shots/cine.gd` | 无 | `DONE` | 见 [`CINEMA.md`](../CINEMA.md)。不动协议、不动存档 |
 | `T-VIS-09` | 平常走路也看得清脸：头占画面从 6.7% 到 10.4%，镜头往前走、两个人都框住、歇久了退开看风景 | `[CLAUDE]` | `client/scripts/world/world_view.gd`（`PUSH_*`）, `client/scripts/world3d/stage3d.gd`（`usual_eye`）, `tools/shots/walkcam.gd` | `T-VIS-08` | `DONE` | 规矩在 `docs/STAGE3D.md`「平常就看得清脸」 |
+| `T-VIS-36` | **给 Pt.2 的单子**：体育的动作。现在借的是现成的：乒乓球借体校训练，篮球借踢球，游泳借下河学游泳。想要：乒乓球挥拍（正手、反手、弯腰捡球）、篮球（拍球、投篮）、跑步按等级三副样子（喘、匀、轻）、水里的蛙泳和自由泳；手生和手熟两副样子（看 `WORLD.pursuit` 的级数）；手里的家什：球拍、篮球、足球、泳镜 | `[CLAUDE]` Pt.2 | `client/scripts/world3d/motion3d.gd`, `content/map.yaml`（各练法的 `like`） | `T-GP-36` | `OPEN` | 做好一样，把 `content/pursuits/sport.yaml` 里那几种练法的 `like` 换过去就行 |
 
 ---
 
@@ -188,6 +189,7 @@
 | `T-GP-20` | 双人戏：八场各用一次的动手（中间六场：传纸条、头一回牵手、自行车后座、停电手电、共一把伞、病房走廊；老年一场下楼），之后是「插一手」 | `[CLAUDE]` | `server/src/duo*.ts`, `client/scripts/duet/{duo_*,note_*}.gd`, `content/duo.yaml`, `tools/duo-content.mjs` | 无 | `IN_PROGRESS` | 一场一条 PR，底子和传纸条先到（[`DUET.md`](../DUET.md) 第七节）；头尾两场「敲三下」归核心玩法那条线 |
 | `T-GP-30` | 爱好：学业、读书、音乐、画画、体育，点一下就一直做，熟练度、等级、能力值跟着涨；岁数停在喜欢的那一年，想往前了自己按。主循环、公共约定、界面 | `[CLAUDE]` | `server/src/{pursuit,free,room_free}.ts`, `content/pursuits/common.yaml`, `client/scripts/pursuit/**`, `docs/PURSUITS.md` | 无 | `ACTIVE` | 五条线的内容各有各的文件（`content/pursuits/{study,read,music,paint,sport}.yaml`、`server/src/pursuit_<线>.ts`），各由一条线管，别互相改 |
 | `T-GP-32` | 音乐这条路：吉他、钢琴、唱歌、二胡各十级，写得出 46 首歌，那首歌往后几十年怎么回来，拿琴吃饭，八种一生；事情叫得出作品的名字（五条线都能用） | `[CLAUDE]` | `content/pursuits/music.yaml`, `content/events/music.yaml`, `content/after/music.yaml`, `server/src/{pursuit_music,pursuit_work}.ts`, `client/scripts/ui/work_words.gd`, `docs/MUSIC.md` | `T-GP-30` | `PR_OPEN` | 协议、存档版本都不动。设计见 [`MUSIC.md`](../MUSIC.md) |
+| `T-GP-36` | 体育这条路：乒乓球、跑步、篮球、足球、游泳，六十种练法；比赛照本事当场算，四十四个记得上回的对手；会伤会好会落下老伤；两个人一辈子互相赢几回；选拔到退下来的事二十件，十种结局 | `[CLAUDE]` | `content/pursuits/sport.yaml`, `content/sport.yaml`, `content/events/sport.yaml`, `server/src/{sport,pursuit_sport}.ts`, `docs/SPORT.md` | `T-GP-30` | `DONE` | 不占消息号，不动协议和存档版本。规则见 [`SPORT.md`](../SPORT.md) |
 | `T-GP-27` | 串供：大人把两个人分开问，三个问题，口供得对上。一辈子五场（七岁、十三、二十五、五十四、七十二），隔着花玻璃咳嗽报信 | `[CLAUDE]` | `server/src/duo_alibi.ts`, `content/duo.yaml`, `client/scripts/duet/{duo_alibi,alibi_set,alibi_room}.gd`, `client/shaders/3d/frosted.gdshader`, `docs/DUET.md` | 无 | `DONE` | 用现成的 `OP.DUO = 39`，不占新消息号，不动协议和存档版本 |
 | `T-GP-25` | 两台手机拼一片天（样机）：两台手机挨着放，两块屏接成一整片夜空，流星飞过缝到 TA 那台，一只风筝一人连一半。单独一个场景，从菜单里「试做」进，不进主线 | `[CLAUDE]` | `server/src/room_side.ts`（新）、`server/src/{main,room}.ts` 各一处、`client/scripts/duet/side_*.gd`（新）、`client/scripts/ui/system_menu.gd` 一颗钮、`client/scripts/main.gd` 接线几行、`tools/shots/side.gd`（新）、`tools/net_side.sh`（新） | 无 | `DONE` | 协议和存档不变。真手机没试过，合进去以后要两台真手机答三个问题：毫米准不准、流星看着是不是一颗、两个人会不会自己把手机挪到一起 |
 

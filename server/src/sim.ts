@@ -1113,6 +1113,7 @@ function lifeEndDay(s: LifeState, c: Content): LogEntry[] {
   s.log.push(summary);
   backNight(s, c, out); // 夜里脱了衣服，才看见背上那张纸（back.ts）
 
+  sportNight(s, c); // 伤着的，过了这一天就养好了（sport.ts）
   s.turn += 1;
   knockDawn(s);
   // 朝下一道关挪了多少（「再过一天」的钩子：照这样还要几个日子）

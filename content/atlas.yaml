@@ -79,6 +79,16 @@ riddles:
   l_two_shops: 半路辞了事由，开了第二家铺子。
   l_restart: 丢了饭碗，又在楼下支起摊。
   # 岔路：少年的岔路（fork_teen.endings.yaml）
+  l_sp_hall: 省队退下来，开了间场子。
+  l_sp_whistle: 省队退下来，留下带孩子。
+  l_sp_plain: 进过省队，没跟人提过。
+  l_sp_cut: 试训三天，在楼下打了一辈子。
+  l_sp_gave: 练到了头，家什借给了楼下的孩子。
+  l_sp_last: 有个比了半辈子的对手。
+  l_sp_mara: 跑完过马拉松，不止一回。
+  l_sp_stop: 伤了两回，停了，天天去看别人练。
+  l_sp_slow: 岁数大了，站着打。
+  l_sp_free: 接过省队的电话，没去。
   l_fy_sport_team: 体校出来，后来带孩子跑圈。
   l_fy_sport_hurt: 练过体校，腿一到阴天就疼。
   l_fy_cook_own: 学过颠勺，后来自己掌勺。

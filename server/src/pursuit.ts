@@ -62,7 +62,8 @@ interface Legacy { works?: { life: number; p: string; by: Role; with: boolean; n
 interface LogEntry { pursuit?: { role: Role; id: string; name: string; lv?: number; rank?: string; work?: string } }
 
 interface PursuitCtx { s: LifeState; c: Content; role: Role; id: string; way: PursuitWay; lv: number; age: number; duo: boolean; nth: number; own: any }
-interface PursuitMade { title: string; text: string; won?: boolean; money?: number; feat?: boolean; xp?: number; tag?: string; flags?: string[]; keep?: false }
+/** won 是 false（输了）、keep 是 false（平常赢一场）的都不进作品单子 */
+interface PursuitMade { title: string; text: string; won?: boolean; keep?: boolean; money?: number; feat?: boolean; xp?: number; tag?: string; flags?: string[] }
 interface PursuitHooks { round?(x: PursuitCtx): { made?: PursuitMade; say?: string; stop?: string } | null }
 
 /** 做完一轮，给人看的 */

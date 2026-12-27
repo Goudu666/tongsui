@@ -630,10 +630,10 @@
    "bytes": 20456
   },
   "amb/iron.ogg": {
-   "seconds": 3.076,
-   "lufs": -21.3,
-   "peak": -4.0,
-   "bytes": 23621
+   "seconds": 2.66,
+   "lufs": -21.4,
+   "peak": -5.1,
+   "bytes": 24190
   },
   "amb/kettle_steam.ogg": {
    "seconds": 4.07,
@@ -729,10 +729,10 @@
    "bytes": 15531
   },
   "amb/marble.ogg": {
-   "seconds": 1.853,
-   "lufs": -22.6,
-   "peak": -4.0,
-   "bytes": 15855
+   "seconds": 1.401,
+   "lufs": -22.9,
+   "peak": -4.1,
+   "bytes": 9877
   },
   "amb/monitor.ogg": {
    "seconds": 3.508,
@@ -1916,10 +1916,10 @@
    "bytes": 16423
   },
   "sfx/act_bath.ogg": {
-   "seconds": 2.821,
-   "lufs": -19.1,
-   "peak": -4.0,
-   "bytes": 26030
+   "seconds": 2.7,
+   "lufs": -19.3,
+   "peak": -4.9,
+   "bytes": 28061
   },
   "sfx/act_brush.ogg": {
    "seconds": 2.1,
@@ -3224,34 +3224,34 @@
    "bytes": 7174
   },
   "sfx/step_metal_0.ogg": {
-   "seconds": 0.314,
-   "lufs": -24.5,
-   "peak": -10.9,
-   "bytes": 5338
+   "seconds": 0.36,
+   "lufs": -24.6,
+   "peak": -8.1,
+   "bytes": 6252
   },
   "sfx/step_metal_1.ogg": {
-   "seconds": 0.304,
-   "lufs": -24.5,
-   "peak": -8.3,
-   "bytes": 5208
+   "seconds": 0.36,
+   "lufs": -24.8,
+   "peak": -7.6,
+   "bytes": 6283
   },
   "sfx/step_metal_2.ogg": {
-   "seconds": 0.319,
-   "lufs": -24.5,
-   "peak": -11.1,
-   "bytes": 5326
+   "seconds": 0.36,
+   "lufs": -24.7,
+   "peak": -8.3,
+   "bytes": 6174
   },
   "sfx/step_metal_3.ogg": {
-   "seconds": 0.312,
-   "lufs": -24.5,
-   "peak": -10.5,
-   "bytes": 5289
+   "seconds": 0.36,
+   "lufs": -24.9,
+   "peak": -7.6,
+   "bytes": 6255
   },
   "sfx/step_metal_4.ogg": {
-   "seconds": 0.324,
-   "lufs": -24.5,
-   "peak": -7.7,
-   "bytes": 5374
+   "seconds": 0.34,
+   "lufs": -24.6,
+   "peak": -8.1,
+   "bytes": 6152
   },
   "sfx/step_sand_0.ogg": {
    "seconds": 0.358,

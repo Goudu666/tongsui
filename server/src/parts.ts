@@ -4,7 +4,7 @@
 interface PartRound { s: LifeState; c: Content; role: Role; def: PursuitDef; way: PursuitWay; t: PursuitTurn; self: boolean }
 
 /** 想做成的一样事：现在几成。span：眼前的、这几年的、这辈子的；do 是点一下就去做的那样 [爱好, 做法]；done 是做成那天的一句 */
-interface AimDef { id: string; span: "now" | "years" | "life"; name: string; have: number; need: number; unit?: string; do?: [string, string]; done: string }
+interface AimDef { id: string; span: "now" | "years" | "life"; name: string; have: number; need: number; unit?: string; do?: [string, string]; done: string; /** 做成那一刻自己另有一张要落，这边不再报一遍 */ told?: boolean }
 
 interface LifePart {
   key: string;

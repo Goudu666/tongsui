@@ -615,6 +615,10 @@ func _do_hobby() -> bool:
 			_hobby.done = true
 			_log("接着往前过，停了 %d 天" % int(h.state.day))
 			h.go_key.pressed.emit()
+		elif str(_hobby.id) != "" and not bool(_hobby.get("swap", false)) and not h._me().is_empty() and str(h._me().get("id", "")) != str(_hobby.id):  # 接着的是上回那样：换成要看的
+			_hobby.at = _now()
+			_hobby["swap"] = true
+			h._send({"stop": true})
 		elif h._me().is_empty() and _now() - float(_hobby.at) > 4.0:  # 叫停了、搁下了：再挑一样
 			_hobby.at = _now()
 			h.open()
@@ -640,7 +644,7 @@ func _do_pair(h: Control) -> bool:
 	if m.modal.visible and h._page == "pair" and m.modal_body.has_node(h.BOX):
 		if _now() - float(_pair.at) > 2.0 + think:
 			_pair.at = _now()
-			var can: Array = m.modal_body.find_children("*", "BaseButton", true, false).filter(func(b): return b is PairBits.Card or (b is Button and not b.text in ["先搁下这件", "不做这样了", "接着手上的", "✓ 挨着做", "各做各的"]))
+			var can: Array = m.modal_body.find_children("*", "BaseButton", true, false).filter(func(b): return b is PairBits.Card or (b is Button and not b.text in ["先搁下这件", "不做这样了", "接着手上的", "✓ 挨着做", "各做各的"])).filter(func(b): return str(_hobby.get("id", "")) == "" or not str(b.get("title")).begins_with("去添"))  # 点了名要看哪样，就别换走
 			_shot("page_" + str(q._tab))
 			if can.is_empty():
 				m._close_modal()

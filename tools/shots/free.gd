@@ -1,7 +1,7 @@
 extends SceneTree
 ## 爱好的界面快照（docs/PURSUITS.md）：入口、挑的那页、做着的样子、过一轮飘的字、升级、做成东西、TA 想走。
 ##   xvfb-run -a -s "-screen 0 2600x1300x24" godot --path client --rendering-driver opengl3 --resolution 1920x1080 --fixed-fps 60 \
-##     --script res://../tools/shots/free.gd -- --out=<目录> [--flat] [--notch=96] [--only=entry,pick,doing,round,level,made,paint,ask,wall,ring,knock,home,pingpong,badminton,sing,huqin,idle,work,fork,shop,cook,grow,chess,photo]
+##     --script res://../tools/shots/free.gd -- --out=<目录> [--flat] [--notch=96] [--only=entry,pick,doing,round,level,made,paint,ask,wall,ring,knock,home,pingpong,badminton,sing,huqin,idle,together,work,fork,shop,cook,grow,chess,photo]
 ## 数据是假的，形状和服务器发来的一样；爱好和做法是真内容。
 
 var out_dir := "user://shots"
@@ -65,6 +65,7 @@ var aims := {}
 var part_master := {}
 var part_work := {}
 var home_part := {}
+var pair_part := {}
 var ta_off := 150   ## TA 站在我旁边多远
 
 func _world(free: Dictionary, act: Variant = null, spot := "", ta: Variant = null) -> void:
@@ -82,6 +83,8 @@ func _world(free: Dictionary, act: Variant = null, spot := "", ta: Variant = nul
 		w["part_master"] = part_master
 	if not home_part.is_empty():
 		w["part_home"] = home_part
+	if not pair_part.is_empty():
+		w["part_pair"] = pair_part
 	main._on_world_state(w)
 
 
@@ -268,6 +271,8 @@ func _run() -> void:
 	main.toast.modulate.a = 0.0
 	main.toast.visible = false
 	await _wait(1.6)
+	if _wants("together"):
+		await _together()
 	if _wants("doing"):
 		await _snap("doing")
 	if _wants("aims"):  # 盼头那一页；这辈子的一样成了
@@ -472,6 +477,59 @@ func _run() -> void:
 		await _wait(0.6)
 		await _snap("idle")
 	quit()
+
+
+## 两个人合着做成一样（docs/PAIR.md）：名字揭开，镜头退开几秒看它夹上绳子，再回来
+func _together() -> void:
+	var ids := ["kite", "song", "tape", "recipe"]
+	var at := {"qing": ["building", 5.0], "mei": ["building", 27.0]}
+	var act := "huqin"
+	pair_part = {"n": 1, "news": [], "line": {"ids": ids, "at": at}}
+	_world(_doing(), act, "corner_qing", "read")
+	await _wait(3.0)
+	await _snap("together_before")
+	pair_part = {"n": 2, "news": [{"n": 2, "k": "named", "t": "没放盐的第二碗|一顿两个人掌勺的饭|qing"}], "line": {"ids": ids + ["kitchen"], "at": at}}
+	for i in 5:
+		_world(_doing(), act, "corner_qing", "read")
+		await _wait(1.8)
+		await _snap("together_%d" % i)
+	# 搭伙：那一页顶上几级、升一级那张、做成一样时两个人的动作
+	var six := {"n": 3, "news": [], "bond": [5, 330], "serve": {"qing": 9, "mei": 7}, "win": {"qing": 4, "mei": 2}, "made": 5, "menu": ["kitchen", "gardensong", "tape"], "line": {"ids": ids + ["kitchen"], "at": at}}
+	pair_part = six
+	_world(_doing(), act, "corner_qing", "read")
+	main.hobby._page = "pair"
+	main.hobby.open()
+	main.hobby._page = "pair"
+	main.hobby.refill()
+	await _wait(0.8)
+	await _snap("together_page")
+	main._close_modal()
+	pair_part = six.merged({"n": 4, "news": [{"n": 4, "k": "grow", "t": "6|挨得近了|做成一样，凑在一块儿看半天"}], "bond": [6, 421]}, true)
+	_world(_doing(), act, "corner_qing", "read")
+	await _wait(1.4)
+	await _snap("together_grow")
+	ta_off = 84
+	await _wait(5.0)
+	var dark := _doing()
+	dark["night"] = true
+	pair_part = six.merged({"today": [31.5, 9, 1, 12, 2, "两个人做成了《没带伞的站台》", "再添 4 笔，一顿两个人掌勺的饭就做成了"]})
+	_world(dark, act, "corner_qing", "read")
+	await _wait(1.6)
+	await _snap("together_today")
+	pair_part = six
+	_world(_doing(), act, "corner_qing", "read")
+	await _wait(4.0)
+	for kin: String in ["collar", "arm", "hug"]:
+		var both := _doing()
+		for r in both.who:
+			both.who[r]["st"] = "err"
+		for i in 4:
+			_world(both, "kin_" + kin, "corner_qing", "kin_" + kin)
+			await _wait(1.5)
+			if i in [1, 2]:
+				await _snap("together_%s_%d" % [kin, i])
+		_world(_doing(), act, "corner_qing", "read")
+		await _wait(1.0)
 
 
 func _home() -> void:

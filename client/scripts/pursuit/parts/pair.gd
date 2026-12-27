@@ -15,8 +15,8 @@ const STEP_SECS := 14.0
 const HERE_SECS := 30.0    ## 隔多久跟服务器报一声「我在」：隔久了没报，回来的时候 TA 这阵子做了什么说一遍
 const TURN_SECS := 9.0     ## 手上有合做的又打着赌：小签上两件轮着写
 ## 落下来一句话的那几种；step 写在小签后头，cheer 冒在头上，named 摆横幅
-const TOLD := ["joint", "made", "asked", "no", "swap", "start", "bet", "win", "tie", "owe", "paid", "sly", "serve", "thank", "secret", "ready", "left", "peek", "caught", "kept", "drop", "back", "kind", "later", "give"]
-const CUES := {"joint": "seal", "bet": "seal", "win": "settle", "made": "settle", "serve": "bell_duet", "thank": "bell_duet", "left": "page", "kept": "settle", "ready": "page", "later": "page", "give": "bell_duet"}
+const TOLD := ["joint", "made", "asked", "no", "swap", "start", "bet", "win", "tie", "owe", "paid", "sly", "serve", "thank", "secret", "ready", "left", "peek", "caught", "kept", "drop", "back", "kind", "later"]
+const CUES := {"joint": "seal", "bet": "seal", "win": "settle", "made": "settle", "serve": "bell_duet", "thank": "bell_duet", "left": "page", "kept": "settle", "ready": "page", "later": "page"}
 const NEED := {"hungry": "肚子叫了", "tired": "直打哈欠", "low": "没精打采", "wall": "卡住了"}
 
 var mine: Dictionary = {}      ## 只发给我的：偷偷做的是哪样、收着的、起过名字的
@@ -26,6 +26,7 @@ var _seen := -1
 var _step := ""
 var _step_until := 0.0
 var _t := 0.0
+var _asked := {}               ## 谁点着什么：{role: {line, i}}
 var _line: Array = []          ## 等着落下来的话：一句一句来，别互相盖掉
 var _next := 0.0
 var _here := 0.0
@@ -82,6 +83,10 @@ func on_state(was: Dictionary) -> void:
 	if now.has("today") and not _slept:
 		_today(T.list(now.today))
 	_slept = now.has("today")
+	for r: String in ["qing", "mei"]:  # 送来的那一刻点的单子已经撤了，先记着点的是什么
+		var w: Variant = T.dict(was.get("want")).get(r)
+		if w is Dictionary:
+			_asked[r] = w
 	var news := T.list(now.get("news"))
 	var top := _seen
 	for one in news:
@@ -128,6 +133,8 @@ func _hear(one: Dictionary) -> void:
 			var got := text.split("|")
 			if got.size() == 3:
 				ui.drop(func(): return _grow(got), NAMED_SECS)
+		"give":
+			ui.drop(func(): return _gift(text, str(one.get("by", ""))), NAMED_SECS)
 		"named":
 			var bit := text.split("|")
 			ui.drop(func(): return _named(bit), NAMED_SECS)
@@ -346,6 +353,23 @@ func _grow(bit: PackedStringArray) -> Control:
 	tw.tween_interval(0.25)
 	tw.tween_method(func(v: float): c.stamp = v; c.queue_redraw(), 0.0, 1.0, 0.32).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	tw.tween_callback(func(): ui.m.juice.cue("seal", -4.0))
+	return c
+
+
+## 点的那样送到了。单子上记着点的什么；断线回来的不知道，就只写谁点的
+func _gift(text: String, by: String) -> Control:
+	var to := "mei" if by == "qing" else "qing"
+	var w := T.dict(_asked.get(to))
+	var who: String = "你" if to == _me() else ui._name()
+	var asked := who + "点的" + (" · " + _wish(str(w.line), int(w.i)) if not w.is_empty() else "")
+	_asked.erase(to)
+	var c := Pair.Gift.new(asked, text, "给你的" if to == _me() else "送到了", P.role_color(by))
+	var tw := c.create_tween()
+	tw.tween_interval(0.35)
+	tw.tween_method(func(v: float): c.stamp = v; c.queue_redraw(), 0.0, 1.0, 0.28).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	tw.tween_callback(func():
+		ui.m.juice.cue("bell_duet", -4.0)
+		_glad(to))
 	return c
 
 

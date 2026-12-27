@@ -901,6 +901,7 @@ function pairBring(s: LifeState, c: Content, role: Role, def: PursuitDef, t: Pur
   var O = c.pursuits!.pair, less = t.made.bit && (w.line === "music" || w.line === "paint"); // 点的是歌、是画，手上只练成了一小步：先拿它顶上
   var text = (less ? O.instead[P.given[you] % O.instead.length] : O.orders[w.line][w.i][1]).replace(/「?\{w\}」?/, pairQuote(t.made.title));
   pairSay(s, "give", text, role);
+  P.news[P.news.length - 1].by = role;
   pairLog(s, lifeEntry(s, "pursuit", pairWords(s, text, role)));
   lifeApplySelf(s.persons![you], { mood: 20 });
   lifeApplySelf(s.persons![role], { mood: 10 });

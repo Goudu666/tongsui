@@ -201,7 +201,21 @@ func _run() -> void:
 	ui._shown.free()
 	main._toast_place(0.0)
 	check(main.toast.offset_bottom < 0.0, "横幅收走了，小纸条照样落得下")
+	# 点的那样送到了：一张票升上来，写着点的是什么；最长的那句也摆得下
+	ui._queue = []
+	world({"want": {main.my_role: {"line": "read", "i": 3, "day": 1}}})
+	world({"news": [{"n": 11, "k": "give", "t": "阿蘅把《玻璃球历险记》从头讲了一遍，小满问了三回后来呢", "by": "mei" if main.my_role == "qing" else "qing"}]})
+	await calm()
+	ui._drop_next()
+	check(ui._shown is Pair.Gift and ui._shown.seal == "给你的" and ui._shown.wish.ends_with(str(X.orders.read[3][0])), "送来的那张票写着点的是什么")
+	ui._shown.free()
 	var wide: Array = []
+	for line in X.orders:
+		for one in X.orders[line]:
+			var g := Pair.Gift.new("你点的 · " + str(one[0]), str(one[1]).replace("{a}", "阿蘅").replace("{b}", "小满").replace("{w}", "没说出口的那一页纸"), "给你的", Color.RED)
+			if g.size.x > 1000.0 or g.rows.size() > 3:
+				wide.append(str(one[1]))
+			g.free()
 	for one in X.joints:
 		for h in one.heads:
 			for t in one.tails:

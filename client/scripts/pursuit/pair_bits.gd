@@ -15,6 +15,7 @@ const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
 const Paper := preload("res://scripts/ui/paper.gd")
 const Ink := preload("res://scripts/pursuit/free_ink.gd")
+const Summary := preload("res://scripts/ui/life_summary.gd")
 
 
 class Card extends BaseButton:
@@ -319,6 +320,50 @@ class Grow extends Control:
 		Kit.text(self, Vector2(212.0, 66.0), _title(), P.FS_TITLE, P.INK, false, -1.0, P.serif())
 		Kit.text(self, Vector2(232.0 + Ink.width(P.serif(), _title(), P.FS_TITLE), 62.0), rank, P.FS_BODY, P.OVERLAP, false, -1.0, P.display())
 		Kit.text(self, Vector2(212.0, 110.0), perk, P.FS_LABEL, P.INK_MID, false, size.x - 236.0)
+
+
+## 点的那样做成了送过来：左边一条票根是做的人的颜色，盖着「给你的」，右边头一行是点的什么
+class Gift extends Control:
+	const STUB := 168.0
+	const WIDE := 660.0
+	var wish := ""
+	var seal := ""
+	var rows := PackedStringArray()
+	var ink: Color = P.QING
+	var stamp := 0.0
+
+	func _init(asked: String, text: String, word: String, by: Color) -> void:
+		wish = asked
+		seal = word
+		ink = by
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		rows = Summary.wrap_text(text, WIDE, P.FS_BODY, true)
+		var w := Ink.width(P.font(), wish, P.FS_CAPTION)
+		for r in rows:
+			w = maxf(w, Ink.width(P.font(), r, P.FS_BODY))
+		size = Vector2(maxf(720.0, STUB + 32.0 + w + 36.0), 84.0 + rows.size() * 44.0)
+		pivot_offset = size / 2.0
+		accessibility_name = "%s。%s" % [asked, text]
+
+	func _draw() -> void:
+		var ci := get_canvas_item()
+		Paper.sheet(ci, Rect2(Vector2.ZERO, size), P.PAPER_HI, P.INK, P.OVERLAP, Vector2(7, 9), 4.0)
+		draw_rect(Rect2(4, 4, STUB - 4.0, size.y - 8.0), ink)
+		var y := 14.0
+		while y < size.y - 10.0:  # 撕口
+			draw_circle(Vector2(STUB, y), 4.0, P.PAPER_HI, true, -1.0, true)
+			y += 16.0
+		if stamp > 0.0:
+			var k := lerpf(1.9, 1.0, stamp)
+			draw_set_transform(Vector2(STUB / 2.0, size.y / 2.0), -0.12, Vector2(k, k))
+			var w := Ink.width(P.display(), seal, P.FS_BODY)
+			draw_rect(Rect2(-w / 2.0 - 12.0, -28.0, w + 24.0, 56.0), Color(P.PAPER_HI, stamp), false, 3.0)
+			Kit.text(self, Vector2(-w / 2.0, P.FS_BODY * 0.36), seal, P.FS_BODY, Color(P.PAPER_HI, stamp), false, -1.0, P.display())
+			draw_set_transform(Vector2.ZERO)
+		var x := STUB + 32.0
+		Kit.text(self, Vector2(x, 48.0), wish, P.FS_CAPTION, P.INK_MID)
+		for i in rows.size():
+			Kit.text(self, Vector2(x, 94.0 + i * 44.0), rows[i], P.FS_BODY, P.INK)
 
 
 ## 天黑那几秒的一张小条：今天两个人一块儿过了什么，明天头一样盼什么

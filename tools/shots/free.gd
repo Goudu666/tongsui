@@ -520,6 +520,21 @@ func _together() -> void:
 	await _snap("together_wish")
 	main._close_modal()
 	await _wait(0.4)
+	# 点的那样做成了，送过来；绳子上的灯多一档，镜头退开看
+	pair_part = six.merged({"want": {"qing": {"line": "read", "i": 3, "day": 3}}}, true)
+	_world(_doing(), act, "corner_qing", "read")
+	await _wait(0.2)
+	pair_part = six.merged({"n": 5, "news": [{"n": 5, "k": "give", "t": "阿蘅把《玻璃球历险记》从头讲了一遍，小满问了三回后来呢", "by": "mei"}]}, true)
+	_world(_doing(), act, "corner_qing", "read")
+	await _wait(1.6)
+	await _snap("together_give")
+	await _wait(7.0)
+	pair_part = six.merged({"n": 6, "line": {"ids": ids + ["kitchen"], "at": at, "lv": 10}}, true)
+	for i in 2:
+		_world(_doing(), act, "corner_qing", "read")
+		await _wait(2.4)
+		await _snap("together_lit_%d" % i)
+	await _wait(4.0)
 	var dark := _doing()
 	dark["night"] = true
 	pair_part = six.merged({"today": [31.5, 9, 1, 12, 2, "两个人做成了《没带伞的站台》", "再添 4 笔，一顿两个人掌勺的饭就做成了"]})

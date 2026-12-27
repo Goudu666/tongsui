@@ -369,6 +369,7 @@ const pick = (s, r, i) => assert.equal(G("freeAskPick")(s, C, r, i), null);
   s.persons.mei.needs.mood = 40;
   assert.ok(G("pairBring")(s, C, "qing", gt, made));
   assert.ok(said(s, "give")[0].t.includes("没人来的站台") && !said(s, "give")[0].to, "两边都看得见");
+  assert.ok(said(s, "give")[0].by, "是谁做的，票上要用");
   assert.ok(s.pair.meet.go === "qing" && s.persons.mei.needs.mood === 60 && s.pair.xp > xp && s.pair.given.mei === 1);
   assert.ok(!s.pair.want.mei && !G("pairWishes")(s, C, "mei").length, "才送来，过一阵再点");
   s.pair.want = { mei: { line: "music", i: 0, day: s.free.day, at: 0 } };

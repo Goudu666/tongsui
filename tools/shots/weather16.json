@@ -1,0 +1,18 @@
+[
+  {"name": "r_across", "scene": "across", "x": 2128, "minute": 1250, "stage": "teen", "season": "summer", "gap": 130, "push": 1.15, "turn": 2},
+  {"name": "r_fair", "scene": "fair", "x": 1520, "minute": 900, "stage": "old", "season": "summer", "gap": 130, "push": 1.15, "turn": 2},
+  {"name": "r_lane", "scene": "lane", "x": 1292, "minute": 560, "stage": "teen", "season": "summer", "gap": 130, "push": 1.15, "turn": 2},
+  {"name": "r_park", "scene": "park", "x": 1216, "minute": 620, "stage": "childhood", "season": "summer", "gap": 130, "push": 1.15, "turn": 2},
+  {"name": "r_river", "scene": "river", "x": 1368, "minute": 1060, "stage": "middle", "season": "summer", "gap": 130, "push": 1.15, "turn": 2},
+  {"name": "r_sea", "scene": "seaside", "x": 1444, "minute": 800, "stage": "middle", "season": "summer", "gap": 130, "push": 1.15, "turn": 2},
+  {"name": "r_street", "scene": "street", "x": 1520, "minute": 700, "stage": "young", "season": "summer", "gap": 130, "push": 1.15, "turn": 2},
+  {"name": "r_vill", "scene": "village", "x": 1368, "minute": 760, "stage": "old", "season": "summer", "gap": 130, "push": 1.15, "turn": 2},
+  {"name": "s_fair", "scene": "fair", "x": 1520, "minute": 700, "stage": "old", "season": "winter", "gap": 130, "push": 1.15, "turn": 2},
+  {"name": "s_fun", "scene": "funfair", "x": 1292, "minute": 1075, "stage": "teen", "season": "winter", "gap": 130, "push": 1.15, "turn": 2},
+  {"name": "s_lane", "scene": "lane", "x": 1292, "minute": 1100, "stage": "teen", "season": "winter", "gap": 130, "push": 1.15, "turn": 2},
+  {"name": "s_park", "scene": "park", "x": 2784, "minute": 810, "stage": "young", "season": "winter", "gap": 130, "turn": 2, "push": 1.15},
+  {"name": "s_river", "scene": "river", "x": 1368, "minute": 900, "stage": "middle", "season": "winter", "gap": 130, "push": 1.15, "turn": 2},
+  {"name": "s_snow", "scene": "snowtown", "x": 1216, "minute": 620, "stage": "middle", "season": "winter", "gap": 130, "push": 1.15, "turn": 2},
+  {"name": "s_street", "scene": "street", "x": 1520, "minute": 640, "stage": "young", "season": "winter", "gap": 130, "push": 1.15, "turn": 2},
+  {"name": "s_zoo", "scene": "zoo", "x": 494, "minute": 540, "stage": "middle", "season": "winter", "gap": 130, "turn": 2, "push": 1.15}
+]

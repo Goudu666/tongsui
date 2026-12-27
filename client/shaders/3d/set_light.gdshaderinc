@@ -29,9 +29,12 @@ float hush(vec3 world) {
 	return 1.0 - (1.0 - off) * (1.0 - 0.60 * smoothstep(1.9, 3.3, world.y));
 }
 
+global uniform float g_wet;     // 下雨：1。天是一床匀匀的灰云，没有云影
+
 // 云影：天上的云在人身后落下大块的影子，一屏里有一片亮、一片暗，人站的那条线总在太阳里（舞台上叫让开主角的光）。
 // 顺着太阳的方向落：地上和墙上接得起来。慢慢地飘。to_sun 是世界里朝太阳的方向，返回照到几成
 float cloud_cover(vec3 world, vec3 to_sun) {
+	if (g_wet > 0.5) return 1.0;
 	vec2 q = world.xz - to_sun.xz * (world.y / max(to_sun.y, 0.35));
 	q.x += TIME * 0.05;
 	float s = sin(q.x * 0.46 + 1.3 + 1.1 * sin(q.y * 0.42)) + 0.55 * sin(q.x * 0.93 - q.y * 0.61 + 2.0);

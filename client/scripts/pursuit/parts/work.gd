@@ -56,7 +56,7 @@ func rank(id: String, lv: int, d: Dictionary) -> String:
 func line_sub() -> String:
 	var d := mine()
 	if d.has("id"):
-		return "%s · %s" % [_trade(d), rank(str(d.id), int(d.get("lv", 0)), d)]
+		return _trade(d) if d.has("shop") else rank(str(d.id), int(d.get("lv", 0)), d)
 	return "做学问去了" if str(d.get("why", "")) == "study" else "还没着落"
 
 
@@ -174,7 +174,7 @@ func _jobs(box: VBoxContainer) -> void:
 			continue
 		var hob := T.hobby(ui.m.content, str(c.id))
 		var lv := maxi(T.level(ui.mine, str(c.id)), head_start(c, {}))
-		var t := Papers.Offer.new(ui._color(), {"mark": MARKS.get(str(c.id), "工"), "title": str(hob.get("name", "")), "line": "从%s到%s" % [T.rank(hob, maxi(1, lv)), T.rank(hob, 10)],
+		var t := Papers.Offer.new(ui._color(), {"mark": MARKS.get(str(c.id), "工"), "title": str(hob.get("name", "")), "line": "从%s到%s" % [T.rank(hob, maxi(1, lv)), T.rank(hob, 10)], "brief": "能干到" + T.rank(hob, 10),
 			"note": ("从 %d 级干起" % lv if lv > 0 else "从头干起") + _price(float(T.dict(c.need).get("money", 0))), "lock": why_not(T.dict(c.need), float(T.dict(c.need).get("money", 0)))})
 		t.pressed.connect(_ask.bind(["hire", str(c.id)]))
 		grid.add_child(t)

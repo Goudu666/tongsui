@@ -80,7 +80,7 @@ func _work() -> void:
 	f.who.qing.merge({"id": "office", "way": "wk_of_books", "make": ["平了的一本账", 40, 8]}, true)
 	f["knock"] = {"role": "qing", "id": "wk_b3", "part": "work", "who": "孙姐", "text": "孙姐又端来红烧肉，说家里孩子要考中学了。", "options": ["晚上去给讲题", "把自己的笔记带来"]}
 	_world(f, "study", "office_desk")
-	await _wait(1.2)
+	await _wait(6.0)
 	await _snap("work_doing")
 	var h: Control = main.hobby
 	h._line = "work"

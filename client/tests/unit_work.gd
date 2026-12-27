@@ -1,0 +1,186 @@
+extends SceneTree
+## 工作那一页（不需要服务器）：godot --headless --path client -s res://tests/unit_work.gd
+## 真内容配一个只记账的假联机层：没着落的先摆十三行、点两下才换、换过去就接着干；有工作的看得见工牌和交代的活；
+## 开店、去 TA 店里一起守着；做学问的指到学习那一页；每张票上的字都写得下。
+
+
+class FakeNet extends "res://scripts/net/lifeline_client.gd":
+	var sent := []
+	func _send(op: int, body: Dictionary) -> void:
+		sent.append([op, body])
+
+
+const T := preload("res://scripts/pursuit/free_text.gd")
+const P := preload("res://scripts/ui/palette.gd")
+const Ink := preload("res://scripts/pursuit/free_ink.gd")
+const Papers := preload("res://scripts/pursuit/work_bits.gd")
+const Bits := preload("res://scripts/pursuit/free_bits.gd")
+
+var fails := 0
+var main: Node
+var ui: Control
+var page: RefCounted
+
+
+func check(ok: bool, what: String) -> void:
+	if not ok:
+		fails += 1
+		print("✗ ", what)
+
+
+func _init() -> void:
+	_run()
+
+
+func world(part: Dictionary, mine := {}, flags := [], money := 60.0) -> void:
+	main.life.persons.qing = {"flags": flags, "money": money}
+	var w: Dictionary = main.last_world.duplicate(true)
+	w.merge({"actors": {"qing": {"x": 600, "y": main.world.me().position.y}, "mei": {"x": 900, "y": main.world.me().position.y}}, "tick": int(w.get("tick", 0)) + 2, "event": null,
+		"minute": 500, "slot": 0, "playing": false, "pursuit": {"qing": mine, "mei": {}}, "needs": {"qing": {"hunger": 80, "energy": 80, "mood": 80}},
+		"stats": {"qing": {"mind": 5.0, "body": 4.0, "charm": 3.0}}, "fine": {"qing": {"mind": 50.4, "body": 40.0, "charm": 30.6}}, "free": {}, "part_work": part}, true)
+	main._on_world_state(w)
+	ui._process(0.1)
+	ui._line = "work"
+	ui.open()
+	ui._line = "work"
+	ui._fill()
+	await process_frame
+
+
+func all(of: Variant) -> Array:
+	return main.modal_body.find_children("*", "BaseButton", true, false).filter(func(b): return is_instance_of(b, of) and not b.is_queued_for_deletion())
+
+
+func tab(title: String) -> void:
+	for b in all(Bits.Pick):
+		if b.title == title:
+			b.pressed.emit()
+			await process_frame
+			await process_frame
+			return
+	check(false, "没有「%s」这个签" % title)
+
+
+func offer(title: String) -> BaseButton:
+	for b in all(Papers.Offer):
+		if b.title == title:
+			return b
+	check(false, "没有「%s」这张票" % title)
+	return null
+
+
+func press(text: String) -> void:
+	for b in main.modal_body.find_children("*", "BaseButton", true, false):
+		if not b.is_queued_for_deletion() and (str(b.get("text")) == text or str(b.accessibility_name) == text):
+			b.pressed.emit()
+			await process_frame
+			await process_frame
+			return
+	check(false, "没有「%s」这个按钮" % text)
+
+
+func sent(what: Dictionary) -> int:
+	return main.net.sent.filter(func(s): return s[1] == what).size()
+
+
+func _run() -> void:
+	main = load("res://scenes/main.tscn").instantiate()
+	root.add_child(main)
+	await process_frame
+	await process_frame
+	main._start_preview()
+	await process_frame
+	main.net = FakeNet.new()
+	main.my_role = "qing"
+	main.names = {"qing": "小满", "mei": "阿蘅"}
+	main.offline_preview = false
+	main.life = {"turn": 60, "persons": {"qing": {"flags": []}, "mei": {"flags": []}}}
+	main._stage_shown = str(load("res://scripts/ui/life_time.gd").at(60).stage)
+	main.world.age = 30
+	main.modal.visible = false
+	ui = main.hobby
+	page = ui.part("work")
+
+	# 没着落的：直接摆十三行
+	await world({"qing": {"why": "none"}}, {"read": [6, 0, 0]}, ["pu_read_4"])
+	check(page.line_sub() == "还没着落" and page.tab_at == "jobs", "没工作的，先摆十三行")
+	check(all(Papers.Offer).size() == page.careers().size() and page.careers().size() >= 13, "十三行都在")
+	check(offer("医院").disabled and offer("医院").lock.contains("医科"), "不够条件的灰着，写明白差什么")
+	check(not offer("报馆").disabled and offer("报馆").note == "从 2 级干起", "读书的底子，报馆收，起步高两级")
+	await process_frame
+	await process_frame
+	for b in all(Papers.Offer):
+		_fits(b)
+	# 点两下
+	offer("后厨").pressed.emit()
+	await process_frame
+	await process_frame
+	check(page.sure == ["hire", "cook"] and sent({"part": "work", "hire": "cook"}) == 0, "头一下只问，不换")
+	await press("再想想")
+	check(page.sure.is_empty() and all(Papers.Offer).size() >= 13, "再想想，回到十三行")
+	offer("后厨").pressed.emit()
+	await process_frame
+	await process_frame
+	await press("去报到")
+	check(sent({"part": "work", "hire": "cook"}) == 1, "第二下去报到")
+	check(main.net.sent.any(func(s): return str(s[1].get("do", "")) == "cook"), "报到完接着就干上")
+	check(not main.modal.visible, "页自己合上")
+
+	# 有工作的：工牌、交代的活
+	var job := {"id": "office", "lv": 8, "title": "科长", "path": "hand", "r": [6, 8, 3], "foe": 7, "rev": 12, "perf": 74, "stars": 2, "task": ["wk_of_draft", 1, 3]}
+	await world({"qing": job, "mei": {"id": "cook", "lv": 4}}, {"office": [8, 45, 0]}, ["job_desk"])
+	check(page.tab_at == "" and main.modal_body.find_children("*", "Control", true, false).any(func(c): return is_instance_of(c, Papers.Badge)), "有工作的头一眼是工牌")
+	check(page.line_sub() == str(page.career("office").fork.hand.ranks[0]), "挑了钻手艺的，八级叫另一套名字")
+	check(all(Papers.Task).size() == 1, "交代的活摆出来")
+	check(all(Bits.WayTicket).size() >= 6, "这一行的干法都在底下")
+	all(Papers.Task)[0].pressed.emit()
+	check(sent({"do": "office", "way": "wk_of_draft"}) == 1, "点交代的那张，直接去干")
+	check(page.lock({"id": "cook", "line": "work"}, {}) == "你不干这一行" and page.lock({"id": "guitar", "line": "music"}, {}) == "", "别的行当做不了，爱好照旧")
+
+	# 开店
+	await world({"qing": job}, {"office": [8, 45, 0], "read": [5, 0, 0]}, ["job_desk", "pu_read_5"], 0.0)
+	await tab("自己开店")
+	check(all(Papers.Offer).size() == page.shops().size() and page.shops().size() >= 9, "九种店")
+	check(all(Papers.Offer).all(func(b): return b.disabled), "兜里没钱，一间也开不了")
+	await process_frame
+	await process_frame
+	for b in all(Papers.Offer):
+		_fits(b)
+	await world({"qing": job}, {"office": [8, 45, 0], "read": [5, 0, 0]}, ["job_desk", "pu_read_5"], 90.0)
+	await tab("自己开店")
+	offer("书店").pressed.emit()
+	await process_frame
+	await process_frame
+	await press("挂招牌")
+	check(sent({"part": "work", "open": "books"}) == 1, "开店也是两下")
+	# TA 有店
+	await world({"qing": job, "mei": {"id": "shop", "lv": 5, "shop": {"k": "noodle", "sign": "蘅记面馆", "goods": 1, "guests": 9, "ta": false}}}, {"office": [8, 45, 0]}, ["job_desk"])
+	await tab("自己开店")
+	offer("蘅记面馆").pressed.emit()
+	await process_frame
+	await process_frame
+	await press("一起守着")
+	check(sent({"part": "work", "join": true}) == 1, "去 TA 店里一起守着")
+	# 自己的店：老手艺还能接着练
+	await world({"qing": {"id": "shop", "lv": 5, "r": [4, 9, 6], "rev": 5, "perf": 100, "stars": 4, "shop": {"k": "noodle", "sign": "满蘅记面馆", "goods": 2, "guests": 1184, "ta": false}}}, {"shop": [5, 1, 0], "cook": [6, 1, 0]}, ["own_shop"])
+	check(page.line_sub() == "满蘅记面馆" and all(Bits.Pick).any(func(b): return b.title == "后厨"), "开着面馆，后厨照样能练")
+	check(page.lock({"id": "cook", "line": "work"}, {}) == "" and page.lock({"id": "med", "line": "work"}, {}) != "", "只接着那一样")
+
+	# 做学问的
+	await world({"qing": {"why": "study"}}, {"study": [8, 0, 0]}, ["phd"])
+	await press("去学习那一页")
+	check(ui._line == "study", "做学问的指到学习那一页")
+	if fails == 0:
+		print("✓ 工作那一页：十三行、九种店、工牌、交代的活、点两下、字都写得下")
+	quit(1 if fails else 0)
+
+
+func _fits(b: BaseButton) -> void:
+	var w: float = b.size.x - 12.0 - 36.0
+	check(w > 200.0, "票有宽度")
+	check(minf(Ink.width(P.serif(), b.line, P.FS_CAPTION), Ink.width(P.serif(), b.brief, P.FS_CAPTION) if b.brief != "" else INF) <= w, "%s：「%s」写不下" % [b.title, b.brief if b.brief != "" else b.line])
+	if b.lock == "":
+		check(Ink.width(P.display(), b.note, P.FS_CAPTION) <= w, "%s：「%s」写不下" % [b.title, b.note])
+	else:
+		for s in (b.lock.split("，") if Ink.width(P.display(), b.lock, P.FS_CAPTION) > w - 36.0 else [b.lock]):
+			check(Ink.width(P.display(), s, P.FS_CAPTION) <= w - 36.0, "%s：「%s」写不下" % [b.title, s])

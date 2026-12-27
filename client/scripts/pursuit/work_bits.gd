@@ -108,11 +108,12 @@ class Badge extends Control:
 
 
 class Offer extends BaseButton:
-	const H := 206.0
+	const H := 224.0
 	var color := P.QING
 	var mark := ""
 	var title := ""
 	var line := ""     ## 从刷碗的干到总厨
+	var brief := ""    ## 上面那句写不下时换这句：能干到总厨
 	var note := ""     ## 起步 3 级 / 本钱 30
 	var lock := ""
 
@@ -141,12 +142,17 @@ class Offer extends BaseButton:
 		while fs > P.FS_CAPTION and Ink.width(P.serif(), title, fs) > w - 62.0:
 			fs -= 1
 		Kit.text(self, Vector2(x + 62.0, y + 56.0), title, fs, P.INK if not disabled else P.INK_MID, false, w - 62.0, P.serif())
-		Kit.text(self, Vector2(x, y + 104.0), line, P.FS_CAPTION, P.INK_MID, false, w)
+		var says := line if brief == "" or Ink.width(P.serif(), line, P.FS_CAPTION) <= w else brief
+		Kit.text(self, Vector2(x, y + 104.0), says, P.FS_CAPTION, P.INK_MID, false, w)
 		Kit.hair(self, Vector2(x, y + 122.0), Vector2(r.end.x - 18.0, y + 122.0))
 		if disabled:
 			Icons.draw(self, "lock", Vector2(x + 12.0, y + 148.0), 13.0, Color(0, 0, 0, 0), P.INK_MID)
-			var ls := P.FS_CAPTION
-			Kit.text(self, Vector2(x + 36.0, y + 157.0), lock, ls, P.INK_MID, false, w - 36.0, P.display())
+			# 两样都收的（读书四级，或者念书六级）一行写不下，从逗号断开
+			var cut := lock.find("，")
+			var two := cut > 0 and Ink.width(P.display(), lock, P.FS_CAPTION) > w - 36.0
+			Kit.text(self, Vector2(x + 36.0, y + 157.0), lock.left(cut) if two else lock, P.FS_CAPTION, P.INK_MID, false, w - 36.0, P.display())
+			if two:
+				Kit.text(self, Vector2(x + 36.0, y + 188.0), lock.substr(cut + 1), P.FS_CAPTION, P.INK_MID, false, w - 36.0, P.display())
 		else:
 			Kit.text(self, Vector2(x, y + 157.0), note, P.FS_CAPTION, color.darkened(0.12), false, w, P.display())
 

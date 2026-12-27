@@ -620,6 +620,10 @@ func _check_two_songs(manifest: Dictionary) -> void:
 		"young2": {"age": "young", "seconds": seconds, "bpm": 100.0, "beats": 3, "bars": 16, "stems": ["drums", "base", "qing", "mei"], "sections": sections}}
 	_ok(SongBook.turn("young", 0) == ["young", 0] and SongBook.turn("young", 1) == ["young2", 0] and SongBook.turn("young", 2) == ["young", 1], "两首轮着来")
 	_ok(SongBook.turn("young", 1, true) == ["young", 1] and SongBook.turn("teen", 3) == ["teen", 3], "入夜只放头一首；只有一首的就是它")
+	SongBook.list["night9"] = {"night": ["young", "old"], "seconds": seconds, "bpm": 80.0, "beats": 4, "bars": 12, "stems": ["base", "qing", "mei", "he"], "sections": sections}
+	_ok(SongBook.turn("young", 1, true) == ["night9", 0] and SongBook.turn("young", 2, true) == ["young", 1] and SongBook.turn("young", 2) == ["young", 1], "夜里的歌：入夜和头一首轮着，白天不放")
+	_ok(SongBook.turn("teen", 1, true) == ["teen", 1], "不是写给这个年纪的夜歌不放")
+	SongBook.list.erase("night9")
 	var m := MusicPlayer.new()
 	m.manifest = manifest
 	root.add_child(m)

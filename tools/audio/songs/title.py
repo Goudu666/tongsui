@@ -80,7 +80,7 @@ def build():
     x = sat(x / np.abs(x).max(), 2.4)
     mid = s.play([(a, d, m + 12, v) for a, d, m, v in b8], lambda m, d, v: synth(m, d, v, 5, 14, .7, 0, 500, 1500, .12, 1.1, .004, .3, .5, .06), "mb", human=0)
     x = peak(x / np.abs(x).max(), 130, .8, 3) + .5 * hp(mid, 180) / np.abs(mid).max()
-    s.put("base", "bass", s.duck(shelf(lp(x, 5000), 70, -6.5, high=False), .75, .16), -18.5)
+    s.put("base", "bass", s.duck(shelf(lp(x, 5000), 70, -3.5, high=False), .75, .16), -18.5)
     y = mono_line(s.notes(bs, "sub", human=0), s.n, .08, 2, 5, 0, 0, 300, 500, .3, .7, .02, .2, (5, 0, 1), s=.9)
     s.put("base", "sub", s.duck(sat(y / np.abs(y).max(), 1.8), .4, .2), -23)
 
@@ -115,13 +115,13 @@ def build():
     w = s.play(stab, lambda m, d, v: synth(m, d, v, 7, 22, 1, 0, 1500, 6500, .34, .7, .012, .5, .75, .06, 2, 0, .05, .03), "w", human=0)
     w = shelf(peak(peak(hp(w, 170), 420, .8, -4), 1000, .7, -3), 6500, 0)
     w = s.duck(verb(width(w, 1.25), 1.5, .22), .8, .24)
-    s.put("base", "wall", w, -24.5)
+    s.put("base", "wall", w, -27.5)
     # 墙不能全是锯齿：真弦乐长长地垫着，钢琴和清音电吉他跟着切分一起敲
     drop_ch = [c for c in ch if DROP <= int(c[0] // 4) < POST]
     st_ = font(s.notes([(b, du, m + o, .75) for b, du, _, h, _ in drop_ch for m in h for o in (0, 12)], "st", human=0), s.n, 0, 48)
     hit = [(b + a, d, m, .75) for b, du, _, h, _ in drop_ch for a, d in ((0, .7), (.75, .6), (1.5, .5), (2.25, .45), (2.75, .7), (3.5, .45)) if a < du for m in h]
-    s.put("base", "strings", s.duck(verb(hp(st_, 200), 1.8, .25), .4, .22), -24)
-    s.put("base", "keys", s.duck(verb(hp(font(s.notes(hit, "ky"), s.n, 0, 0), 160), 1.2, .16), .4, .2), -22)
+    s.put("base", "strings", s.duck(verb(hp(st_, 200), 1.8, .25), .4, .22), -27)
+    s.put("base", "keys", s.duck(verb(hp(font(s.notes(hit, "ky"), s.n, 0, 0), 160), 1.2, .16), .4, .2), -19)
     s.put("base", "gtr", s.duck(verb(width(chorus(font(s.notes(hit, "gt"), s.n, 0, 27)), 1.3), 1.2, .16), .3, .2), -25)
     pad = s.play([(b, du * .99, m, .6) for b, du, r, h, _ in ch for m in h], lambda m, d, v: synth(m, d, v, 6, 16, 1, 0, 700, 500, 1.5, .7, .3, .5, .85, .8), "pad", human=0)
     pad = s.sweep(hp(pad, 220), [(0, 900), (B(BLD), 1200), (B(DROP) - 1, 6000), (B(DROP), 1500), (B(POST), 3000), (B(BARS), 900)])
@@ -142,7 +142,7 @@ def build():
     v2 = mono_line(drop(mn), s.n, .05, 5, 15, .9, 0, 2000, 3800, .3, .9, .006, .1, (5.5, 14, .3), s=.8, seed=4)
     lm = v1 / np.abs(v1).max() + .5 * v2 / np.abs(v2).max()
     lm = comp(peak(peak(hp(lm, 240), 3000, .8, 2.5), 520, .8, -1.5), -20, 3, .005, .1)
-    s.put("mei", "lead_m", verb(pingpong(pan(lm, .1), s.t(.75), .4, .25), 2.2, .28), -18.5)
+    s.put("mei", "lead_m", verb(pingpong(pan(lm, .1), s.t(.75), .4, .25), 2.2, .28), -15.5)
 
     # ---- 和声、切片、星星点点 ----
     hv = vox_line(s.notes(L(HOOK_H, B(DROP), vel=.6), "he"), ["o", "a", "a", "o"], s.n, .05, (5.4, 16, .3), .06, .02, .12, 12, 5, 16)

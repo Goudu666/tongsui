@@ -1269,6 +1269,142 @@
     "mei",
     "he"
    ]
+  },
+  "night1": {
+   "name": "台灯底下",
+   "bpm": 76,
+   "beats": 4,
+   "key": "D",
+   "bars": 26,
+   "sections": [
+    {
+     "name": "intro",
+     "bar": 0
+    },
+    {
+     "name": "verse",
+     "bar": 4
+    },
+    {
+     "name": "chorus",
+     "bar": 12
+    },
+    {
+     "name": "outro",
+     "bar": 22
+    }
+   ],
+   "night": [
+    "teen",
+    "young"
+   ],
+   "credits": [
+    "MuseScore_General 音色库，MIT，https://packages.ubuntu.com/noble/musescore-general-soundfont",
+    "sonic-pi-samples 单发采样，CC0，https://github.com/sonic-pi-net/sonic-pi/tree/dev/etc/samples",
+    "Splendid Grand Piano，AKAI 录音，公有领域，https://github.com/sfzinstruments/SplendidGrandPiano",
+    "jRhodes3d，Jeff Learman，CC BY 4.0，https://github.com/sfzinstruments/jlearman.jRhodes3d",
+    "VSCO 2 Community Edition，Versilian Studios，CC0，https://github.com/sgossner/VSCO-2-CE",
+    "Virtuosity Drums，Versilian Studios 与 Karoryfer Samples，CC0，https://github.com/sfzinstruments/virtuosity_drums",
+    "Black And Blue Basses，Karoryfer Samples，CC0，https://github.com/sfzinstruments/karoryfer.black-and-blue-basses"
+   ],
+   "seconds": 82.1053,
+   "stems": [
+    "base",
+    "qing",
+    "mei",
+    "he"
+   ]
+  },
+  "night2": {
+   "name": "纳凉",
+   "bpm": 84,
+   "beats": 3,
+   "key": "D",
+   "bars": 38,
+   "sections": [
+    {
+     "name": "intro",
+     "bar": 0
+    },
+    {
+     "name": "verse",
+     "bar": 4
+    },
+    {
+     "name": "chorus",
+     "bar": 20
+    },
+    {
+     "name": "outro",
+     "bar": 34
+    }
+   ],
+   "night": [
+    "child",
+    "middle",
+    "old"
+   ],
+   "credits": [
+    "MuseScore_General 音色库，MIT，https://packages.ubuntu.com/noble/musescore-general-soundfont",
+    "sonic-pi-samples 单发采样，CC0，https://github.com/sonic-pi-net/sonic-pi/tree/dev/etc/samples",
+    "VSCO 2 Community Edition，Versilian Studios，CC0，https://github.com/sgossner/VSCO-2-CE",
+    "Swirly Drums，Karoryfer Samples，CC0，https://github.com/sfzinstruments/karoryfer.swirly-drums",
+    "Meatbass，Karoryfer Samples，CC0，https://github.com/sfzinstruments/karoryfer.meatbass",
+    "Spanish classical guitar，FreePats，CC0，https://github.com/freepats/spanish-classical-guitar"
+   ],
+   "seconds": 81.4286,
+   "stems": [
+    "base",
+    "qing",
+    "mei",
+    "he"
+   ]
+  },
+  "night3": {
+   "name": "十一点半",
+   "bpm": 66,
+   "beats": 4,
+   "key": "D",
+   "bars": 23,
+   "sections": [
+    {
+     "name": "intro",
+     "bar": 0
+    },
+    {
+     "name": "verse",
+     "bar": 3
+    },
+    {
+     "name": "chorus",
+     "bar": 11
+    },
+    {
+     "name": "outro",
+     "bar": 19
+    }
+   ],
+   "night": [
+    "young",
+    "middle",
+    "old"
+   ],
+   "credits": [
+    "MuseScore_General 音色库，MIT，https://packages.ubuntu.com/noble/musescore-general-soundfont",
+    "sonic-pi-samples 单发采样，CC0，https://github.com/sonic-pi-net/sonic-pi/tree/dev/etc/samples",
+    "Splendid Grand Piano，AKAI 录音，公有领域，https://github.com/sfzinstruments/SplendidGrandPiano",
+    "VSCO 2 Community Edition，Versilian Studios，CC0，https://github.com/sgossner/VSCO-2-CE",
+    "Swirly Drums，Karoryfer Samples，CC0，https://github.com/sfzinstruments/karoryfer.swirly-drums",
+    "Meatbass，Karoryfer Samples，CC0，https://github.com/sfzinstruments/karoryfer.meatbass",
+    "Shinyguitar，Karoryfer Samples，CC0，https://github.com/sfzinstruments/karoryfer.shinyguitar"
+   ],
+   "seconds": 83.6364,
+   "stems": [
+    "base",
+    "qing",
+    "mei",
+    "he"
+   ]
   }
  },
  "shorts": {

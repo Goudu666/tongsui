@@ -1055,7 +1055,7 @@ function pairAims(s: LifeState, c: Content, role: Role): AimDef[] {
   if (j) {
     var need = pairNeedAll(j), have = P.joint ? pairSum(P.joint.parts) : need;
     if (P.joint) need = pairSum(P.joint.need);
-    out.push({ id: "pr_joint_" + j.id, span: "now", name: "和" + s.persons![lifeOther(role)].name + "做成" + j.name, have: have, need: need, done: "做成了" + j.name });
+    out.push({ id: "pr_joint_" + j.id, span: "now", name: "和" + s.persons![lifeOther(role)].name + "做成" + j.name, have: have, need: need, done: "做成了" + j.name, told: true });
   }
   for (var i = 0; i < PAIR_STEPS.length; i++) {
     var step = PAIR_STEPS[i];
@@ -1064,7 +1064,7 @@ function pairAims(s: LifeState, c: Content, role: Role): AimDef[] {
   }
   // 搭伙的下一级（这几年的）；才升上去的那一级也报一回满的
   var L = c.pursuits.pair.bond.levels, lv = pairLv(s, c), xp = P.xp || 0;
-  for (i = Math.max(1, lv - 1); i <= Math.min(lv, L.length - 1); i++) out.push({ id: "pr_lv_" + (i + 1), span: "years", name: "两个人搭伙到 " + (i + 1) + " 级", have: Math.min(xp, L[i].need) - L[i - 1].need, need: L[i].need - L[i - 1].need, done: L[i].name + "：" + L[i].perk });
+  for (i = Math.max(1, lv - 1); i <= Math.min(lv, L.length - 1); i++) out.push({ id: "pr_lv_" + (i + 1), span: "years", name: "两个人搭伙到 " + (i + 1) + " 级", have: Math.min(xp, L[i].need) - L[i - 1].need, need: L[i].need - L[i - 1].need, done: L[i].name + "：" + L[i].perk, told: true });
   P.done.forEach(function (d) { if (kinds.indexOf(d.id) < 0) kinds.push(d.id); });
   out.push({ id: "pr_kinds", span: "life", name: PAIR_KINDS + " 样不一样的都合着做过", have: Math.min(PAIR_KINDS, kinds.length), need: PAIR_KINDS, unit: "样", done: PAIR_KINDS + " 样都做过了，没有一样是一个人做得成的" });
   return out;

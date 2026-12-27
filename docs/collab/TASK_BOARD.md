@@ -163,6 +163,7 @@
 | `T-SCN-43` | 新图「灯塔岛」：伸进海里的岬角、浪花、一分钟转一圈的四道光、守塔人的院子和四只猫，从火车站进；四季换样，四个取景点 | `[CLAUDE]` | `client/scripts/world3d/beacon3d.gd`, `client/shaders/3d/{surf,light_ray,vista_land,river_water}.gdshader`, `content/maps/{beacon,station}.yaml`, `content/map.yaml`, `client/art/scenes/beacon_*`, `tools/art/{build_vista.gd,folks.py}` | — | `DONE` | 协议、存档不变，图排在 `SCENE_ORDER` 最后。五样新的做法：`sea_far`、`beacon_turn`、`beacon_cat`、`beacon_chess`、`lens_wipe`。《灯塔上的猫》和棋友的信要不要接到这儿来，由 Pt.1 定 |
 | `T-SCN-44` | 公园、乡下、海边补远景：三层青山和一座塔、梯田、岬角和沙滩上的浪 | `[CLAUDE]` | `client/scripts/world3d/{park3d,village3d,seaside3d,vista3d}.gd`, `client/shaders/3d/{vista_land,surf}.gdshader`, `client/art3d/vista/{park,village,seaside}.res`, `tools/art/build_vista.gd` | — | `PR_OPEN` | 协议、存档不变。`Vista.backdrop` 给别的图垫山用 |
 | `T-SCN-45` | 新地图「水族馆」：一整面大水槽、企鹅馆、水母屋 | `[CLAUDE]` | `client/scripts/world3d/aquarium3d.gd`, `client/shaders/3d/{aqua,aqua_glow}.gdshader`, `content/maps/{aquarium,across}.yaml`, `content/map.yaml` | — | `PR_OPEN` | 协议、存档不变。歌和环境声先借海边的，声音那条线想换随时换 |
+| `T-SCN-46` | 冬天的树：细枝、柳条、压枝的雪，二十多张图一起换 | `[CLAUDE]` | `client/scripts/world3d/{twig3d,set3d,river3d,shore3d,campus3d}.gd`, `client/shaders/3d/twig.gdshader`, `tools/shots/budget3d.gd` | — | `PR_OPEN` | 协议、存档不变。自己写的树把主枝交给 `Twigs.grow` 就有 |
 
 ---
 

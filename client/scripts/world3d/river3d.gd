@@ -548,11 +548,13 @@ func _willows() -> void:
 		tube("trunk", PackedVector3Array([base, base + Vector3(lean * 0.2, 1.3, -0.08), base + Vector3(lean * 0.6, 2.4, -0.42), top]), 0.16, 8, 0.09)
 		# 树坑：一块铸铁箅子
 		bx("metal", x - 0.42, x + 0.42, 0.0, 0.012, -1.06, -0.58)
+		var limbs: Array = []
 		for k in 6:
 			var a := TAU * float(k) / 6.0 + _rng.randf() * 0.4
 			var tip := top + Vector3(cos(a) * 1.5, _rng.randf_range(0.4, 0.9), sin(a) * 1.15 - 0.55)
 			var mid := top.lerp(tip, 0.5) + Vector3(0, 0.35, 0)
 			tube("trunk", PackedVector3Array([top, mid, tip]), 0.06, 5, 0.02)
+			limbs.append([PackedVector3Array([top, mid, tip]), 0.06, 0.02])
 			# 每根枝头挂几条柳丝。上面拢住，梢上岔开，一小片片窄叶在风里能看见天。
 			for j in 7:
 				var t := 0.3 + 0.7 * float(j) / 6.0
@@ -582,6 +584,7 @@ func _willows() -> void:
 		tree.add_child(_leaf_mesh(st, mat, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF))
 		tree.add_child(_leaf_mesh(shade, mat, GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY))
 		_foliage.append([tree, mat, "willow"])
+		Twigs.grow(self, limbs, 1.0, "willow")
 	_commit(self)
 
 

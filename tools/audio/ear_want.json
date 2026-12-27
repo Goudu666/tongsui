@@ -776,6 +776,8 @@
  "fish_a": ["splash", "water"],
  "bamboo_knock_a": ["wood"],
  "bamboo_knock_b": ["wood"],
+ "air_night": ["wind", "outside"],
+ "night_city": ["traffic", "vehicle", "outside", "pink noise"],
  "cliff_surf": ["ocean", "waves", "water"],
  "lamp_gear": ["mechanisms", "sewing machine", "gears"],
  "foghorn": ["foghorn", "ship", "brass"],

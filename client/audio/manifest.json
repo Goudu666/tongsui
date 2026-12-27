@@ -8,11 +8,11 @@
    "bytes": 160772
   },
   "amb/air_night.ogg": {
-   "seconds": 17.0,
+   "seconds": 16.0,
    "lufs": -28.0,
-   "peak": -11.1,
+   "peak": -10.2,
    "loop": true,
-   "bytes": 98203
+   "bytes": 153854
   },
   "amb/applause.ogg": {
    "seconds": 5.07,
@@ -466,8 +466,8 @@
   "amb/foghorn.ogg": {
    "seconds": 7.8,
    "lufs": -22.0,
-   "peak": -13.5,
-   "bytes": 50235
+   "peak": -12.5,
+   "bytes": 50301
   },
   "amb/freezer.ogg": {
    "seconds": 18.5,
@@ -704,11 +704,11 @@
    "bytes": 127179
   },
   "amb/lamp_gear.ogg": {
-   "seconds": 4.3,
+   "seconds": 4.5,
    "lufs": -28.0,
-   "peak": -12.9,
+   "peak": -13.0,
    "loop": true,
-   "bytes": 47149
+   "bytes": 57301
   },
   "amb/leaf_a.ogg": {
    "seconds": 4.67,
@@ -828,6 +828,13 @@
    "peak": -8.6,
    "loop": true,
    "bytes": 175956
+  },
+  "amb/night_city.ogg": {
+   "seconds": 19.7,
+   "lufs": -28.0,
+   "peak": -14.6,
+   "loop": true,
+   "bytes": 172684
   },
   "amb/office_air.ogg": {
    "seconds": 14.0,

@@ -33,7 +33,7 @@ def build():
         ev["k"] += [(o, .4), (o + 2, .34)] if b not in cho else [(o + k, .42) for k in range(4)]
         ev["s"] += [(o + 1, .34), (o + 3, .42)] + ([(o + 2.64, .22)] if b % 2 else []) + ([(o + 3.32, .3), (o + 3.64, .42)] if b % 4 == 3 else [])
     ev["c"] += [(B(b), .45) for b in (CH1, CH2, OUT + 1)]
-    s.put("drums", "brush", verb(live.brushes(s, ev), .7, .16), -23)
+    s.put("drums", "brush", verb(live.brushes(s, ev), .7, .16), -26)
     tick = [(B(BRK) + k, .8 if k % 4 == 0 else .55) for k in range(12)]              # 数数：一下一下，越数越急
     tick += [(B(BRK + 2) + 2 + k * .5, .6 + .1 * k) for k in range(4)]
     clap = [(B(b) + k, .6) for b in sorted(cho) for k in (1, 3)]
@@ -52,23 +52,23 @@ def build():
         else:
             bs += [(b, .95, r2, .95)] + ([(b + 2, .95, r2 + 7 if r2 < 38 else r2 - 5, .85)] if du == 4 else [])
     ub = font(s.notes(bs, "ub"), s.n, 0, 32)
-    s.put("base", "bass", verb(st(peak(comp(norm_(hp(ub, 40)), -20, 3, .01, .1), 100, .8, 1.5).mean(1)), .6, .08), -15.5)
+    s.put("base", "bass", verb(st(peak(comp(norm_(hp(ub, 40)), -20, 3, .01, .1), 100, .8, 1.5).mean(1)), .6, .08), -18.5)
 
     def pompe(seed, vel):
         g = strum(bars_of(ch, set(play)), "D-D-D-D-", vel, seed=seed)                 # 一拍一下，刚响就捂上；二四拍重
         return [(a, min(d, .42 if int(a + .05) % 2 == 0 else .26), m, min(1, v * (1.18 if int(a + .05) % 2 else .86)), *r) for a, d, m, v, *r in g]
     gt = pan(wood(s, pompe(1, .8), "g1").mean(1), -.62) + pan(wood(s, pompe(2, .75), "g2", 1).mean(1), .62)
-    s.put("base", "guitar", verb(gt, .7, .12), -19)
+    s.put("base", "guitar", verb(gt, .7, .12), -16)
     pz = [(b + o, .4, m + 12, .6) for b, du, _, h, _ in ch if b // 4 in cho for o in ((1.64, 3.64) if du == 4 else (1.64,)) for m in h[1:3]]
     s.put("base", "pizz", verb(width(font(s.notes(pz, "pz"), s.n, 0, 45), 1.3), 1.2, .22), -25)
     br = [(b + o, d, m, .7) for b, du, _, h, _ in ch if b // 4 in cho and b // 4 % 4 == 3 for o, d in ((0, .4), (1.64, .3), (2.64, .9)) for m in h[-3:]]
-    s.put("base", "horns", verb(pan(font(s.notes(br, "br"), s.n, 0, 61), -.3), 1.2, .2), -25.5)
+    s.put("base", "horns", verb(pan(font(s.notes(br, "br"), s.n, 0, 61), -.3), 1.2, .2), -22.5)
 
     q = L([(0, .5, 3, 0), (.5, .5, 5, 0), (1, 1.25, 6, 0), (2.5, .5, 1, 1), (3, .5, 6, 0), (4, .5, 5, 0), (4.5, 1.5, 3, 0)], 0, vel=.7) + L(VQ, B(V1), vel=.75) + L(VQ, B(V1 + 8), vel=.78) + L(CQ, B(CH1), vel=.85) + L([(1, .4, 5, 0), (3, .4, 3, 0)], B(BRK), vel=.5) + L(CQ, B(CH2), vel=.88) + L([(0, 1, 2, 1), (1, .5, 1, 1), (1.5, 1, 6, 0), (4, .5, 5, 0), (4.5, .5, 6, 0), (5, 2, 1, 1)], B(OUT), vel=.75)
     m = L([(8, .5, 2, 1), (8.5, .5, 1, 1), (9, 1.25, 6, 0), (10.5, 1, 5, 0), (12, 2.5, 3, 0)], 0, vel=.7) + L(VM, B(V1), vel=.75) + L(VM2, B(V1 + 8), vel=.78) + L(CM, B(CH1), vel=.85) + L([(12, .5, 6, 0), (12.5, .5, 7, 0), (13, .5, 2, 1), (13.5, 1.5, 3, 1)], B(BRK), vel=.7) + L(CM, B(CH2), vel=.88) + L([(8, .4, 3, 1), (10, .4, 1, 1)], B(OUT), vel=.6)
     q, m = [[(lilt(a), *r) for a, *r in x] for x in (q, m)]
     cl = bow(s, q, "cl", 71, 0, 2, .012)
-    s.put("qing", "clar", verb(pan(peak(cl, 2200, .8, 1.5), -.16), 1.3, .2), -17)
+    s.put("qing", "clar", verb(pan(peak(cl, 2200, .8, 1.5), -.16), 1.3, .2), -14)
     N = s.notes(m, "m", leg=1.1)
     xy = norm_(font(N, s.n, 0, 13)) + .55 * norm_(font([(a, d, mm - 12, v) for a, d, mm, v in N], s.n, 0, 12)) + .25 * norm_(font([(a, d, mm + 12, v * .6) for a, d, mm, v in N if d > .3], s.n, 0, 9))
     s.put("mei", "xylo", verb(pan(xy, .18), 1.4, .22), -17.5)

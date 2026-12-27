@@ -1,7 +1,7 @@
-"""VCSL（Versilian Community Sample Library，CC0，https://github.com/sgossner/VCSL）里挑的几件：弹拨的筝（越南弹筝，和古筝一家）、三根弦的弹拨、竖笛、手鼓。
+"""VCSL（Versilian Community Sample Library，CC0，https://github.com/sgossner/VCSL）里挑的几件：弹拨的筝（越南弹筝，和古筝一家）、三根弦的弹拨、竖笛、口琴、手鼓。
 
 库里没有配好的 SFZ，这里下单条录音，量准音高，写成 SFZ 给 live.py 弹：
-    python3 -m songs.vcsl          # 下到 TONGSUI_SFZ/VCSL-pick/，写 tranh.sfz、strum.sfz、recorder.sfz、hands.sfz
+    python3 -m songs.vcsl          # 下到 TONGSUI_SFZ/VCSL-pick/，写 tranh.sfz、strum.sfz、recorder.sfz、harmonica.sfz、hands.sfz
 筝是照五声定的弦，当中的音拿最近的那根弯过去，和真筝按弦一样。"""
 import re
 import subprocess
@@ -79,13 +79,15 @@ def main():
     tranh = pick(r"Dan Tranh/Normal/([A-G]#?)(\d)_(mf|f|ff)_\d\.wav")
     strum = pick(r"Strumstick/Finger/.*_Main_([A-G]#?)(\d)_vl(\d)_rr\d\.wav")
     rec = pick(r"Baroque Tenor Recorder/SusVib/.*_([A-G]#?)(\d)_rr1_Main\.wav")
+    harp = pick(r"Harmonica-Hohner-Super64/Sustains/(Normal|Vib)/.*_([CEG])(\d)\.wav")
     hands = [M + r % (v, n) + ".wav" for k in HANDS.values() for r in k for v in (1, 2, 3) for n in (1, 2)]
     hands = [f for f in hands if f in every]
     with ThreadPoolExecutor(10) as t:
-        list(t.map(get, [*tranh, *strum, *rec, *hands]))
+        list(t.map(get, [*tranh, *strum, *rec, *harp, *hands]))
     tuned("tranh.sfz", {f: (note(q[1], q[2]), {"mf": 0, "f": 1, "ff": 2}[q[3]]) for f, q in tranh.items()}, [0, 70, 100], "ampeg_release=1.2 amp_veltrack=70 bend_up=1200 bend_down=-1200")
     tuned("strum.sfz", {f: (note(q[1], q[2]), int(q[3]) - 1) for f, q in strum.items()}, [0, 60, 95], "ampeg_release=0.5 amp_veltrack=70 bend_up=1200 bend_down=-1200")
     tuned("recorder.sfz", {f: (note(q[1], q[2]), 0) for f, q in rec.items()}, [0], "ampeg_attack=0.03 ampeg_release=0.12 amp_veltrack=40 bend_up=200 bend_down=-200")
+    tuned("harmonica.sfz", {f: (note(q[2], q[3]), {"Normal": 0, "Vib": 1}[q[1]]) for f, q in harp.items()}, [0, 74], "ampeg_attack=0.02 ampeg_release=0.12 amp_veltrack=45 bend_up=200 bend_down=-200")
     rows = ["<global> loop_mode=one_shot amp_veltrack=80"]
     for key, stems in HANDS.items():
         have = sorted({int(re.search(r"_vl?(\d)_", f)[1]) for f in hands for r in stems if f.startswith(M + r.split("%d")[0])})

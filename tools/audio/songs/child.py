@@ -43,7 +43,7 @@ def build():
     s.put("drums", "snare", verb(s.hits(sn, hp(snare(240, .07), 180), "s"), .6, .15), -28)
     s.put("drums", "tamb", s.hits(tb, lambda v, i: shaker(.03, i % 6), "t", p=.25), -38)
     s.put("drums", "wood", verb(s.hits(wb, lambda v, i: shot("elec_wood", (12, 15, 10)[i % 3]), "w", p=-.3), .5, .12), -40)
-    s.put("drums", "pop", verb(pingpong(s.hits(pop, lambda v, i: shot("elec_blip2", (0, 5, 7, 2)[i % 4]), "p", p=.3), s.t(.5), .3, .3), .8, .2), -35)
+    s.put("drums", "pop", verb(pingpong(s.hits(pop, lambda v, i: shot("elec_blip2", (0, 5, 7, 2)[i % 4]), "p", p=.3), s.t(.5), .3, .3), .8, .2), -38)
     s.put("drums", "crash", verb(s.hits([(B(CH1), 1), (B(CH2), 1), (B(OUT), .6)], lp(hp(shot("drum_splash_soft"), 600), 9000), "cr"), 1.2, .2), -35)
 
     # 贝斯：一蹦一蹦，根音和五音轮着
@@ -56,7 +56,7 @@ def build():
         elif bar >= 2:
             bs += [(b, 3 if bar >= OUT + 2 else 1.6, r, .8)]
     x = mix((mono_line(s.notes(bs, "b", human=0), s.n, .01, 1, 0, 0, 1, 380, 1500, .07, .9, .003, .06, (5, 0, 1), s=.5), .7), (font(s.notes(bs, "b", human=0), s.n, 0, 32), 1))
-    s.put("base", "bass", s.duck(st(sat(x, 1.5).mean(1)), .25, .1), -21)
+    s.put("base", "bass", s.duck(st(sat(x, 1.5).mean(1)), .25, .1), -18)
 
     # 尤克里里：二四拍往上带，副歌十六分扫
     def uke(b, du, r, h, nm):
@@ -67,7 +67,7 @@ def build():
         pat = [(0, .2, .5, 0), (1, .3, .8, 0), (1.5, .15, .5, 1), (2.5, .15, .5, 1), (3, .3, .85, 0), (3.5, .2, .55, 1)] if bar in cho else [(1, .3, .75, 0), (1.5, .15, .4, 1), (3, .3, .75, 0)]
         return sum((strum(hh, b + a, d, v, u) for a, d, v, u in pat), [])
     u = font(s.notes(voiced(ch, range(BARS), uke), "u"), s.n, 8, 24)
-    s.put("base", "uke", verb(pan(peak(hp(u, 250), 480, .8, -4), .35), .7, .12), -27)
+    s.put("base", "uke", verb(pan(peak(hp(u, 250), 480, .8, -4), .35), .7, .12), -24)
     mb = voiced(ch, set(range(BARS)) - set(range(OUT + 2, BARS)), lambda b, du, r, h, nm: [(b + i * .5, .3, sorted(h)[[0, 2, 1, 3, 2, 1, 3, 2][i]] + 12, .7 if i % 4 == 0 else .45) for i in range(8)])
     s.put("base", "marimba", verb(pan(peak(font(s.notes(mb, "mb"), s.n, 0, 12), 500, .8, -3), -.35), .9, .15), -30)
     pad = s.play(voiced(ch, cho | set(range(PRE, CH1)), lambda b, du, r, h, nm: [(b, du * .98, m, .6) for m in h]), lambda m, d, v: synth(m, d, v, 6, 18, 1, 0, 1100, 1200, .8, .7, .03, .5, .8, .25), "pad", human=0)
@@ -83,11 +83,11 @@ def build():
     m = L(vm[:7], 0, vel=.65) + L(vm, B(V1), vel=.75) + L(PRE_M, B(PRE), vel=.7) + L(square(HOOK_M), B(CH1)) + L([(8, .5, 5, 0), (8.5, .5, 6, 0), (9, .5, 1, 1), (9.5, .5, 2, 1), (10, 1, 3, 1), (11, 1, 1, 1), (12, 2.5, 2, 1)], B(BRK), vel=.7) + \
         L(square(HOOK_M), B(CH2)) + L([(8, .5, 5, 0), (8.5, .5, 2, 0), (9, 3, 1, 0)], B(OUT), vel=.65)
     s.put("qing", "lead_q", q_child(s, q), -19)
-    s.put("mei", "lead_m", m_child(s, m), -19.5)
+    s.put("mei", "lead_m", m_child(s, m), -16.5)
 
     s.put("he", "harm", m_child(s, L(square(HOOK_H), B(CH1), vel=.6) + L(square(HOOK_H), B(CH2), vel=.65), "h"), -27)
     ar = voiced(ch, cho, lambda b, du, r, h, nm: [(b + i * .25, .12, (sorted(h) + [sorted(h)[0] + 12])[(i * 3) % 5] + 12, .7 if i % 4 == 0 else .45) for i in range(16)])
-    s.put("he", "chip", verb(pingpong(lp(s.play(ar, lambda m, d, v: synth(m, d, v, 1, 0, 0, 1, 3000, 1500, .05, .7, .002, .08, .15, .04), "ar", human=0), 5000), s.t(.75), .3, .25), .8, .15), -32)
+    s.put("he", "chip", verb(pingpong(lp(s.play(ar, lambda m, d, v: synth(m, d, v, 1, 0, 0, 1, 3000, 1500, .05, .7, .002, .08, .15, .04), "ar", human=0), 5000), s.t(.75), .3, .25), .8, .15), -35)
     night(s, ch)
     s.warm(3, -1, -.5, -4)
     s.arc([(0, -1.5), (V1, -2.5), (PRE, -2.5), (CH1, 0), (BRK, -2.5), (CH2, .3), (OUT, -2)])

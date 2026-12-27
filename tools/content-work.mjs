@@ -3,7 +3,7 @@ const FX = { r: [-3, 5], mood: [-10, 12], money: [-10, 10], xp: [0, 25], perf: [
 const TILL = { mood: FX.mood, money: FX.money, xp: FX.xp, guests: [10, 150], spark: null };
 const WHO = ["boss", "mate", "foe"];
 /** 规则代码（server/src/career.ts）打的标记 */
-const GIVES = ["wk_lead", "wk_hand", "wk_star", "wk_star3", "wk_pal", "wk_rival", "wk_moved", "wk_open", "wk_two", "wk_goods", "wk_taught", "wk_big", "wk_regular", "wk_great"];
+const GIVES = ["wk_lead", "wk_hand", "wk_star", "wk_star3", "wk_pal", "wk_rival", "wk_moved", "wk_open", "wk_two", "wk_goods", "wk_taught", "wk_big", "wk_regular", "wk_great", "wk_great2"];
 
 /** 句尾没标点的补一个句号（清单里写着省事） */
 const dot = (t) => (typeof t === "string" && !/[。？！…]$/.test(t) ? t + "。" : t);

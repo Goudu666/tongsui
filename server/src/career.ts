@@ -506,7 +506,7 @@ function careerGreat(s: LifeState, role: Role, k: CareerDef, j: CareerJob, lv: n
   careerNear(j, "mate", 1);
   careerNear(j, "foe", 1);
   lifeApplySelf(s.persons![role], { mood: 14 });
-  return { head: "大活做成了", rate: 5, title: def.name, text: def.end[g.pick === "b" ? 1 : 0], feat: true, xp: 3, money: 14, tag: "great", flags: ["wk_great"] };
+  return { head: "大活做成了", rate: 5, title: def.name, text: def.end[g.pick === "b" ? 1 : 0], feat: true, xp: 3, money: 14, tag: "great", flags: s.persons![role].greats!.length > 1 ? ["wk_great", "wk_great2"] : ["wk_great"] };
 }
 
 /** 一步要干几轮：头一件短些 */

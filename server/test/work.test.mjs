@@ -404,7 +404,9 @@ function rounds(s, id, way, n, on = () => {}) {
   j.n += G("JOB_GREAT").rest;
   PW.picked(s, C, "qing", "wk_great", 0);
   assert.equal(j.great.i, 0);
-  assert.equal(run(need[1] * 5).pop().text, k.greats[0].end[0], "没人答岔子也做得成，照头一样算");
+  const two = run(need[1] * 5).pop();
+  assert.equal(two.text, k.greats[0].end[0], "没人答岔子也做得成，照头一样算");
+  assert.equal(String(two.flags), "wk_great,wk_great2");
   assert.ok(PW.aims(s, C, "qing").some((a) => a.id === "wk_great_craft1" && a.have === a.need));
   // 真的过一轮一轮，作品单子上记得下来
   const s2 = lifeAt(33, { flags: ["job_craft"], money: 20 });

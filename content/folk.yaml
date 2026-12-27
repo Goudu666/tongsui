@@ -16,6 +16,7 @@
 #   bye     一辈子走完，「来送的人」那张纸上的一句：near 老交情的来了怎样，far 别的来了怎样，gone 比两位先走的留下了什么
 #   turns   一辈子里的大事。age 是主角的岁数；st / no 看这个人身上的记号；with 看别人身上的；
 #           fork 同名的只发生一件，到了窗口末一年一定见分晓；w 分量，sway 是谁身上有这个标记就加几分；
+#           mine 是落到你身上的那一笔（十八字以内）：除了走远了、回来了、多一种串门的做法，都得写；写不出来就是跟你没关系，别写那件事
 #           set / drop 打记号、摘记号；end 是人没了（died）或者走了不回来（away）；text 三十四字以内，进「TA 的事」
 #   days    这会儿在哪儿、干什么：slots 哪几段，map / at 站在哪张图的哪儿（不写 map 是在自己屋里、单位里，看不见人），work 是手上的动作
 #   calls   串门的做法（content/pursuits/folk.yaml）收不收你：lv 处到第几层，st / no 看身上的记号，why 是记号对不上时写的话
@@ -100,28 +101,28 @@ folks:
       nag: 把田壮的酒换成了茶
       minded: 替田壮看了三天馆子
     turns:
-      - { id: soup, age: [8, 10], text: 田壮跟食堂师傅混熟了，菜汤泡饭，一顿两碗。 }
-      - { id: fight, age: [10, 12], text: 有人抢小同学的皮球，田壮去要，回来时校服撕了个口子。 }
-      - { id: cook15, age: [15, 15], fork: school, w: 2, set: [cook], text: 田壮没考高中，去河口饭店后厨切墩。 }
-      - { id: high, age: [15, 15], fork: school, w: 1, sway: { fk_tian_taught: 3 }, set: [high], text: 田壮擦着线上了高中，家里把分数数了三遍。 }
-      - { id: stove, age: [17, 19], st: [cook], text: 切了两年墩，师傅头一回让田壮摸炒勺。 }
-      - { id: uncle, age: [18, 19], st: [high], fork: uncle, set: [cook], text: 田壮没考上大学，去河口饭店后厨找了份活。 }
-      - { id: dream, age: [21, 23], st: [cook], fork: dream, set: [dream], text: 田壮在记账本背面画了张图：六张桌子，一个灶。 }
+      - { id: soup, age: [8, 10], text: 田壮跟食堂师傅混熟了，菜汤泡饭，一顿两碗。, mine: { text: 分你半碗，汤是热的, mood: 3 } }
+      - { id: fight, age: [10, 12], text: 有人抢小同学的皮球，田壮去要，回来时校服撕了个口子。, mine: { text: 缝口子的线，是你找来的, mood: 3 } }
+      - { id: cook15, age: [15, 15], fork: school, w: 2, set: [cook], text: 田壮没考高中，去河口饭店后厨切墩。, mine: { text: 往后去河口饭店，找得着人, mood: 2 } }
+      - { id: high, age: [15, 15], fork: school, w: 1, sway: { fk_tian_taught: 3 }, set: [high], text: 田壮擦着线上了高中，家里把分数数了三遍。, mine: { text: 往后上学，门口多个人等你, mood: 4 } }
+      - { id: stove, age: [17, 19], st: [cook], text: 切了两年墩，师傅头一回让田壮摸炒勺。, mine: { text: 头一盘出锅，先端给你尝, mood: 4 } }
+      - { id: uncle, age: [18, 19], st: [high], fork: uncle, set: [cook], text: 田壮没考上大学，去河口饭店后厨找了份活。, mine: { text: 往后去河口饭店，找得着人, mood: 2 } }
+      - { id: dream, age: [21, 23], st: [cook], fork: dream, set: [dream], text: 田壮在记账本背面画了张图：六张桌子，一个灶。, mine: { text: 那张图，你是头一个看见的, mood: 4 } }
       - { id: open, age: [25, 28], st: [dream], no: [shop], fork: shop, w: 2, sway: { fk_tian_lent: 6, fk_tian_look: 5 }, set: [shop], text: 田壮盘下街口一间小门脸，六张桌子，一个灶。 }
-      - { id: cheat, age: [25, 28], st: [dream], no: [shop], fork: shop, w: 2, sway: { fk_tian_look: -2 }, set: [lost], text: 田壮的定金让人卷跑了，又回后厨颠勺去了。 }
-      - { id: wed, age: [26, 30], fork: wed, set: [wed], text: 田壮结婚，酒席是自己炒的，新娘子端的盘。 }
-      - { id: kid, age: [28, 33], st: [wed], fork: kid, set: [kid], text: 田壮得了个闺女，小名叫豆包。 }
-      - { id: busy, age: [30, 34], st: [shop], fork: trade, w: 2, set: [busy], text: 田壮的馆子排上了队，门口添了两条长凳。 }
-      - { id: thin, age: [30, 34], st: [shop], fork: trade, w: 1, set: [thin], text: 街对面开了家大的，田壮一晚上只坐了两桌。 }
-      - { id: feud, age: [33, 38], st: [shop], with: { wei: [broke] }, no: [feud], w: 3, set: [feud], text: 魏来借了田壮的钱没还上，两个人见面绕着走。 }
+      - { id: cheat, age: [25, 28], st: [dream], no: [shop], fork: shop, w: 2, sway: { fk_tian_look: -2 }, set: [lost], text: 田壮的定金让人卷跑了，又回后厨颠勺去了。, mine: { text: 那天夜里，坐在你家门口没走, mood: -2 } }
+      - { id: wed, age: [26, 30], fork: wed, set: [wed], text: 田壮结婚，酒席是自己炒的，新娘子端的盘。, mine: { text: 你坐头一桌，喜糖揣了两兜, mood: 5 } }
+      - { id: kid, age: [28, 33], st: [wed], fork: kid, set: [kid], text: 田壮得了个闺女，小名叫豆包。, mine: { text: 满月那天，抱过来让你掂了掂, mood: 4 } }
+      - { id: busy, age: [30, 34], st: [shop], fork: trade, w: 2, set: [busy], text: 田壮的馆子排上了队，门口添了两条长凳。, mine: { text: 你来不用排，走后门进, mood: 3 } }
+      - { id: thin, age: [30, 34], st: [shop], fork: trade, w: 1, set: [thin], text: 街对面开了家大的，田壮一晚上只坐了两桌。, mine: { text: 你去的那晚，菜给得格外多, mood: 2 } }
+      - { id: feud, age: [33, 38], st: [shop], with: { wei: [broke] }, no: [feud], w: 3, set: [feud], text: 魏来借了田壮的钱没还上，两个人见面绕着走。, mine: { text: 两边都来找你说理，你谁也没答, mood: -2 } }
       - { id: late, age: [31, 37], st: [lost], no: [shop], fork: late, set: [shop, busy], text: 田壮到底把馆子开起来了，在桥那头，六张桌子。 }
-      - { id: fat, age: [38, 43], st: [shop], text: 田壮胖了三十斤，量血压的大夫请田壮先坐下。 }
-      - { id: peace, age: [41, 50], st: [feud], with: { wei: [clear] }, no: [made_up], w: 6, set: [made_up], drop: [feud], text: 魏来拎着一兜钱进了馆子。田壮说，先把面吃了。 }
-      - { id: stroke, age: [47, 50], st: [shop], fork: health, w: 3, sway: { fk_tian_nag: -2 }, set: [sick], text: 田壮栽在灶台边上，醒过来，左手攥不上了。 }
-      - { id: walk, age: [47, 50], st: [shop], fork: health, w: 1, sway: { fk_tian_nag: 5 }, set: [fit], text: 田壮戒了酒，每天天不亮绕河走一圈。 }
-      - { id: hand, age: [51, 56], st: [sick], fork: hand, text: 田壮的左手能端盘子了，灶台交给了豆包。 }
-      - { id: heir, age: [58, 63], st: [shop], fork: heir, set: [heir], text: 豆包接了馆子，墙上那张手画的图没摘。 }
-      - { id: door, age: [66, 73], st: [shop], text: 田壮天天坐在馆子门口，见谁都问吃了没有。 }
+      - { id: fat, age: [38, 43], st: [shop], text: 田壮胖了三十斤，量血压的大夫请田壮先坐下。, mine: { text: 往后碗里的肉，全拨给你了, mood: 3 } }
+      - { id: peace, age: [41, 50], st: [feud], with: { wei: [clear] }, no: [made_up], w: 6, set: [made_up], drop: [feud], text: 魏来拎着一兜钱进了馆子。田壮说，先把面吃了。, mine: { text: 你也坐下了，面钱谁都抢着付, mood: 5 } }
+      - { id: stroke, age: [47, 50], st: [shop], fork: health, w: 3, sway: { fk_tian_nag: -2 }, set: [sick], text: 田壮栽在灶台边上，醒过来，左手攥不上了。, mine: { text: 你送的饭，头一回是喂的, mood: -3 } }
+      - { id: walk, age: [47, 50], st: [shop], fork: health, w: 1, sway: { fk_tian_nag: 5 }, set: [fit], text: 田壮戒了酒，每天天不亮绕河走一圈。, mine: { text: 早起的多了个伴，天天敲你门, mood: 3 } }
+      - { id: hand, age: [51, 56], st: [sick], fork: hand, text: 田壮的左手能端盘子了，灶台交给了豆包。, mine: { text: 头一盘，左手端到你跟前, mood: 4 } }
+      - { id: heir, age: [58, 63], st: [shop], fork: heir, set: [heir], text: 豆包接了馆子，墙上那张手画的图没摘。, mine: { text: 豆包喊你坐老位子, mood: 4 } }
+      - { id: door, age: [66, 73], st: [shop], text: 田壮天天坐在馆子门口，见谁都问吃了没有。, mine: { text: 打那儿过，总得吃一口再走, mood: 3 } }
       - { id: gone1, age: [68, 74], st: [sick], fork: end, w: 0.5, end: died, text: 田壮走了。馆子那天没关门，来的人都吃了碗面。 }
       - { id: gone2, age: [78, 86], fork: end, end: died, text: 田壮走了。馆子那天没关门，来的人都吃了碗面。 }
     calls:
@@ -185,22 +186,22 @@ folks:
       wrote: 给在外地的方小雨回信
       checked: 听了方小雨的，去查了
     turns:
-      - { id: book, age: [8, 10], text: 方小雨把错题抄在一个小本上，借出去要写日期。 }
-      - { id: home, age: [11, 13], set: [home], text: 方小雨放了学要看弟弟，作业在灶台边上写。 }
-      - { id: key, age: [15, 15], fork: hs, w: 2, sway: { fk_fang_spoke: 5, fk_fang_desk: 2 }, set: [key], text: 方小雨考了全区第三，去桥那边念高中了。 }
-      - { id: nurse, age: [15, 15], fork: hs, w: 2, set: [nurse], text: 家里要人早点挣钱，方小雨念了卫校。 }
+      - { id: book, age: [8, 10], text: 方小雨把错题抄在一个小本上，借出去要写日期。, mine: { text: 那个小本，你也借来抄了一遍, mind: 0.1 } }
+      - { id: home, age: [11, 13], set: [home], text: 方小雨放了学要看弟弟，作业在灶台边上写。, mine: { text: 作业先念给你对，两个人都快了, mind: 0.1 } }
+      - { id: key, age: [15, 15], fork: hs, w: 2, sway: { fk_fang_spoke: 5, fk_fang_desk: 2 }, set: [key], text: 方小雨考了全区第三，去桥那边念高中了。, mine: { text: 过桥的车票，替你也买过一张, mood: 2 } }
+      - { id: nurse, age: [15, 15], fork: hs, w: 2, set: [nurse], text: 家里要人早点挣钱，方小雨念了卫校。, mine: { text: 头一回练包扎，用的是你的手, mood: 3 } }
       - { id: med, age: [18, 19], st: [key], fork: med, set: [med, away], text: 方小雨考上了外地的医学院，通知书是自己取的。 }
       - { id: night, age: [18, 20], st: [nurse], fork: ward, set: [hosp], text: 方小雨进了河那边的医院，头一年净值夜班。 }
       - { id: back, age: [26, 28], st: [med], fork: back, w: 3, sway: { fk_fang_wrote: 4 }, set: [hosp, doc], drop: [away], text: 方小雨回来了，在河那边的医院当大夫。 }
-      - { id: stay, age: [26, 28], st: [med], fork: back, w: 1, set: [doc], text: 方小雨留在了外地的大医院，过年才回来两天。 }
-      - { id: exam, age: [28, 32], st: [nurse], text: 方小雨白天上班夜里念书，当上了护士长。 }
-      - { id: wed, age: [30, 34], fork: wed, w: 1, set: [wed], text: 方小雨结婚了，请了一天假，下午又回了病房。 }
-      - { id: alone, age: [30, 34], fork: wed, w: 1, set: [single], text: 有人给方小雨介绍对象，开口先问人家血压多少。 }
-      - { id: chief, age: [37, 43], st: [doc], text: 方小雨当上主任，一上午看四十个号，不催人。 }
+      - { id: stay, age: [26, 28], st: [med], fork: back, w: 1, set: [doc], text: 方小雨留在了外地的大医院，过年才回来两天。, mine: { text: 回来那两天，挨家给量了血压, mood: 3 } }
+      - { id: exam, age: [28, 32], st: [nurse], text: 方小雨白天上班夜里念书，当上了护士长。, mine: { text: 你有个头疼脑热，一个电话就到, mood: 3 } }
+      - { id: wed, age: [30, 34], fork: wed, w: 1, set: [wed], text: 方小雨结婚了，请了一天假，下午又回了病房。, mine: { text: 喜糖是从病房门口递给你的, mood: 4 } }
+      - { id: alone, age: [30, 34], fork: wed, w: 1, set: [single], text: 有人给方小雨介绍对象，开口先问人家血压多少。, mine: { text: 你陪着去的，两个人笑了一路, mood: 4 } }
+      - { id: chief, age: [37, 43], st: [doc], text: 方小雨当上主任，一上午看四十个号，不催人。, mine: { text: 你的号，是下了班给看的, mood: 3 } }
       - { id: mother, age: [38, 45], st: [doc, away], fork: mother, set: [hosp], drop: [away], text: 母亲病了，方小雨调了回来，住回小时候那间屋。 }
-      - { id: pupils, age: [48, 54], text: 方小雨带过的学生，也开始带学生了。 }
-      - { id: again, age: [56, 61], text: 方小雨退休没几天，又让医院请回去坐诊了。 }
-      - { id: river, age: [64, 72], text: 方小雨在河边走路，跟人说话先看脸色。 }
+      - { id: pupils, age: [48, 54], text: 方小雨带过的学生，也开始带学生了。, mine: { text: 给你量血压的，换了张年轻脸, mood: 2 } }
+      - { id: again, age: [56, 61], text: 方小雨退休没几天，又让医院请回去坐诊了。, mine: { text: 往后看病，你又有熟人了, mood: 3 } }
+      - { id: river, age: [64, 72], text: 方小雨在河边走路，跟人说话先看脸色。, mine: { text: 先看了看你的脸，说还行, mood: 4 } }
       - { id: gone, age: [80, 88], fork: end, end: died, text: 方小雨走了。错题本末一页，还写着一个没想通的病例。 }
     calls:
       - { way: fk_fang_walk }
@@ -261,20 +262,20 @@ folks:
       warned: 劝过魏来早点收手
       fed: 半夜给魏来开过门
     turns:
-      - { id: tv, age: [9, 10], text: 魏来说家里电视比门还大，后来大伙儿知道是亲戚家的。 }
-      - { id: cards, age: [11, 13], text: 魏来在校门口倒卖画片，赚多赚少，都记了账。 }
+      - { id: tv, age: [9, 10], text: 魏来说家里电视比门还大，后来大伙儿知道是亲戚家的。, mine: { text: 那台电视，你也跟着吹过一回, mood: 3 } }
+      - { id: cards, age: [11, 13], text: 魏来在校门口倒卖画片，赚多赚少，都记了账。, mine: { text: 赊给你三张，没让还, mood: 4 } }
       - { id: south, age: [16, 18], fork: go, w: 2, set: [south, away], text: 魏来没念完高中，揣着一个信封去了南边。 }
-      - { id: stall, age: [16, 18], fork: go, w: 1, set: [stall], text: 魏来在街口租了半节柜台，名片印了两盒。 }
-      - { id: photo, age: [20, 23], st: [south], text: 魏来寄回一张相片，背后一排高楼，没写地址。 }
+      - { id: stall, age: [16, 18], fork: go, w: 1, set: [stall], text: 魏来在街口租了半节柜台，名片印了两盒。, mine: { text: 柜台上那把椅子，是给你坐的, mood: 3 } }
+      - { id: photo, age: [20, 23], st: [south], text: 魏来寄回一张相片，背后一排高楼，没写地址。, mine: { text: 背面写着：给老同学看看, mood: 4 } }
       - { id: rich, age: [26, 29], fork: money, w: 2, sway: { fk_wei_lent: 2, fk_wei_face: 1 }, set: [rich], drop: [away], text: 魏来开着辆半新的车回来，请全班吃了一顿。 }
       - { id: poor, age: [26, 29], fork: money, w: 2, set: [broke], drop: [away], text: 魏来年底回来了，住了三天，谁也没告诉。 }
-      - { id: crash, age: [32, 36], st: [rich], fork: crash, w: 3, set: [broke], drop: [rich], text: 魏来的厂子垮了，车和房都抵了出去。 }
-      - { id: safe, age: [32, 36], st: [rich], fork: crash, w: 1, sway: { fk_wei_warned: 6 }, set: [safe], text: 魏来赶在落价以前把厂子卖了，睡了三天觉。 }
+      - { id: crash, age: [32, 36], st: [rich], fork: crash, w: 3, set: [broke], drop: [rich], text: 魏来的厂子垮了，车和房都抵了出去。, mine: { text: 你没问，陪着坐到天亮, mood: -2 } }
+      - { id: safe, age: [32, 36], st: [rich], fork: crash, w: 1, sway: { fk_wei_warned: 6 }, set: [safe], text: 魏来赶在落价以前把厂子卖了，睡了三天觉。, mine: { text: 那三天，是在你家沙发上睡的, mood: 3 } }
       - { id: drive, age: [35, 39], st: [broke], fork: drive, set: [drive], text: 魏来白天开车拉货，夜里替人看仓库。 }
-      - { id: clear, age: [40, 46], st: [drive], fork: clear, set: [clear], drop: [broke], text: 魏来还清了末一笔，拿着收据在河边坐到天亮。 }
-      - { id: fix, age: [48, 54], st: [clear], fork: later, set: [fix], text: 魏来开了间修理铺，牌子上写着：不讲价。 }
-      - { id: house, age: [48, 54], st: [safe], fork: later, text: 魏来买了临河的房，一个人住，灯全开着。 }
-      - { id: tale, age: [60, 68], text: 魏来跟人讲当年，说的数目一年比一年小。 }
+      - { id: clear, age: [40, 46], st: [drive], fork: clear, set: [clear], drop: [broke], text: 魏来还清了末一笔，拿着收据在河边坐到天亮。, mine: { text: 收据拿给你看了一眼，叠好收了, mood: 5 } }
+      - { id: fix, age: [48, 54], st: [clear], fork: later, set: [fix], text: 魏来开了间修理铺，牌子上写着：不讲价。, mine: { text: 你家那台坏了的，修好没收钱, money: 1 } }
+      - { id: house, age: [48, 54], st: [safe], fork: later, text: 魏来买了临河的房，一个人住，灯全开着。, mine: { text: 钥匙配了两把，一把在你这儿, mood: 5 } }
+      - { id: tale, age: [60, 68], text: 魏来跟人讲当年，说的数目一年比一年小。, mine: { text: 讲到一半，回回拉你作证, mood: 3 } }
       - { id: gone, age: [74, 83], fork: end, end: died, text: 魏来走了。口袋里有张名片，磨得只剩一个姓。 }
     calls:
       - { way: fk_wei_brag }
@@ -330,19 +331,19 @@ folks:
       helped: 帮秦燕把歌寄了出去
       sang: 跟秦燕站在一排唱过
     turns:
-      - { id: loud, age: [8, 10], text: 合唱比赛，老师让秦燕小点声。 }
-      - { id: tape, age: [12, 14], text: 秦燕跟着收音机，学会了一整本歌。 }
-      - { id: art, age: [17, 19], fork: road, w: 1, sway: { fk_qin_heard: 4, fk_qin_river: 2 }, set: [art], text: 秦燕考上了艺校，复试唱破了一个音，重来了一遍。 }
-      - { id: mill, age: [17, 19], fork: road, w: 2, set: [mill], text: 秦燕进了纺织厂，中午在食堂唱，机器声盖不住。 }
+      - { id: loud, age: [8, 10], text: 合唱比赛，老师让秦燕小点声。, mine: { text: 放了学，唱给你听大声的, mood: 4 } }
+      - { id: tape, age: [12, 14], text: 秦燕跟着收音机，学会了一整本歌。, mine: { text: 那本歌，你也会了半本, charm: 0.1 } }
+      - { id: art, age: [17, 19], fork: road, w: 1, sway: { fk_qin_heard: 4, fk_qin_river: 2 }, set: [art], text: 秦燕考上了艺校，复试唱破了一个音，重来了一遍。, mine: { text: 考前末一遍，是对着你唱的, mood: 4 } }
+      - { id: mill, age: [17, 19], fork: road, w: 2, set: [mill], text: 秦燕进了纺织厂，中午在食堂唱，机器声盖不住。, mine: { text: 捎给你两尺布头，正好够用, money: 1 } }
       - { id: north, age: [21, 24], st: [art], fork: north, set: [north, away], text: 秦燕去了北边，在地下通道唱过一个冬天。 }
-      - { id: bar, age: [22, 27], st: [mill], fork: bar, set: [bar], text: 厂里文艺队散了，秦燕去夜场唱，一晚上六首。 }
-      - { id: tv, age: [27, 30], fork: big, w: 1, sway: { fk_qin_helped: 3 }, set: [tv], text: 秦燕上了一回电视，镜头给了四秒。 }
-      - { id: hoarse, age: [27, 30], fork: big, w: 2, set: [hoarse], text: 秦燕的嗓子哑了半年，说话都得写在纸上。 }
+      - { id: bar, age: [22, 27], st: [mill], fork: bar, set: [bar], text: 厂里文艺队散了，秦燕去夜场唱，一晚上六首。, mine: { text: 门口报你的名字，不用买票, mood: 3 } }
+      - { id: tv, age: [27, 30], fork: big, w: 1, sway: { fk_qin_helped: 3 }, set: [tv], text: 秦燕上了一回电视，镜头给了四秒。, mine: { text: 四秒，你们全楼都看见了, mood: 5 } }
+      - { id: hoarse, age: [27, 30], fork: big, w: 2, set: [hoarse], text: 秦燕的嗓子哑了半年，说话都得写在纸上。, mine: { text: 有话写给你，字越写越大, mood: 3 } }
       - { id: back, age: [30, 33], st: [away], fork: back, drop: [away, north], text: 秦燕背着琴回来了，琴盒上贴满了站名。 }
-      - { id: teach, age: [34, 38], fork: teach, set: [teach], text: 秦燕在少年宫教小孩唱歌，还是让大伙儿大点声。 }
-      - { id: son, age: [36, 42], text: 秦燕的儿子嫌妈嗓门大，关着门听妈年轻时录的歌。 }
-      - { id: choir, age: [50, 55], fork: choir, set: [choir], text: 秦燕领着公园的合唱队，跟指挥吵了三回。 }
-      - { id: stage, age: [60, 66], st: [choir], fork: stage, set: [stage], text: 合唱队上了大剧院的台子，秦燕站头一排正中。 }
+      - { id: teach, age: [34, 38], fork: teach, set: [teach], text: 秦燕在少年宫教小孩唱歌，还是让大伙儿大点声。, mine: { text: 教室后排，给你留着一把椅子, mood: 3 } }
+      - { id: son, age: [36, 42], text: 秦燕的儿子嫌妈嗓门大，关着门听妈年轻时录的歌。, mine: { text: 那盘磁带，你家也有一盘, mood: 3 } }
+      - { id: choir, age: [50, 55], fork: choir, set: [choir], text: 秦燕领着公园的合唱队，跟指挥吵了三回。, mine: { text: 缺人的那天，你也站上去过, mood: 4 } }
+      - { id: stage, age: [60, 66], st: [choir], fork: stage, set: [stage], text: 合唱队上了大剧院的台子，秦燕站头一排正中。, mine: { text: 台上朝你那边看了一眼, mood: 5 } }
       - { id: gone, age: [80, 88], fork: end, end: died, text: 秦燕走了。合唱队唱了一首，没人指挥，没乱。 }
     calls:
       - { way: fk_qin_sing }
@@ -395,11 +396,11 @@ folks:
       chess: 丁大爷那副棋在你这儿
       eyes: 给丁大爷报过子
     turns:
-      - { id: seat, age: [6, 9], text: 有人占了丁大爷的地方，丁大爷就站在后头等。 }
-      - { id: letter, age: [10, 14], set: [letter], fork: letter, text: 丁大爷收到一封信，看完叠好，压在棋盘底下。 }
-      - { id: son, age: [16, 20], fork: son, w: 1, sway: { fk_ding_wrote: 6 }, set: [son], text: 丁大爷的儿子回来了，爷俩下了一盘棋，没怎么说话。 }
-      - { id: bowl, age: [16, 20], fork: son, w: 2, set: [alone], text: 年三十，丁大爷又多摆了一副碗筷。 }
-      - { id: blind, age: [21, 25], fork: eyes, set: [blind], text: 丁大爷眼睛花了，对面的子得让人报。 }
+      - { id: seat, age: [6, 9], text: 有人占了丁大爷的地方，丁大爷就站在后头等。, mine: { text: 隔天，那块地方你给占住了, mood: 3 } }
+      - { id: letter, age: [10, 14], set: [letter], fork: letter, text: 丁大爷收到一封信，看完叠好，压在棋盘底下。, mine: { text: 信封上的邮票，揭下来给了你, mood: 4 } }
+      - { id: son, age: [16, 20], fork: son, w: 1, sway: { fk_ding_wrote: 6 }, set: [son], text: 丁大爷的儿子回来了，爷俩下了一盘棋，没怎么说话。, mine: { text: 桌上的花生，抓给你一大把, mood: 4 } }
+      - { id: bowl, age: [16, 20], fork: son, w: 2, set: [alone], text: 年三十，丁大爷又多摆了一副碗筷。, mine: { text: 你家的饺子，那天多端了一碗, mood: 3 } }
+      - { id: blind, age: [21, 25], fork: eyes, set: [blind], text: 丁大爷眼睛花了，对面的子得让人报。, mine: { text: 往后下棋，喊你坐在旁边, mood: 3 } }
       - { id: gone, age: [28, 34], fork: end, end: died, text: 丁大爷走了。马扎还在河边，过了一个礼拜才有人收。 }
     calls:
       - { way: fk_ding_fish }
@@ -443,14 +444,14 @@ folks:
       sent: 给贺师傅找了个徒弟
       chair: 那把老椅子是你留下的
     turns:
-      - { id: price, age: [6, 10], text: 贺师傅剃头涨了一回价，见人就解释了一个礼拜。 }
-      - { id: rival, age: [12, 16], set: [rival], fork: rival, text: 对面开了家发廊，转灯转到半夜。贺师傅照样九点关门。 }
-      - { id: visit, age: [18, 23], text: 店里冷清，贺师傅拎着箱子上门给老主顾剃。 }
-      - { id: heir, age: [27, 31], fork: heir, w: 1, sway: { fk_he_sent: 6 }, set: [heir], text: 贺师傅收了个徒弟，头一个月只让扫地。 }
-      - { id: none, age: [27, 31], fork: heir, w: 2, set: [none], text: 贺师傅试了三个徒弟，都去学烫头了。 }
-      - { id: shake, age: [35, 39], fork: shake, set: [shake], text: 贺师傅的手开始抖，推子换了把沉的。 }
-      - { id: paint, age: [41, 46], st: [heir], text: 徒弟把铺子重新刷了一遍，那把老椅子没舍得换。 }
-      - { id: closed, age: [41, 46], st: [none], fork: close, set: [closed], text: 贺师傅摘了招牌，椅子搬回家，自己坐。 }
+      - { id: price, age: [6, 10], text: 贺师傅剃头涨了一回价，见人就解释了一个礼拜。, mine: { text: 你还照老价, money: 1 } }
+      - { id: rival, age: [12, 16], set: [rival], fork: rival, text: 对面开了家发廊，转灯转到半夜。贺师傅照样九点关门。, mine: { text: 你一进门，椅子已经转过来了, mood: 3 } }
+      - { id: visit, age: [18, 23], text: 店里冷清，贺师傅拎着箱子上门给老主顾剃。, mine: { text: 顺道给你也剃了，没收钱, money: 1 } }
+      - { id: heir, age: [27, 31], fork: heir, w: 1, sway: { fk_he_sent: 6 }, set: [heir], text: 贺师傅收了个徒弟，头一个月只让扫地。, mine: { text: 徒弟头一个上手的，是你的脑袋, mood: 3 } }
+      - { id: none, age: [27, 31], fork: heir, w: 2, set: [none], text: 贺师傅试了三个徒弟，都去学烫头了。, mine: { text: 你去了，给你剃得格外慢, mood: 3 } }
+      - { id: shake, age: [35, 39], fork: shake, set: [shake], text: 贺师傅的手开始抖，推子换了把沉的。, mine: { text: 你的头，还是放心让剃, mood: 3 } }
+      - { id: paint, age: [41, 46], st: [heir], text: 徒弟把铺子重新刷了一遍，那把老椅子没舍得换。, mine: { text: 往后一进门，先闻见新漆味, mood: 2 } }
+      - { id: closed, age: [41, 46], st: [none], fork: close, set: [closed], text: 贺师傅摘了招牌，椅子搬回家，自己坐。, mine: { text: 末一个剃的，是你, mood: 3 } }
       - { id: gone, age: [52, 59], fork: end, end: died, text: 贺师傅走了。那天剃头的，徒弟都没收钱。, st: [heir] }
       - { id: gone2, age: [52, 59], fork: end, end: died, text: 贺师傅走了。那把椅子让收旧货的搬了三趟才搬动。, st: [none] }
     calls:
@@ -498,13 +499,13 @@ folks:
       visit: 常去看袁老师
       class: 陪袁老师上过末一堂课
     turns:
-      - { id: lamp, age: [8, 11], text: 袁老师留下一个不会分数的学生，讲到路灯亮了。 }
-      - { id: prize, age: [14, 18], text: 袁老师评上先进，奖状压在玻璃板底下，没挂。 }
-      - { id: merged, age: [23, 27], set: [merged], fork: merged, text: 学校并了，袁老师抱着一盆吊兰走的。 }
+      - { id: lamp, age: [8, 11], text: 袁老师留下一个不会分数的学生，讲到路灯亮了。, mine: { text: 你也留下来，蹭着那盏灯做题, mind: 0.1 } }
+      - { id: prize, age: [14, 18], text: 袁老师评上先进，奖状压在玻璃板底下，没挂。, mine: { text: 奖状旁边，是你们班的合影, mood: 4 } }
+      - { id: merged, age: [23, 27], set: [merged], fork: merged, text: 学校并了，袁老师抱着一盆吊兰走的。, mine: { text: 吊兰掰了一枝给你，活了, mood: 4 } }
       - { id: retired, age: [30, 33], fork: retired, set: [retired], text: 袁老师退休了，在家给楼里的孩子讲题，不收钱。 }
-      - { id: fade, age: [40, 45], fork: mind, w: 2, set: [fade], text: 袁老师出门买菜，站在路口，想不起往哪边走。 }
-      - { id: sharp, age: [40, 45], fork: mind, w: 1, sway: { fk_yuan_visit: 4 }, set: [sharp], text: 袁老师七十多了，还背得出那年全班的学号。 }
-      - { id: bell, age: [47, 51], st: [fade], text: 袁老师谁也不认得了，听见铃声还是会站起来。 }
+      - { id: fade, age: [40, 45], fork: mind, w: 2, set: [fade], text: 袁老师出门买菜，站在路口，想不起往哪边走。, mine: { text: 是你给领回家的, mood: -2 } }
+      - { id: sharp, age: [40, 45], fork: mind, w: 1, sway: { fk_yuan_visit: 4 }, set: [sharp], text: 袁老师七十多了，还背得出那年全班的学号。, mine: { text: 你的学号，一个数没错, mood: 4 } }
+      - { id: bell, age: [47, 51], st: [fade], text: 袁老师谁也不认得了，听见铃声还是会站起来。, mine: { text: 你说一声上课，还是会答应, mood: 4 } }
       - { id: gone, age: [53, 60], fork: end, end: died, text: 袁老师走了。来了四十多个人，自己按座位站好了。 }
     calls:
       - { way: fk_yuan_book }
@@ -551,19 +552,19 @@ folks:
       go: 让苗苗往远处走
       stay: 让苗苗留在跟前
     turns:
-      - { id: tooth, age: [34, 37], text: 苗苗磕掉一颗门牙，逢人就笑给人看。 }
-      - { id: music, age: [40, 43], fork: like, w: 1, sway: { pl_music_2: 4, pl_music_5: 6 }, set: [music], text: 苗苗背起了一把琴，说是看人弹的，没说看谁。 }
-      - { id: paint, age: [40, 43], fork: like, w: 1, sway: { pl_paint_2: 4, pl_paint_5: 6 }, set: [paint], text: 苗苗把课本的空白都画满了，老师找了两回家长。 }
-      - { id: sport, age: [40, 43], fork: like, w: 1, sway: { pl_sport_2: 4, pl_sport_5: 6 }, set: [sport], text: 苗苗进了校队，跑起来马尾是横着的。 }
-      - { id: book, age: [40, 43], fork: like, w: 1, sway: { pl_read_2: 4, pl_study_2: 2, pl_read_5: 6, pl_study_5: 3 }, set: [book], text: 苗苗借走一摞书，还回来时每本都夹着条子。 }
+      - { id: tooth, age: [34, 37], text: 苗苗磕掉一颗门牙，逢人就笑给人看。, mine: { text: 那颗牙，非放你手心里看, mood: 4 } }
+      - { id: music, age: [40, 43], fork: like, w: 1, sway: { pl_music_2: 4, pl_music_5: 6 }, set: [music], text: 苗苗背起了一把琴，说是看人弹的，没说看谁。, mine: { text: 夜里隔着墙，听得见在练, mood: 3 } }
+      - { id: paint, age: [40, 43], fork: like, w: 1, sway: { pl_paint_2: 4, pl_paint_5: 6 }, set: [paint], text: 苗苗把课本的空白都画满了，老师找了两回家长。, mine: { text: 有一张画的是你，鼻子大了点, mood: 4 } }
+      - { id: sport, age: [40, 43], fork: like, w: 1, sway: { pl_sport_2: 4, pl_sport_5: 6 }, set: [sport], text: 苗苗进了校队，跑起来马尾是横着的。, mine: { text: 你在路边喊了一嗓子，更快了, mood: 4 } }
+      - { id: book, age: [40, 43], fork: like, w: 1, sway: { pl_read_2: 4, pl_study_2: 2, pl_read_5: 6, pl_study_5: 3 }, set: [book], text: 苗苗借走一摞书，还回来时每本都夹着条子。, mine: { text: 有一张条子，是写给你的, mood: 4 } }
       - { id: away, age: [45, 46], fork: go, w: 2, sway: { fk_miao_go: 4, fk_miao_stay: -1 }, set: [away], text: 苗苗考去了外地，走那天把楼上楼下的门又敲了一遍。 }
-      - { id: near, age: [45, 46], fork: go, w: 1, sway: { fk_miao_stay: 4 }, set: [near], text: 苗苗念了本市的学校，礼拜天回来吃饭。 }
+      - { id: near, age: [45, 46], fork: go, w: 1, sway: { fk_miao_stay: 4 }, set: [near], text: 苗苗念了本市的学校，礼拜天回来吃饭。, mine: { text: 礼拜天那顿，给你也摆双筷子, mood: 4 } }
       - { id: j_music, age: [51, 55], st: [music], fork: job, set: [work], drop: [away], text: 苗苗开了间琴行，头一把琴标着：非卖品。 }
       - { id: j_paint, age: [51, 55], st: [paint], fork: job, set: [work], drop: [away], text: 苗苗画的书印出来了，扉页上有一栋楼。 }
       - { id: j_sport, age: [51, 55], st: [sport], fork: job, set: [work], drop: [away], text: 苗苗当了体育老师，哨子挂在脖子上，回家忘了摘。 }
       - { id: j_book, age: [51, 55], st: [book], fork: job, set: [work], drop: [away], text: 苗苗写的文章登了报，写的是一条街上的人。 }
-      - { id: kid, age: [57, 62], fork: kid, set: [kid], text: 苗苗生了个小子，头一天就抱着把楼里的门敲了一遍。 }
-      - { id: care, age: [66, 71], fork: care, set: [care], text: 苗苗隔三差五送饭来，回回都说是做多了。 }
+      - { id: kid, age: [57, 62], fork: kid, set: [kid], text: 苗苗生了个小子，头一天就抱着把楼里的门敲了一遍。, mine: { text: 敲到你家，放你怀里坐了一会儿, mood: 5 } }
+      - { id: care, age: [66, 71], fork: care, set: [care], text: 苗苗隔三差五送饭来，回回都说是做多了。, mine: { text: 那碗汤，少放了盐, mood: 4 } }
     calls:
       - { way: fk_miao_play }
       - { way: fk_miao_talk, lv: 2 }
@@ -614,15 +615,15 @@ folks:
       table: 叫段飞上桌吃过饭
       lent: 段飞接媳妇，你帮过一把
     turns:
-      - { id: run, age: [32, 34], text: 段飞一天跑六十趟，鞋底磨穿了一双。 }
-      - { id: call, age: [33, 35], text: 头一年没回家过年，段飞在楼道里打电话，说什么都好。 }
-      - { id: root, age: [37, 41], fork: root, w: 2, sway: { fk_duan_table: 4, fk_duan_lent: 3 }, set: [wed], text: 段飞把媳妇接来了，四楼晾出了碎花床单。 }
-      - { id: hurt, age: [37, 41], fork: root, w: 1, sway: { fk_duan_table: -1 }, set: [hurt], text: 段飞下雨天摔断了腿，在四楼躺了两个月。 }
-      - { id: wed2, age: [42, 46], st: [hurt], fork: root2, set: [wed], text: 段飞的腿好了，照顾病人的那位没走，成了媳妇。 }
-      - { id: post, age: [44, 49], st: [wed], fork: post, set: [post], text: 段飞自己开了个收发站，门口停着三辆车。 }
-      - { id: kid, age: [49, 54], st: [wed], fork: kid, set: [kid], text: 段飞的儿子上了小学，口音跟本地孩子一个样。 }
-      - { id: house, age: [55, 60], fork: house, set: [house], text: 段飞把四楼那间买下来了，门上换了把新锁。 }
-      - { id: elder, age: [66, 73], text: 段飞也成了老街坊，劝新来的别在楼道里堆车。 }
+      - { id: run, age: [32, 34], text: 段飞一天跑六十趟，鞋底磨穿了一双。, mine: { text: 你的东西，总是头一个送上来, mood: 3 } }
+      - { id: call, age: [33, 35], text: 头一年没回家过年，段飞在楼道里打电话，说什么都好。, mine: { text: 挂了电话，上你家坐了一会儿, mood: 3 } }
+      - { id: root, age: [37, 41], fork: root, w: 2, sway: { fk_duan_table: 4, fk_duan_lent: 3 }, set: [wed], text: 段飞把媳妇接来了，四楼晾出了碎花床单。, mine: { text: 你家门口，多了一碟家乡咸菜, mood: 4 } }
+      - { id: hurt, age: [37, 41], fork: root, w: 1, sway: { fk_duan_table: -1 }, set: [hurt], text: 段飞下雨天摔断了腿，在四楼躺了两个月。, mine: { text: 那两个月，东西得你自己下楼拿, mood: -1 } }
+      - { id: wed2, age: [42, 46], st: [hurt], fork: root2, set: [wed], text: 段飞的腿好了，照顾病人的那位没走，成了媳妇。, mine: { text: 喜酒摆在四楼，你坐挨着门的, mood: 5 } }
+      - { id: post, age: [44, 49], st: [wed], fork: post, set: [post], text: 段飞自己开了个收发站，门口停着三辆车。, mine: { text: 你的件单搁一格，不用翻, mood: 3 } }
+      - { id: kid, age: [49, 54], st: [wed], fork: kid, set: [kid], text: 段飞的儿子上了小学，口音跟本地孩子一个样。, mine: { text: 作业不会，上你家来问, mood: 4 } }
+      - { id: house, age: [55, 60], fork: house, set: [house], text: 段飞把四楼那间买下来了，门上换了把新锁。, mine: { text: 往后四楼的灯泡，有人管了, mood: 3 } }
+      - { id: elder, age: [66, 73], text: 段飞也成了老街坊，劝新来的别在楼道里堆车。, mine: { text: 你门口那辆，也挨了一回说, mood: 1 } }
     calls:
       - { way: fk_duan_box }
       - { way: fk_duan_ride, lv: 3 }

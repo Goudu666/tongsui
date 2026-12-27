@@ -50,6 +50,16 @@ function playLife(seed, near = []) {
   console.log("✓ 九个人各过各的：每人至少变三回 / 一岁最多一件 / 岔路只走一条 / 写了的大事都出得来");
 }
 
+// ---------- 他们的事碰得着我 ----------
+{
+  const s = at(11, 41), p = s.persons.qing, fat = F.folks.find((d) => d.id === "tian").turns.find((t) => t.mine?.mood > 0);
+  p.needs.mood = 40;
+  const mood = (cold) => { p.needs.mood = 40; if (cold) G("folkTie")(s.folk, "qing", "tian").cold = 1; else delete G("folkTie")(s.folk, "qing", "tian").cold; G("folkMine")(s, C, F.folks.find((d) => d.id === "tian"), fat.mine); return p.needs.mood; };
+  assert.ok(mood(false) > 40, "田壮家的事，落到我身上一笔");
+  assert.equal(mood(true), 40, "正闹别扭的没有");
+  console.log("✓ 碰得着我：他们家的事落到我身上一笔，闹别扭的时候没有");
+}
+
 // ---------- 你做过的事改他们的路 ----------
 {
   const share = (id, turn, flags) => Array.from({ length: 200 }, (_, i) => at(i * 17 + 3, 70, { qing: flags })).filter((s) => news(s, id).some(([, k]) => k === turn)).length / 2;

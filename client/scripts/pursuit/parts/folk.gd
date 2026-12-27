@@ -11,8 +11,8 @@ const Bits := preload("res://scripts/pursuit/free_bits.gd")
 const Ink := preload("res://scripts/pursuit/free_ink.gd")
 const T := preload("res://scripts/pursuit/free_text.gd")
 const LEFT_W := 568.0
-const FEED := 8            ## 近来的事摆几条
-const LINES := 5           ## 一个人的日子先摆最近几条，「从头看」全摆
+const FEED := 5            ## 近来的事摆几条（一条两行：出了什么事、跟我什么关系）
+const LINES := 3           ## 一个人的日子先摆最近几条，「从头看」全摆
 const BESIDE := 128.0       ## 站在跟前多远
 const NEWS_WAIT := 2.6     ## 过了一天，等别的卡都落完再飘
 
@@ -148,7 +148,7 @@ func _fill_street(to: VBoxContainer, hob: Dictionary, mine: Array, met: Array) -
 	var rows: Array = []
 	for d in met:
 		for x in Book.marks(str(_life(str(d.id))[1])):
-			rows.append([int(x[0]), Book.turn_text(d, str(x[1])), ""])
+			rows.append([int(x[0]), Book.turn_text(d, str(x[1])), "", Book.touch(ui.m.content, d, str(x[1]), str(_tie(str(d.id))[4]))])
 	rows.sort_custom(func(a, b): return a[0] > b[0])
 	to.add_child(Sheet.new("近来谁家出了什么事", rows.slice(0, FEED), ui._color()))
 
@@ -181,7 +181,7 @@ func _fill_one(to: VBoxContainer, hob: Dictionary, mine: Array, d: Dictionary) -
 	if not gone:
 		_tickets(to, hob, int(mine[0]), id)
 	# TA 自己的事和你们之间的事，照年头排在一张纸上：看得出哪件事是因为你
-	var rows: Array = Book.marks(str(life[1])).map(func(x): return [int(x[0]), Book.turn_text(d, str(x[1])), ""])
+	var rows: Array = Book.marks(str(life[1])).map(func(x): return [int(x[0]), Book.turn_text(d, str(x[1])), "", Book.touch(ui.m.content, d, str(x[1]), str(tie[4]))])
 	for x in Book.marks(str(tie[4])):
 		var say := Book.between(ui.m.content, d, str(x[1]))
 		if say != "":
@@ -218,7 +218,8 @@ func on_state(was: Dictionary) -> void:
 		var tie := _tie(id)
 		var w := int(tie[1]) + (3 if int(tie[2]) == 1 else 0) + (10 if _life(id).size() > 2 and int(tie[1]) >= 1 else 0)
 		if w >= 2:
-			_news.append([w, Book.turn_text(d, str(got[-1][1]))])
+			var mine: Array = Book.touch(ui.m.content, d, str(got[-1][1]), str(tie[4]))
+			_news.append([w, Book.turn_text(d, str(got[-1][1])) + ("%s%s。" % ["有你的缘故：" if mine[1] else "", mine[0]] if mine[0] != "" else "")])
 	if not _news.is_empty() and _news_at <= 0.0:
 		_news_at = NEWS_WAIT
 
@@ -421,7 +422,7 @@ class Bond extends Control:
 		Kit.text(self, Vector2(x, 29.0), next, P.FS_CAPTION, P.INK_MID, false, size.x - x)
 
 
-## 一张写着几行事的纸：几岁那年、出了什么。和你有关的那几行是你的颜色，闹别扭的是红的
+## 一张写着几行事的纸：几岁那年、出了什么、跟你什么关系（Book.touch）。和你有关的那几行是你的颜色，闹别扭的是红的
 class Sheet extends PanelContainer:
 	## more：还有更早的，标题那行右头摆一个「从头看」
 	func _init(title: String, rows: Array, c: Color, more := Callable()) -> void:
@@ -461,9 +462,14 @@ class Sheet extends PanelContainer:
 			when.custom_minimum_size.x = 66
 			when.size_flags_horizontal = Control.SIZE_FILL
 			when.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-			var say := Kit.label(row, str(x[1]), P.FS_CAPTION, ink)
-			say.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			for l in [when, say]:
+			var side := VBoxContainer.new()
+			side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			side.add_theme_constant_override("separation", -4)
+			row.add_child(side)
+			var lines: Array = [when, Kit.label(side, str(x[1]), P.FS_CAPTION, ink)]
+			if x.size() > 3 and str(x[3][0]) != "":  # 跟我什么关系：里头有我的缘故的写成我的颜色
+				lines.append(Kit.label(side, ("有你的缘故：" if x[3][1] else "") + str(x[3][0]), P.FS_CAPTION, c.darkened(0.2) if x[3][1] else P.INK_MID))
+			for l in lines:
 				l.add_theme_constant_override("line_spacing", -4)
 
 	func _draw() -> void:

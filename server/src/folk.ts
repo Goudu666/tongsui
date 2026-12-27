@@ -6,7 +6,7 @@
 // 停下来的日子里怎么来敲门、旁边点拨，在 part_folk.ts。
 
 interface FolkWhen { ages?: [number, number]; st?: string[]; no?: string[] }
-interface FolkTurn extends FolkWhen { id: string; age: [number, number]; fork?: string; w?: number; sway?: { [flag: string]: number }; with?: { [who: string]: string[] }; set?: string[]; drop?: string[]; end?: "died" | "left"; text: string }
+interface FolkTurn extends FolkWhen { id: string; age: [number, number]; fork?: string; w?: number; sway?: { [flag: string]: number }; with?: { [who: string]: string[] }; set?: string[]; drop?: string[]; end?: "died" | "left"; text: string; mine?: { text: string; mood?: number; money?: number; mind?: number; charm?: number } }
 interface FolkAsk extends FolkWhen { id: string; lv?: number; far?: boolean; text: string; options: (FreeAskOption & { fk: number; mem?: string })[] }
 interface FolkDef {
   id: string; name: string; kin: string; old?: string; sex: "m" | "f"; born: number; since: number; npc?: string;
@@ -179,6 +179,16 @@ function folkPick(s: LifeState, f: FolkState, def: FolkDef, life: FolkLife, age:
   return null;
 }
 
+/** 那家的事落到我身上一笔（turns 的 mine）。正闹别扭的、人在外地的没有；旧存档补着过的那些年也不补发 */
+function folkMine(s: LifeState, c: Content, def: FolkDef, m: { mood?: number; money?: number; mind?: number; charm?: number }): void {
+  ROLES.forEach(function (role) {
+    var p = s.persons![role];
+    if (!p.alive || folkTie(s.folk!, role, def.id).cold || outsideFar(s, c, role)) return;
+    lifeApplySelf(p, { mood: m.mood || 0, mind: m.mind || 0, charm: m.charm || 0 });
+    if (m.money) p.money = Math.round((p.money + m.money) * 10) / 10;
+  });
+}
+
 /** 街坊们过一岁 */
 function folkAge(s: LifeState, c: Content, age: number): void {
   var f = s.folk!, F = c.folk!;
@@ -193,6 +203,7 @@ function folkAge(s: LifeState, c: Content, age: number): void {
     (t.set || []).forEach(function (x) { if (!folkHas(life, x)) life.st += x + ","; });
     life.news += ";" + age + "," + t.id;
     if (t.end) { life.gone = t.end; life.end = age; }
+    if (t.mine && age === lifeAgeAt(s.turn)) folkMine(s, c, def, t.mine);
   });
   ROLES.forEach(function (role) {
     if (!s.persons![role].alive) return;

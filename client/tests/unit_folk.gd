@@ -86,6 +86,15 @@ func _run() -> void:
 	check(gap >= 90.0, "来敲门的和本来在那儿的不叠在一起（最近隔 %d）" % int(gap))
 	for x in [["fk_tian_hall", ""], ["fk_tian_dish", ""], ["fk_all_sit", ""], ["fk_fang_walk", "人在外地"], ["fk_ding_fish", "人不在了"], ["fk_qin_sing", "正跟你闹别扭"], ["fk_yuan_book", "还不认得"], ["fk_he_blade", "先处成说得上话"]]:
 		check(Book.call_lock(content, NOW, "qing", x[0]) == x[1], "%s 收不收：%s" % [x[0], Book.call_lock(content, NOW, "qing", x[0])])
+	# ---- 他们家的事跟我什么关系 ----
+	var loose: Array = []
+	for d in Book.defs(content):
+		for t in d.turns:
+			if str(Book.touch(content, d, str(t.id), "")[0]) == "" and not t.has("end"):
+				loose.append("%s.%s" % [d.id, t.id])
+	check(loose.is_empty(), "样样写得出跟我什么关系（说不出的 %d 件：%s）" % [loose.size(), loose])
+	var tian := Book.find(content, "tian")
+	check(Book.touch(content, tian, "open", ";24,lent") == ["开馆子的钱，有你一份", true] and Book.touch(content, tian, "open", "")[0] == "往后能去：给田壮跑堂、和田壮试新菜", "借过钱的，写里头有你一份；没借过的，写往后能去跑堂")
 	# ---- 一辈子走完：来送的人 ----
 	var Farewell := load("res://scripts/ui/folk_farewell.gd")
 	var over := {"persons": {"qing": {"diedAtAge": 70}}, "part_folk": {"age": 80, "who": {"tian": ["", ";7,meet"], "ding": ["", ";5,meet", "died", 30], "wei": ["", ";9,meet", "died", 77], "qin": ["", ";8,meet"]},

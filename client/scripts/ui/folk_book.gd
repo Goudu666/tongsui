@@ -127,6 +127,36 @@ static func turn_text(d: Dictionary, id: String) -> String:
 	return ""
 
 
+## 那件事跟我有什么关系，一句：[话, 是不是有我的缘故]。从前做过的事推了一把的先说，再是落到我身上的那一笔，再是往后还能不能去串门
+static func touch(content: Dictionary, d: Dictionary, id: String, mem: String) -> Array:
+	for t in d.get("turns", []):
+		if str(t.id) != id:
+			continue
+		for flag in t.get("sway", {}):
+			var key := str(flag).trim_prefix("fk_%s_" % d.id)
+			if str(flag).begins_with("fk_%s_" % d.id) and did(mem, key):
+				return [str(d.mems.get(key, "")), true]
+		if t.get("mine") is Dictionary:
+			return [str(t.mine.text), false]
+		if "away" in t.get("set", []):
+			return ["人去了外地，这几年串不着门了", false]
+		var opens := _calls(content, d, t.get("set", []))
+		if not opens.is_empty():
+			return ["往后能去：" + "、".join(opens), false]
+		if "away" in t.get("drop", []):
+			return ["人回来了，又能串门了", false]
+	return ["", false]
+
+
+static func _calls(content: Dictionary, d: Dictionary, marks_: Array) -> Array:
+	var names := {}
+	for k in content.get("pursuits", {}).get("list", []):
+		if str(k.id) == "visit":
+			for w in k.ways:
+				names[str(w.id)] = str(w.name)
+	return d.get("calls", []).filter(func(x): return x.get("st", []).any(func(m): return m in marks_)).map(func(x): return names.get(str(x.way), ""))
+
+
 ## 走到跟前会说的：记着你做过什么的排前头（同一阵子里多说）
 static func says(d: Dictionary, st: String, age: int, mem: String) -> Array:
 	var out: Array = []

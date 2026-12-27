@@ -1631,12 +1631,19 @@ const folk = load("folk.yaml") ?? {};
     const turnIds = new Set(), forks = new Map();
     for (const t of f.turns ?? []) {
       const v = `${w}.turns#${t.id}`;
-      checkKeys(v, t, ["id", "age", "fork", "w", "sway", "st", "no", "with", "set", "drop", "end", "text"]);
+      checkKeys(v, t, ["id", "age", "fork", "w", "sway", "st", "no", "with", "set", "drop", "end", "text", "mine"]);
       if (!/^[a-z_0-9]+$/.test(t.id ?? "") || turnIds.has(t.id)) errors.push(`${v}: id 重了或者写错了`);
       turnIds.add(t.id);
       ages(`${v}.age`, t.age);
       if (t.age?.[0] <= f.since && t.age?.[1] <= f.since) errors.push(`${v}: 那会儿还不认得`);
       text(`${v}.text`, t.text, 34);
+      // 街坊家的事，得碰得着我（那一页第二行写的就是它，ui/folk_book.gd 的 touch）：去了外地、回来了、多一种串门的做法，不然就落到我身上一笔
+      const moved = new Set([...(t.set ?? []), ...(t.drop ?? [])]);
+      if (t.mine) {
+        checkKeys(`${v}.mine`, t.mine, ["text", "mood", "money", "mind", "charm"]);
+        text(`${v}.mine.text`, t.mine.text, 18);
+        for (const [k, lo, hi] of [["mood", -5, 6], ["money", 0, 3], ["mind", 0, 0.3], ["charm", 0, 0.3]]) if (t.mine[k] !== undefined && !num(t.mine[k], lo, hi)) errors.push(`${v}.mine.${k}: ${lo} ~ ${hi}`);
+      } else if (!t.end && !moved.has("away") && !(f.calls ?? []).some((x) => (x.st ?? []).some((m) => t.set?.includes(m)))) errors.push(`${v}: 跟我没关系，写一笔 mine`);
       known(`${v}.st`, f.id, t.st); known(`${v}.no`, f.id, t.no); known(`${v}.drop`, f.id, t.drop); withs(v, t.with);
       if (t.end !== undefined && !["died", "left"].includes(t.end)) errors.push(`${v}.end: died / left`);
       for (const k of Object.keys(t.sway ?? {})) sways.push([v, k]);

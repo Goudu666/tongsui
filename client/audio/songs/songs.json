@@ -646,7 +646,8 @@
     "VSCO 2 Community Edition，Versilian Studios，CC0，https://github.com/sgossner/VSCO-2-CE",
     "Meatbass，Karoryfer Samples，CC0，https://github.com/sfzinstruments/karoryfer.meatbass",
     "Shinyguitar，Karoryfer Samples，CC0，https://github.com/sfzinstruments/karoryfer.shinyguitar",
-    "Spanish classical guitar，FreePats，CC0，https://github.com/freepats/spanish-classical-guitar"
+    "Spanish classical guitar，FreePats，CC0，https://github.com/freepats/spanish-classical-guitar",
+    "Versilian Community Sample Library，Versilian Studios，CC0，https://github.com/sgossner/VCSL"
    ],
    "seconds": 63.1579,
    "stems": [
@@ -841,7 +842,8 @@
     "VSCO 2 Community Edition，Versilian Studios，CC0，https://github.com/sgossner/VSCO-2-CE",
     "Virtuosity Drums，Versilian Studios 与 Karoryfer Samples，CC0，https://github.com/sfzinstruments/virtuosity_drums",
     "Meatbass，Karoryfer Samples，CC0，https://github.com/sfzinstruments/karoryfer.meatbass",
-    "Spanish classical guitar，FreePats，CC0，https://github.com/freepats/spanish-classical-guitar"
+    "Spanish classical guitar，FreePats，CC0，https://github.com/freepats/spanish-classical-guitar",
+    "Versilian Community Sample Library，Versilian Studios，CC0，https://github.com/sgossner/VCSL"
    ],
    "seconds": 85.0,
    "stems": [
@@ -1698,6 +1700,56 @@
    "stems": [
     "drums",
     "base"
+   ]
+  },
+  "teen3": {
+   "name": "课间十分钟",
+   "bpm": 134,
+   "beats": 4,
+   "key": "D",
+   "bars": 44,
+   "sections": [
+    {
+     "name": "intro",
+     "bar": 0
+    },
+    {
+     "name": "verse",
+     "bar": 4
+    },
+    {
+     "name": "chorus",
+     "bar": 12
+    },
+    {
+     "name": "break",
+     "bar": 20
+    },
+    {
+     "name": "chorus2",
+     "bar": 24
+    },
+    {
+     "name": "outro",
+     "bar": 40
+    }
+   ],
+   "age": "teen",
+   "credits": [
+    "MuseScore_General 音色库，MIT，https://packages.ubuntu.com/noble/musescore-general-soundfont",
+    "sonic-pi-samples 单发采样，CC0，https://github.com/sonic-pi-net/sonic-pi/tree/dev/etc/samples",
+    "jRhodes3d，Jeff Learman，CC BY 4.0，https://github.com/sfzinstruments/jlearman.jRhodes3d",
+    "VSCO 2 Community Edition，Versilian Studios，CC0，https://github.com/sgossner/VSCO-2-CE",
+    "Virtuosity Drums，Versilian Studios 与 Karoryfer Samples，CC0，https://github.com/sfzinstruments/virtuosity_drums",
+    "Black And Blue Basses，Karoryfer Samples，CC0，https://github.com/sfzinstruments/karoryfer.black-and-blue-basses"
+   ],
+   "seconds": 78.806,
+   "stems": [
+    "drums",
+    "base",
+    "qing",
+    "mei",
+    "he"
    ]
   }
  },

@@ -69,8 +69,11 @@ func note() -> Dictionary:
 	if big.size() == 3 and str(ui._me().get("id", "")) == str(mine().get("id", "-")):
 		return {"title": "今天" + str(big[0]), "pct": int(100.0 * (8 - int(big[2])) / 8.0)}
 	var task := T.list(mine().get("task"))
-	if task.size() < 3 or int(task[1]) >= int(task[2]) or str(ui._me().get("id", "")) != str(mine().get("id", "-")):
+	if str(ui._me().get("id", "")) != str(mine().get("id", "-")):
 		return {}
+	if task.size() < 3 or int(task[1]) >= int(task[2]):  # 今天的交了，写手上那件大活
+		var great := T.list(mine().get("great"))
+		return {"title": "大活：" + str(great[0]), "pct": int(100.0 * (int(great[1]) + float(great[2]) / float(great[3])) / 5.0)} if great.size() == 5 else {}
 	var w := T.way(T.hobby(ui.m.content, str(mine().id)), str(task[0]))
 	return {"title": "今天要交：" + str(w.get("name", "")), "pct": int(100.0 * int(task[1]) / int(task[2]))}
 

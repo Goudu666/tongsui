@@ -340,14 +340,15 @@ function rounds(s, id, way, n, on = () => {}) {
     return { out, k, s };
   };
   const hard = play("wk_ck_wok"), easy = play("wk_ck_wash");
-  assert.deepEqual(hard.out, [[4, hard.k.days[0].name, hard.k.days[0].good], [8, hard.k.days[1].name, hard.k.days[1].good]]);
+  assert.deepEqual(hard.out, [[4, hard.k.days[0].name, hard.k.days[0].good[0]], [8, hard.k.days[1].name, hard.k.days[1].good[0]]]);
   assert.equal(easy.out[0][2], easy.k.days[0].fair, "挑轻省的干，凑合过去");
   // 干到一半歇了，第二天补一张凑合的
   const { s } = hard, p = s.persons.qing; p.job.work = 11; s.free.day = 20;
   assert.equal(G("careerBig")(s, "qing", hard.k, p.job, 6, hob("chef").ways[0]), null);
   s.free.day = 21;
   assert.equal(G("careerBig")(s, "qing", hard.k, p.job, 6, hob("chef").ways[0]).text, hard.k.days[2].fair);
-  for (const c of W.careers) assert.ok(c.days.length >= 3);
+  assert.equal([4, 5, 12, 13, 16, 24, 28].map((w) => G("careerYear")(hard.k, { work: w })).join(""), "0000110", "三个轮完换一年的话");
+  for (const c of W.careers) assert.ok(c.days.length >= 3 && c.days.every((d) => d.in.length === 2 && d.good.length === 2));
   console.log("✓ 大日子：四天一个，早上说一声，干难的活才办得漂亮");
 }
 

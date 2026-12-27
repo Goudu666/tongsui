@@ -89,11 +89,12 @@ export function readWork({ careers, shops, pupils, greats, pursuits, produced, e
     }
     if (!(k.days?.length >= 3)) errors.push(`${at}.days: 大日子至少三个`);
     const days = (k.days ?? []).map((d, i) => {
-      if (d.length !== 4) errors.push(`${at}.days[${i}]: [叫什么, 早上那句, 办得漂亮, 办得凑合]`);
+      if (d.length !== 6) errors.push(`${at}.days[${i}]: [叫什么, 早上那句, 办得漂亮, 办得凑合, 下一年早上那句, 下一年办得漂亮]`);
       word(`${at}.days[${i}]`, d[0], 7);
       word(`${at}.days[${i}].in`, d[1], 24);
-      for (const t of d.slice(2)) word(`${at}.days[${i}]`, t, 40);
-      return { name: d[0], in: d[1], good: dot(d[2]), fair: dot(d[3]) };
+      word(`${at}.days[${i}].in`, d[4], 24);
+      for (const j of [2, 3, 5]) word(`${at}.days[${i}]`, d[j], 40);
+      return { name: d[0], in: [d[1], d[4]], good: [dot(d[2]), dot(d[5])], fair: dot(d[3]) };
     });
     const count = { boss: 0, mate: 0, foe: 0 };
     let last = 0;

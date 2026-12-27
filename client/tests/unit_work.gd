@@ -141,6 +141,13 @@ func _run() -> void:
 	job["great"] = ["不收票的公园", 3, 9, 14, "树苗到了，来领树的排到了桥上。"]
 	await world({"qing": job, "mei": {"id": "chef", "lv": 4}}, {"office": [8, 45, 0]}, ["job_desk"])
 	check(main.modal_body.find_children("*", "Control", true, false).any(func(b): return is_instance_of(b, Papers.Great) and b.k == 3 and b.title == "不收票的公园"), "手上的大活画在工牌底下")
+	var due: Array = job.task
+	job.task = ["wk_of_draft", 3, 3]
+	await world({"qing": job, "mei": {"id": "chef", "lv": 4}}, {"office": [8, 45, 0]}, ["job_desk"])
+	main.hobby.state = {"who": {"qing": {"id": "office", "way": "wk_of_draft"}}}
+	check(page.note().get("title", "") == "大活：不收票的公园" and int(page.note().pct) == 72, "今天的交了，顶上写大活")
+	job.task = due
+	await world({"qing": job, "mei": {"id": "chef", "lv": 4}}, {"office": [8, 45, 0]}, ["job_desk"])
 	page.sure = ["hire", "chef"]
 	main.hobby.refill()
 	await process_frame

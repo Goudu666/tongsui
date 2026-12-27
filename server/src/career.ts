@@ -14,7 +14,7 @@ interface CareerDef {
   fork: { text: string; lead: { label: string; text: string; ranks: string[] }; hand: { label: string; text: string; ranks: string[] } };
   ways: { lead: string[]; hand: string[] };
   small: { boss: string[]; mate: string[]; foe: string[] };
-  days: { name: string; in: string; good: string; fair: string }[];
+  days: { name: string; /** 头一年的、下一年的，轮着来 */ in: string[]; good: string[]; fair: string }[];
   beats: { who: CareerWho; lv: number; text: string[]; a: CareerSide; b: CareerSide }[];
   /** 大活：两件，前后各做一件 */
   greats: { name: string; steps: string[]; snag: string; a: { label: string; text: string }; b: { label: string; text: string }; end: string[] }[];
@@ -452,6 +452,11 @@ function careerFoe(s: LifeState, c: Content, role: Role, k: CareerDef, j: Career
 /** 大日子：上几天班轮一个；干几轮算过完；里头几轮够难才算漂亮；那天手快多少 */
 var JOB_BIG = { every: 4, need: 8, hard: 6, x: 1.35 };
 
+/** 今天这个大日子是第几年的：0、1 轮着 */
+function careerYear(k: CareerDef, j: CareerJob): number {
+  return Math.floor((Math.floor((j.work || 0) / JOB_BIG.every) - 1) / k.days.length) % 2;
+}
+
 /** 上班的一轮算进日子里。大日子早上说一声，干够了、或者拖到了第二天，给一张 */
 function careerBig(s: LifeState, role: Role, k: CareerDef, j: CareerJob, lv: number, way: PursuitWay): PursuitMade | null {
   var day = s.turn + "." + s.free!.day, was = j.big, end = false;
@@ -462,7 +467,7 @@ function careerBig(s: LifeState, role: Role, k: CareerDef, j: CareerJob, lv: num
     if (was) delete j.big;
     if (j.work % JOB_BIG.every === 0) {
       j.big = { i: (j.work / JOB_BIG.every - 1) % k.days.length, n: 0, hard: 0 };
-      careerSay(s, role, "今天" + k.days[j.big.i].name + "。" + careerCall(k, lv, k.days[j.big.i].in));
+      careerSay(s, role, "今天" + k.days[j.big.i].name + "。" + careerCall(k, lv, k.days[j.big.i].in[careerYear(k, j)]));
     }
   }
   if (j.big) {
@@ -475,7 +480,7 @@ function careerBig(s: LifeState, role: Role, k: CareerDef, j: CareerJob, lv: num
   j.perf += good ? JOB_PERF.task : 4;
   if (good) { careerNear(j, "boss", 0.5); careerNear(j, "mate", 0.5); }
   lifeApplySelf(s.persons![role], { mood: good ? 9 : 3 });
-  return { head: "大日子", rate: good ? 5 : 3, title: d.name, text: careerCall(k, lv, good ? d.good : d.fair), feat: good, keep: false, xp: good ? 3 : 1.5, money: Math.round((good ? 2 + lv * 0.5 : 1) * 10) / 10 };
+  return { head: "大日子", rate: good ? 5 : 3, title: d.name, text: careerCall(k, lv, good ? d.good[careerYear(k, j)] : d.fair), feat: good, keep: false, xp: good ? 3 : 1.5, money: Math.round((good ? 2 + lv * 0.5 : 1) * 10) / 10 };
 }
 
 /** 大活：几级来问、第二件要几级；一件五步，头一件和第二件一步各干几轮；隔几轮再问，隔到 late 还没轮上就马上问；岔子出在做完几步的时候 */

@@ -309,7 +309,7 @@ var PART_WORK: LifePart = {
     var k = careerFind(c, now.id)!, j = p.job && p.job.id === now.id ? p.job : null, days = (j && j.work) || 0, turn = Math.floor(days / JOB_BIG.every);
     for (var b = Math.max(1, turn); b <= turn + 1; b++) {
       var big_ = k.days[(b - 1) % k.days.length];
-      put("day_" + now.id + b, "years", big_.name + "那天", days - (b - 1) * JOB_BIG.every, JOB_BIG.every, big_.in + "。", "天班");
+      put("day_" + now.id + b, "years", big_.name + "那天", days - (b - 1) * JOB_BIG.every, JOB_BIG.every, big_.in[Math.floor((b - 1) / k.days.length) % 2] + "。", "天班");
     }
     k.greats.forEach(function (g, i) {
       var on = j && j.great && j.great.i === i ? j.great : null, made = (p.greats || []).indexOf(now.id + i) >= 0;

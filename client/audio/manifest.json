@@ -3439,6 +3439,48 @@
    "peak": -4.0,
    "bytes": 7547
   },
+  "sfx/work_bead_a.ogg": {
+   "seconds": 0.06,
+   "lufs": -22.0,
+   "peak": -6.2,
+   "bytes": 4892
+  },
+  "sfx/work_bead_b.ogg": {
+   "seconds": 0.06,
+   "lufs": -22.0,
+   "peak": -9.2,
+   "bytes": 4884
+  },
+  "sfx/work_bead_c.ogg": {
+   "seconds": 0.06,
+   "lufs": -22.0,
+   "peak": -6.1,
+   "bytes": 4932
+  },
+  "sfx/work_beads.ogg": {
+   "seconds": 0.335,
+   "lufs": -22.0,
+   "peak": -7.2,
+   "bytes": 9120
+  },
+  "sfx/work_bill_a.ogg": {
+   "seconds": 0.075,
+   "lufs": -26.0,
+   "peak": -10.1,
+   "bytes": 5240
+  },
+  "sfx/work_bill_b.ogg": {
+   "seconds": 0.1,
+   "lufs": -26.0,
+   "peak": -11.7,
+   "bytes": 5370
+  },
+  "sfx/work_blow.ogg": {
+   "seconds": 0.32,
+   "lufs": -26.0,
+   "peak": -13.3,
+   "bytes": 6945
+  },
   "sfx/work_box_a.ogg": {
    "seconds": 0.8,
    "lufs": -21.0,
@@ -3450,6 +3492,24 @@
    "lufs": -26.1,
    "peak": -4.0,
    "bytes": 10795
+  },
+  "sfx/work_brick_a.ogg": {
+   "seconds": 0.14,
+   "lufs": -20.1,
+   "peak": -4.3,
+   "bytes": 5596
+  },
+  "sfx/work_brick_b.ogg": {
+   "seconds": 0.14,
+   "lufs": -20.0,
+   "peak": -4.6,
+   "bytes": 5564
+  },
+  "sfx/work_brick_c.ogg": {
+   "seconds": 0.14,
+   "lufs": -20.2,
+   "peak": -3.8,
+   "bytes": 5685
   },
   "sfx/work_bristle_a.ogg": {
    "seconds": 0.56,
@@ -3589,6 +3649,30 @@
    "peak": -4.0,
    "bytes": 13738
   },
+  "sfx/work_file_a.ogg": {
+   "seconds": 0.54,
+   "lufs": -24.0,
+   "peak": -12.9,
+   "bytes": 9740
+  },
+  "sfx/work_file_b.ogg": {
+   "seconds": 0.66,
+   "lufs": -24.0,
+   "peak": -11.6,
+   "bytes": 11038
+  },
+  "sfx/work_file_c.ogg": {
+   "seconds": 0.8,
+   "lufs": -24.0,
+   "peak": -11.6,
+   "bytes": 12742
+  },
+  "sfx/work_film.ogg": {
+   "seconds": 0.46,
+   "lufs": -26.2,
+   "peak": -3.6,
+   "bytes": 10461
+  },
   "sfx/work_fling_a.ogg": {
    "seconds": 0.95,
    "lufs": -20.7,
@@ -3667,11 +3751,35 @@
    "peak": -6.9,
    "bytes": 8525
   },
+  "sfx/work_lay.ogg": {
+   "seconds": 0.44,
+   "lufs": -21.1,
+   "peak": -4.1,
+   "bytes": 9614
+  },
   "sfx/work_lid.ogg": {
    "seconds": 1.3,
    "lufs": -22.0,
    "peak": -4.2,
    "bytes": 16831
+  },
+  "sfx/work_mortar_a.ogg": {
+   "seconds": 0.5,
+   "lufs": -24.0,
+   "peak": -8.9,
+   "bytes": 11324
+  },
+  "sfx/work_mortar_b.ogg": {
+   "seconds": 0.5,
+   "lufs": -24.0,
+   "peak": -6.0,
+   "bytes": 10160
+  },
+  "sfx/work_mortar_c.ogg": {
+   "seconds": 0.7,
+   "lufs": -24.0,
+   "peak": -5.6,
+   "bytes": 12914
   },
   "sfx/work_paddle_a.ogg": {
    "seconds": 0.16,
@@ -3750,6 +3858,24 @@
    "lufs": -20.6,
    "peak": -4.0,
    "bytes": 12646
+  },
+  "sfx/work_punch_a.ogg": {
+   "seconds": 0.28,
+   "lufs": -20.2,
+   "peak": -4.1,
+   "bytes": 6439
+  },
+  "sfx/work_punch_b.ogg": {
+   "seconds": 0.28,
+   "lufs": -20.1,
+   "peak": -4.0,
+   "bytes": 6321
+  },
+  "sfx/work_punch_c.ogg": {
+   "seconds": 0.28,
+   "lufs": -20.0,
+   "peak": -4.5,
+   "bytes": 6308
   },
   "sfx/work_reel.ogg": {
    "seconds": 1.1,
@@ -3955,6 +4081,12 @@
    "peak": -6.0,
    "bytes": 52304
   },
+  "sfx/work_twine.ogg": {
+   "seconds": 0.34,
+   "lufs": -28.0,
+   "peak": -11.7,
+   "bytes": 8647
+  },
   "sfx/work_type.ogg": {
    "seconds": 12.4,
    "lufs": -30.3,
@@ -3984,6 +4116,24 @@
    "lufs": -17.3,
    "peak": -4.0,
    "bytes": 7918
+  },
+  "sfx/work_wrap_a.ogg": {
+   "seconds": 0.3,
+   "lufs": -24.1,
+   "peak": -4.4,
+   "bytes": 7689
+  },
+  "sfx/work_wrap_b.ogg": {
+   "seconds": 0.3,
+   "lufs": -24.0,
+   "peak": -8.6,
+   "bytes": 7920
+  },
+  "sfx/work_wrap_c.ogg": {
+   "seconds": 0.6,
+   "lufs": -24.0,
+   "peak": -7.5,
+   "bytes": 12626
   },
   "sfx/work_wrench_a.ogg": {
    "seconds": 0.6,

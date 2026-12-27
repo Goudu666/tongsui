@@ -27,7 +27,7 @@ const STAGE3D_READS := ["figures"]
 const WORK_READS := ["live", "loop", "role", "_t", "loop_t", "skill", "stage", "jogging", "vs", "vs_t", "place", "dir"]
 const PURSUIT_READS := ["_plan", "_hits", "_breath", "birdie", "study", "chores"]
 const STUDY_READS := ["_done", "last_rows", "last_talk", "last_ink"]      ## 念书那几样（study3d.gd）：真干了几秒、黑板写到哪
-const CHORE_READS := ["_done"]           ## 做饭和面炖汤（chores3d.gd）：真干了几秒
+const CHORE_READS := ["_done"]           ## 做饭和面炖汤、干活的（chores3d.gd，trades3d.gd 也记在这儿）：真干了几秒
 ## 羽毛球（birdie3d.gd）的单子；水里（swim3d.gd）在哪儿、下水几秒、这一帧溅起来的水
 const BIRDIE_READS := ["_shots"]
 const POOL_READS := ["spot", "wet", "go", "rest", "trick", "long", "clock", "pushed", "splashes"]

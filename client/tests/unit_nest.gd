@@ -39,7 +39,7 @@ func _items(items: Array) -> void:
 			continue
 		for id: String in Nest.AT:
 			var at: Dictionary = Nest.AT[id]
-			var slot := {"shelfwall": "books", "sofa": "sofa", "rack": "rack"}.get(str(d.id), str(d.slot)) as String
+			var slot := Nest.PLACE.get(str(d.id), str(d.slot)) as String
 			check(not Nest.spot(at, slot).is_empty() or bool(d.get("big", false)), "%s 在 %s 没地方摆" % [d.name, id])
 	for id: String in Nest.AT:
 		check((Nest.AT[id].hang as Array).size() == 5, "%s 墙上要有五处" % id)

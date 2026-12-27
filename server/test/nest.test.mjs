@@ -23,7 +23,12 @@ const near = (a, b) => assert.ok(Math.abs(a - b) < 0.051, `${a} ≈ ${b}`);
 
 // ---------- 0. 内容 ----------
 {
-  assert.ok(N.items.length >= 50, `${N.items.length} 样`);
+  assert.ok(N.items.length >= 70, `${N.items.length} 样`);
+  assert.ok(N.items.filter((d) => !d.house && d.minAge >= 28).length >= 16, "三十往后还有得添");
+  for (const [slot, all] of Object.entries(Object.groupBy(N.items.filter((d) => !d.house), (d) => d.slot))) {
+    const up = all.sort((a, b) => a.price - b.price);
+    for (let i = 1; i < up.length; i++) assert.ok(up[i].nice > up[i - 1].nice && Object.entries(up[i - 1].x ?? {}).every(([k, v]) => (up[i].x?.[k] ?? 0) >= v), `${slot}：${up[i].name} 样样不比 ${up[i - 1].name} 差`);
+  }
   assert.deepEqual(Object.keys(N.rooms).sort(), [...HOMES].sort(), "八处住处都写了");
   assert.ok(N.items.filter((d) => d.price <= 6).length >= 15 && N.items.filter((d) => d.price >= 40).length >= 5, "小件大件都有");
   const line = (l) => N.items.filter((d) => Object.keys(d.x ?? {}).some((k) => k === l || C.pursuits.list.some((h) => h.id === k && h.line === l))).length;
@@ -242,6 +247,7 @@ const near = (a, b) => assert.ok(Math.abs(a - b) < 0.051, `${a} ≈ ${b}`);
   assert.equal(G("nestPrice")(s, C, "qing", it("houseflat")), 230 - 96, "旧房抵八成");
   p.money = 1000;
   assert.equal(hear(s, "qing", { buy: "piano" }), null, "屋子大了，钢琴进得来");
+  assert.equal(hear(s, "qing", { buy: "bike" }), null);
   assert.equal(G("birthSceneLock")(s, homes.villa, "qing"), "这儿没有认识的人");
   assert.equal(hear(s, "qing", { want: "sofa" }), null);
   p.money = 1000;
@@ -254,7 +260,10 @@ const near = (a, b) => assert.ok(Math.abs(a - b) < 0.051, `${a} ≈ ${b}`);
   const zone = C.map.zones.find((z) => z.scene === "villa" && z.owner === "qing");
   assert.ok(!G("birthZoneShut")(s, zone, "qing") && G("birthZoneShut")(s, zone, "mei"));
   assert.equal(hear(s, "qing", { buy: "housecourt" }), "现在住的更好");
-  assert.ok(J(G("nestView")(s, C)).qing.put.includes("piano"), "东西跟着搬");
+  const put = J(G("nestView")(s, C)).qing;
+  assert.ok(put.put.includes("bike"), "东西跟着搬");
+  assert.ok(put.base.includes("pianogrand") && !put.put.includes("piano") && put.own.includes("piano"), "洋楼里本来就有更好的琴，自己那台先存着");
+  assert.equal(hear(s, "qing", { buy: "pianogrand" }), "家里有了");
   // 成了一家：一块儿搬，两份合着摆
   for (const r of ROLES) s.persons[r].flags.push("p_married");
   assert.equal(bed("mei"), "villa_bed_qing");

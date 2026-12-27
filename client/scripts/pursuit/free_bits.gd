@@ -125,9 +125,15 @@ class Tab extends BaseButton:
 		var r := Rect2(Vector2(2, 4), size - Vector2(10, 14))
 		Paper.sheet(get_canvas_item(), r, color if on else P.PAPER_HI, P.INK, P.SHADE if on or not is_hovered() else color, Vector2(4, 5), 3.0)
 		var ink := P.PAPER_HI if on else P.INK
-		Seals.draw_seal(self, Vector2(r.position.x + 42.0, r.get_center().y), 25.0, mark, P.INK if on else color)
-		Kit.text(self, Vector2(r.position.x + 80.0, r.position.y + 38.0), title, P.FS_BODY, ink, false, -1.0, P.serif())
-		Kit.text(self, Vector2(r.position.x + 80.0, r.position.y + 66.0), sub, P.FS_CAPTION, Color(ink, 0.8) if on else P.INK_MID, false, r.size.x - 92.0)
+		var tight := r.size.x < 180.0  # 八条线一排的时候：圆印收小，底下那行放不下就只留后半截（「吉他 4 级」留「4 级」）
+		var x := r.position.x + (46.0 if tight else 80.0)
+		var room := r.end.x - x - (4.0 if tight else 12.0)
+		var small := sub
+		while tight and " " in small and Ink.width(P.face(P.FS_CAPTION), small, P.FS_CAPTION) > room and small.get_slice_count(" ") > 2:
+			small = small.substr(small.find(" ") + 1)
+		Seals.draw_seal(self, Vector2(r.position.x + (25.0 if tight else 42.0), r.get_center().y), 17.0 if tight else 25.0, mark, P.INK if on else color)
+		Kit.text(self, Vector2(x, r.position.y + 38.0), title, P.FS_BODY, ink, false, -1.0, P.serif())
+		Kit.text(self, Vector2(x, r.position.y + 66.0), small, P.FS_CAPTION, Color(ink, 0.8) if on else P.INK_MID, false, room)
 
 
 class Pick extends BaseButton:
@@ -418,7 +424,9 @@ class Made extends Control:
 	var text := ""
 	var stars := 0
 	var won: Variant = null
+	var head := ""       ## 那行小字：做成了 / 赢了 / 季度考评。服务器给了就用它的
 	var with := ""
+	var next := ""       ## 接着做哪一样，已经起了几成头
 	var art_h := 0.0     ## 画画的那张：上头留这么高给画
 
 	func _init(c: Color, m: Dictionary, partner: String, art := 0.0) -> void:
@@ -427,19 +435,26 @@ class Made extends Control:
 		text = str(m.get("text", ""))
 		stars = T.stars(int(m.get("q", 60)))
 		won = m.get("won")
+		head = str(m.get("head", ""))
+		if head != "":
+			stars = int(m.get("rate", 0))
+		else:
+			head = "没赢" if won == false else ("赢了" if won == true else "做成了")
 		with = "和%s一起" % partner if bool(m.get("with", false)) else ""
 		art_h = art
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var lines := P.font().get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, W - 48.0, P.FS_CAPTION).y
-		size = Vector2(W, art_h + 122.0 + lines)
+		var then: Variant = m.get("next")
+		if then is Array and then.size() == 2:
+			next = "接着做 %s" % str(then[0]) + ("  %d%%" % int(then[1]) if int(then[1]) > 0 else "")
+		size = Vector2(W, art_h + 122.0 + lines + (44.0 if next != "" else 0.0))
 
 	func _draw() -> void:
 		Paper.sheet(get_canvas_item(), Rect2(Vector2.ZERO, size), P.PAPER_HI, P.INK, color, Vector2(5, 7), 3.4)
 		Paper.tape(self, Vector2(size.x / 2.0, 2.0), 130.0)
 		var y := art_h + 28.0
-		var head := "没赢" if won == false else ("赢了" if won == true else "做成了")
 		Kit.text(self, Vector2(24.0, y + 18.0), head + (" · " + with if with != "" else ""), P.FS_CAPTION, color, false, -1.0, P.display())
-		if won != false:
+		if won != false and stars > 0:
 			for i in 5:
 				Ink.draw_star(self, Vector2(size.x - 32.0 - (4 - i) * 28.0, y + 9.0), 11.0, i < stars)
 		var fs := P.FS_H
@@ -447,3 +462,6 @@ class Made extends Control:
 			fs -= 2
 		Kit.text(self, Vector2(24.0, y + 66.0), title, fs, P.INK, false, size.x - 48.0, P.serif())
 		draw_multiline_string(P.font(), Vector2(24.0, y + 82.0 + P.font().get_ascent(P.FS_CAPTION)), text, HORIZONTAL_ALIGNMENT_LEFT, size.x - 48.0, P.FS_CAPTION, -1, P.INK_MID)
+		if next != "":
+			Kit.hair(self, Vector2(24.0, size.y - 52.0), Vector2(size.x - 24.0, size.y - 52.0))
+			Kit.text(self, Vector2(24.0, size.y - 20.0), next, P.FS_CAPTION, color.darkened(0.12), false, size.x - 48.0, P.display())

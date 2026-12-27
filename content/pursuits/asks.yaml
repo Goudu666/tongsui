@@ -337,3 +337,168 @@
   options:
     - { label: 帮着收拾, text: 收完了，钥匙给你留了一把。, mood: 10 }
     - { label: 求再来一组, text: 看场子的坐下了，说我数着呢。, xp: 15 }
+
+# ---- 工作：哪一行都碰得上的。各行自己的人和事在 content/careers.yaml ----
+- id: ak_wk_rush
+  line: work
+  text: 来了件急活，今天就要。接不接？
+  options:
+    - { label: 接, text: 赶完了，手还热着。, xp: 14, money: 1 }
+    - { label: 照着次序来, text: 一件一件干，一件没错。, mood: 5, xp: 6 }
+- id: ak_wk_wrong
+  line: work
+  text: 干到一半，发现前头有一处错了，别人没看出来。
+  options:
+    - { label: 返回去改, text: 多花半天，晚上睡得踏实。, xp: 12, mood: 3 }
+    - { label: 先记下来, text: 记在手心里，收工前补上了。, xp: 8, spark: true }
+- id: ak_wk_pay
+  line: work
+  text: 发钱了。先办哪件？
+  options:
+    - { label: 存起来, text: 折子上添了一行，合上又打开看了看。, money: 1, mood: 3 }
+    - { label: 买样好吃的, text: 拎着走了一路，到家还热着。, mood: 9 }
+- id: ak_wk_early
+  line: work
+  text: 今天活不多，都说早点走。
+  options:
+    - { label: 早点走, text: 太阳还在，走路回去的。, mood: 9 }
+    - { label: 再收拾收拾, text: 家伙全归了位，明天上手就干。, xp: 12 }
+- id: ak_wk_tool
+  line: work
+  text: 使惯的那样家伙坏了，修还是换新的？
+  options:
+    - { label: 修, text: 缠了一圈布，比原来还趁手。, xp: 10, mood: 3 }
+    - { label: 换新的, text: 新的亮，头几天有点不认手。, money: -1, xp: 16 }
+- id: ak_wk_home
+  line: work
+  duo: true
+  text: 干到天黑，TA 问几点回去吃饭。
+  options:
+    - { label: 这就走, text: 走到楼下，灯亮着，菜也刚出锅。, mood: 6, close: 1 }
+    - { label: 给我留一口, text: 回去的时候，碗上扣着碗。, xp: 12, close: 0.5 }
+
+# ---- 过日子 ----
+- id: ak_ck_salt
+  p: cook
+  text: 盐罐子见底了，锅已经热了。
+  options:
+    - { label: 敲对门借一勺, text: 借回来一勺，还搭了半碗咸菜。, mood: 9 }
+    - { label: 拿酱油顶, text: 顶出来一个新味儿，记下来了。, xp: 14 }
+- id: ak_ck_smoke
+  p: cook
+  text: 楼道里有人喊，谁家糊锅了？
+  options:
+    - { label: 是我家, text: 喊的那位进来看了一眼，教了你一手。, xp: 14 }
+    - { label: 赶紧开窗, text: 一屋子烟往外跑，你站在窗口笑出了声。, mood: 9 }
+- id: ak_ck_guest
+  p: cook
+  lv: 5
+  ages: [18, 90]
+  text: 来了个没打招呼的客人，菜只够两个人。
+  options:
+    - { label: 添一把面, text: 三个人一人一碗，客人把汤也喝了。, mood: 10 }
+    - { label: 翻冰箱现凑, text: 剩菜凑出一盘，客人问这叫什么。, spark: true }
+- id: ak_ck_ta
+  p: cook
+  duo: true
+  text: TA 闻着味儿来了，站在锅边不走。
+  options:
+    - { label: 喂一口尝尝, text: 烫得直吸气，还说再来一口。, close: 1.5 }
+    - { label: 叫 TA 剥蒜, text: 剥完一头又一头，饭提前熟了。, xp: 10, close: 0.7 }
+- id: ak_gr_wind
+  p: grow
+  text: 天气预报说夜里大风，花都在窗台上。
+  options:
+    - { label: 全搬进屋, text: 搬了十一趟，屋里没处下脚，香。, mood: 9 }
+    - { label: 只搬那盆弱的, text: 早上一看，别的都站得直直的。, spark: true }
+- id: ak_gr_bug
+  p: grow
+  text: 叶子背面趴着一只虫，胖乎乎的。
+  options:
+    - { label: 送到楼下草里, text: 走到半路，它抬头看了看你。, mood: 9 }
+    - { label: 留着看看, text: 半个月后，窗台上飞起来一只蝴蝶。, spark: true }
+- id: ak_gr_cut
+  p: grow
+  lv: 4
+  text: 楼下奶奶站了半天，说，能不能掐一枝？
+  options:
+    - { label: 挑最好的那枝, text: 第二天门口搁着四个鸡蛋。, mood: 10 }
+    - { label: 教人插活一盆, text: 说一遍给人听，自己也明白了一层。, xp: 14 }
+- id: ak_gr_ta
+  p: grow
+  duo: true
+  text: TA 浇过一遍了，你也浇过一遍了。
+  options:
+    - { label: 谁也不说, text: 花站在水里，两个人蹲着往外舀。, close: 1.6 }
+    - { label: 贴张条写日子, text: 一人一天。条上后来多了些别的话。, close: 1.2, xp: 6 }
+- id: ak_ch_hint
+  p: chess
+  text: 后头看棋的那位憋不住了，说，走马啊。
+  options:
+    - { label: 走马, text: 走了马，输了。那位悄悄换了个地方站。, mood: 9 }
+    - { label: 当没听见, text: 自己想出来一步，比马好。, xp: 14 }
+- id: ak_ch_undo
+  p: chess
+  text: 对面那位手缩回去了，问能不能悔一步。
+  options:
+    - { label: 悔吧, text: 悔完了，两个人下得更有意思了。, mood: 9 }
+    - { label: 落子不悔, text: 对面点点头，坐直了，这盘下得最好。, spark: true }
+- id: ak_ch_late
+  p: chess
+  ages: [6, 40]
+  text: 说好下完这盘就回家，这盘是第四盘了。
+  options:
+    - { label: 真下完就走, text: 走到楼下，还有人扒着窗户等你。, mood: 9 }
+    - { label: 第五盘, text: 第五盘赢了。回家，饭在锅里温着。, xp: 14 }
+- id: ak_ch_ta
+  p: chess
+  duo: true
+  text: TA 说赌一样，输的刷一个礼拜碗。
+  options:
+    - { label: 赌, text: 两个人都让着对方，下成了和棋。, close: 1.6 }
+    - { label: 赌大的，一个月, text: 碗还是一块儿刷的，一个洗一个擦。, close: 1.4, mood: 4 }
+- id: ak_ph_kid
+  p: photo
+  text: 镜头前头忽然冒出一张小脸，贴得太近了。
+  options:
+    - { label: 按下去, text: 洗出来全是鼻孔。这张谁看谁乐。, mood: 10 }
+    - { label: 让它往后退退, text: 退到墙根，那儿的光正好。, spark: true }
+- id: ak_ph_last
+  p: photo
+  text: 胶卷还剩一张。天边烧起来了，对面楼有人收被子。
+  options:
+    - { label: 照天, text: 等了三分钟，等到最红的那一下。, xp: 14 }
+    - { label: 照收被子的, text: 被子兜着风，像一面帆。, spark: true }
+- id: ak_ph_ask
+  p: photo
+  ages: [16, 95]
+  text: 有位老人走过来，问，能给我照一张吗。
+  options:
+    - { label: 这就照, text: 老人扣上最上面那颗扣子，坐得很正。, mood: 10 }
+    - { label: 等光好了照, text: 陪着坐了二十分钟，照出来眼睛里有光。, xp: 14 }
+- id: ak_ph_ta
+  p: photo
+  duo: true
+  text: TA 说，你老照别人，谁照你啊。
+  options:
+    - { label: 相机给 TA, text: 洗出来，你在画面边上，剩半个。TA 说好看。, close: 1.6 }
+    - { label: 定时，一块儿照, text: 跑回来的那个是糊的，两个人都笑着。, close: 1.4, spark: true }
+
+- id: ak_folk_stool
+  line: folk
+  text: 隔壁大妈塞给你一把瓜子，让你坐下。
+  options:
+    - { label: 坐下嗑瓜子, text: 嗑了一地，听完了一整条街的事。, mood: 10 }
+    - { label: 抓一把带走, text: 边走边嗑，见一个人分一把。, xp: 13 }
+- id: ak_folk_carry
+  line: folk
+  text: 有人扛着煤气罐上楼，歇在二层。
+  options:
+    - { label: 搭把手, text: 两个人抬到五层，那家的门为你开了一回。, xp: 16 }
+    - { label: 在后头托着, text: 你说左那边说右，笑得差点松手。, mood: 10 }
+- id: ak_folk_quarrel
+  line: folk
+  text: 楼下两家为一根晾衣绳吵起来了。
+  options:
+    - { label: 去把绳子接长, text: 接了三尺。两家的被子晾在了一根绳上。, xp: 14 }
+    - { label: 端两碗水过去, text: 喝完水，谁也想不起刚才吵到哪句了。, mood: 9 }

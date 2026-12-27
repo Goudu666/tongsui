@@ -78,6 +78,11 @@ func _run() -> void:
 		# 存成一张图（整张，2 倍）
 		var err: Error = await paper.save_png("%s/%spaper.png" % [out, tag])
 		print("paper ", tag, " ", error_string(err))
+	var bye: Control = main.body.get_node_or_null("FolkFarewell") if main.body != null else null
+	if bye != null:
+		_scroll_to(int(bye.position.y) - 60)
+		await _wait(0.5)
+		await _snap("ending_folk")
 	_scroll_to(100000)
 	await _wait(0.5)
 	await _snap("ending_bottom")

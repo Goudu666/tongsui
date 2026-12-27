@@ -1,0 +1,445 @@
+# 停下来干活的人，日子怎么跟着拐弯（docs/WORK.md 第 6 节）。前缀 wj_，标记 rx_wj_。
+# 认的标记都是 server/src/career.ts、part_work.ts 打的，主线自己不会给：
+#   wk_open 自己开了店 / wk_two 两个人守一间 / wk_goods 五样招牌货添齐了 / wk_star3 考评拿过三回优
+#   wk_taught 十级以后教出来过人
+#   wk_lead 六级挑了带人 / wk_hand 挑了钻手艺 / wk_pal 和搭档处到了八分 / wk_rival 和对头处到了七分 / wk_moved 换过行
+# 都写了 arc（server/src/arc.ts）：不进随机池，够条件的那天傍晚一定来。
+# 链：
+#   对头 wj_rival_go → rx_wj_rival → 老年 wj_rival_old      搭档 wj_pal_hands → 老年 wj_pal_old
+#   店   wj_shop_wind → wj_shop_wrong → 老年 wj_shop_last → rx_wj_heir → wj_shop_heir   两个人 wj_two_price → 老年 wj_two_bed
+#   带人 wj_lead_list → rx_wj_kept → 老年 wj_lead_old       手艺 wj_hand_offer → 老年 wj_hand_old
+
+# ======================== 自己的店 ========================
+
+- id: wj_shop_wind
+  kind: solo
+  arc: jobshop.1
+  stage: young
+  weight: 2
+  requires: { minAge: 23, maxAge: 29, flags: [wk_open], notFlags: [shop_closed] }
+  title: 少了一块
+  text: 夜里一场大风，招牌刮走半边。早上来的人站在门口念，念出来的是另一家店。
+  options:
+    - id: chase
+      text: 顺着风的方向去找
+      tags: [adventure]
+      effects: { self: { body: 0.4, mood: 4, energy: -6 } }
+    - id: write
+      text: 拿粉笔先把字补上
+      tags: [responsible]
+      effects: { self: { mind: 0.4, mood: 3 } }
+    - id: keep
+      text: 就叫这个名，挺好
+      tags: [solitude]
+      effects: { self: { charm: 0.5, mood: 5 } }
+
+- id: wj_shop_wrong
+  kind: solo
+  arc: jobshop.2
+  stage: middle
+  weight: 2
+  requires: { minAge: 30, maxAge: 54, flags: [wk_open], notFlags: [shop_closed] }
+  title: 半夜拍门
+  text: 后半夜有人拍门板，要的东西你这儿从来不卖。门缝里看，是个抱着孩子的人。
+  options:
+    - id: open
+      text: 先开门，让进来坐
+      tags: [gentle]
+      effects: { self: { charm: 0.4, mood: 5, energy: -8 } }
+    - id: run
+      text: 披上衣裳替人去买
+      tags: [responsible]
+      effects: { self: { body: 0.3, mood: 6, energy: -12 } }
+    - id: stock
+      text: 指路，天亮就去进货
+      tags: [patient]
+      effects: { self: { mind: 0.4 }, money: 2 }
+
+- id: wj_shop_paper
+  kind: solo
+  arc: jobgoods.1
+  stage: middle
+  weight: 2
+  requires: { minAge: 30, maxAge: 57, flags: [wk_goods], notFlags: [shop_closed] }
+  title: 上了报
+  text: 报上登了你的店，豆腐块大小。电话响了一上午，头一个打来的，说地址印错了。
+  options:
+    - id: fix
+      text: 去错的那个地址贴张条
+      tags: [responsible]
+      effects: { self: { charm: 0.4, mood: 4 }, money: 3 }
+    - id: frame
+      text: 剪下来，镶进镜框
+      tags: [competitive]
+      effects: { self: { mood: 8 } }
+    - id: move
+      text: 去看看那个地址空不空
+      tags: [adventure]
+      effects: { self: { mind: 0.4 }, money: 5 }
+
+- id: wj_shop_last
+  kind: solo
+  arc: jobshop.3
+  stage: old
+  weight: 2
+  requires: { minAge: 62, maxAge: 76, flags: [wk_open], notFlags: [shop_closed] }
+  title: 上门板
+  text: 末一天。老主顾一个个进来，手里都没空着。
+  options:
+    - id: give
+      text: 架上的东西随便拿
+      tags: [gentle]
+      effects: { self: { mood: 10 } }
+    - id: key
+      text: 钥匙交给伙计
+      tags: [responsible]
+      effects: { self: { mood: 8, charm: 0.2 }, flags: [rx_wj_heir] }
+    - id: late
+      text: 再开一天
+      tags: [solitude]
+      effects: { self: { mood: 7 }, money: 2 }
+
+- id: wj_shop_heir
+  kind: solo
+  arc: jobshop.4
+  stage: old
+  weight: 2
+  requires: { minAge: 66, maxAge: 84, flags: [rx_wj_heir] }
+  title: 换了灯
+  text: 伙计把店里的灯换成了白的，柜台也挪了。你站在从前站的地方。
+  options:
+    - id: sit
+      text: 找个凳子坐下看
+      tags: [patient]
+      effects: { self: { mind: 0.2, mood: 9 } }
+    - id: buy
+      text: 排队，买一样
+      tags: [adventure]
+      effects: { self: { charm: 0.2, mood: 11 } }
+
+# ======================== 两个人守一间 ========================
+
+- id: wj_two_price
+  kind: solo
+  arc: jobtwo.1
+  stage: middle
+  weight: 3
+  requires: { minAge: 30, maxAge: 56, flags: [wk_two], notFlags: [p_estranged, shop_closed] }
+  title: 两个价
+  text: 同一样东西，你说一个价，TA 说一个价。买东西的人看看你，又看看柜台那头。
+  options:
+    - id: low
+      text: 按 TA 说的来
+      tags: [gentle]
+      effects: { self: { mood: 2 }, other: { mood: 5 }, bond: { close: 3 } }
+    - id: middle
+      text: 猜拳，谁赢听谁的
+      tags: [adventure]
+      effects: { self: { mood: 6 }, other: { mood: 6 }, bond: { close: 2, sync: 2 } }
+    - id: gift
+      text: 不卖了，送人家
+      tags: [solitude]
+      cost: 1
+      effects: { self: { charm: 0.4, mood: 4 }, bond: { close: 1 } }
+
+- id: wj_two_bed
+  kind: solo
+  arc: jobtwo.2
+  stage: old
+  weight: 3
+  requires: { minAge: 62, maxAge: 78, flags: [wk_two], notFlags: [p_estranged] }
+  title: 旧账本
+  text: 翻出头一年的账本。一页你的字，一页 TA 的字。
+  options:
+    - id: read
+      text: 一人念一页
+      tags: [gentle]
+      effects: { self: { mood: 9 }, other: { mood: 6 }, bond: { close: 3 } }
+    - id: sum
+      text: 从头再算一遍
+      tags: [patient]
+      effects: { self: { mind: 0.2, mood: 6 }, bond: { close: 2 } }
+
+# ======================== 对头、搭档 ========================
+
+- id: wj_rival_go
+  kind: solo
+  arc: jobrival.1
+  stage: middle
+  weight: 2
+  requires: { minAge: 31, maxAge: 55, flags: [wk_rival] }
+  title: 楼下那个人
+  text: 跟你争了这些年的那个人明天要调走。今晚站在你家楼下，拎着两瓶酒，没上来。
+  options:
+    - id: up
+      text: 下去把人拽上来
+      tags: [gentle]
+      effects: { self: { charm: 0.4, mood: 6 }, flags: [rx_wj_rival] }
+    - id: stairs
+      text: 坐在楼梯上喝完
+      tags: [adventure]
+      effects: { self: { mood: 8, energy: -8 }, flags: [rx_wj_rival] }
+    - id: bet
+      text: 再约一个十年后的输赢
+      tags: [competitive]
+      effects: { self: { mind: 0.4, mood: 5 }, flags: [rx_wj_rival, rx_wj_bet] }
+
+- id: wj_rival_old
+  kind: solo
+  arc: jobrival.2
+  stage: old
+  weight: 2
+  requires: { minAge: 60, maxAge: 76, flags: [rx_wj_rival] }
+  title: 对面坐下来的
+  text: 公园里摆着棋。对面坐下一个人，先咳了一声。
+  options:
+    - id: play
+      text: 让你先走
+      tags: [gentle]
+      effects: { self: { mood: 10 }, flags: [rx_wj_rival_end] }
+    - id: settle
+      text: 先把当年那笔算清
+      requires: { flags: [rx_wj_bet] }
+      lock: 当年没约过输赢
+      tags: [competitive]
+      effects: { self: { mind: 0.2, mood: 10 }, flags: [rx_wj_rival_end] }
+    - id: tea
+      text: 把茶缸子推过去
+      tags: [patient]
+      effects: { self: { mood: 9 }, flags: [rx_wj_rival_end] }
+
+- id: wj_pal_hands
+  kind: solo
+  arc: jobpal.1
+  stage: middle
+  weight: 2
+  requires: { minAge: 31, maxAge: 57, flags: [wk_pal] }
+  title: 主桌
+  text: 老搭档嫁闺女，非让你坐主桌。司仪念错了，念成是你家的喜事，底下鼓了掌。
+  options:
+    - id: stand
+      text: 站起来鞠个躬
+      tags: [adventure]
+      effects: { self: { charm: 0.5, mood: 7 } }
+    - id: toast
+      text: 端着杯子去各桌认错
+      tags: [responsible]
+      effects: { self: { charm: 0.4, mood: 5, energy: -6 } }
+    - id: gift
+      text: 红包悄悄再添一份
+      tags: [gentle]
+      cost: 3
+      effects: { self: { mood: 8 } }
+
+- id: wj_pal_old
+  kind: solo
+  arc: jobpal.2
+  stage: old
+  weight: 2
+  requires: { minAge: 60, maxAge: 74, flags: [wk_pal] }
+  title: 两把椅子
+  text: 单位要拆了。老搭档打电话来，问那两把椅子要不要。
+  options:
+    - id: carry
+      text: 去，一人扛一把
+      tags: [adventure]
+      effects: { self: { body: 0.2, mood: 10, energy: -8 } }
+    - id: swap
+      text: 换着拿，你坐我那把
+      tags: [gentle]
+      effects: { self: { mood: 11 } }
+
+# ======================== 考评、六级那天挑的路、换过行 ========================
+
+- id: wj_star_photo
+  kind: solo
+  arc: jobstar.1
+  stage: middle
+  weight: 1
+  requires: { minAge: 30, maxAge: 52, flags: [wk_star3] }
+  title: 光荣榜
+  text: 你的照片贴在大门口，进门的人都看得见。第三天早上，照片上多了两撇胡子。
+  options:
+    - id: leave
+      text: 留着，挺像
+      tags: [solitude]
+      effects: { self: { charm: 0.4, mood: 6 } }
+    - id: match
+      text: 照着留两撇来上班
+      tags: [adventure]
+      effects: { self: { charm: 0.5, mood: 8 } }
+    - id: find
+      text: 挨个看谁手上有墨
+      tags: [competitive]
+      effects: { self: { mind: 0.4, mood: 4 } }
+
+- id: wj_lead_list
+  kind: solo
+  arc: joblead.1
+  stage: middle
+  weight: 3
+  requires: { minAge: 31, maxAge: 55, flags: [wk_lead], notFlags: [laid_off, no_job] }
+  title: 少一个
+  text: 上头给了张单子，说你手底下的人要少一个。那栏空着，等你填。
+  options:
+    - id: refuse
+      text: 空着交回去
+      tags: [adventure]
+      effects: { self: { charm: 0.5, mood: 2, energy: -6 }, flags: [rx_wj_kept] }
+    - id: share
+      text: 大伙一人少拿一点
+      tags: [responsible]
+      cost: 3
+      effects: { self: { charm: 0.4, mood: 3 }, flags: [rx_wj_kept] }
+    - id: self
+      text: 填上自己的名字
+      tags: [solitude]
+      effects: { self: { mood: 4 }, flags: [rx_wj_kept] }
+    - id: fill
+      text: 填一个，请人吃顿饭
+      tags: [competitive]
+      effects: { self: { mind: 0.3, mood: -6 }, money: 2 }
+
+- id: wj_lead_old
+  kind: solo
+  arc: joblead.2
+  stage: old
+  weight: 3
+  requires: { minAge: 60, maxAge: 76, flags: [rx_wj_kept] }
+  title: 一屋子人
+  text: 开门，外头站了七八个，都喊你当年的职位。
+  options:
+    - id: seat
+      text: 凳子不够，坐床上
+      tags: [gentle]
+      effects: { self: { mood: 12 } }
+    - id: roll
+      text: 照当年点一遍名
+      tags: [responsible]
+      effects: { self: { charm: 0.2, mood: 11 } }
+
+- id: wj_hand_offer
+  kind: solo
+  arc: jobhand.1
+  stage: middle
+  weight: 3
+  requires: { minAge: 31, maxAge: 55, flags: [wk_hand], notFlags: [laid_off, no_job] }
+  title: 一张车票
+  text: 外地来的人把车票搁在你桌上，说那边等着你这双手。票是单程的。
+  options:
+    - id: go
+      text: 去半个月，教会了就回
+      tags: [adventure]
+      effects: { self: { mind: 0.4, mood: 3, energy: -8 }, money: 6 }
+    - id: stay
+      text: 把票退了，人留下学
+      tags: [patient]
+      effects: { self: { charm: 0.4, mood: 5 }, flags: [rx_wj_pupil] }
+    - id: draw
+      text: 画成图，让人带走
+      tags: [responsible]
+      effects: { self: { mind: 0.5 }, money: 2, flags: [rx_wj_pupil] }
+
+- id: wj_hand_old
+  kind: solo
+  arc: jobhand.2
+  stage: old
+  weight: 3
+  requires: { minAge: 60, maxAge: 76, flags: [wk_hand] }
+  title: 最后一件
+  text: 手抖了。桌上还剩一件，答应过人家的。
+  options:
+    - id: slow
+      text: 一天做一点
+      tags: [patient]
+      effects: { self: { mood: 10 } }
+    - id: hold
+      text: 叫对门来扶着手腕
+      tags: [gentle]
+      effects: { self: { mood: 9 }, other: { mood: 5 }, bond: { close: 2 } }
+    - id: pupil
+      text: 教过的那个来接着做
+      requires: { flags: [rx_wj_pupil] }
+      lock: 没教过人
+      tags: [responsible]
+      effects: { self: { mood: 12 } }
+
+- id: wj_taught_old
+  kind: solo
+  arc: jobtaught.1
+  stage: old
+  weight: 2
+  requires: { minAge: 64, maxAge: 82, flags: [wk_taught] }
+  title: 一楼道的鞋
+  text: 过年，教过的人一个带一个来了。鞋脱在外头，摆到了三楼。
+  options:
+    - id: test
+      text: 一人出一道题
+      tags: [competitive]
+      effects: { self: { mind: 0.2, mood: 11 } }
+    - id: count
+      text: 去楼道里数鞋
+      tags: [gentle]
+      effects: { self: { mood: 12 } }
+
+- id: wj_moved_old
+  kind: solo
+  arc: jobmoved.1
+  stage: middle
+  weight: 1
+  requires: { minAge: 32, maxAge: 57, flags: [wk_moved] }
+  title: 从前那一行
+  text: 路过从前干活的地方，里头有个年轻人，手上那个动作不对。你站住了。
+  options:
+    - id: teach
+      text: 进去比划一下
+      tags: [gentle]
+      effects: { self: { charm: 0.4, mood: 6 } }
+    - id: watch
+      text: 看到对了再走
+      tags: [patient]
+      effects: { self: { mind: 0.3, mood: 5 } }
+    - id: tools
+      text: 问旧家伙还在不在
+      tags: [adventure]
+      effects: { self: { mood: 7 } }
+
+- id: wj_big_sign
+  kind: solo
+  arc: jobbig.1
+  stage: middle
+  weight: 2
+  requires: { minAge: 32, maxAge: 57, flags: [wk_big], notFlags: [shop_closed] }
+  title: 第三块招牌
+  text: 写招牌的师傅写到第三块，说你这个字越写越顺了，问要不要把头一块也换成新的。
+  options:
+    - id: keep
+      text: 头一块不换
+      tags: [patient]
+      effects: { self: { mood: 8 } }
+    - id: hang
+      text: 旧的挂回家里去
+      tags: [gentle]
+      effects: { self: { charm: 0.2, mood: 6 } }
+    - id: learn
+      text: 请师傅教你写这个字
+      tags: [competitive]
+      effects: { self: { mind: 0.4, mood: 4 } }
+
+- id: wj_regular_old
+  kind: solo
+  arc: jobgoods.2
+  stage: old
+  weight: 2
+  requires: { minAge: 62, maxAge: 82, flags: [wk_regular] }
+  title: 老样子
+  text: 从前的熟客在街上叫住你，张口就说，老样子。
+  options:
+    - id: give
+      text: 回去给人家找出来
+      tags: [gentle]
+      effects: { self: { mood: 11, energy: -3 } }
+    - id: guess
+      text: 想想是哪个老样子
+      tags: [patient]
+      effects: { self: { mind: 0.2, mood: 8 } }

@@ -33,6 +33,12 @@ const HUSH := {"strum": ["flub", "tune"], "keys": ["flub", "page"], "draw": ["me
 	"sing": ["crack", "learn", "bow"], "lead": ["cutoff"], "huqin": ["flub", "train"], "score": ["hum", "strike", "count", "aha"]}   ## 演到这几出，手不在弦上、纸上
 const THEIRS_DB := -6.0
 const DRILL := 26.0                   ## 练这么多秒，弹一首自己的
+## 歌名当场起的那几首（vary.yaml，id 是 v_ 开头）一首一个名字，谱不过来：照歌名借一首同一样乐器的，同一个名字总是同一首
+const LEND := {
+	"guitar": ["again", "wide", "sleep", "sack", "names", "tin", "roof", "umbrella", "lamp", "stairs", "scrap", "half", "beat", "ahead"],
+	"piano": ["hush", "pigeon", "snow", "chair", "steps", "sketch", "onion", "dodge", "deaf"],
+	"huqin": ["unload", "kite", "sun", "cabbage", "horn", "bit", "river", "stone"],
+}
 const FANFARE := 4.0                  ## 写成一首，收尾那几个音（made_song）先响完，再从头弹
 const ASK_LIVES := 20.0               ## 点了一首，这么多秒里手上腾不出来就算了
 
@@ -433,9 +439,18 @@ func written(works: Array) -> void:
 	for w: Variant in works:
 		if not w is Dictionary or str(w.get("tag", "")) != "song":
 			continue
-		_songs[str(w.get("title", ""))] = {"id": str(w.get("m", "")), "p": str(w.get("p", ""))}
+		_songs[str(w.get("title", ""))] = {"id": tune_of(w), "p": str(w.get("p", ""))}
 		if int(w.get("id", 0)) > known:
-			_asked[str(w.get("by", ""))] = [str(w.get("m", "")), ASK_LIVES + FANFARE]
+			_asked[str(w.get("by", ""))] = [tune_of(w), ASK_LIVES + FANFARE]
+
+
+## 这一件是哪首曲子
+static func tune_of(w: Dictionary) -> String:
+	var id := str(w.get("m", ""))
+	if not id.begins_with("v_") or not LEND.has(str(w.get("p", ""))):
+		return id
+	var lend: Array = LEND[str(w.p)]
+	return str(lend[str(w.get("title", "")).hash() % lend.size()])
 
 
 ## 头上冒出一首歌的名字：手上就换成那一首

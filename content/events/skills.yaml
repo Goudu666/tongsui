@@ -152,7 +152,7 @@
   kind: solo
   stage: young
   weight: 3
-  requires: { minAge: 24, maxAge: 29, notFlags: [job_trade, job_odd, job_labor, job_craft, own_shop, own_stall, no_job, laid_off, grad, phd] }
+  requires: { minAge: 24, maxAge: 29, notFlags: [job_trade, job_odd, job_cook, job_news, job_art, job_coach, job_med, job_labor, job_craft, own_shop, own_stall, no_job, laid_off, grad, phd] }
   title: 一柜子旧账
   text: 单位要把一柜子旧档案录进电脑，贴了告示：下了班录，录完一柜给一笔钱。
   options:
@@ -177,7 +177,7 @@
   stage: middle
   weight: 3
   # 念过大学的人手里的文凭比大专高，锁上那句「你没有那张文凭」对不上：这件事只给没念过大学的（夜大的课 night_class 也只有他们上得了）
-  requires: { minAge: 30, maxAge: 42, notFlags: [job_trade, job_odd, own_shop, own_stall, no_job, laid_off, uni_away, uni_near, uni_abroad, job_univ, job_lab] }
+  requires: { minAge: 30, maxAge: 42, notFlags: [job_trade, job_odd, job_cook, job_news, job_art, job_coach, job_med, own_shop, own_stall, no_job, laid_off, uni_away, uni_near, uni_abroad, job_univ, job_lab] }
   title: 进修半年
   text: 科里要送一个人出去进修半年。条件就一条：手里得有张大专文凭。
   options:

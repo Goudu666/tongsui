@@ -27,13 +27,14 @@ const WAYS := {
 	"run": "laps", "running": "laps", "football": "juggle", "soccer": "juggle", "basketball": "dribble", "pingpong": "rally", "badminton": "birdie",
 	"swim": "swim", "swimming": "swim", "sing": "sing", "huqin": "huqin", "mu_sg_choir": "lead", "mu_pn_choir": "lead",
 	"mu_gt_write": "score", "mu_gt_set": "score", "mu_sg_words": "score", "mu_pn_print": "score",
+	"gr_tree": "dig", "gr_roof": "dig",
 	# 念书、画画那两路（study3d.gd）
 	"st_home": "pen", "st_wrong": "pen", "st_paper": "pen", "st_hard": "pen", "st_zikao": "pen", "st_write": "pen", "st_book": "pen",
 	"st_recite": "recite", "st_teach": "chalk", "st_field": "chalk", "st_mentor": "chalk", "st_project": "lab",
 	"rd_copy": "pen", "rd_write": "pen", "rd_talk": "tell", "rd_teach": "tell", "pt_wall": "mural", "pt_big": "mural",
 	# 做饭、养花（chores3d.gd）；开店当厨子、画海报、教书也用得上
 	"ck_noodle": "dough", "ck_soup": "soup", "ck_jar": "soup", "chef": "wok", "ck_shop": "wok",
-	"grow": "garden", "gr_water": "garden", "gr_two": "garden", "gr_teach": "garden", "gr_prune": "prune", "gr_pot": "repot", "gr_split": "repot", "gr_sprout": "garden",
+	"grow": "garden", "gr_water": "garden", "gr_two": "garden", "gr_teach": "garden", "gr_prune": "prune", "gr_pot": "repot", "gr_split": "repot", "gr_sprout": "garden", "gr_seed": "garden",
 	"teach": "chalk", "art": "mural", "office": "pen",
 }
 const ALL := ["jog", "taiji", "dance", "skate", "dig", "toss", "feed", "drink", "candy", "photo", "cheer", "huqin", "pore", "strum", "keys", "draw", "laps", "juggle", "dribble", "rally", "birdie", "sing", "lead", "score", "recite", "chalk", "tell", "lab", "pen", "mural", "wok", "dough", "soup", "garden", "prune", "repot", "swim"]

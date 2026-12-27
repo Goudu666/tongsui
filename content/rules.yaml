@@ -133,6 +133,9 @@ lifespan:
     p_old_pair: 2       # 七十岁两家并成一家
     old_spry: 1.5       # 七十岁还每天自己下楼
     old_care: 1         # 七十岁请了人照应
+    fk_fang_3: 1        # 有个当大夫的老交情年年盯着（content/folk.yaml 的 gives，写的是同一个数）
+    fk_miao_4: 1        # 老了有人隔三差五来敲门
+    fk_duan_4: 0.5      # 出了事有人头一个到
     sk_taiji: 0.5       # 学会了太极（content/skills.yaml）；加起来不过八年（milestone.test）
 
 # ---------- 锁上的那句 ----------

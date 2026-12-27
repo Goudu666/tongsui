@@ -53,6 +53,12 @@ const ACT_LOOP := ["write", "read", "eat", "type", "kick", "hop", "fix", "carry"
 ## 两个人一起踢球：面对面对着踢一个球（world_view._pair_faces 配对）。一来一回 PASS_PERIOD 秒，两人按同一个钟走
 const PASS_PERIOD := 1.9
 ## 行动 id（content/map.yaml）→ 哪一套动作。没写的：SIT_ACTIONS 坐着，WAVE_ACTIONS 招手，其余是通用的"在忙"
+## 爱好里有几种做法，借来那件行动的动作对不上手上的事：按做法 id 另挑一套（声音还照那件行动）。没写的照行动
+const WAY_LOOP := {
+	"ph_snap": "camera", "ph_light": "camera", "ph_place": "camera", "ph_ta": "camera", "ph_street": "camera", "ph_series": "camera", "ph_teach": "camera",
+	"ph_dark": "wash", "ck_noodle": "wash",
+	"gr_sprout": "busy", "gr_water": "busy", "gr_prune": "busy", "gr_split": "busy", "gr_seed": "busy", "gr_pot": "busy", "gr_two": "busy", "gr_tree": "busy", "gr_roof": "busy",
+}
 const ACTION_LOOP := {
 	"study": "write", "club_math": "write", "tutor": "write", "lang_class": "write", "night_class": "write",
 	"old_lessons": "write", "letter": "write",
@@ -153,6 +159,7 @@ var led := false  ## 照着心思过（ui/focus_ui.gd）：自己这个人也由
 var net_target := Vector2.ZERO   ## 远端：插值缓冲算出的位置（已经是平滑的）
 var snap_remote := false         ## 下一帧直接跳到 net_target（重连快照）
 var action_label := ""
+var way := ""                    ## 停下来在做的爱好是哪种做法（没在做是 ""）
 var doing := ""                  ## 正在做的行动 id（没在做是 ""）
 var at_spot := ""                ## 在哪个点位上做
 var together := false            ## 这一次是两个人搭伴做的（长得快）
@@ -414,6 +421,8 @@ func base_loop() -> String:
 		return ""
 	if doing == "duty":
 		return str(DUTY_LOOP.get(at_spot, "wave"))
+	if WAY_LOOP.has(way):
+		return str(WAY_LOOP[way])
 	if ACTION_LOOP.has(doing):
 		return str(ACTION_LOOP[doing])
 	if doing in SIT_ACTIONS:

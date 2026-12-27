@@ -27,11 +27,25 @@ pair:
     apart: { text: "相册翻到最后一页，还空着。两个人在自家门口又照了一张，贴进去，正好。" }
     requires: { flags: [heir_photo_two, p_married], minClose: 50 }
 
+  # 一个写、一个画，做成过一本（content/pursuits/read.yaml 的 rd_pair、paint.yaml 的 pt_pair）
+  - id: e_two_names_book
+    title: 封皮上两个名字
+    text: 那本书薄薄的，三楼半住着一只老虎。封皮上并排两个名字，一个写的，一个画的。楼里的孩子上楼，到拐弯那儿都要轻一点。
+    apart: { text: "那本书薄薄的，三楼半住着一只老虎。封皮上并排两个名字，一个写的，一个画的。两家的书架上各有一本，都翻得起了毛。" }
+    requires: { flags: [pm_read_tiger, pm_paint_tigers], minClose: 40 }
+
   # 自己上楼顶排出来的戏。六十岁以后在同一段里又搭过一回台
   - id: e_puppet
     title: 往后走半步
     text: 每逢开场，鼓槌还没落，小毛驴就往后退半步。台下的孩子等的就是这半步。哪回走对了，底下倒不乐意了。
     requires: { flags: [p_puppet_encore] }
+
+  # 一人一半写过歌，到老还亲近（docs/MUSIC.md）
+  - id: e_mu_two
+    title: 两个人的歌
+    text: 有一首歌，词是一个人写的，曲是另一个人写的。后来谁也说不清，哪一句是谁的。两个人还住着对门，一个起头，另一个就接上了。
+    apart: { text: "有一首歌，词是一个人写的，曲是另一个人写的。后来谁也说不清，哪一句是谁的。隔着几条街，一个在电话里起头，另一个就接上了。" }
+    requires: { flags: [mu_song_two], minClose: 55, notFlags: [p_estranged] }
 
   # 门不当户不对，成了一家（两个人不住一处，一个殷实以上、一个清贫以下）
   - id: e_garlic
@@ -124,6 +138,18 @@ pair:
     title: 小场子
     text: 一个在小场子唱了半辈子，没唱出名。台底下靠墙那张桌，几十年总坐着同一个人。
     requires: { flags: [rx_fw_sing_small], minClose: 25, notFlags: [p_estranged] }
+  # 念书那条路（docs/STUDY.md）：那颗暗星填的是 TA 的小名
+  - id: e_star
+    title: 没有月亮的晚上
+    text: 有一颗很暗的星，登记的是对门的小名。没有月亮的晚上，两个人搬着椅子上楼顶找，十回有八回找不着。
+    apart: { text: "有一颗很暗的星，登记的是另一个人的小名。没有月亮的晚上，两个人搬着椅子去河边找，十回有八回找不着。" }
+    requires: { flags: [sd_star_ta], minClose: 30, notFlags: [p_estranged] }
+  # TA 在实验室熬着，饭是对门送的
+  - id: e_lunchbox
+    title: 还饭盒
+    text: 一个念书念到三十岁，实验楼的灯总是末一个灭。那几年的晚饭，是对门装在饭盒里送来的。后来还了一辈子饭盒。
+    apart: { text: "一个念书念到三十岁，实验楼的灯总是末一个灭。那几年的晚饭，是另一个骑着车送来的。后来还了一辈子饭盒。" }
+    requires: { flags: [scholar, sd_fed], minClose: 40, notFlags: [p_married, p_estranged] }
   # 自费印了本书
   - id: e_book
     title: 头一本
@@ -311,6 +337,28 @@ lives:
     text: "{name} 在页边上接着写。写到后来，分不清哪一行是自己的。"
     requires: { flags: [heir_noted, has_kid] }
 
+  # ---- 一门心思读书写书、画画走到了头的（content/pursuits/read.yaml、paint.yaml）。几十年的工夫，比接了什么营生更像这个人 ----
+  - id: l_rp_both
+    title: 又写又画
+    text: "{name} 写的书，插图是自己画的；画的画，背面总有一行字。有人问到底算干什么的，{name} 想了想，说，算住三楼的。"
+    requires: { flags: [pm_read_floors, pm_paint_show] }
+  - id: l_rp_corner
+    title: 楼里的读书角
+    text: "{name} 在楼门口摆了一架书，谁都能拿，不记账。丢过一些，后来架上反倒多出来好些 {name} 没买过的。"
+    requires: { flags: [pm_read_corner] }
+  - id: l_rp_author
+    title: 三楼到四楼
+    text: "{name} 写了半辈子书，写来写去没出过这栋楼。楼里人都说写的是自己，也都说，只有一处写错了。"
+    requires: { flags: [pm_read_floors] }
+  - id: l_rp_pupil
+    title: 鼻子画大了
+    text: "{name} 教人画画，头一课是让学生画老师。攒了一柜子的 {name}，没有两张一样的，鼻子都大。"
+    requires: { flags: [pm_paint_pupil] }
+  - id: l_rp_show
+    title: 桥没这么歪
+    text: "{name} 画了一辈子画，借屋子挂过一回。留言本上有人写，桥没这么歪。{name} 后来画桥，还是那么歪。"
+    requires: { flags: [pm_paint_show] }
+
   # 楼顶影戏班。到老又开过一场，才看出来这一辈子唱的是哪出
   - id: l_puppet_paid
     title: 装戏钱的盒子
@@ -324,6 +372,56 @@ lives:
     title: 头一场
     text: "{name} 小时候没演成的戏，白了头才开锣。散场收凳子，一个小孩攥着瓶盖，排上了明天的队。"
     requires: { flags: [puppet_finish] }
+
+  # ---- 念书这条路（docs/STUDY.md） ----
+  - id: l_field_math
+    title: 九页纸
+    text: "{name} 留下一道题的解法，九页纸。后来的学生嫌长，改成了三页。原稿头一行，沾着一点牙膏。"
+    requires: { flags: [st_f_math] }
+  - id: l_field_star
+    title: 一颗暗星
+    text: "有一颗星是 {name} 头一个看见的。很暗，得等没有月亮的晚上，还得有人指给你。"
+    requires: { flags: [st_f_star] }
+  - id: l_field_bridge
+    title: 过桥的人
+    text: "{name} 画的桥上，天天有人过。没人知道是谁画的，都知道走到当中，跺跺脚，挺结实。"
+    requires: { flags: [st_f_bridge] }
+  - id: l_field_med
+    title: 多出来的号
+    text: "挂号处的人说，{name} 的号总比别人多五个。那五个，都是下了班以后看的。"
+    requires: { flags: [st_f_med] }
+  - id: l_field_word
+    title: 两个方框
+    text: "{name} 一辈子认出来四个字。头一个是「邻」：两个方框，挨着。"
+    requires: { flags: [st_f_word] }
+  - id: l_prof
+    title: 末一堂课
+    text: "{name} 讲完末一堂课，拿起板擦。底下有个学生喊：先别擦。黑板就那么留了三天。"
+    requires: { flags: [prof], minDiedAge: 60 }
+  - id: l_lab
+    title: 靠窗的座
+    text: "{name} 在图书馆靠窗那个座，坐了几十年。管书的换了四个，都知道那儿不用占。"
+    requires: { flags: [scholar] }
+  # 三四十岁考上的大学
+  - id: l_late_uni
+    title: 扣不住的帽子
+    text: "{name} 四十来岁照的毕业照，帽子小了一号。那张相片一直摆在头里，比结婚照还靠前。"
+    requires: { flags: [sd_grad_cap] }
+  # 博士念到第三年不念了，去教中学
+  - id: l_quit
+    title: 第四章
+    text: "{name} 的抽屉里有本没写完的论文，停在第四章。学生翻出来问，就说：后头的归你们了。"
+    requires: { flags: [sd_quit] }
+  # 没进过大学的门，自考念完了本科（好好学习的「自学考试」）
+  - id: l_zikao
+    title: 二十张小纸
+    text: "{name} 没进过一天大学的门。二十张合格证用皮筋捆着，搬了四回家，一张没丢。"
+    requires: { flags: [sd_zk_ba] }
+  # 念不进书，手底下有别的
+  - id: l_bell
+    title: 上课铃
+    text: "{name} 家的门铃是一口旧电铃。一按，楼上楼下的孩子都往外跑，以为下课了。"
+    requires: { flags: [st_bell], minDiedAge: 60 }
 
   # ---- 接下了家里的营生 ----
   - id: l_heir_breakfast
@@ -431,6 +529,48 @@ lives:
     title: 自己考的
     text: "{name} 跟家里断了来往，后来坐进了办公室，靠的是自己那张卷子。逢年过节回去，饭桌上谁也不提当年。"
     requires: { flags: [fam_cut, job_desk] }
+
+  # ---- 音乐这条路（content/pursuits/music.yaml、content/events/music.yaml，docs/MUSIC.md） ----
+  - id: l_mu_band
+    title: 三个人二百岁
+    text: "{name} 十几岁跟人敲过饭盒，二十几岁坐着面包车跑过场，六十几岁又凑到了一块儿。鼓还是抢拍，抢了五十年。"
+    requires: { flags: [rx_mu_oldband] }
+  - id: l_mu_heir
+    title: 传下去的那把琴
+    text: "{name} 的师傅把琴推了过来，{name} 又把琴递了出去。琴筒里头刻着三个名字，外头看不见，拉到低音的时候，一块儿响。"
+    requires: { flags: [rx_mu_passed] }
+  - id: l_mu_sold
+    title: 谁写的
+    text: "{name} 写过一首满街都会哼的歌。唱的人年年上晚会，写的人在理发店里听见过一回，跟着哼完了，付了钱，走了。"
+    requires: { flags: [rx_mu_hum] }
+  - id: l_mu_song
+    title: 右上角的名字
+    text: "{name} 写了一辈子歌，出名的没几首。每张谱子的右上角，都端端正正写着自己的名字。后来有人照着那个名字，找上门来。"
+    requires: { flags: [mu_song, rx_mu_name] }
+  - id: l_mu_choir
+    title: 四十张嘴
+    text: "{name} 带了一个合唱团，都是街坊。四十张嘴，跑调的有十来个，{name} 一个也没往外撵，都排在后头挨着唱得准的。"
+    requires: { flags: [pu_sing_10] }
+  - id: l_mu_piano
+    title: 楼里的琴声
+    text: "{name} 教出来的孩子，多半没当成弹琴的。可是楼里哪年都有一户，下午四点开始弹音阶，听着像是 {name} 那几个指法。"
+    requires: { flags: [pu_piano_10] }
+  - id: l_mu_guitar
+    title: 琴盒里的硬币
+    text: "{name} 把一把吉他弹到漆都磨没了。头一回在楼下弹，挣的那枚硬币没花，粘在琴盒里。后来换过三个琴盒，硬币跟着换。"
+    requires: { flags: [pu_guitar_10] }
+  - id: l_mu_huqin
+    title: 桥底下的弓子
+    text: "{name} 的二胡会学火车，会喊人吃饭。桥上早不走绿皮车了，傍晚从那儿过的人，还能听见一趟进站的。"
+    requires: { flags: [pu_huqin_10] }
+  - id: l_mu_late
+    title: 四十岁头一课
+    text: "{name} 四十来岁才摸着琴，从旧货摊上买的，断了两根弦。到老一共会了十一首，家里来客人，一首不落，都弹。"
+    requires: { flags: [rx_mu_late_ok] }
+  - id: l_mu_amateur
+    title: 一辈子的爱好
+    text: "{name} 手上有功夫，真功夫。没登过大台，也没拿它换过几个钱。下了班，把门一关，那一两个钟头，谁叫也不应。"
+    requires: { flags: [pl_music_8] }
 
   # ---- 走出去（content/events/fork_away.yaml）：往北边倒货、跑长途大车、去海那边干活 ----
   - id: l_fa_north_up

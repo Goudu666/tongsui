@@ -1,9 +1,9 @@
 extends RefCounted
-## 一直做一件事（pursuit3d.gd）要用的家什：木吉他、足球、篮球、画架、调色板、画笔。
+## 一直做一件事（pursuit3d.gd）要用的家什：木吉他、足球、篮球、画架、调色板、画笔、乒乓球拍、对着打的半张球台。
 ## 照 figure3d._build_prop 的规矩搭：原点是手攥着、或者东西正当中的地方，单位是身高 H；一样颜色并成一张网格，一件东西三四次绘制。
 const Kit := preload("res://scripts/world3d/kit3d.gd")
 const SKETCH := preload("res://shaders/3d/sketch.gdshader")
-const KINDS := ["guitar", "football", "hoopball", "palette", "brush", "own_easel"]
+const KINDS := ["guitar", "football", "hoopball", "palette", "brush", "own_easel", "paddle", "pingball", "own_board", "own_table"]
 
 ## 吉他（单位：身高）。+Y 顺着琴颈往琴头，+Z 是琴面，原点在琴身正中。手按哪、扫哪照这几个数
 const NUT := 0.330        ## 琴枕
@@ -37,6 +37,83 @@ static func build(f: Node3D, kind: String, n: Node3D) -> void:
 			f._mesh(n, Kit.tube(PackedVector3Array([Vector3(0, -0.062, 0) * H, Vector3(0, -0.082, 0) * H]), 0.0050 * H, 6, 0.0008 * H), f._toon(Color("#3A2A28")))
 		"own_easel":
 			_easel(f, n, H)
+		"paddle":
+			# 横拍：原点在拍柄正中，+Y 朝拍头，+Z 是正手那面（红胶皮）
+			var face := _shift(_oval(0.046, 0.050), Vector2(0, BLADE))
+			var red := _st()
+			_slab(red, face, 0.0032, 0.0, H, false)
+			f._mesh(n, red.commit(), f._toon(Color("#D9485F")))
+			var black := _st()
+			_slab(black, _shift(_oval(0.0462, 0.0502), Vector2(0, BLADE)), 0.0034, -0.0012, H, false)
+			f._mesh(n, black.commit(), f._toon(Color("#2B2A33")))
+			var wood := _st()
+			_slab(wood, _shift(_oval(0.0468, 0.0508), Vector2(0, BLADE)), 0.0022, 0.0, H, true, false)
+			Kit.box_into(wood, Vector3(0.0150, 0.066, 0.0125) * H, Transform3D(Basis.IDENTITY, Vector3(0, -0.004, 0) * H))
+			f._mesh(n, wood.commit(), f._toon(Color("#C99E68")))
+		"pingball":
+			f._mesh(n, Kit.ellipsoid(Vector3.ONE * PING * H, 12, 8), f._toon(Color("#FFF6DC")))
+		"own_board":
+			_board(f, n, H)
+		"own_table":
+			_table(f, n, H)
+
+
+## 两个人打的整张球台：正当中是网，长一米，隔多远就拉多长（_place_own）
+static func _table(f: Node3D, n: Node3D, H: float) -> void:
+	var w := TABLE.x * H
+	var top := TABLE.y * H
+	var green := _st()
+	Kit.box_into(green, Vector3(w, 0.014 * H, 1.0), Transform3D(Basis.IDENTITY, Vector3(0, top - 0.007 * H, 0)))
+	f._mesh(n, green.commit(), f._toon(Color("#2F6E62")))
+	var white := _st()
+	for x: float in [-1.0, 0.0, 1.0]:
+		Kit.box_into(white, Vector3((0.011 if x != 0.0 else 0.005) * H, 0.002 * H, 1.0), Transform3D(Basis.IDENTITY, Vector3(x * (w * 0.5 - 0.006 * H), top + 0.001 * H, 0)))
+	for z: float in [-1.0, 1.0]:
+		Kit.box_into(white, Vector3(w, 0.002 * H, 0.016), Transform3D(Basis.IDENTITY, Vector3(0, top + 0.001 * H, z * 0.492)))
+	Kit.box_into(white, Vector3(w * 1.08, 0.008 * H, 0.008), Transform3D(Basis.IDENTITY, Vector3(0, top + NET * H, 0)))
+	f._mesh(n, white.commit(), f._toon(Color("#F4EEE1"))).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var dark := _st()
+	for x: float in [-1.0, 1.0]:
+		Kit.box_into(dark, Vector3(0.008 * H, NET * H + 0.012 * H, 0.012), Transform3D(Basis.IDENTITY, Vector3(x * w * 0.54, top + NET * 0.5 * H, 0)))
+		for z: float in [-0.40, 0.40]:
+			Kit.box_into(dark, Vector3(0.016 * H, top - 0.012 * H, 0.022), Transform3D(Basis.IDENTITY, Vector3(x * w * 0.40, (top - 0.012 * H) * 0.5, z)))
+	for i in 9:      # 网：竖着几道就看得出是网，不用透明贴图
+		Kit.box_into(dark, Vector3(0.0022 * H, NET * H, 0.003), Transform3D(Basis.IDENTITY, Vector3((i - 4) * w * 0.118, top + NET * 0.5 * H, 0)))
+	for y: float in [0.3, 0.62]:
+		Kit.box_into(dark, Vector3(w * 1.06, 0.0022 * H, 0.003), Transform3D(Basis.IDENTITY, Vector3(0, top + NET * y * H, 0)))
+	f._mesh(n, dark.commit(), f._toon(Color("#4A4E57")))
+
+
+## 折起一半的乒乓球台：半张平着，半张立着当墙，一个人对着打。原点在地上、平着那半张靠人的这一头，往 +Z 伸
+const BLADE := 0.074       ## 拍面正中离拍柄正中
+const PING := 0.0150       ## 球的半径。真球两厘米，照人的头身比放大一点，不然远处看不见
+const TABLE := Vector3(0.44, 0.430, 0.52)      ## 宽、台面多高、多深
+const NET := 0.075         ## 网多高
+const WALL := 0.25         ## 立着的那半张多高
+
+static func _board(f: Node3D, n: Node3D, H: float) -> void:
+	var w := TABLE.x
+	var top := TABLE.y
+	var d := TABLE.z
+	var green := _st()
+	Kit.box_into(green, Vector3(w, 0.014, d) * H, Transform3D(Basis.IDENTITY, Vector3(0, top - 0.007, d * 0.5) * H))
+	Kit.box_into(green, Vector3(w, WALL, 0.014) * H, Transform3D(Basis.IDENTITY, Vector3(0, top + WALL * 0.5 + 0.010, d + 0.010) * H))
+	f._mesh(n, green.commit(), f._toon(Color("#2F6E62")))
+	var white := _st()
+	for x: float in [-1.0, 1.0]:
+		Kit.box_into(white, Vector3(0.011, 0.002, d) * H, Transform3D(Basis.IDENTITY, Vector3(x * (w * 0.5 - 0.006), top + 0.001, d * 0.5) * H))
+		Kit.box_into(white, Vector3(0.011, WALL, 0.002) * H, Transform3D(Basis.IDENTITY, Vector3(x * (w * 0.5 - 0.006), top + WALL * 0.5 + 0.010, d + 0.002) * H))
+	Kit.box_into(white, Vector3(w, 0.002, 0.011) * H, Transform3D(Basis.IDENTITY, Vector3(0, top + 0.001, 0.006) * H))
+	Kit.box_into(white, Vector3(w, 0.011, 0.002) * H, Transform3D(Basis.IDENTITY, Vector3(0, top + WALL + 0.004, d + 0.002) * H))
+	Kit.box_into(white, Vector3(0.005, 0.002, d) * H, Transform3D(Basis.IDENTITY, Vector3(0, top + 0.001, d * 0.5) * H))
+	Kit.box_into(white, Vector3(0.005, WALL, 0.002) * H, Transform3D(Basis.IDENTITY, Vector3(0, top + WALL * 0.5 + 0.010, d + 0.002) * H))
+	f._mesh(n, white.commit(), f._toon(Color("#F4EEE1"))).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var legs := _st()
+	for x: float in [-1.0, 1.0]:
+		for z: float in [0.07, d - 0.03]:
+			Kit.tube_into(legs, PackedVector3Array([Vector3(x * w * 0.40, top - 0.012, z) * H, Vector3(x * w * 0.40, 0.0, z) * H]), 0.0085 * H, 6)
+		Kit.tube_into(legs, PackedVector3Array([Vector3(x * w * 0.40, 0.09, 0.07) * H, Vector3(x * w * 0.40, 0.09, d - 0.03) * H]), 0.0060 * H, 6)
+	f._mesh(n, legs.commit(), f._toon(Color("#4A4E57")))
 
 
 static func _st() -> SurfaceTool:

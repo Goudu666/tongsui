@@ -1,0 +1,401 @@
+extends RefCounted
+## 爱好界面上的几样小部件，只画，字和数都是 free_text.gd 理好的（docs/PURSUITS.md、docs/UI.md）：
+##   Strip      顶上那条：在做什么、几级、熟练度往前爬、离下一级还差多少
+##   Making     底下那张小签：手上在做的那样东西，做到几成
+##   Tab        挑的时候上头一排：五条线（学习、读书、音乐、画画、体育）
+##   Pick       一条线里的哪一样（吉他、口琴……）
+##   WayTicket  一种做法一张票，没开的灰着写几级开
+##   Key        右下角的按钮：大字加一行小字
+##   Speeds     快慢三档
+##   LevelUp    升级那一下：几级、怎么叫、开了什么
+##   Kept       攒下的一样东西（「攒下的」那一页）
+##   Made       做成了一样东西：从左边递进来的一张小卡
+
+const P := preload("res://scripts/ui/palette.gd")
+const Kit := preload("res://scripts/ui/kit.gd")
+const Paper := preload("res://scripts/ui/paper.gd")
+const Icons := preload("res://scripts/ui/icons.gd")
+const Seals := preload("res://scripts/ui/habit_sheet.gd")
+const T := preload("res://scripts/pursuit/free_text.gd")
+const Ink := preload("res://scripts/pursuit/free_ink.gd")
+
+
+class Strip extends Control:
+	var color := P.QING
+	var head := ""       ## 吉他
+	var doing := ""      ## 楼下弹给人听
+	var lv := 0
+	var rank := ""
+	var sub := ""        ## 离 4 级还差 45%
+	var k := 0.0         ## 条画到哪（0~1）
+	var hot := 0.0       ## 刚长的那一下
+	var tag := ""        ## 灵感来了 / 脚踝伤着，再养 6 轮
+	var tag_bad := false ## 是伤：那块牌用梅色
+	var tail := ""       ## 右头：第几天，或者和 TA 几比几
+	var idle := false    ## 停着手：岁数还停着
+	var t := 0.0
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	## 条在屏幕上的位置：飘字「熟练度 +10」往这儿飞
+	func bar_rect() -> Rect2:
+		return Rect2(112.0, size.y - 42.0, maxf(80.0, size.x - 112.0 - 24.0), 20.0)
+
+	func _draw() -> void:
+		var r := Rect2(Vector2.ZERO, size)
+		Paper.sheet(get_canvas_item(), r, P.PAPER_HI, P.INK, color, Vector2(4, 6), 3.2)
+		Ink.draw_level(self, Vector2(58.0, size.y / 2.0), 40.0, lv, color if not idle else P.INK_MID)
+		var x := 112.0
+		var base := 46.0
+		x += Kit.text(self, Vector2(x, base), head, P.FS_H, P.INK, false, -1.0, P.serif()) + 16.0
+		var tw := Ink.width(P.display(), tail, P.FS_CAPTION)
+		var edge := size.x - 24.0
+		Kit.text(self, Vector2(edge, base - 4.0), tail, P.FS_CAPTION, P.INK_MID, true, -1.0, P.display())
+		edge -= tw + 20.0
+		if tag != "":
+			var sw := Ink.width(P.display(), tag, P.FS_CAPTION) + 24.0
+			if edge - sw > x + 120.0:
+				var glow := 0.75 + 0.25 * sin(t * 5.0)
+				draw_rect(Rect2(edge - sw, 17.0, sw, 34.0), Color(P.LAMP, glow) if not tag_bad else P.MEI)
+				Kit.text(self, Vector2(edge - 12.0, base - 4.0), tag, P.FS_CAPTION, P.INK if not tag_bad else P.PAPER_HI, true, -1.0, P.display())
+				edge -= sw + 16.0
+		if doing != "" and edge - x > 80.0:
+			x += Kit.text(self, Vector2(x, base - 3.0), doing, P.FS_LABEL, P.INK, false, edge - x) + 16.0
+		if rank != "" and edge - x > Ink.width(P.font(), rank, P.FS_CAPTION):
+			Kit.text(self, Vector2(x, base - 4.0), rank, P.FS_CAPTION, P.INK_MID)
+		var b := bar_rect()
+		var sw2 := Ink.width(P.display(), sub, P.FS_CAPTION)
+		b.size.x -= sw2 + 20.0
+		Ink.draw_bar(self, b, k, color if not idle else P.INK_MID, hot)
+		Kit.text(self, Vector2(size.x - 24.0, b.end.y - 1.0), sub, P.FS_CAPTION, P.INK, true, -1.0, P.display())
+
+
+class Making extends Control:
+	const H := 44.0
+	var color := P.QING
+	var title := ""
+	var pct := 0
+	var step := ""       ## 刚走到的那一步：「写了四句，划了三句」
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func want_w(room: float) -> float:
+		var w := Ink.width(P.display(), title, P.FS_CAPTION) + 250.0
+		if step != "":
+			w += Ink.width(P.font(), step, P.FS_CAPTION) + 18.0
+		return minf(w, room)
+
+	func _draw() -> void:
+		Paper.sheet(get_canvas_item(), Rect2(Vector2.ZERO, size), P.PAPER_HI, P.INK, P.SHADE, Vector2(3, 4), 2.6)
+		var x := 14.0
+		x += Kit.text(self, Vector2(x, 31.0), title, P.FS_CAPTION, P.INK, false, -1.0, P.display()) + 14.0
+		Ink.draw_bar(self, Rect2(x, 16.0, 120.0, 13.0), pct / 100.0, color)
+		x += 132.0
+		x += Kit.text(self, Vector2(x, 31.0), "%d%%" % pct, P.FS_CAPTION, P.INK_MID, false, -1.0, P.num()) + 18.0
+		if step != "" and size.x - x > 60.0:
+			Kit.text(self, Vector2(x, 31.0), step, P.FS_CAPTION, P.INK, false, size.x - x - 12.0)
+
+
+class Tab extends BaseButton:
+	var mark := ""
+	var title := ""
+	var sub := ""
+	var color := P.QING
+	var on := false
+
+	func _init(m: String, s: String, small: String, c: Color, picked: bool) -> void:
+		mark = m
+		title = s
+		sub = small
+		color = c
+		on = picked
+		custom_minimum_size = Vector2(0, 92)
+		size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		focus_mode = Control.FOCUS_NONE
+		accessibility_name = "%s，%s" % [s, small]
+		mouse_entered.connect(queue_redraw)
+		mouse_exited.connect(queue_redraw)
+
+	func _draw() -> void:
+		var r := Rect2(Vector2(2, 4), size - Vector2(10, 14))
+		Paper.sheet(get_canvas_item(), r, color if on else P.PAPER_HI, P.INK, P.SHADE if on or not is_hovered() else color, Vector2(4, 5), 3.0)
+		var ink := P.PAPER_HI if on else P.INK
+		Seals.draw_seal(self, Vector2(r.position.x + 42.0, r.get_center().y), 25.0, mark, P.INK if on else color)
+		Kit.text(self, Vector2(r.position.x + 80.0, r.position.y + 38.0), title, P.FS_BODY, ink, false, -1.0, P.serif())
+		Kit.text(self, Vector2(r.position.x + 80.0, r.position.y + 66.0), sub, P.FS_CAPTION, Color(ink, 0.8) if on else P.INK_MID, false, r.size.x - 92.0)
+
+
+class Pick extends BaseButton:
+	var title := ""
+	var lv := 0
+	var color := P.QING
+	var on := false
+
+	func _init(s: String, level: int, c: Color, picked: bool) -> void:
+		title = s
+		lv = level
+		color = c
+		on = picked
+		custom_minimum_size = Vector2(Ink.width(P.display(), s, P.FS_LABEL) + (98.0 if level > 0 else 48.0), 62)
+		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		focus_mode = Control.FOCUS_NONE
+		accessibility_name = "%s，%d 级" % [s, level]
+
+	func _draw() -> void:
+		var r := Rect2(Vector2(2, 4), size - Vector2(8, 12))
+		Paper.sheet(get_canvas_item(), r, P.INK if on else P.PAPER_HI, P.INK, color if on else P.SHADE, Vector2(3, 4), 2.6)
+		var x := r.position.x + 18.0
+		x += Kit.text(self, Vector2(x, r.get_center().y + 11.0), title, P.FS_LABEL, P.PAPER_HI if on else P.INK, false, -1.0, P.display()) + 12.0
+		if lv > 0:
+			Ink.draw_level(self, Vector2(x + 16.0, r.get_center().y), 17.0, lv, color, 0.0)
+
+
+class WayTicket extends BaseButton:
+	const H := 212.0
+	var title := ""
+	var where := ""
+	var gain := ""
+	var making := ""
+	var lock := ""     ## 没开：「3 级」或者内容写的由头
+	var color := P.QING
+	var now := false   ## 正做着
+	var duo := false   ## 得两个人
+
+	func _init(w: Dictionary, why: String, place: String, make: String, c: Color, doing: bool) -> void:
+		title = str(w.get("name", ""))
+		gain = T.gains(w)
+		where = place
+		making = make
+		lock = why
+		color = c
+		now = doing
+		duo = str(w.get("who", "")) == "duo"
+		disabled = why != ""
+		custom_minimum_size = Vector2(0, H)
+		size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if why == "" else Control.CURSOR_ARROW
+		focus_mode = Control.FOCUS_NONE
+		accessibility_name = title + ("，%s才开" % why if why != "" else "，" + gain)
+		mouse_entered.connect(queue_redraw)
+		mouse_exited.connect(queue_redraw)
+
+	func _draw() -> void:
+		var hot := is_hovered() and not disabled
+		var lift := 6.0 if hot and not button_pressed else 0.0
+		var r := Rect2(Vector2(3, 9.0 - lift), size - Vector2(12, 20))
+		Paper.sheet(get_canvas_item(), r, P.PAPER_HI if not disabled else P.PAPER_DARK, P.INK if not disabled else P.INK_SOFT, color if hot or now else P.SHADE, Vector2(6, 7), 3.0)
+		var x := r.position.x + 20.0
+		var y := r.position.y
+		var w := r.size.x - 40.0
+		var ink := P.INK if not disabled else P.INK_MID
+		var fs := 38
+		while fs > P.FS_LABEL and Ink.width(P.serif(), title, fs) > w - (96.0 if now else 0.0):
+			fs -= 2
+		Kit.text(self, Vector2(x, y + 54.0), title, fs, ink, false, w, P.serif())
+		if now:
+			Kit.text(self, Vector2(r.end.x - 18.0, y + 50.0), "正做着", P.FS_CAPTION, color, true, -1.0, P.display())
+		if where != "":
+			Kit.text(self, Vector2(x, y + 92.0), where, P.FS_CAPTION, P.INK_MID, false, w)
+		Kit.text(self, Vector2(x, y + 126.0), gain, P.FS_CAPTION, color.darkened(0.12) if not disabled else P.INK_MID, false, w, P.display())
+		Kit.hair(self, Vector2(x, y + 142.0), Vector2(r.end.x - 20.0, y + 142.0))
+		if disabled:
+			Icons.draw(self, "lock", Vector2(x + 12.0, y + 164.0), 13.0, Color(0, 0, 0, 0), P.INK_MID)
+			Kit.text(self, Vector2(x + 36.0, y + 173.0), lock + ("开" if lock.ends_with("级") else ""), P.FS_CAPTION, P.INK_MID, false, w - 36.0, P.display())
+		elif making != "":
+			Kit.text(self, Vector2(x, y + 173.0), making, P.FS_CAPTION, P.INK, false, w)
+		elif duo:
+			Kit.text(self, Vector2(x, y + 173.0), "得两个人一起", P.FS_CAPTION, P.INK, false, w)
+
+
+class Key extends BaseButton:
+	var title := ""
+	var sub := ""
+	var look := "paper"   ## primary 自己的颜色 / paper 白纸
+	var color := P.QING
+
+	func _init(l: String, on_press: Callable) -> void:
+		look = l
+		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		focus_mode = Control.FOCUS_NONE
+		pressed.connect(on_press)
+		mouse_entered.connect(queue_redraw)
+		mouse_exited.connect(queue_redraw)
+		button_down.connect(queue_redraw)
+		button_up.connect(queue_redraw)
+
+	func put(t: String, s: String, c: Color, l := look) -> void:
+		if t == title and s == sub and c == color and l == look:
+			return
+		title = t
+		sub = s
+		color = c
+		look = l
+		accessibility_name = t + ("，" + s if s != "" else "")
+		queue_redraw()
+
+	func _draw() -> void:
+		var down := button_pressed
+		var r := Rect2(Vector2(2, 4 if down else 1), size - Vector2(9, 10))
+		var big := look == "primary"
+		Paper.sheet(get_canvas_item(), r, P.INK if big else P.PAPER_HI, P.INK, color if big or is_hovered() else P.SHADE, Vector2(2, 2) if down else Vector2(5, 7), 3.2)
+		var ink := P.PAPER_HI if big else P.INK
+		var fs := P.FS_H if big else P.FS_BODY
+		while fs > P.FS_CAPTION and Ink.width(P.display(), title, fs) > r.size.x - 32.0:
+			fs -= 1
+		var x := r.position.x + (r.size.x - Ink.width(P.display(), title, fs)) / 2.0
+		var mid := r.get_center().y
+		Kit.text(self, Vector2(x, mid + (fs * 0.36 if sub == "" else 0.0)), title, fs, ink, false, -1.0, P.display())
+		if sub != "":
+			var sw := minf(Ink.width(P.font(), sub, P.FS_CAPTION), r.size.x - 24.0)
+			Kit.text(self, Vector2(r.position.x + (r.size.x - sw) / 2.0, mid + 33.0), sub, P.FS_CAPTION, Color(ink, 0.8) if big else P.INK_MID, false, r.size.x - 24.0)
+
+
+class Speeds extends Control:
+	signal picked(spd: int)
+	const GO := [[1, "慢慢过"], [3, "平常"], [7, "快些"]]
+	const CELL := Vector2(112, 60)
+	var now := 3
+	var color := P.QING
+
+	func _init() -> void:
+		size = Vector2(CELL.x * GO.size(), CELL.y)
+		custom_minimum_size = size
+		mouse_filter = Control.MOUSE_FILTER_STOP
+		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		accessibility_name = "快慢"
+
+	func _gui_input(e: InputEvent) -> void:
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			accept_event()
+			picked.emit(int(GO[clampi(int(e.position.x / CELL.x), 0, GO.size() - 1)][0]))
+
+	func _draw() -> void:
+		Paper.sheet(get_canvas_item(), Rect2(Vector2.ZERO, size - Vector2(4, 8)), P.PAPER_HI, P.INK, P.SHADE, Vector2(3, 5), 2.6)
+		for i in GO.size():
+			var on := int(GO[i][0]) == now
+			var cell := Rect2(CELL.x * i, 0, CELL.x, size.y - 8.0)
+			if on:
+				draw_rect(cell.grow(-6.0), color)
+			var s := str(GO[i][1])
+			var w := Ink.width(P.display(), s, P.FS_CAPTION)
+			Kit.text(self, Vector2(cell.position.x + (CELL.x - w) / 2.0, cell.get_center().y + 9.0), s, P.FS_CAPTION, P.PAPER_HI if on else P.INK, false, -1.0, P.display())
+
+
+## 升级：一张横幅从底下升上来，盖一颗印；开了新做法的，点一下就换过去
+class LevelUp extends BaseButton:
+	const W := 760.0
+	const H := 178.0
+	var color := P.QING
+	var lv := 0
+	var head := ""
+	var rank := ""
+	var open: Array = []
+	var over := ""     ## 卡了一回才升的：怎么过去的
+	var stamp := 0.0   ## 印盖下来走到哪（0~1）
+
+	func _init(c: Color, name: String, level: int, called: String, ways: Array, passed := "") -> void:
+		color = c
+		head = name
+		lv = level
+		rank = called
+		open = ways
+		over = passed
+		size = Vector2(W, H if not ways.is_empty() else H - 44.0)
+		focus_mode = Control.FOCUS_NONE
+		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		pivot_offset = size / 2.0
+		accessibility_name = "%s %d 级，%s" % [name, level, called]
+
+	func _draw() -> void:
+		Paper.sheet(get_canvas_item(), Rect2(Vector2.ZERO, size), P.PAPER_HI, P.INK, color, Vector2(7, 9), 4.0)
+		draw_rect(Rect2(4, 4, size.x - 8.0, 10), P.LAMP)
+		var s := lerpf(2.6, 1.0, clampf(stamp, 0.0, 1.0))
+		if stamp > 0.0:
+			Ink.draw_level(self, Vector2(96.0, size.y / 2.0 + 5.0), 58.0 * s, lv, Color(color, minf(1.0, stamp * 1.4)), -0.12)
+			if stamp < 1.0:
+				draw_arc(Vector2(96.0, size.y / 2.0 + 5.0), 62.0 + 60.0 * stamp, 0.0, TAU, 48, Color(P.LAMP, 1.0 - stamp), 6.0, true)
+		var x := 184.0
+		var w := Kit.text(self, Vector2(x, 74.0), "%s %d 级" % [head, lv], P.FS_TITLE, P.INK, false, -1.0, P.serif())
+		Kit.text(self, Vector2(x + w + 20.0, 70.0), rank, P.FS_BODY, color, false, size.x - x - w - 40.0, P.display())
+		if open.is_empty():
+			Kit.text(self, Vector2(x, 114.0), over if over != "" else "手上越来越有数了", P.FS_CAPTION, P.INK_MID)
+			return
+		Kit.text(self, Vector2(x, 114.0), "会了：" + "、".join(PackedStringArray(open)), P.FS_LABEL, P.INK, false, size.x - x - 24.0)
+		Kit.text(self, Vector2(x, 152.0), (over + "。" if over != "" else "") + "点一下，换成%s" % str(open[0]), P.FS_CAPTION, P.INK_MID, false, size.x - x - 24.0)
+
+
+## 攒下的一样：票面朝上摆着，看看，点不动
+class Kept extends Control:
+	const H := 146.0
+	var color := P.QING
+	var title := ""
+	var sub := ""
+	var stars := 0
+	var best := false
+
+	func _init(c: Color, name: String, line: String, n: int, top: bool) -> void:
+		color = c
+		title = name
+		sub = line
+		stars = n
+		best = top
+		custom_minimum_size = Vector2(0, H)
+		size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		accessibility_name = "%s，%s，%d 颗星" % [name, line, n]
+
+	func _draw() -> void:
+		var r := Rect2(Vector2(3, 6), size - Vector2(12, 16))
+		Paper.sheet(get_canvas_item(), r, P.PAPER_HI, P.INK, color, Vector2(5, 6), 3.0)
+		var w := r.size.x - 36.0
+		var fs := P.FS_BODY
+		while fs > P.FS_CAPTION and Ink.width(P.serif(), title, fs) > w:
+			fs -= 1
+		Kit.text(self, Vector2(r.position.x + 18.0, r.position.y + 42.0), title, fs, P.INK, false, w, P.serif())
+		Kit.text(self, Vector2(r.position.x + 18.0, r.position.y + 74.0), sub, P.FS_CAPTION, P.INK_MID, false, w)
+		for i in 5:
+			Ink.draw_star(self, Vector2(r.position.x + 30.0 + i * 27.0, r.position.y + 100.0), 11.0, i < stars)
+		if best:
+			Kit.text(self, Vector2(r.end.x - 16.0, r.position.y + 109.0), "最好的一件", P.FS_CAPTION, color, true, -1.0, P.display())
+
+
+## 做成了一样东西
+class Made extends Control:
+	const W := 470.0
+	var color := P.QING
+	var title := ""
+	var text := ""
+	var stars := 0
+	var won: Variant = null
+	var with := ""
+	var art_h := 0.0     ## 画画的那张：上头留这么高给画
+
+	func _init(c: Color, m: Dictionary, partner: String, art := 0.0) -> void:
+		color = c
+		title = str(m.get("title", ""))
+		text = str(m.get("text", ""))
+		stars = T.stars(int(m.get("q", 60)))
+		won = m.get("won")
+		with = "和%s一起" % partner if bool(m.get("with", false)) else ""
+		art_h = art
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var lines := P.font().get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, W - 48.0, P.FS_CAPTION).y
+		size = Vector2(W, art_h + 122.0 + lines)
+
+	func _draw() -> void:
+		Paper.sheet(get_canvas_item(), Rect2(Vector2.ZERO, size), P.PAPER_HI, P.INK, color, Vector2(5, 7), 3.4)
+		Paper.tape(self, Vector2(size.x / 2.0, 2.0), 130.0)
+		var y := art_h + 28.0
+		var head := "没赢" if won == false else ("赢了" if won == true else "做成了")
+		Kit.text(self, Vector2(24.0, y + 18.0), head + (" · " + with if with != "" else ""), P.FS_CAPTION, color, false, -1.0, P.display())
+		if won != false:
+			for i in 5:
+				Ink.draw_star(self, Vector2(size.x - 32.0 - (4 - i) * 28.0, y + 9.0), 11.0, i < stars)
+		var fs := P.FS_H
+		while fs > P.FS_LABEL and Ink.width(P.serif(), title, fs) > size.x - 48.0:
+			fs -= 2
+		Kit.text(self, Vector2(24.0, y + 66.0), title, fs, P.INK, false, size.x - 48.0, P.serif())
+		draw_multiline_string(P.font(), Vector2(24.0, y + 82.0 + P.font().get_ascent(P.FS_CAPTION)), text, HORIZONTAL_ALIGNMENT_LEFT, size.x - 48.0, P.FS_CAPTION, -1, P.INK_MID)

@@ -728,6 +728,7 @@ function lifeEligible(ev: LifeEvent, t: TimeInfo, flags: string[], seen: { [id: 
     if (!kas.some(function (ka) { return ka >= rq.kidAge![0] && ka <= rq.kidAge![1]; })) return false;
   }
   if (rq.ta && !(ctx && ctx.ta && lifeHasAll(ctx.ta, rq.ta.flags) && lifeHasNone(ctx.ta, rq.ta.notFlags))) return false;
+  if (rq.work && !(ctx && workFit(ctx.works, rq.work, ev.kind === "mirror" ? undefined : ctx.role, t.age).length)) return false; // 认作品的事（pursuit_work.ts）
   if (!birthRequires(rq, flags)) return false;
   return lifeHasAll(flags, rq.flags) && lifeHasNone(flags, rq.notFlags);
 }
@@ -1016,6 +1017,7 @@ function lifeResolveEvent(s: LifeState, c: Content, pe: PendingEvent): LogEntry 
   }
   if (pe.kind === "mirror") knockMeet(s, ev); // 头一回碰上：往后能定暗号了（knock.ts）
   if (pe.kind === "milestone" && pe.roles.length === 2) pullReunion(s, c, ev, entry); // 上一道关走散了，这一道又走到一块儿
+  workLog(s, c, pe, entry); // 说的是哪首歌、哪张画（pursuit_work.ts）
   s.log.push(entry);
   kidSync(s, c); // 拿到 has_kid 的人：生一个孩子（family.ts）
   return entry;

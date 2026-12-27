@@ -9,6 +9,8 @@ interface PursuitMake {
   id: string; title: string; text: string; rounds: number; lv: number;
   requires: { minAge?: number; maxAge?: number; flags?: string[]; notFlags?: string[] };
   steps?: string[]; with?: string[]; money?: number; feat?: boolean; again?: boolean; flags?: string[]; tag?: string;
+  /** false：一段小事，不算一件作品，不进单子（剪指甲、停电接着弹） */
+  keep?: false;
 }
 
 interface PursuitWay {
@@ -30,7 +32,7 @@ interface PursuitDef {
 }
 
 interface PursuitContent {
-  xp: number[]; round: number; caps: [number, number][]; auto: number; autoTop: number; grow: number; growLv: number; close: number; levelStat: number; duo: number;
+  xp: number[]; round: number; caps: [number, number][]; auto: number; autoTop: number; grow: number; growLv: number; close: number; levelStat: number; duo: number; teach: number;
   spark: { chance: number; rounds: number; x: number };
   pay: number[]; works: number;
   visits: { line?: string; ages?: [number, number]; text: string; mood?: number; spark?: boolean }[];
@@ -73,7 +75,7 @@ interface PursuitTurn {
   held?: boolean;
   /** 这个岁数能力值长够了 */
   full?: boolean;
-  step?: string; made?: { title: string; text: string; q: number; with: boolean; won?: boolean };
+  step?: string; made?: { title: string; text: string; q: number; with: boolean; won?: boolean; work?: PursuitWork };
   say?: string; stop?: string;
 }
 
@@ -123,6 +125,12 @@ function pursuitPct(c: Content, e: PursuitEntry): number {
   if (e.lv >= t.length) return 100;
   var lo = e.lv > 0 ? t[e.lv - 1] : 0;
   return Math.floor(lifeClamp((e.xp - lo) / (t[e.lv] - lo), 0, 1) * 100);
+}
+
+/** 挪关口线的标记 pu_<爱好>_<级>（build-content 编进 eraLines）给人看怎么叫；不是这种标记返回空的 */
+function pursuitLineName(c: Content, flag: string): string {
+  var m = /^pu_([a-z0-9]+)_(\d+)$/.exec(flag), def = m ? pursuitFind(c, m[1]) : null;
+  return def ? def.name + " " + m![2] + " 级" : "";
 }
 
 function pursuitMeets(p: Person, age: number, rq: PursuitWay["requires"]): boolean {
@@ -183,12 +191,13 @@ function pursuitGain(s: LifeState, c: Content, role: Role, def: PursuitDef, xp: 
   var e: PursuitEntry = { xp: 0, n: 0, lv: 0, from: age };
   for (var k in was || {}) (e as any)[k] = (was as any)[k];
   if (top < 10) xp = Math.max(0, Math.min(xp, P.xp[top] - 1 - e.xp)); // 平常日子里做的，攒到顶上那一级就不再往前推
+  else out.xp = xp = wallGain(s, c, def, e, pursuitCap(c, age), xp, out); // 坎只卡停下来练的（wall.ts）
   e.xp = Math.round((e.xp + xp) * 10) / 10;
   var full = pursuitLevelOf(c, e.xp), lv = Math.max(e.lv, Math.min(full, pursuitCap(c, age)));
   if (full > lv) out.held = true;
   for (var n = e.lv + 1; n <= lv; n++) {
     lifeAddFlags(p, [PURSUIT_PREFIX + def.id + "_" + n]);
-    if (n === 5 || n === 8) lifeAddFlags(p, ["pl_" + def.line + "_" + n]);
+    if (n === 2 || n === 5 || n === 8) lifeAddFlags(p, ["pl_" + def.line + "_" + n]);
   }
   if (lv > e.lv) {
     var best: StatKey = "mind", bv = -1, sum: any = {};
@@ -214,12 +223,12 @@ function pursuitGain(s: LifeState, c: Content, role: Role, def: PursuitDef, xp: 
   return logs;
 }
 
-/** 手上轮到哪样东西：照写的先后，头一样够得着、没做成过的；都做成了就在 again 的里头挑做得最少的 */
-function pursuitNext(s: LifeState, role: Role, way: PursuitWay, e: PursuitEntry): PursuitMake | null {
+/** 手上轮到哪样东西：照写的先后，头一样够得着、没做成过的；都做成了就在 again 的里头挑做得最少的。alone：要两个人凑的（with）不算 */
+function pursuitNext(s: LifeState, role: Role, way: PursuitWay, e: PursuitEntry, alone?: boolean): PursuitMake | null {
   var p = s.persons![role], age = lifeAgeAt(s.turn), best: PursuitMake | null = null;
   for (var i = 0; i < way.makes.length; i++) {
     var m = way.makes[i], n = (e.done && e.done[m.id]) || 0;
-    if (m.lv > e.lv || !pursuitMeets(p, age, m.requires)) continue;
+    if (m.lv > e.lv || (alone && m.with) || !pursuitMeets(p, age, m.requires)) continue;
     if (!m.again) { if (!n) return m; continue; }
     if (!best || n < ((e.done && e.done[best.id]) || 0)) best = m;
   }
@@ -283,7 +292,7 @@ function pursuitRound(s: LifeState, c: Content, role: Role, def: PursuitDef, way
   }
 
   // 熟练度
-  t.xp = Math.round(P.round * way.xp * eff * o.spark * (duo ? P.duo : 1) * ((said && said.made && said.made.xp) || 1) * 10) / 10;
+  t.xp = Math.round(P.round * way.xp * eff * o.spark * (!duo ? 1 : pursuitLv(s.persons![lifeOther(role)], def.id) >= lv0 + 2 ? P.teach : P.duo) * ((said && said.made && said.made.xp) || 1) * 10) / 10;
   logs = logs.concat(pursuitGain(s, c, role, def, t.xp, 10, t));
   var e = pursuitCopy(pursuitOf(p, def.id) as any) as any as PursuitEntry;
   e.n = (e.n || 0) + 1;
@@ -293,7 +302,7 @@ function pursuitRound(s: LifeState, c: Content, role: Role, def: PursuitDef, way
   var made: PursuitMade | null = (said && said.made) || null, mid = "", withTa = duo && !!made;
   if (!made) {
     var m = pursuitNext(s, role, way, e), ok = !!m && (!m.with || pursuitWithOk(m, way, o.mate));
-    if (m && !ok) { m = null; for (var mi = 0; mi < way.makes.length && !m; mi++) { var mm = way.makes[mi]; if (!mm.with && mm.lv <= e.lv && pursuitMeets(p, age, mm.requires) && (mm.again || !(e.done && e.done[mm.id]))) m = mm; } }
+    if (m && !ok) m = pursuitNext(s, role, way, e, true); // TA 没在凑：先做自己做得了的
     if (m) {
       var n = ((e.wip && e.wip[m.id]) || 0) + 1, wip = pursuitCopy(e.wip);
       if (m.steps) {
@@ -305,7 +314,7 @@ function pursuitRound(s: LifeState, c: Content, role: Role, def: PursuitDef, way
         var done = pursuitCopy(e.done);
         done[m.id] = (done[m.id] || 0) + 1;
         e.done = done;
-        made = { title: m.title, text: m.text, money: m.money, feat: m.feat, tag: m.tag, flags: m.flags };
+        made = { title: m.title, text: m.text, money: m.money, feat: m.feat, tag: m.tag, flags: m.flags, keep: m.keep };
         mid = m.id; withTa = !!m.with || duo;
         if (!m.again) lifeAddFlags(p, ["pm_" + def.id + "_" + m.id]);
       } else wip[m.id] = n;
@@ -344,7 +353,8 @@ function pursuitRound(s: LifeState, c: Content, role: Role, def: PursuitDef, way
   // 头上冒的话：有步子、有成的就不抢话
   if (said && said.say) t.say = said.say;
   else if (!t.step && !t.made) {
-    var says = duo && way.says.mate && freeRand(s) < 0.4 ? way.says.mate : e.lv < way.lv + 2 ? way.says.raw : way.says.good;
+    var green = way.lv >= 9 ? o.nth < 6 : e.lv < way.lv + 2; // 九级、十级才开的，等级再高不上去：照这回做了几轮算手生
+    var says = duo && way.says.mate && freeRand(s) < 0.4 ? way.says.mate : green ? way.says.raw : way.says.good;
     if (says.length > 1) says = says.filter(function (x) { return x !== o.last; }); // 不连着说同一句
     t.say = says[Math.floor(freeRand(s) * says.length)];
   }

@@ -108,7 +108,7 @@ func _process(delta: float) -> void:
 	if _wait < 0.0:
 		return
 	# 自己递一回：别压在别的卡、过场、正要拿主意的事上
-	if m.world == null or m.offline_preview or not m.hud.visible:
+	if m.world == null or m.offline_preview or not m.hud.visible or m.hobby.on():
 		return
 	if m.focus._covered() or not m._held_event.is_empty() or m.last_world.get("event") is Dictionary:
 		_wait = maxf(_wait, REST)

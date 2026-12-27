@@ -17,6 +17,11 @@ static func tiny(tag: Control) -> bool:
 
 static func lay(m: Node) -> void:
 	var hud: Hud = m.hud
+	if m.hobby.on():  # 停下来做爱好：那一排让给手上在做的东西
+		for owner in [m.promises, m.habits, m.focus, m.sealed, m.lifts]:
+			if owner != null:
+				owner.tag.visible = false
+		return
 	var tags: Array = []
 	var wide: Array = []
 	for owner in [m.promises, m.habits, m.focus, m.sealed, m.lifts]:

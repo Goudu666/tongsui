@@ -257,7 +257,7 @@
   arc: tongzi.3
   stage: middle
   weight: 2
-  requires: { minAge: 36, maxAge: 51, flags: [ born_tongzi, rx_wt_tz_late ], notFlags: [ own_shop, own_stall, no_job, laid_off, job_trade, job_odd ] }
+  requires: { minAge: 36, maxAge: 51, flags: [ born_tongzi, rx_wt_tz_late ], notFlags: [own_shop, own_stall, no_job, laid_off, job_trade, job_odd, job_univ, job_lab] }
   title: 理由一栏
   text: 单位要减人，名单上末一个是你，先回家等信儿。理由那一栏写着：迟到过一回。
   options:
@@ -354,7 +354,7 @@
   kind: solo
   arc: building_ta.2
   stage: young
-  requires: { minAge: 23, maxAge: 29, notFlags: [ left_city, stayed, own_shop, own_stall, p_married ], ta: { flags: [ rx_wt_call_told ] } }
+  requires: { minAge: 23, maxAge: 29, notFlags: [left_city, stayed, own_shop, own_stall, p_married, grad, phd], ta: { flags: [ rx_wt_call_told ] } }
   title: 一个位子
   text: 外地给你留了个位子，还有一笔安家费，礼拜五以前回话。话是 TA 捎来的，捎完站在那儿，没走。
   options:

@@ -1,23 +1,284 @@
-# 学业（线：study）：上学、考试、做学问。和课外看书（read.yaml）是两样。字段说明见 docs/PURSUITS.md 第 3 节
+# 学业（线：study）：上学、考试、做学问。和课外看书（read.yaml）是两样。字段说明见 docs/PURSUITS.md 第 3 节，这条路整条怎么走见 docs/STUDY.md
+#
+# 考试的名次、投稿退稿写在 server/src/pursuit_study.ts（round 口子），不在这儿：
+#   在学校的岁数里，做满几轮来一场小测 / 月考 / 期中 / 期末，照这个人的心智、级数、心情当场排名次，前头后头总有个沈舟；
+#   七级开出「写论文」以后，一篇写完寄出去，隔两轮回信：登了，或者退回来改，改过的下一回好中一点。
+#
+# lines：练到几级，哪几道关的线低几分（一级一级累加；标记 pu_study_<级>）。平常日子里写作业最多到六级，七级往上是停下来念出来的，
+# 所以从七级写起：不点「好好学习」的人，线跟原来一样。
+# gives：口子里发的标记，在这儿登记，事件和结局才认得。
 - id: study
-  name: 学习
+  name: 好好学习
   ages: [6, 120]
-  counts: [study, club_math, tutor]
-  ranks: { 1: 坐得住了, 2: 作业写得完, 3: 错题会改了, 4: 上课听得懂, 5: 老师记住你了, 6: 能给人讲题, 7: 年级里有名, 8: 啃得动难题, 9: 自己找题做, 10: 一门学问在身 }
+  counts: [study, club_math, class_help, tutor, night_class]
+  ranks: { 1: 坐得住了, 2: 字写得齐了, 3: 错题会改了, 4: 上课听得懂, 5: 老师记住你了, 6: 能给人讲题, 7: 年级里有名, 8: 啃得动难题, 9: 自己找题做, 10: 一门学问在身 }
+  gives: [st_first, st_beat, st_pub, st_pub3]
+  lines:
+    7: { m_senior.far: -1, m_gaokao.away: -1, m_retake.away: -1, m_job.grad: -1 }
+    8: { m_gaokao.away: -1, m_retake.away: -1, m_job.grad: -1, m_grad.phd: -1, m_phd.stay: -1 }
+    9: { m_grad.phd: -1, m_phd.stay: -2, m_phd.lab: -1, m_rise2.ac_univ: -2, m_rise2.ac_lab: -1 }
+    10: { m_rise2.ac_univ: -2, m_rise2.ac_lab: -1, m_midlife.prof: -3, m_midlife.prof_lab: -2 }
   ways:
     - id: st_home
-      name: 写作业
+      name: 做功课
       lv: 0
-      spots: ["@desk", lib_seat]
+      spots: ["@desk", class_desk, middle_desk]
       anywhere: true
       like: study
       stats: { mind: 0.34 }
       needs: { energy: -5, mood: -1 }
       says:
-        raw: [这题怎么又错了, 橡皮都擦黑了, 还有三道]
-        good: [这道换个法子更快, 做完这页就歇, 原来考的是这个]
-        mate: [你第三题得多少, 别抄，自己想想]
+        raw: [这题怎么又错了, 橡皮都擦黑了, 还有三道, 铅笔又断了, 这个字念什么来着, 写错行了，重来]
+        good: [这道换个法子更快, 做完这页就歇, 原来考的是这个, 草稿纸正反都写满了, 这回没用橡皮, 末一道也会了]
+        mate: [你第三题得多少, 别抄，自己想想, 橡皮借我, 咱俩错的是同一道]
       makes:
-        - { id: page, title: 写完的一本作业, rounds: 4, text: 最后一页写完，合上，压在铅笔盒底下。 }
-        - { id: wrong, title: 一本错题本, rounds: 8, lv: 3, text: 错过的题抄了一整本，再看都会了。 }
+        - { id: page, title: 写完的一本功课, rounds: 3, text: 最后一页写完，合上，压在铅笔盒底下。 }
+        - { id: flower, title: 五朵小红花, rounds: 5, lv: 1, requires: { maxAge: 11 }, text: 作业本封皮里贴了一排，数了两遍，五朵。 }
+        - { id: stub, title: 一把铅笔头, rounds: 10, lv: 2, text: 用到捏不住的铅笔头，攒了一铁盒，舍不得扔。 }
+        - { id: summer, title: 一本暑假作业, rounds: 8, lv: 3, requires: { maxAge: 17 }, steps: [头三天写了一半, 中间二十天，一页没动, 后三天，写到半夜], text: 开学头天夜里写完的，日期是一天补一天填上去的。 }
         - { id: more, title: 又一套题, rounds: 6, lv: 1, again: true, text: 又做完一套，对了答案，红笔没用上几回。 }
+        - { id: fast, title: 比上回早做完的一套, rounds: 6, lv: 1, again: true, text: 撂下笔看钟，比上回早了一刻钟。 }
+        - { id: pages, title: 写满正反的草稿纸, rounds: 5, again: true, text: 横着写完竖着写，对着灯看，哪一行都认得。 }
+    - id: st_self
+      name: 自己找书学
+      lv: 0
+      spots: ["@desk", lib_seat]
+      anywhere: true
+      like: study
+      requires: { minAge: 18 }
+      stats: { mind: 0.32 }
+      needs: { energy: -5, mood: 1 }
+      says:
+        raw: [这一页看了三遍, 当年上课讲过的, 眼睛都花了, 先从头一章看起, 这个词得查查]
+        good: [原来是这么回事, 这本比那本讲得明白, 再看一章就睡, 这句得记下来, 隔了二十年，又会了]
+        mate: [你看到第几页了, 这段你给我讲讲, 水在你那边]
+      makes:
+        - { id: notebook, title: 记满的一本, rounds: 6, text: 最后一页没地方写了，接着写到了封皮里头。 }
+        - { id: second, title: 又记满的一本, rounds: 8, lv: 2, again: true, text: 本子又记满一个，和前头几本摞在一起。 }
+        - { id: mark, title: 折了角的一本书, rounds: 7, lv: 1, again: true, text: 要紧的地方都折了角，合上以后厚了一圈。 }
+        - { id: late, title: 亮到半夜的一盏灯, rounds: 6, again: true, text: 看到最后一段才抬头，对面楼的窗户全黑了。 }
+    - id: st_recite
+      name: 早起背书
+      lv: 1
+      spots: [lib_step, compound_bench]
+      anywhere: true
+      like: read
+      stats: { mind: 0.28, charm: 0.06 }
+      needs: { energy: -6 }
+      xp: 1.05
+      says:
+        raw: [背到第三段又忘了, 上句是什么来着, 天还没亮透, 再来一遍, 捂上，重背]
+        good: [这一篇顺下来了, 倒着也能背, 走一圈，正好一篇, 鸟都比我起得晚, 声音大了点]
+        mate: [你说上句，我接下句, 你漏了一句, 比比谁先背完]
+      makes:
+        - { id: poem, title: 背下的一百首, rounds: 8, text: 从床头背到楼下，一百首，一首没落。 }
+        - { id: words, title: 一盒单词卡, rounds: 10, lv: 3, text: 正面写词，背面写意思。盒子是装皮鞋的。 }
+        - { id: long, title: 又背下一篇, rounds: 5, again: true, text: 合上书，从头到尾，一个磕巴没打。 }
+        - { id: walk, title: 走着背下来的一篇, rounds: 4, again: true, text: 绕着楼走了三圈，走完，也背完了。 }
+        - { id: frost, title: 背到天亮的一早上, rounds: 6, lv: 3, again: true, text: 嘴里的白气散了，路灯一盏一盏灭了。 }
+    - id: st_ask
+      name: 追着老师问
+      lv: 2
+      spots: [class_board, middle_desk, uni_gate]
+      anywhere: true
+      like: class_help
+      requires: { maxAge: 29 }
+      stats: { mind: 0.3, charm: 0.12 }
+      needs: { energy: -5, mood: 1 }
+      says:
+        raw: [不好意思，又来了, 我还是没听懂, 您再讲一遍行吗, 这步怎么来的, 攥着本子，没敢敲门]
+        good: [老师也想了一会儿, 我还有一种做法, 问到走廊里去了, 老师把茶缸往边上挪了挪, 下课铃响了三遍了]
+        mate: [你先问, 我问的就是你那道]
+      makes:
+        - { id: why, title: 一页问号, rounds: 5, text: 问一个划一个，划到底，又添了两个。 }
+        - { id: gift, title: 老师送的一本书, rounds: 9, lv: 4, text: 扉页上写着老师的名字，日期比你岁数还大。 }
+        - { id: again, title: 又问明白一道, rounds: 5, again: true, text: 老师说，这道题问得好。粉笔灰拍了你一肩膀。 }
+        - { id: stand, title: 站着听完的一道题, rounds: 4, again: true, text: 说好就问一句，一问一答，水壶都凉了。 }
+        - { id: back, title: 老师反问的一句, rounds: 7, lv: 3, again: true, text: 老师没答，先问你怎么想。你想了一路。 }
+    - id: st_wrong
+      name: 抄错题
+      lv: 3
+      spots: ["@desk", lib_seat_b]
+      anywhere: true
+      like: study
+      stats: { mind: 0.36 }
+      needs: { energy: -4, mood: -1 }
+      xp: 1.15
+      says:
+        raw: [又是这道, 上回也错在这儿, 红笔没水了, 看着都会，一写就错, 这一类得单抄一页]
+        good: [这一类不会再错了, 出题的就爱在这儿挖坑, 先看问的是什么, 一眼看出来了, 这本比课本还厚]
+        mate: [你错的那道我也错过, 换着看看, 你这字，我都不认得]
+      makes:
+        - { id: wrong, title: 一本错题本, rounds: 8, text: 错过的题抄了一整本，再看都会了。 }
+        - { id: lend, title: 传遍全班的本子, rounds: 10, lv: 5, requires: { maxAge: 18 }, text: 错题本借出去，转了一圈回来，多了七个人的字。 }
+        - { id: thin, title: 越抄越薄的一本, rounds: 8, lv: 4, again: true, text: 这一本比上一本薄了一半，没那么多可错的了。 }
+        - { id: gone, title: 划掉的一类错题, rounds: 6, again: true, text: 这一类连着三回没错，整页折起来，不看了。 }
+        - { id: red, title: 用完的一瓶红墨水, rounds: 10, lv: 5, again: true, text: 瓶底晃一晃，没声了。错的也快抄完了。 }
+    - id: st_paper
+      name: 掐表做卷子
+      lv: 4
+      spots: ["@desk", middle_desk, lib_seat]
+      anywhere: true
+      like: study
+      requires: { minAge: 9, maxAge: 19 }
+      stats: { mind: 0.4 }
+      needs: { energy: -7, mood: -3 }
+      xp: 1.3
+      says:
+        raw: [时间到了，还差一道, 手心都出汗了, 别看表，别看表, 先跳过去, 涂错了一格]
+        good: [提前八分钟, 从后往前做, 检查一遍, 这套出得没意思, 表停了，我没停]
+        mate: [预备，开始, 你剩几分钟, 对答案不？]
+      makes:
+        - { id: stack, title: 半人高的卷子, rounds: 12, text: 靠墙摞着，跟桌子一边高，拿来垫暖壶正好。 }
+        - { id: full, title: 一张满分卷子, rounds: 14, lv: 6, feat: true, text: 一百分。老师把分数写得比名字还大。 }
+        - { id: pens, title: 用完的笔芯, rounds: 8, again: true, text: 拿皮筋又捆了一把，掂一掂，有点分量了。 }
+        - { id: ontime, title: 掐着钟做完的一套, rounds: 5, again: true, text: 离打铃还有两分钟，名字看了两遍，写对了。 }
+        - { id: last, title: 做出来的压轴题, rounds: 9, lv: 6, again: true, text: 最后一问空了三回，这回写满了。 }
+    - id: st_teach
+      name: 给 TA 讲题
+      lv: 5
+      spots: ["@desk"]
+      anywhere: true
+      like: class_help
+      who: duo
+      stats: { mind: 0.26, charm: 0.28 }
+      needs: { energy: -4, mood: 4 }
+      xp: 1.1
+      says:
+        raw: [你先别急着点头, 我再画个图, 不是这儿，是这儿, 我讲快了？, 要不咱从头来]
+        good: [你自己说一遍我听听, 对，就是这么回事, 换个数你再算, 讲着讲着我也明白了, 你比我讲得好]
+        mate: [你笑什么，听着, 懂了没有？真懂了？, 下一道你讲给我听, 吃口东西再讲]
+      makes:
+        - { id: draw, title: 画满箭头的草稿, rounds: 5, text: 一张草稿纸，两种笔迹，箭头指来指去，就两个人看得懂。 }
+        - { id: swap, title: 换着讲的一章, rounds: 10, lv: 6, text: 你讲单数题，TA 讲双数题。讲到末一道，两个人抢着讲。 }
+        - { id: got, title: 讲通的一道题, rounds: 4, again: true, text: TA 拿过笔，自己从头写了一遍，写对了。 }
+        - { id: laugh, title: 讲岔了的一道题, rounds: 4, again: true, text: 讲到一半发现自己错了。两个人对着看，都乐了。 }
+        - { id: sketch, title: 给 TA 画的一张图, rounds: 6, again: true, text: 画了个歪歪扭扭的三角，TA 说，这回看懂了。 }
+    - id: st_zikao
+      name: 自学考试
+      lv: 4
+      spots: [lib_seat, uni_night, "@desk"]
+      anywhere: true
+      like: night_class
+      requires: { minAge: 18, notFlags: [uni_away, uni_near, uni_abroad] }
+      stats: { mind: 0.36 }
+      needs: { energy: -7, mood: -2 }
+      xp: 1.2
+      says:
+        raw: [白天的活儿还没缓过来, 书上全是油印子, 一门一门来, 准考证别丢了, 这门去年差两分]
+        good: [又划掉一门, 末班车上也能看两页, 考场我都认得路了, 还剩四门, 站着也能背]
+        mate: [你考哪门, 我先替你占个座]
+      makes:
+        - { id: zk1, title: 头一张合格证, rounds: 5, text: 巴掌大一张纸，盖着红章。你夹进户口本里了。 }
+        - { id: zk2, title: 专科文凭, rounds: 16, steps: [第三门，过了, 第五门差两分，明年再来, 第五门，过了, 剩末一门, 一共十二门，考了十五回], feat: true, flags: [sd_zk], text: 十二张小纸，换来一个红皮本子。 }
+        - { id: zk3, title: 本科文凭, rounds: 26, lv: 5, steps: [又领了一张报名表, 末班车上背完一本, 考场换了，你差点走错, 外语考了三回, 论文写在饭桌上, 答辩那天借了件白衬衫], feat: true, flags: [uni, sd_zk_ba], text: 没进过一天校门，念完了大学。你把本子在水龙头底下擦了擦手才接。 }
+        - { id: zk4, title: 又一张合格证, rounds: 8, again: true, text: 考着玩的一门，也过了。 }
+        - { id: night, title: 上完班看的一章, rounds: 5, again: true, text: 工作服还没换，先把这一章看完了。 }
+        - { id: bus, title: 车上背完的一册, rounds: 7, again: true, text: 坐过了两站，往回走的时候又背了一遍。 }
+    - id: st_hard
+      name: 啃难题
+      lv: 6
+      spots: ["@desk", school_gate, lib_seat_b]
+      anywhere: true
+      like: club_math
+      stats: { mind: 0.46 }
+      needs: { energy: -8, mood: -3 }
+      xp: 1.4
+      says:
+        raw: [两个钟头，一行没写, 这条路也不通, 先放放, 出题的是人吗, 又绕回来了]
+        good: [辅助线在这儿, 从结果往回推, 有门儿了, 先别说话, 这道题真漂亮]
+        mate: [你那条路通了没有, 别告诉我答案, 分头走，看谁先到]
+      makes:
+        - { id: one, title: 啃了三天的一道题, rounds: 6, steps: [头一天，一行没写, 第二天，写了一页，全划了, 第三天，睡醒了，会了], text: 答案就一行。前头扔了十一张纸。 }
+        - { id: city, title: 市里竞赛的奖状, rounds: 12, lv: 7, requires: { maxAge: 18 }, feat: true, text: 考场在河对岸，坐了十站车。回来奖状卷成筒，举着没敢折。 }
+        - { id: proof, title: 自己想出的证法, rounds: 14, lv: 8, feat: true, text: 比书上短四行。老师抄在黑板上，写了你的名字。 }
+        - { id: next, title: 又啃下一道, rounds: 6, again: true, text: 合上笔帽，窗外都亮了。 }
+        - { id: tried, title: 试错的第九条路, rounds: 7, again: true, text: 走不通也记下来，省得下回再走一遍。 }
+        - { id: short, title: 三行写完的解法, rounds: 9, again: true, text: 头一回写了两页，今儿早上醒来，三行就够。 }
+    - id: st_project
+      name: 跟导师做课题
+      lv: 6
+      spots: [uni_gate, lib_papers]
+      anywhere: true
+      like: study
+      requires: { minAge: 19, flags: [uni] }
+      lock: 上了大学才有
+      stats: { mind: 0.42, charm: 0.05 }
+      needs: { energy: -8, mood: -1 }
+      money: 0.2
+      xp: 1.3
+      says:
+        raw: [数对不上，重做, 又记错一列, 先把瓶子刷了, 导师又问进度了, 说明书是外文的]
+        good: [这条线，拐弯了, 再重复一遍看看, 导师站在后头没说话, 机器今天听话, 这个数没人见过]
+        mate: [你记数，我看表, 你那组怎么样]
+      makes:
+        - { id: log, title: 一本实验记录, rounds: 8, text: 三百多页，咖啡印子两个，涂改过的地方都签了日子。 }
+        - { id: third, title: 排在第三的名字, rounds: 12, lv: 7, feat: true, text: 杂志寄到了，三个名字，你在末一个。你翻开给楼下看门的瞧。 }
+        - { id: data, title: 又一组数, rounds: 7, again: true, text: 抄进表里，这一行没有划掉。 }
+        - { id: fail, title: 没做成的一回, rounds: 5, again: true, text: 又没成。日子、天气、哪一步，都记上。 }
+        - { id: repeat, title: 对得上的第三遍, rounds: 9, again: true, text: 三遍都是这个数。你把椅子往后一推，站起来了。 }
+    - id: st_write
+      name: 写论文
+      lv: 7
+      spots: ["@desk", lib_seat, uni_gate]
+      anywhere: true
+      like: study
+      requires: { minAge: 20, flags: [uni] }
+      lock: 上了大学才有
+      stats: { mind: 0.44 }
+      needs: { energy: -8, mood: -2 }
+      xp: 1.4
+      says:
+        raw: [头一句写了一上午, 删了三段, 参考文献排错了, 这句是废话, 题目还没想好]
+        good: [这一段立住了, 图画得比字清楚, 再砍一页, 末一句有了, 念一遍，顺]
+        mate: [你替我看看这句通不通, 你当审稿的，我念]
+      makes:
+        - { id: draft, title: 一摞草稿, rounds: 9, again: true, text: 从一稿到七稿，拿夹子夹着，厚得合不上。 }
+        - { id: cut, title: 删掉的三千字, rounds: 6, again: true, text: 舍不得，另存了一份。读一遍，是顺多了。 }
+        - { id: cite, title: 核完的一页出处, rounds: 7, again: true, text: 一条一条找着原书对，有一条差了一年，改了。 }
+    - id: st_field
+      name: 钻自己的题
+      lv: 8
+      spots: ["@desk", lib_seat, uni_gate]
+      anywhere: true
+      like: club_math
+      requires: { minAge: 16 }
+      stats: { mind: 0.5 }
+      needs: { energy: -8 }
+      xp: 1.5
+      says:
+        raw: [没人做过，没处抄, 问谁都摇头, 换个问法, 笔记第一页写着：为什么, 走路也在想]
+        good: [快了, 这儿有个口子, 原来得倒过来看, 十年前那页笔记用上了, 吃饭的时候想通了一半]
+        mate: [你别笑，我说正经的, 说给你听听，说着说着就通了]
+      makes:
+        - { id: q, title: 自己提的头一个问题, rounds: 6, text: 写在台历背面。查遍了，还没有人问过。 }
+        - { id: math, title: 九页纸的证明, rounds: 40, lv: 9, requires: { flags: [maj_math] }, feat: true, steps: [先证了一个小的, 第二步卡了一年, 沈舟来信，提了一句, 绕过去了, 又塌了，从第二步重来, 剩末一个情形, 对上了], text: 九页。末一行写完，你把笔帽扣上，出去走了一圈。 }
+        - { id: star, title: 一本星星的账, rounds: 40, lv: 9, requires: { flags: [maj_star] }, feat: true, steps: [记了头一百个晚上, 阴天，补前头的表, 有一颗，亮得不对, 接着记, 镜片磨坏了两块, 周期出来了, 四年零二十天], text: 三千个晚上，一晚一行。有一颗星，隔四年亮一回。 }
+        - { id: bridge, title: 一座桥的图纸, rounds: 40, lv: 9, requires: { flags: [maj_bridge] }, feat: true, steps: [去河边量了水, 头一稿，太重, 第三稿，风一吹就晃, 拿筷子搭了一个, 桥墩往东挪了两米, 晒图，一共六十张, 盖了章], text: 六十张蓝图。末一张右下角，有你的名字。 }
+        - { id: med, title: 三百份病历, rounds: 40, lv: 9, requires: { flags: [maj_med] }, feat: true, steps: [抄了五十份, 有七个人，不一样, 又去问了那七个人, 都住在河边, 换了一种药, 睡得着了, 写成一篇], text: 三百个人，后来都有了名字。有七个，药换对了。 }
+        - { id: word, title: 一本认字的书, rounds: 40, lv: 9, requires: { flags: [maj_word] }, feat: true, steps: [拓片铺了一地, 认出一个「水」, 有一个，两边是手, 错了两年，改过来, 字典里没有，自己添上, 一个字配一页, 印出来，三百本], text: 三百本，卖了四十本。有人从很远的地方写信来，问第七页。 }
+        - { id: own, title: 又想通一处, rounds: 9, again: true, text: 想通了就写一页，抽屉里又厚了一点。 }
+        - { id: talk, title: 散会路上说的一句, rounds: 6, again: true, text: 同行追上来问了一句，两个人在路灯底下站了半天。 }
+        - { id: far, title: 外地寄来的一封信, rounds: 10, again: true, text: 没见过面的人，把你那篇从头到尾问了一遍。 }
+    - id: st_mentor
+      name: 带学生
+      lv: 10
+      spots: [uni_gate, lib_seat, "@desk"]
+      anywhere: true
+      like: class_help
+      requires: { minAge: 26 }
+      stats: { mind: 0.3, charm: 0.35 }
+      needs: { energy: -6, mood: 4 }
+      money: 1
+      xp: 1.2
+      says:
+        raw: [你先说你的，我听着, 这儿跳了一步, 别怕，画错了擦, 我当年也卡在这儿]
+        good: [这个我也没想到, 回去写下来，下礼拜给我看, 你讲，我坐底下, 这题归你了]
+        mate: [你那个学生，我看行, 咱俩一人带一半]
+      makes:
+        - { id: first, title: 头一个出师的学生, rounds: 12, feat: true, text: 学生上台讲，你坐末一排。讲完了，先往你这儿看。 }
+        - { id: letter, title: 一封信, rounds: 10, text: 信是从很远的地方寄来的，开头写着：老师，那道题我做出来了。 }
+        - { id: three, title: 一张合影, rounds: 16, feat: true, text: 三排人，你坐当中。站着的，都比你高了。 }
+        - { id: next2, title: 又送走一个, rounds: 10, again: true, text: 送到校门口。桌上留着一本还给你的书。 }
+        - { id: fix, title: 改满红字的一稿, rounds: 6, again: true, text: 改得比原文还长。末尾补了一句，写得不错。 }
+        - { id: visit, title: 回来看你的学生, rounds: 9, again: true, text: 坐了半个钟头，临走把你桌上的茶续上了。 }

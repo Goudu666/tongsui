@@ -152,6 +152,33 @@ for (const [id, way] of [["pingpong", "sp_pp_yard"], ["run", "sp_rn_five"], ["ba
   assert.ok(p.sport.last === undefined && notes.length === 1);
 }
 
+// ---------- 6c. 练到头以后：徒弟从头教到走，八级往后一直有动静，话不老那两句 ----------
+{
+  for (const [sport, k] of Object.entries(C.sport.pupils)) {
+    const s = lifeAt(35, 21), p = s.persons.qing, titles = [];
+    for (let i = 0; i < 900 && (p.sport?.kids?.[sport]?.i ?? 0) < k.list.length; i++) { rested(s); const r = ask(s, sport, k.way, 10); if (r?.made) titles.push(r.made.title); }
+    for (const kid of k.list) {
+      assert.ok(titles.indexOf("来了个" + kid.name) < titles.findIndex((x) => x.endsWith("输给" + kid.name)), `${kid.name} 先来，后赢你`);
+      assert.ok(titles.findIndex((x) => x.endsWith("输给" + kid.name)) < titles.indexOf("教出来的" + kid.name), `${kid.name} 赢了你才走`);
+    }
+    assert.ok(p.flags.includes("sp_taught"));
+    for (let i = 0; i < 12; i++) { rested(s); const r = ask(s, sport, k.way, 10); if (r?.made) titles.push(r.made.title); }
+    assert.ok(titles.some((x) => x.endsWith("回来了")), "都教出来以后有人回来看看");
+  }
+  for (const def of C.pursuits.list.filter((d) => d.line === "sport")) for (const w of def.ways.filter((x) => x.lv >= 8)) {
+    const s = lifeAt(30, 5), said = {};
+    let quiet = 0, worst = 0;
+    for (let i = 0; i < 80; i++) {
+      rested(s); delete s.persons.qing.sport?.hurt;
+      const r = ask(s, def.id, w.id, w.lv);
+      if (r?.made || r?.stop) { worst = Math.max(worst, quiet); quiet = 0; } else quiet++;
+      if (r?.say) said[r.say] = (said[r.say] ?? 0) + 1;
+    }
+    assert.ok(worst <= 10, `${w.name}：隔了 ${worst} 轮没动静`);
+    assert.ok(Math.max(...Object.values(said)) <= 12, `${w.name}：同一句念了 ${Math.max(...Object.values(said))} 回`);
+  }
+}
+
 // ---------- 7. 路上的事：带着练出来的标记都够得着，接得上 ----------
 {
   const events = C.events.filter((e) => e.id.startsWith("sp_")), gives = new Set();

@@ -1,0 +1,227 @@
+extends SceneTree
+## 爱好（不需要服务器）：godot --headless --path client -s res://tests/unit_free.gd
+## 理字理数的函数，加真的主场景配一个只记账的假联机层：入口什么时候摆、挑一样发什么、停着的时候钟和人听谁的、
+## 过了一轮飘什么、升级能点着换、停和接着往前过、TA 叫我和 TA 想走。
+
+
+class FakeNet extends "res://scripts/net/lifeline_client.gd":
+	var sent := []
+	func _send(op: int, body: Dictionary) -> void:
+		sent.append([op, body])
+
+
+const T := preload("res://scripts/pursuit/free_text.gd")
+const Bits := preload("res://scripts/pursuit/free_bits.gd")
+const OP := preload("res://scripts/net/protocol.gd")
+
+const DEMO := {"xp": [30, 90, 180], "round": 10, "list": [
+	{"id": "zz_flute", "line": "music", "name": "笛子", "ages": [4, 120], "requires": {}, "ranks": ["响了", "成调了", "三", "四", "五", "六", "七", "八", "九", "十"], "ways": [
+		{"id": "zz_blow", "name": "吹长音", "lv": 0, "spots": ["corner_qing"], "like": "huqin", "requires": {}, "stats": {"charm": 0.3, "mind": 0.1}, "xp": 1.0, "makes": []},
+		{"id": "zz_street", "name": "桥上吹", "lv": 2, "spots": ["corner_qing"], "like": "huqin", "requires": {}, "stats": {"charm": 0.3}, "xp": 1.0, "money": 0.5, "makes": []},
+		{"id": "zz_band", "name": "跟乐队", "lv": 2, "spots": ["corner_qing"], "like": "huqin", "requires": {"flags": ["zz_in"]}, "stats": {"charm": 0.3}, "xp": 1.0, "makes": []},
+		{"id": "zz_old", "name": "教人吹", "lv": 0, "spots": ["corner_qing"], "like": "huqin", "requires": {"minAge": 95}, "lock": "大了才教得了", "stats": {"charm": 0.3}, "xp": 1.0, "makes": []}]},
+	{"id": "zz_tooth", "line": "read", "name": "旧书", "ages": [30, 120], "requires": {}, "ranks": [], "ways": []}]}
+
+var fails := 0
+var main: Node
+
+
+func check(ok: bool, what: String) -> void:
+	if not ok:
+		fails += 1
+		print("✗ ", what)
+
+
+func _init() -> void:
+	_run()
+
+
+func world(free: Variant, mine := {}, more := {}) -> void:
+	var w: Dictionary = main.last_world.duplicate(true)
+	w.erase("free")
+	w.merge({"actors": {"qing": {"x": 600, "y": main.world.me().position.y}, "mei": {"x": 900, "y": main.world.me().position.y}}, "tick": int(w.get("tick", 0)) + 2, "event": null,
+		"minute": 500, "slot": 0, "playing": false, "pursuit": {"qing": mine, "mei": {}}, "needs": {"qing": {"hunger": 80, "energy": 80, "mood": 80}},
+		"stats": {"qing": {"mind": 5.0, "body": 4.0, "charm": 3.0}}, "fine": {"qing": {"mind": 50.4, "body": 40.0, "charm": 30.6}}}, true)
+	if free != null:
+		w["free"] = free
+	w.merge(more, true)
+	main._on_world_state(w)
+
+
+func sent(what: Dictionary) -> int:
+	return main.net.sent.filter(func(s): return s == [OP.PURSUIT, what]).size()
+
+
+func doing(over := {}) -> Dictionary:
+	var d := {"id": "zz_flute", "way": "zz_blow", "st": "do", "m": 12, "n": 1, "k": 1, "spark": 0, "last": null}
+	d.merge(over, true)
+	return {"day": 2, "min": 800, "night": false, "spd": 3, "who": {"qing": d}}
+
+
+func _texts() -> void:
+	var c := {"pursuits": DEMO}
+	var h := T.hobby(c, "zz_flute")
+	check(T.lock(h.ways[1], 1, 20, []) == "2 级" and T.lock(h.ways[1], 2, 20, []) == "", "级数够了才开")
+	check(T.lock(h.ways[2], 5, 20, []) == "-" and T.lock(h.ways[2], 5, 20, ["zz_in"]) == "", "没写由头的条件不满足就不摆")
+	check(T.lock(h.ways[3], 5, 20, []) == "大了才教得了", "写了由头的摆出来灰着")
+	check(T.ways(h, 0, 20, []).map(func(r): return r[0].id) == ["zz_blow", "zz_street", "zz_old"], "能做的在前，不摆的不摆")
+	check(T.next_open(h, 0, 20, []) == [2, ["桥上吹"]], "下一回开什么")
+	check(T.next_open(h, 2, 20, []).is_empty(), "都开了就不写")
+	check(T.gains(h.ways[0]) == "长魅力、心智" and T.gains(h.ways[1]) == "长魅力 · 能挣钱", "长什么：多的在前")
+	check(not T.shown(T.hobby(c, "zz_tooth"), 20, []) and T.shown(h, 20, []), "岁数不到的不摆")
+	check(is_equal_approx(T.span(c, 1), 60.0), "第 1 级到第 2 级要 60")
+	check(is_equal_approx(T.bar(c, [1, 50, 0], 30.0, 12.0), 0.6), "这一轮走过的一半也画上去")
+	check(T.bar(c, [1, 50, 1], 0.0, 12.0) == 1.0 and T.pct_text([1, 50, 1]) == "长大了才上得去", "岁数压着：满着，写明白")
+	check(T.pct_text([3, 40, 0]) == "离 4 级还差 60%" and T.pct_text([10, 0, 0]) == "到顶了", "还差多少")
+	check(T.floats({"xp": 12.0, "s": {"mind": 0.03, "charm": 0.08}}, {"mind": 50.4, "charm": 30.6}).map(func(r): return r[0]) == ["熟练度", "心智"], "满一分的那项归爽感层飘，这里不重飘")
+	var makes := {"makes": [{"id": "a"}, {"id": "b"}, {"id": "c", "again": true}, {"id": "d", "keep": false}]}
+	check(T.makes(makes, [{"by": "qing", "p": "zz", "m": "a"}, {"by": "mei", "p": "zz", "m": "b"}], "qing", "zz") == [1, 1], "做成过几样、还有几样：各算各的，一直能做的不算")
+	check(T.makes_text([1, 1]) == "做成 1 样，还有 1 样" and T.makes_text([0, 0]) == "", "票上那行字")
+	var curve := {"pursuits": {"xp": [30, 90, 180, 310, 480, 710, 1010, 1410, 1940, 2640], "round": 10}}
+	check(T.eta(curve, [3, 40, 0], 0.0, 13.0, 3) == "再有 2 分钟" and T.eta(curve, [3, 95, 0], 0.0, 13.0, 3) == "快了" and T.eta(curve, [10, 0, 0], 0.0, 13.0, 3) == "", "离下一级几分钟")
+	var row := T.shelf([{"by": "qing", "p": "a", "title": "甲", "q": 40}, {"by": "qing", "p": "a", "title": "甲", "q": 70}, {"by": "mei", "p": "a", "title": "甲", "q": 50}], [{"life": 1, "by": "qing", "p": "a", "title": "甲", "q": 90}])
+	check(row.size() == 3 and int(row[1].n) == 2 and int(row[1].work.q) == 70 and int(row[2].work.life) == 1, "攒下的：同一样摆最好的一回，各人的各摆，上辈子的在后头")
+	var order := T.order([[{"id": "a", "lv": 0}, ""], [{"id": "b", "lv": 2}, ""], [{"id": "c", "lv": 9}, "9 级"], [{"id": "d", "lv": 4}, "4 级"]], "a").map(func(r): return r[0].id)
+	check(order == ["a", "b", "d", "c"], "先摆正做着的、做得了的，再摆快开了的")
+	check(T.stars(0) == 1 and T.stars(72) == 4 and T.stars(100) == 5, "几颗星")
+	# 真内容：每样每级都有叫法、每种做法都理得出字
+	var real: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/content.json"))
+	check(T.hobbies(real).size() >= 5, "内容里五条线都有")
+	for it in T.hobbies(real):
+		check(T.LINE_NAME.has(str(it.line)), "没见过的线：%s" % it.line)
+		for lv in range(1, 11):
+			check(T.rank(it, lv) != "" and T.rank(it, lv) != "刚开始", "%s %d 级没有叫法" % [it.name, lv])
+		check(T.lock(it.ways[0], 0, 40, []) != "" or T.gains(it.ways[0]) != "", "%s 的头一种写不出长什么" % it.name)
+
+
+func _run() -> void:
+	_texts()
+	main = load("res://scenes/main.tscn").instantiate()
+	root.add_child(main)
+	await process_frame
+	await process_frame
+	main._start_preview()
+	await process_frame
+	check(not main.hobby.entry.visible, "离线逛逛不摆爱好")
+	main.net = FakeNet.new()
+	main.my_role = "qing"
+	main.names = {"qing": "小满", "mei": "阿蘅"}
+	main.offline_preview = false
+	main.content["pursuits"] = DEMO
+	main.life = {"turn": 60, "persons": {"qing": {"flags": []}, "mei": {"flags": []}}}
+	main._stage_shown = str(load("res://scripts/ui/life_time.gd").at(60).stage)  # 别弹长大的那张卡
+	main.world.age = 20
+	main.modal.visible = false
+	var ui: Control = main.hobby
+	world(null)
+	ui._process(0.1)
+	check(not ui.entry.visible, "旧服务器（没有 free 这一栏）不摆入口")
+	world({})
+	ui._process(0.1)
+	check(ui.entry.visible and not ui.strip.visible, "认得 51 的：入口摆出来，顶上那条不摆")
+	# 挑一样
+	ui.open()
+	check(main.modal.visible and main.modal_body.has_node("FreePick"), "点开是挑的那一页")
+	await process_frame
+	var tickets: Array = main.modal_body.find_children("*", "BaseButton", true, false).filter(func(b): return b is Bits.WayTicket)
+	check(tickets.size() == 3 and tickets[1].disabled and not tickets[0].disabled, "三种做法，没开的点不动")
+	tickets[0].pressed.emit()
+	check(sent({"do": "zz_flute", "way": "zz_blow"}) == 1 and not main.modal.visible, "点一下就开始，页自己合上")
+	# 做着
+	world(doing(), {"zz_flute": [1, 40, 0]})
+	main._process(0.1)
+	ui._process(0.1)
+	check(ui.on() and ui.strip.visible and ui.stop_key.visible and not ui.entry.visible, "停下来了：顶上那条、右下角的按钮")
+	check(not main.action_btn.visible and not main.slot_btn.visible and not main.goal_panel.visible, "平常日子的按钮、关口纸带收着")
+	check(main.world.led and main.world.hush, "人由服务器领着，点位不画")
+	check(is_equal_approx(main.hud.minute, 800.0) and is_equal_approx(main.world.minute, 800.0), "钟走停下来这边的")
+	check(main.world.doing_names == {"qing": "吹长音"}, "头上写做法自己的名字")
+	var b0: float = ui._bar
+	for i in 20:
+		ui._process(0.1)
+	check(ui._bar > b0, "两轮中间条也在往前爬")
+	while main.fx.is_busy():  # 头一回见面那张整屏的卡
+		main.fx._era_tap_at = 0.0
+		main.fx.dismiss()
+		await create_timer(0.3).timeout
+	# 过了一轮
+	var pops: int = main.juice.get_child_count()
+	world(doing({"m": 0, "k": 2, "last": {"xp": 12.0, "s": {"mind": 0.03}, "money": 0, "say": "这一口气长了", "lv": 2, "rank": "成调了", "open": ["桥上吹"],
+		"made": {"title": "一支曲子", "text": "吹完了。", "q": 70, "with": false}}}), {"zz_flute": [2, 3, 0]})
+	check(main.juice.get_child_count() >= pops + 2, "飘熟练度和心智")
+	check(str(ui._say.qing.text) == "这一口气长了", "头上冒一句")
+	ui._process(0.1)
+	check(ui._shown is Bits.LevelUp, "先演升级")
+	ui._shown.pressed.emit()
+	check(sent({"do": "zz_flute", "way": "zz_street"}) == 1, "点升级那张，换成新开的做法")
+	world(doing({"k": 2, "last": {"xp": 12.0, "s": {}}}), {"zz_flute": [2, 3, 0]})
+	var n: int = ui._queue.size()
+	world(doing({"k": 2, "last": {"xp": 12.0, "s": {}, "lv": 2}}), {"zz_flute": [2, 3, 0]})
+	check(ui._queue.size() == n, "同一轮不听第二遍")
+	for i in 30:
+		await process_frame
+	main._toast("楼上有人跟着哼了两句")
+	await create_timer(0.5).timeout  # 它是从下头升上来的
+	check(main.toast.get_global_rect().end.y < ui.go_key.get_global_rect().position.y, "提示条让开「接着往前过」")
+	main.hush_toast()
+	# 停、接着、往前过
+	ui.stop_key.pressed.emit()
+	check(sent({"stop": true}) == 1, "停下")
+	world({"day": 2, "min": 830, "night": false, "spd": 3, "who": {}}, {"zz_flute": [2, 3, 0]})
+	ui._process(0.1)
+	check(not main.world.led and ui.on() and ui.stop_key.title == "接着做", "停了手：岁数还停着，人归自己走，按钮是接着做")
+	ui.stop_key.pressed.emit()
+	check(sent({"do": "zz_flute", "way": "zz_blow"}) == 2, "接着做刚才那样")
+	ui.go_key.pressed.emit()
+	check(sent({"go": true}) == 1, "接着往前过")
+	# 坎
+	var hard := doing()
+	hard.who.qing["wall"] = {"lv": 4, "left": 6, "text": "老是断在同一个地方", "fee": 8}
+	world(hard, {"zz_flute": [3, 91, 0]})
+	ui._process(0.1)
+	check(ui.ask_box.get_child_count() == 4 and ui.strip.sub.contains("6 轮"), "卡住了：三个办法，条上写还要几轮")
+	check(str(ui.ask_box.get_child(2).text).contains("花 8"), "找人教要多少钱写在按钮上")
+	(ui.ask_box.get_child(1) as Button).pressed.emit()
+	check(sent({"wall": "grind"}) == 1 and ui.ask_box.get_child_count() == 0, "点了就收")
+	hard.who.qing.wall["how"] = "grind"
+	world(hard, {"zz_flute": [3, 93, 0]})
+	check(ui.ask_box.get_child_count() == 0, "挑过了不再问")
+	# 有人来问一句：两样挑一样，只问我、答完就收
+	var kn := doing()
+	kn["knock"] = {"role": "mei", "id": "ak_a", "text": "雨下起来了", "options": ["去收", "随它去"]}
+	world(kn, {"zz_flute": [2, 3, 0]})
+	check(ui.ask_box.get_child_count() == 0, "问 TA 的，我这边不摆")
+	kn.knock.role = "qing"
+	world(kn, {"zz_flute": [2, 3, 0]})
+	check(ui.ask_box.get_child_count() == 3, "问我的：一句话两个按钮")
+	(ui.ask_box.get_child(2) as Button).pressed.emit()
+	check(sent({"pick": 1}) == 1 and ui.ask_box.get_child_count() == 0, "点了就收")
+	world(kn, {"zz_flute": [2, 3, 0]})
+	check(ui.ask_box.get_child_count() == 0, "服务器还没撤，也不再摆一遍")
+	kn.erase("knock")
+	kn["visit"] = {"n": 90, "text": "TA 那边的话", "role": "mei"}
+	main.hush_toast()
+	world(kn, {"zz_flute": [2, 3, 0]})
+	check(not main.toast_label.text.contains("TA 那边的话"), "TA 答完的那一句不给我看")
+	# TA 想走、TA 叫我
+	var f := doing()
+	f["ask"] = {"by": "mei", "left": 3, "more": 2}
+	world(f, {"zz_flute": [2, 3, 0]})
+	check(ui.ask_box.get_child_count() == 3, "TA 想走：再待三天、现在就走")
+	(ui.ask_box.get_child(1) as Button).pressed.emit()
+	check(sent({"stay": true}) == 1, "再待三天")
+	world({}, {"zz_flute": [2, 3, 0]})
+	check(not ui.on() and main.world.minute < 600.0 and ui.ask_box.get_child_count() == 0, "接着往前过了：钟回到冻着的那一天")
+	ui.on_msg({"ask": "duo", "by": "mei", "id": "zz_flute", "way": "zz_blow"})
+	check(ui.ask_box.get_child_count() == 3, "TA 叫我一起")
+	(ui.ask_box.get_child(1) as Button).pressed.emit()
+	check(sent({"do": "zz_flute", "way": "zz_blow", "duo": true}) == 1, "坐下一起")
+	ui._process(0.1)
+	check(ui.entry.visible, "入口又回来了")
+	main._leave_world()
+	check(not ui.on() and not ui.entry.visible, "离开河畔里都收掉")
+	if fails == 0:
+		print("✓ unit_free：挑一样就一直做、条往前爬、升级能换、停和接着往前过、两个人商量")
+	main.net.free()
+	main.net = null
+	quit(1 if fails > 0 else 0)

@@ -96,7 +96,7 @@ func _color() -> Color:
 
 ## 日子是不是自己在过
 func auto() -> bool:
-	return bool(_view.get("auto", false)) and Time.get_ticks_msec() >= _mine_until
+	return not m.hobby.on() and bool(_view.get("auto", false)) and Time.get_ticks_msec() >= _mine_until
 
 
 ## 正等着定心思
@@ -123,7 +123,7 @@ func on_world(data: Dictionary) -> void:
 		_wait = LEAD
 	_due = due
 	if m.world != null:
-		m.world.led = auto() or m.walk.following()
+		m.world.led = auto() or m.walk.following() or m.hobby.leads()
 	tag.visible = not _view.is_empty() and (due or _view.get("id") != null) and Unveil.of(m) == Unveil.ALL
 	if tag.visible:
 		_place()
@@ -165,7 +165,7 @@ func take() -> void:
 		return
 	_mine_until = Time.get_ticks_msec() + 900
 	if m.world != null:
-		m.world.led = m.walk.following()
+		m.world.led = m.walk.following() or m.hobby.leads()
 
 
 func give_back() -> void:
@@ -193,8 +193,8 @@ func _covered() -> bool:
 
 
 func _process(delta: float) -> void:
-	if _view.is_empty() or m.world == null or m.offline_preview:
-		return
+	if _view.is_empty() or m.world == null or m.offline_preview or m.hobby.on():
+		return  # 停下来做爱好的时候（pursuit/free_ui.gd）日子冻着，不催、不翻页
 	# 正看着东西：日子先别自己往下走。两边都只告诉一回
 	var hold := _covered()
 	if hold != _held and m.net != null and _view.get("id") != null:

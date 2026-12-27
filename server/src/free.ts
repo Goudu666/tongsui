@@ -35,7 +35,7 @@ interface FreeState {
   why?: { [R in Role]?: string };
   /** 有一个想往前走：过到第几天就走；more 是对方要过几回「再三天」 */
   ask?: { by: Role; due: number; more: number };
-  visit?: { n: number; text: string };
+  visit?: { n: number; text: string; role?: Role };
   nextVisit: number;
   /** 这一阵各自做了几轮、做成了几样，收场那一句用 */
   sum: { [R in Role]: { [id: string]: { n: number; made: number; lv0: number } } };
@@ -244,6 +244,7 @@ function freeTick(s: LifeState, c: Content, min: number, sec: number, spd: numbe
   for (i = 0; i < busy.length; i++) freeStep(s, c, busy[i], min, sec * Math.min(spd, 3), out);
   f.nextVisit -= min;
   if (f.nextVisit <= 0) freeVisit(s, c, busy);
+  freeAskTick(s, c, min / spd);
   return out;
 }
 
@@ -277,6 +278,12 @@ function freeStep(s: LifeState, c: Content, role: Role, min: number, walk: numbe
     d.n++;
     d.k++;
     d.last = got.t;
+    // 作品的那一条跟着送过去：长卷还没到，画画的卡这会儿就要照着它画
+    var w = got.t.made && s.works && s.works.length ? s.works[s.works.length - 1] : null;
+    if (got.t.made && w && w.by === role && w.turn === s.turn && w.title === got.t.made.title) {
+      got.t.made.work = { id: w.id, p: w.p, m: w.m, by: w.by, with: w.with, age: w.age, turn: w.turn, title: w.title, q: w.q, at: w.at };
+      if (w.tag) got.t.made.work.tag = w.tag;
+    }
     if (got.t.say) d.said = got.t.say;
     f.sum[role][d.id].n++;
     if (got.t.made && got.t.made.won !== false) f.sum[role][d.id].made++;
@@ -377,11 +384,18 @@ function freeView(s: LifeState, c: Content): any {
     var m = way && pursuitNext(s, r, way, e || { xp: 0, n: 0, lv: 0, from: 0 });
     who[r] = { id: d.id, way: d.way, st: f.night > 0 ? "sleep" : d.st, m: d.st === "do" ? Math.floor(d.m) : 0, n: d.n, k: d.k, spark: d.spark, last: d.last || null };
     if (d.self) who[r].self = true;
+    var wall = wallView(s, c, r, d.id, e);
+    if (wall) who[r].wall = wall;
+    var vs = s.versus && s.versus[d.id], hurt = s.persons![r].sport && s.persons![r].sport!.hurt;
+    if (vs && vs.n) who[r].vs = [vs[r], vs[lifeOther(r)]];
+    if (hurt && c.sport && c.sport.hurts[hurt.at]) who[r].hurt = [c.sport.hurts[hurt.at].name, hurt.left];
     if (m) who[r].make = [m.title, Math.floor((((e && e.wip && e.wip[m.id]) || 0) / m.rounds) * 100), m.rounds];
   }
   var out: any = { day: f.day, min: Math.floor(f.min), night: f.night > 0, who: who };
   if (f.ask) out.ask = { by: f.ask.by, left: Math.max(0, f.ask.due - f.day), more: FREE_MORE - f.ask.more };
   if (f.visit) out.visit = f.visit;
+  var knock = freeAskView(s, c);
+  if (knock) out.knock = knock;
   if (f.why) out.why = f.why;
   return out;
 }
@@ -408,4 +422,5 @@ function freeRepair(s: LifeState, c: Content, notes: string[]): void {
     var d = f.who[ROLES[i]], def = d && pursuitFind(c, d.id);
     if (d && (!def || !pursuitWay(def, d.way))) { freeStop(s, ROLES[i]); notes.push("free." + ROLES[i] + " 正做的 " + d.id + "/" + d.way + " 已不存在，停手"); }
   }
+  if (s.free && f.knock && !freeAskOf(c, f.knock.id)) { delete f.knock; notes.push("free.knock 问的那件已不存在，撤了"); }
 }

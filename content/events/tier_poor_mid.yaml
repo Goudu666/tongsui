@@ -104,7 +104,7 @@
   kind: solo
   stage: young
   weight: 4
-  requires: { minAge: 23, maxAge: 28, flags: [send_home], notFlags: [no_job, laid_off] }
+  requires: { minAge: 23, maxAge: 28, flags: [send_home], notFlags: [no_job, laid_off, grad, phd] }
   title: 多出来的那点
   text: 干到第二年，工钱头一回涨了。你在灯底下算：照说好的，多出来的里头有一份是家里的。
   options:

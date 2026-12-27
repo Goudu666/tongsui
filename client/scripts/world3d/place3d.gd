@@ -193,6 +193,45 @@ func _lathe_into(st: SurfaceTool, base: Vector3, prof: Array, col: Color, seg: i
 				st.add_vertex(v[q][0])
 
 
+## 放样：一串椭圆首尾连起来（牲口的身子、脖子、腿）。rings = [[圆心, 半轴一, 半轴二], …]，都写在自己的坐标里，再按 xf 摆
+func loft(rings: Array, col: Color, xf := Transform3D.IDENTITY, seg := 10, key := "c") -> void:
+	_loft_into(_tool(key), rings, col, xf, seg, 0.0)
+	var c: Vector3 = xf * (rings[0][0] as Vector3)
+	if _hull_ok(key, c.z, Vector3(0.4, 0.4, 0.4)):
+		_loft_into(_hull_tool(), rings, col, xf, seg, HULL_W)
+
+
+func _loft_into(st: SurfaceTool, rings: Array, col: Color, xf: Transform3D, seg: int, grow: float) -> void:
+	st.set_uv(Vector2.ZERO)
+	var pts: Array = []
+	for g: Array in rings:
+		var u: Vector3 = g[1]
+		var v: Vector3 = g[2]
+		var row: Array = []
+		for i in seg:
+			var a := TAU * i / seg
+			var out := (u.normalized() * cos(a) / maxf(u.length(), 0.001) + v.normalized() * sin(a) / maxf(v.length(), 0.001)).normalized()
+			row.append([xf * ((g[0] as Vector3) + u * cos(a) + v * sin(a) + out * grow), (xf.basis * out).normalized()])
+		pts.append(row)
+	var put := func(a: Array, b2: Array, c: Array) -> void:
+		var face: Vector3 = ((b2[0] as Vector3) - a[0]).cross((c[0] as Vector3) - a[0])
+		var order := [a, b2, c] if face.dot((a[1] as Vector3) + b2[1] + c[1]) < 0.0 else [a, c, b2]
+		for q: Array in order:
+			st.set_color(col)
+			st.set_normal(q[1])
+			st.add_vertex(q[0])
+	for k in pts.size() - 1:
+		for i in seg:
+			var n := (i + 1) % seg
+			put.call(pts[k][i], pts[k][n], pts[k + 1][n])
+			put.call(pts[k][i], pts[k + 1][n], pts[k + 1][i])
+	for e: Array in [[0, 1], [pts.size() - 1, pts.size() - 2]]:   # 两头封上
+		var c: Vector3 = xf * (rings[e[0]][0] as Vector3)
+		var out: Vector3 = (c - xf * (rings[e[1]][0] as Vector3)).normalized()
+		for i in seg:
+			put.call([c, out], [pts[e[0]][i][0], out], [pts[e[0]][(i + 1) % seg][0], out])
+
+
 ## 圆弧上的点（拱门、拱窗的上半截）：从右到左
 static func arc(cx: float, cy: float, rx: float, ry: float, n := 10, a0 := 0.0, a1 := PI) -> Array:
 	var out: Array = []

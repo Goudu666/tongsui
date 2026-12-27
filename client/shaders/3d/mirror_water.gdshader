@@ -9,6 +9,7 @@ global uniform float g_snow;
 uniform sampler2D screen : hint_screen_texture, repeat_disable, filter_linear;
 uniform sampler2D depth_tex : hint_depth_texture, repeat_disable, filter_nearest;
 uniform vec3 deep : source_color = vec3(0.05, 0.17, 0.24);
+uniform float murk = 0.0;     // 水自己的颜色压过倒影几成（沙漠里那弯泉：照着一山黄沙，水还得是青的）
 uniform vec3 sky_hor : source_color = vec3(0.78, 0.84, 0.9);
 uniform vec3 sky_top : source_color = vec3(0.32, 0.52, 0.82);
 uniform vec3 glint : source_color = vec3(1.0, 0.95, 0.85);
@@ -61,7 +62,7 @@ void fragment() {
 	vec3 c = mix(sky, img, hit);
 	// 越往脚底下看越看见水自己的颜色
 	float fres = mix(0.42, 0.93, pow(1.0 - clamp(-ray.y, 0.0, 1.0), 3.0));
-	c = mix(deep * mix(1.0, 0.75, g_night), c, fres);
+	c = mix(deep * mix(1.0, 0.75, g_night), c, fres * (1.0 - murk));
 	// 亮的一丝丝
 	float line = smoothstep(0.30, 0.46, noise(vec2(wpos.x * 0.9 - TIME * 0.25, wpos.z * 5.5)) * noise(vec2(wpos.x * 0.21, wpos.z * 1.1 + TIME * 0.1)));
 	c = mix(c, mix(c, sky_hor, 0.5), line * 0.45 * (1.0 - ice) * near);

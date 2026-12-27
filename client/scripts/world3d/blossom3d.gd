@@ -5,7 +5,6 @@ extends "res://scripts/world3d/shore3d.gd"
 ## 树两种样子，用 MultiMesh 摆（_grove）；每种树四件：枝干、春天的花、夏秋的叶、冬天的梅。
 
 const BLOSSOM := preload("res://shaders/3d/blossom.gdshader")
-const FIELD := preload("res://shaders/3d/flower_field.gdshader")
 const LANE := 7.6                ## 林荫道当中
 const POND := 25.6               ## 荷塘左岸
 const BANK := -2.7               ## 塘的近岸

@@ -24,10 +24,16 @@ uniform vec3 brick : source_color = vec3(0.86, 0.76, 0.58);
 uniform float thick = 0.0085;   // 空气多厚
 uniform float mist_y = -6.0;    // 雾到多高
 uniform float snow_min = 0.0;   // 高山上的雪不等今天下不下
+uniform float turf = 0.0;       // 1：坡上是草不是树，不画一颗颗的树冠，只有大片的深浅
+uniform float dune = 0.0;       // 1：沙山。脊像刀刃，朝太阳的一面整片亮、背着的一面整片暗，不管太阳多高
 uniform float lit_wall = 0.0;   // 夜里城墙上的灯亮几成
+
+uniform float flip = 0.0;       // 1：这一份是翻在水里的倒影，明暗、雾、颜色都照岸上那座的算
+uniform float flip_at = 0.0;    // 水面多高
 
 varying vec3 wp;
 varying vec3 wn;
+varying float crest;   // 沙山：朝着太阳几成 × 离脊多远（COLOR.g），过零的地方正好在脊上，明暗的边才不锯齿
 
 float h2(vec2 p) {
 	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -44,6 +50,11 @@ float n2(vec2 p) {
 void vertex() {
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wn = normalize(mat3(MODEL_MATRIX) * NORMAL);
+	if (flip > 0.5) {
+		wp.y = 2.0 * flip_at - wp.y;
+		wn.y = -wn.y;
+	}
+	crest = (dot(wn.xz, vec2(to_sun.x < 0.0 ? -0.95 : 0.95, -0.31)) + 0.06) * COLOR.g;
 }
 
 vec3 leaves(vec2 at, float roll) {
@@ -62,7 +73,7 @@ void fragment() {
 	float dip = COLOR.b;
 	if (COLOR.a > 0.75) {
 		// 山：远看是一颗颗挨着的树冠，近处的坡上再压真的树
-		float fine = 1.0 - smoothstep(70.0, 190.0, d);
+		float fine = (1.0 - smoothstep(70.0, 190.0, d)) * (1.0 - turf);
 		vec2 q = wp.xz * 0.52;
 		vec2 c0 = floor(q);
 		float best = 9.0;
@@ -85,10 +96,22 @@ void fragment() {
 		float crown = clamp(1.0 - best, 0.0, 1.0);
 		base = leaves(wp.xz, mix(0.5, roll, fine));
 		vec3 bump = normalize(n + vec3(to.x, 0.0, to.y) * 0.85 * fine * COLOR.r);
-		float stone = smoothstep(0.25, 0.75, COLOR.g + (n2(wp.xz * 0.35 + wp.y) - 0.5) * 0.7);
+		if (turf > 0.0) {   // 风在草上走：一道一道的，近处看得见，远处化掉
+			float comb = n2(vec2(wp.x * 0.16 + wp.z * 0.10, wp.z * 0.62));
+			base *= 1.0 + turf * mix(0.16, 0.05, dune) * (step(0.52, comb) - 0.5) * (1.0 - smoothstep(40.0, 130.0, d));
+		}
+		float stone = smoothstep(0.25, 0.75, COLOR.g + (n2(wp.xz * 0.35 + wp.y) - 0.5) * 0.7) * (1.0 - turf);
 		vec3 rk = rock * (0.82 + 0.3 * n2(vec2(wp.x + wp.z, wp.y * 2.6) * 0.8));
 		base = mix(base * mix(1.0, 0.72 + 0.42 * smoothstep(0.0, 0.55, crown), fine), rk, stone);
 		lit = smoothstep(-0.06, 0.20, dot(mix(bump, n, stone), to_sun));
+		if (dune > 0.0) {
+			// 当太阳偏在后头一点：正对着人的坡是分界，脊两边才一亮一暗。沙纹：坡越陡越密，顺着坡横着走，背光那面看不见
+			lit = smoothstep(-0.012, 0.012, crest);
+			float side = dot(n.xz, vec2(to_sun.x < 0.0 ? -0.95 : 0.95, -0.31));
+			float rip = sin((wp.y * 7.0 + n2(wp.xz * 0.35) * 5.0 + n2(wp.xz * 0.09) * 9.0));
+			base *= 1.0 + 0.07 * smoothstep(0.35, 0.60, rip) * smoothstep(0.02, 0.16, 1.0 - n.y) * lit * (1.0 - smoothstep(22.0, 75.0, d));
+			base = mix(base, leaf_b * 1.06, smoothstep(0.10, 0.34, side) * 0.55);
+		}
 	} else if (COLOR.a > 0.25) {
 		base = brick * mix(1.06, 0.80, COLOR.r) * (0.9 + 0.2 * n2(wp.xz * 1.7 + wp.y * 3.0));
 		base = mix(base, INK * 1.6, step(0.9, COLOR.r));
@@ -103,7 +126,11 @@ void fragment() {
 	float cover = smoothstep(0.55 - 0.35 * sn, 0.80 - 0.25 * sn, n.y + (n2(wp.xz * 0.5) - 0.5) * 0.35) * smoothstep(0.02, 0.35, sn);
 	cover *= COLOR.a < 0.25 ? 1.0 - 0.75 * smoothstep(0.22, 0.48, COLOR.b) : 1.0;   // 树底下那圈雪落不着，露着本来的颜色
 	base = mix(base, vec3(0.93, 0.95, 0.99), cover * (COLOR.a > 0.25 && COLOR.a < 0.75 ? 0.8 : 0.92));
-	vec3 c = base * mix(shade * 1.12, key, lit) * (1.0 - 0.42 * dip);
+	vec3 c = base * mix(shade * mix(vec3(1.12), vec3(1.14, 1.00, 1.30), dune), key, lit) * (1.0 - 0.42 * dip);
+	if (dune > 0.0) {
+		c *= mix(1.0, 0.80, dune * smoothstep(-8.5, -4.8, wp.z));                                        // 跟前的沙地在云影里，接过来别有一道硬边
+		c = mix(c, dot(c, vec3(0.3, 0.6, 0.1)) * vec3(0.66, 0.74, 1.45), 0.75 * g_night * dune);          // 月亮底下的沙是蓝的
+	}
 	// 城墙上一溜灯：夜里顺着山脊亮一条
 	if (lit_wall > 0.0 && COLOR.a > 0.25 && COLOR.a < 0.75) {
 		c += vec3(1.0, 0.62, 0.26) * lit_wall * (0.55 * smoothstep(0.35, 1.0, n2(vec2(wp.x + wp.z, wp.y) * 0.9)) + 0.25) * (1.0 - step(0.9, COLOR.r));
@@ -116,6 +143,7 @@ void fragment() {
 	float deep = 1.0 - exp(-max(d - 14.0, 0.0) * thick);
 	float low = (1.0 - smoothstep(mist_y - 1.0, mist_y + 7.0, wp.y)) * smoothstep(18.0, 60.0, d) * 0.65;
 	deep *= COLOR.a > 0.25 && COLOR.a < 0.75 ? 0.72 : 1.0;   // 城墙是看点，淡得慢一点
+	deep *= 1.0 - 0.45 * dune * lit;                           // 沙山晒着的那面留住金黄，暗面照样往紫里化
 	c = mix(c, air, clamp(max(deep, 0.0) + low * (1.0 - deep), 0.0, 0.96));
 	ALBEDO = c;
 }

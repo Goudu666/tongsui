@@ -1,0 +1,50 @@
+# 月牙泉：坐两天火车往西。三面沙山围着一弯水，风吹了几千年也没把它埋掉。
+# 白天骑骆驼、滑沙，傍晚爬上沙山看日落，夜里躺着看银河。听沙子、看日落不要钱。写法见 building.yaml 文件头。
+
+id: dunes
+name: 月牙泉
+width: 3400
+unlock: { minAge: 8 }
+
+areas:
+  - { id: du_gate, name: 路口的老胡杨, span: [ 0, 800 ], floor: 0 }
+  - { id: du_shade, name: 卖杏皮水的凉棚, span: [ 800, 1600 ], floor: 0 }
+  - { id: du_lake, name: 泉边, span: [ 1600, 2100 ], floor: 0 }
+  - { id: du_slope, name: 沙山脚下, span: [ 2100, 3400 ], floor: 0 }
+
+exits:
+  - { id: to_station, at: 120, to: station, arrive: 2340, label: 坐火车回家, ride: 240 }
+
+spots:
+  - { id: du_tree, at: 560, area: du_gate, actions: [ sand_listen, chat ] }
+  - { id: du_table, at: 1150, area: du_shade, actions: [ apricot_water, chat ] }
+  - { id: du_water, at: 1800, area: du_lake, actions: [ dune_sunset, sand_stars, sand_listen ] }
+  - { id: du_camel, at: 2400, area: du_slope, actions: [ camel_ride, chat ] }
+  - { id: du_board, at: 3060, area: du_slope, actions: [ sand_slide, dune_sunset ] }
+
+npcs:
+  - id: du_seller
+    name: 卖杏皮水的
+    at: 1400
+    slots: [ morning, am, pm, evening ]
+    lines:
+      childhood:
+        - 慢点喝，冰的。喝急了脑门疼。
+      default:
+        - 杏干是自家晒的，喝完再给你添半杯。
+  - id: du_driver
+    name: 牵骆驼的
+    at: 2670
+    slots: [ morning, am, pm, evening ]
+    lines:
+      childhood:
+        - 它起来的时候先抬后腿，抓紧前头。
+      old:
+        - 您慢着，这头最稳，驮过九十岁的。
+      default:
+        - 骆驼不咬人，它就是嘴闲不住。
+
+art: |
+  三面沙山，脊像刀刃一样弯着往上走，一面晒得发亮，一面是紫的。山围着一弯月牙形的水，水边一圈芦苇，对岸一座飞檐翘角的楼阁。
+  跟前一片踩实了的沙地，路口立着一棵老胡杨，秋天黄得发亮。条纹布的凉棚底下铺着红毡子，台子上三只大玻璃罐装着杏皮水。
+  两头骆驼卧着，一头站着，鞍子上搭着花毯子。沙脊上远远走过去一队骆驼。夜里没有灯，天上一条银河。

@@ -1128,6 +1128,107 @@ actions:
     needs: { energy: -7, mood: 2 }
     stats: { mind: 0.24 }
     together: { needs: { mood: 5 }, bond: { close: 1 }, text: 一个报数，一个往本子上写。念到最后一个，瓶子里的水变了颜色。 }
+  # 草原（steppe.yaml）：绕敖包、刷马、看星星不要钱
+  - id: milk_tea
+    label: 喝碗奶茶
+    minutes: 30
+    money: -5
+    needs: { mood: 8, hunger: 8, energy: 4 }
+    together: { needs: { mood: 6 }, bond: { close: 1 }, text: 咸的。TA 头一口愣住，第二口就慢了，第三口问还有没有。 }
+  - id: grass_cloud
+    label: 看坡上的云
+    minutes: 40
+    requires: { hours: [360, 1140] }
+    needs: { mood: 12, energy: 2 }
+    together: { needs: { mood: 7 }, bond: { close: 2 }, text: 你说那朵像羊，TA 说像碗。等说明白了，它已经飘成别的了。 }
+  - id: star_count
+    label: 坐火边数星星
+    minutes: 40
+    requires: { minAge: 6, hours: [1170, 1440] }
+    needs: { mood: 13, energy: 3 }
+    together: { needs: { mood: 8 }, bond: { close: 2 }, text: 你数左边，TA 数右边，数到当中那条河，谁也分不清是谁的了。 }
+  - id: horse_brush
+    label: 给马刷刷毛
+    minutes: 30
+    needs: { mood: 9, energy: -4 }
+    stats: { body: 0.10 }
+    together: { needs: { mood: 6 }, bond: { close: 1 }, text: 一人刷一边，刷到脖子底下碰着手。马打了个响鼻，像在笑。 }
+  - id: ovoo_round
+    label: 绕敖包走三圈
+    minutes: 30
+    needs: { mood: 11 }
+    together: { needs: { mood: 7 }, bond: { close: 2 }, text: 一圈放一块石头。放到第三块，你们都没说许了什么，走得比头一圈慢。 }
+  # 漓江（lijiang.yaml）：给山起名字、看渔火不要钱
+  - id: hill_name
+    label: 给山起名字
+    minutes: 40
+    needs: { mood: 11 }
+    stats: { mind: 0.08 }
+    together: { needs: { mood: 7 }, bond: { close: 2 }, text: 你说那座像骆驼，TA 说像你犯困。两个名字都记下了。 }
+  - id: raft_ride
+    label: 坐竹筏漂一段
+    minutes: 60
+    money: -12
+    requires: { hours: [360, 1110] }
+    needs: { mood: 15, energy: -3 }
+    together: { needs: { mood: 8 }, bond: { close: 2 }, text: 筏子拐过一个弯，两个人一块儿不说话了。水从脚底下过去，凉的。 }
+  - id: li_fish
+    label: 借根竿子钓鱼
+    minutes: 60
+    requires: { hours: [330, 1170] }
+    needs: { mood: 9, energy: -4 }
+    together: { needs: { mood: 6 }, bond: { close: 1 }, text: 钓了一个钟头，鱼鹰倒叼上来三条。你们谁也没比过它。 }
+  - id: rice_noodle
+    label: 吃碗米粉
+    minutes: 30
+    money: -4
+    needs: { hunger: 26, mood: 6 }
+    together: { needs: { mood: 5 }, bond: { close: 1 }, text: TA 把花生米全挑给你，你把锅烧肉夹过去一片。 }
+  - id: fisher_lamp
+    label: 看江上的渔火
+    minutes: 40
+    requires: { hours: [1110, 1440] }
+    needs: { mood: 13 }
+    together: { needs: { mood: 8 }, bond: { close: 2 }, text: 数到第四盏，有一盏动了。你们跟着它走到看不见。 }
+  # 月牙泉（dunes.yaml）：听沙子、看日落、看星星不要钱
+  - id: sand_listen
+    label: 趴下听沙子响
+    minutes: 30
+    needs: { mood: 11 }
+    stats: { mind: 0.08 }
+    together: { needs: { mood: 7 }, bond: { close: 2 }, text: 两个人耳朵贴着沙子，谁也没听见。TA 说听见了，是你在笑。 }
+  - id: apricot_water
+    label: 喝杯杏皮水
+    minutes: 20
+    money: -6
+    needs: { hunger: 8, mood: 8, energy: 4 }
+    together: { needs: { mood: 5 }, bond: { close: 1 }, text: 一杯酸得眯眼，一杯甜得发愣。换着喝，正好。 }
+  - id: camel_ride
+    label: 骑骆驼走一圈
+    minutes: 60
+    money: -20
+    requires: { hours: [360, 1170] }
+    needs: { mood: 15, energy: -4 }
+    together: { needs: { mood: 8 }, bond: { close: 2 }, text: TA 骑前头那匹，一路回头看你掉没掉下来。 }
+  - id: sand_slide
+    label: 滑沙
+    minutes: 40
+    money: -8
+    requires: { hours: [360, 1170] }
+    needs: { mood: 15, energy: -9 }
+    together: { needs: { mood: 8 }, bond: { close: 2 }, text: 滑到底，两个人鞋里各倒出半斤沙子，比了比，你多。 }
+  - id: dune_sunset
+    label: 等沙山上的日落
+    minutes: 50
+    requires: { hours: [990, 1200] }
+    needs: { mood: 14 }
+    together: { needs: { mood: 8 }, bond: { close: 2 }, text: 太阳下去的时候，沙山从中间分成两半，一半金一半紫。你们坐在那条线上。 }
+  - id: sand_stars
+    label: 躺在沙子上看银河
+    minutes: 60
+    requires: { hours: [1200, 1440] }
+    needs: { mood: 15, energy: 5 }
+    together: { needs: { mood: 9 }, bond: { close: 2 }, text: 沙子还留着白天的热。躺着看天，看久了觉得是自己在往上掉。 }
   # 花堤（blossom.yaml）：看花、荡秋千不要钱
   - id: lane_stroll
     label: 往林荫道里走走

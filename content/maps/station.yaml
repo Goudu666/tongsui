@@ -16,6 +16,9 @@ exits:
   - { id: to_hotel, at: 1080, to: hotel, arrive: 300, label: 过马路去河口饭店 }
   - { id: to_greatwall, at: 3300, to: greatwall, arrive: 120, label: 坐火车去爬长城, ride: 120 }
   - { id: to_snowtown, at: 2600, to: snowtown, arrive: 160, label: 坐火车进山看雪, ride: 120 }
+  - { id: to_steppe, at: 3080, to: steppe, arrive: 160, label: 坐火车去看草原, ride: 120 }
+  - { id: to_lijiang, at: 2080, to: lijiang, arrive: 160, label: 坐火车往南去漓江, ride: 180 }
+  - { id: to_dunes, at: 2340, to: dunes, arrive: 160, label: 坐火车往西去月牙泉, ride: 240 }
 
 spots:
   - { id: station_bench, at: 330, area: station_hall, actions: [ wait_sit, chat ] }

@@ -1,0 +1,48 @@
+# 漓江：坐一天一夜火车往南。山一座一座从平地上拔起来，江照着它们，拐到山后头去。
+# 白天坐竹筏、钓鱼，傍晚看渔火。认山、看灯不要钱。写法见 building.yaml 文件头。
+
+id: lijiang
+name: 漓江边
+width: 3400
+unlock: { minAge: 8 }
+
+areas:
+  - { id: li_bamboo, name: 凤尾竹底下, span: [ 0, 1000 ], floor: 0 }
+  - { id: li_pier, name: 竹码头, span: [ 1000, 2000 ], floor: 0 }
+  - { id: li_stall, name: 米粉摊跟前, span: [ 2000, 3400 ], floor: 0 }
+
+exits:
+  - { id: to_station, at: 120, to: station, arrive: 2000, label: 坐火车回家, ride: 180 }
+
+spots:
+  - { id: li_bench, at: 630, area: li_bamboo, actions: [ hill_name, chat ] }
+  - { id: li_raft, at: 1240, area: li_pier, actions: [ raft_ride, li_fish ] }
+  - { id: li_view, at: 1760, area: li_pier, actions: [ fisher_lamp, hill_name ] }
+  - { id: li_table, at: 2690, area: li_stall, actions: [ rice_noodle, chat ] }
+
+npcs:
+  - id: li_boatman
+    name: 撑筏的老人
+    at: 1440
+    slots: [ morning, am, pm, evening ]
+    lines:
+      childhood:
+        - 鱼鹰脖子上那根绳，是叫它别吃独食。
+      old:
+        - 我撑了五十年，山还是没认全。
+      default:
+        - 坐稳，手别伸水里。伸也行，凉快。
+  - id: li_noodle
+    name: 卖米粉的
+    at: 2260
+    slots: [ morning, am, pm, evening ]
+    lines:
+      childhood:
+        - 小孩少放辣，自己夹酸豆角。
+      default:
+        - 先拌着吃，剩一口再加汤。
+
+art: |
+  一座一座圆头的石山从平地上立起来，近的青，远的蓝，再远的化在天里。江面平得像玻璃，山在水里又长一遍。
+  江边一丛丛凤尾竹，梢头弯到水上。竹子搭的码头，泊着两条筏头往上翘的竹筏，竿子上站着鱼鹰。
+  茅草棚子底下一口大锅、几摞碗，挂一块红招牌；滩上站着一头水牛。天黑以后江上几点渔火。

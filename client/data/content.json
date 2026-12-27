@@ -1,5 +1,5 @@
 {
- "version": "c3da018b807f",
+ "version": "e606d2114c9d",
  "drama": {
   "recall": {
    "letter": {
@@ -161342,6 +161342,471 @@
     "menu": false
    },
    {
+    "id": "milk_tea",
+    "label": "喝碗奶茶",
+    "minutes": 30,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 8,
+     "hunger": 8,
+     "energy": 4
+    },
+    "stats": {},
+    "money": -5,
+    "together": {
+     "needs": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "咸的。TA 头一口愣住，第二口就慢了，第三口问还有没有。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "grass_cloud",
+    "label": "看坡上的云",
+    "minutes": 40,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "hours": [
+      360,
+      1140
+     ]
+    },
+    "needs": {
+     "mood": 12,
+     "energy": 2
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 7
+     },
+     "bond": {
+      "close": 2
+     },
+     "text": "你说那朵像羊，TA 说像碗。等说明白了，它已经飘成别的了。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "star_count",
+    "label": "坐火边数星星",
+    "minutes": 40,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "minAge": 6,
+     "hours": [
+      1170,
+      1440
+     ]
+    },
+    "needs": {
+     "mood": 13,
+     "energy": 3
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 8
+     },
+     "bond": {
+      "close": 2
+     },
+     "text": "你数左边，TA 数右边，数到当中那条河，谁也分不清是谁的了。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "horse_brush",
+    "label": "给马刷刷毛",
+    "minutes": 30,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 9,
+     "energy": -4
+    },
+    "stats": {
+     "body": 0.1
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "一人刷一边，刷到脖子底下碰着手。马打了个响鼻，像在笑。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "ovoo_round",
+    "label": "绕敖包走三圈",
+    "minutes": 30,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 11
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 7
+     },
+     "bond": {
+      "close": 2
+     },
+     "text": "一圈放一块石头。放到第三块，你们都没说许了什么，走得比头一圈慢。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "hill_name",
+    "label": "给山起名字",
+    "minutes": 40,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 11
+    },
+    "stats": {
+     "mind": 0.08
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 7
+     },
+     "bond": {
+      "close": 2
+     },
+     "text": "你说那座像骆驼，TA 说像你犯困。两个名字都记下了。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "raft_ride",
+    "label": "坐竹筏漂一段",
+    "minutes": 60,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "hours": [
+      360,
+      1110
+     ]
+    },
+    "needs": {
+     "mood": 15,
+     "energy": -3
+    },
+    "stats": {},
+    "money": -12,
+    "together": {
+     "needs": {
+      "mood": 8
+     },
+     "bond": {
+      "close": 2
+     },
+     "text": "筏子拐过一个弯，两个人一块儿不说话了。水从脚底下过去，凉的。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "li_fish",
+    "label": "借根竿子钓鱼",
+    "minutes": 60,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "hours": [
+      330,
+      1170
+     ]
+    },
+    "needs": {
+     "mood": 9,
+     "energy": -4
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "钓了一个钟头，鱼鹰倒叼上来三条。你们谁也没比过它。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "rice_noodle",
+    "label": "吃碗米粉",
+    "minutes": 30,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "hunger": 26,
+     "mood": 6
+    },
+    "stats": {},
+    "money": -4,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "TA 把花生米全挑给你，你把锅烧肉夹过去一片。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "fisher_lamp",
+    "label": "看江上的渔火",
+    "minutes": 40,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "hours": [
+      1110,
+      1440
+     ]
+    },
+    "needs": {
+     "mood": 13
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 8
+     },
+     "bond": {
+      "close": 2
+     },
+     "text": "数到第四盏，有一盏动了。你们跟着它走到看不见。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "sand_listen",
+    "label": "趴下听沙子响",
+    "minutes": 30,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 11
+    },
+    "stats": {
+     "mind": 0.08
+    },
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 7
+     },
+     "bond": {
+      "close": 2
+     },
+     "text": "两个人耳朵贴着沙子，谁也没听见。TA 说听见了，是你在笑。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "apricot_water",
+    "label": "喝杯杏皮水",
+    "minutes": 20,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "hunger": 8,
+     "mood": 8,
+     "energy": 4
+    },
+    "stats": {},
+    "money": -6,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "一杯酸得眯眼，一杯甜得发愣。换着喝，正好。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "camel_ride",
+    "label": "骑骆驼走一圈",
+    "minutes": 60,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "hours": [
+      360,
+      1170
+     ]
+    },
+    "needs": {
+     "mood": 15,
+     "energy": -4
+    },
+    "stats": {},
+    "money": -20,
+    "together": {
+     "needs": {
+      "mood": 8
+     },
+     "bond": {
+      "close": 2
+     },
+     "text": "TA 骑前头那匹，一路回头看你掉没掉下来。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "sand_slide",
+    "label": "滑沙",
+    "minutes": 40,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "hours": [
+      360,
+      1170
+     ]
+    },
+    "needs": {
+     "mood": 15,
+     "energy": -9
+    },
+    "stats": {},
+    "money": -8,
+    "together": {
+     "needs": {
+      "mood": 8
+     },
+     "bond": {
+      "close": 2
+     },
+     "text": "滑到底，两个人鞋里各倒出半斤沙子，比了比，你多。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "dune_sunset",
+    "label": "等沙山上的日落",
+    "minutes": 50,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "hours": [
+      990,
+      1200
+     ]
+    },
+    "needs": {
+     "mood": 14
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 8
+     },
+     "bond": {
+      "close": 2
+     },
+     "text": "太阳下去的时候，沙山从中间分成两半，一半金一半紫。你们坐在那条线上。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "sand_stars",
+    "label": "躺在沙子上看银河",
+    "minutes": 60,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {
+     "hours": [
+      1200,
+      1440
+     ]
+    },
+    "needs": {
+     "mood": 15,
+     "energy": 5
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 9
+     },
+     "bond": {
+      "close": 2
+     },
+     "text": "沙子还留着白天的热。躺着看天，看久了觉得是自己在往上掉。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
     "id": "lane_stroll",
     "label": "往林荫道里走走",
     "minutes": 40,
@@ -164637,6 +165102,48 @@
      "minAge": 6
     },
     "far": false
+   },
+   {
+    "id": "steppe",
+    "name": "草原",
+    "index": 35,
+    "top": 70000,
+    "width": 3400,
+    "floors": [
+     70760
+    ],
+    "unlock": {
+     "minAge": 8
+    },
+    "far": false
+   },
+   {
+    "id": "lijiang",
+    "name": "漓江边",
+    "index": 36,
+    "top": 72000,
+    "width": 3400,
+    "floors": [
+     72760
+    ],
+    "unlock": {
+     "minAge": 8
+    },
+    "far": false
+   },
+   {
+    "id": "dunes",
+    "name": "月牙泉",
+    "index": 37,
+    "top": 74000,
+    "width": 3400,
+    "floors": [
+     74760
+    ],
+    "unlock": {
+     "minAge": 8
+    },
+    "far": false
    }
   ],
   "zones": [
@@ -165189,6 +165696,70 @@
     "owner": "mei"
    },
    {
+    "id": "du_gate",
+    "name": "路口的老胡杨",
+    "scene": "dunes",
+    "floor": 0,
+    "span": [
+     0,
+     800
+    ],
+    "rect": [
+     0,
+     74360,
+     800,
+     420
+    ]
+   },
+   {
+    "id": "du_shade",
+    "name": "卖杏皮水的凉棚",
+    "scene": "dunes",
+    "floor": 0,
+    "span": [
+     800,
+     1600
+    ],
+    "rect": [
+     800,
+     74360,
+     800,
+     420
+    ]
+   },
+   {
+    "id": "du_lake",
+    "name": "泉边",
+    "scene": "dunes",
+    "floor": 0,
+    "span": [
+     1600,
+     2100
+    ],
+    "rect": [
+     1600,
+     74360,
+     500,
+     420
+    ]
+   },
+   {
+    "id": "du_slope",
+    "name": "沙山脚下",
+    "scene": "dunes",
+    "floor": 0,
+    "span": [
+     2100,
+     3400
+    ],
+    "rect": [
+     2100,
+     74360,
+     1300,
+     420
+    ]
+   },
+   {
     "id": "fair_gate",
     "name": "口子上",
     "scene": "fair",
@@ -165537,6 +166108,54 @@
      1100,
      42360,
      1900,
+     420
+    ]
+   },
+   {
+    "id": "li_bamboo",
+    "name": "凤尾竹底下",
+    "scene": "lijiang",
+    "floor": 0,
+    "span": [
+     0,
+     1000
+    ],
+    "rect": [
+     0,
+     72360,
+     1000,
+     420
+    ]
+   },
+   {
+    "id": "li_pier",
+    "name": "竹码头",
+    "scene": "lijiang",
+    "floor": 0,
+    "span": [
+     1000,
+     2000
+    ],
+    "rect": [
+     1000,
+     72360,
+     1000,
+     420
+    ]
+   },
+   {
+    "id": "li_stall",
+    "name": "米粉摊跟前",
+    "scene": "lijiang",
+    "floor": 0,
+    "span": [
+     2000,
+     3400
+    ],
+    "rect": [
+     2000,
+     72360,
+     1400,
      420
     ]
    },
@@ -166113,6 +166732,54 @@
      1800,
      44360,
      1800,
+     420
+    ]
+   },
+   {
+    "id": "step_yurt",
+    "name": "蒙古包门前",
+    "scene": "steppe",
+    "floor": 0,
+    "span": [
+     0,
+     1360
+    ],
+    "rect": [
+     0,
+     70360,
+     1360,
+     420
+    ]
+   },
+   {
+    "id": "step_fire",
+    "name": "河弯边的火堆",
+    "scene": "steppe",
+    "floor": 0,
+    "span": [
+     1360,
+     2060
+    ],
+    "rect": [
+     1360,
+     70360,
+     700,
+     420
+    ]
+   },
+   {
+    "id": "step_ovoo",
+    "name": "敖包底下",
+    "scene": "steppe",
+    "floor": 0,
+    "span": [
+     2060,
+     3400
+    ],
+    "rect": [
+     2060,
+     70360,
+     1340,
      420
     ]
    },
@@ -167745,6 +168412,77 @@
     "action": "knock"
    },
    {
+    "id": "du_tree",
+    "zone": "du_gate",
+    "scene": "dunes",
+    "at": [
+     560,
+     74760
+    ],
+    "actions": [
+     "sand_listen",
+     "chat"
+    ],
+    "action": "sand_listen"
+   },
+   {
+    "id": "du_table",
+    "zone": "du_shade",
+    "scene": "dunes",
+    "at": [
+     1150,
+     74760
+    ],
+    "actions": [
+     "apricot_water",
+     "chat"
+    ],
+    "action": "apricot_water"
+   },
+   {
+    "id": "du_water",
+    "zone": "du_lake",
+    "scene": "dunes",
+    "at": [
+     1800,
+     74760
+    ],
+    "actions": [
+     "dune_sunset",
+     "sand_stars",
+     "sand_listen"
+    ],
+    "action": "dune_sunset"
+   },
+   {
+    "id": "du_camel",
+    "zone": "du_slope",
+    "scene": "dunes",
+    "at": [
+     2400,
+     74760
+    ],
+    "actions": [
+     "camel_ride",
+     "chat"
+    ],
+    "action": "camel_ride"
+   },
+   {
+    "id": "du_board",
+    "zone": "du_slope",
+    "scene": "dunes",
+    "at": [
+     3060,
+     74760
+    ],
+    "actions": [
+     "sand_slide",
+     "dune_sunset"
+    ],
+    "action": "sand_slide"
+   },
+   {
     "id": "fair_walk",
     "zone": "fair_gate",
     "scene": "fair",
@@ -168249,6 +168987,62 @@
      "paper_read"
     ],
     "action": "paper_read"
+   },
+   {
+    "id": "li_bench",
+    "zone": "li_bamboo",
+    "scene": "lijiang",
+    "at": [
+     630,
+     72760
+    ],
+    "actions": [
+     "hill_name",
+     "chat"
+    ],
+    "action": "hill_name"
+   },
+   {
+    "id": "li_raft",
+    "zone": "li_pier",
+    "scene": "lijiang",
+    "at": [
+     1240,
+     72760
+    ],
+    "actions": [
+     "raft_ride",
+     "li_fish"
+    ],
+    "action": "raft_ride"
+   },
+   {
+    "id": "li_view",
+    "zone": "li_pier",
+    "scene": "lijiang",
+    "at": [
+     1760,
+     72760
+    ],
+    "actions": [
+     "fisher_lamp",
+     "hill_name"
+    ],
+    "action": "fisher_lamp"
+   },
+   {
+    "id": "li_table",
+    "zone": "li_stall",
+    "scene": "lijiang",
+    "at": [
+     2690,
+     72760
+    ],
+    "actions": [
+     "rice_noodle",
+     "chat"
+    ],
+    "action": "rice_noodle"
    },
    {
     "id": "market_soy",
@@ -169103,6 +169897,74 @@
      "letter"
     ],
     "action": "train_watch"
+   },
+   {
+    "id": "step_sign",
+    "zone": "step_yurt",
+    "scene": "steppe",
+    "at": [
+     520,
+     70760
+    ],
+    "actions": [
+     "grass_cloud"
+    ],
+    "action": "grass_cloud"
+   },
+   {
+    "id": "step_table",
+    "zone": "step_yurt",
+    "scene": "steppe",
+    "at": [
+     960,
+     70760
+    ],
+    "actions": [
+     "milk_tea",
+     "chat"
+    ],
+    "action": "milk_tea"
+   },
+   {
+    "id": "step_hearth",
+    "zone": "step_fire",
+    "scene": "steppe",
+    "at": [
+     1720,
+     70760
+    ],
+    "actions": [
+     "fire_warm",
+     "star_count"
+    ],
+    "action": "fire_warm"
+   },
+   {
+    "id": "step_horse",
+    "zone": "step_ovoo",
+    "scene": "steppe",
+    "at": [
+     2460,
+     70760
+    ],
+    "actions": [
+     "horse_brush"
+    ],
+    "action": "horse_brush"
+   },
+   {
+    "id": "step_stone",
+    "zone": "step_ovoo",
+    "scene": "steppe",
+    "at": [
+     3060,
+     70760
+    ],
+    "actions": [
+     "ovoo_round",
+     "grass_cloud"
+    ],
+    "action": "ovoo_round"
    },
    {
     "id": "store_window",
@@ -170597,6 +171459,21 @@
     "ride": 0
    },
    {
+    "id": "dunes.to_station",
+    "scene": "dunes",
+    "at": [
+     120,
+     74760
+    ],
+    "to": "station",
+    "arrive": [
+     2340,
+     44760
+    ],
+    "label": "坐火车回家",
+    "ride": 240
+   },
+   {
     "id": "fair.to_street",
     "scene": "fair",
     "at": [
@@ -170805,6 +171682,21 @@
     ],
     "label": "回河畔里",
     "ride": 0
+   },
+   {
+    "id": "lijiang.to_station",
+    "scene": "lijiang",
+    "at": [
+     120,
+     72760
+    ],
+    "to": "station",
+    "arrive": [
+     2000,
+     44760
+    ],
+    "label": "坐火车回家",
+    "ride": 180
    },
    {
     "id": "market.to_street",
@@ -171074,6 +171966,66 @@
      64760
     ],
     "label": "坐火车进山看雪",
+    "ride": 120
+   },
+   {
+    "id": "station.to_steppe",
+    "scene": "station",
+    "at": [
+     3080,
+     44760
+    ],
+    "to": "steppe",
+    "arrive": [
+     160,
+     70760
+    ],
+    "label": "坐火车去看草原",
+    "ride": 120
+   },
+   {
+    "id": "station.to_lijiang",
+    "scene": "station",
+    "at": [
+     2080,
+     44760
+    ],
+    "to": "lijiang",
+    "arrive": [
+     160,
+     72760
+    ],
+    "label": "坐火车往南去漓江",
+    "ride": 180
+   },
+   {
+    "id": "station.to_dunes",
+    "scene": "station",
+    "at": [
+     2340,
+     44760
+    ],
+    "to": "dunes",
+    "arrive": [
+     160,
+     74760
+    ],
+    "label": "坐火车往西去月牙泉",
+    "ride": 240
+   },
+   {
+    "id": "steppe.to_station",
+    "scene": "steppe",
+    "at": [
+     120,
+     70760
+    ],
+    "to": "station",
+    "arrive": [
+     2980,
+     44760
+    ],
+    "label": "坐火车回家",
     "ride": 120
    },
    {
@@ -171440,7 +172392,7 @@
   "stride": 2000,
   "size": [
    5600,
-   70000
+   76000
   ],
   "spawn": {
    "qing": [

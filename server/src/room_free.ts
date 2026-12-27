@@ -67,6 +67,13 @@ function roomFreeHear(nk: nkruntime.Nakama, logger: nkruntime.Logger, d: nkrunti
   }
   if (!life.free) return;
   if (typeof body.wall === "string") { err = wallChoose(life, CONTENT, role, body.wall); if (err) sendError(d, sender, err); return; }
+  if (typeof body.pick === "number") {
+    var said: LogEntry[] = [];
+    err = freeAskPick(life, CONTENT, role, body.pick, said);
+    if (err) sendError(d, sender, err);
+    if (said.length) broadcastLog(d, state, said);
+    return;
+  }
   if (body.stay === true) { err = freeStay(life, role); if (err) sendError(d, sender, err); return; }
   if (body.go === false) { if (life.free.ask && life.free.ask.by === role) delete life.free.ask; return; }
   if (body.go === true) {

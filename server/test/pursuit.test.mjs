@@ -176,6 +176,45 @@ const anyone = P.list.find((k) => k.ages[0] <= 8 && first(k.id).anywhere && Obje
   assert.ok(Math.abs(xp(2) / xp(1) - P.teach / P.duo) < 0.02, "高两级才算带");
 }
 
+// ---------- 3e. 做着做着有人来问一句 ----------
+{
+  const s = lifeAt(30), logs = [];
+  G("freeDo")(s, C, "qing", anyone.id, first(anyone.id).id);
+  s.free.who.qing.st = "do";
+  s.free.nextKnock = 1;
+  const rng = s.rng;
+  G("freeAskTick")(s, C, 2);
+  const k = s.free.knock, a = P.asks.find((x) => x.id === k.id);
+  assert.equal(k.role, "qing", "替自己过的那个不问");
+  assert.ok(!a.line || a.line === anyone.line);
+  assert.deepEqual(J(G("freeAskView")(s, C)).options.length, 2);
+  assert.equal(G("freeAskPick")(s, C, "mei", 0, logs), null);
+  assert.ok(s.free.knock, "不是问 TA 的，TA 答不了");
+  G("freeAskPick")(s, C, "qing", 9, logs);
+  assert.ok(s.free.knock, "没有第十样");
+  for (const x of P.asks) for (const i of [0, 1]) {
+    const t = lifeAt(30), o = x.options[i];
+    G("freeDo")(t, C, "qing", anyone.id, first(anyone.id).id);
+    t.free.knock = { n: 1, id: x.id, role: "qing", left: 9 };
+    t.persons.qing.money = 0;
+    const err = G("freeAskPick")(t, C, "qing", i, logs);
+    if (o.money < 0) { assert.match(err, /不够/); assert.ok(t.free.knock, "钱不够，还能挑另一样"); continue; }
+    assert.equal(err, null);
+    assert.ok(!t.free.knock && t.free.visit.text === o.text && t.free.visit.role === "qing");
+    if (o.money) assert.equal(t.persons.qing.money, o.money);
+    if (o.xp) assert.ok(t.persons.qing.pursuits[anyone.id].xp > 0);
+  }
+  G("freeAskTick")(s, C, 9999);
+  assert.ok(!s.free.knock, "不答就过去了");
+  assert.deepEqual(s.rng, rng, "主线的骰子没动");
+  let n = 0;
+  for (let i = 0; i < 40; i++) { s.free.nextKnock = 0; G("freeAskTick")(s, C, 1); if (s.free.knock) { n++; assert.ok(!s.free.knocked.slice(0, -1).includes(s.free.knock.id), "近来问过的不再问"); delete s.free.knock; } }
+  assert.ok(n > 20);
+  s.free.knock = { n: 1, id: "ak_gone", role: "qing", left: 9 };
+  G("lifeRepair")(s, C);
+  assert.ok(!s.free.knock, "删了的问话撤掉");
+}
+
 // ---------- 4. 主线那一天原样放回去 ----------
 {
   const s = lifeAt(16), before = J(s);

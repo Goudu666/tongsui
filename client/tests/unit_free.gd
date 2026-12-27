@@ -186,6 +186,23 @@ func _run() -> void:
 	hard.who.qing.wall["how"] = "grind"
 	world(hard, {"zz_flute": [3, 93, 0]})
 	check(ui.ask_box.get_child_count() == 0, "挑过了不再问")
+	# 有人来问一句：两样挑一样，只问我、答完就收
+	var kn := doing()
+	kn["knock"] = {"role": "mei", "id": "ak_a", "text": "雨下起来了", "options": ["去收", "随它去"]}
+	world(kn, {"zz_flute": [2, 3, 0]})
+	check(ui.ask_box.get_child_count() == 0, "问 TA 的，我这边不摆")
+	kn.knock.role = "qing"
+	world(kn, {"zz_flute": [2, 3, 0]})
+	check(ui.ask_box.get_child_count() == 3, "问我的：一句话两个按钮")
+	(ui.ask_box.get_child(2) as Button).pressed.emit()
+	check(sent({"pick": 1}) == 1 and ui.ask_box.get_child_count() == 0, "点了就收")
+	world(kn, {"zz_flute": [2, 3, 0]})
+	check(ui.ask_box.get_child_count() == 0, "服务器还没撤，也不再摆一遍")
+	kn.erase("knock")
+	kn["visit"] = {"n": 90, "text": "TA 那边的话", "role": "mei"}
+	main.hush_toast()
+	world(kn, {"zz_flute": [2, 3, 0]})
+	check(not main.toast_label.text.contains("TA 那边的话"), "TA 答完的那一句不给我看")
 	# TA 想走、TA 叫我
 	var f := doing()
 	f["ask"] = {"by": "mei", "left": 3, "more": 2}

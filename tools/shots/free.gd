@@ -1,7 +1,7 @@
 extends SceneTree
 ## 爱好的界面快照（docs/PURSUITS.md）：入口、挑的那页、做着的样子、过一轮飘的字、升级、做成东西、TA 想走。
 ##   xvfb-run -a -s "-screen 0 2600x1300x24" godot --path client --rendering-driver opengl3 --resolution 1920x1080 --fixed-fps 60 \
-##     --script res://../tools/shots/free.gd -- --out=<目录> [--flat] [--notch=96] [--only=entry,pick,doing,round,level,made,ask,wall,idle]
+##     --script res://../tools/shots/free.gd -- --out=<目录> [--flat] [--notch=96] [--only=entry,pick,doing,round,level,made,paint,ask,wall,knock,idle]
 ## 数据是假的，形状和服务器发来的一样；爱好和做法是真内容。
 
 var out_dir := "user://shots"
@@ -153,6 +153,16 @@ func _run() -> void:
 		await _wait(1.0)
 		await _snap("made")
 		await _wait(6.0)
+	if _wants("paint"):
+		var pd := _doing({"xp": 14.0, "s": {}, "money": 0, "made": {"title": "窗台上的影子", "text": "画完才看见，影子里有两个人。", "q": 82, "with": false,
+			"work": {"id": 3, "p": "paint", "m": "water", "by": "qing", "with": false, "age": 30, "turn": 60, "title": "窗台上的影子", "q": 82, "tag": "water", "at": "compound|1610|autumn|1010|1"}}}, 9)
+		pd.who.qing.merge({"id": "paint", "way": "pt_doodle", "make": null}, true)
+		_world(_doing(null, 8), "sketch", at)
+		await _wait(0.4)
+		pd.who.qing.k = 9
+		_world(pd, "sketch", at)
+		await _wait(5.0)
+		await _snap("paint")
 	if _wants("ask"):
 		_world(_doing(null, 7, {"ask": {"by": "mei", "left": 3, "more": 2}}), "huqin", at)
 		await _wait(0.6)
@@ -166,6 +176,11 @@ func _run() -> void:
 		_world(q, "huqin", at)
 		await _wait(0.6)
 		await _snap("wall")
+	if _wants("knock"):
+		pursuit.guitar = [3, 40, 0]
+		_world(_doing(null, 7, {"knock": {"role": "qing", "id": "ak_mu_hum", "text": "楼下有人在哼你昨天弹的那段，哼错了一个音。", "options": ["照错的弹一遍", "探头教一句"]}}), "huqin", at)
+		await _wait(0.6)
+		await _snap("knock")
 	if _wants("idle"):
 		var g := _doing(null, 7)
 		g.who.erase("qing")

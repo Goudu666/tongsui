@@ -1273,7 +1273,7 @@ const PURSUIT_MAKE_KEYS = ["id", "title", "text", "steps", "rounds", "lv", "requ
 const PURSUIT_REQ_KEYS = ["minAge", "maxAge", "flags", "notFlags"];
 const PURSUIT_ANCHORS = { "@desk": /(^|_)desk(_|$)/, "@corner": /(^|_)corner(_|$)/ }; // 各家的书桌、各家放大件的那个角
 const pursuitRaw = load("pursuits/common.yaml") ?? {};
-const pursuits = { ...pursuitRaw, list: [] };
+const pursuits = { ...pursuitRaw, asks: load("pursuits/asks.yaml") ?? [], list: [] };
 const pursuitSpots = []; // [在哪儿写的, 做法, 点位选择]
 const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项: -几分 } }]，关口读完再编
 {
@@ -1301,6 +1301,27 @@ const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项:
     checkKeys(`${at}.walls.lines.${line}`, P.walls?.lines?.[line] ?? {}, ["stuck", "wait", "grind", "ask", "leave"]);
     for (const k of ["stuck", "wait", "grind", "ask", "leave"]) word(`${at}.walls.lines.${line}.${k}`, P.walls?.lines?.[line]?.[k], 22);
   }
+  const askIds = new Set();
+  for (const a of pursuits.asks) {
+    const w = `pursuits/asks.yaml#${a.id}`;
+    checkKeys(w, a, ["id", "line", "ages", "lv", "duo", "text", "options"]);
+    if (!/^ak_[a-z_]+$/.test(a.id ?? "") || askIds.has(a.id)) errors.push(`${w}: id 要写 ak_ 开头，不许重`);
+    askIds.add(a.id);
+    if (a.line !== undefined && !PURSUIT_LINES.includes(a.line)) errors.push(`${w}.line: ${PURSUIT_LINES.join(" / ")}`);
+    if (a.ages) ages(`${w}.ages`, a.ages);
+    if (a.lv !== undefined && !num(a.lv, 0, 10)) errors.push(`${w}.lv: 0 ~ 10`);
+    word(`${w}.text`, a.text, 30);
+    if (a.options?.length !== 2) errors.push(`${w}.options: 两样`);
+    for (const [i, o] of (a.options ?? []).entries()) {
+      checkKeys(`${w}.options[${i}]`, o, ["label", "text", "mood", "money", "spark", "xp", "close"]);
+      word(`${w}.options[${i}].label`, o.label, 8);
+      word(`${w}.options[${i}].text`, o.text, 28);
+      if (!(o.mood || o.money > 0 || o.spark || o.xp || o.close)) errors.push(`${w}.options[${i}]: 总得有点什么`);
+      for (const [k, lo, hi] of [["mood", 0, 15], ["money", -10, 10], ["xp", 0, 25], ["close", 0, 2]]) if (o[k] !== undefined && !num(o[k], lo, hi)) errors.push(`${w}.options[${i}].${k}: ${lo} ~ ${hi}`);
+      if (o.close && !a.duo) errors.push(`${w}.options[${i}]: 写 close 的得写 duo: true`);
+    }
+  }
+  for (const line of PURSUIT_LINES) if (pursuits.asks.filter((a) => a.line === line).length < 3) errors.push(`pursuits/asks.yaml: ${line} 至少三件`);
   const byId = new Map(), pairs = [], wayIds = new Set();
   for (const line of PURSUIT_LINES) {
     const from = `pursuits/${line}.yaml`;

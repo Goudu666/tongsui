@@ -66,6 +66,7 @@ var _visit := -1
 var _lv_was := {}
 var _why := ""
 var _ask_sig := ""
+var _answered := ""  # 刚答过的那一件，等服务器撤掉
 var _all := false                  ## 挑的那页：做法全摆出来了
 var _stuck := ""                   ## 正卡在哪样、几级跟前，还没挑怎么过
 var _stuck_until := 0.0
@@ -309,7 +310,8 @@ func _hear_visit() -> void:
 	if v.is_empty() or int(v.n) == _visit:
 		return
 	_visit = int(v.n)
-	m._toast(str(v.text))
+	if str(v.get("role", m.my_role)) == str(m.my_role):  # 有人来问、答完的那一句，只给答的人看
+		m._toast(str(v.text))
 
 
 func _hear_why() -> void:
@@ -362,7 +364,13 @@ func _asks() -> void:
 		if stuck != "":
 			m.juice.cue("page", -8.0)
 	var asking := stuck != "" and _t < _stuck_until
-	var sig := "%s|%s|%s|%s" % [a, _call.get("id", ""), on(), asking]
+	# 有人来问一句（free_ask.ts）：服务器自己数着，过了时候就撤。坎还问着就先让坎
+	var knock := T.dict(state.get("knock")) if on() and not asking else {}
+	if str(knock.get("role", "")) != str(m.my_role) or str(knock.get("id", "")) == _answered:
+		knock = {}
+	if T.dict(state.get("knock")).is_empty():
+		_answered = ""
+	var sig := "%s|%s|%s|%s|%s" % [a, _call.get("id", ""), on(), asking, knock.get("id", "")]
 	if sig == _ask_sig:
 		return
 	_ask_sig = sig
@@ -391,10 +399,16 @@ func _asks() -> void:
 		var fee := int(wall.get("fee", 0))
 		var who := "问问%s" % _name() if bool(wall.get("ta", false)) else ("找人教 · 花 %d" % fee if fee > 0 else "找大人问")
 		keys = [["再磨磨", func(): _pass_wall("grind")], [who, func(): _pass_wall("ask")], ["搁两天", func(): _pass_wall("leave")]]
+	elif not knock.is_empty():
+		m.juice.cue("page", -8.0)
+		line = str(knock.get("text", ""))
+		var opts := T.list(knock.get("options"))
+		for i in opts.size():
+			keys.append([str(opts[i]), _answer.bind(str(knock.id), i)])
 	ask_box.visible = line != ""
 	if line == "":
 		return
-	var card := Kit.card(_color() if asking and _call.is_empty() and a.is_empty() else P.role_color(_other()), 22.0, false, 5.0)
+	var card := Kit.card(_color() if (asking or not knock.is_empty()) and _call.is_empty() and a.is_empty() else P.role_color(_other()), 22.0, false, 5.0)
 	ask_box.add_child(card)
 	var l := Kit.label(card, line, P.FS_LABEL, P.INK)
 	l.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -402,6 +416,12 @@ func _asks() -> void:
 		var b := Kit.button(ask_box, str(k[0]), k[1])
 		b.autowrap_mode = TextServer.AUTOWRAP_OFF
 		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+
+
+func _answer(id: String, i: int) -> void:
+	_answered = id
+	_send({"pick": i})
+	_asks()
 
 
 func _pass_wall(how: String) -> void:
@@ -466,6 +486,8 @@ func _process(delta: float) -> void:
 	if ask_box.visible:
 		ask_box.reset_size()  # 刚加进去那一下字还没排版，量出来是一竖条的高
 		ask_box.position = Vector2((size.x - ask_box.size.x) / 2.0, size.y - BOTTOM - KEY.y - ask_box.size.y - 34.0)
+		if speeds.visible and ask_box.position.x + ask_box.size.x > speeds.position.x - 16.0:
+			ask_box.position.y = speeds.position.y - ask_box.size.y - 16.0  # 话长的压到快慢那一排了，往上让
 		if (not _call.is_empty() and _t > float(_call.until)) or (_stuck != "" and _stuck_until > 0.0 and _t > _stuck_until):
 			_stuck_until = 0.0
 			_asks()
@@ -654,7 +676,7 @@ func _show_made(d: Dictionary) -> void:
 	var tw := b.create_tween()
 	tw.tween_property(b, "position", at, 0.42).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	m.juice.cue("coin" if d.made.get("won") == true else "seal", -6.0)
-	_go_away(b, MADE_SECS)
+	_go_away(b, MADE_SECS + (5.0 if pic != null else 0.0))  # 画要现画，露出来还得一会儿
 
 
 func _go_away(c: Control, after: float) -> void:

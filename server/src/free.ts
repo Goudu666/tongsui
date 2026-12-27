@@ -35,7 +35,7 @@ interface FreeState {
   why?: { [R in Role]?: string };
   /** 有一个想往前走：过到第几天就走；more 是对方要过几回「再三天」 */
   ask?: { by: Role; due: number; more: number };
-  visit?: { n: number; text: string };
+  visit?: { n: number; text: string; role?: Role };
   nextVisit: number;
   /** 这一阵各自做了几轮、做成了几样，收场那一句用 */
   sum: { [R in Role]: { [id: string]: { n: number; made: number; lv0: number } } };
@@ -244,6 +244,7 @@ function freeTick(s: LifeState, c: Content, min: number, sec: number, spd: numbe
   for (i = 0; i < busy.length; i++) freeStep(s, c, busy[i], min, sec * Math.min(spd, 3), out);
   f.nextVisit -= min;
   if (f.nextVisit <= 0) freeVisit(s, c, busy);
+  freeAskTick(s, c, min / spd);
   return out;
 }
 
@@ -393,6 +394,8 @@ function freeView(s: LifeState, c: Content): any {
   var out: any = { day: f.day, min: Math.floor(f.min), night: f.night > 0, who: who };
   if (f.ask) out.ask = { by: f.ask.by, left: Math.max(0, f.ask.due - f.day), more: FREE_MORE - f.ask.more };
   if (f.visit) out.visit = f.visit;
+  var knock = freeAskView(s, c);
+  if (knock) out.knock = knock;
   if (f.why) out.why = f.why;
   return out;
 }
@@ -419,4 +422,5 @@ function freeRepair(s: LifeState, c: Content, notes: string[]): void {
     var d = f.who[ROLES[i]], def = d && pursuitFind(c, d.id);
     if (d && (!def || !pursuitWay(def, d.way))) { freeStop(s, ROLES[i]); notes.push("free." + ROLES[i] + " 正做的 " + d.id + "/" + d.way + " 已不存在，停手"); }
   }
+  if (s.free && f.knock && !freeAskOf(c, f.knock.id)) { delete f.knock; notes.push("free.knock 问的那件已不存在，撤了"); }
 }

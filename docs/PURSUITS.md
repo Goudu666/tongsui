@@ -113,6 +113,16 @@ interface PursuitCtx { s: LifeState; c: Content; role: Role; id: string; way: Pu
 - 岁数压着的级不卡，平常日子里顺带练的不卡，一样爱好一级只卡一回。
 - 消息：c→s `{ wall: "grind" | "ask" | "leave" }`；`WORLD.free.who[角色].wall` 是 `{ lv, left, text, fee?, ta?, how? }`，挑过了才有 `how`。记在 `PursuitEntry.wall`、`over`，都可选。
 
+## 3c. 有人来问一句（`server/src/free_ask.ts`）
+
+一直看着条涨也会困。所以八九分钟来一回：雨下起来了、同学来借笔记、隔壁敲了敲墙，底边摆一句话两个按钮，手上的活不停。
+
+- **两样都有得赚**，一样歇口气（心情、亲近），一样接着来（熟练度、来灵感）；花钱的那样给得多。没有对错，**不答**五十来秒自己过去。
+- 间隔和等多久按平常快慢算，快进不会问得更勤。近来问过的十四件不再问；一多半问的是手上正做的那条线。
+- 只问人自己点着做的，替自己过日子的那个不问。写到 TA 的（`duo: true`），对门是真人又正忙着就不来，不替真人说话。
+- 内容在 [`content/pursuits/asks.yaml`](../content/pursuits/asks.yaml)，一条线至少三件，写法在文件头上。
+- 消息：c→s `{ pick: 0 | 1 }`；`WORLD.free.knock` 是 `{ role, id, text, options }`。记在 `LifeState.free`，答完的那一句走 `visit`，带着 `role`，只给答的人看。
+
 ## 4. 标记、作品、事件
 
 - 升一级打 `pu_<id>_<级>`，一直留着。一条线里最高的那样到 2 级（会一点了）、5 级、8 级，打 `pl_<线>_2`、`pl_<线>_5`、`pl_<线>_8`。做成一样东西打 `pm_<爱好>_<东西>`（`again` 的不打）。
@@ -140,6 +150,7 @@ interface PursuitCtx { s: LifeState; c: Content; role: Role; id: string; way: Pu
 | c→s | `{ go: true }` / `{ go: false }` | 接着往前过 / 算了 |
 | c→s | `{ stay: true }` | TA 想走，我再待三天 |
 | c→s | `{ wall: "grind" \| "ask" \| "leave" }` | 卡住了，怎么过 |
+| c→s | `{ pick: 0 \| 1 }` | 有人来问，挑哪一样 |
 | c→s | `{ spd: 1 \| 3 \| 7 }` | 快慢。两个人都在就照慢的那个 |
 | s→c | `{ ask: "duo", by, id, way }` | TA 叫你一起做 |
 

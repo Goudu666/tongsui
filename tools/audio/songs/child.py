@@ -56,7 +56,7 @@ def build():
         elif bar >= 2:
             bs += [(b, 3 if bar >= OUT + 2 else 1.6, r, .8)]
     x = mix((mono_line(s.notes(bs, "b", human=0), s.n, .01, 1, 0, 0, 1, 380, 1500, .07, .9, .003, .06, (5, 0, 1), s=.5), .7), (font(s.notes(bs, "b", human=0), s.n, 0, 32), 1))
-    s.put("base", "bass", s.duck(st(sat(x, 1.5).mean(1)), .25, .1), -18)
+    s.put("base", "bass", s.duck(phone(sat(x, 1.5).mean(1)), .25, .1), -18)
 
     # 尤克里里：二四拍往上带，副歌十六分扫
     def uke(b, du, r, h, nm):

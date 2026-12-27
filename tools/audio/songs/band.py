@@ -312,7 +312,7 @@ def pbass(s, seq, key="pb", prog=33, dirt=1.6, pick=.25):
     if live.ready():
         x = norm_(comp(norm_(hp(font(N, s.n, 0, prog).mean(1), 34)), -22, 3.5, .012, .12))
         g = norm_(hp(amp(lp(x.mean(1), 4000), "chump"), 300))
-        return st(peak(peak(norm_(sat(x, 1 + .2 * dirt).mean(1)) + .22 * g, 78, .8, 2), 250, .9, -1.5))
+        return phone(peak(peak(norm_(sat(x, 1 + .2 * dirt).mean(1)) + .22 * g, 78, .8, 2), 250, .9, -1.5))
     x = norm_(font(N, s.n, 0, prog)) + pick * norm_(pluck(N, s.n, key, .14, 2600, .3, 2.6, .05, .6, .05, (5, 0, 1), .0, seed=5))
     x = sat(comp(norm_(hp(x, 34)), -20, 3.5, .012, .12), dirt)
     m = x.mean(1)

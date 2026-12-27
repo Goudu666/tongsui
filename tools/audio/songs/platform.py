@@ -54,7 +54,7 @@ def build():
     ree = mono_line(oct(N, 1), s.n, .05, 4, 28, .8, 0, 380, 700, .3, .9, .01, .1, (5, 0, 1), s=.9, seed=97)        # 失谐的锯齿慢慢拍，reese
     x = mix((lp(sub, 260), 1), (hp(ree, 160), .55))
     x = sat(x, 1.8)
-    s.put("base", "bass", s.duck(peak(x, 115, .8, 3), .5, .09), -15.5)
+    s.put("base", "bass", s.duck(phone(peak(x, 115, .8, 3)), .5, .09), -15.5)
     pn = voiced(ch, set(range(BARS - 1)), lambda b, du, r, h, nm: ([(b, 1.8, r + 12, .55)] + strum(h, b, 1.4, .62, gap=.02) + strum(h[1:], b + 1.5, .9, .5) + strum([m + 12 for m in h[-2:]], b + 2.5, 1.2, .5)) if b < B(OUT + 2) else strum([r + 12] + h, b, 7, .6, gap=.06))
     p = peak(hp(font(s.notes(pn, "pn", human=.006), s.n, 8, 0), 160), 350, .8, -3)
     s.put("base", "piano", s.duck(verb(p, 2.2, .3), .2, .1), -18)

@@ -42,9 +42,9 @@ def build():
             bs += [(b, 1.8, r2, .85), (b + 2.75, 1.1, r2, .7)]
         elif bar >= BRK and bar != OUT + 3:
             bs += [(b, 3.8 if bar != OUT + 2 else 7, r2, .75)]
-    s.put("base", "bass", pbass(s, bs, dirt=1.2), -15.5)
+    s.put("base", "bass", pbass(s, bs, dirt=1.2), -12.5)
     ep = [(b + x, d, m, v) for b, du, _, h, _ in ch for x, d, v in (((0, .7, .6), (.75, .7, .45), (1.5, 1.1, .55), (2.75, 1.1, .45)) if b // 4 in cho else ((0, 3.8, .5),)) for m in h]
-    s.put("base", "rhodes", verb(suitcase(s, ep), 1.5, .2), -19)
+    s.put("base", "rhodes", verb(suitcase(s, ep), 1.5, .2), -16)
     gt = picking(bars_of(ch, set(range(0, OUT + 2))), "b.3.1.2.3.1.2.3.", .5, .25, 1.4)
     s.put("base", "gtr", verb(pingpong(pan(amp(di(s, gt, "gt", .6), "clean", -3), .45), s.t(.75), .3, .2), 1.8, .24), -23)
     pad = [(b, du * .99, m, .5) for b, du, _, h, _ in ch if b // 4 in cho or b // 4 >= BRK for m in h[-3:]]
@@ -57,7 +57,7 @@ def build():
     qx = norm_(st(amp(di(s, [(a, d, mm, v, 0.0) for a, d, mm, v in q], "q", .7, 1), "clean", -2))) + .5 * norm_(font([(a, d, mm + 12, v * .7) for a, d, mm, v in N], s.n, 0, 12))
     s.put("qing", "q", verb(pingpong(pan(comp(hp(qx, 170), -20, 2.5, .008, .12), -.14), s.t(.75), .3, .2), 1.8, .24), -18.5)
     v = norm_(st(sing(s.notes(m, "m", late=.01), s.n, ("u", "a", "o"), seed=33))) + .4 * norm_(st(font(s.notes(m, "ml"), s.n, 0, 73)))
-    s.put("mei", "m", verb(pingpong(pan(comp(peak(hp(v, 200), 2800, .8, 2), -20, 2.8, .008, .12), .12), s.t(.75), .25, .16), 2.0, .26), -18.5)
+    s.put("mei", "m", verb(pingpong(pan(comp(peak(hp(v, 200), 2800, .8, 2), -20, 2.8, .008, .12), .12), s.t(.75), .25, .16), 2.0, .26), -21.5)
     hm = under(CQ + CM, B(CH1)) + under(CQ + CM, B(CH2)) + under(CQ + CM, B(CH2 + 8))
     s.put("he", "v", verb(pan(hush(s, hm, "h", 84, ("u", "u", "o")), .32), 2.2, .32), -26)
     s.warm(2.5, -2, 1)

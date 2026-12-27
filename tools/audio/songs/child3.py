@@ -52,7 +52,7 @@ def build():
         else:
             bs += [(b, .95, r2, .95)] + ([(b + 2, .95, r2 + 7 if r2 < 38 else r2 - 5, .85)] if du == 4 else [])
     ub = font(s.notes(bs, "ub"), s.n, 0, 32)
-    s.put("base", "bass", verb(st(peak(comp(norm_(hp(ub, 40)), -20, 3, .01, .1), 100, .8, 1.5).mean(1)), .6, .08), -18.5)
+    s.put("base", "bass", verb(phone(peak(comp(norm_(hp(ub, 40)), -20, 3, .01, .1), 100, .8, 1.5).mean(1)), .6, .08), -18.5)
 
     def pompe(seed, vel):
         g = strum(bars_of(ch, set(play)), "D-D-D-D-", vel, seed=seed)                 # 一拍一下，刚响就捂上；二四拍重

@@ -346,7 +346,7 @@
   text: "《{work}》画完了。你把纸翻过来，在背面写了一行小字，谁也没告诉。"
   options:
     - id: price
-      text: 写：值一百块
+      text: 写：值 1 车汽水
       tags: [competitive]
       effects: { self: { charm: 0.2, mood: 5 }, flags: [rx_pb_price] }
     - id: again
@@ -476,7 +476,7 @@
   arc: pbmid.5
   requires: { work: { p: paint, seen: pb_c_back }, minAge: 45, maxAge: 59, flags: [rx_pb_price] }
   title: 标好的价
-  text: 裱画的师傅把《{work}》翻过来，抬头看你：这张您早标好价了，一千块。
+  text: 裱画的师傅把《{work}》翻过来，抬头看你：这张您早标好价了，十车汽水。
   options:
     - id: low
       text: 说，那会儿小，要少了

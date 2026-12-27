@@ -89366,7 +89366,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "options": [
    {
     "id": "price",
-    "text": "写：值一百块",
+    "text": "写：值 1 车汽水",
     "tags": [
      "competitive"
     ],
@@ -89907,7 +89907,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
    ]
   },
   "title": "标好的价",
-  "text": "裱画的师傅把《{work}》翻过来，抬头看你：这张您早标好价了，一千块。",
+  "text": "裱画的师傅把《{work}》翻过来，抬头看你：这张您早标好价了，十车汽水。",
   "options": [
    {
     "id": "low",
@@ -89959,7 +89959,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
      "bond": {},
      "flags": []
     },
-    "after": "师傅摸出十块钱压在画底下，自己先笑了。"
+    "after": "师傅摸出一瓶汽水压在画底下，说，先付一瓶。"
    }
   ],
   "resonance": null,
@@ -141283,7 +141283,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "25fb43b9351f",
+ "version": "a92d9e258292",
  "drama": {
   "recall": {
    "letter": {
@@ -168396,8 +168396,8 @@ var CONTENT: Content = {
    },
    {
     "id": "l_rp_price",
-    "title": "一千块",
-    "text": "{name} 有一张画，正反两面都裱着。背面标着价，一千块，十岁标的。问过价的人不少，{name} 一直没卖。",
+    "title": "十车汽水",
+    "text": "{name} 有一张画，正反两面都裱着。背面标着价，十车汽水，十岁标的。问过价的人不少，{name} 一直没卖。",
     "requires": {
      "flags": [
       "rx_pb_both",

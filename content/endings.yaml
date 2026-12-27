@@ -348,8 +348,8 @@ lives:
     text: "{name} 画了一辈子，换得最值的一张，换了半包话梅，外加一个螺丝帽。过了几十年，那头又给补了半包。"
     requires: { flags: [rx_pb_paid, pu_paint_6] }
   - id: l_rp_price
-    title: 一千块
-    text: "{name} 有一张画，正反两面都裱着。背面标着价，一千块，十岁标的。问过价的人不少，{name} 一直没卖。"
+    title: 十车汽水
+    text: "{name} 有一张画，正反两面都裱着。背面标着价，十车汽水，十岁标的。问过价的人不少，{name} 一直没卖。"
     requires: { flags: [rx_pb_both, pu_paint_6] }
   - id: l_rp_redo
     title: 再画一遍

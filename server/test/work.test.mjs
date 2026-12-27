@@ -231,7 +231,7 @@ function rounds(s, id, way, n, on = () => {}) {
   const h = job({ lv: 10, job: { seat: "me" } }), j = h.persons.qing.job, said = [];
   G("freeStart")?.(h);
   for (let i = 0; i < 160; i++) { j.n++; const m = G("careerPupil")(h, C, "qing", j, 10); if (m) said.push(m.text); }
-  const [a1, a2] = W.pupils;
+  const at0 = W.careers.findIndex((k) => k.id === j.id), [a1, a2] = [0, 1].map((n) => W.pupils[(at0 + n) % W.pupils.length]); // 哪一行头一个来的都不一样
   assert.deepEqual(said.slice(0, 7), [a1.in, ...J(a1.steps), a1.out, a2.in], "一个教完了再来一个");
   assert.equal(j.taught, 2);
   assert.equal(G("careerPupil")(job({}), C, "qing", {}, 9), null);

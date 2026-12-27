@@ -524,9 +524,9 @@ var JOB_PUPIL = { step: 13, rest: 9 };
 
 /** 十级以后带人：来一个，四步，出师，再来一个。从前教出来的偶尔捎句话 */
 function careerPupil(s: LifeState, c: Content, role: Role, j: CareerJob, lv: number): PursuitMade | null {
-  var list = c.work!.pupils, u = j.pupil;
+  var list = c.work!.pupils, u = j.pupil, at = c.work!.careers.map(function (k) { return k.id; }).indexOf(j.id); // 哪一行头一个来的都不一样
   if (lv < 10 || !list.length) return null;
-  if (!u) { j.pupil = { i: (j.taught || 0) % list.length, k: -1, n: j.n }; return null; }
+  if (!u) { j.pupil = { i: ((j.taught || 0) + at) % list.length, k: -1, n: j.n }; return null; }
   if (j.n - u.n < (u.k < 0 ? JOB_PUPIL.rest : JOB_PUPIL.step)) {
     if (u.k === 1 && j.taught && j.n - u.n === 6) careerSay(s, role, list[(u.i + list.length - 1) % list.length].back);
     return null;
@@ -537,7 +537,7 @@ function careerPupil(s: LifeState, c: Content, role: Role, j: CareerJob, lv: num
   if (u.k === 0) return { head: "来了个跟着学的", title: who.name, text: who.in, keep: false };
   if (u.k <= who.steps.length) return { head: "跟着你学，" + ["头一步", "第二步", "第三步", "末一步"][u.k - 1], title: who.name, text: who.steps[u.k - 1], keep: false, xp: 1.4 };
   j.taught = (j.taught || 0) + 1;
-  j.pupil = { i: j.taught % list.length, k: -1, n: j.n };
+  j.pupil = { i: (j.taught + at) % list.length, k: -1, n: j.n };
   lifeApplySelf(s.persons![role], { mood: 8 });
   return { head: "出师了", title: who.name, text: who.out, feat: true, keep: false, xp: 2.5, money: 6, flags: ["wk_taught"] };
 }

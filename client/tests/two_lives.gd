@@ -540,7 +540,7 @@ func _do_pair(h: Control) -> bool:
 			_log("[%s] %s" % [one.k, one.t])
 			if str(one.k) in ["joint", "named", "win", "owe", "serve", "left"]:
 				_later_shot("pair_" + str(one.k))
-	if m.modal.visible and h._page == "pair":
+	if m.modal.visible and h._page == "pair" and m.modal_body.has_node(h.BOX):
 		if _now() - float(_pair.at) > 2.0 + think:
 			_pair.at = _now()
 			var can: Array = m.modal_body.find_children("*", "BaseButton", true, false).filter(func(b): return b is PairBits.Card or (b is Button and not b.text in ["先搁下这件", "不做这样了", "接着手上的"]))

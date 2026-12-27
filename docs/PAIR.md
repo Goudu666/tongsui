@@ -52,4 +52,4 @@ node tools/pairbeat.mjs --age=70 --a=swim --b=study --log   # 练法不搭的一
 
 `WORLD.part_pair.news` 是最近六条，`n` 只增不减。没有 `to` 的两边都看得见，有 `to` 的只给那个人看。
 
-走一遍真的：起真 Nakama，`QING="--hobby=0:3:guitar" MEI="--hobby=0:3:read" bash tools/two_lives.sh --pair …`，两个真客户端隔十几秒翻开那一页点一样。界面的图：`tools/shots/pair.gd`。
+走一遍真的：起真 Nakama，`QING="--hobby=0:3:guitar" MEI="--hobby=0:3:read" bash tools/two_lives.sh --pair …`，两个真客户端隔十几秒翻开那一页点一样。界面的图：`tools/shots/with_ta.gd`。

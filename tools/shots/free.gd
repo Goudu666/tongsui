@@ -75,7 +75,7 @@ func _doing(last: Variant = null, k := 4, over := {}) -> Dictionary:
 	return f
 
 
-## 进到河畔，头一回见面那张卡收掉（pair.gd 也从这儿进）
+## 进到河畔，头一回见面那张卡收掉（with_ta.gd 也从这儿进）
 func _enter_river() -> void:
 	change_scene_to_file("res://scenes/main.tscn")
 	await _wait(0.4)

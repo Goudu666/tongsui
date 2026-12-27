@@ -13,6 +13,7 @@ extends RefCounted
 
 const Pack := preload("res://scripts/world3d/person_pack.gd")
 const Hem := preload("res://scripts/world3d/hem3d.gd")
+const Mellow := preload("res://import/mellow.gd")
 const ThinHair := preload("res://import/thin_hair.gd")
 ## far 从多粗的那一级起头：省下来的轮廓最多挪这么多（米）。脸留得细，衣服大头朝下。头发的几级另算（thin_hair.gd），
 ## 这儿写的是它的第二级：发片挪不到两毫米
@@ -57,6 +58,9 @@ static func pack(mesh: ArrayMesh, name: String, folk := false) -> Dictionary:
 		blends.append(b)
 	var lods := ThinHair.levels(arrays) if kind == "hair" else _lods(mesh)
 	var wide := mesh.surface_get_format(0) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS
+	if kind == "cloth" and not folk:         # 街坊没有近看那份，磨了也没人看
+		Mellow.round_off(arrays, mesh.get_aabb().end.y * 0.70)      # 胸口往上
+		arrays[Mesh.ARRAY_VERTEX] = _snap(arrays[Mesh.ARRAY_VERTEX], grid)
 	var out := {"keys": keys, "reach": reach}
 	var from := float(FAR.get(kind, FAR[""]))
 	var start := -1.0

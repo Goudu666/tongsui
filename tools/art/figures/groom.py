@@ -1366,6 +1366,17 @@ def swept_bun(sc, seed=9, low=-.22, size=.46, front=45, soft=False):
     return g.done()
 
 
+def shore(g, part, reach=(-34, 18), n=17):
+    """分缝底下露着额头的那一截发际线：一小束一小束从发际线长出来，往后、往分缝两边倒，盖住贴头皮的底。
+    不盖的话那儿是一条深色的平带子，像箍了个发箍。发际线本身长短错开，不许齐。"""
+    r = g.r
+    for i, a in enumerate(np.linspace(*[part + x for x in reach], n)):
+        a = a + r.uniform(-1.2, 1.2)
+        sd = 1 if a > part else -1
+        e = float(g.line(np.array([a]))[0]) - r.uniform(5.0, 8.5)
+        g.lock(g.path([(a, e, .012), (a + 2 * sd, e + 9, .075), (a + 7 * sd, e + 19, .125), (a + 15 * sd, e + 29, .14)], 10, clear=.03), .085 * r.uniform(.8, 1.25), thick=.26, root=.62, belly=.45, tip=.6, layer=.5, split=0, stray=1, spread=.2)
+
+
 def low_chignon(sc, seed=5, front=45, tail=False):
     """中年阿蘅：偏分，长刘海斜斜扫过额头收到颧骨，后头松松绾一个大髻，露在脖子外头，侧面一眼看得见。"""
     g = Groom(sc, hairline(front=front, temple=34, burn=2, ear=8, nape=-34), seed)
@@ -1384,6 +1395,7 @@ def low_chignon(sc, seed=5, front=45, tail=False):
     for a0, w, k in ((0, .20, 1.0), (4, .18, .72)):
         g.lock(g.path([(part - a0, 62 + a0, .04), (part - a0 - 6, 56, .19), (part - a0 - 20, 40, .23), (part - a0 - 34, 20, .19), (part - a0 - 46, -2 + 14 * (1 - k), .16), (part - a0 - 54, -24 * k, .20)], 17, clear=.06), w, thick=.42, root=.4, belly=.45, tip=.8, layer=.72, split=2, stray=0, lift=.07, spread=.35)
     crown(g, ((150, .19), (180, .22), (210, .19), (120, .17), (240, .17)), (.14, .16, .17, .17, .17, .15))
+    shore(g, part)
     if tail:                                          # 松松一把搭在她右边肩膀上，和左边那片长刘海一高一低
         tuft(g, [(0, -.26, -1.02), (-.34, -.56, -1.24), (-.82, -.84, -1.12), (-1.18, -1.18, -.76), (-1.32, -1.62, -.36), (-1.32, -2.06, -.04), (-1.42, -2.42, .10)], [.16, .32, .43, .46, .42, .30, .14], n=10, flip=.08)
         return g.done()

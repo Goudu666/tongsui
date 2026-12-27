@@ -25,6 +25,7 @@ interface PairContent {
   cheer: { up: string[]; made: string[] };
   chat: { [line: string]: string[] };
   orders: { [line: string]: [string, string][] };
+  instead: string[];
   bond: { gain: { [k in PairGain]: number }; levels: { need: number; name: string; perk: string }[]; talks: [string, string, string?][]; hands: [string, string][] };
 }
 type PairGain = "add" | "done" | "serve" | "bet" | "gift" | "hand" | "give";
@@ -486,6 +487,9 @@ function pairTalks(s: LifeState, c: Content, by: Role): [string, string, string?
   });
 }
 
+/** 名字自己带着书名号的，不再套一层引号 */
+function pairQuote(title: string): string { return title.charAt(0) === "《" ? title : "「" + title + "」"; }
+
 /** 这个人自己近来做成的一样叫什么 */
 function pairWork(s: LifeState, role: Role): string {
   var all = (s.works || []).filter(function (w) { return w.by === role && !w.with; });
@@ -494,7 +498,7 @@ function pairWork(s: LifeState, role: Role): string {
 
 function pairFill(s: LifeState, t: string, by: Role): string {
   var P = pairOf(s), d = P.done[(P.done.length * 7 + P.n) % Math.max(1, P.done.length)];
-  return t.replace("{t}", d ? d.title : "").replace("{n}", String(P.done.length)).replace("{w}", pairWork(s, lifeOther(by)));
+  return t.replace("{t}", d ? d.title : "").replace("{n}", String(P.done.length)).replace(/「?\{w\}」?/, pairQuote(pairWork(s, lifeOther(by))));
 }
 
 /** 一个说半句，另一个接下半句 */
@@ -894,7 +898,8 @@ function pairBring(s: LifeState, c: Content, role: Role, def: PursuitDef, t: Pur
   P.given = { qing: P.given ? P.given.qing : 0, mei: P.given ? P.given.mei : 0 };
   P.given[you]++;
   pairClock(P, "w_" + you, 420);
-  var text = c.pursuits!.pair.orders[w.line][w.i][1].replace("{w}", t.made.title);
+  var O = c.pursuits!.pair, less = t.made.bit && (w.line === "music" || w.line === "paint"); // 点的是歌、是画，手上只练成了一小步：先拿它顶上
+  var text = (less ? O.instead[P.given[you] % O.instead.length] : O.orders[w.line][w.i][1]).replace(/「?\{w\}」?/, pairQuote(t.made.title));
   pairSay(s, "give", text, role);
   pairLog(s, lifeEntry(s, "pursuit", pairWords(s, text, role)));
   lifeApplySelf(s.persons![you], { mood: 20 });
@@ -989,7 +994,7 @@ function pairCheer(s: LifeState, c: Content, def: PursuitDef, t: PursuitTurn): s
   var P = pairOf(s), k = t.lv ? "u" : "m", list = c.pursuits!.pair.cheer[t.lv ? "up" : "made"], at = list.map(function (_, i) { return k + i; }).filter(function (x) { return P.said.indexOf(x) < 0; });
   var x = at.length ? at[Math.floor(freeRand(s) * at.length)] : k + Math.floor(freeRand(s) * list.length); // 都说过一圈了就从头来，不能没话
   P.said = P.said.concat([x]).slice(-PAIR_SAID);
-  return list[Number(x.slice(1))].replace("{p}", def.name).replace("{n}", String(t.lv || "")).replace("{w}", t.made ? t.made.title : "");
+  return list[Number(x.slice(1))].replace("{p}", def.name).replace("{n}", String(t.lv || "")).replace(/「?\{w\}」?/, pairQuote(t.made ? t.made.title : ""));
 }
 
 /** 值不值得夸一句：升级、头一回做成的，隔两分钟；别的隔八分钟 */

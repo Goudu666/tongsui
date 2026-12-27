@@ -96,7 +96,7 @@ interface PursuitTurn {
   held?: boolean;
   /** 这个岁数能力值长够了 */
   full?: boolean;
-  step?: string; made?: { title: string; text: string; q: number; with: boolean; won?: boolean; head?: string; rate?: number; work?: PursuitWork; /** 接着做哪一样、起了几成头 */ next?: [string, number] };
+  step?: string; made?: { title: string; text: string; q: number; with: boolean; won?: boolean; /** 练出来的一小步，不是一件作品 */ bit?: true; head?: string; rate?: number; work?: PursuitWork; /** 接着做哪一样、起了几成头 */ next?: [string, number] };
   say?: string; stop?: string;
 }
 
@@ -495,6 +495,7 @@ function pursuitRound(s: LifeState, c: Content, role: Role, def: PursuitDef, way
       pursuitKeep(s, c, work);
     }
     t.made = { title: made.title, text: made.text, q: q, with: withTa };
+    if (made.feat || made.keep === false) t.made.bit = true;
     if (made.won !== undefined) t.made.won = made.won;
     if (made.head) t.made.head = made.head;
     if (made.rate) t.made.rate = made.rate;

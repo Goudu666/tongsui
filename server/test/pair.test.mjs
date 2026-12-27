@@ -371,6 +371,9 @@ const pick = (s, r, i) => assert.equal(G("freeAskPick")(s, C, r, i), null);
   assert.ok(said(s, "give")[0].t.includes("没人来的站台") && !said(s, "give")[0].to, "两边都看得见");
   assert.ok(s.pair.meet.go === "qing" && s.persons.mei.needs.mood === 60 && s.pair.xp > xp && s.pair.given.mei === 1);
   assert.ok(!s.pair.want.mei && !G("pairWishes")(s, C, "mei").length, "才送来，过一阵再点");
+  s.pair.want = { mei: { line: "music", i: 0, day: s.free.day, at: 0 } };
+  assert.ok(G("pairBring")(s, C, "qing", gt, { made: { ...made.made, title: "《左手的茧》", bit: true } }));
+  assert.ok(X.instead.some((t) => said(s, "give").at(-1).t.endsWith(t.slice(-4))) && said(s, "give").at(-1).t.includes("《左手的茧》") && !said(s, "give").at(-1).t.includes("「《"), "只练成一小步，先拿它顶上；名字带着书名号的不再套引号");
   // 好几天没等来就不催了；存档里点的那样没了就撤
   s.pair.t = {};
   assert.equal(hear(s, "mei", { want: J(G("pairWishes")(s, C, "mei"))[0] }), null);

@@ -28,6 +28,7 @@ const Nest := preload("res://scripts/world3d/nest3d.gd")
 const Strung := preload("res://scripts/world3d/pair3d.gd")
 const Weld := preload("res://scripts/world3d/weld3d.gd")
 const Pool := preload("res://scripts/world3d/pool3d.gd")
+const Chores := preload("res://scripts/world3d/chores3d.gd")
 
 ## 每张图的搭法脚本用到再读（builder()）：所有图的脚本一起解析太慢，标题页一张也用不上
 const BUILDERS := {
@@ -1589,17 +1590,22 @@ func _take_seat(r: String, a: Node2D, f: Node3D, delta: float) -> void:
 	var line := f.position
 	var want := Vector3.ZERO
 	var place := {}
-	if a.visible and not f.walking and not a.asleep and f.loop != "" and f.loop != "pass" and absf(line.y) < 0.2:
+	var ground := absf(line.y) < 0.2       # 座位、灶台都摆在平地上，楼上和台阶上没有
+	if a.visible and not f.walking and not a.asleep and f.loop != "" and f.loop != "pass" and (ground or _duet_name == "" and not _up.has(r)):
 		var other_x := INF
 		var o: Node2D = world.actors.get("mei" if r == "qing" else "qing")
 		var his := ""
 		if o != null and o.visible and not o.walking and not o.asleep and absf(o.position.y - a.position.y) < 20.0 and absf(o.position.x - a.position.x) < 260.0:
 			other_x = o.position.x / 100.0
 			his = str(o._loop)
-		var got: Dictionary = _seat_of[r] if _resting(r) else Contacts.at(scene_id, f.loop, line.x, other_x, his)
+		var got: Dictionary = _seat_of[r] if ground and _resting(r) else Contacts.at(scene_id, f.loop, line.x, other_x, his) if ground else {}
 		if not got.is_empty():
 			want = (got.at as Vector3) - Vector3(line.x, 0.0, line.z)
 			place = got.place
+		elif is_finite(other_x) and _live_of(r, str(a.doing)) in Chores.ALL and _live_of(str(o.role), str(o.doing)) in Chores.ALL and (not ground or Contacts.at(scene_id, his, other_x, line.x, f.loop).is_empty()):
+			# 各人跟前各有一张台子、一个花架：往两边让，别叠在一块
+			var right := line.x > other_x or line.x == other_x and r == "mei"
+			want.x = maxf(Chores.ROOM - absf(line.x - other_x), 0.0) * (0.5 if right else -0.5)
 	elif _up.has(r) and _duet_name == "" and a.visible and not a.asleep:
 		want = _up[r]
 	elif _duet_name != "" and figures.has("qing") and figures.has("mei"):

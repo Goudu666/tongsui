@@ -1125,7 +1125,10 @@ func _build_prop(kind: String) -> void:
 			for k in 3:
 				_mesh(n, men[k].commit(), _toon(Color(["#5a4632", "#ecd49c", "#a8452f"][k])))
 		_:
-			Gear.build(self, kind, n)
+			if kind in Ware.KINDS:
+				Ware.build(self, kind, n)
+			else:
+				Gear.build(self, kind, n)
 	_layers(n)
 
 

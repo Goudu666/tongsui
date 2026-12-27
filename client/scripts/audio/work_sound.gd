@@ -16,7 +16,8 @@ extends Node
 
 const SFX_DIR := "res://audio/sfx/"
 ## 这几样自己出声，观察者就不再放行动音了（借来的动作带着借来的声音：练吉他会响二胡）
-const OWN := ["pore", "strum", "keys", "draw", "laps", "juggle", "dribble", "rally", "birdie", "swim", "sing", "lead", "score", "huqin"]
+const OWN := ["pore", "strum", "keys", "draw", "laps", "juggle", "dribble", "rally", "birdie", "swim", "sing", "lead", "score", "huqin",
+	"recite", "chalk", "tell", "lab", "pen", "mural"]
 ## 手上的活：哪套动作 → 原来放哪几条行动音的才归这儿管（一套动作借给好多件事：买东西也是「抱着」，不该响箱子）；空的是都管
 const HANDS := {"cook": [], "chalk": [], "camera": [], "wash": ["act_wash"], "fix": ["act_work"], "write": ["act_study"], "type": ["act_typing", "act_stamp"],
 	"brush": ["act_brush"], "chess": ["act_chess"], "carry": ["act_heave", "act_sweep"], "fish": ["act_fish", "act_wade"], "busy": ["act_water"], "dig": ["act_water", "act_sand"]}
@@ -41,6 +42,16 @@ const LEND := {
 }
 const FANFARE := 4.0                  ## 写成一首，收尾那几个音（made_song）先响完，再从头弹
 const ASK_LIVES := 20.0               ## 点了一首，这么多秒里手上腾不出来就算了
+
+## 念书那几样（study3d.gd）站不开的地方坐着做，手上换成哪一样
+const SEATED := {"recite": "pore", "chalk": "pen", "lab": "pen", "mural": "draw"}
+## 踱步、讲题、画大画的步子第几秒迈（一圈多少秒的几分之几另算），迈出去 0.42 秒落地。和 study3d.gd 的 TRAIL、_chalk、_mural 是同一份数
+const TREAD := [0.0, 0.62, 1.24, 1.86, 2.5, 10.0, 10.5, 11.12, 11.74, 12.36, 13.0, 20.4]
+const PACE := 21.0
+const LESSON := 44.0
+const RUN := 32.0
+const MURAL := 58.0
+const LAND := 0.42
 
 var audio: Node                       ## 声音导演
 var ways := {}                        ## 角色 → 爱好里的哪种做法（gr_water 浇水……），观察者每帧递来
@@ -93,6 +104,9 @@ func watch(figs: Dictionary, me: String, where: Dictionary, gain: Dictionary, de
 		if ok and not what in OWN and not bool(fig.get("jogging")):
 			what = _craft(fig, act)
 		var st: Dictionary = _was.get(r, {})
+		var live := what != "" and str(fig.get("live")) == what
+		if live and SEATED.has(what) and (fig.get("place") as Dictionary).has("seat"):
+			what = SEATED[what]
 		if st.get("what", "") != what:
 			st = {"what": what}
 		var scratch := ""
@@ -100,7 +114,7 @@ func watch(figs: Dictionary, me: String, where: Dictionary, gain: Dictionary, de
 			var t := float(fig.get("loop_t"))
 			var skill := clampf(float(fig.get("skill")), 0.0, 1.0)
 			var trick := _trick(fig, what, t)
-			if HANDS.has(what):
+			if HANDS.has(what) and not (live and what in OWN):
 				t = _clock(fig, what)
 				scratch = _hands(what, r == me, g, t, float(st.get("t", t)), str(ways.get(r, "")))
 			match what:
@@ -109,6 +123,9 @@ func watch(figs: Dictionary, me: String, where: Dictionary, gain: Dictionary, de
 				"draw":
 					if not trick in HUSH.draw:
 						scratch = "work_pencil" if _drawn(t, skill) < 0.27 else "work_brush"
+				"recite", "chalk", "tell", "lab", "pen", "mural":
+					if live:
+						scratch = _study(r, what, r == me, g, fig, t, skill, trick, st, where[r])
 				"laps":
 					_laps(r, r == me, g, fig, t, trick, st, where[r])
 				"dribble":
@@ -282,6 +299,110 @@ func _birdie(mine: bool, g: float, fig: Object, t: float, st: Dictionary) -> voi
 			_hit(str(SHOTS[kind][0]) + ["a", "b", "c"][randi() % 3], mine, g, float(SHOTS[kind][1]))
 
 
+## 念书那几样：背书踱步、黑板讲题、给人讲书、滴定、伏案写、站着画大画。演花样的时候手停着，所以照 study3d.gd 记的「真干了几秒」走。
+## 回来的是该铺着哪条循环
+func _study(r: String, what: String, mine: bool, g: float, fig: Object, t: float, skill: float, trick: String, st: Dictionary, pos: Vector2) -> String:
+	var study: Object = fig.call("_everyday").pursuit.get("study")
+	var done: Array = (study.get("_done") as Dictionary).get(what, [t, t])
+	var w := float(done[1])
+	var was := float(st.get("w", w))
+	st.w = w
+	var u := _since(fig, what, t)
+	var u0 := float(st.get("u", u)) if trick != "" and trick == str(st.get("trick", "")) else 0.0
+	st.u = u
+	st.trick = trick
+	var now := func(at: float) -> bool: return u0 < at and u >= at      # 这出花样演到第几秒
+	var step := func(at: float, long: float) -> void:
+		if _at(w, was, long, at + LAND):
+			audio.footfall(r, pos, mine, g * 0.6, false, true)
+	match what:
+		"recite":
+			var slow := 0.82 if str(fig.get("stage")) == "old" else 1.0
+			var off := 0.0 if float(fig.get("dir")) > 0.0 else PACE * 0.5
+			for at: float in TREAD:
+				if _at(w * slow + off, was * slow + off, PACE, at + LAND * slow):
+					audio.footfall(r, pos, mine, g * 0.6, false, true)
+		"chalk":
+			var T := LESSON * lerpf(1.15, 0.85, skill)
+			for part: float in [0.24, 0.47, 0.76, 0.90]:
+				for k in 3:
+					step.call(part * T + 0.36 * k, T)
+			var rub := clampf((fmod(w, T) - 0.90 * T - 1.2) / (0.10 * T - 1.6), 0.0, 1.0)
+			if rub > 0.0:                                   # 擦掉：板擦来回抡五下
+				var k := int(rub * 5.0)
+				if k < 5 and k != int(st.get("rub", -1)):
+					_hit(_one("work_wiper_", "ab"), mine, g, -12.0)
+				st.rub = k
+			else:
+				st.rub = -1
+				if trick == "" and float(study.get("last_talk")) < 0.05 and float(study.get("last_ink")) < 0.86 and float(study.get("last_rows")) < 5.0 and fmod(w, T) > 0.7 \
+						and _at(w, was, 0.29, 0.1) and randf() < 0.85:
+					_hit(_one("work_chalk_", "abcd"), mine, g, -16.0)
+			match trick:
+				"knock":
+					if now.call(1.01) or now.call(1.36):
+						_hit("work_knock", mine, g, -11.0)
+				"dust":                                     # 拍拍手上的灰，呛着了
+					if u < 1.9 and _at(u, u0, PI / 8.5, 0.0) and u > 0.5:
+						_hit("work_clap", mine, g, -21.0, 1.25)
+					elif now.call(2.45):
+						_hit("work_cough", mine, g, -13.0, _throat(r, fig))
+		"tell":
+			if trick == "bang" and now.call(1.0):
+				_hit("work_clap", mine, g, -7.0)
+		"lab":
+			var q := fmod(w, RUN * lerpf(1.10, 0.90, skill)) / (RUN * lerpf(1.10, 0.90, skill))
+			var drop := fmod(w * lerpf(3.0, 1.2, smoothstep(0.2, 0.42, q)), 1.0)
+			if trick == "" and q > 0.04 and q < 0.43 and drop < float(st.get("drop", 0.0)) - 0.5:
+				_hit(_one("work_drip_", "abc"), mine, g, -19.0)
+			st.drop = drop
+			if q >= 0.59 and float(st.get("q", 1.0)) < 0.59:        # 看完颜色，瓶子搁回台上
+				_hit("work_glass", mine, g, -17.0)
+			st.q = q
+			return "work_pencil" if trick == "" and q > 0.77 and q < 0.93 else ""
+		"pen":
+			match trick:
+				"":
+					if str(fig.get("live")) == "chalk":     # 坐着讲给 TA 听：说一阵，低头写两笔
+						return "" if fmod(t, 9.0) > 2.4 and fmod(t, 9.0) < 8.0 else "work_pencil"
+					var think := fmod(t + 2.0, 11.0)
+					return "work_pencil" if fmod(t, 3.2) < 2.75 and (think < 8.2 or think > 10.8) else ""
+				"flow":
+					return "work_pencil"
+				"strike":
+					return "work_pencil" if u > 0.5 and u < 1.9 else ""
+				"refer":
+					if now.call(0.5):
+						_hit(_one("work_page_", "ab"), mine, g, -14.0)
+		"mural":
+			var T := MURAL * lerpf(1.15, 0.88, skill)
+			var part := T * 0.27
+			for at: float in [0.72, 1.08, part, part + 0.40, part * 2.0, part * 2.0 + 0.40, part * 3.0, part * 3.0 + 0.40, part * 3.0 + 0.80, T - 0.55, T - 0.12]:
+				step.call(at, T)
+			var beat := 1.7 * lerpf(1.2, 0.9, skill)
+			var q := fmod(w, T)
+			if trick == "" and q < part * 3.0:              # 五笔里有一笔是回去蘸颜色
+				if int(q / beat) % 5 == 4:
+					if _at(q, q - (w - was), beat, beat * 0.30):
+						_hit(_one("work_ink_", "ab"), mine, g, -17.0)
+				elif _at(q, q - (w - was), beat, beat * 0.16) or _at(q, q - (w - was), beat, beat * 0.52):
+					_hit(_one("work_bristle_", "ab"), mine, g, -13.0)
+	return ""
+
+
+## 眼前这出花样演了几秒，没在演是 0
+func _since(fig: Object, what: String, t: float) -> float:
+	for q: Array in (fig.call("_everyday").pursuit.get("_plan") as Dictionary).get(what, []):
+		if t >= float(q[0]) and t < float(q[0]) + float(q[1]):
+			return t - float(q[0])
+	return 0.0
+
+
+## 咳一声的嗓子：梅高一点，小时候再高一点
+static func _throat(r: String, fig: Object) -> float:
+	return (1.25 if r == "mei" else 1.0) * (1.2 if str(fig.get("stage")) == "childhood" else 1.0)
+
+
 ## 这套动作自己的钟走到第几秒：下棋两个人错开半盘（motion3d.gd 的 _pose_chess），别的照 _beat_t
 func _clock(fig: Object, what: String) -> float:
 	if what == "chess":
@@ -404,7 +525,7 @@ func _swim(r: String, mine: bool, g: float, fig: Object, delta: float, st: Dicti
 	st.rest = rest
 	var u := float(pool.get("long")) - rest
 	if trick == "gulp" and u >= 0.4 and float(st.get("u", 9.0)) < 0.4:
-		_hit("work_cough", mine, g, -10.0, (1.25 if r == "mei" else 1.0) * (1.2 if str(fig.get("stage")) == "childhood" else 1.0))
+		_hit("work_cough", mine, g, -10.0, _throat(r, fig))
 	st.u = u
 	return "work_tread" if wet > 0.8 and go < 0.6 else ""
 

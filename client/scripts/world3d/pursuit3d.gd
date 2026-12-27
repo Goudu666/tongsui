@@ -7,7 +7,8 @@ const Gear := preload("res://scripts/world3d/gear3d.gd")
 const Music := preload("res://scripts/world3d/music3d.gd")
 const Birdie := preload("res://scripts/world3d/birdie3d.gd")
 const Study := preload("res://scripts/world3d/study3d.gd")
-const ALL := ["pore", "strum", "keys", "draw", "laps", "juggle", "dribble", "rally", "birdie", "sing", "lead", "score", "huqin", "recite", "chalk", "tell", "lab", "pen", "mural"]
+const Chores := preload("res://scripts/world3d/chores3d.gd")
+const ALL := ["pore", "strum", "keys", "draw", "laps", "juggle", "dribble", "rally", "birdie", "sing", "lead", "score", "huqin", "recite", "chalk", "tell", "lab", "pen", "mural", "wok", "dough", "soup", "garden", "prune", "repot"]
 
 ## 花样：名字 → [几秒, 生手多常来, 熟手多常来]。加一出：这儿写一行，再在那件事里写 `"名字":` 怎么摆
 const DECK := {
@@ -30,16 +31,24 @@ const DECK := {
 	"lab": {"over": [4.6, 1.8, 0.1], "bright": [4.0, 0.4, 1.4], "wipe": [3.2, 1.0, 0.8], "peer": [4.4, 0.9, 1.0]},
 	"pen": {"flow": [5.2, 0.3, 1.5], "strike": [4.0, 1.8, 0.5], "rub": [4.4, 0.9, 0.8], "stretch": [4.4, 0.8, 0.8], "refer": [4.0, 1.4, 0.7]},
 	"mural": {"lean": [4.6, 1.0, 1.0], "measure": [4.2, 0.6, 1.3], "smudge": [3.2, 1.3, 0.6]},
+	"wok": {"show": [4.0, 0.0, 1.8], "hurt": [4.4, 1.8, 0.1], "sting": [4.2, 1.3, 0.6], "salt": [4.0, 0.7, 1.2], "wipe": [3.2, 0.9, 0.9]},
+	"dough": {"poke": [3.8, 0.8, 1.2], "slap": [4.0, 0.1, 1.5], "flour": [4.4, 1.3, 0.7], "sticky": [4.2, 1.8, 0.0], "wipe": [3.2, 0.9, 0.8]},
+	"soup": {"sniff": [4.2, 1.0, 1.3], "hurt": [4.4, 1.6, 0.1], "salt": [4.0, 0.8, 1.2], "yawn": [4.0, 1.0, 0.7]},
+	"garden": {"smell": [4.2, 1.0, 1.1], "bug": [4.2, 1.4, 0.5], "droop": [4.4, 1.2, 0.5], "chat": [4.6, 0.5, 1.4], "smear": [3.0, 1.2, 0.7]},
+	"prune": {"smell": [4.2, 1.0, 1.1], "bug": [4.2, 1.2, 0.6], "chat": [4.6, 0.6, 1.3], "smear": [3.0, 1.0, 0.7]},
+	"repot": {"bug": [4.2, 1.2, 0.8], "droop": [4.4, 1.3, 0.6], "chat": [4.6, 0.6, 1.3], "smear": [3.0, 1.4, 0.9]},
 }
 ## 两出花样中间踏实干几秒：[最短, 最长]
 const WORK := {"pore": [6.0, 11.0], "strum": [6.0, 11.0], "keys": [6.0, 10.0], "draw": [5.0, 10.0], "laps": [9.0, 15.0], "dribble": [4.0, 7.5], "rally": [5.0, 9.0],
 	"sing": [9.0, 16.0], "lead": [9.0, 15.0], "score": [5.0, 9.0], "huqin": [8.0, 14.0],
-	"recite": [6.0, 11.0], "chalk": [8.0, 14.0], "tell": [7.0, 12.0], "lab": [8.0, 14.0], "pen": [7.0, 12.0], "mural": [8.0, 14.0]}
+	"recite": [6.0, 11.0], "chalk": [8.0, 14.0], "tell": [7.0, 12.0], "lab": [8.0, 14.0], "pen": [7.0, 12.0], "mural": [8.0, 14.0],
+	"wok": [7.0, 12.0], "dough": [7.0, 12.0], "soup": [7.0, 12.0], "garden": [7.0, 13.0], "prune": [7.0, 13.0], "repot": [7.0, 13.0]}
 
 var f: Node3D
 var music: Music
 var birdie: Birdie
 var study: Study
+var chores: Chores
 var _plan := {}          ## 哪件事 → 排好的花样 [[从第几秒, 几秒, 名字], …]，只留眼前这几出
 var _dice := RandomNumberGenerator.new()
 var _bag := {}           ## 哪件事 → 刚演过的两出
@@ -51,6 +60,7 @@ func _init(figure: Node3D) -> void:
 	music = Music.new(figure, self)
 	birdie = Birdie.new(figure)
 	study = Study.new(figure, self)
+	chores = Chores.new(figure, self)
 
 
 func play(p: Dictionary, what: String, t: float, dir: int) -> void:
@@ -59,6 +69,9 @@ func play(p: Dictionary, what: String, t: float, dir: int) -> void:
 		return
 	if what in Study.ALL:
 		study.play(p, what, t, dir)
+		return
+	if what in Chores.ALL:
+		chores.play(p, what, t, dir)
 		return
 	if what == "birdie":
 		birdie.play(p, t, dir)

@@ -419,6 +419,8 @@ func loop_name() -> String:
 func base_loop() -> String:
 	if asleep or action_label == "":
 		return ""
+	if doing.begins_with("kin_"):   # 做成了一样，两个人凑到一块儿：手上空着，动作由 stage3d 的双人戏演
+		return ""
 	if doing == "duty":
 		return str(DUTY_LOOP.get(at_spot, "wave"))
 	if WAY_LOOP.has(way):

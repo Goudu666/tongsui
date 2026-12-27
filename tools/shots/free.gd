@@ -415,6 +415,34 @@ func _together() -> void:
 		_world(_doing(), act, "corner_qing", "read")
 		await _wait(1.8)
 		await _snap("together_%d" % i)
+	# 搭伙：那一页顶上几级、升一级那张、做成一样时两个人的动作
+	var six := {"n": 3, "news": [], "bond": [5, 330], "serve": {"qing": 9, "mei": 7}, "win": {"qing": 4, "mei": 2}, "made": 5, "menu": ["kitchen", "gardensong", "tape"], "line": {"ids": ids + ["kitchen"], "at": at}}
+	pair_part = six
+	_world(_doing(), act, "corner_qing", "read")
+	main.hobby._page = "pair"
+	main.hobby.open()
+	main.hobby._page = "pair"
+	main.hobby.refill()
+	await _wait(0.8)
+	await _snap("together_page")
+	main._close_modal()
+	pair_part = six.merged({"n": 4, "news": [{"n": 4, "k": "grow", "t": "6|挨得近了|做成一样，凑在一块儿看半天"}], "bond": [6, 421]}, true)
+	_world(_doing(), act, "corner_qing", "read")
+	await _wait(1.4)
+	await _snap("together_grow")
+	ta_off = 84
+	await _wait(5.0)
+	for kin: String in ["collar", "arm", "hug"]:
+		var both := _doing()
+		for r in both.who:
+			both.who[r]["st"] = "err"
+		for i in 4:
+			_world(both, "kin_" + kin, "corner_qing", "kin_" + kin)
+			await _wait(1.5)
+			if i in [1, 2]:
+				await _snap("together_%s_%d" % [kin, i])
+		_world(_doing(), act, "corner_qing", "read")
+		await _wait(1.0)
 
 
 func _home() -> void:

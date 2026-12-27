@@ -26,6 +26,7 @@ function play(seed) {
   let idle = 0, gap = 0, worst = 0;
   for (let t = 0; t < MIN * 60 && s.free; t += TICK) {
     G("freeTick")(s, C, TICK * SPD, TICK, SPD);
+    if (SOLO && !s.free.who.mei) G("freePick")(s, C, "mei", null); // 跟 room_free.ts 一样：陪着的那个闲下来自己再挑一样
     gap += TICK;
     const P = s.pair;
     if (!P) continue;

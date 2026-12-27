@@ -239,3 +239,79 @@ class Named extends Control:
 			var r := Rect2((size.x - w) / 2.0, y + h + 14.0, w, 50.0)
 			Paper.sheet(ci, r, P.PAPER_HI, P.INK, P.LAMP, Vector2(4, 5), 2.6)
 			Kit.text(self, Vector2(r.position.x + 24.0, r.position.y + 35.0), low, P.FS_LABEL, P.INK, false, -1.0, P.display())
+
+
+## 搭伙几级的那个印：两个圆叠着，一人一个颜色，当中写几级
+class Mark extends RefCounted:
+	static func draw_bond(c: CanvasItem, at: Vector2, r: float, lv: int, ca: Color, cb: Color, a := 1.0) -> void:
+		c.draw_circle(at + Vector2(-r * 0.5, 0), r, Color(ca, a), true, -1.0, true)
+		c.draw_circle(at + Vector2(r * 0.5, 0), r, Color(cb, a * 0.86), true, -1.0, true)
+		var fs := int(r * 1.15)
+		var w := Ink.width(P.display(), str(lv), fs)
+		Kit.text(c, at + Vector2(-w / 2.0, fs * 0.36), str(lv), fs, Color(P.PAPER_HI, a), false, -1.0, P.display())
+
+
+## 「和TA」那一页顶上：搭伙几级、离下一级多远、下一级多出来什么
+class Bond extends Control:
+	var lv := 1
+	var now := ""
+	var next := ""
+	var k := 0.0
+	var colors: Array = [P.QING, P.MEI]
+
+	func _init(level: int, called: String, part: float, perk: String, ca: Color, cb: Color) -> void:
+		lv = level
+		now = called
+		k = part
+		next = perk
+		colors = [ca, cb]
+		custom_minimum_size = Vector2(0, 72)
+		size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		accessibility_name = "搭伙 %d 级，%s。%s" % [lv, now, next]
+
+	func _draw() -> void:
+		Mark.draw_bond(self, Vector2(48, 34), 27.0, lv, colors[0], colors[1])
+		var x := 104.0
+		Kit.text(self, Vector2(x, 30), "搭伙 %d 级" % lv, P.FS_LABEL, P.INK, false, -1.0, P.display())
+		var w := Ink.width(P.display(), "搭伙 %d 级" % lv, P.FS_LABEL)
+		Kit.text(self, Vector2(x + w + 16.0, 30), now, P.FS_CAPTION, colors[0], false, -1.0, P.display())
+		var nw := minf(Ink.width(P.font(), next, P.FS_CAPTION), size.x * 0.6)
+		Kit.text(self, Vector2(size.x - nw - 4.0, 30), next, P.FS_CAPTION, P.INK_MID, false, nw + 4.0)
+		var bar := Rect2(x, 46, size.x - x - 4.0, 14)
+		draw_rect(bar, P.PAPER_DARK)
+		draw_rect(Rect2(bar.position, Vector2(bar.size.x * clampf(k, 0.0, 1.0), bar.size.y)), P.OVERLAP)
+		draw_rect(bar, P.INK, false, 2.0)
+
+
+## 搭伙升了一级：底下升上来一张，两边屏上同时看见
+class Grow extends Control:
+	var lv := 1
+	var rank := ""
+	var perk := ""
+	var colors: Array = [P.QING, P.MEI]
+	var stamp := 0.0
+
+	func _init(level: int, called: String, more: String, ca: Color, cb: Color) -> void:
+		lv = level
+		rank = called
+		perk = more
+		colors = [ca, cb]
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var wide := maxf(Ink.width(P.serif(), _title(), P.FS_TITLE) + 20.0 + Ink.width(P.display(), rank, P.FS_BODY), Ink.width(P.font(), perk, P.FS_LABEL))
+		size = Vector2(maxf(720.0, 212.0 + wide + 36.0), 140.0)
+		pivot_offset = size / 2.0
+		accessibility_name = "搭伙 %d 级，%s。%s" % [lv, rank, perk]
+
+	func _title() -> String:
+		return "搭伙 %d 级" % lv
+
+	func _draw() -> void:
+		Paper.sheet(get_canvas_item(), Rect2(Vector2.ZERO, size), P.PAPER_HI, P.INK, P.OVERLAP, Vector2(7, 9), 4.0)
+		draw_rect(Rect2(4, 4, size.x / 2.0 - 4.0, 10), colors[0])
+		draw_rect(Rect2(size.x / 2.0, 4, size.x / 2.0 - 4.0, 10), colors[1])
+		if stamp > 0.0:
+			Mark.draw_bond(self, Vector2(108.0, 76.0), 44.0 * lerpf(2.4, 1.0, clampf(stamp, 0.0, 1.0)), lv, colors[0], colors[1], minf(1.0, stamp * 1.4))
+		Kit.text(self, Vector2(212.0, 66.0), _title(), P.FS_TITLE, P.INK, false, -1.0, P.serif())
+		Kit.text(self, Vector2(232.0 + Ink.width(P.serif(), _title(), P.FS_TITLE), 62.0), rank, P.FS_BODY, P.OVERLAP, false, -1.0, P.display())
+		Kit.text(self, Vector2(212.0, 110.0), perk, P.FS_LABEL, P.INK_MID, false, size.x - 236.0)

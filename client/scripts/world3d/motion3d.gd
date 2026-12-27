@@ -1616,7 +1616,7 @@ func _pose_walk(p: Dictionary, face_dir: int) -> void:
 		var f: Vector4 = feet[i]
 		_leg_ik(p, "l" if i == 0 else "r", 1.0 if i == 0 else -1.0, Vector3(f.x, s.ankle + f.z, f.y), f.w, float(g.toe_out))
 	# 上身：胸反着胯拧、反着歪；落地那一下胸往前沉一点、慢一拍
-	var lean := float(g.lean) + 0.09 * float(off[3])
+	var lean := float(g.lean) + 0.09 * float(off[3]) + (0.016 if stage in ["young", "middle"] else 0.0)      # 青壮年上身略往前送：真人走路躯干前倾两三度，往后仰过两度半就像腆着肚子
 	var tw := (float(g.shoulder) + float(g.pyaw)) * cos(a - TAU * 0.02)
 	_add(p, "spine", Vector3(lean * 0.5 - float(g.tuck), tw * 0.35, -roll * 0.65))
 	_add(p, "chest", Vector3(lean * 0.5 + 0.022 * cos(2.0 * a - 1.0), tw * 0.65, -roll * 0.75))

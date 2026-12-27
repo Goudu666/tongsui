@@ -395,7 +395,7 @@ function rounds(s, id, way, n, on = () => {}) {
   const end = run(need[0] * 3).pop();
   assert.equal(end.text, k.greats[1].end[1]);
   assert.equal(end.tag, "great");
-  s.works = [{ id: 1, p: "craft", m: "x", by: "qing", with: false, age: 33, turn: s.turn, title: end.title, q: 80, tag: "great", at: "home" }];
+  assert.equal(String(p.greats), "craft1");
   j.n += G("JOB_GREAT").rest;
   assert.equal(G("careerGreatAsk")(s, "qing", k, j, 8), null, "第二件要九级");
   assert.equal(G("careerGreatAsk")(s, "qing", k, j, 9).options[0].label, k.greats[0].name);
@@ -414,5 +414,8 @@ function rounds(s, id, way, n, on = () => {}) {
   for (let i = 0; i < 6000 && s2.persons.qing.job.great; i++) G("freeTick")(s2, C, 0.3, 0.1, 3);
   assert.ok((s2.works || []).some((w) => w.title === k.greats[0].name && w.tag === "great"), "做成了进作品单子");
   assert.ok(s2.persons.qing.flags.includes("wk_great"));
+  s2.persons.qing.greats = ["craft0", "gone1"];
+  G("PART_WORK").repair(s2, C, []);
+  assert.equal(String(G("PART_WORK").view(s2, C).qing.done), "craft0", "没有了的那一行，摘掉");
   console.log("✓ 大活两件：七级挑一件，岔子记得住，做成进单子，九级再来另一件");
 }

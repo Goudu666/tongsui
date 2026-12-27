@@ -147,7 +147,19 @@ func _run() -> void:
 	await process_frame
 	check(main.modal_body.find_children("*", "Label", true, false).any(func(l): return l.text.contains("「不收票的公园」得撂下")), "换行之前说清楚")
 	page.sure = []
+	job["done"] = ["office1", "build0"]
+	page.tab_at = "past"
+	await world({"qing": job, "mei": {"id": "chef", "lv": 4}}, {"office": [8, 45, 0], "build": [7, 10, 0]}, ["job_desk"])
+	page.tab_at = "past"
+	main.hobby.refill()
+	await process_frame
+	await process_frame
+	var past := all(Papers.Past)
+	check(past.size() == 13 and past.filter(func(b): return b.lv > 0).size() == 2, "履历十三行，干过的两行")
+	check(past.filter(func(b): return b.title == "工地")[0].greats == ["一座走人的桥", ""], "做成的写名字，没做成的空着")
+	page.tab_at = ""
 	job.erase("great")
+	job.erase("done")
 
 	# 大日子：几天前就写着，到了那天顶上也写
 	var big_job: Dictionary = job.duplicate(true)

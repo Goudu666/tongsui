@@ -70,8 +70,9 @@ function careerDream(c: Content, p: Person): CareerShop | null {
 
 function careerSee(s: LifeState, c: Content, role: Role): any {
   var p = s.persons![role], now = careerOf(c, p, lifeAgeAt(s.turn)), j = p.job && p.job.id === now.id ? p.job : null, k = careerFind(c, now.id);
-  if (!k) return { why: now.why };
+  if (!k) return p.greats ? { why: now.why, done: p.greats } : { why: now.why };
   var lv = pursuitLv(p, now.id), out: any = { id: now.id, lv: lv, title: careerTitle(c, p, now.id, lv) };
+  if (p.greats) out.done = p.greats;
   if (!j) return out;
   out.r = [Math.round(j.r.boss), Math.round(j.r.mate), Math.round(j.r.foe)];
   out.foe = pursuitLevelOf(c, j.foe);
@@ -116,6 +117,12 @@ function careerOffer(s: LifeState, c: Content, role: Role, j: CareerJob, lv: num
   if (!to || !j.stars) return null;
   var here = careerFind(c, j.id)!;
   return { id: JOB_ASK + "go_" + to.id, who: to.people.mate, text: to.people.mate + "托人捎话：" + pursuitFind(c, to.id)!.name + "缺人，来不来？", options: [{ label: "去那边干", text: to.in }, { label: "这儿挺好", text: here.people.boss + "听说了，什么也没说，给你换了把好椅子。", mood: 4 }] };
+}
+
+/** "build0" 是哪一件 */
+function careerGreatOf(c: Content, x: string): { name: string } | undefined {
+  var k = careerFind(c, x.slice(0, -1));
+  return k ? k.greats[Number(x.slice(-1))] : undefined;
 }
 
 /** 大活：来问接哪一件；做到一半出个岔子 */
@@ -305,7 +312,7 @@ var PART_WORK: LifePart = {
       put("day_" + now.id + b, "years", big_.name + "那天", days - (b - 1) * JOB_BIG.every, JOB_BIG.every, big_.in + "。", "天班");
     }
     k.greats.forEach(function (g, i) {
-      var on = j && j.great && j.great.i === i ? j.great : null, made = (s.works || []).some(function (w) { return w.by === role && w.p === now.id && w.title === g.name; });
+      var on = j && j.great && j.great.i === i ? j.great : null, made = (p.greats || []).indexOf(now.id + i) >= 0;
       if (on || made) put("great_" + now.id + i, "years", "做成" + g.name, on ? on.k : JOB_GREAT.steps, JOB_GREAT.steps, g.name + "，做成了。", "步");
     });
     var t = careerTill(s, role), shop = t && careerShop(c, t.k), dream = shop ? null : careerDream(c, p);
@@ -323,6 +330,7 @@ var PART_WORK: LifePart = {
   repair: function (s, c, notes) {
     for (var i = 0; i < ROLES.length && s.persons; i++) {
       var p = s.persons[ROLES[i]], j = p && p.job;
+      if (p && p.greats && p.greats.some(function (x) { return !careerGreatOf(c, x); })) { p.greats = p.greats.filter(function (x) { return !!careerGreatOf(c, x); }); notes.push("persons." + ROLES[i] + " 做成的大活里有已不存在的，摘掉"); }
       if (!j) continue;
       if (!careerFind(c, j.id)) { delete p.job; notes.push("persons." + ROLES[i] + " 的工作 " + j.id + " 已不存在，摘掉"); continue; }
       if (j.shop && !careerShop(c, j.shop.k)) { notes.push("persons." + ROLES[i] + " 的店 " + j.shop.k + " 已不存在，收了"); delete j.shop; }

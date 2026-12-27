@@ -2,8 +2,9 @@ extends "res://scripts/pursuit/part.gd"
 ## 工作（docs/WORK.md 第 7 节，服务器那头是 server/src/part_work.ts）。「想做点什么」里「工作」那条线整页归这儿画：
 ##   手上的活   工牌（职位、楼梯、身边三个人、考评）、今天交代的、这一行的几种干法
 ##   换一行     十三行，收不收、从几级干起
+##   履历       十三行各升到哪儿、哪几件大活做成了
 ##   开店       九种店；TA 有店的，去一起守着
-## now 是 { qing: {…}, mei: {…} }：id 哪一行、title 职位、r 三个人各多近、foe 对头几级、rev 离考评几轮、perf 攒了几成、task [做法, 几轮, 要几轮]、shop、great [大活, 做完几步, 这步几轮, 要几轮, 上一步那句]
+## now 是 { qing: {…}, mei: {…} }：id 哪一行、title 职位、r 三个人各多近、foe 对头几级、rev 离考评几轮、perf 攒了几成、task [做法, 几轮, 要几轮]、shop、done 做成过的大活（"build0"）、great [大活, 做完几步, 这步几轮, 要几轮, 上一步那句]
 
 const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
@@ -104,7 +105,7 @@ func fill_line(box: VBoxContainer) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	box.add_child(row)
-	for x in [["", "手上的活"], ["jobs", "换一行" if d.has("id") else "找份工作"], ["shops", "自己开店"]]:
+	for x in [["", "手上的活"], ["jobs", "换一行" if d.has("id") else "找份工作"], ["shops", "自己开店"], ["past", "履历"]]:
 		if x[0] == "" and not d.has("id"):
 			continue
 		var b := Bits.Pick.new(str(x[1]), 0, ui._color(), tab_at == x[0])
@@ -115,6 +116,7 @@ func fill_line(box: VBoxContainer) -> void:
 	match tab_at:
 		"jobs": _jobs(box)
 		"shops": _shops(box)
+		"past": _past(box)
 		_: _mine(box)
 
 
@@ -244,6 +246,30 @@ func _shops(box: VBoxContainer) -> void:
 			no = "正开着" if str(till.k) == str(k.id) else "先守好这一间"
 		var t := Papers.Offer.new(ui._color(), {"mark": SHOP_MARKS.get(str(k.id), "店"), "title": str(k.name), "line": "招牌货：" + str(k.goods[0].title), "note": "本钱 " + Money.text(cost), "lock": no})
 		t.pressed.connect(_ask.bind(["open", str(k.id)]))
+		grid.add_child(t)
+	_foot(box)
+
+
+## 履历：十三行各升到哪儿、二十六件大活做成了哪几件。点没在干的，去那一行
+func _past(box: VBoxContainer) -> void:
+	var d := mine()
+	var done := T.list(d.get("done"))
+	var tried := careers().filter(func(c): return T.level(ui.mine, str(c.id)) > 0).size()
+	Kit.label(box, "十三行干过 %d 行，二十六件大活做成 %d 件。%s" % [tried, done.size(), "大活干到七级就有人来问" if done.is_empty() else "做成的都在作品单子上"], P.FS_LABEL, P.INK_MID)
+	var grid := _grid(box)
+	var order: Array = range(careers().size()).map(func(i): return [-T.level(ui.mine, str(careers()[i].id)), i])  # 干得久的排前头
+	order.sort()
+	for x in order:
+		var c: Dictionary = careers()[x[1]]
+		var id := str(c.id)
+		var lv := T.level(ui.mine, id)
+		var here := id == str(d.get("id", ""))
+		var names: Array = []
+		for i in T.list(c.get("greats")).size():
+			names.append(str(c.greats[i].name) if done.has(id + str(i)) else "")
+		var t := Papers.Past.new(ui._color(), {"mark": MARKS.get(id, "工"), "title": str(T.hobby(ui.m.content, id).get("name", "")), "rank": rank(id, lv, d) if lv > 0 else "", "lv": lv, "greats": names, "here": here,
+			"disabled": here or why_not(T.dict(c.need), float(T.dict(c.need).get("money", 0))) != ""})
+		t.pressed.connect(_ask.bind(["hire", id]))
 		grid.add_child(t)
 	_foot(box)
 

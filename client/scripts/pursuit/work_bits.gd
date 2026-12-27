@@ -171,6 +171,56 @@ class Offer extends BaseButton:
 			Kit.text(self, Vector2(x, y + 157.0), note, P.FS_CAPTION, color.darkened(0.12), false, w, P.display())
 
 
+## 履历上的一行当：升到哪一级、两件大活做成了哪件。没干过的是淡的
+class Past extends BaseButton:
+	const H := 184.0
+	var color := P.QING
+	var mark := ""
+	var title := ""
+	var rank := ""           ## 升到了哪一级；没干过是空的
+	var lv := 0
+	var greats: Array = []   ## 两件大活的名字，没做成的是 ""
+	var here := false        ## 正干着这一行
+
+	func _init(c: Color, d: Dictionary) -> void:
+		color = c
+		for k in d:
+			set(k, d[k])
+		custom_minimum_size = Vector2(0, H)
+		size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		focus_mode = Control.FOCUS_NONE
+		mouse_default_cursor_shape = Control.CURSOR_ARROW if disabled else Control.CURSOR_POINTING_HAND
+		accessibility_name = "%s，%s，大活：%s" % [title, rank if rank != "" else "没干过", "、".join(PackedStringArray(greats.map(func(x): return x if x != "" else "还没做")))]
+		mouse_entered.connect(queue_redraw)
+		mouse_exited.connect(queue_redraw)
+
+	func _draw() -> void:
+		var done := lv > 0
+		var full := not greats.has("")
+		var r := Rect2(Vector2(3, 5), size - Vector2(12, 14))
+		Paper.sheet(get_canvas_item(), r, P.PAPER_HI if done else P.PAPER_DARK.lerp(P.PAPER_HI, 0.5), P.INK if done else P.INK_SOFT, P.LAMP if full else (color if here or (is_hovered() and not disabled) else P.SHADE), Vector2(5, 6), 3.0)
+		var x := r.position.x + 18.0
+		var y := r.position.y
+		var w := r.size.x - 36.0
+		Seals.draw_seal(self, Vector2(x + 20.0, y + 38.0), 20.0, mark, color if done else P.INK_SOFT)
+		var tw := Kit.text(self, Vector2(x + 52.0, y + 49.0), title, P.FS_BODY, P.INK if done else P.INK_MID, false, -1.0, P.serif())
+		var tail := rank if done else "没干过"
+		if Ink.width(P.face(P.FS_CAPTION), tail, P.FS_CAPTION) > w - 64.0 - tw:
+			tail = "%d 级" % lv
+		Kit.text(self, Vector2(x + 64.0 + tw, y + 47.0), tail, P.FS_CAPTION, P.INK_MID, false, w - 64.0 - tw)
+		var step := w / 10.0
+		for i in 10:
+			var b := Rect2(x + i * step, y + 68.0, step - 4.0, 12.0)
+			draw_rect(b, (P.LAMP if lv >= 10 else color) if i < lv else P.PAPER_DARK)
+			draw_rect(b, P.INK if done else P.INK_SOFT, false, 1.5)
+		for i in greats.size():
+			var at := y + 118.0 + i * 38.0
+			var name := str(greats[i])
+			draw_circle(Vector2(x + 9.0, at - 9.0), 8.0, P.LAMP if name != "" else P.PAPER_DARK)
+			draw_arc(Vector2(x + 9.0, at - 9.0), 8.0, 0, TAU, 20, P.INK if name != "" else P.INK_SOFT, 2.0, true)
+			Kit.text(self, Vector2(x + 28.0, at), name if name != "" else "还没做", P.FS_CAPTION, P.INK if name != "" else P.INK_SOFT, false, w - 28.0)
+
+
 class Task extends BaseButton:
 	const H := 76.0
 	var color := P.QING

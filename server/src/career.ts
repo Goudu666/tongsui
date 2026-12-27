@@ -67,7 +67,7 @@ interface CareerJob {
   /** 从前干过哪几行 */
   was?: string[];
 }
-interface Person { job?: CareerJob }
+interface Person { job?: CareerJob; /** 做成过的大活：哪一行、第几件，一件一个 "build0" */ greats?: string[] }
 
 var JOB_AGE = 22;
 /** 换一行摘掉的：哪一行的标记、升到的级、没着落的、从前的铺子 */
@@ -482,10 +482,10 @@ function careerBig(s: LifeState, role: Role, k: CareerDef, j: CareerJob, lv: num
 var JOB_GREAT = { lv: 7, more: 9, steps: 5, need: [14, 18], rest: 30, late: 45, snag: 2 };
 var JOB_GREAT_AT = ["开了头", "有点样子了", "过了一半", "就差末一步"];
 
-/** 这一行里还没做过的大活（做成的在作品单子上） */
+/** 这一行里还没做过的大活 */
 function careerGreats(s: LifeState, role: Role, k: CareerDef): number[] {
   return k.greats.map(function (_, i) { return i; }).filter(function (i) {
-    return !(s.works || []).some(function (w) { return w.by === role && w.p === k.id && w.title === k.greats[i].name; });
+    return (s.persons![role].greats || []).indexOf(k.id + i) < 0;
   });
 }
 
@@ -499,6 +499,7 @@ function careerGreat(s: LifeState, role: Role, k: CareerDef, j: CareerJob, lv: n
   g.k++;
   j.perf += 6;
   if (g.k < JOB_GREAT.steps) return { head: def.name, title: JOB_GREAT_AT[g.k - 1], text: def.steps[g.k - 1], keep: false, xp: 1.8 };
+  s.persons![role].greats = (s.persons![role].greats || []).concat([k.id + g.i]);
   delete j.great;
   j.greatAt = j.n;
   careerNear(j, "boss", 1);

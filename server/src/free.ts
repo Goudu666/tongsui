@@ -1,0 +1,411 @@
+// 停下来过的日子（docs/PURSUITS.md）：岁数停在这儿，点一样就一直做下去。纯函数，不依赖 Nakama。
+//
+// 主线那一天原样冻着：谁站在哪儿、饱饿精力，都收在 LifeState.free.keep 里；「接着往前过」的时候原样放回去，日子从停下来的那一刻接着走。
+// 所以这里怎么过，都不翻日子、不长岁数、不抽主线的随机数（掷骰子用 freeRand）。带得走的只有练出来的：熟练度、能力值、作品、亲近、挣的钱，心情往高了算。
+//
+// 这儿有自己的钟（free.min，06:30 到 22:00），一轮一个钟头。人的动静一共几样（FreeDoing.st）：
+//   go 走过去 → do 做着 → eat 饿了去吃 / rest 累了歇会儿 → do …… 天黑了都睡（free.night 数着秒），第二天早上接着 go
+
+interface FreeDoing {
+  id: string; way: string;
+  st: "go" | "do" | "eat" | "rest";
+  /** 去哪个点位、站哪儿。sp 是 null：就地做 */
+  sp: string | null; to: [number, number];
+  /** 这一轮（或者这顿饭、这一歇）过了几分钟；这一坐做了几轮 */
+  m: number; n: number;
+  /** 去吃饭、歇会儿之前，这一轮过了几分钟：回来接着 */
+  held?: number;
+  /** 灵感还管几轮 */
+  spark: number;
+  /** 自己挑的（电脑陪着的、照着心思过的），不是人点的：第二天可能换一样 */
+  self?: boolean;
+  /** 刚过的那一轮：k 是第几回，变了才是新的 */
+  k: number; last?: PursuitTurn;
+  /** 上回头上冒的那句 */
+  said?: string;
+}
+
+interface FreeState {
+  day: number; min: number; night: number; rng: number;
+  keep: { [R in Role]: { actor: Actor | null; needs: Needs } };
+  who: { [R in Role]?: FreeDoing };
+  /** 人点了停：这一阵别替他挑 */
+  off: { [R in Role]?: boolean };
+  /** 停手的由头（口子说的 stop，或者 TA 走开了） */
+  why?: { [R in Role]?: string };
+  /** 有一个想往前走：过到第几天就走；more 是对方要过几回「再三天」 */
+  ask?: { by: Role; due: number; more: number };
+  visit?: { n: number; text: string };
+  nextVisit: number;
+  /** 这一阵各自做了几轮、做成了几样，收场那一句用 */
+  sum: { [R in Role]: { [id: string]: { n: number; made: number; lv0: number } } };
+}
+
+interface LifeState { free?: FreeState }
+
+var FREE_DAWN = 390;
+var FREE_DUSK = 1320;
+/** 一夜在现实里几秒 */
+var FREE_NIGHT = 4;
+/** 想往前走的，最多等几天；待着的那个最多要几回 */
+var FREE_STAY = 3;
+var FREE_MORE = 2;
+var FREE_ENTER = 420;
+
+function freeRand(s: LifeState): number {
+  return s.free ? lifeRand(s.free) : 0.5;
+}
+
+function freeAlive(s: LifeState, role: Role): boolean {
+  return !!s.persons && s.persons[role].alive && !!s.world && !!s.world.actors[role];
+}
+
+/** 这会儿停不停得下来。停不了返回原因 */
+function freeCant(s: LifeState, c: Content, role: Role): string | null {
+  if (!c.pursuits || s.phase !== "life" || !s.world || !s.persons) return "人生还没开始";
+  if (!freeAlive(s, role)) return "你已经不在了";
+  if (s.free) return null;
+  if (s.turn < 1 && worldOpeningEvent(s, c)) return "先见着人再说";
+  if (s.tell) return "先把那张纸的事说完";
+  if (s.world.event) return "先做完眼前的选择";
+  if (s.world.playing) return "这一段正在过";
+  return null;
+}
+
+/** 岁数停下来：主线那一天收好，两个人都腾出手 */
+function freeStart(s: LifeState): void {
+  if (s.free) return;
+  var w = s.world!, keep: any = {}, sum: any = {};
+  for (var i = 0; i < ROLES.length; i++) {
+    var r = ROLES[i], a = w.actors[r], n = s.persons![r].needs;
+    keep[r] = { actor: a, needs: { hunger: n.hunger, energy: n.energy, mood: n.mood, clean: n.clean } };
+    sum[r] = {};
+    if (a) w.actors[r] = { x: a.x, y: a.y, action: null, spot: null, until: null, asleep: false, shadow: false } as Actor;
+  }
+  s.free = {
+    day: 1, min: Math.max(FREE_DAWN, Math.min(w.minute, FREE_DUSK - 240)), night: 0, rng: (s.seed ^ (s.turn * 7919 + 17)) >>> 0,
+    keep: keep, who: {}, off: {}, nextVisit: 300, sum: sum,
+  };
+}
+
+/** 接着往前过：主线那一天原样放回去。返回长卷上的那一句（没怎么过就没有） */
+function freeEnd(s: LifeState, c: Content): LogEntry | null {
+  var f = s.free;
+  if (!f) return null;
+  for (var i = 0; i < ROLES.length; i++) {
+    var r = ROLES[i], k = f.keep[r], p = s.persons![r];
+    s.world!.actors[r] = k.actor;
+    p.needs = { hunger: k.needs.hunger, energy: k.needs.energy, mood: Math.max(k.needs.mood, p.needs.mood), clean: k.needs.clean };
+  }
+  var text = freeLine(s, c, f), days = f.day;
+  delete s.free;
+  if (!text) return null;
+  var e = lifeEntry(s, "pursuit", text);
+  e.free = { days: days };
+  s.log.push(e);
+  return e;
+}
+
+interface LogEntry { free?: { days: number } }
+
+function freeLine(s: LifeState, c: Content, f: FreeState): string {
+  var parts: string[] = [], total = 0;
+  for (var i = 0; i < ROLES.length; i++) {
+    var r = ROLES[i], top = "", n = 0, sum = f.sum[r];
+    for (var id in sum) { total += sum[id].n; if (sum[id].n > n) { n = sum[id].n; top = id; } }
+    var def = pursuitFind(c, top);
+    if (!def || n < 3) continue;
+    var lv = pursuitLv(s.persons![r], top), x = sum[top];
+    parts.push(s.persons![r].name + (lv > x.lv0 ? def.name + "练到了 " + lv + " 级" : x.made ? def.name + "，做成了 " + x.made + " 样" : "一直在" + (def.line === "read" ? "" : "练") + def.name));
+  }
+  if (!parts.length || total < 3) return "";
+  return lifeAgeAt(s.turn) + " 岁上停了停，多过了 " + f.day + " 天。" + parts.join("，") + "。";
+}
+
+/** 走到那一点跟前去：中间的图不一张一张走，到了那张图离要去的地方还差 enter。返回走不到的原因 */
+function freeTravel(s: LifeState, c: Content, role: Role, to: [number, number], enter: number): string | null {
+  var a = s.world!.actors[role]!;
+  for (var n = 0; n < 16; n++) {
+    var rt = palRoute(s, c, role, a.x, a.y, to[0], to[1]);
+    if (!rt) return "那儿现在去不了";
+    if (!rt.exit) {
+      if (Math.abs(a.x - to[0]) > enter) a.x = to[0] + (a.x > to[0] ? enter : -enter);
+      return null;
+    }
+    a.x = rt.x;
+    var err = worldExit(s, c, role, rt.exit.id);
+    if (err) return err;
+  }
+  return "那儿现在去不了";
+}
+
+/** 这种做法去哪儿做：够得着的点位里最近的；一处都去不了、又写了 anywhere 的，就地 */
+function freePlace(s: LifeState, c: Content, role: Role, way: PursuitWay): { sp: string | null; to: [number, number] } | null {
+  var a = s.world!.actors[role]!, far = palReach(s, c, role, a), best: Spot | null = null, bd = Infinity;
+  for (var i = 0; i < way.spots.length; i++) {
+    var sp = palSpotOf(c, way.spots[i]), z = sp && palZoneOf(c, sp.zone), sc = sp && palSceneOf(c, sp.scene);
+    if (!sp || !z || !sc || birthZoneShut(s, z, role) || (worldSceneAt(c, a.y) !== sc && worldSceneLock(s, c, sc, role))) continue;
+    var d = far(sp.at[0], sp.at[1]);
+    if (d < bd) { bd = d; best = sp; }
+  }
+  if (best) return { sp: best.id, to: [best.at[0], best.at[1]] };
+  return way.anywhere ? { sp: null, to: [a.x, a.y] } : null;
+}
+
+/** 开始做一样，或者换一样。做不了返回原因 */
+function freeDo(s: LifeState, c: Content, role: Role, id: string, wayId: string, self?: boolean): string | null {
+  var def = pursuitFind(c, id), way = def && pursuitWay(def, wayId);
+  if (!def || !way) return "没有这样爱好";
+  var no = pursuitCant(s, c, role, def, way);
+  if (no) return no;
+  freeStart(s);
+  var f = s.free!, was = f.who[role], you = lifeOther(role), ta = f.who[you], at = freePlace(s, c, role, way);
+  if (!at) return "那儿现在去不了";
+  // 两个人做同一样：挨着。位子有人了就挪开一步
+  if (ta && ta.id === id && Math.abs(ta.to[1] - at.to[1]) < 1 && Math.abs(ta.to[0] - at.to[0]) < 60) at.to = [ta.to[0] + (ta.to[0] > 200 ? -86 : 86), at.to[1]];
+  var err = freeTravel(s, c, role, at.to, FREE_ENTER);
+  if (err) {
+    if (!way.anywhere) return err;
+    var a = s.world!.actors[role]!;
+    at = { sp: null, to: [a.x, a.y] };
+  }
+  // 一整格换掉。同一样爱好换做法，灵感还在
+  var d: FreeDoing = { id: id, way: wayId, st: "go", sp: at.sp, to: at.to, m: 0, n: 0, spark: was && was.id === id ? was.spark : 0, k: was ? was.k : 0 };
+  if (self) d.self = true;
+  freeSet(f, role, d);
+  if (!f.sum[role][id]) f.sum[role][id] = { n: 0, made: 0, lv0: pursuitLv(s.persons![role], id) };
+  return null;
+}
+
+function freeSet(f: FreeState, role: Role, d: FreeDoing | null): void {
+  var you = lifeOther(role), who: any = {};
+  if (f.who[you]) who[you] = f.who[you];
+  if (d) who[role] = d;
+  f.who = who;
+  if (f.why) { var why: any = {}; if (f.why[you]) why[you] = f.why[you]; f.why = why; }
+}
+
+function freeStop(s: LifeState, role: Role, why?: string): void {
+  var f = s.free;
+  if (!f) return;
+  freeSet(f, role, null);
+  if (why) { var all: any = { }; if (f.why && f.why[lifeOther(role)]) all[lifeOther(role)] = f.why[lifeOther(role)]; all[role] = why; f.why = all; }
+}
+
+/**
+ * 替自己过日子的那个（电脑陪着的、照着心思过的）挑一样。mate 是被叫着一起的。
+ * 平常挑自己喜欢的：这辈子的底子定一份偏好，练得越久越舍不得换，每天还有一点一时兴起
+ */
+function freePick(s: LifeState, c: Content, role: Role, mate: string | null): string | null {
+  var list = c.pursuits!.list, best: { d: PursuitDef; w: PursuitWay; v: number } | null = null, p = s.persons![role], f = s.free!;
+  for (var i = 0; i < list.length; i++) {
+    var d = list[i], way: PursuitWay | null = null;
+    for (var j = 0; j < d.ways.length; j++) {
+      var w = d.ways[j];
+      if (w.who === "duo" && mate !== d.id) continue;
+      if (pursuitCant(s, c, role, d, w) || !freePlace(s, c, role, w)) continue;
+      if (!way || w.lv > way.lv || (w.lv === way.lv && freeRand(s) < 0.5)) way = w;
+    }
+    if (!way) continue;
+    var like = lifeRand({ rng: (s.seed + i * 104729 + (role === "mei" ? 7919 : 0)) >>> 0 });
+    var v = like + Math.min(0.5, pursuitLv(p, d.id) * 0.07) + freeRand(s) * 0.25 + (mate === d.id ? 10 : 0);
+    if (!best || v > best.v) best = { d: d, w: way, v: v };
+  }
+  if (!best) return "没有做得了的";
+  var err = freeDo(s, c, role, best.d.id, best.w.id, true);
+  if (!err && f) f.off = (function () { var o: any = {}; if (f.off[lifeOther(role)]) o[lifeOther(role)] = true; return o; })();
+  return err;
+}
+
+/** 作品上记的地方：图|横坐标|季节|几点|两个人在不在一块儿 */
+function freeWhere(s: LifeState, c: Content, role: Role): string {
+  var a = s.world!.actors[role]!, b = s.world!.actors[lifeOther(role)], sc = worldSceneAt(c, a.y);
+  var near = !!b && s.persons![lifeOther(role)].alive && b.y === a.y && Math.abs(b.x - a.x) < 400;
+  return [sc ? sc.id : "", Math.round(a.x), lifeTimeAt(s.turn).season || "", Math.floor(s.free!.min), near ? 1 : 0].join("|");
+}
+
+interface FreeOut { logs: LogEntry[]; dawn?: boolean; end?: boolean }
+
+/** 走一跳。min 是这一跳过几分钟（快慢已经乘进去了），sec 是现实里几秒，spd 是快几倍（走路跟着快一点） */
+function freeTick(s: LifeState, c: Content, min: number, sec: number, spd: number): FreeOut {
+  var f = s.free!, out: FreeOut = { logs: [] }, i: number;
+  var busy = ROLES.filter(function (r) { return !!f.who[r] && freeAlive(s, r); });
+  if (!busy.length) return out;
+  if (f.night > 0) {
+    f.night = Math.max(0, f.night - sec);
+    if (f.night > 0) return out;
+    freeDawn(s, c);
+    out.dawn = true;
+    if (f.ask && f.day >= f.ask.due) out.end = true;
+    return out;
+  }
+  f.min += min;
+  if (f.min >= FREE_DUSK) { freeDusk(s, c); return out; }
+  for (i = 0; i < busy.length; i++) freeStep(s, c, busy[i], min, sec * Math.min(spd, 3), out);
+  f.nextVisit -= min;
+  if (f.nextVisit <= 0) freeVisit(s, c, busy);
+  return out;
+}
+
+function freeStep(s: LifeState, c: Content, role: Role, min: number, walk: number, out: FreeOut): void {
+  var f = s.free!, d = f.who[role]!, a = s.world!.actors[role]!, p = s.persons![role], P = c.pursuits!;
+  if (d.st === "go") {
+    var dx = d.to[0] - a.x, step = WALK_SPEED * walk;
+    if (a.y !== d.to[1] || Math.abs(dx) <= step) { a.x = d.to[0]; if (a.y === d.to[1]) d.st = "do"; else freeTravel(s, c, role, d.to, FREE_ENTER); }
+    else a.x += dx > 0 ? step : -step;
+    return;
+  }
+  d.m += min;
+  if (d.st === "eat" || d.st === "rest") {
+    if (d.m < 30) return;
+    lifeApplySelf(p, d.st === "eat" ? { hunger: 65, mood: 4 } : { energy: 45 });
+    d.st = "do";
+    d.m = d.held || 0;
+    return;
+  }
+  if (d.m >= 60) {
+    var def = pursuitFind(c, d.id), way = def && pursuitWay(def, d.way);
+    if (!def || !way) { freeStop(s, role); return; }
+    d.m -= 60;
+    var ta = f.who[lifeOther(role)], mate = ta && ta.st !== "go" && freeAlive(s, lifeOther(role)) ? { id: ta.id, way: ta.way } : null;
+    if (way.who === "duo" && !(mate && mate.id === d.id)) { freeStop(s, role, "TA 走开了，一个人做不来"); return; }
+    var got = pursuitRound(s, c, role, def, way, { spark: d.spark > 0 ? P.spark.x : 1, mate: mate, nth: d.n, at: freeWhere(s, c, role), last: d.said });
+    lifeApplySelf(p, way.needs);
+    lifeApplySelf(p, { hunger: -5 });
+    if (d.spark > 0) d.spark--;
+    else if (p.needs.mood >= 65 && freeRand(s) < P.spark.chance) d.spark = P.spark.rounds;
+    d.n++;
+    d.k++;
+    d.last = got.t;
+    if (got.t.say) d.said = got.t.say;
+    f.sum[role][d.id].n++;
+    if (got.t.made && got.t.made.won !== false) f.sum[role][d.id].made++;
+    out.logs = out.logs.concat(got.logs);
+    if (got.t.stop) { freeStop(s, role, got.t.stop); return; }
+    if (pursuitCant(s, c, role, def, way)) { freeStop(s, role, "这会儿做不了这个了"); return; }
+    // 自己挑的那个：开了新做法就换上
+    if (d.self && got.t.open && got.t.open.length) freePick(s, c, role, d.id);
+  }
+  if (f.who[role] !== d) return;
+  if (p.needs.hunger < 25 || p.needs.energy < 12) {
+    d.held = d.m;
+    d.st = p.needs.hunger < 25 ? "eat" : "rest";
+    d.m = 0;
+  }
+}
+
+/** 天黑了：都回去睡 */
+function freeDusk(s: LifeState, c: Content): void {
+  var f = s.free!;
+  f.min = FREE_DUSK;
+  f.night = FREE_NIGHT;
+  for (var i = 0; i < ROLES.length; i++) {
+    var r = ROLES[i];
+    if (!freeAlive(s, r)) continue;
+    var bed = worldHomeBed(s, c, r);
+    if (bed && !freeTravel(s, c, r, [bed.at[0], bed.at[1]], 0)) s.world!.actors[r]!.x = bed.at[0];
+  }
+}
+
+/** 又是一天：睡醒了，接着昨天的做 */
+function freeDawn(s: LifeState, c: Content): void {
+  var f = s.free!;
+  f.day++;
+  f.min = FREE_DAWN;
+  sportDawn(s, c);
+  for (var i = 0; i < ROLES.length; i++) {
+    var r = ROLES[i], d = f.who[r], p = s.persons![r];
+    p.needs = { hunger: Math.max(70, p.needs.hunger), energy: 100, mood: Math.round(p.needs.mood + (60 - p.needs.mood) * 0.3), clean: p.needs.clean };
+    if (!d || !freeAlive(s, r)) continue;
+    if (d.self && freeRand(s) < 0.25) { freePick(s, c, r, null); continue; }
+    if (d.st === "eat" || d.st === "rest") d.m = d.held || 0;
+    var again = freeDo(s, c, r, d.id, d.way, d.self), now = f.who[r];
+    if (again) { freeStop(s, r, again); continue; }
+    now!.m = d.m; now!.n = d.n; now!.spark = d.spark;
+    if (d.last) now!.last = d.last;
+  }
+}
+
+/** 做着做着来的小岔子：不弹卡，飘一句，心情好一点，或者来了灵感 */
+function freeVisit(s: LifeState, c: Content, busy: Role[]): void {
+  var f = s.free!, age = lifeAgeAt(s.turn), P = c.pursuits!;
+  f.nextVisit = 480 + freeRand(s) * 420;
+  var doing = busy.filter(function (r) { return f.who[r]!.st === "do"; });
+  if (!doing.length) { f.nextVisit = 60; return; }
+  var lines = doing.map(function (r) { return pursuitFind(c, f.who[r]!.id)!.line; });
+  var last = f.visit ? f.visit.text : "";
+  var can = P.visits.filter(function (v) { return v.text !== last && (!v.ages || (age >= v.ages[0] && age <= v.ages[1])) && (!v.line || lines.indexOf(v.line as any) >= 0); });
+  var own = can.filter(function (v) { return !!v.line; });
+  if (own.length && freeRand(s) < 0.6) can = own; // 一多半认得他在干什么
+  if (!can.length) return;
+  var v = can[Math.floor(freeRand(s) * can.length)];
+  for (var i = 0; i < doing.length; i++) {
+    if (v.line && lines[i] !== v.line) continue;
+    if (v.mood) lifeApplySelf(s.persons![doing[i]], { mood: v.mood });
+    if (v.spark) f.who[doing[i]]!.spark = Math.max(f.who[doing[i]]!.spark, P.spark.rounds);
+  }
+  f.visit = { n: (f.visit ? f.visit.n : 0) + 1, text: v.text };
+}
+
+/** 想往前走。返回 true 是这就走 */
+function freeGo(s: LifeState, role: Role, taBusy: boolean): boolean {
+  var f = s.free;
+  if (!f) return false;
+  if (!taBusy || (f.ask && f.ask.by !== role)) return true;
+  if (!f.ask) f.ask = { by: role, due: f.day + FREE_STAY, more: 0 };
+  return false;
+}
+
+/** 还想待的那个：再要三天 */
+function freeStay(s: LifeState, role: Role): string | null {
+  var f = s.free;
+  if (!f || !f.ask || f.ask.by === role) return null;
+  if (f.ask.more >= FREE_MORE) return "说好了的，到时候就走";
+  f.ask = { by: f.ask.by, due: f.ask.due + FREE_STAY, more: f.ask.more + 1 };
+  return null;
+}
+
+/** 给客户端的那一份 */
+function freeView(s: LifeState, c: Content): any {
+  var f = s.free;
+  if (!f) return {};
+  var who: any = {};
+  for (var i = 0; i < ROLES.length; i++) {
+    var r = ROLES[i], d = f.who[r];
+    if (!d) continue;
+    var def = pursuitFind(c, d.id), way = def && pursuitWay(def, d.way), e = pursuitOf(s.persons![r], d.id);
+    var m = way && pursuitNext(s, r, way, e || { xp: 0, n: 0, lv: 0, from: 0 });
+    who[r] = { id: d.id, way: d.way, st: f.night > 0 ? "sleep" : d.st, m: d.st === "do" ? Math.floor(d.m) : 0, n: d.n, k: d.k, spark: d.spark, last: d.last || null };
+    if (d.self) who[r].self = true;
+    if (m) who[r].make = [m.title, Math.floor((((e && e.wip && e.wip[m.id]) || 0) / m.rounds) * 100), m.rounds];
+  }
+  var out: any = { day: f.day, min: Math.floor(f.min), night: f.night > 0, who: who };
+  if (f.ask) out.ask = { by: f.ask.by, left: Math.max(0, f.ask.due - f.day), more: FREE_MORE - f.ask.more };
+  if (f.visit) out.visit = f.visit;
+  if (f.why) out.why = f.why;
+  return out;
+}
+
+/** 人做着的时候，WORLD 里替他报的动作、点位、睡没睡：旧安装包照着这几栏也演得出来 */
+function freeAct(s: LifeState, c: Content, role: Role): { act: string | null; spot: string | null; sleep: boolean } | null {
+  var f = s.free;
+  if (!f) return null;
+  if (f.night > 0) return { act: null, spot: null, sleep: true };
+  var d = f.who[role];
+  if (!d || d.st === "go") return { act: null, spot: null, sleep: false };
+  if (d.st === "eat") return { act: "eat", spot: null, sleep: false };
+  if (d.st === "rest") return { act: "balcony", spot: null, sleep: false };
+  var def = pursuitFind(c, d.id), way = def && pursuitWay(def, d.way);
+  return { act: way ? way.like : null, spot: d.sp, sleep: false };
+}
+
+/** 内容改了：正做着的那样没了就停手 */
+function freeRepair(s: LifeState, c: Content, notes: string[]): void {
+  var f = s.free;
+  if (!f) return;
+  if (!c.pursuits || !s.world || s.phase !== "life") { delete s.free; notes.push("停下来的日子对不上内容，收了"); return; }
+  for (var i = 0; i < ROLES.length; i++) {
+    var d = f.who[ROLES[i]], def = d && pursuitFind(c, d.id);
+    if (d && (!def || !pursuitWay(def, d.way))) { freeStop(s, ROLES[i]); notes.push("free." + ROLES[i] + " 正做的 " + d.id + "/" + d.way + " 已不存在，停手"); }
+  }
+}

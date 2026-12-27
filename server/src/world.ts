@@ -1163,7 +1163,7 @@ function worldActOnce(s: LifeState, c: Content, role: Role, sp: Spot, act: Actio
   if (wished && wished.tp && !a.did.tp) a.did.tp = wished.tp;
   if (fee > 0 && guest) a.did.m = 0; // 被带的那份钱记在对门头上
   if (worldTimeLeft(c, w, a) < READY_LEFT) w.ready[role] = true; // 这一段的时间用完了：定了
-  var logs: LogEntry[] = (walked && walked.log ? [walked.log] : []).concat(wished ? wished.logs : [], joined); // 本事到手、心愿了了的那几条长卷
+  var logs: LogEntry[] = (walked && walked.log ? [walked.log] : []).concat(wished ? wished.logs : [], joined, pursuitCount(s, c, role, act, times)); // 本事到手、心愿了了的那几条长卷
   if (logs.length) return { error: null, together: entry, logs: logs };
   return { error: null, together: entry };
 }
@@ -1397,7 +1397,7 @@ function worldFinish(s: LifeState, c: Content, role: Role): LogEntry[] {
     if (tp) dd.tp = tp;
     a.did = dd;
   }
-  return (learned && learned.log ? [learned.log] : []).concat(wished ? wished.logs : []);
+  return (learned && learned.log ? [learned.log] : []).concat(wished ? wished.logs : [], duty ? [] : pursuitCount(s, c, role, act, times));
 }
 
 /** 一段里做了好几遍的事，需求按几遍算（rules.yaml → daily.needsUse；没写是老内容，按 1 整倍算） */

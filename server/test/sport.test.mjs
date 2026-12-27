@@ -1,0 +1,167 @@
+// 体育自己的规矩（server/src/sport.ts，docs/SPORT.md）。钉住：
+// 内容齐整 / 本事高的多半赢、差得远也不是必输 / 对手记得上回 / 老输给同一个人会摸着门道 / 破纪录只往好里走 /
+// 伤了停得住、上不了场、养得好、老伤留着 / 两个人之间的账两边对得上 / 不抽主线的随机数、存档往返一样 / 选拔到退下来的事件都够得着。
+import assert from "node:assert/strict";
+import { G, C, J, NAMES } from "./harness.mjs";
+
+const ROLES = ["qing", "mei"], S = C.sport, SPORTS = Object.keys(S.risk);
+const defs = SPORTS.map((id) => C.pursuits.list.find((k) => k.id === id));
+const turnAtAge = (age) => { for (let t = 0; t < 400; t++) if (G("lifeTimeAt")(t).age >= age) return t; return -1; };
+function lifeAt(age, sd = 11) {
+  const s = G("lifeCreate")(sd, C, undefined, "c92");
+  for (const r of ROLES) G("lifeConfirm")(s, C, r, NAMES);
+  s.turn = turnAtAge(age);
+  G("worldStartDay")(s, C);
+  s.world.fate = { mirror: null, qing: null, mei: null };
+  G("freeStart")(s);
+  return s;
+}
+const wayOf = (id) => defs.flatMap((d) => d.ways).find((w) => w.id === id);
+const ask = (s, id, way, lv, more = {}) => G("sportRound")({ s, c: C, role: "qing", id, way: wayOf(way), lv, age: G("lifeAgeAt")(s.turn), duo: false, nth: 0, own: {}, ...more });
+const rested = (s) => { for (const r of ROLES) { s.persons[r].needs.energy = 80; G("sportWell")(C, s.persons[r]); } };
+
+// ---------- 0. 内容 ----------
+{
+  for (const d of defs) {
+    assert.equal(d.line, "sport");
+    for (let lv = 0; lv <= 10; lv++) assert.ok(d.ways.some((w) => w.lv === lv), `${d.name} ${lv} 级开得出新练法`);
+    assert.ok(d.ways.some((w) => w.who === "duo"), `${d.name}：有一种要两个人的`);
+    // 哪儿伤了都还有能干的，老了也有
+    for (const part of S.risk[d.id].at) assert.ok(d.ways.some((w) => w.lv <= 1 && !(w.requires.notFlags ?? []).includes(`inj_${part}`)), `${d.name}：${part} 伤了也有能干的`);
+    assert.ok(d.ways.filter((w) => !(w.requires.maxAge < 70)).length >= 5, `${d.name}：七十岁还有得练`);
+  }
+  // 每场比赛，做得了它的岁数里都有对手
+  for (const [id, m] of Object.entries(S.matches)) {
+    const w = wayOf(id), d = defs.find((k) => k.ways.includes(w));
+    const lo = Math.max(d.ages[0], w.requires.minAge ?? 0, 14), hi = Math.min(d.ages[1], w.requires.maxAge ?? 99, 50);
+    for (let a = lo; a <= hi; a++) assert.ok(m.foes.some((f) => { const x = S.foes.find((k) => k.id === f); return a >= x.when[0] && a <= x.when[1]; }), `${w.name} ${a} 岁碰得上人`);
+  }
+}
+
+// ---------- 1. 本事说了算，可不是死的 ----------
+for (const [id, way] of [["pingpong", "sp_pp_yard"], ["run", "sp_rn_five"], ["basketball", "sp_bk_half"], ["football", "sp_fb_wild"], ["swim", "sp_sw_stone"]]) {
+  const rate = (lv) => {
+    let won = 0, all = 0;
+    for (let sd = 1; sd <= 24; sd++) {
+      const s = lifeAt(22, sd * 31);
+      for (let i = 0; i < 30; i++) { rested(s); const r = ask(s, id, way, lv); if (r?.made && r.made.won !== undefined && !/纪录/.test(r.made.title)) { all++; won += r.made.won ? 1 : 0; } }
+    }
+    assert.ok(all > 100, `${id}：打得着比赛（${all}）`);
+    return won / all;
+  };
+  const low = rate(3), high = rate(9);
+  assert.ok(high > low + 0.25, `${id}：练到九级比三级赢得多（${low.toFixed(2)} → ${high.toFixed(2)}）`);
+  assert.ok(high < 0.99 && low > 0.01, `${id}：没有铁定的输赢`);
+}
+
+// ---------- 2. 对手记得上回；老输给一个人，慢慢摸着门道 ----------
+{
+  const s = lifeAt(20), p = s.persons.qing, foe = S.foes.find((f) => f.id === "pp_kui"), note = (won) => G("sportNote")(s, C, p, foe, { won, score: "", gap: won ? 1 : -1 }, 20);
+  assert.equal(note(false).text, foe.meet, "头一回碰上，说这个人");
+  note(false);
+  const learned = G("sportLearn")(p, foe);
+  assert.ok(learned > 0);
+  const first = note(true);
+  assert.equal(first.text, foe.first, "老输，头一回赢");
+  assert.ok(first.first);
+  assert.equal(G("sportLearn")(p, foe), 0);
+  assert.equal(G("sportNote")(s, C, p, foe, { won: true, score: "", gap: 1 }, 31).text, foe.back, "隔了十一年又碰上");
+  assert.deepEqual(J(p.sport.foes.pp_kui), { w: 2, l: 2, age: 31 });
+}
+
+// ---------- 3. 纪录只往好里走；头名只有头一回进长卷 ----------
+{
+  const s = lifeAt(24, 5), p = s.persons.qing;
+  let cups = [], best = Infinity;
+  for (let i = 0; i < 400; i++) {
+    rested(s);
+    const r = ask(s, "run", "sp_rn_city", 10);
+    if (/头名/.test(r?.made?.title ?? "")) cups.push(r.made);
+    ask(s, "run", "sp_rn_five", 10);
+    if (p.sport.best["5"] !== undefined) { assert.ok(p.sport.best["5"] <= best); best = p.sport.best["5"]; }
+  }
+  assert.ok(best > 780 && best < 1200, `十级五公里跑多少秒：${best}`);
+  assert.ok(cups.length >= 2 && cups[0].feat && cups.slice(1).every((m) => !m.feat), "头名");
+  assert.ok(p.flags.includes("sp_cup") && p.flags.includes("sp_cup_city"));
+}
+
+// ---------- 4. 伤：停得住、上不了场、养得好、同一处伤两回留老伤 ----------
+{
+  const s = lifeAt(20, 3), p = s.persons.qing, def = defs[3], way = wayOf("sp_fb_full");
+  p.pursuits = { football: { xp: 1500, n: 0, lv: 8, from: 12 } };
+  let stops = 0, scar = 0;
+  for (let i = 0; i < 6000 && scar < 2; i++) {
+    const r = ask(s, "football", "sp_fb_full", 8);
+    if (!r?.stop) continue;
+    stops++;
+    const h = p.sport.hurt;
+    assert.ok(p.flags.includes(`inj_${h.at}`));
+    assert.ok(G("pursuitCant")(s, C, "qing", def, way), "伤着上不了场");
+    assert.equal(G("pursuitCant")(s, C, "qing", def, wayOf("sp_fb_fetch")), null, "捡球还是行的");
+    let n = 0;
+    while (p.sport.hurt && n < 40) { ask(s, "football", "sp_fb_fetch", 8); n++; }
+    assert.ok(n <= 10 && !p.flags.some((f) => f.startsWith("inj_")), `养了 ${n} 轮就好了`);
+    assert.equal(G("pursuitCant")(s, C, "qing", def, way), null);
+    scar = Math.max(...Object.values(p.sport.scars));
+  }
+  assert.ok(stops >= 2 && p.flags.includes("sp_hurt") && p.flags.includes("sp_scar"));
+  const was = G("sportPower")(p, "football", 8, 20);
+  p.sport.scars = {};
+  assert.ok(G("sportPower")(p, "football", 8, 20) > was, "老伤拖后腿");
+  // 往前过一天也好；伤的当天不算
+  p.sport.hurt = { at: "knee", left: 9, turn: s.turn }; p.flags.push("inj_knee");
+  G("sportNight")(s, C);
+  assert.ok(p.flags.includes("inj_knee"));
+  s.turn += 1;
+  G("sportNight")(s, C);
+  assert.ok(!p.flags.includes("inj_knee"));
+}
+
+// ---------- 5. 两个人之间的账 ----------
+{
+  const s = lifeAt(20, 9);
+  s.persons.qing.pursuits = { pingpong: { xp: 0, n: 0, lv: 2, from: 8 } };
+  s.persons.mei.pursuits = { pingpong: { xp: 0, n: 0, lv: 2, from: 8 } };
+  const got = { qing: [], mei: [] };
+  for (let i = 0; i < 120; i++) for (const role of ROLES) { rested(s); const r = ask(s, "pingpong", "sp_pp_pick", 2, { role, duo: true }); if (r?.made) got[role].push(r.made); }
+  assert.ok(got.qing.length >= 15 && got.qing.length === got.mei.length, "每回两个人都听得见");
+  got.qing.forEach((m, i) => { const a = m.title.match(/\d+/g), b = got.mei[i].title.match(/\d+/g); assert.deepEqual(a, b.reverse(), "两边的比分反过来念"); });
+  const v = s.versus.pingpong;
+  assert.ok(v.qing > 1 && v.mei > 1 && s.persons.mei.flags.includes("sp_vs"));
+}
+
+// ---------- 6. 不动主线的随机数；存档往返一样 ----------
+{
+  const a = lifeAt(20, 77), rng = a.rng;
+  for (const r of ROLES) a.persons[r].pursuits = { basketball: { xp: 300, n: 0, lv: 4, from: 8 } };
+  assert.equal(G("freeDo")(a, C, "qing", "basketball", "sp_bk_half"), null);
+  assert.equal(G("freeDo")(a, C, "mei", "basketball", "sp_bk_half"), null);
+  const b = J(a), run = (s) => { for (let i = 0; i < 4000; i++) G("freeTick")(s, C, 1, 0.33, 1); return J(s); };
+  assert.deepEqual(run(a), run(b));
+  assert.equal(a.rng, rng);
+  assert.ok(Object.keys(a.persons.qing.sport.foes).length >= 2);
+  assert.ok(JSON.stringify(a.persons.qing.sport).length < 6000, "账本不会越记越长");
+}
+
+// ---------- 6b. 内容改了：没了的对手划掉 ----------
+{
+  const s = lifeAt(20), p = s.persons.qing, notes = [];
+  p.sport = { n: {}, foes: { nobody: { w: 1, l: 0, age: 9 }, pp_kui: { w: 1, l: 1, age: 19 } }, last: "nobody", cups: {}, best: {}, scars: {}, said: [], told: [] };
+  G("sportRepair")(s, C, notes);
+  assert.deepEqual(Object.keys(p.sport.foes), ["pp_kui"]);
+  assert.ok(p.sport.last === undefined && notes.length === 1);
+}
+
+// ---------- 7. 路上的事：带着练出来的标记都够得着，接得上 ----------
+{
+  const events = C.events.filter((e) => e.id.startsWith("sp_")), gives = new Set();
+  assert.ok(events.length >= 18);
+  for (const e of [...C.events]) for (const o of e.options) for (const f of o.effects.flags ?? []) gives.add(f);
+  for (const k of C.checks) for (const f of k.fail.flags ?? []) gives.add(f);
+  for (const e of events) for (const f of e.requires.flags ?? []) if (f.startsWith("rx_")) assert.ok(gives.has(f), `${e.id} 要的 ${f} 有地方给`);
+  const lives = C.endings.lives.filter((l) => l.id.startsWith("l_sp_"));
+  assert.ok(lives.length >= 9);
+  for (const l of lives) for (const f of l.requires.flags) if (f.startsWith("rx_")) assert.ok(gives.has(f), `${l.id} 要的 ${f} 有地方给`);
+}
+
+console.log("✓ 体育：本事说了算、对手记得上回、纪录只往好里走、伤了停得住养得好、两个人的账对得上、不动主线的随机数、路上的事接得上");

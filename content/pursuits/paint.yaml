@@ -1,0 +1,33 @@
+# 画画（线：paint）。字段说明见 docs/PURSUITS.md 第 2 节
+- id: paint
+  name: 画画
+  ages: [4, 120]
+  counts: [sketch]
+  ranks: { 1: 会拿笔了, 2: 画得圆了, 3: 看得出是谁, 4: 会调颜色, 5: 能挂起来, 6: 有自己的颜色, 7: 有人来求画, 8: 办得了画展, 9: 画里有话, 10: 一辈子在画 }
+  ways:
+    - id: pt_doodle
+      name: 随便画画
+      lv: 0
+      spots: ["@desk", river_rail]
+      anywhere: true
+      like: sketch
+      stats: { mind: 0.12, charm: 0.18 }
+      needs: { energy: -4, mood: 4 }
+      says:
+        raw: [这是匹马，真的, 又画歪了, 橡皮呢]
+        good: [这块再暗一点, 光在这边, 先别动它]
+        mate: [别动，画着你呢, 你来填这块颜色]
+      makes:
+        - { id: sun, title: 有笑脸的太阳, rounds: 3, tag: crayon, text: 太阳画了两只眼睛，还戴了副眼镜。 }
+        - { id: page, title: 一张画, rounds: 5, lv: 1, again: true, tag: sheet, text: 退后两步看了看，在角上签了个名。 }
+    - id: pt_color
+      name: 上颜色
+      lv: 4
+      spots: ["@desk", river_rail]
+      like: sketch
+      stats: { mind: 0.14, charm: 0.24 }
+      needs: { energy: -5, mood: 5 }
+      xp: 1.15
+      says: { raw: [水又放多了, 颜色混成泥了], good: [这个绿对了, 留一点白] }
+      makes:
+        - { id: water, title: 一张水彩, rounds: 7, again: true, tag: watercolor, text: 等它干的工夫，两只手都不敢乱放。 }

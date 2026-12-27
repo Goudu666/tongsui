@@ -234,6 +234,8 @@ function lifeRepair(s: LifeState, c: Content): string[] {
   focusRepair(s, c, notes); // 心思（focus.ts）记着内容里的 id
   habitRepair(s, c, notes); // 养成的习惯（habit.ts）也记着内容里的 id
   backRepair(s, c, notes); // 背后贴的条（back.ts）记着贴在哪儿
+  pursuitRepair(s, c, notes); // 爱好和停下来的日子（pursuit.ts、free.ts）记着内容里的 id
+  sportRepair(s, c, notes); // 对手的账（sport.ts）记着 content/sport.yaml 的 id
   sealedRepair(s, c, notes); // 封着的字（sealed.ts）记着是哪一种纸
 
   if (s.contentVersion !== c.version) {

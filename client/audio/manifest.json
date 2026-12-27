@@ -1127,9 +1127,9 @@
   "amb/steppe_wind.ogg": {
    "seconds": 17.0,
    "lufs": -28.0,
-   "peak": -12.4,
+   "peak": -11.0,
    "loop": true,
-   "bytes": 168879
+   "bytes": 171310
   },
   "amb/stove.ogg": {
    "seconds": 14.0,

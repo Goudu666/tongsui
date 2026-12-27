@@ -11,9 +11,10 @@ const Pair := preload("res://scripts/pursuit/pair_bits.gd")
 
 const NAMED_SECS := 7.0
 const STEP_SECS := 14.0
+const HERE_SECS := 30.0    ## 隔多久跟服务器报一声「我在」：隔久了没报，回来的时候 TA 这阵子做了什么说一遍
 const TURN_SECS := 9.0     ## 手上有合做的又打着赌：小签上两件轮着写
 ## 落下来一句话的那几种；step 写在小签后头，cheer 冒在头上，named 摆横幅
-const TOLD := ["joint", "part", "made", "asked", "no", "swap", "start", "bet", "win", "tie", "owe", "paid", "sly", "serve", "thank", "secret", "ready", "left", "peek", "caught", "kept", "drop"]
+const TOLD := ["joint", "part", "made", "asked", "no", "swap", "start", "bet", "win", "tie", "owe", "paid", "sly", "serve", "thank", "secret", "ready", "left", "peek", "caught", "kept", "drop", "back"]
 const CUES := {"joint": "seal", "bet": "seal", "win": "settle", "made": "settle", "serve": "bell_duet", "thank": "bell_duet", "left": "page", "kept": "settle", "ready": "page"}
 const NEED := {"hungry": "肚子叫了", "tired": "直打哈欠", "low": "没精打采", "wall": "卡住了"}
 
@@ -26,6 +27,7 @@ var _step_until := 0.0
 var _t := 0.0
 var _line: Array = []          ## 等着落下来的话：一句一句来，别互相盖掉
 var _next := 0.0
+var _here := 0.0
 var board: Pair.Board
 
 
@@ -67,6 +69,7 @@ func on_sight(got: Dictionary) -> void:
 func on_state(was: Dictionary) -> void:
 	if now.is_empty():
 		_seen = -1
+		_here = 0.0
 		return
 	var news := T.list(now.get("news"))
 	var top := _seen
@@ -119,6 +122,9 @@ func _t_ui() -> float:
 func tick(delta: float) -> void:
 	_t += delta
 	_sign()
+	if _seen >= 0 and ui.on() and _t >= _here:
+		_here = _t + HERE_SECS
+		send({"here": true})
 	if not _line.is_empty() and _t >= _next:
 		var one: Array = _line.pop_front()
 		_next = _t + 2.6
@@ -168,7 +174,8 @@ func note() -> Dictionary:
 	var out: Array = []
 	var j := T.dict(now.get("joint"))
 	if not j.is_empty():
-		out.append({"title": "合着做 · " + str(_find(_x().get("joints"), str(j.id)).get("name", "")), "short": "合着做", "pct": _pct(), "step": _step if _t < _step_until else ""})
+		var what := str(_find(_x().get("joints"), str(j.id)).get("name", ""))
+		out.append({"title": "合着做 · " + what, "short": what if what.length() <= 5 else "合着做", "pct": _pct(), "step": _step if _t < _step_until else ""})
 	var b := T.dict(now.get("bet"))
 	var o := T.dict(now.get("owe"))
 	if not b.is_empty():

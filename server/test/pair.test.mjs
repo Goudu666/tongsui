@@ -58,6 +58,10 @@ const pick = (s, r, i) => assert.equal(G("freeAskPick")(s, C, r, i), null);
   assert.match(hear(s, "qing", { joint: id }), /没做完/);
   const was = s.bond.close, moods = J(s.persons);
   assert.ok(run(s, 900, (x) => !!x.pair.naming), "两个人各做各的，十几分钟里做得成");
+  const J2 = J(s);
+  assert.ok(run(J2, 40, (x) => ROLES.every((r) => x.free.who[r].err?.on && x.free.who[r].err.act === "photo_take")), "做成了，两个人凑到一块儿看");
+  assert.ok(Math.abs(J2.world.actors.qing.x - J2.world.actors.mei.x) < 120 && J2.world.actors.qing.y === J2.world.actors.mei.y);
+  assert.ok(run(J2, 60, (x) => ROLES.every((r) => x.free.who[r].st === "do" && !x.free.who[r].err)), "看完各回各的");
   const g = J(s.pair.naming), j = X.joints.find((x) => x.id === id);
   assert.ok(g.who.qing > 0 && g.who.mei > 0, "两个人都添了");
   const view = JSON.stringify(G("pairView")(s, C));
@@ -203,6 +207,21 @@ const pick = (s, r, i) => assert.equal(G("freeAskPick")(s, C, r, i), null);
   assert.deepEqual(J(s.pair.kept[0]), { id: g.id, by: "qing", how: "out", age: 25 });
   assert.match(hear(s, "qing", { gift: g.id }), /才送过/);
   assert.match(hear(s, "mei", { gift: "没有的" }), /做不了/);
+}
+
+// ---------- 4b. 出去一会儿再回来：TA 这阵子做了什么，说给回来的那个听 ----------
+{
+  const s = two();
+  hear(s, "qing", { here: true });
+  run(s, 20);
+  hear(s, "qing", { here: true });
+  assert.equal(said(s, "back").length, 0, "一直在的不说");
+  G("pairJointStart")(s, C, "song");
+  s.pair.t = {};
+  run(s, 140);
+  hear(s, "qing", { here: true });
+  assert.match(said(s, "back")[0].t, /^你不在这阵子，梅(往一首歌里|合着做的)添了 \d+ 笔/);
+  assert.equal(said(s, "back")[0].to, "qing");
 }
 
 // ---------- 5. 一个人不在了，就没有两个人的事 ----------

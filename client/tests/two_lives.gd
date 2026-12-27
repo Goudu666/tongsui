@@ -597,7 +597,7 @@ func _do_hobby() -> bool:
 	var page: bool = m.modal.visible and m.modal_body.has_node(h.BOX)
 	if h.on() and not page:
 		_hobby_log(h)
-	if h.on() and not m.modal.visible and h.ask_box.visible and _now() - float(_hobby.get("ask", 0.0)) > 3.0:
+	if h.on() and not m.modal.visible and h.ask_box.visible and h.ask_box.modulate.a > 0.5 and _now() - float(_hobby.get("ask", 0.0)) > 3.0:
 		_hobby["ask"] = _now()
 		var keys := _buttons(h.ask_box)
 		if not keys.is_empty():

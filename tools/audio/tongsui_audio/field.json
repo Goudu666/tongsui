@@ -258,7 +258,7 @@
  "flask_b": {"id": "346696", "set": "dev", "by": "Adam_N", "title": "Chink_04.wav", "sha": "0be76fcfdd37ff4753d359988b801be0ae1bd9983570802f31ad2729446752bd", "cut": [0, 0.7], "hp": 300, "lufs": -22.0},
  "flask_c": {"id": "94987", "set": "dev", "by": "j1987", "title": "flasks.mp3", "sha": "a1090c31720eeefedd5f93358eefe7ab60e373303ec4465a333ce9ebdb7168db", "cut": [6.86, 1.3], "hp": 300, "lufs": -22.0},
  "lab_bubble": {"id": "55246", "set": "dev", "by": "jasonmchl", "title": "c02 bubbles edit.wav", "sha": "7b015dd18e6b360d1c31acba2a142f3b36e6960db3126e28e6cf9f558715ba35", "cut": [3.85, 3.4], "hp": 120, "in": 0.4, "lufs": -22.0},
- "cough": {"id": "148225", "set": "dev", "by": "skxr", "title": "cough1.flac", "sha": "6b54c3a891bd1e07ea1c90a2ec35a14f30c7e7eb0b75da4fdd2faa4b6b7a975e", "cut": [0, 0.9], "hp": 120, "lufs": -22.0},
+ "cough_far": {"id": "148225", "set": "dev", "by": "skxr", "title": "cough1.flac", "sha": "6b54c3a891bd1e07ea1c90a2ec35a14f30c7e7eb0b75da4fdd2faa4b6b7a975e", "cut": [0, 0.9], "hp": 120, "lufs": -22.0},
  "vent_lab": {"id": "362429", "set": "dev", "by": "AlexanderChe", "title": "basement Pravdi st. 24 160928_0262.wav", "sha": "506b2eaeaf687e08a483e545f97cd5e897183f79fc0acb615c4d11325d954275", "cut": [0.3, 18.0], "hp": 50, "join": 2.0},
  "field_breeze": {"id": "380941", "set": "dev", "by": "mricken1", "title": "wind in bushes edited.wav", "sha": "bf73ddce0ef532b32cc69e1f78cdacd3b972e3cc6e1bce1ec142f07ace158312", "cut": [0.1, 19.0], "hp": 120, "join": 2.5},
  "fan": {"id": "398820", "set": "dev", "by": "Anthousai", "title": "fan 01.wav", "sha": "3c7b4d281251dbabac6a8514d1c634821a4384d94d44e1ae8b3154881dd9d15c", "cut": [0.1, 16.6], "hp": 170, "join": 2.0},

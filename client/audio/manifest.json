@@ -223,7 +223,7 @@
    "peak": -4.2,
    "bytes": 27579
   },
-  "amb/cough.ogg": {
+  "amb/cough_far.ogg": {
    "seconds": 0.9,
    "lufs": -22.0,
    "peak": -5.3,
@@ -2093,10 +2093,10 @@
    "bytes": 9858
   },
   "sfx/cough.ogg": {
-   "seconds": 0.9,
-   "lufs": -22.0,
-   "peak": -7.6,
-   "bytes": 12670
+   "seconds": 0.55,
+   "lufs": -16.5,
+   "peak": -4.0,
+   "bytes": 9385
   },
   "sfx/cough_mei.ogg": {
    "seconds": 0.514,

@@ -201,9 +201,8 @@
   "dishes",
   "clink"
  ],
- "cough": [
-  "cough",
-  "sneeze"
+ "cough_far": [
+  "cough"
  ],
  "act_cook": [
   "frying",

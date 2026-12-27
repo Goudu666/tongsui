@@ -96,7 +96,7 @@
   {"files": ["coo", "flap"], "zones": {"roof": 1.0}, "reach": 300, "hours": [[390, 1140]], "every": [9, 22], "stages": [1, 1, 0.6, 0.2, 0], "weather_gain": {"rain": 0.4, "snow": 0.5}, "db": -14},
   {"files": ["bell_a", "bell_b", "bell_c"], "zones": {"cam_lane": 1.0, "cam_hall": 0.15}, "hours": [[430, 1230]], "every": [9, 24], "stages": [1, 1, 1, 0.8, 0.7], "weather_gain": {"rain": 0.5, "snow": 0.4}, "db": -19.5},
   {"files": ["chalk_a", "chalk_b", "chalk_c"], "zones": {"cam_hall": 1.0, "classroom": 0.9, "middle_class": 0.9}, "reach": 420, "hours": [[480, 585], [600, 705], [810, 930], [945, 1020]], "every": [8, 20], "stages": [1, 1, 1, 0.8, 0.6], "db": -17},
-  {"files": ["cough"], "zones": {"cam_hall": 1.0, "classroom": 0.6, "middle_class": 0.6, "lib_room": 1.0, "bookstore": 0.6}, "reach": 320, "hours": [[480, 1260]], "every": [45, 110], "stages": [1, 1, 1, 1, 1], "db": -21},
+  {"files": ["cough_far"], "zones": {"cam_hall": 1.0, "classroom": 0.6, "middle_class": 0.6, "lib_room": 1.0, "bookstore": 0.6}, "reach": 320, "hours": [[480, 1260]], "every": [45, 110], "stages": [1, 1, 1, 1, 1], "db": -21},
   {"files": ["flask_a", "flask_b", "flask_c"], "zones": {"cam_lab": 1.0}, "reach": 260, "hours": [[480, 1260]], "every": [11, 28], "stages": [1, 1, 1, 1, 1], "db": -20},
   {"files": ["lab_bubble"], "zones": {"cam_lab": 1.0}, "reach": 220, "hours": [[480, 1260]], "every": [24, 55], "stages": [1, 1, 1, 1, 1], "db": -20},
   {"files": ["sparrow_a", "sparrow_b"], "zones": {"out": 1.0, "in": 0.3}, "hours": [[390, 620], [900, 1100]], "every": [5, 13], "stages": [1, 1, 0.8, 0.7, 0.7], "not_weather": ["rain"], "weather_gain": {"snow": 0.5}, "db": -15},

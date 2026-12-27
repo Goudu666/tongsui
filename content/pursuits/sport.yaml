@@ -36,6 +36,9 @@
       says:
         raw: [几比几了？, 球进花坛了，我去。]
         good: [反手那下漏了。, 八平，换发球。]
+      makes:
+        - { id: ledger, title: 一本记分的本子, rounds: 4, text: 谁赢谁几个，都在你手里。有人来翻自己去年的。 }
+        - { id: crack, title: 捡着一个裂了的球, rounds: 6, again: true, text: 裂的那个没扔，搁在兜里，走路咔嗒咔嗒响。 }
     - id: sp_pp_serve
       name: 练发球
       lv: 2
@@ -90,6 +93,9 @@
       says:
         raw: [腰没转，全靠胳膊。, 球飞二楼去了。]
         good: [蹬腿，转腰，收。, 听这声，摩上了。]
+      makes:
+        - { id: arc, title: 头一个拐弯的球, rounds: 5, text: 球过了网才拐，对面那个人往左扑，球往右走。 }
+        - { id: rubber, title: 磨平的一块胶皮, rounds: 9, again: true, text: 胶皮磨出一个月牙，正好在拍子当中。换下来没舍得扔。 }
     - id: sp_pp_street
       name: 打街道比赛
       lv: 5
@@ -189,6 +195,9 @@
       says:
         raw: [鞋带开了，正好歇会儿。, 狗比我先到。, 肚子左边疼。]
         good: [热热身。, 这一圈不算数。]
+      makes:
+        - { id: first_lap, title: 没停下来的一圈, rounds: 3, text: 头一回一圈没走着。站住了，腿还想往前。 }
+        - { id: chalk, title: 墙上又一道粉笔印, rounds: 6, again: true, text: 跑完一圈画一道，墙上快没地方了。 }
     - id: sp_rn_walk
       name: 快走
       lv: 1
@@ -201,6 +210,9 @@
       says:
         raw: [胳膊甩起来。, 前头那老太太真快。]
         good: [走着走着脚就想跑。, 一口气走到闸口。]
+      makes:
+        - { id: gate, title: 走到了没去过的路口, rounds: 4, text: 平常到闸口就回，今天多走了一个路口，那边有棵大槐树。 }
+        - { id: bun, title: 路上买的热包子, rounds: 6, again: true, text: 走到一半，包子铺刚揭锅。剩下的路是吃着走的。 }
     - id: sp_rn_breath
       name: 练喘气
       lv: 2
@@ -228,6 +240,9 @@
       says:
         raw: [桥怎么越跑越远。, 钓鱼的又看我一眼。]
         good: [摸着栏杆就回。, 今天桥上有风。]
+      makes:
+        - { id: rail, title: 桥栏杆上的手印, rounds: 5, text: 每回摸同一根栏杆，那一截比别处亮。 }
+        - { id: fish, title: 看见钓上来一条, rounds: 7, again: true, text: 钓鱼的今天有鱼。你站着看完了才往回跑。 }
     - id: sp_rn_side
       name: 并排跑
       lv: 3
@@ -355,6 +370,9 @@
       says:
         raw: [球砸脚面上了。, 拍着拍着跟球跑了。, 楼上让我别拍了。]
         good: [左手，右手。, 不看球也丢不了。]
+      makes:
+        - { id: hundred, title: 连着拍了一百下, rounds: 3, text: 数到一百，球还在手底下。楼上那扇窗户也没关。 }
+        - { id: patch, title: 补了一块皮的球, rounds: 6, again: true, text: 球磨秃了一块，拿胶皮补上，拍起来一高一低。 }
     - id: sp_bk_score
       name: 场边翻记分牌
       lv: 1
@@ -367,6 +385,9 @@
       says:
         raw: [牌子翻反了。, 那个算几分？]
         good: [换人，有人腿抽了。, 还剩四十秒。]
+      makes:
+        - { id: board, title: 一块新写的记分牌, rounds: 4, text: 旧牌子看不清了，你拿红笔描了一遍，场上的人都看得见。 }
+        - { id: whistle, title: 替人吹了半场哨, rounds: 6, again: true, text: 吹哨的有事走了，哨子挂你脖子上。两边都嚷，两边都听了。 }
     - id: sp_bk_lay
       name: 三步上篮
       lv: 2
@@ -448,6 +469,9 @@
       says:
         raw: [传给裁判了。, 太使劲了，砸着人了。]
         good: [人没到，球先到。, 看左边，往右边传。]
+      makes:
+        - { id: blind, title: 没看就传到的球, rounds: 5, text: 眼睛看着左边，球到了右边那个人手里。那人自己都愣了。 }
+        - { id: wall_ring, title: 墙上一圈球印, rounds: 7, again: true, text: 天天往同一块砖上传，那块砖比别的白。 }
     - id: sp_bk_club
       name: 打厂队比赛
       lv: 7
@@ -519,6 +543,9 @@
       says:
         raw: [鞋比球飞得远。, 书包往左挪，门大点。, 球钻煤堆里了。]
         good: [车来了，停一下。, 踢墙上弹回来算传球。]
+      makes:
+        - { id: goal, title: 踢进书包中间的球, rounds: 3, text: 两个书包当门，球贴着地进去了。守门的在系鞋带。 }
+        - { id: window, title: 赔了一块玻璃, rounds: 7, again: true, text: 球进了人家厨房。你拿着玻璃去敲门，人家先把球递了出来。 }
     - id: sp_fb_fetch
       name: 场边捡球
       lv: 1
@@ -531,6 +558,9 @@
       says:
         raw: [球上车棚顶了。, 踢我怀里来了。]
         good: [给你，接着。, 这边没人，传过去呀。]
+      makes:
+        - { id: roof, title: 从车棚顶上够下来的球, rounds: 4, text: 拿竹竿捅了半天，下来三个，有两个不知道是谁的。 }
+        - { id: sub, title: 替上去踢了五分钟, rounds: 6, again: true, text: 少一个人，喊你上。五分钟，碰着两回球。 }
     - id: sp_fb_jug
       name: 颠球
       lv: 2
@@ -558,6 +588,9 @@
       says:
         raw: [砖倒了三块。, 人过去了，球没过去。]
         good: [外脚背，里脚背。, 八块砖，一块没碰。]
+      makes:
+        - { id: bricks, title: 八块砖一块没倒, rounds: 5, text: 绕过去又绕回来，回头看，砖都站着。 }
+        - { id: shoe, title: 踢开了口的一双鞋, rounds: 8, again: true, text: 鞋头张了嘴，拿线缝上，又踢了一个月。 }
     - id: sp_fb_wild
       name: 约一场野球
       lv: 4
@@ -684,6 +717,9 @@
       says:
         raw: [鼻子里全是水。, 三秒。这回三秒。, 谁摸我脚？是草。]
         good: [底下真静。, 数到六十了。]
+      makes:
+        - { id: stone, title: 水底下摸上来的石头, rounds: 3, text: 睁着眼睛摸上来的，在水里是绿的，拿上来是灰的。 }
+        - { id: bubbles, title: 吐了一串泡, rounds: 6, again: true, text: 岸上的人数着泡，数到没有了，站了起来。你也上来了。 }
     - id: sp_sw_wade
       name: 在水里走
       lv: 1
@@ -695,6 +731,9 @@
       says:
         raw: [拖鞋漂走了一只。, 水推着我倒着走。]
         good: [膝盖在水里不疼。, 水没到胸口，人就轻了。]
+      makes:
+        - { id: slipper, title: 漂回来的一只拖鞋, rounds: 4, text: 昨天漂走的那只，今天在下游的草里。 }
+        - { id: line, title: 水没到的地方, rounds: 6, again: true, text: 裤腿上一道水印，比上个月高了两指。 }
     - id: sp_sw_float
       name: 学漂
       lv: 2
@@ -721,6 +760,9 @@
       says:
         raw: [蹬了半天，还在原地。, 换气换了一口水。]
         good: [收，翻，蹬，夹。, 蹬一下滑两米。]
+      makes:
+        - { id: across, title: 头一回游到对岸, rounds: 5, text: 摸着对面的石头，回头看，衣服小得像一块手绢。 }
+        - { id: dusk, title: 天黑前的最后一趟, rounds: 7, again: true, text: 水比天还亮，你在当中，两头都是岸。 }
     - id: sp_sw_stone
       name: 比谁先到石墩
       lv: 4
@@ -780,6 +822,9 @@
       says:
         raw: [打水把旁边大妈打急了。, 吸气吸进去半池子。]
         good: [三划一换气。, 胳膊往远处够。]
+      makes:
+        - { id: breath, title: 换气没呛着的一趟, rounds: 5, text: 一趟下来，鼻子里一滴水没有。上岸先笑了。 }
+        - { id: goggles, title: 勒出两个圈, rounds: 7, again: true, text: 眼睛边上两个圈，到晚上吃饭还没下去。 }
     - id: sp_sw_race
       name: 游区里比赛
       lv: 7

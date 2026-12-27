@@ -270,7 +270,7 @@ function pursuitPay(c: Content, p: Person, yr: PursuitYear, lv: number, money: n
 /**
  * 做完一轮。spark 是灵感乘的数；mate 是 TA 这会儿在做什么；at 是作品上记的地方；nth 是这一坐第几轮（从 0 数）
  */
-function pursuitRound(s: LifeState, c: Content, role: Role, def: PursuitDef, way: PursuitWay, o: { spark: number; mate: { id: string; way: string } | null; nth: number; at: string; last?: string }): { t: PursuitTurn; logs: LogEntry[] } {
+function pursuitRound(s: LifeState, c: Content, role: Role, def: PursuitDef, way: PursuitWay, o: { spark: number; mate: { id: string; way: string } | null; nth: number; at: string; mute?: { [line: string]: number }; gift?: number }): { t: PursuitTurn; logs: LogEntry[] } {
   var P = c.pursuits!, p = s.persons![role], age = lifeAgeAt(s.turn), yr = pursuitYear(p, age);
   var duo = !!o.mate && o.mate.id === def.id && way.who !== "solo", eff = worldEfficiency(c, p), lv0 = pursuitLv(p, def.id);
   var t: PursuitTurn = { xp: 0, s: {}, money: 0 }, logs: LogEntry[] = [], k: string;
@@ -292,7 +292,7 @@ function pursuitRound(s: LifeState, c: Content, role: Role, def: PursuitDef, way
   }
 
   // 熟练度
-  t.xp = Math.round(P.round * way.xp * eff * o.spark * (!duo ? 1 : pursuitLv(s.persons![lifeOther(role)], def.id) >= lv0 + 2 ? P.teach : P.duo) * ((said && said.made && said.made.xp) || 1) * 10) / 10;
+  t.xp = Math.round(P.round * way.xp * eff * o.spark * (!duo ? 1 : pursuitLv(s.persons![lifeOther(role)], def.id) >= lv0 + 2 ? P.teach : P.duo) * ((said && said.made && said.made.xp) || 1) * 10) / 10 + (o.gift || 0);
   logs = logs.concat(pursuitGain(s, c, role, def, t.xp, 10, t));
   var e = pursuitCopy(pursuitOf(p, def.id) as any) as any as PursuitEntry;
   e.n = (e.n || 0) + 1;
@@ -351,12 +351,13 @@ function pursuitRound(s: LifeState, c: Content, role: Role, def: PursuitDef, way
   }
 
   // 头上冒的话：有步子、有成的就不抢话
-  if (said && said.say) t.say = said.say;
+  if (said && said.say && !(o.mute && o.mute[said.say] !== undefined)) t.say = said.say;
   else if (!t.step && !t.made) {
     var green = way.lv >= 9 ? o.nth < 6 : e.lv < way.lv + 2; // 九级、十级才开的，等级再高不上去：照这回做了几轮算手生
     var says = duo && way.says.mate && freeRand(s) < 0.4 ? way.says.mate : green ? way.says.raw : way.says.good;
-    if (says.length > 1) says = says.filter(function (x) { return x !== o.last; }); // 不连着说同一句
-    t.say = says[Math.floor(freeRand(s) * says.length)];
+    // 近来说过的先不说；都说过了就安静着，手上的活还在动，不差这一句
+    says = says.filter(function (x) { return !o.mute || o.mute[x] === undefined; });
+    if (says.length) t.say = says[Math.floor(freeRand(s) * says.length)];
   }
   if (said && said.stop) t.stop = said.stop;
   return { t: t, logs: logs };

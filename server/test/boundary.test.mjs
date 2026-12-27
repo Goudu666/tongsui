@@ -38,12 +38,22 @@ const stripGd = (s) => s.replace(/(^|\s)#.*$/gm, "$1");
     hit(/^\s*(import|export)\s/, "没有 import / export（Nakama 的运行时不认模块）");
   }
   assert.deepEqual(bad, [], "服务端的模块边界被破了：\n" + bad.join("\n"));
+  // 所有文件拼成一个脚本：两个文件顶层同名的 var，后头那个悄悄盖掉前头的，编译不报错（类型一样的时候）
+  const tops = {}, twice = [];
+  for (const f of files) {
+    if (f === "content.generated.ts") continue;
+    for (const m of read(`server/src/${f}`).matchAll(/^(?:var|let|const|function) (\w+)/gm)) {
+      if (tops[m[1]] && tops[m[1]] !== f) twice.push(`${m[1]}：${tops[m[1]]}、${f}`);
+      tops[m[1]] = f;
+    }
+  }
+  assert.deepEqual(twice, [], "server/src 顶层重名了，改一个：\n" + twice.join("\n"));
   // main.ts 确实是入口：护栏查的是对的那个文件
   assert.match(read("server/src/main.ts"), /\bInitModule\b/, "main.ts 里应该有 InitModule");
   for (const f of RUNTIME) assert.ok(files.includes(f), `壳文件 ${f} 不见了，是不是改了名：这张表要跟着改`);
   // main.ts 只留入口：常量、消息号、两个接口、注册。又长回去了就该再拆
   assert.ok(read("server/src/main.ts").split("\n").length <= 250, "main.ts 只放常量、消息号和注册，别的放进 store / rpc / room_view / room");
-  console.log(`✓ 服务端边界：${rules.length} 个规则文件不碰 Nakama / 随机数和时间只在 ${IMPURE.join("、")} / 没有 import、export`);
+  console.log(`✓ 服务端边界：${rules.length} 个规则文件不碰 Nakama / 随机数和时间只在 ${IMPURE.join("、")} / 没有 import、export / 顶层没有重名`);
 }
 
 // ---------- 客户端 ----------

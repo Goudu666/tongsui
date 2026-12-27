@@ -5,53 +5,55 @@ interface FreeAskOption { label: string; text: string; mood?: number; money?: nu
 interface FreeAskDef { id: string; line?: string; ages?: [number, number]; lv?: number; duo?: boolean; text: string; options: FreeAskOption[] }
 interface PursuitContent { asks: FreeAskDef[] }
 interface FreeState {
-  /** 正等着谁答：left 还等几分钟 */
+  /** 正等着谁答：left 还等几秒 */
   knock?: { n: number; id: string; role: Role; left: number };
   nextKnock?: number;
   /** 近来问过的，别老问那几件 */
   knocked?: string[];
 }
 
-/** 两回之间隔多少分钟，问话摆多久。都按平常快慢的钟算：快进的时候不会问得更勤，也来得及看 */
-var KNOCK_GAP = [1300, 1900];
-var KNOCK_WAIT = 150;
-var KNOCK_KEEP = 14;
+/** 两回之间隔多少秒，问话摆多久。按现实里的钟算：快进的时候不会问得更勤，也来得及看 */
+var ASK_GAP = [450, 570];
+var ASK_WAIT = 50;
+var ASK_KEEP = 6;
 
 function freeAskOf(c: Content, id: string): FreeAskDef | null {
   return c.pursuits!.asks.filter(function (a) { return a.id === id; })[0] || null;
 }
 
 /** 走一跳：到点了就挑一件问。只问人点着做的，替自己过日子的那个不问 */
-function freeAskTick(s: LifeState, c: Content, min: number): void {
+function freeAskTick(s: LifeState, c: Content, sec: number): void {
   var f = s.free!;
   if (f.knock) {
-    f.knock.left -= min;
+    f.knock.left -= sec;
     if (f.knock.left <= 0 || !f.who[f.knock.role]) delete f.knock;
     return;
   }
-  if (f.nextKnock === undefined) f.nextKnock = KNOCK_GAP[0] * 0.6;
-  f.nextKnock -= min;
+  if (f.nextKnock === undefined) f.nextKnock = ASK_GAP[0] * 0.6;
+  f.nextKnock -= sec;
   if (f.nextKnock > 0) return;
   var roles = ROLES.filter(function (r) { var d = f.who[r]; return !!d && !d.self && d.st === "do" && freeAlive(s, r); });
-  if (!roles.length) { f.nextKnock = 60; return; }
+  if (!roles.length) { f.nextKnock = 20; return; }
   var role = roles[Math.floor(freeRand(s) * roles.length)], d = f.who[role]!, line = pursuitFind(c, d.id)!.line, age = lifeAgeAt(s.turn), lv = pursuitLv(s.persons![role], d.id);
   var past = f.knocked || [], other = lifeOther(role), ta = f.who[other];
   // 写到 TA 的那几件：对门是真人、手上正忙着，就别替 TA 说话
   var both = freeAlive(s, other) && (!ta || !!ta.self);
-  var can = c.pursuits!.asks.filter(function (a) {
-    return past.indexOf(a.id) < 0 && (!a.line || a.line === line) && (!a.ages || (age >= a.ages[0] && age <= a.ages[1])) && lv >= (a.lv || 0) && (!a.duo || both);
+  var may = c.pursuits!.asks.filter(function (a) {
+    return (!a.line || a.line === line) && (!a.ages || (age >= a.ages[0] && age <= a.ages[1])) && lv >= (a.lv || 0) && (!a.duo || both);
   });
-  f.nextKnock = KNOCK_GAP[0] + freeRand(s) * (KNOCK_GAP[1] - KNOCK_GAP[0]);
-  if (!can.length) { f.knocked = past.slice(-3); return; }
+  var can = may.filter(function (a) { return past.indexOf(a.id) < 0; });
+  if (!can.length) can = may; // 能问的都问过一圈了，从头来
+  f.nextKnock = ASK_GAP[0] + freeRand(s) * (ASK_GAP[1] - ASK_GAP[0]);
+  if (!can.length) return;
   var own = can.filter(function (a) { return !!a.line; });
   if (own.length && freeRand(s) < 0.7) can = own; // 一多半认得手上在做什么
   var a = can[Math.floor(freeRand(s) * can.length)];
-  f.knocked = past.concat([a.id]).slice(-KNOCK_KEEP);
-  f.knock = { n: d.k, id: a.id, role: role, left: KNOCK_WAIT };
+  f.knocked = past.concat([a.id]).slice(-ASK_KEEP);
+  f.knock = { n: d.k, id: a.id, role: role, left: ASK_WAIT };
 }
 
 /** 答一样。做不了返回原因 */
-function freeAskPick(s: LifeState, c: Content, role: Role, at: number, logs: LogEntry[]): string | null {
+function freeAskPick(s: LifeState, c: Content, role: Role, at: number): string | null {
   var f = s.free, k = f && f.knock;
   if (!f || !k || k.role !== role) return null;
   var a = freeAskOf(c, k.id), o = a && a.options[at], p = s.persons![role], d = f.who[role];
@@ -61,7 +63,7 @@ function freeAskPick(s: LifeState, c: Content, role: Role, at: number, logs: Log
   if (o.mood) lifeApplySelf(p, { mood: o.mood });
   if (o.close) lifeApplyBond(s, c, { close: o.close });
   if (o.spark) d.spark = Math.max(d.spark, c.pursuits!.spark.rounds);
-  if (o.xp) { var got = pursuitGain(s, c, role, pursuitFind(c, d.id)!, o.xp, 10, { xp: 0, s: {}, money: 0 }); for (var i = 0; i < got.length; i++) logs.push(got[i]); }
+  if (o.xp) d.gift = (d.gift || 0) + o.xp; // 跟下一轮一起涨：升了级，横幅和新做法才跟得上
   delete f.knock;
   f.visit = { n: (f.visit ? f.visit.n : 0) + 1, text: o.text, role: role };
   return null;

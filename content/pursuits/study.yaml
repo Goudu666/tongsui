@@ -260,6 +260,25 @@
         - { id: own, title: 又想通一处, rounds: 9, again: true, text: 想通了就写一页，抽屉里又厚了一点。 }
         - { id: talk, title: 散会路上说的一句, rounds: 6, again: true, text: 同行追上来问了一句，两个人在路灯底下站了半天。 }
         - { id: far, title: 外地寄来的一封信, rounds: 10, again: true, text: 没见过面的人，把你那篇从头到尾问了一遍。 }
+    - id: st_book
+      name: 写一本书
+      lv: 9
+      spots: ["@desk", lib_seat]
+      anywhere: true
+      like: study
+      requires: { minAge: 22 }
+      stats: { mind: 0.45 }
+      needs: { energy: -7 }
+      xp: 1.5
+      says:
+        raw: [头一句写了二十遍, 目录改了又改, 写给谁看呢, 这一章先空着, 删了三页，舒服了, 说得太绕]
+        good: [小时候的我也看得懂, 今天写了四页, 这一章自己先懂了, 少一个字也行, 图我来画, 就差一个结尾]
+        mate: [我念一段，你听懂没有, 你看不懂的地方折个角, 给你留了一页]
+      makes:
+        - { id: contents, title: 一页目录, rounds: 4, text: 十二章，写在一张日历背面。贴在桌子前头的墙上。 }
+        - { id: chapter, title: 又写完一章, rounds: 6, again: true, text: 从头念了一遍，把最得意的那句删了。 }
+        - { id: book, title: 自己写的一本书, rounds: 24, feat: true, text: 样书寄到了。你翻到最后一页，看了看自己的名字。 }
+        - { id: reader, title: 读者的一张条子, rounds: 9, again: true, text: 条子上写着，第四十页有个错字，别的都看懂了，谢谢。 }
     - id: st_mentor
       name: 带学生
       lv: 10

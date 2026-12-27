@@ -138376,7 +138376,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "e26322e167a3",
+ "version": "cf7b1ece00be",
  "drama": {
   "recall": {
    "letter": {
@@ -194848,6 +194848,116 @@ var CONTENT: Content = {
       ]
      },
      {
+      "id": "st_book",
+      "name": "写一本书",
+      "lv": 9,
+      "spots": [
+       "office_desk",
+       "away_desk",
+       "desk_qing",
+       "kid_desk_qing",
+       "desk_mei",
+       "kid_desk_mei",
+       "compound_desk_qing",
+       "compound_kid_desk_qing",
+       "compound_desk_mei",
+       "compound_kid_desk_mei",
+       "middle_desk",
+       "new_desk",
+       "kid_new_desk",
+       "nook_desk_qing",
+       "nook_desk_mei",
+       "class_desk",
+       "rent_desk",
+       "tongzi_desk_qing",
+       "tongzi_kid_desk_qing",
+       "tongzi_desk_mei",
+       "tongzi_kid_desk_mei",
+       "villa_desk_qing",
+       "villa_kid_desk_qing",
+       "villa_desk_mei",
+       "villa_kid_desk_mei",
+       "yard_desk_qing",
+       "yard_kid_desk_qing",
+       "yard_desk_mei",
+       "yard_kid_desk_mei",
+       "lib_seat"
+      ],
+      "anywhere": true,
+      "like": "study",
+      "requires": {
+       "minAge": 22
+      },
+      "stats": {
+       "mind": 0.45
+      },
+      "needs": {
+       "energy": -7
+      },
+      "money": 0,
+      "xp": 1.5,
+      "says": {
+       "raw": [
+        "头一句写了二十遍",
+        "目录改了又改",
+        "写给谁看呢",
+        "这一章先空着",
+        "删了三页，舒服了",
+        "说得太绕"
+       ],
+       "good": [
+        "小时候的我也看得懂",
+        "今天写了四页",
+        "这一章自己先懂了",
+        "少一个字也行",
+        "图我来画",
+        "就差一个结尾"
+       ],
+       "mate": [
+        "我念一段，你听懂没有",
+        "你看不懂的地方折个角",
+        "给你留了一页"
+       ]
+      },
+      "makes": [
+       {
+        "id": "contents",
+        "title": "一页目录",
+        "text": "十二章，写在一张日历背面。贴在桌子前头的墙上。",
+        "rounds": 4,
+        "lv": 9,
+        "requires": {}
+       },
+       {
+        "id": "chapter",
+        "title": "又写完一章",
+        "text": "从头念了一遍，把最得意的那句删了。",
+        "rounds": 6,
+        "lv": 9,
+        "requires": {},
+        "again": true
+       },
+       {
+        "id": "book",
+        "title": "自己写的一本书",
+        "text": "样书寄到了。你翻到最后一页，看了看自己的名字。",
+        "rounds": 24,
+        "lv": 9,
+        "requires": {},
+        "feat": true
+       },
+       {
+        "id": "reader",
+        "title": "读者的一张条子",
+        "text": "条子上写着，第四十页有个错字，别的都看懂了，谢谢。",
+        "rounds": 9,
+        "lv": 9,
+        "requires": {},
+        "again": true
+       }
+      ]
+     },
+     {
       "id": "st_mentor",
       "name": "带学生",
       "lv": 10,
@@ -195084,6 +195194,14 @@ var CONTENT: Content = {
       },
       "makes": [
        {
+        "id": "whole",
+        "title": "头一本翻完的",
+        "text": "从头翻到尾，合上，又从头翻了一遍。",
+        "rounds": 3,
+        "lv": 0,
+        "requires": {}
+       },
+       {
         "id": "lamp",
         "title": "灯塔上的猫",
         "text": "岛上一座灯塔，一个人，一只猫。最后一页你看了两遍。",
@@ -195220,6 +195338,14 @@ var CONTENT: Content = {
        ]
       },
       "makes": [
+       {
+        "id": "slip",
+        "title": "抄下来的一条",
+        "text": "抄在日历边上，撕那天的时候没舍得撕。",
+        "rounds": 4,
+        "lv": 1,
+        "requires": {}
+       },
        {
         "id": "home",
         "title": "家里的小事",
@@ -205071,7 +205197,25 @@ var CONTENT: Content = {
         "八平，换发球。"
        ]
       },
-      "makes": []
+      "makes": [
+       {
+        "id": "ledger",
+        "title": "一本记分的本子",
+        "text": "谁赢谁几个，都在你手里。有人来翻自己去年的。",
+        "rounds": 4,
+        "lv": 1,
+        "requires": {}
+       },
+       {
+        "id": "crack",
+        "title": "捡着一个裂了的球",
+        "text": "裂的那个没扔，搁在兜里，走路咔嗒咔嗒响。",
+        "rounds": 6,
+        "lv": 1,
+        "requires": {},
+        "again": true
+       }
+      ]
      },
      {
       "id": "sp_pp_serve",
@@ -205246,7 +205390,25 @@ var CONTENT: Content = {
         "听这声，摩上了。"
        ]
       },
-      "makes": []
+      "makes": [
+       {
+        "id": "arc",
+        "title": "头一个拐弯的球",
+        "text": "球过了网才拐，对面那个人往左扑，球往右走。",
+        "rounds": 5,
+        "lv": 4,
+        "requires": {}
+       },
+       {
+        "id": "rubber",
+        "title": "磨平的一块胶皮",
+        "text": "胶皮磨出一个月牙，正好在拍子当中。换下来没舍得扔。",
+        "rounds": 9,
+        "lv": 4,
+        "requires": {},
+        "again": true
+       }
+      ]
      },
      {
       "id": "sp_pp_street",
@@ -205575,7 +205737,25 @@ var CONTENT: Content = {
         "这一圈不算数。"
        ]
       },
-      "makes": []
+      "makes": [
+       {
+        "id": "first_lap",
+        "title": "没停下来的一圈",
+        "text": "头一回一圈没走着。站住了，腿还想往前。",
+        "rounds": 3,
+        "lv": 0,
+        "requires": {}
+       },
+       {
+        "id": "chalk",
+        "title": "墙上又一道粉笔印",
+        "text": "跑完一圈画一道，墙上快没地方了。",
+        "rounds": 6,
+        "lv": 0,
+        "requires": {},
+        "again": true
+       }
+      ]
      },
      {
       "id": "sp_rn_walk",
@@ -205609,7 +205789,25 @@ var CONTENT: Content = {
         "一口气走到闸口。"
        ]
       },
-      "makes": []
+      "makes": [
+       {
+        "id": "gate",
+        "title": "走到了没去过的路口",
+        "text": "平常到闸口就回，今天多走了一个路口，那边有棵大槐树。",
+        "rounds": 4,
+        "lv": 1,
+        "requires": {}
+       },
+       {
+        "id": "bun",
+        "title": "路上买的热包子",
+        "text": "走到一半，包子铺刚揭锅。剩下的路是吃着走的。",
+        "rounds": 6,
+        "lv": 1,
+        "requires": {},
+        "again": true
+       }
+      ]
      },
      {
       "id": "sp_rn_breath",
@@ -205696,7 +205894,25 @@ var CONTENT: Content = {
         "今天桥上有风。"
        ]
       },
-      "makes": []
+      "makes": [
+       {
+        "id": "rail",
+        "title": "桥栏杆上的手印",
+        "text": "每回摸同一根栏杆，那一截比别处亮。",
+        "rounds": 5,
+        "lv": 3,
+        "requires": {}
+       },
+       {
+        "id": "fish",
+        "title": "看见钓上来一条",
+        "text": "钓鱼的今天有鱼。你站着看完了才往回跑。",
+        "rounds": 7,
+        "lv": 3,
+        "requires": {},
+        "again": true
+       }
+      ]
      },
      {
       "id": "sp_rn_side",
@@ -206119,7 +206335,25 @@ var CONTENT: Content = {
         "不看球也丢不了。"
        ]
       },
-      "makes": []
+      "makes": [
+       {
+        "id": "hundred",
+        "title": "连着拍了一百下",
+        "text": "数到一百，球还在手底下。楼上那扇窗户也没关。",
+        "rounds": 3,
+        "lv": 0,
+        "requires": {}
+       },
+       {
+        "id": "patch",
+        "title": "补了一块皮的球",
+        "text": "球磨秃了一块，拿胶皮补上，拍起来一高一低。",
+        "rounds": 6,
+        "lv": 0,
+        "requires": {},
+        "again": true
+       }
+      ]
      },
      {
       "id": "sp_bk_score",
@@ -206153,7 +206387,25 @@ var CONTENT: Content = {
         "还剩四十秒。"
        ]
       },
-      "makes": []
+      "makes": [
+       {
+        "id": "board",
+        "title": "一块新写的记分牌",
+        "text": "旧牌子看不清了，你拿红笔描了一遍，场上的人都看得见。",
+        "rounds": 4,
+        "lv": 1,
+        "requires": {}
+       },
+       {
+        "id": "whistle",
+        "title": "替人吹了半场哨",
+        "text": "吹哨的有事走了，哨子挂你脖子上。两边都嚷，两边都听了。",
+        "rounds": 6,
+        "lv": 1,
+        "requires": {},
+        "again": true
+       }
+      ]
      },
      {
       "id": "sp_bk_lay",
@@ -206422,7 +206674,25 @@ var CONTENT: Content = {
         "看左边，往右边传。"
        ]
       },
-      "makes": []
+      "makes": [
+       {
+        "id": "blind",
+        "title": "没看就传到的球",
+        "text": "眼睛看着左边，球到了右边那个人手里。那人自己都愣了。",
+        "rounds": 5,
+        "lv": 6,
+        "requires": {}
+       },
+       {
+        "id": "wall_ring",
+        "title": "墙上一圈球印",
+        "text": "天天往同一块砖上传，那块砖比别的白。",
+        "rounds": 7,
+        "lv": 6,
+        "requires": {},
+        "again": true
+       }
+      ]
      },
      {
       "id": "sp_bk_club",
@@ -206664,7 +206934,25 @@ var CONTENT: Content = {
         "踢墙上弹回来算传球。"
        ]
       },
-      "makes": []
+      "makes": [
+       {
+        "id": "goal",
+        "title": "踢进书包中间的球",
+        "text": "两个书包当门，球贴着地进去了。守门的在系鞋带。",
+        "rounds": 3,
+        "lv": 0,
+        "requires": {}
+       },
+       {
+        "id": "window",
+        "title": "赔了一块玻璃",
+        "text": "球进了人家厨房。你拿着玻璃去敲门，人家先把球递了出来。",
+        "rounds": 7,
+        "lv": 0,
+        "requires": {},
+        "again": true
+       }
+      ]
      },
      {
       "id": "sp_fb_fetch",
@@ -206698,7 +206986,25 @@ var CONTENT: Content = {
         "这边没人，传过去呀。"
        ]
       },
-      "makes": []
+      "makes": [
+       {
+        "id": "roof",
+        "title": "从车棚顶上够下来的球",
+        "text": "拿竹竿捅了半天，下来三个，有两个不知道是谁的。",
+        "rounds": 4,
+        "lv": 1,
+        "requires": {}
+       },
+       {
+        "id": "sub",
+        "title": "替上去踢了五分钟",
+        "text": "少一个人，喊你上。五分钟，碰着两回球。",
+        "rounds": 6,
+        "lv": 1,
+        "requires": {},
+        "again": true
+       }
+      ]
      },
      {
       "id": "sp_fb_jug",
@@ -206787,7 +207093,25 @@ var CONTENT: Content = {
         "八块砖，一块没碰。"
        ]
       },
-      "makes": []
+      "makes": [
+       {
+        "id": "bricks",
+        "title": "八块砖一块没倒",
+        "text": "绕过去又绕回来，回头看，砖都站着。",
+        "rounds": 5,
+        "lv": 3,
+        "requires": {}
+       },
+       {
+        "id": "shoe",
+        "title": "踢开了口的一双鞋",
+        "text": "鞋头张了嘴，拿线缝上，又踢了一个月。",
+        "rounds": 8,
+        "lv": 3,
+        "requires": {},
+        "again": true
+       }
+      ]
      },
      {
       "id": "sp_fb_wild",
@@ -207222,7 +207546,25 @@ var CONTENT: Content = {
         "数到六十了。"
        ]
       },
-      "makes": []
+      "makes": [
+       {
+        "id": "stone",
+        "title": "水底下摸上来的石头",
+        "text": "睁着眼睛摸上来的，在水里是绿的，拿上来是灰的。",
+        "rounds": 3,
+        "lv": 0,
+        "requires": {}
+       },
+       {
+        "id": "bubbles",
+        "title": "吐了一串泡",
+        "text": "岸上的人数着泡，数到没有了，站了起来。你也上来了。",
+        "rounds": 6,
+        "lv": 0,
+        "requires": {},
+        "again": true
+       }
+      ]
      },
      {
       "id": "sp_sw_wade",
@@ -207255,7 +207597,25 @@ var CONTENT: Content = {
         "水没到胸口，人就轻了。"
        ]
       },
-      "makes": []
+      "makes": [
+       {
+        "id": "slipper",
+        "title": "漂回来的一只拖鞋",
+        "text": "昨天漂走的那只，今天在下游的草里。",
+        "rounds": 4,
+        "lv": 1,
+        "requires": {}
+       },
+       {
+        "id": "line",
+        "title": "水没到的地方",
+        "text": "裤腿上一道水印，比上个月高了两指。",
+        "rounds": 6,
+        "lv": 1,
+        "requires": {},
+        "again": true
+       }
+      ]
      },
      {
       "id": "sp_sw_float",
@@ -207342,7 +207702,25 @@ var CONTENT: Content = {
         "蹬一下滑两米。"
        ]
       },
-      "makes": []
+      "makes": [
+       {
+        "id": "across",
+        "title": "头一回游到对岸",
+        "text": "摸着对面的石头，回头看，衣服小得像一块手绢。",
+        "rounds": 5,
+        "lv": 3,
+        "requires": {}
+       },
+       {
+        "id": "dusk",
+        "title": "天黑前的最后一趟",
+        "text": "水比天还亮，你在当中，两头都是岸。",
+        "rounds": 7,
+        "lv": 3,
+        "requires": {},
+        "again": true
+       }
+      ]
      },
      {
       "id": "sp_sw_stone",
@@ -207539,7 +207917,25 @@ var CONTENT: Content = {
         "胳膊往远处够。"
        ]
       },
-      "makes": []
+      "makes": [
+       {
+        "id": "breath",
+        "title": "换气没呛着的一趟",
+        "text": "一趟下来，鼻子里一滴水没有。上岸先笑了。",
+        "rounds": 5,
+        "lv": 6,
+        "requires": {}
+       },
+       {
+        "id": "goggles",
+        "title": "勒出两个圈",
+        "text": "眼睛边上两个圈，到晚上吃饭还没下去。",
+        "rounds": 7,
+        "lv": 6,
+        "requires": {},
+        "again": true
+       }
+      ]
      },
      {
       "id": "sp_sw_race",

@@ -27,6 +27,13 @@ pair:
     apart: { text: "相册翻到最后一页，还空着。两个人在自家门口又照了一张，贴进去，正好。" }
     requires: { flags: [heir_photo_two, p_married], minClose: 50 }
 
+  # 一个写、一个画，做成过一本（content/pursuits/read.yaml 的 rd_pair、paint.yaml 的 pt_pair）
+  - id: e_two_names_book
+    title: 封皮上两个名字
+    text: 那本书薄薄的，三楼半住着一只老虎。封皮上并排两个名字，一个写的，一个画的。楼里的孩子上楼，到拐弯那儿都要轻一点。
+    apart: { text: "那本书薄薄的，三楼半住着一只老虎。封皮上并排两个名字，一个写的，一个画的。两家的书架上各有一本，都翻得起了毛。" }
+    requires: { flags: [pm_read_tiger, pm_paint_tigers], minClose: 40 }
+
   # 自己上楼顶排出来的戏。六十岁以后在同一段里又搭过一回台
   - id: e_puppet
     title: 往后走半步
@@ -317,6 +324,28 @@ lives:
     title: 页边
     text: "{name} 在页边上接着写。写到后来，分不清哪一行是自己的。"
     requires: { flags: [heir_noted, has_kid] }
+
+  # ---- 一门心思读书写书、画画走到了头的（content/pursuits/read.yaml、paint.yaml）。几十年的工夫，比接了什么营生更像这个人 ----
+  - id: l_rp_both
+    title: 又写又画
+    text: "{name} 写的书，插图是自己画的；画的画，背面总有一行字。有人问到底算干什么的，{name} 想了想，说，算住三楼的。"
+    requires: { flags: [pm_read_floors, pm_paint_show] }
+  - id: l_rp_corner
+    title: 楼里的读书角
+    text: "{name} 在楼门口摆了一架书，谁都能拿，不记账。丢过一些，后来架上反倒多出来好些 {name} 没买过的。"
+    requires: { flags: [pm_read_corner] }
+  - id: l_rp_author
+    title: 三楼到四楼
+    text: "{name} 写了半辈子书，写来写去没出过这栋楼。楼里人都说写的是自己，也都说，只有一处写错了。"
+    requires: { flags: [pm_read_floors] }
+  - id: l_rp_pupil
+    title: 鼻子画大了
+    text: "{name} 教人画画，头一课是让学生画老师。攒了一柜子的 {name}，没有两张一样的，鼻子都大。"
+    requires: { flags: [pm_paint_pupil] }
+  - id: l_rp_show
+    title: 桥没这么歪
+    text: "{name} 画了一辈子画，借屋子挂过一回。留言本上有人写，桥没这么歪。{name} 后来画桥，还是那么歪。"
+    requires: { flags: [pm_paint_show] }
 
   # 楼顶影戏班。到老又开过一场，才看出来这一辈子唱的是哪出
   - id: l_puppet_paid

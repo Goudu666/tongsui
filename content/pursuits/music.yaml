@@ -197,10 +197,10 @@
         good: [ 念着念着就有调了, 这句不用改, 空两拍留给这个字, 词自己会走, 末一句往下放, 谱完了先别看, 就当是你在说话, 一个字也没动 ]
         mate: [ 多两个字你让让, 那我多给两拍, 你念我弹, 这句是写谁的 ]
       makes:
-        - { id: half, rounds: 8, with: [ mu_sg_words ], title: 一人一半, steps: [ 你那边写了半句, 调子空着等词, 词来了，长了两个字, 调子让了两拍 ], text: 「你写了上半句就睡了，下半句我压在你枕头边。」, tag: song, feat: true, flags: [ mu_song, mu_song_two ] }
-        - { id: beat, rounds: 8, with: [ mu_sg_words ], requires: { maxAge: 30 }, title: 慢半拍, steps: [ 谁抢拍谁请汽水, 又抢了, 那就写成抢拍的 ], text: 「你总抢半拍，我总慢半拍，合到一块儿，刚好一拍。」, tag: song, feat: true, flags: [ mu_song, mu_song_two ] }
-        - { id: trash, rounds: 8, with: [ mu_sg_words ], requires: { minAge: 28, maxAge: 60 }, title: 谁去倒垃圾, steps: [ 石头剪子布, 三局两胜, 五局三胜 ], text: 「你赢了二十年，一回楼也没下过。」, tag: song, feat: true, flags: [ mu_song, mu_song_two ] }
-        - { id: ahead, rounds: 8, with: [ mu_sg_words ], requires: { minAge: 58 }, title: 路口等等我, steps: [ 这句别写了, 写吧, 唱得轻一点 ], text: 「你先走一步，路口等等我。别走太快，我还得锁门。」, tag: song, feat: true, flags: [ mu_song, mu_song_two ] }
+        - { id: half, rounds: 8, with: [ mu_sg_words, rd_poem ], title: 一人一半, steps: [ 你那边写了半句, 调子空着等词, 词来了，长了两个字, 调子让了两拍 ], text: 「你写了上半句就睡了，下半句我压在你枕头边。」, tag: song, feat: true, flags: [ mu_song, mu_song_two ] }
+        - { id: beat, rounds: 8, with: [ mu_sg_words, rd_poem ], requires: { maxAge: 30 }, title: 慢半拍, steps: [ 谁抢拍谁请汽水, 又抢了, 那就写成抢拍的 ], text: 「你总抢半拍，我总慢半拍，合到一块儿，刚好一拍。」, tag: song, feat: true, flags: [ mu_song, mu_song_two ] }
+        - { id: trash, rounds: 8, with: [ mu_sg_words, rd_poem ], requires: { minAge: 28, maxAge: 60 }, title: 谁去倒垃圾, steps: [ 石头剪子布, 三局两胜, 五局三胜 ], text: 「你赢了二十年，一回楼也没下过。」, tag: song, feat: true, flags: [ mu_song, mu_song_two ] }
+        - { id: ahead, rounds: 8, with: [ mu_sg_words, rd_poem ], requires: { minAge: 58 }, title: 路口等等我, steps: [ 这句别写了, 写吧, 唱得轻一点 ], text: 「你先走一步，路口等等我。别走太快，我还得锁门。」, tag: song, feat: true, flags: [ mu_song, mu_song_two ] }
     - id: mu_gt_stage
       name: 上台弹
       lv: 7
@@ -435,9 +435,9 @@
         good: [ 念着念着就有调了, 前奏四小节就够, 空一拍留给这个字, 左手只当脚步声, 这句不用改, 末一句往下放 ]
         mate: [ 多两个字你让让, 那我多给一小节, 你念我弹, 坐这边来念 ]
       makes:
-        - { id: onion, rounds: 8, with: [ mu_sg_words ], title: 借根葱, steps: [ 词写得像说话, 那调子也得像说话 ], text: 「隔着门借根葱，还的时候多了两头蒜，谁也没提。」, tag: song, feat: true, flags: [ mu_song, mu_song_two ] }
-        - { id: dodge, rounds: 8, with: [ mu_sg_words ], requires: { maxAge: 32 }, title: 你往左我往左, steps: [ 左手学你, 右手学我, 撞上了 ], text: 「楼梯上碰见，你往左我也往左，让了三回没走成。」, tag: song, feat: true, flags: [ mu_song, mu_song_two ] }
-        - { id: deaf, rounds: 8, with: [ mu_sg_words ], requires: { minAge: 55 }, title: 耳朵不好使了, steps: [ 你说什么, 我说这句好 ], text: 「我说天凉了，你说面汤了。那就面汤吧，趁热。」, tag: song, feat: true, flags: [ mu_song, mu_song_two ] }
+        - { id: onion, rounds: 8, with: [ mu_sg_words, rd_poem ], title: 借根葱, steps: [ 词写得像说话, 那调子也得像说话 ], text: 「隔着门借根葱，还的时候多了两头蒜，谁也没提。」, tag: song, feat: true, flags: [ mu_song, mu_song_two ] }
+        - { id: dodge, rounds: 8, with: [ mu_sg_words, rd_poem ], requires: { maxAge: 32 }, title: 你往左我往左, steps: [ 左手学你, 右手学我, 撞上了 ], text: 「楼梯上碰见，你往左我也往左，让了三回没走成。」, tag: song, feat: true, flags: [ mu_song, mu_song_two ] }
+        - { id: deaf, rounds: 8, with: [ mu_sg_words, rd_poem ], requires: { minAge: 55 }, title: 耳朵不好使了, steps: [ 你说什么, 我说这句好 ], text: 「我说天凉了，你说面汤了。那就面汤吧，趁热。」, tag: song, feat: true, flags: [ mu_song, mu_song_two ] }
     - id: mu_pn_hotel
       name: 去饭店大堂弹
       lv: 7
@@ -881,8 +881,8 @@
         good: [ 念着念着就有调了, 这个字滑上去正好, 一弓一句, 过门让它喘口气, 这句不用改, 弦替你说了 ]
         mate: [ 你念我拉, 慢点念, 多两个字你让让, 这句写的是哪天 ]
       makes:
-        - { id: river, rounds: 8, with: [ mu_sg_words ], title: 河水记性好, steps: [ 词在岸上写的, 弓子跟着水走 ], text: 「河水记性好，你扔过几块石头，它都给你留着。」, tag: song, feat: true, flags: [ mu_song, mu_song_two ] }
-        - { id: stone, rounds: 8, with: [ mu_sg_words ], requires: { minAge: 40 }, title: 磨刀石, text: 「磨薄了三把刀，磨刀石自己，也弯了腰。」, tag: song, feat: true, flags: [ mu_song, mu_song_two ] }
+        - { id: river, rounds: 8, with: [ mu_sg_words, rd_poem ], title: 河水记性好, steps: [ 词在岸上写的, 弓子跟着水走 ], text: 「河水记性好，你扔过几块石头，它都给你留着。」, tag: song, feat: true, flags: [ mu_song, mu_song_two ] }
+        - { id: stone, rounds: 8, with: [ mu_sg_words, rd_poem ], requires: { minAge: 40 }, title: 磨刀石, text: 「磨薄了三把刀，磨刀石自己，也弯了腰。」, tag: song, feat: true, flags: [ mu_song, mu_song_two ] }
     - id: mu_hq_house
       name: 茶馆坐场
       lv: 7

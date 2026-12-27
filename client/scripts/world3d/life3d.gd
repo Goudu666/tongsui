@@ -12,7 +12,7 @@ static var _tall := 1.7
 ## 站着没事：谁用哪两段
 const STAND := {
 	"qing_childhood": ["gangly", "wait"], "mei_childhood": ["gangly", "wait2"], "qing_teen": ["gangly", "wait2"], "mei_teen": ["wait2", "gangly"],
-	"qing_young": ["wait", "wait2"], "mei_young": ["lady", "wait"], "qing_middle": ["wait2", "wait"], "mei_middle": ["lady", "wait2"],
+	"qing_young": ["wait2", "gangly"], "mei_young": ["wait2", "lady"], "qing_middle": ["wait2", "wait"], "mei_middle": ["lady", "wait2"],
 	"qing_old": ["old", "wait2"], "mei_old": ["old", "lady"],
 }
 ## 手上有活：[哪两段, 身子几成, 头几成]。头要看着手上的东西，比站着没事时少动

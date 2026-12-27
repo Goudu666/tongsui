@@ -2,7 +2,7 @@
 
 第三套人物。Goudu 看过半写实那套（[`HUMANS.md`](HUMANS.md)）之后定的方向：脸要像 P5 那样的美少年、美少女，细节搓够，再融进我们写实的衣服、材质和光里。
 
-所以是两半拼起来的：**脖子以上换成日漫脸，脖子以下还是第二套的身子**，骨架、表情的名字、衣服头发的文件都通用。12-23 起游戏里默认用这套，`-- --figures=old` 切回头一套旧人物；模型的 json 里写了 `anime` 的走这一套着色器。画风总纲仍是 [`ART_DIRECTION.md`](ART_DIRECTION.md)，头发衣服在 [`CHARACTERS_HAIR_CLOTH.md`](CHARACTERS_HAIR_CLOTH.md)，动作表情在 [`MOTION.md`](MOTION.md)。
+所以是两半拼起来的：**脖子以上换成日漫脸，脖子以下还是第二套的身子**，骨架、表情的名字、衣服头发的文件都通用。12-23 起游戏里默认用这套，`-- --figures=old` 切回头一套旧人物；模型的 json 里写了 `anime` 的走这一套着色器。画风总纲仍是 [`ART_DIRECTION.md`](ART_DIRECTION.md)，头发衣服在 [`CHARACTERS_HAIR_CLOTH.md`](CHARACTERS_HAIR_CLOTH.md)，动作表情在 [`MOTION.md`](MOTION.md)。凑近了看的打分和 12-27 那轮细修在 [`CHARACTERS_HAIR_CLOTH.md`](CHARACTERS_HAIR_CLOTH.md) §8。
 
 ## 1. 命令
 

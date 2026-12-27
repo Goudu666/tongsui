@@ -69,6 +69,21 @@ def paint(name, c, parts, g, out, size):
     # 颊：两团
     b = np.exp(-(((ax - ec[0] - 4 * mm) / (17 * mm)) ** 2 + ((y - ec[1] + 25 * mm) / (10 * mm)) ** 2))
     col = lay(col, rgb("#F2A296"), b * .55 * c["blush"] * fr)
+    # 起伏：正对着看的脸也不是一张平纸。侧过去的皮肤往珊瑚色里沉（光在皮底下多走了一段），额头靠发际、眼窝里角、
+    # 鼻翼两边各沉一点，颧骨上头、下巴尖提亮。都铺得散，边收在明暗那一刀里，远看是圆的，近看不脏
+    nz = at[..., 5] / np.maximum(np.linalg.norm(at[..., 3:6], axis=-1), 1e-6)
+    low_ = f.v[f.tag == 0][:, 1].min()
+    warmer = skin * .40 + rgb("#DA7F6A") * .60
+    v1 = f.v[(f.tag == 0) & (np.abs(f.v[:, 0]) < 1.5 * mm)]
+    tip_ = v1[np.argmax(v1[:, 2])][1]
+    turn = soft(.86, .30, nz) * .50
+    brow_ = soft(ec[1] + 26 * mm, ec[1] + 62 * mm, y) * .42
+    socket = np.exp(-(((ax / mm - 12) / 7) ** 2 + ((y - ec[1] - 6 * mm) / (11 * mm)) ** 2)) * .24
+    side_ = np.exp(-(((ax / mm - 7.5) / 3.0) ** 2 + ((y - tip_ - 1 * mm) / (6 * mm)) ** 2)) * .38
+    under = np.exp(-((x / (15 * mm)) ** 2 + ((y - low_ - 1 * mm) / (5 * mm)) ** 2)) * .45
+    col = lay(col, warmer, np.clip(1 - (1 - turn) * (1 - brow_) * (1 - socket) * (1 - side_) * (1 - under), 0, .80) * np.maximum(fr, .6 * ear) * (.8 if c["base"] == "girl" else 1))
+    lift = np.exp(-(((ax - ec[0] - 7 * mm) / (13 * mm)) ** 2 + ((y - ec[1] + 15 * mm) / (4.5 * mm)) ** 2)) * .8 + .7 * np.exp(-((x / (8 * mm)) ** 2 + ((y - low_ - 12 * mm) / (5 * mm)) ** 2))
+    col = lay(col, skin * .35 + .65 * np.array([1.0, .965, .925]), np.clip(lift, 0, 1) * .85 * fr)
     # 大人的脸有骨头：太阳穴、颧骨底下、鼻梁两侧各沉一层，颧骨和眉弓上提一层亮。浅浅的，远看是脸有起伏，近看不脏
     if c.get("form"):
         q = c["form"]
@@ -100,14 +115,17 @@ def paint(name, c, parts, g, out, size):
     u = np.clip(ax / mw, 0, 1.3)
     dy = (y - my) / mm
     girl = c["base"] == "girl"
-    k = c.get("lip_k", 1) if girl else c.get("lips", .40)
+    k = c.get("lip_k", 1) if girl else c.get("lips", .52)
     # 上唇一线深、下唇一团亮：上唇薄、有丘比特弓，下唇厚，往两头收没
     peak = 2.5 - .8 * np.exp(-(u / .16) ** 2) - 1.9 * u ** 1.6
     up = soft(peak + .7, peak - .5, dy) * soft(-.3, .2, dy) * soft(1.0, .82, u)
     belly = 4.6 * np.sqrt(np.clip(1 - (u / .84) ** 2, 0, 1))
     low = soft(-belly - .9, -belly + 1.0, dy) * soft(.2, -.4, dy) * soft(.90, .60, u)
-    col = lay(col, lip * .93, up * .95 * k * fr)
-    col = lay(col, lip * .72 + skin * .28, low * .92 * k * fr)
+    inner = soft(-3.4, -.2, dy) * low                 # 下唇靠口缝的里圈深，往外化开（咬唇），中间鼓起来一粒亮
+    col = lay(col, lip * .88, up * .95 * k * fr)
+    col = lay(col, lip * .66 + skin * .34, low * .92 * k * fr)
+    col = lay(col, lip * np.array([.93, .74, .74]), inner * .62 * k * fr)
+    col = lay(col, lip * .25 + np.array([.75, .71, .70]), np.exp(-(((ax / mm - 1.2) / (.30 * mw / mm)) ** 2 + ((dy + .56 * 4.6) / .85) ** 2)) * low * .62 * k * fr)
     # 胡茬：上唇、下巴、腮边一层青灰，嘴唇上没有；边是散的
     if c.get("stubble"):
         chin_ = f.v[f.tag == 0][:, 1].min()
@@ -147,19 +165,29 @@ def paint(name, c, parts, g, out, size):
     # 耳朵里
     if ear.any():
         e0 = f.v[f.tag == 1]
-        cy, cz = np.median(e0[:, 1]), np.median(e0[:, 2])
-        w = np.exp(-(((y - cy - 1 * mm) / (13 * mm)) ** 2 + ((z - cz) / (7 * mm)) ** 2))
-        w = soft(.40, .62, w) * ear                     # 一笔利落的影，不是一团红
-        col = lay(col, deep, w * .32)
+        (y0, y1), (z0, z1) = [np.percentile(e0[:, i], [2, 98]) for i in (1, 2)]
+        p_, q_ = (z - (z0 + z1) / 2) / (z1 - z0) * 2, (y - (y0 + y1) / 2) / (y1 - y0) * 2   # 耳朵里的位置：p 往前，q 往上，都是 -1..1
+        th = np.arctan2(q_ - .12, p_ - .05)
+        ring = np.hypot((p_ - .05) / .60, (q_ - .12) / .62)
+        back_ = np.where(th < 0, th + 2 * np.pi, th)     # 从前上角绕过顶、绕过后头，一直到耳垂上头：一笔耳轮的里沿，中间重两头轻
+        arc = np.clip((back_ - .9) / (4.5 - .9), 0, 1)
+        helix = soft(.13, .05, np.abs(ring - 1) - .05 * np.sin(np.pi * arc)) * np.sin(np.pi * np.clip(arc, 0, 1)) ** .5
+        bowl = soft(1.12, .88, np.hypot((p_ - .22 - .10 * q_) / .30, (q_ + .10) / .42))       # 耳甲腔：一块利落的影，靠前
+        face_ = ear * soft(.05, .35, np.abs(at[..., 3]) / np.maximum(np.linalg.norm(at[..., 3:6], axis=-1), 1e-6))
+        w = np.maximum(bowl, helix * .8) * face_
+        col = lay(col, deep, bowl * face_ * .40)
+        col = lay(col, deep * np.array([.62, .46, .46]), helix * face_ * .62)
+        col = lay(col, rgb("#EFA08E"), soft(.5, 1.25, ring) * face_ * .30)                       # 耳廓薄，透着血色
     # 头皮：头发贴着的地方涂成发根的颜色，发束之间开了缝，露出来的也是一片深的，不是一块块肉色
     if g.get("hair"):
         near = cKDTree(g["hair"][0]).query(np.where(hit[..., None], P, 1e3)[4::8, 4::8].reshape(-1, 3))[0].reshape(size // 8, size // 8)
+        # 正对着人的那片额头要再往上一厘米才许涂：刘海分开的缝里露的是额头，涂上就是一块脏
         # 往里收六毫米：发际线外头一点不碰，不然额头上描出一道黑边
         p8 = P[4::8, 4::8]
         step = np.median(np.linalg.norm(np.diff(p8, axis=1), axis=-1)[hit[4::8, 4::8][:, 1:] & hit[4::8, 4::8][:, :-1]])
         near = ndimage.grey_dilation(np.minimum(near, .05), size=2 * int(np.ceil(6 * mm / step)) + 1)
         near = ndimage.zoom(ndimage.gaussian_filter(near, .8), 8, order=1)
-        back = np.maximum(soft(ec[1] + 44 * mm, ec[1] + 54 * mm, y), (1 - soft(ear_z(f) + 2 * mm, ear_z(f) + 10 * mm, z)) * soft(ec[1] - 30 * mm, ec[1] - 20 * mm, y)) * ~ear
+        back = np.maximum(soft(ec[1] + 44 * mm, ec[1] + 54 * mm, y) * np.maximum(soft(ec[1] + 54 * mm, ec[1] + 62 * mm, y), soft(.80, .60, nz)), (1 - soft(ear_z(f) + 2 * mm, ear_z(f) + 10 * mm, z)) * soft(ec[1] - 30 * mm, ec[1] - 20 * mm, y)) * ~ear
         col = lay(col, rgb(c["hair"]) * .62, soft(11 * mm, 7 * mm, near) * back * .94)
     save(col, os.path.join(out, name + "_skin.png"))
     # ---- 明暗 ----

@@ -27,6 +27,7 @@ varying vec3 round_n;     // 整颗头当一个球的法线：远了用它，一
 varying vec3 round_t;     // 那颗球上从头顶往下走的方向：天使环照它走，一圈是连着的
 varying float hair_lock;  // 这一束的号，-0.5..0.5
 varying float hair_edge;   // 这一束自己的面朝镜头几成：亮边要它也侧着才算
+varying float hair_puff;  // 横着在一小绺的哪儿：1 是鼓着的中间，0 是绺边上的沟
 varying float hair_far; // 离远了几成：一根根的深浅、偏移都收掉，只留大块和一圈高光，不然缩小以后全是白噪点
 
 void vertex() {
@@ -102,7 +103,8 @@ void fragment() {
 	ROUGHNESS = 1.0;
 	// 贴头皮的底不吃高光：它是平的一片，亮起来像在发际线上箍了一条灰带子
 	hair_t = normalize(round_t + T * dot(T, round_t) * 0.18); // 横着梳的丝和经线垂直，分不出正反：乘夹角，不取正负号，不然耳朵后头齐刷刷断一道
-	hair_k = vec3((tx.r - 0.5) * mix(0.35, 1.3, fine) + (UV2.x - 0.5) * mix(0.14, 0.05, away), mix(ao, 0.35 + 0.65 * ao, away) * (1.0 - bare) * mix(0.25, 1.0, step(0.05, COLOR.b)), mix(tx.r, 0.5, away));
+	hair_puff = mix(smoothstep(0.50, 0.96, tx.b), 0.6, away);
+	hair_k = vec3((tx.r - 0.5) * mix(0.35, 0.85, fine) + (UV2.x - 0.5) * mix(0.14, 0.05, away), mix(ao, 0.35 + 0.65 * ao, away) * (1.0 - bare) * mix(0.25, 1.0, step(0.05, COLOR.b)), mix(tx.r, 0.5, away));
 #ifdef SOFT
 	if (a < 0.02) {
 		discard;                                  // 发片上空着的地方不记号
@@ -151,10 +153,14 @@ void light() {
 	float s1 = strand_spec(T1, H, gloss);
 	float s2 = strand_spec(T2, H, gloss * 0.22);
 	// 天使环（angel ring）：高光只有一圈，边是利落的，上下沿顺着每根丝错开，像拿笔点出来的；不要铺一片雾
-	float ring = smoothstep(0.52, 0.60, s1) * mix(1.0, 0.55, hair_far);
+	// 一小绺一个亮块，中间长、往两边收成尖：绺边上的沟要更正对着光才亮
+	float bar = 0.86 - 0.42 * hair_puff;
+	float ring = smoothstep(bar - 0.05, bar + 0.07, s1) * mix(1.0, 0.55, hair_far);
 	float under = smoothstep(0.25, 0.85, s2) * (1.0 - ring);
 	float lit = (LIGHT_IS_DIRECTIONAL ? 1.0 : 0.45) * att * smoothstep(0.02, 0.16, cutline) * hair_k.y * mix(1.0, hair_k.y, 0.4);
 	// 太阳的份额是「主光减影色」，偏黄；高光映的是天，只取它有多亮
 	vec3 sky = mix(vec3(dot(lc, vec3(0.34))), lc, 0.25) * 1.5;
-	SPECULAR_LIGHT += sky * lit * (shine * ring * 0.62 + glow * under * 0.30);
+	// 亮块带着发色：灰白的亮块压在棕头发上像落了灰，黑头发的亮块偏青才显得油亮
+	vec3 hue = mix(vec3(1.0), base / max(max(base.r, max(base.g, base.b)), 0.02), 0.55);
+	SPECULAR_LIGHT += sky * lit * (shine * hue * ring * 0.80 + glow * under * 0.42);
 }

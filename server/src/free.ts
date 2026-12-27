@@ -102,29 +102,47 @@ function freeEnd(s: LifeState, c: Content): LogEntry | null {
     s.world!.actors[r] = k.actor;
     p.needs = { hunger: k.needs.hunger, energy: k.needs.energy, mood: Math.max(k.needs.mood, p.needs.mood), clean: k.needs.clean };
   }
-  var text = freeLine(s, c, f), days = f.day;
+  var e = freeEntry(s, c, f);
   delete s.free;
-  if (!text) return null;
-  var e = lifeEntry(s, "pursuit", text);
-  e.free = { days: days };
-  s.log.push(e);
   return e;
 }
 
-interface LogEntry { free?: { days: number } }
+/** did：各人那几天做得最像样的一件，[几分像样, 怎么写] */
+interface LogEntry { free?: { days: number; did?: { [r in Role]?: [number, string] } } }
 
-function freeLine(s: LifeState, c: Content, f: FreeState): string {
-  var parts: string[] = [], total = 0;
+/** 停下来那几天，长卷上怎么开头。头一回用头一句，往后轮着来 */
+var FREE_HEADS = ["{age} 岁上停了停，多过了 {n} 天。", "{age} 岁那年，日子慢下来 {n} 天。", "{age} 岁的日历上，多出来 {n} 天。", "{age} 岁，有 {n} 天没往前赶。"];
+
+function freeDid(s: LifeState, c: Content, f: FreeState): { [r in Role]?: [number, string] } {
+  var out: { [r in Role]?: [number, string] } = {};
   for (var i = 0; i < ROLES.length; i++) {
     var r = ROLES[i], top = "", n = 0, sum = f.sum[r];
-    for (var id in sum) { total += sum[id].n; if (sum[id].n > n) { n = sum[id].n; top = id; } }
+    for (var id in sum) if (sum[id].n > n) { n = sum[id].n; top = id; }
     var def = pursuitFind(c, top);
     if (!def || n < 3) continue;
-    var lv = pursuitLv(s.persons![r], top), x = sum[top];
-    parts.push(s.persons![r].name + (lv > x.lv0 ? def.name + "练到了 " + lv + " 级" : x.made ? def.name + "，做成了 " + x.made + " 样" : "一直在" + (def.line === "read" ? "" : "练") + def.name));
+    var lv = pursuitLv(s.persons![r], top), x = sum[top], book = def.line === "study", name = book ? "念书" : def.name;
+    out[r] = lv > x.lv0 ? [2, name + (book ? "念到了 " : "练到了 ") + lv + " 级"] : x.made ? [1, name + "，做成了 " + x.made + " 样"] : [0, "一直在" + (book || def.line === "read" ? "" : "练") + name];
   }
-  if (!parts.length || total < 3) return "";
-  return lifeAgeAt(s.turn) + " 岁上停了停，多过了 " + f.day + " 天。" + parts.join("，") + "。";
+  return out;
+}
+
+/** 收场那一句。同一岁里停了几回只留一条：天数加起来，各人留最像样的一件 */
+function freeEntry(s: LifeState, c: Content, f: FreeState): LogEntry | null {
+  var did = freeDid(s, c, f), age = lifeAgeAt(s.turn), at = -1, seen = 0, days = f.day, parts: string[] = [];
+  if (!did.qing && !did.mei) return null;
+  for (var i = 0; i < s.log.length; i++) if (s.log[i].free) { seen++; if (s.log[i].age === age) { at = i; seen--; } }
+  var was = at >= 0 ? s.log[at].free! : null;
+  if (was) days += was.days;
+  for (i = 0; i < ROLES.length; i++) {
+    var r = ROLES[i], old = was && was.did && was.did[r], now = did[r];
+    if (old && (!now || old[0] > now[0])) did[r] = old;
+    if (did[r]) parts.push(s.persons![r].name + did[r]![1]);
+  }
+  var e = lifeEntry(s, "pursuit", FREE_HEADS[seen % FREE_HEADS.length].replace("{age}", String(age)).replace("{n}", String(days)) + parts.join("，") + "。");
+  e.free = { days: days, did: did };
+  if (at >= 0) s.log[at] = e;
+  else s.log.push(e);
+  return e;
 }
 
 /** 走到那一点跟前去：中间的图不一张一张走，到了那张图离要去的地方还差 enter。返回走不到的原因 */

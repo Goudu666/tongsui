@@ -1553,6 +1553,57 @@
     "drums",
     "base"
    ]
+  },
+  "child3": {
+   "name": "捉迷藏",
+   "bpm": 176,
+   "beats": 4,
+   "key": "D",
+   "bars": 60,
+   "sections": [
+    {
+     "name": "intro",
+     "bar": 0
+    },
+    {
+     "name": "verse",
+     "bar": 4
+    },
+    {
+     "name": "chorus",
+     "bar": 20
+    },
+    {
+     "name": "break",
+     "bar": 36
+    },
+    {
+     "name": "chorus2",
+     "bar": 40
+    },
+    {
+     "name": "outro",
+     "bar": 56
+    }
+   ],
+   "age": "child",
+   "credits": [
+    "MuseScore_General 音色库，MIT，https://packages.ubuntu.com/noble/musescore-general-soundfont",
+    "sonic-pi-samples 单发采样，CC0，https://github.com/sonic-pi-net/sonic-pi/tree/dev/etc/samples",
+    "VSCO 2 Community Edition，Versilian Studios，CC0，https://github.com/sgossner/VSCO-2-CE",
+    "Swirly Drums，Karoryfer Samples，CC0，https://github.com/sfzinstruments/karoryfer.swirly-drums",
+    "Meatbass，Karoryfer Samples，CC0，https://github.com/sfzinstruments/karoryfer.meatbass",
+    "Spanish classical guitar，FreePats，CC0，https://github.com/freepats/spanish-classical-guitar",
+    "Versilian Community Sample Library，Versilian Studios，CC0，https://github.com/sgossner/VCSL"
+   ],
+   "seconds": 81.8182,
+   "stems": [
+    "drums",
+    "base",
+    "qing",
+    "mei",
+    "he"
+   ]
   }
  },
  "shorts": {

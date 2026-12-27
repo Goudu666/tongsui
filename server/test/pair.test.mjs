@@ -356,7 +356,7 @@ const pick = (s, r, i) => assert.equal(G("freeAskPick")(s, C, r, i), null);
   tell(qing, { part: "pair", joint: s.pair.menu[0] });
   for (let i = 0; i < 12; i++) r.loop();
   const seen = r.to(mei, OP.WORLD).map((m) => m.data.free?.knock).filter(Boolean);
-  assert.ok(seen.some((k) => k.role === "mei" && /想和你合着做/.test(k.text)), "TA 那台机器上问出来了");
+  assert.ok(seen.some((k) => k.role === "mei" && /想和你合做/.test(k.text)), "TA 那台机器上问出来了");
   tell(mei, { pick: 0 });
   for (let i = 0; i < 6; i++) r.loop();
   assert.ok(r.to(qing, OP.WORLD).some((m) => m.data.part_pair?.joint), "两边都看得见手上那件");

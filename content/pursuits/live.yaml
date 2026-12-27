@@ -1819,7 +1819,7 @@
 
     # ------------------------------------------------ 照 TA
     - id: ph_ta
-      name: 照 TA
+      name: 给 TA 照相
       lv: 3
       near: hear
       spots: [river_rail, compound_bench, villa_bench, "@corner"]

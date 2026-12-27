@@ -894,6 +894,10 @@ func apply_world(view: Dictionary) -> void:
 			busy.append(str(act))
 		a.asleep = bool(s.get("sleep", false))
 		a.doing = "" if act == null else str(act)
+		var hob: Dictionary = _free_of(r)
+		a.way = str(hob.get("way", "")) if str(hob.get("st", "")) == "do" else ""
+		if str(hob.get("st", "")) == "hear" and str(hob.get("id", "")) == "photo":
+			a.doing = "photo_take"  # TA 在照我：站好了摆样子
 		a.at_spot = str(s.get("spot", "")) if s.get("spot") != null else ""
 		a.action_label = "" if act == null or a.asleep else str(doing_names.get(r, _doing_label(r, str(act))))
 		a.together = bool(s.get("tg", false)) and a.action_label != ""
@@ -919,6 +923,13 @@ func apply_world(view: Dictionary) -> void:
 				actors[r].needs = needs[r]
 	_pair_faces(side_by_side)
 	queue_redraw()
+
+
+## WORLD.free 里这个人那一行（没停下来做爱好是空的）
+func _free_of(r: String) -> Dictionary:
+	var who: Variant = free_now.get("who")
+	var row: Variant = who.get(r) if who is Dictionary else null
+	return row if row is Dictionary else {}
 
 
 ## 一个弹一个听（爱好里的「弹给 TA 听」，WORLD.free 的 st 是 hear）：都站定了就脸对着脸

@@ -141193,7 +141193,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "68652295ca2d",
+ "version": "6091dc2e7dfb",
  "drama": {
   "recall": {
    "letter": {
@@ -216893,7 +216893,7 @@ var CONTENT: Content = {
      },
      {
       "id": "ph_ta",
-      "name": "照 TA",
+      "name": "给 TA 照相",
       "lv": 3,
       "spots": [
        "river_rail",

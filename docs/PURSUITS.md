@@ -86,7 +86,15 @@
           flags: [mu_zhantai]    # 可选：做成了给这个人打上
           tag: song              # 可选：作品单子上的分类
           keep: false            # 可选：只是一段小事（停电那晚、剪指甲），出一句话，不进作品单子
+          also: [这回没糊, 少放了一勺盐]                      # 可选：again 的往后几回轮着说的话，四十字以内
+          nth:                                              # 可选：again 的做到第几回换个样。text 必写，别的可不写
+            - { at: 5, title: 拿手的炸酱面, text: 没看碗，也没尝。, flags: [ck_noodle_best], feat: true }
+          after: { m: tenwine, years: 10 }                  # 可选：同一样爱好里先做成 m，再过几年才轮得到。没到日子就先做别的
 ```
+
+等着日子的那样，`WORLD.free.who[角色].wait` 是 `[名字, 还要几年]`，只在没别的特别东西可做时也照写；屏幕上在手上那样旁边多一张小签。服务器里问还要几年用 `pursuitDue(p, def, e, age)`（`pursuit.ts`）。
+
+点位除了地图上的 id，还能写 `"@desk"` `"@corner"` `"@stove"`：自己家的书桌、放大件的那个角、做饭的地方，住哪儿就是哪儿的。
 
 ### 写在内容里装不下的：`round` 口子
 

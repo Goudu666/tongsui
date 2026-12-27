@@ -43,6 +43,7 @@
 | [STUDY.md](STUDY.md) | `pursuit_study.ts` | 好好学习：从红榜念到教授，考试排名次、投稿、考研读博，没赶上的三四十岁再考 |
 | [READ_PAINT.md](READ_PAINT.md) | `pursuits/read.yaml` `paint.yaml` `paint_art.gd` | 读书和画画两条路：十级各开什么、画怎么真画出来、往后几十年怎么找回来 |
 | [SPORT.md](SPORT.md) | `sport.ts` | 体育：比赛照本事当场算、记得上回的对手、伤和老伤、两个人一辈子的账 |
+| [LIVE.md](LIVE.md) | `pursuit_live.ts` `pursuits/live.yaml` | 过日子的四样：做饭、养花、下棋、拍照；要等几年的花和酒、记一辈子的棋账、真照出来的照片 |
 | [SIDE.md](SIDE.md) | `room_side.ts` | 拼一片天（样机，没进主线）：两台手机挨着放，接成一整片夜空 |
 | [BIRTH.md](BIRTH.md) | `birth.ts` | 投胎定家境：五等人家各住各的，在公共地方碰面，认识了才上得了门 |
 | [MEET.md](MEET.md) | `content/events/{meet,born}.yaml`、`story.yaml` | 不同家境的人生和相遇：不住一处的主线怎么写、在哪儿碰上、四种住处各自的事 |

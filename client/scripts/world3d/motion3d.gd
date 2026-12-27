@@ -102,6 +102,7 @@ var _blink_at := -1.0      ## 这一次眨眼眨到第几秒；-1 没在眨
 var _seed := 0.0
 var _set_bones := false
 
+const Gear := preload("res://scripts/world3d/gear3d.gd")
 const Hair := preload("res://scripts/world3d/hair3d.gd")
 const Hem := preload("res://scripts/world3d/hem3d.gd")
 const Rig := preload("res://scripts/world3d/rig3d.gd")
@@ -312,8 +313,9 @@ func animate(delta: float) -> void:
 	_place_props(p)
 	if _shadow != null:
 		_shadow.visible = not _floats
-		_shadow.position.x = float(_pose.get("x", 0.0))
-		_shadow.position.z = float(_pose.get("z", 0.0)) * 0.6
+		var at := Vector3(float(_pose.get("x", 0.0)), 0.0, float(_pose.get("z", 0.0)) * 0.6).rotated(Vector3.UP, _yaw)      # 影子挂在小人身上，不跟着转身
+		_shadow.position.x = at.x
+		_shadow.position.z = at.z
 	_pose_bones()
 	if bag != null:
 		bag.place(delta, _face_dir())      # 骨头摆好了再放：挎着的那几样跟的是骨架，早一步就慢一帧
@@ -3679,6 +3681,8 @@ func _place_props(p: Dictionary) -> void:
 			var leaf: Node3D = n.get_node("leaf")
 			leaf.visible = float(p.get("leaf", -1.0)) >= 0.0
 			leaf.rotation.y = lerpf(0.24, -PI - 0.24, clampf(float(p.get("leaf", 0.0)), 0.0, 1.0))
+		elif want == "flask":
+			Gear.stain(n, float(p.get("tint", 0.0)))
 	if pens and props.has(pen_k):
 		var pen: Node3D = props[pen_k]
 		pen.position = _pose.pen_at
@@ -3702,8 +3706,11 @@ func _place_props(p: Dictionary) -> void:
 ## 自己带的家什：马扎、打字机小桌、脚踏风琴、当棋桌的木箱。没有现成家具的地方，人也不坐在空气上、不敲空气
 func _place_own(p: Dictionary) -> void:
 	var desk := "own_" + str(p.get("own_desk_kind", ""))
-	var show := {"own_stool": p.has("own_stool") and not walking, desk: p.has("own_desk"), "own_crate": p.has("own_crate"), "own_easel": p.has("own_easel"), "own_board": p.has("own_board"), "own_table": p.has("own_table")}
-	for k: String in ["own_stool", "own_typer", "own_organ", "own_crate", "own_easel", "own_board", "own_table"]:
+	var show := {"own_stool": p.has("own_stool") and not walking, desk: p.has("own_desk"), "own_crate": p.has("own_crate"), "own_easel": p.has("own_easel"), "own_board": p.has("own_board"), "own_table": p.has("own_table"), "own_bench": p.has("own_bench")}
+	var wall: Dictionary = p.get("own_slate", {})      # 黑板、大画布
+	if not wall.is_empty():
+		show[wall.kind] = true
+	for k: String in ["own_stool", "own_typer", "own_organ", "own_crate", "own_easel", "own_board", "own_table", "own_bench", "own_slate", "own_canvas"]:
 		var on := bool(show.get(k, false))
 		if on and not props.has(k):
 			_build_prop(k)
@@ -3730,6 +3737,15 @@ func _place_own(p: Dictionary) -> void:
 		(props.own_board as Node3D).position = p.own_board
 	if bool(show.own_table):
 		(props.own_table as Node3D).transform = p.own_table
+	if not wall.is_empty():
+		# 钉在地上的：人转多少，它倒着转回来多少
+		var n: Node3D = props[wall.kind]
+		n.transform = (j.root as Node3D).transform.affine_inverse() * Transform3D(Basis.IDENTITY, wall.at)
+		var face: ShaderMaterial = (n.get_node("face") as MeshInstance3D).material_override
+		for k: String in wall.put:
+			face.set_shader_parameter(k, wall.put[k])
+	if bool(show.own_bench):
+		Gear.run_bench(props.own_bench, p.own_bench, height)
 	if bool(show.own_crate):
 		var c: Vector3 = p.own_crate
 		var n: Node3D = props.own_crate

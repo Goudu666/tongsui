@@ -210,14 +210,29 @@ Goudu 12-22 看了半写实那版：「你得把 p5 那种美少男美少女的�
 | `sing` | 站着唱，一句一口气，一句换一种手势；生手捧着歌词本 | 唱劈了、忘词、捂着耳朵找音、顶高音、鞠躬 |
 | `lead` | 带人合唱，右手打四拍，左手管谁进来、大声、收住 | 压轻、推起来、一把收住 |
 | `score` | 伏在本子上写歌。两个人都在写、手边没有桌子，就肩挨肩坐下一起写（`_face_off` 排位子，`music3d.gd` 的 `_score_two`） | 闭眼哼一遍、划掉、敲着数拍子、想到了赶紧记；一起写的时候 26 秒一轮：各写各的、探过去点着对方的本子说、一起哼、对方改我看着、撞一下肩膀乐了，下一轮换人带头 |
+| `recite` | 背书：捧着书踱步，走三步站住念一阵，掉头走回来；看一眼、抬起头来念。生手看得多念得少，熟手闭着眼念 | 卡住了敲脑门再偷瞄一眼、书背到身后摇头晃脑、掰着指头数要点、深吸一口气 |
+| `chalk` | 黑板前讲题。写两行、转过来讲、再写三行、再讲、擦掉、下一题，字跟着粉笔头一个一个长出来（`slate.gdshader`）；生手一只手抱着讲义念，熟手写着写着回头看一眼底下。有凳子就换成坐着拿笔点着纸讲 | 侧着耳朵问听懂没有、拍粉笔灰呛着、写错了挠头、指节敲黑板、抛粉笔 |
+| `tell` | 给人讲书，没有黑板，手比画着 | 压低嗓子、说到要紧处一拍巴掌、卖关子 |
+| `lab` | 滴定：一手管活塞，一手摇瓶子，水一滴一滴落，变红了举起来看，弯下腰平着看刻度，记下来 | 滴过头了、对上了攥拳、蹭脑门、猫下腰看瓶底 |
+| `pen` | 伏案写：写一阵想一阵 | 顺了笔走得飞快、划掉、捏眉心、伸懒腰、对原文 |
+| `mural` | 站着画大画：分三块，人跟着往右挪，画完退两步歪着头看 | 眯着眼看大样、竖起笔比量、手背蹭汗 |
 | `huqin` | 拉二胡。生手耸着肩、弓一顿一顿，老手身子跟着弓走 | 拉出一声吱、学火车、拉到伤心处 |
 
 - **手上几分功夫**：`figure.skill`，0 是生手，1 是老手。`stage3d.gd` 的 `_skill_of` 照爱好的等级（`WORLD.pursuit`）给，上课的照上到第几回给，别的给 0.5。生手常出错、眼睛盯着手；老手快、稳，会露两手。小动作按 `DECK` 里 `[几秒, 生手的分量, 老手的分量]` 抽，刚演过的两出不抽。
 - **哪种做法演哪一套**：手上正做着什么从 `world_view` 的 `free_now` 读（服务器发的 `WORLD.free`；成员变量叫 `free` 会和 `Object.free` 撞名），等级读 `pursuit`。先查 `daily3d.gd` 的 `WAYS`（键是做法的 id 或者爱好的 id），没有就照 `like` 借的那件行动查 `LIVE`。加一种爱好，在 `WAYS` 里添一行就行。
 - **音乐那几样**在 `music3d.gd`，发牌还走 `pursuit3d.gd` 的 `DECK`。
-- **还没有的**：站着背书、在黑板前讲题。
+- **念书、画大画那几样**在 `study3d.gd`，黑板、大画布、滴定台在 `gear3d.gd`。哪种做法演哪样写在 `daily3d.gd` 的 `WAYS`。
+	- **黑板和画布钉在地上**：`p.own_slate` 写的是小人不转身时的坐标，`_place_own` 把转身倒着减掉。要够到板上的一点，用 `_fixed()` 换过来。
+	- **转身、挪步是一步一步倒的**（`_tread`）：给一张脚印单子「第几秒、哪只脚、落在哪、朝哪」，胯和身子朝向由两只脚定。以后别的动作要在原地走几步，照着写一张单子就行。脚迈到半道上来了小动作，先迈完再停。
+	- **活有自己的钟**（`_worked`）：演小动作的时候手停着，黑板上的字、滴下去的水也停着，不会人在挠头字自己往下长。
 - **看一出**：`tools/shots/motion3d.gd -- --grid --jobs="strum/solo@qing:young" --skill=0.9`；放进真场景看：`tools/shots/pursuit.gd`。
-- **拦着的**：`unit_pursuit.gd`、`unit_pursuit_music.gd` 十个人、十二样、每出小动作都演一遍，量脚、量手、量脸挡没挡着，再看十分钟里生手和老手演的是不是两回事。
+- **拦着的**：`unit_pursuit.gd`、`unit_pursuit_music.gd`、`unit_study.gd` 十个人、每样每出小动作都演一遍，量脚、量手、量脸挡没挡着，再看十分钟里生手和老手演的是不是两回事。
+
+第八轮念书、画大画的分数（`tests/unit_study.gd -- --say`）：
+
+- 粉笔头离字长到的地方平均 10 到 11 毫米（线是 30）；黑板跟着人挪了 0 毫米。
+- 踩着的脚一秒里最多滑：讲题 27 到 30 毫米，画大画 18 到 19，背书 43 到 52（线是 75，踱步掉头那一下最大，还能再压）。
+- 定住的时间（量法见下面「拿真人当尺子」，真人站着干活 31 到 61%）：背书 8 到 9%，讲题 6%，讲书 1%，滴定 15%，伏案写 5%，画大画 13%。比真人还活，是因为手一直没停；再加就闹了。
 
 花费（一个人一帧，阿蘅青年，同一台机器）：脚本 311 到 389 微秒，都比平常站着的 451 便宜；画架多画 18 次，吉他多 10 次。手机上没量过。
 
@@ -557,6 +572,10 @@ xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/sho
 - 转身谁先动：[LJMU 的论文](https://researchonline.ljmu.ac.uk/id/eprint/14838/3/The%20Effect%20of%20Different%20Turn%20Speeds%20on%20Whole-Body%20Coordination%20in%20Younger%20and%20Older%20Healthy%20Adults.pdf)。
 - 两个人并肩：一千多对人的距离和速度 [arXiv 1703.02672](https://arxiv.org/pdf/1703.02672)；牵手走 [Frontiers 2018](https://www.frontiersin.org/journals/physiology/articles/10.3389/fphys.2018.00179/full)；陪恋人走会慢 [PMC3806777](https://pmc.ncbi.nlm.nih.gov/articles/PMC3806777)。
 - 自由泳滚身子多少度、肘弯多少：[PMC3796834](https://pmc.ncbi.nlm.nih.gov/articles/PMC3796834)；两臂怎么接（越快越连上）：[Chollet 的配合指数](https://coachsci.sdsu.edu)。蛙泳收腿、蹬、漂各占几成：[综述](https://doi.org/10.1186/s40798-022-00467-2)，漂着占四成六到五成六；先划手换气、再蹬腿往前漂：Human Kinetics 的蛙泳讲解。
+- 写板书：真老师是肩膀平行着板面写、写的时候跟着字挪身子、不把字写到腰底下、转过来才讲：[美国数学会的博客](https://blogs.ams.org/mathgradblog/2010/10/10/chalkboard-mechanics/)。**我们故意没照头一条**：镜头在台下，照着做就只剩一个后背，所以侧过身写，露着半张脸。
+- 讲课要走动、板书偶尔写、笑一笑：[泰晤士高等教育](https://www.timeshighereducation.com/node/595948)。
+- 滴定：眼睛和液面一般高、快到终点时一滴一滴来、颜色留得住才算数、滴过头是常事：[瓦伦西亚学院的讲义](https://webtest.valenciacollege.edu:443/chemistry/techniques/tech22-titration.pdf)。哪只手管哪样讲义没说，左手活塞右手瓶子是我们照常见的教法定的。
+- 背书时眼睛往别处看：想不太容易的东西人会把目光挪开，挪开能帮着想起来：[Einstein 等 2002 引 Glenberg 1998](https://home.fau.edu/jearles/web/Einstein,%20Earles,%20&%20Collins%20(2002)%20Gaze%20aversion.%20Journal%20of%20Gerontology%20Psychological%20Sciences.pdf)。
 - 羽毛球：起手肘弯九十度左右、先加速后随挥：[PMC6317092](https://pmc.ncbi.nlm.nih.gov/articles/PMC6317092)；肩先转、前臂翻、手腕最后甩，拍头约每秒 37 米：[奥尔堡大学的高远球论文](https://projekter.aau.dk)；球为什么几乎直着往下掉、碰拍以后二十毫秒掉过头来：[列日大学《羽毛球的物理》](https://orbi.uliege.be)。
 - 活的停顿：停下以后顺着刚才那股劲飘、别早早飘进下一个动作，胸口肩膀带着喘气，眼珠快快瞟一下，头跟身子同一股劲：[AnimSchool](https://blog.animschool.edu/?p=858)（看的是网页摘要）。
 - 手指分组、手腕不要笔直：[AnimSchool](https://blog.animschool.edu/?p=1069)。

@@ -61,6 +61,8 @@ interface PairState {
   /** 每个人添过几笔、做成过几样（一直往上数）；另一个人上回还在的时候，数到哪儿了 */
   tally?: { [R in Role]?: PairTally };
   here?: { [R in Role]?: PairTally };
+  /** 停下来的日子一共走了几秒（现实里的）：夜里一下跳过去的不算，不然睡一觉就当人出去了 */
+  up?: number;
   /** 刚做成一件：go 那个走到另一个跟前，凑一块儿看 */
   meet?: { go: Role; on: boolean; left: number };
   /** 说好了不往 TA 跟前搬的（平常在哪儿都做得了的，就搬到 TA 跟前做） */
@@ -73,7 +75,7 @@ interface PairState {
   said: string[];
 }
 
-/** at 是停下来的第几分钟（一天按 1440 算） */
+/** at 是那会儿的 up */
 interface PairTally { add: number; made: number; lv: number; at: number }
 
 /** quiet 是只进长卷，不再弹一张小纸条：屏幕上已经另外演过了 */
@@ -88,8 +90,8 @@ var PAIR_AT = { hungry: 42, tired: 30, low: 30 };
 var PAIR_THINK = 4;
 /** 到 TA 跟前站多远 */
 var PAIR_NEAR = 84;
-/** 隔了钟上多少分钟没露面，回来才讲一遍 TA 这阵子做了什么（平常快慢两分钟） */
-var PAIR_AWAY = 360;
+/** 隔了几秒没露面，回来才讲一遍 TA 这阵子做了什么 */
+var PAIR_AWAY = 120;
 /** 做成的东西隔几年能再碰上一回 */
 var PAIR_LATER = 7;
 /** 起完名字，别的问话至少再等几秒 */
@@ -578,7 +580,7 @@ function pairCalled(s: LifeState, role: Role): void {
 function pairTally(s: LifeState, role: Role): PairTally {
   var t = s.pair && s.pair.tally && s.pair.tally[role], p = s.persons![role].pursuits || {}, lv = 0;
   for (var id in p) lv += p[id].lv;
-  return { add: t ? t.add : 0, made: t ? t.made : 0, lv: lv, at: s.free ? s.free.day * 1440 + s.free.min : 0 };
+  return { add: t ? t.add : 0, made: t ? t.made : 0, lv: lv, at: s.pair && s.pair.up || 0 };
 }
 
 /** 客户端隔一阵报一声「我在」。隔久了才来的，把 TA 这阵子做了什么说一遍，只说给他听 */
@@ -726,6 +728,7 @@ function pairTick(s: LifeState, c: Content, sec: number): LogEntry[] {
   var P = s.pair!;
   if (!f.who.qing && !f.who.mei) return pairOut(P);
   var t: { [k: string]: number } = {};
+  P.up = Math.round(((P.up || 0) + sec) * 10) / 10;
   for (var k in P.t) if (P.t[k] > sec) t[k] = Math.round((P.t[k] - sec) * 100) / 100;
   P.t = t;
   if (!P.joint && !P.naming && !P.menu.length) P.menu = pairMenu(s, c);

@@ -9,7 +9,7 @@ extends RefCounted
 ## 纯数据，不出声。放在 ui/ 下是因为目录之间只许 audio 引用 ui，不许反过来（server/test/boundary.test.mjs）。
 ##
 ## 一首歌：{seconds, bpm, beats, bars, stems: [...] 或 [], sections: [{name, bar}], hits: [秒]}
-## 五个年纪各有两首：第二首（teen2……）多一个 age，写它是哪个年纪的，两首轮着放（turn）。没有 night 分轨的只在白天放。
+## 五个年纪各有两三首：第二首、第三首（teen2、young3……）多一个 age，写它是哪个年纪的，轮着放（turn）。没有 night 分轨的只在白天放。
 ## 地方的歌多一个 place：{scenes: [图], zones: [地点], instead_of: [顶掉哪几个现场的音乐，soundscape.json 里的名字]}。
 ##   人到了那儿放它，不放本年纪的。只有 drums、base 两条分轨。
 ## 短的（揭晓、长大、乐句、抽到好人家的 rich）在 shorts 里：名字和老的那套一样，有新的就放新的。

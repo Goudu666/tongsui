@@ -2,6 +2,7 @@ extends SceneTree
 ## 画画的成品（scripts/pursuit/paint_art.gd）里不用显卡就能查的那几条：每件东西落在什么画材上、手艺怎么算、画的是谁、
 ## 内容里写的 tag 和坐着的人都认得、没有显卡时安安静静给空。画出来好不好看用 tools/shots/paint.gd 看。
 const Art := preload("res://scripts/pursuit/paint_art.gd")
+const Keepsake := preload("res://scripts/pursuit/keepsake.gd")
 const Stage3D := preload("res://scripts/world3d/stage3d.gd")
 var bad := 0
 
@@ -54,6 +55,25 @@ func _run() -> void:
 	ok(Art.size_of({"m": "ta"}) == Art.TALL and Art.size_of({"m": "dusk"}) == Art.WIDE, "画人竖着，画景横着")
 	for age in [5, 15, 25, 45, 75]:
 		ok(Art._stock({"age": age}) != null, "%d 岁有现成的底子" % age)
+	# 回来找人的那件（keepsake.gd）：书画得出书皮，越老越旧；画没有照片也不空着
+	var read: Dictionary = (raw.pursuits.list as Array).filter(func(k: Dictionary) -> bool: return k.id == "read")[0]
+	var books := 0
+	for way: Dictionary in read.ways:
+		for m: Dictionary in way.makes:
+			var c := Keepsake.cover({"id": 7, "p": "read", "m": m.id, "tag": m.get("tag", ""), "title": m.title, "age": 10}, 60)
+			ok(c != null and c.custom_minimum_size.x > 100, "%s 画不出样子" % m.id)
+			if c.is_book():
+				books += 1
+				var fresh := Keepsake.cover({"id": 7, "p": "read", "tag": m.tag, "title": m.title, "age": 10}, 12)
+				ok(c.worn() > fresh.worn(), "《%s》五十年后还是新的" % m.title)
+				fresh.free()
+			c.free()
+	ok(books >= 20, "认得出是书的只有 %d 本" % books)
+	var box := VBoxContainer.new()
+	root.add_child(box)
+	Keepsake.beside(box, "自己那张", 40, "正文", {"id": 3, "p": "paint", "m": "dusk", "tag": "water", "title": "天擦黑", "age": 12}, 45)
+	ok(box.get_child_count() == 1 and box.get_combined_minimum_size().x < 1400, "画和正文并排放得下")
+	box.free()
 	var host := Node.new()
 	root.add_child(host)
 	await process_frame

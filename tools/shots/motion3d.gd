@@ -3,6 +3,7 @@ extends SceneTree
 ##   xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/shots/motion3d.gd -- --out=/tmp/mo \
 ##     --jobs="walk@qing:young;chess@mei:teen;idle@folk_uncle:old" [--cols=8] [--step=0.25] [--t0=1.0] [--close] [--yaw=度] [--dir=刚捏好的目录]
 ## 走路按一整步均分，--pace= 走多快（米每秒，2.54 是游戏里赶路的速度，会跑起来；1.3 是走）；别的动作从 t0 起每格隔 step 秒。--film=24：每个 job 存 --secs 秒的连续帧（jpg），文件夹名就是动作名，
+## --up=0.3：镜头抬高多少（离人多远的几成），看得见桌面上的东西。
 ## 走路时人真的往前走。岁数后头再跟一个数是心情：walk@mei:young:-1 难过着走，:1 高兴着走。一个 job 里用逗号隔开几个人就一起拍。
 const Figure := preload("res://scripts/world3d/figure3d.gd")
 const Kit := preload("res://scripts/world3d/kit3d.gd")
@@ -135,7 +136,7 @@ func _fidget(f: Node3D, name: String) -> void:
 
 func _aim(span: float, mid: float, x := 0.0) -> void:
 	var dist := span * 0.5 / tan(deg_to_rad(7.0))
-	cam.look_at_from_position(Vector3(x, mid + span * 0.10, dist), Vector3(x, mid, 0))
+	cam.look_at_from_position(Vector3(x, mid + dist * float(opt.get("up", 0.025)), dist), Vector3(x, mid, 0))
 
 
 func _shoot(path: String) -> void:

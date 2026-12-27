@@ -64,6 +64,22 @@
 | `basket_flat` | [wicker_basket_02](https://polyhaven.com/a/wicker_basket_02) |
 | `bucket_wood` | [wooden_bucket_01](https://polyhaven.com/a/wooden_bucket_01) |
 
+### 做饭、养花的家什 → `client/art3d/props/ware.res`（`tools/art/build_ware.py`、`tools/art/pack_ware.gd`）
+
+一样减面、收成平涂的颜色，用人身上那套料打光。菜刀、炒锅、剪子、灶台、花架子是代码搭的（`ware3d.gd`）。
+
+| 道具名 | 编号 |
+| --- | --- |
+| `can` | [watering_can_metal_01](https://polyhaven.com/a/watering_can_metal_01) |
+| `trowel` | [trowel_01](https://polyhaven.com/a/trowel_01) |
+| `board` | [wooden_cutting_board](https://polyhaven.com/a/wooden_cutting_board) |
+| `spoon` | [wooden_spoon](https://polyhaven.com/a/wooden_spoon) |
+| `pot`、`lid` | [pot_enamel_01](https://polyhaven.com/a/pot_enamel_01) |
+| `onion` | [yellow_onion](https://polyhaven.com/a/yellow_onion) |
+| `clay` | [planter_pot_clay](https://polyhaven.com/a/planter_pot_clay) |
+| `leafy` | [calathea_orbifolia_01](https://polyhaven.com/a/calathea_orbifolia_01) |
+| `strap` | [anthurium_botany_01](https://polyhaven.com/a/anthurium_botany_01) |
+
 试过没用的：一匹瓷马、一只酒桶，减面以后碎成一块块的，看不出是什么。一门老炮（`cannon_01`），零件太多，减到五千多面就减不动了，一件顶别的四五件，没要。一套化学器皿（`chemistry_set`）收成平涂以后玻璃全黑了，实验室里的瓶瓶罐罐是手搭的。
 
 ### 天空

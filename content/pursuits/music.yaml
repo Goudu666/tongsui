@@ -304,7 +304,7 @@
     - id: mu_pn_scale
       name: 弹音阶
       lv: 0
-      spots: [ palace_piano ]
+      spots: [ palace_piano, class_desk, middle_desk ]
       like: piano
       stats: { charm: 0.15, mind: 0.15 }
       needs: { energy: -5, mood: -1 }
@@ -320,7 +320,7 @@
     - id: mu_pn_piece
       name: 学一支曲子
       lv: 1
-      spots: [ palace_piano ]
+      spots: [ palace_piano, class_desk, middle_desk ]
       like: piano
       stats: { charm: 0.22, mind: 0.15 }
       needs: { energy: -6, mood: 2 }
@@ -340,7 +340,7 @@
     - id: mu_pn_hymn
       name: 弹会儿听来的
       lv: 2
-      spots: [ palace_piano ]
+      spots: [ palace_piano, class_desk, middle_desk ]
       like: piano
       stats: { charm: 0.28, mind: 0.05 }
       needs: { energy: -5, mood: 6 }
@@ -355,7 +355,7 @@
     - id: mu_pn_window
       name: 开着窗户弹
       lv: 3
-      spots: [ palace_piano ]
+      spots: [ palace_piano, class_desk, middle_desk ]
       like: piano
       stats: { charm: 0.32 }
       needs: { energy: -5, mood: 7 }
@@ -371,7 +371,7 @@
     - id: mu_pn_choir
       name: 给合唱伴奏
       lv: 4
-      spots: [ radio_mic, pavilion_choir ]
+      spots: [ radio_mic, pavilion_choir, class_desk, middle_desk ]
       like: choir
       stats: { charm: 0.35 }
       needs: { energy: -8, mood: 6 }
@@ -386,7 +386,7 @@
     - id: mu_pn_four
       name: 弹给 TA 听
       lv: 5
-      spots: [ palace_piano ]
+      spots: [ palace_piano, class_desk, middle_desk ]
       like: piano
       stats: { charm: 0.3 }
       needs: { energy: -5, mood: 9 }
@@ -402,7 +402,7 @@
     - id: mu_pn_write
       name: 谱一支曲子
       lv: 6
-      spots: [ palace_piano ]
+      spots: [ palace_piano, class_desk, middle_desk ]
       like: piano
       xp: 1.2
       stats: { charm: 0.18, mind: 0.3 }
@@ -425,7 +425,7 @@
     - id: mu_pn_set
       name: 谱 TA 的词
       lv: 6
-      spots: [ palace_piano ]
+      spots: [ palace_piano, class_desk, middle_desk ]
       like: piano
       xp: 1.2
       stats: { charm: 0.22, mind: 0.25 }
@@ -712,7 +712,7 @@
     - id: mu_sg_choir
       name: 带街坊合唱
       lv: 10
-      spots: [ pavilion_choir ]
+      spots: [ pavilion_choir, middle_yard, tongzi_play, yard_step ]
       like: choir
       requires: { minAge: 18 }
       stats: { charm: 0.45 }

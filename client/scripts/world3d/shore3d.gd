@@ -184,6 +184,11 @@ func air(st: Node) -> void:
 
 # ---------------------------------------------------------------- 成排的树、落下来的叶子和花（花堤、大学的银杏道）
 
+## 叶片只插在朝镜头的半边（set3d._crown），所以一棵树最多偏三十来度：转过了头，露出来的是一个个光芯子
+static func stand(t: Array) -> Transform3D:
+	return Transform3D(Basis(Vector3.UP, wrapf(float(t[2]), -PI, PI) * 0.17).scaled(Vector3.ONE * float(t[1])), t[0])
+
+
 ## 一样的树摆一丛，用 MultiMesh。list = [[位置, 大小, 朝向, 用哪棵], …]，kits 是两棵树各自的网格；
 ## pieces = [[这一件叫什么, 用 kits 里哪张网格, 料], …]，换季的时候按 meta 里的 piece 开关。网格叫 shade 的只投影子
 func grove(nm: String, list: Array, kits: Array, pieces: Array, shadows: bool) -> Node3D:
@@ -200,7 +205,7 @@ func grove(nm: String, list: Array, kits: Array, pieces: Array, shadows: bool) -
 			mm.mesh = kits[k][piece[1]]
 			mm.instance_count = mine.size()
 			for i in mine.size():
-				mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, mine[i][2] * 0.35).scaled(Vector3.ONE * float(mine[i][1])), mine[i][0]))
+				mm.set_instance_transform(i, stand(mine[i]))
 			var mi := MultiMeshInstance3D.new()
 			mi.name = "%s_%d" % [piece[0], k]
 			mi.set_meta("piece", piece[0])

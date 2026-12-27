@@ -31,6 +31,11 @@ const SHOTS := [
 	["dip", "river", 560, 960, "teen", "summer", 150, "learn_swim", "", "sp_sw_dip"],
 	["ice", "river", 560, 960, "middle", "winter", 150, "learn_swim", "learn_swim", "sp_sw_winter"],
 	["pool", "across", 1880, 900, "teen", "summer", 150, "learn_swim", "learn_swim", "sp_sw_free"],
+	["recite", "park", 2750, 420, "teen", "spring", 170, "read", "read", "st_recite"],
+	["teach", "middle", 2080, 960, "middle", "autumn", 170, "study", "", "st_mentor"],
+	["solve", "compound", 1500, 1000, "young", "autumn", 200, "study", "", "st_field"],
+	["lab", "library", 1500, 900, "young", "autumn", 200, "study", "", "st_project"],
+	["mural", "compound", 1500, 1000, "young", "autumn", 200, "study", "", "pt_wall"],
 	["old", "park", 2750, 480, "old", "spring", 170, "run_dawn", "sketch"],
 ]
 var opt := {"out": "/tmp/pu", "only": "", "at": "3,6,9", "wide": "960", "skill": "", "push": "0"}

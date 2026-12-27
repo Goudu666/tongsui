@@ -142,7 +142,7 @@
   kind: solo
   arc: grad.2
   stage: young
-  requires: { minAge: 27, maxAge: 28, flags: [ phd ] }
+  requires: { minAge: 26, maxAge: 28, flags: [ phd ] }
   title: 第三年
   text: 机器又坏了，三个月的数全作废。导师递过来一杯水，说也有人念到这儿就不念了，不丢人。
   options:

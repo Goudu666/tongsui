@@ -218,10 +218,12 @@ function pass(s) {
     s.persons.qing.alive = true; s.persons.mei.alive = true;
     G("worldStartDay")(s, C);
     const id = s.world.fate.milestone;
-    const own = G("lifeMilestoneAt")(C, age);
+    // 有的关口只有带着标记的人过（考研、答辩）：没人过的那天不算
+    const at = G("lifeMilestoneAt")(C, age), own = at && ROLES.some((r) => G("lifeMilestoneFor")(at, s.persons[r])) ? at : null;
     if (own) assert.equal(id, own.id, `${age} 岁有自己的关口：先过自己的`);
     if (id && ev(id).kidAge !== undefined) {
       seenAt[id] = age;
+      assert.ok(!own, "落在没有自己关口的日子");
       assert.ok(age - kidOf(s, "qing").bornAge >= ev(id).kidAge - 2, "孩子快到岁数了（提前两岁以内）");
       const tk = { entries: [], started: null, dayEnded: false };
       G("worldMilestone")(s, C, tk);
@@ -233,7 +235,6 @@ function pass(s) {
   assert.ok(seenAt.mk_school && seenAt.mk_junior && seenAt.mk_senior && seenAt.mk_gaokao, `四道都过了：${JSON.stringify(seenAt)}`);
   const ages = Object.values(seenAt);
   assert.equal(new Set(ages).size, ages.length, "一天只过一道");
-  for (const a of ages) assert.ok(!G("lifeMilestoneAt")(C, a), "都落在没有自己关口的日子");
   assert.ok(s.persons.qing.flags.some((f) => f.startsWith("kid_")), "标记落在爹妈身上");
   console.log(`✓ 孩子的关口落在：${Object.entries(seenAt).map(([k, v]) => `${k} 爹妈 ${v} 岁`).join("，")}`);
 }

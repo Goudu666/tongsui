@@ -91632,7 +91632,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "when": null,
   "hint": null,
   "requires": {
-   "minAge": 27,
+   "minAge": 26,
    "maxAge": 28,
    "flags": [
     "phd"
@@ -130976,7 +130976,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "2240bdfc49ea",
+ "version": "a205897239bd",
  "drama": {
   "recall": {
    "letter": {

@@ -1,5 +1,5 @@
 {
- "version": "2240bdfc49ea",
+ "version": "a205897239bd",
  "drama": {
   "recall": {
    "letter": {
@@ -99796,7 +99796,7 @@
    "when": null,
    "hint": null,
    "requires": {
-    "minAge": 27,
+    "minAge": 26,
     "maxAge": 28,
     "flags": [
      "phd"

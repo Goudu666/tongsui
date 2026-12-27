@@ -28,12 +28,27 @@ static func text_of(content: Dictionary, work: Dictionary) -> String:
 
 ## 落款用的名字：两个人各叫什么
 static func names(main: Node) -> Dictionary:
-	var out := {}
-	var persons: Variant = main.life.get("persons") if main.life is Dictionary else null
+	var out: Dictionary = (main.names as Dictionary).duplicate() if main.get("names") is Dictionary else {}
+	var persons: Variant = main.life.get("persons") if main.get("life") is Dictionary else null
 	for r in ["qing", "mei"]:
-		if persons is Dictionary and persons.get(r) is Dictionary:
-			out[r] = str(persons[r].get("name", ""))
+		if persons is Dictionary and persons.get(r) is Dictionary and str(persons[r].get("name", "")) != "":
+			out[r] = str(persons[r].name)
 	return out
+
+
+## 一人半副的那几样：两边是两个人写的
+static func is_pair(work: Dictionary) -> bool:
+	return str(work.get("m", "")) in ["half", "again2"]
+
+
+## 头一回自己贴的，上联下联贴反了
+static func is_swapped(work: Dictionary) -> bool:
+	return str(work.get("m", "")) == "door"
+
+
+## 贴在自己家门上的：头一副、一年一副的、一人半副的。送街坊的不算
+static func on_door(work: Dictionary) -> bool:
+	return str(work.get("p", "")) == "ink" and (is_pair(work) or str(work.get("m", "")) in ["door", "year"])
 
 
 static func tag_of(work: Dictionary) -> String:
@@ -50,7 +65,7 @@ static func make(host: Node, content: Dictionary, work: Dictionary, skill: float
 	if host == null or DisplayServer.get_name() == "headless":
 		return null
 	var size := size_of(work)
-	var page := Page.new(work, tag_of(work), Vector2(size), text_of(content, work), skill, called)
+	var page := Page.new(work, tag_of(work), Vector2(size), text_of(content, work), skill, called, is_pair(work), is_swapped(work))
 	var back := _canvas(host, size, Page.Back.new(page))
 	var ink := _canvas(host, size, Page.Ink.new(page))
 	await _drawn(host)
@@ -98,14 +113,18 @@ class Page:
 	var skill: float
 	var size: Vector2
 	var names: Dictionary
+	var pair := false
+	var swapped := false
 	var rng := RandomNumberGenerator.new()
 	var kai: Font = load(FACES % "kai")
 	var xing: Font = load(FACES % "xing")
 	var cao: Font = load(FACES % "cao")
 	var strips: Array = []       ## 春联三张红纸：[中心, 大小, 字, 哪种字, 歪多少]
 
-	func _init(p_work: Dictionary, p_tag: String, p_size: Vector2, p_text: String, p_skill: float, p_names: Dictionary) -> void:
+	func _init(p_work: Dictionary, p_tag: String, p_size: Vector2, p_text: String, p_skill: float, p_names: Dictionary, p_pair: bool, p_swapped: bool) -> void:
 		work = p_work
+		pair = p_pair
+		swapped = p_swapped
 		tag = p_tag
 		size = p_size
 		text = p_text
@@ -118,10 +137,10 @@ class Page:
 	## 门上怎么贴。一人半副的，两边两种字；头一回自己贴的，上联下联贴反了
 	func _door() -> void:
 		var bits := text.split("|")
-		var two := str(work.get("m", "")) in ["half", "again2"]
+		var two := pair
 		var up: Array = [bits[0], kai]
 		var down: Array = [bits[1], xing if two else kai]
-		if str(work.get("m", "")) == "door":
+		if swapped:
 			var t := up
 			up = down
 			down = t

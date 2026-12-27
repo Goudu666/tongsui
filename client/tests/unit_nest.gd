@@ -9,6 +9,18 @@ class FakeNet extends "res://scripts/net/lifeline_client.gd":
 		sent.append([op, body])
 
 
+## 楼道：只记门上贴了什么
+class FakeHall extends Node3D:
+	var door := {}
+	func paste(role: String, bits: PackedStringArray, _brush: Array) -> void:
+		door[role] = bits
+
+
+class FakeMain extends Node:
+	var content := {}
+	var life := {}
+
+
 const Nest := preload("res://scripts/world3d/nest3d.gd")
 const Page := preload("res://scripts/pursuit/parts/home.gd")
 const P := preload("res://scripts/ui/palette.gd")
@@ -161,5 +173,25 @@ func _run() -> void:
 	check(part._cards.is_empty(), "说过的不再说")
 	check(not acts("bear").has("送阿蘅"), "住一块儿了，不用送来送去")
 
+	couplets()
 	print("✓ unit_nest" if fails == 0 else "✗ %d 处不对" % fails)
 	quit(0 if fails == 0 else 1)
+
+
+## 自己写的春联贴在自家门上：最近的那一副；一人半副的两家都贴；送街坊的不算
+func couplets() -> void:
+	var hall := FakeHall.new()
+	var one := FakeMain.new()
+	one.content = main.content
+	var by := func(id: int, m: String, who: String) -> Dictionary: return {"id": id, "p": "ink", "m": m, "by": who, "tag": "couplet"}
+	Nest.couplets(hall, one)
+	check(hall.door.is_empty(), "没写过春联，门上还是原来那副")
+	one.life["works"] = [by.call(1, "door", "qing"), by.call(2, "floor", "mei")]
+	Nest.couplets(hall, one)
+	check(hall.door.size() == 1 and hall.door.qing[2] == "喜迎新春" and hall.door.qing[0].begins_with("梅花"), "头一副贴反了，送街坊的没贴自家门上：%s" % hall.door)
+	one.life.works.append(by.call(3, "half", "mei"))
+	Nest.couplets(hall, one)
+	check(hall.door.qing == hall.door.mei and hall.door.mei[2] == "岁岁同岁", "一人半副的，两家门上都是")
+	check(load("res://scripts/world3d/building3d.gd").new().has_method("paste"), "楼道的门换得了春联")
+	hall.free()
+	one.free()

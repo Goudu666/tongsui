@@ -1,7 +1,7 @@
 extends SceneTree
 ## 爱好的界面快照（docs/PURSUITS.md）：入口、挑的那页、做着的样子、过一轮飘的字、升级、做成东西、TA 想走。
 ##   xvfb-run -a -s "-screen 0 2600x1300x24" godot --path client --rendering-driver opengl3 --resolution 1920x1080 --fixed-fps 60 \
-##     --script res://../tools/shots/free.gd -- --out=<目录> [--flat] [--notch=96] [--only=entry,pick,doing,round,level,made,paint,ask,wall,ring,knock,home,pingpong,badminton,sing,huqin,idle,together,work,fork,shop,cook,grow,chess,photo]
+##     --script res://../tools/shots/free.gd -- --out=<目录> [--flat] [--notch=96] [--only=entry,pick,doing,round,level,made,paint,ask,wall,ring,knock,home,pingpong,badminton,sing,huqin,idle,together,work,fork,shop,cook,grow,chess,photo,ink,dance]
 ## 数据是假的，形状和服务器发来的一样；爱好和做法是真内容。
 
 var out_dir := "user://shots"
@@ -430,6 +430,20 @@ func _run() -> void:
 		await _fork()
 	if _wants("shop"):
 		await _shop()
+	# 书法、跳舞：字现写出来摆在卡上；两个人一块儿跳同一样
+	if _wants("ink"):
+		await _ink()
+	if _wants("dance"):
+		pursuit["dance"] = [5, 40, 0]
+		var both := _doing({"xp": 14.0, "s": {"body": 0.04}, "money": 0, "made": {"title": "一脚没踩着的一支", "text": "从头到尾，一脚没踩着。末了 TA 轻轻踩了你一下，说，欠的还了。", "q": 84, "with": true}}, 9)
+		for r in ["qing", "mei"]:
+			both.who[r].merge({"id": "dance", "way": "dn_two", "st": "do", "make": null}, true)
+		_world(_doing(null, 8), "square_dance", "river_rail", "square_dance")
+		await _wait(0.6)
+		_world(both, "square_dance", "river_rail", "square_dance")
+		await _wait(2.4)
+		await _snap("dance")
+		await _wait(6.0)
 	# 过日子那四样：手上在做的、旁边等着日子的，照片那样连成品一起
 	for d: Array in [
 		["cook", "ck_fry", "cook", "table_qing", {"xp": 14.0, "s": {"charm": 0.04}, "money": 0, "say": "锅气上来了"}, ["酸辣土豆丝", 60, 5], ["十年的那坛酒", 7]],
@@ -582,3 +596,32 @@ func _home() -> void:
 	_world({}, null, "corner_qing")
 	await _wait(2.6)
 	await _snap("home_move")
+
+
+## 写成了一张：春联、行草各一回；末一张是楼道里，两家门上贴着自己写的那副
+func _ink() -> void:
+	pursuit["ink"] = [8, 40, 0]
+	for d: Array in [["ik_two", "half", "couplet", "一人半副的春联", "左边一种字，右边一种字。贴在两家门当间，谁家的都算。", 78], ["ik_run", "rain", "scroll", "下雨天的一张字", "外头的雨多急，字就多急。雨停了，正好写到末一个字。", 90]]:
+		var on := _doing(null, 8)
+		on.who.qing.merge({"id": "ink", "way": d[0], "make": null}, true)
+		_world(on, "learn_brush", "desk_qing")
+		await _wait(0.6)
+		on.who.qing.k = 9
+		on.who.qing.last = {"xp": 14.0, "s": {}, "money": 0, "made": {"title": d[3], "text": d[4], "q": d[5], "with": d[1] == "half",
+			"work": {"id": 24, "p": "ink", "m": d[1], "by": "qing", "with": d[1] == "half", "age": 30, "turn": 60, "title": d[3], "q": d[5], "tag": d[2], "at": ""}}}
+		_world(on, "learn_brush", "desk_qing")
+		await _wait(1.0)
+		for i in 12:
+			await process_frame
+		await _wait(1.8)
+		await _snap("ink_" + str(d[1]))
+		await _wait(9.0)
+	main.life["works"] = [{"id": 24, "p": "ink", "m": "half", "by": "qing", "with": true, "age": 30, "title": "一人半副的春联", "tag": "couplet"}]
+	var up := _doing(null, 8)
+	up.who.qing.merge({"id": "ink", "way": "ik_give", "make": null}, true)
+	ta_off = 260
+	_world(up, "side_couplets", "hall_stool")
+	await _wait(3.0)
+	main.world.stage3d.nest({})
+	await _wait(0.4)
+	await _snap("ink_door")

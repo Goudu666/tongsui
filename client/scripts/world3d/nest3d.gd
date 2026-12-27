@@ -131,6 +131,24 @@ static func put(set3d: Node3D, id: String, part: Dictionary, me: String, main: N
 		one._home(AT[id], h[0], h[1], h[2], works, main, fresh)
 
 
+## 门上的春联换成自己写的：各家最近写的那一副，一人半副的两家都贴。没写过的还是原来那副
+static func couplets(set3d: Node3D, main: Node) -> void:
+	if set3d == null or not set3d.has_method("paste") or main == null or not "life" in main or not main.life.get("works") is Array:
+		return
+	var last := {}
+	for w: Dictionary in main.life.works:
+		if Ink.on_door(w):
+			for r: String in (["qing", "mei"] if Ink.is_pair(w) else [str(w.get("by", ""))]):
+				last[r] = w
+	for r: String in last:
+		var bits := Ink.text_of(main.content, last[r]).split("|")
+		var kai: Font = load(Ink.FACES % "kai")
+		var down: Font = load(Ink.FACES % "xing") if Ink.is_pair(last[r]) else kai
+		if Ink.is_swapped(last[r]) and bits.size() == 3:
+			bits = PackedStringArray([bits[1], bits[0], bits[2]])
+		set3d.paste(r, bits, [kai, down, kai])
+
+
 ## 一块架子占哪几个位子：这处家里 slot 摆在哪。没写的给空的
 static func spot(at: Dictionary, slot: String) -> Array:
 	var i := SMALL.find(slot)

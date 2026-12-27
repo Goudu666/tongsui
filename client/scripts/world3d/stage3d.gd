@@ -659,6 +659,8 @@ func recall() -> void:
 ## 自己攒回来的东西（nest3d.gd）：WORLD.part_home 来了新的一份、换了图都来一趟。摆的没变就不动。fresh 是刚搬进来的那样
 func nest(part: Dictionary, fresh := "") -> void:
 	_nest = part
+	if world != null:
+		Nest.couplets(set3d, world.get_parent())
 	if part.is_empty() or world == null:
 		return
 	Nest.put(set3d, scene_id, part, str(world.my_role) if "my_role" in world else "qing", world.get_parent(), season, fresh)

@@ -152778,7 +152778,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "66ee45e2983a",
+ "version": "b257ffc3cb90",
  "drama": {
   "recall": {
    "letter": {
@@ -167005,6 +167005,157 @@ var CONTENT: Content = {
     "menu": false
    },
    {
+    "id": "penguin_watch",
+    "label": "看企鹅",
+    "minutes": 20,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 9
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 6
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "七只站成一排，全朝左看。TA 也朝左看了一眼，什么都没有。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "penguin_feed",
+    "label": "喂企鹅",
+    "minutes": 15,
+    "quick": true,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 7
+    },
+    "stats": {},
+    "money": -1,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "一条小鱼，两个人捏着一头一尾。企鹅等急了，在里头跺脚。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "tank_watch",
+    "label": "贴着玻璃看鱼",
+    "minutes": 30,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 12
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 8
+     },
+     "bond": {
+      "close": 2
+     },
+     "text": "鱼群转过来，一屋子都亮了一下。TA 的脸是蓝的，你的也是。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "whale_wait",
+    "label": "坐着等鲸鲨",
+    "minutes": 40,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 14,
+     "energy": 3
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 9
+     },
+     "bond": {
+      "close": 2
+     },
+     "text": "等了半天，它从头顶上慢慢过去了。你们一块儿仰着头，谁也没喘气。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "star_touch",
+    "label": "摸摸海星",
+    "minutes": 10,
+    "quick": true,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 6
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 5
+     },
+     "bond": {
+      "close": 1
+     },
+     "text": "TA 说不敢，拽着你的手指头去碰。凉的，硬的，像块锅巴。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
+    "id": "jelly_watch",
+    "label": "看水母",
+    "minutes": 30,
+    "quick": false,
+    "sleep": false,
+    "duty": false,
+    "requires": {},
+    "needs": {
+     "mood": 13
+    },
+    "stats": {},
+    "money": 0,
+    "together": {
+     "needs": {
+      "mood": 8
+     },
+     "bond": {
+      "close": 2
+     },
+     "text": "水母一收一放，你们不知怎么就跟着它喘气，喘到了一个点上。"
+    },
+    "bring": false,
+    "menu": false
+   },
+   {
     "id": "sea_far",
     "label": "看一会儿海",
     "minutes": 30,
@@ -170512,6 +170663,20 @@ var CONTENT: Content = {
      "minAge": 8
     },
     "far": false
+   },
+   {
+    "id": "aquarium",
+    "name": "水族馆",
+    "index": 40,
+    "top": 80000,
+    "width": 3200,
+    "floors": [
+     80760
+    ],
+    "unlock": {
+     "minAge": 5
+    },
+    "far": false
    }
   ],
   "zones": [
@@ -170640,6 +170805,54 @@ var CONTENT: Content = {
      4810,
      10360,
      790,
+     420
+    ]
+   },
+   {
+    "id": "aq_hall",
+    "name": "水族馆大厅",
+    "scene": "aquarium",
+    "floor": 0,
+    "span": [
+     0,
+     800
+    ],
+    "rect": [
+     0,
+     80360,
+     800,
+     420
+    ]
+   },
+   {
+    "id": "aq_tank",
+    "name": "大水槽",
+    "scene": "aquarium",
+    "floor": 0,
+    "span": [
+     800,
+     2150
+    ],
+    "rect": [
+     800,
+     80360,
+     1350,
+     420
+    ]
+   },
+   {
+    "id": "aq_jelly",
+    "name": "水母屋",
+    "scene": "aquarium",
+    "floor": 0,
+    "span": [
+     2150,
+     3200
+    ],
+    "rect": [
+     2150,
+     80360,
+     1050,
      420
     ]
    },
@@ -172899,6 +173112,78 @@ var CONTENT: Content = {
      "kid_class"
     ],
     "action": "kid_class"
+   },
+   {
+    "id": "aq_penguin",
+    "zone": "aq_hall",
+    "scene": "aquarium",
+    "at": [
+     520,
+     80760
+    ],
+    "actions": [
+     "penguin_watch",
+     "penguin_feed",
+     "chat"
+    ],
+    "action": "penguin_watch"
+   },
+   {
+    "id": "aq_glass",
+    "zone": "aq_tank",
+    "scene": "aquarium",
+    "at": [
+     1180,
+     80760
+    ],
+    "actions": [
+     "tank_watch",
+     "sketch",
+     "chat"
+    ],
+    "action": "tank_watch"
+   },
+   {
+    "id": "aq_steps",
+    "zone": "aq_tank",
+    "scene": "aquarium",
+    "at": [
+     1700,
+     80760
+    ],
+    "actions": [
+     "whale_wait",
+     "chat"
+    ],
+    "action": "whale_wait"
+   },
+   {
+    "id": "aq_star",
+    "zone": "aq_jelly",
+    "scene": "aquarium",
+    "at": [
+     2390,
+     80760
+    ],
+    "actions": [
+     "star_touch"
+    ],
+    "action": "star_touch"
+   },
+   {
+    "id": "aq_moon",
+    "zone": "aq_jelly",
+    "scene": "aquarium",
+    "at": [
+     2780,
+     80760
+    ],
+    "actions": [
+     "jelly_watch",
+     "sketch",
+     "chat"
+    ],
+    "action": "jelly_watch"
    },
    {
     "id": "arcade_step",
@@ -176840,6 +177125,36 @@ var CONTENT: Content = {
     "ride": 0
    },
    {
+    "id": "across.to_aquarium",
+    "scene": "across",
+    "at": [
+     5440,
+     10760
+    ],
+    "to": "aquarium",
+    "arrive": [
+     160,
+     80760
+    ],
+    "label": "进水族馆",
+    "ride": 0
+   },
+   {
+    "id": "aquarium.to_across",
+    "scene": "aquarium",
+    "at": [
+     60,
+     80760
+    ],
+    "to": "across",
+    "arrive": [
+     5440,
+     10760
+    ],
+    "label": "出门",
+    "ride": 0
+   },
+   {
     "id": "arcade.to_cinema",
     "scene": "arcade",
     "at": [
@@ -178058,7 +178373,7 @@ var CONTENT: Content = {
   "stride": 2000,
   "size": [
    5600,
-   80000
+   82000
   ],
   "spawn": {
    "qing": [

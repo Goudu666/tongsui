@@ -131,6 +131,52 @@
    }
   }
  ],
+ "aquarium": [
+  {
+   "id": "aq_ticket",
+   "name": "检票的",
+   "at": 230,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "morning",
+    "am",
+    "pm",
+    "evening"
+   ],
+   "lines": {
+    "childhood": [
+     "里头黑，手拉着手走。"
+    ],
+    "default": [
+     "三点喂鱼，晚了就只剩看它们消食了。"
+    ]
+   }
+  },
+  {
+   "id": "aq_diver",
+   "name": "喂鱼的潜水员",
+   "at": 2010,
+   "floor": 0,
+   "eras": [],
+   "slots": [
+    "am",
+    "pm",
+    "evening"
+   ],
+   "lines": {
+    "childhood": [
+     "鲸鲨不咬人，它的嗓子眼儿还没你拳头大。"
+    ],
+    "default": [
+     "在里头听不见外边说话。你们冲我招手，我都看见了。"
+    ],
+    "old": [
+     "那只海龟岁数比我大，我得管它叫哥。"
+    ]
+   }
+  }
+ ],
  "arcade": [
   {
    "id": "arcade_boss",

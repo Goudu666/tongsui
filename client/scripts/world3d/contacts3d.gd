@@ -187,6 +187,9 @@ const SPOTS := {
 		{"x": 12.5, "reach": 1.3, "loops": ["sit", "talk", "read", "gaze"], "slots": [[12.0, -2.05, 0], [13.0, -2.05, 0]], "seat": 0.45},
 		{"x": 21.4, "reach": 1.2, "loops": ["chess", "talk", "write"], "slots": [[20.48, -1.65, 80], [22.32, -1.65, -80]], "seat": 0.45, "table": 0.75, "edge": 0.46},
 	],
+	"aquarium": [
+		{"x": 17.0, "reach": 2.4, "loops": ["sit", "talk", "read", "gaze"], "slots": [[16.6, -2.55, 180], [17.4, -2.55, 180]], "seat": 0.24},
+	],
 	"ownshop": [
 		{"x": 5.4, "reach": 1.2, "loops": ["eat", "talk", "read", "write"], "slots": [[4.50, -1.60, 80], [6.30, -1.60, -80]], "seat": 0.45, "table": 0.74, "edge": 0.30},
 		{"x": 22.4, "reach": 1.2, "loops": ["eat", "talk", "read", "write"], "slots": [[21.50, -1.60, 80], [23.30, -1.60, -80]], "seat": 0.45, "table": 0.74, "edge": 0.30},

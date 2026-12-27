@@ -162,6 +162,7 @@
 | `T-SCN-42` | 新图「自己的店」：老街窄巷两间门脸，九种店九个样，照 `part_work.<谁>.shop` 的种类、招牌、招牌货、做大几步摆；三个取景点 | `[CLAUDE]` | `client/scripts/world3d/ownshop3d.gd`, `content/maps/{ownshop,lane}.yaml`, `server/src/{types,world}.ts`, `client/scripts/world/world_view.gd`, `client/art/scenes/ownshop_*`, `tools/shots/{photo3d,budget3d}.gd` | `T-CNT-31` | `DONE` | 协议、存档不变，图排在 `SCENE_ORDER` 最后。两个人谁开着店都进得去，谁也没开就没有这条巷子（scene 的 `trade`）。守店的做法要不要搬进来由 Pt.1 定：点位是 `own_counter_{qing,mei}`、`own_table_{qing,mei}` |
 | `T-SCN-43` | 新图「灯塔岛」：伸进海里的岬角、浪花、一分钟转一圈的四道光、守塔人的院子和四只猫，从火车站进；四季换样，四个取景点 | `[CLAUDE]` | `client/scripts/world3d/beacon3d.gd`, `client/shaders/3d/{surf,light_ray,vista_land,river_water}.gdshader`, `content/maps/{beacon,station}.yaml`, `content/map.yaml`, `client/art/scenes/beacon_*`, `tools/art/{build_vista.gd,folks.py}` | — | `DONE` | 协议、存档不变，图排在 `SCENE_ORDER` 最后。五样新的做法：`sea_far`、`beacon_turn`、`beacon_cat`、`beacon_chess`、`lens_wipe`。《灯塔上的猫》和棋友的信要不要接到这儿来，由 Pt.1 定 |
 | `T-SCN-44` | 公园、乡下、海边补远景：三层青山和一座塔、梯田、岬角和沙滩上的浪 | `[CLAUDE]` | `client/scripts/world3d/{park3d,village3d,seaside3d,vista3d}.gd`, `client/shaders/3d/{vista_land,surf}.gdshader`, `client/art3d/vista/{park,village,seaside}.res`, `tools/art/build_vista.gd` | — | `PR_OPEN` | 协议、存档不变。`Vista.backdrop` 给别的图垫山用 |
+| `T-SCN-45` | 新地图「水族馆」：一整面大水槽、企鹅馆、水母屋 | `[CLAUDE]` | `client/scripts/world3d/aquarium3d.gd`, `client/shaders/3d/{aqua,aqua_glow}.gdshader`, `content/maps/{aquarium,across}.yaml`, `content/map.yaml` | — | `PR_OPEN` | 协议、存档不变。歌和环境声先借海边的，声音那条线想换随时换 |
 
 ---
 

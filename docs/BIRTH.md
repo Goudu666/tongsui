@@ -43,6 +43,7 @@ Goudu 12-22 原话：「我是希望你一开始投胎就有富贵贫穷（这�
 | 长城、雪乡、草原、漓江、月牙泉、灯塔岛（坐火车去，新） | `greatwall` `snowtown` `steppe` `lijiang` `dunes` `beacon` | 8 |
 | 海河边、放灯的河湾、花堤（新） | `river` `lantern` `blossom` | 5 |
 | 大学校园（从河对岸进，新） | `campus` | 6 |
+| 水族馆（从河对岸进，新） | `aquarium` | 5 |
 | 小学、图书馆（新）、火车站（新） | `primary` `library` `station` | 6 |
 | 中学 | `middle` | 12 |
 | 河对岸 | `across` | 殷实、富贵 6 岁，别人 12 岁以后 |

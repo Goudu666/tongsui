@@ -24,7 +24,7 @@ const WORLD_READS := ["actors", "weather", "stage3d"]
 ## 从 main.world.stage3d（scripts/world3d/stage3d.gd）读的：3D 小人在哪张表里
 const STAGE3D_READS := ["figures"]
 ## 一直做一件事（audio/work_sound.gd）另外从小人身上读的：演哪一出、演到第几秒、几分功夫、是不是在跑圈；从 pursuit3d.gd 读的：排好的花样、球的一脚一脚、歇了几秒
-const WORK_READS := ["live", "loop_t", "skill", "stage", "jogging", "vs", "vs_t"]
+const WORK_READS := ["live", "loop", "role", "_t", "loop_t", "skill", "stage", "jogging", "vs", "vs_t"]
 const PURSUIT_READS := ["_plan", "_hits", "_breath", "birdie"]
 ## 羽毛球（birdie3d.gd）的单子；水里（swim3d.gd）在哪儿、下水几秒、这一帧溅起来的水
 const BIRDIE_READS := ["_shots"]
@@ -353,6 +353,8 @@ func _process(delta: float) -> void:
 		_last_pos[r] = pos
 		var gain := 1.0 if r == me else 1.0 - smoothstep(150.0, 900.0, pos.distance_to(a.position))
 		var fig: Variant = figures.get(r)
+		var way: Variant = actor.get("way")
+		audio.work.ways[str(r)] = way if way is String else ""
 		spots[str(r)] = pos
 		near[str(r)] = gain if actor.visible else 0.0
 		if fig is Object and is_instance_valid(fig):
@@ -404,7 +406,7 @@ func _watch_acts(delta: float) -> void:
 			var first: bool = _fresh.get(r, false)
 			_fresh[r] = false
 			_again[r] = randf_range(audio.ACT_AGAIN.x, audio.ACT_AGAIN.y)
-			if audio.work.owns(_figs.get(r)):
+			if audio.work.owns(_figs.get(r), str(act)):
 				continue
 			audio.act(str(act), r == _role(), _near(), not first)
 

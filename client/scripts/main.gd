@@ -2206,7 +2206,7 @@ func _show_day(e: Dictionary) -> void:
 func _pump_era(delta: float) -> void:
 	if _era_queue.is_empty() and not _met and _gone == "":
 		return
-	if modal.visible or screen.visible or fx.is_busy() or keeps.busy() or knocks.busy() or sealed.mode != "":
+	if modal.visible or screen.visible or fx.is_busy() or keeps.busy() or knocks.busy() or sealed.mode != "" or aside.showing():
 		_era_wait = maxf(_era_wait, 0.35)
 		return
 	_era_wait -= delta

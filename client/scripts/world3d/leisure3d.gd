@@ -505,15 +505,23 @@ func _tray(p: Dictionary, t: float, dir: int) -> void:
 	if q >= 0.760:
 		var view: Vector3 = f._on_head(Vector3(-0.55, 0.05, 2.35))
 		over = (pan.call(2) as Vector3).lerp(view, smoothstep(0.765, 0.805, q)).lerp(peg, smoothstep(0.870, 0.905, q)) + Vector3(0, 0.05 * _beat(q, 0.760, 0.775, 0.790, 0.815), 0) * H
+		over = over.lerp((pan.call(0) as Vector3) + Vector3(0.02, 0.095, -0.01) * H, smoothstep(0.957, 0.985, q))      # 夹好了，手回到头一只盘子上头
 	last_busy = q > 0.42 and q < 0.51 or q > 0.58 and q < 0.67 or q > 0.75
 	# ---- 身子：趴着看盘子，看片子的时候直起来，上绳的时候往上够
-	f._stand(p, clampf(0.55 * sin(t * 0.36), -0.5, 0.5) + 0.35 * (inside - 1.0 if inside >= 0 else 0.0) * -1.0, -fd, 1.12)
+	# 夹照片得走到那只夹子底下去：站在当中够，胳膊短一截
+	var face := Basis(Vector3.UP, float(p.yaw))
+	var under := face * Vector3(peg.x / H * 1.0, 0.0, 0.080)
+	var first := 1.0 if peg.x > 0.0 else -1.0
+	var falls := []
+	for step: Array in [[0.852 * T, first, under], [0.852 * T + 0.40, -first, under], [0.962 * T, -first, Vector3.ZERO], [0.962 * T + 0.40, first, Vector3.ZERO]]:
+		falls.append([step[0], step[1], (step[2] as Vector3).x, (step[2] as Vector3).z, float(p.yaw)])
+	p.x = (0.010 * sin(t * 0.36) - 0.008 * (inside - 1.0 if inside >= 0 else 0.0)) * H
+	pursuit.study._tread(p, falls, q * T, T)
 	var leggy := clampf((float(f._hip_y) / H - 0.51) / 0.05, 0.0, 1.0) * (1.0 - maxf(look_up, hang))
 	f._dip(p, 0.040 * leggy * H)
 	f._bend(p, 0.15 + 0.10 * leggy - 0.13 * maxf(look_up, hang), 0.03 * rock * wet, 0.0, 0.6)
-	p.z = float(p.z) + 0.045 * H * clampf((0.290 - (float(f._spec.upper) + float(f._spec.fore)) / H) / 0.02, 0.0, 1.0) * hang      # 胳膊短的往前凑一步
 	# ---- 左手端着盘子一个角，一抬一放；影子要出来了凑近了看
-	var at_tray := inside if inside >= 0 else (0 if q < 0.05 else (1 if q < 0.63 else 2))
+	var at_tray := inside if inside >= 0 else (0 if q < 0.05 or q > 0.957 else (1 if q < 0.63 else 2))
 	var tilt := 0.050 * (0.5 + 0.5 * rock) * (1.0 - smoothstep(0.7, 1.0, float(inside < 0)))
 	var corner: Vector3 = (pan.call(at_tray) as Vector3) + Vector3(Toys.TRAY.x * 0.36, 0.004 + Toys.TRAY.x * 0.36 * sin(tilt), -Toys.TRAY.z * 0.5 - 0.002) * H
 	if at_tray == 2:

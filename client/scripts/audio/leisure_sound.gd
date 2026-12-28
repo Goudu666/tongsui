@@ -8,8 +8,8 @@ extends RefCounted
 ##   慢三步、慢晃   放那支三拍子的曲子（tools/audio/songs/waltz.py），曲子踩着他们的步子：起步那一拍从头放，跳得慢就放得慢
 ##   跟着收音机扭   快四，一步一拍；十几二十岁的跳的是另一套（steps3d.gd 真人跳的，各有各的快慢），对不上拍，不放
 ##   踩跳舞毯   电子舞曲，一拍踩一下；快中慢三版，手生的放慢的
-## 照「真干了几秒」走，和 trade_sound.gd 一样；笔落没落、子捏没捏直接看那边的 last。几秒一轮、第几成干什么和那三个文件是同一份数（unit_work_sound.gd 会拦）
-const Ink := preload("res://scripts/world3d/ink3d.gd")
+## 照「真干了几秒」走，和 trade_sound.gd 一样；笔落没落、子捏没捏直接看那边的 last。几秒一轮、第几成干什么和那三个文件是同一份数（unit_work_sound.gd 会拦）；
+## 写哪几个字、一笔几秒从小人手上那支笔（pursuit.ink）读，这边不引用 world3d
 const KINDS := ["board", "lens", "tray", "ink", "water"]
 const DUO := ["waltz", "sway"]
 const SHOT := 10.5                      ## 照一张几秒
@@ -75,11 +75,11 @@ func play(r: String, what: String, mine: bool, g: float, fig: Object, t: float, 
 		"tray":
 			_tray(w + (0.0 if first else WASH * lerpf(1.10, 0.92, skill) * 0.45), dw, skill, say)
 		"ink":
-			_ink(w + (0.0 if first else 17.0), dw, pursuit.ink.last, lerpf(1.35, 0.95, skill), st, say)
+			_ink(w + (0.0 if first else 17.0), dw, pursuit.ink, lerpf(1.35, 0.95, skill), st, say)
 			if trick == "blot" and now.call(0.15):
 				say.call("work_drip_", "abc", -20.0, 1.2)
 		"water":
-			_water(r, w + (0.0 if first else 21.0), dw, pursuit.ink.last, lerpf(1.45, 1.05, skill), st, say, mine, g, pos)
+			_water(r, w + (0.0 if first else 21.0), dw, pursuit.ink, lerpf(1.45, 1.05, skill), st, say, mine, g, pos)
 
 
 ## 两个人对着做同一件事
@@ -143,32 +143,32 @@ func _tray(w: float, dw: float, skill: float, say: Callable) -> void:
 
 
 ## 蘸墨、写、抽纸都排在一张纸的钟上；笔一笔一笔落下去看 last.on
-func _ink(w: float, dw: float, last: Dictionary, slow: float, st: Dictionary, say: Callable) -> void:
+func _ink(w: float, dw: float, ink: Object, slow: float, st: Dictionary, say: Callable) -> void:
 	var a := 0.0
 	var b := 0.0
 	var n := 0
 	while n < 4000:
-		var word: Array = Ink.WORDS[n % Ink.WORDS.size()]
-		a = float(Ink.Brushes.glyph(word[0]).T) * slow
-		b = float(Ink.Brushes.glyph(word[1]).T) * slow
-		var long: float = Ink.DIP * 2.0 + Ink.PULL + a + b + Ink.ADMIRE
+		var word: Array = ink.WORDS[n % ink.WORDS.size()]
+		a = float(ink.Brushes.glyph(word[0]).T) * slow
+		b = float(ink.Brushes.glyph(word[1]).T) * slow
+		var long: float = ink.DIP * 2.0 + ink.PULL + a + b + ink.ADMIRE
 		if w < long:
 			break
 		w -= long
 		n += 1
-	var again: float = Ink.DIP + a + Ink.PULL
+	var again: float = ink.DIP + a + ink.PULL
 	for from: float in [0.0, again]:
 		if _past(w, dw, from + 0.85):                  # 笔头按进墨里，在砚台边上舔两下
 			say.call("work_ink_", "ab", -13.0, 0.85)
 		elif _past(w, dw, from + 1.5) or _past(w, dw, from + 2.05):
 			say.call("work_rub_", "abc", -30.0, 0.8)
-	if _past(w, dw, Ink.DIP + a + 0.45):               # 纸往上推一格
+	if _past(w, dw, ink.DIP + a + 0.45):               # 纸往上推一格
 		say.call("work_wrap_", "ab", -24.0, 1.2)
-	elif _past(w, dw, again + Ink.DIP + b + 4.35):     # 写完的抽走
+	elif _past(w, dw, again + ink.DIP + b + 4.35):     # 写完的抽走
 		say.call("work_page_", "ab", -15.0, 0.9)
 	elif _past(w, dw, 0.12):                           # 新的铺上
 		say.call("work_page_", "ab", -18.0, 1.05)
-	_stroke(last, st, func() -> void: say.call("work_ink_", "ab", -10.0, randf_range(0.92, 1.12)))
+	_stroke(ink.last, st, func() -> void: say.call("work_ink_", "ab", -10.0, randf_range(0.92, 1.12)))
 
 
 ## 笔尖落下去的那一下
@@ -179,18 +179,18 @@ static func _stroke(last: Dictionary, st: Dictionary, down: Callable) -> void:
 	st.on = on
 
 
-func _water(r: String, w: float, dw: float, last: Dictionary, slow: float, st: Dictionary, say: Callable, mine: bool, g: float, pos: Vector2) -> void:
+func _water(r: String, w: float, dw: float, ink: Object, slow: float, st: Dictionary, say: Callable, mine: bool, g: float, pos: Vector2) -> void:
 	var start := []
 	var long := 0.0
 	var n := 0
 	while n < 4000:
 		start = []
-		long = Ink.SOAK
-		for ch: String in Ink.LINES[n % Ink.LINES.size()]:
+		long = ink.SOAK
+		for ch: String in ink.LINES[n % ink.LINES.size()]:
 			start.append(long)
-			long += float(Ink.Brushes.glyph(ch).T) * slow + Ink.STEP
+			long += float(ink.Brushes.glyph(ch).T) * slow + ink.STEP
 		start.append(long)
-		long += Ink.GAZE + Ink.RETURN
+		long += ink.GAZE + ink.RETURN
 		if w < long:
 			break
 		w -= long
@@ -202,13 +202,13 @@ func _water(r: String, w: float, dw: float, last: Dictionary, slow: float, st: D
 			say.call("work_drip_", "abc", -20.0 - 2.0 * k, 0.9)
 	var steps := []
 	for k in 3:
-		steps.append_array([float(start[k + 1]) - Ink.STEP + 0.15, float(start[k + 1]) - Ink.STEP + 0.75])
+		steps.append_array([float(start[k + 1]) - ink.STEP + 0.15, float(start[k + 1]) - ink.STEP + 0.75])
 	for k in 4:
-		steps.append(long - Ink.RETURN + 0.3 + k * 0.72)
+		steps.append(long - ink.RETURN + 0.3 + k * 0.72)
 	for at: float in steps:
 		if _past(w, dw, at + work.LAND * 0.56 / 0.5):
 			work.audio.footfall(r, pos, mine, g * 0.6, false, true)
-	_stroke(last, st, func() -> void: say.call("work_mop_", "ab", -17.0, randf_range(0.92, 1.1)))
+	_stroke(ink.last, st, func() -> void: say.call("work_mop_", "ab", -17.0, randf_range(0.92, 1.1)))
 
 
 # ---------------------------------------------------------------- 搂着跳 ----

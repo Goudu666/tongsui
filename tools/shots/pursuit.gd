@@ -15,6 +15,7 @@ const SHOTS := [
 	["song", "park", 2750, 1080, "young", "summer", 150, "side_music", "side_music"],
 	["pong", "middle", 2080, 960, "teen", "autumn", 230, "pingpong", ""],
 	["pongs", "compound", 1500, 1000, "young", "summer", 90, "pingpong", "pingpong"],
+	["hoop", "middle", 2080, 960, "teen", "autumn", 230, "study", "", "sp_bk_shoot", "basketball"],
 	["birdie", "middle", 2080, 960, "teen", "autumn", 230, "badminton", ""],
 	["birdies", "compound", 1500, 1000, "young", "summer", 90, "badminton", "badminton"],
 	["dance", "park", 2950, 1130, "young", "summer", 90, "square_dance", "square_dance"],
@@ -48,6 +49,19 @@ const SHOTS := [
 	["bench", "street", 2710, 600, "middle", "winter", 200, "work", "side_fix", "wk_cr_order"],
 	["shop", "street", 1080, 1080, "middle", "spring", 200, "stall_sell", "stall_sell", "wk_sh_pair"],
 	["ward", "hospital", 2330, 1140, "young", "winter", 120, "accompany", "accompany", "wk_md_night"],
+	["chess", "park", 1820, 960, "old", "autumn", 170, "chess", "chess", "ch_ta"],
+	["crate", "compound", 1500, 1000, "teen", "summer", 170, "chess", "chess", "ch_ta"],
+	["photo", "greatwall", 1200, 600, "young", "autumn", 200, "photo_window", "photo_window", "ph_ta"],
+	["dark", "nook", 1540, 1200, "middle", "winter", 180, "photo_window", "photo_window", "ph_dark"],
+	["brush", "nook", 1540, 1140, "old", "winter", 200, "study", "study", "ik_one"],
+	["brushy", "compound", 1500, 1000, "teen", "autumn", 200, "study", "", "ik_one"],
+	["water", "park", 1820, 480, "old", "spring", 200, "study", "", "ik_water"],
+	["waters", "park", 2950, 480, "middle", "autumn", 200, "study", "study", "ik_water"],
+	["waltz", "park", 2950, 1130, "middle", "summer", 90, "square_dance", "square_dance", "dn_hall"],
+	["waltzy", "compound", 1500, 1000, "young", "autumn", 90, "square_dance", "square_dance", "dn_two"],
+	["waltzk", "park", 2950, 960, "childhood", "spring", 90, "square_dance", "square_dance", "dn_two"],
+	["sway", "nook", 1100, 1200, "old", "winter", 90, "square_dance", "square_dance", "dn_slow"],
+	["pad", "compound", 1500, 1000, "teen", "summer", 230, "study", "study", "dn_pad"],
 ]
 var opt := {"out": "/tmp/pu", "only": "", "at": "3,6,9", "wide": "960", "skill": "", "push": "0"}
 
@@ -92,6 +106,9 @@ func _run() -> void:
 		w.set_stage(str(s[4]))
 		w.set_season(str(s[5]), 0)
 		w.free_now = {"who": {"qing": {"st": "do", "way": s[9]}, "mei": {"st": "do", "way": s[9]}}} if s.size() > 9 else {}
+		if s.size() > 10:       # 做法没有自己的动作，照爱好的来
+			for r: String in w.free_now.who:
+				w.free_now.who[r].id = s[10]
 		for i in 2:
 			var a: Node2D = w.actors[["qing", "mei"][i]]
 			a.visible = true

@@ -568,6 +568,11 @@ func _over_speech() -> bool:
 	return said.has_area() and (main.world.get_canvas_transform() * said).intersects(_tip.get_rect().grow(8.0))
 
 
+## 纸条占着哪一块；没摆出来（或者正让着别人）就是空的
+func tip_rect() -> Rect2:
+	return Rect2(_tip.position, _tip.size) if _tip.visible and _tip.modulate.a > 0.0 else Rect2()
+
+
 func _place_tip() -> void:
 	var view: Vector2 = main.ui.size
 	# 头一回排版时字还没量宽，卡片会被撑得很高，而且 PanelContainer 不会自己缩回去：每帧按最小尺寸重设

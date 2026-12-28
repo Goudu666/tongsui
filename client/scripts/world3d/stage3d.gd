@@ -30,6 +30,10 @@ const Weld := preload("res://scripts/world3d/weld3d.gd")
 const Pool := preload("res://scripts/world3d/pool3d.gd")
 const Chores := preload("res://scripts/world3d/chores3d.gd")
 const Trades := preload("res://scripts/world3d/trades3d.gd")
+const Ballroom := preload("res://scripts/world3d/ballroom3d.gd")
+const Ink := preload("res://scripts/world3d/ink3d.gd")
+const Leisure := preload("res://scripts/world3d/leisure3d.gd")
+const UP := Trades.OWN + Leisure.OWN + Ink.OWN      ## 站着做、不坐场景里现成桌椅的那几样
 
 ## 每张图的搭法脚本用到再读（builder()）：所有图的脚本一起解析太慢，标题页一张也用不上
 const BUILDERS := {
@@ -1611,18 +1615,18 @@ func _take_seat(r: String, a: Node2D, f: Node3D, delta: float) -> void:
 	var want := Vector3.ZERO
 	var place := {}
 	var ground := absf(line.y) < 0.2       # 座位、灶台都摆在平地上，楼上和台阶上没有
+	var his := ""
 	if a.visible and not f.walking and not a.asleep and f.loop != "" and f.loop != "pass" and (ground or _duet_name == "" and not _up.has(r)):
 		var other_x := INF
 		var o: Node2D = world.actors.get("mei" if r == "qing" else "qing")
-		var his := ""
 		if o != null and o.visible and not o.walking and not o.asleep and absf(o.position.y - a.position.y) < 20.0 and absf(o.position.x - a.position.x) < 260.0:
 			other_x = o.position.x / 100.0
 			his = str(o._loop)
-		var got: Dictionary = _seat_of[r] if ground and _resting(r) else Contacts.at(scene_id, f.loop, line.x, other_x, his) if ground and not _live_of(r, str(a.doing)) in Trades.OWN else {}
+		var got: Dictionary = _seat_of[r] if ground and _resting(r) else Contacts.at(scene_id, f.loop, line.x, other_x, his) if ground and not _live_of(r, str(a.doing)) in UP else {}
 		if not got.is_empty():
 			want = (got.at as Vector3) - Vector3(line.x, 0.0, line.z)
 			place = got.place
-		elif is_finite(other_x) and _room_of(r, str(a.doing)) > 0.0 and _room_of(str(o.role), str(o.doing)) > 0.0 and (not ground or _live_of(str(o.role), str(o.doing)) in Trades.OWN or Contacts.at(scene_id, his, other_x, line.x, f.loop).is_empty()):
+		elif is_finite(other_x) and _room_of(r, str(a.doing)) > 0.0 and _room_of(str(o.role), str(o.doing)) > 0.0 and (not ground or _live_of(str(o.role), str(o.doing)) in UP or Contacts.at(scene_id, his, other_x, line.x, f.loop).is_empty()):
 			# 各人跟前各有一张台子、一个花架：往两边让，别叠在一块
 			var right := line.x > other_x or line.x == other_x and r == "mei"
 			want.x = maxf(maxf(_room_of(r, str(a.doing)), _room_of(str(o.role), str(o.doing))) - absf(line.x - other_x), 0.0) * (0.5 if right else -0.5)
@@ -1648,6 +1652,9 @@ func _take_seat(r: String, a: Node2D, f: Node3D, delta: float) -> void:
 			f.phase = fmod(f.phase + (to - off).length() / (f._stride_len() * FIG_SCALE), 1.0)
 		off = to
 	_off[r] = off
+	if place.has("board") and his == "chess" and f.loop == "chess":
+		place = place.duplicate()
+		place.mate = figures.get("mei" if r == "qing" else "qing")      # 对着下：两边走的是同一盘（leisure3d.gd）
 	f.place = place
 	# 自己带着台子、墙、花架的，占住跟前一块地：路过的人绕开走（_sync_folks）
 	if a.visible and not f.walking and place.is_empty() and f.loop != "" and _room_of(r, str(a.doing)) > 0.0:
@@ -1661,13 +1668,13 @@ func _take_seat(r: String, a: Node2D, f: Node3D, delta: float) -> void:
 func _live_of(r: String, doing: String) -> String:
 	var now := _hobby(r)
 	var base := str(Figure.Daily.LIVE.get(doing, ""))
-	return str(Figure.Daily.WAYS.get(str(now.get("way", "")), Figure.Daily.WAYS.get(str(now.get("id", "")), base)))
+	return Figure.Daily.live_for(str(now.get("way", "")), str(now.get("id", "")), base)
 
 
 ## 这件事自己带着台子、墙的，两个人要隔开多远（米）；不带就是 0
 func _room_of(r: String, doing: String) -> float:
 	var live := _live_of(r, doing)
-	return Chores.ROOM if live in Chores.ALL else Trades.ROOM if live in Trades.WIDE else 0.0
+	return Chores.ROOM if live in Chores.ALL else Trades.ROOM if live in Trades.WIDE or live in Leisure.WIDE or live in Ink.WIDE + Figure.Daily.Pursuit.Pad.ALL else 0.0
 
 
 ## 手上熟不熟，0 生手到 1 老手：爱好看几级，上课看上到第几回，学会了的本事算熟，别的算一般
@@ -1737,7 +1744,7 @@ func _face_off(r: String, a: Node2D, f: Node3D, delta: float, free: bool) -> voi
 	var o: Node3D = figures.get("mei" if r == "qing" else "qing")
 	var b: Node2D = world.actors.get("mei" if r == "qing" else "qing")
 	var wide := float(world.scene.get("width", 0.0)) / 100.0
-	var on: bool = free and o != null and b != null and f.live in ["rally", "birdie", "score"] and o.live == f.live and a.visible and b.visible and not a.walking and not b.walking \
+	var on: bool = free and o != null and b != null and f.live in ["rally", "birdie", "score", "waltz", "sway"] and o.live == f.live and a.visible and b.visible and not a.walking and not b.walking \
 		and not a.asleep and not b.asleep and absf(a.position.x - b.position.x) < 320.0 and absf(a.position.y - b.position.y) < 20.0
 	if on and f.live == "score":                  # 都有桌子椅子的各写各的；下着雨、站在台阶上的也不坐地下
 		on = f.place.is_empty() and o.place.is_empty() and f.umbrella_side == 0 and not f.umbrella and not o.umbrella and absf(f.position.y) < 0.2
@@ -1747,7 +1754,7 @@ func _face_off(r: String, a: Node2D, f: Node3D, delta: float, free: bool) -> voi
 	if on:
 		var gap := a.position.x - b.position.x
 		side = signf(gap) if absf(gap) > 4.0 else (-1.0 if r == "qing" else 1.0)
-		var half: float = _elbow(f, o) if f.live == "score" else (Figure.Daily.Pursuit.Birdie.FAR if f.live == "birdie" else ACROSS)
+		var half: float = _elbow(f, o) if f.live == "score" else Ballroom.near_of(f, o) * 0.25 * (f.height * f.scale.x + o.height * o.scale.x) if f.live in Ballroom.ALL else (Figure.Daily.Pursuit.Birdie.FAR if f.live == "birdie" else ACROSS)
 		var mid := clampf((a.position.x + b.position.x) / 200.0, half + 0.5, maxf(wide - half - 0.5, half + 0.5))
 		want = mid + side * half - f.position.x
 	var go := move_toward(was, want, delta * 1.3)

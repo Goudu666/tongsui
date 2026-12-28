@@ -832,6 +832,9 @@ func _toast_place(drop: float) -> void:
 			mid = key.position.y - ui.size.y - 16.0 - _toast_box.y / 2.0
 		if is_instance_valid(hobby._shown) and hobby._shown.position.x > toast.offset_left + 60.0 and hobby._shown.position.x < toast.offset_right + 8.0:  # 底下正当中升着一张：挪到它上头，别压着左半边
 			mid = minf(mid, hobby._low_mid(hobby._shown.size).y - ui.size.y - 14.0 - _toast_box.y / 2.0)
+		var tip: Rect2 = guide.tip_rect()  # 头一世指着「爱好」的那张纸条也在这儿：站到它上头
+		if tip.has_area() and tip.end.y > ui.size.y * 0.6 and tip.position.x < toast.offset_right:
+			mid = minf(mid, tip.position.y - ui.size.y - 14.0 - _toast_box.y / 2.0)
 		if hobby.ask_box.visible and hobby.ask_box.position.x < toast.offset_right:  # 问话的那一排伸到这儿来了：站到它上头
 			mid = minf(mid, hobby.ask_box.position.y - ui.size.y - 12.0 - _toast_box.y / 2.0)
 	toast.offset_top = mid + drop - _toast_box.y / 2.0

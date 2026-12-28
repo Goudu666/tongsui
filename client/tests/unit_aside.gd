@@ -117,6 +117,13 @@ func _run() -> void:
 	main.fx._busy_card = false
 	await process_frame
 	check(ui.showing(), "墨卡揭开就递过来")
+	# 章末挑哪天留着那张开了：先收到后头，挑完了再露出来
+	main.keeps._want = true
+	await process_frame
+	check(not ui.sheet.visible, "挑哪天留着的时候不压在上头")
+	main.keeps._want = false
+	await process_frame
+	check(ui.sheet.visible, "挑完了又露出来")
 	world(null)
 	await process_frame
 

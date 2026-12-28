@@ -2,8 +2,8 @@
 
     pip install trimesh fast-simplification scipy pillow
     python3 tools/art/build_ware.py            # 灶台、花架子那批
-    python3 tools/art/build_ware.py trade      # 干活的那批
-    godot --headless --path client -s ../tools/art/pack_ware.gd [-- trade]
+    python3 tools/art/build_ware.py trade      # 干活的那批（play 是消遣的那批）
+    godot --headless --path client -s ../tools/art/pack_ware.gd [-- trade | play]
 
 减面、收颜色用的是 build_scans.py 那一套；单独装一份 ware.res，和场景那份 scans.res 各做各的，二进制文件不撞。
 来源、许可一件一件记在 docs/ASSETS.md。
@@ -40,13 +40,20 @@ TRADE = {
     "bucket": ("wooden_bucket_01", 420, 2, 0, 1.0, [], ""),
     "oil": ("small_oil_can_01", 360, 1, 0, 1.0, [], "#4f9a86"),
 }
+# 消遣的家什（toys3d.gd）：暖壶、暗房的灯泡、药水瓶
+PLAY = {
+    "thermos": ("plastic_thermos", 420, 1, 0, 1.0, [], "#d9485f"),
+    "bulb": ("lightbulb_01", 260, 1, 0, 1.0, [], "#e8453a"),
+    "jug": ("bleach_bottle", 300, 1, 0, 1.0, [], "#8a5a3a"),
+}
+BATCH = {"ware": WARE, "trade": TRADE, "play": PLAY}
 
-ROUND = ["can", "pot", "lid", "onion", "bucket", "oil"]      # 圆乎乎的：减完面棱多，法线揉圆些，不然一道一道黑
+ROUND = ["can", "pot", "lid", "onion", "bucket", "oil", "thermos", "bulb", "jug"]      # 圆乎乎的：减完面棱多，法线揉圆些，不然一道一道黑
 
 
 def main():
-    name = "trade" if "trade" in sys.argv[1:] else "ware"
-    batch = TRADE if name == "trade" else WARE
+    name = next((n for n in sys.argv[1:] if n in BATCH), "ware")
+    batch = BATCH[name]
     scans.SCANS.update(batch)
     out = {}
     for n in batch:

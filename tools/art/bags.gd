@@ -8,6 +8,7 @@ const Figure := preload("res://scripts/world3d/figure3d.gd")
 const Bags := preload("res://scripts/world3d/bags3d.gd")
 const Build := preload("res://scripts/world3d/build3d.gd")
 const OUT := "res://art3d/props/bags.res"
+const ROUND := ["bottle", "tube"]      ## 圆筒省面省狠了就成了八棱的，统共才几百面，只留看不出棱的那几级
 const ARMS := ["sh_", "sb_", "el_", "eb_", "tw_", "hand_", "thumb", "index", "middle", "ring", "pinky"]
 
 var v := PackedVector3Array()
@@ -32,7 +33,7 @@ func _initialize() -> void:
 		var kind: String = Bags.OF[who]
 		_clear()
 		call("_" + kind)
-		got.body[kind] = thinner(_mesh())
+		got.body[kind] = thinner(_mesh(), 0.003 if kind in ROUND else 0.02)
 		for season: String in _seasons(who):
 			var f: Node3D = Figure.new()
 			root.add_child(f)
@@ -49,13 +50,13 @@ func _initialize() -> void:
 	quit()
 
 
-## 配上省面的几级（琴盒五千多面，台上只有巴掌大）。轮廓挪过两厘米的不要，太粗
-static func thinner(m: ArrayMesh) -> ArrayMesh:
+## 配上省面的几级（琴盒五千多面，台上只有巴掌大）。轮廓挪过 coarse（米）的不要，太粗
+static func thinner(m: ArrayMesh, coarse := 0.02) -> ArrayMesh:
 	var im := ImporterMesh.from_mesh(m)
 	im.generate_lods(60.0, 25.0, [])
 	var lods := {}
 	for i in im.get_surface_lod_count(0):
-		if im.get_surface_lod_size(0, i) < 0.02:
+		if im.get_surface_lod_size(0, i) < coarse:
 			lods[im.get_surface_lod_size(0, i)] = im.get_surface_lod_indices(0, i)
 	var out := ArrayMesh.new()
 	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, m.surface_get_arrays(0), [], lods)
@@ -540,7 +541,7 @@ func _pillow(w: float, h: float, d: float, slot: int, at: Vector3, pw: float, sa
 
 ## 车出来的：[[高, 半径], …]，flat 是前后压扁几成
 func _lathe(prof: Array, flat: float, slot: int) -> void:
-	_sheet(prof.map(func(q: Array) -> Array: return _oval(float(q[1]), float(q[1]) * flat, float(q[0]), 1.0, 20)), slot, true)
+	_sheet(prof.map(func(q: Array) -> Array: return _oval(float(q[1]), float(q[1]) * flat, float(q[0]), 1.0, 28)), slot, true)
 
 
 ## 照着轮廓来的一块厚板：[[高, 半宽], …]，正反两面略鼓

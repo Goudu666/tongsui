@@ -70,7 +70,7 @@ class Badge extends Control:
 				var nw := Ink.width(P.num(), n, P.FS_CAPTION)
 				if s.size.y > 30.0:
 					Kit.text(self, Vector2(s.get_center().x - nw / 2.0, s.end.y - 8.0), n, P.FS_CAPTION, P.PAPER_HI if on else P.INK_MID, false, -1.0, P.num())
-		if seat != "":
+		if seat != "" and lv != 8 and foe != 8:  # 有人站在八级那一阶上，椅子就不画了，叠在一块儿看不清
 			_chair(stair(8), {"me": color, "foe": P.MEI}.get(seat, P.PAPER_HI))
 		if foe > 0 and people.size() == 3:
 			_stand(foe, str(people[2][0]), P.MEI if hot else P.INK_MID, foe == lv)
@@ -390,7 +390,7 @@ class Ahead extends Control:
 		var road := y + 72.0
 		var step := (r.size.x - 40.0) / (names.size() + (2.2 if all else 0.5))  # 都赶上了，路往前让出一截，后头的人跟在旗子后边
 		var spot := func(i: float) -> float: return left + step * (i + 0.5)
-		var me: float = spot.call(k - 0.5 + 0.38 * pct / 100.0 if k > 0 else -0.45 + 0.88 * pct / 100.0 * 0.95) if not all else r.end.x - 60.0
+		var me: float = r.end.x - 60.0 if all else lerpf(left + 6.0 if k == 0 else spot.call(k - 0.86), spot.call(k - 0.14), pct / 100.0)
 		draw_line(Vector2(left, road), Vector2(r.end.x - 20.0, road), P.PAPER_DARK, 6.0)
 		draw_line(Vector2(left, road), Vector2(me, road), P.LAMP if all else color, 6.0)
 		for i in names.size():

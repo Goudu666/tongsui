@@ -13,6 +13,18 @@ class LocalRoom:
 		sent.append([op, JSON.parse_string(body)])
 
 
+## 剧情要过一会儿才下得来的服务器
+class SlowContent extends LifelineClient:
+	signal go
+	var asked := 0
+
+	func _rpc(_id: String, _payload: Dictionary) -> Variant:
+		asked += 1
+		await go
+		return {"version": "单测-慢", "done": true, "chunk": JSON.stringify(
+			{"version": "单测-慢", "events": [], "families": [], "talents": [], "map": {}})}
+
+
 var fails := 0
 
 
@@ -124,6 +136,7 @@ func _init() -> void:
 func _later() -> void:
 	await process_frame
 	await _lost_before_first_look()
+	await _one_download()
 	print("✓ 联机零件单测通过" if fails == 0 else "✗ %d 项失败" % fails)
 	quit(1 if fails > 0 else 0)
 
@@ -150,3 +163,25 @@ func _lost_before_first_look() -> void:
 	await create_timer(1.0).timeout
 	check(said.size() == 1 and said[0].is_exception(), "连接在头一眼以前就断了：照样回话，不挂着")
 	ad.queue_free()
+
+
+## 对门输了配对码，通知和定时问服务器前后脚都来进房：剧情只下一份，两边都等得到
+func _one_download() -> void:
+	var lc := SlowContent.new()
+	lc._want_online = true
+	root.add_child(lc)
+	lc.connected = true
+	lc.waiting_lifeline = "l1"
+	var said: Array = []
+	var news: Array = []
+	lc.content_updated.connect(func(c: Dictionary) -> void: news.append(c))
+	var ask := func() -> void: said.append(await lc._check_versions({"protocol": 11, "content": "单测-慢"}))
+	ask.call()
+	ask.call()
+	lc._process(LifelineClient.WAIT_POLL_SECONDS + 1.0)
+	check(lc.asked == 1 and said.is_empty(), "下剧情的时候又来进房、又到点问服务器：只有一份在下，得 %d" % lc.asked)
+	lc.go.emit()
+	await process_frame
+	check(said == [true, true] and news.size() == 1 and lc.content_version == "单测-慢", "下完两边都放行，界面只换一回：%s" % [said])
+	lc.queue_free()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://content_cache.json"))

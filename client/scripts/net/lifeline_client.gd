@@ -96,6 +96,8 @@ var _slept_at := 0.0     ## 什么时候切到后台的（墙上的钟：手机�
 var _world: Dictionary = {}  ## 手里那份完整的 WORLD：服务器只发变了的那几栏（带 dl）时并在它上面
 var _ping_timer := 0.0
 var _wait_timer := 0.0
+signal _content_done
+var _fetching := false   ## 正在下剧情：这会儿别的路子也要进房，等这一份，不另下一份
 var _move_seq := 0
 ## 刚进房、快照还没到。这会儿本地的位置不作数：断线的时候人还在自己往前走，那是服务器没见过的一段路。
 ## 这时上报，服务器把它当成一大步截短，回来的校正差得太远，客户端直接把人摆回去并撤掉手上的这一趟：
@@ -460,7 +462,7 @@ func _process(delta: float) -> void:
 			_drop_socket()
 			_reconnect()
 			return
-	if waiting_lifeline != "" and match_id == "" and connected:
+	if waiting_lifeline != "" and match_id == "" and connected and not _fetching:
 		_wait_timer += delta
 		if _wait_timer >= WAIT_POLL_SECONDS:
 			_wait_timer = 0.0
@@ -618,16 +620,24 @@ func _check_versions(r: Dictionary) -> bool:
 	var want := str(r.get("content", ""))
 	if want == "" or want == content_version:
 		return true
+	# TA 输了配对码，通知和定时问服务器会一前一后都来进房。剧情几兆大，各下各的互相抢，网慢时越攒越多，
+	# 谁也下不完（12-30 端到端测试里一分钟攒了九份，超时）。只下一份，后来的等它
+	if _fetching:
+		await _content_done
+		return want == content_version
 	var c := ContentStore.load_cached(want)
 	if c.is_empty():
 		status.emit("正在更新剧情……")
+		_fetching = true
 		c = await _download_content(want)
+		_fetching = false
 	if c.is_empty():
 		failed.emit("剧情更新没下载下来，等一会儿再试")
-		return false
-	content_version = want
-	content_updated.emit(c)
-	return true
+	else:
+		content_version = want
+		content_updated.emit(c)
+	_content_done.emit()
+	return not c.is_empty()
 
 
 ## 分块取服务器的内容，拼完整、版本对得上才算数

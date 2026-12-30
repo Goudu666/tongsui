@@ -694,6 +694,8 @@ func _draw(p: Dictionary, t: float, dir: int) -> void:
 	var nib := easel + g * (Vector3(spot.x, spot.y, -0.004 - off) * H)
 	var done := smoothstep(0.985, 1.0, prog)
 	f._bend(p, 0.10 + 0.012 * sin(t * 1.4), side * 0.20 + 0.05 * spot.x * side, 0.02 * sin(t * 0.33), 0.0)
+	# 身子跟着笔走：画到哪边往哪边倾；铺大色退开一点，抠细处凑上去，隔几秒挪一回
+	f._bend(p, 0.045 * fine - 0.030 * lay * (1.0 - fine) + 0.060 * f._now_and_then(3.6, 3.0) - 0.35 * spot.y, 0.055 * f._now_and_then(4.4, 5.0), 0.045 * f._now_and_then(4.0, 7.0) - 0.40 * spot.x, 0.0)
 	var hold := nib + (g * Vector3(-side * 0.020, -0.026, -0.052) + Vector3(0, 0, -0.004)) * H
 	f._hand(p, -1.0, hold, Vector3(side * 0.42, 0.30, 0.85), Vector3(0.55, -0.70, -0.10), Vector3(-1.0, -1.0, 0.0), "pinch", "pinch")
 	# 调色板：搁在左胳膊弯前头，端平

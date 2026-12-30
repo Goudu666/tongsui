@@ -1,4 +1,5 @@
 """child2《跳房子》：儿童斯卡，144 BPM，44 小节。反拍的尤克里里和小吉他、走着的低音、长号小号、木琴、口风琴，一蹦一蹦的。"""
+from . import layers
 from .band import *
 from .palette import night
 from .theme import *
@@ -71,6 +72,10 @@ def build():
     s.put("mei", "lead_m", verb(pan(peak(hp(y, 280), 2500, .8, 2), .14), 1.1, .18), -18)
     kids = under(CQ + CM, B(CH1)) + under(CQ + CM, B(CH2)) + under(DQ + DM, B(CH2 + 8))
     s.put("he", "kids", verb(width(hp(font(s.notes([(a, d, mm + 12, v) for a, d, mm, v in kids], "kd"), s.n, 0, 74), 300), 1.3), 1.4, .25), -26)
+    # 十二轮加的三层：拨弦、竖琴、单簧管，都听得见，抽掉就觉得空
+    layers.plucks(s, ch, -21.8)
+    layers.arp(s, ch, (0, 46), -21.8, lo=62, p=-.45, name="harp", shape=(0, 1, 2, 3, 4, 5, 4, 2))
+    layers.counterline(s, ch, [x[:4] for x in q + m], (0, 71), -21.8, lo=58, hi=72, p=.3, name="clar")
     night(s, ch, -26, rt=2.2)
     s.warm(2, -2, 1.5)
     s.arc([(0, -1), (V1, -2.2), (CH1, 0), (BRK, -3), (CH2, .2), (CH2 + 8, .5), (OUT, 0)])

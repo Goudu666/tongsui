@@ -73,6 +73,9 @@ def build():
     ooh = under(CQ + CM, B(CH1))
     ooh = ooh + [(a + B(CH2 - CH1), d, mm, v) for a, d, mm, v in ooh]
     s.put("he", "ooh", verb(width(hp(font(s.notes(ooh, "ooh"), s.n, 0, 53, vib=(5, 12, .3)), 250), 1.5), 2.2, .35), -25)
+    # 十二轮：铜管接话，手鼓垫一层
+    layers.reply(s, ch, [x[:4] for x in q + m], (0, 61), -21, step=1 / 3)
+    layers.handdrum(s, -21, triplet=True)
     night(s, ch, -26, rt=2.8)
     s.warm(2.5, -3.5, .5)
     s.arc([(0, -2.5), (V1, -2.5), (V1 + 4, -1.8), (CH1, 0), (BRG, -2), (CH2, .6), (OUT, -2)])

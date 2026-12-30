@@ -174,3 +174,17 @@ def oohs(s, ch, bars, lu, name="oohs"):
     from .voice import sing
     seq = [(b, du * .95, m, .6) for b, du, _, h, *_ in ch if int(b // s.beats) in bars for m in (_near({h[-1] % 12}, 64, 58, 72), _near({h[-2] % 12}, 60, 55, 70))]
     s.put("he", name, verb(st(sing(s.notes(seq, "oo", late=.02), s.n, ("u", "o"), seed=33)), 2.0, .32), lu)
+
+
+def plucks(s, ch, lu, step=.5, bars=None, p=-.35, name="plucks"):
+    """提琴拨弦：和弦音一个一个往上拨，拨完再来。"""
+    seq = [(b + k, .3, m + (12 if m < 60 else 0), .6) for b, du, _, h, *_ in ch if int(b // s.beats) in (bars or range(2, s.bars - 1))
+           for i, k in enumerate(np.arange(0, du, step)) for m in (sorted(h)[i % len(h)],)]
+    s.put("base", name, verb(pan(font(s.notes(seq, "pz"), s.n, 0, 45), p), 1.2, .2), lu)
+
+
+def handdrum(s, lu, bars=None, triplet=False, p=-.5, name="handdrum"):
+    """手鼓：低音踩正拍，边音和轻拍垫在缝里。"""
+    from .live import hands
+    row = {"doum": "7.....5.....", "tek": "..4...4..4..", "ka": ".2..2..2..2."} if triplet else {"doum": "7.......5.......", "tek": "...5..4....5..4.", "ka": ".2..2..2..2.2..2"}
+    s.put("drums", name, verb(pan(hands(s, groove(list(bars or range(2, s.bars - 1)), row, step=1 / 3 if triplet else .25)), p), .7, .15), lu)

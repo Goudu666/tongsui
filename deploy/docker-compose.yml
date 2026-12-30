@@ -63,6 +63,8 @@ services:
         --console.password ${NAKAMA_CONSOLE_PASSWORD:-password}
         --console.signing_key ${NAKAMA_CONSOLE_SIGNING_KEY:-defaultsigningkey}
     mem_limit: 768m
+    environment:
+      GOMEMLIMIT: 600MiB # 快到上限先收拾垃圾，不然开到第六间房就被系统杀掉
     volumes:
       - ./nakama/local.yml:/nakama/data/local.yml:ro
       - ../server/build:/nakama/data/modules:ro

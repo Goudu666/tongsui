@@ -62,7 +62,7 @@ sudo /opt/tongsui/restore.sh /opt/tongsui-backups/tongsui-<时间>.sql.gz   # �
 2. **（可选）加域名解析**：有域名就加一条 A 记录 `tongsui.你的域名` → 服务器公网 IP。
    没有域名可以跳过，脚本会自动用 `<公网IP>.sslip.io`（见下文）。
 
-3. **在你自己的 Mac 上，一条命令部署**（仓库是私有的，所以代码从你电脑经 SSH 传过去，服务器不需要 GitHub 权限）：
+3. **在你自己的 Mac 上，一条命令部署**（代码从你电脑经 SSH 传过去，服务器不需要 GitHub 权限）：
 
    ```bash
    cd ~/tongsui && git pull
@@ -114,6 +114,15 @@ sudo /opt/tongsui/restore.sh /opt/tongsui-backups/tongsui-<时间>.sql.gz   # �
 > 7350（客户端 API）和 7351（控制台）只绑在 127.0.0.1，公网只有 Caddy 的 80 / 443。
 > Docker 映射的端口会绕过 ufw，所以 compose 里不要随手加 `ports`。
 
+### 内存：规则模块大了，两处要一起看
+
+规则和剧情打成一个文件，2026-12 有 11 MB，每装一份占近 50 MB。Nakama 默认一开机装十六份，要 984 MB，过了 768 MB 的上限，服务起不来。所以：
+
+- `js_min_count: 1`、`js_max_count: 4`（`deploy/nakama/local.yml` 和 `deploy/native/setup.sh` 各写了一份，要一起改）：开机 254 MB。
+- `GOMEMLIMIT=600MiB`（`deploy/docker-compose.yml` 和 `deploy/native/tongsui.service`）：一间房三十到九十兆，快到上限先收拾垃圾。同时六间房量到 610 MB，不加这一条第六间就把服务撑死。
+
+`ci-smoke.sh` 每次量一遍，超过 480 MB 就红。
+
 ## 出 APK：签名、连哪台服务器
 
 > **系统设置变了，游戏不许退。** 换壁纸（安卓 12 起会跟着换主题色）、开粗体字、调大字号这类变化，系统会把开着的界面拆了重建，除非清单写明自己接着；Godot 的界面一拆，引擎就整个关掉，正玩着就没了。Godot 4.7.2 自带的模板漏写了这几项，`build_apk.sh` 导出以前用 `tools/ci/android_template.py` 补上，导出以后再查一遍。在编辑器里直接点导出的包没有补，别拿去发。升级 Godot 以后这一步照旧要留着。
@@ -153,7 +162,7 @@ bash tools/make_release_keystore.sh --gh   # 装了 gh CLI：生成后直接写�
 
 - **最省事：固定下载链接** <https://github.com/Goudu666/tongsui/releases/download/latest/tongsui.apk>
   main 每次 CI 全绿后自动换成最新的包（Releases 页面里叫「同岁 · 最新版」，标成预发布）。
-  仓库是私有的，要先在浏览器登录 GitHub；手机上没登录就在电脑上下载，用微信/QQ 文件传输助手发到手机。
+  仓库是公开的，不用登录 GitHub。手机上打不开就在电脑上下载，用微信/QQ 文件传输助手发到手机。
 - **每次 push / Run workflow**：Actions → 这次运行 → 页面底部 Artifacts → `tongsui-0.1.N.apk`。
   版本号自动递增（versionCode = 运行序号），新包可以直接覆盖安装旧包。
 - **发版本**：`git tag v0.2.0 && git push --tags`，CI 会额外发一个 GitHub Release，APK 和服务端模块 `index.js` 都挂在上面。

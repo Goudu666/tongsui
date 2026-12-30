@@ -108,6 +108,10 @@ session:
 runtime:
   path: $ROOT/modules
   js_entrypoint: index.js
+  # 规则模块有十几兆，每个 JS 实例要占近 50 MB。Nakama 默认一开机就备十六个，光这一项 984 MB，
+  # 过了 768 MB 的上限（tongsui.service 的 MemoryMax），服务起不来。两个人玩一个就够，忙起来最多四个（每间房另有自己的一个）
+  js_min_count: 1
+  js_max_count: 4
   http_key: $RUNTIME_HTTP_KEY
 console:
   address: 127.0.0.1

@@ -5,6 +5,7 @@ extends RefCounted
 ## 黑板和大画布钉在地上，不跟着人转：人侧着身写、转过来讲、退半步看，脚是一步一步倒过去的（_tread）。
 ## 有凳子的地方站不开，讲题、做课题就换成伏案写，画大的换成支画架画
 const Gear := preload("res://scripts/world3d/gear3d.gd")
+const Rank := preload("res://scripts/world3d/rank3d.gd")
 const ALL := ["recite", "chalk", "tell", "lab", "pen", "mural"]
 
 var f: Node3D
@@ -710,7 +711,7 @@ func _mural(p: Dictionary, t: float, dir: int) -> void:
 	falls.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
 	_tread(p, falls, q, T)
 	var prog := clampf(q / (part * 3.0), 0.0, 1.0)
-	p.own_slate = {"kind": "own_canvas", "at": Gear.CANVAS_AT * H, "put": {"prog": prog, "hand": f.skill, "subject": (n + (0 if f.role == "qing" else 1)) % 2}}
+	p.own_slate = {"kind": "own_canvas", "at": Gear.CANVAS_AT * H, "put": {"prog": Rank.shown(f.skill, prog), "hand": f.skill, "pick": Rank.subject(f.skill, n + (0 if f.role == "qing" else 1), false)}}
 	# 一笔 1.7 秒：从上一处抡到下一处，抬一下再落；每五笔回去蘸一回
 	var beat := 1.7 * lerpf(1.2, 0.9, f.skill)
 	var m := int(floorf(q / beat))

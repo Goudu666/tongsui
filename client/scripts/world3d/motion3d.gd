@@ -103,6 +103,7 @@ var _seed := 0.0
 var _set_bones := false
 
 const Gear := preload("res://scripts/world3d/gear3d.gd")
+const Rank := preload("res://scripts/world3d/rank3d.gd")
 const Ware := preload("res://scripts/world3d/ware3d.gd")
 const Works := preload("res://scripts/world3d/works3d.gd")
 const Toys := preload("res://scripts/world3d/toys3d.gd")
@@ -3208,20 +3209,31 @@ func _pose_write(p: Dictionary, t: float, face_dir: int) -> void:
 		else:
 			_stand(p, -fd * 0.85, -fd)
 		var far := float(place.get("edge", 0.24 * scale.x)) / maxf(scale.x, 0.01)
-		_bend(p, 0.34 - 0.18 * think, 0.0, 0.0, 0.30)
+		var raw := Rank.raw(skill)
+		var sure := Rank.sure(skill)
+		# 生手趴着写，鼻子快碰着纸；高手坐得直，纸推得远，低一低眼就看见了
+		_bend(p, 0.34 - 0.18 * think * (1.0 - raw) + 0.20 * raw - 0.17 * sure, 0.0, 0.05 * raw, 0.30)
+		Rank.bearing(self, p, 0.45)
 		pad = Vector3(0, top + 0.008, far + 0.11 * H)
 		_hand(p, 1.0, pad + Vector3(0.095 * H, 0.012, -0.012 * H), Vector3(-0.72, -0.10, 0.68), Vector3(0, -1, 0), Vector3(1.0, -0.2, -0.5), "palm", "flat")
+		if raw > 0.02:
+			# 写不出来：左手托着腮帮子，整个脑袋的分量都搁在手上
+			_hand_over(p, 1.0, _on_head(Vector3(0.62, -0.72, 0.42)), Vector3(0.10, 0.95, -0.15), Vector3(-0.85, 0.30, -0.30), Vector3(0.75, -1.0, 0.35), "palm", "drape", raw)
+			_add(p, "neck", Vector3(0.0, 0.0, -0.14 * raw))
+		p.own_pile_pen = Transform3D(Basis(Vector3.UP, 0.22), pad + Vector3(-0.235 * H, 0.0, 0.055 * H))
 		p.prop_rot = Vector3(PI * 0.5, 0, 0)
 	elif place.has("seat"):
 		# 有凳子没桌子：本子垫在腿上
 		_pose_sit(p, false)
 		_bend(p, 0.30 - 0.20 * think, 0.0, 0.0, 0.30)
+		Rank.bearing(self, p)
 		pad = Vector3(0.012 * H, _hip_y + float(p.y) + float(_spec.leg_r) * 1.45 + 0.022 * H, float(_spec.thigh) * 0.74)
 		_hand(p, 1.0, pad + Vector3(0.062 * H, 0.004 * H, 0.0), Vector3(-0.60, -0.15, 0.75), Vector3(-0.2, -1.0, 0), Vector3(1.0, -0.4, -0.4), "palm", "drape")
 		p.prop_rot = Vector3(PI * 0.5 - 0.22, 0, 0)
 	else:
 		_stand(p, -fd * 0.85, -fd)
 		_bend(p, 0.10, 0.0, 0.0, 0.0)
+		Rank.bearing(self, p)
 		_add(p, "neck", Vector3(0.30 - 0.40 * think, 0.10, 0.04))
 		pad = _on_chest(Vector3(0.030 * H, -float(_spec.torso) * 0.20, 0.170 * H))
 		_hand(p, 1.0, pad + Vector3(0.055 * H, -0.045 * H, 0.0), Vector3(-0.72, 0.30, 0.62), Vector3(-0.25, 0.80, -0.55), Vector3(1.0, -0.9, 0.0), "palm", "cup")
@@ -3658,8 +3670,8 @@ func _place_props(p: Dictionary) -> void:
 	var sticks: bool = p.get("stick_at", Vector3.ZERO) != Vector3.ZERO
 	var pen_k := str(p.get("pen_kind", "pen"))       # 第二件跟着手走的小东西：平常是笔，打球的时候是球
 	for k: String in [want, pen_k if pens else "", tool_k if sticks else ""]:
-		if k != "" and not props.has(k):
-			_build_prop(k)
+		if k != "":
+			_need(k)
 	for k in props:
 		if k.begins_with("own_"):
 			continue
@@ -3720,20 +3732,32 @@ func _place_props(p: Dictionary) -> void:
 			_let_go(key)
 
 
+## 要用这件了：没搭过就搭；手艺换了档，手里的家伙跟着换（rank3d.gd）
+func _need(k: String) -> void:
+	if props.has(k):
+		if not Rank.stale(self, k):
+			return
+		(props[k] as Node3D).free()
+		props.erase(k)
+	_build_prop(k)
+
+
 ## 自己带的家什：马扎、打字机小桌、脚踏风琴、当棋桌的木箱。没有现成家具的地方，人也不坐在空气上、不敲空气
 func _place_own(p: Dictionary) -> void:
 	var desk := "own_" + str(p.get("own_desk_kind", ""))
 	var show := {"own_stool": p.has("own_stool") and not walking, desk: p.has("own_desk"), "own_crate": p.has("own_crate"), "own_easel": p.has("own_easel"), "own_board": p.has("own_board"), "own_table": p.has("own_table"), "own_bench": p.has("own_bench"), "own_range": p.has("own_range"), "own_rack": p.has("own_rack")}
+	for k in Rank.OWN:
+		show[k] = p.has(k)
 	var wall: Dictionary = p.get("own_slate", {})      # 黑板、大画布
 	if not wall.is_empty():
 		show[wall.kind] = true
 	var job: Dictionary = p.get("own_job", {})         # 砖墙、钳工台、柜台（works3d.gd）
 	if not job.is_empty():
 		show[job.kind] = true
-	for k: String in ["own_stool", "own_typer", "own_organ", "own_crate", "own_easel", "own_board", "own_table", "own_bench", "own_slate", "own_canvas", "own_range", "own_rack", "own_wall", "own_vise", "own_till", "own_chess", "own_dark", "own_desk_ink", "own_ground", "own_pad"]:
+	for k: String in ["own_stool", "own_typer", "own_organ", "own_crate", "own_easel", "own_board", "own_table", "own_bench", "own_slate", "own_canvas", "own_range", "own_rack", "own_wall", "own_vise", "own_till", "own_chess", "own_dark", "own_desk_ink", "own_ground", "own_pad"] + Rank.OWN:
 		var on := bool(show.get(k, false))
-		if on and not props.has(k):
-			_build_prop(k)
+		if on:
+			_need(k)
 		if props.has(k):
 			(props[k] as Node3D).visible = on
 	# 家什搭的时候坐面、桌面都在 1 米高，按这会儿要多高压下来
@@ -3752,7 +3776,7 @@ func _place_own(p: Dictionary) -> void:
 		var sheet: ShaderMaterial = (n.get_node("sheet") as MeshInstance3D).material_override
 		sheet.set_shader_parameter("prog", p.easel_prog)
 		sheet.set_shader_parameter("hand", skill)
-		sheet.set_shader_parameter("subject", p.easel_pick)
+		Rank.hang(sheet, p.easel_pick)
 	if bool(show.own_board):
 		(props.own_board as Node3D).position = p.own_board
 	if bool(show.own_table):
@@ -3763,7 +3787,17 @@ func _place_own(p: Dictionary) -> void:
 		n.transform = (j.root as Node3D).transform.affine_inverse() * Transform3D(Basis.IDENTITY, wall.at)
 		var face: ShaderMaterial = (n.get_node("face") as MeshInstance3D).material_override
 		for k: String in wall.put:
-			face.set_shader_parameter(k, wall.put[k])
+			if k == "pick":
+				Rank.hang(face, wall.put[k])
+			else:
+				face.set_shader_parameter(k, wall.put[k])
+	for k: String in ["own_pile_pen", "own_pile_read", "own_done", "own_pile_ball"]:      # 做出来的东西
+		if bool(show[k]):
+			(props[k] as Node3D).transform = p[k]
+	if bool(show.own_strap):
+		Rank.run_strap(props.own_strap, p.own_strap[0], p.own_strap[1], p.own_strap[2])
+	if bool(show.own_bands):
+		Rank.run_bands(props.own_bands, [_rel(j.hand_l).origin, _rel(j.hand_r).origin, _rel(j.el_l).origin, _rel(j.el_r).origin], height)
 	if bool(show.own_bench):
 		Gear.run_bench(props.own_bench, p.own_bench, height)
 	if bool(show.own_range):

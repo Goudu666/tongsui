@@ -1002,6 +1002,9 @@ func _build_prop(kind: String) -> void:
 	n.name = kind
 	(j.root as Node3D).add_child(n)
 	props[kind] = n
+	if Rank.build(self, kind, n):      # 生手和高手的那几样（rank3d.gd）；一般的照下面搭
+		_layers(n)
+		return
 	match kind:
 		"book":
 			# 摊开的书：书页朝 -Z（朝着看书的人）

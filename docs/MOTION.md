@@ -270,7 +270,7 @@ Goudu 12-22 看了半写实那版：「你得把 p5 那种美少男美少女的�
 	- `_tread` 多了一个参数「一步几秒」：跳舞的一步占大半拍，脚一直在慢慢挪；照原来的 0.46 秒，转身的时候踩着的脚一秒滑到 80 毫米。
 - **谢幕**在 `curtain3d.gd`：脚印先在不转身的那一格里定死，再按身子这会儿转了多少倒着转回去，鞠躬的时候两只脚不滑。手拉手的两个人鞠一样深、直起来一样快，不然牵着的手会扯开。
 - **看一出**：`tools/shots/motion3d.gd -- --grid --jobs="strum/solo@qing:young" --skill=0.9`；放进真场景看：`tools/shots/pursuit.gd`。
-- **拦着的**：`unit_pursuit.gd`、`unit_pursuit_music.gd`、`unit_study.gd`、`unit_chores.gd`、`unit_trades.gd`、`unit_leisure.gd`、`unit_ink.gd` 十个人、每样每出小动作都演一遍，量脚、量手、量脸挡没挡着，再看十分钟里生手和老手演的是不是两回事。
+- **拦着的**：`unit_pursuit.gd`、`unit_pursuit_music.gd`、`unit_study.gd`、`unit_chores.gd`、`unit_trades.gd`、`unit_leisure.gd`、`unit_ink.gd`、`unit_rank.gd` 十个人、每样每出小动作都演一遍，量脚、量手、量脸挡没挡着，再看十分钟里生手和老手演的是不是两回事。
 
 第八轮念书、画大画的分数（`tests/unit_study.gd -- --say`）：
 
@@ -322,6 +322,28 @@ Goudu 12-22 看了半写实那版：「你得把 p5 那种美少男美少女的�
 谢幕读过的：先站定、吸口气、看全场，再从腰往下折，停一拍再起（[Pianodao](https://pianodao.com/2016/12/07/take-a-bow/)）；左右两边和楼上都要谢到（[Dance Spirit](https://dancespirit.com/take_a_bow/)、[纽约城市芭蕾](https://www.nycballet.com/discover/stories/curtsies-bows-and-curtain-calls)）；一起鞠的要有人带，同时下、同时起（[AACT](https://aact.org/sites/default/files/uploads/kb/8/file/Curtain_Calls.pdf)）。
 
 花费（一个人一帧，阿蘅青年，同一台机器）：脚本 311 到 389 微秒，都比平常站着的 451 便宜；画架多画 18 次，吉他多 10 次。手机上没量过。
+
+### 手艺几级，定住了也看得出
+
+原来级数只管快慢、眉头和嘴角，定住一张图分不出（二、五、八级盲猜十五对只对七对）。现在 `rank3d.gd` 管三样，都照 `f.skill`（级数除以十）走：
+
+| | 二级（0.35 以下） | 五级（也是没级数的事、街坊朋友） | 八级（0.75 起） |
+| --- | --- | --- | --- |
+| 架势 | 含胸、端着肩、脖子往前探；写字左手托着腮；打球直挺挺站着，空手垂着 | 和从前一样 | 腰背立着、肩膀沉下去；看书一只手托着、一只手插兜；打球扎得低、站得开、往前压 |
+| 家伙 | 浅色胶合板吉他，贴胶布、断两根弦、品上贴彩纸；大开本图画书；铅笔头；光板拍子；小铁盒水彩 | 和从前一样 | 渐变面板吉他，白边、金弦钮、贝壳、琴带、磨秃一块；烫金大部头夹满彩签；钢笔；两面胶皮的拍子和护腕；挤满颜料的调色板和长杆笔 |
+| 做出来的 | 太阳和小房子；一桌纸团；漏了一地的球 | 桥、树的水彩稿，两三本本子 | 油画，画架边上靠着画完的两张；一高摞本子和奖状；一摞大部头；奖杯 |
+
+- **架势是连着变的**（`raw` 二级到五级、`sure` 五级到八级），家伙和成品分三档（`tier`），换档那一刻才重搭（`motion3d.gd` 的 `_need`）。0.5 这一档一个数都没动。
+- **画板**：生手和五级的线稿一坐下就勾好了，不留白纸；高手是 `client/art/paintings/` 里的两张油画，先大块后细处，什么时候停下来都已经是一张画。
+- **油画是自己的**：花海、漓江两张图的截图，用 `tools/art/paintings/make.py` 抹成笔触，没用外头的素材。
+- **加一样新家伙**：名字写进 `RANKED`，在 `build` 里搭二级、八级两件，原点和朝向照五级那件，手不用改。
+- **拍图**：`tools/shots/pursuit.gd -- --only=lv_strum,lv_read,lv_draw,lv_pong,lv_pen --levels=2,5,8 --floor=1 --push=1.7 --close=0.72`，加 `--who=mei --stage=old` 换人换岁数。图在 [`skill_levels_1230b.jpg`](img/skill_levels_1230b.jpg)。
+
+分数（`tests/unit_rank.gd -- --say`，十个人，二级和八级把五样的每出小动作都演一遍）：
+
+- 坐着的和站着看书的，八级的头比二级高、比二级收回来，两样加起来 2.5% 身高以上才算过；打球反过来，八级的头低 5 到 11%，两脚多隔开 11 到 17%。手离该碰的地方都在 45 毫米以内，和五级一条线。
+- 自己打乱顺序猜了三十对，全对。做的人知道门道，这个只当自查；正式的分等打分那条线照原来的办法重猜。
+- 花费：换过的家伙焊成一两张网格，吉他从多画 10 次变成 3 次、琴带另加 3 次，调色板 12 变 3，书 10 变 5；桌上那摞 2 到 3 次，画架边上两张画 6 次，护腕 6 次。脚本每帧三档差不到 20 微秒。手机上没量过。
 
 ### 下水游泳
 
@@ -656,6 +678,7 @@ xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/sho
 - 投篮（`pursuit3d.gd` 的 `_shot`）：投得准的人蹬地以前膝盖弯到 105 到 110 度、胳膊肘弯到 59 度，球举在身高的 0.87 到 0.90，出手时球在身高的 1.39 到 1.47：[投得准和投不准的人差在哪](https://pmc.ncbi.nlm.nih.gov/articles/PMC8822900)。这里出手在 1.13 到 1.17：头大胳膊短，再高就够不着了；没有篮筐，球是直着往上投的。
 - 慢三步（`ballroom3d.gd`）：一分钟 28 到 30 小节；他左手和她右手牵在她眼睛那么高，他右手托着她左边肩胛，她左臂搭在他右臂上；每小节第一拍最低、第三拍最高：[BallroomDancers](https://ballroomdancers.com/Dances/dance_overview.asp?Dance=WAL)。方步六拍怎么走：[Human Kinetics](https://us.humankinetics.com/blogs/excerpt/social-dance-positions-and-steps)。这里熟手一分钟 86 拍，生手 71 拍。
 - 毛笔字：执笔没有死规矩，「使虚而宽」：[人民日报客户端讲古人执笔](https://www.peopleapp.com/rmharticle/30016610617)。手腕抬多高、长杆笔多长没找到数，是估的。
+- 手艺高低（`rank3d.gd`）：打乒乓球的生手直挺挺站着、两脚并着、胳膊夹着，会打的两脚隔一倍半到两倍肩宽、膝盖弯着往前压：[Expert Table Tennis](https://www.experttabletennis.com/table-tennis-stance-and-ready-position/)；画画的生手像拿铅笔一样捏着笔头、脸凑到纸跟前，熟手捏后头、拿胳膊画、退开看：[Draw Paint Academy](https://drawpaintacademy.com/why-hold-the-brush-like-that/)；弹吉他的生手弓着背、把琴放平了低头看品：[Yousician](https://yousician.com/blog/how-to-hold-a-guitar)；锁骨单独动、剪影要读得出：[CG Channel](https://www.cgchannel.com/2010/07/tutorial-posing-and-body-language-part-2/)。看书、写字的架势没找到量过的数，照平常人的样子做的。
 - 跳舞毯（`pad3d.gd`）：四格一个十字，前后粉、左右浅蓝、白箭头：[Dance Dance Revolution](https://en.wikipedia.org/wiki/Dance_Dance_Revolution)；没有箭头的时候脚也搁在箭头上，别老站在当中：[DDR Community](https://ddrcommunity.com/getting-started-with-dancedancerevolution)。一格多大没找到数，照身高的 0.15 估的。
 - 《罪恶装备 Xrd》不补中间、每格都是关键姿势、手脚放大来夸张透视：[本村的 GDC 讲稿](https://www.ggxrd.com/Motomura_Junya_GuiltyGearXrd.pdf)；停一张画停多久、只动嘴和头发：[讲 Xrd 和《龙珠战士Z》动画的片子](https://amara.org/videos/bDmpkclvfB5I/en/3103527)的字幕。都没给一个姿势停几格。
 - 游戏里怎么用十二条动画原则（预备太长手感就钝、姿势要多停一会儿、跟随让人看出分量）：[Game Developer](https://www.gamedeveloper.com/production/the-12-principles-of-animation-in-video-games)。

@@ -1,10 +1,11 @@
 shader_type spatial;
 // 画架上那张纸（gear3d.gd 的 own_easel）：先出铅笔稿，再一层层上色，pursuit3d.gd 按画了多久喂 prog。
-// hand 是手上的功夫（0 生手，1 熟手）：生手线抖、颜色涂出边。subject 换一张画：0 河上一座桥，1 树底下两个人，2 太阳和小房子（孩子画的）
+// hand 是手上的功夫（0 生手，1 熟手）：生手线抖、颜色涂出边。subject 换一张画：0 河上一座桥，1 树底下两个人，2 太阳和小房子（孩子、生手画的），3 高手的油画（rank3d.gd 换 work 那张图）
 #include "ink.gdshaderinc"
 uniform float prog = 0.0;
 uniform float hand = 0.5;
 uniform int subject = 0;
+uniform sampler2D work : source_color, filter_linear_mipmap, repeat_disable;
 uniform float dim = 1.0;      // 立着的大画布正对着夕阳，压暗一点才看得见颜色
 
 float hash(vec2 p) {
@@ -78,6 +79,16 @@ void fragment() {
 		c = mix(c, vec3(0.18, 0.54, 0.48), fill(boy) * swept(q, 0.74, 0.82));
 		c = mix(c, vec3(0.85, 0.28, 0.37), fill(girl) * swept(q, 0.82, 0.90));
 		c = mix(c, lead, max(max(line(crown, 0.004), line(trunk, 0.003)), max(line(boy, 0.003), max(line(girl, 0.003), line(ground, 0.003)))) * 0.75 * swept(q, 0.02, 0.24));
+	} else if (subject == 3) {
+		// 高手画油画：先拿大笔铺满大块的颜色，再一处一处往细里收。什么时候停下来看，都已经是一张画
+		vec2 dab = (vec2(noise(UV * 13.0), noise(UV * 13.0 + 17.0)) - 0.5) * 0.10;
+		vec3 block = textureLod(work, UV + dab, 4.6).rgb;
+		vec3 rough = textureLod(work, UV + dab * 0.35, 2.6).rgb;
+		float done = noise(UV * 4.0 + 5.0) * 0.6 + noise(UV * 11.0) * 0.4;
+		float k = 0.58 + prog * 0.62;
+		c = mix(block, rough, 1.0 - smoothstep(k + 0.10, k + 0.22, done));
+		c = mix(c, texture(work, UV).rgb, 1.0 - smoothstep(k - 0.12, k, done));
+		c = pow(c, vec3(1.35));      // 油彩压得住光，不像水彩纸那么亮
 	} else {
 		vec2 s = (q - vec2(0.80, 0.20)) * vec2(1.32, 1.0);
 		float a = atan(s.y, s.x);

@@ -1,6 +1,6 @@
 extends SceneTree
 ## 真场景里一直做一件事（world3d/pursuit3d.gd）：站到那个点位上做起来，隔几秒拍一张，横着拼成一排。看跑出去多远、东西放哪、镜头拍不拍得到
-##   xvfb-run -a godot --path client --rendering-driver opengl3 --fixed-fps 60 --resolution 960x540 -s res://../tools/shots/pursuit.gd -- --out=/tmp/pu --only=laps,draw --at=3,6,9 [--wide=960]
+##   xvfb-run -a godot --path client --rendering-driver opengl3 --fixed-fps 60 --resolution 960x540 -s res://../tools/shots/pursuit.gd -- --out=/tmp/pu --only=laps,draw --at=3,6,9 [--wide=960] [--skill=8 | --levels=2,5,8] [--floor=1] [--push=3.2] [--close=0.62][--who=mei] [--stage=old]（close 只裁做的那个人身边这一块：高是人的几倍；who 换成阿蘅做）
 ## 等的时候不画（render_loop_enabled），只走时间；所以要带 --fixed-fps，一帧才是六十分之一秒。场景里要是用了 GPU 粒子就得把这开关去掉
 const Stage3D := preload("res://scripts/world3d/stage3d.gd")
 ## [名字, 场景, 青的 x, 几点, 人生阶段, 季节, 梅离青多远, 青做的, 梅做的, （两个人都在做的爱好做法，行动里没有单独一件的才写）]
@@ -64,8 +64,15 @@ const SHOTS := [
 	["bows", "park", 2950, 1130, "young", "summer", 90, "square_dance", "square_dance", "dn_stage"],
 	["bow", "park", 2950, 1130, "middle", "summer", 200, "square_dance", "", "dn_stage"],
 	["pad", "compound", 1500, 1000, "teen", "summer", 230, "study", "study", "dn_pad"],
+	# 看得出手艺高低吗（T-VIS-48）：配 --levels=2,5,8，一样一排，一级一格
+	["lv_strum", "building", 560, 1140, "young", "winter", 200, "side_music", "", "mu_gt_chord", "guitar"],
+	["lv_read", "building", 560, 1140, "young", "winter", 200, "read", "", "rd_far", "read"],
+	["lv_draw", "building", 560, 1140, "young", "winter", 200, "sketch", "", "pt_sketch", "paint"],
+	["lv_pong", "compound", 1500, 1080, "young", "autumn", 230, "pingpong", "", "sp_pp", "pingpong"],
+	["lv_stand", "nook", 1100, 1080, "young", "autumn", 200, "read", "", "rd_far", "read"],
+	["lv_pen", "building", 560, 1140, "young", "winter", 200, "study", "", "st_home", "study"],
 ]
-var opt := {"out": "/tmp/pu", "only": "", "at": "3,6,9", "wide": "960", "skill": "", "push": "0"}
+var opt := {"out": "/tmp/pu", "only": "", "at": "3,6,9", "wide": "960", "skill": "", "push": "0", "levels": "", "floor": "0", "close": "", "who": "qing", "stage": ""}
 
 
 func _initialize() -> void:
@@ -101,11 +108,16 @@ func _run() -> void:
 	w.push_lock = float(opt.push)
 	var only: PackedStringArray = str(opt.only).split(",", false)
 	var box := Vector2i(int(opt.wide), int(opt.wide) * root.size.y / root.size.x)
+	var jobs: Array = []
 	for s: Array in SHOTS:
-		if not only.is_empty() and not str(s[0]) in only:
-			continue
-		var y := float(w.scenes[s[1]].floors[0])
-		w.set_stage(str(s[4]))
+		if only.is_empty() or str(s[0]) in only:
+			for lv: String in (str(opt.levels).split(",") if str(opt.levels) != "" else PackedStringArray([str(opt.skill)])):
+				jobs.append([s, lv])
+	for job: Array in jobs:
+		var s: Array = job[0]
+		opt.skill = job[1]
+		var y := float(w.scenes[s[1]].floors[int(opt.floor) if (w.scenes[s[1]].floors as Array).size() > int(opt.floor) else 0])
+		w.set_stage(str(s[4]) if str(opt.stage) == "" else str(opt.stage))
 		w.set_season(str(s[5]), 0)
 		w.free_now = {"who": {"qing": {"st": "do", "way": s[9]}, "mei": {"st": "do", "way": s[9]}}} if s.size() > 9 else {}
 		if s.size() > 10:       # 做法没有自己的动作，照爱好的来
@@ -117,7 +129,7 @@ func _run() -> void:
 			a.position = Vector2(float(s[2]) + (float(s[6]) if i == 1 else 0.0), y)
 			a.net_target = a.position
 			a.walk_target = a.position
-			a.doing = str(s[7 + i])
+			a.doing = str(s[7 + (i if str(opt.who) == "qing" else 1 - i)])
 			a.action_label = "" if a.doing == "" else str(w.actions.get(a.doing, {}).get("label", a.doing))
 		if str(opt.skill) != "":        # 手上几级（0 到 10）
 			for r in ["qing", "mei"]:
@@ -144,8 +156,20 @@ func _run() -> void:
 			await RenderingServer.frame_post_draw
 			var im := root.get_texture().get_image()
 			im.convert(Image.FORMAT_RGB8)
+			if str(opt.close) != "":
+				var f: Node3D = w.stage3d.figures[str(opt.who)]
+				var eye: Camera3D = w.stage3d.cam
+				var top := eye.unproject_position(f.to_global(Vector3(0, float(f.height) * 1.02, 0)))
+				var foot := eye.unproject_position(f.to_global(Vector3.ZERO))
+				var k2 := float(im.get_height()) / eye.get_viewport().get_visible_rect().size.y
+				var high := (foot.y - top.y) * float(opt.close) * k2
+				var mid := Vector2(top.x, top.y + float(foot.y - top.y) * 0.02) * k2
+				im = im.get_region(Rect2i(int(mid.x - high * 0.667), int(mid.y - high * 0.06), int(high * 1.333), int(high)))
+				box.y = box.x * 3 / 4
+				if k == 0:
+					sheet = Image.create(box.x * times.size(), box.y, false, Image.FORMAT_RGB8)
 			im.resize(box.x, box.y, Image.INTERPOLATE_LANCZOS)
 			sheet.blit_rect(im, Rect2i(Vector2i.ZERO, box), Vector2i(box.x * k, 0))
-		sheet.save_png("%s/%s.png" % [opt.out, s[0]])
+		sheet.save_png("%s/%s%s.png" % [opt.out, s[0], "" if str(opt.levels) == "" else "_" + str(opt.skill)])
 		print("shot ", s[0])
 	quit()

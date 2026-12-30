@@ -104,6 +104,10 @@
 
 棋盘棋子、相机、暗房台子和四张黑白照片是代码搭的（`toys3d.gd`）。棋谱是 `tools/art/xiangqi.py` 自己下出来的，没抄现成的谱。
 
+### 高手画板上的油画 → `client/art/paintings/*.jpg`（`tools/art/paintings/make.py`）
+
+拿游戏自己的场景截图（花海、漓江，`tools/shots/scene3d.gd` 拍的）抹成笔触，没用外头的图。
+
 ### 天空
 
 没有放进游戏。16 个地方的全景照片拿来定 [SCENE_CRAFT.md](SCENE_CRAFT.md) 里七个数的范围。游戏里的云是 `tools/art/build_clouds.py` 算出来的。

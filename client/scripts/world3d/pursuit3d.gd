@@ -4,6 +4,7 @@ extends RefCounted
 ## 生手慢、老看着手、常出错；熟手快、敢闭着眼、花样多。f.skill 是手上几分功夫（0 到 1），stage3d 喂。
 ## 名字挂在 daily3d.gd 的 LIVE 上，和别的日常走同一条路；家什在 gear3d.gd。
 const Gear := preload("res://scripts/world3d/gear3d.gd")
+const Rank := preload("res://scripts/world3d/rank3d.gd")
 const Music := preload("res://scripts/world3d/music3d.gd")
 const Birdie := preload("res://scripts/world3d/birdie3d.gd")
 const Study := preload("res://scripts/world3d/study3d.gd")
@@ -301,14 +302,19 @@ func _pore(p: Dictionary, t: float, dir: int) -> void:
 	var breath := sin(t * 1.45)
 	f._bend(p, (0.20 if desk else 0.13) + 0.010 * breath, 0.025 * sin(t * 0.31), 0.022 * sin(t * 0.23 + 1.0), 0.0)
 	_add(p, "neck", Vector3(0.24 + 0.03 * sin(t * 0.52), -fd * 0.05, 0.035 * sin(t * 0.41)))
-	var wd: float = float(s.hr) * 0.86
-	var far := 0.25 if _old() else 0.215        # 老花眼，书端得远
+	var raw := Rank.raw(f.skill)
+	var sure := Rank.sure(f.skill)
+	Rank.bearing(f, p, 1.0 + (0.0 if desk else 0.45) * raw)
+	var wd: float = float(s.hr) * (0.86 + 0.06 * raw)
+	var far := (lerpf(0.25, 0.215, sure) if _old() else 0.215)        # 老花眼，书端得远
 	var at: Vector3 = f._on_chest(Vector3(0, -float(s.torso) * 0.10, far * H))
-	var tilt := 0.80
+	at += Vector3(0.022 * sure, 0.050 * raw - 0.012 * sure, -0.045 * raw - 0.030 * sure) * H * (0.0 if desk else 1.0)      # 生手把书举到鼻子跟前
+	var tilt := 0.80 - 0.45 * raw
 	if desk:
 		var k := maxf(f.scale.x, 0.01)
 		at = Vector3(0, float(f.place.table) / k + 0.058 * H, maxf(float(f.place.get("edge", 0.2)) / k + 0.060 * H, 0.20 * H))
-		tilt = 0.72
+		tilt = 0.72 - 0.30 * raw
+		p.own_pile_read = Transform3D(Basis(Vector3.UP, 0.25), Vector3(-0.225 * H, float(f.place.table) / k + 0.002, at.z + 0.060 * H))
 	# 翻页：读得快的五秒多，生手八九秒。每一页长短不一样
 	var T := lerpf(8.6, 5.6, f.skill)
 	var page := int(floorf(t / T))
@@ -328,6 +334,11 @@ func _pore(p: Dictionary, t: float, dir: int) -> void:
 	var rot := Vector3(lerpf(tilt, 0.05, hug), 0, 0)
 	for sg: float in [1.0, -1.0]:
 		f._hand(p, sg, at + Vector3(sg * wd, -0.028 * H, 0.0), Vector3(-sg * 0.45, 0.55, 0.70), Vector3(-sg * 0.35, 0.80, -0.50), Vector3(sg * 0.8, -1.0, -0.1), "palm", "cup")
+	if not desk and sure > 0.02:
+		# 高手一只手托着就看，另一只手插在兜里，翻页才拿出来
+		f._hand(p, 1.0, at + Vector3(0.012 * H, -0.050 * H, 0.012 * H), Vector3(-0.75, 0.35, 0.55), Vector3(0.0, 0.85, -0.50), Vector3(0.8, -1.0, -0.1), "palm", "cup")
+		if e < 0.02 and lift < 0.02:
+			f._pocket(p, -1.0)
 	if lift > 0.01:
 		_to(p, -1.0, lift, at + Vector3(lerpf(-wd, wd * 0.55, over), 0.02 * H + 0.05 * H * sin(over * PI), -0.02 * H), Vector3(0.45, 0.35, 0.80), Vector3(0.35, -0.75, 0.2), Vector3(-0.8, -1.0, -0.1), "pinch", "pinch")
 	p.leaf = over if lift > 0.35 and over > 0.01 and over < 0.99 else -1.0
@@ -454,14 +465,22 @@ func _strum(p: Dictionary, t: float, dir: int) -> void:
 	var pulse := exp(-3.2 * fposmod(b, 1.0))
 	var groove := lerpf(0.35, 1.0, f.skill)
 	var quiet := maxf(e if what in ["flub", "tune"] else 0.0, 0.0)
+	var raw := Rank.raw(f.skill)
+	var sure := Rank.sure(f.skill)
 	f._bend(p, 0.13 + 0.030 * pulse * groove, -0.05 + 0.035 * sin(b * PI * 0.5) * groove, 0.030 * sin(b * PI * 0.5) * groove, 0.0)
+	Rank.bearing(f, p, 1.0)
 	# 琴：腰卡在右腿上，琴颈往左上挑、往前让一点，琴面略朝上
 	var at := Vector3(-0.040 * H, _lap(p) + 0.098 * H, 0.150 * H)
-	var rot := Vector3(-0.14, -0.30, -1.16 + 0.02 * sin(b * PI * 0.5) * groove)
+	# 生手把琴放平了、往上翻着，好看见左手按哪；熟手琴颈挑得高，琴面立着
+	at += Vector3(0.0, -0.006 * raw + 0.012 * sure, 0.012 * raw) * H
+	var rot := Vector3(-0.14 - 0.24 * raw + 0.06 * sure, -0.30, -1.16 - 0.20 * raw * (1.0 - (e if what == "tune" else 0.0)) + 0.22 * sure + 0.02 * sin(b * PI * 0.5) * groove)
 	var g := Basis.from_euler(rot)
 	p.prop = "guitar"
 	p.prop_at = at
 	p.prop_rot = rot
+	if sure > 0.5:
+		var top: Vector3 = f._on_chest(f.j.sh_l.position + f.j.cl_l.position + Vector3(-0.034, 0.026, 0.004) * H)
+		p.own_strap = [top, at + g * (Vector3(0.016, Gear.JOINT - 0.004, 0.0) * H), Vector3(0.25, 0.25, 1.0)]
 	# 右手：正拍往下，反拍往上；哪几下是空扫，一小节一个花样
 	var sweep := cos(b * TAU)
 	var ghost: float = [1.0, 0.35, 1.0, 1.0, 0.35, 1.0, 1.0, 1.0][int(floorf(b * 2.0)) % 8]
@@ -671,14 +690,19 @@ func _draw(p: Dictionary, t: float, dir: int) -> void:
 	var v := fmod(t, T)
 	var prog := clampf((v - 1.5) / (T - 12.0), 0.0, 1.0)
 	var fresh := _beat(v, 0.0, 0.3, 0.9, 1.5) if n > 0 else 0.0
+	var raw := Rank.raw(f.skill)
+	var sure := Rank.sure(f.skill)
 	var eye_y: float = f._on_head(Vector3.ZERO).y
 	# 画架在左边的时候右手要横过身子去够，挪近两指
 	var easel := Vector3(side * 0.290 * H, eye_y - 0.085 * H, 0.255 * H) if side < 0.0 else Vector3(0.268 * H, eye_y - 0.090 * H, 0.236 * H)
 	var turn := side * 1.45
 	p.own_easel = easel
 	p.easel_turn = turn
+	prog = Rank.shown(f.skill, prog)
 	p.easel_prog = prog * (1.0 - fresh)
-	p.easel_pick = (n + (0 if f.role == "qing" else 1)) % 2 if not _kid() else 2
+	p.easel_pick = Rank.subject(f.skill, n + (0 if f.role == "qing" else 1), _kid())
+	if absf(f.skill - 0.5) > 0.1:
+		p.own_done = Transform3D(Basis(Vector3.UP, side * 0.35), Vector3(side * 0.500 * H, 0.0, 0.330 * H))
 	var g := Basis(Vector3.UP, turn)
 	# 笔落在哪：先走铅笔稿（满纸找线），再一层层铺色（左右来回抹），最后点细处
 	var lay := smoothstep(0.24, 0.30, prog)
@@ -696,7 +720,10 @@ func _draw(p: Dictionary, t: float, dir: int) -> void:
 	f._bend(p, 0.10 + 0.012 * sin(t * 1.4), side * 0.20 + 0.05 * spot.x * side, 0.02 * sin(t * 0.33), 0.0)
 	# 身子跟着笔走：画到哪边往哪边倾；铺大色退开一点，抠细处凑上去，隔几秒挪一回
 	f._bend(p, 0.045 * fine - 0.030 * lay * (1.0 - fine) + 0.060 * f._now_and_then(3.6, 3.0) - 0.35 * spot.y, 0.055 * f._now_and_then(4.4, 5.0), 0.045 * f._now_and_then(4.0, 7.0) - 0.40 * spot.x, 0.0)
-	var hold := nib + (g * Vector3(-side * 0.020, -0.026, -0.052) + Vector3(0, 0, -0.004)) * H
+	# 生手凑到纸跟前，捏着笔头描；熟手坐得直，捏着笔杆后半截，拿胳膊画
+	Rank.bearing(f, p, 1.0 - 0.35 * sure)
+	f._bend(p, 0.18 * raw - 0.02 * sure, side * 0.06 * raw, 0.0, 0.2)
+	var hold := nib + (g * Vector3(-side * 0.020, -0.026, -0.052) * lerpf(lerpf(1.0, Rank.GRIP[0], raw), Rank.GRIP[2], sure) + Vector3(0, 0, -0.004)) * H
 	f._hand(p, -1.0, hold, Vector3(side * 0.42, 0.30, 0.85), Vector3(0.55, -0.70, -0.10), Vector3(-1.0, -1.0, 0.0), "pinch", "pinch")
 	# 调色板：搁在左胳膊弯前头，端平
 	var plate := Vector3(0.105 * H, _lap(p) + 0.080 * H, 0.150 * H) if side < 0.0 else Vector3(0.070 * H, _lap(p) + 0.062 * H, 0.165 * H)
@@ -1332,13 +1359,16 @@ func _rally(p: Dictionary, t: float, dir: int) -> void:
 	var live := 1.0 - held
 	var deep := _beat(c, 0.50, 0.80, 0.84, 1.0)
 	var skirt: bool = f.hem != null and float(f.hem.thick) > 0.0
-	var wide := 1.15 if skirt else 1.75
+	# 生手直挺挺站着，两脚并着，胳膊夹着；高手扎得低、站得开，身子往前压
+	var raw := Rank.raw(f.skill)
+	var sure := Rank.sure(f.skill)
+	var wide := (1.15 if skirt else 1.75) * (1.0 - 0.45 * raw + 0.22 * sure)
 	p.yaw = dir * deg_to_rad(84.0) if pair else f._facing(dir * deg_to_rad(76.0))      # 几乎侧着：台子横在画面里，挡不住人
 	p.hips = Vector3(0.05, near * (0.24 * hips - 0.10 * send) * live * (1.0 + 0.4 * big), 0.0)
 	p.x = near * hh * (0.30 * hips - 0.22 * send) * live
-	var crouch := (0.052 + 0.024 * deep * live + 0.030 * big) * (0.65 if skirt else 1.0) * (1.0 - 0.6 * held) * (0.6 if _old() else 1.0)
+	var crouch := (0.052 + 0.024 * deep * live + 0.030 * big) * (0.65 if skirt else 1.0) * (1.0 - (0.6 - 0.35 * sure) * held) * (0.6 if _old() else 1.0) * (1.0 - 0.85 * raw + 1.1 * sure)
 	f._plant(p, [[near, Vector3(near * hh * wide * 0.80, 0, -0.050 * H), 0.10 * maxf(send, 0.0) * live, 0.30], [-near, Vector3(-near * hh * wide * 0.80, 0, 0.040 * H), 0.0, 0.20]], 0.985, crouch * L)
-	f._bend(p, 0.25 * (1.0 - 0.7 * held) + 0.05 * deep, near * (0.42 * wind - 0.30 * send) * live * (1.0 + 0.4 * big), near * 0.05 * wind * live, -0.35)
+	f._bend(p, (0.25 - 0.20 * raw + 0.18 * sure) * (1.0 - (0.7 - 0.35 * sure) * held) + 0.05 * deep, near * (0.42 * wind - 0.30 * send) * live * (1.0 + 0.4 * big), near * 0.05 * wind * live, -0.35)
 	_add(p, "neck", Vector3(0.0, -near * (0.40 * wind - 0.24 * send) * live - float(dir) * 0.52, 0.0))      # 身子转，眼睛和头还对着球；脸往镜头让一点
 	# 球：碰拍 → 碰墙 → 落台 → 回到拍上
 	var r := Gear.PING * H
@@ -1380,6 +1410,13 @@ func _rally(p: Dictionary, t: float, dir: int) -> void:
 			ball.y += 0.035 * H * 4.0 * q * (1.0 - q)
 	var off: Vector3 = f._on_chest(Vector3(-near * 0.115 * H, -0.075 * H, (0.150 + 0.030 * wind) * H))      # 不拿拍的手抬在身前，跟着转
 	var off_way := [Vector3(near * 0.30, 0.15, 0.90), Vector3(near * 0.35, -0.80, 0.2)]
+	if raw > 0.02:
+		off = off.lerp(f._on_hips(Vector3(-near * hh * 1.55, -0.040 * H, 0.030 * H)), raw)      # 空着的手不知道往哪搁，垂着
+		off_way = [Vector3(near * 0.30, 0.15, 0.90).lerp(Vector3(-near * 0.10, -1.0, 0.15), raw), Vector3(near * 0.35, -0.80, 0.2).lerp(Vector3(near * 1.0, 0.0, 0.0), raw)]
+		for sg: float in [1.0, -1.0]:
+			_add(p, "cl_l" if sg > 0.0 else "cl_r", Vector3(0, 0, sg * 0.15 * raw))
+	if sure > 0.5:
+		p.own_bands = true
 	var eye := ball
 	p.smile = 0.25 + 0.30 * f.skill
 	p.brow_knit = 0.22 * (1.0 - f.skill) + 0.2 * deep * live
@@ -1450,6 +1487,10 @@ func _rally(p: Dictionary, t: float, dir: int) -> void:
 	p.prop_way = Basis(a.cross(n), a, n)
 	if not pair:
 		p.own_board = Vector3(0, 0, BOARD_Z * H)
+		if raw > 0.5:
+			p.own_pile_ball = Transform3D(Basis.IDENTITY, Vector3(-near * 0.230, 0.0, 0.020) * H)
+		elif sure > 0.5:
+			p.own_pile_ball = Transform3D(Basis(Vector3.UP, near * PI * 0.5), Vector3(-near * 0.165, Gear.TABLE.y, BOARD_Z + 0.075) * H)
 	elif lead:
 		var v := across.origin * Vector3(1, 0, 1)
 		p.own_table = Transform3D(Basis(Vector3.UP, atan2(v.x, v.z)) * Basis.from_scale(Vector3(1, 1, maxf(v.length() - 2.0 * BOARD_Z * H, 0.3))), v * 0.5)

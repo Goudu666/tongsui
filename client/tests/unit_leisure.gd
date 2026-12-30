@@ -103,7 +103,9 @@ func _touch() -> void:
 					"tray":
 						var stick: Node3D = f.props.get("tongs")
 						if stick != null and stick.visible:
-							_note(off, "夹子尖离照片", (stick.transform * (Vector3(0, -0.076, 0) * H)).distance_to(how.last.bite))
+							# 纸提在半空挪的时候，纸和夹子一块儿跟着姿势过渡，比刚算出来的地方晚一两帧：和画出来的那张纸比
+							var paper: Vector3 = f._pose.prop_at if how.last.dip < 0 and f.props.has("print") and (f.props.print as Node3D).visible else how.last.bite
+							_note(off, "夹子尖离照片", (stick.transform * (Vector3(0, -0.076, 0) * H)).distance_to(paper))
 			for k: String in off:
 				var list: Array = off[k]
 				list.sort()

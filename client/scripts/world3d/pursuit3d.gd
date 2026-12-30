@@ -13,7 +13,8 @@ const Leisure := preload("res://scripts/world3d/leisure3d.gd")
 const Ink := preload("res://scripts/world3d/ink3d.gd")
 const Ballroom := preload("res://scripts/world3d/ballroom3d.gd")
 const Pad := preload("res://scripts/world3d/pad3d.gd")
-const ALL := ["pore", "strum", "keys", "draw", "laps", "juggle", "dribble", "rally", "birdie", "sing", "lead", "score", "huqin", "recite", "chalk", "tell", "lab", "pen", "mural", "wok", "dough", "soup", "garden", "prune", "repot", "mason", "filing", "till", "books", "ward", "board", "lens", "tray", "waltz", "sway", "ink", "water", "pad"]
+const Curtain := preload("res://scripts/world3d/curtain3d.gd")
+const ALL := ["pore", "strum", "keys", "draw", "laps", "juggle", "dribble", "rally", "birdie", "sing", "lead", "score", "huqin", "recite", "chalk", "tell", "lab", "pen", "mural", "wok", "dough", "soup", "garden", "prune", "repot", "mason", "filing", "till", "books", "ward", "board", "lens", "tray", "waltz", "sway", "ink", "water", "pad", "show"]
 
 ## 花样：名字 → [几秒, 生手多常来, 熟手多常来]。加一出：这儿写一行，再在那件事里写 `"名字":` 怎么摆
 const DECK := {
@@ -26,6 +27,7 @@ const DECK := {
 	"birdie": {},
 	"waltz": {},
 	"sway": {},
+	"show": {},
 	"pad": {"miss": [3.4, 1.8, 0.2], "combo": [3.6, 0.1, 1.7], "wipe": [2.8, 0.9, 0.8]},
 	"dribble": {"cross": [5.0, 0.4, 1.6], "low": [4.4, 0.5, 1.3], "spin": [5.6, 0.1, 1.2], "wipe": [4.2, 1.4, 0.6], "slip": [3.2, 1.6, 0.1], "shoot": [5.7, 0.7, 1.9]},
 	"rally": {"serve": [3.0, 1.0, 1.2], "bounce": [4.6, 1.2, 0.9], "wipe": [3.6, 0.8, 0.8], "miss": [3.8, 2.0, 0.1], "smash": [2.6, 0.0, 1.6]},
@@ -73,6 +75,7 @@ var trades: Trades
 var leisure: Leisure
 var ballroom: Ballroom
 var pad: Pad
+var curtain: Curtain
 var ink: Ink
 var _plan := {}          ## 哪件事 → 排好的花样 [[从第几秒, 几秒, 名字], …]，只留眼前这几出
 var _dice := RandomNumberGenerator.new()
@@ -90,6 +93,7 @@ func _init(figure: Node3D) -> void:
 	leisure = Leisure.new(figure, self)
 	ballroom = Ballroom.new(figure, self)
 	pad = Pad.new(figure, self)
+	curtain = Curtain.new(figure, self)
 	ink = Ink.new(figure, self)
 
 
@@ -117,6 +121,9 @@ func play(p: Dictionary, what: String, t: float, dir: int) -> void:
 		return
 	if what in Pad.ALL:
 		pad.play(p, t, dir)
+		return
+	if what in Curtain.ALL:
+		curtain.play(p, t, dir)
 		return
 	if what == "birdie":
 		birdie.play(p, t, dir)
@@ -687,6 +694,8 @@ func _draw(p: Dictionary, t: float, dir: int) -> void:
 	var nib := easel + g * (Vector3(spot.x, spot.y, -0.004 - off) * H)
 	var done := smoothstep(0.985, 1.0, prog)
 	f._bend(p, 0.10 + 0.012 * sin(t * 1.4), side * 0.20 + 0.05 * spot.x * side, 0.02 * sin(t * 0.33), 0.0)
+	# 身子跟着笔走：画到哪边往哪边倾；铺大色退开一点，抠细处凑上去，隔几秒挪一回
+	f._bend(p, 0.045 * fine - 0.030 * lay * (1.0 - fine) + 0.060 * f._now_and_then(3.6, 3.0) - 0.35 * spot.y, 0.055 * f._now_and_then(4.4, 5.0), 0.045 * f._now_and_then(4.0, 7.0) - 0.40 * spot.x, 0.0)
 	var hold := nib + (g * Vector3(-side * 0.020, -0.026, -0.052) + Vector3(0, 0, -0.004)) * H
 	f._hand(p, -1.0, hold, Vector3(side * 0.42, 0.30, 0.85), Vector3(0.55, -0.70, -0.10), Vector3(-1.0, -1.0, 0.0), "pinch", "pinch")
 	# 调色板：搁在左胳膊弯前头，端平

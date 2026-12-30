@@ -140,6 +140,10 @@ func _board(p: Dictionary, t: float, dir: int) -> void:
 	var far := clampf(((on * (dest * B)).z - c.z) / (0.084 * B), -1.0, 1.0) * act
 	var leggy := clampf((float(f._hip_y) / H - 0.51) / 0.05, 0.0, 1.0)
 	f._bend(p, 0.24 + (0.15 + 0.11 * far + 0.10 * leggy * maxf(far, 0.0)) * act, near * 0.05 * act, 0.0, -0.10)
+	# 琢磨的时候身子不是钉着的：凑过去看一处，坐直了再看全盘，隔几秒换一换；刚走完一步往后让一让
+	var muse := (1.0 - act) * (1.0 - e)
+	var relax := _beat(float(now.u), 0.1, 0.9, 2.2, 3.4) if going and not mine and mate != null and k > 0 else 0.0
+	f._bend(p, muse * (0.085 * f._now_and_then(3.4, 3.0) - 0.07 * relax), muse * 0.10 * f._now_and_then(4.3, 5.0), muse * 0.055 * f._now_and_then(3.9, 7.0), 0.0)
 	_add(p, "neck", Vector3(0.16 - 0.05 * act, 0.0, 0.0))
 	var cell: Vector3 = on * ((dest if mine and a > 0.6 else (next.at[next.who] if going and a > TAP else Vector3.ZERO)) * B)
 	p.look = Vector2(clampf((cell.x - c.x) / (0.30 * H), -0.4, 0.4), -0.60)

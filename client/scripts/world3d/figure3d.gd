@@ -14,6 +14,7 @@ const Friend := preload("res://scripts/world3d/friend3d.gd")
 const BODY := preload("res://shaders/3d/figure.gdshader")
 const FACE := preload("res://shaders/3d/figure_face.gdshader")
 const HAIR := preload("res://shaders/3d/figure_hair.gdshader")
+const Goggles := preload("res://scripts/world3d/goggles3d.gd")
 const LINE := preload("res://shaders/3d/figure_line.gdshader")
 const LINE_SOLID := preload("res://shaders/3d/figure_line_solid.gdshader")
 static var _solid := false     ## 描边这会儿用的是哪一份（solid_lines）
@@ -117,6 +118,7 @@ func build(p_role: String, p_stage: String, p_look: Dictionary = {}) -> void:
 	hair = null
 	hem = null
 	bag = null
+	goggles = null
 	if bool(model.meta.get("human", false)):
 		_assemble_human(model)
 	else:
@@ -626,6 +628,22 @@ func _assemble_human(m: Dictionary) -> void:
 		var worn := _mesh(j.head, m.extra.mesh, own)
 		worn.name = "extra"
 		worn.basis = (_twist.head as Basis).inverse().scaled(Vector3.ONE * big * k)
+	if _fit.flat and wearing.ends_with("_swim") and not m.hair.is_empty():
+		var at := Vector3.ZERO            # 头的关节在模型里的位置
+		for b: String in ["root", "hips", "spine", "chest", "neck", "head"]:
+			at += Vector3(meta.joints[b][0], meta.joints[b][1], meta.joints[b][2])
+		var tint := _toon(Color.WHITE)
+		var cols := PackedVector3Array()
+		cols.resize(16)
+		cols.fill(_vec("#23262E"))
+		cols[0] = _vec("#1E8F80" if role == "qing" else "#D9485F")
+		tint.set_shader_parameter("pal", cols)
+		tint.set_shader_parameter("prop", 0.0)
+		goggles = Goggles.new()
+		goggles.name = "goggles"
+		goggles.basis = (_twist.head as Basis).inverse().scaled(Vector3.ONE * big * k)
+		(j.head as Node3D).add_child(goggles)
+		goggles.fit(wearing, _worn.white[0].mesh, _worn.head[0].mesh, m.hair.mesh, at, tint)
 	if mats.has("cloth"):
 		hem = Hem.new()
 		hem.mat = mats.cloth

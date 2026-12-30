@@ -61,6 +61,8 @@ const SHOTS := [
 	["waltzy", "compound", 1500, 1000, "young", "autumn", 90, "square_dance", "square_dance", "dn_two"],
 	["waltzk", "park", 2950, 960, "childhood", "spring", 90, "square_dance", "square_dance", "dn_two"],
 	["sway", "nook", 1100, 1200, "old", "winter", 90, "square_dance", "square_dance", "dn_slow"],
+	["bows", "park", 2950, 1130, "young", "summer", 90, "square_dance", "square_dance", "dn_stage"],
+	["bow", "park", 2950, 1130, "middle", "summer", 200, "square_dance", "", "dn_stage"],
 	["pad", "compound", 1500, 1000, "teen", "summer", 230, "study", "study", "dn_pad"],
 ]
 var opt := {"out": "/tmp/pu", "only": "", "at": "3,6,9", "wide": "960", "skill": "", "push": "0"}

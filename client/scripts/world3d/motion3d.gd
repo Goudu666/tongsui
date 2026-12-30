@@ -135,6 +135,7 @@ var _crisp := false              ## 这会儿演的是定好了时间的关键�
 var _turn_u := -1.0              ## 原地转身转到几成；-1 没在转
 var _turn_yaw := 0.0
 var hem: RefCounted = null       ## 大衣下摆和裤脚（hem3d.gd）；没有布料模拟的旧衣服没有
+var goggles: Node3D = null       ## 泳镜（goggles3d.gd）：只有换了泳衣才有
 var bag: RefCounted = null       ## 随身带的东西（carry3d.gd）；没有的人是 null
 var hair: RefCounted = null      ## 发片头发怎么垂（hair3d.gd）；旧模型没有
 var skin_mat: ShaderMaterial = null   ## 日漫脸的皮肤：脸红、头朝哪每帧喂给它
@@ -1481,6 +1482,8 @@ func _unlike(p: Dictionary) -> void:
 	var r: PackedFloat32Array = _life.at("wait2", "gangly", _life_t, _seed)
 	var m := _mirror
 	var chest := Vector3(r[5], m * r[6], m * r[7]) * 0.30
+	if chest.x < 0.0:      # 站着能往后仰，走着不会：往后的那一半收小，不然有的人一走路上身就仰着
+		chest.x *= 0.45
 	_add(p, "spine", chest * 0.5)
 	_add(p, "chest", chest * 0.5)
 	_add(p, "head", Vector3(r[8], m * r[9], m * r[10]) * 0.12)

@@ -116944,7 +116944,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 1.5,
+  "weight": 0.9,
   "where": null,
   "when": null,
   "hint": null,
@@ -117026,7 +117026,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 1.5,
+  "weight": 0.9,
   "where": null,
   "when": null,
   "hint": null,
@@ -117108,7 +117108,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 1.5,
+  "weight": 0.9,
   "where": null,
   "when": null,
   "hint": null,
@@ -117190,7 +117190,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 1.5,
+  "weight": 0.9,
   "where": null,
   "when": null,
   "hint": null,
@@ -117274,7 +117274,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 1.5,
+  "weight": 0.9,
   "where": null,
   "when": null,
   "hint": null,
@@ -117357,7 +117357,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
   "kind": "solo",
   "stage": "middle",
   "seasons": [],
-  "weight": 1.5,
+  "weight": 0.9,
   "where": null,
   "when": null,
   "hint": null,
@@ -160287,7 +160287,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "6b234619ab33",
+ "version": "726c12ad4cda",
  "drama": {
   "recall": {
    "letter": {

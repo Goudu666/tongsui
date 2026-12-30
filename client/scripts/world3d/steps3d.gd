@@ -8,14 +8,18 @@ const SIDE := 17
 const HOP := 0.018       ## 蹦起来最多离地几分之几身高
 const CHANGE := 0.45     ## 换一段的时候两段叠几秒
 static var _takes := {}
-static var _rate := 30.0
 static var _n := 0
 
-## 谁按什么次序跳：[哪一段, 连着跳几圈, 快慢]
+## 几段舞原来各有各的快慢，踩不到一支曲子上：都拉到一拍 BEAT 秒，每一段从落拍的那一格起跳。
+## 曲子（tools/audio/songs/waltz.py 的 jive）和 audio/leisure_sound.gd 照着这个数
+const BEAT := 0.375
+## 一圈几拍、头一拍落在第几格（量的是手脚停住的那一格）
+const BEATS := {"twist": [5, 0.0], "charleston": [8, 1.2], "kick": [10, 6.2], "groove": [4, 9.1], "chicken": [8, 4.1]}
+## 谁按什么次序跳：[哪一段, 连着跳几圈]
 const SET := {
-	"childhood": [["chicken", 2, 1.0], ["twist", 4, 1.08], ["kick", 3, 1.0], ["groove", 3, 1.05]],
-	"teen": [["twist", 5, 1.0], ["charleston", 3, 0.92], ["groove", 4, 1.0], ["chicken", 1, 1.0], ["kick", 4, 1.0]],
-	"young": [["groove", 4, 0.95], ["charleston", 4, 0.90], ["twist", 5, 0.96], ["kick", 4, 0.95]],
+	"childhood": [["chicken", 2], ["twist", 4], ["kick", 3], ["groove", 3]],
+	"teen": [["twist", 5], ["charleston", 3], ["groove", 4], ["chicken", 1], ["kick", 4]],
+	"young": [["groove", 4], ["charleston", 4], ["twist", 5], ["kick", 4]],
 }
 
 var f: Node3D
@@ -26,7 +30,6 @@ static func ready() -> void:
 	if not _takes.is_empty():
 		return
 	var all: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PATH))
-	_rate = float(all.rate)
 	_n = (all.parts as Array).size()
 	for name: String in all.takes:
 		var one: Dictionary = all.takes[name]
@@ -59,21 +62,22 @@ func play(p: Dictionary, t: float, big := 1.0) -> void:
 	var next: Array = list[(i + 1) % list.size()]
 	var over := smoothstep(_long(now) - CHANGE, _long(now), u)
 	_row.fill(0.0)
-	_mix(now[0], u * float(now[2]), 1.0 - over)
+	_mix(now[0], u, 1.0 - over)
 	if over > 0.0:
-		_mix(next[0], (u - _long(now)) * float(next[2]), over)
+		_mix(next[0], u - _long(now), over)
 	_put(p, big)
 
 
 func _long(one: Array) -> float:
-	return float(_takes[one[0]].n) / _rate * float(one[1]) / float(one[2])
+	return float(BEATS[one[0]][0]) * BEAT * float(one[1])
 
 
 func _mix(name: String, t: float, w: float) -> void:
 	var take: Dictionary = _takes[name]
 	var n: int = take.n
 	var rows: PackedFloat32Array = take.rows
-	var q := fposmod(t * _rate, float(n))
+	var beat: Array = BEATS[name]
+	var q := fposmod(float(beat[1]) + t / (float(beat[0]) * BEAT) * n, float(n))
 	var i := int(q)
 	var u := q - i
 	var k := i * _n

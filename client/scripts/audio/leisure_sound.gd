@@ -6,7 +6,7 @@ extends RefCounted
 ##   毛笔字   一笔下去，笔毛蹭着纸响一下；蘸墨舔笔；写完抽纸
 ##   地书   杆笔拖过石板，桶里蘸水，写完一个退两步
 ##   慢三步、慢晃   放那支三拍子的曲子（tools/audio/songs/waltz.py），曲子踩着他们的步子：起步那一拍从头放，跳得慢就放得慢
-##   跟着收音机扭   快四，一步一拍；十几二十岁的跳的是另一套（steps3d.gd 真人跳的，各有各的快慢），对不上拍，不放
+##   跟着收音机扭   快四，一步一拍；十几二十岁的跳扭扭舞、查尔斯顿（steps3d.gd），放一支老摇滚
 ##   踩跳舞毯   电子舞曲，一拍踩一下；快中慢三版，手生的放慢的
 ## 照「真干了几秒」走，和 trade_sound.gd 一样；笔落没落、子捏没捏直接看那边的 last。几秒一轮、第几成干什么和那三个文件是同一份数（unit_work_sound.gd 会拦）；
 ## 写哪几个字、一笔几秒从小人手上那支笔（pursuit.ink）读，这边不引用 world3d
@@ -24,6 +24,8 @@ const SLOWER := 0.82                    ## 一拍比这长，换慢的那一版
 const TUNE_DB := -5.0
 const FOX := "radio_fox"
 const FOX_LONG := 64.0 / 1.55           ## 十六小节，一拍一步（daily3d.gd 的 _dance，一秒 1.55 步）
+const JIVE := "radio_jive"
+const JIVE_LONG := 64.0 * 0.375         ## 十六小节，一拍几秒是 steps3d.gd 的 BEAT
 const FOX_WAYS := ["dn_radio", "dn_teach", "dn_count"]    ## 广场上、舞厅里有喇叭放着别的，不算
 const PAD := {"pad_fast": 0.50, "pad_mid": 0.58, "pad_slow": 0.70}    ## 录音里一拍几秒，六十四拍一圈
 const PAD_BEATS := 64.0
@@ -218,9 +220,9 @@ static func embraced(fig: Object) -> bool:
 	return float(fig.call("_everyday").pursuit.ballroom.get("since")) >= 0.0
 
 
-## 一个人跟着收音机扭，拍子对得上的那一种
+## 一个人跟着收音机扭，放得出曲子的那几种
 static func trots(fig: Object, way: String) -> bool:
-	return way in FOX_WAYS and str(fig.get("stage")) in ["middle", "old"]
+	return way in FOX_WAYS
 
 
 ## 脚步擦着地；回来的是曲子该放哪条、放到第几秒、放多快：[哪条, 第几秒, 几倍]，还没起步是 []
@@ -234,7 +236,7 @@ func dance(r: String, what: String, mine: bool, g: float, fig: Object, st: Dicti
 		return pad(beat, one)
 	if what == "dance":
 		var clock := float(fig.get("duo_t"))
-		return fox(clock if clock >= 0.0 else float(fig.get("loop_t")))
+		return radio(clock if clock >= 0.0 else float(fig.get("loop_t")), str(fig.get("stage")) in ["middle", "old"])
 	var last: Dictionary = fig.call("_everyday").pursuit.ballroom.last
 	if last.is_empty():
 		return []
@@ -260,8 +262,8 @@ static func pad(beat: float, one: float) -> Array:
 	return [best, fposmod(beat, PAD_BEATS) * float(PAD[best]), float(PAD[best]) / one]
 
 
-static func fox(clock: float) -> Array:
-	return [FOX, fposmod(clock, FOX_LONG), 1.0]
+static func radio(clock: float, slow: bool) -> Array:
+	return [FOX, fposmod(clock, FOX_LONG), 1.0] if slow else [JIVE, fposmod(clock, JIVE_LONG), 1.0]
 
 
 ## 一轮 long 秒里走到第 u 秒，曲子该在哪

@@ -93,6 +93,7 @@ func _initialize() -> void:
 		w.free()
 		ears.free()
 	_shoot(f)
+	_radio(f)
 	_hands(f, motion)
 	_study_clock()
 	_chore_clock()
@@ -106,6 +107,28 @@ func _initialize() -> void:
 	if bad == 0:
 		print("✓ unit_work_sound：翻书、弹琴、画画、跑步、颠球、拍球、乒乓球、羽毛球、游泳、唱歌、二胡、写歌、炒菜修车写字这些手上的活都跟着手脚响")
 	quit(1 if bad else 0)
+
+
+## 跟着收音机扭：年轻的放老摇滚，中年往后放快四；台上跳的有台上的曲子，不放
+func _radio(f: Node3D) -> void:
+	for row: Array in [["young", "dn_radio", "radio_jive"], ["middle", "dn_radio", "radio_fox"], ["young", "dn_stage", ""]]:
+		var g := _build("qing", row[0])
+		var ears := Ears.new()
+		root.add_child(ears)
+		var w := Work.new()
+		w.audio = ears
+		w.ways = {"qing": row[1]}
+		root.add_child(w)
+		g.loop = LOOP["dance"]
+		g.live = "dance"
+		g.loop_t = 0.0
+		for i in int(3.0 / DT):
+			g.animate(DT)
+			w.watch({"qing": g}, "qing", {"qing": Vector2.ZERO}, {"qing": 1.0}, DT)
+		_need(w._tune_id == row[2], "%s 跳 %s 放的是「%s」，该是「%s」" % [row[0], row[1], w._tune_id, row[2]])
+		w.free()
+		ears.free()
+		g.free()
 
 
 ## 连投两个：拨出去两下、接回来两下，投的时候不拍
@@ -230,7 +253,10 @@ func _leisure_clock() -> void:
 	_need(daily.contains("2.1 if young else 1.55") and daily.contains("clock * bps"), "跟着收音机扭一秒几步改了，leisure_sound.gd 和 songs/waltz.py 要跟着改")
 	var fox := load("res://audio/sfx/%s.ogg" % Here.FOX) as AudioStream
 	_need(fox != null and absf(fox.get_length() - float(Here.FOX_LONG)) < 0.02, "快四那支不是正好六十四拍，接不上")
-	_need(is_equal_approx(Here.fox(Here.FOX_LONG + 2.0)[1], 2.0), "快四没踩着步子走")
+	_need(is_equal_approx(Here.radio(Here.FOX_LONG + 2.0, true)[1], 2.0), "快四没踩着步子走")
+	var Steps: GDScript = load("res://scripts/world3d/steps3d.gd")
+	var jive := load("res://audio/sfx/%s.ogg" % Here.JIVE) as AudioStream
+	_need(is_equal_approx(Here.JIVE_LONG, 64.0 * Steps.BEAT) and jive != null and absf(jive.get_length() - float(Here.JIVE_LONG)) < 0.02, "老摇滚那支不是正好六十四拍，或者 steps3d.gd 的快慢改了")
 	var pad: Dictionary = (load("res://scripts/world3d/pad3d.gd") as GDScript).get_script_constant_map()
 	_need(str(pad.PHRASES[0]).length() * 8 == int(Here.PAD_BEATS), "跳舞毯一句几拍改了，曲子要跟着改")
 	for one: float in [0.48, 0.54, 0.60, 0.66, 0.825]:

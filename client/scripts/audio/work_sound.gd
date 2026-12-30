@@ -690,7 +690,7 @@ func _dance_tune(at: Array, mine: bool, g: float, delta: float) -> void:
 		if s == null or float(at[1]) > s.get_length() - 1.0:
 			return
 		if s is AudioStreamOggVorbis:
-			(s as AudioStreamOggVorbis).loop = at[0] == Leisure.FOX or Leisure.PAD.has(at[0])
+			(s as AudioStreamOggVorbis).loop = at[0] in [Leisure.FOX, Leisure.JIVE] or Leisure.PAD.has(at[0])
 		_tune_id = at[0]
 		_tune.stream = s
 		_tune.volume_db = -20.0 if float(at[1]) > 0.5 else Leisure.TUNE_DB

@@ -3065,6 +3065,13 @@
    "loop": false,
    "bytes": 213737
   },
+  "sfx/radio_jive.ogg": {
+   "seconds": 24.0,
+   "lufs": -22.0,
+   "peak": -9.4,
+   "loop": false,
+   "bytes": 139278
+  },
   "sfx/seal.ogg": {
    "seconds": 0.7,
    "lufs": -17.9,

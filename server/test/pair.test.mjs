@@ -542,6 +542,69 @@ const pick = (s, r, i) => assert.equal(G("freeAskPick")(s, C, r, i), null);
 }
 console.log("✓ 两个人一起过自由日子：合做、打赌、搭把手、偷偷做一样");
 
+// ---------- 街坊、上班的事也轮得到；来问的时候「听 TA 的」 ----------
+{
+  // 两个真人各做各的一个钟头：街坊、家里、上班这些每二十分钟总得来一回，两个人的事照样来
+  const known = (s) => { G("folkSync")(s, C); for (const id in s.folk.who) for (const r of ROLES) G("folkTie")(s.folk, r, id).c = 40; return s; }; // 街坊都说得上话
+  let theirs = 0, ours = 0, folk = 0;
+  for (const sd of [11, 12, 13]) {
+    const s = known(two(25, "guitar", "read", sd)), at = { last: 0, id: "", n: { qing: 0, mei: 0 } };
+    let t = 0;
+    run(s, 3600, (x) => {
+      t += 0.2;
+      for (const r of ROLES) if (!x.free.who[r]) start(x, r, r === "qing" ? "guitar" : "read");
+      const k = x.free.knock;
+      if (!k) { at.id = ""; return false; }
+      if (at.id === k.id + k.role) return false;
+      at.id = k.id + k.role;
+      if (k.part === "pair") ours++;
+      else { theirs++; if (k.part === "folk") folk++; assert.ok(t - at.last < 1200, `隔了 ${Math.round((t - at.last) / 60)} 分钟才来一回别的`); at.last = t; assert.ok(k.may || k.def.options.length !== 3, "两样的都多一样听 TA 的"); }
+      G("freeAskPick")(x, C, k.role, at.n[k.role]++ % 2);
+      return false;
+    });
+  }
+  assert.ok(folk / 3 >= 2.5 && theirs / 3 >= 5 && ours / 3 >= 12, `一小时别的 ${theirs / 3} 回，两个人的 ${ours / 3} 回`);
+
+  const put = (r = "qing") => {
+    const s = known(two());
+    delete s.free.knock;
+    G("freeAskPut")(s, r, { id: "fa_tian_taste", who: "tian", text: "尝尝咸淡？", options: [{ label: "淡了", text: "又添了一勺盐。", mood: 6 }, { label: "正好", text: "你喝了一碗。", money: -5 }] }, "folk");
+    s.persons.qing.money = 0;
+    return s;
+  };
+  let s = put();
+  const v = J(G("freeAskView")(s, C));
+  assert.deepEqual(v.options.map((o) => o.split(" ")[0]), ["淡了", "正好", `听${NAMES.mei ?? s.persons.mei.name}的`]);
+  pick(s, "qing", 2);
+  assert.deepEqual([s.free.knock.role, s.free.knock.from], ["mei", "qing"]);
+  const w = J(G("freeAskView")(s, C));
+  assert.ok(w.from === "qing" && w.options.length === 2 && w.who === "tian" && w.text.endsWith("问你的主意：\n尝尝咸淡？"), "换 TA 看见，来的还是那位");
+  assert.match(G("freeAskPick")(s, C, "mei", 1), /兜里不够/, "花的是来问的那个人的钱");
+  s.persons.qing.needs.mood = s.persons.mei.needs.mood = 40;
+  const close = s.bond.close, mei = s.persons.mei.needs.mood;
+  pick(s, "mei", 0);
+  assert.ok(!s.free.knock && s.free.visit.role === "qing" && /说「淡了」。又添了一勺盐。/.test(s.free.visit.text));
+  assert.ok(s.persons.qing.needs.mood > 40 && s.persons.mei.needs.mood === mei, "算在来问的那个人头上");
+  assert.ok(s.bond.close > close && s.pair.heed.mei === 1 && said(s, "heed")[0].to === "mei" && said(s, "heed")[0].t.includes("听了你的"));
+  assert.ok(s.folk.asked.qing.fa_tian_taste !== undefined && s.folk.asked.mei.fa_tian_taste === undefined, "街坊那边记在来问的那个人名下");
+
+  assert.equal(G("freeAskTold")("师傅听见了你昨天那段：「你来听听。」你俩都在，等你开口。", "阿蘅"), "师傅听见了阿蘅昨天那段：「你来听听。」你俩都在，等阿蘅开口。", "换 TA 看，话外头的你是来问的那个人");
+  s = put(); pick(s, "qing", 2);
+  assert.ok(run(s, 60, (x) => x.free.knock && !x.free.knock.from), "TA 没顾上，还给自己挑");
+  assert.ok(s.free.knock.role === "qing" && s.free.knock.id === "fa_tian_taste_b" && /没顾上，你自己定。\n尝尝咸淡？$/.test(s.free.knock.def.text) && s.free.knock.def.options.length === 2);
+  pick(s, "qing", 0);
+  assert.equal(s.free.visit.text, "又添了一勺盐。");
+
+  s = put(); s = J(s); pick(s, "qing", 2); s = J(s); // 存一回、再进来，还接得上
+  G("freeStop")(s, "mei"); delete s.free.who.mei;
+  run(s, 1);
+  assert.equal(s.free.knock.role, "qing", "TA 停了手，也还给自己挑");
+  s = put(); s.free.who.mei.self = true;
+  assert.match(G("freeAskPick")(s, C, "qing", 2), /不在/);
+  assert.ok(s.free.knock, "还能挑别的");
+  console.log(`✓ 两个真人时一小时别的问话 ${(theirs / 3).toFixed(1)} 回、两个人的 ${(ours / 3).toFixed(1)} 回；听 TA 的：换 TA 挑、没顾上还回来、存档接得上`);
+}
+
 // ---------- 问话的总数：电脑陪着的时候，五条线都接着，一小时也就十来回 ----------
 for (const id of ["guitar", "run"]) {
   const s = two(25, id), def = hob(id);

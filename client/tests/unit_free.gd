@@ -435,6 +435,21 @@ func _run() -> void:
 	check(sent({"pick": 1}) == 1 and ui.ask_box.get_child_count() == 0, "点了就收")
 	world(kn, {"zz_flute": [2, 3, 0]})
 	check(ui.ask_box.get_child_count() == 0, "服务器还没撤，也不再摆一遍")
+	check(ui._halve("锉过的那块方铁，曹师傅拿来压图纸了。新机器的图，一块儿看？") == "锉过的那块方铁，曹师傅拿来压图纸了。\n新机器的图，一块儿看？" and ui._halve("尝尝咸淡？") == "尝尝咸淡？", "三个按钮的话长了折成两行")
+	# 「听 TA 的」：点了换 TA 看，我这边等着；TA 没顾上，还给我自己定
+	kn.knock = {"role": "qing", "id": "ak_c", "text": "尝尝咸淡？", "options": ["淡了", "正好", "听小满的"]}
+	world(kn, {"zz_flute": [2, 3, 0]})
+	(ui.ask_box.get_child(3) as Button).pressed.emit()
+	check(sent({"pick": 2}) == 1, "第三样发出去的是 2")
+	kn.knock = {"role": "mei", "from": "qing", "id": "ak_c", "text": "阿蘅问你的主意：\n尝尝咸淡？", "options": ["淡了", "正好"]}
+	world(kn, {"zz_flute": [2, 3, 0]})
+	check(ui.ask_box.visible and ui.ask_box.get_child_count() == 1, "问了 TA：只摆一句等着，没有按钮")
+	kn.knock = {"role": "qing", "id": "ak_c_b", "text": "小满没顾上，你自己定。\n尝尝咸淡？", "options": ["淡了", "正好"]}
+	world(kn, {"zz_flute": [2, 3, 0]})
+	check(ui.ask_box.get_child_count() == 3, "TA 没顾上，还给我")
+	kn.knock = {"role": "qing", "from": "mei", "id": "ak_d", "text": "小满问你的主意：\n尝尝咸淡？", "options": ["淡了", "正好"]}
+	world(kn, {"zz_flute": [2, 3, 0]})
+	check(ui.ask_box.get_child_count() == 3, "TA 问我的主意：两样给我挑")
 	kn.erase("knock")
 	kn["visit"] = {"n": 90, "text": "TA 那边的话", "role": "mei"}
 	main.hush_toast()

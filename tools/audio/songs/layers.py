@@ -163,10 +163,12 @@ def tails(s, ch, lead, prog, lu, bars=None, lo=74, p=-.4, name="tails"):
 
 # 下面几样要听得见才有用：藏在底下只差十三分贝，层次一点不涨；差九分贝，听得出有人接话，才涨（docs/AUDIO_STUDY.md 第十二轮）
 
-def reply(s, ch, lead, prog, lu, step=.5, lo=60, hi=74, p=.35, name="reply"):
-    """一件乐器在主旋律歇气的时候接话，铜管最合适。"""
-    seq = answers(ch, lead, 2 * s.beats, (s.bars - 1) * s.beats, lo, hi, step)
-    s.put("base", name, verb(pan(hp(font(s.notes(seq, "an"), s.n, *prog), 180), p), 1.2, .2), lu)
+def reply(s, ch, lead, prog, lu, step=.5, lo=60, hi=74, p=.35, name="reply", vel=.75, blown=False):
+    """一件乐器在主旋律歇气的时候接话，铜管最合适。blown：音头从低半音滑上来，萨克斯用。"""
+    from .band import bow
+    seq = answers(ch, lead, 2 * s.beats, (s.bars - 1) * s.beats, lo, hi, step, vel)
+    y = bow(s, seq, "asx", prog[1], prog[0]) if blown else hp(font(s.notes(seq, "an"), s.n, *prog), 180)
+    s.put("base", name, verb(pan(y, p), 1.2, .2), lu)
 
 
 def oohs(s, ch, bars, lu, name="oohs"):
@@ -185,6 +187,7 @@ def plucks(s, ch, lu, step=.5, bars=None, p=-.35, name="plucks"):
 
 def handdrum(s, lu, bars=None, triplet=False, p=-.5, name="handdrum"):
     """手鼓：低音踩正拍，边音和轻拍垫在缝里。"""
+    from .band import groove
     from .live import hands
     row = {"doum": "7.....5.....", "tek": "..4...4..4..", "ka": ".2..2..2..2."} if triplet else {"doum": "7.......5.......", "tek": "...5..4....5..4.", "ka": ".2..2..2..2.2..2"}
     s.put("drums", name, verb(pan(hands(s, groove(list(bars or range(2, s.bars - 1)), row, step=1 / 3 if triplet else .25)), p), .7, .15), lu)

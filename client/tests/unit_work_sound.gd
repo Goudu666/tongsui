@@ -11,7 +11,7 @@ const LOOP := {"pore": "read", "strum": "sing", "keys": "piano", "draw": "brush"
 	"recite": "read", "chalk": "chalk", "tell": "talk", "lab": "write", "pen": "write", "mural": "brush",
 	"wok": "cook", "dough": "cook", "soup": "cook", "garden": "busy", "prune": "busy", "repot": "busy",
 	"mason": "fix", "filing": "fix", "till": "type", "books": "write", "ward": "write",
-	"board": "chess", "lens": "camera", "tray": "wash", "ink": "brush", "water": "brush", "waltz": "dance", "sway": "dance", "dance": "dance", "pad": "dance"}
+	"board": "chess", "lens": "camera", "tray": "wash", "ink": "brush", "water": "brush", "waltz": "dance", "sway": "dance", "dance": "dance", "pad": "dance", "show": "exercise"}
 
 
 class Ears extends Node:
@@ -58,7 +58,7 @@ func _initialize() -> void:
 		"recite": ["steps", 14, 30], "chalk": ["work_chalk", 35, 110], "lab": ["work_drip", 10, 60], "mural": ["work_bristle", 18, 46],
 		"wok": ["work_chop", 14, 60], "dough": ["work_knead", 6, 16], "soup": ["work_lid", 1, 5], "garden": ["work_pour", 2, 14], "prune": ["work_snip", 5, 16], "repot": ["work_soil", 14, 50],
 		"mason": ["work_brick", 9, 20], "filing": ["work_file", 7, 16], "till": ["work_bead", 12, 60], "books": ["work_bead", 25, 90], "ward": ["work_film", 1, 4],
-		"board": ["work_stone", 3, 16], "lens": ["work_shutter", 2, 5], "tray": ["work_slosh", 5, 20], "ink": ["work_ink", 6, 40], "water": ["work_mop", 3, 30], "waltz": ["none", 0, 0], "sway": ["none", 0, 0], "dance": ["none", 0, 0], "pad": ["steps", 55, 90]}
+		"board": ["work_stone", 3, 16], "lens": ["work_shutter", 2, 5], "tray": ["work_slosh", 5, 20], "ink": ["work_ink", 6, 40], "water": ["work_mop", 3, 30], "waltz": ["none", 0, 0], "sway": ["none", 0, 0], "dance": ["none", 0, 0], "pad": ["steps", 55, 90], "show": ["work_stage_cheer", 2, 2]}
 	for what: String in Work.OWN:
 		var ears := Ears.new()
 		root.add_child(ears)
@@ -92,8 +92,10 @@ func _initialize() -> void:
 		_need(w.playing == 0.0, "停了还在响")
 		w.free()
 		ears.free()
+		await process_frame      # 一直不过帧，攒下的事到末了一起办，收尾要多花三十秒
 	_shoot(f)
 	_radio(f)
+	_show()
 	_hands(f, motion)
 	_study_clock()
 	_chore_clock()
@@ -126,6 +128,39 @@ func _radio(f: Node3D) -> void:
 			g.animate(DT)
 			w.watch({"qing": g}, "qing", {"qing": Vector2.ZERO}, {"qing": 1.0}, DT)
 		_need(w._tune_id == row[2], "%s 跳 %s 放的是「%s」，该是「%s」" % [row[0], row[1], w._tune_id, row[2]])
+		w.free()
+		ears.free()
+		g.free()
+
+
+## 上台跳：曲子跟着跳到第几秒，跳完停；谢幕底下才鼓掌，手生的有人笑，手熟的没有；又跳起来掌声就没了、曲子从头放
+func _show() -> void:
+	const Curtain := preload("res://scripts/world3d/curtain3d.gd")
+	_need(is_equal_approx(Work.Leisure.SHOW_LONG, Curtain.DANCE), "台上跳 %.1f 秒，曲子算的是 %.1f 秒" % [Curtain.DANCE, Work.Leisure.SHOW_LONG])
+	for skill: float in [0.1, 0.9]:
+		var g := _build("mei", "young")
+		var ears := Ears.new()
+		root.add_child(ears)
+		var w := Work.new()
+		w.audio = ears
+		root.add_child(w)
+		g.loop = LOOP["show"]
+		g.live = "show"
+		g.skill = skill
+		var from := Curtain.DANCE - 8.0          # 从后半段跳起
+		g.loop_t = from
+		var seen := {}
+		for i in int((8.0 + Curtain.SOLO + 3.0) / DT):
+			g.animate(DT)
+			w.watch({"mei": g}, "mei", {"mei": Vector2.ZERO}, {"mei": 1.0}, DT)
+			var claps: AudioStreamPlayer = w._loops.get("mei")
+			for row: Array in [[2.0, "跳着"], [8.0 + 4.5, "谢着"], [8.0 + Curtain.SOLO + 2.0, "又跳"]]:
+				if i == int(float(row[0]) / DT):
+					var hand: bool = claps != null and claps.get_meta("id", "") == "work_stage_clap" and claps.playing
+					seen[row[1]] = [w._tune_id if w._tune.playing and w._tune.volume_db > -45.0 else "", claps.volume_db if hand else -60.0]
+		_need(seen["跳着"][0] == "stage_show" and seen["又跳"][0] == "stage_show" and not w._tune.stream.loop, "上台跳的曲子不对：%s" % seen)
+		_need(seen["谢着"][1] > -20.0 and seen["跳着"][1] < -50.0 and seen["又跳"][1] < -40.0, "谢幕才有掌声：%s" % seen)
+		_need(ears.heard.get("work_stage_laugh", 0) == (1 if skill < 0.35 else 0) and ears.heard.get("work_stage_cheer", 0) >= 2 and ears.heard.get("work_stage_shout", 0) == 1, "台下的声音不对（%.1f 分功夫）：%s" % [skill, ears.heard])
 		w.free()
 		ears.free()
 		g.free()

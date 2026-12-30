@@ -1,5 +1,5 @@
 """lantern《放灯》：后摇，76 BPM，24 小节 76 秒。一把吉他带着长回声起头，一层一层往上堆，第十四小节整片亮起来。没有人唱，河灯和雪都走得慢。"""
-from . import live
+from . import layers, live
 from .band import *
 from .theme import *
 
@@ -64,6 +64,9 @@ def build():
     mh = s.notes(m + [(a, d, mm + 12, v) for a, d, mm, v in m if a >= B(CH1)], "vn", human=0)
     far = norm_(font(s.notes(m, "hn"), s.n, 0, 60)) + .5 * norm_(font(mh, s.n, 0, 48)) if live.ready() else norm_(bow(s, m, "vc", 42, 0, 2))     # 圆号，后头跟着一片弦乐
     s.put("mei", "m", verb(pingpong(pan(far, .12), d8, .35, .2), 3.0, .4), -17)
+    # 十二轮：马林巴走分解和弦，高潮里两个人声按住和弦
+    layers.arp(s, ch, (0, 12), -22.7, lo=60, p=.45, name="marimba", shape=(0, 2, 1, 3, 2, 4, 3, 1))
+    layers.oohs(s, ch, full, -22.7)
     s.warm(4, -4.5, 2)
     s.arc([(0, -5), (V1, -4), (V1 + 4, -2.8), (V1 + 8, -1.6), (CH1, 0), (OUT, -3)])
     s.bloom([(CH1, OUT)], 3, 1.5, 1)

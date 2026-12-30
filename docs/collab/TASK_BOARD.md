@@ -18,7 +18,7 @@
 | `PROTOCOL_VERSION` | **`11`** | `server/src/main.ts` | 打招呼使用 `OP.EMOTE = 33`，一二三占用 `OP.TANDEM = 32`、`TANDEM_SINCE_PROTOCOL = 10` |
 | `MIN_CLIENT_PROTOCOL` | **`6`** | `server/src/main.ts` | 主线事件上线门槛 |
 | `protocol.gd` `VERSION` | **`11`** | `client/scripts/net/protocol.gd` | 与 `PROTOCOL_VERSION` 强制相等（`arch.test.mjs`） |
-| `protocol.gd` `MIN_SERVER` | **`6`** | `client/scripts/net/protocol.gd` | 与服务端兼容下限对应 |
+| `protocol.gd` `MIN_SERVER` | **`11`** | `client/scripts/net/protocol.gd` | 再旧的服务器街面坐标对不上，人落在图外头；进房前就说「服务器需要更新」 |
 | `LIFE_VERSION` | **`12`** | `server/src/save.ts` | v11→v12 补 `abode`（两个人各生在哪张图上，`birth.ts`） |
 | `OP` 已占用编号 | `1–13`, `22–24`, `30–51` | `main.ts` / `protocol.gd` | `32 = TANDEM, 33 = EMOTE, 34 = PROMISE, 35 = HABIT, 36 = PHOTO, 37 = KNOCK, 38 = SEALED, 39 = DUO, 40 = FOCUS, 41 = GATE, 42 = ASIDE, 43 = KEEP, 44 = WALK, 45 = NATURE, 46 = TALK, 47 = NICK, 48 = BACK, 49 = TELL, 50 = SIDE, 51 = PURSUIT`（34、35、40 只有 c→s，`WORLD.promise` / `WORLD.habits` / `WORLD.photo` / `WORLD.focus` 在才发，37 看 `WORLD.knock`，38 看快照里有没有 `life.sealed`，39 看事件里有没有 `duo`，43 看快照里有没有 `life.keep`，44 看 `WORLD.walk`，45 看 `life.said`，46 看 `WORLD.talk`，47、48 看收没收到过 `view`，都没有抬协议）；`sendSince` 保障旧客户端兼容 |
 | `shader_globals` | `g_wet`, `g_snow`, `g_night` | `client/project.godot` | 禁止日常 PR 运行时新增 |

@@ -485,6 +485,9 @@ func _next_stop() -> void:
 		return
 	var hb := (str(_stops.pop_front()) + ":::").split(":")
 	_hobby = {"turn": int(hb[0]), "days": maxi(1, int(hb[1])), "id": hb[2], "way": hb[3], "at": 0.0, "done": false, "seen": ""}
+	if hb[2] == "job":  # 到那天有了工作才认得出是哪一行；还没到的时候坐下来了，随便挑
+		_hobby.id = ""
+		_hobby["job"] = 12
 
 
 ## --pages：隔十来秒翻开一个签，点一样看得见的，再合上。返回 true 是这一下归它
@@ -591,9 +594,8 @@ func _do_folk(h: Control) -> bool:
 
 func _do_hobby() -> bool:
 	var h: Control = m.hobby
-	if str(_hobby.get("id", "")) == "job" and h.part("work").mine().has("id"):
+	if int(_hobby.get("job", 0)) > 0 and str(_hobby.id) == "" and _turn >= int(_hobby.turn) and h.part("work").mine().has("id"):
 		_hobby.id = str(h.part("work").mine().id)
-		_hobby["job"] = 12
 	if _do_nest(h) or _do_folk(h) or _do_pages(h):
 		return true
 	if bool(_hobby.get("done", false)) and not h.on() and not _stops.is_empty():
@@ -1015,7 +1017,9 @@ func _do_keep() -> void:
 			_keep_at = 0.0
 			p._choose(p.prints[rng.randi_range(0, p.prints.size() - 1)])
 			p._keep()
-	elif p.said() and p.same != null:
+			_keep_at = _now()
+	elif p.said() and (p.same != null or _now() - _keep_at > 20.0):  # TA 半天没留（退出去了、先忙别的去了）：不等了，人也是点一下就走
+		_keep_at = 0.0
 		_say("keep", {"ch": p.ch, "same": p.same})
 		p._done()
 
@@ -1048,6 +1052,9 @@ func _do_duo() -> void:
 		return
 	if m.duo.event_id == "u_rain":
 		_do_rain(st)
+		return
+	if m.duo.event_id.begins_with("s7_park"):
+		_do_stairs(st)
 		return
 	var at := Vector2.INF
 	if st.phase == "pick" and st._mine():
@@ -1190,6 +1197,25 @@ func _do_ward(st) -> void:
 		st._press(mid)
 	elif st._can_give() and (st.asleep[st.other()] or st.tired[st.other()] > 0.6):
 		st._drag(st._from + Vector2(st._toward() * (st.SWIPE + 20.0), 0))
+
+
+## 「下楼」：按着不松，往下划一级一级走；到了缓台坐一会儿，膝盖缓过来再起身。灯灭了，靠着的拍一下手；扶着的等 TA 跟上了再下
+func _do_stairs(st) -> void:
+	if st.phase != "down":
+		return
+	if st.light <= 0.0 and not st.mine():
+		st._release(st.size / 2.0)
+		st._press(st.size / 2.0)
+		st._release(st.size / 2.0)
+		return
+	if not st.on[st.my_role]:
+		st._press(st.size / 2.0)
+		return
+	if st.mine() and int(st.n[st.my_role]) > int(st.n[st.other()]):
+		return
+	if not st._armed:
+		st._drag(st._from - Vector2(0, st.SWIPE * 0.4))
+	st._drag(st._from + Vector2(0, (st.SWIPE + 20.0) * (-1.0 if st._can_rest() else 1.0)))
 
 
 ## 「共一把伞」：举伞的往对方那边偏，来车了挡一下；看路的躲水坑

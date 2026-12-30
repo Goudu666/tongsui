@@ -1482,6 +1482,8 @@ func _unlike(p: Dictionary) -> void:
 	var r: PackedFloat32Array = _life.at("wait2", "gangly", _life_t, _seed)
 	var m := _mirror
 	var chest := Vector3(r[5], m * r[6], m * r[7]) * 0.30
+	if chest.x < 0.0:      # 站着能往后仰，走着不会：往后的那一半收小，不然有的人一走路上身就仰着
+		chest.x *= 0.45
 	_add(p, "spine", chest * 0.5)
 	_add(p, "chest", chest * 0.5)
 	_add(p, "head", Vector3(r[8], m * r[9], m * r[10]) * 0.12)

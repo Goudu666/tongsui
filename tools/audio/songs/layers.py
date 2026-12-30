@@ -105,6 +105,35 @@ def fills(ch, bars, lead, every=4, lo=74, beats=4, key=62, vel=.6, seed=0):
     return out
 
 
+def rests(lead, a, b, least=1.0):
+    """a 到 b 拍之间主旋律歇着的地方：[(起, 止)]，短过 least 拍的不要。"""
+    out, at = [], a
+    for on, off in sorted((x[0], x[0] + x[1]) for x in lead):
+        if on >= b:
+            break
+        if on - at >= least and on > a:
+            out.append((at, min(on, b)))
+        at = max(at, off)
+    if b - at >= least:
+        out.append((at, b))
+    return out
+
+
+def answers(ch, lead, a, b, lo=60, hi=74, step=.5, vel=.75):
+    """答话：主旋律一歇，三个音一句接上（短、短、长），两个声部，音照当时的和弦走。"""
+    ch, out = sorted(ch), []
+    for on, off in rests(lead, a, b):
+        t0, top = float(np.ceil(on / step - 1e-6) * step), (lo + hi) // 2
+        for i, (k, d) in enumerate([(0, .3), (step, .3), (step * 2, .8)] if off - t0 >= step * 2 + .5 else [(0, .6)]):
+            if t0 + k + d > off + .3:
+                continue
+            hand = max((c for c in ch if c[0] <= t0 + k + 1e-6), key=lambda c: c[0], default=ch[0])[3]
+            pcs = {m % 12 for m in hand}
+            top = _near(pcs, top + (2 if i % 2 else -1), lo, hi)
+            out += [(t0 + k, d, top, vel), (t0 + k, d, _near(pcs - {top % 12} or pcs, top - 4, lo - 9, hi), vel * .8)]
+    return out
+
+
 def doubled(lead, bars, oct=1, beats=4, vel=.7):
     """副歌的主旋律，高八度（或低八度）叠一遍。"""
     return [(x[0], x[1], x[2] + 12 * oct, x[3] * vel) for x in lead if int(x[0] // beats) in bars]
@@ -130,3 +159,18 @@ def tails(s, ch, lead, prog, lu, bars=None, lo=74, p=-.4, name="tails"):
     seq = fills(ch, bars or range(2, s.bars - 1), lead, 4, lo, s.beats)
     if seq:
         s.put("base", name, verb(pan(font(s.notes(seq, name), s.n, *prog), p), 1.6, .3), lu)
+
+
+# 下面几样要听得见才有用：藏在底下只差十三分贝，层次一点不涨；差九分贝，听得出有人接话，才涨（docs/AUDIO_STUDY.md 第十二轮）
+
+def reply(s, ch, lead, prog, lu, step=.5, lo=60, hi=74, p=.35, name="reply"):
+    """一件乐器在主旋律歇气的时候接话，铜管最合适。"""
+    seq = answers(ch, lead, 2 * s.beats, (s.bars - 1) * s.beats, lo, hi, step)
+    s.put("base", name, verb(pan(hp(font(s.notes(seq, "an"), s.n, *prog), 180), p), 1.2, .2), lu)
+
+
+def oohs(s, ch, bars, lu, name="oohs"):
+    """副歌后头两个人声按住和弦。"""
+    from .voice import sing
+    seq = [(b, du * .95, m, .6) for b, du, _, h, *_ in ch if int(b // s.beats) in bars for m in (_near({h[-1] % 12}, 64, 58, 72), _near({h[-2] % 12}, 60, 55, 70))]
+    s.put("he", name, verb(st(sing(s.notes(seq, "oo", late=.02), s.n, ("u", "o"), seed=33)), 2.0, .32), lu)

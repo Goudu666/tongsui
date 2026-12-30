@@ -1,12 +1,13 @@
 """两个人搂着跳的那支曲子：全套配乐的主题改成三拍子。跳起来一轮三十二拍（八小节方步，外加八拍转圈、贴着、踩了脚），曲子也写三十二拍，
 末了八拍拖住一个长音，正好让人转完那一圈。
 
-    python3 -m songs.waltz        # 在 tools/audio 里跑，出 client/audio/sfx/waltz_*.ogg、sway_*.ogg、radio_fox.ogg、radio_jive.ogg、pad_*.ogg，记进 manifest.json
+    python3 -m songs.waltz        # 在 tools/audio 里跑，出 client/audio/sfx/waltz_*.ogg、sway_*.ogg、radio_fox.ogg、radio_jive.ogg、stage_show.ogg、pad_*.ogg，记进 manifest.json
 
 waltz  慢三步：吉他嘣嚓嚓、手风琴、小提琴，家里收音机那个味道。快慢两版（手生的、上了岁数的跳得慢），剩下那点差头由游戏调
 sway   厨房里慢慢晃：一把吉他，嘴里哼着，青哼一遍，梅哼一遍
 radio  一个人跟着收音机扭的快四：单簧管一遍、小提琴一遍，收音机那个窄窄的声音。首尾相接，一分钟九十三拍，和 daily3d.gd 的 _dance 一步一拍
 jive   十几二十岁的跟着收音机跳扭扭舞、查尔斯顿：老摇滚，走着的低音提琴、钢琴、萨克斯。首尾相接，一拍 0.375 秒，和 steps3d.gd 的 BEAT 一样
+show   上台跳的那一回：同一支老摇滚，铜管多，五十六拍收住
 pad    踩跳舞毯：锯齿波合成器加电子鼓，全套配乐的副歌原样搬过来。快中慢三版，一拍踩一下
 一拍几秒和 client/scripts/world3d/ballroom3d.gd、pad3d.gd 是同一份数，client/tests/unit_work_sound.gd 会对。
 """
@@ -114,23 +115,40 @@ JIVE = [(0, .5, 3, 0), (.5, .5, 5, 0), (1, 1, 6, 0), (2.5, .5, 6, 0), (3, .5, 5,
 JIVE_CH = [["D"], ["Bm7"], ["D"], ["Bm7"], ["G"], ["G"], ["Em7"], ["A7"], ["G"], ["G"], ["A7"], ["A7"], ["D"], ["Bm7"], ["Em7"], ["D", "A7"]]
 
 
-def jive():
+# 上台那一支：前十二小节一样，末了两小节收住，第五十六拍一起砸下来，正好是亮相（curtain3d.gd）
+SHOW = [x for x in JIVE if x[0] < 48] + [(48, .5, 3, 1), (48.5, .5, 2, 1), (49, .5, 1, 1), (49.5, .5, 2, 1), (50, 1, 3, 1), (51, 1, 5, 1), (52, .5, 3, 1), (52.5, .5, 2, 1), (53, .5, 1, 1), (53.5, .5, 6, 0), (54, .5, 1, 1), (54.5, 1, 2, 1), (56, 2.5, 1, 1)]
+
+
+def jive(show=False):
+    """show：上台跳的，不过收音机，铜管多，末了收住；不然是收音机里那支，首尾相接。"""
     s = Song(160, 16, swing=.3, tail=3, name="jive", human=.005)
-    ch = chords(JIVE_CH)
-    bs = []
+    ch = chords(JIVE_CH[:12] + [["D", "Bm7"], ["Em7", "A7"]] if show else JIVE_CH)
+    bs = [(56, 2.4, 38, .95)] if show else []
     for b, du, r, _, nm in ch:
         r2, three = r if r > 31 else r + 12, 3 if "m" in nm else 4
         bs += [(b + k, .85, r2 + x - (12 if r2 + x > 47 else 0), .92 if k == 0 else .8) for k, x in enumerate((0, three, 7, 9 if three == 4 else 10)[:int(du)])]
     bass = phone(norm(font(s.notes(bs, "bs"), s.n, 0, 32)))
-    kit = drums(s, {**groove(range(16), {"r": "7.56.567"[:8], "k": "6.4.6.4.", "s": "..8...9."}), "c": [(0, .5), (32, .5)], "t2": [(31, .6), (63, .6)], "t3": [(31.5, .7), (63.5, .7)]}, room=.25, rt=.4)
+    ev = {**groove(range(14 if show else 16), {"r": "7.56.567", "k": "6.4.6.4.", "s": "..8...9."}), "c": [(0, .5), (32, .5)], "t2": [(31, .6), (63, .6)], "t3": [(31.5, .7), (63.5, .7)]}
+    if show:
+        ev.update(c=[(0, .6), (16, .5), (32, .7), (48, .6), (56, 1)], t2=[(31, .7), (55, .9)], t3=[(31.5, .8), (55.33, .9), (55.67, 1)], k=ev["k"] + [(56, 1)])
+    kit = drums(s, ev, room=.25, rt=.4)
     chop = [(b + k + .006 * i, .2, m + (12 if m < 57 else 0), .7) for b, du, _, h, _ in ch for k in range(1, int(du), 2) for i, m in enumerate(h[-3:])]
     gt = wood(s, sorted(chop), "gt")
-    pn = [(b + k * .5, .3, m + 12, .72 if k % 2 == 0 else .5) for b, du, _, h, _ in ch for k in range(int(du * 2)) for m in (h[-3:] if k % 4 in (0, 3) else h[-1:])]
+    end = [(56 + .02 * i, 2.4, m, .8) for i, m in enumerate((50, 57, 62, 66, 69, 71))] if show else []
+    pn = end + [(b + k * .5, .3, m + 12, .72 if k % 2 == 0 else .5) for b, du, _, h, _ in ch for k in range(int(du * 2)) for m in (h[-3:] if k % 4 in (0, 3) else h[-1:])]
     piano = font(s.notes(pn, "pn"), s.n, 0, 0)
-    sax = bow(s, line(JIVE, 0, .85), "sx", 65, 0, 2.5, .0)
-    ans = [(b + x, d, m, .85) for b, _, _, h, _ in ch if b in (36, 44, 4, 12) for x, d in ((1.5, .3), (2.5, .3), (3, .6)) for m in h[-3:]]
+    sax = bow(s, line(SHOW if show else JIVE, 0, .85), "sx", 65, 0, 2.5, .0)
+    ans = [(b + x, d, m, .85) for b, _, _, h, _ in ch if b in ((36, 44, 4, 12, 20, 28) if show else (36, 44, 4, 12)) for x, d in ((1.5, .3), (2.5, .3), (3, .6)) for m in h[-3:]]
+    if show:
+        ans += [(b + x, d, m, .9) for b, x, d in ((48, 0, .3), (48, 1.5, .3), (52, 0, .3), (52, 1.5, .3), (54, 0, .4), (54, 1, .4), (56, 0, 2.2)) for m in (62, 66, 69)]
     brass = font(s.notes(ans, "br"), s.n, 0, 61)
     x = norm(bass) * db(-2) + norm(kit) * db(-5) + norm(gt) * db(-8) + norm(piano) * db(-7) + norm(sax) * db(1) + norm(hp(brass, 180)) * db(-5)
+    if show:
+        x = verb(x + norm(hp(brass, 180)) * db(-8), 1.3, .16)
+        x = x[:n_of(56 * JIVE_BEAT + 2.6)]
+        x[-n_of(1.2):] *= np.linspace(1, 0, n_of(1.2))[:, None] ** 1.5
+        x = comp(x * db(-20 - loud(x)), -20, 2.5, .008, .12)
+        return limit(x * db(-18 - loud(x)), -2.5)
     x = lp(hp(verb(x, .6, .1), 110), 8000)
     n = n_of(64 * JIVE_BEAT)
     y = x[:n].copy()
@@ -177,6 +195,8 @@ def render(name):
         return radio()
     if name == "radio_jive":
         return jive()
+    if name == "stage_show":
+        return jive(True)
     kind, side = name.rsplit("_", 1)
     s, x = (hum if kind == "sway" else dance)(kind, side)
     y = verb(x, 1.1, .17)
@@ -185,7 +205,7 @@ def render(name):
     return limit(y * db(-19 - loud(y)), -3)
 
 
-NAMES = [k + "_" + x for k in KINDS for x in "ab"] + ["radio_fox", "radio_jive", *PAD]
+NAMES = [k + "_" + x for k in KINDS for x in "ab"] + ["radio_fox", "radio_jive", "stage_show", *PAD]
 
 if __name__ == "__main__":
     from .made import save

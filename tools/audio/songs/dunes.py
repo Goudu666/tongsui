@@ -59,6 +59,12 @@ def build():
     gm = norm_(font(s.notes([(a, d, mm + 12 if mm < 74 else mm, v) for a, d, mm, v in m], "m"), s.n, 0, 106, vib=(5.5, 14, .15))) + .4 * norm_(font(s.notes(m, "m2"), s.n, 0, 27, vib=vib))
     s.put("mei", "m", verb(pingpong(pan(comp(hp(gm, 200), -20, 3, .005, .12), .16), s.t(.5), .35, .2), 2.4, .32), -20.5)
     s.put("he", "strings", verb(hp(font(s.notes(under(CQ, B(CH1)) + under(CQ, B(CH2)), "vl"), s.n, 0, 48), 250), 2.6, .36), -28)
+    # 十二轮：电钢走分解和弦，铜管和萨克斯一高一低接话，副歌两个人声按住和弦
+    ld = [x[:4] for x in q + m]
+    layers.arp(s, ch, (0, 4), -16.9, lo=64, p=-.4, name="keys", shape=(0, 3, 1, 2, 4, 1, 3, 2))
+    layers.reply(s, ch, ld, (0, 61), -16.9)
+    layers.reply(s, ch, ld, (0, 66), -16.9, lo=55, hi=70, p=-.35, name="sax", vel=.7, blown=True)
+    layers.oohs(s, ch, cho, -16.9)
     s.warm(3, -2, 1)
     s.arc([(0, -1.5), (V1, -1), (CH1, 0), (BRK, -1.5), (CH2, .4), (OUT, -1)])
     s.bloom([(CH1, BRK), (CH2, OUT)], 2, 1, 1)

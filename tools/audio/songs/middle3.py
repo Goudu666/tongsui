@@ -75,6 +75,8 @@ def build():
     hm = under(CQ + CM, B(CH1)) + under(CQ + CM, B(CH2))
     s.put("he", "tenor", verb(pan(bow(s, hm, "tn", 65), .35), 1.6, .26), -27)
     layers.tails(s, ch, q + m, (0, 12), -29, lo=74)
+    layers.reply(s, ch, q + m, (0, 61), -18.5)                     # 歇气的地方铜管接话，副歌两个人在后头「唔」
+    layers.oohs(s, ch, cho, -18.5)
     night(s, ch, -28, rt=2.4)
     s.warm(4, -2, 1)
     s.arc([(0, -1.5), (V1, -1.6), (CH1, 0), (BRK, -3), (CH2, .4), (OUT, -2)])

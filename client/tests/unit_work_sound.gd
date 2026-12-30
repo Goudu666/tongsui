@@ -11,7 +11,7 @@ const LOOP := {"pore": "read", "strum": "sing", "keys": "piano", "draw": "brush"
 	"recite": "read", "chalk": "chalk", "tell": "talk", "lab": "write", "pen": "write", "mural": "brush",
 	"wok": "cook", "dough": "cook", "soup": "cook", "garden": "busy", "prune": "busy", "repot": "busy",
 	"mason": "fix", "filing": "fix", "till": "type", "books": "write", "ward": "write",
-	"board": "chess", "lens": "camera", "tray": "wash", "ink": "brush", "water": "brush", "waltz": "dance", "sway": "dance", "dance": "dance", "pad": "dance"}
+	"board": "chess", "lens": "camera", "tray": "wash", "ink": "brush", "water": "brush", "waltz": "dance", "sway": "dance", "dance": "dance", "pad": "dance", "show": "exercise"}
 
 
 class Ears extends Node:
@@ -58,7 +58,7 @@ func _initialize() -> void:
 		"recite": ["steps", 14, 30], "chalk": ["work_chalk", 35, 110], "lab": ["work_drip", 10, 60], "mural": ["work_bristle", 18, 46],
 		"wok": ["work_chop", 14, 60], "dough": ["work_knead", 6, 16], "soup": ["work_lid", 1, 5], "garden": ["work_pour", 2, 14], "prune": ["work_snip", 5, 16], "repot": ["work_soil", 14, 50],
 		"mason": ["work_brick", 9, 20], "filing": ["work_file", 7, 16], "till": ["work_bead", 12, 60], "books": ["work_bead", 25, 90], "ward": ["work_film", 1, 4],
-		"board": ["work_stone", 3, 16], "lens": ["work_shutter", 2, 5], "tray": ["work_slosh", 5, 20], "ink": ["work_ink", 6, 40], "water": ["work_mop", 3, 30], "waltz": ["none", 0, 0], "sway": ["none", 0, 0], "dance": ["none", 0, 0], "pad": ["steps", 55, 90]}
+		"board": ["work_stone", 3, 16], "lens": ["work_shutter", 2, 5], "tray": ["work_slosh", 5, 20], "ink": ["work_ink", 6, 40], "water": ["work_mop", 3, 30], "waltz": ["none", 0, 0], "sway": ["none", 0, 0], "dance": ["none", 0, 0], "pad": ["steps", 55, 90], "show": ["work_stage_cheer", 2, 2]}
 	for what: String in Work.OWN:
 		var ears := Ears.new()
 		root.add_child(ears)
@@ -92,7 +92,10 @@ func _initialize() -> void:
 		_need(w.playing == 0.0, "停了还在响")
 		w.free()
 		ears.free()
+		await process_frame      # 一直不过帧，攒下的事到末了一起办，收尾要多花三十秒
 	_shoot(f)
+	_radio(f)
+	_show()
 	_hands(f, motion)
 	_study_clock()
 	_chore_clock()
@@ -106,6 +109,61 @@ func _initialize() -> void:
 	if bad == 0:
 		print("✓ unit_work_sound：翻书、弹琴、画画、跑步、颠球、拍球、乒乓球、羽毛球、游泳、唱歌、二胡、写歌、炒菜修车写字这些手上的活都跟着手脚响")
 	quit(1 if bad else 0)
+
+
+## 跟着收音机扭：年轻的放老摇滚，中年往后放快四；台上跳的有台上的曲子，不放
+func _radio(f: Node3D) -> void:
+	for row: Array in [["young", "dn_radio", "radio_jive"], ["middle", "dn_radio", "radio_fox"], ["young", "dn_stage", ""]]:
+		var g := _build("qing", row[0])
+		var ears := Ears.new()
+		root.add_child(ears)
+		var w := Work.new()
+		w.audio = ears
+		w.ways = {"qing": row[1]}
+		root.add_child(w)
+		g.loop = LOOP["dance"]
+		g.live = "dance"
+		g.loop_t = 0.0
+		for i in int(3.0 / DT):
+			g.animate(DT)
+			w.watch({"qing": g}, "qing", {"qing": Vector2.ZERO}, {"qing": 1.0}, DT)
+		_need(w._tune_id == row[2], "%s 跳 %s 放的是「%s」，该是「%s」" % [row[0], row[1], w._tune_id, row[2]])
+		w.free()
+		ears.free()
+		g.free()
+
+
+## 上台跳：曲子跟着跳到第几秒，跳完停；谢幕底下才鼓掌，手生的有人笑，手熟的没有；又跳起来掌声就没了、曲子从头放
+func _show() -> void:
+	const Curtain := preload("res://scripts/world3d/curtain3d.gd")
+	_need(is_equal_approx(Work.Leisure.SHOW_LONG, Curtain.DANCE), "台上跳 %.1f 秒，曲子算的是 %.1f 秒" % [Curtain.DANCE, Work.Leisure.SHOW_LONG])
+	for skill: float in [0.1, 0.9]:
+		var g := _build("mei", "young")
+		var ears := Ears.new()
+		root.add_child(ears)
+		var w := Work.new()
+		w.audio = ears
+		root.add_child(w)
+		g.loop = LOOP["show"]
+		g.live = "show"
+		g.skill = skill
+		var from := Curtain.DANCE - 8.0          # 从后半段跳起
+		g.loop_t = from
+		var seen := {}
+		for i in int((8.0 + Curtain.SOLO + 3.0) / DT):
+			g.animate(DT)
+			w.watch({"mei": g}, "mei", {"mei": Vector2.ZERO}, {"mei": 1.0}, DT)
+			var claps: AudioStreamPlayer = w._loops.get("mei")
+			for row: Array in [[2.0, "跳着"], [8.0 + 4.5, "谢着"], [8.0 + Curtain.SOLO + 2.0, "又跳"]]:
+				if i == int(float(row[0]) / DT):
+					var hand: bool = claps != null and claps.get_meta("id", "") == "work_stage_clap" and claps.playing
+					seen[row[1]] = [w._tune_id if w._tune.playing and w._tune.volume_db > -45.0 else "", claps.volume_db if hand else -60.0]
+		_need(seen["跳着"][0] == "stage_show" and seen["又跳"][0] == "stage_show" and not w._tune.stream.loop, "上台跳的曲子不对：%s" % seen)
+		_need(seen["谢着"][1] > -20.0 and seen["跳着"][1] < -50.0 and seen["又跳"][1] < -40.0, "谢幕才有掌声：%s" % seen)
+		_need(ears.heard.get("work_stage_laugh", 0) == (1 if skill < 0.35 else 0) and ears.heard.get("work_stage_cheer", 0) >= 2 and ears.heard.get("work_stage_shout", 0) == 1, "台下的声音不对（%.1f 分功夫）：%s" % [skill, ears.heard])
+		w.free()
+		ears.free()
+		g.free()
 
 
 ## 连投两个：拨出去两下、接回来两下，投的时候不拍
@@ -230,7 +288,10 @@ func _leisure_clock() -> void:
 	_need(daily.contains("2.1 if young else 1.55") and daily.contains("clock * bps"), "跟着收音机扭一秒几步改了，leisure_sound.gd 和 songs/waltz.py 要跟着改")
 	var fox := load("res://audio/sfx/%s.ogg" % Here.FOX) as AudioStream
 	_need(fox != null and absf(fox.get_length() - float(Here.FOX_LONG)) < 0.02, "快四那支不是正好六十四拍，接不上")
-	_need(is_equal_approx(Here.fox(Here.FOX_LONG + 2.0)[1], 2.0), "快四没踩着步子走")
+	_need(is_equal_approx(Here.radio(Here.FOX_LONG + 2.0, true)[1], 2.0), "快四没踩着步子走")
+	var Steps: GDScript = load("res://scripts/world3d/steps3d.gd")
+	var jive := load("res://audio/sfx/%s.ogg" % Here.JIVE) as AudioStream
+	_need(is_equal_approx(Here.JIVE_LONG, 64.0 * Steps.BEAT) and jive != null and absf(jive.get_length() - float(Here.JIVE_LONG)) < 0.02, "老摇滚那支不是正好六十四拍，或者 steps3d.gd 的快慢改了")
 	var pad: Dictionary = (load("res://scripts/world3d/pad3d.gd") as GDScript).get_script_constant_map()
 	_need(str(pad.PHRASES[0]).length() * 8 == int(Here.PAD_BEATS), "跳舞毯一句几拍改了，曲子要跟着改")
 	for one: float in [0.48, 0.54, 0.60, 0.66, 0.825]:

@@ -1,4 +1,5 @@
 """night2《纳凉》：夏夜的小夜曲，三拍子，84 BPM，38 小节 81 秒。一把尼龙吉他慢慢地分着弹，竖琴一两点，单簧管在旁边接话。竹床搬到院子里，扇子有一下没一下。"""
+from . import layers
 from .band import *
 from .theme import *
 
@@ -48,6 +49,11 @@ def build():
     s.put("mei", "m", verb(pan(comp(bow(s, m, "cl", 71, 0, 2, .02), -22, 2.5, .01, .12), .14), 2.4, .3), -17)
     hm = under(CQ + CM, B(CH1))
     s.put("he", "v", verb(pan(bow(s, hm, "va", 41), .32), 2.6, .34), -25)
+    # 十二轮：电钢走分解和弦，拨弦往上拨，圆号在底下走副旋律，后半首两个人声按住和弦
+    layers.arp(s, ch, (0, 4), -20.6, lo=64, p=-.4, name="keys", shape=(0, 3, 1, 2, 4, 1, 3, 2))
+    layers.plucks(s, ch, -20.6)
+    layers.counterline(s, ch, [x[:4] for x in q + m], (0, 60), -20.6, lo=52, hi=69, p=.3, name="horn")
+    layers.oohs(s, ch, cho, -20.6)
     s.warm(2, -1.5, 1)
     s.arc([(0, -1.5), (V1, -1), (CH1, 0), (OUT, -2)])
     s.bloom([(CH1, OUT)], 1.5, 1, 1)

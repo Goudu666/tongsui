@@ -50,6 +50,10 @@ def build():
     s.put("he", "harm", m_old(s, L(square(HOOK_H), B(CH1), vel=.55, oct=-1), "h"), -26)
     s.put("he", "celesta", verb(font(s.notes(voiced(ch, cho, lambda b, du, r, h, nm: [(b + 1.5, 1, sorted(h)[3] + 12, .4), (b + 2.5, 1, sorted(h)[2] + 12, .35)]), "ce"), s.n, 0, 8), 2.6, .4), -33)
     layers.arp(s, ch, (0, 46), -32.5, .25)                    # 竖琴轻轻滚着，填在钢琴的空当里
+    # 十二轮：圆号在底下走副旋律，副歌小提琴高八度叠着主旋律，两个人声按住和弦
+    layers.counterline(s, ch, [x[:4] for x in q + m], (0, 60), -26.8, lo=52, hi=69, p=.3, name="horn")
+    layers.octave(s, [x[:4] for x in q + m], cho, (0, 48), -26.8)
+    layers.oohs(s, ch, cho, -26.8)
     night(s, ch, -26, step=1.0, rt=3.0)
     s.arc([(0, 0), (V1, 0), (CH1, -.6), (INT, -.5), (OUT, -1)])
     s.bloom([(CH1, INT)], 2, 3, 0)

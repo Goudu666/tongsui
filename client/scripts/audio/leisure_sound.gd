@@ -6,7 +6,8 @@ extends RefCounted
 ##   毛笔字   一笔下去，笔毛蹭着纸响一下；蘸墨舔笔；写完抽纸
 ##   地书   杆笔拖过石板，桶里蘸水，写完一个退两步
 ##   慢三步、慢晃   放那支三拍子的曲子（tools/audio/songs/waltz.py），曲子踩着他们的步子：起步那一拍从头放，跳得慢就放得慢
-##   跟着收音机扭   快四，一步一拍；十几二十岁的跳的是另一套（steps3d.gd 真人跳的，各有各的快慢），对不上拍，不放
+##   跟着收音机扭   快四，一步一拍；十几二十岁的跳扭扭舞、查尔斯顿（steps3d.gd），放一支老摇滚
+##   上台跳   老摇滚的上台版，五十六拍收住；底下鼓掌、笑、叫好，照谢幕走到第几秒（curtain3d.gd）
 ##   踩跳舞毯   电子舞曲，一拍踩一下；快中慢三版，手生的放慢的
 ## 照「真干了几秒」走，和 trade_sound.gd 一样；笔落没落、子捏没捏直接看那边的 last。几秒一轮、第几成干什么和那三个文件是同一份数（unit_work_sound.gd 会拦）；
 ## 写哪几个字、一笔几秒从小人手上那支笔（pursuit.ink）读，这边不引用 world3d
@@ -24,6 +25,12 @@ const SLOWER := 0.82                    ## 一拍比这长，换慢的那一版
 const TUNE_DB := -5.0
 const FOX := "radio_fox"
 const FOX_LONG := 64.0 / 1.55           ## 十六小节，一拍一步（daily3d.gd 的 _dance，一秒 1.55 步）
+const JIVE := "radio_jive"
+const JIVE_LONG := 64.0 * 0.375         ## 十六小节，一拍几秒是 steps3d.gd 的 BEAT
+const SHOW := "stage_show"
+const SHOW_LONG := 56.0 * 0.375         ## 台上跳几秒，跳完最后一下亮相
+## 谢幕：[走到第几秒, 掌声多响]。一躬一层，冲后排挥手的时候最响，走回去就停
+const CLAPS := [[0.3, -5.0], [2.6, -8.0], [3.7, -4.0], [5.6, -6.0], [8.5, -2.0], [11.0, 0.0], [13.0, -4.0]]
 const FOX_WAYS := ["dn_radio", "dn_teach", "dn_count"]    ## 广场上、舞厅里有喇叭放着别的，不算
 const PAD := {"pad_fast": 0.50, "pad_mid": 0.58, "pad_slow": 0.70}    ## 录音里一拍几秒，六十四拍一圈
 const PAD_BEATS := 64.0
@@ -55,7 +62,7 @@ func play(r: String, what: String, mine: bool, g: float, fig: Object, t: float, 
 	var now := func(at: float) -> bool: return u0 < at and u >= at
 	match what:
 		"board":
-			_board(pursuit.leisure.last, first or not _paired(fig, what), skill, t - float(st.get("t", t)), st, say, way == "ch_fast")
+			_board(pursuit.leisure.last, first or not paired(fig, what), skill, t - float(st.get("t", t)), st, say, way == "ch_fast")
 			if trick == "sip" and now.call(3.9):
 				say.call("work_stone_", "abc", -20.0, 0.75)
 			elif trick == "drum" and work._at(u, u0, TAU / 11.0, 0.1):
@@ -83,7 +90,7 @@ func play(r: String, what: String, mine: bool, g: float, fig: Object, t: float, 
 
 
 ## 两个人对着做同一件事
-static func _paired(fig: Object, what: String) -> bool:
+static func paired(fig: Object, what: String) -> bool:
 	var mate: Variant = (fig.get("place") as Dictionary).get("mate")
 	return mate is Object and is_instance_valid(mate) and str(mate.get("live")) == what
 
@@ -218,9 +225,9 @@ static func embraced(fig: Object) -> bool:
 	return float(fig.call("_everyday").pursuit.ballroom.get("since")) >= 0.0
 
 
-## 一个人跟着收音机扭，拍子对得上的那一种
+## 一个人跟着收音机扭，放得出曲子的那几种
 static func trots(fig: Object, way: String) -> bool:
-	return way in FOX_WAYS and str(fig.get("stage")) in ["middle", "old"]
+	return way in FOX_WAYS
 
 
 ## 脚步擦着地；回来的是曲子该放哪条、放到第几秒、放多快：[哪条, 第几秒, 几倍]，还没起步是 []
@@ -232,9 +239,15 @@ func dance(r: String, what: String, mine: bool, g: float, fig: Object, st: Dicti
 			work.audio.footfall(r, pos, mine, g * 0.5, true)
 		st.beat = floorf(beat)
 		return pad(beat, one)
+	if what == "show":
+		var u: float = fig.call("_everyday").pursuit.curtain.last.u
+		var now: Object = fig.call("_everyday").pursuit.curtain
+		if u >= 0.0 and not now.last.has("long"):      # 又从头跳起来了，它还从谢幕那头接着数
+			u -= (now.DUO if paired(fig, what) else now.SOLO) + SHOW_LONG
+		return [SHOW, SHOW_LONG + u, 1.0] if u < 2.0 else []
 	if what == "dance":
 		var clock := float(fig.get("duo_t"))
-		return fox(clock if clock >= 0.0 else float(fig.get("loop_t")))
+		return radio(clock if clock >= 0.0 else float(fig.get("loop_t")), str(fig.get("stage")) in ["middle", "old"])
 	var last: Dictionary = fig.call("_everyday").pursuit.ballroom.last
 	if last.is_empty():
 		return []
@@ -251,6 +264,26 @@ func dance(r: String, what: String, mine: bool, g: float, fig: Object, st: Dicti
 	return tune(what, u, long, str(st.get("side", "a")))
 
 
+## 台下：回来的是掌声该多响（分贝），没在鼓掌是 -60
+func crowd(fig: Object, mine: bool, g: float, skill: float, st: Dictionary) -> float:
+	var last: Dictionary = fig.call("_everyday").pursuit.curtain.last
+	var u: float = last.u
+	var was := float(st.get("house", u))
+	st.house = u
+	if u < 0.0 or not last.has("long"):
+		return -60.0
+	var two := paired(fig, "show")
+	for row: Array in [[0.45, "work_stage_cheer", -11.0 if skill > 0.6 else -17.0], [2.7 if skill < 0.35 else -1.0, "work_stage_laugh", -13.0], [8.7, "work_stage_cheer", -9.0], [12.6 if two else 10.9, "work_stage_shout", -10.0]]:
+		if u > was and u - was < 0.5 and was < float(row[0]) and u >= float(row[0]):
+			work._hit(row[1], mine, g, row[2])
+	var out := -60.0
+	if u < float(last.long) - 1.4:
+		for row: Array in CLAPS:
+			if u >= float(row[0]):
+				out = row[1]
+	return out
+
+
 ## 跳到第几拍、一拍几秒 → 放快慢最近的那一版
 static func pad(beat: float, one: float) -> Array:
 	var best := ""
@@ -260,8 +293,8 @@ static func pad(beat: float, one: float) -> Array:
 	return [best, fposmod(beat, PAD_BEATS) * float(PAD[best]), float(PAD[best]) / one]
 
 
-static func fox(clock: float) -> Array:
-	return [FOX, fposmod(clock, FOX_LONG), 1.0]
+static func radio(clock: float, slow: bool) -> Array:
+	return [FOX, fposmod(clock, FOX_LONG), 1.0] if slow else [JIVE, fposmod(clock, JIVE_LONG), 1.0]
 
 
 ## 一轮 long 秒里走到第 u 秒，曲子该在哪

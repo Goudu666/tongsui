@@ -135,6 +135,7 @@ var _crisp := false              ## 这会儿演的是定好了时间的关键�
 var _turn_u := -1.0              ## 原地转身转到几成；-1 没在转
 var _turn_yaw := 0.0
 var hem: RefCounted = null       ## 大衣下摆和裤脚（hem3d.gd）；没有布料模拟的旧衣服没有
+var goggles: Node3D = null       ## 泳镜（goggles3d.gd）：只有换了泳衣才有
 var bag: RefCounted = null       ## 随身带的东西（carry3d.gd）；没有的人是 null
 var hair: RefCounted = null      ## 发片头发怎么垂（hair3d.gd）；旧模型没有
 var skin_mat: ShaderMaterial = null   ## 日漫脸的皮肤：脸红、头朝哪每帧喂给它

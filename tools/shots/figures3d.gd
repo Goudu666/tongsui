@@ -6,6 +6,7 @@ extends SceneTree
 ## --face=brow_up:1,wide:1：直接拧脸上的表情零件（名字见 figure_face.gdshader）。
 ## --id：站直正视的证件照，配 --yaw=0,40,86 和 --smile=0.5。
 ## --season=summer：穿哪个季节的衣服，没有那一身的还穿平常的。
+## --goggles=0：穿泳衣（--season=swim）的把泳镜拉到眼睛上，1 推在额头上。
 ## --plain：纯绿底、没有地，拿来抠剪影。
 ## --folk：街坊（who 写模型名，folk_xxx）。
 ## --lod=6：省面放宽到几个像素，手机档是 6（配 --size=1536x864 就是手机上看到的）。
@@ -109,6 +110,8 @@ func _run() -> void:
 			var ys := str(opt.yaw).split(",")
 			f.rotation.y = -f._yaw + deg_to_rad(float(ys[mini(i, ys.size() - 1)]))
 		f.animate(0.0001)
+		if f.goggles != null and opt.has("goggles"):
+			f.goggles.place(float(opt.goggles))
 		figs.append(f)
 	var cam := Camera3D.new()
 	vp.add_child(cam)

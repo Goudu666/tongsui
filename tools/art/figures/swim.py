@@ -40,6 +40,7 @@ def girl(body):
     return suit(body, True)
 
 
+COLLAR = {"mei_teen": (-.005, .012), "qing_teen": (-.004, .016), "mei_childhood": (-.027, -.004), "qing_childhood": (-.030, -.004)}      # 立领上沿：前、后。下巴底下不能顶着
 SNUG = {"teen": 1.04, "childhood": 1.16}  # 改小以后再放宽几成：孩子肚子圆
 
 
@@ -84,6 +85,99 @@ def hand_down(m, A, B, wide):
     return dict(m, v=v.astype(np.float32), n=unit(n).astype(np.float32), tan=np.column_stack([unit(t), m["tan"][:, 3]]).astype(np.float32), j=j.astype(m["j"].dtype))
 
 
+def collar(m, M, B, top):
+    """改小的那几身脖子底下空着一圈：底模的脖子到锁骨上头就没了，青年小满的圆领又开得低。领圈往里再接一截立领，一直贴到脖子上。
+    m 是衣服，M、B 是这个人的底模和骨架。top 是立领上沿前后比脖子那节高多少（米）。"""
+    J = {x[0]: x[3][:3, 3] for x in B}
+    v, t = m["v"], m["t"]
+    key = {}
+    idx = np.array([key.setdefault(tuple(np.round(p, 5)), len(key)) for p in v])
+    par = np.arange(len(key))
+
+    def root(a):
+        while par[a] != a:
+            par[a] = par[par[a]]
+            a = par[a]
+        return a
+    for a, b, c in idx[t]:
+        par[root(a)] = root(b)
+        par[root(b)] = root(c)
+    comp = np.array([root(i) for i in idx])
+    band = max((np.nonzero(comp == k)[0] for k in np.unique(comp)), key=lambda q: v[q][:, 1].min())      # 整块都在脖子跟前的只有领圈
+    n = len(band) // 2
+    rows = band[:n], band[n:]
+    neck = np.vstack([M["skin"]["v"], M["head"]["v"]])
+    ids = [("skin", i) for i in range(len(M["skin"]["v"]))] + [("head", i) for i in range(len(M["head"]["v"]))]
+    c = np.array([0, (J["neck"][2] + J["head"][2]) / 2])
+    polar = lambda q: (np.arctan2(q[:, 0] - c[0], q[:, 2] - c[1]), np.hypot(q[:, 0] - c[0], q[:, 2] - c[1]))
+    edge = min(rows, key=lambda r: polar(v[r])[1].mean())                 # 靠里那一行
+    a, r = polar(v[edge])
+    na, nr = polar(neck)
+    ok = nr < .056                                                        # 再往外是下巴和肩膀
+    front, back = top
+    rise = lambda x: J["neck"][1] + (front + back) / 2 + (front - back) / 2 * np.cos(x)        # 上沿前低后高，是个斜着的平口
+    ring = ok & (np.abs(neck[:, 1] - rise(na)) < .012)
+    wave = lambda x: np.column_stack([np.ones_like(x), np.cos(x), np.cos(2 * x)])              # 脖子的一圈：左右一样的椭圆，个别凸出来的点拽不动它
+    R = wave(a) @ np.linalg.lstsq(wave(na[ring]), nr[ring], rcond=None)[0]
+    R = R + (front > -.02) * max(0, np.quantile(nr[ring] - wave(na[ring]) @ np.linalg.lstsq(wave(na[ring]), nr[ring], rcond=None)[0], .85))      # 套在外头，不是从中间穿过去
+    under = (nr < .080) & (neck[:, 1] < rise(na) + .002) & (neck[:, 1] > J["neck"][1] - .06)
+    skin = np.column_stack([na[under], neck[under, 1], nr[under]])
+
+    def clear(yy):
+        """这一圈的高度上，皮鼓到哪儿。"""
+        out = np.zeros(len(a))
+        for i in range(len(a)):
+            near = (np.abs((skin[:, 0] - a[i] + np.pi) % (2 * np.pi) - np.pi) < .35) & (np.abs(skin[:, 1] - yy[i]) < .009)
+            out[i] = skin[near, 2].max() if near.any() else 0
+        o = np.argsort(a[:-1])
+        ring = out[o]
+        ring = np.maximum(ring, np.maximum(np.roll(ring, 1), np.roll(ring, -1)))
+        for _ in range(2):
+            ring = np.maximum(ring, (np.roll(ring, 1) + ring + np.roll(ring, -1)) / 3)
+        out[o] = ring
+        out[-1] = out[0]
+        return out
+    y = rise(a)
+    neck, ids = neck[ring], [ids[i] for i in np.nonzero(ring)[0]]
+    nears = [int(np.argmin(((neck - p) ** 2).sum(1))) for p in np.column_stack([np.sin(a) * R + c[0], y, np.cos(a) * R + c[1]])]
+    out = {k: [x] for k, x in m.items() if k != "t"}
+    tri = [t]
+    base = len(v)
+    prev = edge
+    steps = (.40, .75, 1.0, .97)
+    for s, u in enumerate(steps):
+        w = min(u, 1.0) if s < 3 else 1.0
+        rad = r * (1 - w) ** 1.3 + (R + .0035) * (1 - (1 - w) ** 1.3) if s < 3 else R + .0005      # 先往上立、再贴住；末一圈折进去，看不见边
+        yy = v[edge][:, 1] * (1 - w) + y * w - (.004 if s == 3 else 0)
+        if s < 2 and front > -.02:                                        # 小孩的脖子叫下巴挡着，领子贴着原来的领圈就行，不用让皮
+            rad = np.maximum(rad, clear(yy) + .004)
+        p = np.column_stack([np.sin(a) * rad + c[0], yy, np.cos(a) * rad + c[1]])
+        nn = np.column_stack([np.sin(a), np.full(n, .35 if s < 2 else .1), np.cos(a)])
+        nn /= np.linalg.norm(nn, axis=1, keepdims=True)
+        for k in out:
+            q = m[k][edge].copy()
+            if k == "v":
+                q = p
+            elif k == "n":
+                q = nn
+            out[k].append(q.astype(m[k].dtype))
+        if s >= 2:                                                        # 上沿跟着脖子走
+            for i, g in enumerate(nears):
+                part, z = ids[g]
+                out["j"][-1][i], out["w"][-1][i] = M[part]["j"][z], M[part]["w"][z]
+        cur = np.arange(n) + base + s * n
+        for i in range(n - 1):
+            tri += [np.array([[prev[i], prev[i + 1], cur[i + 1]], [prev[i], cur[i + 1], cur[i]]])]
+        prev = cur
+    m = {k: np.concatenate(x) for k, x in out.items()}
+    f = np.concatenate(tri).astype(t.dtype)
+    new = f[len(t):]
+    side = np.einsum("ij,ij->i", np.cross(m["v"][new[:, 1]] - m["v"][new[:, 0]], m["v"][new[:, 2]] - m["v"][new[:, 0]]), m["n"][new[:, 0]])
+    if side.sum() < 0:
+        f[len(t):] = new[:, ::-1]
+    return dict(m, t=f)
+
+
 def main():
     import argparse
     import json
@@ -105,7 +199,7 @@ def main():
     for own in o.names:
         who = own + "_swim"
         M, B = dress.load(os.path.join(o.base, own + ".glb"))
-        m = hand_down(cloth, A, B, SNUG[own.split("_")[1]])
+        m = collar(hand_down(cloth, A, B, SNUG[own.split("_")[1]]), dress.load(os.path.join(o.game, own + ".glb"))[0], B, COLLAR[own])
         J = {x[0]: x[3][:3, 3] for x in B}
         game = dress.load(os.path.join(o.game, own + ".glb"))[0]
         s = M["skin"]

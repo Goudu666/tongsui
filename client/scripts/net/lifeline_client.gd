@@ -49,6 +49,7 @@ signal back_beat(data: Dictionary)     ## 背后贴条：我那张怎么样了�
 signal keep_changed(data: Dictionary)  ## 留一天：章末摆出来了几天、谁留过了
 signal sealed_state(data: Dictionary)  ## 封着的一行字：几张纸各到哪一步、谁正对着纸（拆开了才有字）
 signal past_life(life_no: int, page: Variant)  ## 住户本：某一世那一页（lifeline_past 给的）；读不到是 null
+signal _fetched  ## 手上那份剧情取完了（成没成都发）：等着它的接着往下走
 
 const Config := preload("res://scripts/net/config.gd")
 const Op := preload("res://scripts/net/protocol.gd")
@@ -96,8 +97,7 @@ var _slept_at := 0.0     ## 什么时候切到后台的（墙上的钟：手机�
 var _world: Dictionary = {}  ## 手里那份完整的 WORLD：服务器只发变了的那几栏（带 dl）时并在它上面
 var _ping_timer := 0.0
 var _wait_timer := 0.0
-signal _content_done
-var _fetching := false   ## 正在下剧情：这会儿别的路子也要进房，等这一份，不另下一份
+var _fetching := false   ## 正在取服务器那一版内容：同时只取一份
 var _move_seq := 0
 ## 刚进房、快照还没到。这会儿本地的位置不作数：断线的时候人还在自己往前走，那是服务器没见过的一段路。
 ## 这时上报，服务器把它当成一大步截短，回来的校正差得太远，客户端直接把人摆回去并撤掉手上的这一趟：
@@ -620,24 +620,24 @@ func _check_versions(r: Dictionary) -> bool:
 	var want := str(r.get("content", ""))
 	if want == "" or want == content_version:
 		return true
-	# TA 输了配对码，通知和定时问服务器会一前一后都来进房。剧情几兆大，各下各的互相抢，网慢时越攒越多，
-	# 谁也下不完（12-30 端到端测试里一分钟攒了九份，超时）。只下一份，后来的等它
+	# 已经有一份在取：等它取完再对一遍，别再起一份。等配对的时候通知和每 5 秒一问都会走到这里，
+	# 几份六十来块的下载抢一台服务器，越取越慢，进不了房间
 	if _fetching:
-		await _content_done
-		return want == content_version
+		await _fetched
+		return await _check_versions(r)
 	var c := ContentStore.load_cached(want)
 	if c.is_empty():
 		status.emit("正在更新剧情……")
 		_fetching = true
 		c = await _download_content(want)
 		_fetching = false
+		_fetched.emit.call_deferred()
 	if c.is_empty():
 		failed.emit("剧情更新没下载下来，等一会儿再试")
-	else:
-		content_version = want
-		content_updated.emit(c)
-	_content_done.emit()
-	return not c.is_empty()
+		return false
+	content_version = want
+	content_updated.emit(c)
+	return true
 
 
 ## 分块取服务器的内容，拼完整、版本对得上才算数

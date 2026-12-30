@@ -19,6 +19,7 @@ const WAYS := {
 	"sp_sw_dip": "dip", "sp_sw_wade": "wade", "sp_sw_float": "back", "sp_sw_frog": "frog", "sp_sw_stone": "frog", "sp_sw_pair": "frog",
 	"sp_sw_cross": "mix", "sp_sw_free": "crawl", "sp_sw_race": "crawl", "sp_sw_city": "crawl", "sp_sw_winter": "frog", "sp_sw_teach": "teach",
 }
+const FACE := ["frog", "crawl"]            ## 脸要埋进水里的：游之前把泳镜拉下来
 const STILL := ["dip", "teach"]            ## 待在一处的
 const PACE := {"childhood": 0.70, "teen": 1.05, "young": 1.12, "middle": 0.98, "old": 0.68}     ## 一般手艺一秒游几米（人是放大了一点三倍的）
 const QUICK := {"crawl": 1.15, "frog": 1.0, "back": 0.80, "paddle": 0.62, "wade": 0.50}
@@ -46,6 +47,7 @@ var clock := 0.0          ## 划水的钟
 var pushed := 0.0         ## 这一下使了多大劲（0 到 1）：往前一蹿一蹿的
 var splashes: Array = []  ## 这一帧溅起来的水：[小人自己坐标里的一点（世界方向、米，y 不管）, 多大]，wake3d 收走
 var _round := 0
+var _down := false        ## 泳镜这会儿罩在眼睛上
 var _was_foot := [0.0, 0.0]
 var _was_hand := [Vector3.ZERO, Vector3.ZERO]
 
@@ -209,6 +211,7 @@ func play(p: Dictionary, t: float, dir: int) -> void:
 	p.open = 0.14
 	if g < 1.0 and rest > 0.0:
 		_trick(p, long - rest, 1.0 - g, up)
+	_goggles(p, kind, 1.0 - g)
 	if g > 0.3:
 		_breathe(p, kind)
 	_spray(kind, g)
@@ -384,6 +387,31 @@ func _breathe(p: Dictionary, kind: String) -> void:
 		p.open = 0.35 + 0.15 * sin(clock * 7.4)
 		p.wide = 0.35
 		p.brow_up = 0.6
+
+
+## 泳镜：游完一趟推到额头上，要埋脸游了两只手捏着往下一拉。仰泳、狗刨、在水里走的一直推着
+func _goggles(p: Dictionary, kind: String, e: float) -> void:
+	if f.goggles == null:
+		return
+	var face := kind in FACE
+	if rest <= 0.0:
+		_down = face
+		if go > 0.5 or not face:
+			f.goggles.place(0.0 if face else 1.0)
+		return
+	var u := long - rest
+	var off := smoothstep(0.32, 0.62, u) if _down else 1.0
+	var on := 1.0 - smoothstep(0.65, 0.95, rest) if face else 0.0
+	if u > 0.9:
+		_down = false
+	f.goggles.place(clampf(off - on, 0.0, 1.0))
+	var hands := maxf(_beat(u, 0.0, 0.30, 0.62, 0.95) if _down else 0.0, _beat(rest, 0.15, 0.55, 1.05, 1.45) if face else 0.0) * smoothstep(0.0, 0.5, e)
+	if hands <= 0.0:
+		return
+	var k: float = f.goggles.lift
+	for sg: float in [1.0, -1.0]:
+		f._hand_over(p, sg, f._on_head(Vector3(sg * 0.74, lerpf(0.02, 0.62, k), lerpf(1.02, 0.92, k))), Vector3(-sg * 0.45, 0.80, -0.10), Vector3(-sg * 0.70, 0.05, -0.70), Vector3(sg * 0.9, -0.9, 0.2), "pinch", "pinch", hands)
+	p.blink = maxf(float(p.get("blink", 0.0)), 0.8 * hands * (1.0 - absf(k * 2.0 - 1.0)))
 
 
 ## 歇着的那几秒

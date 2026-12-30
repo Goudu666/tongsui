@@ -13,16 +13,18 @@ class LocalRoom:
 		sent.append([op, JSON.parse_string(body)])
 
 
-## 剧情要过一会儿才下得来的服务器
+## 取剧情要好几帧的：数一共起了几份
 class SlowContent extends LifelineClient:
-	signal go
 	var asked := 0
+	var broken := 0   ## 头几份取不下来
 
-	func _rpc(_id: String, _payload: Dictionary) -> Variant:
+	func _download_content(want: String) -> Dictionary:
 		asked += 1
-		await go
-		return {"version": "单测-慢", "done": true, "chunk": JSON.stringify(
-			{"version": "单测-慢", "events": [], "families": [], "talents": [], "map": {}})}
+		for i in 5:
+			await get_tree().process_frame
+		if asked <= broken:
+			return {}
+		return {"version": want}
 
 
 var fails := 0
@@ -165,23 +167,32 @@ func _lost_before_first_look() -> void:
 	ad.queue_free()
 
 
-## 对门输了配对码，通知和定时问服务器前后脚都来进房：剧情只下一份，两边都等得到
+## 等配对的时候，通知和每 5 秒一问会先后去开同一间房。剧情没更新完就只等那一份，别一人起一份抢着下
+## （12-28 联机检查：起了八份，一分钟都没取完，超时）
 func _one_download() -> void:
 	var lc := SlowContent.new()
-	lc._want_online = true
 	root.add_child(lc)
-	lc.connected = true
-	lc.waiting_lifeline = "l1"
+	var updated: Array = []
 	var said: Array = []
-	var news: Array = []
-	lc.content_updated.connect(func(c: Dictionary) -> void: news.append(c))
-	var ask := func() -> void: said.append(await lc._check_versions({"protocol": 11, "content": "单测-慢"}))
-	ask.call()
-	ask.call()
-	lc._process(LifelineClient.WAIT_POLL_SECONDS + 1.0)
-	check(lc.asked == 1 and said.is_empty(), "下剧情的时候又来进房、又到点问服务器：只有一份在下，得 %d" % lc.asked)
-	lc.go.emit()
-	await process_frame
-	check(said == [true, true] and news.size() == 1 and lc.content_version == "单测-慢", "下完两边都放行，界面只换一回：%s" % [said])
-	lc.queue_free()
-	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://content_cache.json"))
+	lc.content_updated.connect(func(c: Dictionary) -> void: updated.append(c.version))
+	var room := {"protocol": load("res://scripts/net/protocol.gd").VERSION, "content": "unit-net-none"}
+	var ask := func() -> void: said.append(await lc._check_versions(room))
+	for i in 3:
+		ask.call()
+		await process_frame
+	for i in 20:
+		await process_frame
+	check(lc.asked == 1, "三回一起问，剧情只取一份（取了 %d 份）" % lc.asked)
+	check(said == [true, true, true] and updated == ["unit-net-none"], "取完三回都放行，界面只换一回：%s %s" % [said, updated])
+
+	lc.content_version = ""
+	lc.asked = 0
+	lc.broken = 1
+	said.clear()
+	for i in 2:
+		ask.call()
+		await process_frame
+	for i in 30:
+		await process_frame
+	check(lc.asked == 2 and said == [false, true], "头一份没取下来，等着的那回接着取：%d %s" % [lc.asked, said])
+	lc.free()

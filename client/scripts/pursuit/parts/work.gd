@@ -123,6 +123,35 @@ func fill_line(box: VBoxContainer) -> void:
 		_: _mine(box)
 
 
+## 十级了，底下那行写什么：前头还有人、还是人家已经管你叫那个名号了
+static func _peak(c: Dictionary, d: Dictionary) -> String:
+	var a := T.list(d.get("ahead"))
+	return "人家管你叫，" + str(c.get("crown", "")) if a.size() == 5 and int(a[0]) >= T.list(c.get("ahead")).size() else "十级了，前头还有人"
+
+
+## 前头的人（docs/WORK.md 第 3e 节，服务器那头 career_ahead.ts）：[赶上几位, 走了几成, 说到哪一步, 后头几个, 要几级才听说]
+func _ahead(box: VBoxContainer, c: Dictionary, d: Dictionary) -> void:
+	var a := T.list(d.get("ahead"))
+	var list := T.list(c.get("ahead"))
+	if a.size() != 5 or list.is_empty():
+		return
+	var k := int(a[0])
+	var all := k >= list.size()
+	var tail := "干着干着就赶上了"
+	var line := "过一阵，人家又会说起一位来。"
+	if all:
+		tail = "后头跟上来 %d 个" % int(a[3]) if int(a[3]) > 0 else "回头看看"
+		line = str(T.list(list[-1])[3])
+	elif int(a[4]) > 0:
+		tail = "%d 级再打听" % int(a[4])
+		line = str(T.list(list[k - 1])[3]) if k > 0 else line
+	elif int(a[2]) > 0:
+		line = str(T.list(list[k])[int(a[2])])
+	elif k > 0:
+		line = str(T.list(list[k - 1])[3])
+	box.add_child(Papers.Ahead.new(ui._color(), {"names": list.map(func(x): return x[0]), "k": k, "pct": int(a[1]), "met": int(a[2]) > 0, "behind": int(a[3]), "tail": tail, "line": line}))
+
+
 func _mine(box: VBoxContainer) -> void:
 	var d := mine()
 	var id := str(d.id)
@@ -147,7 +176,7 @@ func _mine(box: VBoxContainer) -> void:
 		people[0][2] = "接班"
 	box.add_child(Papers.Badge.new(ui._color(), {
 		"mark": SHOP_MARKS.get(str(till.get("k", "")), MARKS.get(id, "工")), "title": rank(id, lv, d), "trade": _trade(d), "lv": lv, "pct": int(row[1]),
-		"next": "再往上是" + rank(id, lv + 1, d) if lv < 10 else "这一行走到头了", "foe": int(d.get("foe", 0)), "people": people,
+		"next": "再往上是" + rank(id, lv + 1, d) if lv < 10 else _peak(c, d), "foe": int(d.get("foe", 0)), "people": people,
 		"hot": bool(d.get("hot", false)), "seat": str(d.get("seat", "")),
 		"review": "%s还有 %d 轮" % [str(T.dict(c.get("review")).get("name", "考评")), int(d.get("rev", 0))] if d.has("rev") else ("退下来了，爱来就来" if off.size() == 2 else "干上一轮就认识人了"),
 		"perf": int(d.get("perf", 0)) if off.size() < 2 else int(off[1]) * 25, "stars": int(d.get("stars", 0)),
@@ -180,6 +209,7 @@ func _mine(box: VBoxContainer) -> void:
 	if great.size() == 5:
 		box.add_child(Papers.Great.new(ui._color(), {"title": str(great[0]), "k": int(great[1]), "n": int(great[2]), "need": int(great[3]), "line": str(great[4])}))
 	_fork(box, c, d, str(who.foe))
+	_ahead(box, c, d)
 	if not till.is_empty():
 		_front(box, till)
 	# 店里还接着老手艺的（面馆里照样颠勺）：两样都摆

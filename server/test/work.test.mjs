@@ -589,3 +589,41 @@ function rounds(s, id, way, n, on = () => {}) {
   assert.ok(!p.known.gone0 && p.known.med0);
   console.log("✓ 老熟人：眼下两回，隔四年、十二年、二十四年再来，换了行也认得");
 }
+
+// ---------- 18. 前头的人，后头的人：干到头还有盼头 ----------
+{
+  const s = lifeAt(36, { flags: ["job_craft"] }), p = s.persons.qing, k = career("craft"), way = hob("craft").ways.find((w) => w.lv >= 8), heads = ["听说了一位", "前头还有人", "赶了一半", "赶上了", "前头没人了", "后头的人"];
+  const run = (n) => rounds(s, "craft", way.id, n).filter((t) => t.made && heads.includes(t.made.head)).map((t) => t.made);
+  const aims = () => G("PART_WORK").aims(s, C, "qing");
+  G("careerJob")(s, C, "qing");
+  G("careerLift")(s, C, "qing", "craft", 7);
+  p.pursuits.craft.xp = C.pursuits.xp[6]; // 刚到七级，还没人说起
+  assert.ok(!("ahead" in G("PART_WORK").view(s, C).qing) && !aims().some((a) => /ahead_|front_/.test(a.id)));
+  G("careerLift")(s, C, "qing", "craft", 10);
+  const all = run(700), front = all.filter((m) => m.head !== "后头的人"), back = all.filter((m) => m.head === "后头的人");
+  assert.equal(front.map((m) => m.title).join(), k.ahead.flatMap((x) => [x[0], x[0], x[0]]).join(), "一位一位来，一位三句");
+  assert.equal(front.map((m) => m.text).join(), k.ahead.flatMap((x) => x.slice(1)).join());
+  assert.equal(front.at(-1).head, "前头没人了");
+  assert.ok(k.ahead.every((x) => s.log.some((l) => l.text === x[3])), "赶上的那天上长卷");
+  assert.ok(p.flags.includes("wk_ahead"));
+  assert.ok(back.length >= 13 && !back.some((m) => /[{}]/.test(m.text)), "后头一直有人来");
+  assert.equal(new Set(back.slice(0, 13).map((m) => m.text)).size, 13, "十三个人十三样来法");
+  assert.equal(p.ahead.craft[3], back.length);
+  assert.deepEqual(JSON.parse(JSON.stringify(G("PART_WORK").view(s, C).qing.ahead)).slice(0, 1), [5]);
+  assert.ok(aims().find((a) => a.id === "wk_front_craft").have === 5 && aims().some((a) => /^wk_behind_craft/.test(a.id) && a.have < a.need), "都赶上了，盼头还有下一个");
+  // 差着级数的先不说起；干太浅的活算半轮；换行再回来接着赶
+  const q = lifeAt(36, { flags: ["job_craft"] });
+  G("careerJob")(q, C, "qing"); G("careerLift")(q, C, "qing", "craft", 8);
+  q.persons.qing.ahead = { craft: [1, 0, 0, 0] };
+  assert.equal(G("careerAhead")(q, C, "qing", k, 8, way), null);
+  assert.equal(G("PART_WORK").view(q, C).qing.ahead[4], 9, "九级再打听");
+  q.persons.qing.ahead = { craft: [0, 3, 1, 0], gone: [2, 0, 0, 0] };
+  G("careerAhead")(q, C, "qing", k, 8, hob("craft").ways[0]);
+  assert.equal(q.persons.qing.ahead.craft[1], 3.5);
+  G("PART_WORK").repair(q, C, []);
+  assert.ok(!q.persons.qing.ahead.gone && q.persons.qing.ahead.craft, "没有了的那行摘掉");
+  // 六级往后一轮长得少，对头跟着一样慢
+  assert.equal(G("pursuitSteep")(C, hob("craft"), 5), 1);
+  assert.ok(G("pursuitSteep")(C, hob("craft"), 6) < 0.8 && G("pursuitSteep")(C, hob("guitar"), 9) === 1);
+  console.log("✓ 前头的五位一位一位赶上，赶完了后头一直有人来，盼头不断");
+}

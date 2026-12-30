@@ -19,6 +19,7 @@ func _rest() -> void:
 	_lengths()
 	_shoots()
 	_aims()
+	_goggles()
 
 
 ## 来练投篮的多半在投，来练拍球的一个不投
@@ -272,3 +273,50 @@ func _lengths() -> void:
 	_need(laps >= 2, "游泳：一分半钟只游了 %d 趟" % laps)
 	a.free()
 	b.free()
+
+
+## 泳镜：十身泳衣都有。埋脸游的时候罩在眼睛上，别的时候在额头上；拉上拉下那一下手得在镜子旁边，不是自己飞上去的
+func _goggles() -> void:
+	for who: String in ["qing", "mei"]:
+		for stage: String in STAGES:
+			for way: String in ["sp_sw_free", "sp_sw_frog", "sp_sw_float"]:
+				var f := Figure.new()
+				root.add_child(f)
+				f.build(who, stage, {"season": "swim"})
+				f.set_process(false)
+				_need(f.goggles != null, "%s %s 的泳衣没有泳镜" % [who, stage])
+				if f.goggles == null:
+					f.free()
+					continue
+				f.way = way
+				f.skill = 0.8
+				f.loop = "exercise"
+				f.live = "swim"
+				var pool: Swim = f._everyday().pool()
+				var pulls := 0
+				var wrong := 0
+				var off := 0.0
+				var was: float = f.goggles.lift
+				for i in int(70.0 / DT):
+					pool.spot = {"st": "in", "two": false, "pal": null}
+					pool.step(DT, 2.6)
+					f.animate(DT)
+					var k: float = f.goggles.lift
+					var face := way != "sp_sw_float"
+					if pool.go > 0.9 and absf(k - (0.0 if face else 1.0)) > 0.01:
+						wrong += 1
+					if (k >= 0.5) != (was >= 0.5):
+						pulls += 1
+						for n: String in ["l", "r"]:
+							if f._pose.has("ik_at_" + n):
+								var at: Vector3 = (f._rel(f.j["hand_" + n]) as Transform3D) * (f._pose["ik_of_" + n] as Vector3)
+								off = maxf(off, at.distance_to(f._pose["ik_at_" + n]))
+							else:
+								off = 9.0
+					was = k
+				if say:
+					print("%s %s %s 泳镜：拉了 %d 回，手差 %.0f 毫米，不该在那儿的 %d 帧" % [who, stage, way, pulls, off * 1000.0, wrong])
+				_need(wrong == 0, "%s %s %s：游着的时候泳镜不在该在的地方，%d 帧" % [who, stage, way, wrong])
+				_need(off < 0.06, "%s %s %s：拉泳镜手差 %.0f 毫米" % [who, stage, way, off * 1000.0])
+				_need(pulls >= 2 if way != "sp_sw_float" else pulls == 0, "%s %s %s：泳镜拉了 %d 回" % [who, stage, way, pulls])
+				f.free()

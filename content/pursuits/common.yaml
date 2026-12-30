@@ -4,6 +4,7 @@
 #   lines      有哪几条线，按钮页照这个先后摆，最多八条。name 叫什么，mark 签上那个字，corner 家里那个角写成什么（不写是「空着的那个角」），
 #              up 升级在长卷上怎么写（工作写「升到」），pay 这条线另有一张挣钱的表（和别的爱好分开封，互不占），
 #              page 点了这条线，整页归哪个口子画（client/scripts/pursuit/parts/<名>.gd）
+#              steep [几级起, 一轮打几折]：后半截走得慢（工作：六级以前照旧，往后一件事一件事地来，不急着到头）
 #   xp         到 1、2……10 级一共要攒多少熟练度
 #   round      做一轮给多少（再乘做法的 xp、心情、灵感、两个人一起）。一轮是一个钟头，平常的快慢（一秒过三分钟）是二十秒
 #   caps       [几岁以前, 封在几级]。熟练度照攒，长大那天一下子跳上去
@@ -22,7 +23,7 @@
 #              pursuits 哪样爱好想自己说（不写的用线的）；lines 各条线的话：stuck 卡住了，后头四句是过去那一下（wait 自己磨过去的 / grind 咬牙磨的 / ask 问来的 / leave 搁了两天）
 lines:
   - { id: study, name: 学习, mark: 学 }
-  - { id: work, name: 工作, mark: 工, up: 升到, page: work, pay: [3, 4, 5, 6, 8, 11, 14, 19, 26, 37, 50], over: 0.2 }
+  - { id: work, name: 工作, mark: 工, up: 升到, page: work, pay: [3, 4, 5, 6, 8, 11, 14, 19, 26, 37, 50], over: 0.2, steep: [6, 0.65] }
   - { id: read, name: 读书, mark: 书 }
   - { id: music, name: 音乐, mark: 乐, corner: 放琴的那个角 }
   - { id: paint, name: 画画, mark: 画 }

@@ -149,7 +149,7 @@ func _daily(f: Node3D, role: String, stage: String) -> void:
 			f.animate(DT)
 			if i > 36:
 				_watch(m, f, i * DT)
-		_judge(m, "%s %s 日常 %s" % [stage, role, what], what in HOPS, 0.050)
+		_judge(m, "%s %s 日常 %s" % [stage, role, what], what in HOPS or what == "dribble", 0.050)      # 拍着球赶上投篮就要起跳；跳多高在 unit_sport.gd 里查
 	f.loop = ""
 	f.live = ""
 	for i in 30:

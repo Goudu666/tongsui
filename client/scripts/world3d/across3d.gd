@@ -28,6 +28,7 @@ var _drift_spring: Array = []       ## [MeshInstance3D, base_pos, phase, speed]
 ## 玻璃里头点着灯的墙、地、水：不吃外头的光影，白天隔着玻璃也是亮堂堂的一间（平涂，比打灯省）
 const LIT := {
 	"lit_tile": "#7fc6cf", "lit_grout": "#62aebd", "lit_pool": "#2795ba", "lit_glint": "#c8eeee", "lit_sky": "#eefaf0",
+	"lit_mural": "#dcd6cc",
 	"lit_lobby": "#d9a566", "lit_lobby2": "#c08a50", "lit_floor": "#a87848", "lit_wood": "#8a4e2a", "lit_wood2": "#ad6f3c", "lit_ceiling": "#ecc88e",
 }
 
@@ -37,6 +38,8 @@ func _mat(key: String) -> Material:
 		var m := StandardMaterial3D.new()
 		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		m.albedo_color = Color(str(LIT[key]))
+		m.vertex_color_use_as_albedo = key == "lit_mural"
+		m.vertex_color_is_srgb = true
 		_mats[key] = m
 	return super._mat(key)
 
@@ -104,15 +107,14 @@ func build(sc: Dictionary, p_look: String, season: String) -> void:
 ## Blender 做的街上小件（set3d.prop）
 func _props() -> void:
 	prop("trash_bins", Vector3(10.6, 0, -1.2))
-	prop("bicycle", Vector3(12.0, 0, -1.1), 0.05)
-	prop("scooter", Vector3(16.3, 0, -1.0))
+	prop("scooter", Vector3(13.6, 0, -1.15))
 	prop("bicycle", Vector3(22.6, 0, -1.1), -0.06)
 	prop("bicycle", Vector3(23.5, 0, -1.25), 0.1)
 	prop("scooter", Vector3(37.4, 0, -1.0), 3.2)
 	prop("trash_bins", Vector3(36.2, 0, -1.2))
 	prop("boxes", Vector3(38.6, 0, -1.2))
 	prop("bicycle", Vector3(48.2, 0, -1.1))
-	prop("cat_sit", Vector3(13.4, 0, -0.9), 0.3)
+	prop("cat_sit", Vector3(14.75, 0, -0.95), 0.3)
 	# 会动的小东西（critters3d.gd）
 	sparrows(Vector3(13.6, 0.0, 0.5), 4)
 	sparrows(Vector3(26.5, 0.0, 0.5), 4)
@@ -224,18 +226,19 @@ func _youth_palace(x0: float, x1: float) -> void:
 	bx("palace", x0, pool0, 0.0, FLOOR_H, z - 3.0, z - 2.7)
 	bx("palace", x0, pool0, FLOOR_H - 0.35, FLOOR_H, z - 2.7, z)
 	bx("granite", x0, pool0, -0.02, 0.18, z - 2.7, z + 0.1)
-	var n := 3
-	for i in n + 1:
-		var px := x0 + 0.2 + i * (pool0 - x0 - 0.4) / n
+	# 三根柱子：两根夹着门，一根在右头，中间三米敞着，壁画整幅看得见
+	var cols := [x0 + 0.2, x0 + 1.62, pool0 - 0.2]
+	for i in cols.size():
+		var px: float = cols[i]
 		bx("palace_trim", px - 0.16, px + 0.16, 0.18, FLOOR_H - 0.35, z - 0.25, z + 0.05)
 		bx("granite", px - 0.22, px + 0.22, 0.18, 0.4, z - 0.3, z + 0.1)
 		# 柱子上一班一块牌子
-		bx("mural", px - 0.12, px + 0.12, 1.35, 2.2, z + 0.05, z + 0.08, Color(["#d9485f", "#2e8b7a", "#e39a2d", "#3f78a8"][i]))
-		_label(["音\n乐", "美\n术", "舞\n蹈", "棋\n艺"][i], Vector3(px, 1.775, z + 0.085), 0.0048, Color("#fff6e2"))
+		bx("mural", px - 0.12, px + 0.12, 1.35, 2.2, z + 0.05, z + 0.08, Color(["#d9485f", "#2e8b7a", "#e39a2d"][i]))
+		_label(["音\n乐", "美\n术", "舞\n蹈"][i], Vector3(px, 1.775, z + 0.085), 0.0048, Color("#fff6e2"))
 	_dry(Vector3(x0, -0.05, z - 2.9), Vector3(pool0, FLOOR_H - 0.36, z + 0.1))
 	for wx: float in [x0 + 0.5, x0 + 1.02]:
 		bx("wood_red", wx, wx + 0.49, 0.18, 2.3, z - 2.72, z - 2.66)
-	_mural(x0 + 1.75, pool0 - 0.12, 0.3, FLOOR_H - 0.42, z - 2.69)
+	_mural(x0 + 1.95, pool0 - 0.5, 0.3, FLOOR_H - 0.42, z - 2.69)
 	# 长椅（等孩子下课的大人坐的）
 	for bxp in [x0 + 1.2, x0 + 3.6]:
 		bx("wood", bxp, bxp + 1.3, 0.62, 0.66, z - 2.55, z - 2.25)
@@ -263,7 +266,8 @@ func _youth_palace(x0: float, x1: float) -> void:
 	_label("游 泳 馆", Vector3((pool0 + x1) / 2.0, 4.29, z + 0.11), 0.0062, Color("#fff6e2"))
 	_add_lamp(Vector3((pool0 + x1) / 2.0, 3.0, z - 2.6), Color(0.86, 0.95, 1.0), 7.0, 2.2, 0.35)
 	_lamp_wall(Vector3(mid, FLOOR_H - 0.45, z - 1.4))
-	_tree(Vector3(x0 + 0.4, 0, -0.9), 1.05, "huai")
+	# 树往老厂那头让：原来的影子整片盖在少年宫的招牌和壁画上，白天一直是灰的
+	_tree(Vector3(x0 - 0.95, 0, -0.9), 1.05, "huai")
 
 
 ## 一道浪：细细一条起伏的带子，立着贴在墙上
@@ -368,9 +372,9 @@ func _mural(x0: float, x1: float, y0: float, y1: float, z: float) -> void:
 	var w := x1 - x0
 	var h := y1 - y0
 	bx("palace_trim", x0 - 0.08, x1 + 0.08, y0 - 0.08, y1 + 0.08, z, z + 0.03)
-	bx("mural", x0, x1, y0, y1, z + 0.03, z + 0.05, Color("#58b4d8"))
-	bx("mural", x0, x1, y0, y0 + h * 0.62, z + 0.05, z + 0.055, Color("#8fd0e2"))
-	var st := _tool("mural")
+	bx("lit_mural", x0, x1, y0, y1, z + 0.03, z + 0.05, Color("#3d9ccb"))
+	bx("lit_mural", x0, x1, y0, y0 + h * 0.62, z + 0.05, z + 0.055, Color("#6dbfdf"))
+	var st := _tool("lit_mural")
 	var disc := func(cx: float, cy: float, rx: float, ry: float, dz: float, col: Color, a0 := 0.0, a1 := TAU) -> void:
 		var c := Vector3(x0 + w * cx, y0 + h * cy, z + dz)
 		for i in 28:

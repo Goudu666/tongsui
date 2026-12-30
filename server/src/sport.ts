@@ -19,7 +19,9 @@ interface SportFoe {
   pair: boolean;
   /** 领跑的气球：永远那个配速 */
   steady: boolean;
-  meet: string; win: string; lose: string; first: string; back: string;
+  meet: string; win: string[]; lose: string[]; first: string; back: string;
+  /** 小一辈的长到十八岁以后换的话 */
+  grown?: { win: string[]; lose: string[] };
 }
 interface SportTalk { raw: string[]; good: string[]; old: string[]; rival: string[]; near: string[]; vs: string[] }
 interface SportAfter { tight: string[]; rout: string[]; beaten: string[]; win: string[]; lose: string[]; again: string[] }
@@ -41,18 +43,22 @@ interface SportContent {
   talk: { [sport: string]: SportTalk };
   after: { [sport: string]: SportAfter };
   versus: { [sport: string]: { win: string[]; lose: string[]; tie: string[] } };
+  /** 照这场真出了什么事说的；两个人的总账变了样；教出来的徒弟又有信儿 */
+  tale: { [kind: string]: string[] };
+  ledger: { [kind: string]: string[] };
+  visit: string[];
 }
 interface Content { sport?: SportContent }
 
 /** 和一个对手的账：赢了几回、输了几回、上回是几岁 */
-interface SportBook { w: number; l: number; age: number; /** 连着输了几回：输一回摸着一点门道 */ run?: number }
+interface SportBook { w: number; l: number; age: number; /** 连着输了几回：输一回摸着一点门道 */ run?: number; /** 连着赢了几回 */ up?: number }
 interface PersonSport {
   /** 每种练法练了几轮 */
   n: { [way: string]: number };
   foes: { [foe: string]: SportBook };
   /** 上一场碰的是谁：不连着碰两回 */
   last?: string;
-  /** 头上刚冒过的、赛后刚说过的几句：先让没说过的来 */
+  /** 头上刚冒过的几句；赛后说过的（一句记一个短号，sportKey）：先让没说过的来 */
   said: string[];
   told: string[];
   /** 每种杯赛拿过几回头名 */
@@ -89,8 +95,13 @@ var SPORT_SCAR = 5;
 var SPORT_VERSUS = 6;
 /** 同一种比赛打到第几轮以后，隔得久一倍才来一场：头一阵新鲜，后来是日子 */
 var SPORT_OFTEN = 14;
-/** 近来说过的话记几句 */
-var SPORT_TOLD = 14;
+/** 赛后说过的话记几句 */
+var SPORT_TOLD = 160;
+/** 赛后三堆话各占多少：这场真出了什么事、这个对手、这样运动 */
+var SPORT_SHARE = [0.4, 0.3, 0.3];
+/** 小这么多岁往上的算小一辈；到这个岁数算长大了 */
+var SPORT_KID = 20;
+var SPORT_GROWN = 18;
 var SPORT_SAID = 60;
 /** 徒弟教到能赢头一场的时候几级，往后跟你比一回长多少 */
 var SPORT_PUPIL_LV = 7.5;
@@ -180,22 +191,26 @@ function sportPace(sport: string, dist: number, power: number): number {
 }
 
 /** gap：差多少，-1 到 1，正的是赢的 */
-interface SportScore { won: boolean; score: string; gap: number; sec?: number }
+interface SportScore {
+  won: boolean; score: string; gap: number; sec?: number;
+  /** 两边各多少分、几个球；差几秒；一局一局打的，头一局赢没赢、末一局几比几 */
+  a?: number; b?: number; by?: number; open?: boolean; end?: [number, number];
+}
 
 /** 打一场：两边的力道进去，比分出来 */
 function sportPlay(s: LifeState, sport: string, m: SportMatch, mine: number, f: SportFoe, his: number): SportScore {
-  var d = mine - his, a = 0, b = 0;
+  var d = mine - his, a = 0, b = 0, open: boolean | undefined, end: [number, number] | undefined;
   if (sport === "run" || sport === "swim") {
     // 今天腿轻不轻：上下各七分力。气球不分哪天
     var t = sportPace(sport, m.dist, mine + (freeRand(s) - 0.5) * 14), u = sportPace(sport, m.dist, his + (f.steady ? 0 : (freeRand(s) - 0.5) * 14));
-    return { won: t < u, score: sportClock(t), gap: lifeClamp((u - t) / u * 8, -1, 1), sec: Math.round(t * 10) / 10 };
+    return { won: t < u, score: sportClock(t), gap: lifeClamp((u - t) / u * 8, -1, 1), sec: Math.round(t * 10) / 10, by: Math.abs(u - t) };
   }
   if (sportMind(sport)) { // 三盘两胜，一盘一盘掷：差一级就看得出来
     var o = 0.5 + lifeClamp(d * 0.012, -0.4, 0.4);
-    while (a < 2 && b < 2) if (freeRand(s) < o) a++; else b++;
+    while (a < 2 && b < 2) { if (freeRand(s) < o) a++; else b++; if (a + b === 1) open = a > 0; }
   } else if (SPORT_SETS[sport]) { // 三局两胜
     var p = 0.5 + lifeClamp(d * 0.007, -0.32, 0.32);
-    while (a < 2 && b < 2) { var g = sportGame(s, p, SPORT_SETS[sport]); if (g[0] > g[1]) a++; else b++; }
+    while (a < 2 && b < 2) { var g = sportGame(s, p, SPORT_SETS[sport]); if (g[0] > g[1]) a++; else b++; if (a + b === 1) open = a > 0; end = g; }
   } else if (sport === "basketball") {
     var q = 0.5 + lifeClamp(d * 0.006, -0.3, 0.3);
     if (m.cup) { // 整场：一人一回合，两分三分
@@ -210,7 +225,7 @@ function sportPlay(s: LifeState, sport: string, m: SportMatch, mine: number, f: 
     b = sportGoals(s, mean * Math.exp(-lifeClamp(d * 0.022, -1.2, 1.2)));
     if (a === b) { if (freeRand(s) < 0.5 + lifeClamp(d * 0.006, -0.3, 0.3)) a++; else b++; } // 踢到分出来为止
   }
-  return { won: a > b, score: a + " 比 " + b, gap: SPORT_SETS[sport] || sportMind(sport) ? (a - b) / 2 : sport === "football" ? lifeClamp((a - b) / 5, -1, 1) : lifeClamp((a - b) / (m.cup ? 30 : 9), -1, 1) };
+  return { won: a > b, score: a + " 比 " + b, a: a, b: b, open: open, end: end, gap: SPORT_SETS[sport] || sportMind(sport) ? (a - b) / 2 : sport === "football" ? lifeClamp((a - b) / 5, -1, 1) : lifeClamp((a - b) / (m.cup ? 30 : 9), -1, 1) };
 }
 
 /** 这个人不在了（sport_back.ts 的 gone） */
@@ -239,49 +254,132 @@ function sportPick(s: LifeState, c: Content, p: Person, m: SportMatch, age: numb
   return pool[pool.length - 1];
 }
 
-/** 从几句里挑一句：近来说过的先让开，都说过了就挑隔得最久的。told 是近来说过的那几句，就地记上 */
+/** 一句话的短号：账上记这个，不记整句 */
+function sportKey(line: string): string {
+  return aimHash(line).toString(36);
+}
+
+/** 从几句里挑一句：说过的先让开，都说过了就挑隔得最久的。told 是说过的那些，就地记上 */
 function sportSay(s: LifeState, list: string[], told: string[]): string {
-  var fresh = list.filter(function (x) { return told.indexOf(x) < 0; });
-  var pick = fresh.length ? fresh[Math.floor(freeRand(s) * fresh.length)] : told.filter(function (x) { return list.indexOf(x) >= 0; })[0];
-  var at = told.indexOf(pick);
+  var fresh = list.filter(function (x) { return told.indexOf(sportKey(x)) < 0; });
+  var pick = fresh.length ? fresh[Math.floor(freeRand(s) * fresh.length)]
+    : list.reduce(function (a, b) { return told.indexOf(sportKey(b)) < told.indexOf(sportKey(a)) ? b : a; });
+  var at = told.indexOf(sportKey(pick));
   if (at >= 0) told.splice(at, 1);
-  told.push(pick);
-  if (told.length > SPORT_TOLD) told.shift();
+  told.push(sportKey(pick));
+  if (told.length > SPORT_TOLD) told.splice(0, told.length - SPORT_TOLD);
   return pick;
 }
 
-/** 记一笔账，挑出这一场该说的那一句：头一回、隔了多少年、头一回赢，这三样只说一次；平常的一半说这个人，一半说这场球 */
-function sportNote(s: LifeState, c: Content, p: Person, f: SportFoe, r: SportScore, age: number): { text: string; first: boolean } {
-  var sp = sportOf(p), b = sp.foes[f.id], first = false, text: string, won = r.won, a = c.sport!.after[f.sport];
-  if (!b) { b = sp.foes[f.id] = { w: 0, l: 0, age: age, from: age }; text = f.meet; }
-  else if (age - b.age >= SPORT_LONG) text = f.back;
-  else if (won && b.w === 0 && b.l >= 2) { text = f.first; first = true; }
-  else {
-    var own = won ? f.win : f.lose, tight = Math.abs(r.gap) < 0.2 || ((!!SPORT_SETS[f.sport] || sportMind(f.sport)) && Math.abs(r.gap) <= 0.5);
-    text = sp.told.indexOf(own) < 0 && freeRand(s) < 0.6 ? sportSay(s, [own], sp.told) : sportSay(s, tight && freeRand(s) < 0.6 ? a.tight : r.gap > 0.75 && freeRand(s) < 0.6 ? a.rout : r.gap < -0.75 && freeRand(s) < 0.6 ? a.beaten : won ? a.win : a.lose, sp.told);
-  }
-  if (won) { b.w++; delete b.run; } else { b.l++; b.run = (b.run || 0) + 1; }
+/** 记这一场以前，跟这个人的账是什么样 */
+type SportWas = SportBook | null;
+
+/** 记一笔账，回来的是记以前的样子 */
+function sportEnter(p: Person, f: SportFoe, won: boolean, age: number): SportWas {
+  var sp = sportOf(p), b = sp.foes[f.id], was: SportWas = b ? { w: b.w, l: b.l, age: b.age, from: b.from, run: b.run, up: b.up } : null;
+  if (!b) b = sp.foes[f.id] = { w: 0, l: 0, age: age, from: age };
+  if (won) { b.w++; b.up = (b.up || 0) + 1; delete b.run; } else { b.l++; b.run = (b.run || 0) + 1; delete b.up; }
   b.age = age;
   sp.last = f.id;
   if (b.w >= 2 && b.l >= 2 && b.w + b.l >= 6) sportFlag(p, f.sport, "rival");
-  if (first) sportFlag(p, f.sport, "beat");
-  return { text: text, first: first };
+  if (sportFirst(was, won, age)) sportFlag(p, f.sport, "beat");
+  return was;
+}
+
+/** 老输给 TA，这是头一回赢 */
+function sportFirst(was: SportWas, won: boolean, age: number): boolean {
+  return !!was && won && was.w === 0 && was.l >= 2 && age - was.age < SPORT_LONG;
+}
+
+function sportGap(sec: number): string {
+  return sportClock(sec).replace(" 0", " ");
+}
+
+/** 这场真出了什么事：一样一条，说得上的都列出来 */
+function sportTales(p: Person, f: SportFoe, was: SportBook, r: SportScore, age: number, cup: string): string[] {
+  var b = p.sport!.foes[f.id], won = r.won, small = f.young || f.age <= -SPORT_KID, out: string[] = [];
+  var add = function (kind: string, on: boolean | undefined) { if (on) out.push(kind); };
+  add(cup, !!cup);
+  if (!f.steady) { // 气球、匣子不跟人算账
+    add("back", won && !!was.run && was.run < 3);
+    add("drop", !won && !!was.up);
+    add("streak", (b.up || 0) >= 3);
+    add("slump", (b.run || 0) >= 3);
+    add("even", b.w === b.l && b.w >= 2);
+    add("lead", won && b.w === b.l + 1 && b.l >= 2);
+    add("trail", !won && b.l === b.w + 1 && b.w >= 2);
+    add("round", (b.w + b.l) % 10 === 0);
+    add("years", !f.young && b.from !== undefined && age - b.from >= 10);
+    add("turn", won && r.open === false);
+    add("fold", !won && r.open === true);
+    add("kid", small && !won);
+    add("elder", small && won);
+    add(won ? "old_win" : "old_lose", age >= 60 && !small && !f.team && !f.pair);
+    add(won ? "tired_win" : "tired_lose", p.needs.energy < 25);
+  }
+  add("long", !!r.end && r.a! + r.b! === 3 && Math.max(r.end[0], r.end[1]) > SPORT_SETS[f.sport] + 1);
+  if (f.sport === "football") { add("shut", r.b === 0); add("blank", r.a === 0); add("flood", won && r.a! >= 5); add("drown", !won && r.b! >= 5); }
+  if (f.sport === "basketball") add("edge", Math.abs(r.a! - r.b!) <= 2);
+  return out;
+}
+
+/** 跑步、游泳看表的那几样。best 是这一场以前最好的 */
+function sportClocks(r: SportScore, best: number | undefined, age: number): { [kind: string]: string } {
+  var out: { [kind: string]: string } = {};
+  if (r.sec === undefined) return out;
+  if (r.by! >= 0.1 && r.by! < r.sec * 0.01) out.hair = sportGap(r.by!);
+  if (best !== undefined && r.sec > best + 0.1 && r.sec < best * 1.02) out.near = sportGap(r.sec - best);
+  if (best !== undefined && age >= 45 && r.sec > best * 1.12) out.slow = sportGap(r.sec - best);
+  return out;
+}
+
+/**
+ * 赛后说哪一句。头一回碰上、隔了多少年、头一回赢，这三样先说，只说一次；
+ * 平常从三堆里挑：这场真出了什么事、这个对手、这样运动。说过的让开，三堆都说完了就挑隔得最久的。
+ */
+function sportLine(s: LifeState, c: Content, p: Person, f: SportFoe, was: SportWas, r: SportScore, age: number, best?: number, cup?: string): string {
+  if (!was) return f.meet;
+  var sp = sportOf(p);
+  if (age - was.age >= SPORT_LONG && sp.told.indexOf(sportKey(f.back)) < 0) return sportSay(s, [f.back], sp.told);
+  if (sportFirst(was, r.won, age)) return f.first;
+  var b = sp.foes[f.id], won = r.won, a = c.sport!.after[f.sport], tale = c.sport!.tale, clocks = sportClocks(r, best, age);
+  var fresh = function (x: string) { return sp.told.indexOf(sportKey(x)) < 0; };
+  var kinds = sportTales(p, f, was, r, age, cup || "").concat(Object.keys(clocks));
+  var open = kinds.map(function (k) { return tale[k].filter(function (x) { return !f.steady || x.indexOf("{foe}") < 0; }); }).filter(function (l) { return l.some(fresh); });
+  var who = f.grown && age + f.age >= SPORT_GROWN ? f.grown : f;
+  var tight = Math.abs(r.gap) < 0.2 || ((!!SPORT_SETS[f.sport] || sportMind(f.sport)) && Math.abs(r.gap) <= 0.5);
+  var piles = [open.length ? open[Math.floor(freeRand(s) * open.length)] : [], won ? who.win : who.lose, (won ? a.win : a.lose).concat(tight ? a.tight : r.gap > 0.75 ? a.rout : r.gap < -0.75 ? a.beaten : [])];
+  var sum = 0, odds = piles.map(function (l, i) { var k = l.some(fresh) ? SPORT_SHARE[i] : 0; sum += k; return k; }), roll = freeRand(s) * sum, i = 0;
+  while (i < 2 && (roll -= odds[i]) > 0) i++;
+  var line = sportSay(s, sum > 0 ? piles[i] : piles[1].concat(piles[2]), sp.told), d = "";
+  for (var k in clocks) if (tale[k].indexOf(line) >= 0) d = clocks[k];
+  var fill: { [hole: string]: string | number } = {
+    foe: f.name, n: won ? b.up || 0 : b.run || 0, w: b.w, l: b.l, all: b.w + b.l, y: b.from === undefined ? 0 : age - b.from, d: d,
+    a: r.end ? r.end[0] : r.a || 0, b: r.end ? r.end[1] : r.b || 0,
+  };
+  return slotFill(s, c, line.replace(/\{(foe|n|w|l|all|y|d|a|b)\}/g, function (all, hole) { return String(fill[hole]); }));
+}
+
+/** 记一笔账，挑出这一场该说的那一句 */
+function sportNote(s: LifeState, c: Content, p: Person, f: SportFoe, r: SportScore, age: number, best?: number): { text: string; first: boolean } {
+  var was = sportEnter(p, f, r.won, age);
+  return { text: sportLine(s, c, p, f, was, r, age, best), first: sportFirst(was, r.won, age) };
 }
 
 /** 单场 */
 function sportSingle(s: LifeState, c: Content, p: Person, sport: string, m: SportMatch, age: number, mine: number): PursuitMade | null {
   var f = sportPick(s, c, p, m, age, mine);
   if (!f) return null;
-  var r = sportPlay(s, sport, m, mine + sportLearn(p, f), f, sportFoePower(f, age)), note = sportNote(s, c, p, f, r, age), sp = sportOf(p);
+  var r = sportPlay(s, sport, m, mine + sportLearn(p, f), f, sportFoePower(f, age)), sp = sportOf(p), key = String(m.dist), old = sp.best[key], note = sportNote(s, c, p, f, r, age, old);
   if (r.sec === undefined) return { title: r.score + (r.won ? " 赢" : " 输") + f.name, text: note.text, won: r.won, feat: note.first && f.lv >= 7, keep: note.first, tag: "beat" };
-  var key = String(m.dist), old = sp.best[key], what = SPORT_DIST[key];
+  var what = SPORT_DIST[key];
   var best = old === undefined || r.sec < old - 0.05;
   if (best) sp.best[key] = r.sec;
   if (sport === "run" && m.dist > 40 && !lifeHasFlag(p, "sp_mara")) {
     lifeAddFlags(p, ["sp_mara"]);
     return { title: "头一个马拉松", text: "四十二公里，" + r.score + "。过了线不会走路了，倒着下的台阶。", won: true, feat: true, tag: "cup" };
   }
-  if (best && old !== undefined) return { title: what + "新纪录", text: r.score + "，快了 " + sportClock(old - r.sec).replace(" 0", "") + "。" + (r.won ? f.name + "在后头。" : ""), won: true };
+  if (best && old !== undefined) return { title: what + "新纪录", text: r.score + "，快了 " + sportGap(old - r.sec) + "。" + (r.won ? f.name + "在后头。" : ""), won: true };
   return { title: what + " " + r.score, text: note.text, won: r.won, feat: note.first && f.lv >= 8, keep: note.first, tag: "beat" };
 }
 
@@ -295,22 +393,22 @@ function sportCup(s: LifeState, c: Content, p: Person, sport: string, m: SportMa
   if (!foes.length) return null;
   foes.sort(function (a, b) { return sportFoePower(a, age) - sportFoePower(b, age); });
   foes = foes.slice(-cup.rounds);
-  var i = 0, f = foes[0], r: SportScore = { won: false, score: "", gap: 0 }, note = { text: "", first: false };
+  var i = 0, f = foes[0], r: SportScore = { won: false, score: "", gap: 0 }, was: SportWas = null;
   for (; i < foes.length; i++) {
     f = foes[i];
     r = sportPlay(s, sport, m, mine + sportLearn(p, f), f, sportFoePower(f, age));
-    note = sportNote(s, c, p, f, r, age);
+    was = sportEnter(p, f, r.won, age);
     if (!r.won) break;
   }
   if (r.won) {
     var sp = sportOf(p), nth = (sp.cups[way] = (sp.cups[way] || 0) + 1);
     sportFlag(p, sport, "cup");
     if (way.slice(-5) === "_city") sportFlag(p, sport, "cup_city");
-    var line = nth > 1 ? sportSay(s, c.sport!.after[sport].again, sp.told) : cup.champ;
+    var line = nth > 1 ? slotFill(s, c, sportSay(s, c.sport!.after[sport].again, sp.told)) : cup.champ;
     return { title: cup.name + (nth > 1 ? "第" + sportNum(nth) + "个" : "") + "头名", text: line, won: true, money: cup.money, feat: nth === 1, keep: nth === 1, tag: "cup" };
   }
   var left = foes.length - i;
-  return { title: cup.name + (left === 1 ? "第二名" : left === 2 && foes.length > 2 ? "进了前四" : "头一轮"), text: note.text, won: false };
+  return { title: cup.name + (left === 1 ? "第二名" : left === 2 && foes.length > 2 ? "进了前四" : "头一轮"), text: sportLine(s, c, p, f, was, r, age, undefined, foes.length < 2 ? "" : left === 1 ? "last_cup" : i === 0 ? "first_out" : ""), won: false };
 }
 
 /** 两个人自己比一回，记一辈子的账。谁先到这一轮谁来掷，另一个那一轮把结果领走 */
@@ -331,7 +429,12 @@ function sportVersus(s: LifeState, c: Content, role: Role, sport: string, age: n
   if (!how) return null;
   delete v.tell![role];
   if (!v.tell![other]) delete v.tell;
-  return { title: "跟 TA，" + v[role] + " 比 " + v[other], text: sportSay(s, lines[how], sportOf(ps[role]).told), won: how === "win", keep: false };
+  var me = v[role], ta = v[other], told = sportOf(ps[role]).told, all = c.sport!.ledger;
+  var kinds = how === "tie" ? [] : [me === ta && me >= 2 && "even", how === "win" && me === ta + 1 && ta >= 2 && "lead", how === "lose" && ta === me + 1 && me >= 2 && "trail", (me + ta) % 10 === 0 && "round", how === "win" && me - ta >= 8 && "far", how === "lose" && ta - me >= 8 && "behind"]
+    .filter(function (k) { return !!k && all[k].some(function (x) { return told.indexOf(sportKey(x)) < 0; }); }) as string[];
+  var line = sportSay(s, kinds.length && freeRand(s) < 0.6 ? all[kinds[Math.floor(freeRand(s) * kinds.length)]] : lines[how].concat(all[how]), told);
+  line = line.replace("{me}", String(me)).replace("{ta}", String(ta)).replace("{all}", String(me + ta));
+  return { title: "跟 TA，" + me + " 比 " + ta, text: line, won: how === "win", keep: false };
 }
 
 /** 练着记的那个数：照等级往上走，今天状态有好有坏。破了纪录才出来 */
@@ -357,7 +460,8 @@ function sportPupil(s: LifeState, c: Content, p: Person, sport: string, way: str
   if (at.i >= k.list.length) {
     if (n % (k.every * 3)) return null;
     var who = k.list[Math.floor(n / (k.every * 3)) % k.list.length];
-    return { title: who.name + "回来了", text: who.back, won: true, keep: false };
+    if (sp.told.indexOf(sportKey(who.back)) < 0) return { title: who.name + "回来了", text: sportSay(s, [who.back], sp.told), won: true, keep: false };
+    return { title: who.name + "又有信儿了", text: who.name + slotFill(s, c, sportSay(s, c.sport!.visit, sp.told)), won: true, keep: false };
   }
   if (n % k.every) return null;
   var kid = k.list[at.i], step = at.k++;
@@ -415,12 +519,12 @@ function sportTalkOf(s: LifeState, c: Content, p: Person, role: Role, x: Pursuit
   if (!t) return null;
   var v = s.versus && s.versus[x.id];
   if (x.duo && v && v.qing + v.mei >= 3 && r < 0.12) {
-    var line = pick(t.vs);
-    return line ? line.replace("{me}", String(v[role])).replace("{ta}", String(v[lifeOther(role)])) : null;
+    var me = String(v[role]), ta = String(v[lifeOther(role)]);
+    return pick(t.vs.map(function (l) { return l.replace("{me}", me).replace("{ta}", ta); }));
   }
   if (r < 0.15 && sp.last) {
     var b = sp.foes[sp.last], f = sportFoe(c, sp.last);
-    if (b && f && !f.steady && b.l > b.w) { var l2 = pick(t.rival); return l2 ? l2.replace("{foe}", f.name) : null; }
+    if (b && f && !f.steady && b.l > b.w) return pick(t.rival.map(function (l) { return l.replace("{foe}", f!.name); })); // 填好了再比：说没说过，认的是说出口的那句
   }
   if (x.age >= 60 && r < 0.4) return pick(t.old);
   if ((x.lv === 3 || x.lv === 6 || x.lv === 9) && r < 0.32) return pick(t.near);

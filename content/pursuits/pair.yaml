@@ -7,7 +7,7 @@
 #           serve  搭把手之间隔几秒；nudge 隔几秒才来问一回要不要搭把手（不问的时候也能自己点着去）；close 一回长多少亲近；sec 过去待几秒
 #           offer  问话摆几秒；lead 开始做了几秒才头一回问「合着做一样」；again 做成一件以后隔几秒再问
 #           gift   偷偷做的，隔几天才能再来一样；big 每做成一件，下一件大几成，bigTop 最多大到几倍
-numbers: { total: 0.65, serve: 120, nudge: 1500, close: 0.5, sec: 4, offer: 30, lead: 70, again: 90, gift: 2, big: 0.35, bigTop: 3 }
+numbers: { total: 0.65, serve: 120, nudge: 1500, close: 0.5, sec: 4, offer: 30, lead: 70, again: 110, gift: 2, big: 0.35, bigTop: 3 }
 
 # ---------- 合做一件 ----------
 #   parts   几样活：name 叫什么、by 哪些线或者哪样爱好算在里头、need 要几轮、steps 做到哪儿了（一样一样露出来，两边都看得见）

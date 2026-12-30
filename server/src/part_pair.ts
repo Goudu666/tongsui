@@ -58,6 +58,8 @@ interface PairState {
   kept: { id: string; by: Role; how: string; age: number }[];
   done: { id: string; title: string; age: number; who: PairTwo; /** 上回又碰上它是几岁 */ back?: number }[];
   serve: PairTwo; win: PairTwo; sly: PairTwo;
+  /** 替对门拿过几回主意（「听 TA 的」） */
+  heed?: PairTwo;
   /** 点的那些，收到过几样 */
   given?: PairTwo;
   /** 几样钟：还差几秒 */
@@ -125,6 +127,8 @@ var PAIR_PERKS = { touch: 2, talk: 3, hand: 4, kind: 5, lean: 6, gift: 7, hands:
 var PAIR_TOUCH: { [stage: string]: [string, string] } = { childhood: ["clap", "whisper"], teen: ["bump", "whisper"], young: ["bump", "arm"], middle: ["collar", "arm"], old: ["collar", "arm"] };
 /** 起完名字，别的问话至少再等几秒 */
 var PAIR_HUSH = 75;
+/** 赌完一回（或者说了先不了）歇多久再问赌不赌 */
+var PAIR_BET_AGAIN = 1500;
 /** 盼头里「满几件」的几级；一辈子要合着做过几样不一样的 */
 var PAIR_STEPS = [4, 8, 14, 22, 32, 45];
 var PAIR_KINDS = 20;
@@ -604,7 +608,7 @@ function pairBetDue(s: LifeState, c: Content): void {
 function pairBetEnd(s: LifeState, c: Content, win: Role | null, late?: boolean): void {
   var P = pairOf(s), b = P.bet!, B = c.pursuits!.pair.bets, k = pairFind(B.kinds as any[], b.kind)!;
   delete P.bet;
-  pairClock(P, "bet", 1200);
+  pairClock(P, "bet", PAIR_BET_AGAIN);
   if (!win) { pairSay(s, "tie", B.tie, b.by); return; }
   var lose = lifeOther(win), stake = pairFind(B.stakes as any[], b.stake)!;
   P.win[win]++;
@@ -1096,7 +1100,7 @@ function pairAsks(s: LifeState, c: Content, role: Role): FreeAskDef[] {
   var P = s.pair, f = s.free, out: FreeAskDef[] = [], you = lifeOther(role);
   if (!P || !f || !pairBoth(s) || pairSelf(s, role)) return out;
   var X = c.pursuits!.pair, name = pairNick(s, you), opt = function (label: string): FreeAskOption { return { label: label, text: "" }; };
-  var push = function (id: string, text: string, keys: string[], now: 0 | 1 | 2, wait?: number) { var a: FreeAskDef = { id: id, text: pairWords(s, text, you), options: keys.map(opt) }; if (now) a.now = true; if (now === 2 && (!pairSelf(s, you) || !!P!.naming || !!P!.owe)) a.ta = true; if (wait) a.wait = wait; out.push(a); };
+  var push = function (id: string, text: string, keys: string[], now: 0 | 1 | 2, wait?: number) { var a: FreeAskDef = { id: id, text: pairWords(s, text, you), options: keys.map(opt) }; if (now) a.now = true; if (now === 2 && (!pairSelf(s, you) || !!P!.naming || !!P!.owe)) a.ta = true; if (wait) a.wait = wait; if (/^pr_(lead|bet)/.test(id)) a.soft = true; out.push(a); };
   var g = P.naming, o = P.offer;
   if (g && (role === g.a ? g.ph : g.pt) === undefined) {
     var j = pairFind(X.joints, g.id)!, head = role === g.a;
@@ -1124,6 +1128,14 @@ function pairAsks(s: LifeState, c: Content, role: Role): FreeAskDef[] {
   return out;
 }
 
+/** 对门来问主意，role 替 TA 挑了一样：告诉 role 后来怎么样了，听过几回也数着 */
+function pairHeed(s: LifeState, c: Content, role: Role, o: FreeAskOption): void {
+  var P = pairOf(s), you = lifeOther(role), n = P.heed ? P.heed[role] + 1 : 1;
+  P.heed = { qing: role === "qing" ? n : P.heed ? P.heed.qing : 0, mei: role === "mei" ? n : P.heed ? P.heed.mei : 0 };
+  pairGain(s, c, "hand");
+  pairSay(s, "heed", (n % 5 ? "{a}听了你的。" : "{a}第 " + n + " 回听你的了。") + (o.text && o.text.indexOf("你") < 0 ? o.text : "挑的就是「" + o.label + "」。"), you, role);
+}
+
 /** 他答了：第 i 样 */
 function pairPicked(s: LifeState, c: Content, role: Role, id: string, i: number): void {
   var P = s.pair, X = c.pursuits!.pair, you = lifeOther(role);
@@ -1147,7 +1159,7 @@ function pairPicked(s: LifeState, c: Content, role: Role, id: string, i: number)
     if (i < 2) pairSecret(s, c, role, gifts[(gi + i) % gifts.length].id); else pairClock(P, "g_" + role, 420);
   } else if (id === "pr_bet") {
     var k = pairBetKind(s, c, i).id;
-    if (i < 2) pairHear(s, c, role, { bet: k, stake: X.bets.stakes[Math.floor(freeRand(s) * X.bets.stakes.length)].id }); else pairClock(P, "bet", 1200);
+    if (i < 2) pairHear(s, c, role, { bet: k, stake: X.bets.stakes[Math.floor(freeRand(s) * X.bets.stakes.length)].id }); else pairClock(P, "bet", PAIR_BET_AGAIN);
   }
 }
 

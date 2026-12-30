@@ -68,7 +68,7 @@ for (const [id, way] of [["pingpong", "sp_pp_yard"], ["run", "sp_rn_five"], ["ba
   assert.ok(first.first);
   assert.equal(G("sportLearn")(p, foe), 0);
   assert.equal(G("sportNote")(s, C, p, foe, { won: true, score: "", gap: 1 }, 31).text, foe.back, "隔了十一年又碰上");
-  assert.deepEqual(J(p.sport.foes.pp_kui), { w: 2, l: 2, age: 31, from: 20 });
+  assert.deepEqual(J(p.sport.foes.pp_kui), { w: 2, l: 2, age: 31, from: 20, up: 2 });
 }
 
 // ---------- 3. 纪录只往好里走；头名只有头一回进长卷 ----------
@@ -178,6 +178,47 @@ for (const [id, way] of [["pingpong", "sp_pp_yard"], ["run", "sp_rn_five"], ["ba
     }
     assert.ok(worst <= 10, `${w.name}：隔了 ${worst} 轮没动静`);
     assert.ok(Math.max(...Object.values(said)) <= 12, `${w.name}：同一句念了 ${Math.max(...Object.values(said))} 回`);
+  }
+}
+
+// ---------- 6d. 打再多场，赛后的话也不重（字在 content/sport_lines.yaml，细数用 tools/matches.mjs） ----------
+{
+  const list = C.pursuits.list.filter((d) => S.after[d.id]);
+  assert.equal(list.length, SPORTS.length + G("SPORT_MIND").length);
+  for (const d of list) {
+    const s = lifeAt(22, 13), p = s.persons.qing, ways = d.ways.filter((w) => S.matches[w.id] && !S.matches[w.id].pair && !(w.requires.maxAge < 60)), heard = new Map(), told = [];
+    for (let i = 0; told.length < 200 && i < 6000; i++) {
+      s.turn = turnAtAge(22 + Math.floor(told.length / 6)); rested(s);
+      const r = ask(s, d.id, ways[Math.floor(i / 12) % ways.length].id, 8);
+      if (r?.made?.won === undefined) continue;
+      assert.ok(!/[{}]|undefined|NaN/.test(r.made.title + r.made.text), `${d.name}：没填上的空「${r.made.text}」`);
+      told.push(r.made.text);
+    }
+    assert.equal(told.length, 200, `${d.name}：打得满两百场`);
+    told.forEach((t, i) => heard.set(t, [...(heard.get(t) ?? []), i]));
+    const most = Math.max(...[...heard.values()].map((x) => x.length));
+    assert.ok(heard.size >= 110 && most <= 5, `${d.name}：两百场里 ${heard.size} 句不一样的，最多的一句听了 ${most} 回`);
+    let near = 0;
+    for (const at of heard.values()) for (let i = 1; i < at.length; i++) if (at[i] - at[i - 1] <= 20) near++;
+    assert.ok(near <= 3, `${d.name}：二十场以内又听见的 ${near} 回`);
+    assert.ok(JSON.stringify(p.sport).length < 6000, "账本不会越记越长");
+  }
+}
+
+// ---------- 6e. 说的是真事：账本说连着三回，才说连着三回；小一辈的长大了换话；从前的存档（记的是整句）接得上 ----------
+{
+  const s = lifeAt(30, 4), p = s.persons.qing, kui = S.foes.find((f) => f.id === "pp_kui"), zz = S.foes.find((f) => f.id === "pp_zhuang"), kinds = (f, was, won, more = {}, age = 30) => [...G("sportTales")(p, f, was, { won, score: "", gap: 0, a: 2, b: 1, ...more }, age, "")];
+  p.sport = { n: {}, foes: { pp_kui: { w: 3, l: 5, age: 29, from: 12, up: 2 } }, cups: {}, best: {}, scars: {}, said: [], told: ["从前记的是整句的一句话。"] };
+  const was = J(p.sport.foes.pp_kui), after = G("sportEnter")(p, kui, true, 30);
+  assert.deepEqual(J(after), was);
+  assert.ok(kinds(kui, after, true).includes("streak") && kinds(kui, after, true).includes("years") && !kinds(kui, after, true).includes("back"));
+  const lost = G("sportEnter")(p, kui, false, 30);
+  assert.ok(kinds(kui, lost, false).includes("drop") && kinds(kui, lost, false).includes("round") && kinds(kui, lost, false, { open: true }).includes("fold"));
+  for (const [age, grown] of [[46, false], [70, true]]) {
+    const said = new Set(), t = lifeAt(age, 4), q = t.persons.qing;
+    for (let i = 0; i < 80; i++) said.add(G("sportNote")(t, C, q, zz, { won: false, score: "", gap: -0.5 }, age).text);
+    assert.equal(zz.grown.lose.some((x) => said.has(x)), grown, `壮壮 ${age - 34} 岁`);
+    assert.equal(zz.lose.some((x) => said.has(x)), !grown);
   }
 }
 

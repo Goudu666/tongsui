@@ -2899,6 +2899,27 @@
    "peak": -4.0,
    "bytes": 21923
   },
+  "sfx/pad_fast.ogg": {
+   "seconds": 32.0,
+   "lufs": -22.0,
+   "peak": -6.1,
+   "loop": false,
+   "bytes": 186295
+  },
+  "sfx/pad_mid.ogg": {
+   "seconds": 37.12,
+   "lufs": -22.0,
+   "peak": -4.8,
+   "loop": false,
+   "bytes": 214880
+  },
+  "sfx/pad_slow.ogg": {
+   "seconds": 44.8,
+   "lufs": -22.0,
+   "peak": -5.8,
+   "loop": false,
+   "bytes": 253869
+  },
   "sfx/page.ogg": {
    "seconds": 0.38,
    "lufs": -23.2,
@@ -3037,6 +3058,20 @@
    "loop": true,
    "bytes": 134522
   },
+  "sfx/radio_fox.ogg": {
+   "seconds": 41.29,
+   "lufs": -22.0,
+   "peak": -8.3,
+   "loop": false,
+   "bytes": 213737
+  },
+  "sfx/radio_jive.ogg": {
+   "seconds": 24.0,
+   "lufs": -22.0,
+   "peak": -9.4,
+   "loop": false,
+   "bytes": 139278
+  },
   "sfx/seal.ogg": {
    "seconds": 0.7,
    "lufs": -17.9,
@@ -3054,6 +3089,13 @@
    "lufs": -20.6,
    "peak": -4.0,
    "bytes": 28185
+  },
+  "sfx/stage_show.ogg": {
+   "seconds": 23.6,
+   "lufs": -21.3,
+   "peak": -7.3,
+   "loop": false,
+   "bytes": 134227
   },
   "sfx/stamp.ogg": {
    "seconds": 0.2,
@@ -3673,6 +3715,12 @@
    "peak": -4.0,
    "bytes": 6686
   },
+  "sfx/work_clock.ogg": {
+   "seconds": 0.1,
+   "lufs": -22.0,
+   "peak": -5.6,
+   "bytes": 5167
+  },
   "sfx/work_cough.ogg": {
    "seconds": 0.55,
    "lufs": -18.8,
@@ -3823,6 +3871,18 @@
    "peak": -4.2,
    "bytes": 16831
   },
+  "sfx/work_mop_a.ogg": {
+   "seconds": 0.55,
+   "lufs": -22.0,
+   "peak": -4.7,
+   "bytes": 13040
+  },
+  "sfx/work_mop_b.ogg": {
+   "seconds": 0.6,
+   "lufs": -22.0,
+   "peak": -5.2,
+   "bytes": 13639
+  },
   "sfx/work_mortar_a.ogg": {
    "seconds": 0.5,
    "lufs": -24.0,
@@ -3870,6 +3930,12 @@
    "lufs": -21.6,
    "peak": -4.0,
    "bytes": 30524
+  },
+  "sfx/work_peg.ogg": {
+   "seconds": 0.11,
+   "lufs": -22.0,
+   "peak": -7.2,
+   "bytes": 5487
   },
   "sfx/work_pencil.ogg": {
    "seconds": 10.0,
@@ -4009,6 +4075,18 @@
    "peak": -4.3,
    "bytes": 7317
   },
+  "sfx/work_slosh_a.ogg": {
+   "seconds": 0.75,
+   "lufs": -22.0,
+   "peak": -8.5,
+   "bytes": 11152
+  },
+  "sfx/work_slosh_b.ogg": {
+   "seconds": 0.75,
+   "lufs": -22.0,
+   "peak": -9.4,
+   "bytes": 10755
+  },
   "sfx/work_smash_a.ogg": {
    "seconds": 0.12,
    "lufs": -22.5,
@@ -4056,6 +4134,30 @@
    "lufs": -17.4,
    "peak": -4.0,
    "bytes": 9423
+  },
+  "sfx/work_stage_cheer.ogg": {
+   "seconds": 3.5,
+   "lufs": -22.0,
+   "peak": -13.8,
+   "bytes": 44136
+  },
+  "sfx/work_stage_clap.ogg": {
+   "seconds": 8.3,
+   "lufs": -22.8,
+   "peak": -6.0,
+   "bytes": 81098
+  },
+  "sfx/work_stage_laugh.ogg": {
+   "seconds": 2.4,
+   "lufs": -22.0,
+   "peak": -12.3,
+   "bytes": 27740
+  },
+  "sfx/work_stage_shout.ogg": {
+   "seconds": 1.3,
+   "lufs": -22.0,
+   "peak": -14.9,
+   "bytes": 19532
   },
   "sfx/work_stone_a.ogg": {
    "seconds": 0.4,

@@ -18,18 +18,18 @@ const STAND := {
 ## 手上有活：[哪两段, 身子几成, 头几成]。头要看着手上的东西，比站着没事时少动
 const WORK := {
 	"keys": ["keys", "tell", 1.0, 0.55], "piano": ["keys", "tell", 1.0, 0.55], "strum": ["keys", "tell", 0.9, 0.5], "sing": ["tell", "keys", 0.9, 0.6], "lead": ["tell", "busy", 0.6, 0.4], "score": ["keys", "wait2", 0.70, 0.25], "huqin": ["keys", "old", 1.0, 0.45],
-	"draw": ["busy", "keys", 0.80, 0.45], "brush": ["busy", "keys", 0.55, 0.40], "dribble": ["busy", "wait", 0.50, 0.30],
+	"draw": ["busy", "keys", 1.30, 0.45], "brush": ["busy", "keys", 0.55, 0.40], "dribble": ["busy", "wait", 0.50, 0.30],
 	"recite": ["wait2", "tell", 0.55, 0.40], "chalk": ["tell", "wait2", 0.45, 0.35], "tell": ["tell", "wait", 0.90, 0.55], "lab": ["busy", "keys", 0.45, 0.25], "pen": ["keys", "wait2", 0.65, 0.25], "mural": ["busy", "wait2", 0.45, 0.25],
 	"wok": ["busy", "tell", 0.40, 0.25], "dough": ["busy", "wait2", 0.35, 0.20], "soup": ["wait2", "tell", 0.70, 0.45], "garden": ["wait2", "busy", 0.45, 0.30], "prune": ["wait2", "busy", 0.45, 0.25], "repot": ["busy", "wait2", 0.40, 0.25],
 	"mason": ["busy", "wait2", 0.35, 0.20], "filing": ["busy", "wait", 0.30, 0.18], "till": ["busy", "wait2", 0.50, 0.30], "books": ["busy", "wait2", 0.50, 0.30], "ward": ["wait2", "tell", 0.70, 0.40],
 	"ink": ["busy", "wait2", 0.30, 0.15], "water": ["busy", "wait2", 0.30, 0.20],
-	"board": ["old", "wait2", 0.80, 0.40], "lens": ["wait2", "tell", 0.60, 0.40], "tray": ["busy", "wait2", 0.40, 0.25],
+	"board": ["old", "wait2", 1.45, 0.45], "lens": ["wait2", "tell", 0.60, 0.40], "tray": ["busy", "wait2", 0.40, 0.25],
 	"pore": ["wait2", "tell", 0.80, 0.30], "read": ["wait2", "tell", 0.45, 0.22], "write": ["keys", "wait2", 0.45, 0.20], "type": ["keys", "wait2", 0.45, 0.22], "chess": ["old", "wait2", 1.10, 0.45], "eat": ["tell", "keys", 0.50, 0.30],
 	"talk": ["tell", "wait", 0.80, 0.55], "sit": ["wait2", "tell", 0.70, 0.55], "gaze": ["wait", "wait2", 0.80, 0.45], "cook": ["busy", "tell", 0.40, 0.25], "wash": ["busy", "tell", 0.35, 0.25],
 }
 const ANY := ["busy", "wait2", 0.35, 0.25]
 ## 自己管着整个身子的：跑、踢、蹦，不掺
-const OWN := ["laps", "juggle", "rally", "birdie", "swim", "dance", "waltz", "sway", "pad", "exercise", "kick", "hop", "wave", "pass"]
+const OWN := ["laps", "juggle", "rally", "birdie", "swim", "dance", "waltz", "sway", "pad", "show", "exercise", "kick", "hop", "wave", "pass"]
 
 var _now := PackedFloat32Array()
 

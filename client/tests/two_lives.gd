@@ -601,6 +601,10 @@ func _do_hobby() -> bool:
 		_hobby["ask"] = _now()
 		var keys := _buttons(h.ask_box)
 		if not keys.is_empty():
+			var heed: Array = keys.filter(func(b): return b.text.begins_with("听") and b.text.ends_with("的"))  # 「听 TA 的」：--pair 回回都点，看对门接不接得到
+			if OS.get_cmdline_user_args().has("--pair") and not heed.is_empty():
+				_later_shot("heed")
+				keys = heed
 			_press(keys[0] if OS.get_cmdline_user_args().has("--join") else keys[rng.randi_range(0, keys.size() - 1)], "hobby")
 		return true
 	if h.on() and OS.get_cmdline_user_args().has("--pair") and _do_pair(h):

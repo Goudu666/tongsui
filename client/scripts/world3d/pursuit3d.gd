@@ -691,7 +691,7 @@ func _draw(p: Dictionary, t: float, dir: int) -> void:
 	f._hand(p, -1.0, hold, Vector3(side * 0.42, 0.30, 0.85), Vector3(0.55, -0.70, -0.10), Vector3(-1.0, -1.0, 0.0), "pinch", "pinch")
 	# 调色板：搁在左胳膊弯前头，端平
 	var plate := Vector3(0.105 * H, _lap(p) + 0.080 * H, 0.150 * H) if side < 0.0 else Vector3(0.070 * H, _lap(p) + 0.062 * H, 0.165 * H)
-	f._hand(p, 1.0, plate + Vector3(0.030, -0.010, -0.020) * H, Vector3(-0.55, 0.10, 0.85), Vector3(-0.10, 1.0, 0.05), Vector3(1.0, -1.0, -0.2), "palm", "cup")
+	f._hand(p, 1.0, plate + Vector3(0.030, -0.010, -0.020) * H, Vector3(-0.55, 0.10, 0.85), Vector3(-0.10, 1.0, 0.05), Vector3(1.0, -0.75, -0.6), "palm", "cup")
 	p.prop = "palette"
 	p.prop_at = plate
 	p.prop_rot = Vector3(PI * 0.5 - 0.28, 0.25, 0)

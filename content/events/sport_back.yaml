@@ -8,7 +8,7 @@
 #   sportback.7  中年：家长会、扶梯上碰见  sportback.9 柜子后头掉出来的一张纸（头名、头一回赢了谁，requires.work）
 #   sportback.11 老年：一块儿看大夫       sportback.12 老年：TA 留下的那本账（who.gone：这个人往后不在了）
 #   sportpupil.2、.1  徒弟：中年请你坐头一排，老了来电话（和 sport.yaml 的 sp_o_pupil 只来一件）
-# weight 都压得低：别的一辈子的线（出身想要的那样东西、爱人、楼）先走，它补空着的日子。老年一共六七个日子，要紧的那两件（头一副家什、那本账）抬高。
+# weight 都压得低：别的一辈子的线（出身想要的那样东西、爱人、楼）先走，它补空着的日子。老年一共六七个日子，要紧的那两件（头一副家什、那本账）抬高；欠着的那场 0.9：排在别的体育往事前头，还是让着那些线（1 往上会挤断它们，pursuit_events.test 拦着）。
 # {who} 换成那个人的名字。名字里有一个人的、有一队人的（「小葵」「后街那帮」），认一队人的事把 id 写明，两种话分开写。
 
 # ======================== 头一副家什 ========================
@@ -799,7 +799,7 @@
   arc: sportback.8
   kind: solo
   stage: middle
-  weight: 0.5
+  weight: 0.9
   requires: { minAge: 42, maxAge: 59, who: { p: pingpong, seen: sp_pp_owe } }
   title: 扁球
   text: "{who}来了，从兜里摸出个扁球，说十比十，还差两个。三十年了，这球真还收着。"
@@ -821,7 +821,7 @@
   arc: sportback.8
   kind: solo
   stage: middle
-  weight: 0.5
+  weight: 0.9
   requires: { minAge: 42, maxAge: 59, who: { p: badminton, seen: sp_bd_owe } }
   title: 它下来了
   text: "旧电线拆了，工人摘下来一个秃了毛的球。{who}捏着它来敲门，说，二十平，谁发？"
@@ -843,7 +843,7 @@
   arc: sportback.8
   kind: solo
   stage: middle
-  weight: 0.5
+  weight: 0.9
   requires: { minAge: 42, maxAge: 59, who: { p: run, seen: sp_rn_owe } }
   title: 那半截路
   text: "旧桥明天封。{who}打来电话，说下雹子那回，还剩半截没跑。我在桥洞底下呢。"
@@ -865,7 +865,7 @@
   arc: sportback.8
   kind: solo
   stage: middle
-  weight: 0.5
+  weight: 0.9
   requires: { minAge: 42, maxAge: 59, who: { p: basketball, seen: sp_bk_owe } }
   title: 来取球
   text: "旧操场要拆，篮筐落了地。{who}也来看，拿脚蹭出那条罚球线，说，寄的那个，取不取？"
@@ -887,7 +887,7 @@
   arc: sportback.8
   kind: solo
   stage: middle
-  weight: 0.5
+  weight: 0.9
   requires: { minAge: 42, maxAge: 59, who: { p: football, seen: sp_fb_owe } }
   title: 六个膝盖
   text: "楼下来了三个人，六个膝盖坏了四个，说是{who}的。网兜里一个新球，三比三，接着踢。"
@@ -909,7 +909,7 @@
   arc: sportback.8
   kind: solo
   stage: middle
-  weight: 0.5
+  weight: 0.9
   requires: { minAge: 42, maxAge: 59, who: { p: swim, seen: sp_sw_owe } }
   title: 走桥过去
   text: "河边立了牌子，不让下水了。{who}趴在栏杆上说，运沙船那趟还欠着，咱走桥过去？"

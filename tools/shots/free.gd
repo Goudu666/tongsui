@@ -467,6 +467,14 @@ func _run() -> void:
 		_world(_doing(null, 7, {"knock": {"role": "qing", "id": "ak_mu_hum", "text": "楼下有人在哼你昨天弹的那段，哼错了一个音。", "options": ["照错的弹一遍", "探头教一句"]}}), "huqin", at)
 		await _wait(0.6)
 		await _snap("knock")
+		# 两个真人时：最长的那种三样挑、换到 TA 屏幕上、问的这边等着、TA 没顾上还回来
+		var iron := "锉过的那块方铁，曹师傅拿来压图纸了。新机器的图，一块儿看？"
+		for k in [["let", {"role": "qing", "options": ["把图带回家看", "趴在桌上一起看", "听夜猫子的"]}], ["told", {"role": "qing", "from": "mei", "text": "夜猫子问你的主意：\n" + iron}],
+				["wait", {"role": "mei", "from": "qing"}], ["back", {"role": "qing", "text": "夜猫子没顾上，你自己定。\n" + iron}]]:
+			var one: Dictionary = {"id": "wk_%s" % k[0], "part": "work", "who": "曹师傅", "text": iron, "options": ["把图带回家看", "趴在桌上一起看"]}.merged(k[1], true)
+			_world(_doing(null, 7, {"knock": one}), "huqin", at)
+			await _wait(0.6)
+			await _snap("knock_" + k[0])
 	for d in [["pingpong", "sp_pp_yard", "club_sport"], ["badminton", "sp_bd_yard", "club_sport"], ["sing", "mu_sg_hall", "choir"], ["huqin", "mu_hq_bridge", "huqin"]]:
 		if not _wants(d[0]):
 			continue

@@ -263,7 +263,7 @@ func _guests() -> void:
 	if ui.on() and not bool(ui.state.get("night", false)):
 		var knock := T.dict(ui.state.get("knock"))
 		if str(knock.get("part", "")) == "folk":
-			want[str(knock.get("who", ""))] = str(knock.get("role", ""))
+			want[str(knock.get("who", ""))] = str(knock.get("from", knock.get("role", "")))  # 问了 TA 的，人还站在来问的那个跟前
 		for r in T.dict(ui.state.get("who")):
 			var d := T.dict(ui.state.who[r])
 			if str(d.get("id", "")) == "visit" and str(d.get("st", "")) == "do" and not want.has(str(d.way).get_slice("_", 1)):

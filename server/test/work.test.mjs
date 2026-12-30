@@ -606,6 +606,7 @@ function rounds(s, id, way, n, on = () => {}) {
   assert.equal(front.at(-1).head, "前头没人了");
   assert.ok(k.ahead.every((x) => s.log.some((l) => l.text === x[3])), "赶上的那天上长卷");
   assert.ok(p.flags.includes("wk_ahead"));
+  assert.ok(G("lifeFind")(C.endings.lives, "l_wj_ahead") && C.endings.lives.findIndex((l) => l.id === "l_wj_ahead") < C.endings.lives.findIndex((l) => l.id === "l_wj_greats"), "两件大活总比前头五位先做完，结局得先看前头");
   assert.ok(back.length >= 13 && !back.some((m) => /[{}]/.test(m.text)), "后头一直有人来");
   assert.equal(new Set(back.slice(0, 13).map((m) => m.text)).size, 13, "十三个人十三样来法");
   assert.equal(p.ahead.craft[3], back.length);

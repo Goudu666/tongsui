@@ -60,6 +60,10 @@ def build():
     fl = norm_(bow(s, m, "fl", 75, 0, 0, .02)) + .25 * norm_(bow(s, m, "f2", 73, 0, 0, .03))
     s.put("mei", "flute", verb(pingpong(pan(comp(fl, -20, 2.5, .01, .12), .14), s.t(.75), .3, .18), 2.4, .3), -17.5)
     s.put("he", "viola", verb(pan(bow(s, under(CQ + CM, B(CH1)), "va", 41), .3), 2.4, .32), -29)
+    # 十二轮：马林巴走分解和弦，副歌小提琴高八度叠着主旋律，两个人声按住和弦
+    layers.arp(s, ch, (0, 12), -23, lo=60, p=.45, name="marimba", shape=(0, 2, 1, 3, 2, 4, 3, 1))
+    layers.octave(s, [x[:4] for x in q + m], cho, (0, 48), -23)
+    layers.oohs(s, ch, cho, -23)
     s.warm(3, -2, 1)
     s.arc([(0, -2), (V1, -1), (CH1, 0), (OUT, -1.5)])
     s.bloom([(CH1, OUT)], 2, 1, 1)

@@ -191,3 +191,9 @@ def handdrum(s, lu, bars=None, triplet=False, p=-.5, name="handdrum"):
     from .live import hands
     row = {"doum": "7.....5.....", "tek": "..4...4..4..", "ka": ".2..2..2..2."} if triplet else {"doum": "7.......5.......", "tek": "...5..4....5..4.", "ka": ".2..2..2..2.2..2"}
     s.put("drums", name, verb(pan(hands(s, groove(list(bars or range(2, s.bars - 1)), row, step=1 / 3 if triplet else .25)), p), .7, .15), lu)
+
+
+def octave(s, lead, bars, prog, lu, p=-.25, name="octave"):
+    """副歌的主旋律高八度叠一遍。"""
+    seq = doubled(lead, bars, 1, s.beats)
+    s.put("base", name, verb(pan(font(s.notes(seq, name), s.n, *prog), p), 2.0, .3), lu)

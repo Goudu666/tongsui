@@ -160287,7 +160287,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "726c12ad4cda",
+ "version": "723a597ee6cf",
  "drama": {
   "recall": {
    "letter": {
@@ -224527,7 +224527,7 @@ var CONTENT: Content = {
     "sec": 4,
     "offer": 30,
     "lead": 70,
-    "again": 90,
+    "again": 110,
     "gift": 2,
     "big": 0.35,
     "bigTop": 3

@@ -1,4 +1,5 @@
 """teen3《课间十分钟》：俱乐部节拍的流行（Jersey club），134 BPM，44 小节 79 秒。底鼓一小节蹦五下，上头的和弦、吉他、小声的人声却都是软的：心跳得比脸上看着快。"""
+from . import layers
 from .band import *
 from .campus import hush
 from .real import suitcase
@@ -60,6 +61,8 @@ def build():
     s.put("mei", "m", verb(pingpong(pan(comp(peak(hp(v, 200), 2800, .8, 2), -20, 2.8, .008, .12), .12), s.t(.75), .25, .16), 2.0, .26), -21.5)
     hm = under(CQ + CM, B(CH1)) + under(CQ + CM, B(CH2)) + under(CQ + CM, B(CH2 + 8))
     s.put("he", "v", verb(pan(hush(s, hm, "h", 84, ("u", "u", "o")), .32), 2.2, .32), -26)
+    # 十二轮：铜管趁主旋律歇气接话
+    layers.reply(s, ch, [x[:4] for x in q + m], (0, 61), -17.3)
     s.warm(2.5, -2, 1)
     s.arc([(0, -2.5), (V1, -1.5), (CH1, 0), (BRK, -3), (CH2, .3), (OUT, -1.5)])
     s.bloom([(CH1, BRK), (CH2, OUT)], 2, 1.5, 1)

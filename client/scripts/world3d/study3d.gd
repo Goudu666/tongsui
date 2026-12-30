@@ -22,6 +22,8 @@ func _init(figure: Node3D, owner: RefCounted) -> void:
 
 func play(p: Dictionary, what: String, t: float, dir: int) -> void:
 	call("_" + what, p, t, dir)
+	if what == "lab":
+		pursuit._stoop(p, t)          # 腿长的够不着台面，身子放低一点
 
 
 static func _beat(u: float, a: float, b: float, c: float, d: float) -> float:

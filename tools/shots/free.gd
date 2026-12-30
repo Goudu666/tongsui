@@ -1,7 +1,7 @@
 extends SceneTree
 ## 爱好的界面快照（docs/PURSUITS.md）：入口、挑的那页、做着的样子、过一轮飘的字、升级、做成东西、TA 想走。
 ##   xvfb-run -a -s "-screen 0 2600x1300x24" godot --path client --rendering-driver opengl3 --resolution 1920x1080 --fixed-fps 60 \
-##     --script res://../tools/shots/free.gd -- --out=<目录> [--flat] [--notch=96] [--only=entry,first,pick,doing,round,level,made,paint,ask,wall,ring,knock,home,pingpong,badminton,sing,huqin,idle,together,work,fork,shop,cook,grow,chess,photo,ink,dance]
+##     --script res://../tools/shots/free.gd -- --out=<目录> [--flat] [--notch=96] [--only=entry,first,pick,doing,round,level,made,paint,ask,wall,ring,knock,home,pingpong,badminton,sing,huqin,idle,together,work,ahead,fork,shop,cook,grow,chess,photo,ink,dance]
 ## 数据是假的，形状和服务器发来的一样；爱好和做法是真内容。
 
 var out_dir := "user://shots"
@@ -129,10 +129,32 @@ func _work() -> void:
 	w.sure = []
 	part_work = {"qing": {"id": "med", "lv": 10, "title": "院长", "path": "lead", "r": [10, 10, 7], "foe": 9, "rev": 20, "perf": 88, "stars": 5, "seat": "me", "pupil": ["小秋", 2], "taught": 1}}
 	pursuit["med"] = [10, 0, 0]
+	main.life.persons.qing.flags = ["job_med", "rank1"]
+	_world(_doing(null, 7), "study", "office_desk")
+	await _wait(0.4)
 	h._fill()
 	await _wait(0.6)
 	await _snap("work_top")
 	main._close_modal()
+
+
+## 前头的人（docs/WORK.md 第 3e 节）：刚听说、赶上三位、都赶上了
+func _ahead() -> void:
+	main.world.age = 44
+	main.life.persons.qing.merge({"flags": ["job_med", "rank1"], "money": 34.0}, true)
+	var h: Control = main.hobby
+	for x in [["first", 8, [0, 60, 2, 0, 0]], ["mid", 10, [3, 35, 1, 0, 0]], ["all", 10, [5, 40, 0, 7, 0]]]:
+		part_work = {"qing": {"id": "med", "lv": x[1], "path": "lead", "r": [10, 9, 7], "foe": 8, "rev": 20, "perf": 88, "stars": 5, "seat": "me", "ahead": x[2]}}
+		pursuit = {"med": [x[1], 40, 0]}
+		_world(_doing(null, 7), "study", "office_desk")
+		await _wait(0.4)
+		h._line = "work"
+		h.open()
+		h._line = "work"
+		h._fill()
+		await _wait(0.6)
+		await _snap("ahead_" + x[0])
+		main._close_modal()
 
 
 ## 六级那天挑的两条路（docs/WORK.md 第 3b 节）：带人的手底下三个人，磨手艺的送上门的难题
@@ -479,6 +501,8 @@ func _run() -> void:
 		await _snap(d[0])
 	if _wants("work"):
 		await _work()
+	if _wants("ahead"):
+		await _ahead()
 	if _wants("fork"):
 		await _fork()
 	if _wants("shop"):

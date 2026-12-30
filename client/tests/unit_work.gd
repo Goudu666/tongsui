@@ -51,6 +51,11 @@ func all(of: Variant) -> Array:
 	return main.modal_body.find_children("*", "BaseButton", true, false).filter(func(b): return is_instance_of(b, of) and not b.is_queued_for_deletion())
 
 
+## 不能点的那几张纸
+func sheet(of: Variant) -> Control:
+	return main.modal_body.find_children("*", "Control", true, false).filter(func(b): return is_instance_of(b, of) and not b.is_queued_for_deletion())[0]
+
+
 func tab(title: String) -> void:
 	for b in all(Bits.Pick):
 		if b.title == title:
@@ -206,13 +211,26 @@ func _run() -> void:
 	check(all(Papers.Hard)[0].disabled and all(Papers.Hard)[0].done == 4, "四件都做成了")
 	# 六十岁退下来：头一个是接班的，没有换一行
 	await world({"qing": {"id": "craft", "lv": 9, "path": "hand", "r": [6, 8, 3], "stars": 2, "off": ["小豆", 2]}}, {"craft": [9, 45, 0]}, ["job_craft"])
-	var badge: Control = main.modal_body.find_children("*", "Control", true, false).filter(func(b): return is_instance_of(b, Papers.Badge) and not b.is_queued_for_deletion())[0]
+	var badge: Control = sheet(Papers.Badge)
 	check(badge.people[0][0] == "小豆" and badge.review == "退下来了，爱来就来", "接班的写在头一个")
 	check(not all(Bits.Pick).any(func(b): return b.title == "换一行"), "退下来的不换行了")
 	for c in page.careers():
 		for x in c.known:
 			for say in x.says:
 				check(Ink.width(P.face(P.FS_CAPTION), str(say), P.FS_CAPTION) < 1180.0, "老熟人的话一行写得下：" + str(say))
+		check(c.ahead.size() == 5 and str(c.crown) != "", "前头有五位：" + str(c.id))
+		for x in c.ahead:
+			for say in x.slice(1):
+				check(Ink.width(P.face(P.FS_LABEL), str(say), P.FS_LABEL) <= 1560.0, "前头的人，话一行写得下：" + str(say))
+	# 前头的人：没听说的不露名字，赶上一位添一位，都赶上了数后头的
+	for x in [[8, [0, 0, 0, 0, 0], "前头还有 5 位", false], [10, [2, 60, 2, 0, 0], "前头还有 3 位", true], [8, [1, 0, 0, 0, 9], "前头还有 4 位", false], [10, [5, 40, 0, 7, 0], "前头没人了", false]]:
+		await world({"qing": {"id": "med", "lv": x[0], "r": [6, 8, 3], "foe": 7, "rev": 12, "perf": 74, "ahead": x[1]}}, {"med": [x[0], 45, 0]}, ["job_med"])
+		var ah: Control = sheet(Papers.Ahead)
+		check(ah.head() == x[2] and ah.met == x[3] and ah.line != "", "前头的人：" + x[2])
+		if x[1][0] == 5:
+			check(ah.tail == "后头跟上来 7 个", "后头跟上来几个")
+			var tag: Control = sheet(Papers.Badge)
+			check(tag.next.contains(str(page.career("med").crown)), "名号写在工牌上")
 	for id in ["build", "craft", "office", "med"]:  # 哪一行的长话都写得下
 		for x in page.career(id).hard:
 			check(Ink.width(P.face(P.FS_LABEL), str(x[3]), P.FS_LABEL) <= 1560.0, "难题的话写得下：%s" % x[3])

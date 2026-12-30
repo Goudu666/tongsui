@@ -1373,7 +1373,7 @@ const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项:
   const ages = (w, a) => { if (!(Array.isArray(a) && a.length === 2 && a[0] >= 3 && a[1] > a[0])) errors.push(`${w}: [几岁起, 到几岁]`); };
   checkKeys(at, P, ["lines", "xp", "ring", "round", "caps", "auto", "autoTop", "grow", "growLv", "close", "levelStat", "duo", "teach", "spark", "pay", "works", "visits", "walls", "echoes"]);
   for (const [i, l] of (P.lines ?? []).entries()) {
-    checkKeys(`${at}.lines[${i}]`, l, ["id", "name", "mark", "corner", "up", "pay", "over", "page"]);
+    checkKeys(`${at}.lines[${i}]`, l, ["id", "name", "mark", "corner", "up", "pay", "over", "steep", "page"]);
     if (!/^[a-z]+$/.test(l.id ?? "") || PURSUIT_LINES.indexOf(l.id) !== i) errors.push(`${at}.lines[${i}].id: 小写字母，不许重`);
     word(`${at}.lines[${i}].name`, l.name, 4);
     word(`${at}.lines[${i}].mark`, l.mark, 1);
@@ -1381,6 +1381,7 @@ const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项:
     if (l.page !== undefined && !PURSUIT_PARTS.includes(l.page)) errors.push(`${at}.lines[${i}].page: ${PURSUIT_PARTS.join(" / ")}（server/src/part_<名>.ts）`);
     if (l.up !== undefined) word(`${at}.lines[${i}].up`, l.up, 4);
     if (l.over !== undefined && !(l.pay && num(l.over, 0, 1))) errors.push(`${at}.lines[${i}].over: 0 ~ 1，有自己那张 pay 的线才写`);
+    if (l.steep !== undefined && !(Array.isArray(l.steep) && l.steep.length === 2 && num(l.steep[0], 1, 9) && num(l.steep[1], 0.3, 1))) errors.push(`${at}.lines[${i}].steep: [几级起（1 ~ 9）, 打几折（0.3 ~ 1）]`);
     if (l.pay !== undefined && !(Array.isArray(l.pay) && l.pay.length === 11 && l.pay.every((x) => num(x, 0, 200)))) errors.push(`${at}.lines[${i}].pay: 0 到 10 级一级一个，十一个数`);
   }
   if (PURSUIT_LINES.length > 8) errors.push(`${at}.lines: 按钮页一排最多摆八条线`);
@@ -1675,8 +1676,8 @@ const pursuitLines = []; // [在哪儿写的, 爱好 id, { 级: { 关口.选项:
   for (const it of nest.items) for (const k of Object.keys(it.x ?? {})) if (!known.has(k)) console.warn(`! nest.items#${it.id}.x.${k}：还没有这样爱好，先不起作用`);
 }
 }
-// 工作（careers.yaml、shops.yaml、pupils.yaml、greats.yaml、forks.yaml、known.yaml）：校验在 tools/content-work.mjs
-const work = readWork({ careers: load("careers.yaml") ?? [], shops: load("shops.yaml") ?? [], pupils: load("pupils.yaml") ?? [], greats: load("greats.yaml") ?? {}, forks: load("forks.yaml") ?? {}, known: load("known.yaml") ?? {}, pursuits: pursuits.list, produced, errors, checkKeys });
+// 工作（careers.yaml、shops.yaml、pupils.yaml、greats.yaml、forks.yaml、known.yaml、ahead.yaml）：校验在 tools/content-work.mjs
+const work = readWork({ careers: load("careers.yaml") ?? [], shops: load("shops.yaml") ?? [], pupils: load("pupils.yaml") ?? [], greats: load("greats.yaml") ?? {}, forks: load("forks.yaml") ?? {}, known: load("known.yaml") ?? {}, ahead: load("ahead.yaml") ?? {}, slots: pursuits.slots, pursuits: pursuits.list, produced, errors, checkKeys });
 // ---------- 街坊朋友（folk.yaml，规则在 server/src/folk.ts，说明见 docs/FOLK.md） ----------
 const folk = load("folk.yaml") ?? {};
 for (const it of nest.items) if (it.folk && !(folk.folks ?? []).some((f) => f.id === it.folk && (it.flag === `fk_${f.id}_3` || Object.keys(f.mems ?? {}).some((m) => it.flag === `fk_${f.id}_${m}`)))) errors.push(`nest.items#${it.id}: 没有这个街坊，或者 flag 不是处到第三层、也不是为 TA 做过的事（mems）`);

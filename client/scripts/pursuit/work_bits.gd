@@ -70,7 +70,7 @@ class Badge extends Control:
 				var nw := Ink.width(P.num(), n, P.FS_CAPTION)
 				if s.size.y > 30.0:
 					Kit.text(self, Vector2(s.get_center().x - nw / 2.0, s.end.y - 8.0), n, P.FS_CAPTION, P.PAPER_HI if on else P.INK_MID, false, -1.0, P.num())
-		if seat != "":
+		if seat != "" and lv != 8 and foe != 8:  # 有人站在八级那一阶上，椅子就不画了，叠在一块儿看不清
 			_chair(stair(8), {"me": color, "foe": P.MEI}.get(seat, P.PAPER_HI))
 		if foe > 0 and people.size() == 3:
 			_stand(foe, str(people[2][0]), P.MEI if hot else P.INK_MID, foe == lv)
@@ -340,6 +340,72 @@ class Great extends Control:
 			draw_rect(Rect2(b.position, Vector2(b.size.x * full, b.size.y)), color if i < k else color.lerp(P.PAPER_HI, 0.45))
 			draw_rect(b, P.INK, false, 2.0)
 		Kit.text(self, Vector2(r.position.x + 20.0, r.end.y - 20.0), line if line != "" else "刚接下来，地方腾好了。", P.FS_LABEL, P.INK_MID, false, r.size.x - 40.0)
+
+
+## 前头的人（八级起）：一条路上站着五位，你的小旗走到哪儿了；都赶上以后，后头有几个人跟着
+class Ahead extends Control:
+	const H := 216.0
+	var color := P.QING
+	var names: Array = []  ## 五位叫什么
+	var k := 0             ## 赶上几位
+	var pct := 0           ## 到下一位走了几成
+	var met := false       ## 下一位听说了没有
+	var behind := 0
+	var tail := ""
+	var line := ""
+
+	func _init(c: Color, d: Dictionary) -> void:
+		color = c
+		for x in d:
+			set(x, d[x])
+		custom_minimum_size = Vector2(0, H)
+		size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		accessibility_name = "%s，%s。%s" % [head(), tail, line]
+
+	func head() -> String:
+		return "前头没人了" if k >= names.size() else "前头还有 %d 位" % (names.size() - k)
+
+	func _body(at: Vector2, h: float, fill: Color, edge: Color) -> void:
+		var w := h * 0.36
+		var pts := PackedVector2Array([at + Vector2(-w, 0)])
+		for i in 9:
+			var a := PI + PI * i / 8.0
+			pts.append(at + Vector2(cos(a) * w, -h * 0.3 + sin(a) * h * 0.3))
+		pts.append(at + Vector2(w, 0))
+		draw_colored_polygon(pts, fill)
+		pts.append(pts[0])
+		draw_polyline(pts, edge, 2.0, true)
+		draw_circle(at + Vector2(0, -h * 0.8), h * 0.2, fill)
+		draw_arc(at + Vector2(0, -h * 0.8), h * 0.2, 0, TAU, 20, edge, 2.0, true)
+
+	func _draw() -> void:
+		var r := Rect2(Vector2(3, 3), size - Vector2(12, 12))
+		var all := k >= names.size()
+		Paper.sheet(get_canvas_item(), r, P.PAPER_HI, P.INK, P.LAMP if all else color, Vector2(4, 5), 3.0)
+		var left := r.position.x + 20.0
+		var y := r.position.y + 42.0
+		Kit.text(self, Vector2(left, y), head(), P.FS_BODY, P.INK, false, -1.0, P.display())
+		Kit.text(self, Vector2(r.end.x - 20.0, y), tail, P.FS_CAPTION, color.darkened(0.12), true, -1.0, P.display())
+		var road := y + 72.0
+		var step := (r.size.x - 40.0) / (names.size() + (2.2 if all else 0.5))  # 都赶上了，路往前让出一截，后头的人跟在旗子后边
+		var spot := func(i: float) -> float: return left + step * (i + 0.5)
+		var me: float = r.end.x - 60.0 if all else lerpf(left + 6.0 if k == 0 else spot.call(k - 0.86), spot.call(k - 0.14), pct / 100.0)
+		draw_line(Vector2(left, road), Vector2(r.end.x - 20.0, road), P.PAPER_DARK, 6.0)
+		draw_line(Vector2(left, road), Vector2(me, road), P.LAMP if all else color, 6.0)
+		for i in names.size():
+			var at := Vector2(spot.call(i), road)
+			var seen: bool = i < k or (i == k and met)
+			_body(at, 52.0, P.LAMP if i < k else (color.lerp(P.PAPER_HI, 0.45) if seen else P.PAPER_DARK), P.INK if seen else P.INK_SOFT)
+			var word := str(names[i]) if seen else "还没听说"
+			Kit.text(self, Vector2(at.x - Ink.width(P.face(P.FS_CAPTION), word, P.FS_CAPTION) / 2.0, road + 32.0), word, P.FS_CAPTION, P.INK if seen else P.INK_SOFT)
+		# 后头跟上来的：一个小人一个，站满十二个就不添了，数写在右上角
+		for i in mini(behind, 12):
+			_body(Vector2(me - 26.0 - i * 25.0, road), 26.0, color, P.INK)
+		var top := Vector2(me, road - 60.0)
+		draw_line(Vector2(me, road), top, P.INK, 3.0)
+		draw_colored_polygon(PackedVector2Array([top, top + Vector2(30, 10), top + Vector2(0, 22)]), P.MEI)
+		Kit.text(self, Vector2(left, r.end.y - 18.0), line, P.FS_LABEL, P.INK_MID, false, r.size.x - 40.0)
 
 
 ## 手底下的一个人（选了带人的）：越有本事站得越高，出挑了头上有星，去了别处的只剩一个影子

@@ -1,7 +1,7 @@
 # 停下来干活的人，日子怎么跟着拐弯（docs/WORK.md 第 6 节）。前缀 wj_，标记 rx_wj_。
 # 认的标记都是 server/src/career.ts、part_work.ts 打的，主线自己不会给：
 #   wk_open 自己开了店 / wk_two 两个人守一间 / wk_goods 五样招牌货添齐了 / wk_star3 考评拿过三回优
-#   wk_taught 十级以后教出来过人
+#   wk_taught 十级以后教出来过人 / wk_ahead 前头的五位都赶上了
 #   wk_lead 六级挑了带人 / wk_hand 挑了钻手艺 / wk_pal 和搭档处到了八分 / wk_rival 和对头处到了七分 / wk_moved 换过行
 # 都写了 arc（server/src/arc.ts）：不进随机池，够条件的那天傍晚一定来。
 # 链：
@@ -537,3 +537,43 @@
       text: 让孩子自己动手
       tags: [gentle]
       effects: { self: { charm: 0.3, mood: 11 } }
+
+- id: wj_ahead_mid
+  kind: solo
+  arc: jobahead.1
+  stage: middle
+  weight: 0.5
+  requires: { minAge: 34, maxAge: 57, flags: [wk_ahead] }
+  title: 台上那把椅子
+  text: 请你去讲讲怎么干的。台上就一把椅子，头一排坐着从前你赶的那几位。
+  options:
+    - id: down
+      text: 把椅子搬到台下去
+      tags: [gentle]
+      effects: { self: { charm: 0.4, mood: 10 } }
+    - id: stand
+      text: 站着讲，先讲那几位
+      tags: [patient]
+      effects: { self: { mind: 0.4, mood: 9, energy: -3 } }
+    - id: show
+      text: 不讲了，当场干一遍
+      tags: [adventure]
+      effects: { self: { body: 0.3, mood: 9, energy: -4 } }
+
+- id: wj_ahead_old
+  kind: solo
+  arc: jobahead.2
+  stage: old
+  weight: 0.5
+  requires: { minAge: 62, maxAge: 84, flags: [wk_ahead] }
+  title: 前头
+  text: 楼下的孩子问你，前头没人了，那你还赶谁呀。
+  options:
+    - id: back
+      text: 往后头指了指
+      tags: [gentle]
+      effects: { self: { charm: 0.2, mood: 12 } }
+    - id: self
+      text: 说，赶昨天的自己
+      tags: [competitive]
+      effects: { self: { mind: 0.2, mood: 11 } }

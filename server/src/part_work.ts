@@ -346,7 +346,7 @@ var PART_WORK: LifePart = {
       put("next_" + now.id + i, "now", "升到" + careerTitle(c, p, now.id, i), ((e ? e.xp : 0) - from) / pace, (xps[i - 1] - from) / pace, "升上去了，" + careerTitle(c, p, now.id, i) + "。");
     }
     put("mid_" + now.id, "years", "当上" + careerTitle(c, p, now.id, 8), lv, 8, "干到了" + careerTitle(c, p, now.id, 8) + "。", "级");
-    put("top_" + now.id, "life", "做到" + careerTitle(c, p, now.id, 10), lv, 10, "这一行走到头了，" + careerTitle(c, p, now.id, 10) + "。", "级");
+    put("top_" + now.id, "life", "做到" + careerTitle(c, p, now.id, 10), lv, 10, "十级了，" + careerTitle(c, p, now.id, 10) + "。", "级");
     var k = careerFind(c, now.id)!, j = p.job && p.job.id === now.id ? p.job : null, days = (j && j.work) || 0, turn = Math.floor(days / JOB_BIG.every);
     for (var b = Math.max(1, turn); b <= turn + 1 && !(j && j.off); b++) {
       var big_ = k.days[(b - 1) % k.days.length];

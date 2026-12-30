@@ -52784,6 +52784,143 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "catches": []
  },
  {
+  "id": "wj_ahead_mid",
+  "kind": "solo",
+  "stage": "middle",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 34,
+   "maxAge": 57,
+   "flags": [
+    "wk_ahead"
+   ]
+  },
+  "title": "台上那把椅子",
+  "text": "请你去讲讲怎么干的。台上就一把椅子，头一排坐着从前你赶的那几位。",
+  "options": [
+   {
+    "id": "down",
+    "text": "把椅子搬到台下去",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.4,
+      "mood": 10
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "一位让一位，末了谁也没坐。大伙围着它，站着聊到熄灯。"
+   },
+   {
+    "id": "stand",
+    "text": "站着讲，先讲那几位",
+    "tags": [
+     "patient"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.4,
+      "mood": 9,
+      "energy": -3
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "头一排有人插嘴，说不是那么回事。底下笑了，比你讲的好听。"
+   },
+   {
+    "id": "show",
+    "text": "不讲了，当场干一遍",
+    "tags": [
+     "adventure"
+    ],
+    "effects": {
+     "self": {
+      "body": 0.3,
+      "mood": 9,
+      "energy": -4
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "干到一半抬头，台下全站起来了，是想看清你的手。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "jobahead.1",
+  "catches": []
+ },
+ {
+  "id": "wj_ahead_old",
+  "kind": "solo",
+  "stage": "old",
+  "seasons": [],
+  "weight": 0.5,
+  "where": null,
+  "when": null,
+  "hint": null,
+  "requires": {
+   "minAge": 62,
+   "maxAge": 84,
+   "flags": [
+    "wk_ahead"
+   ]
+  },
+  "title": "前头",
+  "text": "楼下的孩子问你，前头没人了，那你还赶谁呀。",
+  "options": [
+   {
+    "id": "back",
+    "text": "往后头指了指",
+    "tags": [
+     "gentle"
+    ],
+    "effects": {
+     "self": {
+      "charm": 0.2,
+      "mood": 12
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "孩子回头看了半天，说，那么多人呢。"
+   },
+   {
+    "id": "self",
+    "text": "说，赶昨天的自己",
+    "tags": [
+     "competitive"
+    ],
+    "effects": {
+     "self": {
+      "mind": 0.2,
+      "mood": 11
+     },
+     "other": {},
+     "bond": {},
+     "flags": []
+    },
+    "after": "孩子想了想，跑了，说去赶明天的自己。"
+   }
+  ],
+  "resonance": null,
+  "dissonance": null,
+  "arc": "jobahead.2",
+  "catches": []
+ },
+ {
   "id": "mk_school",
   "kind": "milestone",
   "stage": "middle",
@@ -56442,7 +56579,9 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "resonance": null,
   "dissonance": null,
   "catches": []
- },
+ }
+];
+var CONTENT_EVENTS_3: Content["events"] = [
  {
   "id": "kp_patch",
   "kind": "solo",
@@ -56595,9 +56734,7 @@ var CONTENT_EVENTS_2: Content["events"] = [
   "resonance": null,
   "dissonance": null,
   "catches": []
- }
-];
-var CONTENT_EVENTS_3: Content["events"] = [
+ },
  {
   "id": "kp_jar_full",
   "kind": "solo",
@@ -84527,7 +84664,9 @@ var CONTENT_EVENTS_3: Content["events"] = [
   },
   "catches": [],
   "talk": "agree"
- },
+ }
+];
+var CONTENT_EVENTS_4: Content["events"] = [
  {
   "id": "m_partners_shop",
   "kind": "mirror",
@@ -84742,9 +84881,7 @@ var CONTENT_EVENTS_3: Content["events"] = [
    "flags": []
   },
   "catches": []
- }
-];
-var CONTENT_EVENTS_4: Content["events"] = [
+ },
  {
   "id": "m_sign_poor",
   "kind": "solo",
@@ -115017,7 +115154,9 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "dissonance": null,
   "arc": "sportback.2",
   "catches": []
- },
+ }
+];
+var CONTENT_EVENTS_5: Content["events"] = [
  {
   "id": "sp_sw_teen",
   "kind": "solo",
@@ -115176,9 +115315,7 @@ var CONTENT_EVENTS_4: Content["events"] = [
   "dissonance": null,
   "arc": "sportback.3",
   "catches": []
- }
-];
-var CONTENT_EVENTS_5: Content["events"] = [
+ },
  {
   "id": "sp_bd_owe",
   "kind": "solo",
@@ -140570,7 +140707,9 @@ var CONTENT_EVENTS_5: Content["events"] = [
   "resonance": null,
   "dissonance": null,
   "catches": []
- },
+ }
+];
+var CONTENT_EVENTS_6: Content["events"] = [
  {
   "id": "y_station",
   "kind": "solo",
@@ -140724,9 +140863,7 @@ var CONTENT_EVENTS_5: Content["events"] = [
   "resonance": null,
   "dissonance": null,
   "catches": []
- }
-];
-var CONTENT_EVENTS_6: Content["events"] = [
+ },
  {
   "id": "y_retake",
   "kind": "solo",
@@ -160287,7 +160424,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "43786c01abad",
+ "version": "f24d754b27bb",
  "drama": {
   "recall": {
    "letter": {
@@ -190139,6 +190276,16 @@ var CONTENT: Content = {
     }
    },
    {
+    "id": "l_wj_ahead",
+    "title": "前头没人了",
+    "text": "{name} 这辈子一位一位往前赶，赶到前头没人了，就走得慢了些，好让后头的跟得上。",
+    "requires": {
+     "flags": [
+      "wk_ahead"
+     ]
+    }
+   },
+   {
     "id": "l_wj_great",
     "title": "各说各的",
     "text": "{name} 这辈子有一件大活，做了很久才做成。后来的人说起来，各说各的，没有一个说全了。",
@@ -195290,6 +195437,7 @@ var CONTENT: Content = {
    "l_rp_author": "看了一辈子书，后来自己写。",
    "l_rp_pupil": "画到后来，有人跟着学。",
    "l_wj_street": "五样招牌货，一样不缺。",
+   "l_wj_ahead": "赶了一辈子路，后头排着队。",
    "l_wj_greats": "每回都说，这是最后一件。",
    "l_wj_great": "一个人讲一个样，讲的是同一件事。",
    "l_wj_rival": "和一个人争到老。",

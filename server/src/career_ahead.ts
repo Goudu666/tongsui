@@ -6,7 +6,7 @@ interface CareerDef { /** 五位都赶上以后，人家管你叫什么 */ crown
 interface Person { /** 各行赶到哪儿：[赶上几位, 这一位干了几轮（不到零是刚赶上一位，歇一阵）, 说到哪一步, 后头跟上来几个] */ ahead?: { [career: string]: number[] } }
 
 /** 五位各要几级才听说、听说以后要干几轮；赶上一位歇几轮；前头没人以后，隔几轮后头来一个 */
-var JOB_AHEAD = { lv: [8, 9, 10, 10, 10], need: [22, 28, 36, 44, 54], rest: 6, behind: 22 };
+var JOB_AHEAD = { lv: [8, 9, 10, 10, 10], need: [20, 25, 30, 36, 42], rest: 6, behind: 22 };
 
 function careerAheadOf(p: Person, id: string): number[] {
   return (p.ahead && p.ahead[id]) || [0, 0, 0, 0];

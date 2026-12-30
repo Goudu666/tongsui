@@ -31,6 +31,7 @@ const Pool := preload("res://scripts/world3d/pool3d.gd")
 const Chores := preload("res://scripts/world3d/chores3d.gd")
 const Trades := preload("res://scripts/world3d/trades3d.gd")
 const Ballroom := preload("res://scripts/world3d/ballroom3d.gd")
+const Curtain := preload("res://scripts/world3d/curtain3d.gd")
 const Ink := preload("res://scripts/world3d/ink3d.gd")
 const Leisure := preload("res://scripts/world3d/leisure3d.gd")
 const UP := Trades.OWN + Leisure.OWN + Ink.OWN      ## 站着做、不坐场景里现成桌椅的那几样
@@ -1744,7 +1745,7 @@ func _face_off(r: String, a: Node2D, f: Node3D, delta: float, free: bool) -> voi
 	var o: Node3D = figures.get("mei" if r == "qing" else "qing")
 	var b: Node2D = world.actors.get("mei" if r == "qing" else "qing")
 	var wide := float(world.scene.get("width", 0.0)) / 100.0
-	var on: bool = free and o != null and b != null and f.live in ["rally", "birdie", "score", "waltz", "sway"] and o.live == f.live and a.visible and b.visible and not a.walking and not b.walking \
+	var on: bool = free and o != null and b != null and f.live in ["rally", "birdie", "score", "waltz", "sway", "show"] and o.live == f.live and a.visible and b.visible and not a.walking and not b.walking \
 		and not a.asleep and not b.asleep and absf(a.position.x - b.position.x) < 320.0 and absf(a.position.y - b.position.y) < 20.0
 	if on and f.live == "score":                  # 都有桌子椅子的各写各的；下着雨、站在台阶上的也不坐地下
 		on = f.place.is_empty() and o.place.is_empty() and f.umbrella_side == 0 and not f.umbrella and not o.umbrella and absf(f.position.y) < 0.2
@@ -1754,7 +1755,7 @@ func _face_off(r: String, a: Node2D, f: Node3D, delta: float, free: bool) -> voi
 	if on:
 		var gap := a.position.x - b.position.x
 		side = signf(gap) if absf(gap) > 4.0 else (-1.0 if r == "qing" else 1.0)
-		var half: float = _elbow(f, o) if f.live == "score" else Ballroom.near_of(f, o) * 0.25 * (f.height * f.scale.x + o.height * o.scale.x) if f.live in Ballroom.ALL else (Figure.Daily.Pursuit.Birdie.FAR if f.live == "birdie" else ACROSS)
+		var half: float = _elbow(f, o) if f.live == "score" else Ballroom.near_of(f, o) * 0.25 * (f.height * f.scale.x + o.height * o.scale.x) if f.live in Ballroom.ALL else Curtain.NEAR * 0.25 * (f.height * f.scale.x + o.height * o.scale.x) if f.live in Curtain.ALL else (Figure.Daily.Pursuit.Birdie.FAR if f.live == "birdie" else ACROSS)
 		var mid := clampf((a.position.x + b.position.x) / 200.0, half + 0.5, maxf(wide - half - 0.5, half + 0.5))
 		want = mid + side * half - f.position.x
 	var go := move_toward(was, want, delta * 1.3)

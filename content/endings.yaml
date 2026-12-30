@@ -432,6 +432,11 @@ lives:
     requires: { flags: [pu_paint_7], notFlags: [pm_paint_show, pm_paint_pupil] }
 
   # 停下来干活干出来的（events/jobs.yaml、server/src/career.ts）
+  # 排在头一个：前头五位比两件大活还费工夫，放后头就回回让「末一件」占了
+  - id: l_wj_ahead
+    title: 前头没人了
+    text: "{name} 这辈子一位一位往前赶，赶到前头没人了，就走得慢了些，好让后头的跟得上。"
+    requires: { flags: [wk_ahead] }
   - id: l_wj_street
     title: 老字号
     text: "{name} 的店开了半辈子。门槛磨下去一道弯，进门的人都在那儿顿一顿，像跟谁打了声招呼。"
@@ -440,10 +445,6 @@ lives:
     title: 末一件
     text: "{name} 一辈子接过好几件大活，件件都说是末一件。做成了歇上一阵，又去打听，还有没有。"
     requires: { flags: [wk_great2] }
-  - id: l_wj_ahead
-    title: 前头没人了
-    text: "{name} 这辈子一位一位往前赶，赶到前头没人了，就走得慢了些，好让后头的跟得上。"
-    requires: { flags: [wk_ahead] }
   - id: l_wj_great
     title: 各说各的
     text: "{name} 这辈子有一件大活，做了很久才做成。后来的人说起来，各说各的，没有一个说全了。"

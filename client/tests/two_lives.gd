@@ -15,6 +15,7 @@ extends Node
 ##   --pair                     停着的时候隔一阵翻开「和 TA」那一页点一样：合做、打赌、搭把手、偷偷做（docs/PAIR.md）
 ##   --hobby=<第几天>:<过几天>[:<爱好>[:<做法>]]   到那天就停下来做爱好（docs/PURSUITS.md），岁数停着过这么多天再接着往前；不写爱好就随便挑一样，不写做法就挑摆在最后的那种
 ##                              几回用加号连着写：--hobby=3:2:guitar+20:2:cook+40:3
+##                              爱好写 job 就是干自己那一行，每过十二天重挑一回够得着的里头最难的：--hobby=57:120:job
 ##   --pages              停着的日子里隔一会儿翻开爱好那页里随便一个签（工作、街坊、盼头……），随手点一样
 ##   --join               TA 叫我一起、叫我过去听，都答应（不写就随手点）
 ##   --nest[=house,wall]  停着的日子里隔一会儿翻开「家」：点一样，再点底下那几个按键里的一个（攒、买、送、添、卖、搬家）；写了就只翻那几格
@@ -590,6 +591,9 @@ func _do_folk(h: Control) -> bool:
 
 func _do_hobby() -> bool:
 	var h: Control = m.hobby
+	if str(_hobby.get("id", "")) == "job" and h.part("work").mine().has("id"):
+		_hobby.id = str(h.part("work").mine().id)
+		_hobby["job"] = 12
 	if _do_nest(h) or _do_folk(h) or _do_pages(h):
 		return true
 	if bool(_hobby.get("done", false)) and not h.on() and not _stops.is_empty():
@@ -661,6 +665,10 @@ func _do_hobby() -> bool:
 			_hobby.done = true
 			_log("接着往前过，停了 %d 天" % int(h.state.day))
 			h.go_key.pressed.emit()
+		elif int(_hobby.get("job", 0)) > 0 and int(h.state.day) >= int(_hobby.job) and not h._me().is_empty():  # 升了级，换难一点的活
+			_hobby.at = _now()
+			_hobby.job = int(_hobby.job) + 12
+			h._send({"stop": true})
 		elif str(_hobby.id) != "" and not bool(_hobby.get("swap", false)) and not h._me().is_empty() and str(h._me().get("id", "")) != str(_hobby.id):  # 接着的是上回那样：换成要看的
 			_hobby.at = _now()
 			_hobby["swap"] = true

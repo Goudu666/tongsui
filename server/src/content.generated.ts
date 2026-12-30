@@ -160424,7 +160424,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "1890e07b75c8",
+ "version": "cdb3bd87f452",
  "drama": {
   "recall": {
    "letter": {
@@ -190253,6 +190253,16 @@ var CONTENT: Content = {
     }
    },
    {
+    "id": "l_wj_ahead",
+    "title": "前头没人了",
+    "text": "{name} 这辈子一位一位往前赶，赶到前头没人了，就走得慢了些，好让后头的跟得上。",
+    "requires": {
+     "flags": [
+      "wk_ahead"
+     ]
+    }
+   },
+   {
     "id": "l_wj_street",
     "title": "老字号",
     "text": "{name} 的店开了半辈子。门槛磨下去一道弯，进门的人都在那儿顿一顿，像跟谁打了声招呼。",
@@ -190272,16 +190282,6 @@ var CONTENT: Content = {
     "requires": {
      "flags": [
       "wk_great2"
-     ]
-    }
-   },
-   {
-    "id": "l_wj_ahead",
-    "title": "前头没人了",
-    "text": "{name} 这辈子一位一位往前赶，赶到前头没人了，就走得慢了些，好让后头的跟得上。",
-    "requires": {
-     "flags": [
-      "wk_ahead"
      ]
     }
    },

@@ -20,7 +20,7 @@ interface CareerDef {
   greats: { name: string; steps: string[]; snag: string; a: { label: string; text: string }; b: { label: string; text: string }; end: string[] }[];
 }
 interface CareerShop { id: string; name: string; sign: string; need: CareerNeed; cost: number; also?: string; goods: { title: string; text: string }[]; guests: string[]; show?: { line?: string; p?: string; tags: string[]; say: string[] }; grow: { title: string; text: string; cost: number }[]; regulars: { who: string; beats: { text: string[]; a: CareerSide; b: CareerSide }[] }[] }
-interface Content { work?: { careers: CareerDef[]; shops: CareerShop[]; pupils: { name: string; in: string; steps: string[]; out: string; back: string }[]; /** 只有停下来干活才打得上的标记 */ gives: string[] } }
+interface Content { work?: { careers: CareerDef[]; shops: CareerShop[]; pupils: { name: string; in: string; steps: string[]; out: string; back: string }[]; /** 只有停下来干活才打得上的标记 */ gives: string[]; /** 后头的人，各行共用（ahead.yaml），空当场填 */ behind: string[] } }
 
 /** 店里的账。ta：在 TA 店里帮忙，账都记在 TA 那边 */
 interface CareerTill {
@@ -459,7 +459,7 @@ function careerFoe(s: LifeState, c: Content, role: Role, k: CareerDef, j: Career
     j.heat = hot ? JOB_HEAT.up : roll < 0.65 ? JOB_HEAT.down : 1;
     if (j.heat !== 1) careerSay(s, role, line[Math.floor(j.n / JOB_REVIEW) % line.length].replace("{人}", k.people.foe));
   }
-  var was = pursuitLevelOf(c, j.foe), xp = 10 * (0.7 + freeRand(s) * 0.7) * (was < lv - 1 ? 1.5 : was > lv ? 0.35 : 1) * (j.heat || 1);
+  var was = pursuitLevelOf(c, j.foe), xp = 10 * pursuitSteep(c, pursuitFind(c, j.id)!, was) * (0.7 + freeRand(s) * 0.7) * (was < lv - 1 ? 1.5 : was > lv ? 0.35 : 1) * (j.heat || 1);
   j.foe = Math.round(Math.min(j.foe + xp, c.pursuits!.xp[9] - 1) * 10) / 10; // 十级只有一个，对头最多跟到九级
   var now = pursuitLevelOf(c, j.foe);
   if (now <= was || now < 3 || (now === JOB_SEAT.lv && j.seat === "open")) return;

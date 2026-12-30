@@ -47,7 +47,7 @@ interface PursuitDef {
 
 interface PursuitContent {
   /** 一条条线，按钮页照这个先后摆 */
-  lines: { id: string; name: string; mark: string; corner?: string; up?: string; pay?: number[]; over?: number; page?: string }[];
+  lines: { id: string; name: string; mark: string; corner?: string; up?: string; pay?: number[]; over?: number; steep?: [number, number]; page?: string }[];
   xp: number[]; ring: number; round: number; caps: [number, number][]; auto: number; autoTop: number; grow: number; growLv: number; close: number; levelStat: number; duo: number; teach: number;
   spark: { chance: number; rounds: number; x: number };
   pay: number[]; works: number;
@@ -201,6 +201,12 @@ function pursuitYear(p: Person, age: number): PursuitYear {
 
 function pursuitLine(c: Content, def: PursuitDef): PursuitContent["lines"][0] {
   return c.pursuits!.lines.filter(function (l) { return l.id === def.line; })[0];
+}
+
+/** 后半截走得慢的那条线（工作），这一级打几折 */
+function pursuitSteep(c: Content, def: PursuitDef, lv: number): number {
+  var k = pursuitLine(c, def).steep;
+  return k && lv >= k[0] ? k[1] : 1;
 }
 
 function pursuitHooks(line: string): PursuitHooks {
@@ -444,7 +450,7 @@ function pursuitRound(s: LifeState, c: Content, role: Role, def: PursuitDef, way
   // 熟练度。家里的好椅子、熟人指点一句，都在 parts.ts 的 boost 里
   var help = partBoost(s, c, role, def, way);
   if (help.x > 1 && help.by) t.by = help.by;
-  t.xp = Math.round(P.round * way.xp * help.x * eff * o.spark * (!duo ? 1 : pursuitLv(s.persons![lifeOther(role)], def.id) >= lv0 + 2 ? P.teach : P.duo) * ((said && said.made && said.made.xp) || 1) * 10) / 10 + (o.gift || 0);
+  t.xp = Math.round(P.round * pursuitSteep(c, def, lv0) * way.xp * help.x * eff * o.spark * (!duo ? 1 : pursuitLv(s.persons![lifeOther(role)], def.id) >= lv0 + 2 ? P.teach : P.duo) * ((said && said.made && said.made.xp) || 1) * 10) / 10 + (o.gift || 0);
   logs = logs.concat(pursuitGain(s, c, role, def, t.xp, 10, t));
   var e = pursuitCopy(pursuitOf(p, def.id) as any) as any as PursuitEntry;
   e.n = (e.n || 0) + 1;

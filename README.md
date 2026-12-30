@@ -65,7 +65,7 @@
 
 | 层 | 选型 | 理由 |
 | --- | --- | --- |
-| 客户端 | **Godot 4.7.2**（GDScript，Compatibility 渲染器） | 免费开源、APK 小（约 30 MB）、2D/UI 强、Shader 好写，一键导出 Android |
+| 客户端 | **Godot 4.7.2**（GDScript，Compatibility 渲染器） | 免费开源、安卓包和网页版一份工程出（安卓包三百来兆，大头是人物、场景和歌）、2D/UI 强、Shader 好写，一键导出 Android |
 | 联机服务器 | **Nakama 3.41**（TypeScript 服务端逻辑）+ PostgreSQL 16 | 自带账号、存储、通知和权威实时房间（10 Hz），两人同框走动、共享时钟都在服务器上算 |
 | 内容 | YAML（事件、家庭、天赋、地图）→ 构建脚本 → 客户端 JSON + 服务端 TS | 写剧情、加人家、改地图都不用碰代码 |
 | 部署 | Docker Compose + Caddy（自动 HTTPS），香港或东京一台 2C4G | 境外机房无需备案；香港到大陆延迟最低 |
@@ -116,7 +116,7 @@ docker compose -f deploy/docker-compose.yml up -d
 #    两台手机在局域网里联调：电脑上起服务器，手机的联机大厅「服务器设置」填电脑的局域网 IP（如 192.168.1.5）
 ```
 
-下载 APK：<https://github.com/Goudu666/tongsui/releases/download/latest/tongsui.apk>（main 每次 CI 全绿自动更新，需登录 GitHub）；
+下载 APK：<https://github.com/Goudu666/tongsui/releases/download/latest/tongsui.apk>（main 每次 CI 全绿自动更新）；
 每次 push 的包也在 Actions → `build` 页面底部 Artifacts 里（`tongsui-*.apk`）；
 打 tag（`git tag v0.2.0 && git push --tags`）会自动发 GitHub Release。
 本地出包：`docker run --rm -v "$PWD":/w -w /w barichello/godot-ci:4.7.2 bash tools/ci/build_apk.sh`。

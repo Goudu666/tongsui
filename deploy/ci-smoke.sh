@@ -106,6 +106,12 @@ if grep -v '127.0.0.1' <<<"$ports" | grep -q .; then die "Nakama 端口对外暴
 [[ -z "$(docker port "$(dc ps -q postgres)")" ]] || die "postgres 映射了端口"
 ok "7350/7351 只绑 127.0.0.1，postgres 无端口映射"
 
+# 内存上限是 768 MB：开了一间房还得剩出一半。CI 的机器有交换分区，超了也不会死，只能自己量（算上换出去的）
+mb="$(dc exec -T nakama sh -c 'cat /proc/1/status' | awk '/^Vm(RSS|Swap):/ { kb += $2 } END { print int(kb / 1024) }')"
+((mb > 0 && mb < 480)) || die "Nakama 占了 ${mb} MB，上限 768 MB：看 deploy/nakama/local.yml 的 js_min_count"
+grep -q '^  js_min_count: 1$' "$DEPLOY_DIR/native/setup.sh" || die "deploy/native/setup.sh 的 js_min_count 和 local.yml 不一样"
+ok "Nakama 占 ${mb} MB"
+
 step "4. backup.sh → restore.sh"
 export TONGSUI_BACKUP_DIR="$WORK/backups"
 mkdir -p "$TONGSUI_BACKUP_DIR"

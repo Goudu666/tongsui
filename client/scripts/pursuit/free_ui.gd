@@ -531,11 +531,12 @@ func _asks() -> void:
 	var asking := stuck != "" and _t < _stuck_until
 	# 有人来问一句（free_ask.ts）：服务器自己数着，过了时候就撤。坎还问着就先让坎
 	var knock := T.dict(state.get("knock")) if on() and not asking else {}
-	if str(knock.get("role", "")) != str(m.my_role) or str(knock.get("id", "")) == _answered:
+	var asked := knock.has("from") and str(knock.from) == str(m.my_role)  # 我点了「听 TA 的」：等着，看 TA 怎么说
+	if not asked and (str(knock.get("role", "")) != str(m.my_role) or str(knock.get("id", "")) == _answered):
 		knock = {}
 	if T.dict(state.get("knock")).is_empty():
 		_answered = ""
-	var sig := "%s|%s|%s|%s|%s" % [a, _call.get("id", ""), on(), asking, knock.get("id", "")]
+	var sig := "%s|%s|%s|%s|%s" % [a, _call.get("id", ""), on(), asking, "%s%s" % [knock.get("id", ""), asked]]
 	if sig == _ask_sig:
 		return
 	_ask_sig = sig
@@ -566,10 +567,14 @@ func _asks() -> void:
 		var fee := int(wall.get("fee", 0))
 		var who := "问问%s" % _name() if bool(wall.get("ta", false)) else ("找人教 · 花 " + Money.text(fee) if fee > 0 else "找大人问")
 		keys = [["再磨磨", func(): _pass_wall("grind")], [who, func(): _pass_wall("ask")], ["搁两天", func(): _pass_wall("leave")]]
+	elif asked:
+		line = "问了%s，看 TA 怎么说" % _name()
 	elif not knock.is_empty():
 		m.juice.cue("page", -8.0)
 		line = str(knock.get("text", ""))
 		var opts := T.list(knock.get("options"))
+		if opts.size() > 2:
+			line = _halve(line)
 		for i in opts.size():
 			keys.append([str(opts[i]), _answer.bind(str(knock.id), i)])
 	ask_box.visible = line != ""
@@ -585,6 +590,17 @@ func _asks() -> void:
 		var b := Kit.button(ask_box, str(k[0]), k[1])
 		b.autowrap_mode = TextServer.AUTOWRAP_OFF
 		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+
+
+## 三个按钮的一排，话长了就在离正中最近的标点后头折一折，不然压到刘海上
+static func _halve(t: String) -> String:
+	if t.length() <= 20 or t.contains("\n"):
+		return t
+	var at := -1
+	for i in range(5, t.length() - 5):
+		if t[i] in "，。？！：；" and (at < 0 or absi(i * 2 - t.length()) < absi(at * 2 - t.length())):
+			at = i
+	return t if at < 0 else t.substr(0, at + 1) + "\n" + t.substr(at + 1)
 
 
 ## 叫我的那件事过去了：我已经坐下了，或者 TA 换了一样

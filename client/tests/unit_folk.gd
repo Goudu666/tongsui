@@ -159,6 +159,11 @@ func _run() -> void:
 		await process_frame
 	var near: Array = main.world.street.kin.filter(func(k): return k.owner == "folk_tian")
 	check(near.size() == 1 and absf(near[0].at.x - main.world.actors.qing.position.x) < 200.0, "田壮站到跟前来问")
+	free.knock.merge({"role": "mei", "from": "qing"}, true)
+	_world(NOW, free)
+	await process_frame
+	near = main.world.street.kin.filter(func(k): return k.owner == "folk_tian")
+	check(near.size() == 1 and absf(near[0].at.x - main.world.actors.qing.position.x) < 200.0, "问了 TA 的主意，人还站在来问的这个跟前")
 	_world(NOW, {})
 	await process_frame
 	check(main.world.folk_guest.is_empty(), "问完就回去")

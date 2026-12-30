@@ -6,7 +6,8 @@ const VERSION := 11
 ## 能用的最旧的服务器。连到比这还旧的服务器时提示「服务器需要更新」
 ## 4：一天五段。旧服务器的钟一直在跑，这个安装包没有那套按钮了
 ## 5：一张张横着的图，人只左右走。旧服务器还是原来那张大地图
-const MIN_SERVER := 6
+## 11：街面整个重排过。12-30 拿这个包连十一月那版（6）试，人落在图外头，走不了也点不动，一声不吭地停在头一天
+const MIN_SERVER := 11
 
 const SNAPSHOT := 1    ## s→c 完整状态 {lifelineId, names, life, you, online, protocols, tick}  protocols：两人安装包的协议版本，不在线是 0
 const ROLL := 2        ## c→s {reroll: true} | {confirm: true} | {heirloom: 老物件 id | null}  挑一件老物件带上 / 放下

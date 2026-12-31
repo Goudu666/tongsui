@@ -9,6 +9,7 @@ config/name="同岁"
 config/description="双人联机人生模拟"
 config/version="0.1.0"
 run/main_scene="res://scenes/main.tscn"
+run/main_scene.walk="res://scenes/walk.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 boot_splash/bg_color=Color(0.956863, 0.933333, 0.882353, 1)

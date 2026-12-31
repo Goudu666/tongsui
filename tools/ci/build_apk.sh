@@ -12,6 +12,7 @@
 #   ANDROID_KEYSTORE_BASE64 / ANDROID_KEYSTORE_PASSWORD / ANDROID_KEY_ALIAS
 #                             正式签名（tools/make_release_keystore.sh 生成）。不填就用仓库里公开的调试签名
 #   OUT_DIR                   默认 build/
+#   PRESET                    默认 Android；AndroidWalk 是能自由走的灰盒子（docs/WALK.md），另一个包名，和《同岁》各装各的
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 ROOT="$PWD"
@@ -19,6 +20,9 @@ GODOT_VERSION="${GODOT_VERSION:-4.7.2}"
 VERSION_NAME="${VERSION_NAME:-0.1.0}"
 VERSION_CODE="${VERSION_CODE:-1}"
 OUT_DIR="${OUT_DIR:-$ROOT/build}"
+PRESET="${PRESET:-Android}"
+APK_BASE=tongsui
+[[ "$PRESET" == AndroidWalk ]] && APK_BASE=tongsui-walk
 mkdir -p "$OUT_DIR"
 step() { printf '\n\033[1;36m▶ %s\033[0m\n' "$*"; }
 
@@ -95,7 +99,16 @@ timeout 600 godot --headless --path client -s "$ROOT/tools/ci/squeeze_textures.g
 
 step "无头冒烟测试"
 set +e
-timeout 120 godot --headless --path client res://tests/smoke.tscn 2>&1 | grep -v -e fontconfig -e "Nakama : DEBUG" | tee "$OUT_DIR/smoke.log"
+# 灰盒子的包只装用得着的文件（export_presets.cfg 里一条条列的），漏了哪个只有从打好的包里跑才看得出来
+smoke_run() {
+  if [[ "$PRESET" == AndroidWalk ]]; then
+    timeout 600 godot --headless --path client --export-pack "$PRESET" "$OUT_DIR/walk.zip" >"$OUT_DIR/pack.log" 2>&1
+    (cd "$(mktemp -d)" && timeout 120 godot --headless --main-pack "$OUT_DIR/walk.zip" --fixed-fps 10 -s "$ROOT/tools/ci/walk_smoke.gd")
+  else
+    timeout 120 godot --headless --path client res://tests/smoke.tscn
+  fi
+}
+smoke_run 2>&1 | grep -v -e fontconfig -e "Nakama : DEBUG" | tee "$OUT_DIR/smoke.log"
 smoke=${PIPESTATUS[0]}
 set -e
 if [[ $smoke -ne 0 ]] || grep -qE "SCRIPT ERROR|Parse Error|Failed to load script|Invalid call|Invalid access" "$OUT_DIR/smoke.log"; then
@@ -111,8 +124,8 @@ if [[ -n "${ANDROID_KEYSTORE_BASE64:-}" ]]; then
   export GODOT_ANDROID_KEYSTORE_RELEASE_USER="${ANDROID_KEY_ALIAS:-tongsui}"
   export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="${ANDROID_KEYSTORE_PASSWORD:?缺 ANDROID_KEYSTORE_PASSWORD}"
   SIGNING=release
-  APK="$OUT_DIR/tongsui-${VERSION_NAME}.apk"
-  godot --headless --path client --export-release "Android" "$APK" 2>&1 | grep -vE "^ADDING:|fontconfig" || true
+  APK="$OUT_DIR/${APK_BASE}-${VERSION_NAME}.apk"
+  godot --headless --path client --export-release "$PRESET" "$APK" 2>&1 | grep -vE "^ADDING:|fontconfig" || true
   rm -f "$KS"
 else
   # 签名还用仓库里那把调试钥匙（换了钥匙，装过旧包的手机就得先卸载），引擎用正式版的：小四兆，脚本跑得也快
@@ -120,11 +133,11 @@ else
   export GODOT_ANDROID_KEYSTORE_RELEASE_USER=androiddebugkey
   export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=android
   SIGNING=debug
-  APK="$OUT_DIR/tongsui-${VERSION_NAME}-debug.apk"
-  godot --headless --path client --export-release "Android" "$APK" 2>&1 | grep -vE "^ADDING:|fontconfig" || true
+  APK="$OUT_DIR/${APK_BASE}-${VERSION_NAME}-debug.apk"
+  godot --headless --path client --export-release "$PRESET" "$APK" 2>&1 | grep -vE "^ADDING:|fontconfig" || true
 fi
 [[ -s "$APK" ]] || { echo "没有导出 APK" >&2; exit 1; }
-rm -f "$APK.idsig"
+rm -f "$APK.idsig" "$OUT_DIR/walk.zip"
 
 step "校验"
 BT="$(ls -d /usr/lib/android-sdk/build-tools/* 2>/dev/null | sort -V | tail -1)"

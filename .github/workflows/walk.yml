@@ -1,0 +1,153 @@
+name: walk
+
+# 能自由走的灰盒子（docs/WALK.md）：和《同岁》同一个仓库、另一个安装包（com.goudu.tongsui.walk），两个能同时装在一台手机上。
+#   PR：出包，再装进安卓模拟器走一圈。
+#   main：出包，换到固定的预发布 walk 上，下载链接不变：
+#     https://github.com/<仓库>/releases/download/walk/tongsui-walk.apk
+# 不碰「最新版」（latest，build.yml 管），不连、不更新任何服务器。
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: &paths
+      - .github/workflows/walk.yml
+      - tools/ci/build_apk.sh
+      - tools/ci/walk_smoke.gd
+      - client/export_presets.cfg
+      - client/scenes/walk.tscn
+      - client/scripts/walk/**
+      - client/data/walk/**
+      - client/shaders/3d/greybox.gdshader
+      - client/tests/roam_tour.*
+  pull_request:
+    paths: *paths
+
+concurrency:
+  group: walk-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    name: 灰盒子 · 出包
+    runs-on: ubuntu-24.04
+    container:
+      image: barichello/godot-ci:4.7.2
+    outputs:
+      apk_name: ${{ steps.apk.outputs.apk_name }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: 上回导入好的资源
+        uses: ./.github/actions/godot-import
+      - name: 打包
+        id: apk
+        env:
+          PRESET: AndroidWalk
+          VERSION_NAME: 0.1.${{ github.run_number }}
+          VERSION_CODE: ${{ github.run_number }}
+        run: bash tools/ci/build_apk.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.apk.outputs.apk_name }}
+          path: ${{ steps.apk.outputs.apk }}
+          compression-level: 0
+      - name: 再出一个给模拟器走一圈的
+        if: github.event_name != 'push'
+        env:
+          PRESET: AndroidWalk
+          OUT_DIR: /tmp/apk
+        run: |
+          sed -i -E 's|^architectures/arm64-v8a=.*|architectures/arm64-v8a=false|; s|^architectures/x86_64=.*|architectures/x86_64=true|; s|"res://scenes/walk.tscn"\)|"res://scenes/walk.tscn", "res://tests/roam_tour.tscn")|; s|^include_filter="scripts/walk/|include_filter="tests/roam_tour.*,scripts/walk/|; s|^exclude_filter="tests/\*, import/\*"|exclude_filter="import/*"|' client/export_presets.cfg
+          sed -i -E 's|^run/main_scene.walk=.*|run/main_scene.walk="res://tests/roam_tour.tscn"|' client/project.godot
+          grep -nE 'roam_tour' client/export_presets.cfg client/project.godot | cut -c1-160 # 容器里没有 git 仓库的权限，拿这个看换上了没有
+          bash tools/ci/build_apk.sh && mv /tmp/apk/*.apk /tmp/apk/tour.apk
+      - uses: actions/upload-artifact@v7
+        if: github.event_name != 'push'
+        with:
+          name: walk-tour-apk
+          path: /tmp/apk/tour.apk
+          compression-level: 0
+          retention-days: 3
+
+  tour:
+    name: 灰盒子 · 安卓模拟器走一圈
+    if: github.event_name != 'push'
+    needs: apk
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: walk-tour-apk
+          path: apk
+      - name: 打开 KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      # 为什么走 Mesa 软件渲染，见 android_device.yml
+      - name: 软件显卡（Mesa）和一块虚拟屏
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends xvfb libgl1-mesa-dri libglx-mesa0 libegl1 libgles2 libgl1 >/dev/null
+          Xvfb :99 -screen 0 1280x1024x24 +extension GLX >/dev/null 2>&1 &
+          echo "DISPLAY=:99" >>"$GITHUB_ENV"
+          echo "LIBGL_ALWAYS_SOFTWARE=1" >>"$GITHUB_ENV"
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          ram-size: 4096M
+          disk-size: 6000M
+          emulator-options: -no-window -gpu host -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: bash tools/ci/device_tour.sh apk/tour.apk tour com.goudu.tongsui.walk
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: walk-tour
+          path: tour
+          if-no-files-found: ignore
+
+  publish:
+    name: 灰盒子 · 换下载链接上的包
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: apk
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    concurrency:
+      group: walk-apk
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      APK_NAME: ${{ needs.apk.outputs.apk_name }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: ${{ needs.apk.outputs.apk_name }}
+          path: dist
+      - name: 更新 walk 预发布
+        run: |
+          set -euo pipefail
+          cp "dist/${APK_NAME}" dist/tongsui-walk.apk
+          cat > notes.md <<NOTES
+          **${APK_NAME%.apk}**（${GITHUB_SHA::7}，$(date -u +'%Y-%m-%d %H:%M') UTC）
+
+          能自由走的灰盒子：方块楼、真人物，用来在真手机上试手感、联机和发热。不是正式版，和手机上装着的《同岁》各是各的，不会互相覆盖。
+
+          手机浏览器点下面的 \`tongsui-walk.apk\`，提示「允许安装未知来源应用」就点允许。装好叫「同岁·试走」。
+          NOTES
+          gh api -X PATCH "repos/${GH_REPO}/git/refs/tags/walk" -f sha="$GITHUB_SHA" -F force=true >/dev/null 2>&1 \
+            || gh api -X POST "repos/${GH_REPO}/git/refs" -f ref=refs/tags/walk -f sha="$GITHUB_SHA" >/dev/null
+          if gh release view walk --json tagName >/dev/null 2>&1; then
+            gh release upload walk dist/tongsui-walk.apk --clobber
+            gh release edit walk --title "同岁·试走（灰盒子）" --notes-file notes.md --prerelease --latest=false
+          else
+            gh release create walk dist/tongsui-walk.apk --target "$GITHUB_SHA" --title "同岁·试走（灰盒子）" --notes-file notes.md --prerelease --latest=false
+          fi
+          echo "下载：https://github.com/${GH_REPO}/releases/download/walk/tongsui-walk.apk" >> "$GITHUB_STEP_SUMMARY"

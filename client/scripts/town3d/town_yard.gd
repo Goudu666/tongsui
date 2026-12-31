@@ -403,7 +403,7 @@ func _alley_side() -> void:
 	at(pt([-63.2, 47]), 0.0, func() -> void:
 		_labels["slogan"] = words("讲卫生 树新风", Vector3(0.6, 1.2, 0.02), 0.0088, Color("#b3483c")))
 	at(pt([-50.8, 47]), 0.0, func() -> void:
-		prop("notice_board", Vector3(-2.6, 0, 0.3), 0.0, 0.9)
+		prop("notice_board", Vector3(-2.6, 1.0, 0.06), 0.0, 0.9)
 		for k in 3:
 			bc("stone", Vector3(1.6 + k * 0.8, 0.16, 0.22), Vector3(0.62, 0.32, 0.34), 0.06 * k, 0.0)
 		prop("cat_sit", Vector3(2.4, 0.32, 0.22), -0.4))

@@ -5,7 +5,7 @@ extends SceneTree
 const Town := preload("res://scripts/town3d/town3d.gd")
 const Folk := preload("res://scripts/town3d/town_folk.gd")
 const Air := preload("res://scripts/town3d/town_air3d.gd")
-const HERE := ["院门道", "门前街"]      ## 眼下做细的这两条路
+const HERE := ["院门道", "胡同", "死胡同", "早点铺边上", "门前街"]      ## 已经做细的路
 const TRIS := 900000                    ## 整片街一共多少面（不是一屏）
 const CLEAR := 1.8                      ## 摆了东西以后，路上至少留这么宽的一条道
 
@@ -60,7 +60,7 @@ func _initialize() -> void:
 			check(best >= CLEAR, "%s 从%s走出 %.1f 米的地方只剩 %.1f 米宽" % [r["名"], r["从"], i * 0.5, best])
 
 	# 镜头：站在哪、朝哪看，退到的那一点都不在比它高的墙里
-	for k: String in ["院心", "院门", "早点铺", "小卖部", "三号楼门口", "楼东口", "自行车铺"]:
+	for k: String in ["院心", "院门", "胡同口", "胡同中", "死胡同", "胡同东口", "早点铺", "小卖部", "三号楼门口", "楼东口", "自行车铺"]:
 		var me := Town.pt(plan["点"][k])
 		for d in 16:
 			var dir := Vector3(sin(TAU * d / 16.0), 0, cos(TAU * d / 16.0))

@@ -1,6 +1,6 @@
-extends "res://scripts/town3d/town_street.gd"
+extends "res://scripts/town3d/town_lane.gd"
 ## 全 3D 的那片街（docs/TOWN3D.md）。楼、路、墙的位置一律照 data/town_plan.json（总平面图），这里只管长什么样。
-## 眼下做细的是第一段：大杂院和门前街。别的楼是大块，占着位置、挡着视线，等轮到再做。
+## 眼下做细的是大杂院、胡同、门前街。别的楼是大块，占着位置、挡着视线，等轮到再做。
 ##   var town := Town.new(); 父节点.add_child(town); town.build_town("spring")
 ##   每帧 town.walk_to(delta, 主角脚下)；镜头能退多远 town.room_for(…)；走不过去的东西在 town.solids。天和光归 town_air3d.gd
 
@@ -29,6 +29,7 @@ func build_town(season := "summer") -> void:
 	_commit(self)
 	yard()
 	street()
+	lane()
 	_mural()
 	flush()
 	for mi: MeshInstance3D in find_children("@MeshInstance3D*", "MeshInstance3D", true, false):      # 单个摆的小东西，远了不画
@@ -116,7 +117,7 @@ func _walls() -> void:
 		k += 1
 		var a: Array = w["从"]
 		if a[1] > 14.0:      # 河北边这片是青砖瓦帽，河南边是疙瘩墙
-			fence(a, w["到"], w["高"], ["oldbrick", "oldbrick", "lime"][k % 3], "tile" if float(w["高"]) > 1.9 else "flat", _wall_life.bind(float(w["高"]), k) if absf(float(a[0]) - 8.66) > 0.01 else Callable())
+			fence(a, w["到"], w["高"], ["oldbrick", "oldbrick", "lime"][k % 3], "tile" if float(w["高"]) > 1.9 else "flat", _wall_life.bind(float(w["高"]), k) if absf(float(a[0]) - 8.66) > 0.01 and not in_lane(w) else Callable())
 		else:
 			fence(a, w["到"], w["高"], "yang", "flat")
 	for r_: Dictionary in P0["栏杆"]:
@@ -504,13 +505,18 @@ func room_for(me: Vector3, dir: Vector3, back: float, high: float) -> float:
 	var way := Vector2(dir.x, dir.z).normalized()
 	var best := back + 0.25
 	for q: Array in _blocks2d:
-		if float(q[1]) < high - 0.1:
+		var low := float(q[1]) < high - 0.1
+		if low and float(q[1]) < 1.3:      # 桌子、自行车不挡镜头
 			continue
 		var poly: PackedVector2Array = q[0]
 		for i in poly.size():
 			for s: float in [0.0, -0.32, 0.32]:      # 镜头有肩宽，光看正中那条线会蹭着墙角
 				var a := Vector2(me.x, me.z) + way.orthogonal() * s
 				var hit: Variant = Geometry2D.segment_intersects_segment(a, a + way * (back + 0.25), poly[i], poly[(i + 1) % poly.size()])
-				if hit != null:
-					best = minf(best, a.distance_to(hit))
+				if hit == null:
+					continue
+				var d := a.distance_to(hit)
+				if low and float(q[1]) < high * lerpf(0.45, 1.0, d / back):      # 比镜头矮的墙：挡不着从镜头到人腰那条线就不管
+					continue
+				best = minf(best, d)
 	return maxf(best - 0.25, 0.5)

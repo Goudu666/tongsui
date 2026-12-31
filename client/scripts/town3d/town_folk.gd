@@ -18,6 +18,9 @@ const WHO := [
 	["grandpa", "#A98255", "#494A5A", [-1.55, 27.05], 90.0, "chess", {"seat": 0.42}],
 	["aunt", "#B07C5C", "#3E3B48", [-52.35, 60.15], 340.0, "wash", {"seat": 0.26}],
 	["grandpa", "#5E7488", "#43403C", [-60.0, 57.6], 25.0, "gaze", {}],
+	["granny", "#7C5A62", "#3A3A44", [-55.30, 34.15], 350.0, "sit", {"seat": 0.36}],
+	["boy", "#D98C5F", "#4A5C7A", [-41.9, 46.4], 5.0, "", {}],
+	["grandpa", "#6F7F8C", "#4A4440", [-30.1, 28.75], 168.0, "sit", {"seat": 0.28}],
 ]
 const BODY := {"man": ["middle", 1.70], "worker": ["middle", 1.70], "uncle": ["old", 1.66], "woman": ["young", 1.60], "aunt": ["middle", 1.58], "granny": ["old", 1.50], "grandpa": ["old", 1.60], "boy": ["childhood", 1.15], "girl": ["childhood", 1.12]}
 
@@ -45,9 +48,9 @@ func settle(season: String) -> void:
 		f.place = place
 		f.loop = str(w[5])
 		f.loop_t = float(people.size()) * 0.73
-		for m: MeshInstance3D in f.find_children("*", "MeshInstance3D", true, false):      # 二十来米外眼睛只有一两个点，五官这几件就不画了
+		for m: MeshInstance3D in f.find_children("*", "MeshInstance3D", true, false):      # 十六米外眼睛只有一两个点，五官这几件就不画了
 			if str(m.name) in ["lash", "brow", "iris", "white", "line"]:
-				m.visibility_range_end = 22.0
+				m.visibility_range_end = 16.0
 		people.append(f)
 
 

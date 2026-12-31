@@ -62,9 +62,9 @@ func _hull_ok(key: String, _z: float, size: Vector3) -> bool:
 	return super._hull_ok(key, 0.0, size)
 
 
-## 带朝向的料：瓦垄、地砖顺着房子、顺着街。名字后头跟 @角度
+## 带朝向的料：瓦垄、地砖顺着房子、顺着街。名字后头跟 @角度，六度一档：差两三度看不出来，几堵墙就能并成一批
 func along(key: String) -> String:
-	return "%s@%d" % [key, posmod(roundi(rad_to_deg(frame.basis.get_euler().y)), 180)]
+	return "%s@%d" % [key, posmod(snappedi(roundi(rad_to_deg(frame.basis.get_euler().y)), 6), 180)]
 
 
 func _mat(key: String) -> Material:
@@ -215,7 +215,7 @@ func flush() -> void:
 		if id[4] == 1:
 			mi.visibility_range_end = float(REACH.get(id[2], SHY)) + FINE * 0.7
 		elif str(id[2]).begins_with("props"):      # 车、箱子、桌椅：隔着大半条街就看不出来了
-			mi.visibility_range_end = 56.0
+			mi.visibility_range_end = 48.0
 		(cells[cell] as Node3D).add_child(mi)
 		if id[5] != "":
 			_by_season.append([mi, Array((id[5] as String).split(","))])

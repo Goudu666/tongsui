@@ -29,6 +29,7 @@ func _run() -> void:
 	root.add_child.call_deferred(city)
 	await process_frame
 	city.build()
+	load("res://scripts/walk/street.gd").lay(city)
 	for i in 3:
 		await physics_frame
 	_no(absf(Map.length() - 489.0) < 2.0, "路长 %.1f 米，城图上是 489" % Map.length())

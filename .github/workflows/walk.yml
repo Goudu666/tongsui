@@ -16,7 +16,7 @@ on:
       - client/export_presets.cfg
       - client/scenes/walk.tscn
       - client/scripts/walk/**
-      - client/data/walk/**
+      - client/scripts/town3d/**
       - client/shaders/3d/greybox.gdshader
       - client/tests/roam_tour.*
   pull_request:
@@ -138,7 +138,7 @@ jobs:
           cat > notes.md <<NOTES
           **${APK_NAME%.apk}**（${GITHUB_SHA::7}，$(date -u +'%Y-%m-%d %H:%M') UTC）
 
-          能自由走的灰盒子：方块楼、真人物，用来在真手机上试手感、联机和发热。不是正式版，和手机上装着的《同岁》各是各的，不会互相覆盖。
+          能自由走的试走包：画好的门前街和大杂院、真人物，用来在真手机上试手感、联机和发热。不是正式版，和手机上装着的《同岁》各是各的，不会互相覆盖。
 
           手机浏览器点下面的 \`tongsui-walk.apk\`，提示「允许安装未知来源应用」就点允许。装好叫「同岁·试走」。
           NOTES
@@ -146,8 +146,8 @@ jobs:
             || gh api -X POST "repos/${GH_REPO}/git/refs" -f ref=refs/tags/walk -f sha="$GITHUB_SHA" >/dev/null
           if gh release view walk --json tagName >/dev/null 2>&1; then
             gh release upload walk dist/tongsui-walk.apk --clobber
-            gh release edit walk --title "同岁·试走（灰盒子）" --notes-file notes.md --prerelease --latest=false
+            gh release edit walk --title "同岁·试走" --notes-file notes.md --prerelease --latest=false
           else
-            gh release create walk dist/tongsui-walk.apk --target "$GITHUB_SHA" --title "同岁·试走（灰盒子）" --notes-file notes.md --prerelease --latest=false
+            gh release create walk dist/tongsui-walk.apk --target "$GITHUB_SHA" --title "同岁·试走" --notes-file notes.md --prerelease --latest=false
           fi
           echo "下载：https://github.com/${GH_REPO}/releases/download/walk/tongsui-walk.apk" >> "$GITHUB_STEP_SUMMARY"

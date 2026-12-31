@@ -1,7 +1,6 @@
 extends Node3D
 ## 把总平面图（map.gd）搭成灰盒子：地、河、桥、楼、房顶、栏杆、翻的墙、高处的六样，连同碰撞、挡视线的盒子和寻路的格子。
-## 每 24 米见方并成一张网格，一种料一次绘制；挡住的不画靠 OccluderInstance3D（安卓包里有，网页版没有）。
-## heavy(true)：楼外头再贴一层又细又密的砖墙，凑到真街那么重（一屏 35 万面、三四百次绘制），拿来在手机上量账，不是给人看的。
+## 碰撞、寻路一直用这里的；看得见的方块都挂在 gray 底下，画好的街（street.gd）一铺上就收起来，菜单里能换回来对着量。
 
 const Map := preload("res://scripts/walk/map.gd")
 const BOX := preload("res://shaders/3d/greybox.gdshader")
@@ -13,6 +12,7 @@ const ROOM := 0.95            ## 走得开就离墙这么远：贴着墙角拐�
 const RAIL_H := 1.0
 const THICK := 0.3            ## 墙多厚
 const HIT := 1                ## 撞得着的
+const LOW := 4                ## 矮的：人撞得着，镜头从上头看得过去
 const SIGHT := 8              ## 只挡眼睛的（树冠、桥架子）：量「抬头看得见什么」用
 
 const GROUND := Color("#cfc6b4")
@@ -24,22 +24,27 @@ const WOOD := Color("#a5825f")
 const LEAF := Color("#7f9a72")
 const LANE := Color("#b9b0a6")     ## 胡同的灰墙
 const TILE := Color("#8d8a88")
+const KEYS := {STONE: "stone", ROOFTOP: "felt", WOOD: "wood", LANE: "oldbrick"}      ## 画好的街上用哪种料，别的刷漆
 const SOUTH := [Color("#d8cfc6"), Color("#cba693"), Color("#cdc8bc"), Color("#bfc3bb")]
 const TOWN := [Color("#d9cdb6"), Color("#cbb9a4"), Color("#d3c6bd"), Color("#c2b7ae")]
 
+var gray := Node3D.new()          ## 方块们
+var kept: Array = []              ## 画好的街那边没有、得照样搭一份的：[正中, 多大, 颜色, 转多少, 料]（street.gd）
+var _noting := false              ## 这会儿搭的记不记进 kept
 var mats: Array[ShaderMaterial] = []
 var thin: Array = []              ## 细杆子：[节点, 脚下, 多高]，挡在镜头和人当中就先不画
 var windows: MeshInstance3D
 var _tools := {}                  ## 块 -> SurfaceTool
 var _body: StaticBody3D
 var _veil: StaticBody3D
+var _low: StaticBody3D
 var _grid := AStarGrid2D.new()
-var _heavy: Node3D = null
 var _block: Array = []            ## 地面上占着地方的：[中心, 宽深, 转多少, 高]
 var _t := 0.0
 
 
 func build() -> void:
+	add_child(gray)
 	_body = StaticBody3D.new()
 	_body.collision_layer = HIT
 	add_child(_body)
@@ -47,6 +52,9 @@ func build() -> void:
 	_veil.collision_layer = SIGHT
 	_veil.collision_mask = 0
 	add_child(_veil)
+	_low = StaticBody3D.new()
+	_low.collision_layer = LOW
+	add_child(_low)
 	_ground()
 	var glass := SurfaceTool.new()
 	glass.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -65,8 +73,7 @@ func build() -> void:
 	windows.material_override = _mat(0.0)
 	(windows.material_override as ShaderMaterial).set_shader_parameter("glow_col", Color("#ffc46b"))
 	windows.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(windows)
-	_routes()
+	gray.add_child(windows)
 
 
 func _mat(grid := 0.10) -> ShaderMaterial:
@@ -91,6 +98,8 @@ func _tool(at: Vector3) -> SurfaceTool:
 ## 一个方盒子：中心、大小、颜色，转多少（图上逆时针，绕竖轴正好一样）。hit 撞不撞得上，hide 挡不挡视线
 func box(at: Vector3, size: Vector3, col: Color, hit := true, hide := false, yaw := 0.0, st: SurfaceTool = null) -> void:
 	_cube(st if st != null else _tool(at), Transform3D(Basis(Vector3.UP, yaw), at), size, col)
+	if _noting:
+		kept.append([at, size, col, yaw, KEYS.get(col, "c")])
 	if hit:
 		wall(at, size, yaw)
 	if hide:
@@ -100,7 +109,7 @@ func box(at: Vector3, size: Vector3, col: Color, hit := true, hide := false, yaw
 		o.occluder = b
 		o.position = at
 		o.rotation.y = yaw
-		add_child(o)
+		gray.add_child(o)
 
 
 func wall(at: Vector3, size: Vector3, yaw := 0.0, body: StaticBody3D = null) -> void:
@@ -166,7 +175,7 @@ func _sheet(at: Vector3, size: Vector3, col: Color, cell: float) -> void:
 	m.set_shader_parameter("cell", cell)
 	mi.material_override = m
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(mi)
+	gray.add_child(mi)
 
 
 func _house(q: Dictionary, glass: SurfaceTool) -> void:
@@ -218,7 +227,9 @@ func _roofs() -> void:
 	for k: String in Map.ROOFS:
 		var r: Rect2 = Map.ROOFS[k][0]
 		var y: float = Map.ROOFS[k][1]
+		_noting = k != "楼顶"            # 三号楼那片房顶那边画好了
 		_slab(r.grow(0.0 if k == "天桥" else 0.10), y + 0.02, 0.12, WOOD if k == "天桥" else ROOFTOP)
+	_noting = true
 	var a: Rect2 = Map.ROOFS["平房顶"][0]
 	var pk: Rect2 = Map.ROOFS["天桥"][0]
 	var b: Rect2 = Map.ROOFS["小楼顶"][0]
@@ -248,6 +259,7 @@ func _roofs() -> void:
 		else:
 			edge.call(cb[i], cb[(i + 1) % 4], 6.2, 0.6, STONE)
 	wall(Map.to3(Vector2(-24.35, 45.0), 4.6), Vector3(0.1, 3.0, 2.2))
+	_noting = false
 	var ct: Array = corner.call(t)
 	for i: int in 4:
 		if i == 2:
@@ -256,8 +268,10 @@ func _roofs() -> void:
 		else:
 			edge.call(ct[i], ct[(i + 1) % 4], 9.3, 0.6, STONE)
 			_line(ct[i], ct[(i + 1) % 4], 10.36, 0.05, 0.05, IRON, false)
+	_noting = true
 	_ladder(Vector2(-24.42, 45.0), PI * 0.5, 3.1, 7.0)
 	_ladder(Vector2(-10.2, 39.74), 0.0, 6.2, 10.1)
+	_noting = false
 
 
 func _ladder(at: Vector2, yaw: float, from: float, to: float) -> void:
@@ -288,7 +302,9 @@ func _bridge() -> void:
 	for i in range(0, n + 1, 2):
 		beam.call(Map.to3(Vector2(r.get_center().x, r.position.y + gap * i), 6.35), Vector3(r.size.x, 0.22, 0.22))
 	# 小码头拴着的船
-	box(Map.to3(Vector2(-58.0, -14.4), Map.WATER_Y + 0.35), Vector3(4.2, 0.7, 1.7), WOOD.darkened(0.2), false)
+	_noting = true
+	box(Map.to3(Vector2(-58.0, -14.4), Map.WATER_Y + 0.75), Vector3(4.2, 0.7, 1.7), WOOD.darkened(0.2), false)
+	_noting = false
 
 
 func _walls() -> void:
@@ -302,6 +318,7 @@ func _walls() -> void:
 		_line(a, b, h, 0.10, THICK + 0.14, col.darkened(0.22), false)
 		_block.append([(a + b) * 0.5, Vector2(run, THICK), (b - a).angle(), h])
 	# 狗洞上头那一截墙；洞口走不过去，得按「钻过去」
+	_noting = true
 	var hole := Vector2(-62.0, -56.85)
 	box(Map.to3(hole, 1.5), Vector3(THICK, 1.0, 0.9), SOUTH[0].darkened(0.08), false)
 	wall(Map.to3(hole, 1.0), Vector3(THICK, 2.0, 0.9))
@@ -309,6 +326,7 @@ func _walls() -> void:
 	# 花园的铁栅大门：两根墩子，门敞着
 	for x: float in [-46.6, -43.4]:
 		box(Map.to3(Vector2(x, -47.0), 1.5), Vector3(0.5, 3.0, 0.5), STONE)
+	_noting = false
 
 
 ## 一段栏杆：竖条一根根隔开，看得见后头。碰撞是一整块
@@ -329,14 +347,21 @@ func _rails() -> void:
 	for e: Array in Map.rails():
 		rail(e[0], e[1])
 	var f := Map.FENCE
+	_noting = true
 	rail(f.from, f.to, 0.0, 2.1, 0.26, Color("#4f5a5c"))     # 竖条隔二十六厘米一根，人从后头走
+	_noting = false
 	_block.append([((f.from as Vector2) + f.to) * 0.5, Vector2((f.from as Vector2).distance_to(f.to), 0.1), 0.0, 2.1])
 
 
 func _things() -> void:
 	for q: Array in Map.THINGS:
 		var sz: Vector3 = q[1]
+		var low := float(q[3]) == 0.0
+		if low and Map.dressed(q[0]):
+			continue
+		_noting = low
 		box(Map.to3(q[0], float(q[3]) + sz.y * 0.5), sz, Color(q[2]))
+		_noting = false
 		if float(q[3]) == 0.0:
 			_block.append([q[0], Vector2(sz.x, sz.z), 0.0, sz.y])
 	for i in Map.SHEETS.size():           # 晾着的床单：挡一下视线，走得过去
@@ -348,9 +373,10 @@ func _things() -> void:
 			box(Map.to3(Vector2(x, y), 9.3 + 1.2), Vector3(0.08, 2.4, 0.08), IRON, false)
 	for q: Array in Map.TREES:
 		_tree(Map.beside(q), 1.0)
-	_tree(Vector2(-60.5, 61.5), 2.2)
 	for q: Array in Map.LAMPS:
 		var l := Map.beside(q)
+		if Map.dressed(l):
+			continue
 		_pole(l, 4.6, 0.14, Color("#59615f"))
 		box(Map.to3(l, 4.7), Vector3(0.5, 0.3, 0.5), Color("#e9d9a8"), false)
 
@@ -373,7 +399,7 @@ func _pole(at: Vector2, h: float, w: float, col: Color) -> void:
 	mi.mesh = st.commit()
 	mi.material_override = _mat(0.0)
 	mi.position = Map.to3(at, h * 0.5)
-	add_child(mi)
+	gray.add_child(mi)
 	wall(mi.position, Vector3(w, h, w))
 	thin.append([mi, Map.to3(at), h])
 	_block.append([at, Vector2(w, w), 0.0, h])
@@ -419,7 +445,7 @@ func _tall() -> void:
 		mi.material_override = m
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.ignore_occlusion_culling = true
-		add_child(mi)
+		gray.add_child(mi)
 
 
 static func _dull(c: String) -> Color:
@@ -445,7 +471,7 @@ func _commit() -> void:
 		var mi := MeshInstance3D.new()
 		mi.mesh = (_tools[k] as SurfaceTool).commit()
 		mi.material_override = m
-		add_child(mi)
+		gray.add_child(mi)
 	_tools.clear()
 
 
@@ -459,44 +485,20 @@ func air(haze: Color, night: float) -> void:
 	(windows.material_override as ShaderMaterial).set_shader_parameter("glow", 0.85 * night)
 
 
-# ---------- 凑到真街那么重 ----------
-
-## 楼面再贴一层又细又密的砖墙，一座楼拆成几块料：面数、绘制次数、料子都照真街的分量来
-func heavy(on: bool) -> void:
-	if not on:
-		if _heavy != null:
-			_heavy.queue_free()
-			_heavy = null
-		return
-	if _heavy != null:
-		return
-	_heavy = Node3D.new()
-	add_child(_heavy)
-	var surf: Shader = load("res://shaders/3d/surface.gdshader")
-	surf.set_default_texture_parameter("grain", load("res://art3d/grain/grain.png"))
-	var kinds: Array[ShaderMaterial] = []
-	for i in 6:
-		var m := ShaderMaterial.new()
-		m.shader = surf
-		m.set_shader_parameter("pattern", [1, 6, 1, 10, 6, 5][i])
-		m.set_shader_parameter("col_a", [Color("#a8584a"), Color("#d8cbb4"), Color("#9a9a98"), Color("#a5825f"), Color("#c9bba6"), Color("#8fa0a0")][i])
-		m.set_shader_parameter("col_b", Color("#cfc6b8"))
-		kinds.append(m)
-	var n := 0
-	for q: Dictionary in Map.houses():
-		for k in 4:          # 一座楼横着切四段，每段一种料
-			var b := BoxMesh.new()
-			b.size = Vector3(q.size.x + 0.06, q.h / 4.0, q.size.y + 0.06)
-			b.subdivide_width = 17
-			b.subdivide_height = 7
-			b.subdivide_depth = 17
-			var mi := MeshInstance3D.new()
-			mi.mesh = b
-			mi.material_override = kinds[(n + k * 5) % 6]
-			mi.position = Map.to3(q.at, float(q.h) * (k + 0.5) / 4.0)
-			mi.rotation.y = q.yaw
-			_heavy.add_child(mi)
-		n += 1
+## 画好的街上摆着的、站着的：[正中, 半宽半深, 朝哪, 多高]。撞得着，灰盒子里也立一块。都添完了再算寻路
+func settle(solids: Array) -> void:
+	for q: Array in solids:
+		var at: Vector3 = q[0]
+		var half: Vector2 = q[1]
+		if at.y > 1.0:
+			continue
+		var mid := at + Vector3.UP * float(q[3]) * 0.5
+		var size := Vector3(half.x * 2.0, q[3], half.y * 2.0)
+		box(mid, size, WOOD, false, false, q[2])
+		wall(mid, size, q[2], _low if float(q[3]) < 1.05 else _body)
+		_block.append([Map.flat(at), half * 2.0, q[2], q[3]])
+	_commit()
+	_routes()
 
 
 # ---------- 寻路 ----------

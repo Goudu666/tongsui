@@ -8,7 +8,12 @@ var w: Node3D
 func _ready() -> void:
 	w = Walk.instantiate()
 	add_child(w)
+	while not w.on:
+		await get_tree().process_frame
 	await _wait(3.0)
+	w.me.jump(w.Map.to3(w.Map.HOME.mei))
+	w.me.face = PI
+	w.cam.snap(w.me)
 	await _shot("yard")
 	w._look_rail()
 	await _shot("rail")
@@ -24,7 +29,6 @@ func _ready() -> void:
 	w._let_go()
 	w._pick("stage", 1)
 	w._pick("light", 1)
-	w._pick("heavy", 1)
 	await _wait(2.0)
 	await _shot("market")          # 这一站换系统主题色、大字号
 	w._pick("stage", 2)

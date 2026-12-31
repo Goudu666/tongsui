@@ -4,6 +4,7 @@ extends Node
 ## 本机先走一遍：xvfb-run -a godot --path client --rendering-driver opengl3 res://tests/device_tour.tscn -- --phone --stay=3
 const Stage3D := preload("res://scripts/world3d/stage3d.gd")
 const Heat := preload("res://scripts/world3d/heat3d.gd")
+const Tiles := preload("res://scripts/world3d/tiles3d.gd")
 const TOUR := ["building", "street", "market", "river", "villa", "park"]
 var stay := 14.0
 var _dt: PackedFloat32Array = []
@@ -57,6 +58,8 @@ func _ready() -> void:
 		await get_tree().process_frame
 		_say("%s 进图 %d ms" % [id, Time.get_ticks_msec() - t0])
 		await _look(id)
+	Tiles.guard(true)   # 高通显卡上那套人的画法（tiles3d.gd）：模拟器没有那种显卡，硬换上，看在安卓的 GLES 上编不编得过
+	await _look("tiles")
 	_say("电池 %s | 一小时掉 %.3f" % [Heat.read(), Heat.drain])
 	_say("DONE")
 	await get_tree().create_timer(5.0).timeout

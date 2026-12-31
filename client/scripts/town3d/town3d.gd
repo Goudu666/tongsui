@@ -1,8 +1,8 @@
 extends "res://scripts/town3d/town_street.gd"
 ## 全 3D 的那片街（docs/TOWN3D.md）。楼、路、墙的位置一律照 data/town_plan.json（总平面图），这里只管长什么样。
 ## 眼下做细的是第一段：大杂院和门前街。别的楼是大块，占着位置、挡着视线，等轮到再做。
-##   var town := Town.new(); 父节点.add_child(town); town.build("spring")
-##   每帧 town.tick(delta, 主角脚下, 镜头)；换钟点 town.lamp_on = 0..1
+##   var town := Town.new(); 父节点.add_child(town); town.build_town("spring")
+##   每帧 town.walk_to(delta, 主角脚下)；镜头能退多远 town.room_for(…)；走不过去的东西在 town.solids。天和光归 town_air3d.gd
 
 var _water: ShaderMaterial
 var _halo_mat: ShaderMaterial
@@ -32,7 +32,7 @@ func build_town(season := "summer") -> void:
 	_mural()
 	flush()
 	for mi: MeshInstance3D in find_children("@MeshInstance3D*", "MeshInstance3D", true, false):      # 单个摆的小东西，远了不画
-		if mi.visibility_range_end == 0.0 and mi.mesh != null and (mi.global_transform * mi.get_aabb()).size.length() < 5.0:
+		if mi.visibility_range_end == 0.0 and mi.mesh != null and mi.get_aabb().size.length() < 5.0:
 			mi.visibility_range_end = 46.0
 	_occluders()
 	flush_leaves()

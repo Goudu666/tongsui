@@ -1,0 +1,107 @@
+extends SceneTree
+## 全 3D 那片街（docs/TOWN3D.md）：四季都搭得起来、灯不超八盏、路走得通、镜头不进墙、街坊各就各位。
+##   godot --headless --path client -s res://tests/unit_town.gd
+
+const Town := preload("res://scripts/town3d/town3d.gd")
+const Folk := preload("res://scripts/town3d/town_folk.gd")
+const Air := preload("res://scripts/town3d/town_air3d.gd")
+const HERE := ["院门道", "门前街"]      ## 眼下做细的这两条路
+const TRIS := 900000                    ## 整片街一共多少面（不是一屏）
+const CLEAR := 1.8                      ## 摆了东西以后，路上至少留这么宽的一条道
+
+var failed := 0
+
+
+func check(ok: bool, what: String) -> void:
+	if not ok:
+		failed += 1
+		print("✗ ", what)
+
+
+func _initialize() -> void:
+	await process_frame
+	var plan := Town.plan()
+	for n: String in Town.DONE:
+		check((plan["楼"] as Array).any(func(b: Dictionary) -> bool: return b["名"] == n), "细搭的「%s」在总平面图里找不到" % n)
+	var town := Town.new()
+	root.add_child(town)
+	town.build_town("summer")
+	check(town.tris > 200000 and town.tris < TRIS, "整片街 %d 面，该在二十万到 %d 之间" % [town.tris, TRIS])
+	for m: MeshInstance3D in town.find_children("*", "MeshInstance3D", true, false):
+		var b := m.global_transform * m.get_aabb()
+		check(b.position.is_finite() and b.size.is_finite(), "%s 的盒子不是数" % m.name)
+	for s: String in ["spring", "autumn", "winter", "summer"]:
+		town.set_season(s)
+	town.light_up(1.0)
+	for k: String in plan["点"]:
+		var me := Town.pt(plan["点"][k])
+		town.near_lamps(me)
+		var on := town.lamps.filter(func(l: Array) -> bool: return (l[0] as Node3D).visible).size()
+		check(on <= 8, "%s 点着 %d 盏灯，一样东西最多吃八盏" % [k, on])
+
+	# 路走得通：顺着路每半米横着量一遍，得有一条够宽的空道
+	for r: Dictionary in plan["路"]:
+		if not r["名"] in HERE:
+			continue
+		var a := Town.pt(plan["点"][r["从"]])
+		var c := Town.pt(plan["点"][r["到"]])
+		var way := (c - a).normalized()
+		var left := Vector3(way.z, 0, -way.x)
+		for i in int(a.distance_to(c) * 2.0) + 1:
+			var at := a + way * i * 0.5
+			var run := 0.0
+			var best := 0.0
+			var half := float(r["宽"]) * 0.5
+			var q := -half
+			while q <= half:
+				run = run + 0.1 if not _taken(town, at + left * q) else 0.0
+				best = maxf(best, run)
+				q += 0.1
+			check(best >= CLEAR, "%s 从%s走出 %.1f 米的地方只剩 %.1f 米宽" % [r["名"], r["从"], i * 0.5, best])
+
+	# 镜头：站在哪、朝哪看，退到的那一点都不在比它高的墙里
+	for k: String in ["院心", "院门", "早点铺", "小卖部", "三号楼门口", "楼东口", "自行车铺"]:
+		var me := Town.pt(plan["点"][k])
+		for d in 16:
+			var dir := Vector3(sin(TAU * d / 16.0), 0, cos(TAU * d / 16.0))
+			var back := town.room_for(me, dir, 4.4, 1.75)
+			check(back >= 0.5 and back <= 4.4, "%s 朝 %d 退了 %.2f 米" % [k, d, back])
+			var eye := me + dir * back
+			for q: Array in town._blocks2d:
+				if float(q[1]) > 1.75 and back > 0.51:
+					check(not Geometry2D.is_point_in_polygon(Vector2(eye.x, eye.z), q[0]), "%s 朝 %d 的镜头进了墙" % [k, d])
+
+	var crowd := Folk.new()
+	root.add_child(crowd)
+	crowd.settle("winter")
+	check(crowd.people.size() == Folk.WHO.size(), "街坊没到齐")
+	var near: Node3D = crowd.people[0]
+	crowd.walk_to(0.1, near.position)
+	check(near.visible, "走到跟前，人该在")
+	crowd.walk_to(0.1, near.position, near.position + Vector3(0.5, 1.7, 0))
+	check(not near.visible, "贴着镜头的人该先收起来")
+	crowd.walk_to(0.1, near.position + Vector3(Folk.GONE + 5.0, 0, 0))
+	check(not near.visible, "离远了就不画")
+
+	var air := Air.new()
+	root.add_child(air)
+	for m in [420, 720, 1080, 1320]:
+		for w: String in ["", "rain"]:
+			air.clock(float(m), w)
+			check(air.lamp_on >= 0.0 and air.lamp_on <= 1.0, "%d 分灯开了 %f" % [m, air.lamp_on])
+			air.follow(Vector3(3, 0, -25), 1.0)
+	check(air.vp.use_occlusion_culling, "挡视线的盒子没开")
+	air.free()
+	crowd.free()
+	town.free()
+	if failed == 0:
+		print("✓ 全 3D 的街：四季都在，路走得通，镜头不进墙，灯不超八盏")
+	quit(1 if failed else 0)
+
+
+func _taken(town: Node3D, p: Vector3) -> bool:
+	for s: Array in town.solids:
+		var v: Vector3 = Basis(Vector3.UP, s[2]).inverse() * (p - (s[0] as Vector3))
+		if absf(v.x) < (s[1] as Vector2).x and absf(v.z) < (s[1] as Vector2).y:
+			return true
+	return false

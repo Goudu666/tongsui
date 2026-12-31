@@ -116,7 +116,7 @@
 | 单物体实时 `OmniLight3D` | 按镜头距离裁剪，场景可见区尽量 ≤ 6 盏 | **硬上限 8 盏**（GL Compatibility 单网格限制） |
 | 室内防雨雪盒 `_dry()` | 每场景按需登记矩形盒 | **硬上限 `DRY_MAX = 8`**，所有 `SURF` 材质同步 |
 | 后处理屏幕采样 | 1 次 1/4 尺寸糊图（`soft_vp`）+ `post3d.gdshader` 合成 | **严禁每帧生成 mipmap**、严禁多层全屏 Bloom |
-| `shader_globals` | 固定为 `g_wet` / `g_snow` / `g_night` | **严禁新增运行时 `shader_globals`** |
+| `shader_globals` | 固定为 `g_wet` / `g_snow` / `g_night` / `g_me` / `g_look` | **严禁新增运行时 `shader_globals`** |
 
 ### 6.2 GLSL 铁律与已知风险清单（`T-VIS-01` 待修）
 

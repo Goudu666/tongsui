@@ -21,7 +21,7 @@
 | `protocol.gd` `MIN_SERVER` | **`11`** | `client/scripts/net/protocol.gd` | 再旧的服务器街面坐标对不上，人落在图外头；进房前就说「服务器需要更新」 |
 | `LIFE_VERSION` | **`12`** | `server/src/save.ts` | v11→v12 补 `abode`（两个人各生在哪张图上，`birth.ts`） |
 | `OP` 已占用编号 | `1–13`, `22–24`, `30–51` | `main.ts` / `protocol.gd` | `32 = TANDEM, 33 = EMOTE, 34 = PROMISE, 35 = HABIT, 36 = PHOTO, 37 = KNOCK, 38 = SEALED, 39 = DUO, 40 = FOCUS, 41 = GATE, 42 = ASIDE, 43 = KEEP, 44 = WALK, 45 = NATURE, 46 = TALK, 47 = NICK, 48 = BACK, 49 = TELL, 50 = SIDE, 51 = PURSUIT`（34、35、40 只有 c→s，`WORLD.promise` / `WORLD.habits` / `WORLD.photo` / `WORLD.focus` 在才发，37 看 `WORLD.knock`，38 看快照里有没有 `life.sealed`，39 看事件里有没有 `duo`，43 看快照里有没有 `life.keep`，44 看 `WORLD.walk`，45 看 `life.said`，46 看 `WORLD.talk`，47、48 看收没收到过 `view`，都没有抬协议）；`sendSince` 保障旧客户端兼容 |
-| `shader_globals` | `g_wet`, `g_snow`, `g_night` | `client/project.godot` | 禁止日常 PR 运行时新增 |
+| `shader_globals` | `g_wet`, `g_snow`, `g_night`, `g_me`, `g_look` | `client/project.godot` | 禁止日常 PR 运行时新增 |
 
 > **历史速查（防误读）**：`LIFE_VERSION` 独立于 `PROTOCOL_VERSION` 演进——`v2→v3`（`contentVersion`）、`v3→v4`（`growth` 字段）、`v4→v5`（`rest`/`dutyDone`/关口）、`v5→v6`（传承 `legacy`）、`v6→v7`（痕迹/记住的事）、`v7→v8`（一天五段）、`v8→v9`（出生年代与大事）、`v9→v10`（孩子 `kids: []`）、`v10→v11`（拉钩 `promises: []`）、`v11→v12`（住处 `abode`）。
 
@@ -75,6 +75,7 @@
 | `T-VIS-48` | **给 Pt.2 的单子**：二级、五级、八级停下来看一眼就分得出谁高谁低。12-30 在主线 `9b796145` 上盲猜：吉他、看书、画画、乒乓球、念书，每样三张打乱，两两比，十五对只猜对七对（瞎猜是五成，及格是七成半）；连 12-28 两回，四十五对里对三十对，前两回有运气。图在 [`skill_levels_1230.jpg`](../img/skill_levels_1230.jpg)，从上到下就是这五样，从左到右二、五、八级。现在 `skill` 只管快慢、看不看手、眉头和嘴角，要动起来看好一会儿才分得出。想要三样差别，定住了也看得见：① 坐姿和架势（生手缩着、端着，老手松开、压得住）；② 手里的家伙（二级旧的、将就的，八级自己的好家伙，磨出了样子）；③ 做出来的东西（画板上那张、桌上那摞、墙上那几样，跟着级数走。画板现在跟着时间长，级数只让它快一点） | Tongsui Pt.2 | `client/scripts/world3d/{pursuit3d,gear3d,study3d}.gd` | `T-MOD-27`, `T-MOD-28` | `DONE`（`T-MOD-44`，等重猜） | 级数在 `WORLD.pursuit.<角色>.<爱好>[0]`，`stage3d._skill_of` 已经折成 0 到 1 喂给 `f.skill`。做完由打分那条线照原来的办法重拍、重猜，标准不改 |
 | `T-VIS-39` | **给 Pt.2 的单子**：十二位有名字的街坊（[`FOLK.md`](../FOLK.md)）现在借的是路人的身子，同一个年纪的男的一张脸、女的一张脸，只差衣裳颜色。想要：各有各的脸（田壮圆、魏来瘦、秦燕亮、方小雨戴眼镜），小时候到老了认得出是同一个；段飞手里有箱子，丁大爷有鱼竿和马扎，贺师傅有推子 | Tongsui Pt.2 | `client/scripts/world3d/**`, `client/art3d/figures/**` | `T-GP-38` | `DONE`（T-MOD-38） | 换了模子跑一回 `tools/shots/folk_faces.gd`，那一页的画像就跟着换。谁穿什么颜色在 `content/folk.yaml` 的 `top` |
 | `T-VIS-46` | **给 Pt.2 的单子**：练到十级以后有人来跟着学（`WORLD.part_master.<角色>.kid` 是 `[名字, 几成]`），3D 里边上还没有人。想要一个坐在小凳上、照着比划的小人，收下就在，出师就走；六岁到六十二岁都有，用现成的街坊身子就行 | `[CC]` | `client/scripts/world3d/**` | `T-GP-31` | `OPEN` | 名单在 `content/pursuits/master.yaml` 的 `kids` |
+| `T-VIS-49` | 能四面走的第一段街：大杂院和门前街 54 米四面做齐，九个街坊、四季、晨昏雨雪，手机挡一屏 42 万面以内。横版的场景一个像素没变。胡同和拐角 42 米接着做 | `[CLAUDE]` | `client/scripts/town3d/**`、`client/shaders/3d/town_*.gdshader`、`client/shaders/3d/{set_light,set_shade}.gdshaderinc`、`client/shaders/3d/{surface,foliage,twig,hull}.gdshader`、`client/data/town_plan.json`、`tools/shots/town.gd`、`docs/TOWN3D.md` | `T-ENG-23` 接走路 | `PR_OPEN` | 用法、量法在 `docs/TOWN3D.md` |
 
 ---
 

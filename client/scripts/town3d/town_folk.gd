@@ -45,6 +45,9 @@ func settle(season: String) -> void:
 		f.place = place
 		f.loop = str(w[5])
 		f.loop_t = float(people.size()) * 0.73
+		for m: MeshInstance3D in f.find_children("*", "MeshInstance3D", true, false):      # 二十来米外眼睛只有一两个点，五官这几件就不画了
+			if str(m.name) in ["lash", "brow", "iris", "white", "line"]:
+				m.visibility_range_end = 22.0
 		people.append(f)
 
 

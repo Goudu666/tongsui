@@ -55,7 +55,7 @@
 
 ### 客户端与 GL Compatibility（OpenGL ES 3）
 - **`smoothstep(a, b, x)` 必须严格满足 `a < b`**（如 `xdog.gdshader` 等 2D shader 也须遵守，反向渐变写 `1.0 - smoothstep(b, a, x)`）。
-- **单物体最多 8 盏 `OmniLight3D`**；**禁止运行时新增 `shader_globals`**（仅保留 `g_wet`、`g_snow`、`g_night`）。
+- **单物体最多 8 盏 `OmniLight3D`**；**禁止运行时新增 `shader_globals`**（仅保留 `g_wet`、`g_snow`、`g_night`，和四面走的街用的 `g_me`、`g_look`，见 `docs/TOWN3D.md`）。
 - **保持 `Stage3D.FIG_SCALE == Actor.BODY_3D_K`（当前 `1.3`）**；**保持 `Stage3D.BUILDERS` 懒加载（禁止 `preload`）**。
 - **所有 `SURF` 材质同步 `_dry()`（上限 `DRY_MAX = 8`）**。
 - **新建 `.gd` / `.gdshader` 必须提交配套 `.uid`**。

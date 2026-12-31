@@ -52,7 +52,7 @@
 ### 客户端与 GL Compatibility（OpenGL ES 3）
 - **`smoothstep(a, b, x)` 必须严格满足 `a < b`**：GLES3 下 `edge0 >= edge1` 为未定义行为，反写请改用 `1.0 - smoothstep(b, a, x)`。
 - **单物体最多 8 盏 `OmniLight3D`**：场景灯必须经由 `set3d.gd` 的 `lamps` 数组登记，由 `stage3d.gd` 按镜头距离裁剪开关。
-- **禁止运行时新增 `shader_globals`**：仅允许使用 `client/project.godot` 既有的 `g_wet`、`g_snow`、`g_night`。
+- **禁止运行时新增 `shader_globals`**：仅允许使用 `client/project.godot` 既有的 `g_wet`、`g_snow`、`g_night`，和四面走的街用的 `g_me`、`g_look`（见 `docs/TOWN3D.md`）。
 - **角色缩放同步**：必须保持 `Stage3D.FIG_SCALE == Actor.BODY_3D_K`（当前均为 `1.3`）。
 - **懒加载保持**：`Stage3D.BUILDERS` 必须保持路径字符串字典按需 `load()`，严禁改为 `preload`（以免拖慢标题页启动 200ms+）。
 - **室内防雨雪同步**：`set3d.gd` 中所有 `SURF` 材质必须同步 `_dry(lo, hi)`（上限 `DRY_MAX = 8`）。

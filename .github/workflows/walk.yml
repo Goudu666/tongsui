@@ -139,14 +139,19 @@ jobs:
           cat > notes.md <<NOTES
           **${APK_NAME%.apk}**（${GITHUB_SHA::7}，$(date -u +'%Y-%m-%d %H:%M') UTC）
 
-          能自由走的试走包：画好的门前街和大杂院、真人物，用来在真手机上试手感、联机和发热。不是正式版，和手机上装着的《同岁》各是各的，不会互相覆盖。
+          能自由走的试走包：画好的大杂院、胡同、门前街，真人物，用来在真手机上试手感、联机和发热。不是正式版，和手机上装着的《同岁》各是各的，不会互相覆盖。
 
           手机浏览器点下面的 \`tongsui-walk.apk\`，提示「允许安装未知来源应用」就点允许。装好叫「同岁·试走」。
           NOTES
           gh api -X PATCH "repos/${GH_REPO}/git/refs/tags/walk" -f sha="$GITHUB_SHA" -F force=true >/dev/null 2>&1 \
             || gh api -X POST "repos/${GH_REPO}/git/refs" -f ref=refs/tags/walk -f sha="$GITHUB_SHA" >/dev/null
           if gh release view walk --json tagName >/dev/null 2>&1; then
-            gh release upload walk dist/tongsui-walk.apk --clobber
+            # 换包是先删旧的再传新的：GitHub 半道上出错，链接就空了，所以多试几回
+            for i in 1 2 3 4 5; do
+              gh release upload walk dist/tongsui-walk.apk --clobber && break
+              [ "$i" = 5 ] && exit 1
+              sleep $((i * 15))
+            done
             gh release edit walk --title "同岁·试走" --notes-file notes.md --prerelease --latest=false
           else
             gh release create walk dist/tongsui-walk.apk --target "$GITHUB_SHA" --title "同岁·试走" --notes-file notes.md --prerelease --latest=false

@@ -2,6 +2,7 @@
 #include "ink.gdshaderinc"
 #include "backlight.gdshaderinc"
 #include "anime_over.gdshaderinc"
+#include "res://shaders/3d/own_depth.gdshaderinc"
 
 uniform sampler2D ink_tex : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform vec3 pick = vec3(1.0, 0.0, 0.0);
@@ -12,6 +13,7 @@ uniform float fade = 0.0;
 uniform float thin_warm = 0.0;                // 双眼皮、下眼线这些细线用暖褐，不用墨
 
 void fragment() {
+	OWN_DEPTH
 	float t = dot(texture(ink_tex, vec2(abs(UV.x - 0.5) * 2.0, UV.y)).rgb, pick);
 	float w = clamp(fwidth(t) * 0.75, 0.04, 0.4);
 	ALPHA = smoothstep(cut - w, cut + w, t) * (1.0 - fade);

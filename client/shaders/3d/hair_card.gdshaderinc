@@ -4,6 +4,7 @@
 // 高光是 Kajiya-Kay：看的是光和发丝的夹角，不是和面的夹角，所以亮带会横着绕头走、顺着丝断开。
 
 #include "res://shaders/3d/backlight.gdshaderinc"
+#include "res://shaders/3d/own_depth.gdshaderinc"
 
 uniform sampler2D cards : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec3 base = vec3(0.16, 0.13, 0.13);   // 发色
@@ -73,6 +74,7 @@ void vertex() {
 }
 
 void fragment() {
+	OWN_DEPTH
 	vec4 tx = texture(cards, UV);
 	// 缩小以后 alpha 会糊成一片灰、头发变秃：按缩了几级补回来，再收紧边
 	vec2 px = UV * vec2(textureSize(cards, 0));

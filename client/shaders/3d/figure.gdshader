@@ -5,6 +5,7 @@ shader_type spatial;
 render_mode cull_disabled, diffuse_lambert;
 
 #include "res://shaders/3d/set_light.gdshaderinc"
+#include "res://shaders/3d/own_depth.gdshaderinc"
 
 global uniform float g_night;
 
@@ -97,6 +98,7 @@ vec3 cloth(vec3 c, int kind, vec2 q, float w) {
 }
 
 void fragment() {
+	OWN_DEPTH
 	vec3 c = pal[clamp(slot, 0, 15)];
 	int kind = prop > 0.5 ? 0 : weave[clamp(slot, 0, 15)];
 	if (kind > 0) {

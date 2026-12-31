@@ -3,6 +3,7 @@ render_mode cull_disabled;
 // 嘴里头：牙、舌、腔，按底模贴图坐标的分区直接给颜色（左上是牙，右上是舌，下半是腔）。
 #include "ink.gdshaderinc"
 #include "backlight.gdshaderinc"
+#include "res://shaders/3d/own_depth.gdshaderinc"
 
 void vertex() {
 	// 顺着视线往里让几毫米（画面上的位置不动，只改远近）：张大嘴时腔从下唇底下戳出来，像嘴角挂着血；腔让得最多，也不压住牙
@@ -12,6 +13,7 @@ void vertex() {
 }
 
 void fragment() {
+	OWN_DEPTH
 	// 下牙不画：张嘴大笑时只剩两头的尖，从嘴角戳出来像獠牙。日漫的嘴本来也只画一排上牙
 	if (UV.x < 0.5 && UV.y > 0.25 && UV.y < 0.5) {
 		discard;

@@ -2,6 +2,7 @@ shader_type spatial;
 // 黑板的板面（gear3d.gd 的 own_slate）：左边一幅图，当中几行字跟着粉笔一个一个长出来（study3d.gd 喂 rows），擦的时候从左往右抹掉（wipe），
 // 擦过的地方留一层灰。neat 是手上的功夫：生手字歪、行往下出溜。subject 0 几何、函数，1 一首诗；page 换一页字
 #include "ink.gdshaderinc"
+#include "res://shaders/3d/own_depth.gdshaderinc"
 uniform float rows = 0.0;
 uniform float wipe = 0.0;
 uniform float page = 0.0;
@@ -69,6 +70,7 @@ float sign_(vec2 p, vec2 id) {
 }
 
 void fragment() {
+	OWN_DEPTH
 	vec2 q = (UV - 0.5) * SIZE;
 	float aa = max(fwidth(q.y) * 1.2, 0.0015);
 	vec3 c = BOARD * (0.92 + 0.14 * noise(UV * vec2(5.0, 3.0)));

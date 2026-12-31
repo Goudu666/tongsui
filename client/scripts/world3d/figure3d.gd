@@ -15,6 +15,7 @@ const BODY := preload("res://shaders/3d/figure.gdshader")
 const FACE := preload("res://shaders/3d/figure_face.gdshader")
 const HAIR := preload("res://shaders/3d/figure_hair.gdshader")
 const Goggles := preload("res://scripts/world3d/goggles3d.gd")
+const Tiles := preload("res://scripts/world3d/tiles3d.gd")
 const LINE := preload("res://shaders/3d/figure_line.gdshader")
 const LINE_SOLID := preload("res://shaders/3d/figure_line_solid.gdshader")
 static var _solid := false     ## 描边这会儿用的是哪一份（solid_lines）
@@ -76,6 +77,7 @@ const LAUGH := {
 
 
 func build(p_role: String, p_stage: String, p_look: Dictionary = {}) -> void:
+	Tiles.guard()
 	role = p_role
 	stage = p_stage if HEIGHT.has(p_stage) else "childhood"
 	look = p_look

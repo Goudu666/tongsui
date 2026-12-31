@@ -2,6 +2,7 @@ shader_type spatial;
 // 画架上那张纸（gear3d.gd 的 own_easel）：先出铅笔稿，再一层层上色，pursuit3d.gd 按画了多久喂 prog。
 // hand 是手上的功夫（0 生手，1 熟手）：生手线抖、颜色涂出边。subject 换一张画：0 河上一座桥，1 树底下两个人，2 太阳和小房子（孩子、生手画的），3 高手的油画（rank3d.gd 换 work 那张图）
 #include "ink.gdshaderinc"
+#include "res://shaders/3d/own_depth.gdshaderinc"
 uniform float prog = 0.0;
 uniform float hand = 0.5;
 uniform int subject = 0;
@@ -44,6 +45,7 @@ float person(vec2 q, vec2 at) {
 }
 
 void fragment() {
+	OWN_DEPTH
 	vec2 q = UV;
 	float shake = 1.0 - hand;
 	q += (vec2(noise(UV * 9.0), noise(UV * 9.0 + 31.0)) - 0.5) * 0.045 * shake;

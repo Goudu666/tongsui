@@ -2,6 +2,7 @@
 #include "ink.gdshaderinc"
 #include "backlight.gdshaderinc"
 #include "anime_over.gdshaderinc"
+#include "res://shaders/3d/own_depth.gdshaderinc"
 
 uniform sampler2D iris_tex : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform float glint = 1.0;
@@ -17,6 +18,7 @@ float pane(vec2 p, vec2 c, vec2 r, float a, float aa) {
 }
 
 void fragment() {
+	OWN_DEPTH
 	vec2 p = UV2;
 	vec3 dp1 = dFdx(VERTEX), dp2 = dFdy(VERTEX);
 	vec2 du1 = dFdx(UV2), du2 = dFdy(UV2);

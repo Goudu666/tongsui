@@ -10,6 +10,7 @@ uniform int weave[16]; // 0 平布 1 呢子 2 牛仔 3 皮 4 灯芯绒 5 格子 
 
 #include "hem.gdshaderinc"
 #include "backlight.gdshaderinc"
+#include "res://shaders/3d/own_depth.gdshaderinc"
 varying flat int slot;
 varying float drop; // 离吊着它的那条边多远（COLOR.b）
 varying float sewn; // 这一件的凹凸那格里记着明线（COLOR.g）
@@ -124,6 +125,7 @@ float cloth_height(int kind, vec2 m, float fine) {
 }
 
 void fragment() {
+	OWN_DEPTH
 	vec4 b = texture(baked, UV);
 	int kind = weave[slot];
 	vec3 c = pal[slot];

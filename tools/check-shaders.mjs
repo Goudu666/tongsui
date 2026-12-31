@@ -5,7 +5,7 @@
 // 1. 扫描 client/shaders/ 下全部 .gdshader（含 2D 与 3D）：
 //    - ()、{}、[] 括号配平（忽略 // 和 /* */ 注释）
 //    - 所有字面量数值 smoothstep(a, b, x) 严格满足 a < b（GLES3 移动端未定义行为守卫）
-//    - 无 g_wet / g_snow / g_night 之外的新增 global uniform
+//    - 无 g_wet / g_snow / g_night / g_me / g_look 之外的新增 global uniform（都得在 client/project.godot 里声明，运行时不许加）
 // 2. 扫描 client/scripts/world3d/stage3d.gd 与 client/scripts/world/actor.gd：
 //    - BUILDERS 里注册的每个场景脚本不得在 stage3d.gd 中 preload(...)
 //    - Stage3D.FIG_SCALE 数值必须与 Actor.BODY_3D_K 完全相等
@@ -18,7 +18,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const shadersDir = join(root, "client", "shaders");
 const stagePath = join(root, "client", "scripts", "world3d", "stage3d.gd");
 const actorPath = join(root, "client", "scripts", "world", "actor.gd");
-const ALLOWED_GLOBALS = new Set(["g_wet", "g_snow", "g_night"]);
+const ALLOWED_GLOBALS = new Set(["g_wet", "g_snow", "g_night", "g_me", "g_look"]);
 
 function collectShaders(dir) {
 	const out = [];

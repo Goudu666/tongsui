@@ -305,6 +305,7 @@ QING="--faults=drop@fist,quit@tell" MEI="--faults=sleep:20@agree,drop@alibi" bas
 | `net/` | 联机：设备登录、配对 RPC、进房间、收发消息、掉线重连、内容下载、对方位置的插值。不引用界面和世界的任何脚本 | `lifeline_client.gd` |
 | `world/` | 河畔里的 2D 横版图：镜头、底图和分层、夜色、光与空气、天气、街坊、头顶的字和气泡 | `world_view.gd` |
 | `world3d/` | 实时 3D 舞台：把一张横版图换成真 3D 场景和 3D 小人，其余照旧是 2D | `stage3d.gd` |
+| `town3d/` | 能四面走的街：第一段是大杂院和门前街（[TOWN3D.md](TOWN3D.md)）。只引用 `world3d/` | `town3d.gd`、`town_air3d.gd` |
 | `ui/` | 界面部件：HUD、关口纸带、长卷、一生、住户本、菜单、引导、爽感层、配色和小部件 | `kit.gd`、`hud.gd` |
 | `audio/` | 声音导演、配乐、环境音、混音表；`main_observer.gd` 把「发生了什么」翻译成声音 | `audio_director.gd` |
 | `duet/` | 接话和拉一把的界面文字、一二三、双人戏（一场一个 `duo_*.gd`，背后的实景 `duo_set.gd`） | `duet_ui.gd`、`tandem_ui.gd`、`duo_ui.gd` |

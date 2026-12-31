@@ -8,10 +8,15 @@ uniform float near_z = -0.3;    // 从这儿往后开始淡（米，0 是人走�
 uniform float far_z = -2.2;     // 到这儿淡到底
 uniform float faint = 0.22;     // 淡到底还剩几成墨
 
+global uniform vec3 g_me;      // 见 set_light.gdshaderinc
+global uniform vec3 g_look;
+
 varying float thick;
 
 void vertex() {
-	thick = mix(faint, 1.0, smoothstep(far_z, near_z, (MODEL_MATRIX * vec4(VERTEX, 1.0)).z));
+	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	thick = mix(faint, 1.0, smoothstep(far_z, near_z, w.z));
+	if (g_look.y > 0.5) thick = 1.0 - smoothstep(4.0, 22.0, length(w.xz - g_me.xz));      // 四面走：离主角越远越淡
 }
 
 void fragment() {

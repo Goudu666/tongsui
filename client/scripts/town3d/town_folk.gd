@@ -1,0 +1,69 @@
+extends Node3D
+## 街上有几个街坊各忙各的：烙煎饼的、吃早点的、看车的老奶奶、跳房子的小孩、修鞋的、下棋的、洗衣裳的。
+## 只管站在哪、朝哪、做什么；四处走动的人归走路那边管。人物还是横版那套（figure3d.gd），四面本来就都是好的。
+
+const Figure := preload("res://scripts/world3d/figure3d.gd")
+const Stage3D := preload("res://scripts/world3d/stage3d.gd")
+const NEAR := 18.0       ## 这么近才每帧动；再远隔几帧动一下
+const GONE := 36.0       ## 再远就不画
+
+## [谁, 上衣, 下衣, 在哪（平面图）, 朝哪（朝北 0、朝东 90）, 做什么, 手边的家具]
+const WHO := [
+	["worker", "#e9e4d8", "#3A4A66", [-23.35, 26.25], 165.0, "cook", {}],
+	["man", "#52688A", "#4A4440", [-20.35, 23.98], 250.0, "eat", {"seat": 0.40, "table": 0.71, "edge": 0.30}],
+	["granny", "#6F4F70", "#34323C", [-17.35, 26.45], 165.0, "sit", {"seat": 0.42}],
+	["girl", "#EDBB67", "#6E91B8", [-14.3, 25.8], 75.0, "hop", {}],
+	["boy", "#74A0C4", "#6A5A48", [-12.6, 25.4], 285.0, "", {}],
+	["uncle", "#7E8468", "#4A5C86", [-8.1, 22.45], 20.0, "fix", {"seat": 0.28}],
+	["grandpa", "#A98255", "#494A5A", [-1.55, 27.05], 90.0, "chess", {"seat": 0.42}],
+	["aunt", "#B07C5C", "#3E3B48", [-52.35, 60.15], 340.0, "wash", {"seat": 0.26}],
+	["grandpa", "#5E7488", "#43403C", [-60.0, 57.6], 25.0, "gaze", {}],
+	["granny", "#7C5A62", "#3A3A44", [-55.30, 34.15], 350.0, "sit", {"seat": 0.36}],
+	["boy", "#D98C5F", "#4A5C7A", [-41.9, 46.4], 5.0, "", {}],
+	["grandpa", "#6F7F8C", "#4A4440", [-30.1, 28.75], 168.0, "sit", {"seat": 0.28}],
+]
+const BODY := {"man": ["middle", 1.70], "worker": ["middle", 1.70], "uncle": ["old", 1.66], "woman": ["young", 1.60], "aunt": ["middle", 1.58], "granny": ["old", 1.50], "grandpa": ["old", 1.60], "boy": ["childhood", 1.15], "girl": ["childhood", 1.12]}
+
+var people: Array = []
+var _n := 0
+
+
+func settle(season: String) -> void:
+	for w: Array in WHO:
+		var kind := str(w[0])
+		var wear := "summer" if season == "summer" else season
+		var top := Color(str(w[1]))
+		if wear == "summer":
+			top = top.lerp(Color("#F4EEE1"), 0.45)
+		var f := Figure.new()
+		add_child(f)
+		f.build("folk", str(BODY[kind][0]), {"model": "folk_" + kind, "season": wear, "stage": BODY[kind][0], "girl": kind in ["woman", "aunt", "granny", "girl"], "old": BODY[kind][0] == "old",
+			"height": BODY[kind][1], "pal": {"top": "#" + top.to_html(false), "trim": "#" + top.darkened(0.2).to_html(false), "bottom": w[2]}, "stance": "", "thrift": true})
+		f.set_process(false)
+		f.scale = Vector3.ONE * 1.3
+		f.position = Vector3(w[3][0], 0.0, -float(w[3][1]))
+		f.rotation.y = PI - deg_to_rad(float(w[4]))
+		var place: Dictionary = (w[6] as Dictionary).duplicate()
+		place["yaw"] = 0.0
+		f.place = place
+		f.loop = str(w[5])
+		f.loop_t = float(people.size()) * 0.73
+		for m: MeshInstance3D in f.find_children("*", "MeshInstance3D", true, false):      # 十六米外眼睛只有一两个点，五官这几件就不画了
+			if str(m.name) in ["lash", "brow", "iris", "white", "line"]:
+				m.visibility_range_end = 16.0
+		people.append(f)
+
+
+## me 主角在哪，eye 镜头在哪；每帧喊。贴到镜头跟前的人先不画，免得一个后脑勺挡住半个画面
+func walk_to(delta: float, me: Vector3, eye := Vector3.INF) -> void:
+	_n += 1
+	for i in people.size():
+		var f: Node3D = people[i]
+		var d := f.position.distance_to(me)
+		f.visible = d < GONE and (eye == Vector3.INF or Vector2(eye.x - f.position.x, eye.z - f.position.z).length() > 1.7)
+		if not f.visible:
+			continue
+		var skip := 1 if d < NEAR else 3
+		if (_n + i) % skip == 0:
+			f.loop_t += delta * skip
+			f.animate(delta * skip)

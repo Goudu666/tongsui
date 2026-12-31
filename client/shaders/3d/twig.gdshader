@@ -28,7 +28,7 @@ void fragment() {
 	vec3 c = mix(bark, tip, COLOR.r) * mix(0.92, 1.08, COLOR.g);
 	c = mix(c, vec3(0.86, 0.89, 0.95) * mix(vec3(1.0), vec3(0.74, 0.78, 0.90), g_night), step(0.5, white));
 	// 人身后的细枝往天色里收：远看是一层淡淡的雾，不跟人抢
-	float back = smoothstep(1.5, 5.0, -wpos.z);
+	float back = roam() ? smoothstep(10.0, 40.0, -stage_of(wpos).z) : smoothstep(1.5, 5.0, -wpos.z);
 	float soft = mix(0.12, 0.55, back) * smoothstep(0.0, 0.5, COLOR.r) + 0.24 * back + 0.30 * back * white;
 	ALBEDO = mix(c, mix(HAZE, HAZE * vec3(0.46, 0.44, 0.62), g_night), min(haze_at(wpos) + soft, 0.88));
 	ROUGHNESS = 1.0;

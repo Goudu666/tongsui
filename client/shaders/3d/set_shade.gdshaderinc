@@ -31,8 +31,8 @@ void light() {
 		// 屋里：光从（看不见的）前墙那几扇窗斜进来，窗棂的影子落在后墙、家具、地上
 		float gobo = 1.0;
 		// 人身后的墙和东西：影子边是虚的，明暗差也小一档。画面里的线有一大半是影子边，全都利落，人就埋进去了
-		float back = smoothstep(0.7, 2.8, -wpos.z);
-		if (in_room > 0.5) {
+		float back = roam() ? 0.7 * smoothstep(9.0, 26.0, -stage_of(wpos).z) : smoothstep(0.7, 2.8, -wpos.z);
+		if (in_room > 0.5 && !roam()) {
 			vec3 l = normalize(mat3(INV_VIEW_MATRIX) * LIGHT);
 			vec2 q = wpos.xy + l.xy * (1.3 - wpos.z) / max(l.z, 0.1);
 			gobo = window_light(q, 0.6 * max(fwidth(q.x), fwidth(q.y)) + 0.16 * back);   // 窗棂离得越远，影子边越虚
@@ -44,7 +44,7 @@ void light() {
 		DIFFUSE_LIGHT += lc * lit;
 	} else {
 		// 几盏灯的圈叠在一块不越叠越白：取最亮的那盏
-		DIFFUSE_LIGHT = max(DIFFUSE_LIGHT, lamp_lit(lc, ndl, ATTENUATION, FRAGCOORD.xy, dot_px, smoothstep(0.4, 1.4, -wpos.z)) * (in_room > 0.5 ? vec3(1.0) : lamp_reach(wpos)));
+		DIFFUSE_LIGHT = max(DIFFUSE_LIGHT, lamp_lit(lc, ndl, ATTENUATION, FRAGCOORD.xy, dot_px, roam() ? 0.55 : smoothstep(0.4, 1.4, -wpos.z)) * (in_room > 0.5 ? vec3(1.0) : lamp_reach(wpos)));
 	}
 	// 湿地上灯的倒影：竖着拉长的一条，硬边，横着断成几截（水面在动）。水洼里亮，光是湿的地面只有淡淡一层。
 	// 走 SPECULAR_LIGHT：不乘底色，墨黑的水洼里照样映得出来

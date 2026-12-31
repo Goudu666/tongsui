@@ -2,6 +2,8 @@
 
 画风总纲在 [ART_DIRECTION.md](ART_DIRECTION.md)；这里写场景这一侧怎么做、为什么这么做。改之前先出图看，改完再出图看：`#127` 合进主线时检查全绿，画面却是一片白。
 
+能四面走的街是另一套搭法，见 [TOWN3D.md](TOWN3D.md)。改 `set_light.gdshaderinc`、`surface.gdshader` 里按 z 算远近的地方，两边都要拍图看：横版走原来的 z，四面走的走 `stage_of()`。
+
 ## 光
 
 GL Compatibility **不转线性**。实测 `ALBEDO = vec3(0.5)` 出来就是 `#808080`，`source_color` 原样通过。所以颜色一律按 sRGB 原值相加，不要自己 `pow(2.2)`。

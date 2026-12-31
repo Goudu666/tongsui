@@ -72,3 +72,11 @@ g_night={
 "type": "float",
 "value": 0.0
 }
+g_me={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+g_look={
+"type": "vec3",
+"value": Vector3(0, 0, -1)
+}

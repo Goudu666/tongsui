@@ -27,6 +27,7 @@ uniform float keep = 0.0;         // 1：不往背景的中灰里收，本来多
 uniform float emit = 0.0;         // 自己发光（灯罩、招牌灯）乘 g_night
 uniform vec3 emit_col : source_color = vec3(1.0, 0.8, 0.5);
 uniform float ground_y = 0.0;     // 墙根在哪个高度
+uniform vec2 turn = vec2(1.0, 0.0);   // 这批料跟着哪条街转（余弦、正弦）：斜着的街，瓦垄和地砖顺着街走，不顺着南北
 uniform int dry_n = 0;            // 屋里的盒子有几个（最多 8）
 uniform vec3 dry_lo[8];           // 每个盒子的最小角（世界坐标，米）
 uniform vec3 dry_hi[8];           // 最大角
@@ -44,11 +45,12 @@ vec3 wet_mirror(vec3 at, vec3 eye, mat4 to_clip, float wob) {
 	float wall = mix(-4.2, -0.15, smoothstep(-0.35, 0.05, at.z));
 	vec3 v = at - eye;
 	float k = (wall - at.z) / min(v.z, -0.01);
+	if (roam()) k = 7.0 / max(length(v.xz), 0.5);      // 四面走：当对面七米有一堵墙
 	vec3 c = vec3(0.0);
 	float sum = 0.0;
 	for (int i = 0; i < 4; i++) {
 		float up = max(-v.y * k, 0.0) * (3.0 + 1.1 * float(i)) + 0.05;
-		vec4 p = to_clip * vec4(at.x + v.x * k + wob * (0.5 + up), at.y + up, wall, 1.0);
+		vec4 p = to_clip * vec4(at.x + v.x * k + wob * (0.5 + up), at.y + up, roam() ? at.z + v.z * k : wall, 1.0);
 		vec2 uv = p.xy / p.w * 0.5 + 0.5;
 		uv.y = 1.0 - uv.y;
 		float w = 1.0 - 0.18 * float(i);
@@ -99,6 +101,7 @@ void fragment() {
 	bool floor_face = an.y > 0.6;
 	if (floor_face) {
 		uv = wpos.xz * vec2(1.0, -1.0);
+		uv = vec2(uv.x * turn.x + uv.y * turn.y, uv.y * turn.x - uv.x * turn.y);
 		tv = vec3(0.0, 0.0, -1.0);
 	} else if (an.x > an.z) {
 		uv = vec2(wpos.z, wpos.y);
@@ -114,7 +117,7 @@ void fragment() {
 	vec4 g = vec4(0.5);
 	vec2 nn = vec2(0.0);       // 起伏
 	// 人前头朝着镜头的面（路沿、楼板断面、墙基）：压在画面最底下，只要一块颜色，不要花
-	float sill = floor_face ? 0.0 : step(0.9, wpos.z) * step(wpos.y, ground_y + 0.02);
+	float sill = floor_face || roam() ? 0.0 : step(0.9, wpos.z) * step(wpos.y, ground_y + 0.02);
 	float cut = 0.0;           // 缝：往里凹，光进不去
 	float rim = 0.0;           // 磨亮的边角
 	float worn = 0.0;          // 这种料边角磨不磨得亮
@@ -233,7 +236,7 @@ void fragment() {
 		// 一扇窗一个随机数：搭的时候写在顶点色里（COLOR.r 亮不亮、COLOR.g 窗帘），没写就按格子算
 		vec2 id = floor(uv / cell) + COLOR.gb * 37.0;
 		float rnd = COLOR.r < 0.999 ? COLOR.r : hash(id + vec2(7.0, 3.0));
-		float on = step(1.0 - lit_chance * mix(1.0, 0.68, smoothstep(8.0, 30.0, -wpos.z)), rnd);   // 远处的楼少亮几扇：满天都是小方块，就没有夜了
+		float on = step(1.0 - lit_chance * mix(1.0, 0.68, smoothstep(8.0, 30.0, -stage_of(wpos).z)), rnd);   // 远处的楼少亮几扇：满天都是小方块，就没有夜了
 		vec2 f = UV.x > 3.5 && COLOR.r < 0.999 ? UV - 4.0 : fract(uv / cell);
 		// 整面的玻璃幕墙（没写顶点色）：天光是一大片斜的，跨着格子走；一格一格各斜各的，远了就是一片花
 		float sheet = step(0.999, COLOR.r);
@@ -353,7 +356,7 @@ void fragment() {
 	// 下雨：地面压到墨，水洼一块块映着天
 	float wet = g_wet * out_k;
 	col *= 1.0 - wet * (0.10 + 0.18 * up);
-	float level = step(0.97, wnrm.y) * step(-20.0, wpos.z);  // 远山、斜坡上不积水
+	float level = step(0.97, wnrm.y) * (roam() ? 1.0 : step(-20.0, wpos.z));  // 远山、斜坡上不积水
 	float pool_n = wet * level > 0.0 ? grain_at(wpos.xz + 3.0, vec2(9.0, 3.1), G_DIRT).r : 0.0;
 	float pool = step(0.60, pool_n);
 	float drip = 0.0;          // 雨点打出来的圈
@@ -377,7 +380,7 @@ void fragment() {
 		float deep = smoothstep(0.52, 0.64, pool_n);
 		float shine = wet * mix(0.30, 0.74, deep);
 		vec3 seen = sheet;
-		if (mirror_on > 0.5 && wpos.z > -6.0) {
+		if (mirror_on > 0.5 && stage_of(wpos).z > (roam() ? -30.0 : -6.0)) {
 			float wob = (noise(vec2(wpos.x * 1.3, wpos.z * 11.0 + TIME * 0.35)) - 0.5) * 0.10;
 			seen = wet_mirror(wpos, CAMERA_POSITION_WORLD, PROJECTION_MATRIX * VIEW_MATRIX, wob) * mix(0.92, 0.82, g_night);
 			seen = mix(seen, sky_tint, 0.16 * (1.0 - g_night));
@@ -391,7 +394,7 @@ void fragment() {
 		float snow = g_snow * out_k * step(0.6, wnrm.y) * step(0.62 - g_snow * 0.55, dirt.g);
 		vec3 snow_col = mix(vec3(0.86, 0.90, 0.97), vec3(0.97, 0.975, 0.98), smoothstep(0.1, 0.8, dirt.r * 0.7 + broad.g * 0.3));
 		snow_col *= mix(vec3(1.0), vec3(0.74, 0.78, 0.90), g_night);   // 灯底下的雪不能是一块死白：亮的地方留给脸
-		if (wpos.z < -29.0) {
+		if (wpos.z < -29.0 && !roam()) {
 			// 远山的雪：碎斑放到远处像脏点子，改成山脚一道道露出来的山色，雪也灰蓝一档，和地面、和天都分得开
 			float bare = noise(vec2(wpos.x * 0.22 + wpos.z * 0.05, wpos.y * 1.5)) + 0.30 * (1.0 - smoothstep(0.0, 5.0, wpos.y));
 			snow = g_snow * out_k * step(0.35, wnrm.y) * step(bare, 0.74);

@@ -78,7 +78,7 @@ void fragment() {
 	NORMAL = normalize((VIEW_MATRIX * vec4(wnrm, 0.0)).xyz);
 	// 底色分两档：上头、外头的浅，芯里、底下的深
 	// 离人远的树、跟前花池里的灌木：叶子片片都清楚就碎了，只留大块的亮暗和剪出来的边
-	float front = smoothstep(0.9, 1.7, wpos.z);
+	float front = roam() ? 0.0 : smoothstep(0.9, 1.7, wpos.z);
 	float still = max(hush(wpos), front);
 	float up = wnrm.y * 0.9 + (rnd - 0.5) * 0.35 * (1.0 - 0.8 * still) + (noise(wpos * 1.1) - 0.5) * mix(0.8, 0.45, still) + 0.16 * still * (1.0 - front);   // 深浅成片：不是一片叶子一个色
 	vec3 c = mix(leaf, leaf2, step(0.18, up) * (card > 0.5 || distant ? 1.0 : 0.6));

@@ -1,12 +1,12 @@
 extends "res://scripts/town3d/town_lane.gd"
-## 全 3D 的那片街（docs/TOWN3D.md）。楼、路、墙的位置一律照 data/town_plan.json（总平面图），这里只管长什么样。
+## 全 3D 的那片街（docs/TOWN3D.md）。楼、路、墙的位置一律照 data/walk/plan.json（总平面图），这里只管长什么样。
 ## 眼下做细的是大杂院、胡同、门前街。别的楼是大块，占着位置、挡着视线，等轮到再做。
 ##   var town := Town.new(); 父节点.add_child(town); town.build_town("spring")
 ##   每帧 town.walk_to(delta, 主角脚下)；镜头能退多远 town.room_for(…)；走不过去的东西在 town.solids。天和光归 town_air3d.gd
 
 var _water: ShaderMaterial
 var _halo_mat: ShaderMaterial
-const PLAN := "res://data/town_plan.json"
+const PLAN := "res://data/walk/plan.json"
 
 static func plan() -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string(PLAN))

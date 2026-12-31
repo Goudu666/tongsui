@@ -4,6 +4,7 @@ shader_type spatial;
 render_mode cull_disabled, diffuse_lambert;
 
 #include "res://shaders/3d/set_light.gdshaderinc"
+#include "res://shaders/3d/own_depth.gdshaderinc"
 
 uniform float shade_form = 0.5; // 站在影子里还留几成明暗
 
@@ -29,6 +30,7 @@ void vertex() {
 }
 
 void fragment() {
+	OWN_DEPTH
 	float u = abs(UV.x);
 	float aa = fwidth(UV.x) + 0.001;
 	float near = 1.0 - smoothstep(0.10, 0.35, aa);

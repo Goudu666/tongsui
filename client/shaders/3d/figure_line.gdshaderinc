@@ -2,6 +2,7 @@
 // body = 1 时粗细倍数取 UV2.x；头发、脸给 body = 0，用 scale。
 #include "res://shaders/3d/ink.gdshaderinc"
 #include "res://shaders/3d/hem.gdshaderinc"
+#include "res://shaders/3d/own_depth.gdshaderinc"
 
 uniform vec3 col = vec3(0.078, 0.071, 0.102);
 uniform float width = 0.0065;    // 世界里多粗（米）
@@ -64,6 +65,7 @@ void vertex() {
 }
 
 void fragment() {
+	OWN_DEPTH
 	if (cut > 0.5 && rim <= 0.0 && UV2.y > 0.9) {
 		discard; // 粗细收到零，这层壳还在，从领口斜着看进去是一片深色
 	}

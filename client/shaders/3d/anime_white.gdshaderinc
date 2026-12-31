@@ -2,6 +2,7 @@
 #include "ink.gdshaderinc"
 #include "backlight.gdshaderinc"
 #include "anime_over.gdshaderinc"
+#include "res://shaders/3d/own_depth.gdshaderinc"
 
 uniform vec3 white = vec3(0.985, 0.970, 0.965);
 uniform vec3 under = vec3(0.66, 0.60, 0.72);
@@ -9,6 +10,7 @@ uniform float drop = 0.30;
 global uniform float g_night;
 
 void fragment() {
+	OWN_DEPTH
 	float x = UV2.x;
 	vec3 c = mix(white, vec3(0.95, 0.80, 0.78), smoothstep(0.55, 1.05, abs(x)) * 0.8);
 	c *= mix(vec3(1.0), under, smoothstep(drop - 0.10, drop + 0.10, UV2.y + 0.22 * x * x));

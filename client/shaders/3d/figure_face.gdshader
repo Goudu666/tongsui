@@ -4,6 +4,7 @@ shader_type spatial;
 render_mode cull_back, diffuse_lambert;
 
 #include "res://shaders/3d/set_light.gdshaderinc"
+#include "res://shaders/3d/own_depth.gdshaderinc"
 
 global uniform float g_night;
 
@@ -208,6 +209,7 @@ vec3 mouth(vec3 c, vec2 p, float px) {
 }
 
 void fragment() {
+	OWN_DEPTH
 	vec2 p = at.xy;
 	float px = max(length(vec2(dFdx(p.x), dFdy(p.x))), length(vec2(dFdx(p.y), dFdy(p.y)))) * 0.75 + 0.0004;
 	vec3 c = skin;

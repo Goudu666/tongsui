@@ -4,6 +4,7 @@ render_mode cull_back;
 // 虹膜在角膜后头三毫米：视线进角膜要折一下（折射率 1.376），侧看时虹膜会往里沉。
 #include "ink.gdshaderinc"
 #include "backlight.gdshaderinc"
+#include "res://shaders/3d/own_depth.gdshaderinc"
 
 uniform vec3 iris_a = vec3(0.10, 0.05, 0.03);  // 外圈
 uniform vec3 iris_b = vec3(0.42, 0.24, 0.13);  // 瞳孔边
@@ -27,6 +28,7 @@ void vertex() {
 }
 
 void fragment() {
+	OWN_DEPTH
 	vec3 F = normalize(ax), X = normalize(rt - F * dot(rt, F)), Y = cross(F, X);
 	vec2 d = UV;
 	float u = 0.445 / iris_r;                    // 眼球越大，同样的毫米数在 UV 里越小

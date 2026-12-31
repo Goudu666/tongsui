@@ -128,6 +128,7 @@ func _mat(key: String) -> Material:
 		return g
 	if key == "crowdcard":  # 远处站着的人：贴片（place3d.bystander）
 		var cm := ShaderMaterial.new()
+		preload("res://scripts/world3d/tiles3d.gd").guard()
 		cm.shader = load("res://shaders/3d/crowd.gdshader")
 		cm.set_shader_parameter("sheet", load("res://art3d/crowd/crowd.png"))  # 换季见 set_season
 		_mats[key] = cm

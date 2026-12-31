@@ -7,6 +7,7 @@ render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 // 光的约定见 ink.gdshaderinc：环境光 = 影色，LIGHT_COLOR / PI = 主光色 - 影色；颜色都是 sRGB 原值。
 #include "ink.gdshaderinc"
 #include "backlight.gdshaderinc"
+#include "res://shaders/3d/own_depth.gdshaderinc"
 
 uniform sampler2D skin_tex : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D normal_tex : filter_linear_mipmap_anisotropic, repeat_disable;
@@ -37,6 +38,7 @@ void vertex() {
 }
 
 void fragment() {
+	OWN_DEPTH
 	geo_n = normalize(NORMAL);
 	vec3 col = tone;
 	vec4 m = vec4(1.0, 0.12, 0.55, 1.0);

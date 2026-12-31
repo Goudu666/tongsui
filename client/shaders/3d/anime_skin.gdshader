@@ -4,6 +4,7 @@ render_mode cull_back;
 // 鼻影、远眼底下那块三角亮都是画的，不靠真鼻子去投。UV2 = (1 有贴图 0 平色, 1 不描线，给 figure_line 用)。
 #include "ink.gdshaderinc"
 #include "backlight.gdshaderinc"
+#include "res://shaders/3d/own_depth.gdshaderinc"
 
 uniform sampler2D skin_tex : filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D mask_tex : filter_linear_mipmap, repeat_disable; // R 偏置（光从人的左手来） G 恒暗 B 高光 A 脸红
@@ -55,6 +56,7 @@ vec3 streak(vec2 q, float run) {
 }
 
 void fragment() {
+	OWN_DEPTH
 	vec3 col = tone;
 	wet = vec3(0.0);
 	k = vec3(0.0, 1.0, 0.0);

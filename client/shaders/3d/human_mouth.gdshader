@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_back, unshaded, shadows_disabled;
+#include "res://shaders/3d/own_depth.gdshaderinc"
 // 嘴里：腔子和牙。光照不进来，越往里越黑，所以不打光，只按「朝不朝外」压暗。
 // push：整块沿视线往后让几毫米——嘴角那点腔壁本来会从脸颊里戳出来，还会挡住侧面的牙。
 
@@ -15,6 +16,7 @@ void vertex() {
 }
 
 void fragment() {
+	OWN_DEPTH
 	float face = clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0);
 	ALBEDO = tone * mix(1.0 - deep, 1.0, face * face);
 	if (teeth) {

@@ -6,13 +6,8 @@ extends RefCounted
 
 const FILE := "res://data/walk/plan.json"
 
-## 图上几处拐角没封口，走得出去：补上 [从, 到, 多高]
-const EXTRA := [
-	[Vector2(-30.6, 23.6), Vector2(-30.6, 18.0), 2.8], [Vector2(-30.6, 18.0), Vector2(-29.1, 18.0), 2.8], [Vector2(18.54, 15.64), Vector2(21.4, 14.5), 2.8],
-	[Vector2(20.76, 22.09), Vector2(21.4, 21.9), 2.8], [Vector2(-65.58, -22.47), Vector2(-67.6, -22.2), 2.8], [Vector2(-69.7, -33.0), Vector2(-69.7, -40.6), 2.8],
-	[Vector2(-65.9, -58.7), Vector2(-62.0, -58.7), 2.8], [Vector2(-46.65, -42.4), Vector2(-46.65, -47.0), 1.0], [Vector2(-43.35, -42.4), Vector2(-43.35, -47.0), 1.0],
-	[Vector2(-58.55, 47.2), Vector2(-58.55, 46.2), 2.8], [Vector2(-55.45, 47.2), Vector2(-55.45, 46.2), 2.0]]
-const EXTRA_RAILS := [[Vector2(-65.2, -17.19), Vector2(-67.6, -17.0)], [Vector2(0.5, 8.6), Vector2(0.5, -16.7)], [Vector2(5.5, 8.6), Vector2(5.5, -16.7)]]
+## 城图没写、桥两侧的栏杆
+const EXTRA_RAILS := [[Vector2(0.5, 8.6), Vector2(0.5, -16.7)], [Vector2(5.5, 8.6), Vector2(5.5, -16.7)]]
 ## 路以外走得到的地方
 const OPEN := {"院子": Rect2(-63.0, 51.0, 12.0, 13.0), "花园": Rect2(-61.8, -61.8, 30.2, 14.6)}
 const RIVER := Rect2(-200.0, -16.6, 420.0, 25.0)
@@ -117,7 +112,7 @@ static func houses() -> Array:
 
 ## 墙：[从, 到, 多高]
 static func walls() -> Array:
-	return (plan["墙"] as Array).map(func(w: Dictionary) -> Array: return [_v(w["从"]), _v(w["到"]), float(w["高"])]) + EXTRA
+	return (plan["墙"] as Array).map(func(w: Dictionary) -> Array: return [_v(w["从"]), _v(w["到"]), float(w["高"])])
 
 
 static func rails() -> Array:

@@ -66,7 +66,7 @@ func mark(what: String) -> void:
 
 func line() -> String:
 	var h := Heat.words()
-	return "%.0f 帧，慢的时候 %.0f%s" % [fps, low, "" if h == "" else "　" + h]
+	return "%.0f 帧，慢的时候 %.0f%s" % [fps, low, "" if h == "" else "  " + h]
 
 
 func more() -> String:

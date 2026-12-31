@@ -65,6 +65,7 @@ const stripGd = (s) => s.replace(/(^|\s)#.*$/gm, "$1");
     duet: ["ui", "world3d"], // world3d：双人戏背后的实景（duo_set.gd）
     pursuit: ["ui", "world3d"], // world3d：画从舞台上取景，画像请人到画像棚里坐着
     ui: ["duet", "net", "world3d"],
+    walk: ["ui", "world3d"], // 能自由走的灰盒子：人物、天、材质用 world3d 的，字和颜色用 ui 的；不碰 world 和 net
     world: ["net", "ui", "world3d"],
     world3d: ["ui", "world"],
   };

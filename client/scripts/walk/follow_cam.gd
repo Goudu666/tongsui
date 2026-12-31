@@ -1,0 +1,124 @@
+extends Camera3D
+## 跟在身后的镜头。人不碰它，它慢慢转到人走的方向；人一拖，听人的，松手一会儿再接着跟。
+## 往几个方向探路：侧面要撞墙了先绕开，绕不开才拉近；拉近要快、退回去要慢，不然一路抽。
+## 不晃、不自己急转；高低限在一个范围里（低头看地、抬头看天都收着），是给容易晕的人留的。
+
+const FOV := 52.0
+const PITCH := [-0.16, 0.72]      ## 抬头、低头各到多少（弧度，正的是从上往下看）
+const TURN := 1.5                 ## 自己跟过去最快一秒几弧度
+const OVER := 0.86                ## 后头没地方了，抬到多高往下看（弧度）
+const HOLD := 1.4                 ## 人松手以后多久再接着跟（秒）
+const SHOULDER := 0.38            ## 往旁边偏一点，人不挡住要去的地方、不盖住远处的高地标
+const FEEL := [0.0, 0.35, -0.35, 0.75, -0.75]
+
+var yaw := 0.0                    ## 镜头朝哪
+var pitch := 0.06
+var auto := 1.0                   ## 自己跟得多紧：0 不跟
+var away := 1.0                   ## 远近倍数（菜单里调）
+var pull := 1.0                   ## 这会儿拉近到几成
+var close := false                ## 贴得太近，人先不画
+var fixed := {}                   ## 不跟人，停在一处看（栏杆那一处）：{eye, at}
+var turned := 0.0                 ## 上一秒自己转了多少（量「急转」用）
+var _free := 9.0
+var _ball := SphereShape3D.new()
+var _h := 1.0
+var _lift := 0.0
+var _d := 3.4
+
+
+func _init() -> void:
+	fov = FOV
+	near = 0.08
+	far = 320.0
+	_ball.radius = 0.20
+
+
+func drag(px: Vector2) -> void:
+	yaw = wrapf(yaw - px.x * 0.0042, -PI, PI)
+	pitch = clampf(pitch + px.y * 0.0030, PITCH[0], PITCH[1])
+	_free = 0.0
+
+
+func snap(w: Node3D) -> void:
+	yaw = w.face
+	pitch = 0.06
+	_h = w.cam()[0]
+	_d = w.cam()[1]
+	_free = 9.0
+
+
+func track(w: Node3D, delta: float, held := false) -> void:
+	if not fixed.is_empty():
+		look_at_from_position(fixed.eye, fixed.at, Vector3.UP)
+		close = false
+		return
+	_free = 0.0 if held else _free + delta
+	_h = lerpf(_h, float(w.cam()[0]), 1.0 - exp(-delta * 3.0))
+	_d = lerpf(_d, float(w.cam()[1]) * clampf(away, 0.6, 1.8), 1.0 - exp(-delta * 3.0))
+	var body: Vector3 = w.fig.position if w.fig != null else w.position
+	var hub := body + Vector3.UP * _h
+	var before := yaw
+	if auto > 0.0 and _free > HOLD and w.pace > 0.4:
+		# 跟着走的方向转。迎着镜头走来的时候不转（sin 到 180 度是 0），不然一回头就天旋地转
+		var gap := angle_difference(yaw, w.face)
+		var hurry := 1.0 + 1.8 * (1.0 - pull)        # 贴着墙的时候转快一点，早点看见前头
+		yaw += clampf(sin(gap) * TURN, -TURN, TURN) * auto * hurry * clampf(w.pace / 3.0, 0.0, 1.0) * smoothstep(HOLD, HOLD + 0.8, _free) * delta
+		pitch = lerpf(pitch, 0.06, (1.0 - exp(-delta * 0.5)) * auto)
+	var space := get_world_3d().direct_space_state
+	# 五根探线：正后方不够长，就往宽敞的那边绕一点
+	var room := []
+	for a: float in FEEL:
+		var to := hub + _back(yaw + a, pitch) * _d
+		var q := PhysicsRayQueryParameters3D.create(hub, to, 1)
+		var hit := space.intersect_ray(q)
+		room.append(1.0 if hit.is_empty() else hub.distance_to(hit.position) / _d)
+	if _free > HOLD and w.pace > 0.4 and room[0] < 0.92:
+		var left := float(room[1]) + float(room[3])
+		var right := float(room[2]) + float(room[4])
+		if absf(left - right) > 0.12:
+			yaw += (1.0 if left > right else -1.0) * 1.2 * (1.0 - float(room[0])) * delta
+	yaw = wrapf(yaw, -PI, PI)
+	turned = absf(angle_difference(before, yaw)) / maxf(delta, 0.001)
+	# 肩膀那一点偏移也得先看看有没有墙
+	var right_way := Vector3(-cos(yaw), 0.0, sin(yaw))
+	hub += right_way * SHOULDER * maxf(_sweep(space, hub, right_way * SHOULDER * 1.6) * 1.6 - 0.6, 0.0)      # 离墙留一截，球挨着墙起步哪儿也扫不出去
+	# 身后太挤：试试从高处看下来，胡同的墙两米八，抬高了正好越过墙头
+	var free := _sweep(space, hub, _back(yaw, pitch) * _d)
+	var over := _sweep(space, hub, _back(yaw, OVER) * _d) if free < 0.8 or _lift > 0.0 else 0.0
+	_lift = move_toward(_lift, 1.0 if over > free + 0.12 and free < (0.75 if _lift > 0.0 else 0.6) else 0.0, delta * 2.4)
+	var tilt := lerpf(pitch, maxf(pitch, OVER), smoothstep(0.0, 1.0, _lift))
+	var go := _back(yaw, tilt) * _d
+	if _lift > 0.0:
+		free = _sweep(space, hub, go)
+	pull = minf(free, lerpf(pull, free, 1.0 - exp(-delta * (30.0 if free < pull else 2.6))))
+	var eye := hub + go * pull
+	eye.y = maxf(eye.y, body.y + 0.30)
+	position = eye
+	look_at(hub - go.normalized() * 2.2, Vector3.UP)
+	close = pull * _d < 0.85
+
+
+static func _back(y: float, p: float) -> Vector3:
+	return Vector3(-sin(y) * cos(p), sin(p), -cos(y) * cos(p))
+
+
+func _sweep(space: PhysicsDirectSpaceState3D, from: Vector3, go: Vector3) -> float:
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = _ball
+	q.transform = Transform3D(Basis.IDENTITY, from)
+	q.motion = go
+	q.collision_mask = 1
+	return space.cast_motion(q)[0]
+
+
+## 人和镜头当中的细杆子（树干、灯杆）先不画，影子还留着
+func clear_poles(poles: Array, head: Vector3) -> void:
+	var way := head - position
+	var run := maxf(way.length(), 0.01)
+	for q: Array in poles:
+		var foot: Vector3 = q[1]
+		var t := clampf(((foot - position) * Vector3(1, 0, 1)).dot(way * Vector3(1, 0, 1)) / maxf(Vector2(way.x, way.z).length_squared(), 0.01), 0.0, 1.0)
+		var at := position + way * t
+		var off := Vector2(at.x - foot.x, at.z - foot.z).length()
+		var hide := off < 0.45 and t < 1.0 - 0.3 / run and at.y < foot.y + float(q[2])
+		(q[0] as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if hide else GeometryInstance3D.SHADOW_CASTING_SETTING_ON

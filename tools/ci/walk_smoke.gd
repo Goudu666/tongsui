@@ -1,0 +1,44 @@
+extends SceneTree
+## 从打好的灰盒子包里真跑一遍（build_apk.sh）：两个人、三个岁数、三个时辰、街坊、重的那档、每一处翻墙、菜单都碰一下。
+## 包里漏了文件会报 SCRIPT ERROR，或者下面数出来谁没搭起来；报错由 build_apk.sh 找。
+func _init() -> void:
+	_run()
+
+
+func _run() -> void:
+	var w: Node3D = load("res://scenes/walk.tscn").instantiate()
+	root.add_child.call_deferred(w)
+	for i in 5:
+		await process_frame
+	w._pick("folk", 2)
+	w._pick("heavy", 1)
+	var bad := 0
+	for role in 2:
+		w._pick("role", role)
+		for s in 3:
+			w._pick("stage", s)
+			w._pick("light", s)
+			for i in 4:
+				await process_frame
+			w._sound(w.me)
+			w._sound(w.ta)
+			for f: Node in [w.me.fig, w.ta.fig] + w.folk.figs():
+				if f.muscles == null or f.find_children("*", "MeshInstance3D", true, false).size() < 6:
+					bad += 1
+					print("✗ 这个人没搭全：", f.wearing)
+			for c: Dictionary in w.Map.CLIMBS:
+				w.me.start_climb(c, true)
+				for i in 4:
+					await process_frame
+	w.me.jump(w.Map.to3(w.Map.P["院心"]))
+	w.walk_to(w.Map.P["桥心"])
+	for i in 60:
+		await process_frame
+	w._press("menu")
+	await process_frame
+	for path: String in ["res://art3d/grain/grain.png", "res://audio/songs/old_call_mei.ogg", "res://audio/sfx/step_brick_4.ogg", "res://audio/sfx/step_concrete_4.ogg"]:
+		if not ResourceLoader.exists(path):
+			bad += 1
+			print("✗ 包里没有 ", path)
+	print("✓ 灰盒子的包：东西都在，走得起来" if bad == 0 else "✗ %d 处不对" % bad)
+	quit(1 if bad > 0 else 0)

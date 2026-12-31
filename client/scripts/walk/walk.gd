@@ -14,25 +14,30 @@ const Folk := preload("res://scripts/walk/folk.gd")
 const Meter := preload("res://scripts/walk/meter.gd")
 const Hud := preload("res://scripts/walk/hud.gd")
 const Menu := preload("res://scripts/walk/menu.gd")
-const Ink := preload("res://scripts/world3d/sky3d.gd")
+const Street := preload("res://scripts/walk/street.gd")
+const Air := preload("res://scripts/town3d/town_air3d.gd")
+const Crowd := preload("res://scripts/town3d/town_folk.gd")
 const P := preload("res://scripts/ui/palette.gd")
 
 const NAMES := {"qing": "小满", "mei": "阿蘅"}
 const STAGES := ["childhood", "young", "old"]
 const VOICE := {"childhood": "child", "young": "young", "old": "old"}
 const LINES := 864.0              ## 3D 最多画多少行（再细手机发烫，字和按钮不受影响）
-const LOD := 3.0                  ## 减面许挪几个像素
+const LOD := 4.0                  ## 减面许挪几个像素
 const HEAVY := {"hair": 0.45, "cloth": 0.8}
 const FIG_LAYER := 2
+const SEEN := 28.0                ## 街坊离镜头多远就不画了
+const MANY := 4                   ## 镜头前头最多画几位街坊：一位要二十来次绘制、一两万面
+const SHADED := 12.0              ## 街坊离镜头多远以内有影子
+const SUN_FAR := 30.0             ## 影子画到多远
 const CLOSE := 2.6                ## 多近牵得着
-## 三个时辰的光：从横版的调色（stage3d.palette_at、look3d）里抄出来的三份，夜里提亮了一档
-const LIGHT := [
-	{"key": "#ffecc4", "shade": "#8d86b0", "sky": ["#3f78bd", "#8fb2cf", "#eadcbb", "#fbf0d8", "#9a92bd"], "dir": Vector3(0.50, -0.70, -0.50), "rim": Color(1.0, 0.89, 0.68), "rim_e": 0.55, "night": 0.0, "low": 0.17, "skin": [Vector3(1.0, 0.493, 0.415), Vector3(0.572, 0.026, 0.0)]},
-	{"key": "#f8b876", "shade": "#665892", "sky": ["#352957", "#a43c5b", "#eb9044", "#e69f62", "#502958"], "dir": Vector3(-0.89, -0.30, -0.36), "rim": Color(0.98, 0.75, 0.49), "rim_e": 1.05, "night": 0.35, "low": 1.0, "skin": [Vector3(0.757, 0.426, 0.0), Vector3(0.492, 0.329, 0.0)]},
-	{"key": "#6d7cb8", "shade": "#3b3763", "sky": ["#14122a", "#1f1d42", "#37366e", "#2f2e60", "#1a1836"], "dir": Vector3(-0.62, -0.72, -0.36), "rim": Color(0.58, 0.66, 0.94), "rim_e": 0.75, "night": 1.0, "low": 1.0, "skin": [Vector3(0.92, 0.48, 0.6), Vector3(0.607, 0.331, 0.184)]},
-]
+const CLOCK := [930.0, 1062.0, 1260.0]      ## 下午、傍晚、夜里：几点几分（从零点数的分钟）
+const HAZE := [Color("#dfe2cf"), Color("#d8895a"), Color("#2c2c58")]      ## 灰盒子远了化成什么颜色
 
-var city: Node3D
+var air: CanvasLayer              ## 天、光、调色、画布（town_air3d.gd）。3D 的东西都挂在 air.world 底下
+var street: Node3D                ## 画好的街
+var crowd: Node3D                 ## 街上各忙各的几位（town_folk.gd）
+var city: Node3D                  ## 碰撞、寻路，还有收起来的那套方块
 var me: CharacterBody3D
 var ta: CharacterBody3D
 var cam: Camera3D
@@ -42,16 +47,12 @@ var folk: Node3D
 var meter: RefCounted
 var hud: Control
 var menu: Control
-var opts := {"role": 0, "stage": 0, "light": 0, "pace": 0, "cam": 1, "away": 1, "fps": 0, "heavy": 0, "folk": 1, "mate": 0}
+var opts := {"role": 0, "stage": 0, "light": 0, "pace": 0, "cam": 1, "away": 1, "fps": 0, "look": 0, "folk": 1, "mate": 0}
+var on := false                   ## 街铺好了没有
 var quiet := false                ## 单测、拍图：不出声、不改窗口
 var auto := Vector2.INF           ## 替人推摇杆（单测、拍图）
 
 var _pilot: RefCounted
-var _sun: DirectionalLight3D
-var _rim: DirectionalLight3D
-var _fill: DirectionalLight3D
-var _env: Environment
-var _sky: ShaderMaterial
 var _kite: Node3D
 var _ring: MeshInstance3D
 var _ring_t := 0.0
@@ -79,14 +80,22 @@ var _t := 0.0
 
 
 func _ready() -> void:
-	RenderingServer.global_shader_parameter_set("g_wet", 0.0)
-	RenderingServer.global_shader_parameter_set("g_snow", 0.0)
 	Engine.physics_ticks_per_second = 30      # 墙和地都不动，走路在每一帧里自己算
 	_flags()
+	var paper: Control = null if quiet else _paper()
+	if paper != null:                         # 搭街要好几秒，先让人看见一张纸，别是黑的
+		for i in 3:
+			await get_tree().process_frame
+	air = Air.new()
+	add_child(air)
 	city = City.new()
-	add_child(city)
+	air.world.add_child(city)
 	city.build()
-	_lights()
+	street = Street.lay(city)
+	air.town = street
+	crowd = Crowd.new()
+	air.world.add_child(crowd)
+	crowd.settle("summer")
 	meter = Meter.new()
 	link = Link.new()
 	link.met.connect(_met)
@@ -98,10 +107,11 @@ func _ready() -> void:
 	mate = Mate.new(city)
 	_pilot = Pilot.new(city)
 	folk = Folk.new()
-	add_child(folk)
+	air.world.add_child(folk)
 	folk.build(city)
 	cam = Cam.new()
-	add_child(cam)
+	air.world.add_child(cam)
+	air.cam = cam
 	me.face = PI if _role(0) == "mei" else 0.0
 	_marks()
 	var layer := CanvasLayer.new()
@@ -118,18 +128,53 @@ func _ready() -> void:
 	menu.picked.connect(_pick)
 	menu.shut.connect(func() -> void: hud.shut = false)
 	cam.current = true
-	if not quiet:
-		var h := float(DisplayServer.window_get_size().y)
-		get_viewport().scaling_3d_scale = clampf(LINES / maxf(h, 1.0), 0.4, 1.0)
-	get_viewport().msaa_3d = Viewport.MSAA_2X
-	get_viewport().use_occlusion_culling = true
-	get_viewport().mesh_lod_threshold = LOD
+	air.vp.msaa_3d = Viewport.MSAA_2X
+	air.sun.directional_shadow_max_distance = SUN_FAR
+	air.vp.audio_listener_enable_3d = true
+	_fit()
+	get_viewport().size_changed.connect(_fit)
 	for k: String in opts:
 		_apply(k)
 	_dress(true)
 	_join_flags()
 	cam.snap(me)
 	hud.toast("左手拖着走，右手转着看，点一下地就走过去", 6.0)
+	on = true
+	if paper != null:
+		await get_tree().create_timer(0.5).timeout
+		paper.get_parent().queue_free()
+
+
+func _paper() -> Control:
+	var layer := CanvasLayer.new()
+	layer.layer = 20
+	add_child(layer)
+	var sheet := ColorRect.new()
+	sheet.color = P.PAPER
+	sheet.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(sheet)
+	var l := Label.new()
+	l.text = "正在把街铺开……"
+	l.add_theme_font_override("font", P.font())
+	l.add_theme_font_size_override("font_size", P.FS_TITLE)
+	l.add_theme_color_override("font_color", P.INK)
+	l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	sheet.add_child(l)
+	return sheet
+
+
+## 3D 画多细：窗口多大都按 LINES 行画，字和按钮不受影响
+func _fit() -> void:
+	var px := get_viewport().get_visible_rect().size if quiet else Vector2(DisplayServer.window_get_size())
+	air.size_to(Vector2i(px), clampf(LINES / maxf(px.y, 1.0), 0.4, 1.0))
+	air.vp.mesh_lod_threshold = LOD
+
+
+## 屏幕上的点和 3D 画布上的点差一个倍数
+func _px() -> Vector2:
+	return Vector2(air.vp.size) / hud.size
 
 
 ## 两份一起开在一台电脑上试联机：--walk-port= --walk-peer=地址:端口 --walk-role=mei --walk-net=晚,抖,丢
@@ -160,7 +205,7 @@ func _role(i: int) -> String:
 
 func _walker(role: String, at: Vector2) -> CharacterBody3D:
 	var w := Walker.new()
-	add_child(w)
+	air.world.add_child(w)
 	w.setup(role, STAGES[opts.stage], Map.to3(at))
 	w.step = _step
 	return w
@@ -171,38 +216,10 @@ func _partner() -> void:
 	ta.fig.partner = me.fig
 
 
-func _lights() -> void:
-	_env = Environment.new()
-	_env.background_mode = Environment.BG_SKY
-	_sky = Ink.material()
-	_env.sky = Sky.new()
-	_env.sky.sky_material = _sky
-	_env.sky.radiance_size = Sky.RADIANCE_SIZE_32
-	_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	_env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
-	_env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
-	var we := WorldEnvironment.new()
-	we.environment = _env
-	add_child(we)
-	_sun = DirectionalLight3D.new()
-	_sun.shadow_enabled = true
-	_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
-	_sun.directional_shadow_max_distance = 42.0
-	_sun.shadow_blur = 2.0
-	_sun.shadow_bias = 0.03
-	_sun.shadow_normal_bias = 1.2
-	add_child(_sun)
-	_rim = DirectionalLight3D.new()
-	_fill = DirectionalLight3D.new()
-	for l: DirectionalLight3D in [_rim, _fill]:
-		l.light_cull_mask = FIG_LAYER
-		add_child(l)
-
-
 ## TA 头顶上空飘着的那只风筝（隔着墙、隔着楼也看得见）；点地走的那个圈
 func _marks() -> void:
 	_kite = Node3D.new()
-	add_child(_kite)
+	air.world.add_child(_kite)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var c := Color(P.role_color(ta.role), 1.0)
@@ -237,7 +254,7 @@ func _marks() -> void:
 	_ring.scale.y = 0.15
 	_ring.visible = false
 	_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(_ring)
+	air.world.add_child(_ring)
 	if quiet:
 		return
 	for w: CharacterBody3D in [me, ta]:
@@ -252,7 +269,7 @@ func _marks() -> void:
 		a.unit_size = 2.4
 		a.max_distance = 18.0
 		a.volume_db = -10.0
-		add_child(a)
+		air.world.add_child(a)
 		_steps.append(a)
 
 
@@ -309,18 +326,20 @@ func _apply(key: String) -> void:
 			if not quiet:
 				Engine.max_fps = [30, 60][i]
 				meter.mark("换成 %d 帧" % [30, 60][i])
-		"heavy":
-			city.heavy(i == 1)
-			meter.mark(["灰盒子", "像真街那么重"][i])
+		"look":
+			street.visible = i == 0
+			crowd.visible = i == 0
+			city.gray.visible = i == 1
+			meter.mark(["画好的街", "只留方块"][i])
 		"folk":
-			folk.count([0, 4, 8][i])
+			folk.count([0, 3, 7][i])
 			_dress(true)
 		"mate":
 			_show_ta()
 
 
 func _state_line() -> String:
-	return "%s，%s，%s，街坊 %d 个，%s" % [["灰盒子", "像真街那么重"][opts.heavy], ["30 帧", "60 帧"][opts.fps], ["六岁", "二十岁", "七十五岁"][opts.stage], [0, 4, 8][opts.folk],
+	return "%s，%s，%s，街坊 %d 个，%s" % [["画好的街", "只留方块"][opts.look], ["30 帧", "60 帧"][opts.fps], ["六岁", "二十岁", "七十五岁"][opts.stage], [0, 3, 7][opts.folk],
 		"两台连着，来回 %.0f 毫秒，丢 %.0f%%" % [link.rtt, link.lost_share * 100.0] if link.linked else "没连"]
 
 
@@ -332,7 +351,7 @@ func _be(i: int) -> void:
 	menu.now.role = i
 	for q: Array in [[me, _role(0)], [ta, _role(1)]]:
 		q[0].role = q[1]
-		q[0].grow(STAGES[opts.stage], LIGHT[opts.light].skin)
+		q[0].grow(STAGES[opts.stage], air.skin)
 	_partner()
 	_dress(true)
 	_kite.queue_free()
@@ -350,7 +369,7 @@ func _sync_shared() -> void:
 	if _applied.stage != opts.stage:
 		_applied.stage = opts.stage
 		for w: CharacterBody3D in [me, ta]:
-			w.grow(STAGES[opts.stage], LIGHT[opts.light].skin)
+			w.grow(STAGES[opts.stage], air.skin)
 		_partner()
 		_dress(true)
 		meter.mark(["六岁", "二十岁", "七十五岁"][opts.stage])
@@ -360,38 +379,18 @@ func _sync_shared() -> void:
 
 func _dress(all: bool) -> void:
 	_applied.light = int(opts.light)
-	var l: Dictionary = LIGHT[opts.light]
-	var key := Color(l.key)
-	var shade := Color(l.shade)
-	_sun.light_color = Color(maxf(key.r - shade.r, 0.0), maxf(key.g - shade.g, 0.0), maxf(key.b - shade.b, 0.0))
-	_sun.look_at_from_position(Vector3.ZERO, l.dir, Vector3.UP)
-	_env.ambient_light_color = shade
-	_rim.light_color = l.rim
-	_rim.light_energy = l.rim_e
-	_fill.visible = float(l.night) > 0.5
-	_fill.light_color = Color(1.0, 0.86, 0.74)
-	_fill.light_energy = 0.42
-	for i in 5:
-		_sky.set_shader_parameter(["zenith", "mid", "horizon", "cloud_col", "cloud_shadow"][i], Color(l.sky[i]))
-	_sky.set_shader_parameter("sun_dir", -(l.dir as Vector3).normalized())
-	_sky.set_shader_parameter("disc_r", lerpf(0.022, 0.05, float(l.low)))
-	_sky.set_shader_parameter("disc_col", Color("#f6f1e6").lerp(Color("#ffdf8c"), 1.0 if opts.light == 1 else 0.0))
-	_sky.set_shader_parameter("night_k", 1.0 if opts.light == 2 else 0.0)
-	_sky.set_shader_parameter("cloud_amt", 0.32)
-	_sky.set_shader_parameter("sky_height", 0.42)
-	RenderingServer.global_shader_parameter_set("g_night", l.night)
-	city.air(Color(l.sky[2]).lerp(Color(l.sky[1]), 0.35), l.night)
-	if all:
-		for n: Node in ([me.fig, ta.fig] + folk.figs()):
-			n.sunlit(l.skin)
-			for g: Node in n.find_children("*", "GeometryInstance3D", true, false):
-				(g as GeometryInstance3D).layers |= FIG_LAYER
-				if not g.has_meta("lod"):        # 发片一档一档差三四万面，镜头挪半步就跳一档，提前放粗
-					g.set_meta("lod", (g as GeometryInstance3D).lod_bias * float(HEAVY.get(str(g.name), 1.0)))
-			_fine.erase(n)
-	else:
-		for n: Node in ([me.fig, ta.fig] + folk.figs()):
-			n.sunlit(l.skin)
+	var people: Array = [me.fig, ta.fig] + folk.figs() + crowd.people
+	air.figures = people
+	air.clock(CLOCK[opts.light])
+	city.air(HAZE[opts.light], air.night)
+	if not all:
+		return
+	for n: Node in people:
+		for g: Node in n.find_children("*", "GeometryInstance3D", true, false):
+			(g as GeometryInstance3D).layers |= FIG_LAYER
+			if not g.has_meta("lod"):        # 发片一档一档差三四万面，镜头挪半步就跳一档，提前放粗
+				g.set_meta("lod", (g as GeometryInstance3D).lod_bias * float(HEAVY.get(str(g.name), 1.0)) * (1.0 if n in [me.fig, ta.fig] else 0.6))
+		_fine.erase(n)
 
 
 # ---------- 按钮 ----------
@@ -486,9 +485,10 @@ func _tap(at: Vector2) -> void:
 	if int(link.shared.held) > 0 and not _i_lead():
 		hud.toast("TA 领着呢，放手才能自己走")
 		return
+	at *= _px()
 	var from := cam.project_ray_origin(at)
-	var q := PhysicsRayQueryParameters3D.create(from, from + cam.project_ray_normal(at) * 90.0, 1)
-	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	var q := PhysicsRayQueryParameters3D.create(from, from + cam.project_ray_normal(at) * 90.0, City.HIT | City.LOW)
+	var hit := me.get_world_3d().direct_space_state.intersect_ray(q)
 	if hit.is_empty() or not cam.fixed.is_empty():
 		return
 	walk_to(Map.flat(hit.position + hit.normal * 0.4))
@@ -520,6 +520,8 @@ func _met(_q: Dictionary) -> void:
 
 
 func _process(delta: float) -> void:
+	if not on:
+		return
 	delta = minf(delta, 0.1)
 	_t += delta
 	if _t < 0.1:
@@ -530,20 +532,44 @@ func _process(delta: float) -> void:
 	_show_ta()
 	cam.track(me, delta, hud.turning)
 	me.fig.visible = not cam.close
-	for n: Node3D in [me.fig, ta.fig] + folk.figs():
+	for n: Node3D in [me.fig, ta.fig] + folk.figs() + crowd.people:
 		_thin(n)
 	# 别人贴到镜头跟前、落到镜头旁边和身后，先不画：不然一片衣服糊满屏，引擎还会给他换上最细的网格
 	var look := Vector3(sin(cam.yaw), 0.0, cos(cam.yaw)) if cam.fixed.is_empty() else -cam.basis.z
 	for n: Node3D in [ta.fig] + folk.figs():
 		n.visible = n.get_parent().visible and (n.position - cam.position).dot(look) > 0.75
-	# 勾边的光总从人身后往镜头这边来，补脸的光总从镜头这边去：镜头转，它们跟着转
-	var turn := Basis(Vector3.UP, cam.yaw - PI)
-	_rim.basis = turn * Basis.looking_at(Vector3(0.66 * signf((turn.inverse() * -_sun.basis.z).x + 0.001), -0.42, 0.62).normalized(), Vector3.UP)
-	_fill.basis = turn * Basis.from_euler(Vector3(-0.35, 0.25, 0.0))
+	air.look(me.position, look)
+	street.walk_to(delta, me.position)
+	if crowd.visible:
+		crowd.walk_to(delta, me.position, cam.position)
+	var seen: Array = folk.figs() + (crowd.people if crowd.visible else [])
+	seen = seen.filter(func(n: Node3D) -> bool: return _spare(n, look))
+	if seen.size() > MANY:
+		seen.sort_custom(func(a: Node3D, b: Node3D) -> bool: return a.position.distance_squared_to(cam.position) < b.position.distance_squared_to(cam.position))
+		for n: Node3D in seen.slice(MANY):
+			n.visible = false
 	cam.clear_poles(city.thin, me.head())
 	folk.tick(me.position, ta.position, delta)
 	_feel()
 	_paint(delta)
+
+
+## 街坊省着画：贴着镜头的、太远的不画；远一点的、在镜头身后的不投影子（影子那一遍一个人也要一两万面）
+## 返回他在不在镜头前头：前头最多画 MANY 位，挑近的
+func _spare(n: Node3D, look: Vector3) -> bool:
+	var to := n.position - cam.position
+	var far := Vector2(to.x, to.z).length()
+	n.visible = n.visible and far > 1.7 and far < SEEN
+	var ahead: bool = n.visible and to.dot(look) > 0.0
+	var shade: bool = far < SHADED and to.dot(look) > -2.0
+	if n.get_meta("shade", true) == shade:
+		return ahead
+	n.set_meta("shade", shade)
+	for g: Node in n.find_children("*", "GeometryInstance3D", true, false):
+		if not g.has_meta("cast"):
+			g.set_meta("cast", (g as GeometryInstance3D).cast_shadow)
+		(g as GeometryInstance3D).cast_shadow = g.get_meta("cast") if shade else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return ahead
 
 
 ## 谁离镜头近，谁的网格就放粗：人占满一屏时引擎会换上最细的那份，一下多出三四十万面
@@ -685,8 +711,8 @@ func _follow(a: CharacterBody3D, b: CharacterBody3D, delta: float) -> void:
 
 
 func _wall(from: Vector3, dir: Vector3, far: float) -> bool:
-	var q := PhysicsRayQueryParameters3D.create(from + Vector3.UP * 0.8, from + Vector3.UP * 0.8 + dir * far, 1)
-	return not get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+	var q := PhysicsRayQueryParameters3D.create(from + Vector3.UP * 0.8, from + Vector3.UP * 0.8 + dir * far, City.HIT | City.LOW)
+	return not me.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
 
 
 func _show_ta() -> void:
@@ -726,7 +752,7 @@ func _step(at: Vector3, run: bool) -> void:
 func _spot(p: Vector3) -> Dictionary:
 	var sz: Vector2 = hud.size
 	var behind := cam.is_position_behind(p)
-	var at := cam.unproject_position(p)
+	var at := cam.unproject_position(p) / _px()
 	var pad := Rect2(Vector2.ZERO, sz).grow(-40.0)
 	if not behind and pad.has_point(at):
 		return {"at": at, "off": false}

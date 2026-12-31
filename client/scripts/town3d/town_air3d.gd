@@ -200,6 +200,13 @@ func follow(me: Vector3, yaw: float, pitch := 0.0, high := 1.75, back := 4.4) ->
 	_turn_lights()
 
 
+## 镜头归别人管（scripts/walk/follow_cam.gd）的时候每帧喊这个：主角在哪，镜头朝哪
+func look(me: Vector3, dir: Vector3) -> void:
+	_yaw = atan2(dir.x, -dir.z)
+	eyes(me, dir)
+	_turn_lights()
+
+
 func eyes(me: Vector3, dir: Vector3) -> void:
 	RenderingServer.global_shader_parameter_set("g_me", me)
 	RenderingServer.global_shader_parameter_set("g_look", Vector3(dir.x, 1.0, dir.z))

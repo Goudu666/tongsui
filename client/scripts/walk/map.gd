@@ -93,6 +93,13 @@ static func off_road(p: Vector2, r: Array) -> float:
 	return p.distance_to(Geometry2D.get_closest_point_to_segment(p, P[r[0]], P[r[1]])) - float(r[2]) * 0.5
 
 
+## 画好的那几段（大杂院、胡同、门前街）：摆着什么听那边的（town3d 的 solids），这边写的零碎不再放
+const DRESSED := [Rect2(-68.5, 46.0, 23.0, 24.0), Rect2(-31.0, 11.0, 58.0, 24.0), Rect2(-60.0, 23.0, 36.0, 28.5)]
+
+static func dressed(p: Vector2) -> bool:
+	return DRESSED.any(func(r: Rect2) -> bool: return r.has_point(p))
+
+
 static func on_ground(p: Vector2) -> bool:
 	for r: Array in ROADS:
 		if off_road(p, r) < 0.0:

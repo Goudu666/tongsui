@@ -8,10 +8,11 @@ func _init() -> void:
 func _run() -> void:
 	var w: Node3D = load("res://scenes/walk.tscn").instantiate()
 	root.add_child.call_deferred(w)
+	while not w.on:
+		await process_frame
 	for i in 5:
 		await process_frame
 	w._pick("folk", 2)
-	w._pick("heavy", 1)
 	var bad := 0
 	for role in 2:
 		w._pick("role", role)

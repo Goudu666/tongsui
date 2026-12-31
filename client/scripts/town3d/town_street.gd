@@ -710,8 +710,21 @@ func _far_end() -> void:
 					for k in maxi(1, int(w / 2.6)):
 						for f in 2:
 							it.append(["win", (float(k) + 0.5 - maxi(1, int(w / 2.6)) * 0.5) * 2.4, 1.0 + f * 3.0, 1.1, 1.4, Color("#8a4a34")])
-				face(w, h, "lime", it)
-				bx("wood", -w * 0.5, w * 0.5, 3.05, 3.25, 0.0, 0.10))
+				face(w, h, "yang", it)
+				bx("wood", -w * 0.5, w * 0.5, 3.05, 3.25, 0.0, 0.10)
+				if i == 0:      # 底下木板壁、上头一道红漆栏杆、花格
+					for e: Array in [[-w * 0.5, -5.5], [-3.7, -3.2], [-1.4, -0.95], [0.95, 1.4], [3.2, 3.7], [5.5, w * 0.5]]:
+						bx("wood", e[0], e[1], 0.34, 3.05, 0.0, 0.05)
+					for x: float in [-4.6, -2.3, 2.3, 4.6]:
+						bx("wood", x - 0.92, x + 0.92, 0.34, 0.98, 0.0, 0.05)
+						for q in 5:
+							rod([Vector3(x - 0.72 + q * 0.36, 1.0, 0.0), Vector3(x - 0.72 + q * 0.36, 2.6, 0.0)], 0.018, Color("#7a3a2c"), 4)
+					for x in 5:
+						var cx := -4.6 + x * 2.3
+						for q in 5:
+							rod([Vector3(cx - 0.72 + q * 0.36, 4.0, 0.0), Vector3(cx - 0.72 + q * 0.36, 5.6, 0.0)], 0.018, Color("#7a3a2c"), 4)
+						for q: float in [4.45, 5.15]:
+							rod([Vector3(cx - 0.85, q, 0.0), Vector3(cx + 0.85, q, 0.0)], 0.018, Color("#7a3a2c"), 4))
 		bx("cellar", -l * 0.5 + 0.26, l * 0.5 - 0.26, 0.0, h - 0.02, -d * 0.5 + 0.26, d * 0.5 - 0.26)
 		pitched(l, d, h, 1.5, "lime", 0.7)
 		var z := d * 0.5
@@ -720,7 +733,7 @@ func _far_end() -> void:
 			bx("wood", -l * 0.5, l * 0.5, -0.36, -0.28, 0.80, 0.95))
 		for x: float in [-5.4, -2.7, 2.7, 5.4]:
 			pole(Vector3(x, 0, z + 0.85), 0.07, 3.05, Color("#8a4a34"), 0.07, 8)
-		board("河 畔 茶 社", 0.0, 3.62, 3.2, 0.56, z + 0.55, Color("#3a2a24"), Color("#e8bf62"), 0.0098, Color("#8a4a34"))
+		board("河 畔 茶 社", 0.0, 3.66, 3.4, 0.66, z + 0.98, Color("#3a2a24"), Color("#e8bf62"), 0.0098, Color("#8a4a34"))
 		for x: float in [-4.0, -1.35, 1.35, 4.0]:
 			lantern(Vector3(x, 3.02, z + 0.8), 1.15)
 			halo(Vector3(x, 2.6, z + 0.8), 0.8, Color(1.0, 0.42, 0.24), 0.7)

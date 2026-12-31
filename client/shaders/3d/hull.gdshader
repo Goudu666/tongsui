@@ -16,7 +16,7 @@ varying float thick;
 void vertex() {
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	thick = mix(faint, 1.0, smoothstep(far_z, near_z, w.z));
-	if (g_look.y > 0.5) thick = 1.0 - 0.9 * smoothstep(5.0, 26.0, length(w.xz - g_me.xz));      // 四面走：离主角越远越淡
+	if (g_look.y > 0.5) thick = 1.0 - smoothstep(4.0, 22.0, length(w.xz - g_me.xz));      // 四面走：离主角越远越淡
 }
 
 void fragment() {

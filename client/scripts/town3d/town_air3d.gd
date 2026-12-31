@@ -51,6 +51,7 @@ func _init() -> void:
 	vp.own_world_3d = true
 	vp.msaa_3d = Viewport.MSAA_2X if Stage3D.phone() else Viewport.MSAA_4X
 	vp.positional_shadow_atlas_size = 1024
+	vp.use_occlusion_culling = true      # 墙后头整块看不见的不画（town3d._occluders）；网页版没有这一层，照样能跑，只是多画些
 	soft.add_child(vp)
 	var down := TextureRect.new()
 	down.texture = vp.get_texture()
@@ -146,6 +147,7 @@ func clock(m: float, w := "", snowing := false) -> void:
 		pal[i] = (plain[i] as Color).lerp(pal[i], TINT)
 	var key: Color = pal[0]
 	var shade: Color = Look.shade_for("street", key, pal[1], minute, night, overcast, 0.0, float(tone.ratio) * RATIO, 1.8 if snow < 0.5 else 3.6)
+	shade = shade.lerp(Color("#a3b4bc"), 0.13 * rain * (1.0 - night))      # 雨天四面都是墙，暗处再托一点
 	var day := sun_at(minute)
 	_to_sun = day.slerp(Vector3(-0.55, 0.72, 0.42).normalized(), night).normalized()
 	sun.look_at_from_position(Vector3.ZERO, -_to_sun, Vector3.UP)

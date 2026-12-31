@@ -6,8 +6,9 @@ extends "res://scripts/world3d/place3d.gd"
 ## 单位米。X 往东，Z 往南（平面图的 y 往北，进来 Z = -y），地面 0。
 
 const CELL := 24.0
-const REACH := {"touch": 34.0, "hull": 24.0, "flat": 60.0, "chalk": 40.0}   ## 小东西多远以外就不画了（米，从那一块的正中量）
-const SHY := 46.0                         ## tier = 1 的细碎（盆、桶、瓶子）多远以外不画
+const FINE := 12.0                        ## 走远了就不画的那些，格子切小一半，省得一大片跟着画
+const REACH := {"touch": 22.0, "hull": 21.0, "flat": 34.0, "chalk": 26.0}   ## 小东西离主角多远就不画了（米）
+const SHY := 24.0                         ## tier = 1 的细碎（盆、桶、瓶子）多远以外不画
 const CLOTH := preload("res://shaders/3d/town_cloth.gdshader")
 
 var frame := Transform3D.IDENTITY         ## 眼下在哪个坐标里搭
@@ -125,7 +126,8 @@ func _pour(key: String, mesh: Mesh, shadow: int) -> void:
 		return
 	var c := frame * mesh.get_aabb().get_center()
 	var far := REACH.has(key) or tier > 0
-	var id := [floori(c.x / CELL), floori(c.z / CELL), key, shadow, 1 if far else 0, ",".join(PackedStringArray(when))]
+	var cell := FINE if far else CELL
+	var id := [floori(c.x / cell), floori(c.z / cell), key, shadow, 1 if far else 0, ",".join(PackedStringArray(when))]
 	if not _bulk.has(id):
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -145,7 +147,7 @@ func _commit(parent: Node3D, shadows := true) -> void:
 		if to != key:
 			var d: Array = extra_mats[key] if extra_mats.has(key) else MATS[key]
 			m = _dyed(m, Color(str(d[1])))
-		_pour(to, m, 1 if shadows and not (key in NO_SHADOW or key.ends_with("~") or key.begins_with("rail_")) else 0)
+		_pour(to, m, 1 if shadows and not (key in NO_SHADOW or to in NO_SHADOW or key.ends_with("~") or key.begins_with("rail_")) else 0)
 	_st = {}
 	if _hull != null:
 		_pour("hull", _hull.commit(), 0)
@@ -196,7 +198,7 @@ func _pour_touch() -> void:
 func flush() -> void:
 	var cells := {}
 	for id: Array in _bulk:
-		var cell := Vector2i(id[0], id[1])
+		var cell := Vector2i(id[0], id[1]) if id[4] == 0 else Vector2i(floori(id[0] * FINE / CELL), floori(id[1] * FINE / CELL))
 		if not cells.has(cell):
 			var n := Node3D.new()
 			n.name = "cell_%d_%d" % [cell.x, cell.y]
@@ -211,7 +213,9 @@ func flush() -> void:
 		mi.material_override = _mat(id[2])
 		mi.cast_shadow = [GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, GeometryInstance3D.SHADOW_CASTING_SETTING_ON, GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY][id[3]]
 		if id[4] == 1:
-			mi.visibility_range_end = float(REACH.get(id[2], SHY)) + 12.0
+			mi.visibility_range_end = float(REACH.get(id[2], SHY)) + FINE * 0.7
+		elif str(id[2]).begins_with("props"):      # 车、箱子、桌椅：隔着大半条街就看不出来了
+			mi.visibility_range_end = 56.0
 		(cells[cell] as Node3D).add_child(mi)
 		if id[5] != "":
 			_by_season.append([mi, Array((id[5] as String).split(","))])
@@ -226,6 +230,13 @@ func season_only(seasons: Array, build_it: Callable) -> void:
 		build_it.call()
 		_commit(self)
 		when = keep)
+
+
+## 灯笼：place3d 那份会先清掉手上这一批，所以先把手上的收好
+func lantern(p: Vector3, s := 1.0, col := Color("#c8302a")) -> void:
+	_commit(self)
+	super.lantern(p, s, col)
+	_begin()
 
 
 ## 走近了才画的细碎

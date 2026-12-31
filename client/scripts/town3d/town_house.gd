@@ -28,6 +28,7 @@ const HOUSE_MATS := {
 }
 const HOUSE_GLOW := {"hall_up": [0.44, "#d8883e"], "shop_wall": [0.34, "#c8843e"], "hall_low": [0.30, "#7a7a34"], "clock": [1.0, "#ffdc96"]}
 
+const SAID := ["团结友爱", "安全用电", "计划用水", "尊老爱幼", "植树造林", "天天向上", "勤俭持家", "门前三包"]
 const GREEN := Color("#3f7463")     ## 老绿漆
 const PLUM := Color("#a63f4e")      ## 门上的旧红
 const BLUE := Color("#4c7391")
@@ -52,6 +53,7 @@ func _house_mats() -> void:
 ##   ["blind", 中心x, 台高, 宽, 高]                    堵上的老窗
 ##   ["patch", 中心x, 中心y, 宽, 高, 料]               补过的一块
 ##   ["pipe", x] 落水管   ["flue", x, y] 伸出来的烟筒   ["meter", x, y] 电表箱
+##   ["say", x, y, 字] 墙上刷的字
 ##   ["couplet", 门中心x, 门宽, 门高] 春联   ["ivy", x, y, 半宽, 半高, 多少片]   ["pots", x, 宽] 窗台花盆
 func face(w: float, h: float, key: String, items: Array, plinth := true, eave := true) -> void:
 	var holes: Array = []
@@ -92,6 +94,9 @@ func face(w: float, h: float, key: String, items: Array, plinth := true, eave :=
 			"couplet": _couplet(it[1], it[2], it[3])
 			"ivy": _climb(Vector3(it[1], it[2], 0.07), it[3], it[4], it[5])
 			"pots": _pots(it[1], it[2])
+			"say":
+				bx("lime", float(it[1]) - 1.55, float(it[1]) + 1.55, float(it[2]) - 0.48, float(it[2]) + 0.48, 0.0, 0.012)
+				words(it[3], Vector3(it[1], it[2], 0.02), 0.0092, Color("#b3483c"), 45.0)
 
 
 func _casement(cx: float, y: float, w: float, h: float, col: Color) -> void:

@@ -30,16 +30,26 @@ func plain(l: float, d: float, k: int) -> Array:
 		var n := maxi(1, int(w / 2.7))
 		for j in n:
 			var x := (float(j) + 0.5 - n * 0.5) * w / n
-			var pick := (j * 3 + k + i * 2) % 5
-			if i % 2 == 1:
-				if pick < 2:
-					it.append(["high", x, 1.9, 0.9, 0.5])
-			elif i == 0 and pick == 1:
-				it.append(["door", x, 1.0, 2.35, [PLUM, GREEN, BLUE, OLDWOOD][(k + j) % 4]])
-			elif pick == 4:
-				it.append(["blind", x, 1.1, 1.0, 1.2])
-			else:
-				it.append(["win", x, 1.1, 1.15, 1.25, FRAMES[(k + j) % 4]])
+			match (j * 5 + k * 3 + i * 2) % 7:
+				0, 5:
+					it.append(["door", x, 1.0, 2.2, [PLUM, GREEN, BLUE][(k + j) % 3]])
+					if (k + j) % 2 == 0:
+						it.append(["couplet", x, 1.0, 2.2])
+				1:
+					it.append(["high", x, 2.0, 0.9, 0.55])
+					it.append(["pipe", x + 0.9])
+				2:
+					it.append(["ivy", x, 1.5, 1.15, 1.35, 80])
+				3:
+					it.append(["blind", x, 1.1, 1.0, 1.2])
+					it.append(["flue", x + 0.95, 2.4])
+				_:
+					it.append(["win", x, 1.1, 1.15, 1.25, FRAMES[(k + j) % 4]])
+					if j % 2 == 0:
+						it.append(["pots", x, 1.0])
+		if w > 12.0:
+			it.append(["say", w / n, 1.5, SAID[(k + i) % SAID.size()]])
+			it = it.filter(func(q: Array) -> bool: return q[0] == "say" or absf(float(q[1]) - w / n) > 1.9)
 		out.append(it)
 	return out
 

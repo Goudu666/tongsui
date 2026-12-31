@@ -29,7 +29,12 @@ func build_town(season := "summer") -> void:
 	_commit(self)
 	yard()
 	street()
+	_mural()
 	flush()
+	for mi: MeshInstance3D in find_children("@MeshInstance3D*", "MeshInstance3D", true, false):      # 单个摆的小东西，远了不画
+		if mi.visibility_range_end == 0.0 and mi.mesh != null and (mi.global_transform * mi.get_aabb()).size.length() < 5.0:
+			mi.visibility_range_end = 46.0
+	_occluders()
 	flush_leaves()
 	flush_halos()
 	set_season(season)
@@ -57,7 +62,6 @@ func _blocks() -> void:
 
 
 ## 一段墙两面都别空着：长的爬一片藤、刷一块白灰写几个字、贴几张告示、墙根摆东西；太短的不管。u 是墙多长
-const SAID := ["团结友爱", "安全用电", "计划用水", "尊老爱幼", "植树造林", "天天向上", "勤俭持家", "门前三包"]
 
 func _wall_life(run: float, h: float, k: int) -> void:
 	if run < 3.0 or h < 1.9:
@@ -65,7 +69,8 @@ func _wall_life(run: float, h: float, k: int) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = k * 977
 	for i in 2:
-		at(Vector3(0, 0, 0.0), PI * i, func() -> void:
+		at(Vector3.ZERO, PI * i, func() -> void:
+			tier = 1
 			var z := 0.12
 			var x := -run * 0.5 + 1.2
 			var turn := k + i
@@ -73,8 +78,8 @@ func _wall_life(run: float, h: float, k: int) -> void:
 				var room := run * 0.5 - x
 				match turn % 5:
 					0:      # 墙头翻过来的一大蓬
-						_climb(Vector3(x + 0.5, h - 0.35, z + 0.08), 1.3, 0.55, 80)
-						_climb(Vector3(x + 0.2, h - 1.0, z + 0.05), 0.7, 0.8, 50)
+						_climb(Vector3(x + 0.5, h - 0.35, z + 0.08), 1.3, 0.55, 60)
+						_climb(Vector3(x + 0.2, h - 1.0, z + 0.05), 0.7, 0.8, 36)
 						_climb(Vector3(x + 0.5, h + 0.12, z - 0.05), 1.2, 0.2, 40)
 						x += 3.4
 					1:      # 刷的字
@@ -100,7 +105,9 @@ func _wall_life(run: float, h: float, k: int) -> void:
 						_downpipe(x, h - 0.1)
 						_climb(Vector3(x + 1.2, 0.5, z + 0.04), 0.8, 0.5, 46)
 						x += 3.0
-				turn += 1)
+				turn += 1
+			_commit(self)
+			tier = 0)
 
 
 func _walls() -> void:
@@ -109,7 +116,7 @@ func _walls() -> void:
 		k += 1
 		var a: Array = w["从"]
 		if a[1] > 14.0:      # 河北边这片是青砖瓦帽，河南边是疙瘩墙
-			fence(a, w["到"], w["高"], ["oldbrick", "oldbrick", "lime"][k % 3], "tile" if float(w["高"]) > 1.9 else "flat", _wall_life.bind(float(w["高"]), k))
+			fence(a, w["到"], w["高"], ["oldbrick", "oldbrick", "lime"][k % 3], "tile" if float(w["高"]) > 1.9 else "flat", _wall_life.bind(float(w["高"]), k) if absf(float(a[0]) - 8.66) > 0.01 else Callable())
 		else:
 			fence(a, w["到"], w["高"], "yang", "flat")
 	for r_: Dictionary in P0["栏杆"]:
@@ -252,30 +259,30 @@ func _river() -> void:
 	water.material_override = _water
 	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(water)
-	# 铁桥：五米宽三十米长，两边桁架一格一格
+	# 铁桥：五米宽三十米长，两边桁架二十六米、一格两米六
 	var br: Dictionary = P0["高地标"]["铁桥"]
 	at(pt([br.x, br.y]), 0.0, func() -> void:
-		var half := 15.0
-		bx("walk", -2.5, 2.5, -0.35, 0.012, -half, half)
+		bx("walk", -2.5, 2.5, -0.35, 0.012, -15.0, 15.0)
+		var half := 13.0
+		var g := 2.6
 		var iron := Color("#55726c")
 		for s: float in [-2.65, 2.65]:
 			b(s - 0.14, s + 0.14, -0.45, 0.16, -half, half, iron)
-			b(s - 0.13, s + 0.13, 6.2, 6.5, -half + 2.5, half - 2.5, iron)
-			for i in 11:
-				var z := -half + 2.5 + i * 2.5
-				if i > 0 and i < 10 or true:
-					b(s - 0.10, s + 0.10, 0.0, 6.3, z - 0.10, z + 0.10, iron)
-				if i < 10:
+			b(s - 0.13, s + 0.13, 6.2, 6.5, -half + g, half - g, iron)
+			for i in 9:
+				var z := -half + g + i * g
+				b(s - 0.10, s + 0.10, 0.0, 6.3, z - 0.10, z + 0.10, iron)
+				if i < 8:
 					var up_ := i % 2 == 0
-					rod([Vector3(s, 0.1 if up_ else 6.3, z), Vector3(s, 6.3 if up_ else 0.1, z + 2.5)], 0.075, iron, 5)
-			rod([Vector3(s, 0.1, -half), Vector3(s, 6.3, -half + 2.5)], 0.12, iron, 6)
-			rod([Vector3(s, 0.1, half), Vector3(s, 6.3, half - 2.5)], 0.12, iron, 6)
+					rod([Vector3(s, 0.1 if up_ else 6.3, z), Vector3(s, 6.3 if up_ else 0.1, z + g)], 0.075, iron, 5)
+			rod([Vector3(s, 0.1, -half), Vector3(s, 6.3, -half + g)], 0.12, iron, 6)
+			rod([Vector3(s, 0.1, half), Vector3(s, 6.3, half - g)], 0.12, iron, 6)
 			rod([Vector3(s * 0.94, 1.0, -half), Vector3(s * 0.94, 1.0, half)], 0.04, iron, 6)
-		for i in 11:
-			var z := -half + 2.5 + i * 2.5
+		for i in 9:
+			var z := -half + g + i * g
 			b(-2.65, 2.65, 6.25, 6.45, z - 0.08, z + 0.08, iron)
-			if i < 10:
-				rod([Vector3(-2.6, 6.35, z), Vector3(2.6, 6.35, z + 2.5)], 0.04, iron, 4))
+			if i < 8:
+				rod([Vector3(-2.6, 6.35, z), Vector3(2.6, 6.35, z + g)], 0.04, iron, 4))
 
 
 # ---------------------------------------------------------------- 天边
@@ -318,6 +325,83 @@ func _far() -> void:
 		if absf(p.z - 4.0) < 15.0:
 			continue
 		tree(p, 2.6, rng.randf_range(6.5, 9.5), rng.randf_range(2.6, 3.8), "poplar_far", 0.45)
+
+
+## 挡视线的盒子：每栋房子一只、高过两米的墙一片。墙后头那一格格的网格、街坊，引擎自己就不画了
+func _occluders() -> void:
+	var box := func(p: Vector3, yaw: float, size: Vector3) -> void:
+		var o := OccluderInstance3D.new()
+		var shape := BoxOccluder3D.new()
+		shape.size = size
+		o.occluder = shape
+		o.position = p + Vector3(0, size.y * 0.5, 0)
+		o.rotation.y = yaw
+		add_child(o)
+	for one: Dictionary in P0["楼"]:
+		var s := lot(one)
+		var h: float = s.h - 0.15
+		if str(one["名"]) in ["早点铺", "小卖部", "粮店", "裁缝铺", "修鞋铺", "自行车铺"]:      # 铺面掏空了，盒子只占后半截
+			var deep: float = float(s.deep) * 0.5 - 0.9
+			var back := Vector3(sin(float(s.yaw)), 0, cos(float(s.yaw))) * (1.0 if str(one["名"]) in ["粮店", "裁缝铺", "修鞋铺"] else -1.0)
+			box.call((s.at as Vector3) + back * (float(s.deep) * 0.5 - 0.3 - deep * 0.5), s.yaw, Vector3(s.long - 0.5, h, deep))
+		else:
+			box.call(s.at, s.yaw, Vector3(s.long - 0.6, h, s.deep - (0.6 if str(one["名"]) != "三号楼" else 7.6)))
+	for w: Dictionary in P0["墙"]:
+		var a := pt(w["从"])
+		var c := pt(w["到"])
+		if float(w["高"]) > 2.0 and a.distance_to(c) > 2.5:
+			box.call((a + c) * 0.5, atan2(-(c - a).z, (c - a).x), Vector3(a.distance_to(c), float(w["高"]) - 0.2, 0.1))
+
+
+## 街东头那堵长墙：小学生画的一面画，两个小孩牵着手，一个青一个梅
+func _mural() -> void:
+	var a := pt([8.66, 19.87])
+	var c := pt([18.54, 15.64])
+	at((a + c) * 0.5, atan2(-(c - a).z, (c - a).x) + PI, func() -> void:
+		var z := 0.13
+		var sky := Color("#a9d2dc")
+		bx("lime", -3.6, 3.6, 0.55, 2.35, z - 0.02, z)
+		bx("flat", -3.5, 3.5, 0.65, 2.25, z, z + 0.004, sky)
+		var hill := func(x0: float, x1: float, h: float, col: Color, lift: float) -> void:
+			var poly: Array = [Vector2(x0, 0.65)]
+			for k in 13:
+				var u := k / 12.0
+				poly.append(Vector2(lerpf(x0, x1, u), 0.65 + h * sin(PI * u)))
+			poly.append(Vector2(x1, 0.65))
+			prism(poly, z + lift, z + lift + 0.003, col, Transform3D.IDENTITY, "flat")
+		hill.call(-3.5, 0.9, 0.75, Color("#8fbf8a"), 0.004)
+		hill.call(-0.9, 3.5, 0.58, Color("#6fae8c"), 0.007)
+		var dot := func(x: float, y: float, rad: float, col: Color, lift: float) -> void:
+			prism(arc(x, y, rad, rad, 18, 0.0, TAU - 0.35), z + lift, z + lift + 0.003, col, Transform3D.IDENTITY, "flat")
+		dot.call(2.5, 1.80, 0.27, Color("#f2b13e"), 0.006)
+		for k in 10:
+			var g := TAU * k / 10.0
+			r(Vector3(2.5 + cos(g) * 0.40, 1.80 + sin(g) * 0.40, z + 0.008), Vector3(0.15, 0.045, 0.003), 0.0, 0.0, g, Color("#f2b13e"), "flat")
+		for q: Array in [[-2.5, 1.95], [-0.4, 2.02], [1.2, 1.88]]:
+			for k in 3:
+				dot.call(float(q[0]) + (k - 1) * 0.17, float(q[1]) + (0.05 if k == 1 else 0.0), 0.13, Color("#f6f2e6"), 0.006 + 0.001 * k)
+		# 房子、树
+		bx("flat", -2.95, -2.15, 1.05, 1.50, z + 0.010, z + 0.013, Color("#e8c07a"))
+		prism([Vector2(-3.05, 1.50), Vector2(-2.05, 1.50), Vector2(-2.55, 1.88)], z + 0.010, z + 0.013, Color("#c9473c"), Transform3D.IDENTITY, "flat")
+		bx("flat", -2.66, -2.44, 1.05, 1.36, z + 0.013, z + 0.016, Color("#7a4a34"))
+		bx("flat", 1.52, 1.62, 0.95, 1.35, z + 0.010, z + 0.013, Color("#7a4a34"))
+		dot.call(1.57, 1.55, 0.30, Color("#3f8573"), 0.012)
+		# 两个小孩
+		for s: float in [-1.0, 1.0]:
+			var x := -0.15 + s * 0.27
+			var col := Color("#2E8B7A") if s < 0.0 else Color("#D9485F")
+			prism([Vector2(x - 0.10, 1.38), Vector2(x + 0.10, 1.38), Vector2(x + 0.19, 0.98), Vector2(x - 0.19, 0.98)], z + 0.014, z + 0.017, col, Transform3D.IDENTITY, "flat")
+			dot.call(x, 1.49, 0.125, Color("#f0c9a4"), 0.016)
+			prism(arc(x, 1.51, 0.135, 0.125, 12, 0.0, PI), z + 0.019, z + 0.022, Color("#3a2a28"), Transform3D.IDENTITY, "flat")
+			for e: float in [-0.07, 0.07]:
+				bx("flat", x + e - 0.022, x + e + 0.022, 0.76, 0.98, z + 0.014, z + 0.017, Color("#f0c9a4"))
+				bx("flat", x + e * 0.6 - 0.010, x + e * 0.6 + 0.010, 1.46, 1.49, z + 0.022, z + 0.024, Color("#2b2a33"))
+			r(Vector3(x - s * 0.17, 1.20, z + 0.018), Vector3(0.24, 0.045, 0.003), 0.0, 0.0, s * 0.5, Color("#f0c9a4"), "flat")
+			r(Vector3(x + s * 0.20, 1.28, z + 0.018), Vector3(0.22, 0.045, 0.003), 0.0, 0.0, s * 0.6, Color("#f0c9a4"), "flat")
+		for k in 11:      # 底下一溜小花
+			dot.call(-3.2 + k * 0.62, 0.78 + 0.05 * (k % 3), 0.055, [Color("#d9626f"), Color("#f2c84e"), Color("#f6f2e6")][k % 3], 0.012)
+		prop("pots_row", Vector3(3.0, 0, 0.42), 0.0, 1.0)
+		prop("stool", Vector3(-2.9, 0, 0.6), 0.3))
 
 
 # ---------------------------------------------------------------- 灯、天
@@ -417,15 +501,16 @@ func _gather() -> void:
 func room_for(me: Vector3, dir: Vector3, back: float, high: float) -> float:
 	if _blocks2d.is_empty():
 		_gather()
-	var a := Vector2(me.x, me.z)
-	var c := a + Vector2(dir.x, dir.z).normalized() * (back + 0.25)
+	var way := Vector2(dir.x, dir.z).normalized()
 	var best := back + 0.25
 	for q: Array in _blocks2d:
 		if float(q[1]) < high - 0.1:
 			continue
 		var poly: PackedVector2Array = q[0]
 		for i in poly.size():
-			var hit: Variant = Geometry2D.segment_intersects_segment(a, c, poly[i], poly[(i + 1) % poly.size()])
-			if hit != null:
-				best = minf(best, a.distance_to(hit))
+			for s: float in [0.0, -0.32, 0.32]:      # 镜头有肩宽，光看正中那条线会蹭着墙角
+				var a := Vector2(me.x, me.z) + way.orthogonal() * s
+				var hit: Variant = Geometry2D.segment_intersects_segment(a, a + way * (back + 0.25), poly[i], poly[(i + 1) % poly.size()])
+				if hit != null:
+					best = minf(best, a.distance_to(hit))
 	return maxf(best - 0.25, 0.5)

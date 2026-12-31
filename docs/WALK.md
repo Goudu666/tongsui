@@ -4,6 +4,8 @@ Goudu 想把横版改成能自由走动的全 3D。这里是第一步：方块�
 
 和正式的《同岁》各是各的：另一个入口（`scenes/walk.tscn`），另一个安装包（`com.goudu.tongsui.walk`，叫「同岁·试走」），不连服务器，不读写存档，不抬协议和存档版本。
 
+![灰盒子：六岁在大杂院，二十岁牵着手，夜里](img/walk.jpg)
+
 ## 怎么跑
 
 - 电脑上：`godot --path client res://scenes/walk.tscn`。WASD 走，鼠标拖右半边转镜头，点地走过去。

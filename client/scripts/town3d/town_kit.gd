@@ -24,6 +24,9 @@ var tris := 0
 var when: Array = []                      ## 眼下搭的只有哪几季才有（season_only），空着就一年到头都在
 var era := "old"                         ## 哪一套街景：old 九十年代、mil 千禧、now 现在。在 build_town() 以前给
 var solids: Array = []                    ## 街上走不过去的东西：[正中 Vector3, 半宽 半深 Vector2, 朝哪, 多高]，给走路那边挡人用
+## 街上自己立了站牌、搭了地铁口的站（plan.json「车站」的 id）。在这张单子里的，走路那边（walk/street.gd）就不再另立一根牌子。铺好一块往里添
+var posted: Array = ["bus_hepan", "bus_xuexiao", "m_xuexiao", "bus_zhongxin", "m_zhongxin",
+	"bus_laochang", "m_laochang", "coach", "rail", "bus_dayuan", "m_dayuan"]
 
 
 ## 在 pos、朝 yaw 的一个坐标里搭：+Z 是脸。里头随便用 bx / wall / prop / _label / _add_lamp，搭完一起挪过去
@@ -245,7 +248,7 @@ func _shade(src: Array) -> void:
 
 const CRUMBLY := ["c", "enamel", "shiny"]   ## 货架上的瓶瓶罐罐、桌腿、把手都在这几样料里
 const CRUMB := 0.35                         ## 三角形最长的边不到这么长（米）算碎的：不投影，离远了不画
-const CRUMB_END := 40.0                     ## 四十米外一拃长的东西只有几个像素
+const CRUMB_END := 34.0                     ## 三十四米外一拃长的东西只有几个像素
 
 ## 把一批面分成 [大的, 碎的]
 func _sift(arr: Array) -> Array:

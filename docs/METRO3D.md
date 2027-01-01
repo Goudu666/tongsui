@@ -6,7 +6,7 @@
 
 ```gdscript
 const Metro := preload("res://scripts/metro3d/metro3d.gd")
-const Mouth := preload("res://scripts/metro3d/metro_mouth.gd")
+const Mouth := preload("res://scripts/town3d/metro_mouth.gd")
 
 # 街上：搭一个地铁口，放在 town.flush() 之前。朝哪是弧度，+Z 是门脸
 Mouth.build(town, 在哪, 朝哪, {"名": "东大街", "字": "A", "色": "#D9364F"})
@@ -64,7 +64,7 @@ metro.arrived.connect(func(站): …)         # 坐到了；boarded 是关门开
 | `metro_car.gd` | 车 |
 | `metro_folk.gd` | 站里七位、车上三位 |
 | `metro_ways.gd` | 地多高、哪儿能走 |
-| `metro_mouth.gd` | 街上的口子 |
+| `town3d/metro_mouth.gd` | 街上的口子。放在街那边，因为街要用它，街不回头引用地铁站 |
 | `shaders/3d/metro_floor.gdshader` | 打蜡的地、瓷砖墙 |
 | `shaders/3d/metro_tunnel.gdshader` | 隧道壁 |
 | `shaders/3d/metro_hole.gdshader` | 街上往下去的楼梯 |

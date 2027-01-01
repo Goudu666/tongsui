@@ -26,6 +26,14 @@ func lot_of(nm: String, nth := 0) -> Dictionary:
 	return {}
 
 
+## 只在自己这块里找：重名的洋房各块都有
+func own_lot(nm: String) -> Dictionary:
+	for one: Dictionary in P0["楼"]:
+		if str(one["名"]) == nm and not one["旁"]:
+			return lot(one)
+	return {}
+
+
 ## 没细做的平房：四面都有窗有门，错开
 func plain(l: float, d: float, k: int) -> Array:
 	var out: Array = []
@@ -263,11 +271,23 @@ func _wall_life(run: float, h: float, k: int) -> void:
 			tier = 0)
 
 
+## 这堵墙上要开的口子：顺着墙从几米到几米（地铁口嵌在墙里）。只是不画，挡人的照图上的
+func wall_gap(_w: Dictionary) -> Array:
+	return []
+
+
 func _walls() -> void:
 	var k := 0
 	for w: Dictionary in P0["墙"]:
 		k += 1
 		if hang_wall(w, k):
+			continue
+		var gap := wall_gap(w)
+		if not gap.is_empty():
+			var u := Vector2(w["从"][0], w["从"][1])
+			var v := Vector2(w["到"][0], w["到"][1])
+			for e: Array in [[u, u.move_toward(v, gap[0])], [u.move_toward(v, gap[1]), v]]:
+				fence([e[0].x, e[0].y], [e[1].x, e[1].y], w["高"], ["oldbrick", "oldbrick", "lime"][k % 3], "tile", Callable())
 			continue
 		var a: Array = w["从"]
 		if a[1] > 14.0:      # 河北边这片是青砖瓦帽，河南边是疙瘩墙
@@ -380,6 +400,8 @@ func _landmarks() -> void:
 	c = tall["老厂烟囱"]
 	at(pt([c.x, c.y]), 0.0, func() -> void:
 		chimney(Vector3.ZERO, float(c["顶高"]) - 1.4)
+		if area == "laochang":      # 走到跟前了，车间自己细搭（town_factory.gd）
+			return
 		bx("redbrick", -26.0, 14.0, 0.0, 9.0, -12.0, 8.0)
 		for i in 4:
 			at(Vector3(-21.0 + i * 10.0, 9.0, -2.0), 0.0, func() -> void:
@@ -510,7 +532,11 @@ func _occluders() -> void:
 			continue
 		if one["旁"] and float(s.h) < 5.0:
 			continue
-		if hollow().has(str(one["名"])):      # 铺面掏空了，盒子只占后半截
+		var inside := int(hollow().get(str(one["名"]), 0))
+		if absi(inside) == 2:      # 掏空的在长短边那头：2 朝自己的 +X，-2 朝 -X
+			var half := float(s.long) * 0.5
+			box.call((s.at as Vector3) - Vector3(cos(float(s.yaw)), 0, -sin(float(s.yaw))) * signf(inside) * (half * 0.5 + 0.1), s.yaw, Vector3(half - 0.6, h, s.deep - 0.6))
+		elif inside != 0:      # 铺面掏空了，盒子只占后半截
 			var deep: float = float(s.deep) * 0.5 - 0.9
 			var back := Vector3(sin(float(s.yaw)), 0, cos(float(s.yaw))) * -float(hollow()[str(one["名"])])
 			box.call((s.at as Vector3) + back * (float(s.deep) * 0.5 - 0.3 - deep * 0.5), s.yaw, Vector3(s.long - 0.5, h, deep))
@@ -519,7 +545,7 @@ func _occluders() -> void:
 	for w: Dictionary in P0["墙"]:
 		var a := pt(w["从"])
 		var c := pt(w["到"])
-		if float(w["高"]) > 2.0 and a.distance_to(c) > 2.5:
+		if float(w["高"]) > 2.0 and a.distance_to(c) > 2.5 and wall_gap(w).is_empty():
 			box.call((a + c) * 0.5, atan2(-(c - a).z, (c - a).x), Vector3(a.distance_to(c), float(w["高"]) - 0.2, 0.1))
 
 

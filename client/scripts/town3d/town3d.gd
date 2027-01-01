@@ -26,7 +26,7 @@ func hollow() -> Dictionary:
 func own_wall(w: Dictionary) -> bool:
 	match area:
 		"hepan": return absf(float(w["从"][0]) - 8.66) <= 0.01 or in_lane(w) or in_old(w) or in_bank(w)
-		"zaoshi": return absf(float(w["从"][0]) + 89.43) < 0.01 and float(w["从"][1]) > 57.0      # 收废品那面墙，贴着字
+		"zaoshi": return absf(float(w["从"][0]) + 89.43) < 0.01 and float(w["从"][1]) > 57.0 or absf(float(w["从"][0]) + 45.73) < 0.01      # 收废品那面墙，贴着字；北河沿画着画的那面
 	return false
 
 ## 修鞋铺东边那间小平房在门前街里一起搭了

@@ -796,7 +796,109 @@ func _soy_stall() -> void:
 
 # ---------------------------------------------------------------- 后胡同、收废品的
 
+## 一件晾着的戏服：大襟、宽袖子，袖口接一截白水袖
+func _robe(x: float, y: float, col: Color, rim: Color) -> void:
+	cloth(Vector3(x, y, 0.0), 0.62, 1.28, col, 3)
+	cloth(Vector3(x, y, 0.012), 0.13, 1.20, rim)
+	for s: float in [-1.0, 1.0]:
+		cloth(Vector3(x + s * 0.52, y - 0.02, 0.0), 0.44, 0.50, col, 3)
+		cloth(Vector3(x + s * 0.80, y - 0.03, 0.0), 0.15, 0.86, Color("#f6f2e8"))
+
+
+## 戏台后身这一段是后台：戏箱、大鼓、靠旗搁在墙根，戏服横着晾过胡同，对面墙上贴着今晚的戏报
+func _backstage() -> void:
+	for q: Array in [[57.0, 3.52, Color("#c2303a"), Color("#f0c860"), Color("#2f7d6b"), Color("#f6ecd6")], [54.9, 3.60, Color("#e0a93a"), Color("#a8322c"), Color("#3f6f9a"), Color("#f0d690")]]:
+		var a := pt([-88.1, q[0]], q[1])
+		var c := pt([-84.55, float(q[0]) - 0.1], q[1])
+		for p: Vector3 in [a, c]:
+			rod([Vector3(p.x, 2.2, p.z), p + Vector3(0, 0.12, 0)], 0.03, Color("#b89a5c"), 6)
+		_wire(a, c, 0.06)
+		at(a, 0.0, func() -> void:
+			_robe(1.0, -0.06, q[2], q[3])
+			_robe(2.62, -0.05, q[4], q[5]))
+	by([-88.15, 57.25], [-88.15, 54.5], 1.35, [-86.5, 56.0], func() -> void:
+		for q: Array in [[-0.85, 0.0, 1.0, "戏"], [-0.80, 0.56, 0.86, "箱"]]:      # 摞着的两口戏箱
+			var w := float(q[2]) * 0.5
+			bx("enamel", q[0] - w, q[0] + w, float(q[1]) + 0.03, float(q[1]) + 0.55, 0.06, 0.62, Color("#a3282c"))
+			bx("c", q[0] - w - 0.02, q[0] + w + 0.02, float(q[1]) + 0.40, float(q[1]) + 0.43, 0.05, 0.635, Color("#5f1f1e"))
+			for s: float in [-1.0, 1.0]:
+				for y: float in [0.03, 0.47]:
+					bx("c", q[0] + s * (w - 0.05) - 0.055, q[0] + s * (w - 0.05) + 0.055, float(q[1]) + y, float(q[1]) + y + 0.08, 0.6, 0.63, BRASS)
+			bx("c", q[0] - 0.06, q[0] + 0.06, float(q[1]) + 0.34, float(q[1]) + 0.48, 0.62, 0.645, BRASS)
+			words(q[3], Vector3(float(q[0]) - w * 0.5, float(q[1]) + 0.24, 0.63), 0.0034, Color("#f0c860"), 30.0)
+		at(Vector3(0.45, 0.72, 0.34), 0.25, func() -> void:      # 立在架子上的大鼓
+			prism(arc(0, 0, 0.44, 0.44, 18, 0.0, TAU * 17.0 / 18.0), -0.20, 0.20, Color("#b8302a"))
+			prism(arc(0, 0, 0.40, 0.40, 18, 0.0, TAU * 17.0 / 18.0), 0.20, 0.215, Color("#f0e2c0"), Transform3D.IDENTITY, "flat")
+			prism(arc(0, 0, 0.13, 0.13, 12, 0.0, TAU * 11.0 / 12.0), 0.215, 0.22, Color("#c8503a"), Transform3D.IDENTITY, "flat")
+			for s: float in [-1.0, 1.0]:
+				rod([Vector3(s * 0.40, -0.70, -0.22), Vector3(s * 0.28, -0.30, 0.0), Vector3(s * 0.40, -0.70, 0.22)], 0.028, OLDWOOD, 5))
+		for k in 4:      # 靠旗
+			var lean := (k - 1.5) * 0.16
+			var col: Color = [Color("#2f7d6b"), Color("#d8a23a"), Color("#c2303a"), Color("#3f6f9a")][k]
+			var foot := Vector3(1.22, 0.10, 0.20)
+			var tip := foot + Vector3(lean * 2.0, 2.0, 0.0)
+			rod([foot, tip], 0.014, Color("#d9c08a"), 4)
+			tri("c", tip - Vector3(0, 0.05, -0.01 * k), tip.lerp(foot, 0.42) + Vector3(0, 0, 0.01 * k), tip.lerp(foot, 0.10) + Vector3(0.52, -0.42, 0.06), Vector3.BACK, col)
+		cyl("c", Vector3(1.22, 0, 0.20), 0.15, 0.17, 0.42, 10, Color("#8a5f3e"))
+		solid(-1.4, 1.45, 0.0, 0.66, 1.2))
+	at(pt([-84.6, 57.1]), -PI * 0.5, func() -> void:      # 戏报
+		bx("wood", -0.72, 0.72, 0.95, 2.45, 0.0, 0.05, OLDWOOD)
+		bx("flat", -0.65, 0.65, 1.02, 2.38, 0.05, 0.055, Color("#c93a34"))
+		words("今晚七点", Vector3(0, 2.18, 0.06), 0.0040, Color("#f6e2a8"), 40.0)
+		words("清唱\n大家来", Vector3(0, 1.66, 0.06), 0.0076, Color("#2b2a33"), 40.0)
+		words("自带板凳", Vector3(0, 1.16, 0.06), 0.0036, Color("#f6e2a8"), 40.0)
+		_lamp_shade(Vector3(0, 2.72, 0.0), 0.0))
+	# 斜着那一段：两堵光墙当中搭一架葡萄，墙上开两扇小院门
+	stand(-83.95, 41.5, 5.1, -7.0, func() -> void: trellis(-1.12, 1.12, -1.9, 1.9, 2.85))
+	by([-87.26, 43.58], [-82.99, 37.71], 1.25, [-84.0, 41.6], func() -> void:
+		_yard_door("6", Color("#2f6f62")))
+	by([-84.77, 45.08], [-80.05, 38.61], 6.9, [-84.0, 41.6], func() -> void:
+		_yard_door("9", Color("#8f3645"))
+		_pots(1.35, 0.8))
+
+
+## 北河沿墙上的大墙画：萝卜、鲤鱼、白菜排着队往早市去
+func _market_mural() -> void:
+	by([-45.73, 13.68], [-67.14, 14.31], 12.3, [-50.0, 11.0], func() -> void:
+		_ivy_wall(0.0, 2.1, 1.5, 0.75, 120)
+		_pots(-0.6, 1.2))
+	by([-45.73, 13.68], [-67.14, 14.31], 19.0, [-50.0, 11.0], func() -> void: _say(0.0, "门前三包"))
+	by([-45.73, 13.68], [-67.14, 14.31], 7.2, [-50.0, 11.0], func() -> void:
+		bx("lime", -2.75, 2.75, 0.50, 2.42, -0.02, 0.035, Color("#f4e6bd"))
+		bx("flat", -2.75, 2.75, 0.50, 0.74, 0.035, 0.040, Color("#2E8B7A"))
+		var blob := func(x: float, y: float, rx: float, ry: float, col: Color, z := 0.046) -> void:
+			prism(arc(x, y, rx + 0.022, ry + 0.022, 18, 0.0, TAU * 17.0 / 18.0), 0.036, z - 0.003, Color("#4A3546"), Transform3D.IDENTITY, "flat")
+			prism(arc(x, y, rx, ry, 18, 0.0, TAU * 17.0 / 18.0), 0.036, z, col, Transform3D.IDENTITY, "flat")
+		prism(arc(1.95, 1.72, 0.50, 0.50, 20, 0.0, TAU * 19.0 / 20.0), 0.036, 0.040, Color("#D9485F"), Transform3D.IDENTITY, "flat")
+		words("赶早市", Vector3(1.55, 1.46, 0.060), 0.0125, Color("#4A3546"), 60.0)
+		# 箭头朝西
+		prism([Vector2(0.35, 1.00), Vector2(0.62, 1.20), Vector2(0.62, 1.07), Vector2(2.3, 1.07), Vector2(2.3, 0.93), Vector2(0.62, 0.93), Vector2(0.62, 0.80)], 0.036, 0.042, Color("#D9485F"), Transform3D.IDENTITY, "flat")
+		# 沙窝萝卜
+		for k in 3:
+			var a := -0.5 + 0.5 * k
+			prism([Vector2(-0.22, 1.66), Vector2(-0.22 + sin(a) * 0.75 - 0.10, 1.66 + cos(a) * 0.62), Vector2(-0.22 + sin(a) * 0.75 + 0.12, 1.66 + cos(a) * 0.55)], 0.036, 0.042, Color("#2E8B7A"), Transform3D.IDENTITY, "flat")
+		blob.call(-0.22, 1.28, 0.26, 0.44, Color("#8db85a"))
+		blob.call(-0.22, 0.98, 0.13, 0.15, Color("#f6f2e0"), 0.048)
+		# 鲤鱼
+		prism([Vector2(-0.98, 1.36), Vector2(-0.62, 1.62), Vector2(-0.70, 1.36), Vector2(-0.62, 1.10)], 0.036, 0.042, Color("#c23b30"), Transform3D.IDENTITY, "flat")
+		blob.call(-1.30, 1.36, 0.42, 0.24, Color("#e2603c"))
+		blob.call(-1.56, 1.42, 0.045, 0.045, Color("#f6f2e0"), 0.050)
+		for k in 4:
+			prism(arc(-1.34 + k * 0.13, 1.34, 0.085, 0.11, 8, -1.3, 2.6), 0.046, 0.050, Color("#f2a24a"), Transform3D.IDENTITY, "flat")
+		# 白菜
+		blob.call(-2.22, 1.48, 0.34, 0.42, Color("#7fb05a"))
+		blob.call(-2.22, 1.20, 0.22, 0.34, Color("#f6f4e4"), 0.050)
+		for x: float in [-2.30, -2.14]:
+			bx("flat", x - 0.012, x + 0.012, 0.95, 1.46, 0.050, 0.052, Color("#b9cf8a"))
+		# 三双小脚，跑着
+		for x: float in [-2.34, -2.08, -1.42, -1.14, -0.34, -0.10]:
+			bx("flat", x - 0.018, x + 0.018, 0.72, 0.92, 0.040, 0.044, Color("#4A3546"))
+			bx("flat", x - 0.11, x + 0.02, 0.70, 0.75, 0.040, 0.046, Color("#4A3546")))
+
+
 func _back_lane_life() -> void:
+	_backstage()
+	_market_mural()
 	by([-88.15, 54.5], [-88.15, 45.5], 2.0, [-86.5, 50.0], func() -> void:
 		_coal(0.0, 5)
 		_pots(1.4, 0.9))

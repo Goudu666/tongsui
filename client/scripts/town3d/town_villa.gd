@@ -568,11 +568,12 @@ func _clinic() -> void:
 			# 门在东头：平面图 x=-5.5
 			var it: Array = [["d", -2.3, 1.3, 2.75, Color("#dfe5df")], ["pipe", w * 0.5 - 0.25]]
 			for x: float in [-4.7, 0.3, 2.6, 4.7]:
-				it.append(["v", x, 1.15, 1.15, 1.55, "curt"])
+				it.append(["v", x, 1.15, 1.15, 1.55, "curt shut box"])
 			for x: float in [-4.7, -2.3, 0.3, 2.6, 4.7]:
-				it.append(["v", x, 4.0, 1.05, 1.5, "curt arch"])
+				it.append(["v", x, 4.0, 1.05, 1.5, "curt arch box"])
 			front(w, h, "chalkwall", it)
 			quoins(w, h - 0.5)
+			_blade(-3.55, 3.55, "诊\n所", Color("#2f7a5b"), Color("#f5f1e6"), 1.15, 0.5)      # 从铁桥那头过来老远就看见
 			# 门上的小雨搭、白灯罩、牌子、红十字
 			bx("c", -3.2, -1.4, 2.98, 3.10, 0.0, 0.95, TRIM)
 			for s: float in [-0.75, 0.75]:

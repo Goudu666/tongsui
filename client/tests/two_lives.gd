@@ -97,7 +97,12 @@ var _stops: Array = [] ## --hobby 后头还没轮到的那几回
 var _hit_on := ""      ## 这一回已经出过岔子了：等它过去，下回碰上再出下一样
 
 
+var given := {}        ## 安卓上没有命令行：谁拿这个机器人用，就把上头那些写在这儿（roam_tour.gd）
+
+
 func _arg(key: String, fallback := "") -> String:
+	if given.has(key):
+		return str(given[key])
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--%s=" % key):
 			return a.trim_prefix("--%s=" % key)
@@ -105,7 +110,7 @@ func _arg(key: String, fallback := "") -> String:
 
 
 func _has(key: String) -> bool:
-	return OS.get_cmdline_user_args().has("--" + key)
+	return given.has(key) or OS.get_cmdline_user_args().has("--" + key)
 
 
 func _now() -> float:

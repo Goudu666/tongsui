@@ -9,7 +9,7 @@ extends RefCounted
 const FILE := "res://data/walk/plan.json"
 
 ## 铺好了的块。Pt.2 每铺完一块，把它的 id（plan.json 的「场景」）添进来，通那儿的口子自己就开了
-const LAID := ["hepan", "xuexiao", "yangfang", "zhongxin", "laochang", "dayuan"]
+const LAID := ["hepan", "xuexiao", "yangfang", "zhongxin", "zaoshi", "laochang", "dayuan", "gongyuan"]
 const FIRST := "hepan"
 ## 路以外走得到的地方：哪一块的
 const OPEN := {"hepan": [Rect2(-63.0, 51.0, 12.0, 13.0)], "yangfang": [Rect2(-61.8, -61.8, 30.2, 14.6)]}
@@ -154,7 +154,8 @@ static func crossed(p: Vector2) -> Dictionary:
 
 
 ## 从这一块去那一块，先走哪个口子；走着去不了是空的（坐车去）
-static func toward(to: String) -> Dictionary:
+## from、goal 人在哪、要去哪（城图上）：两块之间有两个口子的，挑顺路的那个
+static func toward(to: String, from_at := Vector2.INF, goal := Vector2.INF) -> Dictionary:
 	var from := {area: {}}
 	var todo := [area]
 	while not todo.is_empty():
@@ -168,7 +169,11 @@ static func toward(to: String) -> Dictionary:
 				if not from.has(next) and (whole or next in LAID):
 					from[next] = MOUTHS.filter(func(m: Dictionary) -> bool: return m.id == q.id)[0] if at == area else from[at]
 					todo.append(next)
-	return from.get(to, {})
+	var first: Dictionary = from.get(to, {})
+	if first.is_empty() or not from_at.is_finite() or not goal.is_finite():
+		return first
+	var far := func(m: Dictionary) -> float: return from_at.distance_to(m.mid) + goal.distance_to(m.mid)
+	return MOUTHS.filter(func(m: Dictionary) -> bool: return m.to == first.to and not m.shut).reduce(func(a: Dictionary, b: Dictionary) -> Dictionary: return a if far.call(a) <= far.call(b) else b)
 
 
 ## 路以外走得到的地方：院子、花园、这一块的空场
@@ -287,6 +292,8 @@ const DRESSED := [Rect2(-68.5, 46.0, 23.0, 24.0), Rect2(-31.0, 11.0, 58.0, 24.0)
 	Rect2(-31.0, 8.0, 37.0, 6.0),       # 北河沿
 	Rect2(0.0, -23.0, 9.0, 32.0),       # 铁桥
 	Rect2(-67.5, -73.0, 66.5, 56.5),    # 小洋楼
+	Rect2(-119.5, 8.0, 88.5, 12.0), Rect2(-119.5, 20.0, 41.0, 43.0),    # 早市和戏台：北河沿西半截；早市、批发棚、后胡同、戏台空地
+	Rect2(-121.0, -66.5, 45.5, 53.0),      # 公园和花堤
 	Rect2(19.4, 12.5, 86.6, 60.1),      # 学校街，整块
 	Rect2(-30.0, -85.0, 89.0, 65.0),    # 市中心，整块
 	Rect2(99.0, 3.0, 48.6, 94.0),       # 老厂和火车站，整块

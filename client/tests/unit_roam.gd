@@ -132,7 +132,10 @@ func _blocks(was: Node3D) -> void:
 		city.free()
 	Map.whole = false
 	Map.area = "hepan"
-	_no(Map.toward("gongyuan").is_empty() and Map.toward("yangfang").get("to") == "yangfang", "没铺的块不该指路过去")
+	for id: String in Map.AREAS:
+		if not (id in Map.LAID):
+			_no(Map.toward(id).is_empty(), "没铺的块「%s」不该指路过去" % id)
+	_no(Map.toward("yangfang").get("to") == "yangfang", "铺好的块指不过去")
 
 
 ## 地铁口占了地方以后，这一块照样走得通：开着的那几年（old、now）各算一遍。占地照 metro_mouth.gd 的宽，深照图上写的

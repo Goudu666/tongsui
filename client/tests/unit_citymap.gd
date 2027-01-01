@@ -30,7 +30,9 @@ func _initialize() -> void:
 	_no(page.state("yangfang")[0] == "walk", "没去过的也点得到：%s" % [page.state("yangfang")])
 	page.been.append("yangfang")
 	_no(page.state("yangfang")[0] == "go", "去过的点不到")
-	_no(page.state("gongyuan")[0] == "wait", "没铺的点得到")
+	var bare := Map.AREAS.keys().filter(func(id: String) -> bool: return not (id in Map.LAID))      # 眼下还没铺的，铺一块少一块
+	for id: String in bare:
+		_no(page.state(id)[0] == "wait", "没铺的「%s」点得到" % id)
 	var bus: Array = CityMap.stations("hepan", 1995).filter(func(s: Dictionary) -> bool: return s["方式"] == "公交")
 	_no(not bus.is_empty(), "河畔里没有公交站")
 	if not bus.is_empty():
@@ -47,7 +49,8 @@ func _initialize() -> void:
 			_no(not (page.plates[i][1] as Rect2).intersects(page.plates[j][1]), "%s 和 %s 的牌子压在一起" % [page.plates[i][0], page.plates[j][0]])
 	var went := []
 	page.go.connect(func(id: String, _s: Dictionary) -> void: went.append(id))
-	page.tap("gongyuan")
+	for id: String in bare:
+		page.tap(id)
 	_no(went.is_empty(), "没铺的也出发了")
 	# 「这儿有事」：字只在它那一块里显，换了一批旧的收走
 	var notes := Notes.new()

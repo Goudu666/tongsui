@@ -34,6 +34,15 @@ CRIES = {
     "peep_a": (89, 1.03, 185, [("往", .30, 2, 3), ("里", .30, 3, 3), ("瞧", .42, 3, 7), ("来", .75, 9, 7), .1, ("往", .30, 2, 3), ("里", .30, 3, 3), ("看", 1.2, 7, 0)]),
     "peep_b": (89, 1.03, 185, [("这", .30, 7, 5), ("一", .30, 5, 5), ("片", .5, 7, 3), ("来", .55, 3, 5), .1, ("又", .30, 7, 5), ("一", .30, 5, 5), ("片", 1.2, 5, -2)]),
     "ferry": (94, 1.04, 165, [("坐", .30, 7, 5), ("稳", .34, 2, 3), ("了", .45, 4, 3), .3, ("开", .55, 7, 7), ("船", .8, 5, 9), ("嘞", 1.5, 7, 0)]),
+    "potato": (68, 1.02, 172, [("热", .28, 7, 4), ("乎", .24, 4, 4), ("的", .16, 2, 2), ("烤", .34, 0, 3), ("红", .34, 3, 7), ("薯", .34, 2, 3), ("嘞", 1.3, 7, 0)]),
+    "teaegg": (12, 1.0, 285, [("茶", .4, 2, 6), ("叶", .38, 7, 5), ("蛋", .8, 8, 4), .18, ("五", .28, 1, 3), ("香", .36, 5, 5), ("茶", .32, 2, 5), ("叶", .36, 6, 5), ("蛋", 1.1, 6, -1)]),
+    "wonton": (76, 1.03, 170, [("馄", .5, 2, 7), ("饨", 1.0, 7, 4), .3, ("开", .4, 7, 7), ("锅", .5, 5, 5), ("的", .18, 3, 3), ("馄", .36, 2, 5), ("饨", 1.3, 6, 0)]),
+    "skewer": (85, 1.0, 188, [("羊", .32, 2, 6), ("肉", .32, 7, 4), ("串", .9, 9, 3), .16, ("刚", .28, 5, 5), ("烤", .26, 1, 3), ("得", .18, 3, 3), ("的", .18, 3, 2), ("羊", .28, 2, 5), ("肉", .28, 7, 4), ("串", 1.0, 7, 0)]),
+    "popsicle": (14, 1.0, 275, [("冰", .42, 7, 7), ("棍", .6, 8, 4), .18, ("小", .3, 1, 3), ("豆", .36, 7, 4), ("冰", .36, 5, 5), ("棍", .9, 7, 1)]),
+    "candy": (91, 1.0, 180, [("棉", .36, 2, 6), ("花", .5, 7, 7), ("糖", 1.0, 3, 8), .2, ("又", .26, 7, 4), ("香", .3, 5, 5), ("又", .26, 7, 4), ("甜", 1.1, 5, 0)]),
+    "flower": (23, 1.0, 265, [("鲜", .4, 5, 5), ("花", .9, 7, 4), .2, ("买", .3, 1, 3), ("束", .28, 6, 4), ("花", .36, 5, 5), ("吧", .8, 4, -1)]),
+    "noodle": (99, 1.0, 182, [("炒", .36, 1, 4), ("面", .9, 9, 4), .16, ("现", .3, 7, 4), ("炒", .28, 1, 3), ("现", .3, 7, 4), ("卖", 1.0, 7, 0)]),
+    "fruit": (31, 1.0, 270, [("水", .34, 1, 4), ("果", .5, 2, 5), ("篮", .9, 4, 7), .2, ("新", .3, 5, 5), ("鲜", .3, 5, 5), ("水", .28, 1, 3), ("果", .9, 3, -1)]),
 }
 
 
@@ -45,6 +54,16 @@ SUNG = {
     "少年结伴桥头走": [(.5, 71, 69), (1, 66, 71), (.5, 69, 71), (1.5, 74, 71, 69), (.5, 66, 69), (1, 69, 71), (3, 66, 64, 66, 69, 71, 69)],
     "回首已是几十秋": [(.5, 64, 69), (1, 62, 64), (.5, 62, 64), (1.5, 71, 69, 66), (.5, 64), (1, 66, 69), (3, 69, 71, 69, 66, 64, 62)],
 }
+
+# 公园亭子里那位大姐唱的两句，慢一点，就一把胡琴托着
+PAVILION_BEAT = .9
+PAVILION = {
+    "湖上清风荷叶香": [(.5, 66, 69), (1, 69, 66), (.5, 69), (1.5, 71, 69, 71), (.5, 66, 69), (1, 71, 69), (3, 69, 71, 69, 66, 64, 66)],
+    "一把胡琴坐西廊": [(.5, 69), (1, 64, 66), (.5, 66, 69), (1.5, 69, 66, 64), (.5, 62, 64), (1, 66, 64), (3, 64, 66, 69, 66, 64, 62)],
+}
+# 课间操喊的拍子：一拍一个字，平平地喊，末一个字往下落。songs/street.py 拿去配乐
+DRILL_BEAT = 60 / 116
+DRILL = ["一二三四五六七八", "二二三四五六七八", "三二三四五六七八", "四二三四五六七八"]
 
 
 def spans(sp, n):
@@ -171,12 +190,19 @@ def main(only=()):
         write_ogg(out / rel, z, 2.0)
         had[rel] = dict(seconds=round(len(z) / OUT_SR, 3), lufs=round(lufs(z), 1), peak=round(peak_db(z), 1), bytes=(out / rel).stat().st_size)
         print(rel, had[rel], flush=True)
-    if not only or "opera" in only:
-        home = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "tongsui" / "opera"
-        home.mkdir(parents=True, exist_ok=True)
-        for i, (words, notes) in enumerate(SUNG.items()):
-            line = [(c, q[0] * BEAT, *(q[1:] if len(q) > 2 else (q[1], q[1]))) for c, q in zip(words, notes)]
-            np.save(home / ("%d.npy" % i), resample_poly(shout(say(v, 47, line), 1.0, 440 / 2 ** (69 / 12), line, i, 5.0, .6), OUT_SR, SR))
+    home = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "tongsui"
+    for what, lines, beat, who in (("opera", SUNG, BEAT, 47), ("pavilion", PAVILION, PAVILION_BEAT, 41)):
+        if only and what not in only:
+            continue
+        (home / what).mkdir(parents=True, exist_ok=True)
+        for i, (words, notes) in enumerate(lines.items()):
+            line = [(c, q[0] * beat, *(q[1:] if len(q) > 2 else (q[1], q[1]))) for c, q in zip(words, notes)]
+            np.save(home / what / ("%d.npy" % i), resample_poly(shout(say(v, who, line), 1.0, 440 / 2 ** (69 / 12), line, i, 5.0, .6), OUT_SR, SR))
+    if not only or "drill" in only:
+        (home / "drill").mkdir(parents=True, exist_ok=True)
+        for i, words in enumerate(DRILL):
+            line = [(c, DRILL_BEAT, 4 if k % 4 == 0 else 2, 0 if k == 7 else 1) for k, c in enumerate(words)]
+            np.save(home / "drill" / ("%d.npy" % i), resample_poly(shout(say(v, 62, line), 1.0, 175, line, i, 6.0, 0), OUT_SR, SR))
     man = json.loads((out / "manifest.json").read_text())                       # 几份一起跑的时候后写的不盖掉先写的
     man["files"] = dict(sorted({**man["files"], **had}.items()))
     (out / "manifest.json").write_text(json.dumps(man, ensure_ascii=False, indent=1) + "\n")

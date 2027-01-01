@@ -316,7 +316,7 @@ func _step_spots(delta: float) -> void:
 			q["to"] = b
 		var to: Array = q.get("to", [0.0, OPEN_HZ])
 		if s.has("tune"):                              # 人家在唱、在弹：走近了，咱们的歌让开
-			tune = maxf(tune, float(s.tune) * v * (1.0 - smoothstep(float(s.near) * 1.5, far * 0.75, d)) * db_to_linear(float(q.loss)))
+			tune = maxf(tune, float(s.tune) * v * (1.0 - smoothstep(float(s.near) * 1.5, far * 0.55, d)) * db_to_linear(float(q.loss)))
 		var k := 1.0 - exp(-delta * 5.0)
 		q.loss = lerpf(float(q.loss), float(to[0]), k)
 		q.hz = exp(lerpf(log(float(q.hz)), log(float(to[1])), k))
@@ -446,7 +446,7 @@ static func _cuts(a: Vector2, b: Vector2, ay: float, by: float, p: Vector2, q: V
 
 # ---------------------------------------------------------------- 脚步、手上的活 ----
 
-## 脚底下是什么地：表里的框、路名，都不是就是柏油；房顶、楼梯是水泥
+## 脚底下是什么地：先看表里的框，再看是哪条路，下了道再看 floor_rest（公园的草地），都不是就是水泥
 func floor_at(at: Vector3) -> String:
 	if inside != "":
 		return table.insides[inside].floor
@@ -465,7 +465,12 @@ func floor_at(at: Vector3) -> String:
 			best = q[3]
 			if d <= 0.0 and best == "铁桥":
 				break
-	return table.floors.get(best, table.floors[""]) if near < 0.9 else "concrete"
+	if near < 0.9:
+		return table.floors.get(best, table.floors[""])
+	for b: Array in table.floor_rest:                 # 下了道：草地、沙坑边上
+		if _in(b, p):
+			return b[4]
+	return "concrete"
 
 
 func step(at: Vector3, run := false, kid := false, old := false) -> void:

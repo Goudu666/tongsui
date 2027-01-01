@@ -352,7 +352,7 @@ func aim_mark() -> Dictionary:
 	var to := spot_at(a.spot)
 	if city.me_at().distance_to(to) < 6.0:
 		return {}
-	var gate := Map.toward(Map.area_at(to))
+	var gate := Map.toward(Map.area_at(to), Map.flat(city.me.position), to)
 	if not gate.is_empty():
 		to = gate.mid                # 在别的块：先指着去那块的口子
 	return {"at": get_canvas_transform().affine_inverse() * _seen_at(Map.to3(to, 1.6)), "x": 0.0, "label": a.label}

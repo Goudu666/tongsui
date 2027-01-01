@@ -59,15 +59,23 @@ metro.arrived.connect(func(站): …)         # 坐到了；boarded 是关门开
 | --- | --- |
 | `metro3d.gd` | 总管：换站、开车、开关门、出入口、站里的光 |
 | `metro_kit.gd` | 搭法底子（接着 `town_kit.gd`）：自己亮的料、线路色、拱顶、灯箱、吊牌、碰撞 |
-| `metro_mural.gd` | 站厅东墙的大画：河、年画、风筝 |
+| `metro_mural.gd` | 站厅东墙的大画：河、年画、风筝；和站厅顶上吊着的一套：纸船、鲤鱼灯、沙燕，跟着画换 |
 | `metro_platform.gd`、`metro_hall.gd` | 站台、楼梯和站厅、通道 |
 | `metro_car.gd` | 车 |
 | `metro_folk.gd` | 站里七位、车上三位 |
 | `metro_ways.gd` | 地多高、哪儿能走 |
-| `town3d/metro_mouth.gd` | 街上的口子。放在街那边，因为街要用它，街不回头引用地铁站 |
+| `town3d/metro_mouth.gd` | 街上的口子（在街那边的目录里：街上各块都要摆它，街不引用站） |
 | `shaders/3d/metro_floor.gdshader` | 打蜡的地、瓷砖墙 |
 | `shaders/3d/metro_tunnel.gdshader` | 隧道壁 |
 | `shaders/3d/metro_hole.gdshader` | 街上往下去的楼梯 |
+
+**街上的口子分年代**，跟着 `town.era` 走：
+
+- `old`：八四年那种平顶小房子，房檐上立着红字、老站标。照的是文字记载（[澎湃：天津老地铁](https://www.thepaper.cn/newsDetail_forward_6860039)：新华路、营口道是普通平房，房檐上方红色楷书站名）【查到】；墙色、窗子、铁栅栏门是猜的，没找到能打开的照片。
+- `now`：玻璃雨篷。
+- `mil`：一号线停着重修，用 `Mouth.fence()` 拿铁皮围起来，写着「停运」。
+
+`{"深": 3.3}` 是门脸往里几米，没给就 6.6，最浅 3。挡人的盒子都在 5 米宽、台阶到后墙的占地里；只有写了 `"立牌": true` 的（公园）门边另立一根牌子，多占一米。平面图上「朝」多少度，转角是 `PI - deg_to_rad(朝)`。同一个站名搭过了，再叫就不搭。`entered()` 要量深浅，别忘了把 `Mouth.depth(spec)` 传进去。
 
 ## 几样做法
 

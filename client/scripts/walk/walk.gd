@@ -606,7 +606,7 @@ func _borders(delta: float) -> void:
 	if below != null or _travel:
 		return
 	var m := Map.crossed(Map.flat(me.position)) if me.climbing.is_empty() else {}
-	if not m.is_empty():
+	if not m.is_empty() and not (real() and _held() > 0 and not _i_lead()):      # 被真人牵着的不自己过：跟过去正落在线上，会两头来回弹
 		travel(m.to, m.land, m.face)
 		return
 	if me.climbing.is_empty() and not followed():
@@ -619,10 +619,10 @@ func _borders(delta: float) -> void:
 			return                # 我领着：TA 就在我边上，那台手机晚半步报来的不算
 		var was := _ta_in
 		_ta_in = Map.area_at(ta_at())
-		if was != _ta_in and _ta_in != Map.area:
-			if _held() > 0:        # 牵着我的那个过去了，我也过去
+		if _ta_in != Map.area:
+			if _held() > 0:        # 牵着我的那个过去了，我也过去；一回没跟上就接着跟
 				_follow_over()
-			else:
+			elif was != _ta_in:
 				hud.toast("TA 去了%s" % Map.AREAS[_ta_in]["名"], 5.0)
 	elif _ta_walks > 0.0:
 		_ta_walks -= delta
@@ -682,9 +682,15 @@ func _hop() -> void:
 	await _shut_eyes(0.0)
 
 
-## 跟到 TA 那一块去，落在 TA 身边
+## 跟到 TA 那一块去，落在 TA 身边。TA 报来的位置常常还在线上，那就落到口子里头那一步
 func _follow_over() -> void:
-	travel(_ta_in, ta_at(), me.face)
+	var at := ta_at()
+	var face: float = me.face
+	for m: Dictionary in Map.MOUTHS:
+		if m.to == _ta_in and at.distance_to(m.mid) < float(m.half) + 2.0:
+			at = m.land
+			face = m.face
+	travel(_ta_in, at, face)
 
 
 func _paper() -> Control:
@@ -1160,7 +1166,7 @@ func walk_to(p: Vector2) -> bool:
 		return true
 	var there := Map.area_at(p)
 	if there != Map.area:
-		var m := Map.toward(there)
+		var m := Map.toward(there, Map.flat(me.position), p)
 		if m.is_empty():
 			return false
 		_beyond = p

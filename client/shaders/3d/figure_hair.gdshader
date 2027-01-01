@@ -14,6 +14,7 @@ uniform vec3 shine = vec3(0.36, 0.50, 0.62);
 uniform float radius = 0.113;
 uniform float ring_w = 0.105;   // 亮带半宽（头半径）
 uniform vec2 sway = vec2(0.0);
+uniform vec4 thin = vec4(0.0);  // 秃顶那一圈：发根往头皮的颜色里化（rgb 头皮，a 化几成），不然从背后看是一排锯齿
 uniform vec3 shift = vec3(0.0); // 辫子的原点离头心多远
 
 varying float halo;
@@ -53,6 +54,10 @@ void fragment() {
 	// 束的边压一条暗，发根埋进里层
 	c = mix(c, dark, smoothstep(0.88 - aa, 0.88 + aa, u) * near * 0.5);
 	c = mix(c, dark, 0.45 * (1.0 - step(0.05, UV.y)));
+	if (thin.a > 0.0) {
+		float root = UV.y + 0.05 * sin(UV.x * 9.0 + tone * 40.0);
+		c = mix(c, thin.rgb, thin.a * (1.0 - smoothstep(0.12, 0.52, root)));
+	}
 	ALBEDO = FRONT_FACING ? c : dark;
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;

@@ -4,6 +4,7 @@ extends Node3D
 
 const Figure := preload("res://scripts/world3d/figure3d.gd")
 const Stage3D := preload("res://scripts/world3d/stage3d.gd")
+const Outfit := preload("res://scripts/world3d/folk_kit3d.gd")
 const NEAR := 18.0       ## 这么近才每帧动；再远隔几帧动一下
 const GONE := 30.0       ## 再远就不画
 const LIVE := ["huqin", "taiji", "dance", "water", "dig", "candy", "cheer", "garden"]      ## 这几样在 daily3d.gd 里单有一出，名单里照样写名字
@@ -243,6 +244,14 @@ const MORE := {"xuexiao": [
 
 const BY_AREA := {"hepan": WHO, "yangfang": WHO_YANGFANG, "zaoshi": WHO_ZAOSHI, "gongyuan": WHO_GONGYUAN}
 
+## 名单里这几位手上有具体的活：站在哪的那位 → [做什么, 活儿在哪（平面图 x、y、多高），一处或几处]。做法在 street_acts3d.gd
+const DOES := {
+	Vector2(-52.35, 60.15): ["scrub", [[-52.23, 60.82, 0.34]]],
+	Vector2(-21.35, 57.30): ["cut", [[-20.53, 57.37, 1.50]]],
+	Vector2(-61.15, 12.00): ["cut", [[-61.55, 12.77, 1.48]]],
+	Vector2(-85.05, 51.90): ["sit", []],      # 后胡同摘菜的：坐在小板凳上，不站着比划
+	Vector2(-2.75, 12.95): ["pour", [[-2.74, 12.54, 0.785], [-2.30, 12.54, 0.785]]],
+}
 const BODY := {"man": ["middle", 1.70], "worker": ["middle", 1.70], "uncle": ["old", 1.66], "woman": ["young", 1.60], "aunt": ["middle", 1.58], "granny": ["old", 1.50], "grandpa": ["old", 1.60], "boy": ["childhood", 1.15], "girl": ["childhood", 1.12]}
 
 ## 哪一块里站着谁；没写的块空着
@@ -278,7 +287,13 @@ func settle(season: String, area := "hepan") -> void:
 		if f.loop in LIVE:
 			f.live = f.loop
 			f.loop = "busy"
+		var does: Array = DOES.get(Vector2(w[3][0], w[3][1]), [])
+		if not does.is_empty():
+			f.loop = does[0]
+			place["mark"] = (does[1] as Array).map(func(at: Array) -> Vector3: return Basis(Vector3.UP, -f.rotation.y) * (Vector3(at[0], at[2], -float(at[1])) - f.position))
 		f.loop_t = float(people.size()) * 0.73
+		var plain: bool = kind == "worker" and f.loop in ["talk", "gaze", "", "read"]      # 收票的、邮递员、列车员：制服上不搭毛巾、不戴套袖
+		Outfit.dress(f, "" if plain else kind, who(area).slice(0, people.size()).filter(func(q: Array) -> bool: return q[0] == kind).size(), season)
 		for m: MeshInstance3D in f.find_children("*", "MeshInstance3D", true, false):      # 十六米外眼睛只有一两个点，五官这几件就不画了
 			if str(m.name) in ["lash", "brow", "iris", "white", "line"]:
 				m.visibility_range_end = 16.0
@@ -303,6 +318,5 @@ func walk_to(delta: float, me: Vector3, eye := Vector3.INF) -> void:
 			continue
 		var skip := 1 if d < NEAR else 3
 		if (_n + i) % skip == 0:
-			f.loop_t += delta * skip
 			f.animate(delta * skip)
 

@@ -184,7 +184,7 @@ func _dance(p: Dictionary, t: float, dir: int) -> void:
 	var b := clock * bps
 	var i := int(floor(b)) % 8
 	var u: float = b - floor(b)
-	var hit := 1.0 - pow(1.0 - u, 3.0)
+	var hit := smoothstep(0.0, 0.62, u) if f.look.get("street", false) else 1.0 - pow(1.0 - u, 3.0)      # 街上跟前看，起手慢一点，不然一拍一抽
 	var side := [1.0, 1.0, -1.0, -1.0, 1.0, -1.0, 1.0, -1.0][i] as float
 	var last := [-1.0, 1.0, 1.0, -1.0, -1.0, 1.0, -1.0, 1.0][i] as float
 	var w := lerpf(last, side, hit)
@@ -193,26 +193,25 @@ func _dance(p: Dictionary, t: float, dir: int) -> void:
 	p.x = 0.052 * H * w
 	p.hips = Vector3(0, 0.18 * w, -0.13 * w)
 	var step := sin(PI * clampf(u / 0.55, 0.0, 1.0))
-	_feet(p, 1.05 + 0.20 * absf(w), 0.03 + 0.05 * dip, 0.55 * step if side < 0.0 else 0.0, 0.55 * step if side > 0.0 else 0.0)
+	_feet(p, 1.20 if f.look.get("street", false) else 1.05 + 0.20 * absf(w), 0.03 + 0.05 * dip, 0.55 * step if side < 0.0 else 0.0, 0.55 * step if side > 0.0 else 0.0)
 	_add(p, "spine", Vector3(-0.03, -0.10 * w, 0.10 * w))
 	_add(p, "chest", Vector3(-0.02, -0.14 * w, 0.07 * w))
 	_add(p, "neck", Vector3(0.04 * dip, 0.06 * w, -0.05 * w))
 	_add(p, "head", Vector3(0.03 * dip, 0, 0.09 * w))
 	var kind := i / 2
+	var flip := hit if i == 2 else (1.0 - hit if i == 4 else float(kind == 1))      # 第二个八拍的头两拍换边举手，跟着拍子换过去，不一下子闪到对边
 	for sg: float in [1.0, -1.0]:
 		var n := "l" if sg > 0.0 else "r"
-		if kind == 3:
-			# 拍手：左上、右上
-			var at: Vector3 = f._on_chest(Vector3((0.10 * side + sg * lerpf(0.10, 0.008, hit)) * H, 0.10 * H, 0.15 * H))
-			f._hand(p, sg, at, Vector3(-sg * 0.15, 0.95, 0.25), Vector3(-sg, 0, 0), Vector3(sg, -0.8, 0), "palm", "flat")
-			continue
 		var up := 0.5 + 0.5 * w * sg
-		if kind == 1:
-			up = 1.0 - up
+		up = lerpf(up, 1.0 - up, flip)
 		p["sh_" + n] = Vector3(-0.25, 0.15, sg * lerpf(0.42, 2.15, up))
 		p["el_" + n] = Vector3(-lerpf(0.95, 0.40, up), 0, sg * 0.1)
 		p["hand_" + n] = Vector3(-0.10 + 0.30 * sin(b * PI), sg * 0.8 * up, sg * 0.20 * cos(b * PI))
 		p["grip_" + n] = "open" if young else "soft"
+		if kind == 3:
+			# 拍手：左上、右上。两拍里头一拍收过去，末一拍再放开，中间不断
+			var at: Vector3 = f._on_chest(Vector3((0.10 * w + sg * (0.008 + 0.092 * (1.0 - hit))) * H, 0.10 * H, 0.15 * H))
+			f._hand(p, sg, at, Vector3(-sg * 0.15, 0.95, 0.25), Vector3(-sg, 0, 0), Vector3(sg, -0.8, 0), "palm", "flat", smoothstep(0.0, 0.42, u) if i == 6 else 1.0 - smoothstep(0.58, 1.0, u))
 	p.smile = 0.85
 	p.happy = 0.45 if _girl() else 0.25
 	p.open = 0.20 + 0.15 * dip

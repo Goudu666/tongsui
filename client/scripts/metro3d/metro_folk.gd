@@ -44,11 +44,11 @@ func settle(list: Array, season := "autumn") -> void:
 		f.place = (w[6] as Dictionary).merged({"yaw": 0.0})
 		f.loop = str(w[5])
 		f.loop_t = float(people.size()) * 0.73
+		Folk.Outfit.dress(f, kind, list.slice(0, people.size()).filter(func(q: Array) -> bool: return q[0] == kind).size() + 1, season)
 		for m: MeshInstance3D in f.find_children("*", "MeshInstance3D", true, false):
 			m.visibility_range_end = 14.0 if str(m.name) in ["lash", "brow", "iris", "white", "line"] else GONE
 		people.append(f)
 		for i in 30:
-			f.loop_t += 0.05
 			f.animate(0.05)
 
 
@@ -62,5 +62,4 @@ func walk_to(delta: float, me: Vector3, eye := Vector3.INF) -> void:
 		f.visible = d < GONE and (eye == Vector3.INF or Vector2(eye.x - at.x, eye.z - at.z).length() > 1.5)
 		if f.visible and (_n + i) % (1 if d < NEAR else 3) == 0:
 			var k := 1.0 if d < NEAR else 3.0
-			f.loop_t += delta * k
 			f.animate(delta * k)

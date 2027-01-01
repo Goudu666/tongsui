@@ -76,6 +76,13 @@
    "peak": -4.0,
    "bytes": 11641
   },
+  "amb/bees.ogg": {
+   "seconds": 7.0,
+   "lufs": -31.0,
+   "peak": -11.0,
+   "loop": true,
+   "bytes": 56054
+  },
   "amb/bell_a.ogg": {
    "seconds": 1.05,
    "lufs": -16.4,
@@ -174,6 +181,24 @@
    "lufs": -22.0,
    "peak": -7.6,
    "bytes": 18528
+  },
+  "amb/canary_a.ogg": {
+   "seconds": 2.6,
+   "lufs": -22.0,
+   "peak": -6.4,
+   "bytes": 20280
+  },
+  "amb/canary_b.ogg": {
+   "seconds": 1.15,
+   "lufs": -22.0,
+   "peak": -16.3,
+   "bytes": 10519
+  },
+  "amb/canary_c.ogg": {
+   "seconds": 1.45,
+   "lufs": -22.0,
+   "peak": -12.1,
+   "bytes": 12906
   },
   "amb/cart_wheel.ogg": {
    "seconds": 4.9,
@@ -333,6 +358,84 @@
    "loop": true,
    "bytes": 216331
   },
+  "amb/cry_cloth.ogg": {
+   "seconds": 4.85,
+   "lufs": -20.7,
+   "peak": -4.0,
+   "bytes": 37488
+  },
+  "amb/cry_egg.ogg": {
+   "seconds": 4.15,
+   "lufs": -21.4,
+   "peak": -4.0,
+   "bytes": 32219
+  },
+  "amb/cry_ferry.ogg": {
+   "seconds": 4.94,
+   "lufs": -20.5,
+   "peak": -4.0,
+   "bytes": 37985
+  },
+  "amb/cry_fish.ogg": {
+   "seconds": 3.76,
+   "lufs": -24.2,
+   "peak": -4.0,
+   "bytes": 28695
+  },
+  "amb/cry_gaba.ogg": {
+   "seconds": 4.09,
+   "lufs": -18.4,
+   "peak": -4.0,
+   "bytes": 32092
+  },
+  "amb/cry_junk.ogg": {
+   "seconds": 5.2,
+   "lufs": -20.1,
+   "peak": -4.0,
+   "bytes": 40549
+  },
+  "amb/cry_knife.ogg": {
+   "seconds": 5.215,
+   "lufs": -20.2,
+   "peak": -4.0,
+   "bytes": 39585
+  },
+  "amb/cry_peep_a.ogg": {
+   "seconds": 4.37,
+   "lufs": -19.8,
+   "peak": -4.0,
+   "bytes": 33896
+  },
+  "amb/cry_peep_b.ogg": {
+   "seconds": 4.25,
+   "lufs": -20.2,
+   "peak": -4.0,
+   "bytes": 33712
+  },
+  "amb/cry_radish.ogg": {
+   "seconds": 4.84,
+   "lufs": -21.8,
+   "peak": -4.0,
+   "bytes": 37054
+  },
+  "amb/cry_ring.ogg": {
+   "seconds": 4.64,
+   "lufs": -19.2,
+   "peak": -4.0,
+   "bytes": 35506
+  },
+  "amb/cry_tang.ogg": {
+   "seconds": 4.03,
+   "lufs": -21.4,
+   "peak": -4.0,
+   "bytes": 31150
+  },
+  "amb/cry_tea.ogg": {
+   "seconds": 5.025,
+   "lufs": -21.1,
+   "peak": -4.0,
+   "bytes": 38509
+  },
   "amb/dish_a.ogg": {
    "seconds": 0.955,
    "lufs": -21.4,
@@ -362,6 +465,12 @@
    "lufs": -24.3,
    "peak": -7.2,
    "bytes": 7612
+  },
+  "amb/drum_toy.ogg": {
+   "seconds": 2.25,
+   "lufs": -21.8,
+   "peak": -4.0,
+   "bytes": 21225
   },
   "amb/duck_a.ogg": {
    "seconds": 1.8,
@@ -488,6 +597,12 @@
    "peak": -14.7,
    "loop": true,
    "bytes": 166732
+  },
+  "amb/gate_iron.ogg": {
+   "seconds": 1.521,
+   "lufs": -22.1,
+   "peak": -4.1,
+   "bytes": 16068
   },
   "amb/guitar_try_a.ogg": {
    "seconds": 2.8,
@@ -617,6 +732,19 @@
    "peak": -4.1,
    "bytes": 33162
   },
+  "amb/hull_creak.ogg": {
+   "seconds": 2.7,
+   "lufs": -25.0,
+   "peak": -7.5,
+   "bytes": 23689
+  },
+  "amb/hull_lap.ogg": {
+   "seconds": 12.5,
+   "lufs": -31.0,
+   "peak": -5.9,
+   "loop": true,
+   "bytes": 85730
+  },
   "amb/ice_a.ogg": {
    "seconds": 1.2,
    "lufs": -22.0,
@@ -640,6 +768,13 @@
    "lufs": -21.4,
    "peak": -5.1,
    "bytes": 24190
+  },
+  "amb/kettle_big.ogg": {
+   "seconds": 7.5,
+   "lufs": -31.0,
+   "peak": -8.1,
+   "loop": true,
+   "bytes": 67800
   },
   "amb/kettle_steam.ogg": {
    "seconds": 4.07,
@@ -739,6 +874,13 @@
    "lufs": -22.9,
    "peak": -4.1,
    "bytes": 9877
+  },
+  "amb/market_din.ogg": {
+   "seconds": 13.5,
+   "lufs": -31.0,
+   "peak": -13.4,
+   "loop": true,
+   "bytes": 100074
   },
   "amb/metro_door_open.ogg": {
    "seconds": 1.6,
@@ -893,6 +1035,25 @@
    "loop": true,
    "bytes": 128581
   },
+  "amb/opera_gongs_a.ogg": {
+   "seconds": 6.9,
+   "lufs": -19.3,
+   "peak": -4.0,
+   "bytes": 55007
+  },
+  "amb/opera_gongs_b.ogg": {
+   "seconds": 7.86,
+   "lufs": -17.8,
+   "peak": -4.0,
+   "bytes": 58616
+  },
+  "amb/opera_song.ogg": {
+   "seconds": 48.0,
+   "lufs": -18.6,
+   "peak": -4.0,
+   "loop": true,
+   "bytes": 375120
+  },
   "amb/pa_bus.ogg": {
    "seconds": 3.081,
    "lufs": -15.0,
@@ -911,6 +1072,12 @@
    "peak": -3.3,
    "loop": true,
    "bytes": 193413
+  },
+  "amb/peep_gongs.ogg": {
+   "seconds": 7.66,
+   "lufs": -18.2,
+   "peak": -4.0,
+   "bytes": 63396
   },
   "amb/pencil_a.ogg": {
    "seconds": 2.2,
@@ -953,6 +1120,13 @@
    "lufs": -26.2,
    "peak": -8.9,
    "bytes": 21913
+  },
+  "amb/pinwheel.ogg": {
+   "seconds": 9.3,
+   "lufs": -31.0,
+   "peak": -11.4,
+   "loop": true,
+   "bytes": 115152
   },
   "amb/pipe.ogg": {
    "seconds": 2.4,
@@ -1049,6 +1223,18 @@
    "lufs": -21.4,
    "peak": -3.9,
    "bytes": 23058
+  },
+  "amb/ring_a.ogg": {
+   "seconds": 0.59,
+   "lufs": -24.0,
+   "peak": -8.2,
+   "bytes": 7660
+  },
+  "amb/ring_b.ogg": {
+   "seconds": 0.6,
+   "lufs": -24.0,
+   "peak": -6.7,
+   "bytes": 8025
   },
   "amb/rink_roll.ogg": {
    "seconds": 21.0,
@@ -1162,6 +1348,12 @@
    "lufs": -22.0,
    "peak": -5.7,
    "bytes": 14039
+  },
+  "amb/ship_bell.ogg": {
+   "seconds": 2.804,
+   "lufs": -21.0,
+   "peak": -5.3,
+   "bytes": 24270
   },
   "amb/shutter.ogg": {
    "seconds": 0.32,
@@ -1277,6 +1469,25 @@
    "loop": true,
    "bytes": 168485
   },
+  "amb/sugar_a.ogg": {
+   "seconds": 2.0,
+   "lufs": -25.0,
+   "peak": -10.8,
+   "bytes": 18168
+  },
+  "amb/sugar_b.ogg": {
+   "seconds": 1.5,
+   "lufs": -26.0,
+   "peak": -11.0,
+   "bytes": 14198
+  },
+  "amb/swing_creak.ogg": {
+   "seconds": 5.1,
+   "lufs": -31.0,
+   "peak": -15.5,
+   "loop": true,
+   "bytes": 25443
+  },
   "amb/tank_air.ogg": {
    "seconds": 23.7,
    "lufs": -28.0,
@@ -1333,6 +1544,12 @@
    "peak": -6.3,
    "bytes": 29075
   },
+  "amb/tea_pour.ogg": {
+   "seconds": 6.8,
+   "lufs": -24.0,
+   "peak": -4.7,
+   "bytes": 63994
+  },
   "amb/thump_up.ogg": {
    "seconds": 0.634,
    "lufs": -25.5,
@@ -1350,6 +1567,12 @@
    "lufs": -19.1,
    "peak": -4.2,
    "bytes": 90880
+  },
+  "amb/tower_bell.ogg": {
+   "seconds": 10.212,
+   "lufs": -18.0,
+   "peak": -4.2,
+   "bytes": 87856
   },
   "amb/tractor.ogg": {
    "seconds": 6.0,
@@ -1375,6 +1598,18 @@
    "lufs": -21.6,
    "peak": -10.7,
    "bytes": 79603
+  },
+  "amb/tub_a.ogg": {
+   "seconds": 2.0,
+   "lufs": -23.0,
+   "peak": -10.5,
+   "bytes": 18670
+  },
+  "amb/tub_b.ogg": {
+   "seconds": 1.9,
+   "lufs": -23.0,
+   "peak": -8.4,
+   "bytes": 18185
   },
   "amb/vent_lab.ogg": {
    "seconds": 16.0,

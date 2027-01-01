@@ -14,7 +14,7 @@ func old_street() -> void:
 	_photo()
 	_bathhouse()
 	_south_wall()
-	_back_yard()
+	_shop_back_yard()
 	_alley_east()
 	_closing()
 	_old_road()
@@ -482,7 +482,7 @@ func _watch_stall() -> void:
 # ---------------------------------------------------------------- 墙后头
 
 ## 二层小楼朝老街那面挑出来的竹竿；三号楼后院：从房顶上往下看，也得是个有人过日子的院子
-func _back_yard() -> void:
+func _shop_back_yard() -> void:
 	var o := lot_of("二层小楼（房顶能走）")
 	at(o.at, o.yaw, func() -> void:
 		side(o.long, o.deep, 2 if absf(float(o.yaw)) < 1.0 else 0, func(w: float) -> void:

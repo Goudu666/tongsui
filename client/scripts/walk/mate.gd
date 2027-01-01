@@ -8,6 +8,7 @@ const Walker := preload("res://scripts/walk/walker.gd")
 
 var mode := "wander"          ## wander 自己逛 / come 过来 / stay 在跟前待着 / lead 领着走 / after 跟着翻
 var pilot: RefCounted
+var tall := false             ## 在有楼梯的地方（地铁站）：不在一层也照样跟过来
 var _wait := 1.0
 var _ask := 0.0
 var _climb := []
@@ -47,7 +48,7 @@ func after(c: Dictionary, fwd: bool, ta: CharacterBody3D) -> void:
 func tick(me: CharacterBody3D, ta: CharacterBody3D, delta: float) -> Vector2:
 	_wait -= delta
 	var gap: float = Vector2(me.position.x - ta.position.x, me.position.z - ta.position.z).length()
-	var level := absf(me.position.y - ta.position.y) < 1.0
+	var level := tall or absf(me.position.y - ta.position.y) < 1.0
 	match mode:
 		"after":
 			if _wait > 0.0:

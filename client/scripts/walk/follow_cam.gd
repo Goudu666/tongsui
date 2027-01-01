@@ -25,6 +25,7 @@ var _ball := SphereShape3D.new()
 var _h := 1.0
 var _lift := 0.0
 var _d := 3.4
+var _long := 3.4                  ## 这会儿打算退多远：平时就是 _d，抬高了看短一点
 var _aim := INF                   ## 做事的时候要转到哪个方向；INF 是不用转
 
 
@@ -47,8 +48,23 @@ func snap(w: Node3D) -> void:
 	pitch = 0.06
 	_h = w.cam()[0]
 	_d = w.cam()[1]
+	_long = _d
 	_free = 9.0
 	_aim = INF
+
+
+## 刚落脚：正后方要是贴着墙，就从宽敞的那一侧看。aside 是从口子里出来：身后就是门框，先从斜里看，人和站名都在画面里
+func settle(w: Node3D, aside := false) -> void:
+	var space := get_world_3d().direct_space_state
+	var hub := w.position + Vector3.UP * _h
+	var best := -1.0
+	for a: float in [1.0, -1.0, 1.35, -1.35, 0.7, -0.7] if aside else [0.0, 0.5, -0.5, 0.9, -0.9]:
+		var room := _sweep(space, hub, _back(w.face + a, pitch) * _d)
+		if room > best + 0.08:
+			best = room
+			yaw = wrapf(w.face + a, -PI, PI)
+	_lift = 0.0
+	pull = best
 
 
 func track(w: Node3D, delta: float, held := false) -> void:
@@ -108,7 +124,9 @@ func track(w: Node3D, delta: float, held := false) -> void:
 	var over := _sweep(space, hub, _back(yaw, OVER) * _d) if not low and (free < 0.8 or _lift > 0.0) else 0.0
 	_lift = move_toward(_lift, 1.0 if over > free + 0.12 and free < (0.75 if _lift > 0.0 else 0.6) else 0.0, delta * 2.4)
 	var tilt := lerpf(pitch, maxf(pitch, OVER), smoothstep(0.0, 1.0, _lift))
-	var go := _back(yaw, tilt) * _d
+	# 抬起来以后别退到屋顶上头去，不然底下半个画面都是瓦：退到墙跟前就够了，人还装得下
+	_long = lerpf(_long, lerpf(_d, clampf(free * _d * 1.45, minf(3.0, _d), _d), _lift), 1.0 - exp(-delta * 5.0))
+	var go := _back(yaw, tilt) * minf(_long, _d)
 	if _lift > 0.0:
 		free = _sweep(space, hub, go)
 	pull = minf(free, lerpf(pull, free, 1.0 - exp(-delta * (30.0 if free < pull else 2.6))))
@@ -116,7 +134,7 @@ func track(w: Node3D, delta: float, held := false) -> void:
 	eye.y = maxf(eye.y, body.y + 0.30)
 	position = eye
 	look_at(hub - go.normalized() * 2.2, Vector3.UP)
-	close = pull * _d < 0.85
+	close = pull * minf(_long, _d) < 0.85
 
 
 static func _back(y: float, p: float) -> Vector3:
@@ -128,7 +146,7 @@ func _sweep(space: PhysicsDirectSpaceState3D, from: Vector3, go: Vector3) -> flo
 	q.shape = _ball
 	q.transform = Transform3D(Basis.IDENTITY, from)
 	q.motion = go
-	q.collision_mask = 1
+	q.collision_mask = 1 | 16          # 墙、坡顶（city.gd 的 HIT、EAVES）
 	return space.cast_motion(q)[0]
 
 

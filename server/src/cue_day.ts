@@ -175,7 +175,7 @@ function cueHintsWork(s: LifeState, c: Content): CueHint[] {
       if (g) groups[g] = true;
       var z = cueZones(s, c, e, r).filter(function (x) {
         var sc = lifeAt(lifeMapIndex(c).scenes, x.scene);
-        return !used[x.id] && (r ? [r] : ROLES).every(function (y) { return !worldSceneLock(s, c, sc, y) && !birthZoneShut(s, x, y) && !!sc.far === outsideFar(s, c, y); });
+        return !used[x.id] && townWalks(s, c, x.id) && (r ? [r] : ROLES).every(function (y) { return !worldSceneLock(s, c, sc, y) && !birthZoneShut(s, x, y) && !!sc.far === outsideFar(s, c, y); });
       })[0];
       if (!z) continue;
       var lack = cueLack(s, c, r, e.cue!.need);

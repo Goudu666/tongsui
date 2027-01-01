@@ -9,6 +9,8 @@ interface Actor {
   c?: [number, number, number, number];
   /** 在城的哪一块（城图「场景」的 id）：两块里的人谁也看不见谁 */
   b?: string;
+  /** 在地铁站里（b 那一块的站）：[东, 高, 南, 朝哪, 几号线, 车在干什么, 停哪一侧, 这一趟第几秒, 车听不听这台的]。站里自己的坐标，规则不看，原样给对面那台 */
+  u?: number[];
 }
 
 interface CityState {
@@ -27,6 +29,13 @@ function cityMove(s: LifeState, role: Role, c: any, b?: any): boolean {
   a.c = [cityRound(c[0]), cityRound(c[1]), cityRound(c[2]), cityRound(c[3])];
   if (typeof b === "string" && /^[a-z]{1,16}$/.test(b) && a.b !== b) { a.b = b; cityArrive(s, role, b); }
   return true;
+}
+
+/** 站里的那几个数：没带就是在街上 */
+function cityUnder(a: Actor | null | undefined, u: any): void {
+  if (!a) return;
+  if (Array.isArray(u) && u.length === 9 && u.every(function (v: any) { return typeof v === "number" && isFinite(v) && Math.abs(v) <= 1000; })) a.u = u.map(cityRound);
+  else delete a.u;
 }
 
 /** 头一回踏进哪一块，记一笔。最多记三十块，坏数据撑不大存档 */
@@ -57,7 +66,7 @@ function cityStand(s: LifeState, c: Content, role: Role): void {
 }
 
 function cityForget(a: Actor | null | undefined): void {
-  if (a) { delete a.c; delete a.b; }
+  if (a) { delete a.c; delete a.b; delete a.u; }
 }
 
 /** 收一条带位置的 MOVE。被牵着的那个也报（TA 跟在哪儿由自己那台算），只是不拿它挪老点位；一个人过的，电脑陪着的 TA 走到哪儿由这台替他报（t） */
@@ -65,6 +74,7 @@ function cityHear(state: LifelineMatch, role: Role, body: any): void {
   var life = state.record.life!, you = lifeOther(role), a = life.world && life.world.actors[role];
   if (body.c === undefined) { if (typeof body.x === "number" && !walkProxy(state, role)) { cityForget(a); if (state.record.solo === you) cityForget(life.world && life.world.actors[you]); } return; } // 换回横版的客户端接着过：照旧按横版的远近算。替着走的（pal.ts）发来的不算
   if (cityMove(life, role, body.c, body.b) && !walkHeld(state, role)) cityStand(life, CONTENT, role);
+  cityUnder(a, body.u);
   if (life.world) cityOf(life).hand = !!(state.walk && state.walk.pair);
   if (life.world && typeof body.sky === "string" && /^[a-z]{1,16}$/.test(body.sky)) cityOf(life).sky = body.sky;
   if (body.t !== undefined && state.record.solo === you) cityMove(life, you, body.t, body.tb);

@@ -9,6 +9,8 @@ const Walker := preload("res://scripts/walk/walker.gd")
 const Cam := preload("res://scripts/walk/follow_cam.gd")
 const CityMap := preload("res://scripts/walk/city_map.gd")
 const RIDES := {"公交": "res://audio/sfx/act_bus.ogg", "地铁": "res://audio/sfx/work_train.ogg", "渡船": "res://audio/sfx/act_bus.ogg"}
+const Below := preload("res://scripts/walk/below.gd")
+const Notes := preload("res://scripts/walk/notes.gd")
 const LifeTime := preload("res://scripts/ui/life_time.gd")
 const Link := preload("res://scripts/walk/link.gd")
 const Mate := preload("res://scripts/walk/mate.gd")
@@ -41,6 +43,7 @@ const CLOCK := [930.0, 1062.0, 1260.0]      ## 下午、傍晚、夜里：几点
 const HAZE := [Color("#dfe2cf"), Color("#d8895a"), Color("#2c2c58")]      ## 灰盒子远了化成什么颜色
 
 const KEEP := 1                   ## 走过的块留几块没拆：往回走不用再搭
+const AHEAD := 34.0              ## 离口子这么近就先搭那头
 const DARK := 0.25                ## 过口子黑下去、亮起来各多少秒
 
 signal leaving(area: String)      ## 要换块了，离开的是这一块：手上的事该停了
@@ -67,7 +70,13 @@ var on := false                   ## 街铺好了没有
 var rules: RefCounted = null      ## 规则（rules.gd）：投胎、爱好、街坊、存档都从这儿来；只试走的时候是 null
 var hold := false                 ## 弹着卡、正演着什么：先别走
 var ta_goal := {}                 ## 电脑陪着的 TA 这会儿在哪、忙什么：{at 城图上, loop, face?}；空的就跟平常一样逛
-var ta_net := {}                  ## 对面真人的位置：{at, high, face, t}（rules 里来的）
+var scouting := DisplayServer.get_name() != "headless" and not OS.has_feature("web")      ## 走近口子先搭那头（_scout）：网页没有后台线程，没有画面的那套显卡不认后台来的网格
+var _scout_t := 0.0
+var dry_year := 1995              ## 没接规则的时候当哪一年
+var _idle := 0.0                  ## 街该换年代了，人闲着几秒了
+var _next := {}                   ## 后台搭着的那一块：{area, city, street, task}
+var ta_deep := {}                 ## 对面真人在地铁站里：below.gd 的 heard()；在街上是空的
+var ta_net := {}                  ## 对面真人的位置：{at 在这儿站哪（站里是站的坐标）, town 在城图上哪儿, high, face}（rules 里来的）
 var chat := {}                    ## 谁头上冒一句：{谁: {text, left 还留几秒}}
 var deeds: Node = null            ## 城里能做的事（deeds/deeds.gd）：自己摆、自己画，这边只在三处叫它
 var ears: Node = null             ## 街上的声音、歌、脚步（audio/town_sound.gd）：每帧告诉它人在哪、几点、什么天
@@ -78,6 +87,11 @@ var _old: Array = []              ## 留着没拆的块：[id, [city, street, cr
 var _shade := 0.0                 ## 过口子那一下多黑
 var _blink := 0
 var _travel := false              ## 正在过口子
+var notes := Notes.new()          ## 今天哪儿有事（notes.gd），只有接着正式规则的时候有字
+var below: Node3D = null          ## 在地铁站里（below.gd），不在是空的
+var ta_below := false             ## TA 跟着下来了
+var _metro: Node3D = null         ## 搭过的那座站，留着下回用
+var _when := [720.0, ""]          ## 规则的钟：几点、什么天
 var _ta_in := ""                  ## TA 在哪一块
 var map_page: Control = null      ## 开着的地图
 var _been: Array = []
@@ -140,6 +154,7 @@ func _ready() -> void:
 	_pilot = Pilot.new(city)
 	folk = Folk.new()
 	air.world.add_child(folk)
+	air.world.add_child(notes)
 	folk.build(city)
 	cam = Cam.new()
 	air.world.add_child(cam)
@@ -188,6 +203,14 @@ func _ready() -> void:
 
 ## 把 Map.area 那一块搭出来：碰撞和寻路、画好的街、街上站着的几位
 func _lay() -> void:
+	_year = year()
+	var era := Map.look_of(_year)
+	for q: Array in _old.filter(func(q: Array) -> bool: return q[1][1].dated != era):      # 收着的还是上一个年代的样子：不要了
+		_old.erase(q)
+		for n: Node in q[1]:
+			n.free()
+	if not _next.is_empty() and _next.street.dated != era:
+		_drop_next()
 	for q: Array in _old:
 		if q[0] == Map.area:
 			_old.erase(q)
@@ -198,14 +221,85 @@ func _lay() -> void:
 				air.world.add_child(n)
 			air.town = street
 			return
-	city = City.new()
-	air.world.add_child(city)
-	city.build()
-	street = Street.lay(city)
+	if _next.get("area", "") == Map.area:
+		city = _next.city
+		street = _next.street
+		_next = {}
+		air.world.add_child(city)
+		air.world.add_child(street)
+		street.tell(city)
+	else:
+		city = City.new()
+		air.world.add_child(city)
+		city.build()
+		street = Street.lay(city, era)
 	air.town = street
 	crowd = Crowd.new()
 	air.world.add_child(crowd)
-	crowd.settle("summer", Map.area)
+	crowd.settle("summer", Map.area, era)      # 街坊也跟着年代换人换衣裳
+
+
+## 离哪个口子近了，就在后台先把那头的街搭上：走过去的时候只黑一下，不用干等（头一回搭一块，电脑上都要三秒）
+func _scout(delta: float) -> void:
+	_scout_t -= delta
+	if _scout_t > 0.0 or below != null or not scouting:
+		return
+	_scout_t = 0.5
+	var era := Map.look_of(_year)
+	var here_ := Map.flat(me.position)
+	var to := Map.area if stale() else ""        # 换年代了：先搭眼下这一块的新样子
+	var d := AHEAD
+	for m: Dictionary in Map.MOUTHS if to == "" else []:
+		if not m.shut and here_.distance_to(m.mid) < d:
+			d = here_.distance_to(m.mid)
+			to = m.to
+	if to == "" or _next.get("area", "") == to and _next.street.dated == era or _old.any(func(q: Array) -> bool: return q[0] == to and q[1][1].dated == era) or not _next.is_empty() and not _ready_next():
+		return
+	_drop_next()
+	while not _old.is_empty():     # 一共只留两块：脚下的，和马上要去的
+		for n: Node in _old.pop_front()[1]:
+			n.free()
+	var was := Map.area
+	Map.area = to                  # 灰盒子和要抄的那几样得照那一块问，一眨眼的事；费时的是铺街
+	var c := City.new()
+	c.build()
+	var s := Street.plan_for(c, era)
+	Map.area = was
+	_next = {"area": to, "city": c, "street": s, "task": WorkerThreadPool.add_task(s.build_town.bind("summer"), false, "街")}
+
+
+## 脚下这条街还是上一个年代的样子
+func stale() -> bool:
+	return below == null and street.dated != Map.look_of(_year)
+
+
+## 换年代：人闲着、手上没事，那头也搭好了，就黑半秒换上，人和 TA 还站在原地。一辈子最多两回
+func _turn_era(delta: float) -> void:
+	_idle = _idle + delta if stale() and not hold and map_page == null and not menu.visible and me.climbing.is_empty() and me.working.is_empty() and me.velocity.length() < 0.1 else 0.0
+	if _idle > 1.5 and (not scouting or _next.get("area", "") == Map.area and _ready_next()):
+		_idle = 0.0
+		travel(Map.area, Map.flat(me.position), me.face)
+
+
+func _ready_next() -> bool:
+	return _next.is_empty() or _next.has("done") or WorkerThreadPool.is_task_completed(_next.task)
+
+
+func _drop_next() -> void:
+	if _next.is_empty():
+		return
+	while not _ready_next():       # 它搭着搭着要等画面这边应一声：干等就两头都不动了
+		RenderingServer.force_sync()
+		OS.delay_msec(2)
+	if not _next.has("done"):
+		WorkerThreadPool.wait_for_task_completion(_next.task)
+	_next.city.free()
+	_next.street.free()
+	_next = {}
+
+
+func _exit_tree() -> void:
+	_drop_next()
 
 
 ## 换到另一块：to 哪一块，at 落在哪（城图上），face 脸朝哪。TA 跟着的一块儿过去
@@ -217,14 +311,17 @@ func travel(to: String, at: Vector2, face: float, how := "") -> void:
 	me.rest()
 	_pilot.stop()
 	hud.ride = how
-	var along: bool = ta.visible and _ta_in == Map.area and (_held() > 0 or ta_goal.is_empty() and not _real() and opts.mate == 0 and me.position.distance_to(ta.position) < 9.0)
+	var along := _along()
 	await _shut_eyes(1.0)
-	if to != Map.area:
-		var was := Map.area
-		var nodes := [city, street, crowd]
-		for n: Node in nodes:
-			air.world.remove_child(n)
-		_old.append([was, nodes])
+	var turned := to == Map.area and stale()
+	var risen := below != null
+	if to != Map.area or below != null or turned:
+		if _next.get("area", "") == to:
+			while not _ready_next():      # 还差一点没搭完。不能卡着等：那头要画面这边应一声才往下走
+				await get_tree().process_frame
+			WorkerThreadPool.wait_for_task_completion(_next.task)
+			_next.done = true             # 收过的活儿不能再问：年代正好也变了，_lay 里会接着丢掉它
+		_clear_out()
 		Map.area = to
 		_lay()
 		while _old.size() > KEEP:
@@ -233,10 +330,18 @@ func travel(to: String, at: Vector2, face: float, how := "") -> void:
 		for p: RefCounted in [_pilot, mate.pilot]:
 			p.city = city
 		folk.build(city)
+		if below != null:
+			below = null
+			ta_below = false
+			mate.tall = false
+			if rules != null:
+				clock(_when[0], _when[1])
 	me.jump(Map.to3(city.near(at)))
 	me.face = face
 	cam.snap(me)
-	if along:
+	if turned:
+		pass                      # 还是这条街，只换了样子：TA 站着没动
+	elif along:
 		ta.jump(Map.to3(city.near(at + Vector2.from_angle(face) * 0.9)))
 		ta.face = face
 		_ta_in = to
@@ -258,26 +363,131 @@ func travel(to: String, at: Vector2, face: float, how := "") -> void:
 		await get_tree().create_timer(1.1).timeout       # 车上这一会儿：听见它开
 	_travel = false
 	_know(to)
-	hud.toast(str(Map.AREAS[to]["名"]))
+	hud.toast("街上换了样子" if turned else str(Map.AREAS[to]["名"]))
 	arrived.emit(to)
 	var on_to := _beyond
 	for i in 20 if on_to.is_finite() else 0:      # 新块的寻路图要等物理世界认过才问得到
 		if walk_to(on_to):
 			break
 		await get_tree().physics_frame
+	for i in 2:
+		await get_tree().physics_frame
+	if not turned:
+		cam.settle(me, risen)
 	await _shut_eyes(0.0)
 
 
+## TA 这会儿跟不跟着我过：牵着，或者陪着的那个就在跟前
+func _along() -> bool:
+	return ta.visible and ta_here() and (_held() > 0 or ta_goal.is_empty() and not real() and opts.mate == 0 and me.position.distance_to(ta.position) < 9.0)
+
+
+## 眼下这条街收起来（留着，往回走不用等）；在站里就是把站收起来
+func _clear_out() -> void:
+	for n: Node in [city, street, crowd] if below == null else [below, crowd]:
+		air.world.remove_child(n)
+	if below == null:
+		_old.append([Map.area, [city, street, crowd]])
+	else:
+		below.shut()
+		crowd.free()
+
+
+## 下地铁站：s 是城图上的那一站。街收起来，人站在 A 口的通道里；TA 在跟前的一块儿下来
+func descend(s: Dictionary) -> void:
+	if _travel or below != null:
+		return
+	_travel = true
+	leaving.emit(Map.area)
+	me.rest()
+	_pilot.stop()
+	_beyond = Vector2.INF
+	hud.ride = ""
+	var along := _along()
+	await _shut_eyes(1.0)
+	_clear_out()
+	folk.count(0)
+	if _metro != null and _metro.look != Map.look_of(year()):
+		_metro.free()
+		_metro = null
+	if _metro == null:
+		_metro = Below.new(self)
+		_metro.up.connect(func(block: String, at: Vector2, face: float) -> void: travel(block, at, face))
+		_metro.stopped.connect(_stopped)
+	air.world.add_child(_metro)
+	_metro.open(str(s.id), year())
+	below = _metro
+	city = below
+	street = below
+	crowd = Crowd.new()
+	air.world.add_child(crowd)
+	for p: RefCounted in [_pilot, mate.pilot]:
+		p.city = city
+	for i in 3:                    # 墙和地要等物理世界认过才站得住
+		await get_tree().physics_frame
+	var d: Array = below.door(0)
+	me.jump(d[0])
+	me.face = d[1]
+	cam.snap(me)
+	ta_below = along and not real()      # 对面是真人：等那台也下来了再算（_deep）
+	if ta_below:
+		ta.jump(below.beside(d[0]))
+		ta.face = d[1]
+		_tied = false
+		mate.tall = true
+		mate.called()
+	below.clock(_when[0], _when[1])
+	_lod()
+	for i in 2:
+		await get_tree().process_frame
+	_travel = false
+	hud.toast("%s站" % below.stop_name())
+	await _shut_eyes(0.0)
+
+
+## 坐到另一站了：街上那头换成那一块
+func _stopped(block: String) -> void:
+	Map.area = block
+	_know(block)
+	if ta_below:
+		_ta_in = block
+	hud.toast("%s站到了" % below.stop_name())
+
+
+## 我在城图上哪儿：在站里就是那一站在街上的点
+func me_at() -> Vector2:
+	return below.here() if below != null else Map.flat(me.position)
+
+
+## 街上离 p 最近站得住的一点；在站里看不见街，原样还回去
+func near_road(p: Vector2) -> Vector2:
+	return p if below != null else city.near(p)
+
+
 ## 对面是个真人（两台试走的连着，或者规则那边报来了位置）
-func _real() -> bool:
+func real() -> bool:
 	return link.linked or rules != null and not ta_net.is_empty()
 
 
 ## TA 在城图上哪儿，不管在不在这一块
 func ta_at() -> Vector2:
+	if below != null and ta_below:
+		return below.here()
 	if rules != null:
-		return ta_net.at if _real() else Map.flat(ta.position)
+		return ta_net.get("town", ta_net.at) if real() else Map.flat(ta.position)
 	return Map.flat(link.peer.pos) if link.linked and not link.peer.is_empty() else Map.flat(ta.position)
+
+
+## 对面那台报来的 WORLD.actors[TA]：c 在城图上哪儿，u 在站里哪儿
+func hear(row: Dictionary) -> void:
+	var c: Variant = row.get("c")
+	if not c is Array or c.size() != 4:
+		return
+	ta_net = {"at": Vector2(c[0], c[1]), "town": Vector2(c[0], c[1]), "high": float(c[2]), "face": float(c[3])}
+	ta_deep = Below.heard(row.get("u"), str(row.get("b", "")))
+	if ta_below:                   # 一块儿在站里：照站里的坐标站；刚上去那一下还没算散，先站着别动
+		var at: Vector3 = ta.position if ta_deep.is_empty() else ta_deep.pos
+		ta_net.merge({"at": Map.flat(at), "high": at.y, "face": ta.face if ta_deep.is_empty() else ta_deep.face}, true)
 
 
 func ta_area() -> String:
@@ -286,7 +496,7 @@ func ta_area() -> String:
 
 ## TA 在不在我这一块
 func ta_here() -> bool:
-	return _ta_in == Map.area
+	return _ta_in == Map.area and (ta_deep.is_empty() or _held() > 0 and _i_lead() if below == null else ta_below)
 
 
 # ---------- 地图、车站 ----------
@@ -311,7 +521,7 @@ func _know(id: String) -> void:
 ## 哪一年了；只试走的时候当九十年代
 func year() -> int:
 	if rules == null:
-		return 1995
+		return dry_year
 	var born := LifeTime.born_year(rules.life, rules.content)
 	return (born if born > 0 else 1985) + int(LifeTime.at(int(rules.life.get("turn", 0))).age)
 
@@ -325,7 +535,8 @@ func open_map(station := {}) -> void:
 	map_page.been = been()
 	map_page.year = year()
 	map_page.at_station = station
-	map_page.me = {"at": Map.flat(me.position), "face": me.face, "col": P.role_color(me.role), "name": _name(me.role)}
+	map_page.notes = notes.list
+	map_page.me = {"at": me_at(), "face": me.face, "col": P.role_color(me.role), "name": _name(me.role)}
 	if rules == null and ta.visible or rules != null and (not rules.person(ta.role).has("alive") or bool(rules.person(ta.role).alive)):
 		map_page.ta = {"at": ta_at(), "face": ta.face, "col": P.role_color(ta.role), "name": _name(ta.role)}
 	map_page.go.connect(_go_from_map)
@@ -355,19 +566,8 @@ func _go_from_map(id: String, station: Dictionary) -> void:
 		var near: String = all.reduce(func(a: String, b: String) -> String: return a if (Map.P[a] as Vector2).distance_to(p) < (Map.P[b] as Vector2).distance_to(p) else b)
 		walk_to(Map.P[near])
 		return
-	# 下车站在路当中，脸朝这条路长的那一头
-	var sign := Vector2(station.x, station.y)
-	var at := sign
-	var look := CityMap.px_mid(id) - sign
-	var best := INF
-	for r: Dictionary in Map.plan["路"]:
-		if r["块"] is String and r["块"] == id:
-			var c := Geometry2D.get_closest_point_to_segment(sign, Map.P[r["从"]], Map.P[r["到"]])
-			if c.distance_to(sign) < best:
-				best = c.distance_to(sign)
-				at = c
-				look = [Map.P[r["从"]] - c, Map.P[r["到"]] - c].reduce(func(a: Vector2, b: Vector2) -> Vector2: return a if a.length() > b.length() else b)
-	travel(id, at, atan2(look.x, -look.y), str(station["方式"]))
+	var land: Array = Map.out_of(station) if station.has("朝") else Below.spot(id, "", Vector2(station.x, station.y))      # 地铁从口子里出来；别的下车站在路当中，脸朝这条路长的那一头
+	travel(id, land[0], land[1], str(station["方式"]))
 
 
 ## 正黑着换块
@@ -406,11 +606,20 @@ func _shut_eyes(to: float) -> void:
 
 ## 走过口子上那条线就换块；TA 不在这一块就先藏起来
 func _borders(delta: float) -> void:
+	if rules != null and real():
+		_deep(delta)
+	if below != null or _travel:
+		return
 	var m := Map.crossed(Map.flat(me.position)) if me.climbing.is_empty() else {}
-	if not m.is_empty() and not (_real() and _held() > 0 and not _i_lead()):      # 被真人牵着的不自己过：跟过去正落在线上，会两头来回弹
+	if not m.is_empty() and not (real() and _held() > 0 and not _i_lead()):      # 被真人牵着的不自己过：跟过去正落在线上，会两头来回弹
 		travel(m.to, m.land, m.face)
 		return
-	if _real():
+	if me.climbing.is_empty() and not followed():
+		var s := Map.into(Map.flat(me.position), street.dated)      # 走进门口就下站，不用再点一下
+		if not s.is_empty():
+			descend(s)
+			return
+	if real():
 		if _held() > 0 and _i_lead() or link.linked and link.peer.is_empty():
 			return                # 我领着：TA 就在我边上，那台手机晚半步报来的不算
 		var was := _ta_in
@@ -428,6 +637,54 @@ func _borders(delta: float) -> void:
 				return a if Map.flat(me.position).distance_to(a.back) < Map.flat(me.position).distance_to(b.back) else b)
 			ta.jump(Map.to3(city.near(from.back)))
 			mate.called()
+
+
+## 两台手机坐地铁：都在站里就对上车的钟、看得见对方；牵着的那个跟着下来、跟着上去、跟着换站
+func _deep(delta: float) -> void:
+	var led: bool = followed()
+	if below == null:
+		if led and not ta_deep.is_empty() and ta_deep.block == Map.area:
+			for s: Dictionary in Map.plan["车站"]:
+				if s.id == "m_" + Map.area:
+					descend(s)
+		return
+	var was := ta_below
+	ta_below = below.pair(ta_deep, delta)
+	mate.tall = ta_below
+	if ta_below:
+		_ta_in = Map.area
+		if not was:
+			ta.jump(ta_deep.pos)
+			ta.face = ta_deep.face
+		return
+	_ta_in = ta_deep.block if not ta_deep.is_empty() else Map.area_at(ta_at())
+	if was:
+		hud.toast("TA 坐走了" if not ta_deep.is_empty() else "TA 上去了")
+	if not led or below.metro.state == "ride" or below._since < 2.0:
+		return
+	if ta_deep.is_empty():
+		_follow_over()
+	elif ta_deep.state != "ride":
+		_hop()
+
+
+## 牵着的那个已经在另一站、另一条线上了：黑一下，跟到 TA 身边
+func _hop() -> void:
+	_travel = true
+	_pilot.stop()
+	await _shut_eyes(1.0)
+	if not ta_deep.is_empty():
+		Map.area = ta_deep.block
+		_know(Map.area)
+		below.open("m_" + Map.area, year())
+		if below.line_no() != ta_deep.line:
+			below.change()
+		for i in 2:
+			await get_tree().physics_frame
+		me.jump(below.beside(ta_deep.pos))
+		cam.snap(me)
+	_travel = false
+	await _shut_eyes(0.0)
 
 
 ## 跟到 TA 那一块去，落在 TA 身边。TA 报来的位置常常还在线上，那就落到口子里头那一步
@@ -571,6 +828,7 @@ func _marks() -> void:
 
 ## 换了一块：街上的东西、歌单跟着换；通着的口子在哪也告诉它，走近了鼓先收
 func _hear(area: String) -> void:
+	ears.set("era", street.dated)      # 声音和歌单也分三套（town_sound.gd 认了就换）
 	ears.enter(area)
 	ears.mouths = Map.MOUTHS.filter(func(m: Dictionary) -> bool: return not m.shut).map(func(m: Dictionary) -> Vector2: return m.mid)
 
@@ -640,7 +898,7 @@ func _apply(key: String) -> void:
 			city.gray.visible = i > 0
 			meter.mark(["画好的街", "只留方块", "方块，没铺的也开着"][i])
 		"folk":
-			folk.count([0, 3, 7][i])
+			folk.count([0, 3, 7][i], air.skin)
 			_dress(true)
 		"mate":
 			_show_ta()
@@ -703,6 +961,10 @@ func live(stage: String, wear: Dictionary) -> void:
 
 ## 规则的钟：几点、什么天
 func clock(minute: float, weather := "") -> void:
+	_when = [minute, weather]
+	if below != null:
+		below.clock(minute, weather)
+		return
 	air.figures = [me.fig, ta.fig] + folk.figs() + crowd.people
 	air.clock(minute, weather, weather == "snow")
 	var c := Color(str(DAY_HAZE[0][1]))
@@ -726,6 +988,9 @@ func _dress(all: bool) -> void:
 
 
 func _lod() -> void:
+	var sights := [] if below != null else Map.stops().map(func(p: Vector2) -> Vector3: return Map.to3(p, 1.3))
+	for w: CharacterBody3D in [me, ta]:
+		w.fig.eyes.sights = sights       # 走着张望，挑近处有得看的
 	for n: Node in [me.fig, ta.fig] + folk.figs() + crowd.people:
 		for g: Node in n.find_children("*", "GeometryInstance3D", true, false):
 			(g as GeometryInstance3D).layers |= FIG_LAYER
@@ -746,7 +1011,7 @@ func _press(id: String) -> void:
 			hud.shut = true
 		"call":
 			shout()
-		"hold" when _ta_in != Map.area and _ta_walks <= 0.0:
+		"hold" when not ta_here() and _ta_walks <= 0.0:
 			_follow_over()
 		"hold":
 			if rules != null:
@@ -763,10 +1028,26 @@ func _press(id: String) -> void:
 				rules.send(44, {"take": true})
 		"map":
 			open_map()
+		"act" when hud.act.has("line"):
+			_change_line()
+		"act" when hud.act.has("station") and hud.act.station["方式"] == "地铁":
+			descend(hud.act.station)
 		"act" when hud.act.has("station"):
 			open_map(hud.act.station)
 		"act":
 			climb()
+
+
+## 换乘：黑一下，站还是这座，车换了线
+func _change_line() -> void:
+	_travel = true
+	await _shut_eyes(1.0)
+	below.change()
+	me.jump(below.door(0)[0])
+	if ta_below:
+		ta.jump(below.beside(me.position))
+	_travel = false
+	await _shut_eyes(0.0)
 
 
 func shout() -> void:
@@ -823,7 +1104,7 @@ func _close() -> bool:
 
 ## 跟前有没有能翻的：{say, ok, c, fwd}
 func _reach() -> Dictionary:
-	if not me.climbing.is_empty():
+	if not me.climbing.is_empty() or below != null:
 		return {}
 	var r: Array = Walker.reach(me.position)
 	if r.is_empty():
@@ -856,7 +1137,7 @@ func climb() -> void:
 
 ## 点一下地：从镜头往那儿看过去，落在哪就走去哪
 func _tap(at: Vector2) -> void:
-	if deeds != null and deeds.tap(at):
+	if below == null and deeds != null and deeds.tap(at):
 		return
 	if hold:
 		return
@@ -869,12 +1150,25 @@ func _tap(at: Vector2) -> void:
 	var hit := me.get_world_3d().direct_space_state.intersect_ray(q)
 	if hit.is_empty() or not cam.fixed.is_empty():
 		return
-	walk_to(Map.flat(hit.position + hit.normal * 0.4))
+	if below == null:
+		walk_to(Map.flat(hit.position + hit.normal * 0.4))
+	elif _pilot.set_off(me.position, Map.flat(hit.position + hit.normal * 0.4)):
+		_ring.position = hit.position + Vector3.UP * 0.04
+		_ring_t = 1.0
 
 
 ## 走过去。在别的块就先走到那个口子，过去了接着走
 func walk_to(p: Vector2) -> bool:
 	_beyond = Vector2.INF
+	if below != null:             # 在站里：TA 也在就走到 TA 跟前；别的都在街上，先从 A 口出去，出去了接着走
+		if ta_below and p == ta_at():
+			return _pilot.set_off(me.position, Map.flat(ta.position))
+		if not _pilot.set_off(me.position, Map.flat(below.door(0)[0] + Vector3(0, 0, -8.0))):
+			if not below.metro.inside(me.position):
+				return false
+			hud.toast("到站开了门就下车")      # 车门关着：记着要去哪，开了门再走（below.walk_to）
+		_beyond = p
+		return true
 	var there := Map.area_at(p)
 	if there != Map.area:
 		var m := Map.toward(there, Map.flat(me.position), p)
@@ -902,7 +1196,7 @@ func cut(p: Vector2, there := false) -> void:
 	me.rest()
 	_beyond = Vector2.INF
 	var to := Map.area_at(p)
-	if to != Map.area:
+	if to != Map.area or below != null:
 		travel(to, p, me.face)
 		return
 	var way: PackedVector2Array = city.route(Map.flat(me.position), p)
@@ -969,6 +1263,10 @@ func _process(delta: float) -> void:
 	_borders(delta)
 	if _travel:
 		return
+	_scout(delta)
+	_turn_era(delta)
+	if _travel:
+		return
 	_show_ta()
 	cam.track(me, delta, hud.turning)
 	me.fig.visible = not cam.close
@@ -982,7 +1280,7 @@ func _process(delta: float) -> void:
 	street.walk_to(delta, me.position)
 	if crowd.visible:
 		crowd.walk_to(delta, me.position, cam.position)
-		if deeds != null:
+		if deeds != null and below == null:
 			deeds.folk.make_room()
 	var seen: Array = folk.figs() + (crowd.people if crowd.visible else [])
 	seen = seen.filter(func(n: Node3D) -> bool: return _spare(n, look))
@@ -991,8 +1289,8 @@ func _process(delta: float) -> void:
 		for n: Node3D in seen.slice(MANY):
 			n.visible = false
 	cam.clear_poles(city.thin, me.head())
-	folk.tick(me.position, ta.position, delta)
-	if deeds != null:
+	folk.tick(me.position, ta.position, delta, crowd.people.map(func(n: Node3D) -> Vector3: return n.position) if crowd.visible else [])
+	if deeds != null and below == null:
 		deeds.tick(delta)
 	if ears != null:
 		ears.tick(delta, {"me": me.position, "ta": ta.position if ta.visible else null, "cam": cam, "minute": air.minute, "weather": air.weather, "season": "summer",
@@ -1139,6 +1437,15 @@ func _ta_free(delta: float) -> void:
 
 ## 有规则的时候 TA 怎么走：对面是真人就照那台报上来的位置滑过去；电脑陪着的自己走去要去的那一处，到了就做手上的事
 func _ta_ruled(delta: float) -> void:
+	if below != null and not real():
+		if ta_below:               # 跟着我坐车，别的事先放着
+			if mate.mode == "wander":
+				mate.called()
+			ta.go(mate.tick(me, ta, delta), delta)
+		elif not ta_goal.is_empty():
+			ta.position = Map.to3(ta_goal.at)      # 在街上，我看不见：只记个位置
+			_ta_in = Map.area_at(ta_goal.at)
+		return
 	if not ta_net.is_empty():
 		var at: Vector3 = Map.to3(ta_net.at, ta_net.high)
 		var far := ta.position.distance_to(at)
@@ -1219,7 +1526,8 @@ func _start_tie(a: CharacterBody3D, b: CharacterBody3D) -> void:
 	var left := Vector3(cos(a.face), 0, -sin(a.face))
 	_tie = Vector2(d.dot(left), -d.dot(Vector3(sin(a.face), 0, cos(a.face))))
 	_side = 1.0 if _tie.x >= 0.0 else -1.0
-	_pilot.stop()
+	if not _i_lead():
+		_pilot.stop()
 	mate.lead(not _i_lead())
 
 
@@ -1261,20 +1569,16 @@ func _show_ta() -> void:
 		ta.fig.visible = ta.visible
 		return
 	var on: bool = link.linked or (int(opts.mate) == 0 and not link.on) or (int(opts.mate) == 0 and _src == "mate")
-	ta.visible = on and _ta_in == Map.area
+	ta.visible = on and ta_here()
 	ta.fig.visible = ta.visible
 
 
-## 两个人离得近：眼睛看对方一眼
+## 两个人离得近会互相看：对方在哪告诉小人，看不看、怎么转头归 gaze3d.gd
 func _feel() -> void:
 	for q: Array in [[me, ta], [ta, me]]:
 		var a: CharacterBody3D = q[0]
 		var b: CharacterBody3D = q[1]
 		a.fig.mate = b.fig.position if ta.visible else Vector3.INF
-		var to: Vector3 = b.position - a.position
-		var near: float = 1.0 - smoothstep(2.0, 4.0, to.length())
-		var gap := angle_difference(a.face, atan2(to.x, to.z))
-		a.fig.look_partner = lerpf(a.fig.look_partner, clampf(gap / 1.2, -1.0, 1.0) * near if ta.visible and absf(gap) < 1.7 else 0.0, 0.08)
 
 
 func _step(at: Vector3, run: bool) -> void:
@@ -1313,11 +1617,16 @@ func _paint(delta: float) -> void:
 	var held := _held()
 	hud.held = 0 if held == 0 else (1 if _i_lead() else 2)
 	hud.act = _reach() if held == 0 or _i_lead() else {}
-	if hud.act.is_empty() and not followed() and me.climbing.is_empty():
+	if below != null:
+		if below.other_line() != "":
+			hud.act = {"say": "换%s" % below.other_line(), "ok": true, "line": true}
+	elif hud.act.is_empty() and not followed() and me.climbing.is_empty():
 		var s := CityMap.near_station(Map.flat(me.position), _year)
 		if not s.is_empty():
 			hud.act = {"say": CityMap.HOW[s["方式"]], "ok": true, "station": s}
-	hud.here = Map.flat(me.position)
+	notes.visible = below == null and not hud.shut
+	hud.notes = notes.list
+	hud.here = me_at()
 	hud.there = ta_at()
 	hud.ta_on = map_page == null and (rules != null or ta.visible or not ta_here())
 	hud.turn = cam.yaw

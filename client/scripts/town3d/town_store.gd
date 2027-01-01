@@ -8,7 +8,8 @@ static func in_store(w: Dictionary) -> bool:
 
 func store() -> void:
 	_big_store()
-	_mall()
+	era_only(["old"], _mall_lot)
+	era_only(["mil", "now"], _mall)
 	_double_bus()
 	_cinema_street()
 	_rink_lane()
@@ -284,6 +285,98 @@ func _store_roof(l: float, h: float, F: float) -> void:
 
 # ---------------------------------------------------------------- 商场
 
+## 还没盖商场的时候：木板围着的一块荒地。草比人高，里头一棵野椿树、半截水泥管子，树梢上挂着一只断线的风筝；朝街一面立着张画出来的楼，晒褪了色
+func _mall_lot() -> void:
+	var o := lot_of("商场")
+	var l: float = o.long
+	var d: float = o.deep
+	slab("earth", PackedVector2Array([Vector2(37.0, 25.9), Vector2(59.0, 25.9), Vector2(59.0, 34.5), Vector2(37.0, 34.5)]), 0.006)
+	at(o.at, o.yaw, func() -> void:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 95
+		for i in 4:
+			side(l, d, i, func(w: float) -> void:
+				var x := -w * 0.5
+				while x < w * 0.5 - 0.05:
+					var run := minf(rng.randf_range(0.20, 0.30), w * 0.5 - x)
+					var h := 2.4 + rng.randf_range(-0.10, 0.10)
+					var hole := i == 0 and absf(x - 1.9) < 0.16      # 板上有个洞，正好一只眼睛
+					if not (rng.randf() < 0.02 and not hole):
+						var c: Color = [Color("#9a7b58"), Color("#86694a"), Color("#a88c68"), Color("#7d6f60")][rng.randi() % 4]
+						if hole:
+							bx("c", x, x + run - 0.012, 0.05, 1.28, -0.02, 0.02, c)
+							bx("c", x, x + run - 0.012, 1.42, h, -0.02, 0.02, c)
+						else:
+							bx("c", x, x + run - 0.012, 0.04, h, -0.02, 0.02, c)
+					x += run
+				for y: float in [0.55, 1.95]:      # 里头的横木、立柱
+					bx("wood", -w * 0.5, w * 0.5, y, y + 0.09, -0.09, -0.02)
+				for k in int(w / 3.6) + 1:
+					var px := -w * 0.5 + 0.1 + k * 3.6
+					pole(Vector3(px, 0, -0.13), 0.06, 2.7, OLDWOOD, 0.05, 6)
+				if i % 2 == 1:
+					bx("iron", -1.0, 1.1, 0.15, 2.25, 0.02, 0.05, Color("#a58a7a")))
+		side(l, d, 0, func(_w: float) -> void:
+			_lot_picture(-6.0)
+			# 贴在板上的：办班、寻人、旧戏报，一层压一层
+			for k in 9:
+				var x := 3.1 + (k % 5) * 0.52 + 0.1 * (k / 5)
+				r(Vector3(x, 1.25 + 0.50 * (k / 5), 0.028 + 0.002 * k), Vector3(0.42, 0.56 - 0.1 * (k % 2), 0.003), 0.0, 0.0, 0.05 * sin(k * 2.1), [Color("#f0e0b8"), Color("#e9b0a4"), Color("#f4eee1"), Color("#b8d2c4")][k % 4], "flat")
+			words("闲人免进", Vector3(8.4, 1.55, 0.04), 0.0100, Color("#b3483c"), 45.0))
+		# 墙里头
+		_weeds(-l * 0.5 + 0.6, l * 0.5 - 0.6, d * 0.5 - 1.7, d * 0.5 - 0.5, 190, 2.8, 4.0)
+		_weeds(-l * 0.5 + 0.6, l * 0.5 - 0.6, -d * 0.5 + 0.5, d * 0.5 - 1.7, 120, 1.8, 3.4)
+		tree(Vector3(4.2, 0, -1.0), 3.0, 7.6, 2.4, "huai", 0.8)
+		tree(Vector3(-8.2, 0, -2.0), 2.2, 5.4, 1.8, "huai", 0.7)
+		for k in 3:
+			at(Vector3(-2.6 + (0.65 if k == 2 else k * 1.3), 0.62 + (1.1 if k == 2 else 0.0), -1.8), 0.0, func() -> void:
+				_ring_b("concrete", Vector3.ZERO, 0.60, 0.09, Basis()))
+		at(Vector3(5.4, 7.0, 0.9), 0.3, func() -> void:      # 挂在树梢上的风筝
+			prism([Vector2(0, 0.7), Vector2(0.5, 0.1), Vector2(0, -0.6), Vector2(-0.5, 0.1)], -0.01, 0.01, Color("#d9485f"), Transform3D(Basis(Vector3.BACK, 0.5), Vector3.ZERO), "flat")
+			rod([Vector3(0.28, -0.52, 0), Vector3(0.5, -1.2, 0.05), Vector3(0.3, -1.9, 0.0), Vector3(0.55, -2.5, 0.06)], 0.018, Color("#f0c65a"), 3)))
+
+
+## 立在荒地跟前的画：将来的楼，白得晃眼，底下一排小人；太阳晒得发蓝，边上卷了
+func _lot_picture(x: float) -> void:
+	for s: float in [-2.5, 2.5]:
+		pole(Vector3(x + s, 0, 0.10), 0.07, 4.4, OLDWOOD, 0.06, 6)
+	var z := 0.18
+	bx("wood", x - 2.9, x + 2.9, 1.15, 4.25, z - 0.05, z)
+	bx("flat", x - 2.8, x + 2.8, 1.25, 4.15, z, z + 0.006, Color("#b9d6d8"))
+	bx("flat", x - 2.8, x + 2.8, 1.25, 1.75, z + 0.006, z + 0.009, Color("#d8d2bc"))
+	prism([Vector2(x - 2.0, 1.6), Vector2(x + 0.5, 1.42), Vector2(x + 0.5, 3.35), Vector2(x - 2.0, 3.0)], z + 0.009, z + 0.012, Color("#f1efe4"), Transform3D.IDENTITY, "flat")
+	prism([Vector2(x + 0.5, 1.42), Vector2(x + 1.9, 1.62), Vector2(x + 1.9, 2.95), Vector2(x + 0.5, 3.35)], z + 0.009, z + 0.012, Color("#c9d3cf"), Transform3D.IDENTITY, "flat")
+	prism([Vector2(x - 2.0, 2.95), Vector2(x + 0.5, 3.28), Vector2(x + 0.5, 3.46), Vector2(x - 2.0, 3.10)], z + 0.012, z + 0.014, Color("#5fa8a4"), Transform3D.IDENTITY, "flat")
+	for k in 5:
+		for f in 2:
+			var px := x - 1.8 + k * 0.46
+			bx("flat", px, px + 0.30, 2.05 + f * 0.5 + 0.03 * k, 2.35 + f * 0.5 + 0.035 * k, z + 0.012, z + 0.015, Color("#8fbcc4"))
+	for k in 9:
+		bx("flat", x - 2.5 + k * 0.58, x - 2.43 + k * 0.58, 1.36, 1.56, z + 0.014, z + 0.017, [Color("#c0605c"), Color("#4f8f80"), Color("#d0a050")][k % 3])
+	words("河 畔 广 场", Vector3(x - 0.7, 3.78, z + 0.03), 0.0096, Color("#b3584e"), 70.0)
+	words("明年动工", Vector3(x + 1.95, 3.78, z + 0.03), 0.0052, Color("#4f6f78"), 50.0)
+
+
+## 一片野草：细长的叶子往一边弯，冬天枯成草黄
+func _weeds(x0: float, x1: float, z0: float, z1: float, n: int, low: float, high: float) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = n
+	for q: Array in [[["spring", "summer"], Color("#7f9f4a"), Color("#a9b85c"), 1.0], [["autumn", "winter"], Color("#a88f55"), Color("#cdb478"), 0.9]]:
+		season_only(q[0], func() -> void:
+			for k in n:
+				var p := Vector3(rng.randf_range(x0, x1), 0.0, rng.randf_range(z0, z1))
+				var h := rng.randf_range(low, high) * float(q[3])
+				var a := rng.randf_range(0.0, PI)
+				for j in 3:
+					var d := Vector3(cos(a + j * 1.05), 0, sin(a + j * 1.05))
+					var bend := d.cross(Vector3.UP) * rng.randf_range(0.15, 0.55) + d * 0.12 * j
+					var mid := p + Vector3(0, h * 0.62, 0) + bend * 0.35
+					var tip := p + Vector3(0, h * (1.0 - 0.12 * j), 0) + bend
+					var c: Color = (q[1] as Color).lerp(q[2], rng.randf())
+					quad("tuft", p - d * 0.08, p + d * 0.08, mid + d * 0.075, mid - d * 0.075, Vector3.UP, c.darkened(0.25))
+					tri("tuft", mid - d * 0.075, mid + d * 0.075, tip, Vector3.UP, c))
+
+
 ## 新盖的：白铝板、大灯箱、敞亮的门厅里一架扶梯。朝南吃太阳，是这条街最晃眼的一面
 func _mall() -> void:
 	var o := lot_of("商场")
@@ -306,12 +399,17 @@ func _mall() -> void:
 
 
 func _mall_front(l: float, h: float) -> void:
-	var white := Color("#eef0ea")
+	_lit_mats()
+	var white: Color = pick({"old": Color("#eef0ea"), "now": Color("#46536a")})      # 现在外头换了一层深蓝灰的玻璃板，夜里一道道亮线
 	wall("lime", -l * 0.5, l * 0.5, 0.0, h, 0.0, 0.3, [Rect2(-3.6, -0.1, 7.2, 4.0), Rect2(-10.2, 0.4, 5.6, 2.9), Rect2(4.6, 0.4, 5.6, 2.9)])
 	# 铝板、灯箱、一条青一条梅
 	for k in 10:
 		for f in 2:
 			bx("enamel", -l * 0.5 + 2.2 * k + 0.03, -l * 0.5 + 2.2 * (k + 1) - 0.03, 4.55 + f * 2.95, 7.44 + f * 2.95, 0.0, 0.06, white.darkened(0.05 * ((k + f) % 2)))
+	era_only(["now"], func() -> void:
+		_lit_mats()
+		for k in 9:
+			bx("metro_lit", -l * 0.5 + 2.2 * (k + 1) - 0.03, -l * 0.5 + 2.2 * (k + 1) + 0.03, 4.6, h - 0.4, 0.06, 0.09, Color("#9fe0da") if k % 2 else Color("#f2c4d0")))
 	bx("enamel", -l * 0.5, l * 0.5, h - 0.35, h + 0.45, -0.3, 0.22, Color("#3f9a9e"))
 	bx("enamel", -l * 0.5, l * 0.5, 4.05, 4.5, 0.0, 0.5, Color("#e0566a"))
 	_billboard(-6.6, 7.2, 7.0, 4.4, 0.12, 0)
@@ -360,7 +458,7 @@ func _mall_front(l: float, h: float) -> void:
 		bx("hall_up", cx - 2.8, cx + 2.8, 0.4, 3.3, -2.0, -1.95)
 		bx("lime", cx - 2.8, cx + 2.8, 3.24, 3.3, -2.0, -0.2)
 		bx("flat", cx - 2.8, cx + 2.8, 0.4, 0.46, -2.0, 0.0, Color("#c9b8a0"))
-		bx("lamp", cx - 2.9, cx + 2.9, 3.30, 4.0, 0.02, 0.10, q[1])
+		bx("metro_lit", cx - 2.9, cx + 2.9, 3.30, 4.0, 0.02, 0.10, q[1])
 		words(q[3], Vector3(cx, 3.65, 0.12), 0.0096, q[2], 70.0).shaded = false
 		for k in 4:
 			bx("enamel", cx - 2.84 + k * 1.87, cx - 2.76 + k * 1.87, 0.3, 3.3, -0.12, 0.02, white)
@@ -383,7 +481,33 @@ func _mall_front(l: float, h: float) -> void:
 				bx("flat", -0.60 + q * 0.13, -0.49 + q * 0.13, 0.35, 1.7, 0.45, 0.47 + 0.02 * (q % 2), [Color("#d9485f"), Color("#2E8B7A"), Color("#8a5fc0")][k])
 			for q in 9:
 				bx("flat", 0.12 + (q % 3) * 0.16, 0.25 + (q % 3) * 0.16, 0.9 + (q / 3) * 0.22, 1.07 + (q / 3) * 0.22, 0.45, 0.46, [Color("#fff6df"), Color("#8fe0d0"), Color("#ffc0cc")][(q + k) % 3]))
-	# 门口的充气拱门
+	era_only(["mil"], _mall_opening)
+	era_only(["now"], _mall_square)
+
+
+## 现在的商场门口：两根亮着的柱子、两只带座的花池，扫码就走的单车排成一排
+func _mall_square() -> void:
+	_lit_mats()
+	for s: float in [-1.0, 1.0]:
+		at(Vector3(s * 3.7, 0, 2.55), 0.0, func() -> void:
+			bx("c", -0.34, 0.34, 0.0, 3.5, -0.34, 0.34, Color("#3a4150"))
+			for i in 4:
+				at(Vector3.ZERO, PI * 0.5 * i, func() -> void:
+					bx("metro_lit", -0.28, 0.28, 0.5, 3.3, 0.34, 0.35, Color("#3fae9e") if s < 0.0 else Color("#e06a82"))
+					if i % 2 == 0:
+						words("青" if s < 0.0 else "梅", Vector3(0, 2.6, 0.37), 0.0072, Color("#fffaf0"), 40.0).shaded = false)
+			halo(Vector3(0, 2.0, 0), 1.3, Color(0.5, 0.95, 0.85) if s < 0.0 else Color(1.0, 0.6, 0.7), 0.4)
+			solid(-0.5, 0.5, -0.5, 0.5, 3.6))
+		at(Vector3(s * 5.6, 0, 0.85), 0.0, func() -> void:
+			bx("stone", -1.0, 1.0, 0.0, 0.42, -0.30, 0.30)
+			bx("bank_grass", -0.9, 0.9, 0.42, 0.72, -0.22, 0.10)
+			for k in 7:
+				ell(Vector3(-0.8 + k * 0.27, 0.76, -0.06), Vector3.ONE * 0.09, [Color("#e0566a"), Color("#f4eee1")][k % 2], 6, 4, "enamel")
+			solid(-1.0, 1.0, -0.30, 0.30, 0.8))
+
+
+## 千禧：刚开业，充气拱门、两边的花篮
+func _mall_opening() -> void:
 	at(Vector3(0, 0, 2.55), 0.0, func() -> void:
 		var pts: Array = []
 		for k in 17:
@@ -419,11 +543,14 @@ func _billboard(x: float, y: float, w: float, h: float, z: float, which: int) ->
 	var x0 := x - w * 0.5
 	var y0 := y - h * 0.5
 	bx("c", x0 - 0.12, x0 + w + 0.12, y0 - 0.12, y0 + h + 0.12, z - 0.06, z + 0.04, Color("#3a3f4a"))
+	var screen := now()      # 现在是一块大屏，自己亮
+	var sheet: String = "metro_lit" if screen else "flat"
+	_lit_mats()
 	var layer := func(poly: Array, lift: float, col: Color) -> void:
-		prism(poly, z + lift, z + lift + 0.012, col, Transform3D.IDENTITY, "flat")
+		prism(poly, z + lift, z + lift + 0.012, col, Transform3D.IDENTITY, sheet)
 	match which:
 		0:
-			bx("flat", x0, x0 + w, y0, y0 + h, z + 0.04, z + 0.05, Color("#8fd6c0"))
+			bx(sheet, x0, x0 + w, y0, y0 + h, z + 0.04, z + 0.05, Color("#8fd6c0"))
 			layer.call([Vector2(x0, y0), Vector2(x0 + w * 0.62, y0), Vector2(x0 + w * 0.40, y0 + h), Vector2(x0, y0 + h)], 0.055, Color("#f6e6b8"))
 			for k in 12:
 				var px := x0 + w * (0.52 + 0.04 * ((k * 5) % 12))
@@ -440,14 +567,17 @@ func _billboard(x: float, y: float, w: float, h: float, z: float, which: int) ->
 			words("青梅汽水", Vector3(x0 + w * 0.25, y0 + h * 0.80, z + 0.10), 0.0150, Color("#c9352c"), 110.0)
 			words("一口回到小时候", Vector3(x0 + w * 0.25, y0 + h * 0.62, z + 0.10), 0.0060, Color("#2f6f62"), 70.0)
 		1:
-			bx("flat", x0, x0 + w, y0, y0 + h, z + 0.04, z + 0.05, Color("#5a4a8a"))
+			bx(sheet, x0, x0 + w, y0, y0 + h, z + 0.04, z + 0.05, Color("#5a4a8a"))
 			for k in 6:
 				var bar := 0.5 + 1.5 * absf(sin(k * 1.7 + 0.6))
-				bx("flat", x0 + 0.3 + k * 0.42, x0 + 0.60 + k * 0.42, y0 + 0.3, y0 + 0.3 + bar, z + 0.055, z + 0.065, [Color("#f0b93a"), Color("#ff7f9a"), Color("#7fe0d0")][k % 3])
+				bx(sheet, x0 + 0.3 + k * 0.42, x0 + 0.60 + k * 0.42, y0 + 0.3, y0 + 0.3 + bar, z + 0.055, z + 0.065, [Color("#f0b93a"), Color("#ff7f9a"), Color("#7fe0d0")][k % 3])
 			_head(x0 + w * 0.68, y0 + h * 0.52, z + 0.08, h * 0.19, "bob", Color("#f0b93a"), Color("#f4cba8"), 8.0)
 			for s: float in [-1.0, 1.0]:
 				layer.call(arc(x0 + w * 0.68 + s * h * 0.20, y0 + h * 0.52, 0.17, 0.26, 12, 0.0, TAU - 0.5), 0.18, Color("#23202a"))
 			words("随身听", Vector3(x0 + w * 0.27, y0 + h * 0.80, z + 0.10), 0.0125, Color("#fff3d0"), 100.0)
+	if screen:
+		halo(Vector3(x, y, z + 0.9), h * 0.72, Color(0.62, 0.90, 0.86) if which == 0 else Color(0.72, 0.62, 1.0), 0.45)
+		return
 	for k in 3:
 		var lx := x0 + w * (k + 0.5) / 3.0
 		rod([Vector3(lx, y0 + h + 0.1, z), Vector3(lx, y0 + h + 0.35, z + 0.7)], 0.02, IRON, 4)
@@ -532,11 +662,15 @@ func _cinema_street() -> void:
 	_manhole([55.0, -41.6])
 	# 一辆黄面的靠边等活
 	at(pt([59.6, -44.0]), 0.12, func() -> void:
-		prop("miandi", Vector3.ZERO, 0.0, 1.0)
+		if era == "now":      # 黄面的早没了，车位上是一排扫码的单车
+			for k in 6:
+				_bike_plain(Vector3(-1.7 + k * 0.68, 0, 0.0), PI * 0.5 - 0.2, SHARED)
+		else:
+			prop("miandi", Vector3.ZERO, 0.0, 1.0)
 		solid(-2.0, 2.0, -0.95, 0.95, 1.8))
 	# 横在街上的电线和彩旗
 	_bunting(pt([33.4, -36.8], 5.6), pt([33.0, -47.0], 8.4), 0.7)
-	_bunting(pt([41.0, -34.5], 8.0), pt([40.0, -47.0], 8.4), 0.9)
+	_bunting(pt([41.0, -34.5], pick({"old": 4.2, "mil": 8.0})), pt([40.0, -47.0], 8.4), 0.9)
 	_bunting(pt([19.4, -36.8], 5.2), pt([24.6, -47.4], 8.4), 0.7)
 
 

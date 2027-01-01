@@ -761,6 +761,10 @@ func _anime_mats(m: Dictionary) -> Dictionary:
 			_seen.append(over)
 	if m.has("locks"):
 		mats.locks = _hair_mat({"hair": look_.hair, "hair_dark": Color(str(look_.hair)).darkened(0.45), "shine": Color(str(look_.hair)).lightened(0.35)})
+		if str(look.get("model", "")).get_slice("@", 0) in ["folk_grandpa", "folk_uncle"]:
+			var bald := _vec(look_.skin)
+			mats.locks.set_shader_parameter("thin", Vector4(bald.x, bald.y, bald.z, 1.0))
+			mats.locks.next_pass.set_shader_parameter("col", _vec(Color(str(look_.hair)).darkened(0.15)))      # 描边也淡下来，不然一排尖还是勾出来了
 	skin.next_pass = _line_mat(false, 0.40, Color("#6A3A34"))
 	(skin.next_pass as ShaderMaterial).set_shader_parameter("sink", 0.010)
 	(skin.next_pass as ShaderMaterial).set_shader_parameter("cut", 1.0)
@@ -781,6 +785,16 @@ func sunlit(k: Array) -> void:
 			mat.set_shader_parameter("sun_shade", k[1])
 			mat.set_shader_parameter("fill_skin", k[2 % k.size()])
 			mat.set_shader_parameter("fill_shade", k[3 % k.size()])
+
+
+## 后背的褶子照这一刻的拧劲和胳膊走（back_folds.gdshaderinc）。k 画几成，0 就不算了
+func _fold_back(k: float) -> void:
+	var mat: ShaderMaterial = (_worn.cloth[0] as MeshInstance3D).material_override
+	var chest: Node3D = j.chest
+	if k > 0.0:
+		mat.set_shader_parameter("back_at", (chest.global_transform * Transform3D(Basis.from_scale(Vector3.ONE * height), Vector3.ZERO)).affine_inverse())
+	var twist := ((j.spine as Node3D).rotation.y + chest.rotation.y) / 0.15
+	mat.set_shader_parameter("back_pull", Vector4(clampf(twist, -1.0, 1.0), clampf(-(j.sh_l as Node3D).rotation.x / 0.45, 0.0, 1.0), clampf(-(j.sh_r as Node3D).rotation.x / 0.45, 0.0, 1.0), k))
 
 
 func _dress(m: Dictionary, mats: Dictionary) -> void:
@@ -1006,6 +1020,9 @@ func _build_prop(kind: String) -> void:
 	n.name = kind
 	(j.root as Node3D).add_child(n)
 	props[kind] = n
+	if Street.build(self, kind, n):
+		_layers(n)
+		return
 	if Rank.build(self, kind, n):      # 生手和高手的那几样（rank3d.gd）；一般的照下面搭
 		_layers(n)
 		return

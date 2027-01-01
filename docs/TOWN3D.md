@@ -76,6 +76,18 @@ crowd.walk_to(delta, 主角脚下, air.cam.global_position)        # town_folk.g
 公用的是 `town_kit.gd`、`town_house.gd`、`town_base.gd`、`town_bits.gd`，动之前先在[看板](collab/TASK_BOARD.md)写一行。
 
 - **按年代换**：`era_only(["old", "mil"], 搭什么)` 只有那几套才搭，`pick({"old": 木头色, "now": 白底})` 挑字、颜色、料，没写的那套用 old（`town_kit.gd`）。`era` 要在 `build_town()` 以前给。只换不添，占地不变，`town.yaml` 点了名的不挪不改名。
+- **全城通用的几样自己会换**（`town_year.gd`），照旧喊，不用写 `era_only`：
+  | 喊什么 | 千禧 mil | 现在 now |
+  | --- | --- | --- |
+  | `board()` 宽过 1.25、高过 0.48 的算店招 | 满满一块颜色的灯箱 | 一条深色的，字自己亮；底色一条街一个，写在 `STRIP` |
+  | `pylon()`、`wires()`、`drop_wire()` 进户的线 | 不变 | 都没了，线进了地 |
+  | `street_light()` | 不变 | 细灰杆、白灯 |
+  | `_say()` 墙上的字、`_wall_life`、`fence()` 的灰墙 | 添一片片小广告 | 印好的宣传板、玻璃宣传栏、重刷过的墙 |
+  | `_bike_plain()`、`prop("bicycle")` | 不变 | 共享单车，一个颜色 |
+  | 天边最远那一圈 | 几架塔吊 | 一多半换成十五到三十层的楼 |
+  | `_bus_stop()`、`_tube_light()`、`_billboard()` | 不变 | 玻璃站亭、白灯管、自己亮的大屏 |
+  一直老样子的那片（大杂院、胡同、修车铺）用 `as_was(搭什么)` 包起来。晾衣绳、灯串还用 `_wire()`。另有 `_led()` 走字的电子屏、`_ac_unit()` 空调外机。商场那块地在 old 是木板围着的荒地（`gone()` 说哪栋还没盖）。
+- 看三套街景：`town.gd` 的单子里写 `"era": "now"`。`unit_town_years` 拿量九十年代的那把尺子再量千禧和现在。
 - **函数名带自己的前缀**：这一串脚本共用一个命名空间，同名的会把前一份悄悄顶掉，`unit_town` 看着。
 
 ## 边界和出口
@@ -207,4 +219,4 @@ xvfb-run -a godot --path client -s ../tools/shots/town.gd --resolution 960x540 -
 - 第 5 块早市和戏台、第 8 块公园和花堤没铺，先是大块。
 - 街不分年代：地铁口、游戏厅、网吧从头到尾都在。
 - 屋里不能进。
-- 街坊站在原地忙，不会走动。
+- 街坊站在原地忙，不会走动；有人走近会抬头、让路（[MOTION.md](MOTION.md)「街坊」）。

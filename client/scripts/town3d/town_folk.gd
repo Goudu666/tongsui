@@ -4,6 +4,7 @@ extends Node3D
 
 const Figure := preload("res://scripts/world3d/figure3d.gd")
 const Stage3D := preload("res://scripts/world3d/stage3d.gd")
+const Outfit := preload("res://scripts/world3d/folk_kit3d.gd")
 const NEAR := 18.0       ## 这么近才每帧动；再远隔几帧动一下
 const GONE := 30.0       ## 再远就不画
 const LIVE := ["huqin", "taiji", "dance", "water", "dig", "candy", "cheer", "garden"]      ## 这几样在 daily3d.gd 里单有一出，名单里照样写名字
@@ -111,7 +112,7 @@ const WHO_GONGYUAN := [
 	["woman", "#6E91B8", "#5A4A50", [-88.87, -49.64], 292.0, "read", {"seat": 0.60}],                # 湖边长椅上看书的
 	["aunt", "#B5607A", "#3E3B48", [-78.2, -19.95], 40.0, "talk", {}],                               # 卖花的
 	["uncle", "#7A8A72", "#43403C", [-101.5, -18.3], 184.0, "garden", {}],                            # 花匠
-	["grandpa", "#6F7F8C", "#4A4440", [-111.9, -15.65], 355.0, "sit", {"seat": 0.60}],               # 朝河坐着的
+	["grandpa", "#6F7F8C", "#4A4440", [-111.95, -15.53], 4.0, "sit", {"seat": 0.60}],               # 朝河坐着的
 	["worker", "#4F6478", "#3A3A44", [-106.9, -16.5], 150.0, "talk", {}],                            # 摆渡的
 	["girl", "#E7A0AE", "#6E91B8", [-97.1, -16.35], 350.0, "gaze", {}],                              # 看纸船的
 ]
@@ -208,7 +209,6 @@ const MORE := {"xuexiao": [
 	["woman", "#B8485C", "#3E3B48", [6.0, -46.1], 180.0, "gaze", {}],
 	["man", "#5D7C8C", "#4A4440", [5.9, -45.0], 180.0, "read", {}],
 	["uncle", "#8C7A5E", "#3A4A66", [13.2, -45.4], 130.0, "gaze", {}],
-	["boy", "#4F8FA8", "#5A4E48", [8.4, -45.9], 20.0, "hop", {}],
 	["aunt", "#F2EFE6", "#3E5A6A", [2.1, -36.75], 180.0, "cook", {}],
 	["girl", "#E07A6A", "#4F6F8C", [1.7, -39.0], 12.0, "gaze", {}],
 	["grandpa", "#7A8A72", "#43403C", [5.5, -38.65], 180.0, "read", {"seat": 0.46}],
@@ -235,6 +235,7 @@ const MORE := {"xuexiao": [
 	["woman", "#F4EEE1", "#F4EEE1", [27.0, -21.6], 30.0, "talk", {}],
 	["man", "#3A3F4A", "#2B2A33", [27.7, -21.0], 215.0, "talk", {}],
 	["grandpa", "#6F7F8C", "#4A4440", [34.9, -19.7], 0.0, "gaze", {}],
+	["boy", "#4F8FA8", "#5A4E48", [33.5, -20.3], 20.0, "hop", {}],
 	# 背阴的几条巷子：煮馄饨的、吃馄饨的、系冰鞋的、后厨歇口气的
 	["uncle", "#E9E4D8", "#3A4A66", [3.55, -67.5], 0.0, "cook", {}],
 	["girl", "#C9605C", "#4F6F8C", [18.95, -52.6], 90.0, "fix", {"seat": 0.42}],
@@ -243,6 +244,14 @@ const MORE := {"xuexiao": [
 
 const BY_AREA := {"hepan": WHO, "yangfang": WHO_YANGFANG, "zaoshi": WHO_ZAOSHI, "gongyuan": WHO_GONGYUAN}
 
+## 名单里这几位手上有具体的活：站在哪的那位 → [做什么, 活儿在哪（平面图 x、y、多高），一处或几处]。做法在 street_acts3d.gd
+const DOES := {
+	Vector2(-52.35, 60.15): ["scrub", [[-52.23, 60.82, 0.34]]],
+	Vector2(-21.35, 57.30): ["cut", [[-20.53, 57.37, 1.50]]],
+	Vector2(-61.15, 12.00): ["cut", [[-61.55, 12.77, 1.48]]],
+	Vector2(-85.05, 51.90): ["sit", []],      # 后胡同摘菜的：坐在小板凳上，不站着比划
+	Vector2(-2.75, 12.95): ["pour", [[-2.74, 12.54, 0.785], [-2.30, 12.54, 0.785]]],
+}
 const BODY := {"man": ["middle", 1.70], "worker": ["middle", 1.70], "uncle": ["old", 1.66], "woman": ["young", 1.60], "aunt": ["middle", 1.58], "granny": ["old", 1.50], "grandpa": ["old", 1.60], "boy": ["childhood", 1.15], "girl": ["childhood", 1.12]}
 
 ## 哪一块里站着谁；没写的块空着
@@ -278,7 +287,13 @@ func settle(season: String, area := "hepan") -> void:
 		if f.loop in LIVE:
 			f.live = f.loop
 			f.loop = "busy"
+		var does: Array = DOES.get(Vector2(w[3][0], w[3][1]), [])
+		if not does.is_empty():
+			f.loop = does[0]
+			place["mark"] = (does[1] as Array).map(func(at: Array) -> Vector3: return Basis(Vector3.UP, -f.rotation.y) * (Vector3(at[0], at[2], -float(at[1])) - f.position))
 		f.loop_t = float(people.size()) * 0.73
+		var plain: bool = kind == "worker" and f.loop in ["talk", "gaze", "", "read"]      # 收票的、邮递员、列车员：制服上不搭毛巾、不戴套袖
+		Outfit.dress(f, "" if plain else kind, who(area).slice(0, people.size()).filter(func(q: Array) -> bool: return q[0] == kind).size(), season)
 		for m: MeshInstance3D in f.find_children("*", "MeshInstance3D", true, false):      # 十六米外眼睛只有一两个点，五官这几件就不画了
 			if str(m.name) in ["lash", "brow", "iris", "white", "line"]:
 				m.visibility_range_end = 16.0
@@ -303,6 +318,5 @@ func walk_to(delta: float, me: Vector3, eye := Vector3.INF) -> void:
 			continue
 		var skip := 1 if d < NEAR else 3
 		if (_n + i) % skip == 0:
-			f.loop_t += delta * skip
 			f.animate(delta * skip)
 

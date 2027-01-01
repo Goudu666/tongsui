@@ -6,6 +6,17 @@ const Pursuit := preload("res://scripts/world3d/pursuit3d.gd")
 const LOOP := {"ink": "write", "water": "gaze", "waltz": "exercise", "sway": "exercise", "pad": "exercise", "show": "exercise", "pore": "read", "strum": "sing", "keys": "piano", "draw": "brush", "laps": "exercise", "juggle": "kick", "dribble": "kick", "rally": "kick", "birdie": "kick", "sing": "sing", "lead": "sing", "score": "write", "huqin": "sing", "recite": "read", "chalk": "write", "tell": "sing", "lab": "write", "pen": "write", "mural": "brush", "wok": "cook", "dough": "cook", "soup": "cook", "garden": "gaze", "prune": "gaze", "repot": "gaze", "mason": "work", "filing": "work", "till": "work", "books": "work", "ward": "gaze", "board": "chess", "lens": "gaze", "tray": "gaze"}
 
 
+## 哪一秒插哪出小动作、身子怎么晃，起点平时取自实例号：别处多读一个文件就换一个，没碰的动作也会忽然红。
+## 这里钉住一个；改了动作拿 --seed=0.1 到 --seed=6 多扫几个，别只信这一个
+func _build(role: String, stage: String, dir := 1) -> Node3D:
+	var f := super(role, stage, dir)
+	f._seed = 0.84
+	for s in OS.get_cmdline_user_args():
+		if s.begins_with("--seed="):
+			f._seed = float(s.get_slice("=", 1))
+	return f
+
+
 func _initialize() -> void:
 	await process_frame
 	say = "--say" in OS.get_cmdline_user_args()

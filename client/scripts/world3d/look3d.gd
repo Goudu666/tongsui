@@ -62,6 +62,28 @@ static func sun_skin(sun: Color, shade: Color, key: Color, minute: float, night:
 	return out
 
 
+## 四面走的街上：镜头转到哪边都有，脸背着太阳是常事，暗面、补光那一面都得单算。
+## 暗面的绿多留一点（影色里的蓝减不掉，绿再一抽就成了桃红）；补光是镜头这边另一盏灯，不能照太阳那份收：
+## 太阳那份是红收满、绿收三成、蓝不收，拿它去乘一盏近白的灯，脸就是红的
+const TOWN_SHADE := Vector3(0.765, 0.625, 0.68)
+const TOWN_SHADE_DUSK := Vector3(0.78, 0.57, 0.60)
+const TOWN_FILL := Vector3(0.93, 0.735, 0.76)
+const TOWN_FILL_DUSK := Vector3(0.93, 0.67, 0.64)
+
+## [太阳照着, 太阳没照着, 补光照着, 补光没照着]。fill 是补光的颜色乘上开到头的亮度
+static func town_skin(sun: Color, shade: Color, key: Color, fill: Color, minute: float, night: float) -> Array:
+	var lum := key.get_luminance() / 0.92
+	var d := dusk(minute + 60.0)
+	var dark := TOWN_SHADE.lerp(TOWN_SHADE_DUSK, d) * lum
+	var full := TOWN_FILL.lerp(TOWN_FILL_DUSK, d) * lum
+	var off := Vector3.ZERO
+	var more := Vector3.ZERO
+	for i in 3:
+		off[i] = clampf((dark[i] - shade[i]) / maxf(sun[i], 0.04), 0.0, 1.0)
+		more[i] = clampf((full[i] - maxf(dark[i], shade[i])) / maxf(fill[i], 0.04), 0.0, 1.0)
+	return [sun_skin(sun, shade, key, minute, night)[0], off.lerp(FACE_NIGHT[1], night), more.lerp(FACE_NIGHT[0], night), (more * 0.6).lerp(FACE_NIGHT[1], night)]
+
+
 ## 照光比把影色调亮或压暗：颜色还是那个颜色。阴天没有主次，夜里归夜里的那一套
 static func shade_for(id: String, key: Color, shade: Color, minute: float, night: float, wet: float, forced := 0.0, times := 1.0, dull := 1.8) -> Color:
 	var r: Array = RATIO.get(id, RATIO_OUT)

@@ -20,6 +20,8 @@ uniform float blur = 0.055;
 uniform vec3 seep = vec3(0.30, 0.02, -0.03);   // 交界那一道往红里偏多少
 uniform vec3 sun_skin = vec3(0.92, 0.48, 0.60);     // 太阳那份光收几成，stage3d.gd 照这张图、这个钟点的影色算好喂进来
 uniform vec3 sun_shade = vec3(0.607, 0.331, 0.184);  // 暗面也留几成主光：影色发灰发紫，不留就没有血色
+uniform vec3 fill_skin = vec3(0.92, 0.48, 0.60);     // 补光、轮廓光收几成：不是太阳那几盏（light_specular 都不到 0.5，太阳是 1）
+uniform vec3 fill_shade = vec3(0.607, 0.331, 0.184);
 uniform vec3 head_x = vec3(1.0, 0.0, 0.0);
 global uniform float g_night;
 
@@ -115,7 +117,8 @@ void light() {
 		float lit = smoothstep(edge - blur, edge + blur, h) * k.g;
 		lit *= mix(1.0, smoothstep(0.35, 0.65, ATTENUATION), 0.55);
 		float band = lit * (1.0 - lit) * 4.0;
-		vec3 c = mix(sun_shade, sun_skin, lit) + seep * band * 0.35;
+		float sunny = step(0.5, SPECULAR_AMOUNT);
+		vec3 c = mix(mix(fill_shade, fill_skin, lit), mix(sun_shade, sun_skin, lit), sunny) + seep * band * 0.35;
 		// 太阳是黄的，肤色本来就浅，乘完红绿两格一起顶满，脸就成了一张淡黄的纸：绿和蓝收一点，留住血色
 		DIFFUSE_LIGHT += key * c * room;
 		SPECULAR_LIGHT += key * k.b * lit * 0.42;

@@ -722,7 +722,7 @@ func _draw(p: Dictionary, t: float, dir: int) -> void:
 	f._bend(p, 0.045 * fine - 0.030 * lay * (1.0 - fine) + 0.060 * f._now_and_then(3.6, 3.0) - 0.35 * spot.y, 0.055 * f._now_and_then(4.4, 5.0), 0.045 * f._now_and_then(4.0, 7.0) - 0.40 * spot.x, 0.0)
 	# 生手凑到纸跟前，捏着笔头描；熟手坐得直，捏着笔杆后半截，拿胳膊画
 	Rank.bearing(f, p, 1.0 - 0.35 * sure)
-	f._bend(p, 0.18 * raw - 0.02 * sure, side * 0.06 * raw, 0.0, 0.2)
+	f._bend(p, 0.20 * raw - 0.03 * sure, side * 0.06 * raw, 0.0, 0.2)
 	var hold := nib + (g * Vector3(-side * 0.020, -0.026, -0.052) * lerpf(lerpf(1.0, Rank.GRIP[0], raw), Rank.GRIP[2], sure) + Vector3(0, 0, -0.004)) * H
 	f._hand(p, -1.0, hold, Vector3(side * 0.42, 0.30, 0.85), Vector3(0.55, -0.70, -0.10), Vector3(-1.0, -1.0, 0.0), "pinch", "pinch")
 	# 调色板：搁在左胳膊弯前头，端平

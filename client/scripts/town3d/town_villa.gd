@@ -3,6 +3,8 @@ extends "res://scripts/town3d/town_bank.gd"
 ## 每栋都有个认得出的样子，四面都搭：挂白帘子的洋房、大书店、爬山虎那栋、有灯的洋房、疙瘩砖那栋、汽车房、小洋楼。
 ## 街上的东西站在哪，照 content/town.yaml 里的 at，做事的时候人才对得上。
 
+const PLASTERED := ["cream", "chalkwall", "rosewall"]      ## 抹灰的墙：线脚、窗楣、托座都上；砖墙只上拱心石
+const TRIM_T := Color(1.02, 1.0, 0.95)                     ## 石膏花乘的颜色，和 TRIM 一个调子
 const Sheet := preload("res://scripts/town3d/town_trim.gd")      ## 花饰总图：彩画、石膏花、铁花、花，都从那儿剪
 const VILLA_MATS := {
 	"cream": [6, "#e3cf9f", "#000000", Vector2.ONE, 0.92, 0.5, 0.25, 0.06, 0.0],                 # 奶黄灰泥
@@ -116,6 +118,8 @@ func front(w: float, h: float, key: String, items: Array, band := 3.05, foot := 
 		x = maxf(x, g[1])
 	if band > 0.0 and band < h - 0.4:
 		bx("c", -w * 0.5, w * 0.5, band, band + 0.14, 0.0, 0.08, TRIM)
+		if key in PLASTERED:      # 抹灰的洋房：腰线底下再挂一道石膏线脚
+			Sheet.strip(self, "cornice", Vector3(-w * 0.5, band - 0.17, 0.05), Vector3(w * 0.5, band - 0.17, 0.05), 0.20, TRIM_T, 0.0, 0.0, 0.03)
 	for it: Array in items:
 		match str(it[0]):
 			"v": _sash(it[1], it[2], it[3], it[4], str(it[5]) if it.size() > 5 else "", key)
@@ -136,8 +140,10 @@ func _arch_top(cx: float, w: float, y1: float, key: String, rim := true) -> void
 			poly.append(Vector2(cx + s * cos(a) * r_, spring + sin(a) * r_))
 		prism(poly, -0.26, 0.0, Color.WHITE, Transform3D.IDENTITY, key)
 	if rim:
-		prism(arc(cx, spring, r_ + 0.13, r_ + 0.13, 10) + arc(cx, spring, r_, r_, 10, PI, 0.0), -0.02, 0.06, TRIM)
-		bc("c", Vector3(cx, y1 + 0.09, 0.05), Vector3(0.20, 0.30, 0.10), 0.0, 0.0, TRIM)
+		prism(arc(cx, spring, r_ + 0.13, r_ + 0.13, 12) + arc(cx, spring, r_, r_, 12, PI, 0.0), -0.02, 0.06, TRIM)
+		prism(arc(cx, spring, r_ + 0.18, r_ + 0.18, 12) + arc(cx, spring, r_ + 0.13, r_ + 0.13, 12, PI, 0.0), -0.02, 0.10, TRIM.lightened(0.10))
+		bc("c", Vector3(cx, y1 + 0.10, 0.05), Vector3(0.21, 0.36, 0.14), 0.0, 0.0, TRIM)
+		Sheet.card(self, "keystone", Vector3(cx, y1 + 0.10, 0.124), 0.30, 0.40, 0.0, TRIM_T)
 
 
 func _sash(cx: float, y: float, w: float, h: float, how: String, key: String) -> void:
@@ -155,19 +161,28 @@ func _sash(cx: float, y: float, w: float, h: float, how: String, key: String) ->
 	if w > 1.0:
 		for s: float in [-0.25, 0.25]:
 			bx("enamel", cx + s * w - 0.014, cx + s * w + 0.014, y, y + h, z - 0.03, z + 0.01, TRIM)
+	if "stain" in how:      # 彩色玻璃
+		Sheet.card(self, "glass", Vector3(cx, y + h * 0.5, z - 0.034), w - 0.08, h - 0.08, 0.0, Color.WHITE, 0.75)
 	bx("c", x - 0.12, x + w + 0.12, y - 0.11, y, -0.05, 0.12, TRIM)
+	if key in PLASTERED:      # 窗台底下两只小托
+		for s: float in [-1.0, 1.0]:
+			bx("c", cx + s * (w * 0.5 - 0.02) - 0.06, cx + s * (w * 0.5 - 0.02) + 0.06, y - 0.30, y - 0.11, 0.0, 0.07, TRIM)
+			Sheet.card(self, "keystone", Vector3(cx + s * (w * 0.5 - 0.02), y - 0.215, 0.073), 0.15, 0.21, 0.0, TRIM_T)
 	if "arch" in how:
 		_arch_top(cx, w, y + h, key)
 	else:
 		bx("c", x - 0.10, x + w + 0.10, y + h, y + h + 0.18, -0.02, 0.06, TRIM)
 		bx("c", x - 0.16, x + w + 0.16, y + h + 0.18, y + h + 0.24, -0.02, 0.11, TRIM)
+		if key in PLASTERED and w > 0.8:      # 窗楣上一朵石膏花
+			Sheet.card(self, "pediment", Vector3(cx, y + h + 0.24 + w * 0.145, 0.06), w * 1.16, w * 0.29, 0.0, TRIM_T)
+		else:
+			Sheet.card(self, "keystone", Vector3(cx, y + h + 0.10, 0.064), 0.20, 0.25, 0.0, TRIM_T)
 	if "shut" in how:
 		for s: float in [-1.0, 1.0]:
 			var a := cx + s * (w * 0.5 + 0.06)
 			var e := a + s * w * 0.46
 			bx("enamel", a, e, y, y + h, 0.03, 0.08, SHUT)
-			for k in 7:
-				bx("flat", a + s * 0.05, e - s * 0.05, y + 0.10 + (h - 0.2) * k / 7.0, y + 0.10 + (h - 0.2) * (k + 0.55) / 7.0, 0.08, 0.086, SHUT.darkened(0.22))
+			Sheet.card(self, "louver", Vector3((a + e) * 0.5, y + h * 0.5, 0.084), absf(e - a), h, 0.0, SHUT.lightened(0.16), 0.0, s < 0.0)
 	if "box" in how:
 		bx("c", x - 0.02, x + w + 0.02, y - 0.10, y + 0.14, 0.12, 0.38, Color("#8a5f3e"))
 		small(func() -> void:
@@ -178,19 +193,18 @@ func _villa_door(cx: float, w: float, h: float, col: Color, how: String, key: St
 	var x := cx - w * 0.5
 	var z := -0.16
 	var top := h - (w * 0.5 if "arch" in how else 0.5)
-	bx("glass", x, x + w, top, h, z - 0.04, z - 0.03, Color(_rng.randf(), 0.6, 0.3))
-	for k in 3:
-		r(Vector3(cx, top + 0.02, z - 0.01), Vector3(0.03, (h - top) * 1.9, 0.03), 0.0, 0.0, (k - 1) * 0.8, TRIM, "enamel")
+	if "arch" in how:      # 门上半圆的彩色玻璃，晚上门厅的灯透出来
+		Sheet.card(self, "fan", Vector3(cx, top + w * 0.25, z - 0.02), w, w * 0.5, 0.0, Color.WHITE, 0.8)
+	else:
+		bx("glass", x, x + w, top, h, z - 0.04, z - 0.03, Color(_rng.randf(), 0.6, 0.3))
+		for k in 3:
+			r(Vector3(cx, top + 0.02, z - 0.01), Vector3(0.03, (h - top) * 1.9, 0.03), 0.0, 0.0, (k - 1) * 0.8, TRIM, "enamel")
 	for s: float in [-1.0, 1.0]:
 		var a := minf(cx, cx + s * (w * 0.5 - 0.05)) + 0.006
 		var e := maxf(cx, cx + s * (w * 0.5 - 0.05)) - 0.006
 		bx("enamel", a, e, 0.05, top, z - 0.06, z, col)
-		bx("enamel", a + 0.10, e - 0.10, 0.22, top * 0.36, z, z + 0.014, col.darkened(0.18))
-		bx("glass", a + 0.12, e - 0.12, top * 0.46, top - 0.16, z, z + 0.006, Color(0.3, 0.5, _rng.randf()))
-		for k in 3:
-			bx("metal", lerpf(a + 0.12, e - 0.12, (k + 0.5) / 3.0) - 0.008, lerpf(a + 0.12, e - 0.12, (k + 0.5) / 3.0) + 0.008, top * 0.46, top - 0.16, z + 0.006, z + 0.018)
+		Sheet.card(self, "door_a", Vector3((a + e) * 0.5, (top + 0.05) * 0.5, z + 0.004), e - a, top - 0.05, 0.0, col.lightened(0.28), 0.0, s > 0.0)
 		bx("enamel", cx + s * (w * 0.5 - 0.06) , cx + s * w * 0.5, 0.0, top, z - 0.05, z + 0.05, TRIM)
-		ell(Vector3(cx + s * 0.09, 1.12, z + 0.05), Vector3.ONE * 0.035, Color("#cfa352"), 6, 4)
 	bx("enamel", x, x + w, top - 0.04, top + 0.05, z - 0.05, z + 0.06, TRIM)
 	if "arch" in how:
 		_arch_top(cx, w, h, key)
@@ -198,11 +212,14 @@ func _villa_door(cx: float, w: float, h: float, col: Color, how: String, key: St
 		bx("c", x - 0.16, x + w + 0.16, h, h + 0.20, -0.02, 0.10, TRIM)
 	for s: float in [-1.0, 1.0]:
 		bx("c", cx + s * (w * 0.5 + 0.02), cx + s * (w * 0.5 + 0.18), 0.0, top, -0.02, 0.07, TRIM)
+		bx("c", cx + s * (w * 0.5), cx + s * (w * 0.5 + 0.20), 0.0, 0.34, -0.02, 0.10, TRIM)
+		Sheet.card(self, "capital", Vector3(cx + s * (w * 0.5 + 0.10), top - 0.11, 0.076), 0.30, 0.22, 0.0, TRIM_T)
 	bx("stone", x - 0.15, x + w + 0.15, 0.0, 0.09, z, 0.34)
 
 
 func _iron_balcony(cx: float, y: float, w: float, out := 0.85, col := GATE_IRON) -> void:
 	bx("c", cx - w * 0.5, cx + w * 0.5, y - 0.14, y, 0.0, out, TRIM)
+	Sheet.strip(self, "cornice", Vector3(cx - w * 0.5, y - 0.145, out + 0.004), Vector3(cx + w * 0.5, y - 0.145, out + 0.004), 0.15, TRIM_T)
 	for s: float in [-1.0, 1.0]:      # 托着的两只石牛腿
 		prism([Vector2(0.0, y - 0.14), Vector2(out * 0.75, y - 0.14), Vector2(0.0, y - 0.62)], -0.08, 0.08, TRIM, Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(cx + s * (w * 0.5 - 0.22), 0.0, 0.0)))
 	railing(Vector3(cx - w * 0.5 + 0.05, y, out - 0.06), Vector3(cx + w * 0.5 - 0.05, y, out - 0.06), 0.95, col)
@@ -215,6 +232,9 @@ func railing(a: Vector3, c: Vector3, h: float, col := GATE_IRON, step := 0.17, t
 	var up := Vector3(0, h, 0)
 	rod([a + up, c + up], 0.026, col, 5)
 	rod([a + Vector3(0, 0.08, 0), c + Vector3(0, 0.08, 0)], 0.018, col, 4)
+	if not tip and h > 0.6:      # 铁花栏板：一格一朵，总图上剪的
+		Sheet.strip(self, "iron", a + Vector3(0, 0.04, 0), c + Vector3(0, 0.04, 0), h - 0.04, col.lightened(0.75))
+		return
 	rod([a + up * 0.78, c + up * 0.78], 0.014, col, 4)
 	var n := maxi(1, int(a.distance_to(c) / step))
 	for i in n + 1:
@@ -288,7 +308,8 @@ func villa_roof(l: float, d: float, h: float, rise: float, tile := "redroof", o 
 	var c := d * 0.5 + o
 	var top := maxf(0.3, a - c)
 	var tk := along(tile)
-	bx("c", -a + 0.14, a - 0.14, h - 0.24, h - 0.06, -c + 0.14, c - 0.14, TRIM)
+	bx("c", -a + 0.14, a - 0.14, h - 0.30, h - 0.06, -c + 0.14, c - 0.14, TRIM)
+	Sheet.ring(self, "cornice", (a - 0.14) * 2.0 + 0.008, (c - 0.14) * 2.0 + 0.008, h - 0.31, 0.25, TRIM_T, [0, 1, 2, 3], 0.05)
 	bx("c", -a, a, h - 0.06, h + 0.05, -c, c, TRIM.darkened(0.08))
 	for s: float in [1.0, -1.0]:
 		quad(tk, Vector3(-a, h + 0.05, s * c), Vector3(a, h + 0.05, s * c), Vector3(top, h + rise, 0), Vector3(-top, h + rise, 0), Vector3(0, c, s * rise).normalized())
@@ -308,6 +329,7 @@ func villa_roof(l: float, d: float, h: float, rise: float, tile := "redroof", o 
 func _dormer(deep: float, tile: String) -> void:
 	bx("chalkwall", -0.55, 0.55, -0.4, 1.02, -deep, 0.0)
 	prism([Vector2(-0.62, 1.02), Vector2(0.62, 1.02), Vector2(0.0, 1.62)], -0.1, 0.0, TRIM)
+	Sheet.card(self, "rosette", Vector3(0, 1.20, 0.005), 0.26, 0.33, 0.0, TRIM_T)
 	bx("glass", -0.36, 0.36, 0.14, 0.94, 0.0, 0.01, Color(_rng.randf(), _rng.randf(), _rng.randf()))
 	for e: Array in [[-0.42, 0.42, 0.08, 0.16], [-0.42, 0.42, 0.90, 0.98], [-0.42, -0.34, 0.08, 0.98], [0.34, 0.42, 0.08, 0.98], [-0.03, 0.03, 0.1, 0.95]]:
 		bx("enamel", e[0], e[1], e[2], e[3], 0.0, 0.05, TRIM)
@@ -319,6 +341,7 @@ func _dormer(deep: float, tile: String) -> void:
 func villa_stack(x: float, z: float, y0: float, y1: float) -> void:
 	bx("liugang", x - 0.34, x + 0.34, y0, y1, z - 0.26, z + 0.26)
 	bx("c", x - 0.42, x + 0.42, y1, y1 + 0.12, z - 0.34, z + 0.34, TRIM)
+	at(Vector3(x, 0, z), 0.0, func() -> void: Sheet.ring(self, "cornice", 0.70, 0.54, y1 - 0.20, 0.20, TRIM_T, [0, 1, 2, 3], 0.05))
 	for s: float in [-0.16, 0.16]:
 		cyl("c", Vector3(x + s, y1 + 0.12, z), 0.10, 0.08, 0.32, 8, Color("#9a5a44"))
 
@@ -716,19 +739,16 @@ func _bookshop() -> void:
 	_book_cart()
 
 
-## 橱窗里的书：一排一排，三本大的立着
+## 橱窗里的书：三排书脊（总图上的 spine），三本大的立着
 func _book_rows(c: float, w: float) -> void:
 	var z := -0.62
 	for k in 3:
 		var y := 0.62 + k * 0.62
 		if k > 0:
 			bx("wood", c - w * 0.5, c + w * 0.5, y - 0.05, y, z, z + 0.26)
-		var x := c - w * 0.5 + 0.08
-		while x < c + w * 0.5 - 0.12:
-			var t := _rng.randf_range(0.05, 0.11)
-			var hh := _rng.randf_range(0.28, 0.42)
-			bx("flat", x, x + t, y, y + hh, z + 0.03, z + 0.20, GOODS[_rng.randi() % GOODS.size()].lerp(Color("#8a6a50"), 0.25))
-			x += t + (0.01 if _rng.randf() < 0.85 else 0.14)
+		bx("flat", c - w * 0.5 + 0.03, c + w * 0.5 - 0.03, y, y + 0.33, z + 0.03, z + 0.19, Color("#cfc2a4"))      # 书口
+		var r_ := Sheet.cut("spine")
+		Sheet.quad(self, Rect2(r_.position + Vector2(620.0 * k + c * 130.0, 0), Vector2(r_.size.y * (w - 0.06) / 0.44, r_.size.y)), Vector3(c - w * 0.5 + 0.03, y, z + 0.20), Vector3(c + w * 0.5 - 0.03, y, z + 0.20), Vector3(c + w * 0.5 - 0.03, y + 0.44, z + 0.20), Vector3(c - w * 0.5 + 0.03, y + 0.44, z + 0.20), Color.WHITE, 0.25)
 	for q: Array in [[-0.8, Color("#a63f4e")], [0.0, Color("#3f6a9a")], [0.8, Color("#d8b04a")]]:
 		bc("c", Vector3(c + float(q[0]), 0.84, -0.20), Vector3(0.42, 0.56, 0.05), 0.0, -0.22, q[1])
 		bc("flat", Vector3(c + float(q[0]), 0.90, -0.165), Vector3(0.28, 0.14, 0.01), 0.0, -0.22, TRIM)
@@ -759,12 +779,13 @@ func _book_cart() -> void:
 			_ring("rubber", Vector3(x, 0.28, -0.36), 0.26, 0.03)
 			rod([Vector3(x, 0.28, -0.36), Vector3(x, 0.28, 0.36)], 0.02, IRON, 4)
 			rod([Vector3(x, 0.28, 0.0), Vector3(x, 0.58, 0.0)], 0.02, IRON, 4)
-		for row: Array in [[0.62, 0.20], [0.90, -0.14]]:
-			var x := -0.70
-			while x < 0.64:
-				var t := _rng.randf_range(0.04, 0.09)
-				bx("flat", x, x + t, row[0], float(row[0]) + _rng.randf_range(0.20, 0.30), float(row[1]) - 0.10, float(row[1]) + 0.10, GOODS[_rng.randi() % GOODS.size()].lerp(Color("#b09a78"), 0.4))
-				x += t + 0.008
+		for row: Array in [[0.62, 0.20, 300.0], [0.90, -0.14, 1100.0]]:
+			var y: float = row[0]
+			bx("flat", -0.70, 0.70, y, y + 0.20, float(row[1]) - 0.10, float(row[1]) + 0.09, Color("#cfc2a4"))
+			for s: float in [1.0, -1.0]:
+				var r_ := Sheet.cut("spine")
+				var zz := float(row[1]) + s * 0.105
+				Sheet.quad(self, Rect2(r_.position + Vector2(row[2], 0), Vector2(r_.size.y * 1.40 / 0.27, r_.size.y)), Vector3(-0.70 * s, y, zz), Vector3(0.70 * s, y, zz), Vector3(0.70 * s, y + 0.27, zz), Vector3(-0.70 * s, y + 0.27, zz))
 		bx("c", -0.30, 0.30, 1.06, 1.34, -0.32, -0.29, Color("#f2ecdd"))
 		words(pick({"old": "旧书 一毛", "mil": "旧书 一元", "now": "旧书 五元"}), Vector3(0, 1.20, -0.28), 0.0036, Color("#a63f4e"), 25.0)
 		era_only(["now"], func() -> void: scan(Vector3(0.44, 1.20, -0.29)))
@@ -778,7 +799,7 @@ func _ivy_house() -> void:
 	at(o.at, o.yaw, func() -> void:
 		var h: float = o.h
 		side(o.long, o.deep, 2, func(w: float) -> void:
-			front(w, h, "rosewall", [["d", 2.6, 1.2, 2.6, Color("#70402f"), "arch"], ["v", -2.5, 1.1, 1.5, 1.6, ""], ["v", 0.3, 1.1, 1.0, 1.6, ""], ["v", -2.5, 4.0, 1.3, 1.45, "shut"], ["v", 2.6, 4.0, 1.0, 1.45, "shut"], ["v", 0.3, 4.0, 0.9, 1.4, ""],
+			front(w, h, "rosewall", [["d", 2.6, 1.2, 2.6, Color("#70402f"), "arch"], ["v", -2.5, 1.1, 1.5, 1.6, ""], ["v", 0.3, 1.1, 1.0, 1.6, "stain"], ["v", -2.5, 4.0, 1.3, 1.45, "shut"], ["v", 2.6, 4.0, 1.0, 1.45, "shut"], ["v", 0.3, 4.0, 0.9, 1.4, ""],
 				["ivy", -3.5, 2.6, 0.8, 2.7, 210], ["ivy", -0.9, 3.1, 1.5, 0.6, 150], ["ivy", 3.7, 4.6, 0.6, 1.5, 90]])
 			bx("liugang", -w * 0.5, 1.9, 0.0, 0.95, 0.0, 0.06)
 			_wall_lamp(3.6, 2.3)
@@ -829,6 +850,8 @@ func _ballroom() -> void:
 			for q: Array in [[-4.0, 0.0], [-1.9, 0.6], [0.2, -0.3]]:
 				_dancers(float(q[0]), 0.98, -0.175, float(q[1]))
 			_iron_balcony(-1.9, 3.95, 4.2)
+			Sheet.strip(self, "garland", Vector3(-w * 0.5, 6.15, 0.012), Vector3(w * 0.5, 6.15, 0.012), 0.44, TRIM_T)
+			Sheet.card(self, "cartouche", Vector3(3.9, 3.62, 0.09), 1.05, 0.79, 0.0, TRIM_T)
 			_wall_lamp(2.7, 2.5)
 			plaque(2.32, 1.55)
 			_wall_lamp(5.0, 2.5)
@@ -994,6 +1017,7 @@ func _mansion() -> void:
 			front(w, h, "cream", it, 4.05)
 			quoins(w, h - 0.9)
 			bx("c", -w * 0.5, w * 0.5, 7.55, 7.68, 0.0, 0.08, TRIM)
+			Sheet.strip(self, "garland", Vector3(-w * 0.5, 7.10, 0.012), Vector3(w * 0.5, 7.10, 0.012), 0.45, TRIM_T)
 			for k in int(w / 0.55):      # 檐下一排小牛腿
 				var x := -w * 0.5 + 0.3 + k * 0.55
 				bx("c", x - 0.07, x + 0.07, h - 0.62, h - 0.26, 0.0, 0.30, TRIM)
@@ -1012,6 +1036,7 @@ func _mansion() -> void:
 				front(w, h, "cream", it, 4.05)
 				quoins(w, h - 0.9)
 				bx("c", -w * 0.5, w * 0.5, 7.55, 7.68, 0.0, 0.08, TRIM)
+				Sheet.strip(self, "garland", Vector3(-w * 0.5, 7.10, 0.012), Vector3(w * 0.5, 7.10, 0.012), 0.45, TRIM_T)
 				if i == 1 or i == 3:
 					_iron_balcony(0.0, 4.6, 2.4))
 		_solid_core(o.long, o.deep, h)
@@ -1028,6 +1053,14 @@ func _portico() -> void:
 		solid(x - 0.24, x + 0.24, out - 0.28, out + 0.2, 3.0)
 	bx("c", -2.95, 2.95, 3.77, 4.05, 0.0, out + 0.30, TRIM)
 	bx("c", -3.05, 3.05, 4.05, 4.14, 0.0, out + 0.40, TRIM.darkened(0.06))
+	Sheet.lay(self, "floor_a", -2.9, 2.9, 0.02, out + 0.33, 0.054, 0.78)      # 廊下铺的花砖
+	for q: Array in [[Vector3(-2.95, 3.77, out + 0.304), Vector3(2.95, 3.77, out + 0.304)], [Vector3(2.954, 3.77, out + 0.30), Vector3(2.954, 3.77, 0.02)], [Vector3(-2.954, 3.77, 0.02), Vector3(-2.954, 3.77, out + 0.30)]]:
+		Sheet.strip(self, "garland", q[0], q[1], 0.28, TRIM_T)
+	Sheet.card(self, "cartouche", Vector3(0, 3.98, out + 0.43), 1.15, 0.86, 0.0, TRIM_T)
+	for x: float in [-2.55, -1.55, 1.55, 2.55]:      # 柱头四面各一片叶子
+		for k in 4:
+			var t := PI * 0.5 * k
+			Sheet.card(self, "capital", Vector3(x + sin(t) * 0.235, 3.55, out - 0.05 + cos(t) * 0.235), 0.62, 0.40, t, TRIM_T)
 	# 石头栏杆：一只只花瓶柱
 	for i in 17:
 		var x := lerpf(-2.85, 2.85, i / 16.0)
@@ -1059,7 +1092,7 @@ func _turret(p: Vector3) -> void:
 		for k in 8:
 			at(Vector3(sin(TAU * k / 8.0), 0, cos(TAU * k / 8.0)) * apo, TAU * k / 8.0, func() -> void:
 				var inner: bool = k in [0, 1, 2]      # 里头挨着正房的三面不开窗
-				var it: Array = [] if inner else [["v", 0.0, 1.0, 0.72, 2.3, "arch"], ["v", 0.0, 4.75, 0.72, 1.95, "arch"], ["v", 0.0, 8.15, 0.66, 1.1, ""]]
+				var it: Array = [] if inner else [["v", 0.0, 1.0, 0.72, 2.3, "arch stain"], ["v", 0.0, 4.75, 0.72, 1.95, "arch stain"], ["v", 0.0, 8.15, 0.66, 1.1, ""]]
 				front(w, h, "cream", it, 4.05)
 				bx("c", -w * 0.5, w * 0.5, 7.55, 7.68, 0.0, 0.09, TRIM)
 				bx("c", -w * 0.5 - 0.06, w * 0.5 + 0.06, h - 0.1, h + 0.08, -0.1, 0.24, TRIM)

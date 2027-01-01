@@ -64,7 +64,7 @@ static func build(kit: Node3D, pos: Vector3, yaw: float, spec: Dictionary) -> vo
 		kit.bx("c", -w - 0.25, w + 0.25, 2.96, 3.62, 0.86, 1.02, INK_P)
 		kit.bx("metro_lit", -w - 0.25, w + 0.25, 2.88, 2.96, 0.86, 1.03, col)
 		_badge(kit, Vector3(-w + 0.28, 3.29, 1.025), 0.24, col)
-		_say(kit, "%s站" % spec.get("名", ""), Vector3(0.05, 3.29, 1.05), 0.0052, Color("#f6f1e6"), 60.0)
+		_say(kit, "%s站" % str(spec.get("名", "")).trim_suffix("站"), Vector3(0.05, 3.29, 1.05), 0.0052, Color("#f6f1e6"), 60.0)
 		kit.bx("metro_lit", w - 0.52, w + 0.02, 3.07, 3.52, 1.02, 1.03, Color("#e8b23a"))
 		_say(kit, str(spec.get("字", "A")), Vector3(w - 0.25, 3.295, 1.05), 0.0050, INK_P, 50.0)
 		kit.bx("metro_lit", -1.5, 1.5, 2.84, 2.87, 0.2, 0.34, Color("#fff6e2"))

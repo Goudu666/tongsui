@@ -1,4 +1,4 @@
-extends "res://scripts/town3d/town_base.gd"
+extends "res://scripts/town3d/town_year.gd"
 ## 哪块都用得上的零碎（docs/TOWN3D.md）：店面、招牌、货架、桌凳、小院门、晾衣绳、自行车、阳台、水龙头、报栏。
 ## 墙上的、墙根的都是墙皮在 z = 0、+Z 朝路：先 by(墙的两头, …) 或 at() 站过去再搭。
 
@@ -39,6 +39,11 @@ func stain(p: Vector3, rx: float, rz: float, col: Color, lift := 0.012) -> void:
 
 ## 挂在墙上的字牌
 func board(text: String, x: float, y: float, w: float, h: float, z: float, col: Color, ink: Color, px: float, rim := Color("#6b4f3a")) -> void:
+	if w >= 1.25 and h >= 0.48 and not stays:      # 店招：千禧是灯箱，现在是一条深色的、字自己亮
+		if era == "now":
+			return _fascia(text, x, y, w, h, z, col, ink, px)
+		if era == "mil":
+			return _light_box(text, x, y, w, h, z, col, ink, px)
 	bx("c", x - w * 0.5 - 0.04, x + w * 0.5 + 0.04, y - h * 0.5 - 0.04, y + h * 0.5 + 0.04, z, z + 0.05, rim)
 	bx("enamel", x - w * 0.5, x + w * 0.5, y - h * 0.5, y + h * 0.5, z + 0.05, z + 0.065, col)
 	words(text, Vector3(x, y, z + 0.075), px, ink)
@@ -158,6 +163,8 @@ func _brackets(cx: float, z: float, half := 0.8) -> void:
 
 
 func _tube_light(x: float, y: float, z: float, reach: float, energy := 1.2, day := 0.55, col := Color(1.0, 0.86, 0.64)) -> void:
+	if now():      # 铺子里换了白灯
+		col = Color(0.98, 0.97, 0.92)
 	bx("c", x - 0.42, x + 0.42, y, y + 0.06, z - 0.05, z + 0.05, Color("#d9d6cb"))
 	bx("lamp", x - 0.38, x + 0.38, y - 0.03, y, z - 0.03, z + 0.03)
 	_add_lamp(Vector3(x, y - 0.35, z + 0.5), col, reach, energy, day)
@@ -372,6 +379,8 @@ func _coal(x: float, n := 6) -> void:
 
 ## 白灰底子的标语
 func _say(x: float, text: String, col := Color("#b3483c"), w := 3.0) -> void:
+	if now():
+		return _say_now(x, text, col, w)
 	bx("lime", x - w * 0.5, x + w * 0.5, 0.95, 1.85, 0.0, 0.012)
 	words(text, Vector3(x, 1.40, 0.02), 0.0092, col, 45.0)
 
@@ -597,8 +606,18 @@ func _bike_shed(w: float) -> void:
 	solid(-w * 0.5 - 0.1, w * 0.5 + 0.1, 0.0, 1.45, 2.1)
 
 
+## 靠在街上的车：现在都是共享单车。修车铺里的、院里的还是自己的（as_was）
+func prop(n: String, p: Vector3, yaw := 0.0, s := 1.0) -> void:
+	if n == "bicycle" and now():
+		_bike_plain(p, yaw, SHARED)
+		return
+	super.prop(n, p, yaw, s)
+
+
 ## 停成一排的自行车：道具库那辆一辆六七千面，四辆就是一栋楼；这辆三百来面，隔两米看一个样
 func _bike_plain(p: Vector3, yaw: float, col: Color, basket := true) -> void:
+	if now():
+		col = SHARED
 	at(p, yaw, func() -> void:
 		var hub := [Vector3(-0.56, 0.35, 0), Vector3(0.56, 0.35, 0)]
 		for c: Vector3 in hub:
@@ -627,7 +646,11 @@ func _bike_plain(p: Vector3, yaw: float, col: Color, basket := true) -> void:
 		for s: float in [-0.10, 0.10]:
 			b(crank.x + s - 0.05, crank.x + s + 0.05, 0.30 + s, 0.325 + s, s - 0.04, s + 0.04, Color("#3a3638"))
 		if basket:
-			lathe(Vector3(0.60, 0.74, 0), [[0.11, 0.0], [0.16, 0.20], [0.15, 0.20], [0.10, 0.02]], Color("#c9a860"), 6))
+			if now():      # 共享单车是一只灰塑料筐，后泥瓦上一块锁
+				b(0.46, 0.76, 0.74, 0.94, -0.15, 0.15, Color("#4a5058"))
+				b(-0.76, -0.62, 0.56, 0.70, -0.05, 0.05, Color("#2f343a"))
+			else:
+				lathe(Vector3(0.60, 0.74, 0), [[0.11, 0.0], [0.16, 0.20], [0.15, 0.20], [0.10, 0.02]], Color("#c9a860"), 6))
 
 
 ## 先拿墙堵着的路口：平面图上哪天把这堵墙去了，贴在上头的东西也跟着没

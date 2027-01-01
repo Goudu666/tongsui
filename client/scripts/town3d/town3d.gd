@@ -61,9 +61,9 @@ func hub() -> Vector3:
 func dress() -> void:
 	match area:
 		"hepan":
-			yard()
+			as_was(yard)
 			street()
-			lane()
+			as_was(lane)
 			old_street()
 			bank()
 		"yangfang":

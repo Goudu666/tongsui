@@ -478,7 +478,7 @@ func _kitchen_gap() -> void:
 		_lamp_shade(Vector3(0.9, 3.0, 0), 0.0))
 	# 东边是商场的侧墙：空调外机、落水管、一张张小广告
 	at(pt([37.0, -30.2]), -PI * 0.5, func() -> void:
-		for q: Array in [[-2.8, 2.7], [0.2, 3.1], [2.9, 2.5]]:
+		for q: Array in (pick({"old": [], "mil": [[-2.8, 2.7], [0.2, 3.1], [2.9, 2.5]]}) as Array):      # 九十年代那边还是荒地的木板墙
 			b(float(q[0]) - 0.42, float(q[0]) + 0.42, q[1], float(q[1]) + 0.62, 0.06, 0.42, Color("#dfe3de"))
 			prism(arc(float(q[0]) - 0.08, float(q[1]) + 0.31, 0.24, 0.24, 14, 0.0, TAU - 0.4), 0.42, 0.44, Color("#8a9096"))
 			rod([Vector3(float(q[0]) + 0.3, q[1], 0.1), Vector3(float(q[0]) + 0.3, 0.2, 0.1)], 0.025, Color("#c9ced0"), 4)

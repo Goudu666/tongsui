@@ -189,7 +189,7 @@ func _beside(close: bool) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 51
 	for one: Dictionary in P0["楼"]:
-		if not one["旁"] or str(one["名"]) == "钟楼" or skip(one):
+		if not one["旁"] or str(one["名"]) == "钟楼" or skip(one) or gone(one):
 			continue
 		var s := lot(one)
 		if close != (P0["出口"] as Array).any(func(e: Dictionary) -> bool: return e["两头"].has(area) and pt(e["线"][0]).distance_to(s.at) < 17.0):
@@ -400,6 +400,8 @@ func _landmarks() -> void:
 	c = tall["老厂烟囱"]
 	at(pt([c.x, c.y]), 0.0, func() -> void:
 		chimney(Vector3.ZERO, float(c["顶高"]) - 1.4)
+		if era == "old":      # 厂子还开着才冒烟
+			puff(Vector3(0, float(c["顶高"]) - 1.0, 0), 1, 16.0, 2.2, Color(0.90, 0.88, 0.88), 0.34, 9.0)
 		if area == "laochang":      # 走到跟前了，车间自己细搭（town_factory.gd）
 			return
 		bx("redbrick", -26.0, 14.0, 0.0, 9.0, -12.0, 8.0)
@@ -472,10 +474,22 @@ func _busy(p: Vector3, off_river: float) -> bool:
 	return (P0["楼"] as Array).any(func(one: Dictionary) -> bool: return one["旁"] and (lot(one).at as Vector3).distance_to(p) < 15.0)
 
 
+## 这一套街景里还没盖起来的楼（town_year.gd）：图上占着地，别的块望过来也不画
+func gone(_one: Dictionary) -> bool:
+	return false
+
+
+## 天边的一栋按年代换成别的（town_year.gd）。换了就答 true
+func _far_one(_far_out: float, _i: int, _w: float, _d: float, _rng: RandomNumberGenerator) -> bool:
+	return false
+
+
 ## 平面图外头的城：一圈低矮的瓦顶，再远是六层的楼。只管轮廓和几格窗，离得远，一栋两百来面
 func _far() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 33
+	var skyline := RandomNumberGenerator.new()
+	skyline.seed = 34
 	for ring: Array in [[84.0, 1, 1, 26], [104.0, 1, 2, 24], [134.0, 3, 6, 26]]:
 		for i in int(ring[3]):
 			var a := TAU * (i + rng.randf_range(-0.2, 0.2)) / int(ring[3])
@@ -487,6 +501,8 @@ func _far() -> void:
 			var d := rng.randf_range(8.0, 11.0)
 			var h := fl * 3.0 + 0.3
 			at(p, snappedf(-a + PI * 0.5, PI / 12.0), func() -> void:
+				if _far_one(float(ring[0]), i, w, d, skyline):
+					return
 				var key: String = ["far_wall", "redbrick", "far_wall", "oldbrick"][rng.randi() % 4]
 				bx(key, -w * 0.5, w * 0.5, 0.0, h, -d * 0.5, d * 0.5)
 				for s in [0, 2]:
@@ -523,6 +539,8 @@ func _occluders() -> void:
 		o.rotation.y = yaw
 		add_child(o)
 	for one: Dictionary in P0["楼"]:
+		if gone(one):
+			continue
 		var s := lot(one)
 		var h: float = s.h - 0.15
 		if str(one["名"]) == "茶社":      # 当中开着门洞

@@ -384,7 +384,7 @@ class Pile:
 		return out
 
 
-static func _middle(v: PackedVector3Array) -> Vector3:
+static func _mid_of(v: PackedVector3Array) -> Vector3:
 	var lo := v[0]
 	var hi := v[0]
 	for p: Vector3 in v:
@@ -399,7 +399,7 @@ func _lay(key: String, mesh: Array, far: int) -> void:
 		return
 	if away:
 		far = 3
-	var c := frame * _middle(mesh[Mesh.ARRAY_VERTEX])
+	var c := frame * _mid_of(mesh[Mesh.ARRAY_VERTEX])
 	var cell: float = (LINE if key == "hull" else [FINE, FINE, FINE, FAR_CELL][far])
 	var high := 1 if (far == 0 or far == 2) and key != "shade" and c.y > HIGH else 0      # 房顶、楼上单出一件：院墙后头只露出个房顶的，底下就不用画
 	var id := [floori(c.x / cell), floori(c.z / cell), key, far, ",".join(PackedStringArray(when)), high]

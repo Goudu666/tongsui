@@ -470,6 +470,7 @@ client/scripts/audio/
   town_music.gd     一块一份歌单（十二块都写了）：走到边上鼓先收，过了口子换歌，四十五秒以内走回来接着放
   town_hands.gd     街坊手上的活（拍子用 work_sound.gd 的），从那个人那儿响
   metro_sound.gd    地铁：站厅、报站、车进出、开关门、车厢里；也是一趟车的钟
+client/audio/amb/cry_*         十三句叫卖（tools/audio/town_cries.py 念的）；opera_*、peep_gongs、drum_toy 戏台和拉洋片（python3 -m songs.opera）
 client/audio/metro/           报站（tools/audio/metro_voice.py 念的）、提示音（python3 -m songs.metro）
 ```
 
@@ -478,6 +479,8 @@ client/audio/metro/           报站（tools/audio/metro_voice.py 念的）、�
 - **大小**：歌比街上的底子声高三四分贝，走到跟前的东西盖过歌一点。爆米花开炮最响，总线末了有限幅。
 - **换块**：离通着的口子 12 米鼓开始收；`walk.gd` 换块时黑下去街声收掉，到了叫 `enter(块名)`，新的一首等一拍再起。坐车过去也是这一条路。
 - **添一块**：在 `blocks` 那一行添 `spots`，声音用现成的 `amb/`，再把新用到的文件写进 `export_presets.cfg` 里 AndroidWalk 的 `include_filter`（漏了 `unit_town_sound.gd` 会红）。
+- **人家在唱、在弹**：那一样写 `tune`（0 到 1），走近了街上的歌让出来，走远了自己回来。窗户里传出来的写 `hz`，只剩多少赫兹以下。名字带斜杠的从 `audio/` 底下找，比如 `sfx/waltz_a`。
+- **添一句叫卖**：`town_cries.py` 的 `CRIES` 添一行，一个字一行写几秒、从哪个音到哪个音；念完拿语音识别听写一遍，听不出词的改长一点。戏台上那四句在 `SUNG`。
 - **添一站、改站名**：`metro_voice.py` 的 `STOPS` 添一行，按文件头写的办法重跑。
 
 走路那边的口子：

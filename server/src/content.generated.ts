@@ -18155,7 +18155,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
    ]
   },
   "title": "三根手指头",
-  "text": "买早点的人挤成一团，松了一下手，再攥住的，衣裳料子摸着不对。你家大人在边上，攥着他的是个跟你一般高的，嘴咧开了。",
+  "text": "买早点的人挤成一团，松了一下手，再攥住的，衣裳料子摸着不对。自己家的那个在边上，攥着他的是个跟你一般高的，嘴咧开了。",
   "options": [
    {
     "id": "knock",
@@ -18315,7 +18315,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
    ]
   },
   "title": "三根手指头",
-  "text": "你在早点铺门口攥错了手，抬头是别人家的大人。旁边一个跟你一般高的正攥着你家大人，也刚发现，嘴已经咧开了。",
+  "text": "你在早点铺门口攥错了手，抬头是别人家的大人。自己家的那个，让旁边一个跟你一般高的攥着，也刚发现，嘴已经咧开了。",
   "options": [
    {
     "id": "knock",
@@ -163426,7 +163426,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "c2fae58a1ed4",
+ "version": "f0668235bc76",
  "drama": {
   "recall": {
    "letter": {

@@ -661,19 +661,21 @@ func _mouths() -> void:
 			at(Vector3(half - 0.22, 0, 0.34), 0.0, func() -> void: _guide(names[to], names[area])))
 
 
-## 蓝搪瓷的路牌：一根铁管，字和朝前的箭头，顶上一盏小灯。背面写着回头是哪儿
+## 蓝搪瓷的路牌：一根铁管，竖着一条，字从上往下念，底下一个朝前的箭头，顶上一盏小灯。背面写着回头是哪儿。
+## 竖着窄：人刚从口子进来，镜头贴着这根杆子过，横着的牌子会把头一眼挡掉一角
 func _guide(text: String, back: String) -> void:
-	pole(Vector3.ZERO, 0.035, 2.95, Color("#5f6f6c"), 0.035, 8)
+	pole(Vector3.ZERO, 0.035, 3.30, Color("#5f6f6c"), 0.035, 8)
+	var tall := 0.27 * maxi(text.length(), back.length()) + 0.52
 	for s: float in [1.0, -1.0]:
 		var say := text if s > 0.0 else back
-		var w := 0.28 * maxi(text.length(), back.length()) + 0.62
-		at(Vector3(-w * 0.5 + 0.10, 2.48, 0.05 * s), 0.0 if s > 0.0 else PI, func() -> void:
-			bx("enamel", -w * 0.5, w * 0.5, -0.22, 0.22, 0.0, 0.03, Color("#f4f1e6"))
-			bx("enamel", -w * 0.5 + 0.025, w * 0.5 - 0.025, -0.195, 0.195, 0.03, 0.036, Color("#2f5f9e"))
-			words(say, Vector3(-0.20, 0.0, 0.045), 0.0058, Color("#f4f1e6"), 45.0)
-			prism([Vector2(w * 0.5 - 0.44, 0.0), Vector2(w * 0.5 - 0.28, 0.15), Vector2(w * 0.5 - 0.12, 0.0)], 0.036, 0.041, Color("#f4f1e6"), Transform3D.IDENTITY, "flat")
-			bx("flat", w * 0.5 - 0.325, w * 0.5 - 0.235, -0.14, 0.02, 0.036, 0.041, Color("#f4f1e6")))
-	_lamp_shade(Vector3(0, 2.92, 0.0), 0.0)
+		at(Vector3(0, 3.16 - tall * 0.5, 0.04 * s), 0.0 if s > 0.0 else PI, func() -> void:
+			bx("enamel", -0.21, 0.21, -tall * 0.5, tall * 0.5, 0.0, 0.03, Color("#f4f1e6"))
+			bx("enamel", -0.19, 0.19, -tall * 0.5 + 0.02, tall * 0.5 - 0.02, 0.03, 0.036, Color("#2f5f9e"))
+			words("\n".join(say.split("")), Vector3(0, 0.20, 0.045), 0.0052, Color("#f4f1e6"), 45.0).line_spacing = -6.0
+			var y := -tall * 0.5 + 0.10
+			prism([Vector2(-0.13, y + 0.14), Vector2(0.0, y + 0.28), Vector2(0.13, y + 0.14)], 0.036, 0.041, Color("#f4f1e6"), Transform3D.IDENTITY, "flat")
+			bx("flat", -0.04, 0.04, y, y + 0.16, 0.036, 0.041, Color("#f4f1e6")))
+	_lamp_shade(Vector3(0, 3.24, 0.0), 0.0)
 
 
 ## 垂柳，四面都垂：to 树梢往哪边探（引擎的 x、z，米）。clear 底下留多高不扫脸

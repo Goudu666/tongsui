@@ -163426,7 +163426,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "c45f88cb13ad",
+ "version": "5d24a8c0306e",
  "drama": {
   "recall": {
    "letter": {
@@ -273024,7 +273024,7 @@ var CONTENT: Content = {
     "r": 9,
     "at": "out",
     "b": "zaoshi",
-    "laid": false
+    "laid": true
    },
    {
     "id": "market_mouth",
@@ -273034,7 +273034,7 @@ var CONTENT: Content = {
     "r": 5,
     "at": "out",
     "b": "zaoshi",
-    "laid": false
+    "laid": true
    },
    {
     "id": "veg_row",
@@ -273044,7 +273044,7 @@ var CONTENT: Content = {
     "r": 7,
     "at": "out",
     "b": "zaoshi",
-    "laid": false
+    "laid": true
    },
    {
     "id": "wholesale",
@@ -273054,7 +273054,7 @@ var CONTENT: Content = {
     "r": 7,
     "at": "out",
     "b": "zaoshi",
-    "laid": false
+    "laid": true
    },
    {
     "id": "scrap",
@@ -273064,7 +273064,7 @@ var CONTENT: Content = {
     "r": 4,
     "at": "out",
     "b": "zaoshi",
-    "laid": false
+    "laid": true
    },
    {
     "id": "fair_gate",
@@ -273074,7 +273074,7 @@ var CONTENT: Content = {
     "r": 5,
     "at": "out",
     "b": "zaoshi",
-    "laid": false
+    "laid": true
    },
    {
     "id": "fair_stalls",
@@ -273084,7 +273084,7 @@ var CONTENT: Content = {
     "r": 7,
     "at": "out",
     "b": "zaoshi",
-    "laid": false
+    "laid": true
    },
    {
     "id": "fair_stage",
@@ -273094,7 +273094,7 @@ var CONTENT: Content = {
     "r": 6,
     "at": "out",
     "b": "zaoshi",
-    "laid": false
+    "laid": true
    },
    {
     "id": "back_alley",
@@ -273104,7 +273104,7 @@ var CONTENT: Content = {
     "r": 7,
     "at": "out",
     "b": "zaoshi",
-    "laid": false
+    "laid": true
    },
    {
     "id": "nook_court",
@@ -273854,7 +273854,7 @@ var CONTENT: Content = {
     "r": 5,
     "at": "out",
     "b": "gongyuan",
-    "laid": false
+    "laid": true
    },
    {
     "id": "lake_path",
@@ -273864,7 +273864,7 @@ var CONTENT: Content = {
     "r": 10,
     "at": "out",
     "b": "gongyuan",
-    "laid": false
+    "laid": true
    },
    {
     "id": "pavilion",
@@ -273874,7 +273874,7 @@ var CONTENT: Content = {
     "r": 5,
     "at": "out",
     "b": "gongyuan",
-    "laid": false
+    "laid": true
    },
    {
     "id": "square",
@@ -273884,7 +273884,7 @@ var CONTENT: Content = {
     "r": 7,
     "at": "out",
     "b": "gongyuan",
-    "laid": false
+    "laid": true
    },
    {
     "id": "bay_willow",
@@ -273894,7 +273894,7 @@ var CONTENT: Content = {
     "r": 5,
     "at": "out",
     "b": "gongyuan",
-    "laid": false
+    "laid": true
    },
    {
     "id": "bay_steps",
@@ -273904,7 +273904,7 @@ var CONTENT: Content = {
     "r": 4,
     "at": "out",
     "b": "gongyuan",
-    "laid": false
+    "laid": true
    },
    {
     "id": "bay_boat",
@@ -273914,7 +273914,7 @@ var CONTENT: Content = {
     "r": 5,
     "at": "out",
     "b": "gongyuan",
-    "laid": false
+    "laid": true
    },
    {
     "id": "bloom_lane",
@@ -273924,7 +273924,7 @@ var CONTENT: Content = {
     "r": 6,
     "at": "out",
     "b": "gongyuan",
-    "laid": false
+    "laid": true
    },
    {
     "id": "bloom_field",
@@ -273934,7 +273934,7 @@ var CONTENT: Content = {
     "r": 7,
     "at": "out",
     "b": "gongyuan",
-    "laid": false
+    "laid": true
    },
    {
     "id": "bloom_pond",
@@ -273944,7 +273944,7 @@ var CONTENT: Content = {
     "r": 5,
     "at": "out",
     "b": "gongyuan",
-    "laid": false
+    "laid": true
    },
    {
     "id": "zoo_gate",
@@ -274134,7 +274134,7 @@ var CONTENT: Content = {
     "r": 6,
     "at": "out",
     "b": "zaoshi",
-    "laid": false
+    "laid": true
    },
    {
     "id": "hospital_yard",
@@ -290083,7 +290083,7 @@ var CONTENT: Content = {
     "name": "架着的钓竿",
     "place": "bank_w",
     "at": [
-     -43.9,
+     -47.9,
      9.6
     ],
     "h": 0,
@@ -293978,8 +293978,8 @@ var CONTENT: Content = {
     "name": "公园门口的棉花糖",
     "place": "park_gate",
     "at": [
-     -87.6,
-     -41
+     -84.8,
+     -42.9
     ],
     "h": 0,
     "spots": [],
@@ -294278,8 +294278,8 @@ var CONTENT: Content = {
     "name": "湖边的长椅",
     "place": "lake_path",
     "at": [
-     -88.2,
-     -45
+     -88.6,
+     -49.3
     ],
     "h": 0,
     "spots": [
@@ -294352,10 +294352,10 @@ var CONTENT: Content = {
      }
     ],
     "seat": [
-     -88.2,
-     -45,
-     0.44,
-     270
+     -88.56,
+     -48.86,
+     0.6,
+     292
     ]
    },
    {
@@ -294465,8 +294465,8 @@ var CONTENT: Content = {
     "name": "荷塘的木台子",
     "place": "bloom_pond",
     "at": [
-     -112.6,
-     -49.6
+     -109.7,
+     -48.6
     ],
     "h": 0,
     "spots": [
@@ -294972,8 +294972,8 @@ var CONTENT: Content = {
     "name": "花堤口的花车",
     "place": "bloom_lane",
     "at": [
-     -79.6,
-     -21.4
+     -76.5,
+     -21
     ],
     "h": 0,
     "spots": [
@@ -295156,8 +295156,8 @@ var CONTENT: Content = {
     "name": "花田里的秋千",
     "place": "bloom_field",
     "at": [
-     -117.5,
-     -19.4
+     -116.6,
+     -18
     ],
     "h": 0,
     "spots": [
@@ -295380,8 +295380,8 @@ var CONTENT: Content = {
     "name": "泊着的旧木船",
     "place": "bay_boat",
     "at": [
-     -105,
-     -17.6
+     -101.5,
+     -16
     ],
     "h": 0,
     "spots": [

@@ -131,7 +131,10 @@ func _blocks(was: Node3D) -> void:
 		city.free()
 	Map.whole = false
 	Map.area = "hepan"
-	_no(Map.toward("gongyuan").is_empty() and Map.toward("yangfang").get("to") == "yangfang", "没铺的块不该指路过去")
+	for id: String in Map.AREAS:
+		if not (id in Map.LAID):
+			_no(Map.toward(id).is_empty(), "没铺的块「%s」不该指路过去" % id)
+	_no(Map.toward("yangfang").get("to") == "yangfang", "铺好的块指不过去")
 
 
 ## 站定了干活：摇杆不动就一直做，推一下就停手、报一声

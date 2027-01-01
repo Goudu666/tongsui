@@ -70,6 +70,7 @@ var _hit_station := StaticBody3D.new()
 var _low_station := StaticBody3D.new()
 var _hit_train := StaticBody3D.new()
 var _low_train := StaticBody3D.new()
+var _veil := StaticBody3D.new()    ## 车厢两边的帘子：人在车里的时候只挡镜头，别从门洞、车窗退到车外头去
 var _shutters := {}                ## 哪一侧的门洞 -> StaticBody3D：没开门的时候挡着
 var _mural := Node3D.new()
 var _aloft := Node3D.new()      ## 站厅顶上吊着的，和画一起换
@@ -155,6 +156,7 @@ func _floors() -> void:
 # ---------------------------------------------------------------- 撞得着的
 
 const WALL_LAYER := 1
+const EYE_LAYER := 16              ## 只挡镜头（walk/city.gd 的 EAVES）
 const LOW_LAYER := 4               ## 矮的：挡人不挡镜头（和 scripts/walk/ 一样）
 
 func _bodies() -> void:
@@ -168,6 +170,10 @@ func _bodies() -> void:
 		_shape(_low_station if q[4] else _hit_station, q)
 	for q: Array in car.hits:
 		_shape(_low_train if q[4] else _hit_train, q)
+	_veil.collision_layer = 0
+	add_child(_veil)
+	for e: float in [-1.0, 1.0]:
+		_shape(_veil, [Vector3((Hall.WEST + Hall.EAST) * 0.5, 1.5, e * Car.HW), Vector3(Hall.EAST - Hall.WEST, 3.0, 0.1), 0.0, 0.0, false])
 	for s: int in [-1, 1]:
 		var b := StaticBody3D.new()
 		b.collision_layer = LOW_LAYER
@@ -221,7 +227,7 @@ func arrive_at(i: int) -> void:
 		match str(q[1]):
 			"tall": l.text = "\n".join(nm.split(""))
 			"latin": l.text = str(s.get("拼音", ""))
-			_: l.text = "%s站" % nm if nm.length() < 4 else nm
+			_: l.text = nm.trim_suffix("站") + "站" if nm.length() < 4 else nm
 	for q: Array in hall.exits:
 		var w: Dictionary = s["出口"][q[2]] if int(q[2]) < (s["出口"] as Array).size() else {}
 		match str(q[1]) if not w.is_empty() else "":
@@ -328,6 +334,11 @@ func _lock(open: bool) -> void:
 ## 主角在不在车里
 func inside(p: Vector3) -> bool:
 	return absf(p.z * side - Car.MID) < Car.HW + 0.02 and p.x > Hall.WEST and p.x < Hall.EAST
+
+
+## 站进车厢里头了，不是刚跨过车门
+func deep_in(p: Vector3) -> bool:
+	return inside(p) and absf(p.z * side - Car.MID) < Car.HW - 0.4
 
 
 func _go(s: String) -> void:
@@ -536,6 +547,8 @@ func walk_to(delta: float, me: Vector3, eye := Vector3.INF) -> void:
 	hall.roll(_t)
 	if running:
 		_train(delta)
+	_veil.position.z = side * Car.MID
+	_veil.collision_layer = EYE_LAYER if deep_in(me) else 0
 	_tell -= delta
 	if _tell < 0.0:
 		_tell = 1.0

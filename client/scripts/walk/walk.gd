@@ -407,6 +407,8 @@ func descend(s: Dictionary) -> void:
 	await _shut_eyes(1.0)
 	_clear_out()
 	folk.count(0)
+	if deeds != null:      # 口子上的那些事留在街上
+		deeds.leave(Map.area)
 	if _metro != null and _metro.look != Map.look_of(year()):
 		_metro.free()
 		_metro = null
@@ -441,7 +443,7 @@ func descend(s: Dictionary) -> void:
 	for i in 2:
 		await get_tree().process_frame
 	_travel = false
-	hud.toast("%s站" % below.stop_name())
+	hud.toast(below.stop_name().trim_suffix("站") + "站")
 	await _shut_eyes(0.0)
 
 
@@ -451,7 +453,7 @@ func _stopped(block: String) -> void:
 	_know(block)
 	if ta_below:
 		_ta_in = block
-	hud.toast("%s站到了" % below.stop_name())
+	hud.toast(below.stop_name().trim_suffix("站") + "站到了")
 
 
 ## 我在城图上哪儿：在站里就是那一站在街上的点
@@ -561,10 +563,7 @@ func _go_from_map(id: String, station: Dictionary) -> void:
 		hud.toast("TA 领着呢，放手才能自己走")
 		return
 	if station.is_empty():
-		var p := CityMap.px_mid(id)
-		var all: Array = Map.AREAS[id]["点"]
-		var near: String = all.reduce(func(a: String, b: String) -> String: return a if (Map.P[a] as Vector2).distance_to(p) < (Map.P[b] as Vector2).distance_to(p) else b)
-		walk_to(Map.P[near])
+		walk_to(CityMap.heart(id))
 		return
 	var land: Array = Map.out_of(station) if station.has("朝") else Below.spot(id, "", Vector2(station.x, station.y))      # 地铁从口子里出来；别的下车站在路当中，脸朝这条路长的那一头
 	travel(id, land[0], land[1], str(station["方式"]))
@@ -1268,6 +1267,7 @@ func _process(delta: float) -> void:
 	if _travel:
 		return
 	_show_ta()
+	cam.boxed = below != null and below.metro.deep_in(me.position)
 	cam.track(me, delta, hud.turning)
 	me.fig.visible = not cam.close
 	for n: Node3D in [me.fig, ta.fig] + folk.figs() + crowd.people:

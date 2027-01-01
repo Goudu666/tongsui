@@ -72,6 +72,9 @@ func settle(w: Node3D, aside := false) -> void:
 	pull = best
 
 
+var boxed := false                 ## 人在地铁车厢里：横着站也转到顺着车厢看
+
+
 func track(w: Node3D, delta: float, held := false) -> void:
 	if not fixed.is_empty():
 		look_at_from_position(fixed.eye, fixed.at, Vector3.UP)
@@ -118,7 +121,7 @@ func track(w: Node3D, delta: float, held := false) -> void:
 	# 站住做事：贴着墙、贴着东西站，镜头挤得看不见人，就慢慢转到宽敞的那一边
 	if w.pace > 0.4:
 		_aim = INF
-	elif _aim == INF and not (w.working as Dictionary).is_empty() and _free > HOLD and free * _d < CRAMPED:
+	elif _aim == INF and (boxed or not (w.working as Dictionary).is_empty()) and _free > HOLD and free * _d < CRAMPED:
 		var best := free * _d + 0.6
 		for i in range(1, 16):
 			var a := wrapf(i * TAU / 16.0, -PI, PI)

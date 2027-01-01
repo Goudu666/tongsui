@@ -25,12 +25,12 @@ func square() -> void:
 ## 大楼上的窗：洞已经留好，里头一扇。kind 0 两扇木窗、1 大玻璃、2 亮着灯
 func _zx_sash(x: float, y: float, w: float, h: float, col: Color, kind := 0) -> void:
 	bx("glass", x - w * 0.5, x + w * 0.5, y, y + h, -0.17, -0.16, Color(_rng.randf(), _rng.randf(), 0.95 if kind == 2 else _rng.randf()))
-	var t := 0.06
-	for e: Array in [[-w * 0.5, w * 0.5, 0.0, t], [-w * 0.5, w * 0.5, h - t, h], [-w * 0.5, -w * 0.5 + t, 0.0, h], [w * 0.5 - t, w * 0.5, 0.0, h]]:
-		bx("enamel", x + e[0], x + e[1], y + e[2], y + e[3], -0.16, -0.06, col)
+	frame_in("enamel", x - w * 0.5, x + w * 0.5, y, y + h, 0.045, -0.17, -0.05, col.darkened(0.10))
+	frame_in("enamel", x - w * 0.5 + 0.045, x + w * 0.5 - 0.045, y + 0.045, y + h - 0.045, 0.035, -0.17, -0.09, col)
 	if kind != 1:
-		bx("enamel", x - 0.03, x + 0.03, y, y + h, -0.16, -0.08, col)
-	bx("enamel", x - w * 0.5, x + w * 0.5, y + h * 0.68, y + h * 0.68 + 0.05, -0.16, -0.08, col)
+		bit("enamel", x - 0.032, x + 0.032, y, y + h, -0.16, -0.085, FF | RR | LL, col)
+		bit("enamel", x - 0.011, x + 0.011, y + 0.05, y + h - 0.05, -0.085, -0.068, FF | RR | LL, col.lightened(0.08))
+	bit("enamel", x - w * 0.5 + 0.045, x + w * 0.5 - 0.045, y + h * 0.68, y + h * 0.68 + 0.055, -0.16, -0.08, FF | UU | DD, col)
 
 
 ## 一层楼一排窗：在 x0 到 x1 里摆 n 扇，交出洞的单子；窗自己另喊 _sash_row
@@ -46,7 +46,7 @@ func _sash_row(x0: float, x1: float, n: int, y: float, w: float, h: float, col: 
 		var x := lerpf(x0, x1, (k + 0.5) / n)
 		_zx_sash(x, y, w, h, col, 2 if (k * 7 + int(y * 3.0)) % 4 == 1 else 0)
 		if sill:
-			bx("stone", x - w * 0.5 - 0.10, x + w * 0.5 + 0.10, y - 0.11, y, -0.02, 0.12)
+			weathered("stone", x - w * 0.5 - 0.10, x + w * 0.5 + 0.10, y, -0.17, 0.13, 0.03, 0.08)
 		if arched:
 			prism(arc(x, y + h, w * 0.5 + 0.14, w * 0.5 + 0.10, 10), 0.0, 0.09, Color.WHITE, Transform3D.IDENTITY, "ivory")
 			prism(arc(x, y + h, w * 0.5 - 0.04, w * 0.5 - 0.08, 10), 0.09, 0.11, Color("#7fa39a"), Transform3D.IDENTITY, "enamel")
@@ -457,7 +457,7 @@ func _cinema_square() -> void:
 ## 老市中心的花灯：一根柱子托着五个白圆球
 func _pearl_lamp(p: Vector3) -> void:
 	at(p, 0.0, func() -> void:
-		lathe(Vector3.ZERO, [[0.30, 0.0], [0.30, 0.25], [0.16, 0.45], [0.09, 0.8], [0.07, 4.0], [0.12, 4.1], [0.05, 4.2]], Color("#4f7a6c"), 10, "enamel")
+		lathe(Vector3.ZERO, [[0.32, 0.0], [0.32, 0.12], [0.27, 0.16], [0.24, 0.40], [0.27, 0.44], [0.27, 0.50], [0.15, 0.62], [0.12, 1.05], [0.15, 1.08], [0.15, 1.14], [0.085, 1.22], [0.065, 3.62], [0.12, 3.68], [0.12, 3.78], [0.06, 3.86], [0.06, 4.15], [0.13, 4.24], [0.05, 4.30]], Color("#4f7a6c"), 10, "enamel")
 		for k in 5:
 			var a := TAU * k / 5.0
 			var at_ := Vector3(sin(a) * 0.62, 4.28, cos(a) * 0.62) if k > 0 else Vector3(0, 4.82, 0)

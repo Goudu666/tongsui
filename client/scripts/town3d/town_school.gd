@@ -775,11 +775,8 @@ func _road_patch(q: Array, yaw: float, w: float, d: float) -> void:
 
 func _manhole(q: Array) -> void:
 	at(pt(q), 0.0, func() -> void:
-		cyl("c", Vector3.ZERO, 0.38, 0.38, 0.016, 20, Color("#8d8890"))
-		cyl("c", Vector3(0, 0.004, 0), 0.32, 0.32, 0.016, 20, Color("#57535a"))
-		for i in range(-2, 3):
-			var hf := 0.26 - absi(i) * 0.036
-			bx("flat", -hf, hf, 0.02, 0.026, i * 0.095 - 0.012, i * 0.095 + 0.012, Color("#8a858c")))
+		cyl("c", Vector3.ZERO, 0.40, 0.40, 0.010, 20, Color("#6b666e"))
+		Trim.lay(self, ["hatch_a", "hatch_b", "hatch_c"][int(_dice(1) * 3.0)], -0.37, 0.37, -0.37, 0.37, 0.013, 0.74))
 
 
 ## 一溜杆子：电线、路灯。spots 每根在哪，lit 灯往哪边挑（度）

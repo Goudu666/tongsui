@@ -44,9 +44,26 @@ func board(text: String, x: float, y: float, w: float, h: float, z: float, col: 
 			return _fascia(text, x, y, w, h, z, col, ink, px)
 		if era == "mil":
 			return _light_box(text, x, y, w, h, z, col, ink, px)
-	bx("c", x - w * 0.5 - 0.04, x + w * 0.5 + 0.04, y - h * 0.5 - 0.04, y + h * 0.5 + 0.04, z, z + 0.05, rim)
-	bx("enamel", x - w * 0.5, x + w * 0.5, y - h * 0.5, y + h * 0.5, z + 0.05, z + 0.065, col)
+	var e := 0.05 if h > 0.4 else 0.03
+	var x0 := x - w * 0.5
+	var x1 := x + w * 0.5
+	var y0 := y - h * 0.5
+	var y1 := y + h * 0.5
+	bit("c", x0 - e, x1 + e, y0 - e, y1 + e, z, z + 0.05, SHELF, rim, true)
+	_bevel("c", x0 - e, x1 + e, y0 - e, y1 + e, z + 0.05, 0.022, e * 0.6, rim.lightened(0.10))      # 一圈起线脚的木框，字底子陷在里头
+	_bevel("c", x0 - e * 0.4, x1 + e * 0.4, y0 - e * 0.4, y1 + e * 0.4, z + 0.072, -0.012, e * 0.4, rim.darkened(0.15))
+	quad("enamel", Vector3(x0, y0, z + 0.060), Vector3(x1, y0, z + 0.060), Vector3(x1, y1, z + 0.060), Vector3(x0, y1, z + 0.060), Vector3.BACK, col)
 	words(text, Vector3(x, y, z + 0.075), px, ink)
+
+
+## 只有四条斜边，当中空着：框子的线脚
+func _bevel(key: String, x0: float, x1: float, y0: float, y1: float, z: float, lift: float, rim: float, col := Color.WHITE) -> void:
+	var o := [Vector3(x0, y0, z), Vector3(x1, y0, z), Vector3(x1, y1, z), Vector3(x0, y1, z)]
+	var i_ := [Vector3(x0 + rim, y0 + rim, z + lift), Vector3(x1 - rim, y0 + rim, z + lift), Vector3(x1 - rim, y1 - rim, z + lift), Vector3(x0 + rim, y1 - rim, z + lift)]
+	var k := Vector2(lift, rim).normalized()
+	var ns := [Vector3(0, -k.x, k.y), Vector3(k.x, 0, k.y), Vector3(0, k.x, k.y), Vector3(-k.x, 0, k.y)]
+	for e in 4:
+		quad(key, o[e], o[(e + 1) % 4], i_[(e + 1) % 4], i_[e], ns[e], col)
 
 
 ## 自己接出来的棚子：靠着墙（z = 0 那面是墙），伸出来 deep
@@ -64,10 +81,6 @@ func lean_to(x0: float, x1: float, deep: float, h: float, key: String, door: flo
 	for k in 5:      # 压顶的砖
 		bc("c", Vector3(lerpf(x0 + 0.1, x1 - 0.1, k / 4.0), h + 0.12 - 0.02 * (k % 2), deep + 0.05 - 0.4 * (k % 2)), Vector3(0.24, 0.07, 0.12), k * 0.7, 0.16, Color("#9c5546"))
 	solid(x0, x1, 0.0, deep, h)
-
-
-func bench_at(p: Vector3, yaw: float, long := 1.1, h := 0.42, col := Color("#8a5f3e")) -> void:
-	at(p, yaw, func() -> void: bench(-long * 0.5, long * 0.5, 0.0, h, col, 0.12))
 
 
 ## 竹躺椅
@@ -134,6 +147,9 @@ func _inside(x0: float, x1: float, z: float, deep: float, h: float, dado: Color)
 	bx("c", x0, x0 + 0.02, 0.0, 1.0, back, z - 0.28, dado)
 	bx("c", x1 - 0.02, x1, 0.0, 1.0, back, z - 0.28, dado)
 	bx("concrete", x0, x1, 0.0, 0.03, back, z)
+	var tiled: String = ["floor_a", "", "floor_b", "floor_c"][int(_dice(int(x0 * 5.0 + deep * 3.0)) * 4.0)]      # 铺子里的水泥花砖
+	if tiled != "":
+		Trim.lay(self, tiled, x0 + 0.02, x1 - 0.02, back + 0.02, z - 0.02, 0.034, 0.80, Color(0.92, 0.88, 0.84))
 
 
 ## 一架子货
@@ -148,10 +164,12 @@ func _shelf(x0: float, x1: float, y0: float, y1: float, z: float, step := 0.42, 
 			var w := _rng.randf_range(0.08, 0.17)
 			var hh := _rng.randf_range(0.14, step - 0.10)
 			var c := GOODS[_rng.randi() % GOODS.size()].lerp(Color("#d8c8a8"), 0.22)
+			var kind := int(x * 97.0 + y * 31.0) & 15
 			for k in 1 + _rng.randi() % 3:
 				if x < x1 - 0.12:
 					bx("flat", x, x + w, y + 0.025, y + 0.025 + hh, z + 0.04, z + deep - 0.03, c)
-					bx("flat", x + 0.012, x + w - 0.012, y + 0.025 + hh * 0.45, y + 0.025 + hh * 0.72, z + deep - 0.03, z + deep - 0.026, Color("#f1ead8"))
+					var tall := minf(hh - 0.01, w * 1.25)      # 包装纸：酱油、茶叶、香皂……同样的挨着摆
+					Trim.part(self, "label", kind, 16, Vector3(x + w * 0.5, y + 0.03 + tall * 0.5, z + deep - 0.027), w - 0.006, tall)
 				x += w + 0.012
 		y += step
 
@@ -218,11 +236,20 @@ func _balcony(cx: float, y: float, w: float, what: String) -> void:
 	var x0 := cx - w * 0.5
 	var x1 := cx + w * 0.5
 	var d := 1.05
-	bx("concrete", x0, x1, y - 0.14, y, 0.0, d)
-	bx("concrete", x0, x1, y - 0.24, y - 0.14, 0.0, 0.2)
+	bx("concrete", x0 - 0.03, x1 + 0.03, y - 0.06, y, 0.0, d + 0.04)      # 板边挑出一线，雨水滴在外头
+	bx("concrete", x0, x1, y - 0.15, y - 0.06, 0.0, d)
+	for s: float in [x0 + 0.10, x1 - 0.24]:      # 底下两只牛腿，往墙上收
+		var q := [Vector3(s, y - 0.15, 0.0), Vector3(s, y - 0.15, d * 0.72), Vector3(s, y - 0.24, d * 0.72), Vector3(s, y - 0.46, 0.0)]
+		var w_ := Vector3(0.14, 0, 0)
+		quad("concrete", q[0], q[1], q[2], q[3], Vector3.LEFT)
+		quad("concrete", q[0] + w_, q[1] + w_, q[2] + w_, q[3] + w_, Vector3.RIGHT)
+		quad("concrete", q[1], q[1] + w_, q[2] + w_, q[2], Vector3.BACK)
+		quad("concrete", q[2], q[2] + w_, q[3] + w_, q[3], Vector3(0, -0.95, 0.3))
 	var col := Color("#c7bda6")
 	if what == "glass":
 		bx("c", x0, x1, y, y + 0.95, d - 0.06, d, Color("#8fae9e"))
+		for k in 3:
+			raised("c", lerpf(x0, x1, k / 3.0) + 0.05, lerpf(x0, x1, (k + 1) / 3.0) - 0.05, y + 0.10, y + 0.86, d, 0.018, 0.03, Color("#98b7a7"))
 		for s: float in [x0, x1 - 0.06]:
 			bx("c", s, s + 0.06, y, y + 0.95, 0.0, d, Color("#8fae9e"))
 			bx("glass", s + 0.02, s + 0.04, y + 0.95, y + 2.35, 0.0, d - 0.06, Color(0.4, 0.5, 0.2))
@@ -235,16 +262,18 @@ func _balcony(cx: float, y: float, w: float, what: String) -> void:
 		bc("iron", Vector3(cx, y + 2.44, d * 0.5), Vector3(w + 0.2, 0.04, d + 0.25), 0.0, 0.12, Color("#8f9698"))
 	else:
 		bx("c", x0, x1, y, y + 0.48, d - 0.06, d, col)
+		bit("c", x0 - 0.02, x1 + 0.02, y + 0.46, y + 0.51, d - 0.08, d + 0.02, ALL, col.lightened(0.08), true)
 		for s: float in [x0, x1 - 0.06]:
 			bx("c", s, s + 0.06, y, y + 0.48, 0.0, d, col)
 			for yy: float in [0.72, 0.98]:
-				rod([Vector3(s + 0.03, y + yy, 0.0), Vector3(s + 0.03, y + yy, d - 0.03)], 0.018, Color("#5c7a72"), 5)
+				bit("c", s + 0.012, s + 0.048, y + yy - 0.018, y + yy + 0.018, 0.0, d - 0.03, RR | LL | UU | DD, Color("#5c7a72"), true)
 		for yy: float in [0.72, 0.98]:
-			rod([Vector3(x0, y + yy, d - 0.03), Vector3(x1, y + yy, d - 0.03)], 0.018 if yy < 0.9 else 0.026, Color("#5c7a72"), 5)
-		for k in 7:
-			var x := lerpf(x0 + 0.04, x1 - 0.04, k / 6.0)
-			rod([Vector3(x, y + 0.48, d - 0.03), Vector3(x, y + 0.98, d - 0.03)], 0.012, Color("#5c7a72"), 4)
-		bx("c", x0 + 0.3, x1 - 0.3, y + 0.12, y + 0.36, d, d + 0.012, [Color("#8fb0a0"), Color("#c98f80"), Color("#d8b878")][int(absf(cx * 3.0 + y)) % 3])
+			var t := 0.018 if yy < 0.9 else 0.026
+			bit("c", x0, x1, y + yy - t, y + yy + t, d - 0.03 - t, d - 0.03 + t, ALL, Color("#5c7a72"), true)
+		for k in 9:
+			var x := lerpf(x0 + 0.04, x1 - 0.04, k / 8.0)
+			bit("c", x - 0.011, x + 0.011, y + 0.51, y + 0.96, d - 0.041, d - 0.019, FF | BB | RR | LL, Color("#5c7a72"))
+		raised("c", x0 + 0.22, x1 - 0.22, y + 0.10, y + 0.39, d, 0.022, 0.035, [Color("#8fb0a0"), Color("#c98f80"), Color("#d8b878")][int(absf(cx * 3.0 + y)) % 3])
 	match what:
 		"wash":
 			for s: float in [x0 + 0.1, x1 - 0.1]:
@@ -416,7 +445,8 @@ func _mailbox(x: float) -> void:
 func _lamp_shade(p: Vector3, yaw: float) -> void:
 	at(p, yaw, func() -> void:
 		rod([Vector3(0, 0, 0), Vector3(0, 0.16, 0.25), Vector3(0, 0.12, 0.45)], 0.016, IRON, 5)
-		lathe(Vector3(0, -0.06, 0.45), [[0.19, 0.0], [0.15, 0.07], [0.05, 0.14], [0.03, 0.18]], Color("#4f6b60"), 12, "enamel")
+		lathe(Vector3(0, -0.06, 0.45), [[0.205, 0.0], [0.20, 0.022], [0.15, 0.07], [0.055, 0.12], [0.045, 0.20]], Color("#4f6b60"), 12, "enamel")
+		_cup(Vector3(0, -0.06, 0.45), 0.20, 0.10)
 		ell(Vector3(0, -0.06, 0.45), Vector3.ONE * 0.05, Color("#ffe6b0"), 8, 6, "lamp")
 		_add_lamp(Vector3(0, -0.25, 0.55), Color(1.0, 0.74, 0.44), 7.0, 1.4)
 		halo(Vector3(0, -0.05, 0.45), 0.6, Color(1.0, 0.72, 0.40), 0.8))
@@ -431,11 +461,14 @@ func _hood(x: float, w: float, y: float, col := Color("#6d7a78"), deep := 0.62) 
 
 ## 店面的木框子：窗洞一圈，几根竖档，y1 下头三分之一处一道横档
 func _shopfront(x0: float, x1: float, y0: float, y1: float, z: float, col: Color, n: int, pane := true) -> void:
-	for e: Array in [[x0, x1, y0, y0 + 0.07], [x0, x1, y1 - 0.07, y1], [x0, x0 + 0.07, y0, y1], [x1 - 0.07, x1, y0, y1], [x0, x1, y1 - 0.52, y1 - 0.47]]:
-		bx("enamel", e[0], e[1], e[2], e[3], z - 0.20, z - 0.10, col)
+	frame_in("enamel", x0, x1, y0, y1, 0.075, z - 0.20, z - 0.085, col)
+	frame_in("enamel", x0 + 0.075, x1 - 0.075, y0 + 0.075, y1 - 0.075, 0.022, z - 0.20, z - 0.135, col.darkened(0.16))
+	bit("enamel", x0 + 0.07, x1 - 0.07, y1 - 0.53, y1 - 0.46, z - 0.20, z - 0.09, FF | BB | UU | DD, col, true)      # 亮子和大玻璃当中那道横档，上沿一条小檐
+	bit("enamel", x0 + 0.07, x1 - 0.07, y1 - 0.475, y1 - 0.45, z - 0.20, z - 0.065, FF | UU | DD, col.lightened(0.08))
 	for k in range(1, n):
 		var x := lerpf(x0, x1, float(k) / n)
-		bx("enamel", x - 0.025, x + 0.025, y0, y1, z - 0.19, z - 0.11, col)
+		bit("enamel", x - 0.03, x + 0.03, y0, y1, z - 0.20, z - 0.12, FF | BB | RR | LL, col, true)
+		bit("enamel", x - 0.010, x + 0.010, y0 + 0.07, y1 - 0.07, z - 0.12, z - 0.102, FF | RR | LL, col.lightened(0.08))
 	if pane:      # 上头那一溜小窗是花玻璃，底下的大玻璃擦得亮，只斜着挂两道反光
 		bx("glass", x0, x1, y1 - 0.47, y1, z - 0.16, z - 0.15, Color(0.6, 0.4, 0.3))
 

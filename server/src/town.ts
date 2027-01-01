@@ -152,8 +152,8 @@ function townHome(s: LifeState, c: Content, role: Role, th: TownThing): boolean 
   return !!th.home && th.home.indexOf(worldHomeBed(s, c, role).scene) >= 0;
 }
 
-/** 这会儿街坊们各站在哪样东西跟前 */
-function townFolk(s: LifeState, c: Content): { [who: string]: string } {
+/** 这会儿街坊们各站在哪样东西跟前。给了 work 就顺便写上各在做什么动作 */
+function townFolk(s: LifeState, c: Content, work?: { [who: string]: string }): { [who: string]: string } {
   var f = s.folk, out: { [who: string]: string } = {}, slot = townSlot(s);
   if (!f || !c.folk || !c.town) return out;
   folkDefs(c).forEach(function (def) {
@@ -165,6 +165,7 @@ function townFolk(s: LifeState, c: Content): { [who: string]: string } {
       var rows = (d.map && c.town!.folk[d.map]) || [], best = "", bd = Infinity;
       rows.forEach(function (r) { var x = Math.abs(r[0] - (d.at || 0)); if (x < bd) { bd = x; best = r[1]; } });
       if (best) out[def.id] = best;
+      if (best && work && d.work) work[def.id] = d.work;
       return;
     }
   });
@@ -353,7 +354,7 @@ function townStart(s: LifeState, c: Content, role: Role, th: TownThing | null, k
     if (!townHome(s, c, role, th)) return "这不是你的家";
     a = { th: th.id, k: "sleep", id: "sleep", label: "睡着了", like: "sleep", sec: 12, left: 12 };
   } else return "没有这回事";
-  freeStart(s);
+  freeStart(s, c);
   if (!s.free!.night && s.free!.who[role]) freeStop(s, role);
   if (!pal) s.free!.off = freeOffWith(s.free!, role, true);
   var t = townOf(s);
@@ -643,7 +644,7 @@ var PART_TOWN: LifePart = {
   reply: function (s, c, role, body) { return body.look !== undefined ? { look: townLook(s, c, role, body.look) } : null; },
   view: function (s, c) {
     if (!townOn(s, c) || s.phase !== "life") return {};
-    var t = s.town, who: any = {}, out: any = { folk: townFolk(s, c) };
+    var t = s.town, who: any = {}, work: any = {}, out: any = { folk: townFolk(s, c, work), work: work };
     if (!t) return out;
     for (var i = 0; i < ROLES.length; i++) {
       var a = t.who[ROLES[i]];

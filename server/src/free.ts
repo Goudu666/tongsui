@@ -87,7 +87,7 @@ function freeCant(s: LifeState, c: Content, role: Role): string | null {
 }
 
 /** 岁数停下来：主线那一天收好，两个人都腾出手 */
-function freeStart(s: LifeState): void {
+function freeStart(s: LifeState, c?: Content): void {
   if (s.free) return;
   var w = s.world!, keep: any = {}, sum: any = {};
   for (var i = 0; i < ROLES.length; i++) {
@@ -98,7 +98,7 @@ function freeStart(s: LifeState): void {
     if (a && a.c) w.actors[r]!.c = a.c;
   }
   s.free = {
-    day: 1, min: Math.max(FREE_DAWN, Math.min(w.minute, FREE_DUSK - 240)), night: 0, rng: (s.seed ^ (s.turn * 7919 + 17)) >>> 0,
+    day: 1, min: Math.max(FREE_DAWN, c && townOn(s, c) ? w.minute : Math.min(w.minute, FREE_DUSK - 240)), night: 0, rng: (s.seed ^ (s.turn * 7919 + 17)) >>> 0,
     keep: keep, who: {}, off: {}, nextVisit: 300, sum: sum,
   };
 }
@@ -207,7 +207,7 @@ function freeDo(s: LifeState, c: Content, role: Role, id: string, wayId: string,
   if (!def || !way) return "没有这样爱好";
   var no = pursuitCant(s, c, role, def, way);
   if (no) return no;
-  freeStart(s);
+  freeStart(s, c);
   var f = s.free!, was = f.who[role], you = lifeOther(role), ta = f.who[you], town = townOn(s, c), at: { sp: string | null; to: [number, number]; town?: string } | null = (town ? null : roamAt(s, c, role, def, way)) || freePlace(s, c, role, way, thing);
   if (!at) return "那儿现在去不了";
   // 两个人做同一样：挨着。位子有人了就挪开一步

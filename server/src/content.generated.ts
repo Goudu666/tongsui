@@ -160424,7 +160424,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "918853a53d97",
+ "version": "239a71023a6a",
  "drama": {
   "recall": {
    "letter": {
@@ -293059,12 +293059,6 @@ var CONTENT: Content = {
        "mood": 3
       }
      }
-    ],
-    "seat": [
-     -55.5,
-     34.2,
-     0.36,
-     350
     ]
    },
    {
@@ -293925,10 +293919,10 @@ var CONTENT: Content = {
      }
     ],
     "seat": [
-     3.3,
-     32.2,
+     4,
+     32.45,
      0.42,
-     180
+     0
     ]
    },
    {
@@ -294655,10 +294649,10 @@ var CONTENT: Content = {
      }
     ],
     "seat": [
-     -20.35,
-     24.4,
+     -20.43,
+     24.85,
      0.4,
-     20
+     45
     ]
    },
    {
@@ -295464,10 +295458,10 @@ var CONTENT: Content = {
      }
     ],
     "seat": [
-     -1.5,
+     -0.25,
      27.1,
      0.42,
-     90
+     270
     ]
    },
    {

@@ -1177,6 +1177,21 @@ things:
         gives: { mood: 7, money: -0.4 }
         nth:
           9: { says: 齐了。一整套摊在地上，谁路过都得绕着走。, gives: { mood: 20, charm: 0.1 } }
+      - id: tn_shop_parcel
+        act: 帮着找快递
+        like: toy_look
+        sec: 5
+        requires: { eras: [10, 20, 30] }
+        says: [尾号念了三遍，在最底下那箱的最底下。, 箱子上写着易碎，晃了晃，是核桃。]
+        gives: { charm: 0.05, mind: 0.02, mood: 4 }
+      - id: tn_shop_carry
+        act: 替街坊捎一件
+        like: carry_bags
+        sec: 6
+        requires: { eras: [10, 20, 30] }
+        need: { minAge: 8 }
+        says: [搬到三楼歇了一回，才想起来人家住二楼。, 门开了条缝，先伸出来一把糖。]
+        gives: { body: 0.05, charm: 0.06, mood: 6, energy: -2 }
 
   - id: tw_freezer
     name: 冰柜
@@ -1220,10 +1235,19 @@ things:
         act: 蹭电视看
         like: hm_tv
         sec: 7
+        requires: { eras: [80, 90, 0] }
         when: [1110, 1320]
         says: [球进了，天线歪了，屏幕上全是雪花。, 演到要紧的地方，老板要关门。]
         gives: { mood: 8 }
         two: { says: 一个扶着天线不敢动，一个在前头讲比分。, close: 1 }
+      - id: tn_sbench_net
+        act: 蹭会儿网
+        like: wait_sit
+        sec: 6
+        requires: { eras: [10, 20, 30] }
+        says: [密码贴在冰柜上，八个八。, 圈转了半天。抬头一看，猫也在等。]
+        gives: { mood: 7 }
+        two: { says: 一只耳机一人一边，线不够长，脑袋挨到了一块儿。, close: 3 }
 
   - id: tw_phone
     name: 公用电话
@@ -1241,10 +1265,18 @@ things:
         act: 帮着喊人接电话
         like: valley_shout
         sec: 5
+        requires: { eras: [80, 90, 0] }
         need: { minAge: 6 }
         again: { rest: 1 }
         says: [冲楼上喊三楼老刘，探出来四个脑袋。, 跑上去跑下来，电话那头已经挂了。]
         gives: { charm: 0.06, body: 0.03, mood: 4, money: 0.2 }
+      - id: tn_phone_still
+        act: 拿起来听听
+        like: knock
+        sec: 4
+        requires: { eras: [10, 20, 30] }
+        says: [还通着。嘟的一声，跟从前一个调。, 话筒上一层灰，擦了擦，挂回去了。]
+        gives: { mood: 5 }
 
   - id: tw_hop
     name: 粉笔画的格子
@@ -2924,6 +2956,13 @@ things:
         need: { minAge: 18 }
         says: [门一开，涌出来一片黄帽子。, 等的人都伸着脖子，样子差不多。]
         gives: { mood: 6 }
+      - id: tn_gate_led
+        act: 跟着屏念
+        like: board_read
+        sec: 4
+        requires: { eras: [10, 20, 30] }
+        says: [红领巾戴好了吗。低头看了一眼。, 字往左走，念的人脑袋也往左走。]
+        gives: { mood: 4, mind: 0.02 }
 
   - id: tw_flag
     name: 操场上的旗杆
@@ -3059,6 +3098,13 @@ things:
         again: { rest: 3 }
         says: [掏出来一团头发、两根冰棍杆，门轻了一半。, 上了油，这一推，门自己走到头了。]
         gives: { mind: 0.08, charm: 0.05, mood: 7, xp: { craft: 8 } }
+      - id: tn_mgate_led
+        act: 看屏上的字走
+        like: board_read
+        sec: 5
+        requires: { eras: [10, 20, 30] }
+        says: [走到今天也要好好吃饭，肚子响了一声。, 念得比它快，站在那儿等下一个字。]
+        gives: { mood: 4, mind: 0.02 }
 
   - id: tw_mhoop
     name: 掉漆的篮球架
@@ -3658,6 +3704,7 @@ things:
         act: 换零钱
         like: candy_weigh
         sec: 4
+        requires: { eras: [80, 90, 0] }
         says: [问了三个人，第三个给换了，多给了一分。, 一张整的换了一把，兜往下坠着。]
         gives: { mood: 3, charm: 0.03 }
       - id: tn_byf_help
@@ -3674,6 +3721,13 @@ things:
         says: [司机看了一眼，关门走了。树底下又静了。, 下一辆还得二十分钟，正好。]
         gives: { energy: 4, mood: 5 }
         two: { says: 走了三辆，话还没说完。, close: 2 }
+      - id: tn_byf_tap
+        act: 替人刷一下
+        like: knock
+        sec: 4
+        requires: { eras: [10, 20, 30] }
+        says: [那位的手机没电了。你替着滴了一声。, 老人的卡贴了三回，第四回才响。]
+        gives: { charm: 0.05, mood: 4, money: -0.2 }
 
   - id: tw_swing
     name: 花园里的秋千
@@ -4217,7 +4271,7 @@ things:
         gives: { mood: 3 }
 
   - id: tw_mall
-    name: 商场门口
+    name: 商场那一块地
     place: store_front
     at: [48.0, -35.3]
     spots: [mall_floor, mall_food, mall_room]
@@ -4225,14 +4279,14 @@ things:
     acts: [window_shop, milk_tea, mall_clerk]
     deeds:
       - id: tn_mall_lot
-        act: 看人头回坐扶梯
+        act: 看围挡里的荒地
         like: fence_watch
         sec: 4
         requires: { eras: [80, 90] }
-        says: [抬着脚不敢往上放，后头排了一溜人。, 到顶上绊了一下，扶梯没停，人也没停。]
+        says: [草比人高，当中有人种了一垄葱。, 木板上有个洞，洞里有一只眼睛。]
         gives: { mood: 5 }
       - id: tn_mall_kite
-        act: 在门口放会儿炮
+        act: 在荒地放会儿炮
         like: play_river
         sec: 6
         requires: { eras: [80, 90] }
@@ -4266,6 +4320,94 @@ things:
         says: [倒数三下，闭眼了。再来一张，又闭了。, 出来一长条，剪了半天，边上都是齿。]
         gives: { money: -2, mood: 8 }
         two: { says: 机子里头窄，脸挨着脸，帘子底下露着四只脚。, close: 3 }
+      - id: tn_mall_snag
+        act: 够树梢的风筝
+        like: play_river
+        sec: 5
+        requires: { eras: [80, 90] }
+        says: [差一根竹竿。, 扔上去一块石头，石头也没下来。]
+        gives: { mood: 6, body: 0.04 }
+        two: { says: 一个蹲下，一个踩着肩膀。还差一截，两个人都不说话了。, close: 2 }
+
+  - id: tw_mall_bed
+    name: 商场门口的花池
+    place: store_front
+    at: [53.6, -35.5]
+    seat: [53.6, -35.58, 0.42, 180]
+    deeds:
+      - id: tn_mbed_wait
+        act: 坐下等人
+        like: wait_sit
+        sec: 7
+        requires: { eras: [10, 20, 30] }
+        says: [说好了在门口，门口有四个。, 对面也坐着个等人的，两个人都掏了三回手机。]
+        gives: { energy: 5, mood: 5 }
+        two: { says: 两个人早到了，一个坐东头，一个坐西头。, close: 2 }
+      - id: tn_mbed_screen
+        act: 看大屏换广告
+        like: lamp_watch
+        sec: 4
+        requires: { eras: [10, 20, 30] }
+        says: [汽水里的泡泡往上走，走到楼顶，又从头来。, 脸上一会儿青，一会儿红。]
+        gives: { mood: 5 }
+      - id: tn_mbed_shot
+        act: 替人拍张合影
+        seat: false
+        like: photo_take
+        sec: 5
+        requires: { eras: [10, 20, 30] }
+        says: [蹲下去拍的，楼顶和三个人都装进去了。, 说再来一张，这张有人眨眼。又来了五张。]
+        gives: { charm: 0.06, mood: 5, xp: { photo: 4 } }
+
+  - id: tw_carspot
+    name: 百货东边的车位
+    place: store_front
+    at: [59.6, -44]
+    deeds:
+      - id: tn_cab_peek
+        act: 趴窗看计价器
+        like: fence_watch
+        sec: 4
+        requires: { eras: [80, 90, 0] }
+        says: [小牌子立着，空车。司机把帽子扣在脸上。, 座位上铺着凉席，后视镜底下晃着一串珠子。]
+        gives: { mood: 4 }
+      - id: tn_cab_chat
+        act: 跟司机聊两句
+        like: chat
+        sec: 5
+        requires: { eras: [80, 90, 0] }
+        says: [说拉过一位，睡着了，又给拉回了原地。, 说这车什么都拉，上礼拜拉了一只羊。]
+        gives: { charm: 0.05, mood: 5 }
+      - id: tn_cab_push
+        act: 帮着推一把
+        like: haul_crate
+        sec: 5
+        requires: { eras: [80, 90, 0] }
+        need: { stats: { body: 4 } }
+        says: [推出去二十来米，突突两声，着了。, 车走了，窗户里伸出来一只手，挥了挥。]
+        gives: { body: 0.08, mood: 6, energy: -4 }
+      - id: tn_sb_scan
+        act: 扫开一辆
+        like: toy_look
+        sec: 4
+        requires: { eras: [10, 20, 30] }
+        says: [滴的一声，开的是旁边那辆。, 座子拔到最高，脚还是踩着地。]
+        gives: { mood: 5 }
+        two: { says: 一辆轮子吱呀，一辆铃铛不响，凑一块儿骑走了。, close: 2 }
+      - id: tn_sb_row
+        act: 扶起倒了的
+        like: haul_crate
+        sec: 6
+        requires: { eras: [10, 20, 30] }
+        says: [扶起一辆，带倒一排。, 扶到第六辆，头一辆又躺下了。]
+        gives: { body: 0.07, charm: 0.03, mood: 4, energy: -3 }
+      - id: tn_sb_pick
+        act: 挑一辆好骑的
+        like: old_bikes
+        sec: 5
+        requires: { eras: [10, 20, 30] }
+        says: [铃是坏的，闸是好的，比反过来强。, 捏了六个车座，就这个不转圈。]
+        gives: { mind: 0.04, mood: 4 }
 
   - id: tw_hoteldoor
     name: 河口饭店的台阶
@@ -5439,6 +5581,7 @@ things:
         act: 找自己那辆
         like: toy_look
         sec: 5
+        requires: { eras: [80, 90, 0] }
         says: [三排一个样的黑车，找着了，锁开不开，是旁边那辆。, 车座上盖着塑料袋的，是下雨那天记住的。]
         gives: { mind: 0.03, mood: 4 }
       - id: tn_sheds_chain
@@ -5458,6 +5601,13 @@ things:
         says: [手一碰，头一辆倒了，后头跟着倒了十一辆。, 从末一辆扶起，扶到头一辆，胳膊抬不起来了。]
         gives: { body: 0.05, mood: 5, energy: -4 }
         two: { says: 一个扶车，一个望风。望风的先笑出了声。, close: 2 }
+      - id: tn_sheds_scan
+        act: 推一辆出来
+        like: toy_look
+        sec: 5
+        requires: { eras: [10, 20, 30] }
+        says: [从前找自己那辆要找半天，现在哪辆都是。, 推出来三辆，两辆吱呀，一辆不走。]
+        gives: { mind: 0.02, mood: 4 }
 
   - id: tw_fac_scrap
     name: 墙根的废铁堆
@@ -5830,6 +5980,13 @@ things:
         says: [二十一站，背到黄河边上，卡住了。, 闭着眼从头走到尾，像坐了一趟。]
         gives: { mind: 0.08, mood: 3, xp: { haul: 5 } }
         two: { says: 说好了，等钱够了，就挑第十四站下。, close: 2 }
+      - id: tn_stb_fast
+        act: 找最快的一趟
+        like: board_read
+        sec: 4
+        requires: { eras: [10, 20, 30] }
+        says: [到海边不到半个钟头。从前那趟要晃一上午。, 眼睛刚找着，那一行已经变成停止检票。]
+        gives: { mind: 0.03, mood: 5 }
 
   - id: tw_st_ticket
     name: 售票厅的窗口
@@ -5855,9 +6012,18 @@ things:
         act: 帮人数零钱
         like: candy_weigh
         sec: 5
+        requires: { eras: [80, 90, 0] }
         need: { minAge: 7 }
         says: [一手绢的分票，数了两遍，差五分，旁边的人给垫上了。, 数完捆好，那位摸了摸你的脑袋，赶车去了。]
         gives: { mind: 0.05, charm: 0.04, mood: 5 }
+      - id: tn_stt_phone
+        act: 教人用手机买票
+        like: class_help
+        sec: 6
+        requires: { eras: [10, 20, 30] }
+        need: { minAge: 9 }
+        says: [点错了三回，最后那一下是老人自己点的。, 字调大了，一屏只剩四个，慢慢往下念。]
+        gives: { charm: 0.07, mind: 0.02, mood: 6 }
 
   - id: tw_st_bags
     name: 堆着的行李
@@ -6529,6 +6695,34 @@ things:
         says: [九辆，朝一个方向，脚踏都收起来。, 刚摆齐，推走了一辆，又推回来两辆。]
         gives: { mood: 3, body: 0.02 }
 
+  - id: tw_metro_hos
+    name: 医院的地铁口
+    place: hospital_yard
+    at: [89.7, -52.5]
+    deeds:
+      - id: tn_mhos_way
+        act: 给人指哪个门
+        like: chat
+        sec: 5
+        requires: { eras: [10, 20, 30] }
+        says: [说完又追上去两步，是左边，左边那个。, 三个人一块儿问，要去的是三个地方。]
+        gives: { charm: 0.06, mood: 4 }
+      - id: tn_mhos_film
+        act: 替人拎着片子
+        like: carry_bags
+        sec: 5
+        requires: { eras: [10, 20, 30] }
+        says: [一个大信封，举得平平的，没往里看。, 到了窗口，那位才腾出手来擦汗。]
+        gives: { charm: 0.06, body: 0.03, mood: 4 }
+      - id: tn_mhos_wait
+        act: 在口上等人
+        like: wait_sit
+        sec: 7
+        requires: { eras: [10, 20, 30] }
+        says: [底下先上来一阵风，人在后头。, 数到第六趟，要等的那个在扶梯上招手。]
+        gives: { mood: 5, energy: 3 }
+        two: { says: 一个拎着粥，一个拎着水果，在口上换着拎。, close: 2 }
+
   - id: tw_bus_dy
     name: 医院的公交站牌
     place: hospital_yard
@@ -6946,6 +7140,7 @@ things:
         act: 给磁带翻面
         like: side_fix
         sec: 3
+        requires: { eras: [80, 90, 0] }
         says: [咔嗒一声，几十号人抬着手等那头一个音。, 带子绞了，拿铅笔一圈一圈往回倒。]
         gives: { mood: 4, charm: 0.03 }
       - id: tn_pkr_lead
@@ -6955,6 +7150,13 @@ things:
         need: { any: [{ skill: { dance: 3 } }, { stats: { charm: 6.5 } }] }
         says: [后头刷的一声，手都抬到了一个高矮。, 领到一半忘了，转了个圈，后头也都转了个圈。]
         gives: { body: 0.08, charm: 0.12, mood: 10, energy: -4, xp: { dance: 10 } }
+      - id: tn_pkr_song
+        act: 给大伙换首歌
+        like: side_fix
+        sec: 4
+        requires: { eras: [10, 20, 30] }
+        says: [手机连错了，旁边那拨人的音箱响了。, 换了首快的，头一排乐了，末一排散了。]
+        gives: { mood: 6, charm: 0.04 }
 
   - id: tw_pk_kite
     name: 放风筝的空地

@@ -81,8 +81,8 @@ func _run() -> void:
 			for q in int(gap * 30.0):
 				_step(crowd, f, me, t)
 				t += 1.0 / 30.0
-		sheet.save_png("%s/%02d_%s.png" % [_arg("out", "/tmp/folk"), i, Folk.WHO[i][0]])
-		print("FOLK ", i, " ", Folk.WHO[i][0], " ", Folk.WHO[i][5])
+		sheet.save_png("%s/%02d_%s.png" % [_arg("out", "/tmp/folk"), i, Folk.who(town.area)[i][0]])
+		print("FOLK ", i, " ", Folk.who(town.area)[i][0], " ", Folk.who(town.area)[i][5])
 	quit()
 
 

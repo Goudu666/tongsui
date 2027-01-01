@@ -200,18 +200,9 @@ func _park_gate() -> void:
 	mir_lamp(pt([-85.0, -37.5], 3.0), Color("#ff9a58"))
 
 
-## 一朵花：五片朝外翘的瓣，深浅隔开。花坛里成千朵，一朵就五个面；out 朝哪边开
-func bloom(p: Vector3, r: float, col: Color, out := Vector3.UP, key := "flat") -> void:
-	var side := out.cross(Vector3.FORWARD if absf(out.z) < 0.8 else Vector3.RIGHT).normalized() * r
-	var up := side.cross(out).normalized() * r
-	var tip := p + out * r * 0.50
-	var turn := p.x * 7.0 + p.z * 5.0
-	for k in 5:
-		var a := TAU * k / 5.0 + turn
-		var e := TAU * (k + 1) / 5.0 + turn
-		var b0 := p + side * cos(a) + up * sin(a) - out * r * 0.38
-		var b1 := p + side * cos(e) + up * sin(e) - out * r * 0.38
-		tri(key, tip, b0, b1, (out + ((b0 + b1) * 0.5 - p).normalized() * 0.7).normalized(), col.darkened(0.11 * (k % 2)))
+## 一朵花，从花饰总图上剪（town_trim.gd 的 bloom）。col 给大概的颜色，out 朝哪边开
+func bloom(p: Vector3, r: float, col: Color, out := Vector3.UP, _key := "flat") -> void:
+	Sheet.bloom(self, p, r, col, out)
 
 
 ## 一小团花：三片叶子垫着，几朵朝外（冬天没有花）

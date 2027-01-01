@@ -234,7 +234,7 @@ func _ivy_wall(cx: float, cy: float, rx: float, ry: float, n: int) -> void:
 	_leaf_kind = keep
 
 
-## 一片花：叶子垫底，花是一个个小六边形，走近了才画
+## 一片花：叶子垫底，花一朵一朵插在上头（总图上剪的），走近了才画
 func _bloom_patch(x0: float, x1: float, z0: float, z1: float, y: float, h: float, cols: Array, per := 5.0) -> void:
 	var st := _leaf_tool()
 	var n := int(maxf(2.0, (x1 - x0) * per))
@@ -247,8 +247,9 @@ func _bloom_patch(x0: float, x1: float, z0: float, z1: float, y: float, h: float
 		heads.append(Vector3(x, y, z))
 	season_only(["spring", "summer", "autumn"], func() -> void:      # 冬天只剩枝叶
 		for i in heads.size():
-			for k in 2:
-				ell(heads[i] + Vector3(_deco.randf_range(-0.10, 0.10), h * _deco.randf_range(0.65, 1.05), _deco.randf_range(-0.08, 0.08)), Vector3(0.055, 0.035, 0.055) * (0.7 + h), cols[(i + k) % cols.size()], 5, 3, "flat"))
+			for k in 3:
+				var o := Vector3(_deco.randf_range(-0.11, 0.11), h * _deco.randf_range(0.65, 1.08), _deco.randf_range(-0.09, 0.09))
+				Sheet.bloom(self, heads[i] + o, 0.085 * (0.7 + h), cols[(i + k) % cols.size()], Vector3(o.x * 5.0, 1.0, o.z * 5.0 + 0.5).normalized()))
 
 
 ## 修成方的矮树篱。a、c 是自己坐标里的两头
@@ -337,14 +338,18 @@ func quoins(w: float, h: float) -> void:
 
 # ---------------------------------------------------------------- 梧桐
 
-## 斑驳的树身：身子是圆的，皮一片片掉，深一块浅一块，边是硬的
+## 斑驳的树身：身子是圆的，皮一片片剥落，都画在总图的 bark 上，绕一圈正好接上
 func _bark(pts: PackedVector3Array, r0: float, r1: float, seg := 9, patch := 0.30) -> void:
-	var st := _tool("c")
+	Sheet._ready_mat(self)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var far := PackedFloat32Array([0.0])
 	for i in range(1, pts.size()):
 		far.append(far[i - 1] + pts[i].distance_to(pts[i - 1]))
 	var total := far[far.size() - 1]
-	var m := maxi(pts.size() - 1, int(total / patch))
+	seg = maxi(seg, 7)
+	var m := maxi(pts.size() - 1, int(total / maxf(patch, 0.42)))
+	var cut_ := Sheet.cut("bark")
 	var rows: Array = []
 	var seg_at := 0
 	for i in m + 1:
@@ -356,20 +361,22 @@ func _bark(pts: PackedVector3Array, r0: float, r1: float, seg := 9, patch := 0.3
 		if not rows.is_empty():      # 顺着上一圈转，别拧
 			side_ = ((rows[-1][1] as Vector3) - way * way.dot(rows[-1][1])).normalized()
 		rows.append([pts[seg_at].lerp(pts[seg_at + 1], (d - far[seg_at]) / maxf(0.001, far[seg_at + 1] - far[seg_at])), side_, side_.cross(way), lerpf(r0, r1, float(i) / m)])
-	var old := PackedInt32Array()
-	old.resize(seg)
+	# 图上从上到下分四截轮着用，竖着也接得上
+	var spin := _deco.randi() % 4
 	for i in m:
+		var v0 := 1.0 - ((i + spin) % 4) / 4.0
 		for k in seg:
-			var tone: int = old[k] if _deco.randf() < 0.50 else (old[(k + seg - 1) % seg] if _deco.randf() < 0.45 else _deco.randi() % BARK.size())
-			old[k] = tone
 			for c: Array in [[i, k], [i, k + 1], [i + 1, k + 1], [i, k], [i + 1, k + 1], [i + 1, k]]:
 				var row: Array = rows[c[0]]
 				var a := TAU * float(c[1]) / seg
 				var v: Vector3 = (row[1] as Vector3) * cos(a) + (row[2] as Vector3) * sin(a)
-				st.set_color(BARK[tone])
+				st.set_color(Color.WHITE)
 				st.set_normal(v)
-				st.set_uv(Vector2.ZERO)
+				st.set_uv((cut_.position + Vector2(lerpf(1.0, cut_.size.x - 1.0, float(c[1]) / seg), cut_.size.y * (v0 - 0.25 * (int(c[0]) - i)))) / Sheet.SIZE)
 				st.add_vertex((row[0] as Vector3) + v * float(row[3]))
+	var mesh := st.commit_to_arrays()
+	_shade(mesh)
+	_pour("trim", mesh, 0)
 
 
 var _plane_shade: SurfaceTool      ## 梧桐的影：一片片撒着的六角，漏得下太阳。叶子自己不投影，省一半
@@ -553,14 +560,18 @@ func _leaf_heap(p: Vector3) -> void:
 			rod([Vector3(0.02, 0.5, 0.0), Vector3(-0.24 + k * 0.06, 0.02, 0.14)], 0.014, Color("#8a7a4a"), 3))
 
 
-## 铸铁路灯：一朵奶白的玉兰灯罩，杆上有花
+## 铸铁路灯：一朵奶白的玉兰灯罩，四片铁叶子托着，杆上有花
 func iron_lamp(p: Vector3, h := 3.9) -> void:
 	at(p, 0.0, func() -> void:
 		lathe(Vector3.ZERO, [[0.24, 0.0], [0.24, 0.10], [0.17, 0.18], [0.15, 0.62], [0.18, 0.68], [0.09, 0.80], [0.065, 1.1], [0.05, h - 0.3], [0.09, h - 0.22], [0.05, h - 0.12], [0.11, h]], GATE_IRON, 10)
 		for s: float in [-1.0, 1.0]:
 			rod([Vector3(0, h - 0.62, 0), Vector3(s * 0.20, h - 0.50, 0), Vector3(s * 0.26, h - 0.30, 0), Vector3(s * 0.12, h - 0.24, 0)], 0.016, GATE_IRON, 4)
-		lathe(Vector3(0, h, 0), [[0.09, 0.0], [0.24, 0.16], [0.27, 0.30], [0.22, 0.44], [0.10, 0.52], [0.0, 0.53]], Color("#fff1cf"), 12, "glow")
-		cyl("c", Vector3(0, h + 0.52, 0), 0.07, 0.0, 0.16, 6, GATE_IRON)
+		lathe(Vector3(0, h, 0), [[0.08, 0.0], [0.165, 0.045], [0.225, 0.12], [0.255, 0.21], [0.255, 0.30], [0.225, 0.39], [0.165, 0.47], [0.085, 0.525], [0.0, 0.54]], Color("#fff1cf"), 16, "glow")
+		lathe(Vector3(0, h + 0.50, 0), [[0.11, 0.0], [0.10, 0.05], [0.035, 0.09], [0.05, 0.14], [0.03, 0.18], [0.0, 0.25]], GATE_IRON, 8)
+		for k in 4:
+			var a := TAU * k / 4.0 + PI / 4.0
+			var d := Vector3(cos(a), 0, sin(a))
+			rod([d * 0.07 + Vector3(0, h - 0.04, 0), d * 0.20 + Vector3(0, h + 0.05, 0), d * 0.275 + Vector3(0, h + 0.20, 0), d * 0.31 + Vector3(0, h + 0.25, 0)], 0.014, GATE_IRON, 4)
 		_add_lamp(Vector3(0, h - 0.1, 0), Color(1.0, 0.78, 0.50), 9.5, 1.6, 0.0, HIGH_LAMP)
 		halo(Vector3(0, h + 0.3, 0), 1.0, Color(1.0, 0.76, 0.46), 0.7)
 		solid(-0.2, 0.2, -0.2, 0.2, 1.0))

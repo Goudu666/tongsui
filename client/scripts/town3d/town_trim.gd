@@ -144,3 +144,76 @@ static func lay(kit: Node3D, key: String, x0: float, x1: float, z0: float, z1: f
 		for j in nz:
 			var a := Vector3(x0 + i * sx, y, z0 + (j + 1) * sz)
 			quad(kit, r, a, a + Vector3(sx, 0, 0), a + Vector3(sx, 0, -sz), a + Vector3(0, 0, -sz), col)
+
+
+## 花坛里的一垄：图上 2 比 1 的一丛一丛，挨着摆，两面看都行。a 到 b2 是根，h 是多高
+static func row(kit: Node3D, key: String, a: Vector3, b2: Vector3, h: float, col := Color.WHITE) -> void:
+	var l := a.distance_to(b2)
+	var r := cut(key)
+	var n := maxi(1, roundi(l / (h * r.size.x / r.size.y)))
+	for i in n:
+		quad(kit, r.grow_individual(-0.75, 0, -0.75, 0), a.lerp(b2, float(i) / n), a.lerp(b2, (i + 1.0) / n), a.lerp(b2, (i + 1.0) / n) + Vector3.UP * h, a.lerp(b2, float(i) / n) + Vector3.UP * h, col)
+
+
+## 立着十字交叉的两片：一串紫藤、一丛芦苇、一棵向日葵。top 给的是上头正中，往下挂 h；turn 转多少
+static func cross(kit: Node3D, key: String, top: Vector3, w: float, h: float, turn := 0.0, col := Color.WHITE) -> void:
+	for k in 2:
+		card(kit, key, top - Vector3(0, h * 0.5, 0), w, h, turn + PI * 0.5 * k, col)
+
+
+## 一朵花：中间鼓起来的四个面，脸朝 out。col 给大概的颜色，自己挑像的那种花
+static func bloom(kit: Node3D, p: Vector3, r: float, col: Color, out := Vector3.UP) -> void:
+	_ready_mat(kit)
+	var kind := "bloom_daisy"
+	var tint := Color.WHITE
+	var hue := col.h * 360.0
+	if col.s < 0.20:
+		tint = Color(1.0, 0.99, 0.96).lerp(col, 0.25)
+	elif hue < 14.0 or hue > 340.0:
+		kind = "bloom_rose" if col.s > 0.45 else "bloom_peony"
+	elif hue < 26.0:
+		kind = "bloom_poppy"
+	elif hue < 39.0:
+		kind = "bloom_marigold"
+	elif hue < 65.0:
+		kind = "bloom_mum"
+	elif hue > 300.0:
+		kind = "bloom_plum" if col.s < 0.35 else "bloom_peony"
+	else:      # 蓝的紫的：翠菊
+		tint = col.lightened(0.18)
+	var c := cut(kind)
+	var side_ := out.cross(Vector3.FORWARD if absf(out.z) < 0.8 else Vector3.RIGHT).normalized()
+	side_ = side_.rotated(out, p.x * 7.0 + p.z * 5.0)
+	var up := side_.cross(out).normalized()
+	var st: SurfaceTool = kit._tool("trim")
+	var mid := (c.position + c.size * 0.5) / SIZE
+	var half := c.size * 0.49 / SIZE
+	var q: Array = []
+	for k: Array in [[-1, -1], [1, -1], [1, 1], [-1, 1]]:
+		q.append([p + (side_ * float(k[0]) + up * float(k[1])) * r * 1.12 - out * r * 0.30, mid + half * Vector2(k[0], -float(k[1])), (out + (side_ * float(k[0]) + up * float(k[1])) * 0.35).normalized()])
+	for i in 4:
+		var w: Array = [[p + out * r * 0.22, mid, out], q[i], q[(i + 1) % 4]]
+		for e: int in [0, 1, 2]:
+			st.set_color(tint)
+			st.set_normal(w[e][2])
+			st.set_uv(w[e][1])
+			st.add_vertex(w[e][0])
+
+
+## 一只圆花球（绣球）：三片圆的互相穿着，哪面看都是满的
+static func ball(kit: Node3D, key: String, c: Vector3, r: float, col := Color.WHITE, turn := 0.0) -> void:
+	card(kit, key, c, r * 2.0, r * 2.0, turn, col)
+	card(kit, key, c, r * 2.0, r * 2.0, turn + PI * 0.5, col)
+	var x := Vector3(cos(turn), 0, sin(turn)) * r
+	var z := Vector3(-x.z, 0, x.x)
+	quad(kit, cut(key), c - x + z, c + x + z, c + x - z, c - x - z, col)
+
+
+## 一片弯着的花瓣：从 root 出去，经过 mid 到 tip，宽 w，side 是横着的方向
+static func petal(kit: Node3D, key: String, root: Vector3, mid: Vector3, tip: Vector3, side_: Vector3, w: float, col := Color.WHITE) -> void:
+	var r := cut(key)
+	var half := Rect2(r.position, Vector2(r.size.x, r.size.y * 0.5))
+	var low := Rect2(r.position + Vector2(0, r.size.y * 0.5), Vector2(r.size.x, r.size.y * 0.5))
+	var s := side_ * w * 0.5
+	quad(kit, low, root - s, root + s, mid + s, mid - s, col)
+	quad(kit, half, mid - s, mid + s, tip + s, tip - s, col)

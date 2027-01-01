@@ -105,6 +105,7 @@ var _ease := Vector3.ZERO         ## TA 的位置换了个来处，差的那一�
 var _src := ""
 var _said := {"qing": 0.0, "mei": 0.0}
 var _reply := -1.0
+var _bars: MultiMeshInstance3D = null      ## 「看栏杆」那会儿立着的竖条
 var _pacing := false              ## 正在看栏杆那一处：自己在后头来回走
 var _voice := {}
 var _fine := {}                   ## 每个人的网格放粗到几成
@@ -889,6 +890,8 @@ func walking_to(p: Vector2) -> bool:
 ## 切过去：there 就站在那儿，不然从几步外走过去
 func cut(p: Vector2, there := false) -> void:
 	_let_go()
+	cam.fixed = {}
+	_pacing = false
 	_pilot.stop()
 	me.rest()
 	_beyond = Vector2.INF
@@ -917,6 +920,22 @@ func cut(p: Vector2, there := false) -> void:
 ## 看栏杆：镜头停在街这边，我在竖条后头来回走。推一下摇杆就回去
 func _look_rail() -> void:
 	_let_go()
+	if _bars == null:              # 竖条平时不立着，不然二十米河景都挡在后头：看的时候才搭，走开就拆
+		_bars = MultiMeshInstance3D.new()
+		var mm := MultiMesh.new()
+		var bar := BoxMesh.new()
+		bar.size = Vector3(0.05, 2.1, 0.05)
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = bar
+		mm.instance_count = 78
+		for i in mm.instance_count:
+			mm.set_instance_transform(i, Transform3D(Basis.IDENTITY, Map.to3((Map.FENCE.from as Vector2).lerp(Map.FENCE.to, i / 77.0), 1.05)))
+		var paint := StandardMaterial3D.new()
+		paint.albedo_color = Color("#4f5a5c")
+		paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_bars.multimesh = mm
+		_bars.material_override = paint
+		air.world.add_child(_bars)
 	cam.fixed = {"eye": Map.to3(Vector2(Map.FENCE.eye.x, Map.FENCE.eye.z), Map.FENCE.eye.y), "at": Map.to3(Vector2(Map.FENCE.eye.x, 9.3), 1.15)}
 	me.jump(Map.to3(Vector2(Map.FENCE.eye.x - 2.5, Map.FENCE.walk_from.y)))
 	_pacing = true
@@ -1042,6 +1061,9 @@ func _stick() -> Vector2:
 
 
 func _move(delta: float) -> void:
+	if _bars != null and cam.fixed.is_empty():
+		_bars.queue_free()
+		_bars = null
 	var held := _held()
 	var want := _stick()
 	if want.length() > 0.15:

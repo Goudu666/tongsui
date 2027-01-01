@@ -306,6 +306,8 @@ func animate(delta: float) -> void:
 	if not p.has("lay"):
 		_lean_in()
 	_solve_arms()
+	if not p.has("lay"):
+		_lean_more()
 	_carry_over(delta)
 	_no_flip(delta)
 	_helpers()
@@ -772,7 +774,48 @@ func _lean_in() -> void:
 		sp.basis = (up.inverse() * Basis(add.normalized(), add.length()) * up * sp.basis).orthonormalized()
 
 
+## 探过去的时候按手想摆的样子算，手腕折不到那个角度，手改了朝向，就又差一截（画架横在身子另一边、棋子在盘子那头）。
+## 所以摆完再量一遍：胳膊真伸直了还差，就照真差的那一截再探一回，胳膊重摆
+func _lean_more() -> void:
+	if muscles == null:
+		return
+	var sp: Node3D = j.spine
+	var base := _rel(sp)
+	var add := Vector3.ZERO
+	for n: String in ["l", "r"]:
+		var w := clampf(float(_pose.get("w_" + n, 0.0)), 0.0, 1.0)
+		if w < 0.5:
+			continue
+		var hand := _rel(j["hand_" + n])
+		var sh := _rel(j["sh_" + n]).origin
+		var straight := smoothstep(0.95, 0.98, (hand.origin - sh).length() / (float(_spec.upper) + float(_spec.fore)))
+		var gap: Vector3 = (_pose["ik_at_" + n] as Vector3) - hand * (_pose["ik_of_" + n] as Vector3)
+		var miss := maxf(gap.length() - 0.006, 0.0) * straight * smoothstep(0.5, 1.0, w)
+		if miss <= 0.0:
+			continue
+		var axis := (sh - base.origin).cross(gap.normalized())
+		if axis.length() > 0.02:
+			add += axis.normalized() * minf(miss, 0.10) / axis.length()
+	if add.length() < 0.002:
+		return
+	add = add.limit_length(0.26)
+	# 锁骨、胳膊都退回摆之前的样子，不然送肩膀那一下会叠两遍
+	for n: String in _arm_before:
+		(j[n] as Node3D).quaternion = _arm_before[n]
+	if muscles.flat:
+		(j.neck as Node3D).rotation.x -= 0.75 * maxf(add.x, 0.0)
+	var up := _rel(sp.get_parent()).basis.orthonormalized()
+	sp.basis = (up.inverse() * Basis(add.normalized(), add.length()) * up * sp.basis).orthonormalized()
+	_solve_arms()
+
+
+const ARM_BOTH := ["cl_l", "sh_l", "el_l", "hand_l", "cl_r", "sh_r", "el_r", "hand_r"]
+var _arm_before: Dictionary = {}     ## 这一帧伸手之前，胳膊各节在哪
+
 func _solve_arms() -> void:
+	for n: String in ARM_BOTH:
+		if j.has(n):
+			_arm_before[n] = (j[n] as Node3D).quaternion
 	var s := _spec
 	for sg: float in [1.0, -1.0]:
 		var n := "l" if sg > 0.0 else "r"

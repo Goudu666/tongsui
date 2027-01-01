@@ -620,6 +620,12 @@ xvfb-run -a godot --path client --rendering-driver opengl3 -s res://../tools/sho
 
 看动作：`tools/shots/roam.gd`，空地上一段一段拍成长条图。单测 `tests/unit_gaze.gd`。
 
+## 够不着再探一回（2027-01-01，`motion3d.gd` 的 `_lean_more`）
+
+`_lean_in` 按手想摆的样子算差多少；手腕折不到那个角度，手改了朝向，就又差一截。换一种起头，画画、下棋的手能差 5 到 9 厘米。现在摆完再量一遍，胳膊真伸直了还差，就照真差的再探一回：十二种起头里最多差 7 毫米。
+
+动作的单测原来的起头取自实例号，别处多读一个文件就换一个。`unit_pursuit.gd` 和接着它写的那些现在钉住一个，改了动作拿 `--seed=` 多扫几个。
+
 ## 量过的数（2026-12-24，`tests/unit_acts.gd`、`/mnt/project-files/scorecard/tools/moves.gd`）
 
 | 量什么 | 改前 | 改后 |

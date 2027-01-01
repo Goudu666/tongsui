@@ -136,6 +136,7 @@ func _ready() -> void:
 	air.vp.audio_listener_enable_3d = true
 	_fit()
 	get_viewport().size_changed.connect(_fit)
+	opts.look = 2 if Map.whole else 0
 	for k: String in opts:
 		_apply(k)
 	_dress(true)
@@ -334,10 +335,14 @@ func _apply(key: String) -> void:
 				Engine.max_fps = [30, 60][i]
 				meter.mark("换成 %d 帧" % [30, 60][i])
 		"look":
+			if Map.whole != (i == 2):        # 全城都走得到的那份要从头搭
+				Map.whole = i == 2
+				get_tree().reload_current_scene()
+				return
 			street.visible = i == 0
 			crowd.visible = i == 0
-			city.gray.visible = i == 1
-			meter.mark(["画好的街", "只留方块"][i])
+			city.gray.visible = i > 0
+			meter.mark(["画好的街", "只留方块", "全城方块"][i])
 		"folk":
 			folk.count([0, 3, 7][i])
 			_dress(true)
@@ -346,7 +351,7 @@ func _apply(key: String) -> void:
 
 
 func _state_line() -> String:
-	return "%s，%s，%s，街坊 %d 个，%s" % [["画好的街", "只留方块"][opts.look], ["30 帧", "60 帧"][opts.fps], ["六岁", "二十岁", "七十五岁"][opts.stage], [0, 3, 7][opts.folk],
+	return "%s，%s，%s，街坊 %d 个，%s" % [["画好的街", "只留方块", "全城方块"][opts.look], ["30 帧", "60 帧"][opts.fps], ["六岁", "二十岁", "七十五岁"][opts.stage], [0, 3, 7][opts.folk],
 		"两台连着，来回 %.0f 毫秒，丢 %.0f%%" % [link.rtt, link.lost_share * 100.0] if link.linked else "没连"]
 
 

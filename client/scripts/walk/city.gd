@@ -157,18 +157,52 @@ func _line(a: Vector2, b: Vector2, y: float, h: float, thick: float, col: Color,
 
 
 func _ground() -> void:
-	# 两岸各一大片，河在当中低一截。线是着色器按米画的，两片就够，不用切块
-	var rv := Map.RIVER
-	for r: Rect2 in [Rect2(rv.position.x, rv.end.y, rv.size.x, 220.0), Rect2(rv.position.x, rv.position.y - 220.0, rv.size.x, 220.0)]:
-		wall(Map.to3(r.get_center(), -0.5), Vector3(r.size.x, 1.0, r.size.y))
-		_sheet(Map.to3(r.get_center(), -1.5), Vector3(r.size.x, 3.0, r.size.y), GROUND, 1.0)
-	_sheet(Map.to3(rv.get_center(), Map.WATER_Y - 0.5), Vector3(rv.size.x, 1.0, rv.size.y), WATER, 4.0)
+	# 脚下一整块平的撞着就行：河边都有栏杆，下不去。看得见的两岸顺着河中线一段一段铺，线是着色器按米画的
+	wall(Vector3(0, -0.5, 0), Vector3(900.0, 1.0, 700.0))
+	var mid: Array = (Map.plan["河"]["中线"] as Array).map(Map._v)
+	var half := float(Map.plan["河"]["半宽"])
+	mid.push_front((mid[0] as Vector2) - Vector2(140, 0))
+	mid.push_back((mid[-1] as Vector2) + Vector2(140, 0))
+	for s: float in [1.0, -1.0]:
+		var top := SurfaceTool.new()
+		top.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for i in range(1, mid.size()):
+			var a: Vector2 = mid[i - 1] + _out(mid, i - 1) * half * s
+			var b: Vector2 = mid[i] + _out(mid, i) * half * s
+			var c := Vector2(b.x, 260.0 * s)
+			var d := Vector2(a.x, 260.0 * s)
+			_quad(top, [a, b, c, d] if s > 0.0 else [b, a, d, c], Vector3.UP)
+			top.set_normal(Vector3(0, 0, s))      # 河岸那一截立着的
+			top.set_color(GROUND)
+			var q := [Map.to3(a), Map.to3(b), Map.to3(b, -3.0), Map.to3(a, -3.0)]
+			for k: int in ([0, 1, 2, 0, 2, 3] if s > 0.0 else [0, 2, 1, 0, 3, 2]):
+				top.add_vertex(q[k])
+		_lay(top, 1.0)
+	_sheet(Vector3(0, Map.WATER_Y - 0.5, 8.0), Vector3(700.0, 1.0, 70.0), WATER, 4.0)
+
+
+## 中线在第 i 个点上朝北的那个方向，拐弯处取两段当中
+func _out(mid: Array, i: int) -> Vector2:
+	var u: Vector2 = ((mid[mini(i + 1, mid.size() - 1)] as Vector2) - mid[maxi(i - 1, 0)]).normalized()
+	return Vector2(-u.y, u.x)
+
+
+## 平铺一块四边形：四个点在图上逆时针
+func _quad(st: SurfaceTool, q: Array, n: Vector3) -> void:
+	st.set_normal(n)
+	st.set_color(GROUND)
+	for k: int in [0, 2, 1, 0, 3, 2]:
+		st.add_vertex(Map.to3(q[k]))
 
 
 func _sheet(at: Vector3, size: Vector3, col: Color, cell: float) -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	_cube(st, Transform3D(Basis.IDENTITY, at), size, col)
+	_lay(st, cell)
+
+
+func _lay(st: SurfaceTool, cell: float) -> void:
 	var mi := MeshInstance3D.new()
 	mi.mesh = st.commit()
 	var m := _mat(0.10 if cell == 1.0 else 0.06)
@@ -191,8 +225,18 @@ func _house(q: Dictionary, glass: SurfaceTool) -> void:
 	var col: Color = LANE.lightened(0.10 * dice) if c.x < -30.0 and c.y > 8.0 else (TOWN if c.y > 8.0 else SOUTH)[int(dice * 97.0) % 4]
 	if q.name == "小洋楼":
 		col = Color("#cf9f8a")
-	box(Map.to3(c, h * 0.5), Vector3(sz.x, h, sz.y), col, true, true, yaw)
-	_block.append([c, sz, yaw, h])
+	var gate := Map.arch(q)
+	if gate.is_empty():
+		box(Map.to3(c, h * 0.5), Vector3(sz.x, h, sz.y), col, true, true, yaw)
+		_block.append([c, sz, yaw, h])
+	else:            # 一层正中掏个门洞，人从底下过
+		var r := Rect2(c - sz * 0.5, sz)
+		for y: Array in [[r.position.y, gate[0]], [gate[1], r.end.y]]:
+			var mid := Vector2(c.x, (float(y[0]) + y[1]) * 0.5)
+			var deep: float = y[1] - y[0]
+			box(Map.to3(mid, h * 0.5), Vector3(sz.x, h, deep), col, true, true)
+			_block.append([mid, Vector2(sz.x, deep), 0.0, h])
+		box(Map.to3(Vector2(c.x, (gate[0] + gate[1]) * 0.5), (h + gate[2]) * 0.5), Vector3(sz.x, h - gate[2], gate[1] - gate[0]), col)
 	var walkable: bool = Map.ROOFS.values().any(func(r: Array) -> bool: return (r[0] as Rect2).grow(-0.5).has_point(c))
 	var lie := sz.x < sz.y            # 脊顺着长边走
 	var xf := Transform3D(Basis(Vector3.UP, yaw + (PI * 0.5 if lie else 0.0)), Map.to3(c, h))
@@ -317,6 +361,14 @@ func _walls() -> void:
 		_line(a, b, 0.0, h, THICK, col, true, run > 3.0 and h > 2.0)
 		_line(a, b, h, 0.10, THICK + 0.14, col.darkened(0.22), false)
 		_block.append([(a + b) * 0.5, Vector2(run, THICK), (b - a).angle(), h])
+	# 街还没铺到的路口，先砌上
+	_noting = true
+	for g: Array in Map.gates():
+		var run := (g[0] as Vector2).distance_to(g[1])
+		_line(g[0], g[1], 0.0, 2.7, THICK, LANE, true, run > 3.0)
+		_line(g[0], g[1], 2.7, 0.10, THICK + 0.14, LANE.darkened(0.22), false)
+		_block.append([((g[0] as Vector2) + g[1]) * 0.5, Vector2(run, THICK), ((g[1] as Vector2) - g[0]).angle(), 2.7])
+	_noting = false
 	# 狗洞上头那一截墙；洞口走不过去，得按「钻过去」
 	_noting = true
 	var hole := Vector2(-62.0, -56.85)
@@ -458,8 +510,11 @@ func _far() -> void:
 	for i in 44:
 		var u := fmod(i * 0.61803, 1.0)
 		var d := fmod(i * 0.377, 1.0)
-		var at := [Vector2(lerpf(-110, 90, u), b.end.y + 14 + 34 * d), Vector2(lerpf(-110, 90, u), b.position.y - 14 - 34 * d), Vector2(b.position.x - 14 - 34 * d, lerpf(-90, 90, u)), Vector2(b.end.x + 12 + 30 * d, lerpf(-90, 90, u))][i % 4] as Vector2
-		if Map.RIVER.grow(9.0).has_point(at) or at.distance_to(Vector2(45, -72)) < 9.0:
+		var w := b.grow(18.0)
+		var ew := lerpf(w.position.x - 20.0, w.end.x + 20.0, u)
+		var ns := lerpf(w.position.y, w.end.y, u)
+		var at := [Vector2(ew, b.end.y + 14 + 34 * d), Vector2(ew, b.position.y - 14 - 34 * d), Vector2(b.position.x - 14 - 34 * d, ns), Vector2(b.end.x + 12 + 30 * d, ns)][i % 4] as Vector2
+		if Map.off_river(at) < 9.0 or at.distance_to(Vector2(45, -72)) < 9.0:
 			continue
 		var h := 3.5 + 5.0 * fmod(i * 0.271, 1.0)
 		box(Map.to3(at, h * 0.5), Vector3(9.0 + 8.0 * d, h, 8.0 + 6.0 * u), TOWN[i % 4], false)
@@ -517,7 +572,7 @@ func _routes() -> void:
 		_each(box2, func(id: Vector2i, p: Vector2) -> void:
 			if Map.off_road(p, r) < -0.2:
 				_grid.set_point_solid(id, false))
-	for o: Rect2 in Map.OPEN.values():
+	for o: Rect2 in Map.grounds():
 		_each(o, func(id: Vector2i, _p: Vector2) -> void: _grid.set_point_solid(id, false))
 	for e: Array in Map.rails():
 		_block.append([((e[0] as Vector2) + e[1]) * 0.5, Vector2((e[0] as Vector2).distance_to(e[1]), 0.1), ((e[1] as Vector2) - e[0]).angle(), 1.0])

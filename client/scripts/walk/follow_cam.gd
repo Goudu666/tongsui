@@ -49,6 +49,20 @@ func snap(w: Node3D) -> void:
 	_free = 9.0
 
 
+## 刚落脚：正后方要是贴着墙，就从宽敞的那一侧看。aside 是从口子里出来：身后就是门框，先从斜里看，人和站名都在画面里
+func settle(w: Node3D, aside := false) -> void:
+	var space := get_world_3d().direct_space_state
+	var hub := w.position + Vector3.UP * _h
+	var best := -1.0
+	for a: float in [1.0, -1.0, 1.35, -1.35, 0.7, -0.7] if aside else [0.0, 0.5, -0.5, 0.9, -0.9]:
+		var room := _sweep(space, hub, _back(w.face + a, pitch) * _d)
+		if room > best + 0.08:
+			best = room
+			yaw = wrapf(w.face + a, -PI, PI)
+	_lift = 0.0
+	pull = best
+
+
 func track(w: Node3D, delta: float, held := false) -> void:
 	if not fixed.is_empty():
 		look_at_from_position(fixed.eye, fixed.at, Vector3.UP)

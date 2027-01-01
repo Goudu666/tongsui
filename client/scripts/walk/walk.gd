@@ -313,6 +313,7 @@ func travel(to: String, at: Vector2, face: float, how := "") -> void:
 	var along := _along()
 	await _shut_eyes(1.0)
 	var turned := to == Map.area and stale()
+	var risen := below != null
 	if to != Map.area or below != null or turned:
 		if _next.get("area", "") == to:
 			while not _ready_next():      # 还差一点没搭完。不能卡着等：那头要画面这边应一声才往下走
@@ -367,6 +368,10 @@ func travel(to: String, at: Vector2, face: float, how := "") -> void:
 		if walk_to(on_to):
 			break
 		await get_tree().physics_frame
+	for i in 2:
+		await get_tree().physics_frame
+	if not turned:
+		cam.settle(me, risen)
 	await _shut_eyes(0.0)
 
 

@@ -545,6 +545,10 @@ func _bank() -> void:
 		stand(q[0], q[1], q[2], q[3], func() -> void:
 			prop("bench_park", Vector3.ZERO, 0.0, 1.4)
 			solid(-0.85, 0.85, -0.3, 0.3, 0.9))
+	stand(-43.15, -19.60, 0.0, 1.0, func() -> void:      # 钓鱼的老爷爷坐的凳子、装鱼的桶
+		prop("stool", Vector3.ZERO, 0.1)
+		bucket(Vector3(-0.5, 0, 0.3), Color("#4c7391"), true)
+		solid(-0.7, 0.25, -0.2, 0.5, 0.5))
 	# 写生的人留下的画架：画的就是对岸那座桥
 	stand(-23.4, -20.3, -0.25, -1.0, func() -> void:
 		var w_ := Color("#a9875f")

@@ -130,8 +130,8 @@ func _taken(town: Node3D, p: Vector3) -> bool:
 	return false
 
 
-## 一块里头
-func _area(id: String, era := "old") -> void:
+## 一块里头；回这一块搭了多少面
+func _area(id: String, era := "old") -> int:
 	var plan := Town.plan(id)
 	for n: String in Town.MINE[id]:
 		check((plan["楼"] as Array).any(func(b: Dictionary) -> bool: return b["名"] == n), "细搭的「%s」在总平面图里找不到" % n)
@@ -192,4 +192,6 @@ func _area(id: String, era := "old") -> void:
 			for q: Array in town._blocks2d:
 				if float(q[1]) > 1.75 and back > 0.51:
 					check(not Geometry2D.is_point_in_polygon(Vector2(eye.x, eye.z), q[0]), "%s 朝 %d 的镜头进了墙" % [k, d])
+	var tris: int = town.tris
 	town.free()
+	return tris

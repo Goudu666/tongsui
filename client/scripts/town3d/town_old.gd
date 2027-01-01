@@ -475,7 +475,7 @@ func _watch_stall() -> void:
 	board("修 表", 0.0, 2.62, 1.3, 0.42, 0.06, Color("#33506e"), Color("#f6efdf"), 0.0062, Color("#22364a"))
 	bulb(0.55, 1.95, 2.30, 0.55, Color("#4f6b60"))
 	_add_lamp(Vector3(0.3, 1.9, 1.0), Color(1.0, 0.78, 0.48), 4.0, 1.1, 0.3)
-	stool(Vector3(0.35, 0, 1.12), 0.40, 0.15, Color("#8a5f3e"))
+	stool(Vector3(0.35, 0, 1.36), 0.40, 0.15, Color("#8a5f3e"))
 	solid(-1.0, 1.0, 0.0, 0.85, 1.45)
 
 

@@ -58,6 +58,16 @@ func apply(p: Dictionary, stars: Array, dt: float) -> void:
 	_held = _stands(p)
 
 
+## 走着的街坊（walk/folk.gd）：只认人、点头、笑，往哪看交给他自己的 eyes；让路归走路那边管。返回看哪一点
+func meet(p: Dictionary, stars: Array, dt: float) -> Vector3:
+	_watch(stars, dt)
+	_hello(p, dt)
+	if _who == null:
+		return Vector3.INF
+	var to := _flat(_who.global_position - _f.global_position)      # 擦过去了就不拧着脖子追
+	return _eye_of(_who) if absf(angle_difference(float(_f._yaw), atan2(to.x, to.z))) < 1.7 else Vector3.INF
+
+
 func _eye_of(n: Node3D) -> Vector3:
 	return n.global_position + Vector3.UP * float(n.height) * n.scale.x * 0.92
 

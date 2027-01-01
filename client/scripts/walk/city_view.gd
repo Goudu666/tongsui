@@ -88,7 +88,7 @@ func _process(delta: float) -> void:
 	_dress()
 	_company()
 	_led()
-	_here = place_at(Map.flat(city.me.position), city.me.position.y)
+	_here = place_at(city.me_at(), city.me.position.y) if city.below == null else {}
 	_enter_scene(scene_at(a.position.y))
 	_busy(a)
 	if watching != "":
@@ -96,9 +96,11 @@ func _process(delta: float) -> void:
 	_report += delta
 	if _report >= REPORT and net != null and net.is_online():
 		_report = 0.0
-		var said := [_c(city.me), Map.area, weather.kind if weather != null and weather.kind != "" else "clear"]
+		var said := [_said_at(city.me), Map.area, weather.kind if weather != null and weather.kind != "" else "clear"]
 		if _pal:
-			said.append_array([_c(city.ta), city.ta_area()])
+			said.append_array([_said_at(city.ta), city.ta_area()])
+		elif city.below != null:
+			said.append_array([[], "", city.below.say()])
 		if said != _said:
 			_said = said
 			net.callv("send_city", said)
@@ -106,6 +108,15 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(_e: InputEvent) -> void:
 	pass
+
+
+## 报给规则的位置：在地铁站里就报那一站在街上的点
+func _said_at(w: Node3D) -> Array:
+	var c := _c(w)
+	if city.below != null and (w == city.me or city.ta_below):
+		var p: Vector2 = city.me_at()
+		return [p.x, p.y, 0.0, c[3]]
+	return c
 
 
 static func _c(w: Node3D) -> Array:
@@ -133,7 +144,7 @@ func _place() -> void:
 			w.face = float(c[3])
 		else:
 			var home := home_at(w.role)
-			w.jump(Map.to3(city.city.near(home) if Map.area_at(home) == Map.area else home))
+			w.jump(Map.to3(city.near_road(home) if Map.area_at(home) == Map.area else home))
 	city.ta_back()
 	city.cam.snap(city.me)
 
@@ -163,7 +174,7 @@ func zone_at(zone: String, sc := "") -> Vector2:
 	if _zone_at.has(zone):
 		if _zone_in[zone] != Map.area and _zone_in[zone] in Map.LAID:
 			return _zone_at[zone]
-		var at: Vector2 = city.city.near(_zone_at[zone]) if city.on and _zone_in[zone] == Map.area else Vector2.INF
+		var at: Vector2 = city.near_road(_zone_at[zone]) if city.on and _zone_in[zone] == Map.area else Vector2.INF
 		if at.is_finite() and at.distance_to(_zone_at[zone]) < 7.0:
 			return at
 	if sc == "":
@@ -220,9 +231,7 @@ func _company() -> void:
 		city.ta_goal = {"at": _beside(z, r), "loop": loop}
 	else:
 		city.ta_goal = {"at": Map.flat(city.ta.position), "loop": loop}     # 还没报过位置：先站在原地
-		var c: Variant = row.get("c")
-		if c is Array and c.size() == 4:
-			city.ta_net = {"at": Vector2(c[0], c[1]), "high": float(c[2]), "face": float(c[3])}
+		city.hear(row)
 
 
 ## 有的时候人不是自己走过去的：碰上一件事（那件事在哪儿，人就在哪儿），日子照着心思自己过。
@@ -243,7 +252,7 @@ func _led() -> void:
 	if not fresh and not led:
 		return
 	var to := _beside(_zone_of(Vector2(float(row.x), float(row.y))), my_role)
-	var far := Map.flat(city.me.position).distance_to(to)
+	var far: float = city.me_at().distance_to(to)
 	if fresh and far > 8.0 or far > CUT:
 		city.cut(to, fresh)
 	elif far > 2.0 and not city.walking_to(to):
@@ -260,7 +269,7 @@ func _zone_of(p: Vector2) -> Vector2:
 ## 两个人去同一处，别站在一个点上
 func _beside(at: Vector2, r: String) -> Vector2:
 	var p := at + Vector2(0.7 if r == "qing" else -0.7, 0.4)
-	return city.city.near(p) if Map.area_at(at) == Map.area else at
+	return city.near_road(p) if Map.area_at(at) == Map.area else at
 
 
 ## 我手上的事：规则说在忙，人就站定了做；做完、撤了，手就放下。睡着了站在门口歇着
@@ -283,6 +292,23 @@ func apply_world(view: Dictionary) -> void:
 	if row.has("x"):
 		actors[city.ta.role].position = Vector2(row.x, row.y)
 		actors[city.ta.role].visible = true      # 在不在跟前由城里的镜头说，界面那边一概当看得见
+	_traces()
+
+
+## 今天哪儿有事：字贴在那个地方，地图上点一个点。TA 一个人的事不露给我；还没到钟点的写明几点以后
+func _traces() -> void:
+	if city == null or not city.on:
+		return
+	var out := []
+	for h: Variant in hints:
+		if not h is Dictionary or str(h.get("role", my_role)) != my_role or not _zone_in.get(str(h.get("zone", "")), "") in Map.LAID:
+			continue      # 街还没铺到的地方：说了也走不过去
+		var text := str(h.get("text", ""))
+		var span: Array = h.get("when", []) if h.get("when") is Array else []
+		if span.size() == 2 and minute < float(span[0]):
+			text += "（%s以后）" % P.clock(float(span[0]))
+		out.append({"at": zone_at(str(h.zone)), "text": text, "lock": h.has("lock")})
+	city.notes.show_all(out)
 
 
 ## 横版的位置全听服务器的：脚底下那份在城里
@@ -294,9 +320,9 @@ func _reconcile(a: Actor, server_pos: Vector2, _busy_now: bool, _seq: int) -> vo
 ## 挨着的这一处能做什么。今天该去的、该睡的先摆；再就是头一件做得了的
 func nearest_spot() -> Dictionary:
 	var a := me()
-	if a == null or a.action_label != "" or a.asleep or playing:
+	if a == null or a.action_label != "" or a.asleep or playing or city.below != null:
 		return {}
-	var at := Map.flat(city.me.position)
+	var at: Vector2 = city.me_at()
 	var want: Dictionary = aim().get("spot", {})
 	if not want.is_empty() and not _things.has(str(want.id)) and at.distance_to(spot_at(want)) < 6.0 and not action_of(want).is_empty():
 		return want
@@ -321,10 +347,10 @@ func nearest_exit() -> Dictionary:
 ## 该去的那处不在跟前：屏幕边上那个「去」照它在哪边贴（guide.gd 拿画布换成屏上的点，这儿先换回去）
 func aim_mark() -> Dictionary:
 	var a := aim()
-	if a.is_empty() or city == null or not city.on:
+	if a.is_empty() or city == null or not city.on or city.below != null:
 		return {}
 	var to := spot_at(a.spot)
-	if Map.flat(city.me.position).distance_to(to) < 6.0:
+	if city.me_at().distance_to(to) < 6.0:
 		return {}
 	var gate := Map.toward(Map.area_at(to), Map.flat(city.me.position), to)
 	if not gate.is_empty():
@@ -378,6 +404,8 @@ func walk_to_x(_x: float) -> bool:
 
 func place_name(pos: Vector2, role: String) -> String:
 	var w: Node3D = city.me if role == my_role else city.ta
+	if city.on and city.below != null and (w == city.me or city.ta_below):
+		return "%s站" % city.below.stop_name()
 	var p := place_at(Map.flat(w.position), w.position.y) if city.on else {}
 	if p.has("name"):
 		return str(p.name)
@@ -408,6 +436,9 @@ func set_photo_mode(on: bool) -> void:
 	_taking_photo = on
 	city.hud.shut = on
 	city.hud.visible = not on
+	for w: Node3D in [city.me, city.ta]:
+		if w.fig != null:
+			w.fig.portrait = on and photo_close      # 拍脸才换最细的网格
 	city.cam.away = 0.72 if on and photo_close else 1.0
 	if city.deeds != null and city.deeds.ui != null:
 		city.deeds.ui.visible = not on

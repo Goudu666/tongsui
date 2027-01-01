@@ -263,6 +263,7 @@ function worldView(s: LifelineMatch) {
     actors[r] = a ? { x: r1(a.x), y: r1(a.y), act: a.action, spot: a.spot, sleep: a.asleep, seq: s.moveSeq[r] || 0, tg: !!a.together, fr: a.from, rd: worldRide(a, w.slot), pm: worldClock(w, a), sp: worldSpent(a, w.slot), did: a.did || null } : null;
     if (a && a.c) actors[r].c = a.c; // 走着玩的：城图上站哪儿（city.ts）
     if (a && a.b) actors[r].b = a.b;
+    if (a && a.u) actors[r].u = a.u;
     // say：电脑陪着的那个人刚说的一句（pal.ts，一个人过才有）。n 变了才是新的一句。只加了可选字段，PROTOCOL_VERSION 不动
     var said = a && s.pals ? palSayView(s.pals[r]) : null;
     if (said) actors[r].say = said;

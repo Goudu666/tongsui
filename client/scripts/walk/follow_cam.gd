@@ -25,6 +25,8 @@ var _ball := SphereShape3D.new()
 var _h := 1.0
 var _lift := 0.0
 var _d := 3.4
+var _side := 1.0                  ## 肩膀那一点偏移用几成：偏过去正好顶着墙根、桌角就收回来
+var _long := 3.4                  ## 这会儿打算退多远：平时就是 _d，抬高了看短一点
 var _aim := INF                   ## 做事的时候要转到哪个方向；INF 是不用转
 
 
@@ -47,8 +49,23 @@ func snap(w: Node3D) -> void:
 	pitch = 0.06
 	_h = w.cam()[0]
 	_d = w.cam()[1]
+	_long = _d
 	_free = 9.0
 	_aim = INF
+
+
+## 刚落脚：正后方要是贴着墙，就从宽敞的那一侧看。aside 是从口子里出来：身后就是门框，先从斜里看，人和站名都在画面里
+func settle(w: Node3D, aside := false) -> void:
+	var space := get_world_3d().direct_space_state
+	var hub := w.position + Vector3.UP * _h
+	var best := -1.0
+	for a: float in [1.0, -1.0, 1.35, -1.35, 0.7, -0.7] if aside else [0.0, 0.5, -0.5, 0.9, -0.9]:
+		var room := _sweep(space, hub, _back(w.face + a, pitch) * _d)
+		if room > best + 0.08:
+			best = room
+			yaw = wrapf(w.face + a, -PI, PI)
+	_lift = 0.0
+	pull = best
 
 
 func track(w: Node3D, delta: float, held := false) -> void:
@@ -85,7 +102,13 @@ func track(w: Node3D, delta: float, held := false) -> void:
 	turned = absf(angle_difference(before, yaw)) / maxf(delta, 0.001)
 	# 肩膀那一点偏移也得先看看有没有墙
 	var right_way := Vector3(-cos(yaw), 0.0, sin(yaw))
-	hub += right_way * SHOULDER * maxf(_sweep(space, hub, right_way * SHOULDER * 1.6) * 1.6 - 0.6, 0.0)      # 离墙留一截，球挨着墙起步哪儿也扫不出去
+	var mid := hub
+	var lean := right_way * SHOULDER * maxf(_sweep(space, hub, right_way * SHOULDER * 1.6) * 1.6 - 0.6, 0.0)      # 离墙留一截，球挨着墙起步哪儿也扫不出去
+	# 偏过去就让摊子、桌角顶住，正后方却是空的：不偏
+	var plain := _sweep(space, mid, _back(yaw, pitch) * _d)
+	var leant := _sweep(space, mid + lean, _back(yaw, pitch) * _d)
+	_side = move_toward(_side, 0.0 if leant < plain - (0.25 if _side > 0.5 else 0.08) else 1.0, delta * 3.0)
+	hub += lean * smoothstep(0.0, 1.0, _side)
 	# 身后太挤：试试从高处看下来，胡同的墙两米八，抬高了正好越过墙头
 	var free := _sweep(space, hub, _back(yaw, pitch) * _d)
 	# 站住做事：贴着墙、贴着东西站，镜头挤得看不见人，就慢慢转到宽敞的那一边
@@ -95,7 +118,7 @@ func track(w: Node3D, delta: float, held := false) -> void:
 		var best := free * _d + 0.6
 		for i in range(1, 16):
 			var a := wrapf(i * TAU / 16.0, -PI, PI)
-			var far_ := _sweep(space, hub, _back(yaw + a, pitch) * _d) * _d - absf(a) * 0.2
+			var far_ := _sweep(space, mid, _back(yaw + a, pitch) * _d) * _d - absf(a) * 0.2
 			if far_ > best:
 				best = far_
 				_aim = wrapf(yaw + a, -PI, PI)
@@ -108,7 +131,9 @@ func track(w: Node3D, delta: float, held := false) -> void:
 	var over := _sweep(space, hub, _back(yaw, OVER) * _d) if not low and (free < 0.8 or _lift > 0.0) else 0.0
 	_lift = move_toward(_lift, 1.0 if over > free + 0.12 and free < (0.75 if _lift > 0.0 else 0.6) else 0.0, delta * 2.4)
 	var tilt := lerpf(pitch, maxf(pitch, OVER), smoothstep(0.0, 1.0, _lift))
-	var go := _back(yaw, tilt) * _d
+	# 抬起来以后别退到屋顶上头去，不然底下半个画面都是瓦：退到墙跟前就够了，人还装得下
+	_long = lerpf(_long, lerpf(_d, clampf(free * _d * 1.45, minf(3.0, _d), _d), _lift), 1.0 - exp(-delta * 5.0))
+	var go := _back(yaw, tilt) * minf(_long, _d)
 	if _lift > 0.0:
 		free = _sweep(space, hub, go)
 	pull = minf(free, lerpf(pull, free, 1.0 - exp(-delta * (30.0 if free < pull else 2.6))))
@@ -116,7 +141,7 @@ func track(w: Node3D, delta: float, held := false) -> void:
 	eye.y = maxf(eye.y, body.y + 0.30)
 	position = eye
 	look_at(hub - go.normalized() * 2.2, Vector3.UP)
-	close = pull * _d < 0.85
+	close = pull * minf(_long, _d) < 0.85
 
 
 static func _back(y: float, p: float) -> Vector3:
@@ -128,7 +153,7 @@ func _sweep(space: PhysicsDirectSpaceState3D, from: Vector3, go: Vector3) -> flo
 	q.shape = _ball
 	q.transform = Transform3D(Basis.IDENTITY, from)
 	q.motion = go
-	q.collision_mask = 1
+	q.collision_mask = 1 | 16          # 墙、坡顶（city.gd 的 HIT、EAVES）
 	return space.cast_motion(q)[0]
 
 

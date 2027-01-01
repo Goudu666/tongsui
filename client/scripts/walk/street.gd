@@ -10,19 +10,66 @@ const TRUNKS := [Vector2(-9.9, 27.9), Vector2(-11.2, 18.6), Vector2(8.6, 19.1), 
 
 const CLOSER := 0.78          ## 小东西多远以外不画：照那边的打个折
 
+var roads: Array = []         ## 这一块的路、框：搭的时候可能在后台，那会儿 Map 说的还是人站着的那一块，先抄一份
+var reach := Rect2()
+var dated := "old"             ## 哪个年代的样子（Map.look_of）
 var kept: Array = []          ## [正中, 多大, 颜色, 转多少, 料]：city.gd 记下来的
 
 
-## 在一座搭好的 city 上铺街：摆着的、站着的都告诉它，寻路才算得对
-static func lay(city: Node3D) -> Node3D:
-	var s: Node3D = new()
-	s.kept = city.kept
-	s.area = Map.area
+## 在一座搭好的 city 上铺街
+static func lay(city: Node3D, as_of := "old") -> Node3D:
+	var s := plan_for(city, as_of)
 	city.add_sibling(s)
 	s.build_town("summer")
-	var posts := Crowd.who(Map.area).map(func(w: Array) -> Array: return [Map.to3(Vector2(w[3][0], w[3][1])), Vector2(0.35, 0.35), 0.0, 1.6])
-	city.settle(s.solids + posts)
+	s.tell(city)
 	return s
+
+
+## 还没搭的一条街，要问 Map 的都先抄好。这时 Map.area 得是它那一块
+static func plan_for(city: Node3D, as_of := "old") -> Node3D:
+	var s: Node3D = new()
+	s.dated = as_of
+	s.era = as_of           # 画街那边（town_kit.gd）照它挑字、灯、料
+	s.kept = city.kept
+	s.area = Map.area
+	s.roads = Map.ROADS.duplicate(true)
+	s.reach = Map.BOUNDS.grow(Map.SEEN)
+	return s
+
+
+## 摆着的、站着的都告诉 city，寻路才算得对
+func tell(city: Node3D) -> void:
+	var posts := Crowd.who(area).map(func(w: Array) -> Array: return [Map.to3(Vector2(w[3][0], w[3][1])), Vector2(0.35, 0.35), 0.0, 1.6])
+	city.settle(solids + posts)
+	city.eaves(roofs + cloths)
+
+
+## 画街那边搭的每一面坡顶都记一笔：[摆在哪, 脊两头和两道檐的六个角]。只给镜头挡路用
+var roofs: Array = []
+var cloths: Array = []
+
+func pitched(length: float, depth: float, h: float, rise: float, key := "oldbrick", o := 0.42, tile := "rooftile", ribs := true) -> void:
+	super(length, depth, h, rise, key, o, tile, ribs)
+	var x := length * 0.5 + 0.10
+	var low := h - 0.06 - o * rise / (depth * 0.5)
+	var z := depth * 0.5 + o
+	roofs.append([frame, [Vector3(-x, h + rise, 0), Vector3(x, h + rise, 0), Vector3(-x, low, z), Vector3(x, low, z), Vector3(-x, low, -z), Vector3(x, low, -z)]])
+
+
+## 摊子上的大伞也一样，不然镜头绕到伞后头，一块布糊满屏。太低的不算：人站在跟前，头顶着它，镜头哪儿也退不出去
+func _umbrella(p: Vector3, h: float, rad: float, cols: Array) -> void:
+	super(p, h, rad, cols)
+	_cloth(p, h, h - 0.56, range(8).map(func(i: int) -> Vector3: return Vector3(cos(TAU * i / 8.0), 0.0, sin(TAU * i / 8.0)) * rad))
+
+
+func big_umbrella(p: Vector3, half: float, h: float, cols: Array, yaw := 0.0, drop := 0.52) -> void:
+	super(p, half, h, cols, yaw, drop)
+	_cloth(p, h, h - drop - 0.16, range(4).map(func(i: int) -> Vector3: return Basis(Vector3.UP, yaw + PI * 0.5 * i) * Vector3(half, 0.0, half)))
+
+
+func _cloth(p: Vector3, top: float, low: float, rim: Array) -> void:
+	if (frame * (p + Vector3.UP * low)).y > 2.0:
+		cloths.append([frame, [p + Vector3.UP * top] + rim.map(func(v: Vector3) -> Vector3: return p + v + Vector3.UP * low)])
 
 
 func build_town(season := "summer") -> void:
@@ -66,33 +113,33 @@ func _mural() -> void:
 	for q: Vector2 in (TRUNKS if area == "hepan" else []):
 		solid(q.x - 0.24, q.x + 0.24, -q.y - 0.24, -q.y + 0.24, 3.0)
 	for q: Dictionary in Map.plan["车站"]:
-		if q["块"] == area and not (q["id"] in posted):      # 画好的块自己立了牌子，这儿不再立；站还在，照样坐得了车
+		if q["块"] == area and q["方式"] != "地铁" and not (q["id"] in posted):      # 画好的块自己立了牌子、搭了地铁口，这儿不再立；站还在，照样坐得了车
 			_stop(q)
 	for q: Array in Map.TREES:
-		if not Map.dressed(Map.beside(q)) and Map.near(Map.beside(q)):
+		if not Map.dressed(Map.beside(q)) and reach.has_point(Map.beside(q)):
 			var p := Map.beside(q)
 			tree(Map.to3(p), 2.6, 7.0, 2.7, "huai", 0.7)
 	for q: Array in Map.LAMPS:
 		var p := Map.beside(q)
-		if not Map.dressed(p) and Map.near(p):
+		if not Map.dressed(p) and reach.has_point(p):
 			var a: Vector2 = Map.P[q[0]]
 			var c := Geometry2D.get_closest_point_to_segment_uncapped(p, a, Map.P[q[1]]) - p      # 灯头朝路当中
 			street_light(Map.to3(p), atan2(c.x, -c.y), 4.6, false)
 
 
-## 站牌、地铁口、码头的牌子：走到跟前能坐车。牌子朝着最近的路
+## 站牌、码头的牌子：走到跟前能坐车。牌子朝着最近的路
 func _stop(q: Dictionary) -> void:
 	var here := Vector2(q.x, q.y)
 	var road := here
 	var d := INF
-	for r: Array in Map.ROADS:
+	for r: Array in roads:
 		var c := Geometry2D.get_closest_point_to_segment(here, Map.P[r[0]], Map.P[r[1]])
 		if c.distance_to(here) < d:
 			d = c.distance_to(here)
 			road = c
 	var to := road - here if d > 0.1 else Vector2(0, -1)
 	var way: String = q["方式"]
-	var col := {"公交": Color("#0f8f80"), "地铁": Color("#d8344f"), "渡船": Color("#2d6ea8")}.get(way, Color("#4b4854")) as Color
+	var col := {"公交": Color("#0f8f80"), "渡船": Color("#2d6ea8")}.get(way, Color("#4b4854")) as Color
 	at(Map.to3(here), atan2(to.x, -to.y), func() -> void:
 		bx("c", -0.04, 0.04, 0.0, 2.75, -0.04, 0.04, Color("#3c4247"))
 		bx("c", -0.16, 0.16, 0.0, 0.10, -0.16, 0.16, Color("#3c4247"))

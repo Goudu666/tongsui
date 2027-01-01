@@ -30,7 +30,7 @@ func stop() -> void:
 func set_off(from: Vector3, to: Vector2) -> bool:
 	goal = to
 	_still = 0.0
-	way = PackedVector2Array([to]) if from.y > 1.0 else city.route(Map.flat(from), to)
+	way = PackedVector2Array([to]) if from.y > 1.0 and city.get("deep") != true else city.route(Map.flat(from), to)
 	return not way.is_empty()
 
 

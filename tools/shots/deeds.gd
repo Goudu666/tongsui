@@ -147,7 +147,7 @@ func _step(s: Dictionary) -> void:
 			await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("%s/%s.png" % [out, s.shot])
 		RenderingServer.render_loop_enabled = false
-		print("%s  手上 %s  TA %s  跟前 %s  说 %s" % [s.shot, w.deeds.now.get("o", {}).get("label", "—"), w.deeds.doing(w.ta.role).get("label", "—"), w.deeds.near.map(func(q: Dictionary) -> String: return q.t.id + ("" if q.seen else "×")), w.deeds.said])
+		print("%s  人在 %s 镜头离 %.1f%s  手上 %s  TA %s  跟前 %s  说 %s" % [s.shot, w.Map.flat(w.me.position).snappedf(0.1), w.cam.position.distance_to(w.me.position), "（太近，人不画）" if w.cam.close else "", w.deeds.now.get("o", {}).get("label", "—"), w.deeds.doing(w.ta.role).get("label", "—"), w.deeds.near.map(func(q: Dictionary) -> String: return q.t.id + ("" if q.seen else "×")), w.deeds.said])
 
 
 func _wait(secs: float) -> void:

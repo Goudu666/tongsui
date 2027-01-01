@@ -55,6 +55,13 @@ void light() {
 		float d = length(vec2((lp.x + wob) * 5.5, (lp.z + lp.y) * 0.62));
 		float cut = step(-0.55, sin(wpos.z * 33.0 + sin(wpos.x * 3.0) * 1.4 + TIME * 0.9));
 		vec3 c = lc / max(1.0, max(lc.r, max(lc.g, lc.b)));
+		if (roam()) {      // 四面走：镜头会转，断口按离镜头多远排；边上散开，亮的是灯的颜色，不是一片白碴子
+			float far = length(wpos.xz - INV_VIEW_MATRIX[3].xz);
+			d = length(vec2((lp.x + sin(far * 9.0 + TIME * 1.7) * 0.016) * 5.0, (lp.z + lp.y) * 0.55));
+			float gap = 0.45 + 0.55 * smoothstep(-0.7, 0.1, sin(far * 15.0 + sin(wpos.x * 2.3 + wpos.z * 1.9) * 1.6 + TIME * 0.9));
+			float body = (1.0 - smoothstep(0.10, 0.34, d)) * 0.34 + (1.0 - smoothstep(0.05, 0.13, d)) * 0.26;
+			SPECULAR_LIGHT += c * c * body * gap * smoothstep(0.0, 0.10, ATTENUATION) * smoothstep(0.30, 1.0, puddle + 0.08);
+		} else
 		SPECULAR_LIGHT += c * step(d, 0.30) * mix(cut, 1.0, step(d, 0.10)) * step(0.02, ATTENUATION) * smoothstep(0.30, 1.0, puddle + 0.08) * 0.9;
 	}
 }

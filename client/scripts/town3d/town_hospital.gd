@@ -323,7 +323,7 @@ func _post_counter() -> void:
 	bx("enamel", -2.85, x1, 0.0, 0.98, 0.0, 0.04, POST_GREEN)
 	bx("concrete", x0 - 0.15, x1 + 0.15, 3.42, 3.62, -0.9, 0.75)
 	bx("enamel", x0 - 0.15, x1 + 0.15, 3.36, 3.68, 0.75, 0.81, POST_GREEN)
-	bx("enamel", -2.0, 2.2, 2.78, 3.28, 0.02, 0.08, POST_GREEN)
+	bx(panel(), -2.0, 2.2, 2.78, 3.28, 0.02, 0.08, POST_GREEN)
 	words("河 口 邮 局", Vector3(0.1, 3.03, 0.09), 0.0120, Color("#ffe9a8"), 70.0)
 	for s: float in [x0 + 0.13, x1 - 0.13]:      # 两头和老楼接上
 		bx("lime", s - 0.13, s + 0.13, 0.0, 3.45, -0.85, -0.24)

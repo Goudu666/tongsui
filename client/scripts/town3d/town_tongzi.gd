@@ -103,7 +103,10 @@ func _tongzi_windows(shift: int) -> void:
 						rod([Vector3(x + s, y - 0.05, 0.02), Vector3(x + s, y - 0.05, 0.46), Vector3(x + s, y + 0.22, 0.46), Vector3(x + s, y + 0.22, 0.02)], 0.014, Color("#5c7a72"), 4)
 					rod([Vector3(x - 0.75, y + 0.22, 0.46), Vector3(x + 0.75, y + 0.22, 0.46)], 0.014, Color("#5c7a72"), 4)
 					bx("wood", x - 0.76, x + 0.76, y - 0.07, y - 0.04, 0.02, 0.46)
-					small(func() -> void: prop("pots_row", Vector3(x, y - 0.04, 0.26), 0.0, 0.85))
+					if f == 0:
+						small(func() -> void: prop("pots_row", Vector3(x, y - 0.04, 0.26), 0.0, 0.85))
+					else:      # 楼上的花盆一排三百来面：道具库那排将近九千，抬头看是一个样
+						_sill_pots(Vector3(x, y - 0.04, 0.24), k)
 				1, 6:      # 一根竹竿挑出来，晾着一家的衣裳
 					for s: float in [-0.9, 0.9]:
 						rod([Vector3(x + s, y + 1.72, 0.0), Vector3(x + s, y + 1.78, 0.95)], 0.018, IRON, 4)
@@ -131,6 +134,16 @@ func _tongzi_windows(shift: int) -> void:
 					rod([Vector3(x + 0.55, y + 1.72, 0.0), Vector3(x + 0.55, y + 1.75, 0.55)], 0.014, IRON, 4)
 					if f < 3:
 						prop("bird_cage", Vector3(x + 0.55, y + 1.0, 0.5), 0.0, 0.9)
+
+
+func _sill_pots(p: Vector3, seed: int) -> void:
+	for q in 4:
+		var c := p + Vector3(-0.54 + q * 0.36, 0, 0.02 * (q % 2))
+		cyl("c", c, 0.075, 0.10, 0.16, 7, [Color("#b5623f"), Color("#a5573a"), Color("#e4ddcb"), Color("#b5623f")][(q + seed) % 4])
+		ell(c + Vector3(0, 0.25, 0), Vector3(0.14, 0.13 + 0.03 * (q % 3), 0.13), [Color("#5f9a58"), Color("#4c8a52"), Color("#79ab57")][(q + seed) % 3], 7, 4)
+		if (q + seed) % 3 != 1:
+			for t in 3:
+				ell(c + Vector3(-0.08 + t * 0.08, 0.34 + 0.03 * (t % 2), 0.09), Vector3.ONE * 0.042, [Color("#e2506a"), Color("#f2c14b"), Color("#f4eee1")][(q + seed) % 3], 5, 3)
 
 
 ## 楼顶：水箱、鸽子棚、天线、烟囱，晒着床单

@@ -403,12 +403,13 @@ void fragment() {
 	if (wet * level > 0.0) {
 		// 湿透的地是一面暗镜子：水洼里照得清楚，别处只有一层影子
 		float deep = smoothstep(0.52, 0.64, pool_n);
-		float shine = wet * mix(0.30, 0.74, deep);
+		float shine = wet * mix(roam() ? 0.30 + 0.16 * g_night : 0.30, 0.74, deep);
 		vec3 seen = sheet;
 		if (mirror_on > 0.5 && stage_of(wpos).z > (roam() ? -30.0 : -6.0)) {
 			float wob = (noise(vec2(wpos.x * 1.3, wpos.z * 11.0 + TIME * 0.35)) - 0.5) * 0.10;
 			seen = wet_mirror(wpos, CAMERA_POSITION_WORLD, PROJECTION_MATRIX * VIEW_MATRIX, wob) * mix(0.92, 0.82, g_night);
 			seen = mix(seen, sky_tint, 0.16 * (1.0 - g_night));
+			if (roam()) seen = min(seen + (seen * smoothstep(0.16, 0.5, max(seen.r, max(seen.g, seen.b))) * 0.8 + sky_tint * (0.10 + 0.55 * pow(1.0 - clamp(normalize(CAMERA_POSITION_WORLD - wpos).y, 0.0, 1.0), 4.0))) * g_night, mix(vec3(1.0), vec3(0.62, 0.58, 0.52), g_night));      // 四面走的雨夜：灯和招牌在地上拖得更亮，黑的地方也有一层天色
 		}
 		seen = mix(seen, PAPER, drip * 0.34 * (1.0 - g_night * 0.6));
 		col *= 1.0 - shine;
@@ -434,12 +435,35 @@ void fragment() {
 		emission *= 1.0 - snow;
 		bn = normalize(mix(bn, wnrm, snow * 0.8));
 	}
+#ifdef BOOK
+	// 「现在」的夜里（town_year.gd）：发光写成负数的料，光从自己的颜色里来。素色的是灯箱，整块透亮；
+	// 抹灰的墙是墙脚一排埋地灯往上打，一瓣一瓣（一块多大那两格写隔几米一盏、打多高）。
+	// 小于 -2 的是从前的院墙：墙头隔九米一只灯泡往下照（灯泡在 town_year.gd 的 _wall_bulbs）
+	if (emit < 0.0) {
+		float k = -emit * smoothstep(0.35, 0.75, g_night);
+		if (emit < -2.0) {
+			float down = 2.02 - (wpos.y - ground_y);
+			float a = abs(fract(uv.x / 9.0) - 0.5) * 9.0;
+			float w = 0.16 + 0.95 * max(down, 0.0);
+			k = (-emit - 2.0) * smoothstep(0.35, 0.75, g_night) * step(0.0, down) * (1.0 - smoothstep(0.1, 2.3, down));
+			k *= floor_face ? 0.0 : 0.6 * (1.0 - smoothstep(w * 0.70, w, a)) + 0.4 * (1.0 - smoothstep(w * 0.38, w * 0.50, a));
+		} else if (pattern == 6 || pattern == 2) {
+			if (pattern == 2) cell = vec2(3.6, 7.0);      // 石头墙的格子是石头多大，灯的远近写死
+			float h = max(wpos.y - ground_y - 0.30, 0.0);
+			float a = abs(fract(uv.x / cell.x) - 0.5) * cell.x;
+			float w = 0.34 + 0.74 * h / max(cell.y / 2.5, 1.0);      // 打得高的，光束也收得窄
+			float fall = 1.0 - smoothstep(0.0, cell.y, h);
+			k *= floor_face ? 0.0 : (0.58 * (1.0 - smoothstep(w * 0.72, w, a)) + 0.42 * (1.0 - smoothstep(w * 0.34, w * 0.52, a))) * fall * fall;
+		}
+		emission += col * emit_col * k;
+	}
+#endif
 	bump = normalize((VIEW_MATRIX * vec4(bn, 0.0)).xyz);
 	float air = haze_at(wpos) * (1.0 - 0.6 * in_room);  // 玻璃的底色是黑的，靠 emission 上色
 	col = mix(col, HAZE, air * (pattern == 8 ? 0.0 : 1.0));
 	emission = mix(emission, HAZE * step(0.001, dot(emission, emission)), air * (1.0 - g_night) * 0.8);
 	ALBEDO = mix(grouped(col, wpos), col, keep) * (1.0 - step(0.5, emit) * step(0.4, g_night));
 	ROUGHNESS = 1.0;
-	EMISSION = emission + emit_col * min(emit, 1.0) * smoothstep(0.25, 0.55, g_night);
+	EMISSION = emission + emit_col * clamp(emit, 0.0, 1.0) * smoothstep(0.25, 0.55, g_night);
 	dot_px = VIEWPORT_SIZE.y / 1080.0 * 5.0;
 }

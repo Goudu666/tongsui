@@ -1,8 +1,8 @@
 extends SceneTree
 ## 全 3D 那片街的截图和账（docs/TOWN3D.md）。
 ##   xvfb-run -a godot --path client -s ../tools/shots/town.gd --resolution 1280x720 -- --spec=某.json --out=某目录 [--phone] [--bare] [--empty] [--count]
-## spec 是一张单子：{"area": "hepan", "era": "now", "minute": 600, "season": "summer", "weather": "", "shots": [{"name": , "at": [x, y], "yaw": 往东为正的度数, "who": "mei:childhood", "pitch": 5, "high": 米, "back": 米, "minute": , "to": [x, y]}]}
-## 位置都用总平面图的坐标（y 往北）。写了 to 就朝那一点看。--bare 不放主角，--empty 不放街坊，--count 数哪种料多少面
+## spec 是一张单子：{"area": "hepan", "era": "now", "minute": 600, "season": "summer", "weather": "", "shots": [{"name": , "at": [x, y], "yaw": 往东为正的度数, "who": "mei:childhood", "pitch": 5, "high": 米, "back": 米, "minute": , "to": [x, y]}], "mate": "qing:young"}
+## 位置都用总平面图的坐标（y 往北）。写了 to 就朝那一点看。写了 mate 就再站一个人，和主角并肩（单子上写一回，或者哪一张自己写）。--play 照真玩的时候省（走路那份 walk.gd 的规矩：近的人网格放粗、前头最多画几位街坊、远的不投影），报上限拿这个量。--bare 不放主角，--empty 不放街坊，--count 数哪种料多少面
 
 const Town := preload("res://scripts/town3d/town3d.gd")
 const Air := preload("res://scripts/town3d/town_air3d.gd")
@@ -74,22 +74,25 @@ func _run() -> void:
 			yaw = atan2(float(s.to[0]) - float(s.at[0]), float(s.to[1]) - float(s.at[1]))
 		for f: Node3D in folks.values():
 			f.visible = false
-		if not bare and who != "none":
-			if not folks.has(who):
-				var f := Figure.new()
-				air.world.add_child(f)
-				f.build(who.get_slice(":", 0), who.get_slice(":", 1), {"season": str(spec.get("season", "summer"))})
-				f.set_process(false)
-				f.scale = Vector3.ONE * 1.3
-				folks[who] = f
-				air.figures.append(f)
-			var f: Node3D = folks[who]
+		var mate := str(s.get("mate", spec.get("mate", "")))
+		for q: Array in [] if bare else [[who, 0.0], [mate, 0.95]]:      # [谁, 往右站开多少]
+			if q[0] == "none" or q[0] == "":
+				continue
+			if not folks.has(q[0]):
+				var made := Figure.new()
+				air.world.add_child(made)
+				made.build(str(q[0]).get_slice(":", 0), str(q[0]).get_slice(":", 1), {"season": str(spec.get("season", "summer"))})
+				made.set_process(false)
+				made.scale = Vector3.ONE * 1.3
+				folks[q[0]] = made
+				air.figures.append(made)
+			var f: Node3D = folks[q[0]]
 			f.visible = true
-			f.position = me
+			f.position = me + Vector3(cos(yaw), 0, sin(yaw)) * float(q[1])
 			f.walking = bool(s.get("walk", true))
 			f.heading = 0.0
 			f.place = {"yaw": 0.0}
-			f.phase = 0.12
+			f.phase = 0.12 + float(q[1]) * 0.5
 			for i in 12:
 				f.animate(0.05)
 			f.rotation.y = PI - yaw + deg_to_rad(float(s.get("turn", 0.0)))
@@ -100,6 +103,8 @@ func _run() -> void:
 		air.follow(me, yaw, deg_to_rad(float(s.get("pitch", 0.0))), high, back)
 		if crowd != null:
 			crowd.walk_to(0.02, me, air.cam.global_position)
+		if OS.get_cmdline_user_args().has("--play"):
+			_play(air, folks.values(), crowd.people if crowd != null else [])
 		for f: Node3D in folks.values():      # 贴得太近就不画人，免得挡住半个画面
 			f.visible = f.visible and back > 1.4
 		if s.has("eye"):      # 随便放的机位：[x, y, 高]，看着 look
@@ -164,3 +169,33 @@ func _who_eats(air: Node) -> void:
 	kinds.sort_custom(func(a: String, c: String) -> bool: return sums[a][0] > sums[c][0])
 	for k: String in kinds.slice(0, 12):
 		print("COUNT   合计 %s 面 %d 批 %d" % [k, sums[k][0], sums[k][1]])
+
+
+## 照走路那份省：数都从 walk.gd 里拿，那边改了这边跟着变
+func _play(air: Node, two: Array, crowd: Array) -> void:
+	var w: Dictionary = (load("res://scripts/walk/walk.gd") as Script).get_script_constant_map()
+	air.vp.mesh_lod_threshold = w.LOD
+	air.sun.directional_shadow_max_distance = w.SUN_FAR
+	var cam: Camera3D = air.cam
+	var look := -cam.global_basis.z
+	var ahead: Array = []
+	for n: Node3D in two + crowd:
+		var deep := (n.global_position - cam.global_position).dot(look) - 0.25
+		var k := snappedf(clampf(deep / 3.1, 0.08, 1.0), 0.08)
+		var to := n.global_position - cam.global_position
+		to.y = 0.0
+		var mine := n in two
+		var shade: bool = mine or (to.length() < w.SHADED and to.dot(look) > -2.0)
+		for g: GeometryInstance3D in n.find_children("*", "GeometryInstance3D", true, false):
+			if not g.has_meta("lod"):
+				g.set_meta("lod", g.lod_bias * float(w.HEAVY.get(str(g.name), 1.0)) * (1.0 if mine else 0.6))
+				g.set_meta("cast", g.cast_shadow)
+			g.lod_bias = float(g.get_meta("lod")) * k
+			g.cast_shadow = g.get_meta("cast") if shade else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if not mine:
+			n.visible = n.visible and to.length() > 1.7 and to.length() < w.SEEN
+			if n.visible and to.dot(look) > 0.0:
+				ahead.append(n)
+	ahead.sort_custom(func(a: Node3D, b: Node3D) -> bool: return a.global_position.distance_squared_to(cam.global_position) < b.global_position.distance_squared_to(cam.global_position))
+	for n: Node3D in ahead.slice(w.MANY):
+		n.visible = false

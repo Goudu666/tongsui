@@ -32,9 +32,18 @@ func gone(one: Dictionary) -> bool:
 ## 整样料换掉的：站房和大院楼的黄墙、河南边的疙瘩墙，现在都重刷过，没有掉皮的印子
 func _house_mats() -> void:
 	super._house_mats()
+	if era != "now":
+		for k: String in ["oldbrick", "lime", "yang"]:
+			extra_mats[k + "_lit"] = extra_mats.get(k, MATS.get(k))
+			extra_glow[k + "_lit"] = [-3.0, "#ff9d4a"]
 	if era == "now":
 		extra_mats["ochre"] = extra_mats["fresh_ochre"]
 		extra_mats["yang"] = extra_mats["fresh_grey"]
+		extra_glow["palestone"] = [-0.85, "#ffb765"]
+		for k: String in ["ochre", "yang", "ivory"]:      # 大楼的墙脚也打灯：隔得开些，打得高些
+			extra_mats[k] = (extra_mats[k] as Array).duplicate()
+			extra_mats[k][3] = Vector2(4.4, 7.0)
+			extra_glow[k] = [-0.85, "#ffb765"]
 
 
 func pylon(p: Vector3, h := 7.4, yaw := 0.0) -> void:
@@ -72,6 +81,19 @@ func face(w: float, h: float, key: String, items: Array, plinth := true, eave :=
 	super.face(w, h, key, items, plinth, eave)
 
 
+## 现在牌子上的浅色字都是发光字，夜里自己亮；深色的字照旧等灯照
+func words(text: String, p: Vector3, px: float, col: Color, far := 60.0) -> Label3D:
+	var l := super.words(text, p, px, col, far)
+	if now() and px >= 0.005 and col.get_luminance() > 0.55:
+		l.shaded = false
+	return l
+
+
+## 店招、站名的底板用什么料：现在是灯箱，从前是漆的
+func panel() -> String:
+	return "backlit" if now() else "enamel"
+
+
 func _wall_life(run: float, h: float, k: int) -> void:
 	if now():
 		if run >= 3.0 and h >= 1.9:
@@ -83,7 +105,30 @@ func _wall_life(run: float, h: float, k: int) -> void:
 
 
 func fence(a: Array, b2: Array, h: float, key := "oldbrick", cap := "tile", extra := Callable()) -> void:
-	super.fence(a, b2, h, "fresh" if now() and key in ["lime", "oldbrick"] and h > 1.9 else key, cap, extra)
+	if now() and h > 1.9:
+		key = {"lime": "fresh_lit", "oldbrick": "fresh_lit", "yang": "grey_lit"}.get(key, key)
+	elif not stays and h > 2.1 and key in ["lime", "oldbrick", "yang"] and pt(a).distance_to(pt(b2)) > 5.0:
+		key += "_lit"
+		_wall_bulbs(pt(a), pt(b2))
+	super.fence(a, b2, h, key, cap, extra)
+
+
+## 从前的院墙：墙头隔九米一只灯泡、一顶铁皮罩。位置跟着世界坐标走，和着色器里墙上那片光对得上
+func _wall_bulbs(p: Vector3, q: Vector3) -> void:
+	var d := (q - p).normalized()
+	var by_z := absf(d.z) > absf(d.x)      # 墙面朝东西的按 z 排
+	var c0 := p.z if by_z else p.x
+	var c1 := q.z if by_z else q.x
+	for n in range(floori(minf(c0, c1) / 9.0), ceili(maxf(c0, c1) / 9.0)):
+		var t := ((n + 0.5) * 9.0 - c0) / (c1 - c0)
+		if t * p.distance_to(q) < 0.8 or (1.0 - t) * p.distance_to(q) < 0.8 or t < 0.0 or t > 1.0:
+			continue
+		at(p.lerp(q, t), atan2(-d.z, d.x), func() -> void:
+			for s: float in [1.0, -1.0]:
+				rod([Vector3(0, 2.06, s * 0.12), Vector3(0, 2.16, s * 0.22), Vector3(0, 2.10, s * 0.32)], 0.014, Color("#4a4650"), 4)
+				cyl("enamel", Vector3(0, 2.02, s * 0.32), 0.13, 0.04, 0.08, 8, Color("#3f6f62"))
+				ell(Vector3(0, 2.00, s * 0.32), Vector3.ONE * 0.045, Color("#ffe6b0"), 6, 4, "lamp")
+				halo(Vector3(0, 2.0, s * 0.36), 0.55, Color(1.0, 0.72, 0.40), 0.6))
 
 
 ## 天边最远那一圈：现在一多半换成高楼，千禧添几架塔吊
@@ -134,20 +179,50 @@ func walk_to(delta: float, me: Vector3) -> void:
 
 # ---------------------------------------------------------------- 店招、灯
 
-## 现在的店招：一样高、一样厚的深色长条，字一个个自己亮。原来的牌子多宽，它就比那宽一点
+## 现在的店招：一样高、一样厚的长条，三种做法按店名分：深底发光字、整面的灯箱、木格栅上打着小射灯。颜色从老牌子上来，认得出还是那家
 func _fascia(text: String, x: float, y: float, w: float, h: float, z: float, col: Color, ink: Color, px: float) -> void:
 	var base := Color(str(STRIP.get(area, "#33383f")))
 	var hh := clampf(h, 0.56, 0.72)
 	var ww := w + 0.3
-	bx("enamel", x - ww * 0.5, x + ww * 0.5, y - hh * 0.5, y + hh * 0.5, z - 0.06, z + 0.08, base)
-	bx("shiny", x - ww * 0.5, x + ww * 0.5, y - hh * 0.5 - 0.03, y - hh * 0.5, z - 0.06, z + 0.10, Color("#a9aeb2"))
-	# 字的颜色从老牌子上来：底子深的用它的字色，底子浅的用它的底色往亮里提，认得出还是那家
-	var own := ink if ink.get_luminance() > col.get_luminance() else ink.lerp(Color.WHITE, 0.55)
-	var lit := own.lerp(Color("#fffaf0"), 0.45)
-	words(text, Vector3(x, y, z + 0.10), px * 0.94, lit, 70.0).shaded = false
-	bx("lamp", x - ww * 0.5, x + ww * 0.5, y - hh * 0.5 + 0.015, y - hh * 0.5 + 0.045, z + 0.08, z + 0.09, lit)
-	# 左边一小块自家颜色
-	bx("flat", x - ww * 0.5 + 0.06, x - ww * 0.5 + 0.12, y - hh * 0.32, y + hh * 0.32, z + 0.08, z + 0.086, lit)
+	var own := col if col.s > ink.s else ink                       # 这家自己的颜色
+	own = Color.from_hsv(own.h, clampf(own.s, 0.45, 0.78), 0.92) if own.s > 0.16 else Color("#e8a45c")
+	var said := Color("#fff6e4")
+	var glow := own
+	match 2 if absf(own.h - 0.14) < 0.055 and _sign_way(text) == 1 else _sign_way(text):      # 黄底子上浅字看不清，改做木头的
+		0:      # 深底，字亮着这家的颜色
+			bx("enamel", x - ww * 0.5, x + ww * 0.5, y - hh * 0.5, y + hh * 0.5, z - 0.06, z + 0.08, base.darkened(0.12))
+			said = own.lerp(Color("#fff3d8"), 0.42)
+			bx("backlit", x - ww * 0.5, x + ww * 0.5, y + hh * 0.5 - 0.05, y + hh * 0.5, z + 0.08, z + 0.09, own)
+			bx("backlit", x - ww * 0.5, x + ww * 0.5, y - hh * 0.5, y - hh * 0.5 + 0.05, z + 0.08, z + 0.09, own)
+		1:      # 整面灯箱
+			var paper := Color.from_hsv(own.h, clampf(own.s * 1.05, 0.5, 0.8), 0.74)
+			bx("shiny", x - ww * 0.5 - 0.04, x + ww * 0.5 + 0.04, y - hh * 0.5 - 0.04, y + hh * 0.5 + 0.04, z - 0.06, z + 0.10, Color("#4a4f55"))
+			bx("backlit", x - ww * 0.5, x + ww * 0.5, y - hh * 0.5, y + hh * 0.5, z + 0.10, z + 0.11, paper)
+			bx("backlit", x - ww * 0.5, x + ww * 0.5, y - hh * 0.5, y - hh * 0.5 + 0.07, z + 0.11, z + 0.114, Color("#fff0d0"))
+		_:      # 木格栅，底下一道暖光托着，顶上三只小射灯
+			var wood := Color("#8a5f42")
+			bx("enamel", x - ww * 0.5, x + ww * 0.5, y - hh * 0.5, y + hh * 0.5, z - 0.06, z + 0.05, wood.darkened(0.45))
+			var n := int(ww / 0.16)
+			for k in n:
+				var cx := x - ww * 0.5 + (k + 0.5) * ww / n
+				bx("backlit", cx - 0.055, cx + 0.055, y - hh * 0.5, y + hh * 0.5, z + 0.05, z + 0.08, wood.lightened(0.05 * (k % 3)) * Color(0.8, 0.8, 0.8))
+			bx("backlit", x - ww * 0.5, x + ww * 0.5, y - hh * 0.5 - 0.04, y - hh * 0.5, z - 0.02, z + 0.10, Color("#ffdf9e"))
+			for s: float in [-0.34, 0.0, 0.34]:
+				rod([Vector3(x + s * ww, y + hh * 0.5 + 0.02, z), Vector3(x + s * ww, y + hh * 0.5 + 0.14, z + 0.18), Vector3(x + s * ww, y + hh * 0.5 + 0.10, z + 0.32)], 0.014, Color("#3a3f45"), 4)
+				bx("backlit", x + s * ww - 0.05, x + s * ww + 0.05, y + hh * 0.5 + 0.05, y + hh * 0.5 + 0.10, z + 0.27, z + 0.37, Color("#ffe6b4"))
+			glow = Color("#ffc070")
+	words(text, Vector3(x, y + 0.01, z + 0.13), px * 0.94, said, 70.0).shaded = false
+	var far := maxi(1, roundi(ww / 1.5))
+	for k in far:      # 字后头散开的那一团
+		halo(Vector3(x + (k - (far - 1) * 0.5) * ww / far, y, z + 0.25), 1.0, glow, 0.34)
+
+
+## 一家店的招牌用哪种做法：看店名，一家永远是一种
+func _sign_way(text: String) -> int:
+	var k := 0
+	for i in text.length():
+		k += text.unicode_at(i)
+	return k % 3
 
 
 ## 千禧的店招：一只灯箱，满满一块颜色，字粗，四边一圈铝框，底下印着一排电话
@@ -183,10 +258,10 @@ func _led_light(p: Vector3, yaw: float, h: float) -> void:
 ## 刷在墙上的那几个字，现在印在一块齐整的宣传板上
 func _say_now(x: float, text: String, col: Color, w: float) -> void:
 	bx("shiny", x - w * 0.5, x + w * 0.5, 0.95, 1.85, 0.0, 0.05, Color("#b4babd"))
-	bx("flat", x - w * 0.5 + 0.05, x + w * 0.5 - 0.05, 1.0, 1.80, 0.05, 0.054, col.lerp(Color("#3f8fa0"), 0.25))
-	bx("flat", x - w * 0.5 + 0.05, x + w * 0.5 - 0.05, 1.0, 1.10, 0.054, 0.057, Color("#f5f3ec"))
+	bx("backlit", x - w * 0.5 + 0.05, x + w * 0.5 - 0.05, 1.0, 1.80, 0.05, 0.054, col.lerp(Color("#3f8fa0"), 0.25))
+	bx("backlit", x - w * 0.5 + 0.05, x + w * 0.5 - 0.05, 1.0, 1.10, 0.054, 0.057, Color("#f5f3ec"))
 	prism(arc(x - w * 0.5 + 0.30, 1.47, 0.13, 0.13, 14, 0.0, TAU - 0.4), 0.054, 0.057, Color("#f5f3ec"), Transform3D.IDENTITY, "flat")
-	words(text, Vector3(x + 0.16, 1.46, 0.07), 0.0084 * minf(1.0, (w - 0.7) / (text.length() * 0.52)), Color("#fffaf0"), 45.0)
+	words(text, Vector3(x + 0.16, 1.46, 0.07), 0.0084 * minf(1.0, (w - 0.7) / (text.length() * 0.52)), Color("#fff6e4"), 45.0).shaded = false
 
 
 ## 空调外机，挂在墙上。x、y 是左下角
@@ -213,9 +288,9 @@ func _notice_case(x: float, top: float, k: int) -> void:
 	for j in 3:
 		var c: Color = [Color("#d8503f"), Color("#3f8fb0"), Color("#5f9f68"), Color("#e0a53a")][(j + k) % 4]
 		var x0 := x - w * 0.5 + 0.06 + j * 0.80
-		bx("flat", x0, x0 + 0.76, top - 1.13, top - 0.07, 0.22, 0.224, Color("#f5f3ec"))
-		bx("flat", x0, x0 + 0.76, top - 0.30, top - 0.07, 0.224, 0.228, c)
-		bx("flat", x0 + 0.06, x0 + 0.70, top - 0.72, top - 0.36, 0.224, 0.228, c.lerp(Color("#f5f3ec"), 0.55))
+		bx("backlit", x0, x0 + 0.76, top - 1.13, top - 0.07, 0.22, 0.224, Color("#f5f3ec"))
+		bx("backlit", x0, x0 + 0.76, top - 0.30, top - 0.07, 0.224, 0.228, c)
+		bx("backlit", x0 + 0.06, x0 + 0.70, top - 0.72, top - 0.36, 0.224, 0.228, c.lerp(Color("#f5f3ec"), 0.55))
 		for q in 3:
 			bx("flat", x0 + 0.06, x0 + 0.66 - 0.12 * (q % 2), top - 0.84 - q * 0.1, top - 0.81 - q * 0.1, 0.224, 0.228, Color("#8a8f94"))
 

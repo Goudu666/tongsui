@@ -87,7 +87,8 @@ func _place(id: String) -> String:
 ## 服务器发来新的 WORLD（world.apply_world 之前）
 func on_world(data: Dictionary) -> void:
 	var v: Variant = data.get("lift")
-	if m.world == null or not v is Dictionary:
+	# 能走的城里去哪儿靠地图和车站，这儿点了一张旧图哪也去不了：不露
+	if m.world == null or not v is Dictionary or m.world.free_walk:
 		tag.visible = false
 		return
 	var can: Variant = (v.get("can", {}) as Dictionary).get(m.my_role)

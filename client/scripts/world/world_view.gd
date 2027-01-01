@@ -4,6 +4,7 @@ extends Node2D
 ## 世界坐标里每张图占一条（第 i 张图 y 从 i × map.stride 起），服务器的距离判定照旧是二维的，不同的图自然够不着。
 
 signal move_report(pos: Vector2)
+signal took                 ## 日子自己过着的时候人推了摇杆：这一段要自己来（走着玩的城才发）
 signal note(text: String)  ## 想在屏幕上提一句（自动模式退回 2D 时）
 
 const P := preload("res://scripts/ui/palette.gd")
@@ -93,6 +94,7 @@ var free_now := {}    ## WORLD.free 和 WORLD.pursuit 原样（docs/PURSUITS.md�
 var pursuit := {}
 var bar_says := ""    ## 这个人在做什么顶上那条已经写着了，头上不再写一遍（爱好的条，pursuit/free_ui.gd）
 var hush := false     ## 重场戏演着、一世头一天牌子还没露面：路牌、点位的钉子都不画（main.gd 每帧定）
+var free_walk := false  ## 走着玩的城（walk/city_view.gd）：没有出口和直接到，去哪儿都用脚走
 var watching := ""  ## 我先走了：镜头跟着这个人（对门），地上的点位牌子都不画
 var _taking_photo := false
 var photo_close := true
@@ -517,6 +519,33 @@ func taking_photo() -> bool:
 
 
 ## 取景用世界里真正的镜头，3D 舞台照旧跟它对齐。只挪镜头，不碰两个人的位置。
+## 我正走着
+func on_foot() -> bool:
+	return me() != null and me().walking
+
+
+## 取景的时候手指拖着转镜头：横版的镜头不转（city_view.gd 转）
+func photo_turn(_by: Vector2) -> void:
+	pass
+
+
+## 拍照、攒相片照的是哪一张 3D 画布（有 vp、post 两样）；平面画面是 null
+func picture() -> Node:
+	return stage3d if stage3d != null and stage3d.active() else null
+
+
+## 这个人（up：头顶往上数几成身高）在那张画布上哪儿，0 到 1
+func in_picture(a: Node2D, up: float) -> Vector2:
+	return stage3d.cam.unproject_position(stage3d.to3d(a.position - Vector2(0, a._height() * up))) / Vector2(stage3d.vp.size)
+
+
+## TA 就在跟前（框得进一张相片）
+func ta_beside() -> bool:
+	var a: Node2D = me()
+	var b: Node2D = actors.get("mei" if my_role == "qing" else "qing")
+	return a != null and b != null and b.visible and absf(b.position.x - a.position.x) < 420.0 and absf(b.position.y - a.position.y) < 40.0
+
+
 func set_photo_mode(on: bool) -> void:
 	_taking_photo = on
 	if stage3d != null:
@@ -693,6 +722,31 @@ func eye() -> Actor:
 
 
 ## 人生阶段变了（长大了），换外观
+## 人身上离脚 up（世界像素）高的那一点在屏上哪儿。界面上往人头顶、身上摆东西都问这儿，别自己拿画布去换：走着玩的城里人是 3D 镜头看的
+func on_screen(a: Node2D, up := 0.0) -> Vector2:
+	return get_canvas_transform() * (a.global_position + Vector2(a.fig_dx, -up))
+
+
+## 世界里的一个像素在屏上有多大（照 a 站的地方）
+func px_of(_a: Node2D) -> float:
+	return get_canvas_transform().get_scale().x
+
+
+## TA 要走几步才到（在别处算远）
+func ta_far() -> bool:
+	return false
+
+
+## 走到 TA 跟前去。横版照旧由 duet/walk_ui.gd 自己找路，返回 false
+func walk_to_ta() -> bool:
+	return false
+
+
+## 新的一份人生到了（快照）：横版不用管，走着玩的城（walk/city_view.gd）要照它摆人
+func on_life(_life: Dictionary, _solo: bool) -> void:
+	pass
+
+
 func set_stage(stage: String) -> void:
 	_stage_now = stage
 	for a in actors.values():

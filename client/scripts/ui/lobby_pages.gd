@@ -12,6 +12,7 @@ extends RefCounted
 const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
 const NetClient := preload("res://scripts/net/lifeline_client.gd")
+const RulesLan := preload("res://scripts/net/rules_lan.gd")
 const ServerConfig := preload("res://scripts/net/config.gd")
 const ServerSettings := preload("res://scripts/ui/server_settings.gd")
 const DayAlbum := preload("res://scripts/ui/day_album.gd")
@@ -53,6 +54,9 @@ func _online_page() -> VBoxContainer:
 
 
 func show_online() -> void:
+	if m.in_city():
+		show_together()
+		return
 	_online_gen += 1
 	var gen := _online_gen
 	_online_page()
@@ -75,6 +79,116 @@ func show_online() -> void:
 		_back(m.body, m._show_title)
 		return
 	_show_lobby()
+
+
+# ---------------- 两台手机挨着过（net/rules_lan.gd）：城开在一台手机里，另一台点一下就进来，不用服务器 ----------------
+
+var _near: VBoxContainer        ## 附近的城摆在这儿
+var _near_seen := {}            ## 城的号 → 摆着的那颗按钮
+var _my_name := ""
+
+func show_together() -> void:
+	_online_gen += 1
+	_lobby_solo = false
+	_near_seen.clear()
+	m._drop_net()
+	m._make_net()
+	var lan := RulesLan.the()
+	lan.unhost()
+	m.net.use_lan()
+	await m.net.connect_server()
+	var col: VBoxContainer = m.stage_page("online", "两个人过", "scene", "", US)
+	m._label(col, "两台手机连同一个 Wi‑Fi，或者一个开热点、另一个连上。城开在一台手机里，另一台进来。", 34)
+	_near = VBoxContainer.new()
+	_near.add_theme_constant_override("separation", 18)
+	col.add_child(_near)
+	_list_slot(col)
+	m.net.list_lifelines()
+	var row := _row(col)
+	var name_edit := _field(row, "你的名字", 12)
+	name_edit.text = _my_name
+	name_edit.text_changed.connect(func(t: String):
+		_my_name = t.strip_edges()
+		lan.my_name = _my_name)
+	Kit.tint(m._primary(row, "我来开城（我是青）", func():
+		lan.my_name = _my_name if _my_name != "" else "小满"
+		m.net.create_lifeline(_my_name)), P.QING)
+	m._status(col)
+	var tools := HBoxContainer.new()
+	tools.add_theme_constant_override("separation", 10)
+	col.add_child(tools)
+	_back(tools, func():
+		RulesLan.the().unhost()
+		m._show_title())
+	_back(tools, _show_dial, "找不着 TA？填个数")
+	if not lan.found.is_connected(_on_city):
+		lan.found.connect(_on_city)
+	lan.look()
+	_near.tree_exiting.connect(lan.stop_look)
+
+
+## 找着一座附近的城：在等人的、或者以前一起过过的，点一下就进
+func _on_city(c: Dictionary) -> void:
+	if _near == null or not is_instance_valid(_near) or not _near.is_inside_tree() or c.id == RulesLan.my_id().sha256_text().left(16):
+		return
+	var text := "进%s的城（我是梅）" % (c.name if c.name != "" else " TA ") if c.code != "" else "%s在附近，接着过" % (c.name if c.name != "" else "TA ")
+	var b: Button = _near_seen.get(c.id)
+	if b != null and is_instance_valid(b):
+		if b.text != text:
+			b.text = text
+		b.set_meta("city", c)
+		return
+	b = m._primary(_near, text, func(): enter_city(_near_seen[c.id].get_meta("city")))
+	b.set_meta("city", c)
+	Kit.tint(b, P.MEI)
+	_near_seen[c.id] = b
+
+
+func enter_city(c: Dictionary) -> void:
+	if int(c.get("v", 0)) != NetClient.Op.VERSION and c.has("v"):
+		m._set_status("两台手机上的版本不一样，都更新到最新的再来")
+		return
+	m._set_status("正在过去……")
+	var gen := _online_gen
+	var g: RefCounted = await RulesLan.the().knock(c.ip, c.get("id", ""))
+	if gen != _online_gen or m._page_id not in ["online", "dial"]:
+		return
+	if g == null:
+		m._set_status("没连上 TA 的手机。看看两台是不是在同一个 Wi‑Fi 里")
+		return
+	m._drop_net()
+	m._make_net()
+	m.net.use_lan(g)
+	await m.net.connect_server()
+	var code := str(c.get("code", ""))
+	if code != "":
+		m.net.join_lifeline(code, _my_name)
+		return
+	# 以前一起过过：接着最近没过完的那条
+	var r: Variant = JSON.parse_string(await g.rpcCall("lifeline_list", "{}"))
+	var mine: Array = (r.get("lifelines", []) as Array).filter(func(it: Dictionary) -> bool: return bool(it.get("paired", false)) and not bool(it.get("solo", false))) if r is Dictionary else []
+	mine = mine.filter(func(it: Dictionary) -> bool: return str(it.phase) != "ended") + mine.filter(func(it: Dictionary) -> bool: return str(it.phase) == "ended")
+	if mine.is_empty():
+		m._set_status("TA 还没开城。让 TA 点「我来开城」")
+		return
+	m.net.open_lifeline(str(mine[0].lifelineId))
+
+
+## 有的路由器不让两台手机互相打招呼：那就填开城那台手机上写着的数
+func _show_dial() -> void:
+	var col: VBoxContainer = m.stage_page("dial", "找不着 TA", "plain", "", [], m.COLUMN_WIDTH)
+	m._label(col, "TA 点了「我来开城」以后，TA 的屏上写着一个数，填在这儿。还是连不上，就一个开热点、另一个连上再试。", 34)
+	var row := _row(col)
+	var edit := _field(row, "TA 屏上的数", 15)
+	var code := _field(row, "配对码", 6)
+	m._primary(col, "过去", func():
+		var ip := RulesLan.address_of(edit.text)
+		if ip == "":
+			m._set_status("这个数不对，再看一眼 TA 的屏")
+			return
+		enter_city({"ip": ip, "id": "", "code": code.text.strip_edges()}))
+	m._status(col)
+	_back(col, show_together)
 
 
 func show_solo() -> void:
@@ -149,7 +263,7 @@ func _fill_solo(my_name: String, their_name: String) -> void:
 		var pn := partner_edit.text.strip_edges() if partner_edit != null else ""
 		m.net.create_lifeline(nm if nm != "" else str(me.name), true, pn, _solo_role)), P.role_color(_solo_role))
 	m._status(col)
-	m._label(col, "不用联网，存档留在这个浏览器里。" if local else "存档在服务器上。你不在的时候，日子停着等你。", 28, P.INK_SOFT)
+	m._label(col, ("不用联网，存档留在这台手机里。" if RulesLan.RulesBox.available() else "不用联网，存档留在这个浏览器里。") if local else "存档在服务器上。你不在的时候，日子停着等你。", 28, P.INK_SOFT)
 	_back(col, m._show_title)
 
 
@@ -270,7 +384,7 @@ func on_lifelines(items: Array) -> void:
 	if items.is_empty():
 		return
 	# 一个人过那页只列一个人过的线，联机大厅只列两个人的（网页版全是电脑陪着的，都列）
-	if not m.net.is_local():
+	if not m.net.is_local() or RulesLan.RulesBox.available():
 		items = items.filter(func(it): return bool(it.get("solo", false)) == _lobby_solo)
 		if items.is_empty():
 			return
@@ -313,7 +427,10 @@ func _line_card(parent: Container, it: Dictionary) -> void:
 		text = "%s & %s · %s%s" % [me, str(nm.get(other_role, "")), m.legacy.life_text(it), where]
 	var id := str(it.lifelineId)
 	# 色块用这条人生线里自己的颜色：一眼看出当时是青还是梅
-	var b: Button = m._button(parent, text, func(): m.net.open_lifeline(id))
+	var b: Button = m._button(parent, text, func():
+		if m.net.lan:
+			RulesLan.the().my_name = me      # 附近那台的单子上写的是这个名字
+		m.net.open_lifeline(id))
 	Kit.tint(b, P.role_color(role))
 	var pic := DayAlbum.latest(id, int(it.get("life", 1)))
 	if pic != null:  # 这条线最近一天的相片，别在右头
@@ -327,6 +444,9 @@ func _line_card(parent: Container, it: Dictionary) -> void:
 func on_net_created(code: String, lifeline_id: String) -> void:
 	# TA 还没来：青站着等，梅那半边空着，印一个「等」
 	var col: VBoxContainer = m.stage_page("code", "等 TA 来", "scene", "等", [US[0].merged({"at": 0.77, "big": 0.98}, true)])
+	if m.net.lan:
+		_wait_here(col, code)
+		return
 	m._label(col, "把配对码发给 TA。TA 输入之后，这里会自己进屋。", 34)
 	# 配对码印在一张票上，数字往大里写
 	var ticket := Kit.card(P.QING, 30.0)
@@ -341,6 +461,22 @@ func on_net_created(code: String, lifeline_id: String) -> void:
 	m._button(col, "TA 已经输好了，进去", func(): m.net.open_lifeline(lifeline_id))
 	m._status(col)
 	_back(col, show_online, "先回大厅")
+
+
+## 城开好了，等 TA 进来
+func _wait_here(col: VBoxContainer, code: String) -> void:
+	m._label(col, "城开好了。TA 在自己手机上点「两个人过」，会看见「进%s的城」，点一下就进来。" % RulesLan.the().my_name, 34)
+	var mine := RulesLan.addresses()
+	if mine.is_empty():
+		m._label(col, "这台手机还没连 Wi‑Fi。连上 TA 在的那个，或者开个热点让 TA 连。", 34, P.MEI)
+	else:
+		var ticket := Kit.card(P.QING, 30.0)
+		col.add_child(ticket)
+		m._label(ticket, "TA 那边找不着，就填这两样", 28, P.INK_SOFT, HORIZONTAL_ALIGNMENT_CENTER)
+		var big: Label = m._label(ticket, "%s　%s %s" % [mine[0].get_slice(".", 3), code.substr(0, 3), code.substr(3)], 120, P.INK, HORIZONTAL_ALIGNMENT_CENTER)
+		big.add_theme_font_override("font", P.num())
+	m._status(col)
+	_back(col, show_together, "不等了")
 
 
 ## 「接着过」那一条右头别着的相片：歪一点，上沿压出纸边

@@ -6,7 +6,7 @@ extends RefCounted
 
 const Muscles := preload("res://scripts/world3d/muscles3d.gd")
 const EARLY := 0.28            ## 转弯的时候头早身子多少秒
-const SIDE := 1.30             ## 头颈胸一共最多扭多少
+const SIDE := 1.25             ## 头颈胸一共最多扭多少
 const NEAR := 5.0              ## 离多近才算「旁边有个人」（米）
 const HEAD := [0.12, 0.86]     ## 偏不到这么多光转眼珠；多出来的头转几成
 const CHEST := [0.62, 0.42]    ## 偏过这么多胸口才跟；多出来的跟几成

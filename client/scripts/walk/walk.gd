@@ -1268,7 +1268,8 @@ func _process(delta: float) -> void:
 	if _travel:
 		return
 	_show_ta()
-	cam.track(me, delta, hud.turning)
+	cam.posts = street.posts if below == null else []
+	cam.track(me, delta, hud.turning, ta.fig.position if ta.visible and not ta_below else Vector3.INF)
 	me.fig.visible = not cam.close
 	for n: Node3D in [me.fig, ta.fig] + folk.figs() + crowd.people:
 		_thin(n)

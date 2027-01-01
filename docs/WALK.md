@@ -22,11 +22,11 @@
 | `map.gd` | 读城图；眼下装着哪一块（`area`）、哪几块铺好了（`LAID`）、口子（`MOUTHS`）；城图没写的（能翻的矮墙、梯子）写在这里 |
 | `city.gd` | 碰撞和寻路的格子，不管画哪种街都用它；还搭一套方块楼，平常收着。矮过 1.05 米的东西挡人不挡镜头 |
 | `walker.gd`、`free_figure.gd` | 一个人怎么走、翻墙、爬梯子、被牵着；把 `world3d/` 的人物放进能转一圈的世界 |
-| `follow_cam.gd` | 跟在身后的镜头：手一松慢慢转回背后，背后是墙就一档一档试，退得开、又不用低头太多的那一档才抬，不然贴近一点平着看，别只剩地皮；身后是台阶就垫高一截 |
+| `follow_cam.gd` | 跟在身后的镜头：手一松慢慢转回背后，背后是墙就一档一档试，退得开、又不用低头太多的那一档才抬，不然贴近一点平着看，别只剩地皮；身后是台阶就垫高一截。TA 站到镜头和人当中，就绕着人转到看得见的那一边；人站住了，树干、灯杆也一样让（`street.gd` 搭树时记下立在哪），走着的时候一晃就过去，不让 |
 | `pilot.gd`、`mate.gd`、`folk.gd` | 点地走过去；TA 没连上时陪着走的那个；街坊 |
 | `link.gd` | 同一个 Wi‑Fi 里两台手机直连（UDP 47123，每秒 15 个 46 字节的包）；谁牵着谁、岁数、时辰是两边共用的，后改的算 |
 | `city_view.gd` | 把城接到正式的主界面上，顶替横版的 `world_view.gd`，见下面「接在主界面上」 |
-| `notes.gd` | 「这儿有事」飘在街上的字 |
+| `notes.gd` | 「这儿有事」飘在街上的字。同一处有几件就往上摞，做得了的在最底下 |
 | `below.gd` | 地铁站接在城上 |
 | `city_map.gd` | 整张城的地图：去过的块、车站、线路 |
 | `walk.ears`（`audio/town_sound.gd`） | 街上的声音、歌、脚步。换一块叫 `ears.enter(块名)`，进站、进屋写 `ears.inside`，见 [AUDIO.md](AUDIO.md) 第 7 节 |
@@ -116,4 +116,4 @@
 
 ## 改了跑什么
 
-`tests/unit_roam.gd`：十二块里每个点、每处地点、每个车站、每个口子都走得到，过了口子落对了块、脸朝对了方向，铺好的灌水灌不出去、每处翻墙来回翻得过、远处看得见地标、两边同时改不打架、弱网里追得上。`tests/unit_citymap.gd`：地图和车站。`tests/unit_hand_in_hand.gd`：开两个程序牵着手过口子，`-- --all` 把每块每个口子都走一遍。`tests/unit_mouth.gd`：每个铺好的地铁口走得进去、出来站得对。`tests/unit_street_era.gd`：街跟着年代换。`tests/unit_eaves.gd`：镜头抬高了不钻进坡顶（坡顶和摊子的大伞只挡镜头，`street.gd` 搭的时候记下来）。`tests/unit_passerby.gd`：路人迎面走来让得开、抬头看一眼，宽街和窄胡同各七场。`tests/unit_below.gd`：坐一回地铁。`tests/unit_below_two.gd`：两座城各跑各的，牵着手坐同一趟。`tests/unit_box.gd`：规则在本机跑、第二台手机进来。`tests/two_lives.tscn -- --solo=qing --city --fast=6`：机器人在城里过一辈子。`tools/ci/walk_smoke.gd` 从打好的包里跑一遍，漏了文件在这里报。`tests/roam_tour.gd` 是安卓模拟器里走的那一圈：投胎、进城、换块、地图，帧率不作数。
+`tests/unit_roam.gd`：十二块里每个点、每处地点、每个车站、每个口子都走得到，过了口子落对了块、脸朝对了方向，铺好的灌水灌不出去、每处翻墙来回翻得过、远处看得见地标、两边同时改不打架、弱网里追得上。`tests/unit_citymap.gd`：地图和车站。`tests/unit_hand_in_hand.gd`：开两个程序牵着手过口子，`-- --all` 把每块每个口子都走一遍。`tests/unit_mouth.gd`：每个铺好的地铁口走得进去、出来站得对。`tests/unit_street_era.gd`：街跟着年代换。`tests/unit_eaves.gd`：镜头抬高了不钻进坡顶（坡顶和摊子的大伞只挡镜头，`street.gd` 搭的时候记下来）。`tests/unit_in_the_way.gd`：TA、树、灯杆挡在当中，镜头让得开，`-- --all` 查全八块。`tests/unit_passerby.gd`：路人迎面走来让得开、抬头看一眼，宽街和窄胡同各七场。`tests/unit_below.gd`：坐一回地铁。`tests/unit_below_two.gd`：两座城各跑各的，牵着手坐同一趟。`tests/unit_box.gd`：规则在本机跑、第二台手机进来。`tests/two_lives.tscn -- --solo=qing --city --fast=6`：机器人在城里过一辈子。`tools/ci/walk_smoke.gd` 从打好的包里跑一遍，漏了文件在这里报。`tests/roam_tour.gd` 是安卓模拟器里走的那一圈：投胎、进城、换块、地图，帧率不作数。

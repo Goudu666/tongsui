@@ -58,6 +58,13 @@ func _initialize() -> void:
 	notes.show_all([{"at": Map.HOME.qing, "text": "早点铺排着队", "lock": false}, {"at": Map.HOME.mei, "text": "够不着", "lock": true}])
 	var seen := notes.get_children().map(func(l: Node) -> bool: return l.visible)
 	_no(seen == [Map.area_at(Map.HOME.qing) == "hepan", Map.area_at(Map.HOME.mei) == "hepan"] and seen.any(func(v: bool) -> bool: return v), "这儿有事的字飘错了块：%s" % [seen])
+	# 同一处有两三件事：一条摞一条，做得了的在最底下
+	notes.show_all([{"at": Map.HOME.qing, "text": "这一条写得长，要折成两行才放得下，底下那条得给它留出地方来", "lock": true}, {"at": Map.HOME.qing, "text": "早点铺排着队", "lock": false}, {"at": Map.HOME.qing, "text": "差一样", "lock": true}])
+	var pile := notes.get_children().filter(func(l: Node) -> bool: return not l.is_queued_for_deletion())
+	_no(pile[0].text == "早点铺排着队" and pile[0].offset.y == 0.0, "做得了的没在最底下")
+	for i in 2:
+		_no(pile[i + 1].offset.y >= pile[i].offset.y + Notes.high(pile[i]), "两条字压在一起了")
+	_no(Notes.high(pile[1]) > Notes.high(pile[0]) * 1.8, "折了行的没多留地方")
 	notes.show_all([])
 	await process_frame
 	_no(notes.get_child_count() == 0, "事没了字还在")

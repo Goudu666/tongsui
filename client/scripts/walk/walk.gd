@@ -1268,7 +1268,8 @@ func _process(delta: float) -> void:
 		return
 	_show_ta()
 	cam.boxed = below != null and below.metro.deep_in(me.position)
-	cam.track(me, delta, hud.turning)
+	cam.posts = street.posts if below == null else []
+	cam.track(me, delta, hud.turning, ta.fig.position if ta.visible else Vector3.INF)
 	me.fig.visible = not cam.close
 	for n: Node3D in [me.fig, ta.fig] + folk.figs() + crowd.people:
 		_thin(n)

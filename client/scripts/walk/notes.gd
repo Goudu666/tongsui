@@ -4,7 +4,9 @@ extends Node3D
 
 const Map := preload("res://scripts/walk/map.gd")
 const P := preload("res://scripts/ui/palette.gd")
-const HIGH := 2.9                 ## 离地多高：比大人的头顶高一截
+const HIGH := 2.7                 ## 字的底边离地多高：比大人的头顶高一截
+const WIDE := 1100.0              ## 一行多宽就折（字的像素）
+const GAP := 26.0                 ## 摞起来的两条当中空多少
 const FAR := 42.0                 ## 多远以内看得见
 
 var list: Array = []              ## [{at 城图上哪儿, text, lock 差什么}]
@@ -17,24 +19,36 @@ func show_all(p_list: Array) -> void:
 	list = p_list
 	for n: Node in get_children():
 		n.queue_free()
-	for q: Dictionary in list:
+	var tall := {}                # 同一处已经摞了多高：做得了的在底下，灰的往上放，不压在一起
+	for q: Dictionary in list.filter(func(q: Dictionary) -> bool: return not q.lock) + list.filter(func(q: Dictionary) -> bool: return q.lock):
+		var spot := Vector2i((q.at as Vector2).round())
 		var l := Label3D.new()
 		l.font = P.display()
 		l.font_size = 72
 		l.pixel_size = 0.0050
-		l.width = 1100.0
+		l.width = WIDE
 		l.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 		l.text = q.text
-		l.modulate = P.INK_SOFT if q.lock else P.INK
-		l.outline_modulate = Color(P.PAPER_HI, 0.75) if q.lock else P.PAPER_HI
+		l.modulate = P.INK_SOFT.lerp(P.INK_MID, 0.6) if q.lock else P.INK
+		l.outline_modulate = P.PAPER_HI
 		l.outline_size = 30
+		l.render_priority = 5          # 压在墙上的标语、招牌字前头，不然后头的字会透上来
+		l.outline_render_priority = 4
 		l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		l.visibility_range_end = FAR
 		l.visibility_range_end_margin = 8.0
 		l.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 		l.set_meta("at", q.at)
+		l.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+		l.offset.y = float(tall.get(spot, 0.0))
+		tall[spot] = l.offset.y + high(l) + GAP
 		add_child(l)
 	_place()
+
+
+## 这一条折完行有多高（字的像素）
+static func high(l: Label3D) -> float:
+	return l.font.get_multiline_string_size(l.text, HORIZONTAL_ALIGNMENT_CENTER, l.width, l.font_size, -1, TextServer.BREAK_MANDATORY | TextServer.BREAK_GRAPHEME_BOUND).y
 
 
 func _process(delta: float) -> void:

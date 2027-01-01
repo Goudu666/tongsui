@@ -39,9 +39,32 @@ static func plan_for(city: Node3D, as_of := "old") -> Node3D:
 
 ## 摆着的、站着的都告诉 city，寻路才算得对
 func tell(city: Node3D) -> void:
-	var posts := Crowd.who(area).map(func(w: Array) -> Array: return [Map.to3(Vector2(w[3][0], w[3][1])), Vector2(0.35, 0.35), 0.0, 1.6])
-	city.settle(solids + posts)
+	var folk := Crowd.who(area).map(func(w: Array) -> Array: return [Map.to3(Vector2(w[3][0], w[3][1])), Vector2(0.35, 0.35), 0.0, 1.6])
+	city.settle(solids + folk)
 	city.eaves(roofs + cloths)
+	posts = trunks.map(func(q: Array) -> Array: return [q[0].origin, q[1]])
+	for s: Array in solids:        # 灯杆、电线杆也是细高的一根；树自己带的那个盒子比树干胖，不重记
+		if maxf(s[1].x, s[1].y) < 0.3 and s[3] > 1.9 and not posts.any(func(q: Array) -> bool: return Vector2(q[0].x - s[0].x, q[0].z - s[0].z).length() < 0.6):
+			posts.append([s[0], maxf(s[1].x, s[1].y)])
+
+
+## 树干也记一笔：[立在哪, 多粗]。人站在树后头，镜头得知道往哪边让（follow_cam.gd）
+var trunks: Array = []
+var posts: Array = []         ## 树干和灯杆，铺完街才有
+
+func tree(at_: Vector3, trunk_h: float, top: float, wide: float, kind := "huai", rich := 1.0) -> void:
+	super(at_, trunk_h, top, wide, kind, rich)
+	trunks.append([frame * Transform3D(Basis(), at_), 0.10 + wide * 0.055])
+
+
+func willow(at_: Vector3, s := 1.0, to := Vector3.ZERO, clear := 2.3) -> void:
+	super(at_, s, to, clear)
+	trunks.append([frame * Transform3D(Basis(), at_), 0.17 * s])
+
+
+func plane_tree(p: Vector3, fork_h: float, top: float, wide: float, lean := Vector3.ZERO, rich := 1.0) -> void:
+	super(p, fork_h, top, wide, lean, rich)
+	trunks.append([frame * Transform3D(Basis(), p), 0.16 + wide * 0.042])
 
 
 ## 画街那边搭的每一面坡顶都记一笔：[摆在哪, 脊两头和两道檐的六个角]。只给镜头挡路用

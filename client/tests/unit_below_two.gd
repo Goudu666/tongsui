@@ -50,6 +50,8 @@ func _initialize() -> void:
 	_no(a.real() and a.ta_here() and b.followed(), "两台没连上")
 	await a.descend(s)
 	await _until(func() -> bool: return b.below != null and not b.crossing() and a.ta_below and b.ta_below, 8.0, "牵着的跟下来")
+	# 前后脚落地的时候两边会先都让着，三秒里定下来（below.gd 的 pair）
+	await _until(func() -> bool: return a.below.boss != b.below.boss, 4.0, "定下车听谁的")
 	_no(a.below.boss and not b.below.boss, "车听谁的没定下来：%s %s" % [a.below.boss, b.below.boss])
 	var m: Node3D = a.below.metro
 	var o: Node3D = b.below.metro

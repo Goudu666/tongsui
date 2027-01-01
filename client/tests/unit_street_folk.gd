@@ -30,7 +30,8 @@ func _initialize() -> void:
 		_meet(crowd.people[i], "%d %s" % [i, Folk.WHO[i][0]])
 	_yield(crowd.people[22], "22 man")
 	crowd.free()
-	for area: String in Folk.BY_AREA:      # 别的块里的街坊：只看自己忙自己的
+	var seen := {}      # 同一个模子做同一样事的，一座城只演一位，省得超时；--all 一位不落
+	for area: String in Folk.BY_AREA.keys() + Folk.MORE.keys():      # 别的块里的街坊：只看自己忙自己的
 		if area == "hepan":
 			continue
 		var there := Folk.new()
@@ -38,6 +39,11 @@ func _initialize() -> void:
 		there.settle("summer", area)
 		_pin(there)
 		for i in there.people.size():
+			var w: Array = Folk.who(area)[i]
+			var same := [w[0], w[5], (w[6] as Dictionary).has("seat")]
+			if seen.has(same) and not "--all" in OS.get_cmdline_user_args():
+				continue
+			seen[same] = true
 			if only.is_empty() or i in only:
 				_smooth(there.people[i], "%s %d %s %s" % [area, i, Folk.who(area)[i][0], there.people[i].loop])
 		there.free()

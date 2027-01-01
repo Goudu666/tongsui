@@ -349,7 +349,7 @@ func _notice(p: Dictionary, delta: float) -> void:
 	_street = look.get("street", false) or not all.is_empty()
 	var stars := all.filter(func(n: Node3D) -> bool: return n.global_position.distance_to(global_position) < 12.0)
 	if aware == null:
-		if stars.is_empty() and not (_street and stage == "childhood"):
+		if stars.is_empty() and not (_street and loop == ""):
 			return
 		aware = Aware.new(self)
 	aware.apply(p, stars, delta)

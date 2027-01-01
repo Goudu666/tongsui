@@ -29,7 +29,7 @@ func market() -> void:
 	_market_ground()
 	_market_gate()
 	_green_stall()
-	_fruit_stall()
+	_market_fruit()
 	_fish_stall()
 	_radish_stall()
 	_cloth_stall()
@@ -211,7 +211,7 @@ func _cloth_gate() -> void:
 			var x := s * 3.72
 			cyl("c", Vector3(x, 0, 0), 0.085, 0.07, 5.0, 8, PILLAR)
 			bx("stone", x - 0.22, x + 0.22, 0.0, 0.34, -0.22, 0.22)
-			ell(Vector3(x, 5.06, 0), Vector3(0.11, 0.13, 0.11), GOLD, 8, 5)
+			ell(Vector3(x, 5.06, 0), Vector3(0.11, 0.13, 0.11), FAIR_GOLD, 8, 5)
 			solid(x - 0.24, x + 0.24, -0.24, 0.24, 3.0)
 			red_lamp(Vector3(x, 3.62, 0.30), 0.95)
 			red_lamp(Vector3(x, 3.62, -0.30), 0.95)
@@ -220,8 +220,8 @@ func _cloth_gate() -> void:
 		for s: float in [1.0, -1.0]:
 			at(Vector3.ZERO, 0.0 if s > 0.0 else PI, func() -> void:
 				drape(-3.3, 3.3, 3.78, 4.80, 0.02, Color("#b5332c"), 9, 1.0, 0.0, 0.03)
-				bx("flat", -3.2, 3.2, 3.86, 3.90, 0.055, 0.06, GOLD)
-				bx("flat", -3.2, 3.2, 4.66, 4.70, 0.055, 0.06, GOLD)
+				bx("flat", -3.2, 3.2, 3.86, 3.90, 0.055, 0.06, FAIR_GOLD)
+				bx("flat", -3.2, 3.2, 4.66, 4.70, 0.055, 0.06, FAIR_GOLD)
 				for k in 2:
 					at(Vector3((k - 0.5) * 2.3, 4.28, 0.058), 0.0, func() -> void:
 						bc("flat", Vector3.ZERO, Vector3(0.84, 0.84, 0.006), 0.0, 0.0, Color("#f0dfae"))
@@ -258,7 +258,7 @@ func _green_stall() -> void:
 		solid(-2.05, 2.05, -0.3, 0.35, 0.4))
 
 
-func _fruit_stall() -> void:
+func _market_fruit() -> void:
 	spot(0, 6.15, -2.35, func() -> void:
 		big_umbrella(Vector3(0, 0, -0.95), 1.50, 3.22, [Color("#c8473c"), Color("#f0e4cc")], 0.06)
 		_tiers(2.4, ["apple", "orange", "pear", "orange", "apple", "pear"], Color("#8a3f3a"))
@@ -721,12 +721,12 @@ func _river_walk() -> void:
 			for x: float in [-0.6, 0.6]:
 				bx("stone", x - 0.12, x + 0.12, 0.0, 0.34, -0.16, 0.16)
 			solid(-0.88, 0.88, -0.22, 0.22, 0.5))
-	for q: Array in [[-44.1, -0.2], [-43.6, 0.1]]:      # 钓竿架在栏杆上
+	for q: Array in [[-48.1, -0.2], [-47.6, 0.1]]:      # 钓竿架在栏杆上
 		at(pt([q[0], 9.0]), q[1], func() -> void:
 			rod([Vector3(0, 0.55, -0.9), Vector3(0, 1.06, 0.0), Vector3(0, 1.75, 1.9), Vector3(0, 1.9, 2.8)], 0.012, Color("#a8803a"), 4)
 			rod([Vector3(0, 1.9, 2.8), Vector3(0, -1.5, 3.0)], 0.003, Color("#dfe6e6"), 3)
 			ell(Vector3(0, -1.48, 3.0), Vector3(0.03, 0.07, 0.03), Color("#d9473c"), 6, 4, "enamel"))
-	at(pt([-43.0, 9.95]), 0.0, func() -> void:
+	at(pt([-47.0, 9.95]), 0.0, func() -> void:
 		prop("stool", Vector3.ZERO, 0.1)
 		bucket(Vector3(-0.5, 0, 0.3), Color("#4c7391"), true)
 		solid(-0.7, 0.25, -0.2, 0.5, 0.5))

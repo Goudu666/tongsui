@@ -255,8 +255,8 @@ func feet(dt: float) -> void:
 	if not _held or first_time:
 		_feet = {}
 		return
-	# 小孩站不住，两条腿倒来倒去：脚也是抬起来换地方，不在地上蹭
-	var restless: bool = _f.stage == "childhood" and _f.loop == ""
+	# 闲站着的（小孩站不住，大人也隔一会儿换个站法）：脚也是抬起来换地方，不在地上蹭
+	var restless: bool = _f.loop == ""
 	if _feet.is_empty() and not moved and not restless:
 		return
 	var rest := _to - off

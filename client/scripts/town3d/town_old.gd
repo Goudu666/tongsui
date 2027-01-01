@@ -14,7 +14,7 @@ func old_street() -> void:
 	_photo()
 	_bathhouse()
 	_south_wall()
-	_back_yard()
+	_shop_back_yard()
 	_alley_east()
 	_closing()
 	_old_road()
@@ -482,7 +482,7 @@ func _watch_stall() -> void:
 # ---------------------------------------------------------------- 墙后头
 
 ## 二层小楼朝老街那面挑出来的竹竿；三号楼后院：从房顶上往下看，也得是个有人过日子的院子
-func _back_yard() -> void:
+func _shop_back_yard() -> void:
 	var o := lot_of("二层小楼（房顶能走）")
 	at(o.at, o.yaw, func() -> void:
 		side(o.long, o.deep, 2 if absf(float(o.yaw)) < 1.0 else 0, func(w: float) -> void:
@@ -558,6 +558,12 @@ func _closing() -> void:
 		_climb(Vector3(0.0, 2.2, 0.08), 1.6, 0.6, 110)
 		_climb(Vector3(0.2, 2.9, -0.02), 1.7, 0.22, 56)
 		_pots(-0.5, 1.7))
+	# 从学校街进来的头一眼：一道铁拱写着街名，右手一墙向日葵
+	at(pt([11.5, 52.25]), atan2(-1.0, 0.16) + PI, func() -> void: _lane_arch("河畔老街", 4.5, Color("#2f6f62"), 3.0))
+	by([10.08, 54.69], [22.88, 56.66], 3.6, [14, 52], func() -> void: _painted(1))
+	by([10.08, 54.69], [22.88, 56.66], 7.6, [18, 53], func() -> void:
+		_climb(Vector3(0.0, 2.2, 0.08), 1.3, 0.6, 90)
+		_climb(Vector3(0.1, 2.9, -0.02), 1.5, 0.22, 50))
 	# 西口、拐弯当中
 	_shut([-29.8, 49.8], [-29.8, 54.6], 2.6, [-27, 52], func() -> void:
 		_say(0.0, "文明街道", Color("#b3483c"))

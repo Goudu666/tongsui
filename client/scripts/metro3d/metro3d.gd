@@ -69,6 +69,7 @@ var _hit_train := StaticBody3D.new()
 var _low_train := StaticBody3D.new()
 var _shutters := {}                ## 哪一侧的门洞 -> StaticBody3D：没开门的时候挡着
 var _mural := Node3D.new()
+var _aloft := Node3D.new()      ## 站厅顶上吊着的，和画一起换
 var _t := 0.0
 var _me := Vector3.ZERO
 var _speed := 0.0
@@ -97,6 +98,7 @@ func build(p_line := LINE_1, stop := 0, people := true) -> void:
 	hall.build_leaves()
 	hall.build_belts()
 	hall.add_child(_mural)
+	hall.add_child(_aloft)
 	_floors()
 	add_child(car)
 	car.name = "train"
@@ -278,6 +280,13 @@ func _repaint(what: String) -> void:
 	hall._hull = null
 	hall._commit(_mural, false)
 	_mural.transform = hall.mural_at
+	for c in _aloft.get_children():
+		c.free()
+	hall._begin()
+	hall.aloft(what)
+	hall._hull = null
+	hall._commit(_aloft, false)
+	_aloft.position = Vector3(hall.TOP + 13.0, hall.HALL, 0.0)
 
 
 # ---------------------------------------------------------------- 车

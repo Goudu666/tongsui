@@ -66,7 +66,7 @@ func _mural() -> void:
 	for q: Vector2 in (TRUNKS if area == "hepan" else []):
 		solid(q.x - 0.24, q.x + 0.24, -q.y - 0.24, -q.y + 0.24, 3.0)
 	for q: Dictionary in Map.plan["车站"]:
-		if q["块"] == area:
+		if q["块"] == area and not (q["id"] in posted):      # 画好的块自己立了牌子，这儿不再立；站还在，照样坐得了车
 			_stop(q)
 	for q: Array in Map.TREES:
 		if not Map.dressed(Map.beside(q)) and Map.near(Map.beside(q)):

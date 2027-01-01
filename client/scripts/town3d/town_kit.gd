@@ -22,7 +22,12 @@ var _pages := {}                          ## 料 -> 料单上第几样
 var _bulk := {}                           ## [格x, 格z, 哪一批, 远近档, 哪几季] -> SurfaceTool
 var tris := 0
 var when: Array = []                      ## 眼下搭的只有哪几季才有（season_only），空着就一年到头都在
+var era := "old"                         ## 哪一套街景：old 九十年代、mil 千禧、now 现在。在 build_town() 以前给
 var solids: Array = []                    ## 街上走不过去的东西：[正中 Vector3, 半宽 半深 Vector2, 朝哪, 多高]，给走路那边挡人用
+## 街上自己立了站牌、搭了地铁口的站（plan.json「车站」的 id）。在这张单子里的，走路那边（walk/street.gd）就不再另立一根牌子。铺好一块往里添
+var posted: Array = ["bus_hepan", "bus_xuexiao", "m_xuexiao", "bus_zhongxin", "m_zhongxin",
+	"bus_laochang", "m_laochang", "coach", "rail", "bus_dayuan", "m_dayuan",
+	"bus_yangfang", "boat_yangfang", "bus_zaoshi", "bus_gongyuan", "m_gongyuan", "boat_gongyuan"]
 
 
 ## 在 pos、朝 yaw 的一个坐标里搭：+Z 是脸。里头随便用 bx / wall / prop / _label / _add_lamp，搭完一起挪过去
@@ -247,7 +252,7 @@ func _shade(mesh: Mesh) -> void:
 
 const CRUMBLY := ["c", "enamel", "shiny"]   ## 货架上的瓶瓶罐罐、桌腿、把手都在这几样料里
 const CRUMB := 0.35                         ## 三角形最长的边不到这么长（米）算碎的：不投影，离远了不画
-const CRUMB_END := 40.0                     ## 四十米外一拃长的东西只有几个像素
+const CRUMB_END := 34.0                     ## 三十四米外一拃长的东西只有几个像素
 
 ## 把一批面分成 [大的, 碎的]
 func _sift(mesh: Mesh) -> Array:
@@ -379,6 +384,21 @@ func flush() -> void:
 		if id[4] != "":
 			_by_season.append([mi, Array((id[4] as String).split(","))])
 	_bulk = {}
+
+
+## 只有这几套街景才搭。不搭就一点不花；随机数收好放回去，别的东西不跟着挪
+func era_only(which: Array, build_it: Callable) -> void:
+	var a := _rng.state
+	var b2 := _deco.state
+	if era in which:
+		build_it.call()
+	_rng.state = a
+	_deco.state = b2
+
+
+## 同一样东西，几套的字、颜色、料不一样：没写的那套用九十年代的
+func pick(by: Dictionary) -> Variant:
+	return by.get(era, by["old"])
 
 
 ## 只有这几季才有的东西

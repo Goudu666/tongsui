@@ -1,4 +1,4 @@
-extends "res://scripts/town3d/town_garden.gd"
+extends "res://scripts/town3d/town_hospital.gd"
 ## 「早市和戏台」那一块（plan.json 的 zaoshi）的戏台、空地、牌楼、庙会的摊子（docs/TOWN3D.md）。早市、河沿、批发棚在 town_market.gd。
 ## 进了牌楼，正对面就是戏台：全块最高、最红、最亮的一样，别的都让着它。一根灯杆十八米，河对岸也看得见。
 
@@ -9,7 +9,7 @@ const FAIR_MATS := {
 	"stageback": [0, "#c9a36a", "#000000", Vector2.ONE, 0.92, 0.2, 0.25, 0.0, 0.0],               # 台上的后墙：自己带一点亮，白天台里头才不黑
 }
 const FAIR_GLOW := {"stageback": [0.30, "#d08a44"]}
-const GOLD := Color("#d8a548")
+const FAIR_GOLD := Color("#d8a548")
 const PILLAR := Color("#a8322c")
 const EAVE_G := Color("#3f7a66")
 const BOARD := Color("#27424c")
@@ -106,7 +106,7 @@ func _sweep(half: float, out: float, k: float, vg: float, vmax: float, h: float,
 			quad(along("glazed" if green else tile) + "~", a + w, a + l, c + l, c + w, Vector3(0.7, n.y * 0.7, n.z * 0.7).normalized())
 		if half > 1.6:
 			var e: Vector3 = p.call(x, 0.0)
-			small(func() -> void: prism(arc(e.x, e.y + 0.0, 0.062, 0.062, 6, 0.0, TAU - 1.05), e.z - 0.01, e.z + 0.03, GOLD, Transform3D.IDENTITY, "flat"))
+			small(func() -> void: prism(arc(e.x, e.y + 0.0, 0.062, 0.062, 6, 0.0, TAU - 1.05), e.z - 0.01, e.z + 0.03, FAIR_GOLD, Transform3D.IDENTITY, "flat"))
 	for s: float in [-1.0, 1.0]:      # 戗脊，头上蹲着小兽
 		var line: Array = []
 		for j in 5:
@@ -115,7 +115,7 @@ func _sweep(half: float, out: float, k: float, vg: float, vmax: float, h: float,
 		rod(line, 0.075, Color("#5f6a62"), 6)
 		if half > 3.0:
 			for j in 3:
-				ell((line[0] as Vector3).lerp(line[1], 0.15 + 0.32 * j) + Vector3(0, 0.16, 0), Vector3(0.06, 0.11, 0.07), GOLD.darkened(0.1), 6, 4)
+				ell((line[0] as Vector3).lerp(line[1], 0.15 + 0.32 * j) + Vector3(0, 0.16, 0), Vector3(0.06, 0.11, 0.07), FAIR_GOLD.darkened(0.1), 6, 4)
 
 
 ## 歇山顶：l 长 d 深，h 檐口高，o 出檐。脊上两头有吻兽
@@ -144,13 +144,13 @@ func upturned(l: float, d: float, h: float, rise: float, o: float, lift := 0.5, 
 
 
 ## 画着彩画的额枋，两面都有。y0..y1
-func _painted(x0: float, x1: float, y0: float, y1: float, z: float, t := 0.13, step := 1.2) -> void:
+func _fair_painted(x0: float, x1: float, y0: float, y1: float, z: float, t := 0.13, step := 1.2) -> void:
 	b(x0, x1, y0, y1, z - t, z + t, Color("#2f6f7a"))
 	for s: float in [1.0, -1.0]:
 		at(Vector3((x0 + x1) * 0.5, 0, z), 0.0 if s > 0.0 else PI, func() -> void:
 			var w := (x1 - x0) * 0.5
 			for e: Array in [[y0 + 0.03, y0 + 0.06], [y1 - 0.06, y1 - 0.03]]:
-				bx("flat", -w, w, e[0], e[1], t, t + 0.004, GOLD)
+				bx("flat", -w, w, e[0], e[1], t, t + 0.004, FAIR_GOLD)
 			var n := maxi(1, int(round(w * 2.0 / step)))
 			var c := (y0 + y1) * 0.5
 			var hh := (y1 - y0) * 0.34
@@ -158,7 +158,7 @@ func _painted(x0: float, x1: float, y0: float, y1: float, z: float, t := 0.13, s
 				var x := lerpf(-w, w, (i + 0.5) / n)
 				var a := w / n * 0.80
 				prism([Vector2(x - a, c), Vector2(x - a * 0.72, c + hh), Vector2(x + a * 0.72, c + hh), Vector2(x + a, c), Vector2(x + a * 0.72, c - hh), Vector2(x - a * 0.72, c - hh)], t + 0.004, t + 0.008, [Color("#3f8a6c"), Color("#b8432f")][i % 2], Transform3D.IDENTITY, "flat")
-				prism([Vector2(x - a * 0.42, c), Vector2(x, c + hh * 0.62), Vector2(x + a * 0.42, c), Vector2(x, c - hh * 0.62)], t + 0.008, t + 0.012, GOLD, Transform3D.IDENTITY, "flat"))
+				prism([Vector2(x - a * 0.42, c), Vector2(x, c + hh * 0.62), Vector2(x + a * 0.42, c), Vector2(x, c - hh * 0.62)], t + 0.008, t + 0.012, FAIR_GOLD, Transform3D.IDENTITY, "flat"))
 
 
 ## 斗拱一攒：两层，往外挑
@@ -166,16 +166,16 @@ func _bracket(x: float, y: float, z: float, k := 1.0) -> void:
 	for s: float in [1.0, -1.0]:
 		b(x - 0.07 * k, x + 0.07 * k, y, y + 0.11 * k, z, z + s * 0.22 * k, EAVE_G)
 		b(x - 0.20 * k, x + 0.20 * k, y + 0.11 * k, y + 0.20 * k, z + s * 0.12 * k, z + s * 0.24 * k, Color("#2f6f7a"))
-		b(x - 0.06 * k, x + 0.06 * k, y + 0.11 * k, y + 0.22 * k, z, z + s * 0.44 * k, GOLD)
+		b(x - 0.06 * k, x + 0.06 * k, y + 0.11 * k, y + 0.22 * k, z, z + s * 0.44 * k, FAIR_GOLD)
 		b(x - 0.15 * k, x + 0.15 * k, y + 0.22 * k, y + 0.30 * k, z + s * 0.32 * k, z + s * 0.44 * k, EAVE_G)
 
 
 ## 红灯笼，并进大块里（不晃）：place3d 那份一只一个节点，挂二十只就多画六十次
 func red_lamp(p: Vector3, s := 1.0, col := Color("#c8302a")) -> void:
 	rod([p, p - Vector3(0, 0.14 * s, 0)], 0.008, IRON, 3)
-	cyl("c", p - Vector3(0, 0.20 * s, 0), 0.085 * s, 0.085 * s, 0.06 * s, 8, GOLD)
+	cyl("c", p - Vector3(0, 0.20 * s, 0), 0.085 * s, 0.085 * s, 0.06 * s, 8, FAIR_GOLD)
 	ell(p - Vector3(0, 0.39 * s, 0), Vector3(0.25, 0.20, 0.25) * s, col, 10, 6, "ember")
-	cyl("c", p - Vector3(0, 0.62 * s, 0), 0.085 * s, 0.085 * s, 0.05 * s, 8, GOLD)
+	cyl("c", p - Vector3(0, 0.62 * s, 0), 0.085 * s, 0.085 * s, 0.05 * s, 8, FAIR_GOLD)
 	cyl("c", p - Vector3(0, 0.88 * s, 0), 0.035 * s, 0.018 * s, 0.26 * s, 5, Color("#e2b04a"))
 	halo(p - Vector3(0, 0.39 * s, 0), 0.62 * s, Color(1.0, 0.42, 0.22), 0.5)
 
@@ -201,7 +201,7 @@ func _stage_floor(F: float) -> void:
 	for x: float in [-5.1, 5.1]:
 		bx("stone", x - 0.12, x + 0.12, 0.0, FLOOR - 0.10, -F, F)
 	bx("cellar", -5.0, 5.0, 0.0, FLOOR - 0.1, F - 1.8, F - 1.7)
-	bx("c", -5.1, 5.1, FLOOR - 0.13, FLOOR + 0.015, F, F + 0.05, GOLD.darkened(0.12))
+	bx("c", -5.1, 5.1, FLOOR - 0.13, FLOOR + 0.015, F, F + 0.05, FAIR_GOLD.darkened(0.12))
 	for k in 7:      # 台底下的木架子，从豁口看得见
 		b(-4.8 + k * 1.6 - 0.07, -4.8 + k * 1.6 + 0.07, 0.0, FLOOR - 0.1, F - 0.30, F - 0.16, OLDWOOD)
 	rod([Vector3(1.7, 0.15, F - 0.34), Vector3(3.1, 1.1, F - 0.34)], 0.035, OLDWOOD, 5)
@@ -209,8 +209,8 @@ func _stage_floor(F: float) -> void:
 	drape(-4.98, 2.05, 0.03, FLOOR - 0.12, F + 0.03, Color("#a8322c"), 34, 1.0, 0.0, 0.035)
 	drape(3.10, 4.98, 0.03, FLOOR - 0.12, F + 0.03, Color("#a8322c"), 9, 1.0, 0.0, 0.035)
 	drape(1.95, 2.55, 0.03, FLOOR - 0.12, F + 0.07, Color("#8c2a26"), 4, 0.4, -1.0, 0.035)
-	bx("flat", -4.98, 2.05, FLOOR - 0.34, FLOOR - 0.28, F + 0.072, F + 0.076, GOLD)
-	bx("flat", 3.10, 4.98, FLOOR - 0.34, FLOOR - 0.28, F + 0.072, F + 0.076, GOLD)
+	bx("flat", -4.98, 2.05, FLOOR - 0.34, FLOOR - 0.28, F + 0.072, F + 0.076, FAIR_GOLD)
+	bx("flat", 3.10, 4.98, FLOOR - 0.34, FLOOR - 0.28, F + 0.072, F + 0.076, FAIR_GOLD)
 	b(2.62, 2.84, 0.0, 0.07, F - 0.5, F - 0.40, Color("#4a4d5e"))      # 里头落下一只小鞋
 	for s: float in [-1.0, 1.0]:      # 台口两头的石头蹲狮
 		stone_lion(Vector3(s * 5.75, 0, F + 0.35), s)
@@ -242,11 +242,11 @@ func _stage_frame(F: float, H: float) -> void:
 			cyl("stone", Vector3(x, FLOOR, z), 0.27, 0.22, 0.20, 12)
 			cyl("c", Vector3(x, FLOOR + 0.20, z), 0.165, 0.155, H - FLOOR - 0.55, 12, PILLAR)
 			for y: float in [FLOOR + 0.24, H - 0.50]:
-				cyl("c", Vector3(x, y, z), 0.18, 0.18, 0.07, 12, GOLD)
-	_painted(-5.05, 5.05, H - 0.40, H + 0.06, zf, 0.15)
-	_painted(-5.05, 5.05, H - 0.72, H - 0.50, zf, 0.09, 0.9)
+				cyl("c", Vector3(x, y, z), 0.18, 0.18, 0.07, 12, FAIR_GOLD)
+	_fair_painted(-5.05, 5.05, H - 0.40, H + 0.06, zf, 0.15)
+	_fair_painted(-5.05, 5.05, H - 0.72, H - 0.50, zf, 0.09, 0.9)
 	for s: float in [-1.0, 1.0]:
-		at(Vector3(s * 4.8, 0, 0), PI * 0.5, func() -> void: _painted(-F + 0.3, zf, H - 0.40, H + 0.06, 0.0, 0.13))
+		at(Vector3(s * 4.8, 0, 0), PI * 0.5, func() -> void: _fair_painted(-F + 0.3, zf, H - 0.40, H + 0.06, 0.0, 0.13))
 		for q: Array in [[4.64, -1.0], [3.01, 1.0], [2.69, -1.0]]:      # 雀替
 			var x: float = s * float(q[0])
 			var d: float = s * float(q[1])
@@ -256,7 +256,7 @@ func _stage_frame(F: float, H: float) -> void:
 	bx("wood", -5.0, 5.0, H + 0.42, H + 0.47, -F + 0.2, zf)      # 天花
 	# 匾，往前倾着
 	at(Vector3(0, H - 0.18, zf + 0.34), 0.0, func() -> void:
-		r(Vector3.ZERO, Vector3(3.0, 0.92, 0.07), 0.0, 0.16, 0.0, GOLD.darkened(0.1))
+		r(Vector3.ZERO, Vector3(3.0, 0.92, 0.07), 0.0, 0.16, 0.0, FAIR_GOLD.darkened(0.1))
 		r(Vector3(0, 0, 0.022), Vector3(2.80, 0.74, 0.07), 0.0, 0.16, 0.0, BOARD)
 		var l := words("河 口 戏 楼", Vector3(0, 0.0, 0.075), 0.0150, Color("#f3cf7a"), 70.0)
 		l.rotation.x = 0.16)
@@ -266,7 +266,7 @@ func _stage_frame(F: float, H: float) -> void:
 			t += ch + "\n"
 		b(float(q[0]) - 0.19, float(q[0]) + 0.19, FLOOR + 0.55, H - 1.02, zf + 0.165, zf + 0.20, BOARD)
 		for e: float in [FLOOR + 0.55, H - 1.05]:
-			b(float(q[0]) - 0.20, float(q[0]) + 0.20, e, e + 0.03, zf + 0.16, zf + 0.215, GOLD)
+			b(float(q[0]) - 0.20, float(q[0]) + 0.20, e, e + 0.03, zf + 0.16, zf + 0.215, FAIR_GOLD)
 		words(t.strip_edges(), Vector3(q[0], (FLOOR + H - 0.47) * 0.5, zf + 0.21), 0.0056, Color("#f3cf7a"), 45.0)
 	for x: float in [-4.05, -2.15, 2.15, 4.05]:
 		red_lamp(Vector3(x, H + 0.44, F + 0.55), 1.35)
@@ -286,7 +286,7 @@ func _stage_scene(F: float) -> void:
 	for s: float in [-1.0, 1.0]:
 		bx("templewall", s * 5.05 - 0.1, s * 5.05 + 0.1, 0.0, 5.2, -F, z)
 	# 后幕：日头、云、海水江崖
-	b(-2.45, 2.45, FLOOR + 0.05, 4.55, z, z + 0.04, GOLD.darkened(0.05))
+	b(-2.45, 2.45, FLOOR + 0.05, 4.55, z, z + 0.04, FAIR_GOLD.darkened(0.05))
 	bx("flat", -2.33, 2.33, FLOOR + 0.17, 4.43, z + 0.04, z + 0.046, Color("#7fb3a6"))
 	prism(arc(0.55, 3.45, 0.52, 0.52, 20, 0.0, TAU - 0.3), z + 0.046, z + 0.052, Color("#d9583e"), Transform3D.IDENTITY, "flat")
 	for i in 7:
@@ -307,8 +307,8 @@ func _stage_scene(F: float) -> void:
 	# 一桌二椅
 	b(-0.55, 0.55, FLOOR, FLOOR + 0.76, -0.35, 0.25, Color("#b8322e"))
 	for y: float in [0.06, 0.64]:
-		bx("flat", -0.55, 0.55, FLOOR + y, FLOOR + y + 0.05, 0.25, 0.256, GOLD)
-	prism(arc(0.0, FLOOR + 0.37, 0.19, 0.19, 14, 0.0, TAU - 0.45), 0.25, 0.258, GOLD, Transform3D.IDENTITY, "flat")
+		bx("flat", -0.55, 0.55, FLOOR + y, FLOOR + y + 0.05, 0.25, 0.256, FAIR_GOLD)
+	prism(arc(0.0, FLOOR + 0.37, 0.19, 0.19, 14, 0.0, TAU - 0.45), 0.25, 0.258, FAIR_GOLD, Transform3D.IDENTITY, "flat")
 	prop("armchair_old", Vector3(-1.05, FLOOR, -0.1), 0.35, 0.9)
 	prop("armchair_old", Vector3(1.05, FLOOR, -0.1), -0.35, 0.9)
 	# 大鼓架着，一面锣
@@ -317,7 +317,7 @@ func _stage_scene(F: float) -> void:
 		cyl("c", Vector3(0, 1.09, 0), 0.275, 0.275, 0.012, 14, Color("#efe0be"))
 		for k in 10:
 			var a := TAU * k / 10.0
-			ell(Vector3(sin(a) * 0.30, 1.04, cos(a) * 0.30), Vector3.ONE * 0.02, GOLD, 5, 3)
+			ell(Vector3(sin(a) * 0.30, 1.04, cos(a) * 0.30), Vector3.ONE * 0.02, FAIR_GOLD, 5, 3)
 		legs(-0.28, 0.28, -0.28, 0.28, 0.58, 0.03, OLDWOOD))
 	at(Vector3(-3.95, FLOOR, 0.3), 0.5, func() -> void:
 		for s: float in [-0.42, 0.42]:
@@ -373,18 +373,18 @@ func _archway() -> void:
 			bx("c", x - 0.20, x + 0.20, 0.62, 0.74, -0.34, 0.34, CAP)
 			cyl("c", Vector3(x, 0.74, 0), 0.155, 0.145, hh - 0.74, 10, PILLAR)
 			for y: float in [0.78, hh - 0.34]:
-				cyl("c", Vector3(x, y, 0), 0.17, 0.17, 0.06, 10, GOLD)
+				cyl("c", Vector3(x, y, 0), 0.17, 0.17, 0.06, 10, FAIR_GOLD)
 			for s: float in [1.0, -1.0]:      # 斜着撑的戗木
 				rod([Vector3(x, 1.9, s * 0.10), Vector3(x, 0.60, s * 0.42)], 0.05, PILLAR, 6)
 			solid(x - 0.26, x + 0.26, -0.48, 0.48, 3.0)
-		_painted(-2.25, 2.25, 3.62, 4.06, 0.0, 0.14, 1.1)
-		_painted(-3.62, -2.25, 2.78, 3.10, 0.0, 0.12, 1.3)
-		_painted(2.25, 3.62, 2.78, 3.10, 0.0, 0.12, 1.3)
+		_fair_painted(-2.25, 2.25, 3.62, 4.06, 0.0, 0.14, 1.1)
+		_fair_painted(-3.62, -2.25, 2.78, 3.10, 0.0, 0.12, 1.3)
+		_fair_painted(2.25, 3.62, 2.78, 3.10, 0.0, 0.12, 1.3)
 		bx("c", -1.55, 1.55, 4.10, 4.86, -0.08, 0.08, BOARD)
 		for s: float in [1.0, -1.0]:
 			at(Vector3.ZERO, 0.0 if s > 0.0 else PI, func() -> void:
 				for e: Array in [[-1.55, 1.55, 4.10, 4.15], [-1.55, 1.55, 4.81, 4.86], [-1.55, -1.49, 4.10, 4.86], [1.49, 1.55, 4.10, 4.86]]:
-					bx("flat", e[0], e[1], e[2], e[3], 0.08, 0.09, GOLD)
+					bx("flat", e[0], e[1], e[2], e[3], 0.08, 0.09, FAIR_GOLD)
 				words("河 口 庙 会" if s > 0.0 else "人 寿 年 丰", Vector3(0, 4.48, 0.10), 0.0122, Color("#f3cf7a"), 70.0)
 				for q: Array in [[-2.25, "天南地北都是客"], [2.25, "春去秋来又一年"]]:
 					var t := ""
@@ -414,8 +414,8 @@ func _mast() -> void:
 			bx("stone", s * 0.28 - 0.10, s * 0.28 + 0.10, 0.7, 2.3, -0.2, 0.2)
 		cyl("c", Vector3(0, 0.7, 0), 0.17, 0.08, top - 1.1, 10, PILLAR)
 		for y: float in [2.0, 6.0, 10.0, 14.0]:
-			cyl("c", Vector3(0, y, 0), 0.185, 0.185, 0.10, 10, GOLD)
-		lathe(Vector3(0, top - 0.5, 0), [[0.10, 0.0], [0.24, 0.10], [0.24, 0.16], [0.10, 0.24], [0.16, 0.38], [0.02, 0.62]], GOLD, 10, "shiny")
+			cyl("c", Vector3(0, y, 0), 0.185, 0.185, 0.10, 10, FAIR_GOLD)
+		lathe(Vector3(0, top - 0.5, 0), [[0.10, 0.0], [0.24, 0.10], [0.24, 0.16], [0.10, 0.24], [0.16, 0.38], [0.02, 0.62]], FAIR_GOLD, 10, "shiny")
 		b(-1.25, 1.25, top - 1.25, top - 1.13, -0.06, 0.06, PILLAR)
 		rod([Vector3(0, top - 0.55, 0), Vector3(1.2, top - 1.1, 0)], 0.02, IRON, 4)
 		rod([Vector3(0, top - 0.55, 0), Vector3(-1.2, top - 1.1, 0)], 0.02, IRON, 4)
@@ -503,7 +503,7 @@ func _booth(w: float, cols: Array, skirt: Color, name_: String, h := 2.45) -> vo
 	bx("wood", -w * 0.5 + 0.1, w * 0.5 - 0.1, 0.05, 0.74, -0.74, -0.70)
 	b(-0.62, 0.62, h + 0.10, h + 0.50, 0.24, 0.28, Color("#8c2f2b"))
 	for y: float in [h + 0.12, h + 0.46]:
-		bx("flat", -0.60, 0.60, y, y + 0.015, 0.28, 0.285, GOLD)
+		bx("flat", -0.60, 0.60, y, y + 0.015, 0.28, 0.285, FAIR_GOLD)
 	words(name_, Vector3(0, h + 0.30, 0.295), 0.0078, Color("#f3cf7a"), 45.0)
 	red_lamp(Vector3(w * 0.5 - 0.1, h, 0.24), 0.8)
 	_add_lamp(Vector3(0, h - 0.35, -0.2), Color(1.0, 0.76, 0.46), 4.6, 1.25, 0.0)
@@ -579,7 +579,7 @@ func _monkey_king(p: Vector3) -> void:
 	lathe(p + Vector3(0, 0.31, 0), [[0.075, 0.0], [0.05, 0.05], [0.055, 0.15], [0.02, 0.18]], Color("#e6b84a"), 8)
 	ell(p + Vector3(0, 0.55, 0), Vector3(0.058, 0.060, 0.052), Color("#a8622f"), 8, 6)
 	ell(p + Vector3(0, 0.545, 0.022), Vector3(0.040, 0.046, 0.036), Color("#f3c9a0"), 7, 5)
-	cyl("c", p + Vector3(0, 0.585, 0), 0.062, 0.05, 0.03, 8, GOLD)
+	cyl("c", p + Vector3(0, 0.585, 0), 0.062, 0.05, 0.03, 8, FAIR_GOLD)
 	rod([p + Vector3(-0.19, 0.47, 0.07), p + Vector3(0.19, 0.54, 0.05)], 0.010, Color("#c8382e"), 4)
 
 
@@ -589,7 +589,7 @@ func _dough_doll(p: Vector3, i: int) -> void:
 	lathe(p + Vector3(0, 0.12, 0), [[0.07, 0.0], [0.04, 0.13], [0.02, 0.15]], c, 7)
 	ell(p + Vector3(0, 0.31, 0), Vector3(0.042, 0.045, 0.04), Color("#f3d6bd"), 7, 5)
 	ell(p + Vector3(0, 0.33, -0.010), Vector3(0.045, 0.042, 0.042), Color("#1f1b20"), 6, 4)
-	ell(p + Vector3(0, 0.375, 0), Vector3(0.03, 0.02, 0.02), GOLD, 5, 3)
+	ell(p + Vector3(0, 0.375, 0), Vector3(0.03, 0.02, 0.02), FAIR_GOLD, 5, 3)
 
 
 ## 风车、面具、拨浪鼓：后头竖一面竹架子，风车插满了，自己转
@@ -610,11 +610,11 @@ func _pinwheel_stall() -> void:
 			for i in 4:
 				ell(Vector3(-0.95 + i * 0.22, 0.90, -0.5 + 0.1 * (i % 2)), Vector3.ONE * 0.10, [Color("#d9485f"), Color("#e6b84a"), Color("#5a86b8"), Color("#2e8b7a")][i], 9, 6))
 		for i in 9:
-			_pinwheel(Vector3(-0.96 + (i % 5) * 0.48 + (0.24 if i > 4 else 0.0), 1.98 + 0.46 * (i / 5), -1.0), i, 0.20)
+			_fair_pinwheel(Vector3(-0.96 + (i % 5) * 0.48 + (0.24 if i > 4 else 0.0), 1.98 + 0.46 * (i / 5), -1.0), i, 0.20)
 		for i in 4:
 			var x := -0.9 + i * 0.3
 			rod([Vector3(x, 0.8, -0.22), Vector3(x, 1.28 + 0.08 * (i % 2), -0.16)], 0.008, WOOD_L, 3)
-			_pinwheel(Vector3(x, 1.28 + 0.08 * (i % 2), -0.14), i + 3, 0.17))
+			_fair_pinwheel(Vector3(x, 1.28 + 0.08 * (i % 2), -0.14), i + 3, 0.17))
 
 
 func _opera_mask(p: Vector3, i: int) -> void:
@@ -622,13 +622,13 @@ func _opera_mask(p: Vector3, i: int) -> void:
 	ell(p, Vector3(0.15, 0.19, 0.06), c, 10, 7)
 	for s: float in [-1.0, 1.0]:
 		ell(p + Vector3(s * 0.06, 0.03, 0.05), Vector3(0.034, 0.024, 0.012), Color("#f4efe4") if i == 4 else Color("#1f1b20"), 7, 4, "flat")
-		r(p + Vector3(s * 0.065, 0.09, 0.045), Vector3(0.08, 0.022, 0.008), 0.0, 0.0, s * 0.45, GOLD if i == 4 else Color("#1f1b20"), "flat")
+		r(p + Vector3(s * 0.065, 0.09, 0.045), Vector3(0.08, 0.022, 0.008), 0.0, 0.0, s * 0.45, FAIR_GOLD if i == 4 else Color("#1f1b20"), "flat")
 	r(p + Vector3(0, 0.0, 0.06), Vector3(0.02, 0.10, 0.012), 0.0, 0.0, 0.0, Color("#f4efe4"), "flat")
 	r(p + Vector3(0, -0.10, 0.045), Vector3(0.09, 0.022, 0.008), 0.0, 0.0, 0.0, Color("#7d1f22"), "flat")
 
 
 ## 会转的风车。一只一个节点，所以走远了就不画；转在 tick 里
-func _pinwheel(p: Vector3, i: int, rad: float) -> void:
+func _fair_pinwheel(p: Vector3, i: int, rad: float) -> void:
 	nested(func() -> void:
 		var cols := [Color("#d9485f"), Color("#2e8b7a"), Color("#e6b84a"), Color("#5a86b8"), Color("#efe6d2")]
 		for k in 4:
@@ -666,7 +666,7 @@ func _ring_toss() -> void:
 		var z0 := -1.35
 		bx("flat", -1.95, 1.95, 0.017, 0.028, z0, 0.55, Color("#a83a38"))
 		for q: Array in [[-1.95, 1.95, z0, z0 + 0.09], [-1.95, 1.95, 0.46, 0.55], [-1.95, -1.86, z0, 0.55], [1.86, 1.95, z0, 0.55]]:
-			bx("flat", q[0], q[1], 0.028, 0.032, q[2], q[3], GOLD)
+			bx("flat", q[0], q[1], 0.028, 0.032, q[2], q[3], FAIR_GOLD)
 		for x: float in [-1.95, 0.0, 1.95]:
 			rod([Vector3(x, 0, 0.95), Vector3(x, 0.46, 0.95)], 0.022, WOOD_L, 5)
 		for x: float in [-1.95, 0.0]:
@@ -681,7 +681,7 @@ func _ring_toss() -> void:
 			_basin(Vector3(-1.35, 0.03, -0.62), 0.22, Color("#eef1ec"))
 			_basin(Vector3(-0.78, 0.03, -0.50), 0.19, Color("#f0cdd0"))
 			for q: Array in [[-1.20, 0.05], [0.55, -0.35], [1.35, 0.25], [-0.2, 0.75]]:
-				_hoop(Vector3(q[0], 0.045, q[1]), 0.17, Color("#d2b06a")))
+				_fair_hoop(Vector3(q[0], 0.045, q[1]), 0.17, Color("#d2b06a")))
 		prop("vase_old", Vector3(0.05, 0.03, -0.85), 0.0, 1.5)
 		for s: float in [-1.0, 1.0]:
 			rod([Vector3(s * 0.95, 0, z0 - 0.12), Vector3(s * 0.95, 2.1, z0 - 0.12)], 0.025, WOOD_L, 5)
@@ -689,12 +689,12 @@ func _ring_toss() -> void:
 		words("套 圈", Vector3(0, 1.78, z0 - 0.09), 0.0110, Color("#a83a38"), 45.0)
 		b(1.55, 2.0, 0.0, 0.5, 1.15, 1.6, Color("#a5855a"))
 		for i in 6:
-			_hoop(Vector3(1.78, 0.52 + i * 0.022, 1.37), 0.17, Color("#d2b06a") if i % 2 else Color("#b8483e"))
+			_fair_hoop(Vector3(1.78, 0.52 + i * 0.022, 1.37), 0.17, Color("#d2b06a") if i % 2 else Color("#b8483e"))
 		solid(-2.0, 2.0, z0 - 0.15, 1.0, 0.45)
 		solid(1.5, 2.05, 1.1, 1.65, 0.6))
 
 
-func _hoop(p: Vector3, rad: float, col: Color) -> void:
+func _fair_hoop(p: Vector3, rad: float, col: Color) -> void:
 	var pts: Array = []
 	for i in 11:
 		pts.append(p + Vector3(cos(TAU * i / 10.0) * rad, 0, sin(TAU * i / 10.0) * rad))
@@ -825,7 +825,7 @@ func hang_wall(w: Dictionary, k: int) -> bool:
 						prism(arc(0, 0, 0.46, 0.46, 20, 0.0, TAU - 0.3), 0.17, 0.176, EAVE_G, Transform3D.IDENTITY, "flat")
 						for q in 4:
 							r(Vector3(0, 0, 0.185), Vector3(0.88, 0.035, 0.015), 0.0, 0.0, PI * q / 4.0, CAP)
-						prism(arc(0, 0, 0.14, 0.14, 12, 0.0, TAU - 0.5), 0.19, 0.20, GOLD, Transform3D.IDENTITY, "flat")))
+						prism(arc(0, 0, 0.14, 0.14, 12, 0.0, TAU - 0.5), 0.19, 0.20, FAIR_GOLD, Transform3D.IDENTITY, "flat")))
 	return true
 
 
@@ -834,9 +834,9 @@ func _peep_show() -> void:
 	stand(-117.5, 59.4, 1.0, 0.0, func() -> void:
 		legs(-0.95, 0.95, -0.55, -0.05, 0.62, 0.04, OLDWOOD)
 		b(-1.0, 1.0, 0.62, 1.42, -0.60, 0.0, Color("#9c2f2a"))
-		b(-1.06, 1.06, 1.42, 1.50, -0.66, 0.06, GOLD.darkened(0.1))
+		b(-1.06, 1.06, 1.42, 1.50, -0.66, 0.06, FAIR_GOLD.darkened(0.1))
 		b(-0.82, 0.82, 1.50, 2.42, -0.44, -0.16, Color("#27566a"))
-		b(-0.90, 0.90, 2.42, 2.50, -0.48, -0.10, GOLD.darkened(0.1))
+		b(-0.90, 0.90, 2.42, 2.50, -0.48, -0.10, FAIR_GOLD.darkened(0.1))
 		upturned_lid(0.0, 2.50, -0.30)
 		for s: float in [1.0, -1.0]:
 			at(Vector3(0, 0, -0.30), 0.0 if s > 0.0 else PI, func() -> void:
@@ -849,7 +849,7 @@ func _peep_show() -> void:
 				prism(arc(0.42, 2.16, 0.10, 0.10, 14, 0.0, TAU - 0.4), 0.146, 0.151, Color("#d9583e"), Transform3D.IDENTITY, "flat"))
 		for i in 4:
 			var x := -0.72 + i * 0.48
-			cyl_out(Vector3(x, 1.08, 0.0), 0.13, 0.05, GOLD)
+			cyl_out(Vector3(x, 1.08, 0.0), 0.13, 0.05, FAIR_GOLD)
 			cyl_out(Vector3(x, 1.08, 0.05), 0.10, 0.004, Color("#1d171c"))
 		words("往里头瞧", Vector3(0, 0.80, 0.012), 0.0052, Color("#f3cf7a"), 30.0)
 		for x: float in [-0.93, 0.93]:

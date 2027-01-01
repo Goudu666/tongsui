@@ -2917,7 +2917,7 @@ things:
   - id: tw_flag
     name: 操场上的旗杆
     place: yard
-    at: [45.0, 50.5]
+    at: [50.2, 44.0]
     spots: [school_yard]
     does: [football, basketball, run, badminton, pingpong]
     work: [coach, teach]
@@ -2943,7 +2943,7 @@ things:
   - id: tw_bar
     name: 沙坑边的单杠
     place: yard
-    at: [51.5, 44.5]
+    at: [31.2, 42.7]
     does: [dance]
     deeds:
       - id: tn_bar_hang
@@ -3052,7 +3052,7 @@ things:
   - id: tw_mhoop
     name: 掉漆的篮球架
     place: middle_field
-    at: [99.0, 36.0]
+    at: [101.6, 36.0]
     spots: [middle_yard]
     does: [basketball, football, badminton]
     work: [coach]
@@ -5281,7 +5281,7 @@ things:
   - id: tw_rods
     name: 架着的钓竿
     place: bank_w
-    at: [-43.9, 9.6]
+    at: [-47.9, 9.6]
     spots: [river_fish]
     acts: [fish]
     deeds:
@@ -6674,7 +6674,7 @@ things:
   - id: tw_pk_cotton
     name: 公园门口的棉花糖
     place: park_gate
-    at: [-87.6, -41.0]
+    at: [-84.8, -42.9]
     does: [cook]
     work: [shop]
     hires: [shop]
@@ -6792,8 +6792,8 @@ things:
   - id: tw_pk_bench
     name: 湖边的长椅
     place: lake_path
-    at: [-88.2, -45.0]
-    seat: [-88.2, -45.0, 0.44, 270]
+    at: [-88.6, -49.3]
+    seat: [-88.56, -48.86, 0.60, 292]
     spots: [lake_bench]
     does: [read, guitar, paint, photo, visit]
     work: [art]
@@ -6855,7 +6855,7 @@ things:
   - id: tw_pk_pond
     name: 荷塘的木台子
     place: bloom_pond
-    at: [-112.6, -49.6]
+    at: [-109.7, -48.6]
     spots: [bloom_deck]
     does: [paint, photo]
     acts: [bloom_look, wait_sit]
@@ -7029,7 +7029,7 @@ things:
   - id: tw_bl_cart
     name: 花堤口的花车
     place: bloom_lane
-    at: [-79.6, -21.4]
+    at: [-76.5, -21.0]
     spots: [bloom_cart]
     does: [grow, paint]
     work: [shop]
@@ -7092,7 +7092,7 @@ things:
   - id: tw_bl_swing
     name: 花田里的秋千
     place: bloom_field
-    at: [-117.5, -19.4]
+    at: [-116.6, -18.0]
     spots: [bloom_swing]
     does: [photo, sing]
     acts: [swing_sit]
@@ -7179,7 +7179,7 @@ things:
   - id: tw_bl_boat
     name: 泊着的旧木船
     place: bay_boat
-    at: [-105.0, -17.6]
+    at: [-101.5, -16.0]
     spots: [bay_boat, bay_bench]
     does: [guitar, huqin, photo]
     work: [craft]

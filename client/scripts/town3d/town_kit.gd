@@ -11,7 +11,7 @@ const REACH := {"touch": 22.0, "hull": 15.0, "flat": 25.0, "chalk": 25.0}   ## �
 const SHY := 25.0                         ## tier = 1 的细碎（盆、桶、瓶子）、贴在墙上的薄片多远以外不画
 const HIGH := 2.7                         ## 比这高的（米）另算一层
 const LINE := 8.0                         ## 描边最吃面，格子再小一号
-const WIDE := 48.0                        ## 天边那一圈：格子放大
+const FAR_CELL := 48.0                        ## 天边那一圈：格子放大
 const BOOK := preload("res://shaders/3d/town_surface.gdshader")
 const CLOTH := preload("res://shaders/3d/town_cloth.gdshader")
 
@@ -290,7 +290,7 @@ func _lay(key: String, mesh: Mesh, far: int) -> void:
 	if away:
 		far = 3
 	var c := frame * mesh.get_aabb().get_center()
-	var cell: float = (LINE if key == "hull" else [FINE, FINE, FINE, WIDE][far])
+	var cell: float = (LINE if key == "hull" else [FINE, FINE, FINE, FAR_CELL][far])
 	var high := 1 if (far == 0 or far == 2) and key != "shade" and c.y > HIGH else 0      # 房顶、楼上单出一件：院墙后头只露出个房顶的，底下就不用画
 	var id := [floori(c.x / cell), floori(c.z / cell), key, far, ",".join(PackedStringArray(when)), high]
 	if not _bulk.has(id):

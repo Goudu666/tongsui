@@ -123,7 +123,10 @@ func _side(s: int) -> void:
 					lightbox(x, 1.62, 0.0, i + (3 if s > 0 else 0), 3.3, 1.7)
 			if i < DOORS - 1:
 				bx("c", x - DOOR * 0.5 - 0.03, x - DOOR * 0.5 + 0.03, 0.02, 3.18, 0.0, 0.03, Color("#b9b2a6")))
-	hit(WEST - 30.0, EAST + 30.0, PIT, SPRING + 2.0, BACK, BACK + 0.4)
+	hit(WEST, EAST, PIT, SPRING + 2.0, BACK, BACK + 0.4)
+	# 两头进了洞的那截只到站厅地板底下：站厅就在东头洞的上面，墙再高就横在厅里，看不见，从街上下来直着走会顶住
+	for e: Array in [[WEST - 30.0, WEST], [EAST, EAST + 30.0]]:
+		hit(e[0], e[1], PIT, HALL - 0.5, BACK, BACK + 0.4)
 	for e: Array in [[WEST - TUBE, WEST], [EAST, EAST + TUBE]]:
 		tunnel(e[0], e[1])
 	# 两头的洞口：一圈厚边，里头黑下去

@@ -23,6 +23,7 @@ var away := 1.0                   ## 远近倍数（菜单里调）
 var pull := 1.0                   ## 这会儿拉近到几成
 var close := false                ## 贴得太近，人先不画
 var fixed := {}                   ## 不跟人，停在一处看（栏杆那一处）：{eye, at}
+var boxed := false                 ## 人在地铁车厢里：横着站也转到顺着车厢看
 var posts: Array = []             ## 街上的树干、灯杆：[脚下, 多粗（半径）]，walk.gd 换块的时候给
 var turned := 0.0                 ## 上一秒自己转了多少（量「急转」用）
 var _free := 9.0
@@ -185,7 +186,7 @@ func track(w: Node3D, delta: float, held := false, ta := Vector3.INF) -> void:
 	# 站住做事：贴着墙、贴着东西站，镜头挤得看不见人，就慢慢转到宽敞的那一边
 	if w.pace > 0.4:
 		_aim = INF
-	elif _aim == INF and not (w.working as Dictionary).is_empty() and _free > HOLD and free * _d < CRAMPED:
+	elif _aim == INF and (boxed or not (w.working as Dictionary).is_empty()) and _free > HOLD and free * _d < CRAMPED:
 		var best := free * _d + 0.6
 		for i in range(1, 16):
 			var a := wrapf(i * TAU / 16.0, -PI, PI)

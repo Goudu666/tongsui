@@ -239,7 +239,7 @@ func _station_back(h: float) -> void:
 		bx("stone", sg[0], sg[1], 0.9, 0.98, 0.0, 0.09)
 	bx("ivory", -ST_L * 0.5 - 0.25, ST_L * 0.5 + 0.25, h - 0.1, h + 0.06, 0.0, 0.42)
 	for q: Array in [[-3.2, "出 站 口"], [3.2, "候 车 室"]]:
-		bx("enamel", float(q[0]) - 0.9, float(q[0]) + 0.9, 2.82, 3.20, 0.02, 0.07, Color("#2f6b4c"))
+		bx(panel(), float(q[0]) - 0.9, float(q[0]) + 0.9, 2.82, 3.20, 0.02, 0.07, Color("#2f6b4c"))
 		words(q[1], Vector3(q[0], 3.01, 0.08), 0.0066, Color("#ffe9a8"), 36.0)
 	# 挑檐：铸铁的花牛腿托着，檐口一排木头花边
 	var y := 3.75

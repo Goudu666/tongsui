@@ -1,8 +1,8 @@
 extends SceneTree
 ## 全 3D 那片街的截图和账（docs/TOWN3D.md）。
 ##   xvfb-run -a godot --path client -s ../tools/shots/town.gd --resolution 1280x720 -- --spec=某.json --out=某目录 [--phone] [--bare] [--empty] [--count]
-## spec 是一张单子：{"area": "hepan", "era": "now", "minute": 600, "season": "summer", "weather": "", "shots": [{"name": , "at": [x, y], "yaw": 往东为正的度数, "who": "mei:childhood", "pitch": 5, "high": 米, "back": 米, "minute": , "to": [x, y]}]}
-## 位置都用总平面图的坐标（y 往北）。写了 to 就朝那一点看。--bare 不放主角，--empty 不放街坊，--count 数哪种料多少面
+## spec 是一张单子：{"area": "hepan", "era": "now", "minute": 600, "season": "summer", "weather": "", "shots": [{"name": , "at": [x, y], "yaw": 往东为正的度数, "who": "mei:childhood", "pitch": 5, "high": 米, "back": 米, "minute": , "to": [x, y]}], "mate": "heng:young"}
+## 位置都用总平面图的坐标（y 往北）。写了 to 就朝那一点看。写了 mate 就再站一个人，和主角并肩（单子上写一回，或者哪一张自己写）。--bare 不放主角，--empty 不放街坊，--count 数哪种料多少面
 
 const Town := preload("res://scripts/town3d/town3d.gd")
 const Air := preload("res://scripts/town3d/town_air3d.gd")
@@ -74,22 +74,25 @@ func _run() -> void:
 			yaw = atan2(float(s.to[0]) - float(s.at[0]), float(s.to[1]) - float(s.at[1]))
 		for f: Node3D in folks.values():
 			f.visible = false
-		if not bare and who != "none":
-			if not folks.has(who):
-				var f := Figure.new()
-				air.world.add_child(f)
-				f.build(who.get_slice(":", 0), who.get_slice(":", 1), {"season": str(spec.get("season", "summer"))})
-				f.set_process(false)
-				f.scale = Vector3.ONE * 1.3
-				folks[who] = f
-				air.figures.append(f)
-			var f: Node3D = folks[who]
+		var mate := str(s.get("mate", spec.get("mate", "")))
+		for q: Array in [] if bare else [[who, 0.0], [mate, 0.95]]:      # [谁, 往右站开多少]
+			if q[0] == "none" or q[0] == "":
+				continue
+			if not folks.has(q[0]):
+				var made := Figure.new()
+				air.world.add_child(made)
+				made.build(str(q[0]).get_slice(":", 0), str(q[0]).get_slice(":", 1), {"season": str(spec.get("season", "summer"))})
+				made.set_process(false)
+				made.scale = Vector3.ONE * 1.3
+				folks[q[0]] = made
+				air.figures.append(made)
+			var f: Node3D = folks[q[0]]
 			f.visible = true
-			f.position = me
+			f.position = me + Vector3(cos(yaw), 0, sin(yaw)) * float(q[1])
 			f.walking = bool(s.get("walk", true))
 			f.heading = 0.0
 			f.place = {"yaw": 0.0}
-			f.phase = 0.12
+			f.phase = 0.12 + float(q[1]) * 0.5
 			for i in 12:
 				f.animate(0.05)
 			f.rotation.y = PI - yaw + deg_to_rad(float(s.get("turn", 0.0)))

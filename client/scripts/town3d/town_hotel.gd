@@ -254,7 +254,9 @@ func _trade_front(w: float, h: float) -> void:
 			for s: float in [-1.0, 1.0]:
 				bx("enamel", s * 1.23 - 0.58, s * 1.23 + 0.58, 0.0, 0.62, -0.10, 0.04, c)
 				bx("wood", s * 1.23 - 0.62, s * 1.23 + 0.62, 0.62, 0.68, -0.4, 0.10)
-			bx("enamel", -2.0, 2.0, 2.86, 3.40, 0.04, 0.16, c)
+			bx(panel(), -2.0, 2.0, 2.86, 3.40, 0.04, 0.16, c)
+			if now():
+				halo(Vector3(0, 3.13, 0.4), 1.3, c.lightened(0.3), 0.3)
 			words(names[k], Vector3(0, 3.13, 0.18), 0.0098, Color("#fff3d0"), 75.0)
 			bx("stone", -0.62, 0.62, 0.0, 0.07, -0.2, 0.3)
 			_tube_light(0.0, 2.5, -0.8, 6.0, 1.3, 0.6)
@@ -344,7 +346,7 @@ func _villa_shops(w: float) -> void:
 				bx("enamel", e[0], e[1], 0.1, 2.5, 0.12, 0.18, c.darkened(0.15))
 			bx("lamp", -1.3, 0.24, 2.36, 2.44, 0.12, 0.18, Color("#fff0cc"))
 			bx("wood", -1.44, 0.38, 0.64, 0.72, 0.10, 0.34)
-			bx("enamel", -1.5, 1.5, 2.58, 3.05, 0.10, 0.22, c.darkened(0.2))
+			bx(panel(), -1.5, 1.5, 2.58, 3.05, 0.10, 0.22, c.darkened(0.2))
 			words(q[2], Vector3(0, 2.82, 0.24), 0.0092, Color("#fff3d0"), 70.0)
 			_awning(-1.55, 1.55, 3.10, 0.10, 0.85, c.lightened(0.1), Color("#f4eee1"))
 			_add_lamp(Vector3(0, 2.2, 0.9), Color(1.0, 0.82, 0.55), 5.5, 1.2, 0.4)

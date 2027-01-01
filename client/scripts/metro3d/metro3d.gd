@@ -34,12 +34,19 @@ const LINE_2 := {"名": "二号线", "色": "#0FA594", "站": [
 	{"id": "m_daxue", "名": "大学", "拼音": "DA XUE", "画": "年画", "出口": [{"字": "A", "到": "大学门口"}, {"字": "B", "到": "银杏道"}]},
 ]}
 
-const SPEED := 14.0                ## 车开多快（米每秒）
-const PUSH := 1.7                  ## 起步、刹车多猛
 const AWAY := 58.0                 ## 站退出去这么远就看不见了，换成一直跑的隧道
-const STAY := 16.0                 ## 开着门等多久
-const EMPTY := 9.0                 ## 两趟车当中空多久
-const RIDE := 5.0                  ## 隧道里匀速跑几秒
+const EMPTY := 4.0                 ## 两趟车当中空多久
+# 一趟车的钟。和报站、进站声对过（client/audio/town.json 的 metro），要改两边一起改
+const SEEN := 9.5                  ## 从听见广播起，几秒车头露出来
+const STOP := 15.1                 ## 停稳
+const OPEN := 16.0                 ## 开门
+const SHUT := 28.5                 ## 关门
+const GO := 30.5                   ## 开走
+const GONE := 41.0                 ## 走没了
+const TRIP := 24.0                 ## 坐一站几秒，头上 UP 秒加速，末了 DOWN 秒减速
+const UP := 7.0
+const DOWN := 7.5
+const ROAD := 234.0                ## 一站多长（米）：得是 4.5 的整数倍，隧道的花纹才接得上
 
 var hall := Hall.new()
 var car := Car.new()
@@ -50,9 +57,10 @@ var riders := Folk.new()            ## 车上的几位
 var line := {}
 var at := 0                        ## 眼下是第几站
 var side := 1                      ## 这一趟停哪一侧：1 南边往后一站开，-1 北边往前一站开
-var state := "empty"               ## empty 没车 / in 进站 / open 开着门 / shut 关着门 / out 出站 / ride 在隧道里 / slow 到站减速
-var clock := 0.0                   ## 这一段走了几秒
+var state := "empty"               ## empty 没车 / in 听见了，正在来 / open 停着 / out 开走，没带主角 / ride 带着主角在路上
+var clock := 0.0                   ## empty 空了几秒；ride 开出来几秒；别的是这一趟走到第几秒，照上头那张钟
 var aboard := false
+var sound: Node = null             ## 报站和进站声（audio/metro_sound.gd），用 listen() 接上；没有也照样走
 var running := true                ## 关了车就不来（截图、考试用）
 
 var _hit_station := StaticBody3D.new()
@@ -65,7 +73,10 @@ var _t := 0.0
 var _me := Vector3.ZERO
 var _speed := 0.0
 var _gone := 0.0                   ## 这一趟开出去多少米
+var _told := false                 ## 「到了」换上没有
 var _was_out := -1
+var _was_gate := false
+var _places := {}
 var _paint := ""
 
 
@@ -245,15 +256,15 @@ func _line_maps() -> void:
 		l.text = " ".join(row)
 
 
-## 车里的走字屏。d：0 眼下在站里，1 / -1 正往哪边开
-func _say_next(d: int) -> void:
+## 车里的走字屏。d：0 眼下在站里，1 / -1 正往哪边开；soon：站牌已经换成下一站了，人还在路上
+func _say_next(d: int, soon := false) -> void:
 	for q: Array in car.boards:
 		var l: Label3D = q[0]
 		if str(q[1]) == "dest":
 			var all: Array = line["站"]
 			l.text = str(all[-1 if side > 0 else 0]["名"])
 		else:
-			l.text = "%s到了" % stop_now()["名"] if d == 0 else "下一站  %s" % _near_stop(d).get("名", "")
+			l.text = "下一站  %s" % stop_now()["名"] if soon else "%s到了" % stop_now()["名"] if d == 0 else "下一站  %s" % _near_stop(d).get("名", "")
 
 
 func _repaint(what: String) -> void:
@@ -277,7 +288,7 @@ func _park(s: int, open: bool) -> void:
 	car.rotation.y = 0.0 if s > 0 else PI
 	_slide_train(0.0)
 	tube.rotation.y = car.rotation.y
-	tube.position = Vector3.ZERO if s > 0 else Vector3(Hall.WEST + Hall.EAST, 0, 0)
+	tube.position = Vector3.ZERO if s > 0 else Vector3(-22.5, 0, 0)      # 4.5 的整数倍，花纹才接得上
 	_doors(1.0 if open else 0.0)
 	_lock(open)
 	_say_next(0)
@@ -317,78 +328,92 @@ func _train(delta: float) -> void:
 	match state:
 		"empty":
 			if clock > EMPTY:
-				var s := -side
-				if _near_stop(s).is_empty():      # 到头的那一侧没有车
-					s = -s
-				_park(s, false)
-				car.visible = true
-				_go("in")
-				_slide_train(-side * 100.0)
+				# 人在站台上就来 TA 跟前这一侧的，不在就两边轮着来
+				_come((1 if _me.z > 0.0 else -1) if _me.y < 1.0 and absf(_me.z) > 1.0 and absf(_me.z) < Hall.EDGE else -side)
 		"in":
-			var t := maxf(0.0, 8.0 - clock)
-			_slide_train(-side * 0.5 * 2.9 * t * t)
-			if t <= 0.0:
-				_go("open")
+			car.visible = clock >= SEEN - 0.3
+			_slide_train(-side * 90.0 * pow(1.0 - clampf((clock - SEEN) / (STOP - SEEN), 0.0, 1.0), 2.0))
+			if clock >= STOP:
+				state = "open"
 		"open":
-			_doors(clampf(clock - 0.5, 0.0, 1.0) if clock < STAY - 1.2 else clampf(STAY - clock, 0.0, 1.0))
-			if clock < STAY and clock > 0.9 and ways.docked == 0:
+			_doors(clampf((clock - OPEN) / 0.9, 0.0, 1.0) if clock < SHUT else clampf(SHUT + 0.9 - clock, 0.0, 1.0))
+			if clock > OPEN + 0.5 and clock < SHUT and ways.docked == 0:
 				_lock(true)
-			if clock >= STAY:
+			if clock >= SHUT - 0.1 and ways.docked != 0:
 				if _in_doorway(_me):      # 有人站在门当中，再等等
-					clock = STAY - 1.6
-					return
-				_lock(false)
-				_doors(0.0)
-				aboard = inside(_me)
-				_go("shut")
-		"shut":
-			if clock > 1.0:
+					clock = SHUT - 0.3
+					if sound != null:
+						sound.t = clock
+				elif clock >= SHUT:
+					_lock(false)
+			if clock >= GO:
 				_gone = 0.0
-				_speed = 0.0
-				_go("out")
-				if aboard:
-					_freeze(true)
-					_say_next(side)
-					boarded.emit(_near_stop(side))
+				aboard = inside(_me)
+				if not aboard:
+					state = "out"
+					return
+				_go("ride")
+				_freeze(true)
+				_say_next(side)
+				if sound != null:
+					sound.ride(_block(_near_stop(side)), TRIP)
+				boarded.emit(_near_stop(side))
 		"out":
-			_speed = minf(SPEED, _speed + PUSH * delta)
-			_gone += _speed * delta
-			if aboard:
-				hall.position.x = -side * _gone
-				_run()
-				if _gone > AWAY:
-					hall.visible = false
-					tube.visible = true
-					_go("ride")
-			else:
-				_slide_train(side * _gone)
-				if _gone > 120.0:
-					car.visible = false
-					_go("empty")
+			_slide_train(side * 100.0 * pow(clampf((clock - GO) / (GONE - GO), 0.0, 1.0), 2.0))
+			if clock >= GONE:
+				car.visible = false
+				_go("empty")
 		"ride":
-			_gone += _speed * delta
-			_run()
-			# 花纹要接得上：隧道九米一个样，等跑到对得上的那一点再把下一站推出来
-			if clock > RIDE and fposmod(_gone + AWAY, 9.0) < _speed * delta * 1.01:
-				arrive_at(at + side)
-				_say_next(0)
-				hall.visible = true
-				tube.visible = false
-				_gone = -AWAY
-				_go("slow")
-		"slow":      # 剩多远就该多慢
-			_speed = minf(_speed, sqrt(maxf(0.02, 2.0 * PUSH * -_gone)))
-			_gone = minf(0.0, _gone + _speed * delta)
-			hall.position.x = -side * _gone
-			_run()
-			if _gone > -0.01:
-				hall.position.x = 0.0
-				_speed = 0.0
-				_freeze(false)
-				_run()
-				aboard = false
-				_go("open")
-				arrived.emit(stop_now())
+			_riding()
+
+
+## 来一趟停 s 那一侧的。到头的那一侧没有车
+func _come(s: int) -> void:
+	if _near_stop(s).is_empty():
+		s = -s
+	_park(s, false)
+	_go("in")
+	_slide_train(-side * 90.0)
+	if sound != null:
+		_places["track"] = [Vector3(Car.car_x(1) - side * 60.0, 1.0, side * Car.MID), Vector3(Car.car_x(1) + side * 60.0, 1.0, side * Car.MID)]
+		sound.come(_block((line["站"] as Array)[-1 if side > 0 else 0]))
+
+
+## 开出来多远只看几秒，快慢一条线：慢慢起来，平着跑，慢慢停
+func _riding() -> void:
+	var top := ROAD / (TRIP - (UP + DOWN) * 0.5)
+	var ease_ := func(x: float) -> float: return x * x * x - x * x * x * x * 0.5
+	_speed = top * smoothstep(0.0, UP, clock) * (1.0 - smoothstep(TRIP - DOWN, TRIP, clock))
+	var done: float = top * (UP * ease_.call(minf(clock / UP, 1.0)) + maxf(0.0, clock - UP))
+	var rest: float = top * (DOWN * ease_.call(clampf((TRIP - clock) / DOWN, 0.0, 1.0)) + maxf(0.0, TRIP - DOWN - clock))
+	if clock < TRIP * 0.5:
+		_gone = done
+	else:
+		if _gone > 0.0:
+			arrive_at(at + side)      # 下一站的牌子趁看不见的时候换好
+			_say_next(0, true)
+		if clock >= TRIP - 4.0 and not _told:
+			_told = true
+			_say_next(0)
+		_gone = -rest
+	hall.visible = absf(_gone) < AWAY
+	tube.visible = not hall.visible
+	hall.position.x = -side * _gone
+	_run()
+	if clock >= TRIP:
+		hall.position.x = 0.0
+		_gone = 0.0
+		_speed = 0.0
+		_told = false
+		_freeze(false)
+		_run()
+		aboard = false
+		state = "open"
+		clock = STOP
+		if sound != null:
+			sound.stop = _block(stop_now())
+			sound.halt(_block((line["站"] as Array)[-1 if side > 0 else 0]))
+		arrived.emit(stop_now())
 
 
 func _run() -> void:
@@ -418,10 +443,33 @@ func _waits() -> void:
 			var n := _near_stop(s)
 			if n.is_empty():
 				(q[0] as Label3D).text = "本站终点"
-			elif s == side and state in ["in", "open", "shut"]:
+			elif s == side and (state == "open" or state == "in" and clock > SEEN):
 				(q[0] as Label3D).text = "往 %s  到站" % n["名"]
 			else:
 				(q[0] as Label3D).text = "往 %s  %d 分钟" % [n["名"], 2 if s == side else 1]
+
+
+# ---------------------------------------------------------------- 声音
+
+## 接上报站、进站声：p_sound 是 audio/metro_sound.gd，ears 是 audio/town_sound.gd。之后来车、上车、刷卡都由这边叫
+func listen(p_sound: Node, ears: Node) -> void:
+	sound = p_sound
+	_places = {
+		"track": [Vector3(-60, 1, Car.MID), Vector3(60, 1, Car.MID)],
+		"horns": [Vector3(Hall.door_x(1), 3.6, 0), Vector3(Hall.door_x(6), 3.6, 0), Vector3(Hall.TOP + 10.0, Hall.HALL + 3.4, 0)],
+		"gates": [Vector3(Hall.BAR, Hall.HALL + 1.2, 0)],
+	}
+	sound.setup(ears, _places, _block(stop_now()))
+	if state == "in" or state == "open":
+		_go("empty")
+		car.visible = false
+		_lock(false)
+		_doors(0.0)
+
+
+## 站的 id 去掉 m_ 就是那一块的名字
+func _block(s: Dictionary) -> String:
+	return str(s.get("id", "")).trim_prefix("m_")
 
 
 # ---------------------------------------------------------------- 每帧、出入口
@@ -443,6 +491,10 @@ func walk_to(delta: float, me: Vector3, eye := Vector3.INF) -> void:
 	if _tell < 0.0:
 		_tell = 1.0
 		_waits()
+	var g := absf(me.x - Hall.BAR) < 0.9 and me.y > Hall.HALL - 0.3 and absf(me.z) < 2.5 * Hall.LANE
+	if g and not _was_gate and sound != null:
+		sound.beep(Vector3(me.x, Hall.HALL + 1.2, me.z))
+	_was_gate = g
 	var k := gate_at(me)
 	if k != _was_out:
 		_was_out = k

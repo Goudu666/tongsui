@@ -93,11 +93,12 @@ func _run() -> void:
 		if s.has("eye"):
 			air.cam.look_at_from_position(Vector3(s.eye[0], s.eye[1], s.eye[2]), Vector3(s.look[0], s.look[1], s.look[2]), Vector3.UP)
 			air.eyes(Vector3(s.look[0], 0, s.look[2]), Vector3(float(s.look[0]) - float(s.eye[0]), 0, float(s.look[2]) - float(s.eye[2])).normalized())
-		if s.has("ride"):      # 关门以后过了几秒
+		if s.has("ride"):      # 开出来几秒
 			metro._park(tr, false)
 			metro._me = me
-			metro.aboard = true
-			metro._go("shut")
+			metro.state = "open"
+			metro.clock = metro.GO
+			metro._lock(true)
 			metro.running = true
 			for i in int(float(s.ride) * 30.0):
 				metro._train(1.0 / 30.0)

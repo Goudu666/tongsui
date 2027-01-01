@@ -234,7 +234,8 @@ func vault(x0: float, x1: float, z0: float, z1: float, y: float, rise: float, li
 			st.add_vertex(p[k])
 
 
-## 料名后头加 ~ 就不投影。自己另有着色器的料（tile）不走 set3d 那张表func ns(key: String) -> String:
+## 料名后头加 ~ 就不投影。自己另有着色器的料（tile）不走 set3d 那张表
+func ns(key: String) -> String:
 	return key + "~" if key in OWN else super.ns(key)
 
 

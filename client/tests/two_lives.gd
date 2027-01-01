@@ -37,6 +37,7 @@ const Box := preload("res://scripts/net/rules_box.gd")
 const LOOK := 0.1
 const STUCK := 150.0  ## 两边都不动这么久（现实里的秒）就算卡死
 
+var _mind_at := 0.0    ## 上回点「定个心思」是什么时候
 var bot := "qing"
 var solo := ""
 var codefile := ""
@@ -483,6 +484,11 @@ func _process(delta: float) -> void:
 	elif m.world != null and not m.after.on:
 		if _turn >= until:
 			_finish(true, "过到第 %d 天" % _turn)
+			return
+		if m.world.free_walk and m.focus.due() and m.focus.tag.is_visible_in_tree():      # 城里不自己递卡：点顶上亮着的「定个心思」
+			if _now() - _mind_at > think + 1.0:
+				_mind_at = _now()
+				m.focus.tag.pressed.emit()
 			return
 		if not m.focus.auto():  # 照着心思过的时候人不用动
 			_do_world()

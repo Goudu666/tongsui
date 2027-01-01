@@ -39,6 +39,7 @@ const TIPS := {
 	"goal": ["顶上那条是下一道关口：还有几个日子，差几分。", "goal"],
 	## 字按规则表现算（free_text，rules.yaml 的 growth.chosenWeight），这里只是没有那几岁时的兜底
 	"free": ["放了学的时间是你自己的。", "goal"],
+	"mind": ["顶上亮着的「定个心思」：点开挑一样，日子就照着它自己往下过，你接着逛。", "top"],
 	"hobby": ["点这儿，挑一样想做的，人就一直做下去。岁数停着等你。", "hobby"],
 	"auto": ["日子自己往下过，碰上事才停下来问你。想自己来，点一下地面。", "act"],
 }
@@ -442,6 +443,8 @@ func _first_times(world, w: Dictionary) -> void:
 	var state: String = main.dock.slot_state()
 	if state == "open":
 		want("walk")
+		if _done.has("walk") and world.get("free_walk") == true and main.focus.due() and main.focus.tag.visible:
+			want("mind")
 		if w.get("story") is Dictionary and not (w.story as Dictionary).is_empty() and _done.has("walk"):
 			want("story")
 		if _done.has("story"):

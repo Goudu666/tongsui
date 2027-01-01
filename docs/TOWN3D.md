@@ -121,4 +121,4 @@ xvfb-run -a godot --path client -s ../tools/shots/town.gd --resolution 960x540 -
 
 - 第 2 块往后都没铺，先是大块。
 - 屋里不能进。
-- 街坊站在原地忙，不会走动。
+- 街坊站在原地忙，不会走动；有人走近会抬头、让路（[MOTION.md](MOTION.md)「街坊」）。

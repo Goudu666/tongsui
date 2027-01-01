@@ -444,11 +444,12 @@ func pennants(a: Vector3, c: Vector3, sag: float, n: int, cols: Array = [Color("
 ## 绳上一溜灯泡（并在大块里的便宜货）
 func bulbs(a: Vector3, c: Vector3, sag: float, n: int, cols: Array = [Color("#ffd98a"), Color("#ffb46a"), Color("#fff0c4")]) -> void:
 	_wire(a, c, sag)
+	var cold: bool = era == "now"      # 换成白的小灯珠
 	for i in n:
 		var t := (i + 0.5) / n
 		var p := a.lerp(c, t) - Vector3(0, sag * 4.0 * t * (1.0 - t) + 0.05, 0)
-		ell(p, Vector3(0.045, 0.06, 0.045), cols[i % cols.size()], 6, 4, "glow")
-		halo(p, 0.26, Color(1.0, 0.78, 0.46), 0.45)
+		ell(p, Vector3(0.045, 0.06, 0.045), Color("#f4f8ff") if cold else cols[i % cols.size()], 6, 4, "glow")
+		halo(p, 0.26, Color(0.86, 0.93, 1.0) if cold else Color(1.0, 0.78, 0.46), 0.45)
 
 
 func _sky_strings() -> void:

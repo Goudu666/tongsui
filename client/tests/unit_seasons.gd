@@ -7,7 +7,11 @@ const SEASONS := ["spring", "summer", "autumn", "winter"]
 ## 夏天短打、冬天厚衣服，这几身一定要有；别的岁数平常那身就合适
 const MUST := ["mei_young_summer", "qing_young_summer", "mei_middle_summer", "qing_middle_summer", "mei_old_summer", "qing_old_summer",
 	"mei_childhood_autumn", "qing_childhood_autumn", "mei_childhood_winter", "qing_childhood_winter", "mei_young_winter", "qing_young_winter", "mei_middle_winter", "qing_middle_winter",
-	"folk_man_summer", "folk_worker_summer", "folk_grandpa_summer", "folk_aunt_summer", "folk_granny_summer", "folk_woman_winter", "folk_boy_winter", "folk_girl_winter"]
+	"folk_man_summer", "folk_worker_summer", "folk_grandpa_summer", "folk_aunt_summer", "folk_granny_summer", "folk_woman_winter", "folk_boy_winter", "folk_girl_winter",
+	# 街坊的「现在」（town_now.gd）
+	"folk_man_now", "folk_worker_now", "folk_uncle_now", "folk_grandpa_now", "folk_woman_now", "folk_aunt_now", "folk_granny_now", "folk_boy_now", "folk_girl_now",
+	"folk_man_now_summer", "folk_worker_now_summer", "folk_uncle_now_summer", "folk_grandpa_now_summer", "folk_woman_now_summer", "folk_aunt_now_summer",
+	"folk_man_now_winter", "folk_woman_now_winter", "folk_aunt_now_winter", "folk_grandpa_now_winter", "folk_boy_now_winter", "folk_girl_now_winter"]
 var bad := 0
 
 

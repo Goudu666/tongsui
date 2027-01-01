@@ -59,7 +59,7 @@ func _run() -> void:
 	if not OS.get_cmdline_user_args().has("--empty"):
 		crowd = preload("res://scripts/town3d/town_folk.gd").new()
 		air.world.add_child(crowd)
-		crowd.settle(str(spec.get("season", "summer")), town.area)
+		crowd.settle(str(spec.get("season", "summer")), town.area, str(spec.get("era", "old")))
 		for i in 30:
 			for f: Node3D in crowd.people:
 				f.animate(0.05)

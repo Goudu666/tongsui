@@ -323,13 +323,13 @@ static func outfit(id: String, season: String) -> String:
 	if season == "" or not humans:
 		return id
 	var means := season.get_slice("_", 0)
-	if means in ["rich", "poor"]:
+	if means in ["rich", "poor", "now"]:
 		season = season.trim_prefix(means).trim_prefix("_")
 		var own := "%s_%s" % [id, means]
 		if season in ["summer", "winter"]:
 			if _has_wear("%s_%s" % [own, season]):
 				return "%s_%s" % [own, season]
-			if season == "winter" and not _has_wear(id + "_winter") and _has_wear(own):
+			if (season == "winter" or means == "now") and not _has_wear("%s_%s" % [id, season]) and _has_wear(own):
 				return own
 		elif _has_wear(own):
 			return own
@@ -369,8 +369,8 @@ static func _fitted(body: Dictionary, home: String, one: String, wear: Dictionar
 	for q: Array in body.parts:
 		if q[0] == "skin" and hide != null:
 			var pack: Dictionary = body.get("packs", {}).get("skin", {})
-			# 街坊的从整份剪起：剪过的皮没有几级减面，粗的那份剪了，手边上看得出来
-			q = [q[0], _cut(Pack.open(pack) if pack.has("steps") else q[1], hide), q[2]]
+			# 街坊的从整份剪起（粗的那份剪了，手边上看得出来），远处用的几级减面也跟着剪
+			q = [q[0], _cut(Pack.open(pack) if pack.has("steps") else q[1], hide, one.begins_with("folk_")), q[2]]
 			if not pack.is_empty():
 				packs.skin = pack.duplicate()
 				packs.skin.erase("near_mesh")
@@ -480,8 +480,9 @@ static func _skin_by_name(skin: Skin, sk: Skeleton3D, joints: Dictionary) -> Ski
 
 
 ## 衣服盖住的皮肤去掉：又省又不会从布里戳出来。平常那身的 hide 是三角的号；季节衣服的记的是点的位置（1/32768 米一格，
-## in 整个埋在衣服里的，rim 边上一圈的），这样台上那份减过面的皮也对得上：三个点都在里头、又不全是边上的，这个三角就去掉
-static func _cut(mesh: Mesh, hide: Variant) -> Mesh:
+## in 整个埋在衣服里的，rim 边上一圈的），这样台上那份减过面的皮也对得上：三个点都在里头、又不全是边上的，这个三角就去掉。
+## far：远处用的几级减面也留着，一样剪：三个点都不在留下的皮上的去掉
+static func _cut(mesh: Mesh, hide: Variant, far := false) -> Mesh:
 	var a := mesh.surface_get_arrays(0)
 	var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX]
 	var keep := PackedInt32Array()
@@ -507,6 +508,7 @@ static func _cut(mesh: Mesh, hide: Variant) -> Mesh:
 		for t in idx.size() / 3:
 			if not gone.has(t):
 				keep.append_array([idx[t * 3], idx[t * 3 + 1], idx[t * 3 + 2]])
+	var steps := _steps(mesh, keep) if far else {}
 	# 去掉的三角，点也别留着：显卡蒙皮是按整张网格的点数算的
 	var to := PackedInt32Array()
 	to.resize((a[Mesh.ARRAY_VERTEX] as PackedVector3Array).size())
@@ -518,6 +520,15 @@ static func _cut(mesh: Mesh, hide: Variant) -> Mesh:
 			to[i] = used.size()
 			used.append(i)
 		keep[t] = to[i]
+	for err: float in steps:      # 减面跨过剪口的三角，埋在衣服里的那个点也得有
+		var row: PackedInt32Array = steps[err]
+		for t in row.size():
+			var i := row[t]
+			if to[i] < 0:
+				to[i] = used.size()
+				used.append(i)
+			row[t] = to[i]
+		steps[err] = row
 	for k in a.size():
 		if a[k] == null or k == Mesh.ARRAY_INDEX:
 			continue
@@ -530,8 +541,31 @@ static func _cut(mesh: Mesh, hide: Variant) -> Mesh:
 		a[k] = less
 	a[Mesh.ARRAY_INDEX] = keep
 	var m := ArrayMesh.new()
-	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], {}, mesh.surface_get_format(0) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS)
+	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a, [], steps, mesh.surface_get_format(0) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS)
 	return m
+
+
+## 网格自带的几级减面，只留还碰着 keep 里的点的三角：{差多远: 点的号}
+static func _steps(mesh: Mesh, keep: PackedInt32Array) -> Dictionary:
+	var seen := PackedByteArray()
+	seen.resize((mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size())
+	for i in keep:
+		seen[i] = 1
+	var out := {}
+	var list: Array = ((mesh.get("_surfaces") as Array)[0] as Dictionary).get("lods", [])
+	for q in range(0, list.size(), 2):
+		var bytes: PackedByteArray = list[q + 1]
+		var wide := seen.size() > 65536
+		var row := PackedInt32Array()
+		for t in range(0, bytes.size() / (4 if wide else 2), 3):
+			var tri := [0, 0, 0]
+			for k in 3:
+				tri[k] = bytes.decode_u32((t + k) * 4) if wide else bytes.decode_u16((t + k) * 2)
+			if seen[tri[0]] + seen[tri[1]] + seen[tri[2]] > 0:
+				row.append_array(tri)
+		if not row.is_empty() and row.size() < keep.size():
+			out[float(list[q])] = row
+	return out
 
 
 ## glb 里骨头和网格重名（都叫 head）时，引擎会给后一个添上 _2、2 这样的尾巴；这里去掉
@@ -1020,7 +1054,7 @@ func _build_prop(kind: String) -> void:
 	n.name = kind
 	(j.root as Node3D).add_child(n)
 	props[kind] = n
-	if Street.build(self, kind, n):
+	if Street.build(self, kind, n) or Now.build(self, kind, n):
 		_layers(n)
 		return
 	if Rank.build(self, kind, n):      # 生手和高手的那几样（rank3d.gd）；一般的照下面搭

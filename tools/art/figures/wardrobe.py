@@ -1040,7 +1040,8 @@ def _suit(body, girl, pants, knit, coat, lap, coll, slots, extra=None, paint=Non
         C = flung(C, *coat["fling"])
     C = D.even(C, False, wide=45)
     if coat.get("puff"):  # 绗了线的羽绒、棉花：一格一格真鼓出来，剪影上看得见，不只画在法线上
-        C, SL, SR = [puffed(q, cl, *coat["puff"], up) for q, cl, up in ((C, False, 0), (SL, True, 1), (SR, True, 1))]
+        # vest：坎肩，袖子是里头那件的，不鼓
+        C, SL, SR = [q if up and coat.get("vest") else puffed(q, cl, *coat["puff"], up) for q, cl, up in ((C, False, 0), (SL, True, 1), (SR, True, 1))]
     if coat["open"] < 1:  # 扣着的：两边门襟拉到正中，左边那片压住右边一点
         k = np.clip(1 - np.arange(C.shape[1]) / 14, 0, 1)[None, :, None] ** 1.5
         a, b = C[:, :1].copy(), C[:, -1:].copy()

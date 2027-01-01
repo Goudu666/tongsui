@@ -148,6 +148,8 @@ func _tiers(w: float, kinds: Array, cloth_: Color, z := 0.0) -> void:
 
 ## 大方伞：一根粗竹竿撑着，四面布，一道深一道浅，边上垂一圈
 func big_umbrella(p: Vector3, half: float, h: float, cols: Array, yaw := 0.0, drop := 0.52) -> void:
+	if era == "now" and area == "zaoshi":      # 收拾过的市场：伞都是一个颜色
+		cols = [Color("#2f8f8a"), Color("#f4f1e6")]
 	at(p, yaw, func() -> void:
 		pole(Vector3.ZERO, 0.032, h, Color("#b8924e"), 0.026, 6)
 		bx("stone", -0.20, 0.20, 0.0, 0.16, -0.20, 0.20)
@@ -174,6 +176,11 @@ func tag(p: Vector3, text: String, w := 0.56, col := Color("#f4eedd"), ink := Co
 	rod([p - Vector3(0, 0.26, 0.01), p], 0.008, WOOD_L, 3)
 	bx("c", p.x - w * 0.5, p.x + w * 0.5, p.y - 0.10, p.y + 0.12, p.z - 0.006, p.z + 0.006, col)
 	words(text, p + Vector3(0, 0.01, 0.012), 0.0036, ink, 20.0)
+	era_only(["now"], func() -> void:      # 扫码付钱的小牌子，竖在价牌边上
+		var q := p + Vector3(w * 0.5 + 0.16, 0.02, 0.0)
+		rod([q - Vector3(0, 0.28, 0.01), q], 0.008, Color("#b9bec1"), 3)
+		bx("c", q.x - 0.13, q.x + 0.13, q.y - 0.17, q.y + 0.15, q.z - 0.008, q.z + 0.006, Color("#2f8f5b"))
+		scan(q + Vector3(0, 0.0, 0.008), 0.18))
 
 
 ## 杆秤，横在货上
@@ -242,7 +249,7 @@ func _over_market() -> void:
 		pole(hi.call(q[0], q[1], -3.86, 0.0), 0.045, 4.95, OLDWOOD, 0.035, 6)
 	for q: Array in [[0, 3.0, -0.4], [0, 8.8, -0.4], [1, 3.6, -0.2], [1, 10.6, -0.2]]:      # 街当中悬着的灯，天没亮就开张，夜里收摊也靠它
 		var p: Vector3 = hi.call(q[0], q[1], q[2], 4.0)
-		_add_lamp(p, Color(1.0, 0.78, 0.48), 8.5, 1.8, 0.0)
+		_add_lamp(p, pick({"old": Color(1.0, 0.78, 0.48), "now": Color(0.93, 0.95, 0.98)}), 8.5, 1.8, 0.0)
 
 
 # ---------------------------------------------------------------- 西南边的摊子
@@ -379,7 +386,10 @@ func _open_shop(nm: String, key: String, seed_: int, dado: Color, title: String,
 			[["gap", -w, 0.0, w * 2.0, 2.55]], [["win", 0.3, 1.1, 1.0, 1.2, GREEN], ["ivy", -1.2, 1.7, 0.7, 1.2, 50]], [["high", -1.0, 2.0, 0.9, 0.55], ["door", 1.0, 0.95, 2.1, OLDWOOD]], [["blind", -0.5, 1.1, 1.0, 1.2], ["flue", 0.9, 2.4]]]})
 		_inside(-w, w, F, 2.0, 2.57, dado)
 		_tube_light(0.0, 2.47, F - 0.9, 5.4, 1.2, 0.6)
-		board(title, 0.0, 3.16, minf(o.long - 1.0, 0.72 * title.replace(" ", "").length() + 0.9), 0.58, F + 0.40, col, ink, 0.0096, col.darkened(0.35))
+		if era == "now":      # 四家一样高、一样长，从街口看过去是齐的一条
+			_fascia(title, 0.0, 3.16, o.long - 0.6, 0.62, F + 0.40, col, ink, 0.0096)
+		else:
+			board(title, 0.0, 3.16, minf(o.long - 1.0, 0.72 * title.replace(" ", "").length() + 0.9), 0.58, F + 0.40, col, ink, 0.0096, col.darkened(0.35))
 		_brackets(0.0, F, 0.9)
 		inner.call(F, w))
 
@@ -583,14 +593,14 @@ func _wholesale_yard() -> void:
 			for k in n:
 				var x0 := lerpf(-hx - 0.5, hx + 0.5, float(k) / n)
 				var x1 := lerpf(-hx - 0.5, hx + 0.5, float(k + 1) / n)
-				var c: Color = Color("#d9c98a") if k == 2 or k == 5 else Color("#8f9ea2")
+				var c: Color = Color("#d9c98a") if k == 2 or k == 5 else pick({"old": Color("#8f9ea2"), "now": Color("#3f7fb5")})
 				var a := Vector3(x0, H + 0.02 - 0.18, s * (hz + 0.7))
 				var b2 := Vector3(x1, H + 0.02 - 0.18, s * (hz + 0.7))
 				var c2 := Vector3(x1, H + 1.10, 0)
 				var d := Vector3(x0, H + 1.10, 0)
 				quad("iron", a, b2, c2, d, Vector3(0, 0.95, s * 0.28), c)
 				quad("c", a, b2, c2, d, Vector3(0, -0.95, -s * 0.28), c.darkened(0.28))
-			bx("c", -hx - 0.5, hx + 0.5, H - 0.24, H - 0.12, s * (hz + 0.68), s * (hz + 0.72), Color("#6f7f80"))
+			bx("c", -hx - 0.5, hx + 0.5, H - 0.24, H - 0.12, s * (hz + 0.68), s * (hz + 0.72), pick({"old": Color("#6f7f80"), "now": Color("#e9ebe6")}))
 		board("批 发", hx - 2.4, H - 0.72, 2.4, 0.80, hz - 0.12, Color("#2f6f7a"), Color("#f4f1e6"), 0.0130, Color("#1f4f58"))
 		at(Vector3(hx - 0.1, 0, 0.6), PI * 0.5, func() -> void: board("批 发", 0.0, H - 0.72, 2.4, 0.80, 0.0, Color("#2f6f7a"), Color("#f4f1e6"), 0.0130, Color("#1f4f58")))
 		mound(Vector3(3.2, 0.03, 1.9), 1.9, 1.5, 1.45, "cabbage", 120)
@@ -604,8 +614,8 @@ func _wholesale_yard() -> void:
 		for x: float in [-2.6, 2.6]:
 			rod([Vector3(x, H + 0.5, 0.6), Vector3(x, H - 0.55, 0.6)], 0.012, IRON, 3)
 			lathe(Vector3(x, H - 0.72, 0.6), [[0.26, 0.0], [0.12, 0.13], [0.04, 0.18]], Color("#3f6a62"), 10, "enamel")
-			ell(Vector3(x, H - 0.72, 0.6), Vector3.ONE * 0.07, Color("#ffe9b8"), 7, 5, "glow")
-			_add_lamp(Vector3(x, H - 0.9, 0.9), Color(1.0, 0.82, 0.56), 8.0, 1.5, 0.35)
+			ell(Vector3(x, H - 0.72, 0.6), Vector3.ONE * 0.07, pick({"old": Color("#ffe9b8"), "now": Color("#f4f8ff")}), 7, 5, "glow")
+			_add_lamp(Vector3(x, H - 0.9, 0.9), pick({"old": Color(1.0, 0.82, 0.56), "now": Color(0.93, 0.95, 0.98)}), 8.0, 1.5, 0.35)
 		solid(-hx, hx, -hz, hz, 1.2))
 	at(pt([-94.9, 26.7]), 0.7, func() -> void:      # 磅秤
 		bx("iron", -0.42, 0.42, 0.04, 0.14, -0.30, 0.34, Color("#5f7a72"))

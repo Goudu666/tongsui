@@ -41,6 +41,7 @@ crowd.walk_to(delta, 主角脚下, air.cam.global_position)        # town_folk.g
 | `town_air3d.gd` | 天、太阳、影子、成片；镜头跟着主角 |
 | `metro_mouth.gd` | 街上的地铁口，站里的在 `metro3d/` |
 | `town_folk.gd` | 各忙各的街坊，一块一份名单（`who(哪块)`），每块二十几个 |
+| `town_now.gd` | 街景换成「现在」时，这些人换成什么样（[MOTION.md](MOTION.md)「现在的街坊」） |
 | `shaders/3d/town_{sky,water,cloth,glow,surface}.gdshader` | 四面都有云的天、河、绳上的布、灯晕、并成一件的料 |
 
 ## 加一块
@@ -87,6 +88,7 @@ crowd.walk_to(delta, 主角脚下, air.cam.global_position)        # town_folk.g
   | 天边最远那一圈 | 几架塔吊 | 一多半换成十五到三十层的楼 |
   | `_bus_stop()`、`_tube_light()`、`_billboard()` | 不变 | 玻璃站亭、白灯管、自己亮的大屏 |
   一直老样子的那片（大杂院、胡同、修车铺）用 `as_was(搭什么)` 包起来。晾衣绳、灯串还用 `_wire()`。另有 `_led()` 走字的电子屏、`_ac_unit()` 空调外机。商场那块地在 old 是木板围着的荒地（`gone()` 说哪栋还没盖）。
+- 小洋楼、早市、公园另换的几样：河沿两家铺子和四家敞脸铺子的门头齐成一条，窗换大玻璃（`big_pane`），洋房和花园门垛上钉一块「历史风貌建筑」的铭牌（`plaque`），价牌边上多一块扫码的（`scan`），批发棚换蓝顶，早市的大伞一个颜色，灯泡换白的。戏台、牌楼、公园的匾一直是老样子（`as_was`）。`unit_blocks.gd` 查三套街景挡人的盒子一样。
 - 看三套街景：`town.gd` 的单子里写 `"era": "now"`。`unit_town_years` 拿量九十年代的那把尺子再量千禧和现在。
 - **函数名带自己的前缀**：这一串脚本共用一个命名空间，同名的会把前一份悄悄顶掉，`unit_town` 看着。
 

@@ -28,23 +28,29 @@ var people: Array = []
 var _n := 0
 
 
-func settle(list: Array, season := "autumn") -> void:
+## era 是 now 的时候换成现在的人（town_now.gd）
+func settle(list: Array, season := "autumn", era := "old") -> void:
 	for w: Array in list:
 		var kind := str(w[0])
 		var top := Color(str(w[1]))
 		var stage: String = Folk.BODY[kind][0]
 		var f := Figure.new()
 		add_child(f)
-		f.build("folk", stage, {"model": "folk_" + kind, "season": season, "stage": stage, "girl": kind in ["woman", "aunt", "granny", "girl"], "old": stage == "old",
-			"height": Folk.BODY[kind][1], "pal": {"top": w[1], "trim": "#" + top.darkened(0.2).to_html(false), "bottom": w[2]}, "stance": "", "thrift": true})
+		var nth := list.slice(0, people.size()).filter(func(q: Array) -> bool: return q[0] == kind).size()
+		var turn: Dictionary = Folk.Now.turn(w, nth, season) if era == "now" else {}
+		var pal := {"top": w[1], "trim": "#" + top.darkened(0.2).to_html(false), "bottom": w[2]}
+		if turn.get("now", false):
+			pal = Folk.Now.paint(turn.pal, season)
+		f.build("folk", stage, {"model": turn.get("model", "folk_" + kind), "season": turn.get("season", season), "stage": stage, "girl": kind in ["woman", "aunt", "granny", "girl"], "old": stage == "old",
+			"height": Folk.BODY[kind][1], "pal": pal, "stance": "", "thrift": true})
 		f.set_process(false)
 		f.scale = Vector3.ONE * 1.3
 		f.position = Vector3(w[3][0], w[3][1], w[3][2])
 		f.rotation.y = PI - deg_to_rad(float(w[4]))
 		f.place = (w[6] as Dictionary).merged({"yaw": 0.0})
-		f.loop = str(w[5])
+		f.loop = str(turn.get("loop", w[5]))
 		f.loop_t = float(people.size()) * 0.73
-		Folk.Outfit.dress(f, kind, list.slice(0, people.size()).filter(func(q: Array) -> bool: return q[0] == kind).size() + 1, season)
+		Folk.Outfit.dress(f, "" if turn.get("plain", false) else kind, nth + 1, season, turn.get("now", false))
 		for m: MeshInstance3D in f.find_children("*", "MeshInstance3D", true, false):
 			m.visibility_range_end = 14.0 if str(m.name) in ["lash", "brow", "iris", "white", "line"] else GONE
 		people.append(f)

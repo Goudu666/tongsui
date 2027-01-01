@@ -8,8 +8,8 @@ const City := preload("res://scripts/walk/city.gd")
 const Ui := preload("res://scripts/walk/deeds/deeds_ui.gd")
 const Folk := preload("res://scripts/walk/deeds/deeds_folk.gd")
 const Daily := preload("res://scripts/world3d/daily3d.gd")
+const Loops := preload("res://scripts/world3d/act_loops.gd")   ## 哪件事演哪套动作
 const PURSUIT := 51                 ## net/protocol.gd 的同名消息
-const ACTOR := "res://scripts/world/actor.gd"      ## 哪件事演哪套动作，横版那张表
 
 const SEE := 15.0                   ## 多近的东西冒纸签
 const MOST := 3                     ## 一眼最多几张
@@ -43,7 +43,6 @@ var _idle := 0.0                    ## 我站住多久了
 var _night := false                 ## 都睡下了，天还没亮
 var _hush := false                  ## 这会儿停手是自己收的，不用跟规则说
 var _marks := {}                    ## 东西 → Label3D
-static var _acts := {}
 
 
 func setup(p_walk: Node3D) -> void:
@@ -239,17 +238,7 @@ func stand(t: Dictionary, who: Node3D) -> Dictionary:
 
 ## 动作：[身子底下那套, 手上那一出]
 func play(act: String, way := "", hobby := "") -> Array:
-	if _acts.is_empty() and ResourceLoader.exists(ACTOR):
-		_acts = (load(ACTOR) as GDScript).get_script_constant_map()
-	var loop := "busy"
-	if _acts.get("WAY_LOOP", {}).has(way):
-		loop = str(_acts.WAY_LOOP[way])
-	elif _acts.get("ACTION_LOOP", {}).has(act):
-		loop = str(_acts.ACTION_LOOP[act])
-	elif act in _acts.get("SIT_ACTIONS", []):
-		loop = "sit"
-	elif act in _acts.get("WAVE_ACTIONS", []):
-		loop = "wave"
+	var loop := Loops.of(act, way)
 	var live: String = Daily.live_for(way, hobby, str(Daily.LIVE.get(act, "")))
 	return [loop, "jog" if live == "laps" else live]      # 在原地颠着跑，不绕出去
 

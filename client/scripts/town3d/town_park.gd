@@ -501,7 +501,8 @@ func _water_writing() -> void:
 func _boom_corner() -> void:
 	stand(-97.6, -60.5, 0.35, 1.0, func() -> void:
 		bx("stone", -0.42, 0.42, 0.0, 0.44, -0.20, 0.20)
-		prop("boombox", Vector3(0, 0.44, 0), 0.0, 1.15)
+		era_only(["old", "mil"], func() -> void: prop("boombox", Vector3(0, 0.44, 0), 0.0, 1.15))
+		era_only(["now"], _trolley_box)
 		solid(-0.45, 0.45, -0.24, 0.24, 0.9))
 	for q: Array in [[-102.9, -58.6, 1.0, 0.0], [-102.9, -61.6, 1.0, 0.0], [-99.4, -64.3, 0.0, 1.0], [-89.0, -64.3, 0.0, 1.0]]:
 		stand(q[0], q[1], q[2], q[3], func() -> void:
@@ -515,6 +516,33 @@ func _boom_corner() -> void:
 		at(pt([q[0], q[1]]), q[2], func() -> void:
 			prop("chess_table", Vector3.ZERO, 0.0, 1.2)
 			solid(-0.5, 0.5, -0.5, 0.5, 0.8))
+
+
+## 2010 年往后跳舞用的带拉杆的音箱：立在地上，两个喇叭套着彩灯圈，顶上搁着手机，搭着一只话筒
+func _trolley_box() -> void:
+	at(Vector3(-0.78, 0, 0.10), 0.12, func() -> void:
+		bx("enamel", -0.23, 0.23, 0.10, 0.98, -0.19, 0.17, Color("#2f2e38"))
+		for s: float in [-1.0, 1.0]:      # 四角包铁、边上两条亮边
+			bx("c", s * 0.235 - 0.018, s * 0.235 + 0.018, 0.08, 1.00, 0.13, 0.185, Color("#8f979c"))
+			bx("c", s * 0.235 - 0.018, s * 0.235 + 0.018, 0.08, 1.00, -0.205, -0.15, Color("#8f979c"))
+			_ring("rubber", Vector3(s * 0.20, 0.085, -0.16), 0.085, 0.035)
+			rod([Vector3(s * 0.13, 0.96, -0.16), Vector3(s * 0.13, 1.42, -0.20)], 0.011, Color("#c4cacc"), 6)
+		rod([Vector3(-0.14, 1.42, -0.20), Vector3(0.14, 1.42, -0.20)], 0.022, Color("#2b2a33"), 6)
+		for q: Array in [[0.36, 0.175, Color("#3fc4b0")], [0.72, 0.125, Color("#e8607a")]]:
+			var r0: float = q[1]
+			prism(arc(0, q[0], r0, r0, 20, 0.0, TAU - 0.3), 0.17, 0.186, q[2], Transform3D.IDENTITY, "glow")
+			prism(arc(0, q[0], r0 * 0.88, r0 * 0.88, 20, 0.0, TAU - 0.3), 0.18, 0.192, Color("#1d1c24"))
+			prism(arc(0, q[0], r0 * 0.62, r0 * 0.62, 16, 0.0, TAU - 0.35), 0.186, 0.196, Color("#45444f"))
+			ell(Vector3(0, q[0], 0.19), Vector3(r0 * 0.30, r0 * 0.30, 0.03), Color("#8d8f9a"), 10, 6)
+		bx("c", -0.15, 0.15, 0.87, 0.95, 0.17, 0.18, Color("#16151c"))
+		bx("glow", -0.13, -0.01, 0.885, 0.935, 0.18, 0.183, Color("#ffb25a"))
+		for k in 4:
+			cyl("c", Vector3(0.03 + k * 0.032, 0.985, 0.10), 0.011, 0.009, 0.018, 6, Color("#c4cacc"))
+		bc("c", Vector3(-0.08, 1.02, 0.02), Vector3(0.09, 0.012, 0.17), 0.3, 0.12, Color("#20202a"))      # 手机
+		bc("glow", Vector3(-0.08, 1.028, 0.02), Vector3(0.078, 0.004, 0.15), 0.3, 0.12, Color("#9fd4de"))
+		rod([Vector3(0.10, 1.01, -0.12), Vector3(0.14, 1.03, 0.06)], 0.016, Color("#2b2a33"), 6)      # 话筒
+		ell(Vector3(0.147, 1.035, 0.09), Vector3.ONE * 0.030, Color("#c4cacc"), 8, 6)
+		solid(-0.27, 0.27, -0.22, 0.22, 1.1))
 
 
 ## 天上三只风筝：沙燕、老鹰、蜈蚣。线牵到放风筝的人手边

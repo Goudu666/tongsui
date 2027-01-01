@@ -37,6 +37,8 @@ func fair() -> void:
 	_balloon_seller()
 	_elm_seat()
 	stand(-98.6, 57.75, 0.47, -0.88, func() -> void: stop_pole("戏台"))
+	era_only(["now"], func() -> void:      # 二号线 2010 年通到这儿：空地东边一座玻璃的口，门脸朝着戏台这片空地（plan.json 的 m_zaoshi）
+		Mouth.build(self, pt([-102.5, 50.0]), -PI * 0.5, {"名": "戏台", "字": "A", "色": "#0FA594", "深": 5.0}))
 	_copper_kettle()
 	_peep_show()
 	at(Vector3.ZERO, 0.0, _sky_strings)

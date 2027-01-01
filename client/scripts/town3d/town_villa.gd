@@ -3,6 +3,7 @@ extends "res://scripts/town3d/town_bank.gd"
 ## 每栋都有个认得出的样子，四面都搭：挂白帘子的洋房、大书店、爬山虎那栋、有灯的洋房、疙瘩砖那栋、汽车房、小洋楼。
 ## 街上的东西站在哪，照 content/town.yaml 里的 at，做事的时候人才对得上。
 
+const Sheet := preload("res://scripts/town3d/town_trim.gd")      ## 花饰总图：彩画、石膏花、铁花、花，都从那儿剪
 const VILLA_MATS := {
 	"cream": [6, "#e3cf9f", "#000000", Vector2.ONE, 0.92, 0.5, 0.25, 0.06, 0.0],                 # 奶黄灰泥
 	"chalkwall": [6, "#dcd6c6", "#000000", Vector2.ONE, 0.92, 0.5, 0.3, 0.06, 0.0],              # 白灰泥，旧了

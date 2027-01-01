@@ -17,8 +17,44 @@ func check(ok: bool, what: String) -> void:
 		print("✗ ", what)
 
 
+## 这一串脚本共用一个命名空间：后一份的函数和前一份同名，前一份会被悄悄顶掉。只有底子里留着给人改的、或者喊了 super 的才许同名
+func _names() -> void:
+	var base := ["town_kit.gd", "town_house.gd", "town_base.gd", "town_bits.gd"]
+	var find := RegEx.create_from_string("(?m)^(?:static )?func (\\w+)")
+	var seen := {}
+	var one: Script = Town
+	while one.resource_path.contains("/town3d/"):
+		var file := one.resource_path.get_file()
+		for m: RegExMatch in find.search_all(one.source_code):
+			var n := m.get_string(1)
+			if seen.has(n) and not file in base and not ("super.%s(" % n) in (seen[n] as Script).source_code:
+				check(false, "%s 和 %s 都有 %s()，前一份被顶掉了" % [(seen[n] as Script).resource_path.get_file(), file, n])
+			seen[n] = one
+		one = one.get_base_script()
+
+
+## 按年代换街景：不是这一套的一样不搭，后头的随机数也不跟着挪；没写的那套用九十年代的
+func _era() -> void:
+	var town := Town.new()
+	var made := [0]
+	var some := func() -> void:
+		made[0] += 1
+		town._deco.randf()
+	town._deco.seed = 7
+	var want := town._deco.state
+	town.era_only(["now"], some)
+	check(made[0] == 0, "九十年代的街上搭出了现在才有的东西")
+	town.era = "now"
+	town.era_only(["now"], some)
+	check(made[0] == 1 and town._deco.state == want, "换了一套街景，后头的东西跟着挪了")
+	check(town.pick({"old": 1, "now": 2}) == 2 and town.pick({"old": 1, "mil": 3}) == 1, "没写的那套该用九十年代的")
+	town.free()
+
+
 func _initialize() -> void:
 	await process_frame
+	_names()
+	_era()
 	for id: String in Town.MINE:
 		_area(id)
 

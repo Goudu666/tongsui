@@ -1,7 +1,7 @@
 extends RefCounted
 ## 街边的地铁口（docs/METRO3D.md「街上那一头」）：搭在哪片街上都行，给它一个 town_kit 的搭手。
 ##   Mouth.build(town, 在哪, 朝哪, {"名": "东大街", "字": "A", "色": "#D9364F"})      放在 town.flush() 之前
-## +Z 是门脸。占地 WIDE × DEEP。走进门口过了 LINE 那条线就该下站了（entered）；里头走不下去，有个矮盒子挡着。
+## +Z 是门脸。占地 WIDE × DEEP，后头地方不够就在那张表里写「深」（米）。走进门口过了 LINE 那条线就该下站了（entered）；里头走不下去，有个矮盒子挡着。
 ## 街上的地不用挖洞：往下去的楼梯是一块贴地的板算出来的（metro_hole.gdshader）。
 
 const WIDE := 4.3
@@ -33,26 +33,27 @@ static func _mats(kit: Node3D) -> void:
 static func build(kit: Node3D, pos: Vector3, yaw: float, spec: Dictionary) -> void:
 	_mats(kit)
 	var col := Color(str(spec.get("色", "#2E8B7A")))
+	var deep := float(spec.get("深", DEEP))
 	kit.at(pos, yaw, func() -> void:
 		var w := WIDE * 0.5
 		# 两级台阶：下雨水倒灌不进去
-		kit.bx("stone", -w - 0.3, w + 0.3, 0.0, 0.10, -DEEP, 0.55)
-		kit.bx("stone", -w, w, 0.10, 0.20, -DEEP, 0.25)
+		kit.bx("stone", -w - 0.3, w + 0.3, 0.0, 0.10, -deep, 0.55)
+		kit.bx("stone", -w, w, 0.10, 0.20, -deep, 0.25)
 		kit.bx("flat", -w, w, 0.20, 0.205, 0.10, 0.22, Color("#e8b23a"))
 		# 三面矮墙：红砖，压一道石头，上头是玻璃
 		for s: float in [-1.0, 1.0]:
-			kit.bx("redbrick", s * w, s * (w - 0.22), 0.20, 1.05, -DEEP + 0.1, 0.0)
-			kit.bx("stone", s * (w + 0.04), s * (w - 0.26), 1.05, 1.15, -DEEP + 0.06, 0.04)
-			_pane(kit, Vector3(s * (w - 0.11), 1.15, -0.1), Vector3(s * (w - 0.11), 1.15, -DEEP + 0.2), 3.02, 3.44)
+			kit.bx("redbrick", s * w, s * (w - 0.22), 0.20, 1.05, -deep + 0.1, 0.0)
+			kit.bx("stone", s * (w + 0.04), s * (w - 0.26), 1.05, 1.15, -deep + 0.06, 0.04)
+			_pane(kit, Vector3(s * (w - 0.11), 1.15, -0.1), Vector3(s * (w - 0.11), 1.15, -deep + 0.2), 3.02, 3.44)
 			for k in 5:
-				var z := -0.06 - k * (DEEP - 0.3) / 4.0
+				var z := -0.06 - k * (deep - 0.3) / 4.0
 				kit.bx("c", s * (w - 0.05), s * (w - 0.17), 0.20 if k == 0 else 1.15, 3.05 + k * 0.10, z - 0.06, z + 0.06, INK_P)
-		kit.bx("redbrick", -w, w, 0.20, 1.05, -DEEP + 0.1, -DEEP + 0.32)
-		kit.bx("stone", -w - 0.04, w + 0.04, 1.05, 1.15, -DEEP + 0.06, -DEEP + 0.36)
-		_pane(kit, Vector3(-w + 0.1, 1.15, -DEEP + 0.21), Vector3(w - 0.1, 1.15, -DEEP + 0.21), 3.44, 3.44)
+		kit.bx("redbrick", -w, w, 0.20, 1.05, -deep + 0.1, -deep + 0.32)
+		kit.bx("stone", -w - 0.04, w + 0.04, 1.05, 1.15, -deep + 0.06, -deep + 0.36)
+		_pane(kit, Vector3(-w + 0.1, 1.15, -deep + 0.21), Vector3(w - 0.1, 1.15, -deep + 0.21), 3.44, 3.44)
 		# 顶：往后翘的一片玻璃，底下几根钢梁
 		var a := Vector3(0, 3.06, 0.95)
-		var c := Vector3(0, 3.62, -DEEP - 0.1)
+		var c := Vector3(0, 3.62, -deep - 0.1)
 		kit.quad("metro_glass", a + Vector3(-w - 0.25, 0, 0), a + Vector3(w + 0.25, 0, 0), c + Vector3(w + 0.25, 0, 0), c + Vector3(-w - 0.25, 0, 0), Vector3.UP)
 		for k in 6:
 			var p := a.lerp(c, k / 5.0)
@@ -84,7 +85,7 @@ static func build(kit: Node3D, pos: Vector3, yaw: float, spec: Dictionary) -> vo
 		# 往下去的楼梯
 		var hole := MeshInstance3D.new()
 		var pm := PlaneMesh.new()
-		pm.size = Vector2((w - 0.22) * 2.0, DEEP - 0.6)
+		pm.size = Vector2((w - 0.22) * 2.0, deep - 0.6)
 		pm.center_offset = Vector3(0, 0, -pm.size.y * 0.5)
 		hole.mesh = pm
 		var m := ShaderMaterial.new()
@@ -97,9 +98,9 @@ static func build(kit: Node3D, pos: Vector3, yaw: float, spec: Dictionary) -> vo
 		hole.position = Vector3(0, 0.212, -0.28)
 		kit.add_child(hole)
 		kit._add_lamp(Vector3(0, 2.5, -1.4), Color(1.0, 0.86, 0.62), 5.0, 1.0)
-		kit.solid(-w - 0.1, -w + 0.3, -DEEP, 0.05, 3.3)
-		kit.solid(w - 0.3, w + 0.1, -DEEP, 0.05, 3.3)
-		kit.solid(-w, w, -DEEP, -LINE - 0.6, 1.2)
+		kit.solid(-w - 0.1, -w + 0.3, -deep, 0.05, 3.3)
+		kit.solid(w - 0.3, w + 0.1, -deep, 0.05, 3.3)
+		kit.solid(-w, w, -deep, -LINE - 0.6, 1.2)
 		kit.solid(w + 0.72, w + 1.18, 0.22, 0.46, 4.5))
 
 

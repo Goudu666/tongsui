@@ -24,6 +24,13 @@ const HOUSE_MATS := {
 	"shop_wall": [0, "#b39a78", "#000000", Vector2.ONE, 0.92, 0.2, 0.25, 0.0, 0.0],               # 店里头的墙：比外头暗一档，货才跳得出来
 	"hall_low": [0, "#5f8f74", "#000000", Vector2.ONE, 0.7, 0.2, 0.25, 0.0, 0.0],
 	"clock": [0, "#f3e9cf", "#000000", Vector2.ONE, 0.4, 0.0, 0.0, 0.0, 0.0],
+	"ochre": [6, "#e0b364", "#000000", Vector2.ONE, 0.92, 0.5, 0.4, 0.1, 0.0],                    # 火车站的黄墙
+	"bank_grass": [6, "#8ba35c", "#000000", Vector2.ONE, 0.95, 0.5, 0.4, 0.1, 0.0],               # 铁路边的草坡
+	"sand": [6, "#d9bf88", "#000000", Vector2.ONE, 0.96, 0.5, 0.3, 0.06, 0.0],                    # 沙坑
+	"rosewall": [6, "#b9505f", "#000000", Vector2.ONE, 0.92, 0.5, 0.4, 0.12, 0.0],                # 影院的梅红墙
+	"ivory": [6, "#e6d6b4", "#000000", Vector2.ONE, 0.9, 0.5, 0.35, 0.08, 0.0],                   # 百货、饭店的奶油色水刷石
+	"palestone": [2, "#d8ccb2", "#b3a68c", Vector2(0.9, 0.45), 0.9, 0.5, 0.3, 0.06, 0.0],        # 图书馆的大块石头
+	"patina": [0, "#5f9a86", "#000000", Vector2.ONE, 0.7, 0.3, 0.35, 0.18, 0.0],                  # 铜顶的绿锈
 	"far_wall": [6, "#b3a596", "#000000", Vector2.ONE, 0.95, 0.3, 0.3, 0.1, 0.0],
 }
 const HOUSE_GLOW := {"hall_up": [0.44, "#d8883e"], "shop_wall": [0.34, "#c8843e"], "hall_low": [0.30, "#7a7a34"], "clock": [1.0, "#ffdc96"]}
@@ -570,6 +577,7 @@ func _thin_leaves(st: SurfaceTool) -> ArrayMesh:
 
 ## 水泥电线杆，横担顺着 yaw 的左右伸
 func pylon(p: Vector3, h := 7.4, yaw := 0.0) -> void:
+	_pylons.append(frame * p)
 	at(p, yaw, func() -> void:
 		cyl("concrete", Vector3.ZERO, 0.13, 0.085, h, 10)
 		for y: float in [0.44, 1.9, 3.6]:
@@ -583,11 +591,22 @@ func pylon(p: Vector3, h := 7.4, yaw := 0.0) -> void:
 		bx("enamel", -0.22, 0.22, h - 2.0, h - 1.5, 0.06, 0.34, Color("#7d8384")))
 
 
-## 杆上挑出来的路灯：白搪瓷罩子。灯照着路当中
+var _pylons: Array = []      ## 电线杆立在哪儿
+
+## 这儿有没有电线杆可挂
+func hung(p: Vector3) -> bool:
+	var here := frame * p
+	return _pylons.any(func(q: Vector3) -> bool: return q.distance_to(here) < 0.3)
+
+
+## 杆上挑出来的路灯：白搪瓷罩子。灯照着路当中。那儿没有电线杆就自己立一根，不然灯悬在半空
 func street_light(p: Vector3, yaw: float, h := 4.6, on_pole := true) -> void:
+	var post := not on_pole or not hung(p)
 	at(p, yaw, func() -> void:
-		if not on_pole:
+		if post:
 			cyl("metal", Vector3.ZERO, 0.06, 0.045, h + 0.2, 8)
+		if post and on_pole:
+			solid(-0.09, 0.09, -0.09, 0.09, 4.0)
 		rod([Vector3(0, h - 0.3, 0.05), Vector3(0, h + 0.1, 0.5), Vector3(0, h + 0.16, 1.2)], 0.028, IRON, 6)
 		lathe(Vector3(0, h - 0.02, 1.2), [[0.24, 0.0], [0.20, 0.08], [0.07, 0.17], [0.05, 0.22]], Color("#dcd8ca"), 12, "enamel")
 		cyl("lamp", Vector3(0, h - 0.10, 1.2), 0.05, 0.07, 0.12, 8)

@@ -2,10 +2,10 @@ extends SceneTree
 ## 录四面走的街上的声音：人沿着几个地名走一趟（或者站着不动），把耳朵里听见的录成 wav。不画画面。
 ##   godot --headless --path client -s ../tools/shots/town_ears.gd -- --way=院心,院门,胡同口,胡同东口,早点铺 --out=/tmp/a.wav
 ##   --minute=930  --weather=rain|snow  --season=summer  --stage=childhood  --solo（不放歌）  --songs（只放歌）  --stand=20（每处站几秒）  --pace=2.2  --steps（带脚步）
-##   --block=hepan,zhongxin（走完以后换到下一块，再录十秒）  --metro=zhongxin（录地铁：进站、上车、到站）
+##   --block=hepan,zhongxin（走完以后换到下一块，再录十秒）  --metro=zhongxin（录地铁：进站、上车、到站）  --era=old|mil|now（哪一套街景）
 const TownSound := preload("res://scripts/audio/town_sound.gd")
 
-var opt := {"way": "早点铺,小卖部", "out": "/tmp/town.wav", "minute": "930", "weather": "", "season": "summer", "stage": "childhood", "pace": "2.2", "stand": "0", "block": "hepan", "metro": ""}
+var opt := {"way": "早点铺,小卖部", "out": "/tmp/town.wav", "minute": "930", "weather": "", "season": "summer", "stage": "childhood", "pace": "2.2", "stand": "0", "block": "hepan", "metro": "", "era": "old"}
 
 var at := Vector2.ZERO
 var dir := Vector2(1, 0)
@@ -30,6 +30,7 @@ func _run() -> void:
 	var ears: Node = TownSound.new()
 	root.add_child(ears)
 	ears.setup(world, plan)
+	ears.era = opt.era
 	var blocks: PackedStringArray = str(opt.block).split(",")
 	ears.enter(blocks[0])
 	if opt.has("solo"):

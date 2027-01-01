@@ -236,7 +236,8 @@ func _riding() -> void:
 
 
 func _swaps(at: String) -> bool:
-	return (words.lines as Dictionary).values().filter(func(a: Array) -> bool: return at in a).size() > 1
+	var open: Array = _ears.table.eras.get(_ears.era, {}).get("lines", [])          # 二号线 2010 年以后才通，没通的时候不报换乘
+	return open.filter(func(n: String) -> bool: return at in words.lines[n]).size() > 1
 
 
 func _on(k: String) -> bool:

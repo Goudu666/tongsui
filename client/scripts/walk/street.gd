@@ -84,7 +84,7 @@ func _mural() -> void:
 	for q: Vector2 in (TRUNKS if area == "hepan" else []):
 		solid(q.x - 0.24, q.x + 0.24, -q.y - 0.24, -q.y + 0.24, 3.0)
 	for q: Dictionary in Map.plan["车站"]:
-		if q["块"] == area and (q["方式"] != "地铁" or Map.stop_in(q, dated) == "open"):
+		if q["块"] == area and q["方式"] != "地铁":      # 地铁有画好的口子，不另立牌子
 			_stop(q)
 	for q: Array in Map.TREES:
 		if not Map.dressed(Map.beside(q)) and reach.has_point(Map.beside(q)):
@@ -98,7 +98,7 @@ func _mural() -> void:
 			street_light(Map.to3(p), atan2(c.x, -c.y), 4.6, false)
 
 
-## 站牌、地铁口、码头的牌子：走到跟前能坐车。牌子朝着最近的路
+## 站牌、码头的牌子：走到跟前能坐车。牌子朝着最近的路
 func _stop(q: Dictionary) -> void:
 	var here := Vector2(q.x, q.y)
 	var road := here
@@ -110,7 +110,7 @@ func _stop(q: Dictionary) -> void:
 			road = c
 	var to := road - here if d > 0.1 else Vector2(0, -1)
 	var way: String = q["方式"]
-	var col := {"公交": Color("#0f8f80"), "地铁": Color("#d8344f"), "渡船": Color("#2d6ea8")}.get(way, Color("#4b4854")) as Color
+	var col := {"公交": Color("#0f8f80"), "渡船": Color("#2d6ea8")}.get(way, Color("#4b4854")) as Color
 	at(Map.to3(here), atan2(to.x, -to.y), func() -> void:
 		bx("c", -0.04, 0.04, 0.0, 2.75, -0.04, 0.04, Color("#3c4247"))
 		bx("c", -0.16, 0.16, 0.0, 0.10, -0.16, 0.16, Color("#3c4247"))

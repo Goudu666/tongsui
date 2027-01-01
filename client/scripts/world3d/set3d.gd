@@ -219,10 +219,14 @@ func _foot(key: String, lo: Vector3, hi: Vector3, is_prop := false) -> void:
 
 ## 一件道具有几处挨着地：最底下 5 厘米的点按 12 厘米一格归堆，连着的格子算一处。桌子四条腿是四处，自行车两个轮子是两处，柜子是一整块
 static var _sole := {}   ## 名字 → [AABB, …]
+static var _sole_lock := Mutex.new()      ## 街在后台搭的时候（walk.gd 的 _scout），前台也可能正搭着别的
 
 func _soles(n: String, m: Mesh) -> Array:
-	if _sole.has(n):
-		return _sole[n]
+	_sole_lock.lock()
+	var had: Variant = _sole.get(n)
+	_sole_lock.unlock()
+	if had != null:
+		return had
 	var out: Array = []
 	var ab := m.get_aabb()
 	if absf(ab.position.y) < 0.04 and ab.size.y > 0.1:
@@ -246,7 +250,9 @@ func _soles(n: String, m: Mesh) -> Array:
 							todo.append(c + Vector2i(dx, dz))
 			one.size.y = maxf(ab.size.y, 0.12)
 			out.append(one)
+	_sole_lock.lock()
 	_sole[n] = out
+	_sole_lock.unlock()
 	return out
 
 
@@ -293,8 +299,9 @@ func _commit_touch(parent: Node3D) -> void:
 	if st == null:
 		return
 	if _contact_mat == null:
-		_contact_mat = ShaderMaterial.new()
-		_contact_mat.shader = CONTACT
+		var mat := ShaderMaterial.new()
+		mat.shader = CONTACT
+		_contact_mat = mat
 	var mi := MeshInstance3D.new()
 	mi.name = "touch"
 	mi.mesh = st.commit()
@@ -353,9 +360,10 @@ func _hull_mi(parent: Node3D) -> void:
 
 func _line_mi(parent: Node3D, n: String, st: SurfaceTool) -> MeshInstance3D:
 	if _hull_mat == null:
-		_hull_mat = ShaderMaterial.new()
-		_hull_mat.shader = HULL
-		_hull_mat.render_priority = -8   # 墨是半透的：先画它，玻璃、光柱、薄气再盖上来
+		var mat := ShaderMaterial.new()
+		mat.shader = HULL
+		mat.render_priority = -8   # 墨是半透的：先画它，玻璃、光柱、薄气再盖上来
+		_hull_mat = mat
 	var mi := MeshInstance3D.new()
 	mi.name = n
 	mi.mesh = st.commit()
@@ -390,11 +398,13 @@ var _prop_box := {}   ## 同上，替它们投影的盒子
 ## 摆一件：at 落地（或贴墙那面）的正中，yaw 绕 Y 转（弧度），s 放大几倍
 func prop(n: String, at: Vector3, yaw := 0.0, s := 1.0) -> void:
 	if _prop_mesh.is_empty():
+		var all := {}              # 填齐了才换上去：后台搭街和前台搭别的可能同时头一回用到
 		for path: String in PROP_LIBS:
 			var lib: MeshLibrary = load(path)
 			for id in lib.get_item_list():
-				if not _prop_mesh.has(lib.get_item_name(id)):
-					_prop_mesh[lib.get_item_name(id)] = lib.get_item_mesh(id)
+				if not all.has(lib.get_item_name(id)):
+					all[lib.get_item_name(id)] = lib.get_item_mesh(id)
+		_prop_mesh = all
 	if not _prop_mesh.has(n):
 		push_error("没有这件道具：%s" % n)
 		return

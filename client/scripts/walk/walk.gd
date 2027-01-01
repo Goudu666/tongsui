@@ -43,6 +43,7 @@ const CLOCK := [930.0, 1062.0, 1260.0]      ## 下午、傍晚、夜里：几点
 const HAZE := [Color("#dfe2cf"), Color("#d8895a"), Color("#2c2c58")]      ## 灰盒子远了化成什么颜色
 
 const KEEP := 1                   ## 走过的块留几块没拆：往回走不用再搭
+const AHEAD := 34.0              ## 离口子这么近就先搭那头
 const DARK := 0.25                ## 过口子黑下去、亮起来各多少秒
 
 signal leaving(area: String)      ## 要换块了，离开的是这一块：手上的事该停了
@@ -69,6 +70,9 @@ var on := false                   ## 街铺好了没有
 var rules: RefCounted = null      ## 规则（rules.gd）：投胎、爱好、街坊、存档都从这儿来；只试走的时候是 null
 var hold := false                 ## 弹着卡、正演着什么：先别走
 var ta_goal := {}                 ## 电脑陪着的 TA 这会儿在哪、忙什么：{at 城图上, loop, face?}；空的就跟平常一样逛
+var scouting := DisplayServer.get_name() != "headless" and not OS.has_feature("web")      ## 走近口子先搭那头（_scout）：网页没有后台线程，没有画面的那套显卡不认后台来的网格
+var _scout_t := 0.0
+var _next := {}                   ## 后台搭着的那一块：{area, city, street, task}
 var ta_deep := {}                 ## 对面真人在地铁站里：below.gd 的 heard()；在街上是空的
 var ta_net := {}                  ## 对面真人的位置：{at 在这儿站哪（站里是站的坐标）, town 在城图上哪儿, high, face}（rules 里来的）
 var chat := {}                    ## 谁头上冒一句：{谁: {text, left 还留几秒}}
@@ -207,14 +211,70 @@ func _lay() -> void:
 				air.world.add_child(n)
 			air.town = street
 			return
-	city = City.new()
-	air.world.add_child(city)
-	city.build()
-	street = Street.lay(city)
+	if _next.get("area", "") == Map.area:
+		city = _next.city
+		street = _next.street
+		_next = {}
+		air.world.add_child(city)
+		air.world.add_child(street)
+		street.tell(city)
+	else:
+		city = City.new()
+		air.world.add_child(city)
+		city.build()
+		street = Street.lay(city)
 	air.town = street
 	crowd = Crowd.new()
 	air.world.add_child(crowd)
 	crowd.settle("summer", Map.area)
+
+
+## 离哪个口子近了，就在后台先把那头的街搭上：走过去的时候只黑一下，不用干等（头一回搭一块，电脑上都要三秒）
+func _scout(delta: float) -> void:
+	_scout_t -= delta
+	if _scout_t > 0.0 or below != null or not scouting:
+		return
+	_scout_t = 0.5
+	var here_ := Map.flat(me.position)
+	var to := ""
+	var d := AHEAD
+	for m: Dictionary in Map.MOUTHS:
+		if not m.shut and here_.distance_to(m.mid) < d:
+			d = here_.distance_to(m.mid)
+			to = m.to
+	if to == "" or _next.get("area", "") == to or _old.any(func(q: Array) -> bool: return q[0] == to) or not _next.is_empty() and not _ready_next():
+		return
+	_drop_next()
+	while not _old.is_empty():     # 一共只留两块：脚下的，和马上要去的
+		for n: Node in _old.pop_front()[1]:
+			n.free()
+	var was := Map.area
+	Map.area = to                  # 灰盒子和要抄的那几样得照那一块问，一眨眼的事；费时的是铺街
+	var c := City.new()
+	c.build()
+	var s := Street.plan_for(c)
+	Map.area = was
+	_next = {"area": to, "city": c, "street": s, "task": WorkerThreadPool.add_task(s.build_town.bind("summer"), false, "街")}
+
+
+func _ready_next() -> bool:
+	return _next.is_empty() or WorkerThreadPool.is_task_completed(_next.task)
+
+
+func _drop_next() -> void:
+	if _next.is_empty():
+		return
+	while not _ready_next():       # 它搭着搭着要等画面这边应一声：干等就两头都不动了
+		RenderingServer.force_sync()
+		OS.delay_msec(2)
+	WorkerThreadPool.wait_for_task_completion(_next.task)
+	_next.city.free()
+	_next.street.free()
+	_next = {}
+
+
+func _exit_tree() -> void:
+	_drop_next()
 
 
 ## 换到另一块：to 哪一块，at 落在哪（城图上），face 脸朝哪。TA 跟着的一块儿过去
@@ -229,6 +289,10 @@ func travel(to: String, at: Vector2, face: float, how := "") -> void:
 	var along := _along()
 	await _shut_eyes(1.0)
 	if to != Map.area or below != null:
+		if _next.get("area", "") == to:
+			while not _ready_next():      # 还差一点没搭完。不能卡着等：那头要画面这边应一声才往下走
+				await get_tree().process_frame
+			WorkerThreadPool.wait_for_task_completion(_next.task)
 		_clear_out()
 		Map.area = to
 		_lay()
@@ -1150,6 +1214,7 @@ func _process(delta: float) -> void:
 	_borders(delta)
 	if _travel:
 		return
+	_scout(delta)
 	_show_ta()
 	cam.track(me, delta, hud.turning)
 	me.fig.visible = not cam.close

@@ -36,14 +36,37 @@ const WHO := [
 	["man", "#E4DCC8", "#4A5C7A", [1.15, -5.6], 270.0, "gaze", {}],
 	["grandpa", "#8F7A66", "#3E4050", [24.9, 17.75], 0.0, "read", {"seat": 0.42}],
 ]
+## 「小洋楼」那一块的
+const WHO_YANGFANG := [
+	["man", "#3F6F73", "#4A4440", [-23.62, -21.15], 14.0, "brush", {}],                            # 写生
+	["worker", "#D8C9A8", "#3A4A66", [-29.9, -23.75], 176.0, "chalk", {}],                          # 画招牌
+	["uncle", "#F0EBDD", "#4A4440", [-37.35, -25.2], 4.0, "cook", {}],                              # 河沿饭铺掌勺
+	["worker", "#7E8468", "#4A5C86", [-54.9, -21.1], 184.0, "wash", {}],                            # 刷船
+	["grandpa", "#5E7488", "#43403C", [-44.0, -19.05], 2.0, "fish", {"seat": 0.34}],                # 钓鱼
+	["granny", "#7C5A62", "#3A3A44", [-41.0, -20.05], 176.0, "knit", {"seat": 0.60}],               # 长椅上织毛线
+	["woman", "#C86F78", "#4A4A5E", [-24.3, -34.65], 15.0, "read", {}],                             # 旧书车跟前翻书
+	["man", "#E6E1D4", "#2F3340", [-37.95, -38.72], 170.0, "wash", {}],                              # 擦车的司机
+	["grandpa", "#6F7F8C", "#4A4440", [-43.05, -46.35], 350.0, "read", {"seat": 0.40}],             # 看门的老爷爷
+	["aunt", "#8FA65A", "#3E3B48", [-40.9, -56.9], 90.0, "busy", {}],                               # 花匠
+	["girl", "#EDBB67", "#6E91B8", [-65.0, -45.6], 195.0, "hop", {}],                               # 背街跳房子
+	["boy", "#74A0C4", "#6A5A48", [-66.1, -46.9], 30.0, "", {}],
+	["aunt", "#B07C5C", "#3E3B48", [-55.0, -40.9], 75.0, "talk", {}],                               # 站牌底下说话
+	["woman", "#6E91B8", "#5A4A50", [-53.7, -40.65], 255.0, "talk", {}],
+]
+const BY_AREA := {"hepan": WHO, "yangfang": WHO_YANGFANG}
 const BODY := {"man": ["middle", 1.70], "worker": ["middle", 1.70], "uncle": ["old", 1.66], "woman": ["young", 1.60], "aunt": ["middle", 1.58], "granny": ["old", 1.50], "grandpa": ["old", 1.60], "boy": ["childhood", 1.15], "girl": ["childhood", 1.12]}
+
+## 哪一块里站着谁；没写的块空着
+static func who(area: String) -> Array:
+	return BY_AREA.get(area, [])
+
 
 var people: Array = []
 var _n := 0
 
 
-func settle(season: String) -> void:
-	for w: Array in WHO:
+func settle(season: String, area := "hepan") -> void:
+	for w: Array in who(area):
 		var kind := str(w[0])
 		var wear := "summer" if season == "summer" else season
 		var top := Color(str(w[1]))

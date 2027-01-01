@@ -1,4 +1,4 @@
-extends "res://scripts/town3d/town_bank.gd"
+extends "res://scripts/town3d/town_garden.gd"
 ## 能四面走的城（docs/TOWN3D.md）：一次搭一块，搭哪块由 area 定。底子在 town_base.gd，每块细搭的写在各自的脚本里，这里只管挑。
 ##   var town := Town.new(); town.area = "hepan"; 父节点.add_child(town); town.build_town("spring")
 ##   每帧 town.walk_to(delta, 主角脚下)；镜头能退多远 town.room_for(…)；走不过去的东西在 town.solids。天和光归 town_air3d.gd
@@ -6,10 +6,12 @@ extends "res://scripts/town3d/town_bank.gd"
 ## 每块自己细搭的楼。没写的先是大块
 const MINE := {
 	"hepan": ["正房", "西屋", "东屋", "倒座", "早点铺", "小卖部", "三号楼", "粮店", "裁缝铺", "修鞋铺", "自行车铺", "茶社", "理发馆", "杂货", "照相馆", "澡堂"],
+	"yangfang": ["洋房", "河沿铺子", "船工房", "书店", "汽车房", "小洋楼"],
 }
 ## 里头掏空了、看得进去的铺面朝哪
 const HOLLOW := {
 	"hepan": {"早点铺": 1, "小卖部": 1, "粮店": -1, "裁缝铺": -1, "修鞋铺": -1, "自行车铺": 1, "理发馆": 1, "杂货": 1, "照相馆": 1, "澡堂": 1},
+	"yangfang": {"河沿铺子": 1, "船工房": 1, "汽车房": 1, "书店": -1},
 }
 
 
@@ -40,6 +42,8 @@ func dress() -> void:
 			lane()
 			old_street()
 			bank()
+		"yangfang":
+			yangfang()
 	_mouths()
 	_mural()
 

@@ -58,7 +58,7 @@ func setup(p_walk: Node3D) -> void:
 	folk.setup(walk)
 	walk.me.rested.connect(_rested)
 	if walk.has_signal("leaving"):
-		walk.leaving.connect(_leave)
+		walk.leaving.connect(leave)
 		walk.arrived.connect(_arrive)
 	_bind()
 
@@ -181,7 +181,7 @@ func here(t: Dictionary) -> bool:
 
 
 ## 换到另一块之前：往那儿走的不走了，单子合上，摆出来的街坊收走。手上的事 walk 会叫 me.rest()，照旧走 _rested
-func _leave(_area: String) -> void:
+func leave(_area: String) -> void:
 	going = {}
 	near = []
 	offers = {}
@@ -192,6 +192,7 @@ func _leave(_area: String) -> void:
 			walk.ta.fig.live = ""
 		_ta = {}
 	ui.sheet = ""
+	ui.queue_redraw()
 	folk.clear()
 
 

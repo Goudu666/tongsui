@@ -31,6 +31,9 @@ func _initialize() -> void:
 	_no(w.below != null and w.ta_below and w.ta_here(), "没下去，或者 TA 没跟下来")
 	_no(w.me_at().distance_to(Vector2(s.x, s.y)) < 0.01, "在站里报的不是这一站的点：%s" % w.me_at())
 	var m: Node3D = w.below.metro
+	for k in 2:      # 从街上下来一直往前推，得走得进站厅当中（隧道的墙有过一截横在站厅里）
+		var d: Vector3 = m.door(k)[0] + Vector3.UP * 0.06
+		_no(not w.me.test_move(Transform3D(Basis(), d), Vector3(0, 0, -signf(d.z) * (absf(d.z) - 5.0))), "%s口下来直着走，半路顶住了" % "AB"[k])
 	_no(m.line["站"].size() == 4, "一号线该有四站：%d" % m.line["站"].size())
 	_no(w._pilot.set_off(w.me.position, Map.flat(m.platform_spot(4))), "走不到站台")
 	await _until(func() -> bool: return not w._pilot.busy(), 60.0, "下到站台")

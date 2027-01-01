@@ -416,11 +416,26 @@ func px_of(a: Node2D) -> float:
 	return on_screen(a).distance_to(on_screen(a, 100.0)) / 100.0
 
 
-## 贴着屏幕边的圆要是压住小地图，挪到它底下多高
+## 贴着屏幕边的圆要是压住小地图，挪到它底下多高；右边压住「喊」那几个圆按钮，就挪到最上头那个的上面
 func clear_mini(at: Vector2) -> float:
+	if at.x > city.hud.size.x * 0.5:
+		var y := at.y
+		for q: Array in city.hud.buttons():
+			if at.distance_to(q[1]) < float(q[2]) + 40.0:
+				y = minf(y, _above(q[1]) - 40.0)
+		return y
 	var mini: Vector2 = city.hud.mini_at()
 	var gap: float = city.hud.MINI + 50.0
 	return mini.y + gap if absf(at.y - mini.y) < gap and at.x < mini.x + gap + 90.0 else at.y
+
+
+## 右边那一摞圆按钮（「喊」和它底下的）的顶
+func _above(at: Vector2) -> float:
+	var top := at.y
+	for q: Array in city.hud.buttons():
+		if (q[1] as Vector2).x > city.hud.size.x * 0.5 and absf((q[1] as Vector2).x - at.x) < 140.0:
+			top = minf(top, (q[1] as Vector2).y - float(q[2]))
+	return top
 
 
 func ta_far() -> bool:
@@ -438,7 +453,7 @@ func walk_to_x(_x: float) -> bool:
 func place_name(pos: Vector2, role: String) -> String:
 	var w: Node3D = city.me if role == my_role else city.ta
 	if city.on and city.below != null and (w == city.me or city.ta_below):
-		return "%s站" % city.below.stop_name()
+		return city.below.stop_name().trim_suffix("站") + "站"
 	var p := place_at(Map.flat(w.position), w.position.y) if city.on else {}
 	if p.has("name"):
 		return str(p.name)

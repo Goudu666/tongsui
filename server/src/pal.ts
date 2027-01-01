@@ -148,6 +148,9 @@ var PAL_WAIT_AT_HINT = 24;
  */
 var PAL_TAG_ALONG = 0.6;
 
+/** 你定了以后，TA 最多再走这么多秒（world.wait） */
+var PAL_LATE = 12;
+
 /** 没有 pal.yaml 的内容（旧存档带的旧内容、单测的小样本）：不开口、不约人、不改主意，和原来一样 */
 function palRules(c: Content): PalContent {
   return c.pal || { invite: { perDay: 0, wishPerDay: 0, chance: 0, closeAt: 100, closeChance: 0, wish: 0, yours: 0, near: 110 }, follow: { own: 0, wish: 0, invite: 0 }, linger: { chance: 0, seconds: 0 }, lines: {} };
@@ -1225,6 +1228,8 @@ function palThink(pal: PalState, s: LifeState | null, c: Content, tickRate: numb
   }
   if (!pal.plan) pal.plan = palDecide(pal, s, c);
   var plan = pal.plan;
+  // 你定了、TA 还在路上走：再走十来秒就到哪算哪，别让你点完「就这么过」干等一分多钟。奔着一件事去的、过来找你的接着走
+  if (youReady && !plan.pass && !plan.sent && PAL_YIELDS[plan.why] === "own" && s.world!.wait >= PAL_LATE) plan = pal.plan = { pass: true, why: "late" };
   if (plan.why === "wait") { pal.plan = null; pal.wait = Math.round(pal.ask && pal.ask.left > 0 ? tickRate : TICK); return out; } // 等对门先动、等你答「过去吗」（palFocus）：等你答的那几秒不快进
   if (plan.find) {
     // 约你：同一层上先走到你跟前再开口；不在一层、你走开了追不上，就隔着说（牌子上看得见）

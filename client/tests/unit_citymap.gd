@@ -22,6 +22,8 @@ func _initialize() -> void:
 		for y: int in [1985, 2005, 2015]:
 			_no(s["方式"] != "地铁" or (Map.stop_in(s, Map.look_of(y)) == "open") == CityMap.runs(s, y), "%s %d 年，街上和地图上两样" % [s["名"], y])
 		_no(Map.AREAS.has(s["块"]), "%s 不在哪一块里" % s["名"])
+	for id: String in Map.AREAS:
+		_no(Map.area_at(CityMap.heart(id)) == id, "点「%s」走着去，走到了 %s" % [Map.AREAS[id]["名"], Map.area_at(CityMap.heart(id))])
 	Map.area = "hepan"
 	var page := CityMap.new()
 	page.year = 1995

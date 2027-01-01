@@ -323,7 +323,7 @@ static func outfit(id: String, season: String) -> String:
 	if season == "" or not humans:
 		return id
 	var means := season.get_slice("_", 0)
-	if means in ["rich", "poor"]:
+	if means in ["rich", "poor", "now"]:
 		season = season.trim_prefix(means).trim_prefix("_")
 		var own := "%s_%s" % [id, means]
 		if season in ["summer", "winter"]:

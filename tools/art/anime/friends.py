@@ -67,7 +67,14 @@ def hairs():
         curls_boy=P(G.perm, seed=31, big=.24, front=42),
         curls=P(G.perm, seed=33, big=.22, front=46),
         pixie=P(G.boy_young, seed=13, short=1.0),
-        pixie_old=P(G.boy_young, seed=14, short=.9))
+        pixie_old=P(G.boy_young, seed=14, short=.9),
+        # 「现在」的路人：碎盖、烫过的短卷、长直发、齐肩外翘、丸子头
+        mop=P(G.boy_tousled, seed=41, cut=G.trim(1.12, .60, .66), nape=.60, tuft_=.2, spike=.3),
+        flax=P(G.boy_tousled, seed=46, cut=G.trim(.92, .62, .70), bend=G.parted(20, 30, .22), nape=.66, rise=-18, tuft_=0, crest=.5),
+        veil=P(G.girl_young, seed=27, long=1.15),
+        tea=P(G.girl_lob, seed=19, air=1.15),
+        knot=P(G.top_bun, seed=28, size=.66),
+        wave=P(G.girl_lob, seed=34, air=.8))
 
 
 # face：和同岁数平常人差多少。brow：眉的走向（ink.py 的格子），一辈子不改，岁数只改粗细和颜色。
@@ -132,8 +139,32 @@ WHO = {
                  skin="#F6D8C2", shade="#CC8A74", iris=("#1C1008", "#6A4220", "#D8A050"), blush=.60,
                  face=dict(cheek=1.02, jaw=.96, chin_side=.92, chin=.90, long=-2.0, ear=1.28, eye_w=1.02, eye_h=1.22, eye_low=1.15, iris=1.05, tilt=-4, nose_w=1.12, nose_y=1.0, mouth_w=1.12),
                  brow=dict(path=[(120, 146), (180, 134), (250, 144), (312, 176)], w=[40, 44, 30, .3], hair=[]), smile=[.90, .65, 0, 0], squint=[0, 0, 0, 0]),
+    # —— 「现在」街上的路人（没名没姓，docs/MOTION.md「街坊」）：名字照头发起，一人只有一个岁数。脸往平常里捏，头发是这几年的
+    "mop": dict(sex="m", only=["young"], kin=[0, "folk_man", 0, 0], hair=[0, "mop", 0, 0], drop=["glasses"], girth=[0, -.008, 0, 0],
+                skin="#F6DCC8", shade="#C88C78", iris=("#14141A", "#3C3A48", "#9A98B0"), face=dict(cheek=.97, jaw=.94, chin_side=.92, chin=.92, long=1.5, eye_w=1.02, eye_h=1.0, tilt=2, nose_w=.96, mouth_w=.94),
+                brow=dict(path=[(82, 172), (154, 158), (244, 150), (326, 158), (404, 186)], w=[14, 28, 30, 20, .3], hair=[]), smile=[0, .18, 0, 0], squint=[0, 0, 0, 0]),
+    "flax": dict(sex="m", only=["young"], kin=[0, "folk_man", 0, 0], hair=[0, "flax", 0, 0], drop=["glasses"], girth=[0, 0, 0, 0],
+                 skin="#EFCBAE", shade="#BE7E66", iris=("#1A120C", "#5A3E26", "#B88A58"), face=dict(cheek=1.02, jaw=1.04, chin_side=1.02, chin=1.0, long=0, eye_w=.98, eye_h=.94, tilt=4, nose_w=1.06, nose_z=1.0, mouth_w=1.10),
+                 brow=dict(path=[(72, 188), (146, 168), (240, 148), (330, 146), (412, 176)], w=[16, 32, 34, 24, .3], hair=[]), smile=[0, .45, 0, 0], squint=[0, .05, 0, 0]),
+    "veil": dict(sex="f", only=["young"], hair=[0, "veil", 0, 0], drop=["bows"],
+                 skin="#FBE3D6", shade="#D09082", iris=("#1E1410", "#5C4030", "#C09A78"), lip="#CE6A66", blush=.45, face=dict(cheek=.98, jaw=.95, chin_side=.93, chin=.92, long=1.0, eye_w=1.02, eye_h=1.0, tilt=2, nose_w=.96, mouth_w=.96),
+                 brow=dict(path=[(82, 182), (154, 170), (242, 164), (324, 168), (396, 186)], w=[10, 22, 22, 14, .3], hair=[]), smile=[0, .25, 0, 0], squint=[0, 0, 0, 0]),
+    "tea": dict(sex="f", only=["young"], hair=[0, "tea", 0, 0], drop=["bows"],
+                skin="#F8DAC6", shade="#CE8C78", iris=("#1C1A14", "#5E5638", "#BCB080"), lip="#D2605A", blush=.60, face=dict(cheek=1.04, jaw=1.0, chin_side=.95, chin=.90, long=-1.5, eye_w=1.05, eye_h=1.06, iris=1.03, tilt=1, nose_w=1.0, mouth_w=1.06, apple=1.5),
+                brow=dict(path=[(92, 172), (160, 158), (244, 152), (326, 162), (392, 182)], w=[14, 26, 26, 14, .3], hair=[]), smile=[0, .45, 0, 0], squint=[0, 0, 0, 0]),
+    "knot": dict(sex="f", only=["young"], hair=[0, "knot", 0, 0], drop=["bows"],
+                 skin="#F2CDB2", shade="#C27E68", iris=("#16100E", "#4A3226", "#AE8462"), lip="#C85E58", blush=.50, face=dict(cheek=1.0, jaw=1.02, chin_side=1.0, chin=.97, long=2.0, eye_w=1.0, eye_h=.95, tilt=4, nose_w=1.02, mouth_w=1.05),
+                 brow=dict(path=[(74, 190), (146, 170), (238, 152), (324, 150), (404, 180)], w=[12, 26, 28, 18, .3], hair=[]), smile=[0, .35, 0, 0], squint=[0, 0, 0, 0]),
+    "wave": dict(sex="f", worn="_now", only=["middle"], hair=[0, 0, "wave", 0], drop=["bows"],
+                 skin="#F0CDB4", shade="#BE7E68", iris=("#1A1210", "#54382A", "#B08A6A"), lip="#B84A48", lip_k=.8, blush=.40, face=dict(cheek=1.02, jaw=1.03, chin_side=.98, chin=.97, long=1.0, eye_w=1.0, eye_h=.98, tilt=1, nose_w=1.04, mouth_w=1.08),
+                 brow=dict(path=[(76, 192), (148, 172), (240, 154), (324, 154), (402, 182)], w=[10, 24, 26, 16, .3], hair=[]), smile=[0, 0, .45, 0], squint=[0, 0, .10, 0]),
+    "stub": dict(sex="m", only=["old"], kin=[0, 0, 0, "folk_uncle"], hair=[0, 0, 0, "crop_thin"], drop=[], girth=[0, 0, 0, .004],
+                 skin="#E4B492", shade="#AE6E56", iris=("#16100E", "#4E3628", "#A8825E"), stubble=[0, 0, 0, .30], face=dict(cheek=1.06, jaw=1.10, chin_side=1.06, chin=1.04, long=1.0, eye_w=.97, eye_h=.95, tilt=-2, nose_w=1.25, nose_z=1.5, mouth_w=1.08),
+                 brow=dict(path=[(74, 166), (146, 154), (240, 150), (332, 164), (412, 196)], w=[24, 38, 40, 28, 2], hair=[]), smile=[0, 0, 0, .55], squint=[0, 0, 0, .40]),
 }
-SHADES = {"bai": [0, BLACK, dict(GREY, base="#4E4C54", root="#29272E"), WHITE], "ma": [0, dict(BLACK, base="#2C2624", root="#161211", glow="#5A4A40"), BLACK, GREY], "dong": [dict(UMBER, base="#4A3226", root="#281912", tip="#6A4A36", glow="#7E5A40")] * 2 + [0, 0],
+SHADES = {"mop": [0, BLACK, 0, 0], "flax": [0, dict(base="#8A6848", root="#3E2C22", tip="#A8845E", glow="#B8946A", shine="#EAD2A8"), 0, 0], "veil": [0, dict(UMBER, base="#3A2824", tip="#55392F", glow="#6E4C3E"), 0, 0],
+          "tea": [0, dict(base="#7E5644", root="#3A2620", tip="#9C7058", glow="#AC8066", shine="#E6C6A8"), 0, 0], "knot": [0, BLACK, 0, 0], "wave": [0, 0, dict(base="#5E2E2C", root="#2E1616", tip="#7C423A", glow="#8E5046", shine="#D69C88"), 0], "stub": [0, 0, 0, GREY],
+          "bai": [0, BLACK, dict(GREY, base="#4E4C54", root="#29272E"), WHITE], "ma": [0, dict(BLACK, base="#2C2624", root="#161211", glow="#5A4A40"), BLACK, GREY], "dong": [dict(UMBER, base="#4A3226", root="#281912", tip="#6A4A36", glow="#7E5A40")] * 2 + [0, 0],
           "tian": [BLACK, BLACK, BLACK, WHITE], "wei": [BLACK, BLACK, BLACK, GREY], "duan": [BLACK, BLACK, BLACK, GREY], "ding": [0, 0, 0, WHITE], "he": [BLACK, BLACK, dict(GREY, base="#55535A", root="#2E2C33"), WHITE],
           "fang": [UMBER, UMBER, UMBER, WHITE], "qin": [UMBER, UMBER, RUST, dict(WHITE, base="#B9A8B4", root="#7C6A78", tip="#D6C8D0", glow="#DCCFD6")], "yuan": [UMBER, UMBER, dict(UMBER, base="#4E464A", tip="#7A7276", glow="#857C80"), WHITE], "miao": [UMBER, UMBER, UMBER, GREY]}
 
@@ -287,15 +318,15 @@ def extras(p, M, J, head):
                 uv=np.vstack([np.tile([(q[3] + .5) / 16, 0], (len(q[0]), 1)) for q in out]).astype(np.float32), uv2=np.tile([1.0, 0.0], (at[-1], 1)).astype(np.float32)), pal
 
 
-def comb(name, kin, style, out):
-    """照新捏的头梳头发。衣领、肩膀照借来的那副身子。"""
+def comb(name, kin, style, out, worn=""):
+    """照新捏的头梳头发。衣领、肩膀照借来的那副身子；worn：常穿的是另一身（帽子放在背后的），照那一身让开。"""
     import dress
     import groom
     import looks
     import rehair
     M, B = dress.load(os.path.join(out, name + ".glb"))
     J = {x[0]: x[3][:3, 3] for x in B}
-    worn = dict(rehair.parts(os.path.join(GAME, kin + "_wear.glb")))["cloth"]
+    worn = dict(rehair.parts(os.path.join(GAME, kin + worn + "_wear.glb")))["cloth"]
     h, s = M["head"], M["skin"]
     c, R = dress.skull(h["v"], J, kin)
     low = h["v"][:, 1] < c[1] - .98 * R
@@ -316,7 +347,7 @@ def build(who, age, out, size=1024, bald=False):
     make.make(name, out, None, 512)                   # 先捏一遍裸头，照着梳头
     hair = None
     if not bald:
-        M, J, hair = comb(name, kin, p["hair"][i], out)
+        M, J, hair = comb(name, kin, p["hair"][i], out, p.get("worn", ""))
         tmp = os.path.join(out, "wear")
         os.makedirs(tmp, exist_ok=True)
         _, B = __import__("dress").load(os.path.join(out, name + ".glb"))

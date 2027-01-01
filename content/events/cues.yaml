@@ -240,7 +240,7 @@
   where: roof
   when: [1020, 1320]
   requires: { minAge: 13, maxAge: 60 }
-  need: { any: [ { skill: { guitar: 3 } }, { skill: { sing: 3 } }, { skill: { huqin: 3 } } ] }
+  need: { any: [ { skill: { guitar: 3 } }, { skill: { sing: 3 } }, { skill: { huqin: 3 } }, { stats: { charm: 6.5 } } ] }
   lack: 他说，按得住和弦，或者唱得上去，再来。
   act: 凑一段
   look: { see: 水箱边上坐着个人, hear: 有人在调弦 }

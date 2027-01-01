@@ -13483,6 +13483,11 @@ var CONTENT_EVENTS_1: Content["events"] = [
       "skill": {
        "huqin": 3
       }
+     },
+     {
+      "stats": {
+       "charm": 6.5
+      }
      }
     ]
    },
@@ -163421,7 +163426,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "ee5fed4d2782",
+ "version": "11b523f9662c",
  "drama": {
   "recall": {
    "letter": {

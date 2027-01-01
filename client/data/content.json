@@ -1,5 +1,5 @@
 {
- "version": "ee5fed4d2782",
+ "version": "11b523f9662c",
  "drama": {
   "recall": {
    "letter": {
@@ -17772,6 +17772,11 @@
       {
        "skill": {
         "huqin": 3
+       }
+      },
+      {
+       "stats": {
+        "charm": 6.5
        }
       }
      ]

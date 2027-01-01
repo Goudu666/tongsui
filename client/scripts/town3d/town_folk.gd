@@ -1,11 +1,11 @@
 extends Node3D
-## 街上有几个街坊各忙各的：烙煎饼的、吃早点的、看车的老奶奶、跳房子的小孩、修鞋的、下棋的、洗衣裳的。
+## 街上有二十几个街坊各忙各的：烙煎饼的、吃早点的、看车的老奶奶、跳房子的小孩、修鞋的、下棋的、洗衣裳的。
 ## 只管站在哪、朝哪、做什么；四处走动的人归走路那边管。人物还是横版那套（figure3d.gd），四面本来就都是好的。
 
 const Figure := preload("res://scripts/world3d/figure3d.gd")
 const Stage3D := preload("res://scripts/world3d/stage3d.gd")
 const NEAR := 18.0       ## 这么近才每帧动；再远隔几帧动一下
-const GONE := 36.0       ## 再远就不画
+const GONE := 30.0       ## 再远就不画
 
 ## [谁, 上衣, 下衣, 在哪（平面图）, 朝哪（朝北 0、朝东 90）, 做什么, 手边的家具]
 const WHO := [
@@ -21,6 +21,20 @@ const WHO := [
 	["granny", "#7C5A62", "#3A3A44", [-55.30, 34.15], 350.0, "sit", {"seat": 0.36}],
 	["boy", "#D98C5F", "#4A5C7A", [-41.9, 46.4], 5.0, "", {}],
 	["grandpa", "#6F7F8C", "#4A4440", [-30.1, 28.75], 168.0, "sit", {"seat": 0.28}],
+	# 老街：理发的、等座的、看报的、修表的、跳粉笔火车的小孩；夹道里打开水的两位
+	["worker", "#F2EFE6", "#3A4A66", [-21.35, 57.30], 30.0, "talk", {}],
+	["man", "#5D7C8C", "#4A4440", [-20.53, 57.37], 12.0, "sit", {"seat": 0.54}],
+	["grandpa", "#8C7A5E", "#3E4050", [-21.90, 55.50], 168.0, "read", {"seat": 0.42}],
+	["grandpa", "#6B7F72", "#43403C", [-10.56, 53.85], 168.0, "gaze", {}],
+	["uncle", "#4F6478", "#3A3A44", [-2.20, 53.12], 192.0, "fix", {"seat": 0.40}],
+	["girl", "#D9626F", "#4F6F8C", [-2.6, 55.3], 100.0, "hop", {}],
+	["aunt", "#5F8F86", "#3E3B48", [11.05, 40.5], 120.0, "talk", {}],
+	["granny", "#8A6A78", "#34323C", [10.75, 39.3], 30.0, "talk", {}],
+	# 河边：钓鱼的、卖大碗茶的、桥上看水的、门洞里歇脚的
+	["grandpa", "#7A8A72", "#43403C", [-26.55, 9.5], 180.0, "gaze", {"seat": 0.42}],
+	["aunt", "#C98A6A", "#3E3B48", [-2.75, 12.95], 180.0, "talk", {}],
+	["man", "#E4DCC8", "#4A5C7A", [1.15, -5.6], 270.0, "gaze", {}],
+	["grandpa", "#8F7A66", "#3E4050", [24.9, 17.75], 0.0, "read", {"seat": 0.42}],
 ]
 const BODY := {"man": ["middle", 1.70], "worker": ["middle", 1.70], "uncle": ["old", 1.66], "woman": ["young", 1.60], "aunt": ["middle", 1.58], "granny": ["old", 1.50], "grandpa": ["old", 1.60], "boy": ["childhood", 1.15], "girl": ["childhood", 1.12]}
 
@@ -56,6 +70,8 @@ func settle(season: String, area := "hepan") -> void:
 		for m: MeshInstance3D in f.find_children("*", "MeshInstance3D", true, false):      # 十六米外眼睛只有一两个点，五官这几件就不画了
 			if str(m.name) in ["lash", "brow", "iris", "white", "line"]:
 				m.visibility_range_end = 16.0
+			elif str(m.name) in ["cloth", "hair", "bare", "skin"]:      # 一条街二十来个人，衣裳头发早一级省面
+				m.lod_bias = 0.25
 		people.append(f)
 
 

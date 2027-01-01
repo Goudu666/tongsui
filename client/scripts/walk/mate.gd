@@ -80,10 +80,9 @@ func tick(me: CharacterBody3D, ta: CharacterBody3D, delta: float) -> Vector2:
 				return pilot.steer(ta, delta, false)
 			if _wait > 0.0:
 				return Vector2.ZERO
-			var spots: Array = Map.plan["停得住人的"].values()
-			var s: Array = spots[_rng.randi() % spots.size()]
-			if ta.position.y < 1.0 and s[1] != 32:       # 楼顶那一处走不过去
-				pilot.set_off(ta.position, Vector2(s[0], s[1]))
+			var spots := Map.stops()
+			if ta.position.y < 1.0:       # 在楼顶上就先不走
+				pilot.set_off(ta.position, spots[_rng.randi() % spots.size()])
 			_wait = 2.0
 			return Vector2.ZERO
 

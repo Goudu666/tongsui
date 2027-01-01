@@ -503,6 +503,8 @@ func _occluders() -> void:
 	for one: Dictionary in P0["楼"]:
 		var s := lot(one)
 		var h: float = s.h - 0.15
+		if str(one["屋顶"]) == "棚" and str(one["名"]) in mine():      # 四面敞着的大棚，挡不住什么
+			continue
 		if str(one["名"]) == "茶社":      # 当中开着门洞
 			for q: PackedVector2Array in _round_arch():
 				var c := (q[0] + q[2]) * 0.5

@@ -7,6 +7,7 @@ const Stage3D := preload("res://scripts/world3d/stage3d.gd")
 const Outfit := preload("res://scripts/world3d/folk_kit3d.gd")
 const NEAR := 18.0       ## 这么近才每帧动；再远隔几帧动一下
 const GONE := 30.0       ## 再远就不画
+const LIVE := ["huqin", "taiji", "dance", "water", "dig", "candy", "cheer", "garden"]      ## 这几样在 daily3d.gd 里单有一出，名单里照样写名字
 
 ## [谁, 上衣, 下衣, 在哪（平面图）, 朝哪（朝北 0、朝东 90）, 做什么, 手边的家具]
 const WHO := [
@@ -44,7 +45,7 @@ const WHO_YANGFANG := [
 	["uncle", "#F0EBDD", "#4A4440", [-37.35, -25.2], 4.0, "cook", {}],                              # 河沿饭铺掌勺
 	["worker", "#7E8468", "#4A5C86", [-54.9, -21.1], 184.0, "wash", {}],                            # 刷船
 	["grandpa", "#5E7488", "#43403C", [-44.0, -19.05], 2.0, "fish", {"seat": 0.34}],                # 钓鱼
-	["granny", "#7C5A62", "#3A3A44", [-41.0, -20.05], 176.0, "knit", {"seat": 0.60}],               # 长椅上织毛线
+	["granny", "#7C5A62", "#3A3A44", [-41.0, -19.88], 356.0, "knit", {"seat": 0.60}],               # 长椅上织毛线
 	["woman", "#C86F78", "#4A4A5E", [-24.3, -34.65], 15.0, "read", {}],                             # 旧书车跟前翻书
 	["man", "#E6E1D4", "#2F3340", [-37.95, -38.72], 170.0, "wash", {}],                              # 擦车的司机
 	["grandpa", "#6F7F8C", "#4A4440", [-43.05, -46.35], 350.0, "read", {"seat": 0.40}],             # 看门的老爷爷
@@ -54,11 +55,46 @@ const WHO_YANGFANG := [
 	["aunt", "#B07C5C", "#3E3B48", [-55.0, -40.9], 75.0, "talk", {}],                               # 站牌底下说话
 	["woman", "#6E91B8", "#5A4A50", [-53.7, -40.65], 255.0, "talk", {}],
 ]
-const BY_AREA := {"hepan": WHO, "yangfang": WHO_YANGFANG}
+## 「早市和戏台」那一块的。up：站在多高的台子上
+const WHO_ZAOSHI := [
+	["aunt", "#5F8F86", "#3E3B48", [-83.71, 15.68], 55.0, "talk", {}],                               # 卖菜的
+	["woman", "#D98C8F", "#4A4A5E", [-82.26, 17.40], 235.0, "talk", {}],                             # 买菜的
+	["uncle", "#C98A4A", "#4A4440", [-85.53, 18.31], 55.0, "busy", {}],                              # 卖果子的
+	["man", "#4F6478", "#3A3A44", [-86.57, 22.93], 235.0, "busy", {}],                                # 卖鱼的
+	["grandpa", "#8C7A5E", "#3E4050", [-89.11, 23.37], 55.0, "gaze", {}],                            # 卖萝卜的
+	["uncle", "#7E8468", "#4A5C86", [-79.55, 20.61], 236.0, "talk", {}],                             # 挑担子歇脚的
+	["granny", "#8A6A78", "#34323C", [-81.17, 24.35], 236.0, "busy", {}],                            # 拣鸡蛋的
+	["aunt", "#B5607A", "#3E3B48", [-93.15, 27.52], 42.0, "talk", {}],                               # 卖布头的
+	["worker", "#F0EBDD", "#3A4A66", [-89.83, 36.53], 222.0, "cook", {}],                            # 盛锅巴菜的
+	["man", "#52688A", "#4A4440", [-87.75, 33.35], 20.0, "eat", {"seat": 0.40, "table": 0.71, "edge": 0.30}],
+	["woman", "#E6E1D4", "#4F6F8C", [-94.05, 39.76], 222.0, "busy", {}],                             # 切豆腐的
+	["worker", "#F2EFE6", "#4A5C86", [-71.78, 14.19], 340.0, "cook", {}],                            # 炸果子的
+	["worker", "#7E8468", "#3A4A66", [-95.60, 27.60], 130.0, "busy", {}],                            # 过磅的
+	["woman", "#C8483F", "#2F3340", [-112.0, 64.15], 180.0, "sing", {"up": 1.3}],                    # 台上唱的
+	["grandpa", "#4A4F5A", "#3A3A44", [-109.95, 66.15], 190.0, "huqin", {"seat": 0.40, "up": 1.3}],   # 拉胡琴的
+	["grandpa", "#6F7F8C", "#4A4440", [-111.4, 59.60], 0.0, "gaze", {"seat": 0.42}],                 # 听戏的
+	["granny", "#7C5A62", "#3A3A44", [-112.9, 58.25], 356.0, "sit", {"seat": 0.42}],
+	["boy", "#74A0C4", "#6A5A48", [-113.6, 58.25], 4.0, "sit", {"seat": 0.42}],
+	["uncle", "#A98255", "#494A5A", [-115.4, 56.90], 6.0, "gaze", {"seat": 0.42}],
+	["uncle", "#9A4F48", "#3E4050", [-116.3, 44.20], 0.0, "cook", {}],                               # 画糖画的
+	["girl", "#EDBB67", "#6E91B8", [-115.95, 46.10], 184.0, "gaze", {}],
+	["boy", "#D98C5F", "#4A5C7A", [-109.6, 46.00], 180.0, "gaze", {}],                               # 看风车的
+	["man", "#B07C5C", "#4A4440", [-102.95, 58.45], 244.0, "busy", {}],                              # 冲茶汤的
+	["girl", "#D9626F", "#4F6F8C", [-101.9, 58.2], 26.0, "hop", {}],                                 # 套圈的
+	["grandpa", "#5E7488", "#43403C", [-53.3, 11.35], 176.0, "gaze", {}],                            # 遛鸟的
+	["granny", "#8F7A66", "#3E4050", [-57.6, 12.30], 200.0, "taiji", {}],
+	["grandpa", "#7A8A72", "#43403C", [-43.0, 9.95], 180.0, "fish", {"seat": 0.34}],                 # 钓鱼的
+	["man", "#E4DCC8", "#4A5C7A", [-61.55, 12.77], 0.0, "sit", {"seat": 0.52}],                      # 剃头的，和剃头师傅
+	["uncle", "#F2EFE6", "#4A4440", [-61.15, 12.00], 334.0, "busy", {}],
+	["granny", "#7C5A62", "#34323C", [-85.05, 51.90], 262.0, "busy", {"seat": 0.30}],                # 后胡同摘菜的
+	["uncle", "#6B7F72", "#43403C", [-95.45, 56.95], 40.0, "talk", {}],                              # 收废品的
+]
+const BY_AREA := {"hepan": WHO, "yangfang": WHO_YANGFANG, "zaoshi": WHO_ZAOSHI}
 ## 名单里这几位手上有具体的活：站在哪的那位 → [做什么, 活儿在哪（平面图 x、y、多高），一处或几处]。做法在 street_acts3d.gd
 const DOES := {
 	Vector2(-52.35, 60.15): ["scrub", [[-52.23, 60.82, 0.34]]],
 	Vector2(-21.35, 57.30): ["cut", [[-20.53, 57.37, 1.50]]],
+	Vector2(-61.15, 12.00): ["cut", [[-61.55, 12.77, 1.48]]],
 	Vector2(-2.75, 12.95): ["pour", [[-2.74, 12.54, 0.785], [-2.30, 12.54, 0.785]]],
 }
 const BODY := {"man": ["middle", 1.70], "worker": ["middle", 1.70], "uncle": ["old", 1.66], "woman": ["young", 1.60], "aunt": ["middle", 1.58], "granny": ["old", 1.50], "grandpa": ["old", 1.60], "boy": ["childhood", 1.15], "girl": ["childhood", 1.12]}
@@ -85,12 +121,15 @@ func settle(season: String, area := "hepan") -> void:
 			"height": BODY[kind][1], "pal": {"top": "#" + top.to_html(false), "trim": "#" + top.darkened(0.2).to_html(false), "bottom": w[2]}, "stance": "", "thrift": true})
 		f.set_process(false)
 		f.scale = Vector3.ONE * 1.3
-		f.position = Vector3(w[3][0], 0.0, -float(w[3][1]))
+		f.position = Vector3(w[3][0], float((w[6] as Dictionary).get("up", 0.0)), -float(w[3][1]))
 		f.rotation.y = PI - deg_to_rad(float(w[4]))
 		var place: Dictionary = (w[6] as Dictionary).duplicate()
 		place["yaw"] = 0.0
 		f.place = place
 		f.loop = str(w[5])
+		if f.loop in LIVE:
+			f.live = f.loop
+			f.loop = "busy"
 		var does: Array = DOES.get(Vector2(w[3][0], w[3][1]), [])
 		if not does.is_empty():
 			f.loop = does[0]

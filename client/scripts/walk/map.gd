@@ -250,7 +250,8 @@ static func off_road(p: Vector2, r: Array) -> float:
 const DRESSED := [Rect2(-68.5, 46.0, 23.0, 24.0), Rect2(-31.0, 11.0, 58.0, 24.0), Rect2(-60.0, 23.0, 36.0, 28.5),
 	Rect2(-31.0, 35.0, 46.0, 26.0),     # 老街和楼东夹道
 	Rect2(-31.0, 8.0, 37.0, 6.0),       # 北河沿
-	Rect2(0.0, -23.0, 9.0, 32.0)]       # 铁桥
+	Rect2(0.0, -23.0, 9.0, 32.0),       # 铁桥
+	Rect2(-67.5, -73.0, 66.5, 56.5)]    # 小洋楼
 
 static func dressed(p: Vector2) -> bool:
 	return DRESSED.any(func(r: Rect2) -> bool: return r.has_point(p))

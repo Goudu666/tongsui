@@ -160424,7 +160424,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "cdb3bd87f452",
+ "version": "5dea785b9444",
  "drama": {
   "recall": {
    "letter": {
@@ -291390,5 +291390,6371 @@ var CONTENT: Content = {
     ]
    }
   ]
+ },
+ "town": {
+  "places": [
+   {
+    "id": "yard_court",
+    "name": "大杂院院子",
+    "x": -57,
+    "y": 58,
+    "r": 8,
+    "at": "out"
+   },
+   {
+    "id": "yard_gate",
+    "name": "大杂院门口",
+    "x": -57,
+    "y": 47,
+    "r": 3,
+    "at": "out"
+   },
+   {
+    "id": "yard_lane",
+    "name": "胡同",
+    "x": -50,
+    "y": 36,
+    "r": 7,
+    "at": "out"
+   },
+   {
+    "id": "lane_end",
+    "name": "死胡同",
+    "x": -42,
+    "y": 49,
+    "r": 4,
+    "at": "out"
+   },
+   {
+    "id": "lane_east",
+    "name": "胡同东口",
+    "x": -30,
+    "y": 35,
+    "r": 4,
+    "at": "out"
+   },
+   {
+    "id": "flat_roof",
+    "name": "平房顶",
+    "x": -35,
+    "y": 46,
+    "r": 5,
+    "at": "top"
+   },
+   {
+    "id": "roof",
+    "name": "三号楼楼顶",
+    "x": -2,
+    "y": 34,
+    "r": 9,
+    "at": "top"
+   },
+   {
+    "id": "lane_barber",
+    "name": "理发馆",
+    "x": -23,
+    "y": 54,
+    "r": 5,
+    "at": "out"
+   },
+   {
+    "id": "lane_photo",
+    "name": "照相馆",
+    "x": 1,
+    "y": 55,
+    "r": 6,
+    "at": "out"
+   },
+   {
+    "id": "lane_bath",
+    "name": "澡堂",
+    "x": 12,
+    "y": 42,
+    "r": 6,
+    "at": "out"
+   },
+   {
+    "id": "lane_back",
+    "name": "老楼后身",
+    "x": 10,
+    "y": 51,
+    "r": 4,
+    "at": "out"
+   },
+   {
+    "id": "breakfast",
+    "name": "早点铺",
+    "x": -24,
+    "y": 23,
+    "r": 5,
+    "at": "out"
+   },
+   {
+    "id": "shop",
+    "name": "小卖部",
+    "x": -14,
+    "y": 25,
+    "r": 4,
+    "at": "out"
+   },
+   {
+    "id": "grain",
+    "name": "粮店",
+    "x": -22,
+    "y": 19,
+    "r": 3,
+    "at": "out"
+   },
+   {
+    "id": "tailor",
+    "name": "裁缝铺",
+    "x": -14,
+    "y": 21,
+    "r": 3,
+    "at": "out"
+   },
+   {
+    "id": "cobbler",
+    "name": "修鞋铺",
+    "x": -5,
+    "y": 22,
+    "r": 4,
+    "at": "out"
+   },
+   {
+    "id": "alley",
+    "name": "河畔里",
+    "x": 2,
+    "y": 25,
+    "r": 5,
+    "at": "out"
+   },
+   {
+    "id": "bikeshop",
+    "name": "自行车铺",
+    "x": 15,
+    "y": 21,
+    "r": 4,
+    "at": "out"
+   },
+   {
+    "id": "teahouse",
+    "name": "河畔茶社",
+    "x": 20,
+    "y": 19,
+    "r": 4,
+    "at": "out"
+   },
+   {
+    "id": "river",
+    "name": "海河边",
+    "x": -18,
+    "y": 11,
+    "r": 12,
+    "at": "out"
+   },
+   {
+    "id": "bridge",
+    "name": "铁桥",
+    "x": 3,
+    "y": -4,
+    "r": 13,
+    "at": "out"
+   },
+   {
+    "id": "bridgehead",
+    "name": "桥头",
+    "x": 3,
+    "y": -19,
+    "r": 4,
+    "at": "out"
+   },
+   {
+    "id": "bank_s",
+    "name": "南河沿",
+    "x": -22,
+    "y": -23,
+    "r": 9,
+    "at": "out"
+   },
+   {
+    "id": "boat_shed",
+    "name": "船工房",
+    "x": -52,
+    "y": -22,
+    "r": 5,
+    "at": "out"
+   },
+   {
+    "id": "jetty",
+    "name": "小码头",
+    "x": -62,
+    "y": -19,
+    "r": 5,
+    "at": "out"
+   },
+   {
+    "id": "bookstore",
+    "name": "大书店",
+    "x": -27,
+    "y": -36,
+    "r": 5,
+    "at": "out"
+   },
+   {
+    "id": "villa_road",
+    "name": "梧桐马路",
+    "x": -45,
+    "y": -39,
+    "r": 8,
+    "at": "out"
+   },
+   {
+    "id": "villa_gate",
+    "name": "小洋楼门口",
+    "x": -45,
+    "y": -47,
+    "r": 3,
+    "at": "out"
+   },
+   {
+    "id": "villa_garden",
+    "name": "小洋楼花园",
+    "x": -45,
+    "y": -57,
+    "r": 9,
+    "at": "out"
+   },
+   {
+    "id": "hole",
+    "name": "墙洞",
+    "x": -63,
+    "y": -57,
+    "r": 3,
+    "at": "out"
+   },
+   {
+    "id": "back_lane",
+    "name": "背街",
+    "x": -66,
+    "y": -44,
+    "r": 6,
+    "at": "out"
+   }
+  ],
+  "things": [
+   {
+    "id": "tw_tap",
+    "name": "水龙头",
+    "place": "yard_court",
+    "at": [
+     -52.25,
+     62.4
+    ],
+    "h": 0,
+    "spots": [
+     "yard_tap",
+     "tongzi_tap",
+     "nook_tap"
+    ],
+    "does": [
+     "grow"
+    ],
+    "work": [],
+    "hires": [],
+    "acts": [
+     "chat"
+    ],
+    "deeds": [
+     {
+      "id": "tn_tap_face",
+      "act": "洗把脸",
+      "like": "wash",
+      "sec": 3,
+      "says": [
+       "水凉，脖子后头也激灵了一下。",
+       "水珠甩了一地，猫往旁边挪了挪。",
+       "袖子湿了半截。"
+      ],
+      "gives": {
+       "energy": 6,
+       "mood": 2
+      }
+     },
+     {
+      "id": "tn_tap_carry",
+      "act": "拎两桶水",
+      "like": "carry_bags",
+      "sec": 6,
+      "says": [
+       "一路洒过来，到门口剩下半桶。",
+       "两只手勒出两道红印。"
+      ],
+      "gives": {
+       "body": 0.08,
+       "mood": 2,
+       "energy": -5
+      },
+      "need": {
+       "minAge": 7
+      },
+      "two": {
+       "says": "一根扁担两个人抬，桶老往矮的那头滑。",
+       "close": 1
+      },
+      "best": [
+       {
+        "need": {
+         "stats": {
+          "body": 5
+         }
+        },
+        "says": [
+         "两桶水拎到屋里，一滴没洒。",
+         "顺手把隔壁那只缸也灌满了。"
+        ],
+        "gives": {
+         "body": 0.1,
+         "charm": 0.03,
+         "mood": 4,
+         "energy": -4
+        }
+       }
+      ]
+     },
+     {
+      "id": "tn_tap_fight",
+      "act": "打水仗",
+      "like": "play_alley",
+      "sec": 7,
+      "says": [
+       "拿手堵住龙头，水滋出去三米远。",
+       "谁先喊停算谁输，没有人喊停。",
+       "晾着的衣裳又得重晾一遍。"
+      ],
+      "gives": {
+       "body": 0.06,
+       "mood": 10,
+       "energy": -5
+      },
+      "seasons": [
+       "summer"
+      ],
+      "requires": {
+       "with": "near"
+      },
+      "two": {
+       "says": "两个人从头湿到脚，站在太阳底下晾着。",
+       "close": 2
+      }
+     },
+     {
+      "id": "tn_tap_ice",
+      "act": "化开龙头",
+      "like": "wash",
+      "sec": 5,
+      "says": [
+       "浇了半壶热水，龙头咳嗽了两声，出水了。",
+       "龙头裹着棉裤腿，冻得比人还硬。"
+      ],
+      "gives": {
+       "mind": 0.05,
+       "mood": 3
+      },
+      "seasons": [
+       "winter"
+      ],
+      "again": {
+       "rest": 1
+      }
+     }
+    ]
+   },
+   {
+    "id": "tw_tree",
+    "name": "大槐树",
+    "place": "yard_court",
+    "at": [
+     -60.5,
+     61.5
+    ],
+    "h": 0,
+    "spots": [
+     "yard_step",
+     "villa_bench"
+    ],
+    "does": [
+     "chess",
+     "sing",
+     "huqin",
+     "guitar"
+    ],
+    "work": [],
+    "hires": [],
+    "acts": [
+     "chat"
+    ],
+    "deeds": [
+     {
+      "id": "tn_tree_climb",
+      "act": "爬树",
+      "like": "wall_climb",
+      "sec": 6,
+      "says": [
+       "爬到第一个树杈，往下看了一眼，抱着树不动了。",
+       "出溜下来，肚皮上两道红的。"
+      ],
+      "gives": {
+       "body": 0.08,
+       "mood": 4,
+       "energy": -6
+      },
+      "requires": {
+       "maxAge": 45
+      },
+      "need": {
+       "minAge": 6
+      },
+      "two": {
+       "says": "一人占一根杈，鞋底对着鞋底。",
+       "close": 1
+      },
+      "best": [
+       {
+        "need": {
+         "stats": {
+          "body": 6
+         }
+        },
+        "says": [
+         "爬到顶，三号楼的天线就在眼前。河那边有人家在晒被子。",
+         "骑在最高那根杈上，整条胡同的房顶都看见了。"
+        ],
+        "gives": {
+         "body": 0.1,
+         "charm": 0.03,
+         "mood": 9,
+         "energy": -6
+        }
+       },
+       {
+        "need": {
+         "stats": {
+          "body": 4
+         }
+        },
+        "says": [
+         "爬到第二层树杈，脚底下是鸟笼子。",
+         "院墙外头的路看得清清楚楚。"
+        ],
+        "gives": {
+         "body": 0.1,
+         "mood": 6,
+         "energy": -6
+        }
+       }
+      ],
+      "nth": [
+       {
+        "n": 10,
+        "says": "树干上踩出来几个亮的地方，正好是你的脚。",
+        "gives": {
+         "body": 0.1,
+         "mood": 6
+        }
+       }
+      ]
+     },
+     {
+      "id": "tn_tree_flower",
+      "act": "够槐花",
+      "like": "bloom_look",
+      "sec": 5,
+      "says": [
+       "捋下来一兜子，晚上有槐花饼了。",
+       "嘴里塞了一把生的，甜的。"
+      ],
+      "gives": {
+       "mood": 7,
+       "hunger": 6,
+       "xp": {
+        "cook": 8
+       }
+      },
+      "seasons": [
+       "spring"
+      ],
+      "need": {
+       "any": [
+        {
+         "stats": {
+          "body": 4
+         }
+        },
+        {
+         "with": "near"
+        }
+       ]
+      },
+      "lack": "花都在高处，得有把子力气，或者两个人搭把手。",
+      "again": {
+       "rest": 1
+      },
+      "two": {
+       "says": "一个举着，一个够。够下来的，上头那个先吃。",
+       "close": 1
+      }
+     },
+     {
+      "id": "tn_tree_cicada",
+      "act": "粘知了",
+      "like": "creek_fish",
+      "sec": 6,
+      "says": [
+       "竿子一碰，飞了，还滋了一脸。",
+       "粘下来一只哑巴的，不叫。"
+      ],
+      "gives": {
+       "mind": 0.04,
+       "mood": 5
+      },
+      "when": [
+       600,
+       1140
+      ],
+      "seasons": [
+       "summer"
+      ],
+      "requires": {
+       "maxAge": 16
+      },
+      "best": [
+       {
+        "need": {
+         "stats": {
+          "body": 4
+         }
+        },
+        "says": [
+         "手稳，一竿子一个，兜里叫成一片。"
+        ],
+        "gives": {
+         "body": 0.06,
+         "mood": 8
+        }
+       }
+      ]
+     },
+     {
+      "id": "tn_tree_leaf",
+      "act": "拔老根",
+      "like": "play_alley",
+      "sec": 5,
+      "says": [
+       "两根叶梗勾在一块儿，一使劲，断的是你的。",
+       "专挑泡过鞋窠的那根，连赢三把。"
+      ],
+      "gives": {
+       "mood": 6
+      },
+      "seasons": [
+       "autumn"
+      ],
+      "requires": {
+       "with": "near"
+      },
+      "two": {
+       "says": "满地找叶梗，谁也不说自己那根是哪儿捡的。",
+       "close": 1
+      }
+     },
+     {
+      "id": "tn_tree_lean",
+      "act": "树底下歇着",
+      "like": "wait_sit",
+      "sec": 7,
+      "says": [
+       "树影子从脚面挪到了膝盖。",
+       "有个东西掉在头上，摸下来一看是树籽。",
+       "谁家的收音机隔着两堵墙在说话。"
+      ],
+      "gives": {
+       "energy": 8,
+       "mood": 4
+      }
+     }
+    ]
+   },
+   {
+    "id": "tw_table",
+    "name": "树下的小方桌",
+    "place": "yard_court",
+    "at": [
+     -60.7,
+     59.05
+    ],
+    "h": 0,
+    "spots": [
+     "yard_table_mei",
+     "yard_table_qing"
+    ],
+    "does": [
+     "cook"
+    ],
+    "work": [],
+    "hires": [],
+    "acts": [
+     "pr_feast",
+     "hm_piece"
+    ],
+    "deeds": [
+     {
+      "id": "tn_table_beans",
+      "act": "帮着择豆角",
+      "like": "eat",
+      "sec": 6,
+      "says": [
+       "掐头去尾，掐出来一小堆。",
+       "择到一半，豆角里爬出来一条绿的。",
+       "择好的和没择的混到一块儿了，重来。"
+      ],
+      "gives": {
+       "charm": 0.05,
+       "mood": 2,
+       "xp": {
+        "cook": 10
+       }
+      },
+      "two": {
+       "says": "你一根我一根，比谁的筋撕得长。",
+       "close": 1
+      }
+     },
+     {
+      "id": "tn_table_bite",
+      "act": "蹭一口吃的",
+      "like": "eat",
+      "sec": 4,
+      "says": [
+       "碗里多了一筷子炒鸡蛋。",
+       "街坊把鱼肚子那块夹给了你。",
+       "吃完才问，这是谁家的饭。"
+      ],
+      "gives": {
+       "hunger": 22,
+       "mood": 6
+      },
+      "when": [
+       1020,
+       1230
+      ],
+      "again": {
+       "rest": 1
+      }
+     },
+     {
+      "id": "tn_table_garlic",
+      "act": "剥一头蒜",
+      "like": "eat",
+      "sec": 5,
+      "says": [
+       "剥了一碟，手上的味洗了三遍还在。",
+       "紫皮的最难剥，指甲缝里辣得慌。"
+      ],
+      "gives": {
+       "mood": 2,
+       "xp": {
+        "cook": 6
+       }
+      }
+     },
+     {
+      "id": "tn_table_count",
+      "act": "帮街坊算账",
+      "like": "study",
+      "sec": 6,
+      "says": [
+       "水费分到八家，一分不差。",
+       "街坊看你拿笔画了两下，把一兜子零钱都推过来了。"
+      ],
+      "gives": {
+       "mind": 0.08,
+       "charm": 0.05,
+       "mood": 5,
+       "money": 0.5
+      },
+      "need": {
+       "stats": {
+        "mind": 4.5
+       }
+      },
+      "again": {
+       "rest": 1
+      }
+     }
+    ]
+   },
+   {
+    "id": "tw_cat",
+    "name": "院里的猫",
+    "place": "yard_court",
+    "at": [
+     -62.35,
+     60.7
+    ],
+    "h": 0,
+    "spots": [],
+    "does": [],
+    "work": [],
+    "hires": [],
+    "acts": [],
+    "deeds": [
+     {
+      "id": "tn_cat_pat",
+      "act": "摸摸猫",
+      "like": "beacon_cat",
+      "sec": 4,
+      "says": [
+       "猫把脑袋往你手心里顶了一下。",
+       "摸到第三下，给了你一爪子，没伸指甲。",
+       "它换了一面，接着晒。"
+      ],
+      "gives": {
+       "mood": 6
+      },
+      "nth": [
+       {
+        "n": 12,
+        "says": "你一进院门，它从房上下来，跟到了水龙头边上。",
+        "gives": {
+         "mood": 12,
+         "charm": 0.1
+        }
+       }
+      ]
+     },
+     {
+      "id": "tn_cat_fish",
+      "act": "喂它点吃的",
+      "like": "beacon_cat",
+      "sec": 4,
+      "says": [
+       "半条小鱼，连头带尾一声不响就没了。",
+       "吃完洗了半天脸，没看你一眼。"
+      ],
+      "gives": {
+       "mood": 7,
+       "money": -0.3
+      },
+      "need": {
+       "money": 1
+      },
+      "again": {
+       "rest": 1
+      }
+     }
+    ]
+   },
+   {
+    "id": "tw_cage",
+    "name": "鸟笼子",
+    "place": "yard_court",
+    "at": [
+     -58.75,
+     60.5
+    ],
+    "h": 0,
+    "spots": [],
+    "does": [],
+    "work": [],
+    "hires": [],
+    "acts": [],
+    "deeds": [
+     {
+      "id": "tn_cage_teach",
+      "act": "教它说话",
+      "like": "beacon_cat",
+      "sec": 5,
+      "says": [
+       "你说「吃了吗」，它歪着头看你。",
+       "你说三遍，它学了一声门轴响。",
+       "教它说好话，它会的头一句是咳嗽。"
+      ],
+      "gives": {
+       "charm": 0.05,
+       "mood": 3
+      },
+      "best": [
+       {
+        "need": {
+         "skill": {
+          "huqin": 3
+         }
+        },
+        "says": [
+         "你学了两声鸟叫，它接上了，一来一回半天。"
+        ],
+        "gives": {
+         "charm": 0.08,
+         "mood": 7,
+         "xp": {
+          "huqin": 6
+         }
+        }
+       }
+      ],
+      "nth": [
+       {
+        "n": 8,
+        "says": "笼子里说，吃了吗。院里三个人一块儿答，吃了。",
+        "gives": {
+         "charm": 0.15,
+         "mood": 10
+        }
+       },
+       {
+        "n": 20,
+        "says": "它会喊你的名字了，用的是你妈喊你吃饭那个声。",
+        "gives": {
+         "charm": 0.1,
+         "mood": 12
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "tw_desk",
+    "name": "丝瓜架底下的桌子",
+    "place": "yard_court",
+    "at": [
+     -53.1,
+     54.5
+    ],
+    "h": 0,
+    "spots": [
+     "yard_desk_mei",
+     "yard_desk_qing",
+     "yard_kid_desk_mei"
+    ],
+    "does": [
+     "study",
+     "read",
+     "ink",
+     "paint"
+    ],
+    "work": [],
+    "hires": [],
+    "acts": [
+     "picture_book",
+     "study",
+     "learn_brush",
+     "kid_homework"
+    ],
+    "deeds": [
+     {
+      "id": "tn_desk_gourd",
+      "act": "摘根丝瓜",
+      "like": "flowers",
+      "sec": 4,
+      "says": [
+       "挑了根直的，掐断的地方往外冒水。",
+       "最大那根够不着，留着当刷碗的瓤子。"
+      ],
+      "gives": {
+       "mood": 4,
+       "hunger": 4,
+       "xp": {
+        "grow": 10
+       }
+      },
+      "seasons": [
+       "summer",
+       "autumn"
+      ],
+      "again": {
+       "rest": 2
+      }
+     },
+     {
+      "id": "tn_desk_teach",
+      "act": "给 TA 讲题",
+      "like": "study",
+      "sec": 7,
+      "says": [
+       "讲到第三遍，听的那个没懂，讲的那个把自己讲懂了。",
+       "草稿纸正面写满了，翻过来接着画。"
+      ],
+      "gives": {
+       "mind": 0.1,
+       "charm": 0.03,
+       "mood": 4,
+       "xp": {
+        "study": 10
+       }
+      },
+      "requires": {
+       "with": "near",
+       "minAge": 7,
+       "maxAge": 18
+      },
+      "need": {
+       "stats": {
+        "mind": 4.5
+       }
+      },
+      "two": {
+       "says": "一道题两种算法，答案对上了。",
+       "close": 2
+      }
+     },
+     {
+      "id": "tn_desk_copy",
+      "act": "借 TA 作业抄",
+      "like": "study",
+      "sec": 4,
+      "says": [
+       "抄得太快，把 TA 的名字也抄上去了。",
+       "改了两个数，改的那两个是对的。"
+      ],
+      "gives": {
+       "mood": 4
+      },
+      "when": [
+       420,
+       480
+      ],
+      "requires": {
+       "with": "near",
+       "minAge": 7,
+       "maxAge": 18
+      },
+      "two": {
+       "says": "墨水还没干，两本合在一起，印成了一样的。",
+       "close": 1
+      }
+     },
+     {
+      "id": "tn_desk_carve",
+      "act": "在桌上刻个字",
+      "like": "ink",
+      "sec": 5,
+      "says": [
+       "刻了一半，小刀崩了一块。剩下半个字就这么留着。"
+      ],
+      "gives": {
+       "mood": 5
+      },
+      "requires": {
+       "maxAge": 16
+      },
+      "again": "once",
+      "mark": "{me}，{age} 岁"
+     }
+    ]
+   },
+   {
+    "id": "tw_stove",
+    "name": "小厨房",
+    "place": "yard_court",
+    "at": [
+     -62.9,
+     54.9
+    ],
+    "h": 0,
+    "spots": [
+     "nook_stove",
+     "tongzi_stove"
+    ],
+    "does": [
+     "cook"
+    ],
+    "work": [
+     "chef"
+    ],
+    "hires": [],
+    "acts": [
+     "cook",
+     "learn_cook",
+     "eat"
+    ],
+    "deeds": [
+     {
+      "id": "tn_stove_coal",
+      "act": "换块煤",
+      "like": "coal",
+      "sec": 5,
+      "says": [
+       "眼对眼没对齐，闷了一屋子烟。",
+       "夹出来的那块还红着，一碰就散。"
+      ],
+      "gives": {
+       "mind": 0.04,
+       "mood": 2
+      },
+      "need": {
+       "minAge": 7
+      },
+      "best": [
+       {
+        "need": {
+         "skill": {
+          "cook": 2
+         }
+        },
+        "says": [
+         "三两下对好了眼，火苗从底下窜上来。"
+        ],
+        "gives": {
+         "mind": 0.05,
+         "mood": 4,
+         "xp": {
+          "cook": 6
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "tn_stove_steal",
+      "act": "偷尝一口",
+      "like": "eat",
+      "sec": 3,
+      "says": [
+       "烫得直哈气，还得装成没吃过。",
+       "锅盖上有个手印，是你的。",
+       "咸了。又尝了一口，还是咸。"
+      ],
+      "gives": {
+       "hunger": 8,
+       "mood": 5
+      }
+     }
+    ]
+   },
+   {
+    "id": "tw_coal",
+    "name": "蜂窝煤垛",
+    "place": "yard_court",
+    "at": [
+     -62.7,
+     52.3
+    ],
+    "h": 0,
+    "spots": [
+     "yard_tap"
+    ],
+    "does": [],
+    "work": [],
+    "hires": [],
+    "acts": [
+     "coal"
+    ],
+    "deeds": [
+     {
+      "id": "tn_coal_stack",
+      "act": "码煤",
+      "like": "coal",
+      "sec": 7,
+      "says": [
+       "码了八层，歪的。又拆了重码。",
+       "鼻子底下两道黑，自己不知道。"
+      ],
+      "gives": {
+       "body": 0.08,
+       "mood": 2,
+       "energy": -5
+      },
+      "need": {
+       "minAge": 7
+      },
+      "two": {
+       "says": "一个递一个码，脸上的黑印子对着抹。",
+       "close": 1
+      },
+      "best": [
+       {
+        "need": {
+         "stats": {
+          "body": 5.5
+         }
+        },
+        "says": [
+         "一手托四块，来回六趟，一块没碎。",
+         "码得跟刀切的一样，院里人路过都看一眼。"
+        ],
+        "gives": {
+         "body": 0.1,
+         "charm": 0.04,
+         "mood": 5,
+         "energy": -5
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "tw_hens",
+    "name": "鸡笼子",
+    "place": "yard_court",
+    "at": [
+     -61.4,
+     51.4
+    ],
+    "h": 0,
+    "spots": [
+     "yard_chicken"
+    ],
+    "does": [],
+    "work": [],
+    "hires": [],
+    "acts": [
+     "feed_chicken"
+    ],
+    "deeds": [
+     {
+      "id": "tn_hens_egg",
+      "act": "摸鸡蛋",
+      "like": "feed_chicken",
+      "sec": 4,
+      "says": [
+       "摸着一个热的。",
+       "两个，有一个是软壳的。",
+       "伸手进去，母鸡在里头瞪着你。"
+      ],
+      "gives": {
+       "mood": 5,
+       "hunger": 8
+      },
+      "when": [
+       390,
+       720
+      ],
+      "again": {
+       "rest": 1
+      }
+     },
+     {
+      "id": "tn_hens_chase",
+      "act": "撵鸡",
+      "like": "ball",
+      "sec": 6,
+      "says": [
+       "鸡上了煤垛，你也上了煤垛。",
+       "抓着一把鸡毛，鸡在墙头上。"
+      ],
+      "gives": {
+       "body": 0.06,
+       "mood": 5,
+       "energy": -4
+      },
+      "two": {
+       "says": "一个堵门一个扑，扑到一块儿了。",
+       "close": 1
+      },
+      "best": [
+       {
+        "need": {
+         "stats": {
+          "body": 5
+         }
+        },
+        "says": [
+         "一个猫腰，把芦花鸡抱了个满怀。"
+        ],
+        "gives": {
+         "body": 0.08,
+         "mood": 7,
+         "energy": -4
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "tw_basin",
+    "name": "洗衣盆",
+    "place": "yard_court",
+    "at": [
+     -52.4,
+     60.8
+    ],
+    "h": 0,
+    "spots": [
+     "yard_basin_mei"
+    ],
+    "does": [],
+    "work": [],
+    "hires": [],
+    "acts": [
+     "wash"
+    ],
+    "deeds": [
+     {
+      "id": "tn_basin_wash",
+      "act": "搓两件衣裳",
+      "like": "wash",
+      "sec": 7,
+      "says": [
+       "搓到第三件，领子白了。",
+       "搓板上的泡沫飘起来，飘过了房檐。",
+       "掏兜掏出来五毛钱，湿的。"
+      ],
+      "gives": {
+       "body": 0.06,
+       "mood": 3,
+       "energy": -3
+      },
+      "need": {
+       "minAge": 7
+      },
+      "two": {
+       "says": "床单一人拧一头，拧着拧着拧反了。",
+       "close": 1
+      }
+     },
+     {
+      "id": "tn_basin_bubble",
+      "act": "吹肥皂泡",
+      "like": "play_alley",
+      "sec": 5,
+      "says": [
+       "最大的那个晃晃悠悠过了墙，不知道落在谁家。",
+       "泡上头有整个院子，倒着的。"
+      ],
+      "gives": {
+       "charm": 0.03,
+       "mood": 7
+      },
+      "requires": {
+       "maxAge": 14
+      }
+     }
+    ]
+   },
+   {
+    "id": "tw_trike",
+    "name": "三轮车",
+    "place": "yard_court",
+    "at": [
+     -54.6,
+     51.75
+    ],
+    "h": 0,
+    "spots": [
+     "drive_yard",
+     "haul_dock"
+    ],
+    "does": [],
+    "work": [
+     "haul"
+    ],
+    "hires": [
+     "haul"
+    ],
+    "acts": [],
+    "deeds": [
+     {
+      "id": "tn_trike_ride",
+      "act": "蹬三轮",
+      "like": "bus_look",
+      "sec": 6,
+      "says": [
+       "车把往左，车往右，蹭着墙出去的。",
+       "倒车比往前难，在院里转了三圈。"
+      ],
+      "gives": {
+       "body": 0.06,
+       "mood": 5,
+       "energy": -4
+      },
+      "need": {
+       "minAge": 9
+      },
+      "two": {
+       "says": "一个蹬，一个坐在斗里指路，指错了两回。",
+       "close": 2
+      },
+      "best": [
+       {
+        "need": {
+         "stats": {
+          "body": 5
+         }
+        },
+        "says": [
+         "驮着两筐白菜，一口气蹬到了胡同口。"
+        ],
+        "gives": {
+         "body": 0.1,
+         "mood": 6,
+         "energy": -5,
+         "money": 0.3
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "tw_bike",
+    "name": "墙边那辆二八车",
+    "place": "yard_court",
+    "at": [
+     -51.8,
+     55
+    ],
+    "h": 0,
+    "spots": [
+     "bike_bench"
+    ],
+    "does": [],
+    "work": [],
+    "hires": [],
+    "acts": [],
+    "deeds": [
+     {
+      "id": "tn_bike_learn",
+      "act": "学骑车",
+      "like": "bus_disc",
+      "sec": 7,
+      "says": [
+       "腿伸进大梁底下掏着骑，骑了两米。",
+       "摔了。起来先看车，再看膝盖。",
+       "后头扶着的那个早撒手了，没告诉你。"
+      ],
+      "gives": {
+       "body": 0.1,
+       "mood": 4,
+       "energy": -6
+      },
+      "requires": {
+       "not": {
+        "flags": [
+         "tn_rider"
+        ]
+       }
+      },
+      "need": {
+       "minAge": 7
+      },
+      "two": {
+       "says": "一个骑一个在后头跑，车到胡同口，人还在半道。",
+       "close": 2
+      },
+      "nth": [
+       {
+        "n": 4,
+        "says": "一口气骑到了胡同口，不会停，撞在邮筒上。会骑了。",
+        "gives": {
+         "body": 0.25,
+         "mood": 14,
+         "flags": [
+          "tn_rider"
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "id": "tn_bike_wipe",
+      "act": "擦车",
+      "like": "side_fix",
+      "sec": 5,
+      "says": [
+       "车圈擦亮了，照出来一张长脸。",
+       "链子上了油，倒着转也没有声。"
+      ],
+      "gives": {
+       "mood": 3,
+       "xp": {
+        "craft": 4
+       }
+      }
+     },
+     {
+      "id": "tn_bike_lap",
+      "act": "骑一圈",
+      "like": "bus_look",
+      "sec": 6,
+      "says": [
+       "双手撒开把，骑了五米，赶紧又扶上了。",
+       "铃铛按了一路，没有人躲，都认得你。"
+      ],
+      "gives": {
+       "body": 0.06,
+       "mood": 8,
+       "energy": -3
+      },
+      "requires": {
+       "flags": [
+        "tn_rider"
+       ]
+      },
+      "two": {
+       "says": "后座上坐着一个，过坎的时候揪着你的衣裳。",
+       "close": 2
+      }
+     }
+    ]
+   },
+   {
+    "id": "tw_yard_home",
+    "name": "正房",
+    "place": "yard_court",
+    "at": [
+     -57,
+     63.9
+    ],
+    "h": 0,
+    "spots": [
+     "yard_corner_mei",
+     "yard_corner_qing",
+     "yard_bed_mei"
+    ],
+    "does": [
+     "piano",
+     "dance",
+     "photo",
+     "paint",
+     "guitar",
+     "grow"
+    ],
+    "work": [],
+    "hires": [],
+    "acts": [
+     "eat",
+     "sleep",
+     "wash",
+     "hm_tv",
+     "hm_radio",
+     "hm_console",
+     "hm_books",
+     "hm_tape",
+     "hm_pc",
+     "hm_pc_game",
+     "hm_milk",
+     "buy_console",
+     "buy_tape",
+     "buy_pc"
+    ],
+    "deeds": [
+     {
+      "id": "tn_home_sweep",
+      "act": "扫屋子",
+      "like": "class_help",
+      "sec": 6,
+      "says": [
+       "床底下扫出来一只袜子，另一只早扔了。",
+       "扫出来三颗弹球，一颗是找了半年的。"
+      ],
+      "gives": {
+       "body": 0.04,
+       "mood": 4
+      },
+      "whose": "mine",
+      "need": {
+       "minAge": 6
+      },
+      "again": {
+       "rest": 1
+      }
+     },
+     {
+      "id": "tn_home_knock",
+      "act": "敲敲门",
+      "like": "knock",
+      "sec": 3,
+      "says": [
+       "里头喊了一声「谁呀」，你说「我」。",
+       "门开了条缝，先出来一股葱花味。",
+       "没有人应，门上的锁是挂着的。"
+      ],
+      "gives": {
+       "mood": 3
+      },
+      "whose": "theirs",
+      "two": {
+       "says": "门里门外一块儿喊的，喊的是同一句。",
+       "close": 1
+      }
+     }
+    ],
+    "home": [
+     "yard"
+    ]
+   },
+   {
+    "id": "tw_gate",
+    "name": "院门门框",
+    "place": "yard_gate",
+    "at": [
+     -58.3,
+     47.6
+    ],
+    "h": 0,
+    "spots": [
+     "yard_knock"
+    ],
+    "does": [],
+    "work": [],
+    "hires": [],
+    "acts": [
+     "knock"
+    ],
+    "deeds": [
+     {
+      "id": "tn_gate_height",
+      "act": "量身高",
+      "like": "wait_sit",
+      "sec": 4,
+      "says": [
+       "书本压在头顶上，拿铅笔划了一道。",
+       "踮了一点脚，划完又偷偷擦低了半指。",
+       "跟上一道差不多，再划一道。"
+      ],
+      "gives": {
+       "mood": 5
+      },
+      "requires": {
+       "maxAge": 25
+      },
+      "again": {
+       "age": true
+      },
+      "two": {
+       "says": "两道挨着划，为了谁高半指争到吃饭。",
+       "close": 2
+      },
+      "mark": "{me} {age} 岁"
+     },
+     {
+      "id": "tn_gate_sill",
+      "act": "坐门槛上",
+      "like": "step_sit",
+      "sec": 6,
+      "says": [
+       "过去一辆收废品的，又过去一辆磨刀的。",
+       "门槛中间是凹的，坐上去正好。",
+       "谁进院都得说一声「借过」。"
+      ],
+      "gives": {
+       "energy": 5,
+       "mood": 4
+      },
+      "two": {
+       "says": "门槛坐两个人正好，第三个人得站着。",
+       "close": 1
+      }
+     }
+    ]
+   },
+   {
+    "id": "tw_mailbox",
+    "name": "绿邮筒",
+    "place": "yard_lane",
+    "at": [
+     -57.63,
+     33.65
+    ],
+    "h": 0,
+    "spots": [
+     "mailbox"
+    ],
+    "does": [],
+    "work": [],
+    "hires": [],
+    "acts": [
+     "letter",
+     "visit_kin"
+    ],
+    "deeds": [
+     {
+      "id": "tn_mail_ear",
+      "act": "敲敲听听",
+      "like": "knock",
+      "sec": 3,
+      "says": [
+       "咚咚的，里头没几封。",
+       "把耳朵贴上去，铁皮晒得烫。"
+      ],
+      "gives": {
+       "mood": 3
+      },
+      "requires": {
+       "maxAge": 14
+      }
+     }
+    ]
+   },
+   {
+    "id": "tw_lane_bench",
+    "name": "9 号门口的长凳",
+    "place": "yard_lane",
+    "at": [
+     -55.5,
+     34.1
+    ],
+    "h": 0,
+    "spots": [
+     "yard_step"
+    ],
+    "does": [
+     "visit"
+    ],
+    "work": [],
+    "hires": [],
+    "acts": [
+     "chat"
+    ],
+    "deeds": [
+     {
+      "id": "tn_bench_listen",
+      "act": "听老太太讲古",
+      "like": "listen",
+      "sec": 7,
+      "says": [
+       "讲的是发大水那年，水到了第三级台阶。",
+       "上回讲的是狐狸，这回变成了黄鼠狼。",
+       "讲到要紧的地方，老太太起来关火去了。"
+      ],
+      "gives": {
+       "mind": 0.06,
+       "charm": 0.03,
+       "mood": 4
+      }
+     },
+     {
+      "id": "tn_bench_yarn",
+      "act": "撑毛线",
+      "like": "step_sit",
+      "sec": 6,
+      "says": [
+       "两只手撑着，胳膊酸了也不敢放。",
+       "一团红的绕完了，手腕上还缠着一根。"
+      ],
+      "gives": {
+       "charm": 0.05,
+       "mood": 3
+      }
+     }
+    ],
+    "seat": [
+     -55.5,
+     34.2,
+     0.36,
+     350
+    ]
+   },
+   {
+    "id": "tw_wall_chalk",
+    "name": "画满粉笔的墙",
+    "place": "yard_lane",
+    "at": [
+     -55.6,
+     38.4
+    ],
+    "h": 0,
+    "spots": [
+     "yard_rope",
+     "kid_desk_mei"
+    ],
+    "does": [
+     "paint"
+    ],
+    "work": [],
+    "hires": [],
+    "acts": [],
+    "deeds": [
+     {
+      "id": "tn_chalk_draw",
+      "act": "拿粉笔画两笔",
+      "like": "blackboard",
+      "sec": 5,
+      "says": [
+       "画了条鱼，街坊说是鞋。",
+       "画了个太阳，脸上带胡子。"
+      ],
+      "gives": {
+       "charm": 0.05,
+       "mood": 4,
+       "xp": {
+        "paint": 6
+       }
+      },
+      "two": {
+       "says": "一人画一半，当中对不上，添了条尾巴。",
+       "close": 1
+      },
+      "best": [
+       {
+        "need": {
+         "skill": {
+          "paint": 4
+         }
+        },
+        "says": [
+         "几笔画了只猫，过路的绕着走，怕踩着尾巴。"
+        ],
+        "gives": {
+         "charm": 0.08,
+         "mood": 7,
+         "xp": {
+          "paint": 8
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "tn_chalk_name",
+      "act": "写个到此一游",
+      "like": "blackboard",
+      "sec": 4,
+      "says": [
+       "写完退后两步看看，又把「游」字的三点水补上了。"
+      ],
+      "gives": {
+       "mood": 6
+      },
+      "requires": {
+       "maxAge": 16
+      },
+      "again": "once",
+      "mark": "{me}到此一游"
+     }
+    ]
+   },
+   {
+    "id": "tw_rope",
+    "name": "胡同里的皮筋",
+    "place": "yard_lane",
+    "at": [
+     -48.6,
+     36.4
+    ],
+    "h": 0,
+    "spots": [
+     "yard_rope",
+     "alley_rope"
+    ],
+    "does": [
+     "football"
+    ],
+    "work": [],
+    "hires": [],
+    "acts": [
+     "play_alley"
+    ],
+    "deeds": [
+     {
+      "id": "tn_rope_tie",
+      "act": "皮筋拴树上跳",
+      "like": "play_alley",
+      "sec": 6,
+      "says": [
+       "一个人，一头拴在电线杆上，跳到了膝盖高。",
+       "绊住了。解了半天，扣还是死的。"
+      ],
+      "gives": {
+       "body": 0.08,
+       "mood": 5,
+       "energy": -4
+      },
+      "requires": {
+       "maxAge": 14
+      },
+      "two": {
+       "says": "一个撑着一个跳，撑的那个把脚悄悄往里收了收。",
+       "close": 1
+      },
+      "best": [
+       {
+        "need": {
+         "stats": {
+          "body": 4.5
+         }
+        },
+        "says": [
+         "跳到了耳朵高，边上数数的忘了数到几。"
+        ],
+        "gives": {
+         "body": 0.1,
+         "charm": 0.04,
+         "mood": 8,
+         "energy": -5
+        }
+       }
+      ]
+     },
+     {
+      "id": "tn_rope_step",
+      "act": "踩着影子走",
+      "like": "play_alley",
+      "sec": 5,
+      "says": [
+       "只踩有影子的砖，到头了才喘气。",
+       "踩着 TA 的影子走了半条胡同。",
+       "太阳一偏，整条胡同都算数了。"
+      ],
+      "gives": {
+       "mood": 4
+      }
+     }
+    ]
+   },
+   {
+    "id": "tw_lane_flower",
+    "name": "墙根的花架子",
+    "place": "yard_lane",
+    "at": [
+     -46,
+     38.4
+    ],
+    "h": 0,
+    "spots": [
+     "yard_tap",
+     "new_balcony",
+     "yard_corner_mei"
+    ],
+    "does": [
+     "grow"
+    ],
+    "work": [],
+    "hires": [],
+    "acts": [],
+    "deeds": [
+     {
+      "id": "tn_flower_water",
+      "act": "浇浇花",
+      "like": "flowers",
+      "sec": 4,
+      "says": [
+       "浇多了，从盆底下流出来，流到了鞋上。",
+       "有一盆早枯了，街坊还每天浇。"
+      ],
+      "gives": {
+       "mood": 4,
+       "xp": {
+        "grow": 6
+       }
+      },
+      "again": {
+       "rest": 1
+      },
+      "best": [
+       {
+        "need": {
+         "skill": {
+          "grow": 3
+         }
+        },
+        "says": [
+         "掐了两个黄叶，挪了挪盆，第二天开了一朵。"
+        ],
+        "gives": {
+         "mood": 7,
+         "xp": {
+          "grow": 10
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "tw_goal",
+    "name": "粉笔画的球门",
+    "place": "lane_end",
+    "at": [
+     -42,
+     51.2
+    ],
+    "h": 0,
+    "spots": [
+     "alley_rope",
+     "school_yard",
+     "middle_yard"
+    ],
+    "does": [
+     "football",
+     "pingpong",
+     "badminton"
+    ],
+    "work": [
+     "coach"
+    ],
+    "hires": [],
+    "acts": [
+     "hopscotch"
+    ],
+    "deeds": [
+     {
+      "id": "tn_goal_kick",
+      "act": "踢一脚",
+      "like": "ball",
+      "sec": 4,
+      "says": [
+       "踢在门框上，弹回来正好。",
+       "球卡在墙头的藤子里，拿鞋砸下来的。",
+       "进了。没有人守门，也算。"
+      ],
+      "gives": {
+       "body": 0.06,
+       "mood": 4,
+       "energy": -3
+      },
+      "two": {
+       "says": "一个守一个踢，三比二。谁三谁二，两个人记的不一样。",
+       "close": 1
+      },
+      "best": [
+       {
+        "need": {
+         "skill": {
+          "football": 4
+         }
+        },
+        "says": [
+         "一脚抽在右上角，粉笔灰掉了一片。",
+         "背着身用脚后跟磕进去的。"
+        ],
+        "gives": {
+         "body": 0.08,
+         "mood": 8,
+         "energy": -3,
+         "xp": {
+          "football": 8
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "tn_goal_score",
+      "act": "改改比分",
+      "like": "blackboard",
+      "sec": 3,
+      "says": [
+       "把三改成了八，改得跟原来写的一样。"
+      ],
+      "gives": {
+       "mood": 5
+      },
+      "requires": {
+       "did": {
+        "tn_goal_kick": 3
+       }
+      },
+      "again": {
+       "rest": 2
+      }
+     },
+     {
+      "id": "tn_goal_serve",
+      "act": "对墙颠两下拍",
+      "like": "play_alley",
+      "sec": 5,
+      "says": [
+       "颠了十一下，第十二下打在鼻子上。",
+       "墙不会累，你先累了。"
+      ],
+      "gives": {
+       "body": 0.05,
+       "mood": 3,
+       "xp": {
+        "pingpong": 6,
+        "badminton": 4
+       }
+      }
+     }
+    ]
+   },
+   {
+    "id": "tw_ladder",
+    "name": "断了档的梯子",
+    "place": "lane_end",
+    "at": [
+     -40.9,
+     50
+    ],
+    "h": 0,
+    "spots": [],
+    "does": [],
+    "work": [],
+    "hires": [],
+    "acts": [],
+    "deeds": [
+     {
+      "id": "tn_ladder_fix",
+      "act": "钉两根梯子档",
+      "like": "side_fix",
+      "sec": 7,
+      "says": [
+       "换了两根新木头，踩上去不响了。房顶往后一个人也上得去。"
+      ],
+      "gives": {
+       "body": 0.1,
+       "mood": 10,
+       "flags": [
+        "tn_ladder"
+       ],
+       "xp": {
+        "craft": 12
+       }
+      },
+      "need": {
+       "any": [
+        {
+         "skill": {
+          "craft": 2
+         }
+        },
+        {
+         "stats": {
+          "body": 5.5
+         }
+        }
+       ]
+      },
+      "lack": "锤子在手里直打滑。手艺练到二级，或者再长长力气。",
+      "again": "once",
+      "mark": "{me}修的，{age} 岁那年"
+     }
+    ]
+   },
+   {
+    "id": "tw_notice",
+    "name": "街口的告示板",
+    "place": "lane_east",
+    "at": [
+     -30.95,
+     30.3
+    ],
+    "h": 0,
+    "spots": [
+     "compound_board",
+     "lib_papers",
+     "alley_rope"
+    ],
+    "does": [
+     "read",
+     "photo"
+    ],
+    "work": [
+     "news"
+    ],
+    "hires": [
+     "news",
+     "build",
+     "factory",
+     "haul",
+     "chef",
+     "coach"
+    ],
+    "acts": [
+     "paper_read"
+    ],
+    "deeds": [
+     {
+      "id": "tn_notice_read",
+      "act": "看看贴了什么",
+      "like": "poster_look",
+      "sec": 4,
+      "says": [
+       "寻猫的，寻着了，没撕，底下又添了一行谢谢。",
+       "停水通知，停的是昨天。",
+       "招工的底下让人撕得只剩一条电话。"
+      ],
+      "gives": {
+       "mind": 0.03,
+       "mood": 3
+      }
+     },
+     {
+      "id": "tn_notice_paste",
+      "act": "帮着刷浆子",
+      "like": "blackboard",
+      "sec": 5,
+      "says": [
+       "浆子刷多了，告示往下出溜，越扶越歪。",
+       "贴正了，街道的人给了你一把扇子。"
+      ],
+      "gives": {
+       "charm": 0.06,
+       "mood": 4
+      },
+      "need": {
+       "minAge": 7
+      },
+      "again": {
+       "rest": 1
+      }
+     }
+    ]
+   },
+   {
+    "id": "tw_popcorn",
+    "name": "爆米花的摊子",
+    "place": "lane_east",
+    "at": [
+     -29.95,
+     27.4
+    ],
+    "h": 0,
+    "spots": [
+     "fair_booth",
+     "shop_counter"
+    ],
+    "does": [],
+    "work": [
+     "shop"
+    ],
+    "hires": [],
+    "acts": [],
+    "deeds": [
+     {
+      "id": "tn_pop_wait",
+      "act": "捂着耳朵等",
+      "like": "wait_sit",
+      "sec": 6,
+      "says": [
+       "砰。胡同里的狗全叫了。",
+       "捂早了，放下手的时候正好响。",
+       "白烟散开，一地都是，鸡先到的。"
+      ],
+      "gives": {
+       "mood": 8
+      },
+      "two": {
+       "says": "你捂着 TA 的耳朵，TA 捂着你的。",
+       "close": 1
+      }
+     },
+     {
+      "id": "tn_pop_crank",
+      "act": "帮着摇炉子",
+      "like": "coal",
+      "sec": 7,
+      "says": [
+       "摇得不匀，出来一半是哑巴豆。",
+       "老头说再快点，又说慢点，又说再快点。"
+      ],
+      "gives": {
+       "body": 0.08,
+       "mood": 5,
+       "energy": -4
+      },
+      "need": {
+       "stats": {
+        "body": 3.5
+       }
+      },
+      "best": [
+       {
+        "need": {
+         "stats": {
+          "body": 6
+         }
+        },
+        "says": [
+         "摇了整一锅没换手，老头给你装了两兜。"
+        ],
+        "gives": {
+         "body": 0.1,
+         "mood": 8,
+         "hunger": 12,
+         "energy": -4
+        }
+       }
+      ]
+     },
+     {
+      "id": "tn_pop_buy",
+      "act": "买一兜",
+      "like": "candy_weigh",
+      "sec": 3,
+      "says": [
+       "纸袋子漏，一路走一路掉。",
+       "刚出锅的，粘牙。"
+      ],
+      "gives": {
+       "hunger": 14,
+       "mood": 7,
+       "money": -0.5
+      },
+      "need": {
+       "money": 1
+      },
+      "two": {
+       "says": "一只手伸进去，碰着另一只手。",
+       "close": 1
+      }
+     }
+    ]
+   },
+   {
+    "id": "tw_sunflower",
+    "name": "探过墙的向日葵",
+    "place": "lane_east",
+    "at": [
+     -27.3,
+     33
+    ],
+    "h": 0,
+    "spots": [
+     "villa_flowers"
+    ],
+    "does": [
+     "photo",
+     "grow"
+    ],
+    "work": [],
+    "hires": [],
+    "acts": [],
+    "deeds": [
+     {
+      "id": "tn_sun_seed",
+      "act": "抠两颗瓜子",
+      "like": "bloom_look",
+      "sec": 4,
+      "says": [
+       "抠掉的那几颗，像缺了牙。",
+       "墙里头咳嗽了一声，你蹲下了。"
+      ],
+      "gives": {
+       "hunger": 4,
+       "mood": 6
+      },
+      "seasons": [
+       "autumn"
+      ],
+      "two": {
+       "says": "一个放哨，一个抠，瓜子是湿的。",
+       "close": 1
+      }
+     },
+     {
+      "id": "tn_sun_turn",
+      "act": "看它朝哪边",
+      "like": "bloom_look",
+      "sec": 4,
+      "says": [
+       "早上朝东，你记在手上了，下午再来看。",
+       "有一棵谁也不跟，脸朝着墙。"
+      ],
+      "gives": {
+       "mind": 0.04,
+       "mood": 4
+      },
+      "seasons": [
+       "summer"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "tw_tile",
+    "name": "晒烫的平房顶",
+    "place": "flat_roof",
+    "at": [
+     -35,
+     46
+    ],
+    "h": 3.1,
+    "spots": [
+     "yard_step",
+     "threshing_ground"
+    ],
+    "does": [
+     "guitar",
+     "sing",
+     "read",
+     "dance"
+    ],
+    "work": [],
+    "hires": [],
+    "acts": [],
+    "deeds": [
+     {
+      "id": "tn_tile_lie",
+      "act": "躺下看天",
+      "like": "grass_cloud",
+      "sec": 7,
+      "says": [
+       "后背烫，翻个身，肚皮烫。",
+       "一片云走到烟囱后头，没出来。",
+       "底下有人喊吃饭，喊的是别人。"
+      ],
+      "gives": {
+       "energy": 8,
+       "mood": 6
+      },
+      "two": {
+       "says": "你说像马，TA 说像鞋，过一会儿真像鞋了。",
+       "close": 1
+      }
+     },
+     {
+      "id": "tn_tile_kite",
+      "act": "放风筝",
+      "like": "play_river",
+      "sec": 7,
+      "says": [
+       "一头扎在电线上，和去年那只挂在一块儿。",
+       "线放到头了，手上勒出一道印。"
+      ],
+      "gives": {
+       "body": 0.05,
+       "mood": 8
+      },
+      "seasons": [
+       "spring",
+       "autumn"
+      ]
+     },
+     {
+      "id": "tn_tile_persimmon",
+      "act": "晾柿子",
+      "like": "flowers",
+      "sec": 5,
+      "says": [
+       "一个一个摆开，摆到最后少了一个，嘴里有柿子味。"
+      ],
+      "gives": {
+       "mood": 5,
+       "xp": {
+        "cook": 8
+       }
+      },
+      "seasons": [
+       "autumn"
+      ],
+      "again": {
+       "rest": 2
+      }
+     }
+    ],
+    "seat": [
+     -35,
+     46,
+     0,
+     180
+    ]
+   },
+   {
+    "id": "tw_pigeon",
+    "name": "鸽子棚",
+    "place": "roof",
+    "at": [
+     -9,
+     29.1
+    ],
+    "h": 9.3,
+    "spots": [
+     "roof_pigeon"
+    ],
+    "does": [],
+    "work": [],
+    "hires": [],
+    "acts": [
+     "play_roof"
+    ],
+    "deeds": [
+     {
+      "id": "tn_pigeon_feed",
+      "act": "撒把玉米",
+      "like": "feed_chicken",
+      "sec": 5,
+      "says": [
+       "一只落在你胳膊上，脚是凉的。",
+       "有只灰的老挤不进去，单给它撒了一把。"
+      ],
+      "gives": {
+       "mood": 7
+      },
+      "nth": [
+       {
+        "n": 10,
+        "says": "那只灰的先落在你肩膀上，再去吃。",
+        "gives": {
+         "mood": 12,
+         "charm": 0.1
+        }
+       }
+      ]
+     },
+     {
+      "id": "tn_pigeon_note",
+      "act": "让它捎张纸条",
+      "like": "letter",
+      "sec": 5,
+      "says": [
+       "纸条绑在腿上，飞了三圈，又落回棚顶。",
+       "飞过河去了。傍晚回来，纸条还在，湿的。"
+      ],
+      "gives": {
+       "mind": 0.04,
+       "mood": 6,
+       "close": 1
+      },
+      "need": {
+       "minAge": 7
+      },
+      "again": {
+       "rest": 1
+      }
+     }
+    ]
+   },
+   {
+    "id": "tw_sofa",
+    "name": "房顶上的旧沙发",
+    "place": "roof",
+    "at": [
+     4,
+     32.2
+    ],
+    "h": 9.3,
+    "spots": [
+     "alley_rope",
+     "corner_mei"
+    ],
+    "does": [
+     "guitar",
+     "sing",
+     "read",
+     "photo",
+     "paint"
+    ],
+    "work": [],
+    "hires": [],
+    "acts": [],
+    "deeds": [
+     {
+      "id": "tn_sofa_sink",
+      "act": "窝进去",
+      "like": "wait_sit",
+      "sec": 7,
+      "says": [
+       "弹簧响了三声，不动了。",
+       "缝里抠出来两颗瓜子，一分钱。",
+       "从这儿看，桥上的灯正好一排。"
+      ],
+      "gives": {
+       "energy": 10,
+       "mood": 6
+      },
+      "two": {
+       "says": "沙发往当中塌，两个人都往当中滑。",
+       "close": 2
+      }
+     },
+     {
+      "id": "tn_sofa_star",
+      "act": "数星星",
+      "like": "star_count",
+      "sec": 7,
+      "says": [
+       "数到四十，有一颗在动，是飞机。",
+       "数着数着，天线上的红灯也数进去了。"
+      ],
+      "gives": {
+       "mind": 0.05,
+       "mood": 7
+      },
+      "when": [
+       1200,
+       1620
+      ],
+      "two": {
+       "says": "一人数半边天，对不上，重数。",
+       "close": 2
+      }
+     }
+    ],
+    "seat": [
+     3.3,
+     32.2,
+     0.42,
+     180
+    ]
+   },
+   {
+    "id": "tw_sheets",
+    "name": "晾着的床单",
+    "place": "roof",
+    "at": [
+     -3.4,
+     32.9
+    ],
+    "h": 9.3,
+    "spots": [
+     "roof_stage"
+    ],
+    "does": [
+     "dance"
+    ],
+    "work": [],
+    "hires": [],
+    "acts": [
+     "puppet_try",
+     "puppet_cut",
+     "puppet_voice",
+     "puppet_show",
+     "puppet_teach",
+     "puppet_gig",
+     "puppet_return"
+    ],
+    "deeds": [
+     {
+      "id": "tn_sheet_maze",
+      "act": "在床单里钻",
+      "like": "vl_hide",
+      "sec": 6,
+      "says": [
+       "钻到第三条，撞在一件湿棉袄上。",
+       "床单后头有个影子，掀开，是晾衣杆。"
+      ],
+      "gives": {
+       "body": 0.03,
+       "mood": 7
+      },
+      "two": {
+       "says": "两个影子对着比划，谁也没先掀。",
+       "close": 2
+      }
+     },
+     {
+      "id": "tn_sheet_take",
+      "act": "帮着收床单",
+      "like": "wash",
+      "sec": 5,
+      "says": [
+       "抱了一怀，全是太阳味，看不见路。",
+       "起风了，最后一条是追着收回来的。"
+      ],
+      "gives": {
+       "body": 0.05,
+       "charm": 0.03,
+       "mood": 5
+      },
+      "when": [
+       960,
+       1200
+      ],
+      "again": {
+       "rest": 1
+      },
+      "two": {
+       "says": "一人扯两个角，往当中走，对折，再对折。",
+       "close": 1
+      }
+     }
+    ]
+   },
+   {
+    "id": "tw_tank",
+    "name": "水箱",
+    "place": "roof",
+    "at": [
+     -2.5,
+     36.9
+    ],
+    "h": 9.3,
+    "spots": [
+     "alley_rope"
+    ],
+    "does": [
+     "huqin"
+    ],
+    "work": [],
+    "hires": [],
+    "acts": [],
+    "deeds": [
+     {
+      "id": "tn_tank_echo",
+      "act": "冲水箱喊一声",
+      "like": "valley_shout",
+      "sec": 4,
+      "says": [
+       "嗡的一声，回来的那句比你还大。",
+       "喊了个名字，水箱慢半拍也喊了一遍。"
+      ],
+      "gives": {
+       "charm": 0.05,
+       "mood": 6
+      },
+      "best": [
+       {
+        "need": {
+         "skill": {
+          "sing": 3
+         }
+        },
+        "says": [
+         "吼了半句，水箱自己给接了个和声。"
+        ],
+        "gives": {
+         "charm": 0.08,
+         "mood": 9,
+         "xp": {
+          "sing": 8
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "tn_tank_mark",
+      "act": "量水位",
+      "like": "lab_note",
+      "sec": 5,
+      "says": [
+       "敲着听，敲到发闷的那一格就是水面。告诉楼下，明天早点接水。"
+      ],
+      "gives": {
+       "mind": 0.08,
+       "charm": 0.03,
+       "mood": 4
+      },
+      "need": {
+       "stats": {
+        "mind": 4
+       }
+      },
+      "again": {
+       "rest": 1
+      }
+     }
+    ]
+   },
+   {
+    "id": "tw_barber",
+    "name": "理发馆的转筒",
+    "place": "lane_barber",
+    "at": [
+     -21.9,
+     55.5
+    ],
+    "h": 0,
+    "spots": [
+     "lane_chair",
+     "lane_wait"
+    ],
+    "does": [
+     "visit",
+     "huqin"
+    ],
+    "work": [
+     "craft"
+    ],
+    "hires": [
+     "craft"
+    ],
+    "acts": [
+     "haircut"
+    ],
+    "deeds": [
+     {
+      "id": "tn_barber_pole",
+      "act": "看转筒转",
+      "like": "window_train",
+      "sec": 5,
+      "says": [
+       "红的白的往上走，走到头也没见少。",
+       "盯久了，街也跟着往上走。"
+      ],
+      "gives": {
+       "mood": 4
+      }
+     },
+     {
+      "id": "tn_barber_sweep",
+      "act": "扫扫碎头发",
+      "like": "class_help",
+      "sec": 5,
+      "says": [
+       "黑的白的扫成一堆，分不出谁是谁的。",
+       "师傅给了你一块水果糖，沾着头发碴子。"
+      ],
+      "gives": {
+       "body": 0.04,
+       "charm": 0.04,
+       "mood": 4,
+       "money": 0.3
+      },
+      "need": {
+       "minAge": 7
+      },
+      "again": {
+       "rest": 1
+      }
+     },
+     {
+      "id": "tn_barber_mirror",
+      "act": "照照镜子",
+      "like": "poster_look",
+      "sec": 3,
+      "says": [
+       "前后两面镜子，里头排着一溜你。",
+       "鬓角左边高右边低，只有自己看得出来。"
+      ],
+      "gives": {
+       "charm": 0.03,
+       "mood": 3
+      },
+      "best": [
+       {
+        "need": {
+         "stats": {
+          "charm": 6
+         }
+        },
+        "says": [
+         "师傅说，这颗头，往门口一坐就是招牌。"
+        ],
+        "gives": {
+         "charm": 0.05,
+         "mood": 8
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "tw_grocery",
+    "name": "杂货铺",
+    "place": "lane_barber",
+    "at": [
+     -13,
+     57.6
+    ],
+    "h": 0,
+    "spots": [
+     "shop_counter",
+     "market_walk",
+     "store_candy"
+    ],
+    "does": [],
+    "work": [
+     "shop"
+    ],
+    "hires": [
+     "shop"
+    ],
+    "acts": [
+     "candy_weigh",
+     "learn_abacus"
+    ],
+    "deeds": [
+     {
+      "id": "tn_grocery_sort",
+      "act": "帮着归置货",
+      "like": "carry_bags",
+      "sec": 6,
+      "says": [
+       "针头线脑一百二十个小抽屉，拉错了十几个。",
+       "货架最上头那排，落的灰比货还厚。"
+      ],
+      "gives": {
+       "body": 0.05,
+       "mind": 0.03,
+       "mood": 2,
+       "money": 0.4
+      },
+      "need": {
+       "minAge": 8
+      },
+      "best": [
+       {
+        "need": {
+         "skill": {
+          "shop": 3
+         }
+        },
+        "says": [
+         "按手够得着的高矮重摆了一遍，当天多卖了两盏灯泡。"
+        ],
+        "gives": {
+         "mind": 0.08,
+         "mood": 6,
+         "money": 1,
+         "xp": {
+          "shop": 8
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "tn_grocery_thing",
+      "act": "猜猜那是什么",
+      "like": "toy_look",
+      "sec": 4,
+      "says": [
+       "铁的，带个摇把。老板说是绞肉的，又说也许是榨汁的。",
+       "一盒子钥匙，一把锁也没有。"
+      ],
+      "gives": {
+       "mind": 0.05,
+       "mood": 5
+      }
+     }
+    ]
+   },
+   {
+    "id": "tw_photo",
+    "name": "照相馆的橱窗",
+    "place": "lane_photo",
+    "at": [
+     -0.4,
+     56.9
+    ],
+    "h": 0,
+    "spots": [
+     "lane_window",
+     "lane_studio"
+    ],
+    "does": [
+     "photo"
+    ],
+    "work": [
+     "art"
+    ],
+    "hires": [
+     "art"
+    ],
+    "acts": [
+     "photo_window",
+     "photo_take"
+    ],
+    "deeds": [
+     {
+      "id": "tn_photo_face",
+      "act": "学橱窗里的样",
+      "like": "photo_take",
+      "sec": 4,
+      "says": [
+       "下巴抬高，手放膝盖上，过路的笑了。",
+       "学到第三张，老板从里头出来换了一张新的。"
+      ],
+      "gives": {
+       "charm": 0.05,
+       "mood": 5
+      },
+      "two": {
+       "says": "两个人学那张结婚照，站反了。",
+       "close": 1
+      }
+     },
+     {
+      "id": "tn_photo_hold",
+      "act": "帮着举灯",
+      "like": "lens_wipe",
+      "sec": 6,
+      "says": [
+       "举高点，再高点。胳膊抖，照片上的人都带重影。"
+      ],
+      "gives": {
+       "body": 0.05,
+       "mood": 3,
+       "money": 0.4,
+       "xp": {
+        "photo": 8
+       }
+      },
+      "need": {
+       "minAge": 9
+      },
+      "again": {
+       "rest": 1
+      }
+     }
+    ]
+   },
+   {
+    "id": "tw_bath",
+    "name": "澡堂",
+    "place": "lane_bath",
+    "at": [
+     12.5,
+     43
+    ],
+    "h": 0,
+    "spots": [
+     "lane_couch"
+    ],
+    "does": [],
+    "work": [],
+    "hires": [],
+    "acts": [
+     "bath_soak",
+     "bath_tea"
+    ],
+    "deeds": [
+     {
+      "id": "tn_bath_steam",
+      "act": "在热气上写字",
+      "like": "blackboard",
+      "sec": 4,
+      "says": [
+       "门玻璃上写了个名字，往下流了三道。",
+       "刚写完，里头出来个人，把字开走了。"
+      ],
+      "gives": {
+       "mood": 5
+      },
+      "seasons": [
+       "autumn",
+       "winter"
+      ]
+     },
+     {
+      "id": "tn_bath_boiler",
+      "act": "给锅炉添煤",
+      "like": "coal",
+      "sec": 7,
+      "says": [
+       "一锹一锹往里送，眉毛烤卷了。池子里有人喊，烫。"
+      ],
+      "gives": {
+       "body": 0.1,
+       "mood": 3,
+       "energy": -6,
+       "money": 1
+      },
+      "need": {
+       "stats": {
+        "body": 5
+       }
+      },
+      "again": {
+       "rest": 1
+      }
+     }
+    ]
+   },
+   {
+    "id": "tw_back_wall",
+    "name": "老楼后身的墙",
+    "place": "lane_back",
+    "at": [
+     7.9,
+     50.6
+    ],
+    "h": 0,
+    "spots": [
+     "compound_table",
+     "school_yard",
+     "alley_rope"
+    ],
+    "does": [
+     "pingpong",
+     "badminton",
+     "basketball"
+    ],
+    "work": [
+     "coach"
+    ],
+    "hires": [],
+    "acts": [],
+    "deeds": [
+     {
+      "id": "tn_back_ball",
+      "act": "往筐里投一个",
+      "like": "ball",
+      "sec": 4,
+      "says": [
+       "筐是个没底的铁桶，投进去当的一声。",
+       "三不沾，滚进了垃圾箱后头。"
+      ],
+      "gives": {
+       "body": 0.06,
+       "mood": 4,
+       "energy": -3
+      },
+      "two": {
+       "says": "一人一个轮着投，输的去捡球，捡了一下午。",
+       "close": 1
+      },
+      "best": [
+       {
+        "need": {
+         "skill": {
+          "basketball": 4
+         }
+        },
+        "says": [
+         "空心，铁桶没响。再来一个，还是没响。"
+        ],
+        "gives": {
+         "body": 0.08,
+         "mood": 8,
+         "xp": {
+          "basketball": 8
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "tn_back_sing",
+      "act": "对着墙吊嗓子",
+      "like": "perform",
+      "sec": 5,
+      "says": [
+       "楼上扔下来一句，唱得好，别唱了。",
+       "唱到高处，声控的灯全亮了。"
+      ],
+      "gives": {
+       "charm": 0.06,
+       "mood": 4,
+       "xp": {
+        "sing": 6
+       }
+      }
+     }
+    ]
+   },
+   {
+    "id": "tw_stall",
+    "name": "早点铺的灶台",
+    "place": "breakfast",
+    "at": [
+     -23.5,
+     25
+    ],
+    "h": 0,
+    "spots": [
+     "breakfast_stall",
+     "breakfast_back",
+     "hotel_sink",
+     "hotel_corner"
+    ],
+    "does": [
+     "cook",
+     "visit"
+    ],
+    "work": [
+     "chef",
+     "shop"
+    ],
+    "hires": [
+     "chef"
+    ],
+    "acts": [
+     "eat_out",
+     "soy_milk",
+     "pancake",
+     "old_breakfast",
+     "dine"
+    ],
+    "deeds": [
+     {
+      "id": "tn_stall_flip",
+      "act": "摊个煎饼",
+      "like": "pancake",
+      "sec": 6,
+      "says": [
+       "翻早了，破成三块，自己吃了。",
+       "鸡蛋打在鏊子外头了。"
+      ],
+      "gives": {
+       "charm": 0.04,
+       "mood": 4,
+       "hunger": 10,
+       "xp": {
+        "cook": 8
+       }
+      },
+      "need": {
+       "minAge": 8
+      },
+      "two": {
+       "says": "一个摊一个撒葱花，葱花都在外头。",
+       "close": 1
+      },
+      "best": [
+       {
+        "need": {
+         "skill": {
+          "cook": 4
+         }
+        },
+        "says": [
+         "手腕一抖，整张翻过来，排队的叫了声好。",
+         "摊得比老板还圆，老板没说话，多给了一根油条。"
+        ],
+        "gives": {
+         "charm": 0.08,
+         "mood": 8,
+         "hunger": 14,
+         "money": 0.5,
+         "xp": {
+          "cook": 10
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "tn_stall_dough",
+      "act": "抻油条",
+      "like": "pancake",
+      "sec": 5,
+      "says": [
+       "下锅的时候两头长，中间细，炸出来像眼镜。"
+      ],
+      "gives": {
+       "body": 0.05,
+       "mood": 4,
+       "xp": {
+        "cook": 8
+       }
+      },
+      "when": [
+       390,
+       660
+      ],
+      "need": {
+       "minAge": 8
+      }
+     },
+     {
+      "id": "tn_stall_steam",
+      "act": "在热气里站会儿",
+      "like": "fire_warm",
+      "sec": 5,
+      "says": [
+       "眼镜上一层白，帽檐上滴水。",
+       "笼屉一掀，半条街看不见人。"
+      ],
+      "gives": {
+       "energy": 5,
+       "mood": 6
+      },
+      "seasons": [
+       "winter"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "tw_stall_table",
+    "name": "早点铺的折叠桌",
+    "place": "breakfast",
+    "at": [
+     -20.1,
+     25.1
+    ],
+    "h": 0,
+    "spots": [
+     "breakfast_stall",
+     "tongzi_table"
+    ],
+    "does": [
+     "read"
+    ],
+    "work": [],
+    "hires": [],
+    "acts": [
+     "eat_out",
+     "soy_milk"
+    ],
+    "deeds": [
+     {
+      "id": "tn_dtable_wipe",
+      "act": "收碗擦桌子",
+      "like": "dish_wash",
+      "sec": 5,
+      "says": [
+       "摞了八个碗，走得像端着一座塔。",
+       "桌子擦了，凳子忘了擦，坐上去一个油印。"
+      ],
+      "gives": {
+       "body": 0.04,
+       "charm": 0.03,
+       "mood": 2,
+       "money": 0.3
+      },
+      "need": {
+       "minAge": 7
+      }
+     },
+     {
+      "id": "tn_dtable_story",
+      "act": "听吃早点的聊",
+      "like": "listen",
+      "sec": 6,
+      "says": [
+       "说昨晚上谁家打架，打架的那家就坐在旁边。",
+       "一个说要下雨，一个说不能，赌了一碗豆浆。"
+      ],
+      "gives": {
+       "mind": 0.04,
+       "charm": 0.04,
+       "mood": 4
+      },
+      "when": [
+       390,
+       630
+      ]
+     }
+    ],
+    "seat": [
+     -20.35,
+     24.4,
+     0.4,
+     20
+    ]
+   },
+   {
+    "id": "tw_shop",
+    "name": "小卖部的柜台",
+    "place": "shop",
+    "at": [
+     -17.6,
+     26.9
+    ],
+    "h": 0,
+    "spots": [
+     "shop_counter",
+     "store_candy",
+     "store_bench"
+    ],
+    "does": [
+     "visit"
+    ],
+    "work": [
+     "shop"
+    ],
+    "hires": [
+     "shop"
+    ],
+    "acts": [
+     "candy_weigh",
+     "side_books",
+     "learn_abacus"
+    ],
+    "deeds": [
+     {
+      "id": "tn_shop_watch",
+      "act": "替老板看会儿",
+      "like": "mall_clerk",
+      "sec": 7,
+      "says": [
+       "来了三个人，两个是问路的。",
+       "找错了钱，多找出去两毛，自己垫的。"
+      ],
+      "gives": {
+       "charm": 0.06,
+       "mood": 3,
+       "money": 0.5,
+       "xp": {
+        "shop": 6
+       }
+      },
+      "need": {
+       "minAge": 9
+      },
+      "again": {
+       "rest": 1
+      },
+      "best": [
+       {
+        "need": {
+         "stats": {
+          "charm": 5.5
+         }
+        },
+        "says": [
+         "来买盐的，走的时候还拎着酱油和一把扇子。"
+        ],
+        "gives": {
+         "charm": 0.08,
+         "mood": 6,
+         "money": 1.5,
+         "xp": {
+          "shop": 10
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "tn_shop_gum",
+      "act": "攒画片",
+      "like": "toy_look",
+      "sec": 4,
+      "says": [
+       "拆开，又是那张，第四张了。",
+       "缺的那张在柜台玻璃底下压着，不卖。"
+      ],
+      "gives": {
+       "mood": 7,
+       "money": -0.4
+      },
+      "requires": {
+       "maxAge": 15
+      },
+      "need": {
+       "money": 1
+      },
+      "nth": [
+       {
+        "n": 9,
+        "says": "齐了。一整套摊在地上，谁路过都得绕着走。",
+        "gives": {
+         "mood": 20,
+         "charm": 0.1
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "tw_freezer",
+    "name": "冰柜",
+    "place": "shop",
+    "at": [
+     -14.8,
+     26.9
+    ],
+    "h": 0,
+    "spots": [
+     "store_bar",
+     "shop_counter"
+    ],
+    "does": [],
+    "work": [],
+    "hires": [],
+    "acts": [],
+    "deeds": [
+     {
+      "id": "tn_freezer_pop",
+      "act": "买根冰棍",
+      "like": "ice_cream",
+      "sec": 4,
+      "says": [
+       "化得比吃得快，顺着手腕往下流。",
+       "小豆的，豆全在头一口里。",
+       "舌头粘在上头了，谁也不许笑。"
+      ],
+      "gives": {
+       "hunger": 5,
+       "mood": 9,
+       "money": -0.3
+      },
+      "seasons": [
+       "spring",
+       "summer",
+       "autumn"
+      ],
+      "need": {
+       "money": 1
+      },
+      "two": {
+       "says": "双棒的，掰开一大一小，大的递过去了。",
+       "close": 2
+      }
+     },
+     {
+      "id": "tn_freezer_cool",
+      "act": "趴冰柜上凉快",
+      "like": "wait_sit",
+      "sec": 5,
+      "says": [
+       "棉被一掀，白气扑脸。老板说，买不买。",
+       "脸贴着玻璃，印出来一个半张的脸。"
+      ],
+      "gives": {
+       "energy": 6,
+       "mood": 5
+      },
+      "seasons": [
+       "summer"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "tw_shop_bench",
+    "name": "小卖部的长凳",
+    "place": "shop",
+    "at": [
+     -16.85,
+     26.35
+    ],
+    "h": 0,
+    "spots": [
+     "store_bench",
+     "alley_rope"
+    ],
+    "does": [
+     "visit",
+     "chess"
+    ],
+    "work": [],
+    "hires": [],
+    "acts": [
+     "chat",
+     "cards"
+    ],
+    "deeds": [
+     {
+      "id": "tn_sbench_cat",
+      "act": "抱抱冰柜边的猫",
+      "like": "beacon_cat",
+      "sec": 4,
+      "says": [
+       "沉。一抱起来，尾巴搭到了你胳膊外头。",
+       "它跳下去，坐到凳子另一头了。"
+      ],
+      "gives": {
+       "mood": 6
+      }
+     },
+     {
+      "id": "tn_sbench_tv",
+      "act": "蹭电视看",
+      "like": "hm_tv",
+      "sec": 7,
+      "says": [
+       "球进了，天线歪了，屏幕上全是雪花。",
+       "演到要紧的地方，老板要关门。"
+      ],
+      "gives": {
+       "mood": 8
+      },
+      "when": [
+       1110,
+       1320
+      ],
+      "two": {
+       "says": "一个扶着天线不敢动，一个在前头讲比分。",
+       "close": 1
+      }
+     }
+    ],
+    "seat": [
+     -16.5,
+     26.3,
+     0.42,
+     165
+    ]
+   },
+   {
+    "id": "tw_phone",
+    "name": "公用电话",
+    "place": "shop",
+    "at": [
+     -14.9,
+     27.6
+    ],
+    "h": 0,
+    "spots": [
+     "post_box"
+    ],
+    "does": [],
+    "work": [],
+    "hires": [],
+    "acts": [],
+    "deeds": [
+     {
+      "id": "tn_phone_time",
+      "act": "打个报时台",
+      "like": "knock",
+      "sec": 4,
+      "says": [
+       "嘟的一声，十点整。柜台上的钟慢了四分。",
+       "里头的人声说得比谁都稳当。"
+      ],
+      "gives": {
+       "mind": 0.02,
+       "mood": 3
+      }
+     },
+     {
+      "id": "tn_phone_fetch",
+      "act": "帮着喊人接电话",
+      "like": "valley_shout",
+      "sec": 5,
+      "says": [
+       "冲楼上喊三楼老刘，探出来四个脑袋。",
+       "跑上去跑下来，电话那头已经挂了。"
+      ],
+      "gives": {
+       "charm": 0.06,
+       "body": 0.03,
+       "mood": 4,
+       "money": 0.2
+      },
+      "need": {
+       "minAge": 6
+      },
+      "again": {
+       "rest": 1
+      }
+     }
+    ]
+   },
+   {
+    "id": "tw_hop",
+    "name": "粉笔画的格子",
+    "place": "shop",
+    "at": [
+     -14.2,
+     25.7
+    ],
+    "h": 0,
+    "spots": [
+     "school_yard",
+     "alley_rope"
+    ],
+    "does": [],
+    "work": [],
+    "hires": [],
+    "acts": [
+     "hopscotch",
+     "play_alley"
+    ],
+    "deeds": [
+     {
+      "id": "tn_hop_go",
+      "act": "跳一趟格子",
+      "like": "hopscotch",
+      "sec": 5,
+      "says": [
+       "踩线了，没有人看见，接着跳。",
+       "单脚站着捡砖头，晃了三晃。"
+      ],
+      "gives": {
+       "body": 0.06,
+       "mood": 5,
+       "energy": -2
+      },
+      "two": {
+       "says": "一前一后跳，后头那个把前头那个挤出去了。",
+       "close": 1
+      },
+      "best": [
+       {
+        "need": {
+         "minAge": 30
+        },
+        "says": [
+         "左右看看没人，跳了一趟。兜里的钥匙响了一路。",
+         "跳到头，旁边的孩子说，踩线了。"
+        ],
+        "gives": {
+         "body": 0.04,
+         "mood": 9
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "tw_grain",
+    "name": "粮店",
+    "place": "grain",
+    "at": [
+     -20.7,
+     19.5
+    ],
+    "h": 0,
+    "spots": [
+     "haul_dock",
+     "market_walk"
+    ],
+    "does": [],
+    "work": [
+     "haul",
+     "build"
+    ],
+    "hires": [
+     "haul"
+    ],
+    "acts": [
+     "haul_crate"
+    ],
+    "deeds": [
+     {
+      "id": "tn_grain_sack",
+      "act": "扛一袋面",
+      "like": "haul_crate",
+      "sec": 6,
+      "says": [
+       "扛到门口，头发眉毛都白了。",
+       "走了二十步，脸憋得跟枣似的。"
+      ],
+      "gives": {
+       "body": 0.1,
+       "mood": 3,
+       "energy": -6,
+       "money": 0.6
+      },
+      "need": {
+       "stats": {
+        "body": 4
+       }
+      },
+      "lack": "袋子晃都不晃。体魄长到四十再来。",
+      "best": [
+       {
+        "need": {
+         "stats": {
+          "body": 7
+         }
+        },
+        "says": [
+         "一边肩膀一袋，还能腾出手来拍拍灰。"
+        ],
+        "gives": {
+         "body": 0.12,
+         "charm": 0.03,
+         "mood": 6,
+         "energy": -6,
+         "money": 1.4
+        }
+       }
+      ]
+     },
+     {
+      "id": "tn_grain_funnel",
+      "act": "看漏斗下米",
+      "like": "window_train",
+      "sec": 4,
+      "says": [
+       "哗的一声，口袋鼓起来了，站得比你还直。",
+       "手伸到米里，凉的，一直凉到胳膊肘。"
+      ],
+      "gives": {
+       "mood": 5
+      }
+     }
+    ]
+   },
+   {
+    "id": "tw_tailor",
+    "name": "裁缝铺",
+    "place": "tailor",
+    "at": [
+     -15.2,
+     21
+    ],
+    "h": 0,
+    "spots": [
+     "store_cloth",
+     "store_mannequin",
+     "hotel_corner"
+    ],
+    "does": [],
+    "work": [
+     "craft"
+    ],
+    "hires": [
+     "craft"
+    ],
+    "acts": [
+     "cloth_look"
+    ],
+    "deeds": [
+     {
+      "id": "tn_tailor_thread",
+      "act": "帮着纫针",
+      "like": "side_fix",
+      "sec": 4,
+      "says": [
+       "老裁缝说，还是你眼神好。线进去了，是绿的，要的是蓝的。"
+      ],
+      "gives": {
+       "mind": 0.03,
+       "mood": 4
+      },
+      "best": [
+       {
+        "need": {
+         "minAge": 55
+        },
+        "says": [
+         "举到天光底下，纫了六回。第六回进去了。"
+        ],
+        "gives": {
+         "mood": 8
+        }
+       }
+      ]
+     },
+     {
+      "id": "tn_tailor_pedal",
+      "act": "踩两下缝纫机",
+      "like": "piano",
+      "sec": 5,
+      "says": [
+       "针脚走成一条蚯蚓。",
+       "脚停了手没停，扎在一块儿了。"
+      ],
+      "gives": {
+       "mind": 0.04,
+       "mood": 4,
+       "xp": {
+        "craft": 6
+       }
+      },
+      "need": {
+       "minAge": 7
+      },
+      "best": [
+       {
+        "need": {
+         "skill": {
+          "craft": 3
+         }
+        },
+        "says": [
+         "一条直线走到头，老裁缝拿尺子比了比，把尺子收起来了。"
+        ],
+        "gives": {
+         "mind": 0.06,
+         "mood": 7,
+         "money": 0.6,
+         "xp": {
+          "craft": 10
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "tw_cobbler",
+    "name": "修鞋的摊",
+    "place": "cobbler",
+    "at": [
+     -8.1,
+     21.9
+    ],
+    "h": 0,
+    "spots": [
+     "bike_bench",
+     "yard_tap",
+     "villa_bench"
+    ],
+    "does": [
+     "visit"
+    ],
+    "work": [
+     "craft"
+    ],
+    "hires": [
+     "craft"
+    ],
+    "acts": [],
+    "deeds": [
+     {
+      "id": "tn_cobbler_sole",
+      "act": "修修鞋",
+      "like": "side_fix",
+      "sec": 6,
+      "says": [
+       "钉了个掌，走路嗒嗒响，像有人跟着。",
+       "补上去的那块颜色新，脚先看见。"
+      ],
+      "gives": {
+       "mood": 7,
+       "money": -0.4
+      },
+      "need": {
+       "money": 1
+      },
+      "again": {
+       "rest": 3
+      }
+     },
+     {
+      "id": "tn_cobbler_try",
+      "act": "试着缝两针",
+      "like": "side_fix",
+      "sec": 6,
+      "says": [
+       "锥子扎进去容易，拔出来的时候人往后坐了一下。",
+       "缝歪了，师傅拆了重来，没收你钱。"
+      ],
+      "gives": {
+       "mind": 0.04,
+       "body": 0.03,
+       "mood": 3,
+       "xp": {
+        "craft": 8
+       }
+      },
+      "need": {
+       "minAge": 9
+      },
+      "best": [
+       {
+        "need": {
+         "skill": {
+          "craft": 4
+         }
+        },
+        "says": [
+         "师傅起来活动腰，让你坐那个小板凳。来了两双活。"
+        ],
+        "gives": {
+         "mind": 0.06,
+         "body": 0.05,
+         "mood": 6,
+         "money": 1.2,
+         "xp": {
+          "craft": 10
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "tw_board",
+    "name": "黑板报",
+    "place": "alley",
+    "at": [
+     -0.95,
+     28.4
+    ],
+    "h": 0,
+    "spots": [
+     "class_board",
+     "cinema_poster",
+     "alley_rope"
+    ],
+    "does": [
+     "ink",
+     "paint"
+    ],
+    "work": [
+     "teach",
+     "art",
+     "news"
+    ],
+    "hires": [
+     "teach"
+    ],
+    "acts": [
+     "blackboard",
+     "side_couplets",
+     "board_read"
+    ],
+    "deeds": [
+     {
+      "id": "tn_board_line",
+      "act": "添一行字",
+      "like": "blackboard",
+      "sec": 5,
+      "says": [
+       "越写越往下掉，最后一个字挤在框外头。",
+       "写了个错字，第二天有人拿红粉笔圈上了。"
+      ],
+      "gives": {
+       "mind": 0.04,
+       "charm": 0.05,
+       "mood": 4,
+       "xp": {
+        "ink": 6
+       }
+      },
+      "need": {
+       "minAge": 6
+      },
+      "again": {
+       "rest": 1
+      },
+      "mark": "{me}写的",
+      "best": [
+       {
+        "need": {
+         "skill": {
+          "ink": 4
+         }
+        },
+        "says": [
+         "一行写完，粉笔还没断，底下站了五六个人。"
+        ],
+        "gives": {
+         "charm": 0.1,
+         "mood": 8,
+         "xp": {
+          "ink": 10
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "tn_board_riddle",
+      "act": "猜黑板上的谜",
+      "like": "poster_look",
+      "sec": 6,
+      "says": [
+       "想了一会儿，写了个答案，又擦了。",
+       "猜的是花生，谜底是扁担。"
+      ],
+      "gives": {
+       "mind": 0.06,
+       "mood": 4
+      },
+      "again": {
+       "rest": 1
+      },
+      "two": {
+       "says": "你猜上半句，TA 猜下半句，凑一块儿是对的。",
+       "close": 1
+      },
+      "best": [
+       {
+        "need": {
+         "stats": {
+          "mind": 6
+         }
+        },
+        "says": [
+         "扫了一眼就写上了，出谜的又添了一道更难的。"
+        ],
+        "gives": {
+         "mind": 0.1,
+         "mood": 8
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "tw_chess",
+    "name": "石头棋桌",
+    "place": "alley",
+    "at": [
+     -0.9,
+     27.1
+    ],
+    "h": 0,
+    "spots": [
+     "chess_table"
+    ],
+    "does": [
+     "chess",
+     "visit",
+     "huqin"
+    ],
+    "work": [],
+    "hires": [],
+    "acts": [
+     "chess",
+     "teach_chess"
+    ],
+    "deeds": [
+     {
+      "id": "tn_chess_peek",
+      "act": "支一招",
+      "like": "chess",
+      "sec": 5,
+      "says": [
+       "你说跳马，老头说观棋不语，然后跳了马。",
+       "支错了，两边都瞪着你。"
+      ],
+      "gives": {
+       "mind": 0.05,
+       "mood": 4
+      },
+      "best": [
+       {
+        "need": {
+         "skill": {
+          "chess": 4
+         }
+        },
+        "says": [
+         "你手指头一动，还没开口，两边都停下来看你。"
+        ],
+        "gives": {
+         "mind": 0.08,
+         "charm": 0.04,
+         "mood": 8,
+         "xp": {
+          "chess": 8
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "tn_chess_find",
+      "act": "找丢了的那个卒",
+      "like": "bloom_look",
+      "sec": 5,
+      "says": [
+       "在石头缝里。这几天一直拿瓶盖顶着的。",
+       "没找着，又添了一个瓶盖。"
+      ],
+      "gives": {
+       "mind": 0.03,
+       "mood": 5
+      },
+      "again": {
+       "rest": 2
+      }
+     }
+    ],
+    "seat": [
+     -1.5,
+     27.1,
+     0.42,
+     90
+    ]
+   },
+   {
+    "id": "tw_hall",
+    "name": "三号楼的楼门",
+    "place": "alley",
+    "at": [
+     3,
+     28.3
+    ],
+    "h": 0,
+    "spots": [
+     "hall_stool",
+     "corner_mei",
+     "corner_qing",
+     "kid_desk_mei",
+     "desk_mei",
+     "table_mei",
+     "rent_stove"
+    ],
+    "does": [
+     "study",
+     "read",
+     "cook",
+     "piano",
+     "dance",
+     "guitar",
+     "ink"
+    ],
+    "work": [],
+    "hires": [],
+    "acts": [
+     "eat",
+     "sleep",
+     "wash",
+     "cook",
+     "balcony",
+     "hm_tv",
+     "hm_radio",
+     "hm_console",
+     "hm_books",
+     "hm_tape",
+     "hm_pc",
+     "hm_pc_game",
+     "hm_milk",
+     "buy_console",
+     "buy_tape",
+     "buy_pc",
+     "old_lessons",
+     "mind_kids",
+     "help_neighbor",
+     "pair_cook"
+    ],
+    "deeds": [
+     {
+      "id": "tn_hall_light",
+      "act": "跺亮楼道的灯",
+      "like": "knock",
+      "sec": 3,
+      "says": [
+       "一楼亮了，三楼的也亮了，二楼的坏着。",
+       "跺了三脚没亮，咳嗽一声亮了。"
+      ],
+      "gives": {
+       "mood": 4
+      }
+     },
+     {
+      "id": "tn_hall_coal",
+      "act": "帮老太太拎菜",
+      "like": "carry_bags",
+      "sec": 6,
+      "says": [
+       "拎上三楼，老太太塞给你两个橘子，一个是蔫的。",
+       "一兜子土豆，到二楼漏了一个，滚到一楼去了。"
+      ],
+      "gives": {
+       "body": 0.06,
+       "charm": 0.06,
+       "mood": 5
+      },
+      "need": {
+       "minAge": 7
+      },
+      "again": {
+       "rest": 1
+      }
+     },
+     {
+      "id": "tn_hall_rail",
+      "act": "骑扶手出溜",
+      "like": "sand_slide",
+      "sec": 4,
+      "says": [
+       "从二楼到一楼，裤子磨得发亮。",
+       "拐弯那儿有个疙瘩，年年都硌着。"
+      ],
+      "gives": {
+       "body": 0.03,
+       "mood": 8
+      },
+      "requires": {
+       "maxAge": 40
+      }
+     }
+    ],
+    "home": [
+     "building",
+     "tongzi",
+     "compound",
+     "nook",
+     "rental",
+     "newhome"
+    ]
+   },
+   {
+    "id": "tw_planter",
+    "name": "楼门口的花盆",
+    "place": "alley",
+    "at": [
+     -3.3,
+     28
+    ],
+    "h": 0,
+    "spots": [
+     "new_balcony",
+     "yard_tap",
+     "yard_step",
+     "corner_mei",
+     "square_ground"
+    ],
+    "does": [
+     "grow"
+    ],
+    "work": [],
+    "hires": [],
+    "acts": [],
+    "deeds": [
+     {
+      "id": "tn_planter_seed",
+      "act": "偷着埋颗种子",
+      "like": "flowers",
+      "sec": 4,
+      "says": [
+       "埋在别人家月季边上，过几天再来看。",
+       "是颗橘子籽，不一定能活。"
+      ],
+      "gives": {
+       "mood": 5,
+       "xp": {
+        "grow": 8
+       }
+      },
+      "again": {
+       "rest": 3
+      },
+      "nth": [
+       {
+        "n": 5,
+        "says": "冒出来一根，不是花，是蒜。",
+        "gives": {
+         "mood": 10,
+         "xp": {
+          "grow": 12
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "tw_bikeshop",
+    "name": "修车铺",
+    "place": "bikeshop",
+    "at": [
+     16.4,
+     23.4
+    ],
+    "h": 0,
+    "spots": [
+     "bike_bench",
+     "bike_shed",
+     "drive_yard"
+    ],
+    "does": [
+     "visit"
+    ],
+    "work": [
+     "craft",
+     "factory",
+     "haul"
+    ],
+    "hires": [
+     "craft",
+     "factory"
+    ],
+    "acts": [
+     "work",
+     "old_bikes",
+     "learn_craft",
+     "side_overhaul"
+    ],
+    "deeds": [
+     {
+      "id": "tn_bshop_pump",
+      "act": "给车胎打气",
+      "like": "work",
+      "sec": 5,
+      "says": [
+       "打到第二十下，腿比胎先软。",
+       "打多了，砰的一声，街上都蹲下了。"
+      ],
+      "gives": {
+       "body": 0.06,
+       "mood": 3,
+       "energy": -2
+      }
+     },
+     {
+      "id": "tn_bshop_leak",
+      "act": "找漏气的眼",
+      "like": "work",
+      "sec": 6,
+      "says": [
+       "按进水盆里，一串小泡。这儿呢。",
+       "泡是从气门冒的，白拆了一条胎。"
+      ],
+      "gives": {
+       "mind": 0.06,
+       "mood": 4,
+       "xp": {
+        "craft": 8
+       }
+      },
+      "need": {
+       "minAge": 8
+      },
+      "best": [
+       {
+        "need": {
+         "skill": {
+          "craft": 4
+         }
+        },
+        "says": [
+         "没下水，耳朵贴着听了一圈，手指头按住了。"
+        ],
+        "gives": {
+         "mind": 0.1,
+         "mood": 8,
+         "money": 0.8,
+         "xp": {
+          "craft": 10
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "tw_tea",
+    "name": "河畔茶社",
+    "place": "teahouse",
+    "at": [
+     20.9,
+     18.5
+    ],
+    "h": 0,
+    "spots": [
+     "tea_seat",
+     "tea_stage",
+     "pavilion_choir",
+     "fair_bench",
+     "fair_booth"
+    ],
+    "does": [
+     "huqin",
+     "sing",
+     "chess",
+     "dance",
+     "guitar",
+     "piano"
+    ],
+    "work": [
+     "stage"
+    ],
+    "hires": [
+     "stage"
+    ],
+    "acts": [
+     "listen",
+     "perform",
+     "tea_box",
+     "tea_runner",
+     "learn_music_tea",
+     "kid_listen",
+     "side_music"
+    ],
+    "deeds": [
+     {
+      "id": "tn_tea_door",
+      "act": "扒门缝听一段",
+      "like": "listen",
+      "sec": 6,
+      "says": [
+       "听见里头笑，没听见前头那句。",
+       "笑到一半，跑堂的把门带上了。"
+      ],
+      "gives": {
+       "charm": 0.05,
+       "mood": 6
+      }
+     },
+     {
+      "id": "tn_tea_shout",
+      "act": "冲台上叫声好",
+      "like": "valley_shout",
+      "sec": 3,
+      "says": [
+       "叫早了，台上那位停下来，给你鞠了一躬。",
+       "叫在点上，前排都回头看。"
+      ],
+      "gives": {
+       "charm": 0.06,
+       "mood": 6
+      },
+      "best": [
+       {
+        "need": {
+         "skill": {
+          "sing": 4
+         }
+        },
+        "says": [
+         "你接了半句，台上的把话筒递过来了。"
+        ],
+        "gives": {
+         "charm": 0.12,
+         "mood": 12,
+         "xp": {
+          "sing": 12
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "tw_east_gap",
+    "name": "茶社门口的棋桌",
+    "place": "teahouse",
+    "at": [
+     19.5,
+     21.6
+    ],
+    "h": 0,
+    "spots": [
+     "chess_table",
+     "tea_seat"
+    ],
+    "does": [
+     "chess",
+     "ink",
+     "read"
+    ],
+    "work": [],
+    "hires": [],
+    "acts": [
+     "chess"
+    ],
+    "deeds": [
+     {
+      "id": "tn_gap_fiddle",
+      "act": "摸摸墙上的二胡",
+      "like": "huqin",
+      "sec": 4,
+      "says": [
+       "弦松的，响了一声，像猫。",
+       "琴筒上缺一块皮，拿烟盒纸糊着。"
+      ],
+      "gives": {
+       "mood": 4,
+       "xp": {
+        "huqin": 6
+       }
+      },
+      "best": [
+       {
+        "need": {
+         "skill": {
+          "huqin": 2
+         }
+        },
+        "says": [
+         "紧了紧弦，拉了半段，茶社里头静了一下。"
+        ],
+        "gives": {
+         "charm": 0.08,
+         "mood": 8,
+         "xp": {
+          "huqin": 10
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "seat": [
+     19,
+     21,
+     0.42,
+     45
+    ]
+   },
+   {
+    "id": "tw_fish",
+    "name": "北河沿的钓点",
+    "place": "river",
+    "at": [
+     -24,
+     9
+    ],
+    "h": 0,
+    "spots": [
+     "river_fish",
+     "river_bank",
+     "river_rail"
+    ],
+    "does": [
+     "visit",
+     "huqin",
+     "sing"
+    ],
+    "work": [],
+    "hires": [],
+    "acts": [
+     "fish"
+    ],
+    "deeds": [
+     {
+      "id": "tn_fish_worm",
+      "act": "挖蚯蚓",
+      "like": "bloom_look",
+      "sec": 5,
+      "says": [
+       "翻开一块砖，底下三条，跑了两条。",
+       "罐子忘了盖，兜里有东西在动。"
+      ],
+      "gives": {
+       "mind": 0.03,
+       "mood": 4
+      }
+     },
+     {
+      "id": "tn_fish_net",
+      "act": "抄一网小鱼",
+      "like": "creek_fish",
+      "sec": 6,
+      "says": [
+       "捞上来一只拖鞋，左脚的。",
+       "五条，指甲盖那么大，又都倒回去了。"
+      ],
+      "gives": {
+       "body": 0.05,
+       "mood": 5
+      },
+      "seasons": [
+       "spring",
+       "summer",
+       "autumn"
+      ],
+      "best": [
+       {
+        "need": {
+         "stats": {
+          "body": 5.5
+         }
+        },
+        "says": [
+         "一条半斤的，在网里直蹦，旁边钓了一上午的没说话。"
+        ],
+        "gives": {
+         "body": 0.08,
+         "mood": 10,
+         "hunger": 10,
+         "xp": {
+          "cook": 6
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "seat": [
+     -24,
+     9.5,
+     0.3,
+     180
+    ]
+   },
+   {
+    "id": "tw_bank",
+    "name": "河边的台阶",
+    "place": "river",
+    "at": [
+     -14,
+     9
+    ],
+    "h": 0,
+    "spots": [
+     "river_bank",
+     "river_dawn",
+     "kid_river"
+    ],
+    "does": [
+     "swim",
+     "run",
+     "photo",
+     "huqin"
+    ],
+    "work": [],
+    "hires": [],
+    "acts": [
+     "walk_river",
+     "play_river",
+     "river_run",
+     "learn_swim",
+     "run_dawn",
+     "kid_run"
+    ],
+    "deeds": [
+     {
+      "id": "tn_bank_skip",
+      "act": "打水漂",
+      "like": "play_river",
+      "sec": 4,
+      "says": [
+       "咚，一个。",
+       "三个，第四个算半个。"
+      ],
+      "gives": {
+       "body": 0.05,
+       "mood": 5
+      },
+      "two": {
+       "says": "比到天黑看不见石头，凭响声数。",
+       "close": 1
+      },
+      "best": [
+       {
+        "need": {
+         "stats": {
+          "body": 6
+         }
+        },
+        "says": [
+         "贴着水皮，一二三四五六七，到了对岸那条船底下。"
+        ],
+        "gives": {
+         "body": 0.07,
+         "mood": 9
+        }
+       },
+       {
+        "need": {
+         "stats": {
+          "body": 4.5
+         }
+        },
+        "says": [
+         "五个，在当间儿沉的。"
+        ],
+        "gives": {
+         "body": 0.06,
+         "mood": 7
+        }
+       }
+      ],
+      "nth": [
+       {
+        "n": 15,
+        "says": "挑石头的时候，手一摸就知道哪块行。",
+        "gives": {
+         "body": 0.12,
+         "mood": 8
+        }
+       }
+      ]
+     },
+     {
+      "id": "tn_bank_ice",
+      "act": "滑冰车",
+      "like": "sand_slide",
+      "sec": 7,
+      "says": [
+       "两根铁钎子一撑，出去十几米，转着圈停的。",
+       "冰底下咔的响了一声，都往岸上跑。"
+      ],
+      "gives": {
+       "body": 0.08,
+       "mood": 10,
+       "energy": -4
+      },
+      "seasons": [
+       "winter"
+      ],
+      "two": {
+       "says": "一个坐一个推，推的那个摔了，车自己走了。",
+       "close": 2
+      }
+     },
+     {
+      "id": "tn_bank_boat",
+      "act": "放只纸船",
+      "like": "lamp_float",
+      "sec": 5,
+      "says": [
+       "转了两圈，顺着桥墩那边走了。",
+       "拿考卷叠的，分数朝里。"
+      ],
+      "gives": {
+       "mood": 6
+      },
+      "two": {
+       "says": "两只一起放的，一只追着另一只。",
+       "close": 1
+      }
+     },
+     {
+      "id": "tn_bank_snow",
+      "act": "堆个雪人",
+      "like": "sand_castle",
+      "sec": 7,
+      "says": [
+       "鼻子是半截红砖，帽子是簸箕。",
+       "第二天早上，有人给它围了条围巾。"
+      ],
+      "gives": {
+       "body": 0.05,
+       "mood": 9
+      },
+      "seasons": [
+       "winter"
+      ],
+      "again": {
+       "rest": 2
+      },
+      "two": {
+       "says": "一人滚一个球，滚出来一样大，只好做成葫芦。",
+       "close": 2
+      }
+     }
+    ]
+   },
+   {
+    "id": "tw_rail",
+    "name": "河边的栏杆",
+    "place": "river",
+    "at": [
+     -4,
+     8.9
+    ],
+    "h": 0,
+    "spots": [
+     "river_rail",
+     "river_bridge"
+    ],
+    "does": [
+     "paint",
+     "photo",
+     "read",
+     "guitar",
+     "ink",
+     "dance"
+    ],
+    "work": [
+     "art",
+     "build"
+    ],
+    "hires": [],
+    "acts": [
+     "rail_talk",
+     "sketch"
+    ],
+    "deeds": [
+     {
+      "id": "tn_rail_lean",
+      "act": "趴着看水",
+      "like": "rail_talk",
+      "sec": 6,
+      "says": [
+       "水里一根树枝，走走停停，过了桥。",
+       "有船过来，浪打到台阶上第二级。"
+      ],
+      "gives": {
+       "energy": 3,
+       "mood": 6
+      },
+      "two": {
+       "says": "两个人的影子在水里，一块儿晃。",
+       "close": 1
+      }
+     },
+     {
+      "id": "tn_rail_balance",
+      "act": "走马路牙子",
+      "like": "bus_disc",
+      "sec": 5,
+      "says": [
+       "走了九步，下来了，从头再来。",
+       "胳膊张开，跟架飞机似的。"
+      ],
+      "gives": {
+       "body": 0.05,
+       "mood": 5
+      }
+     }
+    ]
+   },
+   {
+    "id": "tw_bridge",
+    "name": "桥心",
+    "place": "bridge",
+    "at": [
+     5.2,
+     -4
+    ],
+    "h": 0,
+    "spots": [
+     "river_bridge",
+     "river_rail"
+    ],
+    "does": [
+     "huqin",
+     "photo",
+     "read",
+     "run"
+    ],
+    "work": [
+     "build",
+     "haul"
+    ],
+    "hires": [
+     "build"
+    ],
+    "acts": [
+     "rail_talk",
+     "night_shift"
+    ],
+    "deeds": [
+     {
+      "id": "tn_bridge_shake",
+      "act": "等车过来震",
+      "like": "bus_look",
+      "sec": 7,
+      "says": [
+       "先是铁响，再是脚底下麻，最后牙也跟着响。",
+       "等了半天来了辆自行车，没震。"
+      ],
+      "gives": {
+       "mood": 7
+      },
+      "two": {
+       "says": "两个人扶着同一根铁，谁的手先麻算谁输。",
+       "close": 1
+      }
+     },
+     {
+      "id": "tn_bridge_spit",
+      "act": "看桥底下的船",
+      "like": "ship_watch",
+      "sec": 5,
+      "says": [
+       "船上晾着裤子，有人在船尾炒菜。",
+       "船老大抬头看你，你低头看船，船就过去了。"
+      ],
+      "gives": {
+       "mind": 0.04,
+       "mood": 5
+      }
+     },
+     {
+      "id": "tn_bridge_rivet",
+      "act": "数铆钉",
+      "like": "star_count",
+      "sec": 7,
+      "says": [
+       "数到一百七十三，有人跟你说话，忘了。",
+       "数完一格，还有九格。"
+      ],
+      "gives": {
+       "mind": 0.06,
+       "mood": 3
+      },
+      "again": {
+       "rest": 1
+      },
+      "nth": [
+       {
+        "n": 10,
+        "says": "十格都数完了。四千一百六十个，只有你知道。",
+        "gives": {
+         "mind": 0.3,
+         "mood": 15
+        }
+       }
+      ]
+     },
+     {
+      "id": "tn_bridge_climb",
+      "act": "爬上桥架子",
+      "like": "wall_climb",
+      "sec": 7,
+      "says": [
+       "坐在最高那根横梁上，两条腿底下是整条河。",
+       "上头有人刻过字，日子比你岁数大。"
+      ],
+      "gives": {
+       "body": 0.12,
+       "charm": 0.05,
+       "mood": 12,
+       "energy": -8
+      },
+      "requires": {
+       "maxAge": 50
+      },
+      "need": {
+       "stats": {
+        "body": 6.5
+       }
+      },
+      "lack": "铁又粗又滑，抱不住。体魄长到六十五再来。"
+     }
+    ]
+   },
+   {
+    "id": "tw_firm",
+    "name": "拐角洋行",
+    "place": "bridgehead",
+    "at": [
+     3.2,
+     -22.2
+    ],
+    "h": 0,
+    "spots": [
+     "office_desk",
+     "away_work",
+     "away_desk",
+     "uni_gate",
+     "uni_night",
+     "mall_floor"
+    ],
+    "does": [
+     "study"
+    ],
+    "work": [
+     "office",
+     "news",
+     "teach",
+     "build",
+     "art"
+    ],
+    "hires": [
+     "office",
+     "news",
+     "build",
+     "teach"
+    ],
+    "acts": [
+     "overtime",
+     "night_class",
+     "learn_english",
+     "learn_computer",
+     "learn_ledger",
+     "lang_class",
+     "mall_clerk",
+     "side_translate",
+     "side_typing",
+     "tutor"
+    ],
+    "deeds": [
+     {
+      "id": "tn_firm_door",
+      "act": "转那扇转门",
+      "like": "bus_disc",
+      "sec": 4,
+      "says": [
+       "转了三圈，出来还在外头。",
+       "看门的说，下回转，给它上点油。"
+      ],
+      "gives": {
+       "mood": 7
+      },
+      "two": {
+       "says": "一人占一格，隔着玻璃追，谁也追不上谁。",
+       "close": 1
+      }
+     },
+     {
+      "id": "tn_firm_type",
+      "act": "隔窗看人打字",
+      "like": "window_train",
+      "sec": 5,
+      "says": [
+       "十个手指头各走各的，眼睛看着别处。",
+       "叮的一声，换行了。"
+      ],
+      "gives": {
+       "mind": 0.04,
+       "mood": 4
+      }
+     }
+    ]
+   },
+   {
+    "id": "tw_clinic",
+    "name": "挂白帘子的洋房",
+    "place": "bridgehead",
+    "at": [
+     -5.5,
+     -23.2
+    ],
+    "h": 0,
+    "spots": [
+     "hosp_queue",
+     "ward_chair",
+     "yard_step"
+    ],
+    "does": [],
+    "work": [
+     "med"
+    ],
+    "hires": [
+     "med"
+    ],
+    "acts": [
+     "see_doctor",
+     "accompany"
+    ],
+    "deeds": [
+     {
+      "id": "tn_clinic_scale",
+      "act": "称称体重",
+      "like": "wait_sit",
+      "sec": 4,
+      "says": [
+       "砣拨到头了，踮脚也没用。",
+       "比上回沉，上回没穿棉袄。"
+      ],
+      "gives": {
+       "mood": 3
+      },
+      "again": {
+       "rest": 1
+      }
+     },
+     {
+      "id": "tn_clinic_help",
+      "act": "搀老人上台阶",
+      "like": "seat_yield",
+      "sec": 5,
+      "says": [
+       "一级一级上，老人说，不急，比我还急。",
+       "送到门里，手里多了一卷纱布，不知道什么时候塞的。"
+      ],
+      "gives": {
+       "charm": 0.08,
+       "mood": 6,
+       "xp": {
+        "med": 4
+       }
+      },
+      "need": {
+       "minAge": 8
+      },
+      "again": {
+       "rest": 1
+      }
+     }
+    ]
+   },
+   {
+    "id": "tw_easel",
+    "name": "写生的人",
+    "place": "bank_s",
+    "at": [
+     -23.4,
+     -20.3
+    ],
+    "h": 0,
+    "spots": [
+     "river_rail",
+     "villa_bench",
+     "compound_bench",
+     "kid_desk_mei",
+     "class_desk"
+    ],
+    "does": [
+     "paint",
+     "photo"
+    ],
+    "work": [
+     "art"
+    ],
+    "hires": [],
+    "acts": [
+     "sketch"
+    ],
+    "deeds": [
+     {
+      "id": "tn_easel_watch",
+      "act": "站后头看画",
+      "like": "poster_look",
+      "sec": 6,
+      "says": [
+       "桥画好了，水还空着，说等它自己变颜色。",
+       "看了半天，发现画里有个你。"
+      ],
+      "gives": {
+       "mind": 0.03,
+       "mood": 5,
+       "xp": {
+        "paint": 6
+       }
+      }
+     },
+     {
+      "id": "tn_easel_model",
+      "act": "坐着让人画",
+      "like": "photo_take",
+      "sec": 7,
+      "says": [
+       "鼻子痒，不敢动。",
+       "画完一看，耳朵是大了点，别的都像。"
+      ],
+      "gives": {
+       "charm": 0.06,
+       "mood": 7,
+       "money": 0.3
+      },
+      "again": {
+       "rest": 2
+      },
+      "two": {
+       "says": "两个人一块儿画的，中间留了条缝，是 TA 憋笑抖的。",
+       "close": 2
+      }
+     }
+    ]
+   },
+   {
+    "id": "tw_signs",
+    "name": "画招牌的铺子",
+    "place": "bank_s",
+    "at": [
+     -29.3,
+     -24.7
+    ],
+    "h": 0,
+    "spots": [
+     "cinema_poster",
+     "store_window",
+     "cinema_steps",
+     "fair_booth",
+     "corner_mei",
+     "desk_mei",
+     "river_rail"
+    ],
+    "does": [
+     "ink"
+    ],
+    "work": [
+     "art"
+    ],
+    "hires": [
+     "art"
+    ],
+    "acts": [
+     "poster_look",
+     "window_train"
+    ],
+    "deeds": [
+     {
+      "id": "tn_signs_fill",
+      "act": "帮着填颜色",
+      "like": "blackboard",
+      "sec": 6,
+      "says": [
+       "出了线，改成了朵云。",
+       "一只眼睛画大了，另一只也得跟着大。"
+      ],
+      "gives": {
+       "charm": 0.05,
+       "mood": 4,
+       "xp": {
+        "paint": 8
+       }
+      },
+      "need": {
+       "minAge": 7
+      },
+      "best": [
+       {
+        "need": {
+         "skill": {
+          "paint": 5
+         }
+        },
+        "says": [
+         "明星的脸是你画的。正主要是路过，得愣一下。"
+        ],
+        "gives": {
+         "charm": 0.1,
+         "mood": 8,
+         "money": 1.2,
+         "xp": {
+          "paint": 10
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "tw_kitchen",
+    "name": "河沿饭铺",
+    "place": "bank_s",
+    "at": [
+     -38.5,
+     -24
+    ],
+    "h": 0,
+    "spots": [
+     "hotel_sink",
+     "hotel_corner",
+     "hotel_table_a",
+     "veg_stall",
+     "corner_mei",
+     "desk_mei",
+     "haul_dock",
+     "market_walk",
+     "breakfast_back"
+    ],
+    "does": [
+     "cook"
+    ],
+    "work": [
+     "chef"
+    ],
+    "hires": [
+     "chef"
+    ],
+    "acts": [
+     "dine",
+     "feast",
+     "dish_wash",
+     "staff_meal",
+     "night_snack",
+     "side_feast"
+    ],
+    "deeds": [
+     {
+      "id": "tn_kit_smell",
+      "act": "闻闻今天炖什么",
+      "like": "candy_weigh",
+      "sec": 3,
+      "says": [
+       "带鱼。对面三家也都知道了。",
+       "站了一会儿，衣裳上全是葱爆的味。"
+      ],
+      "gives": {
+       "mood": 4
+      }
+     },
+     {
+      "id": "tn_kit_knife",
+      "act": "练练刀工",
+      "like": "cook",
+      "sec": 6,
+      "says": [
+       "土豆丝切成了土豆条。",
+       "切到最后一个，粗细差不多了。"
+      ],
+      "gives": {
+       "mind": 0.03,
+       "mood": 3,
+       "xp": {
+        "cook": 10
+       }
+      },
+      "need": {
+       "minAge": 10
+      },
+      "best": [
+       {
+        "need": {
+         "skill": {
+          "cook": 5
+         }
+        },
+        "says": [
+         "刀点着案板一路过去，掌勺的停下来听。"
+        ],
+        "gives": {
+         "charm": 0.06,
+         "mood": 8,
+         "money": 1,
+         "xp": {
+          "cook": 12
+         }
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "tw_boatshed",
+    "name": "船工房",
+    "place": "boat_shed",
+    "at": [
+     -55.5,
+     -22.7
+    ],
+    "h": 0,
+    "spots": [
+     "factory_bath",
+     "haul_dock",
+     "river_bridge",
+     "away_work",
+     "bike_bench",
+     "corner_mei",
+     "desk_mei",
+     "drive_yard",
+     "away_drive",
+     "station_carry",
+     "villa_bench"
+    ],
+    "does": [],
+    "work": [
+     "factory",
+     "build",
+     "craft",
+     "haul"
+    ],
+    "hires": [
+     "factory",
+     "build",
+     "haul"
+    ],
+    "acts": [
+     "carry_bags",
+     "scrap_sell",
+     "pr_scrap",
+     "learn_drive",
+     "night_cab"
+    ],
+    "deeds": [
+     {
+      "id": "tn_boat_tar",
+      "act": "给船底刷油",
+      "like": "lens_wipe",
+      "sec": 7,
+      "says": [
+       "刷完一面，鞋粘在地上了。",
+       "味冲鼻子，过两天闻着还挺香。"
+      ],
+      "gives": {
+       "body": 0.08,
+       "mood": 4,
+       "money": 0.6,
+       "energy": -4
+      },
+      "need": {
+       "minAge": 9
+      },
+      "again": {
+       "rest": 1
+      }
+     },
+     {
+      "id": "tn_boat_knot",
+      "act": "学打绳结",
+      "like": "side_fix",
+      "sec": 5,
+      "says": [
+       "打上了，解不开，拿牙咬的。",
+       "船工打给你看，太快了，说再看一遍，还是太快。"
+      ],
+      "gives": {
+       "mind": 0.05,
+       "mood": 4
+      },
+      "two": {
+       "says": "拿两个人的手腕当桩子练的，解了半天。",
+       "close": 2
+      },
+      "nth": [
+       {
+        "n": 6,
+        "says": "闭着眼也打得上了。船工说，这个结救过命。",
+        "gives": {
+         "mind": 0.15,
+         "body": 0.05,
+         "mood": 8
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "tw_jetty",
+    "name": "拴着的小船",
+    "place": "jetty",
+    "at": [
+     -62.5,
+     -17.6
+    ],
+    "h": 0,
+    "spots": [
+     "bay_boat",
+     "li_raft",
+     "river_bank",
+     "palace_pool",
+     "sea_swim"
+    ],
+    "does": [
+     "swim"
+    ],
+    "work": [],
+    "hires": [],
+    "acts": [
+     "lamp_watch"
+    ],
+    "deeds": [
+     {
+      "id": "tn_jetty_rock",
+      "act": "坐船里晃",
+      "like": "lamp_watch",
+      "sec": 7,
+      "says": [
+       "绳子紧一下，松一下。",
+       "晃困了，睁眼还在原地。"
+      ],
+      "gives": {
+       "energy": 7,
+       "mood": 6
+      },
+      "two": {
+       "says": "一人坐一头，一个一动，另一个就高起来。",
+       "close": 2
+      }
+     },
+     {
+      "id": "tn_jetty_row",
+      "act": "划出去一小圈",
+      "like": "boat",
+      "sec": 7,
+      "says": [
+       "往左使劲，往右走了。",
+       "划到桥影子里，凉的。"
+      ],
+      "gives": {
+       "body": 0.1,
+       "mood": 9,
+       "energy": -6
+      },
+      "need": {
+       "any": [
+        {
+         "stats": {
+          "body": 5
+         }
+        },
+        {
+         "with": "near",
+         "minAge": 10
+        }
+       ]
+      },
+      "lack": "桨比人沉。力气再大些，或者两个人一人一支。",
+      "two": {
+       "says": "一人一支桨，在原地转了四圈才走直。",
+       "close": 2
+      }
+     },
+     {
+      "id": "tn_jetty_light",
+      "act": "放盏河灯",
+      "like": "lamp_float",
+      "sec": 6,
+      "says": [
+       "蜡烛歪了一下，没灭，过了桥还看得见。"
+      ],
+      "gives": {
+       "mood": 9,
+       "money": -0.5
+      },
+      "when": [
+       1110,
+       1560
+      ],
+      "need": {
+       "money": 1
+      },
+      "again": {
+       "rest": 1
+      },
+      "two": {
+       "says": "两盏靠到一块儿，又让水分开了，到桥底下又靠上了。",
+       "close": 2
+      }
+     }
+    ]
+   },
+   {
+    "id": "tw_book",
+    "name": "大书店",
+    "place": "bookstore",
+    "at": [
+     -29.1,
+     -32.9
+    ],
+    "h": 0,
+    "spots": [
+     "book_shelf",
+     "lib_seat",
+     "lib_seat_b",
+     "lib_papers",
+     "lib_step",
+     "middle_desk"
+    ],
+    "does": [
+     "read",
+     "study"
+    ],
+    "work": [
+     "teach",
+     "news"
+    ],
+    "hires": [
+     "teach"
+    ],
+    "acts": [
+     "read_store",
+     "lib_read",
+     "borrow_book",
+     "class_listen"
+    ],
+    "deeds": [
+     {
+      "id": "tn_book_squat",
+      "act": "蹲着翻两页",
+      "like": "read_store",
+      "sec": 6,
+      "says": [
+       "翻到要紧的地方，腿麻了。",
+       "书里夹着一张电影票，三年前的。"
+      ],
+      "gives": {
+       "mind": 0.06,
+       "mood": 4,
+       "xp": {
+        "read": 6
+       }
+      },
+      "need": {
+       "minAge": 5
+      },
+      "best": [
+       {
+        "need": {
+         "skill": {
+          "read": 4
+         }
+        },
+        "says": [
+         "一目十行，店员过来的时候，你正好合上最后一页。"
+        ],
+        "gives": {
+         "mind": 0.1,
+         "mood": 7,
+         "xp": {
+          "read": 10
+         }
+        }
+       }
+      ]
+     },
+     {
+      "id": "tn_book_shelve",
+      "act": "帮着归书",
+      "like": "class_help",
+      "sec": 6,
+      "says": [
+       "菜谱放进了诗那一架，有人还真买走了。",
+       "最上头那排，踩着梯子够的。"
+      ],
+      "gives": {
+       "mind": 0.05,
+       "body": 0.03,
+       "mood": 4,
+       "money": 0.5
+      },
+      "need": {
+       "minAge": 8
+      },
+      "again": {
+       "rest": 1
+      }
+     },
+     {
+      "id": "tn_book_note",
+      "act": "在书里夹张条",
+      "like": "letter",
+      "sec": 4,
+      "says": [
+       "写的是，第八十页那句别信。",
+       "下回来，条还在，背面多了两个字，不信。"
+      ],
+      "gives": {
+       "mind": 0.04,
+       "mood": 7
+      },
+      "need": {
+       "minAge": 7
+      },
+      "again": {
+       "rest": 3
+      }
+     }
+    ]
+   },
+   {
+    "id": "tw_plane",
+    "name": "爬得上去的梧桐",
+    "place": "villa_road",
+    "at": [
+     -47.4,
+     -37.6
+    ],
+    "h": 0,
+    "spots": [
+     "villa_curb",
+     "villa_bench"
+    ],
+    "does": [
+     "football",
+     "photo",
+     "run"
+    ],
+    "work": [],
+    "hires": [],
+    "acts": [
+     "chat"
+    ],
+    "deeds": [
+     {
+      "id": "tn_plane_climb",
+      "act": "爬上去坐着",
+      "like": "wall_climb",
+      "sec": 6,
+      "says": [
+       "坐在树杈上，底下过去两个人，没抬头。",
+       "从这儿看得见花园里的喷水池。"
+      ],
+      "gives": {
+       "body": 0.08,
+       "mood": 7,
+       "energy": -5
+      },
+      "requires": {
+       "maxAge": 45
+      },
+      "need": {
+       "stats": {
+        "body": 3.5
+       }
+      },
+      "two": {
+       "says": "先上去的拉后上去的，拉掉了一只鞋。",
+       "close": 1
+      }
+     },
+     {
+      "id": "tn_plane_bark",
+      "act": "揭块树皮",
+      "like": "bloom_look",
+      "sec": 4,
+      "says": [
+       "揭下来一块，像张地图。",
+       "底下是嫩绿的，赶紧又按回去了。"
+      ],
+      "gives": {
+       "mood": 4
+      }
+     },
+     {
+      "id": "tn_plane_leaves",
+      "act": "踩落叶",
+      "like": "lane_stroll",
+      "sec": 5,
+      "says": [
+       "专挑卷边的踩，一脚一个响。",
+       "扫街的刚归成堆，你从当中过去了。"
+      ],
+      "gives": {
+       "mood": 8
+      },
+      "seasons": [
+       "autumn"
+      ],
+      "two": {
+       "says": "抢同一片大的，踩在 TA 脚上了。",
+       "close": 1
+      }
+     }
+    ]
+   },
+   {
+    "id": "tw_ballroom",
+    "name": "有灯的洋房",
+    "place": "villa_road",
+    "at": [
+     -57,
+     -34.7
+    ],
+    "h": 0,
+    "spots": [
+     "square_dance",
+     "square_ground",
+     "palace_piano",
+     "alley_night",
+     "arcade_pad",
+     "alley_rope",
+     "corner_mei",
+     "radio_mic"
+    ],
+    "does": [
+     "dance",
+     "piano",
+     "sing"
+    ],
+    "work": [
+     "stage"
+    ],
+    "hires": [],
+    "acts": [
+     "learn_music",
+     "square_dance",
+     "piano",
+     "club_campus"
+    ],
+    "deeds": [
+     {
+      "id": "tn_ball_window",
+      "act": "趴窗户看跳舞",
+      "like": "window_train",
+      "sec": 5,
+      "says": [
+       "一圈一圈的裙子，鞋跟敲得地板响。",
+       "有一对老踩脚，踩完接着跳。"
+      ],
+      "gives": {
+       "charm": 0.04,
+       "mood": 6
+      },
+      "when": [
+       1020,
+       1380
+      ]
+     },
+     {
+      "id": "tn_ball_step",
+      "act": "跟着窗里学两步",
+      "like": "dance",
+      "sec": 6,
+      "says": [
+       "左脚踩了右脚。",
+       "慢半拍，跟到曲子完。"
+      ],
+      "gives": {
+       "charm": 0.05,
+       "body": 0.03,
+       "mood": 6,
+       "xp": {
+        "dance": 8
+       }
+      },
+      "two": {
+       "says": "在马路边上跳的，没有音乐，一个人数拍子。",
+       "close": 2
+      }
+     }
+    ]
+   },
+   {
+    "id": "tw_garage",
+    "name": "汽车房",
+    "place": "villa_road",
+    "at": [
+     -35.9,
+     -40.9
+    ],
+    "h": 0,
+    "spots": [
+     "drive_yard",
+     "villa_curb"
+    ],
+    "does": [],
+    "work": [
+     "haul"
+    ],
+    "hires": [
+     "haul"
+    ],
+    "acts": [
+     "vl_ride",
+     "vl_drive",
+     "learn_drive"
+    ],
+    "deeds": [
+     {
+      "id": "tn_garage_wax",
+      "act": "擦那辆黑车",
+      "like": "side_fix",
+      "sec": 6,
+      "says": [
+       "擦到能照见人，司机让你坐进去摸了摸方向盘。"
+      ],
+      "gives": {
+       "body": 0.05,
+       "mood": 7,
+       "money": 0.5
+      },
+      "need": {
+       "minAge": 8
+      },
+      "again": {
+       "rest": 1
+      }
+     },
+     {
+      "id": "tn_garage_horn",
+      "act": "按一下喇叭",
+      "like": "knock",
+      "sec": 2,
+      "says": [
+       "整条路的鸟都飞了。",
+       "声比你想的大，你跑得比你想的快。"
+      ],
+      "gives": {
+       "mood": 7
+      }
+     }
+    ]
+   },
+   {
+    "id": "tw_villa_gate",
+    "name": "铁栅栏大门",
+    "place": "villa_gate",
+    "at": [
+     -46.3,
+     -46.6
+    ],
+    "h": 0,
+    "spots": [
+     "villa_bell"
+    ],
+    "does": [],
+    "work": [],
+    "hires": [],
+    "acts": [
+     "knock"
+    ],
+    "deeds": [
+     {
+      "id": "tn_vgate_bell",
+      "act": "按门铃就跑",
+      "like": "knock",
+      "sec": 3,
+      "says": [
+       "跑到梧桐后头，看着门开了，又关上了。",
+       "这回门房在门后头等着呢。"
+      ],
+      "gives": {
+       "body": 0.03,
+       "mood": 8
+      },
+      "requires": {
+       "maxAge": 15
+      },
+      "two": {
+       "says": "一个按一个看着，跑的时候跑的是两个方向。",
+       "close": 1
+      }
+     },
+     {
+      "id": "tn_vgate_sweep",
+      "act": "帮门房扫叶子",
+      "like": "class_help",
+      "sec": 6,
+      "says": [
+       "扫到门边上，又落下来三片。",
+       "门房说，往后来，不用按铃。"
+      ],
+      "gives": {
+       "body": 0.05,
+       "charm": 0.05,
+       "mood": 4,
+       "money": 0.3
+      },
+      "seasons": [
+       "autumn",
+       "winter"
+      ],
+      "need": {
+       "minAge": 7
+      },
+      "again": {
+       "rest": 1
+      }
+     }
+    ]
+   },
+   {
+    "id": "tw_fountain",
+    "name": "喷水池",
+    "place": "villa_garden",
+    "at": [
+     -45,
+     -55.4
+    ],
+    "h": 0,
+    "spots": [
+     "villa_bench",
+     "villa_flowers",
+     "lake_walk"
+    ],
+    "does": [
+     "photo",
+     "sing",
+     "guitar",
+     "read",
+     "chess"
+    ],
+    "work": [],
+    "hires": [],
+    "acts": [
+     "sketch",
+     "chat",
+     "vl_dance",
+     "vl_sparks",
+     "vl_hide"
+    ],
+    "deeds": [
+     {
+      "id": "tn_fount_coin",
+      "act": "扔个钢镚",
+      "like": "play_river",
+      "sec": 4,
+      "says": [
+       "咚，落在一只石头青蛙的嘴里。",
+       "池底一层亮的，数不过来。"
+      ],
+      "gives": {
+       "mood": 6,
+       "money": -0.1
+      },
+      "need": {
+       "money": 1
+      },
+      "again": {
+       "rest": 1
+      },
+      "two": {
+       "says": "一块儿扔的，落到一处去了。",
+       "close": 1
+      }
+     },
+     {
+      "id": "tn_fount_frog",
+      "act": "给青蛙堵上嘴",
+      "like": "bloom_look",
+      "sec": 4,
+      "says": [
+       "手一松，滋了一脸。",
+       "这只不喷了，别的喷得更高了。"
+      ],
+      "gives": {
+       "mood": 8
+      },
+      "requires": {
+       "maxAge": 16
+      }
+     }
+    ]
+   },
+   {
+    "id": "tw_vflower",
+    "name": "花池子",
+    "place": "villa_garden",
+    "at": [
+     -40.2,
+     -57.4
+    ],
+    "h": 0,
+    "spots": [
+     "villa_flowers",
+     "compound_bench",
+     "villa_bench"
+    ],
+    "does": [
+     "grow",
+     "paint"
+    ],
+    "work": [],
+    "hires": [],
+    "acts": [
+     "flowers"
+    ],
+    "deeds": [
+     {
+      "id": "tn_vf_bee",
+      "act": "看蜜蜂干活",
+      "like": "bloom_look",
+      "sec": 5,
+      "says": [
+       "进去的时候是黑的，出来是黄的。",
+       "一朵一朵挨着去，没有一朵落下。"
+      ],
+      "gives": {
+       "mind": 0.05,
+       "mood": 5
+      },
+      "seasons": [
+       "spring",
+       "summer"
+      ]
+     },
+     {
+      "id": "tn_vf_trim",
+      "act": "帮花匠剪枝",
+      "like": "flowers",
+      "sec": 6,
+      "says": [
+       "剪在芽上头一指，斜着下刀。花匠点了点头。"
+      ],
+      "gives": {
+       "mind": 0.05,
+       "mood": 5,
+       "money": 0.8,
+       "xp": {
+        "grow": 12
+       }
+      },
+      "need": {
+       "any": [
+        {
+         "skill": {
+          "grow": 2
+         }
+        },
+        {
+         "stats": {
+          "mind": 5
+         }
+        }
+       ]
+      },
+      "lack": "花匠说，剪错一刀少一年的花。养花练到二级再来。",
+      "again": {
+       "rest": 1
+      }
+     }
+    ]
+   },
+   {
+    "id": "tw_villa_home",
+    "name": "小洋楼",
+    "place": "villa_garden",
+    "at": [
+     -45,
+     -61.8
+    ],
+    "h": 0,
+    "spots": [
+     "villa_corner_qing",
+     "villa_corner_mei",
+     "villa_desk_qing",
+     "villa_table_qing",
+     "villa_bed_qing"
+    ],
+    "does": [
+     "piano",
+     "study",
+     "read",
+     "cook",
+     "dance",
+     "ink"
+    ],
+    "work": [],
+    "hires": [],
+    "acts": [
+     "eat",
+     "sleep",
+     "wash",
+     "vl_sweets",
+     "vl_morning",
+     "vl_outfit",
+     "vl_treat",
+     "hm_tv",
+     "hm_radio",
+     "hm_console",
+     "hm_books",
+     "hm_tape",
+     "hm_pc",
+     "hm_pc_game",
+     "buy_console",
+     "buy_tape",
+     "buy_pc"
+    ],
+    "deeds": [
+     {
+      "id": "tn_villa_slide",
+      "act": "穿袜子滑地板",
+      "like": "sand_slide",
+      "sec": 4,
+      "says": [
+       "从楼梯口一直滑到钢琴底下。",
+       "地板刚打过蜡，滑过头了。"
+      ],
+      "gives": {
+       "body": 0.03,
+       "mood": 8
+      },
+      "whose": "mine",
+      "two": {
+       "says": "两个人一块儿滑，撞在同一扇门上。",
+       "close": 1
+      }
+     },
+     {
+      "id": "tn_villa_peek",
+      "act": "往窗里看一眼",
+      "like": "window_train",
+      "sec": 4,
+      "says": [
+       "钢琴上搁着半个苹果。",
+       "里头的灯是一串一串的，像冻住的雨。"
+      ],
+      "gives": {
+       "mood": 5
+      },
+      "whose": "theirs"
+     }
+    ],
+    "home": [
+     "villa"
+    ]
+   },
+   {
+    "id": "tw_hole",
+    "name": "墙根的狗洞",
+    "place": "hole",
+    "at": [
+     -61.9,
+     -56.85
+    ],
+    "h": 0,
+    "spots": [],
+    "does": [],
+    "work": [],
+    "hires": [],
+    "acts": [],
+    "deeds": [
+     {
+      "id": "tn_hole_dog",
+      "act": "跟狗商量商量",
+      "like": "beacon_cat",
+      "sec": 4,
+      "says": [
+       "它往旁边挪了半个身子，够你过的。",
+       "它先过，你后过。"
+      ],
+      "gives": {
+       "mood": 6
+      },
+      "nth": [
+       {
+        "n": 6,
+        "says": "它叼来一只鞋，放在你跟前，尾巴拍着地。",
+        "gives": {
+         "mood": 12
+        }
+       }
+      ]
+     },
+     {
+      "id": "tn_hole_stash",
+      "act": "在砖缝里藏东西",
+      "like": "bloom_look",
+      "sec": 4,
+      "says": [
+       "藏了颗弹球，拿苔藓盖上。",
+       "伸手一摸，里头已经有一颗糖了。"
+      ],
+      "gives": {
+       "mood": 8
+      },
+      "requires": {
+       "maxAge": 18
+      },
+      "again": {
+       "rest": 2
+      },
+      "two": {
+       "says": "一人藏一样，说好了长大再来拿。",
+       "close": 2
+      }
+     }
+    ]
+   },
+   {
+    "id": "tw_back_lane",
+    "name": "背街的长墙",
+    "place": "back_lane",
+    "at": [
+     -66.9,
+     -44
+    ],
+    "h": 0,
+    "spots": [
+     "middle_yard",
+     "school_yard",
+     "compound_table",
+     "garden_path",
+     "away_field"
+    ],
+    "does": [
+     "basketball",
+     "football",
+     "run",
+     "badminton",
+     "pingpong"
+    ],
+    "work": [
+     "coach",
+     "teach"
+    ],
+    "hires": [
+     "coach"
+    ],
+    "acts": [
+     "ball",
+     "laps"
+    ],
+    "deeds": [
+     {
+      "id": "tn_back_race",
+      "act": "从这头跑到那头",
+      "like": "laps",
+      "sec": 6,
+      "says": [
+       "到头了，扶着墙喘，墙是凉的。",
+       "鞋带开了，踩着跑完的。"
+      ],
+      "gives": {
+       "body": 0.1,
+       "mood": 4,
+       "energy": -7
+      },
+      "two": {
+       "says": "说好数到三，数到二就都跑了。",
+       "close": 1
+      },
+      "best": [
+       {
+        "need": {
+         "stats": {
+          "body": 7
+         }
+        },
+        "says": [
+         "跑过去三十步，风在耳朵边上响。"
+        ],
+        "gives": {
+         "body": 0.12,
+         "mood": 9,
+         "energy": -5
+        }
+       }
+      ]
+     },
+     {
+      "id": "tn_back_echo",
+      "act": "敲着墙走",
+      "like": "lane_stroll",
+      "sec": 5,
+      "says": [
+       "拿根树枝划着砖缝，嗒嗒嗒，一直到拐弯。",
+       "有一段是空的，敲着发闷。"
+      ],
+      "gives": {
+       "mood": 4
+      }
+     }
+    ]
+   }
+  ],
+  "folk": {
+   "street": [
+    [
+     560,
+     "tw_stall"
+    ],
+    [
+     700,
+     "tw_stall_table"
+    ],
+    [
+     900,
+     "tw_shop_bench"
+    ],
+    [
+     1080,
+     "tw_signs"
+    ],
+    [
+     1240,
+     "tw_board"
+    ],
+    [
+     1420,
+     "tw_barber"
+    ],
+    [
+     1560,
+     "tw_hall"
+    ],
+    [
+     1640,
+     "tw_hop"
+    ],
+    [
+     1880,
+     "tw_chess"
+    ],
+    [
+     1960,
+     "tw_bikeshop"
+    ]
+   ],
+   "river": [
+    [
+     820,
+     "tw_bank"
+    ],
+    [
+     1000,
+     "tw_easel"
+    ],
+    [
+     1400,
+     "tw_fish"
+    ],
+    [
+     1850,
+     "tw_rail"
+    ]
+   ],
+   "primary": [
+    [
+     700,
+     "tw_rope"
+    ],
+    [
+     900,
+     "tw_goal"
+    ],
+    [
+     1050,
+     "tw_back_wall"
+    ],
+    [
+     1240,
+     "tw_book"
+    ],
+    [
+     1420,
+     "tw_desk"
+    ]
+   ],
+   "park": [
+    [
+     520,
+     "tw_plane"
+    ],
+    [
+     760,
+     "tw_fountain"
+    ],
+    [
+     1000,
+     "tw_back_lane"
+    ],
+    [
+     1200,
+     "tw_lane_bench"
+    ]
+   ],
+   "hospital": [
+    [
+     0,
+     "tw_clinic"
+    ]
+   ],
+   "hotel": [
+    [
+     0,
+     "tw_kitchen"
+    ]
+   ],
+   "away": [
+    [
+     0,
+     "tw_firm"
+    ]
+   ]
+  }
  }
 };

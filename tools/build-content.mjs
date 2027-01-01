@@ -21,6 +21,7 @@ import { parse } from "yaml";
 import { readWork } from "./content-work.mjs";
 import { buildDuo, inkOf } from "./duo-content.mjs";
 import { checkPair } from "./pair-content.mjs";
+import { readTown } from "./town-content.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dir = join(root, "content", "events");
@@ -3069,6 +3070,9 @@ const eras = { decades: [], cohorts: [], events: [] };
   }
 }
 
+// ---------- 能走的城里能做的事（town.yaml、town.places.json，规则在 server/src/town.ts，说明见 docs/TOWN_DEEDS.md） ----------
+const town = readTown({ raw: load("town.yaml") ?? {}, places: load("town.places.json") ?? { 地点: [] }, map, pursuits: pursuits.list, folk: folk.folks ?? [], produced, consume: (f, at) => consumed.push([at, f]), errors, checkKeys });
+
 const orphan = consumed.filter(([, f]) => !produced.has(f));
 for (const [where, f] of orphan) errors.push(`${where}: 要求标记 "${f}"，但没有任何人家、天赋、选项或共鸣会打上它（多半是拼错了）`);
 
@@ -3221,7 +3225,7 @@ const prank = { back: prankRaw.back ?? {}, nick: prankRaw.nick ?? {} };
   for (const k of ["kid", "adult"]) if (N[k]?.length !== 6 || new Set(N[k]).size !== 6 || N[k].some((t) => len(t) < 1 || len(t) > N.max)) errors.push(`prank.yaml.nick.${k}: 六个不一样的，每个最多 ${N.max} 字`);
 }
 
-const body = { drama, events, families, talents, map, tracks, endings, rules, checks, duet, duo, letters, heirlooms, remembered, legacy: { traces: legacyTraces, marks: legacyMarks }, atlas, story, eras, home, nest, circle, skills: { many: skills.many, list: skills.list.map(({ lines, ...k }) => k) }, wishes, promises, habits, sealed, focus, nature, prank, tell, shifts, pal, birth, secrets, pursuits, sport, work, folk: { ...folk, folks: (folk.folks ?? []).map(({ lines, ...f }) => f) } };
+const body = { drama, events, families, talents, map, tracks, endings, rules, checks, duet, duo, letters, heirlooms, remembered, legacy: { traces: legacyTraces, marks: legacyMarks }, atlas, story, eras, home, nest, circle, skills: { many: skills.many, list: skills.list.map(({ lines, ...k }) => k) }, wishes, promises, habits, sealed, focus, nature, prank, tell, shifts, pal, birth, secrets, pursuits, sport, work, folk: { ...folk, folks: (folk.folks ?? []).map(({ lines, ...f }) => f) }, town };
 const version = createHash("sha256").update(JSON.stringify(body)).digest("hex").slice(0, 12);
 const content = { version, ...body };
 const json = JSON.stringify(content, null, 1);

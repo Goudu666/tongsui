@@ -8,16 +8,6 @@ static func in_lane(w: Dictionary) -> bool:
 	return float(w["高"]) > 1.5 and LANE_WALLS.has_point(Vector2(w["从"][0], w["从"][1])) and LANE_WALLS.has_point(Vector2(w["到"][0], w["到"][1])) and float(w["从"][0]) < -25.0
 
 
-## 站到 a、c 那堵墙跟前：离 a 有 u 米，墙皮在 z = 0，+Z 朝着 road 那一点
-func by(a: Array, c: Array, u: float, road: Array, build_it: Callable) -> void:
-	var d := (pt(c) - pt(a)).normalized()
-	var p := pt(a) + d * u
-	var n := Vector3(-d.z, 0, d.x)
-	if n.dot(pt(road) - p) < 0.0:
-		n = -n
-	at(p + n * 0.12, atan2(n.x, n.z), build_it)
-
-
 func lane() -> void:
 	_lane_west()
 	_lane_mouth()
@@ -32,115 +22,6 @@ func lane() -> void:
 
 
 # ---------------------------------------------------------------- 贴着墙的几样
-
-## 一户人家的小院门：两根砖垛、一顶小瓦檐、两扇漆门、门牌、灯
-func _yard_door(no: String, col: Color, red := true, open_ := false) -> void:
-	for s: float in [-1.0, 1.0]:
-		bx("oldbrick", minf(s * 0.60, s * 0.92), maxf(s * 0.60, s * 0.92), 0.0, 2.72, -0.10, 0.20)
-		bx("stone", minf(s * 0.58, s * 0.95), maxf(s * 0.58, s * 0.95), 0.0, 0.42, -0.10, 0.24)
-		bx("wood", minf(s * 0.52, s * 0.60), maxf(s * 0.52, s * 0.60), 0.0, 2.26, -0.02, 0.10)
-		var x0 := 0.008 if s > 0.0 else -0.52
-		var skin := Color(col.r, col.g, col.b)
-		if open_ and s > 0.0:      # 开着半扇：里头是影壁和一点绿
-			bx("c", 0.0, 0.52, 0.05, 2.20, -0.02, 0.0, Color("#4f4a52"))
-			bx("lime", 0.06, 0.52, 0.30, 1.70, 0.0, 0.006)
-			bx("flat", 0.16, 0.44, 0.75, 1.30, 0.006, 0.010, Color("#c2473c"))
-			bx("enamel", 0.47, 0.52, 0.08, 2.20, 0.0, 0.42, skin)
-		else:
-			bx("enamel", x0, x0 + 0.512, 0.08, 2.20, 0.02, 0.06, skin)
-			for y: float in [0.22, 1.02]:
-				bx("enamel", x0 + 0.08, x0 + 0.43, y, y + (0.62 if y < 1.0 else 1.0), 0.06, 0.072, skin.darkened(0.16))
-			cyl("c", Vector3(s * 0.09, 1.08, 0.075), 0.035, 0.035, 0.015, 8, BRASS)
-		if red:
-			bx("c", s * 0.76 - 0.10, s * 0.76 + 0.10, 0.90, 2.18, 0.20, 0.208, Color("#c2473c"))
-			for k in 5:
-				bx("flat", s * 0.76 - 0.05, s * 0.76 + 0.05, 0.98 + k * 0.235, 1.16 + k * 0.235, 0.208, 0.213, Color("#3a2a28"))
-	bx("wood", -0.60, 0.60, 2.20, 2.32, -0.02, 0.12)
-	bx("oldbrick", -0.92, 0.92, 2.32, 2.74, -0.10, 0.17)
-	bx("stone", -0.60, 0.60, 0.0, 0.08, -0.02, 0.30)
-	if red:
-		bx("c", -0.34, 0.34, 2.40, 2.62, 0.17, 0.18, Color("#c2473c"))
-	for k in 2:
-		cyl("enamel", Vector3(-0.2 + k * 0.4, 2.26, 0.13), 0.045, 0.045, 0.05, 6, Color("#3f7463"))
-	bx("enamel", 0.62, 0.90, 2.40, 2.56, 0.17, 0.188, Color("#2f5f9e"))
-	words(no, Vector3(0.76, 2.48, 0.194), 0.0022, Color("#f4f1e6"), 24.0)
-	prism([Vector2(-0.30, 2.70), Vector2(0.30, 2.70), Vector2(0.0, 3.12)], -0.90, 0.90, Color.WHITE, Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(0, 0, 0.02)), "oldbrick")      # 山尖填实
-	prism([Vector2(-0.40, 2.50), Vector2(0.0, 3.04), Vector2(0.40, 2.50), Vector2(0.47, 2.50), Vector2(0.0, 3.13), Vector2(-0.47, 2.50)], -1.14, 1.14, Color("#5f5048"), Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(0, 0, 0.02)))      # 瓦底下的望板：从底下看上去不露天
-	at(Vector3(0, 0, 0.02), 0.0, func() -> void:
-		pitched(2.1, 0.62, 2.74, 0.42, "oldbrick", 0.17))
-
-
-## 厨房的窗：铁栏杆、窗台上两盆葱、油烟管子往上冒汽
-func _kitchen(x: float, col: Color, smoke := true) -> void:
-	bx("wood", x - 0.62, x + 0.62, 1.12, 2.10, 0.0, 0.05)
-	bx("glass", x - 0.55, x + 0.55, 1.19, 2.03, 0.05, 0.055, Color(0.35, 0.3, 0.1))
-	for s: float in [-0.55, 0.0, 0.55]:
-		bx("enamel", x + s - 0.03, x + s + 0.03, 1.15, 2.07, 0.05, 0.075, col)
-	bx("stone", x - 0.72, x + 0.72, 1.02, 1.12, 0.0, 0.20)
-	for k in 7:
-		rod([Vector3(x - 0.54 + k * 0.18, 1.12, 0.13), Vector3(x - 0.54 + k * 0.18, 2.10, 0.13)], 0.009, IRON, 4)
-	bx("c", x - 0.60, x + 0.60, 1.60, 1.625, 0.12, 0.14, IRON)
-	for k in 2:
-		var c := Vector3(x - 0.3 + k * 0.52, 1.12, 0.07)
-		lathe(c, [[0.05, 0.0], [0.075, 0.11], [0.06, 0.11]], [Color("#a8583f"), Color("#d8d2c0")][k], 8)
-		for q in 5:
-			rod([c + Vector3(0, 0.1, 0), c + Vector3(0.05 * cos(q * 1.3), 0.30 + 0.03 * (q % 2), 0.05 * sin(q * 1.3))], 0.007, Color("#5f9a55"), 4)
-	bx("c", x - 0.74, x + 0.74, 2.14, 2.20, 0.0, 0.30, Color("#8f9698"))
-	_flue(x + 0.98, 2.05)
-	if smoke:
-		steam(Vector3(x + 0.98, 2.5, 0.42), 0.8, 3)
-
-
-## 花架子：三层木条，摆满盆
-func _flower_steps(x: float, w: float) -> void:
-	small(func() -> void:
-		for k in 3:
-			var y := 0.22 + k * 0.30
-			bx("wood", x - w * 0.5, x + w * 0.5, y - 0.03, y, 0.34 - k * 0.15, 0.50 - k * 0.15)
-			for i in int(w / 0.27):
-				var c := Vector3(x - w * 0.5 + 0.14 + i * 0.27, y, 0.42 - k * 0.15)
-				lathe(c, [[0.05, 0.0], [0.08, 0.12], [0.07, 0.12]], [Color("#a8583f"), Color("#8f9ea0"), Color("#c8a06a")][(i + k) % 3], 8)
-				var st := _leaf_tool()
-				for q in 4:
-					var a := TAU * q / 4.0 + i
-					_card(st, c + Vector3(cos(a) * 0.05, 0.19, sin(a) * 0.05), Vector3(cos(a), 0.8, sin(a)).normalized(), 0.12, a)
-				if (i + k) % 2 == 0:
-					for q in 3:
-						ell(c + Vector3(0.05 * cos(q * 2.1), 0.27, 0.05 * sin(q * 2.1)), Vector3.ONE * 0.03, [Color("#d9556a"), Color("#e7b14a"), Color("#efe6d8")][(i + k * 2) % 3], 6, 4)
-		for s: float in [-0.5, 0.5]:
-			rod([Vector3(x + s * w, 0.0, 0.50), Vector3(x + s * w, 0.90, 0.04)], 0.02, OLDWOOD, 4))
-	solid(x - w * 0.5, x + w * 0.5, 0.0, 0.52, 0.9)
-
-
-## 煤垛：码齐的蜂窝煤，上头盖块油毡压两块砖
-func _coal(x: float, n := 6) -> void:
-	briquettes(x - n * 0.085 + 0.085, 0.14, n, 6)
-	b(x - n * 0.085 - 0.06, x + n * 0.085 + 0.06, 0.72, 0.745, 0.0, 0.30, Color("#3c3a3e"))
-	for k in 2:
-		bc("c", Vector3(x - 0.25 + k * 0.5, 0.78, 0.15), Vector3(0.24, 0.07, 0.12), 0.3 * k, 0.0, Color("#9c5546"))
-	solid(x - n * 0.09, x + n * 0.09, 0.0, 0.3, 0.75)
-
-
-## 白灰底子的标语
-func _say(x: float, text: String, col := Color("#b3483c"), w := 3.0) -> void:
-	bx("lime", x - w * 0.5, x + w * 0.5, 0.95, 1.85, 0.0, 0.012)
-	words(text, Vector3(x, 1.40, 0.02), 0.0092, col, 45.0)
-
-
-## 蓝搪瓷的胡同牌子
-func _name_plate(x: float) -> void:
-	bx("enamel", x - 0.52, x + 0.52, 1.72, 2.02, 0.0, 0.025, Color("#2f5f9e"))
-	bx("flat", x - 0.49, x + 0.49, 1.75, 1.99, 0.025, 0.028, Color("#f4f1e6"))
-	bx("flat", x - 0.475, x + 0.475, 1.765, 1.975, 0.028, 0.031, Color("#2f5f9e"))
-	words("槐荫胡同", Vector3(x, 1.87, 0.036), 0.0038, Color("#f4f1e6"), 45.0)
-
-
-## 横过胡同的一根晾衣绳：两头的竹竿绑在墙头上
-func _across(a: Array, c: Array, h: float, wear: Array) -> void:
-	for p: Array in [a, c]:
-		rod([pt(p, 2.0), pt(p, h + 0.15)], 0.028, Color("#b89a5c"), 6)
-	clothesline(pt(a, h), pt(c, h), wear, 0.10)
-
 
 # ---------------------------------------------------------------- 一截一截
 
@@ -210,18 +91,6 @@ func _lane_mouth() -> void:
 	_across([-49.7, 34.95], [-50.4, 37.85], 3.55, [[0.75, 0.9, 0.85, Color("#dfe6e2"), 2, "sheet"], [1.75, 0.60, 0.62, Color("#e3b65a"), 0, "shirt"], [2.45, 0.5, 0.6, Color("#5d86a0"), 0, "shirt"]])
 
 
-## 绿邮筒
-func _mailbox(x: float) -> void:
-	at(Vector3(x, 0, 0.32), 0.0, func() -> void:
-		cyl("enamel", Vector3.ZERO, 0.21, 0.21, 0.12, 14, Color("#2c4a40"))
-		cyl("enamel", Vector3(0, 0.12, 0), 0.18, 0.18, 0.95, 14, Color("#2f7a5b"))
-		lathe(Vector3(0, 1.07, 0), [[0.22, 0.0], [0.22, 0.05], [0.14, 0.13], [0.0, 0.16]], Color("#2f7a5b"), 14, "enamel")
-		bx("flat", -0.09, 0.09, 0.90, 0.93, 0.176, 0.186, Color("#1c2b26"))
-		bx("flat", -0.10, 0.10, 0.52, 0.74, 0.178, 0.188, Color("#f0ead8"))
-		words("邮政", Vector3(0, 0.63, 0.194), 0.0026, Color("#2f7a5b"), 24.0)
-		solid(-0.2, 0.2, -0.2, 0.2, 1.2))
-
-
 ## 死胡同：小孩的地盘。尽头墙上画着球门，东墙根码着箱子，靠着一架断了档的梯子
 func _lane_dead_end() -> void:
 	var W := [[-43.55, 39.35], [-43.55, 51.35]]
@@ -263,16 +132,6 @@ func _lane_dead_end() -> void:
 	prop("football_old", pt([-41.7, 47.2]), 0.5)
 	_across([-43.45, 44.2], [-40.55, 44.5], 3.5, [[0.8, 1.05, 0.95, Color("#e6b7a8"), 1, "sheet"], [2.1, 1.0, 0.9, Color("#a9c9c4"), 2, "sheet"]])
 	_lamp_shade(Vector3(-40.6, 2.55, -46.6), -PI * 0.5)
-
-
-## 墙上伸出来的一盏搪瓷罩子灯
-func _lamp_shade(p: Vector3, yaw: float) -> void:
-	at(p, yaw, func() -> void:
-		rod([Vector3(0, 0, 0), Vector3(0, 0.16, 0.25), Vector3(0, 0.12, 0.45)], 0.016, IRON, 5)
-		lathe(Vector3(0, -0.06, 0.45), [[0.19, 0.0], [0.15, 0.07], [0.05, 0.14], [0.03, 0.18]], Color("#4f6b60"), 12, "enamel")
-		ell(Vector3(0, -0.06, 0.45), Vector3.ONE * 0.05, Color("#ffe6b0"), 8, 6, "lamp")
-		_add_lamp(Vector3(0, -0.25, 0.55), Color(1.0, 0.74, 0.44), 7.0, 1.4)
-		halo(Vector3(0, -0.05, 0.45), 0.6, Color(1.0, 0.72, 0.40), 0.8))
 
 
 ## 岔口到东口

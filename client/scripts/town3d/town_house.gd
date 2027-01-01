@@ -239,6 +239,7 @@ func pitched(length: float, depth: float, h: float, rise: float, key := "oldbric
 		for x: float in [x0, x1]:      # 山墙头上那道瓦边
 			quad("c", Vector3(x, ye, s * ze), Vector3(x, h + rise + 0.03, 0), Vector3(x, h + rise - 0.10, 0), Vector3(x, ye - 0.12, s * ze), Vector3(signf(x), 0, 0), Color("#6b6560"))
 		if ribs:
+			var rk := tk + "~"      # 瓦垄贴着瓦面，自己不投影
 			var cnt := int((x1 - x0) / 0.27)
 			var dx := (x1 - x0) / cnt
 			for i in cnt + 1:
@@ -248,9 +249,9 @@ func pitched(length: float, depth: float, h: float, rise: float, key := "oldbric
 				var w := Vector3(0.062, 0, 0)
 				var v := Vector3(0.03, 0, 0)
 				var l := n * 0.058
-				quad(tk, a - w, a - v + l, t - v + l, t - w, Vector3(-0.8, n.y * 0.6, n.z * 0.6).normalized())
-				quad(tk, a - v + l, a + v + l, t + v + l, t - v + l, n)
-				quad(tk, a + w, a + v + l, t + v + l, t + w, Vector3(0.8, n.y * 0.6, n.z * 0.6).normalized())
+				quad(rk, a - w, a - v + l, t - v + l, t - w, Vector3(-0.8, n.y * 0.6, n.z * 0.6).normalized())
+				quad(rk, a - v + l, a + v + l, t + v + l, t - v + l, n)
+				quad(rk, a + w, a + v + l, t + v + l, t + w, Vector3(0.8, n.y * 0.6, n.z * 0.6).normalized())
 				quad("c", a - w - n * 0.05, a + w - n * 0.05, a + v + l, a - v + l, Vector3(0, 0, s), Color("#7b7570"))
 		var k := x0 + 0.2      # 檐椽
 		while k < x1:
@@ -404,7 +405,7 @@ func fence(a: Array, b2: Array, h: float, key := "oldbrick", cap := "tile", extr
 
 var _leaf_st := {}      ## 哪种树 -> SurfaceTool（世界坐标，flush_leaves 出网格）
 var _leaf_kind := "huai"
-const TREE_CELL := 24.0
+const TREE_CELL := 12.0
 
 func _leaf_tool() -> SurfaceTool:
 	var c := frame.origin
@@ -513,6 +514,7 @@ func flush_leaves() -> void:
 			_mats[key] = m
 		var mi := MeshInstance3D.new()
 		var st: SurfaceTool = _leaf_st[id]
+		var thin := _thin_leaves(st)
 		st.index()
 		mi.mesh = st.commit()
 		tris += (mi.mesh as ArrayMesh).surface_get_array_index_len(0) / 3
@@ -520,7 +522,48 @@ func flush_leaves() -> void:
 		mi.material_override = _mats[key]
 		add_child(mi)
 		_foliage.append([mi, _mats[key], kind])
+		if thin == null:
+			continue
+		mi.visibility_range_end = THIN_FROM
+		var far := MeshInstance3D.new()
+		far.mesh = thin
+		far.name = str(mi.name) + "_far"
+		far.material_override = _mats[key]
+		far.visibility_range_begin = THIN_FROM
+		add_child(far)
+		_foliage.append([far, _mats[key], kind])
 	_leaf_st = {}
+
+
+const THIN_FROM := 32.0      ## 树冠离镜头多远换成省的那份
+
+## 远处用的树冠：叶片隔一片留一片，留下的放大，轮廓还是那么满，面数少将近一半
+func _thin_leaves(st: SurfaceTool) -> ArrayMesh:
+	var a := st.commit_to_arrays()
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var n: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+	var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
+	var c: PackedColorArray = a[Mesh.ARRAY_COLOR]
+	if uv.size() != v.size() or c.size() != v.size():
+		return null
+	var out := SurfaceTool.new()
+	out.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var i := 0
+	var cards := 0
+	while i < v.size():
+		var card := uv[i].x > 1.5      # 一片叶六个点；芯是一个一个三角
+		var run := 6 if card else 3
+		cards += 1 if card else 0
+		if not card or cards % 2 == 0:
+			var mid := (v[i] + v[i + 1]) * 0.5 if card else Vector3.ZERO      # 头两个点是对角
+			for k in range(i, i + run):
+				out.set_color(c[k])
+				out.set_normal(n[k])
+				out.set_uv(uv[k])
+				out.add_vertex(mid + (v[k] - mid) * 1.36 if card else v[k])
+		i += run
+	out.index()
+	return out.commit()
 
 
 # ---------------------------------------------------------------- 街上的

@@ -33,6 +33,14 @@ func _villa_ground() -> void:
 		_poly("lawn", [[-62.0, -41.6], [-46.7, -42.9], [-46.7, -46.9], [-62.0, -46.9]], 0.0)
 		_poly("lawn", [[-43.3, -42.6], [-31.6, -42.3], [-31.6, -46.9], [-43.3, -46.9]], 0.0)
 		_poly("earth", [[-62.9, -23.2], [-24.2, -25.4], [-23.6, -31.6], [-34.0, -33.2], [-42.3, -34.9], [-51.7, -34.7], [-62.9, -33.5]], -0.004)
+		for r_: Dictionary in P0["路"]:      # 背街、夹道是小方石铺的
+			if str(r_["名"]) in ["背街", "洋房夹道", "拐下来的坡"]:
+				var a: Array = P0["点"][r_["从"]]
+				var c: Array = P0["点"][r_["到"]]
+				var va := Vector2(a[0], a[1])
+				var vc := Vector2(c[0], c[1])
+				var ext := (vc - va).normalized() * 0.4
+				slab("setts", road_poly(va - ext, vc + ext, r_["宽"]), 0.0105)
 		# 甬道、水池边的圆场、往墙洞去的小路、正房前头一道
 		_poly("flagstone", [[-46.5, -42.3], [-43.5, -42.3], [-43.5, -61.9], [-46.5, -61.9]], 0.014)
 		_poly("flagstone", [[-61.9, -55.7], [-46.0, -55.9], [-46.0, -57.9], [-61.9, -58.0]], 0.013)
@@ -53,6 +61,12 @@ func _villa_ground() -> void:
 
 
 ## 这一块的墙：矮的是石头座子上一道铁栏杆，花园的是奶黄灰泥带砖垛，背街的两边不是一种砖
+func hang_wall(w: Dictionary, k: int) -> bool:
+	if area != "yangfang" or float(w["从"][0]) > -17.0 or float(w["从"][1]) > 0.0:
+		return super.hang_wall(w, k)
+	villa_wall(w, k)
+	return true
+
 func villa_wall(w: Dictionary, k: int) -> void:
 	var a := pt(w["从"])
 	var c := pt(w["到"])
@@ -522,7 +536,8 @@ func _bank() -> void:
 	_river_kitchen()
 	# 柳树、灯、长椅，一溜排在栏杆边上
 	for q: Array in [[-10.4, -19.5], [-27.6, -20.7], [-36.4, -20.1], [-45.4, -19.5], [-54.6, -18.9]]:
-		willow(pt(q))
+		willow(pt(q), 1.3, Vector3(0.3, 0, -0.9), 2.5)
+		_solid_trunk(q[0], q[1])
 	for q: Array in [[-14.0, -20.1], [-32.0, -20.5], [-50.0, -19.3]]:
 		iron_lamp(pt(q))
 	for q: Array in [[-16.6, -21.0, 0.16, 1.0], [-41.0, -19.95, -0.07, 1.0]]:
@@ -547,34 +562,6 @@ func _bank() -> void:
 			for k in 6:
 				bx("flat", 0.58 + k * 0.058, 0.62 + k * 0.058, 0.14, 0.15, 0.54, 0.76, GOODS[k]))
 		solid(-0.5, 0.5, -0.5, 0.3, 1.6))
-
-
-## 垂柳：树身歪向水面，枝条一直挂下来
-func willow(p: Vector3, top := 7.2, wide := 2.5) -> void:
-	var keep := _leaf_kind
-	_leaf_kind = "willow"
-	at(p, 0.0, func() -> void:
-		var fork := Vector3(_deco.randf_range(-0.3, 0.3), 2.9, -0.45)
-		tube("trunk", PackedVector3Array([Vector3(0, -0.1, 0), Vector3(0.06, 1.0, -0.05), Vector3(0.02, 2.0, -0.25), fork]), 0.26, 8, 0.17)
-		var st := _leaf_tool()
-		for i in 5:
-			var a := TAU * i / 5.0
-			tube("trunk", PackedVector3Array([fork, fork + Vector3(cos(a) * wide * 0.3, (top - 2.9) * 0.45, sin(a) * wide * 0.3), fork + Vector3(cos(a) * wide * 0.6, (top - 2.9) * 0.72, sin(a) * wide * 0.6)]), 0.12, 5, 0.03)
-		for i in 7:
-			var a := TAU * i / 7.0
-			var k := 0.0 if i == 6 else 0.55
-			puffball(st, fork + Vector3(cos(a) * wide * k, (top - 2.9) * (0.78 if i < 6 else 0.95), sin(a) * wide * k), Vector3(1.0, 0.62, 1.0), 18, 0.5, 6)
-		for i in 46:      # 一绺一绺的长枝条
-			var a := TAU * i / 46.0 + _deco.randf_range(-0.05, 0.05)
-			var r_ := wide * _deco.randf_range(0.55, 1.05)
-			var c := fork + Vector3(cos(a) * r_, (top - 2.9) * _deco.randf_range(0.45, 0.72), sin(a) * r_)
-			var long := _deco.randf_range(1.5, 2.9) * (0.75 if c.z > 0.0 else 1.0)      # 靠路那边短一点，别扫着人脸
-			var m := int(long / 0.42)
-			for k in m:
-				var n := Vector3(cos(a + _deco.randf_range(-0.8, 0.8)), 0.1, sin(a + _deco.randf_range(-0.8, 0.8))).normalized()
-				_card(st, c - Vector3(0, k * 0.42, 0) + Vector3(cos(a), 0, sin(a)) * 0.05 * k, n, 0.27, PI + _deco.randf_range(-0.15, 0.15))
-		solid(-0.3, 0.3, -0.3, 0.3, 3.0))
-	_leaf_kind = keep
 
 
 ## 画招牌的铺子：门口立着刚画一半的电影招牌
@@ -858,53 +845,17 @@ func _back_lane() -> void:
 
 # ---------------------------------------------------------------- 对岸
 
-## 河北边：照平面图上的楼，只搭一层壳，隔着二十六米水看着像样就行
+## 对岸的树和一溜路灯；楼、栏杆底子里有
 func _over_river() -> void:
-	var all: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PLAN_FILE))
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 12
-	var k := 0
-	for one: Dictionary in all["楼"]:
-		var s := lot(one)
-		var z: float = (s.at as Vector3).z
-		if z > -15.0 or z < -48.0 or (s.at as Vector3).x < -96.0 or (s.at as Vector3).x > 44.0:
-			continue
-		k += 1
-		at(s.at, s.yaw, func() -> void:
-			var key: String = ["lime", "oldbrick", "redbrick", "lime"][k % 4]
-			bx(key, -s.long * 0.5, s.long * 0.5, 0.0, s.h, -s.deep * 0.5, s.deep * 0.5)
-			for i in 4:
-				side(s.long, s.deep, i, func(w: float) -> void:
-					var n := maxi(1, int(w / 2.6))
-					for f in maxi(1, int(s.h / 3.0)):
-						for j in n:
-							var x := (float(j) + 0.5 - n * 0.5) * w / n
-							quad("glass_far", Vector3(x - 0.55, f * 3.0 + 1.0, 0.03), Vector3(x + 0.55, f * 3.0 + 1.0, 0.03), Vector3(x + 0.55, f * 3.0 + 2.35, 0.03), Vector3(x - 0.55, f * 3.0 + 2.35, 0.03), Vector3.BACK, Color(rng.randf(), rng.randf(), rng.randf()))
-							bx("flat", x - 0.66, x + 0.66, f * 3.0 + 0.9, f * 3.0 + 1.0, 0.0, 0.08, CAP))
-			if s.h < 5.0:
-				pitched(s.long, s.deep, s.h, 1.4, key, 0.4, "rooftile", false)
-			else:
-				bx("felt", -s.long * 0.5 - 0.1, s.long * 0.5 + 0.1, s.h, s.h + 0.4, -s.deep * 0.5 - 0.1, s.deep * 0.5 + 0.1)
-				bx(key, s.long * 0.2, s.long * 0.2 + 2.6, s.h, s.h + 2.0, -1.3, 1.3))
 	for x in range(-84, 24, 12):
 		var p := pt([x + 2.0 * sin(float(x)), 11.6 + 0.6 * cos(float(x) * 0.7)])
 		if absf(p.x - 3.0) > 5.0:
 			tree(p, 2.3, 6.2 + 1.2 * (absi(x) % 3) * 0.6, 2.2, "willow" if absi(x) % 2 else "huai", 0.3)
 	at(Vector3.ZERO, 0.0, func() -> void:
-		var x := -84.0
-		while x < 30.0:      # 对岸的栏杆
-			if absf(x - 3.0) > 3.5:
-				bx("stone", x - 0.1, x + 0.1, 0.0, 1.0, -9.35, -9.15)
-			x += 3.0
-		for y: float in [0.5, 0.9]:
-			bx("c", -84.0, -0.2, y, y + 0.07, -9.28, -9.22, Color("#5f7370"))
 		for q: float in [-70.0, -52.0, -34.0, -16.0]:      # 一溜路灯，夜里是一串黄点
 			cyl("c", Vector3(q, 0, -10.2), 0.06, 0.04, 4.4, 5, GATE_IRON)
 			ell(Vector3(q, 4.5, -10.2), Vector3.ONE * 0.2, Color("#fff1cf"), 7, 5, "glow")
 			halo(Vector3(q, 4.5, -10.2), 1.3, Color(1.0, 0.74, 0.42), 0.8))
-
-const PLAN_FILE := "res://data/walk/plan.json"
-
 
 func _tint_leaves() -> void:
 	super._tint_leaves()

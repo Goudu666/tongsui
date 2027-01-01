@@ -1,4 +1,4 @@
-extends "res://scripts/town3d/town_lane.gd"
+extends "res://scripts/town3d/town_bank.gd"
 ## 「小洋楼」那一块（plan.json 的 yangfang）的房子和梧桐路（docs/TOWN3D.md）。花园、河沿、背街在 town_garden.gd。
 ## 每栋都有个认得出的样子，四面都搭：挂白帘子的洋房、大书店、爬山虎那栋、有灯的洋房、疙瘩砖那栋、汽车房、小洋楼。
 ## 街上的东西站在哪，照 content/town.yaml 里的 at，做事的时候人才对得上。
@@ -15,15 +15,14 @@ const VILLA_MATS := {
 	"ballroom": [0, "#b88a50", "#000000", Vector2.ONE, 0.9, 0.0, 0.0, 0.0, 0.0],                  # 有灯的那几扇窗
 }
 const VILLA_GLOW := {"ballroom": [0.9, "#ffc874"]}
-var area := "hepan"                   ## 搭城里的哪一块（plan.json 的「场景」），在 build_town() 以前给
-
 const TRIM := Color("#ece3cf")
 const SHUT := Color("#4d7a68")
 const GATE_IRON := Color("#2b3a37")
 const BARK: Array[Color] = [Color("#a89e80"), Color("#a89e80"), Color("#8f8a6e"), Color("#cfc8a8"), Color("#9a9d7e")]
 
 
-func _villa_mats() -> void:
+func _house_mats() -> void:
+	super._house_mats()
 	extra_mats.merge(VILLA_MATS)
 	extra_glow.merge(VILLA_GLOW)
 
@@ -336,12 +335,12 @@ func _bark(pts: PackedVector3Array, r0: float, r1: float, seg := 9, patch := 0.3
 				st.add_vertex((row[0] as Vector3) + v * float(row[3]))
 
 
-var _shade: SurfaceTool      ## 梧桐的影：一片片撒着的六角，漏得下太阳。叶子自己不投影，省一半
+var _plane_shade: SurfaceTool      ## 梧桐的影：一片片撒着的六角，漏得下太阳。叶子自己不投影，省一半
 
 func _dapple(c: Vector3, wide: float) -> void:
-	if _shade == null:
-		_shade = SurfaceTool.new()
-		_shade.begin(Mesh.PRIMITIVE_TRIANGLES)
+	if _plane_shade == null:
+		_plane_shade = SurfaceTool.new()
+		_plane_shade.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in 25:
 		var a := i * 2.39996
 		var d := wide * 0.98 * sqrt((i + 0.5) / 25.0)
@@ -350,13 +349,13 @@ func _dapple(c: Vector3, wide: float) -> void:
 		var t := _deco.randf() * TAU
 		for k in range(1, 5):
 			for e: int in [0, k, k + 1]:
-				_shade.set_normal(Vector3.UP)
-				_shade.add_vertex(p + Vector3(cos(t + TAU * e / 6.0) * r_, 0, sin(t + TAU * e / 6.0) * r_ * 0.8))
+				_plane_shade.set_normal(Vector3.UP)
+				_plane_shade.add_vertex(p + Vector3(cos(t + TAU * e / 6.0) * r_, 0, sin(t + TAU * e / 6.0) * r_ * 0.8))
 
 
 func flush_leaves() -> void:
 	super.flush_leaves()
-	if _shade == null:
+	if _plane_shade == null:
 		return
 	for f: Array in _foliage:
 		if str(f[2]) == "plane":
@@ -364,13 +363,13 @@ func flush_leaves() -> void:
 	var mat := StandardMaterial3D.new()
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var mi := MeshInstance3D.new()
-	mi.mesh = _shade.commit()
+	mi.mesh = _plane_shade.commit()
 	mi.material_override = mat
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 	mi.name = "plane_shade"
 	add_child(mi)
 	_by_season.append([mi, ["spring", "summer", "autumn"]])
-	_shade = null
+	_plane_shade = null
 
 
 ## 一棵梧桐：树身斑驳，四米不到分成三四根大杈，往外张开，冠在路当中搭上。low 的那棵两米就分杈，爬得上去
@@ -453,7 +452,7 @@ func _plane_road() -> void:
 	# 铸铁路灯
 	for q: Array in [[-38.0, -34.6], [-26.2, -38.9], [-60.2, -40.8]]:
 		iron_lamp(pt(q))
-	_bus_stop()
+	_villa_stop()
 	# 扫成一堆的叶子；秋天一地都是
 	_leaf_heap(pt([-51.0, -40.9]))
 	season_only(["autumn"], func() -> void:
@@ -540,7 +539,7 @@ func _pillar_box() -> void:
 const INK_LINE := Color("#1c2a24")
 
 
-func _bus_stop() -> void:
+func _villa_stop() -> void:
 	stand(-54.0, -41.4, 0.1, 1.0, func() -> void:
 		pole(Vector3.ZERO, 0.05, 3.1, Color("#8f9698"), 0.045, 8)
 		cyl("c", Vector3.ZERO, 0.22, 0.20, 0.08, 10, Color("#8f8b84"))

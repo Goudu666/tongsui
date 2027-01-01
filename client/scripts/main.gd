@@ -1126,6 +1126,8 @@ func _world_minute(m: float) -> float:
 	if hobby.on():
 		return m
 	var s := clampi(int(last_world.get("slot", world.slot if world != null else 0)), 0, WorldView.SLOTS.size() - 1)
+	if world != null and world.free_walk and float(last_world.get("minute", 0)) > float(WorldView.SLOTS[s][1]):
+		return m  # 在街上耽搁过了这一段（服务器的 townClk）：天色照钟上的，别亮回去
 	return minf(m, float(WorldView.SLOTS[s][1]) - 0.5)
 
 

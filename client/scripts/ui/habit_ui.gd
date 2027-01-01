@@ -1,6 +1,7 @@
 extends Control
 ## 习惯：属性过了一道坎，从三个里挑一个（服务器 WORLD 的 habits，habit.ts；设计说明见 docs/HABIT.md）。
 ## 过坎的那一刻头上先盖一方印，等飘字落完，挑习惯的卡自己递上来一回；「先不挑」就收成纸带底下一张小签，什么时候点都行。
+## 说过先不挑的那一档不再自己弹：换一项、关了游戏再开都一样（记在手机里，OFF）；小签一直亮着。
 ## 养成了弹一张卡；养满十年、三十年记在收工那一页上；TA 养成了一行字带过。点 HUD 上的三项，看「这个人」一整页。
 ## 和拉钩（promise_ui.gd）一样自己管自己：main.gd 只在收到 WORLD、长卷的时候叫一声。
 
@@ -15,16 +16,19 @@ const REST := 6.0      ## 刚关上一张牌：静这么久再递，别关一张
 const TEXT := "挑个习惯"
 const BOX := "HabitOffer"
 const DAY_BOX := "HabitDay"
+const OFF := "user://habit_off.cfg"  ## 哪条线、第几世、第几档说过「先不挑」
+const RESEND := 3.0    ## 点了一张、这么久没养成：那一下没送到，再点算数
 
 var m: Node
 var tag: BaseButton
 var _view: Dictionary = {}
 var _offer: Dictionary = {}
 var _key := ""       ## 摆着的是哪一道坎
-var _shown := {}     ## 递过一回的坎，不再自己弹
+var _shown := {}     ## 盖过印的坎，不再盖
 var _wait := -1.0
 var _pulse := 0.0
 var _sent := false
+var _sent_for := 0.0
 
 
 func _init(main: Node) -> void:
@@ -75,18 +79,47 @@ func on_world(data: Dictionary) -> void:
 		var a: Variant = m.world.actors.get(m.my_role)
 		if a != null:
 			a.walk_k = Card.walk_factor(m.content, _view)
+	_offered()
+	tag.visible = _key != ""
+	if tag.visible:
+		_place()
+		tag.queue_redraw()
+
+
+## 摆着的坎换了没有：新的一道盖个印，等一会儿自己递一回；说过先不挑的那一档只亮小签
+func _offered() -> void:
 	var key := "" if _offer.is_empty() else "%s%d" % [_offer.stat, int(_offer.tier)]
 	if key != _key:
 		_key = key
 		_sent = false
+		_wait = -1.0
 		if key != "" and not _shown.has(key):
-			_wait = LEAD
+			_shown[key] = true
 			_pulse = 1.6
-			_crossed()
-	tag.visible = key != ""
-	if tag.visible:
-		_place()
-		tag.queue_redraw()
+			if not off(_line(), int(_offer.tier)):
+				_wait = LEAD
+				_crossed()
+
+
+## 这条线、这一世
+func _line() -> String:
+	return "%s.%d" % [str(m.net.lifeline_id) if m.net != null else "", int(m.life.get("life", 1)) if m.life is Dictionary else 1]
+
+
+## 这一档说过先不挑没有
+static func off(line: String, tier: int) -> bool:
+	var f := ConfigFile.new()
+	return f.load(OFF) == OK and (f.get_value("off", line, []) as Array).has(tier)
+
+
+static func set_off(line: String, tier: int, on: bool) -> void:
+	var f := ConfigFile.new()
+	f.load(OFF)
+	var list: Array = (f.get_value("off", line, []) as Array).filter(func(t: Variant) -> bool: return int(t) != tier)
+	if on:
+		list.append(tier)
+	f.set_value("off", line, list if not list.is_empty() else null)
+	f.save(OFF)
 
 
 ## 过坎的那一刻：头上盖一方大印「体魄过了 60 · 结实了」
@@ -99,6 +132,9 @@ func _crossed() -> void:
 
 
 func _process(delta: float) -> void:
+	if _sent:
+		_sent_for += delta
+		_sent = _sent_for < RESEND
 	if not tag.visible:
 		return
 	_place()
@@ -143,7 +179,7 @@ func open() -> void:
 	if m.modal.visible or _offer.is_empty() or m.world == null:
 		return
 	_wait = -1.0
-	_shown[_key] = true
+	set_off(_line(), int(_offer.tier), true)  # 摆出来就记下：没挑就算先不挑，挑成了再擦掉（on_entry）
 	var t := Card.tier_of(m.content, str(_offer.stat), int(_offer.tier))
 	var my_c := P.role_color(str(m.my_role))
 	m._open_modal(m.MODAL_WIDE)
@@ -180,6 +216,7 @@ func _pick(id: String) -> void:
 	if m.net == null or _sent:
 		return
 	_sent = true  # 连点两下只发一回
+	_sent_for = 0.0
 	m.net.send_habit(id)
 
 
@@ -193,6 +230,9 @@ func on_entry(e: Dictionary) -> void:
 	if int(i.get("lv", 0)) > 0:
 		_deeper(e)
 		return
+	for h in Card._list(Card._dict(m.content.get("habits")).get("list")):  # 挑成了：这一档里别的坎照旧自己递
+		if str(h.id) == str(i.get("id", "")):
+			set_off(_line(), int(h.tier), false)
 	var picking: bool = m.modal.visible and m.modal_body.get_node_or_null(BOX) != null
 	if m.modal.visible and not picking:
 		m._held_logs.append(e)

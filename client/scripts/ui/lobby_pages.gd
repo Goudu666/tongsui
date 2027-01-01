@@ -26,15 +26,17 @@ var _online_gen := 0            ## 第几回进联机页：慢网下来回点，
 
 
 ## 整页右边站着谁（page_back.gd）
-const ME_ALONE := [{"role": "qing", "stage": "teen", "pose": "wave", "side": 1, "at": 0.79, "big": 1.1}]
+const ME_ALONE := [{"role": "qing", "stage": "teen", "pose": "wave", "side": 1, "at": 0.79, "big": 1.1, "tag": "小满", "note": "男孩"}]
 ## 一个人过那页：挑了谁，右边站着的就是谁。word 是墨点里那个字，name 是没起名字时叫什么
 const WHO := {
-	"qing": {"word": "青", "name": "小满", "people": ME_ALONE},
-	"mei": {"word": "梅", "name": "阿蘅", "people": [{"role": "mei", "stage": "teen", "pose": "wave", "side": 1, "at": 0.79, "big": 1.1}]},
+	"qing": {"word": "满", "name": "小满", "people": ME_ALONE},
+	"mei": {"word": "蘅", "name": "阿蘅", "people": [{"role": "mei", "stage": "teen", "pose": "wave", "side": 1, "at": 0.79, "big": 1.1, "tag": "阿蘅", "note": "女孩"}]},
 }
-const US := [
-	{"role": "qing", "stage": "teen", "pose": "read", "side": -1, "at": 0.68, "big": 0.87},
-	{"role": "mei", "stage": "teen", "pose": "wave", "side": 1, "at": 0.89, "big": 1.04}]
+## 两个人过：一边一个，底下的名牌写明谁来当。own 是开的那一个怎么叫，come 是后来的那一个
+static func us(own: String, come: String) -> Array:
+	return [
+		{"role": "qing", "stage": "teen", "pose": "read", "side": -1, "at": 0.68, "big": 0.87, "tag": "小满", "note": "男孩，谁%s谁当" % own},
+		{"role": "mei", "stage": "teen", "pose": "wave", "side": 1, "at": 0.89, "big": 1.04, "tag": "阿蘅", "note": "女孩，谁%s谁当" % come}]
 
 
 
@@ -50,7 +52,7 @@ func _solo_page() -> VBoxContainer:
 
 func _online_page() -> VBoxContainer:
 	m.page_back.tone = P.QING
-	return m.stage_page("online", "联机", "scene", "", US)
+	return m.stage_page("online", "联机", "scene", "", us("新开", "加入"))
 
 
 func show_online() -> void:
@@ -97,7 +99,7 @@ func show_together() -> void:
 	lan.unhost()
 	m.net.use_lan()
 	await m.net.connect_server()
-	var col: VBoxContainer = m.stage_page("online", "两个人过", "scene", "", US)
+	var col: VBoxContainer = m.stage_page("online", "两个人过", "scene", "", us("开城", "进城"))
 	m._label(col, "两台手机连同一个 Wi‑Fi，或者一个开热点、另一个连上。城开在一台手机里，另一台进来。", 34)
 	_near = VBoxContainer.new()
 	_near.add_theme_constant_override("separation", 18)
@@ -110,7 +112,7 @@ func show_together() -> void:
 	name_edit.text_changed.connect(func(t: String):
 		_my_name = t.strip_edges()
 		lan.my_name = _my_name)
-	Kit.tint(m._primary(row, "我来开城（我是青）", func():
+	Kit.tint(m._primary(row, "我来开城，当小满", func():
 		lan.my_name = _my_name if _my_name != "" else "小满"
 		m.net.create_lifeline(_my_name)), P.QING)
 	m._status(col)
@@ -131,7 +133,7 @@ func show_together() -> void:
 func _on_city(c: Dictionary) -> void:
 	if _near == null or not is_instance_valid(_near) or not _near.is_inside_tree() or c.id == RulesLan.my_id().sha256_text().left(16):
 		return
-	var text := "进%s的城（我是梅）" % (c.name if c.name != "" else " TA ") if c.code != "" else "%s在附近，接着过" % (c.name if c.name != "" else "TA ")
+	var text := "进%s的城，当阿蘅" % (c.name if c.name != "" else " TA ") if c.code != "" else "%s在附近，接着过" % (c.name if c.name != "" else "TA ")
 	var b: Button = _near_seen.get(c.id)
 	if b != null and is_instance_valid(b):
 		if b.text != text:
@@ -308,11 +310,11 @@ func _show_lobby() -> void:
 	# 一行一件事：左头填，右头按
 	var fresh := _row(col)
 	var name_edit := _field(fresh, "你的名字", 12)
-	Kit.tint(m._primary(fresh, "新开一条（我是青）", func(): m.net.create_lifeline(name_edit.text)), P.QING)
+	Kit.tint(m._primary(fresh, "新开一条，当小满", func(): m.net.create_lifeline(name_edit.text)), P.QING)
 	var join := _row(col)
 	var code_edit := _field(join, "TA 的 6 位配对码", 6)
 	code_edit.text_changed.connect(func(_t: String): m._set_status(""))  # 「配对码是 6 位」别在改的时候还挂着
-	Kit.tint(m._primary(join, "加入（我是梅）", func(): m.net.join_lifeline(code_edit.text.strip_edges(), name_edit.text)), P.MEI)
+	Kit.tint(m._primary(join, "加入，当阿蘅", func(): m.net.join_lifeline(code_edit.text.strip_edges(), name_edit.text)), P.MEI)
 	m._status(col)
 	var tools := HBoxContainer.new()
 	tools.add_theme_constant_override("separation", 10)
@@ -443,7 +445,7 @@ func _line_card(parent: Container, it: Dictionary) -> void:
 
 func on_net_created(code: String, lifeline_id: String) -> void:
 	# TA 还没来：青站着等，梅那半边空着，印一个「等」
-	var col: VBoxContainer = m.stage_page("code", "等 TA 来", "scene", "等", [US[0].merged({"at": 0.77, "big": 0.98}, true)])
+	var col: VBoxContainer = m.stage_page("code", "等 TA 来", "scene", "等", [ME_ALONE[0].merged({"pose": "read", "side": -1, "at": 0.77, "big": 0.98, "note": "男孩，就是你"}, true)])
 	if m.net.lan:
 		_wait_here(col, code)
 		return

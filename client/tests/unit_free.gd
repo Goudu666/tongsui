@@ -193,6 +193,61 @@ func _firsts(ui: Control) -> void:
 	First.seen_all = true
 
 
+## 在能走的城里：左下角只有一颗「接着过」，停着、走着都是它，按一下日子就真往下走
+func _town(ui: Control) -> void:
+	var passes := func() -> int: return main.net.sent.filter(func(s: Array) -> bool: return s[0] == OP.PASS).size()
+	var turn := int(main.life.turn)
+	main.world.free_walk = true
+	main.modal.visible = false
+	main.screen.visible = false
+	main._close_modal()
+	var open := {"minute": 560, "slot": 1, "ready": {"qing": false, "mei": false}, "tracks": {"qing": {"duty": null}}}
+	world({}, {"zz_flute": [2, 3, 0]}, open)
+	ui._process(0.1)
+	main.dock.set_slot_btn()
+	check(ui.go_key.visible and ui.go_key.title == "接着过" and ui.go_key.sub == "到下午", "走着的时候：%s / %s / %s" % [ui.go_key.visible, ui.go_key.title, ui.go_key.sub])
+	check(not main.slot_btn.visible, "右边不再摆一颗「就这么过」")
+	check(not ui.entry.visible or not ui.entry.get_rect().intersects(ui.go_key.get_rect()), "「想做点什么」让在旁边")
+	var at: Vector2 = ui.go_key.position
+	ui.go_key.pressed.emit()
+	check(passes.call() == 1, "走着的时候按：这一段就这么过")
+	var was := sent({"go": true})
+	world({"day": 1, "min": 800, "night": false, "spd": 3, "who": {}}, {"zz_flute": [2, 3, 0]}, open)
+	ui._process(0.1)
+	check(ui.go_key.visible and ui.go_key.title == "接着过" and ui.go_key.sub == "到傍晚" and ui.go_key.position == at, "停着的时候还是它，还在那儿：%s %s" % [ui.go_key.title, ui.go_key.sub])
+	ui.go_key.pressed.emit()
+	check(sent({"go": true}) == was + 1 and passes.call() == 1, "停着的时候按：岁数先接上")
+	world({}, {"zz_flute": [2, 3, 0]}, open.merged({"minute": 800}, true))
+	ui._process(0.1)
+	check(passes.call() == 1 and is_equal_approx(main._shown_minute(), 800.0) and main._world_minute(800.0) == 800.0, "上午在街上过完了：钟留在 13:20，等服务器翻到下午")
+	world({}, {"zz_flute": [2, 3, 0]}, open.merged({"minute": 800, "slot": 2}, true))
+	ui._process(0.1)
+	check(passes.call() == 2, "到了下午，这一段也替我定下，不用按第二回")
+	ui._process(0.1)
+	check(passes.call() == 2, "只定一回")
+	# 该上学、还赶得上的：说一声，不替人逃学
+	var school := open.merged({"tracks": {"qing": {"duty": {"label": "上学，放了学帮家里", "open": true, "slots": [1, 2]}}}}, true)
+	world({"day": 1, "min": 560, "night": false, "spd": 3, "who": {}}, {"zz_flute": [2, 3, 0]}, school)
+	ui._process(0.1)
+	check(ui.go_key.sub == "上学还赶得上", ui.go_key.sub)
+	ui.go_key.pressed.emit()
+	world({}, {"zz_flute": [2, 3, 0]}, school)
+	ui._process(0.1)
+	check(passes.call() == 2 and ui.go_key.sub == "不上学，到下午", "不替人逃学：%s" % ui.go_key.sub)
+	# 照着心思过的人按了「我来」停下来：还是这一颗，按了接着照过
+	main.focus._view = {"id": "study", "on": true, "auto": false, "due": false}
+	main.focus._due = false
+	world({}, {"zz_flute": [2, 3, 0]}, open)
+	main.focus._view = {"id": "study", "on": true, "auto": false, "due": false}
+	ui._process(0.1)
+	check(ui.go_key.visible and ui.go_key.sub == "交给它去过", "停下来了：%s %s" % [ui.go_key.visible, ui.go_key.sub])
+	ui.go_key.pressed.emit()
+	check(main.net.sent.has([OP.FOCUS, {"mine": false}]), "按了就交回去")
+	main.focus._view = {}
+	main.world.free_walk = false
+	main.life.turn = turn
+
+
 func world(free: Variant, mine := {}, more := {}) -> void:
 	var w: Dictionary = main.last_world.duplicate(true)
 	w.erase("free")
@@ -523,6 +578,7 @@ func _run() -> void:
 	_bye(ui)
 	_parts(ui)
 	_firsts(ui)
+	_town(ui)
 	main._leave_world()
 	check(not ui.on() and not ui.entry.visible, "离开河畔里都收掉")
 	if fails == 0:

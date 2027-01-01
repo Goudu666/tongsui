@@ -425,15 +425,32 @@ function roomSkims(state: LifelineMatch, life: LifeState): boolean {
   return true;
 }
 
+/** 一个人过、在城里：你这一段已经定了，电脑陪着的那个在旧图上怎么走谁也看不见，直接切到跟前，别让你干等 */
+function roomUnseen(state: LifelineMatch, life: LifeState): boolean {
+  var pal = state.record.solo;
+  if (!pal || !life.world || !life.persons || !townOn(life, CONTENT)) return false;
+  var you = lifeOther(pal);
+  return life.persons[you].alive && worldReady(life, you) && !roomAutoOn(state, you);
+}
+
+/** 钟在街上已经走过去的那几段，自己拿主意的人不用再定一回。照着心思过的照旧一段段过 */
+function roomLate(state: LifelineMatch, life: LifeState): void {
+  if (life.phase !== "life" || !life.persons || !townLate(life) || life.world!.playing || life.world!.event) return;
+  for (var i = 0; i < ROLES.length; i++) {
+    var r = ROLES[i];
+    if (state.presences[r] && life.persons[r].alive && !roomAutoOn(state, r) && !worldReady(life, r)) worldPass(life, CONTENT, r);
+  }
+}
+
 /** 替座位想事的那一份快慢：剪着过的日子掂量得快，眼前摆着事的时候照常 */
 function roomPalSpeed(state: LifelineMatch, life: LifeState): number {
   var base = roomSpeed(state, life);
-  return !life.world!.event && roomSkims(state, life) ? Math.max(base, SKIM_SPEED) : base;
+  return !life.world!.event && (roomSkims(state, life) || roomUnseen(state, life)) ? Math.max(base, SKIM_SPEED) : base;
 }
 
 /** 剪着过的日子，要动身就直接切到跟前。锁着过不去、去找人说话、牵着手的，照常走。剪掉了返回 true */
 function roomSkip(state: LifelineMatch, life: LifeState, role: Role, pal: PalState, op: number): boolean {
-  if ((op !== OP.MOVE && op !== OP.EXIT) || !pal.plan || pal.plan.find || (state.walk && state.walk.pair) || !roomSkims(state, life)) return false;
+  if ((op !== OP.MOVE && op !== OP.EXIT) || !pal.plan || pal.plan.find || (state.walk && state.walk.pair) || !(roomSkims(state, life) || roomUnseen(state, life))) return false;
   var a = life.world!.actors[role]!, x = a.x, y = a.y;
   roomCut(state, role, pal, SKIM_ENTER);
   return a.x !== x || a.y !== y;
@@ -542,7 +559,7 @@ function roomHandle(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: 
   var tick = state.tick;
 
   if (op === OP.PURSUIT) { roomFreeHear(nk, logger, dispatcher, state, role, body, sender); return; }
-  if (life.free && FREE_SHUT.indexOf(op) >= 0) { sendError(dispatcher, sender, "日子停在这儿呢，接着往前过再说"); return; }
+  if (life.free && FREE_SHUT.indexOf(op) >= 0) { sendError(dispatcher, sender, "日子停在这儿呢，接着过了再说"); return; }
   if (op === OP.MOVE) cityHear(state, role, body);
   if (op === OP.MOVE && life.free && life.free.who[role]) return; // 正一直做着：走路那一下不认，要走先停手
   if (op === OP.WALK && life.free && (body.hold === true || (body.go !== undefined && life.free.who[role]))) { sendError(dispatcher, sender, "手上正做着呢"); return; }
@@ -820,6 +837,7 @@ var lifelineLoop: nkruntime.MatchLoopFunction<LifelineMatch> = function (ctx, lo
   prankTick(nk, logger, dispatcher, state);
   tellTick(nk, logger, dispatcher, state);
 
+  roomLate(state, life);
   // 电脑陪着的座位（一个人过；调试自动驾驶连真人那个座位也走）：真人在房间里才动
   if (state.pals && !life.free) {
     for (var pr0 in state.pals) {

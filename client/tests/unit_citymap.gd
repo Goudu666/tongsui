@@ -42,6 +42,17 @@ func _initialize() -> void:
 		page.been = ["hepan"]
 		_no(page.state("yangfang")[0] == "go", "没去过的坐公交到不了")
 		page.at_station = {}
+	# 富贵人家的车：没去过的也送，小点上点哪儿停哪儿；抄近路只到隔壁那块
+	page.been = ["hepan"]
+	page.lift = "car"
+	for id: String in Map.LAID:
+		if id != "hepan":
+			var s: Array = page.state(id)
+			_no(s[0] == "go" and s[2]["方式"] == "车" and Map.area_at(Vector2(s[2].x, s[2].y)) == id, "车送不到「%s」：%s" % [Map.AREAS[id]["名"], s])
+	page.lift = "lane"
+	var near := Map.LAID.filter(func(id: String) -> bool: return page.state(id)[0] == "go")
+	_no(not near.is_empty() and near.size() < Map.LAID.size() - 1 and near.all(func(id: String) -> bool: return Map.toward(id).to == id), "抄近路该只到隔壁：%s" % [near])
+	page.lift = ""
 	root.size = Vector2i(1920, 1080)
 	root.add_child(page)
 	for i in 3:
@@ -49,6 +60,11 @@ func _initialize() -> void:
 	for i in page.plates.size():
 		for j in i:
 			_no(not (page.plates[i][1] as Rect2).intersects(page.plates[j][1]), "%s 和 %s 的牌子压在一起" % [page.plates[i][0], page.plates[j][0]])
+	var shop: Dictionary = CityMap.doors().filter(func(q: Dictionary) -> bool: return q["块"] == "gongyuan")[0]
+	_no(page.door_at(page.px(Vector2(shop.x, shop.y))).is_empty(), "没有车的也点得到小点")
+	page.lift = "car"
+	_no(page.door_at(page.px(Vector2(shop.x, shop.y))).get("id") == shop.id and page.door_at(Vector2(5, 5)).is_empty(), "点小点，车停错了地方")
+	page.lift = ""
 	var went := []
 	page.go.connect(func(id: String, _s: Dictionary) -> void: went.append(id))
 	for id: String in bare:

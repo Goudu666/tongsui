@@ -28,6 +28,10 @@ void vertex() {
 float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 
 void fragment() {
+	// 镜头从底下钻过去：离镜头一米到两米四的地方一点一点漏空，不糊一脸
+	if (length(VERTEX) < mix(1.0, 2.4, fract(52.9829189 * fract(dot(floor(FRAGCOORD.xy), vec2(0.06711056, 0.00583715)))))) {
+		discard;
+	}
 	NORMAL = normalize((VIEW_MATRIX * vec4(wnrm, 0.0)).xyz) * (FRONT_FACING ? 1.0 : -1.0);
 	vec3 c = COLOR.rgb;
 	vec2 m = vec2(UV.x, UV.y * UV2.y);

@@ -523,6 +523,7 @@ func _build() -> void:
 	var vrow := HBoxContainer.new()
 	vrow.add_theme_constant_override("separation", P.SP_M)
 	_body.add_child(vrow)
+	vrow.visible = not main.in_city()      # 城只有实时 3D 这一种
 	for v in VIDEO:
 		var m: String = v[0]
 		var on := Stage3D.mode == m

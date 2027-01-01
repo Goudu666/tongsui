@@ -476,7 +476,7 @@ func _middle_gate() -> void:
 		for s: float in [1.0, -1.0]:
 			at(Vector3.ZERO, 0.0 if s > 0.0 else PI, func() -> void:
 				words("河 畔 中 学" if s > 0.0 else "好 好 学 习", Vector3(0, 4.07, 0.15), 0.0118, SCHOOL_RED, 80.0))
-		era_only(["now"], func() -> void: _led(Vector3(0, 3.44, 0.16), 5.2, 0.46, "欢迎回到学校　今天也要好好吃饭　放学请走斑马线", 0.0072))
+		era_only(["now"], func() -> void: _led(Vector3(0, 3.44, 0.16), 5.2, 0.46, "欢迎回到学校|今天也要好好吃饭|放学请走斑马线"))
 		at(Vector3(-2.0, 0, -0.34), 0.0, func() -> void:      # 拉开了的铁门
 			for y: float in [0.14, 0.9, 1.9]:
 				rod([Vector3(-3.0, y, 0), Vector3(0.0, y, 0)], 0.025, IRON_GREEN, 5)

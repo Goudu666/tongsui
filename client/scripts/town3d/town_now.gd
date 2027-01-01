@@ -31,7 +31,7 @@ const SCHOOL := {"top": "#EDF1F3", "trim": "#5F7FAE", "bottom": "#3F5F8F"}
 ## 点了名的：站在哪 → {做什么, 头, 模子, 照旧}。keep：手里照旧（当着班的、正忙着的）；garb：身上也照旧（校服、病号服、新郎的衬衫）；pal：颜色点名（护士、新娘一身白，女学生蓝白校服），这样的不戴零碎
 const AT := {
 	# 河畔里
-	Vector2(-20.35, 23.98): {"as": "worker", "loop": "eat"},            # 送餐的坐下来先垫一口
+	Vector2(-20.43, 24.85): {"as": "worker", "loop": "eat"},            # 送餐的坐下来先垫一口
 	Vector2(-17.35, 26.45): {"loop": "scroll"},                          # 看车的老奶奶也刷上手机了
 	Vector2(-55.30, 34.15): {"keep": true},
 	Vector2(-60.0, 57.6): {"loop": "ring"},

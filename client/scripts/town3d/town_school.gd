@@ -677,8 +677,7 @@ func _flats(o: Dictionary, key: String, doors: Array, no: int, what: Array) -> v
 				_bike_plain(Vector3(x - 0.9, 0, 0.95), -0.05, Color("#a8384a"))
 				solid(x - 1.8, x + 0.5, 0.2, 1.2, 1.0)
 				prop("planter_long", Vector3(-0.2, 0, 0.42), 0.0, 1.0)
-				solid(-1.0, 0.6, 0.1, 0.75, 0.6)
-				bench_at(Vector3(-7.9, 0, 0.5), 0.0, 1.4)))
+				solid(-1.0, 0.6, 0.1, 0.75, 0.6)))
 
 
 # ---------------------------------------------------------------- 学校后墙、车铺后头的小院
@@ -820,5 +819,9 @@ func _school_road() -> void:
 	at(pt([48.9, 54.9]), PI, func() -> void:
 		prop("tanghulu_pole", Vector3.ZERO, 0.0, 1.0)
 		solid(-0.2, 0.2, -0.2, 0.2, 1.6))
+	# 学校街东头、家属楼外墙跟前的长凳：接孩子的老奶奶坐着
+	at(pt([65.95, 59.14]), 0.05, func() -> void:
+		bench(-0.7, 0.7, 0.0, 0.42, Color("#8a5f3e"), 0.12)
+		solid(-0.72, 0.72, -0.15, 0.15, 0.45))
 	tree(pt([44.3, 62.6]), 3.3, 9.0, 3.0, "huai", 0.9)
 	tree(pt([63.4, 62.4]), 3.3, 8.6, 2.6, "huai", 0.7)

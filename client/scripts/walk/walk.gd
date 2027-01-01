@@ -19,6 +19,7 @@ const Air := preload("res://scripts/town3d/town_air3d.gd")
 const Crowd := preload("res://scripts/town3d/town_folk.gd")
 const P := preload("res://scripts/ui/palette.gd")
 
+const DEEDS := "res://scripts/walk/deeds/deeds.gd"
 const NAMES := {"qing": "小满", "mei": "阿蘅"}
 const STAGES := ["childhood", "young", "old"]
 const VOICE := {"childhood": "child", "young": "young", "old": "old"}
@@ -49,6 +50,8 @@ var hud: Control
 var menu: Control
 var opts := {"role": 0, "stage": 0, "light": 0, "pace": 0, "cam": 1, "away": 1, "fps": 0, "look": 0, "folk": 1, "mate": 0}
 var on := false                   ## 街铺好了没有
+var rules: RefCounted = null      ## 规则（rules.gd）：投胎、爱好、街坊、存档都从这儿来；只试走的时候是 null
+var deeds: Node = null            ## 城里能做的事（deeds/deeds.gd）：自己摆、自己画，这边只在三处叫它
 var quiet := false                ## 单测、拍图：不出声、不改窗口
 var auto := Vector2.INF           ## 替人推摇杆（单测、拍图）
 
@@ -138,6 +141,10 @@ func _ready() -> void:
 	_dress(true)
 	_join_flags()
 	cam.snap(me)
+	if ResourceLoader.exists(DEEDS):
+		deeds = load(DEEDS).new()
+		add_child(deeds)
+		deeds.setup(self)
 	hud.toast("左手拖着走，右手转着看，点一下地就走过去", 6.0)
 	on = true
 	if paper != null:
@@ -482,6 +489,8 @@ func climb() -> void:
 
 ## 点一下地：从镜头往那儿看过去，落在哪就走去哪
 func _tap(at: Vector2) -> void:
+	if deeds != null and deeds.tap(at):
+		return
 	if int(link.shared.held) > 0 and not _i_lead():
 		hud.toast("TA 领着呢，放手才能自己走")
 		return
@@ -550,6 +559,8 @@ func _process(delta: float) -> void:
 			n.visible = false
 	cam.clear_poles(city.thin, me.head())
 	folk.tick(me.position, ta.position, delta)
+	if deeds != null:
+		deeds.tick(delta)
 	_feel()
 	_paint(delta)
 

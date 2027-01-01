@@ -20,6 +20,12 @@ on:
       - client/shaders/3d/greybox.gdshader
       - client/shaders/3d/town_*.gdshader
       - client/tests/roam_tour.*
+      - client/tests/unit_box.gd
+      - client/scripts/net/rules_box.gd
+      - native/**
+      - web/box.js
+      - web/local.js
+      - web/build.mjs
   pull_request:
     paths: *paths
 
@@ -31,8 +37,28 @@ permissions:
   contents: read
 
 jobs:
+  # 装进包里的规则（docs/WALK.md「规则装在包里」）：服务器那份 JS 压成一个文件，和跑它的规则机（QuickJS，电脑、两种手机各一份）
+  rules:
+    name: 灰盒子 · 规则机
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci && npm run server:build && node web/build.mjs --box
+      - run: bash native/build.sh linux android
+      - uses: actions/upload-artifact@v7
+        with:
+          name: rules
+          path: |
+            client/native
+            client/data/rules.js.gz
+          retention-days: 7
+
   apk:
     name: 灰盒子 · 出包
+    needs: rules
     runs-on: ubuntu-24.04
     container:
       image: barichello/godot-ci:4.7.2
@@ -40,8 +66,17 @@ jobs:
       apk_name: ${{ steps.apk.outputs.apk_name }}
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: rules
+          path: client
       - name: 上回导入好的资源
         uses: ./.github/actions/godot-import
+      - name: 规则装在包里跑不跑得起来
+        run: |
+          mkdir -p client/.godot && echo 'res://native/rules.gdextension' > client/.godot/extension_list.cfg
+          timeout 300 godot --headless --path client -s res://tests/unit_box.gd | tee /tmp/box.log
+          grep -q '✓ 自带的规则' /tmp/box.log
       - name: 打包
         id: apk
         env:

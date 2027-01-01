@@ -535,6 +535,7 @@ function roomHandle(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: 
 
   if (op === OP.PURSUIT) { roomFreeHear(nk, logger, dispatcher, state, role, body, sender); return; }
   if (life.free && FREE_SHUT.indexOf(op) >= 0) { sendError(dispatcher, sender, "日子停在这儿呢，接着往前过再说"); return; }
+  if (op === OP.MOVE && body.c !== undefined && !walkHeld(state, role)) cityMove(life, role, body.c);
   if (op === OP.MOVE && life.free && life.free.who[role]) return; // 正一直做着：走路那一下不认，要走先停手
   if (op === OP.WALK && life.free && (body.hold === true || (body.go !== undefined && life.free.who[role]))) { sendError(dispatcher, sender, "手上正做着呢"); return; }
   if (life.world) breathPage(life.world, op, body);

@@ -2,6 +2,9 @@ extends CharacterBody3D
 ## 一个在城里走的人：身子是一根撞得着墙的胶囊，看得见的小人（free_figure.gd）沿着身子走过的脚印跟在后头，
 ## 起步慢半拍、停步多滑半步，那点分量是横版里就调好的（motion3d.gd 的 follow），这儿原样拿来用。
 ## 三种走法：自己走（go）、翻墙钻洞（start_climb）、被别处定住位置（put：牵着的那个、从网上来的那个）。
+## 还有一种是站定了干活（work / rest）：弹琴、下棋、切菜，动作名和横版的一样（figure3d.gd 的 loop）。
+
+signal rested                     ## 手上的活停了：推了摇杆、点了别处、被叫走
 
 const Map := preload("res://scripts/walk/map.gd")
 const Figure := preload("res://scripts/walk/free_figure.gd")
@@ -30,6 +33,7 @@ var _trail: Array = []            ## 脚印：[走了多远, 在哪, 朝哪]
 var _dist := 0.0
 var _phase := 0.0
 var _v := 0.0
+var working := {}                 ## 手上正做着：{loop, at, face}
 
 
 func setup(p_role: String, p_stage: String, at: Vector3, sun_skin := []) -> void:
@@ -74,7 +78,36 @@ func _settle() -> void:
 		fig.face = face
 
 
+## 站到 at、朝 yaw，一直做 loop 这个动作。place 是手边的家具（{seat, table…}，米，和 town_folk.gd 一样写），没有就空着
+func work(loop: String, at: Vector3, yaw: float, place := {}) -> void:
+	position = at
+	face = yaw
+	velocity = Vector3.ZERO
+	climbing = {}
+	_v = 0.0
+	pace = 0.0
+	_settle()
+	working = {"loop": loop, "at": at, "face": yaw}
+	if fig != null:
+		fig.emote = ""
+		fig.place = place.duplicate()
+		fig.loop_t = 0.0
+		fig.loop = loop
+
+
+func rest() -> void:
+	if working.is_empty():
+		return
+	working = {}
+	if fig != null:
+		fig.loop = ""
+		fig.place = {}
+	_settle()
+	rested.emit()
+
+
 func jump(at: Vector3) -> void:
+	rest()
 	position = at
 	velocity = Vector3.ZERO
 	climbing = {}
@@ -96,6 +129,11 @@ func go(want: Vector2, delta: float) -> void:
 		return
 	var a: Dictionary = AGES[stage]
 	var k := minf(want.length(), 1.0)
+	if not working.is_empty():
+		if k <= 0.15:
+			_busy(delta)
+			return
+		rest()
 	var top := 0.0
 	if k > 0.12:
 		top = lerpf(0.7, float(a.walk), smoothstep(0.12, 0.62, k)) if k < 0.72 else float(a.slow if slow else a.run)
@@ -126,6 +164,11 @@ func put(at: Vector3, yaw: float, moving: bool, delta: float) -> void:
 		_climb(delta)
 		return
 	var gone := Vector2(at.x - position.x, at.z - position.z).length()
+	if not working.is_empty():
+		if gone < 0.6 and not moving:
+			_busy(delta)
+			return
+		rest()
 	var far := gone > 3.0
 	position = at
 	face = yaw
@@ -135,6 +178,16 @@ func put(at: Vector3, yaw: float, moving: bool, delta: float) -> void:
 		_settle()
 	else:
 		_walked(gone, moving or pace > 0.35, delta)
+
+
+## 手上做着：站着不挪，动作自己走
+func _busy(delta: float) -> void:
+	pace = 0.0
+	velocity = Vector3.ZERO
+	if fig != null:
+		fig.follow(Vector3(_dist, 0, 0), delta, false, true)
+		fig.position = position
+		fig.face = face
 
 
 ## 小人照脚印跟上
@@ -171,6 +224,7 @@ func _walked(gone: float, moving: bool, delta: float) -> void:
 # ---------- 翻墙、钻洞、爬梯子 ----------
 
 func start_climb(c: Dictionary, fwd: bool) -> void:
+	rest()
 	climbing = {"c": c, "fwd": fwd, "t": 0.0, "from": position}
 	velocity = Vector3.ZERO
 	_v = 0.0

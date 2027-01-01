@@ -245,4 +245,18 @@
   - 加哪一层看曲风：铜管接话在雷鬼、灵魂乐里管用，长音弦乐垫在灵魂乐里层次涨了，爱听掉得更多，不要；马林巴、竖琴、拨弦在明快的歌里两样都涨。慢歌、民谣本来就该疏（参考里民谣 5.52、流行 6.66），不照流行的数去追。
   - 一首歌试十来样，留下「爱听不掉、层次涨」的那几样，写法收在 `tools/audio/songs/layers.py`。
 
+**第十三轮**（2027-01-01）：城能四面走了，声音也得有地方站；地铁。
+
+- 先看别人怎么做：
+  - 《女神异闻录 5 皇家版》[同一片街按白天夜里、下不下雨、剧情到哪儿换歌，店里各有各的歌](https://wikiwiki.jp/persona5r/Soundtrack)。我们照这个给八块地方各配一份歌单，不新写八首，先用现成的三十六首。
+  - 《虐杀原形》的纽约[分三层：一直垫着的、按位置淡进淡出的、单个响的；越高低频越少，远处的一群滤成一团](https://gamedeveloper.com/audio/dynamic-game-audio-ambience-bringing-i-prototype-i-s-new-york-city-to-life)。`beds`、`loop`、`shots` 就是这三层，上了楼顶车声和风多了、街上的东西少了。
+  - 《GTA 4》的人说，[闭上眼也得知道自己在哪儿、几点钟](https://www.gamesradar.com/grand-theft-auto-iv-audio-qa)。所以早点铺只响到傍晚六点半，说书的下午才开始，鸡只在清早叫。
+  - 《塞尔达 荒野之息》[靠留白换地方：两段歌当中本来就空着，走到别处就不觉得断](https://gamedeveloper.com/audio/breaking-the-loop-a-look-at-the-cinematic-music-of-breath-of-the-wild)。一首放两遍（第二遍没有鼓）就歇十六到三十秒。
+  - 换歌要挑一样先变：[先收一层、再接下一段](https://www.gamedeveloper.com/audio/horizontal-resequencing-and-dynamic-transitions-for-game-music-composers)。我们先收的是鼓。
+- 地铁：[到站的旋律五到十秒，报站跟在后头](https://web.stanford.edu/~jkong2/Jessie_Kong_Trains.pdf)，[各地的提示音多半是大三度和分解和弦](https://medium.com/@DeniseDSLu/transit-chimes-tk-67d4543a52b5)。我们的提示音是《下一站》开头那五个音，坐车的时候同一句长成一首歌；站厅里歌没有鼓，车一开鼓才进来。
+- 《下一站》用的是南非钢琴浩室的写法：[110 到 115 拍，木鼓低音带着底、削一点顶，打击乐一直在动，和弦是爵士的](https://splice.com/blog/what-is-amapiano-music/)。沙锤和两下一组的轻响学的是车轮过轨缝。爱听 7.75、好用 8.00、制作 7.96、层次 5.87。一样一样拿掉再打分：鼓拿掉反而高 0.12，所以鼓压低了两分贝；电钢琴拿掉掉得最多，它才是撑着这首歌的。
+- 找素材的教训：标着「地铁站」的录音，听音模型说是打雷；换成莫斯科地铁站那条才对。标着「水龙头」的头一条里有人说话。先让模型听一遍再剪，省得剪完重来。
+- 进了场景再量一遍才知道大小：头一版歌比街声还轻两分贝，报站响得顶到头。
+- 报站念完用另一个语音识别模型听写一遍，一字不差才算。
+
 **这些分不是人的耳朵**：模型学的是大家打的平均分，对「像不像这个地方、这个岁数」一无所知。它只用来找毛病和比两版，拿主意还得靠听。

@@ -6,7 +6,7 @@
  "seasons：只在这些季节响。not：这些天气不响。wet：下雨乘几成（单发按几成的机会响）。snow：下雪同样。",
  "around：不在一个点上，在人四周 around[0] 到 around[1] 米外随便哪个方向响一声，都是隔着几道墙传来的。high：从多高的地方来。",
  "spaces：人在哪儿（box 是 [西, 南, 东, 北]，按先后头一个算数；over 是脚底离地多高以上）。echo 是回声：room 屋子多大、damp 多闷、wet 掺几成、late 隔多少毫秒弹回来。beds 是铺底的声音各几成，mix 是歌在这儿各声部加减几 dB。",
- "blocks：一块一块的城。songs 是这一块白天、夜里放哪几首：age 是跟着岁数走的那几首（ui/song_book.gd 的 turn）。还没铺的块先写歌，铺好了再添 spots。",
+ "blocks：一块一块的城。songs 是这一块白天、夜里放哪几首：age 是跟着岁数走的那几首（ui/song_book.gd 的 turn）。还没铺的块先写歌，铺好了再添 spots。area（[西, 南, 东, 北]）：图上还没写出口、几块连着走的时候，人进了这个框就算进了这一块，街声不断，歌照样收一首起一首；都不在就是 home 那一块。",
  "cross：走到边界怎么换。warn 离口子几米开始收鼓；out 黑半秒里这首歌几秒收完；wait 落地几秒以后下一首才起；back 几秒以内走回来，原来那首接着放，不从头来。",
  "metro：地铁站里一趟车的钟，几秒到哪一步（chime 提示音、say 报开往哪儿、train 隧道里先听见、seen 车头露出来、stop 停稳、open 开门、swap 报换乘、warn 报要关门、beep 嘀嘀嘀、shut 关门、go 开走、gone 走没了）。画面照 metro_sound.gd 的 step 信号和 along() 动，两边就对得上。idle 没车的时候隔几秒念一条，gap 自己来车的话隔几秒一趟。ride 是车厢里：up 几秒加到头，next 几秒报下一站，down 几秒减下来，at 停稳前几秒报到了，least 一站最少坐几秒。",
   "insides：在屋里、站里、车里，地方由画面那边报（town_sound.gd 的 inside），不看平面图。写法和 spaces 一样，多一个 floor：脚底下是什么地。"],
@@ -35,7 +35,7 @@
  "street": {"echo": {"room": 0.42, "damp": 0.60, "wet": 0.06, "late": 45}, "beds": {"air_day": 1.0, "traffic": 1.0, "crowd_street": 1.0, "air_night": 1.0, "night_city": 1.0, "crickets": 0.5, "rain_light": 1.0, "snow_hush": 0.9}, "mix": {"drums": 0, "base": 0}}
 },
 "blocks": {
- "hepan": {"name": "河畔里", "songs": {"day": ["age"], "night": ["age"]}, "spots": [
+ "hepan": {"name": "河畔里", "home": true, "songs": {"day": ["age"], "night": ["age"]}, "spots": [
   {"id": "griddle", "what": "早点铺的鏊子和油锅", "at": [-24.2, 25.0, 1.2], "loop": "sizzle", "db": 1, "near": 3.0, "far": 24, "hours": [[300, 1110]]},
   {"id": "steamer", "what": "蒸笼冒汽", "at": [-22.3, 25.0, 1.5], "loop": "steamer", "db": 0, "near": 1.6, "far": 9, "hours": [[300, 660], [900, 1080]]},
   {"id": "spatula", "what": "铲子刮鏊子、磕鸡蛋", "at": [-23.5, 25.3, 1.2], "shots": ["spatula_a", "egg", "scrape", "spatula_b"], "every": [3.5, 8], "db": -5, "near": 3.0, "far": 26, "hours": [[300, 1110]]},
@@ -76,7 +76,14 @@
   {"id": "thunder", "what": "远处打雷", "around": [30, 60], "high": 40, "shots": ["thunder_a", "thunder_b"], "every": [24, 70], "db": -2, "near": 24.0, "far": 140, "only": "rain", "seasons": ["summer"]}
  ]},
  "xuexiao": {"name": "学校街", "songs": {"day": ["teen2", "teen3", "child2"], "night": ["age"]}, "spots": []},
- "yangfang": {"name": "小洋楼", "songs": {"day": ["old3"], "night": ["night3"]}, "spots": []},
+ "yangfang": {"name": "小洋楼", "area": [-76, -90, 26, -30], "songs": {"day": ["old3"], "night": ["night3"]}, "spots": [
+  {"id": "piano", "what": "小洋楼二楼有人练琴", "at": [-44.0, -62.5, 5.0], "loop": "mus_practice", "db": -6, "near": 5.0, "far": 34, "hours": [[960, 1230]]},
+  {"id": "chime", "what": "洋房窗下的风铃", "at": [-27.0, -38.8, 3.0], "shots": ["windchime_yard"], "every": [9, 24], "db": -9, "near": 3.0, "far": 20},
+  {"id": "fountain", "what": "花园的喷泉", "at": [-41.5, -59.3, 0.8], "loop": "brook", "db": -4, "near": 2.6, "far": 18, "hours": [[360, 1320]], "snow": 0.0},
+  {"id": "cicada_w", "what": "梧桐上的知了", "at": [-30.0, -34.0, 6.0], "loop": "cicada", "db": -7, "near": 4.0, "far": 30, "hours": [[570, 1110]], "seasons": ["summer"], "wet": 0.0},
+  {"id": "birds_w", "what": "梧桐树里的鸟", "at": [-38.0, -40.5, 6.0], "shots": ["bird_park_a", "sparrow_a", "bird_park_b", "sparrow_b"], "every": [5, 13], "db": -8, "near": 4.0, "far": 28, "hours": [[300, 1110]], "wet": 0.3},
+  {"id": "leaves", "what": "风过梧桐叶子", "at": [-30.0, -37.0, 6.0], "shots": ["leaf_a", "leaf_b", "gust"], "every": [8, 20], "db": -10, "near": 4.5, "far": 26},
+  {"id": "bells_w", "what": "隔壁街上的车铃", "around": [18, 34], "shots": ["bell_a", "bell_b"], "every": [12, 30], "db": -6, "near": 6.0, "far": 60, "hours": [[360, 1260]], "wet": 0.5, "snow": 0.4}]},
  "zhongxin": {"name": "市中心", "songs": {"day": ["lobby", "seaside_day"], "night": ["neon", "young"]}, "spots": []},
  "zaoshi": {"name": "早市和戏台", "songs": {"day": ["market"], "night": ["lantern"]}, "spots": []},
  "laochang": {"name": "老厂和火车站", "songs": {"day": ["tenement", "platform"], "night": ["platform"]}, "spots": []},

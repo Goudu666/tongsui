@@ -61,6 +61,7 @@ var _room := {"room": 0.3, "damp": 0.7, "wet": 0.0, "late": 30.0}
 var _turn := 0
 var _fade := 1.0                      ## hushed 正往几成走
 var _rate := 1.0
+var _crossed := 0.0
 
 
 func _init() -> void:
@@ -155,8 +156,8 @@ func _read(plan: Dictionary) -> void:
 
 # ---------------------------------------------------------------- 一块一块 ----
 
-## 进了哪一块。头一回直接响起来；从别处来的，先等那半秒黑过去
-func enter(id: String, _how := "走") -> void:
+## 进了哪一块。头一回直接响起来；从别处来的，先等那半秒黑过去；how 是「连着」：没有黑场，走着走着就到了，街声不断
+func enter(id: String, how := "走") -> void:
 	if id == block:
 		return
 	var first := block == ""
@@ -165,8 +166,9 @@ func enter(id: String, _how := "走") -> void:
 	var q: Dictionary = (table.blocks as Dictionary).get(id, {})
 	for s: Dictionary in q.get("spots", []):
 		_spots.append({"s": s, "next": randf_range(0.3, float((s.get("every", [1, 4]) as Array)[1]) * 0.6), "loss": 0.0, "hz": OPEN_HZ, "v": 0.0, "p": null})
-	hushed = 1.0 if first else 0.0
-	fade(1.0, 0.8)
+	if how != "连着":
+		hushed = 1.0 if first else 0.0
+		fade(1.0, 0.8)
 	var c: Dictionary = table.cross
 	music.go(id, q.get("songs", {}), 0.0 if first else float(c.wait), float(c.out), float(c.back))
 
@@ -175,6 +177,30 @@ func enter(id: String, _how := "走") -> void:
 func fade(to: float, seconds: float) -> void:
 	_fade = to
 	_rate = 1.0 / maxf(seconds, 0.05)
+
+
+## 图上没写出口、几块连着走的时候：人在哪个框里就算在哪一块。过线两米、站住一秒半才算，来回踩线不会换来换去
+func _wander(delta: float, here: Vector2) -> void:
+	var to := ""
+	var home := ""
+	var d := INF
+	for k: String in table.blocks:
+		var q: Dictionary = table.blocks[k]
+		if q.has("home"):
+			home = k
+		if q.has("area"):
+			var a: Array = q.area
+			var box := Rect2(a[0], a[1], float(a[2]) - float(a[0]), float(a[3]) - float(a[1]))
+			if box.grow(2.0 if k == block else -2.0).has_point(here):
+				to = k
+			elif k != block:
+				d = minf(d, here.distance_to(here.clamp(box.position, box.end)))
+	to = home if to == "" else to
+	nearing(d if to == block and block == home else INF)
+	_crossed = _crossed + delta if to != block and to != "" else 0.0
+	if _crossed > 1.5:
+		_crossed = 0.0
+		enter(to, "连着")
 
 
 func nearing(metres: float) -> void:
@@ -213,6 +239,8 @@ func tick(delta: float, now: Dictionary) -> void:
 			if block in q[1]:
 				d = minf(d, here.distance_to(q[0]))
 		nearing(d)
+	elif inside == "" and _exits.is_empty():
+		_wander(delta, here)
 	var ta: Variant = now.get("ta")
 	music.tick(delta, {"stage": now.get("stage", "childhood"), "role": now.get("role", "qing"), "minute": now.get("minute", 900.0), "mix": sp.mix, "cut": sp.get("cut", OPEN_HZ),
 		"near": 1.0 - smoothstep(3.0, 14.0, me.distance_to(ta)) if ta is Vector3 else 0.0, "held": bool(now.get("held", false))})
@@ -281,7 +309,7 @@ func _step_beds(delta: float, parts: Dictionary) -> void:
 		var want := share(s) * float(parts.get(n, 0.0))
 		var q: Dictionary = _beds.get(n, {})
 		if q.is_empty():
-			if want < 0.02:
+			if want < 0.02 or not _ready_for(AMB + n):
 				continue
 			var p := AudioStreamPlayer.new()
 			p.stream = _load(AMB + n, true)
@@ -315,7 +343,7 @@ func _step_spots(delta: float) -> void:
 		var far: float = s.far
 		var d := ear.distance_to(at)
 		var v := share(s) if d < far else 0.0
-		if d < far and (_turn + i) % 6 == 0:          # 隔没隔着墙不用每帧问
+		if d < far and (_turn + i) % 12 == 0:          # 隔没隔着墙不用每帧问
 			var b := _between(ear, at)
 			q["to"] = b
 		var to: Array = q.get("to", [0.0, OPEN_HZ])
@@ -325,7 +353,7 @@ func _step_spots(delta: float) -> void:
 		if s.has("loop"):
 			q.v = lerpf(float(q.v), v, 1.0 - exp(-delta * 2.5))
 			if q.p == null:
-				if v < 0.02:
+				if v < 0.02 or not _ready_for(AMB + str(s.loop)):
 					continue
 				q.p = _voice(AIR)
 				(q.p as AudioStreamPlayer3D).stream = _load(AMB + str(s.loop), true)
@@ -493,10 +521,25 @@ func hit(cue: String, at: Vector3, db: float, pitch: float) -> void:
 	_shoot(SFX + cue, at, db + float(b[0]), 2.6, 18.0, b[1], pitch)
 
 
+## 在后台读，读好了才放：走着走着换一块，当场读会卡一下
+func _ready_for(path: String) -> bool:
+	if _cache.has(path):
+		return true
+	var f := path + ".ogg"
+	match ResourceLoader.load_threaded_get_status(f):
+		ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+			return not ResourceLoader.exists(f) or ResourceLoader.load_threaded_request(f) != OK
+		ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			return false
+	return true
+
+
 func _load(path: String, loop := false) -> AudioStream:
 	if _cache.has(path):
 		return _cache[path]
-	var s: AudioStream = load(path + ".ogg") if ResourceLoader.exists(path + ".ogg") else null
+	var s: AudioStream = null
+	if ResourceLoader.exists(path + ".ogg"):
+		s = ResourceLoader.load_threaded_get(path + ".ogg") if ResourceLoader.load_threaded_get_status(path + ".ogg") == ResourceLoader.THREAD_LOAD_LOADED else load(path + ".ogg")
 	if s is AudioStreamOggVorbis:
 		(s as AudioStreamOggVorbis).loop = loop
 	_cache[path] = s

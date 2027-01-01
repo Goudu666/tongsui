@@ -39,6 +39,7 @@ var _back := 45.0
 var _lpf: AudioEffectLowPassFilter
 var _hz := 20500.0
 var _next := {}
+var _asked := ""                      ## 后台已经去读的那首
 
 
 func _ready() -> void:
@@ -76,6 +77,8 @@ func go(block: String, lists: Dictionary, wait: float, out: float, back: float) 
 
 func tick(delta: float, now: Dictionary) -> void:
 	_clock += delta
+	if id == "" or _out > 0.0 or _t > float(_song.seconds) - 8.0:      # 下一首先在后台读着
+		_fetch(str(_next.id) if not _next.is_empty() else pick(str(now.get("stage", "childhood")), _n, dark(float(now.get("minute", 900.0)))))
 	if _out > 0.0:
 		_v = move_toward(_v, 0.0, delta / _out)
 		if _v <= 0.0:
@@ -132,6 +135,16 @@ static func there(s: String) -> bool:
 	return not SongBook.song(s).is_empty() and ResourceLoader.exists("%s%s_base.ogg" % [DIR, s])
 
 
+func _fetch(s: String) -> void:
+	if s == _asked or s == "":
+		return
+	_asked = s
+	for n: String in SongBook.song(s).get("stems", []):
+		var f := "%s%s_%s.ogg" % [DIR, s, n]
+		if ResourceLoader.exists(f) and not ResourceLoader.has_cached(f):
+			ResourceLoader.load_threaded_request(f)
+
+
 func _has_drums() -> bool:
 	return "drums" in _names
 
@@ -140,6 +153,7 @@ func _start(s: String, from := 0.0, part := "full") -> void:
 	if s == "":
 		_gap = 20.0
 		return
+	_asked = ""
 	id = s
 	half = part if part != "rest" else "full"
 	_song = SongBook.song(s)
@@ -148,7 +162,8 @@ func _start(s: String, from := 0.0, part := "full") -> void:
 	_sync.stream_count = _names.size()
 	_cur = {}
 	for i in _names.size():
-		var o: AudioStream = load("%s%s_%s.ogg" % [DIR, s, _names[i]])
+		var f := "%s%s_%s.ogg" % [DIR, s, _names[i]]
+		var o: AudioStream = ResourceLoader.load_threaded_get(f) if ResourceLoader.load_threaded_get_status(f) == ResourceLoader.THREAD_LOAD_LOADED else load(f)
 		if o is AudioStreamOggVorbis:
 			(o as AudioStreamOggVorbis).loop = true
 		_sync.set_sync_stream(i, o)

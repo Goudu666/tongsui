@@ -37,7 +37,21 @@ func _run() -> void:
 		await process_frame
 	w._press("menu")
 	await process_frame
-	for path: String in ["res://art3d/grain/grain.png", "res://audio/songs/old_call_mei.ogg", "res://audio/sfx/step_brick_4.ogg", "res://audio/sfx/step_concrete_4.ogg"]:
+	var need: Array = []
+	for b: Dictionary in w.ears.table.blocks.values():      # 街上响的东西、地铁的报站
+		for q: Dictionary in b.spots:
+			for f: String in q.get("shots", []) + ([q.loop] if q.has("loop") else []):
+				need.append("res://audio/amb/%s.ogg" % f)
+	for f: String in w.ears.table.beds:
+		need.append("res://audio/amb/%s.ogg" % f)
+	var metro: Node = load("res://scripts/audio/metro_sound.gd").new()
+	for k: String in metro.words.words:
+		need.append("res://audio/metro/say_%s.ogg" % k)
+	metro.free()
+	if w.ears.music.id == "":
+		bad += 1
+		print("✗ 街上没放歌")
+	for path: String in need + ["res://audio/songs/metro_base.ogg", "res://audio/sfx/step_asphalt_4.ogg", "res://art3d/grain/grain.png", "res://audio/songs/old_call_mei.ogg", "res://audio/sfx/step_brick_4.ogg", "res://audio/sfx/step_concrete_4.ogg"]:
 		if not ResourceLoader.exists(path):
 			bad += 1
 			print("✗ 包里没有 ", path)

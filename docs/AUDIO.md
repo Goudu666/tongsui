@@ -421,6 +421,7 @@ audio.ending_restart()                  # 结局曲从头再放
 | 《赶集》 `market` | 菜市场、庙会、异乡夜市 | 106 | 72 |
 | 《放灯》 `lantern` | 河灯、雪乡 | 76 | 76 |
 | 《二八大杠》 `village` | 乡下、动物园 | 116 | 66 |
+| 《下一站》 `metro` | 地铁（四面走的城里，`place.blocks`） | 112 | 77 |
 
 年纪的第二首、第三首在歌单里写 `age`（`"age": "teen"`），`SongBook.turn` 让它们一段一首换着来。它们没有 `night` 分轨，所以入夜（1100 分以后）不放，也没有「不带鼓」那种放法。
 
@@ -457,6 +458,40 @@ godot --headless --path client -s res://tests/audio_capture.gd -- --out=/tmp/t.w
                                                    # 29 张图一张张站过去：听环境、走几步、做一件事；--mute 单听剩下的
 ```
 
+
+### 四面走的街和地铁
+
+能自由走的城（[WALK.md](WALK.md)）另有一套，不走上面的导演和观察者：人、镜头、钟点、天气由走路那边每帧递进来。
+
+```
+client/audio/town.json        声音表（手写）：每块地方响什么、放哪几首歌；地面、回声、底子声；边界怎么换；地铁的钟。写法在开头的 _ 里
+client/scripts/audio/
+  town_sound.gd     什么东西在哪儿响，远近、左右、隔没隔墙，脚底下是什么地
+  town_music.gd     一块一份歌单：走到边上鼓先收，过了线换歌，四十五秒以内走回来接着放
+  town_hands.gd     街坊手上的活（拍子用 work_sound.gd 的），从那个人那儿响
+  metro_sound.gd    地铁：站厅、报站、车进出、开关门、车厢里；也是一趟车的钟
+client/audio/metro/           报站（tools/audio/metro_voice.py 念的）、提示音（python3 -m songs.metro）
+```
+
+- **耳朵**放在镜头和人当中、朝镜头的方向：画面左边的东西从左边来，远近照人算。两个喇叭分不出前后，脑后的只好轻两分贝。
+- **隔墙**：拿总平面图的楼和墙算，从上头越得过去的不算隔。房子轻 9 分贝、只剩 950 赫兹以下；院墙轻 4.5 分贝、2600 以下。图上八百多段墙，只问身边八十米以内的。
+- **大小**：歌比街上的底子声高三四分贝，走到跟前的东西盖过歌一点。爆米花开炮最响，总线末了有限幅。
+- **换块**：图里写了「出口」的，离口子 12 米鼓开始收，走路那边换场的时候叫 `enter(块名)`；没写出口、几块连着走的，看 `town.json` 里的 `area`，过线站住一秒半就换歌，街声不断。眼下过桥进小洋楼就是这么换的。
+- **添一块**：在 `blocks` 那一行添 `spots`，声音用现成的 `amb/`，再把新用到的文件写进 `export_presets.cfg` 里 AndroidWalk 的 `include_filter`（漏了 `unit_town_sound.gd` 会红）。
+- **添一站、改站名**：`metro_voice.py` 的 `STOPS` 添一行，按文件头写的办法重跑。
+
+走路那边的口子：
+
+| 叫什么 | 什么时候 |
+| --- | --- |
+| `ears.setup(世界, 总平面图)`、`ears.enter(块名)` | 开头一回；以后每换一块叫一回 `enter` |
+| `ears.tick(delta, {me, ta, cam, minute, weather, season, stage, role, held, people})` | 每帧 |
+| `ears.step(脚落在哪, 跑没跑, 是不是小孩, 是不是老人)` | 脚落地 |
+| `ears.inside = "metro_hall"` | 进了图上没有的地方（站厅、车厢，以后的屋里），出来写回 `""` |
+| `metro.come / ride / beep / leave`，信号 `step`，`along()`、`speed()` | 地铁，见 `metro_sound.gd` 开头 |
+
+录下来听：`godot --headless --path client -s ../tools/shots/town_ears.gd -- --way=院心,院门,胡同口 --out=/tmp/a.wav`，参数在文件头上。
+
 ---
 
 ## 8. 管线和授权
@@ -469,7 +504,7 @@ godot --headless --path client -s res://tests/audio_capture.gd -- --out=/tmp/t.w
   口诀「小皮球，架脚踢」是民间童谣，这里只借了它的说话节奏，音高是新写的。
 - 话匣子里的相声没有任何真实的词句和人声。
 - 同一份代码生成的文件逐字节相同，所以没改的声音不会在 git 里显示为改动。
-- 体积：老的那套和环境音、音效 401 个文件共 26.4 MB（配乐 13.1、环境音 11.0、音效 2.3），新歌另算，封顶 62 MB（`pack_songs.py --check` 会报），全部 Ogg Vorbis。morn / eve 用低码率（Q 0.0）；没有左右之分的单发、拟音、脚步存单声道。
+- 体积：老的那套和环境音、音效 401 个文件共 26.4 MB（配乐 13.1、环境音 11.0、音效 2.3），新歌另算，封顶 66 MB（`pack_songs.py --check` 会报），全部 Ogg Vorbis。morn / eve 用低码率（Q 0.0）；没有左右之分的单发、拟音、脚步存单声道。
 - 音量：三条总线和每个音效的 dB 都在 `client/scripts/audio/mix_table.gd`，口径写在表的注释里（点按最轻；反馈清楚；结果类最重但不超过配乐 +2 LU）。
   `python3 tools/audio/analyze.py client/audio/sfx --out /tmp/an --game` 按这张表算每个声音在游戏里多响。
 - 响度：配乐四轨全开 −20 LUFS，循环环境音 −28 LUFS 再按声景表各自加减，游戏里实录整体约 −18~−21 LUFS；关掉配乐，29 张图静听在 −26（庙会、动物园）到 −39 LUFS（各家屋里）之间，左右差大多在 1 dB 上下。

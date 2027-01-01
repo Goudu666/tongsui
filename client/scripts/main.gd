@@ -1807,6 +1807,8 @@ func _refresh_partner() -> void:
 	var corner_x := slot_btn.position.x if slot_btn.visible else action_btn.position.x
 	if (action_btn.visible or slot_btn.visible) and edge.x > corner_x - 70.0 and edge.y > action_btn.position.y - 70.0:
 		edge.y = action_btn.position.y - 70.0
+	if world.free_walk:      # 城里左边还有小地图：别压在它上头
+		edge.y = world.clear_mini(edge)
 	hud.pointer = {"at": edge.round(), "dir": d.normalized().snappedf(0.02), "color": color, "name": tag}
 	if said != "":
 		# 走出画面了：纸条贴在屏幕边那个圆的里侧

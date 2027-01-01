@@ -331,6 +331,8 @@ func _traces() -> void:
 		var span: Array = h.get("when", []) if h.get("when") is Array else []
 		if span.size() == 2 and minute < float(span[0]):
 			text += "（%s以后）" % P.clock(float(span[0]))
+		elif not _pal and h.get("role") == null and not h.has("lock"):
+			text += "（等两个人到齐）"      # 对面是真人：一个人去了什么也碰不上，写明白。电脑陪着的自己会过来
 		out.append({"at": zone_at(str(h.zone)), "text": text, "lock": h.has("lock")})
 	city.notes.show_all(out)
 
@@ -412,6 +414,13 @@ func px_of(a: Node2D) -> float:
 	if city == null or not city.on:
 		return 1.0
 	return on_screen(a).distance_to(on_screen(a, 100.0)) / 100.0
+
+
+## 贴着屏幕边的圆要是压住小地图，挪到它底下多高
+func clear_mini(at: Vector2) -> float:
+	var mini: Vector2 = city.hud.mini_at()
+	var gap: float = city.hud.MINI + 50.0
+	return mini.y + gap if absf(at.y - mini.y) < gap and at.x < mini.x + gap + 90.0 else at.y
 
 
 func ta_far() -> bool:

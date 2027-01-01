@@ -35,6 +35,7 @@ func _run() -> void:
 	var metro := Metro.new()
 	air.world.add_child(metro)
 	var t0 := Time.get_ticks_msec()
+	metro.era = str(spec.get("era", "old"))
 	metro.build(Metro.LINE_2 if int(spec.get("line", 1)) == 2 else Metro.LINE_1, int(spec.get("stop", 1)))
 	metro.running = false
 	print("BUILD %d ms, 站 %d 面, 车 %d 面" % [Time.get_ticks_msec() - t0, metro.hall.tris, metro.car.tris])

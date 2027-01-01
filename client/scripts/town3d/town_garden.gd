@@ -160,7 +160,8 @@ func _garden_gate() -> void:
 		bx("c", -1.98, -1.74, 1.28, 1.60, 0.34, 0.38, Color("#c9a24a"))
 		ell(Vector3(-1.86, 1.47, 0.39), Vector3(0.04, 0.04, 0.03), Color("#f7f1e2"), 7, 4)
 		bx("enamel", 1.62, 2.10, 1.78, 2.02, 0.34, 0.37, Color("#2f4f8a"))
-		words("梧桐路七号", Vector3(1.86, 1.90, 0.376), 0.0020, Color("#f7f1e2"), 22.0))
+		words("梧桐路七号", Vector3(1.86, 1.90, 0.376), 0.0020, Color("#f7f1e2"), 22.0)
+		at(Vector3(1.86, 0, 0), 0.0, func() -> void: plaque(0.0, 1.38, 0.34)))
 
 
 func _gate_leaf(x0: float, x1: float, s: float) -> void:
@@ -570,13 +571,22 @@ func _sign_painter() -> void:
 	at(o.at, o.yaw, func() -> void:
 		var h: float = o.h
 		var z: float = float(o.deep) * 0.5
-		house(o.long, o.deep, h, {"key": "oldbrick", "seed": 41, "deep": 1.5, "rise": 0.9, "stacks": [[3.2, -0.5]], "faces": [[["gap", -3.9, 0.0, 3.6, 2.6], ["win", 1.2, 1.0, 1.3, 1.5, BLUE], ["door", 3.1, 1.1, 2.4, BLUE]], [["high", 0.0, 2.0, 0.9, 0.6]], plain(o.long, o.deep, 3)[2], [["ivy", 0.2, 1.7, 0.8, 1.6, 90]]]})
+		house(o.long, o.deep, h, {"key": "oldbrick", "seed": 41, "deep": 1.5, "rise": 0.9, "stacks": [[3.2, -0.5]], "faces": [pick({"old": [["gap", -3.9, 0.0, 3.6, 2.6], ["win", 1.2, 1.0, 1.3, 1.5, BLUE], ["door", 3.1, 1.1, 2.4, BLUE]], "now": [["gap", -3.9, 0.0, 3.6, 2.6], ["gap", 0.35, 0.45, 1.95, 2.15], ["door", 3.1, 1.1, 2.4, Color("#4a5158")]]}), [["high", 0.0, 2.0, 0.9, 0.6]], plain(o.long, o.deep, 3)[2], [["ivy", 0.2, 1.7, 0.8, 1.6, 90]]]})
 		_inside(-3.85, -0.35, z, 1.45, 2.6, Color("#7f9aa0"))
 		for k in 12:      # 墙上试颜色的道道
 			bx("flat", -3.7 + (k % 6) * 0.5, -3.38 + (k % 6) * 0.5, 1.25 + 0.5 * int(k / 6.0), 1.6 + 0.5 * int(k / 6.0), z - 1.43, z - 1.425, GOODS[k % GOODS.size()])
 		_tube_light(-2.1, 2.42, z - 0.7, 5.5, 1.2, 0.5)
-		bx("wood", -3.9, 0.0, 2.72, 3.20, z + 0.05, z + 0.12)
-		words("红旗美术社", Vector3(-1.95, 2.96, z + 0.13), 0.0088, Color("#f2d26a"), 50.0)
+		era_only(["mil"], func() -> void: _light_box("红旗美术社", -1.95, 2.96, 3.9, 0.48, z + 0.06, Color("#2f6fa0"), Color("#f6e6b0"), 0.0084))
+		era_only(["old"], func() -> void:
+			bx("wood", -3.9, 0.0, 2.72, 3.20, z + 0.05, z + 0.12)
+			words("红旗美术社", Vector3(-1.95, 2.96, z + 0.13), 0.0088, Color("#f2d26a"), 50.0))
+		era_only(["now"], func() -> void:      # 门头和隔壁一样高，窗一面到底
+			_fascia("红旗美术社", 0.0, 2.95, 7.9, 0.56, z + 0.10, Color("#5b3b2b"), Color("#f2d26a"), 0.0092)
+			big_pane(-3.9, -0.3, 0.06, 2.6, z - 0.06, 4)
+			_inside(0.35, 2.3, z, 1.2, 2.6, Color("#cfd6d4"))
+			big_pane(0.35, 2.3, 0.45, 2.6, z - 0.06, 2)
+			for k in 3:
+				bx("flat", 0.55 + k * 0.56, 0.99 + k * 0.56, 1.25, 1.85, z - 1.16, z - 1.15, [Color("#2E8B7A"), Color("#D9485F"), Color("#e9a63c")][k]))
 		# 大画板：一男一女，远处一座桥
 		at(Vector3(-2.1, 0, z + 0.35), 0.0, func() -> void:
 			bc("wood", Vector3(0, 1.20, -0.06), Vector3(2.5, 1.9, 0.05), 0.0, -0.13)
@@ -618,7 +628,7 @@ func _river_kitchen() -> void:
 	at(o.at, o.yaw, func() -> void:
 		var h: float = o.h
 		var z: float = float(o.deep) * 0.5
-		house(o.long, o.deep, h, {"key": "lime", "seed": 43, "deep": 1.5, "rise": 0.9, "stacks": [[-2.6, -0.3]], "faces": [[["gap", -3.6, 0.95, 3.4, 1.65], ["double", 1.3, 1.5, 2.4, PLUM], ["win", 3.1, 1.0, 1.2, 1.5, PLUM], ["couplet", 1.3, 1.5, 2.4]], [["ivy", 0.0, 1.8, 0.9, 1.5, 90]], plain(o.long, o.deep, 5)[2], [["high", 0.0, 2.0, 0.9, 0.6], ["flue", 0.7, 2.3]]]})
+		house(o.long, o.deep, h, {"key": "lime", "seed": 43, "deep": 1.5, "rise": 0.9, "stacks": [[-2.6, -0.3]], "faces": [pick({"old": [["gap", -3.6, 0.95, 3.4, 1.65], ["double", 1.3, 1.5, 2.4, PLUM], ["win", 3.1, 1.0, 1.2, 1.5, PLUM], ["couplet", 1.3, 1.5, 2.4]], "now": [["gap", -3.6, 0.95, 3.4, 1.65], ["gap", 0.45, 0.0, 1.7, 2.45], ["gap", 2.50, 0.45, 1.3, 2.0]]}), [["ivy", 0.0, 1.8, 0.9, 1.5, 90]], plain(o.long, o.deep, 5)[2], [["high", 0.0, 2.0, 0.9, 0.6], ["flue", 0.7, 2.3]]]})
 		_inside(-3.55, -0.25, z, 1.45, 2.6, Color("#c8a06a"))
 		_shelf(-3.4, -0.5, 1.5, 2.5, z - 1.42, 0.5)
 		bx("stone", -3.55, -0.25, 0.85, 0.98, z - 0.75, z + 0.18)
@@ -632,9 +642,18 @@ func _river_kitchen() -> void:
 		for k in 5:
 			rod([Vector3(-1.45 + k * 0.03, 1.05, z - 0.40), Vector3(-1.30 + k * 0.03, 1.06, z - 0.10)], 0.012, Color("#7fae62"), 4)
 		_tube_light(-1.9, 2.42, z - 0.6, 5.5, 1.3, 0.6)
-		awning(-3.8, 0.0, 2.62, z + 0.05, z + 1.0, 0.28, ["#D9485F", "#f2e9d6"])
-		bx("enamel", 0.2, 2.5, 2.72, 3.20, z + 0.05, z + 0.11, Color("#a63f4e"))
-		words("河沿饭铺", Vector3(1.35, 2.96, z + 0.12), 0.0088, Color("#f5e7c8"), 50.0)
+		era_only(["old", "mil"], func() -> void: awning(-3.8, 0.0, 2.62, z + 0.05, z + 1.0, 0.28, ["#D9485F", "#f2e9d6"]))
+		era_only(["mil"], func() -> void: _light_box("河沿饭铺", 1.45, 2.96, 2.9, 0.48, z + 0.06, Color("#a63f4e"), Color("#f5e7c8"), 0.0084))
+		era_only(["old"], func() -> void:
+			bx("enamel", 0.2, 2.5, 2.72, 3.20, z + 0.05, z + 0.11, Color("#a63f4e"))
+			words("河沿饭铺", Vector3(1.35, 2.96, z + 0.12), 0.0088, Color("#f5e7c8"), 50.0))
+		era_only(["now"], func() -> void:
+			_fascia("河沿饭铺", 0.0, 2.95, 7.9, 0.56, z + 0.10, Color("#a63f4e"), Color("#f5e7c8"), 0.0092)
+			big_pane(-3.6, -0.2, 0.98, 2.6, z - 0.06, 4)
+			_inside(0.45, 3.8, z, 1.2, 2.5, Color("#d8b98a"))
+			big_pane(0.45, 2.15, 0.04, 2.45, z - 0.06, 2)
+			big_pane(2.50, 3.80, 0.45, 2.45, z - 0.06, 1)
+			scan(Vector3(2.35, 0.66, z + 0.10), 0.22))
 		board("今天有\n带鱼 贴饽饽\n虾皮白菜", 2.35, 1.30, 0.62, 0.86, z + 0.05, Color("#2a463c"), Color("#f4efe2"), 0.0034)
 		for x: float in [-3.9, 0.35]:
 			lantern(Vector3(x, 2.35, z + 0.75), 0.9))

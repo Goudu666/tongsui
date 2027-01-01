@@ -783,7 +783,8 @@ func _duck_pier() -> void:
 		awning(-0.95, 0.95, 2.18, -0.55, 0.62, 0.30, [Color("#2e8b7a"), Color("#f2e9d6")], 0.24)
 		bx("c", -0.70, 0.70, 0.0, 0.86, -0.28, 0.12, Color("#3f8a80"))
 		bx("c", -0.76, 0.76, 0.86, 0.91, -0.32, 0.18, Color("#f2e9d6"))
-		board("鸭子船 半小时五角", 0.0, 0.48, 1.20, 0.36, 0.13, Color("#f2e9d6"), Color("#a8342c"), 0.0042, Color("#2e8b7a"))
+		era_only(["now"], func() -> void: scan(Vector3(0.0, 0.17, 0.125), 0.20))
+		board(pick({"old": "鸭子船 半小时五角", "mil": "鸭子船 半小时十元", "now": "鸭子船 半小时三十"}), 0.0, 0.48, 1.20, 0.36, 0.13, Color("#f2e9d6"), Color("#a8342c"), 0.0042, Color("#2e8b7a"))
 		small(func() -> void:
 			bx("c", -0.50, -0.22, 0.91, 1.00, -0.18, 0.02, Color("#a8342c"))
 			prop("thermos_old", Vector3(0.52, 0.91, -0.10), 0.3, 0.8)
@@ -905,4 +906,5 @@ func _ice_fun() -> void:
 func board_ice() -> void:
 	at(pt([-95.3, -36.0], WY), 2.6, func() -> void:
 		pole(Vector3.ZERO, 0.035, 1.5, Color("#8a5f3e"), 0.03, 6)
-		board("冰车 一角一圈", 0.0, 1.25, 1.1, 0.34, 0.04, Color("#f2e9d6"), Color("#a8342c"), 0.0046))
+		era_only(["now"], func() -> void: scan(Vector3(0.0, 0.88, 0.02), 0.22))
+		board(pick({"old": "冰车 一角一圈", "mil": "冰车 五元一圈", "now": "冰车 二十一圈"}), 0.0, 1.25, 1.1, 0.34, 0.04, Color("#f2e9d6"), Color("#a8342c"), 0.0046))

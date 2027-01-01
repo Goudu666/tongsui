@@ -8,11 +8,12 @@ const City := preload("res://scripts/walk/city.gd")
 const Street := preload("res://scripts/walk/street.gd")
 const Folk := preload("res://scripts/town3d/town_folk.gd")
 const REACH := 2.2                      ## 能做事的东西，走得到这么近
-## 哪一块：从哪个点走起、画好的地方里随便两处、一条要踩得过去的近路
+## 哪一块：从哪个点走起、画好的地方里随便两处、一条要踩得过去的近路、一条点地面就该穿过去的窄道
 const BLOCKS := {
 	"yangfang": {"first": "小码头", "drawn": [Vector2(-41.5, -59.3), Vector2(-23.0, -21.0)], "short": [Vector2(-48.3, -24.9), Vector2(-48.2, -33.8)]},
 	"zaoshi": {"first": "菜摊", "drawn": [Vector2(-111.0, 60.0), Vector2(-50.0, 11.4), Vector2(-86.5, 52.0)], "short": [Vector2(-101.2, 41.0), Vector2(-109.1, 60.6)]},
-	"gongyuan": {"first": "公园门口", "drawn": [Vector2(-94.0, -58.0), Vector2(-106.6, -35.0), Vector2(-116.0, -18.5)], "short": [Vector2(-95.0, -26.5), Vector2(-95.0, -19.5)]},
+	"gongyuan": {"first": "公园门口", "drawn": [Vector2(-94.0, -58.0), Vector2(-106.6, -35.0), Vector2(-116.0, -18.5)], "short": [Vector2(-95.0, -26.5), Vector2(-95.0, -19.5)],
+		"pass": [Vector2(-86.6, -38.0), Vector2(-86.6, -47.5)]},
 }
 
 const ACTS := ["", "brush", "busy", "chalk", "chess", "cook", "eat", "fish", "fix", "gaze", "hop", "kite", "knit", "read", "sing", "sit", "talk", "wash"]      ## motion3d.gd 认得的动作；写个不认得的，人就干站着
@@ -56,6 +57,12 @@ func _block(id: String, spec: Dictionary) -> void:
 	for m: Dictionary in Map.MOUTHS:
 		if not m.shut:
 			reach.call(m.mid + m.out * 1.2, 0.8, "去%s的口子" % m.name)
+	if spec.has("pass"):      # 窄道：点地面走，要从这儿穿过去，不许绕大圈
+		var run: PackedVector2Array = city.route(city.near(spec["pass"][0]), city.near(spec["pass"][1]))
+		var far := 0.0
+		for i in run.size() - 1:
+			far += run[i].distance_to(run[i + 1])
+		check(run.size() > 0 and far < 1.4 * (spec["pass"][0] as Vector2).distance_to(spec["pass"][1]), "%s 的窄道 %s 走不通，绕了 %.0f 米" % [id, spec["pass"], far])
 	var things: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/content.json"))["town"]["things"]
 	var n_things := 0
 	for q: Dictionary in (things if things is Array else (things as Dictionary).values()):
@@ -86,8 +93,33 @@ func _block(id: String, spec: Dictionary) -> void:
 			check(not _taken(town, Map.to3(Vector2(w[3][0], w[3][1]))), "%s（%s %s）站进东西里了" % [w[0], w[5], w[3]])
 	crowd.free()
 	city.free()
+	_eras(id)
 	if failed == before:
 		print("✓ %s：%d 样东西都走得到，近路通，街坊各就各位" % [id, n_things])
+
+
+## 三套街景只换皮：挡人的盒子一个不多、一个不挪。两样除外：地铁口那块地（归 unit_metro.gd）、墙根摆着的零碎（现在收走了，只会更好走）
+func _eras(id: String) -> void:
+	var was := {}
+	for era: String in ["old", "mil", "now"]:
+		var town := preload("res://scripts/town3d/town3d.gd").new()
+		root.add_child(town)
+		town.area = id
+		town.era = era
+		town.build_town("summer")
+		var mine := {}
+		for q: Array in town.solids:
+			var at_: Vector3 = q[0]
+			if id == "gongyuan" and at_.distance_to(town.pt(town.MOUTH_AT)) < 7.5:
+				continue
+			mine["%.2f %.2f %.2f %.2f" % [at_.x, at_.z, q[1].x, q[1].y]] = true
+		if era == "old":
+			was = mine
+		for k: String in was:
+			check(mine.has(k) or k.ends_with(" 0.65 0.30"), "%s 的 %s 少了一只挡人的盒子：%s" % [id, era, k])
+		for k: String in mine:
+			check(was.has(k), "%s 的 %s 多了一只挡人的盒子：%s" % [id, era, k])
+		town.free()
 
 
 func _taken(town: Node3D, p: Vector3) -> bool:

@@ -696,7 +696,7 @@ func willow(at_: Vector3, s := 1.0, to := Vector3.ZERO, clear := 2.3) -> void:
 				var t := 0.30 + 0.17 * j
 				var q: Vector3 = top.lerp(mid, t * 2.0) if t < 0.5 else mid.lerp(tip, (t - 0.5) * 2.0)
 				puffball(st, q + Vector3(0, 0.12, 0), Vector3(0.56, 0.44, 0.56) * s, 12, 0.5 * s)
-				for i in 6:
+				for i in 5:
 					var p := q + Vector3(_deco.randf_range(-0.5, 0.5), 0.1, _deco.randf_range(-0.5, 0.5)) * s
 					_strand(st, p, minf(_deco.randf_range(1.3, 3.2) * s, p.y - clear - _deco.randf_range(0.0, 0.5)), a + _deco.randf_range(-0.7, 0.7))
 		season_only(["winter"], func() -> void:      # 叶子掉光了，剩一头细枝子
@@ -718,14 +718,14 @@ func _strand(st: SurfaceTool, q: Vector3, ln: float, face_: float) -> void:
 		return
 	var n := Vector3(cos(face_), 0.35, sin(face_)).normalized()
 	var right := Vector3(-sin(face_), 0, cos(face_))
-	var count := maxi(3, int(ln / 0.27))
+	var count := maxi(3, int(ln / 0.37))
 	var phase := q.x * 13.8 + q.z * 48.2
 	var uv := [Vector2(2, 1), Vector2(3, 1), Vector2(3, 0), Vector2(2, 0)]      # 叶尖朝下
 	for i in count:
 		var t := (float(i) + 0.5) / count
 		var c := q + Vector3(cos(face_), 0, sin(face_)) * 0.22 * sin(t * 1.8) + right * 0.05 * sin(t * 5.0 + phase) + Vector3(0, -ln * t, 0)
-		var w := right * (0.15 - 0.07 * t)
-		var v := Vector3(0, 0.21, 0)
+		var w := right * (0.17 - 0.07 * t)
+		var v := Vector3(0, 0.28, 0)
 		st.set_color(Color(fposmod(phase * 0.37 + i * 0.31, 1.0), 0, 0))
 		st.set_normal(frame.basis * (n + right * (0.5 if i % 2 else -0.5)).normalized())
 		for k in [0, 2, 1, 0, 3, 2]:

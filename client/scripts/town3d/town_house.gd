@@ -514,6 +514,7 @@ func flush_leaves() -> void:
 			_mats[key] = m
 		var mi := MeshInstance3D.new()
 		var st: SurfaceTool = _leaf_st[id]
+		var thin := _thin_leaves(st)
 		st.index()
 		mi.mesh = st.commit()
 		tris += (mi.mesh as ArrayMesh).surface_get_array_index_len(0) / 3
@@ -521,7 +522,48 @@ func flush_leaves() -> void:
 		mi.material_override = _mats[key]
 		add_child(mi)
 		_foliage.append([mi, _mats[key], kind])
+		if thin == null:
+			continue
+		mi.visibility_range_end = THIN_FROM
+		var far := MeshInstance3D.new()
+		far.mesh = thin
+		far.name = str(mi.name) + "_far"
+		far.material_override = _mats[key]
+		far.visibility_range_begin = THIN_FROM
+		add_child(far)
+		_foliage.append([far, _mats[key], kind])
 	_leaf_st = {}
+
+
+const THIN_FROM := 32.0      ## 树冠离镜头多远换成省的那份
+
+## 远处用的树冠：叶片隔一片留一片，留下的放大，轮廓还是那么满，面数少将近一半
+func _thin_leaves(st: SurfaceTool) -> ArrayMesh:
+	var a := st.commit_to_arrays()
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var n: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+	var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
+	var c: PackedColorArray = a[Mesh.ARRAY_COLOR]
+	if uv.size() != v.size() or c.size() != v.size():
+		return null
+	var out := SurfaceTool.new()
+	out.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var i := 0
+	var cards := 0
+	while i < v.size():
+		var card := uv[i].x > 1.5      # 一片叶六个点；芯是一个一个三角
+		var run := 6 if card else 3
+		cards += 1 if card else 0
+		if not card or cards % 2 == 0:
+			var mid := (v[i] + v[i + 1]) * 0.5 if card else Vector3.ZERO      # 头两个点是对角
+			for k in range(i, i + run):
+				out.set_color(c[k])
+				out.set_normal(n[k])
+				out.set_uv(uv[k])
+				out.add_vertex(mid + (v[k] - mid) * 1.36 if card else v[k])
+		i += run
+	out.index()
+	return out.commit()
 
 
 # ---------------------------------------------------------------- 街上的

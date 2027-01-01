@@ -93,6 +93,10 @@ func _own_shop(nm: String, col: Color, seed_: int) -> void:
 
 ## 霓虹字：底板黑，字亮，两边各一道灯管
 func _neon(text: String, x: float, y: float, w: float, h: float, z: float, ink: Color, tube_: Color, px: float) -> void:
+	if now():      # 灯管拆了，字自己亮
+		_fascia(text, x, y, w, h, z, tube_, tube_.lerp(Color("#fffaf0"), 0.35), px)
+		halo(Vector3(x, y, z + 0.5), maxf(w, h) * 0.45, tube_, 0.35)
+		return
 	bx("c", x - w * 0.5, x + w * 0.5, y - h * 0.5, y + h * 0.5, z, z + 0.10, Color("#2a2733"))
 	for e: Array in [[x - w * 0.5 + 0.05, x + w * 0.5 - 0.05, y + h * 0.5 - 0.09, y + h * 0.5 - 0.05], [x - w * 0.5 + 0.05, x + w * 0.5 - 0.05, y - h * 0.5 + 0.05, y - h * 0.5 + 0.09], [x - w * 0.5 + 0.05, x - w * 0.5 + 0.09, y - h * 0.5 + 0.05, y + h * 0.5 - 0.05], [x + w * 0.5 - 0.09, x + w * 0.5 - 0.05, y - h * 0.5 + 0.05, y + h * 0.5 - 0.05]]:
 		bx("lamp", e[0], e[1], e[2], e[3], z + 0.10, z + 0.13, tube_)
@@ -157,6 +161,43 @@ func _cabinet(p: Vector3, yaw: float, k: int) -> void:
 
 
 func _net_bar() -> void:
+	era_only(["old"], _net_bar_shut)
+	era_only(["mil", "now"], _net_bar_open)
+
+
+## 网吧还没开：空铺面。玻璃上用肥皂画了个大叉，贴着「铺面出租」；里头搭着梯子在刷墙，墙才刷了一半
+func _net_bar_shut() -> void:
+	_shop("网吧", {"flip": true, "seed": 84, "col": Color("#7d7468"), "dado": Color("#a8a092"), "door": [-1.9, 1.1], "bay": [-2.6, 2.6], "front": "lime"}, func(F: float, _o: Dictionary) -> void:
+		var z := F - 0.13
+		for s: float in [-1.0, 1.0]:      # 肥皂画的叉
+			r(Vector3(0.62, 1.72, z), Vector3(2.0, 0.07, 0.004), 0.0, 0.0, s * 0.72, Color("#f1f0ea"), "flat")
+			r(Vector3(0.66, 1.66, z), Vector3(1.8, 0.03, 0.004), 0.0, 0.0, s * 0.75, Color("#f1f0ea"), "flat")
+		bx("flat", 1.55, 2.45, 1.18, 2.22, z, z + 0.006, Color("#e9dfc4"))
+		words("铺面\n出租", Vector3(2.0, 1.82, z + 0.02), 0.0070, Color("#b3362c"), 45.0)
+		for k in 7:      # 底下一排电话，撕走了两条
+			if k != 2 and k != 5:
+				bx("flat", 1.58 + k * 0.122, 1.68 + k * 0.122, 1.22, 1.44, z + 0.006, z + 0.010, Color("#f6f1e2"))
+				bx("flat", 1.615 + k * 0.122, 1.645 + k * 0.122, 1.24, 1.42, z + 0.010, z + 0.012, Color("#6b6560"))
+		# 原先的招牌拆了，只剩两只铁架子和一块没晒着的印子
+		bx("fresh", -0.9, 2.1, 2.98, 3.36, F + 0.005, F + 0.012)
+		for x: float in [-0.5, 1.7]:
+			rod([Vector3(x, 3.1, F), Vector3(x, 3.1, F + 0.34), Vector3(x, 3.34, F + 0.34)], 0.018, Color("#8a5a44"), 4)
+		# 里头：人字梯、一桶灰、滚子，后墙白了半截
+		bx("fresh", -2.3, 0.3, 0.9, 2.6, F - 1.97, F - 1.95)
+		at(Vector3(0.4, 0.03, F - 1.25), 0.35, func() -> void:
+			for s: float in [-1.0, 1.0]:
+				for q: float in [-0.26, 0.26]:
+					rod([Vector3(q, 0, s * 0.42), Vector3(q * 0.7, 1.9, 0)], 0.024, WOOD_L, 5)
+				for k in 5:
+					rod([Vector3(-0.24, 0.3 + k * 0.33, s * (0.35 - k * 0.073)), Vector3(0.24, 0.3 + k * 0.33, s * (0.35 - k * 0.073))], 0.016, WOOD_L, 4))
+		cyl("enamel", Vector3(1.5, 0.03, F - 0.9), 0.17, 0.15, 0.30, 12, Color("#8a9aa4"))
+		cyl("flat", Vector3(1.5, 0.32, F - 0.9), 0.15, 0.15, 0.01, 12, Color("#efe9da"))
+		bulb(0.6, F - 1.2, 2.55, 2.1)
+		_bike_plain(Vector3(1.3, 0, F + 0.62), 0.05, Color("#2b2f38"), false)
+		solid(0.3, 2.2, F + 0.3, F + 1.0, 1.0))
+
+
+func _net_bar_open() -> void:
 	_shop("网吧", {"flip": true, "seed": 84, "col": Color("#4a6a8a"), "dado": Color("#5f7f9a"), "door": [-1.9, 1.1], "bay": [-2.6, 2.6], "front": "lime"}, func(F: float, _o: Dictionary) -> void:
 		for k in 4:
 			at(Vector3(-0.75 + k * 0.92, 0.03, F - 1.45), 0.0, func() -> void:
@@ -322,7 +363,7 @@ func _middle() -> void:
 				for s: float in [-1.0, 1.0]:
 					it.append(["pipe", -off + s * 2.2])
 				it.append_array([["ivy", -14.9, 2.6, 1.3, 2.6, 150], ["ivy", -15.4, 6.0, 0.8, 1.8, 70], ["ivy", 15.2, 2.2, 1.2, 2.1, 120]])
-				face(w, h, "redbrick", it, true, false)
+				face(w, h, pick({"old": "redbrick", "now": "repaint"}), it, true, false)
 				for y: float in [3.05, 6.35]:
 					bx("lime", -w * 0.5, w * 0.5, y, y + 0.24, 0.0, 0.05)
 				bx("dado", -w * 0.5, -off - 1.3, 0.34, 0.86, 0.0, 0.045)
@@ -339,7 +380,7 @@ func _middle() -> void:
 								it.append(["win", (k + 0.5 - m * 0.5) * 3.1, 1.05 + f * 3.3, 1.5, 1.6, Color("#e9e2d0")])
 					if i != 2:
 						it.append(["ivy", -w * 0.28, 2.6, 1.3, 2.5, 150])
-					face(w, h, "redbrick", it, true, false)
+					face(w, h, pick({"old": "redbrick", "now": "repaint"}), it, true, false)
 					for y: float in [3.05, 6.35]:
 						bx("lime", -w * 0.5, w * 0.5, y, y + 0.24, 0.0, 0.05))
 			bx("cellar", -l * 0.5 + 0.26, l * 0.5 - 0.26, 0.0, h - 0.04, -M_F + 0.26, M_F - 0.30)
@@ -435,6 +476,7 @@ func _middle_gate() -> void:
 		for s: float in [1.0, -1.0]:
 			at(Vector3.ZERO, 0.0 if s > 0.0 else PI, func() -> void:
 				words("河 畔 中 学" if s > 0.0 else "好 好 学 习", Vector3(0, 4.07, 0.15), 0.0118, SCHOOL_RED, 80.0))
+		era_only(["now"], func() -> void: _led(Vector3(0, 3.44, 0.16), 5.2, 0.46, "欢迎回到学校　今天也要好好吃饭　放学请走斑马线", 0.0072))
 		at(Vector3(-2.0, 0, -0.34), 0.0, func() -> void:      # 拉开了的铁门
 			for y: float in [0.14, 0.9, 1.9]:
 				rod([Vector3(-3.0, y, 0), Vector3(0.0, y, 0)], 0.025, IRON_GREEN, 5)

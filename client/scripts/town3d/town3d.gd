@@ -12,6 +12,7 @@ const MINE := {
 	"laochang": ["老厂车间", "老厂办公楼", "筒子楼", "火车站"],
 	"dayuan": ["写字楼", "医院", "邮局", "夜市排档", "大院一号楼", "大院二号楼", "大院车库"],
 	"zaoshi": ["戏台", "酱菜铺", "鸡蛋铺", "小吃铺", "豆腐坊", "批发大棚"],
+	"gongyuan": [],      # 没有楼，湖、堤、门都自己搭
 }
 ## 里头掏空了、看得进去的铺面朝哪
 const HOLLOW := {
@@ -64,9 +65,9 @@ func hub() -> Vector3:
 func dress() -> void:
 	match area:
 		"hepan":
-			yard()
+			as_was(yard)
 			street()
-			lane()
+			as_was(lane)
 			old_street()
 			bank()
 		"yangfang":

@@ -508,13 +508,14 @@ func _da_block2() -> void:
 	var d: float = o.deep
 	var h: float = o.h
 	var F := d * 0.5
+	var skin: String = pick({"old": "redbrick", "now": "repaint"})
 	at(o.at, 0.0, func() -> void:
 		side(l, d, 0, func(w: float) -> void:      # 朝南，对着一号楼
 			var it: Array = [["pipe", 0.0]]
 			for x: float in [-6.2, -2.2, 2.2, 6.2]:
 				for f in 3:
 					it.append(["win", x, 1.05 + f * 3.0, 1.6, 1.5, FRAMES[(int(absf(x)) + f) % 4]])
-			face(w, h, "redbrick", it, true, false)
+			face(w, h, skin, it, true, false)
 			for x: float in [-6.2, -2.2, 2.2, 6.2]:
 				for f in 2:
 					_balcony(x, 3.05 + f * 3.0, 2.5, ["wash", "green", "glass", "stuff"][(int(absf(x)) + f * 3) % 4]))
@@ -529,7 +530,11 @@ func _da_block2() -> void:
 						it.append(["win", x + s, 1.05 + f * 3.0, 1.2, 1.4, FRAMES[(f + int(x + s + 9.0)) % 4]])
 						if f > 0 and s > 0.0:
 							it.append(["flue", x + s + 0.9, 2.1 + f * 3.0])
-			face(w, h, "redbrick", it, true, false)
+			face(w, h, skin, it, true, false)
+			era_only(["now"], func() -> void:
+				for x: float in [-7.9, -0.4, 0.5]:
+					for f in 3:
+						_ac_unit(x - 0.42, 0.75 + f * 3.0))
 			for x: float in [-4.2, 4.2]:
 				_hood(x, 2.0, 2.95, Color("#6d7a78"), 0.9)
 				for f in 2:
@@ -538,7 +543,7 @@ func _da_block2() -> void:
 				_add_lamp(Vector3(x, 2.5, 0.9), Color(1.0, 0.76, 0.46), 6.0, 1.3))
 		for i: int in [1, 3]:
 			side(l, d, i, func(w: float) -> void:
-				face(w, h, "redbrick", [["win", -3.4, 1.05, 1.0, 1.4, GREEN], ["win", -3.4, 4.05, 1.0, 1.4, GREEN], ["win", -3.4, 7.05, 1.0, 1.4, GREEN], ["ivy", 3.6, 2.6, 1.3, 2.6, 160], ["pipe", 4.7]], true, false)
+				face(w, h, skin, [["win", -3.4, 1.05, 1.0, 1.4, GREEN], ["win", -3.4, 4.05, 1.0, 1.4, GREEN], ["win", -3.4, 7.05, 1.0, 1.4, GREEN], ["ivy", 3.6, 2.6, 1.3, 2.6, 160], ["pipe", 4.7]], true, false)
 				if i == 3:
 					bx("lime", -2.3, 2.5, 3.5, 5.7, 0.0, 0.012)
 					words("远亲不如\n近邻", Vector3(0.1, 4.6, 0.02), 0.0160, DA_RED, 90.0))
@@ -546,7 +551,7 @@ func _da_block2() -> void:
 			side(l, d, i, func(w: float) -> void:
 				for y: float in [3.0, 6.0]:
 					bx("stone", -w * 0.5, w * 0.5, y, y + 0.12, 0.0, 0.05)
-				bx("redbrick", -w * 0.5, w * 0.5, h, h + 0.6, -0.24, 0.0)
+				bx(skin, -w * 0.5, w * 0.5, h, h + 0.6, -0.24, 0.0)
 				bx("stone", -w * 0.5 - 0.05, w * 0.5 + 0.05, h + 0.6, h + 0.68, -0.28, 0.05)
 				bx("concrete", -w * 0.5 - 0.1, w * 0.5 + 0.1, h - 0.22, h, 0.0, 0.26))
 		bx("cellar", -l * 0.5 + 0.28, l * 0.5 - 0.28, 0.0, h - 0.04, -F + 0.28, F - 0.28)

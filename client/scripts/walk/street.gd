@@ -29,7 +29,7 @@ static func lay(city: Node3D, as_of := "old") -> Node3D:
 static func plan_for(city: Node3D, as_of := "old") -> Node3D:
 	var s: Node3D = new()
 	s.dated = as_of
-	s.set("era", as_of)           # 画街那边（town_kit.gd）照它挑字、灯、料
+	s.era = as_of           # 画街那边（town_kit.gd）照它挑字、灯、料
 	s.kept = city.kept
 	s.area = Map.area
 	s.roads = Map.ROADS.duplicate(true)

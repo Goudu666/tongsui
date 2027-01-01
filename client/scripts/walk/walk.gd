@@ -268,9 +268,9 @@ func _scout(delta: float) -> void:
 	_next = {"area": to, "city": c, "street": s, "task": WorkerThreadPool.add_task(s.build_town.bind("summer"), false, "街")}
 
 
-## 脚下这条街还是上一个年代的样子。画街那边还没分年代的时候不算，不然白黑一下什么也没变
+## 脚下这条街还是上一个年代的样子
 func stale() -> bool:
-	return below == null and "era" in street and street.dated != Map.look_of(_year)
+	return below == null and street.dated != Map.look_of(_year)
 
 
 ## 换年代：人闲着、手上没事，那头也搭好了，就黑半秒换上，人和 TA 还站在原地。一辈子最多两回
@@ -807,6 +807,7 @@ func _marks() -> void:
 
 ## 换了一块：街上的东西、歌单跟着换；通着的口子在哪也告诉它，走近了鼓先收
 func _hear(area: String) -> void:
+	ears.set("era", street.dated)      # 声音和歌单也分三套（town_sound.gd 认了就换）
 	ears.enter(area)
 	ears.mouths = Map.MOUTHS.filter(func(m: Dictionary) -> bool: return not m.shut).map(func(m: Dictionary) -> Vector2: return m.mid)
 

@@ -19,10 +19,6 @@ func _initialize() -> void:
 	while not w.on:
 		await process_frame
 	_no(w.street.dated == "old" and not w.stale(), "九十年代的街不是 old")
-	if not "era" in w.street:
-		print("✓ 画街那边还没分年代，换街景这一段先不考")
-		quit(1 if bad else 0)
-		return
 	w.me.jump(Map.to3(w.city.near(Map.P["桥北头"])))
 	w.dry_year = 2003
 	var was: Vector3 = w.me.position

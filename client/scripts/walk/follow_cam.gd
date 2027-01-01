@@ -6,7 +6,9 @@ extends Camera3D
 const FOV := 52.0
 const PITCH := [-0.16, 0.72]      ## 抬头、低头各到多少（弧度，正的是从上往下看）
 const TURN := 1.5                 ## 自己跟过去最快一秒几弧度
-const OVER := 0.86                ## 后头没地方了，抬到多高往下看（弧度）
+const OVER := 0.86                ## 后头没地方了，最多抬到多高往下看（弧度）
+const STEPS := [0.32, 0.56, OVER]  ## 一档一档试：矮摊子抬一点就越过去了，别一下抬到只看得见地皮
+const CLEAR := 0.75               ## 镜头底下至少空这么高：身后是台阶，不贴着踏步看
 const HOLD := 1.4                 ## 人松手以后多久再接着跟（秒）
 const SHOULDER := 0.38            ## 往旁边偏一点，人不挡住要去的地方、不盖住远处的高地标
 const CRAMPED := 2.0              ## 站住做事的时候，身后不到这么些米就往宽敞的那边转
@@ -24,6 +26,8 @@ var _free := 9.0
 var _ball := SphereShape3D.new()
 var _h := 1.0
 var _lift := 0.0
+var _tip := OVER                  ## 这会儿往哪一档抬
+var _rise := 0.0                  ## 底下不够高，垫上来多少
 var _d := 3.4
 var _long := 3.4                  ## 这会儿打算退多远：平时就是 _d，抬高了看短一点
 var _aim := INF                   ## 做事的时候要转到哪个方向；INF 是不用转
@@ -121,9 +125,20 @@ func track(w: Node3D, delta: float, held := false) -> void:
 		turned = absf(step) / maxf(delta, 0.001)
 	# 正转着、或者站住了身后够宽，就不抬：房顶没有碰撞，站在檐底下抬上去会抬进房顶里
 	var low: bool = _aim != INF or (w.pace <= 0.4 and free * _d >= CRAMPED)
-	var over := _sweep(space, hub, _back(yaw, OVER) * _d) if not low and (free < 0.8 or _lift > 0.0) else 0.0
-	_lift = move_toward(_lift, 1.0 if over > free + 0.12 and free < (0.75 if _lift > 0.0 else 0.6) else 0.0, delta * 2.4)
-	var tilt := lerpf(pitch, maxf(pitch, OVER), smoothstep(0.0, 1.0, _lift))
+	# 每一档算个分：退得开多远，减去要低多少头。低头太多只剩地皮，宁可贴近一点平着看，街还在画面里
+	var up := false
+	if not low and (free < 0.8 or _lift > 0.0):
+		var most := _worth(free, pitch) + (0.05 if _lift > 0.0 else 0.25)
+		var tip := _tip
+		for t: float in STEPS:
+			var far_ := _worth(_sweep(space, hub, _back(yaw, t) * _d), t)
+			if t > pitch and far_ > most:
+				most = far_
+				tip = t
+				up = true
+		_tip = lerpf(_tip, tip, 1.0 - exp(-delta * 4.0)) if _lift > 0.0 else tip
+	_lift = move_toward(_lift, 1.0 if up else 0.0, delta * 2.4)
+	var tilt := lerpf(pitch, maxf(pitch, _tip), smoothstep(0.0, 1.0, _lift))
 	# 抬起来以后别退到屋顶上头去，不然底下半个画面都是瓦：退到墙跟前就够了，人还装得下
 	_long = lerpf(_long, lerpf(_d, clampf(free * _d * 1.45, minf(3.0, _d), _d), _lift), 1.0 - exp(-delta * 5.0))
 	var go := _back(yaw, tilt) * minf(_long, _d)
@@ -131,10 +146,19 @@ func track(w: Node3D, delta: float, held := false) -> void:
 		free = _sweep(space, hub, go)
 	pull = minf(free, lerpf(pull, free, 1.0 - exp(-delta * (30.0 if free < pull else 2.6))))
 	var eye := hub + go * pull
-	eye.y = maxf(eye.y, body.y + 0.30)
+	var under := space.intersect_ray(PhysicsRayQueryParameters3D.create(eye, eye + Vector3.DOWN * CLEAR, 1))
+	var short := 0.0 if under.is_empty() else CLEAR - (eye.y - float(under.position.y))
+	if short > 0.0:
+		short *= _sweep(space, eye, Vector3.UP * short)
+	_rise = lerpf(_rise, short, 1.0 - exp(-delta * 8.0))
+	eye.y = maxf(eye.y, body.y + 0.30) + _rise
 	position = eye
 	look_at(hub - go.normalized() * 2.2, Vector3.UP)
 	close = pull * minf(_long, _d) < 0.85
+
+
+func _worth(room: float, t: float) -> float:
+	return minf(room * _d, 2.6) - t * 1.6
 
 
 static func _back(y: float, p: float) -> Vector3:

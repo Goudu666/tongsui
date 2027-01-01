@@ -89,9 +89,9 @@ func track(w: Node3D, delta: float, held := false) -> void:
 	# 身后太挤：试试从高处看下来，胡同的墙两米八，抬高了正好越过墙头
 	var free := _sweep(space, hub, _back(yaw, pitch) * _d)
 	# 站住做事：贴着墙、贴着东西站，镜头挤得看不见人，就慢慢转到宽敞的那一边
-	if (w.working as Dictionary).is_empty():
+	if w.pace > 0.4:
 		_aim = INF
-	elif _aim == INF and _free > HOLD and free * _d < CRAMPED:
+	elif _aim == INF and not (w.working as Dictionary).is_empty() and _free > HOLD and free * _d < CRAMPED:
 		var best := free * _d + 0.6
 		for i in range(1, 16):
 			var a := wrapf(i * TAU / 16.0, -PI, PI)
@@ -103,7 +103,9 @@ func track(w: Node3D, delta: float, held := false) -> void:
 		var step := clampf(angle_difference(yaw, _aim) * 3.0, -TURN, TURN) * delta
 		yaw = wrapf(yaw + step, -PI, PI)
 		turned = absf(step) / maxf(delta, 0.001)
-	var over := _sweep(space, hub, _back(yaw, OVER) * _d) if free < 0.8 or _lift > 0.0 else 0.0
+	# 正转着、或者站住了身后够宽，就不抬：房顶没有碰撞，站在檐底下抬上去会抬进房顶里
+	var low: bool = _aim != INF or (w.pace <= 0.4 and free * _d >= CRAMPED)
+	var over := _sweep(space, hub, _back(yaw, OVER) * _d) if not low and (free < 0.8 or _lift > 0.0) else 0.0
 	_lift = move_toward(_lift, 1.0 if over > free + 0.12 and free < (0.75 if _lift > 0.0 else 0.6) else 0.0, delta * 2.4)
 	var tilt := lerpf(pitch, maxf(pitch, OVER), smoothstep(0.0, 1.0, _lift))
 	var go := _back(yaw, tilt) * _d

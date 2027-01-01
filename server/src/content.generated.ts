@@ -163426,7 +163426,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "af556abadc49",
+ "version": "01a81842f5b8",
  "drama": {
   "recall": {
    "letter": {
@@ -286920,7 +286920,7 @@ var CONTENT: Content = {
    },
    {
     "id": "tw_mall",
-    "name": "商场那一块地",
+    "name": "商场门口",
     "place": "store_front",
     "at": [
      48,
@@ -286945,12 +286945,12 @@ var CONTENT: Content = {
     "deeds": [
      {
       "id": "tn_mall_lot",
-      "act": "看围挡里的荒地",
+      "act": "看人头回坐扶梯",
       "like": "fence_watch",
       "sec": 4,
       "says": [
-       "草比人高，当中有人种了一垄葱。",
-       "木板上有个洞，洞里有一只眼睛。"
+       "抬着脚不敢往上放，后头排了一溜人。",
+       "到顶上绊了一下，扶梯没停，人也没停。"
       ],
       "gives": {
        "mood": 5
@@ -286964,7 +286964,7 @@ var CONTENT: Content = {
      },
      {
       "id": "tn_mall_kite",
-      "act": "在荒地放会儿炮",
+      "act": "在门口放会儿炮",
       "like": "play_river",
       "sec": 6,
       "says": [

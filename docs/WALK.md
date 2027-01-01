@@ -28,6 +28,7 @@
 | `city_view.gd` | 把城接到正式的主界面上，顶替横版的 `world_view.gd`，见下面「接在主界面上」 |
 | `below.gd` | 地铁站接在城上 |
 | `city_map.gd` | 整张城的地图：去过的块、车站、线路 |
+| `walk.ears`（`audio/town_sound.gd`） | 街上的声音、歌、脚步。换一块叫 `ears.enter(块名)`，进站、进屋写 `ears.inside`，见 [AUDIO.md](AUDIO.md) 第 7 节 |
 | `hud.gd`、`menu.gd`、`meter.gd` | 摇杆和按钮、菜单、帧率和温度和耗电读数 |
 
 ## 城切成十二块，一次只装一块
@@ -83,7 +84,7 @@
 - 只停街铺好了的站（`LAID`）；只通了一站就没有车。两条线都停的站（百货大楼）右下角有「换二号线」。
 - TA 在跟前就跟着下来、跟着上车。两台真手机牵着手的还是黑一下就到：两边的车没对过钟点。
 - 在站里碰上要紧的事，或者在地图上点了别处，直接回街上。
-- 声音（`metro.listen`）等 `audio/town_sound.gd` 进来再接。
+- 报站、进站声、车厢里的动静走 `audio/metro_sound.gd`，`below.open` 接上，`below.shut` 出站时收掉。
 
 ## 两台手机一起过
 

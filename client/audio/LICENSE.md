@@ -34,6 +34,11 @@ CC0，不要求署名，记在这里方便查。旋律、和声、编曲原创�
 `amb/` 和 `sfx/` 里的鸡叫、猫狗、鸟、虫、雨、水、海浪、车、门铃、脚步、翻书、铅笔、拍球等，剪自 [FSD50K](https://huggingface.co/datasets/Fhrozen/FSD50k) 里标 CC0 的录音。
 哪个声音用了谁录的哪一条，逐条记在 [`tools/audio/tongsui_audio/field.json`](../../tools/audio/tongsui_audio/field.json)（freesound 编号、录音的人、标题）。CC0 不要求署名，记着是为了查得到，也谢谢他们。
 
+## 地铁的报站：Kokoro-82M v1.1-zh（Apache-2.0）
+
+`metro/say_*.ogg` 是用 [Kokoro-82M v1.1-zh](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh)（Apache-2.0）在电脑上念好、再过一遍车站喇叭的味道，词是我们写的，念法在 [`tools/audio/metro_voice.py`](../../tools/audio/metro_voice.py)。游戏里只放录好的，不带模型。
+`metro/chime.ogg`、`ding.ogg`、`beeps.ogg` 是《下一站》（`tools/audio/songs/metro.py`）里的那把颤音琴和算出来的嘀声。
+
 ## 配乐和部分环境声的乐器：MuseScore_General 音色库（MIT，部分 PD / CC0）
 
 `music/*.ogg` 和 `amb/mus_*.ogg` 等里的钢琴、吉他、大提琴、单簧管、竖笛、口琴、鼓等，是用这个音色库里的录音渲染的

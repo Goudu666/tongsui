@@ -9,6 +9,7 @@ signal stopped(block: String)                            ## 坐到了另一站
 const Metro := preload("res://scripts/metro3d/metro3d.gd")
 const Map := preload("res://scripts/walk/map.gd")
 const CityMap := preload("res://scripts/walk/city_map.gd")
+const MetroSound := preload("res://scripts/audio/metro_sound.gd")
 
 var metro := Metro.new()
 var walk: Node3D
@@ -36,6 +37,19 @@ func open(stop: String, p_year: int) -> void:
 		metro.arrived.connect(func(s: Dictionary) -> void: stopped.emit(_block(s)))
 	metro.set_line(_line(stop), stop)
 	metro.running = (metro.line["站"] as Array).size() > 1      # 只通了一站：没有车
+	if walk.ears != null:
+		if metro.sound != null:
+			metro.sound.leave()
+		var voice := MetroSound.new()
+		add_child(voice)
+		metro.listen(voice, walk.ears)
+
+
+## 出站了：车、报站都收声，耳朵还给街上
+func shut() -> void:
+	if metro.sound != null:
+		metro.sound.leave()
+		metro.sound = null
 
 
 ## 这一站走的是哪条线：只留街铺好了的站。两条线都停的先给一号线
@@ -65,6 +79,8 @@ func other_line() -> String:
 func change() -> void:
 	metro.set_line(_line(metro.stop_now().id, metro.line["名"] == Metro.LINE_1["名"]), metro.stop_now().id)
 	metro.running = (metro.line["站"] as Array).size() > 1
+	if metro.sound != null:
+		metro.sound.stop = _block(metro.stop_now())
 
 
 func stop_name() -> String:

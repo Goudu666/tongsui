@@ -166,7 +166,7 @@ func _load(file: String, loop := false) -> AudioStream:
 
 # ---------------------------------------------------------------- 外部接口 ----
 
-## 切场景：title 标题和大厅 / roll 投胎 / life 河畔里 / ending 一生 / "" 不出声
+## 切场景：title 标题和大厅 / roll 投胎 / life 河畔里 / town 走着玩的城（街上另有人放歌，这边不出声）/ ending 一生 / "" 不出声
 func set_mode(m: String) -> void:
 	if m == mode:
 		return

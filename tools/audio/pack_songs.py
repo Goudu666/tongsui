@@ -36,7 +36,7 @@ SHORT_DB = -1.0                        # 短的交来约 −17，一起压 1 dB 
 RICH_DB = -2.0                         # rich 交来 −16
 PEAK = -1.5                            # 真峰值不过这个数
 PARTS = ("child", "teen", "young", "middle", "old", "close")
-BUDGET_MB = 62.0
+BUDGET_MB = 66.0
 
 
 def find(folder: Path, name: str) -> Path | None:
@@ -93,11 +93,12 @@ def place_problems(place: dict) -> list[str]:
     """地方的歌：图、地点、要顶掉的现场音乐都得真有。"""
     world = json.loads((ROOT / "client/data/content.json").read_text())["map"]
     scape = json.loads((ROOT / "client/audio/soundscape.json").read_text())
-    known = dict(scenes={z["scene"] for z in world["zones"]}, zones={z["id"] for z in world["zones"]},
+    town = json.loads((ROOT / "client/audio/town.json").read_text())["blocks"]
+    known = dict(blocks=set(town), scenes={z["scene"] for z in world["zones"]}, zones={z["id"] for z in world["zones"]},
                  instead_of={b["file"] for b in scape["beds"] if b.get("music")})
     bad = ["place 的 %s 里没有这个：%s" % (k, x) for k in known for x in place.get(k, []) if x not in known[k]]
-    if not place.get("scenes") and not place.get("zones"):
-        bad.append("没写 place：在哪张图（scenes）或者哪个地点（zones）放")
+    if not any(place.get(k) for k in ("scenes", "zones", "blocks")):
+        bad.append("没写 place：在哪张图（scenes）、哪个地点（zones）、四面走的哪一块（blocks）放")
     return bad
 
 

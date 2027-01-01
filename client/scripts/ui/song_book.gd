@@ -12,7 +12,7 @@ extends RefCounted
 ## 五个年纪各有两三首：第二首、第三首（teen2、young3……）多一个 age，写它是哪个年纪的，轮着放（turn）。没有 night 分轨的只在白天放。
 ## 夜里的歌多一个 night：[哪几个年纪]，入夜以后和那个年纪的头一首轮着放，白天不放。没有 drums、night 分轨，轻的鼓就在 base 里。
 ## 地方的歌多一个 place：{scenes: [图], zones: [地点], instead_of: [顶掉哪几个现场的音乐，soundscape.json 里的名字]}。
-##   人到了那儿放它，不放本年纪的。只有 drums、base 两条分轨。
+##   人到了那儿放它，不放本年纪的。只有 drums、base 两条分轨。写 blocks 的是四面走的那几块，由 audio/town.json 点名放，这儿不管。
 ## 短的（揭晓、长大、乐句、抽到好人家的 rich）在 shorts 里：名字和老的那套一样，有新的就放新的。
 
 const DIR := "res://audio/songs/"

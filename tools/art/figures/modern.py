@@ -273,6 +273,18 @@ def uncle_summer(body):
     return _polo(body, False, dict(coat=rows, sleeve_l=[("accent", .5, .56, 0, 1), ("accent", .74, .80, 0, 1)], sleeve_r=[("accent", .5, .56, 0, 1), ("accent", .74, .80, 0, 1)]), dict(W.TROUSERS, shoes="derby"), -.020)
 
 
+def grandpa_summer(body):
+    """老头夏天：速干的翻领短袖，领子、肩上拼一块深的，长裤，软底鞋，棒球帽。"""
+    yoke = [("trim", 0, .17, 0, 1)]
+    return _polo(body, False, dict(coat=yoke, sleeve_l=[("trim", 0, .30, 0, 1)], sleeve_r=[("trim", 0, .30, 0, 1)]), dict(W.TROUSERS, shoes="sneaker"), -.030, 1.66)
+
+
+def aunt_summer(body):
+    """跳广场舞的大姨夏天穿队服：亮颜色的翻领短袖，胸前两道边，白裤子，运动鞋。"""
+    sash = [("paper", .30, .35, 0, 1), ("accent", .37, .40, 0, 1)]
+    return _polo(body, True, dict(coat=sash, sleeve_l=[("paper", .62, .72, 0, 1)], sleeve_r=[("paper", .62, .72, 0, 1)]), dict(WIDE, stuff="crepe", relief=lambda s, r, W_, H: seam(s - W_ * .02), shoes="sneaker"), -.030, 1.60)
+
+
 def woman_summer(body):
     """宽松的短袖衬衫，垂坠的阔腿裤，小白鞋。"""
     def more(s, C, K, SL, SR):

@@ -5,6 +5,7 @@ extends Node3D
 const Figure := preload("res://scripts/world3d/figure3d.gd")
 const Stage3D := preload("res://scripts/world3d/stage3d.gd")
 const Outfit := preload("res://scripts/world3d/folk_kit3d.gd")
+const Now := preload("res://scripts/town3d/town_now.gd")
 const NEAR := 18.0       ## 这么近才每帧动；再远隔几帧动一下
 const GONE := 30.0       ## 再远就不画
 const LIVE := ["huqin", "taiji", "dance", "water", "dig", "candy", "cheer", "garden"]      ## 这几样在 daily3d.gd 里单有一出，名单里照样写名字
@@ -264,7 +265,8 @@ var people: Array = []
 var _n := 0
 
 
-func settle(season: String, area := "hepan") -> void:
+## era：哪一套街景（old 九十年代、mil 千禧、now 现在）。现在只有 now 换人的样子，见 town_now.gd
+func settle(season: String, area := "hepan", era := "old") -> void:
 	_most = MOST.get(area, 99)
 	for w: Array in who(area):
 		var kind := str(w[0])
@@ -274,8 +276,13 @@ func settle(season: String, area := "hepan") -> void:
 			top = top.lerp(Color("#F4EEE1"), 0.45)
 		var f := Figure.new()
 		add_child(f)
-		f.build("folk", str(BODY[kind][0]), {"model": "folk_" + kind, "season": wear, "stage": BODY[kind][0], "girl": kind in ["woman", "aunt", "granny", "girl"], "old": BODY[kind][0] == "old",
-			"height": BODY[kind][1], "pal": {"top": "#" + top.to_html(false), "trim": "#" + top.darkened(0.2).to_html(false), "bottom": w[2]}, "stance": "", "thrift": true})
+		var nth: int = who(area).slice(0, people.size()).filter(func(q: Array) -> bool: return q[0] == kind).size()
+		var turn: Dictionary = Now.turn(w, nth, season) if era == "now" else {}
+		var pal := {"top": "#" + top.to_html(false), "trim": "#" + top.darkened(0.2).to_html(false), "bottom": w[2]}
+		if turn.get("now", false):
+			pal = Now.paint(turn.pal, season)
+		f.build("folk", str(BODY[kind][0]), {"model": turn.get("model", "folk_" + kind), "season": turn.get("season", wear), "stage": BODY[kind][0], "girl": kind in ["woman", "aunt", "granny", "girl"], "old": BODY[kind][0] == "old",
+			"height": BODY[kind][1], "pal": pal, "stance": "", "thrift": true})
 		f.set_process(false)
 		f.scale = Vector3.ONE * 1.3
 		f.position = Vector3(w[3][0], float((w[6] as Dictionary).get("up", 0.0)), -float(w[3][1]))
@@ -283,7 +290,7 @@ func settle(season: String, area := "hepan") -> void:
 		var place: Dictionary = (w[6] as Dictionary).duplicate()
 		place["yaw"] = 0.0
 		f.place = place
-		f.loop = str(w[5])
+		f.loop = str(turn.get("loop", w[5]))
 		if f.loop in LIVE:
 			f.live = f.loop
 			f.loop = "busy"
@@ -293,7 +300,7 @@ func settle(season: String, area := "hepan") -> void:
 			place["mark"] = (does[1] as Array).map(func(at: Array) -> Vector3: return Basis(Vector3.UP, -f.rotation.y) * (Vector3(at[0], at[2], -float(at[1])) - f.position))
 		f.loop_t = float(people.size()) * 0.73
 		var plain: bool = kind == "worker" and f.loop in ["talk", "gaze", "", "read"]      # 收票的、邮递员、列车员：制服上不搭毛巾、不戴套袖
-		Outfit.dress(f, "" if plain else kind, who(area).slice(0, people.size()).filter(func(q: Array) -> bool: return q[0] == kind).size(), season)
+		Outfit.dress(f, "" if plain or turn.get("rider", false) else kind, nth, season, turn.get("now", false))
 		for m: MeshInstance3D in f.find_children("*", "MeshInstance3D", true, false):      # 十六米外眼睛只有一两个点，五官这几件就不画了
 			if str(m.name) in ["lash", "brow", "iris", "white", "line"]:
 				m.visibility_range_end = 16.0

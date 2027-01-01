@@ -47,6 +47,8 @@ func _initialize() -> void:
 			if only.is_empty() or i in only:
 				_smooth(there.people[i], "%s %d %s %s" % [area, i, Folk.who(area)[i][0], there.people[i].loop])
 		there.free()
+	for area: String in Folk.BY_AREA:      # 换成「现在」：名单、站的地方都不变，手里忙新的也得接得上
+		_now(area, only)
 	for season: String in ["spring", "autumn", "winter"]:      # 换季：戴的、搭的跟着换，照样动得起来
 		var other := Folk.new()
 		root.add_child(other)
@@ -63,6 +65,40 @@ func _initialize() -> void:
 	if bad == 0:
 		print("✓ unit_street_folk：街坊手脚接得上，来人抬头看，挡道让路")
 	quit(1 if bad else 0)
+
+
+const MODERN := ["scroll", "ring", "selfie", "film", "haul", "rider"]
+
+
+func _now(area: String, only: Array) -> void:
+	var was := Folk.new()
+	var crowd := Folk.new()
+	for c: Node3D in [was, crowd]:
+		root.add_child(c)
+	was.settle("summer", area)
+	crowd.settle("summer", area, "now")
+	_pin(crowd)
+	_need(crowd.people.size() == was.people.size(), "%s：换成现在，人数变了" % area)
+	var busy := {}
+	var dressed := 0
+	for i in crowd.people.size():
+		var f: Node3D = crowd.people[i]
+		_need(f.position.is_equal_approx(was.people[i].position) and is_equal_approx(f.rotation.y, was.people[i].rotation.y), "%s %d：换成现在，站的地方变了" % [area, i])
+		_need(f.find_children("kit_straw", "", true, false).is_empty() and (Folk.who(area)[i][0] == "worker" or f.find_children("kit_towel", "", true, false).is_empty()), "%s %d：现在还戴着草帽、搭着毛巾" % [area, i])
+		dressed += int(str(f.look.season).begins_with("now"))
+		if f.loop in MODERN:
+			busy[f.loop] = true
+			if only.is_empty() or i in only:
+				_smooth(f, "现在 %s %d %s %s" % [area, i, Folk.who(area)[i][0], f.loop])
+	if area == "hepan":      # 这两样名单里还没轮到：送餐的找门牌，坐着打电话
+		for q: Array in [[4, "rider"], [2, "ring"]]:
+			crowd.people[q[0]].loop = q[1]
+			_smooth(crowd.people[q[0]], "现在 %s" % q[1])
+	if say:
+		print("现在的%s：%d 位里 %d 位换了衣服，手里 %s" % [area, crowd.people.size(), dressed, busy.keys()])
+	_need(dressed * 3 >= crowd.people.size() * 2 and busy.size() >= 2, "%s：换成现在看不出来（%d 位换了衣服，%s）" % [area, dressed, busy.keys()])
+	was.free()
+	crowd.free()
 
 
 ## 起头钉住，不然取自实例号，多读一个文件就换一个，时红时绿。换别的起头扫：--seed=0.3

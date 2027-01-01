@@ -34,6 +34,51 @@ UMBER = dict(base="#33262A", root="#1A1216", tip="#4A3A3C", glow="#5E4A48", shin
 RUST = dict(base="#5A3024", root="#331A15", tip="#7A4632", glow="#8E523A", shine="#D49A78")
 
 
+def lean(style, most, sc, **k):
+    """一条街上站好几位，头发不能比衣服还费面：最细的飞丝先拿掉，直到不超过 most 面（进游戏还要再减到三分之一）。大束的、脸跟前的都留着，剪影不变。"""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    m = style(sc, **k)
+    t = np.asarray(m["t"]).reshape(-1, 3)
+    n = len(m["v"])
+    _, lab = connected_components(coo_matrix((np.ones(len(t) * 2), (np.r_[t[:, 0], t[:, 1]], np.r_[t[:, 1], t[:, 2]])), (n, n)), False)
+    own = lab[t[:, 0]]
+    v = m["v"]
+    area = np.linalg.norm(np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]]), axis=1)
+    big, many = np.bincount(own, area, n), np.bincount(own, minlength=n)
+    mid = np.stack([np.bincount(lab, v[:, d], n) / np.maximum(np.bincount(lab, minlength=n), 1) for d in range(3)], 1)
+    face = (mid[:, 2] > .35) & (mid[:, 1] > -1.3)      # 刘海和贴着脸的都留着，少一束额头就秃一块
+    order = [i for i in np.argsort(big) if many[i] and not face[i]]
+    left, drop = len(t), set()
+    for i in order:
+        if left <= most:
+            break
+        drop.add(i)
+        left -= many[i]
+    t = t[~np.isin(own, list(drop))]
+    keep = np.unique(t)
+    to = np.zeros(n, int)
+    to[keep] = np.arange(len(keep))
+    print("  头发 %d 束拿掉 %d 束细的，%d 面剩 %d" % (len(order), len(drop), len(own), len(t)), flush=True)
+    return dict(m, t=to[t], **{q: np.asarray(m[q])[keep] for q in ("v", "n", "uv", "uv2", "col", "tan")})
+
+
+def tucked(m, w):
+    """帽子放在背后的：后脑的头发梢落进帽兜里，兜口往下那一截看不见，剪掉，省得从兜底下扎出来。w 是衣服的点，和头发一样以头半径为一。"""
+    v, t = m["v"], np.asarray(m["t"]).reshape(-1, 3)
+    turn = lambda q: np.abs(np.degrees(np.arctan2(q[:, 0], q[:, 2])))
+    a, side = turn(v), np.sign(v[:, 0])
+    rim = np.full(len(v), -9.0)
+    wa, ws = turn(w), np.sign(w[:, 0])
+    for lo in range(110, 180, 10):
+        for sd in (1, -1):
+            on = (wa >= lo) & (wa < lo + 10) & (ws == sd)
+            if on.any():
+                rim[(a >= lo) & (a < lo + 10) & (side == sd)] = w[on, 1].max() - .10
+    low = v[:, 1] < rim
+    return dict(m, t=t[~low[t].all(1)])
+
+
 def hairs():
     from functools import partial as P
     import groom as G
@@ -69,12 +114,12 @@ def hairs():
         pixie=P(G.boy_young, seed=13, short=1.0),
         pixie_old=P(G.boy_young, seed=14, short=.9),
         # 「现在」的路人：碎盖、烫过的短卷、长直发、齐肩外翘、丸子头
-        mop=P(G.boy_tousled, seed=41, cut=G.trim(1.12, .60, .66), nape=.60, tuft_=.2, spike=.3),
+        mop=P(lean, G.boy_tousled, 29000, seed=41, cut=G.trim(1.12, .60, .66), nape=.60, tuft_=.2, spike=.3),
         flax=P(G.boy_tousled, seed=46, cut=G.trim(.92, .62, .70), bend=G.parted(20, 30, .22), nape=.66, rise=-18, tuft_=0, crest=.5),
-        veil=P(G.girl_young, seed=27, long=1.15),
-        tea=P(G.girl_lob, seed=19, air=1.15),
+        veil=P(lean, G.girl_young, 17000, seed=27, long=1.15),
+        tea=P(lean, G.girl_lob, 16500, seed=19, air=1.15),
         knot=P(G.top_bun, seed=28, size=.66),
-        wave=P(G.girl_lob, seed=34, air=.8))
+        wave=P(lean, G.girl_lob, 17000, seed=34, air=.8))
 
 
 # face：和同岁数平常人差多少。brow：眉的走向（ink.py 的格子），一辈子不改，岁数只改粗细和颜色。
@@ -326,6 +371,7 @@ def comb(name, kin, style, out, worn=""):
     import rehair
     M, B = dress.load(os.path.join(out, name + ".glb"))
     J = {x[0]: x[3][:3, 3] for x in B}
+    worn_ = worn
     worn = dict(rehair.parts(os.path.join(GAME, kin + worn + "_wear.glb")))["cloth"]
     h, s = M["head"], M["skin"]
     c, R = dress.skull(h["v"], J, kin)
@@ -335,6 +381,8 @@ def comb(name, kin, style, out, worn=""):
     sc = groom.Scalp((h["v"] - c) / R, h["t"], ((bv[near] - c) / R, bn[near]))
     sc.fit, sc.joint = looks.LOOKS[kin].get("fit", 1.0) / R, (J["head"] - c) / R
     m = hairs()[style](sc)
+    if worn_:
+        m = tucked(m, (worn["v"] - c) / R)
     return M, J, dict(v=m["v"] * R + c - J["head"], n=m["n"], t=m["t"], uv=m["uv"], uv2=m["uv2"], col=m["col"], tan=m["tan"])
 
 

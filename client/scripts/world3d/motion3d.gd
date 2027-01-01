@@ -122,6 +122,7 @@ const Carry := preload("res://scripts/world3d/carry3d.gd")
 const Acting := preload("res://scripts/world3d/acting3d.gd")
 const Life := preload("res://scripts/world3d/life3d.gd")
 const Street := preload("res://scripts/world3d/street_acts3d.gd")
+const Now := preload("res://scripts/world3d/now_acts3d.gd")
 const Aware := preload("res://scripts/world3d/aware3d.gd")
 const ActingChild := preload("res://scripts/world3d/acting_child3d.gd")
 const ActingTeen := preload("res://scripts/world3d/acting_teen3d.gd")
@@ -3023,6 +3024,8 @@ func _pose_loop(p: Dictionary, lp: String, face_dir: int) -> void:
 			p.brow_knit = 0.15
 		"cut", "scrub", "pour":
 			Street.play(self, p, lp, t, home)
+		"scroll", "ring", "selfie", "film", "haul", "rider":
+			Now.play(self, p, lp, t, home)
 		"kick":
 			_pose_kick(p, t)
 		"pass":

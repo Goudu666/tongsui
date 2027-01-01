@@ -329,7 +329,7 @@ static func outfit(id: String, season: String) -> String:
 		if season in ["summer", "winter"]:
 			if _has_wear("%s_%s" % [own, season]):
 				return "%s_%s" % [own, season]
-			if season == "winter" and not _has_wear(id + "_winter") and _has_wear(own):
+			if (season == "winter" or means == "now") and not _has_wear("%s_%s" % [id, season]) and _has_wear(own):
 				return own
 		elif _has_wear(own):
 			return own
@@ -1020,7 +1020,7 @@ func _build_prop(kind: String) -> void:
 	n.name = kind
 	(j.root as Node3D).add_child(n)
 	props[kind] = n
-	if Street.build(self, kind, n):
+	if Street.build(self, kind, n) or Now.build(self, kind, n):
 		_layers(n)
 		return
 	if Rank.build(self, kind, n):      # 生手和高手的那几样（rank3d.gd）；一般的照下面搭

@@ -536,6 +536,13 @@ xvfb-run -a godot --path client --rendering-driver opengl3 --script "$PWD/tools/
 
 **读过的**：比对两张同族人的脸，最管用的一样是眉毛，教人盯着眉毛看，认对的从 82.3% 升到 89.9%；只看眼睛没用，看耳朵反而更差（[PMC5854257](https://pmc.ncbi.nlm.nih.gov/articles/PMC5854257)）。画同一个人的不同岁数，先改比例，眼形、眉的粗细、小时候的发型留着（[Creative Bloq](https://www.creativebloq.com/comics/how-draw-character-different-ages-91516622)）；小孩五官挤在下半张脸、下巴短，老人轮廓软、发际线退（[Bardot Brush](https://bardotbrush.com/how-to-draw-a-character-at-different-ages/)）。
 
+## 街坊的「现在」（2027-01-01，T-MOD-48）
+
+二十一身衣服、七颗头，只给四面走的街上用。怎么认出是 2010 年以后的人：拉链代替扣子，帽衫、冲锋衣、羽绒坎肩代替中山装和棉袄，球鞋配什么都行，衣服松一号、大块拼色；老人穿的是儿女买的，戴棒球帽；大姨夏天穿广场舞队服；送餐的是黄黑骑行服加半盔；孩子一年四季校服运动装，冬天外头套羽绒服。没有一件印着真牌子。大红、青绿是两个主角的，不用。
+
+- 裁法在 `tools/art/figures/modern.py`，颜色在 `looks.py` 的 `folk_*_now*`。孩子的是照大人裁一身再按骨头改小（`modern.py` 的 `main`，借 `swim.py` 的 `hand_down`）；孩子的底模没有身子，别去做一个。
+- 头：碎盖 `mop`、短卷 `flax`、长直发 `veil`、外翘 `tea`、丸子头 `knot`、齐耳短发 `wave`、花白板寸 `stub`，流程同第 12 节。衣服帽子放在背后的，梳头时照那一身让开（`worn`），落进帽兜的梢剪掉（`tucked`），不然从兜底下扎出来。
+
 ## 背影（2027-01-01）
 
 镜头跟在身后以后看得最多的是背。八十三身从背后、斜后方各拍一张查过一遍：

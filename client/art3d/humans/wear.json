@@ -2634,5 +2634,39 @@
    "sole": "#E4E0D6"
   },
   "weave": {}
+ },
+ "folk_grandpa_now_summer": {
+  "pal": {
+   "top": "#A9B7BE",
+   "trim": "#4F5D6C",
+   "inner": "#EFE8DA",
+   "leather": "#5A6472",
+   "paper": "#F2EFE6",
+   "bottom": "#6A675F",
+   "shoes": "#4A4C54",
+   "sole": "#E4E0D6"
+  },
+  "weave": {
+   "top": "knit",
+   "trim": "knit",
+   "bottom": "twill",
+   "leather": "twill"
+  }
+ },
+ "folk_aunt_now_summer": {
+  "pal": {
+   "top": "#8C6BB8",
+   "trim": "#8C6BB8",
+   "accent": "#E8B84A",
+   "inner": "#EFE8DA",
+   "paper": "#F4F1EA",
+   "bottom": "#ECE8DE",
+   "shoes": "#F2EFE8",
+   "sole": "#F2EFE8"
+  },
+  "weave": {
+   "top": "knit",
+   "trim": "knit"
+  }
  }
 }

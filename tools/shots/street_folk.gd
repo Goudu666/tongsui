@@ -4,7 +4,7 @@ extends SceneTree
 ##     --who=0,3,7   第几位，默认都拍          --yaw=180,35   从他的哪边看（0 正脸，180 背后）
 ##     --n=8 --gap=0.5  一位拍几张、隔几秒      --come=1       主角从他正前头走过来，到跟前停一停再走
 ##     --far=2.1     镜头离多远                --area=yangfang  哪一块，默认河畔里
-##     --big=2       一格放大几倍
+##     --big=2       一格放大几倍            --era=now      换成现在的人          --season=winter
 const Air := preload("res://scripts/town3d/town_air3d.gd")
 const Town := preload("res://scripts/town3d/town3d.gd")
 const Folk := preload("res://scripts/town3d/town_folk.gd")
@@ -38,7 +38,7 @@ func _run() -> void:
 	air.town = town
 	var crowd := Folk.new()
 	air.world.add_child(crowd)
-	crowd.settle("summer", town.area)
+	crowd.settle(_arg("season", "summer"), town.area, _arg("era", "old"))
 	air.figures = crowd.people
 	air.clock(float(_arg("at", "600")))
 	var who: Array = range(crowd.people.size()) if _arg("who", "") == "" else Array(_arg("who", "").split(",")).map(func(s: String) -> int: return int(s))
@@ -84,7 +84,7 @@ func _run() -> void:
 				_step(crowd, f, me, t)
 				t += 1.0 / 30.0
 		sheet.save_png("%s/%02d_%s.png" % [_arg("out", "/tmp/folk"), i, Folk.who(town.area)[i][0]])
-		print("FOLK ", i, " ", Folk.who(town.area)[i][0], " ", Folk.who(town.area)[i][5])
+		print("FOLK ", i, " ", Folk.who(town.area)[i][0], " ", f.loop)
 	quit()
 
 

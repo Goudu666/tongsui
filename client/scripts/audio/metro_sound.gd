@@ -8,6 +8,7 @@ extends Node
 ##   metro.come("gongyuan")          来一趟开往公园的（终点站的块名，见 say.json 的 lines）；自己一趟接一趟就 metro.auto = ["gongyuan", "laochang"]
 ##   metro.beep(闸机在哪)             刷卡过闸
 ##   metro.ride("zhongxin", 24)      上了车，开往哪一站、坐几秒；到了发 step("arrived")
+##   metro.halt("gongyuan")          听见 step("arrived") 就叫它：车停在新站台上，往下照站台的钟开门、关门、开走；在这以前把 stop 改成这一站
 ##   metro.leave()                   出站回街上：接着叫 ears.enter(那一块, "地铁")
 ##
 ## step 依次是：train（听见了）seen（车头露出来）stop open shut go gone；车厢里是 off（开动）next（报下一站）arrived（停稳）open。
@@ -25,7 +26,7 @@ var words := {}                       ## say.json：站名、两条线各有哪�
 var auto: Array = []                  ## 不空就自己一趟接一趟地来，轮着开往这几头
 var stop := ""                        ## 这一站是哪一块的（换乘站多报一句）
 var to := ""                          ## 眼前这趟开往哪儿
-var t := -1.0                         ## 这一趟（或者这一程）走到第几秒；-1 没车
+var t := -1.0                         ## 这一趟（或者这一程）走到第几秒；-1 没车。外头可以写：有人站在车门当中，画面那边就把它按住
 var riding := 0.0                     ## 大于 0 是在车厢里：这一程一共几秒
 
 var _ears: Node
@@ -102,6 +103,19 @@ func ride(next: String, seconds := 0.0) -> void:
 	_ride.stream = load(AMB + "metro_ride.ogg")
 	(_ride.stream as AudioStreamOggVorbis).loop = true
 	_ride.play()
+
+
+## 坐到站了：车停在新站台上，接着按站台那张钟开门、嘀嘀嘀、关门、开走。end 是这趟车的终点
+func halt(end: String) -> void:
+	to = end
+	riding = 0.0
+	t = float(_c.stop)
+	_done = {}
+	for k: String in ["chime", "say", "train", "seen", "stop"]:
+		_done[k] = true
+	_ride.stop()
+	_train.stop()
+	_ears.inside = "metro_hall"
 
 
 func beep(at: Vector3) -> void:

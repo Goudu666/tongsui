@@ -237,6 +237,8 @@ func _metro() -> void:
 			_ok(m.words.words.has("next_" + stop) and m.words.words.has("at_" + stop), "没报这一站：" + stop)
 		_ok(m.words.words.has("to_" + line[0]) and m.words.words.has("to_" + line[-1]), "没报终点")
 	_ok(float(c.swap) + float(s.swap) <= float(c.warn) + 0.1 and float(c.warn) + float(s.shut) <= float(c.beep) + 0.1, "两句话叠在一起了")
+	for k: String in s:
+		_ok(not k.begins_with("at_") or float(s[k]) <= float(c.ride.at) + 0.5, "还没报完到了哪站，门就开了：" + k)
 	_ok(ears.inside == "metro_hall" and ears.block == "metro" and ears.floor_at(_at(-57, 58)) == "tile", "进了站不看平面图")
 	_ok(m._swaps("zhongxin") and not m._swaps("gongyuan"), "只有市中心能换乘")
 	var got: Array = []
@@ -260,6 +262,15 @@ func _metro() -> void:
 	while m.t < m.riding + 1.0:
 		m._process(DT)
 	_ok(got == ["off", "next", "arrived", "open"] and m.speed() == 0.0, "车厢里的步子：%s" % [got])
+	got.clear()
+	m.ride("gongyuan")
+	while not "arrived" in got:
+		m._process(DT)
+	m.halt("laochang")
+	_ok(m.along() == 0.0 and m.riding == 0.0 and ears.inside == "metro_hall", "到站：车停在站台上")
+	while m.t >= 0.0:
+		m._process(DT)
+	_ok(got == ["off", "next", "arrived", "open", "shut", "go", "gone"], "到站以后的步子：%s" % [got])
 	m.leave()
 	_ok(ears.inside == "", "出站")
 

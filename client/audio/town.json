@@ -93,7 +93,7 @@
 },
 "cross": {"warn": 12.0, "out": 0.9, "wait": 1.2, "back": 45.0},
 "metro": {"chime": 0.0, "say": 1.9, "train": 5.0, "seen": 9.5, "stop": 15.1, "open": 16.0, "swap": 17.0, "warn": 23.2, "beep": 27.2, "shut": 28.5, "go": 30.5, "gone": 41.0, "idle": [16, 34], "gap": [9, 18],
- "ride": {"up": 7.0, "next": 8.5, "at": 4.0, "down": 7.5, "least": 24.0}},
+ "ride": {"up": 7.0, "next": 8.5, "at": 5.2, "down": 7.5, "least": 24.0}},
 "insides": {
  "metro_hall": {"echo": {"room": 0.92, "damp": 0.30, "wet": 0.30, "late": 70}, "beds": {"metro_hall": 1.0}, "mix": {"drums": -60}, "cut": 3600, "floor": "tile"},
  "metro_car": {"echo": {"room": 0.16, "damp": 0.70, "wet": 0.08, "late": 20}, "beds": {}, "mix": {}, "floor": "metal"}

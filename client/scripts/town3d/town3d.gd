@@ -1,4 +1,4 @@
-extends "res://scripts/town3d/town_hospital.gd"
+extends "res://scripts/town3d/town_dike.gd"
 ## 能四面走的城（docs/TOWN3D.md）：一次搭一块，搭哪块由 area 定。底子在 town_base.gd，每块细搭的写在各自的脚本里，这里只管挑。
 ##   var town := Town.new(); town.area = "hepan"; 父节点.add_child(town); town.build_town("spring")
 ##   每帧 town.walk_to(delta, 主角脚下)；镜头能退多远 town.room_for(…)；走不过去的东西在 town.solids。天和光归 town_air3d.gd
@@ -11,6 +11,7 @@ const MINE := {
 	"zhongxin": ["电影院", "图书馆", "百货大楼", "商场", "河口饭店", "拐角洋行", "洋房"],
 	"laochang": ["老厂车间", "老厂办公楼", "筒子楼", "火车站"],
 	"dayuan": ["写字楼", "医院", "邮局", "夜市排档", "大院一号楼", "大院二号楼", "大院车库"],
+	"zaoshi": ["戏台", "酱菜铺", "鸡蛋铺", "小吃铺", "豆腐坊", "批发大棚"],
 }
 ## 里头掏空了、看得进去的铺面朝哪
 const HOLLOW := {
@@ -20,6 +21,7 @@ const HOLLOW := {
 	"zhongxin": {"电影院": -1, "图书馆": -1, "百货大楼": -1, "商场": 1, "拐角洋行": 1, "河口饭店": -1},
 	"laochang": {"老厂车间": 1, "筒子楼": -1, "火车站": -2},
 	"dayuan": {"写字楼": 1, "医院": -1, "邮局": 1, "夜市排档": 1, "大院一号楼": -1, "大院车库": 2},
+	"zaoshi": {"戏台": 1, "酱菜铺": -1, "鸡蛋铺": -1, "小吃铺": -1, "豆腐坊": -1},
 }
 
 
@@ -32,6 +34,7 @@ func hollow() -> Dictionary:
 func own_wall(w: Dictionary) -> bool:
 	match area:
 		"hepan": return absf(float(w["从"][0]) - 8.66) <= 0.01 or absf(float(w["从"][0]) - 10.08) < 0.01 or in_lane(w) or in_old(w) or in_bank(w)
+		"zaoshi": return absf(float(w["从"][0]) + 89.43) < 0.01 and float(w["从"][1]) > 57.0 or absf(float(w["从"][0]) + 45.73) < 0.01      # 收废品那面墙，贴着字；北河沿画着画的那面
 		"xuexiao": return in_school(w) or in_avenue(w)
 		"zhongxin": return in_square(w) or in_store(w) or in_hotel(w)
 		"laochang": return in_works(w) or in_station(w) or absf(float(w["从"][0]) - 106.35) < 0.01
@@ -68,6 +71,13 @@ func dress() -> void:
 			bank()
 		"yangfang":
 			yangfang()
+		"zaoshi":
+			fair()
+			market()
+		"gongyuan":
+			lake()
+			park()
+			dike()
 		"xuexiao":
 			at(Vector3.ZERO, 0.0, school)
 			at(Vector3.ZERO, 0.0, avenue)

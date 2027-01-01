@@ -26,7 +26,8 @@ var era := "old"                         ## 哪一套街景：old 九十年代�
 var solids: Array = []                    ## 街上走不过去的东西：[正中 Vector3, 半宽 半深 Vector2, 朝哪, 多高]，给走路那边挡人用
 ## 街上自己立了站牌、搭了地铁口的站（plan.json「车站」的 id）。在这张单子里的，走路那边（walk/street.gd）就不再另立一根牌子。铺好一块往里添
 var posted: Array = ["bus_hepan", "bus_xuexiao", "m_xuexiao", "bus_zhongxin", "m_zhongxin",
-	"bus_laochang", "m_laochang", "coach", "rail", "bus_dayuan", "m_dayuan"]
+	"bus_laochang", "m_laochang", "coach", "rail", "bus_dayuan", "m_dayuan",
+	"bus_yangfang", "boat_yangfang", "bus_zaoshi", "bus_gongyuan", "m_gongyuan", "boat_gongyuan"]
 
 
 ## 在 pos、朝 yaw 的一个坐标里搭：+Z 是脸。里头随便用 bx / wall / prop / _label / _add_lamp，搭完一起挪过去

@@ -540,18 +540,22 @@ const INK_LINE := Color("#1c2a24")
 
 
 func _villa_stop() -> void:
-	stand(-54.0, -41.4, 0.1, 1.0, func() -> void:
-		pole(Vector3.ZERO, 0.05, 3.1, Color("#8f9698"), 0.045, 8)
-		cyl("c", Vector3.ZERO, 0.22, 0.20, 0.08, 10, Color("#8f8b84"))
-		bx("enamel", -0.42, 0.42, 2.10, 2.98, 0.05, 0.09, Color("#f2ecdd"))
-		bx("enamel", -0.42, 0.42, 2.68, 2.98, 0.09, 0.096, Color("#2E8B7A"))
-		words("梧桐路", Vector3(0, 2.83, 0.11), 0.0050, Color("#f7f1e2"), 40.0)
-		for k in 4:
-			bx("flat", -0.34, 0.34, 2.56 - k * 0.11, 2.60 - k * 0.11, 0.09, 0.094, Color("#6b6a68"))
-		bx("enamel", -0.34, 0.34, 1.30, 1.90, 0.05, 0.08, Color("#f2ecdd"))
-		for k in 5:
-			bx("flat", -0.27, 0.27, 1.76 - k * 0.09, 1.79 - k * 0.09, 0.08, 0.084, Color("#8a8884"))
-		solid(-0.2, 0.2, -0.2, 0.2, 1.0))
+	stand(-54.0, -41.4, 0.1, 1.0, func() -> void: stop_pole("梧桐路"))
+
+
+## 一根杆的公交站牌，+Z 朝路
+func stop_pole(name_: String) -> void:
+	pole(Vector3.ZERO, 0.05, 3.1, Color("#8f9698"), 0.045, 8)
+	cyl("c", Vector3.ZERO, 0.22, 0.20, 0.08, 10, Color("#8f8b84"))
+	bx("enamel", -0.42, 0.42, 2.10, 2.98, 0.05, 0.09, Color("#f2ecdd"))
+	bx("enamel", -0.42, 0.42, 2.68, 2.98, 0.09, 0.096, Color("#2E8B7A"))
+	words(name_, Vector3(0, 2.83, 0.11), 0.0050, Color("#f7f1e2"), 40.0)
+	for k in 4:
+		bx("flat", -0.34, 0.34, 2.56 - k * 0.11, 2.60 - k * 0.11, 0.09, 0.094, Color("#6b6a68"))
+	bx("enamel", -0.34, 0.34, 1.30, 1.90, 0.05, 0.08, Color("#f2ecdd"))
+	for k in 5:
+		bx("flat", -0.27, 0.27, 1.76 - k * 0.09, 1.79 - k * 0.09, 0.08, 0.084, Color("#8a8884"))
+	solid(-0.2, 0.2, -0.2, 0.2, 1.0)
 
 
 # ---------------------------------------------------------------- 挂白帘子的洋房：河沿东头的诊所
@@ -564,11 +568,12 @@ func _clinic() -> void:
 			# 门在东头：平面图 x=-5.5
 			var it: Array = [["d", -2.3, 1.3, 2.75, Color("#dfe5df")], ["pipe", w * 0.5 - 0.25]]
 			for x: float in [-4.7, 0.3, 2.6, 4.7]:
-				it.append(["v", x, 1.15, 1.15, 1.55, "curt"])
+				it.append(["v", x, 1.15, 1.15, 1.55, "curt shut box"])
 			for x: float in [-4.7, -2.3, 0.3, 2.6, 4.7]:
-				it.append(["v", x, 4.0, 1.05, 1.5, "curt arch"])
+				it.append(["v", x, 4.0, 1.05, 1.5, "curt arch box"])
 			front(w, h, "chalkwall", it)
 			quoins(w, h - 0.5)
+			_blade(-3.55, 3.55, "诊\n所", Color("#2f7a5b"), Color("#f5f1e6"), 1.15, 0.5)      # 从铁桥那头过来老远就看见
 			# 门上的小雨搭、白灯罩、牌子、红十字
 			bx("c", -3.2, -1.4, 2.98, 3.10, 0.0, 0.95, TRIM)
 			for s: float in [-0.75, 0.75]:

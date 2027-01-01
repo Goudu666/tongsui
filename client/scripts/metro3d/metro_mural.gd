@@ -17,6 +17,69 @@ func paint(what: String) -> void:
 		_: _river_dusk()
 
 
+## 站厅顶上吊着的，和画配一套：河是一队纸船，年画是一群鲤鱼灯，风筝是沙燕。抬头就认得到哪站了。
+## 原点在站厅当中的地面，吊在两米七往上，不挡路，也让开当中那块「进站」的牌子
+const ALOFT := [[1.6, 3.9, 3.05], [3.3, -4.3, 2.95], [4.4, 5.3, 3.20], [6.0, 3.2, 2.85], [6.4, -2.6, 3.15], [7.4, 0.3, 3.00], [2.2, -5.9, 3.25], [5.3, -5.6, 2.90], [-4.2, 3.6, 3.05], [-5.0, -3.7, 3.10], [-2.6, 5.4, 3.20], [-3.0, -5.5, 2.95]]
+
+func aloft(what: String) -> void:
+	for i in ALOFT.size():
+		var q: Array = ALOFT[i]
+		var p := Vector3(q[0], q[2], q[1])
+		var one := _carp_lamp if what == "年画" else _swallow if what == "风筝" else _paper_boat
+		_hang(Transform3D(Basis(Vector3.UP, PI * 0.5 + 0.35 * sin(i * 2.3)), p), func() -> void:
+			rod([Vector3(0, 0.05, 0), Vector3(0, 3.9 - p.y, 0)], 0.006, Color("#6d6672"), 3)
+			one.call(0.95 + 0.17 * (i % 3), i))
+
+
+## 在原点搭一件，搭完挪到位、并进同一批（不能用 at()：那个直接挂在站厅上，换站时拿不下来）
+func _hang(xf: Transform3D, build_it: Callable) -> void:
+	var keep := _st
+	_st = {}
+	build_it.call()
+	var mine := _st
+	_st = keep
+	for key: String in mine:
+		_tool(key).append_from((mine[key] as SurfaceTool).commit(), 0, xf)
+
+
+func _paper_boat(k: float, i: int) -> void:
+	var col: Color = [Color("#f6f1e4"), Color("#8fc3cf"), Color("#f6f1e4"), Color("#e79aa2"), Color("#f2cf7a")][i % 5]
+	for s: float in [1.0, -1.0]:      # 两片船帮往外撇，当中一片尖帆
+		var n := Vector3(0, -0.35, s).normalized()
+		quad("c", Vector3(-0.50, 0.10, s * 0.10) * k, Vector3(0.50, 0.10, s * 0.10) * k, Vector3(0.27, -0.16, 0) * k, Vector3(-0.27, -0.16, 0) * k, n, col)
+		tri("c", Vector3(-0.24, 0.06, s * 0.03) * k, Vector3(0.24, 0.06, s * 0.03) * k, Vector3(0, 0.44, 0) * k, Vector3(0, 0.2, s).normalized(), col.darkened(0.10))
+		rod([Vector3(-0.50, 0.10, s * 0.10) * k, Vector3(0.50, 0.10, s * 0.10) * k], 0.008, col.darkened(0.35), 3)
+
+
+func _carp_lamp(k: float, i: int) -> void:
+	var col: Color = [Color("#e0452f"), Color("#f09a34"), Color("#d93a52")][i % 3]
+	ell(Vector3.ZERO, Vector3(0.40, 0.20, 0.16) * k, col, 12, 8)
+	ell(Vector3(0, -0.05, 0) * k, Vector3(0.36, 0.165, 0.15) * k, Color("#fbe3b0"), 12, 6)
+	for s: float in [1.0, -1.0]:
+		ell(Vector3(0.27, 0.05, s * 0.115) * k, Vector3(0.045, 0.045, 0.02) * k, Color("#fff8e6"), 8, 5)
+		ell(Vector3(0.28, 0.05, s * 0.135) * k, Vector3(0.022, 0.022, 0.012) * k, Color("#2b2a33"), 6, 4)
+		for c in 3:
+			rod([Vector3(0.10 - c * 0.14, 0.14 - 0.02 * c, s * 0.11) * k, Vector3(0.04 - c * 0.14, 0.02, s * 0.165) * k, Vector3(0.10 - c * 0.14, -0.08, s * 0.14) * k], 0.010, Color("#f7cf6a"), 3)
+		tri("c", Vector3(-0.34, 0, s * 0.01) * k, Vector3(-0.80, 0.26, s * 0.01) * k, Vector3(-0.60, 0.0, s * 0.01) * k, Vector3(0, 0, s), col)
+		tri("c", Vector3(-0.34, 0, s * 0.01) * k, Vector3(-0.80, -0.26, s * 0.01) * k, Vector3(-0.60, 0.0, s * 0.01) * k, Vector3(0, 0, s), col)
+		tri("c", Vector3(0.10, 0.17, s * 0.01) * k, Vector3(-0.22, 0.15, s * 0.01) * k, Vector3(-0.16, 0.34, s * 0.01) * k, Vector3(0, 0, s), Color("#f7cf6a"))
+		tri("c", Vector3(0.08, -0.12, s * 0.13) * k, Vector3(-0.08, -0.13, s * 0.13) * k, Vector3(-0.12, -0.30, s * 0.24) * k, Vector3(0, 0, s), Color("#f7cf6a"))
+
+
+func _swallow(k: float, i: int) -> void:
+	var a: Color = [Color("#D9485F"), Color("#2E8B7A"), Color("#e9a63c"), Color("#4a76a8")][i % 4]
+	var dark: Color = [Color("#4A3546"), Color("#2b2a33")][i % 2]
+	var xf := Transform3D(Basis(Vector3.RIGHT, 0.95).scaled(Vector3.ONE * k), Vector3.ZERO)      # 肚皮朝下斜着，站在底下看得见整只
+	var wing := [[-0.72, 0.30], [-0.16, 0.30], [0.16, 0.30], [0.72, 0.30], [0.66, 0.02], [0.14, -0.10], [-0.14, -0.10], [-0.66, 0.02]].map(func(q: Array) -> Vector2: return Vector2(q[0], q[1]))
+	prism(wing, -0.008, 0.008, a, xf)
+	prism([Vector2(-0.13, 0.42), Vector2(0.13, 0.42), Vector2(0.10, -0.25), Vector2(-0.10, -0.25)], -0.014, 0.014, dark, xf)
+	for s: float in [-1.0, 1.0]:
+		prism([Vector2(s * 0.02, -0.20), Vector2(s * 0.11, -0.20), Vector2(s * 0.30, -0.54), Vector2(s * 0.13, -0.48)], -0.010, 0.010, dark, xf)
+		prism(arc(s * 0.42, 0.14, 0.10, 0.10, 12, 0.0, TAU * 11.0 / 12.0), -0.013, 0.013, Color("#f7efdc"), xf)
+		prism(arc(s * 0.42, 0.14, 0.05, 0.05, 10, 0.0, TAU * 0.9), -0.017, 0.017, dark, xf)
+		prism(arc(s * 0.06, 0.34, 0.032, 0.032, 8, 0.0, TAU * 7.0 / 8.0), -0.019, 0.019, Color("#f7efdc"), xf)
+
+
 func _rect(x0: float, x1: float, y0: float, y1: float, col: Color) -> void:
 	_z += 0.0016
 	bx("ceil", x0, x1, y0, y1, _z, _z + 0.001, col)

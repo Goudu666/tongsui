@@ -1,7 +1,7 @@
 extends SceneTree
 ## 全 3D 那片街的截图和账（docs/TOWN3D.md）。
 ##   xvfb-run -a godot --path client -s ../tools/shots/town.gd --resolution 1280x720 -- --spec=某.json --out=某目录 [--phone] [--bare] [--empty] [--count]
-## spec 是一张单子：{"minute": 600, "season": "summer", "weather": "", "shots": [{"name": , "at": [x, y], "yaw": 往东为正的度数, "who": "mei:childhood", "pitch": 5, "high": 米, "back": 米, "minute": , "to": [x, y]}]}
+## spec 是一张单子：{"area": "hepan", "minute": 600, "season": "summer", "weather": "", "shots": [{"name": , "at": [x, y], "yaw": 往东为正的度数, "who": "mei:childhood", "pitch": 5, "high": 米, "back": 米, "minute": , "to": [x, y]}]}
 ## 位置都用总平面图的坐标（y 往北）。写了 to 就朝那一点看。--bare 不放主角，--empty 不放街坊，--count 数哪种料多少面
 
 const Town := preload("res://scripts/town3d/town3d.gd")
@@ -37,6 +37,7 @@ func _run() -> void:
 	var t0 := Time.get_ticks_msec()
 	air.world.add_child(town)
 	air.town = town
+	town.area = str(spec.get("area", "hepan"))
 	town.build_town(str(spec.get("season", "summer")))
 	print("BUILD %d ms, %d 面" % [Time.get_ticks_msec() - t0, town.tris])
 	if OS.get_cmdline_user_args().has("--count"):
@@ -56,7 +57,7 @@ func _run() -> void:
 	if not OS.get_cmdline_user_args().has("--empty"):
 		crowd = preload("res://scripts/town3d/town_folk.gd").new()
 		air.world.add_child(crowd)
-		crowd.settle(str(spec.get("season", "summer")))
+		crowd.settle(str(spec.get("season", "summer")), town.area)
 		for i in 30:
 			for f: Node3D in crowd.people:
 				f.loop_t += 0.05

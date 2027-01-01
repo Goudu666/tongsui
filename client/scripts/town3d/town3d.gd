@@ -1,4 +1,4 @@
-extends "res://scripts/town3d/town_lane.gd"
+extends "res://scripts/town3d/town_garden.gd"
 ## 全 3D 的那片街（docs/TOWN3D.md）。楼、路、墙的位置一律照 data/walk/plan.json（总平面图），这里只管长什么样。
 ## 眼下做细的是大杂院、胡同、门前街。别的楼是大块，占着位置、挡着视线，等轮到再做。
 ##   var town := Town.new(); 父节点.add_child(town); town.build_town("spring")
@@ -11,7 +11,6 @@ const PLAN := "res://data/walk/plan.json"
 ## 城切成十二块，一次只搭一块（plan.json 的「场景」）：搭谁由 area 定，在 build_town() 以前给。离口子 SEEN 米以内的楼和墙也搭成大块，口子外头才有街
 ## 细搭的院子、门前街、胡同都在 hepan 里；别的块铺好了，在 build_town() 里照样认自己的 id
 const SEEN := 24.0
-var area := "hepan"
 
 static func plan(id := "hepan") -> Dictionary:
 	var all: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PLAN))
@@ -33,6 +32,7 @@ func build_town(season := "summer") -> void:
 	_deco.seed = 7
 	look = "teen"
 	_house_mats()
+	_villa_mats()
 	extra_mats["water"] = [0, "#5f7f86", "#000000", Vector2.ONE, 0.9, 0.0, 0.0, 0.0, 0.0]
 	_begin()
 	_ground()
@@ -46,6 +46,8 @@ func build_town(season := "summer") -> void:
 		yard()
 		street()
 		lane()
+	elif area == "yangfang":
+		yangfang()
 	_mural()
 	flush()
 	for mi: MeshInstance3D in find_children("@MeshInstance3D*", "MeshInstance3D", true, false):      # 单个摆的小东西，远了不画
@@ -64,6 +66,8 @@ func _blocks() -> void:
 	var k := 0
 	for one: Dictionary in P0["楼"]:
 		k += 1
+		if area == "yangfang" and str(one["块"]) == area:      # 这一块的每栋都在 town_villa.gd、town_garden.gd 里细搭
+			continue
 		if str(one["名"]) in DONE or str(one["名"]) == "钟楼" or (lot(one).at as Vector3).distance_to(pt([9.2, 15.7])) < 0.5:
 			continue
 		var s := lot(one)
@@ -132,6 +136,9 @@ func _walls() -> void:
 	for w: Dictionary in P0["墙"]:
 		k += 1
 		var a: Array = w["从"]
+		if area == "yangfang" and float(a[0]) < -17.0 and float(a[1]) < 0.0:
+			villa_wall(w, k)
+			continue
 		if a[1] > 14.0:      # 河北边这片是青砖瓦帽，河南边是疙瘩墙
 			fence(a, w["到"], w["高"], ["oldbrick", "oldbrick", "lime"][k % 3], "tile" if float(w["高"]) > 1.9 else "flat", _wall_life.bind(float(w["高"]), k) if absf(float(a[0]) - 8.66) > 0.01 and not in_lane(w) else Callable())
 		else:
@@ -183,6 +190,8 @@ func _ground() -> void:
 	for r_: Dictionary in P0["路"]:
 		var n := str(r_["名"])
 		var key := "lane_ground" if n in ["胡同", "死胡同", "院门道", "早点铺边上", "楼东夹道"] else ("walk" if n in ["门前空地", "花园", "北河沿", "南河沿"] else "tarmac")
+		if area == "yangfang" and n in ["背街", "洋房夹道", "拐下来的坡"]:
+			key = "setts"
 		if n == "铁桥":
 			continue
 		var a: Array = pts[r_["从"]]
@@ -197,8 +206,8 @@ func _ground() -> void:
 			if not kinds.has("walk"):
 				kinds["walk"] = []
 			kinds["walk"].append(road_poly(va - ext * 3.0, vb + ext * 3.0, float(r_["宽"]) + 3.4))
-	var y := {"lane_ground": 0.0, "walk": 0.004, "tarmac": 0.008}
-	for key: String in ["lane_ground", "walk", "tarmac"]:
+	var y := {"lane_ground": 0.0, "walk": 0.004, "tarmac": 0.008, "setts": 0.002}
+	for key: String in ["lane_ground", "setts", "walk", "tarmac"]:
 		for p: PackedVector2Array in kinds.get(key, []):
 			slab(key, p, y[key])
 
@@ -343,7 +352,8 @@ func _far() -> void:
 		var p := Vector3(-20.0, 0, 6.0) + Vector3(cos(a) * 92.0, 0, sin(a) * 78.0)
 		if absf(p.z - 4.0) < 15.0:
 			continue
-		tree(p, 2.6, rng.randf_range(6.5, 9.5), rng.randf_range(2.6, 3.8), "poplar_far", 0.45)
+		var wide := rng.randf_range(2.6, 3.8)
+		tree(p, 2.6, rng.randf_range(6.5, 9.5), wide if area == "hepan" else 2.3 + (wide - 2.6) * 0.5, "poplar_far", 0.45 if area == "hepan" else 0.3)
 
 
 ## 挡视线的盒子：每栋房子一只、高过两米的墙一片。墙后头那一格格的网格、街坊，引擎自己就不画了

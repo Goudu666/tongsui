@@ -434,8 +434,8 @@ func _card(st: SurfaceTool, c: Vector3, n: Vector3, size: float, spin: float) ->
 
 
 ## 一团叶子，四面都有。片子不全贴着球面：歪开三四十度，从哪边看，轮廓上都有片子冲着你
-func puffball(st: SurfaceTool, c: Vector3, r: Vector3, cards: int, size: float) -> void:
-	_core(st, r * 0.84, frame * Transform3D(Basis(), c), 8, 6)
+func puffball(st: SurfaceTool, c: Vector3, r: Vector3, cards: int, size: float, plump := 8) -> void:      # plump：里头那个团子几个棱，叶子密的树 6 个就够
+	_core(st, r * 0.84, frame * Transform3D(Basis(), c), plump, 6 if plump > 6 else 4)
 	for i in cards:
 		var y := 1.0 - 2.0 * (float(i) + 0.5) / cards
 		var a := float(i) * 2.39996 + _deco.randf_range(-0.3, 0.3)

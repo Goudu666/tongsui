@@ -247,7 +247,8 @@ static func off_road(p: Vector2, r: Array) -> float:
 
 
 ## 画好的那几段（大杂院、胡同、门前街）：摆着什么听那边的（town3d 的 solids），这边写的零碎不再放
-const DRESSED := [Rect2(-68.5, 46.0, 23.0, 24.0), Rect2(-31.0, 11.0, 58.0, 24.0), Rect2(-60.0, 23.0, 36.0, 28.5)]
+const DRESSED := [Rect2(-68.5, 46.0, 23.0, 24.0), Rect2(-31.0, 11.0, 58.0, 24.0), Rect2(-60.0, 23.0, 36.0, 28.5),
+	Rect2(-67.5, -73.0, 66.5, 56.5)]      # 小洋楼
 
 static func dressed(p: Vector2) -> bool:
 	return DRESSED.any(func(r: Rect2) -> bool: return r.has_point(p))

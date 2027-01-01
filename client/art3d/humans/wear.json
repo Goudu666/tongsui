@@ -2339,5 +2339,334 @@
   },
   "weave": {},
   "cloth": "qing_young_swim"
+ },
+ "folk_man_now": {
+  "pal": {
+   "top": "#8A8F98",
+   "trim": "#7C828C",
+   "inner": "#F4F1EA",
+   "bottom": "#4A5F82",
+   "paper": "#F2EFE6",
+   "metal": "#B9BEC4",
+   "shoes": "#ECE8DF",
+   "sole": "#F4F1EA"
+  },
+  "weave": {
+   "top": "knit",
+   "trim": "knit",
+   "bottom": "denim"
+  }
+ },
+ "folk_worker_now": {
+  "pal": {
+   "top": "#E9962F",
+   "trim": "#3A3E48",
+   "inner": "#EDE8DC",
+   "paper": "#DDE3E6",
+   "leather": "#E9962F",
+   "ink": "#23252C",
+   "bottom": "#2F333D",
+   "metal": "#B9BEC4",
+   "shoes": "#3A3E48",
+   "sole": "#E4E0D6"
+  },
+  "weave": {}
+ },
+ "folk_woman_now": {
+  "pal": {
+   "top": "#D9CBB0",
+   "trim": "#CDBD9F",
+   "inner": "#F6F3EC",
+   "bottom": "#6F87A8",
+   "shoes": "#F2EFE8",
+   "sole": "#F6F3EC"
+  },
+  "weave": {
+   "top": "knit",
+   "trim": "knit",
+   "bottom": "denim"
+  }
+ },
+ "folk_grandpa_now": {
+  "pal": {
+   "top": "#39455C",
+   "trim": "#2F394D",
+   "inner": "#B7A98E",
+   "leather": "#5A6472",
+   "bottom": "#4C4B50",
+   "shoes": "#4A4C54",
+   "sole": "#E4E0D6"
+  },
+  "weave": {
+   "inner": "check",
+   "bottom": "twill",
+   "leather": "twill"
+  }
+ },
+ "folk_boy_now": {
+  "pal": {
+   "top": "#3F6FB0",
+   "trim": "#2E4F86",
+   "paper": "#F2EFE6",
+   "accent": "#E8B84A",
+   "inner": "#F2EFE6",
+   "bottom": "#2E4F86",
+   "metal": "#B9BEC4",
+   "shoes": "#E9E6DE",
+   "sole": "#F2EFE6",
+   "socks": "#2E4F86",
+   "ink": "#2E4F86"
+  },
+  "weave": {}
+ },
+ "folk_boy_now_winter": {
+  "pal": {
+   "top": "#E8B84A",
+   "trim": "#3F6FB0",
+   "inner": "#F2EFE6",
+   "bottom": "#2E4F86",
+   "shoes": "#E9E6DE",
+   "sole": "#F2EFE6"
+  },
+  "weave": {}
+ },
+ "folk_girl_now": {
+  "pal": {
+   "top": "#3F6FB0",
+   "trim": "#2E4F86",
+   "paper": "#F2EFE6",
+   "accent": "#E8B84A",
+   "inner": "#F2EFE6",
+   "bottom": "#2E4F86",
+   "metal": "#B9BEC4",
+   "shoes": "#E9E6DE",
+   "sole": "#F2EFE6",
+   "socks": "#2E4F86",
+   "ink": "#2E4F86"
+  },
+  "weave": {},
+  "cloth": "folk_boy_now"
+ },
+ "folk_girl_now_winter": {
+  "pal": {
+   "top": "#B79AD0",
+   "trim": "#8C6EA8",
+   "inner": "#F2EFE6",
+   "accent": "#E8B84A",
+   "bottom": "#2E4F86",
+   "shoes": "#E9E6DE",
+   "sole": "#F2EFE6"
+  },
+  "weave": {},
+  "cloth": "folk_boy_now_winter"
+ },
+ "folk_aunt_now": {
+  "pal": {
+   "top": "#4A7FC0",
+   "trim": "#DCE4EA",
+   "inner": "#EFE8DA",
+   "accent": "#E3A63C",
+   "bottom": "#35363F",
+   "shoes": "#8E93A0",
+   "sole": "#F2EFE8"
+  },
+  "weave": {
+   "accent": "print",
+   "bottom": "twill"
+  }
+ },
+ "folk_aunt_now_winter": {
+  "pal": {
+   "top": "#7A62B0",
+   "trim": "#6A539E",
+   "inner": "#EFE8DA",
+   "accent": "#E6DCC4",
+   "bottom": "#35363F",
+   "shoes": "#8E93A0",
+   "sole": "#F2EFE8"
+  },
+  "weave": {
+   "accent": "knit",
+   "inner": "knit",
+   "bottom": "twill"
+  }
+ },
+ "folk_grandpa_now_winter": {
+  "pal": {
+   "top": "#3A3F4A",
+   "trim": "#31353F",
+   "inner": "#8C7A62",
+   "leather": "#5A6472",
+   "bottom": "#4C4B50",
+   "shoes": "#4A4C54",
+   "sole": "#E4E0D6"
+  },
+  "weave": {
+   "inner": "knit",
+   "bottom": "twill",
+   "leather": "twill"
+  }
+ },
+ "folk_granny_now": {
+  "pal": {
+   "top": "#7B5C94",
+   "trim": "#5E4574",
+   "inner": "#D9CFDC",
+   "accent": "#E6DCC4",
+   "bottom": "#38363F",
+   "shoes": "#3A3840",
+   "sole": "#E4DDCE"
+  },
+  "weave": {
+   "inner": "floral",
+   "accent": "print",
+   "shoes": "wool"
+  }
+ },
+ "folk_man_now_summer": {
+  "pal": {
+   "top": "#E9E6DE",
+   "accent": "#4A5F82",
+   "bottom": "#5E6654",
+   "shoes": "#ECE8DF",
+   "sole": "#F4F1EA",
+   "socks": "#F2EFE8",
+   "inner": "#E9E6DE"
+  },
+  "weave": {
+   "bottom": "twill"
+  }
+ },
+ "folk_man_now_winter": {
+  "pal": {
+   "top": "#3C4352",
+   "trim": "#343A48",
+   "inner": "#8A8F98",
+   "bottom": "#3E4E6C",
+   "shoes": "#ECE8DF",
+   "sole": "#F4F1EA"
+  },
+  "weave": {
+   "inner": "knit",
+   "bottom": "denim"
+  }
+ },
+ "folk_uncle_now_summer": {
+  "pal": {
+   "top": "#DDE0DE",
+   "trim": "#DDE0DE",
+   "accent": "#56708E",
+   "inner": "#EFE8DA",
+   "paper": "#F2EFE6",
+   "bottom": "#3A3C46",
+   "shoes": "#3A2C26",
+   "sole": "#1C1719"
+  },
+  "weave": {
+   "top": "knit",
+   "trim": "knit",
+   "bottom": "wool",
+   "shoes": "leather"
+  }
+ },
+ "folk_uncle_now": {
+  "pal": {
+   "top": "#4E5A70",
+   "trim": "#434E63",
+   "inner": "#D8DAD6",
+   "accent": "#7A8797",
+   "bottom": "#33353F",
+   "metal": "#B9BEC4",
+   "shoes": "#3A2C26",
+   "sole": "#1C1719"
+  },
+  "weave": {
+   "top": "twill",
+   "trim": "twill",
+   "inner": "knit",
+   "bottom": "wool",
+   "shoes": "leather"
+  }
+ },
+ "folk_woman_now_summer": {
+  "pal": {
+   "top": "#CFE0EA",
+   "trim": "#CFE0EA",
+   "inner": "#F6F3EC",
+   "paper": "#F6F3EC",
+   "bottom": "#E4DBC8",
+   "shoes": "#F2EFE8",
+   "sole": "#F6F3EC"
+  },
+  "weave": {
+   "top": "pin",
+   "trim": "pin"
+  }
+ },
+ "folk_woman_now_winter": {
+  "pal": {
+   "top": "#E6DFD2",
+   "trim": "#DAD1C0",
+   "inner": "#F6F3EC",
+   "accent": "#A7B4C2",
+   "extra": "#C9B79E",
+   "bottom": "#3E4E6C",
+   "shoes": "#6A5444",
+   "sole": "#2A211C"
+  },
+  "weave": {
+   "inner": "knit",
+   "accent": "knit",
+   "bottom": "denim",
+   "shoes": "leather"
+  }
+ },
+ "folk_worker_now_summer": {
+  "pal": {
+   "top": "#E9962F",
+   "trim": "#3A3E48",
+   "inner": "#EDE8DC",
+   "paper": "#DDE3E6",
+   "leather": "#E9962F",
+   "ink": "#23252C",
+   "bottom": "#2F333D",
+   "shoes": "#3A3E48",
+   "sole": "#E4E0D6"
+  },
+  "weave": {}
+ },
+ "folk_grandpa_now_summer": {
+  "pal": {
+   "top": "#A9B7BE",
+   "trim": "#4F5D6C",
+   "inner": "#EFE8DA",
+   "leather": "#5A6472",
+   "paper": "#F2EFE6",
+   "bottom": "#6A675F",
+   "shoes": "#4A4C54",
+   "sole": "#E4E0D6"
+  },
+  "weave": {
+   "top": "knit",
+   "trim": "knit",
+   "bottom": "twill",
+   "leather": "twill"
+  }
+ },
+ "folk_aunt_now_summer": {
+  "pal": {
+   "top": "#8C6BB8",
+   "trim": "#8C6BB8",
+   "accent": "#E8B84A",
+   "inner": "#EFE8DA",
+   "paper": "#F4F1EA",
+   "bottom": "#ECE8DE",
+   "shoes": "#F2EFE8",
+   "sole": "#F2EFE8"
+  },
+  "weave": {
+   "top": "knit",
+   "trim": "knit"
+  }
  }
 }

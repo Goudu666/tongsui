@@ -122,6 +122,7 @@ const Carry := preload("res://scripts/world3d/carry3d.gd")
 const Acting := preload("res://scripts/world3d/acting3d.gd")
 const Life := preload("res://scripts/world3d/life3d.gd")
 const Street := preload("res://scripts/world3d/street_acts3d.gd")
+const Now := preload("res://scripts/world3d/now_acts3d.gd")
 const Aware := preload("res://scripts/world3d/aware3d.gd")
 const ActingChild := preload("res://scripts/world3d/acting_child3d.gd")
 const ActingTeen := preload("res://scripts/world3d/acting_teen3d.gd")
@@ -304,6 +305,10 @@ func animate(delta: float) -> void:
 	_spring(p, delta)
 	var h: Node3D = j.hips
 	h.position = Vector3(float(_pose.get("x", 0.0)), _hip_y + float(_pose.get("y", 0.0)), float(_pose.get("z", 0.0)))
+	# 站着换重心正好碰上换一出戏：两条腿对调，胯和膝盖各走各的，半道上脚会扎进地里一厘多。胯跟着抬一点，脚底不下地
+	if _state.begins_with("em:") and not p.has("lay"):
+		var low := minf(_rel(j.an_l).origin.y, _rel(j.an_r).origin.y) - float(_spec.ankle)
+		h.position.y += maxf(0.0, -low - 0.004)
 	_turn(delta, want)
 	(j.root as Node3D).rotation.y = _yaw + float(p.get("spin", 0.0))
 	_afloat(p)
@@ -3023,6 +3028,8 @@ func _pose_loop(p: Dictionary, lp: String, face_dir: int) -> void:
 			p.brow_knit = 0.15
 		"cut", "scrub", "pour":
 			Street.play(self, p, lp, t, home)
+		"scroll", "ring", "selfie", "film", "haul", "rider":
+			Now.play(self, p, lp, t, home)
 		"kick":
 			_pose_kick(p, t)
 		"pass":

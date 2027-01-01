@@ -39,7 +39,7 @@ func _folk(id: String) -> void:
 
 ## 这一串脚本共用一个命名空间：后一份的函数和前一份同名，前一份会被悄悄顶掉。只有底子里留着给人改的、或者喊了 super 的才许同名
 func _names() -> void:
-	var base := ["town_kit.gd", "town_house.gd", "town_base.gd", "town_bits.gd"]
+	var base := ["town_kit.gd", "town_house.gd", "town_base.gd", "town_year.gd", "town_bits.gd"]
 	var find := RegEx.create_from_string("(?m)^(?:static )?func (\\w+)")
 	var seen := {}
 	var one: Script = Town
@@ -131,12 +131,13 @@ func _taken(town: Node3D, p: Vector3) -> bool:
 
 
 ## 一块里头
-func _area(id: String) -> void:
+func _area(id: String, era := "old") -> void:
 	var plan := Town.plan(id)
 	for n: String in Town.MINE[id]:
 		check((plan["楼"] as Array).any(func(b: Dictionary) -> bool: return b["名"] == n), "细搭的「%s」在总平面图里找不到" % n)
 	var town := Town.new()
 	town.area = id
+	town.era = era
 	root.add_child(town)
 	town.build_town("summer")
 	check(town.tris > 200000 and town.tris < TRIS, "整片街 %d 面，该在二十万到 %d 之间" % [town.tris, TRIS])

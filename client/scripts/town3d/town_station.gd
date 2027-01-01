@@ -100,13 +100,23 @@ func _station_face(h: float) -> void:
 	# 站名：三个大红字立在檐口上头，夜里亮
 	for k in 3:
 		var x := -2.3 + k * 2.3
-		bx("enamel", x - 0.66, x + 0.66, 7.98, 9.0, 0.06, 0.10, Color("#f4e7c6"))
-		words("河口站"[k], Vector3(x, 8.5, 0.13), 0.0170, Color("#c9352c"), 120.0)
+		if era == "now":      # 现在一个字一只红灯箱，字是白的
+			_lit_mats()
+			bx("shiny", x - 0.74, x + 0.74, 7.94, 9.06, 0.06, 0.22, Color("#b4babd"))
+			bx("metro_lit", x - 0.68, x + 0.68, 8.0, 9.0, 0.22, 0.23, Color("#d8352c"))
+			halo(Vector3(x, 8.5, 0.6), 1.2, Color(1.0, 0.36, 0.30), 0.4)
+			words("河口站"[k], Vector3(x, 8.5, 0.26), 0.0170, Color("#fffaf0"), 140.0).shaded = false
+		else:
+			bx("enamel", x - 0.66, x + 0.66, 7.98, 9.0, 0.06, 0.10, Color("#f4e7c6"))
+			words("河口站"[k], Vector3(x, 8.5, 0.13), 0.0170, Color("#c9352c"), 120.0)
 	_station_hall()
 	# 挑出来的大雨棚，底下一溜灯
 	bx("concrete", -5.2, 5.2, 3.42, 3.62, 0.0, 2.5)
 	bx("enamel", -5.25, 5.25, 3.36, 3.72, 2.5, 2.58, WORKS_RED)
-	words("团 结 · 文 明 · 平 安 到 家", Vector3(0, 3.54, 2.60), 0.0052, Color("#ffe9b0"), 50.0)
+	if era == "now":
+		_led(Vector3(0, 3.54, 2.68), 9.6, 0.34, "团结　文明　平安到家　进站请提前准备好车票和身份证　", 0.0056, Color("#ff6a4a"))
+	else:
+		words("团 结 · 文 明 · 平 安 到 家", Vector3(0, 3.54, 2.60), 0.0052, Color("#ffe9b0"), 50.0)
 	for x: float in [-4.9, -1.9, 1.9, 4.9]:
 		lathe(Vector3(x, 0.0, 2.2), [[0.19, 0.0], [0.19, 0.18], [0.12, 0.26], [0.10, 3.15], [0.18, 3.42]], Color("#4f7a6c"), 12, "enamel")
 		solid(x - 0.18, x + 0.18, 2.02, 2.38, 3.4)
@@ -157,6 +167,9 @@ func _station_hall() -> void:
 ## 车次牌：一排排翻牌子，红字是晚点
 func _board_trains() -> void:
 	at(Vector3(-3.35, 0, 0.06), 0.0, func() -> void:
+		if era == "now":
+			_board_lit()
+			return
 		bx("wood", -1.45, 1.45, 1.15, 3.20, 0.0, 0.10)
 		bx("enamel", -1.38, 1.38, 2.84, 3.13, 0.10, 0.13, Color("#2f6b4c"))
 		words("旅 客 列 车 到 开 时 刻", Vector3(0, 2.985, 0.14), 0.0042, Color("#ffe9a8"), 30.0)
@@ -171,6 +184,22 @@ func _board_trains() -> void:
 					bx("flat", x - w * 0.5, x + w * 0.5, y - 0.004, y + 0.004, 0.106, 0.108, Color("#4a4f58"))
 				words(rows[k][j], Vector3(x, y, 0.112), 0.0034, Color("#f0554a") if rows[k][j] == "晚点" else (Color("#ffd66a") if k > 0 else Color("#f4eee1")), 16.0)
 		bx("lamp", -1.3, 1.3, 3.22, 3.26, 0.06, 0.16, Color("#fff0cc")))
+
+
+## 现在的车次屏：一整块黑屏，绿字红字自己亮
+func _board_lit() -> void:
+	_lit_mats()
+	bx("c", -1.50, 1.50, 1.12, 3.24, 0.0, 0.10, Color("#2f343a"))
+	bx("metro_lit", -1.42, 1.42, 1.20, 3.16, 0.10, 0.105, Color("#0d1416"))
+	bx("metro_lit", -1.42, 1.42, 2.86, 3.16, 0.105, 0.108, Color("#1f5f9a"))
+	words("出 发", Vector3(0, 3.01, 0.13), 0.0050, Color("#fffaf0"), 34.0).shaded = false
+	var rows := [["G16", "北京", "7:42", "检票"], ["D371", "山海关", "9:05", "正点"], ["C528", "海边", "10:18", "正点"], ["G45", "上海", "13:30", "正点"], ["K27", "北方", "16:20", "晚点"], ["D283", "老家", "19:55", "正点"]]
+	for k in 6:
+		var y := 2.66 - k * 0.255
+		if k % 2 == 0:
+			bx("metro_lit", -1.42, 1.42, y - 0.125, y + 0.125, 0.105, 0.107, Color("#17262a"))
+		for j in 4:
+			words(rows[k][j], Vector3([-1.05, -0.32, 0.45, 1.05][j], y, 0.12), 0.0036, Color("#ff5f4a") if rows[k][3] == "晚点" and j == 3 else (Color("#7fe08a") if j == 3 else Color("#ffc46a")), 24.0).shaded = false
 
 
 ## 售票窗口：两扇小拱窗，里头亮着灯，铁栏杆，外头一道扶手把队伍隔开
@@ -430,7 +459,7 @@ func _coach6(x0: float, x1: float, to: String) -> void:
 func _square_front() -> void:
 	slab("walk", PackedVector2Array([Vector2(112.2, -30.8), Vector2(131.9, -30.8), Vector2(131.9, -8.2), Vector2(112.2, -8.2)]), 0.008)
 	# 地铁口：从广场南墙根起来，朝北
-	Mouth.build(self, pt([115.6, 12.5]), PI, {"名": "火车", "字": "C", "色": "#E5264A", "深": 4.0})
+	Mouth.build(self, pt([115.6, 12.5]), PI, {"名": "火车站", "字": "C", "色": "#E5264A", "深": 4.0})
 	# 茶叶蛋炉子
 	at(pt([116.9, 16.7]), 0.0, _egg_stove)
 	# 行李堆
@@ -580,13 +609,15 @@ func _coach_stop() -> void:
 ## 跑乡下的中巴：奶白身子两道红，车顶架子上捆着行李。车门朝广场
 func _mini_coach() -> void:
 	var x := 2.75
-	bx("enamel", -x, x, 0.36, 1.15, -1.95, 0.0, Color("#f2ead6"))
-	bx("enamel", -x + 0.05, x - 0.18, 1.15, 2.15, -1.90, -0.05, Color("#f2ead6"))
-	bx("enamel", -x - 0.02, x - 0.10, 2.15, 2.34, -1.95, 0.0, Color("#f2ead6"))
-	bx("flat", -x, x, 0.62, 0.86, 0.0, 0.012, Color("#c9473c"))
-	bx("flat", -x, x, 0.92, 0.97, 0.0, 0.012, Color("#c9473c"))
+	var body: Color = pick({"old": Color("#f2ead6"), "now": Color("#f4f6f5")})
+	var line: Color = pick({"old": Color("#c9473c"), "now": Color("#2f7fb8")})      # 现在是白身子两道蓝，行李搁肚子底下
+	bx("enamel", -x, x, 0.36, 1.15, -1.95, 0.0, body)
+	bx("enamel", -x + 0.05, x - 0.18, 1.15, 2.15, -1.90, -0.05, body)
+	bx("enamel", -x - 0.02, x - 0.10, 2.15, 2.34, -1.95, 0.0, body)
+	bx("flat", -x, x, 0.62, 0.86, 0.0, 0.012, line)
+	bx("flat", -x, x, 0.92, 0.97, 0.0, 0.012, line)
 	for s: float in [-x - 0.005, x + 0.005]:
-		bx("flat", s - 0.006, s + 0.006, 0.62, 0.86, -1.95, 0.0, Color("#c9473c"))
+		bx("flat", s - 0.006, s + 0.006, 0.62, 0.86, -1.95, 0.0, line)
 	for k in 5:
 		if k == 3:
 			continue
@@ -605,7 +636,7 @@ func _mini_coach() -> void:
 		ell(Vector3(x + 0.01, 0.78, z), Vector3(0.05, 0.13, 0.13), Color("#fff2cf"), 10, 6, "lamp")
 		bx("c", -x - 0.02, -x, 0.66, 0.90, z - 0.10, z + 0.10, Color("#c9352c"))
 	bx("c", x - 0.02, x + 0.10, 0.34, 0.50, -1.9, -0.05, Color("#8f9698"))
-	bx("enamel", x - 0.16, x - 0.13, 2.16, 2.34, -1.5, -0.45, Color("#c9473c"))
+	bx("enamel", x - 0.16, x - 0.13, 2.16, 2.34, -1.5, -0.45, line)
 	at(Vector3(x - 0.12, 2.25, -0.975), PI * 0.5, func() -> void: words("河口 — 老家", Vector3.ZERO, 0.0036, Color("#fff3d0"), 26.0))
 	words("招手即停", Vector3(-1.1, 0.74, 0.02), 0.0044, Color("#f8f4e8"), 26.0)
 	for u: float in [-1.85, 1.75]:
@@ -613,6 +644,10 @@ func _mini_coach() -> void:
 			at(Vector3(u, 0.34, z), 0.0, func() -> void:
 				prism(arc(0, 0, 0.34, 0.34, 14, 0.0, TAU - 0.4), -0.08, 0.08, Color("#26252a"))
 				prism(arc(0, 0, 0.17, 0.17, 12, 0.0, TAU - 0.4), 0.08, 0.10, Color("#b9bfc2")))
+	if era == "now":      # 车顶上只有一只空调
+		bx("enamel", -1.3, 0.5, 2.34, 2.52, -1.5, -0.45, body.darkened(0.08))
+		solid(-x - 0.05, x + 0.1, -2.0, 0.05, 2.8)
+		return
 	# 车顶行李
 	for z: float in [-1.7, -0.25]:
 		rod([Vector3(-2.3, 2.52, z), Vector3(1.9, 2.52, z)], 0.02, IRON, 4)

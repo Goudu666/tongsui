@@ -189,6 +189,8 @@ func _bank_wall() -> void:
 
 ## 公交站牌：一根杆、一块圆牌、一张站名表、一条长凳、一片小铁皮檐
 func _bus_stop(name_: String, line: String, stops: String) -> void:
+	if era == "now":
+		return _bus_stop_now(name_, line, stops)
 	pole(Vector3(-1.5, 0, 0.5), 0.04, 2.9, Color("#4c7391"), 0.04, 8)
 	solid(-1.65, -1.35, 0.35, 0.65, 2.8)
 	for s: float in [1.0, -1.0]:
@@ -211,6 +213,38 @@ func _bus_stop(name_: String, line: String, stops: String) -> void:
 	solid(-0.7, 1.3, 0.2, 0.65, 0.5)
 	bx("lime", -0.5, 1.1, 1.25, 1.95, 0.0, 0.012)
 	words("先下后上", Vector3(0.3, 1.60, 0.02), 0.0070, Color("#3f7463"), 40.0)
+
+
+## 现在的公交站：钢架玻璃顶，一头一只亮着的灯箱，长凳还在老地方
+func _bus_stop_now(name_: String, line: String, stops: String) -> void:
+	_lit_mats()
+	var steel := Color("#59636b")
+	for x: float in [-0.9, 1.5]:
+		bx("c", x - 0.05, x + 0.05, 0.0, 2.5, 0.90, 1.0, steel)
+		solid(x - 0.06, x + 0.06, 0.89, 1.01, 2.3)
+	bx("c", -1.15, 1.75, 2.48, 2.60, 0.0, 1.15, steel)
+	bx("metro_lit", -1.05, 1.65, 2.455, 2.48, 0.35, 0.45, Color("#f4fbff"))
+	bx("metro_lit", -1.15, 1.75, 2.62, 2.92, 1.02, 1.06, Color("#2f6fae"))      # 檐口上的站名
+	words("%s　%s" % [name_, line.get_slice("　", 0)], Vector3(0.3, 2.77, 1.08), 0.0054, Color("#fffaf0"), 60.0).shaded = false
+	bench_at(Vector3(0.3, 0, 0.42), 0.0, 1.9, 0.44, Color("#8a9298"))
+	solid(-0.7, 1.3, 0.2, 0.65, 0.5)
+	bx("shiny", -0.75, 1.35, 0.95, 2.25, 0.02, 0.06, Color("#b4babd"))      # 背板上的线路图
+	bx("metro_lit", -0.70, 1.30, 1.0, 2.20, 0.06, 0.064, Color("#e9ecea"))
+	bx("flat", -0.60, 1.20, 1.86, 1.89, 0.064, 0.068, Color("#2E8B7A"))
+	words(stops.replace("　", "  ·  "), Vector3(0.3, 2.03, 0.08), 0.0024, Color("#3a3440"), 14.0)
+	for k in 7:
+		_disc("flat", Vector3(-0.6 + k * 0.3, 1.875, 0.07), 0.035, Color("#D9485F") if k == 3 else Color("#2E8B7A"), 10)
+	words("先下后上", Vector3(0.3, 1.40, 0.08), 0.0062, Color("#3f7463"), 40.0)
+	at(Vector3(-1.5, 0, 0.5), 0.0, func() -> void:      # 灯箱：青梅汽水
+		bx("c", -0.10, 0.10, 0.0, 2.35, -0.42, 0.42, steel)
+		for s: float in [-1.0, 1.0]:
+			at(Vector3.ZERO, PI * 0.5 * s, func() -> void:
+				bx("metro_lit", -0.37, 0.37, 0.45, 2.25, 0.10, 0.105, Color("#8fd6c0"))
+				bx("metro_lit", -0.13, 0.13, 0.65, 1.35, 0.105, 0.108, Color("#3f9a72"))
+				bx("metro_lit", -0.05, 0.05, 1.35, 1.62, 0.105, 0.108, Color("#3f9a72"))
+				bx("metro_lit", -0.13, 0.13, 0.82, 1.10, 0.108, 0.110, Color("#fff6df"))
+				words("青梅汽水", Vector3(0, 1.92, 0.12), 0.0040, Color("#c9352c"), 40.0).shaded = false)
+		solid(-0.15, 0.15, -0.15, 0.15, 2.8))
 
 
 ## 卖渔具的挑子：靠墙一架竹竿，鱼漂、网抄子、一桶活食，牌子

@@ -189,7 +189,7 @@ func _tongzi_yard() -> void:
 		cyl("stone", pt([q[0], q[1]], 0.34), 0.92, 0.92, 0.07, 14)
 		solids.append([pt([q[0], q[1]]), Vector2(0.8, 0.8), 0.0, 0.45])
 	street_light(pt([136.2, 47.5]), PI, 4.6)
-	_wire(pt([TZ_X + 2.0, 47.0], 9.6), pt([128.4, 54.5], 6.0), 0.3)
+	drop_wire(pt([TZ_X + 2.0, 47.0], 9.6), pt([128.4, 54.5], 6.0), 0.3)
 	# 楼根底下：停着的车、几盆花、一只小三轮
 	at(pt([131.6, 47.3]), PI, func() -> void:
 		for k in 4:

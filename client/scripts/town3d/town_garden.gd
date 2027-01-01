@@ -83,8 +83,8 @@ func villa_wall(w: Dictionary, k: int) -> void:
 			if run > 0.9:
 				railing(Vector3(-half, 0.5, 0), Vector3(half, 0.5, 0), h - 0.45, GATE_IRON, 0.17, true)
 			for s: float in ([-1.0, 1.0] if run > 1.6 else []):      # 拐角上的零碎短墙不再各立两个垛子
-				bx("liugang", s * half - 0.17, s * half + 0.17, 0.0, h + 0.14, -0.17, 0.17)
-				bx("c", s * half - 0.22, s * half + 0.22, h + 0.14, h + 0.24, -0.22, 0.22, CAP)
+				bx("liugang", s * half - 0.17, s * half + 0.17, 0.0, h + 0.20, -0.17, 0.17)
+				bx("c", s * half - 0.22, s * half + 0.22, h + 0.20, h + 0.30, -0.22, 0.22, CAP)      # 比栏杆尖高，尖不从帽子里戳出来
 			return
 		var inside := mid.x > -62.3 and mid.x < -31.0 and mid.z > 46.5 and mid.z < 73.2      # 花园那一圈
 		var key := "cream" if inside else ("liugang" if mid.x < -65.0 else ("redbrick" if k % 3 == 1 and mid.x > -50.0 else "chalkwall"))
@@ -137,7 +137,9 @@ func _garden_gate() -> void:
 			for y: float in [0.9, 1.7, 2.5]:
 				bx("c", x - 0.37, x + 0.37, y, y + 0.06, -0.37, 0.37, CAP)
 			bx("c", x - 0.44, x + 0.44, 3.0, 3.14, -0.44, 0.44, TRIM)
-			lathe(Vector3(x, 3.14, 0), [[0.16, 0.0], [0.10, 0.10], [0.22, 0.28], [0.24, 0.44], [0.12, 0.62], [0.0, 0.64]], Color("#fff1cf"), 10, "glow")
+			lathe(Vector3(x, 3.14, 0), [[0.17, 0.0], [0.17, 0.05], [0.09, 0.08], [0.09, 0.14], [0.13, 0.16]], GATE_IRON, 14)
+			lathe(Vector3(x, 3.14, 0), [[0.10, 0.16], [0.19, 0.21], [0.245, 0.31], [0.25, 0.41], [0.21, 0.52], [0.12, 0.59], [0.0, 0.61]], Color("#fff1cf"), 18, "glow")
+			at(Vector3(x, 0, 0), 0.0, func() -> void: Sheet.ring(self, "garland", 0.69, 0.69, 2.58, 0.36, Color("#efe6d2")))
 			_add_lamp(Vector3(x, 3.0, 0.9), Color(1.0, 0.80, 0.52), 6.5, 1.2)
 			solid(x - 0.4, x + 0.4, -0.4, 0.4, 3.0)
 			# 两扇铁门往里敞着，当中一个圆花

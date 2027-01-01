@@ -119,11 +119,8 @@ func _tracery(i: int) -> void:
 	var turn := PI / seg if kind == 2 else 0.0
 	prism(arc(0, 0, rx + 0.07, ry + 0.07, seg, turn, turn + TAU * (1.0 - 1.0 / (seg + 1))), 0.12, 0.15, Color("#8b8f8c"))
 	prism(arc(0, 0, rx, ry, seg, turn, turn + TAU * (1.0 - 1.0 / (seg + 1))), 0.15, 0.156, Color("#3d5a4c"), Transform3D.IDENTITY, "flat")
-	for q in 3:
-		r(Vector3(0, 0, 0.165), Vector3(rx * 1.84, 0.032, 0.015), 0.0, 0.0, PI * q / 3.0 + 0.26, CAP)
-	for e: float in [-0.5, 0.5]:
-		bx("c", -rx * 0.84, rx * 0.84, e * ry - 0.014, e * ry + 0.014, 0.158, 0.172, CAP)
-		bx("c", e * rx - 0.014, e * rx + 0.014, -ry * 0.84, ry * 0.84, 0.158, 0.172, CAP)
+	Sheet.pane(self, ["grille_c", "grille_b", "grille_a", "grille_d"][kind], Vector3(0, 0, 0.158), rx, ry, seg, turn, CAP)
+	prism(arc(0, 0, rx + 0.075, ry + 0.075, seg, turn, turn + TAU * (1.0 - 1.0 / (seg + 1))), 0.118, 0.122, Color("#5f6462"))
 
 
 func _wall_rose(h: float, half: float) -> void:
@@ -306,6 +303,12 @@ func _elephant() -> void:
 			ell(Vector3(s * 0.45, 2.02, 2.15), Vector3.ONE * 0.026, Color.WHITE, 5, 3, "flat")
 			rod([Vector3(s * 0.42, 1.52, 2.06), Vector3(s * 0.47, 1.36, 2.30), Vector3(s * 0.45, 1.36, 2.52)], 0.055, Color("#f6f2e6"), 6)
 			bc("flat", Vector3(s * 0.45, 2.14, 2.06), Vector3(0.20, 0.025, 0.02), s * 0.3, 0.0, gd.darkened(0.3))
+		for q: Array in [[-0.95, 0.62], [-1.28, 1.02], [0.86, 0.72]]:      # 肚子上孩子们拿彩瓷片嵌的花
+			for s: float in [-1.0, 1.0]:
+				var e := 1.0 - pow((float(q[0]) + 0.05) / 1.62, 2.0)
+				var y := 1.42 - float(q[1]) * 0.36
+				var x := 0.88 * sqrt(maxf(0.02, e - pow((y - 1.42) / 0.66, 2.0)))
+				Sheet.bloom(self, Vector3(s * (x + 0.03), y, q[0]), 0.13, [Color("#d9485f"), Color("#3f8fb0"), Color("#e9a13b")][int(absf(float(q[0])) * 10.0) % 3], Vector3(s, -0.1, float(q[0]) * 0.5))
 		# 鼻子：从头顶往下的滑道，两边有帮
 		var line := PackedVector3Array()
 		for k in 11:
@@ -334,17 +337,22 @@ func _elephant() -> void:
 				var z0 := -0.78 + k * 0.26
 				var a0 := 0.18
 				var pts: Array = []
+				var far: Array = []
 				for j in 5:
 					var e := a0 + j * 0.27
-					var bulge := sqrt(maxf(0.1, 1.0 - pow((z0 + 0.13 + 0.05) / 1.62, 2.0)))
-					pts.append(Vector3(s * sin(e) * 0.93 * bulge, 1.42 + cos(e) * 0.71 * bulge, z0))
+					for zz: float in [z0, z0 + 0.26]:
+						var bulge := sqrt(maxf(0.1, 1.0 - pow((zz + 0.05) / 1.62, 2.0))) + 0.02
+						(pts if zz == z0 else far).append(Vector3(s * sin(e) * 0.93 * bulge, 1.42 + cos(e) * 0.71 * bulge, zz))
 				for j in 4:
 					var n := Vector3(s * sin(a0 + j * 0.27 + 0.13), cos(a0 + j * 0.27 + 0.13), 0)
 					var col := Color("#3f78b0") if k > 0 and k < 5 and j < 3 else Color("#c9473c")
 					if k in [2, 3] and j == 1:
 						col = Color("#f2c84e")
-					quad("c", pts[j], pts[j + 1], (pts[j + 1] as Vector3) + Vector3(0, 0, 0.26), (pts[j] as Vector3) + Vector3(0, 0, 0.26), n, col)
+					quad("c", pts[j], pts[j + 1], far[j + 1], far[j], n, col)
 				rod([pts[4], (pts[4] as Vector3) + Vector3(0, -0.13, 0)], 0.02, FAIR_GOLD, 4)
+				if k in [1, 3, 5]:      # 毯子上绣的花
+					var at_: Vector3 = ((pts[2] as Vector3) + (pts[3] as Vector3)) * 0.5
+					Sheet.bloom(self, at_ + Vector3(s * 0.03, 0.01, 0), 0.11, [Color("#f4e6c4"), Color("#e7a0ae"), Color("#f2c84e")][k / 2], Vector3(s, 0.45, 0))
 		bx("c", -0.34, 0.34, 2.06, 2.14, -1.10, 1.30, gd)      # 背上走的一条平台
 		for s: float in [-1.0, 1.0]:
 			rod([Vector3(s * 0.40, 2.06, -1.15), Vector3(s * 0.42, 2.72, -1.10), Vector3(s * 0.42, 2.72, 0.55), Vector3(s * 0.40, 2.2, 1.1)], 0.028, Color("#d9485f"), 6)
@@ -409,6 +417,11 @@ func _giraffe() -> void:
 		for s: float in [-0.16, 0.0]:
 			rod([Vector3(s, 2.30, 0), Vector3(s, 2.46, 0)], 0.018, Color("#a5713f"), 5)
 			ell(Vector3(s, 2.49, 0), Vector3.ONE * 0.04, Color("#7c4a34"), 6, 4)
+		for k in 9:      # 脖子后头一排鬃毛
+			ell(Vector3(-0.255 - 0.012 * (k % 2), 1.02 + k * 0.125, -0.01), Vector3(0.05, 0.075, 0.03), Color("#8d5631"), 7, 4)
+		ell(Vector3(-0.20, 2.30, 0.0), Vector3(0.11, 0.045, 0.03), Color("#e0a93c"), 8, 4)
+		ell(Vector3(0.31, 2.13, 0.03), Vector3(0.05, 0.045, 0.02), Color("#f7dc92"), 8, 4)
+		Sheet.bloom(self, Vector3(0.40, 2.10, 0.05), 0.07, Color("#d9485f"), Vector3.BACK)
 		ell(Vector3(0.05, 2.20, 0.035), Vector3(0.035, 0.045, 0.01), Color("#2b2a33"), 7, 4, "flat")
 		r(Vector3(0.26, 2.08, 0.034), Vector3(0.12, 0.016, 0.006), 0.0, 0.0, 0.25, Color("#a63f4e"), "flat")
 		for q: Array in [[-0.28, 0.34, 0.09], [-0.04, 0.50, 0.10], [0.18, 0.28, 0.08], [-0.30, 0.64, 0.06], [-0.19, 1.14, 0.055], [-0.20, 1.46, 0.05], [-0.18, 1.76, 0.05]]:
@@ -419,7 +432,7 @@ func _giraffe() -> void:
 		bx("flat", -0.10, 0.02, 1.53, 1.56, 0.028, 0.031, Color("#d9485f"))
 		for f: Array in [["1.2", 1.55], ["1.0", 1.30], ["1.4", 1.80]]:
 			words(f[0], Vector3(0.10, f[1], 0.04), 0.0022, Color("#a63f4e"), 12.0)
-		board(pick({"old": "过了红线 要买票", "now": "看看又高了没"}), 0.62, 1.62, 0.66, 0.24, -0.03, Color("#f2ecdd"), Color("#a63f4e"), 0.0026, GREEN)
+		board(pick({"old": "过了红线 要买票", "now": "看看又高了没"}), 0.66, 1.62, 0.74, 0.24, -0.03, Color("#f2ecdd"), Color("#a63f4e"), 0.0019, GREEN)
 		pole(Vector3(0.62, 0, -0.03), 0.02, 1.6, GREEN, 0.02, 5)
 		# 磅秤
 		at(Vector3(-1.05, 0, 0.0), 0.0, func() -> void:

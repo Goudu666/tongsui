@@ -197,8 +197,7 @@ func _villa_door(cx: float, w: float, h: float, col: Color, how: String, key: St
 		Sheet.card(self, "fan", Vector3(cx, top + w * 0.25, z - 0.02), w, w * 0.5, 0.0, Color.WHITE, 0.8)
 	else:
 		bx("glass", x, x + w, top, h, z - 0.04, z - 0.03, Color(_rng.randf(), 0.6, 0.3))
-		for k in 3:
-			r(Vector3(cx, top + 0.02, z - 0.01), Vector3(0.03, (h - top) * 1.9, 0.03), 0.0, 0.0, (k - 1) * 0.8, TRIM, "enamel")
+		Sheet.card(self, "fan", Vector3(cx, (top + h) * 0.5 + 0.02, z - 0.02), w - 0.06, h - top - 0.06, 0.0, Color.WHITE, 0.8)
 	for s: float in [-1.0, 1.0]:
 		var a := minf(cx, cx + s * (w * 0.5 - 0.05)) + 0.006
 		var e := maxf(cx, cx + s * (w * 0.5 - 0.05)) - 0.006

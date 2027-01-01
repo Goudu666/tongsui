@@ -209,6 +209,23 @@ static func ball(kit: Node3D, key: String, c: Vector3, r: float, col := Color.WH
 	quad(kit, cut(key), c - x + z, c + x + z, c + x - z, c - x - z, col)
 
 
+## 圆的、六角的、扇面的窗：把一格花样剪成 seg 边的一片，脸朝 +Z，横半径 rx、竖半径 ry。花窗、圆窗、磨盘都能使
+static func pane(kit: Node3D, key: String, c: Vector3, rx: float, ry: float, seg := 16, turn := 0.0, col := Color.WHITE, glow := 0.0) -> void:
+	_ready_mat(kit)
+	var st: SurfaceTool = kit._tool("trim")
+	var u := cut(key)
+	var mid := u.get_center()
+	var half := u.size * 0.5 - Vector2.ONE
+	st.set_color(Color(col.r, col.g, col.b, 1.0 - glow))
+	st.set_normal(Vector3.BACK)
+	for k in range(1, seg - 1):
+		for i: int in [0, k + 1, k]:
+			var a := turn + TAU * i / seg
+			var e := Vector2(cos(a), sin(a))
+			st.set_uv((mid + Vector2(e.x, -e.y) * half) / SIZE)
+			st.add_vertex(c + Vector3(e.x * rx, e.y * ry, 0.0))
+
+
 ## 一片弯着的花瓣：从 root 出去，经过 mid 到 tip，宽 w，side 是横着的方向
 static func petal(kit: Node3D, key: String, root: Vector3, mid: Vector3, tip: Vector3, side_: Vector3, w: float, col := Color.WHITE) -> void:
 	var r := cut(key)

@@ -16,6 +16,7 @@
 | --- | --- |
 | 砖 | [red_brick_03](https://polyhaven.com/a/red_brick_03) |
 | 抹灰 | [painted_plaster_wall](https://polyhaven.com/a/painted_plaster_wall) |
+| 掉皮的豁口（只取形状） | [damaged_plaster](https://polyhaven.com/a/damaged_plaster) |
 | 石、水泥 | [concrete_floor_worn_001](https://polyhaven.com/a/concrete_floor_worn_001) |
 | 柏油 | [asphalt_04](https://polyhaven.com/a/asphalt_04) |
 | 木头 | [wood_table_worn](https://polyhaven.com/a/wood_table_worn) |

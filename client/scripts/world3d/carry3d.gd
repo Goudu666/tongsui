@@ -229,16 +229,45 @@ func _pts(list: Array, H: float) -> PackedVector3Array:
 ## 带子的走法是照少年小满几身衣服的面量出来的（胸口坐标，按身高算）
 func _build_pack(body: Material, trim: Material, H: float, _means: String) -> void:
 	var at := Vector3(0, 0.050, -0.092)
-	f._mesh(node, _pouch(Vector3(0.094, 0.112, 0.050) * H, 0.46), body, at * H)
+	var big := Vector3(0.094, 0.112, 0.050)
+	f._mesh(node, _pouch(big * H, 0.46), body, at * H)
 	f._mesh(node, _pouch(Vector3(0.076, 0.046, 0.017) * H, 0.40), body, (at + Vector3(0, -0.052, -0.052)) * H)
+	for sg: float in [-1.0, 1.0]:      # 两边的水壶兜，敞着口
+		f._mesh(node, _pouch(Vector3(0.011, 0.043, 0.030) * H, 0.55, 12, 6), body, (at + Vector3(sg * 0.094, -0.050, -0.002)) * H)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# 包底一圈厚料子，前片和侧片接缝上压一道滚边
+	_skin_into(st, big * 1.045, 0.46, -PI / 2.0, -0.62, 5, at, H)
+	for sg: float in [-1.0, 1.0]:
+		var seam := PackedVector3Array()
+		for i in 15:
+			seam.append((_shell(big * 1.004, 0.46, lerpf(-0.62, 1.38, i / 14.0), PI + sg * 0.66) + at) * H)
+		Kit.tube_into(st, seam, 0.0017 * H, 4)
 	# 拉链顺着包口拱过去，前兜一道横的，顶上一个提手
 	Kit.tube_into(st, _curve([Vector3(-0.0965, -0.010, -0.016), Vector3(-0.0905, 0.062, -0.018), Vector3(-0.0700, 0.101, -0.018), Vector3(0, 0.1125, -0.018), Vector3(0.0700, 0.101, -0.018), Vector3(0.0905, 0.062, -0.018), Vector3(0.0965, -0.010, -0.016)], at, H, 28), 0.0032 * H, 5)
 	Kit.tube_into(st, _curve([Vector3(-0.074, -0.026, -0.060), Vector3(-0.040, -0.022, -0.070), Vector3(0.040, -0.022, -0.070), Vector3(0.074, -0.026, -0.060)], at, H, 12), 0.0030 * H, 5)
 	Kit.tube_into(st, _curve([Vector3(-0.020, 0.106, 0.026), Vector3(-0.016, 0.130, 0.026), Vector3(0.016, 0.130, 0.026), Vector3(0.020, 0.106, 0.026)], at, H, 12), 0.0042 * H, 5)
+	for sg: float in [-1.0, 1.0]:
+		# 水壶兜的松紧口；勒住包身两侧的织带；肩带底下缝在包角上的三角片
+		Kit.tube_into(st, _curve([Vector3(0.094 * sg, -0.014, 0.024), Vector3(0.1035 * sg, -0.016, 0.0), Vector3(0.094 * sg, -0.014, -0.028)], at, H, 6), 0.0026 * H, 4)
+		_strip_into(st, _curve([Vector3(0.094 * sg, 0.040, 0.030), Vector3(0.0975 * sg, 0.038, 0.0), Vector3(0.090 * sg, 0.036, -0.036), Vector3(0.064 * sg, 0.034, -0.0505)], at, H, 8), 0.0052 * H, at * H)
+		_strip_into(st, _curve([Vector3(0.100 * sg, -0.102, 0.040), Vector3(0.076 * sg, -0.101, 0.036), Vector3(0.050 * sg, -0.098, 0.030)], at, H, 3), 0.0100 * H, (at + Vector3(0, 0, 0.030)) * H)
 	f._mesh(node, st.commit(), trim)
+	# 前片上一排织带，一格一格缝住；拉链坠和两侧织带的扣是铁的
+	var web: Vector3 = (trim as ShaderMaterial).get_shader_parameter("pal")[0]
+	st = SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	Kit.box_into(st, Vector3(0.100, 0.0095, 0.0030) * H, Transform3D(Basis.IDENTITY, (at + Vector3(0, 0.034, -0.0530)) * H))
+	for x: float in [-0.036, -0.012, 0.012, 0.036]:
+		Kit.box_into(st, Vector3(0.0045, 0.0125, 0.0046) * H, Transform3D(Basis.IDENTITY, (at + Vector3(x, 0.034, -0.0530)) * H))
+	f._mesh(node, st.commit(), f._toon(Color(web.x, web.y, web.z).lerp(Color("#CFC7A6"), 0.38)))
+	st = SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for q: Array in [[Vector3(-0.060, -0.0345, -0.0700), 0.0], [Vector3(0.0985, -0.018, -0.017), 0.0], [Vector3(-0.0985, -0.018, -0.017), 0.0], [Vector3(0.064, 0.034, -0.0520), 1.0], [Vector3(-0.064, 0.034, -0.0520), 1.0]]:
+		Kit.box_into(st, (Vector3(0.0052, 0.0150, 0.0036) if q[1] == 0.0 else Vector3(0.0100, 0.0155, 0.0050)) * H, Transform3D(Basis.IDENTITY, (at + q[0]) * H))
+	f._mesh(node, st.commit(), f._toon(Color("#A9ADB2")))
 	f._mesh(node, Kit.box(Vector3(0.050, 0.013, 0.006) * H), f._toon(Color("#3E9486")), (at + Vector3(0, -0.058, -0.068)) * H)      # 小满身上那一点青
+	Ware._fuse(f, node)      # 十来个零件焊成一张，比原先四块分着画还省
 	# 带子一边两根：贴着胸口的，和被手拽起来的。手到了才换成拽起来的那根（_tug）
 	for sg: float in [1.0, -1.0]:
 		var top := [Vector3(0.052, 0.140, -0.052), Vector3(0.066, 0.184, -0.026), Vector3(0.070, 0.195, 0.008), Vector3(0.068, 0.176, 0.044)]
@@ -249,27 +278,66 @@ func _build_pack(body: Material, trim: Material, H: float, _means: String) -> vo
 
 
 ## 装了东西的软包：四角圆，上下收口。r 是半宽、半高、半厚，pw 越小越方
-static func _pouch(r: Vector3, pw: float) -> ArrayMesh:
-	const N := 24
-	const ROWS := 12
+static func _pouch(r: Vector3, pw: float, around := 24, rows := 12) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in ROWS + 1:
-		var a := lerpf(-PI / 2.0, PI / 2.0, float(i) / ROWS)
-		var wide := pow(maxf(cos(a), 0.0), 0.42)
-		var sag := 1.0 + 0.05 * (1.0 - float(i) / ROWS)          # 底下坠一点
-		for k in N:
-			var t := TAU * k / N
+	for i in rows + 1:
+		for k in around:
 			st.set_smooth_group(0)
-			st.add_vertex(Vector3(signf(sin(t)) * pow(absf(sin(t)), pw) * r.x * wide * sag, signf(sin(a)) * pow(absf(sin(a)), 0.80) * r.y, signf(cos(t)) * pow(absf(cos(t)), pw) * r.z * wide * sag))
-	for i in ROWS:
-		for k in N:
-			var a := i * N + k
-			var b := i * N + (k + 1) % N
-			for q: int in [a, a + N, b, b, a + N, b + N]:
+			st.add_vertex(_shell(r, pw, lerpf(-PI / 2.0, PI / 2.0, float(i) / rows), TAU * k / around))
+	for i in rows:
+		for k in around:
+			var a := i * around + k
+			var b := i * around + (k + 1) % around
+			for q: int in [a, a + around, b, b, a + around, b + around]:
 				st.add_index(q)
 	st.generate_normals()
 	return st.commit()
+
+
+## 软包面上的一点：a 从底（-PI/2）到顶，t 绕一圈，0 是贴着后背那面
+static func _shell(r: Vector3, pw: float, a: float, t: float) -> Vector3:
+	var wide := pow(maxf(cos(a), 0.0), 0.42) * (1.0 + 0.05 * (0.5 - a / PI))      # 底下坠一点
+	return Vector3(signf(sin(t)) * pow(absf(sin(t)), pw) * r.x * wide, signf(sin(a)) * pow(absf(sin(a)), 0.80) * r.y, signf(cos(t)) * pow(absf(cos(t)), pw) * r.z * wide)
+
+
+## 软包外头再贴一层：从 a0 到 a1 这一截，比包身大一点点
+static func _skin_into(st: SurfaceTool, r: Vector3, pw: float, a0: float, a1: float, rows: int, at: Vector3, H: float) -> void:
+	const N := 24
+	for i in rows:
+		for k in N:
+			for q: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(0, 1), Vector2i(1, 0), Vector2i(1, 1)]:
+				var p := _shell(r, pw, lerpf(a0, a1, float(i + q.x) / rows), TAU * (k + q.y) / N)
+				st.set_color(Color.WHITE)
+				st.set_normal((p / (r * r)).normalized())
+				st.set_uv(Vector2.ZERO)
+				st.add_vertex((p + at) * H)
+
+
+## 贴在包上的一条织带：只有朝外的一面和两条边。mid 是包的当中，宽面背着它
+static func _strip_into(st: SurfaceTool, way: PackedVector3Array, half: float, mid: Vector3) -> void:
+	for i in way.size() - 1:
+		var p := [way[i], way[i + 1]]
+		var side := []
+		var out_ := []
+		for k in 2:
+			var go := (way[mini(i + k + 1, way.size() - 1)] - way[maxi(i + k - 1, 0)]).normalized()
+			var o: Vector3 = (p[k] - mid) * Vector3(1, 0, 1)
+			o = (o - go * o.dot(go)).normalized()
+			out_.append(o)
+			side.append(go.cross(o))
+		for q: Array in [[-1.0, 1.0, 1.0, 1.0], [1.0, 1.0, 1.0, -0.6], [-1.0, -0.6, -1.0, 1.0]]:
+			var v := []
+			for k in 2:
+				v.append(p[k] + side[k] * half * q[0] + out_[k] * half * 0.35 * q[1])
+				v.append(p[k] + side[k] * half * q[2] + out_[k] * half * 0.35 * q[3])
+			var up: Vector3 = ((v[1] as Vector3) - v[0]).cross((v[2] as Vector3) - v[0]).normalized()
+			var flat: Vector3 = out_[0] if q[0] != q[2] else side[0] * q[0]
+			for n: int in ([0, 1, 2, 1, 3, 2] if up.dot(flat) < 0.0 else [0, 2, 1, 1, 2, 3]):
+				st.set_color(Color.WHITE)
+				st.set_normal(flat)
+				st.set_uv(Vector2.ZERO)
+				st.add_vertex(v[n])
 
 
 ## 过这几个点的一条顺滑的弯，匀成 n 截

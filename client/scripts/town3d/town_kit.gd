@@ -16,6 +16,7 @@ const BOOK := preload("res://shaders/3d/town_surface.gdshader")
 const CLOTH := preload("res://shaders/3d/town_cloth.gdshader")
 
 var frame := Transform3D.IDENTITY         ## 眼下在哪个坐标里搭
+var on_wall := false                      ## 正搭着房子的一面（side）：z = 0 是实墙，贴着它的那一面看不见，不出
 var tier := 0                             ## 1：细碎，走远了不画
 var away := false                         ## 正在搭天边那一圈：格子大，不投影
 var _pages := {}                          ## 料 -> 料单上第几样
@@ -37,6 +38,8 @@ func at(pos: Vector3, yaw: float, build_it: Callable) -> void:
 	var from := get_child_count()
 	var keep_grounds := _grounds
 	var keep_touch := _touch
+	var keep_wall := on_wall
+	on_wall = false
 	frame = frame * xf
 	_grounds = []
 	nested(func() -> void:
@@ -48,6 +51,7 @@ func at(pos: Vector3, yaw: float, build_it: Callable) -> void:
 			n.transform = xf * n.transform
 	_grounds = keep_grounds
 	_touch = keep_touch
+	on_wall = keep_wall
 	frame = keep_frame
 
 
@@ -55,7 +59,9 @@ func at(pos: Vector3, yaw: float, build_it: Callable) -> void:
 func side(length: float, depth: float, i: int, build_it: Callable) -> void:
 	var yaw := PI * 0.5 * i
 	var off := depth * 0.5 if i % 2 == 0 else length * 0.5
-	at(Vector3(sin(yaw) * off, 0.0, cos(yaw) * off), yaw, build_it.bind(length if i % 2 == 0 else depth))
+	at(Vector3(sin(yaw) * off, 0.0, cos(yaw) * off), yaw, func() -> void:
+		on_wall = true
+		build_it.call(length if i % 2 == 0 else depth))
 
 
 ## 平面图的坐标进引擎
@@ -546,8 +552,109 @@ func words(text: String, p: Vector3, px: float, col: Color, far := 60.0) -> Labe
 	return l
 
 
+# ---------------------------------------------------------------- 只出看得见的面
+
+const FF := 1          ## 一只盒子的六面：前（+Z）后 右 左 上 下
+const BB := 2
+const RR := 4
+const LL := 8
+const UU := 16
+const DD := 32
+const ALL := 63
+const SHELF := FF | RR | LL | UU | DD      ## 贴墙的：背面不出
+const BOX_FACES: Array = [[4, 5, 6, 7, Vector3.BACK], [1, 0, 3, 2, Vector3.FORWARD], [5, 1, 2, 6, Vector3.RIGHT],
+		[0, 4, 7, 3, Vector3.LEFT], [7, 6, 2, 3, Vector3.UP], [0, 1, 5, 4, Vector3.DOWN]]
+
+func _box6(st: SurfaceTool, size: Vector3, xf: Transform3D, col: Color, faces: int) -> void:
+	if size.x + size.y + size.z - maxf(size.x, maxf(size.y, size.z)) - minf(size.x, minf(size.y, size.z)) < Kit.THIN:
+		col.a *= 0.5
+	var h := size * 0.5
+	var c := [Vector3(-h.x, -h.y, -h.z), Vector3(h.x, -h.y, -h.z), Vector3(h.x, h.y, -h.z), Vector3(-h.x, h.y, -h.z),
+		Vector3(-h.x, -h.y, h.z), Vector3(h.x, -h.y, h.z), h, Vector3(-h.x, h.y, h.z)]
+	st.set_color(col)
+	for k in 6:
+		if faces & (1 << k) == 0:
+			continue
+		var f: Array = BOX_FACES[k]
+		st.set_normal((xf.basis * (f[4] as Vector3)).normalized())
+		for idx: int in [0, 2, 1, 0, 3, 2]:
+			st.set_uv(Kit.FACE_UV[idx])
+			st.add_vertex(xf * (c[f[idx]] as Vector3))
+
+
+## 盒子。坐在地上的底面、贴在墙上的背面谁也看不见，不出
+func bx(key: String, x0: float, x1: float, y0: float, y1: float, z0: float, z1: float, color := Color.WHITE) -> void:
+	var faces := ALL
+	if frame.origin.y + minf(y0, y1) < 0.012:
+		faces &= ~DD
+	if on_wall and absf(minf(z0, z1)) < 0.021 and absf(z1 - z0) < 0.6:
+		faces &= ~BB
+	if key == "lime" and absf(z1 - z0) < 0.04:      # 墙上刷出来写字的那块底子：薄薄一层，不掉皮，不然字悬在砖上
+		key = "limewash"
+	bit(key, x0, x1, y0, y1, z0, z1, faces, color, true)
+
+
+## 盒子，自己说出哪几面（FF | UU …）；line 要不要描边
+func bit(key: String, x0: float, x1: float, y0: float, y1: float, z0: float, z1: float, faces: int, color := Color.WHITE, line := false) -> void:
+	var size := Vector3(absf(x1 - x0), absf(y1 - y0), absf(z1 - z0))
+	if size.x < 0.0005 or size.y < 0.0005 or size.z < 0.0005:
+		return
+	var xf := Transform3D(Basis(), Vector3((x0 + x1) * 0.5, (y0 + y1) * 0.5, (z0 + z1) * 0.5))
+	_box6(_tool(key), size, xf, color, faces)
+	if line and _hull_worth(key, size, xf):
+		_box6(_hull_tool(), size + Vector3.ONE * HULL_W * 2.0, xf, Color.WHITE, faces | BB)
+	_foot(key, xf.origin - size * 0.5, xf.origin + size * 0.5)
+
+
+## 哪些盒子不描，和 set3d._hull_box 一条规矩
+func _hull_worth(key: String, size: Vector3, xf: Transform3D) -> bool:
+	if size.z > 1.0 and xf.origin.y + size.y * 0.5 < 0.06:
+		return false
+	if size.y < 0.02 and absf(xf.origin.y) < 0.05:
+		return false
+	return _hull_ok(key, xf.origin.z + size.z * 0.5, size)
+
+
+## 一块起线脚的板：四边斜上来，当中一块平的。斜边各接各的光，门心板、柜台、包厢都用它。z 是底，lift 鼓多高，rim 斜边多宽
+func raised(key: String, x0: float, x1: float, y0: float, y1: float, z: float, lift: float, rim: float, col := Color.WHITE) -> void:
+	var o := [Vector3(x0, y0, z), Vector3(x1, y0, z), Vector3(x1, y1, z), Vector3(x0, y1, z)]
+	var i_ := [Vector3(x0 + rim, y0 + rim, z + lift), Vector3(x1 - rim, y0 + rim, z + lift), Vector3(x1 - rim, y1 - rim, z + lift), Vector3(x0 + rim, y1 - rim, z + lift)]
+	var k := Vector2(absf(lift), rim).normalized() * signf(lift)
+	var ns := [Vector3(0, -k.x, k.y), Vector3(k.x, 0, k.y), Vector3(0, k.x, k.y), Vector3(-k.x, 0, k.y)]
+	for e in 4:
+		var n: Vector3 = ns[e]
+		quad(key, o[e], o[(e + 1) % 4], i_[(e + 1) % 4], i_[e], n if lift > 0.0 else Vector3(n.x, n.y, absf(n.z)), col)
+	quad(key, i_[0], i_[1], i_[2], i_[3], Vector3.BACK, col)
+
+
+## 窗台、压顶那样的石条：上面往外斜着泄水。z0 贴墙，z1 外沿，y 是里头那边的高，drop 外沿低多少，t 多厚
+func weathered(key: String, x0: float, x1: float, y: float, z0: float, z1: float, drop: float, t: float, col := Color.WHITE, line := true) -> void:
+	var st := _tool(key)
+	var a := Vector3(x0, y, z0)
+	var b2 := Vector3(x0, y - drop, z1)
+	var c := Vector3(x0, y - drop - t, z1)
+	var d := Vector3(x0, y - drop - t, z0)
+	var w := Vector3(x1 - x0, 0, 0)
+	var put := func(p: Array, n: Vector3) -> void:
+		st.set_color(col)
+		st.set_normal(n)
+		for i: int in [0, 2, 1, 0, 3, 2]:
+			st.set_uv(Kit.FACE_UV[i])
+			st.add_vertex(p[i])
+	put.call([b2, b2 + w, a + w, a], Vector3(0, z1 - z0, drop).normalized())
+	put.call([c, c + w, b2 + w, b2], Vector3.BACK)
+	put.call([d, d + w, c + w, c], Vector3.DOWN)
+	put.call([c + w, d + w, a + w, b2 + w], Vector3.RIGHT)
+	put.call([d, c, b2, a], Vector3.LEFT)
+	if line:
+		var size := Vector3(x1 - x0, t + drop, z1 - z0)
+		var xf := Transform3D(Basis(), Vector3((x0 + x1) * 0.5, y - (drop + t) * 0.5, (z0 + z1) * 0.5))
+		if _hull_worth(key, size, xf):
+			_box6(_hull_tool(), size + Vector3.ONE * HULL_W * 2.0, xf, Color.WHITE, ALL)
+
+
 ## 有洞的墙。写法同 set3d.wall；那一份拿「x 小于 0」当没开头，这儿一面墙的正中是 0，左半边会整片不见，所以另写
-func wall(key: String, x0: float, x1: float, y0: float, y1: float, z: float, thick: float, holes: Array) -> void:
+func wall(key: String, x0: float, x1: float, y0: float, y1: float, z: float, thick: float, holes: Array, back := true) -> void:
 	var xs: Array = [x0, x1]
 	var ys: Array = [y0, y1]
 	for h: Rect2 in holes:
@@ -555,22 +662,59 @@ func wall(key: String, x0: float, x1: float, y0: float, y1: float, z: float, thi
 		ys.append_array([clampf(h.position.y, y0, y1), clampf(h.end.y, y0, y1)])
 	xs.sort()
 	ys.sort()
+	for yi in range(ys.size() - 1, 0, -1):      # 挨得太近的两道线算一道，格子不出缝
+		if ys[yi] - ys[yi - 1] < 0.001:
+			ys.remove_at(yi)
+	for xi in range(xs.size() - 1, 0, -1):
+		if xs[xi] - xs[xi - 1] < 0.001:
+			xs.remove_at(xi)
+	var open := func(x: float, y: float) -> bool:      # 这一点是不是空的：洞里，或者出了墙
+		return x < x0 or x > x1 or y < y0 or y > y1 or holes.any(func(h: Rect2) -> bool: return h.has_point(Vector2(x, y)))
 	for yi in ys.size() - 1:
-		if ys[yi + 1] - ys[yi] < 0.001:
-			continue
-		var from := NAN
+		var mid := (float(ys[yi]) + float(ys[yi + 1])) * 0.5
+		var from := -1
 		for xi in xs.size():
-			var solid := xi < xs.size() - 1
-			if solid:
-				if xs[xi + 1] - xs[xi] < 0.001:
-					continue
-				var mid := Vector2((xs[xi] + xs[xi + 1]) * 0.5, (ys[yi] + ys[yi + 1]) * 0.5)
-				solid = not holes.any(func(h: Rect2) -> bool: return h.has_point(mid))
-			if solid and is_nan(from):
-				from = xs[xi]
-			elif not solid and not is_nan(from):
-				bx(key, from, xs[xi], ys[yi], ys[yi + 1], z - thick, z)
-				from = NAN
+			var solid := xi < xs.size() - 1 and not bool(open.call((float(xs[xi]) + float(xs[xi + 1])) * 0.5, mid))
+			if solid and from < 0:
+				from = xi
+			elif not solid and from >= 0:
+				var a: float = xs[from]
+				var e: float = xs[xi]
+				# 四条边各是真的棱，还是和邻居拼着的缝：拼缝不磨圆、不接光，不然一面墙上横一道竖一道
+				var low := true
+				var high := true
+				for q in range(from, xi):
+					var m := (float(xs[q]) + float(xs[q + 1])) * 0.5
+					low = low and bool(open.call(m, float(ys[yi]) - 0.002))
+					high = high and bool(open.call(m, float(ys[yi + 1]) + 0.002))
+				_wall_piece(key, Vector3(a, ys[yi], z - thick), Vector3(e, ys[yi + 1], z), low, high, back)
+				from = -1
+
+
+## 墙上的一块：拼着的那两头不出面，UV 在拼缝那头不走到 4 或 5（着色器靠它认棱角，见 grain.gdshaderinc 的 rim_dist）
+func _wall_piece(key: String, lo: Vector3, hi: Vector3, low: bool, high: bool, back: bool) -> void:
+	var st := _tool(key)
+	var v0 := 4.0 if low else 4.4
+	var v1 := 5.0 if high else 4.6
+	var put := func(a: Vector3, b2: Vector3, c: Vector3, d: Vector3, n: Vector3, uv: Array) -> void:
+		var p := [a, b2, c, d]
+		for i: int in [0, 2, 1, 0, 3, 2]:
+			st.set_color(Color.WHITE)
+			st.set_normal(n)
+			st.set_uv(uv[i])
+			st.add_vertex(p[i])
+	var side_uv := [Vector2(4, v0), Vector2(5, v0), Vector2(5, v1), Vector2(4, v1)]
+	put.call(Vector3(lo.x, lo.y, hi.z), Vector3(hi.x, lo.y, hi.z), hi, Vector3(lo.x, hi.y, hi.z), Vector3.BACK, side_uv)
+	if back:
+		put.call(Vector3(hi.x, lo.y, lo.z), lo, Vector3(lo.x, hi.y, lo.z), Vector3(hi.x, hi.y, lo.z), Vector3.FORWARD, side_uv)
+	put.call(Vector3(hi.x, lo.y, hi.z), Vector3(hi.x, lo.y, lo.z), Vector3(hi.x, hi.y, lo.z), hi, Vector3.RIGHT, side_uv)
+	put.call(lo, Vector3(lo.x, lo.y, hi.z), Vector3(lo.x, hi.y, hi.z), Vector3(lo.x, hi.y, lo.z), Vector3.LEFT, side_uv)
+	if high:
+		put.call(Vector3(lo.x, hi.y, hi.z), hi, Vector3(hi.x, hi.y, lo.z), Vector3(lo.x, hi.y, lo.z), Vector3.UP, Kit.FACE_UV)
+	if low and lo.y > 0.02:
+		put.call(lo, Vector3(hi.x, lo.y, lo.z), Vector3(hi.x, lo.y, hi.z), Vector3(lo.x, lo.y, hi.z), Vector3.DOWN, Kit.FACE_UV)
+	_hull_box(key, hi - lo, Transform3D(Basis(), (lo + hi) * 0.5))
+	_foot(key, lo, hi)
 
 
 # ---------------------------------------------------------------- 面、三角、布

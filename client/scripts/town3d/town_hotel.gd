@@ -65,20 +65,23 @@ func _hotel_trim(w: float, h: float) -> void:
 	for y: float in [3.72, 6.5, 9.25]:
 		bx("stone", -w * 0.5 - 0.06, w * 0.5 + 0.06, y, y + 0.16, 0.0, 0.14)
 	bx("stone", -w * 0.5 - 0.3, w * 0.5 + 0.3, h - 0.28, h, 0.0, 0.45)
-	for k in int(w / 0.55):
-		bx("stone", -w * 0.5 + 0.1 + k * 0.55, -w * 0.5 + 0.34 + k * 0.55, h - 0.50, h - 0.28, 0.0, 0.32)
+	bit("stone", -w * 0.5 - 0.1, w * 0.5 + 0.1, h - 0.72, h - 0.28, 0.0, 0.20, FF | RR | LL | DD)
+	Trim.strip(self, "cornice", Vector3(-w * 0.5 - 0.1, h - 0.72, 0.206), Vector3(w * 0.5 + 0.1, h - 0.72, 0.206), 0.44, PLASTER)
+	Trim.strip(self, "garland", Vector3(-w * 0.5 + 0.65, 8.74, 0.012), Vector3(w * 0.5 - 0.65, 8.74, 0.012), 0.50, PLASTER)
 
 
 func _zx_balcony(x: float, y: float, w: float) -> void:
 	bx("stone", x - w * 0.5, x + w * 0.5, y - 0.14, y, 0.0, 0.62)
-	for z: float in [0.45, 0.85]:
-		rod([Vector3(x - w * 0.5 + 0.04, y + z, 0.0), Vector3(x - w * 0.5 + 0.04, y + z, 0.56), Vector3(x + w * 0.5 - 0.04, y + z, 0.56), Vector3(x + w * 0.5 - 0.04, y + z, 0.0)], 0.018, IRON, 4)
-	for k in 9:
-		rod([Vector3(x - w * 0.5 + 0.06 + k * (w - 0.12) / 8.0, y, 0.56), Vector3(x - w * 0.5 + 0.06 + k * (w - 0.12) / 8.0, y + 0.85, 0.56)], 0.010, IRON, 3)
+	Trim.strip(self, "iron", Vector3(x - w * 0.5 + 0.03, y, 0.57), Vector3(x + w * 0.5 - 0.03, y, 0.57), 0.86)
+	for s: float in [-1.0, 1.0]:
+		Trim.strip(self, "iron", Vector3(x + s * (w * 0.5 - 0.04), y, 0.0), Vector3(x + s * (w * 0.5 - 0.04), y, 0.57), 0.86)
+	bit("iron", x - w * 0.5, x + w * 0.5, y + 0.85, y + 0.89, 0.54, 0.60, ALL, IRON, true)
 	for k in 3:
 		ell(Vector3(x - 0.45 + k * 0.45, y + 0.22, 0.38), Vector3(0.20, 0.18, 0.14), Color("#5f9a4a"), 7, 5, "enamel")
 		ell(Vector3(x - 0.38 + k * 0.42, y + 0.36, 0.44), Vector3.ONE * 0.06, [Color("#e0566a"), Color("#f4eee1"), Color("#f0b93a")][k], 6, 4, "enamel")
 
+
+const PLASTER := Color(1.0, 0.95, 0.86)      ## 石膏花刷成墙的奶油色
 
 ## 两折的绿铜坡顶，四面老虎窗
 func _mansard(w: float, d: float, h: float) -> void:
@@ -226,8 +229,7 @@ func _shutters(x0: float, x1: float, n: int, y: float, w: float, h: float, col: 
 		for s: float in [-1.0, 1.0]:
 			var a := x + s * (w * 0.5 + 0.30)
 			bx("enamel", a - 0.25, a + 0.25, y - 0.02, y + h + 0.02, 0.0, 0.05, col)
-			for q in 6:
-				bx("enamel", a - 0.20, a + 0.20, y + 0.10 + q * 0.23, y + 0.24 + q * 0.23, 0.05, 0.07, col.lightened(0.14))
+			Trim.card(self, "louver", Vector3(a, y + h * 0.5, 0.054), 0.50, h + 0.04, 0.0, col.lightened(0.22), 0.0, s < 0.0)
 
 
 func _trade_front(w: float, h: float) -> void:

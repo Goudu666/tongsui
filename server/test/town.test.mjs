@@ -1,6 +1,6 @@
 // 能走的城里能做的事（src/town.ts、content/town.yaml）。
 import assert from "node:assert/strict";
-import { G, C, J, NAMES } from "./harness.mjs";
+import { G, C } from "./harness.mjs";
 
 // —— 地点：每个圈的圆心认得出自己（站在楼顶上的认楼顶），圈外头哪儿也不是 ——
 const at = G("townAt"), zones = new Set(C.map.zones.map((z) => z.id));

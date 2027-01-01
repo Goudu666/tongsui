@@ -609,6 +609,11 @@ func _borders(delta: float) -> void:
 	if not m.is_empty():
 		travel(m.to, m.land, m.face)
 		return
+	if me.climbing.is_empty() and not followed():
+		var s := Map.into(Map.flat(me.position), street.dated)      # 走进门口就下站，不用再点一下
+		if not s.is_empty():
+			descend(s)
+			return
 	if real():
 		if _held() > 0 and _i_lead() or link.linked and link.peer.is_empty():
 			return                # 我领着：TA 就在我边上，那台手机晚半步报来的不算

@@ -204,6 +204,18 @@ static func out_of(s: Dictionary) -> Array:
 	return [Vector2(s.x, s.y) + Vector2(sin(a), -cos(a)) * 1.5, a]
 
 
+## 人走进哪个开着的地铁口了：门脸往里三十厘米就算（和 metro_mouth.gd 的 entered 一个数），没有是空的
+static func into(p: Vector2, look: String) -> Dictionary:
+	for s: Dictionary in plan["车站"]:
+		if s["块"] != area or not s.has("朝") or stop_in(s, look) != "open":
+			continue
+		var out := Vector2.from_angle(PI * 0.5 - deg_to_rad(float(s["朝"])))
+		var d := p - Vector2(s.x, s.y)
+		if -d.dot(out) > 0.3 and -d.dot(out) < float(s["深"]) and absf(d.cross(out)) < 2.15:
+			return s
+	return {}
+
+
 ## 这一块里的点名
 static func points() -> Array:
 	return AREAS[area]["点"]

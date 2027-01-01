@@ -3,6 +3,7 @@
  *
  * 缓的只有平常的小事：各自碰上的、随机的默契事、家里安排的、一人半句和猜拳、一辈子的线。
  * 外地的电话也缓，同样只缓短的那几秒。主线、关口、最后那几天照原来的钟点来，一秒不耽误。
+ * 一天也有个头：一个人最多过 DAY_CAP 件，排不下的挪到后几天（s.later）。
  * 这几秒里日子照样在走。一段在眼前过完了也算歇过（world.ts 的 worldSlotReset）：手快的人几秒钟过一段，不能让他把该来的事都躲过去。
  */
 
@@ -131,4 +132,106 @@ function breathHold(s: LifeState, both: boolean): boolean {
 function breathArcSoon(w: WorldState, role: Role): boolean {
   var id = w.fate.arc && w.fate.arc[role];
   return w.slot >= ARC_SLOT && breathShort(w) && !!id && w.done.indexOf(id) < 0;
+}
+
+// ---------- 一天有个头（docs/PACE.md 第 2 节） ----------
+
+/** 一个人一天最多几件：关口、两个人的、各自的、由头都算 */
+var DAY_CAP = 4;
+/** 挪下来的最多攒几件，再多的是早先的先放下 */
+var LATER_KEEP = 4;
+/** 谁先占位子：关口 > 傍晚才来的那几样（一辈子的线、家里安排的、多出来的一件）> 两个人的事 > 各自的小事 > 由头 */
+var DAY_RANK = { gate: 0, eve: 1, both: 2, solo: 3, cue: 4 };
+
+interface LifeState {
+  /** 那天排不下、挪到后几天的：both 是两个人的，qing、mei 是各自的。可选：没有就是没挪过 */
+  later?: { both?: string[]; qing?: string[]; mei?: string[] };
+}
+
+/** 这个人今天已经过了几件 */
+function dayCards(s: LifeState, role: Role): number {
+  var n = 0;
+  for (var i = s.log.length - 1; i >= 0 && s.log[i].turn === s.turn; i--) if (s.log[i].events[role]) n++;
+  return n;
+}
+
+/** 今天排着、还没来的，排在 rank 前头的有几件。过了钟点来不了的不算 */
+function dayOwed(c: Content, w: WorldState, role: Role, rank: number): number {
+  var f = w.fate, due = function (id: string | null | undefined, r: number): number {
+    if (!id || r >= rank || w.done.indexOf(id) >= 0 || !lifeHasEvent(c, id)) return 0;
+    var when = lifeFindEvent(c, id).when;
+    return !when || when[1] > SLOTS[w.slot][0] ? 1 : 0;
+  };
+  return due(f.milestone, DAY_RANK.gate) + due(f.arc && f.arc[role], DAY_RANK.eve) + due(f.treat, DAY_RANK.eve) + due(f.side, DAY_RANK.eve) + due(f.mirror, DAY_RANK.both) + due(f[role], DAY_RANK.solo);
+}
+
+/** 这几个人今天还放不放得下一件 rank 这一档的：先给排在前头的留好位子 */
+function dayFits(s: LifeState, c: Content, roles: Role[], rank: number): boolean {
+  return roles.every(function (r) { return dayCards(s, r) + dayOwed(c, s.world!, r, rank) < DAY_CAP; });
+}
+
+/** 挪到后几天 */
+function dayLater(s: LifeState, whose: "both" | Role, id: string): void {
+  var old = (s.later && s.later[whose]) || [];
+  if (old.indexOf(id) >= 0) return;
+  var next: { both?: string[]; qing?: string[]; mei?: string[] } = { };
+  (["both", "qing", "mei"] as ("both" | Role)[]).forEach(function (k) { if (s.later && s.later[k]) next[k] = s.later[k]; });
+  next[whose] = old.concat([id]).slice(-LATER_KEEP);
+  s.later = next;
+}
+
+/**
+ * 今天已经放不下的，从今天拿下来。两个人的随机事、各自的小事挪到后几天；
+ * 别的几样自己会再排（一辈子的线、家里安排的、多出来的一件，明天照样够条件），只是今天先不来（worldFate 里问 dayFits）
+ */
+function dayShelve(s: LifeState, c: Content): void {
+  var w = s.world!, alive = worldAliveRoles(s), m = w.fate.mirror;
+  if (s.turn === 0) return;
+  if (m && w.done.indexOf(m) < 0 && !dayFits(s, c, alive, DAY_RANK.both)) {
+    dayLater(s, "both", m);
+    w.fate.mirror = null;
+  }
+  for (var i = 0; i < alive.length; i++) {
+    var id = w.fate[alive[i]];
+    if (!id || w.done.indexOf(id) >= 0 || dayFits(s, c, [alive[i]], DAY_RANK.solo)) continue;
+    dayLater(s, alive[i], id);
+    w.fate[alive[i]] = null;
+  }
+}
+
+/** 早上排事：从前挪下来的，今天够条件的头一件先来，不用再抽。碰上过的、过了那个年纪的丢掉 */
+function dayResume(s: LifeState, c: Content, whose: "both" | Role, ok: (e: LifeEvent) => boolean): string | null {
+  var list = s.later && s.later[whose];
+  if (!list || !list.length) return null;
+  var t = lifeTimeAt(s.turn), seen = lifeSeenIds(s, whose === "both" ? undefined : whose), got: string | null = null;
+  var rest = list.filter(function (id) {
+    if (!lifeHasEvent(c, id) || seen[id]) return false;
+    var e = lifeFindEvent(c, id);
+    if (e.stage !== t.stage || (e.requires.maxAge !== undefined && t.age > e.requires.maxAge)) return false;
+    if (got || !ok(e)) return true;
+    got = id;
+    return false;
+  });
+  dayKeep(s, whose, rest);
+  return got;
+}
+
+/** 这一格还剩哪几件；都空了就不在存档里留东西 */
+function dayKeep(s: LifeState, whose: "both" | Role, rest: string[]): void {
+  if (rest.length) s.later![whose] = rest;
+  else delete s.later![whose];
+  if (!s.later!.both && !s.later!.qing && !s.later!.mei) delete s.later;
+}
+
+/** 剧情改了以后（save.ts 的 lifeRepair）：挪下来的那件没了，作废 */
+function dayRepair(s: LifeState, c: Content, notes: string[]): void {
+  (["both", "qing", "mei"] as ("both" | Role)[]).forEach(function (k) {
+    var list = s.later && s.later[k];
+    if (!list) return;
+    dayKeep(s, k, list.filter(function (id) {
+      if (lifeHasEvent(c, id)) return true;
+      notes.push("later." + k + " " + id + " 已不存在，作废");
+      return false;
+    }));
+  });
 }

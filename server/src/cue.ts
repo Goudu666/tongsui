@@ -23,6 +23,7 @@ interface CueWho {
   has?: string[];
 }
 
+interface EventRequires { /** 由头藏着的条件也写得了这两样，意思同 CueNeed */ did?: { [id: string]: number }; since?: { [id: string]: number } }
 interface CueNeed extends CueWho {
   minAge?: number; maxAge?: number;
   minClose?: number; maxClose?: number; minSync?: number; maxSync?: number; minDistance?: number; maxDistance?: number;

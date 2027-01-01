@@ -2,8 +2,9 @@
 //   1) 刚过完一件：两个人的事隔 6 秒，一个人的小事隔 12 秒；一段过完了从头算
 //   2) 主线不等；主线就在这一段等着的时候，小事让它
 //   3) 满的日子小事少来，有下文的（选了留标记的）、收从前那一笔的，一件不减
+//   4) 一个人一天最多四件：多的挪到后几天，不丢；由头让着排好的那几件
 import assert from "node:assert/strict";
-import { G, C } from "./harness.mjs";
+import { G, C, J } from "./harness.mjs";
 
 const ON = { qing: true, mei: true };
 const ROLES = ["qing", "mei"];
@@ -107,4 +108,64 @@ const half = C.events.find((e) => e.talk === "half").id;
   }
   assert.ok(hit > 0, "埋过的，到了岁数就轮得上");
   console.log(`✓ 收从前那一笔的：${n} 件；埋过一笔的人，六十来岁 ${days} 件小事里 ${hit} 件是它`);
+}
+
+{
+  const cap = G("DAY_CAP"), pair = "d_broken_window"; // 在胡同里，下午三点起
+  const full = (s, n, roles = ROLES) => { for (let i = 0; i < n; i++) s.log.push({ turn: s.turn, age: 8, label: "", kind: "solo", events: Object.fromEntries(ROLES.map((r) => [r, roles.includes(r) ? "x" + i : null])), choices: {}, resonance: null, text: "", minute: 600 }); };
+
+  // 一个人的小事：哪家的孩子都碰得上，不挑季节
+  const small = C.events.find((e) => anywhere(e) && !e.cue && !e.seasons.length && !(e.requires.flags || []).length && !e.folk && !e.requires.tier && !e.requires.local && !e.requires.maxAge && (e.requires.minAge || 0) <= 8 && !e.requires.ta && !e.requires.work && !e.requires.who && !e.requires.minClose).id;
+  const alley = C.map.zones.find((z) => z.id === "alley"), sc = C.map.scenes.find((x) => x.id === alley.scene);
+  const out = (s) => { for (const r of ROLES) Object.assign(s.world.actors[r], { x: (alley.span[0] + alley.span[1]) / 2, y: sc.floors[alley.floor ?? sc.floors.length - 1] }); };
+
+  // 差一件到头：各自的那件照来；到头了：挪走
+  const s = noon();
+  s.world.fate.qing = small;
+  full(s, cap - 1);
+  assert.equal(after(s), 0.1, "还有一个位子，照来");
+  const f = noon();
+  Object.assign(f.world.fate, { qing: small, mirror: pair, side: half });
+  full(f, cap);
+  assert.equal(after(f), null, `过了 ${cap} 件，今天不再来`);
+  assert.deepEqual([f.world.fate.qing, f.world.fate.mirror], [null, null]);
+  assert.deepEqual(JSON.parse(JSON.stringify(f.later)), { both: [pair], qing: [small] }, "随机抽到的挪到后几天，多出来的那件自己会再排");
+
+  // 只有一个人到头：两个人的也挪，没到头的那个人自己的照来
+  const h = noon();
+  Object.assign(h.world.fate, { mei: small, mirror: pair });
+  full(h, cap, ["qing"]);
+  assert.equal(after(h), 0.1);
+  assert.deepEqual(J(h.world.event.roles), ["mei"]);
+  assert.deepEqual(JSON.parse(JSON.stringify(h.later)), { both: [pair] });
+
+  // 先给排在前头的留位子：还差一件到头，两个人的排着，各自的小事让它
+  const y = noon();
+  Object.assign(y.world.fate, { qing: small, mirror: pair });
+  full(y, cap - 1);
+  out(y);
+  after(y);
+  assert.equal(y.world.event && y.world.event.eventId, pair, "最后一个位子给两个人的");
+  assert.deepEqual(JSON.parse(JSON.stringify(y.later)), { qing: [small] });
+  assert.ok(!G("dayFits")(y, C, ["qing"], G("DAY_RANK").cue), "没有位子给由头");
+
+  // 第二天早上接着来（一辈子一回的戏、有保底的「一二三」排在前头，再往后让一天），碰上过的、过了年纪的丢掉，没了的内容作废
+  const came = [];
+  for (let i = 0; i < 6 && came.length < 2; i++) {
+    f.turn++;
+    G("worldStartDay")(f, C);
+    const fate = f.world.fate;
+    for (const [id, got] of [[small, fate.qing], [pair, fate.mirror]]) if (got === id && !came.includes(id)) came.push(id);
+    assert.ok([small, pair].every((id) => came.includes(id) || (f.later.qing || []).concat(f.later.both || []).includes(id)), "没来的还留着，不丢");
+  }
+  assert.equal(came.length, 2, "挪过来的，过几天都来了");
+  assert.equal(f.later, undefined, "都来了，存档里不留东西");
+  f.later = { qing: [small], mei: ["没这件事"] };
+  const notes = G("lifeRepair")(f, C);
+  assert.ok(notes.some((n) => n.includes("later.mei")), "没了的内容作废");
+  f.log.push({ turn: f.turn, age: 8, label: "", kind: "solo", events: { qing: small, mei: null }, choices: {}, resonance: null, text: "", minute: 600 });
+  f.turn++;
+  G("worldStartDay")(f, C);
+  assert.ok(!f.later && f.world.fate.qing !== small, "碰上过的不再来");
+  console.log(`✓ 一天有个头：一个人最多 ${cap} 件，排不下的第二天来`);
 }

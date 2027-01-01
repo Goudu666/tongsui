@@ -157,6 +157,8 @@ function lifeRepair(s: LifeState, c: Content): string[] {
     if (up.flags.indexOf("uni") < 0 && ["uni_away", "uni_near", "uni_abroad"].some(function (f) { return up.flags.indexOf(f) >= 0; })) up.flags = up.flags.concat(["uni"]);
   }
 
+  dayRepair(s, c, notes); // 挪到后几天的那几件（breath.ts）
+
   var w = s.world;
   if (s.phase === "life" && w) {
     var slots: ("mirror" | "qing" | "mei" | "milestone")[] = ["mirror", "qing", "mei", "milestone"];

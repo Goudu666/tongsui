@@ -60,7 +60,7 @@ static func pt(p: Variant, y := 0.0) -> Vector3:
 
 # ---------------------------------------------------------------- 并批
 
-const GROUND := ["tarmac", "walk", "lane_ground", "yard_ground", "earth", "chalk"]      ## 铺在地上的不描边
+const GROUND := ["tarmac", "walk", "lane_ground", "yard_ground", "earth", "chalk", "lawn", "flagstone", "setts"]      ## 铺在地上的不描边
 
 func _hull_ok(key: String, _z: float, size: Vector3) -> bool:
 	if key in GROUND:

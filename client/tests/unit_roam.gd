@@ -39,6 +39,7 @@ func _run() -> void:
 	await _bots(city, 40)
 	await _climbs()
 	await _work()
+	await _pole()
 	_landmarks(city)
 	_packets()
 	_weak()
@@ -175,6 +176,36 @@ func _work() -> void:
 	w.rest()
 	_no(said[0] == 1, "没在做也报停手")
 	w.free()
+
+
+## 正顶着一根灯杆推摇杆：自己让半步过去，不钉在那儿；正对着一堵墙还是停在墙跟前，不横着溜走
+func _pole() -> void:
+	var far := Vector3(900, 0, 900)
+	var hard := StaticBody3D.new()
+	hard.collision_layer = 1
+	for q: Array in [[Vector3(20, 1, 20), Vector3(0, -0.5, 0)], [Vector3(0.24, 4, 0.24), Vector3(0, 2, 3)], [Vector3(12, 4, 0.3), Vector3(0, 2, -4)]]:
+		var c := CollisionShape3D.new()
+		c.shape = BoxShape3D.new()
+		c.shape.size = q[0]
+		c.position = q[1]
+		hard.add_child(c)
+	root.add_child(hard)
+	hard.position = far
+	var w := _body("young", Vector2.ZERO)
+	for way: float in [1.0, -1.0]:
+		w.jump(far)
+		for i in 3:
+			await physics_frame
+		for i in 90:
+			await physics_frame
+			w.go(Vector2(0, way), DT)
+		var p: Vector3 = w.position - far
+		if way > 0.0:
+			_no(p.z > 4.0, "顶着灯杆过不去：%s" % p)
+		else:
+			_no(p.z > -4.2 and absf(p.x) < 0.6, "顶着墙溜开了：%s" % p)
+	w.free()
+	hard.free()
 
 
 func _bots(city: Node3D, trips: int) -> void:

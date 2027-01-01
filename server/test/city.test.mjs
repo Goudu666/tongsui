@@ -61,4 +61,46 @@ assert.equal(G("worldCanAct")(s, C, "qing", spot.id), "走近一点", "横版照
   assert.equal(far.city, 0);
   assert.ok(far.flat > 10 && fates > 50 && hints > 50, `样本太少：${far.flat} ${fates} ${hints}`);
 }
+
+// 日子照着心思自己过、人在街上接着逛（o）：碰事认脚底下的，替他过日子的那个走到哪儿不算；看见什么想做，这一段过到一半也停得下来；日子放慢
+{
+  const d = G("lifeCreate")(7, C);
+  for (const r of ["qing", "mei"]) G("lifeConfirm")(d, C, r, { qing: "青", mei: "梅" });
+  const me = d.world.actors.qing;
+  G("cityMove")(d, "qing", [-25, 24, 0, 0]);
+  const flat = G("worldZoneAt")(C, me.x, me.y);
+  assert.notEqual(flat, "breakfast");
+  assert.equal(G("cityZone")(C, me), flat, "自己动手过的时候照旧");
+  me.o = true;
+  assert.equal(G("cityZone")(C, me), "breakfast");
+  const yard = C.town.places.find((q) => !C.map.zones.some((z) => z.id === q.id) && q.at === "out" && G("townAt")(C, q.x, q.y, 0) === q.id);
+  G("cityMove")(d, "qing", [yard.x, yard.y, 0, 0]);
+  assert.equal(G("cityZone")(C, me), null, "老地图里没有的地方不拿去查，查了房间会坏");
+  assert.ok(!G("cityIn")(C, me, flat));
+  G("cityMove")(d, "qing", [-25, 24, 0, 0]);
+  assert.ok(G("cityIn")(C, me, "breakfast") && !G("cityIn")(C, me, flat));
+  me.action = C.map.actions.find((x) => !x.duty && !x.sleep).id;
+  assert.ok(G("cityLoose")(me), "替他做着的事放得下");
+  me.action = C.map.actions.find((x) => x.duty).id;
+  assert.ok(!G("cityLoose")(me), "上学上班不算");
+  me.action = null;
+  d.turn = 3;
+  d.world.playing = true;
+  assert.equal(G("freeCant")(d, C, "qing"), null, "逛着看见什么想做，停得下来");
+  delete me.o;
+  assert.equal(G("freeCant")(d, C, "qing"), "这一段正在过");
+  // 两个人的由头：你站到跟前了，电脑陪着的 TA 过来
+  d.world.playing = false;
+  d.turn = 6;
+  G("worldStartDay")(d, C);
+  assert.deepEqual([...d.world.actors.qing.c], [...me.c], "翻过一天，人还站在原地");
+  d.world.fate = { mirror: null, qing: null, mei: null };
+  const now = (h) => !h.ev.when || G("worldOverlaps")(h.ev.when, d.world.slot), stand = (h) => C.town.places.find((q) => q.id === h.zone.id && q.at !== "in" && G("townAt")(C, q.x, q.y, q.at === "top" ? 9.3 : 0) === q.id);
+  const hint = G("cueHints")(d, C).find((h) => !h.lack && !h.role && now(h) && stand(h));
+  assert.ok(hint, "这一天有两个人的由头");
+  const at2 = stand(hint);
+  G("cityMove")(d, "qing", [at2.x, at2.y, at2.at === "top" ? 9.3 : 0, 0]);
+  d.world.actors.qing.o = true;
+  for (let i = 0; i < 20; i++) assert.equal(G("palDecide")(G("palNew")("mei", 10), d, C).why, "hint", "你到了，TA 回回都来，不看运气");
+}
 console.log("✓ 城图上的位置：收得下、挡得住坏数、存得住");

@@ -11,6 +11,8 @@ interface Actor {
   b?: string;
   /** 在地铁站里（b 那一块的站）：[东, 高, 南, 朝哪, 几号线, 车在干什么, 停哪一侧, 这一趟第几秒, 车听不听这台的]。站里自己的坐标，规则不看，原样给对面那台 */
   u?: number[];
+  /** 日子照着心思自己过，人在街上接着逛：x、y 归替他过日子的那个，由头认脚底下的 c */
+  o?: boolean;
 }
 
 interface CityState {
@@ -65,15 +67,42 @@ function cityStand(s: LifeState, c: Content, role: Role): void {
   for (var i = 0; i < c.map.spots.length; i++) if (c.map.spots[i].zone === z) { a.x = c.map.spots[i].at[0]; a.y = c.map.spots[i].at[1]; return; }
 }
 
+/** 碰上事的时候人算在哪个地点：自己逛着的认脚底下的，别的照旧 */
+function cityZone(c: Content, a: Actor): string | null {
+  if (!a.o || !a.c) return worldZoneAt(c, a.x, a.y);
+  var z = townAt(c, a.c[0], a.c[1], a.c[2]);
+  return z && lifeMapIndex(c).zones[z] ? z : null; // 城图上新添的地方老地图里没有：没有由头挂在那儿
+}
+
+/** 在不在 where 那儿：自己逛着的同样认脚底下的，替他过日子的那个走到了不算，不然逛到一半让人拽走 */
+function cityIn(c: Content, a: Actor, where: string | null): boolean {
+  return a.o && a.c ? !where || cityZone(c, a) === where : worldInZone(c, a, where);
+}
+
+/** 自己逛着的腾得出手：替他做着的那件事放得下，上学上班、睡着了不算 */
+function cityLoose(a: Actor): boolean {
+  return !!a.o && !a.asleep && (!a.action || !worldFindAction(CONTENT, a.action).duty);
+}
+
+/** 翻过一天，人还站在昨晚站的那儿：不然存下来的没有位置，退了再进来人回到家门口 */
+function cityKeep(was: Actor | null | undefined, now: Actor): void {
+  if (!was || !was.c) return;
+  now.c = was.c;
+  if (was.b) now.b = was.b;
+  if (was.o) now.o = true;
+}
+
 function cityForget(a: Actor | null | undefined): void {
-  if (a) { delete a.c; delete a.b; delete a.u; }
+  if (a) { delete a.c; delete a.b; delete a.u; delete a.o; }
 }
 
 /** 收一条带位置的 MOVE。被牵着的那个也报（TA 跟在哪儿由自己那台算），只是不拿它挪老点位；一个人过的，电脑陪着的 TA 走到哪儿由这台替他报（t） */
 function cityHear(state: LifelineMatch, role: Role, body: any): void {
   var life = state.record.life!, you = lifeOther(role), a = life.world && life.world.actors[role];
   if (body.c === undefined) { if (typeof body.x === "number" && !walkProxy(state, role)) { cityForget(a); if (state.record.solo === you) cityForget(life.world && life.world.actors[you]); } return; } // 换回横版的客户端接着过：照旧按横版的远近算。替着走的（pal.ts）发来的不算
-  if (cityMove(life, role, body.c, body.b) && !walkHeld(state, role)) cityStand(life, CONTENT, role);
+  var moved = cityMove(life, role, body.c, body.b), own = roomAutoOn(state, role);
+  if (a) { if (own && body.o === true) a.o = true; else delete a.o; }
+  if (moved && !own && !walkHeld(state, role)) cityStand(life, CONTENT, role); // 日子自己过着的时候 x、y 归替他走的那个
   cityUnder(a, body.u);
   if (life.world) cityOf(life).hand = !!(state.walk && state.walk.pair);
   if (life.world && typeof body.sky === "string" && /^[a-z]{1,16}$/.test(body.sky)) cityOf(life).sky = body.sky;

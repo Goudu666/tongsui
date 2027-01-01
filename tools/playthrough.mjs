@@ -584,7 +584,7 @@ function playLife(seed) {
         aside = by && players[by].online && rand() < (PERSONA === "careful" ? 0.8 : 0.4) ? { by, wait: Math.round((THINK.event / 2 + len * THINK.perChar + rand() * 4) * TICK) } : null;
       }
       if (aside && aside.wait-- <= 0) {
-        const can = evOf(pe.eventId).options.filter((o) => !o.requires && !o.cost);
+        const can = evOf(pe.eventId).options.filter((o) => !o.requires && !o.cost && !o.need); // 有门槛的由头也不指
         const grab = rand() < 0.1 && G("asideMayGrab")(s, aside.by);
         if (can.length) {
           msgs.push(R.msg(players[aside.by].presence, OP.ASIDE, { [grab ? "grab" : "say"]: pick(can).id }));

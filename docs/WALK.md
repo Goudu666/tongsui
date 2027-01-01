@@ -44,7 +44,7 @@
 - 换城图：抄一份新的 `plan.json`，跑 `unit_roam.gd`（每块每处走不走得到、口子两头对不对得上、铺好的几块堵没堵严）和 `unit_town.gd`。
 - 离口子 34 米（`AHEAD`），那头的街就在后台先搭着（`walk.gd` 的 `_scout`），走到跟前多半搭好了，过去只黑一下；没搭完就黑着等它。眼下这块和搭着的那块，一共只留两块。搭街的活在别的线程上跑，所以 `build_town()` 里只许碰自己身上的东西：别读 `Map.area`、`Map.ROADS`（自己那份在 `roads`、`reach`），共用的静态表要么先填好再换上去、要么上锁。网页版和没有画面的时候不先搭。真手机上搭一块要几秒没量。
 - 街跟着年代换，只有三套：`old`（2000 年以前）、`mil`（2000 到 2009）、`now`（2010 起），写在 `plan.json` 的「街景」，问 `Map.look_of(哪一年)`。`Street.lay(city, 哪一套)` 把它交给画街那边的 `era`。年份跨过去了不当场换：人闲着、手上没事，新样子也在后台搭好了，才黑半秒换上，站的地方不变（`_turn_era`）；收着的旧样子一并扔掉。
-- 地铁哪年开只看图上「车站」的「年代」，铁皮围着的年头看「围着」（`Map.stop_in`）；口子朝哪看「朝」，出站就站在口子门前（`Map.out_of`）。
+- 地铁哪年开只看图上「车站」的「年代」，铁皮围着的年头看「围着」（`Map.stop_in`）；口子朝哪看「朝」，出站就站在口子门前（`Map.out_of`），走进门口就下站（`Map.into`），不用点。
 
 ## 规则装在包里
 
@@ -106,4 +106,4 @@
 
 ## 改了跑什么
 
-`tests/unit_roam.gd`：十二块里每个点、每处地点、每个车站、每个口子都走得到，过了口子落对了块、脸朝对了方向，铺好的灌水灌不出去、每处翻墙来回翻得过、远处看得见地标、两边同时改不打架、弱网里追得上。`tests/unit_citymap.gd`：地图和车站。`tests/unit_street_era.gd`：街跟着年代换。`tests/unit_below.gd`：坐一回地铁。`tests/unit_below_two.gd`：两座城各跑各的，牵着手坐同一趟。`tests/unit_box.gd`：规则在本机跑、第二台手机进来。`tests/two_lives.tscn -- --solo=qing --city --fast=6`：机器人在城里过一辈子。`tools/ci/walk_smoke.gd` 从打好的包里跑一遍，漏了文件在这里报。`tests/roam_tour.gd` 是安卓模拟器里走的那一圈：投胎、进城、换块、地图，帧率不作数。
+`tests/unit_roam.gd`：十二块里每个点、每处地点、每个车站、每个口子都走得到，过了口子落对了块、脸朝对了方向，铺好的灌水灌不出去、每处翻墙来回翻得过、远处看得见地标、两边同时改不打架、弱网里追得上。`tests/unit_citymap.gd`：地图和车站。`tests/unit_mouth.gd`：每个铺好的地铁口走得进去、出来站得对。`tests/unit_street_era.gd`：街跟着年代换。`tests/unit_below.gd`：坐一回地铁。`tests/unit_below_two.gd`：两座城各跑各的，牵着手坐同一趟。`tests/unit_box.gd`：规则在本机跑、第二台手机进来。`tests/two_lives.tscn -- --solo=qing --city --fast=6`：机器人在城里过一辈子。`tools/ci/walk_smoke.gd` 从打好的包里跑一遍，漏了文件在这里报。`tests/roam_tour.gd` 是安卓模拟器里走的那一圈：投胎、进城、换块、地图，帧率不作数。

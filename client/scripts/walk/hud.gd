@@ -35,6 +35,7 @@ var shut := false                 ## 菜单开着，手指都不归这儿
 var ride := ""                    ## 正坐着什么：黑着的时候写一句
 var here := Vector2.ZERO          ## 小地图：我在哪、TA 在哪、镜头朝哪
 var there := Vector2.ZERO
+var notes: Array = []             ## 今天哪儿有事（notes.gd 的 list）
 var ta_on := false
 var turn := 0.0
 var my_col := P.QING
@@ -96,6 +97,11 @@ func _draw_mini() -> void:
 	var north := c + _turn(Vector2(0, MINI_FAR)) / MINI_FAR * (MINI - 2.0)
 	draw_circle(north, 15.0, P.INK)
 	_text(north, "北", P.FS_CAPTION, P.PAPER_HI)
+	for q: Dictionary in notes:
+		var v := _turn(q.at - here) / MINI_FAR * MINI
+		if v.length() > MINI - 6.0:
+			v = v.normalized() * (MINI - 2.0)
+		CityMap.dot(self, c + v, 9.0, q.lock)
 	if ta_on:
 		var t := _turn(there - here) / MINI_FAR * MINI
 		if t.length() > MINI - 6.0:

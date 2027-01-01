@@ -28,4 +28,30 @@ a.x = 0;
 assert.notEqual(G("worldCanAct")(s, C, "qing", spot.id), "走近一点");
 delete a.c;
 assert.equal(G("worldCanAct")(s, C, "qing", spot.id), "走近一点", "横版照旧要走到跟前");
+// 街还没铺到的地方：不拿它派事，也不露由头（上班上学的地方人总归去了）；横版的哪儿都算
+{
+  const laid = new Set(C.town.places.filter((p) => p.laid).map((p) => p.id)), sceneOf = (z) => C.map.zones.find((q) => q.id === z).scene;
+  const far = { city: 0, flat: 0 };
+  let fates = 0, hints = 0;
+  for (const kind of ["city", "flat"]) for (let seed = 1; seed <= 12; seed++) {
+    const d = G("lifeCreate")(seed, C);
+    for (const r of ["qing", "mei"]) G("lifeConfirm")(d, C, r, { qing: "青", mei: "梅" });
+    for (let turn = 1; turn < 60; turn += 6) {
+      d.turn = turn;
+      if (kind === "city") G("cityMove")(d, "qing", [0, 24, 0, 0], "hepan");
+      G("worldStartDay")(d, C);
+      if (kind === "city") G("cityMove")(d, "qing", [0, 24, 0, 0], "hepan");
+      for (const k of ["mirror", "qing", "mei"]) {
+        const e = d.world.fate[k] && G("lifeFindEvent")(C, d.world.fate[k]);
+        if (!e || !e.where || e.cue || e.duo || e.treat || e.folk || e.arc) continue;
+        const ok = ["qing", "mei"].some((r) => { const u = G("lifeTrack")(C, d.persons[r], G("lifeTimeAt")(turn).age).duty; return u && C.map.spots.find((q) => q.id === u.spot).scene === sceneOf(e.where); });
+        fates++;
+        if (!laid.has(e.where) && !ok) { far[kind]++; if (kind === "city") console.log("去不了：", e.id, e.where); }
+      }
+      for (const h of G("cueHints")(d, C)) { hints++; if (!laid.has(h.zone.id)) { far[kind]++; if (kind === "city") console.log("由头去不了：", h.ev.id, h.zone.id); } }
+    }
+  }
+  assert.equal(far.city, 0);
+  assert.ok(far.flat > 10 && fates > 50 && hints > 50, `样本太少：${far.flat} ${fates} ${hints}`);
+}
 console.log("✓ 城图上的位置：收得下、挡得住坏数、存得住");

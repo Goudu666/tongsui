@@ -292,6 +292,23 @@ func apply_world(view: Dictionary) -> void:
 	if row.has("x"):
 		actors[city.ta.role].position = Vector2(row.x, row.y)
 		actors[city.ta.role].visible = true      # 在不在跟前由城里的镜头说，界面那边一概当看得见
+	_traces()
+
+
+## 今天哪儿有事：字贴在那个地方，地图上点一个点。TA 一个人的事不露给我；还没到钟点的写明几点以后
+func _traces() -> void:
+	if city == null or not city.on:
+		return
+	var out := []
+	for h: Variant in hints:
+		if not h is Dictionary or str(h.get("role", my_role)) != my_role or not _zone_in.get(str(h.get("zone", "")), "") in Map.LAID:
+			continue      # 街还没铺到的地方：说了也走不过去
+		var text := str(h.get("text", ""))
+		var span: Array = h.get("when", []) if h.get("when") is Array else []
+		if span.size() == 2 and minute < float(span[0]):
+			text += "（%s以后）" % P.clock(float(span[0]))
+		out.append({"at": zone_at(str(h.zone)), "text": text, "lock": h.has("lock")})
+	city.notes.show_all(out)
 
 
 ## 横版的位置全听服务器的：脚底下那份在城里

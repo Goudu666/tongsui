@@ -20,6 +20,7 @@ var been := []                    ## 去过哪几块
 var at_station := {}              ## 站在哪个站打开的；空的就是随手翻的地图
 var year := 1990
 var me := {"at": Vector2.ZERO, "face": 0.0, "col": P.QING, "name": "我"}
+var notes: Array = []             ## 今天哪儿有事（notes.gd 的 list）
 var ta := {}                      ## 同样几样；TA 不在了就是空的
 var plates := []                  ## [块, 框, 什么样：here 在这儿 / go 点了就到 / walk 走着去 / wait 去不了, 底下那句]
 var _k := 5.0
@@ -258,7 +259,15 @@ func _draw_lines() -> void:
 			draw_arc(px(by[id]), 12.0, 0, TAU, 28, col, 5.0, true)
 
 
+## 「这儿有事」的点：黄的去了就碰得上，空心的还差一样
+static func dot(ci: CanvasItem, at: Vector2, r: float, lock: bool) -> void:
+	ci.draw_circle(at, r + 2.5, P.INK)
+	ci.draw_circle(at, r, P.PAPER_HI if lock else P.LAMP)
+
+
 func _draw_pins() -> void:
+	for q: Dictionary in notes:
+		dot(_pins, px(q.at), 12.0, q.lock)
 	for q: Dictionary in [ta, me]:
 		if q.is_empty():
 			continue

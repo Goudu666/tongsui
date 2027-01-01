@@ -3,6 +3,7 @@ extends SceneTree
 ##   godot --headless --path client -s res://tests/unit_citymap.gd
 const CityMap := preload("res://scripts/walk/city_map.gd")
 const Map := preload("res://scripts/walk/map.gd")
+const Notes := preload("res://scripts/walk/notes.gd")
 var bad := 0
 
 
@@ -45,5 +46,14 @@ func _initialize() -> void:
 	page.go.connect(func(id: String, _s: Dictionary) -> void: went.append(id))
 	page.tap("gongyuan")
 	_no(went.is_empty(), "没铺的也出发了")
+	# 「这儿有事」：字只在它那一块里显，换了一批旧的收走
+	var notes := Notes.new()
+	root.add_child(notes)
+	notes.show_all([{"at": Map.HOME.qing, "text": "早点铺排着队", "lock": false}, {"at": Map.HOME.mei, "text": "够不着", "lock": true}])
+	var seen := notes.get_children().map(func(l: Node) -> bool: return l.visible)
+	_no(seen == [Map.area_at(Map.HOME.qing) == "hepan", Map.area_at(Map.HOME.mei) == "hepan"] and seen.any(func(v: bool) -> bool: return v), "这儿有事的字飘错了块：%s" % [seen])
+	notes.show_all([])
+	await process_frame
+	_no(notes.get_child_count() == 0, "事没了字还在")
 	print("✓ 城里的地图：车站照年份开，去过的点得到，没铺的到不了" if bad == 0 else "✗ %d 处不对" % bad)
 	quit(1 if bad > 0 else 0)

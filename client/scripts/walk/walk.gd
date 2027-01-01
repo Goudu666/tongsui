@@ -10,6 +10,7 @@ const Cam := preload("res://scripts/walk/follow_cam.gd")
 const CityMap := preload("res://scripts/walk/city_map.gd")
 const RIDES := {"公交": "res://audio/sfx/act_bus.ogg", "地铁": "res://audio/sfx/work_train.ogg", "渡船": "res://audio/sfx/act_bus.ogg"}
 const Below := preload("res://scripts/walk/below.gd")
+const Notes := preload("res://scripts/walk/notes.gd")
 const LifeTime := preload("res://scripts/ui/life_time.gd")
 const Link := preload("res://scripts/walk/link.gd")
 const Mate := preload("res://scripts/walk/mate.gd")
@@ -79,6 +80,7 @@ var _old: Array = []              ## 留着没拆的块：[id, [city, street, cr
 var _shade := 0.0                 ## 过口子那一下多黑
 var _blink := 0
 var _travel := false              ## 正在过口子
+var notes := Notes.new()          ## 今天哪儿有事（notes.gd），只有接着正式规则的时候有字
 var below: Node3D = null          ## 在地铁站里（below.gd），不在是空的
 var ta_below := false             ## TA 跟着下来了
 var _metro: Node3D = null         ## 搭过的那座站，留着下回用
@@ -145,6 +147,7 @@ func _ready() -> void:
 	_pilot = Pilot.new(city)
 	folk = Folk.new()
 	air.world.add_child(folk)
+	air.world.add_child(notes)
 	folk.build(city)
 	cam = Cam.new()
 	air.world.add_child(cam)
@@ -418,6 +421,7 @@ func open_map(station := {}) -> void:
 	map_page.been = been()
 	map_page.year = year()
 	map_page.at_station = station
+	map_page.notes = notes.list
 	map_page.me = {"at": me_at(), "face": me.face, "col": P.role_color(me.role), "name": _name(me.role)}
 	if rules == null and ta.visible or rules != null and (not rules.person(ta.role).has("alive") or bool(rules.person(ta.role).alive)):
 		map_page.ta = {"at": ta_at(), "face": ta.face, "col": P.role_color(ta.role), "name": _name(ta.role)}
@@ -1439,6 +1443,8 @@ func _paint(delta: float) -> void:
 		var s := CityMap.near_station(Map.flat(me.position), _year)
 		if not s.is_empty():
 			hud.act = {"say": CityMap.HOW[s["方式"]], "ok": true, "station": s}
+	notes.visible = below == null and not hud.shut
+	hud.notes = notes.list
 	hud.here = me_at()
 	hud.there = ta_at()
 	hud.ta_on = map_page == null and (rules != null or ta.visible or not ta_here())

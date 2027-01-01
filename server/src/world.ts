@@ -325,7 +325,9 @@ function worldStartDay(s: LifeState, c: Content) {
   var reach = function (e: LifeEvent, r: Role): boolean {
     if (!e.where) return true;
     var z = lifeAt(lifeMapIndex(c).zones, e.where);
-    return !worldSceneLock(s, c, lifeAt(lifeMapIndex(c).scenes, z.scene), r, { duty: lifeTrack(c, persons[r], t.age).duty });
+    var duty = lifeTrack(c, persons[r], t.age).duty;
+    if (!townWalks(s, c, e.where) && !(duty && lifeAt(lifeMapIndex(c).spots, duty.spot).scene === z.scene)) return false; // 能走的城还没铺到那儿（上班上学的地方人总归去了）
+    return !worldSceneLock(s, c, lifeAt(lifeMapIndex(c).scenes, z.scene), r, { duty: duty });
   };
   var kidAges: number[] = [];
   for (var ki = 0; ki < ROLES.length; ki++) { var ka0 = kidAgeFor(s, ROLES[ki]); if (ka0 !== null) kidAges.push(ka0); }

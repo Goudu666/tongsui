@@ -149,8 +149,8 @@ function alibiRecall(s: LifeState, c: Content, k: AlibiCase, asked: { [ask: stri
         var sea = lifeTimeAt(first.turn).season;
         if (sea) asks.push({ id: a.id, q: a.q, slips: alibiAmong(s, ALIBI_WEATHER[sea], ["spring", "summer", "autumn", "winter"].map(function (x) { return ALIBI_WEATHER[x]; })), odd: k.odd! });
       } else {
-        var id = first.events.qing || "", ev = lifeHasEvent(c, id) ? lifeFindEvent(c, id) : null, st = storyFindEvent(c, id);
-        var at = st ? st.scene : ev && ev.where ? lifeAt(lifeMapIndex(c).zones, ev.where).scene : "street";
+        var id = first.events.qing || "", ev = lifeHasEvent(c, id) ? lifeFindEvent(c, id) : null;
+        var at = ev && ev.where ? lifeAt(lifeMapIndex(c).zones, ev.where).scene : "street";
         var name = function (x: string) { return lifeAt(lifeMapIndex(c).scenes, x).name; };
         asks.push({ id: a.id, q: a.q, slips: alibiAmong(s, name(at), ALIBI_PLACES.map(name)), odd: k.odd! });
       }

@@ -16,13 +16,13 @@ var _failed := 0
 func _init() -> void:
 	var c: Dictionary = ContentStore.load_bundled()
 	_route(c)
-	_story_targets(c)
+	_cue_places(c)
 	_chapters(c)
 	_tips()
 	_gate_note()
 	_free(c)
 	if _failed == 0:
-		print("✓ 开局引导：路标找路 / 每句「下一件事」找得回图和那一段 / 岁数落在第几章 / 小纸条")
+		print("✓ 开局引导：路标找路 / 由头的地方在图上 / 岁数落在第几章 / 小纸条")
 	quit(1 if _failed > 0 else 0)
 
 
@@ -84,27 +84,20 @@ func _route(c: Dictionary) -> void:
 	_check((down1.at as Vector2) == Vector2(1810, 590), "那儿有主线的圆：往下让一格 %s" % down1)
 
 
-func _story_targets(c: Dictionary) -> void:
+## 由头露马脚的地方都在图上，从家里走得到那几张图
+func _cue_places(c: Dictionary) -> void:
 	var map: Dictionary = c.map
-	var scenes := {}
-	for sc in map.scenes:
-		scenes[str(sc.id)] = sc
+	var zones := {}
+	for z in map.zones:
+		zones[str(z.id)] = str(z.scene)
 	var home := Vector2(float(map.spawn.qing[0]), float(map.spawn.qing[1]))
-	var unreachable := {}
-	for e in c.story.events:
-		_check(scenes.has(str(e.scene)), "%s 的图 %s 不存在" % [e.id, e.scene])
-		_check(Guide.SLOT_IDS.has(str(e.slot)), "%s 的那一段 %s 认不得" % [e.id, e.slot])
-		# 同一章同一句话的几个变体，必须是同一张图、同一段（路标按「章 + 那句话」找回去，找到的是第一个）
-		for o in c.story.events:
-			if int(o.chapter) == int(e.chapter) and str(o.next) == str(e.next):
-				_check(str(o.scene) == str(e.scene) and str(o.slot) == str(e.slot), "第 %d 章「%s」：%s 和 %s 不在同一张图、同一段" % [e.chapter, e.next, e.id, o.id])
-				break
-		if str(e.scene) != "building" and Guide.route(map, home, str(e.scene)).is_empty():
-			unreachable[str(e.scene)] = true
-	if not unreachable.is_empty():
-		print("  （从家里还走不到：%s）" % ", ".join(unreachable.keys()))
+	var placed := 0
+	for e: Dictionary in c.events:
+		if e.has("cue") and (e.cue.at as Array).any(func(id: Variant) -> bool: return zones.has(str(id))):
+			placed += 1
+	_check(placed > 60, "由头在图上有地方：%d" % placed)
 	for must in ["street", "river", "primary", "middle", "across", "park", "hospital"]:
-		_check(not unreachable.has(must), "从家里得走得到 %s" % must)
+		_check(not Guide.route(map, home, must).is_empty(), "从家里得走得到 %s" % must)
 
 
 func _chapters(c: Dictionary) -> void:

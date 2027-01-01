@@ -141,9 +141,10 @@ function townMin(s: LifeState): number {
   return s.free ? s.free.min : s.world!.minute;
 }
 
+var TOWN_SLOT_IDS = ["morning", "am", "pm", "evening", "night"];
 /** 几点的街坊、几点开门的店：一天从 06:30 起，后半夜算在头一天里 */
 function townSlot(s: LifeState): string {
-  return PAL_SLOT_IDS[worldSlotAt(Math.max(390, townMin(s)))];
+  return TOWN_SLOT_IDS[worldSlotAt(Math.max(390, townMin(s)))];
 }
 
 // ---------- 谁家、谁在 ----------

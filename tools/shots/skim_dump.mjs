@@ -34,7 +34,7 @@ for (let i = 0; i < 6000 && R.life().turn < from + arg("days", 4); i++) {
   if (pe) {
     R.look = (R.look || 0) + 1;
     if (R.look % 40 === 0) for (const [p, r] of [[qa, "qing"], [ma, "mei"]]) if (pe.roles.includes(r) && !pe.choices[r]) {
-      const ev = C.events.find((e) => e.id === pe.eventId) || C.story.events?.find((e) => e.id === pe.eventId);
+      const ev = C.events.find((e) => e.id === pe.eventId);
       say.push(R.msg(p, OP.CHOOSE, { optionId: ev?.options?.[0]?.id }));
     }
   } else R.look = 0;

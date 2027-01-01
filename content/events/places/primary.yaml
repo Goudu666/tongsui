@@ -1,5 +1,5 @@
 # 小学的支线（pl_pr_ 前缀）。where 用 content/maps/primary.yaml 的 areas。写法见 places/building.yaml 文件头。
-# 上学第一天、刻名字、铁皮盒子归主线；开学第一天、转学的同桌、同学录已经有了。
+# 上学第一天、刻名字、铁皮盒子在 deeds.yaml；开学第一天、转学的同桌、同学录已经有了。
 
 - id: pl_pr_board
   kind: mirror

@@ -14,7 +14,7 @@ const last = (process.argv.find((a) => a.startsWith("--again=")) || "").slice(8)
 const s = G("lifeCreate")(seed, C, last ? secondLife() : undefined);
 for (const r of ["qing", "mei"]) G("lifeConfirm")(s, C, r, NAMES);
 const which = (process.argv.find((a) => a.startsWith("--case=")) || "--case=ball").slice(7);
-const ev = C.events.find((e) => e.duo && e.duo.scene === scene && (scene !== "alibi" || e.id === "u_alibi_" + which)) || C.story.events.find((e) => e.duo && e.duo.scene === scene);
+const ev = C.events.find((e) => e.duo && e.duo.scene === scene && (scene !== "alibi" || e.id === "u_alibi_" + which));
 s.turn = 20 + (process.argv.includes("--other") ? 1 : 0); // --other：换另一个人拿头一样家什
 if (scene === "stairs") { s.persons.qing.stats.body = process.argv.includes("--lean") ? 10 : 40; s.persons.mei.stats.body = 25; }
 if (scene === "alibi" && which === "memory") pastLife();

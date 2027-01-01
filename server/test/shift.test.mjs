@@ -126,9 +126,6 @@ console.log("✓ 同一种过法攒够三回打标记，后头的四件事都排
 {
   const s = morning("job_teach");
   arrive(s);
-  const evening = C.story.events.find((e) => G("storySlotIndex")(e) === G("worldDutySlots")(G("worldDuty")(s, C, "qing"))[1] + 1);
-  s.world.fate.mirror = evening.id;
-  assert.deepEqual(J(G("shiftWays")(s, C, "qing")).map((w) => w.kind), ["half"], "晚一段排着主线：不摆加班，免得把那件事错过去");
   s.world.rest = true;
   assert.equal(G("shiftWays")(s, C, "qing").length, 0, "歇着的日子");
   const kid = morning("job_desk", 10);

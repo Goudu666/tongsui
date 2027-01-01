@@ -46,17 +46,17 @@ function breathStep(w: WorldState, dtSec: number): void {
  * 收从前那一笔的也一定留（breathBacks）：小时候选的那一下，等了几十年才轮到它有下文。
  * 只有他这样的人才碰得上的（这户人家的、这一行的、从前选出来的）减一半：全按谁都碰得上的减，窗口窄的那几件一辈子也轮不到
  */
-function breathKeep(s: LifeState, c: Content, story: { mirror: string | null; qing?: string | null; mei?: string | null }, msDue: boolean, fate: WorldState["fate"], role: Role, ev: LifeEvent): boolean {
-  var keep = BREATH_CROWD[Math.min(breathCrowd(s, story, msDue, fate, role), BREATH_CROWD.length - 1)];
+function breathKeep(s: LifeState, c: Content, msDue: boolean, fate: WorldState["fate"], role: Role, ev: LifeEvent): boolean {
+  var keep = BREATH_CROWD[Math.min(breathCrowd(s, msDue, fate, role), BREATH_CROWD.length - 1)];
   if (keep >= 1 || breathLeads(ev) || breathBacks(c, ev)) return true;
   if ((ev.requires.flags || []).length > 0) keep = (1 + keep) / 2;
   return lifeRand(s) < keep;
 }
 
 /** 今天已经排了几样 */
-function breathCrowd(s: LifeState, story: { mirror: string | null; qing?: string | null; mei?: string | null }, msDue: boolean, fate: WorldState["fate"], role: Role): number {
+function breathCrowd(s: LifeState, msDue: boolean, fate: WorldState["fate"], role: Role): number {
   // 十二岁以前三个月就是一个日子，一世一半的日子在这儿：每天都当已经排了一样
-  return (lifeTimeAt(s.turn).stage === "childhood" ? 1 : 0) + (msDue ? 1 : 0) + (story.mirror || fate.mirror ? 1 : 0) + (story[role] ? 1 : 0) + (fate.side ? 1 : 0) + (fate.treat ? 1 : 0) + (fate.arc && fate.arc[role] ? 1 : 0);
+  return (lifeTimeAt(s.turn).stage === "childhood" ? 1 : 0) + (msDue ? 1 : 0) + (fate.mirror ? 1 : 0) + (fate.side ? 1 : 0) + (fate.treat ? 1 : 0) + (fate.arc && fate.arc[role] ? 1 : 0);
 }
 
 /** 这件事有没有下文：选了会留下标记（成家、要孩子、拜师、开铺子） */
@@ -100,7 +100,6 @@ function breathBackMake(c: Content): { [id: string]: boolean } {
     if (ev.dissonance) add((ev.dissonance as { flags?: string[] }).flags, id);
   };
   c.events.forEach(function (e) { scan(e, e.kind === "mirror" || e.kind === "solo" ? e.id : null); });
-  if (c.story) c.story.events.forEach(function (e) { scan(e, null); });
   var needs = function (e: LifeEvent): string[] {
     var rq = e.requires || {};
     return (rq.flags || []).concat((rq.either && rq.either.flags) || []);
@@ -122,18 +121,10 @@ function breathShort(w: WorldState): boolean {
   return w.breath !== undefined && w.breath > BREATH_SEC - BREATH_BOTH;
 }
 
-/** 平常的小事这会儿先别来（both 是两个人一起的那种）：还没歇够，或者今天的主线就在这一段等着（让它先来，免得小事刚完主线又弹出来） */
-function breathHold(s: LifeState, c: Content, both: boolean): boolean {
+/** 平常的小事这会儿先别来（both 是两个人一起的那种）：还没歇够 */
+function breathHold(s: LifeState, both: boolean): boolean {
   var w = s.world!;
-  if (both ? breathShort(w) : w.breath !== undefined) return true;
-  var ids = [w.fate.mirror, w.fate.qing, w.fate.mei];
-  for (var i = 0; i < ids.length; i++) {
-    var id = ids[i];
-    if (!id || w.done.indexOf(id) >= 0) continue;
-    var ev = storyFindEvent(c, id);
-    if (ev && storyNow(ev, w.slot)) return true;
-  }
-  return false;
+  return both ? breathShort(w) : w.breath !== undefined;
 }
 
 /** 一辈子的线今晚轮到他、只是还差这口气：先别急着去睡（pal.ts） */

@@ -239,11 +239,6 @@
       requires: { flags: [he_notebook] }
       tags: [patient]
       effects: { self: { mind: 0.5, mood: 4 } }
-    - id: paper
-      text: 掏出那张画给她看
-      requires: { flags: [he_paper] }
-      tags: [gentle]
-      effects: { self: { luck: 0.5, mood: 5 } }
     - id: help
       text: 蹲下帮她择一把
       tags: [gentle]

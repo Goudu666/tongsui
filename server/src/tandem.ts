@@ -152,9 +152,9 @@ function tandemEarly(s: LifeState, c: Content, dtSec: number, online: { [R in Ro
   var roles = worldAliveRoles(s);
   if (roles.length < 2 || !online.qing || !online.mei) return;
   var mev = lifeFindEvent(c, id);
-  if (!storyNow(mev, w.slot)) return;
+  if (mev.cue || !worldOverlaps(mev.when, w.slot)) return;
   var here: Role[] = [];
-  for (var i = 0; i < roles.length; i++) if (worldIdle(w.actors[roles[i]]) && storyHere(c, mev, w.actors[roles[i]])) here.push(roles[i]);
+  for (var i = 0; i < roles.length; i++) if (worldIdle(w.actors[roles[i]]) && worldInZone(c, w.actors[roles[i]], mev.where)) here.push(roles[i]);
   if (here.length !== 1) return;
   if (!w.early || w.early.role !== here[0]) w.early = { id: id, role: here[0], sec: 0 };
   w.early.sec += Math.max(dtSec, 0);
@@ -169,10 +169,9 @@ function tandemEarlyView(s: LifeState, c: Content): { role: Role; sec: number; a
   var mev = lifeFindEvent(c, w.early.id);
   // 等不及走开了、去忙别的了：这会儿没在等（sec 留着，回来接着算）
   var wa = w.actors[w.early.role];
-  if (!worldIdle(wa) || !storyHere(c, mev, wa)) return null;
+  if (!worldIdle(wa) || !worldInZone(c, wa, mev.where)) return null;
   var at = "";
   if (mev.where) at = lifeAt(lifeMapIndex(c).zones, mev.where).name;
-  else if (storyIs(mev)) at = lifeAt(lifeMapIndex(c).scenes, mev.scene).name;
   return { role: w.early.role, sec: Math.floor(w.early.sec), at: at };
 }
 

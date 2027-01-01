@@ -15,7 +15,7 @@ function life(seed, legacy) {
   s.world.fate = { mirror: null, qing: null, mei: null };
   return s;
 }
-const EVENT = { note: "u_note", hands: "u_hands", bike: "s3_bridge", torch: "u_torch", rain: "u_rain", ward: "s6_ward", stairs: "s7_park", alibi: "u_alibi_ball" };
+const EVENT = { note: "u_note", hands: "u_hands", bike: "s3_bridge", torch: "u_torch", rain: "u_rain", ward: "u_ward", stairs: "s7_park", alibi: "u_alibi_ball" };
 const key = (scene) => (scene === "alibi" ? EVENT.alibi : scene);
 /** 摆好一场。past 是上一世怎么演的（null 就是头一回）；pals 是电脑替着动的 */
 function begin(scene, past, { seed = 7, pals = [], prep = () => {} } = {}) {
@@ -244,9 +244,9 @@ for (const scene of Object.keys(EVENT)) {
   const duo = (scene, eventId, more) => s.log.push({ turn: 1, age: 9, kind: "mirror", events: { qing: eventId, mei: eventId }, text: "", duo: { scene, lead: "qing", out: "x", auto: [], ...more } });
   duo("note", "u_note", { keep: { sheets: [{ by: "qing", id: "@mei", word: "梅", ink: ["q" + "7s7s".repeat(700)], wrong: [], how: "got" }] } });
   duo("alibi", "u_alibi_ball", { keep: { rows: [{ id: "kick" }, { id: "saw" }] } });
-  duo("ward", "s6_ward", { keep: { naps: { qing: [[10, 200]], mei: [] } } });
+  duo("ward", "u_ward", { keep: { naps: { qing: [[10, 200]], mei: [] } } });
   const loose = C.events.find((e) => e.kind === "solo" && !e.duo && !e.chapter).id;
-  s.log.push({ turn: 2, age: 9, kind: "solo", events: { qing: loose }, text: "" }, { turn: 3, age: 9, kind: "mirror", events: { qing: "s6_ward", mei: "s6_ward" }, text: "" });
+  s.log.push({ turn: 2, age: 9, kind: "solo", events: { qing: loose }, text: "" }, { turn: 3, age: 9, kind: "mirror", events: { qing: "u_ward", mei: "u_ward" }, text: "" });
   s.log.push({ turn: 4, age: 80, kind: "back", events: {}, text: "", back: { by: "mei", who: "qing", ink: ["m7s7s8t8t"], place: "pill", put: "x", how: "lost", age: 80 } });
   s.log.push({ turn: 5, age: 81, kind: "back", events: {}, text: "", back: { by: "mei", who: "qing", ink: ["m1111"], place: "pill", put: "x", how: "felt", age: 81 } });
   const page = {};

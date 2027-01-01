@@ -56,27 +56,13 @@ const half = C.events.find((e) => e.talk === "half").id;
 
 {
   const s = noon();
-  const ev = C.story.events.find((e) => e.kind === "mirror" && e.slot === "pm");
-  assert.ok(ev, "得有一件排在下午的主线");
-  s.world.fate.mirror = ev.id;
-  assert.equal(G("breathHold")(s, C, true), true, "主线就在这一段等着：两个人的小事也让它");
-  s.world.done.push(ev.id);
-  assert.equal(G("breathHold")(s, C, true), false, "主线过完了就不用让");
-  s.world.done = [];
-  s.world.slot = 4;
-  assert.equal(G("breathHold")(s, C, false), false, "不是它的钟点，不用让");
-  console.log("✓ 主线先来");
-}
-
-{
-  const s = noon();
-  const none = { mirror: null }, quiet = { mirror: null, qing: null, mei: null }, busy = { mirror: "x", qing: null, mei: null, side: "y", treat: "z" };
+  const quiet = { mirror: null, qing: null, mei: null }, busy = { mirror: "x", qing: null, mei: null, side: "y", treat: "z" };
   const idle = C.events.find((e) => anywhere(e) && !(e.requires.flags || []).length && !G("breathLeads")(e));
   const back = C.events.find((e) => e.id === "ec_sea_money"); // 从前攒过看海的钱，六十一岁才拿出来花
   const own = C.events.find((e) => anywhere({ ...e, stage: "childhood" }) && (e.requires.flags || []).length && !G("breathLeads")(e) && !G("breathBacks")(C, e));
   const leads = C.events.find((e) => e.id === "y_kid");
   assert.ok(G("breathLeads")(leads), "要不要孩子有下文");
-  const share = (fate, ev, ms = false) => { let k = 0; for (let i = 0; i < 400; i++) if (G("breathKeep")(s, C, none, ms, fate, "qing", ev)) k++; return k / 400; };
+  const share = (fate, ev, ms = false) => { let k = 0; for (let i = 0; i < 400; i++) if (G("breathKeep")(s, C, ms, fate, "qing", ev)) k++; return k / 400; };
   const kid = share(quiet, idle);
   assert.ok(kid > 0.2 && kid < 0.4, `小时候日子多，每天都当已经排了一样：${kid}`);
   s.turn = 40; // 十来岁以后

@@ -513,11 +513,11 @@ func _ward() -> void:
 			"asleep": {"qing": false, "mei": false}, "coat": {"qing": false, "mei": false}, "came": false, "heard": false, "cups": {"qing": 0, "mei": 0}, "blanket": false, "naps": null}
 		f.merge(more, true)
 		return {"full": f}
-	var pe := {"eventId": "s6_ward", "kind": "mirror", "roles": ["qing", "mei"], "choices": {}, "shadow": [], "duo": {"scene": "ward", "alone": false, "lead": "qing", "over": null}}
+	var pe := {"eventId": "u_ward", "kind": "mirror", "roles": ["qing", "mei"], "choices": {}, "shadow": [], "duo": {"scene": "ward", "alone": true, "lead": "qing", "over": null}}
 	main.cards.on_event_started({"event": pe})
 	await process_frame
 	var st = main.duo.stage
-	check(st is Ward and st.head == "后半夜", "「病房」前头先摆出来的是「后半夜」")
+	check(st is Ward and st.head == "后半夜", "摆出来的是「后半夜」")
 	st.set_process(false)
 	st.skip_intro()
 	main.duo.on_msg(hall.call())
@@ -566,11 +566,9 @@ func _ward() -> void:
 	main.duo.on_msg({"over": "turns", "keep": keep})
 	await process_frame
 	await process_frame
-	check(not main.duo.is_open() and not main.modal_card.find_children("*", "Button", true, false).is_empty(), "天亮了，接着是原来那几个选项")
-	var opts: Array = main.events_by_id["s6_ward"].options
-	var e := {"turn": 90, "age": 51, "label": "51 岁 · 冬", "kind": "mirror", "minute": 1300, "events": {"qing": "s6_ward", "mei": "s6_ward"},
-		"choices": {"qing": opts[0].id, "mei": opts[1].id}, "shadow": [], "resonance": true, "text": "天亮的时候，两个小板凳已经挨到了一处。",
-		"duo": {"scene": "ward", "out": "turns", "lead": "qing", "auto": [], "line": "一个睡，一个守着，轮着来的。", "keep": keep}}
+	var e := {"turn": 90, "age": 51, "label": "51 岁 · 冬", "kind": "mirror", "minute": 1300, "events": {"qing": "u_ward", "mei": "u_ward"},
+		"choices": {"qing": "on", "mei": "on"}, "shadow": [], "resonance": true, "text": "一个睡，一个守着，轮着来的。",
+		"duo": {"scene": "ward", "out": "turns", "lead": "qing", "auto": [], "keep": keep}}
 	main._on_log_entries({"entries": [e]})
 	await process_frame
 	await process_frame

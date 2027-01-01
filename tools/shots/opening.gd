@@ -1,8 +1,8 @@
 extends SceneTree
-## 开局一小时的截图：章首卡、头几天的小纸条、主线路标、长大和进新一章并成的那张卡。
+## 开局一小时的截图：章首卡、头几天的小纸条、路标、长大和进新一章并成的那张卡。
 ##   node tools/shots/opening_dump.mjs <json>   先从真服务器取几帧状态
 ##   godot --path client --rendering-driver opengl3 --resolution 1920x1080 --script res://../tools/shots/opening.gd -- --out=<目录> --frames=<json>
-##   加 --movie（配合 Godot 的 --write-movie x.avi --fixed-fps 30）录一段约 50 秒的开局：标题、投胎、章首卡、小纸条、第一件主线、路标、长大
+##   加 --movie（配合 Godot 的 --write-movie x.avi --fixed-fps 30）录一段约 50 秒的开局：标题、投胎、章首卡、小纸条、头一回碰上、路标、长大
 ## 不联网：把取来的 SNAPSHOT / WORLD 原样喂给 main.gd。
 
 var out_dir := "user://shots"
@@ -11,6 +11,7 @@ var main: Node
 var frames: Dictionary = {}
 var _feed: Dictionary = {}
 var movie := false
+var cues := false      ## --cues：只拍由头那两张
 
 
 func _initialize() -> void:
@@ -19,6 +20,8 @@ func _initialize() -> void:
 			out_dir = a.trim_prefix("--out=")
 		if a == "--movie":
 			movie = true
+		if a == "--cues":
+			cues = true
 		if a.begins_with("--frames="):
 			frames_path = a.trim_prefix("--frames=")
 	DirAccess.make_dir_recursive_absolute(out_dir)
@@ -49,6 +52,7 @@ func _pump() -> void:
 
 func _frame(name: String) -> void:
 	var f: Dictionary = frames[name]
+	f.snapshot.life.erase("tell")  # 不联网，没有人可说
 	main._on_snapshot(f.snapshot)
 	_feed = f.world
 
@@ -61,6 +65,10 @@ func _run() -> void:
 	_pump()
 	if movie:
 		await _movie()
+		quit()
+		return
+	if cues:
+		await _cues()
 		quit()
 		return
 	# 头一天：一进来是第一章的章首卡
@@ -76,7 +84,7 @@ func _run() -> void:
 	await _wait(2.8)
 	await _snap("o04_tip_slot")
 	main.guide._hide_tip()
-	# 下了楼：主线在楼道里，路标指着「上楼」
+	# 下了楼：头一回碰上在楼道里，路标指着「上楼」
 	_frame("day0_street")
 	await _wait(1.6)
 	await _snap("o05_route")
@@ -91,7 +99,16 @@ func _run() -> void:
 	await _snap("o07_stage_chapter3")
 	await _wait(4.0)
 	await _snap("o08_teen")
+	await _cues()
 	quit()
+
+
+func _cues() -> void:
+	# 由头：够条件的、差一点的（灰着，写明差什么）
+	for n: String in ["cue_open", "cue_lock"]:
+		_frame(n)
+		await _wait(6.0)
+		await _snap("o09_" + n)
 
 
 func _movie() -> void:
@@ -109,14 +126,14 @@ func _movie() -> void:
 	_frame("day0_morning")
 	await _wait(9.0)  # 章首卡揭开，第一张纸条
 	main.guide._hide_tip()
-	await _wait(4.0)  # 主线小签那张
+	await _wait(4.0)  # 下一件事那张
 	main.guide._hide_tip()
 	await _wait(3.5)
 	main.guide._hide_tip()
-	# 第一件主线：上午，楼道里，隔着门敲三下
+	# 头一回碰上：上午，楼道里，隔着门敲三下
 	var ev: Dictionary = {}
-	for e in main.content.story.events:
-		if int(e.chapter) == 1 and int(e.beat) == 1:
+	for e in main.content.events:
+		if e.has("cue") and e.cue.get("first", false):
 			ev = e
 			break
 	main.cards.on_event_started({"event": {"roles": ["qing", "mei"], "eventId": ev.id, "kind": "mirror"}})
@@ -127,7 +144,7 @@ func _movie() -> void:
 	await _wait(4.0)
 	main._close_modal()
 	_frame("day0_street")
-	await _wait(4.0)  # 路标：主线在楼里，指着「上楼」
+	await _wait(4.0)  # 路标：那件事在楼里，指着「上楼」
 	_frame("day12")
 	await _wait(6.0)
 	_frame("day36")

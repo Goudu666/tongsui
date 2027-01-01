@@ -226,38 +226,6 @@
     - { id: down, text: 说「回吧，明儿再写」, tags: [ patient ], effects: { self: { mood: 3 } } }
 
 # 离了、分开住的：从别处听说（上头那几件够条件的先来，weight 大）
-- id: mt8_song_gone
-  kind: solo
-  arc: mate.4
-  stage: old
-  requires: { minAge: 60, maxAge: 75, flags: [ rx_mate_song ] }
-  title: 一匹布
-  text: 布店里有匹布，花样你认得。布边上织着一个「宋」字。
-  options:
-    - { id: cut, text: 扯一尺，没说做什么, tags: [ gentle ], effects: { self: { mood: 4 } } }
-    - { id: ask, text: 问是哪年的货, tags: [ patient ], effects: { self: { mood: 2, mind: 0.1 } } }
-- id: mt8_ji_gone
-  kind: solo
-  arc: mate.4
-  stage: old
-  requires: { minAge: 60, maxAge: 75, flags: [ rx_mate_ji ] }
-  title: 八路的新司机
-  text: 坐了趟八路。开车的是个小年轻，你问，从前那位纪师傅呢。
-  options:
-    - { id: end, text: 听完，坐到了终点, tags: [ patient ], effects: { self: { mood: 5 } } }
-    - { id: off, text: 听完，下一站下了车, tags: [ solitude ], effects: { self: { mood: 1, body: 0.1 } } }
-- id: mt8_shao_gone
-  kind: solo
-  arc: mate.4
-  stage: old
-  when: [ 1110, 1320 ]
-  requires: { minAge: 60, maxAge: 75, flags: [ rx_mate_shao ] }
-  title: 记账的星
-  text: 停电，满天都是星。有一颗，从前有人天天给它记账。
-  options:
-    - { id: find, text: 找了找是哪颗, tags: [ adventure ], effects: { self: { mood: 5, mind: 0.1 } } }
-    - { id: note, text: 找张纸，记下今天的, tags: [ patient ], effects: { self: { mood: 6 } } }
-
 # ======================== 爱人和 TA ========================
 # 你的爱人去找 TA，打听你小时候爱吃什么。TA 那头先选，你这头几年以后才在桌上看见
 

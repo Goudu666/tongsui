@@ -100,7 +100,7 @@ function collect(C) {
   const add = (src, id, meta, fields) => U.push({ key: `${src}:${id}`, src, id, ...meta, fields: fields.filter((f) => typeof f.text === "string" && f.text.trim()) });
   const evFields = (e) => {
     const fs = [{ f: "hint", role: "hint", text: e.hint }, { f: "title", role: "title", text: e.title }, { f: "text", role: "text", text: e.text }, { f: "text_ta", role: "text", text: e.textTa }];
-    if (e.next) fs.push({ f: "next", role: "next", text: e.next });
+    if (e.cue) fs.push({ f: "act", role: "option", text: e.cue.act }, { f: "lack", role: "after", text: e.cue.lack }, { f: "look.see", role: "hint", text: e.cue.look?.see }, { f: "look.hear", role: "hint", text: e.cue.look?.hear });
     for (const o of e.options ?? []) {
       fs.push({ f: `options.${o.id}`, role: "option", text: o.text });
       if (o.after) fs.push({ f: `options.${o.id}.after`, role: "after", text: o.after }); // 下文（content/after/*.yaml）：和旁白一样守说事不说情
@@ -117,7 +117,6 @@ function collect(C) {
     return fs;
   };
   for (const e of C.events ?? []) add("event", e.id, { kind: e.kind, stage: e.stage, shared: e.kind === "mirror", milestone: e.kind === "milestone" }, evFields(e));
-  for (const e of C.story?.events ?? []) add("story", e.id, { kind: e.kind, stage: e.stage, shared: e.kind === "mirror", beat: `${e.chapter}.${e.beat}`, replaces: e.replaces ?? [] }, evFields(e));
   for (const ch of C.story?.chapters ?? []) add("chapter", ch.id, { kind: "chapter" }, [{ f: "title", role: "title", text: ch.title }, { f: "intro", role: "intro", text: ch.intro }]);
   for (const e of C.eras?.events ?? []) add("era", e.id, { kind: "era", shared: true }, [{ f: "title", role: "title", text: e.title }, { f: "text", role: "prose", text: e.text }]);
   for (const e of C.endings?.pair ?? []) add("ending", e.id, { kind: "ending", shared: true }, [{ f: "title", role: "title", text: e.title }, { f: "text", role: "prose", text: e.text }]);
@@ -305,8 +304,8 @@ function maximalPhrases(df, minDF) {
 
 // ---------- 一世里读到的（--seen） ----------
 function lifeStats(C, seen) {
-  const byId = new Map([...(C.events ?? []), ...(C.story?.events ?? [])].map((e) => [e.id, e]));
-  const replaced = new Set((C.story?.events ?? []).flatMap((e) => e.replaces ?? []));
+  const byId = new Map((C.events ?? []).map((e) => [e.id, e]));
+  const replaced = new Set(Object.keys(C.retired ?? {}));
   const pool = new Set((C.events ?? []).filter((e) => e.kind !== "milestone" && !replaced.has(e.id)).map((e) => e.id));
   const persons = [];
   for (const L of seen.lives) for (const [ri, r] of ["qing", "mei"].entries()) {

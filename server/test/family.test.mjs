@@ -331,25 +331,6 @@ function pass(s) {
   console.log("✓ 先有孩子后成家：两口子共用这一个孩子，前面过了的关不再补");
 }
 
-// ---------- 13. 家里的默契事不被主线挤掉：主线今天不是非过不可的，先让两家孩子的事 ----------
-{
-  let hit = 0, tried = 0;
-  for (let seed = 1; seed <= 40 && hit === 0; seed++) {
-    // 三十三岁：直接跳到这天的存档主线还没落下太多，不是章末强制的那种（强制的那天主线照样先过）
-    const s = grown(33, seed);
-    for (const r of ROLES) giveKid(s, r, 8);
-    G("kidSync")(s, C);
-    s.persons.qing.flags = s.persons.qing.flags.filter((f) => f !== "p_married");
-    s.persons.mei.flags = s.persons.mei.flags.filter((f) => f !== "p_married");
-    G("worldStartDay")(s, C);
-    tried++;
-    const m = s.world.fate.mirror;
-    if (m && ev(m) && G("worldFamilyMirror")(ev(m))) hit++;
-  }
-  assert.ok(hit > 0, `中年两家各有孩子：${tried} 天里至少有一天命运那一格是家里的事`);
-  console.log(`✓ 中年家里的默契事出得来：主线今天不是非过不可的，两家孩子的事先过（试到第 ${tried} 天碰上）`);
-}
-
 // ---------- 孩子不跟爹妈、对门那个人同名（「小满家的孩子 · 小满」），两家孩子也不同名 ----------
 {
   const names = C.rules.family.names;

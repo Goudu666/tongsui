@@ -5,8 +5,8 @@ extends SceneTree
 const Town := preload("res://scripts/town3d/town3d.gd")
 const Folk := preload("res://scripts/town3d/town_folk.gd")
 const Air := preload("res://scripts/town3d/town_air3d.gd")
-const HERE := ["院门道", "胡同", "死胡同", "早点铺边上", "门前街"]      ## 已经做细的路
-const TRIS := 900000                    ## 整片街一共多少面（不是一屏）
+const HERE := ["院门道", "胡同", "死胡同", "早点铺边上", "门前街", "老街", "楼东夹道"]      ## 已经做细的路
+const TRIS := 1300000                   ## 整片街一共多少面（不是一屏）
 const CLEAR := 1.8                      ## 摆了东西以后，路上至少留这么宽的一条道
 
 var failed := 0
@@ -30,6 +30,11 @@ func _initialize() -> void:
 	for m: MeshInstance3D in town.find_children("*", "MeshInstance3D", true, false):
 		var b := m.global_transform * m.get_aabb()
 		check(b.position.is_finite() and b.size.is_finite(), "%s 的盒子不是数" % m.name)
+	var kinds := {}      # 一块地、一档远近只该有一件：料都并在一份料单里（town_kit._page），各画各的就又几百次绘制了
+	for m: MeshInstance3D in town.find_children("book_*", "MeshInstance3D", true, false):
+		kinds[m.material_override] = true
+	check(kinds.size() == 1, "料单该是一份材质，现在 %d 份" % kinds.size())
+	check(town._leaves.size() <= 64, "料单上 %d 样料，着色器只留了六十四格" % town._leaves.size())
 	for s: String in ["spring", "autumn", "winter", "summer"]:
 		town.set_season(s)
 	town.light_up(1.0)
@@ -60,7 +65,7 @@ func _initialize() -> void:
 			check(best >= CLEAR, "%s 从%s走出 %.1f 米的地方只剩 %.1f 米宽" % [r["名"], r["从"], i * 0.5, best])
 
 	# 镜头：站在哪、朝哪看，退到的那一点都不在比它高的墙里
-	for k: String in ["院心", "院门", "胡同口", "胡同中", "死胡同", "胡同东口", "早点铺", "小卖部", "三号楼门口", "楼东口", "自行车铺"]:
+	for k: String in ["院心", "院门", "胡同口", "胡同中", "死胡同", "胡同东口", "早点铺", "小卖部", "三号楼门口", "楼东口", "自行车铺", "老街理发馆", "老街拐弯", "老楼后身"]:
 		var me := Town.pt(plan["点"][k])
 		for d in 16:
 			var dir := Vector3(sin(TAU * d / 16.0), 0, cos(TAU * d / 16.0))

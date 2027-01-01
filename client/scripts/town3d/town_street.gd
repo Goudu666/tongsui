@@ -2,7 +2,6 @@ extends "res://scripts/town3d/town_yard.gd"
 ## 门前街（平面图 x -27..21，y 12..34）：北边早点铺、小卖部、三号楼，南边粮店、裁缝铺、修鞋铺，东头自行车铺和茶社收口。
 ## 北边的店朝南，吃太阳；南边的店朝北，一天到晚背阴，靠里头的灯、晾的布、爬山虎撑着。
 
-const GOODS: Array[Color] = [Color("#c9473c"), Color("#e2b33c"), Color("#3f7d68"), Color("#e9e1cf"), Color("#4a6aa0"), Color("#d77a3a"), Color("#8b3c6b"), Color("#f0d070")]
 
 func street() -> void:
 	_breakfast_shop()
@@ -23,51 +22,6 @@ func street() -> void:
 
 
 # ---------------------------------------------------------------- 店里头
-
-## 敞着的店面里头：三面墙、天花、地，墙裙颜色 dado。z 是店面那条线，deep 往里多深
-func _inside(x0: float, x1: float, z: float, deep: float, h: float, dado: Color) -> void:
-	var back := z - deep
-	bx("shop_wall", x0, x1, 0.0, h, back - 0.04, back)
-	bx("shop_wall", x0 - 0.04, x0, 0.0, h, back, z - 0.28)
-	bx("shop_wall", x1, x1 + 0.04, 0.0, h, back, z - 0.28)
-	bx("shop_wall", x0, x1, h, h + 0.04, back, z - 0.28)
-	bx("c", x0, x1, 0.0, 1.0, back, back + 0.02, dado)
-	bx("c", x0, x0 + 0.02, 0.0, 1.0, back, z - 0.28, dado)
-	bx("c", x1 - 0.02, x1, 0.0, 1.0, back, z - 0.28, dado)
-	bx("concrete", x0, x1, 0.0, 0.03, back, z)
-
-
-## 一架子货
-func _shelf(x0: float, x1: float, y0: float, y1: float, z: float, step := 0.42, deep := 0.26) -> void:
-	bx("wood", x0 - 0.03, x0, y0, y1, z, z + deep)
-	bx("wood", x1, x1 + 0.03, y0, y1, z, z + deep)
-	var y := y0
-	while y < y1 - 0.1:
-		bx("wood", x0, x1, y, y + 0.025, z, z + deep)
-		var x := x0 + 0.03
-		while x < x1 - 0.12:
-			var w := _rng.randf_range(0.08, 0.17)
-			var hh := _rng.randf_range(0.14, step - 0.10)
-			var c := GOODS[_rng.randi() % GOODS.size()].lerp(Color("#d8c8a8"), 0.22)
-			for k in 1 + _rng.randi() % 3:
-				if x < x1 - 0.12:
-					bx("flat", x, x + w, y + 0.025, y + 0.025 + hh, z + 0.04, z + deep - 0.03, c)
-					bx("flat", x + 0.012, x + w - 0.012, y + 0.025 + hh * 0.45, y + 0.025 + hh * 0.72, z + deep - 0.03, z + deep - 0.026, Color("#f1ead8"))
-				x += w + 0.012
-		y += step
-
-
-## 撑招牌的两根铁
-func _brackets(cx: float, z: float, half := 0.8) -> void:
-	for s: float in [-half, half]:
-		rod([Vector3(cx + s, 2.95, z + 0.10), Vector3(cx + s, 3.05, z + 0.42)], 0.016, IRON, 5)
-
-
-func _tube_light(x: float, y: float, z: float, reach: float, energy := 1.2, day := 0.55, col := Color(1.0, 0.86, 0.64)) -> void:
-	bx("c", x - 0.42, x + 0.42, y, y + 0.06, z - 0.05, z + 0.05, Color("#d9d6cb"))
-	bx("lamp", x - 0.38, x + 0.38, y - 0.03, y, z - 0.03, z + 0.03)
-	_add_lamp(Vector3(x, y - 0.35, z + 0.5), col, reach, energy, day)
-
 
 # ---------------------------------------------------------------- 北边
 
@@ -146,20 +100,6 @@ func _breakfast_shop() -> void:
 			stain(Vector3(-2.2, 0, F + 1.6), 1.2, 0.6, Color("#7c736b"))))
 
 
-func _table(p: Vector3, yaw: float) -> void:
-	at(p, yaw, func() -> void:
-		b(-0.40, 0.40, 0.68, 0.71, -0.40, 0.40, Color("#b9824f"))
-		for s: float in [-1.0, 1.0]:
-			rod([Vector3(-0.34, 0.0, s * 0.30), Vector3(0.34, 0.68, s * 0.30)], 0.014, IRON, 5)
-			rod([Vector3(0.34, 0.0, s * 0.30), Vector3(-0.34, 0.68, s * 0.30)], 0.014, IRON, 5)
-		bowl(Vector3(-0.15, 0.71, 0.1), 0.09, 0.07, Color("#e9ebe6"), Color("#f0e2c4"))
-		bowl(Vector3(0.18, 0.71, -0.12), 0.09, 0.07, Color("#e9ebe6"), Color("#b5763a"))
-		cyl("c", Vector3(0.0, 0.71, 0.28), 0.035, 0.035, 0.13, 8, Color("#a8493f"))
-		for k in 3:
-			stool(Vector3(cos(k * 2.1 + 0.6) * 0.72, 0, sin(k * 2.1 + 0.6) * 0.72), 0.40, 0.15, [Color("#a8493f"), Color("#4c7391"), Color("#a07a50")][k])
-		solid(-0.42, 0.42, -0.42, 0.42, 0.7))
-
-
 func _corner_shop() -> void:
 	var o := lot_of("小卖部")
 	var F: float = o.deep * 0.5
@@ -213,17 +153,6 @@ func _corner_shop() -> void:
 				cyl("shiny", Vector3(-0.2 + 0.07 * k, 0.95, F - 0.02), 0.028, 0.028, 0.20, 7, Color("#e08a3a") if k % 2 else Color("#7fae6a"))
 			for k in 6:
 				bx("flat", -1.95 + k * 0.30, -1.72 + k * 0.30, 0.45, 0.78, F, F + 0.006, [Color("#e6c06a"), Color("#d9626f"), Color("#9fc3cc")][k % 3])))
-
-
-func _crate(col: Color) -> void:
-	b(-0.24, 0.24, 0.0, 0.05, -0.17, 0.17, col.darkened(0.2))
-	for y: float in [0.07, 0.20]:
-		b(-0.24, 0.24, y, y + 0.07, 0.15, 0.17, col)
-		b(-0.24, 0.24, y, y + 0.07, -0.17, -0.15, col)
-		b(-0.24, -0.22, y, y + 0.07, -0.17, 0.17, col)
-		b(0.22, 0.24, y, y + 0.07, -0.17, 0.17, col)
-	for i in 6:
-		cyl("shiny", Vector3(-0.17 + (i % 3) * 0.17, 0.05, -0.08 + (i / 3) * 0.16), 0.034, 0.03, 0.20, 7, Color("#e08a3a") if i % 2 else Color("#5f9a6a"))
 
 
 # ---------------------------------------------------------------- 南边：背阴的一排
@@ -367,91 +296,7 @@ func _shoes(x0: float, x1: float, z: float) -> void:
 			x += 0.125
 
 
-func _umbrella(p: Vector3, h: float, rad: float, cols: Array) -> void:
-	pole(p, 0.025, h, Color("#b8924e"), 0.025, 6)
-	cyl("concrete", p, 0.22, 0.20, 0.10, 12)
-	var n := 8
-	for i in n:
-		var a := TAU * i / n
-		var e := TAU * (i + 1) / n
-		var u := p + Vector3(cos(a) * rad, h - 0.42, sin(a) * rad)
-		var v := p + Vector3(cos(e) * rad, h - 0.42, sin(e) * rad)
-		var t := p + Vector3(0, h, 0)
-		var nn := Vector3(cos((a + e) * 0.5) * 0.3, 1.0, sin((a + e) * 0.5) * 0.3).normalized()
-		var c: Color = cols[i % cols.size()]
-		tri("c", u, v, t, nn, c)
-		tri("c", u, v, t, -nn, c.darkened(0.25))
-		var m := (u + v) * 0.5 - Vector3(0, 0.14, 0)
-		tri("c", u, v, m, Vector3(cos((a + e) * 0.5), 0, sin((a + e) * 0.5)), c.darkened(0.06))
-
-
 # ---------------------------------------------------------------- 三号楼
-
-## 阳台：预制的小栏板、铁栏杆。what：wash 晾着衣裳、green 一排花、glass 自己封起来的、stuff 堆着东西
-func _balcony(cx: float, y: float, w: float, what: String) -> void:
-	var x0 := cx - w * 0.5
-	var x1 := cx + w * 0.5
-	var d := 1.05
-	bx("concrete", x0, x1, y - 0.14, y, 0.0, d)
-	bx("concrete", x0, x1, y - 0.24, y - 0.14, 0.0, 0.2)
-	var col := Color("#c7bda6")
-	if what == "glass":
-		bx("c", x0, x1, y, y + 0.95, d - 0.06, d, Color("#8fae9e"))
-		for s: float in [x0, x1 - 0.06]:
-			bx("c", s, s + 0.06, y, y + 0.95, 0.0, d, Color("#8fae9e"))
-			bx("glass", s + 0.02, s + 0.04, y + 0.95, y + 2.35, 0.0, d - 0.06, Color(0.4, 0.5, 0.2))
-		bx("glass", x0, x1, y + 0.95, y + 2.35, d - 0.05, d - 0.04, Color(0.8, 0.35, 0.6))
-		for k in 5:
-			var x := lerpf(x0, x1 - 0.05, k / 4.0)
-			bx("enamel", x, x + 0.05, y + 0.95, y + 2.35, d - 0.06, d, GREEN)
-		for yy: float in [y + 0.95, y + 1.85, y + 2.33]:
-			bx("enamel", x0, x1, yy, yy + 0.05, d - 0.06, d + 0.01, GREEN)
-		bc("iron", Vector3(cx, y + 2.44, d * 0.5), Vector3(w + 0.2, 0.04, d + 0.25), 0.0, 0.12, Color("#8f9698"))
-	else:
-		bx("c", x0, x1, y, y + 0.48, d - 0.06, d, col)
-		for s: float in [x0, x1 - 0.06]:
-			bx("c", s, s + 0.06, y, y + 0.48, 0.0, d, col)
-			for yy: float in [0.72, 0.98]:
-				rod([Vector3(s + 0.03, y + yy, 0.0), Vector3(s + 0.03, y + yy, d - 0.03)], 0.018, Color("#5c7a72"), 5)
-		for yy: float in [0.72, 0.98]:
-			rod([Vector3(x0, y + yy, d - 0.03), Vector3(x1, y + yy, d - 0.03)], 0.018 if yy < 0.9 else 0.026, Color("#5c7a72"), 5)
-		for k in 7:
-			var x := lerpf(x0 + 0.04, x1 - 0.04, k / 6.0)
-			rod([Vector3(x, y + 0.48, d - 0.03), Vector3(x, y + 0.98, d - 0.03)], 0.012, Color("#5c7a72"), 4)
-		bx("c", x0 + 0.3, x1 - 0.3, y + 0.12, y + 0.36, d, d + 0.012, [Color("#8fb0a0"), Color("#c98f80"), Color("#d8b878")][int(absf(cx * 3.0 + y)) % 3])
-	match what:
-		"wash":
-			for s: float in [x0 + 0.1, x1 - 0.1]:
-				rod([Vector3(s, y + 2.2, 0.0), Vector3(s, y + 2.25, d + 0.5)], 0.02, IRON, 5)
-			var wear: Array = []
-			var x := 0.35
-			var kind := int(absf(cx * 7.0 + y))
-			while x < w - 0.3:
-				var c: Color = [Color("#e9e2d2"), Color("#4f8f80"), Color("#d9626f"), Color("#51617c"), Color("#e7c96a"), Color("#9fc3cc")][kind % 6]
-				wear.append([x, 0.46, 0.55 + 0.12 * (kind % 3), c, kind % 4, ["shirt", "towel", "pants", "shirt"][kind % 4]])
-				x += 0.56
-				kind += 1
-			clothesline(Vector3(x0, y + 2.24, d + 0.38), Vector3(x1, y + 2.24, d + 0.38), wear, 0.03)
-		"green":
-			var st := _leaf_tool()
-			for k in int(w / 0.36):
-				var c := Vector3(x0 + 0.25 + k * 0.36, y + 1.02, d - 0.02)
-				lathe(c - Vector3(0, 0.02, 0), [[0.08, 0.0], [0.11, 0.16], [0.12, 0.16], [0.10, 0.14]], [Color("#a8583f"), Color("#8f9ea0"), Color("#c9a24a")][k % 3], 9)
-				for q in 7:
-					var a := TAU * q / 7.0
-					_card(st, c + Vector3(cos(a) * 0.10, 0.22 + 0.06 * (q % 2), sin(a) * 0.10), Vector3(cos(a), 0.6, sin(a)).normalized(), 0.15, _deco.randf() * TAU)
-				if k % 2 == 0:
-					for q in 5:
-						ell(c + Vector3(cos(q * 1.4) * 0.13, 0.30 + 0.05 * (q % 2), 0.08 + sin(q * 1.4) * 0.10), Vector3.ONE * 0.045, Color("#d9485f") if k % 4 == 0 else Color("#f0b84a"), 6, 4)
-			for q in 22:      # 垂下来的
-				_card(st, Vector3(_deco.randf_range(x0 + 0.1, x1 - 0.1), y + 0.9 - pow(_deco.randf(), 1.6) * 1.0, d + 0.05), Vector3(_deco.randf_range(-0.4, 0.4), 0.3, 1.0).normalized(), _deco.randf_range(0.11, 0.18), PI + _deco.randf_range(-0.6, 0.6))
-		"stuff":
-			b(x0 + 0.12, x0 + 0.72, y, y + 0.78, 0.35, 0.9, Color("#b49164"))
-			b(x0 + 0.16, x0 + 0.62, y + 0.78, y + 1.12, 0.40, 0.85, Color("#a5855a"))
-			rod([Vector3(x1 - 0.4, y, 0.5), Vector3(x1 - 0.3, y + 1.7, 0.3)], 0.018, WOOD_L, 5)
-			prop("bird_cage", Vector3(x1 - 0.6, y + 1.55, 0.75), 0.0, 0.9)
-			rod([Vector3(x1 - 0.6, y + 2.6, 0.75), Vector3(x1 - 0.6, y + 2.0, 0.75)], 0.008, IRON, 4)
-
 
 const DOOR3 := 4.8      ## 单元门在正脸的哪儿（自己的坐标）
 

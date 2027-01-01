@@ -239,6 +239,7 @@ func pitched(length: float, depth: float, h: float, rise: float, key := "oldbric
 		for x: float in [x0, x1]:      # 山墙头上那道瓦边
 			quad("c", Vector3(x, ye, s * ze), Vector3(x, h + rise + 0.03, 0), Vector3(x, h + rise - 0.10, 0), Vector3(x, ye - 0.12, s * ze), Vector3(signf(x), 0, 0), Color("#6b6560"))
 		if ribs:
+			var rk := tk + "~"      # 瓦垄贴着瓦面，自己不投影
 			var cnt := int((x1 - x0) / 0.27)
 			var dx := (x1 - x0) / cnt
 			for i in cnt + 1:
@@ -248,9 +249,9 @@ func pitched(length: float, depth: float, h: float, rise: float, key := "oldbric
 				var w := Vector3(0.062, 0, 0)
 				var v := Vector3(0.03, 0, 0)
 				var l := n * 0.058
-				quad(tk, a - w, a - v + l, t - v + l, t - w, Vector3(-0.8, n.y * 0.6, n.z * 0.6).normalized())
-				quad(tk, a - v + l, a + v + l, t + v + l, t - v + l, n)
-				quad(tk, a + w, a + v + l, t + v + l, t + w, Vector3(0.8, n.y * 0.6, n.z * 0.6).normalized())
+				quad(rk, a - w, a - v + l, t - v + l, t - w, Vector3(-0.8, n.y * 0.6, n.z * 0.6).normalized())
+				quad(rk, a - v + l, a + v + l, t + v + l, t - v + l, n)
+				quad(rk, a + w, a + v + l, t + v + l, t + w, Vector3(0.8, n.y * 0.6, n.z * 0.6).normalized())
 				quad("c", a - w - n * 0.05, a + w - n * 0.05, a + v + l, a - v + l, Vector3(0, 0, s), Color("#7b7570"))
 		var k := x0 + 0.2      # 檐椽
 		while k < x1:
@@ -404,7 +405,7 @@ func fence(a: Array, b2: Array, h: float, key := "oldbrick", cap := "tile", extr
 
 var _leaf_st := {}      ## 哪种树 -> SurfaceTool（世界坐标，flush_leaves 出网格）
 var _leaf_kind := "huai"
-const TREE_CELL := 24.0
+const TREE_CELL := 12.0
 
 func _leaf_tool() -> SurfaceTool:
 	var c := frame.origin

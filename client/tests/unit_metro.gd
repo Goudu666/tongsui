@@ -16,6 +16,7 @@ var me: CharacterBody3D
 var outs: Array = []
 var stops: Array = []
 var gone: Array = []
+var sound: Node = null
 var heard: Array = []                 ## [响了什么, 那会儿车走到第几秒]
 
 
@@ -125,6 +126,8 @@ func _walk(to: Vector3, what: String, limit := 60.0) -> void:
 func _tick() -> void:
 	await physics_frame
 	metro.walk_to(STEP, me.position)
+	if sound != null:
+		sound._process(STEP)
 
 
 func _trip() -> void:
@@ -138,9 +141,10 @@ func _trip() -> void:
 	var ears := TownSound.new()      # 真的报站和进站声接上，坐这一站
 	root.add_child(ears)
 	ears.setup(metro)
-	var sound := MetroSound.new()
+	sound = MetroSound.new()
 	root.add_child(sound)
 	metro.listen(sound, ears)
+	sound.set_process(false)      # 快放的时候一帧有一秒长，跟着走路的步子一起拨才准
 	sound.step.connect(func(what: String) -> void: heard.append([what, metro.clock]))
 	metro.running = true
 	metro.side = -1      # 下一趟停南边，往后一站开
@@ -171,19 +175,19 @@ func _trip() -> void:
 	await _walk(out, "下车，从 B 口出去")
 	await _walk(out + Vector3(0, 3, 7.9), "上到街面", 20.0)
 	check(outs.size() == 1 and outs[0]["到"] == "电影院", "走出 B 口没报：%s" % [outs])
-	_heard(sound, ears)
+	_heard(ears)
 	check(me.fell == 0, "掉出去 %d 回" % me.fell)
 
 
-## 声音和车对得上：广播、进站、开门、关门、开走、报下一站，一样不少，前后差不到一秒
-func _heard(sound: Node, ears: Node) -> void:
+## 声音和车对得上：广播、进站、开门、关门、开走、报下一站，一样不少，前后差不到 0.2 秒
+func _heard(ears: Node) -> void:
 	var at := {"train": [5.0], "stop": [Metro.STOP], "open": [Metro.OPEN, Metro.STOP, Metro.OPEN], "next": [8.5]}
 	var names := heard.map(func(a: Array) -> String: return a[0])
 	for w: String in at:
 		check(w in names, "坐一趟车没听见 %s：%s" % [w, names])
 	for a: Array in heard:
 		if at.has(a[0]):
-			check((at[a[0]] as Array).any(func(k: float) -> bool: return absf(float(a[1]) - k) < 1.0), "%s 响的时候车走到 %.1f 秒" % a)
+			check((at[a[0]] as Array).any(func(k: float) -> bool: return absf(float(a[1]) - k) < 0.2), "%s 响的时候车走到 %.1f 秒" % a)
 	check(sound.stop == "zhongxin", "到了百货大楼，报站还当在 %s" % sound.stop)
 	check(ears.inside == "metro_hall", "下了车还响着车厢里的声音")
 	for line: Dictionary in [Metro.LINE_1, Metro.LINE_2]:

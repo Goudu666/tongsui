@@ -535,3 +535,10 @@ xvfb-run -a godot --path client --rendering-driver opengl3 --script "$PWD/tools/
 **顺手修的老毛病**：街坊的头发没跟着个头缩放。家里的小孩、小时候的同学长到一米二以上，头长大了、头发没长，露出光头。现在一起缩放（`unit_friends.gd` 查着）。
 
 **读过的**：比对两张同族人的脸，最管用的一样是眉毛，教人盯着眉毛看，认对的从 82.3% 升到 89.9%；只看眼睛没用，看耳朵反而更差（[PMC5854257](https://pmc.ncbi.nlm.nih.gov/articles/PMC5854257)）。画同一个人的不同岁数，先改比例，眼形、眉的粗细、小时候的发型留着（[Creative Bloq](https://www.creativebloq.com/comics/how-draw-character-different-ages-91516622)）；小孩五官挤在下半张脸、下巴短，老人轮廓软、发际线退（[Bardot Brush](https://bardotbrush.com/how-to-draw-a-character-at-different-ages/)）。
+
+## 背影（2027-01-01）
+
+镜头跟在身后以后看得最多的是背。八十三身从背后、斜后方各拍一张查过一遍：
+
+- **背着的东西正面要朝外**：琴盒、马扎在本地坐标里正面是 +Z，背上身以后 +Z 冲着后心，兜和布贴一直压在背上看不见。`bags.gd` 里转半圈。
+- **戴帽子的都要写 `under`**：老年小满那两身漏了，台上那份网格的帽子又比近看的薄一点，头发一甩就戳出来。换发型、添帽子以后，拿**台上那份**（不是近看的）从背后看一遍。

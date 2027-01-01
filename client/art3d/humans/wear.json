@@ -171,7 +171,12 @@
    "accent": "knit",
    "bottom": "wool",
    "shoes": "wool"
-  }
+  },
+  "under": [
+   0.105,
+   0.108,
+   0.2
+  ]
  },
  "mei_teen": {
   "hair": {
@@ -1989,7 +1994,12 @@
    "bottom": "wool",
    "shoes": "leather",
    "metal": "leather"
-  }
+  },
+  "under": [
+   0.14,
+   0.112,
+   0.2
+  ]
  },
  "mei_middle_poor_winter": {
   "pal": {

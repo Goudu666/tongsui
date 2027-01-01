@@ -38,6 +38,7 @@ func _initialize() -> void:
 	_near()
 	_songs()
 	_cross()
+	_years()
 	_metro()
 	_pack()
 	print("✓ 街上的声音" if fails == 0 else "✗ %d 处不对" % fails)
@@ -70,10 +71,12 @@ func _table() -> void:
 				_ok(ResourceLoader.exists(Town._path(f) + ".ogg"), "%s 的声音没有：%s" % [s.id, f])
 			_ok(float(s.near) < float(s.far), s.id + " 远近写反了")
 			_ok(s.has("at") or s.has("line") or s.has("around"), s.id + " 没写在哪儿")
+			for e: String in s.get("era", []):
+				_ok(t.eras.has(e), "%s 写了没有的年代：%s" % [s.id, e])
 			for h: Array in s.get("hours", []):
 				_ok(float(h[0]) < float(h[1]), s.id + " 的钟点写反了")
-		for when: String in ["day", "night"]:
-			for s: String in t.blocks[id].songs[when]:
+		for list: Dictionary in _lists(t.blocks[id]):
+			for s: String in list.day + list.night:
 				_ok(s == "age" or Music.there(s), "%s 的歌没有：%s" % [id, s])
 	for n: String in t.beds:
 		_ok(ResourceLoader.exists("res://audio/amb/%s.ogg" % n), "底子声没有：" + n)
@@ -228,6 +231,34 @@ func _cross() -> void:
 	_ok(ears.hushed == 1.0 and ears.block == "xuexiao", "落地以后慢慢回来")
 
 
+## 一块街换了年代：只在别的年代有的东西收走，歌单跟着换；同一套再进一回不重摆
+func _years() -> void:
+	var t: Dictionary = ears.table
+	for e: Dictionary in plan.get("街景", []):
+		_ok(t.eras.has(e.id), "图上有这一套街景，声音没写：" + str(e.id))
+	for e: String in t.eras:
+		for n: String in t.eras[e].get("beds", {}):
+			_ok(t.beds.has(n), "%s 那套的底子声没写进 beds：%s" % [e, n])
+		for n: String in t.eras[e].lines:
+			_ok(plan["地铁线"].any(func(q: Dictionary) -> bool: return q["名"] == n), "图上没有这条线：" + n)
+	for id: String in t.blocks:
+		for key: String in t.blocks[id]:
+			_ok(not key.begins_with("songs_") or t.eras.has(key.trim_prefix("songs_")), "%s 的歌单写了没有的年代：%s" % [id, key])
+	ears.enter("zhongxin")
+	var old: Array = ears._spots.map(func(q: Dictionary) -> String: return q.s.id)
+	ears.enter("zhongxin")
+	_ok(ears._spots.map(func(q: Dictionary) -> String: return q.s.id) == old and ears.hushed == 0.0, "同一套再进一回不重摆")
+	ears.era = "now"
+	ears.enter("zhongxin")
+	_ok(ears._spots.all(func(q: Dictionary) -> bool: return not q.s.has("era") or "now" in q.s.era) and ears._spots.any(func(q: Dictionary) -> bool: return q.s.get("era", []) == ["now"]), "换成现在：照新的摆")
+	_ok(ears.music._lists == t.blocks.zhongxin.songs_now, "换成现在：歌单也换")
+	ears.era = "old"
+
+
+func _lists(b: Dictionary) -> Array:
+	return b.keys().filter(func(k: String) -> bool: return k.begins_with("songs")).map(func(k: String) -> Dictionary: return b[k])
+
+
 func _metro() -> void:
 	var c: Dictionary = ears.table.metro
 	var order := ["chime", "say", "train", "seen", "stop", "open", "swap", "warn", "beep", "shut", "go", "gone"]
@@ -254,7 +285,10 @@ func _metro() -> void:
 	for k: String in s:
 		_ok(not k.begins_with("at_") or float(s[k]) <= float(c.ride.at) + 0.5, "还没报完到了哪站，门就开了：" + k)
 	_ok(ears.inside == "metro_hall" and ears.block == "metro" and ears.floor_at(_at(-57, 58)) == "tile", "进了站不看平面图")
-	_ok(m._swaps("zhongxin") and not m._swaps("gongyuan"), "只有市中心能换乘")
+	_ok(not m._swaps("zhongxin"), "二号线没通，不报换乘")
+	ears.era = "now"
+	_ok(m._swaps("zhongxin") and not m._swaps("gongyuan"), "二号线通了，只有市中心能换乘")
+	ears.era = "old"
 	var got: Array = []
 	m.step.connect(func(what: String) -> void: got.append(what))
 	m.come("gongyuan")
@@ -303,9 +337,10 @@ func _pack() -> void:
 			for f: String in s.get("shots", []) + ([s.loop] if s.has("loop") else []):
 				need.append(Town._path(f).trim_prefix("res://") + ".ogg")
 		if not (b.spots as Array).is_empty():
-			for s: String in b.songs.day + b.songs.night:
-				if s != "age":
-					need.append("audio/songs/%s_base.ogg" % s)
+			for list: Dictionary in _lists(b):
+				for s: String in list.day + list.night:
+					if s != "age":
+						need.append("audio/songs/%s_base.ogg" % s)
 	for n: String in ears.table.beds:
 		need.append("audio/amb/%s.ogg" % n)
 	for n: String in ["metro_in", "metro_out", "metro_ride", "metro_door_open", "metro_door_shut", "metro_gate"]:

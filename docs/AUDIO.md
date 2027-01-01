@@ -479,9 +479,10 @@ client/audio/metro/           报站（tools/audio/metro_voice.py 念的）、�
 - **大小**：歌比街上的底子声高三四分贝，走到跟前的东西盖过歌一点。爆米花开炮最响，总线末了有限幅。
 - **换块**：离通着的口子 12 米鼓开始收；`walk.gd` 换块时黑下去街声收掉，到了叫 `enter(块名)`，新的一首等一拍再起。坐车过去也是这一条路。
 - **添一块**：在 `blocks` 那一行添 `spots`，声音用现成的 `amb/`，再把新用到的文件写进 `export_presets.cfg` 里 AndroidWalk 的 `include_filter`（漏了 `unit_town_sound.gd` 会红）。
+- **年代**：一块街的声音分三套，`old` 九十年代、`mil` 千禧、`now` 2010 年以后，和总平面图「街景」的 id 一样。一处声音写了 `era` 就只在那几套里响，没写的三套都响；歌单写 `songs_now` 就换掉 `songs`。表里 `eras` 一行写哪几条地铁线开着（没通二号线的年代不报换乘）、底子声乘几倍。
 - **人家在唱、在弹**：那一样写 `tune`（0 到 1），走近了街上的歌让出来，走远了自己回来。窗户里传出来的写 `hz`，只剩多少赫兹以下。名字带斜杠的从 `audio/` 底下找，比如 `sfx/waltz_a`。
 - **脚底下**：先看 `floor_boxes`（一个框一种地），再看踩在哪条路上（`floors`，按路名），下了道再看 `floor_rest`（公园的草地），都不是就是水泥。
-- **添一句喇叭里的话**：`town_talk.py` 的 `TALK` 添一行，写谁念、从哪种喇叭里出来（`horn` 电线杆上的、`hall` 大厅里的、`radio` 小收音机、`mega` 手里举着的）、说什么。
+- **添一句喇叭里的话**：`town_talk.py` 的 `TALK` 添一行，写谁念、从哪种喇叭里出来（`horn` 电线杆上的、`hall` 大厅里的、`radio` 小收音机、`mega` 手里举着的、`box` 小店的到账喇叭、`phone` 手机外放、`clean` 新的报站和叫号机）、说什么；末尾那一格是说话前的提示音（叮、咚、嘀、倒车那一串）。现在街上放的曲子和手机铃、音乐铃、开共享单车的那一声在 `python3 -m songs.now`。
 - **添一句叫卖**：`town_cries.py` 的 `CRIES` 添一行，一个字一行写几秒、从哪个音到哪个音；念完拿语音识别听写一遍，听不出词的改长一点。戏台上那四句在 `SUNG`。
 - **添一站、改站名**：`metro_voice.py` 的 `STOPS` 添一行，按文件头写的办法重跑。
 
@@ -490,6 +491,7 @@ client/audio/metro/           报站（tools/audio/metro_voice.py 念的）、�
 | 叫什么 | 什么时候 |
 | --- | --- |
 | `ears.setup(世界, 总平面图)`、`ears.enter(块名)` | 开头一回；以后每换一块叫一回 `enter` |
+| `ears.era = "now"` | 街换年代的那一下，在 `enter` 前头写；人没换块也要再叫一回 `enter`，它才照新的摆。不写就是 `old` |
 | `ears.tick(delta, {me, ta, cam, minute, weather, season, stage, role, held, people})` | 每帧 |
 | `ears.step(脚落在哪, 跑没跑, 是不是小孩, 是不是老人)` | 脚落地 |
 | `ears.inside = "metro_hall"` | 进了图上没有的地方（站厅、车厢，以后的屋里），出来写回 `""` |

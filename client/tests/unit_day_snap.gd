@@ -59,6 +59,19 @@ class FakeWorld extends Node2D:
 	func me() -> Node2D:
 		return actors.qing
 
+	# 下面四样和 world_view.gd 的同名同义
+	func on_foot() -> bool:
+		return me().walking
+
+	func picture() -> Node:
+		return stage3d if stage3d.active() else null
+
+	func in_picture(a: Node2D, up: float) -> Vector2:
+		return stage3d.cam.unproject_position(stage3d.to3d(a.position - Vector2(0, a._height() * up))) / Vector2(stage3d.vp.size)
+
+	func ta_beside() -> bool:
+		return actors.mei.visible and absf(actors.mei.position.x - actors.qing.position.x) < 420.0 and absf(actors.mei.position.y - actors.qing.position.y) < 40.0
+
 
 class FakePeople extends RefCounted:
 	var on: Array = []

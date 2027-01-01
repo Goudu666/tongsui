@@ -45,6 +45,14 @@ func clear() -> void:
 	people.clear()
 
 
+## 有名有姓的来了，原先坐在那儿的那位（town_folk.gd 摆的）先让开，不叠在一处
+func make_room() -> void:
+	var mine := people.values().map(func(q: Dictionary) -> Node3D: return q.fig)
+	for n: Node3D in walk.crowd.people:
+		if n.visible and not n in mine and mine.any(func(f: Node3D) -> bool: return f.visible and f.position.distance_to(n.position) < 1.1):
+			n.visible = false
+
+
 func tick(delta: float) -> void:
 	_wait -= delta
 	var me: Vector3 = walk.me.position

@@ -40,9 +40,13 @@ const TIPS := {
 	"goal": ["顶上那条是下一道关口：还有几个日子，差几分。", "goal"],
 	## 字按规则表现算（free_text，rules.yaml 的 growth.chosenWeight），这里只是没有那几岁时的兜底
 	"free": ["放了学的时间是你自己的。", "goal"],
+	"mind": ["顶上亮着的「定个心思」：点开挑一样，日子就照着它自己往下过，你接着逛。", "top"],
 	"hobby": ["点这儿，挑一样想做的，人就一直做下去。岁数停着等你。", "hobby"],
 	"auto": ["日子自己往下过，碰上事才停下来问你。想自己来，点一下地面。", "act"],
 }
+
+## 走着玩的城里，头一张换成这句
+const CITY_WALK := "左手拖着走，右手转着看，点一下地就走过去。看见小纸签，走到跟前就能做。"
 
 ## 头一道关口卡里带的那句话。头一道关是四岁的六一，选哪条都不改往后的路，所以只讲每道关都作数的两件事：
 ## 灰的是分不够，和 TA 挑了同一条两条线并在一起。这一关只有自己过的不讲后半句
@@ -440,12 +444,14 @@ func _first_times(world, w: Dictionary) -> void:
 	var state: String = main.dock.slot_state()
 	if state == "open":
 		want("walk")
+		if _done.has("walk") and world.get("free_walk") == true and main.focus.due() and main.focus.tag.visible:
+			want("mind")
 		var tagged: bool = not main.hud.story.is_empty()
 		if tagged and _done.has("walk"):
 			want("story")
 		if _done.has("story" if tagged else "walk"):
 			want("slot")
-		if _done.has("slot") and (w.get("hints", []) as Array).any(func(h: Variant) -> bool: return h is Dictionary and h.has("cue")):
+		if _done.has("walk" if world.get("free_walk") == true else "slot") and (w.get("hints", []) as Array).any(func(h: Variant) -> bool: return h is Dictionary and h.has("cue")):
 			want("cue")
 		if int(w.get("slot", 0)) == 4:
 			want("night")
@@ -513,11 +519,11 @@ static func _cn_digit(n: int) -> String:
 func want(id: String) -> void:
 	if _done.has(id) or _tip.visible or _since_tip < TIP_GAP or not _first_life:
 		return
-	if not TIPS.has(id):
+	if not TIPS.has(id) or id == "slot" and _in_city():      # 城里做事点的是东西跟前那颗按钮，不说底下这颗
 		return
 	_remember(id)
 	_tip_id = id
-	_tip_label.text = free_text(main.content, LifeTimeAge.age(int(main.life.get("turn", 0)))) if id == "free" else str(TIPS[id][0])
+	_tip_label.text = free_text(main.content, LifeTimeAge.age(int(main.life.get("turn", 0)))) if id == "free" else (CITY_WALK if id == "walk" and _in_city() else str(TIPS[id][0]))
 	_tip.visible = true
 	_tip_t = 0.0
 	_tip.modulate.a = 0.0  # _process 里淡入（被弹窗压着时不显示）
@@ -577,6 +583,11 @@ func tip_rect() -> Rect2:
 	return Rect2(_tip.position, _tip.size) if _tip.visible and _tip.modulate.a > 0.0 else Rect2()
 
 
+## 在走着玩的城里吗。一生过完世界先拆，纸条还要再摆一帧，这时候没有世界可问
+func _in_city() -> bool:
+	return main.world != null and main.world.get("free_walk") == true
+
+
 func _place_tip() -> void:
 	var view: Vector2 = main.ui.size
 	# 头一回排版时字还没量宽，卡片会被撑得很高，而且 PanelContainer 不会自己缩回去：每帧按最小尺寸重设
@@ -585,6 +596,8 @@ func _place_tip() -> void:
 		_tip.size = sz
 	var at := Vector2((view.x - sz.x) / 2.0, main.hud.tags_at().y + 44.0 + 22.0)  # 紧贴着顶上那排小签（收着、摊开都跟着走）：摆到半腰就盖住人的脸
 	match str(TIPS[_tip_id][1]):
+		"act" when _in_city():
+			pass      # 右下角是「喊」「牵手」，纸条就摆在顶上正中
 		"act":
 			var b: Control = main.action_btn
 			var top := b.global_position.y

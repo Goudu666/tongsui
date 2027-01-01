@@ -177,7 +177,7 @@ func _on_presence(data: Dictionary) -> void:
 	if not online is Dictionary:
 		return
 	var live := bool(online.get(_other(_role()), true))
-	if live != _partner_live and _scene == "life":
+	if live != _partner_live and _scene in ["life", "town"]:
 		audio.cue("door_open" if live else "door_close")
 	_partner_live = live
 

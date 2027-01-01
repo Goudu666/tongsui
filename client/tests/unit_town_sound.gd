@@ -278,14 +278,17 @@ func _metro() -> void:
 	_ok(ears.inside == "", "出站")
 
 
-## 试走包一条条列着带哪些文件，这儿漏一个，包里就少一样声音
+## 试走包：素材全带，除了 exclude 里写的；json 不算素材，要在 include 里写着。这儿漏一个，包里就少一样声音
 func _pack() -> void:
 	var cfg := ConfigFile.new()
 	cfg.load("res://export_presets.cfg")
 	var has := PackedStringArray()
+	var no := PackedStringArray()
 	for sec in cfg.get_sections():
 		if str(cfg.get_value(sec, "name", "")) == "AndroidWalk":
 			has = str(cfg.get_value(sec, "include_filter")).split(",")
+			no = str(cfg.get_value(sec, "exclude_filter")).split(",")
+			_ok(str(cfg.get_value(sec, "export_filter")) == "all_resources", "试走包不再是全带了，这一条要重写")
 	var need := ["audio/town.json", "audio/songs/songs.json", "audio/metro/say.json", "audio/metro/chime.ogg", "scripts/audio/metro_sound.gd", "audio/songs/metro_base.ogg"]
 	for b: Dictionary in ears.table.blocks.values():
 		for s: Dictionary in b.spots:
@@ -302,4 +305,5 @@ func _pack() -> void:
 	for k: String in ears.table.floors.values() + ["snow", "wet", "tile"]:
 		need.append("audio/sfx/step_%s_0.ogg" % k)
 	for f: String in need:
-		_ok(Array(has).any(func(p: String) -> bool: return f.match(p)), "试走包里没带 " + f)
+		var hit := func(p: String) -> bool: return f.match(p.strip_edges())
+		_ok((not f.ends_with(".json") or Array(has).any(hit)) and not Array(no).any(hit) and FileAccess.file_exists("res://" + f), "试走包里没带 " + f)

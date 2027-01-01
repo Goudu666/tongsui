@@ -405,6 +405,9 @@ func descend(s: Dictionary) -> void:
 	await _shut_eyes(1.0)
 	_clear_out()
 	folk.count(0)
+	if _metro != null and _metro.look != Map.look_of(year()):
+		_metro.free()
+		_metro = null
 	if _metro == null:
 		_metro = Below.new(self)
 		_metro.up.connect(func(block: String, at: Vector2, face: float) -> void: travel(block, at, face))

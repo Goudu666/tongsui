@@ -22,6 +22,7 @@ var _since := 0.0                 ## 到这一站多久了
 var _met := false                 ## 已经和 TA 对上了
 var _apart := 0.0                 ## 对不上有多久了
 var _end := -1                    ## 在哪个终点站喊过下车了
+var look := ""                    ## 照哪个年代搭的（Map.look_of）：不对了 walk.gd 就重搭一座
 var _minute := 720.0
 var _weather := ""
 
@@ -36,6 +37,8 @@ func open(stop: String, p_year: int) -> void:
 	year = p_year
 	_end = -1
 	if metro.get_parent() == null:
+		look = Map.look_of(year)
+		metro.set("era", look)        # 站里车上的人照它换；那边还没分年代就没这一样
 		add_child(metro)
 		metro.build(_line(stop))
 		metro.left.connect(_left)

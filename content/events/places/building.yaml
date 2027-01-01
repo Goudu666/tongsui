@@ -2,7 +2,7 @@
 # 这个目录现在不进 build-content，等横版多地图的 loader 接上（见 content/maps/building.yaml 文件头）。
 # 写法守 docs/tianjin_style.md：字数按阶段（童年 60 / 少年 55 / 青年 50 / 中年 45 / 老年 30），旁白和选项不用方言。
 # 新加的 mirror 错位亲近给 0，童年默契权重给 2（见剧情写法的平衡约定）。
-# 主线（敲对门、楼顶拉钩、刻名字、拆迁、搬空的楼道）归主线剧情，这里不写。
+# 主线（敲对门、楼顶拉钩、刻名字、拆迁、搬空的楼道）在 deeds.yaml，这里不写。
 
 - id: pl_bd_stool
   kind: solo

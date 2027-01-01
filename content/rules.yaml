@@ -178,7 +178,7 @@ bond:
   reunion: { close: 2, sync: 2 }
   # 一个日子过完，要是这天既没同框也没共鸣，亲近按阶段往下掉（日子之间隔得越久掉得越多），再乘 (1 + 距离 × distance)
   drift: { childhood: 0.4, teen: 0.9, young: 1.6, middle: 2.4, old: 1.5 }
-  driftDistance: 0.35
+  driftDistance: 0.15   # 离得远（distance 1 到 3）淡得快多少。原来 0.35，外地那几十场电话拿掉以后（2027-01）调到这儿，末了的亲近和从前一样
   driftFloor: 5         # 最多淡到这儿：住过对门，总归认识
 
 # ---------- 成家和下一代 ----------

@@ -39,7 +39,7 @@ function arcToday(s: LifeState, c: Content, role: Role, ok: (e: LifeEvent) => bo
 
 /** 这一段来不来 */
 function arcNow(ev: LifeEvent, slot: number): boolean {
-  return ev.when ? storyNow(ev, slot) : slot >= ARC_SLOT;
+  return ev.when ? worldOverlaps(ev.when, slot) : slot >= ARC_SLOT;
 }
 
 /** 早上排好的这一步还对不对：对方今天先走了一步，看对方标记的这一版可能就不对了，明天重排 */

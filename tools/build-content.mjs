@@ -13,6 +13,7 @@
 //                                    只给客户端，长相和营生动作在 tools/art/folks.py，不进结算也不进内容版本）
 //   client/data/kin.json             家里人（爱人、孩子）走近了说的话（kin.yaml），同上只给客户端
 // 同时做基础校验，写剧情时出错能第一时间看到。
+import { checkNeed } from "./cue-check.mjs";
 import { readFileSync, writeFileSync, readdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { join, dirname } from "node:path";
@@ -61,7 +62,9 @@ const REMEMBERED_MAX = 19;
 
 // 每一层允许出现的字段。写错字段名（比如 require / option / effect）以前会被悄悄丢掉，
 // 事件就变成「没有条件」「没有效果」；现在直接报错。加新字段时先加到这里，再去 types.ts 和 sim.ts 里用它。
-const EVENT_KEYS = ["id", "kind", "stage", "where", "when", "hint", "seasons", "weight", "requires", "title", "text", "options", "resonance", "dissonance", "tandem", "fixed", "anyone", "arc", "treat", "text_ta", "talk", "ways", "memory", "wrong", "fist", "folk"];
+const EVENT_KEYS = ["id", "kind", "stage", "where", "when", "hint", "seasons", "weight", "requires", "title", "text", "options", "resonance", "dissonance", "tandem", "anyone", "arc", "treat", "text_ta", "talk", "ways", "memory", "wrong", "fist", "folk", "act", "look", "need", "lack", "again", "group", "first", "seek"];
+// 由头（docs/CUES.md）：写了 act 的就是。人走到 where（可以写几个）、钟点在 when、条件够就碰上，不抽签、不排日子
+const CUE_ONLY = ["look", "need", "lack", "again", "group", "first", "seek"];
 // 一人半句、猜拳定（server/src/talk.ts，docs/DUET.md 第十节）。「商量着来」不写在事件上，写在 talk.yaml 里按 id 挂
 const FIST_KEYS = ["go", "lose", "tie", "memory"];
 // 要两个人同时动手的默契事（server/src/tandem.ts，docs/DUET.md 第六节）：不写 options / resonance / dissonance，写 tandem
@@ -69,7 +72,7 @@ const TANDEM_KEYS = ["thing", "ends", "call", "self", "together", "again", "apar
 // 两个人中间那样东西，客户端按它画（client/scripts/duet/tandem_art.gd 和 tandem_stage.gd）。加新的要两边一起加
 const TANDEM_THINGS = ["basket", "sheet", "desk", "bike", "box", "pot", "rope", "bucket", "swing", "cart", "banner", "mat", "twist", "car", "tree", "round", "hands"];
 // 关口（kind: milestone）多出来的字段，见 content/events/milestones.yaml 文件头
-const MILESTONE_KEYS = [...EVENT_KEYS, "age", "score", "swing", "grades", "kidAge", "withStory", "expect"];
+const MILESTONE_KEYS = [...EVENT_KEYS, "age", "score", "swing", "grades", "kidAge", "expect"];
 const MILESTONE_OPTION_KEYS = ["id", "text", "tags", "effects", "min", "score", "cost", "requires", "lock", "joins", "hide", "lockBy", "homePays"];
 const SCORE_KEYS = ["body", "mind", "charm", "luck", "money", "close", "kid_mind", "kid_body", "kid_charm"];
 // 孩子（docs/FAMILY.md）：带孩子的行动只长这三项；关口按 kid_* 读孩子的属性
@@ -81,10 +84,10 @@ const TRACK_REQ_KEYS = ["minAge", "maxAge", "flags", "notFlags"];
 const DUTY_KEYS = ["label", "spot", "arrive", "until", "needs", "stats", "money"];
 // 普通事件的选项也可以挂门槛（docs/MEANS.md 第三节）：requires 只看选的人自己的标记（家境、走过的路），cost 是花掉的积蓄。
 // 标记不对的人看不见这一项；钱不够的看得见、灰着。挂了门槛的事件至少留两个谁都能选的
-const OPTION_KEYS = ["id", "text", "tags", "effects", "requires", "cost", "lock"];
+const OPTION_KEYS = ["id", "text", "tags", "effects", "requires", "cost", "lock", "need"];
 // goto / tagAlong（门外的世界，server/src/outside.ts）：goto 是图的 id，结算后把这个人送过去、这一天的日程免了；
 // tagAlong 是同一件 mirror 里带 goto 的选项 id，对门选了其中一项，这个人也被送到同一张图。只给普通事件用（关口、主线不出门）
-const EFFECT_KEYS = ["self", "other", "bond", "flags", "drop", "money", "flagsIf", "goto", "tagAlong", "learn", "folk"];
+const EFFECT_KEYS = ["self", "other", "bond", "flags", "drop", "money", "flagsIf", "goto", "tagAlong", "learn", "folk", "xp", "item", "lose", "open", "mark"];
 /** 事件里上的课（effects.learn）：[哪儿写的, { 本事 id: 回数 }]，本事读完再查（skills.yaml 在后头） */
 const learnRefs = [];
 const RESONANCE_KEYS = ["text", "memory", "bond", "flags"];
@@ -125,13 +128,14 @@ const ENGINE_FLAGS = ["tal_sunny", "tal_memory", "tal_foodie", "tal_owl", "tal_p
 // wed 也是引擎打的：成过家的人（p_married 或 married_other 有一个就算）
 const FAMILY_ENGINE_FLAGS = ["has_kid"];
 const FAMILY_DERIVED_FLAGS = ["kids_same_age", "wed"];
-/** 引擎自己打上的：最后一个傍晚那天夜里敲过三下（server/src/knock.ts 的 KNOCK_LAST_FLAG） */
-const KNOCK_DERIVED_FLAGS = ["rx_kn_last"];
-// 错过的主线（server/src/story.ts 的 storyMarkMissed）：sm_<章>_<件> 每件一个，错过 4 件 sm_drift、8 件 sm_far
-const STORY_MISSED_FLAGS = ["sm_drift", "sm_far"];
 
 const errors = [];
 const events = [];
+/** 由头的条件（requires / need）和几个地点：地图、爱好、街坊都读完再查 */
+const cueAfters = [], cueRefs = [];
+/** 还没有画在旧图上、走路版才有的地点：由头先写着，旧图上碰不着（docs/CUES.md） */
+const CUE_NEW_PLACES = ["yard_gate", "lane_end", "lane_east", "flat_roof", "breakfast_in", "shop_in", "grain", "tailor", "cobbler", "bike_in", "barber_in", "photo_in", "bath_in", "lane_back", "tea_in", "tea_up", "bank_w", "back_alley", "stationery", "comic", "rent_books", "bank_e", "bank_s", "boat_shed", "jetty", "books_in", "villa_gate", "villa_hall", "hole", "back_lane", "cinema_in", "clock_sq", "back_st", "music_shop", "diner", "junk", "workshop", "tongzi_yard", "station_sq", "tower_office", "night_food", "bamboo", "west_bank"];
+const cuePlaces = [];
 const gotoRefs = []; // [where, 图 id]：事件选项的 goto，地图读完再查
 const seen = new Set();
 // 标记的来龙去脉：谁打上的、谁要求的。要求了却没人能打上的标记 = 永远触发不了的剧情（多半是拼错了）
@@ -224,6 +228,62 @@ function checkDeltas(where, obj, allowed) {
   }
 }
 
+/** 年纪落在哪个阶段（和 server/src/sim.ts 的 STAGE_TABLE 一致） */
+function stageAt(age) { return age < 12 ? "childhood" : age < 18 ? "teen" : age < 30 ? "young" : age < 60 ? "middle" : "old"; }
+
+/**
+ * 由头那几样：查完折成 cue，where 收成头一个旧图上有的地点（别处读 where 的照旧），条件留着等地图读完再查。
+ * 正文的字数按最小的岁数算（docs/tianjin_style.md §4.1）
+ */
+function readCue(at, ev, ms) {
+  if (ev.act === undefined) {
+    for (const k of CUE_ONLY) if (ev[k] !== undefined) errors.push(`${at}.${k}: 要和 act 一起写（由头，docs/CUES.md）`);
+    return null;
+  }
+  const len = (x) => [...String(x ?? "")].length, over = (k, x, n) => { if (typeof x !== "string" || !x || len(x) > n) errors.push(`${at}.${k}: 一句话，${n} 个字以内（现在 ${len(x)}）`); };
+  if (ms || ev.tandem || ev.talk || ev.arc || ev.treat || ev.folk || ev.hint || ev.stage || ev.weight !== undefined) errors.push(`${at}: 由头不写 stage / weight / hint / tandem / talk / arc / treat / folk`);
+  over("act", ev.act, 8);
+  over("title", ev.title, 7);
+  const rq = ev.requires ?? {}, age = rq.minAge ?? 3;
+  ev.stage = stageAt(age);
+  over("text", ev.text, { childhood: 60, teen: 55, young: 50, middle: 45, old: 30 }[ev.stage]);
+  if (!ev.first && rq.minAge === undefined) errors.push(`${at}.requires: 要写 minAge`);
+  const look = ev.look ?? {};
+  if (!look.see && !look.hear) errors.push(`${at}.look: 至少写一样 see 或 hear（没走到跟前露的马脚）`);
+  checkKeys(`${at}.look`, look, ["see", "hear", "far"]);
+  for (const k of ["see", "hear"]) if (look[k] !== undefined) over(`look.${k}`, look[k], 18);
+  if (ev.lack !== undefined) { over("lack", ev.lack, 30); if (!ev.need) errors.push(`${at}.lack: 差一点时说的话，要和 need 一起写`); }
+  let again = ev.again;
+  if (again !== undefined) {
+    if (again === "always") again = { always: true };
+    if (!(again?.always === true || again?.age === true || (Number.isInteger(again?.rest) && again.rest >= 1 && again.rest <= 30))) errors.push(`${at}.again: 是 { rest: 几天 }、{ age: true } 或 always`);
+  }
+  for (const k of ["first", "seek"]) if (ev[k] !== undefined && ev[k] !== true) errors.push(`${at}.${k}: 只能写 true`);
+  const where = [].concat(ev.where ?? []);
+  if (!where.length) errors.push(`${at}.where: 由头要写在哪儿`);
+  const opts = ev.options ?? [], free = opts.filter((o) => !o.need && !o.requires && !o.cost);
+  if (opts.length && !free.length) errors.push(`${at}: 至少一样谁都能选的（不写 need / requires / cost）`);
+  for (const o of opts) {
+    if (len(o.text) > 15) errors.push(`${at}.${o.id}: 选项 15 个字以内`);
+    if (!o.tags?.length) errors.push(`${at}.${o.id}: 没有性格标签，影子不会学`);
+    if (o.after !== undefined) { cueAfters.push([ev.id, o.id, o.after]); delete o.after; } // 由头的下文可以直接写在选项上，和 after/*.yaml 一起查
+    if ((o.id === "knock") !== /敲三下/.test(o.text ?? "")) errors.push(`${at}.${o.id}: id 叫 knock 的选项就是「敲三下」，选了要玩家自己敲（docs/KNOCK.md），字和 id 得对上`);
+  }
+  if (ev.kind === "mirror") {
+    for (const [o, r] of Object.entries(ev.resonance ?? {})) { if (len(r.text) > 48) errors.push(`${at}.resonance.${o}.text: ${len(r.text)} 字，上限 48`); if (r.memory && len(r.memory) > 8) errors.push(`${at}.resonance.${o}.memory: 8 个字以内`); }
+    if (len(ev.dissonance?.text) > 47) errors.push(`${at}.dissonance.text: 上限 47`);
+  }
+  // 老写法认的那几样（flags 收进「谁在读这个标记」、数字的范围）照旧查一遍，新写法的等地图读完
+  checkRequires(at, Object.fromEntries(Object.entries(rq).filter(([k]) => ["minAge", "maxAge", "flags", "notFlags", "alone"].includes(k))), REQ_KEYS);
+  const cue = { at: where, act: ev.act, look, ...(ev.need ? { need: ev.need } : {}), ...(ev.lack ? { lack: ev.lack } : {}), ...(again ? { again } : {}),
+    ...(ev.group ? { group: ev.group } : {}), ...(ev.first ? { first: true } : {}), ...(ev.seek ? { seek: true } : {}) };
+  cueRefs.push([`${at}.requires`, rq, true], [`${at}.need`, ev.need]);
+  cuePlaces.push([at, ev, cue]);
+  ev.where = where[0];
+  for (const k of ["act", ...CUE_ONLY]) delete ev[k];
+  return cue;
+}
+
 // 事件：events/*.yaml，加上 events/places/<图>.yaml（各个地方的支线，where 用那张图的 areas）
 const eventFiles = readdirSync(dir).filter((f) => f.endsWith(".yaml")).sort()
   .concat(readdirSync(join(dir, "places")).filter((f) => f.endsWith(".yaml")).sort().map((f) => `places/${f}`));
@@ -233,6 +293,7 @@ for (const file of eventFiles) {
     const at = `${file}#${ev.id ?? "?"}`;
     if (!ev.id) errors.push(`${at}: 缺少 id`);
     const ms = ev.kind === "milestone";
+    const cue = readCue(at, ev, ms);
     checkKeys(at, ev, ms ? MILESTONE_KEYS : EVENT_KEYS);
     // 要动手的事：齐了 / 数了几回才齐 / 没齐 三种结算写在 tandem 里，这儿折成引擎认的两个选项（on / off）和共鸣、错位。
     // 文案里 {a} 是攥着头一头的那个人，{b} 是攥着另一头的
@@ -313,8 +374,7 @@ for (const file of eventFiles) {
     if (!STAGES.includes(ev.stage)) errors.push(`${at}: stage 必须是 ${STAGES.join(" / ")}`);
     for (const s of ev.seasons ?? []) if (!SEASONS.includes(s)) errors.push(`${at}: 未知季节 ${s}`);
     if (!ev.title || !ev.text) errors.push(`${at}: 缺少 title 或 text`);
-    if (ev.fixed !== undefined && (ev.fixed !== true || ms || ev.where || ev.when || ev.weight !== undefined)) errors.push(`${at}.fixed: 只能写 true，不写 where / when / weight（什么时候发生由 server/src/last.ts、rift.ts 定）`);
-    if (ev.kind === "mirror" && !ev.where && !ev.fixed && !talk) errors.push(`${at}: mirror 事件需要 where（两人同时在这个地点才会触发）`);
+    if (ev.kind === "mirror" && !ev.where && !talk) errors.push(`${at}: mirror 事件需要 where（两人同时在这个地点才会触发）`);
     if (ev.when && !(Array.isArray(ev.when) && ev.when.length === 2)) errors.push(`${at}: when 应为 [起始分钟, 结束分钟]`);
     else if (ev.when && !(typeof ev.when[0] === "number" && typeof ev.when[1] === "number" && ev.when[0] < ev.when[1])) errors.push(`${at}: when 的起始分钟要小于结束分钟`);
     if (!Array.isArray(ev.options) || ev.options.length < (ms ? 1 : 2)) errors.push(`${at}: 至少${ms ? "一" : "两"}个选项`);
@@ -337,7 +397,6 @@ for (const file of eventFiles) {
         g.flags = g.flags ?? [];
       }
       if (ev.grades?.length && ev.grades.at(-1).min > 0) errors.push(`${at}.grades: 最后一档是兜底，min 必须是 0`);
-      if (ev.withStory !== undefined && ev.withStory !== true) errors.push(`${at}.withStory: 只能写 true（这道关那天主线照排）`);
       // expect：爸妈心里那条线（殷实人家的 exp_*）。走的路不在单子上，记一回脸色：打 strain1，有了的打 fam_cut（server/src/sim.ts → lifeFace）
       if (ev.expect !== undefined) {
         if (typeof ev.expect !== "object" || Array.isArray(ev.expect)) errors.push(`${at}.expect: 是 { exp_*: [路的 id] }`);
@@ -356,7 +415,7 @@ for (const file of eventFiles) {
       const open = (ev.options ?? []).filter((o) => !o.min && !o.requires && !o.cost);
       if (open.length === 0) errors.push(`${at}: 关口至少要有一条谁都能走的路（没有 min / cost / requires 的选项）`);
     }
-    checkRequires(at, ev.requires, REQ_KEYS);
+    if (!cue) checkRequires(at, ev.requires, REQ_KEYS);
     if (ev.requires?.alone === true && ev.kind === "mirror") errors.push(`${at}: alone: true 只能用于 solo（mirror 需要两个人都在）`);
     if (ev.requires?.near && ev.kind !== "solo") errors.push(`${at}: requires.near 只能用于 solo（mirror 本来就要两个人到场）`);
     if (ev.requires?.ta && ev.kind !== "solo") errors.push(`${at}: requires.ta 看的是对方的标记，只能用于 solo（mirror 的 flags 本来就是两个人合起来看）`);
@@ -384,6 +443,7 @@ for (const file of eventFiles) {
       if (!o.id || !o.text) errors.push(`${oat}: 选项缺少 id 或 text`);
       checkKeys(oat, o, ms ? MILESTONE_OPTION_KEYS : OPTION_KEYS);
       if (!ms) {
+        if (o.need !== undefined) cueRefs.push([`${oat}.need`, o.need]);
         checkRequires(oat, o.requires, ["flags", "notFlags"]);
         if (o.cost !== undefined && !(o.cost > 0 && o.cost <= 60)) errors.push(`${oat}.cost: 是 1~60 的正数（买房那条线才 200）`);
         // lock：标记不对的人看到的那句（「你不会水」，content/events/skills.yaml）。不写就是引擎那句「这条路不是给你留的」
@@ -445,6 +505,19 @@ for (const file of eventFiles) {
         else o.effects.money = e.money;
       }
       if (e.folk && !ms) o.effects.folk = e.folk; // 街坊朋友里谁近几分（server/src/folk.ts），是不是那几位等 folk.yaml 读完再查
+      // xp 长熟练度、item 得一样东西、lose 用掉、open 推得开的门、mark 留在地方上的记号（server/src/cue_day.ts 的 cueGive）
+      if (e.xp !== undefined) {
+        if (ms || !e.xp || typeof e.xp !== "object" || Object.values(e.xp).some((n) => !(n > 0 && n <= 60))) errors.push(`${oat}.effects.xp: 写 { 爱好 id: 1~60 }，关口不写`);
+        else { o.effects.xp = e.xp; cueRefs.push([`${oat}.effects.xp`, { skill: Object.fromEntries(Object.keys(e.xp).map((k) => [k, 1])) }]); }
+      }
+      for (const k of ["item", "lose", "open"]) if (e[k] !== undefined) {
+        if (ms || typeof e[k] !== "string" || !e[k] || (k !== "open" && [...e[k]].length > 8)) errors.push(`${oat}.effects.${k}: 一样东西的名字，8 个字以内`);
+        else o.effects[k] = e[k];
+      }
+      if (e.mark !== undefined) {
+        if (ms || typeof e.mark?.at !== "string" || typeof e.mark?.what !== "string") errors.push(`${oat}.effects.mark: 写 { at: 地点, what: 记号 }`);
+        else o.effects.mark = { at: e.mark.at, what: e.mark.what };
+      }
       // learn：这件事里上了几回课（暑假班、家里天天一页大字）。算报了名，可不替人学完（server/src/skill.ts → skillGive）
       if (e.learn !== undefined) {
         if (ms) errors.push(`${oat}: 关口不记上课的回数（effects.learn 只给普通事件）`);
@@ -473,7 +546,7 @@ for (const file of eventFiles) {
       }
     }
     if (!ms) {
-      const gated = (o) => !!o.cost || !!(o.requires?.flags?.length || o.requires?.notFlags?.length);
+      const gated = (o) => !!o.cost || !!o.need || !!(o.requires?.flags?.length || o.requires?.notFlags?.length);
       if ((ev.options ?? []).some(gated) && (ev.options ?? []).filter((o) => !gated(o)).length < 2) errors.push(`${at}: 有选项挂了门槛，就要留至少两个谁都能选的（不带 requires / cost）`);
     }
     for (const o of ev.options ?? []) {
@@ -494,7 +567,7 @@ for (const file of eventFiles) {
       // 别的事里挂着门槛的选项（哪家的孩子才有的那几样）多半只有一个人选得上，不逼着写；关口的 joins 看它并到的那条路
       if (!tandem) for (const o of ev.options ?? []) {
         if (ev.resonance?.[o.joins ?? o.id]?.text) continue;
-        if (ms || !(o.requires?.flags?.length || o.requires?.notFlags?.length)) errors.push(`${at}.${o.id}: 两个人都选这一样，要有 resonance.${o.joins ?? o.id}.text`);
+        if (ms || !(o.need || o.requires?.flags?.length || o.requires?.notFlags?.length)) errors.push(`${at}.${o.id}: 两个人都选这一样，要有 resonance.${o.joins ?? o.id}.text`);
       }
       checkKeys(`${at}.dissonance`, ev.dissonance, DISSONANCE_KEYS);
       checkDeltas(`${at}.dissonance.bond`, ev.dissonance?.bond, BOND_KEYS);
@@ -525,41 +598,38 @@ for (const file of eventFiles) {
       ...(tandem ? { tandem } : {}),
       ...(talk ?? {}),
       ...(ev.anyone ? { anyone: ev.anyone } : {}),
-      ...(ev.fixed ? { fixed: true } : {}),
+      ...(cue ? { cue } : {}),
       ...(ev.arc ? { arc: ev.arc } : {}),
       ...(ev.folk ? { folk: ev.folk } : {}),
       ...(ev.treat ? { treat: true } : {}), ...(ev.treat === "free" ? { treatFree: true } : {}), ...(ev.text_ta ? { textTa: ev.text_ta } : {}),
-      ...(ms ? { ...(ev.kidAge !== undefined ? { kidAge: ev.kidAge } : { age: ev.age }), score: ev.score ?? {}, swing: !!ev.swing, grades: ev.grades ?? [], ...(ev.withStory ? { withStory: true } : {}), ...(ev.expect ? { expect: ev.expect } : {}) } : {}),
+      ...(ms ? { ...(ev.kidAge !== undefined ? { kidAge: ev.kidAge } : { age: ev.age }), score: ev.score ?? {}, swing: !!ev.swing, grades: ev.grades ?? [], ...(ev.expect ? { expect: ev.expect } : {}) } : {}),
     });
   }
 }
 
-// ---------- 主线：七章、每章三件一定会发生的事（content/story.yaml） ----------
-// 原样带进 content.story，不进随机池（content.events）。怎么排、什么时候发生见 server/src/story.ts；replaces 的旧事件由引擎从随机池里摘掉。
-// 字段和写法见 story.yaml 文件头。字数上限按文风手册（docs/tianjin_style.md §4.1、§9.1）。
+// ---------- 拿掉了的事（content/retired.yaml）：只剩名字，旧存档的长卷还认得 ----------
+const retired = parse(readFileSync(join(root, "content", "retired.yaml"), "utf8")) ?? {};
+for (const [id, title] of Object.entries(retired)) {
+  if (typeof title !== "string" || !title) errors.push(`retired.yaml#${id}: 要写名字`);
+  if (seen.has(id)) errors.push(`retired.yaml#${id}: 这件事还在，别写在这儿`);
+}
+
+// ---------- 七章（content/story.yaml）：只管翻页、开图、收尾的关口，章里没有非发生不可的事 ----------
 const STORY_SCENES = SCENE_ORDER;
-const STORY_SLOTS = ["morning", "am", "pm", "evening", "night"];
-const STORY_CHAPTER_KEYS = ["id", "title", "ages", "opens", "intro", "closes", "must", "apart"];
-const STORY_EVENT_KEYS = ["id", "kind", "chapter", "beat", "scene", "slot", "next", "replaces", "requires", "title", "text", "options", "resonance", "dissonance"];
-const STORY_OPTION_KEYS = ["id", "text", "tags", "effects", "requires", "cost"];
-const STORY_TEXT_MAX = { childhood: 60, teen: 55, young: 50, middle: 45, old: 30 };
-const STORY_MAX = { title: 7, next: 15, option: 15, resonance: 48, memory: 8, dissonance: 47, intro: 24 };
-// 「让出身体现资源差异」那边在关口上新加、还没合进 main 的路线标记。主线只读它们；那边合了以后从这里删掉
-const STORY_PENDING_FLAGS = [];
+const STORY_CHAPTER_KEYS = ["id", "title", "ages", "opens", "intro", "closes", "apart"];
+const STORY_MAX = { title: 7, intro: 24 };
 const storyLen = (s) => [...String(s ?? "")].length;
-const story = { chapters: [], events: [] };
+const story = { chapters: [] };
 {
   const raw = load_story();
   function load_story() {
     try { return parse(readFileSync(join(root, "content", "story.yaml"), "utf8")) ?? {}; }
     catch (e) { errors.push(`story.yaml: 读不了（${e.message}）`); return {}; }
   }
-  checkKeys("story", raw, ["chapters", "events"]);
+  checkKeys("story", raw, ["chapters"]);
   const tooLong = (at, field, s, max) => { if (storyLen(s) > max) errors.push(`${at}.${field}: ${storyLen(s)} 字，上限 ${max}`); };
   const milestoneIds = new Set(events.filter((e) => e.kind === "milestone").map((e) => e.id));
   const milestoneAge = Object.fromEntries(events.filter((e) => e.kind === "milestone").map((e) => [e.id, e.age]));
-  // 年纪落在哪个阶段（和 server/src/sim.ts 的 STAGE_TABLE 一致）
-  const stageAt = (age) => (age < 12 ? "childhood" : age < 18 ? "teen" : age < 30 ? "young" : age < 60 ? "middle" : "old");
 
   const chapters = raw.chapters ?? [];
   if (chapters.length === 0) errors.push("story.yaml: 至少要有一章");
@@ -590,117 +660,11 @@ const story = { chapters: [], events: [] };
       else if (milestoneAge[m] <= ch.ages[0] || milestoneAge[m] > ch.ages[1] + 1) errors.push(`${at}.closes: ${m} 在 ${milestoneAge[m]} 岁，不在这一章（${ch.ages[0]}–${ch.ages[1]}，或下一章头一天）`);
     }
     if (!(ch.closes?.length > 0)) errors.push(`${at}: 每章要以一道关收尾（closes）`);
-    story.chapters.push({ id: ch.id, title: ch.title, ages: ch.ages, opens: ch.opens ?? [], intro: ch.intro, closes: ch.closes ?? [], ...(ch.must ? { must: true } : {}), ...(ch.apart ? { apart: ch.apart } : {}) });
-  }
-
-  const beats = new Map(); // "章.件" → 变体
-  for (const ev of raw.events ?? []) {
-    const at = `story#${ev.id ?? "?"}`;
-    checkKeys(at, ev, STORY_EVENT_KEYS);
-    if (!ev.id) errors.push(`${at}: 缺少 id`);
-    if (seen.has(ev.id)) errors.push(`${at}: id 和别的事件重复`);
-    seen.add(ev.id);
-    if (!["mirror", "solo"].includes(ev.kind)) errors.push(`${at}: 主线事件的 kind 只能是 mirror / solo（关口还写在 milestones.yaml）`);
-    const ch = story.chapters[ev.chapter - 1];
-    if (!Number.isInteger(ev.chapter) || !ch) { errors.push(`${at}: chapter 要是 1~${story.chapters.length}`); continue; }
-    if (!Number.isInteger(ev.beat) || ev.beat < 1) errors.push(`${at}: beat 要是从 1 起的整数`);
-    if (!STORY_SCENES.includes(ev.scene)) errors.push(`${at}: scene 未知 ${ev.scene}（可用：${STORY_SCENES.join(", ")}）`);
-    if (!STORY_SLOTS.includes(ev.slot)) errors.push(`${at}: slot 未知 ${ev.slot}（可用：${STORY_SLOTS.join(", ")}）`);
-    if (!ev.next) errors.push(`${at}: 缺少 next（纸带上「下一件事」那一句）`);
-    if (!ev.title || !ev.text) errors.push(`${at}: 缺少 title 或 text`);
-    const stage = stageAt(ch.ages[0]);
-    tooLong(at, "title", ev.title, STORY_MAX.title);
-    tooLong(at, "next", ev.next, STORY_MAX.next);
-    tooLong(at, "text", ev.text, STORY_TEXT_MAX[stage]);
-    for (const r of ev.replaces ?? []) if (!seen.has(r) || !events.some((e) => e.id === r)) errors.push(`${at}.replaces: 随机池里没有事件 ${r}`);
-    checkRequires(at, ev.requires, REQ_KEYS);
-    const rq = ev.requires ?? {};
-    if (rq.alone === true && ev.kind === "mirror") errors.push(`${at}: alone: true 只能用于 solo（mirror 需要两个人都在）`);
-    if (rq.minAge !== undefined && rq.minAge > ch.ages[1]) errors.push(`${at}: minAge ${rq.minAge} 超出了这一章（到 ${ch.ages[1]} 岁）`);
-    if (!Array.isArray(ev.options) || ev.options.length < 2) errors.push(`${at}: 至少两个选项`);
-    const optionIds = new Set();
-    for (const o of ev.options ?? []) {
-      const oat = `${at}.${o.id}`;
-      if (!o.id || !o.text) errors.push(`${oat}: 选项缺少 id 或 text`);
-      checkKeys(oat, o, STORY_OPTION_KEYS);
-      tooLong(oat, "text", o.text, STORY_MAX.option);
-      if ((o.id === "knock") !== /敲三下/.test(o.text ?? "")) errors.push(`${oat}: 主线里 id 叫 knock 的选项就是「敲三下」，选了要玩家自己敲（docs/KNOCK.md），字和 id 得对上`);
-      checkRequires(oat, o.requires, ["flags", "notFlags"]);
-      if (o.cost !== undefined && !(o.cost > 0)) errors.push(`${oat}.cost: 必须是正数`);
-      if (optionIds.has(o.id)) errors.push(`${oat}: 选项 id 重复`);
-      optionIds.add(o.id);
-      if (!(o.tags?.length > 0)) errors.push(`${oat}: 没有性格标签，影子不会学`);
-      for (const tag of o.tags ?? []) if (!TAGS.includes(tag)) errors.push(`${oat}: 未知性格标签 ${tag}`);
-      checkKeys(`${oat}.effects`, o.effects, EFFECT_KEYS);
-      const e = o.effects ?? {};
-      if (e.flags?.length) errors.push(`${oat}: 主线选项不发标记（路线标记由关口发，共同标记写在共鸣里）`);
-      if (e.drop !== undefined) errors.push(`${oat}: 主线选项不摘标记（effects.drop 只给关口和日常小事用）`);
-      if (e.money !== undefined) errors.push(`${oat}: 主线选项不给钱（effects.money 只给关口和日常小事用）`);
-      if (e.goto !== undefined || e.tagAlong !== undefined) errors.push(`${oat}: 主线选项不出门（goto / tagAlong 只给日常小事用）`);
-      checkDeltas(`${oat}.self`, e.self, SELF_KEYS);
-      checkDeltas(`${oat}.other`, e.other, SELF_KEYS);
-      checkDeltas(`${oat}.bond`, e.bond, BOND_KEYS);
-      o.tags = o.tags ?? [];
-      o.effects = { self: e.self ?? {}, other: e.other ?? {}, bond: e.bond ?? {}, flags: [] };
-      o.requires = o.requires ?? {};
-    }
-    // 不管家底和走过的路，谁来都得有得选
-    const open = (ev.options ?? []).filter((o) => !(o.requires && Object.values(o.requires).some((v) => (Array.isArray(v) ? v.length > 0 : v != null))) && !o.cost);
-    if (open.length < 2) errors.push(`${at}: 至少两个谁都能选的选项（不带 requires / cost）`);
-    if (ev.kind === "mirror") {
-      for (const [oid, r] of Object.entries(ev.resonance ?? {})) {
-        const rat = `${at}.resonance.${oid}`;
-        if (!optionIds.has(oid)) errors.push(`${rat}: 没有这个选项`);
-        if (!r.text) errors.push(`${rat}: 缺少 text`);
-        checkKeys(rat, r, RESONANCE_KEYS);
-        tooLong(rat, "text", r.text, STORY_MAX.resonance);
-        tooLong(rat, "memory", r.memory, STORY_MAX.memory);
-        checkDeltas(`${rat}.bond`, r.bond, BOND_KEYS);
-        r.bond = r.bond ?? {};
-        r.flags = checkPairFlags(rat, r.flags);
-      }
-      if (Object.keys(ev.resonance ?? {}).length === 0) errors.push(`${at}: 没有任何共鸣`);
-      if (!ev.dissonance?.text) errors.push(`${at}: mirror 事件需要 dissonance.text`);
-      checkKeys(`${at}.dissonance`, ev.dissonance, DISSONANCE_KEYS);
-      tooLong(`${at}.dissonance`, "text", ev.dissonance?.text, STORY_MAX.dissonance);
-      checkDeltas(`${at}.dissonance.bond`, ev.dissonance?.bond, BOND_KEYS);
-      if ((ev.dissonance?.bond?.close ?? 0) > 0) errors.push(`${at}.dissonance: 主线一生必经，错位的亲近变化只能是 0 或负的`);
-    } else if (ev.resonance || ev.dissonance) {
-      errors.push(`${at}: solo 事件不需要 resonance / dissonance`);
-    }
-    const key = `${ev.chapter}.${ev.beat}`;
-    if (!beats.has(key)) beats.set(key, []);
-    beats.get(key).push(ev);
-    story.events.push({
-      id: ev.id, kind: ev.kind, stage, seasons: [], weight: 1, where: null, when: null, hint: null, chapter: ev.chapter, beat: ev.beat, scene: ev.scene, slot: ev.slot, next: ev.next,
-      replaces: ev.replaces ?? [], requires: rq, title: ev.title, text: ev.text, options: ev.options,
-      resonance: ev.kind === "mirror" ? ev.resonance ?? {} : null,
-      dissonance: ev.kind === "mirror" ? { text: ev.dissonance?.text ?? "", bond: ev.dissonance?.bond ?? {}, flags: checkPairFlags(`${at}.dissonance`, ev.dissonance?.flags) } : null,
-    });
-  }
-  // 每章 1、2、3……连着；第五章往后（中年以后对门可能不在了），每件都要有对门不在时的变体
-  for (const [ci, ch] of story.chapters.entries()) {
-    const n = ci + 1;
-    const nums = [...beats.keys()].filter((k) => k.startsWith(`${n}.`)).map((k) => Number(k.split(".")[1])).sort((a, b) => a - b);
-    if (nums.length !== 3) errors.push(`story 第${n}章「${ch.title}」：应该正好三件事，现在 ${nums.length} 件`);
-    nums.forEach((b, i) => { if (b !== i + 1) errors.push(`story 第${n}章：件数要从 1 连着往下排，缺了第 ${i + 1} 件`); });
-    for (const b of nums) {
-      const list = beats.get(`${n}.${b}`);
-      // 不住一处的（p_apart）和住对门的是两辈子的事，各自对齐就行
-      for (const apart of [false, true]) {
-        const mirrors = list.filter((e) => e.kind === "mirror" && (e.requires?.flags ?? []).includes("p_apart") === apart);
-        if (new Set(mirrors.map((e) => `${e.scene}/${e.slot}`)).size > 1) errors.push(`story 第${n}章第${b}件：两个人一起的几个变体要在同一个地方、同一段（两个人纸带上写的是同一句）`);
-      }
-      if (n >= 5 && !list.some((e) => e.requires?.alone === true)) errors.push(`story 第${n}章第${b}件：缺对门不在时的变体（solo，requires.alone: true）`);
-    }
-  }
-  for (const f of STORY_PENDING_FLAGS) {
-    if (produced.has(f)) errors.push(`story：${f} 已经有关口会发了，从 STORY_PENDING_FLAGS 里删掉`);
-    produced.add(f);
+    story.chapters.push({ id: ch.id, title: ch.title, ages: ch.ages, opens: ch.opens ?? [], intro: ch.intro, closes: ch.closes ?? [], ...(ch.apart ? { apart: ch.apart } : {}) });
   }
 }
 
-// ---------- 重场戏（content/drama.yaml，docs/DRAMA.md）：选之前、选完以后一句一句演的话 ----------
+// ---------- 选完以后的几句（content/drama.yaml，docs/DRAMA.md） ----------
 // 话在服务器上拼（server/src/drama.ts）。这里把光写一句的整成 { say }，查选项、recall 名字写没写错
 const DRAMA_MAX = { line: 30, letter: 48, lines: 14 };
 const DRAMA_ITEM_KEYS = ["say", "any", "me", "ta", "pair", "both", "same", "near", "either", "mine", "flags", "notFlags", "meHas", "taHas", "meNot", "taNot", "if", "voice", "by", "twin", "cue", "none", "unless", "call"];
@@ -710,7 +674,7 @@ const drama = { recall: {}, list: {} };
   try { raw = parse(readFileSync(join(root, "content", "drama.yaml"), "utf8"), { maxAliasCount: 400 }) ?? {}; }
   catch (e) { errors.push(`drama.yaml: 读不了（${e.message}）`); }
   checkKeys("drama.yaml", raw, ["recall", "scenes", "missed"]);
-  const all = new Map([...events, ...story.events].map((e) => [e.id, e]));
+  const all = new Map(events.map((e) => [e.id, e]));
   const picks = (id) => new Set((all.get(id)?.options ?? []).map((o) => o.id));
   const names = new Set(Object.keys(raw.recall ?? {}));
   if (names.has("nick")) errors.push("drama.recall.nick: 这个名字留给外号（server/src/nick.ts）");
@@ -778,28 +742,20 @@ const drama = { recall: {}, list: {} };
   };
   for (const [id, sc] of Object.entries(raw.scenes ?? {})) {
     const at = `drama.${id}`;
-    checkKeys(at, sc, ["before", "wait", "after", "watch", "other"]);
-    if (id !== "death" && !all.has(id)) errors.push(`${at}: 没有这件事`);
+    checkKeys(at, sc, ["after", "other"]);
+    if (!all.has(id)) errors.push(`${at}: 没有这件事`);
     // 几个变体共用一份的：选项写在哪个变体上都算数
-    const shared = Object.entries(raw.scenes).filter(([, o]) => o === sc || (o.after && o.after === sc.after) || (o.before && o.before === sc.before)).map(([k]) => k);
+    const shared = Object.entries(raw.scenes).filter(([, o]) => o === sc || (o.after && o.after === sc.after)).map(([k]) => k);
     const opts = new Set(shared.flatMap((k) => [...picks(k)]));
     const out = {};
-    for (const part of ["before", "after"]) {
-      if (!sc[part]) continue;
-      if (sc[part].length > DRAMA_MAX.lines) errors.push(`${at}.${part}: ${sc[part].length} 条，超过 ${DRAMA_MAX.lines} 条`);
-      out[part] = sc[part].map((it, i) => item(`${at}.${part}[${i}]`, it, part === "after" ? opts : null));
+    if (sc.after) {
+      if (sc.after.length > DRAMA_MAX.lines) errors.push(`${at}.after: ${sc.after.length} 条，超过 ${DRAMA_MAX.lines} 条`);
+      out.after = sc.after.map((it, i) => item(`${at}.after[${i}]`, it, opts));
     }
-    if (sc.watch) { for (const [o, v] of Object.entries(sc.watch)) { if (!opts.has(o)) errors.push(`${at}.watch: 没有选项 ${o}`); for (const line of [].concat(v)) text(`${at}.watch.${o}`, line, DRAMA_MAX.line); } out.watch = sc.watch; }
     if (sc.other) {
       if (all.get(id)?.kind !== "solo") errors.push(`${at}.other: 只有各自的事（solo）才有「TA 那边看见的」`);
       for (const [o, v] of Object.entries(sc.other)) { if (!opts.has(o)) errors.push(`${at}.other: 没有选项 ${o}`); text(`${at}.other.${o}`, v, DRAMA_MAX.line); }
       out.other = sc.other;
-    }
-    if (sc.wait !== undefined) {
-      // 界面等 TA 选、等不来（client/scripts/ui/event_cards.gd）：只有 TA 不在了、自己一个人过的那件事才有
-      if (!(all.get(id)?.kind === "solo" && all.get(id)?.requires?.alone === true)) errors.push(`${at}.wait: 只有 TA 不在了（requires.alone: true）的 solo 才等得空`);
-      text(`${at}.wait`, sc.wait, DRAMA_MAX.line);
-      out.wait = sc.wait;
     }
     drama.list[id] = out;
   }
@@ -1065,9 +1021,12 @@ const afterCover = Object.fromEntries(STAGES.map((st) => [st, { have: 0, need: 0
   const checked = new Set(checks.map((ck) => `${ck.event}.${ck.option}`));
   const afterDir = join(root, "content", "after");
   const seenAfter = new Set();
-  for (const file of readdirSync(afterDir).filter((f) => f.endsWith(".yaml")).sort()) {
-    for (const [eid, opts] of Object.entries(parse(readFileSync(join(afterDir, file), "utf8")) ?? {})) {
-      const at = `after/${file}#${eid}`;
+  const inline = {};
+  for (const [eid, oid, text] of cueAfters) (inline[eid] ??= {})[oid] = text;
+  const lists = readdirSync(afterDir).filter((f) => f.endsWith(".yaml")).sort().map((f) => [`after/${f}`, parse(readFileSync(join(afterDir, f), "utf8")) ?? {}]);
+  for (const [file, list] of [...lists, ["events", inline]]) {
+    for (const [eid, opts] of Object.entries(list)) {
+      const at = `${file}#${eid}`;
       const ev = byId.get(eid);
       if (!ev) { errors.push(`${at}: 没有这个事件`); continue; }
       if (ev.kind !== "solo") { errors.push(`${at}: 只有自己那件事（solo）写下文；默契事件写共鸣和错位，关口有揭晓`); continue; }
@@ -1165,9 +1124,7 @@ if (remembered.length > REMEMBERED_MAX) errors.push(`remembered.yaml: ${remember
 
 // ---------- 地图 ----------
 for (const f of PENDING_FLAGS) produced.add(f);
-for (const f of FAMILY_DERIVED_FLAGS.concat(KNOCK_DERIVED_FLAGS)) produced.add(f);
-for (const f of STORY_MISSED_FLAGS) produced.add(f);
-for (const ch of story.chapters) if (!ch.must) for (const e of story.events) if (e.chapter === story.chapters.indexOf(ch) + 1) produced.add(`sm_${e.chapter}_${e.beat}`);
+for (const f of FAMILY_DERIVED_FLAGS) produced.add(f);
 // ---------- 家里的东西（home.yaml）：一样东西哪一年进这户人家的门（规则在 server/src/home.ts，说明见 docs/HOME.md） ----------
 const home = { items: [] };
 {
@@ -2103,7 +2060,7 @@ const eventById = new Map(events.map((e) => [e.id, e]));
 for (const ev of events) ev.catches = [];
 let catchCount = 0;
 for (const [eventId, list] of Object.entries(duetRaw.catches ?? {})) {  // 主线的也能挂
-  const ev = eventById.get(eventId) ?? story.events.find((e) => e.id === eventId);
+  const ev = eventById.get(eventId);
   if (!ev) { errors.push(`duet.catches#${eventId}: 没有这个事件`); continue; }
   if (ev.kind !== "mirror") { errors.push(`duet.catches#${eventId}: 只有 mirror 事件才有「搭上了」`); continue; }
   const optionIds = new Set(ev.options.map((o) => o.id));
@@ -2186,7 +2143,7 @@ for (const k of ["pullMemory", "moneyMemory", "reunionMemory"]) needText(`duet.g
   const raw = load("talk.yaml") ?? {}, listed = new Set();
   checkKeys("talk.yaml", raw, ["agree"]);
   for (const id of Object.values(raw.agree ?? {}).flat(2)) {
-    const ev = eventById.get(id) ?? story.events.find((e) => e.id === id), at = `talk.agree#${id}`;
+    const ev = eventById.get(id), at = `talk.agree#${id}`;
     if (!ev) { errors.push(`${at}: 没有这个事件`); continue; }
     if (listed.has(id)) errors.push(`${at}: 写了两遍`);
     listed.add(id);
@@ -2238,6 +2195,12 @@ letters.ends = (lettersRaw.ends ?? []).map((e, i) => {
 });
 for (const side of ["away", "home"]) if (!letters.ends.some((e) => e.in === null || e.in === side)) errors.push(`letters.ends: ${side} 那边没有能用的结尾`);
 
+// 由头的几个地点：旧图上的，或者走路版才有的；where 留头一个旧图上有的，一个都没有就空着（旧图上碰不着）
+for (const [at, ev, cue] of cuePlaces) {
+  for (const p of cue.at) if (!zoneIds.has(p) && !CUE_NEW_PLACES.includes(p)) errors.push(`${at}.where: 未知地点 ${p}`);
+  const e = events.find((x) => x.id === ev.id);
+  if (e) e.where = cue.at.find((p) => zoneIds.has(p)) ?? null;
+}
 for (const ev of events) if (ev.where && !zoneIds.has(ev.where)) errors.push(`${ev.id}: where 未知地点 ${ev.where}`);
 for (const ev of events) if (ev.where && ev.where.startsWith("home_") && ev.kind === "mirror") errors.push(`${ev.id}: mirror 不能放在某一家屋里（${ev.where}）`);
 
@@ -2585,10 +2548,10 @@ const sealed = { max: sealedRaw.max, mood: sealedRaw.mood, moodAlone: sealedRaw.
     if (!/^p_sl_/.test(r.wrote ?? "")) errors.push(`${at}.wrote: 写了字的人身上的标记，p_sl_ 开头`);
     produced.add(r.wrote); // 规则打的（sealed.ts 的 sealedWrite），内容里可以读
     if (!(Number.isInteger(r.from) && Number.isInteger(r.until) && r.from < r.until)) errors.push(`${at}: from、until 是岁数，from 在前`);
-    const dig = story.events.filter((e) => e.chapter === r.dig?.chapter && e.beat === r.dig?.beat).map((e) => e.id);
-    if (!dig.length) errors.push(`${at}.dig: 主线没有第 ${r.dig?.chapter} 章第 ${r.dig?.beat} 件`);
-    for (const p of r.dig?.events ?? []) for (const e of [...story.events, ...events]) if (e.id.startsWith(p) && !dig.includes(e.id)) dig.push(e.id);
-    for (const o of r.stay ?? []) if (!story.events.some((e) => dig.includes(e.id) && e.options.some((x) => x.id === o))) errors.push(`${at}.stay: 拆信的那几件里没有选项 "${o}"`);
+    const dig = r.dig?.events ?? [];
+    if (!dig.length) errors.push(`${at}.dig.events: 拆信是在哪几件事上`);
+    for (const id of dig) if (!eventById.has(id)) errors.push(`${at}.dig.events: 没有事件 ${id}`);
+    for (const o of r.stay ?? []) if (!events.some((e) => dig.includes(e.id) && e.options.some((x) => x.id === o))) errors.push(`${at}.stay: 拆信的那几件里没有选项 "${o}"`);
     const line = (w, t) => {
       if (typeof t !== "string" || !t.trim()) return errors.push(`${w}: 要是一句话`);
       if ([...t].length > sealed.max) errors.push(`${w}: ${[...t].length} 字，超过 ${sealed.max} 字（${t}）`);
@@ -2748,7 +2711,7 @@ const natureRaw = load("nature.yaml") ?? {};
 checkKeys("nature.yaml", natureRaw, ["ages", "least", "right", "list"]);
 const nature = { ages: natureRaw.ages ?? [], least: natureRaw.least, right: natureRaw.right, list: natureRaw.list ?? [] };
 {
-  const used = new Set([...events, ...story.events].flatMap((e) => (e.options ?? []).flatMap((o) => o.tags)));
+  const used = new Set(events.flatMap((e) => (e.options ?? []).flatMap((o) => o.tags)));
   if (!nature.ages.length || !nature.ages.every((a, i) => Number.isInteger(a) && a > (nature.ages[i - 1] ?? 3))) errors.push("nature.yaml.ages: 整数，一个比一个大");
   if (!(Number.isInteger(nature.least) && nature.least >= 3)) errors.push("nature.yaml.least: 不小于 3 的整数");
   if (!(nature.right && isNum(nature.right.close) && isNum(nature.right.sync))) errors.push("nature.yaml.right: { close, sync }");
@@ -2856,6 +2819,13 @@ const focus = { ages: focusRaw.ages ?? [], grow: focusRaw.grow, max: focusRaw.ma
     const n = focus.list.filter((f) => !f.flags && f.kind !== "craft" && (!f.age || (age >= f.age[0] && age <= f.age[1]))).length;
     if (n < 3) errors.push(`focus.yaml: ${age} 岁只摆得出 ${n} 样，至少三样`);
   }
+}
+
+// 由头的条件（docs/CUES.md）：地点、爱好、街坊、别的事都读完了，一条一条查
+{
+  const ids = new Set(events.map((e) => e.id)), picks = new Set(events.flatMap((e) => (e.options ?? []).map((o) => `${e.id}.${o.id}`)));
+  const x = { err: (m) => errors.push(m), flag: (w, f) => consumed.push([w, f]), places: new Set([...zoneIds, ...CUE_NEW_PLACES]), ids, picks, skills: new Set(pursuits.list.map((p) => p.id)), folks: new Set((folk.folks ?? []).map((f) => f.id)) };
+  for (const [at, q, old] of cueRefs) checkNeed(at, old ? Object.fromEntries(Object.entries(q).filter(([k]) => !["minAge", "maxAge", "flags", "notFlags", "alone"].includes(k))) : q, x);
 }
 
 // ---------- 传承：留给下一世的痕迹、能解开天赋的事 ----------
@@ -3109,8 +3079,8 @@ const street = load("street.yaml");
 }
 
 // ---------- 双人戏（duo.yaml）：一辈子各演一回的几场（tools/duo-content.mjs） ----------
-const duo = buildDuo(load("duo.yaml"), events, story.events, { errors, checkKeys, checkRequires, checkDeltas, checkPairFlags, REQ_KEYS, SELF_KEYS, BOND_KEYS, STAGES });
-for (const e of [...events, ...story.events]) if (e.talk && e.duo) errors.push(`talk.agree#${e.id}: 挂了双人戏的事不商量`);
+const duo = buildDuo(load("duo.yaml"), events, { errors, checkKeys, checkRequires, checkDeltas, checkPairFlags, REQ_KEYS, SELF_KEYS, BOND_KEYS, STAGES });
+for (const e of events) if (e.talk && e.duo) errors.push(`talk.agree#${e.id}: 挂了双人戏的事不商量`);
 
 if (errors.length) {
   console.error(`内容校验失败（${errors.length} 处）：\n  - ` + errors.join("\n  - "));
@@ -3221,7 +3191,7 @@ const prank = { back: prankRaw.back ?? {}, nick: prankRaw.nick ?? {} };
   for (const k of ["kid", "adult"]) if (N[k]?.length !== 6 || new Set(N[k]).size !== 6 || N[k].some((t) => len(t) < 1 || len(t) > N.max)) errors.push(`prank.yaml.nick.${k}: 六个不一样的，每个最多 ${N.max} 字`);
 }
 
-const body = { drama, events, families, talents, map, tracks, endings, rules, checks, duet, duo, letters, heirlooms, remembered, legacy: { traces: legacyTraces, marks: legacyMarks }, atlas, story, eras, home, nest, circle, skills: { many: skills.many, list: skills.list.map(({ lines, ...k }) => k) }, wishes, promises, habits, sealed, focus, nature, prank, tell, shifts, pal, birth, secrets, pursuits, sport, work, folk: { ...folk, folks: (folk.folks ?? []).map(({ lines, ...f }) => f) } };
+const body = { drama, retired, events, families, talents, map, tracks, endings, rules, checks, duet, duo, letters, heirlooms, remembered, legacy: { traces: legacyTraces, marks: legacyMarks }, atlas, story, eras, home, nest, circle, skills: { many: skills.many, list: skills.list.map(({ lines, ...k }) => k) }, wishes, promises, habits, sealed, focus, nature, prank, tell, shifts, pal, birth, secrets, pursuits, sport, work, folk: { ...folk, folks: (folk.folks ?? []).map(({ lines, ...f }) => f) } };
 const version = createHash("sha256").update(JSON.stringify(body)).digest("hex").slice(0, 12);
 const content = { version, ...body };
 const json = JSON.stringify(content, null, 1);
@@ -3277,7 +3247,7 @@ writeFileSync(join(root, "client", "data", "street.json"), JSON.stringify(street
 const by = (k) => events.filter((e) => e.stage === k).length;
 console.log(`✓ ${events.length} 个事件  ` + STAGES.map((s) => `${s}:${by(s)}`).join("  ") +
   `  |  ${families.length} 户人家  ${talents.length} 种天赋  ${map.zones.length} 个地点  ${map.actions.length} 种行动  ${tracks.length} 条路  ${milestones.length} 个关口` +
-  `  |  主线 ${story.chapters.length} 章 ${new Set(story.events.map((e) => e.chapter + "." + e.beat)).size} 件（${story.events.length} 个变体）` +
+  `  |  ${story.chapters.length} 章  |  由头 ${events.filter((e) => e.cue).length} 件，拿掉了的 ${Object.keys(retired).length} 件` +
   `  |  结局 ${endings.pair.length} 种 · 一生 ${endings.lives.length} 种  |  检定 ${checks.length} 处  |  搭上了 ${catchCount} 组` +
   `  |  下文 ${STAGES.map((st) => `${st}:${afterCover[st].have}/${afterCover[st].need}`).join(" ")}` +
   `  |  心思 ${focus.list.length} 样  习惯 ${habits.list.length} 个  拉钩 ${promises.list.length} 个  心愿 ${wishes.list.length} 桩（${wishes.list.filter((k) => k.any.length).length} 桩从这辈子里来）  |  老物件 ${heirlooms.length} 件  街坊记住的事 ${remembered.length} 条  痕迹 ${legacyTraces.length} 种  藏着的天赋 ${talents.filter((t) => t.unlock).length} 种  |  版本 ${version}`);

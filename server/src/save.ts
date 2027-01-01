@@ -184,7 +184,7 @@ function lifeRepair(s: LifeState, c: Content): string[] {
       notes.push("ferry." + ROLES[fe] + " " + fsc + " 已不存在，作废");
       delete w.ferry[ROLES[fe]];
     }
-    if (w.fate.force) w.fate.force = w.fate.force.filter(function (id) { return lifeHasEvent(c, id); });
+    if (w.fate.force) delete w.fate.force; // 章末硬塞的主线（2027-01 拿掉了）
     if (w.event) {
       if (!lifeHasEvent(c, w.event.eventId)) {
         notes.push("event " + w.event.eventId + " 已不存在，取消");

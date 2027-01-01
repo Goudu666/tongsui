@@ -34,8 +34,6 @@ interface KnockState {
   day?: number;
   /** 只剩一个人以后头一回敲是哪一天 */
   alone?: number;
-  /** 最后一个傍晚那天夜里敲过：哪一天。谁敲过，谁身上有 KNOCK_LAST_FLAG，隔天早上的话照着说，再过一天就摘掉 */
-  eve?: number;
   /** 先走的那个人敲的最后一回 */
   last?: { by: Role; gaps: KnockGaps; turn: number };
 }
@@ -73,8 +71,6 @@ var KNOCK_TRIES = 3;
 /** 一天里头一回有敲有应：心情；分在两地的亲近少淡这么多成 */
 var KNOCK_MOOD = 3;
 var KNOCK_KEEP = 0.5;
-/** 最后一个傍晚那天夜里敲过的人（content/drama.yaml 第二天早上的话认它） */
-var KNOCK_LAST_FLAG = "rx_kn_last";
 
 function knockOf(s: LifeState): KnockState {
   return s.knock || { count: { qing: 0, mei: 0 }, both: 0 };
@@ -120,8 +116,8 @@ function knockCan(s: LifeState, role: Role): boolean {
 
 /** 这一件是不是头一回碰上，而且两个人在产房里都敲过 */
 function knockAgain(s: LifeState, ev: LifeEvent): boolean {
-  var ward = knockOf(s).ward, st = ev as StoryEvent;
-  return !!ward && !!ward.qing && !!ward.mei && st.chapter === 1 && st.beat === 1;
+  var ward = knockOf(s).ward;
+  return !!ward && !!ward.qing && !!ward.mei && !!ev.cue && !!ev.cue.first;
 }
 
 /** 上一世那段暗号；头一世、上一世没定过就没有 */
@@ -130,10 +126,9 @@ function knockPast(s: LifeState): KnockGaps | undefined {
   return past.length ? past[past.length - 1].knock : undefined;
 }
 
-/** 主线头一件（两个人头一回碰上）结了：从今天起能定暗号了。sim.ts 的 lifeResolveEvent 调 */
+/** 两个人头一回碰上的那件结了：从今天起能定暗号了。sim.ts 的 lifeResolveEvent 调 */
 function knockMeet(s: LifeState, ev: LifeEvent) {
-  var st = ev as StoryEvent;
-  if (st.chapter !== 1 || st.beat !== 1 || knockOf(s).code) return;
+  if (!ev.cue || !ev.cue.first || knockOf(s).code) return;
   knockSet(s, { ask: { turn: s.turn, way: birthNextDoor(s) ? "door" : "board", event: ev.id } });
 }
 
@@ -164,10 +159,6 @@ function knockPhrase(s: LifeState, c: Content, role: Role, gaps: KnockGaps, answ
   }
   if (!k.code) return knockLearn(s, c, role, gaps);
 
-  if (knockEvening(s)) {
-    lifeAddFlags(persons[role], [KNOCK_LAST_FLAG]);
-    knockSet(s, { eve: s.turn });
-  }
   if (knockShut(s)) return { what: "hi", gaps: gaps, answer: answering, same: knockSame(gaps, k.code.gaps), shut: true };
   if (answering) {
     knockSet(s, { both: k.both + 1 });
@@ -183,23 +174,6 @@ function knockPhrase(s: LifeState, c: Content, role: Role, gaps: KnockGaps, answ
 function knockShut(s: LifeState): boolean {
   var q = s.persons!.qing.flags, m = s.persons!.mei.flags;
   return (q.indexOf("p_estranged") >= 0 || m.indexOf("p_estranged") >= 0) && q.indexOf("p_reunited") < 0 && m.indexOf("p_reunited") < 0;
-}
-
-/** 今天傍晚是不是那一件（last.ts 排的 ls_evening*），而且已经过完了 */
-function knockEvening(s: LifeState): boolean {
-  for (var i = s.log.length - 1; i >= 0 && s.log[i].turn === s.turn; i--) {
-    var ids = s.log[i].events;
-    if (ids && ids.qing && ids.qing.indexOf("ls_evening") === 0) return true;
-  }
-  return false;
-}
-
-/** 日子翻过一天（sim.ts 的 lifeEndDay，turn 加过了）：昨天夜里的留着给今天早上说，再早的摘掉 */
-function knockDawn(s: LifeState) {
-  var k = s.knock;
-  if (!k || k.eve === undefined || k.eve >= s.turn - 1) return;
-  for (var i = 0; i < ROLES.length; i++) lifeDropFlags(s.persons![ROLES[i]], [KNOCK_LAST_FLAG]);
-  knockSet(s, { eve: undefined });
 }
 
 /** 还没有暗号：头一个敲的人起头，另一个照着敲回去。自己又敲一遍就是换个节奏 */

@@ -45,7 +45,7 @@
 ### 文风与内容
 - **天津做底色，不做噱头**：严格遵守 [`docs/tianjin_style.md`](docs/tianjin_style.md) §1 预算——旁白与玩家选项不用方言词；街坊对白每事件至多 1 个词表内方言词；事件正文上限（童年 60 / 少年 55 / 青年 50 / 中年 45 / 老年 30 字）；写完必须运行 `npm run lint:text`。
 - **生成文件禁手改**：修改 `content/**` 后必须运行 `npm run content`，一并提交 `client/data/content.json` 与 `server/src/content.generated.ts`。
-- **旧 id 不删**：主线替换旧随机事件时用 `replaces` 字段，不删除旧 id（存档、传承、长卷仍有引用）。
+- **拿掉的事要留名字**：从 `content/events` 删掉一件，把 id 和名字添进 `content/retired.yaml`（存档、传承、长卷仍有引用）。没有到点必演的主线，事情怎么碰上写在 `docs/CUES.md`。
 
 ### 服务端与存档
 - **所有玩法状态必须在 `LifeState` 内**：`server/test/arch.test.mjs` 会校验 JSON 往返确定性；禁止把玩法状态放进模块变量或闭包。

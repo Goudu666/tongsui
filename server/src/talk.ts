@@ -180,15 +180,15 @@ function talkHalfOf(ev: LifeEvent, t: { way?: number; lead?: Role }, role: Role)
 }
 
 /** 这一项两个人是不是都走得了：有一个付不起、不够格，就不许指（指了也过不去） */
-function talkMay(s: LifeState, ev: LifeEvent, id: unknown): boolean {
+function talkMay(s: LifeState, c: Content, ev: LifeEvent, id: unknown): boolean {
   var opt = typeof id === "string" ? lifeFindOption(ev, id) : null;
   if (!opt) return false;
-  return !lifeGated(ev) || ROLES.every(function (r) { return !lifeOptionLock(ev, opt!, s.persons![r], 0, lifePairBond(s, r), moneyGrown(s)); });
+  return !lifeGated(ev) || ROLES.every(function (r) { return !cueOptionLock(s, c, r, ev, opt!, 0, lifePairBond(s, r), moneyGrown(s)); });
 }
 
 /** 有哪几项两个人走不了（哪一个走不了都算） */
-function talkNo(s: LifeState, ev: LifeEvent): string[] {
-  return ev.options.filter(function (o) { return !talkMay(s, ev, o.id); }).map(function (o) { return o.id; });
+function talkNo(s: LifeState, c: Content, ev: LifeEvent): string[] {
+  return ev.options.filter(function (o) { return !talkMay(s, c, ev, o.id); }).map(function (o) { return o.id; });
 }
 
 function talkTally(s: LifeState): TalkTally {
@@ -231,7 +231,7 @@ function talkInput(s: LifeState, c: Content, role: Role, body: any): TalkOut {
     return out;
   }
   if (body.point !== undefined) {
-    if (!talkMay(s, ev, body.point)) out.error = "这一项你们俩走不了";
+    if (!talkMay(s, c, ev, body.point)) out.error = "这一项你们俩走不了";
     else talkPoint(t, role, String(body.point));
   } else if (body.give === true && t.point[you] && t.point[you] !== t.point[role]) {
     talkPoint(t, role, t.point[you]!);
@@ -419,9 +419,9 @@ function talkChoose(s: LifeState, c: Content, role: Role, optionId: string, from
   if (t.fist) return { error: null, entry: null };
   var id = fromShadow && t.point[you] ? t.point[you]! : optionId;
   if (!lifeFindOption(ev, id)) return { error: "没有这个选项", entry: null };
-  if (t.kind === "agree" && !talkMay(s, ev, id)) {
+  if (t.kind === "agree" && !talkMay(s, c, ev, id)) {
     if (!fromShadow) return { error: "这一项你们俩走不了", entry: null };
-    id = ev.options.filter(function (o) { return talkMay(s, ev, o.id); })[0].id; // 至少有两项谁都走得了（build-content）
+    id = ev.options.filter(function (o) { return talkMay(s, c, ev, o.id); })[0].id; // 至少有两项谁都走得了（build-content）
   }
   if (fromShadow) talkShade(pe, role);
   if (t.kind === "half") return { error: null, entry: talkPick(s, c, pe, role, id) };
@@ -446,10 +446,10 @@ function talkDice(s: LifeState, c: Content): LogEntry {
     t.how = "agree";
     return worldSettle(s, c, pe);
   }
-  var may = ev.options.filter(function (o) { return talkMay(s, ev, o.id); });
+  var may = ev.options.filter(function (o) { return talkMay(s, c, ev, o.id); });
   for (var k = 0; k < ROLES.length; k++) {
     var id = lifeShadowChoose(s, c, ROLES[k], ev.id);
-    talkPoint(t, ROLES[k], talkMay(s, ev, id) ? id : may[Math.floor(lifeRand(s) * may.length)].id);
+    talkPoint(t, ROLES[k], talkMay(s, c, ev, id) ? id : may[Math.floor(lifeRand(s) * may.length)].id);
   }
   if (t.point.qing === t.point.mei) return talkSettle(s, c, pe, "agree", undefined, t.point.qing);
   var by: Role = lifeRand(s) < 0.5 ? "qing" : "mei";
@@ -566,7 +566,7 @@ function talkView(s: LifeState, c: Content, pe: PendingEvent | null | undefined,
   }
   if (t.kind === "agree") {
     out.point = { qing: t.point.qing || null, mei: t.point.mei || null };
-    out.no = talkNo(s, ev);
+    out.no = talkNo(s, c, ev);
   }
   var f = t.fist;
   if (f) {
@@ -613,9 +613,10 @@ function talkOwes(pe: PendingEvent): Role[] {
 
 // ---------- 排日子 ----------
 
-/** 摊开：这个年纪排 quota 件，第 done 件几岁起来得了 */
+/** 摊开：这个年纪排 quota 件，第 done 件几岁起来得了。小时候一年四天，一季算四分之一岁：光按整岁数算，回回都在开春那天轮到，秋天的事一辈子排不上 */
 function talkSpread(s: LifeState, t: TimeInfo, key: string, lo: number, hi: number, done: number, quota: number): boolean {
-  return done < quota && t.age >= lo + ((hi - lo) * 0.85 * (done + 0.6 * treatHash(s, key + t.stage + done))) / quota;
+  var age = t.age + (t.season ? SEASON_ORDER.indexOf(t.season) / 4 : 0);
+  return done < quota && age >= lo + ((hi - lo) * 0.85 * (done + 0.6 * treatHash(s, key + t.stage + done))) / quota;
 }
 
 /** 这个年纪里 pick 挑出来的那一类，今天轮到哪一件；没轮到是 null */
@@ -632,7 +633,7 @@ function talkDue(s: LifeState, c: Content, t: TimeInfo, seen: { [id: string]: bo
   return best && talkSpread(s, t, key, lo, hi, done, quota) ? best.id : null;
 }
 
-/** 「一二三」保底（world.ts 的 worldStartDay）：一个年纪一件，占的是没有主线、没有关口的那一格；随机抽的话一世碰不上一件 */
+/** 「一二三」保底（world.ts 的 worldStartDay）：一个年纪一件，占的是没有关口的那一格；随机抽的话一世碰不上一件 */
 function tandemToday(s: LifeState, c: Content, t: TimeInfo, seen: { [id: string]: boolean }, ok: (e: LifeEvent) => boolean): string | null {
   return talkDue(s, c, t, seen, "tandem", (TALK_QUOTA[t.stage] || { tandem: 0 }).tandem, function (e) { return !!e.tandem; }, ok);
 }
@@ -658,7 +659,7 @@ function talkNow(s: LifeState, c: Content, online: { [R in Role]: boolean }): Pe
   var a = w.actors.qing!, b = w.actors.mei!, here = worldSceneAt(c, a.y), there = worldSceneAt(c, b.y);
   if (!here || !there || here.id !== there.id || !online.qing || !online.mei || !worldIdle(a) || !worldIdle(b)) return null;
   var m = w.fate.mirror;
-  if (m && w.done.indexOf(m) < 0 && storyNow(lifeFindEvent(c, m), w.slot)) return null;
+  if (m && w.done.indexOf(m) < 0 && worldOverlaps(lifeFindEvent(c, m).when, w.slot)) return null;
   for (var i = s.log.length - 1; i >= 0 && s.log[i].turn === s.turn; i--) {
     var e = s.log[i];
     if (e.kind === "mirror" && e.minute !== null && e.minute >= SLOTS[w.slot][0]) return null;

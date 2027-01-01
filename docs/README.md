@@ -50,9 +50,9 @@
 | [LIVE.md](LIVE.md) | `pursuit_live.ts` `pursuits/live.yaml` | 过日子的六样：做饭、养花、下棋、拍照、书法、跳舞；要等几年的花和酒、记一辈子的棋账、真照出来的照片 |
 | [SIDE.md](SIDE.md) | `room_side.ts` | 拼一片天（样机，没进主线）：两台手机挨着放，接成一整片夜空 |
 | [BIRTH.md](BIRTH.md) | `birth.ts` | 投胎定家境：五等人家各住各的，在公共地方碰面，认识了才上得了门 |
-| [MEET.md](MEET.md) | `content/events/{meet,born}.yaml`、`story.yaml` | 不同家境的人生和相遇：不住一处的主线怎么写、在哪儿碰上、四种住处各自的事 |
-| [CUES.md](CUES.md) | `cue.ts`、`part_city.ts`、`tools/cue-check.mjs` | 由头：一件事在哪儿、够什么条件才碰得上；做过几回、去过几回的账 |
-| [DRAMA.md](DRAMA.md) | `drama.ts`、`last.ts` | 重场戏：主线最重的几件事怎么一句一句演，小时候埋的话老了怎么收回来；先走的那个人的傍晚和早上 |
+| [MEET.md](MEET.md) | `content/events/{meet,born}.yaml`、`story.yaml` | 不同家境的人生和相遇：不住一处的两个人头一回怎么碰上、往后在哪儿碰上、四种住处各自的事 |
+| [CUES.md](CUES.md) | `cue.ts`、`cue_day.ts`、`part_city.ts`、`tools/cue-check.mjs` | 由头：一件事在哪儿、够什么条件才碰得上，怎么落到日子里，怎么写一件、拿掉一件；做过几回、去过几回的账 |
+| [DRAMA.md](DRAMA.md) | `drama.ts` | 选完以后两块屏幕上各自多出来的两三句：要不要写、怎么写、结尾怎么拐弯、两个人之间欠着的几笔账 |
 | [WANTS.md](WANTS.md) | `arc.ts`、`secret.ts` | 一辈子的线和没告诉 TA 的事：跨几十年、隔着两个人的剧情怎么接上，瞒着的事对方看见多少 |
 | [HABIT.md](HABIT.md) | `habit.ts` | 习惯：属性过一道坎挑一个，跟一辈子，养得越久越灵 |
 | [PRANK.md](PRANK.md) | `back.ts`、`nick.ts`、`room_prank.ts` | 使坏：把画的纸贴在 TA 背上（TA 那边看不见），六岁起互相起外号，叫一辈子 |

@@ -1,0 +1,699 @@
+# 由头 · 有点本事才碰得上的（cu_ 前缀，docs/CUES.md）。
+# 每件都轻：碰上了玩一下，逗一下，或者占个小便宜；没碰上什么也不少。
+# need 是亮着的锁，差一样的时候灰着、写明差什么；一件至少两条路（能力值、手艺、钱、认得谁、有没有 TA）。
+# 一个人的事，选了以后那句写在选项的 after（30 字以内）；两个人的写共鸣和错位。
+
+# ---------- 小时候 ----------
+- id: cu_eave_kite
+  kind: solo
+  where: [roof, yard_court, compound_yard]
+  when: [480, 1110]
+  requires: { minAge: 6, maxAge: 13 }
+  need: { any: [ { stats: { body: 3 } }, { with: near } ] }
+  lack: 够不着。再高一截，或者有人托一把。
+  act: 够风筝
+  look: { see: 屋檐上挂着半只风筝 }
+  title: 半只风筝
+  text: 屋檐上卡着半只风筝，尾巴耷拉下来，一跳就差一点。
+  options:
+    - { id: pull, text: 拽尾巴, tags: [adventure], after: 拽下来一条尾巴，风筝还在上头。, effects: { self: { mood: 5, body: 0.2 } } }
+    - { id: pole, text: 找根晾衣竿, tags: [patient], after: 捅下来了，还捅下来一只鞋，不知道是谁的。, effects: { self: { mood: 5, mind: 0.2 } } }
+
+- id: cu_marble_king
+  kind: mirror
+  where: [alley, yard, yard_lane, compound_yard]
+  when: [720, 1110]
+  requires: { minAge: 6, maxAge: 12 }
+  need: { any: [ { stats: { mind: 2.5 } }, { stats: { luck: 5 } } ] }
+  lack: 看地上画的线，还没看明白是怎么算的。
+  act: 弹一局
+  look: { hear: 玻璃球碰玻璃球的声音 }
+  title: 弹球王
+  text: 有个大孩子蹲在地上，面前一堆玻璃球，全是赢来的。他看看你们俩：「一块儿上？」
+  options:
+    - { id: aim, text: 瞄准了弹, tags: [patient], effects: { self: { mood: 4, mind: 0.2 } } }
+    - { id: bluff, text: 说他踩线了, tags: [competitive], effects: { self: { mood: 5, charm: 0.2 } } }
+    - { id: all, text: 一把押上所有的, tags: [adventure], effects: { self: { mood: 5 } } }
+  resonance:
+    aim: { text: 一个瞄，一个趴在地上看。那颗大的让你们赢走了，出了胡同才想起来怎么分。, memory: 怎么分, bond: { sync: 3, close: 2 } }
+    bluff: { text: 「踩线了！」喊得一样齐。他低头看脚，鞋还真在线上。, memory: 踩线了, bond: { sync: 4, close: 2 } }
+    all: { text: 一把输光。大孩子找回来两颗：「留着，明天再输。」, memory: 明天再输, bond: { sync: 2, close: 3 } }
+  dissonance: { text: 一个说等等，一个已经弹出去了。球进了下水道，三个人一块儿往里看。, bond: { close: 1 } }
+
+- id: cu_ice_tongue
+  kind: solo
+  where: [shop, store_ice]
+  when: [480, 1110]
+  requires: { minAge: 5, maxAge: 12 }
+  need: { any: [ { stats: { charm: 2.5 } }, { money: 3 } ] }
+  lack: 冰棍两块。会说话的，兴许能赊一根。
+  act: 看看冰柜
+  look: { see: 冰柜冒着白气 }
+  title: 化了半根
+  text: 柜子里有根冰棍化过又冻上，歪着的。老板说这根卖不出去了。
+  options:
+    - { id: ask, text: 问能不能便宜点, tags: [competitive], after: 老板说歪的不要钱，正的照卖。你拿着歪的走了。, effects: { self: { mood: 6, charm: 0.2 } } }
+    - { id: fan, text: 就站这儿凉快会儿, tags: [solitude], after: 站了一刻钟，老板让你帮着看会儿店。, effects: { self: { mood: 4 } } }
+    - { id: buy, text: 买根正的, need: { money: 3 }, tags: [gentle], after: 吃到一半，还是歪了。, cost: 2, effects: { self: { mood: 6 } } }
+
+- id: cu_monkey_hat
+  kind: mirror
+  where: monkey_hill
+  when: [480, 930]
+  requires: { minAge: 5, maxAge: 14 }
+  need: { any: [ { stats: { charm: 2.5 } }, { stats: { body: 3 } }, { with: near } ] }
+  lack: 猴子不理你。它在等两个人一块儿来。
+  act: 要回帽子
+  look: { see: 一只猴子戴着顶红帽子 }
+  title: 红帽子
+  text: 猴子抢了一个叔叔的帽子，戴上了，还正了正。叔叔说谁要得回来，请谁吃汽水。
+  options:
+    - { id: trade, text: 拿花生换, tags: [patient], effects: { self: { mood: 5, mind: 0.2 } } }
+    - { id: dance, text: 学猴子跳, tags: [adventure], effects: { self: { mood: 6, charm: 0.2 } } }
+    - { id: stare, text: 跟它对着瞪, tags: [competitive], effects: { self: { mood: 5 } } }
+  resonance:
+    trade: { text: 花生给了，帽子也给了，猴子又把叔叔的眼镜摘走了。, memory: 又摘走眼镜, bond: { sync: 3, close: 2 } }
+    dance: { text: 两个人跳，一山的猴子都停下来看。帽子掉下来了，汽水是两瓶。, memory: 一山猴子, bond: { sync: 4, close: 3 } }
+    stare: { text: 瞪了五分钟，猴子先眨的眼。它把帽子扔下来，扭头走了。, memory: 它先眨眼, bond: { sync: 3, close: 2 } }
+  dissonance: { text: 一个喂花生，一个学它跳。猴子两样都看完了，帽子没还。, bond: { close: 1 } }
+
+- id: cu_lib_shush
+  kind: mirror
+  where: lib_room
+  when: [480, 1110]
+  requires: { minAge: 7, maxAge: 17 }
+  need: { any: [ { stats: { mind: 3 } }, { skill: { read: 2 } } ] }
+  lack: 管理员说，先看完一本再来借这柜的。
+  act: 开那个柜子
+  look: { see: 有个玻璃柜子从来没开过 }
+  title: 玻璃柜子
+  text: 管理员把柜子的钥匙借给你们一刻钟。里头是一排没人借过的书，头一本叫《母鸡的一百种叫法》。
+  options:
+    - { id: read, text: 照着书学两声, tags: [adventure], effects: { self: { mood: 6, charm: 0.2 } } }
+    - { id: find, text: 翻翻别的, tags: [patient], effects: { self: { mood: 4, mind: 0.3 } } }
+    - { id: last, text: 看最后一页, tags: [competitive], effects: { self: { mood: 5, mind: 0.2 } } }
+  resonance:
+    read: { text: 学到第七种，整间屋子都抬起头。管理员说：「第九种不是这么叫的。」, memory: 第九种, bond: { sync: 4, close: 3 } }
+    find: { text: 翻出一本讲桥的，里头夹着一张三十年前的借书条，还没到期。, memory: 还没到期, bond: { sync: 3, close: 2 } }
+    last: { text: 最后一页写着：全书九十九种，还有一种待查。, memory: 还有一种, bond: { sync: 3, close: 2 } }
+  dissonance: { text: 一个学鸡叫，一个捂 TA 的嘴。一刻钟到了，钥匙收走了。, bond: { close: 2 } }
+
+- id: cu_bike_bell
+  kind: solo
+  where: bikeshop
+  when: [480, 1110]
+  requires: { minAge: 7, maxAge: 16 }
+  need: { any: [ { stats: { mind: 3 } }, { money: 6 } ] }
+  lack: 师傅说，说得出哪儿坏了的，才给试。
+  act: 听哪儿响
+  look: { hear: 车轱辘空转，咔嗒一声 }
+  title: 咔嗒一声
+  text: 一辆车倒扣在地上，轮子一转就咔嗒一声。师傅让你听听是哪儿。
+  options:
+    - { id: chain, text: 说是链条, tags: [adventure], after: 是链条。师傅把拧下来的铃铛给你了。, effects: { self: { mood: 5, mind: 0.3 } } }
+    - { id: stone, text: 说轮胎里有石头, tags: [patient], after: 真抠出来一颗。师傅说他听了三天。, effects: { self: { mood: 6, mind: 0.2 } } }
+
+- id: cu_primary_goal
+  kind: mirror
+  where: yard
+  when: [720, 1110]
+  requires: { minAge: 7, maxAge: 12 }
+  need: { any: [ { stats: { body: 3 } }, { skill: { football: 1 } } ] }
+  lack: 大孩子说，能跑满一圈的才带着踢。
+  act: 上场
+  look: { hear: 有人喊还差两个 }
+  title: 书包当球门
+  text: 高年级的踢球，差两个人。球门是两个书包，其中一个是你的。
+  options:
+    - { id: keep, text: 守门, tags: [responsible], effects: { self: { mood: 4, body: 0.3 } } }
+    - { id: run, text: 满场跑, tags: [adventure], effects: { self: { mood: 5, body: 0.3, energy: -6 } } }
+    - { id: move, text: 偷偷挪书包, tags: [competitive], effects: { self: { mood: 6 } } }
+  resonance:
+    keep: { text: 两个人都要守门，一个门站了俩。一个球也没进，别人说这不算。, memory: 一门站俩, bond: { sync: 3, close: 2 } }
+    run: { text: 满场都是你们俩，球在另一头。, memory: 球在另一头, bond: { sync: 3, close: 2 } }
+    move: { text: 一人挪一个书包，往一块儿挪。最后球门只剩一巴掌宽。, memory: 一巴掌宽, bond: { sync: 4, close: 3 } }
+  dissonance: { text: 一个守，一个跑。球进了自家门，是你们俩一块儿碰进去的。, bond: { close: 1 } }
+
+- id: cu_movie_hole
+  kind: mirror
+  where: cinema_door
+  when: [1050, 1320]
+  requires: { minAge: 7, maxAge: 15 }
+  need: { any: [ { stats: { body: 3 } }, { money: 8 }, { stats: { charm: 3 } } ] }
+  lack: 侧门有道缝，够高的能看见半张银幕。
+  act: 溜进去
+  look: { see: 侧门开着一道缝, hear: 里头在放打仗的 }
+  title: 半张银幕
+  text: 侧门没关严。从缝里看，银幕只有左边半张：一个人骑着马，追一个看不见的人。
+  options:
+    - { id: slip, text: 猫着腰进去, tags: [adventure], effects: { self: { mood: 6 } } }
+    - { id: half, text: 就看这半张, tags: [patient], effects: { self: { mood: 5, mind: 0.2 } } }
+    - { id: pay, text: 补票, need: { money: 8 }, tags: [responsible], cost: 4, effects: { self: { mood: 5 } } }
+  resonance:
+    slip: { text: 摸黑坐下了，坐在两个检票的中间。一块儿看完了，谁也没说票的事。, memory: 两个检票的, bond: { sync: 4, close: 3 } }
+    half: { text: 左边归一个人，右边归另一个人编。编到后来，比真的好看。, memory: 编的那半张, bond: { sync: 4, close: 3 } }
+    pay: { text: 补了票，正好散场。检票的让你们看下一场。, memory: 下一场, bond: { sync: 2, close: 2 } }
+  dissonance: { text: 一个已经进去了，一个还在门口数钱。后来隔着门缝给讲的。, bond: { close: 1 } }
+
+# ---------- 上中学 ----------
+- id: cu_radio_mic
+  kind: solo
+  where: radio_room
+  when: [720, 1110]
+  requires: { minAge: 12, maxAge: 17 }
+  need: { any: [ { stats: { charm: 4 } }, { skill: { sing: 2 } }, { skill: { news: 1 } } ] }
+  lack: 站长说，普通话先过关。会唱两句的也行。
+  act: 顶一天班
+  look: { see: 话筒上的红灯没关 }
+  title: 没关的话筒
+  text: 播音员拉肚子，让你顶一中午。稿子就半张，后半张让风吹走了。
+  again: { rest: 8 }
+  options:
+    - { id: make, text: 后半张自己编, tags: [adventure], after: 全校都听见了，食堂明天有红烧肉。食堂也听见了。, effects: { self: { mood: 7, charm: 0.3 } } }
+    - { id: song, text: 放首歌, tags: [gentle], after: 放成了快进的。操场上跑步的都跟着快了。, effects: { self: { mood: 5 }, xp: { sing: 8 } } }
+
+- id: cu_shed_race
+  kind: mirror
+  where: shed
+  when: [930, 1110]
+  requires: { minAge: 12, maxAge: 17 }
+  need: { any: [ { stats: { body: 4 } }, { skill: { run: 2 } }, { money: 10 } ] }
+  lack: 人家说，骑得过他那个坡再来比。
+  act: 比一段
+  look: { see: 几辆车在车棚口排成一排 }
+  title: 到桥头为止
+  text: 隔壁班的说，骑到桥头，输了的扛对方书包一个礼拜。你们俩就一辆车。
+  options:
+    - { id: pedal, text: 抢着蹬, tags: [competitive], effects: { self: { mood: 5, body: 0.3, energy: -8 } } }
+    - { id: cut, text: 抄近道, tags: [adventure], effects: { self: { mood: 6, mind: 0.2 } } }
+    - { id: bet, text: 押 TA 赢, tags: [gentle], effects: { self: { mood: 5 } } }
+  resonance:
+    pedal: { text: 两个人都要蹬，脚挤在一个脚蹬子上。赢了半个车轮，鞋掉了一只。, memory: 半个车轮, bond: { sync: 4, close: 3 } }
+    cut: { text: 近道是菜市场。赢了，车筐里多了一棵白菜，没人知道哪儿来的。, memory: 车筐里的菜, bond: { sync: 4, close: 3 } }
+    bet: { text: 「你骑。」「你骑。」让到人家都到了桥头。书包扛了一个礼拜，轮着扛的。, memory: 轮着扛, bond: { sync: 2, close: 4 } }
+  dissonance: { text: 一个往左拐，一个往右使劲。车停在原地，转了一圈。, bond: { close: 1 } }
+
+- id: cu_class_note
+  kind: mirror
+  where: middle_class
+  when: [480, 930]
+  requires: { minAge: 12, maxAge: 17 }
+  need: { any: [ { stats: { mind: 4 } }, { skill: { paint: 2 } } ] }
+  lack: 黑板上那道题，先看懂题目再说。
+  act: 上去写
+  look: { see: 黑板上一道题，空着 }
+  title: 没人举手
+  text: 老师问谁上来做，没人举手。老师说，那就你们俩，一人写一半。
+  options:
+    - { id: solve, text: 老老实实写, tags: [responsible], effects: { self: { mood: 4, mind: 0.3 } } }
+    - { id: draw, text: 画老师, tags: [adventure], effects: { self: { mood: 6 }, xp: { paint: 8 } } }
+    - { id: big, text: 字写得特别大, tags: [competitive], effects: { self: { mood: 5, charm: 0.2 } } }
+  resonance:
+    solve: { text: 一人一半，中间的等号写了两个。老师说，对是对，就是太相等了。, memory: 太相等了, bond: { sync: 4, close: 2 } }
+    draw: { text: 一个画了头发，一个画了眼镜，合起来很像。老师把那块黑板留了一天没擦。, memory: 留了一天, bond: { sync: 4, close: 3 } }
+    big: { text: 两个人的字占满了黑板，答案写不下，写在了墙上。, memory: 写不下了, bond: { sync: 3, close: 2 } }
+  dissonance: { text: 一个写算式，一个在算式里画了只鸡。老师说：「鸡等于几？」, bond: { close: 2 } }
+
+- id: cu_arcade_record
+  kind: mirror
+  where: arcade_hall
+  when: [930, 1320]
+  requires: { minAge: 10, maxAge: 24 }
+  need: { any: [ { stats: { mind: 4 } }, { stats: { luck: 6 } }, { money: 15 } ] }
+  lack: 老板说，这台是老手玩的。带够币也行。
+  act: 投一个币
+  look: { hear: 有台机器一直在响 }
+  title: 第一名叫猪
+  text: 排行榜第一名的名字是「猪」，分高得离谱，挂了两年了。
+  options:
+    - { id: beat, text: 打到破纪录, tags: [competitive], effects: { self: { mood: 6, energy: -6 } } }
+    - { id: name, text: 打个第二就行, tags: [gentle], effects: { self: { mood: 6 } } }
+    - { id: ask, text: 问老板猪是谁, tags: [patient], effects: { self: { mood: 5, charm: 0.2 } } }
+  resonance:
+    beat: { text: 一个管方向，一个管按键。破了，起名字的时候吵了起来，时间到，又叫了「猪」。, memory: 又叫了猪, bond: { sync: 5, close: 3 } }
+    name: { text: 第二名的名字写了「不是猪」。, memory: 不是猪, bond: { sync: 4, close: 3 } }
+    ask: { text: 老板说是他自己，练了两年。说完又投了一个币。, memory: 是老板, bond: { sync: 3, close: 2 } }
+  dissonance: { text: 一个要破纪录，一个在跟老板聊天。币吃进去了，没人按开始。, bond: { close: 1 } }
+
+- id: cu_roof_strings
+  kind: solo
+  where: roof
+  when: [1020, 1320]
+  requires: { minAge: 13, maxAge: 60 }
+  need: { any: [ { skill: { guitar: 3 } }, { skill: { sing: 3 } }, { skill: { huqin: 3 } } ] }
+  lack: 他说，按得住和弦，或者唱得上去，再来。
+  act: 凑一段
+  look: { see: 水箱边上坐着个人, hear: 有人在调弦 }
+  title: 缺一个声音
+  text: 那人在水箱边上弹了一段，停在半截，看了你一眼，往旁边挪了挪。
+  again: { rest: 8 }
+  options:
+    - { id: join, text: 接着往下弹, tags: [adventure], after: 接错了一个音，他说错得好，又来了一遍。, effects: { self: { mood: 6 }, xp: { guitar: 15 } } }
+    - { id: low, text: 在底下垫着, tags: [patient], after: 楼下有人推开窗，没喊小点声。, effects: { self: { mood: 6 }, xp: { sing: 12 } } }
+
+- id: cu_field_relay
+  kind: mirror
+  where: middle_field
+  when: [720, 1110]
+  requires: { minAge: 12, maxAge: 17 }
+  need: { any: [ { stats: { body: 4.5 } }, { skill: { run: 3 } } ] }
+  lack: 体育委员掐着表：再快两秒就有你。
+  act: 跑一棒
+  look: { hear: 有人吹哨，喊各就各位 }
+  title: 第三棒
+  text: 接力赛，你们俩一个第三棒，一个第四棒。体育委员说：「别的不求，棒别掉。」
+  options:
+    - { id: hard, text: 拼命跑, tags: [competitive], effects: { self: { mood: 5, body: 0.3, energy: -8 }, xp: { run: 12 } } }
+    - { id: safe, text: 稳稳地交棒, tags: [responsible], effects: { self: { mood: 5, body: 0.2 } } }
+    - { id: wave, text: 边跑边挥手, tags: [adventure], effects: { self: { mood: 7, charm: 0.2 } } }
+  resonance:
+    hard: { text: 一个冲到了跟前刹不住，两个人一块儿往前跑，棒在当中。裁判说这算哪一棒。, memory: 算哪一棒, bond: { sync: 4, close: 3 } }
+    safe: { text: 棒交得太稳了，还说了声「给」「好」。第四名。, memory: 给，好, bond: { sync: 4, close: 3 } }
+    wave: { text: 两个人一路挥手，看台上也跟着挥。倒数第二，掌声最大。, memory: 倒数第二, bond: { sync: 3, close: 3 } }
+  dissonance: { text: 一个拼命跑，一个伸手等着。棒交到了裁判手里。, bond: { close: 1 } }
+
+- id: cu_bookstore_order
+  kind: solo
+  where: bookstore
+  when: [480, 1110]
+  requires: { minAge: 12, maxAge: 60 }
+  need: { any: [ { stats: { mind: 4.5 } }, { skill: { read: 3 } } ] }
+  lack: 店员说，看过十本以上的，才敢问这个。
+  act: 帮着归架
+  look: { see: 一地的书，一个人蹲在当中 }
+  title: 放错了的书
+  text: 店员蹲在地上发愁：《高等数学》该放哪儿？前任把它和菜谱摆在了一块儿。
+  again: { rest: 15 }
+  options:
+    - { id: sort, text: 帮 TA 理一架, tags: [patient], after: 理完三架，店员让你挑一本带走。, effects: { self: { mood: 5, mind: 0.2 }, xp: { read: 12 } } }
+    - { id: leave, text: 说就放那儿挺好, tags: [adventure], after: 那个月菜谱卖得特别好。, effects: { self: { mood: 6 } } }
+
+# ---------- 年轻 ----------
+- id: cu_night_stall
+  kind: mirror
+  where: [market, alley]
+  when: [1110, 1320]
+  requires: { minAge: 18, maxAge: 45 }
+  need: { any: [ { skill: { cook: 3 } }, { skill: { chef: 2 } }, { stats: { charm: 5 } } ] }
+  lack: 摊主看看你的手：颠得动勺，或者喊得动人，再来。
+  act: 替一会儿摊
+  look: { hear: 有人喊，谁替我看十分钟 }
+  title: 十分钟
+  text: 炒粉的摊主要去接孩子，把勺往你们手里一塞：「十分钟。」排队的有十一个。
+  options:
+    - { id: wok, text: 掌勺, tags: [adventure], effects: { self: { mood: 6, energy: -5 }, xp: { cook: 15 } } }
+    - { id: cash, text: 收钱, tags: [responsible], effects: { self: { mood: 5, mind: 0.2 } } }
+    - { id: shout, text: 吆喝, tags: [competitive], effects: { self: { mood: 6, charm: 0.2 } } }
+  resonance:
+    wok: { text: 两把勺一口锅。十分钟过了四十分钟，摊主回来，自己排到了队尾。, memory: 排到队尾, bond: { sync: 4, close: 3 } }
+    cash: { text: 两个人都收钱，没人炒。收了十一份，一份也没出来。, memory: 都在收钱, bond: { sync: 3, close: 3 } }
+    shout: { text: 喊得太响，队排到了街口。摊主回来问，这是谁家的摊。, memory: 谁家的摊, bond: { sync: 4, close: 3 } }
+  dissonance: { text: 一个炒，一个收，正好。临走摊主给了两份粉，都忘了放盐。, bond: { close: 3 } }
+
+- id: cu_rink_couple
+  kind: mirror
+  where: rink
+  when: [930, 1320]
+  requires: { minAge: 14, maxAge: 40 }
+  need: { any: [ { stats: { body: 4.5 } }, { skill: { dance: 2 } } ] }
+  lack: 看场子的说，先站得住再说。
+  act: 换鞋上场
+  look: { hear: 旱冰场放着快歌 }
+  title: 一双四十二
+  text: 鞋只剩一双四十二，和一双三十六。谁也穿不上，谁也没说要走。
+  options:
+    - { id: one, text: 一人穿一只, tags: [adventure], effects: { self: { mood: 7, body: 0.2 } } }
+    - { id: push, text: 一个穿，一个推, tags: [gentle], effects: { self: { mood: 6 } } }
+    - { id: stuff, text: 塞两双袜子, tags: [patient], effects: { self: { mood: 5, body: 0.2 }, xp: { dance: 8 } } }
+  resonance:
+    one: { text: 一人一只，搭着肩膀转。转弯只会往左，转了一下午左弯。, memory: 一下午左弯, bond: { sync: 5, close: 4 } }
+    push: { text: 推着推着换了人，鞋没换。, memory: 鞋没换, bond: { sync: 4, close: 3 } }
+    stuff: { text: 四只袜子全塞进去，走路像踩棉花。看场子的说没见过这么慢的。, memory: 像踩棉花, bond: { sync: 3, close: 3 } }
+  dissonance: { text: 一个要滑，一个坐在边上看鞋。坐着的那个后来数了，摔了九回。, bond: { close: 2 } }
+
+- id: cu_office_lift
+  kind: solo
+  where: office
+  when: [480, 1110]
+  requires: { minAge: 22, maxAge: 58 }
+  need: { any: [ { skill: { office: 3 } }, { stats: { charm: 5.5 } }, { stats: { mind: 6 } } ] }
+  lack: 前台问你找谁。你一时说不上来。
+  act: 上顶楼看看
+  look: { see: 电梯有个按钮没写几楼 }
+  title: 没写几楼
+  text: 电梯最上头那个按钮没写数字。按下去，开了门是老板在晾袜子。
+  options:
+    - { id: wring, text: 帮着拧一只, tags: [gentle], after: 拧完了，他说这事就咱俩知道。年底多发了一份。, effects: { self: { mood: 6 }, money: 12 } }
+    - { id: nod, text: 点点头，关门, tags: [solitude], after: 后来开会，他总绕着你走。, effects: { self: { mood: 5, charm: 0.2 } } }
+
+- id: cu_photo_booth
+  kind: mirror
+  where: lane_photo
+  when: [480, 1110]
+  requires: { minAge: 16, maxAge: 70 }
+  need: { any: [ { skill: { photo: 2 } }, { money: 15 }, { stats: { charm: 5 } } ] }
+  lack: 师傅说，会摆弄相机的，今天不收钱。
+  act: 照一张
+  look: { see: 橱窗里换了一张新背景布 }
+  title: 一块新布
+  text: 照相馆进了块新背景布，画着月亮。师傅忘了留台阶，人站进去像飘着。
+  options:
+    - { id: fly, text: 就飘着照, tags: [adventure], effects: { self: { mood: 6 }, xp: { photo: 10 } } }
+    - { id: hold, text: 互相扶着, tags: [gentle], effects: { self: { mood: 6 } } }
+    - { id: face, text: 做个鬼脸, tags: [competitive], effects: { self: { mood: 7 } } }
+  resonance:
+    fly: { text: 一块儿往上跳，快门慢了半拍。相片上只有四只鞋和一个月亮。, memory: 四只鞋, bond: { sync: 4, close: 3 } }
+    hold: { text: 扶得太紧，师傅说松开点，像打架。松开，更像了。, memory: 更像了, bond: { sync: 3, close: 4 } }
+    face: { text: 两张鬼脸一模一样。师傅把它挂进了橱窗，挂了五年。, memory: 橱窗里的鬼脸, bond: { sync: 5, close: 3 } }
+  dissonance: { text: 一个板着脸，一个飞在半空。师傅说，这张不收钱，他要留一张。, bond: { close: 2 } }
+
+- id: cu_barber_half
+  kind: solo
+  where: lane_barber
+  when: [480, 1110]
+  requires: { minAge: 16, maxAge: 75 }
+  need: { any: [ { stats: { charm: 4.5 } }, { money: 6 } ] }
+  lack: 师傅在等一个肯让徒弟练手的。
+  act: 坐上去
+  look: { see: 转椅空着，徒弟举着推子 }
+  title: 徒弟的头一回
+  text: 徒弟头一回独个儿上手，手抖。师傅背过身去，说他什么也没看见。
+  again: { rest: 12 }
+  options:
+    - { id: trust, text: 说随便剪, tags: [gentle], after: 左边比右边短一点。徒弟给右边又剪了剪，又短了。, effects: { self: { mood: 5, charm: 0.2 } } }
+    - { id: guide, text: 自己对着镜子指挥, tags: [responsible], after: 指着指着，徒弟把推子给你了。, effects: { self: { mood: 6, mind: 0.2 } } }
+
+- id: cu_platform_wrong
+  kind: mirror
+  where: [platform, station_hall]
+  when: [480, 1110]
+  requires: { minAge: 18, maxAge: 60 }
+  need: { any: [ { money: 20 }, { stats: { luck: 6.5 } }, { stats: { charm: 5.5 } } ] }
+  lack: 手里没有票钱，也没碰上好说话的列车员。
+  act: 随便上一趟
+  look: { hear: 广播说，开往哪儿没听清 }
+  title: 没听清的站
+  text: 广播报站，两个人都没听清。车门开着，列车员问上不上。
+  options:
+    - { id: go, text: 上, tags: [adventure], effects: { self: { mood: 8, energy: -6 } } }
+    - { id: guess, text: 先猜是哪儿, tags: [competitive], effects: { self: { mood: 6 } } }
+    - { id: snack, text: 买两个茶叶蛋, tags: [gentle], effects: { self: { mood: 5, hunger: 15 } } }
+  resonance:
+    go: { text: 坐了一站，到了，是货运站。两个人在一堆白菜中间等回程的车。, memory: 一堆白菜, bond: { sync: 4, close: 4 } }
+    guess: { text: 都猜是海边。列车员说，是检修车，哪儿也不去。, memory: 哪儿也不去, bond: { sync: 4, close: 3 } }
+    snack: { text: 蛋剥好了，车开了。站台上就剩两个人，两个蛋，都没熟透。, memory: 两个蛋, bond: { sync: 3, close: 3 } }
+  dissonance: { text: 一个上去了，一个没上。隔着车窗比划半天，车往后倒了两米，又停了。, bond: { close: 2 } }
+
+- id: cu_hotel_waiter
+  kind: solo
+  where: [hotel_hall, hotel_kitchen]
+  when: [930, 1320]
+  requires: { minAge: 18, maxAge: 60 }
+  need: { any: [ { skill: { chef: 3 } }, { skill: { cook: 4 } }, { stats: { charm: 6 } } ] }
+  lack: 领班扫了一眼：端得住盘子，还是炒得了菜？
+  act: 顶个缺
+  look: { hear: 后厨喊，又少一个人 }
+  title: 穿错了衣服
+  text: 你就是来找厕所的，领班塞过来一件白褂子：「快点，六号桌等着呢。」
+  options:
+    - { id: wear, text: 穿上, tags: [adventure], after: 六号桌给了小费，还问你明天在不在。, effects: { self: { mood: 7, charm: 0.2 }, money: 10 } }
+    - { id: toilet, text: 说我找厕所, tags: [solitude], after: 领班指了指。回来的时候，褂子还给你留着。, effects: { self: { mood: 4 } } }
+    - { id: cook, text: 进后厨露一手, need: { any: [ { skill: { chef: 3 } }, { skill: { cook: 4 } } ] }, tags: [competitive], after: 菜端出去，退回来一只空盘子。, effects: { self: { mood: 8 }, xp: { cook: 20 } } }
+
+- id: cu_uni_lecture
+  kind: mirror
+  where: [uni, cam_hall]
+  when: [480, 930]
+  requires: { minAge: 16, maxAge: 70 }
+  need: { any: [ { stats: { mind: 5.5 } }, { skill: { study: 3 } }, { skill: { read: 4 } } ] }
+  lack: 门口的学生问了个词，你没听过。
+  act: 混进去听课
+  look: { see: 阶梯教室坐满了，过道也坐着人 }
+  title: 蹭一堂课
+  text: 教授讲到一半，点名要后排那两位回答。后排就你们两位。
+  options:
+    - { id: real, text: 正经答, tags: [responsible], effects: { self: { mood: 5, mind: 0.3 } } }
+    - { id: ask, text: 反问教授一句, tags: [adventure], effects: { self: { mood: 7, charm: 0.2 } } }
+    - { id: nod, text: 一直点头, tags: [patient], effects: { self: { mood: 5 } } }
+  resonance:
+    real: { text: 一人答一半，合起来是对的。教授问学号，两个人一块儿看窗外。, memory: 一块儿看窗外, bond: { sync: 4, close: 3 } }
+    ask: { text: 教授想了十分钟，说下礼拜回答你们。下礼拜他真在找人。, memory: 下礼拜, bond: { sync: 4, close: 3 } }
+    nod: { text: 点着点着，全教室都跟着点头。教授说很好，讲懂了。, memory: 全在点头, bond: { sync: 4, close: 2 } }
+  dissonance: { text: 一个正经答，一个在旁边鼓掌。教授说：「这位是助教吧？」, bond: { close: 2 } }
+
+- id: cu_factory_horn
+  kind: solo
+  where: factory
+  when: [480, 1110]
+  requires: { minAge: 16, maxAge: 60 }
+  need: { any: [ { skill: { factory: 2 } }, { skill: { craft: 2 } }, { stats: { body: 5.5 } } ] }
+  lack: 看门的说，认得扳手的才让进。
+  act: 修那个喇叭
+  look: { see: 大喇叭歪在杆子上 }
+  title: 只响半声
+  text: 厂里的大喇叭每天只响半声，全厂上班都迟半声。没人上得去那根杆子。
+  options:
+    - { id: climb, text: 爬上去, tags: [adventure], after: 里头有窝麻雀。挪了地方，喇叭响了，麻雀也响了。, effects: { self: { mood: 6, body: 0.3 }, xp: { factory: 15 } } }
+    - { id: tell, text: 说半声挺好, tags: [gentle], after: 厂长听完想了想，把上班点改晚了一刻钟。, effects: { self: { mood: 7 } } }
+
+- id: cu_wheel_stop
+  kind: mirror
+  where: [wheel, funfair_gate]
+  when: [1050, 1320]
+  requires: { minAge: 12, maxAge: 65 }
+  need: { any: [ { money: 12 }, { stats: { charm: 4.5 } } ] }
+  lack: 末一圈，票钱不够。跟开机器的说句好话也行。
+  act: 坐末一圈
+  look: { see: 摩天轮还亮着一格 }
+  title: 停在顶上
+  text: 末一圈，转到最顶上，停了。底下喊：「保险丝烧了，十分钟！」
+  options:
+    - { id: count, text: 数亮着的窗户, tags: [patient], effects: { self: { mood: 7 } } }
+    - { id: rock, text: 晃两下, tags: [adventure], effects: { self: { mood: 6 } } }
+    - { id: eat, text: 把兜里的吃了, tags: [gentle], effects: { self: { mood: 6, hunger: 8 } } }
+  resonance:
+    count: { text: 一个数左边，一个数右边。数完一对，都把自己家那扇数了两遍。, memory: 数了两遍, bond: { sync: 4, close: 4 } }
+    rock: { text: 一块儿晃，底下喊别晃了。停了，底下自己笑了：「接着晃，修好了。」, memory: 接着晃, bond: { sync: 4, close: 3 } }
+    eat: { text: 兜里掏出来的都是瓜子。嗑了十分钟，皮一点没往下扔。, memory: 十分钟瓜子, bond: { sync: 3, close: 4 } }
+  dissonance: { text: 一个要晃，一个抓着扶手不撒手。十分钟，扶手上两个手印。, bond: { close: 2 } }
+
+- id: cu_bath_sing
+  kind: solo
+  where: lane_bath
+  when: [930, 1320]
+  requires: { minAge: 12, maxAge: 80 }
+  need: { any: [ { skill: { sing: 2 } }, { stats: { charm: 5 } } ] }
+  lack: 里头的人说，会唱的坐热池子。
+  act: 接一句
+  look: { hear: 雾里有人唱戏，唱到一半 }
+  title: 热池子
+  text: 雾气里有人唱了半段，没人接。唱的人等了一会儿，又把那半段唱了一遍。
+  again: { rest: 15 }
+  options:
+    - { id: sing, text: 接上去, tags: [adventure], after: 接完了，雾里稀稀拉拉响起拍水的声音。, effects: { self: { mood: 7 }, xp: { sing: 15 } } }
+    - { id: hum, text: 哼个调, tags: [patient], after: 哼错了段。雾里说：「这段也行。」, effects: { self: { mood: 5 } } }
+
+# ---------- 人到中年 ----------
+- id: cu_chess_trap
+  kind: mirror
+  where: [pavilion, teahouse, compound_gate]
+  when: [480, 1110]
+  requires: { minAge: 30 }
+  need: { any: [ { skill: { chess: 3 } }, { stats: { mind: 6 } }, { money: 30 } ] }
+  lack: 摆摊的说，看得出三步的，坐下。
+  act: 破这盘残局
+  look: { see: 树下摆着一盘残局，围着人 }
+  title: 残局
+  text: 摆残局的说，赢了给你一把钢镚儿，输了请他喝茶。他摆了一年，没输过。
+  options:
+    - { id: play, text: 下, tags: [competitive], effects: { self: { mood: 6, mind: 0.2 }, xp: { chess: 15 } } }
+    - { id: watch, text: 看他的袖子, tags: [patient], effects: { self: { mood: 5 } } }
+    - { id: chat, text: 跟他聊天, tags: [gentle], effects: { self: { mood: 6, charm: 0.2 } } }
+  resonance:
+    play: { text: 一个走马，一个支士。赢了一把钢镚儿，数了两遍，有一个是扣子。, memory: 有一个是扣子, bond: { sync: 4, close: 3 } }
+    watch: { text: 都看见了，袖子里有个车。谁也没说，他自己拿出来摆上了。, memory: 袖子里的车, bond: { sync: 5, close: 3 } }
+    chat: { text: 聊到中午，他收摊了，说今天净顾着说话，没开张。, memory: 没开张, bond: { sync: 3, close: 3 } }
+  dissonance: { text: 一个在下，一个在旁边支招。输了，茶是支招的请的。, bond: { close: 2 } }
+
+- id: cu_scrap_radio
+  kind: solo
+  where: scrap
+  when: [390, 930]
+  requires: { minAge: 25 }
+  need: { any: [ { skill: { craft: 2 } }, { skill: { factory: 3 } }, { stats: { mind: 5.5 } } ] }
+  lack: 收废品的说，修得响，就归你。
+  act: 修修看
+  look: { see: 秤上压着一台旧收音机 }
+  title: 按斤卖
+  text: 一台收音机按斤卖，四斤整。收废品的说，响一声，少算一两。
+  options:
+    - { id: fix, text: 拧开后盖, tags: [patient], after: 响了四十一声。他算了算，倒找你一两。, effects: { self: { mood: 7 }, xp: { craft: 15 } } }
+    - { id: slap, text: 拍一巴掌, tags: [adventure], after: 响了。拍一下换一个台，没有换不着的。, effects: { self: { mood: 7 } } }
+
+- id: cu_dance_pick
+  kind: mirror
+  where: square
+  when: [930, 1200]
+  requires: { minAge: 40 }
+  need: { any: [ { skill: { dance: 2 } }, { stats: { charm: 5 } }, { stats: { body: 5 } } ] }
+  lack: 领舞的说，先在后排跟两天。
+  act: 站到前排
+  look: { hear: 音箱换了首快的 }
+  title: 前排
+  text: 领舞的崴了脚，指了指你们俩：「今天看你们的。」后头站着四十个人。
+  options:
+    - { id: lead, text: 照老的跳, tags: [responsible], effects: { self: { mood: 6, body: 0.2 }, xp: { dance: 12 } } }
+    - { id: wild, text: 随便跳, tags: [adventure], effects: { self: { mood: 8 } } }
+    - { id: back, text: 转过去对着 TA 跳, tags: [gentle], effects: { self: { mood: 6, charm: 0.2 } } }
+  resonance:
+    lead: { text: 两个人记的不是一套。后头四十个人，左边跟一个，右边跟一个。, memory: 左右两套, bond: { sync: 4, close: 3 } }
+    wild: { text: 四十个人跟着甩胳膊。第二天领舞的说，这套留下。, memory: 这套留下, bond: { sync: 4, close: 3 } }
+    back: { text: 一转身，面对面。四十个人也转了，面对着后头的树。, memory: 面对着树, bond: { sync: 4, close: 4 } }
+  dissonance: { text: 一个往左，一个往右。四十个人站在当中，没动。, bond: { close: 2 } }
+
+- id: cu_veg_haggle
+  kind: solo
+  where: veg_row
+  when: [390, 720]
+  requires: { minAge: 30 }
+  need: { any: [ { skill: { cook: 3 } }, { stats: { charm: 5.5 } }, { skill: { visit: 2 } } ] }
+  lack: 卖菜的看出来了，你不常买菜。
+  act: 讲讲价
+  look: { hear: 有人在为两毛钱吵 }
+  title: 搭两根葱
+  text: 黄瓜三块，你说两块五，他说三块搭葱。你说葱要两根，他说那你给三块二。
+  again: { rest: 10 }
+  options:
+    - { id: walk, text: 扭头就走, tags: [competitive], after: 走出去五步，他喊：「两块五！葱你也拿走！」, effects: { self: { mood: 6, charm: 0.2 } } }
+    - { id: pay, text: 给三块二, tags: [gentle], after: 他愣了一下，给你装了一把葱。, effects: { self: { mood: 5 }, xp: { visit: 8 } } }
+
+- id: cu_lake_swim
+  kind: mirror
+  where: [lake_path, river]
+  when: [390, 930]
+  requires: { minAge: 35, maxAge: 70 }
+  need: { any: [ { skill: { swim: 3 } }, { stats: { body: 6 } } ] }
+  lack: 游泳的老头说，先在边上站住一刻钟。
+  act: 下水
+  look: { see: 冰窟窿边上摆着一排拖鞋 }
+  title: 一排拖鞋
+  text: 一群人在冬泳，最大的八十一。他说头一回下去别喊，一喊就上不来劲。
+  options:
+    - { id: jump, text: 跳, tags: [adventure], effects: { self: { mood: 7, body: 0.3, energy: -8 }, xp: { swim: 15 } } }
+    - { id: toe, text: 先伸一只脚, tags: [patient], effects: { self: { mood: 5, body: 0.2 } } }
+    - { id: coat, text: 在岸上抱衣服, tags: [gentle], effects: { self: { mood: 5 } } }
+  resonance:
+    jump: { text: 一块儿跳，一块儿喊。八十一那位摇摇头，又往前游了一圈。, memory: 一块儿喊的, bond: { sync: 4, close: 3 } }
+    toe: { text: 两只脚伸下去，两只脚收回来，一刻钟。鞋让别人穿走了。, memory: 两只脚, bond: { sync: 3, close: 3 } }
+    coat: { text: 两个人都抱着衣服，没人在水里。看了看，抱的是别人的。, memory: 别人的衣服, bond: { sync: 4, close: 3 } }
+  dissonance: { text: 一个在水里喊，一个在岸上笑。上来的时候，毛巾是热的。, bond: { close: 3 } }
+
+- id: cu_garden_melon
+  kind: solo
+  where: [garden, grandma_yard, roof]
+  when: [480, 1110]
+  requires: { minAge: 35 }
+  need: { any: [ { skill: { grow: 3 } }, { stats: { mind: 6 } } ] }
+  lack: 种花的邻居说，养得活一盆再来问。
+  act: 看看那颗瓜
+  look: { see: 藤上吊着个方的瓜 }
+  title: 方的瓜
+  text: 有人把瓜装在玻璃盒子里长，长成了方的。他说就差个人告诉他，接下来怎么拿出来。
+  options:
+    - { id: wait, text: 说等它缩一缩, tags: [patient], after: 等了半个月，瓜又长了一圈。盒子也方，瓜也方。, effects: { self: { mood: 5 }, xp: { grow: 15 } } }
+    - { id: crack, text: 敲盒子, tags: [adventure], after: 盒子碎了，瓜没事。切开，里头是圆的。, effects: { self: { mood: 7 } } }
+
+- id: cu_teahouse_story
+  kind: mirror
+  where: [teahouse, fair_stage]
+  when: [930, 1320]
+  requires: { minAge: 28 }
+  need: { any: [ { stats: { charm: 5.5 } }, { skill: { stage: 2 } }, { skill: { sing: 4 } } ] }
+  lack: 说书的说，敢接话的，往前坐。
+  act: 接一段
+  look: { hear: 醒木响了一声，没下文了 }
+  title: 忘词了
+  text: 说书的忘了词，拿扇子指着你们这桌：「下回分解，由这二位先说。」
+  options:
+    - { id: ghost, text: 说后来闹鬼, tags: [adventure], effects: { self: { mood: 7, charm: 0.2 } } }
+    - { id: wed, text: 说后来成亲了, tags: [gentle], effects: { self: { mood: 6 } } }
+    - { id: bill, text: 说后来结账了, tags: [competitive], effects: { self: { mood: 7 } } }
+  resonance:
+    ghost: { text: 一个说鬼，一个学鬼叫。说书的记了下来，第二天照着说的。, memory: 照着说的, bond: { sync: 5, close: 3 } }
+    wed: { text: 新郎新娘的名字，起成了街口卖菜的两口子。人家正坐在第三桌。, memory: 第三桌, bond: { sync: 4, close: 3 } }
+    bill: { text: 「后来结账了。」说得一样齐。满屋子人想起来，还真没结。, memory: 还真没结, bond: { sync: 5, close: 3 } }
+  dissonance: { text: 一个说闹鬼，一个说成亲。说书的一拍桌子：「鬼成亲！」, bond: { close: 3 } }
+
+# ---------- 老了 ----------
+- id: cu_old_kite
+  kind: mirror
+  where: [square, roof, lake_path]
+  when: [480, 1110]
+  requires: { minAge: 58 }
+  need: { any: [ { stats: { body: 3.5 } }, { stats: { mind: 5 } } ] }
+  lack: 放风筝的小孩说，跑得动的才给线。
+  act: 接过线
+  look: { see: 有个风筝怎么也飞不起来 }
+  title: 谁放过
+  text: 小孩的风筝飞不起来。你们俩一块儿说：「我放过。」
+  options:
+    - { id: run, text: 跑两步, tags: [adventure], effects: { self: { mood: 7, body: 0.1 } } }
+    - { id: tail, text: 给它接条尾巴, tags: [patient], effects: { self: { mood: 6, mind: 0.1 } } }
+    - { id: teach, text: 坐着指挥, tags: [responsible], effects: { self: { mood: 6 } } }
+  resonance:
+    run: { text: 跑了两步，都停下来喘。风筝自己上去了。, memory: 自己上去了, bond: { sync: 4, close: 4 } }
+    tail: { text: 尾巴是两条手绢接的。飞起来，才想起来没手绢擦汗。, memory: 两条手绢, bond: { sync: 4, close: 4 } }
+    teach: { text: 两个人指了两个方向，小孩看了看，自己跑了。, memory: 两个方向, bond: { sync: 3, close: 3 } }
+  dissonance: { text: 一个跑，一个喊慢点。线缠在了树上，正好三个人够不着。, bond: { close: 3 } }
+
+- id: cu_old_cards
+  kind: solo
+  where: [pavilion, garden, yard_court]
+  when: [480, 1110]
+  requires: { minAge: 60 }
+  need: { any: [ { stats: { mind: 5 } }, { skill: { visit: 3 } }, { stats: { luck: 6 } } ] }
+  lack: 他们说，记得住牌的才能坐这把椅子。
+  act: 凑一把
+  look: { hear: 有人喊，三缺一 }
+  title: 三缺一
+  text: 三位加起来二百三十岁，都说自己没出过那张红桃七。
+  again: { rest: 3 }
+  options:
+    - { id: honest, text: 说你看见了, tags: [responsible], after: 三个人一块儿看你，说那就是你出的。, effects: { self: { mood: 6, mind: 0.1 }, xp: { visit: 8 } } }
+    - { id: sly, text: 把红桃七藏袖子里, tags: [adventure], after: 翻出来四张红桃七。谁也别说谁。, effects: { self: { mood: 8, charm: 0.1 } } }
+
+- id: cu_old_phone
+  kind: solo
+  where: [shop, landing, lobby]
+  when: [480, 1110]
+  requires: { minAge: 60 }
+  need: { any: [ { stats: { mind: 5 } }, { stats: { charm: 5 } } ] }
+  lack: 这个你也没弄明白呢。
+  act: 帮着弄弄
+  look: { see: 一位老大爷举着手机，离得老远 }
+  title: 字太小
+  text: 他说手机坏了，字越来越小。你看了看，是他拿远了。
+  options:
+    - { id: big, text: 给他调大, tags: [patient], after: 一屏就剩一个字了。他说这回清楚。, effects: { self: { mood: 6, mind: 0.1 } } }
+    - { id: near, text: 让他拿近点, tags: [gentle], after: 他拿近了，说：「哦，是你啊。」, effects: { self: { mood: 6, charm: 0.1 } } }
+
+- id: cu_old_ink
+  kind: mirror
+  where: [square, pavilion]
+  when: [390, 930]
+  requires: { minAge: 50 }
+  need: { any: [ { skill: { ink: 2 } }, { stats: { mind: 5.5 } } ] }
+  lack: 写地书的说，先把「永」字写圆了。
+  act: 蘸水写字
+  look: { see: 地上一排水写的字，干了一半 }
+  title: 水写的字
+  text: 有人拿大笔蘸水在地上写字，写完头一个，末一个就干了。笔递给你们。
+  options:
+    - { id: name, text: 写名字, tags: [gentle], effects: { self: { mood: 6 }, xp: { ink: 12 } } }
+    - { id: race, text: 看谁写得长, tags: [competitive], effects: { self: { mood: 7, body: 0.1 } } }
+    - { id: pig, text: 画只王八, tags: [adventure], effects: { self: { mood: 7 } } }
+  resonance:
+    name: { text: 写的是对方的名字，都少写了一笔。都没告诉对方。, memory: 少一笔, bond: { sync: 4, close: 4 } }
+    race: { text: 从亭子写到了厕所门口。里头的人出来，不敢下脚。, memory: 不敢下脚, bond: { sync: 4, close: 3 } }
+    pig: { text: 两只王八，头对着头。太阳出来，先干的是尾巴。, memory: 两只王八, bond: { sync: 5, close: 3 } }
+  dissonance: { text: 一个写字，一个在后头画尾巴。写字的回头，字都长了尾巴。, bond: { close: 3 } }

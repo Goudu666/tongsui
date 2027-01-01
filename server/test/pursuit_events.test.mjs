@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { G, C, NAMES } from "./harness.mjs";
 import { pursuitOnly } from "./pursuit_only.mjs";
 
-const only = pursuitOnly(C), byId = new Map([...C.events, ...C.story.events].map((e) => [e.id, e]));
+const only = pursuitOnly(C), byId = new Map([...C.events, ...C.events.filter((e) => e.cue)].map((e) => [e.id, e]));
 const turns = Array.from({ length: 400 }, (_, t) => t).filter((t) => G("lifeTimeAt")(t).age <= 100);
 const events = [...only.events].map((id) => byId.get(id));
 const minAge = (e) => e.requires?.minAge ?? e.age ?? { childhood: 3, teen: 12, young: 18, middle: 30, old: 60 }[e.stage];

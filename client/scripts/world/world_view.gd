@@ -1262,7 +1262,7 @@ func aim_route() -> Array:
 static func hint_exits(m: Dictionary, list: Array, role: String, here: String, y: float, now: int) -> Dictionary:
 	var out := {}
 	for h: Dictionary in list:
-		if str(h.get("role", role)) != role:
+		if str(h.get("role", role)) != role or h.has("lock"):  # 差一样的不往那儿指
 			continue
 		var text := str(h.get("text", ""))
 		var span: Array = h.get("when", []) if h.get("when") is Array else []
@@ -1619,13 +1619,15 @@ func draw_marks(c: CanvasItem) -> void:
 			continue
 		_taken.append(spot_box)
 		draw_tag(c, spot_box, str(tg[1]), tg[3], TAG_FS, tag_k)
-	# 命运的提示：一行很淡的字，飘在那个地方
+	# 露出来的马脚：一行字，飘在那个地方（TA 一个人的不飘给我看）。差一样的灰着，写明差什么
 	for h in hints:
+		if h.has("cue") and str(h.get("role", my_role)) != my_role:
+			continue
 		for z in map.zones:
 			if z.id == h.zone and str(z.get("scene", "")) == here:
 				var top := Vector2(z.rect[0] + z.rect[2] / 2.0, z.rect[1] + 36 + sin(Time.get_ticks_msec() / 900.0) * 4.0)
 				var tw := f.get_string_size(str(h.text), HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x
-				draw_tag(c, Rect2(top + Vector2(-tw / 2.0 - 14, -26) * tag_k, Vector2(tw + 28, 38) * tag_k), str(h.text), P.OVERLAP, 26, tag_k)
+				draw_tag(c, Rect2(top + Vector2(-tw / 2.0 - 14, -26) * tag_k, Vector2(tw + 28, 38) * tag_k), str(h.text), P.INK_SOFT if h.has("lock") else P.OVERLAP, 26, tag_k)
 
 
 const MARKS_EVERY := 0.030   ## 点位和门牌多久重画一回（秒）：它们画在世界里，镜头挪了不用重画，高刷屏上别跟着一秒画一百二十回

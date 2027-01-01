@@ -5,7 +5,7 @@ import { G, C, J, NAMES, fakeNakama, room } from "./harness.mjs";
 const OP = G("OP");
 const qing = { userId: "user-a", sessionId: "sa" };
 const mei = { userId: "user-b", sessionId: "sb" };
-const CH1 = C.story.events.filter((e) => e.chapter === 1).map((e) => e.id);
+const CH1 = C.events.filter((e) => e.cue && e.kind === "mirror" && e.stage === "childhood").map((e) => e.id);
 const life = (seed = 5) => {
   const s = G("lifeCreate")(seed, C, undefined, undefined, true);
   G("lifeConfirm")(s, C, "qing", NAMES);

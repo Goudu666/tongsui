@@ -4,7 +4,7 @@
 
 从这一版起没有「到了第几天必演」的戏。每件事是一条由头：在哪儿、什么条件下碰得上、碰上了能干什么。条件对上就在那儿等着，不去也没人催，什么都不扣。
 
-判条件的函数只有一份，在 `server/src/cue.ts`；做过几回、去过几回、口袋里有什么的账在 `server/src/part_city.ts`（`LifeState.city`，全是可选字段，不抬存档版本）；写没写错由 `tools/cue-check.mjs` 在构建的时候查。横版、走路版、街上一直能做的事都用这三份，不另写。
+判条件的函数只有一份，在 `server/src/cue.ts`；做过几回、去过几回、口袋里有什么的账在 `server/src/part_city.ts`（`LifeState.city`，全是可选字段，不抬存档版本）；写没写错由 `tools/cue-check.mjs` 在构建的时候查。横版怎么把它落到日子里，在 `server/src/cue_day.ts`（第四节）。横版、走路版、街上一直能做的事都用这一套，不另写。
 
 ## 一、规矩
 
@@ -47,3 +47,56 @@
 - `checkNeed(在哪儿, 条件, {…})`（`tools/cue-check.mjs`）查写错。
 
 人在哪个地点由 `cuePlace` 说了算，现在是旧图上的 zone。走路版报上来的米数写在 `actors[谁].c = [x, y]`，有它的时候「在跟前」按十二米算。
+
+## 四、怎么落到日子里（`server/src/cue_day.ts`）
+
+- **不排日子，不掷骰子。** 人走到那个地点、钟点对、手上空着、条件够，就碰上。条件一直对着就一直在那儿，一辈子没走过去也就没碰上。
+- **一世只有头一天那一件是定好的**：两个三岁的孩子头一回碰上（`first: true`，按住得近不近挑一种写法）。
+- **一天的份量**：两个人一起的一天一件（中年、老年一个日子是三五年，两件），各自的一天一件。别的明天还在。
+- **细的先出**：同一个地方几件都对得上，条件写得细的先来；一样细的照文件里的先后。两个人的先看，各自的后看。
+- **一辈子一回**，要再来写 `again`：`{rest: 3}` 歇三天，`{age: true}` 一个岁数一回，`{always: true}` 随时。`group` 一样的是同一件事的几种写法，碰上过一种，别的就不来了。
+- **今天地图上露几件**（`cueHints`）：够条件的最多三件，差一点的最多一件。差的那件钉子是灰的，写着差什么（「体魄 45」「要两个人」），走到跟前说一句 `lack`。出口的门牌底下照旧挂着「哪儿有动静」。
+- **选项也能上锁**：选项上写 `need`（写法同上）或 `cost`，差了灰着写明差什么。一件至少一项谁都选得了。
+- 电脑扮的那一位没人约、手上没事的时候，会自己往有由头的地方走。
+- 当天还有别的：关口、心愿、双人戏、串供、随机池里抽到的那件，都照旧，由头不和它们抢那一格。
+
+## 五、写一件
+
+放在 `content/events/` 随便哪个文件里，带着 `act` 的就是由头。早年留下来的四十九件在 `deeds.yaml`，要点本事才碰得上的在 `cues.yaml`（`cu_` 开头）。
+
+```yaml
+- id: cu_veg_haggle
+  kind: solo                 # solo 各自的，mirror 两个人一起的
+  where: veg_row             # 一处或几处 [a, b]，哪处碰上都算
+  when: [390, 720]
+  requires: { minAge: 30 }   # 藏着的：对不上就根本没有这件事
+  # 亮着的锁，至少两条路
+  need: { any: [ { skill: { cook: 3 } }, { stats: { charm: 5.5 } }, { skill: { visit: 2 } } ] }
+  lack: 卖菜的看出来了，你不常买菜。   # 30 字以内
+  act: 讲讲价               # 按钮，8 字以内
+  look: { hear: 有人在为两毛钱吵 }   # 没走到跟前露的马脚，18 字以内；看见的写 see
+  title: 搭两根葱           # 7 字以内
+  text: 黄瓜三块，你说两块五，他说三块搭葱。你说葱要两根，他说那你给三块二。
+  again: { rest: 10 }
+  options:
+    - { id: walk, text: 扭头就走, tags: [competitive], after: 走出去五步，他喊：「两块五！葱你也拿走！」, effects: { self: { mood: 6, charm: 0.2 } } }
+    - { id: pay, text: 给三块二, tags: [gentle], after: 他愣了一下，给你装了一把葱。, effects: { self: { mood: 5 }, xp: { visit: 8 } } }
+```
+
+各自的事，选完那句直接写在选项的 `after`（30 字以内）；两个人的写 `resonance` 和 `dissonance`。
+
+写之前问一句：**不看它，会不会少一样能玩的东西？** 不会就不写。往轻里写、往好笑里写，两个人互相使坏很欢迎。
+
+## 六、拿掉一件
+
+从 `content/events` 里删掉，把 id 和名字添进 `content/retired.yaml`。老存档的长卷、回忆、铁皮盒子还叫得出它的名字；正开着它的老存档进来会自己收掉，不扣什么。构建时查：拿掉的 id 不能再被别处当成还在的事来引用。
+
+## 七、怎么验
+
+```bash
+npm run content && npm run server:build
+node tools/check-events.mjs content/events/cues.yaml   # 字数、有没有得选
+npm run lint:text
+node server/test/run.mjs cue cue_day story             # 判条件；落到日子里；一千五百世里每件都有人碰得上
+node tools/playthrough.mjs 1                           # 机器人过一世，报告里有碰上了哪些由头
+```

@@ -19,7 +19,6 @@
 var PAL_NAMES: { [R in Role]: string } = { qing: "小满", mei: "阿蘅" };
 /** 电脑对门在存档里的「用户 id」：不是 Nakama 的真用户，进不了房间，也收不到通知 */
 var PAL_USER_PREFIX = "pal:";
-var PAL_SLOT_IDS = ["morning", "am", "pm", "evening", "night"];
 
 /** look：对门正看着我眼前这件事（插一手，aside.ts）；hand：两个人正牵着（room_walk.ts） */
 interface PalMate { here: boolean; call: string | null; look?: boolean; hand?: boolean }
@@ -805,6 +804,24 @@ function palWaitedFor(s: LifeState, role: Role): boolean {
   return !!w.early && !w.event && w.early.role === lifeOther(role) && w.early.id === w.fate.mirror && w.done.indexOf(w.early.id) < 0;
 }
 
+/** 去碰上一件事的地方：钟点对、进得去、这一段还没去过才去。at：由头这会儿在哪个地点 */
+function palToFate(pal: PalState, s: LifeState, c: Content, f: { id: string | null; pair: boolean; at?: string }): PalPlan | null {
+  var w = s.world!, role = pal.role;
+  if (!f.id || w.done.indexOf(f.id) >= 0) return null;
+  var fe = palEvent(c, f.id);
+  // 去过一回、你不在，就去忙自己的；你后来到了那儿等着（w.early），再去一回
+  var key = f.id + ":" + w.slot + (!f.at && f.pair && palWaitedFor(s, role) ? ":early" : "");
+  if (!fe || !fe.where || !(fe.hint || fe.cue) || pal.tried[key]) return null;
+  var z = palZoneOf(c, f.at || fe.where);
+  if (!z || birthZoneShut(s, z, role)) return null;
+  var zsc = palSceneOf(c, z.scene);
+  if (!zsc || worldSceneLock(s, c, zsc, role)) return null;
+  if (fe.when && !(fe.when[0] < SLOTS[w.slot][1] && fe.when[1] > SLOTS[w.slot][0])) return null;
+  pal.tried[key] = true;
+  // 两个人的事：到了多等你一会儿（牌子上写着「TA 在庙会等你」），不是看一眼就走
+  return { walkTo: [z.span[0] + (z.span[1] - z.span[0]) / 2, zsc.floors[z.floor]], why: "hint", linger: true, wait: f.pair && s.persons![lifeOther(role)].alive ? PAL_WAIT_AT_HINT : 3 };
+}
+
 /** 上班怎么上：照着心思过的人，多挣钱的多干一阵，顾家的、跟着 TA 的隔三差五请半天假（shift.ts）。别人照常 */
 function palWay(pal: PalState, s: LifeState, c: Content): string | undefined {
   var f = pal.auto ? focusOf(c, s.persons![pal.role]) : null;
@@ -816,27 +833,6 @@ function palWay(pal: PalState, s: LifeState, c: Content): string | undefined {
 
 function palDecide(pal: PalState, s: LifeState, c: Content): PalPlan {
   var role = pal.role, w = s.world!, p = s.persons![role], a = w.actors[role]!;
-  // 1. 纸带上的下一件事（主线）
-  var ids = [w.fate.mirror, w.fate[role]];
-  for (var i = 0; i < ids.length; i++) {
-    var id0 = ids[i];
-    if (!id0 || w.done.indexOf(id0) >= 0) continue;
-    var st = storyFindEvent(c, id0);
-    if (!st) continue;
-    if (PAL_SLOT_IDS.indexOf(st.slot) === w.slot) {
-      var here = palSceneAt(c, a.y);
-      if (here && here.id === st.scene) return { pass: true, why: "story-wait" };
-      var sc = palSceneOf(c, st.scene);
-      if (!sc) continue;
-      var tgt: [number, number] = [sc.width / 2, sc.floors[sc.floors.length - 1]];
-      for (var si = 0; si < c.map.spots.length; si++) {
-        var sp0 = c.map.spots[si];
-        var z0 = palZoneOf(c, sp0.zone);
-        if (sp0.scene === st.scene && !(z0 && z0.owner)) { tgt = sp0.at; break; }
-      }
-      return { walkTo: tgt, why: "story" };
-    }
-  }
   // 2. 日程（上学、上班）
   var d = worldDutyOpen(s, c, role);
   if (d && w.slot >= worldDutySlots(d)[0]) {
@@ -847,24 +843,8 @@ function palDecide(pal: PalState, s: LifeState, c: Content): PalPlan {
     }
   }
   // 3. 命运今天准备的事：过去看看
-  var fates = [w.fate.mirror, w.fate[role]];
-  for (var j = 0; j < fates.length; j++) {
-    var id = fates[j];
-    if (!id || w.done.indexOf(id) >= 0 || storyFindEvent(c, id)) continue;
-    var fe = palEvent(c, id);
-    // 去过一回、你不在，就去忙自己的；你后来到了那儿等着（w.early），再去一回
-    var waited = j === 0 && palWaitedFor(s, role);
-    var key = id + ":" + w.slot + (waited ? ":early" : "");
-    if (!fe || !fe.where || !fe.hint || pal.tried[key]) continue;
-    var z = palZoneOf(c, fe.where);
-    if (!z || birthZoneShut(s, z, role)) continue;
-    var zsc = palSceneOf(c, z.scene);
-    if (!zsc || worldSceneLock(s, c, zsc, role)) continue;
-    if (fe.when && !(fe.when[0] < SLOTS[w.slot][1] && fe.when[1] > SLOTS[w.slot][0])) continue;
-    pal.tried[key] = true;
-    // 两个人的事：到了多等你一会儿（牌子上写着「TA 在庙会等你」），不是看一眼就走
-    return { walkTo: [z.span[0] + (z.span[1] - z.span[0]) / 2, zsc.floors[z.floor]], why: "hint", linger: true, wait: j === 0 && s.persons![lifeOther(role)].alive ? PAL_WAIT_AT_HINT : 3 };
-  }
+  var fated = palToFate(pal, s, c, { id: w.fate.mirror, pair: true }) || palToFate(pal, s, c, { id: w.fate[role], pair: false });
+  if (fated) return fated;
   var far = palReach(s, c, role, a);
   // 4. 过日子
   var quick = function (aid: string) { return palNearest(palSpots(s, c, role, function (act) { return act.id === aid; }), far); };
@@ -924,6 +904,12 @@ function palDecide(pal: PalState, s: LifeState, c: Content): PalPlan {
   if (mine.length && Math.random() < 0.8) {
     var m0 = palNearest(mine, far)!;
     return { spot: m0.spot, act: m0.act, why: "wish" };
+  }
+  // 没人约、没人要陪、心里也没搁着事：这会儿够条件的由头（cue_day.ts），过去看看
+  var cues = cueHints(s, c).filter(function (h) { return !h.lack && (!h.role || h.role === role); });
+  for (var ci = 0; ci < cues.length; ci++) {
+    var toCue = palToFate(pal, s, c, { id: cues[ci].ev.id, pair: !cues[ci].role, at: cues[ci].zone.id });
+    if (toCue) return toCue;
   }
   var want: string | null = null;
   try { want = worldShadowNeed(s, c, role); } catch (e) { want = null; }
@@ -1001,7 +987,7 @@ function palTalk(pal: PalState, s: LifeState, c: Content, pe: PendingEvent, TICK
   if (!mine) {
     if (!yours && t.clock < PAL_TALK.lead + pal.wait / TICK) return; // 等你先拿主意
     var id = yours && Math.random() < 0.3 + sync / 250 ? yours : lifeShadowChoose(s, c, role, pe.eventId);
-    if (!talkMay(s, ev, id)) id = ev.options.filter(function (o) { return talkMay(s, ev, o.id); })[0].id;
+    if (!talkMay(s, c, ev, id)) id = ev.options.filter(function (o) { return talkMay(s, c, ev, o.id); })[0].id;
     send(OP.TALK, { point: id });
     return;
   }

@@ -238,7 +238,7 @@ function pair(age = 8) {
   gate.world.done.push("m_x");
   assert.equal(skims(gate), true, "关口过完了，剩下的半天照剪");
   const beat = day(7);
-  const story = C.story.events.find((e) => e.kind === "mirror");
+  const story = C.events.filter((e) => e.cue).find((e) => e.kind === "mirror");
   beat.world.fate.mirror = story.id;
   assert.equal(skims(beat), false, "有主线的日子不剪");
   const out = day(7);

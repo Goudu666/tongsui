@@ -35,10 +35,10 @@ const bury = (s, o = "marble") => live(s, "s2_capsule", both(o), 8);
 
 // ---------- 0. 内容 ----------
 {
-  assert.ok(S.kinds.box.dig.includes("s7_dig") && S.kinds.box.dig.includes("s7_dig_alone") && S.kinds.box.dig.includes("s7_dig_cold"), "挖盒子的几种都算");
-  assert.ok(S.kinds.note.dig.includes("s7_bench_note_alone"), "长椅的几种都算");
-  // 主线里要求 p_capsule 的挖盒子那件都在里头，新添的变体也落不下
-  for (const e of C.story.events) if (e.chapter === 7 && e.beat === 2 && (e.requires.flags || []).includes("p_capsule")) assert.ok(S.kinds.box.dig.includes(e.id), e.id);
+  assert.ok(S.kinds.box.dig.includes("s7_dig") && S.kinds.box.dig.includes("s7_dig_alone"), "挖盒子的几种都算");
+  assert.deepEqual([...S.kinds.note.dig], ["cu_note", "cu_note_alone"], "纸条翻出来的两种");
+  // 要求 p_capsule 的挖盒子那几件都在里头，新添的变体也落不下
+  for (const e of C.events) if (e.cue && e.id.startsWith("s7_dig")) assert.ok(S.kinds.box.dig.includes(e.id), e.id);
 }
 
 // ---------- 1. 摆纸、写、封 ----------
@@ -135,7 +135,7 @@ const bury = (s, o = "marble") => live(s, "s2_capsule", both(o), 8);
   write(s, "mei", "note", "我怕毕业");
   s.turn = turnAtAge(65);
   s.persons.mei.alive = false; s.persons.mei.diedAtAge = 63;
-  live(s, "s7_bench_note_alone", { qing: "fold" });
+  live(s, "cu_note_alone", { qing: "read" });
   assert.ok(read(s, "mei", "note").error, "走了的人这会儿拆不了");
   const close = s.bond.close;
   assert.equal(read(s, "qing", "note").entry.sealed.text, "我怕毕业");

@@ -25,7 +25,7 @@ async function pair(seed) {
 }
 if (!READ) await Promise.all(SEEDS.map(pair));
 
-const ev = new Map(C.events.concat(C.story.events).map((e) => [e.id, e]));
+const ev = new Map(C.events.map((e) => [e.id, e]));
 const NAME = { note: "传纸条", bike: "骑车过桥", torch: "认座位", hands: "头一回牵手", rain: "共一把伞", ward: "后半夜", stairs: "下楼", alibi: "串供" };
 const zh = (r) => (r === "qing" ? "小满" : "阿蘅");
 /** 一世里两个人一起动手的那几回：键是哪一场（串供按哪一件事分） */
@@ -41,7 +41,7 @@ const shared = (s, by) => new Set(s.log.filter((e) => e.kind === "mirror" && by(
 const FORK = { note: "same", bike: "hop", hands: "dark", torch: "guide", rain: "patch", ward: "owed", stairs: "swap" };
 const KINDS = [["商量着来", (e) => e.talk === "agree"], ["一人半句", (e) => e.talk === "half"], ["猜拳", (e) => e.talk === "fist"], ["一二三", (e) => e.tandem], ["别的默契事", (e) => !e.talk && !e.tandem && !e.duo && !e.chapter]];
 /** 一个人碰上的老事 */
-const alone = (s, r) => new Set(s.log.filter((e) => e.kind === "solo" && e.events[r] && !(ev.get(e.events[r]) || {}).chapter).map((e) => e.events[r]));
+const alone = (s, r) => new Set(s.log.filter((e) => e.kind === "solo" && e.events[r] && !(ev.get(e.events[r]) || {}).cue).map((e) => e.events[r]));
 
 const sum = { both: 0, swap: 0, fork: 0, took: 0, asks: 0, again: 0 }, kinds = {};
 const count = (name, p, q) => {

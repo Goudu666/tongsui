@@ -110,8 +110,6 @@ interface LifeEvent {
   grades?: Grade[];
   /** 孩子的关口：孩子到了这个岁数之后，爹妈第一个没有自己关口的日子早上发生（没有 age） */
   kidAge?: number;
-  /** 关口那天主线照排（docs/CAREER.md：36 岁挑大梁占着第五章的一个空日子，不让的话第五章天天强制） */
-  withStory?: boolean;
   /** 爸妈心里那条线（殷实人家的 exp_*，docs/MEANS.md 第八节）：带着这个标记、走的路（按 joins 算）不在单子上，记一回脸色
    *  （没有 strain1 的打 strain1，有了的打 fam_cut）。已经 fam_cut 的不再记 */
   expect?: { [flag: string]: string[] };
@@ -630,8 +628,6 @@ interface PendingEvent {
   swing?: { [R in Role]?: number };
   /** 关口：默契替这个人托住的分（已经算在 swing 里了，单拿出来是给他看的） */
   steady?: { [R in Role]?: number };
-  /** 章末躲不过的主线是硬塞的：有人被叫醒、撤下手上的事、或者被挪过去（world.ts 的 worldStoryForce）。人本来就在那儿就没有 */
-  forced?: boolean;
 }
 
 interface WorldState {
@@ -657,13 +653,13 @@ interface WorldState {
   segs?: { [R in Role]?: DaySeg[] };
   /** 今天歇着：不上学也不上班 */
   rest: boolean;
-  /** 只给这一个人放的一天（回来了、主线落在上班的钟点上）。可选：旧存档没有 */
+  /** 只给这一个人放的一天（回来了）。可选：旧存档没有 */
   off?: { [R in Role]?: boolean };
   /** 今天事件的 goto 把这个人送到了哪张图（server/src/outside.ts）：这张图今天对他开着。可选：旧存档没有，新的一天清掉 */
   trip?: { [R in Role]?: string };
   /** 家里安排的那件事把这个人接到了哪张远的图上（treat.ts）：下一段车送回自己的床边。可选：没有的、旧存档没有 */
   ferry?: { [R in Role]?: string };
-  /** 有人从另一片回来一趟（主线在这边）：这一天挡不住亲近淡下去（growth.ts）。可选：旧存档没有 */
+  /** 有人从另一片回来一趟：这一天挡不住亲近淡下去（growth.ts）。可选：旧存档没有 */
   back?: boolean;
   /** 今天这个班怎么上（shift.ts）：多干一阵 / 干到中午。照常的没有。可选：旧存档没有，新的一天清掉 */
   shift?: { [R in Role]?: "push" | "half" };
@@ -674,7 +670,7 @@ interface WorldState {
   /** 今天命运准备好的事件：要走到对的地方才会发生 */
   fate: {
     mirror: string | null; qing: string | null; mei: string | null; milestone?: string | null;
-    /** 今天的主线事件（mirror / qing / mei 里是主线的那几件）到了章末还没碰上：一早就发生，不等人走过去（server/src/story.ts） */
+    /** 只有 2027-01 以前的存档有：章末硬塞的主线。读档时摘掉（save.ts） */
     force?: string[];
     /** 今天轮到谁走一辈子的线上的哪一步（arc.ts），是在上面那几件以外多出来的。可选：没有轮到的、旧存档没有 */
     arc?: { [R in Role]?: string };

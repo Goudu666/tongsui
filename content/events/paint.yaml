@@ -580,28 +580,6 @@
       tags: [patient]
       effects: { self: { mind: 0.1, mood: 4 } }
 
-- id: pb_o_roll
-  kind: solo
-  stage: old
-  weight: 0.5
-  arc: pbold.5
-  requires: { work: { p: paint, tag: [crayon, pencil, water, portrait, oil, illustration], old: 5 }, minAge: 60, flags: [p_known], notFlags: [p_estranged], alone: true }
-  title: 一卷画
-  text: TA 留下一卷你的画，《{work}》在最外头。
-  options:
-    - id: spread
-      text: 一张一张摊开
-      tags: [gentle]
-      effects: { self: { mood: 6 } }
-    - id: tie
-      text: 照原样捆好
-      tags: [patient]
-      effects: { self: { mood: 4 } }
-    - id: hang
-      text: 把这张挂上
-      tags: [adventure]
-      effects: { self: { charm: 0.1, mood: 5 } }
-
 # ======================== TA 画的 ========================
 
 - id: pb_t_ta

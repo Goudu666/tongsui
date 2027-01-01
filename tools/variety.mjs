@@ -116,7 +116,7 @@ out.static = {
   pool: pool.length, byStage: Object.fromEntries(STAGES.map((st) => [st, { solo: pool.filter((e) => e.stage === st && e.kind === "solo").length, mirror: pool.filter((e) => e.stage === st && e.kind === "mirror").length }])),
   callbacks: callbackOf.size, dangling: dangling.length, flat: flat.length, thin: thin.length, near: near.length,
 };
-console.log(`\n══ 随机事件池：${pool.length} 件（主线 ${C.story.events.length} 件、关口 ${C.events.length - pool.length} 件另算） ══`);
+console.log(`\n══ 随机事件池：${pool.length} 件（里头由头 ${C.events.filter((e) => e.cue).length} 件、关口 ${C.events.length - pool.length} 件另算） ══`);
 console.log("  " + STAGES.map((st) => `${STAGE_CN[st]} solo ${out.static.byStage[st].solo} / mirror ${out.static.byStage[st].mirror}`).join("｜"));
 console.log(`  回收早先随机事的事 ${callbackOf.size} 件｜埋了没人收的标记 ${dangling.length} 个｜选项效果一模一样 ${flat.length} 件｜选了也没后果 ${thin.length} 件｜近似重复 ${near.length} 对`);
 if (args.includes("--detail") || STATIC_ONLY) {

@@ -121,7 +121,6 @@ function outsideAfterEvent(s: LifeState, c: Content, pe: PendingEvent) {
 function outsideMirrorThere(s: LifeState, c: Content, sc: Scene) {
   var w = s.world!;
   var cur = w.fate.mirror;
-  if (cur && storyFindEvent(c, cur)) return;
   if (cur && w.done.indexOf(cur) < 0) {
     var cev = lifeFindEvent(c, cur);
     if (!cev.where || lifeAt(lifeMapIndex(c).zones, cev.where).scene === sc.id) return;
@@ -180,7 +179,6 @@ function outsideSend(s: LifeState, c: Content, role: Role, sceneId: string, near
 function outsideFateThere(s: LifeState, c: Content, role: Role, sc: Scene) {
   var w = s.world!;
   var cur = w.fate[role];
-  if (cur && storyFindEvent(c, cur)) return;
   if (cur && w.done.indexOf(cur) < 0) {
     var cev = lifeFindEvent(c, cur);
     if (!cev.where || lifeAt(lifeMapIndex(c).zones, cev.where).scene === sc.id) return;

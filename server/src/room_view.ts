@@ -193,7 +193,7 @@ function eventView(life: LifeState, pe: PendingEvent): any {
   var out: any = {};
   if (work !== undefined) { out.work = work; out.piece = workPiece(life, CONTENT, pe); } // 正文里的 {work}（pursuit_work.ts）
   if (pe.talk) out.talk = { kind: pe.talk.kind }; // 要商量的（talk.ts）：只说开了，细的各人一份，走 TALK
-  if (pe.talk && pe.talk.kind === "agree") out.talk.no = talkNo(life, lifeFindEvent(CONTENT, pe.eventId)); // 走不了的那几项摆卡的时候就得知道
+  if (pe.talk && pe.talk.kind === "agree") out.talk.no = talkNo(life, CONTENT, lifeFindEvent(CONTENT, pe.eventId)); // 走不了的那几项摆卡的时候就得知道
   for (var k in pe) if (k !== "duo" && k !== "talk") out[k] = k === "tandem" ? tandemView(CONTENT, pe) : (pe as any)[k];
   if (duo) out.duo = duo;
   if (aside) out.aside = aside;
@@ -206,7 +206,8 @@ function worldReadyView(life: LifeState): { [R in Role]: boolean } {
 }
 
 /** 今天命运准备的事，露给客户端的那一点：在哪一片、一句提示。发生以前不说是什么事 */
-interface HintView { zone: string; text: string; role?: Role; when?: [number, number] }
+/** lock：条件差一样的由头，写着差什么（「吉他 3 级」）；cue 是它的 id。旧安装包不认这两样，只看见那句话 */
+interface HintView { zone: string; text: string; role?: Role; when?: [number, number]; cue?: string; lock?: string }
 
 /**
  * 今天的日程。open：现在还去不去得了。money / energy：照常上一天挣多少、累多少；
@@ -308,6 +309,14 @@ function worldView(s: LifelineMatch) {
     if (fe.when) hv.when = [fe.when[0], fe.when[1]];
     hints.push(hv);
   }
+  // 由头（cue_day.ts）：今天够条件的几件露个马脚，差一样的最多露一件
+  cueHints(life, CONTENT).forEach(function (h) {
+    var q = h.ev.cue!, cv: HintView = { zone: h.zone.id, text: h.lack ? q.lack + "（" + h.lack + "）" : (q.look && (q.look.see || q.look.hear)) || h.ev.title, cue: h.ev.id };
+    if (h.role) cv.role = h.role;
+    if (h.ev.when) cv.when = [h.ev.when[0], h.ev.when[1]];
+    if (h.lack) cv.lock = h.lack;
+    hints.push(cv);
+  });
   // tandem：要两个人同时动手的事攥到哪一步、各数了几下（tandem.ts）；不是那种事就是 null
   var ev = w.event ? { eventId: w.event.eventId, kind: w.event.kind, roles: w.event.roles, chosen: { qing: !!w.event.choices.qing, mei: !!w.event.choices.mei }, tandem: tandemView(CONTENT, w.event), duo: duoView(life, CONTENT, w.event) } : null;
   // tick：服务器时间轴（每秒 TICK_RATE 跳），客户端按它做插值缓冲

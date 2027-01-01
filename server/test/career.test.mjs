@@ -93,11 +93,7 @@ const wageOf = (p, age) => G("worldWage")(C, p, G("lifeTrack")(C, p, age).duty, 
     const s = lifeAt(9, age, { flags: ["job_desk"] });
     assert.equal(s.world.fate.milestone, id, `${age} 岁那天是「${ev(id).title}」`);
   }
-  // 挑大梁那天主线照排（withStory）：36 岁在第五章（30~44）中间，不让的话第五章只剩三天排三件，三十三岁起天天强制
-  assert.equal(ev("m_rise2").withStory, true);
-  assert.equal(G("storyMilestoneDay")(C, turnAtAge(36)), false, "36 岁不算关口日，主线能排");
-  assert.deepEqual(J(G("storyToday")(lifeAt(9, 33), C, G("lifeTimeAt")(turnAtAge(33)), false).force), [], "三十三岁第五章还不紧，不强制");
-  console.log(`✓ 骨架：${JOBS.length} 个行当各有 up_* / top_*（hide + lock）/ tracks 里 _r2、_r1 排在原来那条前头、标记多一级、换了路名 / 26、36 岁那天排上两道关、挑大梁那天主线照排`);
+  console.log(`✓ 骨架：${JOBS.length} 个行当各有 up_* / top_*（hide + lock）/ tracks 里 _r2、_r1 排在原来那条前头、标记多一级、换了路名 / 26、36 岁那天排上两道关`);
 }
 
 // ---------- 1. 26 岁那关：别的行当的路锁着、藏着，自己这行的只看分数 ----------
@@ -326,7 +322,7 @@ const wageOf = (p, age) => G("worldWage")(C, p, G("lifeTrack")(C, p, age).duty, 
   const tmp = mkdtempSync(join(tmpdir(), "tongsui-career-"));
   try {
     mkdirSync(join(tmp, "tools"));
-    for (const f of ["build-content.mjs", "duo-content.mjs", "content-work.mjs", "pair-content.mjs"]) cpSync(join(repo, "tools", f), join(tmp, "tools", f));
+    for (const f of ["build-content.mjs", "duo-content.mjs", "content-work.mjs", "pair-content.mjs", "cue-check.mjs"]) cpSync(join(repo, "tools", f), join(tmp, "tools", f));
     cpSync(join(repo, "content"), join(tmp, "content"), { recursive: true });
     mkdirSync(join(tmp, "client", "data"), { recursive: true });
     mkdirSync(join(tmp, "client", "art", "street"), { recursive: true });
@@ -452,7 +448,7 @@ const wageOf = (p, age) => G("worldWage")(C, p, G("lifeTrack")(C, p, age).duty, 
   const s = G("lifeCreate")(21, C);
   G("lifeConfirm")(s, C, "qing", NAMES);
   G("lifeConfirm")(s, C, "mei", NAMES);
-  for (const e of C.story.events) s.log.push({ turn: 0, age: 3, kind: "solo", events: { qing: e.id, mei: e.id }, choices: {} });
+  for (const e of C.events.filter((e) => e.cue)) s.log.push({ turn: 0, age: 3, kind: "solo", events: { qing: e.id, mei: e.id }, choices: {} });
   s.turn = turnAtAge(16);
   for (const r of ROLES) s.persons[r].flags.push("school_near");
   const endDay = () => { G("worldStartDay")(s, C); s.world.fate = { mirror: null, qing: null, mei: null }; return G("lifeEndDay")(s, C).find((e) => e.kind === "day"); };
@@ -480,7 +476,7 @@ const wageOf = (p, age) => G("worldWage")(C, p, G("lifeTrack")(C, p, age).duty, 
   const s = G("lifeCreate")(23, C);
   G("lifeConfirm")(s, C, "qing", NAMES);
   G("lifeConfirm")(s, C, "mei", NAMES);
-  for (const e of C.story.events) s.log.push({ turn: 0, age: 3, kind: "solo", events: { qing: e.id, mei: e.id }, choices: {} });
+  for (const e of C.events.filter((e) => e.cue)) s.log.push({ turn: 0, age: 3, kind: "solo", events: { qing: e.id, mei: e.id }, choices: {} });
   s.turn = turnAtAge(30);
   const q = s.persons.qing;
   const endDay = () => { G("worldStartDay")(s, C); s.world.fate = { mirror: null, qing: null, mei: null }; G("lifeEndDay")(s, C); };
@@ -511,7 +507,7 @@ const wageOf = (p, age) => G("worldWage")(C, p, G("lifeTrack")(C, p, age).duty, 
   const fresh = (age) => {
     const s = G("lifeCreate")(29, C);
     for (const r of ROLES) G("lifeConfirm")(s, C, r, NAMES);
-    for (const e of C.story.events) s.log.push({ turn: 0, age: 3, kind: "solo", events: { qing: e.id, mei: e.id }, choices: {} });
+    for (const e of C.events.filter((e) => e.cue)) s.log.push({ turn: 0, age: 3, kind: "solo", events: { qing: e.id, mei: e.id }, choices: {} });
     s.turn = turnAtAge(age);
     G("worldStartDay")(s, C);
     s.world.fate = { mirror: null, qing: null, mei: null };

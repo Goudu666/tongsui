@@ -203,7 +203,7 @@ func _bus_stop(name_: String, line: String, stops: String) -> void:
 		_bevel("enamel", -0.37, 0.37, -0.69, 0.45, 0.018, 0.022, 0.03, Color("#4c7391"))
 		bx("enamel", -0.34, 0.34, 0.16, 0.42, 0.03, 0.036, Color("#2f6fae"))
 		words(name_, Vector3(0, 0.29, 0.04), 0.0054, Color("#f4f1e6"), 30.0)
-		words(line, Vector3(0, 0.05, 0.036), 0.0042, Color("#b3483c"), 26.0)
+		words(line, Vector3(0, 0.05, 0.036), 0.0042 if line.length() < 5 else 0.0029, Color("#b3483c"), 26.0)
 		words(stops.replace("　", "\n").replace("  ", "\n"), Vector3(0, -0.36, 0.036), 0.0024, Color("#4a4652"), 12.0))
 	for x: float in [-0.9, 1.5]:
 		rod([Vector3(x, 0, 0.95), Vector3(x, 2.35, 0.95)], 0.03, Color("#4c7391"), 6)

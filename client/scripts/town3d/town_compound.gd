@@ -30,8 +30,13 @@ func _da_gate() -> void:
 		for s: float in [-1.0, 1.0]:
 			var x := s * 3.5
 			bx("ivory", x - 0.55, x + 0.55, 0.0, 3.5, -0.55, 0.55)
-			bx("stone", x - 0.62, x + 0.62, 0.0, 0.5, -0.62, 0.62)
-			bx("stone", x - 0.68, x + 0.68, 3.5, 3.72, -0.68, 0.68)
+			bx("stone", x - 0.64, x + 0.64, 0.0, 0.42, -0.64, 0.64)
+			bx("stone", x - 0.59, x + 0.59, 0.42, 0.54, -0.59, 0.59)
+			for q: Array in [[3.18, 3.28, 0.59], [3.40, 3.52, 0.60], [3.52, 3.64, 0.67], [3.64, 3.76, 0.74]]:      # 垛头一道道挑出来
+				bx("ivory" if float(q[2]) < 0.7 else "stone", x - float(q[2]), x + float(q[2]), q[0], q[1], -float(q[2]), float(q[2]))
+			for k in 4:      # 四面各一块起线脚的长板
+				at(Vector3(x, 0, 0), PI * 0.5 * k, func() -> void:
+					raised("ivory", -0.42, 0.42, 0.68, 3.04, 0.551, 0.035, 0.06))
 			bx("enamel", x - 0.22, x + 0.22, 3.72, 4.25, -0.22, 0.22, DA_GREEN)
 			bx("lamp", x - 0.18, x + 0.18, 3.80, 4.18, -0.24, 0.24, Color("#fff0cc"))
 			bx("lamp", x - 0.24, x + 0.24, 3.80, 4.18, -0.18, 0.18, Color("#fff0cc"))
@@ -50,6 +55,19 @@ func _da_gate() -> void:
 		for s: float in [-1.0]:      # 东边那扇铁皮门敞着。西边那扇早卸了，留着门轴：不然不是挡传达室的窗，就是挡街上看牌子
 			at(Vector3(-2.9, 0, -0.3), PI * 0.5 - 0.16, func() -> void:
 				bx("enamel", 0.0, 2.7, 0.12, 2.5, -0.03, 0.03, DA_GREEN)
+				for side_ in 2:      # 两面都是铆起来的铁皮：六块鼓面，一圈铆钉，当中一颗星
+					at(Vector3(1.35, 0, 0), PI * side_, func() -> void:
+						for i in 3:
+							for j in 2:
+								var x0 := -1.22 + i * 0.825
+								var y0 := 0.25 if j == 0 else 1.36
+								raised("enamel", x0, x0 + 0.79, y0, y0 + 0.97 if j == 0 else 2.37, 0.031, 0.022, 0.09, DA_GREEN.lightened(0.05 if (i + j) % 2 else 0.0))
+						for i in 2:
+							bit("enamel", -0.435 + i * 0.825, -0.395 + i * 0.825, 0.22, 2.40, 0.0, 0.062, FF | RR | LL, DA_GREEN.darkened(0.12))
+						for i in 15:
+							for y: float in [0.17, 1.29, 2.45]:
+								raised("shiny", -1.29 + i * 0.18, -1.25 + i * 0.18, y - 0.02, y + 0.02, 0.061, 0.014, 0.012, DA_GREEN.lightened(0.18))
+						prism(_star5(Vector2(0, 1.87), 0.30), 0.05, 0.075, Color("#d8352c"), Transform3D.IDENTITY, "enamel"))
 				for e: Array in [[0.0, 2.7, 0.12, 0.22], [0.0, 2.7, 2.4, 2.5], [0.0, 2.7, 1.25, 1.33], [0.0, 0.10, 0.12, 2.5], [2.6, 2.7, 0.12, 2.5]]:
 					bx("enamel", e[0], e[1], e[2], e[3], -0.06, 0.06, DA_GREEN.darkened(0.15))
 				for k in 9:
@@ -64,6 +82,15 @@ func _da_gate() -> void:
 			var c := Vector3(0.0, 1.0, 0).lerp(Vector3(1.6, 4.9, 0), (k + 1) / 9.0)
 			rod([a, c], 0.05, Color("#c9473c") if k % 2 else Color("#f4eee1"), 6)
 		solid(-0.2, 0.2, -0.2, 0.2, 1.1))
+
+
+## 五角星的十个点
+static func _star5(c: Vector2, r_: float) -> Array:
+	var out: Array = []
+	for k in 10:
+		var a := PI * 0.5 + PI * k / 5.0
+		out.append(c + Vector2(cos(a), sin(a)) * (r_ if k % 2 == 0 else r_ * 0.42))
+	return out
 
 
 ## 传达室：一间带小瓦檐的平房，窗口朝着进门的路。窗里是大爷、挂钟、一部黑电话，窗外一格一格的信
@@ -121,7 +148,12 @@ func _da_lodge() -> void:
 func _da_tower() -> void:
 	at(pt([45.0, -72.0]), 0.0, func() -> void:
 		cyl("redbrick", Vector3.ZERO, 2.62, 2.5, 1.1, 18)
-		cyl("stone", Vector3(0, 1.1, 0), 2.62, 2.62, 0.12, 18)
+		cyl("stone", Vector3(0, 1.1, 0), 2.74, 2.66, 0.14, 18)
+		for k in 12:      # 塔身一圈竖棱，从砖座一直收上去；太素的一根大水泥筒子，近看就是一面空墙
+			var a := TAU * (k + 0.5) / 12.0
+			at(Vector3(sin(a) * 2.44, 1.2, cos(a) * 2.44), a, func() -> void:
+				bc("concrete", Vector3(0, 8.2, -0.33), Vector3(0.26, 16.6, 0.12), 0.0, -0.041))
+		cyl("concrete", Vector3(0, 3.3, 0), 2.47, 2.46, 0.20, 18)
 		for y: float in [6.0, 11.0, 16.0]:
 			cyl("enamel", Vector3(0, y, 0), 2.44 - y * 0.041, 2.44 - y * 0.041, 0.14, 16, IRON)
 		for k in 4:
@@ -621,23 +653,25 @@ func _da_yard() -> void:
 func _cedar(p: Vector3, h: float) -> void:
 	at(p, 0.0, func() -> void:
 		pole(Vector3.ZERO, 0.17, h * 0.9, Color("#6b4f3a"), 0.05, 8)
-		var n := 7
-		for j in n:
+		var n := 9
+		for j in n:      # 一层一层往下垂的枝子，里头一圈深的衬着，不透亮
 			var t := float(j) / (n - 1)
-			var y := lerpf(0.9, h - 0.9, t)
-			var q := lerpf(1.75, 0.45, t)
-			for k in 11:
-				var a := TAU * k / 11.0 + j * 0.6
-				var e := TAU * (k + 1) / 11.0 + j * 0.6
-				var m := (a + e) * 0.5
-				var tip := Vector3(cos(m) * q * 1.12, y - 0.34, sin(m) * q * 1.12)
-				var u := Vector3(cos(a) * q * 0.72, y - 0.02, sin(a) * q * 0.72)
-				var v := Vector3(cos(e) * q * 0.72, y - 0.02, sin(e) * q * 0.72)
-				var c := Color("#3f7464") if (k + j) % 2 else Color("#4f8a70")
-				var nn := Vector3(cos(m) * 0.5, 0.85, sin(m) * 0.5).normalized()
-				tri("c", u, v, Vector3(0, y + 0.75 * (1.1 - t * 0.5), 0), nn, c)
-				tri("c", u, v, tip, nn, c.lightened(0.10))
-				tri("c", u, v, tip, Vector3(0, -1, 0), c.darkened(0.3)))
+			var y := lerpf(0.95, h - 0.75, t)
+			var q := lerpf(1.75, 0.40, pow(t, 0.85))
+			cyl("c", Vector3(0, y + 0.04 * q, 0), q * 0.36, q * 0.10, 0.62 * lerpf(1.0, 0.7, t), 7, Color("#2f5a50"))
+			var m := 12 - j / 2
+			for k in m:
+				var a := TAU * (k + 0.5 * (j % 2)) / m + 0.25 * sin(k * 5.1 + j)
+				var out := Vector3(cos(a), 0, sin(a))
+				var far := q * (1.0 + 0.16 * sin(k * 3.7 + j * 2.0))
+				var tip := out * far + Vector3(0, y - 0.30 * far, 0)
+				var col := [Color("#3f7a66"), Color("#4b8a6e"), Color("#447f62")][(k + j) % 3] as Color
+				blade_leaf(out * q * 0.14 + Vector3(0, y + 0.22 * q, 0), tip, 0.30 * q * 0.8, col)
+				if t < 0.75:      # 枝子两边再垂两根小的
+					for s: float in [-1.0, 1.0]:
+						var e := out.rotated(Vector3.UP, s * 0.24)
+						blade_leaf(e * q * 0.45 + Vector3(0, y + 0.02, 0), e * far * 0.90 + Vector3(0, y - 0.46 * far, 0), 0.13 * q * 0.8, col.darkened(0.10))
+		blade_leaf(Vector3(0, h - 1.0, 0), Vector3(0.02, h + 0.05, 0), 0.10, Color("#5a9a78")))
 
 
 # ---------------------------------------------------------------- 墙

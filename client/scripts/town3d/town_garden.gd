@@ -263,7 +263,7 @@ func _hydrangea(x0: float, x1: float, z: float) -> void:
 func _swing_corner() -> void:
 	tree(pt([-53.4, -53.4]), 3.4, 10.2, 3.9, "huai", 0.75)
 	_solid_trunk(-53.4, -53.4)
-	stand(-50.6, -56.0, 1.0, 0.0, func() -> void:      # 木头架子，坐的人脸朝水池
+	stand(-50.6, -55.3, 1.0, 0.0, func() -> void:      # 木头架子，坐的人脸朝水池
 		var wood_ := Color("#8a5f3e")
 		for s: float in [-1.0, 1.0]:
 			for e: float in [-0.75, 0.75]:

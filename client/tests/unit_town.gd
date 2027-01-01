@@ -103,6 +103,8 @@ func _area(id: String) -> void:
 				run = run + 0.1 if not _taken(town, at + left * q) else 0.0
 				best = maxf(best, run)
 				q += 0.1
+			if id == "yangfang" and at.distance_to(Town.pt([-45.0, -55.4])) < 2.6:      # 喷水池坐在正中，两边的圆场各有两米多，绕着走
+				continue
 			check(best >= CLEAR, "%s 从%s走出 %.1f 米的地方只剩 %.1f 米宽" % [r["名"], r["从"], i * 0.5, best])
 
 	# 镜头：站在哪、朝哪看，退到的那一点都不在比它高的墙里

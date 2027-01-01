@@ -13,7 +13,7 @@ const CLOTH := preload("res://shaders/3d/town_cloth.gdshader")
 
 var frame := Transform3D.IDENTITY         ## 眼下在哪个坐标里搭
 var tier := 0                             ## 1：细碎，走远了不画
-var _bulk := {}                           ## [格x, 格z, 料, 投不投影, 远近档] -> SurfaceTool
+var _bulk := {}                           ## [格x, 格z, 料, 投不投影, 远近档, 哪几季] -> SurfaceTool
 var tris := 0
 var when: Array = []                      ## 眼下搭的只有哪几季才有（season_only），空着就一年到头都在
 var solids: Array = []                    ## 街上走不过去的东西：[正中 Vector3, 半宽 半深 Vector2, 朝哪, 多高]，给走路那边挡人用
@@ -124,10 +124,59 @@ func _dyed(m: ArrayMesh, col: Color) -> ArrayMesh:
 func _pour(key: String, mesh: Mesh, shadow: int) -> void:
 	if mesh == null or mesh.get_surface_count() == 0:
 		return
+	if key in CRUMBLY and tier == 0:
+		var two := _sift(mesh)
+		_lay(key, two[0], shadow, 0)
+		_lay("c", two[1], 0, 2)      # 这么小看不出亮不亮，都并进哑的那一份
+	else:
+		_lay(key, mesh, shadow, 1 if REACH.has(key) or tier > 0 else 0)
+
+
+const CRUMBLY := ["c", "enamel", "shiny"]   ## 货架上的瓶瓶罐罐、桌腿、把手都在这几样料里
+const CRUMB := 0.35                         ## 三角形最长的边不到这么长（米）算碎的：不投影，离远了不画
+const CRUMB_END := 50.0                     ## 五十米外一拃长的东西只有几个像素
+
+## 把一批面分成 [大的, 碎的]
+func _sift(mesh: Mesh) -> Array:
+	var arr := mesh.surface_get_arrays(0)
+	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var ix := PackedInt32Array()
+	if arr[Mesh.ARRAY_INDEX] != null:
+		ix = arr[Mesh.ARRAY_INDEX]
+	if ix.is_empty():
+		ix.resize(v.size())
+		for i in v.size():
+			ix[i] = i
+	var big := PackedInt32Array()
+	var small_ := PackedInt32Array()
+	var lim := CRUMB * CRUMB
+	for i in range(0, ix.size(), 3):
+		var a := v[ix[i]]
+		var b2 := v[ix[i + 1]]
+		var c := v[ix[i + 2]]
+		if a.distance_squared_to(b2) < lim and b2.distance_squared_to(c) < lim and c.distance_squared_to(a) < lim:
+			small_.append_array([ix[i], ix[i + 1], ix[i + 2]])
+		else:
+			big.append_array([ix[i], ix[i + 1], ix[i + 2]])
+	var out: Array = []      # 一律带索引：有的带有的不带，SurfaceTool 并到一起会悄悄丢面
+	for part: PackedInt32Array in [big, small_]:
+		if part.is_empty():
+			out.append(null)
+			continue
+		arr[Mesh.ARRAY_INDEX] = part
+		var m := ArrayMesh.new()
+		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		out.append(m)
+	return out
+
+
+## far：0 一直画，1 小东西（格子也小），2 碎的
+func _lay(key: String, mesh: Mesh, shadow: int, far: int) -> void:
+	if mesh == null:
+		return
 	var c := frame * mesh.get_aabb().get_center()
-	var far := REACH.has(key) or tier > 0
-	var cell := FINE if far else CELL
-	var id := [floori(c.x / cell), floori(c.z / cell), key, shadow, 1 if far else 0, ",".join(PackedStringArray(when))]
+	var cell := FINE if far == 1 else CELL
+	var id := [floori(c.x / cell), floori(c.z / cell), key, shadow, far, ",".join(PackedStringArray(when))]
 	if not _bulk.has(id):
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -198,7 +247,7 @@ func _pour_touch() -> void:
 func flush() -> void:
 	var cells := {}
 	for id: Array in _bulk:
-		var cell := Vector2i(id[0], id[1]) if id[4] == 0 else Vector2i(floori(id[0] * FINE / CELL), floori(id[1] * FINE / CELL))
+		var cell := Vector2i(id[0], id[1]) if id[4] != 1 else Vector2i(floori(id[0] * FINE / CELL), floori(id[1] * FINE / CELL))
 		if not cells.has(cell):
 			var n := Node3D.new()
 			n.name = "cell_%d_%d" % [cell.x, cell.y]
@@ -214,6 +263,8 @@ func flush() -> void:
 		mi.cast_shadow = [GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, GeometryInstance3D.SHADOW_CASTING_SETTING_ON, GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY][id[3]]
 		if id[4] == 1:
 			mi.visibility_range_end = float(REACH.get(id[2], SHY)) + FINE * 0.7
+		elif id[4] == 2:
+			mi.visibility_range_end = CRUMB_END
 		elif str(id[2]).begins_with("props"):      # 车、箱子、桌椅：隔着大半条街就看不出来了
 			mi.visibility_range_end = 48.0
 		(cells[cell] as Node3D).add_child(mi)

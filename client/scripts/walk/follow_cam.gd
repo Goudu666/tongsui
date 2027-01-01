@@ -12,6 +12,8 @@ const CLEAR := 0.75               ## 镜头底下至少空这么高：身后是�
 const HOLD := 1.4                 ## 人松手以后多久再接着跟（秒）
 const SHOULDER := 0.38            ## 往旁边偏一点，人不挡住要去的地方、不盖住远处的高地标
 const CRAMPED := 2.0              ## 站住做事的时候，身后不到这么些米就往宽敞的那边转
+const SPIN := 1.3                 ## 有人、有树干挡在当中，让开时最快一秒转多少
+const LET := 0.12                 ## 人有半米宽，盖住这么一点边不算挡
 const FEEL := [0.0, 0.35, -0.35, 0.75, -0.75]
 
 var yaw := 0.0                    ## 镜头朝哪
@@ -21,6 +23,8 @@ var away := 1.0                   ## 远近倍数（菜单里调）
 var pull := 1.0                   ## 这会儿拉近到几成
 var close := false                ## 贴得太近，人先不画
 var fixed := {}                   ## 不跟人，停在一处看（栏杆那一处）：{eye, at}
+var boxed := false                 ## 人在地铁车厢里：横着站也转到顺着车厢看
+var posts: Array = []             ## 街上的树干、灯杆：[脚下, 多粗（半径）]，walk.gd 换块的时候给
 var turned := 0.0                 ## 上一秒自己转了多少（量「急转」用）
 var _free := 9.0
 var _ball := SphereShape3D.new()
@@ -31,6 +35,9 @@ var _rise := 0.0                  ## 底下不够高，垫上来多少
 var _d := 3.4
 var _side := 1.0                  ## 肩膀那一点偏移用几成：偏过去正好顶着墙根、桌角就收回来
 var _long := 3.4                  ## 这会儿打算退多远：平时就是 _d，抬高了看短一点
+var _spin := 0.0                  ## 这会儿为了让开转得多快
+var _dodge := false               ## 正在让
+var _goal := INF                  ## 认准了往哪个方向让
 var _aim := INF                   ## 做事的时候要转到哪个方向；INF 是不用转
 
 
@@ -72,10 +79,67 @@ func settle(w: Node3D, aside := false) -> void:
 	pull = best
 
 
-var boxed := false                 ## 人在地铁车厢里：横着站也转到顺着车厢看
+## 挡在镜头和人当中的让开：TA 站过来了、人站到树后头了，就绕着人转到看得见的那一边。ta 是 TA 在哪，没有就 INF
+## 树干只在站住以后才让：走着的时候一晃就过去了，每棵都让就晃
+func _clear_view(w: Node3D, body: Vector3, ta: Vector3, space: PhysicsDirectSpaceState3D, delta: float) -> void:
+	var things: Array = []          # [在我哪边（平面上）, 半径]
+	var reach := _long + 0.3
+	if ta.is_finite() and absf(ta.y - body.y) < 1.2:
+		things.append([Vector2(ta.x - body.x, ta.z - body.z), 0.34])
+	if w.pace < 0.4:
+		for q: Array in posts:
+			var to := Vector2(q[0].x - body.x, q[0].z - body.z)
+			if to.length() < reach:
+				things.append([to, q[1]])
+	var turn := 0.0
+	var now := _long * pull
+	var over := _bar(things, yaw, now, 0.75)
+	# 让开了一点就停，会停在半道上：转起来以后要让干净才算完。让树干顶着的时候，还得转到退得出去
+	_dodge = _free > HOLD and auto > 0.0 and _aim == INF and (over > (-0.05 if _dodge else LET) or now < 1.2 and over > -0.35)
+	if _dodge:
+		var hub := body + Vector3.UP * _h
+		var ok := minf(1.6, now * 0.7) if now > 1.2 else now + 0.5
+		# 认准了一个方向就转到底，那边也挡上了才另找，不来回摆
+		if _goal == INF or not _clear(things, hub, _goal, ok * 0.8, space):
+			_goal = INF
+			for k in range(1, 30):
+				var at := yaw + ceilf(k * 0.5) * 0.1 * (1.0 if k % 2 else -1.0)
+				if _clear(things, hub, at, ok, space):
+					_goal = at
+					break
+		if _goal != INF:
+			turn = clampf(angle_difference(yaw, _goal) * 3.5, -SPIN, SPIN) * (0.6 if w.pace > 0.4 else 1.0)
+	else:
+		_goal = INF
+	_spin = lerpf(_spin, turn, 1.0 - exp(-delta * 7.0))
+	if absf(_spin) > 0.002:
+		yaw = wrapf(yaw + _spin * delta, -PI, PI)
 
 
-func track(w: Node3D, delta: float, held := false) -> void:
+## 转到那个方向看得见人、也退得开
+func _clear(things: Array, hub: Vector3, at: float, ok: float, space: PhysicsDirectSpaceState3D) -> bool:
+	if _bar(things, at, _long) > -0.08:
+		return false
+	var room := _sweep(space, hub, _back(at, pitch) * _d) * _d
+	return room > ok and _bar(things, at, room) <= -0.08
+
+
+## 从这个方向、退 far_ 这么远看过去，最挡的那一样盖住人多少（米，人有半米宽），让开了就是负的。镜头偏在肩膀那边，看人的线是斜的。
+## 有的树干撞得着，镜头是被它顶到人跟前来的：镜头后头 more 米以内的也算，按镜头本来要退的那么远量
+func _bar(things: Array, at: float, far_: float, more := 0.0) -> float:
+	var back := Vector2(-sin(at), -cos(at))
+	var right := Vector2(-cos(at), sin(at))
+	var worst := -1.0
+	for q: Array in things:
+		var s := (q[0] as Vector2).dot(back)
+		if s > 0.35 and s < far_ + more:
+			var t := s / (far_ if s < far_ else maxf(_long, s))
+			var line := SHOULDER * _side * t
+			worst = maxf(worst, (float(q[1]) - absf((q[0] as Vector2).dot(right) - line)) / maxf(1.0 - t, 0.15) + 0.26)
+	return worst
+
+
+func track(w: Node3D, delta: float, held := false, ta := Vector3.INF) -> void:
 	if not fixed.is_empty():
 		look_at_from_position(fixed.eye, fixed.at, Vector3.UP)
 		close = false
@@ -105,6 +169,7 @@ func track(w: Node3D, delta: float, held := false) -> void:
 		var right := float(room[2]) + float(room[4])
 		if absf(left - right) > 0.12:
 			yaw += (1.0 if left > right else -1.0) * 1.2 * (1.0 - float(room[0])) * delta
+	_clear_view(w, body, ta, space, delta)
 	yaw = wrapf(yaw, -PI, PI)
 	turned = absf(angle_difference(before, yaw)) / maxf(delta, 0.001)
 	# 肩膀那一点偏移也得先看看有没有墙

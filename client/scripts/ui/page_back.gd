@@ -24,6 +24,8 @@ var word := ""
 var tone := P.QING  ## 那枚印、那道边用谁的颜色
 var who: Cutin
 var pile: PhotoPile
+var tags: Control    ## 人脚底下的名牌：叫什么、是谁（people 里写了 tag 的才有）
+var _named: Array = []
 var _t := 0.0
 var _tex: Texture2D
 
@@ -33,6 +35,11 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	who = Cutin.new()
 	add_child(who)
+	tags = Control.new()
+	tags.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	tags.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tags.draw.connect(_draw_tags)
+	add_child(tags)
 	pile = PhotoPile.new()
 	pile.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	pile.visible = false
@@ -51,6 +58,8 @@ func play(p_look: String, p_word := "", people: Array = [], photos: Array = []) 
 		_t = 0.0
 		set_process(true)
 	who.play(people if Cutin.ok() else [], again)
+	_named = people.filter(func(w: Dictionary) -> bool: return w.has("tag"))
+	tags.queue_redraw()
 	pile.left = edge()
 	pile.play(photos)
 	queue_redraw()
@@ -148,6 +157,20 @@ static func torn_sheet(c: CanvasItem, x: float) -> void:
 	Paper.fill(ci, face, P.PAPER)
 	grid(c, Rect2(0, 0, x - 8.0, h))
 	c.draw_polyline(edge_pts, P.INK, 2.6, true)
+
+
+## 名牌：自己颜色的一条纸，大字是名字，小字是谁
+func _draw_tags() -> void:
+	for w: Dictionary in _named:
+		var f := P.display()
+		var name_w := f.get_string_size(str(w.tag), HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_H).x
+		var note_w := P.font().get_string_size(str(w.note), HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_LABEL).x
+		var box := Vector2(maxf(name_w, note_w) + 48.0, 118.0)
+		var r := Rect2(Vector2(clampf(size.x * float(w.at) - box.x / 2.0, edge() + 12.0, size.x - box.x - Kit.safe_sides(self).y - 20.0), size.y - box.y - 44.0), box)
+		Paper.sheet(tags.get_canvas_item(), r, P.PAPER_HI, P.INK, P.role_color(str(w.role)), Vector2(6, 7), 3.0)
+		var mid := r.get_center().x
+		tags.draw_string(f, Vector2(mid - name_w / 2.0, r.position.y + 56.0), str(w.tag), HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_H, P.role_color(str(w.role)))
+		tags.draw_string(P.font(), Vector2(mid - note_w / 2.0, r.position.y + 98.0), str(w.note), HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_LABEL, P.INK)
 
 
 func _word(text: String, mid: Vector2, fs: int, color: Color) -> void:

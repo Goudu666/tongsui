@@ -1,6 +1,7 @@
 extends Control
 ## 地图：全城一张纸，去过的块印上颜色，点它的牌子就到；没去过的只有铅笔线，点了自己走过去，或者到车站坐车去。
 ## 走到站牌、地铁口、码头跟前再打开，牌子就换成「坐到哪儿」。两个人在哪儿都画着。
+## 富贵人家的车随叫随到（lift "car"）：没去过的块也送，图上点着小点的地方点哪儿停哪儿。穷人家的孩子会抄近路（"lane"）：隔壁那块没去过也钻得到。
 ## 图上的尺寸全照城图（data/walk/plan.json）；哪几块铺好了听 map.gd 的 LAID。
 
 const P := preload("res://scripts/ui/palette.gd")
@@ -13,6 +14,7 @@ signal shut
 const INKS := {"hepan": P.QING, "xuexiao": P.LAMP, "yangfang": P.MEI, "zhongxin": P.OVERLAP, "zaoshi": P.LAMP, "laochang": P.INK_MID, "dayuan": P.QING, "gongyuan": P.QING, "xiaoqu": P.OVERLAP, "daxue": P.LAMP, "leyuan": P.MEI, "dongwuyuan": P.QING}
 const HOW := {"公交": "坐公交", "地铁": "坐地铁", "渡船": "坐渡船"}
 const PLATE := 54.0                                ## 牌子多高
+const REACH := 48.0                                ## 手指点在小点旁边多远还算点着了
 
 var been := []                    ## 去过哪几块
 var at_station := {}              ## 站在哪个站打开的；空的就是随手翻的地图
@@ -20,6 +22,7 @@ var year := 1990
 var me := {"at": Vector2.ZERO, "face": 0.0, "col": P.QING, "name": "我"}
 var notes: Array = []             ## 今天哪儿有事（notes.gd 的 list）
 var ta := {}                      ## 同样几样；TA 不在了就是空的
+var lift := ""                    ## 我会哪一种（规则的 liftKind）：car 家里有车 / lane 会抄近路 / 空
 var plates := []                  ## [块, 框, 什么样：here 在这儿 / go 点了就到 / walk 走着去 / wait 去不了, 底下那句]
 var _k := 5.0
 var _o := Vector2.ZERO
@@ -128,10 +131,39 @@ func state(id: String) -> Array:
 	if not at_station.is_empty():
 		var s := _stop_in(id)
 		return ["go", "%s，坐到%s" % [HOW[s["方式"]], s["名"]], s] if not s.is_empty() else ["wait", "这趟不到", {}]
+	if lift == "car":
+		return ["go", "叫车，直接到", stop_at(id, "车")]
 	if id in been:
 		var all := stations(id, year)
 		return ["go", "点一下就到", all[0] if not all.is_empty() else {"块": id, "名": Map.AREAS[id]["名"], "x": px_mid(id).x, "y": px_mid(id).y, "方式": ""}]
+	if lift == "lane" and Map.toward(id).get("to", "") == id:
+		return ["go", "抄近路，钻过去", stop_at(id, "近路")]
 	return ["walk", "还没去过，走过去", {}] if not Map.toward(id).is_empty() else ["wait", "坐车才到", {}]
+
+
+## 不从车站走的到法：落在那一块叫得出名字的地方，或者图上点的那一处
+static func stop_at(id: String, by: String, place := {}) -> Dictionary:
+	var at := Vector2(place.x, place.y) if not place.is_empty() else heart(id)
+	return {"块": id, "名": place.get("名", Map.AREAS[id]["名"]), "x": at.x, "y": at.y, "方式": by}
+
+
+## 车停得到的地方：铺好了的块里，外头叫得出名字的每一处
+static func doors() -> Array:
+	return (Map.plan["地点"] as Array).filter(func(q: Dictionary) -> bool: return q["里外"] == "外" and laid(q["块"]))
+
+
+## 图上这一点跟前、车停得到的那一处；没有是空的
+func door_at(p: Vector2) -> Dictionary:
+	if lift != "car" or not at_station.is_empty():
+		return {}
+	var best := {}
+	var least := REACH
+	for q: Dictionary in doors():
+		var d := px(Vector2(q.x, q.y)).distance_to(p)
+		if d < least:
+			least = d
+			best = q
+	return best
 
 
 ## 一块的正中：它那几个点的平均
@@ -181,6 +213,10 @@ func _gui_input(e: InputEvent) -> void:
 		if (q[1] as Rect2).grow(10.0).has_point(e.position):
 			tap(q[0])
 			return
+	var door := door_at(e.position)
+	if not door.is_empty():
+		go.emit(door["块"], stop_at(door["块"], "车", door))
+		close()
 
 
 ## 点了哪一块的牌子
@@ -207,12 +243,22 @@ func _draw() -> void:
 		for s: Dictionary in stations(id, year):
 			if laid(id) and s["方式"] != "地铁":
 				_mark(px(Vector2(s.x, s.y)), "船" if s["方式"] == "渡船" else "车", P.INK)
+	if lift == "car" and at_station.is_empty():
+		for q: Dictionary in doors():
+			draw_circle(px(Vector2(q.x, q.y)), 8.0, P.INK)
+			draw_circle(px(Vector2(q.x, q.y)), 5.5, P.MEI)
 	var safe := Kit.safe_sides(self)
 	var title: String = "地图" if at_station.is_empty() else "%s · %s" % [at_station["名"], HOW[at_station["方式"]]]
 	draw_string(P.serif(), Vector2(safe.x + 48, 92), title, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_HERO, P.INK)
-	draw_string(P.font(), Vector2(safe.x + 50, 136), "去过的，点牌子就到" if at_station.is_empty() else "点牌子，坐到那儿", HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_LABEL, P.INK_MID)
+	draw_string(P.font(), Vector2(safe.x + 50, 136), _how(), HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_LABEL, P.INK_MID)
 	for q: Array in plates:
 		_plate(q)
+
+
+func _how() -> String:
+	if not at_station.is_empty():
+		return "点牌子，坐到那儿"
+	return {"car": "家里的车等着，点到哪儿送到哪儿", "lane": "去过的点牌子就到，隔壁的抄近路也到"}.get(lift, "去过的，点牌子就到")
 
 
 func _plate(q: Array) -> void:

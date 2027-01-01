@@ -367,9 +367,22 @@ func show_auto(sub: String) -> void:
 	set_action("mine", "我来", sub, false)
 
 
-## 「就这么过」：这一段不做正经事。TA 已经定了的话写一句，别让人干等
+## TA 定了没有，「就这么过」底下怎么说。没什么好说的是空的
+func pass_note() -> String:
+	# 一个人过：对门是电脑，日子停着等你（菜单上也这么写），不催
+	var alone: bool = m.solo_line or (m.net != null and m.net.is_local())
+	# 对门走了：服务器把空着的那一头算作定了（worldReady），这里不能跟着写「TA 定了」
+	var gone: bool = m.partner_gone(m._dict(m.last_world.get("actors")), m.my_role, m._other())
+	var due: String = "" if alone or gone else m.waits.slot_mine_text()
+	if due != "" or gone or not ready_of(m._other()):
+		return due
+	return ("" if m.world.free_walk else "TA 定了，不急") if alone else "TA 定了，在等你"
+
+
+## 「就这么过」：这一段不做正经事。TA 已经定了的话写一句，别让人干等。
+## 在城里不摆：左下角那颗「接着过」管着（pursuit/free_ui.gd），两颗名字不一样的按钮分不清
 func set_slot_btn() -> void:
-	if m.offline_preview or m.world.me() == null or not m.world.me().visible:
+	if m.world.free_walk or m.offline_preview or m.world.me() == null or not m.world.me().visible:
 		m.slot_btn.visible = false
 		return
 	m.slot_glyph.kind = "play" if m.focus.lent() else "pause"
@@ -380,12 +393,8 @@ func set_slot_btn() -> void:
 		m.slot_btn.visible = true
 		return
 	m.slot_title.text = "就这么过"
-	# 一个人过：对门是电脑，日子停着等你（菜单上也这么写），不催
-	var alone: bool = m.solo_line or (m.net != null and m.net.is_local())
-	# 对门走了：服务器把空着的那一头算作定了（worldReady），这里不能跟着写「TA 定了」
-	var gone: bool = m.partner_gone(m._dict(m.last_world.get("actors")), m.my_role, m._other())
-	var due: String = "" if alone or gone else m.waits.slot_mine_text()
-	m.slot_sub.text = due if due != "" else ("TA 定了，不急" if alone else "TA 定了，在等你") if ready_of(m._other()) and not gone else "这一段歇着"
+	var note := pass_note()
+	m.slot_sub.text = note if note != "" else "这一段歇着"
 	m.slot_btn.visible = true
 
 

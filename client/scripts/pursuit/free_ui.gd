@@ -101,6 +101,8 @@ var _tells: Array = []              ## 等着落下来的小纸条 [写什么, �
 var _tell_at := 0.0
 var _sent := -10.0                  ## 上回点了什么：点出来的回话不排队
 var _told := false                 ## 头一回停下来说一声岁数不走
+var _going := -1                   ## 在城里按了「接着过」，还差把这一段也定下来：按的时候是第几天，-1 是没有
+var _gone := false                 ## 岁数已经接着走了
 
 
 func _init(main: Node) -> void:
@@ -163,6 +165,7 @@ func reset() -> void:
 	_tells = []
 	_ask_sig = ""
 	_was_on = false
+	_going = -1
 	_visit = -1
 	if is_instance_valid(_shown):
 		_shown.queue_free()
@@ -348,7 +351,7 @@ func _enter() -> void:
 		_k[r] = int(state.who[r].get("k", 0))  # 刚进来：以前那几轮别再飘一遍
 	if not _told:
 		_told = true
-		m._toast("岁数停在这儿了。做多久都行，想接着往前过，按左下角")
+		m._toast("做多久都行，岁数停在这儿等你。想往下过，按左下角" if m.world != null and m.world.free_walk else "岁数停在这儿了。做多久都行，想接着往前过，按左下角")
 
 
 func _leave() -> void:
@@ -659,8 +662,59 @@ func _on_stop() -> void:
 
 
 func _on_go() -> void:
-	_send({"go": true})
 	m.juice.cue("page", -6.0)
+	if not on():  # 在城里只有这一颗：岁数走着的时候，它就是「这一段就这么过」
+		m.dock.on_slot_pressed()
+		return
+	if m.world != null and m.world.free_walk:
+		_going = int(m.life.get("turn", 0))
+		_gone = false
+	_send({"go": true})
+
+
+## 在城里按一下「接着过」，日子就真往下走：岁数接上以后，这一段也替人定了。这一段该上学上班、还赶得上的不替，留给人自己去
+func _carry() -> void:
+	if _going < 0:
+		return
+	if on():
+		if _gone or not T.dict(state.get("ask")).is_empty() and str(state.ask.get("by", "")) != str(m.my_role):
+			_going = -1
+		return
+	_gone = true
+	if _going != int(m.life.get("turn", 0)) or m.focus.auto() or _duty(int(m.last_world.get("slot", 0))) != "":
+		_going = -1
+	elif can_pass() and float(m.last_world.get("minute", 0)) < float(m.world.SLOTS[int(m.last_world.get("slot", 0))][1]):  # 钟已经过了的那几段服务器自己翻过去
+		_going = -1
+		m.dock.on_slot_pressed()
+
+
+## 在城里、这一段等着我拿主意
+func can_pass() -> bool:
+	return m.world.free_walk and not on() and not m.offline_preview and Unveil.of(m) == Unveil.ALL and not m.after.on \
+		and not m.cinema.hiding() and not m.aside.showing() and not m.modal.visible and not m.screen.visible and not m.focus.auto() \
+		and m.world.me() != null and m.world.me().visible and m.dock.slot_state() == "open"
+
+
+## 第 i 段该去上的学、上的班，没有、或者这一段还不用去是空的
+func _duty(i: int) -> String:
+	var d: Dictionary = m.world.my_duty()
+	return str(d.get("label", "")).get_slice("，", 0) if T.list(d.get("slots")).any(func(k: Variant) -> bool: return int(k) == i) else ""
+
+
+## 城里那颗「接着过」底下那行：按下去到什么时候
+func _next() -> String:
+	var at := minute() if on() else float(m.last_world.get("minute", 390))
+	if on() and int(state.day) > 1:
+		return "%d 岁的日子还在等你" % _age()
+	var i: int = m.world.slot_at(at)
+	var to := "到明天" if i >= m.world.SLOTS.size() - 1 else "到" + str(m.world.SLOTS[i + 1][2])
+	var duty := _duty(i)
+	if on():
+		return duty + "还赶得上" if duty != "" else to
+	if m.focus.lent():
+		return "交给它去过"
+	var due: String = m.dock.pass_note()
+	return due if due != "" else ("不%s，%s" % [duty, to] if duty != "" else to)
 
 
 ## 入口摆不摆：在河畔里、认得 51、这个岁数有得挑、眼前没有别的事
@@ -682,7 +736,8 @@ func _process(delta: float) -> void:
 	if live and state.has("roam"):
 		_snap_here(delta)
 	var town: bool = m.world.free_walk      # 能走的城里，做什么、停不停都在东西跟前点（walk/deeds/），这边只留「接着往前过」
-	go_key.visible = live
+	_carry()
+	go_key.visible = live or can_pass()
 	for c in [strip, stop_key, swap_key, speeds]:
 		c.visible = live and not town
 	swap_key.visible = swap_key.visible and first.open("swap")
@@ -704,6 +759,8 @@ func _process(delta: float) -> void:
 		_shown.position = _shown.position.lerp(_low_mid(_shown.size), minf(1.0, delta * 14.0))
 	if live:
 		_lay(delta)
+	if go_key.visible and town:
+		_lay_go()
 	if not live or town:
 		for c in [making, later] + notes:
 			c.visible = false
@@ -715,7 +772,7 @@ func _process(delta: float) -> void:
 func _lay_entry() -> void:
 	var inset := Kit.safe_sides(self)
 	entry.size = ENTRY
-	entry.position = Vector2(SIDE + inset.x, size.y - BOTTOM - ENTRY.y)
+	entry.position = Vector2(SIDE + inset.x + (KEY.x + 40.0 + GAP if m.world.free_walk else 0.0), size.y - BOTTOM - ENTRY.y)  # 城里左下角是「接着过」，它让到旁边
 	var want := str(state.get("want", ""))
 	if want == str(m.my_role):
 		entry.put("想做点什么", "手上这件完了就去", _color(), "paper")
@@ -859,16 +916,24 @@ func _lay(delta: float) -> void:
 	swap_key.size = KEY
 	swap_key.position = Vector2(stop_key.position.x - GAP - KEY.x, y)
 	swap_key.put("换一样", "手上的会留着", _color(), "paper")
-	go_key.size = Vector2(KEY.x + 40.0, KEY.y)
-	go_key.position = Vector2(SIDE + inset.x, y)
-	var waiting := str(T.dict(state.get("ask")).get("by", "")) == str(m.my_role)
-	go_key.put("接着往前过", "在等%s" % _name() if waiting else _ahead(), _color(), "paper")
-	go_key.disabled = waiting
+	if not m.world.free_walk:
+		_lay_go()
 	speeds.position = Vector2(right - speeds.size.x, y - GAP - speeds.size.y)
 	if speeds.now != int(state.get("spd", 3)) or speeds.color != _color():
 		speeds.now = int(state.get("spd", 3))
 		speeds.color = _color()
 		speeds.queue_redraw()
+
+
+## 左下角那颗。在城里从头到尾只有它管日子往不往下走，停着、走着都在这一处、叫这一个名
+func _lay_go() -> void:
+	var inset := Kit.safe_sides(self)
+	go_key.size = Vector2(KEY.x + 40.0, KEY.y)
+	go_key.position = Vector2(SIDE + inset.x, size.y - BOTTOM - KEY.y)
+	var waiting := str(T.dict(state.get("ask")).get("by", "")) == str(m.my_role)
+	var town: bool = m.world.free_walk
+	go_key.put("接着过" if town else "接着往前过", "在等%s" % _name() if waiting else (_next() if town else _ahead()), _color(), "paper")
+	go_key.disabled = waiting
 
 
 ## 头上冒的那句。隔着图的不画

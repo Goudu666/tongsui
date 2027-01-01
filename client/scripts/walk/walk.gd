@@ -8,7 +8,7 @@ const City := preload("res://scripts/walk/city.gd")
 const Walker := preload("res://scripts/walk/walker.gd")
 const Cam := preload("res://scripts/walk/follow_cam.gd")
 const CityMap := preload("res://scripts/walk/city_map.gd")
-const RIDES := {"公交": "res://audio/sfx/act_bus.ogg", "地铁": "res://audio/sfx/work_train.ogg", "渡船": "res://audio/sfx/act_bus.ogg"}
+const RIDES := {"公交": "res://audio/sfx/act_bus.ogg", "地铁": "res://audio/sfx/work_train.ogg", "渡船": "res://audio/sfx/act_bus.ogg", "车": "res://audio/sfx/act_ignition.ogg", "近路": "res://audio/sfx/act_hop.ogg"}
 const Below := preload("res://scripts/walk/below.gd")
 const Notes := preload("res://scripts/walk/notes.gd")
 const LifeTime := preload("res://scripts/ui/life_time.gd")
@@ -311,7 +311,7 @@ func travel(to: String, at: Vector2, face: float, how := "") -> void:
 	me.rest()
 	_pilot.stop()
 	hud.ride = how
-	var along := _along()
+	var along := _along() or how == "车" and _picked()
 	await _shut_eyes(1.0)
 	var turned := to == Map.area and stale()
 	var risen := below != null
@@ -380,6 +380,11 @@ func travel(to: String, at: Vector2, face: float, how := "") -> void:
 ## TA 这会儿跟不跟着我过：牵着，或者陪着的那个就在跟前
 func _along() -> bool:
 	return ta.visible and ta_here() and (_held() > 0 or ta_goal.is_empty() and not real() and opts.mate == 0 and me.position.distance_to(ta.position) < 9.0)
+
+
+## 家里的车先拐去接 TA：电脑陪着的、手上没事的那个，在哪儿都接得上
+func _picked() -> bool:
+	return rules != null and not real() and ta_goal.is_empty() and opts.mate == 0 and bool(rules.person(ta.role).get("alive", true))
 
 
 ## 眼下这条街收起来（留着，往回走不用等）；在站里就是把站收起来
@@ -537,6 +542,7 @@ func open_map(station := {}) -> void:
 	map_page.been = been()
 	map_page.year = year()
 	map_page.at_station = station
+	map_page.lift = lift()
 	map_page.notes = notes.list
 	map_page.me = {"at": me_at(), "face": me.face, "col": P.role_color(me.role), "name": _name(me.role)}
 	if rules == null and ta.visible or rules != null and (not rules.person(ta.role).has("alive") or bool(rules.person(ta.role).alive)):
@@ -553,6 +559,13 @@ func open_map(station := {}) -> void:
 	map_page.tree_exited.connect(layer.queue_free)
 
 
+## 我会哪一种不花时间的走法（规则的 liftKind）：car 家里有车，lane 会抄近路，都不会是空的
+func lift() -> String:
+	var v: Variant = rules.world.get("lift") if rules != null else null
+	var can: Variant = v.get("can") if v is Dictionary else null
+	return str(can[me.role]) if can is Dictionary and can.get(me.role) is String else ""
+
+
 func _name(r: String) -> String:
 	return str(rules.names.get(r, NAMES[r])) if rules != null else NAMES[r]
 
@@ -566,7 +579,9 @@ func _go_from_map(id: String, station: Dictionary) -> void:
 		walk_to(CityMap.heart(id))
 		return
 	var land: Array = Map.out_of(station) if station.has("朝") else Below.spot(id, "", Vector2(station.x, station.y))      # 地铁从口子里出来；别的下车站在路当中，脸朝这条路长的那一头
-	travel(id, land[0], land[1], str(station["方式"]))
+	await travel(id, land[0], land[1], str(station["方式"]))
+	if station["方式"] == "车":
+		hud.toast(str(station["名"]))
 
 
 ## 正黑着换块
@@ -1268,7 +1283,8 @@ func _process(delta: float) -> void:
 		return
 	_show_ta()
 	cam.boxed = below != null and below.metro.deep_in(me.position)
-	cam.track(me, delta, hud.turning)
+	cam.posts = street.posts if below == null else []
+	cam.track(me, delta, hud.turning, ta.fig.position if ta.visible else Vector3.INF)
 	me.fig.visible = not cam.close
 	for n: Node3D in [me.fig, ta.fig] + folk.figs() + crowd.people:
 		_thin(n)

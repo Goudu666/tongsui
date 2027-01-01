@@ -85,6 +85,15 @@ func _run() -> void:
 	world(on)
 	check(ui.auto() and main.world.led and ui._tag_text() == Card.name_of(Card.find(content, "study"), ui._stage()), "照着过：%s" % ui._tag_text())
 	check(ui.sub_text().contains("+12%"), ui.sub_text())
+	# 走着玩的城：日子照着过，脚还归人，点地面也不算要回来
+	main.world.free_walk = true
+	world(on)
+	check(ui.auto() and main.world.drift and not main.world.led, "在城里：日子自己过，不领着人走")
+	tap(Vector2(900, 500))
+	check(sent({"mine": true}) == 0 and ui.auto(), "在城里点地面接着逛，不把这一段要回来")
+	main.world.free_walk = false
+	world(on)
+	check(main.world.led and not main.world.drift, "横版照旧")
 	tap(Vector2(900, 500))
 	check(sent({"mine": true}) == 1 and not ui.auto() and not main.world.led, "点地面，这一段归我")
 	world(on)

@@ -845,6 +845,14 @@ function palDecide(pal: PalState, s: LifeState, c: Content): PalPlan {
   // 3. 命运今天准备的事：过去看看
   var fated = palToFate(pal, s, c, { id: w.fate.mirror, pair: true }) || palToFate(pal, s, c, { id: w.fate[role], pair: false });
   if (fated) return fated;
+  // 能走的城里，你已经站在两个人的由头跟前了：TA 过来，不然纸签亮着、人到了，什么也碰不上
+  var ya0 = w.actors[lifeOther(role)];
+  if (!pal.auto && ya0 && ya0.c && !ya0.asleep) {
+    var spot0 = cityZone(c, ya0);
+    var met = spot0 ? cueHints(s, c).filter(function (h) { return !h.lack && !h.role && h.ev.cue!.at.indexOf(spot0!) >= 0; })[0] : null;
+    var toYou = met ? palToFate(pal, s, c, { id: met.ev.id, pair: true, at: spot0! }) : null;
+    if (toYou) return toYou;
+  }
   var far = palReach(s, c, role, a);
   // 4. 过日子
   var quick = function (aid: string) { return palNearest(palSpots(s, c, role, function (act) { return act.id === aid; }), far); };

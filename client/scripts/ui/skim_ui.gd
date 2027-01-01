@@ -55,8 +55,9 @@ func reset() -> void:
 
 func on_world(data: Dictionary) -> void:
 	on = bool(data.get("skim", false))
+	var street: bool = m.world != null and m.world.free_walk      # 在城里走着玩：人不跟着日子换地方，不扫、不落地点牌，只摞相片
 	if m.world != null:
-		m.world.lag = COVER if on else 0.0
+		m.world.lag = COVER if on and not street else 0.0
 	var me := _d(_d(data.get("actors")).get(str(m.my_role)))
 	if me.is_empty():
 		_at = Vector2.INF
@@ -68,6 +69,8 @@ func on_world(data: Dictionary) -> void:
 		_slot = -1
 		return
 	_day = int(m.life.get("turn", 0)) if m.life is Dictionary else -1
+	if street:
+		return
 	if jumped and _wipe < 0.0 and not _hidden():
 		_wipe = 0.0
 	var slot := int(data.get("slot", 0))

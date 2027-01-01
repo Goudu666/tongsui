@@ -10,6 +10,8 @@ const Walk := preload("res://scripts/walk/walk.gd")
 const Rules := preload("res://scripts/walk/rules.gd")
 const Map := preload("res://scripts/walk/map.gd")
 const TOP := 3.0                 ## 离地这么高算上了房顶（和 town.ts 的 TOWN_TOP 一个数）
+const STILL := 40.0              ## 日子自己过着，这么久没碰屏幕，才带着人去看它怎么过
+const CUT_REST := 6.0             ## 带着人看的时候，两刀之间至少隔这么久
 const CUT := 22.0                ## 日子自己过着，要去的地方比这还远就切过去
 const REPORT := 0.1              ## 隔多久报一回位置
 ## 街还没铺到的那些图，门先开在哪儿（城图上的点名）。铺到哪一处，那一处就照城图的「地点」来，不看这张表
@@ -29,6 +31,14 @@ var _min_shown := -1.0
 var _ta_at := Vector2.INF
 var _placed := false
 var _covered := false              ## 双人戏、相册把城整个盖着：不画
+var curtain := false:             ## 两个人正演着、正对着 TA 走完的那几天：小地图、摇杆、街上的字都收起来
+	set(v):
+		if v != curtain and city != null:
+			curtain = v
+			_bare(v)
+var _quiet := 0.0                 ## 多久没碰屏幕了
+var _since_cut := 99.0
+var _own := false                 ## 没碰上事的时候，脚是不是归自己
 var _ev := ""                     ## 正碰上的那件事
 var _pal := false                ## TA 是不是电脑陪着的
 
@@ -87,6 +97,8 @@ func _process(delta: float) -> void:
 	city.hold = not controllable
 	_dress()
 	_company()
+	_quiet = 0.0 if city.hud.stick.length() > 0.1 or not city.me.working.is_empty() and city.deeds != null and not city.deeds.now.is_empty() else _quiet + delta
+	_since_cut += delta
 	_led()
 	_here = place_at(city.me_at(), city.me.position.y) if city.below == null else {}
 	_enter_scene(scene_at(a.position.y))
@@ -99,8 +111,9 @@ func _process(delta: float) -> void:
 		var said := [_said_at(city.me), Map.area, weather.kind if weather != null and weather.kind != "" else "clear"]
 		if _pal:
 			said.append_array([_said_at(city.ta), city.ta_area()])
-		elif city.below != null:
-			said.append_array([[], "", city.below.say()])
+		else:
+			said.append_array([[], ""])
+		said.append_array([city.below.say() if city.below != null and not _pal else [], roaming()])
 		if said != _said:
 			_said = said
 			net.callv("send_city", said)
@@ -108,6 +121,16 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(_e: InputEvent) -> void:
 	pass
+
+
+func _input(e: InputEvent) -> void:
+	if e is InputEventScreenTouch or e is InputEventMouseButton or e is InputEventKey:
+		_quiet = 0.0
+
+
+## 日子照着心思自己过，人在街上接着逛：脚归我，日子不拽着我走
+func roaming() -> bool:
+	return drift and _quiet < STILL
 
 
 ## 报给规则的位置：在地铁站里就报那一站在街上的点
@@ -147,6 +170,7 @@ func _place() -> void:
 			w.jump(Map.to3(city.near_road(home) if Map.area_at(home) == Map.area else home))
 	city.ta_back()
 	city.cam.snap(city.me)
+	city.cam.settle(city.me)      # 家门口多半挨着墙、挨着摊子：从宽敞的那一侧看
 
 
 func _life_actor(r: String) -> Dictionary:
@@ -242,20 +266,20 @@ func _led() -> void:
 		return
 	var ev: Variant = rules.world.get("event")
 	var id := str(ev.get("eventId", "")) if ev is Dictionary and my_role in ev.get("roles", []) else ""
-	var fresh := id != "" and id != _ev
+	var fresh := id != "" and id != _ev and not _own      # 自己逛着碰上的：事就在脚底下，不用挪
 	_ev = id
+	if id == "":
+		_own = roaming() or _free()
 	if (city.followed() or _free()) and not fresh:
 		return      # 被牵着：脚跟着领路的那个，不归日子管
-	if led and city.hud.stick.length() > 0.3:
-		took.emit()
-		return
-	if not fresh and not led:
+	if not fresh and (roaming() or not led and not drift or city.below != null):
 		return
 	var to := _beside(_zone_of(Vector2(float(row.x), float(row.y))), my_role)
 	var far: float = city.me_at().distance_to(to)
-	if fresh and far > 8.0 or far > CUT:
+	if fresh and far > 8.0 or far > CUT and _since_cut > CUT_REST:
+		_since_cut = 0.0
 		city.cut(to, fresh)
-	elif far > 2.0 and not city.walking_to(to):
+	elif far > 2.0 and far <= CUT and not city.walking_to(to):
 		city.walk_to(to)
 
 
@@ -276,7 +300,7 @@ func _beside(at: Vector2, r: String) -> Vector2:
 func _busy(a: Node) -> void:
 	if city.deeds != null and (not city.deeds.now.is_empty() or not city.me.working.is_empty() and a.doing == ""):
 		return      # 点了城里的一样东西在做（deeds/），归那边管
-	var loop: String = "" if a.asleep else str(a.loop_name())
+	var loop: String = "" if a.asleep or roaming() else str(a.loop_name())
 	if a.doing != "" and loop != "" and str(city.me.working.get("loop", "")) != loop:
 		city.me.work(loop, city.me.position, city.me.face)
 	elif (a.doing == "" or loop == "") and not city.me.working.is_empty():
@@ -434,12 +458,17 @@ func on_foot() -> bool:
 ## 取景：摇杆、按钮都收起来，手指拖着转镜头
 func set_photo_mode(on: bool) -> void:
 	_taking_photo = on
-	city.hud.shut = on
-	city.hud.visible = not on
+	_bare(on)
 	for w: Node3D in [city.me, city.ta]:
 		if w.fig != null:
 			w.fig.portrait = on and photo_close      # 拍脸才换最细的网格
 	city.cam.away = 0.72 if on and photo_close else 1.0
+
+
+## 城里自己那几样（摇杆、小地图、街上的字）收起来
+func _bare(on: bool) -> void:
+	city.hud.shut = on
+	city.hud.visible = not on
 	if city.deeds != null and city.deeds.ui != null:
 		city.deeds.ui.visible = not on
 

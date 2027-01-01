@@ -17,6 +17,7 @@ on:
       - client/scenes/walk.tscn
       - client/scripts/walk/**
       - client/scripts/town3d/**
+      - client/scripts/metro3d/**
       - client/shaders/3d/greybox.gdshader
       - client/shaders/3d/town_*.gdshader
       - client/tests/roam_tour.*

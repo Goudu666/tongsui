@@ -51,6 +51,7 @@ func _scale() -> void:
 func _measure(f: Node3D, what: String, lv: float, place := {}) -> Dictionary:
 	f.place = place
 	f.skill = lv
+	f._t = 5.0      # 两档从同一刻量起：身子隔一阵自己晃一下，一档赶上一档没赶上，比的就不是架势了
 	_start(f, what)
 	f._everyday().pursuit._plan[what] = [[f.loop_t + 20.0, 1.0, Pursuit.DECK[what].keys()[0]]]
 	var sum := {"high": 0.0, "fore": 0.0, "wide": 0.0}

@@ -1,7 +1,7 @@
 extends SceneTree
 ## 全 3D 那片街的截图和账（docs/TOWN3D.md）。
 ##   xvfb-run -a godot --path client -s ../tools/shots/town.gd --resolution 1280x720 -- --spec=某.json --out=某目录 [--phone] [--bare] [--empty] [--count]
-## spec 是一张单子：{"minute": 600, "season": "summer", "weather": "", "shots": [{"name": , "at": [x, y], "yaw": 往东为正的度数, "who": "mei:childhood", "pitch": 5, "high": 米, "back": 米, "minute": , "to": [x, y]}]}
+## spec 是一张单子：{"area": "hepan", "minute": 600, "season": "summer", "weather": "", "shots": [{"name": , "at": [x, y], "yaw": 往东为正的度数, "who": "mei:childhood", "pitch": 5, "high": 米, "back": 米, "minute": , "to": [x, y]}]}
 ## 位置都用总平面图的坐标（y 往北）。写了 to 就朝那一点看。--bare 不放主角，--empty 不放街坊，--count 数哪种料多少面
 
 const Town := preload("res://scripts/town3d/town3d.gd")
@@ -34,6 +34,7 @@ func _run() -> void:
 	if OS.get_cmdline_user_args().has("--noocc"):
 		air.vp.use_occlusion_culling = false
 	var town := Town.new()
+	town.area = str(spec.get("area", "hepan"))
 	var t0 := Time.get_ticks_msec()
 	air.world.add_child(town)
 	air.town = town
@@ -94,7 +95,7 @@ func _run() -> void:
 		air.clock(float(s.get("minute", spec.get("minute", 600))), str(s.get("weather", spec.get("weather", ""))), spec.get("season", "") == "winter" and bool(spec.get("snow", false)))
 		town.near_lamps(me)
 		var high := float(s.get("high", 1.0 if kid else 1.75))
-		var back := town.room_for(me, -Vector3(sin(yaw), 0, -cos(yaw)), float(s.get("back", 3.4 if kid else 4.4)), high)
+		var back: float = town.room_for(me, -Vector3(sin(yaw), 0, -cos(yaw)), float(s.get("back", 3.4 if kid else 4.4)), high)
 		air.follow(me, yaw, deg_to_rad(float(s.get("pitch", 0.0))), high, back)
 		if crowd != null:
 			crowd.walk_to(0.02, me, air.cam.global_position)
@@ -117,9 +118,11 @@ func _run() -> void:
 	quit()
 
 
-## 这一眼里（不算墙挡掉的）哪种料、多远的吃面最多
+## 这一眼里（不算墙挡掉的）哪种料、多远的吃面最多（book_ 后头两位：远近档、高低层）
 func _who_eats(air: Node) -> void:
 	var by := {}
+	var sums := {}
+	var big: Array = []
 	var cam: Camera3D = air.cam
 	var planes := cam.get_frustum()
 	for m: MeshInstance3D in air.world.find_children("*", "MeshInstance3D", true, false):
@@ -145,16 +148,18 @@ func _who_eats(air: Node) -> void:
 			n += (ix as PackedInt32Array).size() / 3 if ix != null else (m.mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() / 3
 		var was: Array = by.get(k, [0, 0])
 		by[k] = [was[0] + n, was[1] + m.mesh.get_surface_count()]
-		if d > 60.0 and n > 3000:
-			print("COUNT     远处大件 %s %s 面 %d 看到 %d 米 在 %s" % [k, m.name, n, m.visibility_range_end, box.get_center().round()])
+		var kind := k.get_slice(" ", 0) + ("_" + str(m.name).get_slice("_", 1) if str(m.name).begins_with("book") else "")
+		big.append([n, "%s %.0f米 在 %s" % [m.name, d, box.get_center().round()]])
+		var all: Array = sums.get(kind, [0, 0])
+		sums[kind] = [all[0] + n, all[1] + m.mesh.get_surface_count()]
+	big.sort_custom(func(a: Array, c: Array) -> bool: return a[0] > c[0])
+	for q: Array in big.slice(0, 12):
+		print("COUNT     最大的 面 %d %s" % q)
 	var ks := by.keys()
 	ks.sort_custom(func(a: String, c: String) -> bool: return by[a][0] > by[c][0])
 	for k: String in ks.slice(0, 14):
 		print("COUNT   %s 面 %d 批 %d" % [k, by[k][0], by[k][1]])
-	var sums := {}
-	for k: String in by:
-		sums[k.get_slice(" ", 0)] = sums.get(k.get_slice(" ", 0), 0) + by[k][1]
 	var kinds := sums.keys()
-	kinds.sort_custom(func(a: String, c: String) -> bool: return sums[a] > sums[c])
-	for k: String in kinds.slice(0, 30):
-		print("COUNT   合计 %s 批 %d" % [k, sums[k]])
+	kinds.sort_custom(func(a: String, c: String) -> bool: return sums[a][0] > sums[c][0])
+	for k: String in kinds.slice(0, 12):
+		print("COUNT   合计 %s 面 %d 批 %d" % [k, sums[k][0], sums[k][1]])

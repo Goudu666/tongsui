@@ -21,7 +21,10 @@ on:
       - client/shaders/3d/town_*.gdshader
       - client/tests/roam_tour.*
       - client/tests/unit_box.gd
-      - client/scripts/net/rules_box.gd
+      - client/scripts/net/rules_*.gd
+      - client/scripts/world/world_view.gd
+      - server/src/**
+      - content/**
       - native/**
       - web/box.js
       - web/local.js
@@ -95,9 +98,9 @@ jobs:
           PRESET: AndroidWalk
           OUT_DIR: /tmp/apk
         run: |
-          sed -i -E 's|^architectures/arm64-v8a=.*|architectures/arm64-v8a=false|; s|^architectures/x86_64=.*|architectures/x86_64=true|; s|"res://scenes/walk.tscn"\)|"res://scenes/walk.tscn", "res://tests/roam_tour.tscn")|; s|^include_filter="scripts/walk/|include_filter="tests/roam_tour.*,scripts/walk/|; s|^exclude_filter="tests/\*, import/\*"|exclude_filter="import/*"|' client/export_presets.cfg
-          sed -i -E 's|^run/main_scene.walk=.*|run/main_scene.walk="res://tests/roam_tour.tscn"|' client/project.godot
-          grep -nE 'roam_tour' client/export_presets.cfg client/project.godot | cut -c1-160 # 容器里没有 git 仓库的权限，拿这个看换上了没有
+          sed -i -E 's|^architectures/arm64-v8a=.*|architectures/arm64-v8a=false|; s|^architectures/x86_64=.*|architectures/x86_64=true|; s|^exclude_filter="tests/\*, |exclude_filter="tests/unit_*, |' client/export_presets.cfg
+          sed -i -E 's|^run/main_scene=.*|run/main_scene="res://tests/roam_tour.tscn"|' client/project.godot
+          grep -nE 'roam_tour|tests/unit_' client/export_presets.cfg client/project.godot | cut -c1-160 # 容器里没有 git 仓库的权限，拿这个看换上了没有
           bash tools/ci/build_apk.sh && mv /tmp/apk/*.apk /tmp/apk/tour.apk
       - uses: actions/upload-artifact@v7
         if: github.event_name != 'push'

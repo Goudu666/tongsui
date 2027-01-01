@@ -3,6 +3,7 @@ extends SceneTree
 ## 先 bash native/build.sh linux && node web/build.mjs --box；没有这两样就跳过（平常的单测机上没有）。
 ## 看住的是：不连网开得了一条线、投得了胎、日子往前走、走着玩的位置传得回来；两个人进同一间房都收得到；存了重开接得上。
 const Box := preload("res://scripts/net/rules_box.gd")
+const Lan := preload("res://scripts/net/rules_lan.gd")
 const Op := preload("res://scripts/net/protocol.gd")
 const SAVE := "user://unit_box.json"
 var fails := 0
@@ -46,6 +47,62 @@ func _mail(seats: Array, want: int, secs := 20.0) -> Array:
 	return out
 
 
+## 第二台手机从 Wi‑Fi 进来（scripts/net/rules_lan.gd）：这儿在一个进程里开两头，走 127.0.0.1
+func _lan(b: Node, me: RefCounted) -> void:
+	b.name = Box.NODE
+	var city: Node = Lan.new()
+	var away: Node = Lan.new()
+	away.id = "lan-" + "b".repeat(32)
+	for n: Node in [city, away]:
+		n.port = Lan.PORT + 7
+		root.add_child(n)
+	_no(city.host("小满"), "开不了门")
+	var made := await _rpc(me, "lifeline_create", {"name": "小满"})
+	city.waiting_code = made.code
+	var seen: Array = []
+	away.found.connect(func(c: Dictionary) -> void: seen.append(c))
+	away.look()
+	for i in 120:
+		if seen.is_empty():
+			await process_frame
+	away.stop_look()
+	_no(not seen.is_empty() and seen[0].code == made.code and seen[0].name == "小满", "没找着那座城：%s" % [seen])
+	var ta: RefCounted = await away.knock("127.0.0.1", "" if seen.is_empty() else seen[0].id)
+	_no(ta != null, "敲不开门")
+	if ta == null:
+		return
+	_no(JSON.parse_string(await ta.rpcCall("lifeline_create", "{}")).has("__error"), "客人不该在别人手机里开线")
+	await _rpc(ta, "lifeline_join", {"code": made.code, "name": "阿蘅"})
+	for s: RefCounted in [me, ta]:
+		var got := await _rpc(s, "lifeline_open", {"lifelineId": made.lifelineId, "protocol": Op.VERSION})
+		_no(await s.joinMatch(got.matchId, JSON.stringify({"protocol": str(Op.VERSION)})), "从 Wi‑Fi 进不了房")
+		s.sendMsg(Op.ROLL, JSON.stringify({"confirm": true}))
+	var m: Array = await _mail([me, ta], Op.WORLD)
+	_no(str(m[1].get(Op.SNAPSHOT, {}).get("you", "")) == "mei" and m[1].has(Op.WORLD), "从 Wi‑Fi 来的该是阿蘅，也收得到 WORLD")
+	# 断了再连：还是 TA
+	ta.close()
+	_no(not ta.alive() and await ta.reopen(), "断了连不回来")
+	_no((await _rpc(ta, "lifeline_list", {})).get("lifelines", []).size() == 1, "连回来认不出是 TA")
+	# 乱说话的、话太长的：挂断，城照开着
+	var bad := StreamPeerTCP.new()
+	bad.connect_to_host("127.0.0.1", city.port)
+	for i in 30:
+		bad.poll()
+		await process_frame
+	bad.put_u32(0x7fffffff)
+	for i in 30:
+		bad.poll()
+		await process_frame
+	_no(bad.get_status() != StreamPeerTCP.STATUS_CONNECTED, "话太长的该挂断")
+	_no(ta.alive(), "挂别人的时候把 TA 也挂了")
+	ta.leaveMatch()
+	me.leaveMatch()
+	await process_frame
+	city.unhost()
+	for n: Node in [city, away]:
+		n.queue_free()
+
+
 func _run() -> void:
 	await process_frame
 	if not Box.available():
@@ -83,15 +140,17 @@ func _run() -> void:
 	m = await _mail([me, ta], Op.WORLD)
 	_no(m[0].has(Op.WORLD) and m[1].has(Op.WORLD), "两个人都该收得到 WORLD")
 	_no(str(m[1].get(Op.SNAPSHOT, {}).get("you", "")) == "mei", "第二个人该是阿蘅")
+	ta.leaveMatch()
+	await _lan(b, me)
 	# 存了重开
 	b.save_now()
 	b.queue_free()
 	await b.tree_exited
 	b = _open()
 	var list := await _rpc(b.seat(), "lifeline_list", {})
-	_no((list.get("lifelines", []) as Array).size() == 2, "重开以后该有两条线，有 %s" % [list])
+	_no((list.get("lifelines", []) as Array).size() == 3, "重开以后该有三条线，有 %s" % [list])
 	b.queue_free()
 	await b.tree_exited
 	DirAccess.remove_absolute(SAVE)
-	print("✓ 自带的规则：不连网投得了胎、走得动，两个人进得了一间房，重开接得上" if fails == 0 else "✗ %d 处不对" % fails)
+	print("✓ 自带的规则：不连网投得了胎、走得动，两个人进得了一间房，第二台手机从 Wi‑Fi 进得来，重开接得上" if fails == 0 else "✗ %d 处不对" % fails)
 	quit(1 if fails > 0 else 0)

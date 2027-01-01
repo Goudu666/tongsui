@@ -37,6 +37,7 @@ const LifeTime := preload("res://scripts/ui/life_time.gd")
 const NetClient := preload("res://scripts/net/lifeline_client.gd")
 const Means3D := preload("res://scripts/world3d/means3d.gd")
 const WorldView := preload("res://scripts/world/world_view.gd")
+const CITY := "res://scripts/walk/city_view.gd"      ## 走着玩的包里换成能走的城（docs/WALK.md），用到才读
 const Stage3D := preload("res://scripts/world3d/stage3d.gd")
 const Rest3D := preload("res://scripts/world3d/rest3d.gd")
 const Traces := preload("res://scripts/world3d/traces3d.gd")
@@ -985,7 +986,7 @@ func _show_title() -> void:
 		return
 	# 一个人过：对门由电脑陪着（网页版在页面里跑，安装包连服务器），打开就能从投胎过到结局
 	var first: Button = null
-	for it in [["一个人过 · 有个同岁的人陪着", 62, P.QING, lobby.show_solo], ["联机 · 和 TA 一起过一辈子", 62, P.MEI, lobby.show_online],
+	for it in [["一个人过 · 有个同岁的人陪着", 62, P.QING, lobby.show_solo], ["两个人过 · 两台手机连着" if in_city() else "联机 · 和 TA 一起过一辈子", 62, P.MEI, lobby.show_online],
 			["逛河畔里 · 拍照", 46, P.QING, _start_preview], ["人物册", 46, P.MEI, _show_portraits]]:
 		var b := TitleItem.new(it[0], it[1], it[2], col.get_child_count())
 		b.pressed.connect(it[3])
@@ -1083,7 +1084,7 @@ func _process(delta: float) -> void:
 ## 自己动手、等着定心思、点开看的那几秒、头一天牌子还没露全的时候摊开（docs/UI.md「收着和摊开」）
 func _hud_mood(delta: float) -> void:
 	_hud_open = maxf(0.0, _hud_open - delta)
-	var slim := not offline_preview and not after.on and _hud_open <= 0.0 and focus.auto() and not hobby.on() and not focus.due() and Unveil.of(self) == Unveil.ALL
+	var slim := not offline_preview and not after.on and _hud_open <= 0.0 and (focus.auto() and not focus.due() or world.free_walk) and (world.free_walk or not hobby.on()) and Unveil.of(self) == Unveil.ALL
 	if slim == hud.slim:
 		return
 	hud.slim = slim
@@ -1349,6 +1350,7 @@ func _on_snapshot(data: Dictionary) -> void:
 			else:
 				_grow_up(LifeTime.at(int(life.get("turn", 0))))
 				world.stage3d.recall()
+				world.on_life(life, solo_line)
 			var w: Variant = life.get("world")
 			if w is Dictionary:
 				world.apply_snapshot_actors(w.get("actors"))
@@ -1463,8 +1465,14 @@ func _move_house() -> void:
 		world.set_stage(stage)
 
 
+## 这个包是不是走着玩的。桌面上试：godot --path client -- --city
+static func in_city() -> bool:
+	return OS.has_feature("walk") or "--city" in OS.get_cmdline_user_args()
+
+
 func _build_world() -> void:
-	world = WorldView.new()
+	world = load(CITY).new() if in_city() else WorldView.new()
+	world.net = null if offline_preview else net
 	add_child(world)
 	world.setup(content, my_role, real_names)
 	world.stage3d.visibility_changed.connect(_tuck_paper)
@@ -1476,10 +1484,11 @@ func _build_world() -> void:
 	world.age = int(t.age)
 	Money.set_age(int(t.age))
 	world.set_home_look(_home_wealth(), Era.decade(_era_now()))
-	world.net = null if offline_preview else net
+	world.on_life(life, solo_line)
 	cinema.attach(world)
 	world.move_report.connect(_on_move_report)
 	world.note.connect(_toast)
+	world.took.connect(focus.take)
 
 
 func _leave_world() -> void:
@@ -1761,14 +1770,14 @@ func _refresh_partner() -> void:
 			var keep := Rect2(0, 0, card.end.x + Speech.MARGIN, ui.size.y)
 			hud.speech = {"text": said, "at": Vector2(card.get_center().x, top).round(), "side": Vector2.DOWN, "color": color, "view": keep}
 		return
-	var at: Vector2 = world.get_canvas_transform() * other.global_position
+	var at: Vector2 = world.on_screen(other)
 	var view := Rect2(Vector2.ZERO, ui.size)
 	if view.grow(-20.0).has_point(at) or modal.visible:
 		hud.pointer = {}
 		if said != "":
 			# 人在画面里：纸条冒在头顶上（让开做事时头上那个小气泡）
 			var lift := 84.0 if other.action_label != "" else 50.0  # 正做着事的，头上还有「……中」那行字和小气泡
-			var head: Vector2 = world.get_canvas_transform() * (other.global_position - Vector2(0, other._height() + lift))
+			var head: Vector2 = world.on_screen(other, other._height() + lift)
 			if cinema.rolling():
 				head = cinema.over_head(_other())
 			hud.speech = {"text": said, "at": head.round(), "side": Vector2.UP, "color": color}

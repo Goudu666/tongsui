@@ -22,7 +22,7 @@ const WATER_Y := -2.3
 const ROOFS := {"平房顶": [Rect2(-40.0, 43.0, 9.1, 7.2), 3.1], "天桥": [Rect2(-30.9, 43.9, 6.6, 2.2), 3.1], "小楼顶": [Rect2(-24.3, 39.6, 14.8, 9.4), 6.2], "楼顶": [Rect2(-11.0, 28.6, 18.4, 11.0), 9.3]}
 
 ## 只在这几处翻、钻、爬。a、b 是两头站的地方（x, 高, y）；h 墙头多高；need 2 要旁边有人搭把手；ages 哪几个岁数过得去；back 能不能倒着走
-const YOUNG := ["childhood", "young"]
+const YOUNG := ["childhood", "teen", "young", "middle"]
 const CLIMBS := [
 	{"id": "河边矮墙", "kind": "low", "a": Vector3(-48.3, 0, -22.5), "b": Vector3(-48.3, 0, -24.9), "h": 1.2, "need": 1, "ages": YOUNG, "back": true, "say": "翻过去", "cant": "翻不动了"},
 	{"id": "路边矮墙", "kind": "low", "a": Vector3(-48.2, 0, -33.8), "b": Vector3(-48.2, 0, -36.3), "h": 1.6, "need": 1, "ages": YOUNG, "back": true, "say": "翻过去", "cant": "翻不动了"},
@@ -30,7 +30,7 @@ const CLIMBS := [
 	{"id": "高墙", "kind": "high", "a": Vector3(-41.3, 0, 47.3), "b": Vector3(-39.2, 3.1, 47.3), "h": 3.1, "need": 2, "ages": YOUNG, "back": true, "say": "搭人梯上去", "cant": "翻不动了"},
 	{"id": "铁梯", "kind": "ladder", "a": Vector3(-24.9, 3.1, 45.0), "b": Vector3(-23.4, 6.2, 45.0), "h": 6.2, "need": 1, "ages": YOUNG, "back": true, "say": "爬梯子", "cant": "腿脚不行了"},
 	{"id": "楼顶铁梯", "kind": "ladder", "a": Vector3(-10.2, 6.2, 40.3), "b": Vector3(-10.2, 9.3, 38.6), "h": 9.3, "need": 1, "ages": YOUNG, "back": true, "say": "爬梯子", "cant": "腿脚不行了"},
-	{"id": "楼梯间", "kind": "stairs", "a": Vector3(3.3, 9.3, 36.0), "b": Vector3(3.0, 0, 27.4), "h": 9.3, "need": 1, "ages": ["childhood", "young", "old"], "back": true, "say": "走楼梯", "cant": ""},
+	{"id": "楼梯间", "kind": "stairs", "a": Vector3(3.3, 9.3, 36.0), "b": Vector3(3.0, 0, 27.4), "h": 9.3, "need": 1, "ages": ["childhood", "teen", "young", "middle", "old"], "back": true, "say": "走楼梯", "cant": ""},
 ]
 
 ## 栏杆那一处：河沿上隔出来的一条窄道，人从竖条后头走。镜头从街这边看过去

@@ -310,7 +310,7 @@ QING="--faults=drop@fist,quit@tell" MEI="--faults=sleep:20@agree,drop@alibi" bas
 | `audio/` | 声音导演、配乐、环境音、混音表；`main_observer.gd` 把「发生了什么」翻译成声音 | `audio_director.gd` |
 | `duet/` | 接话和拉一把的界面文字、一二三、双人戏（一场一个 `duo_*.gd`，背后的实景 `duo_set.gd`） | `duet_ui.gd`、`tandem_ui.gd`、`duo_ui.gd` |
 | `pursuit/` | 爱好：挑一样就一直做，停下来的日子里顶上那条、右下角的按钮、升级和做成东西的卡（[PURSUITS.md](PURSUITS.md)）。`free_text.gd` 只理字理数，`free_bits.gd` 只画；画成的画从舞台上取景，三遍画出来（`paint_art.gd`，[READ_PAINT.md](READ_PAINT.md)） | `free_ui.gd` |
-| `walk/` | 能自由走的试走：画好的街（`town3d/`）上走，另一个安装包，和正式的游戏互不相干（[WALK.md](WALK.md)）。镜头、走路、碰撞、寻路、翻墙、牵手、同一个 Wi‑Fi 里两台手机直连 | `scenes/walk.tscn`、`walk.gd` |
+| `walk/` | 走着玩的城：画好的街（`town3d/`）上走，「同岁·试走」那个安装包里顶替横版（[WALK.md](WALK.md)）。镜头、走路、碰撞、寻路、翻墙、牵手、换块、地图和坐车、两台手机直连 | `city_view.gd`（接主界面）、`walk.gd` |
 
 目录之间谁能引用谁是一张表（`server/test/boundary.test.mjs` 的 `ALLOWED`）：`net/` 什么都不引用，`audio/` 只引用 `ui/`，`duet/` 引用 `ui/` 和 `world3d/`（双人戏背后的实景），`pursuit/` 引用 `ui/` 和 `world3d/`（画画取景），`walk/` 引用 `ui/`、`world3d/` 和 `town3d/`，没有脚本回头引用 `main.gd`。要加一条新的引用，先改那张表。
 

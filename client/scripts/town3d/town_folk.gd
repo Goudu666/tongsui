@@ -28,8 +28,13 @@ var people: Array = []
 var _n := 0
 
 
-func settle(season: String) -> void:
-	for w: Array in WHO:
+## 这一块街上有谁
+static func who(area: String) -> Array:
+	return WHO if area == "hepan" else []
+
+
+func settle(season: String, area := "hepan") -> void:
+	for w: Array in who(area):
 		var kind := str(w[0])
 		var wear := "summer" if season == "summer" else season
 		var top := Color(str(w[1]))

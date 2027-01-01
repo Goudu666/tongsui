@@ -20,6 +20,7 @@ extends Node
 ##   --join               TA 叫我一起、叫我过去听，都答应（不写就随手点）
 ##   --nest[=house,wall]  停着的日子里隔一会儿翻开「家」：点一样，再点底下那几个按键里的一个（攒、买、送、添、卖、搬家）；写了就只翻那几格
 ##   --folk[=tian,ding]   停着的日子里隔一会儿翻开「街坊」：点开一位，再点「常走动」、去串个门、全翻开里的一个（docs/FOLK.md）；写了就只点那几位
+##   --city               走着玩的城（main.gd 的 in_city）；--stroll 真用脚走，不写就切过去；--fast=<几> 规则在本机跑的时候日子过几倍快
 ##   --resume             接着上回那条线（同一个 --device 再开一回：隔天再上）
 ##   --solo=qing|mei      一个人过（电脑陪着），一个进程就行；--name=<名字> 给自己起名
 ##   --stage3d            无头也把 3D 舞台搭起来：剧情镜头照切，查得出镜头和别的东西抢屏幕
@@ -32,6 +33,7 @@ const Guide := preload("res://scripts/ui/guide.gd")
 const Probe := preload("res://tests/clash_probe.gd")
 const Stage3D := preload("res://scripts/world3d/stage3d.gd")
 const Bits := preload("res://scripts/pursuit/free_bits.gd")
+const Box := preload("res://scripts/net/rules_box.gd")
 const LOOK := 0.1
 const STUCK := 150.0  ## 两边都不动这么久（现实里的秒）就算卡死
 
@@ -273,6 +275,8 @@ func _enter_state(s: String) -> void:
 			_say("slow", {"what": _state, "secs": snappedf(dt, 0.1)})
 	_state = s
 	_state_at = _now()
+	if Box.available():      # 规则在本机跑的：没东西要看、要动手的时候日子走快点（--fast=6）
+		Box.the().fast = int(_arg("fast", "1")) if s in ["free", "playing", "wait_slot", "wait_theirs", "hobby"] else 1
 
 
 ## 我这会儿在干什么：动得了 / 在等 TA / 日子在过
@@ -807,7 +811,15 @@ func _do_page(btns: Array) -> void:
 						_once("open", func(): _press(b, "接着过"))
 						return
 				return
-			if bot == "qing":
+			if _has("city") and bot == "mei":   # 两台手机连着过：附近的城自己冒出来，点一下
+				for b in btns:
+					if _face(b).contains("的城") or _face(b).contains("接着过") and _pressed.has("back"):
+						_once("join", func(): _press(b))
+			elif _has("city"):
+				for b in btns:
+					if _face(b).begins_with("我来开城"):
+						_once("new", func(): _press(b))
+			elif bot == "qing":
 				for b in btns:
 					if _face(b).begins_with("新开一条"):
 						_once("new", func():
@@ -1257,6 +1269,9 @@ func _do_world() -> void:
 		return
 	if _now() > float(_plan.until):
 		_plan.kind = "pass"
+	if m.world.free_walk and str(_plan.kind) != "pass":
+		_do_city()
+		return
 	var me = m.world.me()
 	if me == null or not me.visible:
 		return
@@ -1306,6 +1321,31 @@ func _do_world() -> void:
 				_use_exit()
 			else:
 				m.world.walk_to_x(x)
+
+
+## 走着玩的城：挑一处走过去，做那儿能做的。--stroll 是真用脚走，平常切过去省时间
+func _do_city() -> void:
+	var w = m.world
+	if not _plan.has("to"):
+		var aim: Dictionary = w.aim()
+		if str(_plan.kind) == "duty" and not aim.is_empty():
+			_plan["to"] = w.spot_at(aim.spot)
+		else:
+			var spots: Array = (m.content.map.spots as Array).filter(func(s: Dictionary) -> bool: return w._zone_at.has(str(s.zone)) and not w.action_of(s).is_empty())
+			if spots.is_empty():
+				_plan.kind = "pass"
+				return
+			_plan["to"] = w.spot_at(spots[rng.randi() % spots.size()])
+		if _has("stroll"):
+			_plan.until = _now() + 120.0
+			w.city.walk_to(_plan.to)
+		else:
+			w.city.cut(_plan.to, true)
+		_say("city", {"kind": _plan.kind, "to": [_plan.to.x, _plan.to.y]})
+		return
+	if w.city.walking_to(_plan.to):
+		return
+	_do_here()
 
 
 func _use_exit() -> void:

@@ -631,6 +631,11 @@ func show_scene(sc: Dictionary) -> void:
 		_sync_actors(0.0)
 
 
+## 街景正被整个盖着
+func napping() -> bool:
+	return not _covers.is_empty()
+
+
 ## 有别的东西把街景整个盖住了（双人戏、拼一片天、相册）：who 说一声，3D 就不画、人偶也不摆姿势，都掀开了才接着来
 func nap(who: String, on: bool) -> void:
 	if on:

@@ -789,7 +789,7 @@ func move(pos: Vector2) -> void:
 
 ## 走着玩的报城图上的位置（server/src/city.ts）：往东、往北、离地几米，朝哪。横版的 x、y 不带，服务器就不动它
 ## 都是 [往东, 往北, 离地, 朝哪]，后头跟着在哪一块；ta 是电脑陪着的那个走到哪儿了（一个人过才带，别的时候空着）
-func send_city(me: Array, area: String, sky: String, ta := [], ta_area := "", under := []) -> void:
+func send_city(me: Array, area: String, sky: String, ta := [], ta_area := "", under := [], own := false) -> void:
 	if _await_snapshot:
 		return
 	_move_seq += 1
@@ -799,6 +799,8 @@ func send_city(me: Array, area: String, sky: String, ta := [], ta_area := "", un
 		body["tb"] = ta_area
 	if not under.is_empty():
 		body["u"] = under
+	if own:
+		body["o"] = true
 	_send(Op.MOVE, body)
 
 

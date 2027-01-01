@@ -186,6 +186,24 @@ function pair(age = 8) {
   const mid = at();
   loop([r.msg(qa, OP.MOVE, { x: mid.x + 400, y: mid.y, seq: 1 })]);
   assert.ok(Math.abs(at().x - mid.x) < 60, "照着过的时候，走路的旧包不认");
+  // 走着玩的城：脚还归人，站在哪儿照样记，日子接着自己过，只是慢下来
+  const street = C.town.places.find((p) => p.id === "breakfast");
+  loop([r.msg(qa, OP.MOVE, { c: [street.x, street.y, 0, 0], b: "hepan", sky: "clear", seq: 2, o: true })]);
+  assert.equal(at().c[0], street.x);
+  assert.equal(at().o, true);
+  assert.equal(G("roomAutoOn")(r.state, "qing"), true, "在街上逛不算上手");
+  assert.ok(G("roomStroll")(r.state, r.life()) < 1 && !G("roomSkims")(r.state, r.life()), "有人在逛：日子放慢，不剪");
+  const held = r.life().turn;
+  r.life().turn = turnAtAge(F.ages.find((a) => a > 8));
+  assert.ok(due(r.life()) && G("roomAutoOn")(r.state, "qing"), "在城里到了该重新定的岁数：没定之前照老心思过，日子不悄悄停住");
+  const was = r.life().world.actors.qing.c;
+  delete r.life().world.actors.qing.c;
+  assert.ok(!G("roomAutoOn")(r.state, "qing"), "横版递着卡，照旧等人定");
+  r.life().world.actors.qing.c = was;
+  r.life().turn = held;
+  loop([r.msg(qa, OP.MOVE, { c: [street.x, street.y, 0, 0], b: "hepan", sky: "clear", seq: 3 })]);
+  assert.equal(at().o, undefined);
+  assert.equal(G("roomStroll")(r.state, r.life()), 1, "停下来看日子过：照常的快慢");
   while (r.life().world.playing) loop(); // 正过着的那一段不算：等到下一段开头再上手，不靠走路快慢碰巧赶上
   loop([r.msg(qa, OP.FOCUS, { mine: true })]);
   const slot = r.life().world.slot, own = at();

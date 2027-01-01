@@ -82,7 +82,7 @@ function freeCant(s: LifeState, c: Content, role: Role): string | null {
   if (s.turn < 1 && worldOpeningEvent(s, c)) return "先见着人再说";
   if (s.tell) return "先把那张纸的事说完";
   if (s.world.event) return "先做完眼前的选择";
-  if (s.world.playing) return "这一段正在过";
+  if (s.world.playing && !(s.world.actors[role] && s.world.actors[role]!.o)) return "这一段正在过"; // 日子自己过着、人在街上逛的：看见什么想做，这一段就停在半道上
   return null;
 }
 
@@ -109,7 +109,7 @@ function freeEnd(s: LifeState, c: Content): LogEntry | null {
   if (!f) return null;
   for (var i = 0; i < ROLES.length; i++) {
     var r = ROLES[i], k = f.keep[r], p = s.persons![r], now = s.world!.actors[r];
-    if (k.actor && now && now.c) k.actor.c = now.c; // 城里的人还站在原地
+    if (k.actor && now && now.c) { k.actor.c = now.c; if (now.b) k.actor.b = now.b; k.actor.o = true; } // 城里的人还站在原地；脚底下是哪儿就算哪儿，别按停下来之前的地方碰上事
     s.world!.actors[r] = k.actor;
     townDrop(s, r);
     p.needs = { hunger: k.needs.hunger, energy: k.needs.energy, mood: Math.max(k.needs.mood, p.needs.mood), clean: k.needs.clean };

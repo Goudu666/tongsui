@@ -654,6 +654,11 @@ func _draw_marks() -> void:
 	var duty: Dictionary = world.aim_mark()
 	if not duty.is_empty():
 		var seat := duty_seat(view, xf * (duty.at as Vector2), _edge_taken(view, xf), main.hud.inset)
+		if not seat.is_empty() and _in_city():
+			seat.at.y = world.clear_mini(seat.at)
+			var ta: Vector2 = main.hud.pointer.get("at", Vector2.INF)
+			if seat.at.distance_to(ta) < 90.0:      # 让开小地图又撞上 TA 那个圆
+				seat.at.y = ta.y + 90.0
 		if not seat.is_empty():
 			_go_rect = _duty_arrow(f, seat.at, bool(seat.left), str(duty.label)).grow(12.0)
 	if _target.is_empty():

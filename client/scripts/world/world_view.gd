@@ -94,6 +94,7 @@ var free_now := {}    ## WORLD.free 和 WORLD.pursuit 原样（docs/PURSUITS.md�
 var pursuit := {}
 var bar_says := ""    ## 这个人在做什么顶上那条已经写着了，头上不再写一遍（爱好的条，pursuit/free_ui.gd）
 var hush := false     ## 重场戏演着、一世头一天牌子还没露面：路牌、点位的钉子都不画（main.gd 每帧定）
+var drift := false      ## 在城里、日子照着心思自己过着：脚还归人（walk/city_view.gd 的 roaming）
 var free_walk := false  ## 走着玩的城（walk/city_view.gd）：没有出口和直接到，去哪儿都用脚走
 var watching := ""  ## 我先走了：镜头跟着这个人（对门），地上的点位牌子都不画
 var _taking_photo := false

@@ -60,7 +60,10 @@ func _table() -> void:
 	var t: Dictionary = ears.table
 	for id: String in t.blocks:
 		var seen := {}
+		var box: Array = plan["场景"].filter(func(q: Dictionary) -> bool: return q.id == id).map(func(q: Dictionary) -> Array: return q["框"]).reduce(func(a: Array, b: Array) -> Array: return b, [])
 		for s: Dictionary in t.blocks[id].spots:
+			if s.has("at") and not box.is_empty():
+				_ok(Rect2(box[0], box[1], box[2] - box[0], box[3] - box[1]).grow(12.0).has_point(Vector2(s.at[0], s.at[1])), "%s 的 %s 摆到外头去了" % [id, s.id])
 			_ok(not seen.has(s.id), "%s 里有两个 %s" % [id, s.id])
 			seen[s.id] = true
 			for f: String in s.get("shots", []) + ([s.loop] if s.has("loop") else []):
@@ -89,10 +92,13 @@ func _table() -> void:
 func _where() -> void:
 	var p: Dictionary = plan["点"]
 	var v := func(n: String) -> Vector3: return _at(p[n][0], p[n][1])
-	for q: Array in [["院心", "yard", "brick"], ["院门", "gate", "brick"], ["胡同中", "lane", "brick"], ["小卖部", "street", "asphalt"], ["桥心", "bridge", "metal"], ["梧桐路", "street", "asphalt"]]:
+	for q: Array in [["院心", "yard", "brick"], ["院门", "gate", "brick"], ["胡同中", "lane", "brick"], ["小卖部", "street", "asphalt"], ["桥心", "bridge", "metal"], ["梧桐路", "street", "asphalt"],
+			["校园夹道", "school_lane", "brick"], ["中学校门里", "playground_b", "concrete"], ["影院前", "street", "asphalt"], ["钟楼空地", "clock_square", "brick"], ["老厂院里", "works", "concrete"],
+			["大院院子", "compound", "concrete"], ["亭子", "park", "brick"], ["河湾", "dike", "brick"]]:
 		var at: Vector3 = v.call(q[0])
 		_ok(ears.where(Vector2(at.x, -at.z), 0.0) == q[1], "%s 该是 %s，认成了 %s" % [q[0], q[1], ears.where(Vector2(at.x, -at.z), 0.0)])
 		_ok(ears.floor_at(at) == q[2], "%s 脚底下该是 %s，认成了 %s" % [q[0], q[2], ears.floor_at(at)])
+	_ok(ears.floor_at(_at(-118, -30)) == "grass" and ears.floor_at(_at(90, 41.5)) == "gravel" and ears.floor_at(_at(51.5, 44.5)) == "sand", "公园的草、煤渣道、沙坑")
 	_ok(ears.where(Vector2(-3, 34), 9.3) == "roof" and ears.floor_at(_at(-3, 34, 9.3)) == "concrete", "三号楼顶上")
 
 
@@ -217,7 +223,7 @@ func _cross() -> void:
 	_run(1.5, _at(10, 22))
 	_ok(ears.hushed == 1.0, "没换成块也得亮回来")
 	ears.enter("xuexiao")
-	_ok(ears.hushed == 0.0 and ears._spots.is_empty(), "换了一块，原来的东西都收走")
+	_ok(ears.hushed == 0.0 and ears._spots.all(func(q: Dictionary) -> bool: return q.s in ears.table.blocks.xuexiao.spots), "换了一块，原来的东西都收走")
 	_run(1.5, _at(40, 22))
 	_ok(ears.hushed == 1.0 and ears.block == "xuexiao", "落地以后慢慢回来")
 
@@ -304,7 +310,8 @@ func _pack() -> void:
 		need.append("audio/amb/%s.ogg" % n)
 	for n: String in ["metro_in", "metro_out", "metro_ride", "metro_door_open", "metro_door_shut", "metro_gate"]:
 		need.append("audio/amb/%s.ogg" % n)
-	for k: String in ears.table.floors.values() + ["snow", "wet", "tile"]:
+	var boxed: Array = (ears.table.floor_boxes + ears.table.floor_rest).map(func(b: Array) -> String: return b[4])
+	for k: String in ears.table.floors.values() + boxed + ["snow", "wet", "tile"]:
 		need.append("audio/sfx/step_%s_0.ogg" % k)
 	for f: String in need:
 		_ok(Array(has).any(func(p: String) -> bool: return f.match(p)), "试走包里没带 " + f)

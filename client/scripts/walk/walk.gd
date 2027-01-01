@@ -77,6 +77,7 @@ var auto := Vector2.INF           ## 替人推摇杆（单测、拍图）
 
 var _old: Array = []              ## 留着没拆的块：[id, [city, street, crowd]]，最近离开的在后头
 var _shade := 0.0                 ## 过口子那一下多黑
+var _blink := 0
 var _travel := false              ## 正在过口子
 var below: Node3D = null          ## 在地铁站里（below.gd），不在是空的
 var ta_below := false             ## TA 跟着下来了

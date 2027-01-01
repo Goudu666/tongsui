@@ -106,4 +106,4 @@
 
 ## 改了跑什么
 
-`tests/unit_roam.gd`：十二块里每个点、每处地点、每个车站、每个口子都走得到，过了口子落对了块、脸朝对了方向，铺好的灌水灌不出去、每处翻墙来回翻得过、远处看得见地标、两边同时改不打架、弱网里追得上。`tests/unit_citymap.gd`：地图和车站。`tests/unit_hand_in_hand.gd`：开两个程序牵着手过口子，`-- --all` 把每块每个口子都走一遍。`tests/unit_mouth.gd`：每个铺好的地铁口走得进去、出来站得对。`tests/unit_street_era.gd`：街跟着年代换。`tests/unit_below.gd`：坐一回地铁。`tests/unit_below_two.gd`：两座城各跑各的，牵着手坐同一趟。`tests/unit_box.gd`：规则在本机跑、第二台手机进来。`tests/two_lives.tscn -- --solo=qing --city --fast=6`：机器人在城里过一辈子。`tools/ci/walk_smoke.gd` 从打好的包里跑一遍，漏了文件在这里报。`tests/roam_tour.gd` 是安卓模拟器里走的那一圈：投胎、进城、换块、地图，帧率不作数。
+`tests/unit_roam.gd`：十二块里每个点、每处地点、每个车站、每个口子都走得到，过了口子落对了块、脸朝对了方向，铺好的灌水灌不出去、每处翻墙来回翻得过、远处看得见地标、两边同时改不打架、弱网里追得上。`tests/unit_citymap.gd`：地图和车站。`tests/unit_hand_in_hand.gd`：开两个程序牵着手过口子，`-- --all` 把每块每个口子都走一遍。`tests/unit_mouth.gd`：每个铺好的地铁口走得进去、出来站得对。`tests/unit_street_era.gd`：街跟着年代换。`tests/unit_passerby.gd`：路人迎面走来让得开、抬头看一眼，宽街和窄胡同各七场。`tests/unit_below.gd`：坐一回地铁。`tests/unit_below_two.gd`：两座城各跑各的，牵着手坐同一趟。`tests/unit_box.gd`：规则在本机跑、第二台手机进来。`tests/two_lives.tscn -- --solo=qing --city --fast=6`：机器人在城里过一辈子。`tools/ci/walk_smoke.gd` 从打好的包里跑一遍，漏了文件在这里报。`tests/roam_tour.gd` 是安卓模拟器里走的那一圈：投胎、进城、换块、地图，帧率不作数。

@@ -1287,7 +1287,7 @@ func _process(delta: float) -> void:
 		for n: Node3D in seen.slice(MANY):
 			n.visible = false
 	cam.clear_poles(city.thin, me.head())
-	folk.tick(me.position, ta.position, delta)
+	folk.tick(me.position, ta.position, delta, crowd.people.map(func(n: Node3D) -> Vector3: return n.position) if crowd.visible else [])
 	if deeds != null and below == null:
 		deeds.tick(delta)
 	if ears != null:

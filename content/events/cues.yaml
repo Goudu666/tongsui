@@ -323,10 +323,10 @@
     - { id: teacher, text: 学老师说话, tags: [adventure], effects: { self: { mood: 6, charm: 0.2 } } }
     - { id: sing, text: 唱一句, tags: [competitive], effects: { self: { mood: 5 }, xp: { sing: 6 } } }
   resonance:
-    secret: { text: 悄悄话太小声，听不见，就大点声。最后一条街都听见了。, memory: 悄悄话, bond: { sync: 4, close: 3 } }
-    teacher: { text: 两头都是老师，都让对方站起来。就都站着了。, memory: 两个老师, bond: { sync: 4, close: 2 } }
-    sing: { text: 一头唱一句，另一头接一句。线早断了，没人发现。, memory: 线断了, bond: { sync: 5, close: 3 } }
-  dissonance: { text: 一个在说，一个也在说。两只杯子都当嘴使，没有当耳朵的。, bond: { close: 2 } }
+    secret: { text: 悄悄话太小声，听不见，就大点声。最后一条街都听见了。, memory: 悄悄话, bond: { sync: 4, close: 1 } }
+    teacher: { text: 两头都是老师，都让对方站起来。就都站着了。, memory: 两个老师, bond: { sync: 4, close: 1 } }
+    sing: { text: 一头唱一句，另一头接一句。线早断了，没人发现。, memory: 线断了, bond: { sync: 5, close: 1 } }
+  dissonance: { text: 一个在说，一个也在说。两只杯子都当嘴使，没有当耳朵的。, bond: { sync: 1 } }
 
 - id: cu_three_legs
   kind: mirror
@@ -344,10 +344,10 @@
     - { id: outer, text: 先迈外头的, tags: [competitive], effects: { self: { mood: 6, body: 0.2 } } }
     - { id: hop, text: 蹦着走, tags: [adventure], effects: { self: { mood: 6, body: 0.2, energy: -5 } } }
   resonance:
-    inner: { text: 一步也没错，稳稳当当，倒数第一。, memory: 一步没错, bond: { sync: 5, close: 2 } }
-    outer: { text: 步子太大，绳子松了也不知道，得了第一。奖状下午又要回去了。, memory: 半天奖状, bond: { sync: 4, close: 3 } }
-    hop: { text: 蹦过了终点，还在蹦。老师追了半圈，才把绳子解开。, memory: 还在蹦, bond: { sync: 4, close: 3 } }
-  dissonance: { text: 一个迈里头，一个迈外头。原地转了一圈，裁判说，方向挺好。, bond: { close: 2 } }
+    inner: { text: 一步也没错，稳稳当当，倒数第一。, memory: 一步没错, bond: { sync: 5, close: 1 } }
+    outer: { text: 步子太大，绳子松了也不知道，得了第一。奖状下午又要回去了。, memory: 半天奖状, bond: { sync: 4, close: 1 } }
+    hop: { text: 蹦过了终点，还在蹦。老师追了半圈，才把绳子解开。, memory: 还在蹦, bond: { sync: 4, close: 1 } }
+  dissonance: { text: 一个迈里头，一个迈外头。原地转了一圈，裁判说，方向挺好。, bond: { sync: 1 } }
 
 - id: cu_bean_cup
   kind: mirror
@@ -365,10 +365,10 @@
     - { id: water, text: 多浇点水, tags: [gentle], effects: { self: { mood: 5 } } }
     - { id: bet, text: 赌哪颗先冒头, tags: [adventure], effects: { self: { mood: 6 } } }
   resonance:
-    mark: { text: 都拿红笔点了一下。这下两颗一模一样了。, memory: 两颗红点, bond: { sync: 4, close: 2 } }
-    water: { text: 你浇完我浇。两颗豆子漂起来了，在杯子里转圈。, memory: 漂起来了, bond: { sync: 3, close: 3 } }
-    bet: { text: 都押左边那颗。右边的先冒了头，输了的是两个人，赢了的是老师。, memory: 都押左边, bond: { sync: 4, close: 2 } }
-  dissonance: { text: 一个要浇水，一个说够了。杯子在两个人手里挪来挪去，豆子晕了。, bond: { close: 2 } }
+    mark: { text: 都拿红笔点了一下。这下两颗一模一样了。, memory: 两颗红点, bond: { sync: 4, close: 1 } }
+    water: { text: 你浇完我浇。两颗豆子漂起来了，在杯子里转圈。, memory: 漂起来了, bond: { sync: 3, close: 1 } }
+    bet: { text: 都押左边那颗。右边的先冒了头，输了的是两个人，赢了的是老师。, memory: 都押左边, bond: { sync: 4, close: 1 } }
+  dissonance: { text: 一个要浇水，一个说够了。杯子在两个人手里挪来挪去，豆子晕了。, bond: { sync: 1 } }
 
 - id: cu_bean_tall
   kind: mirror
@@ -386,10 +386,10 @@
     - { id: name, text: 给它起个名字, tags: [gentle], effects: { self: { mood: 6, charm: 0.1 } } }
     - { id: eat, text: 问问能不能吃, tags: [adventure], effects: { self: { mood: 6 } } }
   resonance:
-    lead: { text: 一人拽一头，把线拉到了门框上。往后进教室，都得低一低头。, memory: 低头进教室, bond: { sync: 4, close: 3 } }
-    name: { text: 起了个学名，写进了点名册。老师点到它，全班替它喊到。, memory: 全班喊到, bond: { sync: 5, close: 3 } }
-    eat: { text: 结了四个豆荚，一人两个。生的，都说好吃，都没咽。, memory: 都没咽, bond: { sync: 4, close: 3 } }
-  dissonance: { text: 一个刚给它起好名字，一个已经摘了一个下来。, bond: { close: 2 } }
+    lead: { text: 一人拽一头，把线拉到了门框上。往后进教室，都得低一低头。, memory: 低头进教室, bond: { sync: 4, close: 1 } }
+    name: { text: 起了个学名，写进了点名册。老师点到它，全班替它喊到。, memory: 全班喊到, bond: { sync: 5, close: 1 } }
+    eat: { text: 结了四个豆荚，一人两个。生的，都说好吃，都没咽。, memory: 都没咽, bond: { sync: 4, close: 1 } }
+  dissonance: { text: 一个刚给它起好名字，一个已经摘了一个下来。, bond: { sync: 1 } }
 
 - id: cu_bridge_echo
   kind: mirror
@@ -407,10 +407,10 @@
     - { id: ask, text: 问它吃了吗, tags: [adventure], effects: { self: { mood: 6, charm: 0.2 } } }
     - { id: wait, text: 不喊，光听, tags: [patient], effects: { self: { mood: 5 } } }
   resonance:
-    name: { text: 两个名字一块儿喊出去，回来的时候掺成了一个，谁也不认识。, memory: 掺成一个, bond: { sync: 5, close: 3 } }
-    ask: { text: 等了半天没声。后来桥上有人说：「吃了。」, memory: 桥上说吃了, bond: { sync: 4, close: 3 } }
-    wait: { text: 谁也不喊。洞里先打了个喷嚏，是个钓鱼的。, memory: 钓鱼的喷嚏, bond: { sync: 3, close: 3 } }
-  dissonance: { text: 一个喊，一个喊「别喊」。回来的那句，听着像吵架。, bond: { close: 2 } }
+    name: { text: 两个名字一块儿喊出去，回来的时候掺成了一个，谁也不认识。, memory: 掺成一个, bond: { sync: 5, close: 1 } }
+    ask: { text: 等了半天没声。后来桥上有人说：「吃了。」, memory: 桥上说吃了, bond: { sync: 4, close: 1 } }
+    wait: { text: 谁也不喊。洞里先打了个喷嚏，是个钓鱼的。, memory: 钓鱼的喷嚏, bond: { sync: 3, close: 1 } }
+  dissonance: { text: 一个喊，一个喊「别喊」。回来的那句，听着像吵架。, bond: { sync: 1 } }
 
 - id: cu_train_bet
   kind: mirror
@@ -428,10 +428,10 @@
     - { id: even, text: 押双, tags: [patient], effects: { self: { mood: 5, mind: 0.2 } } }
     - { id: wave, text: 光顾着招手, tags: [adventure], effects: { self: { mood: 7 } } }
   resonance:
-    odd: { text: 数完是双。又数了一遍，还是双。你们决定，车头不算。, memory: 车头不算, bond: { sync: 4, close: 2 } }
-    even: { text: 都押双，真是双，没有输家。书包换着背了一天，也算。, memory: 换着背, bond: { sync: 4, close: 3 } }
-    wave: { text: 招到最后一节，车尾有人举起茶缸子，也冲你们晃了晃。, memory: 举茶缸的, bond: { sync: 4, close: 3 } }
-  dissonance: { text: 一个喊单，一个喊双，喊着喊着，车过完了，谁也没数。, bond: { close: 2 } }
+    odd: { text: 数完是双。又数了一遍，还是双。你们决定，车头不算。, memory: 车头不算, bond: { sync: 4, close: 1 } }
+    even: { text: 都押双，真是双，没有输家。书包换着背了一天，也算。, memory: 换着背, bond: { sync: 4, close: 1 } }
+    wave: { text: 招到最后一节，车尾有人举起茶缸子，也冲你们晃了晃。, memory: 举茶缸的, bond: { sync: 4, close: 1 } }
+  dissonance: { text: 一个喊单，一个喊双，喊着喊着，车过完了，谁也没数。, bond: { sync: 1 } }
 
 - id: cu_soda_two
   kind: mirror
@@ -449,10 +449,10 @@
     - { id: after, text: 让 TA 先喝, tags: [gentle], effects: { self: { mood: 5 } } }
     - { id: line, text: 在瓶上画道线, tags: [patient], effects: { self: { mood: 5, mind: 0.2 } } }
   resonance:
-    fast: { text: 三秒见底。嗝是一块儿打的，老板说，挺齐。, memory: 挺齐的嗝, bond: { sync: 5, close: 2 } }
-    after: { text: 「你先。」「你先。」让到后来，气跑光了，成了糖水。, memory: 没气了, bond: { sync: 3, close: 4 } }
-    line: { text: 喝到线，又往下画了一道。画到瓶底，还是一人一半。, memory: 画到瓶底, bond: { sync: 4, close: 3 } }
-  dissonance: { text: 一个还在让，一个已经喝完了。老板看不下去，又给添了半瓶。, bond: { close: 2 } }
+    fast: { text: 三秒见底。嗝是一块儿打的，老板说，挺齐。, memory: 挺齐的嗝, bond: { sync: 5, close: 1 } }
+    after: { text: 「你先。」「你先。」让到后来，气跑光了，成了糖水。, memory: 没气了, bond: { sync: 3, close: 1 } }
+    line: { text: 喝到线，又往下画了一道。画到瓶底，还是一人一半。, memory: 画到瓶底, bond: { sync: 4, close: 1 } }
+  dissonance: { text: 一个还在让，一个已经喝完了。老板看不下去，又给添了半瓶。, bond: { sync: 1 } }
 
 - id: cu_tree_role
   kind: mirror
@@ -470,10 +470,10 @@
     - { id: wind, text: 演刮风, tags: [adventure], effects: { self: { mood: 6, body: 0.2 } } }
     - { id: line, text: 给自己加句词, tags: [competitive], effects: { self: { mood: 6, charm: 0.2 } } }
   resonance:
-    still: { text: 站得太像了。散了场，搬布景的把你们俩也搬下去了。, memory: 搬下去了, bond: { sync: 4, close: 3 } }
-    wind: { text: 两棵树往一边歪，台下的人也跟着往一边歪。, memory: 一边歪, bond: { sync: 5, close: 3 } }
-    line: { text: 「我是树。」「我也是。」整场戏，大家就记住这两句。, memory: 我也是树, bond: { sync: 5, close: 3 } }
-  dissonance: { text: 一棵纹丝不动，一棵刮着大风。老师说，风是绕着走的。, bond: { close: 2 } }
+    still: { text: 站得太像了。散了场，搬布景的把你们俩也搬下去了。, memory: 搬下去了, bond: { sync: 4, close: 1 } }
+    wind: { text: 两棵树往一边歪，台下的人也跟着往一边歪。, memory: 一边歪, bond: { sync: 5, close: 1 } }
+    line: { text: 「我是树。」「我也是。」整场戏，大家就记住这两句。, memory: 我也是树, bond: { sync: 5, close: 1 } }
+  dissonance: { text: 一棵纹丝不动，一棵刮着大风。老师说，风是绕着走的。, bond: { sync: 1 } }
 
 - id: cu_horse_role
   kind: mirror
@@ -491,10 +491,10 @@
     - { id: hind, text: 当后腿, tags: [gentle], effects: { self: { mood: 5, body: 0.3, energy: -4 } } }
     - { id: neigh, text: 光管叫唤, tags: [adventure], effects: { self: { mood: 6, charm: 0.2 } } }
   resonance:
-    front: { text: 两个人都是前腿。那匹马立着走完了全场。, memory: 立着的马, bond: { sync: 4, close: 3 } }
-    hind: { text: 都要当后腿。马是倒着上台的，倒着下去的。, memory: 倒着的马, bond: { sync: 4, close: 4 } }
-    neigh: { text: 前头叫一声，后头也叫一声。报幕的说，这匹马中气足。, memory: 中气足, bond: { sync: 5, close: 3 } }
-  dissonance: { text: 前腿往左，后腿往右。走到台中间，成了两匹。, bond: { close: 2 } }
+    front: { text: 两个人都是前腿。那匹马立着走完了全场。, memory: 立着的马, bond: { sync: 4, close: 1 } }
+    hind: { text: 都要当后腿。马是倒着上台的，倒着下去的。, memory: 倒着的马, bond: { sync: 4, close: 1 } }
+    neigh: { text: 前头叫一声，后头也叫一声。报幕的说，这匹马中气足。, memory: 中气足, bond: { sync: 5, close: 1 } }
+  dissonance: { text: 前腿往左，后腿往右。走到台中间，成了两匹。, bond: { sync: 1 } }
 
 - id: cu_small_tail
   kind: mirror
@@ -512,10 +512,10 @@
     - { id: lose, text: 甩掉他, tags: [competitive], effects: { self: { mood: 5, body: 0.2 } } }
     - { id: home, text: 送他回家, tags: [gentle], effects: { self: { mood: 5 } } }
   resonance:
-    grown: { text: 背着手走了一路。一个咳嗽，另一个也咳嗽，后头那个也咳嗽。, memory: 三声咳嗽, bond: { sync: 4, close: 3 } }
-    lose: { text: 绕了两个大圈，以为甩掉了。他在前头墙根坐着，等你们半天了。, memory: 他在前头, bond: { sync: 4, close: 2 } }
-    home: { text: 送到了，他不进去，要送你们俩回家。来回送了三趟。, memory: 送了三趟, bond: { sync: 3, close: 4 } }
-  dissonance: { text: 一个要甩掉他，一个牵着他的手。甩来甩去，是三个人一块儿跑。, bond: { close: 2 } }
+    grown: { text: 背着手走了一路。一个咳嗽，另一个也咳嗽，后头那个也咳嗽。, memory: 三声咳嗽, bond: { sync: 4, close: 1 } }
+    lose: { text: 绕了两个大圈，以为甩掉了。他在前头墙根坐着，等你们半天了。, memory: 他在前头, bond: { sync: 4, close: 1 } }
+    home: { text: 送到了，他不进去，要送你们俩回家。来回送了三趟。, memory: 送了三趟, bond: { sync: 3, close: 1 } }
+  dissonance: { text: 一个要甩掉他，一个牵着他的手。甩来甩去，是三个人一块儿跑。, bond: { sync: 1 } }
 
 # ---------- 上中学 ----------
 - id: cu_radio_mic

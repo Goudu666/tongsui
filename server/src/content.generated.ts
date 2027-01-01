@@ -13824,7 +13824,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "memory": "悄悄话",
     "bond": {
      "sync": 4,
-     "close": 3
+     "close": 1
     },
     "flags": []
    },
@@ -13833,7 +13833,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "memory": "两个老师",
     "bond": {
      "sync": 4,
-     "close": 2
+     "close": 1
     },
     "flags": []
    },
@@ -13842,7 +13842,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "memory": "线断了",
     "bond": {
      "sync": 5,
-     "close": 3
+     "close": 1
     },
     "flags": []
    }
@@ -13850,7 +13850,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
   "dissonance": {
    "text": "一个在说，一个也在说。两只杯子都当嘴使，没有当耳朵的。",
    "bond": {
-    "close": 2
+    "sync": 1
    },
    "flags": []
   },
@@ -13957,7 +13957,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "memory": "一步没错",
     "bond": {
      "sync": 5,
-     "close": 2
+     "close": 1
     },
     "flags": []
    },
@@ -13966,7 +13966,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "memory": "半天奖状",
     "bond": {
      "sync": 4,
-     "close": 3
+     "close": 1
     },
     "flags": []
    },
@@ -13975,7 +13975,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "memory": "还在蹦",
     "bond": {
      "sync": 4,
-     "close": 3
+     "close": 1
     },
     "flags": []
    }
@@ -13983,7 +13983,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
   "dissonance": {
    "text": "一个迈里头，一个迈外头。原地转了一圈，裁判说，方向挺好。",
    "bond": {
-    "close": 2
+    "sync": 1
    },
    "flags": []
   },
@@ -14085,7 +14085,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "memory": "两颗红点",
     "bond": {
      "sync": 4,
-     "close": 2
+     "close": 1
     },
     "flags": []
    },
@@ -14094,7 +14094,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "memory": "漂起来了",
     "bond": {
      "sync": 3,
-     "close": 3
+     "close": 1
     },
     "flags": []
    },
@@ -14103,7 +14103,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "memory": "都押左边",
     "bond": {
      "sync": 4,
-     "close": 2
+     "close": 1
     },
     "flags": []
    }
@@ -14111,7 +14111,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
   "dissonance": {
    "text": "一个要浇水，一个说够了。杯子在两个人手里挪来挪去，豆子晕了。",
    "bond": {
-    "close": 2
+    "sync": 1
    },
    "flags": []
   },
@@ -14220,7 +14220,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "memory": "低头进教室",
     "bond": {
      "sync": 4,
-     "close": 3
+     "close": 1
     },
     "flags": []
    },
@@ -14229,7 +14229,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "memory": "全班喊到",
     "bond": {
      "sync": 5,
-     "close": 3
+     "close": 1
     },
     "flags": []
    },
@@ -14238,7 +14238,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "memory": "都没咽",
     "bond": {
      "sync": 4,
-     "close": 3
+     "close": 1
     },
     "flags": []
    }
@@ -14246,7 +14246,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
   "dissonance": {
    "text": "一个刚给它起好名字，一个已经摘了一个下来。",
    "bond": {
-    "close": 2
+    "sync": 1
    },
    "flags": []
   },
@@ -14348,7 +14348,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "memory": "掺成一个",
     "bond": {
      "sync": 5,
-     "close": 3
+     "close": 1
     },
     "flags": []
    },
@@ -14357,7 +14357,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "memory": "桥上说吃了",
     "bond": {
      "sync": 4,
-     "close": 3
+     "close": 1
     },
     "flags": []
    },
@@ -14366,7 +14366,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "memory": "钓鱼的喷嚏",
     "bond": {
      "sync": 3,
-     "close": 3
+     "close": 1
     },
     "flags": []
    }
@@ -14374,7 +14374,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
   "dissonance": {
    "text": "一个喊，一个喊「别喊」。回来的那句，听着像吵架。",
    "bond": {
-    "close": 2
+    "sync": 1
    },
    "flags": []
   },
@@ -14476,7 +14476,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "memory": "车头不算",
     "bond": {
      "sync": 4,
-     "close": 2
+     "close": 1
     },
     "flags": []
    },
@@ -14485,7 +14485,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "memory": "换着背",
     "bond": {
      "sync": 4,
-     "close": 3
+     "close": 1
     },
     "flags": []
    },
@@ -14494,7 +14494,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "memory": "举茶缸的",
     "bond": {
      "sync": 4,
-     "close": 3
+     "close": 1
     },
     "flags": []
    }
@@ -14502,7 +14502,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
   "dissonance": {
    "text": "一个喊单，一个喊双，喊着喊着，车过完了，谁也没数。",
    "bond": {
-    "close": 2
+    "sync": 1
    },
    "flags": []
   },
@@ -14605,7 +14605,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "memory": "挺齐的嗝",
     "bond": {
      "sync": 5,
-     "close": 2
+     "close": 1
     },
     "flags": []
    },
@@ -14614,7 +14614,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "memory": "没气了",
     "bond": {
      "sync": 3,
-     "close": 4
+     "close": 1
     },
     "flags": []
    },
@@ -14623,7 +14623,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "memory": "画到瓶底",
     "bond": {
      "sync": 4,
-     "close": 3
+     "close": 1
     },
     "flags": []
    }
@@ -14631,7 +14631,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
   "dissonance": {
    "text": "一个还在让，一个已经喝完了。老板看不下去，又给添了半瓶。",
    "bond": {
-    "close": 2
+    "sync": 1
    },
    "flags": []
   },
@@ -14734,7 +14734,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "memory": "搬下去了",
     "bond": {
      "sync": 4,
-     "close": 3
+     "close": 1
     },
     "flags": []
    },
@@ -14743,7 +14743,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "memory": "一边歪",
     "bond": {
      "sync": 5,
-     "close": 3
+     "close": 1
     },
     "flags": []
    },
@@ -14752,7 +14752,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "memory": "我也是树",
     "bond": {
      "sync": 5,
-     "close": 3
+     "close": 1
     },
     "flags": []
    }
@@ -14760,7 +14760,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
   "dissonance": {
    "text": "一棵纹丝不动，一棵刮着大风。老师说，风是绕着走的。",
    "bond": {
-    "close": 2
+    "sync": 1
    },
    "flags": []
   },
@@ -14871,7 +14871,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "memory": "立着的马",
     "bond": {
      "sync": 4,
-     "close": 3
+     "close": 1
     },
     "flags": []
    },
@@ -14880,7 +14880,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "memory": "倒着的马",
     "bond": {
      "sync": 4,
-     "close": 4
+     "close": 1
     },
     "flags": []
    },
@@ -14889,7 +14889,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "memory": "中气足",
     "bond": {
      "sync": 5,
-     "close": 3
+     "close": 1
     },
     "flags": []
    }
@@ -14897,7 +14897,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
   "dissonance": {
    "text": "前腿往左，后腿往右。走到台中间，成了两匹。",
    "bond": {
-    "close": 2
+    "sync": 1
    },
    "flags": []
   },
@@ -15000,7 +15000,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "memory": "三声咳嗽",
     "bond": {
      "sync": 4,
-     "close": 3
+     "close": 1
     },
     "flags": []
    },
@@ -15009,7 +15009,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "memory": "他在前头",
     "bond": {
      "sync": 4,
-     "close": 2
+     "close": 1
     },
     "flags": []
    },
@@ -15018,7 +15018,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
     "memory": "送了三趟",
     "bond": {
      "sync": 3,
-     "close": 4
+     "close": 1
     },
     "flags": []
    }
@@ -15026,7 +15026,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
   "dissonance": {
    "text": "一个要甩掉他，一个牵着他的手。甩来甩去，是三个人一块儿跑。",
    "bond": {
-    "close": 2
+    "sync": 1
    },
    "flags": []
   },
@@ -23814,7 +23814,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
   "requires": {
    "minAge": 14,
    "maxAge": 17,
-   "maxClose": 15,
+   "maxClose": 30,
    "notFlags": [
     "p_apart"
    ]
@@ -24438,7 +24438,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
   "requires": {
    "minAge": 17,
    "maxAge": 18,
-   "maxClose": 15,
+   "maxClose": 30,
    "notFlags": [
     "p_apart"
    ]
@@ -165576,7 +165576,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "4c9ca76166c1",
+ "version": "597af1582fdc",
  "drama": {
   "recall": {
    "letter": {

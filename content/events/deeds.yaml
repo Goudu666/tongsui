@@ -1823,7 +1823,7 @@
   kind: mirror
   where: [hallway, roof, home_qing, home_mei]
   when: [1110, 1320]
-  requires: { minAge: 14, maxAge: 17, maxClose: 15, notFlags: [p_apart] }
+  requires: { minAge: 14, maxAge: 17, maxClose: 30, notFlags: [p_apart] }
   group: note
   act: 翻翻课本
   look: { see: 门把手上挂着一个塑料袋 }
@@ -2122,7 +2122,7 @@
   kind: mirror
   where: hallway
   when: [1110, 1320]
-  requires: { minAge: 17, maxAge: 18, maxClose: 15, notFlags: [p_apart] }
+  requires: { minAge: 17, maxAge: 18, maxClose: 30, notFlags: [p_apart] }
   group: eve
   act: 推门看看
   look: { see: 对门门缝底下亮着灯 }

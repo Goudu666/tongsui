@@ -188,6 +188,7 @@ TA 正好住老楼的，两个人从这天起成了真对门：`p_apart` 换成 
 - 走的是 `EXIT`（24）：`car:<图>`、`lane:<图>`；`lift` 是上 TA 这一段里刚叫的那一趟。谁也不会被别人搬走，要自己点；电脑扮的 TA 自己会跟上。
 - `WORLD.lift = { can: {qing, mei}, on: {role, by, to, ok} | null }`。`ok` 是另一个人跟不跟得去，跟不去的界面上不邀。旧服务器没有这一栏，小签不出来。
 - 画面：`ui/lift_ui.gd`（小签、排戏）、`ui/lift_card.gd`（选地方的相片卡，相片 `client/art/places/<图>.jpg`，名单 `tools/shots/places.json`）、`world3d/ride3d.gd`（黑车；抄近路是一段灰墙，墙头有只猫）。车从镜头前头开过来把人遮住，换图就在遮住那一下；到了地方车开走，人站在那儿，旁边候着一个跟来的人。画面退回 2D 的设备直接到。
+- 能走的城里不出小签：点开地图直接挑（[`WALK.md`](WALK.md)「地图和坐车」），`car` 哪块都送、图上的红点点哪儿停哪儿，`lane` 去得了隔壁那块。
 - 看这一段：`tools/shots/ride.gd`（`--by=car|lane`、`--ta` 是 TA 叫的）。
 
 ### 量心情

@@ -189,8 +189,16 @@ console.log("✓ 城里：走近才做得了、爱好不传送、不硬睡、回
   assert.ok(!r.life().free); assert.deepEqual(J(r.life().world.actors.qing.c).slice(0, 2), [Math.round(at[0] * 100) / 100, at[1]]);
   // 接着过：钟不往回走；街上已经过去的那几段不用再定，几秒就到钟点上的这一段
   const SL = G("SLOTS"), shown = () => G("worldView")(r.state).minute;
+  // 半道碰上事就真的选一个（光抹掉它，街上的由头会一遍遍再来）；看字的工夫不算在等里
+  const meet = () => {
+    for (let i = 0; i < 900 && r.life().world.event; i++) {
+      const pe = r.life().world.event, ev = C.events.find((e) => e.id === pe.eventId) || C.milestones.find((e) => e.id === pe.eventId);
+      if (pe.roles.includes("qing") && !pe.choices.qing) say(OP.CHOOSE, { optionId: ev.options[i % ev.options.length].id }); else r.loop([]);
+    }
+    assert.ok(!r.life().world.event, "碰上的事过得去");
+  };
   let low = was, n = 0;
-  for (; n < 400 && SL[r.life().world.slot][1] <= was; n++) { r.loop([]); if (r.life().world.event) r.life().world.event = null; if (r.life().turn === turn) { assert.ok(shown() >= low, `钟从 ${low} 回到了 ${shown()}`); low = shown(); } }
+  for (; n < 400 && SL[r.life().world.slot][1] <= was; n++) { r.loop([]); meet(); if (r.life().turn === turn) { assert.ok(shown() >= low, `钟从 ${low} 回到了 ${shown()}`); low = shown(); } }
   assert.ok(n < 200, `过到钟点上的这一段用了 ${n / 10} 秒`);
   assert.equal(r.life().turn, turn);
   assert.ok(!r.life().world.ready.qing, "到了这一段，轮到自己拿主意");

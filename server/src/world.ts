@@ -305,6 +305,7 @@ function worldStartDay(s: LifeState, c: Content) {
     var bx = bed.at[0];
     if (r === "mei" && actors.qing && actors.qing.y === bed.at[1] && Math.abs(actors.qing.x - bx) < 60) bx += 80;
     actors[r] = { x: bx, y: bed.at[1], action: null, spot: null, until: null, asleep: false };
+    cityKeep(s.world && s.world.actors[r], actors[r]!);
     var st = persons[r].stats;
     persons[r].dayStart = { body: st.body, mind: st.mind, charm: st.charm, luck: st.luck };
     persons[r].dayMoney = persons[r].money;
@@ -1782,9 +1783,9 @@ function worldFate(s: LifeState, c: Content, online: { [R in Role]: boolean }, o
   /** 影子刚替他定了这一段：撤得下来 */
   var loose = function (r: Role) { var x = w.actors[r]!; return !x.asleep && (x.from === undefined || x.from === w.slot); };
   /** 这个人这会儿在不在 zone、腾不腾得出手。here：在不在那儿 */
-  var available = function (r: Role, here: (a: Actor) => boolean) {
+  var available = function (r: Role, here: (a: Actor) => boolean, cue?: boolean) {
     var x = w.actors[r]!;
-    if (online[r]) return worldIdle(x) && here(x);
+    if (online[r]) return (worldIdle(x) || (cue && cityLoose(x))) && here(x);
     // 叫过来也得是他去得了的图（四岁的影子不会被叫到海河边）；两片之间叫不过来
     if (host) return loose(r) && !!hostScene && !!hostScene.far === worldFarAt(c, x) && !worldSceneLock(s, c, hostScene, r);
     return !x.asleep && here(x);
@@ -1793,6 +1794,7 @@ function worldFate(s: LifeState, c: Content, online: { [R in Role]: boolean }, o
     for (var q = 0; q < roles.length; q++) {
       var ax = w.actors[roles[q]]!;
       if (ax.action) { worldCancel(s, c, roles[q]); worldClearAction(ax); delete w.ready[roles[q]]; }
+      if (ax.o) cityStand(s, c, roles[q]);
       if (!online[roles[q]] && host) { ax.x = host.x + 50; ax.y = host.y; delete w.ready[roles[q]]; }
     }
     w.event = { eventId: ev.id, kind: "mirror", roles: roles.slice(), choices: {}, shadow: [] };
@@ -1801,30 +1803,31 @@ function worldFate(s: LifeState, c: Content, online: { [R in Role]: boolean }, o
     return true;
   };
   if (!calm && roles.length === 2) {
-    var at = function (r: Role): string | null { var x = w.actors[host && !online[r] ? lifeOther(r) : r]!; return worldZoneAt(c, x.x, x.y); };
-    if (roles.every(function (r) { return available(r, function () { return true; }); })) {
+    var at = function (r: Role): string | null { var x = w.actors[host && !online[r] ? lifeOther(r) : r]!; return cityZone(c, x); };
+    if (roles.every(function (r) { return available(r, function () { return true; }, true); })) {
       var pair = cuePair(s, c, { qing: at("qing"), mei: at("mei") });
       if (pair) return begin(pair);
     }
   }
   if (!cueOnly && !calm && w.fate.mirror && w.done.indexOf(w.fate.mirror) < 0) {
     var mev = lifeFindEvent(c, w.fate.mirror);
-    if (roles.length === 2 && worldOverlaps(mev.when, w.slot) && roles.every(function (r) { return available(r, function (x) { return worldInZone(c, x, mev.where); }); })) return begin(mev);
+    if (roles.length === 2 && worldOverlaps(mev.when, w.slot) && roles.every(function (r) { return available(r, function (x) { return cityIn(c, x, mev.where); }, true); })) return begin(mev);
   }
   for (var k = 0; k < roles.length && !still; k++) {
     var role = roles[k], ra = w.actors[role]!;
     // 影子刚替他定了这一段（由头那儿的事）：撤下来
     var idle = worldIdle(ra) || (cueOnly && !online[role] && !ra.asleep && ra.from === w.slot);
-    if (!idle) continue;
-    var rz = worldZoneAt(c, ra.x, ra.y), sev = rz ? cueAt(s, c, role, rz) : null, id = w.fate[role];
+    if (!idle && !cityLoose(ra)) continue;
+    var rz = cityZone(c, ra), sev = rz ? cueAt(s, c, role, rz) : null, id = w.fate[role];
     if (!sev && !cueOnly && id && w.done.indexOf(id) < 0) {
       var fev = lifeFindEvent(c, id);
       // 一辈子的线今天也轮到了：到了它来的钟点，随机的小事让它
       var yields = w.slot >= ARC_SLOT && !!w.fate.arc && !!w.fate.arc[role] && w.done.indexOf(w.fate.arc[role]!) < 0;
-      if (!yields && worldInZone(c, ra, fev.where) && worldOverlaps(fev.when, w.slot)) sev = fev;
+      if (!yields && cityIn(c, ra, fev.where) && worldOverlaps(fev.when, w.slot)) sev = fev;
     }
     if (!sev) continue;
     if (ra.action) { delete w.ready[role]; worldCancel(s, c, role); worldClearAction(ra); }
+    if (ra.o) cityStand(s, c, role);
     w.event = { eventId: sev.id, kind: "solo", roles: [role], choices: {}, shadow: [] };
     out.started = w.event;
     return true;

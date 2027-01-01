@@ -123,7 +123,7 @@ func on_world(data: Dictionary) -> void:
 		_wait = LEAD
 	_due = due
 	if m.world != null:
-		m.world.led = auto() or m.walk.following() or m.hobby.leads()
+		_lead()
 	tag.visible = not _view.is_empty() and (due or _view.get("id") != null) and Unveil.of(m) == Unveil.ALL
 	if tag.visible:
 		_place()
@@ -137,13 +137,20 @@ func on_world(data: Dictionary) -> void:
 		ask_btn.visible = true
 
 
+## 谁领着这个人走。横版里日子自己过就带着人走；在城里脚还归人，日子在一边过
+func _lead() -> void:
+	m.world.drift = auto() and m.world.free_walk
+	m.world.led = auto() and not m.world.free_walk or m.walk.following() or m.hobby.leads()
+
+
 ## 各忙各的时候，有一个放下手里的去找另一个：说一声，两边都看得见
 func _seen_seek(seek: Dictionary) -> void:
 	if seek.is_empty() or int(seek.n) == _seek:
 		return
 	_seek = int(seek.n)
 	if str(seek.by) == str(m.my_role):
-		m._toast("去叫%s，一块儿%s" % [_their_name(), str(seek.act)])
+		if m.world == null or not m.world.free_walk:      # 在城里脚还归我，没真过去叫
+			m._toast("去叫%s，一块儿%s" % [_their_name(), str(seek.act)])
 	else:
 		m._toast("%s来叫你，一块儿%s" % [_their_name(), str(seek.act)])
 
@@ -165,7 +172,7 @@ func take() -> void:
 		return
 	_mine_until = Time.get_ticks_msec() + 900
 	if m.world != null:
-		m.world.led = m.walk.following() or m.hobby.leads()
+		_lead()
 
 
 func give_back() -> void:
@@ -177,13 +184,13 @@ func give_back() -> void:
 func set_on(on: bool) -> void:
 	if m.net != null:
 		m.net.send_focus({"on": on})
-	m._toast("往后都自己来。想省事了，点上头那张小签" if not on else "日子照着心思往下过。点一下地面，这一段就归你")
+	m._toast("往后都自己来。想省事了，点上头那张小签" if not on else "日子照着心思往下过，你接着逛" if m.world != null and m.world.free_walk else "日子照着心思往下过。点一下地面，这一段就归你")
 
 
-## 点地面就是要自己走：先把这一段要回来，人跟着就往那儿去（world_view 接着收到这一下）
+## 点地面就是要自己走：先把这一段要回来，人跟着就往那儿去（world_view 接着收到这一下）。在城里本来就能接着逛，不用要回来
 func _unhandled_input(event: InputEvent) -> void:
 	var mb := event as InputEventMouseButton
-	if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT and auto() and not _covered():
+	if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT and auto() and not _covered() and not (m.world != null and m.world.free_walk):
 		take()
 
 

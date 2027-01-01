@@ -1042,13 +1042,15 @@ func _process(delta: float) -> void:
 	elif _toast_at == "corner" and toast.modulate.a > 0.0:
 		_toast_place(_toast_drop)  # 说着的工夫底下换了一排（问话来了、「爱好」露出来了）：跟着让开
 	world.watching = _other() if after.on else ""
-	world.controllable = not modal.visible and not screen.visible and not world.playing and not sysmenu.is_open() and not after.on and not knocks.busy() and not keeps.busy() and not backs.busy() and not skies.is_open() and sealed.mode == ""
+	world.controllable = not modal.visible and not screen.visible and (not world.playing or world.drift) and not sysmenu.is_open() and not after.on and not knocks.busy() and not keeps.busy() and not backs.busy() and not skies.is_open() and sealed.mode == ""
 	_pump_era(delta)
 	_hud_mood(delta)
 	_refresh_partner()
 	_sweep_clock(delta)
 	var veiled := not offline_preview and Unveil.of(self) != Unveil.ALL  # 一世头一天：牌子还没露全，底下也没什么可按
 	world.hush = veiled or drama.on or tells.on or hobby.on()  # 停下来做爱好的时候，点位上的事都做不了
+	if world.free_walk and "curtain" in world:
+		world.curtain = drama.on or tells.on or cinema.hiding()
 	if veiled or modal.visible or after.on or cinema.hiding() or aside.showing():  # TA 那件事没完，日子停着，底下没什么可按
 		action_btn.visible = false
 		slot_btn.visible = false
@@ -1805,6 +1807,8 @@ func _refresh_partner() -> void:
 	var corner_x := slot_btn.position.x if slot_btn.visible else action_btn.position.x
 	if (action_btn.visible or slot_btn.visible) and edge.x > corner_x - 70.0 and edge.y > action_btn.position.y - 70.0:
 		edge.y = action_btn.position.y - 70.0
+	if world.free_walk:      # 城里左边还有小地图：别压在它上头
+		edge.y = world.clear_mini(edge)
 	hud.pointer = {"at": edge.round(), "dir": d.normalized().snappedf(0.02), "color": color, "name": tag}
 	if said != "":
 		# 走出画面了：纸条贴在屏幕边那个圆的里侧
@@ -2124,7 +2128,8 @@ func _on_log_entries(data: Dictionary) -> void:
 			if Near.known(life):
 				_toast(SecretCard.hush_line(str(names.get(_other(), "TA"))))
 		elif kind == "together":
-			_toast("同框 · " + str(e.text))
+			if not (world.free_walk and world.drift and not world.ta_beside()):      # 人在街上逛着，TA 不在跟前：这句说的不是眼前
+				_toast("同框 · " + str(e.text))
 		elif kind in ["mirror", "milestone", "solo"] and not echo:
 			cinema.on_entry(e)
 			cards.show_result(e)

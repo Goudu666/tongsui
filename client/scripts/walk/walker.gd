@@ -35,6 +35,8 @@ var step := Callable()            ## 落一脚叫一声：step.call(在哪, 跑�
 var _trail: Array = []            ## 脚印：[走了多远, 在哪, 朝哪]
 var _dist := 0.0
 var _phase := 0.0
+var _pinned := 0.0        ## 推着摇杆却走不动有多久了
+var _dodge := 1.0         ## 上回往哪边让的
 var _v := 0.0
 var _way := 0.0                   ## 这会儿往哪走着：脸转得过来，脚底下的劲一下收不住
 var working := {}                 ## 手上正做着：{loop, at, face}
@@ -160,6 +162,10 @@ func go(want: Vector2, delta: float) -> void:
 	_v = move_toward(_v, top, delta * (16.0 if top > _v else 22.0))
 	var fall := velocity.y - 18.0 * delta if not is_on_floor() else -1.0
 	velocity = Vector3(dir.x * _v, fall, dir.y * _v)
+	if _pinned > 0.12:      # 正顶着一根杆子、一个桌角：往旁边让半步就过得去，不用人自己挪
+		var by := _way_round(Vector3(dir.x, 0.0, dir.y))
+		velocity.x = lerpf(velocity.x, by.x * _v, 0.9)
+		velocity.z = lerpf(velocity.z, by.z * _v, 0.9)
 	var was := position
 	# move_and_slide 只认引擎这一帧的时长；卡了一下、快进着跑的时候和我们算的不一样，按比例折回来
 	var k_t := delta / maxf(get_physics_process_delta_time() if Engine.is_in_physics_frame() else get_process_delta_time(), 0.00001)
@@ -172,9 +178,25 @@ func go(want: Vector2, delta: float) -> void:
 		velocity = Vector3.ZERO
 	var gone := Vector2(position.x - was.x, position.z - was.z)
 	pace = gone.length() / maxf(delta, 0.001)
+	_pinned = _pinned + delta if top > 0.0 and gone.dot(dir) < _v * delta * 0.3 else maxf(_pinned - delta * 0.6, 0.0)
 	if k > 0.12:
 		face = rotate_toward(face, atan2(want.x, want.y), delta * (13.0 if pace < 2.5 else 10.0))
 	_walked(gone.length(), top > 0.0 and pace > 0.25, delta)
+
+
+## 顶住了往哪边让：挪开半步、前头就空了的那一边。两边都不空（是堵墙）就不挪，人停在墙跟前
+func _way_round(ahead: Vector3) -> Vector3:
+	var side := Vector3(-ahead.z, 0.0, ahead.x)
+	var up := Transform3D(global_transform.basis, global_position + Vector3.UP * 0.06)
+	if not test_move(up, ahead * 0.25):      # 前头已经空了
+		_pinned = 0.0
+		return ahead
+	for off: float in [0.35, 0.7]:
+		for s: float in [_dodge, -_dodge]:
+			if not test_move(up, side * s * off) and not test_move(up.translated(side * s * off), ahead * 0.6):
+				_dodge = s
+				return side * s
+	return ahead
 
 
 ## 别处说了算：站到 at、朝 yaw

@@ -18155,7 +18155,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
    ]
   },
   "title": "三根手指头",
-  "text": "一片是呢子大衣的，一片沾着菜叶子。旁边有个跟你一般高的，攥着领你来的那个人，也刚发现，嘴已经咧开了。",
+  "text": "买早点的人挤成一团，松了一下手，再攥住的，衣裳料子摸着不对。自己家的那个在边上，攥着他的是个跟你一般高的，嘴咧开了。",
   "options": [
    {
     "id": "knock",
@@ -18174,7 +18174,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
    },
    {
     "id": "hide",
-    "text": "躲到那条裤腿后头",
+    "text": "躲到这个大人的裤腿后头",
     "tags": [
      "solitude"
     ],
@@ -18189,7 +18189,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
    },
    {
     "id": "swap",
-    "text": "不撒手，去坐坐那一辆",
+    "text": "不撒手，去坐人家的车",
     "tags": [
      "gentle"
     ],
@@ -18315,7 +18315,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
    ]
   },
   "title": "三根手指头",
-  "text": "那是别人家的大人。旁边有个跟你一般高的，攥着领你来的那个人，也刚发现，嘴已经咧开了。",
+  "text": "你在早点铺门口攥错了手，抬头是别人家的大人。自己家的那个，让旁边一个跟你一般高的攥着，也刚发现，嘴已经咧开了。",
   "options": [
    {
     "id": "knock",
@@ -18334,7 +18334,7 @@ var CONTENT_EVENTS_1: Content["events"] = [
    },
    {
     "id": "hide",
-    "text": "躲到那条裤腿后头",
+    "text": "躲到这个大人的裤腿后头",
     "tags": [
      "solitude"
     ],
@@ -163426,7 +163426,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "68dd8758b7bc",
+ "version": "f0668235bc76",
  "drama": {
   "recall": {
    "letter": {

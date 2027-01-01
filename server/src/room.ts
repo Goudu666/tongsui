@@ -344,13 +344,20 @@ function roomAutoOf(state: LifelineMatch, role: Role): RoomAuto {
   return a;
 }
 
+/** 走着玩的城里不递卡，到了该重新定的岁数，没定之前先照老心思过：不然日子在街上悄悄停住，没人知道为什么。上头「定个心思」照样亮着 */
+function roomSameOld(life: LifeState, role: Role): boolean {
+  var a = life.world!.actors[role], id = life.persons![role].focus!.id;
+  return !!a && !!a.c && !worldMilestoneDue(life) && focusCan(life, CONTENT, role).some(function (f) { return f.id === id; });
+}
+
 /** 这会儿这个人的日子是不是自己在过：定了心思、开着、人在房间里、这一段没被要回去、也不到重新定的时候 */
 function roomAutoOn(state: LifelineMatch, role: Role): boolean {
   var life = state.record.life!;
   if (life.free) return false; // 岁数停着：那一套也停着（free.ts 自己替他挑）
   if (!state.presences[role] || life.phase !== "life" || !life.world || !life.persons || state.record.solo === role || state.record.pilot) return false;
   var p = life.persons[role];
-  if (!p.alive || !p.focus || !p.focus.on || focusDue(life, CONTENT, role)) return false;
+  if (!p.alive || !p.focus || !p.focus.on) return false;
+  if (focusDue(life, CONTENT, role) && !roomSameOld(life, role)) return false;
   return roomSlotNo(life) > (state.autos && state.autos[role] ? state.autos[role]!.mine : -1);
 }
 
@@ -409,10 +416,11 @@ function roomCut(state: LifelineMatch, role: Role, pal: PalState, enter: number)
   if (to) walkTravel(state, role, to, enter);
 }
 
-/** 今天剪着过（skim.ts）：日子得是两边都在自己过。有一个人想自己走，就照常的快慢 */
+/** 今天剪着过（skim.ts）：日子得是两边都在自己过。有一个人想自己走、在城里自己逛着，就照常的快慢 */
 function roomSkims(state: LifelineMatch, life: LifeState): boolean {
   if (!skimDay(life, CONTENT)) return false;
   if (backOn(life, "qing") || backOn(life, "mei")) return false; // 有人背着一张纸：这一天慢慢过，好让人看
+  if (roomStroll(state, life) < 1) return false;
   for (var i = 0; i < ROLES.length; i++) if (state.record.solo !== ROLES[i] && !roomAutoOn(state, ROLES[i])) return false;
   return true;
 }
@@ -489,10 +497,10 @@ function roomAuto(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: nk
 }
 
 /** 真人发来的走路做事：正照着过的时候，走路那一条不认（多半是交手前路上的旧包），别的就是他自己上手了，这一段归他 */
-function roomTookOver(state: LifelineMatch, role: Role, op: number): boolean {
+function roomTookOver(state: LifelineMatch, role: Role, op: number, body: any): boolean {
   if (op !== OP.MOVE && op !== OP.ACT && op !== OP.EXIT && op !== OP.PASS && op !== OP.CANCEL) return true;
   if (!roomAutoOn(state, role)) return true;
-  if (op === OP.MOVE) return false;
+  if (op === OP.MOVE) { if (body.c !== undefined) cityHear(state, role, body); return false; } // 走着玩的：日子自己过，脚还归人，站在哪儿照样记
   roomMine(state, role);
   return op !== OP.CANCEL; // 撤回已经撤过了
 }
@@ -699,6 +707,13 @@ function roomSpeed(state: LifelineMatch, life: LifeState): number {
   return life.persons[pal].alive && !life.persons[lifeOther(pal)].alive ? Math.max(base, GONE_SPEED) : base;
 }
 
+/** 有人在街上自己逛着，日子放慢：不然二十来秒一天，看见哪儿有事，走到天都黑了 */
+var STROLL_PACE = 0.4;
+function roomStroll(state: LifelineMatch, life: LifeState): number {
+  for (var i = 0; i < ROLES.length; i++) { var a = life.world && life.world.actors[ROLES[i]]; if (a && a.o && state.record.solo !== ROLES[i] && roomAutoOn(state, ROLES[i])) return STROLL_PACE; }
+  return 1;
+}
+
 /** 你走了十年往后，TA 的日子不再一件件演：每一段都歇着，几秒翻过一天。最多能差二十八年，全演完要看四五分钟 */
 var GONE_WATCH_YEARS = 10;
 function roomHurry(state: LifelineMatch, life: LifeState, pal: Role): boolean {
@@ -793,7 +808,7 @@ var lifelineLoop: nkruntime.MatchLoopFunction<LifelineMatch> = function (ctx, lo
     // 旧连接（已被同一个人的新连接顶掉）发来的东西不算数
     var current = state.presences[role];
     if (!current || current.sessionId !== msg.sender.sessionId) continue;
-    if (!roomTookOver(state, role, msg.opCode)) continue;
+    if (!roomTookOver(state, role, msg.opCode, body)) continue;
     roomHandle(nk, logger, dispatcher, state, role, msg.opCode, body, msg.sender);
   }
 
@@ -860,7 +875,7 @@ var lifelineLoop: nkruntime.MatchLoopFunction<LifelineMatch> = function (ctx, lo
       }
       // 有事摆着的时候不快进：双人戏、一二三的钟得和真人的手一样快
       var peek = tellBefore(state); // 只剩一条路的关口不摆卡，当场就结
-      var t = worldAdvance(life, CONTENT, (w.event ? 1 : roomSpeed(state, life)) / TICK_RATE, steering(state), roomUnhurried(state));
+      var t = worldAdvance(life, CONTENT, (w.event ? 1 : roomSpeed(state, life) * roomStroll(state, life)) / TICK_RATE, steering(state), roomUnhurried(state));
       tellCatch(state, t.entries, peek);
       if (t.started) talkBegin(state, t.started);
       if (t.started && !tellCard(dispatcher, state, t.started)) send(dispatcher, OP.EVENT, { event: eventView(life, t.started), locks: lifeMilestoneLocks(life, CONTENT), pulls: lifeMilestonePulls(life, CONTENT), costs: lifeMilestoneCosts(life, CONTENT), hooks: promiseWarns(life, CONTENT) });

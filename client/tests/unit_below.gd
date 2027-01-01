@@ -1,6 +1,6 @@
 extends SceneTree
 ## 从街上下地铁、坐一站、从另一头出来（walk/below.gd），TA 一路跟着；百货大楼能换线。
-##   godot --headless --path client --fixed-fps 30 -s res://tests/unit_below.gd
+##   godot --headless --path client -s res://tests/unit_below.gd
 const Map := preload("res://scripts/walk/map.gd")
 var w: Node3D
 var bad := 0
@@ -20,6 +20,7 @@ func _initialize() -> void:
 	while not w.on:
 		await process_frame
 	w.opts.look = 2
+	w.set_process(false)          # 自己一步一步喊，跑得多快都一样
 	var s: Dictionary = (Map.plan["车站"] as Array).filter(func(q: Dictionary) -> bool: return q.id == "m_xuexiao")[0]
 	await w.travel("xuexiao", Vector2(s.x, s.y) + Vector2(1.5, 0), 0.0)
 	w.ta.jump(w.me.position + Vector3(1, 0, 0))
@@ -64,13 +65,18 @@ func _initialize() -> void:
 
 func _secs(t: float) -> void:
 	for i in int(t * 30.0):
-		await process_frame
+		await _tick()
+
+
+func _tick() -> void:
+	w._process(1.0 / 30.0)
+	await process_frame
 
 
 func _until(done: Callable, limit: float, what: String) -> void:
 	var t := 0.0
 	while not done.call():
-		await process_frame
+		await _tick()
 		t += 1.0 / 30.0
 		if t > limit:
 			_no(false, "%s：%d 秒还没好，我在 %s，TA 在 %s" % [what, limit, w.me.position, w.ta.position])

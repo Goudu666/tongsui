@@ -43,6 +43,9 @@ const TIPS := {
 	"auto": ["日子自己往下过，碰上事才停下来问你。想自己来，点一下地面。", "act"],
 }
 
+## 走着玩的城里，头一张换成这句
+const CITY_WALK := "左手拖着走，右手转着看，点一下地就走过去。看见小纸签，走到跟前就能做。"
+
 ## 头一道关口卡里带的那句话。头一道关是四岁的六一，选哪条都不改往后的路，所以只讲每道关都作数的两件事：
 ## 灰的是分不够，和 TA 挑了同一条两条线并在一起。这一关只有自己过的不讲后半句
 const GATE_NOTE := "灰的路是平时攒的分还不够，亮着的随你挑。"
@@ -509,11 +512,11 @@ static func _cn_digit(n: int) -> String:
 func want(id: String) -> void:
 	if _done.has(id) or _tip.visible or _since_tip < TIP_GAP or not _first_life:
 		return
-	if not TIPS.has(id):
+	if not TIPS.has(id) or id == "slot" and main.world.get("free_walk") == true:      # 城里做事点的是东西跟前那颗按钮，不说底下这颗
 		return
 	_remember(id)
 	_tip_id = id
-	_tip_label.text = free_text(main.content, LifeTimeAge.age(int(main.life.get("turn", 0)))) if id == "free" else str(TIPS[id][0])
+	_tip_label.text = free_text(main.content, LifeTimeAge.age(int(main.life.get("turn", 0)))) if id == "free" else (CITY_WALK if id == "walk" and main.world.get("free_walk") == true else str(TIPS[id][0]))
 	_tip.visible = true
 	_tip_t = 0.0
 	_tip.modulate.a = 0.0  # _process 里淡入（被弹窗压着时不显示）
@@ -581,6 +584,8 @@ func _place_tip() -> void:
 		_tip.size = sz
 	var at := Vector2((view.x - sz.x) / 2.0, main.hud.tags_at().y + 44.0 + 22.0)  # 紧贴着顶上那排小签（收着、摊开都跟着走）：摆到半腰就盖住人的脸
 	match str(TIPS[_tip_id][1]):
+		"act" when main.world.get("free_walk") == true:
+			pass      # 右下角是「喊」「牵手」，纸条就摆在顶上正中
 		"act":
 			var b: Control = main.action_btn
 			var top := b.global_position.y

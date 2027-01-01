@@ -119,7 +119,7 @@ func on_world(data: Dictionary) -> void:
 	skim.on_world(data)
 	_view = Card.view_of(data, str(m.my_role))
 	var due := bool(_view.get("due", false)) and not Card._list(_view.get("can")).is_empty()
-	if due and not _due:
+	if due and not _due and not (m.world != null and m.world.get("free_walk") == true):      # 在城里走着玩：不盖住街，上头那颗「定个心思」亮着等人点
 		_wait = LEAD
 	_due = due
 	if m.world != null:

@@ -1785,7 +1785,7 @@ func _refresh_partner() -> void:
 			hud.speech = {"text": said, "at": head.round(), "side": Vector2.UP, "color": color}
 		return
 	var box_top := hud.left_end() + 24.0  # 让开左上的牌子
-	var box := Rect2(70.0 + hud.inset.x, box_top, ui.size.x - 140.0 - hud.inset.x - hud.inset.y, ui.size.y - 70.0 - box_top)
+	var box := Rect2(70.0 + hud.inset.x, box_top, ui.size.x - 140.0 - hud.inset.x - hud.inset.y, ui.size.y - (230.0 if world.free_walk else 70.0) - box_top)      # 城里底下那一条留给手边的按钮
 	var c := view.get_center()
 	var d := at - c
 	var k := 1.0

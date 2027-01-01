@@ -1,5 +1,5 @@
 {
- "version": "8163161a0de4",
+ "version": "0088b7465cea",
  "drama": {
   "recall": {
    "letter": {
@@ -273012,7 +273012,7 @@
     "r": 9,
     "at": "out",
     "b": "zaoshi",
-    "laid": false
+    "laid": true
    },
    {
     "id": "market_mouth",
@@ -273022,7 +273022,7 @@
     "r": 5,
     "at": "out",
     "b": "zaoshi",
-    "laid": false
+    "laid": true
    },
    {
     "id": "veg_row",
@@ -273032,7 +273032,7 @@
     "r": 7,
     "at": "out",
     "b": "zaoshi",
-    "laid": false
+    "laid": true
    },
    {
     "id": "wholesale",
@@ -273042,7 +273042,7 @@
     "r": 7,
     "at": "out",
     "b": "zaoshi",
-    "laid": false
+    "laid": true
    },
    {
     "id": "scrap",
@@ -273052,7 +273052,7 @@
     "r": 4,
     "at": "out",
     "b": "zaoshi",
-    "laid": false
+    "laid": true
    },
    {
     "id": "fair_gate",
@@ -273062,7 +273062,7 @@
     "r": 5,
     "at": "out",
     "b": "zaoshi",
-    "laid": false
+    "laid": true
    },
    {
     "id": "fair_stalls",
@@ -273072,7 +273072,7 @@
     "r": 7,
     "at": "out",
     "b": "zaoshi",
-    "laid": false
+    "laid": true
    },
    {
     "id": "fair_stage",
@@ -273082,7 +273082,7 @@
     "r": 6,
     "at": "out",
     "b": "zaoshi",
-    "laid": false
+    "laid": true
    },
    {
     "id": "back_alley",
@@ -273092,7 +273092,7 @@
     "r": 7,
     "at": "out",
     "b": "zaoshi",
-    "laid": false
+    "laid": true
    },
    {
     "id": "nook_court",
@@ -274122,7 +274122,7 @@
     "r": 6,
     "at": "out",
     "b": "zaoshi",
-    "laid": false
+    "laid": true
    },
    {
     "id": "hospital_yard",

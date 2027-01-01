@@ -9,7 +9,7 @@ extends RefCounted
 const FILE := "res://data/walk/plan.json"
 
 ## 铺好了的块。Pt.2 每铺完一块，把它的 id（plan.json 的「场景」）添进来，通那儿的口子自己就开了
-const LAID := ["hepan", "yangfang"]
+const LAID := ["hepan", "yangfang", "zaoshi"]
 const FIRST := "hepan"
 ## 路以外走得到的地方：哪一块的
 const OPEN := {"hepan": [Rect2(-63.0, 51.0, 12.0, 13.0)], "yangfang": [Rect2(-61.8, -61.8, 30.2, 14.6)]}

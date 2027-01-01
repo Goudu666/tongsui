@@ -163426,7 +163426,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "8163161a0de4",
+ "version": "0088b7465cea",
  "drama": {
   "recall": {
    "letter": {
@@ -273024,7 +273024,7 @@ var CONTENT: Content = {
     "r": 9,
     "at": "out",
     "b": "zaoshi",
-    "laid": false
+    "laid": true
    },
    {
     "id": "market_mouth",
@@ -273034,7 +273034,7 @@ var CONTENT: Content = {
     "r": 5,
     "at": "out",
     "b": "zaoshi",
-    "laid": false
+    "laid": true
    },
    {
     "id": "veg_row",
@@ -273044,7 +273044,7 @@ var CONTENT: Content = {
     "r": 7,
     "at": "out",
     "b": "zaoshi",
-    "laid": false
+    "laid": true
    },
    {
     "id": "wholesale",
@@ -273054,7 +273054,7 @@ var CONTENT: Content = {
     "r": 7,
     "at": "out",
     "b": "zaoshi",
-    "laid": false
+    "laid": true
    },
    {
     "id": "scrap",
@@ -273064,7 +273064,7 @@ var CONTENT: Content = {
     "r": 4,
     "at": "out",
     "b": "zaoshi",
-    "laid": false
+    "laid": true
    },
    {
     "id": "fair_gate",
@@ -273074,7 +273074,7 @@ var CONTENT: Content = {
     "r": 5,
     "at": "out",
     "b": "zaoshi",
-    "laid": false
+    "laid": true
    },
    {
     "id": "fair_stalls",
@@ -273084,7 +273084,7 @@ var CONTENT: Content = {
     "r": 7,
     "at": "out",
     "b": "zaoshi",
-    "laid": false
+    "laid": true
    },
    {
     "id": "fair_stage",
@@ -273094,7 +273094,7 @@ var CONTENT: Content = {
     "r": 6,
     "at": "out",
     "b": "zaoshi",
-    "laid": false
+    "laid": true
    },
    {
     "id": "back_alley",
@@ -273104,7 +273104,7 @@ var CONTENT: Content = {
     "r": 7,
     "at": "out",
     "b": "zaoshi",
-    "laid": false
+    "laid": true
    },
    {
     "id": "nook_court",
@@ -274134,7 +274134,7 @@ var CONTENT: Content = {
     "r": 6,
     "at": "out",
     "b": "zaoshi",
-    "laid": false
+    "laid": true
    },
    {
     "id": "hospital_yard",

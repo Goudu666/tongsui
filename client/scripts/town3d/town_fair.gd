@@ -2,6 +2,7 @@ extends "res://scripts/town3d/town_hospital.gd"
 ## 「早市和戏台」那一块（plan.json 的 zaoshi）的戏台、空地、牌楼、庙会的摊子（docs/TOWN3D.md）。早市、河沿、批发棚在 town_market.gd。
 ## 进了牌楼，正对面就是戏台：全块最高、最红、最亮的一样，别的都让着它。一根灯杆十八米，河对岸也看得见。
 
+const STAGE_MOUTH := [-102.5, 50.0]      ## 平面图 m_zaoshi，二号线 2010 年通到戏台
 const FAIR_MATS := {
 	"fairstone": [2, "#b7a78c", "#857762", Vector2(0.7, 0.7), 0.9, 0.9, 0.45, 0.16, 0.0],        # 庙前的大方砖，磨旧了
 	"templewall": [6, "#a9604e", "#000000", Vector2.ONE, 0.93, 0.6, 0.45, 0.10, 0.0],             # 褪了色的红庙墙
@@ -38,7 +39,7 @@ func fair() -> void:
 	_elm_seat()
 	stand(-98.6, 57.75, 0.47, -0.88, func() -> void: stop_pole("戏台"))
 	era_only(["now"], func() -> void:      # 二号线 2010 年通到这儿：空地东边一座玻璃的口，门脸朝着戏台这片空地（plan.json 的 m_zaoshi）
-		Mouth.build(self, pt([-102.5, 50.0]), -PI * 0.5, {"名": "戏台", "字": "A", "色": "#0FA594", "深": 5.0}))
+		Mouth.build(self, pt(STAGE_MOUTH), -PI * 0.5, {"名": "戏台", "字": "A", "色": "#0FA594", "深": 5.0}))
 	_copper_kettle()
 	_peep_show()
 	at(Vector3.ZERO, 0.0, _sky_strings)

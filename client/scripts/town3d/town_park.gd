@@ -515,7 +515,17 @@ func _boom_corner() -> void:
 	stand(-97.6, -60.5, 0.35, 1.0, func() -> void:
 		bx("stone", -0.42, 0.42, 0.0, 0.44, -0.20, 0.20)
 		era_only(["old", "mil"], func() -> void: prop("boombox", Vector3(0, 0.44, 0), 0.0, 1.15))
+		era_only(["old", "mil"], func() -> void:      # 脱下来的外套和水壶搁在马扎上；现在那儿立着音箱，占的地方一样大
+			at(Vector3(-0.78, 0, 0.10), 0.12, func() -> void:
+				for s: float in [-1.0, 1.0]:
+					rod([Vector3(-0.20, 0.0, s * 0.14), Vector3(0.20, 0.40, s * 0.14)], 0.016, Color("#8a5f3e"), 5)
+					rod([Vector3(0.20, 0.0, s * 0.12), Vector3(-0.20, 0.40, s * 0.12)], 0.016, Color("#a5713f"), 5)
+				bc("c", Vector3(0, 0.41, 0), Vector3(0.46, 0.03, 0.34), 0.0, 0.0, Color("#3f6f8f"))
+				bc("c", Vector3(0.05, 0.455, 0), Vector3(0.34, 0.06, 0.28), 0.2, 0.0, Color("#d9485f"))
+				bc("c", Vector3(0.05, 0.505, 0.01), Vector3(0.28, 0.04, 0.24), -0.15, 0.0, Color("#f0e6d2"))
+				prop("thermos_old", Vector3(-0.17, 0.425, 0.02), 0.3, 0.8)))
 		era_only(["now"], _trolley_box)
+		at(Vector3(-0.78, 0, 0.10), 0.12, func() -> void: solid(-0.27, 0.27, -0.22, 0.22, 1.1))
 		solid(-0.45, 0.45, -0.24, 0.24, 0.9))
 	for q: Array in [[-102.9, -58.6, 1.0, 0.0], [-102.9, -61.6, 1.0, 0.0], [-99.4, -64.3, 0.0, 1.0], [-89.0, -64.3, 0.0, 1.0]]:
 		stand(q[0], q[1], q[2], q[3], func() -> void:
@@ -554,8 +564,7 @@ func _trolley_box() -> void:
 		bc("c", Vector3(-0.08, 1.02, 0.02), Vector3(0.09, 0.012, 0.17), 0.3, 0.12, Color("#20202a"))      # 手机
 		bc("glow", Vector3(-0.08, 1.028, 0.02), Vector3(0.078, 0.004, 0.15), 0.3, 0.12, Color("#9fd4de"))
 		rod([Vector3(0.10, 1.01, -0.12), Vector3(0.14, 1.03, 0.06)], 0.016, Color("#2b2a33"), 6)      # 话筒
-		ell(Vector3(0.147, 1.035, 0.09), Vector3.ONE * 0.030, Color("#c4cacc"), 8, 6)
-		solid(-0.27, 0.27, -0.22, 0.22, 1.1))
+		ell(Vector3(0.147, 1.035, 0.09), Vector3.ONE * 0.030, Color("#c4cacc"), 8, 6))
 
 
 ## 天上三只风筝：沙燕、老鹰、蜈蚣。线牵到放风筝的人手边

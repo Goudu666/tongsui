@@ -1,5 +1,5 @@
 {
- "version": "01a81842f5b8",
+ "version": "c45f88cb13ad",
  "drama": {
   "recall": {
    "letter": {
@@ -273102,7 +273102,7 @@
     "r": 3,
     "at": "out",
     "b": "xuexiao",
-    "laid": false
+    "laid": true
    },
    {
     "id": "nook_left",
@@ -273112,7 +273112,7 @@
     "r": 1.45,
     "at": "in",
     "b": "xuexiao",
-    "laid": false
+    "laid": true
    },
    {
     "id": "nook_right",
@@ -273122,7 +273122,7 @@
     "r": 1.45,
     "at": "in",
     "b": "xuexiao",
-    "laid": false
+    "laid": true
    },
    {
     "id": "school",
@@ -273132,7 +273132,7 @@
     "r": 5,
     "at": "out",
     "b": "xuexiao",
-    "laid": false
+    "laid": true
    },
    {
     "id": "yard",
@@ -273142,7 +273142,7 @@
     "r": 11,
     "at": "out",
     "b": "xuexiao",
-    "laid": false
+    "laid": true
    },
    {
     "id": "classroom",
@@ -273152,7 +273152,7 @@
     "r": 3.25,
     "at": "in",
     "b": "xuexiao",
-    "laid": false
+    "laid": true
    },
    {
     "id": "stationery",
@@ -273162,7 +273162,7 @@
     "r": 4,
     "at": "out",
     "b": "xuexiao",
-    "laid": false
+    "laid": true
    },
    {
     "id": "comic",
@@ -273172,7 +273172,7 @@
     "r": 4,
     "at": "out",
     "b": "xuexiao",
-    "laid": false
+    "laid": true
    },
    {
     "id": "own_left",
@@ -273182,7 +273182,7 @@
     "r": 2.3,
     "at": "in",
     "b": "xuexiao",
-    "laid": false
+    "laid": true
    },
    {
     "id": "own_lane",
@@ -273192,7 +273192,7 @@
     "r": 2,
     "at": "out",
     "b": "xuexiao",
-    "laid": false
+    "laid": true
    },
    {
     "id": "own_right",
@@ -273202,7 +273202,7 @@
     "r": 2.3,
     "at": "in",
     "b": "xuexiao",
-    "laid": false
+    "laid": true
    },
    {
     "id": "rent_books",
@@ -273212,7 +273212,7 @@
     "r": 3,
     "at": "out",
     "b": "xuexiao",
-    "laid": false
+    "laid": true
    },
    {
     "id": "bank_e",
@@ -273222,7 +273222,7 @@
     "r": 5,
     "at": "out",
     "b": "zhongxin",
-    "laid": false
+    "laid": true
    },
    {
     "id": "bridge",
@@ -273382,7 +273382,7 @@
     "r": 7,
     "at": "out",
     "b": "zhongxin",
-    "laid": false
+    "laid": true
    },
    {
     "id": "cinema_in",
@@ -273392,7 +273392,7 @@
     "r": 6,
     "at": "in",
     "b": "zhongxin",
-    "laid": false
+    "laid": true
    },
    {
     "id": "clock_sq",
@@ -273402,7 +273402,7 @@
     "r": 10,
     "at": "out",
     "b": "zhongxin",
-    "laid": false
+    "laid": true
    },
    {
     "id": "lib_steps",
@@ -273412,7 +273412,7 @@
     "r": 5,
     "at": "out",
     "b": "zhongxin",
-    "laid": false
+    "laid": true
    },
    {
     "id": "lib_room",
@@ -273422,7 +273422,7 @@
     "r": 6,
     "at": "in",
     "b": "zhongxin",
-    "laid": false
+    "laid": true
    },
    {
     "id": "back_st",
@@ -273432,7 +273432,7 @@
     "r": 7,
     "at": "out",
     "b": "zhongxin",
-    "laid": false
+    "laid": true
    },
    {
     "id": "middle_front",
@@ -273442,7 +273442,7 @@
     "r": 5,
     "at": "out",
     "b": "xuexiao",
-    "laid": false
+    "laid": true
    },
    {
     "id": "middle_field",
@@ -273452,7 +273452,7 @@
     "r": 11,
     "at": "out",
     "b": "xuexiao",
-    "laid": false
+    "laid": true
    },
    {
     "id": "middle_class",
@@ -273462,7 +273462,7 @@
     "r": 3.5,
     "at": "in",
     "b": "xuexiao",
-    "laid": false
+    "laid": true
    },
    {
     "id": "radio_room",
@@ -273472,7 +273472,7 @@
     "r": 1.75,
     "at": "in",
     "b": "xuexiao",
-    "laid": false
+    "laid": true
    },
    {
     "id": "shed",
@@ -273482,7 +273482,7 @@
     "r": 4,
     "at": "out",
     "b": "xuexiao",
-    "laid": false
+    "laid": true
    },
    {
     "id": "arcade_door",
@@ -273492,7 +273492,7 @@
     "r": 5,
     "at": "out",
     "b": "xuexiao",
-    "laid": false
+    "laid": true
    },
    {
     "id": "arcade_hall",
@@ -273502,7 +273502,7 @@
     "r": 3,
     "at": "in",
     "b": "xuexiao",
-    "laid": false
+    "laid": true
    },
    {
     "id": "arcade_net",
@@ -273512,7 +273512,7 @@
     "r": 2.75,
     "at": "in",
     "b": "xuexiao",
-    "laid": false
+    "laid": true
    },
    {
     "id": "music_shop",
@@ -273522,7 +273522,7 @@
     "r": 4,
     "at": "out",
     "b": "xuexiao",
-    "laid": false
+    "laid": true
    },
    {
     "id": "diner",
@@ -273532,7 +273532,7 @@
     "r": 4,
     "at": "out",
     "b": "xuexiao",
-    "laid": false
+    "laid": true
    },
    {
     "id": "junk",
@@ -273542,7 +273542,7 @@
     "r": 4,
     "at": "out",
     "b": "xuexiao",
-    "laid": false
+    "laid": true
    },
    {
     "id": "factory",
@@ -273552,7 +273552,7 @@
     "r": 6,
     "at": "out",
     "b": "laochang",
-    "laid": false
+    "laid": true
    },
    {
     "id": "workshop",
@@ -273562,7 +273562,7 @@
     "r": 8.5,
     "at": "in",
     "b": "laochang",
-    "laid": false
+    "laid": true
    },
    {
     "id": "office",
@@ -273572,7 +273572,7 @@
     "r": 5,
     "at": "in",
     "b": "laochang",
-    "laid": false
+    "laid": true
    },
    {
     "id": "tongzi_yard",
@@ -273582,7 +273582,7 @@
     "r": 8,
     "at": "out",
     "b": "laochang",
-    "laid": false
+    "laid": true
    },
    {
     "id": "tongzi_stair",
@@ -273592,7 +273592,7 @@
     "r": 2,
     "at": "in",
     "b": "laochang",
-    "laid": false
+    "laid": true
    },
    {
     "id": "tongzi_hall",
@@ -273602,7 +273602,7 @@
     "r": 1.2,
     "at": "in",
     "b": "laochang",
-    "laid": false
+    "laid": true
    },
    {
     "id": "tongzi_qing",
@@ -273612,7 +273612,7 @@
     "r": 2,
     "at": "in",
     "b": "laochang",
-    "laid": false
+    "laid": true
    },
    {
     "id": "tongzi_mei",
@@ -273622,7 +273622,7 @@
     "r": 2,
     "at": "in",
     "b": "laochang",
-    "laid": false
+    "laid": true
    },
    {
     "id": "station_sq",
@@ -273632,7 +273632,7 @@
     "r": 8,
     "at": "out",
     "b": "laochang",
-    "laid": false
+    "laid": true
    },
    {
     "id": "station_hall",
@@ -273642,7 +273642,7 @@
     "r": 4.5,
     "at": "in",
     "b": "laochang",
-    "laid": false
+    "laid": true
    },
    {
     "id": "platform",
@@ -273652,7 +273652,7 @@
     "r": 8,
     "at": "out",
     "b": "laochang",
-    "laid": false
+    "laid": true
    },
    {
     "id": "store_front",
@@ -273662,7 +273662,7 @@
     "r": 6,
     "at": "out",
     "b": "zhongxin",
-    "laid": false
+    "laid": true
    },
    {
     "id": "store_hall",
@@ -273672,7 +273672,7 @@
     "r": 7,
     "at": "in",
     "b": "zhongxin",
-    "laid": false
+    "laid": true
    },
    {
     "id": "store_ice",
@@ -273682,7 +273682,7 @@
     "r": 3.5,
     "at": "in",
     "b": "zhongxin",
-    "laid": false
+    "laid": true
    },
    {
     "id": "rink",
@@ -273692,7 +273692,7 @@
     "r": 4,
     "at": "in",
     "b": "zhongxin",
-    "laid": false
+    "laid": true
    },
    {
     "id": "mall",
@@ -273702,7 +273702,7 @@
     "r": 3.75,
     "at": "in",
     "b": "zhongxin",
-    "laid": false
+    "laid": true
    },
    {
     "id": "tower_office",
@@ -273712,7 +273712,7 @@
     "r": 3,
     "at": "in",
     "b": "dayuan",
-    "laid": false
+    "laid": true
    },
    {
     "id": "night_food",
@@ -273722,7 +273722,7 @@
     "r": 5,
     "at": "out",
     "b": "dayuan",
-    "laid": false
+    "laid": true
    },
    {
     "id": "post",
@@ -273732,7 +273732,7 @@
     "r": 4,
     "at": "out",
     "b": "dayuan",
-    "laid": false
+    "laid": true
    },
    {
     "id": "lobby",
@@ -273742,7 +273742,7 @@
     "r": 4.5,
     "at": "in",
     "b": "dayuan",
-    "laid": false
+    "laid": true
    },
    {
     "id": "ward_hall",
@@ -273752,7 +273752,7 @@
     "r": 1.3,
     "at": "in",
     "b": "dayuan",
-    "laid": false
+    "laid": true
    },
    {
     "id": "ward",
@@ -273762,7 +273762,7 @@
     "r": 3,
     "at": "in",
     "b": "dayuan",
-    "laid": false
+    "laid": true
    },
    {
     "id": "compound_gate",
@@ -273772,7 +273772,7 @@
     "r": 4,
     "at": "out",
     "b": "dayuan",
-    "laid": false
+    "laid": true
    },
    {
     "id": "compound_yard",
@@ -273782,7 +273782,7 @@
     "r": 9,
     "at": "out",
     "b": "dayuan",
-    "laid": false
+    "laid": true
    },
    {
     "id": "compound_qing",
@@ -273792,7 +273792,7 @@
     "r": 3,
     "at": "in",
     "b": "dayuan",
-    "laid": false
+    "laid": true
    },
    {
     "id": "compound_mei",
@@ -273802,7 +273802,7 @@
     "r": 3,
     "at": "in",
     "b": "dayuan",
-    "laid": false
+    "laid": true
    },
    {
     "id": "hotel_door",
@@ -273812,7 +273812,7 @@
     "r": 5,
     "at": "out",
     "b": "zhongxin",
-    "laid": false
+    "laid": true
    },
    {
     "id": "hotel_hall",
@@ -273822,7 +273822,7 @@
     "r": 2.75,
     "at": "in",
     "b": "zhongxin",
-    "laid": false
+    "laid": true
    },
    {
     "id": "hotel_kitchen",
@@ -273832,7 +273832,7 @@
     "r": 1.7,
     "at": "in",
     "b": "zhongxin",
-    "laid": false
+    "laid": true
    },
    {
     "id": "park_gate",
@@ -274082,7 +274082,7 @@
     "r": 3,
     "at": "out",
     "b": "xuexiao",
-    "laid": false
+    "laid": true
    },
    {
     "id": "garden",
@@ -274132,7 +274132,7 @@
     "r": 9.5,
     "at": "out",
     "b": "dayuan",
-    "laid": false
+    "laid": true
    },
    {
     "id": "tower_front",
@@ -274142,7 +274142,7 @@
     "r": 5,
     "at": "out",
     "b": "dayuan",
-    "laid": false
+    "laid": true
    }
   ],
   "things": [
@@ -278476,8 +278476,6 @@
     ],
     "home": [
      "building",
-     "tongzi",
-     "compound",
      "nook",
      "rental",
      "newhome"
@@ -282967,8 +282965,8 @@
     "name": "操场上的旗杆",
     "place": "yard",
     "at": [
-     45,
-     50.5
+     50.2,
+     44
     ],
     "h": 0,
     "spots": [
@@ -283053,8 +283051,8 @@
     "name": "沙坑边的单杠",
     "place": "yard",
     "at": [
-     51.5,
-     44.5
+     31.2,
+     42.7
     ],
     "h": 0,
     "spots": [],
@@ -283388,7 +283386,7 @@
     "name": "掉漆的篮球架",
     "place": "middle_field",
     "at": [
-     99,
+     101.6,
      36
     ],
     "h": 0,

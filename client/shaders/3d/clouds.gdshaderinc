@@ -8,7 +8,13 @@ vec4 cloud_row(sampler2D tex, vec2 at, float slip, float span, float lift, vec2 
 	float tall = span * (row.y - row.x) * 0.375;           // 贴图宽是高的 2.667 倍
 	float v = 1.0 - (at.y - lift) / tall;                  // 0 是这一排的顶
 	float in_row = step(0.0, v) * step(v, 1.0);
-	vec4 t = texture(tex, vec2((at.x + slip) / span, mix(row.x, row.y, clamp(v, 0.0, 1.0))));
+	vec2 uv = vec2((at.x + slip) / span, mix(row.x, row.y, clamp(v, 0.0, 1.0)));
+	// 四面的天转满一圈，横坐标从头跳到尾，正好跳整数张：把这一跳抹掉，不然那一列点查到最糊的一级，正南竖着一条细线
+	vec2 gx = dFdx(uv);
+	vec2 gy = dFdy(uv);
+	gx.x -= round(gx.x);
+	gy.x -= round(gy.x);
+	vec4 t = textureGrad(tex, uv, gx, gy);
 	vec2 n = t.rg * 2.0 - 1.0;
 	vec2 to = sun - at;
 	float d = length(to * vec2(1.0, 1.3));

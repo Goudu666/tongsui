@@ -60,7 +60,6 @@ func _run() -> void:
 		crowd.settle(str(spec.get("season", "summer")))
 		for i in 30:
 			for f: Node3D in crowd.people:
-				f.loop_t += 0.05
 				f.animate(0.05)
 		air.figures.append_array(crowd.people)
 	var folks := {}

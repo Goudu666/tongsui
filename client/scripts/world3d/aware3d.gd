@@ -28,6 +28,7 @@ var _nod := -1.0
 var _wave := -1.0
 var _was := {}                 ## 谁（实例号）→ 上一帧在哪
 var _vel := {}
+var _mine := Vector3.INF
 var _home := Vector3.INF
 var _set := Vector3.INF
 var _to := Vector3.ZERO        ## 要让到哪
@@ -74,6 +75,9 @@ func _watch(stars: Array, dt: float) -> void:
 	_left -= dt
 	var me: Vector3 = _f.global_position
 	var body: float = _f.global_rotation.y + float(_f._yaw)
+	# 一起坐在车上的，车走不算他走
+	var drift := _flat(me - _mine) if _mine.is_finite() else Vector3.ZERO
+	_mine = me
 	var near: Node3D = null
 	var best := FAR
 	var ids := stars.map(func(n: Node3D) -> int: return n.get_instance_id())
@@ -86,7 +90,7 @@ func _watch(stars: Array, dt: float) -> void:
 		var at := n.global_position
 		var v: Vector3 = _vel.get(id, Vector3.ZERO)
 		if _was.has(id) and dt > 0.0:
-			var now := _flat(at - (_was[id] as Vector3)) / dt
+			var now := (_flat(at - (_was[id] as Vector3)) - (drift if drift.length() > dt else Vector3.ZERO)) / dt
 			v = v.lerp(now if now.length() < 9.0 else Vector3.ZERO, 1.0 - exp(-dt * 9.0))
 		_was[id] = at
 		_vel[id] = v

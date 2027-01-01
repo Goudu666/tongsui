@@ -105,8 +105,9 @@ func _content() -> void:
 	var c: Dictionary = ContentStore.load_bundled()
 	var story: Dictionary = c.get("story", {})
 	_check(story.get("chapters", []).size() == 7, "安装包里应有七章")
-	var by := {}
-	for e in story.get("events", []):
-		by[int(e.chapter)] = true
-		_check(str(e.get("next", "")) != "" and e.has("scene") and e.has("slot"), "%s 缺 next / scene / slot" % e.get("id"))
-	_check(by.size() == 7, "每章都有事：%s" % [by.keys()])
+	_check(not story.has("events"), "没有到点必演的单子了（docs/CUES.md）")
+	var cues: Array = c.events.filter(func(e: Dictionary) -> bool: return e.has("cue"))
+	_check(cues.size() > 60, "走过去才碰得上的：%d 件" % cues.size())
+	for e: Dictionary in cues:
+		_check(str(e.cue.get("act", "")) != "" and e.cue.get("look") is Dictionary, "%s 缺 act / look" % e.get("id"))
+	_check((c.get("retired", {}) as Dictionary).size() > 100, "拿掉了的旧事留着名字，老长卷还认")

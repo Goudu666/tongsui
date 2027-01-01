@@ -125,7 +125,7 @@ APK 连哪台服务器、怎么配正式签名，见 [docs/DEPLOY.md](docs/DEPLO
 ### 网页单机版（不用服务器）
 
 `bash web/build.sh`（要装 Godot 4.7.2 和它的 Web 导出模板）出 `build/web/`：服务器规则（`server/build/index.js`，和 Nakama 上跑的是同一份）
-直接在页面里跑（`web/local.js`：假 Nakama + 存档进 localStorage），对门由电脑陪着过（从 `tools/playthrough.mjs` 的机器人改来，会过来和你搭伴、按时去赶主线）。
+直接在页面里跑（`web/local.js`：假 Nakama + 存档进 localStorage），对门由电脑陪着过（从 `tools/playthrough.mjs` 的机器人改来，会过来和你搭伴、自己去找事做）。
 标题页上多一个「一个人过」。本地试：`cd build/web && python3 -m http.server`；任何静态托管都能放（不带线程，不需要跨源隔离头）。
 游戏包切成一块块（`web/stream.mjs`）：开门只下头四十来 MB，剩下的在后台边玩边下；玩到的还没下来就当场取，画面顿一下。开门要哪些文件写在 `web/first.txt`，标题页、投胎那几屏换了东西就 `node web/trace.mjs build/web` 重录一遍。
 要放到单个文件有大小上限的地方（比如 claude.ai 的 Artifact，单个二进制 15 MB），先 `node web/split.mjs build/web <输出>`：大文件压缩后切块，外壳里的加载器自己拼回去。
@@ -138,7 +138,7 @@ APK 连哪台服务器、怎么配正式签名，见 [docs/DEPLOY.md](docs/DEPLO
 
 已经能玩到的：
 
-- [x] **一生可玩**：从三岁过到老，五个人生阶段，890 个事件、144 种行动，七章主线，人生关口和路线
+- [x] **一生可玩**：从三岁过到老，五个人生阶段，890 个事件、144 种行动，到了地方、够了条件才碰得上的事，人生关口和路线
 - [x] **投胎**：26 户人家、15 个天赋、5 个出生年代；家境分五等，各住各的，抽完就定
 - [x] **河畔里**：14 张横版图（楼下的街、楼里、海河边、小学、中学、河对岸、早市、公园、海边、乡下、外地、出租屋、新家、医院）均有实时 3D，太卡的手机自动退回 2D
 - [x] **两个人之间**有[一二三](docs/DUET.md)合拍、默契事件、接话、关口上拉一把、分在两地时写信、影子代过

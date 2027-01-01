@@ -23,7 +23,7 @@ const lifeEligible = G("lifeEligible"), lifeTimeAt = G("lifeTimeAt"), lifeEnding
 const lifeMilestoneFor = G("lifeMilestoneFor"), lifeSeenIds = G("lifeSeenIds"), lifeOptionLock = G("lifeOptionLock"), lifeTrack = G("lifeTrack");
 
 const CHAIN_PICK = ["h_photo_two", "h_nested_box", "h_noted_books", "h_photo", "h_tin_box", "h_books"];
-const byId = new Map(C.events.concat(C.story.events).map((e) => [e.id, e]));
+const byId = new Map(C.events.map((e) => [e.id, e]));
 
 /**
  * 模拟一生。choose(s, role, ev) 返回选项 id。
@@ -31,7 +31,7 @@ const byId = new Map(C.events.concat(C.story.events).map((e) => [e.id, e]));
  *（亲近是走动出来的：一天既没同框也没共鸣就会淡，见 growth.ts）。
  * legacy：上一世留下的传承（不传就是头一世）。
  */
-// 不按着主线走的人（用户 12-01：自由度高，主线可以错过）：一部分人生里，排上的主线有 skip 成不去。
+// 不往那儿走的人（自由度高，碰不碰得上都行）：一部分人生里，碰得上的由头有 skip 成没去。
 // 用种子和事件 id 算，不动 lifeRand 的随机数顺序
 const skipHash = (seed, id) => { let h = seed >>> 0; for (const ch of id) h = (Math.imul(h ^ ch.charCodeAt(0), 2654435761) >>> 0); return (h % 100) / 100; };
 // born：真投胎（docs/BIRTH.md），两个人各住各的；不写就是都住老楼。别处人家的图还没进内容时，真投胎也都落在老楼
@@ -78,15 +78,27 @@ function story(seed, choose, rerolls = 0, near = 0.5, legacy = undefined, skip =
     // 所以是真把人送过去，而不是在 sceneHeld 里把 trip 的图当成「等着」放过
     const settle = (pe) => { lifeResolveEvent(s, C, pe); w.done.push(pe.eventId); G("outsideAfterEvent")(s, C, pe); };
     // 两个人一块儿被送到海边、乡下：outsideAfterEvent 再给两个人排一件那儿的 mirror（招待所的夜里、露天电影），接着过
-    const skipToday = (id) => skip > 0 && C.story.events.some((e) => e.id === id && !C.story.chapters[e.chapter - 1].must) && skipHash(seed, id) < skip;
-    for (let k = 0; k < 2 && fate.mirror && alive.length === 2 && !w.done.includes(fate.mirror) && !skipToday(fate.mirror); k++) {
+    const skipToday = (id) => skip > 0 && skipHash(seed, id) < skip;
+    // 由头（cue_day.ts）：这一天从早到晚，够条件的都走过去碰一碰；skip 的那几件当作没往那儿走
+    const slot = w.slot;
+    for (let sl = 0; s.turn > 0 && sl < G("SLOTS").length; sl++) {
+      w.slot = sl;
+      for (const h of G("cueHints")(s, C)) {
+        const roles = h.role ? [h.role] : ["qing", "mei"];
+        if (h.lack || !G("worldOverlaps")(h.ev.when, sl) || w.done.includes(h.ev.id) || skipToday(h.ev.id) || !G("cueRoom")(s, C, h.role ?? null)) continue;
+        settle({ eventId: h.ev.id, kind: h.ev.kind, roles, choices: Object.fromEntries(roles.map((r) => [r, choose(s, r, h.ev)])), shadow: [] });
+        seen.push((h.role ?? "pair") + ":" + h.ev.id);
+      }
+    }
+    w.slot = slot;
+    for (let k = 0; k < 2 && fate.mirror && alive.length === 2 && !w.done.includes(fate.mirror); k++) {
       const ev = byId.get(fate.mirror);
       const choices = { qing: choose(s, "qing", ev), mei: choose(s, "mei", ev) };
       settle({ eventId: ev.id, kind: "mirror", roles: ["qing", "mei"], choices, shadow: [] });
       seen.push("pair:" + ev.id);
     }
     for (const r of alive) {
-      if (!fate[r] || skipToday(fate[r])) continue;
+      if (!fate[r] || w.done.includes(fate[r])) continue;
       const ev = byId.get(fate[r]);
       settle({ eventId: ev.id, kind: "solo", roles: [r], choices: { [r]: choose(s, r, ev) }, shadow: [] });
       seen.push(r + ":" + ev.id);
@@ -125,9 +137,9 @@ function story(seed, choose, rerolls = 0, near = 0.5, legacy = undefined, skip =
 }
 
 // 两种玩家：随手乱选的，和性格前后一致的（按自己攒下的性格标签选，和影子一样）
-// 主线的选项有家底门槛（requires / cost），乱选也只在自己选得了的里面挑
+// 由头的选项有家底门槛（requires / cost），乱选也只在自己选得了的里面挑
 const randomChoice = (s, role, ev) => {
-  const open = ev.chapter === undefined ? ev.options : ev.options.filter((o) => !G("lifeOptionLock")(ev, o, s.persons[role], 0));
+  const open = !ev.cue ? ev.options : ev.options.filter((o) => !G("lifeOptionLock")(ev, o, s.persons[role], 0));
   return open[Math.floor(lifeRand(s) * open.length)].id;
 };
 const steadyChoice = (s, role, ev) => G("lifeShadowChoose")(s, C, role, ev.id);
@@ -302,7 +314,7 @@ function oneLife(seed) {
   // 「两家孩子同岁、一块儿长大」的痕迹（p_kids_tongsui）要上一世两家都有孩子、又在孩子的事上同路，1500 条里只有个位数的人带着投胎，
   // 读它的「暖气片后头」（l_door_marks）跟着内容一动就抽成 0（三扇门那一轮就是，docs/MEANS.md 第八节）：每四串当作有一串上一世留下了这个痕迹
   if (nth === 1 && Math.floor(seed / CHAIN) % 4 === 1 && !(legacy.traces || []).includes("p_kids_tongsui")) legacy.traces = [...(legacy.traces || []), "p_kids_tongsui"];
-  // 每五世里有一世不怎么跟着主线走：排上的主线六成不去（错过的记 sm_，后面读得到）
+  // 每五世里有一世不怎么逛：碰得上的由头六成没去
   const { s, seen } = story(seed * 2654435761, seed % 2 ? randomChoice : steadyChoice, seed % 4, NEAR[Math.floor(seed / 4) % NEAR.length], legacy, seed % 5 === 3 ? 0.6 : 0, Math.floor(seed / CHAIN) % 2 === 1); // 一半的人家真投胎：不住一处的那些事也要有人碰上
   legacy = JSON.parse(JSON.stringify(s.legacy));
   return { s, seen, nth };
@@ -314,7 +326,8 @@ for (let seed = 1; seed <= LIVES; seed++) {
   for (const r of ["qing", "mei"]) talentSeen.set(s.persons[r].talentId, (talentSeen.get(s.persons[r].talentId) ?? 0) + 1);
   if (nth === 0) for (const r of ["qing", "mei"]) assert.ok(!s.persons[r].flags.some((f) => f.startsWith("leg_")), "头一世不带上一世的痕迹");
   for (const k of seen) { const id = k.split(":")[1]; if (hit.has(id)) hit.set(id, hit.get(id) + 1); }
-  assert.equal(new Set(seen).size, seen.length, "默契事件一生只出现一次，各自的事和关口每人一生只遇一次");
+  const once = seen.filter((k) => !byId.get(k.split(":")[1])?.cue?.again); // 写了 again 的由头（讲价、理发）过几天还能来
+  assert.equal(new Set(once).size, once.length, "默契事件一生只出现一次，各自的事和关口每人一生只遇一次");
   for (const r of ["qing", "mei"]) trackSeen.add(lifeTrack(C, s.persons[r], 40).id);
   assert.ok(s.ending, "人生结束时要有结局");
   pairEnd.set(s.ending.pair, pairEnd.get(s.ending.pair) + 1);
@@ -357,9 +370,7 @@ for (let seed = 1; seed <= LIVES; seed++) {
     const u = C.map.scenes.find((x) => x.id === C.map.zones.find((z) => z.id === where).scene).unlock;
     return !!u && (held(u.flags) || (u.any?.length > 0 && u.any.every((q) => held(q.flags))));
   };
-  // 主线顶替掉的旧事件（story.yaml 的 replaces）不再进随机池
-  const replaced = new Set(C.story.events.flatMap((e) => e.replaces));
-  const waits = (id) => replaced.has(id) || held(byId.get(id).requires?.flags) || held(byId.get(id).requires?.either?.flags) || sceneHeld(byId.get(id).where);
+  const waits = (id) => held(byId.get(id).requires?.flags) || held(byId.get(id).requires?.either?.flags) || sceneHeld(byId.get(id).where);
   // 读「两家孩子同岁、一块儿长大」（p_kids_tongsui）的事：这一世两家都有孩子、孩子的事又同路才有这个标记，1500 条里个位数的人，
   // 跟着随机数顺序在 0 和几回之间跳（12-01 岔路事件一加，老年的池子宽了，kd_old_new_year 就落到 0）。
   // 不靠抽样：钉住标记发得出来（kids.yaml 的共鸣），读它的事只要这一个稀有标记卡着（下面的一生小结、街坊记住的事同理）
@@ -406,7 +417,7 @@ for (let seed = 1; seed <= LIVES; seed++) {
   // 几千世里一两回的事有几十件，光抽总有几件轮空，跟着谁改了一句内容就变红；走得到就是走得到，走不到的才是真坏了
   const gives = new Map();
   for (const e of C.events) for (const o of e.options) for (const f of o.effects.flags) gives.set(f, [...(gives.get(f) ?? []), [e, o.id]]);
-  for (const e of [...C.events, ...C.story.events]) for (const [o, r] of Object.entries(e.resonance ?? {})) for (const f of r.flags ?? []) gives.set(f, [...(gives.get(f) ?? []), [e, o]]); // 两个人选到一块儿才给的（楼顶拉钩）
+  for (const e of C.events) for (const [o, r] of Object.entries(e.resonance ?? {})) for (const f of r.flags ?? []) gives.set(f, [...(gives.get(f) ?? []), [e, o]]); // 两个人选到一块儿才给的（楼顶拉钩）
   for (const x of C.checks) for (const f of x.fail?.flags ?? []) if (byId.has(x.event)) gives.set(f, [...(gives.get(f) ?? []), [byId.get(x.event), x.option]]); // 没检定过才给的（试训没留下）
   const TRAINED = /^(pu|pl|pm|sp)_/; // 爱好主循环和各条线的口子打的标记（docs/PURSUITS.md 第 4 节），没有哪个选项给
   const toward = (id, rq = byId.get(id).requires) => {

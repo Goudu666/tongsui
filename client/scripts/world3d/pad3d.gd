@@ -7,6 +7,7 @@ const ALL := ["pad"]
 const PHRASES := ["lrlrlrlr", "lrudlrlr", "ldlrlulr", "ludulrlr", "lrurdrlr", "lujrldjr", "jrlujrlr"]
 const EASY := 5              ## 生手只跳前几句
 const FLY := 0.62            ## 一步在空中占一拍的几成
+const EARLY := 0.07          ## 提前这么多落到位：腿是跟着弹簧走的，晚一点点才到，掐着点落就成了踩下去以后还在滑
 
 var f: Node3D
 var pursuit: RefCounted
@@ -75,7 +76,7 @@ func play(p: Dictionary, t: float, dir: int) -> void:
 		var from := spot(_at(k, sg))
 		var to := spot(_at(k + 1, sg))
 		var go := _moves(k + 1, sg)
-		var q := clampf((c - (1.0 - FLY)) / FLY, 0.0, 1.0) if go else 0.0
+		var q := clampf((c - (1.0 - FLY)) / (FLY - EARLY), 0.0, 1.0) if go else 0.0
 		var foot := from.lerp(to, q * q * (3.0 - 2.0 * q)) * H
 		# 两格挨着正中，脚往自己那边让一点，别踩着另一只
 		foot.x += sg * hh * 0.55 * (1.0 - absf(foot.x) / (Toys.PANEL * H))

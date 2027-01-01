@@ -203,20 +203,20 @@
       tags: [patient]
       effects: { self: { mood: 4 }, drop: [loan] }
 
-# 爸妈走了，往家里寄的那份就停了（四十五岁把爸妈接过来住的，那天已经摘了 send_home）
+# 爸妈退休金涨了，往家里寄的那份就停了（四十五岁把爸妈接过来住的，那天已经摘了 send_home）
 - id: mx_last_remit
   kind: solo
   stage: middle
   weight: 30
-  requires: { minAge: 40, flags: [send_home, parent_gone], alone: false }
+  requires: { minAge: 48, flags: [send_home], alone: false }
   title: 汇款单
-  text: 月初你照常去了邮局，排到柜台才想起来，这个月不用寄了。
+  text: 月初你照常去邮局，排到柜台，家里来电话：「别寄了，退休金花不完。」
   options:
     - id: pocket
       text: 把汇款单揣回兜里
       tags: [patient]
-      effects: { self: { mood: -3 }, drop: [send_home] }
+      effects: { self: { mood: 4 }, drop: [send_home] }
     - id: stand
       text: 拿这份钱给对门捎两斤点心
       tags: [gentle]
-      effects: { self: { mood: -4, energy: -5 }, other: { mood: 3 }, bond: { close: 1 }, drop: [send_home] }
+      effects: { self: { mood: 4, energy: -5 }, other: { mood: 3 }, bond: { close: 1 }, drop: [send_home] }

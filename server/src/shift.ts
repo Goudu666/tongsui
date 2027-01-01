@@ -67,21 +67,10 @@ function shiftWays(s: LifeState, c: Content, role: Role): { kind: ShiftKind; lab
   for (var i = 0; i < SHIFT_KINDS.length; i++) {
     var k = SHIFT_KINDS[i];
     var d = shiftDuty(c, p, age, base, k);
-    if (!d || (k === "push" && shiftStoryIn(s, c, role, worldDutySlots(d)[1]))) continue;
+    if (!d) continue;
     out.push({ kind: k, label: job[k], duty: d });
   }
   return out;
-}
-
-/** 这个人今天的主线是不是就落在这一段 */
-function shiftStoryIn(s: LifeState, c: Content, role: Role, slot: number): boolean {
-  var f = s.world!.fate;
-  var ids = [f.mirror, f[role]];
-  for (var i = 0; i < ids.length; i++) {
-    var ev = ids[i] && s.world!.done.indexOf(ids[i]!) < 0 ? storyFindEvent(c, ids[i]!) : null;
-    if (ev && storySlotIndex(ev) === slot) return true;
-  }
-  return false;
 }
 
 function shiftHas(s: LifeState, c: Content, role: Role, kind: ShiftKind): boolean {

@@ -11,7 +11,7 @@ class FakeNet extends "res://scripts/net/lifeline_client.gd":
 		sent.append([op, body])
 
 
-const EVENTS := {"note": "u_note", "hands": "u_hands", "bike": "s3_bridge", "torch": "u_torch", "rain": "u_rain", "ward": "s6_ward", "stairs": "s7_park", "alibi": "u_alibi_ball"}
+const EVENTS := {"note": "u_note", "hands": "u_hands", "bike": "s3_bridge", "torch": "u_torch", "rain": "u_rain", "ward": "u_ward", "stairs": "s7_park", "alibi": "u_alibi_ball"}
 const INK := ["q7s7s8t8t9u9u", "m1a2b3c4d5e6f"]
 
 var fails := 0

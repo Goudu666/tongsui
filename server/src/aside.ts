@@ -61,7 +61,7 @@ function asidePoint(s: LifeState, c: Content, role: Role, id: unknown, grab: boo
   var pe = s.world && s.world.event;
   if (asideWho(s, c, pe) !== role) return "这会儿插不上手";
   var ev = lifeFindEvent(c, pe!.eventId), opt = typeof id === "string" ? lifeFindOption(ev, id) : null;
-  if (!opt || (lifeGated(ev) && lifeOptionLock(ev, opt, s.persons![pe!.roles[0]], 0, lifePairBond(s, pe!.roles[0]), moneyGrown(s)))) return "这一项 TA 走不了";
+  if (!opt || (lifeGated(ev) && cueOptionLock(s, c, pe!.roles[0], ev, opt, 0, lifePairBond(s, pe!.roles[0]), moneyGrown(s)))) return "这一项 TA 走不了";
   if (pe!.aside && pe!.aside.kind === "grab") return "话已经抢出去了";
   if (grab && !asideMayGrab(s, role)) return "这个年纪抢过一回了";
   pe!.aside = { by: role, kind: grab ? "grab" : "say", id: opt.id };

@@ -1,5 +1,5 @@
 extends SceneTree
-## 重场戏（ui/drama_ui.gd，不需要服务器）：godot --headless --path client -s res://tests/unit_drama.gd
+## 选完以后的几句（ui/drama_ui.gd，不需要服务器）：godot --headless --path client -s res://tests/unit_drama.gd
 ## 用真的主场景：事情来了先演、演完摆选项卡；选完先演、演完才是结果卡；演着的时候来的（小结、下一件事）排在后头，一样不丢；
 ## 影子替我选了就不演了；讣告那一页多一句；我不在了，TA 独自过的那件写成字幕。老服务器不带 drama，照旧直接弹卡。
 
@@ -90,7 +90,11 @@ func status() -> Label:
 	return main.modal_body.find_children("Status", "Label", true, false).filter(func(l): return not l.is_queued_for_deletion()).front()
 
 
+## 线上的老服务器还有这一件（新内容里拿掉了，docs/DRAMA.md 第六节），照它那份内容补一件来试
 func _vain() -> void:
+	main.events_by_id["ls_morning_wed"] = {"id": "ls_morning_wed", "kind": "solo", "stage": "old", "title": "早上", "text": "桌上还有半盘菜。",
+		"options": [{"id": "cook", "text": "先把那半盘菜热了", "effects": {}}, {"id": "sit", "text": "坐一会儿", "effects": {}}]}
+	main.content.drama.list["ls_morning_wed"] = {"wait": "不用等了。"}
 	var pe := {"eventId": "ls_morning_wed", "kind": "solo", "roles": ["qing"], "choices": {}, "chosen": {"qing": false}, "shadow": []}
 	var done := entry("solo", {"events": {"qing": "ls_morning_wed", "mei": null}, "choices": {"qing": "cook", "mei": null}, "text": "", "drama": {"qing": [{"t": "菜热了两回。"}]}})
 	main.cards.on_event_started({"event": pe, "locks": {}})

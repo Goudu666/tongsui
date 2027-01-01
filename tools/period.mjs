@@ -74,7 +74,7 @@ export function periodCheck(C, T = periodTable()) {
   const words = T.words.map((w) => ({ ...w, re: new RegExp(w.re, "u"), from: w.from ?? -Infinity, to: w.to ?? Infinity }));
   const raw = [];
   const outside = (spans, from, to) => spans.filter(([, x, y]) => y < from || x > to).map(([id]) => id);
-  for (const ev of [...C.events, ...C.story.events]) {
+  for (const ev of C.events) {
     const spans = periodSpans(C, ev);
     const kid = ev.stage === "childhood" || ev.stage === "teen";
     for (const [field, t] of fieldsOf(ev)) {
@@ -108,5 +108,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   for (const f of findings) console.log(`✗ ${f.id}.${f.field}：${f.why}\n    ${f.text.replace(/\n/g, " / ")}`);
   for (const id of keepUnused) console.log(`✗ period.yaml keep.${id}：已经用不着了，删掉`);
   if (findings.length || keepUnused.length) process.exit(1);
-  console.log(`✓ 年代错位：${C.events.length + C.story.events.length} 件事按 ${C.eras.cohorts.length} 个出生年代各算一遍，钱数、物件、说法都对得上`);
+  console.log(`✓ 年代错位：${C.events.length} 件事按 ${C.eras.cohorts.length} 个出生年代各算一遍，钱数、物件、说法都对得上`);
 }

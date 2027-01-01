@@ -102,22 +102,12 @@ function treatSlot(ev: LifeEvent): number {
   return Math.min(last, TREAT_SLOT);
 }
 
-/** 今天的主线还没过、也还没错过：让它 */
-function treatWaits(s: LifeState, c: Content): boolean {
-  var w = s.world!, ids = [w.fate.mirror, w.fate.qing, w.fate.mei];
-  for (var i = 0; i < ids.length; i++) {
-    var st = ids[i] ? storyFindEvent(c, ids[i]!) : null;
-    if (st && w.done.indexOf(st.id) < 0 && storySlotIndex(st) >= w.slot) return true;
-  }
-  return false;
-}
-
 /** 这一段来不来；来就把两个人送过去、把事情摆上，返回它 */
 function treatNow(s: LifeState, c: Content, online: { [R in Role]: boolean }): PendingEvent | null {
   var w = s.world!, id = w.fate.treat;
   if (!id || w.done.indexOf(id) >= 0) return null;
   var ev = lifeFindEvent(c, id);
-  if (!storyNow(ev, w.slot) || w.slot < treatSlot(ev) || treatWaits(s, c) || worldAliveRoles(s).length < 2) return null;
+  if (!worldOverlaps(ev.when, w.slot) || w.slot < treatSlot(ev) || worldAliveRoles(s).length < 2) return null;
   var zone = lifeAt(lifeMapIndex(c).zones, ev.where!), sc = treatScene(c, ev), t = lifeTimeAt(s.turn);
   var abroad = treatAbroad(s, c, t, sc), away = false;
   for (var i = 0; i < ROLES.length; i++) {

@@ -8,7 +8,6 @@
   stage: young
   age: 25
   score: { mind: 1 }
-  withStory: true
   requires: { flags: [grad] }
   title: 研究生毕业
   text: 论文装订好了，三本，蓝皮。导师把一张表推过来：接着往下念，还是出去做事？
@@ -69,7 +68,6 @@
   age: 29
   score: { mind: 1 }
   swing: true
-  withStory: true
   requires: { flags: [phd] }
   title: 答辩
   text: 长桌那头坐着五位先生。头一位翻到第七页，抬起头：「这个数，你从哪儿来的？」

@@ -157,9 +157,9 @@ func _run() -> void:
 	await three(ui.press)
 	check(knocks_sent().size() == 3, "按钮敲三下就发三下")
 
-	# ---- 主线里的那一项：选了要自己敲完 ----
+	# ---- 写着「敲三下」的那一项：选了要自己敲完 ----
 	var ids: Array = main.events_by_id.keys().filter(func(id): return ui.by_hand(id, "knock") and main.events_by_id[id].options.any(func(o): return o.id == "knock"))
-	check(ids.size() >= 15, "主线里有十几处「敲三下」：%d" % ids.size())
+	check(ids.size() >= 6, "内容里总有几处「敲三下」：%d" % ids.size())
 	await wait(800)
 	net.sent.clear()
 	main._open_modal(main.MODAL_WIDE)

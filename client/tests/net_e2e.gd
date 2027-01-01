@@ -133,7 +133,7 @@ func _meet(d: Dictionary) -> void:
 	if ev is Dictionary:
 		if picked != str(ev.eventId):
 			picked = str(ev.eventId)
-			for e: Dictionary in content.story.events:
+			for e: Dictionary in content.events:
 				if str(e.id) == picked:
 					net.choose(str(e.options[0].id))
 	elif picked != "":

@@ -63,6 +63,9 @@
 | `lantern_wood` | [wooden_lantern_01](https://polyhaven.com/a/wooden_lantern_01) |
 | `basket_flat` | [wicker_basket_02](https://polyhaven.com/a/wicker_basket_02) |
 | `bucket_wood` | [wooden_bucket_01](https://polyhaven.com/a/wooden_bucket_01) |
+| `extinguisher` | [korean_fire_extinguisher_01](https://polyhaven.com/a/korean_fire_extinguisher_01) |
+| `cctv` | [security_camera_01](https://polyhaven.com/a/security_camera_01) |
+| `fire_alarm` | [fire_alarm](https://polyhaven.com/a/fire_alarm) |
 
 ### 做饭、养花的家什 → `client/art3d/props/ware.res`（`tools/art/build_ware.py`、`tools/art/pack_ware.gd`）
 

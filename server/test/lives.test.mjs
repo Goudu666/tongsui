@@ -67,7 +67,7 @@ function meet(s, r, id) {
   assert.equal(G("worldChoose")(s, C, "qing", "take", false).error, null);
   assert.equal(s.persons.qing.money, 50, "盘第二家花掉 30 块（成没成都花了）");
   // 主线选项的 cost 原来只上锁不扣钱：现在也扣
-  const st = C.story.events.find((e) => e.options.some((o) => o.cost && !(o.requires?.flags?.length)));
+  const st = C.events.filter((e) => e.cue).find((e) => e.options.some((o) => o.cost && !(o.requires?.flags?.length)));
   const o = st.options.find((x) => x.cost && !(x.requires?.flags?.length));
   const u = lifeAt(5, 30, MID, MID);
   u.persons.qing.flags.push(...(st.requires.flags || []));

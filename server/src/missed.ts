@@ -1,5 +1,5 @@
 // 没碰上的那天：两个人一整天没说上话，亲近往下掉（growth.ts 的 growthDayEnd）。从前掉得没声没响，过了好些年才看见数小了。
-// 收工那一页给两块屏幕各说一句：今天是怎么错过的（content/drama.yaml 的 missed，docs/DRAMA.md 第九节）。
+// 收工那一页给两块屏幕各说一句：今天是怎么错过的（content/drama.yaml 的 missed，docs/DRAMA.md）。
 // 只管话，不管规矩：掉多少不在这里定。话只发给客户端，不进长卷、不进存档；老包不认也不碍事。
 
 /** 一条：late / wait 是一个回来得晚、一个在等，同一回事两边各看各的；both 是两边一样 */
@@ -32,7 +32,7 @@ function missedLate(s: LifeState): Role | null {
 /** drop 是今天淡掉的亲近。要赶在日子翻过去之前问（world.segs 还是今天的） */
 function missedView(s: LifeState, c: Content, drop: number): { [R in Role]?: MissedView } | null {
   var list = c.drama && c.drama.missed;
-  if (!list || drop < MISSED_MIN || !s.persons || !s.world || s.world.warm || farToday(s)) return null; // 回来了一趟、见过面的那天不说「没碰上」
+  if (!list || drop < MISSED_MIN || !s.persons || !s.world || s.world.warm) return null; // 回来了一趟、见过面的那天不说「没碰上」
   var stage = lifeTimeAt(s.turn).stage;
   var both = s.persons.qing.flags.concat(s.persons.mei.flags);
   var late = missedLate(s);

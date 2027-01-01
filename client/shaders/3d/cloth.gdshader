@@ -10,8 +10,10 @@ uniform int weave[16]; // 0 平布 1 呢子 2 牛仔 3 皮 4 灯芯绒 5 格子 
 
 #include "hem.gdshaderinc"
 #include "backlight.gdshaderinc"
+#include "back_folds.gdshaderinc"
 #include "res://shaders/3d/own_depth.gdshaderinc"
 varying flat int slot;
+varying vec3 back_p; // 在后心的坐标里（back_folds）
 varying float drop; // 离吊着它的那条边多远（COLOR.b）
 varying float sewn; // 这一件的凹凸那格里记着明线（COLOR.g）
 varying vec3 fuzz;
@@ -81,6 +83,7 @@ void vertex() {
 	VERTEX += hem_off(slot, COLOR.b, VERTEX, NORMAL);
 	laid = lap_drape(slot, COLOR.b, VERTEX, NORMAL);
 	lap_ground(slot, COLOR.b, VERTEX);
+	back_p = back_pull.w > 0.0 ? (back_at * MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz : vec3(1.0);
 	if (IN_SHADOW_PASS && PROJECTION_MATRIX[3][3] > 0.5) {
 		VERTEX -= (inverse(MODELVIEW_MATRIX) * vec4(0.0, 0.0, 0.75, 0.0)).xyz;
 	}
@@ -157,6 +160,15 @@ void fragment() {
 	vec2 g = vec2(cloth_height(kind, UV2 + vec2(e, 0.0), fine), cloth_height(kind, UV2 + vec2(0.0, e), fine)) - h;
 	t -= g * near * (kind == 7 ? 0.55 : kind == 4 ? 0.50 : 0.30);
 	N = normalize(T * t.x + B * t.y + N * sqrt(max(0.05, 1.0 - min(0.95, dot(t, t)))));
+	float pulled = 0.0;
+	if (back_p.z < 0.0 && abs(back_p.y) < 0.14 && abs(back_p.x) < 0.11) { // 后背拉出来的褶：高低差照屏幕上的变化率折进法线（Mikkelsen 的凹凸法）
+		pulled = back_height(back_p);
+		vec3 r1 = cross(px2, N);
+		vec3 r2 = cross(N, px1);
+		float det = dot(px1, r1);
+		vec3 up = sign(det) * (dFdx(pulled) * r1 + dFdy(pulled) * r2) * 0.011;
+		N = normalize(abs(det) * N - up);
+	}
 	NORMAL = N;
 	float thread = sewn * smoothstep(0.90, 0.97, b.a); // 明线：凹凸那一格最亮的一档
 	float cav = min(b.a, mix(1.0, 0.88, sewn)) * 2.0 - 1.0;
@@ -242,6 +254,7 @@ void fragment() {
 	c *= mix(1.0, 0.80 + 0.34 * h, near * (kind == 7 ? 0.9 : kind == 4 ? 0.8 : 0.45));
 	// 线的颜色：牛仔是橘黄的粗线，别的料子比布浅一点
 	c = mix(c, kind == 2 ? vec3(0.80, 0.52, 0.24) : c * 1.35 + 0.07, thread * 0.85);
+	c *= 1.0 + (pulled < 0.0 ? 0.34 : 0.10) * pulled;
 	float ao = pow(b.b, 1.35);
 	// 抬起胳膊，胳肢窝的布被扯平了，顶点上的法线还侧着，会亮出一整块白：拿三角面自己的朝向再把一道关
 	float facing = abs(dot(normalize(cross(px1, px2)), VIEW));

@@ -58,7 +58,7 @@ func setup(p_walk: Node3D) -> void:
 	folk.setup(walk)
 	walk.me.rested.connect(_rested)
 	if walk.has_signal("leaving"):
-		walk.leaving.connect(_leave)
+		walk.leaving.connect(leave)
 		walk.arrived.connect(_arrive)
 	_bind()
 
@@ -176,14 +176,12 @@ func _find(delta: float) -> void:
 
 ## 城是一块一块装的：walk 上写着 block（块的 id）就只认这一块里的东西，没写就整城都认
 func here(t: Dictionary) -> bool:
-	if walk.get("below") != null:      # 下到地铁站里了：口子上的那些事留在街上
-		return false
 	var b: Variant = walk.get("block")
 	return b == null or str(b) == "" or _in.get(t.place, "") == str(b)
 
 
 ## 换到另一块之前：往那儿走的不走了，单子合上，摆出来的街坊收走。手上的事 walk 会叫 me.rest()，照旧走 _rested
-func _leave(_area: String) -> void:
+func leave(_area: String) -> void:
 	going = {}
 	near = []
 	offers = {}
@@ -194,6 +192,7 @@ func _leave(_area: String) -> void:
 			walk.ta.fig.live = ""
 		_ta = {}
 	ui.sheet = ""
+	ui.queue_redraw()
 	folk.clear()
 
 

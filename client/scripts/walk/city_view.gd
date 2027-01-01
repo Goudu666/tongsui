@@ -453,7 +453,7 @@ func walk_to_x(_x: float) -> bool:
 func place_name(pos: Vector2, role: String) -> String:
 	var w: Node3D = city.me if role == my_role else city.ta
 	if city.on and city.below != null and (w == city.me or city.ta_below):
-		return "%s站" % city.below.stop_name()
+		return city.below.stop_name().trim_suffix("站") + "站"
 	var p := place_at(Map.flat(w.position), w.position.y) if city.on else {}
 	if p.has("name"):
 		return str(p.name)

@@ -153,7 +153,7 @@ func _sweep(space: PhysicsDirectSpaceState3D, from: Vector3, go: Vector3) -> flo
 	q.shape = _ball
 	q.transform = Transform3D(Basis.IDENTITY, from)
 	q.motion = go
-	q.collision_mask = 1
+	q.collision_mask = 1 | 16          # 墙、坡顶（city.gd 的 HIT、EAVES）
 	return space.cast_motion(q)[0]
 
 

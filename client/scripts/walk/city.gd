@@ -13,6 +13,7 @@ const RAIL_H := 1.0
 const THICK := 0.3            ## 墙多厚
 const HIT := 1                ## 撞得着的
 const LOW := 4                ## 矮的：人撞得着，镜头从上头看得过去
+const EAVES := 16             ## 坡顶、大伞：只挡镜头
 const SIGHT := 8              ## 只挡眼睛的（树冠、桥架子）：量「抬头看得见什么」用
 
 const GROUND := Color("#cfc6b4")
@@ -563,6 +564,21 @@ func settle(solids: Array) -> void:
 		_block.append([Map.flat(at), half * 2.0, q[2], q[3]])
 	_commit()
 	_routes()
+
+
+## 坡顶和大伞：人碰不着，镜头不许钻进去
+func eaves(roofs: Array) -> void:
+	var b := StaticBody3D.new()
+	b.collision_layer = EAVES
+	b.collision_mask = 0
+	add_child(b)
+	for q: Array in roofs:
+		var c := CollisionShape3D.new()
+		var s := ConvexPolygonShape3D.new()
+		s.points = PackedVector3Array(q[1])
+		c.shape = s
+		c.transform = q[0]
+		b.add_child(c)
 
 
 # ---------- 寻路 ----------

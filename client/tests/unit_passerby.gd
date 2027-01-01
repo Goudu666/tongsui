@@ -1,6 +1,6 @@
 extends SceneTree
 ## 街上走路的路人（walk/folk.gd）：迎面走过去，他提前让半步、走着就错过去，不从人身上穿、不来回换边；近前抬头看你一眼、点个头。
-##   godot --headless --path client -s res://tests/unit_passerby.gd      （-- --say 每一场都打出数）
+##   godot --headless --path client -s res://tests/unit_passerby.gd      （-- --say 每一场都打出数，--seed= 换着扫）
 const Map := preload("res://scripts/walk/map.gd")
 const DT := 1.0 / 30.0
 const ROADS := [["早点铺", "三号楼门口"], ["胡同口", "胡同东口"]]      ## 宽街、窄胡同
@@ -8,6 +8,7 @@ const ROADS := [["早点铺", "三号楼门口"], ["胡同口", "胡同东口"]]
 const CASES := [["正对着", 0.0, 0.0, 2.3], ["偏左一点", -0.35, 0.0, 2.3], ["偏右一点", 0.35, 0.0, 2.3], ["跑着来", 0.1, 0.0, 4.8], ["牵着手", -0.4, 0.8, 2.3], ["牵着手，他正对着 TA", -0.8, 0.8, 2.3], ["我站着不动", 0.0, 0.0, 0.0]]
 var w: Node3D
 var bad := 0
+var seed_ := 1
 
 
 func _no(ok: bool, what: String) -> void:
@@ -17,6 +18,9 @@ func _no(ok: bool, what: String) -> void:
 
 
 func _initialize() -> void:
+	for a: String in OS.get_cmdline_user_args():
+		if a.begins_with("--seed="):
+			seed_ = int(a.trim_prefix("--seed="))
 	w = load("res://scenes/walk.tscn").instantiate()
 	w.quiet = true
 	root.add_child(w)
@@ -44,7 +48,8 @@ func _meet(q: Array, c: Array, r: Array) -> void:
 	var right := Vector2(-way.y, way.x)          # 我从 b 往 a 走，这是我的右手边
 	f.jump(Map.to3(a))
 	f.fig.eyes.see = Vector3.INF
-	f.fig._meet = null
+	f.fig._meet = f.fig.Aware.new(f.fig)
+	f.fig._meet._rng.seed = seed_        # 起头钉住，不然看不看那一眼碰运气
 	q[1].set_off(f.position, b)
 	q[4] = 0.0
 	q[5] = 0
@@ -93,4 +98,5 @@ func _meet(q: Array, c: Array, r: Array) -> void:
 	_no(least > 0.85, "%s：擦得太近，%.2f 米" % [what, least])
 	_no(longest < 0.6, "%s：停了 %.1f 秒" % [what, longest])
 	_no(flips == 0, "%s：左右换了 %d 回" % [what, flips])
-	_no(saw * DT > 0.5, "%s：没抬头看" % what)
+	_no(saw * DT > (0.5 if v < 3.0 else 0.2),      # 跑着来的，三米里头只有不到半秒
+		 "%s：没抬头看" % what)

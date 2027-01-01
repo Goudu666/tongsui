@@ -176,7 +176,7 @@ function snapshot(s: LifelineMatch, role: Role) {
         piece: workPiece(life, CONTENT, w.event),
       };
     }
-    view.world = { minute: Math.floor(w.minute), slot: w.slot, ready: worldReadyView(life), playing: w.playing && !life.free, rest: w.rest, actors: w.actors, event: ev, story: storyView(life, CONTENT) };
+    view.world = { minute: Math.floor(Math.max(w.minute, townClk(life))), slot: w.slot, ready: worldReadyView(life), playing: w.playing && !life.free, rest: w.rest, actors: w.actors, event: ev, story: storyView(life, CONTENT) };
   } else {
     view.world = null;
   }
@@ -324,7 +324,7 @@ function worldView(s: LifelineMatch) {
   // tick：服务器时间轴（每秒 TICK_RATE 跳），客户端按它做插值缓冲
   // bond 一项一项写：局面里的对象每一跳键的先后不一定（goja 里是 Go 的 map），原样交出去 worldDelta 会当成变了
   return partViews(life, CONTENT, {
-    tick: s.tick, minute: Math.floor(w.minute), slot: w.slot, ready: worldReadyView(life), playing: w.playing && !life.free, wait: Math.floor(w.wait), rest: w.rest, actors: actors, needs: needs, money: money, event: ev, bond: { sync: life.bond.sync, close: life.bond.close, distance: life.bond.distance }, hints: hints,
+    tick: s.tick, minute: Math.floor(Math.max(w.minute, townClk(life))), slot: w.slot, ready: worldReadyView(life), playing: w.playing && !life.free, wait: Math.floor(w.wait), rest: w.rest, actors: actors, needs: needs, money: money, event: ev, bond: { sync: life.bond.sync, close: life.bond.close, distance: life.bond.distance }, hints: hints,
     stats: stats, fine: fine, eff: eff, goals: goals, tracks: tracks,
     // 纸带：这一章，和今天的「下一件事」（主线，story.ts）
     story: storyView(life, CONTENT),

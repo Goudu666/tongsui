@@ -63,6 +63,8 @@ interface TownState {
   today: { [key: string]: number };
   /** 上回做是第几天（rest）或几岁（age），键是 角色.哪件。只记要歇的那些 */
   on: { [key: string]: number };
+  /** 停下来的那一天里钟走到了几点 [哪一天, 几点]：接着过的时候钟从这儿往后走，不往回拨 */
+  clk?: [number, number];
   /** 留在东西上的一行行字 */
   marks: { [thing: string]: { t: string; age: number }[] };
   /** 这会儿在哪个地点，几时算过一回「去过」 */
@@ -144,7 +146,24 @@ function townPal(s: LifeState, role: Role): boolean {
 
 /** 这会儿几点（分钟）。停下来的日子过了半夜接着往上加 */
 function townMin(s: LifeState): number {
-  return s.free ? s.free.min : s.world!.minute;
+  return s.free ? s.free.min : Math.max(s.world!.minute, townClk(s));
+}
+
+/** 今天在街上钟已经走到几点了。没在街上停过是 0 */
+function townClk(s: LifeState): number {
+  var k = s.town && s.town.clk;
+  return k && k[0] === s.turn ? k[1] : 0;
+}
+
+/** 街上耽搁的是今天的工夫：记住钟走到了几点。过了夜的是多出来的日子，钟照旧回到停下来的那一刻 */
+function townKeepClk(s: LifeState, f: FreeState): void {
+  if (f.day === 1) townOf(s).clk = [s.turn, Math.floor(Math.min(f.min, SLOTS[SLOTS.length - 1][1] - 1))];
+  else if (s.town) delete s.town.clk;
+}
+
+/** 这一段的钟点在街上已经走过去了：没什么可再定的 */
+function townLate(s: LifeState): boolean {
+  return !s.free && !!s.world && townClk(s) >= SLOTS[s.world.slot][1];
 }
 
 var TOWN_SLOT_IDS = ["morning", "am", "pm", "evening", "night"];
@@ -664,6 +683,7 @@ var PART_TOWN: LifePart = {
     var t = s.town as any;
     if (!t) return;
     if (!c.town || typeof t !== "object" || !t.who || !t.on || !t.today) { delete s.town; notes.push("town 坏了，从空的开始"); return; }
+    if (t.clk && !(Array.isArray(t.clk) && typeof t.clk[1] === "number")) delete t.clk;
     ROLES.forEach(function (r) {
       var a = s.town!.who[r], th = a && townThing(c, a.th);
       if (a && (!th || (a.k === "deed" && !townDeed(th, a.id)))) { townDrop(s, r); notes.push("town." + r + " 正做的 " + a.id + " 已不存在，停手"); }

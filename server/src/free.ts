@@ -98,7 +98,7 @@ function freeStart(s: LifeState, c?: Content): void {
     if (a && a.c) w.actors[r]!.c = a.c;
   }
   s.free = {
-    day: 1, min: Math.max(FREE_DAWN, c && townOn(s, c) ? w.minute : Math.min(w.minute, FREE_DUSK - 240)), night: 0, rng: (s.seed ^ (s.turn * 7919 + 17)) >>> 0,
+    day: 1, min: Math.max(FREE_DAWN, c && townOn(s, c) ? townMin(s) : Math.min(w.minute, FREE_DUSK - 240)), night: 0, rng: (s.seed ^ (s.turn * 7919 + 17)) >>> 0,
     keep: keep, who: {}, off: {}, nextVisit: 300, sum: sum,
   };
 }
@@ -114,6 +114,7 @@ function freeEnd(s: LifeState, c: Content): LogEntry | null {
     townDrop(s, r);
     p.needs = { hunger: k.needs.hunger, energy: k.needs.energy, mood: Math.max(k.needs.mood, p.needs.mood), clean: k.needs.clean };
   }
+  if (townOn(s, c)) townKeepClk(s, f);
   var e = freeEntry(s, c, f);
   delete s.free;
   return e;

@@ -369,8 +369,8 @@ func _buttons(root: Node) -> Array:
 	return out
 
 
-func _face(b: Button) -> String:
-	var s := b.text
+func _face(b: BaseButton) -> String:
+	var s: String = b.text if b is Button else b.accessibility_name
 	if s == "":
 		for l in b.find_children("*", "Label", true, false):
 			s += l.text + " "
@@ -379,7 +379,7 @@ func _face(b: Button) -> String:
 	return s.strip_edges().replace("\n", " / ")
 
 
-func _press(b: Button, why := "") -> void:
+func _press(b: BaseButton, why := "") -> void:
 	# 掉在屏幕外头的按钮人按不着：先看它的正中在不在屏里
 	var c := b.get_global_rect().get_center()
 	var view := Rect2(Vector2.ZERO, m.ui.size)
@@ -1287,8 +1287,9 @@ func _do_world() -> void:
 		return
 	match str(_plan.kind):
 		"pass":
-			if m.slot_btn.visible:
-				_press(m.slot_btn)
+			var key: BaseButton = m.hobby.go_key if m.world.free_walk else m.slot_btn  # 城里只有左下角那一颗
+			if key.visible and not key.disabled:
+				_press(key)
 				_plan.until = _now() + 5.0
 				_plan.from = _now() + 1.0
 		"near":

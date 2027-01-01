@@ -87,7 +87,11 @@ func _sweep(half: float, out: float, k: float, vg: float, vmax: float, h: float,
 			quad(along("glazed") if j == 0 and tile != "glazed" and nv > 2 else tk, a, b2, c, d, n if n.y > 0.0 else -n)
 			if j == 0:      # 檐口：滴水一道，底下望板
 				var dn := Vector3(0, -0.13, 0)
-				quad("c", a, b2, b2 + dn, a + dn, Vector3.BACK, EAVE_G.darkened(0.15))
+				if half > 1.0:      # 一排椽子头
+					var rf := Sheet.cut("rafter")
+					Sheet.quad(self, Rect2(rf.position + Vector2((a.x + half) / 4.6 * 2048.0, 0), Vector2((b2.x - a.x) / 4.6 * 2048.0, rf.size.y)), a + dn, b2 + dn, b2, a)
+				else:
+					quad("c", a, b2, b2 + dn, a + dn, Vector3.BACK, EAVE_G.darkened(0.15))
 				quad("c", a + dn, b2 + dn, Vector3(b2.x * 0.9, h - 0.10, out - k * 0.42), Vector3(a.x * 0.9, h - 0.10, out - k * 0.42), Vector3.DOWN, Color("#7d3a30"))
 	var cnt := int(half * 2.0 / rib)
 	for i in cnt + 1:      # 瓦垄
@@ -106,7 +110,11 @@ func _sweep(half: float, out: float, k: float, vg: float, vmax: float, h: float,
 			quad(along("glazed" if green else tile) + "~", a + w, a + l, c + l, c + w, Vector3(0.7, n.y * 0.7, n.z * 0.7).normalized())
 		if half > 1.6:
 			var e: Vector3 = p.call(x, 0.0)
-			small(func() -> void: prism(arc(e.x, e.y + 0.0, 0.062, 0.062, 6, 0.0, TAU - 1.05), e.z - 0.01, e.z + 0.03, FAIR_GOLD, Transform3D.IDENTITY, "flat"))
+			small(func() -> void:      # 瓦当，两垄当中一片滴水
+				Sheet.card(self, "tile_end_b", e + Vector3(0, 0.005, 0.035), 0.155, 0.155, 0.0, Color("#ffd98a"))
+				if i < cnt:
+					var e2: Vector3 = p.call(lerpf(-half + 0.06, half - 0.06, (i + 0.5) / cnt), 0.0)
+					Sheet.card(self, "drip", e2 + Vector3(0, -0.055, 0.03), 0.20, 0.15, 0.0, Color("#9fe0b8")))
 	for s: float in [-1.0, 1.0]:      # 戗脊，头上蹲着小兽
 		var line: Array = []
 		for j in 5:
@@ -143,31 +151,42 @@ func upturned(l: float, d: float, h: float, rise: float, o: float, lift := 0.5, 
 		prism([Vector2(x + s * 0.10, h + rise - 0.05), Vector2(x - s * 0.55 * k, h + rise), Vector2(x - s * 0.50 * k, h + rise + 0.34 * k), Vector2(x - s * 0.22 * k, h + rise + 0.46 * k), Vector2(x - s * 0.34 * k, h + rise + 0.80 * k), Vector2(x - s * 0.10 * k, h + rise + 0.95 * k), Vector2(x + s * 0.12 * k, h + rise + 0.72 * k), Vector2(x + s * 0.14 * k, h + rise + 0.3 * k)], -0.13 * k, 0.13 * k, EAVE_G)
 
 
-## 画着彩画的额枋，两面都有。y0..y1
-func _fair_painted(x0: float, x1: float, y0: float, y1: float, z: float, t := 0.13, step := 1.2) -> void:
+## 画着彩画的额枋，两面都有，底下一面画云。y0..y1。big 是大额枋（青箍头），不然小额枋（绿箍头），上下两根颜色岔开
+func _fair_painted(x0: float, x1: float, y0: float, y1: float, z: float, t := 0.13, big := true) -> void:
 	b(x0, x1, y0, y1, z - t, z + t, Color("#2f6f7a"))
-	for s: float in [1.0, -1.0]:
-		at(Vector3((x0 + x1) * 0.5, 0, z), 0.0 if s > 0.0 else PI, func() -> void:
-			var w := (x1 - x0) * 0.5
-			for e: Array in [[y0 + 0.03, y0 + 0.06], [y1 - 0.06, y1 - 0.03]]:
-				bx("flat", -w, w, e[0], e[1], t, t + 0.004, FAIR_GOLD)
-			var n := maxi(1, int(round(w * 2.0 / step)))
-			var c := (y0 + y1) * 0.5
-			var hh := (y1 - y0) * 0.34
-			for i in n:
-				var x := lerpf(-w, w, (i + 0.5) / n)
-				var a := w / n * 0.80
-				prism([Vector2(x - a, c), Vector2(x - a * 0.72, c + hh), Vector2(x + a * 0.72, c + hh), Vector2(x + a, c), Vector2(x + a * 0.72, c - hh), Vector2(x - a * 0.72, c - hh)], t + 0.004, t + 0.008, [Color("#3f8a6c"), Color("#b8432f")][i % 2], Transform3D.IDENTITY, "flat")
-				prism([Vector2(x - a * 0.42, c), Vector2(x, c + hh * 0.62), Vector2(x + a * 0.42, c), Vector2(x, c - hh * 0.62)], t + 0.008, t + 0.012, FAIR_GOLD, Transform3D.IDENTITY, "flat"))
+	Sheet.timber(self, "beam" if big else "beam_b", Vector3((x0 + x1) * 0.5, (y0 + y1) * 0.5, z), x1 - x0, y1 - y0, t * 2.0 + 0.008)
 
 
-## 斗拱一攒：两层，往外挑
+## 斗拱一攒，两面都往外挑：坐斗、两层拱、拱头上的小升、往下探的昂。一攒青一攒绿
 func _bracket(x: float, y: float, z: float, k := 1.0) -> void:
+	var one := posmod(roundi(x * 2.0 + 40.0), 2) == 0
+	var c0 := Color("#2f5fa0") if one else Color("#2c8068")
+	var c1 := Color("#2c8068") if one else Color("#2f5fa0")
+	b(x - 0.11 * k, x + 0.11 * k, y, y + 0.10 * k, z - 0.11 * k, z + 0.11 * k, c1)
+	bx("flat", x - 0.115 * k, x + 0.115 * k, y + 0.085 * k, y + 0.10 * k, z - 0.115 * k, z + 0.115 * k, FAIR_GOLD)
 	for s: float in [1.0, -1.0]:
-		b(x - 0.07 * k, x + 0.07 * k, y, y + 0.11 * k, z, z + s * 0.22 * k, EAVE_G)
-		b(x - 0.20 * k, x + 0.20 * k, y + 0.11 * k, y + 0.20 * k, z + s * 0.12 * k, z + s * 0.24 * k, Color("#2f6f7a"))
-		b(x - 0.06 * k, x + 0.06 * k, y + 0.11 * k, y + 0.22 * k, z, z + s * 0.44 * k, FAIR_GOLD)
-		b(x - 0.15 * k, x + 0.15 * k, y + 0.22 * k, y + 0.30 * k, z + s * 0.32 * k, z + s * 0.44 * k, EAVE_G)
+		for q: Array in [[0.25, 0.10, 0.10, c0], [0.34, 0.26, 0.24, c1]]:      # 横着的拱：底下两头往上收圆
+			var w: float = float(q[0]) * k
+			var y0: float = y + float(q[1]) * k
+			var z0: float = z + s * float(q[2]) * k
+			var h := 0.095 * k
+			prism([Vector2(x - w, y0 + h), Vector2(x - w, y0 + h * 0.5), Vector2(x - w * 0.82, y0 + h * 0.15), Vector2(x - w * 0.60, y0), Vector2(x + w * 0.60, y0), Vector2(x + w * 0.82, y0 + h * 0.15), Vector2(x + w, y0 + h * 0.5), Vector2(x + w, y0 + h)], z0 - 0.035 * k, z0 + 0.035 * k, q[3])
+			bx("flat", x - w, x + w, y0 + h * 0.86, y0 + h, z0 + s * 0.035 * k, z0 + s * 0.038 * k, Color("#f4f0e2"))
+			for e: float in [-1.0, 0.0, 1.0]:      # 升：小方斗，底下收一点
+				bx("c", x + e * w * 0.84 - 0.052 * k, x + e * w * 0.84 + 0.052 * k, y0 + h, y0 + h + 0.055 * k, z0 - 0.050 * k, z0 + 0.050 * k, (q[3] as Color).lightened(0.12))
+		# 昂：一根斜着探出来的嘴
+		var tip := Vector3(x, y + 0.10 * k, z + s * 0.50 * k)
+		for e: float in [-1.0, 1.0]:
+			var o := Vector3(e * 0.038 * k, 0, 0)
+			quad("c", Vector3(x, y + 0.20 * k, z) + o, Vector3(x, y + 0.32 * k, z) + o, tip + Vector3(0, 0.085 * k, 0) + o, tip + o, Vector3(e, 0, 0), c0)
+		quad("c", Vector3(x - 0.038 * k, y + 0.32 * k, z), Vector3(x + 0.038 * k, y + 0.32 * k, z), tip + Vector3(0.038 * k, 0.085 * k, 0), tip + Vector3(-0.038 * k, 0.085 * k, 0), Vector3(0, 0.9, s * 0.4), c0.lightened(0.15))
+		quad("c", Vector3(x - 0.038 * k, y + 0.20 * k, z), Vector3(x + 0.038 * k, y + 0.20 * k, z), tip + Vector3(0.038 * k, 0, 0), tip - Vector3(0.038 * k, 0, 0), Vector3(0, -0.9, s * 0.4), c0.darkened(0.2))
+		quad("flat", tip + Vector3(-0.038 * k, 0, 0), tip + Vector3(0.038 * k, 0, 0), tip + Vector3(0.038 * k, 0.085 * k, 0), tip + Vector3(-0.038 * k, 0.085 * k, 0), Vector3(0, 0, s), Color("#c9483a"))
+
+
+## 雀替：柱子和枋子的夹角里那块镂空的花牙子。corner 是夹角，d 往哪边伸（±1）。两面看都行
+func _queti(corner: Vector3, d: float, w := 0.62, h := 0.40) -> void:
+	Sheet.card(self, "queti", corner + Vector3(d * w * 0.5, -h * 0.5, 0), w, h, 0.0, Color.WHITE, 0.0, d < 0.0)
 
 
 ## 红灯笼，并进大块里（不晃）：place3d 那份一只一个节点，挂二十只就多画六十次
@@ -244,13 +263,13 @@ func _stage_frame(F: float, H: float) -> void:
 			for y: float in [FLOOR + 0.24, H - 0.50]:
 				cyl("c", Vector3(x, y, z), 0.18, 0.18, 0.07, 12, FAIR_GOLD)
 	_fair_painted(-5.05, 5.05, H - 0.40, H + 0.06, zf, 0.15)
-	_fair_painted(-5.05, 5.05, H - 0.72, H - 0.50, zf, 0.09, 0.9)
+	_fair_painted(-5.05, 5.05, H - 0.72, H - 0.50, zf, 0.09, false)
 	for s: float in [-1.0, 1.0]:
 		at(Vector3(s * 4.8, 0, 0), PI * 0.5, func() -> void: _fair_painted(-F + 0.3, zf, H - 0.40, H + 0.06, 0.0, 0.13))
 		for q: Array in [[4.64, -1.0], [3.01, 1.0], [2.69, -1.0]]:      # 雀替
 			var x: float = s * float(q[0])
 			var d: float = s * float(q[1])
-			prism([Vector2(x, H - 0.72), Vector2(x + d * 0.62, H - 0.72), Vector2(x + d * 0.40, H - 0.86), Vector2(x + d * 0.18, H - 0.92), Vector2(x + d * 0.08, H - 1.18), Vector2(x, H - 1.22)], zf - 0.05, zf + 0.05, EAVE_G)
+			_queti(Vector3(x, H - 0.72, zf + 0.03), d, 0.74, 0.50)
 	for k in 9:
 		_bracket(-4.8 + k * 1.2, H + 0.07, zf)
 	bx("wood", -5.0, 5.0, H + 0.42, H + 0.47, -F + 0.2, zf)      # 天花
@@ -285,17 +304,10 @@ func _stage_scene(F: float) -> void:
 	bx("templewall", -5.1, 5.1, 0.0, 5.3, -F, -F + 0.2)
 	for s: float in [-1.0, 1.0]:
 		bx("templewall", s * 5.05 - 0.1, s * 5.05 + 0.1, 0.0, 5.2, -F, z)
-	# 后幕：日头、云、海水江崖
-	b(-2.45, 2.45, FLOOR + 0.05, 4.55, z, z + 0.04, FAIR_GOLD.darkened(0.05))
-	bx("flat", -2.33, 2.33, FLOOR + 0.17, 4.43, z + 0.04, z + 0.046, Color("#7fb3a6"))
-	prism(arc(0.55, 3.45, 0.52, 0.52, 20, 0.0, TAU - 0.3), z + 0.046, z + 0.052, Color("#d9583e"), Transform3D.IDENTITY, "flat")
-	for i in 7:
-		var x := -2.02 + i * 0.673
-		for k in 3:
-			prism(arc(x, FLOOR + 0.18, 0.31 - k * 0.09, (0.78 - k * 0.22) * (1.25 if i == 2 or i == 5 else 1.0), 10, 0.0, PI), z + 0.052 + k * 0.004 + (i % 2) * 0.002, z + 0.055 + k * 0.004 + (i % 2) * 0.002, [Color("#27566a"), Color("#3f8f86"), Color("#e9e0c8")][k], Transform3D.IDENTITY, "flat")
-	for q: Array in [[-1.45, 3.75, 1.2], [1.55, 2.85, 1.0], [-0.55, 2.95, 0.8]]:
-		for k in 3:
-			prism(arc(float(q[0]) + (k - 1) * 0.27 * float(q[2]), float(q[1]) + (0.08 if k == 1 else 0.0), 0.24 * float(q[2]), 0.15 * float(q[2]), 12, 0.0, TAU - 0.5), z + 0.053 + k * 0.002, z + 0.056 + k * 0.002, Color("#fbf3dc"), Transform3D.IDENTITY, "flat")
+	# 后幕：日头、仙鹤、海水江崖（总图上的 backdrop）
+	b(-2.58, 2.58, FLOOR + 0.05, 4.05, z, z + 0.04, FAIR_GOLD.darkened(0.05))
+	Sheet.card(self, "backdrop", Vector3(0, FLOOR + 0.05 + 1.35, z + 0.046), 5.10, 2.64, 0.0, Color.WHITE, 0.35)
+	Sheet.strip(self, "hang", Vector3(-2.58, 4.05, z + 0.05), Vector3(2.58, 4.05, z + 0.05), 0.30)
 	for q: Array in [[-3.62, "出將"], [3.62, "入相"]]:
 		drape(float(q[0]) - 0.62, float(q[0]) + 0.62, FLOOR + 0.02, FLOOR + 2.25, z + 0.07, Color("#c8903a"), 7, 1.0, 0.0, 0.05)
 		prism(arc(q[0], FLOOR + 1.25, 0.34, 0.34, 16, 0.0, TAU - 0.4), z + 0.125, z + 0.13, Color("#b8322e"), Transform3D.IDENTITY, "flat")
@@ -377,9 +389,11 @@ func _archway() -> void:
 			for s: float in [1.0, -1.0]:      # 斜着撑的戗木
 				rod([Vector3(x, 1.9, s * 0.10), Vector3(x, 0.60, s * 0.42)], 0.05, PILLAR, 6)
 			solid(x - 0.26, x + 0.26, -0.48, 0.48, 3.0)
-		_fair_painted(-2.25, 2.25, 3.62, 4.06, 0.0, 0.14, 1.1)
-		_fair_painted(-3.62, -2.25, 2.78, 3.10, 0.0, 0.12, 1.3)
-		_fair_painted(2.25, 3.62, 2.78, 3.10, 0.0, 0.12, 1.3)
+		_fair_painted(-2.25, 2.25, 3.62, 4.06, 0.0, 0.14)
+		_fair_painted(-3.62, -2.25, 2.78, 3.10, 0.0, 0.12, false)
+		_fair_painted(2.25, 3.62, 2.78, 3.10, 0.0, 0.12, false)
+		for q: Array in [[-2.09, 3.62, 1.0], [2.09, 3.62, -1.0], [-3.46, 2.78, 1.0], [3.46, 2.78, -1.0], [-2.41, 2.78, -1.0], [2.41, 2.78, 1.0]]:
+			_queti(Vector3(q[0], q[1], 0), q[2], 0.66 if float(q[1]) > 3.0 else 0.44, 0.44 if float(q[1]) > 3.0 else 0.30)
 		bx("c", -1.55, 1.55, 4.10, 4.86, -0.08, 0.08, BOARD)
 		for s: float in [1.0, -1.0]:
 			at(Vector3.ZERO, 0.0 if s > 0.0 else PI, func() -> void:

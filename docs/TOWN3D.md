@@ -39,6 +39,7 @@ crowd.walk_to(delta, 主角脚下, air.cam.global_position)        # town_folk.g
 | `town_bits.gd` | 哪块都用得上的零碎：店面、招牌、货架、桌凳、小院门、晾衣绳、自行车、阳台、水龙头、报栏 |
 | `town3d.gd` | 按 `area` 挑哪一块来搭。第 1 块「河畔里」的搭法在 `town_yard.gd`（大杂院）、`town_street.gd`（门前街）、`town_lane.gd`（胡同）、`town_old.gd`（老街和楼东夹道）、`town_bank.gd`（茶社门洞、北河沿、铁桥）；第 2 块「学校街」在 `town_school.gd`（小学、学校街、家属楼、小院）、`town_avenue.gd`（东大街、中学、校园夹道、地铁口）；第 3 块「小洋楼」在 `town_villa.gd`（洋房、梧桐路）、`town_garden.gd`（花园、河沿码头、背街、墙）；第 4 块「市中心」在 `town_square.gd`（电影院、影院广场、钟楼空地、图书馆）、`town_store.gd`（百货大楼、商场、双层巴士、冰场巷、地铁口）、`town_hotel.gd`（河口饭店、洋行、洋房、河沿、后街）；第 5 块「早市和戏台」在 `town_fair.gd`（戏台、空地、牌楼、庙会摊子）、`town_market.gd`（早市、铺子、批发棚、北河沿、后胡同）；第 6 块「老厂和火车站」在 `town_factory.gd`（车间、楼门、澡堂、光荣榜、大烟囱根）、`town_tongzi.gd`（筒子楼、院里、窄道、站前路）、`town_station.gd`（车站、站台、绿皮车、站前广场）；第 7 块「单位大院和医院」在 `town_compound.gd`（大门、水塔、防空洞、一号楼、车库）、`town_hospital.gd`（医院、邮局、写字楼、夜市、十字口）；第 8 块「公园和花堤」在 `town_lake.gd`、`town_park.gd`、`town_dike.gd` |
 | `town_air3d.gd` | 天、太阳、影子、成片；镜头跟着主角 |
+| `town_trim.gd` | 花饰总图怎么贴（下头「花饰总图」） |
 | `metro_mouth.gd` | 街上的地铁口，站里的在 `metro3d/` |
 | `town_folk.gd` | 各忙各的街坊，一块一份名单（`who(哪块)`），每块二十几个 |
 | `town_now.gd` | 街景换成「现在」时，这些人换成什么样（[MOTION.md](MOTION.md)「现在的街坊」） |
@@ -121,6 +122,19 @@ crowd.walk_to(delta, 主角脚下, air.cam.global_position)        # town_folk.g
 - 描边 4 米到 22 米慢慢淡掉（街上的描边 15 米外就不画了）；
 - 云影只落在主角 6 米以外；
 - 暗面亮一点（光比乘 0.62），因为总有一半时间对着背阴的墙。
+
+## 花饰总图（彩画、石膏花、铁花、货架、花）
+
+细节画在一张图上，往街上贴一条就有，不加面。图是 `client/art3d/trim/trim.png`（2048 × 4096），`python3 tools/art/build_trim.py` 一笔一笔算出来的，没用别人的图；贴的手脚在 `town_trim.gd`，文件头上有用法，材质是 `town_trim.gdshader`。
+
+![花饰总图](img/trim_0102.jpg)
+
+- **怎么贴**：`Sheet.strip` 一条（整行的花样一个接一个铺，凑成整朵）、`beam` / `timber` 一根彩画枋子（两头箍头藻头不变形，只拉当中）、`card` 一块、`part` 一排里的第几个、`ring` 围房子一圈、`lay` 铺地。都在 `at()` 的坐标里搭。
+- **花多少**：一条两个面。整片街一样材质，一格地（12 米）多一次绘制。不投影子。
+- **明暗**：图里自带，光从左上来，暗边亮边都画好了，所以贴平了也像有厚度。太阳照没照到、远近、灯光归着色器。
+- **换颜色**：石膏花、铁花格、门板、百叶、楼面画的是浅色，乘 `col` 就换。`glow` 给几成，夜里就自己亮几成（彩色玻璃、灯箱）。
+- **加一样**：在 `build_trim.py` 的 `CUT` 里占一块空地、`DRAW` 里写怎么画，重跑，把它打印出来的 `CUT` 抄进 `town_trim.gd`，再 `godot --headless --path client --import` 一遍。看图加 `--peek /tmp/trim.png`。一整行宽的才能横着绕回来接着铺。
+- **坑**：贴在墙上离墙留两三毫米，不然打架；透空的东西走的是「不够实就不画」，远了按糊了几层放低门槛，别改成半透明（要排先后，又费）；带「万」字的纹样别画，外人看了会误会。
 
 ## 每面都有东西看
 

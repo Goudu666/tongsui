@@ -41,6 +41,7 @@ func _initialize() -> void:
 				await process_frame
 			_no((w.below != null) == (how == "open"), "%s %d 年：口子%s，人%s" % [q["名"], y, "开着" if how == "open" else "围着", "下去了" if w.below != null else "没下去"])
 			if w.below != null:
+				_no(w.below.metro.era == Map.look_of(y), "%s %d 年：站里还是 %s 的样子" % [q["名"], y, w.below.metro.era])
 				await w.travel(q["块"], o[0], o[1])
 				for i in 30:
 					await process_frame

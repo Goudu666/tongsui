@@ -38,7 +38,7 @@ func open(stop: String, p_year: int) -> void:
 	_end = -1
 	if metro.get_parent() == null:
 		look = Map.look_of(year)
-		metro.set("era", look)        # 站里车上的人照它换；那边还没分年代就没这一样
+		metro.era = look              # 站里车上的人照它换；要在 build 以前给
 		add_child(metro)
 		metro.build(_line(stop))
 		metro.left.connect(_left)

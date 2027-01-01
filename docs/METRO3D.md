@@ -15,6 +15,7 @@ if Mouth.entered(主角脚下, 在哪, 朝哪): 换到站里
 # 站里：和街一样挂在 town_air3d 的 world 底下
 var metro := Metro.new()
 air.world.add_child(metro)
+metro.era = "now"                          # 站里、车上的人穿哪年的：old / mil / now，不写是 old。要在 build 以前
 metro.build(Metro.LINE_1)                 # 或 LINE_2；以后换线 metro.set_line(Metro.LINE_2, "m_zhongxin")
 metro.arrive("m_xuexiao")                 # 站到哪一站
 var d := metro.door(0)                    # 从 A 口进来：[脚下, 脸朝哪]；1 是 B 口

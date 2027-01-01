@@ -19,6 +19,8 @@ func _initialize() -> void:
 	while not w.on:
 		await process_frame
 	_no(w.street.dated == "old" and not w.stale(), "九十年代的街不是 old")
+	var models := func() -> Array: return w.crowd.people.map(func(f: Node3D) -> String: return f.look.model)
+	var then: Array = models.call()
 	w.me.jump(Map.to3(w.city.near(Map.P["桥北头"])))
 	w.dry_year = 2003
 	var was: Vector3 = w.me.position
@@ -35,6 +37,7 @@ func _initialize() -> void:
 	gate = Map.MOUTHS.filter(func(g: Dictionary) -> bool: return g.to == "hepan")[0]
 	await w.travel("hepan", gate.land, gate.face)
 	_no(w.street.dated == "now", "往回走，拿出来的是旧样子：%s" % w.street.dated)
+	_no(models.call() != then, "到了现在，街坊还是九十年代那身")
 	# 那头刚在后台搭好，年代偏在这时变了，人接着走过口子：搭好的那份不要了，不许卡在那儿
 	w.scouting = true
 	gate = Map.MOUTHS.filter(func(g: Dictionary) -> bool: return g.to == "xuexiao" and not g.shut)[0]

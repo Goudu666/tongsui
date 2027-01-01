@@ -209,7 +209,8 @@ func _flower_cart() -> void:
 			pole(Vector3(s, 0.62, -0.44), 0.02, 1.72, WOOD_L, 0.02, 5)
 			pole(Vector3(s, 0.62, 0.44), 0.02, 1.58, WOOD_L, 0.02, 5)
 		awning(-0.85, 0.97, 2.20, -0.60, 0.66, 0.22, [Color("#8fb89a"), Color("#f6f0e2")], 0.26)
-		board("鲜花 一毛一枝", 0.06, 0.40, 0.92, 0.24, 0.50, Color("#f2ecdd"), Color("#a63f4e"), 0.0032, GREEN)
+		board(pick({"old": "鲜花 一毛一枝", "mil": "鲜花 一元一枝", "now": "鲜花 五元一枝"}), 0.06, 0.40, 0.92, 0.24, 0.50, Color("#f2ecdd"), Color("#a63f4e"), 0.0032, GREEN)
+		era_only(["now"], func() -> void: scan(Vector3(0.72, 0.40, 0.55), 0.20))
 		small(func() -> void:      # 地上等着装的几桶
 			for i in 3:
 				lathe(Vector3(1.35 + 0.05 * i, 0.0, -0.4 + i * 0.36), [[0.12, 0.0], [0.15, 0.30], [0.13, 0.28]], [Color("#4c7391"), Color("#c9c2b0"), Color("#8fa6ac")][i], 9)

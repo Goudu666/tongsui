@@ -63,6 +63,7 @@ var aboard := false
 var sound: Node = null             ## 报站和进站声（audio/metro_sound.gd），用 listen() 接上；没有也照样走
 var follow := false                ## 两台手机在同一站：这台照着那台的车走（sync），不自己叫车
 var also := Vector3.INF            ## 另一个人脚下在哪：TA 站在车门当中也不关门
+var era := "old"                   ## 哪一套年代：old 九十年代、mil 千禧、now 现在。在 build() 以前给，站里车上的人跟着换
 var running := true                ## 关了车就不来（截图、考试用）
 
 var _hit_station := StaticBody3D.new()
@@ -116,9 +117,9 @@ func build(p_line := LINE_1, stop := 0, people := true) -> void:
 	tube.visible = false
 	if people:
 		hall.add_child(folk)
-		folk.settle(Folk.STATION)
+		folk.settle(Folk.STATION, "autumn", era)
 		car.add_child(riders)
-		riders.settle(Folk.TRAIN)
+		riders.settle(Folk.TRAIN, "autumn", era)
 		for f: Node3D in folk.people + riders.people:
 			var q := [f.position + Vector3(0, 0.8, 0), Vector3(0.5, 1.6, 0.5), 0.0, 0.0, true]
 			(hall.hits if f in folk.people else car.hits).append(q)

@@ -57,14 +57,12 @@ function snapGoals(s) {
 const OP = G("OP");
 const TICK = 10; // 一秒十跳（main.ts TICK_RATE）
 const WALK = 360 * 0.95; // 一秒走多少（world.ts WALK_SPEED，略慢一点，别撞限速）
-const SLOTS = ["morning", "am", "pm", "evening", "night"];
 const SLOT_ZH = ["早上", "上午", "下午", "傍晚", "晚上"];
 /** 真人手速（秒）：定一段干什么、读一件事、读关口、看一天的结算 */
 const THINK = { slot: 3, quick: 1.2, event: 4, perChar: 1 / 9, milestone: 12, dayEnd: 3, roll: 8, once: 2, duo: 40,
   // 亲口告诉 TA（docs/TELL.md）：看完自己的分再挑怎么说、走过去、挑怎么接、看纸打开
   tellHow: 9, tellWalk: 3, tellTake: 5, tellRead: 6 };
 
-const actionOf = new Map(C.map.actions.map((a) => [a.id, a]));
 const sceneOf = new Map(C.map.scenes.map((s) => [s.id, s]));
 const zoneOf = new Map(C.map.zones.map((z) => [z.id, z]));
 const evOf = (id) => G("lifeFindEvent")(C, id);
@@ -77,8 +75,6 @@ const rand = () => { rngState = (rngState * 1103515245 + 12345) % 2147483648; re
 const pick = (list) => list[Math.floor(rand() * list.length)];
 
 // ---------- 走路：出口连成的图上找最近的路（每层地面是一个点，走出口不花时间） ----------
-
-function sceneAt(y) { return C.map.scenes.find((s) => s.index === Math.floor(y / C.map.stride)); }
 
 /** 从 (x, y) 走到 (tx, ty) 的下一步：同一层就直接走；不同层就先走到路上第一个出口。返回 { x, exit } */
 function route(s, role, x, y, tx, ty) {

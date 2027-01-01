@@ -291,7 +291,7 @@ const bury = (s, o = "marble") => live(s, "s2_capsule", both(o), 8);
 {
   const run = (on) => {
     const c = on ? C : { ...C, sealed: undefined };
-    const s = G("lifeCreate")(5, c, undefined, "c92");
+    const s = G("lifeCreate")(10, c, undefined, "c92"); // 这颗种子的两个人走到过埋盒子那儿
     for (const r of ROLES) G("lifeConfirm")(s, c, r, NAMES);
     let guard = 0;
     while (s.phase !== "ended" && guard++ < 400000) {

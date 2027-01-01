@@ -8,7 +8,6 @@ const ROLES = ["qing", "mei"];
 const OP = G("OP");
 const D = C.drama;
 const turnAtAge = (age) => { for (let t = 0; t < 400; t++) if (G("lifeTimeAt")(t).age >= age) return t; return -1; };
-const other = (r) => (r === "qing" ? "mei" : "qing");
 
 function lifeAt(age, seed = 11) {
   const s = G("lifeCreate")(seed, C, undefined, "c92");
@@ -235,6 +234,7 @@ function live(seed, met, content = C, hook = () => {}) {
   s.world.slot = !G("birthNextDoor")(s) ? 2 : 4;
   s.world.minute = G("SLOTS")[s.world.slot][0];
   s.world.fate = { mirror: null, qing: null, mei: null };
+  s.world.done = C.events.filter((e) => e.cue && !e.id.startsWith("s3_note")).map((e) => e.id); // 教室里还有别的由头，这儿只看纸条那件
   for (const r of ROLES) Object.assign(s.world.actors[r], { x: mid.span[0] + 20, y: sc.floors[mid.floor], asleep: false, action: null });
   R.sent.length = 0;
   R.loop();

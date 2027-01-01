@@ -163421,7 +163421,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "908e229e2243",
+ "version": "ee5fed4d2782",
  "drama": {
   "recall": {
    "letter": {
@@ -167422,10 +167422,44 @@ var CONTENT: Content = {
    },
    {
     "when": "same",
+    "stage": [
+     "young",
+     "middle"
+    ],
+    "notFlags": [
+     "p_married"
+    ],
+    "both": "借{ta}的伞又忘了还。今天没下雨。"
+   },
+   {
+    "when": "same",
+    "stage": [
+     "young",
+     "middle",
+     "old"
+    ],
+    "both": "远远看见个背影，喊了一声{ta}。不是，人家还答应了。"
+   },
+   {
+    "when": "same",
     "flags": [
      "p_married"
     ],
     "both": "一张桌子吃的饭，说的都是水电费。"
+   },
+   {
+    "when": "same",
+    "flags": [
+     "p_married"
+    ],
+    "both": "一人买了一袋盐回来。柜子里还有两袋。"
+   },
+   {
+    "when": "same",
+    "flags": [
+     "p_married"
+    ],
+    "both": "都以为对方锁了门。门开了一天，什么也没丢。"
    },
    {
     "when": "same",

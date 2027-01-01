@@ -367,6 +367,7 @@ console.log("✓ 两个人的事：TA 先到了等你二十来秒 / 你先到了
   const river = C.map.spots.find((x) => x.scene === "river");
   assert.ok(far(...river.at) > 500 && far(...river.at) < Infinity, "隔一张图：走得到，过门也算路");
   assert.equal(G("palNearest")([{ spot: river }, { spot: spot("chess_table") }], far).spot.id, "chess_table", "近的是街上这张棋桌，不是横坐标碰巧挨着的别的图");
+  s.world.done = C.events.filter((e) => e.cue).map((e) => e.id); // 由头有自己的去处（cue_day.ts），这儿只看随便找的
   let n = 0, long = 0;
   for (let i = 0; i < 300; i++) {
     const plan = G("palDecide")(G("palNew")("mei", TICK), s, C);

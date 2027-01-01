@@ -1022,7 +1022,11 @@ missed:
   - { when: same, stage: [ young, middle, old ], notFlags: [ p_married ], both: 都在家，都以为对方不在。 }
   - { when: same, stage: [ middle ], notFlags: [ p_apart, p_married ], both: 一个拎着菜上楼，一个拎着垃圾下楼。「忙呢？」「忙。」 }
   - { when: same, stage: [ middle, old ], both: "想起件事要跟{ta}说。忙到晚上，忘了是什么事。" }
+  - { when: same, stage: [ young, middle ], notFlags: [ p_married ], both: "借{ta}的伞又忘了还。今天没下雨。" }
+  - { when: same, stage: [ young, middle, old ], both: "远远看见个背影，喊了一声{ta}。不是，人家还答应了。" }
   - { when: same, flags: [ p_married ], both: 一张桌子吃的饭，说的都是水电费。 }
+  - { when: same, flags: [ p_married ], both: 一人买了一袋盐回来。柜子里还有两袋。 }
+  - { when: same, flags: [ p_married ], both: 都以为对方锁了门。门开了一天，什么也没丢。 }
   - { when: same, flags: [ p_married ], both: 一个睡下了，一个才上床。被窝是前后脚热的。 }
   - { when: same, stage: [ old ], flags: [ p_married ], both: 一个在里屋，一个在外屋，各问了两回「你说什么」。 }
   - { when: same, stage: [ old ], notFlags: [ p_apart, p_married ], both: 隔着一道墙，听的是同一段戏。 }

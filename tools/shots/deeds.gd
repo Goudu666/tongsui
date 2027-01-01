@@ -2,7 +2,7 @@ extends SceneTree
 ## 城里能做的事，在真街景里、真规则上走一遍再拍下来（docs/TOWN_DEEDS.md）：
 ##   bash native/build.sh linux && npm run server:build && node web/build.mjs --box && node tools/shots/deeds-save.mjs /tmp/a.json 20
 ##   xvfb-run -a godot --path client -s ../tools/shots/deeds.gd --resolution 1280x720 -- --save=/tmp/a.json --out=某目录 --plan=某.json
-## plan 是一串步子：{"at": [x, y], "yaw": 度} 跳过去；{"tap": "tw_tree", "k": "deed", "id": "…"} 点那一样（id 不写就点头一样）；
+## plan 是一串步子：{"block": "zaoshi", "to": [x, y]} 换块；{"at": [x, y], "yaw": 度} 跳过去；{"tap": "tw_tree", "k": "deed", "id": "…"} 点那一样（id 不写就点头一样）；
 ## {"sheet": "tw_tree"} 摊开单子；{"push": 1} 推一下摇杆；{"wait": 秒}；{"stage": 0 到 2} 换岁数的身子；{"shot": "名字"}
 
 const Box := preload("res://scripts/net/rules_box.gd")
@@ -97,6 +97,8 @@ func _run() -> void:
 
 
 func _step(s: Dictionary) -> void:
+	if s.has("block"):                     # 换到那一块
+		await w.travel(s.block, Vector2(s.to[0], s.to[1]), 0.0)
 	if s.has("at"):
 		w.me.jump(w.Map.to3(Vector2(s.at[0], s.at[1]), float(s.get("h", 0.0))))
 		w.me.face = deg_to_rad(float(s.get("yaw", 0.0)))

@@ -163426,7 +163426,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "8163161a0de4",
+ "version": "f97a41d0640a",
  "drama": {
   "recall": {
    "letter": {
@@ -274496,7 +274496,13 @@ var CONTENT: Content = {
       "gives": {
        "energy": 8,
        "mood": 4
-      }
+      },
+      "seat": [
+       -58.7,
+       63.25,
+       0.42,
+       200
+      ]
      }
     ]
    },
@@ -275463,7 +275469,13 @@ var CONTENT: Content = {
       "two": {
        "says": "门槛坐两个人正好，第三个人得站着。",
        "close": 1
-      }
+      },
+      "seat": [
+       -57,
+       47.5,
+       0.16,
+       180
+      ]
      }
     ]
    },
@@ -275572,7 +275584,13 @@ var CONTENT: Content = {
       "gives": {
        "charm": 0.05,
        "mood": 3
-      }
+      },
+      "seat": [
+       -55.1,
+       34.05,
+       0.36,
+       10
+      ]
      }
     ]
    },
@@ -276271,7 +276289,8 @@ var CONTENT: Content = {
       "seasons": [
        "spring",
        "autumn"
-      ]
+      ],
+      "seat": false
      },
      {
       "id": "tn_tile_persimmon",
@@ -276292,7 +276311,8 @@ var CONTENT: Content = {
       ],
       "again": {
        "rest": 2
-      }
+      },
+      "seat": false
      }
     ],
     "seat": [
@@ -277510,7 +277530,8 @@ var CONTENT: Content = {
       },
       "need": {
        "minAge": 7
-      }
+      },
+      "seat": false
      },
      {
       "id": "tn_dtable_story",
@@ -278906,7 +278927,8 @@ var CONTENT: Content = {
       "gives": {
        "mind": 0.03,
        "mood": 4
-      }
+      },
+      "seat": false
      },
      {
       "id": "tn_fish_net",
@@ -279402,7 +279424,8 @@ var CONTENT: Content = {
       "gives": {
        "mind": 0.04,
        "mood": 3
-      }
+      },
+      "seat": false
      },
      {
       "id": "tn_stop_sit",
@@ -279434,7 +279457,8 @@ var CONTENT: Content = {
       "gives": {
        "charm": 0.05,
        "mood": 4
-      }
+      },
+      "seat": false
      }
     ],
     "seat": [
@@ -281458,7 +281482,13 @@ var CONTENT: Content = {
       "gives": {
        "energy": 5,
        "mood": 4
-      }
+      },
+      "seat": [
+       -58.13,
+       45.45,
+       0.27,
+       90
+      ]
      },
      {
       "id": "tn_stool_deliver",
@@ -281736,6 +281766,12 @@ var CONTENT: Content = {
       "when": [
        540,
        1080
+      ],
+      "seat": [
+       -38.57,
+       36.06,
+       0.42,
+       14
       ]
      },
      {
@@ -285298,7 +285334,13 @@ var CONTENT: Content = {
       "two": {
        "says": "你推 TA 二十下，TA 推你十九下，还欠一下。",
        "close": 2
-      }
+      },
+      "seat": [
+       -50.6,
+       -55.3,
+       0.55,
+       180
+      ]
      },
      {
       "id": "tn_swing_leap",
@@ -288743,12 +288785,12 @@ var CONTENT: Content = {
      },
      {
       "id": "tn_cart_lie",
-      "act": "躺在车板上",
+      "act": "靠着车帮歇会儿",
       "like": "grass_cloud",
       "sec": 7,
       "says": [
        "车板让太阳晒热了，一股白菜味。",
-       "听见有人喊借光，坐起来，不是说这辆。"
+       "听见有人喊借光，站直了，不是说这辆。"
       ],
       "gives": {
        "energy": 8,
@@ -289134,7 +289176,8 @@ var CONTENT: Content = {
        "says": "两根系在一个扣上，要解得两个人一块儿来。",
        "close": 2
       },
-      "mark": "{me} {age} 岁系的"
+      "mark": "{me} {age} 岁系的",
+      "seat": false
      }
     ],
     "seat": [
@@ -291789,8 +291832,8 @@ var CONTENT: Content = {
     "name": "茶叶蛋的炉子",
     "place": "station_sq",
     "at": [
-     116.5,
-     15.3
+     116.9,
+     16.7
     ],
     "h": 0,
     "spots": [],
@@ -292009,8 +292052,8 @@ var CONTENT: Content = {
     "name": "火车站的地铁口",
     "place": "station_sq",
     "at": [
-     115,
-     12.6
+     115.6,
+     12.5
     ],
     "h": 0,
     "spots": [],
@@ -294283,7 +294326,8 @@ var CONTENT: Content = {
       ],
       "gives": {
        "mood": 5
-      }
+      },
+      "seat": false
      },
      {
       "id": "tn_pkn_sleep",

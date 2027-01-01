@@ -2,7 +2,7 @@
 import { checkNeed } from "./cue-check.mjs";
 
 const THING = ["id", "name", "place", "at", "h", "seat", "spots", "does", "ways", "work", "hires", "acts", "home", "deeds"];
-const DEED = ["id", "act", "like", "sec", "whose", "when", "seasons", "requires", "need", "lack", "again", "says", "gives", "best", "nth", "two", "mark"];
+const DEED = ["id", "act", "like", "sec", "whose", "when", "seasons", "requires", "need", "lack", "again", "says", "gives", "best", "nth", "two", "mark", "seat"];
 const GIVES = { body: [0, 0.3], mind: [0, 0.3], charm: [0, 0.3], mood: [-5, 20], hunger: [-10, 30], energy: [-10, 15], money: [-3, 3], close: [0, 3], xp: null, flags: null };
 const len = (t) => [...String(t ?? "")].length;
 
@@ -58,8 +58,9 @@ export function readTown({ raw, places, map, pursuits, folk, produced, consume, 
       const nth = Object.entries(d.nth ?? {}).map(([n, x]) => { say(`${on}.nth`, x.says, 34); return { n: Number(n), says: x.says, gives: gives(on, x.gives) }; }).sort((a, b) => a.n - b.n);
       if (d.two) { checkKeys(`town.yaml#${on}.two`, d.two, ["says", "close"]); say(`${on}.two`, d.two.says, 34); }
       if (d.mark) say(`${on}.mark`, d.mark, 20);
+      if (d.seat !== undefined && d.seat !== false && !(Array.isArray(d.seat) && d.seat.length === 4 && Math.hypot(d.seat[0] - t.at[0], d.seat[1] - t.at[1]) < 3)) err(`${on}.seat`, "写 [x, y, 坐面高, 朝向]，离这样东西三米以内；站着做的写 false");
       const out = { id: on, act: d.act, like: d.like, sec: d.sec, says: d.says ?? [], gives: gives(on, d.gives) };
-      for (const k of ["whose", "when", "seasons", "requires", "need", "lack", "again", "two", "mark"]) if (d[k] !== undefined) out[k] = d[k];
+      for (const k of ["whose", "when", "seasons", "requires", "need", "lack", "again", "two", "mark", "seat"]) if (d[k] !== undefined) out[k] = d[k];
       if (best.length) out.best = best;
       if (nth.length) out.nth = nth;
       return out;

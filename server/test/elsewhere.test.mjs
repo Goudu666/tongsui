@@ -20,7 +20,7 @@ function life(age, { qing = [], mei = [], quiet = true, seed = 11 } = {}) {
   s.turn = at(age);
   s.persons.qing.flags.push(...qing);
   s.persons.mei.flags.push(...mei);
-  if (quiet) for (const e of C.story.events) s.log.push({ turn: 0, age: 3, kind: "solo", events: { qing: e.id, mei: e.id }, choices: {} });
+  if (quiet) for (const e of C.events.filter((e) => e.cue)) s.log.push({ turn: 0, age: 3, kind: "solo", events: { qing: e.id, mei: e.id }, choices: {} });
   // 分在两片的日子抽到两个人的事，会把人接到一处（第 5 节专门量）；前几节要的是平常的一天，抽到就重来
   for (let i = 0; i < 60; i++) { G("worldStartDay")(s, C); if (!quiet || !s.world.back) break; }
   s.world.fate = { mirror: null, qing: null, mei: null };
@@ -214,47 +214,6 @@ const standExit = (s, r, id) => { const e = exit(id); s.world.actors[r].x = e.at
   console.log("✓ 写信：分在两片才写 / 一天一封 / 下个日子早上到、出国的晚一天 / 两封错过去 / 亲近、默契 / 轮着写不重样 / 对门不在了寄不到 / 旧存档");
 }
 
-// ---------- 5. 主线在另一片 ----------
-{
-  // 第四章第三件（过年那一夜，楼里）：在外地上班的人那天在家醒来，歇着
-  const s = life(19, { qing: ["left_city"], quiet: false });
-  for (const e of C.story.events) if (e.chapter < 4 || (e.chapter === 4 && e.beat < 3)) s.log.push({ turn: 0, age: 3, kind: "solo", events: { qing: e.id, mei: e.id }, choices: {} });
-  let found = false;
-  for (let t = at(19); t < at(30) && !found; t++) {
-    s.turn = t;
-    G("worldStartDay")(s, C);
-    if (String(s.world.fate.mirror).startsWith("s4_new_year")) { // 年三十分了几种写法（礼盒对编织袋、淡了、吵翻了），都在那一天
-      found = true;
-      assert.equal(G("worldHomeBed")(s, C, "qing").scene, "rental", "平常在外地醒来");
-      assert.equal(sceneOf(s, "qing"), "building", "过年那天在家醒来");
-      assert.equal(s.world.off.qing, true, "回来那天不上班");
-      assert.equal(G("worldDuty")(s, C, "qing"), null);
-      assert.equal(s.world.back, true, "平常分在两片，这一天是回来一趟");
-      // 回来一趟挡不住这一年的生分（growth.ts）：就算这天一起做了事
-      s.world.warm = true;
-      const close0 = s.bond.close = 60;
-      G("growthDayEnd")(s, C);
-      assert.ok(s.bond.close < close0, `回来一趟，亲近照样淡（${close0} → ${s.bond.close}）`);
-    }
-  }
-  assert.ok(found, "第四章第三件排上了");
-  // 大人那件落在上班的钟点：傍晚的楼下（第五章第一件），上班到傍晚的人那天歇着
-  const w = life(31, { qing: ["job_desk"], mei: ["job_desk"], quiet: false });
-  for (const e of C.story.events) if (e.chapter < 5) w.log.push({ turn: 0, age: 3, kind: "solo", events: { qing: e.id, mei: e.id }, choices: {} });
-  let rested = 0, n = 0;
-  for (let t = at(30); t < at(45); t++) {
-    w.turn = t;
-    G("worldStartDay")(w, C);
-    const id = w.world.fate.mirror || w.world.fate.qing;
-    const ev = id && G("storyFindEvent")(C, id);
-    if (!ev || ev.chapter !== 5) continue;
-    const k = G("storySlotIndex")(ev), d = G("lifeTrack")(C, w.persons.qing, G("lifeTimeAt")(t).age).duty, ds = G("worldDutySlots")(d);
-    if (k >= ds[0] && k <= ds[1]) { n++; if (w.world.rest || w.world.off.qing) rested++; }
-  }
-  assert.ok(n > 0 && rested === n, `落在上班钟点的主线那天都歇着（${rested}/${n}）`);
-  console.log(`✓ 主线在另一片：过年那天在家醒来、歇着、挡不住这一年的生分 / 落在上班钟点的那天歇着（${n} 回）`);
-}
-
 // ---------- 6. 随机的两个人的事也接人 ----------
 {
   let met = 0, gate = 0;
@@ -264,7 +223,7 @@ const standExit = (s, r, id) => { const e = exit(id); s.world.actors[r].x = e.at
       s.turn = t;
       G("worldStartDay")(s, C);
       const w = s.world, id = w.fate.mirror;
-      if (!id || G("storyFindEvent")(C, id) || G("outsideFar")(s, C, "qing") === G("outsideFar")(s, C, "mei")) continue;
+      if (!id ||  G("outsideFar")(s, C, "qing") === G("outsideFar")(s, C, "mei")) continue;
       // 双人戏（牵手、共一把伞）没写在哪儿：外头那个回来，两个人都在河畔里
       const where = C.map.zones.find((z) => z.id === G("lifeFindEvent")(C, id).where);
       const far = !!where && !!C.map.scenes.find((x) => x.id === where.scene).far;

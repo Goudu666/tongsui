@@ -74,7 +74,7 @@ const shown = (o, why) => !(o.hide && why === (o.lock || "这条路不是给你�
   for (const a of C.map.actions) if (richOnly(a.requires) && (a.requires.minAge ?? 0) >= 22) { assert.ok(cutOk(a.requires), `${a.id}：殷实人家的去处，家里不管了的去不了`); n++; }
   // 主线：三十岁以后那几章（第四章跨着十八到二十九，归二十一岁以前那一段一起看）
   const late = new Set(C.story.chapters.map((ch, i) => (ch.ages[0] >= 30 ? i + 1 : 0)).filter(Boolean)); // 主线事件的 chapter 是第几章（从 1 数）
-  for (const e of C.story.events.filter((x) => late.has(x.chapter))) for (const o of e.options) if (richOnly(o.requires)) { assert.ok(cutOk(o.requires), `主线 ${e.id}.${o.id}：殷实人家的路，家里不管了的锁上`); n++; }
+  for (const e of C.events.filter((e) => e.cue).filter((x) => late.has(x.chapter))) for (const o of e.options) if (richOnly(o.requires)) { assert.ok(cutOk(o.requires), `主线 ${e.id}.${o.id}：殷实人家的路，家里不管了的锁上`); n++; }
   assert.ok(n >= 12, `二十二岁以后殷实人家专属的路只数出 ${n} 条`);
   console.log(`✓ 内容：殷实 ${Math.round(rich * 100)}% / 三档各带起手标记 / 关口上殷实人家的路 ${gated("fam_rich").length} 条 / 锁着的路都写了为什么 / 二十二岁以后殷实专属的 ${n} 处都给家里不管了的锁上`);
 }
@@ -260,11 +260,11 @@ const shown = (o, why) => !(o.hide && why === (o.lock || "这条路不是给你�
     assert.equal(wage(f, 21), base, `${f.join("+")}：二十一岁照数拿`);
     assert.notEqual(wage(f, 22), base, `${f.join("+")}：二十二岁起才乘`);
   }
-  // 往家里寄到什么时候：四十五岁把钱和工夫花在家里（清贫人家多一条线低的「把爸妈接过来」），或者爸妈走了
+  // 往家里寄到什么时候：四十五岁把钱和工夫花在家里（清贫人家多一条线低的「把爸妈接过来」），或者他们有退休金、不要了
   assert.ok(opt("m_midlife", "home").effects.drop.includes("send_home"));
   const take = opt("m_midlife", "take");
   assert.ok(take.hide && take.requires.flags.includes("send_home") && take.joins === "home" && take.min < opt("m_midlife", "home").min && take.effects.drop.includes("send_home"));
-  assert.ok(ev("mx_last_remit").requires.flags.includes("parent_gone") && ev("mx_last_remit").options.every((o) => o.effects.drop?.includes("send_home")));
+  assert.ok(ev("mx_last_remit").requires.flags.includes("send_home") && ev("mx_last_remit").options.every((o) => o.effects.drop?.includes("send_home")));
   for (const id of ["mx_loan_paid", "mx_loan_paid_late"]) assert.ok(ev(id).options.every((o) => o.effects.drop?.includes("loan")), `${id}：还清了就摘掉 loan`);
   // 塞钱：按塞的那个人的家境
   const reach = (flags) => G("pullReachMoney")(C, 100, { flags });

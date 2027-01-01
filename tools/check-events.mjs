@@ -11,7 +11,7 @@
 //   不写年份（§12）
 //   有得选：至少两个选项；选项之间效果不能一模一样；至少一个选项有心情、精力以外的后果（mirror 有共鸣也算）
 //   伏笔：新事件打的 rx_ 标记，要有别的事件、结局读它（埋了要收）
-// 提醒（不算错）：总结句（多年以后、才明白……）、主线已经在写的题材（content/story.yaml 那 21 件）
+// 提醒（不算错）：总结句（多年以后、才明白……）、content/events/deeds.yaml 里已经有的题材
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join, dirname, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -35,8 +35,8 @@ const DIALECT_NO = ["介", "崴泥", "打镲", "拔创", "褶子了", "好么", 
 const dialectIn = (t, w) => (w === "介" ? /介(?!绍|意|入|于|质|词|子|乎)/.test(t.replace(/中介|简介|媒介/g, ""))
   : w === "大了" ? /(?<![长变更太越放扩又也都还就最挺好真胆块个年岁])大了(?![一两几些点])/.test(t) : t.includes(w));
 const SUMMARY = ["多年以后", "多年后你", "才明白", "终于明白", "那一刻", "你才知道", "这就是", "原来这就是"];
-// 主线 21 件写的题材（雕琢主线的线程会写，随机事件别再往上加）
-const MAINLINE = ["拉钩", "刻名字", "刻的名字", "铁皮盒", "埋盒子", "挖盒子", "纸条", "写信", "送行", "年三十", "拆迁", "红纸", "陪床", "长椅", "过桥"];
+// deeds.yaml 里写过的题材，再写就重了。一眼就要人难过的（陪床、挖盒子、长椅）也别再写
+const TAKEN = ["拉钩", "刻名字", "刻的名字", "铁皮盒", "埋盒子", "挖盒子", "纸条", "写信", "送行", "年三十", "拆迁", "红纸", "陪床", "长椅", "过桥"];
 const len = (t) => [...String(t ?? "")].length;
 const split = (t) => { const said = [...String(t).matchAll(/「([^」]*)」/g)].map((m) => m[1]).join(" "); return { said, told: String(t).replace(/「[^」]*」/g, "") }; };
 
@@ -106,7 +106,7 @@ for (const p of targets) {
       for (const w of DIALECT_OK) if (s.includes(w)) said++;
       if (/\d{4}\s*年|[一二三四五六七八九〇零]{4}年|[五六七八九]十年代/.test(t)) push(`${at}: 不写年份（${t}）`);
       for (const w of SUMMARY) if (t.includes(w)) warns.push(`${at}: 像总结句「${w}」（§4.2 留一手）`);
-      for (const w of MAINLINE) if (t.includes(w)) warns.push(`${at}: 「${w}」是主线在写的题材`);
+      for (const w of TAKEN) if (t.includes(w)) warns.push(`${at}: 「${w}」deeds.yaml 里已经有了`);
     }
     if (said > 1) push(`${at}: 对白里方言词 ${said} 个，至多一个`);
     if (said) withDialect++;
@@ -115,12 +115,11 @@ for (const p of targets) {
     const opts = ev.options ?? [];
     if (td) continue; // 不选，动手：下面查的都是选项
     if (opts.length < 2) push(`${at}: 至少两个选项`);
-    if (ev.fixed) continue; // 先走的那个人的傍晚和早上：后果是那句话往后怎么被念出来（content/drama.yaml），不给数值
     const sig = (o) => JSON.stringify([o.effects ?? {}, o.cost ?? 0, o.requires ?? {}]);
     if (opts.length >= 2 && new Set(opts.map(sig)).size < opts.length) push(`${at}: 有两个选项效果一模一样（换了字，后果没变）`);
     const real = opts.some((o) => {
       const e = o.effects ?? {};
-      return Object.keys(e.self ?? {}).some((k) => !["mood", "energy", "hunger"].includes(k)) || (e.flags ?? []).length || (e.drop ?? []).length || Object.keys(e.bond ?? {}).length || Object.keys(e.other ?? {}).length || e.money || o.cost || e.goto || e.flagsIf;
+      return Object.keys(e.self ?? {}).some((k) => !["mood", "energy", "hunger"].includes(k)) || (e.flags ?? []).length || (e.drop ?? []).length || Object.keys(e.bond ?? {}).length || Object.keys(e.other ?? {}).length || Object.keys(e.xp ?? {}).length || e.item || e.money || o.cost || e.goto || e.flagsIf;
     });
     if (!real && !(ev.kind === "mirror" && Object.keys(ev.resonance ?? {}).length)) push(`${at}: 选什么都只动心情精力，没有后果`);
     // 埋了要收

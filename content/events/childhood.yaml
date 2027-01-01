@@ -211,47 +211,6 @@
 
 # ---------- 不限季节 · 默契 ----------
 
-- id: c_wall_names
-  kind: mirror
-  stage: childhood
-  where: hallway
-  when: [930, 1260]
-  hint: 楼道墙上有人用钉子划过。
-  weight: 3
-  requires: { minAge: 7, minClose: 20 }
-  title: 墙上的名字
-  text: 楼道里堆着各家过冬的白菜和煤球，墙皮蹭得发黑。你兜里揣着一根捡来的大铁钉，墙上已经有好几茬孩子划的道道了。
-  options:
-    - id: carve
-      text: 刻上两个人的名字
-      tags: [adventure]
-      effects: { self: { mood: 5 } }
-    - id: draw
-      text: 画一只歪脖子鸽子
-      tags: [gentle]
-      effects: { self: { mood: 5, charm: 1 } }
-    - id: skip
-      text: 楼长看见要骂的
-      tags: [responsible]
-      effects: { self: { mind: 1 } }
-  resonance:
-    carve:
-      text: 你们在暖气片上头、踮脚够得着的地方，一笔一笔刻下两个人的名字，中间刻了个「和」字。
-      memory: 墙上的名字
-      bond: { sync: 4, close: 4 }
-      flags: [p_wall_names]
-    draw:
-      text: 一个画了鸽子身子，一个画了鸽子脑袋，凑到一块儿是一只四条腿的鸽子。你们笑得蹲在了白菜堆上。
-      memory: 四条腿的鸽子
-      bond: { sync: 3, close: 2 }
-    skip:
-      text: 你们把钉子交给了楼长。楼长瞅了瞅满墙的道道，说：「我小时候也刻过。」
-      memory: 楼长也刻过
-      bond: { sync: 2, close: 2 }
-  dissonance:
-    text: 墙上多了半道印子，看不出要划什么。钉子在两个人手里递过来递过去，最后搁在了煤球上。
-    bond: { close: -1 }
-
 # ---------- 春 · 默契 ----------
 
 - id: c_spring_kite
@@ -293,50 +252,6 @@
     text: 那点钱还分在两个兜里，一直攥到天黑。那天天上的风筝都是别人的。
     bond: { close: 0 }
 
-- id: c_capsule
-  kind: mirror
-  stage: childhood
-  where: river
-  when: [900, 1140]
-  hint: 河边的柳树底下有人在挖土。
-  seasons: [spring]
-  weight: 3
-  requires: { minAge: 8 }
-  title: 铁皮盒子
-  text: 你们找到一个装过饼干的铁皮盒子，打算埋在海河边第三棵柳树底下。说好了，等长大了再一起挖出来。
-  options:
-    - id: letter
-      text: 写封信给长大的自己
-      tags: [patient]
-      effects: { self: { mind: 1 } }
-    - id: treasure
-      text: 放进最好的弹球和画片
-      tags: [gentle]
-      effects: { self: { mood: 5 } }
-    - id: keep
-      text: 舍不得，揣回家去
-      tags: [solitude]
-      effects: { self: { mood: 2 } }
-  resonance:
-    letter:
-      text: 两封信都折成了小方块，谁也不许偷看谁的。土拍实了，你们在柳树皮上划了一道。
-      memory: 第三棵柳树
-      bond: { sync: 3, close: 3 }
-      flags: [p_capsule]
-    treasure:
-      text: 盒子里放进了一颗玻璃弹球、一张最亮的画片——不对，是两颗、两张。你们想到一块儿去了。
-      memory: 两颗弹球
-      bond: { sync: 3, close: 3 }
-      flags: [p_capsule]
-    keep:
-      text: 你们抱着空盒子蹲了半天，最后谁也没舍得往里放东西，又一路抱了回来。
-      memory: 空着的盒子
-      bond: { sync: 2, close: 1 }
-  dissonance:
-    text: 盒子最后还是埋下去了，只是里头好像少了点什么。谁也没问。
-    bond: { close: 0 }
-    flags: [p_capsule]
-
 - id: c_xiaohui
   kind: mirror
   stage: childhood
@@ -377,47 +292,6 @@
       flags: [p_pigeon]
   dissonance:
     text: 两个人蹲在纸箱两边，说不到一块儿，又都不肯走。养鸽子的爷爷等了一会儿，往箱子里撒了把小米。
-    bond: { close: -1 }
-
-- id: c_promise
-  kind: mirror
-  stage: childhood
-  where: hallway
-  when: [930, 1200]
-  hint: 楼道里堆满了搬家的纸箱。
-  seasons: [spring]
-  weight: 3
-  requires: { minAge: 8, minClose: 20 }
-  title: 拉钩
-  text: 二楼的王奶奶家要搬去新楼了。纸箱从楼道一直堆到楼梯口，王奶奶的小孙子坐在箱子上哭。你们俩看着看着，谁也没说话。
-  options:
-    - id: hook
-      text: 伸出小拇指
-      tags: [gentle]
-      effects: { self: { mood: 5 } }
-    - id: help
-      text: 帮着搬箱子
-      tags: [responsible]
-      effects: { self: { body: 1 } }
-    - id: away
-      text: 回屋，不想看
-      tags: [solitude]
-      effects: { self: { mood: -5 } }
-  resonance:
-    away:
-      text: 两扇门一前一后关上了。车在楼下响了一声，两扇窗户又一前一后开了条缝。
-      bond: { sync: 2, close: 1 }
-    hook:
-      text: 「拉钩上吊，一百年不许变。」说好了，长大了也住对门。谁变谁是小狗。
-      memory: 一百年不许变
-      bond: { sync: 4, close: 4 }
-      flags: [p_promise]
-    help:
-      text: 你们一人一头抬着最后一个箱子下了楼。车开走了，楼道空出一大块，你们站在那儿，影子挨着影子。
-      memory: 空出来的一块
-      bond: { sync: 3, close: 2 }
-  dissonance:
-    text: 纸箱都搬走了，楼梯口一下子宽了。那天晚上，两个人各去那儿站了一会儿，前后差着一顿饭的工夫。
     bond: { close: -1 }
 
 # ---------- 夏 · 默契 ----------

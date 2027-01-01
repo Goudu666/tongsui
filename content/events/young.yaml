@@ -20,27 +20,6 @@
 
 # ---------- 18 岁：志愿与离家 ----------
 
-- id: y_station
-  kind: solo
-  stage: young
-  weight: 3
-  requires: { maxAge: 19, flags: [uni_away] }
-  title: 火车站
-  text: 站台上的广播一遍一遍念车次。你妈往你包里又塞了一兜大麻花：「外地的麻花不拧劲儿。」拉链怎么也拉不上了。
-  options:
-    - id: take
-      text: 全带上，一根不落
-      tags: [gentle]
-      effects: { self: { hunger: 15, mood: 5 } }
-    - id: leave_two
-      text: 偷偷掏出两根留下
-      tags: [responsible]
-      effects: { self: { mood: 5, charm: 1 } }
-    - id: alone
-      text: 不让送，自己进站
-      tags: [solitude]
-      effects: { self: { mood: -10, mind: 1 } }
-
 # ---------- 19–22：上大学或者工作 ----------
 
 - id: y_dorm_good

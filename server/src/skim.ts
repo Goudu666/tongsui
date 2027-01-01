@@ -24,16 +24,16 @@ function skimEdge(s: LifeState, c: Content): boolean {
 }
 
 /**
- * 今天这会儿剪不剪。要紧的不剪：一段的头尾两天、今天的关口、今天的主线（过完了，剩下的半天照剪）、出了门的日子、只剩一个人的日子。
+ * 今天这会儿剪不剪。要紧的不剪：头一回见面、一段的头尾两天、今天的关口、出了门的日子、只剩一个人的日子。
  * 日子是不是自己在过、有没有人想自己来，是房间的事（roomSkims）
  */
 function skimDay(s: LifeState, c: Content): boolean {
   if (!c.focus || !c.focus.skim || s.phase !== "life" || !s.world || !s.persons) return false;
-  if (lifeAgeAt(s.turn) >= c.focus.skim || skimEdge(s, c) || worldMilestoneDue(s) || worldStoryPending(s, c)) return false;
-  var w = s.world, view = storyView(s, c);
+  if (lifeAgeAt(s.turn) >= c.focus.skim || skimEdge(s, c) || worldMilestoneDue(s) || worldOpeningEvent(s, c)) return false;
+  var w = s.world;
   for (var i = 0; i < ROLES.length; i++) {
     var r = ROLES[i];
-    if (!s.persons[r].alive || (w.trip && w.trip[r]) || (view && view.next[r])) return false;
+    if (!s.persons[r].alive || (w.trip && w.trip[r])) return false;
   }
   return true;
 }

@@ -1047,7 +1047,7 @@ func _do_duo() -> void:
 	if m.duo.event_id.begins_with("u_alibi"):
 		_do_alibi(st)
 		return
-	if m.duo.event_id.begins_with("s6_ward"):
+	if m.duo.event_id.begins_with("u_ward"):
 		_do_ward(st)
 		return
 	if m.duo.event_id == "u_rain":

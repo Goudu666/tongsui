@@ -45,5 +45,5 @@ import { STAGE_AGES, periodAmount, periodCheck, periodSpans, periodTable } from 
   const { findings, keepUnused } = periodCheck(C);
   assert.deepEqual(findings.map((f) => `${f.id}.${f.field}：${f.why}`), [], "年代对不上的字，改法见 docs/MONEY.md 第四节");
   assert.deepEqual(keepUnused, [], "content/period.yaml 的 keep 里有用不着的");
-  console.log(`✓ 年代错位：${C.events.length + C.story.events.length} 件事按 ${C.eras.cohorts.length} 个出生年代各算一遍，钱数、物件、说法都对得上`);
+  console.log(`✓ 年代错位：${C.events.length + C.events.filter((e) => e.cue).length} 件事按 ${C.eras.cohorts.length} 个出生年代各算一遍，钱数、物件、说法都对得上`);
 }

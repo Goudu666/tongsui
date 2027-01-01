@@ -1,5 +1,5 @@
 # 公园的支线（pl_pk_ 前缀）。where 用 content/maps/park.yaml 的 areas。写法见 places/building.yaml 文件头。
-# 早上公园里那一圈归主线。老年正文 30 字以内。
+# 老年正文 30 字以内。
 
 - id: pl_pk_water
   kind: mirror

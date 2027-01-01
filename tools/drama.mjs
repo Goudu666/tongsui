@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// 把重场戏读出来：几对影子各过一辈子，碰上重场戏就照玩的人看见的顺序打出来（选之前的几句、卡、选了什么、选完的几句）。
+// 把选完以后的几句读出来：几对影子各过一辈子，照玩的人看见的顺序打出来（卡、选了什么、选完的几句）。
 // 改 content/drama.yaml 以后先读一遍：一句一句单看都对，连起来不一定顺（docs/DRAMA.md）。
 //
 // 用法：npm run content && npm run server:build && node tools/drama.mjs [几世，默认 2] [--seed=1] [--as=qing|mei|both] [--only=ls_morning] [--stat] [--nick]
 //   --only   只打 id 以它开头的事（逗号隔开几样）
-//   --nick   两个人一出生就有外号（影子自己不起），读主线里喊外号的那几处
-//   --stat   不打字，只数每件重场戏出现了几回、平均几句，和一句都没说出来过的内容
+//   --nick   两个人一出生就有外号（影子自己不起），读喊外号的那几处
+//   --stat   不打字，只数每一件出现了几回、平均几句，和一句都没说出来过的内容
 import { readFileSync } from "node:fs";
 import { loadEngine } from "./engine.mjs";
 
@@ -26,7 +26,7 @@ const seen = {};
 const wanted = (id) => !ONLY.length || ONLY.some((o) => id.startsWith(o));
 const show = (lines) => { for (const l of lines || []) console.log(`    ${l.v ? "✎" : " "} ${l.t}${l.c ? `\u3000♪${l.c}` : ""}`); };
 const count = (id, part, view) => {
-  const s = (seen[id] = seen[id] || { n: 0, before: 0, after: 0 });
+  const s = (seen[id] = seen[id] || { n: 0, after: 0 });
   if (part === "after") s.n++;
   s[part] += view ? Math.max(...Object.values(view).map((x) => x.length)) : 0;
 };
@@ -41,16 +41,10 @@ for (let i = 0; i < LIVES; i++) {
     const r = G("worldAdvance")(s, C, 0.1, OFF);
     const pe = r.started;
     if (pe) {
-      const v = G("dramaBefore")(s, C, pe);
-      const has = C.drama.list[pe.eventId];
-      if (has) count(pe.eventId, "before", v);
-      if (has && !STAT && wanted(pe.eventId)) {
+      if (C.drama.list[pe.eventId] && !STAT && wanted(pe.eventId)) {
         const ev = G("lifeFindEvent")(C, pe.eventId);
-        for (const role of AS) if (pe.roles.includes(role)) {
-          console.log(`\n── ${G("lifeAgeAt")(s.turn)} 岁 · ${pe.eventId} · ${s.persons[role].name}看`);
-          show(v && v[role]);
-          console.log(`    【${ev.title}】${ev.text}`);
-        }
+        console.log(`\n── ${G("lifeAgeAt")(s.turn)} 岁 · ${pe.eventId}`);
+        console.log(`    【${ev.title}】${ev.text}`);
       }
       for (const role of pe.roles) if (s.world.event) {
         const c = G("worldChoose")(s, C, role, G("lifeShadowChoose")(s, C, role, pe.eventId), true);
@@ -74,9 +68,9 @@ for (let i = 0; i < LIVES; i++) {
 }
 
 if (STAT) {
-  console.log("重场戏".padEnd(24) + "回数  选之前几句  选完几句");
+  console.log("事件".padEnd(24) + "回数  选完几句");
   for (const id of Object.keys(C.drama.list)) {
-    const x = seen[id] || { n: 0, before: 0, after: 0 };
-    console.log(id.padEnd(26) + String(x.n).padStart(4) + (x.n ? (x.before / x.n).toFixed(1) : "—").padStart(10) + (x.n ? (x.after / x.n).toFixed(1) : "—").padStart(10));
+    const x = seen[id] || { n: 0, after: 0 };
+    console.log(id.padEnd(26) + String(x.n).padStart(4) + (x.n ? (x.after / x.n).toFixed(1) : "—").padStart(10));
   }
 }

@@ -157,7 +157,7 @@ function restart(env, id) {
         const ENGINE = ["eat", "eat_out", "sleep", "duty", "wash", "knock", "play_roof"]; // 引擎点名要用的行动，内容构建不许删（tools/build-content.mjs 的 ENGINE_ACTIONS）
         gone = new Set([w.fate.mirror, w.fate.qing, w.fate.mei, w.event.eventId].filter(Boolean));
         const busy = ["qing", "mei"].map((r) => w.actors[r] && w.actors[r].action).filter((x) => x && !ENGINE.includes(x));
-        C2 = { ...C, version: "rewritten", events: C.events.filter((e) => !gone.has(e.id)), story: { ...C.story, events: C.story.events.filter((e) => !gone.has(e.id)) } };
+        C2 = { ...C, version: "rewritten", events: C.events.filter((e) => !gone.has(e.id)) };
         if (busy.length) {
           // 和内容构建保证的一样：点位上不留指向不存在行动的引用，一个行动都不剩的点位整个拿掉
           const spots = C.map.spots.map((sp) => ({ ...sp, actions: sp.actions.filter((x) => !busy.includes(x)) })).filter((sp) => sp.actions.length).map((sp) => ({ ...sp, action: sp.actions[0] }));
@@ -409,19 +409,17 @@ function restart(env, id) {
 // ---------- 8. 内容的索引：和从头扫一遍是同一个结果；全局对象冻住以后也建得起来 ----------
 // 索引（sim.ts 的 lifeIndex、world.ts 的 worldGatedActions）只记内容，不记局面：局面还是全在存档里（第 3 节）。
 {
-  const scan = (c, id) => c.events.find((e) => e.id === id) || c.story.events.find((e) => e.id === id) || null;
-  const ids = [...new Set([...C.events, ...C.story.events].map((e) => e.id))];
+  const scan = (c, id) => c.events.find((e) => e.id === id) || null;
+  const ids = [...new Set(C.events.map((e) => e.id))];
   for (const id of ids) {
     assert.equal(G("lifeFindEvent")(C, id), scan(C, id), `lifeFindEvent ${id}`);
     assert.equal(G("lifeHasEvent")(C, id), true);
     assert.equal(G("lifeFindEventOrNull")(C, id), C.events.find((e) => e.id === id) || null, `lifeFindEventOrNull ${id}`);
-    assert.equal(G("storyFindEvent")(C, id), C.story.events.find((e) => e.id === id) || null, `storyFindEvent ${id}`);
   }
   for (const id of ["no_such_event", "constructor", "__proto__", "toString"]) {
     assert.throws(() => G("lifeFindEvent")(C, id), /not found/);
     assert.equal(G("lifeHasEvent")(C, id), false);
     assert.equal(G("lifeFindEventOrNull")(C, id), null);
-    assert.equal(G("storyFindEvent")(C, id), null);
   }
   assert.equal(G("lifeHasEvent")(C, null), false);
   const ix = G("lifeIndex")(C);
@@ -434,11 +432,9 @@ function restart(env, id) {
   const gate = C.events.find((e) => e.kind === "milestone" && typeof e.age === "number");
   const c2 = J(C);
   c2.events = c2.events.filter((e) => e.id !== gate.id);
-  c2.story.events = c2.story.events.slice(1);
   c2.map.actions = c2.map.actions.filter((a) => !(a.requires && a.requires.flags));
   assert.equal(G("lifeHasEvent")(c2, gate.id), false);
   assert.equal(G("lifeMilestoneAt")(c2, gate.age), c2.events.find((e) => e.kind === "milestone" && e.age === gate.age) || null);
-  assert.equal(G("storyFindEvent")(c2, C.story.events[0].id), null);
   assert.equal(G("lifeFindEvent")(c2, c2.events[0].id), c2.events[0], "找到的是新那份里的那一件");
   assert.ok(G("worldGatedActions")(c2).length < G("worldGatedActions")(C).length);
   assert.equal(G("lifeFindEvent")(C, gate.id), gate);

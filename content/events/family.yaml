@@ -383,32 +383,11 @@
     text: 两个人没想到一处去。姥姥拍了拍手上的土，一手一个，把两个脑袋按在了一块儿。
     bond: { close: 1 }
 
-- id: f_he_gone
-  kind: solo
-  stage: young
-  weight: 8
-  requires: { minAge: 21, flags: [fam_grandma, he_99] }
-  title: 姥姥走了
-  text: 姥姥走了。收拾床铺，枕头底下压着一个手绢包，里头是你小时候掉的牙，还有一张谁也看不懂的画。
-  options:
-    - id: pocket
-      text: 把那张画揣进兜里
-      tags: [gentle]
-      effects: { self: { mood: -10 }, flags: [he_gone, he_paper] }
-    - id: sit
-      text: 在床边坐了一宿
-      tags: [solitude]
-      effects: { self: { mood: -15, energy: -20 }, flags: [he_gone] }
-    - id: door
-      text: 去敲对门
-      tags: [gentle]
-      effects: { self: { mood: -5 }, other: { mood: -5 }, bond: { close: 2 }, flags: [he_gone] }
-
 - id: f_he_hundredth
   kind: solo
   stage: old
   weight: 8
-  requires: { minAge: 61, flags: [fam_grandma, he_gone] }
+  requires: { minAge: 61, flags: [fam_grandma, he_99] }
   title: 第一百个
   text: 楼里的小孩儿扒着门框，要听故事。九十九个，你都讲过了。
   options:

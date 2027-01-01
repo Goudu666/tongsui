@@ -188,17 +188,6 @@
     - { id: eat, text: 剥一个，当面吃了, tags: [ gentle ], effects: { self: { mood: 10 }, bond: { close: 4 }, flags: [ rx_wt_yard_end ] } }
     - { id: book, text: 把那个本子拿给 TA 看, tags: [ adventure ], effects: { self: { mood: 7 }, bond: { close: 5 }, flags: [ rx_wt_yard_end ] } }
     - { id: apple, text: 还是回了两个苹果, tags: [ responsible ], effects: { self: { mood: 3 }, bond: { close: 1 } } }
-- id: wt_yard_orange_alone
-  kind: solo
-  arc: yard.4
-  stage: old
-  requires: { minAge: 63, flags: [ born_yard ], alone: true }
-  title: 一个橘子
-  text: 楼下的孩子塞给你一个橘子，扭头就跑。你手里没东西能还。
-  options:
-    - { id: eat, text: 站在原地剥了吃, tags: [ gentle ], effects: { self: { mood: 8 }, flags: [ rx_wt_yard_end ] } }
-    - { id: book, text: 在本子上记一笔, tags: [ patient ], effects: { self: { mood: 5, mind: 0.1 }, flags: [ rx_wt_yard_end ] } }
-
 # ======================== 筒子楼：让家里喘口气 ========================
 
 - id: wt_tz_crust
@@ -313,17 +302,6 @@
     - { id: again, text: 把眼又闭上了, tags: [ patient ], effects: { self: { mood: 10, energy: 10 }, bond: { close: 4 }, flags: [ rx_wt_tz_end ] } }
     - { id: ask, text: 问怎么不叫一声, tags: [ gentle ], effects: { self: { mood: 8, energy: 6 }, bond: { close: 5 }, flags: [ rx_wt_tz_end ] } }
     - { id: tell, text: 说起那回迟到，后来的事, tags: [ responsible ], effects: { self: { mood: 5 }, bond: { close: 3 }, flags: [ rx_wt_tz_end, rx_wt_tz_told ] } }
-- id: wt_tz_sun_alone
-  kind: solo
-  arc: tongzi.4
-  stage: old
-  requires: { minAge: 63, flags: [ born_tongzi ], alone: true }
-  title: 停了的闹钟
-  text: 大白天睡了一觉。醒来闹钟停着，是你昨晚忘了上弦。
-  options:
-    - { id: let, text: 让它停着, tags: [ patient ], effects: { self: { mood: 9, energy: 8 }, flags: [ rx_wt_tz_end ] } }
-    - { id: wind, text: 坐起来，把弦上满, tags: [ responsible ], effects: { self: { mood: 3, body: 0.1 } } }
-
 # ======================== 老楼：谁都别走 ========================
 
 - id: wt_bd_doors
@@ -425,17 +403,6 @@
     - { id: go, text: 递过去，说「去吧」, tags: [ gentle ], effects: { self: { mood: 3 }, bond: { close: 5 }, flags: [ rx_wt_bd_end ] } }
     - { id: eat, text: 说「吃了再走」, tags: [ patient ], effects: { self: { mood: 6 }, bond: { close: 3 } } }
     - { id: say, text: 说「有过一个电话」, tags: [ responsible ], effects: { self: { mood: 9 }, bond: { close: 6 }, flags: [ rx_wt_bd_end, rx_wt_call_said ] } }
-- id: wt_bd_doors_alone
-  kind: solo
-  arc: building.4
-  stage: old
-  requires: { minAge: 63, flags: [ born_building ], alone: true }
-  title: 十二户
-  text: 睡不着，你在心里数门。十二户，一户一户，都叫得出姓。
-  options:
-    - { id: count, text: 数到四楼那户, tags: [ patient ], effects: { self: { mood: 7 }, flags: [ rx_wt_bd_end ] } }
-    - { id: lamp, text: 起来，把门口的灯拉着, tags: [ gentle ], effects: { self: { mood: 5, energy: -2 } } }
-
 # ======================== 单位大院：凭自己 ========================
 # 青年那一下是名额（born.yaml 的 bd_c_quota 和它的变体）
 
@@ -641,13 +608,3 @@
   options:
     - { id: bowl, text: 换过来吃, tags: [ gentle ], effects: { self: { mood: 12 }, bond: { close: 4 }, flags: [ rx_wt_vl_end ] } }
     - { id: joke, text: 问「礼呢」, tags: [ adventure ], effects: { self: { mood: 10 }, bond: { close: 5 }, flags: [ rx_wt_vl_end ] } }
-- id: wt_vl_noodle_alone
-  kind: solo
-  arc: villa.6
-  stage: old
-  requires: { minAge: 63, flags: [ born_villa ], alone: true }
-  title: 两碗面
-  text: 过生日，你下了两碗面，摆在桌子两头。
-  options:
-    - { id: eat, text: 吃完这头，吃那头, tags: [ patient ], effects: { self: { mood: 6, hunger: 20 }, flags: [ rx_wt_vl_end ] } }
-    - { id: call, text: 喊楼上的孩子下来吃, tags: [ gentle ], effects: { self: { mood: 9, charm: 0.1 }, flags: [ rx_wt_vl_end ] } }

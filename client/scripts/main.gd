@@ -266,9 +266,14 @@ func _fit_content(moving := false) -> void:
 	talents.clear()
 	for ev in content.events:
 		events_by_id[ev.id] = ev
-	# 主线（content/story.yaml）：七章，每章三件一定会发生的事。和随机的事走同一套弹窗
+	# 还没更新的服务器（内容是从它那儿下载的）把到点必演的那些单放在 story.events 里
 	for ev in _dict(content.get("story")).get("events", []):
 		events_by_id[ev.id] = ev
+	# 拿掉了的旧事（content/retired.yaml）只留个名字：老存档的长卷、回忆里还记着它们
+	var gone := _dict(content.get("retired"))
+	for id: String in gone:
+		if not events_by_id.has(id):
+			events_by_id[id] = {"id": id, "title": str(gone[id]), "text": "", "options": []}
 	for f in content.families:
 		families[f.id] = f
 	for t in content.talents:
@@ -1681,7 +1686,9 @@ func _refresh_hud() -> void:
 	hud.bond = last_world.get("bond", life.get("bond", {}))
 	world.bond_close = float(hud.bond.get("close", 0.0))
 	var st: Dictionary = _dict(last_world.get("story"))
-	hud.story = {} if st.is_empty() or hobby.on() else {"chapter": st.get("chapter", 0), "title": guide.chapter_title(int(st.get("chapter", 0)), str(st.get("title", ""))), "next": _told(_dict(st.get("next")).get(my_role)), "force": st.get("force", false)}
+	# 没有「下一件事」了（docs/CUES.md）：这张小签只有连着还没更新的服务器才出来
+	var told: Variant = _told(_dict(st.get("next")).get(my_role))
+	hud.story = {} if not (told is String and told != "") or hobby.on() else {"chapter": st.get("chapter", 0), "title": guide.chapter_title(int(st.get("chapter", 0)), str(st.get("title", ""))), "next": told, "force": st.get("force", false)}
 	hud.kid = _kid_of(my_role)
 	if world != null:
 		world.kid_age = int(hud.kid.get("age", 0)) if not hud.kid.is_empty() else -1

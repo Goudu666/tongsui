@@ -46,12 +46,12 @@ function tellCatch(s: LifelineMatch, entries: LogEntry[], peek: { [key: string]:
 /** 关口摆出来的那张卡：这几道关上，对门的底细各看各的。返回 true 是已经发了 */
 function tellCard(d: nkruntime.MatchDispatcher, s: LifelineMatch, pe: PendingEvent): boolean {
   if (!tellHidesCard(CONTENT, pe) || !tellReady(s)) return false;
-  var life = s.record.life!, drama = dramaBefore(life, CONTENT, pe) || undefined;
+  var life = s.record.life!;
   for (var r0 in s.presences) {
     var r = r0 as Role;
     send(d, OP.EVENT, {
       event: tellCardEvent(r, eventView(life, pe)), locks: tellOwn(r, lifeMilestoneLocks(life, CONTENT)), pulls: lifeMilestonePulls(life, CONTENT),
-      costs: tellOwn(r, lifeMilestoneCosts(life, CONTENT)), hooks: tellOwn(r, promiseWarns(life, CONTENT)), drama: drama, tell: true,
+      costs: tellOwn(r, lifeMilestoneCosts(life, CONTENT)), hooks: tellOwn(r, promiseWarns(life, CONTENT)), tell: true,
     }, [s.presences[r]!]);
   }
   return true;

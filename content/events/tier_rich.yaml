@@ -20,7 +20,7 @@
 #   rx_tr_covered 青年「送过去的钱」让家里兜了底 → tr_junior 老年「还没开口」（这回轮到你先听说）
 #   rx_tr_board   青年「一个月的饭钱」交给了你妈 → tr_bundle 老年「那沓饭钱」
 # 另外两件读别人打的标记：fam_cut（关口、hardship_*）→ tr_board；fam_fallen（means.yaml 的「家底」）→ tr_shoes。
-# 家道中落以后只剩一两个中年的日子（还多半让主线第六章占着），所以 fam_fallen 只挂一件，不让两件抢那一两天。
+# 家道中落以后只剩一两个中年的日子，所以 fam_fallen 只挂一件，不让两件抢那一两天。
 #
 # 二十二岁以后挂 fam_rich 的都带 notFlags: [fam_cut]（means.test 数着）。读职业标记的只有 tr_window，靠 notFlags 拦，跨过二十六岁那道关也拦得住。
 
@@ -290,7 +290,7 @@
 
 # 家道中落（fam_fallen，means.yaml 的 mn_rich_fall，39~54 岁）以后：过年来的人少了。
 # 接 circle.yaml 的 c_newyear_rich（少年：门口的鞋多，拎来的东西你妈码进柜子一样也不拆）。
-# 不写两家一块儿吃年夜饭（主线「年三十」两家门开着、饺子往对门端）
+# 不写两家一块儿吃年夜饭（deeds.yaml 的年三十已经有了）
 - id: tr_shoes
   kind: solo
   stage: middle

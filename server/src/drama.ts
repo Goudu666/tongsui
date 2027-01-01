@@ -1,8 +1,8 @@
-// 重场戏：一件事弹卡之前先演几句、选完以后再演几句（content/drama.yaml，写法见 docs/DRAMA.md）。
+// 选完以后各自屏幕上多出来的两三句（content/drama.yaml，写法见 docs/DRAMA.md）。弹卡之前什么也不演。
 // 只管话，不管规矩：这里不改局面，关掉它一辈子的走法逐字节不变。
 // 话在服务器上拼好再发：句子要翻从前选过什么，客户端手里的长卷只有最近一截（room_view.ts 的 logTotal）。
 // 两个人各拼一份：「你」是看的那个人，{ta} 是另一个。
-// 发出去两处：EVENT 带 drama（选之前），LOG 的那一条带 drama（选之后；讣告带的是那一页上多出来的一行）。都不进长卷、不进存档，旧包不认也不碍事。
+// LOG 的那一条带着 drama 发出去，不进长卷、不进存档，旧包不认也不碍事。
 
 /** 给客户端的一句。v：这是谁写的 / 说的（信、纸条），用那个人的颜色；c：这一句响什么（audio_director 的 cue） */
 interface DramaLine { t: string; v?: Role; /** 纸上落的款，没有就落名字 */ n?: string; c?: string }
@@ -53,17 +53,14 @@ interface DramaItem {
 }
 /** 从前选过什么，现在怎么说。键是选项 id，或者「事件.选项」（窄的先认）；"*" 是选了哪样都行；"_" 是没经过那件事 */
 interface DramaRecall { from: string[]; as: { [pick: string]: string } }
-interface Drama { before?: DramaItem[]; after?: DramaItem[]; /** 已经走了的那个人在旁边看见的 */ watch?: { [option: string]: string | string[] };
-  /** TA 不在了，头一个早上：选完照旧等 TA 选，等不来，说这一句（只有客户端用，ui/event_cards.gd） */ wait?: string;
+interface Drama { after?: DramaItem[];
   /** 各自的事（solo）：TA 那边不知道是什么事，只看见这一句（提示条，不演） */ other?: { [option: string]: string } }
 interface DramaContent { recall: { [name: string]: DramaRecall }; list: { [event: string]: Drama } }
 interface Content { drama?: DramaContent }
 interface LogEntry { /** 选完以后的几句（只在发给客户端的那一份上，不进长卷） */ drama?: DramaView }
 
-/** 讣告那一页上多出来的话写在这个名字底下 */
-var DRAMA_DEATH = "death";
 /** 哪几样话让给玩的人自己写的字：recall 的名字 → 写了字的人身上的标记 */
-var DRAMA_SEALED: { [name: string]: string } = { box_in: "p_sl_box", box_do: "p_sl_box", box_knock: "p_sl_box", box_other: "p_sl_box", note: "p_sl_note" };
+var DRAMA_SEALED: { [name: string]: string } = { box_in: "p_sl_box", box_do: "p_sl_box", box_knock: "p_sl_box" };
 /** 从前的话里还能套从前的话（盒子里的信又看三岁那年选了什么），最多套几层 */
 var DRAMA_DEPTH = 4;
 
@@ -181,19 +178,7 @@ function dramaOf(c: Content, id: string | null): Drama | null {
   return (id && c.drama && c.drama.list[id]) || null;
 }
 
-/** 一件事刚开始：弹卡之前各人要看的几句。没有就是 null */
-function dramaBefore(s: LifeState, c: Content, pe: PendingEvent): DramaView | null {
-  var sc = dramaOf(c, pe.eventId);
-  if (!sc || !sc.before || !s.persons) return null;
-  var out: DramaView = {}, any = false;
-  for (var i = 0; i < pe.roles.length; i++) {
-    var lines = dramaLines(s, c, sc.before, pe.roles[i], { both: pe.roles.length > 1 });
-    if (lines.length) { out[pe.roles[i]] = lines; any = true; }
-  }
-  return any ? out : null;
-}
-
-/** 一件事定了：各人选完以后看的几句。一个人已经走了的，看见的是 watch 里的那一句 */
+/** 一件事定了：各人选完以后看的几句 */
 function dramaAfter(s: LifeState, c: Content, e: LogEntry): DramaView | null {
   if (!s.persons) return null;
   var out: DramaView = {}, any = false;
@@ -204,12 +189,10 @@ function dramaAfter(s: LifeState, c: Content, e: LogEntry): DramaView | null {
   for (var i = 0; i < ROLES.length; i++) {
     var r = ROLES[i], o = lifeOther(r);
     var lines: DramaLine[] = [];
-    if (e.kind === "death") lines = dramaLines(s, c, (dramaOf(c, DRAMA_DEATH) || {}).after, e.gone || r, {}); // 两个人看的是同一句，都从走了的那个人说
-    else if (e.kind === "mirror" || e.kind === "solo" || e.kind === "milestone") {
+    if (e.kind === "mirror" || e.kind === "solo" || e.kind === "milestone") {
       var sc = dramaOf(c, e.events[r] || e.events[o]);
       if (!sc) continue;
       if (e.events[r]) lines = dramaLines(s, c, sc.after, r, picks);
-      else if (!s.persons[r].alive && sc.watch) lines = dramaLines(s, c, [{ ta: sc.watch }], r, picks);
       else if (s.persons[r].alive && sc.other) lines = dramaLines(s, c, [{ ta: sc.other }], r, picks);
     }
     if (lines.length) { out[r] = lines; any = true; }

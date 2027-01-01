@@ -2,8 +2,8 @@ extends SceneTree
 ## 城里能做的事，在真街景里、真规则上走一遍再拍下来（docs/TOWN_DEEDS.md）：
 ##   bash native/build.sh linux && npm run server:build && node web/build.mjs --box && node tools/shots/deeds-save.mjs /tmp/a.json 20
 ##   xvfb-run -a godot --path client -s ../tools/shots/deeds.gd --resolution 1280x720 -- --save=/tmp/a.json --out=某目录 --plan=某.json
-## plan 是一串步子：{"at": [x, y], "yaw": 度} 跳过去；{"tap": "tw_tree", "k": "deed", "id": "…"} 点那一样（id 不写就点头一样）；
-## {"sheet": "tw_tree"} 摊开单子；{"push": 1} 推一下摇杆；{"wait": 秒}；{"stage": 0 到 2} 换岁数的身子；{"shot": "名字"}
+## plan 是一串步子：{"block": "zaoshi", "to": [x, y]} 换块；{"at": [x, y], "yaw": 度} 跳过去；{"tap": "tw_tree", "k": "deed", "id": "…"} 点那一样（id 不写就点头一样）；
+## {"sheet": "tw_tree"} 摊开单子；{"push": 1} 推一下摇杆；{"wait": 秒}；{"clock": 几点几分，按分钟算}；{"stage": 0 到 2} 换岁数的身子；{"shot": "名字"}
 
 const Box := preload("res://scripts/net/rules_box.gd")
 const Rules := preload("res://scripts/walk/rules.gd")
@@ -17,12 +17,14 @@ class Net extends Node:
 	var whole := {}
 	var w: Node3D
 	var t := 0.0
+	var minute := 990.0
 	func _send(op: int, body: Dictionary) -> void:
 		seat.sendMsg(op, JSON.stringify(body))
 	func _process(delta: float) -> void:
 		t += delta
 		if w != null and t > 0.2:               # 报位置的活平常归 walk/city_view.gd
 			t = 0.0
+			w.clock(minute)                     # 天光平常也归它拨
 			seat.sendMsg(Op.MOVE, JSON.stringify({"c": [w.me.position.x, -w.me.position.z, w.me.position.y, w.me.face]}))
 		var got: String = seat.drain()
 		if got == "":
@@ -97,16 +99,27 @@ func _run() -> void:
 
 
 func _step(s: Dictionary) -> void:
+	if s.has("block"):                     # 换到那一块
+		await w.travel(s.block, Vector2(s.to[0], s.to[1]), 0.0)
 	if s.has("at"):
 		w.me.jump(w.Map.to3(Vector2(s.at[0], s.at[1]), float(s.get("h", 0.0))))
 		w.me.face = deg_to_rad(float(s.get("yaw", 0.0)))
 		w.cam.snap(w.me)
 	if s.has("near"):                      # 站到 TA 旁边、站到某样东西跟前
 		var to: Vector3 = w.ta.position if s.near == "ta" else w.Map.to3(Vector2(w.deeds.by[s.near].at[0], w.deeds.by[s.near].at[1]))
-		var on: Vector2 = w.city.near(w.Map.flat(to) + Vector2(1.6, -2.0))
+		var on := Vector2.INF                    # 墙根底下的东西：往墙外偏会站到墙那头去，挑一个挪得最少的
+		var off := INF
+		for d: Vector2 in [Vector2(1.6, -2.0), Vector2(-1.6, -2.0), Vector2(1.6, 2.0), Vector2(-1.6, 2.0)]:
+			var p: Vector2 = w.Map.flat(to) + d
+			var q: Vector2 = w.city.near(p)
+			if p.distance_to(q) < off - 0.2:
+				off = p.distance_to(q)
+				on = q
 		w.me.jump(w.Map.to3(on))
 		w.me.face = atan2(to.x - w.me.position.x, to.z - w.me.position.z)
 		w.cam.snap(w.me)
+	if s.has("clock"):
+		net.minute = float(s.clock)
 	if s.has("stage"):
 		w._pick("stage", int(s.stage))
 	if s.has("wait"):

@@ -1804,6 +1804,56 @@
     "drums",
     "base"
    ]
+  },
+  "pocket": {
+   "name": "口袋亮了",
+   "bpm": 70,
+   "beats": 4,
+   "key": "D",
+   "bars": 22,
+   "sections": [
+    {
+     "name": "intro",
+     "bar": 0
+    },
+    {
+     "name": "verse",
+     "bar": 2
+    },
+    {
+     "name": "chorus",
+     "bar": 6
+    },
+    {
+     "name": "break",
+     "bar": 14
+    },
+    {
+     "name": "chorus2",
+     "bar": 16
+    },
+    {
+     "name": "outro",
+     "bar": 20
+    }
+   ],
+   "place": {
+    "blocks": [
+     "zhongxin"
+    ]
+   },
+   "credits": [
+    "MuseScore_General 音色库，MIT，https://packages.ubuntu.com/noble/musescore-general-soundfont",
+    "sonic-pi-samples 单发采样，CC0，https://github.com/sonic-pi-net/sonic-pi/tree/dev/etc/samples",
+    "jRhodes3d，Jeff Learman，CC BY 4.0，https://github.com/sfzinstruments/jlearman.jRhodes3d",
+    "VSCO 2 Community Edition，Versilian Studios，CC0，https://github.com/sgossner/VSCO-2-CE",
+    "Virtuosity Drums，Versilian Studios 与 Karoryfer Samples，CC0，https://github.com/sfzinstruments/virtuosity_drums"
+   ],
+   "seconds": 75.4286,
+   "stems": [
+    "drums",
+    "base"
+   ]
   }
  },
  "shorts": {

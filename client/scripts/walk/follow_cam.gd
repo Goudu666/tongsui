@@ -9,6 +9,7 @@ const TURN := 1.5                 ## 自己跟过去最快一秒几弧度
 const OVER := 0.86                ## 后头没地方了，抬到多高往下看（弧度）
 const HOLD := 1.4                 ## 人松手以后多久再接着跟（秒）
 const SHOULDER := 0.38            ## 往旁边偏一点，人不挡住要去的地方、不盖住远处的高地标
+const CRAMPED := 2.0              ## 站住做事的时候，身后不到这么些米就往宽敞的那边转
 const FEEL := [0.0, 0.35, -0.35, 0.75, -0.75]
 
 var yaw := 0.0                    ## 镜头朝哪
@@ -24,6 +25,7 @@ var _ball := SphereShape3D.new()
 var _h := 1.0
 var _lift := 0.0
 var _d := 3.4
+var _aim := INF                   ## 做事的时候要转到哪个方向；INF 是不用转
 
 
 func _init() -> void:
@@ -37,6 +39,7 @@ func drag(px: Vector2) -> void:
 	yaw = wrapf(yaw - px.x * 0.0042, -PI, PI)
 	pitch = clampf(pitch + px.y * 0.0030, PITCH[0], PITCH[1])
 	_free = 0.0
+	_aim = INF
 
 
 func snap(w: Node3D) -> void:
@@ -45,6 +48,7 @@ func snap(w: Node3D) -> void:
 	_h = w.cam()[0]
 	_d = w.cam()[1]
 	_free = 9.0
+	_aim = INF
 
 
 func track(w: Node3D, delta: float, held := false) -> void:
@@ -84,7 +88,24 @@ func track(w: Node3D, delta: float, held := false) -> void:
 	hub += right_way * SHOULDER * maxf(_sweep(space, hub, right_way * SHOULDER * 1.6) * 1.6 - 0.6, 0.0)      # 离墙留一截，球挨着墙起步哪儿也扫不出去
 	# 身后太挤：试试从高处看下来，胡同的墙两米八，抬高了正好越过墙头
 	var free := _sweep(space, hub, _back(yaw, pitch) * _d)
-	var over := _sweep(space, hub, _back(yaw, OVER) * _d) if free < 0.8 or _lift > 0.0 else 0.0
+	# 站住做事：贴着墙、贴着东西站，镜头挤得看不见人，就慢慢转到宽敞的那一边
+	if w.pace > 0.4:
+		_aim = INF
+	elif _aim == INF and not (w.working as Dictionary).is_empty() and _free > HOLD and free * _d < CRAMPED:
+		var best := free * _d + 0.6
+		for i in range(1, 16):
+			var a := wrapf(i * TAU / 16.0, -PI, PI)
+			var far_ := _sweep(space, hub, _back(yaw + a, pitch) * _d) * _d - absf(a) * 0.2
+			if far_ > best:
+				best = far_
+				_aim = wrapf(yaw + a, -PI, PI)
+	if _aim != INF:
+		var step := clampf(angle_difference(yaw, _aim) * 3.0, -TURN, TURN) * delta
+		yaw = wrapf(yaw + step, -PI, PI)
+		turned = absf(step) / maxf(delta, 0.001)
+	# 正转着、或者站住了身后够宽，就不抬：房顶没有碰撞，站在檐底下抬上去会抬进房顶里
+	var low: bool = _aim != INF or (w.pace <= 0.4 and free * _d >= CRAMPED)
+	var over := _sweep(space, hub, _back(yaw, OVER) * _d) if not low and (free < 0.8 or _lift > 0.0) else 0.0
 	_lift = move_toward(_lift, 1.0 if over > free + 0.12 and free < (0.75 if _lift > 0.0 else 0.6) else 0.0, delta * 2.4)
 	var tilt := lerpf(pitch, maxf(pitch, OVER), smoothstep(0.0, 1.0, _lift))
 	var go := _back(yaw, tilt) * _d

@@ -8,6 +8,7 @@ extends Node
 ##   ears.tick(delta, {me, ta, cam, minute, weather, season, stage, role, held, people})      每帧
 ##   ears.step(脚落在哪, 跑没跑, 是不是小孩)      脚真落地的那一下
 ##   ears.inside = "metro_hall"              进了屋、进了站：不看平面图，回声、底子声、脚底下的地照 insides 那一行；出来写回 ""
+##   ears.era = "now"                      这会儿是哪一套街景（总平面图「街景」的 id），在 enter 前头写；同一块换了年代，再 enter 一回就照新的摆
 ##   ears.nearing(离口子几米)                 可有可无：快走到边上了，鼓先收；写了 mouths 的自己会算
 ##
 ## 耳朵放在镜头和人当中、朝镜头的方向：声音在画面左边就从左边来，远近照人算。
@@ -35,6 +36,7 @@ const TAKES := 5
 
 var table := {}
 var block := ""
+var era := "old"                      ## 哪一套街景：old 九十年代、mil 千禧、now 现在。表里写了 era 的东西只在那几套里响
 var music: TownMusic
 var space := ""                       ## 人在哪种地方（表里 spaces 的名字）
 var mouths: Array = []                ## 这一块通着的口子在哪（平面图上的 Vector2，走路那边换块时写）：离得近了鼓先收
@@ -60,6 +62,7 @@ var _cache := {}
 var _now := {}
 var _room := {"room": 0.3, "damp": 0.7, "wet": 0.0, "late": 30.0}
 var _turn := 0
+var _laid := ""                       ## 眼下摆着的是哪一块、哪一套
 var _fade := 1.0                      ## hushed 正往几成走
 var _rate := 1.0
 
@@ -154,17 +157,20 @@ func _read(plan: Dictionary) -> void:
 ## 进了哪一块。头一回直接响起来；从别处来的，先等那半秒黑过去
 func enter(id: String, _how := "走") -> void:
 	fade(1.0, 0.8)
-	if id == block:
+	if _laid == id + era:
 		return
 	var first := block == ""
 	block = id
+	_laid = id + era
 	_clear()
 	var q: Dictionary = (table.blocks as Dictionary).get(id, {})
 	for s: Dictionary in q.get("spots", []):
+		if s.has("era") and not era in s.era:
+			continue
 		_spots.append({"s": s, "next": randf_range(0.3, float((s.get("every", [1, 4]) as Array)[1]) * 0.6), "loss": 0.0, "hz": OPEN_HZ, "v": 0.0, "p": null})
 	hushed = 1.0 if first else 0.0
 	var c: Dictionary = table.cross
-	music.go(id, q.get("songs", {}), 0.0 if first else float(c.wait), float(c.out), float(c.back))
+	music.go(_laid, q.get("songs_" + era, q.get("songs", {})), 0.0 if first else float(c.wait), float(c.out), float(c.back))
 
 
 ## 街上的声音几秒之内开到几成（换场、进屋、上车）
@@ -271,9 +277,10 @@ func _step_echo(delta: float, want: Dictionary) -> void:
 
 func _step_beds(delta: float, parts: Dictionary) -> void:
 	var k := 1.0 - exp(-delta * 1.6)
+	var more: Dictionary = table.eras.get(era, {}).get("beds", {})
 	for n: String in table.beds:
 		var s: Dictionary = table.beds[n]
-		var want := share(s) * float(parts.get(n, 0.0))
+		var want := share(s) * float(parts.get(n, 0.0)) * float(more.get(n, 1.0))
 		var q: Dictionary = _beds.get(n, {})
 		if q.is_empty():
 			if want < 0.02 or not _ready_for(AMB + n):

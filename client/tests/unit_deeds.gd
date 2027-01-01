@@ -168,6 +168,11 @@ func _reach(d: Node, list: Array, from: Vector2) -> void:
 		var s: Dictionary = d.stand(t, w.me)
 		var gap := Map.flat(s.at).distance_to(Vector2(t.at[0], t.at[1]))
 		_no(gap < 3.0, "%s：站到 %.1f 米外头去了" % [t.id, gap])
+		for e: Dictionary in t.deeds:
+			if e.has("seat"):
+				var sat: Dictionary = d.stand(t, w.me, e.id)
+				_no(e.seat is Array or (sat.place as Dictionary).is_empty(), "%s：写着站着做，却坐下了" % e.id)
+				_no(Map.flat(sat.at).distance_to(Vector2(t.at[0], t.at[1])) < 3.0 and not w.city.route(from, Map.flat(sat.near)).is_empty(), "%s：那个座走不到" % e.id)
 		if float(t.h) < 1.0:
 			_no(not w.city.route(from, Map.flat(s.near)).is_empty(), "%s：走不到跟前" % t.id)
 

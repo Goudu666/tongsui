@@ -154,7 +154,8 @@ static func crossed(p: Vector2) -> Dictionary:
 
 
 ## 从这一块去那一块，先走哪个口子；走着去不了是空的（坐车去）
-static func toward(to: String) -> Dictionary:
+## from、goal 人在哪、要去哪（城图上）：两块之间有两个口子的，挑顺路的那个
+static func toward(to: String, from_at := Vector2.INF, goal := Vector2.INF) -> Dictionary:
 	var from := {area: {}}
 	var todo := [area]
 	while not todo.is_empty():
@@ -168,7 +169,11 @@ static func toward(to: String) -> Dictionary:
 				if not from.has(next) and (whole or next in LAID):
 					from[next] = MOUTHS.filter(func(m: Dictionary) -> bool: return m.id == q.id)[0] if at == area else from[at]
 					todo.append(next)
-	return from.get(to, {})
+	var first: Dictionary = from.get(to, {})
+	if first.is_empty() or not from_at.is_finite() or not goal.is_finite():
+		return first
+	var far := func(m: Dictionary) -> float: return from_at.distance_to(m.mid) + goal.distance_to(m.mid)
+	return MOUTHS.filter(func(m: Dictionary) -> bool: return m.to == first.to and not m.shut).reduce(func(a: Dictionary, b: Dictionary) -> Dictionary: return a if far.call(a) <= far.call(b) else b)
 
 
 ## 路以外走得到的地方：院子、花园、这一块的空场

@@ -199,11 +199,12 @@ func _bus_stop(name_: String, line: String, stops: String) -> void:
 			_disc("enamel", Vector3(0, 0, 0.050), 0.30, Color("#2f6fae"), 24)
 			words("公交", Vector3(0, 0.0, 0.056), 0.0058, Color("#f4f1e6"), 50.0))
 	at(Vector3(-1.5, 1.62, 0.54), 0.0, func() -> void:
-		bx("enamel", -0.34, 0.34, -0.42, 0.42, 0.0, 0.03, Color("#f4f1e6"))
+		bx("enamel", -0.34, 0.34, -0.66, 0.42, 0.0, 0.03, Color("#f4f1e6"))
+		_bevel("enamel", -0.37, 0.37, -0.69, 0.45, 0.018, 0.022, 0.03, Color("#4c7391"))
 		bx("enamel", -0.34, 0.34, 0.16, 0.42, 0.03, 0.036, Color("#2f6fae"))
 		words(name_, Vector3(0, 0.29, 0.04), 0.0054, Color("#f4f1e6"), 30.0)
-		words(line, Vector3(0, 0.04, 0.036), 0.0048, Color("#b3483c"), 26.0)
-		words(stops.replace("　", "\n"), Vector3(0, -0.22, 0.036), 0.0026, Color("#4a4652"), 12.0))
+		words(line, Vector3(0, 0.05, 0.036), 0.0042 if line.length() < 5 else 0.0029, Color("#b3483c"), 26.0)
+		words(stops.replace("　", "\n").replace("  ", "\n"), Vector3(0, -0.36, 0.036), 0.0024, Color("#4a4652"), 12.0))
 	for x: float in [-0.9, 1.5]:
 		rod([Vector3(x, 0, 0.95), Vector3(x, 2.35, 0.95)], 0.03, Color("#4c7391"), 6)
 		rod([Vector3(x, 2.35, 0.95), Vector3(x, 2.55, 0.0)], 0.026, Color("#4c7391"), 5)
@@ -317,10 +318,13 @@ func _bank_edge() -> void:
 ## 河边的灯：铸铁柱子，上头一个白玻璃圆球
 func _bank_lamp(p: Vector3, yaw: float) -> void:
 	at(p, yaw, func() -> void:
-		lathe(Vector3.ZERO, [[0.16, 0.0], [0.16, 0.16], [0.10, 0.24], [0.06, 0.34], [0.05, 2.5], [0.09, 2.56], [0.05, 2.66]], Color("#3f5a55"), 10, "iron")
-		for s: float in [-1.0, 1.0]:
-			rod([Vector3(0, 2.25, 0), Vector3(s * 0.20, 2.42, 0), Vector3(s * 0.05, 2.56, 0)], 0.014, Color("#3f5a55"), 4)
-		ell(Vector3(0, 2.84, 0), Vector3.ONE * 0.19, Color("#fff2d2"), 12, 8, "lamp")
+		var iron := Color("#3f5a55")
+		lathe(Vector3.ZERO, [[0.17, 0.0], [0.17, 0.10], [0.12, 0.16], [0.11, 0.42], [0.13, 0.45], [0.13, 0.50], [0.065, 0.60], [0.048, 2.20]], iron, 10, "enamel")
+		lathe(Vector3.ZERO, [[0.048, 2.20], [0.075, 2.23], [0.075, 2.28], [0.045, 2.32], [0.045, 2.50], [0.12, 2.62], [0.13, 2.67], [0.10, 2.69]], iron, 10, "enamel")
+		for s: float in [-1.0, 1.0]:      # 两边各一只卷草的铁钩，能挂花篮
+			rod([Vector3(0, 2.25, 0), Vector3(s * 0.15, 2.30, 0), Vector3(s * 0.23, 2.42, 0), Vector3(s * 0.19, 2.50, 0), Vector3(s * 0.14, 2.45, 0)], 0.013, iron, 4)
+		ell(Vector3(0, 2.85, 0), Vector3(0.19, 0.20, 0.19), Color("#fff2d2"), 12, 8, "lamp")
+		lathe(Vector3(0, 3.03, 0), [[0.07, 0.0], [0.04, 0.03], [0.02, 0.05], [0.025, 0.08], [0.0, 0.13]], iron, 8, "enamel")
 		_add_lamp(Vector3(0, 2.6, -0.6), Color(1.0, 0.80, 0.52), 8.0, 1.5, 0.0, HIGH_LAMP)
 		halo(Vector3(0, 2.84, 0), 1.0, Color(1.0, 0.78, 0.46), 0.8)
 		solid(-0.17, 0.17, -0.17, 0.17, 2.8))

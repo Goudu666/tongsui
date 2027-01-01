@@ -90,7 +90,8 @@ func _hosp_windows(shift: int) -> void:
 			var y := 1.1 + f * 3.1
 			var i := k * 3 + f * 5 + shift
 			_zx_sash(x, y, 1.56, 1.6, Color("#eef0ea"), 2 if i % 4 == 1 else 0)
-			bx("stone", x - 0.88, x + 0.88, y - 0.11, y, -0.02, 0.14)
+			weathered("stone", x - 0.88, x + 0.88, y, -0.17, 0.15, 0.03, 0.08)
+			bit("ivory", x - 0.90, x + 0.90, y + 1.6, y + 1.76, 0.0, 0.055, SHELF, Color.WHITE, true)
 			if i % 3 != 0:
 				for s: float in [-1.0, 1.0]:
 					bx("flat", x + s * 0.56 - 0.17, x + s * 0.56 + 0.17, y + 0.06, y + 1.5, -0.155, -0.15, Color("#f6f4ea"))
@@ -107,6 +108,7 @@ func _hosp_bands(w: float, h: float) -> void:
 	for k in 3:
 		bx("enamel", -w * 0.5, w * 0.5, 2.95 + k * 3.1, 3.13 + k * 3.1, 0.0, 0.05, HOSP_GREEN)
 	bx("stone", -w * 0.5 - 0.15, w * 0.5 + 0.15, h - 0.2, h, 0.0, 0.34)
+	Trim.strip(self, "cornice", Vector3(-w * 0.5, h - 0.62, 0.02), Vector3(w * 0.5, h - 0.62, 0.02), 0.42, PLASTER)
 	bx("ivory", -w * 0.5, w * 0.5, h, h + 0.75, -0.28, 0.0)
 	bx("stone", -w * 0.5 - 0.04, w * 0.5 + 0.04, h + 0.75, h + 0.83, -0.32, 0.05)
 

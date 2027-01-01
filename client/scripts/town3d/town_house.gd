@@ -1,14 +1,17 @@
 extends "res://scripts/town3d/town_kit.gd"
 ## 街上的零件：四面都是正脸的平房、院墙、老槐树、电线杆、各种门窗。样子写在单子里，一面墙一张单子（face 的 items）。
 
+const Trim := preload("res://scripts/town3d/town_trim.gd")      ## 花饰总图：铁花格、福字、门牌、小广告、石膏花、井盖、货架包装
+
 const HOUSE_MATS := {
 	"enamel": [0, "#ffffff", "#000000", Vector2.ONE, 0.5, 0.1, 0.0, 0.0, 0.0],      # 漆面、搪瓷：没花纹的漆活都并到这儿（town_kit._plain）
 	"shiny": [0, "#ffffff", "#000000", Vector2.ONE, 0.3, 0.0, 0.0, 0.0, 0.2],
 	"oldbrick": [1, "#827a70", "#aca08e", Vector2(0.24, 0.065), 0.9, 1.0, 0.6, 0.2, 0.0],      # 青砖
 	"redbrick": [1, "#96503f", "#b9a790", Vector2(0.24, 0.065), 0.88, 1.0, 0.5, 0.16, 0.0],     # 七十年代的红砖楼
-	"lime": [6, "#d9cdb4", "#000000", Vector2.ONE, 0.92, 0.7, 0.6, 0.1, 0.0],                    # 白灰墙，旧了
-	"mudwall": [6, "#b7a585", "#000000", Vector2.ONE, 0.95, 0.5, 0.7, 0.1, 0.0],                 # 麦秸泥
-	"dado": [6, "#a59c8c", "#000000", Vector2.ONE, 0.92, 0.8, 0.5, 0.08, 0.0],                   # 水刷石
+	"lime": [6, "#d9cdb4", "#a86c55", Vector2.ONE, 0.92, 0.7, 0.6, 0.1, 0.0],                    # 白灰墙，旧了
+	"limewash": [6, "#ddd2ba", "#000000", Vector2.ONE, 0.92, 0.6, 0.30, 0.1, 0.0],               # 刷出来写字的那块
+	"mudwall": [6, "#b7a585", "#9a7a5c", Vector2.ONE, 0.95, 0.5, 0.7, 0.1, 0.0],                 # 麦秸泥
+	"dado": [6, "#a59c8c", "#8a6a58", Vector2.ONE, 0.92, 0.8, 0.5, 0.08, 0.0],                   # 水刷石
 	"rooftile": [11, "#66625f", "#000000", Vector2(0.27, 0.24), 0.8, 1.2, 0.3, 0.12, 0.0],
 	"felt": [9, "#4a4747", "#000000", Vector2(1.0, 0.9), 0.95, 1.0, 0.2, 0.1, 0.0],               # 油毡
 	"yard_ground": [2, "#a09078", "#75685a", Vector2(0.3, 0.15), 0.95, 0.8, 0.5, 0.18, 0.0],      # 院里的砖地
@@ -16,7 +19,7 @@ const HOUSE_MATS := {
 	"earth": [6, "#9a8a70", "#000000", Vector2.ONE, 0.96, 0.6, 0.5, 0.12, 0.0],                  # 土地
 	"tarmac": [3, "#77727a", "#000000", Vector2.ONE, 0.92, 0.6, 0.0, 0.1, 0.0],                   # 旧柏油，晒白了
 	"walk": [2, "#aba092", "#77706a", Vector2(0.4, 0.4), 0.9, 1.0, 0.4, 0.12, 0.0],
-	"yang": [6, "#d8bf98", "#000000", Vector2.ONE, 0.92, 0.6, 0.45, 0.1, 0.0],                    # 洋房的疙瘩墙
+	"yang": [6, "#d8bf98", "#9a5a48", Vector2.ONE, 0.92, 0.6, 0.45, 0.1, 0.0],                    # 洋房的疙瘩墙
 	"redroof": [11, "#a4553f", "#000000", Vector2(0.3, 0.3), 0.8, 1.2, 0.3, 0.14, 0.0],
 	"chalk": [0, "#ffffff", "#000000", Vector2.ONE, 0.95, 0.0, 0.0, 0.0, 0.0],
 	"chalkboard": [0, "#2a463c", "#000000", Vector2.ONE, 0.9, 0.2, 0.3, 0.0, 0.0],
@@ -24,21 +27,21 @@ const HOUSE_MATS := {
 	"shop_wall": [0, "#b39a78", "#000000", Vector2.ONE, 0.92, 0.2, 0.25, 0.0, 0.0],               # 店里头的墙：比外头暗一档，货才跳得出来
 	"hall_low": [0, "#5f8f74", "#000000", Vector2.ONE, 0.7, 0.2, 0.25, 0.0, 0.0],
 	"clock": [0, "#f3e9cf", "#000000", Vector2.ONE, 0.4, 0.0, 0.0, 0.0, 0.0],
-	"ochre": [6, "#e0b364", "#000000", Vector2.ONE, 0.92, 0.5, 0.4, 0.1, 0.0],                    # 火车站的黄墙
+	"ochre": [6, "#e0b364", "#9c5c49", Vector2.ONE, 0.92, 0.5, 0.4, 0.1, 0.0],                    # 火车站的黄墙
 	"bank_grass": [6, "#8ba35c", "#000000", Vector2.ONE, 0.95, 0.5, 0.4, 0.1, 0.0],               # 铁路边的草坡
 	"sand": [6, "#d9bf88", "#000000", Vector2.ONE, 0.96, 0.5, 0.3, 0.06, 0.0],                    # 沙坑
-	"rosewall": [6, "#b9505f", "#000000", Vector2.ONE, 0.92, 0.5, 0.4, 0.12, 0.0],                # 影院的梅红墙
-	"ivory": [6, "#e6d6b4", "#000000", Vector2.ONE, 0.9, 0.5, 0.35, 0.08, 0.0],                   # 百货、饭店的奶油色水刷石
+	"rosewall": [6, "#b9505f", "#a87a66", Vector2.ONE, 0.92, 0.5, 0.4, 0.12, 0.0],                # 影院的梅红墙
+	"ivory": [6, "#e6d6b4", "#a3705c", Vector2.ONE, 0.9, 0.5, 0.35, 0.08, 0.0],                   # 百货、饭店的奶油色水刷石
 	"palestone": [2, "#d8ccb2", "#b3a68c", Vector2(0.9, 0.45), 0.9, 0.5, 0.3, 0.06, 0.0],        # 图书馆的大块石头
 	"patina": [0, "#5f9a86", "#000000", Vector2.ONE, 0.7, 0.3, 0.35, 0.18, 0.0],                  # 铜顶的绿锈
-	"repaint": [6, "#c98a68", "#000000", Vector2.ONE, 0.9, 0.3, 0.12, 0.05, 0.0],                # 老红砖楼外头新做的一层：暖橘色
+	"repaint": [6, "#c98a68", "#96503f", Vector2.ONE, 0.9, 0.3, 0.12, 0.05, 0.0],                # 老红砖楼外头新做的一层：暖橘色
 	"fresh_grey": [6, "#c3c6c0", "#000000", Vector2.ONE, 0.92, 0.3, 0.12, 0.04, 0.0],             # 河南边新刷的墙
 	"fresh_ochre": [6, "#dca658", "#000000", Vector2.ONE, 0.9, 0.3, 0.1, 0.04, 0.0],             # 站房、大院楼重刷过的黄
 	"fresh": [6, "#d3c7ae", "#000000", Vector2.ONE, 0.92, 0.3, 0.12, 0.04, 0.0],                  # 新刷的墙：干净，没掉皮
 	"fresh_lit": [6, "#d3c7ae", "#000000", Vector2(3.3, 2.5), 0.92, 0.3, 0.12, 0.04, 0.0],        # 新刷的院墙，墙脚一排埋地灯：隔 3.3 米一盏、往上打 2.5 米
 	"grey_lit": [6, "#c3c6c0", "#000000", Vector2(3.3, 2.5), 0.92, 0.3, 0.12, 0.04, 0.0],         # 河南边的院墙，一样的灯
 	"backlit": [0, "#ffffff", "#000000", Vector2.ONE, 0.9, 0.1, 0.0, 0.0, 0.0],                   # 灯箱的面：白天是颜色，夜里自己透亮
-	"far_wall": [6, "#b3a596", "#000000", Vector2.ONE, 0.95, 0.3, 0.3, 0.1, 0.0],
+	"far_wall": [6, "#b3a596", "#8a6a58", Vector2.ONE, 0.95, 0.3, 0.3, 0.1, 0.0],
 }
 const HOUSE_GLOW := {"hall_up": [0.44, "#d8883e"], "shop_wall": [0.34, "#c8843e"], "hall_low": [0.30, "#7a7a34"], "clock": [1.0, "#ffdc96"],
 	"fresh_lit": [-1.15, "#ffbd74"], "grey_lit": [-1.15, "#ffbd74"], "backlit": [-0.95, "#ffffff"]}      # 负数：光从料子自己的颜色里来（surface_body.gdshaderinc）
@@ -55,6 +58,11 @@ func _house_mats() -> void:
 	_base_mats()
 	extra_mats.merge(HOUSE_MATS)
 	extra_glow.merge(HOUSE_GLOW)
+
+
+## 随手一个数，跟着摆在哪儿走：同一处每回都一样，也不动别处的随机数
+func _dice(k: int) -> float:
+	return fposmod(sin(frame.origin.x * 12.9 + frame.origin.z * 78.2 + k * 37.7) * 43758.5, 1.0)
 
 
 # ---------------------------------------------------------------- 一面墙
@@ -84,17 +92,23 @@ func face(w: float, h: float, key: String, items: Array, plinth := true, eave :=
 				holes.append(Rect2(it[1], it[2], it[3], it[4]))
 				if float(it[2]) < 0.4:
 					feet.append([float(it[1]) - 0.02, float(it[1]) + float(it[3]) + 0.02])
-	wall(key, -w * 0.5, w * 0.5, 0.0, h, 0.0, 0.28, holes)
+	wall(key, -w * 0.5, w * 0.5, 0.0, h, 0.0, 0.28, holes, false)
 	if plinth:      # 墙基：两层条石
 		feet.sort()
 		var x := -w * 0.5
 		for g: Array in feet + [[w * 0.5, w * 0.5]]:
 			if float(g[0]) - x > 0.05:
-				bx("stone", x, g[0], 0.0, 0.34, 0.0, 0.035)
+				bit("stone", x, g[0], 0.0, 0.30, 0.0, 0.055, FF | RR | LL, Color.WHITE, true)
+				quad("stone", Vector3(x, 0.30, 0.055), Vector3(g[0], 0.30, 0.055), Vector3(g[0], 0.36, 0.0), Vector3(x, 0.36, 0.0), Vector3(0, 0.66, 0.75))
 			x = maxf(x, g[1])
-	if eave:        # 檐下两道出挑的砖
-		bx(key, -w * 0.5, w * 0.5, h - 0.26, h - 0.19, 0.0, 0.05)
-		bx(key, -w * 0.5, w * 0.5, h - 0.12, h, 0.0, 0.09)
+	if eave:        # 檐下出挑的砖，一道比一道出来
+		for e: Array in [[h - 0.30, h - 0.23, 0.04], [h - 0.23, h - 0.16, 0.085], [h - 0.16, h, 0.13]]:
+			bit(key, -w * 0.5, w * 0.5, e[0], e[1], 0.0, e[2], FF | RR | LL | DD, Color.WHITE, true)
+	if h < 4.2 and key in ["lime", "mudwall"] and w > 3.0:      # 灰墙的房，四角是砖垛
+		for s: float in [-1.0, 1.0]:
+			var near := items.any(func(it: Array) -> bool: return it.size() > 1 and it[1] is float and absf(float(it[1]) - s * w * 0.5) < 0.55 + (float(it[3]) * 0.5 if str(it[0]) in ["win", "high", "say", "blind", "patch"] else (float(it[2]) * 0.5 if str(it[0]) in ["door", "double"] else 0.0)))
+			if not near and not items.any(func(it: Array) -> bool: return str(it[0]) == "gap" and float(it[1]) < s * w * 0.5 + 0.5 and float(it[1]) + float(it[3]) > s * w * 0.5 - 0.5):
+				bit("oldbrick", s * w * 0.5 - 0.37 if s > 0.0 else s * w * 0.5 - 0.03, s * w * 0.5 + 0.03 if s > 0.0 else s * w * 0.5 + 0.37, 0.0, h - 0.30, 0.0, 0.03, FF | RR | LL, Color.WHITE, true)
 	for it: Array in items:
 		match str(it[0]):
 			"win": _casement(it[1], it[2], it[3], it[4], it[5] if it.size() > 5 else GREEN)
@@ -116,54 +130,83 @@ func face(w: float, h: float, key: String, items: Array, plinth := true, eave :=
 
 func _casement(cx: float, y: float, w: float, h: float, col: Color) -> void:
 	var x := cx - w * 0.5
-	var z := -0.10
-	bx("glass", x, x + w, y, y + h, z - 0.05, z - 0.04, Color(_rng.randf(), _rng.randf(), _rng.randf()))
-	var t := 0.05
-	for e: Array in [[x, x + w, y, y + t], [x, x + w, y + h - t, y + h], [x, x + t, y, y + h], [x + w - t, x + w, y, y + h], [cx - 0.035, cx + 0.035, y, y + h]]:
-		bx("enamel", e[0], e[1], e[2], e[3], z - 0.04, z + 0.03, col)
-	for k in 2:      # 横棂子
-		var yy := y + h * (0.36 + 0.34 * k)
-		bx("enamel", x, x + w, yy, yy + 0.028, z - 0.04, z + 0.012, col)
-	bx("stone", x - 0.08, x + w + 0.08, y - 0.09, y, -0.12, 0.07)
-	bx("stone", x - 0.10, x + w + 0.10, y + h, y + h + 0.13, -0.05, 0.03)
-	if _rng.randf() < 0.55 and y < 2.0:      # 几根铁条
-		var n := maxi(4, int(w / 0.17))
-		for k in n + 1:
-			var bx0 := x + 0.02 + (w - 0.04) * k / n
-			bx("metal", bx0 - 0.007, bx0 + 0.007, y, y + h, 0.0, 0.014)
-		for yy: float in [y + 0.22, y + h - 0.22]:
-			bx("metal", x, x + w, yy, yy + 0.02, 0.0, 0.018)
+	var e := x + w
+	bit("glass", x + 0.05, e - 0.05, y + 0.05, y + h - 0.05, -0.16, -0.15, FF, Color(_rng.randf(), _rng.randf(), _rng.randf()))
+	frame_in("enamel", x, e, y, y + h, 0.055, -0.15, -0.055, col.darkened(0.14))      # 外框
+	for s: Array in [[x + 0.055, cx - 0.003], [cx + 0.003, e - 0.055]]:      # 两扇，各有各的边
+		frame_in("enamel", s[0], s[1], y + 0.055, y + h - 0.055, 0.045, -0.15, -0.095, col)
+		for k in 2:      # 横棂子
+			var yy := y + h * (0.36 + 0.33 * k)
+			bit("enamel", float(s[0]) + 0.045, float(s[1]) - 0.045, yy, yy + 0.026, -0.15, -0.115, FF | UU | DD, col)
+	bit("enamel", cx - 0.020, cx + 0.020, y + 0.055, y + h - 0.055, -0.095, -0.075, FF | RR | LL, col.lightened(0.06), true)      # 压缝条
+	weathered("stone", x - 0.09, e + 0.09, y, -0.15, 0.085, 0.03, 0.075)
+	bit("stone", x - 0.11, e + 0.11, y + h, y + h + 0.15, 0.0, 0.035, SHELF, Color.WHITE, true)
+	bit("stone", x, e, y + h, y + h + 0.01, -0.15, 0.0, DD)
+	if _rng.randf() < 0.55 and y < 2.0:      # 护窗的铁花格：一栋楼里各家请的师傅不一样，花样也不一样
+		var n := 2 if w > 1.5 else 1
+		var which: String = ["grille_a", "grille_b", "grille_c", "grille_d"][int(_dice(int(cx * 7.0)) * 4.0)]
+		var paint: Color = [Color("#4a5a58"), Color("#4f7468"), Color("#8a5a4a"), Color("#5c6a7c")][int(_dice(int(y * 9.0) + 3) * 4.0)]
+		for k in n:
+			Trim.card(self, which, Vector3(x + w * (k + 0.5) / n, y + h * 0.5, 0.012), w / n, h, 0.0, paint)
+		bit("metal", x - 0.03, e + 0.03, y + 0.10, y + 0.125, -0.004, 0.020, SHELF, paint)
+		bit("metal", x - 0.03, e + 0.03, y + h - 0.125, y + h - 0.10, -0.004, 0.020, SHELF, paint)
+
+
+## 一圈框：上下左右四根，只出正面和朝里的那一面
+func frame_in(key: String, x0: float, x1: float, y0: float, y1: float, t: float, z0: float, z1: float, col := Color.WHITE) -> void:
+	bit(key, x0, x1, y0, y0 + t, z0, z1, FF | UU, col)
+	bit(key, x0, x1, y1 - t, y1, z0, z1, FF | DD, col.darkened(0.06))
+	bit(key, x0, x0 + t, y0 + t, y1 - t, z0, z1, FF | RR, col)
+	bit(key, x1 - t, x1, y0 + t, y1 - t, z0, z1, FF | LL, col)
 
 
 func _highlight(cx: float, y: float, w: float, h: float) -> void:
 	var x := cx - w * 0.5
-	bx("glass", x, x + w, y, y + h, -0.15, -0.14, Color(_rng.randf(), _rng.randf(), _rng.randf()))
-	for e: Array in [[x, x + w, y, y + 0.04], [x, x + w, y + h - 0.04, y + h], [x, x + 0.04, y, y + h], [x + w - 0.04, x + w, y, y + h], [cx - 0.02, cx + 0.02, y, y + h]]:
-		bx("c", e[0], e[1], e[2], e[3], -0.14, -0.08, OLDWOOD)
-	bx("stone", x - 0.06, x + w + 0.06, y - 0.07, y, -0.05, 0.05)
+	bit("glass", x, x + w, y, y + h, -0.16, -0.15, FF, Color(_rng.randf(), _rng.randf(), _rng.randf()))
+	frame_in("c", x, x + w, y, y + h, 0.045, -0.15, -0.08, OLDWOOD)
+	bit("c", cx - 0.02, cx + 0.02, y, y + h, -0.15, -0.09, FF | RR | LL, OLDWOOD)
+	weathered("stone", x - 0.07, x + w + 0.07, y, -0.10, 0.06, 0.02, 0.06)
+	bit("stone", x - 0.08, x + w + 0.08, y + h, y + h + 0.11, 0.0, 0.03, SHELF, Color.WHITE, true)
 
 
 func _leaf(cx: float, w: float, h: float, col: Color, two: bool) -> void:
 	var x := cx - w * 0.5
-	var z := -0.13
-	bx("c", x, x + w, 0.0, h, z - 0.10, z - 0.06, Color("#3a2f2c"))
+	var z := -0.15
+	bit("c", x, x + w, 0.0, h, z - 0.10, z - 0.05, FF, Color("#2f2624"))
 	var leaves := [[x + 0.07, cx - 0.008], [cx + 0.008, x + w - 0.07]] if two else [[x + 0.07, x + w - 0.07]]
 	for l: Array in leaves:
 		var a: float = l[0]
 		var e: float = l[1]
-		bx("enamel", a, e, 0.05, h - 0.42, z - 0.05, z, col)
-		for p: Array in [[0.14, h * 0.36], [h * 0.40, h - 0.52]]:   # 两块凹下去的门心板，上头那块是玻璃
-			if p[1] > h * 0.5:
-				bx("glass", a + 0.09, e - 0.09, p[0], p[1], z, z + 0.006, Color(_rng.randf(), 0.2, 0.4))
-				bx("enamel", a + 0.09, e - 0.09, (p[0] + p[1]) * 0.5 - 0.015, (p[0] + p[1]) * 0.5 + 0.015, z, z + 0.014, col)
-			else:
-				bx("enamel", a + 0.09, e - 0.09, p[0], p[1], z, z + 0.01, col.darkened(0.16))
-	bx("glass", x + 0.09, x + w - 0.09, h - 0.34, h - 0.08, z - 0.04, z - 0.03, Color(_rng.randf(), 0.7, 0.2))    # 亮子
-	for e: Array in [[x, x + 0.08, 0.0, h], [x + w - 0.08, x + w, 0.0, h], [x, x + w, h - 0.08, h], [x, x + w, h - 0.42, h - 0.34]]:
-		bx("enamel", e[0], e[1], e[2], e[3], z - 0.06, z + 0.06, col.darkened(0.12))
-	bx("metal", cx + (0.05 if two else w * 0.5 - 0.22), cx + (0.09 if two else w * 0.5 - 0.17), 1.02, 1.18, z, z + 0.04)
-	bx("stone", x - 0.12, x + w + 0.12, h, h + 0.16, -0.05, 0.03)
-	bx("stone", x - 0.06, x + w + 0.06, 0.0, 0.10, z - 0.05, 0.30)      # 门槛石
+		var m := 0.085 if e - a > 0.42 else 0.06
+		bit("enamel", a, e, 0.05, h - 0.42, z - 0.05, z, FF | RR | LL, col)
+		# 上头一块玻璃，一圈压条，当中一根棂子
+		var g0 := h * 0.42
+		var g1 := h - 0.52
+		bit("glass", a + m, e - m, g0, g1, z, z + 0.004, FF, Color(_rng.randf(), 0.2, 0.4))
+		frame_in("enamel", a + m - 0.012, e - m + 0.012, g0 - 0.012, g1 + 0.012, 0.028, z, z + 0.018, col.lightened(0.05))
+		bit("enamel", a + m, e - m, (g0 + g1) * 0.5 - 0.013, (g0 + g1) * 0.5 + 0.013, z, z + 0.014, FF | UU | DD, col)
+		# 底下一块门心板：凹下去一道，再鼓起来
+		frame_in("enamel", a + m - 0.012, e - m + 0.012, 0.15, h * 0.37, 0.022, z, z + 0.014, col.lightened(0.05))
+		raised("enamel", a + m + 0.02, e - m - 0.02, 0.18, h * 0.37 - 0.03, z + 0.001, 0.016, 0.045, col.darkened(0.06))
+		bit("metal", a + 0.02, e - 0.02, 0.05, 0.13, z, z + 0.006, FF | UU)      # 踢脚的铁皮
+	bit("glass", x + 0.08, x + w - 0.08, h - 0.34, h - 0.08, z - 0.03, z - 0.02, FF, Color(_rng.randf(), 0.7, 0.2))    # 亮子
+	if _dice(5) < 0.45:      # 倒贴不倒贴都有：过年贴上去的福，一年褪一点
+		for l: Array in leaves:
+			Trim.card(self, "fu", Vector3((float(l[0]) + float(l[1])) * 0.5, h * 0.60, z + 0.022), 0.30, 0.30, 0.0, Color(0.96, 0.90, 0.86))
+	if _dice(7) < 0.6:
+		Trim.part(self, "plates", int(_dice(9) * 4.0), 4, Vector3(x + w + 0.27, 1.72, 0.05), 0.28, 0.28 * 0.5)
+		bit("c", x + w + 0.12, x + w + 0.42, 1.64, 1.80, 0.0, 0.046, SHELF, Color("#4a4642"))
+	var d := col.darkened(0.14)
+	bit("enamel", x, x + 0.08, 0.0, h, z - 0.06, z + 0.07, FF | RR, d, true)
+	bit("enamel", x + w - 0.08, x + w, 0.0, h, z - 0.06, z + 0.07, FF | LL, d, true)
+	bit("enamel", x + 0.08, x + w - 0.08, h - 0.08, h, z - 0.06, z + 0.07, FF | DD, d, true)
+	bit("enamel", x + 0.08, x + w - 0.08, h - 0.42, h - 0.34, z - 0.06, z + 0.05, FF | DD | UU, d, true)
+	var kx := cx + 0.07 if two else cx + w * 0.5 - 0.155
+	bit("shiny", kx - 0.022, kx + 0.022, 0.98, 1.16, z, z + 0.008, SHELF, Color("#a89a78"))
+	bit("shiny", kx - 0.012, kx + 0.012, 1.00, 1.14, z + 0.030, z + 0.050, ALL, Color("#c9b98c"))
+	bit("stone", x - 0.12, x + w + 0.12, h, h + 0.17, 0.0, 0.045, SHELF, Color.WHITE, true)
+	bit("stone", x, x + w, h, h + 0.01, z, 0.0, DD)
+	bit("stone", x - 0.06, x + w + 0.06, 0.0, 0.10, z - 0.05, 0.30, FF | RR | LL | UU, Color.WHITE, true)      # 门槛石
 
 
 ## 堵上的老窗：砖的颜色不一样，窗台还在
@@ -174,11 +217,15 @@ func _blind(cx: float, y: float, w: float, h: float, key: String) -> void:
 
 
 func _downpipe(x: float, h: float) -> void:
-	cyl("iron", Vector3(x, 0.18, 0.10), 0.055, 0.055, h - 0.2, 8)
-	bx("iron", x - 0.10, x + 0.10, h - 0.12, h + 0.04, 0.02, 0.20)
-	for y: float in [0.6, h * 0.55, h - 0.5]:
-		cyl("metal", Vector3(x, y, 0.10), 0.064, 0.064, 0.04, 8)
-	bc("flat", Vector3(x, 0.09, 0.02), Vector3(0.30, 0.18, 0.004), 0.0, 0.0, Color("#6c6a58"))
+	var c := Color("#7d8280")
+	var z := 0.11
+	Kit.cyl_into(_tool("iron"), Vector3(x, 0.24, z), 0.052, 0.052, h - 0.42, 6, c, false)
+	Kit.cyl_into(_tool("iron"), Vector3(x, h - 0.20, z), 0.055, 0.115, 0.14, 6, c, false)      # 接水的斗
+	bit("iron", x - 0.125, x + 0.125, h - 0.06, h + 0.03, 0.0, 0.235, SHELF, c, true)
+	bc("iron", Vector3(x, 0.17, z + 0.05), Vector3(0.10, 0.20, 0.10), 0.0, -0.6, c)      # 底下拐出来的嘴
+	for y: float in [0.75, h * 0.55, h - 0.45]:      # 抱箍
+		bit("metal", x - 0.085, x + 0.085, y, y + 0.045, 0.0, z + 0.058, SHELF)
+	bit("flat", x - 0.15, x + 0.15, 0.0, 0.18, 0.056, 0.060, FF, Color("#6c6a58"))
 
 
 ## 冬天生炉子的烟筒：从窗上角伸出来，拐弯朝上，口上吊一只接油的小罐，墙上一道黄印子
@@ -208,6 +255,11 @@ func _couplet(cx: float, w: float, h: float) -> void:
 ## 爬山虎：一片片贴着墙
 func _climb(c: Vector3, rx: float, ry: float, n: int) -> void:
 	var st := _leaf_tool()
+	n = int(n * 1.45)      # 密一点才是一片，稀了是一片片飘着的
+	for k in 3:      # 底下看得见几根藤
+		var a := c + Vector3(lerpf(-0.5, 0.5, k / 2.0) * rx, -ry, -0.03)
+		var b2 := c + Vector3(_deco.randf_range(-0.8, 0.8) * rx, ry * _deco.randf_range(0.3, 0.9), -0.03)
+		quad("flat", a, a + Vector3(0.025, 0, 0), b2 + Vector3(0.012, 0, 0), b2, Vector3.BACK, Color("#5b4a38"))
 	for i in n:
 		var u := _deco.randf_range(-1.0, 1.0)
 		var v := _deco.randf_range(-1.0, 1.0)
@@ -250,29 +302,35 @@ func pitched(length: float, depth: float, h: float, rise: float, key := "oldbric
 		var wide := Vector3(x1 - x0, 0, 0)
 		quad(tk, e0, e0 + wide, r0 + wide, r0, n)
 		quad("wood", e0 - n * 0.09, e0 + wide - n * 0.09, Vector3(x1, h - 0.05, s * half * 0.98), Vector3(x0, h - 0.05, s * half * 0.98), -n)
-		quad("c", e0, e0 + wide, e0 + wide - n * 0.09, e0 - n * 0.09, Vector3(0, 0, s), Color("#5a5350"))
+		var cnt := maxi(2, roundi((x1 - x0) / 0.27))
+		_tile_edge(tile, e0 + Vector3(0, -0.10, s * 0.03), e0 + wide + Vector3(0, -0.10, s * 0.03), 0.165, cnt, Vector3(0, 0, s))
 		for x: float in [x0, x1]:      # 山墙头上那道瓦边
 			quad("c", Vector3(x, ye, s * ze), Vector3(x, h + rise + 0.03, 0), Vector3(x, h + rise - 0.10, 0), Vector3(x, ye - 0.12, s * ze), Vector3(signf(x), 0, 0), Color("#6b6560"))
 		if ribs:
 			var rk := tk + "~"      # 瓦垄贴着瓦面，自己不投影
-			var cnt := int((x1 - x0) / 0.27)
 			var dx := (x1 - x0) / cnt
-			for i in cnt + 1:
+			var st := _tool(rk)
+			var nl := Vector3(-0.8, n.y * 0.6, n.z * 0.6).normalized()
+			var nr := Vector3(0.8, n.y * 0.6, n.z * 0.6).normalized()
+			for i in cnt + 1:      # 一道垄两片斜面，法线挑圆了，看着是圆的
 				var x := x0 + dx * i
 				var a := Vector3(x, ye, s * (ze + 0.02))
 				var t := Vector3(x, h + rise + 0.03, 0.0)
-				var w := Vector3(0.062, 0, 0)
-				var v := Vector3(0.03, 0, 0)
-				var l := n * 0.058
-				quad(rk, a - w, a - v + l, t - v + l, t - w, Vector3(-0.8, n.y * 0.6, n.z * 0.6).normalized())
-				quad(rk, a - v + l, a + v + l, t + v + l, t - v + l, n)
-				quad(rk, a + w, a + v + l, t + v + l, t + w, Vector3(0.8, n.y * 0.6, n.z * 0.6).normalized())
-				quad("c", a - w - n * 0.05, a + w - n * 0.05, a + v + l, a - v + l, Vector3(0, 0, s), Color("#7b7570"))
+				var w := Vector3(0.066, 0, 0)
+				var l := n * 0.066
+				for q: Array in [[a - w, nl, a + l, n, t + l, n, t - w, nl], [a + l, n, a + w, nr, t + w, nr, t + l, n]]:
+					var flip: bool = ((q[2] as Vector3) - q[0]).cross((q[4] as Vector3) - q[0]).dot(n) > 0.0
+					for o_: int in ([0, 4, 2, 0, 6, 4] if flip else [0, 2, 4, 0, 4, 6]):
+						st.set_color(Color.WHITE)
+						st.set_uv(Vector2.ZERO)
+						st.set_normal(q[o_ + 1])
+						st.add_vertex(q[o_])
 		var k := x0 + 0.2      # 檐椽
 		while k < x1:
-			bc("c", Vector3(k, h - 0.02 - o * 0.5 * slope - 0.07, s * (half + o * 0.5)), Vector3(0.06, 0.07, o), 0.0, atan(slope) * s, Color("#5b4434"))
+			_box6(_tool("c"), Vector3(0.065, 0.075, o), Transform3D(Basis(Vector3.RIGHT, atan(slope) * s), Vector3(k, h - 0.02 - o * 0.5 * slope - 0.07, s * (half + o * 0.5))), Color("#6b4f3c"), RR | LL | DD | (FF if s > 0.0 else BB))
 			k += 0.42
-	bx("stone", x0, x1, h + rise - 0.02, h + rise + 0.15, -0.10, 0.10)
+	bit("stone", x0, x1, h + rise - 0.02, h + rise + 0.09, -0.12, 0.12, FF | BB | RR | LL, Color.WHITE, true)      # 正脊：下宽上窄两层
+	bit("stone", x0 - 0.02, x1 + 0.02, h + rise + 0.09, h + rise + 0.16, -0.085, 0.085, ALL & ~DD, Color.WHITE, true)
 	for x: float in [x0 + 0.12, x1 - 0.12]:
 		bc("stone", Vector3(x, h + rise + 0.20, 0.0), Vector3(0.24, 0.24, 0.16), 0.0, 0.0)
 	for i in [1, 3]:      # 山尖
@@ -372,6 +430,9 @@ func hipped(l: float, d: float, h: float, rise: float) -> void:
 		quad(along("redroof"), Vector3(-a, y, s * c), Vector3(a, y, s * c), Vector3(top, h + rise, 0), Vector3(-top, h + rise, 0), Vector3(0, c, s * rise).normalized())
 		tri(along("redroof"), Vector3(s * a, y, c), Vector3(s * a, y, -c), Vector3(s * top, h + rise, 0), Vector3(s * rise, a - top, 0).normalized())
 	bx("wood", -a, a, y - 0.12, y, -c, c)
+	for s: float in [1.0, -1.0]:
+		_tile_edge("redroof", Vector3(-a, y - 0.10, s * (c + 0.02)), Vector3(a, y - 0.10, s * (c + 0.02)), 0.15, roundi(a * 2.0 / 0.3), Vector3(0, 0, s))
+		_tile_edge("redroof", Vector3(s * (a + 0.02), y - 0.10, -c), Vector3(s * (a + 0.02), y - 0.10, c), 0.15, roundi(c * 2.0 / 0.3), Vector3(s, 0, 0))
 	bx("stone", -top, top, h + rise - 0.04, h + rise + 0.10, -0.1, 0.1)
 
 
@@ -401,19 +462,49 @@ func fence(a: Array, b2: Array, h: float, key := "oldbrick", cap := "tile", extr
 		return
 	at((p + q) * 0.5, atan2(-(q - p).z, (q - p).x), func() -> void:
 		var w := run * 0.5 + 0.10
-		bx(key, -w, w, 0.0, h - 0.10, -0.12, 0.12)
-		bx("stone", -w, w, 0.0, 0.30, -0.15, 0.15)
-		if cap == "tile" and run > 0.8:
+		var tiled := cap == "tile" and run > 0.8
+		var ends := FF | BB | RR | LL
+		var top := h - (0.24 if tiled else 0.16)
+		bit(key, -w, w, 0.28, top, -0.12, 0.12, ends)
+		bit("stone", -w, w, 0.0, 0.28, -0.16, 0.16, ends, Color.WHITE, true)      # 墙脚：一道条石，肩上抹斜了
+		for s: float in [1.0, -1.0]:
+			quad("stone", Vector3(-w, 0.28, s * 0.16), Vector3(w, 0.28, s * 0.16), Vector3(w, 0.33, s * 0.12), Vector3(-w, 0.33, s * 0.12), Vector3(0, 0.62, s * 0.78))
+		var course := "oldbrick" if key == "lime" else key
+		bit(course, -w, w, top, top + 0.065, -0.155, 0.155, ends | DD, Color.WHITE, true)      # 墙头一道道挑出来的砖
+		if run > 2.5 and h > 1.6:      # 两头的墙垛
+			for x: float in [-w, w - 0.38]:
+				bit(course, x, x + 0.38, 0.30, top, -0.158, 0.158, ends, Color.WHITE, true)
+				bit("stone", x - 0.02, x + 0.40, 0.0, 0.31, -0.195, 0.195, ends | UU, Color.WHITE, true)
+		if tiled:
+			bit(course, -w, w, top + 0.065, h - 0.11, -0.195, 0.195, ends | DD)
+			var n := maxi(2, roundi(w * 2.0 / 0.27))
 			for s: float in [1.0, -1.0]:
-				quad(along("rooftile"), Vector3(-w, h - 0.12, s * 0.24), Vector3(w, h - 0.12, s * 0.24), Vector3(w, h + 0.02, 0), Vector3(-w, h + 0.02, 0), Vector3(0, 0.86, s * 0.5))
-				quad("c", Vector3(-w, h - 0.12, s * 0.24), Vector3(w, h - 0.12, s * 0.24), Vector3(w, h - 0.17, s * 0.20), Vector3(-w, h - 0.17, s * 0.20), Vector3(0, 0, s), Color("#5f5955"))
-				quad("c", Vector3(-w, h - 0.17, s * 0.20), Vector3(w, h - 0.17, s * 0.20), Vector3(w, h - 0.13, 0), Vector3(-w, h - 0.13, 0), Vector3(0, -1, 0), Color("#4e4946"))
-			cyl("stone", Vector3(-w, h, 0), 0.05, 0.05, 0.01, 6)
-			bx("stone", -w, w, h, h + 0.07, -0.05, 0.05)
-		else:
-			bx("stone", -w, w, h - 0.10, h, -0.17, 0.17)
+				quad(along("rooftile"), Vector3(-w, h - 0.11, s * 0.25), Vector3(w, h - 0.11, s * 0.25), Vector3(w, h + 0.04, 0), Vector3(-w, h + 0.04, 0), Vector3(0, 0.86, s * 0.5))
+				_tile_edge("rooftile", Vector3(-w, h - 0.19, s * 0.262), Vector3(w, h - 0.19, s * 0.262), 0.12, n, Vector3(0, 0, s))
+				quad("c", Vector3(-w, h - 0.15, s * 0.262), Vector3(w, h - 0.15, s * 0.262), Vector3(w, h - 0.13, 0.15 * s), Vector3(-w, h - 0.13, 0.15 * s), Vector3.DOWN, Color("#4e4946"))
+			bit("stone", -w, w, h + 0.01, h + 0.085, -0.055, 0.055, ends | UU, Color.WHITE, true)
+			for x: float in [-w + 0.02, w - 0.02]:
+				bit("stone", x - 0.07, x + 0.07, h + 0.01, h + 0.15, -0.065, 0.065, ends | UU, Color.WHITE, true)
+		else:      # 水泥压顶：两边斜着泄水
+			bit("stone", -w, w, top + 0.065, h - 0.03, -0.19, 0.19, ends | DD, Color.WHITE, true)
+			for s: float in [1.0, -1.0]:
+				quad("stone", Vector3(-w, h - 0.03, s * 0.19), Vector3(w, h - 0.03, s * 0.19), Vector3(w, h + 0.02, 0), Vector3(-w, h + 0.02, 0), Vector3(0, 0.97, s * 0.25))
 		if extra.is_valid():
 			extra.call(run))
+
+
+## 檐口那一排瓦头：圆的瓦当、当中垂下来的滴水，都画在一条竖着的面上（surface_body.gdshaderinc 认 UV.x 小于 0）。
+## a、b2 是底边两头，high 多高，n 几道瓦垄，out 朝外
+func _tile_edge(key: String, a: Vector3, b2: Vector3, high: float, n: float, out: Vector3) -> void:
+	var st := _tool(key)
+	var p := [a, b2, b2 + Vector3(0, high, 0), a + Vector3(0, high, 0)]
+	var uv := [Vector2(-1.0, 0), Vector2(-1.0 - n, 0), Vector2(-1.0 - n, 1), Vector2(-1.0, 1)]
+	var order := [0, 2, 1, 0, 3, 2] if (b2 - a).cross(Vector3.UP).dot(out) > 0.0 else [0, 1, 2, 0, 2, 3]
+	st.set_color(Color(1, 1, 1, 0.5))
+	st.set_normal(out)
+	for i: int in order:
+		st.set_uv(uv[i])
+		st.add_vertex(p[i])
 
 
 # ---------------------------------------------------------------- 树
@@ -590,8 +681,9 @@ func pylon(p: Vector3, h := 7.4, yaw := 0.0) -> void:
 		cyl("concrete", Vector3.ZERO, 0.13, 0.085, h, 10)
 		for y: float in [0.44, 1.9, 3.6]:
 			cyl("metal", Vector3(0, y, 0), 0.128 - y * 0.006, 0.128 - y * 0.006, 0.04, 10)
-		bx("paper", -0.07, 0.07, 1.3, 1.5, 0.11, 0.122)
-		bx("paper", -0.13, -0.122, 1.45, 1.62, -0.06, 0.06)
+		for k in 3:      # 杆子上一层糊一层的小广告
+			var a: float = [0.2, 2.3, 4.1][k] + 2.0 * _dice(k)
+			Trim.part(self, "flyers", int(_dice(k + 4) * 10.0), 10, Vector3(sin(a) * 0.132, 1.42 + 0.16 * (k % 2), cos(a) * 0.132), 0.17, 0.34, a)
 		bx("metal", -0.8, 0.8, h - 0.5, h - 0.42, -0.04, 0.04)
 		bx("metal", -0.5, 0.5, h - 1.1, h - 1.03, -0.04, 0.04)
 		for k in 4:
@@ -615,11 +707,24 @@ func street_light(p: Vector3, yaw: float, h := 4.6, on_pole := true) -> void:
 			cyl("metal", Vector3.ZERO, 0.06, 0.045, h + 0.2, 8)
 		if post and on_pole:
 			solid(-0.09, 0.09, -0.09, 0.09, 4.0)
-		rod([Vector3(0, h - 0.3, 0.05), Vector3(0, h + 0.1, 0.5), Vector3(0, h + 0.16, 1.2)], 0.028, IRON, 6)
-		lathe(Vector3(0, h - 0.02, 1.2), [[0.24, 0.0], [0.20, 0.08], [0.07, 0.17], [0.05, 0.22]], Color("#dcd8ca"), 12, "enamel")
+		if post:      # 柱脚一圈座，齐腰一道箍
+			lathe(Vector3.ZERO, [[0.15, 0.0], [0.15, 0.10], [0.095, 0.17], [0.085, 0.62], [0.10, 0.64], [0.10, 0.70], [0.06, 0.74]], Color("#5c6462"), 8, "enamel")
+		rod([Vector3(0, h - 0.3, 0.05), Vector3(0, h + 0.1, 0.5), Vector3(0, h + 0.20, 1.2)], 0.028, IRON, 6)
+		rod([Vector3(0, h - 0.62, 0.06), Vector3(0, h - 0.26, 0.30), Vector3(0, h + 0.10, 0.52)], 0.014, IRON, 4)      # 底下一根斜撑
+		lathe(Vector3(0, h - 0.02, 1.2), [[0.275, 0.0], [0.27, 0.03], [0.20, 0.10], [0.085, 0.15], [0.07, 0.23], [0.03, 0.25]], Color("#4f7468"), 12, "enamel")
+		_cup(Vector3(0, h - 0.02, 1.2), 0.27, 0.12)
 		cyl("lamp", Vector3(0, h - 0.10, 1.2), 0.05, 0.07, 0.12, 8)
 		_add_lamp(Vector3(0, h - 0.35, 1.25), Color(1.0, 0.74, 0.44), 9.5, 1.7, 0.0, HIGH_LAMP)
 		halo(Vector3(0, h - 0.05, 1.2), 0.9, Color(1.0, 0.72, 0.40), 0.75))
+
+
+## 搪瓷灯罩的里子：白的，从底下抬头看得见
+func _cup(c: Vector3, r_: float, deep: float) -> void:
+	var st := _tool("enamel")
+	for k in 10:
+		var a := Vector3(cos(TAU * k / 10.0), 0, sin(TAU * k / 10.0))
+		var b2 := Vector3(cos(TAU * (k + 1) / 10.0), 0, sin(TAU * (k + 1) / 10.0))
+		_face3(st, c + a * r_, c + b2 * r_, c + Vector3(0, deep, 0), (Vector3.DOWN - (a + b2) * 0.3).normalized(), Color("#f4f0e2"))
 
 
 ## 灯边上散开的一团光：四面看都冲着你（town_glow.gdshader），一整条街画一次

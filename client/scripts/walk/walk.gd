@@ -20,6 +20,7 @@ const Crowd := preload("res://scripts/town3d/town_folk.gd")
 const P := preload("res://scripts/ui/palette.gd")
 
 const DEEDS := "res://scripts/walk/deeds/deeds.gd"
+const TownSound := preload("res://scripts/audio/town_sound.gd")
 const NAMES := {"qing": "小满", "mei": "阿蘅"}
 const STAGES := ["childhood", "young", "old"]
 const VOICE := {"childhood": "child", "young": "young", "old": "old"}
@@ -52,6 +53,7 @@ var opts := {"role": 0, "stage": 0, "light": 0, "pace": 0, "cam": 1, "away": 1, 
 var on := false                   ## 街铺好了没有
 var rules: RefCounted = null      ## 规则（rules.gd）：投胎、爱好、街坊、存档都从这儿来；只试走的时候是 null
 var deeds: Node = null            ## 城里能做的事（deeds/deeds.gd）：自己摆、自己画，这边只在三处叫它
+var ears: Node = null             ## 街上的声音、歌、脚步（audio/town_sound.gd）：每帧告诉它人在哪、几点、什么天
 var quiet := false                ## 单测、拍图：不出声、不改窗口
 var auto := Vector2.INF           ## 替人推摇杆（单测、拍图）
 
@@ -76,8 +78,6 @@ var _said := {"qing": 0.0, "mei": 0.0}
 var _reply := -1.0
 var _pacing := false              ## 正在看栏杆那一处：自己在后头来回走
 var _voice := {}
-var _steps: Array[AudioStreamPlayer3D] = []
-var _step_n := 0
 var _fine := {}                   ## 每个人的网格放粗到几成
 var _t := 0.0
 
@@ -271,13 +271,11 @@ func _marks() -> void:
 		v.volume_db = 2.0
 		w.add_child(v)
 		_voice[w] = v
-	for i in 4:
-		var a := AudioStreamPlayer3D.new()
-		a.unit_size = 2.4
-		a.max_distance = 18.0
-		a.volume_db = -10.0
-		air.world.add_child(a)
-		_steps.append(a)
+	if ears == null:
+		ears = TownSound.new()
+		add_child(ears)
+		ears.setup(air.world, Map.plan)
+		ears.enter("hepan")
 
 
 # ---------- 选项 ----------
@@ -561,6 +559,9 @@ func _process(delta: float) -> void:
 	folk.tick(me.position, ta.position, delta)
 	if deeds != null:
 		deeds.tick(delta)
+	if ears != null:
+		ears.tick(delta, {"me": me.position, "ta": ta.position if ta.visible else null, "cam": cam, "minute": air.minute, "weather": air.weather, "season": "summer",
+			"stage": me.stage, "role": me.role, "held": int(link.shared.held) > 0, "people": (crowd.people if crowd.visible else []) + [me.fig, ta.fig]})
 	_feel()
 	_paint(delta)
 
@@ -747,15 +748,8 @@ func _feel() -> void:
 
 
 func _step(at: Vector3, run: bool) -> void:
-	if _steps.is_empty() or at.distance_to(me.position) > 16.0:
-		return
-	var a := _steps[_step_n % _steps.size()]
-	_step_n += 1
-	a.stream = load("res://audio/sfx/step_%s_%d.ogg" % ["concrete" if at.y > 1.0 or absf(at.z - 4.0) < 13.0 else "brick", randi() % 5])
-	a.position = at
-	a.volume_db = -7.0 if run else -12.0
-	a.pitch_scale = randf_range(0.94, 1.08) * (1.12 if me.stage == "childhood" else 1.0)
-	a.play()
+	if ears != null and at.distance_to(me.position) < 16.0:
+		ears.step(at, run, me.stage == "childhood", me.stage == "old")
 
 
 # ---------- 画 ----------

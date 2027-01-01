@@ -1,0 +1,79 @@
+{
+ "stops": {
+  "laochang": "火车站",
+  "xuexiao": "东大街",
+  "zhongxin": "百货大楼",
+  "gongyuan": "公园",
+  "xiaoqu": "新小区",
+  "zaoshi": "戏台",
+  "dayuan": "医院",
+  "daxue": "大学"
+ },
+ "lines": {
+  "一号线": [
+   "laochang",
+   "xuexiao",
+   "zhongxin",
+   "gongyuan"
+  ],
+  "二号线": [
+   "xiaoqu",
+   "zaoshi",
+   "zhongxin",
+   "dayuan",
+   "daxue"
+  ]
+ },
+ "words": {
+  "in": "列车即将进站，请您站在黄色安全线以内，先下后上。",
+  "to_laochang": "开往火车站方向的列车，即将进站。",
+  "to_gongyuan": "开往公园方向的列车，即将进站。",
+  "to_xiaoqu": "开往新小区方向的列车，即将进站。",
+  "to_daxue": "开往大学方向的列车，即将进站。",
+  "swap": "换乘一号线、二号线的乘客，请在本站下车。",
+  "shut": "车门即将关闭，请勿手扶车门。",
+  "mind": "上下楼梯，请您慢行，照看好老人和孩子。",
+  "next_laochang": "下一站，火车站。要下车的乘客，请提前做好准备。",
+  "next_xuexiao": "下一站，东大街。要下车的乘客，请提前做好准备。",
+  "next_zhongxin": "下一站，百货大楼。要下车的乘客，请提前做好准备。",
+  "next_gongyuan": "下一站，公园。要下车的乘客，请提前做好准备。",
+  "next_xiaoqu": "下一站，新小区。要下车的乘客，请提前做好准备。",
+  "next_zaoshi": "下一站，戏台。要下车的乘客，请提前做好准备。",
+  "next_dayuan": "下一站，医院。要下车的乘客，请提前做好准备。",
+  "next_daxue": "下一站，大学。要下车的乘客，请提前做好准备。",
+  "at_laochang": "火车站，到了。",
+  "at_xuexiao": "东大街，到了。",
+  "at_zhongxin": "百货大楼，到了。",
+  "at_gongyuan": "公园，到了。",
+  "at_xiaoqu": "新小区，到了。",
+  "at_zaoshi": "戏台，到了。",
+  "at_dayuan": "医院，到了。",
+  "at_daxue": "大学，到了。"
+ },
+ "seconds": {
+  "in": 6.69,
+  "to_laochang": 4.43,
+  "to_gongyuan": 4.06,
+  "to_xiaoqu": 4.31,
+  "to_daxue": 4.09,
+  "swap": 5.82,
+  "shut": 4.01,
+  "mind": 5.11,
+  "next_laochang": 6.24,
+  "next_xuexiao": 6.24,
+  "next_zhongxin": 6.55,
+  "next_gongyuan": 6.08,
+  "next_xiaoqu": 6.28,
+  "next_zaoshi": 6.11,
+  "next_dayuan": 6.06,
+  "next_daxue": 6.16,
+  "at_laochang": 1.6,
+  "at_xuexiao": 1.55,
+  "at_zhongxin": 1.82,
+  "at_gongyuan": 1.32,
+  "at_xiaoqu": 1.65,
+  "at_zaoshi": 1.44,
+  "at_dayuan": 1.39,
+  "at_daxue": 1.35
+ }
+}

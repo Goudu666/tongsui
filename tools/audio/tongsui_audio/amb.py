@@ -952,18 +952,24 @@ WIDE = ("firecracker", "thunder_a", "thunder_b", "leaf_a", "leaf_b", "flap", "gu
 
 
 # 只有真录音、没有合成版的：大学里的粉笔、烧瓶、咳嗽，研究所的排风；草原、漓江、月牙泉
-REAL_LOOPS = ("vent_lab", "tank_air", "night_city", "cliff_surf", "lamp_gear", "steppe_wind", "dune_wind", "brook", "bamboo_rustle", "pot_boil")
+# 四面走的街和地铁里的声音摆在一个点上放，单声道就够，左右由它在哪边来定
+MONO_LOOPS = ("tap_run", "popcorn_crank", "steamer")
+MONO_SHOTS = ("sewing_a", "sewing_b", "bike_chain", "metro_in", "metro_out", "metro_door_open", "metro_door_shut", "metro_gate")
+REAL_LOOPS = ("vent_lab", "tank_air", "night_city", "cliff_surf", "lamp_gear", "steppe_wind", "dune_wind", "brook", "bamboo_rustle", "pot_boil",
+              "metro_hall", "metro_ride", *MONO_LOOPS)
 REAL_SHOTS = ("chalk_a", "chalk_b", "chalk_c", "flask_a", "flask_b", "flask_c", "lab_bubble", "cough_far",
               "horse_a", "horse_far", "horse_chew", "sheep_a", "sheep_b", "sheep_c", "camel_bell_a", "camel_bell_b", "ice_a", "ice_b", "sand_slide_a", "sand_slide_b", "pencil_a", "pencil_b", "charcoal", "guitar_try_a", "guitar_try_b",
               "duck_a", "duck_b", "raft_a", "raft_b", "fish_a", "bamboo_knock_a", "bamboo_knock_b",
               "foghorn", "gull_flock", "halyard_a", "halyard_b", "cat_purr",
-              "tank_bubble_a", "tank_bubble_b", "tank_bubble_c", "tank_drip", "penguin_a", "penguin_b")
+              "tank_bubble_a", "tank_bubble_b", "tank_bubble_c", "tank_drip", "penguin_a", "penguin_b", *MONO_SHOTS)
 LOOPS = {**field.use(LOOPS), **{k: partial(field.clip, k) for k in REAL_LOOPS}}
 SHOTS = {**field.use(SHOTS), **{k: partial(field.clip, k) for k in REAL_SHOTS}}
 
 
 def render_loop(name: str) -> np.ndarray:
     y = LOOPS[name]()
+    if name in MONO_LOOPS:
+        y = y.mean(axis=1)
     if y.ndim == 2:  # 两边随机摆的东西难免一边沉：铺底的左右拉平，谁在哪边由游戏里的声像说了算
         e = np.sqrt(np.mean(y ** 2, axis=0))
         y = y * np.sqrt(e[0] * e[1]) / (e + 1e-12)

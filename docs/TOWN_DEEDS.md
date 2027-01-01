@@ -9,7 +9,7 @@
 
 ## 地点
 
-`content.json` 的 `town.places`：`{ id, name, x, y, r, at }`，米；`at` 是 `out`（外头）、`in`（屋里）、`top`（楼顶）。`townAt(c, x, y, 离地)` 认人在哪一处：圈套着圈的认小的，楼顶的要站得够高才算。老地图有的地方沿用老 zone 的名字。
+`content.json` 的 `town.places`：`{ id, name, x, y, r, at }`，米；`at` 是 `out`（外头）、`in`（屋里）、`top`（楼顶）。`townAt(c, x, y, 离地)` 认人在哪一处：圈套着圈的认小的，楼顶的要站得够高才算。老地图有的地方沿用老 zone 的名字。`b` 是归哪块场景（城切成一块一块，一次只装一块，走到边上换一块）；`laid` 是街景铺到了、走得到（`town.places.json` 的「铺到」写着哪几块，铺好一块就添上它的 id）；`node tools/town.mjs --laid=xuexiao` 先看看那块的事写够了没有，`--props=xuexiao` 列出那块街上要摆哪些东西、摆在哪儿。走路那边在 `walk` 上写 `block`（块的 id），`deeds.gd` 就只认这一块里的东西和街坊；没写就整城都认。屋里的圈照屋子窄的那边收过，不会漏到街上。
 
 ## 一样东西
 

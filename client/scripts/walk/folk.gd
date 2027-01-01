@@ -29,18 +29,30 @@ class One extends Walker:
 		_settle()
 
 var _city: Node3D
+var _who: Array = []
 var _all: Array = []           ## [walker, pilot, 下一站是哪头, 歇到几时]
 
 
+## 换一块就重新来一批：那一块里有路走的才来
 func build(city: Node3D) -> void:
 	_city = city
+	var n := _all.size()
+	count(0)
+	_who = WHO.filter(func(q: Array) -> bool: return Map.area == "hepan" if q[5].is_empty() else q[5].all(func(k: String) -> bool: return k in Map.points()))
+	var at := Map.points()
+	for q: Array in WHO:          # 不够就从别处借几位，在这一块里随便挑两头走
+		if _who.size() < 5 and not q in _who and not q[5].is_empty():
+			var i := _who.size() * 3
+			_who.append(q.slice(0, 5) + [[at[i % at.size()], at[(i + 2) % at.size()]]])
+	count(n)
 
 
 func count(n: int) -> void:
+	n = mini(n, _who.size())
 	while _all.size() > n:
 		(_all.pop_back()[0] as Node).queue_free()
 	while _all.size() < n:
-		var q: Array = WHO[_all.size()]
+		var q: Array = _who[_all.size()]
 		var w := One.new()
 		w.set_meta("who", q)
 		add_child(w)

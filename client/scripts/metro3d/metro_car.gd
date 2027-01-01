@@ -181,5 +181,5 @@ func _nose(e: float, half: float) -> void:
 
 
 ## 整列车不投影：车里的光从顶上来，投了里头就一片黑
-func _pour(key: String, mesh: Mesh, _shadow: int) -> void:
+func _pour(key: String, mesh: Array, _shadow: int) -> void:
 	super._pour(key, mesh, 0)

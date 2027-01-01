@@ -7,6 +7,7 @@ var face := 0.0                ## 朝哪（弧度，0 是 +Z）
 var climb := {}                ## 正在翻：{kind, u 翻到几成, top 墙头在哪（世界）}
 var side := 1.0                ## 牵着的时候 TA 在我哪一边：1 左手边，-1 右手边
 var eyes: RefCounted = null    ## 头往哪看（gaze3d.gd）：要他看哪一点就写 eyes.see，摇杆推向哪写 eyes.aim
+var _meet: RefCounted = null   ## 走动的街坊迎面看见主角：抬头、点头、笑（aware3d.gd）
 var _lean := 0.0               ## 拐弯往里歪多少
 var _brace := 0.0              ## 这一脚刹得多急
 var _fast := 0.0               ## 刚才跑多快
@@ -36,6 +37,10 @@ func _target_pose() -> Dictionary:
 	var dt := clampf(_t - _last, 0.0, 0.2)
 	_last = _t
 	if climb.is_empty():
+		if role == "folk" and is_inside_tree():
+			if _meet == null:
+				_meet = Aware.new(self)
+			eyes.see = _meet.meet(p, get_tree().get_nodes_in_group(STARS), dt)
 		eyes.apply(p, _yaw, face, dt)
 	else:
 		_pose_climb(p)

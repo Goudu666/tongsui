@@ -3,6 +3,7 @@ extends SceneTree
 ##   godot --headless --path client -s res://tests/unit_citymap.gd
 const CityMap := preload("res://scripts/walk/city_map.gd")
 const Map := preload("res://scripts/walk/map.gd")
+const Notes := preload("res://scripts/walk/notes.gd")
 var bad := 0
 
 
@@ -15,8 +16,11 @@ func _no(ok: bool, what: String) -> void:
 func _initialize() -> void:
 	await process_frame
 	var n := func(y: int) -> int: return CityMap.lines(y).size()
-	_no([n.call(1980), n.call(1990), n.call(2004), n.call(2009), n.call(2015)] == [0, 1, 0, 1, 2], "地铁哪年开着不对")
+	_no([n.call(1970), n.call(1990), n.call(2000), n.call(2009), n.call(2010), n.call(2040)] == [1, 1, 0, 0, 2, 2], "地铁哪年开着不对")
+	_no([1966, 1999, 2000, 2009, 2010, 2044].map(Map.look_of) == ["old", "old", "mil", "mil", "now", "now"], "哪年是哪套街景不对")
 	for s: Dictionary in Map.plan["车站"]:
+		for y: int in [1985, 2005, 2015]:
+			_no(s["方式"] != "地铁" or (Map.stop_in(s, Map.look_of(y)) == "open") == CityMap.runs(s, y), "%s %d 年，街上和地图上两样" % [s["名"], y])
 		_no(Map.AREAS.has(s["块"]), "%s 不在哪一块里" % s["名"])
 	Map.area = "hepan"
 	var page := CityMap.new()
@@ -48,5 +52,14 @@ func _initialize() -> void:
 	for id: String in bare:
 		page.tap(id)
 	_no(went.is_empty(), "没铺的也出发了")
+	# 「这儿有事」：字只在它那一块里显，换了一批旧的收走
+	var notes := Notes.new()
+	root.add_child(notes)
+	notes.show_all([{"at": Map.HOME.qing, "text": "早点铺排着队", "lock": false}, {"at": Map.HOME.mei, "text": "够不着", "lock": true}])
+	var seen := notes.get_children().map(func(l: Node) -> bool: return l.visible)
+	_no(seen == [Map.area_at(Map.HOME.qing) == "hepan", Map.area_at(Map.HOME.mei) == "hepan"] and seen.any(func(v: bool) -> bool: return v), "这儿有事的字飘错了块：%s" % [seen])
+	notes.show_all([])
+	await process_frame
+	_no(notes.get_child_count() == 0, "事没了字还在")
 	print("✓ 城里的地图：车站照年份开，去过的点得到，没铺的到不了" if bad == 0 else "✗ %d 处不对" % bad)
 	quit(1 if bad > 0 else 0)

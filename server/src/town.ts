@@ -108,6 +108,12 @@ function townOn(s: LifeState, c: Content): boolean {
   return !!c.town && !!w && ROLES.some(function (r) { return !!w!.actors[r] && !!w!.actors[r]!.c; });
 }
 
+/** 走着玩的人到不到得了那个老地点：街铺到了的才算。横版的哪儿都到得了。早上排事的时候人还没报位置，照 s.city 记的认 */
+function townWalks(s: LifeState, c: Content, zone: string): boolean {
+  if (!c.town || (!townOn(s, c) && !(s.city && s.city.area))) return true;
+  return c.town.places.some(function (p) { return p.id === zone && p.laid; });
+}
+
 function townThing(c: Content, id: string | null | undefined): TownThing | null {
   var list = c.town && id ? c.town.things : [];
   for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];

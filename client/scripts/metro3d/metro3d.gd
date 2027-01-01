@@ -61,6 +61,8 @@ var state := "empty"               ## empty 没车 / in 听见了，正在来 / 
 var clock := 0.0                   ## empty 空了几秒；ride 开出来几秒；别的是这一趟走到第几秒，照上头那张钟
 var aboard := false
 var sound: Node = null             ## 报站和进站声（audio/metro_sound.gd），用 listen() 接上；没有也照样走
+var follow := false                ## 两台手机在同一站：这台照着那台的车走（sync），不自己叫车
+var also := Vector3.INF            ## 另一个人脚下在哪：TA 站在车门当中也不关门
 var era := "old"                   ## 哪一套年代：old 九十年代、mil 千禧、now 现在。在 build() 以前给，站里车上的人跟着换
 var running := true                ## 关了车就不来（截图、考试用）
 
@@ -337,7 +339,7 @@ func _train(delta: float) -> void:
 	clock += delta
 	match state:
 		"empty":
-			if clock > EMPTY:
+			if clock > EMPTY + (3.0 if follow else 0.0):
 				# 人在站台上就来 TA 跟前这一侧的，不在就两边轮着来
 				_come((1 if _me.z > 0.0 else -1) if _me.y < 1.0 and absf(_me.z) > 1.0 and absf(_me.z) < Hall.EDGE else -side)
 		"in":
@@ -350,7 +352,7 @@ func _train(delta: float) -> void:
 			if clock > OPEN + 0.5 and clock < SHUT and ways.docked == 0:
 				_lock(true)
 			if clock >= SHUT - 0.1 and ways.docked != 0:
-				if _in_doorway(_me):      # 有人站在门当中，再等等
+				if _in_doorway(_me) or also.is_finite() and _in_doorway(also):      # 有人站在门当中，再等等
 					clock = SHUT - 0.3
 					if sound != null:
 						sound.t = clock
@@ -375,6 +377,43 @@ func _train(delta: float) -> void:
 				_go("empty")
 		"ride":
 			_riding()
+
+
+## 照着另一台手机上的车走：state、side、clock 是那边的。差半秒以内不动，省得一抖一抖；人在自己这趟车里就不硬换
+func sync(s: String, sd: int, c: float) -> void:
+	if s == "ride" or state == "ride":
+		if s == state and side == sd and absf(c - clock) > 0.5 and (c < TRIP * 0.5) == (clock < TRIP * 0.5):
+			_set_clock(c)
+		return
+	if s == "empty":
+		if state != "empty" and not (state == "out" and clock > GONE - 2.0) and not inside(_me) and not (state == "in" and clock < 1.0):
+			car.visible = false
+			_doors(0.0)
+			_lock(false)
+			_go("empty")
+			if sound != null:
+				sound.t = -1.0
+		return
+	if state == "empty" or side != sd:
+		if inside(_me) or s == "out" and c > GONE - 1.0:
+			return
+		_doors(0.0)
+		_come(sd)
+	elif absf(c - clock) < 0.5:
+		return
+	_set_clock(c)
+	state = "in" if c < STOP else ("open" if c < GO else "out")
+	car.visible = c >= SEEN - 0.3
+	if state != "in":
+		_slide_train(0.0)
+	_lock(c > OPEN + 0.5 and c < SHUT)
+	_doors(clampf((c - OPEN) / 0.9, 0.0, 1.0) if c < SHUT else clampf(SHUT + 0.9 - c, 0.0, 1.0))
+
+
+func _set_clock(c: float) -> void:
+	clock = c
+	if sound != null:
+		sound.t = c
 
 
 ## 来一趟停 s 那一侧的。到头的那一侧没有车

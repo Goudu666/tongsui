@@ -19,7 +19,7 @@ var frame := Transform3D.IDENTITY         ## 眼下在哪个坐标里搭
 var tier := 0                             ## 1：细碎，走远了不画
 var away := false                         ## 正在搭天边那一圈：格子大，不投影
 var _pages := {}                          ## 料 -> 料单上第几样
-var _bulk := {}                           ## [格x, 格z, 哪一批, 远近档, 哪几季] -> SurfaceTool
+var _bulk := {}                           ## [格x, 格z, 哪一批, 远近档, 哪几季] -> Pile
 var tris := 0
 var when: Array = []                      ## 眼下搭的只有哪几季才有（season_only），空着就一年到头都在
 var era := "old"                         ## 哪一套街景：old 九十年代、mil 千禧、now 现在。在 build_town() 以前给
@@ -133,16 +133,13 @@ func _plain(key: String) -> String:
 	return "c" if float(d[4]) > 0.6 else ("enamel" if float(d[4]) > 0.36 else "shiny")
 
 
-func _dyed(m: ArrayMesh, col: Color) -> ArrayMesh:
-	var arr := m.surface_get_arrays(0)
+func _dyed(arr: Array, col: Color) -> Array:
 	var cols: PackedColorArray = arr[Mesh.ARRAY_COLOR]
 	for i in cols.size():
 		var c := cols[i]
 		cols[i] = Color(c.r * col.r, c.g * col.g, c.b * col.b, c.a)
 	arr[Mesh.ARRAY_COLOR] = cols
-	var out := ArrayMesh.new()
-	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-	return out
+	return arr
 
 
 ## 料单：几十样料用一份材质画（town_surface.gdshader），顶点里写着是第几样。不上单子的（布、描边、脚影、透明的）返回 -1
@@ -176,16 +173,18 @@ var _leaves: Array = []
 var _book := {"book_a": PackedVector4Array(), "book_b": PackedVector4Array(), "book_c": PackedVector4Array(), "book_d": PackedVector4Array()}
 
 
+## 搭的过程里一直拿成串的数（SurfaceTool.commit_to_arrays），到 flush() 才做成网格：网格交给显卡再读回来，一来一回都要画面那边应一声，
+## 手机上慢，在后台搭（walk.gd 的 _scout）的时候更是一回等一帧。
 ## shadow：0 不投 1 投 2 只投影
-func _pour(key: String, mesh: Mesh, shadow: int) -> void:
-	if mesh == null or mesh.get_surface_count() == 0:
+func _pour(key: String, mesh: Array, shadow: int) -> void:
+	if _hollow(mesh):
 		return
 	var page := _page(key)
 	if page < 0:
 		_lay(key, mesh, 1 if tier > 0 or REACH.has(key) else 0)
 		return
 	var big := mesh
-	var bits: Mesh = null
+	var bits: Array = []
 	if tier == 0 and key in CRUMBLY:
 		var two := _sift(mesh)
 		big = two[0]
@@ -200,10 +199,9 @@ func _pour(key: String, mesh: Mesh, shadow: int) -> void:
 
 
 ## 一件东西写上它是料单上的第几样。一律补齐颜色、带上索引：有的带有的不带，SurfaceTool 并到一起会悄悄丢面
-func _write(mesh: Mesh, page: int, turn: float) -> ArrayMesh:
-	if mesh == null:
-		return null
-	var src := mesh.surface_get_arrays(0)
+func _write(src: Array, page: int, turn: float) -> Array:
+	if _hollow(src):
+		return []
 	var n := (src[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
 	var arr: Array = []
 	arr.resize(Mesh.ARRAY_MAX)
@@ -221,16 +219,17 @@ func _write(mesh: Mesh, page: int, turn: float) -> ArrayMesh:
 	two.fill(Vector2(page, turn))
 	arr[Mesh.ARRAY_TEX_UV2] = two
 	arr[Mesh.ARRAY_INDEX] = src[Mesh.ARRAY_INDEX] if src[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(n))
-	var out := ArrayMesh.new()
-	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-	return out
+	return arr
+
+
+static func _hollow(arr: Array) -> bool:
+	return arr.is_empty() or arr[Mesh.ARRAY_VERTEX] == null or (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).is_empty()
 
 
 ## 投影子的单出一件，只有位置：影子那一遍一块地也只画一次。太细的（顶点色的 a 不满）和碎的不投
-func _shade(mesh: Mesh) -> void:
-	if mesh == null:
+func _shade(src: Array) -> void:
+	if _hollow(src):
 		return
-	var src := mesh.surface_get_arrays(0)
 	var ix: PackedInt32Array = src[Mesh.ARRAY_INDEX] if src[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range((src[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()))
 	if src[Mesh.ARRAY_COLOR] != null:
 		var cols: PackedColorArray = src[Mesh.ARRAY_COLOR]
@@ -245,9 +244,7 @@ func _shade(mesh: Mesh) -> void:
 	arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX] = src[Mesh.ARRAY_VERTEX]
 	arr[Mesh.ARRAY_INDEX] = ix
-	var out := ArrayMesh.new()
-	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-	_lay("shade", out, 0)
+	_lay("shade", arr, 0)
 
 
 const CRUMBLY := ["c", "enamel", "shiny"]   ## 货架上的瓶瓶罐罐、桌腿、把手都在这几样料里
@@ -255,8 +252,7 @@ const CRUMB := 0.35                         ## 三角形最长的边不到这么
 const CRUMB_END := 34.0                     ## 三十四米外一拃长的东西只有几个像素
 
 ## 把一批面分成 [大的, 碎的]
-func _sift(mesh: Mesh) -> Array:
-	var arr := mesh.surface_get_arrays(0)
+func _sift(arr: Array) -> Array:
 	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 	var ix := PackedInt32Array()
 	if arr[Mesh.ARRAY_INDEX] != null:
@@ -279,30 +275,141 @@ func _sift(mesh: Mesh) -> Array:
 	var out: Array = []      # 一律带索引：有的带有的不带，SurfaceTool 并到一起会悄悄丢面
 	for part: PackedInt32Array in [big, small_]:
 		if part.is_empty():
-			out.append(null)
+			out.append([])
 			continue
-		arr[Mesh.ARRAY_INDEX] = part
-		var m := ArrayMesh.new()
-		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-		out.append(m)
+		var m := arr.duplicate()
+		m[Mesh.ARRAY_INDEX] = part
+		out.append(_pick(m))
 	return out
 
 
+## 只留索引用得着的点：一批分成两批以后，不然两批都背着全部的点
+static func _pick(arr: Array) -> Array:
+	var ix: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+	var n := (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	var to := PackedInt32Array()
+	to.resize(n)
+	to.fill(-1)
+	var keep := PackedInt32Array()
+	for i in ix.size():
+		var k := ix[i]
+		if to[k] < 0:
+			to[k] = keep.size()
+			keep.append(k)
+		ix[i] = to[k]
+	if keep.size() == n:
+		return arr
+	var out: Array = []
+	out.resize(Mesh.ARRAY_MAX)
+	out[Mesh.ARRAY_INDEX] = ix
+	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var v2 := PackedVector3Array()
+	v2.resize(keep.size())
+	for i in keep.size():
+		v2[i] = v[keep[i]]
+	out[Mesh.ARRAY_VERTEX] = v2
+	if arr[Mesh.ARRAY_NORMAL] != null:
+		var w: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+		var w2 := PackedVector3Array()
+		w2.resize(keep.size())
+		for i in keep.size():
+			w2[i] = w[keep[i]]
+		out[Mesh.ARRAY_NORMAL] = w2
+	if arr[Mesh.ARRAY_COLOR] != null:
+		var c: PackedColorArray = arr[Mesh.ARRAY_COLOR]
+		var c2 := PackedColorArray()
+		c2.resize(keep.size())
+		for i in keep.size():
+			c2[i] = c[keep[i]]
+		out[Mesh.ARRAY_COLOR] = c2
+	if arr[Mesh.ARRAY_TEX_UV] != null:
+		var u: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
+		var u2 := PackedVector2Array()
+		u2.resize(keep.size())
+		for i in keep.size():
+			u2[i] = u[keep[i]]
+		out[Mesh.ARRAY_TEX_UV] = u2
+	return out
+
+
+## 一格一批的面，越摞越多，最后做成一件
+class Pile:
+	var v := PackedVector3Array()
+	var n := PackedVector3Array()
+	var c := PackedColorArray()
+	var u := PackedVector2Array()
+	var u2 := PackedVector2Array()
+	var ix := PackedInt32Array()
+	var bare := true               ## 进来的都不带索引：最后焊一遍
+
+	func add(src: Array, xf: Transform3D) -> void:
+		var base := v.size()
+		var more: PackedVector3Array = src[Mesh.ARRAY_VERTEX]
+		var size := base + more.size()
+		v.append_array(xf * more)
+		if src[Mesh.ARRAY_NORMAL] != null:
+			n.resize(base)
+			n.append_array(Transform3D(xf.basis, Vector3.ZERO) * (src[Mesh.ARRAY_NORMAL] as PackedVector3Array))
+		if src[Mesh.ARRAY_COLOR] != null:
+			c.resize(base)
+			c.append_array(src[Mesh.ARRAY_COLOR])
+		if src[Mesh.ARRAY_TEX_UV] != null:
+			u.resize(base)
+			u.append_array(src[Mesh.ARRAY_TEX_UV])
+		if src[Mesh.ARRAY_TEX_UV2] != null:
+			u2.resize(base)
+			u2.append_array(src[Mesh.ARRAY_TEX_UV2])
+		if src[Mesh.ARRAY_INDEX] == null:
+			ix.append_array(PackedInt32Array(range(base, size)))
+			return
+		bare = false
+		var on: PackedInt32Array = src[Mesh.ARRAY_INDEX]
+		if base > 0:
+			for i in on.size():
+				on[i] += base
+		ix.append_array(on)
+
+	func mesh() -> ArrayMesh:
+		var arr: Array = []
+		arr.resize(Mesh.ARRAY_MAX)
+		arr[Mesh.ARRAY_VERTEX] = v
+		for q: Array in [[Mesh.ARRAY_NORMAL, n], [Mesh.ARRAY_COLOR, c], [Mesh.ARRAY_TEX_UV, u], [Mesh.ARRAY_TEX_UV2, u2]]:
+			if not q[1].is_empty():
+				q[1].resize(v.size())
+				arr[q[0]] = q[1]
+		if bare:
+			var st := SurfaceTool.new()
+			st.create_from_arrays(arr)
+			st.index()
+			return st.commit()
+		arr[Mesh.ARRAY_INDEX] = ix
+		var out := ArrayMesh.new()
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		return out
+
+
+static func _mid_of(v: PackedVector3Array) -> Vector3:
+	var lo := v[0]
+	var hi := v[0]
+	for p: Vector3 in v:
+		lo = lo.min(p)
+		hi = hi.max(p)
+	return (lo + hi) * 0.5
+
+
 ## far：0 一直画，1 小东西（格子也小），2 碎的、车和箱子，3 天边
-func _lay(key: String, mesh: Mesh, far: int) -> void:
-	if mesh == null:
+func _lay(key: String, mesh: Array, far: int) -> void:
+	if _hollow(mesh):
 		return
 	if away:
 		far = 3
-	var c := frame * mesh.get_aabb().get_center()
+	var c := frame * _mid_of(mesh[Mesh.ARRAY_VERTEX])
 	var cell: float = (LINE if key == "hull" else [FINE, FINE, FINE, FAR_CELL][far])
 	var high := 1 if (far == 0 or far == 2) and key != "shade" and c.y > HIGH else 0      # 房顶、楼上单出一件：院墙后头只露出个房顶的，底下就不用画
 	var id := [floori(c.x / cell), floori(c.z / cell), key, far, ",".join(PackedStringArray(when)), high]
 	if not _bulk.has(id):
-		var st := SurfaceTool.new()
-		st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		_bulk[id] = st
-	(_bulk[id] as SurfaceTool).append_from(mesh, 0, frame)
+		_bulk[id] = Pile.new()
+	(_bulk[id] as Pile).add(mesh, frame)
 
 
 const NO_SHADOW := ["enamel", "glass", "glass_far", "vitrine", "lamp", "paper", "tuft", "mark", "bottle", "produce", "hull", "touch", "glow", "ember", "flat", "chalk"]
@@ -312,25 +419,25 @@ func _commit(parent: Node3D, shadows := true) -> void:
 		super._commit(parent, shadows)
 		return
 	for key: String in _st:
-		var m: ArrayMesh = (_st[key] as SurfaceTool).commit()
+		var m: Array = (_st[key] as SurfaceTool).commit_to_arrays()
 		var to := _plain(key)
-		if to != key:
+		if to != key and not _hollow(m):
 			var d: Array = extra_mats[key] if extra_mats.has(key) else MATS[key]
 			m = _dyed(m, Color(str(d[1])))
 		_pour(to, m, 1 if shadows and not (key in NO_SHADOW or to in NO_SHADOW or key.ends_with("~") or key.begins_with("rail_")) else 0)
 	_st = {}
 	if _hull != null:
-		_pour("hull", _hull.commit(), 0)
+		_pour("hull", _hull.commit_to_arrays(), 0)
 		_hull = null
 	for k: int in _prop_st:
-		_pour("props", (_prop_st[k] as SurfaceTool).commit(), 1 if shadows else 0)
+		_pour("props", (_prop_st[k] as SurfaceTool).commit_to_arrays(), 1 if shadows else 0)
 	for k: int in _prop_lump:
-		_pour("props", (_prop_lump[k] as SurfaceTool).commit(), 0)
+		_pour("props", (_prop_lump[k] as SurfaceTool).commit_to_arrays(), 0)
 	for k: int in _prop_box:
 		if shadows:
-			_pour("props", (_prop_box[k] as SurfaceTool).commit(), 2)
+			_pour("props", (_prop_box[k] as SurfaceTool).commit_to_arrays(), 2)
 	for k: int in _prop_line:
-		_pour("hull", (_prop_line[k] as SurfaceTool).commit(), 0)
+		_pour("hull", (_prop_line[k] as SurfaceTool).commit_to_arrays(), 0)
 	_prop_st = {}
 	_prop_line = {}
 	_prop_lump = {}
@@ -361,18 +468,16 @@ func _pour_touch() -> void:
 				st.add_vertex(Vector3((q[0] as Vector2).x, y + 0.012, (q[0] as Vector2).y))
 				n += 1
 	if n > 0:
-		_pour("touch", st.commit(), 0)
+		_pour("touch", st.commit_to_arrays(), 0)
 
 
 ## 全搭完了：一格一格出网格
 func flush() -> void:
 	for id: Array in _bulk:
 		var mi := MeshInstance3D.new()
-		var st: SurfaceTool = _bulk[id]
-		st.index()
-		mi.mesh = st.commit()
+		mi.mesh = (_bulk[id] as Pile).mesh()
 		if id[2] != "shade":
-			tris += (mi.mesh as ArrayMesh).surface_get_array_index_len(0) / 3
+			tris += (_bulk[id] as Pile).ix.size() / 3
 		mi.name = "%s_%d%d_%d_%d" % [id[2], id[3], id[5], id[0], id[1]]
 		mi.material_override = _mat(id[2])
 		mi.cast_shadow = {"shade": GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY, "cloth": GeometryInstance3D.SHADOW_CASTING_SETTING_ON}.get(id[2], GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)

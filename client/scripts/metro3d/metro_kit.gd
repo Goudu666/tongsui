@@ -247,5 +247,5 @@ func tunnel(x0: float, x1: float, z0 := 4.72, z1 := 8.5, y0 := -1.2, y1 := 3.9) 
 
 
 ## 自己亮的、透的、顶棚都不投影：投了站里就是一整片黑
-func _pour(key: String, mesh: Mesh, shadow: int) -> void:
+func _pour(key: String, mesh: Array, shadow: int) -> void:
 	super._pour(key, mesh, 0 if key in OWN and key != "line" else shadow)

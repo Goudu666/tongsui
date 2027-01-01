@@ -36,6 +36,7 @@ var _trail: Array = []            ## 脚印：[走了多远, 在哪, 朝哪]
 var _dist := 0.0
 var _phase := 0.0
 var _v := 0.0
+var _way := 0.0                   ## 这会儿往哪走着：脸转得过来，脚底下的劲一下收不住
 var working := {}                 ## 手上正做着：{loop, at, face}
 
 
@@ -75,7 +76,9 @@ func grow(p_stage: String, sun_skin := []) -> void:
 
 func _settle() -> void:
 	_trail = [[_dist, position, face]]
+	_way = face
 	if fig != null:
+		fig.eyes.aim = NAN
 		fig.follow(Vector3(_dist, 0, 0), 0.0, false, true)
 		fig.position = position
 		fig.face = face
@@ -140,8 +143,21 @@ func go(want: Vector2, delta: float) -> void:
 	var top := 0.0
 	if k > 0.12:
 		top = lerpf(0.7, float(a.walk), smoothstep(0.12, 0.62, k)) if k < 0.72 else float(a.slow if slow else a.run)
-	_v = move_toward(_v, top, delta * (16.0 if top > _v else 22.0))
 	var dir := want.normalized() if k > 0.12 else Vector2(sin(face), cos(face))
+	# 往身后推：先刹住再走；拐得急就慢下来。不然推一下反方向，人一帧就倒着飞
+	if k > 0.12:
+		var to := atan2(dir.x, dir.y)
+		if _v > 1.2 and absf(angle_difference(_way, to)) > 1.9:
+			top = 0.0
+			dir = Vector2(sin(_way), cos(_way))
+		else:
+			_way = to
+			top *= 1.0 - 0.55 * smoothstep(0.8, 2.2, absf(angle_difference(face, to)))
+		if fig != null:
+			fig.eyes.aim = to           # 头先往要去的那边转
+	elif fig != null:
+		fig.eyes.aim = NAN
+	_v = move_toward(_v, top, delta * (16.0 if top > _v else 22.0))
 	var fall := velocity.y - 18.0 * delta if not is_on_floor() else -1.0
 	velocity = Vector3(dir.x * _v, fall, dir.y * _v)
 	var was := position
@@ -157,7 +173,7 @@ func go(want: Vector2, delta: float) -> void:
 	var gone := Vector2(position.x - was.x, position.z - was.z)
 	pace = gone.length() / maxf(delta, 0.001)
 	if k > 0.12:
-		face = rotate_toward(face, atan2(dir.x, dir.y), delta * (13.0 if pace < 2.5 else 10.0))
+		face = rotate_toward(face, atan2(want.x, want.y), delta * (13.0 if pace < 2.5 else 10.0))
 	_walked(gone.length(), top > 0.0 and pace > 0.25, delta)
 
 
@@ -196,7 +212,10 @@ func _busy(delta: float) -> void:
 ## 小人照脚印跟上
 func _walked(gone: float, moving: bool, delta: float) -> void:
 	_dist += gone
-	_trail.append([_dist, position, face])
+	if not _trail.is_empty() and float(_trail[-1][0]) == _dist:      # 站着：脚印不加，只改朝哪，小人才转得过来
+		_trail[-1] = [_dist, position, face]
+	else:
+		_trail.append([_dist, position, face])
 	if call_t >= 0.0:
 		call_t += delta
 		if call_t > 1.7:

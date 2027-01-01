@@ -1,17 +1,18 @@
 extends RefCounted
-## 能自由走的那一小块城（灰盒子）：哪儿是路、哪儿是河、哪儿是房子，全从一张总平面图来，不摆场景文件。
-## 图是 data/walk/plan.json，六个年代共用那一份（设计线程出的「样板总平面」，原样抄过来，别在这儿改）：
-## 点、路和路宽、37 栋楼的外框和檐口高、墙、栏杆、远远看得见的六样。这里只添图上没有的：哪儿能翻、摆着什么、哪儿补一截墙。
+## 能自由走的城（灰盒子）：哪儿是路、哪儿是河、哪儿是房子，全从一张总平面图来，不摆场景文件。
+## 图是 data/walk/plan.json，六个年代共用那一份（设计线程出的「全城总平面」，原样抄过来，别在这儿改）：
+## 点、路和路宽、94 栋楼的外框和檐口高、墙、栏杆、河、空场、145 处地点、远远看得见的八样。这里只添图上没有的：哪儿能翻、摆着什么。
+## 街是一批一批铺的：铺好了的点名写在 LAID 里，没铺到的路口砌一道墙（gates()）。whole 开着就不砌，全城都走得到，
+## 是给机器人、测试和菜单「街景」里的「全城方块」用的；要在 city.build() 以前定。
 ## 图上 x 往东、y 往北，单位米；进了 3D 是 (x, 高, -y)。
 
 const FILE := "res://data/walk/plan.json"
 
-## 城图没写、桥两侧的栏杆
-const EXTRA_RAILS := [[Vector2(0.5, 8.6), Vector2(0.5, -16.7)], [Vector2(5.5, 8.6), Vector2(5.5, -16.7)]]
+## 街铺到哪儿了：一条路两头的点都在这儿，就走得过去。Pt.2 每铺完一块，把那几个点、那几处空场的名字添进来，墙自己就没了
+const LAID := ["院心", "院门", "胡同口", "胡同中", "死胡同", "胡同东口", "老街理发馆", "老街拐弯", "老楼后身", "早点铺", "小卖部", "三号楼门口", "楼东口", "自行车铺", "河沿西",
+	"桥北头", "桥心", "桥南头", "南河沿", "梧桐路口", "梧桐路", "小洋楼门", "花园", "墙洞", "背街", "小码头"]
 ## 路以外走得到的地方
 const OPEN := {"院子": Rect2(-63.0, 51.0, 12.0, 13.0), "花园": Rect2(-61.8, -61.8, 30.2, 14.6)}
-const RIVER := Rect2(-200.0, -16.6, 420.0, 25.0)
-const BOUNDS := Rect2(-72.0, -76.0, 98.0, 148.0)
 const BRIDGE := Rect2(0.5, -17.0, 5.0, 26.0)
 const WATER_Y := -2.3
 
@@ -59,15 +60,107 @@ const LAMPS := [["早点铺", "小卖部", 6.0, -2.8], ["小卖部", "三号楼�
 
 static var plan := {}
 static var P := {}
-static var ROADS: Array = []      ## [从, 到, 多宽]
+static var ROADS: Array = []      ## 走得过去的路：[从, 到, 多宽]
+static var SHUT: Array = []       ## 还没铺到的，一样的写法
+static var BOUNDS := Rect2()      ## 走得到的地方都在里头
+static var whole := false:
+	set(v):
+		whole = v
+		_open()
 
 
 static func _static_init() -> void:
 	plan = JSON.parse_string(FileAccess.get_file_as_string(FILE))
 	for k: String in plan["点"]:
 		P[k] = _v(plan["点"][k])
+	_open()
+
+
+static func _open() -> void:
+	ROADS = []
+	SHUT = []
+	BOUNDS = Rect2(P["院心"], Vector2.ZERO)
 	for r: Dictionary in plan["路"]:
-		ROADS.append([r["从"], r["到"], float(r["宽"])])
+		var on: bool = whole or r["从"] in LAID and r["到"] in LAID
+		(ROADS if on else SHUT).append([r["从"], r["到"], float(r["宽"])])
+		if on:
+			BOUNDS = BOUNDS.expand(P[r["从"]]).expand(P[r["到"]])
+	for q: Rect2 in grounds():
+		BOUNDS = BOUNDS.merge(q)
+	BOUNDS = BOUNDS.grow(8.0)
+
+
+## 路以外走得到的地方：院子、花园、铺到了的空场
+static func grounds() -> Array:
+	var out := OPEN.values()
+	for q: Dictionary in plan["空场"]:
+		if whole or q["名"] in LAID:
+			var f: Array = q["框"]
+			out.append(Rect2(f[0], f[1], f[2] - f[0], f[3] - f[1]))
+	return out
+
+
+## 这会儿走得到的点名
+static func points() -> Array:
+	return P.keys().filter(func(k: String) -> bool: return whole or k in LAID)
+
+
+## 河中线在这一段上离得多近
+static func off_river(p: Vector2) -> float:
+	var mid: Array = plan["河"]["中线"]
+	var d := INF
+	for i in range(1, mid.size()):
+		d = minf(d, p.distance_to(Geometry2D.get_closest_point_to_segment(p, _v(mid[i - 1]), _v(mid[i]))))
+	return d - float(plan["河"]["半宽"])
+
+
+## 没铺到的路口砌的墙：[从, 到]。从铺好了的那头顺着没铺的路走，走出铺好的路面就横着砌，两头顶到跟前的墙、楼、栏杆
+static func gates() -> Array:
+	var hard: Array = walls().map(func(w: Array) -> Array: return [w[0], w[1]]) + rails()
+	for h: Dictionary in houses():
+		var q := corners(h)
+		for i in 4:
+			hard.append([q[i], q[(i + 1) % 4]])
+	var out := []
+	for r: Array in SHUT:
+		for ends: Array in [[r[0], r[1]], [r[1], r[0]]]:
+			if not ends[0] in LAID:
+				continue
+			var a: Vector2 = P[ends[0]]
+			var u := ((P[ends[1]] as Vector2) - a).normalized()
+			var side := Vector2(-u.y, u.x)
+			if houses().any(func(h: Dictionary) -> bool: return range(36).any(func(k: int) -> bool: return Geometry2D.is_point_in_polygon(a + u * 0.25 * k, PackedVector2Array(corners(h))))):
+				continue            # 路从楼底下穿过去的：门洞没开，楼是实心的，不用砌
+			var d := 0.5
+			while d < 9.0:
+				var at := a + u * d
+				var run := []
+				for s: float in [-1.0, 1.0]:
+					var far := 14.0
+					for w: Array in hard:
+						var hit: Variant = Geometry2D.segment_intersects_segment(at, at + side * s * far, w[0], w[1])
+						if hit != null:
+							far = minf(far, at.distance_to(hit))
+					run.append(at + side * s * far)
+				if not range(11).any(func(k: int) -> bool: return ROADS.any(func(q: Array) -> bool: return off_road((run[0] as Vector2).lerp(run[1], k / 10.0), q) < 0.2)):
+					out.append(run)
+					break
+				d += 0.25
+	return out
+
+
+## 这栋楼底下有没有开着的门洞：[南边到哪, 北边到哪, 多高]
+static func arch(h: Dictionary) -> Array:
+	var q: Dictionary = plan["茶社门洞"]
+	if h.name != "茶社" or not (whole or "茶社门洞" in LAID):
+		return []
+	return [q["从"][1] - q["净宽"] * 0.5, q["从"][1] + q["净宽"] * 0.5, q["净高"]]
+
+
+static func corners(h: Dictionary) -> Array:
+	var u := Vector2.from_angle(h.yaw) * (h.size as Vector2).x * 0.5
+	var v := Vector2.from_angle(float(h.yaw) + PI * 0.5) * (h.size as Vector2).y * 0.5
+	return [h.at - u - v, h.at + u - v, h.at + u + v, h.at - u + v]
 
 
 static func _v(a: Array) -> Vector2:
@@ -104,7 +197,7 @@ static func on_ground(p: Vector2) -> bool:
 	for r: Array in ROADS:
 		if off_road(p, r) < 0.0:
 			return true
-	return OPEN.values().any(func(q: Rect2) -> bool: return q.has_point(p))
+	return grounds().any(func(q: Rect2) -> bool: return q.has_point(p))
 
 
 ## 楼：[{at 中心, size 宽深, yaw 转多少, h 檐口, roof 平洋楼, name}]
@@ -123,7 +216,7 @@ static func walls() -> Array:
 
 
 static func rails() -> Array:
-	return (plan["栏杆"] as Array).map(func(w: Dictionary) -> Array: return [_v(w["从"]), _v(w["到"])]) + EXTRA_RAILS
+	return (plan["栏杆"] as Array).map(func(w: Dictionary) -> Array: return [_v(w["从"]), _v(w["到"])])
 
 
 ## 远远看得见的：[名字, 在哪, 顶多高]
@@ -133,6 +226,11 @@ static func tall() -> Array:
 		var q: Dictionary = plan["高地标"][k]
 		out.append([k, Vector2(q.x, q.y), float(q["顶高"])])
 	return out
+
+
+## 站得住人、有得看的地方（地点里的户外那些），走得到的才算
+static func stops() -> Array:
+	return (plan["地点"] as Array).filter(func(q: Dictionary) -> bool: return q["里外"] == "外").map(func(q: Dictionary) -> Vector2: return Vector2(q.x, q.y)).filter(on_ground)
 
 
 ## 沿路量出来的一个点

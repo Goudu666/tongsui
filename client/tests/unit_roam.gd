@@ -32,9 +32,10 @@ func _run() -> void:
 	load("res://scripts/walk/street.gd").lay(city)
 	for i in 3:
 		await physics_frame
-	_no(absf(Map.length() - 489.0) < 2.0, "路长 %.1f 米，城图上是 489" % Map.length())
-	_no(Map.houses().size() == 37, "楼 %d 栋，城图上是 37" % Map.houses().size())
-	for k: String in Map.P:
+	_no(absf(Map.length() - 489.0) < 2.0, "铺到了的路长 %.1f 米，该是 489" % Map.length())
+	_no(Map.houses().size() == 94, "楼 %d 栋，城图上是 94" % Map.houses().size())
+	_shut(city)
+	for k: String in Map.points():
 		_no(k == "院心" or not city.route(Map.P["院心"], Map.P[k]).is_empty(), "从院心走不到" + k)
 	await _bots(city, 40)
 	await _climbs()
@@ -43,6 +44,7 @@ func _run() -> void:
 	_packets()
 	_weak()
 	_fingers()
+	await _whole(city)
 	print("✓ 灰盒子：路 %.0f 米，处处走得到、翻得过；两台手机说的话对得上" % Map.length() if fails == 0 else "✗ %d 处不对" % fails)
 	quit(1 if fails > 0 else 0)
 
@@ -54,6 +56,69 @@ func _body(stage: String, at: Vector2) -> CharacterBody3D:
 	w.setup("qing", stage, Map.to3(at))
 	w.collision_layer = 0
 	return w
+
+
+## 没铺到的路口都堵严了：从院心往外灌水，灌不到没铺的地方，也灌不出城
+func _shut(city: Node3D) -> void:
+	const C := 0.25
+	var b := Map.BOUNDS.grow(10.0)
+	var w := int(b.size.x / C)
+	var h := int(b.size.y / C)
+	var full := PackedByteArray()
+	full.resize(w * h)
+	for q: Array in city._block:
+		var half: Vector2 = (q[1] as Vector2) * 0.5 + Vector2(0.2, 0.2)
+		var r := Rect2(q[0], Vector2.ZERO).grow(half.length())
+		for x in range(maxi(0, int((r.position.x - b.position.x) / C)), mini(w, int((r.end.x - b.position.x) / C) + 1)):
+			for y in range(maxi(0, int((r.position.y - b.position.y) / C)), mini(h, int((r.end.y - b.position.y) / C) + 1)):
+				var p := b.position + Vector2(x + 0.5, y + 0.5) * C
+				var d := (p - (q[0] as Vector2)).rotated(-float(q[2])).abs()
+				if d.x < half.x and d.y < half.y:
+					full[y * w + x] = 1
+	var at := func(p: Vector2) -> int: return int((p.y - b.position.y) / C) * w + int((p.x - b.position.x) / C)
+	var todo := PackedInt32Array([at.call(Map.P["院心"])])
+	full[todo[0]] = 2
+	var out := Vector2.INF
+	while not todo.is_empty():
+		var i := todo[-1]
+		todo.resize(todo.size() - 1)
+		var x := i % w
+		var y := i / w
+		if x == 0 or y == 0 or x == w - 1 or y == h - 1:
+			out = b.position + Vector2(x, y) * C
+			break
+		for j: int in [i - 1, i + 1, i - w, i + w]:
+			if full[j] == 0:
+				full[j] = 2
+				todo.append(j)
+	_no(not out.is_finite(), "没堵严，从 %s 漏出城了" % out)
+	for k: String in Map.P:
+		if b.has_point(Map.P[k]) and not k in Map.LAID and Map.ROADS.all(func(r: Array) -> bool: return Map.off_road(Map.P[k], r) > 3.0):      # 路口跟前那一两步不算
+			_no(full[at.call(Map.P[k])] != 2, "还没铺到的「%s」走得进去" % k)
+
+
+## 全城都开着的那一份：每个点、每处地点都走得到，机器人满城走不卡死不掉出去
+func _whole(was: Node3D) -> void:
+	was.get_parent().get_children().filter(func(n: Node) -> bool: return n is Node3D).map(func(n: Node) -> void: n.free())
+	Map.whole = true
+	var city: Node3D = City.new()
+	root.add_child(city)
+	city.build()
+	city.settle([])
+	for i in 3:
+		await physics_frame
+	_no(absf(Map.length() - 2205.0) < 3.0, "全城的路长 %.1f 米，城图上是 2205" % Map.length())
+	for k: String in Map.P:
+		_no(k == "院心" or not city.route(Map.P["院心"], Map.P[k]).is_empty(), "全城方块：从院心走不到" + k)
+	for q: Dictionary in Map.plan["地点"]:
+		if q["里外"] != "外":
+			continue
+		var p := Vector2(q.x, q.y)
+		var n: Vector2 = city.near(p)
+		_no(n.is_finite() and n.distance_to(p) <= float(q["圈"]) and not city.route(Map.P["院心"], n).is_empty(), "地点「%s」走不到" % q["名"])
+	await _bots(city, 30)
+	city.free()
+	Map.whole = false
 
 
 ## 站定了干活：摇杆不动就一直做，推一下就停手、报一声
@@ -78,7 +143,7 @@ func _work() -> void:
 func _bots(city: Node3D, trips: int) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1
-	var spots: Array = Map.P.values()
+	var spots: Array = Map.points().map(func(k: String) -> Vector2: return Map.P[k])
 	var bots := []
 	for i in 10:
 		bots.append([_body(["childhood", "young", "old"][i % 3], city.near(spots[rng.randi() % spots.size()])), Pilot.new(city), 0.0])
@@ -93,7 +158,7 @@ func _bots(city: Node3D, trips: int) -> void:
 				b[2] = 0.0
 				_no(b[1].set_off(w.position, spots[rng.randi() % spots.size()]), "有一趟没有路")
 			b[2] = float(b[2]) + DT
-			if float(b[2]) > 240.0:       # 最远三百多米，老人一秒两米也该到了
+			if float(b[2]) > (400.0 if Map.whole else 240.0):       # 眼下最远三百多米，全城六百米，老人一秒两米也该到了
 				late += 1
 				b[1].stop()
 			w.go(b[1].steer(w, DT), DT)
@@ -125,7 +190,7 @@ func _climbs() -> void:
 ## 六岁的眼睛（跟随镜头那么高），每一处转一圈至少看得见一样高处的东西；树冠和桥架子也算挡
 func _landmarks(city: Node3D) -> void:
 	var space := city.get_world_3d().direct_space_state
-	for k: String in Map.P:
+	for k: String in Map.points():
 		if k in BLIND:
 			continue
 		var eye := Map.to3(city.near(Map.P[k]), 1.3)

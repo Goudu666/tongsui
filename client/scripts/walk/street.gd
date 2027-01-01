@@ -17,9 +17,10 @@ var kept: Array = []          ## [正中, 多大, 颜色, 转多少, 料]：city
 static func lay(city: Node3D) -> Node3D:
 	var s: Node3D = new()
 	s.kept = city.kept
+	s.area = Map.area
 	city.add_sibling(s)
 	s.build_town("summer")
-	var posts := Crowd.WHO.map(func(w: Array) -> Array: return [Map.to3(Vector2(w[3][0], w[3][1])), Vector2(0.35, 0.35), 0.0, 1.6])
+	var posts := [] if Map.area != "hepan" else Crowd.WHO.map(func(w: Array) -> Array: return [Map.to3(Vector2(w[3][0], w[3][1])), Vector2(0.35, 0.35), 0.0, 1.6])
 	city.settle(s.solids + posts)
 	return s
 
@@ -62,15 +63,15 @@ func _mural() -> void:
 	at(Vector3.ZERO, 0.0, func() -> void:
 		for q: Array in kept:
 			bc(q[4], q[0], q[1], q[3], 0.0, q[2] if q[4] == "c" else Color.WHITE))
-	for q: Vector2 in TRUNKS:
+	for q: Vector2 in (TRUNKS if area == "hepan" else []):
 		solid(q.x - 0.24, q.x + 0.24, -q.y - 0.24, -q.y + 0.24, 3.0)
 	for q: Array in Map.TREES:
-		if not Map.dressed(Map.beside(q)):
+		if not Map.dressed(Map.beside(q)) and Map.near(Map.beside(q)):
 			var p := Map.beside(q)
 			tree(Map.to3(p), 2.6, 7.0, 2.7, "huai", 0.7)
 	for q: Array in Map.LAMPS:
 		var p := Map.beside(q)
-		if not Map.dressed(p):
+		if not Map.dressed(p) and Map.near(p):
 			var a: Vector2 = Map.P[q[0]]
 			var c := Geometry2D.get_closest_point_to_segment_uncapped(p, a, Map.P[q[1]]) - p      # 灯头朝路当中
 			street_light(Map.to3(p), atan2(c.x, -c.y), 4.6, false)

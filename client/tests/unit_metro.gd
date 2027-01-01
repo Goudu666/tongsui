@@ -101,6 +101,29 @@ func _mouth() -> void:
 		var out: Array = Mouth.door(pos, yaw)
 		check(not Mouth.entered(out[0], pos, yaw), "从站里出来又算进了站")
 		check(Mouth.entered(pos + Basis(Vector3.UP, yaw) * Vector3(0, 0, -1.2), pos, yaw), "走进地铁口没算进站")
+	# 三套年代、深的浅的都搭得起来，挡人的盒子不出占地（宽 5 米，前头到台阶边）；同一站叫两回只搭一座
+	for era: String in ["old", "mil", "now"]:
+		for deep: float in [3.3, 6.6]:
+			for fenced: bool in [false, true]:
+				var kit := preload("res://scripts/town3d/town3d.gd").new()
+				kit.era = era
+				kit._house_mats()
+				var spec := {"名": "东大街", "深": deep}
+				for twice in 2:
+					if fenced:
+						Mouth.fence(kit, Vector3.ZERO, 0.0, spec)
+					else:
+						Mouth.build(kit, Vector3.ZERO, 0.0, spec)
+				var tag := "%s 深 %.1f%s" % [era, deep, " 围着" if fenced else ""]
+				check(kit.solids.size() in ([1] if fenced else [3, 5]), "%s：叫两回搭了两座，%d 个盒子" % [tag, kit.solids.size()])
+				var shut := false
+				for q: Array in kit.solids:
+					var c: Vector3 = q[0]
+					var h: Vector2 = q[1]
+					check(absf(c.x) + h.x <= 2.51 and c.z + h.y <= 0.56 and c.z - h.y >= -deep - 0.01, "%s：挡人的出了占地" % tag)
+					shut = shut or absf(c.x) < h.x and absf(c.z + 1.0) < h.y
+				check(shut == fenced, "%s：门口%s" % [tag, "没围住" if fenced else "堵着"])
+				kit.free()
 
 
 ## 照着 ways 走到 to，最多走 limit 秒

@@ -11,7 +11,12 @@ func park() -> void:
 	_park_ground()
 	_park_gate()
 	_moon_gate()
-	at(Vector3.ZERO, 0.0, func() -> void: Mouth.build(self, pt(MOUTH_AT), PI, {"名": "公园", "字": "A", "色": "#2E8B7A"}))
+	at(Vector3.ZERO, 0.0, func() -> void:
+		var spec := {"名": "公园", "字": "A", "色": "#E5264A", "立牌": true}
+		if era == "mil":
+			Mouth.fence(self, pt(MOUTH_AT), PI, spec)
+		else:
+			Mouth.build(self, pt(MOUTH_AT), PI, spec))
 	_elephant()
 	_playground()
 	_giraffe()

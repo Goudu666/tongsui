@@ -23,6 +23,7 @@ var rules: RefCounted = null
 var ui: Control
 var folk: Node
 var things := []                    ## content.town.things
+var _in := {}                       ## 地点 → 归哪块场景
 var by := {}                        ## id → 那一条
 var near := []                      ## 跟前的：{t, d, seen}，近的在前
 var offers := {}                    ## id → 能做的几样（规则排好先后）
@@ -56,6 +57,9 @@ func setup(p_walk: Node3D) -> void:
 	add_child(folk)
 	folk.setup(walk)
 	walk.me.rested.connect(_rested)
+	if walk.has_signal("leaving"):
+		walk.leaving.connect(_leave)
+		walk.arrived.connect(_arrive)
 	_bind()
 
 
@@ -71,6 +75,8 @@ func _bind() -> void:
 	things = town.get("things", []) if town is Dictionary else []
 	for t: Dictionary in things:
 		by[t.id] = t
+	for q: Dictionary in (town.get("places", []) if town is Dictionary else []):
+		_in[q.id] = str(q.b)
 	var p: Variant = (rules.content as Dictionary).get("pursuits")
 	for d: Dictionary in (p.get("list", []) if p is Dictionary else []):
 		_names[d.id] = str(d.name)
@@ -154,6 +160,8 @@ func _find(delta: float) -> void:
 		var me: Vector3 = walk.me.position
 		near = []
 		for t: Dictionary in things:
+			if not here(t):
+				continue
 			var d := Map.flat(me).distance_to(_at(t))
 			if d < SEE and absf(me.y - float(t.h)) < 2.5:
 				near.append({"t": t, "d": d, "seen": d < TOUCH or _open(t)})
@@ -164,6 +172,34 @@ func _find(delta: float) -> void:
 		_look_t = ASK
 		_asked = key
 		rules.send(PURSUIT, {"part": "town", "look": near.map(func(q: Dictionary) -> String: return q.t.id)})
+
+
+## 城是一块一块装的：walk 上写着 block（块的 id）就只认这一块里的东西，没写就整城都认
+func here(t: Dictionary) -> bool:
+	var b: Variant = walk.get("block")
+	return b == null or str(b) == "" or _in.get(t.place, "") == str(b)
+
+
+## 换到另一块之前：往那儿走的不走了，单子合上，摆出来的街坊收走。手上的事 walk 会叫 me.rest()，照旧走 _rested
+func _leave(_area: String) -> void:
+	going = {}
+	near = []
+	offers = {}
+	_asked = ""
+	if not _ta.is_empty():
+		walk.ta.rest()
+		if walk.ta.fig != null:
+			walk.ta.fig.live = ""
+		_ta = {}
+	ui.sheet = ""
+	folk.clear()
+
+
+func _arrive(_area: String) -> void:
+	_near_t = 0.0
+	_look_t = 0.0
+	for id: String in _marks:
+		_marks[id].visible = here(by[id])
 
 
 static func _at(t: Dictionary) -> Vector2:
@@ -382,6 +418,8 @@ func _lv(who: String, id: String) -> int:
 func _mate(delta: float) -> void:
 	var ta: CharacterBody3D = walk.ta
 	var d := doing(ta.role) if ta.visible else {}
+	if not d.is_empty() and not here(d.t):
+		d = {}
 	if d.is_empty() or (str(_ta.get("key", "")) != str(d.key) and not _ta.is_empty()):
 		if not _ta.is_empty():
 			ta.rest()
@@ -556,6 +594,7 @@ func _mark(all: Dictionary) -> void:
 			l.visibility_range_end = 9.0
 			l.position = Map.to3(_at(by[id]), float(by[id].h) + 1.0)
 			walk.air.world.add_child(l)
+			l.visible = here(by[id])
 			_marks[id] = l
 		if _marks[id].text != text:
 			_marks[id].text = text

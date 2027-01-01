@@ -176,6 +176,8 @@ func _find(delta: float) -> void:
 
 ## 城是一块一块装的：walk 上写着 block（块的 id）就只认这一块里的东西，没写就整城都认
 func here(t: Dictionary) -> bool:
+	if walk.get("below") != null:      # 下到地铁站里了：口子上的那些事留在街上
+		return false
 	var b: Variant = walk.get("block")
 	return b == null or str(b) == "" or _in.get(t.place, "") == str(b)
 

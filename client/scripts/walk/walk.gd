@@ -718,7 +718,7 @@ func _apply(key: String) -> void:
 			city.gray.visible = i > 0
 			meter.mark(["画好的街", "只留方块", "方块，没铺的也开着"][i])
 		"folk":
-			folk.count([0, 3, 7][i])
+			folk.count([0, 3, 7][i], air.skin)
 			_dress(true)
 		"mate":
 			_show_ta()
@@ -808,6 +808,9 @@ func _dress(all: bool) -> void:
 
 
 func _lod() -> void:
+	var sights := [] if below != null else Map.stops().map(func(p: Vector2) -> Vector3: return Map.to3(p, 1.3))
+	for w: CharacterBody3D in [me, ta]:
+		w.fig.eyes.sights = sights       # 走着张望，挑近处有得看的
 	for n: Node in [me.fig, ta.fig] + folk.figs() + crowd.people:
 		for g: Node in n.find_children("*", "GeometryInstance3D", true, false):
 			(g as GeometryInstance3D).layers |= FIG_LAYER
@@ -1385,16 +1388,12 @@ func _show_ta() -> void:
 	ta.fig.visible = ta.visible
 
 
-## 两个人离得近：眼睛看对方一眼
+## 两个人离得近会互相看：对方在哪告诉小人，看不看、怎么转头归 gaze3d.gd
 func _feel() -> void:
 	for q: Array in [[me, ta], [ta, me]]:
 		var a: CharacterBody3D = q[0]
 		var b: CharacterBody3D = q[1]
 		a.fig.mate = b.fig.position if ta.visible else Vector3.INF
-		var to: Vector3 = b.position - a.position
-		var near: float = 1.0 - smoothstep(2.0, 4.0, to.length())
-		var gap := angle_difference(a.face, atan2(to.x, to.z))
-		a.fig.look_partner = lerpf(a.fig.look_partner, clampf(gap / 1.2, -1.0, 1.0) * near if ta.visible and absf(gap) < 1.7 else 0.0, 0.08)
 
 
 func _step(at: Vector3, run: bool) -> void:

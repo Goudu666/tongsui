@@ -17,7 +17,7 @@ const WHO := [
 ]
 
 class One extends Walker:
-	func grow(p_stage: String, _k := []) -> void:
+	func grow(p_stage: String, sun_skin := []) -> void:
 		stage = "old" if p_stage == "old" else "young"
 		fig = Figure.new()
 		add_child(fig)
@@ -26,6 +26,8 @@ class One extends Walker:
 		var q: Array = get_meta("who")
 		fig.build("folk", q[1], {"model": "folk_" + str(q[0]), "season": "summer", "stage": q[1], "girl": q[0] == "aunt", "old": q[1] == "old", "height": q[2],
 			"pal": {"top": q[3], "trim": "#" + Color(str(q[3])).darkened(0.08).to_html(false), "bottom": q[4]}, "stance": "", "thrift": true})
+		if not sun_skin.is_empty():
+			fig.sunlit(sun_skin)
 		_settle()
 
 var _city: Node3D
@@ -47,7 +49,7 @@ func build(city: Node3D) -> void:
 	count(n)
 
 
-func count(n: int) -> void:
+func count(n: int, skin := []) -> void:
 	n = mini(n, _who.size())
 	while _all.size() > n:
 		(_all.pop_back()[0] as Node).queue_free()
@@ -57,7 +59,7 @@ func count(n: int) -> void:
 		w.set_meta("who", q)
 		add_child(w)
 		var ends: Array = [Map.FENCE.walk_from, Map.FENCE.walk_to] if q[5].is_empty() else [Map.P[q[5][0]], Map.P[q[5][1]]]
-		w.setup("folk", q[1], Map.to3(ends[0]))
+		w.setup("folk", q[1], Map.to3(ends[0]), skin)
 		w.collision_layer = 0
 		_all.append([w, Pilot.new(_city), ends, 0, 0.5 * _all.size()])
 

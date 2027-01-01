@@ -419,6 +419,9 @@ func set_photo_mode(on: bool) -> void:
 	_taking_photo = on
 	city.hud.shut = on
 	city.hud.visible = not on
+	for w: Node3D in [city.me, city.ta]:
+		if w.fig != null:
+			w.fig.portrait = on and photo_close      # 拍脸才换最细的网格
 	city.cam.away = 0.72 if on and photo_close else 1.0
 	if city.deeds != null and city.deeds.ui != null:
 		city.deeds.ui.visible = not on

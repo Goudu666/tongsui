@@ -25,6 +25,7 @@ var _ball := SphereShape3D.new()
 var _h := 1.0
 var _lift := 0.0
 var _d := 3.4
+var _side := 1.0                  ## 肩膀那一点偏移用几成：偏过去正好顶着墙根、桌角就收回来
 var _long := 3.4                  ## 这会儿打算退多远：平时就是 _d，抬高了看短一点
 var _aim := INF                   ## 做事的时候要转到哪个方向；INF 是不用转
 
@@ -101,7 +102,13 @@ func track(w: Node3D, delta: float, held := false) -> void:
 	turned = absf(angle_difference(before, yaw)) / maxf(delta, 0.001)
 	# 肩膀那一点偏移也得先看看有没有墙
 	var right_way := Vector3(-cos(yaw), 0.0, sin(yaw))
-	hub += right_way * SHOULDER * maxf(_sweep(space, hub, right_way * SHOULDER * 1.6) * 1.6 - 0.6, 0.0)      # 离墙留一截，球挨着墙起步哪儿也扫不出去
+	var mid := hub
+	var lean := right_way * SHOULDER * maxf(_sweep(space, hub, right_way * SHOULDER * 1.6) * 1.6 - 0.6, 0.0)      # 离墙留一截，球挨着墙起步哪儿也扫不出去
+	# 偏过去就让摊子、桌角顶住，正后方却是空的：不偏
+	var plain := _sweep(space, mid, _back(yaw, pitch) * _d)
+	var leant := _sweep(space, mid + lean, _back(yaw, pitch) * _d)
+	_side = move_toward(_side, 0.0 if leant < plain - (0.25 if _side > 0.5 else 0.08) else 1.0, delta * 3.0)
+	hub += lean * smoothstep(0.0, 1.0, _side)
 	# 身后太挤：试试从高处看下来，胡同的墙两米八，抬高了正好越过墙头
 	var free := _sweep(space, hub, _back(yaw, pitch) * _d)
 	# 站住做事：贴着墙、贴着东西站，镜头挤得看不见人，就慢慢转到宽敞的那一边
@@ -111,7 +118,7 @@ func track(w: Node3D, delta: float, held := false) -> void:
 		var best := free * _d + 0.6
 		for i in range(1, 16):
 			var a := wrapf(i * TAU / 16.0, -PI, PI)
-			var far_ := _sweep(space, hub, _back(yaw + a, pitch) * _d) * _d - absf(a) * 0.2
+			var far_ := _sweep(space, mid, _back(yaw + a, pitch) * _d) * _d - absf(a) * 0.2
 			if far_ > best:
 				best = far_
 				_aim = wrapf(yaw + a, -PI, PI)

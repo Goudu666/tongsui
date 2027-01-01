@@ -17,6 +17,7 @@ var thin: Array = []
 var gray := Node3D.new()
 var deep := true                  ## 楼梯上下也照格子绕，不是上了房顶（pilot.gd）
 var year := 1995
+var _end := -1                    ## 在哪个终点站喊过下车了
 var _minute := 720.0
 var _weather := ""
 
@@ -29,6 +30,7 @@ func _init(p_walk: Node3D) -> void:
 
 func open(stop: String, p_year: int) -> void:
 	year = p_year
+	_end = -1
 	if metro.get_parent() == null:
 		add_child(metro)
 		metro.build(_line(stop))
@@ -135,6 +137,28 @@ func beside(p: Vector3) -> Vector3:
 	return p
 
 
+## 开着门、人还在车里：要去街上别处的自己下车；到头了都得下，快关门了还没动就送到站台上，车不往没有站的地方开
+func _off(me: Vector3) -> void:
+	if metro.state != "open" or metro.ways.docked == 0 or not metro.inside(me):
+		return
+	if walk._beyond.is_finite():
+		if not walk._pilot.busy():
+			walk.walk_to(walk._beyond)
+	elif metro._near_stop(metro.side).is_empty() and metro.clock < metro.SHUT - 0.2:
+		if _end != metro.at:
+			_end = metro.at
+			walk.hud.toast("终点站到了")
+			walk._pilot.set_off(me, _platform())
+		if metro.clock > metro.SHUT - 1.0:
+			walk.me.jump(Vector3(_platform().x, 0.0, -_platform().y))
+
+
+## 我这个门口外头的站台
+func _platform() -> Vector2:
+	var p: Vector3 = metro.platform_spot(4)
+	return Vector2(p.x, -p.z * metro.side)
+
+
 # ---------- 顶 city.gd、street.gd 的班 ----------
 
 func route(a: Vector2, b: Vector2) -> PackedVector2Array:
@@ -172,6 +196,7 @@ func air(_c: Color, _night: float) -> void:
 
 func walk_to(delta: float, me: Vector3) -> void:
 	metro.walk_to(delta, me, walk.cam.position)
+	_off(me)
 	if walk.ta_below and metro.inside(me) != metro.inside(walk.ta.position):      # 一个在车里一个在外头
 		if metro.state == "out":
 			walk.ta.jump(beside(me))      # 车开走了，TA 没来得及下

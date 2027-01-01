@@ -81,7 +81,6 @@ var _blink := 0
 var _travel := false              ## 正在过口子
 var below: Node3D = null          ## 在地铁站里（below.gd），不在是空的
 var ta_below := false             ## TA 跟着下来了
-var _blink := 0
 var _metro: Node3D = null         ## 搭过的那座站，留着下回用
 var _when := [720.0, ""]          ## 规则的钟：几点、什么天
 var _ta_in := ""                  ## TA 在哪一块
@@ -981,7 +980,9 @@ func walk_to(p: Vector2) -> bool:
 		if ta_below and p == ta_at():
 			return _pilot.set_off(me.position, Map.flat(ta.position))
 		if not _pilot.set_off(me.position, Map.flat(below.door(0)[0] + Vector3(0, 0, -8.0))):
-			return false
+			if not below.metro.inside(me.position):
+				return false
+			hud.toast("到站开了门就下车")      # 车门关着：记着要去哪，开了门再走（below.walk_to）
 		_beyond = p
 		return true
 	var there := Map.area_at(p)

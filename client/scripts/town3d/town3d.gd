@@ -8,8 +8,20 @@ var _water: ShaderMaterial
 var _halo_mat: ShaderMaterial
 const PLAN := "res://data/walk/plan.json"
 
+## 全城的图里先只拿眼下铺的这一片（NEAR 当中的楼、墙、栏杆）：按批搭还没做，别的批先不搭
+const NEAR := Rect2(-72.0, -76.0, 98.0, 148.0)
+
 static func plan() -> Dictionary:
-	return JSON.parse_string(FileAccess.get_file_as_string(PLAN))
+	var all: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PLAN))
+	var mid := func(a: Array, b: Array) -> Vector2: return Vector2(a[0] + b[0], a[1] + b[1]) * 0.5
+	all["楼"] = (all["楼"] as Array).filter(func(b: Dictionary) -> bool: return NEAR.has_point(mid.call(b["外框"][0], b["外框"][2])))
+	for k: String in ["墙", "栏杆"]:
+		all[k] = (all[k] as Array).filter(func(w: Dictionary) -> bool: return NEAR.has_point(mid.call(w["从"], w["到"])))
+	for k: String in all["点"].keys():
+		if not NEAR.has_point(Vector2(all["点"][k][0], all["点"][k][1])):
+			all["点"].erase(k)
+	all["路"] = (all["路"] as Array).filter(func(r: Dictionary) -> bool: return all["点"].has(r["从"]) and all["点"].has(r["到"]))
+	return all
 
 
 func build_town(season := "summer") -> void:
@@ -121,9 +133,11 @@ func _walls() -> void:
 		else:
 			fence(a, w["到"], w["高"], "yang", "flat")
 	for r_: Dictionary in P0["栏杆"]:
+		if absf(r_["从"][0] - r_["到"][0]) < 0.01 and absf(absf(r_["从"][0] - 3.0) - 2.5) < 0.01:
+			continue            # 桥两侧的扶手在 _river() 里跟着桥架子做了
 		var a := pt(r_["从"])
 		var q := pt(r_["到"])
-		var n := int(a.distance_to(q) / 1.6)
+		var n := maxi(1, int(a.distance_to(q) / 1.6))
 		at(a, atan2(-(q - a).z, (q - a).x), func() -> void:
 			var run := a.distance_to(q)
 			bx("stone", 0.0, run, 0.0, 0.22, -0.16, 0.16)

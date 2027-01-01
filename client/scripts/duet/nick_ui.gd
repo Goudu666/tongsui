@@ -243,9 +243,8 @@ class Shout extends Control:
 			return
 		var on := clampf((CALL_SECS - float(u._call.left)) / 0.16, 0.0, 1.0)
 		var off := clampf(float(u._call.left) / 0.25, 0.0, 1.0)
-		var xf: Transform2D = u.m.world.get_canvas_transform()
 		var h: float = b._height() * (b.BODY_3D_K if b.body_3d else 1.0)
-		var top: Vector2 = xf * (b.position + Vector2(b.fig_dx, -h - 40.0))
+		var top: Vector2 = u.m.world.on_screen(b, h + 40.0)
 		var f := P.hand()
 		var w := f.get_string_size(u._call.text, HORIZONTAL_ALIGNMENT_LEFT, -1, P.FS_H).x + 48.0
 		var at := Vector2(clampf(top.x, w / 2.0 + 20.0, size.x - w / 2.0 - 20.0), maxf(top.y - 40.0, 210.0))

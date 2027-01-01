@@ -4,6 +4,7 @@
 #   bash tools/ci/device_tour.sh <apk> <存东西的目录>
 set -uo pipefail
 apk="$1"; out="$2"; pkg="${3:-com.goudu.tongsui}"
+MAX_S="${MAX_S:-900}"      # 多少秒还没走完就算失败
 MAX_MB="${MAX_MB:-1600}"   # 整个进程（含模拟器里算在进程头上的显存）最多占这么多
 mkdir -p "$out"
 adb wait-for-device
@@ -51,7 +52,7 @@ while :; do
   done
   grep -q '\[tour\].*DONE' "$out/logcat.txt" && break
   if (( $(date +%s) - t0 > 40 )) && [[ -z "$(adb shell pidof "$pkg")" ]]; then bad="程序没了（闪退或被系统杀掉）"; break; fi
-  if (( $(date +%s) - t0 > 900 )); then bad="十五分钟没走完"; break; fi
+  if (( $(date +%s) - t0 > MAX_S )); then bad="$((MAX_S / 60)) 分钟没走完"; break; fi
 done
 adb logcat -d -v brief >"$out/logcat.txt"
 if [[ "$bad" == 程序没了* ]]; then

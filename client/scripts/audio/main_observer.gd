@@ -20,7 +20,7 @@ const READS := ["world", "net", "life", "last_world", "my_role", "content", "eve
 ## 从 main.scroll_replay（scripts/ui/life_replay.gd，一生回放）读写的属性：music_serial 变了就把结局曲从头放，music_pos 每帧写回去
 const REPLAY_PROPS := ["music_pos", "music_serial"]
 ## 从 main.world（scripts/world/world_view.gd）读的属性
-const WORLD_READS := ["actors", "weather", "stage3d"]
+const WORLD_READS := ["actors", "weather", "stage3d", "free_walk"]
 ## 从 main.world.stage3d（scripts/world3d/stage3d.gd）读的：3D 小人在哪张表里
 const STAGE3D_READS := ["figures"]
 ## 一直做一件事（audio/work_sound.gd）另外从小人身上读的：演哪一出、演到第几秒、几分功夫、是不是在跑圈；从 pursuit3d.gd 读的：排好的花样、球的一脚一脚、歇了几秒
@@ -177,7 +177,7 @@ func _on_presence(data: Dictionary) -> void:
 	if not online is Dictionary:
 		return
 	var live := bool(online.get(_other(_role()), true))
-	if live != _partner_live and _scene == "life":
+	if live != _partner_live and _scene in ["life", "town"]:
 		audio.cue("door_open" if live else "door_close")
 	_partner_live = live
 
@@ -292,7 +292,9 @@ func _process(delta: float) -> void:
 
 	# 现在是哪一场
 	var page := str(main.get("_page_id")) if main.get("_page_id") != null else ""
-	var scene: String = "life" if in_world else PAGE_SCENE.get(page, "title")
+	# 走着玩的城自己带着街上的声音、歌、脚步（walk.gd 的 ears）：横版的配乐和声景在那儿都收着，按键、做事的声音照响
+	var town: bool = in_world and world.get("free_walk") == true
+	var scene: String = ("town" if town else "life") if in_world else PAGE_SCENE.get(page, "title")
 	if scene != _scene:
 		_scene = scene
 		audio.set_scene(scene)
@@ -359,7 +361,9 @@ func _process(delta: float) -> void:
 		audio.work.ways[str(r)] = way if way is String else ""
 		spots[str(r)] = pos
 		near[str(r)] = gain if actor.visible else 0.0
-		if fig is Object and is_instance_valid(fig):
+		if town:
+			pass
+		elif fig is Object and is_instance_valid(fig):
 			_watch_feet(str(r), fig, pos, r == me, gain if actor.visible else 0.0, delta)
 		elif moved > 0.0 and moved < 80.0 and bool(actor.get("walking")) and actor.visible:
 			audio.step(str(r), pos, moved, r == me, gain)

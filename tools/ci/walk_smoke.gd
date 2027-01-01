@@ -60,8 +60,22 @@ func _run() -> void:
 	if w.ears.music.id == "":
 		bad += 1
 		print("✗ 街上没放歌")
-	for path: String in need + ["res://audio/songs/metro_base.ogg", "res://audio/sfx/step_asphalt_4.ogg", "res://art3d/grain/grain.png", "res://audio/songs/old_call_mei.ogg", "res://audio/sfx/step_brick_4.ogg", "res://audio/sfx/step_concrete_4.ogg"]:
-		if not ResourceLoader.exists(path):
+	w.queue_free()
+	var m: Node = load("res://scenes/main.tscn").instantiate()      # 正式的主界面也从包里起一遍
+	root.add_child(m)
+	for i in 10:
+		await process_frame
+	if not m.in_city():
+		bad += 1
+		print("✗ 包里认不出这是走着玩的那个")
+	m._start_preview()
+	for i in 30:
+		await process_frame
+	if m.world == null or m.world.get("city") == null:
+		bad += 1
+		print("✗ 进去不是城")
+	for path: String in need + ["res://art3d/grain/grain.png", "res://audio/songs/old_call_mei.ogg", "res://audio/sfx/step_brick_4.ogg", "res://audio/sfx/step_concrete_4.ogg", "res://data/rules.js.gz", "res://data/walk/plan.json", "res://data/content.json", "res://audio/songs/metro_base.ogg", "res://audio/sfx/step_asphalt_4.ogg"]:
+		if not ResourceLoader.exists(path) and not FileAccess.file_exists(path):
 			bad += 1
 			print("✗ 包里没有 ", path)
 	print("✓ 灰盒子的包：东西都在，走得起来" if bad == 0 else "✗ %d 处不对" % bad)

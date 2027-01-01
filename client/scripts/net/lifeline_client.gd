@@ -57,6 +57,7 @@ const ServerClock := preload("res://scripts/net/server_clock.gd")
 const ContentStore := preload("res://scripts/net/content_store.gd")
 const SafeFile := preload("res://scripts/net/safe_file.gd")
 const RulesBox := preload("res://scripts/net/rules_box.gd")
+const RulesLan := preload("res://scripts/net/rules_lan.gd")
 
 const SESSION_PATH := "user://session.cfg"
 const RECOVERY_PATH := "user://recovery.cfg"
@@ -67,6 +68,7 @@ const LOG_ERROR := 1  ## NakamaLogger.LOG_LEVEL.ERROR；默认 DEBUG 会把每�
 const LAST_PATH := "user://lifeline.cfg"
 const PING_INTERVAL := 2.0
 const WATCHDOG_SECONDS := 8.0     ## 在房间里这么久没收到任何消息（WORLD 是 5Hz），认为连接已死
+const HOST_BUSY_SECONDS := 20.0   ## 城开在 TA 手机上时等得久些：那台正铺街的几秒里说不出话
 const RESUME_STALE_SECONDS := 3.0 ## 从后台回来时，超过这么久没消息就直接重连
 const JOIN_SECONDS := 8.0         ## 进房发出去这么久没回音，当这条连接死了
 const CONNECT_SECONDS := 8        ## 建连接最多等多久。插件默认 3 秒，信号差的地方光握手就要两三秒，回回都差一口气
@@ -105,6 +107,7 @@ var _move_seq := 0
 ## 重连以后人往前蹿一截、站住不走了（net_e2e 十回里出一回；手机上进房来回越慢越容易碰上）。所以等快照把人摆好了再报。
 var _await_snapshot := false
 var _move_history := {}      ## seq -> Vector2，服务器回 seq 时拿来对照
+var lan := false             ## 规则在手边，可过的是两个人的（同一个 Wi‑Fi）
 var local: Variant = null    ## 单机：页面里的 TongsuiLocal（JavaScriptObject），或者安装包里自带的规则（rules_box.gd 的座位）；联机时是 null
 
 
@@ -121,8 +124,32 @@ func use_local() -> bool:
 	return true
 
 
+## 两个人过、规则在手机里（rules_lan.gd）。guest 是空的：城开在这台手机上，附近的人进得来；不空就是坐进别人的城
+func use_lan(guest: Variant = null) -> bool:
+	if not RulesBox.available():
+		return false
+	lan = true
+	if guest == null:
+		local = RulesBox.the().seat()
+	else:
+		local = guest
+	return true
+
+
+## 开城：从这会儿起附近的那台找得着、进得来
+func _open_gates() -> void:
+	if lan and not is_guest() and not RulesLan.the().host():
+		failed.emit("附近的手机进不来：这台的门开不了，关掉游戏重开一回再试")
+
+
+## 在别人手机上的城里做客
+func is_guest() -> bool:
+	return local is RulesLan.Guest
+
+
+## 一台设备上自己过（网页单机，或者一个人过）
 func is_local() -> bool:
-	return local != null
+	return local != null and not lan
 
 
 static func addon_available() -> bool:
@@ -334,9 +361,11 @@ func connect_server() -> bool:
 
 func _open_socket() -> bool:
 	if local != null:
-		connected = true
+		connected = not is_guest() or await local.reopen()
 		_last_rx = ServerClock.local_now()
-		return true
+		if not connected and not _reconnecting:
+			failed.emit("没连上那台手机。看看两台是不是在同一个 Wi‑Fi 里")
+		return connected
 	if not await _ensure_session():
 		return false
 	_drop_socket()
@@ -439,6 +468,8 @@ func go_offline() -> void:
 	lifeline_id = ""
 	waiting_lifeline = ""
 	_drop_socket()
+	if is_guest():
+		local.close()
 
 
 func _process(delta: float) -> void:
@@ -452,6 +483,13 @@ func _process(delta: float) -> void:
 		return
 	if local != null:
 		_drain_local()
+		if is_guest() and connected:
+			_guest_tick(delta)
+		if lan and waiting_lifeline != "" and match_id == "" and connected and not _fetching:
+			_wait_timer += delta
+			if _wait_timer >= 1.0:
+				_wait_timer = 0.0
+				_poll_waiting()
 		return
 	if match_id != "" and connected:
 		_ping_timer += delta
@@ -468,6 +506,17 @@ func _process(delta: float) -> void:
 		if _wait_timer >= WAIT_POLL_SECONDS:
 			_wait_timer = 0.0
 			_poll_waiting()
+
+
+## 坐在别人城里：隔一会儿量一下来回，那台手机没声了就照断线办
+func _guest_tick(delta: float) -> void:
+	_ping_timer += delta
+	if _ping_timer >= PING_INTERVAL and match_id != "":
+		_ping_timer = 0.0
+		_send(Op.PING, {"t": Time.get_ticks_msec()})
+	if not local.alive() or match_id != "" and ServerClock.local_now() - _last_rx > HOST_BUSY_SECONDS:
+		local.close()
+		_on_socket_closed()
 
 
 func _notification(what: int) -> void:
@@ -527,12 +576,15 @@ func create_lifeline(player_name: String, solo := false, partner := "", role := 
 		if OS.get_environment("TONGSUI_PILOT") == "1":
 			payload["pilot"] = true  # 真机自动试玩（只有开了 TONGSUI_DEBUG 的服务器认）
 	var r = await _rpc("lifeline_create", payload)
-	if r != null and (local != null or r.get("solo") == true):
+	if r != null and (is_local() or r.get("solo") == true):
 		# 单机 / 一个人过：对门已经在屋里了，直接进屋投胎
 		_remember(str(r.lifelineId))
 		await open_lifeline(str(r.lifelineId))
 		return
 	if r != null:
+		if lan:
+			_open_gates()
+			RulesLan.the().waiting_code = str(r.code)
 		waiting_lifeline = str(r.lifelineId)
 		_remember(waiting_lifeline)
 		created.emit(r.code, r.lifelineId)
@@ -558,6 +610,7 @@ func list_lifelines() -> void:
 
 ## 打开一条人生线并进入它的房间。quiet = 重连时用，不发 opened（界面不用跳）
 func open_lifeline(id: String, quiet := false) -> bool:
+	_open_gates()
 	var r = await _rpc("lifeline_open", {"lifelineId": id, "protocol": Op.VERSION})
 	if r == null:
 		return false
@@ -664,6 +717,8 @@ func _poll_waiting() -> void:
 	var id := waiting_lifeline
 	var r = await _rpc("lifeline_open", {"lifelineId": id, "protocol": Op.VERSION})
 	if r != null and r.get("matchId") != null and waiting_lifeline == id:
+		if lan:
+			RulesLan.the().waiting_code = ""
 		partner_joined.emit(id, "")
 		await open_lifeline(id)
 
@@ -733,11 +788,16 @@ func move(pos: Vector2) -> void:
 
 
 ## 走着玩的报城图上的位置（server/src/city.ts）：往东、往北、离地几米，朝哪。横版的 x、y 不带，服务器就不动它
-func send_city(at: Vector2, high: float, face: float) -> void:
+## 都是 [往东, 往北, 离地, 朝哪]，后头跟着在哪一块；ta 是电脑陪着的那个走到哪儿了（一个人过才带，别的时候空着）
+func send_city(me: Array, area: String, sky: String, ta := [], ta_area := "") -> void:
 	if _await_snapshot:
 		return
 	_move_seq += 1
-	_send(Op.MOVE, {"c": [snappedf(at.x, 0.01), snappedf(at.y, 0.01), snappedf(high, 0.01), snappedf(wrapf(face, -PI, PI), 0.01)], "seq": _move_seq})
+	var body := {"c": me, "b": area, "sky": sky, "seq": _move_seq}
+	if not ta.is_empty():
+		body["t"] = ta
+		body["tb"] = ta_area
+	_send(Op.MOVE, body)
 
 
 func last_move_seq() -> int:

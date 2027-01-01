@@ -13,6 +13,8 @@
 
 /** 离得多近按得住（像素）；跟着的那个挨在边上多远（小时候一个拽着一个跑，胳膊拉得开；老了搀着，挨得紧）；老了一秒走多少 */
 var WALK_REACH = 320;
+/** 走着玩的：离得多近牵得上（米） */
+var WALK_REACH_M = 4;
 var WALK_GAP = 56;
 var WALK_GAP_KID = 72;
 var WALK_GAP_OLD = 38;
@@ -44,7 +46,8 @@ function walkRefuse(state: LifelineMatch): string | null {
   if (!q || !m || !life.persons!.qing.alive || !life.persons!.mei.alive) return "身边没有人";
   if (!lifeHasFlag(life.persons!.qing, "p_known")) return "还不认识呢";
   if (!worldIdle(q) || !worldIdle(m)) return "有一个手上正忙";
-  if (q.y !== m.y || Math.abs(q.x - m.x) > WALK_REACH) return "走近一点";
+  var gap = cityGap(life); // 走着玩的按米数算
+  if (gap !== null ? gap > WALK_REACH_M : q.y !== m.y || Math.abs(q.x - m.x) > WALK_REACH) return "走近一点";
   return null;
 }
 
@@ -99,6 +102,7 @@ function walkHandle(nk: nkruntime.Nakama, logger: nkruntime.Logger, d: nkruntime
     return;
   }
   if (body.hold !== true || st.pair) return;
+  cityCome(state, you);
   var err = walkRefuse(state);
   if (!err && state.presences[you] && state.record.solo !== you && !st.ready[you]) err = "TA 那边的安装包还不会牵手";
   if (err) { sendError(d, sender, err); return; }
@@ -142,6 +146,11 @@ function walkTick(d: nkruntime.MatchDispatcher, state: LifelineMatch): void {
   // 走开了就算松了手，下一段挨着了还能再牵
   if (worldReady(life, p.lead) && !worldReady(life, you)) {
     if (a.y !== b.y || Math.abs(a.x - b.x) > WALK_GAP_KID * 2) walkDrop(d, state, "act");
+    return;
+  }
+  if (a.c && b.c) { // 走着玩的：脚底下怎么跟是客户端的事，这边只管两个人算在一处
+    b.x = a.x + p.side * WALK_GAP;
+    b.y = p.y = a.y;
     return;
   }
   var slot = w.slot, age = lifeAgeAt(life.turn), gap = age < 12 ? WALK_GAP_KID : age >= WALK_OLD_AGE ? WALK_GAP_OLD : WALK_GAP;

@@ -131,7 +131,10 @@ func _blocks(was: Node3D) -> void:
 		city.free()
 	Map.whole = false
 	Map.area = "hepan"
-	_no(Map.toward("gongyuan").is_empty() and Map.toward("yangfang").get("to") == "yangfang", "没铺的块不该指路过去")
+	for id: String in Map.AREAS:
+		if not (id in Map.LAID):
+			_no(Map.toward(id).is_empty(), "没铺的块「%s」不该指路过去" % id)
+	_no(Map.toward("yangfang").get("to") == "yangfang", "铺好的块指不过去")
 
 
 ## 站定了干活：摇杆不动就一直做，推一下就停手、报一声
@@ -305,8 +308,8 @@ func _fingers() -> void:
 	touch.call(1, Vector2(1200, 400), true)
 	drag.call(1, Vector2(1260, 400))
 	_no(got.size() == 1 and got[0] is Vector2 and h.turning, "转镜头那根手指没管上")
-	touch.call(2, h.buttons()[1][1], true)
-	touch.call(2, h.buttons()[1][1], false)
+	touch.call(2, h.buttons().filter(func(q: Array) -> bool: return q[0] == "call")[0][1], true)
+	touch.call(2, h.buttons().filter(func(q: Array) -> bool: return q[0] == "call")[0][1], false)
 	_no("call" in got and not "tap" in got, "第三根手指按不着喊")
 	_no(h.stick.y < -0.9, "按别处的时候摇杆松了")
 	touch.call(0, Vector2(300, 640), false)

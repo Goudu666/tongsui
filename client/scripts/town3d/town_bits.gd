@@ -478,13 +478,13 @@ func _dish(rad: float, col: Color) -> void:
 	ell(Vector3(0, 0, 0.066), Vector3(rad * 0.09, rad * 0.09, 0.006), Color("#f2c84e"), 6, 4, "flat")
 
 
-## 一张脸：照相馆的样片、理发馆的发型画。face 不画五官，只有脸、头发、衣裳
-func _head(x: float, y: float, z: float, k: float, hair: String, top: Color, skin := Color("#eebf9c")) -> void:
+## 一张脸：照相馆的样片、理发馆的发型画、影院的大海报（画大了 lift 也放大，几层才不打架）。face 不画五官，只有脸、头发、衣裳
+func _head(x: float, y: float, z: float, k: float, hair: String, top: Color, skin := Color("#eebf9c"), lift := 1.0) -> void:
 	var ink := Color("#33292c")
 	var disc := func(cx: float, cy: float, rx: float, ry: float, dz: float, col: Color, a0 := 0.0, a1 := TAU - 0.42) -> void:
-		prism(arc(cx, cy, rx, ry, 12, a0, a1), z + dz, z + dz + 0.0015, col, Transform3D.IDENTITY, "flat")
+		prism(arc(cx, cy, rx, ry, 12, a0, a1), z + dz * lift, z + (dz + 0.0015) * lift, col, Transform3D.IDENTITY, "flat")
 	disc.call(x, y - k * 2.15, k * 1.55, k * 1.35, 0.001, top, 0.0, PI)      # 肩膀
-	bx("flat", x - k * 0.30, x + k * 0.30, y - k * 1.3, y - k * 0.6, z + 0.002, z + 0.0035, skin.darkened(0.1))
+	bx("flat", x - k * 0.30, x + k * 0.30, y - k * 1.3, y - k * 0.6, z + 0.002 * lift, z + 0.0035 * lift, skin.darkened(0.1))
 	match hair:
 		"bob": disc.call(x, y + k * 0.05, k * 1.12, k * 1.20, 0.001, ink)
 		"braids":
@@ -496,7 +496,7 @@ func _head(x: float, y: float, z: float, k: float, hair: String, top: Color, ski
 	disc.call(x, y + k * 0.30, k * 0.90, k * 0.82, 0.006, ink, 0.12, PI - 0.12)
 	if hair == "cap":
 		disc.call(x, y + k * 0.42, k * 1.02, k * 0.66, 0.008, Color("#5f7a5a"), 0.0, PI)
-		bx("flat", x - k * 1.02, x + k * 1.02, y + k * 0.32, y + k * 0.48, z + 0.009, z + 0.0105, Color("#4a6248"))
+		bx("flat", x - k * 1.02, x + k * 1.02, y + k * 0.32, y + k * 0.48, z + 0.009 * lift, z + 0.0105 * lift, Color("#4a6248"))
 	for s: float in [-1.0, 1.0]:
 		disc.call(x + s * k * 0.30, y - k * 0.10, k * 0.075, k * 0.10, 0.0075, ink)
 		disc.call(x + s * k * 0.46, y - k * 0.36, k * 0.16, k * 0.09, 0.0075, Color("#e88f86"))
@@ -661,19 +661,21 @@ func _mouths() -> void:
 			at(Vector3(half - 0.22, 0, 0.34), 0.0, func() -> void: _guide(names[to], names[area])))
 
 
-## 蓝搪瓷的路牌：一根铁管，字和朝前的箭头，顶上一盏小灯。背面写着回头是哪儿
+## 蓝搪瓷的路牌：一根铁管，竖着一条，字从上往下念，底下一个朝前的箭头，顶上一盏小灯。背面写着回头是哪儿。
+## 竖着窄：人刚从口子进来，镜头贴着这根杆子过，横着的牌子会把头一眼挡掉一角
 func _guide(text: String, back: String) -> void:
-	pole(Vector3.ZERO, 0.035, 2.95, Color("#5f6f6c"), 0.035, 8)
+	pole(Vector3.ZERO, 0.035, 3.30, Color("#5f6f6c"), 0.035, 8)
+	var tall := 0.27 * maxi(text.length(), back.length()) + 0.52
 	for s: float in [1.0, -1.0]:
 		var say := text if s > 0.0 else back
-		var w := 0.28 * maxi(text.length(), back.length()) + 0.62
-		at(Vector3(-w * 0.5 + 0.10, 2.48, 0.05 * s), 0.0 if s > 0.0 else PI, func() -> void:
-			bx("enamel", -w * 0.5, w * 0.5, -0.22, 0.22, 0.0, 0.03, Color("#f4f1e6"))
-			bx("enamel", -w * 0.5 + 0.025, w * 0.5 - 0.025, -0.195, 0.195, 0.03, 0.036, Color("#2f5f9e"))
-			words(say, Vector3(-0.20, 0.0, 0.045), 0.0058, Color("#f4f1e6"), 45.0)
-			prism([Vector2(w * 0.5 - 0.44, 0.0), Vector2(w * 0.5 - 0.28, 0.15), Vector2(w * 0.5 - 0.12, 0.0)], 0.036, 0.041, Color("#f4f1e6"), Transform3D.IDENTITY, "flat")
-			bx("flat", w * 0.5 - 0.325, w * 0.5 - 0.235, -0.14, 0.02, 0.036, 0.041, Color("#f4f1e6")))
-	_lamp_shade(Vector3(0, 2.92, 0.0), 0.0)
+		at(Vector3(0, 3.16 - tall * 0.5, 0.04 * s), 0.0 if s > 0.0 else PI, func() -> void:
+			bx("enamel", -0.21, 0.21, -tall * 0.5, tall * 0.5, 0.0, 0.03, Color("#f4f1e6"))
+			bx("enamel", -0.19, 0.19, -tall * 0.5 + 0.02, tall * 0.5 - 0.02, 0.03, 0.036, Color("#2f5f9e"))
+			words("\n".join(say.split("")), Vector3(0, 0.20, 0.045), 0.0052, Color("#f4f1e6"), 45.0).line_spacing = -6.0
+			var y := -tall * 0.5 + 0.10
+			prism([Vector2(-0.13, y + 0.14), Vector2(0.0, y + 0.28), Vector2(0.13, y + 0.14)], 0.036, 0.041, Color("#f4f1e6"), Transform3D.IDENTITY, "flat")
+			bx("flat", -0.04, 0.04, y, y + 0.16, 0.036, 0.041, Color("#f4f1e6")))
+	_lamp_shade(Vector3(0, 3.24, 0.0), 0.0)
 
 
 ## 垂柳，四面都垂：to 树梢往哪边探（引擎的 x、z，米）。clear 底下留多高不扫脸
@@ -731,3 +733,124 @@ func _strand(st: SurfaceTool, q: Vector3, ln: float, face_: float) -> void:
 		for k in [0, 2, 1, 0, 3, 2]:
 			st.set_uv(uv[k])
 			st.add_vertex(frame * ([c - w - v, c + w - v, c + w + v, c - w + v][k] as Vector3))
+
+
+## 整面墙的画，四米六乘一米九，贴墙摆：0 河上的铁桥和燕子，1 一片向日葵，2 月亮底下屋顶上的猫，3 纸飞机飞过城，4 一列穿过田野的火车
+func _painted(kind: int, k := 1.0) -> void:
+	at(Vector3.ZERO, 0.0, func() -> void:
+		var flat := func(poly: Array, lift: int, col: Color) -> void:
+			prism(poly.map(func(q: Vector2) -> Vector2: return Vector2(q.x * k, 0.42 + (q.y + 0.95) * k)), 0.014 + lift * 0.003, 0.016 + lift * 0.003, col, Transform3D.IDENTITY, "flat")
+		var box2 := func(x0: float, x1: float, y0: float, y1: float, lift: int, col: Color) -> void:
+			flat.call([Vector2(x0, y0), Vector2(x1, y0), Vector2(x1, y1), Vector2(x0, y1)], lift, col)
+		var dot := func(x: float, y: float, rad: float, lift: int, col: Color) -> void:
+			flat.call(arc(x, y, rad, rad, 16, 0.0, TAU - 0.38), lift, col)
+		var hill := func(x0: float, x1: float, y: float, h: float, lift: int, col: Color) -> void:
+			var poly: Array = [Vector2(x0, -0.95)]
+			for q in 11:
+				poly.append(Vector2(lerpf(x0, x1, q / 10.0), y + h * sin(PI * q / 10.0)))
+			poly.append(Vector2(x1, -0.95))
+			flat.call(poly, lift, col)
+		bx("lime", -2.4 * k, 2.4 * k, 0.32, 0.42 + 2.0 * k, 0.0, 0.012)
+		box2.call(-2.3, 2.3, -0.95, 0.95, 0, [Color("#f2c79a"), Color("#a9d2dc"), Color("#33456e"), Color("#bfe0df"), Color("#f0d9a0")][kind])
+		match kind:
+			0:
+				dot.call(-1.2, 0.30, 0.36, 1, Color("#e8643c"))
+				for q in 5:
+					box2.call(-2.3 + q * 0.95, -1.55 + q * 0.95, -0.22, [0.10, 0.28, 0.02, 0.22, 0.12][q], 1, Color("#c98a78") if q % 2 else Color("#b5766e"))
+				box2.call(-2.3, 2.3, -0.95, -0.20, 2, Color("#3f8f9c"))
+				for q in 6:
+					box2.call(-2.0 + q * 0.72, -1.5 + q * 0.72, -0.72 + 0.14 * (q % 3), -0.69 + 0.14 * (q % 3), 3, Color("#a9d8d8"))
+				box2.call(-2.3, 2.3, -0.26, -0.16, 4, Color("#2f5f5a"))
+				box2.call(-2.3, 2.3, 0.34, 0.40, 4, Color("#2f5f5a"))
+				for q in 8:
+					var x := -2.3 + q * 0.575
+					flat.call([Vector2(x, -0.2), Vector2(x + 0.06, -0.2), Vector2(x + 0.34, 0.36), Vector2(x + 0.28, 0.36)], 5, Color("#2f5f5a"))
+					flat.call([Vector2(x + 0.52, -0.2), Vector2(x + 0.58, -0.2), Vector2(x + 0.34, 0.36), Vector2(x + 0.28, 0.36)], 5, Color("#2f5f5a"))
+				for q: Array in [[0.5, 0.66], [1.1, 0.78], [1.6, 0.58]]:
+					flat.call([Vector2(q[0] - 0.22, q[1] + 0.10), Vector2(q[0], q[1] - 0.03), Vector2(q[0] + 0.22, q[1] + 0.10), Vector2(q[0], q[1] + 0.05)], 6, Color("#2b2a33"))
+			1:
+				hill.call(-2.3, 2.3, -0.5, 0.35, 1, Color("#8fbf8a"))
+				for q in 9:
+					var x := -2.0 + q * 0.5
+					var y: float = [0.20, -0.08, 0.34, 0.05, 0.42, -0.02, 0.28, 0.08, 0.36][q]
+					box2.call(x - 0.025, x + 0.025, -0.95, y, 2, Color("#4f8a58"))
+					flat.call([Vector2(x, y - 0.5), Vector2(x + 0.2, y - 0.38), Vector2(x + 0.02, y - 0.62)], 3, Color("#5fa066"))
+					for e in 9:
+						var a := TAU * e / 9.0
+						dot.call(x + cos(a) * 0.19, y + sin(a) * 0.19, 0.075, 4, Color("#f2b53a") if e % 2 else Color("#f6c95a"))
+					dot.call(x, y, 0.135, 5, Color("#7a4a30"))
+			2:
+				dot.call(1.25, 0.38, 0.40, 1, Color("#f6e2a0"))
+				for q in 12:
+					dot.call(-2.1 + fmod(q * 1.37, 4.2), 0.15 + fmod(q * 0.53, 0.72), 0.022, 1, Color("#f6efd8"))
+				for q in 4:
+					var x := -2.3 + q * 1.15
+					var y: float = [-0.35, -0.15, -0.42, -0.22][q]
+					box2.call(x + 0.1, x + 1.05, -0.95, y, 2 + q % 2, [Color("#5b5480"), Color("#6b5f8a"), Color("#4e5a86"), Color("#64608f")][q])
+					flat.call([Vector2(x, y), Vector2(x + 1.15, y), Vector2(x + 0.9, y + 0.26), Vector2(x + 0.25, y + 0.26)], 4, Color("#3a3558"))
+					box2.call(x + 0.3, x + 0.5, y - 0.38, y - 0.14, 5, Color("#f2b84a"))
+					box2.call(x + 0.66, x + 0.86, y - 0.38, y - 0.14, 5, Color("#f2b84a") if q % 2 else Color("#39406a"))
+				var c := Vector2(-0.6, 0.11)
+				flat.call(arc(c.x, c.y + 0.16, 0.15, 0.20, 12, 0.0, TAU - 0.5), 6, Color("#23202a"))
+				dot.call(c.x, c.y + 0.42, 0.11, 6, Color("#23202a"))
+				for s: float in [-1.0, 1.0]:
+					flat.call([Vector2(c.x + s * 0.10, c.y + 0.46), Vector2(c.x + s * 0.09, c.y + 0.62), Vector2(c.x + s * 0.01, c.y + 0.51)], 6, Color("#23202a"))
+				flat.call([Vector2(c.x + 0.10, c.y), Vector2(c.x + 0.44, c.y - 0.02), Vector2(c.x + 0.46, c.y + 0.10), Vector2(c.x + 0.40, c.y + 0.04), Vector2(c.x + 0.10, c.y + 0.06)], 6, Color("#23202a"))
+			3:
+				for q in 8:
+					var h: float = [0.5, 0.8, 0.35, 0.65, 0.95, 0.45, 0.72, 0.55][q]
+					box2.call(-2.3 + q * 0.58, -1.76 + q * 0.58, -0.95, -0.95 + h, 1 + q % 2, [Color("#e7a07a"), Color("#d9776a"), Color("#f0c27a"), Color("#8fb8a0")][q % 4])
+					for e in int(h / 0.22):
+						box2.call(-2.18 + q * 0.58, -2.04 + q * 0.58, -0.86 + e * 0.22, -0.75 + e * 0.22, 4, Color("#f8f1de"))
+				for q: Array in [[-1.5, 0.35, 0.40], [-0.3, 0.62, 0.30], [0.75, 0.38, 0.46], [1.75, 0.66, 0.26]]:
+					var x: float = q[0]
+					var y: float = q[1]
+					var s: float = q[2]
+					flat.call([Vector2(x - s, y + s * 0.35), Vector2(x + s, y), Vector2(x - s * 0.55, y + s * 0.02)], 5, Color("#ffffff"))
+					flat.call([Vector2(x - s * 0.55, y + s * 0.02), Vector2(x + s, y), Vector2(x - s * 0.5, y - s * 0.34)], 6, Color("#d5e3e6"))
+					for e in 3:
+						box2.call(x - s - 0.22 - e * 0.16, x - s - 0.12 - e * 0.16, y + s * 0.3, y + s * 0.3 + 0.02, 5, Color("#ffffff"))
+			4:
+				hill.call(-2.3, 0.6, -0.15, 0.38, 1, Color("#9cc08a"))
+				hill.call(-0.6, 2.3, -0.20, 0.30, 2, Color("#7fae86"))
+				for q in 5:
+					box2.call(-2.3 + q * 0.92, -1.84 + q * 0.92, -0.95, -0.50, 3, Color("#e6b450"))
+					box2.call(-1.84 + q * 0.92, -1.38 + q * 0.92, -0.95, -0.50, 3, Color("#cfa043"))
+				box2.call(-2.3, 2.3, -0.50, -0.44, 4, Color("#4a464e"))
+				for q in 5:
+					var x := -2.1 + q * 0.82
+					box2.call(x, x + 0.76, -0.38, 0.02, 5, Color("#3f7d5a"))
+					box2.call(x, x + 0.76, -0.18, -0.14, 6, Color("#f0c95a"))
+					for e in 3:
+						box2.call(x + 0.10 + e * 0.22, x + 0.24 + e * 0.22, -0.10, 0.0, 6, Color("#fff3d0"))
+					for s: float in [0.16, 0.60]:
+						dot.call(x + s, -0.42, 0.06, 6, Color("#2b2a33"))
+				dot.call(1.7, 0.55, 0.22, 1, Color("#e8643c"))
+		bx("wood", -2.44 * k, 2.44 * k, 0.28, 0.34, 0.0, 0.05))
+
+
+## 横在巷口的铁拱，一字一个圆牌，当中吊一盏灯。w 两根柱子隔多远
+func _lane_arch(text: String, w: float, col: Color, h := 2.9) -> void:
+	var half := w * 0.5
+	for s: float in [-half, half]:
+		pole(Vector3(s, 0, 0), 0.06, h, col, 0.06, 8)
+		ell(Vector3(s, h + 0.06, 0), Vector3.ONE * 0.10, col, 8, 6, "enamel")
+		solid(s - 0.1, s + 0.1, -0.1, 0.1, h)
+	for up: float in [0.0, 0.52]:
+		var bow: Array = []
+		for k in 13:
+			var u := k / 12.0
+			bow.append(Vector3(lerpf(-half, half, u), h + up * 0.55 + sin(PI * u) * (0.42 + up * 0.55), 0))
+		rod(bow, 0.032, col, 5)
+	var n := text.length()
+	for k in n:
+		var x := (k - (n - 1) * 0.5) * minf(0.62, (w - 0.9) / maxf(1.0, n))
+		var y := h + 0.14 + cos(x / half * PI * 0.5) * 0.56
+		for face_: float in [0.0, PI]:
+			at(Vector3(x if face_ == 0.0 else x, y, 0), face_, func() -> void:
+				_disc("flat", Vector3(0, 0, 0.04), 0.235, Color("#f6efdc"), 18)
+				_disc("flat", Vector3(0, 0, 0.036), 0.265, col, 18)
+				words(text[k] if face_ == 0.0 else text[n - 1 - k], Vector3(0, 0, 0.05), 0.0066, Color("#b3342c"), 50.0))
+	rod([Vector3(0, h + 0.42, 0), Vector3(0, h + 0.10, 0)], 0.012, IRON, 4)
+	ell(Vector3(0, h, 0), Vector3.ONE * 0.11, Color("#ffe9b8"), 10, 8, "lamp")
+	halo(Vector3(0, h, 0.1), 0.9, Color(1.0, 0.78, 0.46), 0.7)

@@ -14,14 +14,23 @@ const KITS := {
 	"worker": [[["towel"], ""], [["cuffs"], ""]],
 	"man": [[[], ""], [["specs"], ""], [[], "#3A302C"]],
 }
+## 「现在」（2010 年以后）的：草帽、毛巾、套袖收起来，换成耳机；老爷子的棒球帽缝在衣服那一份里
+const KITS_NOW := {
+	"uncle": [[["specs"], ""], [[], "#6A6664"]],
+	"granny": [[["armband"], ""], [[], "#8C8683"], [["specs"], ""], [["fan"], ""]],
+	"aunt": [[[], ""], [[], "#5A3A30"]],
+	"man": [[["cans"], ""], [["specs"], ""], [[], ""], [["collar"], ""]],
+	"woman": [[["collar"], ""], [[], ""], [["cans"], ""]],
+	"grandpa": [[[], ""], [["fan"], ""], [[], "#8E8A8A"]],
+}
 const WARM := ["straw", "fan", "towel"]      ## 天冷了不戴的
 const SEEN := {"specs": 9.0, "straw": 22.0, "cap": 22.0}      ## 多远以外不画，没写的 16 米
 
 
 ## n：街上同一个模子的第几位
-static func dress(f: Node3D, kind: String, n: int, season: String) -> void:
+static func dress(f: Node3D, kind: String, n: int, season: String, now := false) -> void:
 	f.look["street"] = true
-	var rows: Array = KITS.get(kind, [])
+	var rows: Array = (KITS_NOW if now else KITS).get(kind, [])
 	if rows.is_empty() or f.muscles == null:
 		return
 	var row: Array = rows[n % rows.size()]
@@ -112,6 +121,32 @@ static func _wear(f: Node3D, what: String) -> void:
 				_far(c, 16.0)
 			n.free()
 			return
+		"cans":
+			# 头戴的耳机：一道梁从头顶绕过去，两个圆罩子扣在耳朵上，罩在头发外头
+			(f.j.head as Node3D).add_child(n)
+			n.position = Vector3(hc[0], hc[1], hc[2]) * k
+			var skin: Color = CANS[int(float(f._seed) * 7.0) % CANS.size()]
+			var half: float = 1.15 * r
+			var arc := PackedVector3Array()
+			for i in 13:
+				var a := PI * i / 12.0
+				arc.append(Vector3(cos(a) * half, sin(a) * 1.30 * r - 0.10 * r, -0.06 * r))
+			f._mesh(n, Kit.tube(arc, 0.062 * r, 6), f._toon(skin))
+			for sg: float in [1.0, -1.0]:
+				f._mesh(n, Kit.ellipsoid(Vector3(0.15, 0.36, 0.30) * r, 12, 8), f._toon(skin), Vector3(sg * (half + 0.02 * r), -0.16 * r, 0.0))
+				f._mesh(n, Kit.ellipsoid(Vector3(0.13, 0.30, 0.25) * r, 10, 6), f._toon(skin.darkened(0.45)), Vector3(sg * (half - 0.09 * r), -0.16 * r, 0.0))
+		"collar":
+			# 摘下来挂在脖子上的耳机，两个罩子搁在锁骨跟前
+			(f.j.chest as Node3D).add_child(n)
+			var nape: Vector3 = (f.j.neck as Node3D).position
+			var tint: Color = CANS[int(float(f._seed) * 7.0 + 1.0) % CANS.size()]
+			var loop := PackedVector3Array()
+			for i in 11:
+				var a := lerpf(-0.30, PI + 0.30, i / 10.0)
+				loop.append(nape + Vector3(cos(a) * 0.056, 0.016 - 0.020 * (1.0 - sin(a)), 0.012 - sin(a) * 0.058) * H)
+			f._mesh(n, Kit.tube(loop, 0.0042 * H, 6), f._toon(tint))
+			for sg: float in [1.0, -1.0]:
+				f._mesh(n, Kit.ellipsoid(Vector3(0.016, 0.019, 0.010) * H, 12, 8), f._toon(tint), nape + Vector3(sg * 0.050, -0.018, 0.052) * H, Vector3(-0.5, sg * 0.5, 0))
 		"armband":
 			(f.j.sh_l as Node3D).add_child(n)
 			var down: Vector3 = (f.j.el_l as Node3D).position
@@ -124,6 +159,8 @@ static func _wear(f: Node3D, what: String) -> void:
 	f._layers(n)
 	_far(n, float(SEEN.get(what, 16.0)))
 
+
+const CANS := [Color("#8C93A0"), Color("#E9E6DE"), Color("#C98A6A"), Color("#6E86A8")]
 
 ## 一条扁的布：沿着 pts 走，宽面朝外（背着 mid），half 半宽，thick 半厚
 static func _ribbon(pts: Array, mid: Vector3, half: float, thick: float) -> ArrayMesh:

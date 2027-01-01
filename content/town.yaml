@@ -4,6 +4,7 @@
 #   at      在城图哪儿（米，x 往东 y 往北）。h 离地多高（房顶上写）。seat 坐得下人的：[x, y, 坐面多高, 朝哪（角度，朝北 0 朝东 90）]
 #   spots   对着旧图里哪几个点位，头一个当代表：老规则（听得见、作品上记的地方）认它
 #   does    在这儿能一直做下去的：爱好的 id（content/pursuits），点一下就一直做
+#   ways    点名在这儿做的做法（比赛、去礼堂唱这些，老地图上的点位城里没有）：做法的 id
 #   work    在这儿上班：行当的 id。hires 来这儿能问招不招人
 #   acts    顺手做一回的老行动（map.yaml 的 actions），做什么涨什么都照那边
 #   home    谁家：住这几张图的人，这扇门就是自己家（吃、睡、洗、屋里的东西都在这儿）
@@ -454,6 +455,13 @@ things:
         requires: { maxAge: 14 }
         says: [咚咚的，里头没几封。, 把耳朵贴上去，铁皮晒得烫。]
         gives: { mood: 3 }
+      - id: tn_mail_time
+        act: 看几点开箱
+        like: board_read
+        sec: 3
+        requires: { minAge: 15 }
+        says: [下午四点那趟，已经开过了。, 开箱的牌子换了新的，字还是老样子。, 投信口的漆磨掉了一圈，露着铁。]
+        gives: { mind: 0.03, mood: 3 }
 
   - id: tw_lane_bench
     name: 9 号门口的长凳
@@ -551,6 +559,7 @@ things:
     at: [-42.0, 51.2]
     spots: [alley_rope, school_yard, middle_yard]
     does: [football, pingpong, badminton]
+    ways: [sp_pp_district, sp_bd_district]
     work: [coach]
     acts: [hopscotch]
     deeds:
@@ -583,6 +592,14 @@ things:
     place: lane_end
     at: [-40.9, 50.0]
     deeds:
+      - id: tn_ladder_half
+        act: 爬上去半截
+        like: balcony
+        sec: 4
+        requires: { notFlags: [tn_ladder] }
+        says: [够着了墙头，够不着房顶。, 第三档断了，脚在半空里找了找。, 从这儿看得见隔壁院子晾的衣裳。]
+        gives: { body: 0.04, mood: 4, energy: -2 }
+        two: { says: 一个在上头探，一个在底下扶着梯子腿。, close: 1 }
       - id: tn_ladder_fix
         act: 钉两根梯子档
         like: side_fix
@@ -1334,6 +1351,7 @@ things:
     at: [20.9, 18.5]
     spots: [tea_seat, tea_stage, pavilion_choir, fair_bench, fair_booth]
     does: [huqin, sing, chess, dance, guitar, piano]
+    ways: [mu_hq_record]
     work: [stage]
     hires: [stage]
     acts: [listen, perform, tea_box, tea_runner, learn_music_tea, kid_listen, side_music]
@@ -1472,6 +1490,7 @@ things:
     at: [5.2, -4.0]
     spots: [river_bridge, river_rail]
     does: [huqin, photo, read, run]
+    ways: [mu_sg_stall]
     work: [build, haul]
     hires: [build]
     acts: [rail_talk, night_shift]
@@ -1765,6 +1784,7 @@ things:
     at: [-57.0, -34.7]
     spots: [square_dance, square_ground, palace_piano, alley_night, arcade_pad, alley_rope, corner_mei, radio_mic]
     does: [dance, piano, sing]
+    ways: [mu_sg_hallbig]
     work: [stage]
     acts: [learn_music, square_dance, piano, club_campus]
     deeds:
@@ -1936,6 +1956,7 @@ things:
     at: [-66.9, -44.0]
     spots: [middle_yard, school_yard, compound_table, garden_path, away_field]
     does: [basketball, football, run, badminton, pingpong]
+    ways: [sp_pp_city, sp_bd_city]
     work: [coach, teach]
     hires: [coach]
     acts: [ball, laps]

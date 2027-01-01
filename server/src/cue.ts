@@ -4,7 +4,7 @@
 //   need      亮着的锁：对不上，看得见，按钮灰着，写「吉他 3 级」（cueLack）
 //
 // 两块写法一模一样；一块里写几样，就得样样都对。判断只读局面，不掷骰子，不改东西。
-// 人在哪个地点（where / been）由 cuePlace 说了算：现在是旧图上的 zone，走路版接进来以后换成按米数对的地点。
+// 人在哪个地点（where / been）由 cuePlace 说了算：能走的城里按米数认（town.ts 的 townAt），横版是旧图上的 zone。
 
 /** 一个人身上能问的。ta / both / either 里头也只认这几样 */
 interface CueWho {
@@ -68,7 +68,7 @@ function cueDist(s: LifeState, c: Content): "in" | "out" | null {
 /** 这个人这会儿在哪个地点 */
 function cuePlace(s: LifeState, c: Content, role: Role): string | null {
   var a = s.world && s.world.actors[role];
-  return a ? worldZoneAt(c, a.x, a.y) : null;
+  return !a ? null : a.c ? townAt(c, a.c[0], a.c[1], a.c[2]) : worldZoneAt(c, a.x, a.y);
 }
 
 /** 现在是哪个年代：80 / 90 / 0 / 10 / 20 / 30，和街景六套对着 */

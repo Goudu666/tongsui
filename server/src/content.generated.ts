@@ -160424,7 +160424,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "5dea785b9444",
+ "version": "918853a53d97",
  "drama": {
   "recall": {
    "letter": {
@@ -292987,6 +292987,24 @@ var CONTENT: Content = {
       "requires": {
        "maxAge": 14
       }
+     },
+     {
+      "id": "tn_mail_time",
+      "act": "看几点开箱",
+      "like": "board_read",
+      "sec": 3,
+      "says": [
+       "下午四点那趟，已经开过了。",
+       "开箱的牌子换了新的，字还是老样子。",
+       "投信口的漆磨掉了一圈，露着铁。"
+      ],
+      "gives": {
+       "mind": 0.03,
+       "mood": 3
+      },
+      "requires": {
+       "minAge": 15
+      }
      }
     ]
    },
@@ -293372,6 +293390,10 @@ var CONTENT: Content = {
        }
       }
      }
+    ],
+    "ways": [
+     "sp_pp_district",
+     "sp_bd_district"
     ]
    },
    {
@@ -293389,6 +293411,31 @@ var CONTENT: Content = {
     "hires": [],
     "acts": [],
     "deeds": [
+     {
+      "id": "tn_ladder_half",
+      "act": "爬上去半截",
+      "like": "balcony",
+      "sec": 4,
+      "says": [
+       "够着了墙头，够不着房顶。",
+       "第三档断了，脚在半空里找了找。",
+       "从这儿看得见隔壁院子晾的衣裳。"
+      ],
+      "gives": {
+       "body": 0.04,
+       "mood": 4,
+       "energy": -2
+      },
+      "requires": {
+       "notFlags": [
+        "tn_ladder"
+       ]
+      },
+      "two": {
+       "says": "一个在上头探，一个在底下扶着梯子腿。",
+       "close": 1
+      }
+     },
      {
       "id": "tn_ladder_fix",
       "act": "钉两根梯子档",
@@ -295769,6 +295816,9 @@ var CONTENT: Content = {
        }
       ]
      }
+    ],
+    "ways": [
+     "mu_hq_record"
     ]
    },
    {
@@ -296257,6 +296307,9 @@ var CONTENT: Content = {
       },
       "lack": "铁又粗又滑，抱不住。体魄长到六十五再来。"
      }
+    ],
+    "ways": [
+     "mu_sg_stall"
     ]
    },
    {
@@ -297120,6 +297173,9 @@ var CONTENT: Content = {
        "close": 2
       }
      }
+    ],
+    "ways": [
+     "mu_sg_hallbig"
     ]
    },
    {
@@ -297633,6 +297689,10 @@ var CONTENT: Content = {
        "mood": 4
       }
      }
+    ],
+    "ways": [
+     "sp_pp_city",
+     "sp_bd_city"
     ]
    }
   ],

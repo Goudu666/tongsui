@@ -1,14 +1,14 @@
 // content/town.yaml、content/town.places.json 的校验（build-content.mjs 调）。写法见 town.yaml 头上和 docs/TOWN_DEEDS.md
 import { checkNeed } from "./cue-check.mjs";
 
-const THING = ["id", "name", "place", "at", "h", "seat", "spots", "does", "work", "hires", "acts", "home", "deeds"];
+const THING = ["id", "name", "place", "at", "h", "seat", "spots", "does", "ways", "work", "hires", "acts", "home", "deeds"];
 const DEED = ["id", "act", "like", "sec", "whose", "when", "seasons", "requires", "need", "lack", "again", "says", "gives", "best", "nth", "two", "mark"];
 const GIVES = { body: [0, 0.3], mind: [0, 0.3], charm: [0, 0.3], mood: [-5, 20], hunger: [-10, 30], energy: [-10, 15], money: [-3, 3], close: [0, 3], xp: null, flags: null };
 const len = (t) => [...String(t ?? "")].length;
 
 export function readTown({ raw, places, map, pursuits, folk, produced, consume, errors, checkKeys }) {
   const err = (at, t) => errors.push(`town.yaml#${at}: ${t}`);
-  const spots = new Set(map.spots.map((s) => s.id)), acts = new Set(map.actions.map((a) => a.id)), jobs = new Set(pursuits.filter((p) => p.line === "work").map((p) => p.id)), hobbies = new Set(pursuits.map((p) => p.id));
+  const spots = new Set(map.spots.map((s) => s.id)), acts = new Set(map.actions.map((a) => a.id)), jobs = new Set(pursuits.filter((p) => p.line === "work").map((p) => p.id)), hobbies = new Set(pursuits.map((p) => p.id)), wayIds = new Set(pursuits.flatMap((p) => p.ways.map((w) => w.id)));
   const scenes = new Set(map.scenes.map((s) => s.id)), where = new Map(places.地点.map((p) => [p.id, p]));
   const ids = new Set(), deedIds = new Set((raw.things ?? []).flatMap((t) => (t.deeds ?? []).map((d) => d.id)));
   const known = { err: (t) => errors.push(t), flag: (at, f) => consume(f, at), places: new Set(where.keys()), ids: deedIds, picks: new Set(), skills: hobbies, folks: new Set(folk.map((f) => f.id)) };
@@ -34,7 +34,7 @@ export function readTown({ raw, places, map, pursuits, folk, produced, consume, 
     say(`${at}.name`, t.name, 10);
     if (!where.has(t.place)) err(at, `没有这个地点 ${t.place}`);
     if (!(Array.isArray(t.at) && t.at.length === 2)) err(at, "at 写 [x, y]");
-    all(at, "spots", t.spots, spots); all(at, "does", t.does, hobbies); all(at, "work", t.work, jobs); all(at, "hires", t.hires, jobs); all(at, "acts", t.acts, acts); all(at, "home", t.home, scenes);
+    all(at, "spots", t.spots, spots); all(at, "does", t.does, hobbies); all(at, "ways", t.ways, wayIds); all(at, "work", t.work, jobs); all(at, "hires", t.hires, jobs); all(at, "acts", t.acts, acts); all(at, "home", t.home, scenes);
     const deeds = (t.deeds ?? []).map((d) => {
       const on = d.id ?? `${at}.?`;
       checkKeys(`town.yaml#${on}`, d, DEED);
@@ -67,6 +67,7 @@ export function readTown({ raw, places, map, pursuits, folk, produced, consume, 
     const out = { id: at, name: t.name, place: t.place, at: t.at, h: t.h ?? 0, spots: t.spots ?? [], does: t.does ?? [], work: t.work ?? [], hires: t.hires ?? [], acts: t.acts ?? [], deeds };
     if (t.seat) out.seat = t.seat;
     if (t.home) out.home = t.home;
+    if (t.ways) out.ways = t.ways;
     return out;
   });
   if (deedIds.size !== things.reduce((n, t) => n + t.deeds.length, 0)) errors.push("town.yaml: 有两件事 id 重了");

@@ -3,7 +3,7 @@ extends SceneTree
 ##   godot --headless --path client -s res://tests/unit_metro.gd
 
 const Metro := preload("res://scripts/metro3d/metro3d.gd")
-const Mouth := preload("res://scripts/metro3d/metro_mouth.gd")
+const Mouth := preload("res://scripts/town3d/metro_mouth.gd")
 const Walker := preload("res://scripts/walk/walker.gd")
 const Air := preload("res://scripts/town3d/town_air3d.gd")
 const TownSound := preload("res://scripts/audio/town_sound.gd")

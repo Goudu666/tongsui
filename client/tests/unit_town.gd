@@ -17,6 +17,26 @@ func check(ok: bool, what: String) -> void:
 		print("✗ ", what)
 
 
+## 街坊站的地方：在这一块里，两位不叠着，不站在墙里、家具里
+func _folk(id: String) -> void:
+	var town := Town.new()
+	town.area = id
+	root.add_child(town)
+	town.build_town("summer")
+	var all := Folk.who(id)
+	check(not all.is_empty(), "%s 一位街坊也没有" % id)
+	for i in all.size():
+		var p := Vector2(all[i][3][0], all[i][3][1])
+		check((Town.plan(id)["框"] as Rect2).grow(2.0).has_point(p), "%s 第 %d 位站到块外头去了" % [id, i])
+		for q: Array in all.slice(i + 1):
+			check(p.distance_to(Vector2(q[3][0], q[3][1])) > 0.6, "%s 第 %d 位和别人叠着" % [id, i])
+		for one: Dictionary in town.P0["楼"]:      # 掏空了的铺子里头能站人
+			if not town.hollow().has(one["名"]) and str(one["名"]) != "茶社":
+				var box := PackedVector2Array((one["外框"] as Array).map(func(q: Array) -> Vector2: return Vector2(q[0], q[1])))
+				check(not Geometry2D.is_point_in_polygon(p, box), "%s 第 %d 位站到%s里头去了" % [id, i, one["名"]])
+	town.free()
+
+
 ## 这一串脚本共用一个命名空间：后一份的函数和前一份同名，前一份会被悄悄顶掉。只有底子里留着给人改的、或者喊了 super 的才许同名
 func _names() -> void:
 	var base := ["town_kit.gd", "town_house.gd", "town_base.gd", "town_bits.gd"]
@@ -62,6 +82,8 @@ func _initialize() -> void:
 	root.add_child(crowd)
 	crowd.settle("winter")
 	check(crowd.people.size() == Folk.WHO.size(), "街坊没到齐")
+	for id: String in Town.MINE:
+		_folk(id)
 	var near: Node3D = crowd.people[0]
 	crowd.walk_to(0.1, near.position)
 	check(near.visible, "走到跟前，人该在")

@@ -163426,7 +163426,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "8163161a0de4",
+ "version": "5d8557c1fc7f",
  "drama": {
   "recall": {
    "letter": {
@@ -273114,7 +273114,7 @@ var CONTENT: Content = {
     "r": 3,
     "at": "out",
     "b": "xuexiao",
-    "laid": false
+    "laid": true
    },
    {
     "id": "nook_left",
@@ -273124,7 +273124,7 @@ var CONTENT: Content = {
     "r": 1.45,
     "at": "in",
     "b": "xuexiao",
-    "laid": false
+    "laid": true
    },
    {
     "id": "nook_right",
@@ -273134,7 +273134,7 @@ var CONTENT: Content = {
     "r": 1.45,
     "at": "in",
     "b": "xuexiao",
-    "laid": false
+    "laid": true
    },
    {
     "id": "school",
@@ -273144,7 +273144,7 @@ var CONTENT: Content = {
     "r": 5,
     "at": "out",
     "b": "xuexiao",
-    "laid": false
+    "laid": true
    },
    {
     "id": "yard",
@@ -273154,7 +273154,7 @@ var CONTENT: Content = {
     "r": 11,
     "at": "out",
     "b": "xuexiao",
-    "laid": false
+    "laid": true
    },
    {
     "id": "classroom",
@@ -273164,7 +273164,7 @@ var CONTENT: Content = {
     "r": 3.25,
     "at": "in",
     "b": "xuexiao",
-    "laid": false
+    "laid": true
    },
    {
     "id": "stationery",
@@ -273174,7 +273174,7 @@ var CONTENT: Content = {
     "r": 4,
     "at": "out",
     "b": "xuexiao",
-    "laid": false
+    "laid": true
    },
    {
     "id": "comic",
@@ -273184,7 +273184,7 @@ var CONTENT: Content = {
     "r": 4,
     "at": "out",
     "b": "xuexiao",
-    "laid": false
+    "laid": true
    },
    {
     "id": "own_left",
@@ -273194,7 +273194,7 @@ var CONTENT: Content = {
     "r": 2.3,
     "at": "in",
     "b": "xuexiao",
-    "laid": false
+    "laid": true
    },
    {
     "id": "own_lane",
@@ -273204,7 +273204,7 @@ var CONTENT: Content = {
     "r": 2,
     "at": "out",
     "b": "xuexiao",
-    "laid": false
+    "laid": true
    },
    {
     "id": "own_right",
@@ -273214,7 +273214,7 @@ var CONTENT: Content = {
     "r": 2.3,
     "at": "in",
     "b": "xuexiao",
-    "laid": false
+    "laid": true
    },
    {
     "id": "rent_books",
@@ -273224,7 +273224,7 @@ var CONTENT: Content = {
     "r": 3,
     "at": "out",
     "b": "xuexiao",
-    "laid": false
+    "laid": true
    },
    {
     "id": "bank_e",
@@ -273234,7 +273234,7 @@ var CONTENT: Content = {
     "r": 5,
     "at": "out",
     "b": "zhongxin",
-    "laid": false
+    "laid": true
    },
    {
     "id": "bridge",
@@ -273394,7 +273394,7 @@ var CONTENT: Content = {
     "r": 7,
     "at": "out",
     "b": "zhongxin",
-    "laid": false
+    "laid": true
    },
    {
     "id": "cinema_in",
@@ -273404,7 +273404,7 @@ var CONTENT: Content = {
     "r": 6,
     "at": "in",
     "b": "zhongxin",
-    "laid": false
+    "laid": true
    },
    {
     "id": "clock_sq",
@@ -273414,7 +273414,7 @@ var CONTENT: Content = {
     "r": 10,
     "at": "out",
     "b": "zhongxin",
-    "laid": false
+    "laid": true
    },
    {
     "id": "lib_steps",
@@ -273424,7 +273424,7 @@ var CONTENT: Content = {
     "r": 5,
     "at": "out",
     "b": "zhongxin",
-    "laid": false
+    "laid": true
    },
    {
     "id": "lib_room",
@@ -273434,7 +273434,7 @@ var CONTENT: Content = {
     "r": 6,
     "at": "in",
     "b": "zhongxin",
-    "laid": false
+    "laid": true
    },
    {
     "id": "back_st",
@@ -273444,7 +273444,7 @@ var CONTENT: Content = {
     "r": 7,
     "at": "out",
     "b": "zhongxin",
-    "laid": false
+    "laid": true
    },
    {
     "id": "middle_front",
@@ -273454,7 +273454,7 @@ var CONTENT: Content = {
     "r": 5,
     "at": "out",
     "b": "xuexiao",
-    "laid": false
+    "laid": true
    },
    {
     "id": "middle_field",
@@ -273464,7 +273464,7 @@ var CONTENT: Content = {
     "r": 11,
     "at": "out",
     "b": "xuexiao",
-    "laid": false
+    "laid": true
    },
    {
     "id": "middle_class",
@@ -273474,7 +273474,7 @@ var CONTENT: Content = {
     "r": 3.5,
     "at": "in",
     "b": "xuexiao",
-    "laid": false
+    "laid": true
    },
    {
     "id": "radio_room",
@@ -273484,7 +273484,7 @@ var CONTENT: Content = {
     "r": 1.75,
     "at": "in",
     "b": "xuexiao",
-    "laid": false
+    "laid": true
    },
    {
     "id": "shed",
@@ -273494,7 +273494,7 @@ var CONTENT: Content = {
     "r": 4,
     "at": "out",
     "b": "xuexiao",
-    "laid": false
+    "laid": true
    },
    {
     "id": "arcade_door",
@@ -273504,7 +273504,7 @@ var CONTENT: Content = {
     "r": 5,
     "at": "out",
     "b": "xuexiao",
-    "laid": false
+    "laid": true
    },
    {
     "id": "arcade_hall",
@@ -273514,7 +273514,7 @@ var CONTENT: Content = {
     "r": 3,
     "at": "in",
     "b": "xuexiao",
-    "laid": false
+    "laid": true
    },
    {
     "id": "arcade_net",
@@ -273524,7 +273524,7 @@ var CONTENT: Content = {
     "r": 2.75,
     "at": "in",
     "b": "xuexiao",
-    "laid": false
+    "laid": true
    },
    {
     "id": "music_shop",
@@ -273534,7 +273534,7 @@ var CONTENT: Content = {
     "r": 4,
     "at": "out",
     "b": "xuexiao",
-    "laid": false
+    "laid": true
    },
    {
     "id": "diner",
@@ -273544,7 +273544,7 @@ var CONTENT: Content = {
     "r": 4,
     "at": "out",
     "b": "xuexiao",
-    "laid": false
+    "laid": true
    },
    {
     "id": "junk",
@@ -273554,7 +273554,7 @@ var CONTENT: Content = {
     "r": 4,
     "at": "out",
     "b": "xuexiao",
-    "laid": false
+    "laid": true
    },
    {
     "id": "factory",
@@ -273564,7 +273564,7 @@ var CONTENT: Content = {
     "r": 6,
     "at": "out",
     "b": "laochang",
-    "laid": false
+    "laid": true
    },
    {
     "id": "workshop",
@@ -273574,7 +273574,7 @@ var CONTENT: Content = {
     "r": 8.5,
     "at": "in",
     "b": "laochang",
-    "laid": false
+    "laid": true
    },
    {
     "id": "office",
@@ -273584,7 +273584,7 @@ var CONTENT: Content = {
     "r": 5,
     "at": "in",
     "b": "laochang",
-    "laid": false
+    "laid": true
    },
    {
     "id": "tongzi_yard",
@@ -273594,7 +273594,7 @@ var CONTENT: Content = {
     "r": 8,
     "at": "out",
     "b": "laochang",
-    "laid": false
+    "laid": true
    },
    {
     "id": "tongzi_stair",
@@ -273604,7 +273604,7 @@ var CONTENT: Content = {
     "r": 2,
     "at": "in",
     "b": "laochang",
-    "laid": false
+    "laid": true
    },
    {
     "id": "tongzi_hall",
@@ -273614,7 +273614,7 @@ var CONTENT: Content = {
     "r": 1.2,
     "at": "in",
     "b": "laochang",
-    "laid": false
+    "laid": true
    },
    {
     "id": "tongzi_qing",
@@ -273624,7 +273624,7 @@ var CONTENT: Content = {
     "r": 2,
     "at": "in",
     "b": "laochang",
-    "laid": false
+    "laid": true
    },
    {
     "id": "tongzi_mei",
@@ -273634,7 +273634,7 @@ var CONTENT: Content = {
     "r": 2,
     "at": "in",
     "b": "laochang",
-    "laid": false
+    "laid": true
    },
    {
     "id": "station_sq",
@@ -273644,7 +273644,7 @@ var CONTENT: Content = {
     "r": 8,
     "at": "out",
     "b": "laochang",
-    "laid": false
+    "laid": true
    },
    {
     "id": "station_hall",
@@ -273654,7 +273654,7 @@ var CONTENT: Content = {
     "r": 4.5,
     "at": "in",
     "b": "laochang",
-    "laid": false
+    "laid": true
    },
    {
     "id": "platform",
@@ -273664,7 +273664,7 @@ var CONTENT: Content = {
     "r": 8,
     "at": "out",
     "b": "laochang",
-    "laid": false
+    "laid": true
    },
    {
     "id": "store_front",
@@ -273674,7 +273674,7 @@ var CONTENT: Content = {
     "r": 6,
     "at": "out",
     "b": "zhongxin",
-    "laid": false
+    "laid": true
    },
    {
     "id": "store_hall",
@@ -273684,7 +273684,7 @@ var CONTENT: Content = {
     "r": 7,
     "at": "in",
     "b": "zhongxin",
-    "laid": false
+    "laid": true
    },
    {
     "id": "store_ice",
@@ -273694,7 +273694,7 @@ var CONTENT: Content = {
     "r": 3.5,
     "at": "in",
     "b": "zhongxin",
-    "laid": false
+    "laid": true
    },
    {
     "id": "rink",
@@ -273704,7 +273704,7 @@ var CONTENT: Content = {
     "r": 4,
     "at": "in",
     "b": "zhongxin",
-    "laid": false
+    "laid": true
    },
    {
     "id": "mall",
@@ -273714,7 +273714,7 @@ var CONTENT: Content = {
     "r": 3.75,
     "at": "in",
     "b": "zhongxin",
-    "laid": false
+    "laid": true
    },
    {
     "id": "tower_office",
@@ -273724,7 +273724,7 @@ var CONTENT: Content = {
     "r": 3,
     "at": "in",
     "b": "dayuan",
-    "laid": false
+    "laid": true
    },
    {
     "id": "night_food",
@@ -273734,7 +273734,7 @@ var CONTENT: Content = {
     "r": 5,
     "at": "out",
     "b": "dayuan",
-    "laid": false
+    "laid": true
    },
    {
     "id": "post",
@@ -273744,7 +273744,7 @@ var CONTENT: Content = {
     "r": 4,
     "at": "out",
     "b": "dayuan",
-    "laid": false
+    "laid": true
    },
    {
     "id": "lobby",
@@ -273754,7 +273754,7 @@ var CONTENT: Content = {
     "r": 4.5,
     "at": "in",
     "b": "dayuan",
-    "laid": false
+    "laid": true
    },
    {
     "id": "ward_hall",
@@ -273764,7 +273764,7 @@ var CONTENT: Content = {
     "r": 1.3,
     "at": "in",
     "b": "dayuan",
-    "laid": false
+    "laid": true
    },
    {
     "id": "ward",
@@ -273774,7 +273774,7 @@ var CONTENT: Content = {
     "r": 3,
     "at": "in",
     "b": "dayuan",
-    "laid": false
+    "laid": true
    },
    {
     "id": "compound_gate",
@@ -273784,7 +273784,7 @@ var CONTENT: Content = {
     "r": 4,
     "at": "out",
     "b": "dayuan",
-    "laid": false
+    "laid": true
    },
    {
     "id": "compound_yard",
@@ -273794,7 +273794,7 @@ var CONTENT: Content = {
     "r": 9,
     "at": "out",
     "b": "dayuan",
-    "laid": false
+    "laid": true
    },
    {
     "id": "compound_qing",
@@ -273804,7 +273804,7 @@ var CONTENT: Content = {
     "r": 3,
     "at": "in",
     "b": "dayuan",
-    "laid": false
+    "laid": true
    },
    {
     "id": "compound_mei",
@@ -273814,7 +273814,7 @@ var CONTENT: Content = {
     "r": 3,
     "at": "in",
     "b": "dayuan",
-    "laid": false
+    "laid": true
    },
    {
     "id": "hotel_door",
@@ -273824,7 +273824,7 @@ var CONTENT: Content = {
     "r": 5,
     "at": "out",
     "b": "zhongxin",
-    "laid": false
+    "laid": true
    },
    {
     "id": "hotel_hall",
@@ -273834,7 +273834,7 @@ var CONTENT: Content = {
     "r": 2.75,
     "at": "in",
     "b": "zhongxin",
-    "laid": false
+    "laid": true
    },
    {
     "id": "hotel_kitchen",
@@ -273844,7 +273844,7 @@ var CONTENT: Content = {
     "r": 1.7,
     "at": "in",
     "b": "zhongxin",
-    "laid": false
+    "laid": true
    },
    {
     "id": "park_gate",
@@ -274094,7 +274094,7 @@ var CONTENT: Content = {
     "r": 3,
     "at": "out",
     "b": "xuexiao",
-    "laid": false
+    "laid": true
    },
    {
     "id": "garden",
@@ -274144,7 +274144,7 @@ var CONTENT: Content = {
     "r": 9.5,
     "at": "out",
     "b": "dayuan",
-    "laid": false
+    "laid": true
    },
    {
     "id": "tower_front",
@@ -274154,7 +274154,7 @@ var CONTENT: Content = {
     "r": 5,
     "at": "out",
     "b": "dayuan",
-    "laid": false
+    "laid": true
    }
   ],
   "things": [
@@ -282943,8 +282943,8 @@ var CONTENT: Content = {
     "name": "操场上的旗杆",
     "place": "yard",
     "at": [
-     45,
-     50.5
+     50.2,
+     44
     ],
     "h": 0,
     "spots": [
@@ -283029,8 +283029,8 @@ var CONTENT: Content = {
     "name": "沙坑边的单杠",
     "place": "yard",
     "at": [
-     51.5,
-     44.5
+     31.2,
+     42.7
     ],
     "h": 0,
     "spots": [],
@@ -283364,7 +283364,7 @@ var CONTENT: Content = {
     "name": "掉漆的篮球架",
     "place": "middle_field",
     "at": [
-     99,
+     101.6,
      36
     ],
     "h": 0,

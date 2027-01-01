@@ -27,6 +27,7 @@ function pair(age = 8, ready = true) {
   stand(r, 1000, 1100);
   return { r, qa, ma, say: (p, b) => r.loop([r.msg(p, OP.WALK, b)]), told: (p) => r.to(p, OP.WALK).map((x) => x.data), errs: (p) => r.to(p, OP.ERROR).map((x) => x.data.message) };
 }
+G("cueRoom = function () { return false; }"); // 这一份不看由头
 const quiet = (s) => { s.world.fate = { mirror: null, qing: null, mei: null }; s.world.off = { qing: true, mei: true }; };
 const street = C.map.scenes.find((x) => x.id === "street"), Y = street.floors[street.floors.length - 1];
 function stand(r, x1, x2, y = Y) { const w = r.life().world; Object.assign(w.actors.qing, { x: x1, y, action: null, asleep: false }); Object.assign(w.actors.mei, { x: x2, y, action: null, asleep: false }); }

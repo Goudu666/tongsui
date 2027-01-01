@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 通关机器人：两个「人」从配对、投胎一直玩到这一世走完，走的是真房间（room.ts 的 matchLoop，一秒十跳），
 // 发的是客户端会发的消息（MOVE 一跳一步地走过去、EXIT 换图、ACT、PASS、CHOOSE），所以量出来的是「真人大概要玩多久」。
-// 用来找：卡死（一段过不去）、空转（一段又一段没事可做）、主线断档（很久碰不上一件主线）、报错（服务器回 ERROR）。
+// 用来找：卡死（一段过不去）、空转（一段又一段没事可做）、报错（服务器回 ERROR）。
 //
 // 用法：npm run server:build && node tools/playthrough.mjs [几世，默认 3] [--seed=1] [--json=out.json] [--life=life.json] [--quiet]
 //   PERSONA=careful|casual  careful：照着纸带上的「下一件事」走、能搭伴就搭伴；casual：一半时候随便逛、常常「就这么过」
@@ -10,12 +10,12 @@
 //   AUTO=1|2                定了心思就让日子自己走（docs/FOCUS.md），碰上事才动手；2 是一天里头自己插手一段。
 //                           （写成参数是 --auto，等于 AUTO=1）
 //   FOCUS=study             AUTO 时两个人的心思：写 id 是一辈子都定这一样（到时候摆不出来就挑别的），写 study:body 是青、梅各定各的；不写就看着下一道关和自己的兴致挑
-//   --check                 当测试用（server 的 npm test 最后跑一世）：卡住、服务器回 ERROR、房间报错、主线少于 21 件、再来一世进不了投胎都算失败
+//   --check                 当测试用（server 的 npm test 最后跑一世）：卡住、服务器回 ERROR、房间报错、一世碰上的由头少于 5 件、再来一世进不了投胎都算失败
 //   --seed=N                 第一世的种子（往后每世加一）。同一个种子两回跑出来是同一辈子：机器人掷的、这一世的 life.rng、
 //                           还有服务器里直接掷 Math.random 的（出生那颗种子）都按它来，红了可以照着重放
 //
 // 「人」的手速（真人看字、想、点）按 THINK 表算进现实时间，走路按服务器的步速一跳一跳地走。
-// 打出来的报告：每章用了多少现实分钟、每天几段是空转的、主线每件在哪一天、是走过去碰上的还是章末躲不过的，
+// 打出来的报告：每章用了多少现实分钟、每天几段是空转的、由头每件在哪一天，
 // 第一个钟头里过到了几岁、遇到了几件事。
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -28,7 +28,7 @@ const LIFE_OUT = (args.find((a) => a.startsWith("--life=")) || "").slice(7); // 
 const FROM = (args.find((a) => a.startsWith("--from=")) || "").slice(7); // 接着上一世投胎：--life 存下来的那一份（tools/twice.mjs 用它连着走两世）
 const JSON_OUT = (args.find((a) => a.startsWith("--json=")) || "").slice(7);
 const QUIET = args.includes("--quiet");
-const CHECK = args.includes("--check"); // 当测试用：卡住、服务器回错、房间出错、主线没走完、再来一世进不了投胎，就退出码 1
+const CHECK = args.includes("--check"); // 当测试用：卡住、服务器回错、房间出错、由头太少、再来一世进不了投胎，就退出码 1
 const PERSONA = process.env.PERSONA || "careful";
 // 成家和下一代的校准（tools/sprint.mjs --kids）：KIDS=push 二十八岁两个人各有一个孩子、认真的人孩子那道关最近时押孩子；
 // KIDS=none 一样有孩子，但从不带孩子（纸带上孩子那道关最近时也顾自己）
@@ -57,29 +57,24 @@ function snapGoals(s) {
 const OP = G("OP");
 const TICK = 10; // 一秒十跳（main.ts TICK_RATE）
 const WALK = 360 * 0.95; // 一秒走多少（world.ts WALK_SPEED，略慢一点，别撞限速）
-const SLOTS = ["morning", "am", "pm", "evening", "night"];
 const SLOT_ZH = ["早上", "上午", "下午", "傍晚", "晚上"];
 /** 真人手速（秒）：定一段干什么、读一件事、读关口、看一天的结算 */
 const THINK = { slot: 3, quick: 1.2, event: 4, perChar: 1 / 9, milestone: 12, dayEnd: 3, roll: 8, once: 2, duo: 40,
   // 亲口告诉 TA（docs/TELL.md）：看完自己的分再挑怎么说、走过去、挑怎么接、看纸打开
   tellHow: 9, tellWalk: 3, tellTake: 5, tellRead: 6 };
 
-const actionOf = new Map(C.map.actions.map((a) => [a.id, a]));
 const sceneOf = new Map(C.map.scenes.map((s) => [s.id, s]));
 const zoneOf = new Map(C.map.zones.map((z) => [z.id, z]));
 const evOf = (id) => G("lifeFindEvent")(C, id);
-const storyOf = (id) => G("storyFindEvent")(C, id);
-// 同一件主线可能在两个人身上各走一遍。日志保留两次，统计进度和通关校验都按章、节去重。
-const storyBeatsSeen = (story) => new Set(story.map((x) => x.chapter + "-" + x.beat));
-const storyTotal = C.story.chapters.reduce((n, _, i) => n + G("storyBeats")(C, i + 1).length, 0);
+/** 由头（docs/CUES.md）：走到那儿、条件够才碰得上的事 */
+const cueOf = (id) => { const e = evOf(id); return e && e.cue ? e : null; };
+const cueTotal = C.events.filter((e) => e.cue).length;
 
 let rngState = SEED0 * 7919 + 13;
 const rand = () => { rngState = (rngState * 1103515245 + 12345) % 2147483648; return rngState / 2147483648; };
 const pick = (list) => list[Math.floor(rand() * list.length)];
 
 // ---------- 走路：出口连成的图上找最近的路（每层地面是一个点，走出口不花时间） ----------
-
-function sceneAt(y) { return C.map.scenes.find((s) => s.index === Math.floor(y / C.map.stride)); }
 
 /** 从 (x, y) 走到 (tx, ty) 的下一步：同一层就直接走；不同层就先走到路上第一个出口。返回 { x, exit } */
 function route(s, role, x, y, tx, ty) {
@@ -176,35 +171,23 @@ function decide(s, P, partnerPlan) {
   let reach = null;
   const far = (x, y) => (reach ||= G("palReach")(s, C, role, a))(x, y); // 用到了才量
   const age = G("lifeTimeAt")(s.turn).age;
-  // 1. 纸带上的下一件事：在这一段就去那张图
-  const ids = [w.fate.mirror, w.fate[role]].filter(Boolean);
-  for (const id of ids) {
-    const st = storyOf(id);
-    if (!st || w.done.includes(id)) continue;
-    if (SLOTS.indexOf(st.slot) === w.slot && (PERSONA === "careful" || rand() < 0.6)) {
-      if (sceneAt(a.y).id === st.scene) return { pass: true, why: "story-wait", scene: st.scene };
-      const sc = sceneOf.get(st.scene);
-      const tgt = C.map.spots.find((sp) => sp.scene === st.scene && !zoneOf.get(sp.zone).owner) || { at: [sc.width / 2, sc.floors[sc.floors.length - 1]] };
-      return { walkTo: tgt.at, why: "story", scene: st.scene };
-    }
-  }
   // 2. 日程
   const d = G("worldDutyOpen")(s, C, role);
   if (d && w.slot >= G("worldDutySlots")(d)[0]) {
     const sp = C.map.spots.find((x) => x.id === d.spot);
     return { spot: sp, act: { id: "duty", label: d.label }, why: "duty" };
   }
-  // 2.5 地图上飘着的提示（命运今天准备的事，走近了才知道是什么）：认真的人会过去看看，一段只去一回
+  // 2.5 地图上飘着的字（命运今天准备的事、够条件的由头）：认真的人会过去看看，一段只去一回
   if (PERSONA === "careful" || rand() < 0.3) {
-    for (const id of [w.fate.mirror, w.fate[role]]) {
-      if (!id || w.done.includes(id) || storyOf(id)) continue;
-      const fe = evOf(id);
-      if (!fe.where || !fe.hint || P.tried.has(id + ":" + w.slot)) continue;
-      const z = zoneOf.get(fe.where);
+    const seen = [w.fate.mirror, w.fate[role]].filter((id) => id && !w.done.includes(id) && evOf(id).where && evOf(id).hint).map((id) => [evOf(id), evOf(id).where])
+      .concat(G("cueHints")(s, C).filter((h) => !h.lack && (!h.role || h.role === role)).map((h) => [h.ev, h.zone.id]));
+    for (const [fe, where] of seen) {
+      if (P.tried.has(fe.id + ":" + w.slot)) continue;
+      const z = zoneOf.get(where);
       if (G("birthZoneShut")(s, z, role)) continue;
       if (G("worldSceneLock")(s, C, sceneOf.get(z.scene), role)) continue;
       if (fe.when && !(fe.when[0] < G("SLOTS")[w.slot][1] && fe.when[1] > G("SLOTS")[w.slot][0])) continue;
-      P.tried.add(id + ":" + w.slot);
+      P.tried.add(fe.id + ":" + w.slot);
       const sc = sceneOf.get(z.scene);
       return { walkTo: [z.span[0] + (z.span[1] - z.span[0]) / 2, sc.floors[z.floor]], why: "hint", scene: z.id, linger: true };
     }
@@ -230,15 +213,12 @@ function decide(s, P, partnerPlan) {
       if (cls.length && rand() < 0.85) return { ...nearest(cls, far), why: "learn:" + h.id };
     }
   }
-  // 纸带上写着今天傍晚、夜里还有一件主线：认真的人省着点劲，别白天把自己累趴下，也别睡到半道睡过去
-  const later = PERSONA === "careful" ? Math.max(-1, ...ids.map((id) => (storyOf(id) && !w.done.includes(id) ? SLOTS.indexOf(storyOf(id).slot) : -1))) - w.slot : 0;
-  if (later <= 0 && (w.slot === 4 || (p.needs.energy < 15 && !process.env.NIGHT_ONLY))) {
+  if (w.slot === 4 || (p.needs.energy < 15 && !process.env.NIGHT_ONLY)) {
     const o = nearest(spotsFor(s, role, (act) => act.sleep), far);
     if (o) return { ...o, why: "sleep" };
   }
   // 4. 空下来的时间
-  const spare = later > 0 ? (p.needs.energy - 20) / later : Infinity;
-  const free = spotsFor(s, role, (act) => !act.duty && !act.sleep && !act.quick && act.money >= -Math.max(0, p.money) && -(act.needs.energy || 0) <= spare);
+  const free = spotsFor(s, role, (act) => !act.duty && !act.sleep && !act.quick && act.money >= -Math.max(0, p.money));
   if (!free.length) return { pass: true, why: "nothing" };
   if (PERSONA === "casual" && rand() < 0.35) return { pass: true, why: "lazy" };
   // 对门定了的事，能一起就一起（真人会看对门的牌子）
@@ -316,8 +296,8 @@ function playLife(seed) {
   const players = { qing: makePlayer("qing", qa), mei: makePlayer("mei", ma) };
 
   const rep = {
-    seed, persona: PERSONA, ticks: 0, stroll: { t: 0, same: 0, near: 0, solo: 0, duo: 0 }, pull: { offered: 0 }, pullSeen: [], days: [], story: [], noWay: new Set(), errors: {}, stalls: [], stuck: [], events: { story: 0, milestone: 0, mirror: 0, solo: 0, check: 0 },
-    firstHour: null, beats: [], tells: [], gapMax: { sec: 0 }, gaps: [], hintMismatch: [], chapters: {}, together: 0, forced: 0, end: null, families: {},
+    seed, persona: PERSONA, ticks: 0, stroll: { t: 0, same: 0, near: 0, solo: 0, duo: 0 }, pull: { offered: 0 }, pullSeen: [], days: [], cues: [], errors: {}, stalls: [], stuck: [], events: { cue: 0, milestone: 0, mirror: 0, solo: 0, check: 0 },
+    firstHour: null, beats: [], tells: [], gapMax: { sec: 0 }, gaps: [], hintMismatch: [], chapters: {}, together: 0, end: null, families: {},
   };
   const seconds = () => rep.ticks / TICK;
   rep.kids = {};
@@ -495,13 +475,13 @@ function playLife(seed) {
     }
     if (t.kind === "half") { if (!t.point[r]) say({ point: rand() < 0.95 ? ev.ways[t.way].key : pick(ev.options).id }); return; }
     if (!t.point[r]) {
-      const ok = ev.options.filter((o) => G("talkMay")(s, ev, o.id));
+      const ok = ev.options.filter((o) => G("talkMay")(s, C, ev, o.id));
       say({ point: t.point[you] && rand() < 0.4 ? t.point[you] : pick(ok).id });
     } else if (t.point[you] && t.point[you] !== t.point[r]) say(rand() < 0.5 ? { give: true } : { fist: true });
   }
 
   let lastTurn = -1, dayStart = 0, daySlots = [], lastSlot = -1, slotStart = 0, lastEventAt = 0;
-  let curEvent = null, eventSince = 0, dayStory = [], prevEnergy = 0;
+  let curEvent = null, eventSince = 0, prevEnergy = 0;
   let lastSegs = {}; // 这一天各自做过的事（world.ts 的 segs，翻日子就清）
   let aside = null; // 没轮到的那个人打算说的一句
   if (OP.TELL) step(["qing", "mei"].map((r) => R.msg(players[r].presence, OP.TELL, { hi: true })));
@@ -518,11 +498,7 @@ function playLife(seed) {
     // 新的一天
     if (s.turn !== lastTurn) {
       if (lastTurn >= 0 && lastSlot >= 0) daySlots.push(curSlotRec());
-      if (lastTurn >= 0) rep.days.push({ ...(SNAP ? { snap: snapGoals(s) } : {}), ...dayTaps(), turn: lastTurn, endEnergy: prevEnergy, sec: seconds() - dayStart, slots: daySlots, storyMiss: dayStory.filter((id) => !rep.story.some((x) => x.id === id && x.turn === lastTurn)) });
-      dayStory = [w.fate.mirror, w.fate.qing, w.fate.mei].filter((id) => id && storyOf(id));
-      // 不住一处的人够不着的主线（docs/BIRTH.md 第四节：没有合适的变体，这一件就跳过去），通关检查不算它错过
-      const chap = s.persons && G("storyChapterAt")(C, t.age);
-      if (chap) G("storyBeatsOf")(s, C, chap).forEach((vs, k) => { if (!vs.length) rep.noWay.add(chap + "-" + (k + 1)); });
+      if (lastTurn >= 0) rep.days.push({ ...(SNAP ? { snap: snapGoals(s) } : {}), ...dayTaps(), turn: lastTurn, endEnergy: prevEnergy, sec: seconds() - dayStart, slots: daySlots });
       // 过了几个年纪各长成什么样（比较活法用，tools/focus.mjs）
       if ([36, 48, 60, 70].includes(s.turn)) rep.marks[s.turn] = Object.fromEntries(["qing", "mei"].filter((r) => s.persons[r].alive).map((r) => {
         const p = s.persons[r];
@@ -585,19 +561,17 @@ function playLife(seed) {
       if (curEvent !== peKey) {
         curEvent = peKey; eventSince = seconds();
         // 两个人一起经历的事占几成，照着这张单子数（tools/together.mjs）
-        rep.beats.push({ id: pe.eventId, kind: pe.kind, story: !!storyOf(pe.eventId), roles: [...pe.roles], alive: ["qing", "mei"].filter((r) => s.persons[r].alive).length, turn: s.turn, age: t.age, at: Math.round(seconds()), sec: 0 });
+        rep.beats.push({ id: pe.eventId, kind: pe.kind, cue: !!cueOf(pe.eventId), roles: [...pe.roles], alive: ["qing", "mei"].filter((r) => s.persons[r].alive).length, turn: s.turn, age: t.age, at: Math.round(seconds()), sec: 0 });
         const ev = evOf(pe.eventId);
-        const st = storyOf(pe.eventId);
-        const kind = pe.kind === "milestone" ? "milestone" : st ? "story" : pe.kind;
+        const st = cueOf(pe.eventId);
+        const kind = pe.kind === "milestone" ? "milestone" : st ? "cue" : pe.kind;
         rep.events[kind] = (rep.events[kind] || 0) + 1;
         const gap = seconds() - lastEventAt;
         if (gap > rep.gapMax.sec) rep.gapMax = { sec: Math.round(gap), turn: s.turn, age: t.age };
         if (gap > 180) rep.gaps.push({ sec: Math.round(gap), age: t.age });
         lastEventAt = seconds();
         if (st) {
-          const forced = !!pe.forced; // 硬塞的：被叫醒、撤下手上的事、被挪过去（人本来就在那儿的躲不过的不算）
-          if (forced) rep.forced++;
-          rep.story.push({ id: pe.eventId, chapter: st.chapter, beat: st.beat, turn: s.turn, age: t.age, slot: SLOT_ZH[w.slot], want: SLOT_ZH[SLOTS.indexOf(st.slot)], forced, atSec: Math.round(seconds()) });
+          rep.cues.push({ id: pe.eventId, kind: pe.kind, turn: s.turn, age: t.age, slot: SLOT_ZH[w.slot], atSec: Math.round(seconds()) });
         }
         const len = (ev.text || "").length + (ev.options || []).reduce((n, o) => n + (o.text || "").length, 0);
         for (const r of pe.roles) players[r].wait = Math.round((pe.kind === "milestone" ? THINK.milestone : THINK.event + len * THINK.perChar) * TICK);
@@ -707,7 +681,7 @@ function playLife(seed) {
       if (target) {
         const rt = route(s, r, a.x, a.y, target[0], target[1]);
         // 一个人赶路：TA 跟前（点牌子）、该去的地方（班上、主线、提示、床）在界面上点得到，点一下就到；自己溜达着找事做的照样走着去
-        if (OP.WALK && rt && rt.exit && !plan.went && !G("walkView")(R.state).lead && ["duty", "story", "hint", "sleep", "together"].includes(plan.why)) {
+        if (OP.WALK && rt && rt.exit && !plan.went && !G("walkView")(R.state).lead && ["duty", "hint", "sleep", "together"].includes(plan.why)) {
           // 点 TA 的牌子：认识了、TA 那儿进得去才点（TA 在自己家里，我没钥匙的进不去），不然直接去要做事的地方
           const b = w.actors[r === "qing" ? "mei" : "qing"];
           const reach = plan.why === "together" && s.persons[r].flags.includes("p_known") && b && route(s, r, a.x, a.y, b.x, b.y);
@@ -748,7 +722,7 @@ function playLife(seed) {
     // 第一个钟头
     if (!rep.firstHour && seconds() >= 3600) {
       const st = R.life();
-      rep.firstHour = { age: G("lifeTimeAt")(st.turn).label, turn: st.turn, story: storyBeatsSeen(rep.story).size, events: { ...rep.events } };
+      rep.firstHour = { age: G("lifeTimeAt")(st.turn).label, turn: st.turn, cues: rep.cues.length, events: { ...rep.events } };
     }
   }
   const s = R.life();
@@ -776,12 +750,11 @@ function playLife(seed) {
     const ch = G("storyChapterAt")(C, G("lifeTimeAt")(d.turn).age);
     rep.chapters[ch].sec += d.sec;
   }
-  rep.misses = rep.days.filter((d) => d.storyMiss && d.storyMiss.length).map((d) => ({ turn: d.turn, age: G("lifeTimeAt")(d.turn).label, miss: d.storyMiss.map((id) => id + "@" + storyOf(id).slot + "/" + storyOf(id).scene + "/" + storyOf(id).kind), slots: d.slots.map((x) => SLOT_ZH[x.slot] + ":" + x.did.qing + "|" + x.did.mei).join("  ") }));
   rep.faults = logger.lines.filter((l) => l[0] === "error").map((l) => l[1]).slice(0, 10);
-  // 两个人的随机事出在哪张图上（主线不算）：看写好的相遇有没有人碰得上
+  // 两个人的随机事出在哪张图上（由头不算）：看写好的相遇有没有人碰得上
   rep.meets = {};
   for (const e of s.log || []) {
-    if (e.kind !== "mirror" || storyOf(e.events.qing)) continue;
+    if (e.kind !== "mirror" || cueOf(e.events.qing)) continue;
     const where = evOf(e.events.qing).where;
     const at = where ? sceneOf.get(zoneOf.get(where).scene).name : "不挑地方";
     rep.meets[at] = (rep.meets[at] || 0) + 1;
@@ -818,9 +791,9 @@ for (let i = 0; i < LIVES; i++) {
   console.log(`\n=== 第 ${i + 1} 世（seed ${rep.seed}，${rep.persona}）：现实 ${fmt(total)}，${rep.days.length} 个日子，结局 ${JSON.stringify(rep.end)}，再来一世 → ${rep.again}`);
   console.log(`  人家：青 ${rep.families.qing}  梅 ${rep.families.mei}`);
   if (LEARN) console.log(`  本事：青 ${(rep.skills.qing || []).join(" ") || "—"}  梅 ${(rep.skills.mei || []).join(" ") || "—"}`);
-  console.log(`  事件：${JSON.stringify(rep.events)}  搭伴 ${rep.together} 回  主线 ${storyBeatsSeen(rep.story).size}/${storyTotal} 件（章末硬塞的 ${rep.forced} 件${rep.noWay.size ? `，住处够不着的 ${[...rep.noWay].join("、")}` : ""}）`);
+  console.log(`  事件：${JSON.stringify(rep.events)}  搭伴 ${rep.together} 回  由头 ${rep.cues.length} 件（一共写了 ${cueTotal} 件）`);
   console.log(`  随机碰上的：${Object.entries(rep.meets || {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join("、")}`);
-  if (rep.firstHour) console.log(`  第一个钟头：过到 ${rep.firstHour.age}（第 ${rep.firstHour.turn} 个日子），主线 ${rep.firstHour.story} 件，事件 ${JSON.stringify(rep.firstHour.events)}`);
+  if (rep.firstHour) console.log(`  第一个钟头：过到 ${rep.firstHour.age}（第 ${rep.firstHour.turn} 个日子），由头 ${rep.firstHour.cues} 件，事件 ${JSON.stringify(rep.firstHour.events)}`);
   for (const [ch, v] of Object.entries(rep.chapters)) console.log(`  第 ${ch} 章：${v.days} 个日子，${fmt(v.sec)}（一天 ${fmt(v.sec / v.days)}）${actsLine(rep.acts[ch])}`);
   const idle = rep.days.flatMap((d) => d.slots.flatMap((x) => Object.values(x.did))).reduce((m, k) => { const kk = String(k).split(":")[0]; m[kk] = (m[kk] || 0) + 1; return m; }, {});
   console.log(`  两件事之间最久 ${fmt(rep.gapMax.sec)}（${rep.gapMax.age} 岁）；超过三分钟没事的 ${rep.gaps.length} 回 ${rep.gaps.slice(0, 8).map((g) => g.age + "岁" + fmt(g.sec)).join(" ")}`);
@@ -832,8 +805,7 @@ for (let i = 0; i < LIVES; i++) {
   console.log(`  各阶段平均一天几段：${Object.entries(byStage).map(([k, v]) => k + " " + (v.reduce((a, b) => a + b, 0) / v.length).toFixed(1)).join("  ")}`);
   console.log(`  一天过了几段（1~5 段的日子数）：${hist.join(" / ")}；睡前的精力平均 ${Math.round(rep.days.reduce((n, d) => n + (d.endEnergy ?? 0), 0) / rep.days.length)}`);
   console.log(`  每段干了什么：${JSON.stringify(idle)}`);
-  for (const st of rep.story) console.log(`    ${st.chapter}-${st.beat} ${st.id.padEnd(18)} ${String(st.age).padStart(2)} 岁 ${st.slot}${st.slot !== st.want ? `（写的是${st.want}）` : ""}${st.forced ? " · 章末硬塞" : ""}  @${fmt(st.atSec)}`);
-  if (process.env.DEBUG) for (const m of rep.misses) console.log("  排上了没碰上", m.age, m.miss.join(","), "\n      ", m.slots);
+  for (const x of rep.cues) console.log(`    ${x.id.padEnd(20)} ${String(x.age).padStart(2)} 岁 ${x.slot} ${x.kind === "mirror" ? "两个人" : "自己"}  @${fmt(x.atSec)}`);
   if (Object.keys(rep.errors).length) console.log(`  服务器回的错：${JSON.stringify(rep.errors)}`);
   if (rep.stalls.length) console.log(`  卡住：${JSON.stringify(rep.stalls).slice(0, 1500)}`);
   if (rep.faults.length) console.log(`  房间报错：${rep.faults.join(" | ")}`);
@@ -841,7 +813,7 @@ for (let i = 0; i < LIVES; i++) {
 }
 if (JSON_OUT) writeFileSync(JSON_OUT, JSON.stringify(all, null, 1));
 const avg = all.reduce((n, r) => n + r.ticks / TICK, 0) / all.length;
-console.log(`\n${all.length} 世，平均现实 ${fmt(avg)}；卡住 ${all.reduce((n, r) => n + r.stalls.length, 0)} 回，干站着 ${all.reduce((n, r) => n + r.stuck.length, 0)} 回；主线平均 ${(all.reduce((n, r) => n + storyBeatsSeen(r.story).size, 0) / all.length).toFixed(1)}/${storyTotal}`);
+console.log(`\n${all.length} 世，平均现实 ${fmt(avg)}；卡住 ${all.reduce((n, r) => n + r.stalls.length, 0)} 回，干站着 ${all.reduce((n, r) => n + r.stuck.length, 0)} 回；由头一世平均碰上 ${(all.reduce((n, r) => n + r.cues.length, 0) / all.length).toFixed(1)} 件，一共写了 ${cueTotal} 件`);
 if (CHECK) {
   const bad = [];
   for (const r of all) {
@@ -850,25 +822,12 @@ if (CHECK) {
     if (Object.keys(r.errors).length) bad.push(`seed ${r.seed} 服务器回错：${JSON.stringify(r.errors)}`);
     if (r.faults.length) bad.push(`seed ${r.seed} 房间报错：${r.faults[0]}`);
     if (r.end.phase !== "ended") bad.push(`seed ${r.seed} 没走完：${JSON.stringify(r.end)}`);
-    const beats = storyBeatsSeen(r.story);
-    // 人走得早，排在那之后的主线（第七章 70 岁傍晚的长椅）本来就过不到：只数两个人里后走的那个还活着时排得上的
-    const lastAge = r.end.died ? Math.max(...Object.values(r.end.died)) : 999;
-    // 前三章躲不过（must）必须一件不少；成年以后的主线能错过（用户 12-01：不必按主线走），可这个通关玩家奔着主线去，最多错过 1 件（日子自己过的时候 2 件）
-    let want = 0, wantMust = 0, gotMust = 0;
-    C.story.chapters.forEach((ch, i) => {
-      const n = G("storyBeats")(C, i + 1).length;
-      for (let k = 0; k < n; k++) if (G("lifeTimeAt")(G("storyOpenTurn")(C, ch, k, n)).age <= lastAge) {
-        if (r.noWay.has(i + 1 + "-" + (k + 1)) && !beats.has(i + 1 + "-" + (k + 1))) continue;
-        want++;
-        if (ch.must) { wantMust++; if (beats.has(i + 1 + "-" + (k + 1))) gotMust++; }
-      }
-    });
-    if (gotMust < wantMust) bad.push(`seed ${r.seed} 躲不过的主线只走了 ${gotMust}/${wantMust} 件`);
-    if (beats.size < want - (AUTO ? 2 : 1)) bad.push(`seed ${r.seed} 主线只走了 ${beats.size}/${want} 件（后走的那个活到 ${lastAge}），错过太多`);
+    // 没有哪一件是非碰上不可的；可一辈子逛下来一件都没有，就是由头没露出来
+    if (r.cues.length < 5) bad.push(`seed ${r.seed} 一世只碰上 ${r.cues.length} 件由头`);
     if (AUTO && r.ticks / TICK > 115 * 60) bad.push(`seed ${r.seed} 一世 ${fmt(r.ticks / TICK)}，太长（docs/PACE.md）`);
     if (AUTO && r.pace.tight > 10) bad.push(`seed ${r.seed} 牌子挨着弹了 ${r.pace.tight} 回（docs/PACE.md）`);
     if (r.again !== "roll") bad.push(`seed ${r.seed} 再来一世没进投胎：${r.again}`);
   }
   if (bad.length) { console.error("✗ 通关：\n  " + bad.join("\n  ")); process.exit(1); }
-  console.log(`✓ 通关：${all.length} 世从配对玩到结局再到下一世投胎，没卡住、没报错，前三章主线一件不少、成年以后最多错过 ${AUTO ? 2 : 1} 件`);
+  console.log(`✓ 通关：${all.length} 世从配对玩到结局再到下一世投胎，没卡住、没报错，由头碰上碰不上都走得完`);
 }

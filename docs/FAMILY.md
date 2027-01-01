@@ -33,16 +33,12 @@
 
 ### 孩子的关口（content/events/kid_gates.yaml）
 
-milestone 加一个字段 `kidAge: n`：孩子快到这个岁数（提前两岁以内，`family.ts` 的 `KID_GATE_LEAD`）以后，爹妈的第一个「没有自己关口」的日子早上发生。中年一个日子三年，不提前的话十五岁的中考常落在孩子十八岁。孩子关口那天主线照排。只有有孩子的那个人过（两口子两个人一起过，可以共鸣）。
+milestone 加一个字段 `kidAge: n`：孩子快到这个岁数（提前两岁以内，`family.ts` 的 `KID_GATE_LEAD`）以后，爹妈的第一个「没有自己关口」的日子早上发生。中年一个日子三年，不提前的话十五岁的中考常落在孩子十八岁。只有有孩子的那个人过（两口子两个人一起过，可以共鸣）。
 
 - `score` 里用 `kid_mind` / `kid_body` / `kid_charm` 读孩子的属性，显示照百分制。
 - 选项打的标记落在爹妈身上，统一 `kid_` 开头（`kid_key_school`、`kid_uni` …），之后的事件、结局、传承读它。
 - 孩子的关口进纸带（lifeGoal），和自己的下一道关并排：一眼看出今天该押谁。
 - 关口：孩子 6 岁上小学、12 岁小升初、15 岁中考、18 岁高考。中老年一个日子是三年，所以基本一个日子一道。
-
-### 家里的默契事不让主线挤掉
-
-中年第五、六章几乎天天有一件没过的主线 mirror。命运那一格抽到的是成家这一块的 mirror（requires 看 `has_kid` / `p_married` / `p_confidant`），主线今天又不是章末非过不可的，先过家里的事，主线到章末强制补上（`world.ts` 的 `worldFamilyMirror`）。
 
 ### 家里看得见人（content/kin.yaml、client/scripts/world/kin.gd）
 

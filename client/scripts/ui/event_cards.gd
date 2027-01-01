@@ -130,8 +130,8 @@ func on_event_started(data: Dictionary) -> void:
 	m.WorkWords.fill(m.events_by_id, str(pe.eventId), pe.get("work"))
 	var ev: Dictionary = m.events_by_id.get(pe.eventId, {})
 	var mirror: bool = pe.kind == "mirror"
-	if (pe.kind == "milestone" or ev.has("chapter")) and m.world != null and m.world.stage3d != null:
-		m.world.stage3d.cine.beat()   # 主线、人生关口：卡后头的街和天慢慢压过来
+	if (pe.kind == "milestone" or (mirror and ev.has("cue"))) and m.world != null and m.world.stage3d != null:
+		m.world.stage3d.cine.beat()   # 关口、走过去碰上的两个人的事：卡后头的街和天慢慢压过来
 	_dealt = data
 	if pe.kind == "milestone":
 		_show_milestone(pe, ev, _dict(data.get("locks", pe.get("locks"))), _dict(data.get("pulls", pe.get("pulls"))), _dict(data.get("costs", pe.get("costs"))), _dict(data.get("hooks", pe.get("hooks"))), bool(data.get("tell", pe.get("tell", false))))
@@ -153,7 +153,7 @@ func on_event_started(data: Dictionary) -> void:
 		stage_pe.locks = data.get("locks", pe.get("locks"))
 		m.duo.show(stage_pe, ev)
 		return
-	# 主线的选项有门槛：家里给不了的那条不摆出来，积蓄不够的灰着写差多少（服务器在 locks 里说）
+	# 选项有门槛：家里给不了的那条不摆出来，积蓄不够的灰着写差多少（服务器在 locks 里说）
 	var my_locks: Dictionary = _dict(_dict(data.get("locks", pe.get("locks"))).get(m.my_role))
 	var opts: Array = story_options(ev, my_locks)
 	m._open_modal(m._options_width(opts.size()))

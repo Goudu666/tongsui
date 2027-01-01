@@ -83,11 +83,10 @@ function worldSceneAt(c: Content, y: number): Scene | null {
  * 这个人现在去不去得了这张图。unlock 顶上写的条件都要满足；any 里满足一条就行（河对岸：18 岁，或者 15 岁考上了市重点……）。
  * 今天要去这张图上报到的人（上学、上班）总去得了。去不了返回原因
  */
-function worldSceneLock(s: LifeState, c: Content, sc: Scene, role: Role, today?: { duty: Duty | null; story: string | null }): string | null {
+function worldSceneLock(s: LifeState, c: Content, sc: Scene, role: Role, today?: { duty: Duty | null }): string | null {
   // 今天事件的 goto 把他送来的（跟着家里出门、跟着对门去）：unlock 说不行也开着。早上排事的时候（today）还没出门，不算（outside.ts）
   if (!today && outsideSent(s, role, sc)) return null;
-  // 主线带着上门的那天开着；别的时候要认识了才进得了别人家（birth.ts）
-  if (sc.home) return (today ? today.story : storySceneToday(s, c, role)) === sc.id ? null : birthSceneLock(s, sc, role);
+  if (sc.home) return birthSceneLock(s, sc, role); // 要认识了才进得了别人家（birth.ts）
   if (sc.lodge) return worldLodged(s, c, role) || worldLodged(s, c, lifeOther(role)) ? null : "那院里没有你认识的人"; // 小院：住这儿的，和来串门的对门
   if (sc.trade) return ROLES.some(function (r) { var j = s.persons![r].job; return !!(j && j.shop); }) ? null : "还没有自己的店"; // 自己的店：开着店的，和来串门的 TA
   if (sc.trip) return OUTSIDE_TRIP_LOCK; // 海边、乡下：只有 goto 送得来
@@ -95,8 +94,6 @@ function worldSceneLock(s: LifeState, c: Content, sc: Scene, role: Role, today?:
   if (!u) return null;
   var duty = today ? today.duty : worldDuty(s, c, role);
   if (duty && lifeAt(lifeMapIndex(c).spots, duty.spot).scene === sc.id) return null;
-  // 主线今天在这张图上等着他：第一次自己过桥看灯，就是主线带过去的
-  if ((today ? today.story : storySceneToday(s, c, role)) === sc.id) return null;
   var age = lifeAgeAt(s.turn);
   var p = s.persons![role];
   var why = function (q: SceneUnlock): string | null {
@@ -294,12 +291,6 @@ function worldSlotReset(w: WorldState) {
 
 // ---------- 新的一天 ----------
 
-/** 成家这一块的默契事：两口子、两家孩子、知己的（worldStartDay 里先让它们，不被主线挤掉） */
-function worldFamilyMirror(ev: LifeEvent): boolean {
-  var f = (ev.requires && ev.requires.flags) || [];
-  return f.indexOf("has_kid") >= 0 || f.indexOf("p_married") >= 0 || f.indexOf("p_confidant") >= 0;
-}
-
 function worldStartDay(s: LifeState, c: Content) {
   eraSync(s, c); // 年代标记跟上今天的年份（正常过日子 eraTick 已经做了；跳着过的、修过的存档在这儿补上）
   homeSync(s, c, null); // 家里的东西也一样（home.ts）
@@ -324,25 +315,17 @@ function worldStartDay(s: LifeState, c: Content) {
   var did = againDid(s); // 上一世见过的老事少来（again.ts）
   var seen = lifeSeenIds(s);
   var fate: WorldState["fate"] = { mirror: null, qing: null, mei: null };
-  // 主线（story.ts）：今天排上的那一件占掉命运的那一格。先算它，不吃随机数。关口那天不排
   var msToday = lifeMilestoneAt(c, t.age);
   var msDue = !!msToday && ROLES.some(function (r) { return lifeMilestoneFor(msToday!, persons[r]) && !lifeSeenIds(s, r)[msToday!.id]; });
   // 孩子的关口（family.ts）：自己今天没有关口的日子，孩子到了岁数的那道今天过
-  // 主线照排（不当自己的关口那样让开）：中年一个日子三年，四道孩子的关口再占四天，第五章的三件就排不下了
   var kidGate = msDue ? null : kidGateToday(s, c);
-  var story = storyToday(s, c, t, msDue && !msToday!.withStory); // withStory 的关口（挑大梁）那天主线照排
-  var storyScene = function (r: Role): string | null {
-    var id = story[r] || story.mirror;
-    return id ? storyFindEvent(c, id)!.scene : null;
-  };
-  // 被主线顶替掉的旧事件不再进随机池
-  var replaced = storyReplaced(c);
+  // 一世的头一天只有一件：头一回碰上（cue_day.ts）。别的「由头」不排日子，人走到了、条件对上了才来
+  var first = cueFirst(s, c);
   // 事情出在哪张图上，那张图这个人得去得了：八岁的孩子遇不上少年宫走廊里的事（除非家里送去学琴），不然这一天命运准备的事白白落空
   var reach = function (e: LifeEvent, r: Role): boolean {
-    if (replaced[e.id]) return false;
     if (!e.where) return true;
     var z = lifeAt(lifeMapIndex(c).zones, e.where);
-    return !worldSceneLock(s, c, lifeAt(lifeMapIndex(c).scenes, z.scene), r, { duty: lifeTrack(c, persons[r], t.age).duty, story: storyScene(r) });
+    return !worldSceneLock(s, c, lifeAt(lifeMapIndex(c).scenes, z.scene), r, { duty: lifeTrack(c, persons[r], t.age).duty });
   };
   var kidAges: number[] = [];
   for (var ki = 0; ki < ROLES.length; ki++) { var ka0 = kidAgeFor(s, ROLES[ki]); if (ka0 !== null) kidAges.push(ka0); }
@@ -364,9 +347,9 @@ function worldStartDay(s: LifeState, c: Content) {
       fate.mirror = lifePickWeighted(s, mirrors, function (e) { return e.weight * againWeight(did, e.id) * (e.talk ? TALK_BOOST : 1) * promiseBoost(s, c, e.id) * sealedBoost(s, c, e.id); })!.id; // 拉了钩的那几件更容易来（promise.ts），上一世有没拆的字也是（sealed.ts）；都没有乘的是 1
     }
   }
-  // 一辈子只演一回的双人戏（duo.ts）：到了岁数、今天又没有主线和关口，就是今天
+  // 一辈子只演一回的双人戏（duo.ts）：到了岁数、今天又没有关口，就是今天
   // 「一二三」一个年纪保底一件（talk.ts），排在双人戏后头
-  if (!story.mirror && !msDue && !kidGate) fate.mirror = duoToday(s, c, t, seen) || (meetBoth && tandemToday(s, c, t, seen, meetBoth)) || fate.mirror;
+  if (!msDue && !kidGate) fate.mirror = duoToday(s, c, t, seen) || (meetBoth && tandemToday(s, c, t, seen, meetBoth)) || fate.mirror;
   var side = suits && !msDue && !kidGate ? talkToday(s, c, t, seen, suits) : null; // 多出来的一件：一人半句、猜拳定（talk.ts）
   if (side) fate.side = side;
   for (var j = 0; j < ROLES.length; j++) {
@@ -387,33 +370,32 @@ function worldStartDay(s: LifeState, c: Content) {
     var step = arcToday(s, c, role, mayMeet);
     if (step) { if (!fate.arc) fate.arc = {}; fate.arc[role] = step; }
     var solos = c.events.filter(function (e) { return !e.arc && !e.folk && mayMeet(e); });
-    // 六十岁以后五年才一个日子：两个人都在的那两三天，关口、主线已经够满，各自的小事让一让；对门走了以后的日子，每天必有一件，先说那几件跟 TA 有关的
+    // 六十岁以后五年才一个日子：只剩一个人的日子也不空着，每天必有一件
     var lone = t.stage === "old" && ctx.alone;
-    var chance = lone ? 1 : t.stage === "old" && msDue && story.mirror ? 0 : focusSolo(c, persons[role]);
+    var chance = lone ? 1 : focusSolo(c, persons[role]);
     if (solos.length > 0 && lifeRand(s) < chance) {
-      var pick = lifePickWeighted(s, solos, function (e) { return againWeight(did, e.id) * (lone && e.requires && e.requires.alone ? e.weight * 3 : e.weight) * (breathBacks(c, e) ? BREATH_BACK : 1); })!; // 收从前那一笔的先来（breath.ts）
+      var pick = lifePickWeighted(s, solos, function (e) { return againWeight(did, e.id) * e.weight * (breathBacks(c, e) ? BREATH_BACK : 1); })!; // 收从前那一笔的先来（breath.ts）
       // 满的日子，抽到的不一定留（breath.ts）。六十岁以后不减：五年才一个日子，减了那几件就一辈子轮不到
-      if (t.stage === "old" || breathKeep(s, c, story, msDue, fate, role, pick)) fate[role] = pick.id;
+      if (t.stage === "old" || breathKeep(s, c, msDue, fate, role, pick)) fate[role] = pick.id;
     }
     // 街坊朋友的事（folk.ts）：不多挤。谁都碰得上、也没下文的小事换成它；今天本来空着的，也来
     var held = fate[role] ? lifeFindEvent(c, fate[role]!) : null;
-    if (held ? !(held.requires.flags || []).length && !breathLeads(held) : breathCrowd(s, story, msDue, fate, role) <= FOLK_ROOM + (t.stage === "childhood" ? 1 : 0)) fate[role] = folkToday(s, c, role, mayMeet, !!held) || fate[role];
+    if (held ? !(held.requires.flags || []).length && !breathLeads(held) : breathCrowd(s, msDue, fate, role) <= FOLK_ROOM + (t.stage === "childhood" ? 1 : 0)) fate[role] = folkToday(s, c, role, mayMeet, !!held) || fate[role];
   }
 
-  // 主线今天在另一片上（在外地念书的人，过年那天的楼里、临走那天的楼下）：这一天就在那一片醒来——放假回来了、要走的那天还在家。
-  // 回来的这一天不上学不上班（歇着）
+  // 回来一趟的这一天，就在那一片醒来，不上学不上班（歇着）
   var off: { [R in Role]?: boolean } = {};
   var back = false;
-  // 两个人的事（不是主线的那些）也一样：一个在外地、一个在河畔里，今天准备的那件就是「TA 回来一趟」——不把人接回来，
+  // 一个在外地、一个在河畔里，今天准备的那件就是「TA 回来一趟」——不把人接回来，
   // 隔着四个钟头的车，影子也叫不过来，非得有人先坐一整段的车才碰得上。考试、报到那天不接：人走不开
   var visit: string | null = null;
-  if (fate.mirror && !story.mirror && !story.qing && !story.mei && !msDue && !kidGate && outsideFar(s, c, "qing") !== outsideFar(s, c, "mei")) {
+  if (fate.mirror && !msDue && !kidGate && outsideFar(s, c, "qing") !== outsideFar(s, c, "mei")) {
     var ve = lifeFindEvent(c, fate.mirror), vw = ve.where;
     if (vw) visit = lifeAt(lifeMapIndex(c).zones, vw).scene;
     else if (ve.duo) visit = worldHomeBed(s, c, outsideFar(s, c, "qing") ? "mei" : "qing").scene; // 双人戏没有定在哪儿：谁在河畔里，就回谁那儿
   }
   for (var hr = 0; hr < ROLES.length; hr++) {
-    var hrole = ROLES[hr], ha = actors[hrole], hs = storyScene(hrole) || visit;
+    var hrole = ROLES[hr], ha = actors[hrole], hs = visit;
     if (!ha || !hs) continue;
     var far = lifeAt(lifeMapIndex(c).scenes, hs).far;
     if (far === worldFarAt(c, ha)) continue;
@@ -429,14 +411,7 @@ function worldStartDay(s: LifeState, c: Content) {
     back = worldSceneOf(c, worldHomeBed(s, c, "qing")).far !== worldSceneOf(c, worldHomeBed(s, c, "mei")).far;
   }
 
-  // 成家这一块的默契事（两口子、两家孩子：requires 看 has_kid / p_married / p_confidant）抽到了、主线今天又不是非过不可的，先让家里的事：
-  // 中年第五、六章几乎天天有一件没过的主线 mirror，不让的话三十到五十九岁的随机 mirror 一件也出不来。
-  // 让掉的那件没摆出来过，不算错过，明天接着排（storyNextBeat）；章里剩的日子不够了（force / last）就不让了
-  var homeFirst = !!fate.mirror && !!story.mirror && story.force.indexOf(story.mirror) < 0 && (story.last || []).indexOf(story.mirror) < 0 && worldFamilyMirror(lifeFindEvent(c, fate.mirror));
-  if (story.mirror && !homeFirst) fate.mirror = story.mirror;
-  for (var sr = 0; sr < ROLES.length; sr++) if (story[ROLES[sr]]) fate[ROLES[sr]] = story[ROLES[sr]];
-  if (story.force.length > 0) fate.force = story.force;
-  storyMarkShown(s, c, fate);
+  if (first) fate.mirror = first.id;
 
   // 关口：到了年纪的第一天。还有人没过、而且轮得到他，今天早上就发生
   var ms = lifeMilestoneAt(c, t.age);
@@ -448,21 +423,6 @@ function worldStartDay(s: LifeState, c: Content) {
 
   // 关口那天不歇：考试、报到都在今天
   var rest = lifeRand(s) < REST_DAY_CHANCE && !fate.milestone;
-  // 只给碰上主线的那个人放一天（off），对门照常上学上班：不然两个人白白多出一整天凑在一起，亲近涨得比活法还快
-  //   - 回来的那一天（主线在另一片）
-  //   - 主线那件事落在大人上班的钟点上（傍晚的楼下、对岸）。上学上班不逃，不然只有碰上歇班日才过得上，
-  //     多半拖到章末强制。小孩上学的那几件（一路去上学）本来就写在上学的钟点，不算
-  if (msDue && !msToday!.withStory) off = {};  // 主线照排的关口（孩子的、挑大梁）那天，碰上主线的照样放一天
-  else {
-    for (var sri = 0; sri < ROLES.length; sri++) {
-      var sr0 = ROLES[sri];
-      var sid = story[sr0] || story.mirror;
-      if (off[sr0] || !sid || !persons[sr0].alive || t.age < 18) continue;
-      var sd = lifeTrack(c, persons[sr0], t.age).duty;
-      var sk = storySlotIndex(storyFindEvent(c, sid)!);
-      if (sd && sk >= worldDutySlots(sd)[0] && sk <= worldDutySlots(sd)[1]) off[sr0] = true;
-    }
-  }
   // 成年以后一个日子就是一年（中年是三年）：歇班那天工钱照发。不然这一年有没有收入全看歇不歇，攒不攒得下钱成了碰运气
   if (t.stage !== "childhood" && t.stage !== "teen") {
     for (var pi = 0; pi < ROLES.length; pi++) {
@@ -1495,17 +1455,7 @@ function worldShadowStep(s: LifeState, c: Content, role: Role) {
     if (worldShadowGo(s, c, role, worldShadowFind(s, c, role, by(out ? "eat_out" : "eat")))) return;
     if (out && worldShadowGo(s, c, role, worldShadowFind(s, c, role, by("eat")))) return;
   }
-  // 主线今天（晚上的那几件也去：睡觉往后挪）这一段在哪张图上等着：去那儿找件事做（到了那儿，worldFate 会让它发生）
-  var stId = w.fate[role] && storyFindEvent(c, w.fate[role]!) ? w.fate[role] : w.fate.mirror && storyFindEvent(c, w.fate.mirror) ? w.fate.mirror : null;
-  var stEv = stId && w.done.indexOf(stId) < 0 ? storyFindEvent(c, stId) : null;
-  var dutyNow = worldDutyOpen(s, c, role);
-  if (stEv && storyNow(stEv, w.slot) && !(dutyNow && w.slot === worldDutySlots(dutyNow)[0])) { // 上学上班不逃
-    var stScene = stEv.scene;
-    if (worldShadowGo(s, c, role, worldShadowFind(s, c, role, function (act, sp) { return sp.scene === stScene && !act.duty && !act.sleep && act.money >= 0; }))) return;
-  }
-  // 主线今天晚些时候还有一件（楼顶那一晚、过年那一夜）：困了也先撑着，别在那之前睡下
-  var later = !!stEv && storySlotIndex(stEv) > w.slot && p.needs.energy >= 8;
-  if ((p.needs.energy < 25 && !later) || w.slot >= SLOTS.length - 1) {
+  if (p.needs.energy < 25 || w.slot >= SLOTS.length - 1) {
     // 先回自己今天醒来的那张床（外地的回出租屋）；去不了（人在另一片）再找这一片里别的床
     if (worldShadowGo(s, c, role, worldHomeBed(s, c, role))) return;
     if (worldShadowGo(s, c, role, worldShadowFind(s, c, role, by("sleep")))) return;
@@ -1538,6 +1488,9 @@ function worldShadowStep(s: LifeState, c: Content, role: Role) {
     // 没报过名、要交学费的课不跟：影子不替不在的人花这笔钱（skill.ts，评审 #115）。报了名的、不要钱的照跟
     if (mine && mine.id === pAct && !mine.duty && !skillFeeDue(c, p, mine) && worldShadowGo(s, c, role, there, pWant)) return;
   }
+  // 这一段有碰得上的由头：去那儿找件事做（到了那儿，worldFate 会让它发生）
+  var cue = cueHints(s, c).filter(function (h) { return !h.lack && (!h.role || h.role === role) && worldOverlaps(h.ev.when, w.slot); })[0];
+  if (cue && worldShadowGo(s, c, role, worldShadowFind(s, c, role, function (act, sp) { return sp.zone === cue.zone.id && !act.duty && !act.sleep && act.money >= 0; }))) return;
   // 3. 心情差就去玩；不然朝下一个关口使劲；没有关口了就随便转转
   var need = p.needs.mood < 40 ? null : worldShadowNeed(s, c, role);
   if (need && lifeRand(s) < SHADOW_STRIVE) {
@@ -1701,8 +1654,10 @@ function worldPlay(s: LifeState, c: Content, dtSec: number, out: WorldTick): Wor
   w.playing = false;
   worldSlotReset(w);
   var allAsleep = roles.every(function (r) { return w.actors[r]!.asleep; });
-  // 都睡下了、今天却还有躲不过的主线：先不收这一天，下一跳 worldStoryForce 把人叫起来
-  if (allAsleep && w.slot < SLOTS.length - 1 && worldStoryPending(s, c)) allAsleep = false;
+  for (var v = 0; v < roles.length; v++) { // 这一段是在哪儿过的（part_city.ts）
+    var va = w.actors[roles[v]]!, vz = va.asleep ? null : worldZoneAt(c, va.x, va.y);
+    if (vz) cityVisit(s, vz);
+  }
   if (w.slot >= SLOTS.length - 1 || allAsleep) {
     out.entries = out.entries.concat(lifeEndDay(s, c)); // 这一跳里刚到手的本事那一条排在收工前头
     out.dayEnded = true;
@@ -1734,15 +1689,9 @@ function worldAdvance(s: LifeState, c: Content, dtSec: number, online: { [R in R
   var roles = worldAliveRoles(s);
 
   // 关口躲不掉：一天一开头，轮得到的人放下手里的事（睡着的叫起来）一起面对
-  // 对门昨天夜里走了：今天早上头一件是这个；过不到下一个日子的那天傍晚也是（last.ts）
-  if (lastBegin(s, c, out)) return out;
-  if (riftBegin(s, c, out)) return out; // 年三十夜里话赶话，隔几个日子又碰上（rift.ts）
-  if (!breathShort(w) && farBegin(s, c, out)) return out; // 有一个在外地：晚上通个电话，或者明早又要走（farther.ts）
   if (worldMilestoneDue(s) && worldMilestone(s, c, out)) return out;
   // 一世的开头：推开家门，头一眼看见的就是 TA
   if (worldOpening(s, c, out)) return out;
-  // 主线到了章末还没碰上：一早就发生，不等人走过去
-  if (worldStoryForce(s, c, out)) return out;
 
   // 等（tandem.ts）：今天那件默契事，一个人先到了地方、对门还没来，记下他等了多久
   tandemEarly(s, c, dtSec, online);
@@ -1756,7 +1705,7 @@ function worldAdvance(s: LifeState, c: Content, dtSec: number, online: { [R in R
     var o = lifeOther(r);
     if (roles.indexOf(o) < 0 || !online[o] || worldReady(s, o)) worldShadowAct(s, c, r);
   }
-  // 影子刚走到主线那张图上：这一段就发生（随机的事不这样，免得影子过的日子比人过的事多）
+  // 影子刚走到由头那个地点：这一段就碰上（随机的事不这样，免得影子过的日子比人过的事多）
   if (worldFate(s, c, online, out, true)) return out;
   // 等人：对门在线却一直不定，等够了影子替他定这一段（人可能走开了）
   var waiting = roles.filter(function (r) { return !worldReady(s, r); });
@@ -1767,183 +1716,129 @@ function worldAdvance(s: LifeState, c: Content, dtSec: number, online: { [R in R
     w.wait = 0;
   }
 
-  // 都睡了：这一天到头了（晚上没过完也一样）。今天还有躲不过的主线，先把人叫起来过了它
+  // 都睡了：这一天到头了（晚上没过完也一样）
   if (roles.every(function (r) { return w.actors[r]!.asleep; })) {
-    if (worldStoryForce(s, c, out)) return out;
     out.entries = lifeEndDay(s, c);
     out.dayEnded = true;
     return out;
   }
-  if (roles.every(function (r) { return worldReady(s, r); })) {
-    // 这一段的主角是一件躲不过、又还没碰上的主线：开始过这一段之前先硬塞（影子刚在上面定下来的也一样）
-    if (worldStoryForce(s, c, out)) return out;
-    worldStartPlay(s, c, out);
-  }
+  if (roles.every(function (r) { return worldReady(s, r); })) worldStartPlay(s, c, out);
   return out;
 }
 
-/** 今天还有没发生的、躲不过的主线 */
-function worldStoryPending(s: LifeState, c: Content): boolean {
-  var w = s.world!;
-  var list = w.fate.force || [];
-  for (var i = 0; i < list.length; i++) if (w.done.indexOf(list[i]) < 0 && storyFindEvent(c, list[i])) return true;
-  return false;
-}
-
-/**
- * 章末躲不过的主线：到了它自己那一段，放下手里的事（同关口；上学上班的那一段让出来），人放到那张图上，开始。
- * 那一段已经过去了、或者人都睡下了（今天就要到头了），马上开始。一次一件
- */
-function worldStoryForce(s: LifeState, c: Content, out: WorldTick): boolean {
-  var w = s.world!;
-  var list = w.fate.force || [];
-  var sleeping = worldAliveRoles(s).every(function (r) { return w.actors[r]!.asleep; });
-  for (var i = 0; i < list.length; i++) {
-    var id = list[i];
-    if (w.done.indexOf(id) >= 0) continue;
-    var ev = storyFindEvent(c, id);
-    if (!ev) continue;
-    var roles = ev.kind === "mirror" ? worldAliveRoles(s) : ROLES.filter(function (r) { return w.fate[r] === id && s.persons![r].alive; });
-    if (storySlotIndex(ev) > w.slot) {
-      if (!sleeping) continue; // 还没到它那一段
-      // 人都早早睡下了：钟往后拨到它那一段（这中间睡着的人照睡，什么也不做），再把人叫起来
-      w.slot = storySlotIndex(ev);
-      w.minute = SLOTS[w.slot][0];
-      worldSlotReset(w);
-    } else if (storySlotIndex(ev) === w.slot && !sleeping && roles.some(function (r) { return !worldReady(s, r); })) {
-      // 到了它自己那一段：先把这一段给人，让他自己走过去（纸带、路标都指着那儿），走到了就是照常碰上（worldFate）。
-      // 轮得到的人这一段都定了、要开始过了还没碰上，才硬塞（原来一到这一段开头就硬塞，第七章回回是硬塞的）
-      continue;
-    }
-    if (roles.length === 0 || (ev.kind === "mirror" && roles.length < 2)) { w.done.push(id); continue; }
-    worldStoryStage(s, c, ev, roles, sleeping, out);
-    return true;
-  }
-  return false;
-}
-
-/** 把轮得到的人放到这件主线的那张图上，开始。sleeping：人都是从床上叫起来的 */
-function worldStoryStage(s: LifeState, c: Content, ev: StoryEvent, roles: Role[], sleeping: boolean, out: WorldTick): void {
-  var w = s.world!;
-  var spot0: Spot | null = null;
-  // 硬塞：有人被叫醒、手上的事被撤下来、或者被挪到那张图上。人本来就在那张图上、闲着，就是照常碰上的，不算
-  var pulled = sleeping;
-  for (var k = 0; k < roles.length; k++) {
-    var a = w.actors[roles[k]]!;
-    var at = worldSceneAt(c, a.y);
-    if (a.action || a.asleep || !at || at.id !== ev.scene) pulled = true;
-    if (a.action && a.from !== undefined && a.from < w.slot) worldFinish(s, c, roles[k]);
-    else if (a.action) { delete w.ready[roles[k]]; worldCancel(s, c, roles[k]); }
-    worldClearAction(a);
-    delete w.ready[roles[k]];
-    // 不在那张图上的，放过去（两个人挨着站）
-    var here = worldSceneAt(c, a.y);
-    if (!here || here.id !== ev.scene) {
-      var sp: Spot | null = spot0 || storyPlace(s, c, ev.scene, roles[k]);
-      if (sp) { a.x = sp.at[0] + (spot0 ? 50 : 0); a.y = sp.at[1]; spot0 = spot0 || sp; }
-    }
-  }
-  w.event = { eventId: ev.id, kind: ev.kind, roles: roles, choices: {}, shadow: [] };
-  if (pulled) w.event.forced = true;
-  out.started = w.event;
-}
-
-/** 一世头一天、头一回见面还没演（null 就是演过了，或者今天没排上） */
-function worldOpeningEvent(s: LifeState, c: Content): StoryEvent | null {
+/** 头一回见面还没过（null 就是过了）。平常就是一世的头一天；旧存档里那天没碰上的，第二天早上还从这儿开始 */
+function worldOpeningEvent(s: LifeState, c: Content): LifeEvent | null {
   var w = s.world;
-  if (s.turn !== 0 || !w || !w.fate.mirror || w.done.indexOf(w.fate.mirror) >= 0) return null;
-  return storyFindEvent(c, w.fate.mirror);
+  if (!w || !w.fate.mirror || w.done.indexOf(w.fate.mirror) >= 0 || !lifeHasEvent(c, w.fate.mirror)) return null;
+  var ev = lifeFindEvent(c, w.fate.mirror);
+  return ev.cue && ev.cue.first ? ev : null;
 }
 
 /**
  * 一世的开头：头一天不从床边醒来，钟直接拨到头一回见面的那一段，两个人已经在那儿了（docs/FOCUS.md 第 8 节）。
- * 原来是人先在街上闲逛半天，常常先撞上一件不相干的小事，还没认识的人就来插手了。
+ * 原来是人先在街上闲逛半天，常常先撞上一件不相干的小事，还没认识的人就来插手了。整个游戏只有这一件不用走过去
  */
 function worldOpening(s: LifeState, c: Content, out: WorldTick): boolean {
   var w = s.world!, ev = worldOpeningEvent(s, c), roles = worldAliveRoles(s);
   if (!ev || w.slot !== 0 || roles.length < 2 || roles.some(function (r) { return !worldIdle(w.actors[r]) || worldReady(s, r); })) return false;
-  w.slot = storySlotIndex(ev);
+  while (w.slot < SLOTS.length - 1 && !worldOverlaps(ev.when, w.slot)) w.slot++;
   w.minute = SLOTS[w.slot][0];
   worldSlotReset(w);
-  worldStoryStage(s, c, ev, roles, false, out);
-  delete w.event!.forced; // 不是硬拽来的，本来就从这儿开始
+  var zone = cueZones(s, c, ev, null)[0], sc = lifeAt(lifeMapIndex(c).scenes, zone.scene);
+  for (var i = 0; i < roles.length; i++) { // 两个人挨着站
+    var a = w.actors[roles[i]]!, here = worldSceneAt(c, a.y);
+    if (here && here.id === sc.id) continue;
+    a.x = Math.min(zone.span[0] + 60 + i * 50, zone.span[1]);
+    a.y = sc.floors[zone.floor];
+  }
+  w.event = { eventId: ev.id, kind: "mirror", roles: roles.slice(), choices: {}, shadow: [] };
+  out.started = w.event;
   return true;
 }
 
 /**
  * 命运准备的事这时候发不发生。mirror 需要两人都空闲、都在那儿（随机的看地点，主线看图）、这一段碰得上；solo 只看当事人。
- * storyOnly：影子刚替人定完这一段，只再看一眼主线
+
+ * 由头（cue_day.ts）不排日子：人正好在那儿、条件对上了就来，排在命运准备的前头。
+ * cueOnly：影子刚替人定完这一段，只再看一眼由头
  */
-function worldFate(s: LifeState, c: Content, online: { [R in Role]: boolean }, out: WorldTick, storyOnly: boolean): boolean {
+function worldFate(s: LifeState, c: Content, online: { [R in Role]: boolean }, out: WorldTick, cueOnly: boolean): boolean {
   var w = s.world!;
   var roles = worldAliveRoles(s);
-  // 一世的头一天只有头一回见面这一件：见完面接着问心思放哪儿，别让不相干的小事插在中间（worldOpening）。随机的事从第二天起再来
+  // 一世的头一天只有头一回见面这一件（worldOpening），随机的事从第二天起再来
   // 刚过完一件的，也先歇口气（breath.ts）：两个人的事歇得短，一个人的小事歇得长
-  var calm = s.turn === 0 || breathHold(s, c, true);
-  var still = calm || breathHold(s, c, false);
-  if (w.fate.mirror && w.done.indexOf(w.fate.mirror) < 0 && (!(storyOnly || calm) || storyFindEvent(c, w.fate.mirror))) {
+  var calm = s.turn === 0 || breathHold(s, true);
+  var still = calm || breathHold(s, false);
+  // 在线的人要自己走到那里；离线的影子只要没睡着，就会被「叫过来」
+  var host: Actor | null = null;
+  for (var h0 = 0; h0 < roles.length; h0++) if (online[roles[h0]]) host = w.actors[roles[h0]];
+  var hostScene = host ? worldSceneAt(c, host.y) : null;
+  /** 影子刚替他定了这一段：撤得下来 */
+  var loose = function (r: Role) { var x = w.actors[r]!; return !x.asleep && (x.from === undefined || x.from === w.slot); };
+  /** 这个人这会儿在不在 zone、腾不腾得出手。here：在不在那儿 */
+  var available = function (r: Role, here: (a: Actor) => boolean) {
+    var x = w.actors[r]!;
+    if (online[r]) return worldIdle(x) && here(x);
+    // 叫过来也得是他去得了的图（四岁的影子不会被叫到海河边）；两片之间叫不过来
+    if (host) return loose(r) && !!hostScene && !!hostScene.far === worldFarAt(c, x) && !worldSceneLock(s, c, hostScene, r);
+    return !x.asleep && here(x);
+  };
+  var begin = function (ev: LifeEvent) {
+    for (var q = 0; q < roles.length; q++) {
+      var ax = w.actors[roles[q]]!;
+      if (ax.action) { worldCancel(s, c, roles[q]); worldClearAction(ax); delete w.ready[roles[q]]; }
+      if (!online[roles[q]] && host) { ax.x = host.x + 50; ax.y = host.y; delete w.ready[roles[q]]; }
+    }
+    w.event = { eventId: ev.id, kind: "mirror", roles: roles.slice(), choices: {}, shadow: [] };
+    tandemStart(s, c, w.event); // 先到的那个人等了多久；要动手的事把状态摆好
+    out.started = w.event;
+    return true;
+  };
+  if (!calm && roles.length === 2) {
+    var at = function (r: Role): string | null { var x = w.actors[host && !online[r] ? lifeOther(r) : r]!; return worldZoneAt(c, x.x, x.y); };
+    if (roles.every(function (r) { return available(r, function () { return true; }); })) {
+      var pair = cuePair(s, c, { qing: at("qing"), mei: at("mei") });
+      if (pair) return begin(pair);
+    }
+  }
+  if (!cueOnly && !calm && w.fate.mirror && w.done.indexOf(w.fate.mirror) < 0) {
     var mev = lifeFindEvent(c, w.fate.mirror);
-    // 在线的人要自己走到那里；离线的影子只要没睡着，就会被「叫过来」
-    var anyOnline = roles.some(function (r) { return online[r]; });
-    var host: Actor | null = null;
-    for (var h0 = 0; h0 < roles.length; h0++) if (online[roles[h0]]) host = w.actors[roles[h0]];
-    var hostScene = host ? worldSceneAt(c, host.y) : null;
-    var available = function (r: Role) {
-      var x = w.actors[r]!;
-      if (online[r]) return worldIdle(x) && storyHere(c, mev, x);
-      // 叫过来也得是他去得了的图（四岁的影子不会被叫到海河边）
-      if (anyOnline) return !x.asleep && (x.from === undefined || x.from === w.slot) && !!hostScene && !!hostScene.far === worldFarAt(c, x) && !worldSceneLock(s, c, hostScene, r); // 两片之间叫不过来
-      return !x.asleep && storyHere(c, mev, x);
-    };
-    if (roles.length === 2 && storyNow(mev, w.slot) && roles.every(available)) {
-      var anchor: Actor | null = null;
-      for (var q0 = 0; q0 < roles.length; q0++) if (online[roles[q0]]) anchor = w.actors[roles[q0]];
-      for (var q = 0; q < roles.length; q++) {
-        var ax = w.actors[roles[q]]!;
-        if (ax.action) worldCancel(s, c, roles[q]);
-        if (!online[roles[q]] && anchor) { ax.x = anchor.x + 50; ax.y = anchor.y; delete w.ready[roles[q]]; }
-      }
-      w.event = { eventId: mev.id, kind: "mirror", roles: roles.slice(), choices: {}, shadow: [] };
-      tandemStart(s, c, w.event); // 先到的那个人等了多久；要动手的事把状态摆好
-      out.started = w.event;
-      return true;
-    }
+    if (roles.length === 2 && worldOverlaps(mev.when, w.slot) && roles.every(function (r) { return available(r, function (x) { return worldInZone(c, x, mev.where); }); })) return begin(mev);
   }
-  for (var k = 0; k < roles.length; k++) {
-    var role = roles[k];
-    var id = w.fate[role];
-    if (!id || w.done.indexOf(id) >= 0) continue;
-    var sev = lifeFindEvent(c, id);
-    var st = storyIs(sev);
-    if ((storyOnly || still) && !st) continue;
-    // 一辈子的线今天也轮到了：到了它来的钟点，随机的小事让它
-    if (!st && w.slot >= ARC_SLOT && w.fate.arc && w.fate.arc[role] && w.done.indexOf(w.fate.arc[role]!) < 0) continue;
-    var ok = st || sev.where ? storyHere(c, sev, w.actors[role]) : true;
-    // 影子刚替他定了这一段（主线那张图上的事）：撤下来去过主线
-    var idle = worldIdle(w.actors[role]) || (storyOnly && !online[role] && !w.actors[role]!.asleep && w.actors[role]!.from === w.slot);
-    if (ok && idle && storyNow(sev, w.slot)) {
-      if (w.actors[role]!.action) { delete w.ready[role]; worldCancel(s, c, role); worldClearAction(w.actors[role]!); }
-      w.event = { eventId: sev.id, kind: "solo", roles: [role], choices: {}, shadow: [] };
-      out.started = w.event;
-      return true;
+  for (var k = 0; k < roles.length && !still; k++) {
+    var role = roles[k], ra = w.actors[role]!;
+    // 影子刚替他定了这一段（由头那儿的事）：撤下来
+    var idle = worldIdle(ra) || (cueOnly && !online[role] && !ra.asleep && ra.from === w.slot);
+    if (!idle) continue;
+    var rz = worldZoneAt(c, ra.x, ra.y), sev = rz ? cueAt(s, c, role, rz) : null, id = w.fate[role];
+    if (!sev && !cueOnly && id && w.done.indexOf(id) < 0) {
+      var fev = lifeFindEvent(c, id);
+      // 一辈子的线今天也轮到了：到了它来的钟点，随机的小事让它
+      var yields = w.slot >= ARC_SLOT && !!w.fate.arc && !!w.fate.arc[role] && w.done.indexOf(w.fate.arc[role]!) < 0;
+      if (!yields && worldInZone(c, ra, fev.where) && worldOverlaps(fev.when, w.slot)) sev = fev;
     }
+    if (!sev) continue;
+    if (ra.action) { delete w.ready[role]; worldCancel(s, c, role); worldClearAction(ra); }
+    w.event = { eventId: sev.id, kind: "solo", roles: [role], choices: {}, shadow: [] };
+    out.started = w.event;
+    return true;
   }
-  // 家里安排的（treat.ts）：主线过完了、两个人都闲着，车就来
-  var treat = storyOnly || calm ? null : treatNow(s, c, online);
+  // 家里安排的（treat.ts）：两个人都闲着，车就来
+  var treat = cueOnly || calm ? null : treatNow(s, c, online);
   if (treat) {
     w.event = treat;
     out.started = w.event;
     return true;
   }
   // 一人半句、猜拳定（talk.ts）：两个人碰在一处、手上都没事
-  var side = storyOnly || calm ? null : talkNow(s, c, online);
+  var side = cueOnly || calm ? null : talkNow(s, c, online);
   if (side) {
     w.event = side;
     out.started = w.event;
     return true;
   }
   // 一辈子的线（arc.ts）：排在当天那几件后头，人闲着就来
-  for (var ar = 0; ar < roles.length && w.fate.arc && !storyOnly && !calm; ar++) {
+  for (var ar = 0; ar < roles.length && w.fate.arc && !cueOnly && !calm; ar++) {
     var arole = roles[ar];
     var aid = w.fate.arc[arole];
     if (!aid || w.done.indexOf(aid) >= 0 || !worldIdle(w.actors[arole])) continue;
@@ -1973,7 +1868,7 @@ function worldChoose(s: LifeState, c: Content, role: Role, optionId: string, fro
   if (!opt) return { error: "没有这个选项", entry: null };
   if (lifeGated(ev)) {
     lifeKidBind(s);
-    var lock = lifeOptionLock(ev, opt, s.persons![role], (w.event.swing && w.event.swing[role]) || 0, lifePairBond(s, role), moneyGrown(s));
+    var lock = cueOptionLock(s, c, role, ev, opt, (w.event.swing && w.event.swing[role]) || 0, lifePairBond(s, role), moneyGrown(s));
     // 差几分、对门拉得动的路可以选：对门也走这条就拉过去，不走就按自己够得着的走（pull.ts）
     if (lock && !pullOffer(s, c, ev, w.event, role, opt)) return { error: "这条路现在走不了（" + lock + "）", entry: null };
   }
@@ -2002,6 +1897,5 @@ function worldSettle(s: LifeState, c: Content, pe: PendingEvent): LogEntry {
   if (w.slot >= SLOTS.length - 1) treatHome(s, c); // 末一段才过完的，当场送回去（treat.ts）
   outsideAfterEvent(s, c, pe); // 选了出门的（goto）、跟着对门去的（tagAlong）：送到那张图上（outside.ts）
   sealedAfterEvent(s, c, pe); // 埋了盒子、夹了纸条：摆出纸来写；挖出来了：拆（sealed.ts）
-  storyAfter(s, c, pe.eventId); // 过完一件主线，同一天后面的段还能接着排下一件
   return entry;
 }

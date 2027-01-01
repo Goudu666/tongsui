@@ -82,7 +82,8 @@ Nakama 全部自带，开源，Docker 一条命令起；服务端逻辑可以用
 | `world.ts` | 一天之内的实时世界：一天五段、走动限速、行动、需求、同框、地点触发事件、影子 | [GDD.md](GDD.md) |
 | `birth.ts` | 投胎定家境：几等人家、住哪张图、认识了没有、别人家进不进得去、醒来时的饿和零花 | [BIRTH.md](BIRTH.md) |
 | `growth.ts` | 成长、衰老、检定、寿命、亲近的数值规则 | [GROWTH.md](GROWTH.md) |
-| `story.ts` | 七章主线：挑变体、排日子、章末躲不过 | 本文「主线」 |
+| `story.ts` | 七章：到了岁数长卷翻一页、开几张图。章里没有非发生不可的事 | [CUES.md](CUES.md) |
+| `cue.ts` `cue_day.ts` | 由头：判条件；怎么落到日子里 | [CUES.md](CUES.md) |
 | `era.ts` | 年代大事：出生年代、挪关口线、乘工钱 | [ERAS.md](ERAS.md) |
 | `means.ts` `home.ts` `outside.ts` | 家境：带上对门、家里的东西、三档人家见到的不同地方 | [MEANS.md](MEANS.md) [HOME.md](HOME.md) [OUTSIDE.md](OUTSIDE.md) |
 | `pursuit.ts` `free.ts` `pursuit_{study,read,music,paint,sport}.ts` | 爱好：一轮长多少、几级、做出什么；岁数停着的那几天怎么过 | [PURSUITS.md](PURSUITS.md) |
@@ -256,8 +257,6 @@ QING="--faults=drop@fist,quit@tell" MEI="--faults=sleep:20@agree,drop@alibi" bas
 - 同一张图同一层的两个出口至少隔 220（出口半径 110 的两倍，构建时检查），站在哪儿都只够得着一个。
 - **两片：河畔里和外地**（`Scene.far`：away、rental）。人每天在哪片醒来看他在过的日子（`worldHomeBed`）：上学上班的点位在外地（外地念书、出国、当兵、外地上班），就在出租屋醒来；三十岁以后买了房的在新家；其余在家里。外地只有走了那条路的人去得了（unlock 带 `maxAge`，念完书就关），回来的路一直开着：楼下和外地车站之间坐车。
 - **坐车**：出口可以写 `ride`（分钟，1~240）。过桥一个钟头，去外地一整段（240，一段的可用时间）。这一段花在路上的从做事的时间里扣（`worldSlotLeft`），扣光了这一段只能做快的、上学上班和睡觉（「路上把这一段花掉了」）。WORLD 的 actors 带 `rd`（这一段在路上花掉的分钟），客户端照着把行动按钮灰掉。两片之间不能「隔空」被叫过去（`worldCanAct` 的 anywhere：「隔着老远」）。
-- **主线在另一片**：早上算命运时，这个人今天排上的主线在另一片的图上，就把他放到那片的床上醒来（回家过年、回去看看），这一天他不上班（`world.off`，只给他一个人放，关口那天除外）。成年人主线那一段正好压在上班的段里，也只给这个人放一天。影子还有排在后面段的主线时不早睡（精力够 8 就撑着）。平常分在两片的人回来一趟（`world.back`）：一起做的事照样加亲近，但挡不住这一年的生分（`growth.ts`）。不然主线差不多占了成年以后一半的日子，回来一趟就把一年的「淡」挡掉，搭伴的人七十岁并一家从四成多涨到七成。
-  全影子的人生里各章硬塞的比例（被叫醒、撤下手上的事、被挪过去）：0 / 0 / 0 / 0 / 0 / 25 / 61（%）；章末躲不过的 0 / 0 / 0 / 0 / 0 / 25 / 100，人本来就在那张图上闲着的照常发生，不算硬塞（`PendingEvent.forced`）。五章以后一个日子是好几年，都是设计如此。
 - **写信**（`server/src/post.ts`，文字在 `content/letters.yaml`）：两个人在不同的片醒来时，外地邮局的信筒、楼下小卖部门口的邮筒能「写信」。一天一封，两句近况按写信的人在过的日子挑（念书、出国、当兵、上班、在家），一句结尾，按顺序轮着用，不吃随机数。第二天早上到（出国多一天），挂在「这一天过去了」那条日志的 `post` 上：收信的人心情 +6、两个人亲近 +1.5（天天写也只抵掉分在两片的生分的一半多，抵不平）；同一天两个人都写了，信在路上错过去（`crossed`），默契 +2。状态是 `LifeState.post / postSent`，可选、用到才建，不升存档版本；旧安装包不认识 `post` 就不画。
 - **孩子**（`server/src/family.ts`，设计见 `docs/FAMILY.md`，数在 `rules.yaml → family`）：事件结算以后、一天过完时 `kidSync`：有 `has_kid` 没孩子的人生一个（两口子共用一个、对门也拿 `has_kid`；只在这时多吃随机数）。带 `kid` 的行动长孩子不长自己，一回回（`worldActOnce`，`Did.k`、`Run.kr`）和整段（`worldFinish`）都接；搭伴倍率按 1.5 长在各自的孩子身上。孩子的关口（milestone 带 `kidAge`、不带 `age`）落在爹妈第一个没有自己关口的日子（`kidGateToday`），主线照排。算分时 `lifeKidBind` 把孩子属性挂在爹妈身上（不可枚举、不进存档），`lifeScore` 读 `kid_*`。纸带 `GoalView` 摆近的那道，另一道挂 `also`，孩子的那道 `kid: true`。WORLD 的 `actors[r].kid`（可选，没孩子不发），协议版本不动。存档 v9 补 `kids: []`。
 - **心愿**（`server/src/wish.ts` 和 `client/scripts/ui/wish_card.gd`，设计见 `docs/WISH.md`）：六十岁起每人几桩心愿，记在 `Person.wishes`（可选字段，存档不升版本）。`wishStep` 在做完一件事时记数（`worldActOnce` / `worldFinish` / `worldJoinLate`，所以 `worldFinish` 返回的是一组长卷）。纸带给人看的那一层走 `wishTape`（关口 + 挂着的心愿，或者关口过完以后的心愿），`lifeGoal` 照旧只认关口，影子和机器人不受影响。抽哪几桩不吃随机数。
@@ -272,19 +271,13 @@ QING="--faults=drop@fist,quit@tell" MEI="--faults=sleep:20@agree,drop@alibi" bas
 - 季节和天气：`LifeTime.season_of(回合)` 给出季节，`world_view.set_season(季节, 回合)`；同一季里下不下雨雪按回合撒数（夏天约三成下雨，冬天约六成半下雪），两边客户端看到的一样。楼里、出租屋、医院不下。
 - 录屏：`bash tools/shots/tour.sh <目录>`（二十张定点截图），`bash tools/shots/side_reel.sh <输出.mp4>`（三十秒走过几张图、几个年纪和四季）。
 
-### 主线（七章，`server/src/story.ts`）
+### 由头和七章（`server/src/cue_day.ts`、`story.ts`）
 
-- 内容在 `content/story.yaml`（构建后是 `CONTENT.story`，不进随机池）。七章按岁数接着，每章三件，每件可以有几个变体（出身、走没走、对门还在不在）。挑法：两个人在同一件上、又找得到够得着的 mirror，就一起过；不然每个人各找自己的 solo。
-- **进度不另存**：长卷里出现过某一件的哪个变体，这一件就算过了。存档结构不变，老存档接进来只欠当前这一章的，前几章不补。
-- **一章三件按章里的日子摊开**：这一章空着的日子（关口那天不算，章长最多按 15 年算，第七章 60~74）有 D 个，第 k 件从第 ⌊(k−1)(D−1)/3⌋ 个起排得上（`storyOpenTurn`）。**紧的章**（`storyTight`：不算关口那天，空日子比件数少，眼下只有第七章：60、65、70 里只有 65 不是关口日）关口那天也排、一天一件：退休那天早上去公园、65 岁挖盒子、70 岁过完关口傍晚坐长椅。排上的那天占掉命运的那一格（mirror 或这个人的 solo），WORLD 的 `story` 把章名和「下一件事」（`next`）发给客户端，HUD 的小签上写着。走到那张图（`scene`）、那一段（`slot`）就发生；影子会往那张图上走，上学上班不逃。
-- **关口那天不排主线**：到了有关口的年纪的第一天，早上是考试、报到，主线往后顺。
-- **过完一件，同一天后面的段还能接着排下一件**（`storyAfter`），前提是下一件这天已经排得上。（第七章原来只有 65 岁一个空日子，三件一天里按段接着来、一件接一件硬塞，最后的长椅和「七十」那道关隔开了；现在按紧的章一天一件。）
-- **章末躲不过**：这一章剩下的空日子不比剩下的件数多时（`fate.force`），到了它自己那一段，人放到那张图上直接开始，手上的事撤下来（同关口，上学上班的那一段让出来）。人都早早睡下了，钟拨到那一段再叫起来；那一段已经过去了才马上发生。所以写好的晚饭、天黑和时候总对得上。纸带从这一天早上就写明「今天傍晚，河边的长椅 · 到点一定会去」，签头是两色叠印的深紫（两个人的事，梅红是梅自己的颜色）。到了那一段，人本来就在那张图上、闲着，就照常发生，不挪人、不算硬塞；被叫醒、撤下手上的事、被挪过去的才记 `PendingEvent.forced`（mainline.test 和通关机器人按它数）。
-  全影子的人生里，第二到四章几乎都是走到那儿碰上的；第一章楼顶那一件原来写在晚上，三到五岁的孩子回回已经睡了、是被叫起来的，挪到了傍晚（天快黑的时候收床单）；中年以后一个日子是三五年（第五、六章各四个空日子，第七章连关口日三个），事多半是找上门来的。往中老年加主线，先加日子，别加件数。
-- 主线今天在哪张图，那张图今天给这个人开着（`worldSceneLock`）：十二岁第一次自己过桥看灯就是主线带过去的。
-- `replaces` 写的旧随机事件不再进随机池（旧 id 不删，存档、传承、长卷还引用着）。
+- 2027-01-01 起没有主线：不排「到了第几天必演」的事。一件事在哪儿、什么条件碰得上、怎么落到日子里，全在 [CUES.md](CUES.md)。
+- 七章只管翻页（`content/story.yaml`）：到了岁数，长卷翻一页、开几张图。`WORLD.story` 还带着章名；`next` 只在头一天有（头一回碰上的那件），手机上空着就不画小签。
+- 拿掉的旧事在 `content/retired.yaml`（构建后是 `CONTENT.retired`，id 对名字）。老存档里开着的、排着的那件由 `lifeRepair` 收掉。
 - 选项可以有 `requires`（只看选的人自己的标记）和 `cost`（花积蓄），服务器和关口一样拦（`lifeOptionLock`），开始事件时 `locks` 一起发；客户端不摆家里给不了的那条，钱不够的灰着。
-- 协议 6：旧安装包不认识主线事件（弹出来是空的），所以 `MIN_CLIENT_PROTOCOL` 也是 6。
+- 协议 6：旧安装包不认识那时候的主线事件（弹出来是空的），所以 `MIN_CLIENT_PROTOCOL` 也是 6。
 - 协议 10：`TANDEM`（32）。事件（`EVENT`、快照、`WORLD.event`）多一个可选的 `tandem`（攥到哪一步、谁数了几下），`WORLD` 多一栏可选的 `early {role, sec, at}`（谁先到了今天那件默契事的地方、等了几秒）。旧安装包不收 `TANDEM`，它的座位由服务器替它数，`MIN_CLIENT_PROTOCOL` 不动。
 - 协议 11 新增手势 `EMOTE`（33）。低版本不接收这条消息。手势和电脑的延时回礼只在当前房间内存在，换日或断开当前连接会取消回礼。存档版本仍为 10。
 - 拉钩（2026-12）没有抬协议：`PROMISE`（34）只在 `WORLD` 带着 `promise` 这一栏时才发，`WORLD.promise {offer, open}` 和 LOG 的 `promise` 都是可选字段。存档版本 10 → 11（`LifeState.promises`）。
@@ -306,13 +299,14 @@ QING="--faults=drop@fist,quit@tell" MEI="--faults=sleep:20@agree,drop@alibi" bas
 | `world/` | 河畔里的 2D 横版图：镜头、底图和分层、夜色、光与空气、天气、街坊、头顶的字和气泡 | `world_view.gd` |
 | `world3d/` | 实时 3D 舞台：把一张横版图换成真 3D 场景和 3D 小人，其余照旧是 2D | `stage3d.gd` |
 | `town3d/` | 能四面走的街：第一段是大杂院和门前街（[TOWN3D.md](TOWN3D.md)）。只引用 `world3d/` | `town3d.gd`、`town_air3d.gd` |
+| `metro3d/` | 能四面逛的地铁站：街口、站厅、站台、车，八个站共用（[METRO3D.md](METRO3D.md)）。引用 `town3d/`、`world3d/` | `metro3d.gd`、`metro_mouth.gd` |
 | `ui/` | 界面部件：HUD、关口纸带、长卷、一生、住户本、菜单、引导、爽感层、配色和小部件 | `kit.gd`、`hud.gd` |
 | `audio/` | 声音导演、配乐、环境音、混音表；`main_observer.gd` 把「发生了什么」翻译成声音 | `audio_director.gd` |
 | `duet/` | 接话和拉一把的界面文字、一二三、双人戏（一场一个 `duo_*.gd`，背后的实景 `duo_set.gd`） | `duet_ui.gd`、`tandem_ui.gd`、`duo_ui.gd` |
 | `pursuit/` | 爱好：挑一样就一直做，停下来的日子里顶上那条、右下角的按钮、升级和做成东西的卡（[PURSUITS.md](PURSUITS.md)）。`free_text.gd` 只理字理数，`free_bits.gd` 只画；画成的画从舞台上取景，三遍画出来（`paint_art.gd`，[READ_PAINT.md](READ_PAINT.md)） | `free_ui.gd` |
 | `walk/` | 走着玩的城：画好的街（`town3d/`）上走，「同岁·试走」那个安装包里顶替横版（[WALK.md](WALK.md)）。镜头、走路、碰撞、寻路、翻墙、牵手、换块、地图和坐车、两台手机直连 | `city_view.gd`（接主界面）、`walk.gd` |
 
-目录之间谁能引用谁是一张表（`server/test/boundary.test.mjs` 的 `ALLOWED`）：`net/` 什么都不引用，`audio/` 只引用 `ui/`，`duet/` 引用 `ui/` 和 `world3d/`（双人戏背后的实景），`pursuit/` 引用 `ui/` 和 `world3d/`（画画取景），`walk/` 引用 `ui/`、`world3d/`、`town3d/` 和 `audio/`（街上的声音），没有脚本回头引用 `main.gd`。要加一条新的引用，先改那张表。
+目录之间谁能引用谁是一张表（`server/test/boundary.test.mjs` 的 `ALLOWED`）：`net/` 什么都不引用，`audio/` 只引用 `ui/`，`duet/` 引用 `ui/` 和 `world3d/`（双人戏背后的实景），`pursuit/` 引用 `ui/` 和 `world3d/`（画画取景），`walk/` 引用 `ui/`、`world3d/`、`town3d/` 和 `audio/`（街上的声音），`metro3d/` 引用 `town3d/` 和 `world3d/`，没有脚本回头引用 `main.gd`。要加一条新的引用，先改那张表。
 
 `main.gd` 原来有三千三百多行，正在一页一页往外搬（工程整理第 8 步）。搬法是仓库里早有的「帮手」：`ui/` 下一个 `extends RefCounted` 的脚本，`main.gd` 在 `_ready` 里 `XxxUI.new(self)` 拿着它，帮手用 `var m: Node` 回头碰 `main` 的部件和状态（`m._label(...)`、`m.net`）。已经是帮手的：`legacy_ui.gd`、`duet/duet_ui.gd`、`duet/tandem_ui.gd`、`ledger_ui.gd`，和 2026-12-20 搬出去的 `lobby_pages.gd`（联机大厅、一个人过、配对码、找回、服务器设置）、`roll_page.gd`（投胎页）、`ending_pages.gd`（长卷页、「一生」那一页、存图）、`event_cards.gd`（事件的选择框、关口的选路卡、「等 TA」、结果卡；弹窗的开合 `_open_modal` / `_close_modal` 和「哪条日志弹哪张卡」的 `_on_log_entries` 留在 `main.gd`）、`info_cards.gd`（自己点开看的三张：「下一道关」「成长账」「本事」）。不带状态的算字函数（行动按钮上写花多久、累多少、长什么）单独放在 `action_text.gd`，全是 `static`，单测和别的界面直接调，不经过 `main`。河畔里底下那排按钮的逻辑在顶层的 `action_dock.gd`（同样是帮手的写法；按钮本身还是 `main.gd` 搭的，`main.action_btn` 等不变）。
 

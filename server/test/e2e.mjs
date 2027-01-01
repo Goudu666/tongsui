@@ -121,8 +121,8 @@ console.log(`✓ 心跳：往返 ${Date.now() - t} ms，服务器 tick ${pong.ti
   const met = await qing.wait(OP.WORLD, (d) => d.event);
   const same = await mei.wait(OP.WORLD, (d) => d.event);
   assert.equal(same.event.eventId, met.event.eventId, "两台手机头一件事是同一回见面");
-  const story = bundled.story.events.find((e) => e.id === met.event.eventId);
-  assert.ok(story && story.chapter === 1 && story.beat === 1, `头一件事该是主线第一拍，实际 ${met.event.eventId}`);
+  const story = bundled.events.find((e) => e.id === met.event.eventId);
+  assert.ok(story && story.cue && story.cue.first, `头一件事该是头一回见面，实际 ${met.event.eventId}`);
   for (const p of [qing, mei]) p.send(OP.CHOOSE, { optionId: story.options[0].id });
   const over = await qing.wait(OP.WORLD, (d) => d.tick > met.tick && !d.event);
   await mei.wait(OP.WORLD, (d) => d.tick >= over.tick);

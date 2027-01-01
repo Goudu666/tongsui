@@ -714,7 +714,7 @@ const line = (pts) => pts.map(([x, y]) => b36(x) + b36(y)).join("");
 // ---------- 后半夜 ----------
 {
   const begin = (seed = 71, auto = []) => {
-    const s = life(seed), pe = put(s, "s6_ward");
+    const s = life(seed), pe = put(s, "u_ward");
     for (const r of ["qing", "mei"]) auto.includes(r) ? G("duoInput")(s, C, r, { auto: true }, true) : send(s, r, { hi: true });
     pe.duo.ward.nurse = 25;
     return [s, pe, pe.duo.ward];
@@ -773,7 +773,7 @@ const line = (pts) => pts.map(([x, y]) => b36(x) + b36(y)).join("");
     assert.equal(pe.duo.over, "lean");
     near(pe.duo.keep.heard, ["qing"]);
     send(s, "qing", { choice: "watch" });
-    assert.ok(s.world.event && !s.world.event.duo?.ward?.naps, "演完了接着是原来那几个选项");
+    assert.ok(!s.world.event && s.log.some((e) => e.events.qing === "u_ward"), "演完了就落进长卷，不再另问");
   }
   // 谁都没人递水，撑不住都睡过去；毯子多出来一条
   {
@@ -800,7 +800,7 @@ const line = (pts) => pts.map(([x, y]) => b36(x) + b36(y)).join("");
   {
     const outs = new Set();
     for (let seed = 1; seed <= 40; seed++) {
-      const y = life(seed), pe = put(y, "s6_ward");
+      const y = life(seed), pe = put(y, "u_ward");
       run(y, 0.3, { online: { qing: false, mei: false } });
       outs.add(pe.duo.over);
     }

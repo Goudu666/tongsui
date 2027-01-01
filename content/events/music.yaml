@@ -727,24 +727,3 @@
       effects: { self: { mood: 8 } }
 
 # TA 先走了。写过的歌还在
-- id: mu_o_alone
-  kind: solo
-  stage: old
-  weight: 0.5
-  arc: muta.2
-  requires: { work: { tag: song, by: ta }, minAge: 60, alone: true, flags: [p_known], notFlags: [p_estranged] }
-  title: 隔壁的调子
-  text: 楼下有人放《{work}》。你把窗户推开了一点。
-  options:
-    - id: window
-      text: 听完，再关上
-      tags: [patient]
-      effects: { self: { mood: 4 } }
-    - id: sing
-      text: 跟着唱，唱 TA 那一半
-      tags: [gentle]
-      effects: { self: { mood: 6, energy: -3 } }
-    - id: ask
-      text: 下楼问问，谁放的
-      tags: [adventure]
-      effects: { self: { charm: 0.2, mood: 3 } }

@@ -22,6 +22,7 @@ function evening(age, s = null, slot = 3) {
   const w = s.world;
   w.fate = { mirror: null, qing: null, mei: null };
   w.rest = true;
+  w.done = C.events.filter((e) => e.cue).map((e) => e.id); // 楼顶也有由头（cu_eave_kite）：够条件的孩子一站上去就弹牌，没选完开不了锣。这儿只看戏班
   w.slot = slot;
   w.minute = G("SLOTS")[slot][0];
   for (const r of roles) {

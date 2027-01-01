@@ -1,0 +1,3754 @@
+# 小时候埋盒子、头一回过桥、年三十端饺子：两个人在老地方碰上的事。都是由头（docs/CUES.md）：
+# 人走到 where、钟点在 when、条件够，就碰上；没去、没够，也不催、不补、不扣，照样往下过。
+#
+#   act / look   按钮上的字、没走到跟前露的马脚
+#   group        同一件事的几种写法（住对门的、隔着半座城的……），碰上过一种，别的不再来
+#   first        一世的头一件：两个人头一回碰上，头一天就是它
+#   同一组里谁写得细谁先来；一样细的照这里的先后
+#
+# 这些 id 有的是早年按章排的主线留下来的，长卷、传承、铁皮盒子都认它，别改。拿掉了的在 content/retired.yaml。
+# 它们发的共同标记：p_knock（三岁敲了三下）、p_promise（楼顶拉钩）、p_wall_names（刻名字）、p_capsule（埋盒子）、
+#   p_note（课本里的纸条）、p_bridge（自己过过桥，选什么都打上；河对岸那张图读它）、p_reunited（断了又接上）。
+#
+# 字数：正文 童年 60 / 少年 55 / 青年 50 / 中年 45 / 老年 30，选项 15，共鸣 48，错位 47，memory 8，title 7。
+# mirror 里两个人读同一段字，不写「你爸」「你家」，不写谁比谁怎样。
+
+- id: s1_meet_gap
+  kind: mirror
+  where: breakfast
+  when: [480, 720]
+  requires: { maxAge: 5, flags: [p_apart, fam_rich, fam_poor] }
+  group: first
+  first: true
+  act: 凑过去看看
+  look: { see: 早点铺门口站着两拨大人 }
+  title: 三根手指头
+  text: 一片是呢子大衣的，一片沾着菜叶子。旁边有个跟你一般高的，攥着领你来的那个人，也刚发现，嘴已经咧开了。
+  options:
+    - id: knock
+      text: 钻到桌子底下敲三下
+      tags:
+        - adventure
+      effects:
+        self:
+          mood: 5
+    - id: hide
+      text: 躲到那条裤腿后头
+      tags:
+        - solitude
+      effects:
+        self:
+          mood: 2
+    - id: swap
+      text: 不撒手，去坐坐那一辆
+      tags:
+        - gentle
+      effects:
+        self:
+          mood: 4
+    - id: frog
+      text: 给铁皮青蛙上满弦
+      requires:
+        flags:
+          - fam_rich
+      tags:
+        - adventure
+      effects:
+        self:
+          mood: 5
+          charm: 1
+    - id: paper
+      text: 按一下纸叠的青蛙
+      requires:
+        flags:
+          - fam_poor
+      tags:
+        - patient
+      effects:
+        self:
+          mood: 5
+          mind: 1
+  resonance:
+    knock:
+      text: 你敲三下，那头也敲三下。两家大人满街喊名字，你俩蹲在桌子底下，谁也没答应。
+      memory: 敲了三下
+      bond:
+        sync: 3
+        close: 3
+      flags:
+        - p_knock
+    hide:
+      text: 一条笔挺的裤腿，一条沾着泥的裤腿，后头躲着的，都不是自己家的那个。
+      memory: 别人家的裤腿
+      bond:
+        sync: 2
+        close: 2
+    swap:
+      text: 一个爬进了菜筐，一个坐上了皮座。两家大人喊了好几遍，谁也不肯下来。
+      memory: 换着坐的车
+      bond:
+        sync: 3
+        close: 3
+  dissonance:
+    text: 小汽车往桥那头开，三轮车往胡同里蹬。两个孩子都扭着脖子，扭到看不见了。
+    bond:
+      close: 0
+
+- id: s1_meet
+  kind: mirror
+  where: breakfast
+  when: [480, 720]
+  requires: { maxAge: 5, flags: [p_apart] }
+  group: first
+  first: true
+  act: 凑过去看看
+  look: { see: 早点铺门口站着两拨大人 }
+  title: 三根手指头
+  text: 那是别人家的大人。旁边有个跟你一般高的，攥着领你来的那个人，也刚发现，嘴已经咧开了。
+  options:
+    - id: knock
+      text: 钻到桌子底下敲三下
+      tags:
+        - adventure
+      effects:
+        self:
+          mood: 5
+    - id: hide
+      text: 躲到那条裤腿后头
+      tags:
+        - solitude
+      effects:
+        self:
+          mood: 2
+    - id: candy
+      text: 递过去一块糖
+      tags:
+        - gentle
+      effects:
+        self:
+          mood: 3
+    - id: frog
+      text: 拿出上弦的铁皮青蛙
+      requires:
+        flags:
+          - fam_rich
+      tags:
+        - adventure
+      effects:
+        self:
+          mood: 5
+          charm: 1
+    - id: paper
+      text: 拿出叠好的纸青蛙
+      requires:
+        flags:
+          - fam_poor
+      tags:
+        - patient
+      effects:
+        self:
+          mood: 5
+          mind: 1
+  resonance:
+    knock:
+      text: 你敲三下，那头也敲三下。两家大人满街喊名字，你俩蹲在桌子底下，谁也没答应。
+      memory: 敲了三下
+      bond:
+        sync: 3
+        close: 3
+      flags:
+        - p_knock
+    hide:
+      text: 两边都躲在别人家的裤腿后头。大人低头一看，这个不是，那个也不是。
+      memory: 别人家的裤腿
+      bond:
+        sync: 2
+        close: 2
+    candy:
+      text: 两块糖在桌子底下换了手。让大人领回去的时候，两个腮帮子都鼓着一边。
+      memory: 鼓着一边
+      bond:
+        sync: 3
+        close: 2
+    frog:
+      text: 两只铁皮青蛙在桌面上蹦，一只蹦进了醋碟。老板娘拿抹布给捞了出来。
+      memory: 醋碟里的青蛙
+      bond:
+        sync: 3
+        close: 2
+    paper:
+      text: 两只纸青蛙头碰头，按一下蹦一下。桌上有豆浆，蹦到后来都软了。
+      memory: 软了的青蛙
+      bond:
+        sync: 3
+        close: 2
+  dissonance:
+    text: 两家大人回过头，各领各的。走出去老远，两个孩子的脖子还扭着。
+    bond:
+      close: 0
+
+- id: s1_door_frogs
+  kind: mirror
+  where: hallway
+  when: [480, 720]
+  requires: { maxAge: 5, flags: [fam_rich, fam_poor], notFlags: [p_apart] }
+  group: first
+  first: true
+  act: 听听那头
+  look: { see: 楼道那头也有个哭声 }
+  title: 对门
+  text: 你哭了一阵，停下来喘口气。楼道那头也有个哭声，也停了。两边怀里都有只青蛙，一只铁的，一只纸叠的。
+  options:
+    - id: knock
+      text: 敲三下门
+      tags:
+        - adventure
+      effects:
+        self:
+          mood: 5
+    - id: hide
+      text: 躲在门后头，不出声
+      tags:
+        - solitude
+      effects:
+        self:
+          mood: 2
+    - id: swap
+      text: 从门缝底下换青蛙
+      tags:
+        - gentle
+      effects:
+        self:
+          mood: 3
+    - id: frog
+      text: 把铁皮青蛙的弦拧到头
+      requires:
+        flags:
+          - fam_rich
+      tags:
+        - adventure
+      effects:
+        self:
+          mood: 5
+          charm: 1
+    - id: paper
+      text: 把纸青蛙塞出门缝
+      requires:
+        flags:
+          - fam_poor
+      tags:
+        - patient
+      effects:
+        self:
+          mood: 5
+          mind: 1
+  resonance:
+    knock:
+      text: 你敲三下，那头也敲三下。大人上楼来开门，两扇门里的手都还举着。
+      memory: 敲了三下
+      bond:
+        sync: 3
+        close: 3
+      flags:
+        - p_knock
+    hide:
+      text: 两边都没出声，都当对面没人了。门缝底下的两片影子，谁也没挪开。
+      memory: 门缝里的影子
+      bond:
+        sync: 2
+        close: 2
+    swap:
+      text: 纸的那只从门缝底下钻过去了。铁的太厚，卡住了，等大人开了门，才换成。
+      memory: 换过的青蛙
+      bond:
+        sync: 3
+        close: 2
+  dissonance:
+    text: 大人回来，两扇门一齐开了。你俩头一回看见对面那个人，脸上都挂着泪道子。
+    bond:
+      close: 0
+
+- id: s1_door
+  kind: mirror
+  where: hallway
+  when: [480, 720]
+  requires: { maxAge: 5, notFlags: [p_apart] }
+  group: first
+  first: true
+  act: 听听那头
+  look: { see: 楼道那头也有个哭声 }
+  title: 对门
+  text: 你哭了一阵，停下来喘口气。楼道那头也有个哭声，也停了。两扇门对着，门缝底下都有一条光。
+  options:
+    - id: knock
+      text: 敲三下门
+      tags:
+        - adventure
+      effects:
+        self:
+          mood: 5
+    - id: hide
+      text: 躲在门后头，不出声
+      tags:
+        - solitude
+      effects:
+        self:
+          mood: 2
+    - id: candy
+      text: 从门缝底下推过去一块糖
+      tags:
+        - gentle
+      effects:
+        self:
+          mood: 3
+    - id: frog
+      text: 把铁皮青蛙的弦拧到头
+      requires:
+        flags:
+          - fam_rich
+      tags:
+        - adventure
+      effects:
+        self:
+          mood: 5
+          charm: 1
+    - id: paper
+      text: 把纸青蛙塞出门缝
+      requires:
+        flags:
+          - fam_poor
+      tags:
+        - patient
+      effects:
+        self:
+          mood: 5
+          mind: 1
+  resonance:
+    knock:
+      text: 你敲三下，那头也敲三下。大人上楼来开门，两扇门里的手都还举着。
+      memory: 敲了三下
+      bond:
+        sync: 3
+        close: 3
+      flags:
+        - p_knock
+    hide:
+      text: 两边都没出声，都当对面没人了。门缝底下的两片影子，谁也没挪开。
+      memory: 门缝里的影子
+      bond:
+        sync: 2
+        close: 2
+    candy:
+      text: 两块糖在楼道当中碰上了。门缝底下各伸出来一只手，都差着一截。
+      memory: 都够不着
+      bond:
+        sync: 3
+        close: 2
+    frog:
+      text: 两只青蛙都卡在门底下，嗡嗡地转。没劲了，两边又一齐拧上。
+      memory: 门底下的青蛙
+      bond:
+        sync: 3
+        close: 2
+    paper:
+      text: 两只纸青蛙停在楼道当中，脸冲着脸。大人上楼看见了，抬脚绕了过去。
+      memory: 脸冲着脸
+      bond:
+        sync: 3
+        close: 2
+  dissonance:
+    text: 大人回来，两扇门一齐开了。你俩头一回看见对面那个人，脸上都挂着泪道子。
+    bond:
+      close: 0
+
+- id: s1_breakfast_apart
+  kind: mirror
+  where: breakfast
+  when: [390, 570]
+  requires: { minAge: 4, maxAge: 7, flags: [p_apart] }
+  group: breakfast
+  act: 自己去排队
+  look: { see: 早点铺的队排到了马路牙子上 }
+  title: 又是你们俩
+  text: 又在早点铺碰上了。这回大人站在马路对面，让你俩自己排。一个攥着钱，一个攥着从家里带的鸡蛋。
+  options:
+    - id: line
+      text: 规规矩矩排到头
+      tags:
+        - patient
+      effects:
+        self:
+          mood: 3
+    - id: egg
+      text: 把手里的举过头顶
+      tags:
+        - gentle
+      effects:
+        self:
+          mood: 4
+    - id: squeeze
+      text: 从大人腿缝里往前钻
+      tags:
+        - adventure
+      effects:
+        self:
+          mood: 5
+          body: 1
+    - id: extra
+      text: 多买一套给那一个
+      requires:
+        flags:
+          - fam_rich
+      cost: 1
+      tags:
+        - gentle
+      effects:
+        self:
+          mood: 3
+        other:
+          mood: 3
+    - id: half
+      text: 一套掰成两半
+      requires:
+        flags:
+          - fam_poor
+      tags:
+        - responsible
+      effects:
+        self:
+          mood: 3
+        other:
+          hunger: 10
+  resonance:
+    line:
+      text: 排到了。老板娘接过鸡蛋一磕，是煮熟的，笑得直不起腰：「又是你们俩。」
+      memory: 又是你们俩
+      bond:
+        sync: 2
+        close: 2
+    egg:
+      text: 钱和鸡蛋举得一般高。老板娘两样一块儿接了，摊成一套，铲子从当中一切。
+      memory: 当中一切
+      bond:
+        sync: 3
+        close: 2
+    squeeze:
+      text: 你俩钻到最前头，让老板娘一手一个拎回了队尾。一撒手，钱和鸡蛋已经换了人拿。
+      memory: 换了人拿
+      bond:
+        sync: 3
+        close: 2
+    extra:
+      text: 你多买一套递过去，那边也多买一套递过来。一人手里两套，烫得直倒手。
+      memory: 一人两套
+      bond:
+        sync: 3
+        close: 2
+    half:
+      text: 两套都掰开了，你一半我一半地换。换完一看，还是一人一套。
+      memory: 换来的一套
+      bond:
+        sync: 3
+        close: 2
+  dissonance:
+    text: 一个到了鏊子跟前，一个还在队尾。前头的捧着纸包往后找，后头的让大人的后背挡住了。
+    bond:
+      close: 0
+
+- id: s1_breakfast
+  kind: mirror
+  where: breakfast
+  when: [390, 570]
+  requires: { minAge: 4, maxAge: 7, notFlags: [p_apart] }
+  group: breakfast
+  act: 自己去排队
+  look: { see: 早点铺的队排到了马路牙子上 }
+  title: 一套煎饼
+  text: 头一回让你俩自己下楼买早点。早点铺门口排着队，一个攥着钱，一个攥着从家里带的鸡蛋，手心都出了汗。
+  options:
+    - id: line
+      text: 规规矩矩排到头
+      tags:
+        - patient
+      effects:
+        self:
+          mood: 3
+    - id: egg
+      text: 把手里的举过头顶
+      tags:
+        - gentle
+      effects:
+        self:
+          mood: 4
+    - id: squeeze
+      text: 从大人腿缝里往前钻
+      tags:
+        - adventure
+      effects:
+        self:
+          mood: 5
+          body: 1
+    - id: extra
+      text: 多买一套带上楼
+      requires:
+        flags:
+          - fam_rich
+      cost: 1
+      tags:
+        - gentle
+      effects:
+        self:
+          mood: 3
+        other:
+          mood: 3
+    - id: half
+      text: 一套掰成两半
+      requires:
+        flags:
+          - fam_poor
+      tags:
+        - responsible
+      effects:
+        self:
+          mood: 3
+        other:
+          hunger: 10
+  resonance:
+    line:
+      text: 排到了，老板娘接过鸡蛋，在鏊子边上一磕。她没问夹什么，也没问是谁家的。
+      memory: 鏊子边上一磕
+      bond:
+        sync: 2
+        close: 2
+    egg:
+      text: 钱和鸡蛋举过了头顶，人还没鏊子高。老板娘探出身子，先把鸡蛋接了过去。
+      memory: 没鏊子高
+      bond:
+        sync: 3
+        close: 2
+    squeeze:
+      text: 你俩钻到了最前头，让老板娘一手一个拎回了队尾。最后那个大人退了半步，把地方让了出来。
+      memory: 拎回队尾
+      bond:
+        sync: 3
+        close: 2
+    extra:
+      text: 老板娘问多的那套给谁，一个说三楼，一个也说三楼。上了楼，背对着背，各敲各的对门。
+      memory: 多的那套
+      bond:
+        sync: 3
+        close: 2
+    half:
+      text: 一套煎饼，一人捏着一头。一使劲，果篦儿脆响一声，两半一样大。
+      memory: 两半一样大
+      bond:
+        sync: 3
+        close: 2
+  dissonance:
+    text: 隔着好几个大人，钱和鸡蛋从两头递到鏊子跟前。老板娘左手接钱右手接蛋，那套煎饼的鸡蛋摊歪了半边。
+    bond:
+      close: 0
+
+- id: s1_river_villa
+  kind: mirror
+  where: river
+  when: [930, 1110]
+  requires: { minAge: 4, maxAge: 9, flags: [p_apart, born_villa] }
+  group: lights
+  act: 趴栏杆上看
+  look: { see: 对岸的灯亮了几盏 }
+  title: 对岸的灯
+  text: 傍晚河边遛弯，两家大人又碰上了。对岸的灯一片一片亮起来。你俩里有一个，家就在那片灯里头。
+  options:
+    - id: hook
+      text: 伸出小拇指
+      tags:
+        - gentle
+      effects:
+        self:
+          mood: 5
+    - id: count
+      text: 一盏一盏数
+      tags:
+        - patient
+      effects:
+        self:
+          mind: 1
+    - id: point
+      text: 找找哪盏是那一家
+      tags:
+        - adventure
+      effects:
+        self:
+          mood: 3
+  resonance:
+    hook:
+      text: 「长大了住对门。」「住哪边？」没商量好，两根小拇指先勾上了。
+      memory: 先勾上了
+      bond:
+        sync: 3
+        close: 3
+      flags:
+        - p_promise
+    count:
+      text: 数到一百多，对岸又亮了一片，只好从头数。住在那边的那个，也没数清过。
+      memory: 从头数
+      bond:
+        sync: 3
+        close: 2
+    point:
+      text: 找了半天，指着一盏黄的，就算是它了。那天夜里，那扇窗户关灯又开灯，亮了三回。
+      memory: 亮了三回
+      bond:
+        sync: 3
+        close: 3
+  dissonance:
+    text: 一家上了桥，一家沿着河往回走。桥上那个回头看，这边的灯稀稀拉拉，数得过来。
+    bond:
+      close: 0
+
+- id: s1_river
+  kind: mirror
+  where: river
+  when: [930, 1110]
+  requires: { minAge: 4, maxAge: 9, flags: [p_apart] }
+  group: lights
+  act: 趴栏杆上看
+  look: { see: 对岸的灯亮了几盏 }
+  title: 对岸的灯
+  text: 傍晚河边遛弯，两家大人又碰上了。你俩趴在栏杆上，对岸的灯一片一片亮起来，比这边多，也比这边高。
+  options:
+    - id: hook
+      text: 伸出小拇指
+      tags:
+        - gentle
+      effects:
+        self:
+          mood: 5
+    - id: count
+      text: 一盏一盏数
+      tags:
+        - patient
+      effects:
+        self:
+          mind: 1
+    - id: point
+      text: 指着最高的那盏
+      tags:
+        - adventure
+      effects:
+        self:
+          mood: 3
+  resonance:
+    hook:
+      text: 「长大了去那边住，住对门。」两根小拇指勾在栏杆上。两边大人喊了三遍，末了是抱走的，才松开。
+      memory: 勾在栏杆上
+      bond:
+        sync: 3
+        close: 3
+      flags:
+        - p_promise
+    count:
+      text: 数到一百多，对岸又亮了一片。一家往东走，一家往西走，你俩边走边从头数。
+      memory: 边走边数
+      bond:
+        sync: 3
+        close: 2
+    point:
+      text: 两根手指头指着同一盏红的，都说那盏最高。往后走到河边，你俩都先找它。
+      memory: 那盏红的
+      bond:
+        sync: 2
+        close: 2
+  dissonance:
+    text: 一个让大人扛在脖子上走了，一个还趴在栏杆上。两头都喊了一声「明天」。
+    bond:
+      close: 0
+
+- id: s1_roof
+  kind: mirror
+  where: roof
+  when: [930, 1110]
+  requires: { minAge: 4, maxAge: 9, notFlags: [p_apart] }
+  group: lights
+  act: 趴栏杆上看
+  look: { see: 楼顶晾着一排床单，门没锁 }
+  title: 对岸的灯
+  text: 天快黑的时候，大人上楼顶收床单，你俩趴在栏杆上。河对岸的灯一片一片亮起来，比这边多，也比这边高。
+  options:
+    - id: hook
+      text: 伸出小拇指
+      tags:
+        - gentle
+      effects:
+        self:
+          mood: 5
+    - id: count
+      text: 一盏一盏数
+      tags:
+        - patient
+      effects:
+        self:
+          mind: 1
+    - id: point
+      text: 指着最高的那盏
+      tags:
+        - adventure
+      effects:
+        self:
+          mood: 3
+    - id: sheet
+      text: 帮大人拽床单角
+      requires:
+        flags:
+          - fam_poor
+      tags:
+        - responsible
+      effects:
+        self:
+          mood: 2
+          body: 1
+  resonance:
+    hook:
+      text: 「长大了去那边住，还住对门。」两根小拇指勾在栏杆上。床单收完了，还勾着。
+      memory: 勾在栏杆上
+      bond:
+        sync: 3
+        close: 3
+      flags:
+        - p_promise
+    count:
+      text: 数到一百多，对岸又亮了一片，只好从头数。下楼的时候，你俩已经数了三回。
+      memory: 从头数
+      bond:
+        sync: 3
+        close: 2
+    point:
+      text: 两根手指指着同一盏，都说那盏最高。那是对岸烟囱顶上的红灯，一闪一闪。
+      memory: 一闪一闪
+      bond:
+        sync: 2
+        close: 2
+    sheet:
+      text: 你扯着床单这头，对门的扯着那头。对折一回，往前一步；再折一回，再一步。脑门碰上了。
+      memory: 碰上的脑门
+      bond:
+        sync: 3
+        close: 2
+  dissonance:
+    text: 一个让大人牵着下楼，走一级，回一回头；一个趴在栏杆上，扭着脖子看楼梯。
+    bond:
+      close: 0
+
+- id: s2_road_apart_gap
+  kind: mirror
+  where: [bikeshop, alley, breakfast]
+  when: [390, 480]
+  requires: { minAge: 6, maxAge: 9, flags: [p_apart, fam_rich, fam_poor] }
+  group: road
+  act: 自己走着去
+  look: { see: 修车铺门口停着一辆小汽车 }
+  title: 上学的路
+  text: 开学第二个礼拜，小汽车在修车铺门口停下等灯。后座那个摇下了玻璃，路边那个脖子上挂着钥匙，正往学校走。
+  options:
+    - id: walk
+      text: 剩下的路一块儿走
+      tags:
+        - gentle
+      effects:
+        self:
+          mood: 5
+    - id: race
+      text: 比谁先到校门口
+      tags:
+        - competitive
+      effects:
+        self:
+          body: 1
+          energy: -4
+    - id: dawdle
+      text: 在修车铺门口蹲一会儿
+      tags:
+        - patient
+      effects:
+        self:
+          mood: 3
+    - id: car
+      text: 推开车门喊一声「上来」
+      requires:
+        flags:
+          - fam_rich
+      tags:
+        - adventure
+      effects:
+        self:
+          mood: 3
+        other:
+          energy: 4
+    - id: hop
+      text: 坐一段那辆小汽车
+      requires:
+        flags:
+          - fam_poor
+      tags:
+        - adventure
+      effects:
+        self:
+          mood: 4
+  resonance:
+    walk:
+      text: 后座空了。小汽车跟在两个书包后头，开得比走路还慢，后头的车按了一路喇叭。
+      memory: 空着的后座
+      bond:
+        sync: 3
+        close: 3
+    race:
+      text: 一个在车里喊「快」，一个在路边跑。过头一个路口，车让红灯拦下了。
+      memory: 红灯拦下的车
+      bond:
+        sync: 3
+        close: 2
+    dawdle:
+      text: 修车爷爷补完一个胎，抬头看见门口蹲着两个书包：「还不走？要打铃了。」
+      memory: 补完一个胎
+      bond:
+        sync: 3
+        close: 2
+  dissonance:
+    text: 先进校门的那个没往里走，攥着铁栏杆往外看。小汽车也好，书包也好，还差着一个路口。
+    bond:
+      close: 0
+
+- id: s2_road_apart
+  kind: mirror
+  where: [bikeshop, alley, breakfast]
+  when: [390, 480]
+  requires: { minAge: 6, maxAge: 9, flags: [p_apart] }
+  group: road
+  act: 自己走着去
+  look: { see: 修车铺刚支上摊 }
+  title: 上学的路
+  text: 开学第二个礼拜，大人都说不送了。一个从东头来，一个从西头来，走到修车铺门口碰上了。还剩两个路口。
+  options:
+    - id: walk
+      text: 剩下的路一块儿走
+      tags:
+        - gentle
+      effects:
+        self:
+          mood: 5
+    - id: race
+      text: 比谁先到校门口
+      tags:
+        - competitive
+      effects:
+        self:
+          body: 1
+          energy: -4
+    - id: dawdle
+      text: 在修车铺门口蹲一会儿
+      tags:
+        - patient
+      effects:
+        self:
+          mood: 3
+    - id: key
+      text: 把钥匙塞进领口
+      requires:
+        flags:
+          - fam_poor
+      tags:
+        - responsible
+      effects:
+        self:
+          mood: 2
+  resonance:
+    walk:
+      text: 从那天起，先到修车铺的那个就在门口等。修车爷爷不用看表，看你俩。
+      memory: 不用看表
+      bond:
+        sync: 3
+        close: 3
+    race:
+      text: 两只巴掌拍上铁栏杆，分不出先后。传达室的大爷说：「慢点儿。书包呢？」都忘在修车铺了。
+      memory: 分不出先后
+      bond:
+        sync: 3
+        close: 2
+    dawdle:
+      text: 补胎的水盆里冒了一串泡，一人伸一根手指头去堵。堵上了。跑到学校，大门正好关上。
+      memory: 堵上的窟窿
+      bond:
+        sync: 3
+        close: 2
+    key:
+      text: 钥匙都掖进了领口，贴着肉，凉的。每过一个路口，都隔着衣裳按一下。
+      memory: 领口里的钥匙
+      bond:
+        sync: 3
+        close: 2
+  dissonance:
+    text: 一个在修车铺门口等了一阵，先走了。另一个跑过来，门口的板凳还没凉。
+    bond:
+      close: 0
+
+- id: s2_road_car_key
+  kind: mirror
+  where: [alley, breakfast, bikeshop]
+  when: [390, 480]
+  requires: { minAge: 6, maxAge: 9, flags: [fam_rich, fam_poor], notFlags: [p_apart] }
+  group: road
+  act: 自己走着去
+  look: { see: 楼门口停着一辆车，后门开着 }
+  title: 上学的路
+  text: 开学第二个礼拜，你俩下了楼，鏊子刚刷上油。楼门口停着一辆车，后座的门开着。一截红毛线从领口里露出来，底下拴着钥匙。
+  options:
+    - id: hand
+      text: 拉着手过马路
+      tags:
+        - gentle
+      effects:
+        self:
+          mood: 4
+    - id: race
+      text: 比谁先到校门口
+      tags:
+        - competitive
+      effects:
+        self:
+          body: 1
+    - id: dawdle
+      text: 在修车铺门口蹲一会儿
+      tags:
+        - patient
+      effects:
+        self:
+          mind: 1
+    - id: car
+      text: 坐家里的车过去
+      requires:
+        flags:
+          - fam_rich
+      tags:
+        - solitude
+      effects:
+        self:
+          energy: 10
+        bond:
+          close: -3
+    - id: key
+      text: 把钥匙塞进领口
+      requires:
+        flags:
+          - fam_poor
+      tags:
+        - responsible
+      effects:
+        self:
+          mind: 1
+  resonance:
+    hand:
+      text: 过马路的时候，你俩的手牵上了。那辆车空着后座，跟了两个路口，开得比走路还慢。
+      memory: 空着的后座
+      bond:
+        sync: 3
+        close: 3
+    race:
+      text: 车门还开着，人已经跑过了头一个路口。校门的铁栏杆让你俩撞得嗡的一声。
+      memory: 嗡的一声
+      bond:
+        sync: 3
+        close: 2
+    dawdle:
+      text: 那辆车在路边开着门等。修车爷爷补完一个胎，抬头看见门口蹲着两个书包：「还不走？要打铃了。」
+      memory: 补完一个胎
+      bond:
+        sync: 2
+        close: 2
+  dissonance:
+    text: 后座的门开着等了一会儿，关上了。先进校门的那个没往里走，攥着铁栏杆，等还差一个路口的那个。
+    bond:
+      close: 0
+
+- id: s2_road
+  kind: mirror
+  where: [alley, breakfast, bikeshop]
+  when: [390, 480]
+  requires: { minAge: 6, maxAge: 9, notFlags: [p_apart] }
+  group: road
+  act: 自己走着去
+  look: { see: 鏊子刚刷上油，路上还没人 }
+  title: 上学的路
+  text: 开学第二个礼拜，两家大人都说不送了。到校门口要过两个路口、一口鏊子、一个修车铺。三楼两扇窗户都开着。
+  options:
+    - id: hand
+      text: 拉着手过马路
+      tags:
+        - gentle
+      effects:
+        self:
+          mood: 4
+    - id: race
+      text: 比谁先到校门口
+      tags:
+        - competitive
+      effects:
+        self:
+          body: 1
+    - id: dawdle
+      text: 在修车铺门口蹲一会儿
+      tags:
+        - patient
+      effects:
+        self:
+          mind: 1
+    - id: car
+      text: 坐家里的车过去
+      requires:
+        flags:
+          - fam_rich
+      tags:
+        - solitude
+      effects:
+        self:
+          energy: 10
+        bond:
+          close: -3
+    - id: key
+      text: 把钥匙塞进领口
+      requires:
+        flags:
+          - fam_poor
+      tags:
+        - responsible
+      effects:
+        self:
+          mind: 1
+  resonance:
+    hand:
+      text: 车一过来，手就攥紧一下。过了第二个路口才撒开，手心在裤子上蹭了蹭。
+      memory: 攥紧一下
+      bond:
+        sync: 3
+        close: 3
+    race:
+      text: 两只巴掌拍上铁栏杆，分不出先后，铅笔盒还在书包里响。传达室的大爷说：「慢点儿，门跑不了。」
+      memory: 分不出先后
+      bond:
+        sync: 3
+        close: 2
+    dawdle:
+      text: 修车爷爷补完一个胎，抬头看见门口蹲着两个书包：「还不走？要打铃了。」
+      memory: 补完一个胎
+      bond:
+        sync: 2
+        close: 2
+    car:
+      text: 头一个路口，车靠了边，后头那辆也靠了边。剩下那截路，你俩背着书包走过去。
+      memory: 头一个路口
+      bond:
+        sync: 2
+        close: 8
+    key:
+      text: 钥匙掖进了领口，贴着肉，凉的。每过一个路口，你俩都隔着衣裳按一下。
+      memory: 领口里的钥匙
+      bond:
+        sync: 3
+        close: 2
+  dissonance:
+    text: 先到的那个扒着校门往回看，慢了一个路口的那个，也在往前看。
+    bond:
+      close: 0
+
+- id: s2_names_apart
+  kind: mirror
+  where: classroom
+  when: [720, 930]
+  requires: { minAge: 7, maxAge: 11, flags: [p_apart] }
+  group: names
+  act: 掏小刀
+  look: { see: 有张课桌上刻满了名字 }
+  title: 一张课桌
+  text: 你俩分到了一张课桌。桌面上一层一层，全是早先的孩子刻的名字。铅笔盒里各有一把削铅笔的小刀。
+  options:
+    - id: carve
+      text: 刻两个人的名字
+      tags:
+        - gentle
+      effects:
+        self:
+          mood: 5
+    - id: line
+      text: 在当中划一道线
+      tags:
+        - competitive
+      effects:
+        self:
+          mood: 3
+        bond:
+          close: -2
+    - id: hand_in
+      text: 把小刀交给老师
+      tags:
+        - responsible
+      effects:
+        self:
+          mind: 1
+  resonance:
+    carve:
+      text: 你刻一个，同桌刻一个，当中空出一个字，等想好了再刻。木屑吹了一地。
+      memory: 空着一个字
+      bond:
+        sync: 3
+        close: 3
+      flags:
+        - p_desk_names
+    line:
+      text: 你从这头划，同桌从那头划，到当中没对上，差着半寸。那半寸后来搁橡皮。
+      memory: 差着半寸
+      bond:
+        sync: 3
+        close: 6
+    hand_in:
+      text: 老师收了两把小刀，低头在桌面上找了一阵，指着一个名字：「这是你们校长。」
+      memory: 校长的名字
+      bond:
+        sync: 2
+        close: 2
+  dissonance:
+    text: 打铃了。桌面上多了半个名字，两只胳膊肘一左一右，正好盖住。
+    bond:
+      close: 0
+
+- id: s2_names
+  kind: mirror
+  where: hallway
+  when: [930, 1110]
+  requires: { minAge: 7, maxAge: 12, notFlags: [p_apart] }
+  group: names
+  act: 掏钉子
+  look: { see: 暖气片上头，墙皮划得一道一道 }
+  title: 墙上的名字
+  text: 自行车把楼道挤窄了。暖气片上头那块墙，一层一层全是早先的孩子划的道道。你俩兜里各有一根钉子。
+  options:
+    - id: carve
+      text: 刻两个人的名字
+      tags:
+        - adventure
+      effects:
+        self:
+          mood: 5
+    - id: height
+      text: 靠着墙量个子
+      tags:
+        - patient
+      effects:
+        self:
+          mood: 3
+          body: 1
+    - id: hand_in
+      text: 把钉子交给楼长
+      tags:
+        - responsible
+      effects:
+        self:
+          mind: 1
+    - id: bed
+      text: 留着，回家钉床板
+      requires:
+        flags:
+          - fam_poor
+      tags:
+        - responsible
+      effects:
+        self:
+          mood: 3
+  resonance:
+    carve:
+      text: 你刻一个，对门的刻一个，当中空出一个字，等想好了再刻。字挨着暖气片，刻得很矮。
+      memory: 空着一个字
+      bond:
+        sync: 4
+        close: 3
+      flags:
+        - p_wall_names
+    height:
+      text: 背靠着墙，你给对门的划一道，对门的给你划一道，两道划在了一处。都说对方踮脚了。
+      memory: 一道印子
+      bond:
+        sync: 3
+        close: 2
+    hand_in:
+      text: 楼长收了钉子，弯腰在那块墙上找了一阵，指着一道说是他的。那一道，比你俩现在还矮。
+      memory: 楼长那一道
+      bond:
+        sync: 2
+        close: 2
+    bed:
+      text: 钉子揣回了家。那天晚上隔着楼道，这边的锤子刚停，那边的又响起来了。
+      memory: 两根钉子
+      bond:
+        sync: 3
+        close: 2
+  dissonance:
+    text: 东屋先亮了灯，西屋过了一阵才亮。入冬码上白菜，把那块墙蹭黑了。上楼下楼，你俩都拿手抹一抹。
+    bond:
+      close: 0
+
+- id: s2_capsule_watch_coin
+  kind: mirror
+  where: river
+  when: [930, 1110]
+  requires: { minAge: 8, maxAge: 12, flags: [fam_rich, fam_poor] }
+  group: capsule
+  act: 挖个坑
+  look: { see: 第三棵柳树底下，土是松的 }
+  title: 铁皮盒子
+  text: 河边第三棵柳树底下，外国字的饼干盒敞着盖，说好了老了再来挖。一个兜里揣着块新电子表，一个兜里攥着攒下的五毛。
+  options:
+    - id: letter
+      text: 写封信给老了的自己
+      tags:
+        - patient
+      effects:
+        self:
+          mind: 1
+    - id: marble
+      text: 放进最好的那颗弹球
+      tags:
+        - gentle
+      effects:
+        self:
+          mood: 5
+    - id: keep
+      text: 舍不得，抱回家
+      tags:
+        - solitude
+      effects:
+        self:
+          mood: 2
+        bond:
+          close: -3
+    - id: watch
+      text: 放进一块电子表
+      requires:
+        flags:
+          - fam_rich
+      tags:
+        - adventure
+      effects:
+        self:
+          mood: 4
+    - id: coins
+      text: 放进攒下的五毛钱
+      requires:
+        flags:
+          - fam_poor
+      tags:
+        - responsible
+      effects:
+        self:
+          mood: 4
+  resonance:
+    letter:
+      text: 作业本上撕下来的一页，带香味的一张信纸，各折成了小方块，并排压在盒底。
+      memory: 两样信纸
+      bond:
+        sync: 3
+        close: 3
+      flags:
+        - p_capsule
+    marble:
+      text: 表和五毛都还在兜里。盒子里是两颗玻璃弹球，滚到一处，碰了一下。
+      memory: 两颗弹球
+      bond:
+        sync: 3
+        close: 3
+      flags:
+        - p_capsule
+    keep:
+      text: 表戴上了，五毛揣回了兜里。空盒子抱了回去，塞在一张床底下。柳树底下那个坑，没填。
+      memory: 空着的盒子
+      bond:
+        sync: 2
+        close: 7
+  dissonance:
+    text: 里头的东西不成对，盒子还是埋下去了。土是四只手拍实的。
+    bond:
+      close: 0
+    flags:
+      - p_capsule
+
+- id: s2_capsule
+  kind: mirror
+  where: river
+  when: [930, 1110]
+  requires: { minAge: 8, maxAge: 12 }
+  group: capsule
+  act: 挖个坑
+  look: { see: 第三棵柳树底下，土是松的 }
+  title: 铁皮盒子
+  text: 河边第三棵柳树底下，你俩挖了个坑。铁皮盒子盖上印着外国字。说好了，老了再来挖。
+  options:
+    - id: letter
+      text: 写封信给老了的自己
+      tags:
+        - patient
+      effects:
+        self:
+          mind: 1
+    - id: marble
+      text: 放进最好的那颗弹球
+      tags:
+        - gentle
+      effects:
+        self:
+          mood: 5
+    - id: keep
+      text: 舍不得，抱回家
+      tags:
+        - solitude
+      effects:
+        self:
+          mood: 2
+        bond:
+          close: -3
+    - id: watch
+      text: 放进一块电子表
+      requires:
+        flags:
+          - fam_rich
+      tags:
+        - adventure
+      effects:
+        self:
+          mood: 4
+    - id: coins
+      text: 放进攒下的五毛钱
+      requires:
+        flags:
+          - fam_poor
+      tags:
+        - responsible
+      effects:
+        self:
+          mood: 4
+    - id: packet
+      text: 放进压岁钱的红包
+      requires:
+        flags:
+          - fam_nest
+      tags:
+        - patient
+      effects:
+        self:
+          mood: 3
+  resonance:
+    letter:
+      text: 一个背过身去写，一个拿胳膊挡着写。两封信折成小方块，土拍实了，柳树皮上划了一道。
+      memory: 树皮上一道
+      bond:
+        sync: 3
+        close: 3
+      flags:
+        - p_capsule
+    marble:
+      text: 一颗玻璃弹球放进盒子，叮的一声，又是一颗。最好的那颗，你俩都拿出来了。
+      memory: 两颗弹球
+      bond:
+        sync: 3
+        close: 3
+      flags:
+        - p_capsule
+    keep:
+      text: 空盒子又一路抱了回去，塞在一张床底下。柳树底下那个坑，没填。
+      memory: 空着的盒子
+      bond:
+        sync: 2
+        close: 7
+    watch:
+      text: 两块电子表放进去，差着一分钟。盖上之前，你俩趴在坑边按着小钮，对齐了。
+      memory: 对齐的表
+      bond:
+        sync: 3
+        close: 2
+      flags:
+        - p_capsule
+    coins:
+      text: 你的五毛，对门的五毛，展平了叠在一处，放进盒子。是一个夏天的冰棍钱。
+      memory: 两张五毛
+      bond:
+        sync: 3
+        close: 3
+      flags:
+        - p_capsule
+    packet:
+      text: 红包里的钱，早存进了存折。两个空红包还新，一个压着一个，放在盒子底。
+      memory: 两个空红包
+      bond:
+        sync: 3
+        close: 2
+      flags:
+        - p_capsule
+  dissonance:
+    text: 盒子还是埋下去了。往回走，一个摸了摸兜，一个回头数柳树：一，二，三。
+    bond:
+      close: 0
+    flags:
+      - p_capsule
+
+- id: s3_bridge_villa
+  kind: mirror
+  where: bridge
+  when: [1110, 1320]
+  requires: { minAge: 12, maxAge: 17, flags: [p_apart, born_villa] }
+  group: bridge
+  act: 走过去
+  look: { see: 桥那头亮着一片灯 }
+  title: 过桥
+  text: 放学晚了，没有大人接。一个家在桥那头，一个家在桥这头。走到桥当中，都站住了。
+  options:
+    - id: walk
+      text: 送到桥那头再回来
+      tags:
+        - gentle
+      effects:
+        self:
+          mood: 5
+          energy: -4
+    - id: look_back
+      text: 找找两家的窗户
+      tags:
+        - patient
+      effects:
+        self:
+          mood: 4
+    - id: mall
+      text: 先进商场转一圈
+      tags:
+        - adventure
+      effects:
+        self:
+          mood: 5
+    - id: soda
+      text: 省下车钱买两瓶汽水
+      requires:
+        flags:
+          - fam_poor
+      tags:
+        - gentle
+      effects:
+        self:
+          mood: 3
+        other:
+          mood: 5
+      cost: 1
+    - id: taxi
+      text: 拦一辆小出租，绕一圈
+      requires:
+        flags:
+          - fam_rich
+      tags:
+        - adventure
+      effects:
+        self:
+          mood: 4
+        other:
+          mood: 4
+      cost: 2
+  resonance:
+    walk:
+      text: 送过去，不放心，又送回来。来回走了三趟，桥头卖白薯的收了摊，看着你俩直摇头。
+      memory: 送了三趟
+      bond:
+        sync: 3
+        close: 3
+      flags:
+        - p_bridge
+    look_back:
+      text: 一个指桥这头，一个指桥那头。各认了好一会儿，把对方家那扇窗户记下了。
+      memory: 记下的窗户
+      bond:
+        sync: 3
+        close: 3
+      flags:
+        - p_bridge
+    mall:
+      text: 一样东西也没买，把每一层的扶梯都坐了一遍。出了门，脚底下还像在往上走。
+      memory: 每一层扶梯
+      bond:
+        sync: 3
+        close: 2
+      flags:
+        - p_bridge
+  dissonance:
+    text: 一个往前走，一个往回走，走到两头的桥墩，都停下来看了一眼桥当中。
+    bond:
+      close: 0
+    flags:
+      - p_bridge
+
+- id: s3_bridge_apart
+  kind: mirror
+  where: bridge
+  when: [1110, 1320]
+  requires: { minAge: 12, maxAge: 17, flags: [p_apart] }
+  group: bridge
+  act: 走过去
+  look: { see: 桥那头亮着一片灯 }
+  title: 过桥
+  text: 没跟大人，自己过了桥。走近了，那片灯是一栋一栋的楼，没有一扇窗户是认识的。
+  options:
+    - id: look_back
+      text: 站在桥当中往回看
+      tags:
+        - patient
+      effects:
+        self:
+          mood: 4
+    - id: walk
+      text: 走回去，不坐车
+      tags:
+        - gentle
+      effects:
+        self:
+          mood: 4
+          body: 1
+          energy: -6
+    - id: mall
+      text: 进商场转一圈
+      tags:
+        - adventure
+      effects:
+        self:
+          mood: 5
+    - id: taxi
+      text: 拦一辆小出租回去
+      requires:
+        flags:
+          - fam_rich
+      tags:
+        - adventure
+      effects:
+        self:
+          mood: 4
+      cost: 2
+    - id: soda
+      text: 省下车钱买两瓶汽水
+      requires:
+        flags:
+          - fam_poor
+      tags:
+        - gentle
+      effects:
+        self:
+          mood: 3
+        other:
+          mood: 5
+      cost: 1
+    - id: windows
+      text: 挑一栋楼，挑两扇窗
+      requires:
+        flags:
+          - p_promise
+      tags:
+        - gentle
+      effects:
+        self:
+          mood: 5
+  resonance:
+    look_back:
+      text: 从桥当中往回看，各找各家那点亮。找着了，才发现两家隔得不算远，一拃。
+      memory: 隔着一拃
+      bond:
+        sync: 3
+        close: 3
+      flags:
+        - p_bridge
+    walk:
+      text: 走到该分手的那个路口，腿都走直了。谁也没先拐弯，又多走了一个路口。
+      memory: 多走一个路口
+      bond:
+        sync: 3
+        close: 3
+      flags:
+        - p_bridge
+    mall:
+      text: 一样东西也没买，把每一层的扶梯都坐了一遍。出了门，脚底下还像在往上走。
+      memory: 每一层扶梯
+      bond:
+        sync: 3
+        close: 2
+      flags:
+        - p_bridge
+    taxi:
+      text: 司机问去哪儿，你俩报了两个地方。车在河边绕了个大弯，先送的谁，都没下车。
+      memory: 都没下车
+      bond:
+        sync: 3
+        close: 2
+      flags:
+        - p_bridge
+    soda:
+      text: 你递过去一瓶，那边也递过来一瓶，一人手里两瓶。瓶子得还，只好站在摊前喝完。
+      memory: 四瓶汽水
+      bond:
+        sync: 3
+        close: 2
+      flags:
+        - p_bridge
+    windows:
+      text: 两扇挨着的窗户还黑着。你说：「就那两扇。」那边把门牌念了两遍。
+      memory: 黑着的两扇窗
+      bond:
+        sync: 3
+        close: 3
+      flags:
+        - p_bridge
+  dissonance:
+    text: 桥头上，两只手指的不是一个方向。最后跟在一辆洒水车后头往回走，鞋帮子湿了一圈。
+    bond:
+      close: 0
+    flags:
+      - p_bridge
+
+- id: s3_bridge
+  kind: mirror
+  where: bridge
+  when: [1110, 1320]
+  requires: { minAge: 12, maxAge: 17, notFlags: [p_apart] }
+  group: bridge
+  act: 走过去
+  look: { see: 桥那头亮着一片灯 }
+  title: 过桥
+  text: 没跟大人，自己过了桥。走近了，那片灯是一栋一栋的楼，没有一扇窗户是认识的。
+  options:
+    - id: look_back
+      text: 站在桥当中往回看
+      tags:
+        - gentle
+      effects:
+        self:
+          mood: 5
+    - id: walk
+      text: 走回去，不坐车
+      tags:
+        - patient
+      effects:
+        self:
+          body: 1
+    - id: mall
+      text: 进商场转一圈
+      tags:
+        - adventure
+      effects:
+        self:
+          mood: 3
+          charm: 1
+    - id: taxi
+      text: 拦一辆小出租回去
+      requires:
+        flags:
+          - fam_rich
+      cost: 2
+      tags:
+        - solitude
+      effects:
+        self:
+          energy: 10
+    - id: soda
+      text: 省下车钱买两瓶汽水
+      requires:
+        flags:
+          - fam_poor
+      tags:
+        - gentle
+      effects:
+        self:
+          body: 1
+        other:
+          mood: 5
+    - id: bus
+      text: 数出两个人的车钱
+      requires:
+        flags:
+          - fam_nest
+      cost: 1
+      tags:
+        - responsible
+      effects:
+        self:
+          energy: 5
+        other:
+          energy: 5
+    - id: windows
+      text: 挑一栋楼，数到三楼
+      requires:
+        flags:
+          - p_promise
+      tags:
+        - gentle
+      effects:
+        self:
+          mood: 5
+  resonance:
+    look_back:
+      text: 从桥当中往回看，河这边黑了一大片，三楼两扇窗户还亮着。隔着半条河，也认得是哪两扇。
+      memory: 亮着的两扇窗
+      bond:
+        sync: 3
+        close: 3
+      flags:
+        - p_bridge
+    walk:
+      text: 一路走回河畔里，腿都走直了。楼长披着衣裳在门洞里站着，看见你俩，转身上楼了。
+      memory: 门洞里的楼长
+      bond:
+        sync: 3
+        close: 2
+      flags:
+        - p_bridge
+    mall:
+      text: 商场里一样东西也没买。你俩把每一层的扶梯都坐了一遍，出了门，脚底下还像在往上走。
+      memory: 每一层扶梯
+      bond:
+        sync: 3
+        close: 2
+      flags:
+        - p_bridge
+    taxi:
+      text: 车上了桥，你俩扭过头看后窗。对岸的灯往后退，退远了，又是楼顶上看见的那一片。
+      memory: 后窗里的灯
+      bond:
+        sync: 3
+        close: 2
+      flags:
+        - p_bridge
+    soda:
+      text: 你递过去一瓶汽水，对门的也递过来一瓶，一人手里两瓶。瓶子得还，只好站在摊子跟前喝完。
+      memory: 四瓶汽水
+      bond:
+        sync: 3
+        close: 3
+      flags:
+        - p_bridge
+    bus:
+      text: 你俩都数好了两个人的车钱。上了末班车，一个先投了币，一个手里那几枚硬币，到家还是热的。
+      memory: 攥热的硬币
+      bond:
+        sync: 3
+        close: 2
+      flags:
+        - p_bridge
+    windows:
+      text: 在一栋楼底下站住，数到三楼，两扇挨着的窗户还黑着。你说：「就那两扇。」对门的把门牌念了两遍。
+      memory: 黑着的两扇窗
+      bond:
+        sync: 3
+        close: 3
+      flags:
+        - p_bridge
+  dissonance:
+    text: 桥头上，你往这边指，对门的往那边指。最后跟在一辆洒水车后头往回走，鞋帮子湿了一圈。
+    bond:
+      close: 0
+    flags:
+      - p_bridge
+
+- id: s3_note_apart
+  kind: mirror
+  where: middle_class
+  when: [720, 930]
+  requires: { minAge: 14, maxAge: 17, flags: [p_apart] }
+  group: note
+  act: 翻翻课本
+  look: { see: 还回来的课本里夹着什么 }
+  title: 一张纸条
+  text: 你俩换着借的课本，同一天还了回来。翻到当中，都夹着一张纸条，折了四折，压得平平的。
+  options:
+    - id: read
+      text: 放学走到没人处再看
+      tags:
+        - solitude
+      effects:
+        self:
+          mood: 5
+    - id: reply
+      text: 写一句，夹回去
+      tags:
+        - gentle
+      effects:
+        self:
+          mood: 5
+    - id: keep
+      text: 不拆，夹进日记本
+      tags:
+        - patient
+      effects:
+        self:
+          mood: 3
+        bond:
+          close: -3
+  resonance:
+    read:
+      text: 最底下一行，铅笔写的，又拿钢笔涂掉了。两个人都举起来对着太阳照，隔着一个操场。
+      memory: 涂掉的那行
+      bond:
+        sync: 3
+        close: 3
+      flags:
+        - p_note
+    reply:
+      text: 第二天课本又换了回来。最底下多了一行，也拿钢笔涂掉了。
+      memory: 也涂掉了
+      bond:
+        sync: 3
+        close: 3
+      flags:
+        - p_note
+    keep:
+      text: 两张都没拆。两本日记，一本锁进了抽屉，一本塞在褥子底下。
+      memory: 没拆的纸条
+      bond:
+        sync: 3
+        close: 8
+      flags:
+        - p_note
+  dissonance:
+    text: 课本后来又换着借了几回，当中再没夹过纸。那一页上，还压着折过四折的印子。
+    bond:
+      close: 0
+
+- id: s3_note_knob
+  kind: mirror
+  where: [hallway, roof, home_qing, home_mei]
+  when: [1110, 1320]
+  requires: { minAge: 14, maxAge: 17, maxClose: 15, notFlags: [p_apart] }
+  group: note
+  act: 翻翻课本
+  look: { see: 门把手上挂着一个塑料袋 }
+  title: 一张纸条
+  text: 两扇门的把手上，同一天各挂了一个塑料袋，里头是借了一学期的课本。翻到当中，都夹着一张纸条，折了四折。
+  options:
+    - id: read
+      text: 在被窝里打开看
+      tags:
+        - adventure
+      effects:
+        self:
+          mood: 5
+    - id: reply
+      text: 写一句，挂回门把手上
+      tags:
+        - gentle
+      effects:
+        self:
+          mood: 3
+          charm: 1
+    - id: keep
+      text: 不拆，夹进日记本
+      tags:
+        - patient
+      effects:
+        self:
+          mind: 1
+        bond:
+          close: -3
+  resonance:
+    read:
+      text: 上头抄着几道题。最底下一行，铅笔写的，又拿钢笔涂掉了，涂得很密。
+      memory: 涂掉的那行
+      bond:
+        sync: 3
+        close: 2
+      flags:
+        - p_note
+    reply:
+      text: 第二天，塑料袋又挂回了对门的把手上。最底下多了一行，也拿钢笔涂掉了。
+      memory: 又挂了回去
+      bond:
+        sync: 3
+        close: 2
+      flags:
+        - p_note
+    keep:
+      text: 两张纸条都没拆，夹进了日记本。装课本的塑料袋叠成小方块，也收着。
+      memory: 叠好的塑料袋
+      bond:
+        sync: 2
+        close: 7
+      flags:
+        - p_note
+  dissonance:
+    text: 过了些日子，门把手上又挂了塑料袋。袋口系得紧紧的，课本从头翻到尾，没夹东西。
+    bond:
+      close: 0
+
+- id: s3_note
+  kind: mirror
+  where: [hallway, roof, home_qing, home_mei]
+  when: [1110, 1320]
+  requires: { minAge: 14, maxAge: 17, notFlags: [p_apart] }
+  group: note
+  act: 翻翻课本
+  look: { see: 还回来的课本里夹着什么 }
+  title: 一张纸条
+  text: 你俩换着借的课本，同一天还了回来。翻到当中，都夹着一张纸条，折了四折，压得平平的。
+  options:
+    - id: read
+      text: 在被窝里打开看
+      tags:
+        - adventure
+      effects:
+        self:
+          mood: 5
+    - id: reply
+      text: 写一句，夹回去
+      tags:
+        - gentle
+      effects:
+        self:
+          mood: 3
+          charm: 1
+    - id: keep
+      text: 不拆，夹进日记本
+      tags:
+        - patient
+      effects:
+        self:
+          mind: 1
+        bond:
+          close: -3
+  resonance:
+    read:
+      text: 上头是数学题的答案。最底下一行，铅笔写的，又拿钢笔涂掉了。手电筒贴着纸照，也没照出来。
+      memory: 涂掉的那行
+      bond:
+        sync: 3
+        close: 3
+      flags:
+        - p_note
+    reply:
+      text: 第二天课本又换了回来。最底下多了一行，也拿钢笔涂掉了。
+      memory: 也涂掉了
+      bond:
+        sync: 3
+        close: 3
+      flags:
+        - p_note
+    keep:
+      text: 两张纸条都没拆，夹进了两本日记。一本在三楼东屋，一本在三楼西屋。
+      memory: 没拆的纸条
+      bond:
+        sync: 3
+        close: 8
+      flags:
+        - p_note
+  dissonance:
+    text: 课本后来又换着借了几回，当中再没夹过纸。翻到那一页，还压着折过四折的印子。
+    bond:
+      close: 0
+
+- id: s3_eve_apart_homes
+  kind: mirror
+  where: [middle_front, middle_class]
+  when: [930, 1110]
+  requires: { minAge: 17, maxAge: 18, flags: [p_apart] }
+  group: eve
+  act: 认考场
+  look: { see: 教学楼贴满了考号 }
+  title: 认考场
+  text: 明天大考，今天来认座位。你俩的考场隔着一道墙，桌角贴着各自的号。看门的大爷说，六点锁门。
+  options:
+    - id: knock
+      text: 隔着墙敲三下
+      tags:
+        - gentle
+      effects:
+        self:
+          mood: 6
+    - id: desk
+      text: 去垫垫那边的桌子腿
+      tags:
+        - responsible
+      effects:
+        self:
+          mood: 3
+        other:
+          mood: 5
+    - id: drill
+      text: 坐在座位上再背一遍
+      tags:
+        - competitive
+      effects:
+        self:
+          mind: 1
+          energy: -4
+    - id: sleep
+      text: 认完了早点回家睡觉
+      tags:
+        - patient
+      effects:
+        self:
+          energy: 8
+  resonance:
+    knock:
+      text: 你敲了三下墙，那边也敲了三下。大爷在走廊里喊：「谁还没走？」都没吭声。
+      memory: 隔着墙三下
+      bond:
+        sync: 3
+        close: 3
+    desk:
+      text: 你叠了张纸去垫那边的桌腿，那边正蹲在你这儿垫。两张桌子，第二天都没晃。
+      memory: 都没晃的桌子
+      bond:
+        sync: 3
+        close: 3
+    drill:
+      text: 隔着墙，你背上一句，那边接下一句。背到锁门，还差两段。
+      memory: 还差两段
+      bond:
+        sync: 3
+        close: 2
+    sleep:
+      text: 校门口分了手。那天晚上，两家的灯都关得早，两家的大人都踮着脚走路。
+      memory: 踮着脚走路
+      bond:
+        sync: 3
+        close: 2
+  dissonance:
+    text: 六点锁门。一个出来得早，在校门口站了站；一个出来得晚，大爷正往门上挂锁。
+    bond:
+      close: 0
+
+- id: s3_eve_papers
+  kind: mirror
+  where: hallway
+  when: [1110, 1320]
+  requires: { minAge: 17, maxAge: 18, flags: [fam_rich, fam_poor], notFlags: [fam_cut, p_apart], minClose: 16 }
+  group: eve
+  act: 推门看看
+  look: { see: 对门门缝底下亮着灯 }
+  title: 前一晚
+  text: 明天大考。两扇门里都亮着台灯。一盏底下是补课老师押的题，纸是新的；一盏底下是借来的旧卷子，擦得起了毛。
+  options:
+    - id: knock
+      text: 隔着门敲三下
+      tags:
+        - gentle
+      effects:
+        self:
+          mood: 5
+    - id: slide
+      text: 把卷子从门缝塞过去
+      tags:
+        - gentle
+      effects:
+        self:
+          mood: 3
+        other:
+          mind: 1
+    - id: drill
+      text: 再做一套卷子
+      tags:
+        - competitive
+      effects:
+        self:
+          mind: 1
+          energy: -10
+    - id: sleep
+      text: 早点关灯睡觉
+      tags:
+        - patient
+      effects:
+        self:
+          energy: 15
+    - id: tutor
+      text: 听补课老师押题
+      requires:
+        flags:
+          - fam_rich
+        notFlags:
+          - fam_cut
+      cost: 6
+      tags:
+        - competitive
+      effects:
+        self:
+          mind: 1
+          energy: -5
+    - id: chores
+      text: 先把明早的饭做上
+      requires:
+        flags:
+          - fam_poor
+      tags:
+        - responsible
+      effects:
+        self:
+          energy: -5
+          charm: 1
+  resonance:
+    knock:
+      text: 对门先敲了三下，你也回了三下。两盏台灯都没关，又亮了好一阵。
+      memory: 敲完还亮着
+      bond:
+        sync: 3
+        close: 3
+    slide:
+      text: 门底下塞出去一张，又塞进来一张。天亮的时候，新的那张起了毛，旧的那张又多了一层字。
+      memory: 门缝底下的卷子
+      bond:
+        sync: 3
+        close: 3
+    drill:
+      text: 押的题从头又翻了一遍，旧卷子又擦薄了一层。
+      memory: 擦薄了一层
+      bond:
+        sync: 3
+        close: 2
+    sleep:
+      text: 台灯关得早。两张桌上，押的题和旧卷子都还摊着。
+      memory: 桌上还摊着
+      bond:
+        sync: 3
+        close: 2
+  dissonance:
+    text: 一盏台灯关了又开，一盏一宿没关。早上在楼梯上碰见，都说「睡得挺好」。
+    bond:
+      close: 0
+
+- id: s3_eve_apart
+  kind: mirror
+  where: hallway
+  when: [1110, 1320]
+  requires: { minAge: 17, maxAge: 18, maxClose: 15, notFlags: [p_apart] }
+  group: eve
+  act: 推门看看
+  look: { see: 对门门缝底下亮着灯 }
+  title: 前一晚
+  text: 明天大考。楼道里黑着，两扇门缝底下漏出两条光，短短的，各在各的门口。
+  options:
+    - id: knock
+      text: 隔着门敲三下
+      tags:
+        - gentle
+      effects:
+        self:
+          mood: 5
+    - id: drill
+      text: 再做一套卷子
+      tags:
+        - competitive
+      effects:
+        self:
+          mind: 1
+          energy: -10
+    - id: sleep
+      text: 早点关灯睡觉
+      tags:
+        - patient
+      effects:
+        self:
+          energy: 15
+    - id: tutor
+      text: 听补课老师押题
+      requires:
+        flags:
+          - fam_rich
+        notFlags:
+          - fam_cut
+      cost: 6
+      tags:
+        - competitive
+      effects:
+        self:
+          mind: 1
+          energy: -5
+    - id: chores
+      text: 先把明早的饭做上
+      requires:
+        flags:
+          - fam_poor
+      tags:
+        - responsible
+      effects:
+        self:
+          energy: -5
+          charm: 1
+  resonance:
+    knock:
+      text: 三下敲过去，三下敲回来。两边的门把手都动了一下，没拧开。
+      memory: 没拧开的把手
+      bond:
+        sync: 2
+        close: 2
+    drill:
+      text: 两条短短的光，亮过了半夜。灭的时候，前后差不了一分钟。
+      memory: 差不了一分钟
+      bond:
+        sync: 3
+        close: 1
+    sleep:
+      text: 九点多，门缝底下就黑了。这边的床板响了一声，那边的也响了一声。
+      memory: 床板响了一声
+      bond:
+        sync: 2
+        close: 1
+    tutor:
+      text: 第二天下楼碰上，手里的押题纸是同一个老师的字。两张纸都对折了一下，收进了兜里。
+      memory: 同一个人的字
+      bond:
+        sync: 2
+        close: 1
+    chores:
+      text: 两锅粥端到门口晾着，一边一锅，当中码着一摞纸箱子。
+      memory: 一摞纸箱子
+      bond:
+        sync: 2
+        close: 1
+  dissonance:
+    text: 早上对门的门一响，这边握着门把手停了停，等楼梯上的脚步声没了才出门。
+    bond:
+      close: 0
+
+- id: s3_eve
+  kind: mirror
+  where: hallway
+  when: [1110, 1320]
+  requires: { minAge: 17, maxAge: 18, notFlags: [p_apart] }
+  group: eve
+  act: 推门看看
+  look: { see: 对门门缝底下亮着灯 }
+  title: 前一晚
+  text: 明天大考。楼道里黑着，两扇门里都亮着台灯，门缝底下漏出两条光，在楼道当中差一点挨上。
+  options:
+    - id: knock
+      text: 隔着门敲三下
+      tags:
+        - gentle
+      effects:
+        self:
+          mood: 5
+    - id: drill
+      text: 再做一套卷子
+      tags:
+        - competitive
+      effects:
+        self:
+          mind: 1
+          energy: -10
+    - id: sleep
+      text: 早点关灯睡觉
+      tags:
+        - patient
+      effects:
+        self:
+          energy: 15
+    - id: tutor
+      text: 听补课老师押题
+      requires:
+        flags:
+          - fam_rich
+        notFlags:
+          - fam_cut
+      cost: 6
+      tags:
+        - competitive
+      effects:
+        self:
+          mind: 1
+          energy: -5
+    - id: chores
+      text: 先把明早的饭做上
+      requires:
+        flags:
+          - fam_poor
+      tags:
+        - responsible
+      effects:
+        self:
+          energy: -5
+          charm: 1
+  resonance:
+    knock:
+      text: 你敲了三下，对门也敲了三下。门缝底下的两条光，跟着灭了。
+      memory: 隔着楼道三下
+      bond:
+        sync: 3
+        close: 3
+    drill:
+      text: 两盏台灯亮到后半夜。一边灭了，另一边才灭。楼下的鏊子已经响了。
+      memory: 后半夜的台灯
+      bond:
+        sync: 3
+        close: 2
+    sleep:
+      text: 两条光早早灭了。半夜，两边门缝底下又亮了一下，一齐亮的。
+      memory: 半夜亮了一下
+      bond:
+        sync: 3
+        close: 2
+    tutor:
+      text: 补课老师在这边押完了题，拎着包过了楼道，敲开对门。隔着门，又听见他讲同一道作文题。
+      memory: 同一道作文题
+      bond:
+        sync: 3
+        close: 2
+    chores:
+      text: 两扇门里都熬上了粥。门缝底下的光没挨上，两股粥味儿在楼道当中挨上了。
+      memory: 两股粥味儿
+      bond:
+        sync: 3
+        close: 3
+  dissonance:
+    text: 门缝底下那两条光，当中差着一只鞋那么宽，一直到灭，也没挨上。
+    bond:
+      close: 0
+
+- id: s4_menu_gap
+  kind: mirror
+  where: [mall, hotel_door]
+  when: [930, 1290]
+  requires: { minAge: 18, maxAge: 29, flags: [fam_rich, fam_poor], notFlags: [uni_away, uni_abroad, army, left_city] }
+  group: menu
+  act: 进去吃一顿
+  look: { see: 饭馆门口立着菜牌 }
+  title: 右边那一栏
+  text: 说好了一块儿下馆子。菜单一人一本，一个从左边看菜名，一个从右边看价钱。
+  options:
+    - id: split
+      text: 吃完各付各的
+      tags:
+        - responsible
+      effects:
+        self:
+          mood: 2
+        bond:
+          close: -2
+    - id: noodles
+      text: 要两碗面就行
+      tags:
+        - patient
+      effects:
+        self:
+          mood: 4
+    - id: treat
+      text: 说「这顿我请」
+      cost: 6
+      tags:
+        - gentle
+      effects:
+        self:
+          mood: 4
+        other:
+          mood: 3
+    - id: slip
+      text: 借口洗手，先把账结了
+      requires:
+        flags:
+          - fam_rich
+      cost: 6
+      tags:
+        - gentle
+      effects:
+        self:
+          mood: 3
+        other:
+          mood: -2
+    - id: stall
+      text: 起身说「我带你去个地方」
+      requires:
+        flags:
+          - fam_poor
+      cost: 2
+      tags:
+        - adventure
+      effects:
+        self:
+          mood: 5
+        other:
+          mood: 5
+  resonance:
+    split:
+      text: 账单撕成两半，一人一半。出了门，都把那半张揣进兜里，没扔。
+      memory: 半张账单
+      bond:
+        sync: 3
+        close: 6
+    noodles:
+      text: 两碗面端上来，服务员把菜单收走了。汤都喝见了底，一个说淡，一个说正好。
+      memory: 见了底的汤
+      bond:
+        sync: 3
+        close: 3
+    treat:
+      text: 两只手一齐按在账单上，谁也不撒。最后猜拳，三局两胜，猜了七局。
+      memory: 猜了七局
+      bond:
+        sync: 3
+        close: 3
+  dissonance:
+    text: 一个说点够了，一个说再添俩。菜上齐了，剩下半桌，一个要打包，一个已经在穿外套。
+    bond:
+      close: 0
+
+- id: s4_menu
+  kind: mirror
+  where: [mall, hotel_door]
+  when: [930, 1290]
+  requires: { minAge: 18, maxAge: 29, notFlags: [uni_away, uni_abroad, army, left_city] }
+  group: menu
+  act: 进去吃一顿
+  look: { see: 饭馆门口立着菜牌 }
+  title: 右边那一栏
+  text: 头一回自己下馆子。菜单翻开，你俩先看的都是右边那一栏。服务员拿着笔等着。
+  options:
+    - id: split
+      text: 吃完各付各的
+      tags:
+        - responsible
+      effects:
+        self:
+          mood: 2
+        bond:
+          close: -2
+    - id: noodles
+      text: 要两碗面就行
+      tags:
+        - patient
+      effects:
+        self:
+          mood: 4
+    - id: treat
+      text: 说「这顿我请」
+      cost: 6
+      tags:
+        - gentle
+      effects:
+        self:
+          mood: 4
+        other:
+          mood: 3
+  resonance:
+    split:
+      text: 钱凑在一个盘子里，多出来一点零的。推过来推过去，出门买了两根冰棍。
+      memory: 多出的零头
+      bond:
+        sync: 3
+        close: 6
+    noodles:
+      text: 两碗面，一碟花生。花生吃到剩一颗，搁在盘子当中，搁到打烊。
+      memory: 剩下的那颗
+      bond:
+        sync: 3
+        close: 3
+    treat:
+      text: 两只手一齐按在账单上，谁也不撒。最后猜拳，三局两胜，猜了七局。
+      memory: 猜了七局
+      bond:
+        sync: 3
+        close: 3
+  dissonance:
+    text: 一个点了三个菜，一个说不饿。菜上来，不饿的那个筷子没停过。
+    bond:
+      close: 0
+
+- id: s4_stray_letter
+  kind: mirror
+  where: hallway
+  when: [930, 1110]
+  requires: { minAge: 18, maxAge: 40, notFlags: [p_apart, uni_away, uni_abroad, army, left_city] }
+  group: letter
+  act: 看看那封信
+  look: { see: 楼长捏着一封黄信封，挨门问 }
+  title: 寄错的信
+  text: 楼长拿着一封信上来：地址只写到三楼，收信人的名字他没听过。邮戳是好多年前的，信封黄了。
+  options:
+    - id: open
+      text: 拆开看看
+      tags:
+        - adventure
+      effects:
+        self:
+          mood: 3
+    - id: return
+      text: 让楼长再找找这个人
+      tags:
+        - responsible
+      effects:
+        self:
+          mind: 1
+    - id: answer
+      text: 照着地址回一封
+      tags:
+        - gentle
+      effects:
+        self:
+          charm: 1
+    - id: elder
+      text: 问问楼里住得最久的人
+      tags:
+        - patient
+      effects:
+        self:
+          mood: 3
+  resonance:
+    open:
+      text: 信就半页。说那边下雪了，问河上冻没冻，楼顶的鸽子还在不在。落款两个字：对门。
+      memory: 落款是对门
+      bond:
+        sync: 3
+        close: 3
+    return:
+      text: 楼长把住户本从头翻到尾，没这个人。信夹进了本子里：「先替他收着。」
+      memory: 替他收着
+      bond:
+        sync: 2
+        close: 2
+    answer:
+      text: 回了一封，你写一行，对门的写一行：楼还在，鸽子换了好几茬。寄出去，没有回音。
+      memory: 没有回音
+      bond:
+        sync: 3
+        close: 3
+    elder:
+      text: 楼里住得最久的老太太把信拿远了看，念了两遍那个名字：「住过东屋。」
+      memory: 住过东屋
+      bond:
+        sync: 3
+        close: 2
+  dissonance:
+    text: 信递过去，又递回来，最后搁在了楼道的窗台上。过了两天，信没了，楼长说他没拿。
+    bond:
+      close: 0
+
+- id: s4_new_year_apart
+  kind: mirror
+  where: river
+  when: [1110, 1320]
+  requires: { minAge: 18, maxAge: 33, flags: [p_apart], notFlags: [p_estranged] }
+  group: newyear
+  act: 放一挂炮
+  look: { see: 河边有人放炮，纸屑红了一片 }
+  title: 年三十
+  text: 年三十，两家各吃各的。吃完都说下去放挂炮，一个从桥东来，一个从桥西来，在河边碰上了。
+  options:
+    - id: roof
+      text: 把两挂炮接成一挂
+      tags:
+        - adventure
+      effects:
+        self:
+          mood: 6
+    - id: dumplings
+      text: 掏出怀里那盒饺子
+      tags:
+        - gentle
+      effects:
+        self:
+          mood: 5
+        other:
+          mood: 3
+          hunger: 8
+    - id: walk
+      text: 沿着河走一段
+      tags:
+        - patient
+      effects:
+        self:
+          mood: 5
+    - id: watch
+      text: 递过去一只新手表
+      requires:
+        flags:
+          - fam_rich
+      cost: 5
+      tags:
+        - gentle
+      effects:
+        self:
+          mood: 3
+        other:
+          mood: 4
+    - id: gloves
+      text: 递过去一副手套线织的
+      requires:
+        flags:
+          - fam_poor
+      tags:
+        - responsible
+      effects:
+        self:
+          mood: 3
+        other:
+          mood: 5
+  resonance:
+    roof:
+      text: 你点这头，那边点那头，响声往当中跑，碰上了。对岸有人叫了一声好。
+      memory: 两头点的炮
+      bond:
+        sync: 3
+        close: 3
+    dumplings:
+      text: 两个饭盒都揣得温乎乎的。换过来尝，馅不一样，醋都忘了带。
+      memory: 换着吃的饺子
+      bond:
+        sync: 3
+        close: 3
+    walk:
+      text: 走到桥头，说送你过去；过了桥，说送你回来。十二点的炮响的时候，正在桥当中。
+      memory: 桥当中的炮
+      bond:
+        sync: 3
+        close: 3
+  dissonance:
+    text: 约的是河边，一个站在柳树底下，一个站在桥头。炮声太密，喊了好几声都没听见。
+    bond:
+      close: 0
+
+- id: s4_new_year_bags
+  kind: mirror
+  where: hallway
+  when: [1110, 1320]
+  requires: { minAge: 18, maxAge: 33, minClose: 16, flags: [fam_rich, fam_poor], notFlags: [p_apart, p_estranged] }
+  group: newyear
+  act: 搭把手
+  look: { see: 楼梯上堆着年货 }
+  title: 年三十
+  text: 年三十，楼里的人都回来了。没有电梯，年货都得扛上三楼：一摞礼盒，一个鼓鼓的编织袋。
+  options:
+    - id: carry
+      text: 帮对门扛一段
+      tags:
+        - responsible
+      effects:
+        self:
+          body: 1
+    - id: dumplings
+      text: 帮着两家包饺子
+      tags:
+        - responsible
+      effects:
+        self:
+          charm: 1
+          mood: 3
+    - id: roof
+      text: 上楼顶放挂炮
+      tags:
+        - adventure
+      effects:
+        self:
+          mood: 8
+    - id: gifts
+      text: 拎着礼盒挨家送一遍
+      requires:
+        flags:
+          - fam_rich
+      cost: 3
+      tags:
+        - gentle
+      effects:
+        self:
+          charm: 1
+          mood: 3
+    - id: envelope
+      text: 把攒的钱塞给爸妈
+      requires:
+        flags:
+          - fam_poor
+      cost: 3
+      tags:
+        - responsible
+      effects:
+        self:
+          mood: 8
+  resonance:
+    carry:
+      text: 在二楼拐角碰上了，肩上的换了过来，各扛着对门那份上了三楼。
+      memory: 换着扛
+      bond:
+        sync: 3
+        close: 3
+    dumplings:
+      text: 一个案板，两盆馅：一盆三鲜，一盆白菜。煮出来捞在一个盘里，得咬开了看。
+      memory: 两盆馅
+      bond:
+        sync: 3
+        close: 2
+    roof:
+      text: 炮是两家凑的，一挂长的，一挂短的，接成一挂。从这头点着，一口气响到了那头。
+      memory: 接成一挂
+      bond:
+        sync: 3
+        close: 3
+  dissonance:
+    text: 这一晚在楼梯上碰上两回，一回往上，一回往下，手里都没空着，就那么过去了。
+    bond:
+      close: 0
+
+- id: s4_new_year
+  kind: mirror
+  where: hallway
+  when: [1110, 1320]
+  requires: { minAge: 18, maxAge: 33, minClose: 16, notFlags: [p_apart, p_estranged] }
+  group: newyear
+  act: 端一盘过去
+  look: { see: 两扇门都开着，一楼道饺子味 }
+  title: 年三十
+  text: 年三十，楼道里挤着行李箱和自行车。两扇门都开着，饺子往对门端，端回来的还是饺子。
+  options:
+    - id: roof
+      text: 上楼顶放挂炮
+      tags:
+        - adventure
+      effects:
+        self:
+          mood: 8
+    - id: stairs
+      text: 坐在楼梯上说话
+      tags:
+        - gentle
+      effects:
+        self:
+          mood: 5
+    - id: dumplings
+      text: 帮着两家包饺子
+      tags:
+        - responsible
+      effects:
+        self:
+          charm: 1
+          mood: 3
+    - id: gifts
+      text: 拎着礼盒挨家送一遍
+      requires:
+        flags:
+          - fam_rich
+      cost: 3
+      tags:
+        - gentle
+      effects:
+        self:
+          charm: 1
+          mood: 3
+    - id: envelope
+      text: 把攒的钱塞给爸妈
+      requires:
+        flags:
+          - fam_poor
+      cost: 3
+      tags:
+        - responsible
+      effects:
+        self:
+          mood: 8
+  resonance:
+    roof:
+      text: 一挂炮，你点这头，对门的点那头，响声往当中跑，碰上了。楼下有人喊，听着像楼长。
+      memory: 两头点的炮
+      bond:
+        sync: 3
+        close: 3
+    stairs:
+      text: 楼梯上坐到后半夜，一人一级。说着说着，下头那个靠着上头那个的膝盖睡着了。
+      memory: 一人一级
+      bond:
+        sync: 3
+        close: 3
+    dumplings:
+      text: 两家的面在一个案板上擀，捏出来两样褶子。下了锅再捞上来，分不清哪个是谁捏的。
+      memory: 两样褶子
+      bond:
+        sync: 3
+        close: 2
+    gifts:
+      text: 楼里挨家送了一遍，到三楼各剩下一盒。楼道里碰上，都把手里那盒递了过去。
+      memory: 剩下的一盒
+      bond:
+        sync: 3
+        close: 2
+    envelope:
+      text: 两扇门里，信封都塞进了大人手里。捏了捏厚薄，这回没往回推。
+      memory: 捏了捏厚薄
+      bond:
+        sync: 3
+        close: 3
+  dissonance:
+    text: 半夜的炮响成一片。门缝底下塞进来一张纸条，写着四个字：过年好啊。
+    bond:
+      close: 0
+
+- id: s5_apart_wed
+  kind: mirror
+  where: [alley, breakfast]
+  when: [930, 1110]
+  requires: { minAge: 27, maxAge: 47, flags: [p_apart, p_married] }
+  group: door
+  act: 接过来拎着
+  look: { see: 街口有人两手都拎着东西 }
+  title: 两头跑
+  text: 成了家，两边老人隔着半座城。礼拜六去一头，礼拜天去另一头，在街口碰头，手里都拎着东西。
+  options:
+    - id: swap
+      text: 换过来，各去对方爸妈那边
+      tags:
+        - gentle
+      effects:
+        self:
+          mood: 4
+    - id: both
+      text: 一天跑完两家
+      tags:
+        - responsible
+      effects:
+        self:
+          mood: 3
+          energy: -8
+    - id: table
+      text: 把两边都请到街口吃
+      cost: 4
+      tags:
+        - adventure
+      effects:
+        self:
+          mood: 5
+  resonance:
+    swap:
+      text: 晚上一对，两边的老人问的是同一句：「那个怎么没来？」
+      memory: 那个怎么没来
+      bond:
+        sync: 3
+        close: 3
+    both:
+      text: 头一家吃了半饱，第二家又端上来。回去的路上，走一段，歇一段。
+      memory: 两顿晚饭
+      bond:
+        sync: 3
+        close: 2
+    table:
+      text: 四个老人坐一张小桌，一开头都不说话。鏊子一响，倒说起孩子三岁那年来了。
+      memory: 四个老人一桌
+      bond:
+        sync: 3
+        close: 3
+  dissonance:
+    text: 一个去了东头，一个去了西头，都说在那边等。两边的菜都热了三回。
+    bond:
+      close: 0
+
+- id: s5_one_door
+  kind: mirror
+  where: hallway
+  when: [930, 1110]
+  requires: { minAge: 27, maxAge: 47, flags: [p_married], notFlags: [p_apart] }
+  group: door
+  act: 去蹭一顿
+  look: { see: 两扇门里都飘着饭味 }
+  title: 一扇门
+  text: 住成了一家。到了饭点，还是一个进东屋，一个进西屋。吃完了，再换过来。
+  options:
+    - id: both
+      text: 两边各吃一碗
+      tags:
+        - gentle
+      effects:
+        self:
+          hunger: 20
+          mood: 3
+    - id: table
+      text: 把椅子都搬到一屋
+      tags:
+        - adventure
+      effects:
+        self:
+          mood: 5
+    - id: fix
+      text: 帮爸妈修修弄弄
+      tags:
+        - responsible
+      effects:
+        self:
+          body: 1
+    - id: bills
+      text: 把老人的药费单子揣走
+      requires:
+        flags:
+          - fam_poor
+      tags:
+        - responsible
+      effects:
+        self:
+          mood: 2
+  resonance:
+    both:
+      text: 两边各吃了一碗，下楼的时候都撑着了。在楼梯上坐了一会儿，坐的还是那两级。
+      memory: 两碗饭
+      bond:
+        sync: 3
+        close: 2
+    table:
+      text: 西屋的椅子都搬进了东屋，一张饭桌挤得转不开身。菜还是两边各做的，筷子伸到对面去。
+      memory: 转不开身
+      bond:
+        sync: 3
+        close: 3
+    fix:
+      text: 一个修这边的水龙头，一个修那边的门锁。修完了，两边的老人都说没坏。
+      memory: 都说没坏
+      bond:
+        sync: 3
+        close: 2
+    bills:
+      text: 东屋抽屉里一沓，西屋抽屉里一沓，都揣走了。下楼一对，是同一家医院的。
+      memory: 两沓单子
+      bond:
+        sync: 3
+        close: 2
+  dissonance:
+    text: 该换屋的时候，楼道里没碰上。东屋的老人冲着西屋喊：「人在你们那边吧？」
+    bond:
+      close: 0
+
+- id: s5_no_door
+  kind: mirror
+  where: hallway
+  when: [930, 1110]
+  requires: { minAge: 30, maxAge: 44, notFlags: [p_apart, p_married, married_other, p_estranged] }
+  group: door
+  act: 下楼倒垃圾
+  look: { see: 对门也拎着一袋垃圾 }
+  title: 倒垃圾
+  text: 傍晚，两家饭桌上问的是同一件事。吃完下楼倒垃圾，你俩在楼道里碰上了。
+  options:
+    - id: laugh
+      text: 对着笑一下
+      tags:
+        - gentle
+      effects:
+        self:
+          mood: 5
+    - id: roof
+      text: 上楼顶躲一会儿
+      tags:
+        - adventure
+      effects:
+        self:
+          mood: 4
+    - id: home
+      text: 回自己那边去
+      tags:
+        - solitude
+      effects:
+        self:
+          mood: -2
+        bond:
+          close: -2
+    - id: bills
+      text: 把老人的药费单子揣走
+      requires:
+        flags:
+          - fam_poor
+      tags:
+        - responsible
+      effects:
+        self:
+          mood: 2
+  resonance:
+    laugh:
+      text: 对着笑了一下。下了楼一直走到路口，垃圾袋还在手里。
+      memory: 手里的垃圾袋
+      bond:
+        sync: 3
+        close: 2
+    roof:
+      text: 楼顶上晾衣绳还在。靠着栏杆看对岸，那边的灯又高了一截。
+      memory: 晾衣绳还在
+      bond:
+        sync: 3
+        close: 3
+    home:
+      text: 「回了。」「回了。」两袋垃圾扔进同一个桶，响了两声。
+      memory: 响了两声
+      bond:
+        sync: 2
+        close: 4
+    bills:
+      text: 第二天一早，医院交费的窗口才开，排头的两个就是你俩。
+      memory: 排头的两个
+      bond:
+        sync: 3
+        close: 2
+  dissonance:
+    text: 两袋垃圾，一袋扔进了楼下的桶，一袋在楼梯拐角搁到半夜，才让人拎下去。
+    bond:
+      close: 0
+
+- id: s5_notice_apart
+  kind: mirror
+  where: alley
+  when: [390, 570]
+  requires: { minAge: 30, maxAge: 47, flags: [p_apart] }
+  group: notice
+  act: 挤进去看
+  look: { see: 街口围着一圈人 }
+  title: 红纸
+  text: 街口贴了张红纸，这一片都在红线里：早点铺、修车铺，还有你俩头一回碰上的那张桌子。
+  options:
+    - id: read
+      text: 从头看到尾
+      tags:
+        - patient
+      effects:
+        self:
+          mood: -2
+    - id: table
+      text: 问老板娘那张桌子还要不要
+      tags:
+        - gentle
+      effects:
+        self:
+          mood: 4
+    - id: work
+      text: 转身去上班
+      tags:
+        - solitude
+      effects:
+        self:
+          mood: 1
+        bond:
+          close: -2
+    - id: buy
+      text: 打听新楼多少钱一平
+      requires:
+        flags:
+          - fam_rich
+        notFlags:
+          - fam_cut
+      tags:
+        - competitive
+      effects:
+        self:
+          mind: 0.5
+    - id: help
+      text: 帮修车铺往外搬东西
+      requires:
+        flags:
+          - fam_poor
+      tags:
+        - responsible
+      effects:
+        self:
+          body: 0.5
+          mood: 3
+          energy: -8
+  resonance:
+    read:
+      text: 看到最底下的日子，都掰着手指头算了算。算的不是搬家，是认识了多少年。
+      memory: 掰着手指头
+      bond:
+        sync: 3
+        close: 3
+    table:
+      text: 桌子不要了。你俩把它翻过来，蹲下去，一人在桌底下敲了敲。
+      memory: 翻过来的桌子
+      bond:
+        sync: 3
+        close: 4
+    work:
+      text: 站牌底下等的不是一趟车。两趟车都来了，都没上，回头又看了一眼。
+      memory: 没上的车
+      bond:
+        sync: 2
+        close: 6
+    help:
+      text: 墙上的二胡、门后的打气筒，一样一样抬上车。修车爷爷说，那只小板凳你俩拿走。
+      memory: 小板凳
+      bond:
+        sync: 3
+        close: 3
+  dissonance:
+    text: 一个早上看见了，没说。一个晚上才看见，站在底下问：「你早知道了吧？」
+    bond:
+      close: 0
+
+- id: s5_notice
+  kind: mirror
+  where: alley
+  when: [390, 570]
+  requires: { minAge: 30, maxAge: 47, notFlags: [p_apart] }
+  group: notice
+  act: 挤进去看
+  look: { see: 楼门口围着一圈人 }
+  title: 红纸
+  text: 楼门口贴了张红纸。全楼的人围着看，看完了没人说话。楼长说：「今年白菜不用码楼道里了。」
+  options:
+    - id: read
+      text: 把告示从头看到尾
+      tags:
+        - patient
+      effects:
+        self:
+          mind: 1
+    - id: work
+      text: 转身去上班
+      tags:
+        - solitude
+      effects:
+        self:
+          mood: -3
+        bond:
+          close: -2
+    - id: parents
+      text: 把爸妈接去新楼
+      requires:
+        flags:
+          - home_own
+      tags:
+        - responsible
+      effects:
+        self:
+          mood: 3
+    - id: sums
+      text: 算算补的钱够不够
+      requires:
+        notFlags:
+          - home_own
+      tags:
+        - competitive
+      effects:
+        self:
+          mood: -2
+          mind: 1
+    - id: tour
+      text: 陪爸妈去对岸看房
+      requires:
+        flags:
+          - home_help
+      tags:
+        - responsible
+      effects:
+        self:
+          mood: 3
+          energy: -5
+    - id: fixed
+      text: 把那年换的窗框卸下来
+      requires:
+        flags:
+          - home_fixed
+      tags:
+        - responsible
+      effects:
+        self:
+          body: 1
+          mood: -2
+    - id: tape
+      text: 回去量量能不能再搁张床
+      requires:
+        flags:
+          - home_rent
+      tags:
+        - responsible
+      effects:
+        self:
+          mood: -2
+          mind: 1
+    - id: cabbage
+      text: 照旧把白菜码进楼道
+      requires:
+        flags:
+          - home_old
+        notFlags:
+          - home_fixed
+      tags:
+        - patient
+      effects:
+        self:
+          body: 1
+    - id: far
+      text: 夜里从新楼窗户往回看
+      requires:
+        flags:
+          - p_promise
+          - home_own
+        notFlags:
+          - home_help
+          - fam_cut
+      tags:
+        - gentle
+      effects:
+        self:
+          mood: 3
+    - id: knock_pa
+      text: 上楼敲爸妈的门
+      requires:
+        flags:
+          - fam_cut
+        notFlags:
+          - home_old
+      tags:
+        - gentle
+      effects:
+        self:
+          mood: 2
+  resonance:
+    read:
+      text: 一直看到签字的日子。抬起头来，看的都是三楼那两扇窗。
+      memory: 签字的日子
+      bond:
+        sync: 3
+        close: 3
+    work:
+      text: 拐进了早点铺。老板娘在鏊子边上磕着鸡蛋：「我这摊也划进去了。」
+      memory: 也划进去了
+      bond:
+        sync: 2
+        close: 5
+    parents:
+      text: 两家老人都让接走了。楼长送到楼门口，说房子空着，他给看着。
+      memory: 他给看着
+      bond:
+        sync: 3
+        close: 2
+    sums:
+      text: 蹲在告示底下掰着手指头算，算了两遍。两个数不一样，都比心里那个数小。
+      memory: 两个数
+      bond:
+        sync: 3
+        close: 2
+    tour:
+      text: 售楼处里，两家老人看的是同一栋，挑楼层的时候，都说要三楼。
+      memory: 都要三楼
+      bond:
+        sync: 3
+        close: 2
+    fixed:
+      text: 楼门口，两副卸下来的窗框靠在一处，刷的是同一桶漆。
+      memory: 同一桶漆
+      bond:
+        sync: 3
+        close: 2
+    tape:
+      text: 那天夜里，卷尺从这面墙拉到那面墙，量了三遍。再搁一张床，差一尺。
+      memory: 差一尺
+      bond:
+        sync: 3
+        close: 2
+    cabbage:
+      text: 那年冬天，楼道里照旧码了两摞白菜，一扇门口一摞。楼长路过，把歪了的那棵扶正了。
+      memory: 两摞白菜
+      bond:
+        sync: 3
+        close: 2
+    far:
+      text: 两扇新楼的窗户都开着。河那边的灯一片一片亮起来，比这边少，也比这边低。
+      memory: 比这边低
+      bond:
+        sync: 3
+        close: 2
+    knock_pa:
+      text: 上了三楼，两扇门敲了好一阵，才先后开了条缝。
+      memory: 一条缝
+      bond:
+        sync: 2
+        close: 1
+  dissonance:
+    text: 那天晚上，三楼两扇窗户都亮到很晚。一扇里有人翻柜子，一扇里有人来回走。
+    bond:
+      close: 0
+
+- id: s6_cabbage_wed
+  kind: mirror
+  where: [veg_row, market_mouth]
+  when: [930, 1110]
+  requires: { minAge: 33, maxAge: 62, flags: [p_married] }
+  group: cabbage
+  act: 挑一棵
+  look: { see: 白菜堆得比人高 }
+  title: 一人一棵
+  text: 下了班，各自绕到了菜市场。过秤的时候一扭头，对门的怀里也抱着一棵白菜。
+  options:
+    - id: one
+      text: 放回去一棵
+      tags:
+        - patient
+      effects:
+        self:
+          mood: 3
+    - id: both
+      text: 两棵都抱回去
+      tags:
+        - gentle
+      effects:
+        self:
+          mood: 5
+    - id: weigh
+      text: 比比谁那棵沉
+      tags:
+        - competitive
+      effects:
+        self:
+          mood: 5
+  resonance:
+    one:
+      text: 怀里那棵都放了回去，重挑了一棵，装进一个网兜，一人拎一根提手。
+      memory: 一根提手
+      bond:
+        sync: 3
+        close: 3
+    both:
+      text: 两棵都抱回了家。一棵熬了，一棵醋溜了，饭桌上一边一盘，吃到后来换了个个儿。
+      memory: 一边一盘
+      bond:
+        sync: 3
+        close: 2
+    weigh:
+      text: 回家搁秤上一称，轻的那棵先下了锅，沉的那棵码到阳台上，留着过冬。
+      memory: 先下锅的那棵
+      bond:
+        sync: 3
+        close: 2
+  dissonance:
+    text: 过秤的时候，两边嘴里说的不是一回事。卖菜的举着秤杆等了等，先招呼后头的人去了。
+    bond:
+      close: 0
+
+- id: s6_cabbage
+  kind: mirror
+  where: [veg_row, market_mouth]
+  when: [930, 1110]
+  requires: { minAge: 33, maxAge: 62, notFlags: [p_married, p_estranged] }
+  group: cabbage
+  act: 挑一棵
+  look: { see: 白菜堆得比人高 }
+  title: 一棵白菜
+  text: 菜市场里，两只手拿住了同一棵白菜。顺着胳膊往上看，是对门的。
+  options:
+    - id: halves
+      text: 一人一半
+      tags:
+        - gentle
+      effects:
+        self:
+          mood: 5
+    - id: breakfast
+      text: 约着明早吃早点
+      tags:
+        - adventure
+      effects:
+        self:
+          mood: 5
+    - id: yours
+      text: 让给对门
+      tags:
+        - responsible
+      effects:
+        self:
+          charm: 1
+    - id: late
+      text: 等收摊了再来买
+      requires:
+        flags:
+          - fam_poor
+      tags:
+        - patient
+      effects:
+        self:
+          mind: 1
+  resonance:
+    halves:
+      text: 卖菜的一刀劈开，一人拎走一半。天还没黑，两个半棵又进了一口锅。
+      memory: 半棵白菜
+      bond:
+        sync: 3
+        close: 3
+    breakfast:
+      text: 第二天一早，摊主换了年轻人。他问搁不搁辣，你俩抢着替对方说「多搁」。说完都笑了，大夫早不让吃了。
+      memory: 替对方答
+      bond:
+        sync: 3
+        close: 3
+    yours:
+      text: 你让我，我让你，推了三个来回。一低头，手底下空了，那棵白菜让旁边的大妈称走了。
+      memory: 推了三回
+      bond:
+        sync: 3
+        close: 2
+    late:
+      text: 天擦黑收摊，两个空网兜在摊前对上了。白菜论堆卖了，你俩合买一堆，蹲在路灯底下分。
+      memory: 合买的一堆
+      bond:
+        sync: 3
+        close: 2
+  dissonance:
+    text: 两边的话岔开了，笑也没笑齐。白菜叶子上，让两只手攥出了两道印子。
+    bond:
+      close: 0
+
+- id: s7_park_pair
+  kind: mirror
+  where: [lake_path, park_gate]
+  when: [390, 570]
+  requires: { minAge: 60, flags: [p_married] }
+  group: park
+  act: 走一圈
+  look: { see: 湖边有人甩着胳膊走 }
+  title: 一圈
+  text: 一扇门里出来，绕湖一圈。前头的隔一阵就站住，等后头的。
+  options:
+    - id: together
+      text: 并排走一圈
+      tags:
+        - gentle
+      effects:
+        self:
+          body: 1
+    - id: hand
+      text: 伸手拉一把
+      tags:
+        - gentle
+      effects:
+        self:
+          mood: 3
+    - id: bench
+      text: 坐下歇会儿
+      tags:
+        - solitude
+      effects:
+        self:
+          energy: 10
+    - id: breakfast
+      text: 走完这圈去早点铺
+      tags:
+        - gentle
+      effects:
+        self:
+          hunger: 15
+          mood: 2
+    - id: ahead
+      text: 自己先走，到门口等
+      tags:
+        - competitive
+      effects:
+        self:
+          body: 1
+          mood: 2
+        bond:
+          close: -3
+  resonance:
+    together:
+      text: 这回等上来了，没再往前赶。后半圈，一回也没站住。
+      memory: 没再站住
+      bond:
+        sync: 3
+        close: 3
+    hand:
+      text: 你伸手，那边的手已经伸过来了。拉着走了半圈，嫌热，又松开了。
+      memory: 拉了半圈
+      bond:
+        sync: 3
+        close: 3
+    bench:
+      text: 长椅上坐下。一个水杯，你喝一口递过去，递回来的时候，盖拧上了。
+      memory: 一个水杯
+      bond:
+        sync: 3
+        close: 2
+    breakfast:
+      text: 鏊子跟前，两个兜里各摸出两个鸡蛋。摊完两套，剩下俩，又揣回了家。
+      memory: 揣回家的俩
+      bond:
+        sync: 3
+        close: 2
+    ahead:
+      text: 都说自己先走，一个往左，一个往右。绕到湖那头，又碰上了。
+      memory: 湖那头碰上
+      bond:
+        sync: 3
+        close: 8
+  dissonance:
+    text: 前头的站住回头等，后头的蹲下系鞋带。鞋带系好，一抬头，人已经走回来了。
+    bond:
+      close: 0
+
+- id: s7_park
+  kind: mirror
+  where: [lake_path, park_gate]
+  when: [390, 570]
+  requires: { minAge: 60, notFlags: [p_estranged] }
+  group: park
+  act: 走一圈
+  look: { see: 湖边有人甩着胳膊走 }
+  title: 一圈
+  text: 从前绕湖两千步，如今两千四。你顺着走，对门的倒着走。
+  options:
+    - id: together
+      text: 并排走一圈
+      tags:
+        - gentle
+      effects:
+        self:
+          body: 1
+    - id: nod
+      text: 碰上了点个头
+      tags:
+        - patient
+      effects:
+        self:
+          mood: 3
+    - id: bench
+      text: 坐下歇会儿
+      tags:
+        - solitude
+      effects:
+        self:
+          energy: 10
+    - id: breakfast
+      text: 走完这圈去早点铺
+      tags:
+        - gentle
+      effects:
+        self:
+          hunger: 15
+          mood: 2
+  resonance:
+    together:
+      text: 掉过头，并排走。一圈下来，一个数了两千四，一个数了两千五。
+      memory: 两千五
+      bond:
+        sync: 3
+        close: 3
+    nod:
+      text: 每走一圈碰上一回，点一回头。点到第五回，站住了，不绕了。
+      memory: 点了五回
+      bond:
+        sync: 3
+        close: 2
+    bench:
+      text: 坐下看别人绕湖。绕湖的一个一个回家了，长椅上还是两个。
+      memory: 长椅上两个
+      bond:
+        sync: 3
+        close: 2
+    breakfast:
+      text: 你俩兜里各掏出一个鸡蛋。摊主在鏊子边上磕，磕在发亮的那一块上。
+      memory: 发亮的那一块
+      bond:
+        sync: 3
+        close: 3
+  dissonance:
+    text: 晨练的老街坊打招呼：「今儿怎么就你一个？」话音没落，那一个从柳树后头绕出来了。
+    bond:
+      close: 0
+
+- id: s7_dig
+  kind: mirror
+  where: river
+  when: [480, 930]
+  requires: { minAge: 60, flags: [p_capsule], notFlags: [p_estranged] }
+  group: dig
+  act: 挖挖看
+  look: { see: 第三棵柳树还在 }
+  title: 第三棵柳树
+  text: 第三棵柳树下，两把小铲子挖了一上午。盒盖上的外国字，锈没了。
+  options:
+    - id: open
+      text: 撬开盖子
+      tags:
+        - adventure
+      effects:
+        self:
+          mood: 8
+    - id: rest
+      text: 先坐下歇会儿
+      tags:
+        - patient
+      effects:
+        self:
+          energy: 10
+          mood: 3
+    - id: rebury
+      text: 原样埋回去
+      tags:
+        - responsible
+      effects:
+        self:
+          mood: 3
+    - id: deeper
+      text: 再往下挖一挖
+      requires:
+        flags:
+          - leg_p_capsule
+      tags:
+        - adventure
+      effects:
+        self:
+          mood: 5
+  resonance:
+    open:
+      text: 盒盖撬开了，东西一样不少。都比记得的小。
+      memory: 比记得的小
+      bond:
+        sync: 3
+        close: 3
+    rest:
+      text: 坐在土堆边上歇着，盒子搁在当间。你拿袖子擦了擦盖，对门的又擦了一遍。
+      memory: 两只袖子
+      bond:
+        sync: 3
+        close: 3
+    rebury:
+      text: 土填回去，踩实了。树皮上划了一道，划在小时候够不着的地方。
+      memory: 高处一道
+      bond:
+        sync: 3
+        close: 2
+    deeper:
+      text: 再往下挖，铲子碰着了铁。又一个盒子，比你俩那个还锈。两个并排搁在草上。
+      memory: 并排两个盒子
+      bond:
+        sync: 3
+        close: 3
+  dissonance:
+    text: 日头挪到了头顶。盒子又埋了回去，这回埋得浅，好找。
+    bond:
+      close: 0
+
+- id: s7_dig_alone
+  kind: solo
+  where: river
+  when: [480, 930]
+  requires: { minAge: 60, alone: true, flags: [p_capsule] }
+  group: dig
+  act: 挖挖看
+  look: { see: 第三棵柳树还在 }
+  title: 第三棵柳树
+  text: 第三棵柳树底下，盒子挖出来了。你带了两把小铲子，使的是一把。
+  options:
+    - id: open
+      text: 撬开盖子
+      tags:
+        - adventure
+      effects:
+        self:
+          mood: 5
+    - id: home
+      text: 不开，抱回家
+      tags:
+        - patient
+      effects:
+        self:
+          mood: 3
+    - id: leave
+      text: 把对门那份埋回去
+      tags:
+        - gentle
+      effects:
+        self:
+          mood: 3
+
+- id: rf_queue
+  kind: mirror
+  where: breakfast
+  when: [390, 570]
+  requires: { minAge: 18, maxAge: 44, flags: [p_estranged, p_apart], notFlags: [p_reunited] }
+  group: again
+  act: 排到后头去
+  look: { see: 队里有个后脑勺看着眼熟 }
+  title: 还是那条队
+  text: 早点铺的队排到了马路上。隔着一个人，站着那个同岁的。头发剪短了，也认得。
+  options:
+    - { id: tug, text: 伸手拽一下衣角, tags: [ adventure ], effects: { self: { mood: 4 } } }
+    - { id: buy, text: 多买一套，递过去, tags: [ gentle ], effects: { self: { mood: 4 } } }
+    - { id: call, text: 喊一声小名, tags: [ gentle ], effects: { self: { mood: 4 } } }
+    - { id: back, text: 换一家去买, tags: [ solitude ], effects: { self: { mood: -4 } } }
+  resonance:
+    tug: { text: 两只手都伸了出来，攥了个正着。后头的人喊：「走不走啊？」, memory: 没攥错, bond: { sync: 5, close: 14 }, flags: [ p_reunited ] }
+    buy: { text: 都多买了一套。四套煎饼，两个人，站在马路边上吃，吃到凉了也没吃完。, memory: 四套煎饼, bond: { sync: 5, close: 14 }, flags: [ p_reunited ] }
+    call: { text: 两个小名一块儿喊出了口。一条队的人都回头看，看那两个人笑得直不起腰。, memory: 一条队都回头, bond: { sync: 5, close: 14 }, flags: [ p_reunited ] }
+    back: { text: 都换了一家，又在那一家碰上了。谁也没说话，煎饼的味儿也不对。, memory: 味儿不对, bond: { sync: 1, close: -1 } }
+  anyone:
+    back: { text: 一个出了队，往街那头去了。轮到另一个，要了两套，又改口说一套。, memory: 改口说一套, bond: { close: -2 } }
+  dissonance: { text: 队往前挪了一步，谁也没跟上。后头的人绕过去了，那两个人还站着说话。, bond: { close: 12 }, flags: [ p_reunited ] }
+
+- id: rf_door
+  kind: mirror
+  where: hallway
+  when: [1110, 1320]
+  requires: { minAge: 18, maxAge: 44, flags: [p_estranged], notFlags: [p_apart, p_reunited] }
+  group: again
+  act: 站一会儿
+  look: { see: 对门门缝底下亮着灯 }
+  title: 停电
+  text: 停电了，两家都点上了蜡。门缝底下一条光，对着一条光，都停在门口，没动。
+  options:
+    - { id: knock, text: 在门上敲三下, tags: [ adventure ], effects: { self: { mood: 4 } } }
+    - { id: candy, text: 从门缝推过去一块糖, tags: [ gentle ], effects: { self: { mood: 4 } } }
+    - { id: open, text: 把门打开, tags: [ gentle ], effects: { self: { mood: 4 } } }
+    - { id: back, text: 吹了蜡，回屋, tags: [ solitude ], effects: { self: { mood: -4 } } }
+  resonance:
+    knock: { text: 两边敲在一块儿了，数不清是几下。两扇门一块儿开的。, memory: 停电那晚, bond: { sync: 5, close: 14 }, flags: [ p_reunited ] }
+    candy: { text: 两块糖顶在楼道当中，谁也过不去谁。门开了，两个人蹲在地上，举着蜡笑。, memory: 顶住的两块糖, bond: { sync: 5, close: 14 }, flags: [ p_reunited ] }
+    open: { text: 两扇门一块儿开的，两根蜡一块儿让风吹灭了。黑着，谁也没关门。, memory: 吹灭的蜡, bond: { sync: 5, close: 14 }, flags: [ p_reunited ] }
+    back: { text: 两条光，一前一后灭了。, memory: 灭了的光, bond: { sync: 1, close: -1 } }
+  anyone:
+    back: { text: 一条光灭了。另一条又亮了好一会儿，也灭了。, memory: 又亮了一会儿, bond: { close: -2 } }
+  dissonance: { text: 门开了条缝，又开大了一点。蜡油滴了一手，谁也没觉出来。, bond: { close: 12 }, flags: [ p_reunited ] }
+
+- id: rf_last
+  kind: mirror
+  where: shop
+  when: [930, 1110]
+  requires: { minAge: 33, flags: [p_estranged], notFlags: [p_reunited] }
+  group: again_last
+  act: 买块糖
+  look: { see: 糖罐子见了底 }
+  title: 最后一块
+  text: 小卖部的糖罐子见了底，就剩末了那块。两只手一块儿伸进去，碰上了。
+  options:
+    - { id: half, text: 掰成两半, tags: [ adventure ], effects: { self: { mood: 4 } } }
+    - { id: give, text: 说「你拿着」, tags: [ gentle ], effects: { self: { mood: 3 } } }
+    - { id: name, text: 喊一声小名, tags: [ gentle ], effects: { self: { mood: 4 } } }
+    - { id: back, text: 缩回手，走了, tags: [ solitude ], effects: { self: { mood: -4 } } }
+  resonance:
+    half: { text: 一块糖硌在柜台沿上，两个人一人按着一头。磕开了，一大一小，都去拿小的。, memory: 都拿小的, bond: { sync: 5, close: 14 }, flags: [ p_reunited ] }
+    give: { text: 「你拿着。」「你拿着。」让到老板把罐子盖上了：「拿走拿走，不要钱。」, memory: 不要钱的糖, bond: { sync: 5, close: 14 }, flags: [ p_reunited ] }
+    name: { text: 两个小名一块儿喊了出来。这把岁数了，老板抬头看了看，没见着小孩。, memory: 没见着小孩, bond: { sync: 5, close: 14 }, flags: [ p_reunited ] }
+    back: { text: 两只手都缩了回去。那块糖在罐子底下，又搁了一个夏天。, memory: 罐子底下的糖, bond: { sync: 1, close: -1 } }
+  anyone:
+    back: { text: 一个走了。另一个买下那块糖，在门口站到化了。, memory: 化了的糖, bond: { close: -2 } }
+  dissonance: { text: 一个要让，一个不接。推来推去，糖掉在地上，两个人都蹲下去找。, bond: { close: 12 }, flags: [ p_reunited ] }
+
+- id: cu_note
+  kind: mirror
+  where: [pavilion, square, scrap]
+  when: [480, 1110]
+  requires: { minAge: 60, flags: [p_note], notFlags: [p_estranged] }
+  group: note_out
+  act: 拆开看看
+  look: { see: 旧课本里掉出一张纸条 }
+  title: 折了四折
+  text: 卖旧课本，抖出两张纸条，都折了四折。底下还有一行铅笔字。
+  options:
+    - { id: read, text: 念出声, tags: [adventure], effects: { self: { mood: 8 } } }
+    - { id: swap, text: 换过来，各看各的, tags: [gentle], effects: { self: { mood: 7 } } }
+    - { id: guess, text: 先猜猜写的什么, tags: [competitive], effects: { self: { mood: 7, mind: 0.2 } } }
+  resonance:
+    read: { text: 两个人一块儿念，念的不是一行，谁也没听清谁的。收废品的说：「还卖不卖？」, memory: 还卖不卖, bond: { sync: 3, close: 3 } }
+    swap: { text: 换了三回手，老花镜就一副。看完，都说对方当年字难看。, memory: 当年字难看, bond: { sync: 2, close: 4 } }
+    guess: { text: 一个猜是借橡皮，一个猜是抄作业。打开一看，都没猜着。, memory: 都没猜着, bond: { sync: 4, close: 2 } }
+  dissonance: { text: 一个要念，一个捂着不让。抢到末了，纸条撕成了两半，拼起来照样认得。, bond: { close: 2 } }
+
+- id: cu_note_alone
+  kind: solo
+  where: [pavilion, square, scrap]
+  when: [480, 1110]
+  requires: { minAge: 60, alone: true, flags: [p_note] }
+  group: note_out
+  act: 拆开看看
+  look: { see: 旧课本里掉出一张纸条 }
+  title: 折了四折
+  text: 卖旧课本，抖出一张纸条，折了四折。底下还有一行铅笔字。
+  options:
+    - { id: read, text: 念给收废品的听, tags: [adventure], effects: { self: { mood: 5 } } }
+    - { id: keep, text: 课本不卖了, tags: [gentle], effects: { self: { mood: 6 } } }

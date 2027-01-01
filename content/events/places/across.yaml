@@ -1,5 +1,5 @@
 # 河对岸的支线（pl_ac_ 前缀）。where 用 content/maps/across.yaml 的 areas。写法见 places/building.yaml 文件头。
-# 第一次自己过桥看灯归主线。这张图是出身最看得出来的地方：
+# 第一次自己过桥看灯在 deeds.yaml。这张图是出身最看得出来的地方：
 #   殷实人家的孩子六岁就来学琴（还能把对门带来），厂里人家的孩子跟着大人来澡堂，别的孩子要等长大。
 
 - id: pl_ac_corridor

@@ -168,7 +168,7 @@
   weight: 8
   requires: { flags: [fam_pigeon, pigeon_book] }
   title: 空了一半的棚
-  text: 爷爷走了。鸽子每天傍晚还是绕楼飞三圈，落回棚门口，等那个撒玉米的人。小本最后一页还空着。
+  text: 爷爷爬不动楼了，在楼下仰着脖子看。鸽子绕楼三圈，落回棚门口等玉米。小本最后一页还空着。
   options:
     - id: corn
       text: 抓一把玉米走过去
@@ -177,7 +177,7 @@
     - id: open
       text: 打开棚门，放它们走
       tags: [solitude]
-      effects: { self: { mood: -10 } }
+      effects: { self: { mood: -4 } }
     - id: write
       text: 在最后一页写上爷爷
       tags: [gentle]
@@ -377,27 +377,6 @@
       tags: [solitude]
       effects: { self: { charm: 1, mood: -2 } }
 
-- id: f_tal_memory_alone
-  kind: solo
-  stage: old
-  weight: 5   # 老了、对门不在了、还过目不忘：本来就少，2 在 400 世里一回没抽着（同 f_tal_pigeon_alone）
-  requires: { alone: true, flags: [tal_memory] }
-  title: 每一样
-  text: 你记得TA走那天的每一样：窗外第三只鸽子，床头半杯水。
-  options:
-    - id: write
-      text: 一样一样写下来
-      tags: [patient]
-      effects: { self: { mood: 5, energy: -10 } }
-    - id: walk
-      text: 下楼走走，试着不想
-      tags: [solitude]
-      effects: { self: { mood: -5, body: 1 } }
-    - id: keep
-      text: 就这么记着吧
-      tags: [gentle]
-      effects: { self: { mood: -5 } }
-
 # ===================== 天赋 · 天生神力 =====================
 
 - id: f_tal_strong_gas
@@ -514,27 +493,6 @@
     text: 那根「再来一根」的棍儿在两个人手里递过来又递过去，字都让汗洇模糊了。卖冰棍的掀着小棉被等着。
     bond: { close: 0 }
 
-- id: f_tal_koi_coin
-  kind: solo
-  stage: middle
-  weight: 2
-  requires: { flags: [tal_koi] }
-  title: 枕头底下
-  text: 你抽签总抽上上签。家里老人住院那天，你把揣了半辈子的那枚硬币塞进病床的枕头底下。
-  options:
-    - id: wait
-      text: 守着，等它灵
-      tags: [patient]
-      effects: { self: { mood: -5, energy: -15 } }
-    - id: doctor
-      text: 去找大夫，不信这个了
-      tags: [responsible]
-      effects: { self: { mind: 1, luck: -1 } }
-    - id: night
-      text: 把硬币塞给隔壁床
-      tags: [gentle]
-      effects: { self: { charm: 0.3, luck: -0.5 } }
-
 # ===================== 天赋 · 夜猫子 =====================
 
 - id: f_tal_owl_dawn
@@ -626,29 +584,6 @@
   dissonance:
     text: 还没商量出个主意，鸽子扑棱一下，落到了对面楼的檐上。两个人一块儿仰着头，看那截断线晃。
     bond: { close: 0 }
-
-- id: f_tal_pigeon_alone
-  kind: solo
-  stage: old
-  where: roof
-  hint: 楼顶过了一群鸽子。
-  weight: 14   # 老了、对门不在了、还养过小灰：本来就少；主线占了六十五岁那天以后，3、5 在几千条人生里也会一次碰不上（随机数一挪就没了）
-  requires: { alone: true, flags: [tal_pigeon, p_pigeon] }
-  title: 小灰
-  text: 鸽群从楼顶上过，你喊了声「小灰」。有一只掉了头，落在你肩上。
-  options:
-    - id: stay
-      text: 就让它站着
-      tags: [patient]
-      effects: { self: { mood: 10 } }
-    - id: talk
-      text: 跟它说说话
-      tags: [gentle]
-      effects: { self: { mood: 5, charm: 1 } }
-    - id: sill
-      text: 送它去对门窗台上
-      tags: [solitude]
-      effects: { self: { mood: 5, energy: -5 } }
 
 # ===================== 天赋 · 大嗓门 =====================
 

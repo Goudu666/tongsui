@@ -4,12 +4,12 @@
 #       → 落脚 fh_other_across（老同学那一桌）/ fh_other_sign（旧书后头的借书卡）（中年 33~57）→ l_fh_other_with / l_fh_other_gone
 #   二、离了：只有和别人成了家的（married_other）。
 #       先有 fh_split_quiet（37~42，实际 39、42）：不说话的两项打 rx_fh_cold；说说话的那项不打，这一家就冷不下去。
-#       路口 fh_split_bowl（中年 40~48，读 rx_fh_cold，实际 42、45、48）：一定排在主线 s5_two_doors（33、36 岁「多了一个人」）后头。
+#       路口 fh_split_bowl（中年 40~48，读 rx_fh_cold，实际 42、45、48）。
 #           离 rx_fh_split / 分开住 rx_fh_apart / 凑合着过（不打标记）
 #       离了 → 半路 fh_split_after（40~57）：给孩子留饭（读 has_kid）/ 再成家 rx_fh_split_again / 一个人过；三支都打 rx_fh_split_on
 #            → 落脚 fh_split_drawer（老年 60~75，读 rx_fh_split_on；中年的日子被路口和半路占了）。结局直接读半路的标记：l_fh_split_kid / l_fh_split_again
 #       分开住 → 落脚 fh_apart_sunday（40~57）rx_fh_apart_sun → l_fh_apart
-#       主线那边要一起改：marriage.yaml 的 mw_circle、mw_ladder、mw_two_gifts 的 notFlags 加上 rx_fh_split、rx_fh_apart（写「爱人」「自家那位」）。
+#       要一起改的：marriage.yaml 的 mw_circle、mw_ladder、mw_two_gifts 的 notFlags 加上 rx_fh_split、rx_fh_apart（写「爱人」「自家那位」）。
 #   三、老来伴：老年 65 起，一个人过的（single_life）在公园碰上，离了没再成家的（rx_fh_split，没有 rx_fh_split_again）在早市碰上。
 #       路口 fh_late_park / fh_late_market（65~75）：搭伙 rx_fh_late_with / 各住各的做伴 rx_fh_late_near
 #       → 落脚 fh_late_pills / fh_late_paper（70 起）。结局直接读路口的标记 l_fh_late_with / l_fh_late_near。

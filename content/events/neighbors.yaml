@@ -880,27 +880,6 @@
       tags: [solitude]
       effects: { self: { mood: -10 } }
 
-- id: f_bai_own
-  kind: solo
-  stage: old
-  weight: 8
-  requires: { flags: [fam_dale, bai_seat] }
-  title: 给自己开的单子
-  text: 别人的事，你看了一辈子。今天你铺开纸，给自己开一张单子。
-  options:
-    - id: simple
-      text: 一切从简，别折腾孩子
-      tags: [responsible]
-      effects: { self: { mood: 5 } }
-    - id: full
-      text: 老礼儿一样不能落
-      tags: [patient]
-      effects: { self: { mood: 5, mind: 1 } }
-    - id: joke
-      text: 添一行：不许哭，放相声
-      tags: [adventure]
-      effects: { self: { mood: 10, charm: 1 } }
-
 # ===================== 金家 · 老城里搬来的（fam_oldmoney / fam_poor） =====================
 # 祖上阔过。老话：倒驴不倒架。
 

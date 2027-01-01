@@ -50,10 +50,10 @@
 | [LIVE.md](LIVE.md) | `pursuit_live.ts` `pursuits/live.yaml` | 过日子的六样：做饭、养花、下棋、拍照、书法、跳舞；要等几年的花和酒、记一辈子的棋账、真照出来的照片 |
 | [SIDE.md](SIDE.md) | `room_side.ts` | 拼一片天（样机，没进主线）：两台手机挨着放，接成一整片夜空 |
 | [BIRTH.md](BIRTH.md) | `birth.ts` | 投胎定家境：五等人家各住各的，在公共地方碰面，认识了才上得了门 |
-| [MEET.md](MEET.md) | `content/events/{meet,born}.yaml`、`story.yaml` | 不同家境的人生和相遇：不住一处的主线怎么写、在哪儿碰上、四种住处各自的事 |
-| [CUES.md](CUES.md) | `cue.ts`、`part_city.ts`、`tools/cue-check.mjs` | 由头：一件事在哪儿、够什么条件才碰得上；做过几回、去过几回的账 |
+| [MEET.md](MEET.md) | `content/events/{meet,born}.yaml`、`story.yaml` | 不同家境的人生和相遇：不住一处的两个人头一回怎么碰上、往后在哪儿碰上、四种住处各自的事 |
+| [CUES.md](CUES.md) | `cue.ts`、`cue_day.ts`、`part_city.ts`、`tools/cue-check.mjs` | 由头：一件事在哪儿、够什么条件才碰得上，怎么落到日子里，怎么写一件、拿掉一件；做过几回、去过几回的账 |
 | [TOWN_DEEDS.md](TOWN_DEEDS.md) | `town.ts`、`content/town.yaml`、`client/scripts/walk/deeds/` | 能走的城里走到哪儿能做什么：清单怎么写，规则怎么算 |
-| [DRAMA.md](DRAMA.md) | `drama.ts`、`last.ts` | 重场戏：主线最重的几件事怎么一句一句演，小时候埋的话老了怎么收回来；先走的那个人的傍晚和早上 |
+| [DRAMA.md](DRAMA.md) | `drama.ts` | 选完以后两块屏幕上各自多出来的两三句：要不要写、怎么写、结尾怎么拐弯、两个人之间欠着的几笔账 |
 | [WANTS.md](WANTS.md) | `arc.ts`、`secret.ts` | 一辈子的线和没告诉 TA 的事：跨几十年、隔着两个人的剧情怎么接上，瞒着的事对方看见多少 |
 | [HABIT.md](HABIT.md) | `habit.ts` | 习惯：属性过一道坎挑一个，跟一辈子，养得越久越灵 |
 | [PRANK.md](PRANK.md) | `back.ts`、`nick.ts`、`room_prank.ts` | 使坏：把画的纸贴在 TA 背上（TA 那边看不见），六岁起互相起外号，叫一辈子 |
@@ -86,6 +86,7 @@
 | [MOTION.md](MOTION.md) | 动人物动作、表情的人 | 毛病、专业叫法、怎么改；站姿、手、走路、接触点、面部肌肉；怎么拍、怎么量 |
 | [STAGE3D.md](STAGE3D.md) | 动 3D 场景的人 | 光和料的约定、Blender 道具怎么做怎么摆、新开一张图要改哪几处 |
 | [TOWN3D.md](TOWN3D.md) | 动那片能四面走的街的人 | 怎么接、怎么搭、远近怎么算、给手机省面数、怎么拍怎么量 |
+| [METRO3D.md](METRO3D.md) | 动地铁站、要把它接进走路的人 | 怎么接、尺寸、站名出口在哪改、几样做法、手机上多少面 |
 | [SCENE_CRAFT.md](SCENE_CRAFT.md) | 改场景画面的人 | 从构图、光影的书里拿来的几条，截图打分的七个数各是什么、多少算好 |
 | [ASSETS.md](ASSETS.md) | 要加外来素材的人 | 用了哪些外来的材质和模型，从哪来、什么许可 |
 | [CINEMA.md](CINEMA.md) | 动剧情镜头的人 | 什么时候切镜头、镜头表、怎么切在拍子上、加一个时刻要写哪几行 |

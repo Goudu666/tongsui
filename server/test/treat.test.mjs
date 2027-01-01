@@ -79,16 +79,6 @@ function due(a, b, age) {
   assert.equal(G("treatNow")(s, C, both).ride, undefined, "本来就都在那儿的，车不用来");
 }
 
-// ---------- 4. 主线先过；错过了的不等 ----------
-{
-  const s = evening(due(4, 0, 10), 3);
-  const st = C.story.events.find((e) => G("storySlotIndex")(e) === 3);
-  s.world.fate.mirror = st.id;
-  assert.equal(G("treatNow")(s, C, both), null, "这一段有主线等着，先让它");
-  s.world.done.push(st.id);
-  assert.ok(G("treatNow")(s, C, both), "主线过完了就来");
-}
-
 // ---------- 5. 谁摆得起：成家以前看家里，三十岁起看自己，败了的没有 ----------
 {
   const s = seek(4, 0);

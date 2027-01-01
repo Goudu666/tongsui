@@ -262,13 +262,13 @@ func _input(event: InputEvent) -> void:
 
 
 # ----------------------------------------------------------------------
-# 主线里那二十来处「敲三下」：选了就自己敲
+# 由头里的「敲三下」：选了就自己敲
 # ----------------------------------------------------------------------
 
-## 主线的事（带章次的）里，id 叫 knock 的那一项就是「敲三下」（tools/build-content.mjs 查着字和 id 对得上）
+## 由头（带 cue 的）里，id 叫 knock 的那一项就是「敲三下」（tools/build-content.mjs 查着字和 id 对得上）
 func by_hand(event_id: String, option_id: String) -> bool:
 	var ev: Variant = m.events_by_id.get(event_id)
-	return option_id == "knock" and ev is Dictionary and int(ev.get("chapter", 0)) > 0
+	return option_id == "knock" and ev is Dictionary and (ev.has("cue") or ev.has("chapter"))
 
 
 ## 卡片换成三个圆，敲完了再办 then。按选项的那一下算头一下。
@@ -573,7 +573,7 @@ func _close_night() -> void:
 	_then = Callable()
 
 
-## 主线里写着敲了三下的那几句，响的也是两个人自己的节奏：三下各在第几秒
+## 写着敲了三下的那几句，响的也是两个人自己的节奏：三下各在第几秒
 func beats() -> Array:
 	var g: Array = code.get("gaps", [])
 	return [0.0, float(g[0]) / 1000.0, (float(g[0]) + float(g[1])) / 1000.0] if g.size() == 2 else [0.0, 0.2, 0.4]

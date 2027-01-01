@@ -763,28 +763,6 @@
       tags: [patient]
       effects: { self: { mind: 0.1, mood: 5 } }
 
-- id: rb_o_pillow
-  kind: solo
-  stage: old
-  weight: 0.5
-  arc: rbold.5
-  requires: { work: { p: read, tag: poem, old: 5 }, minAge: 60, flags: [p_known], notFlags: [p_estranged], alone: true }
-  title: 折过的角
-  text: TA 留下的东西里有你的《{work}》，折过角。
-  options:
-    - id: read
-      text: 从折的那行往下念
-      tags: [gentle]
-      effects: { self: { mood: 5 } }
-    - id: back
-      text: 照原样放好
-      tags: [patient]
-      effects: { self: { mood: 4 } }
-    - id: open
-      text: 把折角翻开看看
-      tags: [adventure]
-      effects: { self: { mind: 0.1, mood: 6 } }
-
 # ======================== TA 写的 ========================
 
 - id: rb_y_ta

@@ -16,6 +16,8 @@ const DISK_EVERY := 3.0
 
 signal failed(why: String)
 
+## 日子过几倍快：只给机器人走一辈子用（tests/two_lives.gd 的 --fast）
+var fast := 1
 var save_path := SAVE
 var _thread: Thread
 var _wake := Semaphore.new()
@@ -192,7 +194,7 @@ func _run() -> void:
 		var now := Time.get_ticks_msec()
 		if not _ready_now or now - last < 20:
 			continue
-		_mail(js.invoke("boxStep", str(now - last), ""))
+		_mail(js.invoke("boxStep", str((now - last) * fast), ""))
 		last = now
 		if now - disk > DISK_EVERY * 1000.0:
 			disk = now

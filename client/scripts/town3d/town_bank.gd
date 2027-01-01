@@ -157,6 +157,7 @@ func _on_wall(u: float, build_it: Callable) -> void:
 
 ## 靠街的那道长墙：晒一天太阳。路牌、站牌、标语、后院的小门、茶摊、渔具挑子
 func _bank_wall() -> void:
+	by([-24.85, 18.0], [-24.85, 13.5], 2.25, [-27, 16], func() -> void: _painted(0, 0.88))      # 从早点铺往河边走：墙上先看见桥，拐出去就是真的
 	for k in 6:      # 一段一个砖垛，长墙才有节拍
 		_on_wall(0.25 + k * 4.9, func() -> void:
 			bx("oldbrick", -0.20, 0.20, 0.0, 2.78, -0.02, 0.14)

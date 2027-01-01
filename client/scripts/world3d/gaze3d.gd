@@ -6,7 +6,7 @@ extends RefCounted
 
 const Muscles := preload("res://scripts/world3d/muscles3d.gd")
 const EARLY := 0.28            ## 转弯的时候头早身子多少秒
-const SIDE := 1.30             ## 头颈胸一共最多扭多少
+const SIDE := 1.25             ## 头颈胸一共最多扭多少
 const NEAR := 5.0              ## 离多近才算「旁边有个人」（米）
 const HEAD := [0.12, 0.86]     ## 偏不到这么多光转眼珠；多出来的头转几成
 const CHEST := [0.62, 0.42]    ## 偏过这么多胸口才跟；多出来的跟几成
@@ -15,6 +15,7 @@ var see := Vector3.INF         ## 有话要说、有东西要看：看这一点�
 var sights: Array = []         ## 这条街上值得看一眼的几处（世界坐标），有就挑近的看
 var aim := NAN                 ## 摇杆想去哪（弧度）。不给也行，就照身子转得多快来猜
 var at_mate := 0.0             ## 这会儿看着对方没有，0 到 1（笑一笑用）
+var bound := false             ## 给街坊用的（aware3d.gd）：没叫他看就不管，叫了就连低着的头一块儿抬起来
 var rate := 0.0                ## 身子转得多快（弧度每秒，往左为正）
 
 var _f: Node3D
@@ -61,7 +62,8 @@ func apply(p: Dictionary, body: float, face: float, dt: float) -> void:
 	var k := smoothstep(0.0, 1.0, _on)
 	_add(p, "chest", Vector3(0.0, chest * k, 0.0))
 	var rest := (turn - chest - _mean.x) * k
-	var nod := _at.y * 0.7 * k
+	var nod := (_at.y * 0.7 - (_mean.y if bound else 0.0)) * k      # 正弯着腰干活：先把低着的那些抵掉，脸才抬得起来
+	nod = clampf(nod, -0.95, 0.5)
 	_add(p, "neck", Vector3(nod * 0.5, rest * 0.5, -rest * 0.05))
 	_add(p, "head", Vector3(nod * 0.5, rest * 0.5, 0.0))
 	var eye := Vector2(clampf((to.x - turn) / Muscles.EYE_YAW, -1.0, 1.0), clampf(-(to.y - _at.y * 0.7) * 2.0, -0.6, 0.6))
@@ -77,7 +79,7 @@ func _add(p: Dictionary, key: String, v: Vector3) -> void:
 
 ## 那一点在我的哪边、多高；在背后太多就够不着了
 func _toward(at: Vector3, face: float) -> Vector2:
-	var eye: Vector3 = _f.position + Vector3.UP * float(_f.height) * _f.scale.x * 0.92
+	var eye: Vector3 = _f.global_position + Vector3.UP * float(_f.height) * _f.scale.x * 0.92
 	var d := at - eye
 	return Vector2(angle_difference(face, atan2(d.x, d.z)), -atan2(d.y, maxf(Vector2(d.x, d.z).length(), 0.3)))
 
@@ -96,6 +98,8 @@ func _goal(face: float, off: float, dt: float) -> Variant:
 	if see.is_finite():
 		_pick.z = 0.0
 		return _toward(see, face)
+	if bound:
+		return null
 	var mate := _mate_face()
 	if _f.asleep:
 		return null

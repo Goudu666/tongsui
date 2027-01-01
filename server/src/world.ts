@@ -773,7 +773,7 @@ function worldCanAct(s: LifeState, c: Content, role: Role, spotId: string, anywh
   var sp: Spot;
   try { sp = lifeAt(lifeMapIndex(c).spots, spotId); } catch (e) { return "没有这个地方"; }
   var dx = sp.at[0] - a.x, dy = sp.at[1] - a.y;
-  if (!anywhere && dx * dx + dy * dy > SPOT_RADIUS * SPOT_RADIUS) return "走近一点";
+  if (!anywhere && !a.c && dx * dx + dy * dy > SPOT_RADIUS * SPOT_RADIUS) return "走近一点";
   // 影子找事、跟着对门、睡觉都是直接到点位上的（anywhere）：那张图这个人去不了，就不能去（上学上班 worldSceneLock 自己放行）
   if (anywhere) {
     var lock = worldSceneLock(s, c, lifeAt(lifeMapIndex(c).scenes, sp.scene), role);

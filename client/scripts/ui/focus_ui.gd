@@ -106,7 +106,7 @@ func due() -> bool:
 
 ## 今天那张卡已经递过、又合上了（先不定）
 func asked() -> bool:
-	return _shown_turn == _turn_no() and not m.modal.visible
+	return (_shown_turn == _turn_no() or m.world != null and m.world.get("free_walk") == true) and not m.modal.visible      # 城里不自己递卡，别的牌子照常露面，不然「定个心思」也跟着不见
 
 
 ## 定了心思、开着，可这一段是人自己在过：按钮上写「接着照过」
@@ -119,7 +119,7 @@ func on_world(data: Dictionary) -> void:
 	skim.on_world(data)
 	_view = Card.view_of(data, str(m.my_role))
 	var due := bool(_view.get("due", false)) and not Card._list(_view.get("can")).is_empty()
-	if due and not _due:
+	if due and not _due and not (m.world != null and m.world.get("free_walk") == true):      # 在城里走着玩：不盖住街，上头那颗「定个心思」亮着等人点
 		_wait = LEAD
 	_due = due
 	if m.world != null:

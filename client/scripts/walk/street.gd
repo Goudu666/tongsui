@@ -20,7 +20,7 @@ static func lay(city: Node3D) -> Node3D:
 	s.area = Map.area
 	city.add_sibling(s)
 	s.build_town("summer")
-	var posts := [] if Map.area != "hepan" else Crowd.WHO.map(func(w: Array) -> Array: return [Map.to3(Vector2(w[3][0], w[3][1])), Vector2(0.35, 0.35), 0.0, 1.6])
+	var posts := Crowd.who(Map.area).map(func(w: Array) -> Array: return [Map.to3(Vector2(w[3][0], w[3][1])), Vector2(0.35, 0.35), 0.0, 1.6])
 	city.settle(s.solids + posts)
 	return s
 
@@ -65,6 +65,9 @@ func _mural() -> void:
 			bc(q[4], q[0], q[1], q[3], 0.0, q[2] if q[4] == "c" else Color.WHITE))
 	for q: Vector2 in (TRUNKS if area == "hepan" else []):
 		solid(q.x - 0.24, q.x + 0.24, -q.y - 0.24, -q.y + 0.24, 3.0)
+	for q: Dictionary in Map.plan["车站"]:
+		if q["块"] == area and not (q["id"] in posted):      # 画好的块自己立了牌子，这儿不再立；站还在，照样坐得了车
+			_stop(q)
 	for q: Array in Map.TREES:
 		if not Map.dressed(Map.beside(q)) and Map.near(Map.beside(q)):
 			var p := Map.beside(q)
@@ -75,3 +78,26 @@ func _mural() -> void:
 			var a: Vector2 = Map.P[q[0]]
 			var c := Geometry2D.get_closest_point_to_segment_uncapped(p, a, Map.P[q[1]]) - p      # 灯头朝路当中
 			street_light(Map.to3(p), atan2(c.x, -c.y), 4.6, false)
+
+
+## 站牌、地铁口、码头的牌子：走到跟前能坐车。牌子朝着最近的路
+func _stop(q: Dictionary) -> void:
+	var here := Vector2(q.x, q.y)
+	var road := here
+	var d := INF
+	for r: Array in Map.ROADS:
+		var c := Geometry2D.get_closest_point_to_segment(here, Map.P[r[0]], Map.P[r[1]])
+		if c.distance_to(here) < d:
+			d = c.distance_to(here)
+			road = c
+	var to := road - here if d > 0.1 else Vector2(0, -1)
+	var way: String = q["方式"]
+	var col := {"公交": Color("#0f8f80"), "地铁": Color("#d8344f"), "渡船": Color("#2d6ea8")}.get(way, Color("#4b4854")) as Color
+	at(Map.to3(here), atan2(to.x, -to.y), func() -> void:
+		bx("c", -0.04, 0.04, 0.0, 2.75, -0.04, 0.04, Color("#3c4247"))
+		bx("c", -0.16, 0.16, 0.0, 0.10, -0.16, 0.16, Color("#3c4247"))
+		bx("c", -0.52, 0.52, 2.06, 2.72, 0.05, 0.10, col)
+		bx("c", -0.52, 0.52, 1.52, 2.02, 0.05, 0.09, Color("#f4eee1"))
+		words(way, Vector3(0.0, 2.39, 0.115), 0.0042, Color("#fffdf8"), 46.0)
+		words(str(q["名"]), Vector3(0.0, 1.77, 0.105), 0.0030, Color("#2b2a33"), 26.0))
+	solid(here.x - 0.18, here.x + 0.18, -here.y - 0.18, -here.y + 0.18, 2.6)

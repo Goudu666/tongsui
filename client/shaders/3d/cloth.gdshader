@@ -266,7 +266,8 @@ void fragment() {
 	float grown = max(length(px1 * m2.y - px2 * m1.y), length(px2 * m1.x - px1 * m2.x)) / cell;
 	open_to *= 1.0 - smoothstep(1.34, 1.64, grown);
 	// AO 不是抹黑：沟里的光是布和布之间来回弹过的，偏暖、更浓
-	vec3 deep = c * c * 0.9 + c * 0.12;
+	// 浅布的暗处偏青紫、要压得住：白衬衫的褶只深一成，隔两步就看不见
+	vec3 deep = c * mix(vec3(0.50, 0.47, 0.60), c, 0.45);
 	ALBEDO = mix(deep, c, clamp(ao * 1.08, 0.0, 1.0));
 	if (!FRONT_FACING && slot == 3 && laid < 0.5) { // 裙子里面、裤腿里面照不进光：坐下来从两膝中间看得见
 		ALBEDO *= 0.35;
@@ -293,6 +294,11 @@ void light() {
 	// 三档明暗：交界收紧一截，脸是一刀明暗，布太软会像两个画风；褶子里的过渡还留着
 	float lit = mix(smoothstep(-0.18, 0.92, ndl), 0.55 * smoothstep(-0.02, 0.10, ndl) + 0.45 * smoothstep(0.42, 0.62, ndl), 0.78);
 	DIFFUSE_LIGHT += lc * lit * ATTENUATION;
+	// 站在楼的影子里，天光还是从上头来的：朝上的面亮一档，朝下的还是原来那么暗，不然一身衣服是一整块平的
+	if (LIGHT_IS_DIRECTIONAL) {
+		float sky = dot(NORMAL, normalize(VIEW_MATRIX[1].xyz * 0.8 + LIGHT * 0.9));
+		DIFFUSE_LIGHT += lc * (1.0 - ATTENUATION) * 0.13 * (0.6 * smoothstep(0.30, 0.42, sky) + 0.4 * smoothstep(0.0, 0.9, sky));
+	}
 	// 明暗交界往红里偏一点（脸上的 seep 也是这个意思），影子边上不发灰
 	float edge = smoothstep(-0.16, 0.02, ndl) * (1.0 - smoothstep(0.04, 0.24, ndl));
 	DIFFUSE_LIGHT += lc * edge * ATTENUATION * vec3(0.05, -0.02, -0.01);

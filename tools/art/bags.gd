@@ -104,7 +104,7 @@ func _fit(f: Node3D, kind: String) -> Dictionary:
 		var up := str(mi.skin.get_bind_name(bones[best]))
 		# 肩头那一圈布归大臂管，带子却正搭在那儿：靠里的留下，垂着的胳膊不要
 		var cap := (up.begins_with("sh_") or up.begins_with("sb_")) and absf(pts[i].x) < float(f._spec.sh_half) * 0.86 and pts[i].y > float(f._spec.shoulder_y) - 0.09
-		torso[i] = int(cap or not arm[bones[best]] and not leg[bones[best]])
+		torso[i] = int(up != "head" and (cap or not arm[bones[best]] and not leg[bones[best]]))      # 帽子归头管：算进去，提手会从草帽顶上绕过去
 	var faces := PackedVector3Array()
 	var tri: PackedInt32Array = a[Mesh.ARRAY_INDEX]
 	for t in range(0, tri.size(), 3):
@@ -186,6 +186,7 @@ func _cross(net: TriangleMesh, s: Dictionary, way: Dictionary, xf: Transform3D, 
 		var o := Vector3(top.x * 0.55, float(s.shoulder_y) - 0.13 * k, 0)
 		_reach(net, o, line, hi, true, lift)
 		_reach(net, Vector3(0, low.y, 0), line, lo, false, lift)
+		line = _ease(line)
 	_ribbon(line, 3, 0.0025, not way.has("back"))
 
 
@@ -204,6 +205,47 @@ static func _even(ring: PackedVector2Array, o: Vector3, u: Vector3, half: bool) 
 			if hit != null:
 				best = maxf(best, (hit as Vector2).length())
 		out.append(o + u * d.x * best + Vector3.BACK * d.y * best)
+	return out
+
+
+## 三截接起来的带子抻顺：宽窄的朝向一点一点拧过去，不在肩头折出一个尖角。中线只抻一点点，不然又陷进布里
+static func _ease(line: Array) -> Array:
+	var mid := PackedVector3Array()
+	var arm := PackedVector3Array()
+	var wide := PackedFloat32Array()
+	for q: Array in line:
+		mid.append((q[0] + q[1]) * 0.5)
+		arm.append(((q[1] - q[0]) as Vector3).normalized())
+		wide.append((q[1] - q[0]).length() * 0.5)
+	# 先匀成等长的点：接头那儿三五个点挤在一起，走向算出来是乱的
+	var at := PackedFloat32Array([0.0])
+	for i in range(1, mid.size()):
+		at.append(at[-1] + mid[i].distance_to(mid[i - 1]))
+	var N := line.size()
+	var m2 := PackedVector3Array()
+	var a2 := PackedVector3Array()
+	var w2 := PackedFloat32Array()
+	var j := 0
+	for i in N:
+		var want := at[-1] * i / float(N - 1)
+		while j < N - 2 and at[j + 1] < want:
+			j += 1
+		var f := clampf((want - at[j]) / maxf(at[j + 1] - at[j], 1e-5), 0.0, 1.0)
+		m2.append(mid[j].lerp(mid[j + 1], f))
+		a2.append(arm[j].lerp(arm[j + 1], f).normalized())
+		w2.append(lerpf(wide[j], wide[j + 1], f))
+	for pass_ in 8:
+		var was := a2.duplicate()
+		var old := m2.duplicate()
+		for i in range(1, N - 1):
+			a2[i] = (was[i - 1] + was[i] * 1.2 + was[i + 1]).normalized()
+			if pass_ < 3:
+				m2[i] = old[i].lerp((old[i - 1] + old[i + 1]) * 0.5, 0.5)
+	var out: Array = []
+	for i in N:
+		var go := (m2[mini(i + 1, N - 1)] - m2[maxi(i - 1, 0)]).normalized()
+		var s := (a2[i] - go * a2[i].dot(go)).normalized() * w2[i]
+		out.append([m2[i] - s, m2[i] + s])
 	return out
 
 

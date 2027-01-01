@@ -64,7 +64,7 @@ func _table() -> void:
 			_ok(not seen.has(s.id), "%s 里有两个 %s" % [id, s.id])
 			seen[s.id] = true
 			for f: String in s.get("shots", []) + ([s.loop] if s.has("loop") else []):
-				_ok(ResourceLoader.exists("res://audio/amb/%s.ogg" % f), "%s 的声音没有：%s" % [s.id, f])
+				_ok(ResourceLoader.exists(Town._path(f) + ".ogg"), "%s 的声音没有：%s" % [s.id, f])
 			_ok(float(s.near) < float(s.far), s.id + " 远近写反了")
 			_ok(s.has("at") or s.has("line") or s.has("around"), s.id + " 没写在哪儿")
 			for h: Array in s.get("hours", []):
@@ -154,6 +154,11 @@ func _near() -> void:
 	_run(DT, _at(-57, 58), {"weather": "snow"})
 	ears.step(_at(-57, 58))
 	_ok(ears._feet.any(func(p: AudioStreamPlayer3D) -> bool: return p.playing and "step_snow" in p.stream.resource_path), "下雪踩雪")
+	ears.enter("zaoshi")                                  # 戏台底下：人家在唱，咱们的歌让开；走到早市口又回来
+	ears.fade(1.0, 0.1)
+	_ok(_until(func() -> bool: return ears.music.yields > 0.9, _at(-111, 58)), "戏台跟前歌该让开")
+	_ok(_until(func() -> bool: return ears.music.yields < 0.05, _at(-58, 12)), "走远了歌该回来")
+	_ok(not (load("res://audio/sfx/waltz_a.ogg") as AudioStreamOggVorbis).loop, "洋房里循环的舞曲不该改到别处放的那一份")
 
 
 func _songs() -> void:
@@ -293,7 +298,7 @@ func _pack() -> void:
 	for b: Dictionary in ears.table.blocks.values():
 		for s: Dictionary in b.spots:
 			for f: String in s.get("shots", []) + ([s.loop] if s.has("loop") else []):
-				need.append("audio/amb/%s.ogg" % f)
+				need.append(Town._path(f).trim_prefix("res://") + ".ogg")
 		if not (b.spots as Array).is_empty():
 			for s: String in b.songs.day + b.songs.night:
 				if s != "age":

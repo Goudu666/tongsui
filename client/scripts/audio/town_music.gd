@@ -10,6 +10,7 @@ const BUS := "TownMusic"
 const DIR := "res://audio/songs/"
 const OFF_DB := -60.0
 const FULL_DB := -2.0                 ## 街上的声音是主角，歌比横版的时候退一点
+const YIELD := 26.0                   ## 让到底的时候轻多少分贝
 const REST := Vector2(16.0, 30.0)
 const DARK := 1100.0                  ## 过了这个钟点算入夜，和 music_player.gd 一样
 const DAWN := 330.0
@@ -17,6 +18,7 @@ const FADE_IN := 1.2
 
 var edge := 0.0                       ## 离口子多近（0 还早，1 到了）：鼓先收
 var still := 0.0                      ## 有人说话、看着别的：压几成
+var yields := 0.0                     ## 跟前有人在唱戏、弹琴：歌让出来几成
 var id := ""                          ## 正放着哪首
 var half := ""                        ## 放到哪一遍：全套 full、撤了鼓 soft、歇着 rest
 
@@ -218,7 +220,7 @@ func _push(delta: float, now: Dictionary) -> void:
 		c = move_toward(c, float(want[n]), delta * (40.0 if absf(c - float(want[n])) > 30.0 else 12.0))
 		_cur[n] = c
 		_sync.set_sync_stream_volume(i, c)
-	_p.volume_db = FULL_DB + linear_to_db(maxf(_v, 0.0001)) - 9.0 * still
+	_p.volume_db = FULL_DB + linear_to_db(maxf(_v, 0.0001)) - 9.0 * still - YIELD * yields
 	var to := minf(float(now.get("cut", 20500.0)), lerpf(20500.0, 3200.0, smoothstep(0.3, 1.0, edge) * 0.8))
 	_hz = exp(lerpf(log(_hz), log(to), 1.0 - exp(-delta * 2.5)))
 	_lpf.cutoff_hz = _hz

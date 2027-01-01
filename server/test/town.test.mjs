@@ -5,7 +5,14 @@ import { G, C, J, NAMES, fakeNakama, room } from "./harness.mjs";
 
 // —— 地点：每个圈的圆心认得出自己（站在楼顶上的认楼顶），圈外头哪儿也不是 ——
 const at = G("townAt"), zones = new Set(C.map.zones.map((z) => z.id));
-for (const p of C.town.places) assert.equal(at(C, p.x, p.y, p.at === "top" ? 12 : 0), p.id, `${p.id} 的圆心认成了别处`);
+const placeOf = new Map(C.town.places.map((p) => [p.id, p]));
+for (const p of C.town.places) {
+  const got = at(C, p.x, p.y, p.at === "top" ? 12 : 0);
+  assert.ok(got === p.id || (p.at === "in" && placeOf.get(got)?.at === "in"), `${p.id} 的圆心认成了 ${got}`); // 一栋楼里几间屋子的圈叠着，换场以后各是各的
+}
+const gifts = new Set(C.talents.map((t) => t.id));
+JSON.stringify(C.town, (k, v) => { if (k === "talent") v.forEach((x) => assert.ok(gifts.has(x), `没有这样天赋 ${x}`)); return v; });
+for (const t of C.town.things) assert.equal(placeOf.get(t.place).at === "in", false, `${t.id} 在屋里：屋里还进不去，先写在门口`);
 assert.equal(at(C, 900, 900), null);
 assert.notEqual(at(C, -999, 0, 12), "roof");
 assert.ok(C.town.places.filter((p) => zones.has(p.id)).length >= 15, "老地方沿用老名字");
@@ -181,4 +188,4 @@ console.log("✓ 城里：走近才做得了、爱好不传送、不硬睡、回
   console.log("✓ 真房间里走着做一圈");
 }
 execFileSync(process.execPath, [new URL("../../tools/town.mjs", import.meta.url).pathname, "--check"], { stdio: ["ignore", "ignore", "inherit"] });
-console.log("✓ 六岁到七十五岁，31 处地点都有事做，每样爱好、每一行都有地方");
+console.log("✓ 六岁到七十五岁，走得到的地点都有事做，每样爱好、每一行都有地方");

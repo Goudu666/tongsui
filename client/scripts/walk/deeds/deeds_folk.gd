@@ -37,13 +37,21 @@ func name_of(id: String) -> String:
 	return str(_def.get(id, {}).get("name", ""))
 
 
+## 都收走：换块之前要在老的那条街上收干净
+func clear() -> void:
+	for q: Dictionary in people.values():
+		walk.crowd.people.erase(q.fig)
+		q.fig.queue_free()
+	people.clear()
+
+
 func tick(delta: float) -> void:
 	_wait -= delta
 	var me: Vector3 = walk.me.position
 	for id: String in people.keys():
 		var q: Dictionary = people[id]
 		var fig: Node3D = q.fig
-		if str(at.get(id, "")) != str(q.th) or fig.position.distance_to(me) > FAR:
+		if str(at.get(id, "")) != str(q.th) or not walk.deeds.here(walk.deeds.by[q.th]) or fig.position.distance_to(me) > FAR:
 			walk.crowd.people.erase(fig)
 			fig.queue_free()
 			people.erase(id)
@@ -56,7 +64,7 @@ func tick(delta: float) -> void:
 	_wait = 0.4                     # 一回只搭一位，免得卡一下
 	for id: String in at:
 		var t: Dictionary = walk.deeds.by.get(str(at[id]), {})
-		if people.has(id) or t.is_empty() or not _def.has(id) or Map.to3(Vector2(t.at[0], t.at[1]), float(t.h)).distance_to(me) > NEAR:
+		if people.has(id) or t.is_empty() or not walk.deeds.here(t) or not _def.has(id) or Map.to3(Vector2(t.at[0], t.at[1]), float(t.h)).distance_to(me) > NEAR:
 			continue
 		_build(id, t)
 		return

@@ -157,7 +157,7 @@ static func _lodge(kit: Node3D, pos: Vector3, yaw: float, spec: Dictionary, col:
 		kit.bx("metro_lit", -0.42, 0.42, 3.11, 3.16, 0.22, 0.44, Color("#fff0cf"))
 		kit.bx("metro_lit", -0.9, 0.9, 3.06, 3.10, -1.5, -1.3, Color("#fff0cf"))
 		# 房檐上头一排红字，后头是角铁架子
-		var title := "%s站" % spec.get("名", "")
+		var title := "%s站" % str(spec.get("名", "")).trim_suffix("站")
 		var half := 0.36 * title.length() + 0.10
 		for y: float in [3.62, 4.16]:
 			kit.bx("c", -half - 0.5, half, y, y + 0.03, 0.55, 0.58, Color("#565c60"))

@@ -157,7 +157,7 @@ func _park_gate() -> void:
 						bx("c", -0.02, 0.02, -0.28, 0.30, 0.174, 0.185, GREEN)
 						bx("c", -0.44, 0.44, -0.42, -0.36, 0.13, 0.36, CAP)
 						bx("enamel", -0.34, 0.34, 0.44, 0.66, 0.13, 0.15, Color("#f2ecdd"))
-						words("售票 五分", Vector3(0, 0.55, 0.16), 0.0034, Color("#a63f4e"), 25.0)
+						words(pick({"old": "售票 五分", "mil": "售票 一元", "now": "不要门票"}), Vector3(0, 0.55, 0.16), 0.0034, Color("#a63f4e"), 25.0)
 					else:
 						_tracery(1))
 		_fair_painted(-2.35, 2.35, 3.12, 3.42, 0.0, 0.15, 1.1)
@@ -166,7 +166,7 @@ func _park_gate() -> void:
 			bx("c", x - 0.35, x + 0.35, 3.42, 3.72, -0.08, 0.08, BOARD)
 		for f: float in [1.0, -1.0]:
 			at(Vector3.ZERO, 0.0 if f > 0.0 else PI, func() -> void:
-				board("河 畔 公 园", 0.0, 3.57, 2.30, 0.52, 0.17, BOARD, Color("#f0d690"), 0.0088, FAIR_GOLD))
+				as_was(func() -> void: board("河 畔 公 园", 0.0, 3.57, 2.30, 0.52, 0.17, BOARD, Color("#f0d690"), 0.0088, FAIR_GOLD)))
 		for i in 5:
 			_bracket(-2.0 + i * 1.0, 4.02, 0.0, 0.9)
 		upturned(4.9, 0.8, 4.34, 1.15, 0.72, 0.50, "glazed")
@@ -426,7 +426,7 @@ func _giraffe() -> void:
 		bx("flat", -0.10, 0.02, 1.53, 1.56, 0.028, 0.031, Color("#d9485f"))
 		for f: Array in [["1.2", 1.55], ["1.0", 1.30], ["1.4", 1.80]]:
 			words(f[0], Vector3(0.10, f[1], 0.04), 0.0022, Color("#a63f4e"), 12.0)
-		board("过了红线 要买票", 0.62, 1.62, 0.66, 0.24, -0.03, Color("#f2ecdd"), Color("#a63f4e"), 0.0026, GREEN)
+		board(pick({"old": "过了红线 要买票", "now": "看看又高了没"}), 0.62, 1.62, 0.66, 0.24, -0.03, Color("#f2ecdd"), Color("#a63f4e"), 0.0026, GREEN)
 		pole(Vector3(0.62, 0, -0.03), 0.02, 1.6, GREEN, 0.02, 5)
 		# 磅秤
 		at(Vector3(-1.05, 0, 0.0), 0.0, func() -> void:
@@ -465,7 +465,8 @@ func _floss_cart() -> void:
 		for i in 5:      # 插着的
 			var p := Vector3(0.24 + 0.12 * i, 0.92, 0.26 - 0.13 * (i % 2))
 			floss(p, [Color("#f7b9c8"), Color("#fdfaf2"), Color("#f7e3a0"), Color("#f7b9c8"), Color("#bfe0dc")][i], 0.34 + 0.07 * (i % 3))
-		_add_lamp(Vector3(0, 2.0, 0.5), Color(1.0, 0.80, 0.62), 4.5, 1.1, 0.0)
+		era_only(["now"], func() -> void: scan(Vector3(0.55, 0.62, 0.367), 0.24))
+		_add_lamp(Vector3(0, 2.0, 0.5), pick({"old": Color(1.0, 0.80, 0.62), "now": Color(0.95, 0.95, 0.97)}), 4.5, 1.1, 0.0)
 		solid(-0.85, 0.85, -0.46, 0.46, TALL))
 
 

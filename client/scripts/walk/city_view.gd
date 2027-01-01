@@ -99,6 +99,8 @@ func _process(delta: float) -> void:
 		var said := [_said_at(city.me), Map.area, weather.kind if weather != null and weather.kind != "" else "clear"]
 		if _pal:
 			said.append_array([_said_at(city.ta), city.ta_area()])
+		elif city.below != null:
+			said.append_array([[], "", city.below.say()])
 		if said != _said:
 			_said = said
 			net.callv("send_city", said)
@@ -229,9 +231,7 @@ func _company() -> void:
 		city.ta_goal = {"at": _beside(z, r), "loop": loop}
 	else:
 		city.ta_goal = {"at": Map.flat(city.ta.position), "loop": loop}     # 还没报过位置：先站在原地
-		var c: Variant = row.get("c")
-		if c is Array and c.size() == 4:
-			city.ta_net = {"at": Vector2(c[0], c[1]), "high": float(c[2]), "face": float(c[3])}
+		city.hear(row)
 
 
 ## 有的时候人不是自己走过去的：碰上一件事（那件事在哪儿，人就在哪儿），日子照着心思自己过。

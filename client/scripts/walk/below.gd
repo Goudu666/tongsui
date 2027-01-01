@@ -17,6 +17,10 @@ var thin: Array = []
 var gray := Node3D.new()
 var deep := true                  ## 楼梯上下也照格子绕，不是上了房顶（pilot.gd）
 var year := 1995
+var boss := true                  ## 两台手机都在这一站：车听不听我这台的（先到的说了算）
+var _since := 0.0                 ## 到这一站多久了
+var _met := false                 ## 已经和 TA 对上了
+var _apart := 0.0                 ## 对不上有多久了
 var _end := -1                    ## 在哪个终点站喊过下车了
 var _minute := 720.0
 var _weather := ""
@@ -36,7 +40,16 @@ func open(stop: String, p_year: int) -> void:
 		metro.build(_line(stop))
 		metro.left.connect(_left)
 		metro.boarded.connect(_boarded)
-		metro.arrived.connect(func(s: Dictionary) -> void: stopped.emit(_block(s)))
+		metro.arrived.connect(func(s: Dictionary) -> void:
+			if not _met:
+				_since = 0.0
+			stopped.emit(_block(s)))
+	_since = 0.0
+	_met = false
+	_apart = 0.0
+	boss = true
+	metro.follow = false
+	metro.also = Vector3.INF
 	metro.set_line(_line(stop), stop)
 	metro.running = (metro.line["站"] as Array).size() > 1      # 只通了一站：没有车
 	if walk.ears != null:
@@ -45,6 +58,56 @@ func open(stop: String, p_year: int) -> void:
 		var voice := MetroSound.new()
 		add_child(voice)
 		metro.listen(voice, walk.ears)
+
+
+# ---------- 两台手机 ----------
+
+const STATES := ["empty", "in", "open", "out", "ride"]
+
+## 报给对面那台：我在站里哪儿、车走到哪儿了（city.ts 的 u）
+func say() -> Array:
+	var p: Vector3 = walk.me.position
+	return [snappedf(p.x, 0.01), snappedf(p.y, 0.01), snappedf(p.z, 0.01), snappedf(wrapf(walk.me.face, -PI, PI), 0.01),
+		line_no(), STATES.find(metro.state), metro.side, snappedf(metro.clock, 0.1), 1 if boss else 0]
+
+
+## 对面那台报来的；没在站里、坏数，都是空的
+static func heard(u: Variant, block: String) -> Dictionary:
+	if not u is Array or u.size() != 9 or int(u[5]) < 0 or int(u[5]) >= STATES.size():
+		return {}
+	return {"block": block, "pos": Vector3(u[0], u[1], u[2]), "face": float(u[3]), "line": int(u[4]), "state": STATES[int(u[5])], "side": 1 if float(u[6]) > 0.0 else -1, "clock": float(u[7]), "boss": int(u[8]) == 1}
+
+
+func line_no() -> int:
+	return 2 if metro.line["名"] == Metro.LINE_2["名"] else 1
+
+
+## TA 也在这一站、这条线上，而且都在车上或者都不在：看得见、碰得着
+func together(q: Dictionary) -> bool:
+	return not q.is_empty() and q.block == Map.area and q.line == line_no() and (q.state == "ride") == (metro.state == "ride") and (q.state != "ride" or q.side == metro.side)
+
+
+## 每帧：和 TA 那台对表。返回这会儿算不算在一块儿（差一口气的时候不算散）
+func pair(q: Dictionary, delta: float) -> bool:
+	_since += delta
+	if not together(q):
+		_apart += delta
+		if _apart > 1.0:
+			_met = false
+			metro.follow = false
+			metro.also = Vector3.INF
+		return _met
+	_apart = 0.0
+	if not _met:
+		_met = true
+		boss = _since > 1.5
+	if boss == q.boss and _since > 3.0:      # 一起下来的，两边都以为自己先到、或者都让着
+		boss = walk.me.role == "qing"
+	metro.follow = not boss
+	metro.also = q.pos
+	if not boss:
+		metro.sync(q.state, q.side, q.clock)
+	return true
 
 
 ## 出站了：车、报站都收声，耳朵还给街上
@@ -123,7 +186,7 @@ static func spot(block: String, to: String, sign: Vector2) -> Array:
 ## 关门开走了：TA 跟着我的，落在站台上就拉上来
 func _boarded(_next: Dictionary) -> void:
 	var ta: CharacterBody3D = walk.ta
-	if walk.ta_below and not metro.inside(ta.position):
+	if walk.ta_below and not walk.real() and not metro.inside(ta.position):
 		ta.jump(beside(walk.me.position))
 
 
@@ -197,7 +260,7 @@ func air(_c: Color, _night: float) -> void:
 func walk_to(delta: float, me: Vector3) -> void:
 	metro.walk_to(delta, me, walk.cam.position)
 	_off(me)
-	if walk.ta_below and metro.inside(me) != metro.inside(walk.ta.position):      # 一个在车里一个在外头
+	if walk.ta_below and not walk.real() and metro.inside(me) != metro.inside(walk.ta.position):      # 一个在车里一个在外头
 		if metro.state == "out":
 			walk.ta.jump(beside(me))      # 车开走了，TA 没来得及下
 		elif metro.ways.docked != 0 and walk.mate.mode != "come":

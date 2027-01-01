@@ -28,6 +28,13 @@ a.x = 0;
 assert.notEqual(G("worldCanAct")(s, C, "qing", spot.id), "走近一点");
 delete a.c;
 assert.equal(G("worldCanAct")(s, C, "qing", spot.id), "走近一点", "横版照旧要走到跟前");
+// 在地铁站里：那九个数原样给对面，坏的不收，回到街上就没有了
+{
+  const b = {}, u = [1, 2, 3, 0.5, 1, 2, -1, 12.345, 1];
+  G("cityUnder")(b, u);
+  assert.deepEqual([...b.u], [1, 2, 3, 0.5, 1, 2, -1, 12.35, 1]);
+  for (const bad of [u.slice(1), "x", u.map(() => NaN), [1e9, ...u.slice(1)], undefined]) { G("cityUnder")(b, u); G("cityUnder")(b, bad); assert.ok(!("u" in b), `坏数不收：${JSON.stringify(bad)}`); }
+}
 // 街还没铺到的地方：不拿它派事，也不露由头（上班上学的地方人总归去了）；横版的哪儿都算
 {
   const laid = new Set(C.town.places.filter((p) => p.laid).map((p) => p.id)), sceneOf = (z) => C.map.zones.find((q) => q.id === z).scene;

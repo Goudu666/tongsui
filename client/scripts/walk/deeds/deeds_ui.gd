@@ -93,7 +93,8 @@ func _centre(text: String, at: Vector2, fs: int, col: Color) -> void:
 func _tags() -> void:
 	var hand: Dictionary = deeds.hand()
 	var n := 0
-	var took := []
+	var mini: Vector2 = deeds.walk.hud.mini_at()
+	var took := [Rect2(mini, Vector2.ZERO).grow(104.0)]      # 小地图那一块不盖
 	for q: Dictionary in deeds.near:
 		if n >= deeds.MOST:
 			return
@@ -139,7 +140,11 @@ func _names() -> void:
 ## 右下角那排圆按钮的左边，留给手边这样东西
 func _edge() -> Vector2:
 	var safe := Kit.safe_sides(self)
-	return Vector2(size.x - safe.y - 436.0, size.y - 96.0)
+	var left := size.x - safe.y - 436.0
+	for b: Control in get_tree().get_nodes_in_group("dock_btn"):      # 主界面底下那颗大按钮（main.gd）有长有短，挨着它左边摆
+		if b.is_visible_in_tree():
+			left = minf(left, b.get_global_rect().position.x - 24.0)
+	return Vector2(left, size.y - 96.0)
 
 
 func _button() -> void:

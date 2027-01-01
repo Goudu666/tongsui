@@ -410,6 +410,7 @@ func _build_layers() -> void:
 	action_btn.pressed.connect(dock.on_action_pressed)
 	Kit.make_primary(action_btn)
 	hud.add_child(action_btn)
+	action_btn.add_to_group("dock_btn")
 	# 字靠左两行，右头一颗玩家颜色的圆「按」：一眼看出这是要按的那个
 	var lines := VBoxContainer.new()
 	lines.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -446,6 +447,7 @@ func _build_layers() -> void:
 	slot_btn.visible = false
 	slot_btn.pressed.connect(dock.on_slot_pressed)
 	hud.add_child(slot_btn)
+	slot_btn.add_to_group("dock_btn")
 	var slot_lines := VBoxContainer.new()
 	slot_lines.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	slot_lines.alignment = BoxContainer.ALIGNMENT_CENTER

@@ -58,6 +58,9 @@ SCANS = {
     "lantern_wood": ("wooden_lantern_01", 900, 3, 0, 1.0, [], ""),
     "basket_flat": ("wicker_basket_02", 1000, 1, 0, 1.0, [], "#c79c5e"),
     "bucket_wood": ("wooden_bucket_01", 800, 2, 0, 1.0, [], ""),
+    "extinguisher": ("korean_fire_extinguisher_01", 700, 3, 0, 1.2, [], "#c9372f"),
+    "cctv": ("security_camera_01", 400, 2, 0, 1.3, [], "#d9dcda"),
+    "fire_alarm": ("fire_alarm", 300, 2, 0, 1.2, [], "#c9372f"),
 }
 
 

@@ -76,6 +76,7 @@
 | `T-VIS-39` | **给 Pt.2 的单子**：十二位有名字的街坊（[`FOLK.md`](../FOLK.md)）现在借的是路人的身子，同一个年纪的男的一张脸、女的一张脸，只差衣裳颜色。想要：各有各的脸（田壮圆、魏来瘦、秦燕亮、方小雨戴眼镜），小时候到老了认得出是同一个；段飞手里有箱子，丁大爷有鱼竿和马扎，贺师傅有推子 | Tongsui Pt.2 | `client/scripts/world3d/**`, `client/art3d/figures/**` | `T-GP-38` | `DONE`（T-MOD-38） | 换了模子跑一回 `tools/shots/folk_faces.gd`，那一页的画像就跟着换。谁穿什么颜色在 `content/folk.yaml` 的 `top` |
 | `T-VIS-46` | **给 Pt.2 的单子**：练到十级以后有人来跟着学（`WORLD.part_master.<角色>.kid` 是 `[名字, 几成]`），3D 里边上还没有人。想要一个坐在小凳上、照着比划的小人，收下就在，出师就走；六岁到六十二岁都有，用现成的街坊身子就行 | `[CC]` | `client/scripts/world3d/**` | `T-GP-31` | `OPEN` | 名单在 `content/pursuits/master.yaml` 的 `kids` |
 | `T-VIS-49` | 能四面走的街：大杂院、胡同、门前街 96 米四面做齐，十二个街坊、四季、晨昏雨雪，手机挡一屏 42 万面以内。横版的场景没变 | `[CLAUDE]` | `client/scripts/town3d/**`、`client/shaders/3d/town_*.gdshader`、`client/shaders/3d/{set_light,set_shade}.gdshaderinc`、`client/shaders/3d/{surface,foliage,twig,hull}.gdshader`、`client/data/walk/plan.json`、`tools/shots/town.gd`、`docs/TOWN3D.md` | `T-ENG-23` 接走路 | `PR_OPEN` | 用法、量法在 `docs/TOWN3D.md` |
+| `T-VIS-50` | 能四面逛的地铁站：街口、站厅、站台、能坐的车，两条线八个站换牌子共用。还没接进试走 | `[CLAUDE]` | `client/scripts/metro3d/**`、`client/shaders/3d/metro_*.gdshader`、`tools/shots/metro.gd`、`client/tests/unit_metro.gd`、`docs/METRO3D.md`、`client/art3d/props/scans.res`（加三样：灭火器、摄像头、火警铃） | — | `PR_OPEN` | 协议、存档不变。没碰 `town3d.gd`、`town_kit.gd`、`plan.json`、`map.gd` |
 
 ---
 

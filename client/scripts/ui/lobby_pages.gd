@@ -112,7 +112,7 @@ func show_together() -> void:
 		lan.my_name = _my_name)
 	Kit.tint(m._primary(row, "我来开城（我是青）", func():
 		lan.my_name = _my_name if _my_name != "" else "小满"
-		m.net.create_lifeline(_my_name)), P.QING)
+		m.net.create_lifeline(lan.my_name)), P.QING)
 	m._status(col)
 	var tools := HBoxContainer.new()
 	tools.add_theme_constant_override("separation", 10)
@@ -162,7 +162,7 @@ func enter_city(c: Dictionary) -> void:
 	await m.net.connect_server()
 	var code := str(c.get("code", ""))
 	if code != "":
-		m.net.join_lifeline(code, _my_name)
+		m.net.join_lifeline(code, _my_name if _my_name != "" else "阿蘅")
 		return
 	# 以前一起过过：接着最近没过完的那条
 	var r: Variant = JSON.parse_string(await g.rpcCall("lifeline_list", "{}"))

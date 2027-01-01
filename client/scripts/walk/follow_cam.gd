@@ -63,13 +63,16 @@ func settle(w: Node3D, aside := false) -> void:
 	var space := get_world_3d().direct_space_state
 	var hub := w.position + Vector3.UP * _h
 	var best := -1.0
-	for a: float in [1.0, -1.0, 1.35, -1.35, 0.7, -0.7] if aside else [0.0, 0.5, -0.5, 0.9, -0.9]:
-		var room := _sweep(space, hub, _back(w.face + a, pitch) * _d)
-		if room > best + 0.08:
-			best = room
+	for a: float in [1.0, -1.0, 1.35, -1.35, 0.7, -0.7] if aside else [0.0, 0.5, -0.5, 0.9, -0.9, 1.4, -1.4, PI]:
+		var go := _back(w.face + a, pitch) * _d
+		var room := _sweep(space, hub, go)
+		# 灶台、柜台、桌子不挡镜头，可退到它后头，头一眼满屏都是锅沿：有它们隔着的那边少算一半
+		var worth := lerpf(room, minf(room, _sweep(space, hub, go, 1 | 4 | 16)), 0.5)
+		if worth > best + 0.08:
+			best = worth
+			pull = room
 			yaw = wrapf(w.face + a, -PI, PI)
 	_lift = 0.0
-	pull = best
 
 
 var boxed := false                 ## 人在地铁车厢里：横着站也转到顺着车厢看
@@ -175,12 +178,12 @@ static func _back(y: float, p: float) -> Vector3:
 	return Vector3(-sin(y) * cos(p), sin(p), -cos(y) * cos(p))
 
 
-func _sweep(space: PhysicsDirectSpaceState3D, from: Vector3, go: Vector3) -> float:
+func _sweep(space: PhysicsDirectSpaceState3D, from: Vector3, go: Vector3, mask := 1 | 16) -> float:
 	var q := PhysicsShapeQueryParameters3D.new()
 	q.shape = _ball
 	q.transform = Transform3D(Basis.IDENTITY, from)
 	q.motion = go
-	q.collision_mask = 1 | 16          # 墙、坡顶（city.gd 的 HIT、EAVES）
+	q.collision_mask = mask            # 平常只认墙、坡顶（city.gd 的 HIT、EAVES）
 	return space.cast_motion(q)[0]
 
 

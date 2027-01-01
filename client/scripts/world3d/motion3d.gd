@@ -281,7 +281,7 @@ func animate(delta: float) -> void:
 	_hold_k = move_toward(_hold_k, 1.0 if hand != "" and umbrella_side == 0 and not umbrella and not asleep and emote == "" else 0.0, delta * 3.2)
 	if _hold_k > 0.0 and mate.is_finite() and partner != null:
 		_pose_hand(p, smoothstep(0.0, 1.0, _hold_k))
-	if absf(look_partner) > 0.02 and duet == "" and not asleep and not walking and loop == "" and emote == "":
+	if absf(look_partner) > 0.02 and not roams and duet == "" and not asleep and not walking and loop == "" and emote == "":
 		# 空闲站立时，眼睛先看过去，头跟过去一半，肩膀再带一点
 		var own := float(regard.get("w", 0.0))      # 脸上正演着一段，眼睛归那一段
 		var lp := clampf(look_partner, -1.0, 1.0) * (1.0 - own)
@@ -291,7 +291,7 @@ func animate(delta: float) -> void:
 	_momentum(p)
 	# 转身：头先转过去，身子随后
 	var want := float(p.get("yaw", 0.0))
-	if _pivot_t < 0.0:
+	if _pivot_t < 0.0 and not roams:
 		_add(p, "neck", Vector3(0.0, clampf(angle_difference(_yaw, want), -1.2, 1.2) * 0.35, 0.0))
 	if muscles != null and muscles.flat and not asleep and not p.has("lay"):      # 趴在水里，抬头是冲着前头
 		_chin(p)
@@ -306,6 +306,8 @@ func animate(delta: float) -> void:
 	if not p.has("lay"):
 		_lean_in()
 	_solve_arms()
+	if not p.has("lay"):
+		_lean_more()
 	_carry_over(delta)
 	_no_flip(delta)
 	_helpers()
@@ -412,6 +414,8 @@ func _turn(delta: float, want: float) -> void:
 ## 真人转身就是这个次序：眼和头先去，胸晚三五十毫秒，胯再晚一点，脚两三百毫秒以后才挪（出处见 docs/MOTION.md）
 const PIVOT := {"head": [0.0, 0.28], "chest": [0.05, 0.46], "hips": [0.10, 0.62], "lead": [0.18, 0.42], "rear": [0.34, 0.62]}
 var _pivot_t := -1.0        ## 转到第几秒；-1 没在转
+var roams := false          ## 四面走的那种（free_figure.gd）：镜头跟在身后，不用侧过脸给镜头看
+var pivot_at := 0.6         ## 差多少才倒脚（四面走的时候由 free_figure.gd 定）
 var _pivot_gap := 0.0
 var _pivot_yaw := 0.0
 var _pivot_foot := {}       ## 起转那一刻两只脚在哪：[位置, 朝向, 俯仰]（小人自己的坐标）
@@ -432,7 +436,7 @@ func _step_turn(delta: float, want: float, gap: float) -> bool:
 	var may := muscles != null and role != "folk" and is_inside_tree() and not walking and not asleep and loop == "" and emote == "" and duet == "" and delta < 0.12
 	if not may:
 		_pivot_t = -1.0
-	elif _pivot_t < 0.0 and absf(gap) > 0.6:
+	elif _pivot_t < 0.0 and absf(gap) > pivot_at:
 		_pivot_t = 0.0
 		_pivot_gap = gap
 		_pivot_yaw = _yaw
@@ -444,7 +448,7 @@ func _step_turn(delta: float, want: float, gap: float) -> bool:
 	if _pivot_t >= 0.0:
 		_pivot_t += delta
 		_yaw = _pivot_yaw + _pivot_gap * _part("hips")
-		aim = Vector2(clampf(_pivot_gap * (_part("head") - _part("chest")), -0.9, 0.9), clampf(_pivot_gap * (_part("chest") - _part("hips")), -0.6, 0.6))
+		aim = Vector2(0.0 if roams else clampf(_pivot_gap * (_part("head") - _part("chest")), -0.9, 0.9), clampf(_pivot_gap * (_part("chest") - _part("hips")), -0.6, 0.6))
 	_ahead = aim if _pivot_t >= 0.0 else _ahead * exp(-delta * 12.0)
 	for q: Array in [["head", 0.5 * _ahead.x], ["neck", 0.5 * _ahead.x], ["chest", 0.5 * _ahead.y], ["spine", 0.5 * _ahead.y]]:
 		if absf(float(q[1])) > 0.001:
@@ -770,7 +774,48 @@ func _lean_in() -> void:
 		sp.basis = (up.inverse() * Basis(add.normalized(), add.length()) * up * sp.basis).orthonormalized()
 
 
+## 探过去的时候按手想摆的样子算，手腕折不到那个角度，手改了朝向，就又差一截（画架横在身子另一边、棋子在盘子那头）。
+## 所以摆完再量一遍：胳膊真伸直了还差，就照真差的那一截再探一回，胳膊重摆
+func _lean_more() -> void:
+	if muscles == null:
+		return
+	var sp: Node3D = j.spine
+	var base := _rel(sp)
+	var add := Vector3.ZERO
+	for n: String in ["l", "r"]:
+		var w := clampf(float(_pose.get("w_" + n, 0.0)), 0.0, 1.0)
+		if w < 0.5:
+			continue
+		var hand := _rel(j["hand_" + n])
+		var sh := _rel(j["sh_" + n]).origin
+		var straight := smoothstep(0.95, 0.98, (hand.origin - sh).length() / (float(_spec.upper) + float(_spec.fore)))
+		var gap: Vector3 = (_pose["ik_at_" + n] as Vector3) - hand * (_pose["ik_of_" + n] as Vector3)
+		var miss := maxf(gap.length() - 0.006, 0.0) * straight * smoothstep(0.5, 1.0, w)
+		if miss <= 0.0:
+			continue
+		var axis := (sh - base.origin).cross(gap.normalized())
+		if axis.length() > 0.02:
+			add += axis.normalized() * minf(miss, 0.10) / axis.length()
+	if add.length() < 0.002:
+		return
+	add = add.limit_length(0.26)
+	# 锁骨、胳膊都退回摆之前的样子，不然送肩膀那一下会叠两遍
+	for n: String in _arm_before:
+		(j[n] as Node3D).quaternion = _arm_before[n]
+	if muscles.flat:
+		(j.neck as Node3D).rotation.x -= 0.75 * maxf(add.x, 0.0)
+	var up := _rel(sp.get_parent()).basis.orthonormalized()
+	sp.basis = (up.inverse() * Basis(add.normalized(), add.length()) * up * sp.basis).orthonormalized()
+	_solve_arms()
+
+
+const ARM_BOTH := ["cl_l", "sh_l", "el_l", "hand_l", "cl_r", "sh_r", "el_r", "hand_r"]
+var _arm_before: Dictionary = {}     ## 这一帧伸手之前，胳膊各节在哪
+
 func _solve_arms() -> void:
+	for n: String in ARM_BOTH:
+		if j.has(n):
+			_arm_before[n] = (j[n] as Node3D).quaternion
 	var s := _spec
 	for sg: float in [1.0, -1.0]:
 		var n := "l" if sg > 0.0 else "r"
@@ -1726,6 +1771,9 @@ func _walk_style(p: Dictionary, a: float, roll: float, face_dir: int) -> void:
 	var u := fmod(_t + _seed, 6.5)
 	var eye := _beat(u, 3.6, 3.7, 5.2, 5.3)
 	var head := _beat(u, 3.72, 4.0, 5.25, 5.6)
+	if roams:      # 四面走：没有固定的镜头可瞟，头往哪看归 gaze3d.gd
+		eye = 0.0
+		head = 0.0
 	if _girl():
 		_add(p, "chest", Vector3(-0.03, 0, 0))
 		_add(p, "neck", Vector3(-0.02, 0, -roll * 0.25))

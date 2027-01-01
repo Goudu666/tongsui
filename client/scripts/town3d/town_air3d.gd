@@ -27,6 +27,7 @@ var cam := Camera3D.new()
 var env := Environment.new()
 var sky := ShaderMaterial.new()
 var sun := DirectionalLight3D.new()
+const FILL := 0.42          ## 补光开到头多亮
 var fill := DirectionalLight3D.new()
 var rim := DirectionalLight3D.new()
 var rim_b := DirectionalLight3D.new()
@@ -174,10 +175,10 @@ func clock(m: float, w := "", snowing := false) -> void:
 	RenderingServer.global_shader_parameter_set("g_wet", rain)
 	RenderingServer.global_shader_parameter_set("g_snow", snow)
 	lamp_on = clampf(maxf((night - 0.15) / 0.45 + overcast * (0.4 + 0.35 * maxf(rain, snow)), early * 0.55), 0.0, 1.0)
-	skin = Look.sun_skin(sun.light_color, shade, key, minute, night)
+	fill.light_color = key.lerp(Color("#ffd9c4"), 0.5).lerp(Color(1.0, 0.86, 0.74), night)
+	skin = Look.town_skin(sun.light_color, shade, key, fill.light_color * FILL, minute, night)
 	for f in figures:
 		f.sunlit(skin)
-	fill.light_color = key.lerp(Color("#ffd9c4"), 0.5).lerp(Color(1.0, 0.86, 0.74), night)
 	var edge := Look.rim(-_to_sun, key, minute, night, overcast)
 	rim.light_color = edge[1]
 	rim.light_energy = minf(edge[2], 0.8)
@@ -229,7 +230,7 @@ func _turn_lights() -> void:
 	var ahead := turn * Vector3.FORWARD
 	# 正脸背着太阳的时候，镜头这边补一点
 	var against := clampf(_to_sun.dot(ahead) * 1.4, 0.0, 1.0) * (1.0 - night)
-	fill.light_energy = 0.42 * maxf(against, night)
+	fill.light_energy = FILL * maxf(against, night)
 	fill.visible = fill.light_energy > 0.01
 	fill.look_at_from_position(Vector3.ZERO, turn * Vector3(-0.23, -0.34, -0.91), Vector3.UP)
 	var s := signf((turn.inverse() * _to_sun).x + 0.001)

@@ -6,22 +6,133 @@ extends "res://scripts/world3d/figure3d.gd"
 var face := 0.0                ## 朝哪（弧度，0 是 +Z）
 var climb := {}                ## 正在翻：{kind, u 翻到几成, top 墙头在哪（世界）}
 var side := 1.0                ## 牵着的时候 TA 在我哪一边：1 左手边，-1 右手边
+var eyes: RefCounted = null    ## 头往哪看（gaze3d.gd）：要他看哪一点就写 eyes.see，摇杆推向哪写 eyes.aim
+var _lean := 0.0               ## 拐弯往里歪多少
+var _brace := 0.0              ## 这一脚刹得多急
+var _fast := 0.0               ## 刚才跑多快
+var _askew := 0.0              ## 站着，身子和要朝的方向错开多久了
+var _last := 0.0
+const LEAN_MOST := 0.23
+const Gaze := preload("res://scripts/world3d/gaze3d.gd")
+var portrait := false          ## 正对着脸拍照、定妆：换上最细的那份网格。平时跟在身后走用不着，见 refine
+
+
+func build(p_role: String, p_stage: String, p_look := {}) -> void:
+	super(p_role, p_stage, p_look)
+	roams = true
+	eyes = Gaze.new(self)
+	_lean = 0.0
+	_brace = 0.0
+	_fast = 0.0
 
 
 func _target_pose() -> Dictionary:
 	heading = face
 	var p := super()
-	if walking:
-		_add(p, "neck", Vector3(0.0, (0.44 if _runs else 0.42) * _face_dir(), 0.0))   # 横版里走着要侧过脸给镜头看，这儿不用
 	p.yaw = face
-	if not climb.is_empty():
+	var dt := clampf(_t - _last, 0.0, 0.2)
+	_last = _t
+	if climb.is_empty():
+		eyes.apply(p, _yaw, face, dt)
+	else:
 		_pose_climb(p)
+	_bank(p, dt)
 	return p
 
 
-## 原地转身留给横版：这儿站着时只有搭理人才转，跟着 face 慢慢过去就行
-func _step_turn(_delta: float, _want: float, _gap: float) -> bool:
-	return false
+## 拐弯往里倒。真人九十度小跑过弯，身子最多歪十四度，走着只歪四度，比离心力要的少一半（CMU 16_41、16_17 量的）；
+## 整个人绕脚底歪，头留着大半是正的
+func _bank(p: Dictionary, dt: float) -> void:
+	var v := maxf(speed, 0.0) * scale.x
+	var to := clampf(atan(v * float(eyes.rate) / 9.8) * 0.5, -LEAN_MOST, LEAN_MOST) if walking and climb.is_empty() else 0.0
+	_lean = lerpf(_lean, to * (0.35 if hand != "" else 1.0), 1.0 - exp(-dt * 9.0))
+	_add(p, "neck", Vector3(0.0, 0.0, _lean * 0.35))
+	_add(p, "head", Vector3(0.0, 0.0, _lean * 0.35))
+	_fast = maxf(maxf(speed, 0.0) if walking else 0.0, _fast - dt * 4.0)
+
+
+func _walk_with(_p: Dictionary) -> void:
+	pass      # 看对方一眼归 gaze3d.gd 管，那边知道他离多远、在不在背后
+
+
+## 急停。真人三米一秒刹住要一秒多，胯落下去百分之六，上身不往前栽；游戏里零点二秒就得停，剩下的那点劲用身子收：
+## 前脚撑在前头，胯一沉，再一只脚一只脚收回来。走着停下的还是横版那一下（_momentum）
+func _momentum(p: Dictionary) -> void:
+	if walking:
+		_brace = 0.0
+		if push < -2.0 and hand == "":
+			_dip(p, 0.045 * height * clampf(-push / 16.0, 0.0, 1.0))
+		super(p)
+		return
+	if _settle <= 0.0 and loop == "" and emote == "" and climb.is_empty():
+		_brace = smoothstep(1.3, 2.9, _fast)
+	if _brace < 0.05 or _settle > 0.9 or loop != "" or emote != "" or duet != "" or asleep:
+		super(p)
+		return
+	var t := _settle
+	var front := -_lead
+	var feet := [_ankle_of(p, 1.0), _ankle_of(p, -1.0)]
+	for i in 2:
+		var is_front := (1.0 - 2.0 * i) == front
+		var go := smoothstep(0.42, 0.68, t) if is_front else smoothstep(0.20, 0.44, t)
+		feet[i] += Vector3(0.0, sin(PI * go) * 0.035 * height, (0.15 if is_front else -0.12) * height * _brace * (1.0 - go))
+	var low := _brace * smoothstep(-0.05, 0.12, t) * (1.0 - smoothstep(0.30, 0.85, t))
+	p.y = float(p.get("y", 0.0)) - 0.050 * height * low
+	p.z = float(p.get("z", 0.0)) + 0.015 * height * low
+	if not p.has("tip"):
+		p.tip = 0.0
+	_keep_feet(p, feet, 0.0)
+	_add(p, "spine", Vector3(0.11 * low, 0.0, 0.0))
+	_add(p, "chest", Vector3(0.07 * low, 0.0, 0.0))
+	_add(p, "neck", Vector3(-0.12 * low, 0.0, 0.0))
+	for sg: float in [1.0, -1.0]:
+		var n := "l" if sg > 0.0 else "r"
+		if not p.has("w_" + n):
+			_add(p, "sh_" + n, Vector3(0.22 * low * sg * front, 0.0, sg * 0.20 * low))
+			_add(p, "el_" + n, Vector3(-0.35 * low, 0.0, 0.0))
+
+
+## 站着转身：差得不多先不动，头和眼睛先看过去；差大了、或者偏着站了半秒，再倒脚转过去（头、胸、胯、脚的先后在 motion3d.gd 的 PIVOT）。
+## 身子跟着 face 匀速转的话，两只脚就像踩在转盘上
+func _step_turn(delta: float, want: float, gap: float) -> bool:
+	if walking or hand != "" or loop != "" or not climb.is_empty() or _settle < 0.30:
+		_askew = 0.0
+		_pivot_t = -1.0
+		return false
+	if _pivot_t >= 0.0:      # 转到一半要去的方向又变了：接着转，落到新的那边
+		_pivot_gap += clampf(angle_difference(_pivot_yaw + _pivot_gap, want), -7.0 * delta, 7.0 * delta)
+	_askew = _askew + delta if absf(gap) > 0.10 else 0.0
+	pivot_at = 0.10 if _askew > 0.5 else 0.6
+	if super(delta, want, gap):
+		_askew = 0.0
+		return true
+	return is_inside_tree() and emote == "" and duet == "" and delta < 0.12
+
+
+## 后背的褶子照这一刻的拧劲和胳膊走（back_folds.gdshaderinc）；街坊不画，省着
+func _pose_bones() -> void:
+	super()
+	if role == "folk" or not _worn.has("cloth") or not is_inside_tree():
+		return
+	var mat: ShaderMaterial = (_worn.cloth[0] as MeshInstance3D).material_override
+	var chest: Node3D = j.chest
+	mat.set_shader_parameter("back_at", (chest.global_transform * Transform3D(Basis.from_scale(Vector3.ONE * height), Vector3.ZERO)).affine_inverse())
+	var twist := ((j.spine as Node3D).rotation.y + chest.rotation.y) / 0.15
+	mat.set_shader_parameter("back_pull", Vector4(clampf(twist, -1.0, 1.0), clampf(-(j.sh_l as Node3D).rotation.x / 0.45, 0.0, 1.0), clampf(-(j.sh_r as Node3D).rotation.x / 0.45, 0.0, 1.0), 0.55 if str(look.get("season", "")) == "winter" else 1.0))
+
+
+func _turn(delta: float, want: float) -> void:
+	super(delta, want)
+	(j.root as Node3D).rotation.z = -_lean
+
+
+## 横版里头在屏幕上过 110 点就换最细的那份网格（衣服四倍的面，描边、影子各再画一遍，一个人多出十几万面）。
+## 那是给拍照的。镜头跟在背后，走着走着就贴到两米以内，看的又是后背，换了看不出来，手机先烫了
+func refine(px: float) -> void:
+	if role == "folk":
+		super(px)
+	else:
+		sharpen(portrait and bool(muscles.fine))
 
 
 func ahead() -> Vector3:

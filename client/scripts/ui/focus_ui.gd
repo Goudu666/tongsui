@@ -106,7 +106,7 @@ func due() -> bool:
 
 ## 今天那张卡已经递过、又合上了（先不定）
 func asked() -> bool:
-	return _shown_turn == _turn_no() and not m.modal.visible
+	return (_shown_turn == _turn_no() or m.world != null and m.world.get("free_walk") == true) and not m.modal.visible      # 城里不自己递卡，别的牌子照常露面，不然「定个心思」也跟着不见
 
 
 ## 定了心思、开着，可这一段是人自己在过：按钮上写「接着照过」

@@ -33,6 +33,10 @@ func _initialize() -> void:
 		var kind: String = Bags.OF[who]
 		_clear()
 		call("_" + kind)
+		if kind in ["guitar", "stool"]:      # 背着的时候本地 +Z 冲着后心，正面得转半圈，不然兜和布贴全压在背上
+			for i in v.size():
+				v[i] *= Vector3(-1, 1, -1)
+				nn[i] *= Vector3(-1, 1, -1)
 		got.body[kind] = thinner(_mesh(), 0.003 if kind in ROUND else 0.02)
 		for season: String in _seasons(who):
 			var f: Node3D = Figure.new()
@@ -366,13 +370,82 @@ func _tube() -> void:
 
 
 ## 吉他包：下头大肚、收腰、上头小肚、长脖子、琴头；前头一只大口袋，边上滚一道亮边
+## 镜头跟在身后以后，青年小满一路上离人最近、占得最大的就是它：正面略鼓，分出大兜、琴颈兜、拉链、腰带扣、布贴，不是一块黑板
 func _guitar() -> void:
 	var shape := [[-0.485, 0.06], [-0.478, 0.12], [-0.450, 0.168], [-0.400, 0.198], [-0.330, 0.208], [-0.260, 0.192], [-0.195, 0.160], [-0.140, 0.146], [-0.085, 0.152], [-0.030, 0.160], [0.015, 0.150], [0.055, 0.118], [0.090, 0.082], [0.130, 0.062], [0.250, 0.055], [0.360, 0.055], [0.400, 0.062], [0.470, 0.070], [0.520, 0.064], [0.540, 0.040]]
-	_slab(shape, 0.058, 1, 0.0)
+	_slab(shape, 0.060, 1, 0.0, 0.62)
 	_rim(shape, 0.058, 5)
-	_slab([[-0.445, 0.09], [-0.425, 0.140], [-0.340, 0.168], [-0.250, 0.152], [-0.215, 0.120], [-0.205, 0.09]], 0.016, 2, 0.056)
-	_box(Vector3(0.050, 0.075, 0.012), Vector3(0, 0.435, 0.058), 2)
-	_box(Vector3(0.120, 0.022, 0.010), Vector3(0, -0.130, 0.066), 3)
+	var side: Array = []      # 侧面一圈拉链
+	for q: Array in _fine(shape):
+		side.append(Vector3(float(q[1]) * 1.004, q[0], 0.0))
+	_cord(side, 0.0036, 4)
+	_cord(side.map(func(p: Vector3) -> Vector3: return p * Vector3(-1, 1, 1)), 0.0036, 4)
+	var pocket := [[-0.452, 0.06], [-0.440, 0.118], [-0.395, 0.158], [-0.330, 0.170], [-0.265, 0.158], [-0.212, 0.132], [-0.196, 0.100], [-0.190, 0.05]]
+	_slab(pocket, 0.022, 2, 0.056, 0.55)
+	_cord(_hem_of(pocket, 0.98, 0.066), 0.0036, 3)
+	var zip := range(13).map(func(k: int) -> Vector3:
+		var x := lerpf(-0.118, 0.118, k / 12.0)
+		return Vector3(x, -0.226 - 0.9 * x * x, 0.0785))
+	_cord(zip, 0.0042, 4)
+	_box(Vector3(0.010, 0.034, 0.006), Vector3(0.108, -0.256, 0.082), 4)
+	var slim := [[0.165, 0.022], [0.175, 0.040], [0.250, 0.043], [0.360, 0.043], [0.455, 0.050], [0.478, 0.046], [0.486, 0.024]]
+	_slab(slim, 0.013, 2, 0.058, 0.55)
+	_cord(_hem_of(slim, 0.98, 0.063), 0.0028, 3)
+	_cord([Vector3(-0.036, 0.435, 0.0725), Vector3(0.0, 0.438, 0.0735), Vector3(0.036, 0.435, 0.0725)], 0.0032, 4)
+	# 腰上勒着一道，中间一个扣
+	_sheet([range(9).map(func(k: int) -> Vector3: return _bulge(k, -0.147)), range(9).map(func(k: int) -> Vector3: return _bulge(k, -0.119))], 3, false)
+	_box(Vector3(0.046, 0.036, 0.010), Vector3(0.012, -0.133, 0.067), 4)
+	_box(Vector3(0.026, 0.018, 0.012), Vector3(0.012, -0.133, 0.069), 3)
+	# 布贴：一颗星，底下一条
+	_disc(0.036, Vector3(-0.070, -0.040, 0.0605), 5)
+	_star(0.026, Vector3(-0.070, -0.040, 0.066), 4)
+	_box(Vector3(0.078, 0.026, 0.006), Vector3(0.060, -0.030, 0.0605), 4)
+	_box(Vector3(0.062, 0.006, 0.008), Vector3(0.060, -0.030, 0.0610), 1)
+	# 顶上的提环
+	_cord(range(9).map(func(k: int) -> Vector3: return Vector3(-0.030 * cos(PI * k / 8.0), 0.530 + 0.040 * sin(PI * k / 8.0), 0.0)), 0.0060, 3)
+
+
+static func _bulge(k: int, y: float) -> Vector3:
+	var a := lerpf(-1.25, 1.25, k / 8.0)
+	return Vector3(0.150 * signf(a) * pow(absf(sin(a)), 0.62), y, 0.0625 * pow(cos(a), 0.62) + 0.002)
+
+
+## 一块兜的外沿，走一整圈
+func _hem_of(shape: Array, k: float, z: float) -> Array:
+	var f := _fine(shape)
+	var loop: Array = []
+	for i in range(0, f.size(), 2):
+		loop.append(Vector3(float(f[i][1]) * k, f[i][0], z))
+	for i in range(f.size() - 1, -1, -2):
+		loop.append(Vector3(-float(f[i][1]) * k, f[i][0], z))
+	loop.append(loop[0])
+	return loop
+
+
+## 沿着一串点走的细棱：拉链、滚边、缝线
+func _cord(line: Array, r: float, slot: int) -> void:
+	var rows: Array = []
+	for i in line.size():
+		var t: Vector3 = ((line[mini(i + 1, line.size() - 1)] as Vector3) - (line[maxi(i - 1, 0)] as Vector3)).normalized()
+		var o := t.cross(Vector3.BACK).normalized()
+		rows.append(range(4).map(func(k: int) -> Vector3: return (line[i] as Vector3) + (o * cos(TAU * k / 4.0) + Vector3.BACK * sin(TAU * k / 4.0)) * r))
+	_tube_sheet(rows, slot)
+
+
+## 一根细管：法线从管心往外，不用猜哪边是外头
+func _tube_sheet(rows: Array, slot: int) -> void:
+	var base := v.size()
+	var n: int = rows[0].size()
+	for r: Array in rows:
+		var c := Vector3.ZERO
+		for p: Vector3 in r:
+			c += p / n
+		for k in n + 1:
+			_put(r[k % n], ((r[k % n] as Vector3) - c).normalized(), slot, 0.1, 0.1)
+	for i in rows.size() - 1:
+		for k in n:
+			var a := base + i * (n + 1) + k
+			idx.append_array([a, a + 1, a + n + 1, a + 1, a + n + 2, a + n + 1])
 
 
 ## 帆布大包：软的，口上略敞，肚子坠着；一朵手绣的红花
@@ -408,13 +481,17 @@ func _stool() -> void:
 			_box(Vector3(0.022, 0.370, 0.018), Vector3(x, float(q[2]), z), 1)
 		for y: float in [-0.180, 0.180]:
 			_box(Vector3(w * 2.0 + 0.040, 0.024, 0.021), Vector3(0, y + float(q[2]), z), 1)
-	for i in 5:
-		var x := lerpf(-0.092, 0.092, i / 4.0)
+	# 座面是八根布带编的，合起来整片兜在两根横档当中，往下坠成一个弯
+	for i in 8:
+		var x := lerpf(-0.105, 0.105, i / 7.0)
 		var rows: Array = []
-		for k in 7:
-			var t := k / 6.0
-			rows.append([Vector3(x - 0.015, 0.202 - 0.105 * sin(t * PI), lerpf(0.026, -0.026, t) + 0.030 * sin(t * PI)), Vector3(x + 0.015, 0.202 - 0.105 * sin(t * PI), lerpf(0.026, -0.026, t) + 0.030 * sin(t * PI))])
+		for k in 9:
+			var t := k / 8.0
+			var y := 0.196 - 0.215 * pow(sin(t * PI), 0.8)
+			rows.append([Vector3(x - 0.0125, y, lerpf(0.026, -0.026, t) + 0.016 * sin(t * PI)), Vector3(x + 0.0125, y, lerpf(0.026, -0.026, t) + 0.016 * sin(t * PI))])
 		_sheet(rows, 2 if i % 2 == 0 else 5, false)
+	for q: Array in [[0.130, 0.0285], [0.075, 0.0315], [0.020, 0.0325]]:      # 横着穿过去的几道
+		_box(Vector3(0.222, 0.016, 0.004), Vector3(0.0, q[0], q[1]), 5)
 	for x: float in [-0.141, 0.141]:
 		_box(Vector3(0.036, 0.012, 0.012), Vector3(x, 0.004, 0), 4)
 
@@ -545,10 +622,10 @@ func _lathe(prof: Array, flat: float, slot: int) -> void:
 
 
 ## 照着轮廓来的一块厚板：[[高, 半宽], …]，正反两面略鼓
-func _slab(shape: Array, d: float, slot: int, z: float) -> void:
+func _slab(shape: Array, d: float, slot: int, z: float, pw := 0.36) -> void:
 	var rows: Array = []
 	for q: Array in _fine(shape):
-		rows.append(_oval(float(q[1]), d * smoothstep(0.0, 0.10, float(q[1])) , float(q[0]), 0.36, 24).map(func(p: Vector3) -> Vector3: return p + Vector3(0, 0, z)))
+		rows.append(_oval(float(q[1]), d * smoothstep(0.0, 0.10, float(q[1])) , float(q[0]), pw, 24).map(func(p: Vector3) -> Vector3: return p + Vector3(0, 0, z)))
 	_sheet(rows, slot, true)
 	_cap(rows[0], slot, false)
 	_cap(rows[-1], slot, true)

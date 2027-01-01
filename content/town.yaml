@@ -3459,7 +3459,7 @@ things:
   - id: tw_metro_sch
     name: 东大街的地铁口
     place: key_school
-    at: [96.5, 26.1]
+    at: [95.3, 25.8]
     does: [guitar, sing, huqin]
     acts: [wait_sit]
     deeds:
@@ -4182,7 +4182,7 @@ things:
   - id: tw_metro_zx
     name: 百货门口的地铁口
     place: store_front
-    at: [46.0, -45.2]
+    at: [46, -42.5]
     does: [guitar, sing, huqin]
     acts: [wait_sit]
     deeds:
@@ -6002,7 +6002,7 @@ things:
   - id: tw_metro_st
     name: 火车站的地铁口
     place: station_sq
-    at: [115.6, 12.5]
+    at: [118.5, 12]
     does: [guitar, sing, huqin]
     acts: [wait_sit]
     deeds:
@@ -6986,7 +6986,7 @@ things:
   - id: tw_metro_gy
     name: 公园的地铁口
     place: park_gate
-    at: [-90.0, -40.4]
+    at: [-89.5, -40.6]
     does: [guitar, sing, huqin]
     acts: [wait_sit]
     deeds:

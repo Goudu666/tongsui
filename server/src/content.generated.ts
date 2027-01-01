@@ -163426,7 +163426,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "f97a41d0640a",
+ "version": "3bdbf4bac7c6",
  "drama": {
   "recall": {
    "letter": {
@@ -284667,8 +284667,8 @@ var CONTENT: Content = {
     "name": "东大街的地铁口",
     "place": "key_school",
     "at": [
-     96.5,
-     26.1
+     95.3,
+     25.8
     ],
     "h": 0,
     "spots": [],
@@ -286807,7 +286807,7 @@ var CONTENT: Content = {
     "place": "store_front",
     "at": [
      46,
-     -45.2
+     -42.5
     ],
     "h": 0,
     "spots": [],
@@ -292052,8 +292052,8 @@ var CONTENT: Content = {
     "name": "火车站的地铁口",
     "place": "station_sq",
     "at": [
-     115.6,
-     12.5
+     118.5,
+     12
     ],
     "h": 0,
     "spots": [],
@@ -294821,8 +294821,8 @@ var CONTENT: Content = {
     "name": "公园的地铁口",
     "place": "park_gate",
     "at": [
-     -90,
-     -40.4
+     -89.5,
+     -40.6
     ],
     "h": 0,
     "spots": [],

@@ -3459,7 +3459,7 @@ things:
   - id: tw_metro_sch
     name: 东大街的地铁口
     place: key_school
-    at: [95.3, 25.8]
+    at: [96, 24.5]
     does: [guitar, sing, huqin]
     acts: [wait_sit]
     deeds:
@@ -4182,7 +4182,7 @@ things:
   - id: tw_metro_zx
     name: 百货门口的地铁口
     place: store_front
-    at: [46, -42.5]
+    at: [46, -45.05]
     does: [guitar, sing, huqin]
     acts: [wait_sit]
     deeds:
@@ -5893,7 +5893,7 @@ things:
   - id: tw_st_map
     name: 广场上的铁路图
     place: station_sq
-    at: [121.0, 10.0]
+    at: [121, 8.35]
     does: [study, photo]
     work: [teach]
     deeds:
@@ -5948,7 +5948,7 @@ things:
     name: 广场的长椅
     place: station_sq
     at: [121.0, 26.5]
-    seat: [121.0, 26.5, 0.44, 180]
+    seat: [121, 26.85, 0.46, 180]
     spots: [station_bench, station_carry]
     does: [guitar, huqin, sing, read, visit]
     acts: [wait_sit, chat]
@@ -6002,7 +6002,7 @@ things:
   - id: tw_metro_st
     name: 火车站的地铁口
     place: station_sq
-    at: [118.5, 12]
+    at: [115.6, 13.5]
     does: [guitar, sing, huqin]
     acts: [wait_sit]
     deeds:
@@ -6241,7 +6241,7 @@ things:
     name: 花坛边的长椅
     place: compound_yard
     at: [36.0, -88.0]
-    seat: [36.0, -88.0, 0.44, 90]
+    seat: [35.55, -88, 0.46, 90]
     spots: [compound_bench]
     does: [read, study, paint, guitar, grow]
     acts: [study, read, chat, sketch]
@@ -6477,7 +6477,7 @@ things:
     name: 前院的长椅
     place: hospital_yard
     at: [75.5, -54.6]
-    seat: [75.5, -54.6, 0.44, 0]
+    seat: [75.5, -55.1, 0.46, 0]
     spots: [ward_chair]
     does: [read, visit, chess]
     deeds:

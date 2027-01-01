@@ -9,7 +9,7 @@ extends RefCounted
 const FILE := "res://data/walk/plan.json"
 
 ## 铺好了的块。Pt.2 每铺完一块，把它的 id（plan.json 的「场景」）添进来，通那儿的口子自己就开了
-const LAID := ["hepan", "yangfang", "zaoshi"]
+const LAID := ["hepan", "yangfang", "zaoshi", "gongyuan"]
 const FIRST := "hepan"
 ## 路以外走得到的地方：哪一块的
 const OPEN := {"hepan": [Rect2(-63.0, 51.0, 12.0, 13.0)], "yangfang": [Rect2(-61.8, -61.8, 30.2, 14.6)]}
@@ -252,7 +252,8 @@ const DRESSED := [Rect2(-68.5, 46.0, 23.0, 24.0), Rect2(-31.0, 11.0, 58.0, 24.0)
 	Rect2(-31.0, 8.0, 37.0, 6.0),       # 北河沿
 	Rect2(0.0, -23.0, 9.0, 32.0),       # 铁桥
 	Rect2(-67.5, -73.0, 66.5, 56.5),    # 小洋楼
-	Rect2(-119.5, 8.0, 88.5, 12.0), Rect2(-119.5, 20.0, 41.0, 43.0)]    # 早市和戏台：北河沿西半截；早市、批发棚、后胡同、戏台空地
+	Rect2(-119.5, 8.0, 88.5, 12.0), Rect2(-119.5, 20.0, 41.0, 43.0),    # 早市和戏台：北河沿西半截；早市、批发棚、后胡同、戏台空地
+	Rect2(-121.0, -66.5, 45.5, 53.0)]   # 公园和花堤
 
 static func dressed(p: Vector2) -> bool:
 	return DRESSED.any(func(r: Rect2) -> bool: return r.has_point(p))

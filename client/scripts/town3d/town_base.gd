@@ -81,6 +81,15 @@ func hang_wall(_w: Dictionary, _k: int) -> bool:
 func skip(_one: Dictionary) -> bool:
 	return false
 
+## 地上挖掉的一大块（湖），平面图坐标
+func dug() -> PackedVector2Array:
+	return PackedVector2Array()
+
+
+## 河边的栏杆自己搭的答 true
+func hang_rail(_r: Dictionary) -> bool:
+	return false
+
 ## 细搭
 func dress() -> void:
 	pass
@@ -277,6 +286,8 @@ func _walls() -> void:
 	for r_: Dictionary in P0["栏杆"]:
 		if absf(r_["从"][0] - r_["到"][0]) < 0.01 and absf(absf(r_["从"][0] - 3.0) - 2.5) < 0.01:
 			continue            # 桥两侧的扶手在 _river() 里跟着桥架子做了
+		if hang_rail(r_):
+			continue
 		var a := pt(r_["从"])
 		var q := pt(r_["到"])
 		var n := maxi(1, int(a.distance_to(q) / 1.6))
@@ -321,7 +332,18 @@ func _ground() -> void:
 			edge.append(p + Vector2(0, s * 12.58))
 		edge.append(Vector2(230.0, s * 190.0))
 		edge.append(Vector2(-230.0, s * 190.0))
-		slab("earth", edge, -0.03)
+		var cut: PackedVector2Array = dug()
+		if cut.is_empty() or signf(cut[0].y) != s:
+			slab("earth", edge, -0.03)
+			continue
+		var mx := 0.0      # 挖了一个湖：从湖当中竖着切成两半，各自抠掉半个，就都是没洞的
+		for p: Vector2 in cut:
+			mx += p.x / cut.size()
+		for half: Array in [[-231.0, mx], [mx, 231.0]]:
+			var box := PackedVector2Array([Vector2(half[0], -200), Vector2(half[1], -200), Vector2(half[1], 200), Vector2(half[0], 200)])
+			for part: PackedVector2Array in Geometry2D.intersect_polygons(edge, box):
+				for left: PackedVector2Array in Geometry2D.clip_polygons(part, cut):
+					slab("earth", left, -0.03)
 	var pts: Dictionary = P0["点"]
 	var kinds := {}
 	for r_: Dictionary in P0["路"]:

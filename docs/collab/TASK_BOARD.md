@@ -83,6 +83,7 @@
 | `T-VIS-53` | 能四面逛的地铁站：街口、站厅、站台、能坐的车，两条线八个站换牌子共用。还没接进试走 | `[CLAUDE]` | `client/scripts/metro3d/**`、`client/shaders/3d/metro_*.gdshader`、`tools/shots/metro.gd`、`client/tests/unit_metro.gd`、`docs/METRO3D.md`、`client/art3d/props/scans.res`（加三样：灭火器、摄像头、火警铃） | — | `PR_OPEN` | 协议、存档不变。没碰 `town3d.gd`、`town_kit.gd`、`plan.json`、`map.gd` |
 | `T-VIS-54` | 「小洋楼」那一块四面铺完：七栋洋房、梧桐路、花园、河沿码头、背街墙洞，十四位街坊。`T-VIS-51` 里小洋楼那份单子做完了 | `[CLAUDE]` | `client/scripts/town3d/town_{villa,garden,folk,house,kit,base}.gd`、`client/scripts/town3d/town3d.gd`、`client/scripts/walk/map.gd`（只加 `DRESSED` 一行）、`client/tests/unit_blocks.gd`、`tools/shots/town.gd`、`docs/TOWN3D.md` | `T-VIS-53` | `PR_OPEN` | 协议、存档不变 |
 | `T-VIS-56` | 「早市和戏台」那一块四面铺完：戏台、牌楼、庙会摊子、早市、批发棚、北河沿西半截、后胡同，三十一位街坊。口子开着 | `[CLAUDE]` | `client/scripts/town3d/town_{fair,market,folk,base}.gd`、`client/scripts/town3d/town3d.gd`、`client/scripts/walk/map.gd`（只加 `DRESSED`、`LAID`）、`content/town.places.json`（「铺到」）、`client/tests/unit_blocks.gd`（原来的 `unit_yangfang.gd`，几块共用）、`docs/TOWN3D.md` | `T-VIS-54` | `PR_OPEN` | 协议、存档不变 |
+| `T-VIS-57` | 「公园和花堤」那一块四面铺完：公园东门、湖和倒影、六角亭、九曲桥、荷塘、儿童乐园、空地、花堤、河湾渡口、地铁口，二十三位街坊。口子开着 | `[CLAUDE]` | `client/scripts/town3d/town_{lake,park,dike,base,garden,folk}.gd`、`client/scripts/town3d/{town3d,metro_mouth}.gd`（地铁口从 `metro3d/` 搬来）、`client/shaders/3d/town_{pond,mirror}.gdshader`、`client/scripts/walk/map.gd`（只加 `DRESSED`、`LAID`）、`content/town.places.json`（「铺到」）、`content/town.yaml`（六样东西的位置照实物挪，主项目点过头）、`client/tests/unit_blocks.gd`、`docs/TOWN3D.md` | `T-VIS-56` | `PR_OPEN` | 协议、存档不变 |
 
 ---
 

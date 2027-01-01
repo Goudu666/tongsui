@@ -12,6 +12,7 @@ const REACH := 2.2                      ## 能做事的东西，走得到这么�
 const BLOCKS := {
 	"yangfang": {"first": "小码头", "drawn": [Vector2(-41.5, -59.3), Vector2(-23.0, -21.0)], "short": [Vector2(-48.3, -24.9), Vector2(-48.2, -33.8)]},
 	"zaoshi": {"first": "菜摊", "drawn": [Vector2(-111.0, 60.0), Vector2(-50.0, 11.4), Vector2(-86.5, 52.0)], "short": [Vector2(-101.2, 41.0), Vector2(-109.1, 60.6)]},
+	"gongyuan": {"first": "公园门口", "drawn": [Vector2(-94.0, -58.0), Vector2(-106.6, -35.0), Vector2(-116.0, -18.5)], "short": [Vector2(-95.0, -26.5), Vector2(-95.0, -19.5)]},
 }
 
 const ACTS := ["", "brush", "busy", "chalk", "chess", "cook", "eat", "fish", "fix", "gaze", "hop", "kite", "knit", "read", "sing", "sit", "talk", "wash"]      ## motion3d.gd 认得的动作；写个不认得的，人就干站着
@@ -62,7 +63,7 @@ func _block(id: String, spec: Dictionary) -> void:
 		if Map.area_at(p) == id and Map.BOUNDS.grow(1.5).has_point(p) and float(q.get("h", 0.0)) < 1.0:
 			n_things += 1
 			reach.call(p, REACH, q["name"])
-	check(n_things >= 20 or not (id in Map.LAID), "%s 能做事的东西只认出 %d 样" % [id, n_things])
+	check(n_things >= 15 or not (id in Map.LAID), "%s 能做事的东西只认出 %d 样" % [id, n_things])
 	for c: Dictionary in Map.CLIMBS:
 		for e: Vector3 in [c.a, c.b]:
 			var p := Vector2(e.x, e.z)

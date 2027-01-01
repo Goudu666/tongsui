@@ -7,6 +7,7 @@ const Stage3D := preload("res://scripts/world3d/stage3d.gd")
 const NEAR := 18.0       ## 这么近才每帧动；再远隔几帧动一下
 const GONE := 30.0       ## 再远就不画
 const LIVE := ["huqin", "taiji", "dance", "water", "dig", "candy", "cheer", "garden"]      ## 这几样在 daily3d.gd 里单有一出，名单里照样写名字
+const MOST := {"gongyuan": 10}      ## 空旷的地方一眼望得见一大片人：只画离主角最近的这么几位，别的块有墙有楼挡着，不用
 
 ## [谁, 上衣, 下衣, 在哪（平面图）, 朝哪（朝北 0、朝东 90）, 做什么, 手边的家具]
 const WHO := [
@@ -88,7 +89,33 @@ const WHO_ZAOSHI := [
 	["granny", "#7C5A62", "#34323C", [-85.05, 51.90], 262.0, "busy", {"seat": 0.30}],                # 后胡同摘菜的
 	["uncle", "#6B7F72", "#43403C", [-95.45, 56.95], 40.0, "talk", {}],                              # 收废品的
 ]
-const BY_AREA := {"hepan": WHO, "yangfang": WHO_YANGFANG, "zaoshi": WHO_ZAOSHI}
+## 「公园和花堤」那一块的
+const WHO_GONGYUAN := [
+	["worker", "#7E8468", "#3A4A66", [-85.1, -40.6], 62.0, "gaze", {}],                              # 收门票的
+	["uncle", "#F0EBDD", "#4A4440", [-84.7, -44.0], 335.0, "busy", {}],                              # 卖棉花糖的
+	["girl", "#EDBB67", "#6E91B8", [-86.1, -42.7], 92.0, "candy", {}],
+	["boy", "#D98C5F", "#4A5C7A", [-86.7, -27.2], 180.0, "", {"up": 2.14}],                          # 站在大象背上，该他滑了
+	["boy", "#74A0C4", "#6A5A48", [-88.75, -30.9], 118.0, "dig", {}],                              # 沙坑里
+	["aunt", "#B07C5C", "#3E3B48", [-89.9, -31.6], 75.0, "gaze", {}],
+	["girl", "#D9626F", "#4F6F8C", [-87.02, -34.62], 139.0, "", {}],                                 # 量身高的
+	["worker", "#F2EFE6", "#3A4A66", [-99.3, -32.3], 0.0, "talk", {}],                               # 租鸭子船的
+	["grandpa", "#4A4F5A", "#3A3A44", [-105.93, -34.33], 45.0, "huqin", {"seat": 0.42}],             # 亭子里拉胡琴的、唱的
+	["aunt", "#C8483F", "#2F3340", [-107.45, -34.0], 75.0, "sing", {}],
+	["man", "#5D7C8C", "#4A4440", [-109.05, -42.7], 84.0, "gaze", {}],                               # 桥上看荷花的
+	["grandpa", "#8C7A5E", "#3E4050", [-108.2, -47.9], 62.0, "brush", {"seat": 0.42}],               # 画荷花的
+	["grandpa", "#5E7488", "#43403C", [-92.1, -57.3], 300.0, "water", {}],                           # 拿水写字的
+	["granny", "#8A6A78", "#34323C", [-98.9, -58.9], 140.0, "dance", {}],                         # 跳舞的
+	["aunt", "#5F8F86", "#3E3B48", [-100.5, -59.9], 120.0, "dance", {}],
+	["man", "#E4DCC8", "#4A5C7A", [-90.0, -62.0], 150.0, "kite", {}],                                # 放风筝的
+	["boy", "#6FA08C", "#4A5C7A", [-92.6, -63.3], 196.0, "kite", {}],
+	["woman", "#6E91B8", "#5A4A50", [-88.87, -49.64], 292.0, "read", {"seat": 0.60}],                # 湖边长椅上看书的
+	["aunt", "#B5607A", "#3E3B48", [-78.2, -19.95], 40.0, "talk", {}],                               # 卖花的
+	["uncle", "#7A8A72", "#43403C", [-101.5, -18.3], 184.0, "garden", {}],                            # 花匠
+	["grandpa", "#6F7F8C", "#4A4440", [-111.9, -15.65], 355.0, "sit", {"seat": 0.60}],               # 朝河坐着的
+	["worker", "#4F6478", "#3A3A44", [-106.9, -16.5], 150.0, "talk", {}],                            # 摆渡的
+	["girl", "#E7A0AE", "#6E91B8", [-97.1, -16.35], 350.0, "gaze", {}],                              # 看纸船的
+]
+const BY_AREA := {"hepan": WHO, "yangfang": WHO_YANGFANG, "zaoshi": WHO_ZAOSHI, "gongyuan": WHO_GONGYUAN}
 const BODY := {"man": ["middle", 1.70], "worker": ["middle", 1.70], "uncle": ["old", 1.66], "woman": ["young", 1.60], "aunt": ["middle", 1.58], "granny": ["old", 1.50], "grandpa": ["old", 1.60], "boy": ["childhood", 1.15], "girl": ["childhood", 1.12]}
 
 ## 哪一块里站着谁；没写的块空着
@@ -96,11 +123,13 @@ static func who(area: String) -> Array:
 	return BY_AREA.get(area, [])
 
 
+var _most := 99
 var people: Array = []
 var _n := 0
 
 
 func settle(season: String, area := "hepan") -> void:
+	_most = MOST.get(area, 99)
 	for w: Array in who(area):
 		var kind := str(w[0])
 		var wear := "summer" if season == "summer" else season
@@ -134,10 +163,15 @@ func settle(season: String, area := "hepan") -> void:
 ## me 主角在哪，eye 镜头在哪；每帧喊。贴到镜头跟前的人先不画，免得一个后脑勺挡住半个画面
 func walk_to(delta: float, me: Vector3, eye := Vector3.INF) -> void:
 	_n += 1
+	var far := GONE
+	if people.size() > _most:
+		var ds: Array = people.map(func(f: Node3D) -> float: return f.position.distance_to(me))
+		ds.sort()
+		far = minf(GONE, ds[_most])
 	for i in people.size():
 		var f: Node3D = people[i]
 		var d := f.position.distance_to(me)
-		f.visible = d < GONE and (eye == Vector3.INF or Vector2(eye.x - f.position.x, eye.z - f.position.z).length() > 1.7)
+		f.visible = d < far and (eye == Vector3.INF or Vector2(eye.x - f.position.x, eye.z - f.position.z).length() > 1.7)
 		if not f.visible:
 			continue
 		var skip := 1 if d < NEAR else 3

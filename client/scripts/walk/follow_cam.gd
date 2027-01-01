@@ -24,6 +24,7 @@ var _ball := SphereShape3D.new()
 var _h := 1.0
 var _lift := 0.0
 var _d := 3.4
+var _long := 3.4                  ## 这会儿打算退多远：平时就是 _d，抬高了看短一点
 
 
 func _init() -> void:
@@ -44,6 +45,7 @@ func snap(w: Node3D) -> void:
 	pitch = 0.06
 	_h = w.cam()[0]
 	_d = w.cam()[1]
+	_long = _d
 	_free = 9.0
 
 
@@ -87,7 +89,9 @@ func track(w: Node3D, delta: float, held := false) -> void:
 	var over := _sweep(space, hub, _back(yaw, OVER) * _d) if free < 0.8 or _lift > 0.0 else 0.0
 	_lift = move_toward(_lift, 1.0 if over > free + 0.12 and free < (0.75 if _lift > 0.0 else 0.6) else 0.0, delta * 2.4)
 	var tilt := lerpf(pitch, maxf(pitch, OVER), smoothstep(0.0, 1.0, _lift))
-	var go := _back(yaw, tilt) * _d
+	# 抬起来以后别退到屋顶上头去，不然底下半个画面都是瓦：退到墙跟前就够了，人还装得下
+	_long = lerpf(_long, lerpf(_d, clampf(free * _d * 1.45, minf(3.0, _d), _d), _lift), 1.0 - exp(-delta * 5.0))
+	var go := _back(yaw, tilt) * minf(_long, _d)
 	if _lift > 0.0:
 		free = _sweep(space, hub, go)
 	pull = minf(free, lerpf(pull, free, 1.0 - exp(-delta * (30.0 if free < pull else 2.6))))
@@ -95,7 +99,7 @@ func track(w: Node3D, delta: float, held := false) -> void:
 	eye.y = maxf(eye.y, body.y + 0.30)
 	position = eye
 	look_at(hub - go.normalized() * 2.2, Vector3.UP)
-	close = pull * _d < 0.85
+	close = pull * minf(_long, _d) < 0.85
 
 
 static func _back(y: float, p: float) -> Vector3:

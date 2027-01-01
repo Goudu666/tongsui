@@ -1,6 +1,6 @@
 extends SceneTree
 ## 剧情镜头（world3d/director3d.gd、cine_plan.gd，ui/cine_ui.gd，不需要服务器）：godot --headless --path client -s res://tests/unit_cine.gd
-## 每件重场戏的每一句都派得出镜头；埋盒子和挖盒子一格不差；最后一个傍晚不切、不推；切镜头落在小节头上；
+## 每件重场戏的每一句都派得出镜头；埋盒子和挖盒子一格不差；切镜头落在小节头上；
 ## 用真的主场景走一遍：大事过后拍几个、人一动当场还、重场戏换景演完换回来，别的线要用的东西一样不留。
 
 const Plan := preload("res://scripts/world3d/cine_plan.gd")
@@ -165,12 +165,6 @@ func _tables() -> void:
 					if str(got[0]) == "" and part == "after" and t.begins_with("翻"):
 						continue       # 「翻过来」从来不是头一句
 					check(str(got[0]) != "", "%s %s 头一句没有镜头（%s）" % [id, part, t])
-	# 最后一个傍晚：从头到尾一个全景，不推
-	for id: String in ["ls_evening", "ls_evening_wed", "ls_evening_shut"]:
-		for part: String in ["before", "after"]:
-			for i in 3:
-				var got := Plan.pick(Plan.play_of(id), part, i, 3, {"t": "「回见。」你说。"}, ["", "me", "ta"][i])
-				check(str(got[0]) in ["plain", ""] and (got[3] as Dictionary).is_empty(), "%s 不该切到 %s" % [id, got[0]])
 	check(not Shots.TABLE.plain.has("push") and not Shots.TABLE.plain.has("turn"), "平常的全景不推、不绕")
 	# 念信停在听的人脸上
 	var dig := Plan.play_of("s7_dig")

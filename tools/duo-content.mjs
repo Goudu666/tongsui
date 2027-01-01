@@ -128,10 +128,10 @@ function buildCase(at, k, h) {
 }
 
 /**
- * raw：duo.yaml 读出来的；events：随机池（往里加）；storyEvents：主线（往上挂）。返回 content.duo。
+ * raw：duo.yaml 读出来的；events：全部事件（往里加，story 写的那几件往上挂）。返回 content.duo。
  * h：build-content 的那几样（errors、checkKeys、checkRequires、checkDeltas、checkPairFlags、keys）
  */
-export function buildDuo(raw, events, storyEvents, h) {
+export function buildDuo(raw, events, h) {
   const out = {};
   const { errors } = h;
   for (const [scene, def] of Object.entries(raw ?? {})) {
@@ -172,7 +172,7 @@ export function buildDuo(raw, events, storyEvents, h) {
     }
     if (def.event) addEvent(`${at}.event`, scene, def.event, events, h);
     for (const id of def.story ?? []) {
-      const ev = storyEvents.find((x) => x.id === id);
+      const ev = events.find((x) => x.id === id);
       if (!ev) errors.push(`${at}.story: 主线里没有 ${id}`);
       else if (ev.kind !== "mirror") errors.push(`${at}.story: ${id} 不是两个人的事`);
       else ev.duo = { scene, alone: false };

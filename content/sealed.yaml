@@ -3,7 +3,7 @@
 #
 #   flag   两个人都有了这个标记的那一刻，摆出纸来写
 #   from / until   几岁写得了。没写完（掉线、回头再写）的，until 以前都还能写；过了就封死，空着
-#   dig    第几章第几件事过完了拆（那一件的所有变体都算）；events 是另外几件，按 id 开头认
+#   dig    哪几件事过完了拆（同一件事的几种写法都写上）
 #   stay   这几个选项是「不拆」：在场的人都选了它才算
 #   mine   现成的几句，给玩家挑，也能挑了再改。一次摆三句
 #   pal    电脑对门写的。flags：TA 家得是这样的人家才写这句
@@ -20,7 +20,7 @@ kinds:
     wrote: p_sl_box
     from: 8
     until: 12
-    dig: { chapter: 7, beat: 2, events: [] }
+    dig: { events: [s7_dig, s7_dig_alone] }
     stay: [rebury, leave]
     memory: 盒子里的一行字
     mine:
@@ -51,7 +51,7 @@ kinds:
     wrote: p_sl_note
     from: 12
     until: 18
-    dig: { chapter: 7, beat: 3, events: [ls_morning] }
+    dig: { events: [cu_note, cu_note_alone] }
     stay: []
     memory: 纸条最底下那行
     mine:

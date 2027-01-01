@@ -78,8 +78,8 @@
  "xuexiao": {"name": "学校街", "songs": {"day": ["teen2", "teen3", "child2"], "night": ["age"]}, "spots": []},
  "yangfang": {"name": "小洋楼", "songs": {"day": ["old3"], "night": ["night3"]}, "spots": [
   {"id": "piano", "what": "小洋楼二楼有人练琴", "at": [-44.0, -62.5, 5.0], "loop": "mus_practice", "db": -6, "near": 5.0, "far": 34, "hours": [[960, 1230]]},
-  {"id": "chime", "what": "洋房窗下的风铃", "at": [-27.0, -38.8, 3.0], "shots": ["windchime_yard"], "every": [9, 24], "db": -9, "near": 3.0, "far": 20},
-  {"id": "fountain", "what": "花园的喷泉", "at": [-41.5, -59.3, 0.8], "loop": "brook", "db": -4, "near": 2.6, "far": 18, "hours": [[360, 1320]], "snow": 0.0},
+  {"id": "chime", "what": "书店门边的风铃", "at": [-29.0, -33.0, 2.5], "shots": ["windchime_yard"], "every": [9, 24], "db": -9, "near": 3.0, "far": 20},
+  {"id": "fountain", "what": "花园的喷泉", "at": [-45.0, -55.4, 0.8], "loop": "brook", "db": -4, "near": 2.6, "far": 18, "hours": [[360, 1320]], "snow": 0.0},
   {"id": "cicada_w", "what": "梧桐上的知了", "at": [-30.0, -34.0, 6.0], "loop": "cicada", "db": -7, "near": 4.0, "far": 30, "hours": [[570, 1110]], "seasons": ["summer"], "wet": 0.0},
   {"id": "birds_w", "what": "梧桐树里的鸟", "at": [-38.0, -40.5, 6.0], "shots": ["bird_park_a", "sparrow_a", "bird_park_b", "sparrow_b"], "every": [5, 13], "db": -8, "near": 4.0, "far": 28, "hours": [[300, 1110]], "wet": 0.3},
   {"id": "leaves", "what": "风过梧桐叶子", "at": [-30.0, -37.0, 6.0], "shots": ["leaf_a", "leaf_b", "gust"], "every": [8, 20], "db": -10, "near": 4.5, "far": 26},

@@ -183,7 +183,7 @@ const rounds = (s, r, way, n, each) => {
   const can = (rq) => [...(rq?.flags ?? []), ...(rq?.ta?.flags ?? [])].every((f) => own.has(f)) && !(rq?.flags ?? []).some((f) => (rq.notFlags ?? []).includes(f));
   for (let grew = true; grew;) {
     grew = false;
-    for (const e of [...C.events, ...C.story.events].filter((x) => can(x.requires))) {
+    for (const e of [...C.events, ...C.events.filter((e) => e.cue)].filter((x) => can(x.requires))) {
       const flags = [...e.options.filter((o) => can(o.requires)).flatMap((o) => o.effects?.flags ?? []), ...e.options.flatMap((o) => o.check?.success?.flags ?? []),
         ...Object.values(e.resonance ?? {}).flatMap((r) => r.flags ?? [])];
       for (const f of flags) if (!own.has(f)) { own.add(f); grew = true; }

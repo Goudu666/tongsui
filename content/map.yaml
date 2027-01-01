@@ -447,7 +447,7 @@ actions:
     requires: { minAge: 30 }
     needs: { mood: -4, energy: -8 }
     together: { needs: { mood: 8 }, bond: { close: 2 }, text: 两把椅子拼在一起，你们轮着眯一会儿。 }
-  # 外地：隔着两张图的两个人，靠写信（信怎么寄到、TA 什么时候收到，见第三步的主线引擎）
+  # 外地：隔着两张图的两个人，靠写信（信怎么寄到、TA 什么时候收到，见 server/src/post.ts）
   - id: letter
     label: 写信
     minutes: 60

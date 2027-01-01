@@ -3,7 +3,7 @@ extends SceneTree
 ##   xvfb-run godot --path client --rendering-driver opengl3 --fixed-fps 30 -s ../tools/shots/street_folk.gd -- --out=/tmp/folk
 ##     --who=0,3,7   第几位，默认都拍          --yaw=180,35   从他的哪边看（0 正脸，180 背后）
 ##     --n=8 --gap=0.5  一位拍几张、隔几秒      --come=1       主角从他正前头走过来，到跟前停一停再走
-##     --far=2.1     镜头离多远
+##     --far=2.1     镜头离多远                --area=yangfang  哪一块，默认河畔里
 const Air := preload("res://scripts/town3d/town_air3d.gd")
 const Town := preload("res://scripts/town3d/town3d.gd")
 const Folk := preload("res://scripts/town3d/town_folk.gd")
@@ -30,12 +30,13 @@ func _run() -> void:
 	root.add_child(air)
 	air.size_to(CELL)
 	var town := Town.new()
+	town.area = _arg("area", "hepan")
 	air.world.add_child(town)
 	town.build_town("summer")
 	air.town = town
 	var crowd := Folk.new()
 	air.world.add_child(crowd)
-	crowd.settle("summer")
+	crowd.settle("summer", town.area)
 	air.figures = crowd.people
 	air.clock(float(_arg("at", "600")))
 	var who: Array = range(crowd.people.size()) if _arg("who", "") == "" else Array(_arg("who", "").split(",")).map(func(s: String) -> int: return int(s))

@@ -237,10 +237,10 @@ function pair(age = 8) {
   assert.equal(skims(gate), false, "过关口的日子不剪");
   gate.world.done.push("m_x");
   assert.equal(skims(gate), true, "关口过完了，剩下的半天照剪");
-  const beat = day(7);
-  const story = C.story.events.find((e) => e.kind === "mirror");
-  beat.world.fate.mirror = story.id;
-  assert.equal(skims(beat), false, "有主线的日子不剪");
+  const first = lifeAt(3);
+  first.turn = 0;
+  G("worldStartDay")(first, C);
+  assert.equal(skims(first), false, "头一回还没碰上，不剪");
   const out = day(7);
   out.world.trip = { qing: "river" };
   assert.equal(skims(out), false, "出了门的日子不剪");

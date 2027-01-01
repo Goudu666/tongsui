@@ -30,6 +30,17 @@ func _initialize() -> void:
 		_meet(crowd.people[i], "%d %s" % [i, Folk.WHO[i][0]])
 	_yield(crowd.people[22], "22 man")
 	crowd.free()
+	for area: String in Folk.BY_AREA:      # 别的块里的街坊：只看自己忙自己的
+		if area == "hepan":
+			continue
+		var there := Folk.new()
+		root.add_child(there)
+		there.settle("summer", area)
+		_pin(there)
+		for i in there.people.size():
+			if only.is_empty() or i in only:
+				_smooth(there.people[i], "%s %d %s %s" % [area, i, Folk.who(area)[i][0], there.people[i].loop])
+		there.free()
 	for season: String in ["spring", "autumn", "winter"]:      # 换季：戴的、搭的跟着换，照样动得起来
 		var other := Folk.new()
 		root.add_child(other)

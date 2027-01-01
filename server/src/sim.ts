@@ -153,28 +153,29 @@ function lifeAt<T>(table: { [id: string]: T }, id: string): T {
 /** 内容的索引：按 id 找事件、关口单子（顺序和 c.events 里一样） */
 interface LifeIndex {
   byId: { [id: string]: LifeEvent };
-  storyById: { [id: string]: StoryEvent };
+  /** 由头（cue_day.ts）：全部、按地点分、按同一件事的几种写法分 */
+  cues: LifeEvent[];
+  cueAt: { [place: string]: LifeEvent[] };
+  cueGroup: { [group: string]: string[] };
+  /** 拿掉了的旧事留下的名字：长卷里还记着它们 */
+  retired: { [id: string]: LifeEvent };
   milestones: LifeEvent[];
   kidGates: LifeEvent[];
 }
 
 /**
  * 内容是死的，事件上千件：每回从头扫一遍找一件事、找关口太慢（worldView 每秒五回，回回要找下一道关）。
- * 按 c.events / c.story.events 这两条数组认内容，换了一份或者长短变了就重建（单测里会换内容）。
+ * 按 c.events 这条数组认内容，换了一份或者长短变了就重建（单测里会换内容）。
  * 记在闭包里：Nakama 每个虚拟机起来以后把模块加载完那一刻全局变量拿着的对象、数组都冻住（freezeGlobalObject，只冻一层），
  * 往它们上面加属性、push 会抛 TypeError（严格模式）；全局变量本身重新指到新对象上不抛。闭包里的怎么写都冻不到，省得记这条规矩。
  */
 var lifeIndex = (function () {
   var events: LifeEvent[] | null = null;
-  var story: StoryEvent[] | null = null;
   var n = -1;
-  var sn = -1;
   var idx: LifeIndex;
   return function (c: Content): LifeIndex {
-    var st = c.story ? c.story.events : null;
-    var stn = st ? st.length : 0;
-    if (c.events === events && c.events.length === n && st === story && stn === sn) return idx;
-    var next: LifeIndex = { byId: Object.create(null), storyById: Object.create(null), milestones: [], kidGates: [] };
+    if (c.events === events && c.events.length === n) return idx;
+    var next: LifeIndex = { byId: Object.create(null), cues: [], cueAt: Object.create(null), cueGroup: Object.create(null), retired: Object.create(null), milestones: [], kidGates: [] };
     for (var i = 0; i < c.events.length; i++) {
       var ev = c.events[i];
       if (!next.byId[ev.id]) next.byId[ev.id] = ev; // 重名的认头一件，和从头扫一样
@@ -182,12 +183,16 @@ var lifeIndex = (function () {
         next.milestones.push(ev);
         if (typeof ev.kidAge === "number") next.kidGates.push(ev);
       }
+      if (!ev.cue) continue;
+      next.cues.push(ev);
+      for (var j = 0; j < ev.cue.at.length; j++) (next.cueAt[ev.cue.at[j]] = next.cueAt[ev.cue.at[j]] || []).push(ev);
+      if (ev.cue.group) (next.cueGroup[ev.cue.group] = next.cueGroup[ev.cue.group] || []).push(ev.id);
     }
-    for (var j = 0; j < stn; j++) if (!next.storyById[st![j].id]) next.storyById[st![j].id] = st![j];
+    for (var old in c.retired || {}) {
+      next.retired[old] = { id: old, kind: "mirror", stage: "childhood", seasons: [], weight: 0, where: null, when: null, hint: null, requires: {}, title: c.retired![old], text: "", options: [], resonance: null, dissonance: null };
+    }
     events = c.events;
-    story = st;
     n = c.events.length;
-    sn = stn;
     idx = next;
     return idx;
   };
@@ -496,9 +501,9 @@ function lifeMilestoneFallback(ev: LifeEvent): EventOption {
   return best;
 }
 
-/** 这件事的选项有没有门槛：关口、主线，还有挂了家境标记或要花钱的普通事件（docs/MEANS.md 第三节） */
+/** 这件事的选项有没有门槛：关口、由头，还有挂了家境标记或要花钱的普通事件（docs/MEANS.md 第三节） */
 function lifeGated(ev: LifeEvent): boolean {
-  if (ev.kind === "milestone" || storyIs(ev)) return true;
+  if (ev.kind === "milestone" || ev.cue) return true;
   for (var i = 0; i < ev.options.length; i++) {
     var rq = ev.options[i].requires;
     if (ev.options[i].cost || (rq && ((rq.flags && rq.flags.length) || (rq.notFlags && rq.notFlags.length)))) return true;
@@ -518,7 +523,7 @@ function lifeMilestoneLocks(s: LifeState, c: Content): { [R in Role]?: { [option
     var r = pe.roles[i];
     var locks: { [optionId: string]: string } = {};
     for (var j = 0; j < ev.options.length; j++) {
-      var why = lifeOptionLock(ev, ev.options[j], s.persons![r], (pe.swing && pe.swing[r]) || 0, lifePairBond(s, r), moneyGrown(s));
+      var why = cueOptionLock(s, c, r, ev, ev.options[j], (pe.swing && pe.swing[r]) || 0, lifePairBond(s, r), moneyGrown(s));
       if (why) locks[ev.options[j].id] = why;
     }
     out[r] = locks;
@@ -707,7 +712,7 @@ function lifeInRange(v: number, lo: number | undefined, hi: number | undefined):
 }
 
 function lifeEligible(ev: LifeEvent, t: TimeInfo, flags: string[], seen: { [id: string]: boolean }, ctx?: EligibleCtx): boolean {
-  if (ev.fixed) return false; // 什么时候发生由代码定（last.ts、rift.ts）
+  if (ev.cue) return false; // 由头不进随机池：人走到那儿、条件对上才来（cue_day.ts）
   if (ev.stage !== t.stage) return false;
   if (seen[ev.id]) return false;
   if (ev.seasons.length > 0 && (t.season === null || ev.seasons.indexOf(t.season) < 0)) return false;
@@ -774,18 +779,17 @@ function lifeDropFlags(p: Person, flags: string[] | undefined) {
   p.flags = p.flags.filter(function (f) { return flags.indexOf(f) < 0; });
 }
 
-/** 随机池、关口，再找主线（content/story.yaml） */
+/** 按 id 找一件事。拿掉了的旧事也找得着：只剩名字，没有选项（长卷、回忆里还记着） */
 function lifeFindEvent(c: Content, id: string): LifeEvent {
   var ix = lifeIndex(c);
-  var ev = ix.byId[id] || ix.storyById[id];
+  var ev = ix.byId[id] || ix.retired[id];
   if (ev) return ev;
   throw new Error("not found: " + id);
 }
 
+/** 这件事还在不在。拿掉了的旧事不算在：不能再碰上，也没有选项可查 */
 function lifeHasEvent(c: Content, id: string | null | undefined): boolean {
-  if (!id) return false;
-  var ix = lifeIndex(c);
-  return !!(ix.byId[id] || ix.storyById[id]);
+  return !!id && !!lifeIndex(c).byId[id];
 }
 
 function lifeFindOption(ev: LifeEvent, optionId: string): EventOption | null {
@@ -827,14 +831,14 @@ function lifeShadowChoose(s: LifeState, c: Content, role: Role, eventId: string)
   }
   // 影子不出门（outside.ts）：带 goto / tagAlong 的项，还有别的能选就不选
   var gated = lifeGated(ev);
-  var open = ev.options.filter(function (x) { return !gated || !lifeOptionLock(ev, x, me, swing, lifePairBond(s, role)); });
+  var open = ev.options.filter(function (x) { return !gated || !cueOptionLock(s, c, role, ev, x, swing, lifePairBond(s, role)); });
   // 伤人的话得本人说：人不在的时候，影子不替他把对门推开（只有伤人的可选才选它）。关口照旧按路选，那是一辈子的事
   var kind = ev.kind === "milestone" ? [] : ev.options.filter(function (x) { return !lifeOptionHurts(x) && !(ev.anyone && ev.anyone[x.id]); });
   for (var i = 0; i < ev.options.length; i++) {
     var o = ev.options[i];
     if (kind.length && kind.indexOf(o) < 0) continue;
     // 关口：走不了的路影子也不能替他选。够得着的路里，影子偏向线最高的那条（人往高处走），再看性格
-    if (gated && lifeOptionLock(ev, o, me, swing, lifePairBond(s, role))) continue;
+    if (gated && cueOptionLock(s, c, role, ev, o, swing, lifePairBond(s, role))) continue;
     if (outsideShadowStays(o, open)) continue;
     if (ev.anyone && ev.anyone[o.id]) continue; // 一个人选了就收不回来的那样，影子不替人选（rift.ts）
     if (ev.kind === "milestone" && (lifeShadowSkips(o, me) || (keepFace && lifeExpectMissed(ev, o, me)))) continue;
@@ -957,7 +961,7 @@ function lifeResolveEvent(s: LifeState, c: Content, pe: PendingEvent): LogEntry 
       // 检定：这个选项成不成，看本事也看运气（见 growth.ts → growthResolveCheck）
       var before = pe.kind === "solo" ? lifeGotSnap(s, me) : null;
       var out = growthResolveCheck(s, c, pe, ev, o, role, entry);
-      if (o.cost) me.money = Math.max(0, me.money - o.cost); // 主线、普通事件里花的钱（选之前已经按积蓄上过锁）
+      if (o.cost) me.money = Math.max(0, me.money - o.cost); // 由头、普通事件里花的钱（选之前已经按积蓄上过锁）
       lifeApplySelf(me, out.self, grow);
       if (other.alive) lifeApplySelf(other, o.effects.other, grow);
       lifeApplyBond(s, c, o.effects.bond);
@@ -968,6 +972,7 @@ function lifeResolveEvent(s: LifeState, c: Content, pe: PendingEvent): LogEntry 
       lifeAddFlags(me, out.flags);
       lifeAddFlags(me, also2);
       if (ok) folkChose(s, c, role, o); // 街坊那边近了远了（folk.ts）
+      if (ok) cueGive(s, c, role, o.effects); // 熟练度、捡到的东西、推得开的门（cue_day.ts）
       // 这件事里上的那几回课（skill.ts）：记到长卷这一条上，客户端结这件事的时候说一声
       var notes = ok ? skillGive(c, me, o.effects.learn) : [];
       if (notes.length) { if (!entry.learn) entry.learn = {}; entry.learn[role] = notes; }
@@ -1118,7 +1123,6 @@ function lifeEndDay(s: LifeState, c: Content): LogEntry[] {
   sportNight(s, c); // 伤着的，过了这一天就养好了（sport.ts）
   s.turn += 1;
   partTurn(s, c); // 自由日子的几个口子（parts.ts）跟着过一天
-  knockDawn(s);
   // 朝下一道关挪了多少（「再过一天」的钩子：照这样还要几个日子）
   for (var gi = 0; gi < ROLES.length; gi++) {
     if (!persons[ROLES[gi]].alive || !w.goal0) continue;

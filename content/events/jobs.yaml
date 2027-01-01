@@ -1,5 +1,5 @@
 # 停下来干活的人，日子怎么跟着拐弯（docs/WORK.md 第 6 节）。前缀 wj_，标记 rx_wj_。
-# 认的标记都是 server/src/career.ts、part_work.ts 打的，主线自己不会给：
+# 认的标记都是 server/src/career.ts、part_work.ts 打的，别的选项不给：
 #   wk_open 自己开了店 / wk_two 两个人守一间 / wk_goods 五样招牌货添齐了 / wk_star3 考评拿过三回优
 #   wk_taught 十级以后教出来过人 / wk_ahead 前头的五位都赶上了
 #   wk_lead 六级挑了带人 / wk_hand 挑了钻手艺 / wk_pal 和搭档处到了八分 / wk_rival 和对头处到了七分 / wk_moved 换过行

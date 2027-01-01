@@ -109,9 +109,9 @@ function againKeep(s: LifeState, c: Content, page: PastLife): void {
   for (var i = 0; i < s.log.length; i++) {
     var e = s.log[i], id = e.events.qing || e.events.mei, ids = [e.events.qing, e.events.mei];
     if (e.duo) duo[againKey(e.duo.scene, id)] = againDuoOf(c, e);
-    for (var j = 0; j < 2; j++) { // 主线和关口世世都来，双人戏另有一页，只记随机碰上的
+    for (var j = 0; j < 2; j++) { // 关口世世都来，双人戏另有一页，只记随机碰上的
       var x = ids[j];
-      if ((e.kind === "mirror" || e.kind === "solo") && x && did.indexOf(x) < 0 && lifeHasEvent(c, x) && !storyFindEvent(c, x) && !lifeFindEvent(c, x).duo) did.push(x);
+      if ((e.kind === "mirror" || e.kind === "solo") && x && did.indexOf(x) < 0 && lifeHasEvent(c, x) && !lifeFindEvent(c, x).duo) did.push(x);
     }
     if (e.back && (e.back.how === "lost" || !(back[e.back.by] && back[e.back.by]!.lost))) {
       back[e.back.by] = { ink: againThin(e.back.ink, AGAIN_POINTS) };

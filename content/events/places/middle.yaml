@@ -1,5 +1,5 @@
 # 中学的支线（pl_md_ 前缀）。where 用 content/maps/middle.yaml 的 areas。写法见 places/building.yaml 文件头。
-# 课本里的纸条、中考前一晚归主线；分班、同一条上学路、绞了的磁带已经有了。
+# 课本里的纸条在 deeds.yaml；分班、同一条上学路、绞了的磁带已经有了。
 
 - id: pl_md_tire
   kind: mirror

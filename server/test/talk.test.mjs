@@ -8,7 +8,7 @@ const OP = G("OP"), TICK = 10, ROLES = ["qing", "mei"];
 let birth = 41;
 Math.random = () => { birth = (Math.imul(birth, 1664525) + 1013904223) >>> 0; return birth / 4294967296; };
 const turnAtAge = (age) => { for (let t = 0; t < 400; t++) if (G("lifeTimeAt")(t).age >= age) return t; return -1; };
-const book = J(C), all = [...book.events, ...book.story.events], evOf = (id) => all.find((e) => e.id === id);
+const book = J(C), all = book.events, evOf = (id) => all.find((e) => e.id === id);
 const both = { qing: true, mei: true };
 
 function lifeAt(age, seed = 11) {
@@ -183,11 +183,6 @@ const [A, B, D] = plain.options.map((o) => o.id);
   G("talkBook")(s, (a) => { a.win = { qing: 6, mei: 3 }; a.hist.qing = ["rock", "rock", "rock", "wrap", "wrap", "wrap", "cut", "cut"]; });
   assert.equal(say("qing"), null, "说不准爱出什么的，不说");
 
-  // 剩一个人：那三样真玩过的才想得起来
-  const lone = (flags) => { const x = lifeAt(76); x.persons.mei.alive = false; x.persons.qing.flags.push(...flags); return ["o_alone_fist", "o_alone_half", "o_alone_tandem"].filter((k) => G("lifeEligible")(evOf(k), G("lifeTimeAt")(x.turn), x.persons.qing.flags, {}, { bond: x.bond, alone: true })); };
-  assert.deepEqual(lone([]), []);
-  assert.deepEqual(lone(["p_fist"]), ["o_alone_fist"]);
-  assert.deepEqual(lone(["p_half", "p_tandem"]), ["o_alone_half", "o_alone_tandem"]);
   // 标记是真玩出来的：猜到第三回才有
   const p = lifeAt(8);
   for (let i = 0; i < 3; i++) {
@@ -351,7 +346,7 @@ function open(solo) {
   R.loop([R.msg(mei, OP.TALK, { ready: true })]);
   assert.equal(last(mei).event, HALF[0].id);
   // 走不了的那项：摆卡的时候就说；手快点了的，把真的那份再给他（不然两个人都点了它，就都以为在等对方）
-  const key = C.events.concat(C.story?.events || []).find((e) => e.id === "s2_road_apart") || G("lifeFindEvent")(C, "s2_road_apart");
+  const key = G("lifeFindEvent")(C, "s2_road_apart");
   assert.equal(key.talk, "agree");
   const w = R.life().world;
   w.event = { eventId: key.id, kind: "mirror", roles: ROLES.slice(), choices: {}, shadow: [] };

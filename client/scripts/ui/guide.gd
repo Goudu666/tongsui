@@ -28,7 +28,8 @@ const TIP_GAP := 2.5  ## 两张纸条之间至少隔这么久
 ## 小纸条：id → [字, 贴在哪儿]。贴在哪儿：walk 地面中间 / act 行动按钮上头 / story 主线小签底下 / partner 对门的牌底下 / top 顶上正中
 const TIPS := {
 	"walk": ["点哪儿，走到哪儿。走到圆点跟前，右下角写着能做什么。", "walk"],
-	"story": ["这张小签写着下一件要紧事在哪儿。套着圈的出口，就是去那儿的路。", "story"],
+	"story": ["这张小签写着下一件要紧事在哪儿。套着圈的出口，就是去那儿的路。", "story"],  ## 只有连着还没更新的服务器才用得上
+	"cue": ["街上飘着的字，是那儿这会儿有点动静。想去就去，不去也没事。灰的是还差一样。", "top"],
 	"slot": ["按一下做一回，当场看得到长了什么。不想做了，按「就这么过」。", "act"],
 	"wait": ["等 TA 也定了，这一段才过去。TA 在哪儿，看右上角。", "partner"],
 	"together": ["和 TA 做同一件事，长得快一半，两个人也更近。", "act"],
@@ -439,10 +440,13 @@ func _first_times(world, w: Dictionary) -> void:
 	var state: String = main.dock.slot_state()
 	if state == "open":
 		want("walk")
-		if w.get("story") is Dictionary and not (w.story as Dictionary).is_empty() and _done.has("walk"):
+		var tagged: bool = not main.hud.story.is_empty()
+		if tagged and _done.has("walk"):
 			want("story")
-		if _done.has("story"):
+		if _done.has("story" if tagged else "walk"):
 			want("slot")
+		if _done.has("slot") and (w.get("hints", []) as Array).any(func(h: Variant) -> bool: return h is Dictionary and h.has("cue")):
+			want("cue")
 		if int(w.get("slot", 0)) == 4:
 			want("night")
 			if _done.has("night") and main.knocks.handle.visible and not main.knocks.code.is_empty():

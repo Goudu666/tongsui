@@ -46,6 +46,7 @@ func _ready() -> void:
 
 ## 机器人接着往下过，过到第 day 天、手上没事、能自己走了为止
 func _play(day: int) -> void:
+	bot._moved_at = bot._now()      # 拍照那阵它歇着，不算「停了多久没动」
 	bot._done = false
 	RenderingServer.render_loop_enabled = false      # 没有真显卡，这一路不画，省得十五分钟走不完
 	var calm := 0

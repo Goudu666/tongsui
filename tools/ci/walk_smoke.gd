@@ -50,7 +50,7 @@ func _run() -> void:
 	for b: Dictionary in w.ears.table.blocks.values():      # 街上响的东西、地铁的报站
 		for q: Dictionary in b.spots:
 			for f: String in q.get("shots", []) + ([q.loop] if q.has("loop") else []):
-				need.append("res://audio/amb/%s.ogg" % f)
+				need.append("res://audio/%s%s.ogg" % ["" if "/" in f else "amb/", f])
 	for f: String in w.ears.table.beds:
 		need.append("res://audio/amb/%s.ogg" % f)
 	var metro: Node = load("res://scripts/audio/metro_sound.gd").new()

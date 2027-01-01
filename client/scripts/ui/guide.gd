@@ -519,11 +519,11 @@ static func _cn_digit(n: int) -> String:
 func want(id: String) -> void:
 	if _done.has(id) or _tip.visible or _since_tip < TIP_GAP or not _first_life:
 		return
-	if not TIPS.has(id) or id == "slot" and main.world.get("free_walk") == true:      # 城里做事点的是东西跟前那颗按钮，不说底下这颗
+	if not TIPS.has(id) or id == "slot" and _in_city():      # 城里做事点的是东西跟前那颗按钮，不说底下这颗
 		return
 	_remember(id)
 	_tip_id = id
-	_tip_label.text = free_text(main.content, LifeTimeAge.age(int(main.life.get("turn", 0)))) if id == "free" else (CITY_WALK if id == "walk" and main.world.get("free_walk") == true else str(TIPS[id][0]))
+	_tip_label.text = free_text(main.content, LifeTimeAge.age(int(main.life.get("turn", 0)))) if id == "free" else (CITY_WALK if id == "walk" and _in_city() else str(TIPS[id][0]))
 	_tip.visible = true
 	_tip_t = 0.0
 	_tip.modulate.a = 0.0  # _process 里淡入（被弹窗压着时不显示）
@@ -583,6 +583,11 @@ func tip_rect() -> Rect2:
 	return Rect2(_tip.position, _tip.size) if _tip.visible and _tip.modulate.a > 0.0 else Rect2()
 
 
+## 在走着玩的城里吗。一生过完世界先拆，纸条还要再摆一帧，这时候没有世界可问
+func _in_city() -> bool:
+	return main.world != null and main.world.get("free_walk") == true
+
+
 func _place_tip() -> void:
 	var view: Vector2 = main.ui.size
 	# 头一回排版时字还没量宽，卡片会被撑得很高，而且 PanelContainer 不会自己缩回去：每帧按最小尺寸重设
@@ -591,7 +596,7 @@ func _place_tip() -> void:
 		_tip.size = sz
 	var at := Vector2((view.x - sz.x) / 2.0, main.hud.tags_at().y + 44.0 + 22.0)  # 紧贴着顶上那排小签（收着、摊开都跟着走）：摆到半腰就盖住人的脸
 	match str(TIPS[_tip_id][1]):
-		"act" when main.world.get("free_walk") == true:
+		"act" when _in_city():
 			pass      # 右下角是「喊」「牵手」，纸条就摆在顶上正中
 		"act":
 			var b: Control = main.action_btn

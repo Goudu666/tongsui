@@ -26,6 +26,25 @@ Goudu 想把横版改成能自由走动的全 3D。这里是第一步：真人�
 | `link.gd` | 同一个 Wi‑Fi 里两台手机直连（UDP 47123，每秒 15 个 46 字节的包）；谁牵着谁、岁数、时辰是两边共用的，后改的算 |
 | `hud.gd`、`menu.gd`、`meter.gd` | 摇杆和按钮、菜单、帧率和温度和耗电读数 |
 
+## 规则装在包里
+
+走着玩的城不另写一套规则。投胎、能力值、爱好、工作、存档、两个人，都还是 `server/src/` 那一份，只是换了个地方跑：
+
+- `native/rules/rules.c` 把 QuickJS 包成 Godot 的一个类 `TongsuiRules`（字符串进、字符串出），`native/build.sh linux android` 编。不进 git，CI 的「规则机」那一步出。
+- `node web/build.mjs --box` 把 `server/build/index.js`、`web/local.js`（网页单机版那份假 Nakama，同一个文件）和 `web/box.js`（补几样浏览器才有的东西）拼成 `client/data/rules.js.gz`。**改了 `server/src` 或 `content` 要重拼。**
+- `client/scripts/net/rules_box.gd` 在自己的线程里跑它，存档写在 `user://rules_save.json`，切后台马上存。`lifeline_client.gd` 看见手边有规则就走它（`local_available`），没有就照旧连服务器。别的界面不知道差别。
+- 第二台手机从 `RulesBox.the().seat("那台的号")` 进同一间房，这台当主。
+- 量过（云端）：装好 0.6 秒，占 36 MB，一跳平均 1.3 毫秒、最慢 23 毫秒，不在画面那个线程里。真手机没量。
+
+城里这边的口子：
+
+| 谁 | 有什么 |
+| --- | --- |
+| `walk.rules`（`rules.gd`） | `send(op, body)`、`life`、`world`、`person()`、`actor()`；信号 `snapshot`、`world_changed`、`log_added`。只试走时是 `null` |
+| `walk.deeds`（`deeds/deeds.gd`，有这个文件才装） | `setup(walk)`、`tick(delta)`、`tap(屏幕点)` 回「认了」就不当成走路 |
+| `walker.gd` | `work(动作, 站哪, 朝哪, 家具)`、`rest()`、信号 `rested`。推摇杆、点地走开、翻墙都会停手 |
+| `MOVE.c` → `LifeState.world.actors[谁].c` → `WORLD.actors[谁].c` | 城图上站哪儿：`[往东, 往北, 离地, 朝哪]`，米和弧度（`server/src/city.ts`）。可选，横版没有 |
+
 ## 定下来的数
 
 - 人比真人大三成。镜头：六岁离地 1 米、跟 3.4 米；二十岁 1.75 米、4.4 米。人往左让 0.38 米，不挡远处的地标。

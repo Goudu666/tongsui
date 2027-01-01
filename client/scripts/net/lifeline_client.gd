@@ -56,6 +56,7 @@ const Op := preload("res://scripts/net/protocol.gd")
 const ServerClock := preload("res://scripts/net/server_clock.gd")
 const ContentStore := preload("res://scripts/net/content_store.gd")
 const SafeFile := preload("res://scripts/net/safe_file.gd")
+const RulesBox := preload("res://scripts/net/rules_box.gd")
 
 const SESSION_PATH := "user://session.cfg"
 const RECOVERY_PATH := "user://recovery.cfg"
@@ -104,19 +105,19 @@ var _move_seq := 0
 ## 重连以后人往前蹿一截、站住不走了（net_e2e 十回里出一回；手机上进房来回越慢越容易碰上）。所以等快照把人摆好了再报。
 var _await_snapshot := false
 var _move_history := {}      ## seq -> Vector2，服务器回 seq 时拿来对照
-var local: Variant = null    ## 单机：页面里的 TongsuiLocal（JavaScriptObject）；联机时是 null
+var local: Variant = null    ## 单机：页面里的 TongsuiLocal（JavaScriptObject），或者安装包里自带的规则（rules_box.gd 的座位）；联机时是 null
 
 
-## 网页版页面里带着单机服务器（web/local.js）吗
+## 手边就有规则吗：网页版页面里带着单机服务器（web/local.js），或者安装包里装了规则机
 static func local_available() -> bool:
-	return OS.has_feature("web") and JavaScriptBridge.get_interface("TongsuiLocal") != null
+	return RulesBox.available() or OS.has_feature("web") and JavaScriptBridge.get_interface("TongsuiLocal") != null
 
 
 ## 改走单机：之后的 RPC、房间都在页面里跑，对门是电脑
 func use_local() -> bool:
 	if not local_available():
 		return false
-	local = JavaScriptBridge.get_interface("TongsuiLocal")
+	local = RulesBox.the().seat() if RulesBox.available() else JavaScriptBridge.get_interface("TongsuiLocal")
 	return true
 
 
@@ -495,7 +496,7 @@ func _notification(what: int) -> void:
 
 func _rpc(id: String, payload: Dictionary) -> Variant:
 	if local != null:
-		var r: Variant = JSON.parse_string(str(local.rpcCall(id, JSON.stringify(payload))))
+		var r: Variant = JSON.parse_string(str(await local.rpcCall(id, JSON.stringify(payload))))
 		if r is Dictionary and r.has("__error"):
 			failed.emit(str(r.__error))
 			return null
@@ -519,7 +520,7 @@ func create_lifeline(player_name: String, solo := false, partner := "", role := 
 	var payload := {"name": player_name}
 	if solo and role == "mei":
 		payload["role"] = role
-	if solo and local == null:
+	if solo and (local == null or RulesBox.available()):
 		payload["solo"] = true
 		if partner != "":
 			payload["partner"] = partner
@@ -593,7 +594,7 @@ func open_lifeline(id: String, quiet := false) -> bool:
 	clock.reset()
 	# 进房时报上安装包的协议版本：服务器据此知道哪些新消息能发给这个连接，也告诉对门
 	if local != null:
-		if not bool(local.joinMatch(match_id, JSON.stringify({"protocol": str(Op.VERSION)}))):
+		if not bool(await local.joinMatch(match_id, JSON.stringify({"protocol": str(Op.VERSION)}))):
 			match_id = ""
 			failed.emit("进入房间失败")
 			return false
@@ -729,6 +730,14 @@ func move(pos: Vector2) -> void:
 		for k in drop:
 			_move_history.erase(k)
 	_send(Op.MOVE, {"x": p.x, "y": p.y, "seq": _move_seq})
+
+
+## 走着玩的报城图上的位置（server/src/city.ts）：往东、往北、离地几米，朝哪。横版的 x、y 不带，服务器就不动它
+func send_city(at: Vector2, high: float, face: float) -> void:
+	if _await_snapshot:
+		return
+	_move_seq += 1
+	_send(Op.MOVE, {"c": [snappedf(at.x, 0.01), snappedf(at.y, 0.01), snappedf(high, 0.01), snappedf(wrapf(face, -PI, PI), 0.01)], "seq": _move_seq})
 
 
 func last_move_seq() -> int:
@@ -922,7 +931,7 @@ func tell(body: Dictionary) -> void:
 func fetch_past(life_no: int) -> void:
 	var page: Variant = null
 	if local != null and lifeline_id != "":
-		var lr: Variant = JSON.parse_string(str(local.rpcCall("lifeline_past", JSON.stringify({"lifelineId": lifeline_id, "life": life_no}))))
+		var lr: Variant = JSON.parse_string(str(await local.rpcCall("lifeline_past", JSON.stringify({"lifelineId": lifeline_id, "life": life_no}))))
 		if lr is Dictionary and lr.get("past") is Dictionary:
 			page = lr.past
 	elif lifeline_id != "" and client != null and await _ensure_session():

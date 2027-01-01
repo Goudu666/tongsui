@@ -41,6 +41,7 @@ crowd.walk_to(delta, 主角脚下, air.cam.global_position)        # town_folk.g
 | `town_air3d.gd` | 天、太阳、影子、成片；镜头跟着主角 |
 | `metro_mouth.gd` | 街上的地铁口，站里的在 `metro3d/` |
 | `town_folk.gd` | 各忙各的街坊，一块一份名单（`who(哪块)`），每块二十几个 |
+| `town_now.gd` | 街景换成「现在」时，这些人换成什么样（[MOTION.md](MOTION.md)「现在的街坊」） |
 | `shaders/3d/town_{sky,water,cloth,glow,surface}.gdshader` | 四面都有云的天、河、绳上的布、灯晕、并成一件的料 |
 
 ## 加一块

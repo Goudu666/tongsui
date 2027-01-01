@@ -67,6 +67,10 @@ def hand_down(m, A, B, wide):
             R = np.eye(3) + K + K @ K / (1 + u @ v)
             M[i] = R @ (np.eye(3) * k * wide + np.outer(u, u) * (lv / lu - k * wide))
             at[i] = ja[p], jb[p]
+        elif a in ("an", "ft"):  # 鞋：底贴着地，孩子的脚比照身高缩的大一点
+            p = "an_" + sd
+            M[i] = np.diag([k * 1.14, jb[p][1] / ja[p][1], k * 1.14])
+            at[i] = ja[p], jb[p]
         else:  # 躯干整个一起缩：左右照肩宽，上下照胯到脖子
             up = (jb["neck"][1] - jb["hips"][1]) / (ja["neck"][1] - ja["hips"][1])
             M[i] = np.diag([across * (1 + (wide - 1) * .5), up, k * wide])

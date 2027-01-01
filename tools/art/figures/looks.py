@@ -5,6 +5,7 @@ shade 是头发着色器的五个颜色；pal 是衣服每一格的颜色；weav
 from functools import partial
 
 import groom as G
+import modern as N
 import seasons as Y
 import swim as S
 import wardrobe as W
@@ -280,6 +281,36 @@ LOOKS = {
                              weave=dict(extra="knit", bottom="cord", shoes="leather")),
 }
 
+# 街坊的「现在」（2010 年以后，modern.py）：名字是 folk_<谁>_now[_季节]，没有的季节借 _now 那身，再没有就借平常的
+_SPEC = dict(slot="metal", square=2.2, tall=.0205, wire=.0011, drop=.006)
+_KID = dict(top="#3F6FB0", trim="#2E4F86", paper="#F2EFE6", accent="#E8B84A", inner="#F2EFE6", bottom="#2E4F86", metal="#B9BEC4", shoes="#E9E6DE", sole="#F2EFE6", socks="#2E4F86", ink="#2E4F86")
+for _n, _of, _wear, _pal, _weave, _more in (
+    ("man_now", "man", N.man, dict(top="#8A8F98", trim="#7C828C", inner="#F4F1EA", bottom="#4A5F82", paper="#F2EFE6", metal="#B9BEC4", shoes="#ECE8DF", sole="#F4F1EA"), dict(top="knit", trim="knit", bottom="denim"), {}),
+    ("worker_now", "worker", N.worker, dict(top="#E9962F", trim="#3A3E48", inner="#EDE8DC", paper="#DDE3E6", leather="#E9962F", ink="#23252C", bottom="#2F333D", metal="#B9BEC4", shoes="#3A3E48", sole="#E4E0D6"), dict(), dict(hat=N.helmet)),
+    ("uncle_now", "uncle", N.uncle, dict(top="#4E5A70", trim="#434E63", inner="#D8DAD6", accent="#7A8797", bottom="#33353F", metal="#B9BEC4", shoes="#3A2C26", sole="#1C1719"), dict(top="twill", trim="twill", inner="knit", bottom="wool", shoes="leather"), {}),
+    ("grandpa_now", "grandpa", N.grandpa, dict(top="#39455C", trim="#2F394D", inner="#B7A98E", leather="#5A6472", bottom="#4C4B50", shoes="#4A4C54", sole="#E4E0D6"), dict(inner="check", bottom="twill", leather="twill"), dict(hat=N.ball_cap, glasses=_SPEC)),
+    ("woman_now", "woman", N.woman, dict(top="#D9CBB0", trim="#CDBD9F", inner="#F6F3EC", bottom="#6F87A8", shoes="#F2EFE8", sole="#F6F3EC"), dict(top="knit", trim="knit", bottom="denim"), dict(taper=None)),
+    ("aunt_now", "aunt", N.aunt, dict(top="#4A7FC0", trim="#DCE4EA", inner="#EFE8DA", accent="#E3A63C", bottom="#35363F", shoes="#8E93A0", sole="#F2EFE8"), dict(accent="print", bottom="twill"), {}),
+    ("granny_now", "granny", N.granny, dict(top="#7B5C94", trim="#5E4574", inner="#D9CFDC", accent="#E6DCC4", bottom="#38363F", shoes="#3A3840", sole="#E4DDCE"), dict(inner="floral", accent="print", shoes="wool"), {}),
+    ("boy_now", "boy", None, dict(_KID), dict(), dict(child=True)),
+    ("girl_now", "girl", None, dict(_KID), dict(), dict(child=True)),
+    ("man_pupil", "man", N.pupil, dict(_KID), dict(), dict(taper=None)),  # 这两身是给孩子改小的样子，不进游戏（modern.py 的 main）
+    ("man_padded", "man", N.padded, dict(_KID), dict(), dict(taper=None)),
+    ("man_now_summer", "man", N.man_summer, dict(top="#E9E6DE", accent="#4A5F82", bottom="#5E6654", shoes="#ECE8DF", sole="#F4F1EA", socks="#F2EFE8", inner="#E9E6DE"), dict(bottom="twill"), dict(legs=(.275, .97))),
+    ("worker_now_summer", "worker", N.worker_summer, dict(top="#E9962F", trim="#3A3E48", inner="#EDE8DC", paper="#DDE3E6", leather="#E9962F", ink="#23252C", bottom="#2F333D", shoes="#3A3E48", sole="#E4E0D6"), dict(), dict(hat=N.helmet)),
+    ("uncle_now_summer", "uncle", N.uncle_summer, dict(top="#DDE0DE", trim="#DDE0DE", accent="#56708E", inner="#EFE8DA", paper="#F2EFE6", bottom="#3A3C46", shoes="#3A2C26", sole="#1C1719"), dict(top="knit", trim="knit", bottom="wool", shoes="leather"), {}),
+    ("woman_now_summer", "woman", N.woman_summer, dict(top="#CFE0EA", trim="#CFE0EA", inner="#F6F3EC", paper="#F6F3EC", bottom="#E4DBC8", shoes="#F2EFE8", sole="#F6F3EC"), dict(top="pin", trim="pin"), dict(taper=None)),
+    ("grandpa_now_summer", "grandpa", N.grandpa_summer, dict(top="#A9B7BE", trim="#4F5D6C", inner="#EFE8DA", leather="#5A6472", paper="#F2EFE6", bottom="#6A675F", shoes="#4A4C54", sole="#E4E0D6"), dict(top="knit", trim="knit", bottom="twill", leather="twill"), dict(hat=N.ball_cap, glasses=_SPEC)),
+    ("aunt_now_summer", "aunt", N.aunt_summer, dict(top="#8C6BB8", trim="#8C6BB8", accent="#E8B84A", inner="#EFE8DA", paper="#F4F1EA", bottom="#ECE8DE", shoes="#F2EFE8", sole="#F2EFE8"), dict(top="knit", trim="knit"), dict(taper=None)),
+    ("man_now_winter", "man", N.man_winter, dict(top="#3C4352", trim="#343A48", inner="#8A8F98", bottom="#3E4E6C", shoes="#ECE8DF", sole="#F4F1EA"), dict(inner="knit", bottom="denim"), {}),
+    ("woman_now_winter", "woman", N.woman_winter, dict(top="#E6DFD2", trim="#DAD1C0", inner="#F6F3EC", accent="#A7B4C2", extra="#C9B79E", bottom="#3E4E6C", shoes="#6A5444", sole="#2A211C"), dict(inner="knit", accent="knit", bottom="denim", shoes="leather"), {}),
+    ("aunt_now_winter", "aunt", N.aunt_winter, dict(top="#7A62B0", trim="#6A539E", inner="#EFE8DA", accent="#E6DCC4", bottom="#35363F", shoes="#8E93A0", sole="#F2EFE8"), dict(accent="knit", inner="knit", bottom="twill"), {}),
+    ("grandpa_now_winter", "grandpa", N.grandpa_winter, dict(top="#3A3F4A", trim="#31353F", inner="#8C7A62", leather="#5A6472", bottom="#4C4B50", shoes="#4A4C54", sole="#E4E0D6"), dict(inner="knit", bottom="twill", leather="twill"), dict(hat=N.ball_cap, glasses=_SPEC)),
+    ("boy_now_winter", "boy", None, dict(top="#E8B84A", trim="#3F6FB0", inner="#F2EFE6", bottom="#2E4F86", shoes="#E9E6DE", sole="#F2EFE6"), dict(), dict(child=True)),
+    ("girl_now_winter", "girl", None, dict(top="#B79AD0", trim="#8C6EA8", inner="#F2EFE6", accent="#E8B84A", bottom="#2E4F86", shoes="#E9E6DE", sole="#F2EFE6"), dict(), dict(child=True)),
+):
+    LOOKS["folk_" + _n] = dict(of="folk_" + _of, tex=768, fit=LOOKS["folk_" + _of]["fit"], side=2048, wear=_wear, pal=_pal, weave=_weave, **({"glasses": dict()} if _n.startswith("man_now") else {}), **_more)
+
 # 下水穿的（swim.py）：五个岁数一个版，颜色跟着人走。多半泡在水里，贴图小
 for _n, _top, _bottom, _edge in (("qing_childhood", "#2B8F86", "#2C3654", "#F2C14E"), ("qing_teen", "#1F7F78", "#232B49", "#F1ECE0"), ("qing_young", "#2E6F86", "#262C40", "#E9E2D2"), ("qing_middle", "#3B5A66", "#2B2E3A", "#B9A98A"), ("qing_old", "#4A5F6E", "#33363F", "#C9BCA0"),
                                  ("mei_childhood", "#D9485F", "#2F3A5C", "#F6E3B4"), ("mei_teen", "#C2344E", "#28304E", "#F4EEE1"), ("mei_young", "#A82F4A", "#2A2C40", "#F0DDC8"), ("mei_middle", "#8E3247", "#2F2C38", "#D9B98C"), ("mei_old", "#7E3444", "#34313C", "#D8C8AC")):
@@ -290,6 +321,6 @@ for _n, _top, _bottom, _edge in (("qing_childhood", "#2B8F86", "#2C3654", "#F2C1
 # 长裤往裤脚收（膝盖几成、裤脚几成，见 taper.py）。青年两人的裤子自己卷了边、开了阔腿，少年小满的裤脚有松紧，不收；裙子、短裤会自己跳过
 for _n, _l in LOOKS.items():
     if _n.startswith("folk_") and not _l.get("child") or _n.split("_")[1] in ("middle", "old") and not _n.endswith("_swim"):
-        _l["taper"] = (.87, .74, .012) if _n.startswith("qing_old_rich") else (.87, .74)  # 他弯着膝盖站，皮鞋跟会从裤脚里透出来
+        _l["taper"] = _l["taper"] if "taper" in _l else (.87, .74, .012) if _n.startswith("qing_old_rich") else (.87, .74)  # 他弯着膝盖站，皮鞋跟会从裤脚里透出来
 
 MEN = {"folk_man", "folk_worker", "folk_uncle", "folk_grandpa", "folk_boy"}

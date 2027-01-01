@@ -378,3 +378,21 @@ console.log("✓ 两个人的事：TA 先到了等你二十来秒 / 你先到了
   assert.ok(n > 60 && long / n < 0.12, `随便找的 ${n} 件事里有 ${long} 件要走远路`);
 }
 console.log("✓ 自己找事做先看近处：量路算上过门，隔着图的不再当近的");
+
+// 影子替对门过来搭伴的那一笔也要交出来（原来 worldShadowGo 把它扔了：长卷里有，手机上没有「你们俩一起」的提示）
+{
+  let met = 0;
+  for (let seed = 1; seed <= 40; seed++) {
+    const s = dayAt(65, 2, seed); // 棋摊下午才摆
+    put(s, "qing", spot("chess_table").at[0], STREET_Y);
+    assert.equal(G("worldAct")(s, C, "qing", "chess_table", true, "chess").error, null);
+    s.world.ready.qing = true;
+    const from = s.log.length;
+    const got = G("worldAdvance")(s, C, 0.1, { qing: true, mei: false }, null).entries;
+    const logged = s.log.slice(from).filter((e) => e.kind === "together");
+    met += logged.length;
+    for (const e of logged) assert.ok(got.includes(e), `第 ${seed} 局：「${e.text}」只进了长卷，没交给这一跳`);
+  }
+  assert.ok(met >= 5, `影子过来搭伴的局数够看（${met}）`);
+}
+console.log("✓ 影子过来搭伴的那一笔交给这一跳发出去");

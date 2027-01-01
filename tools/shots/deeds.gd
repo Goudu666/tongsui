@@ -3,7 +3,7 @@ extends SceneTree
 ##   bash native/build.sh linux && npm run server:build && node web/build.mjs --box && node tools/shots/deeds-save.mjs /tmp/a.json 20
 ##   xvfb-run -a godot --path client -s ../tools/shots/deeds.gd --resolution 1280x720 -- --save=/tmp/a.json --out=某目录 --plan=某.json
 ## plan 是一串步子：{"block": "zaoshi", "to": [x, y]} 换块；{"at": [x, y], "yaw": 度} 跳过去；{"tap": "tw_tree", "k": "deed", "id": "…"} 点那一样（id 不写就点头一样）；
-## {"sheet": "tw_tree"} 摊开单子；{"push": 1} 推一下摇杆；{"wait": 秒}；{"stage": 0 到 2} 换岁数的身子；{"shot": "名字"}
+## {"sheet": "tw_tree"} 摊开单子；{"push": 1} 推一下摇杆；{"wait": 秒}；{"clock": 几点几分，按分钟算}；{"stage": 0 到 2} 换岁数的身子；{"shot": "名字"}
 
 const Box := preload("res://scripts/net/rules_box.gd")
 const Rules := preload("res://scripts/walk/rules.gd")
@@ -17,12 +17,14 @@ class Net extends Node:
 	var whole := {}
 	var w: Node3D
 	var t := 0.0
+	var minute := 990.0
 	func _send(op: int, body: Dictionary) -> void:
 		seat.sendMsg(op, JSON.stringify(body))
 	func _process(delta: float) -> void:
 		t += delta
 		if w != null and t > 0.2:               # 报位置的活平常归 walk/city_view.gd
 			t = 0.0
+			w.clock(minute)                     # 天光平常也归它拨
 			seat.sendMsg(Op.MOVE, JSON.stringify({"c": [w.me.position.x, -w.me.position.z, w.me.position.y, w.me.face]}))
 		var got: String = seat.drain()
 		if got == "":
@@ -109,6 +111,8 @@ func _step(s: Dictionary) -> void:
 		w.me.jump(w.Map.to3(on))
 		w.me.face = atan2(to.x - w.me.position.x, to.z - w.me.position.z)
 		w.cam.snap(w.me)
+	if s.has("clock"):
+		net.minute = float(s.clock)
 	if s.has("stage"):
 		w._pick("stage", int(s.stage))
 	if s.has("wait"):

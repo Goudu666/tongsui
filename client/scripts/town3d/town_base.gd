@@ -73,6 +73,10 @@ func hollow() -> Dictionary:
 func own_wall(_w: Dictionary) -> bool:
 	return false
 
+## 连墙身子也自己搭的：搭了就答 true，底子那道砖墙不再砌。k 是第几堵
+func hang_wall(_w: Dictionary, _k: int) -> bool:
+	return false
+
 ## 这栋连大块也不要（别处已经搭了）
 func skip(_one: Dictionary) -> bool:
 	return false
@@ -263,6 +267,8 @@ func _walls() -> void:
 	var k := 0
 	for w: Dictionary in P0["墙"]:
 		k += 1
+		if hang_wall(w, k):
+			continue
 		var a: Array = w["从"]
 		if a[1] > 14.0:      # 河北边这片是青砖瓦帽，河南边是疙瘩墙
 			fence(a, w["到"], w["高"], ["oldbrick", "oldbrick", "lime"][k % 3], "tile" if float(w["高"]) > 1.9 else "flat", _wall_life.bind(float(w["高"]), k) if not own_wall(w) else Callable())

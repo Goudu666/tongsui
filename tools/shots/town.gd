@@ -38,6 +38,7 @@ func _run() -> void:
 	var t0 := Time.get_ticks_msec()
 	air.world.add_child(town)
 	air.town = town
+	town.area = str(spec.get("area", "hepan"))
 	town.build_town(str(spec.get("season", "summer")))
 	print("BUILD %d ms, %d 面" % [Time.get_ticks_msec() - t0, town.tris])
 	if OS.get_cmdline_user_args().has("--count"):
@@ -57,7 +58,7 @@ func _run() -> void:
 	if not OS.get_cmdline_user_args().has("--empty"):
 		crowd = preload("res://scripts/town3d/town_folk.gd").new()
 		air.world.add_child(crowd)
-		crowd.settle(str(spec.get("season", "summer")))
+		crowd.settle(str(spec.get("season", "summer")), town.area)
 		for i in 30:
 			for f: Node3D in crowd.people:
 				f.loop_t += 0.05

@@ -46,7 +46,10 @@ func _deck() -> void:
 		for i in int((EAST - WEST) / 0.5):      # 盲道上一道道的棱
 			bx("flat", WEST + i * 0.5 + 0.06, WEST + i * 0.5 + 0.44, 0.008, 0.013, z - 0.12, z - 0.09, WARN.darkened(0.16))
 			bx("flat", WEST + i * 0.5 + 0.06, WEST + i * 0.5 + 0.44, 0.008, 0.013, z + 0.09, z + 0.12, WARN.darkened(0.16))
+		Print.strip(self, "inlay", Vector3(WEST, 0.005, z - s * 0.42 + 0.13), Vector3(EAST, 0.005, z - s * 0.42 + 0.13), 0.26, 0.0, 0.0, Vector3.FORWARD)      # 石头拼的镶边，顺着站台一直铺到头
 		bx("bed", WEST - TUBE, EAST + TUBE, PIT, -0.06, s * EDGE - 0.02 * s, s * (EDGE - 0.06))
+	for x: float in [-13.2, 6.4]:
+		Print.flat(self, "compass", Vector3(x, 0.006, 0.0), 2.3, 2.3)
 
 
 ## 三联拱：当中一跨高，两边各一跨盖到轨道上头
@@ -89,6 +92,9 @@ func _posts() -> void:
 			cyl("enamel", Vector3(x, 0.0, z), 0.34, 0.34, SPRING, 20, MILK)
 			cyl("shiny", Vector3(x, 0.0, z), 0.365, 0.365, 0.20, 20, STEEL)
 			cyl("line", Vector3(x, 2.62, z), 0.352, 0.352, 0.16, 20)
+			Print.wrap(self, "mosaic", Vector3(x, 2.18, z), 0.344, 0.42)
+			cyl("c", Vector3(x, 2.14, z), 0.352, 0.352, 0.04, 20, Color("#c9a24a"))
+			cyl("c", Vector3(x, SPRING - 0.30, z), 0.356, 0.356, 0.05, 20, Color("#c9a24a"))
 			cyl("enamel", Vector3(x, SPRING - 0.14, z), 0.36, 0.46, 0.14, 20, MILK)
 			hit(x - 0.3, x + 0.3, 0.0, SPRING, z - 0.3, z + 0.3)
 			if i % 2 == (0 if s > 0 else 1) and i > 0 and i < DOORS:      # 柱子上竖着的站名，朝两头
@@ -112,6 +118,7 @@ func _side(s: int) -> void:
 	bx(ns("tile"), WEST, EAST, PIT, SPRING + 0.46, BACK, BACK + 0.2)
 	at(Vector3(0, 0, BACK), PI, func() -> void:
 		bx("line", -EAST, -WEST, 3.18, 3.44, 0.0, 0.03)
+		Print.strip(self, "mosaic", Vector3(-EAST, 2.80, 0.012), Vector3(-WEST, 2.80, 0.012), 0.38)
 		bx("c", -EAST, -WEST, -0.10, 0.02, 0.0, 0.10, STEEL_D)
 		for i in DOORS:
 			var x := -door_x(i)
@@ -186,7 +193,8 @@ func build_leaves() -> void:
 				bx("clear", x0, x1, 0.14, GATE_H - 0.16, z - 0.01, z + 0.01)
 				for x: float in [x0 + 0.03, x1 - 0.03]:
 					bx("c", x - 0.03, x + 0.03, 0.14, GATE_H - 0.16, z - 0.04, z + 0.04, STEEL)
-				bx("lit", door_x(i) + e * 0.20 - 0.07, door_x(i) + e * 0.20 + 0.07, 0.96, 1.10, z - 0.016, z + 0.016, WARN)
+				for f_: float in [0.0, PI]:      # 别靠门、小心脚下，两面都看得见
+					Print.part(self, "signs", 1 if e > 0 else 2, 8, 1, Vector3(door_x(i) + e * 0.22, 1.02, z + (0.016 if f_ == 0.0 else -0.016)), 0.19, 0.19, f_, 0.35)
 			var n := Node3D.new()
 			n.name = "gate_%d_%d" % [s, e]
 			add_child(n)
@@ -201,6 +209,11 @@ func _west_end() -> void:
 		bx("c", 1.3, 2.8, 0.0, 2.9, -0.12, -0.06, Color("#8fa3a0"))
 		bx("shiny", 1.45, 1.52, 1.2, 1.5, -0.06, -0.02, STEEL)
 		sign_text("设备区  非请勿入", Vector3(2.05, 2.1, -0.05), 0.0030, INK_P, 14.0)
+		Print.strip(self, "mosaic", Vector3(-EDGE, 3.55, 0.012), Vector3(EDGE, 3.55, 0.012), 0.40)
+		bx("c", -0.10, 0.68, 1.10, 2.16, 0.0, 0.04, STEEL_D)
+		Print.card(self, "notice", Vector3(0.29, 1.63, 0.045), 0.70, 0.98, 0.0, 0.25)
+		Print.part(self, "signs", 7, 8, 1, Vector3(-1.35, 2.12, 0.02), 0.26, 0.26, 0.0, 0.3)
+		Print.part(self, "signs", 0, 8, 1, Vector3(-0.80, 1.90, 0.02), 0.30, 0.30, 0.0, 0.3)
 		prop("wall_clock", Vector3(0.0, 3.1, 0.02), 0.0, 1.5)
 		prop("extinguisher", Vector3(-1.1, 0.0, 0.34), 0.3, 1.0)
 		prop("extinguisher", Vector3(-1.6, 0.0, 0.34), -0.2, 1.0)
@@ -271,7 +284,8 @@ func _info(x: float, k: int) -> void:
 				if (i + k) % 2 == 0:
 					line_map(0.0, 1.55, 0.068, 1.9)
 				else:
-					area_map(0.0, 1.55, 0.068, 1.9, 1.5))
+					Print.card(self, "area", Vector3(0.0, 1.60, 0.069), 1.98, 1.50, 0.0, 1.0)
+				Print.strip(self, "mosaic", Vector3(-1.04, 0.78, 0.070), Vector3(1.04, 0.78, 0.070), 0.06, 0.8))
 		hit(-1.2, 1.2, 0.0, 2.55, -0.1, 0.1))
 
 
@@ -283,20 +297,6 @@ func line_map(x: float, y: float, z: float, w: float) -> void:
 	bx("line_lit", x - w * 0.46, x + w * 0.46, y + 0.02, y + 0.09, z, z + 0.002)
 	for i in STOPS:
 		stops.append([sign_text("●", Vector3(x, y + 0.055, z + 0.005), 0.0030, INK_P, 14.0), sign_text("", Vector3(x, y - 0.32, z + 0.006), 0.0024, INK_P, 10.0), i, x, w, frame])
-
-
-## 站外头的图：河、两条街、几片房子。只画个意思，走近了看得出是这一带
-func area_map(x: float, y: float, z: float, w: float, h: float) -> void:
-	bx("lit", x - w * 0.5, x + w * 0.5, y - h * 0.5, y + h * 0.5, z, z + 0.002, Color("#e9e1cd"))
-	prism([Vector2(x - w * 0.5, y - h * 0.34), Vector2(x - w * 0.1, y - h * 0.20), Vector2(x + w * 0.5, y - h * 0.38), Vector2(x + w * 0.5, y - h * 0.20), Vector2(x - w * 0.1, y - h * 0.02), Vector2(x - w * 0.5, y - h * 0.16)], z + 0.002, z + 0.004, Color("#a9cfd3"), Transform3D.IDENTITY, "lit")
-	for k in 9:
-		var px := x - w * 0.46 + w * 0.19 * (k % 5)
-		var py := y + h * (0.10 + 0.20 * (k / 5)) + 0.02 * (k % 3)
-		bx("lit", px, px + w * 0.15, py, py + h * 0.14, z + 0.002, z + 0.004, [Color("#d6c3a5"), Color("#cfae9c"), Color("#c3cbb2")][k % 3])
-	bx("lit", x - w * 0.5, x + w * 0.5, y + h * 0.035, y + h * 0.075, z + 0.003, z + 0.005, Color("#fbf7ec"))
-	prism([Vector2(x - 0.07, y + 0.10), Vector2(x + 0.07, y + 0.10), Vector2(x, y + 0.02)], z + 0.006, z + 0.008, Color("#D9485F"), Transform3D.IDENTITY, "lit")
-	prism(arc(x, y + 0.14, 0.075, 0.075, 14, 0.0, TAU - 0.4), z + 0.006, z + 0.008, Color("#D9485F"), Transform3D.IDENTITY, "lit")
-	sign_text("你在这里", Vector3(x + 0.36, y + 0.14, z + 0.01), 0.0024, INK_P, 9.0)
 
 
 ## 玻璃直梯：一口亮着的玻璃井，站台当中最高的一样东西，从哪头都认得出走到哪了
@@ -333,13 +333,11 @@ func _vendor(x: float, z: float, k: int) -> void:
 	var body: Color = [Color("#c8463c"), Color("#2f6f78"), Color("#e4ddcc"), Color("#4A3546")][k % 4]
 	bx("enamel", x - 0.56, x + 0.56, 0.06, 2.34, z, z + 0.78, body)
 	bx("c", x - 0.52, x + 0.52, 0.0, 0.06, z + 0.04, z + 0.72, INK_P)
-	bx("lit", x - 0.48, x + 0.24, 0.78, 2.20, z + 0.78, z + 0.79, Color("#fdf3dc"))
-	for j in 4:
-		bx("flat", x - 0.48, x + 0.24, 0.80 + j * 0.34, 0.82 + j * 0.34, z + 0.79, z + 0.81, STEEL)
-		for i in 5:
-			var c: Color = [Color("#d9485f"), Color("#2E8B7A"), Color("#e8b23a"), Color("#4a6aa0"), Color("#8b5a3c")][(i * 2 + j * 3 + k) % 5]
-			bx("lit", x - 0.45 + i * 0.137, x - 0.35 + i * 0.137, 0.82 + j * 0.34, 1.05 + j * 0.34, z + 0.79, z + 0.80, c)
-			bx("lit", x - 0.43 + i * 0.137, x - 0.37 + i * 0.137, 1.05 + j * 0.34, 1.09 + j * 0.34, z + 0.79, z + 0.80, Color("#f6f1e6"))
+	bx("c", x - 0.52, x + 0.28, 0.74, 2.24, z + 0.78, z + 0.80, INK_P)
+	Print.part(self, "vend", k / 2, 2, 1, Vector3(x - 0.12, 1.49, z + 0.803), 0.74, 1.44, 0.0, 0.85)
+	Print.part(self, "signs", 2, 8, 1, Vector3(x + 0.40, 2.02, z + 0.784), 0.16, 0.16, 0.0, 0.4)
+	for q: float in [0.66, 0.60]:
+		bx("c", x - 0.56, x + 0.56, q, q + 0.03, z + 0.78, z + 0.786, Color("#f6f1e6"))
 	bx("c", x + 0.30, x + 0.50, 1.30, 1.72, z + 0.78, z + 0.80, INK_P)
 	bx("lit", x + 0.33, x + 0.47, 1.52, 1.68, z + 0.80, z + 0.804, Color("#8fe0cf"))
 	bx("c", x - 0.42, x + 0.20, 0.26, 0.56, z + 0.78, z + 0.79, INK_P)

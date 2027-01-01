@@ -9,6 +9,7 @@ extends "res://scripts/town3d/town_house.gd"
 const HALL := 4.5                  ## 站厅比站台高多少
 const FLOOR := preload("res://shaders/3d/metro_floor.gdshader")
 const TUNNEL := preload("res://shaders/3d/metro_tunnel.gdshader")
+const Print := preload("res://scripts/metro3d/metro_print.gd")      ## 画片总图：海报、售货机、马赛克、地上的花
 
 const INK_P := Color("#2b2a33")    ## 吊牌的底
 const MILK := Color("#efe9dc")     ## 墙板、柱子
@@ -33,6 +34,9 @@ var hits: Array = []        ## [正中, 大小, 朝哪, 前后斜多少, 矮不�
 func _metro_mats() -> void:
 	_house_mats()
 	extra_mats.merge(METRO_MATS, true)
+	var l: Array = (METRO_MATS["line"] as Array).duplicate()      # 料单合进一本书以后（town_kit.gd 的 _page），颜色得在开搭前就写对
+	l[1] = "#" + line_col.to_html(false)
+	extra_mats["line"] = l
 
 
 func _mat(key: String) -> Material:
@@ -88,6 +92,15 @@ func _hull_ok(key: String, z: float, size: Vector3) -> bool:
 ## 换一条线：只动颜色
 func recolor(col: Color) -> void:
 	line_col = col
+	if _pages.has("line"):
+		var i := int(_pages["line"])
+		var was: Vector4 = _book["book_a"][i]
+		_book["book_a"][i] = Vector4(col.r, col.g, col.b, was.w)
+		var full: PackedVector4Array = (_book["book_a"] as PackedVector4Array).duplicate()
+		full.resize(64)
+		(_mat("book") as ShaderMaterial).set_shader_parameter("book_a", full)
+	if _mats.has("print_line"):
+		(_mats["print_line"] as ShaderMaterial).set_shader_parameter("dye", col.lightened(0.16))
 	if _mats.has("line"):
 		(_mats["line"] as ShaderMaterial).set_shader_parameter("col_a", col)
 	if _mats.has("line_lit"):
@@ -146,57 +159,15 @@ func hanging(x: float, y: float, z: float, yaw: float, w: float, front: Array, b
 					sign_text(str(t[0]), Vector3(float(t[1]), 0.0, 0.082), px, INK_P if kind == "warn" else Color("#f6f1e6"), 26.0)))
 
 
-const ADS := [      ## 灯箱里的画：[底色, 大字, 小字, 哪种图]
-	["#d9485f", "河沿麻花", "刚出锅", "twist"], ["#2a4a63", "海河夜游", "每晚七点半开船", "boat"], ["#efd9a8", "旧书市集", "周末，老城厢", "books"],
-	["#2E8B7A", "来图书馆坐坐", "还书口二十四小时开着", "lamp"], ["#f2c84e", "听一段去", "相声大会，茶水另算", "fan"], ["#4A3546", "放风筝喽", "三月河边见", "kite"],
-]
-
-## 灯箱：脸朝 +Z，中心在 (x, y)，第 n 张画
+## 灯箱：脸朝 +Z，中心在 (x, y)，第 n 张画（画片总图的 poster，一共六张）。铝框子一圈凸边，四角螺丝
 func lightbox(x: float, y: float, z: float, n: int, w := 2.7, h := 1.5) -> void:
-	var ad: Array = ADS[posmod(n, ADS.size())]
-	var bg := Color(str(ad[0]))
-	var pale := Color("#f6efe0")
-	var ink := pale if bg.get_luminance() < 0.55 else INK_P
-	bx("c", x - w * 0.5 - 0.07, x + w * 0.5 + 0.07, y - h * 0.5 - 0.07, y + h * 0.5 + 0.07, z, z + 0.07, STEEL_D)
-	bx("lit", x - w * 0.5, x + w * 0.5, y - h * 0.5, y + h * 0.5, z + 0.07, z + 0.078, bg)
-	var cx := x - w * 0.27
-	var d := z + 0.080
-	var disc := func(px: float, py: float, r0: float, col: Color, lift := 0.0) -> void:
-		prism(arc(px, py, r0, r0, 20, 0.0, TAU - 0.3), d + lift, d + lift + 0.002, col, Transform3D.IDENTITY, "lit")
-	match str(ad[3]):
-		"twist":
-			for k in 3:
-				for j in 7:
-					var u := (j - 3) * 0.105
-					r(Vector3(cx + u, y + (k - 1) * 0.30, d + 0.002 + 0.001 * (j % 2)), Vector3(0.17, 0.085, 0.002), 0.0, 0.0, 0.9 if j % 2 else -0.9, Color("#e9a63c") if j % 2 else Color("#c97f2a"), "lit")
-		"boat":
-			disc.call(cx + 0.25, y + 0.38, 0.17, Color("#f3dc9a"))
-			prism([Vector2(cx - 0.52, y - 0.12), Vector2(cx + 0.52, y - 0.12), Vector2(cx + 0.36, y - 0.36), Vector2(cx - 0.40, y - 0.36)], d, d + 0.002, pale, Transform3D.IDENTITY, "lit")
-			bx("lit", cx - 0.3, cx + 0.3, y - 0.12, y + 0.10, d, d + 0.002, Color("#d9485f"))
-			for k in 4:
-				bx("lit", cx - 0.24 + k * 0.14, cx - 0.15 + k * 0.14, y - 0.06, y + 0.04, d + 0.002, d + 0.004, Color("#ffd98a"))
-			for k in 3:
-				bx("lit", cx - 0.55 + 0.1 * k, cx + 0.45 + 0.1 * k, y - 0.46 - 0.08 * k, y - 0.43 - 0.08 * k, d, d + 0.002, Color("#6f9fb0"))
-		"books":
-			for k in 7:
-				var hh := 0.52 + 0.16 * ((k * 3) % 4) / 3.0
-				bx("lit", cx - 0.52 + k * 0.15, cx - 0.40 + k * 0.15, y - 0.42, y - 0.42 + hh, d, d + 0.002, [Color("#a8443c"), Color("#2E8B7A"), Color("#4A3546"), Color("#c98a3a"), Color("#3f6a86")][k % 5])
-		"lamp":
-			prism([Vector2(cx - 0.34, y + 0.02), Vector2(cx + 0.34, y + 0.02), Vector2(cx + 0.18, y + 0.38), Vector2(cx - 0.18, y + 0.38)], d, d + 0.002, Color("#f2c84e"), Transform3D.IDENTITY, "lit")
-			bx("lit", cx - 0.03, cx + 0.03, y - 0.44, y + 0.02, d, d + 0.002, pale)
-			bx("lit", cx - 0.24, cx + 0.24, y - 0.50, y - 0.44, d, d + 0.002, pale)
-		"fan":
-			for k in 9:
-				var a := lerpf(0.25, PI - 0.25, k / 8.0)
-				prism([Vector2(cx, y - 0.42), Vector2(cx + cos(a - 0.14) * 0.72, y - 0.42 + sin(a - 0.14) * 0.72), Vector2(cx + cos(a + 0.14) * 0.72, y - 0.42 + sin(a + 0.14) * 0.72)], d, d + 0.002, pale if k % 2 else Color("#d9485f"), Transform3D.IDENTITY, "lit")
-			disc.call(cx, y - 0.42, 0.10, INK_P, 0.003)
-		"kite":
-			prism([Vector2(cx, y + 0.48), Vector2(cx + 0.34, y + 0.10), Vector2(cx, y - 0.16), Vector2(cx - 0.34, y + 0.10)], d, d + 0.002, Color("#d9485f"), Transform3D.IDENTITY, "lit")
-			prism([Vector2(cx, y + 0.48), Vector2(cx + 0.34, y + 0.10), Vector2(cx, y + 0.10)], d + 0.002, d + 0.004, Color("#2E8B7A"), Transform3D.IDENTITY, "lit")
-			for k in 5:
-				disc.call(cx + 0.08 * sin(k * 1.3), y - 0.24 - 0.07 * k, 0.025, Color("#f2c84e"))
-	sign_text(str(ad[1]), Vector3(x + w * 0.20, y + 0.16, d + 0.006), 0.0062 * w / 2.7, ink, 24.0)
-	sign_text(str(ad[2]), Vector3(x + w * 0.20, y - 0.26, d + 0.006), 0.0030 * w / 2.7, ink, 16.0)
+	var hw := w * 0.5
+	var hh := h * 0.5
+	bx("c", x - hw - 0.08, x + hw + 0.08, y - hh - 0.08, y + hh + 0.08, z, z + 0.06, STEEL_D)
+	for s: float in [-1.0, 1.0]:
+		bx("c", x - hw - 0.08, x + hw + 0.08, y + s * (hh + 0.05) - 0.03, y + s * (hh + 0.05) + 0.03, z + 0.06, z + 0.10, STEEL)
+		bx("c", x + s * (hw + 0.05) - 0.03, x + s * (hw + 0.05) + 0.03, y - hh - 0.02, y + hh + 0.02, z + 0.06, z + 0.10, STEEL)
+	Print.part(self, "poster", n, 3, 2, Vector3(x, y, z + 0.066), w, h, 0.0, 1.0)
 
 
 const CEIL_LIT := Color("#efe5d6")

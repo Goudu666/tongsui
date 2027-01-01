@@ -1527,26 +1527,23 @@ DRAW = {
 }
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default=str(ROOT / "client/art3d/trim/trim.png"))
-    ap.add_argument("--peek")
-    a = ap.parse_args()
-    s = cairo.ImageSurface(cairo.FORMAT_ARGB32, N * SS, NH * SS)
+def render(cut, draw, w, h, out, peek=None):
+    """把 cut 里的每一格用 draw 画出来，存成一张带透明的图"""
+    s = cairo.ImageSurface(cairo.FORMAT_ARGB32, w * SS, h * SS)
     c = cairo.Context(s)
     c.scale(SS, SS)
-    for name, (x, y, w, h) in CUT.items():
+    for name, (x, y, cw, ch) in cut.items():
         c.save()
-        c.rectangle(x, y, w, h); c.clip()
+        c.rectangle(x, y, cw, ch); c.clip()
         c.translate(x, y)
-        DRAW[name](Pen(c, w, h))
+        draw[name](Pen(c, cw, ch))
         c.restore()
-    px = np.ndarray((NH * SS, N * SS, 4), np.uint8, s.get_data()).astype(np.float32)
+    px = np.ndarray((h * SS, w * SS, 4), np.uint8, s.get_data()).astype(np.float32)
     al = px[..., 3:] / 255.0
     col = np.where(al > 0.004, px[..., 2::-1] / np.maximum(al, 0.004), 0.0)
     # 透空的地方颜色往外糊开：不然缩小以后花边镶一圈黑
     im = np.concatenate([col, al * 255.0], axis=2)
-    im = im.reshape(NH, SS, N, SS, 4)
+    im = im.reshape(h, SS, w, SS, 4)
     wt = im[..., 3:] / 255.0
     rgb_ = (im[..., :3] * wt).sum((1, 3)) / np.maximum(wt.sum((1, 3)), 1e-4)
     alpha = im[..., 3].mean((1, 3))
@@ -1558,14 +1555,22 @@ def main():
             k2 += np.roll(known, (dy, dx), (0, 1)); f2 += np.roll(fill, (dy, dx), (0, 1))
         new = np.where(known > 0, fill, f2 / np.maximum(k2, 1e-4))
         known, fill = np.where((known > 0) | (k2 > 0), 1.0, 0.0), new
-    out = np.concatenate([np.clip(fill, 0, 255), alpha[..., None]], axis=2).round().astype(np.uint8)
-    img = Image.fromarray(out, "RGBA")
-    Path(a.out).parent.mkdir(parents=True, exist_ok=True)
-    img.save(a.out, optimize=True)
-    if a.peek:
-        bg = Image.new("RGBA", img.size, "#8fa6b0"); bg.alpha_composite(img); bg.convert("RGB").save(a.peek)
-    print(a.out, Path(a.out).stat().st_size // 1024, "KB")
-    print("const CUT := {" + ", ".join('"%s": Rect2(%d, %d, %d, %d)' % (k, *v) for k, v in CUT.items()) + "}")
+    flat = np.concatenate([np.clip(fill, 0, 255), alpha[..., None]], axis=2).round().astype(np.uint8)
+    img = Image.fromarray(flat, "RGBA")
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    img.save(out, optimize=True)
+    if peek:
+        bg = Image.new("RGBA", img.size, "#8fa6b0"); bg.alpha_composite(img); bg.convert("RGB").save(peek)
+    print(out, Path(out).stat().st_size // 1024, "KB")
+    print("const CUT := {" + ", ".join('"%s": Rect2(%d, %d, %d, %d)' % (k, *v) for k, v in cut.items()) + "}")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default=str(ROOT / "client/art3d/trim/trim.png"))
+    ap.add_argument("--peek")
+    a = ap.parse_args()
+    render(CUT, DRAW, N, NH, a.out, a.peek)
 
 
 if __name__ == "__main__":

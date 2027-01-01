@@ -156,13 +156,22 @@ func roll(t: float, pace := 1.35) -> void:
 func _box_room() -> void:
 	bx("floor_h", TOP, FAR, -0.06, 0.0, -WIDE, WIDE)
 	hit(TOP, FAR, -0.4, 0.0, -WIDE, WIDE)
+	# 地上：当中一朵大圆花，靠墙一圈石头拼的镶边
+	Print.flat(self, "compass", Vector3(TOP + 15.8, 0.008, 0.4), 4.2, 4.2, PI * 0.5)
+	var bw := WIDE - 0.75
+	for s: float in [-1.0, 1.0]:
+		Print.strip(self, "inlay", Vector3(TOP + 0.6, 0.0045, s * bw + 0.16), Vector3(FAR - 0.6, 0.0045, s * bw + 0.16), 0.32, 0.0, 0.0, Vector3.FORWARD)
+	Print.strip(self, "inlay", Vector3(FAR - 0.92, 0.004, -bw), Vector3(FAR - 0.92, 0.004, bw), 0.32, 0.0, 0.0, Vector3.RIGHT)
 	# 西墙：楼梯口两边
 	at(Vector3(TOP, 0, 0), PI * 0.5, func() -> void:
 		for s: float in [-1.0, 1.0]:
 			var a := s * 4.0
 			var c := s * WIDE
 			bx(ns("redtile"), minf(a, c), maxf(a, c), 0.0, ROOF, -0.2, 0.0)
-			hit(a, c, 0.0, ROOF, -0.4, 0.0))
+			hit(a, c, 0.0, ROOF, -0.4, 0.0)
+			# 一边一张画：有轨电车、市区图，木头框
+			bx("c", s * 6.9 - 1.86, s * 6.9 + 1.86, 0.72, 3.48, 0.0, 0.05, Color("#6b3f2c"))
+			Print.card(self, "tram" if s < 0 else "area", Vector3(s * 6.9, 2.10, 0.056), 3.56, 2.60, 0.0, 0.45))
 	# 楼梯口的栏板：扶梯两侧到墙
 	# 南北墙：一边留便利店，两边留通道口
 	for s: int in [-1, 1]:
@@ -173,6 +182,7 @@ func _box_room() -> void:
 				holes.append(Rect2(-(TOP + 15.2), 0.0, 6.4, 2.9))
 			wall(ns("panel"), minf(TOP * flip, FAR * flip), maxf(TOP * flip, FAR * flip), 0.0, ROOF, -WIDE, 0.2, holes)
 			bx("line", minf(TOP * flip, FAR * flip), maxf(TOP * flip, FAR * flip), 3.34, 3.52, -WIDE, -WIDE + 0.03)
+			Print.strip(self, "mosaic", Vector3(minf(TOP * flip, FAR * flip), 3.10, -WIDE + 0.012), Vector3(maxf(TOP * flip, FAR * flip), 3.10, -WIDE + 0.012), 0.24)
 			for h: Array in _free_runs(TOP, FAR, [[WAY[0], WAY[1]]] + ([[TOP + 8.8, TOP + 15.2]] if s > 0 else [])):
 				hit(float(h[0]) * flip, float(h[1]) * flip, 0.0, ROOF, -WIDE - 0.4, -WIDE)
 				bx("c", minf(float(h[0]) * flip, float(h[1]) * flip), maxf(float(h[0]) * flip, float(h[1]) * flip), 0.0, 0.16, -WIDE, -WIDE + 0.04, STEEL_D))
@@ -205,6 +215,11 @@ func _box_room() -> void:
 			bx("line", x - 0.435, x + 0.435, 2.72, 2.88, z - 0.435, z + 0.435)
 			bx("shiny", x - 0.44, x + 0.44, 0.0, 0.18, z - 0.44, z + 0.44, STEEL)
 			hit(x - 0.42, x + 0.42, 0.0, ROOF, z - 0.42, z + 0.42)
+			for i in 4:
+				at(Vector3(x, 0, z), PI * 0.5 * i, func() -> void:
+					Print.strip(self, "mosaic", Vector3(-0.42, 2.30, 0.424), Vector3(0.42, 2.30, 0.424), 0.42, 0.0, 0.84 * 8.0)
+					bx("c", -0.43, 0.43, 2.26, 2.30, 0.42, 0.432, Color("#c9a24a"))
+					bx("c", -0.43, 0.43, ROOF - 0.30, ROOF - 0.25, 0.42, 0.435, Color("#c9a24a")))
 
 
 const LINES := [TOP + 3.2, TOP + 9.0, TOP + 14.8, TOP + 20.4]
@@ -294,6 +309,7 @@ func _booth(x: float) -> void:
 				bx("c", -ww * 0.5, ww * 0.5, 2.55, 2.95, -0.10, 0.06, INK_P)
 				if i % 2 == 0:
 					bx("c", -ww * 0.5 - 0.1, ww * 0.5 + 0.1, 1.08, 1.14, -0.30, 0.22, Color("#8f6a49"))
+					Print.part(self, "signs", 6, 8, 1, Vector3(-0.95, 2.75, 0.066), 0.30, 0.30, 0.0, 1.0)
 					sign_text("客服中心", Vector3(0, 2.75, 0.068), 0.0046, Color("#f6f1e6"), 26.0))
 		for a: float in [-w, w]:
 			for c: float in [-1.4, 1.4]:
@@ -316,12 +332,14 @@ func _machines() -> void:
 			bx("line", x - 0.62, x + 0.62, 2.18, 2.45, 0.62, 0.63)
 			sign_text("自动售票", Vector3(x, 2.31, 0.636), 0.0030, Color("#f6f1e6"), 16.0)
 			bx("c", x - 0.48, x + 0.48, 1.24, 2.02, 0.62, 0.64, INK_P)
-			bx("lit", x - 0.44, x + 0.44, 1.28, 1.98, 0.64, 0.645, Color("#e9f2ee"))
-			bx("line_lit", x - 0.38, x + 0.38, 1.60, 1.64, 0.645, 0.65)
-			for k in 5:
-				bx("lit", x - 0.38 + k * 0.17, x - 0.30 + k * 0.17, 1.58, 1.66, 0.65, 0.654, INK_P)
-			for k in 4:
-				bx("lit", x - 0.38 + k * 0.20, x - 0.22 + k * 0.20, 1.34, 1.48, 0.645, 0.65, WARN if k == (i % 4) else Color("#bcd6cf"))
+			Print.card(self, "screen", Vector3(x, 1.63, 0.645), 0.90, 0.72, 0.0, 1.0)
+			bx("c", x - 0.44, x - 0.06, 0.98, 1.10, 0.62, 0.65, INK_P)
+			for k in 8:
+				bx("c", x - 0.42 + (k % 4) * 0.09, x - 0.35 + (k % 4) * 0.09, 1.045 - 0.045 * (k / 4), 1.08 - 0.045 * (k / 4), 0.65, 0.656, Color("#e9ebe6"))
+			bx("lit", x + 0.16, x + 0.34, 1.02, 1.05, 0.68, 0.684, Color("#5fe0b0"))
+			for s: float in [-1.0, 1.0]:
+				bx("c", x + s * 0.60 - 0.02, x + s * 0.60 + 0.02, 0.10, 2.18, 0.62, 0.64, Color("#b9bec1"))
+			Print.part(self, "signs", 6, 8, 1, Vector3(x, 0.32, 0.626), 0.20, 0.20, 0.0, 0.3)
 			bx("c", x - 0.30, x + 0.30, 0.52, 0.78, 0.62, 0.64, INK_P)
 			bx("c", x + 0.10, x + 0.40, 0.98, 1.10, 0.62, 0.68, STEEL_D)
 		for i in 5:      # 排队的带子
@@ -365,9 +383,7 @@ func _check() -> void:
 		# 看屏的桌子
 		bx("c", -0.4, 0.9, 0.0, 1.0, 1.15, 1.75, Color("#8f6a49"))
 		bx("c", 0.0, 0.62, 1.05, 1.48, 1.42, 1.47, INK_P)
-		bx("lit", 0.03, 0.59, 1.09, 1.45, 1.47, 1.476, Color("#7fb3a8"))
-		for k in 3:
-			r(Vector3(0.18 + k * 0.13, 1.25 + 0.03 * (k % 2), 1.48), Vector3(0.11, 0.16, 0.004), 0.0, 0.0, 0.2 * k, [Color("#e08a4a"), Color("#4a7fb0"), Color("#9fce7a")][k], "lit")
+		Print.card(self, "xray", Vector3(0.31, 1.27, 1.476), 0.56, 0.36, 0.0, 1.0)
 		hit(-0.4, 0.9, 0.0, 1.0, 1.15, 1.75, true))
 
 
@@ -389,6 +405,7 @@ func _shop() -> void:
 			bx("lit", -w + 0.3, w - 0.3, 2.84, 2.90, z - 0.08, z + 0.08, LAMPC)
 		# 门头
 		bx("line", -w - 0.1, w + 0.1, 2.9, 3.34, 0.0, 0.16)
+		Print.part(self, "signs", 3, 8, 1, Vector3(-2.72, 3.12, 0.166), 0.30, 0.30, 0.0, 1.0)
 		sign_text("津津便利", Vector3(-1.4, 3.12, 0.168), 0.0058, Color("#f6f1e6"), 40.0)
 		sign_text("早六点到末班车", Vector3(1.5, 3.12, 0.168), 0.0030, Color("#f6f1e6"), 18.0)
 		for i in 9:
@@ -397,10 +414,7 @@ func _shop() -> void:
 		_shelf_goods(-w + 0.1, w - 2.1, 0.2, 2.1, -deep + 0.02)
 		bx("c", w - 1.95, w - 0.1, 0.0, 2.2, -deep, -deep + 0.62, INK_P)
 		for k in 2:
-			bx("lit", w - 1.88 + k * 0.92, w - 1.06 + k * 0.92, 0.3, 2.1, -deep + 0.62, -deep + 0.625, Color("#dff0ee"))
-			for j in 4:
-				for i in 5:
-					bx("lit", w - 1.84 + k * 0.92 + i * 0.155, w - 1.73 + k * 0.92 + i * 0.155, 0.36 + j * 0.44, 0.66 + j * 0.44, -deep + 0.625, -deep + 0.63, [Color("#D9485F"), Color("#e8b23a"), Color("#2E8B7A"), Color("#4a6aa0"), Color("#b9763c")][(i + j * 2 + k) % 5])
+			Print.card(self, "fridge", Vector3(w - 1.47 + k * 0.92, 1.2, -deep + 0.625), 0.84, 1.86, 0.0, 1.0)
 			bx("c", w - 1.90 + k * 0.92, w - 1.86 + k * 0.92, 0.2, 2.15, -deep + 0.62, -deep + 0.68, STEEL)
 		bx("c", -w + 0.05, -0.5, 0.0, 1.06, -1.05, -0.45, Color("#c9a06a"))
 		bx("enamel", -w, -0.4, 1.06, 1.12, -1.12, -0.38, MILK)
@@ -416,30 +430,27 @@ func _shop() -> void:
 		for j in 3:
 			bx("enamel", 0.9, 2.5, 0.40 + j * 0.36, 0.43 + j * 0.36, -1.22 + j * 0.05, -0.68 - j * 0.05, MILK)
 			for s: float in [-1.0, 1.0]:
-				for i in 7:
-					var g: Color = GOODS_[(i * 3 + j * 5 + int(s)) % GOODS_.size()]
-					bx("flat", 0.96 + i * 0.22, 1.13 + i * 0.22, 0.43 + j * 0.36, 0.66 + j * 0.36, -0.95 + s * (0.20 - j * 0.05) - 0.05, -0.95 + s * (0.20 - j * 0.05) + 0.05, g)
+				var zz := -0.95 + s * (0.24 - j * 0.05)
+				bx("flat", 0.94, 2.46, 0.43 + j * 0.36, 0.64 + j * 0.36, minf(zz, zz - s * 0.10), maxf(zz, zz - s * 0.10), Color("#a98a6c"))
+				Print.card(self, "goods", Vector3(1.7, 0.57 + j * 0.36, zz + s * 0.006), 1.56, 0.32, 0.0 if s > 0 else PI, 0.55)
 		hit(0.9, 2.5, 0.0, 1.3, -1.2, -0.7, true)
 		_add_lamp(Vector3(0, 2.4, 0.9), Color(1.0, 0.88, 0.68), 5.2, 0.9, 0.9))
 
 
-const GOODS_: Array[Color] = [Color("#c9473c"), Color("#e2b33c"), Color("#3f7d68"), Color("#e9e1cf"), Color("#4a6aa0"), Color("#d77a3a"), Color("#8b3c6b"), Color("#f0d070")]
-
+## 靠墙的货架：一层一条画片，前头一道搁板边
 func _shelf_goods(x0: float, x1: float, y0: float, y1: float, z: float) -> void:
 	var y := y0
+	var n := maxi(1, roundi((x1 - x0) / 1.9))
+	var j := 0
+	bx("c", x0, x1, y0, y1 + 0.28, z, z + 0.20, Color("#6d5646"))
 	while y < y1:
-		bx("enamel", x0, x1, y, y + 0.03, z, z + 0.34, MILK)
-		var x := x0 + 0.04
-		while x < x1 - 0.16:
-			var w := _rng.randf_range(0.10, 0.19)
-			var h := _rng.randf_range(0.20, 0.34)
-			var c: Color = GOODS_[_rng.randi() % GOODS_.size()]
-			for k in 1 + _rng.randi() % 3:
-				if x < x1 - 0.16:
-					bx("flat", x, x + w, y + 0.03, y + 0.03 + h, z + 0.05, z + 0.30, c)
-					bx("flat", x + 0.012, x + w - 0.012, y + 0.03 + h * 0.4, y + 0.03 + h * 0.7, z + 0.30, z + 0.304, Color("#f3ecda"))
-				x += w + 0.014
+		bx("enamel", x0, x1, y - 0.03, y, z, z + 0.36, MILK)
+		var m := n + j % 2      # 隔一层错开，不一列一列对着
+		for i in m:
+			var w := (x1 - x0) / m
+			Print.card(self, "goods", Vector3(x0 + (i + 0.5) * w, y + 0.215, z + 0.30), w, 0.43, 0.0, 0.75, [Color.WHITE, Color(1.0, 0.94, 0.90), Color(0.92, 0.98, 1.0)][(i + j * 2) % 3])
 		y += 0.47
+		j += 1
 
 
 # ---------------------------------------------------------------- 东墙的壁画、零碎
@@ -522,7 +533,8 @@ func _passage(s: int) -> void:
 		hit(wx + (0.0 if e > 0 else -0.4), wx + (0.4 if e > 0 else 0.0), 0.0, RISE + 3.2, z0, z3)
 		at(Vector3(wx, 0, (z0 + z1) * 0.5), -PI * 0.5 * e, func() -> void:
 			lightbox(-1.55, 1.65, 0.0, s + 2 + int(e), 2.5, 1.45)
-			lightbox(1.55, 1.65, 0.0, s + 4 + int(e), 2.5, 1.45))
+			lightbox(1.55, 1.65, 0.0, s + 4 + int(e), 2.5, 1.45)
+			Print.strip(self, "mosaic", Vector3(-OUT * 0.5, 2.62, 0.012), Vector3(OUT * 0.5, 2.62, 0.012), 0.30))
 		rod([Vector3(wx - e * 0.10, 0.95, z1 - 0.2), Vector3(wx - e * 0.10, RISE + 0.95, z2), Vector3(wx - e * 0.10, RISE + 0.95, z2 + 0.6)], 0.035, STEEL, 6)
 	var n := 12
 	at(Vector3(cx, 0, z1), PI, func() -> void:

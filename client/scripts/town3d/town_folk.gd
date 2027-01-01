@@ -6,6 +6,7 @@ const Figure := preload("res://scripts/world3d/figure3d.gd")
 const Stage3D := preload("res://scripts/world3d/stage3d.gd")
 const NEAR := 18.0       ## 这么近才每帧动；再远隔几帧动一下
 const GONE := 30.0       ## 再远就不画
+const LIVE := ["huqin", "taiji", "dance", "water", "dig", "candy", "cheer", "garden"]      ## 这几样在 daily3d.gd 里单有一出，名单里照样写名字
 
 ## [谁, 上衣, 下衣, 在哪（平面图）, 朝哪（朝北 0、朝东 90）, 做什么, 手边的家具]
 const WHO := [
@@ -43,7 +44,7 @@ const WHO_YANGFANG := [
 	["uncle", "#F0EBDD", "#4A4440", [-37.35, -25.2], 4.0, "cook", {}],                              # 河沿饭铺掌勺
 	["worker", "#7E8468", "#4A5C86", [-54.9, -21.1], 184.0, "wash", {}],                            # 刷船
 	["grandpa", "#5E7488", "#43403C", [-44.0, -19.05], 2.0, "fish", {"seat": 0.34}],                # 钓鱼
-	["granny", "#7C5A62", "#3A3A44", [-41.0, -20.05], 176.0, "knit", {"seat": 0.60}],               # 长椅上织毛线
+	["granny", "#7C5A62", "#3A3A44", [-41.0, -19.88], 356.0, "knit", {"seat": 0.60}],               # 长椅上织毛线
 	["woman", "#C86F78", "#4A4A5E", [-24.3, -34.65], 15.0, "read", {}],                             # 旧书车跟前翻书
 	["man", "#E6E1D4", "#2F3340", [-37.95, -38.72], 170.0, "wash", {}],                              # 擦车的司机
 	["grandpa", "#6F7F8C", "#4A4440", [-43.05, -46.35], 350.0, "read", {"seat": 0.40}],             # 看门的老爷爷
@@ -118,6 +119,9 @@ func settle(season: String, area := "hepan") -> void:
 		place["yaw"] = 0.0
 		f.place = place
 		f.loop = str(w[5])
+		if f.loop in LIVE:
+			f.live = f.loop
+			f.loop = "busy"
 		f.loop_t = float(people.size()) * 0.73
 		for m: MeshInstance3D in f.find_children("*", "MeshInstance3D", true, false):      # 十六米外眼睛只有一两个点，五官这几件就不画了
 			if str(m.name) in ["lash", "brow", "iris", "white", "line"]:

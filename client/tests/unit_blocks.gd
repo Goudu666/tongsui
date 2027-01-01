@@ -14,6 +14,8 @@ const BLOCKS := {
 	"zaoshi": {"first": "菜摊", "drawn": [Vector2(-111.0, 60.0), Vector2(-50.0, 11.4), Vector2(-86.5, 52.0)], "short": [Vector2(-101.2, 41.0), Vector2(-109.1, 60.6)]},
 }
 
+const ACTS := ["", "brush", "busy", "chalk", "chess", "cook", "eat", "fish", "fix", "gaze", "hop", "kite", "knit", "read", "sing", "sit", "talk", "wash"]      ## motion3d.gd 认得的动作；写个不认得的，人就干站着
+
 var failed := 0
 
 
@@ -78,6 +80,7 @@ func _block(id: String, spec: Dictionary) -> void:
 	check(Folk.who("没有这一块").is_empty(), "没写名单的块该空着")
 	for w: Array in who:
 		var place: Dictionary = w[6]
+		check(str(w[5]) in ACTS or str(w[5]) in Folk.LIVE, "%s 的 %s 没有这个动作" % [w[0], w[5]])
 		if str(w[5]) != "cook" and not place.has("seat") and not place.has("up"):      # 坐着的、灶台后头的本来就挨着东西，台上的不在地上
 			check(not _taken(town, Map.to3(Vector2(w[3][0], w[3][1]))), "%s（%s %s）站进东西里了" % [w[0], w[5], w[3]])
 	crowd.free()

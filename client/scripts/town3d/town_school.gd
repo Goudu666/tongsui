@@ -223,6 +223,8 @@ func _flag(p: Vector3, h: float) -> void:
 
 ## 一串三角彩旗，从 a 拉到 c（引擎坐标，带高）
 func _bunting(a: Vector3, c: Vector3, sag := 0.5) -> void:
+	if era == "now" and area != "xuexiao":      # 大街上头如今干干净净，就学校还挂
+		return
 	_wire(a, c, sag)
 	var run := a.distance_to(c)
 	var n := int(run / 0.44)
@@ -357,6 +359,7 @@ func _primary_gate() -> void:
 					var y := 3.64 + sin(PI * (x + 2.7) / 5.4) * 0.62
 					bx("enamel", x - 0.34, x + 0.34, y - 0.34, y + 0.34, 0.05, 0.08, SCHOOL_RED)
 					words("河畔小学"[k], Vector3(x, y, 0.09), 0.0092, Color("#fbeecb"), 70.0))
+		era_only(["now"], func() -> void: _led(Vector3(0, 3.02, 0.10), 4.8, 0.40, "欢迎小朋友　上课了慢慢走　红领巾戴好了吗", 0.0066))
 		prism([Vector2(0, 0.42), Vector2(-0.12, 0.14), Vector2(-0.42, 0.13), Vector2(-0.18, -0.06), Vector2(-0.26, -0.36), Vector2(0, -0.18), Vector2(0.26, -0.36), Vector2(0.18, -0.06), Vector2(0.42, 0.13), Vector2(0.12, 0.14)], -0.05, 0.05, Color("#e0382e"), Transform3D(Basis(), Vector3(0, 4.98, 0)))
 		_add_lamp(Vector3(0, 3.0, 1.0), Color(1.0, 0.76, 0.46), 9.0, 1.3)
 		bx("enamel", 2.52, 3.08, 0.8, 2.7, 0.32, 0.35, Color("#f4f1e6"))      # 竖牌

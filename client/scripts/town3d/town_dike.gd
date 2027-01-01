@@ -142,7 +142,7 @@ func _flower_rows() -> void:
 				bc("c", (a + c) * 0.5 + Vector3(0, 0.06, 0), Vector3(a.distance_to(c), 0.14, 0.09), atan2(-(c - a).z, (c - a).x), 0.0, CAP)
 				at((a + c) * 0.5, atan2(-(c - a).z, (c - a).x), func() -> void:
 					var d := 0.9 if float(q[2]) < 0.0 else 0.75
-					solid(-a.distance_to(c) * 0.5, a.distance_to(c) * 0.5, 0.0 if float(q[2]) < 0.0 else -d, d if float(q[2]) < 0.0 else 0.0, 0.5))
+					solid(-a.distance_to(c) * 0.5, a.distance_to(c) * 0.5, -d if float(q[2]) < 0.0 else 0.0, 0.0 if float(q[2]) < 0.0 else d, 0.5))      # 从东往西搭，+z 是河那边：挡的是花，不是路
 				x = x1)
 
 

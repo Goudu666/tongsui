@@ -61,16 +61,24 @@ vec4 sprig(vec2 q) {
 	return hit;
 }
 
+// 四面走的时候镜头会钻进柳条、藤里头：离镜头两米六以内，叶片往自己的正中收小，到七十厘米就没了。
+// 收小的边还是叶子的边，不用点阵去淡（手机上像马赛克）
+float shy(float d) { return roam() ? smoothstep(0.7, 2.6, d) : 1.0; }
+
 void fragment() {
 	float rnd = 0.5;
 	vec4 lf = vec4(0.0);
+	float near = IN_SHADOW_PASS ? 1.0 : shy(length(VERTEX));
 	if (IN_SHADOW_PASS) {
 		// 树影是一团一团的圆边，不是一地碎叶子
 		if (card > 0.5 && length(UV - vec2(2.5, 0.5)) > 0.46) discard;
 	} else if (card > 0.5) {
-		lf = sprig(UV - vec2(2.5, 0.5));
+		if (near < 0.04) discard;
+		lf = sprig((UV - vec2(2.5, 0.5)) / near);
 		if (lf.x < 0.5) discard;
 		rnd = COLOR.r;
+	} else if (near < 1.0 && noise(wpos * 7.0) * 0.96 > near) {
+		discard;      // 芯子、灌木：从里往外开窟窿，窟窿越来越大
 	} else if (dot(NORMAL, VIEW) < (distant ? 0.5 : 0.34) * noise(wpos * (distant ? vec3(2.0) : vec3(9.0, 13.0, 9.0)))) {
 		discard;
 	}

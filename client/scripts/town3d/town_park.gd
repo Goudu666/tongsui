@@ -2,13 +2,11 @@ extends "res://scripts/town3d/town_lake.gd"
 ## 「公园和花堤」的岸上：大门、地铁口、量身高的长颈鹿、大象滑梯、月亮门、空地（拿水写字、录音机、放风筝）、墙、树、灯（docs/TOWN3D.md）。
 ## 两个门都对着湖：东门从街上进来，右手是滑梯，左手是地铁口；北门是月亮门，从花堤过来，圆洞里正好框着湖和亭子。
 
-const Mouth := preload("res://scripts/town3d/metro_mouth.gd")
 const MOUTH_AT := [-89.7, -40.6]        ## 平面图 m_gongyuan 在 (-90, -40.6)，往东让了三十厘米，立着的牌子才不进水
 const WATERED := Color(0.20, 0.19, 0.22)
 
 
 func park() -> void:
-	posted.append_array(["bus_gongyuan", "m_gongyuan", "boat_gongyuan"])
 	_park_ground()
 	_park_gate()
 	_moon_gate()
@@ -148,7 +146,7 @@ func _park_gate() -> void:
 			# 边上那间：白粉墙、六角窗、小瓦顶
 			bx("parkwall", s * 2.5, s * 3.62, 0.0, 2.55, -0.13, 0.13)
 			bx("stone", s * 2.5, s * 3.62, 0.0, 0.40, -0.17, 0.17)
-			_painted(minf(s * 2.35, s * 3.75), maxf(s * 2.35, s * 3.75), 2.58, 2.84, 0.0, 0.16, 1.0)
+			_fair_painted(minf(s * 2.35, s * 3.75), maxf(s * 2.35, s * 3.75), 2.58, 2.84, 0.0, 0.16, 1.0)
 			at(Vector3(s * 3.10, 0, 0), 0.0, func() -> void: upturned(1.60, 0.5, 2.98, 0.62, 0.46, 0.28, "glazed"))
 			solid(minf(s * 2.5, s * 3.62), maxf(s * 2.5, s * 3.62), -0.18, 0.18, 2.6)
 			for f: float in [1.0, -1.0]:
@@ -162,13 +160,13 @@ func _park_gate() -> void:
 						words("售票 五分", Vector3(0, 0.55, 0.16), 0.0034, Color("#a63f4e"), 25.0)
 					else:
 						_tracery(1))
-		_painted(-2.35, 2.35, 3.12, 3.42, 0.0, 0.15, 1.1)
-		_painted(-2.35, 2.35, 3.72, 4.02, 0.0, 0.17, 1.1)
+		_fair_painted(-2.35, 2.35, 3.12, 3.42, 0.0, 0.15, 1.1)
+		_fair_painted(-2.35, 2.35, 3.72, 4.02, 0.0, 0.17, 1.1)
 		for x: float in [-1.95, 1.95]:
 			bx("c", x - 0.35, x + 0.35, 3.42, 3.72, -0.08, 0.08, BOARD)
 		for f: float in [1.0, -1.0]:
 			at(Vector3.ZERO, 0.0 if f > 0.0 else PI, func() -> void:
-				board("河 畔 公 园", 0.0, 3.57, 2.30, 0.52, 0.17, BOARD, Color("#f0d690"), 0.0088, GOLD))
+				board("河 畔 公 园", 0.0, 3.57, 2.30, 0.52, 0.17, BOARD, Color("#f0d690"), 0.0088, FAIR_GOLD))
 		for i in 5:
 			_bracket(-2.0 + i * 1.0, 4.02, 0.0, 0.9)
 		upturned(4.9, 0.8, 4.34, 1.15, 0.72, 0.50, "glazed")
@@ -179,7 +177,7 @@ func _park_gate() -> void:
 				for k in 9:
 					var x := -s * (0.10 + k * 0.22)
 					rod([Vector3(x, 0.12, 0), Vector3(x, 2.1 + 0.18 * sin(k / 8.0 * PI), 0)], 0.014, GATE_IRON, 4)
-					ell(Vector3(x, 2.16 + 0.18 * sin(k / 8.0 * PI), 0), Vector3(0.026, 0.07, 0.026), GOLD, 5, 3)
+					ell(Vector3(x, 2.16 + 0.18 * sin(k / 8.0 * PI), 0), Vector3(0.026, 0.07, 0.026), FAIR_GOLD, 5, 3)
 				for y: float in [0.16, 0.95, 1.9]:
 					bx("c", minf(0.0, -s * 1.95), maxf(0.0, -s * 1.95), y, y + 0.05, -0.015, 0.015, GATE_IRON)
 				for k in 3:
@@ -353,7 +351,7 @@ func _elephant() -> void:
 					if k in [2, 3] and j == 1:
 						col = Color("#f2c84e")
 					quad("c", pts[j], pts[j + 1], (pts[j + 1] as Vector3) + Vector3(0, 0, 0.26), (pts[j] as Vector3) + Vector3(0, 0, 0.26), n, col)
-				rod([pts[4], (pts[4] as Vector3) + Vector3(0, -0.13, 0)], 0.02, GOLD, 4)
+				rod([pts[4], (pts[4] as Vector3) + Vector3(0, -0.13, 0)], 0.02, FAIR_GOLD, 4)
 		bx("c", -0.34, 0.34, 2.06, 2.14, -1.10, 1.30, gd)      # 背上走的一条平台
 		for s: float in [-1.0, 1.0]:
 			rod([Vector3(s * 0.40, 2.06, -1.15), Vector3(s * 0.42, 2.72, -1.10), Vector3(s * 0.42, 2.72, 0.55), Vector3(s * 0.40, 2.2, 1.1)], 0.028, Color("#d9485f"), 6)

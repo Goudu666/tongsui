@@ -2917,7 +2917,7 @@ things:
   - id: tw_flag
     name: 操场上的旗杆
     place: yard
-    at: [45.0, 50.5]
+    at: [50.2, 44.0]
     spots: [school_yard]
     does: [football, basketball, run, badminton, pingpong]
     work: [coach, teach]
@@ -2943,7 +2943,7 @@ things:
   - id: tw_bar
     name: 沙坑边的单杠
     place: yard
-    at: [51.5, 44.5]
+    at: [31.2, 42.7]
     does: [dance]
     deeds:
       - id: tn_bar_hang
@@ -3052,7 +3052,7 @@ things:
   - id: tw_mhoop
     name: 掉漆的篮球架
     place: middle_field
-    at: [99.0, 36.0]
+    at: [101.6, 36.0]
     spots: [middle_yard]
     does: [basketball, football, badminton]
     work: [coach]
@@ -5281,7 +5281,7 @@ things:
   - id: tw_rods
     name: 架着的钓竿
     place: bank_w
-    at: [-43.9, 9.6]
+    at: [-47.9, 9.6]
     spots: [river_fish]
     acts: [fish]
     deeds:

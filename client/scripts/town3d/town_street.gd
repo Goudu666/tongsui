@@ -382,7 +382,7 @@ func _block3() -> void:
 
 
 ## 单元门：开着，里头半截绿漆的楼道、信箱、往上拐的楼梯、一只灯泡
-func _entry(F: float) -> void:
+func _entry(F: float, no := "3 号楼", yard := true) -> void:
 	at(Vector3(DOOR3, 0, F), 0.0, func() -> void:
 		var bk := -3.7
 		for w: Array in [[-1.25, -1.15, bk, -0.28], [1.15, 1.25, bk, -0.28], [-1.25, 1.25, bk - 0.1, bk]]:
@@ -413,11 +413,13 @@ func _entry(F: float) -> void:
 		bx("c", -1.5, 1.5, 3.02, 3.22, 1.15, 1.18, Color("#b9ad94"))
 		bx("stone", -1.35, 1.35, 0.0, 0.10, 0.0, 0.50)
 		bx("enamel", 1.32, 1.98, 2.25, 2.60, 0.0, 0.03, Color("#2f5f9e"))
-		words("3 号楼", Vector3(1.65, 2.425, 0.04), 0.0044, Color("#f4f1e6"), 45.0)
+		words(no, Vector3(1.65, 2.425, 0.04), 0.0044, Color("#f4f1e6"), 45.0)
 		rod([Vector3(0, 3.0, 0.5), Vector3(0, 2.86, 0.6)], 0.014, IRON, 5)
 		lathe(Vector3(0, 2.72, 0.62), [[0.24, 0.0], [0.10, 0.12], [0.04, 0.17]], Color("#4f7a68"), 14)
 		ell(Vector3(0, 2.71, 0.62), Vector3(0.06, 0.07, 0.06), Color("#ffe9b8"), 8, 6, "glow")
 		halo(Vector3(0, 2.68, 0.62), 0.8, Color(1.0, 0.72, 0.38), 0.8)
+		if not yard:
+			return
 		# 黑板报、石头棋桌、停着的车、藤椅
 		_blackboard3(Vector3(-3.95, 0, 0.0))
 		prop("chess_table", Vector3(-3.9, 0, 1.5), 0.0, 1.0)
@@ -520,6 +522,15 @@ func _roof3(l: float, d: float, h: float) -> void:
 
 ## 收口：自行车铺、拐角那间平房。茶社在 town_bank.gd
 func _far_end() -> void:
+	for q: Array in [[[7.4, 27.5], [7.0, 20.4]], [[12.4, 26.0], [11.0, 19.0]]]:      # 两串红灯笼，一路引到茶社门洞
+		var a := pt(q[0], 4.5)
+		var c := pt(q[1], 4.5)
+		var line: Array = []
+		for k in 11:
+			line.append(a.lerp(c, k / 10.0) - Vector3(0, sin(PI * k / 10.0) * 0.45, 0))
+		at(Vector3.ZERO, 0.0, func() -> void: rod(line, 0.012, IRON, 3))
+		for k: int in [2, 4, 6, 8]:
+			lantern(line[k] - Vector3(0, 0.30, 0), 0.75)
 	var o := lot_of("自行车铺")
 	var F: float = o.deep * 0.5
 	at(o.at, o.yaw, func() -> void:

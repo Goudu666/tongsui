@@ -445,7 +445,7 @@ func _pavilion_on_water() -> void:
 			at(Vector3.ZERO, TAU * i / 6.0, func() -> void:
 				var w := rc * 0.5
 				at(Vector3(0, 0, ap), 0.0, func() -> void:
-					_painted(-w, w, 2.56, 2.86, 0.0, 0.15, 1.2)
+					_fair_painted(-w, w, 2.56, 2.86, 0.0, 0.15, 1.2)
 					bx("c", -w - 0.04, w + 0.04, 2.90, 3.00, -0.11, 0.11, EAVE_G)
 					_mir_box(Vector3(0, 2.75, 0), Vector3(rc, 0.34, 0.16), 0.0, Color("#3b6f74"))
 					# 挂落：枋子底下一道细花格
@@ -461,7 +461,7 @@ func _pavilion_on_water() -> void:
 					for s: float in [-1.0, 1.0]:      # 雀替
 						prism([Vector2(s * (w - 0.10), 2.22), Vector2(s * (w - 0.10), 1.96), Vector2(s * (w - 0.42), 2.22)], -0.03, 0.03, EAVE_G)
 					if i == 0:
-						board("静波亭", 0.0, 2.98, 1.02, 0.36, 0.20, BOARD, Color("#f0d690"), 0.0062, GOLD)
+						board("静波亭", 0.0, 2.98, 1.02, 0.36, 0.20, BOARD, Color("#f0d690"), 0.0062, FAIR_GOLD)
 						return
 					if i == 3:
 						return
@@ -475,8 +475,8 @@ func _pavilion_on_water() -> void:
 					_mir_box(Vector3(0, 0.5, 0.06), Vector3(rc - 0.2, 0.9, 0.1), 0.0, Color("#96352d"))
 					solid(-w, w, -0.36, 0.18, 0.9))
 				_hex_roof(3.55, 3.02, 2.55, 0.55))
-		lathe(Vector3(0, 5.50, 0), [[0.26, 0.0], [0.30, 0.08], [0.16, 0.16], [0.24, 0.34], [0.22, 0.52], [0.08, 0.66], [0.05, 0.82], [0.0, 0.90]], GOLD, 12)
-		_mir_ell(Vector3(0, 5.9, 0), Vector3(0.24, 0.45, 0.24), GOLD, 0)
+		lathe(Vector3(0, 5.50, 0), [[0.26, 0.0], [0.30, 0.08], [0.16, 0.16], [0.24, 0.34], [0.22, 0.52], [0.08, 0.66], [0.05, 0.82], [0.0, 0.90]], FAIR_GOLD, 12)
+		_mir_ell(Vector3(0, 5.9, 0), Vector3(0.24, 0.45, 0.24), FAIR_GOLD, 0)
 		# 石桌石凳，桌上一盘棋
 		lathe(Vector3.ZERO, [[0.24, 0.0], [0.17, 0.10], [0.16, 0.56], [0.50, 0.62], [0.52, 0.70], [0.0, 0.705]], Color("#b9b2a2"), 14)
 		small(func() -> void:
@@ -534,7 +534,7 @@ func _hex_roof(out: float, h: float, rise: float, lift: float) -> void:
 				_mir_quad(a, b3, c3, d, n, Color("#4f8570"))
 			if j == 0:      # 檐口的滴水、望板
 				var dn := Vector3(0, -0.11, 0)
-				quad("c", a, b2, b2 + dn, a + dn, Vector3.BACK, GOLD.darkened(0.12))
+				quad("c", a, b2, b2 + dn, a + dn, Vector3.BACK, FAIR_GOLD.darkened(0.12))
 				var ia := Vector3(a.x * 0.70, h - 0.02, a.z * 0.70)
 				var ib := Vector3(b2.x * 0.70, h - 0.02, b2.z * 0.70)
 				quad("c", a + dn, b2 + dn, ib, ia, Vector3.DOWN, Color("#7d3a30"))
@@ -566,9 +566,9 @@ func _hex_roof(out: float, h: float, rise: float, lift: float) -> void:
 		ridge.append((p.call(1.0, pow(j / 6.0, 1.3)) as Vector3) + Vector3(0, 0.06, 0))
 	var head: Vector3 = ridge[0]
 	ridge.push_front(head + Vector3(head.x, 0, head.z).normalized() * 0.16 + Vector3(0, 0.13, 0))
-	rod(ridge, 0.065, GOLD.darkened(0.08), 6)
+	rod(ridge, 0.065, FAIR_GOLD.darkened(0.08), 6)
 	for j in 2:
-		ell((ridge[1] as Vector3).lerp(ridge[3], 0.25 + 0.45 * j) + Vector3(0, 0.12, 0), Vector3(0.05, 0.10, 0.05), GOLD, 6, 4)
+		ell((ridge[1] as Vector3).lerp(ridge[3], 0.25 + 0.45 * j) + Vector3(0, 0.12, 0), Vector3(0.05, 0.10, 0.05), FAIR_GOLD, 6, 4)
 
 
 # ---------------------------------------------------------------- 曲桥

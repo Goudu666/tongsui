@@ -7,12 +7,20 @@ extends "res://scripts/town3d/town_dike.gd"
 const MINE := {
 	"hepan": ["正房", "西屋", "东屋", "倒座", "早点铺", "小卖部", "三号楼", "粮店", "裁缝铺", "修鞋铺", "自行车铺", "茶社", "理发馆", "杂货", "照相馆", "澡堂"],
 	"yangfang": ["洋房", "河沿铺子", "船工房", "书店", "汽车房", "小洋楼"],
+	"xuexiao": ["小学教学楼", "文具店", "小人书铺", "冷饮店", "家属楼", "小院正房", "租书铺", "烤红薯的", "自己的店（左）", "自己的店（右）", "游戏厅", "网吧", "小饭馆", "理发店", "琴行", "旧货店", "中学教学楼", "车棚"],
+	"zhongxin": ["电影院", "图书馆", "百货大楼", "商场", "河口饭店", "拐角洋行", "洋房"],
+	"laochang": ["老厂车间", "老厂办公楼", "筒子楼", "火车站"],
+	"dayuan": ["写字楼", "医院", "邮局", "夜市排档", "大院一号楼", "大院二号楼", "大院车库"],
 	"zaoshi": ["戏台", "酱菜铺", "鸡蛋铺", "小吃铺", "豆腐坊", "批发大棚"],
 }
 ## 里头掏空了、看得进去的铺面朝哪
 const HOLLOW := {
 	"hepan": {"早点铺": 1, "小卖部": 1, "粮店": -1, "裁缝铺": -1, "修鞋铺": -1, "自行车铺": 1, "理发馆": 1, "杂货": 1, "照相馆": 1, "澡堂": 1},
 	"yangfang": {"河沿铺子": 1, "船工房": 1, "汽车房": 1, "书店": -1},
+	"xuexiao": {"文具店": 1, "小人书铺": 1, "冷饮店": 1, "租书铺": 1, "烤红薯的": 1, "自己的店（左）": -1, "自己的店（右）": -1, "游戏厅": -1, "网吧": -1, "小饭馆": -1, "理发店": -1, "琴行": -1, "旧货店": -1, "小学教学楼": -1},
+	"zhongxin": {"电影院": -1, "图书馆": -1, "百货大楼": -1, "商场": 1, "拐角洋行": 1, "河口饭店": -1},
+	"laochang": {"老厂车间": 1, "筒子楼": -1, "火车站": -2},
+	"dayuan": {"写字楼": 1, "医院": -1, "邮局": 1, "夜市排档": 1, "大院一号楼": -1, "大院车库": 2},
 	"zaoshi": {"戏台": 1, "酱菜铺": -1, "鸡蛋铺": -1, "小吃铺": -1, "豆腐坊": -1},
 }
 
@@ -25,12 +33,28 @@ func hollow() -> Dictionary:
 
 func own_wall(w: Dictionary) -> bool:
 	match area:
-		"hepan": return absf(float(w["从"][0]) - 8.66) <= 0.01 or in_lane(w) or in_old(w) or in_bank(w)
+		"hepan": return absf(float(w["从"][0]) - 8.66) <= 0.01 or absf(float(w["从"][0]) - 10.08) < 0.01 or in_lane(w) or in_old(w) or in_bank(w)
 		"zaoshi": return absf(float(w["从"][0]) + 89.43) < 0.01 and float(w["从"][1]) > 57.0 or absf(float(w["从"][0]) + 45.73) < 0.01      # 收废品那面墙，贴着字；北河沿画着画的那面
+		"xuexiao": return in_school(w) or in_avenue(w)
+		"zhongxin": return in_square(w) or in_store(w) or in_hotel(w)
+		"laochang": return in_works(w) or in_station(w) or absf(float(w["从"][0]) - 106.35) < 0.01
+		"dayuan": return in_compound(w) or in_cross(w)
 	return false
+
+func wall_gap(w: Dictionary) -> Array:
+	if area == "laochang" and in_station(w):      # 站前广场的铁栏杆、站台的木栅栏都自己搭
+		return [0.0, 99.0]
+	if area == "dayuan":      # 医院的矮花墙自己搭；邮局的柜台嵌在街墙里
+		if float(w["高"]) < 1.5:
+			return [0.0, 99.0]
+		if absf(float(w["从"][0]) - 50.96) < 0.01 and absf(float(w["到"][0]) - 62.92) < 0.01:
+			return [1.95, 11.6]
+	return [4.35, 9.45] if area == "xuexiao" and absf(float(w["从"][0]) - 89.79) < 0.01 and absf(float(w["到"][0]) - 106.84) < 0.01 else []
 
 ## 修鞋铺东边那间小平房在门前街里一起搭了
 func skip(one: Dictionary) -> bool:
+	if area == "xuexiao":      # 茶社隔着口子，这头也细搭
+		return str(one["名"]) == "茶社"
 	return area == "hepan" and (lot(one).at as Vector3).distance_to(pt([9.2, 15.7])) < 0.5
 
 func hub() -> Vector3:
@@ -54,6 +78,20 @@ func dress() -> void:
 			lake()
 			park()
 			dike()
+		"xuexiao":
+			at(Vector3.ZERO, 0.0, school)
+			at(Vector3.ZERO, 0.0, avenue)
+		"zhongxin":
+			at(Vector3.ZERO, 0.0, square)
+			at(Vector3.ZERO, 0.0, store)
+			at(Vector3.ZERO, 0.0, hotel)
+		"laochang":
+			at(Vector3.ZERO, 0.0, works)
+			at(Vector3.ZERO, 0.0, tongzi)
+			at(Vector3.ZERO, 0.0, station)
+		"dayuan":
+			at(Vector3.ZERO, 0.0, compound)
+			at(Vector3.ZERO, 0.0, cross)
 	_mouths()
 	_mural()
 

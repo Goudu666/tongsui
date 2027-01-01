@@ -8,6 +8,7 @@ const WATERED := Color(0.20, 0.19, 0.22)
 
 
 func park() -> void:
+	posted.append_array(["bus_gongyuan", "m_gongyuan", "boat_gongyuan"])
 	_park_ground()
 	_park_gate()
 	_moon_gate()

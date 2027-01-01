@@ -49,7 +49,8 @@ crowd.walk_to(delta, 主角脚下, air.cam.global_position)        # town_folk.g
 2. 在 `town3d.gd` 里照自己的 id 填几样：`MINE` 哪几栋自己细搭，没写的先是大块；`HOLLOW` 哪几间铺面掏空了看得进去；`own_wall()` 哪几堵墙自己搭（连墙身子都换的写 `hang_wall()`）；`dress()` 里喊自己那个搭的函数。
 3. 位置从平面图拿：`lot_of("文具店")` 给正中、朝向、长、深、高；`at(位置, 朝向, 搭什么)` 换到那儿搭，+Z 是脸。走不过去的东西写一句 `solid()`。街坊添在 `town_folk.gd`。
 4. 照「怎么拍、怎么量」转一圈，单子里写 `"area": "那个 id"`。
-5. 铺好了，把 id 加进 `walk/map.gd` 的 `LAID`，通那儿的口子自己就开了。
+5. 这一块的站牌、地铁口、码头自己立了的，把站的 id（`plan.json` 的「车站」）记进 `posted`，`walk/street.gd` 看见了就不再立一根。
+6. 铺好了，把 id 加进 `walk/map.gd` 的 `LAID`，通那儿的口子自己就开了。
 
 楼、路、墙、空场按「块」挑（`town_base.gd` 的 `plan()`）：自己的全要；口子外头 24 米的路和墙也铺；框外头 46 米以内别的块的楼画个样子，更远的不画。
 

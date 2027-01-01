@@ -20,6 +20,8 @@ const SHUT := Color("#4d7a68")
 const GATE_IRON := Color("#2b3a37")
 const BARK: Array[Color] = [Color("#a89e80"), Color("#a89e80"), Color("#8f8a6e"), Color("#cfc8a8"), Color("#9a9d7e")]
 
+var posted: Array[String] = []      ## 自己立好了牌子的站（plan.json 车站的 id）：walk/street.gd 不用再立
+
 
 func _house_mats() -> void:
 	super._house_mats()
@@ -540,6 +542,7 @@ const INK_LINE := Color("#1c2a24")
 
 
 func _villa_stop() -> void:
+	posted.append_array(["bus_yangfang", "boat_yangfang"])      # 渡船那块在小码头的票亭上
 	stand(-54.0, -41.4, 0.1, 1.0, func() -> void: stop_pole("梧桐路"))
 
 

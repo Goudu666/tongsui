@@ -36,6 +36,7 @@ func fair() -> void:
 	_haw_seller()
 	_balloon_seller()
 	_elm_seat()
+	posted.append("bus_zaoshi")
 	stand(-98.6, 57.75, 0.47, -0.88, func() -> void: stop_pole("戏台"))
 	_copper_kettle()
 	_peep_show()

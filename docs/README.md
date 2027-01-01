@@ -52,6 +52,7 @@
 | [BIRTH.md](BIRTH.md) | `birth.ts` | 投胎定家境：五等人家各住各的，在公共地方碰面，认识了才上得了门 |
 | [MEET.md](MEET.md) | `content/events/{meet,born}.yaml`、`story.yaml` | 不同家境的人生和相遇：不住一处的主线怎么写、在哪儿碰上、四种住处各自的事 |
 | [CUES.md](CUES.md) | `cue.ts`、`part_city.ts`、`tools/cue-check.mjs` | 由头：一件事在哪儿、够什么条件才碰得上；做过几回、去过几回的账 |
+| [TOWN_DEEDS.md](TOWN_DEEDS.md) | `town.ts`、`content/town.yaml`、`client/scripts/walk/deeds/` | 能走的城里走到哪儿能做什么：清单怎么写，规则怎么算 |
 | [DRAMA.md](DRAMA.md) | `drama.ts`、`last.ts` | 重场戏：主线最重的几件事怎么一句一句演，小时候埋的话老了怎么收回来；先走的那个人的傍晚和早上 |
 | [WANTS.md](WANTS.md) | `arc.ts`、`secret.ts` | 一辈子的线和没告诉 TA 的事：跨几十年、隔着两个人的剧情怎么接上，瞒着的事对方看见多少 |
 | [HABIT.md](HABIT.md) | `habit.ts` | 习惯：属性过一道坎挑一个，跟一辈子，养得越久越灵 |

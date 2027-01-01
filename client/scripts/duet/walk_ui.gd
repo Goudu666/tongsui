@@ -181,7 +181,7 @@ func hits(at: Vector2) -> bool:
 ## 点地面、按 TA、点出口底下挂着的提示
 func _unhandled_input(event: InputEvent) -> void:
 	var mb := event as InputEventMouseButton
-	if mb == null or mb.button_index != MOUSE_BUTTON_LEFT:
+	if m.world == null or m.world.free_walk or mb == null or mb.button_index != MOUSE_BUTTON_LEFT:
 		return
 	if not mb.pressed:
 		if _press >= 0.0:
@@ -264,6 +264,8 @@ func word() -> String:
 func can_go() -> bool:
 	if not _clear() or on() or not _alive() or not _idle(str(m.my_role)):
 		return false
+	if m.world.free_walk:
+		return m.world.ta_far()
 	var srv := _dict(_dict(m.last_world.get("actors")).get(_them()))
 	var a = m.world.me()
 	if a == null or not srv.has("x"):
@@ -275,6 +277,11 @@ func can_go() -> bool:
 func find() -> void:
 	if not can_go():
 		return
+	if m.world.free_walk:
+		if m.focus.auto():
+			m.focus.take()
+		m.world.walk_to_ta()
+		return
 	if _seen() != null:
 		_beside()
 		return
@@ -283,7 +290,7 @@ func find() -> void:
 
 ## 直接到（"scene:…"、"zone:…"、点位的 id）。去不成（老服务器、正牵着、有事）返回 false，外面照旧一步一步走
 func go(to: String, x := INF) -> bool:
-	if not _clear() or on() or not _idle(str(m.my_role)):
+	if m.world.free_walk or not _clear() or on() or not _idle(str(m.my_role)):  # 走着玩的没有「直接到」：自己走过去
 		return false
 	_leave(to, x)
 	return true
@@ -358,7 +365,7 @@ func _process(delta: float) -> void:
 
 ## 按着的时候 TA 身上一圈，慢慢合上；没牵过的，挨着的时候头上挂一句怎么牵
 func _draw() -> void:
-	if m.world == null or not _clear() or on():
+	if m.world == null or m.world.free_walk or not _clear() or on():
 		return
 	var b := _seen()
 	if b == null or not _alive():

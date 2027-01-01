@@ -681,10 +681,12 @@ func _process(delta: float) -> void:
 	var live := on() and clear
 	if live and state.has("roam"):
 		_snap_here(delta)
-	for c in [strip, stop_key, swap_key, go_key, speeds]:
-		c.visible = live
-	swap_key.visible = live and first.open("swap")
-	speeds.visible = live and first.open("speed")
+	var town: bool = m.world.free_walk      # 能走的城里，做什么、停不停都在东西跟前点（walk/deeds/），这边只留「接着往前过」
+	go_key.visible = live
+	for c in [strip, stop_key, swap_key, speeds]:
+		c.visible = live and not town
+	swap_key.visible = swap_key.visible and first.open("swap")
+	speeds.visible = speeds.visible and first.open("speed")
 	ask_box.visible = clear and ask_box.get_child_count() > 0
 	if entry.visible:
 		_lay_entry()
@@ -702,7 +704,7 @@ func _process(delta: float) -> void:
 		_shown.position = _shown.position.lerp(_low_mid(_shown.size), minf(1.0, delta * 14.0))
 	if live:
 		_lay(delta)
-	else:
+	if not live or town:
 		for c in [making, later] + notes:
 			c.visible = false
 	_tell_next()
@@ -1037,7 +1039,7 @@ func _show_made(d: Dictionary) -> void:
 		b.add_child(pic)
 	var at := Vector2(SIDE + Kit.safe_sides(self).x, clampf(left_low() + 26.0, 0.0, size.y - BOTTOM - KEY.y - b.size.y - 24.0))
 	var from := -wide - 60.0
-	if (m.world.get_canvas_transform() * m.world.me().position).x < at.x + b.size.x + 60.0:  # 人正站在左边（一张图的头上）：卡贴到右边去，别把他盖住
+	if m.world.on_screen(m.world.me()).x < at.x + b.size.x + 60.0:  # 人正站在左边（一张图的头上）：卡贴到右边去，别把他盖住
 		at = Vector2(size.x - Kit.safe_sides(self).y - SIDE - b.size.x, minf(m.hud.them_rect().end.y + 96.0, speeds.position.y - b.size.y - 24.0))
 		from = wide + 60.0
 	b.position = at + Vector2(from, 0)

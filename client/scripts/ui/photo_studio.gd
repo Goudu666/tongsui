@@ -126,10 +126,14 @@ func _gui_input(event: InputEvent) -> void:
 	# 净屏时，点画面任何地方都能叫回快门。
 	if finder == null and not _busy and not _tray.visible and event is InputEventMouseButton and event.pressed:
 		_live.show()
+	if finder == null and not _busy and not _tray.visible and event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+		main.world.photo_turn(event.relative)
 
 
 func _toggle_zoom() -> void:
 	main.world.photo_close = not main.world.photo_close
+	if main.world.free_walk:
+		main.world.set_photo_mode(true)
 	_zoom.text = "看全景" if main.world.photo_close else "拉近点"
 
 
@@ -334,9 +338,8 @@ func _description() -> Dictionary:
 	var xs := []
 	for role in ["qing", "mei"]:
 		var a = world.actors[role]
-		var center: Vector2 = a.global_position - Vector2(0, a._height() * 0.5)
-		var on_screen: Vector2 = world.get_canvas_transform() * center
-		if a.is_visible_in_tree() and frame(size).has_point(on_screen):
+		var on_screen: Vector2 = world.on_screen(a, a._height() * 0.5)
+		if (a.is_visible_in_tree() or world.free_walk and (role == str(main.my_role) or world.city.ta.visible)) and frame(size).has_point(on_screen):
 			in_frame.append(str(main.real_names.get(role, "")))
 			xs.append(on_screen.x)
 	_swap = xs.size() == 2 and xs[0] > xs[1]

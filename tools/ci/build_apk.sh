@@ -99,11 +99,11 @@ timeout 600 godot --headless --path client -s "$ROOT/tools/ci/squeeze_textures.g
 
 step "无头冒烟测试"
 set +e
-# 灰盒子的包只装用得着的文件（export_presets.cfg 里一条条列的），漏了哪个只有从打好的包里跑才看得出来
+# 走着玩的那个包从打好的包里跑：规则、城图漏没漏装，只有这样看得出来
 smoke_run() {
   if [[ "$PRESET" == AndroidWalk ]]; then
     timeout 600 godot --headless --path client --export-pack "$PRESET" "$OUT_DIR/walk.zip" >"$OUT_DIR/pack.log" 2>&1
-    (cd "$(mktemp -d)" && timeout 120 godot --headless --main-pack "$OUT_DIR/walk.zip" --fixed-fps 10 -s "$ROOT/tools/ci/walk_smoke.gd")
+    (cd "$(mktemp -d)" && timeout 300 godot --headless --main-pack "$OUT_DIR/walk.zip" --fixed-fps 10 -s "$ROOT/tools/ci/walk_smoke.gd")
   else
     timeout 120 godot --headless --path client res://tests/smoke.tscn
   fi

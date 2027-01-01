@@ -121,7 +121,7 @@ func _process(delta: float) -> void:
 		return
 	var doing := str(me.action_label)
 	var key := "%s|%s|%s" % [str(w.scene.get("id", "")), doing, me.together]
-	if key != _key or me.walking:
+	if key != _key or w.on_foot():
 		_key = key
 		_held = 0.0
 		return
@@ -178,7 +178,7 @@ func snap(worth: int) -> void:
 	if _on_flat:
 		_snap_flat()
 		return
-	var stage: Node = main.world.stage3d
+	var stage: Node = main.world.picture()
 	var r := backdrop() if worth == PAIR_WORTH else frame()
 	var full := Vector2(SIZE) / r.size
 	_view.texture = stage.vp.get_texture()
@@ -189,17 +189,12 @@ func snap(worth: int) -> void:
 
 
 func _solid() -> bool:
-	var stage: Node = main.world.stage3d
-	return stage != null and stage.active()
+	return main.world.picture() != null
 
 
 ## TA 就在跟前（框得进一张相片）才返回
 func _near_ta() -> Node2D:
-	var me: Node2D = main.world.me()
-	var ta: Node2D = main.world.actors.get("mei" if str(main.my_role) == "qing" else "qing")
-	if me != null and ta != null and ta.visible and absf(ta.position.x - me.position.x) < 420.0 and absf(ta.position.y - me.position.y) < 40.0:
-		return ta
-	return null
+	return main.world.actors.get("mei" if str(main.my_role) == "qing" else "qing") if main.world.ta_beside() else null
 
 
 func _snap_flat() -> void:
@@ -234,11 +229,11 @@ func flat_frame() -> Rect2:
 
 ## 合影背后那一块：还是这个地方，往旁边挪开，别把街上那两个小人也照进去
 func backdrop() -> Rect2:
-	var seen := Vector2(main.world.stage3d.vp.size)
-	var box := _body(main.world.me(), seen)
+	var seen := Vector2(main.world.picture().vp.size)
+	var box := _body(main.world.me())
 	var ta := _near_ta()
 	if ta != null:
-		box = box.merge(_body(ta, seen))
+		box = box.merge(_body(ta))
 	var h := 0.4
 	var size := Vector2(h * (float(SIZE.x) / SIZE.y) * seen.y / seen.x, h)
 	var left := box.position.x > 1.0 - box.end.x
@@ -249,13 +244,12 @@ func backdrop() -> Rect2:
 ## 取景：我在画里，TA 要是就在旁边也一块儿框进来；框多高看人多高。返回的是占画面的几成（0~1）
 func frame() -> Rect2:
 	var w: Node = main.world
-	var stage: Node = w.stage3d
-	var seen := Vector2(stage.vp.size)
+	var seen := Vector2(w.picture().vp.size)
 	var me: Node2D = w.me()
-	var box := _body(me, seen)
+	var box := _body(me)
 	var ta := _near_ta()
 	if ta != null:
-		box = box.merge(_body(ta, seen))
+		box = box.merge(_body(ta))
 	var aspect := (float(SIZE.x) / SIZE.y) * seen.y / seen.x  # 都按「占画面几成」算，宽高比要换一道
 	var h := clampf(maxf(box.size.y * 1.6, (box.size.x + 0.12) / aspect), SMALLEST, TALLEST)
 	var size := Vector2(h * aspect, h)
@@ -266,9 +260,8 @@ func frame() -> Rect2:
 
 
 ## 一个人在画面上占哪一块（0~1）
-func _body(a: Node2D, seen: Vector2) -> Rect2:
-	var stage: Node = main.world.stage3d
-	var foot: Vector2 = stage.cam.unproject_position(stage.to3d(a.position)) / seen
-	var head: Vector2 = stage.cam.unproject_position(stage.to3d(a.position - Vector2(0, a._height()))) / seen
+func _body(a: Node2D) -> Rect2:
+	var foot: Vector2 = main.world.in_picture(a, 0.0)
+	var head: Vector2 = main.world.in_picture(a, 1.0)
 	var tall := maxf(foot.y - head.y, 0.05)
 	return Rect2(foot.x - tall * 0.2, head.y, tall * 0.4, tall)

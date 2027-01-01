@@ -67,7 +67,7 @@ const stripGd = (s) => s.replace(/(^|\s)#.*$/gm, "$1");
     pursuit: ["ui", "world3d"], // world3d：画从舞台上取景，画像请人到画像棚里坐着
     town3d: ["world3d"], // 能四面走的街，搭法和人物都从横版的舞台来
     ui: ["duet", "net", "world3d"],
-    walk: ["audio", "town3d", "ui", "world3d"], // 能自由走的灰盒子：人物、天、材质用 world3d 的，字和颜色用 ui 的，街上的声音用 audio/town_sound.gd；不碰 world 和 net
+    walk: ["audio", "town3d", "ui", "world", "world3d"], // 能走的城：人物、天、材质用 world3d 的，字和颜色用 ui 的，街上的声音用 audio/town_sound.gd；world 只有 city_view.gd 接在 world_view.gd 上，换掉横版的街
     world: ["net", "ui", "world3d"],
     world3d: ["ui", "world"],
   };

@@ -12,7 +12,9 @@ const FIG_SCALE := 1.3       ## 和 stage3d.gd 的 FIG_SCALE 一样：人放大�
 ## 各岁数走多快、跑多快（世界里的米每秒）；wide 牵着时两人隔多开；cam 镜头 [离地, 跟多远]（Pt.2 试拍出来的起步数，老了那份是照身高推的）
 const AGES := {
 	"childhood": {"walk": 1.75, "run": 3.6, "slow": 2.6, "wide": 0.62, "cam": [1.0, 3.4], "season": "summer", "hand": "pull"},
+	"teen": {"walk": 2.2, "run": 4.8, "slow": 3.4, "wide": 0.76, "cam": [1.55, 4.1], "season": "summer", "hand": "hold"},
 	"young": {"walk": 2.3, "run": 4.8, "slow": 3.6, "wide": 0.80, "cam": [1.75, 4.4], "season": "summer", "hand": "hold"},
+	"middle": {"walk": 2.1, "run": 4.3, "slow": 3.3, "wide": 0.80, "cam": [1.75, 4.4], "season": "summer", "hand": "hold"},
 	"old": {"walk": 1.35, "run": 2.1, "slow": 1.7, "wide": 0.70, "cam": [1.6, 3.9], "season": "summer", "hand": "arm"},
 }
 const TAKES := {"low": 1.15, "hole": 1.7, "high": 1.9, "ladder": 2.6, "stairs": 1.6}   ## 翻一回几秒
@@ -23,6 +25,7 @@ var role := "qing"
 var stage := "childhood"
 var fig: Node3D = null            ## 不要小人的时候（机器人走一千趟）是 null
 var bare := false
+var wear := ""                    ## 穿哪一身（figure3d.gd 的 season：winter、rich_summer……）；空着就照岁数
 var face := 0.0                   ## 朝哪
 var pace := 0.0                   ## 这会儿走多快
 var climbing := {}                ## {c 哪一处, fwd 从 a 到 b, t}
@@ -62,7 +65,7 @@ func grow(p_stage: String, sun_skin := []) -> void:
 		add_child(fig)
 		fig.top_level = true
 		fig.scale = Vector3.ONE * FIG_SCALE
-	fig.build(role, stage, {"season": AGES[stage].season})
+	fig.build(role, stage, {"season": wear if wear != "" else AGES[stage].season})
 	fig.air = {"season": "summer", "weather": "", "night": false, "inside": false, "energy": 70.0, "hunger": 70.0}
 	fig.mood = 0.25
 	if not sun_skin.is_empty():

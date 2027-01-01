@@ -124,6 +124,12 @@ func size_to(px: Vector2i, k := 1.0) -> void:
 	RenderingServer.directional_shadow_atlas_set_size(2048 if Stage3D.phone() else 4096, true)
 
 
+## 有别的东西把城整个盖住了（双人戏、相册）：不画，掀开了接着画
+func still(on: bool) -> void:
+	for v: SubViewport in [vp, soft, glow]:
+		v.render_target_update_mode = SubViewport.UPDATE_DISABLED if on else SubViewport.UPDATE_ALWAYS
+
+
 ## 太阳在哪边（朝太阳的方向）：六点正东，正午在南、五十八度高，下午六点落到门前街的西头，正对着街
 static func sun_at(m: float) -> Vector3:
 	var t := (m - 360.0) / 720.0                       # 0 六点，1 十八点

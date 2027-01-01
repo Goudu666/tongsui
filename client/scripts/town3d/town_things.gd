@@ -18,11 +18,6 @@ func prop(n: String, where: Vector3, yaw := 0.0, s := 1.0) -> void:
 			super.prop(n, where, yaw, s)
 
 
-## 随手一个数，跟着摆在哪儿走：同一处每回都一样，也不动别处的随机数
-func _dice(k: int) -> float:
-	return fposmod(sin(frame.origin.x * 12.9 + frame.origin.z * 78.2 + k * 37.7) * 43758.5, 1.0)
-
-
 ## 一片叶：两头尖、当中宽的扁条，六个面，哪边看都有。a 根、b2 尖，wide 半宽，往 sag 那边垂
 func blade_leaf(a: Vector3, b2: Vector3, wide: float, col: Color, key := "c") -> void:
 	var st := _tool(key)

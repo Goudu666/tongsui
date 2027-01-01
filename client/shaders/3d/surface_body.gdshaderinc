@@ -343,7 +343,7 @@ void fragment() {
 			float leafy = step(length(lf) + 0.13 * sin(atan(lf.y, lf.x) * (6.0 + floor(5.0 * hash(id + 25.0))) + pick * 9.0), 0.86);
 			vec3 stuff = mix(mix(INK, vec3(0.30, 0.44, 0.50), 0.55), mix(INK, vec3(0.34, 0.50, 0.30), 0.62), leafy);
 			float have = clamp(jar * step(0.45, pick) * step(pick, 0.85) + (pot + leafy) * step(pick, 0.55), 0.0, 1.0);
-			mirror = mix(mirror, mix(stuff, sky_in, 0.22 + 0.25 * sheen), have * 0.66 * close_w);
+			mirror = mix(mirror, mix(stuff * 0.72, sky_in, 0.08 + 0.22 * sheen), have * 0.72 * close_w);
 			vec2 fe = min(f, 1.0 - f) * vec2(1.1, 1.4);
 			mirror *= 1.0 - 0.45 * (1.0 - smoothstep(0.010, 0.050, min(fe.x, fe.y))) * close_w;
 		}

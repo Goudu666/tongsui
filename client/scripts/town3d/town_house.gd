@@ -1,6 +1,8 @@
 extends "res://scripts/town3d/town_kit.gd"
 ## 街上的零件：四面都是正脸的平房、院墙、老槐树、电线杆、各种门窗。样子写在单子里，一面墙一张单子（face 的 items）。
 
+const Trim := preload("res://scripts/town3d/town_trim.gd")      ## 花饰总图：铁花格、福字、门牌、小广告、石膏花、井盖、货架包装
+
 const HOUSE_MATS := {
 	"enamel": [0, "#ffffff", "#000000", Vector2.ONE, 0.5, 0.1, 0.0, 0.0, 0.0],      # 漆面、搪瓷：没花纹的漆活都并到这儿（town_kit._plain）
 	"shiny": [0, "#ffffff", "#000000", Vector2.ONE, 0.3, 0.0, 0.0, 0.0, 0.2],
@@ -56,6 +58,11 @@ func _house_mats() -> void:
 	_base_mats()
 	extra_mats.merge(HOUSE_MATS)
 	extra_glow.merge(HOUSE_GLOW)
+
+
+## 随手一个数，跟着摆在哪儿走：同一处每回都一样，也不动别处的随机数
+func _dice(k: int) -> float:
+	return fposmod(sin(frame.origin.x * 12.9 + frame.origin.z * 78.2 + k * 37.7) * 43758.5, 1.0)
 
 
 # ---------------------------------------------------------------- 一面墙
@@ -135,13 +142,14 @@ func _casement(cx: float, y: float, w: float, h: float, col: Color) -> void:
 	weathered("stone", x - 0.09, e + 0.09, y, -0.15, 0.085, 0.03, 0.075)
 	bit("stone", x - 0.11, e + 0.11, y + h, y + h + 0.15, 0.0, 0.035, SHELF, Color.WHITE, true)
 	bit("stone", x, e, y + h, y + h + 0.01, -0.15, 0.0, DD)
-	if _rng.randf() < 0.55 and y < 2.0:      # 几根铁条
-		var n := maxi(4, int(w / 0.17))
-		for k in n + 1:
-			var bx0 := x + 0.02 + (w - 0.04) * k / n
-			bit("metal", bx0 - 0.008, bx0 + 0.008, y, y + h, 0.0, 0.016, FF | RR | LL)
-		for yy: float in [y + 0.22, y + h - 0.22]:
-			bit("metal", x, e, yy, yy + 0.022, 0.0, 0.020, FF | UU | DD, Color.WHITE, true)
+	if _rng.randf() < 0.55 and y < 2.0:      # 护窗的铁花格：一栋楼里各家请的师傅不一样，花样也不一样
+		var n := 2 if w > 1.5 else 1
+		var which: String = ["grille_a", "grille_b", "grille_c", "grille_d"][int(_dice(int(cx * 7.0)) * 4.0)]
+		var paint: Color = [Color("#4a5a58"), Color("#4f7468"), Color("#8a5a4a"), Color("#5c6a7c")][int(_dice(int(y * 9.0) + 3) * 4.0)]
+		for k in n:
+			Trim.card(self, which, Vector3(x + w * (k + 0.5) / n, y + h * 0.5, 0.012), w / n, h, 0.0, paint)
+		bit("metal", x - 0.03, e + 0.03, y + 0.10, y + 0.125, -0.004, 0.020, SHELF, paint)
+		bit("metal", x - 0.03, e + 0.03, y + h - 0.125, y + h - 0.10, -0.004, 0.020, SHELF, paint)
 
 
 ## 一圈框：上下左右四根，只出正面和朝里的那一面
@@ -182,6 +190,12 @@ func _leaf(cx: float, w: float, h: float, col: Color, two: bool) -> void:
 		raised("enamel", a + m + 0.02, e - m - 0.02, 0.18, h * 0.37 - 0.03, z + 0.001, 0.016, 0.045, col.darkened(0.06))
 		bit("metal", a + 0.02, e - 0.02, 0.05, 0.13, z, z + 0.006, FF | UU)      # 踢脚的铁皮
 	bit("glass", x + 0.08, x + w - 0.08, h - 0.34, h - 0.08, z - 0.03, z - 0.02, FF, Color(_rng.randf(), 0.7, 0.2))    # 亮子
+	if _dice(5) < 0.45:      # 倒贴不倒贴都有：过年贴上去的福，一年褪一点
+		for l: Array in leaves:
+			Trim.card(self, "fu", Vector3((float(l[0]) + float(l[1])) * 0.5, h * 0.60, z + 0.022), 0.30, 0.30, 0.0, Color(0.96, 0.90, 0.86))
+	if _dice(7) < 0.6:
+		Trim.part(self, "plates", int(_dice(9) * 4.0), 4, Vector3(x + w + 0.27, 1.72, 0.05), 0.28, 0.28 * 0.5)
+		bit("c", x + w + 0.12, x + w + 0.42, 1.64, 1.80, 0.0, 0.046, SHELF, Color("#4a4642"))
 	var d := col.darkened(0.14)
 	bit("enamel", x, x + 0.08, 0.0, h, z - 0.06, z + 0.07, FF | RR, d, true)
 	bit("enamel", x + w - 0.08, x + w, 0.0, h, z - 0.06, z + 0.07, FF | LL, d, true)
@@ -667,8 +681,9 @@ func pylon(p: Vector3, h := 7.4, yaw := 0.0) -> void:
 		cyl("concrete", Vector3.ZERO, 0.13, 0.085, h, 10)
 		for y: float in [0.44, 1.9, 3.6]:
 			cyl("metal", Vector3(0, y, 0), 0.128 - y * 0.006, 0.128 - y * 0.006, 0.04, 10)
-		bx("paper", -0.07, 0.07, 1.3, 1.5, 0.11, 0.122)
-		bx("paper", -0.13, -0.122, 1.45, 1.62, -0.06, 0.06)
+		for k in 3:      # 杆子上一层糊一层的小广告
+			var a: float = [0.2, 2.3, 4.1][k] + 2.0 * _dice(k)
+			Trim.part(self, "flyers", int(_dice(k + 4) * 10.0), 10, Vector3(sin(a) * 0.132, 1.42 + 0.16 * (k % 2), cos(a) * 0.132), 0.17, 0.34, a)
 		bx("metal", -0.8, 0.8, h - 0.5, h - 0.42, -0.04, 0.04)
 		bx("metal", -0.5, 0.5, h - 1.1, h - 1.03, -0.04, 0.04)
 		for k in 4:

@@ -426,7 +426,7 @@ func _da_block1() -> void:
 ## 大院楼上的窗：绿框，一户一样。有的探出来一排花，有的挂着鸟笼，有的晾着毛巾
 func _da_window(x: float, y: float, k: int) -> void:
 	_zx_sash(x, y, 1.44, 1.65, DA_GREEN, 2 if k % 5 == 2 else 0)
-	bx("ivory", x - 0.86, x + 0.86, y - 0.13, y, -0.02, 0.15)
+	weathered("ivory", x - 0.88, x + 0.88, y, -0.17, 0.16, 0.03, 0.10)
 	bx("ivory", x - 0.84, x + 0.84, y + 1.65, y + 1.82, -0.02, 0.07)
 	for s: float in [-0.84, 0.72]:
 		bx("ivory", x + s, x + s + 0.12, y, y + 1.65, -0.02, 0.04)
@@ -462,8 +462,8 @@ func _da_trim(w: float, h: float) -> void:
 			bx("redbrick", x if k % 2 else (x if x < 0.0 else x + 0.14), (x + 0.36 if x < 0.0 and k % 2 else x + 0.5), 0.34 + k * 0.62, 0.34 + k * 0.62 + 0.42, 0.0, 0.07)
 	bx("ivory", -w * 0.5, w * 0.5, 3.35, 3.55, 0.0, 0.10)
 	bx("ivory", -w * 0.5 - 0.3, w * 0.5 + 0.3, h - 0.22, h + 0.04, 0.0, 0.55)
-	for k in int(w / 0.9):
-		bx("ivory", -w * 0.5 + 0.3 + k * 0.9, -w * 0.5 + 0.5 + k * 0.9, h - 0.42, h - 0.22, 0.0, 0.38)
+	bit("ivory", -w * 0.5 - 0.1, w * 0.5 + 0.1, h - 0.60, h - 0.22, 0.0, 0.24, FF | RR | LL | DD)
+	Trim.strip(self, "cornice", Vector3(-w * 0.5 - 0.1, h - 0.60, 0.246), Vector3(w * 0.5 + 0.1, h - 0.60, 0.246), 0.38, PLASTER)
 
 
 ## 一号楼正门：两根圆柱、一片平顶小阳台；门里是水磨石的厅，楼梯往两边分

@@ -147,6 +147,9 @@ func _inside(x0: float, x1: float, z: float, deep: float, h: float, dado: Color)
 	bx("c", x0, x0 + 0.02, 0.0, 1.0, back, z - 0.28, dado)
 	bx("c", x1 - 0.02, x1, 0.0, 1.0, back, z - 0.28, dado)
 	bx("concrete", x0, x1, 0.0, 0.03, back, z)
+	var tiled: String = ["floor_a", "", "floor_b", "floor_c"][int(_dice(int(x0 * 5.0 + deep * 3.0)) * 4.0)]      # 铺子里的水泥花砖
+	if tiled != "":
+		Trim.lay(self, tiled, x0 + 0.02, x1 - 0.02, back + 0.02, z - 0.02, 0.034, 0.80, Color(0.92, 0.88, 0.84))
 
 
 ## 一架子货
@@ -161,10 +164,12 @@ func _shelf(x0: float, x1: float, y0: float, y1: float, z: float, step := 0.42, 
 			var w := _rng.randf_range(0.08, 0.17)
 			var hh := _rng.randf_range(0.14, step - 0.10)
 			var c := GOODS[_rng.randi() % GOODS.size()].lerp(Color("#d8c8a8"), 0.22)
+			var kind := int(x * 97.0 + y * 31.0) & 15
 			for k in 1 + _rng.randi() % 3:
 				if x < x1 - 0.12:
 					bx("flat", x, x + w, y + 0.025, y + 0.025 + hh, z + 0.04, z + deep - 0.03, c)
-					bx("flat", x + 0.012, x + w - 0.012, y + 0.025 + hh * 0.45, y + 0.025 + hh * 0.72, z + deep - 0.03, z + deep - 0.026, Color("#f1ead8"))
+					var tall := minf(hh - 0.01, w * 1.25)      # 包装纸：酱油、茶叶、香皂……同样的挨着摆
+					Trim.part(self, "label", kind, 16, Vector3(x + w * 0.5, y + 0.03 + tall * 0.5, z + deep - 0.027), w - 0.006, tall)
 				x += w + 0.012
 		y += step
 

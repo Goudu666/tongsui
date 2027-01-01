@@ -94,6 +94,12 @@
    "peak": -3.8,
    "bytes": 16862
   },
+  "amb/bike_chain.ogg": {
+   "seconds": 5.5,
+   "lufs": -25.0,
+   "peak": -5.2,
+   "bytes": 61759
+  },
   "amb/bird_park_a.ogg": {
    "seconds": 2.48,
    "lufs": -13.9,
@@ -734,6 +740,50 @@
    "peak": -4.1,
    "bytes": 9877
   },
+  "amb/metro_door_open.ogg": {
+   "seconds": 1.6,
+   "lufs": -20.0,
+   "peak": -4.6,
+   "bytes": 16147
+  },
+  "amb/metro_door_shut.ogg": {
+   "seconds": 1.5,
+   "lufs": -20.0,
+   "peak": -4.2,
+   "bytes": 15425
+  },
+  "amb/metro_gate.ogg": {
+   "seconds": 0.77,
+   "lufs": -24.0,
+   "peak": -19.2,
+   "bytes": 8860
+  },
+  "amb/metro_hall.ogg": {
+   "seconds": 13.5,
+   "lufs": -28.0,
+   "peak": -15.3,
+   "loop": true,
+   "bytes": 126027
+  },
+  "amb/metro_in.ogg": {
+   "seconds": 11.05,
+   "lufs": -18.0,
+   "peak": -4.7,
+   "bytes": 89172
+  },
+  "amb/metro_out.ogg": {
+   "seconds": 14.977,
+   "lufs": -18.0,
+   "peak": -4.4,
+   "bytes": 121609
+  },
+  "amb/metro_ride.ogg": {
+   "seconds": 9.3,
+   "lufs": -28.0,
+   "peak": -14.2,
+   "loop": true,
+   "bytes": 88877
+  },
   "amb/monitor.ogg": {
    "seconds": 3.508,
    "lufs": -18.3,
@@ -922,6 +972,13 @@
    "peak": -13.6,
    "bytes": 18135
   },
+  "amb/popcorn_crank.ogg": {
+   "seconds": 6.15,
+   "lufs": -31.0,
+   "peak": -8.4,
+   "loop": true,
+   "bytes": 51348
+  },
   "amb/pot_boil.ogg": {
    "seconds": 5.7,
    "lufs": -28.0,
@@ -1076,6 +1133,18 @@
    "loop": true,
    "bytes": 197438
   },
+  "amb/sewing_a.ogg": {
+   "seconds": 9.1,
+   "lufs": -24.0,
+   "peak": -8.8,
+   "bytes": 91853
+  },
+  "amb/sewing_b.ogg": {
+   "seconds": 5.2,
+   "lufs": -24.0,
+   "peak": -8.0,
+   "bytes": 48107
+  },
   "amb/sheep_a.ogg": {
    "seconds": 1.5,
    "lufs": -22.0,
@@ -1181,6 +1250,13 @@
    "loop": true,
    "bytes": 164724
   },
+  "amb/steamer.ogg": {
+   "seconds": 11.5,
+   "lufs": -31.0,
+   "peak": -4.9,
+   "loop": true,
+   "bytes": 98482
+  },
   "amb/steel_drop.ogg": {
    "seconds": 1.968,
    "lufs": -20.0,
@@ -1237,6 +1313,13 @@
    "lufs": -14.9,
    "peak": -4.0,
    "bytes": 60631
+  },
+  "amb/tap_run.ogg": {
+   "seconds": 7.8,
+   "lufs": -31.0,
+   "peak": -14.6,
+   "loop": true,
+   "bytes": 65280
   },
   "amb/tea_clap.ogg": {
    "seconds": 2.4,

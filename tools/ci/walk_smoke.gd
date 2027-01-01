@@ -41,8 +41,25 @@ func _run() -> void:
 		if w.Map.area != id or w.city.route(w.Map.flat(w.me.position), w.Map.P[w.Map.points()[2]]).is_empty():
 			bad += 1
 			print("✗ 换到 %s 以后走不动" % id)
+		if w.ears.block != id or w.ears.mouths.is_empty():
+			bad += 1
+			print("✗ 换到 %s 以后声音没跟过来" % id)
 	w._press("menu")
 	await process_frame
+	var need: Array = []
+	for b: Dictionary in w.ears.table.blocks.values():      # 街上响的东西、地铁的报站
+		for q: Dictionary in b.spots:
+			for f: String in q.get("shots", []) + ([q.loop] if q.has("loop") else []):
+				need.append("res://audio/amb/%s.ogg" % f)
+	for f: String in w.ears.table.beds:
+		need.append("res://audio/amb/%s.ogg" % f)
+	var metro: Node = load("res://scripts/audio/metro_sound.gd").new()
+	for k: String in metro.words.words:
+		need.append("res://audio/metro/say_%s.ogg" % k)
+	metro.free()
+	if w.ears.music.id == "":
+		bad += 1
+		print("✗ 街上没放歌")
 	w.queue_free()
 	var m: Node = load("res://scenes/main.tscn").instantiate()      # 正式的主界面也从包里起一遍
 	root.add_child(m)
@@ -57,7 +74,7 @@ func _run() -> void:
 	if m.world == null or m.world.get("city") == null:
 		bad += 1
 		print("✗ 进去不是城")
-	for path: String in ["res://art3d/grain/grain.png", "res://audio/songs/old_call_mei.ogg", "res://audio/sfx/step_brick_4.ogg", "res://audio/sfx/step_concrete_4.ogg", "res://data/rules.js.gz", "res://data/walk/plan.json", "res://data/content.json"]:
+	for path: String in need + ["res://art3d/grain/grain.png", "res://audio/songs/old_call_mei.ogg", "res://audio/sfx/step_brick_4.ogg", "res://audio/sfx/step_concrete_4.ogg", "res://data/rules.js.gz", "res://data/walk/plan.json", "res://data/content.json", "res://audio/songs/metro_base.ogg", "res://audio/sfx/step_asphalt_4.ogg"]:
 		if not ResourceLoader.exists(path) and not FileAccess.file_exists(path):
 			bad += 1
 			print("✗ 包里没有 ", path)

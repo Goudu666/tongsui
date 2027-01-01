@@ -95,7 +95,7 @@ def _cut(c: dict) -> np.ndarray:
     if "lp" in c:
         y = lp(y, c["lp"])
     if "join" not in c:
-        return fade(y, c.get("in", 0.004), min(0.12, len(y) / SR * 0.3))
+        return fade(y, c.get("in", 0.004), c.get("out", min(0.12, len(y) / SR * 0.3)))
     return _loop(y, c["join"])
 
 

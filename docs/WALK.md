@@ -27,6 +27,7 @@
 | `link.gd` | 同一个 Wi‑Fi 里两台手机直连（UDP 47123，每秒 15 个 46 字节的包）；谁牵着谁、岁数、时辰是两边共用的，后改的算 |
 | `city_view.gd` | 把城接到正式的主界面上，顶替横版的 `world_view.gd`，见下面「接在主界面上」 |
 | `city_map.gd` | 整张城的地图：去过的块、车站、线路 |
+| `walk.ears`（`audio/town_sound.gd`） | 街上的声音、歌、脚步。换一块叫 `ears.enter(块名)`，进站、进屋写 `ears.inside`，见 [AUDIO.md](AUDIO.md) 第 7 节 |
 | `hud.gd`、`menu.gd`、`meter.gd` | 摇杆和按钮、菜单、帧率和温度和耗电读数 |
 
 ## 城切成十二块，一次只装一块

@@ -773,12 +773,14 @@ func _anime_mats(m: Dictionary) -> Dictionary:
 	return mats
 
 
-## 太阳照在皮肤上收几成（look3d.gd 的 sun_skin），脸和手一起
+## 太阳照在皮肤上收几成（look3d.gd 的 sun_skin），脸和手一起。四面走的街多给两份，是补光和轮廓光的（town_skin）；没给就跟太阳一样
 func sunlit(k: Array) -> void:
 	for mat: ShaderMaterial in [skin_mat, _limb_mat]:
 		if mat != null:
 			mat.set_shader_parameter("sun_skin", k[0])
 			mat.set_shader_parameter("sun_shade", k[1])
+			mat.set_shader_parameter("fill_skin", k[2 % k.size()])
+			mat.set_shader_parameter("fill_shade", k[3 % k.size()])
 
 
 func _dress(m: Dictionary, mats: Dictionary) -> void:

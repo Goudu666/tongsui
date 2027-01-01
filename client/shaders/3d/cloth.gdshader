@@ -271,8 +271,9 @@ void fragment() {
 	ALBEDO = mix(deep, c, clamp(ao * 1.08, 0.0, 1.0));
 	if (!FRONT_FACING && slot == 3 && laid < 0.5) { // 裙子里面、裤腿里面照不进光：坐下来从两膝中间看得见
 		ALBEDO *= 0.35;
-	} else if (!FRONT_FACING) {
-		ALBEDO *= 0.90;
+	} else if (!FRONT_FACING) { // 袖口、领口里头：不吃那道亮边，不然背着手的时候袖口里一圈白渣
+		ALBEDO *= 0.72;
+		open_to = 0.0;
 	}
 	fuzz = mix(vec3(1.0), c, 0.55) * (kind == 17 ? 0.55 : kind == 1 || kind == 11 ? 0.30 : kind == 7 ? 0.26 : 0.10) * ao;
 	gloss = kind == 3 ? 0.35 : kind == 6 ? 0.06 + 0.16 * silk : kind == 0 ? 0.05 : 0.0;

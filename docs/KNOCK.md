@@ -5,7 +5,7 @@
 > 2027-01-01 起没有「最后一个傍晚」那一场了（[DRAMA.md](DRAMA.md)）。敲三下照旧随时能敲，走了的那一位照旧能敲最后一回，不另外铺垫。
 
 规则在 [`server/src/knock.ts`](../server/src/knock.ts)（纯函数）和 [`room_knock.ts`](../server/src/room_knock.ts)（房间里怎么转、电脑那一位怎么应），
-界面在 [`knock_ui.gd`](../client/scripts/duet/knock_ui.gd)（按钮、响、最后一回）、[`knock_stage.gd`](../client/scripts/duet/knock_stage.gd)（定暗号）、[`knock_night.gd`](../client/scripts/duet/knock_night.gd)（最后一个傍晚关灯以后）、
+界面在 [`knock_ui.gd`](../client/scripts/duet/knock_ui.gd)（按钮、响、最后一回）、[`knock_stage.gd`](../client/scripts/duet/knock_stage.gd)（定暗号，画面是 [`knock3d.gd`](../client/scripts/world3d/knock3d.gd) 当场搭的）、[`knock_night.gd`](../client/scripts/duet/knock_night.gd)（最后一个傍晚关灯以后）、
 [`birth_ward.gd`](../client/scripts/ui/birth_ward.gd)（产房），测试是 `server/test/knock.test.mjs` 和 `client/tests/unit_knock.gd`，出图用 `tools/shots/knock.gd`。
 
 ---

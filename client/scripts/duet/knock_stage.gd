@@ -6,6 +6,7 @@ extends Control
 const P := preload("res://scripts/ui/palette.gd")
 const Kit := preload("res://scripts/ui/kit.gd")
 const Mark := preload("res://scripts/duet/knock_mark.gd")
+const Knock3D := preload("res://scripts/world3d/knock3d.gd")
 
 signal struck            ## 敲了一下
 signal replay            ## 再听一遍
@@ -17,13 +18,8 @@ const LANE := 620.0      ## 点落在多宽的一条上
 const STRETCH := 900.0   ## 毫秒换成横坐标：前头宽后头窄，敲得再慢也落在条上
 const BUMP := 0.16       ## 手在门板上停多久
 const LISTEN := 1.6      ## 听见了，手拢着耳朵这么久
-## 底图（tools/art/knock.gd）：都在听、左边的手敲上去了、右边的手敲上去了
-## 三张整屏的底图，摆出来才读、收了就还：写成 preload 的话，从开游戏到关游戏一直占着二十来兆显存
-var pics := {
-	"rest": load("res://art/keyart/knock_rest.jpg") as Texture2D,
-	"qing": load("res://art/keyart/knock_qing.jpg") as Texture2D,
-	"mei": load("res://art/keyart/knock_mei.jpg") as Texture2D,
-}
+## 两个孩子和门板那张画：当场搭，穿街上同一身。收场的时候跟着一起走
+var view: Knock3D
 const FUSE := 0.7        ## 两行叠成一行
 const CODE_HOLD := 7.0   ## 定下来以后不点也会自己收
 
@@ -49,7 +45,7 @@ var _again_btn: Button
 var _leave_btn: Button
 
 
-func _init(p_me: String, p_names: Dictionary, p_way: String) -> void:
+func _init(p_me: String, p_names: Dictionary, p_way: String, wear := {}) -> void:
 	me = p_me
 	names = p_names
 	way = p_way
@@ -58,6 +54,8 @@ func _init(p_me: String, p_names: Dictionary, p_way: String) -> void:
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	set_meta("ground", "ink")
 	theme = Kit.theme()
+	view = Knock3D.new(wear)
+	add_child(view)
 	var g := Gradient.new()
 	g.set_color(0, Color(P.INK, 0.0))
 	g.set_color(1, Color(P.INK, 0.86))
@@ -152,6 +150,7 @@ func _process(delta: float) -> void:
 	_since += delta
 	if step == "code" and _since > CODE_HOLD:
 		left.emit()
+	view.pose(_doing("qing"), _doing("mei"))   # 别挪到 _draw 里：骨头要等这一帧收尾才真动，画早了头和头发错开
 	queue_redraw()
 
 
@@ -202,18 +201,17 @@ func _line(at: Vector2, s: String, f: Font, fs: int, col: Color, a: float) -> vo
 	draw_string(f, Vector2(at.x - size.x / 2.0, at.y), s, HORIZONTAL_ALIGNMENT_CENTER, size.x, fs, Color(col, col.a * a))
 
 
-## 门板两边的两个孩子：左半张、右半张各换各的。谁敲，谁的手就上去一下；右边那个听见了拿手拢着耳朵
+## 门板两边的两个孩子：谁敲，谁的手就上去一下；那一边听见了，拿手拢着耳朵
 func _picture(a: float) -> void:
-	var tex: Vector2 = pics.rest.get_size()
-	var k := maxf(size.x / tex.x, size.y / tex.y)
-	var full := tex * k
-	var at := (size - full) / 2.0
-	var heard := _t - float(_hit.qing) < LISTEN and _t - float(_hit.mei) > LISTEN
-	var left_pic: Texture2D = pics.qing if _t - float(_hit.qing) < BUMP else pics.rest
-	var right_pic: Texture2D = pics.mei if _t - float(_hit.mei) < BUMP else (pics.qing if heard else pics.rest)
-	for h in [[left_pic, 0.0], [right_pic, 0.5]]:
-		draw_texture_rect_region(h[0], Rect2(at + Vector2(full.x * h[1], 0), full * Vector2(0.5, 1.0)),
-			Rect2(tex.x * h[1], 0, tex.x * 0.5, tex.y), Color(1, 1, 1, a))
+	var tex := Vector2(view.size)
+	var full := tex * maxf(size.x / tex.x, size.y / tex.y)
+	draw_texture_rect(view.get_texture(), Rect2((size - full) / 2.0, full), false, Color(1, 1, 1, a))
+
+
+func _doing(role: String) -> String:
+	if _t - float(_hit[role]) < BUMP:
+		return "knock"
+	return "ear" if _t - float(_hit[Mark.other(role)]) < LISTEN and _t - float(_hit[role]) > LISTEN else ""
 
 
 ## 每一下从门板上荡开几圈，穿到那一边去

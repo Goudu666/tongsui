@@ -483,7 +483,10 @@ func _open_stage() -> void:
 	if stage != null:
 		return
 	_seen_ask = true
-	stage = Stage.new(m.my_role, m.names, ask if ask != "" else "board")
+	var wear := {}
+	for r: String in Mark.ROLES:
+		wear[r] = m.world.stage3d.clothes_season(r)
+	stage = Stage.new(m.my_role, m.names, ask if ask != "" else "board", wear)
 	stage.away = not m.solo_line and m._partner_online == false
 	stage.struck.connect(_strike)
 	stage.replay.connect(_hear_lead)

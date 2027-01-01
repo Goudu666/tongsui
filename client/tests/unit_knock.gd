@@ -115,6 +115,10 @@ func _run() -> void:
 	world({"ask": "door", "lead": null, "code": null, "last": null})
 	await wait(1100)
 	check(ui.busy() and ui.stage.headline().contains("阿蘅"), "定暗号的那一场自己摆出来")
+	for r in ["qing", "mei"]:
+		var street: String = main.world.stage3d.clothes_season(r)
+		for kid in ui.stage.view._kids[r]:
+			check(str(kid.look.get("season", "")) == street, "%s 在门板跟前穿的和街上不是同一身" % r)
 	check(net.sent.any(func(x): return x[0] == Op.KNOCK and x[1].get("ready") == true), "告诉对门台子摆好了")
 	ui._strike()
 	await wait(2100)

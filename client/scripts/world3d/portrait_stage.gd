@@ -49,6 +49,8 @@ var _line: MeshInstance3D
 var _lead: MeshInstance3D
 var dress := {}  ## 街坊用：哪个模子、什么颜色（stage3d.gd 的 FOLK_LOOK 那几样），画像的时候给
 var _woke := 0   ## 哪一帧亮出来的
+var _image := TextureRect.new()
+var _spill := Vector3.ZERO      ## 框外头左、右、上各多画多少（spread）
 
 
 func _init() -> void:
@@ -60,7 +62,7 @@ func _init() -> void:
 	_view.msaa_3d = Viewport.MSAA_2X if OS.has_feature("mobile") else Viewport.MSAA_4X
 	_view.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
 	add_child(_view)
-	var image := TextureRect.new()
+	var image := _image
 	image.mouse_filter = MOUSE_FILTER_IGNORE
 	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	image.texture = _view.get_texture()
@@ -117,8 +119,10 @@ func _resize() -> void:
 	if not is_inside_tree() or not size.x or not size.y:
 		return
 	# 逻辑尺寸乘画布到屏幕的倍率。高分屏上限两千像素，别让透明底也占满显存。
-	var px := size * (get_viewport().get_final_transform() * get_global_transform_with_canvas()).get_scale().abs()
-	px *= minf(1.0, 2048.0 / maxf(px.x, px.y))
+	var px := (get_viewport().get_final_transform() * get_global_transform_with_canvas()).get_scale().abs()
+	px *= minf(1.0, 2048.0 / maxf(size.x * px.x, size.y * px.y))
+	px *= size + Vector2(_spill.x + _spill.y, _spill.z)
+	px *= minf(1.0, 3072.0 / maxf(px.x, px.y))
 	_view.size = Vector2i(px.round()).maxi(2)
 
 
@@ -135,9 +139,27 @@ func _skin_light() -> void:
 		_person.sunlit(Look.sun_skin(_sun.light_color, _env.ambient_light_color, _lit, 720.0, 0.0))
 
 
-## 现在这一帧，透明底
+## 现在这一帧，透明底。只给框里头的，框外多画的那圈（spread）不算
 func picture() -> Texture2D:
-	return _view.get_texture()
+	if _spill == Vector3.ZERO:
+		return _view.get_texture()
+	var k := Vector2(_view.size) / (size + Vector2(_spill.x + _spill.y, _spill.z))
+	var cut := AtlasTexture.new()
+	cut.atlas = _view.get_texture()
+	cut.region = Rect2(Vector2(_spill.x, _spill.z) * k, size * k)
+	return cut
+
+
+## 框外头也接着画：左、右、上各多画多少（和 size 一个单位）。人还是那么大、还站在那儿，
+## 叉着腰的胳膊肘、翘着的辫子、头顶的发髻伸到框外头，不再齐着框边一刀切断
+func spread(left: float, right: float, up: float) -> void:
+	_spill = Vector3(left, right, up).max(Vector3.ZERO)
+	_image.offset_left = -_spill.x
+	_image.offset_right = _spill.y
+	_image.offset_top = -_spill.z
+	_resize()
+	if _person != null:
+		_frame()
 
 
 ## 站哪一边（show_model 之前说）
@@ -243,6 +265,14 @@ func _frame() -> void:
 	var eye := target + Vector3(0, lift, dist)
 	_camera.position = eye
 	_camera.basis = Basis.looking_at(target - eye)
+	if _spill == Vector3.ZERO or size.y <= 0.0:
+		_camera.projection = Camera3D.PROJECTION_PERSPECTIVE
+		return
+	# 镜头不动，只把取景的框往外撑：框里头的和没撑的时候一个点不差
+	var tall := 2.0 * _camera.near * tan(deg_to_rad(_camera.fov * 0.5)) / size.y
+	_camera.projection = Camera3D.PROJECTION_FRUSTUM
+	_camera.size = tall * (size.y + _spill.z)
+	_camera.frustum_offset = Vector2(_spill.y - _spill.x, _spill.z) * 0.5 * tall
 
 
 func _process(delta: float) -> void:

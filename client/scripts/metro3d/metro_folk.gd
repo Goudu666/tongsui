@@ -50,7 +50,7 @@ func settle(list: Array, season := "autumn", era := "old") -> void:
 		f.place = (w[6] as Dictionary).merged({"yaw": 0.0})
 		f.loop = str(turn.get("loop", w[5]))
 		f.loop_t = float(people.size()) * 0.73
-		Folk.Outfit.dress(f, "" if turn.get("rider", false) else kind, nth + 1, season, turn.get("now", false))
+		Folk.Outfit.dress(f, "" if turn.get("plain", false) else kind, nth + 1, season, turn.get("now", false))
 		for m: MeshInstance3D in f.find_children("*", "MeshInstance3D", true, false):
 			m.visibility_range_end = 14.0 if str(m.name) in ["lash", "brow", "iris", "white", "line"] else GONE
 		people.append(f)

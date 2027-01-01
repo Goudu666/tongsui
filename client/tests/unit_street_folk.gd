@@ -47,8 +47,9 @@ func _initialize() -> void:
 			if only.is_empty() or i in only:
 				_smooth(there.people[i], "%s %d %s %s" % [area, i, Folk.who(area)[i][0], there.people[i].loop])
 		there.free()
-	for area: String in Folk.BY_AREA:      # 换成「现在」：名单、站的地方都不变，手里忙新的也得接得上
-		_now(area, only)
+	seen = {}
+	for area: String in Folk.BY_AREA.keys() + Folk.MORE.keys():      # 换成「现在」：名单、站的地方都不变，手里忙新的也得接得上
+		_now(area, only, seen)
 	for season: String in ["spring", "autumn", "winter"]:      # 换季：戴的、搭的跟着换，照样动得起来
 		var other := Folk.new()
 		root.add_child(other)
@@ -70,7 +71,7 @@ func _initialize() -> void:
 const MODERN := ["scroll", "ring", "selfie", "film", "haul", "rider"]
 
 
-func _now(area: String, only: Array) -> void:
+func _now(area: String, only: Array, seen: Dictionary) -> void:
 	var was := Folk.new()
 	var crowd := Folk.new()
 	for c: Node3D in [was, crowd]:
@@ -88,6 +89,10 @@ func _now(area: String, only: Array) -> void:
 		dressed += int(str(f.look.season).begins_with("now"))
 		if f.loop in MODERN:
 			busy[f.loop] = true
+			var same := [f.look.model, f.loop, Folk.who(area)[i][6].has("seat")]
+			if seen.has(same) and not "--all" in OS.get_cmdline_user_args():
+				continue
+			seen[same] = true
 			if only.is_empty() or i in only:
 				_smooth(f, "现在 %s %d %s %s" % [area, i, Folk.who(area)[i][0], f.loop])
 	if area == "hepan":      # 这两样名单里还没轮到：送餐的找门牌，坐着打电话

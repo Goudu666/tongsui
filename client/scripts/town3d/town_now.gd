@@ -82,7 +82,7 @@ const AT := {
 }
 
 
-## w：名单里的一行；n：同一个模子的第几位。返回 {model, loop, pal, season, now, rider}：now 是不是换了现在的衣服，rider 戴着头盔，别的零碎就不戴了
+## w：名单里的一行；n：同一个模子的第几位。返回 {model, loop, pal, season, now, plain}：now 是不是换了现在的衣服，plain 是不戴零碎的：送餐的戴着头盔，台上唱戏的不挂耳机
 static func turn(w: Array, n: int, season: String) -> Dictionary:
 	var kind := str(w[0])
 	var at: Array = w[3]
@@ -106,7 +106,7 @@ static func turn(w: Array, n: int, season: String) -> Dictionary:
 	var heads: Array = HEADS.get(body, [""])
 	var head := str(set_.get("head", heads[n % heads.size()]))
 	var tints: Array = TINTS.get(body, [{}])
-	return {"kind": kind, "model": "folk_" + body + ("@" + head if head != "" else ""), "loop": loop, "pal": tints[n % tints.size()], "season": "now_" + season, "now": true, "rider": rider}
+	return {"kind": kind, "model": "folk_" + body + ("@" + head if head != "" else ""), "loop": loop, "pal": tints[n % tints.size()], "season": "now_" + season, "now": true, "plain": rider or doing == "sing"}
 
 
 ## 夏天的颜色淡一档，和 town_folk.gd 一样；衣服自己的颜色（没写的）不动

@@ -299,8 +299,8 @@ func settle(season: String, area := "hepan", era := "old") -> void:
 			f.loop = does[0]
 			place["mark"] = (does[1] as Array).map(func(at: Array) -> Vector3: return Basis(Vector3.UP, -f.rotation.y) * (Vector3(at[0], at[2], -float(at[1])) - f.position))
 		f.loop_t = float(people.size()) * 0.73
-		var plain: bool = kind == "worker" and f.loop in ["talk", "gaze", "", "read"]      # 收票的、邮递员、列车员：制服上不搭毛巾、不戴套袖
-		Outfit.dress(f, "" if plain or turn.get("rider", false) else kind, nth, season, turn.get("now", false))
+		var plain: bool = kind == "worker" and f.loop in ["talk", "gaze", "", "read", "scroll"]      # 收票的、邮递员、列车员：制服上不搭毛巾、不戴套袖
+		Outfit.dress(f, "" if plain or turn.get("plain", false) else kind, nth, season, turn.get("now", false))
 		for m: MeshInstance3D in f.find_children("*", "MeshInstance3D", true, false):      # 十六米外眼睛只有一两个点，五官这几件就不画了
 			if str(m.name) in ["lash", "brow", "iris", "white", "line"]:
 				m.visibility_range_end = 16.0

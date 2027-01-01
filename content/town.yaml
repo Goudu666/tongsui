@@ -6405,7 +6405,7 @@ things:
   # ======================== 医院 ========================
   - id: tw_hos_fruit
     name: 医院门口的果篮摊
-    place: night_food
+    place: hospital_yard
     at: [80.0, -46.9]
     does: [grow]
     work: [shop]
@@ -6433,7 +6433,7 @@ things:
 
   - id: tw_hos_door
     name: 挂号大厅的门
-    place: night_food
+    place: hospital_yard
     at: [82.0, -56.4]
     spots: [hosp_queue, ward_chair]
     work: [med, office]
@@ -6462,7 +6462,7 @@ things:
 
   - id: tw_hos_bench
     name: 前院的长椅
-    place: night_food
+    place: hospital_yard
     at: [75.5, -54.6]
     seat: [75.5, -54.6, 0.44, 0]
     spots: [ward_chair]
@@ -6491,7 +6491,7 @@ things:
 
   - id: tw_hos_wheel
     name: 门边一排轮椅
-    place: night_food
+    place: hospital_yard
     at: [88.5, -56.2]
     work: [med]
     hires: [med]
@@ -6518,7 +6518,7 @@ things:
 
   - id: tw_bus_dy
     name: 医院的公交站牌
-    place: night_food
+    place: hospital_yard
     at: [76.0, -46.6]
     spots: [bus_hood]
     does: [read]
@@ -6546,7 +6546,7 @@ things:
   # ======================== 写字楼和夜市 ========================
   - id: tw_tower_door
     name: 写字楼的转门
-    place: night_food
+    place: tower_front
     at: [75.5, -37.6]
     spots: [office_desk]
     work: [office, news]

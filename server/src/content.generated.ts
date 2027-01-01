@@ -163426,7 +163426,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "411d8e96c4ec",
+ "version": "8163161a0de4",
  "drama": {
   "recall": {
    "letter": {
@@ -274135,6 +274135,26 @@ var CONTENT: Content = {
     "at": "out",
     "b": "zaoshi",
     "laid": false
+   },
+   {
+    "id": "hospital_yard",
+    "name": "医院前院",
+    "x": 83,
+    "y": -52,
+    "r": 9.5,
+    "at": "out",
+    "b": "dayuan",
+    "laid": false
+   },
+   {
+    "id": "tower_front",
+    "name": "写字楼门口",
+    "x": 75.5,
+    "y": -38,
+    "r": 5,
+    "at": "out",
+    "b": "dayuan",
+    "laid": false
    }
   ],
   "things": [
@@ -293162,7 +293182,7 @@ var CONTENT: Content = {
    {
     "id": "tw_hos_fruit",
     "name": "医院门口的果篮摊",
-    "place": "night_food",
+    "place": "hospital_yard",
     "at": [
      80,
      -46.9
@@ -293234,7 +293254,7 @@ var CONTENT: Content = {
    {
     "id": "tw_hos_door",
     "name": "挂号大厅的门",
-    "place": "night_food",
+    "place": "hospital_yard",
     "at": [
      82,
      -56.4
@@ -293309,7 +293329,7 @@ var CONTENT: Content = {
    {
     "id": "tw_hos_bench",
     "name": "前院的长椅",
-    "place": "night_food",
+    "place": "hospital_yard",
     "at": [
      75.5,
      -54.6
@@ -293413,7 +293433,7 @@ var CONTENT: Content = {
    {
     "id": "tw_hos_wheel",
     "name": "门边一排轮椅",
-    "place": "night_food",
+    "place": "hospital_yard",
     "at": [
      88.5,
      -56.2
@@ -293481,7 +293501,7 @@ var CONTENT: Content = {
    {
     "id": "tw_bus_dy",
     "name": "医院的公交站牌",
-    "place": "night_food",
+    "place": "hospital_yard",
     "at": [
      76,
      -46.6
@@ -293552,7 +293572,7 @@ var CONTENT: Content = {
    {
     "id": "tw_tower_door",
     "name": "写字楼的转门",
-    "place": "night_food",
+    "place": "tower_front",
     "at": [
      75.5,
      -37.6

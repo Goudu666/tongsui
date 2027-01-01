@@ -90,6 +90,21 @@ func _initialize() -> void:
 			air.clock(float(m), w)
 			check(air.lamp_on >= 0.0 and air.lamp_on <= 1.0, "%d 分灯开了 %f" % [m, air.lamp_on])
 			air.follow(Vector3(3, 0, -25), 1.0)
+	# 脸背着太阳，镜头这边补一盏灯：脸上的光还得是肤色，不能成了一张红脸；暗面也得比亮面暗
+	for m in range(400, 1100, 50):
+		for w: String in ["", "rain", "snow"]:
+			air.clock(float(m), w, w == "snow")
+			var dark: Color = air.env.ambient_light_color
+			var got := []
+			for k: Array in [[0, -1], [1, -1], [1, 2]]:
+				var c := Vector3(dark.r, dark.g, dark.b) + Vector3(air.sun.light_color.r, air.sun.light_color.g, air.sun.light_color.b) * (air.skin[k[0]] as Vector3)
+				if k[1] >= 0:
+					c += Vector3(air.fill.light_color.r, air.fill.light_color.g, air.fill.light_color.b) * Air.FILL * (air.skin[k[1]] as Vector3)
+				got.append(c)
+			for i in [1, 2]:
+				var c: Vector3 = got[i]
+				check(c.x <= 1.06 and c.y / c.x > 0.68, "%d 分%s %s的脸太红：%s" % [m, w, ["", "暗面", "补着光"][i], c])
+			check((got[1] as Vector3).x < (got[0] as Vector3).x - 0.08, "%d 分%s 脸上亮面暗面分不开" % [m, w])
 	check(air.vp.use_occlusion_culling, "挡视线的盒子没开")
 	air.free()
 	crowd.free()

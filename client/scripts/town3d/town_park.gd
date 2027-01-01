@@ -146,7 +146,7 @@ func _park_gate() -> void:
 			# 边上那间：白粉墙、六角窗、小瓦顶
 			bx("parkwall", s * 2.5, s * 3.62, 0.0, 2.55, -0.13, 0.13)
 			bx("stone", s * 2.5, s * 3.62, 0.0, 0.40, -0.17, 0.17)
-			_fair_painted(minf(s * 2.35, s * 3.75), maxf(s * 2.35, s * 3.75), 2.58, 2.84, 0.0, 0.16, 1.0)
+			_fair_painted(minf(s * 2.35, s * 3.75), maxf(s * 2.35, s * 3.75), 2.58, 2.84, 0.0, 0.16, false)
 			at(Vector3(s * 3.10, 0, 0), 0.0, func() -> void: upturned(1.60, 0.5, 2.98, 0.62, 0.46, 0.28, "glazed"))
 			solid(minf(s * 2.5, s * 3.62), maxf(s * 2.5, s * 3.62), -0.18, 0.18, 2.6)
 			for f: float in [1.0, -1.0]:
@@ -160,8 +160,10 @@ func _park_gate() -> void:
 						words(pick({"old": "售票 五分", "mil": "售票 一元", "now": "不要门票"}), Vector3(0, 0.55, 0.16), 0.0034, Color("#a63f4e"), 25.0)
 					else:
 						_tracery(1))
-		_fair_painted(-2.35, 2.35, 3.12, 3.42, 0.0, 0.15, 1.1)
-		_fair_painted(-2.35, 2.35, 3.72, 4.02, 0.0, 0.17, 1.1)
+		_fair_painted(-2.35, 2.35, 3.12, 3.42, 0.0, 0.15, false)
+		for s: float in [-1.0, 1.0]:
+			_queti(Vector3(s * 2.20, 3.12, 0), -s, 0.72, 0.46)
+		_fair_painted(-2.35, 2.35, 3.72, 4.02, 0.0, 0.17)
 		for x: float in [-1.95, 1.95]:
 			bx("c", x - 0.35, x + 0.35, 3.42, 3.72, -0.08, 0.08, BOARD)
 		for f: float in [1.0, -1.0]:

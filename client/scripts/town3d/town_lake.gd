@@ -445,21 +445,13 @@ func _pavilion_on_water() -> void:
 			at(Vector3.ZERO, TAU * i / 6.0, func() -> void:
 				var w := rc * 0.5
 				at(Vector3(0, 0, ap), 0.0, func() -> void:
-					_fair_painted(-w, w, 2.56, 2.86, 0.0, 0.15, 1.2)
+					_fair_painted(-w, w, 2.56, 2.86, 0.0, 0.15, i % 2 == 0)
 					bx("c", -w - 0.04, w + 0.04, 2.90, 3.00, -0.11, 0.11, EAVE_G)
 					_mir_box(Vector3(0, 2.75, 0), Vector3(rc, 0.34, 0.16), 0.0, Color("#3b6f74"))
 					# 挂落：枋子底下一道细花格
-					var lat := Color("#8f2e2a")
-					for y: float in [2.50, 2.24]:
-						bx("c", -w + 0.10, w - 0.10, y - 0.018, y + 0.018, -0.02, 0.02, lat)
-					for k in 9:
-						var x := lerpf(-w + 0.12, w - 0.12, k / 8.0)
-						bx("c", x - 0.014, x + 0.014, 2.24 if k % 2 == 0 else 2.36, 2.50, -0.015, 0.015, lat)
-						if k < 8:
-							var x1 := lerpf(-w + 0.12, w - 0.12, (k + 1) / 8.0)
-							bx("c", x, x1, 2.355, 2.38, -0.012, 0.012, lat)
-					for s: float in [-1.0, 1.0]:      # 雀替
-						prism([Vector2(s * (w - 0.10), 2.22), Vector2(s * (w - 0.10), 1.96), Vector2(s * (w - 0.42), 2.22)], -0.03, 0.03, EAVE_G)
+					Sheet.strip(self, "hang", Vector3(-w + 0.10, 2.20, 0), Vector3(w - 0.10, 2.20, 0), 0.34)
+					for s: float in [-1.0, 1.0]:
+						_queti(Vector3(s * (w - 0.10), 2.20, 0), -s, 0.46, 0.30)
 					if i == 0:
 						board("静波亭", 0.0, 2.98, 1.02, 0.36, 0.20, BOARD, Color("#f0d690"), 0.0062, FAIR_GOLD)
 						return
@@ -467,7 +459,7 @@ func _pavilion_on_water() -> void:
 						return
 					# 美人靠：坐板，往外探的弯靠背
 					bx("c", -w + 0.10, w - 0.10, 0.40, 0.46, -0.34, 0.04, Color("#a5713f"))
-					bx("c", -w + 0.10, w - 0.10, 0.04, 0.40, -0.06, 0.0, Color("#8f2e2a"))
+					Sheet.strip(self, "seat", Vector3(-w + 0.10, 0.05, 0), Vector3(w - 0.10, 0.05, 0), 0.35)
 					for k in 8:
 						var x := lerpf(-w + 0.18, w - 0.18, k / 7.0)
 						rod([Vector3(x, 0.44, 0.0), Vector3(x, 0.64, 0.10), Vector3(x, 0.84, 0.16), Vector3(x, 0.94, 0.14)], 0.015, PILLAR, 4)
@@ -534,7 +526,8 @@ func _hex_roof(out: float, h: float, rise: float, lift: float) -> void:
 				_mir_quad(a, b3, c3, d, n, Color("#4f8570"))
 			if j == 0:      # 檐口的滴水、望板
 				var dn := Vector3(0, -0.11, 0)
-				quad("c", a, b2, b2 + dn, a + dn, Vector3.BACK, FAIR_GOLD.darkened(0.12))
+				var rf := Sheet.cut("rafter")
+				Sheet.quad(self, Rect2(rf.position + Vector2((a.x + out) / 4.0 * 2048.0, 0), Vector2((b2.x - a.x) / 4.0 * 2048.0, rf.size.y)), a + dn, b2 + dn, b2, a)
 				var ia := Vector3(a.x * 0.70, h - 0.02, a.z * 0.70)
 				var ib := Vector3(b2.x * 0.70, h - 0.02, b2.z * 0.70)
 				quad("c", a + dn, b2 + dn, ib, ia, Vector3.DOWN, Color("#7d3a30"))

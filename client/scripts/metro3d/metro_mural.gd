@@ -27,7 +27,7 @@ func _poly(p: Array, col: Color) -> void:
 	prism(p, _z, _z + 0.001, col, Transform3D.IDENTITY, "ceil")
 
 
-func _disc(x: float, y: float, rad: float, col: Color, n := 28) -> void:
+func _paint_disc(x: float, y: float, rad: float, col: Color, n := 28) -> void:
 	_poly(arc(x, y, rad, rad, n, 0.0, TAU - TAU / n), col)
 
 
@@ -60,7 +60,7 @@ func _river_dusk() -> void:
 	var sky := [Color("#3f4f78"), Color("#7a6590"), Color("#d27f78"), Color("#f0ab74"), Color("#f7cf8c")]
 	for i in 5:
 		_rect(-W2, W2, Y1 - 0.38 * (i + 1) if i < 4 else 1.42, Y1 - 0.38 * i, sky[i])
-	_disc(-2.9, 1.72, 0.42, Color("#fdeebb"))
+	_paint_disc(-2.9, 1.72, 0.42, Color("#fdeebb"))
 	for q: Array in [[-5.2, 3.0, 1.1], [-0.6, 2.72, 1.5], [4.7, 2.95, 1.2]]:      # 长条的云
 		for k in 3:
 			_poly(arc(float(q[0]) + k * 0.4, float(q[1]) - k * 0.07, float(q[2]) * (1.0 - 0.2 * k), 0.07, 20, 0.0, TAU - 0.3), Color("#f6c9a0").lerp(Color("#b57f93"), k * 0.4))
@@ -102,8 +102,8 @@ func _river_dusk() -> void:
 	_hoop(1.9, 2.42, 0.80, 0.025, Color("#d9485f"))
 	for k in 14:
 		var a := TAU * k / 14.0
-		_disc(1.9 + cos(a) * 0.94, 2.42 + sin(a) * 0.94 - 0.03, 0.07, [Color("#d9485f"), Color("#2E8B7A"), Color("#f2c84e")][k % 3], 12)
-	_disc(1.9, 2.42, 0.10, Color("#c8473f"))
+		_paint_disc(1.9 + cos(a) * 0.94, 2.42 + sin(a) * 0.94 - 0.03, 0.07, [Color("#d9485f"), Color("#2E8B7A"), Color("#f2c84e")][k % 3], 12)
+	_paint_disc(1.9, 2.42, 0.10, Color("#c8473f"))
 	# 左边一座铁桥的拱
 	for k in 12:
 		var a := PI * k / 12.0
@@ -148,7 +148,7 @@ func _carp() -> void:
 			var n := d.orthogonal() * 0.30
 			var o := Vector2(q[0], q[1])
 			_poly([o, o + d * 0.55 + n, o + d, o + d * 0.55 - n], Color("#e8738a").lerp(Color("#f8d3cf"), i / 7.0))
-		_disc(q[0], float(q[1]) + 0.05, 0.10 * float(q[2]), Color("#f2c84e"), 14)
+		_paint_disc(q[0], float(q[1]) + 0.05, 0.10 * float(q[2]), Color("#f2c84e"), 14)
 	for s: float in [-1.0, 1.0]:      # 两条鲤鱼头对头
 		var o := Vector2(s * 2.75, 2.05)
 		var body: Array = []
@@ -168,16 +168,16 @@ func _carp() -> void:
 			for j in 3:
 				var c := o + Vector2(-s * (0.28 - i * 0.24), 0.52 - j * 0.20 - absf(i - 1.0) * 0.05)
 				_poly(arc(c.x, c.y, 0.115, 0.10, 12, 0.0, PI), Color("#f2b64e") if (i + j) % 2 else Color("#f6d9a0"))
-		_disc(o.x - s * 0.68, o.y + 0.34, 0.12, Color("#f8f2e4"), 18)
-		_disc(o.x - s * 0.70, o.y + 0.34, 0.065, Color("#2b2a33"), 14)
+		_paint_disc(o.x - s * 0.68, o.y + 0.34, 0.12, Color("#f8f2e4"), 18)
+		_paint_disc(o.x - s * 0.70, o.y + 0.34, 0.065, Color("#2b2a33"), 14)
 		for k in 2:
 			_line(o + Vector2(-s * 0.92, 0.10), o + Vector2(-s * (1.12 + 0.06 * k), -0.12 - 0.12 * k), 0.025, Color("#2b2a33"))
 		for i in 3:      # 浪
 			_hoop(s * (4.3 + i * 0.5), 1.42, 0.26, 0.05, Color("#f6efe0"), 20)
 	for q: Array in [[-6.0, 3.0], [-1.0, 3.06], [1.3, 2.98], [4.2, 3.05]]:      # 祥云
 		for k in 3:
-			_disc(float(q[0]) + k * 0.26, float(q[1]) + (0.07 if k == 1 else 0.0), 0.17, Color("#d9866a"), 18)
-			_disc(float(q[0]) + k * 0.26, float(q[1]) + (0.07 if k == 1 else 0.0), 0.11, Color("#f7e6c4"), 16)
+			_paint_disc(float(q[0]) + k * 0.26, float(q[1]) + (0.07 if k == 1 else 0.0), 0.17, Color("#d9866a"), 18)
+			_paint_disc(float(q[0]) + k * 0.26, float(q[1]) + (0.07 if k == 1 else 0.0), 0.11, Color("#f7e6c4"), 16)
 
 
 ## 房顶上的风筝：一片瓦顶，满天的沙燕、蜈蚣、蝴蝶
@@ -186,7 +186,7 @@ func _kites() -> void:
 		_rect(-W2, W2, Y0, Y1 - 0.5 * i, [Color("#7fc0d0"), Color("#95cdd4"), Color("#b0d9d8"), Color("#cfe5da"), Color("#ece8d2")][i])
 	for q: Array in [[-5.0, 2.6, 0.5], [-1.0, 3.0, 0.42], [3.6, 2.45, 0.55], [5.7, 3.05, 0.36]]:
 		for k in 4:
-			_disc(float(q[0]) + (k - 1.5) * 0.44 * float(q[2]) * 1.6, float(q[1]) + (0.10 if k in [1, 2] else 0.0), float(q[2]) * (0.46 if k in [1, 2] else 0.32), Color("#fbf6ea"), 20)
+			_paint_disc(float(q[0]) + (k - 1.5) * 0.44 * float(q[2]) * 1.6, float(q[1]) + (0.10 if k in [1, 2] else 0.0), float(q[2]) * (0.46 if k in [1, 2] else 0.32), Color("#fbf6ea"), 20)
 	_hills(func(x: float) -> float: return 1.45 + 0.16 * sin(x * 0.8 + 0.4), Y0, Color("#8fbf9a"))
 	for k in 7:      # 一排瓦顶
 		var x := -6.2 + k * 2.05
@@ -198,7 +198,7 @@ func _kites() -> void:
 			_rect(x + s - 0.17, x + s + 0.17, h - 0.44, h - 0.14, Color("#f6d98a") if (k + int(s * 3)) % 2 else Color("#4f6f78"))
 	for q: Array in [[-4.0, 1.72], [0.15, 1.80], [4.2, 1.70]]:      # 树
 		for k in 3:
-			_disc(float(q[0]) + (k - 1) * 0.34, float(q[1]) + (0.16 if k == 1 else 0.0), 0.32, Color("#3f8573") if k != 1 else Color("#56a082"), 20)
+			_paint_disc(float(q[0]) + (k - 1) * 0.34, float(q[1]) + (0.16 if k == 1 else 0.0), 0.32, Color("#3f8573") if k != 1 else Color("#56a082"), 20)
 	for q: Array in [[-3.0, 2.75, 1.05, "#D9485F", "#2b2a33", 0.25], [1.1, 2.55, 1.2, "#2E8B7A", "#4A3546", -0.2], [4.9, 2.85, 0.8, "#e9a63c", "#a8443c", 0.15]]:      # 沙燕
 		var o := Vector2(q[0], q[1])
 		var k: float = q[2]
@@ -210,10 +210,10 @@ func _kites() -> void:
 		for s: float in [-1.0, 1.0]:
 			_poly([p.call(s * 0.02, -0.20), p.call(s * 0.11, -0.20), p.call(s * 0.34, -0.66), p.call(s * 0.16, -0.60)], Color(str(q[4])))
 			var e: Vector2 = p.call(s * 0.42, 0.18)
-			_disc(e.x, e.y, 0.085 * k, Color("#f7efdc"), 16)
-			_disc(e.x, e.y, 0.045 * k, Color(str(q[4])), 12)
+			_paint_disc(e.x, e.y, 0.085 * k, Color("#f7efdc"), 16)
+			_paint_disc(e.x, e.y, 0.045 * k, Color(str(q[4])), 12)
 			var y: Vector2 = p.call(s * 0.055, 0.32)
-			_disc(y.x, y.y, 0.032 * k, Color("#f7efdc"), 10)
+			_paint_disc(y.x, y.y, 0.032 * k, Color("#f7efdc"), 10)
 	for k in 12:      # 一条长蜈蚣
 		var u := k / 11.0
-		_disc(-1.6 + u * 2.0, 3.16 - 0.22 * sin(u * 5.0), 0.10 - 0.03 * u, [Color("#d9485f"), Color("#f2c84e"), Color("#2E8B7A")][k % 3], 16)
+		_paint_disc(-1.6 + u * 2.0, 3.16 - 0.22 * sin(u * 5.0), 0.10 - 0.03 * u, [Color("#d9485f"), Color("#f2c84e"), Color("#2E8B7A")][k % 3], 16)

@@ -107,7 +107,14 @@ func _step(s: Dictionary) -> void:
 		w.cam.snap(w.me)
 	if s.has("near"):                      # 站到 TA 旁边、站到某样东西跟前
 		var to: Vector3 = w.ta.position if s.near == "ta" else w.Map.to3(Vector2(w.deeds.by[s.near].at[0], w.deeds.by[s.near].at[1]))
-		var on: Vector2 = w.city.near(w.Map.flat(to) + Vector2(1.6, -2.0))
+		var on := Vector2.INF                    # 墙根底下的东西：往墙外偏会站到墙那头去，挑一个挪得最少的
+		var off := INF
+		for d: Vector2 in [Vector2(1.6, -2.0), Vector2(-1.6, -2.0), Vector2(1.6, 2.0), Vector2(-1.6, 2.0)]:
+			var p: Vector2 = w.Map.flat(to) + d
+			var q: Vector2 = w.city.near(p)
+			if p.distance_to(q) < off - 0.2:
+				off = p.distance_to(q)
+				on = q
 		w.me.jump(w.Map.to3(on))
 		w.me.face = atan2(to.x - w.me.position.x, to.z - w.me.position.z)
 		w.cam.snap(w.me)

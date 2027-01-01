@@ -7107,6 +7107,7 @@ things:
     name: 花田里的秋千
     place: bloom_field
     at: [-116.6, -18.0]
+    seat: [-116.6, -17.95, 0.54, 4]
     spots: [bloom_swing]
     does: [photo, sing]
     acts: [swing_sit]

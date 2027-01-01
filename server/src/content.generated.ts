@@ -163426,7 +163426,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "5d24a8c0306e",
+ "version": "9160e9f2661b",
  "drama": {
   "recall": {
    "letter": {
@@ -295218,6 +295218,12 @@ var CONTENT: Content = {
        "mood": 5
       }
      }
+    ],
+    "seat": [
+     -116.6,
+     -17.95,
+     0.54,
+     4
     ]
    },
    {

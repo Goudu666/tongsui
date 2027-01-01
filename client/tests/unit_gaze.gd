@@ -4,6 +4,7 @@ extends SceneTree
 const Figure := preload("res://scripts/walk/free_figure.gd")
 const WHO := ["qing:childhood", "mei:childhood", "qing:young", "mei:young", "qing:old", "mei:old"]
 const DT := 1.0 / 30.0
+var SEED := int(OS.get_cmdline_user_args()[0]) if not OS.get_cmdline_user_args().is_empty() else 0
 var bad := 0
 
 
@@ -35,6 +36,7 @@ func _make(who: String) -> Node3D:
 	root.add_child(f)
 	f.build(who.get_slice(":", 0), who.get_slice(":", 1), {"season": "summer"})
 	f.set_process(false)
+	f.eyes._rng.seed = hash(who) + SEED      # 起头取自实例号的话，别处多读一个文件就换一个，时过时不过
 	f.scale = Vector3.ONE * 1.3
 	f.follow(Vector3.ZERO, 0.0, false, true)
 	return f
@@ -99,7 +101,8 @@ func _bend(who: String) -> void:
 		var f := _make(who)
 		_far = 0.0
 		_walk(f, 1.0, 2.2)
-		var got := _walk(f, 0.6, 2.2, way * 2.6)
+		_walk(f, 0.2, 2.2, way * 2.6)      # 起拐那一下可能正往另一边瞟着，等眼收回来再量
+		var got := _walk(f, 0.4, 2.2, way * 2.6)
 		_need(got.lead * way > 0.10, "%s 拐弯头没先去：%.0f°" % [who, rad_to_deg(got.lead * way)])
 		_need(-got.lean * way > 0.04 and absf(got.lean) < 0.245, "%s 拐弯歪了 %.1f°" % [who, rad_to_deg(-got.lean * way)])
 		f.free()

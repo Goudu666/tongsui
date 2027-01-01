@@ -1,4 +1,4 @@
-extends "res://scripts/town3d/town_house.gd"
+extends "res://scripts/town3d/town_things.gd"
 ## 一块场景的底子（docs/TOWN3D.md）：照总平面图 data/walk/plan.json 把地、路、墙、河、天边、高地标、没轮到细搭的楼铺出来，灯、挡视线的盒子、镜头能退多远也在这里。
 ## 一次只搭一块（area）。每块各写一份脚本，town3d.gd 按 area 挑：哪几栋自己搭、哪几堵墙自己搭、搭什么。
 
@@ -263,7 +263,7 @@ func _wall_life(run: float, h: float, k: int) -> void:
 						bx("redbrick", x, x + 1.1, 0.5, 1.25, z - 0.01, z + 0.008)
 						bx("lime", x + 1.3, x + 2.0, 1.3, 2.1, z - 0.01, z + 0.010)
 						for q in 3:
-							bx("flat", x + 1.36 + q * 0.2, x + 1.52 + q * 0.2, 1.42 + 0.1 * (q % 2), 1.66 + 0.1 * (q % 2), z + 0.012, z + 0.016, [Color("#efe6d2"), Color("#e6c06a"), Color("#d9847a")][q])
+							Trim.part(self, "flyers", (k * 3 + q * 4 + i) % 10, 10, Vector3(x + 1.44 + q * 0.24, 1.66 + 0.09 * (q % 2), z + 0.016 + 0.002 * q), 0.25, 0.50)
 						x += 3.0
 					3:      # 墙根
 						if h > 2.0:

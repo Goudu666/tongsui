@@ -179,7 +179,17 @@ def brick():
 
 
 def plaster():
-    return from_scan(SCANS["plaster"], 0.030, 0.100, lambda t, c: 0.5 + blur(t, 2.0) * 0.2)
+    """A 是掉皮的先后：取自一面掉了灰、露出红砖的实墙（damaged_plaster），越早掉的越大，摊匀在 0..1。
+    着色器里门槛写几，就露出几成，边是真墙上那种豁口（surface_body.gdshaderinc 的抹灰墙）"""
+    def peel(t, c):
+        rgb = shrink(scan("damaged_plaster", "Diffuse"))
+        red = rgb[..., 0] - rgb[..., 2]
+        red = (red - red.mean()) / red.std()
+        f = blur(red, 2.0) * 0.55 + blur(red, 7.0) * 1.0 + blur(red, 26.0) * 1.6
+        r = np.empty(N * N)
+        r[np.argsort(f, axis=None, kind="stable")] = np.linspace(0, 1, N * N)
+        return r.reshape(N, N)
+    return from_scan(SCANS["plaster"], 0.030, 0.100, peel)
 
 
 def stone():

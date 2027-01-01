@@ -22,13 +22,14 @@ function mixMake(s: LifeState, role: Role, def: PursuitDef, way: PursuitWay): nu
 }
 
 /** 下一种练什么。past 是近来练过的，头一个是这会儿的 */
-function mixNext(s: LifeState, c: Content, role: Role, def: PursuitDef, past: string[]): PursuitWay | null {
+function mixNext(s: LifeState, c: Content, role: Role, def: PursuitDef, past: string[], at?: string): PursuitWay | null {
+  var doing = s.free && s.free.who[role], stay = at || (doing && doing.id === def.id ? doing.town : undefined);
   var p = s.persons![role], lv = pursuitLv(p, def.id), here = worldSceneAt(c, s.world!.actors[role]!.y), best: PursuitWay | null = null, bv = 0;
   var want = p.aims ? ["now", "years"].map(function (k) { var a = p.aims![k]; return a && a.do && a.do[0] === def.id ? a.do[1] : ""; }) : [];
   def.ways.forEach(function (w) {
     if (w.who === "duo" || w.near || pursuitCant(s, c, role, def, w)) return; // 得凑上 TA 的，留给人自己点
-    var at = freePlace(s, c, role, w);
-    if (!at) return;
+    var at = freePlace(s, c, role, w, stay);
+    if (!at || (stay && at.town !== stay)) return; // 城里：坐下了就在这儿轮，不来回跑
     var i = past.indexOf(w.id), sc = worldSceneAt(c, at.to[1]), make = mixMake(s, role, def, w);
     var v = (i < 0 ? MIX_KEEP / 2 : i / 2) + w.lv * 0.25 + (w.xp - 1) * 2 + (make >= 0 ? 1.5 + make : 0) + (sc === here ? 1 : 0) + freeRand(s) * 1.5;
     if (i < 0 && w.lv === lv) v += 6; // 刚会的，先去试试

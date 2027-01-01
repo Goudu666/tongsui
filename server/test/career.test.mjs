@@ -4,7 +4,7 @@
 // 一条路都走不通走兜底 / 没有 rank 标记的老存档照旧走原来的路。
 // 线和工钱的数另一头在调（tools/sprint.mjs、tools/paths.mjs），这里只钉「谁看得见哪条、走了落在哪」，不钉具体的数。
 import assert from "node:assert/strict";
-import { cpSync, mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync, existsSync } from "node:fs";
+import { cpSync, mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync, existsSync, readdirSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -322,7 +322,7 @@ const wageOf = (p, age) => G("worldWage")(C, p, G("lifeTrack")(C, p, age).duty, 
   const tmp = mkdtempSync(join(tmpdir(), "tongsui-career-"));
   try {
     mkdirSync(join(tmp, "tools"));
-    for (const f of ["build-content.mjs", "duo-content.mjs", "content-work.mjs", "pair-content.mjs", "cue-check.mjs"]) cpSync(join(repo, "tools", f), join(tmp, "tools", f));
+    for (const f of readdirSync(join(repo, "tools")).filter((f) => /^(.*-content|content-work|cue-check)\.mjs$/.test(f))) cpSync(join(repo, "tools", f), join(tmp, "tools", f));
     cpSync(join(repo, "content"), join(tmp, "content"), { recursive: true });
     mkdirSync(join(tmp, "client", "data"), { recursive: true });
     mkdirSync(join(tmp, "client", "art", "street"), { recursive: true });

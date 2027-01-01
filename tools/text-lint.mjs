@@ -139,6 +139,7 @@ function collect(C) {
   for (const h of C.home?.items ?? []) add("home", h.id, { kind: "home" }, [{ f: "name", role: "name", text: h.name }, { f: "text", role: "prose", text: h.text }]);
   for (const f of C.families ?? []) add("family", f.id, { kind: "family" }, [{ f: "desc", role: "prose", text: f.desc }]);
   for (const a of C.map?.actions ?? []) if (a.together?.text) add("together", a.id, { kind: "together", shared: true }, [{ f: "text", role: "prose", text: a.together.text }, ...(a.together.more ?? []).map((l, i) => ({ f: `more[${i}]`, role: "prose", text: l.text }))]);
+  for (const t of C.town?.things ?? []) for (const d of t.deeds) add("town", d.id, { kind: "town" }, [{ f: "act", role: "option", text: d.act }, ...[...d.says, ...(d.best ?? []).flatMap((b) => b.says), ...(d.nth ?? []).map((n) => n.says), ...(d.two ? [d.two.says] : [])].map((x, i) => ({ f: `says[${i}]`, role: "prose", text: x }))]);
   for (const t of C.talents ?? []) add("talent", t.id, { kind: "talent" }, [{ f: "desc", role: "prose", text: t.desc }]);
   return U;
 }

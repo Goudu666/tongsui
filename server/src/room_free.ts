@@ -23,6 +23,7 @@ function roomFreeSelf(state: LifelineMatch, role: Role): boolean {
   var p = state.record.life!.persons![role];
   if (!p.alive) return false;
   if (state.record.solo === role) return true;
+  if (townOn(state.record.life!, CONTENT)) return false; // 城里的人自己走，不替 TA 挑
   return !!state.presences[role] && !!p.focus && p.focus.on;
 }
 
@@ -53,7 +54,7 @@ function roomFreeHear(nk: nkruntime.Nakama, logger: nkruntime.Logger, d: nkrunti
   if (typeof body.do === "string") {
     err = freeCant(life, CONTENT, role);
     if (err && !life.free && life.world && life.persons && life.persons[role].alive && (life.world.playing || life.world.event)) {
-      f.want = { role: role, body: { do: body.do, way: String(body.way), duo: body.duo === true, mix: body.mix === true }, at: state.tick }; // 眼前这件事完了就去
+      f.want = { role: role, body: { do: body.do, way: String(body.way), duo: body.duo === true, mix: body.mix === true, at: body.at }, at: state.tick }; // 眼前这件事完了就去
       return;
     }
     if (!err) err = roomFreeGo(d, state, role, body);
@@ -72,6 +73,7 @@ function roomFreeHear(nk: nkruntime.Nakama, logger: nkruntime.Logger, d: nkrunti
   }
   if (body.stop === true) {
     if (f.want && f.want.role === role) delete f.want;
+    townDrop(life, role);
     if (life.free) { freeStop(life, role); life.free.off = freeOffWith(life.free, role, true); }
     return;
   }
@@ -101,8 +103,8 @@ function freeOffWith(f: FreeState, role: Role, on: boolean): FreeState["off"] {
 }
 
 function roomFreeGo(d: nkruntime.MatchDispatcher, state: LifelineMatch, role: Role, body: any): string | null {
-  var life = state.record.life!, you = lifeOther(role), def = pursuitFind(CONTENT, body.do), mix = body.way === MIX_WAY || body.mix === true;
-  var way = def && (body.way === MIX_WAY ? mixNext(life, CONTENT, role, def, []) : pursuitWay(def, body.way));
+  var life = state.record.life!, you = lifeOther(role), def = pursuitFind(CONTENT, body.do), mix = body.way === MIX_WAY || body.mix === true, at = typeof body.at === "string" ? body.at : undefined;
+  var way = def && (body.way === MIX_WAY ? mixNext(life, CONTENT, role, def, [], at) : pursuitWay(def, body.way));
   if (!def || !way) return def && mix ? "这会儿哪种都做不了" : "没有这样爱好";
   var self = roomFreeSelf(state, you), ta = life.free && life.free.who[you];
   if (way.who === "duo" && !self && !(ta && ta.id === def.id)) {
@@ -110,7 +112,7 @@ function roomFreeGo(d: nkruntime.MatchDispatcher, state: LifelineMatch, role: Ro
     return state.presences[you] ? "叫了 TA，等 TA 也坐下" : "得两个人一起";
   }
   if (state.walk && state.walk.pair) walkDrop(d, state, "act", role);
-  var fresh = !life.free, err = freeDo(life, CONTENT, role, def.id, way.id);
+  var fresh = !life.free, err = freeDo(life, CONTENT, role, def.id, way.id, false, at);
   if (err) { if (fresh && life.free && !life.free.who.qing && !life.free.who.mei) freeEnd(life, CONTENT); return err; }
   if (mix) life.free!.who[role]!.mix = [way.id];
   life.free!.off = freeOffWith(life.free!, role, false);
@@ -157,18 +159,20 @@ function roomFreeTick(nk: nkruntime.Nakama, logger: nkruntime.Logger, d: nkrunti
   if (!state.presences.qing && !state.presences.mei) return; // 没人在：停着，回来接着
   var room = roomFreeOf(state), i: number, r: Role, someone = false;
   for (i = 0; i < ROLES.length; i++) if (state.presences[ROLES[i]] && life.free.who[ROLES[i]]) someone = true;
+  var town = townOn(life, CONTENT);
+  if (town) { someone = true; townOf(life).here = ROLES.filter(function (x) { return !!state.presences[x]; }); }
   // 电脑陪着的、照着心思过的：手空着就自己挑一样
   for (i = 0; i < ROLES.length; i++) {
     r = ROLES[i];
-    if (!roomFreeSelf(state, r) || life.free.who[r] || life.free.off[r] || !freeAlive(life, r)) continue;
+    if (!roomFreeSelf(state, r) || life.free.who[r] || life.free.off[r] || !freeAlive(life, r) || (town && (life.free.night > 0 || life.town!.who[r]))) continue;
     if (state.record.solo === r && !someone) continue;
     if (room.tried[r] !== undefined && state.tick - room.tried[r]! < 5 * TICK_RATE) continue;
     room.tried[r] = state.tick;
-    freePick(life, CONTENT, r, null);
+    if (!(town && townSpare(life, CONTENT, r))) freePick(life, CONTENT, r, null);
   }
   // 一个人过：你停了手，钟也停着，电脑陪着的那个等你
   if (state.record.solo && !someone) return;
-  var k = roomFreeSpeed(state) * (state.speed || 1), t = freeTick(life, CONTENT, (FREE_PACE * k) / TICK_RATE, 1 / TICK_RATE, k);
+  var k = (town ? townPace(life, roomFreeSpeed(state)) : roomFreeSpeed(state)) * (state.speed || 1), t = freeTick(life, CONTENT, (FREE_PACE * k) / TICK_RATE, 1 / TICK_RATE, k);
   if (t.logs.length) broadcastLog(d, state, t.logs);
   if (t.end) { roomFreeEnd(nk, logger, d, state); return; }
   if (t.dawn) { save(nk, logger, state, state.tick); roomFreeSnap(d, state); }

@@ -12,12 +12,13 @@ const CLOSER := 0.78          ## 小东西多远以外不画：照那边的打�
 
 var roads: Array = []         ## 这一块的路、框：搭的时候可能在后台，那会儿 Map 说的还是人站着的那一块，先抄一份
 var reach := Rect2()
+var dated := "old"             ## 哪个年代的样子（Map.look_of）
 var kept: Array = []          ## [正中, 多大, 颜色, 转多少, 料]：city.gd 记下来的
 
 
 ## 在一座搭好的 city 上铺街
-static func lay(city: Node3D) -> Node3D:
-	var s := plan_for(city)
+static func lay(city: Node3D, as_of := "old") -> Node3D:
+	var s := plan_for(city, as_of)
 	city.add_sibling(s)
 	s.build_town("summer")
 	s.tell(city)
@@ -25,8 +26,10 @@ static func lay(city: Node3D) -> Node3D:
 
 
 ## 还没搭的一条街，要问 Map 的都先抄好。这时 Map.area 得是它那一块
-static func plan_for(city: Node3D) -> Node3D:
+static func plan_for(city: Node3D, as_of := "old") -> Node3D:
 	var s: Node3D = new()
+	s.dated = as_of
+	s.set("era", as_of)           # 画街那边（town_kit.gd）照它挑字、灯、料
 	s.kept = city.kept
 	s.area = Map.area
 	s.roads = Map.ROADS.duplicate(true)
@@ -81,7 +84,7 @@ func _mural() -> void:
 	for q: Vector2 in (TRUNKS if area == "hepan" else []):
 		solid(q.x - 0.24, q.x + 0.24, -q.y - 0.24, -q.y + 0.24, 3.0)
 	for q: Dictionary in Map.plan["车站"]:
-		if q["块"] == area:
+		if q["块"] == area and (q["方式"] != "地铁" or Map.stop_in(q, dated) == "open"):
 			_stop(q)
 	for q: Array in Map.TREES:
 		if not Map.dressed(Map.beside(q)) and reach.has_point(Map.beside(q)):

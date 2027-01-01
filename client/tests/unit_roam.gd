@@ -126,12 +126,33 @@ func _blocks(was: Node3D) -> void:
 			_no(Map.area_at(m.land) == m.to and Map.area_at(m.back) == id, "%s 去 %s，落脚的地方算错了块" % [id, m.to])
 			_no(Vector2(sin(m.face), -cos(m.face)).dot(m.out) > 0.7, "从 %s 过去 %s 脸朝反了" % [id, m.to])
 		await _bots(city, 4)
+		await _mouth(city, id, ok)
 		if id == "yangfang":
 			await _climbs()
 		city.free()
 	Map.whole = false
 	Map.area = "hepan"
 	_no(Map.toward("gongyuan").is_empty() and Map.toward("yangfang").get("to") == "yangfang", "没铺的块不该指路过去")
+
+
+## 地铁口占了地方以后，这一块照样走得通：开着的那几年（old、now）各算一遍。占地照 metro_mouth.gd 的宽，深照图上写的
+func _mouth(city: Node3D, id: String, ok: Callable) -> void:
+	for q: Dictionary in Map.plan["车站"]:
+		if q["块"] != id or not q.has("朝"):
+			continue
+		_no(["old", "mil", "now"].map(func(l: String) -> String: return Map.stop_in(q, l)) in [["open", "shut", "open"], ["", "", "open"]], "%s 哪几年有口子不对" % q["名"])
+		var deep: float = q["深"]
+		var yaw := PI - deg_to_rad(float(q["朝"]))
+		var at := Map.to3(Vector2(q.x, q.y))
+		city.settle([[at + Basis(Vector3.UP, yaw) * Vector3(0, 0, 0.02 - deep * 0.5), Vector2(2.25, deep * 0.5), yaw, 3.3]])
+		for i in 3:
+			await physics_frame
+		ok.call(Map.out_of(q)[0], 0.8, q["名"] + "地铁口门前")
+		for k: String in Map.points():
+			ok.call(Map.P[k], 2.0, "%s（有了地铁口以后）" % k)
+		for m: Dictionary in Map.MOUTHS:
+			ok.call(m.mid + m.out * 1.2, 0.8, "有了地铁口以后，去%s的口子" % m.name)
+		await _bots(city, 4)
 
 
 ## 站定了干活：摇杆不动就一直做，推一下就停手、报一声

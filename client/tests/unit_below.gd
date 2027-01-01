@@ -29,7 +29,7 @@ func _initialize() -> void:
 	_no(w.hud.act.get("station", {}).get("id", "") == "m_xuexiao", "站在地铁口跟前没有按钮：%s" % [w.hud.act])
 	await w.descend(s)
 	_no(w.below != null and w.ta_below and w.ta_here(), "没下去，或者 TA 没跟下来")
-	_no(w.me_at() == Vector2(96.5, 25), "在站里报的不是这一站的点：%s" % w.me_at())
+	_no(w.me_at().distance_to(Vector2(s.x, s.y)) < 0.01, "在站里报的不是这一站的点：%s" % w.me_at())
 	var m: Node3D = w.below.metro
 	_no(m.line["站"].size() == 4, "一号线该有四站：%d" % m.line["站"].size())
 	_no(w._pilot.set_off(w.me.position, Map.flat(m.platform_spot(4))), "走不到站台")

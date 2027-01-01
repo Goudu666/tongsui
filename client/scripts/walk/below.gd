@@ -161,7 +161,8 @@ func here() -> Vector2:
 
 
 func _left(way: Dictionary) -> void:
-	var land := spot(_block(metro.stop_now()), str(way.get("到", "")), here())
+	var s: Dictionary = (Map.plan["车站"] as Array).filter(func(q: Dictionary) -> bool: return q.id == metro.stop_now().id)[0]
+	var land := Map.out_of(s) if way.get("字", "A") == "A" else spot(_block(metro.stop_now()), str(way.get("到", "")), here())      # A 口就是街上搭着的那个口子
 	up.emit(_block(metro.stop_now()), land[0], land[1])
 
 

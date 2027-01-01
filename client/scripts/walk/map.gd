@@ -181,6 +181,29 @@ static func grounds() -> Array:
 	return out
 
 
+## 这一年街上是哪一套样子（plan.json「街景」）：old 九十年代，mil 千禧，now 现在。一辈子最多换两回
+static func look_of(in_year: int) -> String:
+	var id := "old"
+	for q: Dictionary in plan["街景"]:
+		if in_year >= int(q["从"]):
+			id = q["id"]
+	return id
+
+
+## 这一套街景里，这个车站（地铁口）是开着的 open、铁皮围着的 shut，还是压根没有的空串
+static func stop_in(s: Dictionary, look: String) -> String:
+	var tens: Array = (plan["街景"] as Array).filter(func(q: Dictionary) -> bool: return q["id"] == look)[0]["年代"]
+	if tens.any(func(t: float) -> bool: return t in s["年代"]):
+		return "open"
+	return "shut" if tens.any(func(t: float) -> bool: return t in s.get("围着", [])) else ""
+
+
+## 从地铁口出来站在哪、脸朝哪：[城图上, 朝哪]。没写朝向的不是口子
+static func out_of(s: Dictionary) -> Array:
+	var a := PI - deg_to_rad(float(s["朝"]))
+	return [Vector2(s.x, s.y) + Vector2(sin(a), -cos(a)) * 1.5, a]
+
+
 ## 这一块里的点名
 static func points() -> Array:
 	return AREAS[area]["点"]

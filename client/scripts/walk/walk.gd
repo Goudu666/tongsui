@@ -72,6 +72,8 @@ var hold := false                 ## 弹着卡、正演着什么：先别走
 var ta_goal := {}                 ## 电脑陪着的 TA 这会儿在哪、忙什么：{at 城图上, loop, face?}；空的就跟平常一样逛
 var scouting := DisplayServer.get_name() != "headless" and not OS.has_feature("web")      ## 走近口子先搭那头（_scout）：网页没有后台线程，没有画面的那套显卡不认后台来的网格
 var _scout_t := 0.0
+var dry_year := 1995              ## 没接规则的时候当哪一年
+var _idle := 0.0                  ## 街该换年代了，人闲着几秒了
 var _next := {}                   ## 后台搭着的那一块：{area, city, street, task}
 var ta_deep := {}                 ## 对面真人在地铁站里：below.gd 的 heard()；在街上是空的
 var ta_net := {}                  ## 对面真人的位置：{at 在这儿站哪（站里是站的坐标）, town 在城图上哪儿, high, face}（rules 里来的）
@@ -201,6 +203,14 @@ func _ready() -> void:
 
 ## 把 Map.area 那一块搭出来：碰撞和寻路、画好的街、街上站着的几位
 func _lay() -> void:
+	_year = year()
+	var era := Map.look_of(_year)
+	for q: Array in _old.filter(func(q: Array) -> bool: return q[1][1].dated != era):      # 收着的还是上一个年代的样子：不要了
+		_old.erase(q)
+		for n: Node in q[1]:
+			n.free()
+	if not _next.is_empty() and _next.street.dated != era:
+		_drop_next()
 	for q: Array in _old:
 		if q[0] == Map.area:
 			_old.erase(q)
@@ -222,7 +232,7 @@ func _lay() -> void:
 		city = City.new()
 		air.world.add_child(city)
 		city.build()
-		street = Street.lay(city)
+		street = Street.lay(city, era)
 	air.town = street
 	crowd = Crowd.new()
 	air.world.add_child(crowd)
@@ -235,14 +245,15 @@ func _scout(delta: float) -> void:
 	if _scout_t > 0.0 or below != null or not scouting:
 		return
 	_scout_t = 0.5
+	var era := Map.look_of(_year)
 	var here_ := Map.flat(me.position)
-	var to := ""
+	var to := Map.area if stale() else ""        # 换年代了：先搭眼下这一块的新样子
 	var d := AHEAD
-	for m: Dictionary in Map.MOUTHS:
+	for m: Dictionary in Map.MOUTHS if to == "" else []:
 		if not m.shut and here_.distance_to(m.mid) < d:
 			d = here_.distance_to(m.mid)
 			to = m.to
-	if to == "" or _next.get("area", "") == to or _old.any(func(q: Array) -> bool: return q[0] == to) or not _next.is_empty() and not _ready_next():
+	if to == "" or _next.get("area", "") == to and _next.street.dated == era or _old.any(func(q: Array) -> bool: return q[0] == to and q[1][1].dated == era) or not _next.is_empty() and not _ready_next():
 		return
 	_drop_next()
 	while not _old.is_empty():     # 一共只留两块：脚下的，和马上要去的
@@ -252,9 +263,22 @@ func _scout(delta: float) -> void:
 	Map.area = to                  # 灰盒子和要抄的那几样得照那一块问，一眨眼的事；费时的是铺街
 	var c := City.new()
 	c.build()
-	var s := Street.plan_for(c)
+	var s := Street.plan_for(c, era)
 	Map.area = was
 	_next = {"area": to, "city": c, "street": s, "task": WorkerThreadPool.add_task(s.build_town.bind("summer"), false, "街")}
+
+
+## 脚下这条街还是上一个年代的样子。画街那边还没分年代的时候不算，不然白黑一下什么也没变
+func stale() -> bool:
+	return below == null and "era" in street and street.dated != Map.look_of(_year)
+
+
+## 换年代：人闲着、手上没事，那头也搭好了，就黑半秒换上，人和 TA 还站在原地。一辈子最多两回
+func _turn_era(delta: float) -> void:
+	_idle = _idle + delta if stale() and not hold and map_page == null and not menu.visible and me.climbing.is_empty() and me.working.is_empty() and me.velocity.length() < 0.1 else 0.0
+	if _idle > 1.5 and (not scouting or _next.get("area", "") == Map.area and _ready_next()):
+		_idle = 0.0
+		travel(Map.area, Map.flat(me.position), me.face)
 
 
 func _ready_next() -> bool:
@@ -288,7 +312,8 @@ func travel(to: String, at: Vector2, face: float, how := "") -> void:
 	hud.ride = how
 	var along := _along()
 	await _shut_eyes(1.0)
-	if to != Map.area or below != null:
+	var turned := to == Map.area and stale()
+	if to != Map.area or below != null or turned:
 		if _next.get("area", "") == to:
 			while not _ready_next():      # 还差一点没搭完。不能卡着等：那头要画面这边应一声才往下走
 				await get_tree().process_frame
@@ -311,7 +336,9 @@ func travel(to: String, at: Vector2, face: float, how := "") -> void:
 	me.jump(Map.to3(city.near(at)))
 	me.face = face
 	cam.snap(me)
-	if along:
+	if turned:
+		pass                      # 还是这条街，只换了样子：TA 站着没动
+	elif along:
 		ta.jump(Map.to3(city.near(at + Vector2.from_angle(face) * 0.9)))
 		ta.face = face
 		_ta_in = to
@@ -333,7 +360,7 @@ func travel(to: String, at: Vector2, face: float, how := "") -> void:
 		await get_tree().create_timer(1.1).timeout       # 车上这一会儿：听见它开
 	_travel = false
 	_know(to)
-	hud.toast(str(Map.AREAS[to]["名"]))
+	hud.toast("街上换了样子" if turned else str(Map.AREAS[to]["名"]))
 	arrived.emit(to)
 	var on_to := _beyond
 	for i in 20 if on_to.is_finite() else 0:      # 新块的寻路图要等物理世界认过才问得到
@@ -484,7 +511,7 @@ func _know(id: String) -> void:
 ## 哪一年了；只试走的时候当九十年代
 func year() -> int:
 	if rules == null:
-		return 1995
+		return dry_year
 	var born := LifeTime.born_year(rules.life, rules.content)
 	return (born if born > 0 else 1985) + int(LifeTime.at(int(rules.life.get("turn", 0))).age)
 
@@ -529,7 +556,7 @@ func _go_from_map(id: String, station: Dictionary) -> void:
 		var near: String = all.reduce(func(a: String, b: String) -> String: return a if (Map.P[a] as Vector2).distance_to(p) < (Map.P[b] as Vector2).distance_to(p) else b)
 		walk_to(Map.P[near])
 		return
-	var land := Below.spot(id, "", Vector2(station.x, station.y))      # 下车站在路当中，脸朝这条路长的那一头
+	var land: Array = Map.out_of(station) if station.has("朝") else Below.spot(id, "", Vector2(station.x, station.y))      # 地铁从口子里出来；别的下车站在路当中，脸朝这条路长的那一头
 	travel(id, land[0], land[1], str(station["方式"]))
 
 
@@ -1215,6 +1242,9 @@ func _process(delta: float) -> void:
 	if _travel:
 		return
 	_scout(delta)
+	_turn_era(delta)
+	if _travel:
+		return
 	_show_ta()
 	cam.track(me, delta, hud.turning)
 	me.fig.visible = not cam.close

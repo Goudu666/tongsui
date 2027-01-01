@@ -16,8 +16,11 @@ func _no(ok: bool, what: String) -> void:
 func _initialize() -> void:
 	await process_frame
 	var n := func(y: int) -> int: return CityMap.lines(y).size()
-	_no([n.call(1980), n.call(1990), n.call(2004), n.call(2009), n.call(2015)] == [0, 1, 0, 1, 2], "地铁哪年开着不对")
+	_no([n.call(1970), n.call(1990), n.call(2000), n.call(2009), n.call(2010), n.call(2040)] == [1, 1, 0, 0, 2, 2], "地铁哪年开着不对")
+	_no([1966, 1999, 2000, 2009, 2010, 2044].map(Map.look_of) == ["old", "old", "mil", "mil", "now", "now"], "哪年是哪套街景不对")
 	for s: Dictionary in Map.plan["车站"]:
+		for y: int in [1985, 2005, 2015]:
+			_no(s["方式"] != "地铁" or (Map.stop_in(s, Map.look_of(y)) == "open") == CityMap.runs(s, y), "%s %d 年，街上和地图上两样" % [s["名"], y])
 		_no(Map.AREAS.has(s["块"]), "%s 不在哪一块里" % s["名"])
 	Map.area = "hepan"
 	var page := CityMap.new()

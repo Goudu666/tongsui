@@ -12,8 +12,6 @@ signal shut
 
 const INKS := {"hepan": P.QING, "xuexiao": P.LAMP, "yangfang": P.MEI, "zhongxin": P.OVERLAP, "zaoshi": P.LAMP, "laochang": P.INK_MID, "dayuan": P.QING, "gongyuan": P.QING, "xiaoqu": P.OVERLAP, "daxue": P.LAMP, "leyuan": P.MEI, "dongwuyuan": P.QING}
 const HOW := {"公交": "坐公交", "地铁": "坐地铁", "渡船": "坐渡船"}
-const LINES := [[1985, 2001], [2007, 9999]]        ## 一号线哪几年开着：2001 秋停了重修，2006 夏再开，头尾两年不较真
-const LINE2 := 2012
 const PLATE := 54.0                                ## 牌子多高
 
 var been := []                    ## 去过哪几块
@@ -84,20 +82,13 @@ static func runs(s: Dictionary, in_year: int) -> bool:
 	var ten := 80 if in_year < 1990 else (90 if in_year < 2000 else mini(in_year / 10 * 10, 2030) % 100)
 	if not (s["年代"] as Array).has(float(ten)):
 		return false
-	if s["方式"] != "地铁":
-		return s["方式"] in HOW
-	return lines(in_year).any(func(l: Dictionary) -> bool: return s.id in l["站"])
+	return s["方式"] in HOW
 
 
-## 这一年开着的地铁线
+## 这一年开着的地铁线：一条线上的站都开着才算通了。只看图上的「年代」，街上的口子也是照它搭的，两边不会两样
 static func lines(in_year: int) -> Array:
-	var all: Array = Map.plan["地铁线"]
-	var out := []
-	if LINES.any(func(q: Array) -> bool: return in_year >= q[0] and in_year <= q[1]):
-		out.append(all[0])
-	if in_year >= LINE2:
-		out.append(all[1])
-	return out
+	return (Map.plan["地铁线"] as Array).filter(func(l: Dictionary) -> bool:
+		return (Map.plan["车站"] as Array).all(func(s: Dictionary) -> bool: return not s.id in l["站"] or runs(s, in_year)))
 
 
 static func stations(id: String, in_year: int) -> Array:

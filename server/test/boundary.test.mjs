@@ -63,6 +63,7 @@ const stripGd = (s) => s.replace(/(^|\s)#.*$/gm, "$1");
     net: [],
     audio: ["ui"],
     duet: ["ui", "world3d"], // world3d：双人戏背后的实景（duo_set.gd）
+    metro3d: ["town3d", "world3d"], // 能四面逛的地铁站：搭法和街上一样，乘客是街坊那一份省面数的人
     pursuit: ["ui", "world3d"], // world3d：画从舞台上取景，画像请人到画像棚里坐着
     town3d: ["world3d"], // 能四面走的街，搭法和人物都从横版的舞台来
     ui: ["duet", "net", "world3d"],

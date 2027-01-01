@@ -209,7 +209,7 @@ func _send() -> void:
 
 # ---------- 摸 ----------
 
-func _mine_hit(at: Vector2) -> bool:
+func _mine_hit(at: Vector2, seen := Vector2.INF) -> bool:
 	var a = m.world.me()
 	if a == null or a.asleep:
 		return false
@@ -217,7 +217,7 @@ func _mine_hit(at: Vector2) -> bool:
 		var head := _spot(a, 1.0)
 		var foot := _spot(a, 0.0)
 		var wide := absf(foot.y - head.y) * 0.22
-		return Rect2(head.x - wide, head.y - 10.0, wide * 2.0, foot.y - head.y + 16.0).has_point(get_local_mouse_position())
+		return Rect2(head.x - wide, head.y - 10.0, wide * 2.0, foot.y - head.y + 16.0).has_point(seen)
 	var h: float = a._height() * (a.BODY_3D_K if a.body_3d else 1.0)
 	if not Rect2(a.position.x + a.fig_dx - 52.0, a.position.y - h - 10.0, 104.0, h + 16.0).has_point(at):
 		return false
@@ -232,7 +232,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not mb.pressed:
 		_press = -1.0
 		return
-	if _clear() and int(view.get("reach", 0)) > 0 and _mine_hit(m.world.get_global_mouse_position()):
+	if _clear() and int(view.get("reach", 0)) > 0 and _mine_hit(m.world.get_global_mouse_position(), (make_input_local(mb) as InputEventMouseButton).position):
 		_press = 0.0  # 不拦：照样是点了一下地面，人就在原地
 
 

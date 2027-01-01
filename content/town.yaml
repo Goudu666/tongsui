@@ -6986,7 +6986,7 @@ things:
   - id: tw_metro_gy
     name: 公园的地铁口
     place: park_gate
-    at: [-89.5, -40.6]
+    at: [-89.7, -39.6]
     does: [guitar, sing, huqin]
     acts: [wait_sit]
     deeds:

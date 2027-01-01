@@ -165,7 +165,16 @@ void fragment() {
 		vec3 lime = mix(col_a * 0.60, col_b * 0.92, 0.42);
 		col = mix(col, lime * (0.8 + 0.4 * dirt.b), (1.0 - g.a) * mix(0.85, 0.30, sooty) * mix(0.42, 1.0, show));
 		cut = (1.0 - g.a) * 0.30 * mix(0.5, 1.0, show);
+#ifdef BOOK
+		// 走到跟前（一个像素不到四毫米）一砖一砖都是磨圆的：缝浅一点、砖鼓一点、各接各的光
+		float close_k = (1.0 - smoothstep(0.0016, 0.0050, aa)) * (floor_face ? 0.0 : 1.0);
+		col = mix(col, lime * 1.25 + 0.03, (1.0 - g.a) * 0.45 * close_k);
+		col *= 1.0 + (rnd - 0.5) * 0.16 * close_k;
+		nn = (g.rg * 2.0 - 1.0) * mix(mix(0.4, 0.9, show), 1.5, close_k);
+		worn = floor_face ? 0.0 : 0.75;
+#else
 		nn = (g.rg * 2.0 - 1.0) * mix(0.4, 0.9, show);
+#endif
 	} else if (pattern == 2) {
 		// 方砖：一块块深浅不同，边沿磨圆，缝里积灰长草
 		g = grain_at(uv, vec2(1.35), G_STONE);
@@ -191,6 +200,9 @@ void fragment() {
 		nn = (g.rg * 2.0 - 1.0) * 0.8 * show;
 		if (e.x < e.y) nn.x += (f.x < 0.5 ? -1.0 : 1.0) * 0.40 * lip;
 		else nn.y += (f.y < 0.5 ? -1.0 : 1.0) * 0.40 * lip;
+#ifdef BOOK
+		worn = 0.8;
+#endif
 	} else if (pattern == 3) {
 		// 柏油：石子露着，几块补丁颜色深，边上一道缝
 		g = grain_at(uv, vec2(1.1), G_ASPHALT);
@@ -242,11 +254,46 @@ void fragment() {
 		col *= mix(mix(0.965, 0.91, shabby), 1.045, broad.r) * mix(mix(0.985, 0.955, shabby), 1.03, dirt.g);
 		float bite = 1.0 - 0.055 * step(0.4, grime) - 0.10 * grime * grime;
 		float peel = dirt.r * 0.82 + dirt.g * 0.18 + (broad.g - 0.62) * 0.24;   // 大图那层压一压：同一块印子不会隔几米又来一次
+#ifdef BOOK
+		float off = smoothstep(bite, bite + 0.012, peel) * step(0.35, grime) * (floor_face ? 0.35 : 0.0);      // 四面走的街，墙皮掉了真露砖（下头）
+#else
 		float off = smoothstep(bite, bite + 0.012, peel) * step(0.35, grime) * (floor_face ? 0.35 : 1.0);  // 地上的不算掉皮，只是一块印子
+#endif
 		float lip = smoothstep(bite - 0.02, bite, peel) * (1.0 - off) * step(0.35, grime);
+#ifdef BOOK
+		if (!floor_face) lip = 0.0;
+#endif
 		col = mix(col, col * vec3(0.84, 0.79, 0.76), off);   // 看得出是老墙就行，别比人抢眼
 		col *= 1.0 + 0.10 * lip;
 		nn = (g.rg * 2.0 - 1.0) * mix(0.4, 0.8, shabby);
+#ifdef BOOK
+		// 掉皮露砖。哪儿先掉看贴图的 A（真墙上扒下来的豁口），哪一片才掉看大团的脏；墙根、墙角掉得多
+		if (grime >= 0.35 && !floor_face) {
+			float low = 1.0 - smoothstep(0.2, 1.7, wpos.y - ground_y + 0.5 * dirt.r);
+			float soft = smoothstep(0.58, 0.88, broad.g * 0.62 + dirt.r * 0.38) + 0.34 * low;      // 一片墙多半是整的，几处才破
+			float at = g.a + 0.06 * (dirt.b - 0.5);
+			float from = 1.16 - 0.64 * min(soft, 1.0) * smoothstep(0.30, 0.60, grime);
+			float k = clamp(aa * 6.0, 0.012, 0.2);
+			float bare = smoothstep(from, from + k, at);
+			float edge = smoothstep(from - 0.05, from, at) * (1.0 - bare);      // 翘起来的那一圈边，接着光
+			float shade = bare * (1.0 - smoothstep(from + k, from + k + 0.045, at));      // 豁口里头贴着边的一道影
+			vec4 bk = grain_at(uv, vec2(1.92, 1.04), G_BRICK);
+			vec2 cellb = vec2(0.24, 0.065);
+			float rowb = floor(uv.y / cellb.y);
+			float rb = hash(vec2(floor(uv.x / cellb.x - mod(rowb + 1.0, 2.0) * 0.5), rowb) + 5.0);
+			vec3 under = col_b * (0.92 + 0.34 * rb) * (1.0 + (bk.b - 0.5) * 1.6);
+			float brick_k = step(0.01, dot(col_b, vec3(1.0)));      // 料单第二色空着的（水泥）底下没有砖，只是一块深印子
+			bk = mix(vec4(g.rg, 0.5, 1.0), bk, brick_k);
+			under = mix(col_a * 0.80, under, brick_k);
+			under = mix(col_a * 0.78, under, bk.a);
+			under = mix(under, col_a * 0.80, 0.45 * step(0.70, dirt.g) * step(0.35, dirt.b));      // 砖上还粘着几片底灰
+			under *= 1.0 - 0.38 * shade;
+			col = mix(mix(col, col_a * 1.10, 0.55 * edge), under, bare);
+			cut = (1.0 - bk.a) * 0.14 * bare;
+			nn = mix(nn, (bk.rg * 2.0 - 1.0) * 1.3, bare);
+		}
+		worn = floor_face ? 0.0 : 0.6;
+#endif
 	} else if (pattern == 7) {
 		// 条纹帆布（雨棚）：布纹、褶子，太阳晒掉的颜色
 		float x = fract(uv.x / cell.x);
@@ -282,6 +329,25 @@ void fragment() {
 		float fold = 0.86 + 0.14 * sin(uv.x * 62.0 + sin(uv.y * 2.0) * 1.5);
 		vec3 linen = mix(vec3(0.62, 0.58, 0.50), vec3(0.46, 0.52, 0.50), step(0.5, hash(id + 13.0)));
 		mirror = mix(mirror, linen * fold * mix(0.50, 0.34, f.y), drape * 0.55 * (1.0 - sheet) * clamp(0.02 / aa, 0.0, 1.0));
+#ifdef BOOK
+		if (COLOR.r < 0.999) {
+			// 走近了看得进去：窗台上摆着瓶、罐、一盆花，只有个影子；贴着框的一圈压暗，玻璃像是嵌在里头
+			float close_w = clamp(0.012 / aa, 0.0, 1.0) * step(3.5, UV.x);
+			vec2 m = vec2(f.x * 1.1, f.y * 1.4);      // 大致的米数
+			float pick = hash(id + 21.0);
+			float ax = 0.18 + 0.25 * hash(id + 22.0);
+			float jar = step(abs(m.x - ax), 0.055) * step(m.y, 0.20) + step(abs(m.x - ax), 0.030) * step(m.y, 0.27);
+			float px = 0.66 + 0.22 * hash(id + 23.0);
+			float pot = step(abs(m.x - px), 0.060 + 0.15 * m.y) * step(m.y, 0.13);
+			vec2 lf = (m - vec2(px, 0.24)) / mix(vec2(0.10, 0.19), vec2(0.17, 0.13), hash(id + 24.0));
+			float leafy = step(length(lf) + 0.13 * sin(atan(lf.y, lf.x) * (6.0 + floor(5.0 * hash(id + 25.0))) + pick * 9.0), 0.86);
+			vec3 stuff = mix(mix(INK, vec3(0.30, 0.44, 0.50), 0.55), mix(INK, vec3(0.34, 0.50, 0.30), 0.62), leafy);
+			float have = clamp(jar * step(0.45, pick) * step(pick, 0.85) + (pot + leafy) * step(pick, 0.55), 0.0, 1.0);
+			mirror = mix(mirror, mix(stuff, sky_in, 0.22 + 0.25 * sheen), have * 0.66 * close_w);
+			vec2 fe = min(f, 1.0 - f) * vec2(1.1, 1.4);
+			mirror *= 1.0 - 0.45 * (1.0 - smoothstep(0.010, 0.050, min(fe.x, fe.y))) * close_w;
+		}
+#endif
 		emission = mirror;
 		vec3 glow = lit_col * mix(1.0, 0.62 * fold, drape);
 		glow *= mix(vec3(1.0), vec3(0.80, 0.70, 0.86), step(0.7, hash(id + vec2(1.0, 9.0))));
@@ -311,6 +377,26 @@ void fragment() {
 		col = mix(col, vec3(0.33, 0.38, 0.24), 0.5 * step(0.84, dirt.r) * step(0.4, dirt.b));
 		nn = (g.rg * 2.0 - 1.0) * 0.6;
 		nn.x += (fract(w) - 0.42) * 0.9 * near;
+#ifdef BOOK
+		if (UV.x < -0.5) {
+			// 檐口的瓦头（town_house.gd 的 _tile_edge）：圆瓦当一圈凸边、心里一颗钉，两个当中垂一片尖的滴水，空处是檐底下的黑
+			float t = -UV.x - 1.0;
+			float f = fract(t + 0.5) - 0.5;
+			vec2 q = vec2(f * 0.27, (UV.y - 0.62) * 0.16);
+			float d = length(q);
+			vec2 z = vec2((0.5 - abs(f)) * 0.27, UV.y * 0.16);
+			float ae = max(fwidth(d), 0.0004);
+			float disc = 1.0 - smoothstep(0.058 - ae, 0.058 + ae, d);
+			float drop = (1.0 - smoothstep(0.074 - ae, 0.074 + ae, z.x)) * smoothstep(-ae, ae, z.y - 0.012 - z.x * 0.62) * (1.0 - smoothstep(0.094, 0.098, z.y));
+			float ring = smoothstep(0.040, 0.044, d) * disc;
+			float boss = 1.0 - smoothstep(0.012, 0.016, d);
+			vec3 head = col_a * (1.16 + 0.30 * (hash(vec2(floor(t + 0.5), 4.0)) - 0.5));
+			col = mix(col_a * 0.44, head * mix(0.84, 1.06, smoothstep(0.0, 0.09, z.y)), drop);
+			col = mix(col, head * (0.84 + 0.34 * max(ring, boss)), disc);
+			nn = (disc > 0.5 ? q / 0.058 * (ring * 1.1 + boss * 1.5) : vec2(0.0)) * clamp(0.004 / ae, 0.0, 1.0);
+			relief = 1.0;
+		}
+#endif
 	} else if (pattern == 12) {
 		// 书包帆布：磨白的几块
 		g = grain_at(uv, vec2(0.35), G_CANVAS);
@@ -355,12 +441,20 @@ void fragment() {
 		vec2 e = rim_dist(UV, wpos, sz, ds, dt);
 		float small = min(sz.x, sz.y);
 		float w = clamp(small * 0.10, 0.004, 0.012);
-		vec2 k = (1.0 - smoothstep(vec2(w * 0.4), vec2(w * 1.6), e)) * clamp(w * 1.5 / aa, 0.0, 1.0) * step(0.03, small);
+		float mild = pattern == 0 || pattern == 4 || pattern == 10 ? 1.0 : 0.0;
+#ifdef BOOK
+		if (mild < 0.5) {
+			w = clamp(small * 0.10, 0.006, 0.020);      // 砖石抹灰的角磨得更圆，还磕掉几处
+			e += (dirt.b - 0.55) * 0.022 * step(0.10, small);
+			if (floor_face && small > 0.75) worn = 0.0;      // 铺地的大板子不描边
+		}
+#endif
+		vec2 k = (1.0 - smoothstep(vec2(w * 0.4), vec2(w * 1.6), e)) * clamp(w * 1.5 / aa, 0.0, 1.0) * step(0.03, small) * step(0.01, worn);
 		bn += (ds * k.x + dt * k.y) * 0.75;
 		rim = max(k.x, k.y) * worn;
 		col = mix(col, col * 1.18 + 0.045, rim * smoothstep(0.35, 0.75, dirt.b) * 0.8);
 		// 面里头也不是一块死色：越靠底下越沉
-		if (!floor_face && small > 0.12) {
+		if (mild > 0.5 && !floor_face && small > 0.12) {
 			col *= mix(0.86, 1.03, smoothstep(0.0, 0.7, UV.y - 4.0));
 		}
 	}

@@ -1,4 +1,4 @@
-extends "res://scripts/town3d/town_house.gd"
+extends "res://scripts/town3d/town_things.gd"
 ## 一块场景的底子（docs/TOWN3D.md）：照总平面图 data/walk/plan.json 把地、路、墙、河、天边、高地标、没轮到细搭的楼铺出来，灯、挡视线的盒子、镜头能退多远也在这里。
 ## 一次只搭一块（area）。每块各写一份脚本，town3d.gd 按 area 挑：哪几栋自己搭、哪几堵墙自己搭、搭什么。
 

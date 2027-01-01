@@ -75,5 +75,7 @@ export function readTown({ raw, places, map, pursuits, folk, produced, consume, 
     if (!scenes.has(map_)) err(`folk.${map_}`, "没有这张图");
     rows.forEach(([, id]) => ids.has(id) || err(`folk.${map_}`, `没有这样东西 ${id}`));
   }
-  return { places: places.地点.map((p) => ({ id: p.id, name: p.名, x: p.x, y: p.y, r: p.圈, at: { 外: "out", 里: "in", 顶: "top" }[p.里外] ?? "out" })), things, folk: raw.folk ?? {} };
+  // 屋里的圈不许漏到街上：照屋子净尺寸窄的那边收一收（城图上的圈只管在屋里分哪一头）
+  const round = (p) => (p.里外 === "里" && p.屋里 ? Math.min(p.圈, ...p.屋里.split("×").slice(0, 2).map((x) => Number(x) / 2)) : p.圈);
+  return { places: places.地点.map((p) => ({ id: p.id, name: p.名, x: p.x, y: p.y, r: round(p), at: { 外: "out", 里: "in", 顶: "top" }[p.里外] ?? "out", b: p.块, laid: !!p.样板 || places.铺到.includes(p.块) })), things, folk: raw.folk ?? {} };
 }

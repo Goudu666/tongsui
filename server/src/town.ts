@@ -1,7 +1,7 @@
 // 能走的城里能做的事（docs/TOWN_DEEDS.md）。清单在 content/town.yaml，城图上的地点在 content/town.places.json。
 // 位置一律是城图的米（actors[谁].c，city.ts）；没报过 c 的是横版，照老地图的 zone 认。
 
-interface TownPlace { id: string; name: string; x: number; y: number; r: number; at: "out" | "in" | "top" }
+interface TownPlace { id: string; name: string; x: number; y: number; r: number; at: "out" | "in" | "top"; /** 归哪块场景，一次只装一块 */ b: string; /** 街铺到了，走得到 */ laid: boolean }
 interface TownGives { body?: number; mind?: number; charm?: number; mood?: number; hunger?: number; energy?: number; money?: number; close?: number; xp?: { [id: string]: number }; flags?: string[] }
 interface TownDeed {
   id: string; act: string; like: string; sec: number;

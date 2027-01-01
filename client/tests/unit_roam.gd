@@ -38,6 +38,7 @@ func _run() -> void:
 		_no(k == "院心" or not city.route(Map.P["院心"], Map.P[k]).is_empty(), "从院心走不到" + k)
 	await _bots(city, 40)
 	await _climbs()
+	await _work()
 	_landmarks(city)
 	_packets()
 	_weak()
@@ -53,6 +54,25 @@ func _body(stage: String, at: Vector2) -> CharacterBody3D:
 	w.setup("qing", stage, Map.to3(at))
 	w.collision_layer = 0
 	return w
+
+
+## 站定了干活：摇杆不动就一直做，推一下就停手、报一声
+func _work() -> void:
+	var w := Walker.new()
+	root.add_child(w)
+	w.setup("qing", "young", Map.to3(Map.P["院心"]))
+	var said := [0]
+	w.rested.connect(func() -> void: said[0] += 1)
+	w.work("read", Map.to3(Map.P["院门"]), 1.0)
+	for i in 20:
+		await process_frame
+		w.go(Vector2.ZERO, DT)
+	_no(w.fig.loop == "read" and absf(w.fig.face - 1.0) < 0.01 and Map.flat(w.position).distance_to(Map.P["院门"]) < 0.01, "站定了没在做")
+	w.go(Vector2(0, 1), DT)
+	_no(w.fig.loop == "" and w.working.is_empty() and said[0] == 1, "推了摇杆没停手")
+	w.rest()
+	_no(said[0] == 1, "没在做也报停手")
+	w.free()
 
 
 func _bots(city: Node3D, trips: int) -> void:

@@ -5,6 +5,8 @@
 //   sendMsg(op, json)            房间消息（MOVE / ACT / CHOOSE …）
 //   leaveMatch()                 回大厅
 //   drain() → json               服务器发给我的消息，[{op, data}]，客户端每帧来取
+//   seat(userId)                 另一个人的一份一样的接口：安装包里自带规则时，同一个 Wi‑Fi 里的第二台手机从这儿进来
+// 安装包里也跑这一份：web/box.js 先把浏览器的那几样东西备好（client/scripts/net/rules_box.gd）。
 // 存档：假 Nakama 的存储整份写进 localStorage（换浏览器、清缓存就没了）。
 // 规则一行不改：房间、影子、主线、关口、结局都走 matchLoop，所以这里玩到的就是联机版的规则。
 //
@@ -24,6 +26,8 @@
   var SYSTEM_USER = "00000000-0000-0000-0000-000000000000";
   var STORE_KEY = "tongsui.local.v1";
   var ME = { userId: "u-me-0000000000", username: "me" };
+  /** 跑在安装包里：一个人过还是两个人过，由开线的人说；网页上只有一个人过 */
+  var BOX = !!window.TONGSUI_BOX;
   /** 2026-12-19 以前的存档里，对门那个座位记的是这个假用户 */
   var OLD_PAL_USER = "u-pal-000000000";
 
@@ -113,7 +117,7 @@
     matchCreate: function (name, params) {
       var id = "local-" + ++matchSeq + ".web";
       var init = S.matchInit({ matchId: id }, logger, nk, params);
-      matches.set(id, { id: id, state: init.state, tick: 1, inbox: [], me: null });
+      matches.set(id, { id: id, state: init.state, tick: 1, inbox: [], here: {} });
       return id;
     },
     matchGet: function (id) { return matches.has(id) ? { matchId: id } : null; },
@@ -122,42 +126,45 @@
   };
 
   // ---------------- 房间：一秒十跳 ----------------
-  var outbox = [];
+  var outbox = {}; // 谁的信放谁那一格
   var room = null;
   var sessionSeq = 0;
+  function post(userId, op, data) { (outbox[userId] || (outbox[userId] = [])).push({ op: op, data: data }); }
+  function anyone(m) { return Object.keys(m.here).length > 0; }
   var dispatcher = {
     broadcastMessage: function (op, data, to) {
-      if (!room || !room.me) return;
-      if (to && !to.some(function (p) { return p.sessionId === room.me.sessionId; })) return;
-      outbox.push({ op: op, data: data });
+      if (!room) return;
+      for (var id in room.here) {
+        var p = room.here[id];
+        if (!to || to.some(function (q) { return q.sessionId === p.sessionId; })) post(id, op, data);
+      }
     },
   };
   function msg(p, op, body) { return { sender: p, opCode: op, data: encoder.encode(JSON.stringify(body)) }; }
-  function life() { return room && room.state.record.life; }
 
-  function joinRoom(matchId, meta) {
+  function joinRoom(user, matchId, meta) {
     var m = matches.get(matchId);
     if (!m) return false;
     if (room && room !== m) room = null;
     room = m;
-    var me = { userId: ME.userId, sessionId: "s-me-" + ++sessionSeq, username: ME.username, node: "web" };
-    var att = S.matchJoinAttempt({}, logger, nk, dispatcher, m.tick, m.state, me, meta || {});
-    if (!att || !att.accept) { outbox.push({ op: OP.ERROR, data: JSON.stringify({ message: (att && att.rejectMessage) || "进不了房间" }) }); return false; }
+    var p = { userId: user.userId, sessionId: "s-" + user.username + "-" + ++sessionSeq, username: user.username, node: "web" };
+    var att = S.matchJoinAttempt({}, logger, nk, dispatcher, m.tick, m.state, p, meta || {});
+    if (!att || !att.accept) { post(user.userId, OP.ERROR, JSON.stringify({ message: (att && att.rejectMessage) || "进不了房间" })); return false; }
     m.state = att.state;
-    m.me = me;
-    m.state = S.matchJoin({}, logger, nk, dispatcher, m.tick, m.state, [me]).state;
+    m.here[user.userId] = p;
+    m.state = S.matchJoin({}, logger, nk, dispatcher, m.tick, m.state, [p]).state;
     return true;
   }
 
   function step() {
-    if (!room || !room.me) return; // 你回了大厅：房间停着等你，不让影子替你过
+    if (!room || !anyone(room)) return; // 都回了大厅：房间停着等，不让影子替你过
     var m = room;
     var msgs = m.inbox; m.inbox = [];
     var res = S.matchLoop({}, logger, nk, dispatcher, m.tick++, m.state, msgs);
     if (res === null) {
       matches.delete(m.id);
+      for (var id in m.here) post(id, OP.ERROR, JSON.stringify({ message: "房间出了点问题，回大厅再进一次" }));
       room = null;
-      outbox.push({ op: OP.ERROR, data: JSON.stringify({ message: "房间出了点问题，回大厅再进一次" }) });
       return;
     }
     m.state = res.state;
@@ -197,47 +204,53 @@
     return JSON.parse(fn({ userId: user.userId }, logger, nk, JSON.stringify(payload || {})));
   }
   loadStore();
-  window.TongsuiLocal = {
+  function seat(user) {
+    return {
+      rpcCall: function (name, json) {
+        try {
+          var payload = json ? JSON.parse(json) : {};
+          // 网页单机：开的都是「一个人过」的线，对门由服务器里的电脑陪着（pal.ts），不用配对码
+          if (!BOX && name === "lifeline_create") payload.solo = true;
+          return JSON.stringify(callRpc(name, payload, user));
+        } catch (e) {
+          return JSON.stringify({ __error: String((e && e.message) || e) });
+        }
+      },
+      joinMatch: function (matchId, metaJson) {
+        try { return joinRoom(user, matchId, metaJson ? JSON.parse(metaJson) : {}); } catch (e) { console.error(e); return false; }
+      },
+      sendMsg: function (op, json) {
+        if (!room || !room.here[user.userId]) return;
+        room.inbox.push(msg(room.here[user.userId], Number(op), JSON.parse(json)));
+      },
+      leaveMatch: function () {
+        if (!room || !room.here[user.userId]) return;
+        var p = room.here[user.userId];
+        room.state = S.matchLeave({}, logger, nk, dispatcher, room.tick, room.state, [p]).state;
+        delete room.here[user.userId];
+      },
+      drain: function () {
+        var o = outbox[user.userId];
+        if (!o || !o.length) return "";
+        outbox[user.userId] = [];
+        return JSON.stringify(o);
+      },
+    };
+  }
+  window.TongsuiLocal = Object.assign(seat(ME), {
     version: 1,
-    rpcCall: function (name, json) {
-      try {
-        var payload = json ? JSON.parse(json) : {};
-        // 单机：开的都是「一个人过」的线，对门由服务器里的电脑陪着（pal.ts），不用配对码
-        if (name === "lifeline_create") payload.solo = true;
-        return JSON.stringify(callRpc(name, payload, ME));
-      } catch (e) {
-        return JSON.stringify({ __error: String((e && e.message) || e) });
-      }
-    },
-    joinMatch: function (matchId, metaJson) {
-      try { return joinRoom(matchId, metaJson ? JSON.parse(metaJson) : {}); } catch (e) { console.error(e); return false; }
-    },
-    sendMsg: function (op, json) {
-      if (!room || !room.me) return;
-      room.inbox.push(msg(room.me, Number(op), JSON.parse(json)));
-    },
-    leaveMatch: function () {
-      if (!room || !room.me) return;
-      room.state = S.matchLeave({}, logger, nk, dispatcher, room.tick, room.state, [room.me]).state;
-      room.me = null;
-    },
-    drain: function () {
-      if (!outbox.length) return "";
-      var s = JSON.stringify(outbox);
-      outbox = [];
-      return s;
-    },
+    seat: function (userId) { return seat({ userId: userId, username: userId.slice(0, 20) }); },
     /** 调试用：清掉整份存档 */
     wipe: function () { localStorage.removeItem(STORE_KEY); location.reload(); },
     _debug: function () { return { room: room, S: S, step: step, saveNow: saveNow }; },
     /** 调试用：让电脑替你也过（试玩、截图用），speed 是快进倍数。你那个座位上也坐一个 pal.ts 的人（事件、投胎也替你点） */
     _autopilot: function (on, x) {
       if (x) speed = Math.max(1, Math.min(8, Number(x)));
-      if (!room || !room.me) return;
+      if (!room || !room.here[ME.userId]) return;
       var mine = S.roleOf(room.state.record, ME.userId);
       var pals = Object.assign({}, room.state.pals || {});
       if (on) pals[mine] = S.palNew(mine, TICK); else delete pals[mine];
       room.state.pals = pals;
     },
-  };
+  });
 })();

@@ -18,3 +18,5 @@ tools/art/style_lab/out/
 tools/.fonts/
 tools/art/out/
 /.import-cache.tsv
+client/native/
+client/data/rules.js.gz

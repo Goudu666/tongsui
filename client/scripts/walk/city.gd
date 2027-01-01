@@ -268,6 +268,8 @@ func _house(q: Dictionary, glass: SurfaceTool) -> void:
 
 
 func _roofs() -> void:
+	if Map.area != "hepan":
+		return
 	for k: String in Map.ROOFS:
 		var r: Rect2 = Map.ROOFS[k][0]
 		var y: float = Map.ROOFS[k][1]
@@ -361,17 +363,28 @@ func _walls() -> void:
 		_line(a, b, 0.0, h, THICK, col, true, run > 3.0 and h > 2.0)
 		_line(a, b, h, 0.10, THICK + 0.14, col.darkened(0.22), false)
 		_block.append([(a + b) * 0.5, Vector2(run, THICK), (b - a).angle(), h])
-	# 街还没铺到的路口，先砌上
+	# 口子：那头还没铺的先砌上；开着的让出两步，再往外拦着，看不见
 	_noting = true
 	for g: Array in Map.gates():
 		var run := (g[0] as Vector2).distance_to(g[1])
+		if not g[2]:
+			wall(Map.to3(((g[0] as Vector2) + g[1]) * 0.5, 1.5), Vector3(run, 3.0, 0.1), ((g[1] as Vector2) - g[0]).angle(), _low)
+			_block.append([((g[0] as Vector2) + g[1]) * 0.5, Vector2(run, 0.1), ((g[1] as Vector2) - g[0]).angle(), 0.0])
+			continue
 		_line(g[0], g[1], 0.0, 2.7, THICK, LANE, true, run > 3.0)
 		_line(g[0], g[1], 2.7, 0.10, THICK + 0.14, LANE.darkened(0.22), false)
 		_block.append([((g[0] as Vector2) + g[1]) * 0.5, Vector2(run, THICK), ((g[1] as Vector2) - g[0]).angle(), 2.7])
 	_noting = false
+	# 最外头再拦一圈，看不见：楼和楼当中有缝，钻出去也就到这儿
+	var b := Map.BOUNDS.grow(2.0)
+	for e: Array in [[b.position, Vector2(b.end.x, b.position.y)], [Vector2(b.end.x, b.position.y), b.end], [b.end, Vector2(b.position.x, b.end.y)], [Vector2(b.position.x, b.end.y), b.position]]:
+		wall(Map.to3(((e[0] as Vector2) + e[1]) * 0.5, 2.0), Vector3((e[0] as Vector2).distance_to(e[1]), 4.0, 0.3), ((e[1] as Vector2) - e[0]).angle(), _low)
 	# 狗洞上头那一截墙；洞口走不过去，得按「钻过去」
 	_noting = true
 	var hole := Vector2(-62.0, -56.85)
+	if not Map.near(hole):
+		_noting = false
+		return
 	box(Map.to3(hole, 1.5), Vector3(THICK, 1.0, 0.9), SOUTH[0].darkened(0.08), false)
 	wall(Map.to3(hole, 1.0), Vector3(THICK, 2.0, 0.9))
 	_block.append([hole, Vector2(THICK, 0.9), 0.0, 2.0])
@@ -399,6 +412,8 @@ func _rails() -> void:
 	for e: Array in Map.rails():
 		rail(e[0], e[1])
 	var f := Map.FENCE
+	if Map.area != "hepan":
+		return
 	_noting = true
 	rail(f.from, f.to, 0.0, 2.1, 0.26, Color("#4f5a5c"))     # 竖条隔二十六厘米一根，人从后头走
 	_noting = false
@@ -409,25 +424,26 @@ func _things() -> void:
 	for q: Array in Map.THINGS:
 		var sz: Vector3 = q[1]
 		var low := float(q[3]) == 0.0
-		if low and Map.dressed(q[0]):
+		if low and Map.dressed(q[0]) or not Map.near(q[0]) or not low and Map.area != "hepan":
 			continue
 		_noting = low
 		box(Map.to3(q[0], float(q[3]) + sz.y * 0.5), sz, Color(q[2]))
 		_noting = false
 		if float(q[3]) == 0.0:
 			_block.append([q[0], Vector2(sz.x, sz.z), 0.0, sz.y])
-	for i in Map.SHEETS.size():           # 晾着的床单：挡一下视线，走得过去
+	for i in (Map.SHEETS.size() if Map.area == "hepan" else 0):           # 晾着的床单：挡一下视线，走得过去
 		var s: Array = Map.SHEETS[i]
 		box(Map.to3(Vector2(s[0], s[1]), 9.3 + 1.5), Vector3(2.0, 1.7, 0.05), P.PAPER_HI if i % 3 else Color("#e6c9c4"), false)
-	for y: float in [34.7, 33.0, 31.3]:
+	for y: float in ([34.7, 33.0, 31.3] if Map.area == "hepan" else []):
 		box(Map.to3(Vector2(-2.9, y), 9.3 + 2.4), Vector3(7.4, 0.03, 0.03), IRON, false)
 		for x: float in [-6.6, 0.8]:
 			box(Map.to3(Vector2(x, y), 9.3 + 1.2), Vector3(0.08, 2.4, 0.08), IRON, false)
 	for q: Array in Map.TREES:
-		_tree(Map.beside(q), 1.0)
+		if Map.near(Map.beside(q)):
+			_tree(Map.beside(q), 1.0)
 	for q: Array in Map.LAMPS:
 		var l := Map.beside(q)
-		if Map.dressed(l):
+		if Map.dressed(l) or not Map.near(l):
 			continue
 		_pole(l, 4.6, 0.14, Color("#59615f"))
 		box(Map.to3(l, 4.7), Vector3(0.5, 0.3, 0.5), Color("#e9d9a8"), false)

@@ -36,9 +36,18 @@ const CLOSE := 2.6                ## 多近牵得着
 const CLOCK := [930.0, 1062.0, 1260.0]      ## 下午、傍晚、夜里：几点几分（从零点数的分钟）
 const HAZE := [Color("#dfe2cf"), Color("#d8895a"), Color("#2c2c58")]      ## 灰盒子远了化成什么颜色
 
+const KEEP := 1                   ## 走过的块留几块没拆：往回走不用再搭
+const DARK := 0.25                ## 过口子黑下去、亮起来各多少秒
+
+signal leaving(area: String)      ## 要换块了，离开的是这一块：手上的事该停了
+signal arrived(area: String)      ## 换到另一块了
+
 var air: CanvasLayer              ## 天、光、调色、画布（town_air3d.gd）。3D 的东西都挂在 air.world 底下
 var street: Node3D                ## 画好的街
 var crowd: Node3D                 ## 街上各忙各的几位（town_folk.gd）
+var block: String:                ## 眼下装着哪一块（plan.json「场景」的 id）
+	get:
+		return Map.area
 var city: Node3D                  ## 碰撞、寻路，还有收起来的那套方块
 var me: CharacterBody3D
 var ta: CharacterBody3D
@@ -57,6 +66,11 @@ var ears: Node = null             ## 街上的声音、歌、脚步（audio/town
 var quiet := false                ## 单测、拍图：不出声、不改窗口
 var auto := Vector2.INF           ## 替人推摇杆（单测、拍图）
 
+var _old: Array = []              ## 留着没拆的块：[id, [city, street, crowd]]，最近离开的在后头
+var _shade := 0.0                 ## 过口子那一下多黑
+var _travel := false              ## 正在过口子
+var _ta_in := ""                  ## TA 在哪一块
+var _ta_walks := -1.0             ## 陪着走的那个没跟上：再过几秒从口子进来
 var _pilot: RefCounted
 var _kite: Node3D
 var _ring: MeshInstance3D
@@ -91,21 +105,16 @@ func _ready() -> void:
 			await get_tree().process_frame
 	air = Air.new()
 	add_child(air)
-	city = City.new()
-	air.world.add_child(city)
-	city.build()
-	street = Street.lay(city)
-	air.town = street
-	crowd = Crowd.new()
-	air.world.add_child(crowd)
-	crowd.settle("summer")
+	Map.area = Map.area_at(Map.HOME[_role(0)])
+	_ta_in = Map.area
+	_lay()
 	meter = Meter.new()
 	link = Link.new()
 	link.met.connect(_met)
 	link.gone.connect(func() -> void: hud.toast("TA 那边断了，正接着找"))
 	link.clash.connect(func() -> void: _be(1 - int(opts.role)))
 	me = _walker(_role(0), Map.HOME[_role(0)])
-	ta = _walker(_role(1), (Map.P["院门"] if _role(0) == "mei" else Map.P["小洋楼门"]) as Vector2)
+	ta = _walker(_role(1), (Map.P["院门"] if _role(0) == "mei" else Map.P["楼东口"]) as Vector2)
 	_partner()
 	mate = Mate.new(city)
 	_pilot = Pilot.new(city)
@@ -151,6 +160,117 @@ func _ready() -> void:
 	if paper != null:
 		await get_tree().create_timer(0.5).timeout
 		paper.get_parent().queue_free()
+
+
+## 把 Map.area 那一块搭出来：碰撞和寻路、画好的街、街上站着的几位
+func _lay() -> void:
+	for q: Array in _old:
+		if q[0] == Map.area:
+			_old.erase(q)
+			city = q[1][0]
+			street = q[1][1]
+			crowd = q[1][2]
+			for n: Node in q[1]:
+				air.world.add_child(n)
+			air.town = street
+			return
+	city = City.new()
+	air.world.add_child(city)
+	city.build()
+	street = Street.lay(city)
+	air.town = street
+	crowd = Crowd.new()
+	air.world.add_child(crowd)
+	if Map.area == "hepan":
+		crowd.settle("summer")
+
+
+## 换到另一块：to 哪一块，at 落在哪（城图上），face 脸朝哪。TA 跟着的一块儿过去
+func travel(to: String, at: Vector2, face: float) -> void:
+	if _travel or not Map.AREAS.has(to):
+		return
+	_travel = true
+	leaving.emit(Map.area)
+	me.rest()
+	_pilot.stop()
+	var along: bool = ta.visible and _ta_in == Map.area and (_held_hands() or not link.linked and opts.mate == 0 and me.position.distance_to(ta.position) < 9.0)
+	await _shut_eyes(1.0)
+	if to != Map.area:
+		var was := Map.area
+		var nodes := [city, street, crowd]
+		for n: Node in nodes:
+			air.world.remove_child(n)
+		_old.append([was, nodes])
+		Map.area = to
+		_lay()
+		while _old.size() > KEEP:
+			for n: Node in _old.pop_front()[1]:
+				n.free()
+		for p: RefCounted in [_pilot, mate.pilot]:
+			p.city = city
+		folk.build(city)
+	me.jump(Map.to3(city.near(at)))
+	me.face = face
+	cam.snap(me)
+	if along:
+		ta.jump(Map.to3(city.near(at + Vector2.from_angle(face) * 0.9)))
+		ta.face = face
+		_ta_in = to
+		_tied = false
+	elif not link.linked:
+		_ta_walks = 3.0           # 陪着的那个自己走过来：过几秒从口子进来
+	_apply("look")
+	_dress(true)
+	_applied.light = int(opts.light)
+	for i in 2:
+		await get_tree().process_frame
+	_travel = false
+	hud.toast(str(Map.AREAS[to]["名"]))
+	arrived.emit(to)
+	await _shut_eyes(0.0)
+
+
+func _held_hands() -> bool:
+	return int(link.shared.held) > 0
+
+
+func _shut_eyes(to: float) -> void:
+	while not is_equal_approx(_shade, to):
+		_shade = move_toward(_shade, to, get_process_delta_time() / DARK)
+		hud.black = _shade
+		hud.queue_redraw()
+		await get_tree().process_frame
+
+
+## 走过口子上那条线就换块；TA 不在这一块就先藏起来
+func _borders(delta: float) -> void:
+	var m := Map.crossed(Map.flat(me.position)) if me.climbing.is_empty() else {}
+	if not m.is_empty():
+		travel(m.to, m.land, m.face)
+		return
+	if link.linked:
+		if not link.peer.is_empty():
+			var was := _ta_in
+			_ta_in = Map.area_at(Map.flat(link.peer.pos))
+			if was != _ta_in and _ta_in != Map.area:
+				if _held_hands() and not _i_lead():        # 牵着我的那个过去了，我也过去
+					_follow_over()
+				else:
+					hud.toast("TA 去了%s" % Map.AREAS[_ta_in]["名"], 5.0)
+	elif _ta_walks > 0.0:
+		_ta_walks -= delta
+		if _ta_walks <= 0.0:
+			_ta_in = Map.area
+			var from: Dictionary = Map.MOUTHS.reduce(func(a: Dictionary, b: Dictionary) -> Dictionary:
+				return a if Map.flat(me.position).distance_to(a.back) < Map.flat(me.position).distance_to(b.back) else b)
+			ta.jump(Map.to3(city.near(from.back)))
+			mate.called()
+
+
+## 跟到 TA 那一块去，落在 TA 身边
+func _follow_over() -> void:
+	var at := Map.flat(link.peer.pos) if link.linked else Map.flat(ta.position)
+	travel(_ta_in, at, me.face)
 
 
 func _paper() -> Control:
@@ -297,15 +417,17 @@ func _pick(key: String, i: int) -> void:
 				link.open()
 			menu.note("照这串数去找了" if link.aim(menu.typed()) else "这串数不对：填 TA 屏幕上那串的最后一截就行")
 		"rail":
-			_look_rail()
+			if Map.area != "hepan":
+				hud.toast("栏杆在河畔里，先按「回家门口」")
+			else:
+				_look_rail()
 			menu.close()
 		"home":
 			_let_go()
 			_pilot.stop()
 			_pacing = false
 			cam.fixed = {}
-			me.jump(Map.to3(Map.HOME[me.role]))
-			cam.snap(me)
+			travel(Map.area_at(Map.HOME[me.role]), Map.HOME[me.role], me.face)
 			menu.close()
 		"copy":
 			var text: String = meter.report(_state_line())
@@ -340,7 +462,7 @@ func _apply(key: String) -> void:
 			street.visible = i == 0
 			crowd.visible = i == 0
 			city.gray.visible = i > 0
-			meter.mark(["画好的街", "只留方块", "全城方块"][i])
+			meter.mark(["画好的街", "只留方块", "方块，没铺的也开着"][i])
 		"folk":
 			folk.count([0, 3, 7][i])
 			_dress(true)
@@ -349,7 +471,7 @@ func _apply(key: String) -> void:
 
 
 func _state_line() -> String:
-	return "%s，%s，%s，街坊 %d 个，%s" % [["画好的街", "只留方块", "全城方块"][opts.look], ["30 帧", "60 帧"][opts.fps], ["六岁", "二十岁", "七十五岁"][opts.stage], [0, 3, 7][opts.folk],
+	return "%s，%s，%s，街坊 %d 个，%s" % [["画好的街", "只留方块", "方块，没铺的也开着"][opts.look], ["30 帧", "60 帧"][opts.fps], ["六岁", "二十岁", "七十五岁"][opts.stage], [0, 3, 7][opts.folk],
 		"两台连着，来回 %.0f 毫秒，丢 %.0f%%" % [link.rtt, link.lost_share * 100.0] if link.linked else "没连"]
 
 
@@ -413,6 +535,8 @@ func _press(id: String) -> void:
 			hud.shut = true
 		"call":
 			shout()
+		"hold" when _ta_in != Map.area and _ta_walks <= 0.0:
+			_follow_over()
 		"hold":
 			if int(link.shared.held) > 0:
 				_let_go()
@@ -536,11 +660,14 @@ func _process(delta: float) -> void:
 		return
 	delta = minf(delta, 0.1)
 	_t += delta
-	if _t < 0.1:
-		return               # 头两帧墙还没进物理世界
+	if _t < 0.1 or _travel:
+		return               # 头两帧墙还没进物理世界；过口子的时候谁也不动
 	_sync_shared()
 	_net(delta)
 	_move(delta)
+	_borders(delta)
+	if _travel:
+		return
 	_show_ta()
 	cam.track(me, delta, hud.turning)
 	me.fig.visible = not cam.close
@@ -736,8 +863,8 @@ func _show_ta() -> void:
 	if ta == null:
 		return
 	var on: bool = link.linked or (int(opts.mate) == 0 and not link.on) or (int(opts.mate) == 0 and _src == "mate")
-	ta.visible = on
-	ta.fig.visible = on
+	ta.visible = on and _ta_in == Map.area
+	ta.fig.visible = ta.visible
 
 
 ## 两个人离得近：眼睛看对方一眼
@@ -784,6 +911,7 @@ func _paint(delta: float) -> void:
 	hud.ta_name = NAMES[ta.role]
 	hud.ta_col = P.role_color(ta.role)
 	hud.near_ta = _close()
+	hud.apart = _ta_in != Map.area and link.linked
 	var held := int(link.shared.held)
 	hud.held = 0 if held == 0 else (1 if _i_lead() else 2)
 	hud.act = _reach() if held == 0 or _i_lead() else {}
@@ -800,7 +928,7 @@ func _paint(delta: float) -> void:
 			hud.said[w.role] = {"at": s.at, "text": NAMES["mei" if w.role == "qing" else "qing"] + "！" + ("  %d 米" % int(me.position.distance_to(ta.position)) if w == ta and me.position.distance_to(ta.position) > 12.0 else ""), "w": k}
 		if w == ta:
 			hud.arrow = {"at": s.at, "off": s.off, "far": me.position.distance_to(ta.position), "w": k}
-	hud.black = 0.0
+	hud.black = _shade
 	if not me.climbing.is_empty() and me.climbing.c.kind == "stairs":
 		hud.black = sin(PI * clampf(float(me.climbing.t) / 1.6, 0.0, 1.0)) * 1.4
 	_kite.visible = ta.visible and me.position.distance_to(ta.position) > 7.0

@@ -8,24 +8,27 @@ var _water: ShaderMaterial
 var _halo_mat: ShaderMaterial
 const PLAN := "res://data/walk/plan.json"
 
-## 全城的图里先只拿眼下铺的这一片（NEAR 当中的楼、墙、栏杆）：按批搭还没做，别的批先不搭
-const NEAR := Rect2(-72.0, -76.0, 98.0, 148.0)
+## 城切成十二块，一次只搭一块（plan.json 的「场景」）：搭谁由 area 定，在 build_town() 以前给。离口子 SEEN 米以内的楼和墙也搭成大块，口子外头才有街
+## 细搭的院子、门前街、胡同都在 hepan 里；别的块铺好了，在 build_town() 里照样认自己的 id
+const SEEN := 24.0
+var area := "hepan"
 
-static func plan() -> Dictionary:
+static func plan(id := "hepan") -> Dictionary:
 	var all: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PLAN))
+	var f: Array = (all["场景"] as Array).filter(func(s: Dictionary) -> bool: return s.id == id)[0]["框"]
+	var box := Rect2(f[0], f[1], f[2] - f[0], f[3] - f[1]).grow(3.0)
+	var mouths: Array = (all["出口"] as Array).filter(func(e: Dictionary) -> bool: return e["两头"].has(id)).map(func(e: Dictionary) -> Vector2: return Vector2(e["线"][0][0], e["线"][0][1]))
+	var near := func(p: Vector2) -> bool: return box.has_point(p) or mouths.any(func(m: Vector2) -> bool: return m.distance_to(p) < SEEN)
 	var mid := func(a: Array, b: Array) -> Vector2: return Vector2(a[0] + b[0], a[1] + b[1]) * 0.5
-	all["楼"] = (all["楼"] as Array).filter(func(b: Dictionary) -> bool: return NEAR.has_point(mid.call(b["外框"][0], b["外框"][2])))
+	all["楼"] = (all["楼"] as Array).filter(func(b: Dictionary) -> bool: return near.call(mid.call(b["外框"][0], b["外框"][2])))
 	for k: String in ["墙", "栏杆"]:
-		all[k] = (all[k] as Array).filter(func(w: Dictionary) -> bool: return NEAR.has_point(mid.call(w["从"], w["到"])))
-	for k: String in all["点"].keys():
-		if not NEAR.has_point(Vector2(all["点"][k][0], all["点"][k][1])):
-			all["点"].erase(k)
-	all["路"] = (all["路"] as Array).filter(func(r: Dictionary) -> bool: return all["点"].has(r["从"]) and all["点"].has(r["到"]))
+		all[k] = (all[k] as Array).filter(func(w: Dictionary) -> bool: return near.call(mid.call(w["从"], w["到"])))
+	all["路"] = (all["路"] as Array).filter(func(r: Dictionary) -> bool: return [r["从"], r["到"]].any(func(k: String) -> bool: return near.call(Vector2(all["点"][k][0], all["点"][k][1]))))
 	return all
 
 
 func build_town(season := "summer") -> void:
-	P0 = plan()
+	P0 = plan(area)
 	_rng.seed = 90
 	_deco.seed = 7
 	look = "teen"
@@ -39,9 +42,10 @@ func build_town(season := "summer") -> void:
 	_river()
 	_far()
 	_commit(self)
-	yard()
-	street()
-	lane()
+	if area == "hepan":
+		yard()
+		street()
+		lane()
 	_mural()
 	flush()
 	for mi: MeshInstance3D in find_children("@MeshInstance3D*", "MeshInstance3D", true, false):      # 单个摆的小东西，远了不画
@@ -172,8 +176,8 @@ static func _merge(list: Array) -> Array:
 
 func _ground() -> void:
 	# 底下一整张土地，上头一层层铺：离得近的几层错开一厘米，不会打架
-	bx("earth", -130.0, 130.0, -0.4, -0.03, -120.0, -8.6)
-	bx("earth", -130.0, 130.0, -0.4, -0.03, 16.6, 120.0)
+	bx("earth", -220.0, 220.0, -0.4, -0.03, -150.0, -8.6)
+	bx("earth", -220.0, 220.0, -0.4, -0.03, 16.6, 170.0)
 	var pts: Dictionary = P0["点"]
 	var kinds := {}
 	for r_: Dictionary in P0["路"]:
@@ -370,6 +374,8 @@ func _occluders() -> void:
 
 ## 街东头那堵长墙：小学生画的一面画，两个小孩牵着手，一个青一个梅
 func _mural() -> void:
+	if area != "hepan":
+		return
 	var a := pt([8.66, 19.87])
 	var c := pt([18.54, 15.64])
 	at((a + c) * 0.5, atan2(-(c - a).z, (c - a).x) + PI, func() -> void:

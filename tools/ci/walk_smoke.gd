@@ -35,6 +35,12 @@ func _run() -> void:
 	w.walk_to(w.Map.P["桥心"])
 	for i in 60:
 		await process_frame
+	for id: String in ["yangfang", "hepan"]:        # 换一块，再换回来
+		var at: Dictionary = w.Map.MOUTHS.filter(func(m: Dictionary) -> bool: return m.to == id)[0]
+		await w.travel(id, at.land, at.face)
+		if w.Map.area != id or w.city.route(w.Map.flat(w.me.position), w.Map.P[w.Map.points()[2]]).is_empty():
+			bad += 1
+			print("✗ 换到 %s 以后走不动" % id)
 	w._press("menu")
 	await process_frame
 	var need: Array = []

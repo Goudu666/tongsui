@@ -125,7 +125,7 @@ func _mouth(air: Node) -> void:
 	town.build_town("summer")
 	var q: Array = spec.mouth
 	var pos := Vector3(q[0], 0.0, -float(q[1]))
-	preload("res://scripts/metro3d/metro_mouth.gd").build(town, pos, deg_to_rad(float(q[2])), {"名": "东大街", "字": "A", "色": "#D9364F"})
+	preload("res://scripts/town3d/metro_mouth.gd").build(town, pos, deg_to_rad(float(q[2])), {"名": "东大街", "字": "A", "色": "#D9364F"})
 	town.flush()
 	for s: Dictionary in spec.shots:
 		air.clock(float(s.get("minute", 720)), str(s.get("weather", "")))

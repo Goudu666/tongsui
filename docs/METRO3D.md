@@ -59,7 +59,7 @@ metro.arrived.connect(func(站): …)         # 坐到了；boarded 是关门开
 | --- | --- |
 | `metro3d.gd` | 总管：换站、开车、开关门、出入口、站里的光 |
 | `metro_kit.gd` | 搭法底子（接着 `town_kit.gd`）：自己亮的料、线路色、拱顶、灯箱、吊牌、碰撞 |
-| `metro_mural.gd` | 站厅东墙的大画：河、年画、风筝 |
+| `metro_mural.gd` | 站厅东墙的大画：河、年画、风筝；和站厅顶上吊着的一套：纸船、鲤鱼灯、沙燕，跟着画换 |
 | `metro_platform.gd`、`metro_hall.gd` | 站台、楼梯和站厅、通道 |
 | `metro_car.gd` | 车 |
 | `metro_folk.gd` | 站里七位、车上三位 |

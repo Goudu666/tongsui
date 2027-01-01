@@ -100,8 +100,11 @@ func plaque(x: float, y: float, z := 0.06) -> void:
 ##   ["gap", 左, 底, 宽, 高]            只留洞
 ##   ["iron", 中心x, 台高, 宽]          铁栏杆小阳台，挑出去八十厘米
 ##   ["ivy", x, y, 半宽, 半高, 多少片]  ["pipe", x]
+var _openings: Array = []        # 刚搭的这面墙哪儿是门窗：往墙上添零碎的绕开它
+
 func front(w: float, h: float, key: String, items: Array, band := 3.05, foot := "stone") -> void:
 	var holes: Array = []
+	_openings = holes
 	for it: Array in items:
 		match str(it[0]):
 			"v": holes.append(Rect2(float(it[1]) - float(it[3]) * 0.5, it[2], it[3], it[4]))
@@ -915,6 +918,8 @@ func _bump_bricks(w: float, h: float) -> void:
 	for i in int(w * h * 0.55):
 		var x := _deco.randf_range(-0.47, 0.47) * w
 		var y := 0.8 + 0.13 * _deco.randi_range(0, int((h - 1.5) / 0.13))
+		if _openings.any(func(o: Rect2) -> bool: return o.grow_individual(0.34, 0.24, 0.34, 0.30).has_point(Vector2(x, y))):
+			continue      # 别贴到门扇、玻璃上去
 		bx("c", x - 0.11, x + 0.11, y, y + 0.062, 0.0, 0.035, [Color("#8a5a48"), Color("#5c382f"), Color("#a06a50")][i % 3])
 
 

@@ -344,13 +344,20 @@ function roomAutoOf(state: LifelineMatch, role: Role): RoomAuto {
   return a;
 }
 
+/** 走着玩的城里不递卡，到了该重新定的岁数，没定之前先照老心思过：不然日子在街上悄悄停住，没人知道为什么。上头「定个心思」照样亮着 */
+function roomSameOld(life: LifeState, role: Role): boolean {
+  var a = life.world!.actors[role], id = life.persons![role].focus!.id;
+  return !!a && !!a.c && !worldMilestoneDue(life) && focusCan(life, CONTENT, role).some(function (f) { return f.id === id; });
+}
+
 /** 这会儿这个人的日子是不是自己在过：定了心思、开着、人在房间里、这一段没被要回去、也不到重新定的时候 */
 function roomAutoOn(state: LifelineMatch, role: Role): boolean {
   var life = state.record.life!;
   if (life.free) return false; // 岁数停着：那一套也停着（free.ts 自己替他挑）
   if (!state.presences[role] || life.phase !== "life" || !life.world || !life.persons || state.record.solo === role || state.record.pilot) return false;
   var p = life.persons[role];
-  if (!p.alive || !p.focus || !p.focus.on || focusDue(life, CONTENT, role)) return false;
+  if (!p.alive || !p.focus || !p.focus.on) return false;
+  if (focusDue(life, CONTENT, role) && !roomSameOld(life, role)) return false;
   return roomSlotNo(life) > (state.autos && state.autos[role] ? state.autos[role]!.mine : -1);
 }
 

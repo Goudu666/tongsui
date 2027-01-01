@@ -193,6 +193,14 @@ function pair(age = 8) {
   assert.equal(at().o, true);
   assert.equal(G("roomAutoOn")(r.state, "qing"), true, "在街上逛不算上手");
   assert.ok(G("roomStroll")(r.state, r.life()) < 1 && !G("roomSkims")(r.state, r.life()), "有人在逛：日子放慢，不剪");
+  const held = r.life().turn;
+  r.life().turn = turnAtAge(F.ages.find((a) => a > 8));
+  assert.ok(due(r.life()) && G("roomAutoOn")(r.state, "qing"), "在城里到了该重新定的岁数：没定之前照老心思过，日子不悄悄停住");
+  const was = r.life().world.actors.qing.c;
+  delete r.life().world.actors.qing.c;
+  assert.ok(!G("roomAutoOn")(r.state, "qing"), "横版递着卡，照旧等人定");
+  r.life().world.actors.qing.c = was;
+  r.life().turn = held;
   loop([r.msg(qa, OP.MOVE, { c: [street.x, street.y, 0, 0], b: "hepan", sky: "clear", seq: 3 })]);
   assert.equal(at().o, undefined);
   assert.equal(G("roomStroll")(r.state, r.life()), 1, "停下来看日子过：照常的快慢");

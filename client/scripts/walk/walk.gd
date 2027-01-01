@@ -236,7 +236,7 @@ func _lay() -> void:
 	air.town = street
 	crowd = Crowd.new()
 	air.world.add_child(crowd)
-	crowd.settle("summer", Map.area)
+	crowd.settle("summer", Map.area, era)      # 街坊也跟着年代换人换衣裳
 
 
 ## 离哪个口子近了，就在后台先把那头的街搭上：走过去的时候只黑一下，不用干等（头一回搭一块，电脑上都要三秒）
@@ -282,7 +282,7 @@ func _turn_era(delta: float) -> void:
 
 
 func _ready_next() -> bool:
-	return _next.is_empty() or WorkerThreadPool.is_task_completed(_next.task)
+	return _next.is_empty() or _next.has("done") or WorkerThreadPool.is_task_completed(_next.task)
 
 
 func _drop_next() -> void:
@@ -291,7 +291,8 @@ func _drop_next() -> void:
 	while not _ready_next():       # 它搭着搭着要等画面这边应一声：干等就两头都不动了
 		RenderingServer.force_sync()
 		OS.delay_msec(2)
-	WorkerThreadPool.wait_for_task_completion(_next.task)
+	if not _next.has("done"):
+		WorkerThreadPool.wait_for_task_completion(_next.task)
 	_next.city.free()
 	_next.street.free()
 	_next = {}
@@ -319,6 +320,7 @@ func travel(to: String, at: Vector2, face: float, how := "") -> void:
 			while not _ready_next():      # 还差一点没搭完。不能卡着等：那头要画面这边应一声才往下走
 				await get_tree().process_frame
 			WorkerThreadPool.wait_for_task_completion(_next.task)
+			_next.done = true             # 收过的活儿不能再问：年代正好也变了，_lay 里会接着丢掉它
 		_clear_out()
 		Map.area = to
 		_lay()

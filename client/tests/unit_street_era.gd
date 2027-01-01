@@ -35,5 +35,16 @@ func _initialize() -> void:
 	gate = Map.MOUTHS.filter(func(g: Dictionary) -> bool: return g.to == "hepan")[0]
 	await w.travel("hepan", gate.land, gate.face)
 	_no(w.street.dated == "now", "往回走，拿出来的是旧样子：%s" % w.street.dated)
+	# 那头刚在后台搭好，年代偏在这时变了，人接着走过口子：搭好的那份不要了，不许卡在那儿
+	w.scouting = true
+	gate = Map.MOUTHS.filter(func(g: Dictionary) -> bool: return g.to == "xuexiao" and not g.shut)[0]
+	w.me.jump(Map.to3(w.city.near(gate.mid - gate.out * 3.0)))
+	t = Time.get_ticks_msec()
+	while (w._next.get("area", "") != "xuexiao" or not w._ready_next()) and Time.get_ticks_msec() - t < 60000:
+		await process_frame
+	_no(w._next.get("area", "") == "xuexiao", "走近了口子，那头没在后台搭")
+	w.dry_year = 1995
+	await w.travel("xuexiao", gate.land, gate.face)
+	_no(w.street.dated == "old" and Map.area == "xuexiao", "换年代那会儿过口子，出来的街不对：%s" % w.street.dated)
 	print("✓ 街跟着年代换：人站着没动，旧样子不再拿出来" if bad == 0 else "✗ %d 处不对" % bad)
 	quit(1 if bad else 0)

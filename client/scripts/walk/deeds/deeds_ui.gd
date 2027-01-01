@@ -279,6 +279,10 @@ func _said() -> void:
 		at.x = clampf(at.x, wide * 0.5 + 60.0, size.x - wide * 0.5 - 60.0)
 		var tall := (52.0 if not (q.bits as Array).is_empty() else 0.0) + (lines.size() * 40.0 + 24.0 if not lines.is_empty() else 0.0)
 		var box := Rect2(at.x - wide * 0.5 - 30.0, y - tall, wide + 60.0, tall)
+		for k: Rect2 in _kept():                     # 顶上两头摆着主界面的东西，往当中让一让
+			if k.position.y == 0.0 and box.intersects(k):
+				box.position.x = k.end.x + 12.0 if k.position.x < size.x * 0.5 else k.position.x - box.size.x - 12.0
+				at.x = box.get_center().x
 		if took.has_area() and box.intersects(took):
 			y = took.position.y - 12.0 if took.position.y - 12.0 - tall > 100.0 else took.end.y + 12.0 + tall
 			box.position.y = y - tall

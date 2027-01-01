@@ -803,9 +803,9 @@ func _ivy_house() -> void:
 				["ivy", -3.5, 2.6, 0.8, 2.7, 210], ["ivy", -0.9, 3.1, 1.5, 0.6, 150], ["ivy", 3.7, 4.6, 0.6, 1.5, 90]])
 			bx("liugang", -w * 0.5, 1.9, 0.0, 0.95, 0.0, 0.06)
 			_wall_lamp(3.6, 2.3)
-			bx("enamel", 1.55, 1.85, 1.78, 1.98, 0.06, 0.08, Color("#2f4f8a"))
-			words("十二号", Vector3(1.70, 1.88, 0.086), 0.0030, Color("#f7f1e2"), 20.0)
-			plaque(1.50, 1.40))
+			bx("enamel", 1.33, 1.63, 1.78, 1.98, 0.06, 0.08, Color("#2f4f8a"))
+			words("十二号", Vector3(1.48, 1.88, 0.086), 0.0030, Color("#f7f1e2"), 20.0)
+			plaque(1.36, 1.40))
 		for i in [0, 1, 3]:
 			side(o.long, o.deep, i, func(w: float) -> void: front(w, h, "rosewall", _rows(w, h, "", i) + [["ivy", -w * 0.2, 2.8, w * 0.3, 2.8, int(w * 34.0)]]))
 		_solid_core(o.long, o.deep, h)
@@ -829,7 +829,8 @@ func _ivy_house() -> void:
 
 func _wall_lamp(x: float, y: float) -> void:
 	rod([Vector3(x, y - 0.1, 0.02), Vector3(x, y - 0.14, 0.22), Vector3(x, y + 0.02, 0.26)], 0.016, GATE_IRON, 4)
-	lathe(Vector3(x, y + 0.02, 0.26), [[0.05, 0.0], [0.10, 0.10], [0.09, 0.24], [0.0, 0.32]], Color("#fff1cf"), 8, "glow")
+	lathe(Vector3(x, y + 0.02, 0.26), [[0.045, 0.0], [0.085, 0.04], [0.11, 0.11], [0.11, 0.18], [0.085, 0.26], [0.05, 0.31], [0.0, 0.33]], Color("#fff1cf"), 12, "glow")
+	lathe(Vector3(x, y - 0.03, 0.26), [[0.0, 0.0], [0.06, 0.03], [0.07, 0.06]], GATE_IRON, 8)
 	_add_lamp(Vector3(x, y, 0.8), Color(1.0, 0.80, 0.54), 4.6, 1.1)
 
 
@@ -1102,3 +1103,16 @@ func _turret(p: Vector3) -> void:
 		rod([Vector3(0, h + 3.1, 0), Vector3(0, h + 4.3, 0)], 0.03, Color("#c9a24a"), 5)
 		ell(Vector3(0, h + 3.5, 0), Vector3.ONE * 0.13, Color("#c9a24a"), 8, 6)
 		solid(-apo, apo, -apo, apo, 9.0))
+
+
+## 墙上贴的小广告：正中 x、高 y，从第 from 张起贴 n 张，高高低低
+func _bills(x: float, y: float, z: float, n: int, from := 0) -> void:
+	small(func() -> void:
+		for i in n:
+			Sheet.part(self, "flyers", from + i, 10, Vector3(x + (i - (n - 1) * 0.5) * 0.34, y + 0.07 * sin(i * 2.3 + from), z), 0.30, 0.50))
+
+
+## 路上的井盖
+func manhole(x: float, y: float, key := "hatch_a") -> void:
+	at(pt([x, y]), 0.4 * sin(x * 3.0 + y), func() -> void:
+		Sheet.lay(self, key, -0.36, 0.36, -0.36, 0.36, 0.024, 0.72))

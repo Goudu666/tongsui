@@ -424,3 +424,48 @@ func lathe(base: Vector3, prof: Array, col: Color, seg := 14, key := "c") -> voi
 		if wide > 0.06:
 			seg = maxi(seg, 20 if wide > 0.40 else (15 if wide > 0.15 else 10))
 	super.lathe(base, prof, col, seg, key)
+
+
+const PACK := [Color("#8c2f24"), Color("#2f5c50"), Color("#5f8f5c"), Color("#d99a34"), Color("#c8503a"), Color("#e6a2ac"), Color("#e0b43e"), Color("#dcebf0"), Color("#a8392c"), Color("#5a92c0"), Color("#ece4d2"), Color("#4f9a84"), Color("#dfb850"), Color("#2b3f6c"), Color("#b0342e"), Color("#e07a34")]
+
+
+## 一架子货：一样货两三件挨着，脸上是总图画的包装（label），有纸盒、有铁听、有玻璃瓶
+func _shelf(x0: float, x1: float, y0: float, y1: float, z: float, step := 0.42, deep := 0.26) -> void:
+	if not _ours():
+		super._shelf(x0, x1, y0, y1, z, step, deep)
+		return
+	bx("wood", x0 - 0.03, x0, y0, y1, z, z + deep)
+	bx("wood", x1, x1 + 0.03, y0, y1, z, z + deep)
+	var y := y0
+	var front := z + deep - 0.03
+	while y < y1 - 0.1:
+		bx("wood", x0, x1, y, y + 0.025, z, z + deep)
+		bx("wood", x0, x1, y - 0.01, y + 0.03, z + deep, z + deep + 0.012)
+		var x := x0 + 0.03
+		while x < x1 - 0.14:
+			var kind := _rng.randi() % 16
+			var w := _rng.randf_range(0.12, 0.19)
+			var hh := minf(w * _rng.randf_range(1.2, 1.5), step - 0.08)
+			var round_ := kind in [0, 1, 8, 9, 11, 15]      # 酱油香醋辣酱是瓶，奶粉罐头是听
+			for k in 2 + _rng.randi() % 2:
+				if x + w < x1 - 0.02:
+					var c := x + w * 0.5
+					if round_:
+						cyl("c", Vector3(c, y + 0.025, front - w * 0.5), w * 0.47, w * 0.47, hh * 0.80, 9, PACK[kind])
+						cyl("c", Vector3(c, y + 0.025 + hh * 0.80, front - w * 0.5), w * 0.40, w * 0.20 if kind in [0, 1, 15] else w * 0.44, hh * 0.20, 8, Color("#d9b25a") if kind in [0, 1, 15] else Color("#c9cfd2"))
+						Sheet.part(self, "label", kind, 16, Vector3(c, y + 0.025 + hh * 0.42, front + 0.002), w * 0.62, hh * 0.64)
+					else:
+						bx("c", x + 0.003, x + w - 0.003, y + 0.025, y + 0.025 + hh, z + 0.05, front, PACK[kind])
+						Sheet.part(self, "label", kind, 16, Vector3(c, y + 0.025 + hh * 0.5, front + 0.003), w - 0.008, hh - 0.006)
+				x += w + 0.008
+			x += 0.02
+		y += step
+
+
+## 院门：门上倒过来是个福字，门边贴一张年画
+func _yard_door(no: String, col: Color, red := true, open_ := false) -> void:
+	super._yard_door(no, col, red, open_)
+	if _ours() and red:
+		Sheet.card(self, "fu", Vector3(-0.27, 1.62, 0.078), 0.36, 0.36)
+		if not open_:
+			Sheet.card(self, "fu", Vector3(0.27, 1.62, 0.078), 0.36, 0.36)

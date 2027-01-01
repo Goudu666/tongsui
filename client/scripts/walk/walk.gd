@@ -563,10 +563,7 @@ func _go_from_map(id: String, station: Dictionary) -> void:
 		hud.toast("TA 领着呢，放手才能自己走")
 		return
 	if station.is_empty():
-		var p := CityMap.px_mid(id)
-		var all: Array = Map.AREAS[id]["点"]
-		var near: String = all.reduce(func(a: String, b: String) -> String: return a if (Map.P[a] as Vector2).distance_to(p) < (Map.P[b] as Vector2).distance_to(p) else b)
-		walk_to(Map.P[near])
+		walk_to(CityMap.heart(id))
 		return
 	var land: Array = Map.out_of(station) if station.has("朝") else Below.spot(id, "", Vector2(station.x, station.y))      # 地铁从口子里出来；别的下车站在路当中，脸朝这条路长的那一头
 	travel(id, land[0], land[1], str(station["方式"]))

@@ -143,6 +143,19 @@ static func px_mid(id: String) -> Vector2:
 	return out / maxf(all.size(), 1.0)
 
 
+## 走着去一块，走到哪儿算到：离正中最近的那处叫得出名字的地方。只按路口找，早市会走进菜摊后头的死胡同
+static func heart(id: String) -> Vector2:
+	var mid := px_mid(id)
+	var best := Map.P[Map.AREAS[id]["点"][0]] as Vector2
+	var least := INF
+	for q: Dictionary in Map.plan["地点"]:
+		var at := Vector2(q.x, q.y)
+		if q["块"] == id and q["里外"] == "外" and at.distance_to(mid) < least:
+			least = at.distance_to(mid)
+			best = at
+	return best
+
+
 func _set_plates() -> void:
 	plates = []
 	var f := P.font()

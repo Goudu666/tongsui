@@ -4947,8 +4947,8 @@ things:
   - id: tw_oldtree
     name: 老槐树的石座
     place: fair_stage
-    at: [-117.1, 54.6]
-    seat: [-117.1, 54.6, 0.45, 90]
+    at: [-116.1, 54.6]
+    seat: [-116.1, 54.6, 0.45, 90]
     does: [read, chess, guitar, paint, ink]
     hires: [art]
     deeds:

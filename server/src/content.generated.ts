@@ -163426,7 +163426,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "aac6486f587e",
+ "version": "411d8e96c4ec",
  "drama": {
   "recall": {
    "letter": {
@@ -289063,7 +289063,7 @@ var CONTENT: Content = {
     "name": "老槐树的石座",
     "place": "fair_stage",
     "at": [
-     -117.1,
+     -116.1,
      54.6
     ],
     "h": 0,
@@ -289118,7 +289118,7 @@ var CONTENT: Content = {
      }
     ],
     "seat": [
-     -117.1,
+     -116.1,
      54.6,
      0.45,
      90

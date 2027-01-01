@@ -31,6 +31,13 @@ func _ready() -> void:
 	w._pick("light", 1)
 	await _wait(2.0)
 	await _shot("market")          # 这一站换系统主题色、大字号
+	var gate: Dictionary = w.Map.MOUTHS.filter(func(m: Dictionary) -> bool: return m.to == "yangfang")[0]      # 走过口子，换到河南边那一块
+	w.me.jump(w.Map.to3(gate.back))
+	w.walk_to(gate.mid + gate.out * 1.5)
+	await w.arrived
+	await _wait(1.0)
+	print("[tour] 换到 ", w.Map.area)
+	await _shot("over")
 	w._pick("stage", 2)
 	w._pick("light", 2)
 	await _wait(2.0)

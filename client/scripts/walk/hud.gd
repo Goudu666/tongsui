@@ -20,6 +20,7 @@ var second_line := ""
 var act := {}                     ## 这会儿能做的那件事：{say, ok}；空的就不画
 var held := 0                     ## 0 没牵，1 我领着，2 TA 领着
 var near_ta := false              ## 离得够近，牵得着
+var apart := false                ## TA 在另一块：那个按钮改成「跟过去」
 var ta_name := ""
 var ta_col := P.MEI
 var arrow := {}                   ## TA 在喊：{at 屏幕上哪儿, off 在不在画面外, far 多少米, w}
@@ -50,8 +51,8 @@ func buttons() -> Array:
 	var b := size.y
 	var out := [["menu", Vector2(r - 74, 74), 46.0, "菜单", P.PAPER_HI, true]]
 	out.append(["call", Vector2(r - 120, b - 330), 72.0, "喊", P.PAPER_HI, true])
-	var hold_text: String = ["牵手", "放手", "放手"][held]
-	out.append(["hold", Vector2(r - 330, b - 130), 72.0, hold_text, ta_col if held > 0 else P.PAPER_HI, held > 0 or near_ta])
+	var hold_text: String = "跟过去" if apart else ["牵手", "放手", "放手"][held]
+	out.append(["hold", Vector2(r - 330, b - 130), 72.0, hold_text, ta_col if held > 0 or apart else P.PAPER_HI, held > 0 or near_ta or apart])
 	if held > 0:
 		out.append(["swap", Vector2(r - 330, b - 292), 56.0, "TA 领" if held == 1 else "我领", P.PAPER_HI, true])
 	if not act.is_empty():

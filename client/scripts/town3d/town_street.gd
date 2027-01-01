@@ -127,6 +127,7 @@ func _corner_shop() -> void:
 			bx("flat", 0.21 + k * 0.064, 0.255 + k * 0.064, 0.25 + 0.05 * (k % 3), 2.30, F - 0.12, F - 0.114, [Color("#d9626f"), Color("#f0e2c4"), Color("#5fae98")][k % 3])
 		_tube_light(-0.9, 2.42, F - 0.9, 5.4)
 		awning(-2.4, 2.4, 2.42, F + 0.02, F + 1.25, 0.34, ["#3f8573", "#f0e8d6"], 0.27)
+		era_only(["now"], func() -> void: _parcels(F))
 		board("小 卖 部", -0.3, 3.24, 2.3, 0.56, F + 0.42, Color("#2e7566"), Color("#f6efdf"), 0.0088, Color("#20483f"))
 		for x: float in [-1.2, 0.6]:
 			rod([Vector3(x, 2.95, F + 0.10), Vector3(x, 3.05, F + 0.42)], 0.016, IRON, 5)
@@ -153,6 +154,17 @@ func _corner_shop() -> void:
 				cyl("shiny", Vector3(-0.2 + 0.07 * k, 0.95, F - 0.02), 0.028, 0.028, 0.20, 7, Color("#e08a3a") if k % 2 else Color("#7fae6a"))
 			for k in 6:
 				bx("flat", -1.95 + k * 0.30, -1.72 + k * 0.30, 0.45, 0.78, F, F + 0.006, [Color("#e6c06a"), Color("#d9626f"), Color("#9fc3cc")][k % 3])))
+
+
+## 小卖部现在代收快递：柜台上、门边一箱摞一箱，贴着单子
+func _parcels(F: float) -> void:
+	for q: Array in [[-1.72, 1.02, 0.46, 0.30], [-1.20, 1.02, 0.40, 0.24], [-0.72, 1.02, 0.44, 0.34], [-1.55, 1.32, 0.38, 0.22], [-1.02, 1.26, 0.36, 0.26], [-0.66, 1.36, 0.30, 0.20], [-1.36, 1.54, 0.30, 0.18]]:
+		var w: float = q[2]
+		bx("c", q[0] - w * 0.5, q[0] + w * 0.5, q[1], float(q[1]) + float(q[3]), F - 0.90, F - 0.58, Color("#c69a66"))
+		bx("flat", q[0] - w * 0.5, q[0] + w * 0.5, float(q[1]) + float(q[3]) * 0.42, float(q[1]) + float(q[3]) * 0.58, F - 0.58, F - 0.576, Color("#e3cfa2"))
+		bx("flat", float(q[0]) + 0.02, float(q[0]) + w * 0.4, float(q[1]) + 0.04, float(q[1]) + 0.15, F - 0.576, F - 0.572, Color("#f8f6ee"))
+	bx("flat", 0.98, 1.34, 1.35, 1.80, F + 0.03, F + 0.04, Color("#2E8B7A"))      # 门框边的牌子
+	words("代收\n快递", Vector3(1.16, 1.58, F + 0.05), 0.0034, Color("#fffaf0"), 30.0)
 
 
 # ---------------------------------------------------------------- 南边：背阴的一排
@@ -306,6 +318,7 @@ func _block3() -> void:
 	var d: float = o.deep
 	var h: float = o.h
 	var F := d * 0.5
+	var skin: String = pick({"old": "redbrick", "now": "repaint"})
 	at(o.at, o.yaw, func() -> void:
 		# 正脸
 		var front: Array = [["gap", DOOR3 - 0.9, 0.0, 1.8, 2.8], ["pipe", -0.7], ["pipe", 8.95]]
@@ -319,7 +332,7 @@ func _block3() -> void:
 		for f in 2:
 			front.append(["gap", DOOR3 - 0.65, 3.75 + f * 3.0, 1.3, 1.7])
 		side(l, d, 0, func(w: float) -> void:
-			face(w, h, "redbrick", front, true, false)
+			face(w, h, skin, front, true, false)
 			for x: float in [-5.0, -2.1]:
 				for f in 2:
 					var y := 3.1 + f * 3.1
@@ -344,19 +357,26 @@ func _block3() -> void:
 			for sg: Array in [[-w * 0.5, DOOR3 - 1.25], [DOOR3 + 1.25, w * 0.5]]:      # 水刷石墙裙
 				bx("dado", sg[0], sg[1], 0.34, 0.92, 0.0, 0.045)
 				bx("stone", sg[0], sg[1], 0.92, 0.98, 0.0, 0.07)
+			era_only(["now"], func() -> void:
+				for x: float in [1.95, 5.85, -6.75]:
+					for f in 3:
+						_ac_unit(x, 0.62 + f * 3.1))
 			_climb(Vector3(3.15, 4.4, 0.07), 0.62, 2.6, 110)
 			_climb(Vector3(3.5, 2.95, 0.10), 1.0, 0.34, 44)
 			_climb(Vector3(6.05, 3.2, 0.08), 0.42, 1.8, 50))
 		_entry(F)
 		# 两头山墙：西头冲着街口，刷着大字；东头一溜小窗
 		side(l, d, 3, func(w: float) -> void:
-			face(w, h, "redbrick", [["win", 3.6, 1.05, 1.0, 1.4, BLUE], ["win", 3.6, 4.15, 1.0, 1.4, BLUE], ["win", 3.6, 7.25, 1.0, 1.4, BLUE], ["pipe", -5.2], ["ivy", -3.8, 2.4, 1.3, 2.4, 150], ["ivy", -4.4, 5.6, 0.7, 1.6, 60]], true, false)
+			face(w, h, skin, [["win", 3.6, 1.05, 1.0, 1.4, BLUE], ["win", 3.6, 4.15, 1.0, 1.4, BLUE], ["win", 3.6, 7.25, 1.0, 1.4, BLUE], ["pipe", -5.2], ["ivy", -3.8, 2.4, 1.3, 2.4, 150], ["ivy", -4.4, 5.6, 0.7, 1.6, 60]], true, false)
 			for y: float in [3.0, 6.1]:
 				bx("stone", -w * 0.5, w * 0.5, y, y + 0.14, 0.0, 0.05)
-			bx("lime", -2.3, 2.4, 3.55, 5.75, 0.0, 0.012)
+			era_only(["now"], func() -> void:
+				for f in 3:
+					_ac_unit(2.1, 1.45 + f * 3.1))
+			bx(pick({"old": "lime", "now": "fresh"}), -2.3, 2.4, 3.55, 5.75, 0.0, 0.012)
 			_labels["wall3"] = words("讲文明\n树新风", Vector3(0.05, 4.65, 0.02), 0.0165, Color("#b3483c"), 90.0))
 		side(l, d, 1, func(w: float) -> void:
-			face(w, h, "redbrick", [["win", -3.4, 1.05, 1.0, 1.4, GREEN], ["win", -3.4, 4.15, 1.0, 1.4, GREEN], ["win", -3.4, 7.25, 1.0, 1.4, GREEN], ["high", 1.2, 4.6, 0.8, 0.8], ["high", 1.2, 7.7, 0.8, 0.8], ["pipe", 5.2], ["ivy", 3.6, 2.2, 1.2, 2.2, 110], ["patch", 0.6, 1.5, 2.2, 1.6, "lime"]], true, false)
+			face(w, h, skin, [["win", -3.4, 1.05, 1.0, 1.4, GREEN], ["win", -3.4, 4.15, 1.0, 1.4, GREEN], ["win", -3.4, 7.25, 1.0, 1.4, GREEN], ["high", 1.2, 4.6, 0.8, 0.8], ["high", 1.2, 7.7, 0.8, 0.8], ["pipe", 5.2], ["ivy", 3.6, 2.2, 1.2, 2.2, 110], ["patch", 0.6, 1.5, 2.2, 1.6, "lime"]], true, false)
 			for y: float in [3.0, 6.1]:
 				bx("stone", -w * 0.5, w * 0.5, y, y + 0.14, 0.0, 0.05))
 		# 后身：一家一扇厨房窗，窗上角伸烟筒
@@ -368,7 +388,7 @@ func _block3() -> void:
 				if (j + f) % 2 == 0:
 					back.append(["flue", x + 0.85, 2.2 + f * 3.1])
 		side(l, d, 2, func(w: float) -> void:
-			face(w, h, "redbrick", back, true, false)
+			face(w, h, skin, back, true, false)
 			for y: float in [3.0, 6.1]:
 				bx("stone", -w * 0.5, w * 0.5, y, y + 0.14, 0.0, 0.05))
 		# 肚子：门洞那一条空出来
@@ -531,6 +551,10 @@ func _far_end() -> void:
 		at(Vector3.ZERO, 0.0, func() -> void: rod(line, 0.012, IRON, 3))
 		for k: int in [2, 4, 6, 8]:
 			lantern(line[k] - Vector3(0, 0.30, 0), 0.75)
+	as_was(_bike_shop)
+
+
+func _bike_shop() -> void:
 	var o := lot_of("自行车铺")
 	var F: float = o.deep * 0.5
 	at(o.at, o.yaw, func() -> void:
@@ -614,4 +638,4 @@ func _street_poles() -> void:
 	# 进户的线
 	for q: Array in [[spots[0], [-23.6, 25.7], 3.3], [spots[1], [-17.0, 27.4], 3.5], [spots[1], [-7.6, 28.6], 6.6], [spots[2], [6.0, 28.6], 6.8], [spots[2], [-1.0, 21.4], 3.3], [spots[3], [16.8, 23.9], 3.4], [spots[1], [-14.2, 20.5], 3.3]]:
 		for k in 2:
-			_wire(pt(q[0], 6.5 - k * 0.12), pt(q[1], float(q[2]) - k * 0.15), 0.35 + 0.1 * k)
+			drop_wire(pt(q[0], 6.5 - k * 0.12), pt(q[1], float(q[2]) - k * 0.15), 0.35 + 0.1 * k)

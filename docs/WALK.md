@@ -24,6 +24,7 @@ Goudu 想把横版改成能自由走动的全 3D。这里是第一步：真人�
 | `follow_cam.gd` | 跟在身后的镜头：手一松慢慢转回背后，贴墙就抬高从墙头上看 |
 | `pilot.gd`、`mate.gd`、`folk.gd` | 点地走过去；TA 没连上时陪着走的那个；街坊 |
 | `link.gd` | 同一个 Wi‑Fi 里两台手机直连（UDP 47123，每秒 15 个 46 字节的包）；谁牵着谁、岁数、时辰是两边共用的，后改的算 |
+| `walk.ears`（`audio/town_sound.gd`） | 街上的声音、歌、脚步。换一块叫 `ears.enter(块名)`，进站、进屋写 `ears.inside`，见 [AUDIO.md](AUDIO.md) 第 7 节 |
 | `hud.gd`、`menu.gd`、`meter.gd` | 摇杆和按钮、菜单、帧率和温度和耗电读数 |
 
 ## 城切成十二块，一次只装一块

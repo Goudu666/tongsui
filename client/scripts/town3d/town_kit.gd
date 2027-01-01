@@ -2,18 +2,24 @@ extends "res://scripts/world3d/place3d.gd"
 ## 四面能走的街的搭法底子（docs/TOWN3D.md）。画法还是 set3d / place3d 那一套，多了三样：
 ##   at(在哪, 朝哪, 搭什么)   在一个自己的坐标里搭（+Z 是脸），搭完整个转过去放好。横版那些铺面、门洞、棚子照样用，就是朝向随便；
 ##   side(长, 深, 第几面, …)  一栋房子的四面，每一面都当正脸搭；
-##   flush()                  全搭完了按「一块地 24 米 × 哪种料」并起来：转着看也就几百次绘制，不在镜头里的整块不画。
+##   flush()                  全搭完了一块地 24 米并成一件（砖、瓦、木头、玻璃都在一张料单上，见 _page），不在镜头里的整块不画。
 ## 单位米。X 往东，Z 往南（平面图的 y 往北，进来 Z = -y），地面 0。
 
 const CELL := 24.0
 const FINE := 12.0                        ## 走远了就不画的那些，格子切小一半，省得一大片跟着画
-const REACH := {"touch": 22.0, "hull": 21.0, "flat": 34.0, "chalk": 26.0}   ## 小东西离主角多远就不画了（米）
-const SHY := 24.0                         ## tier = 1 的细碎（盆、桶、瓶子）多远以外不画
+const REACH := {"touch": 22.0, "hull": 15.0, "flat": 25.0, "chalk": 25.0}   ## 小东西离主角多远就不画了（米）
+const SHY := 25.0                         ## tier = 1 的细碎（盆、桶、瓶子）、贴在墙上的薄片多远以外不画
+const HIGH := 2.7                         ## 比这高的（米）另算一层
+const LINE := 8.0                         ## 描边最吃面，格子再小一号
+const WIDE := 48.0                        ## 天边那一圈：格子放大
+const BOOK := preload("res://shaders/3d/town_surface.gdshader")
 const CLOTH := preload("res://shaders/3d/town_cloth.gdshader")
 
 var frame := Transform3D.IDENTITY         ## 眼下在哪个坐标里搭
 var tier := 0                             ## 1：细碎，走远了不画
-var _bulk := {}                           ## [格x, 格z, 料, 投不投影, 远近档, 哪几季] -> SurfaceTool
+var away := false                         ## 正在搭天边那一圈：格子大，不投影
+var _pages := {}                          ## 料 -> 料单上第几样
+var _bulk := {}                           ## [格x, 格z, 哪一批, 远近档, 哪几季] -> SurfaceTool
 var tris := 0
 var when: Array = []                      ## 眼下搭的只有哪几季才有（season_only），空着就一年到头都在
 var solids: Array = []                    ## 街上走不过去的东西：[正中 Vector3, 半宽 半深 Vector2, 朝哪, 多高]，给走路那边挡人用
@@ -62,6 +68,17 @@ func _hull_ok(key: String, _z: float, size: Vector3) -> bool:
 	return super._hull_ok(key, 0.0, size)
 
 
+func set_sky_tint(c: Color) -> void:
+	super.set_sky_tint(c)
+	(_mat("book") as ShaderMaterial).set_shader_parameter("sky_tint", c)
+
+
+func set_mirror(t: Texture2D) -> void:
+	super.set_mirror(t)
+	(_mat("book") as ShaderMaterial).set_shader_parameter("last_shot", t)
+	(_mat("book") as ShaderMaterial).set_shader_parameter("mirror_on", 1.0 if t != null else 0.0)
+
+
 ## 带朝向的料：瓦垄、地砖顺着房子、顺着街。名字后头跟 @角度，六度一档：差两三度看不出来，几堵墙就能并成一批
 func along(key: String) -> String:
 	return "%s@%d" % [key, posmod(snappedi(roundi(rad_to_deg(frame.basis.get_euler().y)), 6), 180)]
@@ -70,13 +87,16 @@ func along(key: String) -> String:
 func _mat(key: String) -> Material:
 	if _mats.has(key):
 		return _mats[key]
-	if "@" in key:
-		var part_of := key.split("@")
-		var m: ShaderMaterial = super._mat(part_of[0]).duplicate()
-		var a := deg_to_rad(float(part_of[1]))
-		m.set_shader_parameter("turn", Vector2(cos(a), sin(a)))
+	if key == "book":
+		var m := ShaderMaterial.new()
+		m.shader = BOOK
+		BOOK.set_default_texture_parameter("grain", GRAIN)
+		m.set_shader_parameter("sky_tint", _sky_tint)
 		_mats[key] = m
 		return m
+	if key == "shade":
+		_mats[key] = StandardMaterial3D.new()
+		return _mats[key]
 	if key == "cloth":
 		var c := ShaderMaterial.new()
 		c.shader = CLOTH
@@ -120,21 +140,114 @@ func _dyed(m: ArrayMesh, col: Color) -> ArrayMesh:
 	return out
 
 
+## 料单：几十样料用一份材质画（town_surface.gdshader），顶点里写着是第几样。不上单子的（布、描边、脚影、透明的）返回 -1
+func _page(key: String) -> int:
+	if _pages.has(key):
+		return _pages[key]
+	var base := key.get_slice("@", 0).trim_suffix("~")
+	if base in LOOSE or not (extra_mats.has(base) or MATS.has(base)):
+		return -1
+	var book := _mat("book") as ShaderMaterial
+	if not _pages.has(base):
+		_pages[base] = _leaves.size()
+		_leaves.append(base)
+		assert(_leaves.size() <= 64, "料单只有六十四格")
+		var d: Array = extra_mats[base] if extra_mats.has(base) else MATS[base]
+		var g: Array = extra_glow.get(base, GLOW.get(base, [0.0, "#000000"]))
+		for q: Array in [["book_a", str(d[1]), float(d[0]) + minf(float(d[7]), 0.99)], ["book_b", str(d[2]), float(d[6])], ["book_d", str(g[1]), float(g[0])]]:
+			var c := Color(q[1])
+			_book[q[0]].append(Vector4(c.r, c.g, c.b, q[2]))
+		_book["book_c"].append(Vector4((d[3] as Vector2).x, (d[3] as Vector2).y, d[4], d[5]))
+		for k: String in _book:
+			var full: PackedVector4Array = (_book[k] as PackedVector4Array).duplicate()
+			full.resize(64)
+			book.set_shader_parameter(k, full)
+	_pages[key] = _pages[base]
+	return _pages[key]
+
+
+const LOOSE := ["hull", "touch", "cloth", "vitrine", "tuft", "crowdcard"]
+var _leaves: Array = []
+var _book := {"book_a": PackedVector4Array(), "book_b": PackedVector4Array(), "book_c": PackedVector4Array(), "book_d": PackedVector4Array()}
+
+
 ## shadow：0 不投 1 投 2 只投影
 func _pour(key: String, mesh: Mesh, shadow: int) -> void:
 	if mesh == null or mesh.get_surface_count() == 0:
 		return
-	if key in CRUMBLY and tier == 0:
+	var page := _page(key)
+	if page < 0:
+		_lay(key, mesh, 1 if tier > 0 or REACH.has(key) else 0)
+		return
+	var big := mesh
+	var bits: Mesh = null
+	if tier == 0 and key in CRUMBLY:
 		var two := _sift(mesh)
-		_lay(key, two[0], shadow, 0)
-		_lay("c", two[1], 0, 2)      # 这么小看不出亮不亮，都并进哑的那一份
-	else:
-		_lay(key, mesh, shadow, 1 if REACH.has(key) or tier > 0 else 0)
+		big = two[0]
+		bits = two[1]
+	if shadow > 0 and not away and not key.get_slice("@", 0) in GROUND:
+		_shade(big)
+	if shadow == 2:
+		return
+	var turn := deg_to_rad(float(key.get_slice("@", 1))) if "@" in key else 0.0
+	_lay("book", _write(big, page, turn), 1 if tier > 0 or REACH.has(key) else (2 if key == "props" else 0))
+	_lay("book", _write(bits, page, turn), 2)
+
+
+## 一件东西写上它是料单上的第几样。一律补齐颜色、带上索引：有的带有的不带，SurfaceTool 并到一起会悄悄丢面
+func _write(mesh: Mesh, page: int, turn: float) -> ArrayMesh:
+	if mesh == null:
+		return null
+	var src := mesh.surface_get_arrays(0)
+	var n := (src[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	var arr: Array = []
+	arr.resize(Mesh.ARRAY_MAX)
+	for k: int in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL, Mesh.ARRAY_COLOR, Mesh.ARRAY_TEX_UV]:
+		arr[k] = src[k]
+	if arr[Mesh.ARRAY_COLOR] == null:
+		var white := PackedColorArray()
+		white.resize(n)
+		white.fill(Color.WHITE)
+		arr[Mesh.ARRAY_COLOR] = white
+	var two := PackedVector2Array()
+	two.resize(n)
+	if arr[Mesh.ARRAY_TEX_UV] == null:
+		arr[Mesh.ARRAY_TEX_UV] = two.duplicate()
+	two.fill(Vector2(page, turn))
+	arr[Mesh.ARRAY_TEX_UV2] = two
+	arr[Mesh.ARRAY_INDEX] = src[Mesh.ARRAY_INDEX] if src[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(n))
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	return out
+
+
+## 投影子的单出一件，只有位置：影子那一遍一块地也只画一次。太细的（顶点色的 a 不满）和碎的不投
+func _shade(mesh: Mesh) -> void:
+	if mesh == null:
+		return
+	var src := mesh.surface_get_arrays(0)
+	var ix: PackedInt32Array = src[Mesh.ARRAY_INDEX] if src[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range((src[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()))
+	if src[Mesh.ARRAY_COLOR] != null:
+		var cols: PackedColorArray = src[Mesh.ARRAY_COLOR]
+		var thick := PackedInt32Array()
+		for i in range(0, ix.size(), 3):
+			if cols[ix[i]].a >= 0.75:
+				thick.append_array([ix[i], ix[i + 1], ix[i + 2]])
+		ix = thick
+	if ix.is_empty():
+		return
+	var arr: Array = []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = src[Mesh.ARRAY_VERTEX]
+	arr[Mesh.ARRAY_INDEX] = ix
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	_lay("shade", out, 0)
 
 
 const CRUMBLY := ["c", "enamel", "shiny"]   ## 货架上的瓶瓶罐罐、桌腿、把手都在这几样料里
 const CRUMB := 0.35                         ## 三角形最长的边不到这么长（米）算碎的：不投影，离远了不画
-const CRUMB_END := 50.0                     ## 五十米外一拃长的东西只有几个像素
+const CRUMB_END := 40.0                     ## 四十米外一拃长的东西只有几个像素
 
 ## 把一批面分成 [大的, 碎的]
 func _sift(mesh: Mesh) -> Array:
@@ -170,13 +283,16 @@ func _sift(mesh: Mesh) -> Array:
 	return out
 
 
-## far：0 一直画，1 小东西（格子也小），2 碎的
-func _lay(key: String, mesh: Mesh, shadow: int, far: int) -> void:
+## far：0 一直画，1 小东西（格子也小），2 碎的、车和箱子，3 天边
+func _lay(key: String, mesh: Mesh, far: int) -> void:
 	if mesh == null:
 		return
+	if away:
+		far = 3
 	var c := frame * mesh.get_aabb().get_center()
-	var cell := FINE if far == 1 else CELL
-	var id := [floori(c.x / cell), floori(c.z / cell), key, shadow, far, ",".join(PackedStringArray(when))]
+	var cell: float = (LINE if key == "hull" else [FINE, FINE, FINE, WIDE][far])
+	var high := 1 if (far == 0 or far == 2) and key != "shade" and c.y > HIGH else 0      # 房顶、楼上单出一件：院墙后头只露出个房顶的，底下就不用画
+	var id := [floori(c.x / cell), floori(c.z / cell), key, far, ",".join(PackedStringArray(when)), high]
 	if not _bulk.has(id):
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -245,31 +361,23 @@ func _pour_touch() -> void:
 
 ## 全搭完了：一格一格出网格
 func flush() -> void:
-	var cells := {}
 	for id: Array in _bulk:
-		var cell := Vector2i(id[0], id[1]) if id[4] != 1 else Vector2i(floori(id[0] * FINE / CELL), floori(id[1] * FINE / CELL))
-		if not cells.has(cell):
-			var n := Node3D.new()
-			n.name = "cell_%d_%d" % [cell.x, cell.y]
-			add_child(n)
-			cells[cell] = n
 		var mi := MeshInstance3D.new()
 		var st: SurfaceTool = _bulk[id]
 		st.index()
 		mi.mesh = st.commit()
-		tris += (mi.mesh as ArrayMesh).surface_get_array_index_len(0) / 3
-		mi.name = "%s_%d%d" % [str(id[2]).validate_node_name(), id[3], id[4]]
+		if id[2] != "shade":
+			tris += (mi.mesh as ArrayMesh).surface_get_array_index_len(0) / 3
+		mi.name = "%s_%d%d_%d_%d" % [id[2], id[3], id[5], id[0], id[1]]
 		mi.material_override = _mat(id[2])
-		mi.cast_shadow = [GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, GeometryInstance3D.SHADOW_CASTING_SETTING_ON, GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY][id[3]]
-		if id[4] == 1:
-			mi.visibility_range_end = float(REACH.get(id[2], SHY)) + FINE * 0.7
-		elif id[4] == 2:
+		mi.cast_shadow = {"shade": GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY, "cloth": GeometryInstance3D.SHADOW_CASTING_SETTING_ON}.get(id[2], GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+		if id[3] == 1:
+			mi.visibility_range_end = float(REACH.get(id[2], SHY)) + (LINE if id[2] == "hull" else FINE) * 0.7
+		elif id[3] == 2:
 			mi.visibility_range_end = CRUMB_END
-		elif str(id[2]).begins_with("props"):      # 车、箱子、桌椅：隔着大半条街就看不出来了
-			mi.visibility_range_end = 48.0
-		(cells[cell] as Node3D).add_child(mi)
-		if id[5] != "":
-			_by_season.append([mi, Array((id[5] as String).split(","))])
+		add_child(mi)
+		if id[4] != "":
+			_by_season.append([mi, Array((id[4] as String).split(","))])
 	_bulk = {}
 
 
@@ -370,6 +478,14 @@ func slab(key: String, poly: PackedVector2Array, y := 0.0, col := Color.WHITE) -
 	for i in range(0, idx.size(), 3):
 		var v: Array = [0, 1, 2].map(func(k: int) -> Vector3: return Vector3(poly[idx[i + k]].x, y, -poly[idx[i + k]].y))
 		_face3(st, v[0], v[1], v[2], Vector3.UP, col)
+
+
+## 立着的圆片，脸朝 +Z
+func _disc(key: String, c: Vector3, rad: float, col := Color.WHITE, seg := 28) -> void:
+	for i in seg:
+		var a := TAU * i / seg
+		var e := TAU * (i + 1) / seg
+		tri(key, c, c + Vector3(cos(a), sin(a), 0) * rad, c + Vector3(cos(e), sin(e), 0) * rad, Vector3.BACK, col)
 
 
 ## 绳上晾的一件布，风吹着动（town_cloth.gdshader，一整块地的布只画一次）。top 是上沿正中，w 宽 h 长，绳子顺着 X 走。

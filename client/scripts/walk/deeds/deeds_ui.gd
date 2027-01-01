@@ -107,7 +107,7 @@ func _tags() -> void:
 		var fs := P.FS_LABEL if q.d < 7.0 else P.FS_CAPTION
 		var w := _wide(text, fs)
 		var r := Rect2(at - Vector2(w * 0.5 + 18.0, fs * 0.9), Vector2(w + 36.0, fs * 1.75))
-		if took.any(func(o: Rect2) -> bool: return o.intersects(r)):
+		if (took + _kept()).any(func(o: Rect2) -> bool: return o.intersects(r)):
 			continue
 		var a := clampf((deeds.SEE - float(q.d)) / 4.0, 0.0, 1.0) * 0.95
 		draw_line(Vector2(at.x, r.end.y), Vector2(at.x, r.end.y + 16.0), Color(P.INK, 0.5 * a), 2.0)
@@ -118,6 +118,14 @@ func _tags() -> void:
 		_hits.append([r, {"what": "offer", "t": q.t, "o": list[0]}])
 		took.append(r)
 		n += 1
+
+
+## 主界面占着的几处，纸签不往底下钻：左下「接着往前过」、右边两只圆按钮、顶上两头
+func _kept() -> Array:
+	var safe := Kit.safe_sides(self)
+	var l := safe.x
+	var e := size.x - safe.y
+	return [Rect2(l, size.y - 160.0, 350.0, 160.0), Rect2(l, 0.0, 350.0, 110.0), Rect2(e - 500.0, 0.0, 500.0, 190.0), Rect2(e - 200.0, 460.0, 200.0, 160.0), Rect2(e - 410.0, 660.0, 170.0, 160.0)]
 
 
 ## 走近了的街坊，头上写着名字
@@ -242,9 +250,14 @@ func _strip() -> void:
 
 
 ## 做完那一句，写在头顶上；长了什么，一枚一枚跟在底下
+## 我的先画；一块儿做的那句两个人一样，只说一遍；挨着站的时候，TA 那句往上摞
 func _said() -> void:
-	for who: String in deeds.said:
-		var w: CharacterBody3D = deeds.walk.me if deeds.walk.me.role == who else deeds.walk.ta
+	var mine: String = deeds.walk.me.role
+	var took := Rect2()
+	for who: String in [mine, deeds.walk.ta.role]:
+		if not deeds.said.has(who) or who != mine and deeds.said.has(mine) and deeds.said[who].text != "" and deeds.said[who].text == deeds.said[mine].text:
+			continue
+		var w: CharacterBody3D = deeds.walk.me if who == mine else deeds.walk.ta
 		if w != deeds.walk.me and (not w.visible or w.position.distance_to(deeds.walk.me.position) > 14.0):
 			continue
 		var q: Dictionary = deeds.said[who]
@@ -259,6 +272,12 @@ func _said() -> void:
 			wide = maxf(wide, _wide(l, P.FS_LABEL))
 		var y := maxf(at.y, 150.0 + 40.0 * lines.size()) - 10.0 * clampf(t * 3.0, 0.0, 1.0)
 		at.x = clampf(at.x, wide * 0.5 + 60.0, size.x - wide * 0.5 - 60.0)
+		var tall := (52.0 if not (q.bits as Array).is_empty() else 0.0) + (lines.size() * 40.0 + 24.0 if not lines.is_empty() else 0.0)
+		var box := Rect2(at.x - wide * 0.5 - 30.0, y - tall, wide + 60.0, tall)
+		if took.has_area() and box.intersects(took):
+			y = took.position.y - 12.0 if took.position.y - 12.0 - tall > 100.0 else took.end.y + 12.0 + tall
+			box.position.y = y - tall
+		took = box
 		if not (q.bits as Array).is_empty():
 			var sum := 0.0
 			for b: String in q.bits:
@@ -284,6 +303,7 @@ func _said() -> void:
 ## 一行最多几个字；标点不落在行头
 static func _fold(text: String, most: int) -> Array:
 	var out := []
+	most = ceili(text.length() / ceilf(text.length() / float(most))) if text != "" else most      # 匀着折，不剩一两个字挂在底下
 	while text.length() > most:
 		var n := most
 		if text[n] in "，。、！？；：」…":

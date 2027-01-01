@@ -582,7 +582,8 @@ func _tray(p: Dictionary, t: float, dir: int) -> void:
 		"count":
 			# 数着秒：手指头一下一下点着空气，嘴里念
 			var tick := absf(sin(u * PI))
-			_to(p, 1.0, e, f._on_chest(Vector3(0.130, -0.030 + 0.020 * tick, 0.190) * H), Vector3(-0.10, 0.65, 0.70), Vector3(-0.85, 0.20, -0.20), Vector3(1.0, -0.9, -0.1), "palm", "point")
+			# 手得抬到胸口以上：低了胳膊肘在手腕上头，手指头朝不了上，手腕来回跳
+			_to(p, 1.0, e, f._on_chest(Vector3(0.130, 0.045 + 0.020 * tick, 0.200) * H), Vector3(-0.10, 0.50, 0.80), Vector3(-0.85, 0.20, -0.20), Vector3(1.0, -0.9, -0.1), "palm", "point")
 			p.open = (0.08 + 0.20 * tick) * e
 			p.look = Vector2(0.15, 0.10)
 		"back":

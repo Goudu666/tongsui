@@ -53,6 +53,42 @@ func villas() -> void:
 	_mansion()
 
 
+# ---------------------------------------------------------------- 「现在」那一套的零件
+
+## 扫码的方块：白底，三个角，几粒点。p 是正中，朝 +Z
+func scan(p: Vector3, s := 0.17) -> void:
+	var ink := Color("#2b2a33")
+	var sq := func(x: float, y: float, half: float, lift: float, col: Color) -> void:
+		var o := p + Vector3(x, y, lift) * Vector3(s, s, 1.0)
+		quad("flat", o + Vector3(-half, half, 0) * s, o + Vector3(half, half, 0) * s, o + Vector3(half, -half, 0) * s, o + Vector3(-half, -half, 0) * s, Vector3.BACK, col)
+	sq.call(0.0, 0.0, 0.62, 0.002, Color("#fbfaf5"))
+	for q: Array in [[-0.30, 0.30], [0.30, 0.30], [-0.30, -0.30]]:
+		sq.call(q[0], q[1], 0.17, 0.004, ink)
+		sq.call(q[0], q[1], 0.08, 0.006, Color("#fbfaf5"))
+	for q: Array in [[0.0, 0.34], [0.02, 0.10], [-0.14, -0.02], [0.16, -0.04], [0.34, 0.02], [0.06, -0.24], [0.26, -0.24], [0.38, -0.38], [0.14, -0.40]]:
+		sq.call(q[0], q[1], 0.065, 0.004, ink)
+
+
+## 大玻璃窗：细黑框，一格一格，人看得见里头
+func big_pane(x0: float, x1: float, y0: float, y1: float, z: float, n: int) -> void:
+	bx("vitrine", x0, x1, y0, y1, z - 0.02, z)
+	for i in n + 1:
+		var x := lerpf(x0, x1, float(i) / n)
+		bx("c", x - 0.03, x + 0.03, y0, y1, z - 0.05, z + 0.03, Color("#33363b"))
+	for y: float in [y0, y1]:
+		bx("c", x0, x1, y - 0.03, y + 0.03, z - 0.05, z + 0.03, Color("#33363b"))
+
+
+## 老房子的铭牌：铜底、深字，钉在临街那面墙上
+func plaque(x: float, y: float, z := 0.06) -> void:
+	era_only(["now"], func() -> void:
+		bx("c", x - 0.40, x + 0.40, y - 0.27, y + 0.27, z, z + 0.03, Color("#6b4a2c"))
+		bx("enamel", x - 0.36, x + 0.36, y - 0.23, y + 0.23, z + 0.03, z + 0.04, Color("#c79a4e"))
+		words("历史风貌建筑", Vector3(x, y + 0.09, z + 0.046), 0.0017, Color("#3a2618"), 16.0)
+		for k in 3:
+			bx("flat", x - 0.28, x + (0.28 if k < 2 else 0.05), y - 0.03 - k * 0.06, y - 0.015 - k * 0.06, z + 0.04, z + 0.043, Color("#6b4a2c")))
+
+
 # ---------------------------------------------------------------- 洋房的零件
 
 ## 一面洋房的墙。items：
@@ -588,6 +624,7 @@ func _clinic() -> void:
 				for x: float in [-3.35, -1.25]:
 					lathe(Vector3(x, 0, 0.30), [[0.14, 0.0], [0.20, 0.26], [0.18, 0.26]], Color("#b56a4c"), 10)
 					_bloom_patch(x - 0.12, x + 0.12, 0.2, 0.4, 0.26, 0.34, [Color("#f2e6d8"), Color("#e7a0ae")], 9.0))
+			plaque(-3.42, 1.72)
 			for x: float in [-3.35, -1.25]:
 				solid(x - 0.2, x + 0.2, 0.1, 0.5, 0.6)
 			# 窗底下一台老磅秤，谁都能站上去称称
@@ -632,9 +669,13 @@ func _bookshop() -> void:
 				small(func() -> void: _book_rows(c, 2.9))
 				_book_window(c, 2.9)
 			# 招牌：一长条深绿底金字，上头一排小灯
-			bx("enamel", -4.25, 4.25, 2.72, 3.30, 0.05, 0.14, Color("#2b5a4e"))
+			era_only(["now"], func() -> void: _fascia("梧 桐 大 书 店", 0.0, 3.01, 8.3, 0.58, 0.11, Color("#2b5a4e"), Color("#f0cf7c"), 0.0105))
+			era_only(["mil"], func() -> void: _light_box("梧 桐 大 书 店", 0.0, 3.01, 8.4, 0.58, 0.06, Color("#2b5a4e"), Color("#f0cf7c"), 0.0105))
+			era_only(["old"], func() -> void:
+				bx("enamel", -4.25, 4.25, 2.72, 3.30, 0.05, 0.14, Color("#2b5a4e"))
+				words("梧 桐 大 书 店", Vector3(0, 3.01, 0.16), 0.0105, Color("#f0cf7c"), 55.0))
+			plaque(0.95, 1.75)
 			bx("c", -4.32, 4.32, 3.30, 3.36, 0.0, 0.22, TRIM)
-			words("梧 桐 大 书 店", Vector3(0, 3.01, 0.16), 0.0105, Color("#f0cf7c"), 55.0)
 			for x: float in [-3.2, 0.0, 3.2]:
 				rod([Vector3(x, 3.36, 0.1), Vector3(x, 3.62, 0.35), Vector3(x, 3.50, 0.48)], 0.014, GATE_IRON, 4)
 				lathe(Vector3(x, 3.38, 0.48), [[0.11, 0.0], [0.05, 0.10], [0.03, 0.13]], Color("#2b5a4e"), 8)
@@ -713,7 +754,8 @@ func _book_cart() -> void:
 				bx("flat", x, x + t, row[0], float(row[0]) + _rng.randf_range(0.20, 0.30), float(row[1]) - 0.10, float(row[1]) + 0.10, GOODS[_rng.randi() % GOODS.size()].lerp(Color("#b09a78"), 0.4))
 				x += t + 0.008
 		bx("c", -0.30, 0.30, 1.06, 1.34, -0.32, -0.29, Color("#f2ecdd"))
-		words("旧书 一毛", Vector3(0, 1.20, -0.28), 0.0036, Color("#a63f4e"), 25.0)
+		words(pick({"old": "旧书 一毛", "mil": "旧书 一元", "now": "旧书 五元"}), Vector3(0, 1.20, -0.28), 0.0036, Color("#a63f4e"), 25.0)
+		era_only(["now"], func() -> void: scan(Vector3(0.44, 1.20, -0.29)))
 		solid(-0.8, 0.8, -0.42, 0.42, 1.0))
 
 
@@ -729,7 +771,8 @@ func _ivy_house() -> void:
 			bx("liugang", -w * 0.5, 1.9, 0.0, 0.95, 0.0, 0.06)
 			_wall_lamp(3.6, 2.3)
 			bx("enamel", 1.55, 1.85, 1.78, 1.98, 0.06, 0.08, Color("#2f4f8a"))
-			words("十二号", Vector3(1.70, 1.88, 0.086), 0.0030, Color("#f7f1e2"), 20.0))
+			words("十二号", Vector3(1.70, 1.88, 0.086), 0.0030, Color("#f7f1e2"), 20.0)
+			plaque(1.50, 1.40))
 		for i in [0, 1, 3]:
 			side(o.long, o.deep, i, func(w: float) -> void: front(w, h, "rosewall", _rows(w, h, "", i) + [["ivy", -w * 0.2, 2.8, w * 0.3, 2.8, int(w * 34.0)]]))
 		_solid_core(o.long, o.deep, h)
@@ -775,6 +818,7 @@ func _ballroom() -> void:
 				_dancers(float(q[0]), 0.98, -0.175, float(q[1]))
 			_iron_balcony(-1.9, 3.95, 4.2)
 			_wall_lamp(2.7, 2.5)
+			plaque(2.32, 1.55)
 			_wall_lamp(5.0, 2.5)
 			_add_lamp(Vector3(-1.9, 2.0, 1.3), Color(1.0, 0.80, 0.50), 7.0, 1.5)
 			small(func() -> void:
@@ -814,7 +858,8 @@ func _brick_house() -> void:
 				var x := 0.3 + s * 0.98
 				lathe(Vector3(x, 0, 0.20), [[0.17, 0.0], [0.17, 0.16], [0.10, 0.24], [0.12, 0.8], [0.09, 1.4], [0.12, 2.0], [0.10, 2.6], [0.17, 2.72], [0.17, 2.9]], TRIM, 10)
 			bx("c", -0.95, 1.55, 2.90, 3.10, 0.0, 0.42, TRIM)
-			_wall_lamp(1.75, 2.3))
+			_wall_lamp(1.75, 2.3)
+			plaque(1.90, 1.50, 0.09))
 		side(o.long, o.deep, 1, func(w: float) -> void:
 			front(w, h, "liugang", _rows(w, h, "arch", 0) + [["iron", 0.0, 3.1, 2.0]])
 			quoins(w, h - 0.5)

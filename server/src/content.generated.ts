@@ -160424,7 +160424,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "7e569f241e5f",
+ "version": "18b92a515133",
  "drama": {
   "recall": {
    "letter": {
@@ -292011,7 +292011,7 @@ var CONTENT: Content = {
     "r": 1.3,
     "at": "in",
     "b": "yangfang",
-    "laid": false
+    "laid": true
    },
    {
     "id": "villa_road",
@@ -292051,7 +292051,7 @@ var CONTENT: Content = {
     "r": 3.5,
     "at": "in",
     "b": "yangfang",
-    "laid": false
+    "laid": true
    },
    {
     "id": "villa_qing",
@@ -292061,7 +292061,7 @@ var CONTENT: Content = {
     "r": 3,
     "at": "in",
     "b": "yangfang",
-    "laid": false
+    "laid": true
    },
    {
     "id": "villa_mei",
@@ -292071,7 +292071,7 @@ var CONTENT: Content = {
     "r": 3,
     "at": "in",
     "b": "yangfang",
-    "laid": false
+    "laid": true
    },
    {
     "id": "hole",

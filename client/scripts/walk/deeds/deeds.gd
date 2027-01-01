@@ -57,6 +57,9 @@ func setup(p_walk: Node3D) -> void:
 	add_child(folk)
 	folk.setup(walk)
 	walk.me.rested.connect(_rested)
+	if walk.has_signal("leaving"):
+		walk.leaving.connect(_leave)
+		walk.arrived.connect(_arrive)
 	_bind()
 
 
@@ -175,6 +178,28 @@ func _find(delta: float) -> void:
 func here(t: Dictionary) -> bool:
 	var b: Variant = walk.get("block")
 	return b == null or str(b) == "" or _in.get(t.place, "") == str(b)
+
+
+## 换到另一块之前：往那儿走的不走了，单子合上，摆出来的街坊收走。手上的事 walk 会叫 me.rest()，照旧走 _rested
+func _leave(_area: String) -> void:
+	going = {}
+	near = []
+	offers = {}
+	_asked = ""
+	if not _ta.is_empty():
+		walk.ta.rest()
+		if walk.ta.fig != null:
+			walk.ta.fig.live = ""
+		_ta = {}
+	ui.sheet = ""
+	folk.clear()
+
+
+func _arrive(_area: String) -> void:
+	_near_t = 0.0
+	_look_t = 0.0
+	for id: String in _marks:
+		_marks[id].visible = here(by[id])
 
 
 static func _at(t: Dictionary) -> Vector2:
@@ -393,6 +418,8 @@ func _lv(who: String, id: String) -> int:
 func _mate(delta: float) -> void:
 	var ta: CharacterBody3D = walk.ta
 	var d := doing(ta.role) if ta.visible else {}
+	if not d.is_empty() and not here(d.t):
+		d = {}
 	if d.is_empty() or (str(_ta.get("key", "")) != str(d.key) and not _ta.is_empty()):
 		if not _ta.is_empty():
 			ta.rest()
@@ -567,6 +594,7 @@ func _mark(all: Dictionary) -> void:
 			l.visibility_range_end = 9.0
 			l.position = Map.to3(_at(by[id]), float(by[id].h) + 1.0)
 			walk.air.world.add_child(l)
+			l.visible = here(by[id])
 			_marks[id] = l
 		if _marks[id].text != text:
 			_marks[id].text = text

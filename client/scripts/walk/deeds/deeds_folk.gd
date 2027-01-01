@@ -37,6 +37,14 @@ func name_of(id: String) -> String:
 	return str(_def.get(id, {}).get("name", ""))
 
 
+## 都收走：换块之前要在老的那条街上收干净
+func clear() -> void:
+	for q: Dictionary in people.values():
+		walk.crowd.people.erase(q.fig)
+		q.fig.queue_free()
+	people.clear()
+
+
 func tick(delta: float) -> void:
 	_wait -= delta
 	var me: Vector3 = walk.me.position

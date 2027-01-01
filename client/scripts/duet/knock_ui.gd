@@ -708,7 +708,7 @@ func _draw() -> void:
 	var at: Vector2 = m.hud.pointer.at if not m.hud.pointer.is_empty() else m.hud.them_rect().get_center()
 	var other: Node2D = m.world.actors.get(m._other())
 	if m.hud.pointer.is_empty() and other != null and other.visible:
-		at = m.world.get_canvas_transform() * (other.global_position - Vector2(0, 90))
+		at = m.world.on_screen(other, 90.0)
 	var col := P.role_color(m._other())
 	draw_arc(at, 40.0 + 70.0 * k, 0, TAU, 56, Color(P.PAPER_HI, 1.0 - k), 10.0, true)
 	draw_arc(at, 40.0 + 70.0 * k, 0, TAU, 56, Color(col, 1.0 - k), 5.0, true)

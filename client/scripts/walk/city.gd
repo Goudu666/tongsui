@@ -411,13 +411,6 @@ func rail(a: Vector2, b: Vector2, y := 0.0, h := RAIL_H, gap := 0.45, col := IRO
 func _rails() -> void:
 	for e: Array in Map.rails():
 		rail(e[0], e[1])
-	var f := Map.FENCE
-	if Map.area != "hepan":
-		return
-	_noting = true
-	rail(f.from, f.to, 0.0, 2.1, 0.26, Color("#4f5a5c"))     # 竖条隔二十六厘米一根，人从后头走
-	_noting = false
-	_block.append([((f.from as Vector2) + f.to) * 0.5, Vector2((f.from as Vector2).distance_to(f.to), 0.1), 0.0, 2.1])
 
 
 func _things() -> void:

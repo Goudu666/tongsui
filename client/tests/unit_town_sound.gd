@@ -64,7 +64,7 @@ func _table() -> void:
 			_ok(not seen.has(s.id), "%s 里有两个 %s" % [id, s.id])
 			seen[s.id] = true
 			for f: String in s.get("shots", []) + ([s.loop] if s.has("loop") else []):
-				_ok(ResourceLoader.exists("res://audio/amb/%s.ogg" % f), "%s 的声音没有：%s" % [s.id, f])
+				_ok(ResourceLoader.exists(Town._path(f) + ".ogg"), "%s 的声音没有：%s" % [s.id, f])
 			_ok(float(s.near) < float(s.far), s.id + " 远近写反了")
 			_ok(s.has("at") or s.has("line") or s.has("around"), s.id + " 没写在哪儿")
 			for h: Array in s.get("hours", []):
@@ -154,6 +154,11 @@ func _near() -> void:
 	_run(DT, _at(-57, 58), {"weather": "snow"})
 	ears.step(_at(-57, 58))
 	_ok(ears._feet.any(func(p: AudioStreamPlayer3D) -> bool: return p.playing and "step_snow" in p.stream.resource_path), "下雪踩雪")
+	ears.enter("zaoshi")                                  # 戏台底下：人家在唱，咱们的歌让开；走到早市口又回来
+	ears.fade(1.0, 0.1)
+	_ok(_until(func() -> bool: return ears.music.yields > 0.9, _at(-111, 58)), "戏台跟前歌该让开")
+	_ok(_until(func() -> bool: return ears.music.yields < 0.05, _at(-58, 12)), "走远了歌该回来")
+	_ok(not (load("res://audio/sfx/waltz_a.ogg") as AudioStreamOggVorbis).loop, "洋房里循环的舞曲不该改到别处放的那一份")
 
 
 func _songs() -> void:
@@ -278,19 +283,22 @@ func _metro() -> void:
 	_ok(ears.inside == "", "出站")
 
 
-## 试走包一条条列着带哪些文件，这儿漏一个，包里就少一样声音
+## 试走包：素材全带，除了 exclude 里写的；json 不算素材，要在 include 里写着。这儿漏一个，包里就少一样声音
 func _pack() -> void:
 	var cfg := ConfigFile.new()
 	cfg.load("res://export_presets.cfg")
 	var has := PackedStringArray()
+	var no := PackedStringArray()
 	for sec in cfg.get_sections():
 		if str(cfg.get_value(sec, "name", "")) == "AndroidWalk":
 			has = str(cfg.get_value(sec, "include_filter")).split(",")
+			no = str(cfg.get_value(sec, "exclude_filter")).split(",")
+			_ok(str(cfg.get_value(sec, "export_filter")) == "all_resources", "试走包不再是全带了，这一条要重写")
 	var need := ["audio/town.json", "audio/songs/songs.json", "audio/metro/say.json", "audio/metro/chime.ogg", "scripts/audio/metro_sound.gd", "audio/songs/metro_base.ogg"]
 	for b: Dictionary in ears.table.blocks.values():
 		for s: Dictionary in b.spots:
 			for f: String in s.get("shots", []) + ([s.loop] if s.has("loop") else []):
-				need.append("audio/amb/%s.ogg" % f)
+				need.append(Town._path(f).trim_prefix("res://") + ".ogg")
 		if not (b.spots as Array).is_empty():
 			for s: String in b.songs.day + b.songs.night:
 				if s != "age":
@@ -302,4 +310,5 @@ func _pack() -> void:
 	for k: String in ears.table.floors.values() + ["snow", "wet", "tile"]:
 		need.append("audio/sfx/step_%s_0.ogg" % k)
 	for f: String in need:
-		_ok(Array(has).any(func(p: String) -> bool: return f.match(p)), "试走包里没带 " + f)
+		var hit := func(p: String) -> bool: return f.match(p.strip_edges())
+		_ok((not f.ends_with(".json") or Array(has).any(hit)) and not Array(no).any(hit) and FileAccess.file_exists("res://" + f), "试走包里没带 " + f)

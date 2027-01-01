@@ -272,7 +272,7 @@ func _process(delta: float) -> void:
 ## 人身上高 k 那一点在屏上哪儿
 func _spot(b: Node2D, k: float) -> Vector2:
 	var h: float = b._height() * (b.BODY_3D_K if b.body_3d else 1.0)
-	return m.world.get_canvas_transform() * (b.position + Vector2(b.fig_dx, -h * k))
+	return m.world.on_screen(b, h * k)
 
 
 func _draw_tab() -> void:
@@ -309,7 +309,7 @@ func _draw() -> void:
 	if _press > 0.1:
 		var a = m.world.me()
 		var at := _spot(a, 0.55)
-		var h: float = a._height() * (a.BODY_3D_K if a.body_3d else 1.0) * m.world.get_canvas_transform().get_scale().x
+		var h: float = a._height() * (a.BODY_3D_K if a.body_3d else 1.0) * m.world.px_of(a)
 		draw_arc(at, h * 0.6, 0.0, TAU, 64, Color(P.PAPER_HI, 0.55), 9.0, true)
 		draw_arc(at, h * 0.6, -PI / 2.0, -PI / 2.0 + TAU * clampf(_press / HOLD, 0.0, 1.0), 64, P.role_color(str(m.my_role)), 9.0, true)
 

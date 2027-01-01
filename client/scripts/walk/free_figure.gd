@@ -13,6 +13,7 @@ var _fast := 0.0               ## 刚才跑多快
 var _askew := 0.0              ## 站着，身子和要朝的方向错开多久了
 var _last := 0.0
 const LEAN_MOST := 0.23
+const NECK := 1.45
 const Gaze := preload("res://scripts/world3d/gaze3d.gd")
 var portrait := false          ## 正对着脸拍照、定妆：换上最细的那份网格。平时跟在身后走用不着，见 refine
 
@@ -111,6 +112,7 @@ func _step_turn(delta: float, want: float, gap: float) -> bool:
 
 ## 后背的褶子照这一刻的拧劲和胳膊走（back_folds.gdshaderinc）；街坊不画，省着
 func _pose_bones() -> void:
+	_neck_stop()
 	super()
 	if role == "folk" or not _worn.has("cloth") or not is_inside_tree():
 		return
@@ -119,6 +121,14 @@ func _pose_bones() -> void:
 	mat.set_shader_parameter("back_at", (chest.global_transform * Transform3D(Basis.from_scale(Vector3.ONE * height), Vector3.ZERO)).affine_inverse())
 	var twist := ((j.spine as Node3D).rotation.y + chest.rotation.y) / 0.15
 	mat.set_shader_parameter("back_pull", Vector4(clampf(twist, -1.0, 1.0), clampf(-(j.sh_l as Node3D).rotation.x / 0.45, 0.0, 1.0), clampf(-(j.sh_r as Node3D).rotation.x / 0.45, 0.0, 1.0), 0.55 if str(look.get("season", "")) == "winter" else 1.0))
+
+
+## 脖子的头：看东西、起手转身、身子自己晃，几份拧到同一边会加过头。最后收一道，头比脚底下最多偏 NECK
+func _neck_stop() -> void:
+	var b: Basis = (j.root as Node3D).global_basis.inverse() * (j.head as Node3D).global_basis
+	var yaw := atan2(b.z.x, b.z.z)
+	if absf(yaw) > NECK and absf(b.z.y) < 0.8:
+		(j.head as Node3D).rotate_y(signf(yaw) * NECK - yaw)
 
 
 func _turn(delta: float, want: float) -> void:

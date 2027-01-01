@@ -430,20 +430,20 @@ func _mate(delta: float) -> void:
 			ta.visible = true
 			if ta.fig != null:
 				ta.fig.live = ""
-			if not walk.link.linked:
+			if not walk._real():
 				walk.mate.mode = "stay"
 				walk.mate._wait = 40.0
 		_ta = {}
 		if d.is_empty():
 			_along(ta, delta)
 			return
-	if int(walk.link.shared.held) > 0:
+	if walk._held() > 0:
 		return
 	if _ta.is_empty():
 		_ta = {"key": d.key, "t": d.t, "s": stand(d.t, ta, str(d.get("id", ""))), "there": false, "t0": _clock}
-		if not walk.link.linked:
+		if not walk._real():
 			walk.mate.pilot.set_off(ta.position, Map.flat(_ta.s.near))
-	if walk.link.linked:
+	if walk._real():
 		if not _ta.there and ta.pace < 0.2:
 			_ta.there = true
 			act_on(ta, {"at": ta.position, "yaw": ta.face, "place": _ta.s.place}, d.moves, d.way, int(d.get("lv", 3)))
@@ -464,7 +464,7 @@ func _mate(delta: float) -> void:
 
 ## 手空着的时候，电脑陪着的那个跟在我左右（规则那边也当 TA 在我跟前）；隔得太远就从我身后那头走过来
 func _along(ta: CharacterBody3D, delta: float) -> void:
-	if walk.link.linked or not ta.visible or not walk.opts.mate == 0:
+	if walk._real() or not ta.visible or not walk.opts.mate == 0:
 		return
 	if walk.mate.mode == "wander" and (walk.me.pace > 0.3 or not walk.mate.pilot.busy()):
 		walk.mate.mode = "stay"

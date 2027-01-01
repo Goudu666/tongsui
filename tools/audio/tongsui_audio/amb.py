@@ -953,8 +953,10 @@ WIDE = ("firecracker", "thunder_a", "thunder_b", "leaf_a", "leaf_b", "flap", "gu
 
 # 只有真录音、没有合成版的：大学里的粉笔、烧瓶、咳嗽，研究所的排风；草原、漓江、月牙泉
 # 四面走的街和地铁里的声音摆在一个点上放，单声道就够，左右由它在哪边来定
-MONO_LOOPS = ("tap_run", "popcorn_crank", "steamer")
-MONO_SHOTS = ("sewing_a", "sewing_b", "bike_chain", "metro_in", "metro_out", "metro_door_open", "metro_door_shut", "metro_gate")
+MONO_LOOPS = ("tap_run", "popcorn_crank", "steamer", "swing_creak", "hull_lap", "bees", "kettle_big", "pinwheel", "market_din")
+MONO_SHOTS = ("sewing_a", "sewing_b", "bike_chain", "metro_in", "metro_out", "metro_door_open", "metro_door_shut", "metro_gate",
+              "tower_bell", "ship_bell", "hull_creak", "gate_iron", "tea_pour", "sugar_a", "sugar_b", "canary_a", "canary_b", "canary_c",
+              "tub_a", "tub_b", "ring_a", "ring_b")
 REAL_LOOPS = ("vent_lab", "tank_air", "night_city", "cliff_surf", "lamp_gear", "steppe_wind", "dune_wind", "brook", "bamboo_rustle", "pot_boil",
               "metro_hall", "metro_ride", *MONO_LOOPS)
 REAL_SHOTS = ("chalk_a", "chalk_b", "chalk_c", "flask_a", "flask_b", "flask_c", "lab_bubble", "cough_far",

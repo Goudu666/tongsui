@@ -411,7 +411,7 @@ func _head(role: String) -> Variant:
 	if a == null or not a.visible:
 		return null
 	var h: float = (a._height() if a.has_method("_height") else 160.0) * a.scale.y
-	return w.get_canvas_transform() * (a.global_position + Vector2(0, -h - 40.0))
+	return w.on_screen(a, h + 40.0)
 
 
 func _feet(role: String) -> Variant:
@@ -421,7 +421,7 @@ func _feet(role: String) -> Variant:
 	var a: Variant = w.actors.get(role)
 	if a == null or not a.visible:
 		return null
-	return w.get_canvas_transform() * a.global_position
+	return w.on_screen(a)
 
 
 ## 飞去哪：成长账的那一格、零花钱、两个圆

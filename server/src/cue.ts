@@ -58,6 +58,7 @@ function cueDist(s: LifeState, c: Content): "in" | "out" | null {
   if (!w || !p || !p.qing.alive || !p.mei.alive) return null;
   var a = w.actors.qing as any, b = w.actors.mei as any;
   if (!a || !b) return null;
+  if (a.b && b.b && a.b !== b.b) return "out"; // 走路版：两个人在城里不同的块
   if (a.c && b.c) { // 走路版：脚底下的米数 [x, y]
     var dx = a.c[0] - b.c[0], dy = a.c[1] - b.c[1];
     return dx * dx + dy * dy <= CUE_NEAR_M * CUE_NEAR_M ? "in" : "out";

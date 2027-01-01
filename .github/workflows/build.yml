@@ -200,7 +200,7 @@ jobs:
           name: server-module
           path: dist
       - name: 发 Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           name: 同岁 ${{ github.ref_name }}
           files: |

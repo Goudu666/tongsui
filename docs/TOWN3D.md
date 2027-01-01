@@ -54,6 +54,9 @@ crowd.walk_to(delta, 主角脚下, air.cam.global_position)        # town_folk.g
 
 公用的是 `town_kit.gd`、`town_house.gd`、`town_base.gd`、`town_bits.gd`，动之前先在[看板](collab/TASK_BOARD.md)写一行。
 
+- **按年代换**：`era_only(["old", "mil"], 搭什么)` 只有那几套才搭，`pick({"old": 木头色, "now": 白底})` 挑字、颜色、料，没写的那套用 old（`town_kit.gd`）。`era` 要在 `build_town()` 以前给。只换不添，占地不变，`town.yaml` 点了名的不挪不改名。
+- **函数名带自己的前缀**：这一串脚本共用一个命名空间，同名的会把前一份悄悄顶掉，`unit_town` 看着。
+
 ## 边界和出口
 
 照 P5R、《如龙》、《莎木》、《幽灵线》收边界的办法定的：

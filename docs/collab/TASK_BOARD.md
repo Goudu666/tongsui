@@ -255,6 +255,7 @@
 | `T-GP-38` | 街坊朋友：十二个有名有姓的人各过各的一辈子，你做过的事改他们的路；常走动、闹别扭、来敲门、串门；真站在街上 | `[CLAUDE]` | `content/{folk,pursuits/folk,events/folk,after/folk}.yaml`, `server/src/{folk,part_folk}.ts`, `client/scripts/pursuit/parts/folk.gd`, `client/scripts/ui/folk_book.gd`, `docs/FOLK.md` | `T-GP-30` | `DONE` | 不占消息号，不动协议和存档版本。设计见 [`FOLK.md`](../FOLK.md) |
 | `T-GP-27` | 串供：大人把两个人分开问，三个问题，口供得对上。一辈子五场（七岁、十三、二十五、五十四、七十二），隔着花玻璃咳嗽报信 | `[CLAUDE]` | `server/src/duo_alibi.ts`, `content/duo.yaml`, `client/scripts/duet/{duo_alibi,alibi_set,alibi_room}.gd`, `client/shaders/3d/frosted.gdshader`, `docs/DUET.md` | 无 | `DONE` | 用现成的 `OP.DUO = 39`，不占新消息号，不动协议和存档版本 |
 | `T-GP-25` | 两台手机拼一片天（样机）：两台手机挨着放，两块屏接成一整片夜空，流星飞过缝到 TA 那台，一只风筝一人连一半。单独一个场景，从菜单里「试做」进，不进主线 | `[CLAUDE]` | `server/src/room_side.ts`（新）、`server/src/{main,room}.ts` 各一处、`client/scripts/duet/side_*.gd`（新）、`client/scripts/ui/system_menu.gd` 一颗钮、`client/scripts/main.gd` 接线几行、`tools/shots/side.gd`（新）、`tools/net_side.sh`（新） | 无 | `DONE` | 协议和存档不变。真手机没试过，合进去以后要两台真手机答三个问题：毫米准不准、流星看着是不是一颗、两个人会不会自己把手机挪到一起 |
+| `T-GP-44` | 能走的城里处处有事可做：72 样看得见的东西、157 件点一下就做的小事，爱好、上班、攒家、街坊都搬到街上，条件看能力值、本事、岁数、钟点 | `[CLAUDE]` | `content/town.yaml`、`content/town.places.json`、`tools/town-content.mjs`、`server/src/town.ts`、`client/scripts/walk/deeds/**`、`docs/TOWN_DEEDS.md` | `T-ENG-23`、`T-CNT-32` | `IN_PROGRESS` | 写法在 [`TOWN_DEEDS.md`](../TOWN_DEEDS.md)；协议、存档版本都不动 |
 
 ---
 

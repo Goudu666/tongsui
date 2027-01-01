@@ -52,7 +52,7 @@ interface PursuitTurn { /** 哪样东西帮了忙 */ by?: string }
 var PART_BOOST = 1.3;
 
 function lifeParts(): LifePart[] {
-  return [PART_AIMS, PART_PAIR, PART_WORK, PART_HOME, PART_FOLK, PART_MASTER];
+  return [PART_AIMS, PART_PAIR, PART_WORK, PART_HOME, PART_FOLK, PART_MASTER, PART_CITY];
 }
 
 function partFind(key: string): LifePart | null {

@@ -41,6 +41,18 @@ static func plan_for(city: Node3D, as_of := "old") -> Node3D:
 func tell(city: Node3D) -> void:
 	var posts := Crowd.who(area).map(func(w: Array) -> Array: return [Map.to3(Vector2(w[3][0], w[3][1])), Vector2(0.35, 0.35), 0.0, 1.6])
 	city.settle(solids + posts)
+	city.eaves(roofs)
+
+
+## 画街那边搭的每一面坡顶都记一笔：[摆在哪, 脊两头和两道檐的六个角]。只给镜头挡路用
+var roofs: Array = []
+
+func pitched(length: float, depth: float, h: float, rise: float, key := "oldbrick", o := 0.42, tile := "rooftile", ribs := true) -> void:
+	super(length, depth, h, rise, key, o, tile, ribs)
+	var x := length * 0.5 + 0.10
+	var low := h - 0.06 - o * rise / (depth * 0.5)
+	var z := depth * 0.5 + o
+	roofs.append([frame, [Vector3(-x, h + rise, 0), Vector3(x, h + rise, 0), Vector3(-x, low, z), Vector3(x, low, z), Vector3(-x, low, -z), Vector3(x, low, -z)]])
 
 
 func build_town(season := "summer") -> void:

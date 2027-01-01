@@ -1,4 +1,4 @@
-extends "res://scripts/town3d/town_old.gd"
+extends "res://scripts/town3d/town_bank.gd"
 ## 能四面走的城（docs/TOWN3D.md）：一次搭一块，搭哪块由 area 定。底子在 town_base.gd，每块细搭的写在各自的脚本里，这里只管挑。
 ##   var town := Town.new(); town.area = "hepan"; 父节点.add_child(town); town.build_town("spring")
 ##   每帧 town.walk_to(delta, 主角脚下)；镜头能退多远 town.room_for(…)；走不过去的东西在 town.solids。天和光归 town_air3d.gd
@@ -21,7 +21,7 @@ func hollow() -> Dictionary:
 
 func own_wall(w: Dictionary) -> bool:
 	match area:
-		"hepan": return absf(float(w["从"][0]) - 8.66) <= 0.01 or in_lane(w) or in_old(w)
+		"hepan": return absf(float(w["从"][0]) - 8.66) <= 0.01 or in_lane(w) or in_old(w) or in_bank(w)
 	return false
 
 ## 修鞋铺东边那间小平房在门前街里一起搭了
@@ -39,6 +39,8 @@ func dress() -> void:
 			street()
 			lane()
 			old_street()
+			bank()
+	_mouths()
 	_mural()
 
 

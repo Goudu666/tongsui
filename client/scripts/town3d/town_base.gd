@@ -81,6 +81,10 @@ func skip(_one: Dictionary) -> bool:
 func dress() -> void:
 	pass
 
+## 铁桥：哪块都看得见，走得上去的那块搭得细（town_bank.gd）
+func _iron_bridge(_rich: bool) -> void:
+	pass
+
 
 # ---------------------------------------------------------------- 搭
 
@@ -125,11 +129,12 @@ func build_town(season := "summer") -> void:
 	_ground()
 	_walls()
 	_blocks()
+	_beside(true)
 	_landmarks()
 	_river()
 	_commit(self)
 	away = true
-	_beside()
+	_beside(false)
 	_far()
 	_commit(self)
 	away = false
@@ -151,30 +156,40 @@ func _blocks() -> void:
 		k += 1
 		if str(one["名"]) in mine() or str(one["名"]) == "钟楼" or one["旁"] or skip(one):
 			continue
-		var s := lot(one)
-		at(s.at, s.yaw, func() -> void:
-			var kind := str(one["屋顶"])
-			if kind == "洋":
-				_villa_block(s.long, s.deep, s.h, k)
-			elif kind == "楼":
-				_two_storey(s.long, s.deep, s.h, k)
-			else:
-				house(s.long, s.deep, s.h, {"seed": k, "key": ["oldbrick", "oldbrick", "lime", "oldbrick"][k % 4], "faces": plain(s.long, s.deep, k),
-					"stacks": [[s.long * 0.28, -0.4]], "tv": [[-s.long * 0.3, 0.3]] if k % 2 else []}))
+		_block(one, k)
 
 
-## 别的块的楼：只有轮廓、屋顶和几格窗
-func _beside() -> void:
+func _block(one: Dictionary, k: int) -> void:
+	var s := lot(one)
+	at(s.at, s.yaw, func() -> void:
+		var kind := str(one["屋顶"])
+		if kind == "洋":
+			_villa_block(s.long, s.deep, s.h, k)
+		elif kind == "楼":
+			_two_storey(s.long, s.deep, s.h, k)
+		else:
+			house(s.long, s.deep, s.h, {"seed": k, "key": ["oldbrick", "oldbrick", "lime", "oldbrick"][k % 4], "faces": plain(s.long, s.deep, k),
+				"stacks": [[s.long * 0.28, -0.4]], "tv": [[-s.long * 0.3, 0.3]] if k % 2 else []}))
+
+
+## 别的块的楼。口子跟前的走到那儿看得真切，照大块搭；再远的只有轮廓、屋顶和几格窗
+func _beside(close: bool) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 51
 	for one: Dictionary in P0["楼"]:
-		if one["旁"] and str(one["名"]) != "钟楼" and not skip(one):
-			var s := lot(one)
-			at(s.at, s.yaw, func() -> void: _mass(s.long, s.deep, s.h, rng))
+		if not one["旁"] or str(one["名"]) == "钟楼" or skip(one):
+			continue
+		var s := lot(one)
+		if close != (P0["出口"] as Array).any(func(e: Dictionary) -> bool: return e["两头"].has(area) and pt(e["线"][0]).distance_to(s.at) < 17.0):
+			continue
+		if close:
+			_block(one, int(absf(float(one["外框"][0][0]))) % 7 + 7)
+		else:
+			at(s.at, s.yaw, func() -> void: _mass(s.long, s.deep, s.h, rng, str(one["屋顶"]) == "洋"))
 
 
-func _mass(w: float, d: float, h: float, rng: RandomNumberGenerator) -> void:
-	var key: String = ["far_wall", "redbrick", "far_wall", "oldbrick"][rng.randi() % 4]
+func _mass(w: float, d: float, h: float, rng: RandomNumberGenerator, west := false) -> void:
+	var key: String = "yang" if west else ["far_wall", "redbrick", "far_wall", "oldbrick"][rng.randi() % 4]
 	var fl := maxi(1, int(h / 2.9))
 	bx(key, -w * 0.5, w * 0.5, 0.0, h, -d * 0.5, d * 0.5)
 	for s in 4:
@@ -184,7 +199,9 @@ func _mass(w: float, d: float, h: float, rng: RandomNumberGenerator) -> void:
 				for j in n:
 					var x := (float(j) + 0.5 - n * 0.5) * ww / n
 					quad("glass_far", Vector3(x - 0.6, f * 3.0 + 1.0, 0.03), Vector3(x + 0.6, f * 3.0 + 1.0, 0.03), Vector3(x + 0.6, minf(f * 3.0 + 2.4, h - 0.3), 0.03), Vector3(x - 0.6, minf(f * 3.0 + 2.4, h - 0.3), 0.03), Vector3.BACK, Color(rng.randf(), rng.randf(), rng.randf())))
-	if fl <= 2:
+	if west:
+		hipped(w, d, h, 2.4)
+	elif fl <= 2:
 		pitched(w, d, h, 1.7, key, 0.4, "rooftile", false)
 	else:
 		bx("felt", -w * 0.5, w * 0.5, h, h + 0.5, -d * 0.5, d * 0.5)
@@ -250,7 +267,7 @@ func _walls() -> void:
 		if a[1] > 14.0:      # 河北边这片是青砖瓦帽，河南边是疙瘩墙
 			fence(a, w["到"], w["高"], ["oldbrick", "oldbrick", "lime"][k % 3], "tile" if float(w["高"]) > 1.9 else "flat", _wall_life.bind(float(w["高"]), k) if not own_wall(w) else Callable())
 		else:
-			fence(a, w["到"], w["高"], "yang", "flat")
+			fence(a, w["到"], w["高"], "yang", "flat", _wall_life.bind(float(w["高"]), k) if not own_wall(w) else Callable())
 	for r_: Dictionary in P0["栏杆"]:
 		if absf(r_["从"][0] - r_["到"][0]) < 0.01 and absf(absf(r_["从"][0] - 3.0) - 2.5) < 0.01:
 			continue            # 桥两侧的扶手在 _river() 里跟着桥架子做了
@@ -296,8 +313,8 @@ func _ground() -> void:
 		var edge := PackedVector2Array()
 		for p: Vector2 in mid:
 			edge.append(p + Vector2(0, s * 12.58))
-		edge.append(Vector2(mid[-1].x, s * 130.0))
-		edge.append(Vector2(mid[0].x, s * 130.0))
+		edge.append(Vector2(230.0, s * 190.0))
+		edge.append(Vector2(-230.0, s * 190.0))
 		slab("earth", edge, -0.03)
 	var pts: Dictionary = P0["点"]
 	var kinds := {}
@@ -381,6 +398,8 @@ func _river_line() -> PackedVector2Array:
 	var out := PackedVector2Array()
 	for p: Array in P0["河"]["中线"]:
 		out.append(Vector2(p[0], p[1]))
+	out[0].x = -230.0
+	out[-1].x = 230.0
 	return out
 
 
@@ -404,30 +423,7 @@ func _river() -> void:
 	water.material_override = _water
 	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(water)
-	# 铁桥：五米宽三十米长，两边桁架二十六米、一格两米六
-	var br: Dictionary = P0["高地标"]["铁桥"]
-	at(pt([br.x, br.y]), 0.0, func() -> void:
-		bx("walk", -2.5, 2.5, -0.35, 0.012, -15.0, 15.0)
-		var half := 13.0
-		var g := 2.6
-		var iron := Color("#55726c")
-		for s: float in [-2.65, 2.65]:
-			b(s - 0.14, s + 0.14, -0.45, 0.16, -half, half, iron)
-			b(s - 0.13, s + 0.13, 6.2, 6.5, -half + g, half - g, iron)
-			for i in 9:
-				var z := -half + g + i * g
-				b(s - 0.10, s + 0.10, 0.0, 6.3, z - 0.10, z + 0.10, iron)
-				if i < 8:
-					var up_ := i % 2 == 0
-					rod([Vector3(s, 0.1 if up_ else 6.3, z), Vector3(s, 6.3 if up_ else 0.1, z + g)], 0.075, iron, 5)
-			rod([Vector3(s, 0.1, -half), Vector3(s, 6.3, -half + g)], 0.12, iron, 6)
-			rod([Vector3(s, 0.1, half), Vector3(s, 6.3, half - g)], 0.12, iron, 6)
-			rod([Vector3(s * 0.94, 1.0, -half), Vector3(s * 0.94, 1.0, half)], 0.04, iron, 6)
-		for i in 9:
-			var z := -half + g + i * g
-			b(-2.65, 2.65, 6.25, 6.45, z - 0.08, z + 0.08, iron)
-			if i < 8:
-				rod([Vector3(-2.6, 6.35, z), Vector3(2.6, 6.35, z + g)], 0.04, iron, 4))
+	_iron_bridge(area == "hepan")
 
 
 # ---------------------------------------------------------------- 天边
@@ -501,6 +497,11 @@ func _occluders() -> void:
 	for one: Dictionary in P0["楼"]:
 		var s := lot(one)
 		var h: float = s.h - 0.15
+		if str(one["名"]) == "茶社":      # 当中开着门洞
+			for q: PackedVector2Array in _round_arch():
+				var c := (q[0] + q[2]) * 0.5
+				box.call(Vector3(c.x, 0, c.y), 0.0, Vector3(absf(q[2].x - q[0].x) - 0.5, h, absf(q[2].y - q[0].y) - 0.5))
+			continue
 		if one["旁"] and float(s.h) < 5.0:
 			continue
 		if hollow().has(str(one["名"])):      # 铺面掏空了，盒子只占后半截
@@ -592,8 +593,26 @@ func walk_to(delta: float, me: Vector3) -> void:
 
 var _blocks2d: Array = []      ## [四个角 PackedVector2Array（引擎的 x、z）, 多高]
 
+## 茶社让门洞分成南北两半（引擎的 x、z）
+func _round_arch() -> Array:
+	var gate: Dictionary = P0["茶社门洞"]
+	var half := float(gate["净宽"]) * 0.5
+	var f: Array = []
+	for one: Dictionary in P0["楼"]:
+		if str(one["名"]) == "茶社":
+			f = one["外框"]
+	var out: Array = []
+	for y: Array in [[f[0][1], float(gate["从"][1]) - half], [float(gate["从"][1]) + half, f[2][1]]]:
+		out.append(PackedVector2Array([Vector2(f[0][0], -y[0]), Vector2(f[1][0], -y[0]), Vector2(f[1][0], -y[1]), Vector2(f[0][0], -y[1])]))
+	return out
+
+
 func _gather() -> void:
 	for one: Dictionary in P0["楼"]:
+		if str(one["名"]) == "茶社":
+			for half: PackedVector2Array in _round_arch():
+				_blocks2d.append([half, float(one["檐口高"])])
+			continue
 		var q := PackedVector2Array()
 		for p: Array in one["外框"]:
 			q.append(Vector2(p[0], -p[1]))

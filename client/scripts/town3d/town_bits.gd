@@ -634,3 +634,100 @@ func _bike_plain(p: Vector3, yaw: float, col: Color, basket := true) -> void:
 func _shut(a: Array, c: Array, u: float, road: Array, build_it: Callable) -> void:
 	if (P0["墙"] as Array).any(func(w: Dictionary) -> bool: return pt(w["从"]).distance_to(pt(a)) + pt(w["到"]).distance_to(pt(c)) < 0.1):
 		by(a, c, u, road, build_it)
+
+
+## 每个口子一个样，走两回就认得：地上横一道条石，两头各一个石墩子，靠边一块蓝牌，写通到哪，箭头朝前
+func _mouths() -> void:
+	var names := {}
+	for q: Dictionary in P0["场景"]:
+		names[q["id"]] = str(q["名"])
+	for e: Dictionary in P0["出口"]:
+		var two: Dictionary = e["两头"]
+		if not two.has(area):
+			continue
+		var to: String = two.keys().filter(func(k: String) -> bool: return k != area)[0]
+		var a := pt(e["线"][0])
+		var c := pt(e["线"][1])
+		var out := Vector3(cos(deg_to_rad(float(two[area]["往外"]))), 0, -sin(deg_to_rad(float(two[area]["往外"]))))
+		var half := a.distance_to(c) * 0.5
+		at((a + c) * 0.5, atan2(-out.x, -out.z), func() -> void:      # +Z 朝块里头，人从那边走过来
+			bx("stone", -half, half, -0.02, 0.022, -0.30, 0.30)
+			for k in int(half * 2.0 / 0.9) + 1:
+				bx("flat", -half + k * 0.9 - 0.012, -half + k * 0.9 + 0.012, 0.022, 0.025, -0.30, 0.30, Color("#6f6a68"))
+			for s: float in [-1.0, 1.0]:
+				bx("stone", s * (half - 0.22) - 0.17, s * (half - 0.22) + 0.17, 0.0, 0.62, -0.17, 0.17)
+				lathe(Vector3(s * (half - 0.22), 0.62, 0), [[0.15, 0.0], [0.19, 0.07], [0.16, 0.19], [0.06, 0.25], [0.0, 0.26]], Color("#a8a29a"), 12, "stone")
+				solid(s * (half - 0.22) - 0.2, s * (half - 0.22) + 0.2, -0.2, 0.2, 0.9)
+			at(Vector3(half - 0.22, 0, 0.34), 0.0, func() -> void: _guide(names[to], names[area])))
+
+
+## 蓝搪瓷的路牌：一根铁管，字和朝前的箭头，顶上一盏小灯。背面写着回头是哪儿
+func _guide(text: String, back: String) -> void:
+	pole(Vector3.ZERO, 0.035, 2.95, Color("#5f6f6c"), 0.035, 8)
+	for s: float in [1.0, -1.0]:
+		var say := text if s > 0.0 else back
+		var w := 0.28 * maxi(text.length(), back.length()) + 0.62
+		at(Vector3(-w * 0.5 + 0.10, 2.48, 0.05 * s), 0.0 if s > 0.0 else PI, func() -> void:
+			bx("enamel", -w * 0.5, w * 0.5, -0.22, 0.22, 0.0, 0.03, Color("#f4f1e6"))
+			bx("enamel", -w * 0.5 + 0.025, w * 0.5 - 0.025, -0.195, 0.195, 0.03, 0.036, Color("#2f5f9e"))
+			words(say, Vector3(-0.20, 0.0, 0.045), 0.0058, Color("#f4f1e6"), 45.0)
+			prism([Vector2(w * 0.5 - 0.44, 0.0), Vector2(w * 0.5 - 0.28, 0.15), Vector2(w * 0.5 - 0.12, 0.0)], 0.036, 0.041, Color("#f4f1e6"), Transform3D.IDENTITY, "flat")
+			bx("flat", w * 0.5 - 0.325, w * 0.5 - 0.235, -0.14, 0.02, 0.036, 0.041, Color("#f4f1e6")))
+	_lamp_shade(Vector3(0, 2.92, 0.0), 0.0)
+
+
+## 垂柳，四面都垂：to 树梢往哪边探（引擎的 x、z，米）。clear 底下留多高不扫脸
+func willow(at_: Vector3, s := 1.0, to := Vector3.ZERO, clear := 2.3) -> void:
+	var keep := _leaf_kind
+	_leaf_kind = "willow"
+	at(at_, 0.0, func() -> void:
+		var top := Vector3(to.x, 3.5 * s, to.z)
+		tube("trunk", PackedVector3Array([Vector3(0, -0.1, 0), Vector3(to.x * 0.05, 1.2 * s, to.z * 0.1), Vector3(to.x * 0.5, 2.5 * s, to.z * 0.5), top]), 0.17 * s, 9, 0.11 * s)
+		var st := _leaf_tool()
+		var limbs: Array = []
+		for k in 8:
+			var a := TAU * k / 8.0 + _deco.randf() * 0.4
+			var out := Vector3(cos(a), 0, sin(a))
+			var tip := top + (out * 1.9 + Vector3(0, _deco.randf_range(0.7, 1.3), 0)) * s
+			var mid := top.lerp(tip, 0.5) + Vector3(0, 0.5 * s, 0)
+			tube("trunk", PackedVector3Array([top, mid, tip]), 0.07 * s, 5, 0.02)
+			limbs.append([PackedVector3Array([top, mid, tip]), 0.07 * s, 0.02])
+			for j in 5:
+				var t := 0.30 + 0.17 * j
+				var q: Vector3 = top.lerp(mid, t * 2.0) if t < 0.5 else mid.lerp(tip, (t - 0.5) * 2.0)
+				puffball(st, q + Vector3(0, 0.12, 0), Vector3(0.56, 0.44, 0.56) * s, 12, 0.5 * s)
+				for i in 6:
+					var p := q + Vector3(_deco.randf_range(-0.5, 0.5), 0.1, _deco.randf_range(-0.5, 0.5)) * s
+					_strand(st, p, minf(_deco.randf_range(1.3, 3.2) * s, p.y - clear - _deco.randf_range(0.0, 0.5)), a + _deco.randf_range(-0.7, 0.7))
+		season_only(["winter"], func() -> void:      # 叶子掉光了，剩一头细枝子
+			for l: Array in limbs:
+				var q: PackedVector3Array = l[0]
+				for j in 9:
+					var t := 0.12 + 0.11 * j
+					var a := q[0].lerp(q[1], t * 2.0) if t < 0.5 else q[1].lerp(q[2], (t - 0.5) * 2.0)
+					var away_ := Vector3(a.x - top.x, 0, a.z - top.z).rotated(Vector3.UP, _deco.randf_range(-1.2, 1.2)).limit_length(0.35)
+					var ln := minf(_deco.randf_range(1.2, 2.6) * s, a.y - clear)
+					rod([a, a + away_ + Vector3(0, 0.05, 0), a + away_ * 1.6 + Vector3(0, -ln * 0.45, 0), a + away_ * 1.5 + Vector3(0, -ln, 0)], 0.011, Color("#6b5648"), 3))
+		_twig_jobs.append(["willow", at_, limbs, 0.6 * s]))
+	_leaf_kind = keep
+
+
+## 一条柳丝：一小枝一小枝的窄叶接着往下挂，越往下越细；face_ 是它的正脸朝哪
+func _strand(st: SurfaceTool, q: Vector3, ln: float, face_: float) -> void:
+	if ln < 0.4:
+		return
+	var n := Vector3(cos(face_), 0.35, sin(face_)).normalized()
+	var right := Vector3(-sin(face_), 0, cos(face_))
+	var count := maxi(3, int(ln / 0.27))
+	var phase := q.x * 13.8 + q.z * 48.2
+	var uv := [Vector2(2, 1), Vector2(3, 1), Vector2(3, 0), Vector2(2, 0)]      # 叶尖朝下
+	for i in count:
+		var t := (float(i) + 0.5) / count
+		var c := q + Vector3(cos(face_), 0, sin(face_)) * 0.22 * sin(t * 1.8) + right * 0.05 * sin(t * 5.0 + phase) + Vector3(0, -ln * t, 0)
+		var w := right * (0.15 - 0.07 * t)
+		var v := Vector3(0, 0.21, 0)
+		st.set_color(Color(fposmod(phase * 0.37 + i * 0.31, 1.0), 0, 0))
+		st.set_normal(frame.basis * (n + right * (0.5 if i % 2 else -0.5)).normalized())
+		for k in [0, 2, 1, 0, 3, 2]:
+			st.set_uv(uv[k])
+			st.add_vertex(frame * ([c - w - v, c + w - v, c + w + v, c - w + v][k] as Vector3))

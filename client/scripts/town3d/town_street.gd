@@ -518,7 +518,7 @@ func _roof3(l: float, d: float, h: float) -> void:
 
 # ---------------------------------------------------------------- 街东头、路面、杆子
 
-## 收口：自行车铺、茶社、拐角那间平房
+## 收口：自行车铺、拐角那间平房。茶社在 town_bank.gd
 func _far_end() -> void:
 	var o := lot_of("自行车铺")
 	var F: float = o.deep * 0.5
@@ -535,59 +535,6 @@ func _far_end() -> void:
 		prop("bicycle", Vector3(1.9, 0, F + 0.5), -0.06)
 		prop("tyre", Vector3(0.6, 0, F + 0.3), 0.3)
 		solid(-2.4, -0.4, F + 0.2, F + 1.0, 1.0))
-	o = lot_of("茶社")
-	at(o.at, -PI * 0.5, func() -> void:      # 脸朝西，正对着整条街
-		var l: float = o.deep
-		var d: float = o.long
-		var h: float = o.h
-		var fr: Array = []
-		for k in 5:
-			var x := -4.6 + k * 2.3
-			fr.append(["win", x, 4.0, 1.7, 1.6, Color("#8a4a34")])
-			if k != 2:
-				fr.append(["win", x, 1.0, 1.7, 1.6, Color("#8a4a34")])
-		fr.append(["double", 0.0, 1.7, 2.7, Color("#8a3a30")])
-		for i in 4:
-			side(l, d, i, func(w: float) -> void:
-				var it: Array = fr
-				if i != 0:
-					it = []
-					for k in maxi(1, int(w / 2.6)):
-						for f in 2:
-							it.append(["win", (float(k) + 0.5 - maxi(1, int(w / 2.6)) * 0.5) * 2.4, 1.0 + f * 3.0, 1.1, 1.4, Color("#8a4a34")])
-				face(w, h, "yang", it)
-				bx("wood", -w * 0.5, w * 0.5, 3.05, 3.25, 0.0, 0.10)
-				if i == 0:      # 底下木板壁、上头一道红漆栏杆、花格
-					for e: Array in [[-w * 0.5, -5.5], [-3.7, -3.2], [-1.4, -0.95], [0.95, 1.4], [3.2, 3.7], [5.5, w * 0.5]]:
-						bx("wood", e[0], e[1], 0.34, 3.05, 0.0, 0.05)
-					for x: float in [-4.6, -2.3, 2.3, 4.6]:
-						bx("wood", x - 0.92, x + 0.92, 0.34, 0.98, 0.0, 0.05)
-						for q in 5:
-							rod([Vector3(x - 0.72 + q * 0.36, 1.0, 0.0), Vector3(x - 0.72 + q * 0.36, 2.6, 0.0)], 0.018, Color("#7a3a2c"), 4)
-					for x in 5:
-						var cx := -4.6 + x * 2.3
-						for q in 5:
-							rod([Vector3(cx - 0.72 + q * 0.36, 4.0, 0.0), Vector3(cx - 0.72 + q * 0.36, 5.6, 0.0)], 0.018, Color("#7a3a2c"), 4)
-						for q: float in [4.45, 5.15]:
-							rod([Vector3(cx - 0.85, q, 0.0), Vector3(cx + 0.85, q, 0.0)], 0.018, Color("#7a3a2c"), 4))
-		bx("cellar", -l * 0.5 + 0.26, l * 0.5 - 0.26, 0.0, h - 0.02, -d * 0.5 + 0.26, d * 0.5 - 0.26)
-		pitched(l, d, h, 1.5, "lime", 0.7)
-		var z := d * 0.5
-		at(Vector3(0, 3.35, z), 0.0, func() -> void:      # 腰檐
-			quad(along("rooftile"), Vector3(-l * 0.5, -0.28, 0.95), Vector3(l * 0.5, -0.28, 0.95), Vector3(l * 0.5, 0.22, 0.0), Vector3(-l * 0.5, 0.22, 0.0), Vector3(0, 0.88, 0.47))
-			bx("wood", -l * 0.5, l * 0.5, -0.36, -0.28, 0.80, 0.95))
-		for x: float in [-5.4, -2.7, 2.7, 5.4]:
-			pole(Vector3(x, 0, z + 0.85), 0.07, 3.05, Color("#8a4a34"), 0.07, 8)
-		board("河 畔 茶 社", 0.0, 3.66, 3.4, 0.66, z + 0.98, Color("#3a2a24"), Color("#e8bf62"), 0.0098, Color("#8a4a34"))
-		for x: float in [-4.0, -1.35, 1.35, 4.0]:
-			lantern(Vector3(x, 3.02, z + 0.8), 1.15)
-			halo(Vector3(x, 2.6, z + 0.8), 0.8, Color(1.0, 0.42, 0.24), 0.7)
-		_add_lamp(Vector3(0, 2.6, z + 1.3), Color(1.0, 0.62, 0.36), 8.0, 1.5)
-		solid(-l * 0.5, l * 0.5, z + 0.7, z + 0.95, 0.5)
-		bx("wood", -5.4, -1.2, 0.42, 0.50, z + 0.72, z + 0.95)
-		bx("wood", 1.2, 5.4, 0.42, 0.50, z + 0.72, z + 0.95)
-		prop("chess_table", Vector3(-3.2, 0, z + 1.7), 0.2)
-		prop("planter_long", Vector3(3.4, 0, z + 1.4), 0.0, 1.0))
 	at(pt([9.2, 15.7]), PI, func() -> void:
 		house(6.7, 3.6, 3.1, {"seed": 31, "stacks": [[-2.0, 0.2]], "faces": [
 			[["win", -1.9, 1.05, 1.3, 1.35, GREEN], ["door", 0.0, 1.0, 2.25, PLUM], ["couplet", 0.0, 1.0, 2.25], ["win", 1.9, 1.05, 1.3, 1.35, GREEN], ["pots", 1.9, 1.2]], [["ivy", 0.0, 1.6, 1.2, 1.4, 70]], [["high", -1.6, 2.0, 0.9, 0.55], ["high", 1.6, 2.0, 0.9, 0.55]], [["blind", 0.0, 1.1, 1.0, 1.2]]]})

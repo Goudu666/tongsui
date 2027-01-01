@@ -50,7 +50,8 @@ vec3 cloth(vec3 c, int kind, vec2 q, float w) {
 		// 牛仔：细斜纹，再有几根粗细不匀的竖纱
 		float t = abs(fract((q.x + q.y) / 0.0034) - 0.5) * 2.0;
 		float slub = hash(vec2(floor(q.x / 0.0042), floor(q.y / 0.05)));
-		return c * (1.0 + ((t - 0.5) * 0.13 + step(0.90, slub) * 0.09) * (1.0 - smoothstep(0.0006, 0.0018, w)));
+		float pale = smoothstep(0.35, 0.70, dot(c, vec3(0.30, 0.55, 0.15)));      // 浅布上提亮就顶满了，成一道道白杠
+		return c * (1.0 + ((t - 0.5) * 0.13 + step(0.90, slub) * mix(0.09, -0.035, pale)) * (1.0 - smoothstep(0.0006, 0.0018, w)));
 	}
 	if (kind == 4) {
 		float t = abs(fract(q.x / 0.0056) - 0.5) * 2.0;

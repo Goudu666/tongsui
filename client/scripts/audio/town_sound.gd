@@ -18,6 +18,7 @@ const TownMusic := preload("res://scripts/audio/town_music.gd")
 const TownHands := preload("res://scripts/audio/town_hands.gd")
 const TABLE := "res://audio/town.json"
 const AMB := "res://audio/amb/"
+const AUDIO := "res://audio/"           ## 表里名字带斜杠的（sfx/waltz_a）从这儿找
 const SFX := "res://audio/sfx/"
 const SETTINGS := "user://audio.cfg"
 const AIR := "Town"                   ## 街上的声音走这条总线（带这会儿的回声），再进 Ambience
@@ -299,6 +300,7 @@ func _step_beds(delta: float, parts: Dictionary) -> void:
 func _step_spots(delta: float) -> void:
 	_turn += 1
 	var ear := _ear.global_position
+	var tune := 0.0
 	for i in _spots.size():
 		var q: Dictionary = _spots[i]
 		var s: Dictionary = q.s
@@ -313,16 +315,18 @@ func _step_spots(delta: float) -> void:
 			var b := _between(ear, at)
 			q["to"] = b
 		var to: Array = q.get("to", [0.0, OPEN_HZ])
+		if s.has("tune"):                              # 人家在唱、在弹：走近了，咱们的歌让开
+			tune = maxf(tune, float(s.tune) * v * (1.0 - smoothstep(float(s.near) * 1.5, far * 0.75, d)) * db_to_linear(float(q.loss)))
 		var k := 1.0 - exp(-delta * 5.0)
 		q.loss = lerpf(float(q.loss), float(to[0]), k)
 		q.hz = exp(lerpf(log(float(q.hz)), log(float(to[1])), k))
 		if s.has("loop"):
 			q.v = lerpf(float(q.v), v, 1.0 - exp(-delta * 2.5))
 			if q.p == null:
-				if v < 0.02 or not _ready_for(AMB + str(s.loop)):
+				if v < 0.02 or not _ready_for(_path(s.loop)):
 					continue
 				q.p = _voice(AIR)
-				(q.p as AudioStreamPlayer3D).stream = _load(AMB + str(s.loop), true)
+				(q.p as AudioStreamPlayer3D).stream = _load(_path(s.loop), true)
 				(q.p as AudioStreamPlayer3D).unit_size = s.near
 				(q.p as AudioStreamPlayer3D).max_distance = far
 				(q.p as AudioStreamPlayer3D).position = at
@@ -335,7 +339,7 @@ func _step_spots(delta: float) -> void:
 			var p: AudioStreamPlayer3D = q.p
 			p.position = at
 			p.volume_db = float(s.db) + float(q.loss) - _back(at) + linear_to_db(maxf(float(q.v) * hushed, 0.0001))
-			p.attenuation_filter_cutoff_hz = q.hz
+			p.attenuation_filter_cutoff_hz = minf(float(q.hz), float(s.get("hz", OPEN_HZ)))
 			continue
 		if v < 0.02:
 			continue
@@ -343,7 +347,8 @@ func _step_spots(delta: float) -> void:
 		if float(q.next) <= 0.0:
 			q.next = randf_range(s.every[0], s.every[1])
 			if randf() < v:
-				_shoot(_pick(q, s.shots), at, float(s.db) + float(q.loss) - _back(at), s.near, far, q.hz)
+				_shoot(_pick(q, s.shots), at, float(s.db) + float(q.loss) - _back(at), s.near, far, minf(float(q.hz), float(s.get("hz", OPEN_HZ))))
+	music.yields = lerpf(music.yields, tune, 1.0 - exp(-delta * 1.5))
 
 
 func _step_around(q: Dictionary, s: Dictionary, ear: Vector3, delta: float) -> void:
@@ -372,7 +377,11 @@ func _pick(q: Dictionary, files: Array) -> String:
 	if files[k] == q.get("last", "") and files.size() > 1:
 		k = (k + 1) % files.size()
 	q["last"] = files[k]
-	return AMB + str(files[k])
+	return _path(files[k])
+
+
+static func _path(n: String) -> String:
+	return (AUDIO if "/" in n else AMB) + n
 
 
 func _shoot(file: String, at: Vector3, db: float, near: float, far: float, hz: float, pitch := 1.0) -> void:
@@ -507,6 +516,8 @@ func _load(path: String, loop := false) -> AudioStream:
 	if ResourceLoader.exists(path + ".ogg"):
 		s = ResourceLoader.load_threaded_get(path + ".ogg") if ResourceLoader.load_threaded_get_status(path + ".ogg") == ResourceLoader.THREAD_LOAD_LOADED else load(path + ".ogg")
 	if s is AudioStreamOggVorbis:
+		if loop and not (s as AudioStreamOggVorbis).loop:        # 同一条录音别处可能只放一遍，循环的用自己那份
+			s = s.duplicate()
 		(s as AudioStreamOggVorbis).loop = loop
 	_cache[path] = s
 	return s

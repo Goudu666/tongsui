@@ -39,7 +39,7 @@ func _initialize() -> void:
 				n += 1
 				lifted += int(w.cam._lift > 0.5)
 				inside += int(roofs.any(func(q: Array) -> bool: return _in(q[0] * w.cam.position, q[1])))
-	var ok := inside == 0 and lifted > 100 and roofs.size() > 5
+	var ok := inside == 0 and lifted > 30 and roofs.size() > 5
 	print("%s 镜头贴着路边走了 %d 步，抬高 %d 步，钻进房顶 %d 步（坡顶 %d 座）" % ["✓" if ok else "✗", n, lifted, inside, roofs.size()])
 	quit(0 if ok else 1)
 

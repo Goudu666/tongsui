@@ -26,7 +26,9 @@ const IDLE := {
 }
 const FREE := ["", "gaze", "sit", "read"]
 const STAND := {"haul": "ring", "selfie": "scroll", "rider": "scroll"}      ## 坐着做不了的，换成什么
-## 点了名的：站在哪 → {做什么, 头, 模子, 照旧}。keep：手里照旧（当着班的、正忙着的）；garb：身上也照旧（校服、白大褂、病号服、婚纱，到了现在还是这一身）
+const WHITE := {"top": "#F4F3EF", "trim": "#E4E6E6", "bottom": "#F2F0EA"}
+const SCHOOL := {"top": "#EDF1F3", "trim": "#5F7FAE", "bottom": "#3F5F8F"}
+## 点了名的：站在哪 → {做什么, 头, 模子, 照旧}。keep：手里照旧（当着班的、正忙着的）；garb：身上也照旧（校服、病号服、新郎的衬衫）；pal：颜色点名（护士、新娘一身白，女学生蓝白校服），这样的不戴零碎
 const AT := {
 	# 河畔里
 	Vector2(-20.35, 23.98): {"as": "worker", "loop": "eat"},            # 送餐的坐下来先垫一口
@@ -54,17 +56,17 @@ const AT := {
 	Vector2(-109.05, -42.7): {"loop": "film", "head": "mop_young"},      # 桥上拍荷花
 	# 学校街
 	Vector2(95.4, 36.6): {"garb": true, "keep": true},                   # 中学生还是那身蓝白校服
-	Vector2(91.9, 43.15): {"garb": true, "keep": true},
-	Vector2(80.9, 42.9): {"garb": true, "keep": true},
+	Vector2(91.9, 43.15): {"keep": true, "pal": SCHOOL},
+	Vector2(80.9, 42.9): {"keep": true, "pal": SCHOOL, "head": "knot_young"},
 	# 单位大院和医院
-	Vector2(86.4, -54.9): {"garb": true, "keep": true},                  # 护士，和轮椅上的老人
+	Vector2(86.4, -54.9): {"keep": true, "pal": WHITE, "head": "knot_young"},                  # 护士，和轮椅上的老人
 	Vector2(86.4, -54.15): {"garb": true, "keep": true},
 	Vector2(77.9, -38.7): {"as": "worker", "loop": "rider"},             # 写字楼门口找门牌的，从夹公文包的换成送餐的
 	# 老厂和火车站
 	Vector2(140.0, 65.1): {"loop": "selfie", "head": "tea_young"},       # 对着镜子拍
 	Vector2(131.2, 68.0): {"keep": true},                                # 端着盆去洗澡的
 	Vector2(123.05, 47.75): {"keep": true},                              # 看炉子的
-	Vector2(129.7, 16.5): {"loop": "haul", "head": "veil_young"},        # 买票的拉着箱子
+	Vector2(129.7, 16.5): {"loop": "haul", "head": "veil_young", "pal": {}},        # 买票的拉着箱子
 	Vector2(134.0, 36.0): {"keep": true},                                # 蹬三轮的
 	Vector2(145.9, 15.8): {"keep": true},                                # 列车员
 	# 市中心
@@ -72,7 +74,7 @@ const AT := {
 	Vector2(-6.5, -44.5): {"loop": "selfie", "head": "tea_young"},
 	Vector2(-11.4, -62.6): {"keep": true},                               # 写水字的
 	Vector2(22.5, -22.2): {"keep": true},                                # 门童
-	Vector2(27.0, -21.6): {"garb": true, "keep": true},                  # 一对新人
+	Vector2(27.0, -21.6): {"keep": true, "pal": WHITE, "head": "veil_young"},                  # 一对新人
 	Vector2(27.7, -21.0): {"garb": true, "keep": true},
 	Vector2(34.9, -19.7): {"loop": "film"},                              # 拍河上的船
 	# 地铁站、车厢（metro_folk.gd，后头那个数是 z）
@@ -106,7 +108,7 @@ static func turn(w: Array, n: int, season: String) -> Dictionary:
 	var heads: Array = HEADS.get(body, [""])
 	var head := str(set_.get("head", heads[n % heads.size()]))
 	var tints: Array = TINTS.get(body, [{}])
-	return {"kind": kind, "model": "folk_" + body + ("@" + head if head != "" else ""), "loop": loop, "pal": tints[n % tints.size()], "season": "now_" + season, "now": true, "plain": rider or doing == "sing"}
+	return {"kind": kind, "model": "folk_" + body + ("@" + head if head != "" else ""), "loop": loop, "pal": set_.get("pal", tints[(n + n / heads.size()) % tints.size()]), "season": "now_" + season, "now": true, "plain": rider or doing == "sing" or set_.has("pal")}
 
 
 ## 夏天的颜色淡一档，和 town_folk.gd 一样；衣服自己的颜色（没写的）不动

@@ -142,7 +142,7 @@ func choose(t: Dictionary, o: Dictionary) -> void:
 		walk.me.rest()
 		_hush = false
 		now = {}
-	var s := stand(t, walk.me)
+	var s := stand(t, walk.me, str(o.id))
 	going = {"t": t, "o": o, "s": s}
 	if Map.flat(walk.me.position).distance_to(Map.flat(s.at)) < 1.0:
 		_begin()
@@ -241,14 +241,18 @@ func list(t: Dictionary) -> Array:
 
 # ---------- 站哪儿、怎么演 ----------
 
-## 站到哪儿、朝哪：坐得下的坐下；别的挑一处走得到、离它半臂、离我最近的地方。near 是坐下之前先走到的那一点
-func stand(t: Dictionary, who: Node3D) -> Dictionary:
+## 站到哪儿、朝哪：坐得下的坐下（deed 是要做的那件，写着 seat 的听它的）；别的挑一处走得到、离它半臂、离我最近的地方。near 是坐下之前先走到的那一点
+func stand(t: Dictionary, who: Node3D, deed := "") -> Dictionary:
 	var c := _at(t)
 	var h := float(t.h)
 	var others: Array = [walk.ta if who == walk.me else walk.me] + walk.crowd.people
 	others = others.filter(func(n: Node3D) -> bool: return absf(n.position.y - h) < 1.5 and Map.flat(n.position).distance_to(c) < 5.0)
-	if t.has("seat"):
-		var s: Array = t.seat
+	var sit: Variant = t.get("seat", false)
+	for d: Dictionary in t.deeds:
+		if d.id == deed and d.has("seat"):                 # 有的事自己写了坐哪儿；写 false 是站着做的
+			sit = d.seat
+	if sit is Array:
+		var s: Array = sit
 		var at := Map.to3(Vector2(s[0], s[1]), h)
 		if others.all(func(n: Node3D) -> bool: return Vector2(n.position.x - at.x, n.position.z - at.z).length() > 0.5):
 			var by_it: Vector2 = Vector2(s[0], s[1]) if h > 1.0 else walk.city.near(Vector2(s[0], s[1]))
@@ -312,7 +316,7 @@ func _go(delta: float) -> void:
 func _begin() -> void:
 	var t: Dictionary = going.t
 	var o: Dictionary = going.o
-	var s: Dictionary = stand(t, walk.me)
+	var s: Dictionary = stand(t, walk.me, str(o.id))
 	going = {}
 	walk._pilot.stop()
 	if str(o.k) == "hire":
@@ -390,7 +394,7 @@ func doing(who: String) -> Dictionary:
 	var part: Variant = rules.world.get("part_town")
 	var a: Variant = (part.get("who", {}) as Dictionary).get(who) if part is Dictionary else null
 	if a is Dictionary and by.has(a.th):
-		return {"key": "%s.%s" % [a.th, a.id], "k": a.k, "t": by[a.th], "label": a.label, "moves": play(str(a.like)), "way": "", "sec": a.sec}
+		return {"key": "%s.%s" % [a.th, a.id], "k": a.k, "id": a.id, "t": by[a.th], "label": a.label, "moves": play(str(a.like)), "way": "", "sec": a.sec}
 	var free: Variant = rules.world.get("free")
 	var f: Variant = (free.get("who", {}) as Dictionary).get(who) if free is Dictionary and free.get("who") is Dictionary else null
 	if not f is Dictionary or not by.has(f.get("town", "")) or str(f.st) == "sleep":
@@ -436,7 +440,7 @@ func _mate(delta: float) -> void:
 	if walk._held() > 0:
 		return
 	if _ta.is_empty():
-		_ta = {"key": d.key, "t": d.t, "s": stand(d.t, ta), "there": false, "t0": _clock}
+		_ta = {"key": d.key, "t": d.t, "s": stand(d.t, ta, str(d.get("id", ""))), "there": false, "t0": _clock}
 		if not walk.real():
 			walk.mate.pilot.set_off(ta.position, Map.flat(_ta.s.near))
 	if walk.real():

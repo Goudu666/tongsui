@@ -11,7 +11,7 @@ interface TownDeed {
   best?: { need: CueNeed; says: string[]; gives: TownGives }[];
   nth?: { n: number; says: string; gives: TownGives }[];
   two?: { says: string; close?: number };
-  mark?: string;
+  mark?: string; /** 坐哪儿做，false 是站着做；客户端用 */ seat?: false | [number, number, number, number];
 }
 interface TownThing {
   id: string; name: string; place: string; at: [number, number]; h: number; seat?: [number, number, number, number];
@@ -48,7 +48,7 @@ interface TownLast {
   /** 两个人一起做的 */
   ta?: boolean;
   /** 在墙上、树上留下的一行 */
-  mark?: string;
+  mark?: string; /** 坐哪儿做，false 是站着做；客户端用 */ seat?: false | [number, number, number, number];
 }
 interface TownState {
   /** 城里过到第几天：做完歇几天的按它数。停下来的日子过一夜、主线翻一天，都加一 */

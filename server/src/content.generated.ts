@@ -163426,7 +163426,7 @@ var CONTENT_EVENTS_6: Content["events"] = [
  }
 ];
 var CONTENT: Content = {
- "version": "75ee43975071",
+ "version": "9160e9f2661b",
  "drama": {
   "recall": {
    "letter": {
@@ -274496,7 +274496,13 @@ var CONTENT: Content = {
       "gives": {
        "energy": 8,
        "mood": 4
-      }
+      },
+      "seat": [
+       -58.7,
+       63.25,
+       0.42,
+       200
+      ]
      }
     ]
    },
@@ -275463,7 +275469,13 @@ var CONTENT: Content = {
       "two": {
        "says": "门槛坐两个人正好，第三个人得站着。",
        "close": 1
-      }
+      },
+      "seat": [
+       -57,
+       47.5,
+       0.16,
+       180
+      ]
      }
     ]
    },
@@ -275572,7 +275584,13 @@ var CONTENT: Content = {
       "gives": {
        "charm": 0.05,
        "mood": 3
-      }
+      },
+      "seat": [
+       -55.1,
+       34.05,
+       0.36,
+       10
+      ]
      }
     ]
    },
@@ -276271,7 +276289,8 @@ var CONTENT: Content = {
       "seasons": [
        "spring",
        "autumn"
-      ]
+      ],
+      "seat": false
      },
      {
       "id": "tn_tile_persimmon",
@@ -276292,7 +276311,8 @@ var CONTENT: Content = {
       ],
       "again": {
        "rest": 2
-      }
+      },
+      "seat": false
      }
     ],
     "seat": [
@@ -277510,7 +277530,8 @@ var CONTENT: Content = {
       },
       "need": {
        "minAge": 7
-      }
+      },
+      "seat": false
      },
      {
       "id": "tn_dtable_story",
@@ -278467,8 +278488,6 @@ var CONTENT: Content = {
     ],
     "home": [
      "building",
-     "tongzi",
-     "compound",
      "nook",
      "rental",
      "newhome"
@@ -278906,7 +278925,8 @@ var CONTENT: Content = {
       "gives": {
        "mind": 0.03,
        "mood": 4
-      }
+      },
+      "seat": false
      },
      {
       "id": "tn_fish_net",
@@ -279402,7 +279422,8 @@ var CONTENT: Content = {
       "gives": {
        "mind": 0.04,
        "mood": 3
-      }
+      },
+      "seat": false
      },
      {
       "id": "tn_stop_sit",
@@ -279434,7 +279455,8 @@ var CONTENT: Content = {
       "gives": {
        "charm": 0.05,
        "mood": 4
-      }
+      },
+      "seat": false
      }
     ],
     "seat": [
@@ -281458,7 +281480,13 @@ var CONTENT: Content = {
       "gives": {
        "energy": 5,
        "mood": 4
-      }
+      },
+      "seat": [
+       -58.13,
+       45.45,
+       0.27,
+       90
+      ]
      },
      {
       "id": "tn_stool_deliver",
@@ -281736,6 +281764,12 @@ var CONTENT: Content = {
       "when": [
        540,
        1080
+      ],
+      "seat": [
+       -38.57,
+       36.06,
+       0.42,
+       14
       ]
      },
      {
@@ -284631,8 +284665,8 @@ var CONTENT: Content = {
     "name": "东大街的地铁口",
     "place": "key_school",
     "at": [
-     96.5,
-     26.1
+     96,
+     24.5
     ],
     "h": 0,
     "spots": [],
@@ -285298,7 +285332,13 @@ var CONTENT: Content = {
       "two": {
        "says": "你推 TA 二十下，TA 推你十九下，还欠一下。",
        "close": 2
-      }
+      },
+      "seat": [
+       -50.6,
+       -55.3,
+       0.55,
+       180
+      ]
      },
      {
       "id": "tn_swing_leap",
@@ -286765,7 +286805,7 @@ var CONTENT: Content = {
     "place": "store_front",
     "at": [
      46,
-     -45.2
+     -45.05
     ],
     "h": 0,
     "spots": [],
@@ -286878,7 +286918,7 @@ var CONTENT: Content = {
    },
    {
     "id": "tw_mall",
-    "name": "商场那一块地",
+    "name": "商场门口",
     "place": "store_front",
     "at": [
      48,
@@ -286903,12 +286943,12 @@ var CONTENT: Content = {
     "deeds": [
      {
       "id": "tn_mall_lot",
-      "act": "看围挡里的荒地",
+      "act": "看人头回坐扶梯",
       "like": "fence_watch",
       "sec": 4,
       "says": [
-       "草比人高，当中有人种了一垄葱。",
-       "木板上有个洞，洞里有一只眼睛。"
+       "抬着脚不敢往上放，后头排了一溜人。",
+       "到顶上绊了一下，扶梯没停，人也没停。"
       ],
       "gives": {
        "mood": 5
@@ -286922,7 +286962,7 @@ var CONTENT: Content = {
      },
      {
       "id": "tn_mall_kite",
-      "act": "在荒地放会儿炮",
+      "act": "在门口放会儿炮",
       "like": "play_river",
       "sec": 6,
       "says": [
@@ -288743,12 +288783,12 @@ var CONTENT: Content = {
      },
      {
       "id": "tn_cart_lie",
-      "act": "躺在车板上",
+      "act": "靠着车帮歇会儿",
       "like": "grass_cloud",
       "sec": 7,
       "says": [
        "车板让太阳晒热了，一股白菜味。",
-       "听见有人喊借光，坐起来，不是说这辆。"
+       "听见有人喊借光，站直了，不是说这辆。"
       ],
       "gives": {
        "energy": 8,
@@ -289134,7 +289174,8 @@ var CONTENT: Content = {
        "says": "两根系在一个扣上，要解得两个人一块儿来。",
        "close": 2
       },
-      "mark": "{me} {age} 岁系的"
+      "mark": "{me} {age} 岁系的",
+      "seat": false
      }
     ],
     "seat": [
@@ -291724,7 +291765,7 @@ var CONTENT: Content = {
     "place": "station_sq",
     "at": [
      121,
-     10
+     8.35
     ],
     "h": 0,
     "spots": [],
@@ -291789,8 +291830,8 @@ var CONTENT: Content = {
     "name": "茶叶蛋的炉子",
     "place": "station_sq",
     "at": [
-     116.5,
-     15.3
+     116.9,
+     16.7
     ],
     "h": 0,
     "spots": [],
@@ -291927,8 +291968,8 @@ var CONTENT: Content = {
     ],
     "seat": [
      121,
-     26.5,
-     0.44,
+     26.85,
+     0.46,
      180
     ]
    },
@@ -292009,8 +292050,8 @@ var CONTENT: Content = {
     "name": "火车站的地铁口",
     "place": "station_sq",
     "at": [
-     115,
-     12.6
+     115.6,
+     13.5
     ],
     "h": 0,
     "spots": [],
@@ -292761,9 +292802,9 @@ var CONTENT: Content = {
      }
     ],
     "seat": [
-     36,
+     35.55,
      -88,
-     0.44,
+     0.46,
      90
     ]
    },
@@ -293425,8 +293466,8 @@ var CONTENT: Content = {
     ],
     "seat": [
      75.5,
-     -54.6,
-     0.44,
+     -55.1,
+     0.46,
      0
     ]
    },
@@ -294283,7 +294324,8 @@ var CONTENT: Content = {
       ],
       "gives": {
        "mood": 5
-      }
+      },
+      "seat": false
      },
      {
       "id": "tn_pkn_sleep",
@@ -294777,8 +294819,8 @@ var CONTENT: Content = {
     "name": "公园的地铁口",
     "place": "park_gate",
     "at": [
-     -90,
-     -40.4
+     -89.7,
+     -39.6
     ],
     "h": 0,
     "spots": [],
@@ -295176,6 +295218,12 @@ var CONTENT: Content = {
        "mood": 5
       }
      }
+    ],
+    "seat": [
+     -116.6,
+     -17.95,
+     0.54,
+     4
     ]
    },
    {

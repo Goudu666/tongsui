@@ -1376,8 +1376,8 @@ function worldNeedsUse(c: Content): number {
 
 // ---------- 影子：离线时按需求和习惯自己过日子 ----------
 
-/** 影子去一个点位做事（它不用走路）。做不了返回 false */
-function worldShadowGo(s: LifeState, c: Content, role: Role, spot: Spot | null, want?: string): boolean {
+/** 影子去一个点位做事（它不用走路）。做不了返回 false。got：搭上伴的那句、办成的心愿，攒进去由这一跳发给在线的人 */
+function worldShadowGo(s: LifeState, c: Content, role: Role, spot: Spot | null, want?: string, got?: LogEntry[]): boolean {
   if (!spot || worldCanAct(s, c, role, spot.id, true, want)) return false;
   var pk = worldPickAction(s, c, role, spot, want).act;
   if (pk && pk.puppet) return false; // 不替人挑戏班的路
@@ -1385,7 +1385,10 @@ function worldShadowGo(s: LifeState, c: Content, role: Role, spot: Spot | null, 
   var a = s.world!.actors[role]!;
   a.x = spot.at[0];
   a.y = spot.at[1];
-  if (worldAct(s, c, role, spot.id, undefined, want).error) return false;
+  var res = worldAct(s, c, role, spot.id, undefined, want);
+  if (res.error) return false;
+  if (got && res.together) got.push(res.together);
+  if (got && res.logs) for (var i = 0; i < res.logs.length; i++) got.push(res.logs[i]);
   a.shadow = true;
   return true;
 }
@@ -1441,30 +1444,31 @@ function worldShadowNeed(s: LifeState, c: Content, role: Role): string | null {
 }
 
 /** 影子替不在的人过这一段：先把顺手的事做了（饿了吃、脏了洗），再定一件正经事；实在没有就歇着 */
-function worldShadowAct(s: LifeState, c: Content, role: Role) {
-  for (var i = 0; i < 4 && !worldReady(s, role); i++) worldShadowStep(s, c, role);
+function worldShadowAct(s: LifeState, c: Content, role: Role, got?: LogEntry[]) {
+  for (var i = 0; i < 4 && !worldReady(s, role); i++) worldShadowStep(s, c, role, got);
   if (!worldReady(s, role)) s.world!.ready[role] = true;
   s.world!.actors[role]!.shadow = true;
 }
 
-function worldShadowStep(s: LifeState, c: Content, role: Role) {
+function worldShadowStep(s: LifeState, c: Content, role: Role, got?: LogEntry[]) {
   var w = s.world!;
   var p = s.persons![role];
+  var go = function (spot: Spot | null, want?: string) { return worldShadowGo(s, c, role, spot, want, got); };
   var by = function (id: string) { return function (act: Action) { return act.id === id; }; };
   // 1. 过日子：饿了吃，脏了洗（顺手的事，做完还接着定这一段），困了睡，该上学上班就去
   if (p.needs.hunger < 45) {
     var out = w.slot <= 1 && p.money >= 2 && lifeRand(s) < 0.3;
-    if (worldShadowGo(s, c, role, worldShadowFind(s, c, role, by(out ? "eat_out" : "eat")))) return;
-    if (out && worldShadowGo(s, c, role, worldShadowFind(s, c, role, by("eat")))) return;
+    if (go(worldShadowFind(s, c, role, by(out ? "eat_out" : "eat")))) return;
+    if (out && go(worldShadowFind(s, c, role, by("eat")))) return;
   }
   if (p.needs.energy < 25 || w.slot >= SLOTS.length - 1) {
     // 先回自己今天醒来的那张床（外地的回出租屋）；去不了（人在另一片）再找这一片里别的床
-    if (worldShadowGo(s, c, role, worldHomeBed(s, c, role))) return;
-    if (worldShadowGo(s, c, role, worldShadowFind(s, c, role, by("sleep")))) return;
+    if (go(worldHomeBed(s, c, role))) return;
+    if (go(worldShadowFind(s, c, role, by("sleep")))) return;
   }
   var duty = worldDutyOpen(s, c, role);
   if (duty && w.slot === worldDutySlots(duty)[0]) {
-    if (worldShadowGo(s, c, role, lifeAt(lifeMapIndex(c).spots, duty.spot))) return;
+    if (go(lifeAt(lifeMapIndex(c).spots, duty.spot))) return;
   }
   // 2. TA 这一段定了一件我也能做的事：过去搭伴
   var partner = w.actors[lifeOther(role)];
@@ -1488,19 +1492,19 @@ function worldShadowStep(s: LifeState, c: Content, role: Role) {
     var pWant = there.actions.indexOf(pAct) >= 0 ? pAct : undefined;
     var mine = worldPickAction(s, c, role, there, pWant).act;
     // 没报过名、要交学费的课不跟：影子不替不在的人花这笔钱（skill.ts，评审 #115）。报了名的、不要钱的照跟
-    if (mine && mine.id === pAct && !mine.duty && !skillFeeDue(c, p, mine) && worldShadowGo(s, c, role, there, pWant)) return;
+    if (mine && mine.id === pAct && !mine.duty && !skillFeeDue(c, p, mine) && go(there, pWant)) return;
   }
   // 这一段有碰得上的由头：去那儿找件事做（到了那儿，worldFate 会让它发生）
   var cue = cueHints(s, c).filter(function (h) { return !h.lack && (!h.role || h.role === role) && worldOverlaps(h.ev.when, w.slot); })[0];
-  if (cue && worldShadowGo(s, c, role, worldShadowFind(s, c, role, function (act, sp) { return sp.zone === cue.zone.id && !act.duty && !act.sleep && act.money >= 0; }))) return;
+  if (cue && go(worldShadowFind(s, c, role, function (act, sp) { return sp.zone === cue.zone.id && !act.duty && !act.sleep && act.money >= 0; }))) return;
   // 3. 心情差就去玩；不然朝下一个关口使劲；没有关口了就随便转转
   var need = p.needs.mood < 40 ? null : worldShadowNeed(s, c, role);
   if (need && lifeRand(s) < SHADOW_STRIVE) {
     var k = need;
     var kk = k.indexOf("kid_") === 0 ? k.slice(4) : null;
-    if (worldShadowGo(s, c, role, worldShadowFind(s, c, role, function (act) { return !act.duty && !act.quick && act.money === 0 && (kk ? !!act.kid && ((act.kid as any)[kk] || 0) > 0 : ((act.stats as any)[k] || 0) > 0); }))) return;
+    if (go(worldShadowFind(s, c, role, function (act) { return !act.duty && !act.quick && act.money === 0 && (kk ? !!act.kid && ((act.kid as any)[kk] || 0) > 0 : ((act.stats as any)[k] || 0) > 0); }))) return;
   }
-  if (worldShadowGo(s, c, role, worldShadowFind(s, c, role, function (act) { return !act.duty && !act.sleep && !act.quick && act.money >= 0 && (act.needs.mood || 0) >= 8; }))) return;
+  if (go(worldShadowFind(s, c, role, function (act) { return !act.duty && !act.sleep && !act.quick && act.money >= 0 && (act.needs.mood || 0) >= 8; }))) return;
   // 4. 实在没事做：这一段歇着
   w.ready[role] = true;
 }
@@ -1705,7 +1709,7 @@ function worldAdvance(s: LifeState, c: Content, dtSec: number, online: { [R in R
     var r = roles[i];
     if (online[r] || worldReady(s, r)) continue;
     var o = lifeOther(r);
-    if (roles.indexOf(o) < 0 || !online[o] || worldReady(s, o)) worldShadowAct(s, c, r);
+    if (roles.indexOf(o) < 0 || !online[o] || worldReady(s, o)) worldShadowAct(s, c, r, out.entries);
   }
   // 影子刚走到由头那个地点：这一段就碰上（随机的事不这样，免得影子过的日子比人过的事多）
   if (worldFate(s, c, online, out, true)) return out;
@@ -1713,14 +1717,14 @@ function worldAdvance(s: LifeState, c: Content, dtSec: number, online: { [R in R
   var waiting = roles.filter(function (r) { return !worldReady(s, r); });
   if (waiting.length > 0 && waiting.length < roles.length) {
     w.wait += Math.max(dtSec, 0);
-    if (w.wait >= SLOT_PATIENCE) for (var wi = 0; wi < waiting.length; wi++) if (waiting[wi] !== unhurried) worldShadowAct(s, c, waiting[wi]);
+    if (w.wait >= SLOT_PATIENCE) for (var wi = 0; wi < waiting.length; wi++) if (waiting[wi] !== unhurried) worldShadowAct(s, c, waiting[wi], out.entries);
   } else {
     w.wait = 0;
   }
 
   // 都睡了：这一天到头了（晚上没过完也一样）
   if (roles.every(function (r) { return w.actors[r]!.asleep; })) {
-    out.entries = lifeEndDay(s, c);
+    out.entries = out.entries.concat(lifeEndDay(s, c));
     out.dayEnded = true;
     return out;
   }

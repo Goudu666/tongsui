@@ -119,6 +119,7 @@ things:
         two: { says: 满地找叶梗，谁也不说自己那根是哪儿捡的。, close: 1 }
       - id: tn_tree_lean
         act: 树底下歇着
+        seat: [-58.7, 63.25, 0.42, 200]
         like: wait_sit
         sec: 7
         says: [树影子从脚面挪到了膝盖。, 有个东西掉在头上，摸下来一看是树籽。, 谁家的收音机隔着两堵墙在说话。]
@@ -434,6 +435,7 @@ things:
         mark: "{me} {age} 岁"
       - id: tn_gate_sill
         act: 坐门槛上
+        seat: [-57, 47.5, 0.16, 180]
         like: step_sit
         sec: 6
         says: [过去一辆收废品的，又过去一辆磨刀的。, 门槛中间是凹的，坐上去正好。, 谁进院都得说一声「借过」。]
@@ -479,6 +481,7 @@ things:
         gives: { mind: 0.06, charm: 0.03, mood: 4 }
       - id: tn_bench_yarn
         act: 撑毛线
+        seat: [-55.1, 34.05, 0.36, 10]
         like: step_sit
         sec: 6
         says: [两只手撑着，胳膊酸了也不敢放。, 一团红的绕完了，手腕上还缠着一根。]
@@ -709,6 +712,7 @@ things:
         two: { says: 你说像马，TA 说像鞋，过一会儿真像鞋了。, close: 1 }
       - id: tn_tile_kite
         act: 放风筝
+        seat: false
         like: play_river
         sec: 7
         seasons: [spring, autumn]
@@ -716,6 +720,7 @@ things:
         gives: { body: 0.05, mood: 8 }
       - id: tn_tile_persimmon
         act: 晾柿子
+        seat: false
         like: flowers
         sec: 5
         seasons: [autumn]
@@ -1128,6 +1133,7 @@ things:
     deeds:
       - id: tn_dtable_wipe
         act: 收碗擦桌子
+        seat: false
         like: dish_wash
         sec: 5
         need: { minAge: 7 }
@@ -1404,7 +1410,7 @@ things:
     name: 三号楼的楼门
     place: alley
     at: [3.0, 28.3]
-    home: [building, tongzi, compound, nook, rental, newhome]
+    home: [building, nook, rental, newhome]
     spots: [hall_stool, corner_mei, corner_qing, kid_desk_mei, desk_mei, table_mei, rent_stove]
     does: [study, read, cook, piano, dance, guitar, ink]
     acts: [eat, sleep, wash, cook, balcony, hm_tv, hm_radio, hm_console, hm_books, hm_tape, hm_pc, hm_pc_game, hm_milk, buy_console, buy_tape, buy_pc, old_lessons, mind_kids, help_neighbor, pair_cook]
@@ -1565,6 +1571,7 @@ things:
     deeds:
       - id: tn_fish_worm
         act: 挖蚯蚓
+        seat: false
         like: bloom_look
         sec: 5
         says: [翻开一块砖，底下三条，跑了两条。, 罐子忘了盖，兜里有东西在动。]
@@ -1722,6 +1729,7 @@ things:
     deeds:
       - id: tn_stop_read
         act: 念站名
+        seat: false
         like: board_read
         sec: 4
         says: [早市，河沿，学校街，百货大楼。念了四遍。, 河沿两个字底下，让人抠了个小坑。]
@@ -1735,6 +1743,7 @@ things:
         two: { says: 车来了一趟，两个人谁也没站起来。, close: 1 }
       - id: tn_stop_point
         act: 给人指路
+        seat: false
         like: chat
         sec: 5
         says: [往东，穿过茶社的门洞。走出去十步，又回来问。, 指完才想起来，那条路上礼拜刨开了。]
@@ -2401,6 +2410,7 @@ things:
     deeds:
       - id: tn_stool_pass
         act: 看过路的
+        seat: [-58.13, 45.45, 0.27, 90]
         like: wait_sit
         sec: 7
         says: [过去一个戴草帽的，过去一个推煤的，戴草帽的又回来了。, 有人点了个头。不认得，也点了个头。]
@@ -2485,6 +2495,7 @@ things:
     deeds:
       - id: tn_chair_sun
         act: 晒会儿太阳
+        seat: [-38.57, 36.06, 0.42, 14]
         like: wait_sit
         sec: 7
         when: [540, 1080]
@@ -3448,7 +3459,7 @@ things:
   - id: tw_metro_sch
     name: 东大街的地铁口
     place: key_school
-    at: [96.5, 26.1]
+    at: [96, 24.5]
     does: [guitar, sing, huqin]
     acts: [wait_sit]
     deeds:
@@ -3674,6 +3685,7 @@ things:
     deeds:
       - id: tn_swing_high
         act: 荡到最高
+        seat: [-50.6, -55.3, 0.55, 180]
         like: swing_sit
         sec: 6
         says: [最高的那一下，看得见墙外头的钟楼。, 绳子一松一紧，肚子跟着往上提。]
@@ -4170,7 +4182,7 @@ things:
   - id: tw_metro_zx
     name: 百货门口的地铁口
     place: store_front
-    at: [46.0, -45.2]
+    at: [46, -45.05]
     does: [guitar, sing, huqin]
     acts: [wait_sit]
     deeds:
@@ -4205,7 +4217,7 @@ things:
         gives: { mood: 3 }
 
   - id: tw_mall
-    name: 商场那一块地
+    name: 商场门口
     place: store_front
     at: [48.0, -35.3]
     spots: [mall_floor, mall_food, mall_room]
@@ -4213,14 +4225,14 @@ things:
     acts: [window_shop, milk_tea, mall_clerk]
     deeds:
       - id: tn_mall_lot
-        act: 看围挡里的荒地
+        act: 看人头回坐扶梯
         like: fence_watch
         sec: 4
         requires: { eras: [80, 90] }
-        says: [草比人高，当中有人种了一垄葱。, 木板上有个洞，洞里有一只眼睛。]
+        says: [抬着脚不敢往上放，后头排了一溜人。, 到顶上绊了一下，扶梯没停，人也没停。]
         gives: { mood: 5 }
       - id: tn_mall_kite
-        act: 在荒地放会儿炮
+        act: 在门口放会儿炮
         like: play_river
         sec: 6
         requires: { eras: [80, 90] }
@@ -4825,10 +4837,10 @@ things:
         gives: { body: 0.04, mood: 7 }
         two: { says: 一头一个，轻的那头怎么也下不来。, close: 1 }
       - id: tn_cart_lie
-        act: 躺在车板上
+        act: 靠着车帮歇会儿
         like: grass_cloud
         sec: 7
-        says: [车板让太阳晒热了，一股白菜味。, 听见有人喊借光，坐起来，不是说这辆。]
+        says: [车板让太阳晒热了，一股白菜味。, 听见有人喊借光，站直了，不是说这辆。]
         gives: { energy: 8, mood: 4 }
       - id: tn_cart_rope
         act: 学打捆货的扣
@@ -4960,6 +4972,7 @@ things:
         gives: { energy: 7, mood: 5 }
       - id: tn_oldtree_ribbon
         act: 系根红布条
+        seat: false
         like: flowers
         sec: 5
         again: { age: true }
@@ -5880,7 +5893,7 @@ things:
   - id: tw_st_map
     name: 广场上的铁路图
     place: station_sq
-    at: [121.0, 10.0]
+    at: [121, 8.35]
     does: [study, photo]
     work: [teach]
     deeds:
@@ -5907,7 +5920,7 @@ things:
   - id: tw_st_eggs
     name: 茶叶蛋的炉子
     place: station_sq
-    at: [116.5, 15.3]
+    at: [116.9, 16.7]
     does: [cook]
     work: [shop, chef]
     hires: [shop]
@@ -5935,7 +5948,7 @@ things:
     name: 广场的长椅
     place: station_sq
     at: [121.0, 26.5]
-    seat: [121.0, 26.5, 0.44, 180]
+    seat: [121, 26.85, 0.46, 180]
     spots: [station_bench, station_carry]
     does: [guitar, huqin, sing, read, visit]
     acts: [wait_sit, chat]
@@ -5989,7 +6002,7 @@ things:
   - id: tw_metro_st
     name: 火车站的地铁口
     place: station_sq
-    at: [115.0, 12.6]
+    at: [115.6, 13.5]
     does: [guitar, sing, huqin]
     acts: [wait_sit]
     deeds:
@@ -6228,7 +6241,7 @@ things:
     name: 花坛边的长椅
     place: compound_yard
     at: [36.0, -88.0]
-    seat: [36.0, -88.0, 0.44, 90]
+    seat: [35.55, -88, 0.46, 90]
     spots: [compound_bench]
     does: [read, study, paint, guitar, grow]
     acts: [study, read, chat, sketch]
@@ -6464,7 +6477,7 @@ things:
     name: 前院的长椅
     place: hospital_yard
     at: [75.5, -54.6]
-    seat: [75.5, -54.6, 0.44, 0]
+    seat: [75.5, -55.1, 0.46, 0]
     spots: [ward_chair]
     does: [read, visit, chess]
     deeds:
@@ -6807,6 +6820,7 @@ things:
         gives: { mood: 6 }
       - id: tn_pkn_name
         act: 看椅背上刻的字
+        seat: false
         like: poster_look
         sec: 4
         says: [刻着两个名字，当中那个字让人磨平了。, 有一行是铅笔写的，下礼拜还来。]
@@ -6972,7 +6986,7 @@ things:
   - id: tw_metro_gy
     name: 公园的地铁口
     place: park_gate
-    at: [-90.0, -40.4]
+    at: [-89.7, -39.6]
     does: [guitar, sing, huqin]
     acts: [wait_sit]
     deeds:
@@ -7093,6 +7107,7 @@ things:
     name: 花田里的秋千
     place: bloom_field
     at: [-116.6, -18.0]
+    seat: [-116.6, -17.95, 0.54, 4]
     spots: [bloom_swing]
     does: [photo, sing]
     acts: [swing_sit]

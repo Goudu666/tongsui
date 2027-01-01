@@ -8,7 +8,7 @@ extends Node
 ##   ears.tick(delta, {me, ta, cam, minute, weather, season, stage, role, held, people})      每帧
 ##   ears.step(脚落在哪, 跑没跑, 是不是小孩)      脚真落地的那一下
 ##   ears.inside = "metro_hall"              进了屋、进了站：不看平面图，回声、底子声、脚底下的地照 insides 那一行；出来写回 ""
-##   ears.nearing(离口子几米)                 可有可无：快走到边上了，鼓先收；图里写着「出口」的自己会算
+##   ears.nearing(离口子几米)                 可有可无：快走到边上了，鼓先收；写了 mouths 的自己会算
 ##
 ## 耳朵放在镜头和人当中、朝镜头的方向：声音在画面左边就从左边来，远近照人算。
 ## 声音的路上隔着房子闷一大截，隔着院墙闷一点；胡同窄，带一点短回声，楼顶上没有。
@@ -36,6 +36,7 @@ var table := {}
 var block := ""
 var music: TownMusic
 var space := ""                       ## 人在哪种地方（表里 spaces 的名字）
+var mouths: Array = []                ## 这一块通着的口子在哪（平面图上的 Vector2，走路那边换块时写）：离得近了鼓先收
 var hushed := 1.0                     ## 街上的声音开几成（换场的时候收掉）
 var inside := ""                      ## 不空就是在屋里、站里（表里 insides 的名字）：不看平面图，也不隔墙
 
@@ -48,7 +49,6 @@ var _near_houses: Array = []          ## 身边八十米以内的，隔没隔着
 var _near_walls: Array = []
 var _near_at := Vector2.INF
 var _roads: Array = []                ## [一头, 另一头, 半宽, 名]
-var _exits: Array = []                ## [线当中, 归哪几块]
 var _beds := {}                       ## 名字 → {p: 播放器, v: 现在开几成}
 var _spots: Array = []                ## 这一块的东西，每样带着自己的播放器和钟
 var _shots: Array[AudioStreamPlayer3D] = []
@@ -61,7 +61,6 @@ var _room := {"room": 0.3, "damp": 0.7, "wet": 0.0, "late": 30.0}
 var _turn := 0
 var _fade := 1.0                      ## hushed 正往几成走
 var _rate := 1.0
-var _crossed := 0.0
 
 
 func _init() -> void:
@@ -130,7 +129,6 @@ func _read(plan: Dictionary) -> void:
 	_houses.clear()
 	_walls.clear()
 	_roads.clear()
-	_exits.clear()
 	var v := func(a: Array) -> Vector2: return Vector2(a[0], a[1])
 	for q: Dictionary in plan.get("楼", []):
 		var poly := PackedVector2Array()
@@ -148,16 +146,13 @@ func _read(plan: Dictionary) -> void:
 	for q: Dictionary in plan.get("路", []):
 		if pts.has(q["从"]) and pts.has(q["到"]):
 			_roads.append([v.call(pts[q["从"]]), v.call(pts[q["到"]]), float(q["宽"]) * 0.5, str(q["名"])])
-	for q: Dictionary in plan.get("出口", []):
-		var line: Array = q.get("线", [])
-		if line.size() == 2:
-			_exits.append([(v.call(line[0]) + v.call(line[1])) * 0.5, (q.get("两头", {}) as Dictionary).keys()])
 
 
 # ---------------------------------------------------------------- 一块一块 ----
 
-## 进了哪一块。头一回直接响起来；从别处来的，先等那半秒黑过去；how 是「连着」：没有黑场，走着走着就到了，街声不断
-func enter(id: String, how := "走") -> void:
+## 进了哪一块。头一回直接响起来；从别处来的，先等那半秒黑过去
+func enter(id: String, _how := "走") -> void:
+	fade(1.0, 0.8)
 	if id == block:
 		return
 	var first := block == ""
@@ -166,9 +161,7 @@ func enter(id: String, how := "走") -> void:
 	var q: Dictionary = (table.blocks as Dictionary).get(id, {})
 	for s: Dictionary in q.get("spots", []):
 		_spots.append({"s": s, "next": randf_range(0.3, float((s.get("every", [1, 4]) as Array)[1]) * 0.6), "loss": 0.0, "hz": OPEN_HZ, "v": 0.0, "p": null})
-	if how != "连着":
-		hushed = 1.0 if first else 0.0
-		fade(1.0, 0.8)
+	hushed = 1.0 if first else 0.0
 	var c: Dictionary = table.cross
 	music.go(id, q.get("songs", {}), 0.0 if first else float(c.wait), float(c.out), float(c.back))
 
@@ -177,30 +170,6 @@ func enter(id: String, how := "走") -> void:
 func fade(to: float, seconds: float) -> void:
 	_fade = to
 	_rate = 1.0 / maxf(seconds, 0.05)
-
-
-## 图上没写出口、几块连着走的时候：人在哪个框里就算在哪一块。过线两米、站住一秒半才算，来回踩线不会换来换去
-func _wander(delta: float, here: Vector2) -> void:
-	var to := ""
-	var home := ""
-	var d := INF
-	for k: String in table.blocks:
-		var q: Dictionary = table.blocks[k]
-		if q.has("home"):
-			home = k
-		if q.has("area"):
-			var a: Array = q.area
-			var box := Rect2(a[0], a[1], float(a[2]) - float(a[0]), float(a[3]) - float(a[1]))
-			if box.grow(2.0 if k == block else -2.0).has_point(here):
-				to = k
-			elif k != block:
-				d = minf(d, here.distance_to(here.clamp(box.position, box.end)))
-	to = home if to == "" else to
-	nearing(d if to == block and block == home else INF)
-	_crossed = _crossed + delta if to != block and to != "" else 0.0
-	if _crossed > 1.5:
-		_crossed = 0.0
-		enter(to, "连着")
 
 
 func nearing(metres: float) -> void:
@@ -233,14 +202,11 @@ func tick(delta: float, now: Dictionary) -> void:
 	_step_beds(delta, sp.beds)
 	_step_spots(delta)
 	_hands.watch_all(now.get("people", []), _ear.global_position, hushed)
-	if inside == "" and not _exits.is_empty():
+	if not mouths.is_empty():
 		var d := INF
-		for q: Array in _exits:
-			if block in q[1]:
-				d = minf(d, here.distance_to(q[0]))
+		for p: Vector2 in mouths if inside == "" else []:
+			d = minf(d, here.distance_to(p))
 		nearing(d)
-	elif inside == "" and _exits.is_empty():
-		_wander(delta, here)
 	var ta: Variant = now.get("ta")
 	music.tick(delta, {"stage": now.get("stage", "childhood"), "role": now.get("role", "qing"), "minute": now.get("minute", 900.0), "mix": sp.mix, "cut": sp.get("cut", OPEN_HZ),
 		"near": 1.0 - smoothstep(3.0, 14.0, me.distance_to(ta)) if ta is Vector3 else 0.0, "held": bool(now.get("held", false))})

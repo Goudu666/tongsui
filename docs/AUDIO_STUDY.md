@@ -248,7 +248,7 @@
 **第十三轮**（2027-01-01）：城能四面走了，声音也得有地方站；地铁。
 
 - 先看别人怎么做：
-  - 《女神异闻录 5 皇家版》[同一片街按白天夜里、下不下雨、剧情到哪儿换歌，店里各有各的歌](https://wikiwiki.jp/persona5r/Soundtrack)。我们照这个给八块地方各配一份歌单，不新写八首，先用现成的三十六首。
+  - 《女神异闻录 5 皇家版》[同一片街按白天夜里、下不下雨、剧情到哪儿换歌，店里各有各的歌](https://wikiwiki.jp/persona5r/Soundtrack)。我们照这个给十二块地方各配一份歌单，不新写八首，先用现成的三十六首。
   - 《虐杀原形》的纽约[分三层：一直垫着的、按位置淡进淡出的、单个响的；越高低频越少，远处的一群滤成一团](https://gamedeveloper.com/audio/dynamic-game-audio-ambience-bringing-i-prototype-i-s-new-york-city-to-life)。`beds`、`loop`、`shots` 就是这三层，上了楼顶车声和风多了、街上的东西少了。
   - 《GTA 4》的人说，[闭上眼也得知道自己在哪儿、几点钟](https://www.gamesradar.com/grand-theft-auto-iv-audio-qa)。所以早点铺只响到傍晚六点半，说书的下午才开始，鸡只在清早叫。
   - 《塞尔达 荒野之息》[靠留白换地方：两段歌当中本来就空着，走到别处就不觉得断](https://gamedeveloper.com/audio/breaking-the-loop-a-look-at-the-cinematic-music-of-breath-of-the-wild)。一首放两遍（第二遍没有鼓）就歇十六到三十秒。

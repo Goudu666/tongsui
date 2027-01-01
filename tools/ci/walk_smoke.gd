@@ -41,6 +41,9 @@ func _run() -> void:
 		if w.Map.area != id or w.city.route(w.Map.flat(w.me.position), w.Map.P[w.Map.points()[2]]).is_empty():
 			bad += 1
 			print("✗ 换到 %s 以后走不动" % id)
+		if w.ears.block != id or w.ears.mouths.is_empty():
+			bad += 1
+			print("✗ 换到 %s 以后声音没跟过来" % id)
 	w._press("menu")
 	await process_frame
 	var need: Array = []

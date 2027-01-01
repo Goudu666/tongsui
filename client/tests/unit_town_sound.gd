@@ -198,25 +198,23 @@ func _songs() -> void:
 
 
 func _cross() -> void:
-	_run(0.5, _at(3, -19))
-	_ok(ears.block == "hepan", "桥南头还是河畔里")
-	_run(0.5, _at(-21, -33))
-	_ok(ears.block == "hepan", "刚过线不算")
-	_run(2.0, _at(-21, -35))
-	_ok(ears.block == "yangfang" and ears.hushed > 0.9, "进了梧桐路算小洋楼，街声不断")
-	_run(3.0, _at(-21, -31))
-	_ok(ears.block == "yangfang", "踩在线上不来回换")
-	_run(3.0, _at(-21, -23))
-	_ok(ears.block == "hepan", "回到河沿")
-	# 图上写了出口：离口子近了鼓先收，归不归它管由走路那边叫 enter
-	ears._read({"出口": [{"线": [[60, 20], [60, 24]], "两头": {"hepan": {}, "xuexiao": {}}}]})
+	for q: Dictionary in plan["场景"]:
+		_ok(ears.table.blocks.has(q.id), "这一块没写歌单：%s" % q["名"])
+	ears.mouths = [Vector2(60, 22)]
 	_run(0.2, _at(54, 22))
 	_ok(is_equal_approx(ears.music.edge, 0.5), "离口子六米，收一半")
-	ears._read(plan)
+	_run(0.2, _at(10, 22))
+	_ok(ears.music.edge == 0.0, "离得远不收")
+	ears.fade(0.0, 0.25)
+	_run(0.5, _at(10, 22))
+	_ok(ears.hushed == 0.0, "黑下去街上没声")
+	ears.enter("hepan")
+	_run(1.5, _at(10, 22))
+	_ok(ears.hushed == 1.0, "没换成块也得亮回来")
 	ears.enter("xuexiao")
-	_ok(ears.hushed == 0.0, "换场那半秒街上没声")
+	_ok(ears.hushed == 0.0 and ears._spots.is_empty(), "换了一块，原来的东西都收走")
 	_run(1.5, _at(40, 22))
-	_ok(ears.hushed == 1.0 and ears.block == "hepan" or ears.hushed > 0.5, "落地以后慢慢回来")
+	_ok(ears.hushed == 1.0 and ears.block == "xuexiao", "落地以后慢慢回来")
 
 
 func _metro() -> void:
@@ -231,9 +229,14 @@ func _metro() -> void:
 	var s: Dictionary = m.words.seconds
 	for k: String in m.words.words:
 		_ok(ResourceLoader.exists("res://audio/metro/say_%s.ogg" % k), "没念这一句：" + k)
+	for q: Dictionary in plan["地铁线"]:
+		_ok(m.words.lines[q["名"]] == q["站"].map(func(id: String) -> String: return id.trim_prefix("m_")), "和图上的站对不上：" + q["名"])
+	for q: Dictionary in plan["车站"]:
+		if q["方式"] == "地铁":
+			_ok(m.words.stops.get(q["块"], "") == q["名"], "站名和图上不一样：" + q["名"])
 	for line: Array in m.words.lines.values():
 		for stop: String in line:
-			_ok(ears.table.blocks.has(stop) or stop in ["xiaoqu", "daxue"], "没有这一站：" + stop)
+			_ok(ears.table.blocks.has(stop), "没有这一站：" + stop)
 			_ok(m.words.words.has("next_" + stop) and m.words.words.has("at_" + stop), "没报这一站：" + stop)
 		_ok(m.words.words.has("to_" + line[0]) and m.words.words.has("to_" + line[-1]), "没报终点")
 	_ok(float(c.swap) + float(s.swap) <= float(c.warn) + 0.1 and float(c.warn) + float(s.shut) <= float(c.beep) + 0.1, "两句话叠在一起了")

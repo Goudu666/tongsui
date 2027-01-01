@@ -467,7 +467,7 @@ godot --headless --path client -s res://tests/audio_capture.gd -- --out=/tmp/t.w
 client/audio/town.json        声音表（手写）：每块地方响什么、放哪几首歌；地面、回声、底子声；边界怎么换；地铁的钟。写法在开头的 _ 里
 client/scripts/audio/
   town_sound.gd     什么东西在哪儿响，远近、左右、隔没隔墙，脚底下是什么地
-  town_music.gd     一块一份歌单：走到边上鼓先收，过了线换歌，四十五秒以内走回来接着放
+  town_music.gd     一块一份歌单（十二块都写了）：走到边上鼓先收，过了口子换歌，四十五秒以内走回来接着放
   town_hands.gd     街坊手上的活（拍子用 work_sound.gd 的），从那个人那儿响
   metro_sound.gd    地铁：站厅、报站、车进出、开关门、车厢里；也是一趟车的钟
 client/audio/metro/           报站（tools/audio/metro_voice.py 念的）、提示音（python3 -m songs.metro）
@@ -476,7 +476,7 @@ client/audio/metro/           报站（tools/audio/metro_voice.py 念的）、�
 - **耳朵**放在镜头和人当中、朝镜头的方向：画面左边的东西从左边来，远近照人算。两个喇叭分不出前后，脑后的只好轻两分贝。
 - **隔墙**：拿总平面图的楼和墙算，从上头越得过去的不算隔。房子轻 9 分贝、只剩 950 赫兹以下；院墙轻 4.5 分贝、2600 以下。图上八百多段墙，只问身边八十米以内的。
 - **大小**：歌比街上的底子声高三四分贝，走到跟前的东西盖过歌一点。爆米花开炮最响，总线末了有限幅。
-- **换块**：图里写了「出口」的，离口子 12 米鼓开始收，走路那边换场的时候叫 `enter(块名)`；没写出口、几块连着走的，看 `town.json` 里的 `area`，过线站住一秒半就换歌，街声不断。眼下过桥进小洋楼就是这么换的。
+- **换块**：离通着的口子 12 米鼓开始收；`walk.gd` 换块时黑下去街声收掉，到了叫 `enter(块名)`，新的一首等一拍再起。坐车过去也是这一条路。
 - **添一块**：在 `blocks` 那一行添 `spots`，声音用现成的 `amb/`，再把新用到的文件写进 `export_presets.cfg` 里 AndroidWalk 的 `include_filter`（漏了 `unit_town_sound.gd` 会红）。
 - **添一站、改站名**：`metro_voice.py` 的 `STOPS` 添一行，按文件头写的办法重跑。
 

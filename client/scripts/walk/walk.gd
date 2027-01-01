@@ -396,7 +396,15 @@ func _marks() -> void:
 		ears = TownSound.new()
 		add_child(ears)
 		ears.setup(air.world, Map.plan)
-		ears.enter("hepan")
+		leaving.connect(func(_was: String) -> void: ears.fade(0.0, DARK))
+		arrived.connect(_hear)
+		_hear(Map.area)
+
+
+## 换了一块：街上的东西、歌单跟着换；通着的口子在哪也告诉它，走近了鼓先收
+func _hear(area: String) -> void:
+	ears.enter(area)
+	ears.mouths = Map.MOUTHS.filter(func(m: Dictionary) -> bool: return not m.shut).map(func(m: Dictionary) -> Vector2: return m.mid)
 
 
 # ---------- 选项 ----------

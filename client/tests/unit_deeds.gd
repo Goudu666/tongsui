@@ -18,6 +18,10 @@ class Net extends Node:
 		sent.append(body)
 
 
+class Block extends Node3D:             # 只装了学校街这一块的城
+	var block := "xuexiao"
+
+
 func _no(ok: bool, what: String) -> void:
 	if not ok:
 		fails += 1
@@ -49,6 +53,7 @@ func _run() -> void:
 	for i in 3:
 		await physics_frame
 	_spots(d)
+	_blocks(d)
 	# 问跟前
 	net.sent.clear()
 	await _go(10)
@@ -124,9 +129,22 @@ func _run() -> void:
 	quit(1 if fails > 0 else 0)
 
 
+## 一次只装一块：别的块里的东西不认
+func _blocks(d: Node) -> void:
+	_no(d.things.all(d.here), "没分块的城该整城都认")
+	d.walk = Block.new()
+	var got: Array = d.things.filter(d.here).map(func(t: Dictionary) -> String: return t.id)
+	_no("tw_arcade" in got and "tw_flag" in got and not "tw_tree" in got and not "tw_clock" in got, "装着学校街，认的是 %s" % [got])
+	d.walk.free()
+	d.walk = w
+
+
 ## 每样东西站得过去：站的地方离它不远，地上的都走得到
 func _spots(d: Node) -> void:
-	for t: Dictionary in d.things:
+	var laid := {}                 # 街还没铺到的先不看
+	for p: Dictionary in w.rules.content.town.places:
+		laid[p.id] = p.laid
+	for t: Dictionary in d.things.filter(func(q: Dictionary) -> bool: return laid[q.place]):
 		var s: Dictionary = d.stand(t, w.me)
 		var gap := Map.flat(s.at).distance_to(Vector2(t.at[0], t.at[1]))
 		_no(gap < 3.0, "%s：站到 %.1f 米外头去了" % [t.id, gap])

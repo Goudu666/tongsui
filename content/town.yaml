@@ -1195,6 +1195,12 @@ things:
     work: [craft]
     hires: [craft]
     deeds:
+      - id: tn_cobbler_lace
+        act: 挑一副鞋带
+        like: toy_look
+        sec: 4
+        says: [一把鞋带里抽出来两根，一根长，一根更长。, 红的太红，白的爱脏，还是系回原来那副。]
+        gives: { mood: 4 }
       - id: tn_cobbler_sole
         act: 修修鞋
         like: side_fix
@@ -1553,7 +1559,7 @@ things:
 
   - id: tw_clinic
     name: 挂白帘子的洋房
-    place: bridgehead
+    place: bank_s
     at: [-5.5, -23.2]
     spots: [hosp_queue, ward_chair, yard_step]
     work: [med]
@@ -2156,6 +2162,13 @@ things:
     at: [-22.4, 19.3]
     work: [haul]
     deeds:
+      - id: tn_truck_seesaw
+        act: 坐车把上翘两下
+        like: swing_sit
+        sec: 4
+        says: [一头沉一头轻，翘起来了，脚够不着地。, 轮子往后溜了半尺，自己站住了。]
+        gives: { mood: 5 }
+        two: { says: 一人坐一头，谁也不敢先下来。, close: 1 }
       - id: tn_truck_ride
         act: 推着 TA 跑
         like: haul_crate
@@ -2329,6 +2342,1704 @@ things:
         sec: 5
         says: [写到最后一笔，头一笔已经干了。, 写的是个大字。站在楼上看正合适。]
         gives: { mood: 5, xp: { ink: 5 } }
+
+  # ======================== 学校街：铺子和小学 ========================
+  - id: tw_potato
+    name: 烤红薯的炉子
+    place: rent_books
+    at: [41.3, 27.2]
+    does: [visit]
+    deeds:
+      - id: tn_potato_pick
+        act: 挑一个红薯
+        like: eat_out
+        sec: 5
+        seasons: [autumn, winter]
+        need: { money: 1 }
+        says: [两只手倒着拿，走了十步才敢咬。, 皮一揭，流出来的是糖。]
+        gives: { hunger: 20, mood: 8, energy: 3, money: -0.3 }
+        two: { says: 掰成两半，大的那半递过去，又被推回来。, close: 1 }
+      - id: tn_potato_fire
+        act: 帮着看火
+        like: fire_warm
+        sec: 7
+        says: [翻早了，翻回去。炉子嗡嗡响。, 糊了一个，归你了。]
+        gives: { mood: 5, energy: 3, xp: { cook: 5 } }
+
+  - id: tw_rent
+    name: 租书铺的架子
+    place: rent_books
+    at: [37.0, 27.0]
+    spots: [school_gate]
+    does: [read, visit]
+    work: [shop]
+    hires: [shop]
+    acts: [picture_book]
+    deeds:
+      - id: tn_rent_row
+        act: 找下一本
+        like: read_store
+        sec: 5
+        says: [第三本有，第五本有，第四本让人借走了。, 封皮换过，里头不是一回事，也看进去了。]
+        gives: { mind: 0.05, mood: 5, xp: { read: 6 } }
+      - id: tn_rent_back
+        act: 翻后头的名字
+        like: lib_read
+        sec: 5
+        says: [借书卡上一排名字，有一个字写得特别大。, 上一个借的人，在最后一页夹了片叶子。]
+        gives: { mood: 6 }
+        two: { says: 卡上两个名字挨着，日子差三天。, close: 1 }
+
+  - id: tw_own
+    name: 空着的铺面
+    place: own_lane
+    at: [41.6, 22.0]
+    spots: [own_counter_qing, own_counter_mei]
+    work: [shop, chef, craft]
+    hires: [shop]
+    acts: [side_books]
+    deeds:
+      - id: tn_own_squeeze
+        act: 侧着身挤过去
+        like: lane_stroll
+        sec: 4
+        says: [肚子一收，过去了，胸口两道白灰。, 挤到当中，那头也有人进来。两个人都退了。]
+        gives: { mood: 4 }
+      - id: tn_own_peek
+        act: 趴门缝看看
+        like: photo_window
+        sec: 4
+        says: [里头空着，地上有一张去年的报纸。, 太阳从后窗照进来，照着一把没腿的椅子。]
+        gives: { mood: 4 }
+      - id: tn_own_plan
+        act: 比划着量一量
+        like: cloth_look
+        sec: 7
+        need: { minAge: 16 }
+        says: [横着七步，竖着六步。柜台放这儿，门口摆两盆花。, 拿步子量完了，房东在后头站了半天。]
+        gives: { mind: 0.07, mood: 6, xp: { shop: 6 } }
+        two: { says: 你说卖这个，TA 说卖那个。说到天黑，门还锁着。, close: 2 }
+
+  - id: tw_nook
+    name: 车铺后头的小院
+    place: nook_court
+    at: [23.2, 33.0]
+    spots: [nook_tap, nook_stove]
+    does: [cook, grow, guitar]
+    home: [nook]
+    acts: [eat, sleep, wash, cook, learn_cook, chat]
+    deeds:
+      - id: tn_nook_cricket
+        act: 听墙根的蛐蛐
+        like: listen
+        sec: 5
+        says: [一走近就不叫了，退两步，又叫。, 听着在水缸底下，挪开缸，没有。]
+        gives: { mood: 5 }
+      - id: tn_nook_wash
+        act: 钻过晾的衣裳
+        like: lane_stroll
+        sec: 4
+        says: [掀开一件，后头还有一件。最后一件后头是猫。, 一滴水正好掉在脖子里。]
+        gives: { mood: 4 }
+      - id: tn_nook_pipe
+        act: 修一修水管
+        like: side_fix
+        sec: 7
+        need: { any: [{ skill: { craft: 2 } }, { stats: { mind: 5 } }] }
+        says: [缠了三圈胶布，不滴了。过一会儿，滴了。, 扳手够不着，拿筷子别着拧的。]
+        gives: { mind: 0.07, mood: 5, xp: { craft: 8 } }
+      - id: tn_nook_moon
+        act: 搬凳子坐院里
+        like: wait_sit
+        sec: 7
+        when: [1080, 1500]
+        says: [四面都是墙，天是方的，月亮正好走过去。, 隔壁在吵架，吵着吵着笑了。]
+        gives: { energy: 6, mood: 6 }
+
+  - id: tw_stationery
+    name: 文具店的玻璃柜
+    place: stationery
+    at: [28.4, 57.2]
+    work: [shop]
+    hires: [shop]
+    does: [paint, ink]
+    deeds:
+      - id: tn_station_pen
+        act: 试钢笔
+        like: ink
+        sec: 5
+        says: [试笔的纸上全是永字，你也写了一个。, 有一支出水特别顺，价签朝里扣着。]
+        gives: { mood: 5, xp: { ink: 5 } }
+        best:
+          - { need: { skill: { ink: 4 } }, says: [写了四个字，老板把那张试笔纸揭下来，贴墙上了。], gives: { charm: 0.1, mood: 9, xp: { ink: 10 } } }
+      - id: tn_station_sticker
+        act: 挑贴纸
+        like: toy_look
+        sec: 4
+        requires: { maxAge: 18 }
+        says: [最上头那张最好看，最上头那张不卖。, 挑了一刻钟，老板也没催。]
+        gives: { mood: 5 }
+        two: { says: 一版十二个，撕开，一人六个。, close: 1 }
+      - id: tn_station_flower
+        act: 看糖纸
+        like: candy_weigh
+        sec: 4
+        says: [对着太阳看，街是绿的，再换一张，街是红的。]
+        gives: { mood: 5 }
+
+  - id: tw_comic
+    name: 小人书铺的矮凳
+    place: comic
+    at: [33.9, 57.9]
+    seat: [33.5, 57.2, 0.28, 190]
+    spots: [school_gate]
+    does: [read, visit]
+    acts: [picture_book]
+    deeds:
+      - id: tn_comic_over
+        act: 凑过去一块儿看
+        like: picture_book
+        sec: 6
+        says: [前头那个翻得快，你才看到马蹄子。, 看完了一起往后翻，谁也没抬头。]
+        gives: { mind: 0.04, mood: 6, xp: { read: 5 } }
+        two: { says: 一本书两个人看，看得快的那个，在页边上等着。, close: 2 }
+      - id: tn_comic_tell
+        act: 给小的讲一本
+        like: side_tutor
+        sec: 7
+        need: { minAge: 9 }
+        says: [讲到一半忘了，后头是现编的。, 听的那个说，上回不是这么死的。]
+        gives: { charm: 0.07, mood: 6 }
+        best:
+          - { need: { any: [{ stats: { charm: 6 } }, { skill: { read: 4 } }] }, says: [围了一圈，讲完了没有人走，都说再来一本。], gives: { charm: 0.12, mood: 9, xp: { read: 8 } } }
+
+  - id: tw_soda
+    name: 冷饮店的窗口
+    place: comic
+    at: [39.4, 58.9]
+    work: [shop, chef]
+    acts: [soda_share, ice_cream, milk_tea]
+    deeds:
+      - id: tn_soda_cap
+        act: 攒瓶盖
+        like: toy_look
+        sec: 4
+        requires: { maxAge: 20 }
+        says: [翻开一个，再来一瓶。再翻开一个，谢谢。, 兜里响了一路，到家数了数，十四个。]
+        gives: { mood: 5 }
+      - id: tn_soda_fog
+        act: 在玻璃上画
+        like: paint
+        sec: 4
+        says: [哈一口气，画个笑脸，它自己慢慢没了。, 画了一半，里头的人也伸手，给添了两撇胡子。]
+        gives: { mood: 6, xp: { paint: 4 } }
+        two: { says: 一里一外隔着玻璃画，画完了是反的。, close: 1 }
+
+  - id: tw_school_gate
+    name: 小学的铁门
+    place: school
+    at: [45.0, 55.2]
+    spots: [school_gate, gate_wait]
+    work: [teach]
+    hires: [teach]
+    acts: [gk_pickup]
+    deeds:
+      - id: tn_gate_snack
+        act: 闻闻校门口
+        like: sugar_draw
+        sec: 4
+        says: [炸串的味儿先到，推车的后到。, 爆米花、橡皮、刚下过雨的土，三样混在一块儿。]
+        gives: { mood: 4 }
+      - id: tn_gate_early
+        act: 扒着门往里看
+        like: fence_watch
+        sec: 4
+        says: [操场上就一个人，在捡昨天的帽子。, 有一间教室亮着灯，板凳都还扣在桌上。]
+        gives: { mood: 4 }
+      - id: tn_gate_race
+        act: 跟铃抢着进
+        like: learn_run
+        sec: 6
+        when: [420, 500]
+        requires: { maxAge: 12 }
+        says: [脚进去了，书包让门夹住了。, 铃响到最后一声，正好坐下。]
+        gives: { body: 0.07, mood: 5, energy: -4 }
+      - id: tn_gate_wait
+        act: 站在树底下等
+        like: gk_pickup
+        sec: 6
+        when: [930, 1080]
+        need: { minAge: 18 }
+        says: [门一开，涌出来一片黄帽子。, 等的人都伸着脖子，样子差不多。]
+        gives: { mood: 6 }
+
+  - id: tw_flag
+    name: 操场上的旗杆
+    place: yard
+    at: [45.0, 50.5]
+    spots: [school_yard]
+    does: [football, basketball, run, badminton, pingpong]
+    work: [coach, teach]
+    hires: [coach]
+    acts: [ball, hopscotch, club_sport, learn_run, laps]
+    deeds:
+      - id: tn_flag_up
+        act: 升一回旗
+        like: play_river
+        sec: 7
+        when: [420, 540]
+        need: { any: [{ stats: { charm: 5 } }, { stats: { body: 5 } }] }
+        says: [升到一半缠住了，抖了两下，接着往上走。, 歌完了，旗还差半米，最后三下拽得快。]
+        gives: { charm: 0.08, mood: 7 }
+        two: { says: 一个送，一个拽。歌停的时候，两个人手里都空了。, close: 2 }
+      - id: tn_flag_shadow
+        act: 踩旗杆的影子
+        like: hopscotch
+        sec: 5
+        says: [踩着影子走到头，鞋尖正好是尖。, 下课的工夫，影子挪了一砖。]
+        gives: { mind: 0.05, mood: 5 }
+
+  - id: tw_bar
+    name: 沙坑边的单杠
+    place: yard
+    at: [51.5, 44.5]
+    does: [dance]
+    deeds:
+      - id: tn_bar_hang
+        act: 挂在杠上
+        like: club_sport
+        sec: 6
+        says: [数到十一，手指头一根一根松开。, 倒着看，教学楼是挂在天上的。]
+        gives: { body: 0.09, mood: 5, energy: -5 }
+        best:
+          - { need: { stats: { body: 7 } }, says: [翻上去，在杠上坐了一会儿，风是凉的。], gives: { body: 0.12, charm: 0.06, mood: 10, energy: -5 } }
+          - { need: { stats: { body: 5 } }, says: [拉了八个，最后一个下巴够着了，没算数。], gives: { body: 0.11, mood: 7, energy: -6 } }
+      - id: tn_bar_jump
+        act: 跳沙坑
+        like: hopscotch
+        sec: 5
+        says: [往后坐了一屁股，成绩从屁股那儿算。, 脚印最远的那个，旁边拿树枝画了个圈。]
+        gives: { body: 0.08, mood: 6, energy: -4 }
+        two: { says: 一人一条线，谁也不肯先回家。天黑了看不见线。, close: 1 }
+      - id: tn_bar_castle
+        act: 挖个地道
+        like: sand_castle
+        sec: 7
+        requires: { maxAge: 13 }
+        says: [从这边挖，从那边挖，当中塌了。, 胳膊伸进去，摸着一只别人的玻璃球。]
+        gives: { mind: 0.05, mood: 7 }
+        two: { says: 两头往当中挖。沙子底下，碰着了一只手。, close: 2 }
+
+  - id: tw_class
+    name: 教学楼的窗台
+    place: yard
+    at: [41.0, 40.4]
+    spots: [class_board, class_desk, class_back]
+    does: [study, read, ink]
+    work: [teach]
+    acts: [study, blackboard, class_help, side_tutor, club_math]
+    deeds:
+      - id: tn_class_plane
+        act: 扔纸飞机
+        like: play_river
+        sec: 5
+        says: [一出手就栽下来了，机头折了。, 绕了个弯，从二楼的窗户进去了。]
+        gives: { mood: 7 }
+        best:
+          - { need: { stats: { mind: 6 } }, says: [改了改翅膀，飞过旗杆，出了墙头，还在飞。], gives: { mind: 0.08, mood: 11 } }
+        two: { says: 翅膀上各写了一行字，扔出去，落在对方脚边。, close: 2 }
+      - id: tn_class_desk
+        act: 看桌上刻的字
+        like: paper_read
+        sec: 5
+        says: [一个早字，刻得很深，里头是黑的。, 当中那道线还在，左边比右边宽两指。]
+        gives: { mood: 6 }
+      - id: tn_class_erase
+        act: 拍黑板擦
+        like: class_help
+        sec: 5
+        requires: { maxAge: 16 }
+        says: [一拍一团白，咳嗽着往后退。, 墙上留了一排方印子。]
+        gives: { mood: 5, charm: 0.03 }
+
+  # ======================== 学校街：中学、游戏厅、东大街 ========================
+  - id: tw_mgate
+    name: 中学的铁拉门
+    place: middle_front
+    at: [84.3, 29.2]
+    spots: [middle_gate]
+    work: [teach]
+    hires: [teach]
+    acts: [gk_pickup, chat]
+    deeds:
+      - id: tn_mgate_wall
+        act: 看墙上贴的相片
+        like: paper_read
+        sec: 4
+        says: [好几届的合影，越往左人越少，衣裳越像。, 第三排有个人闭着眼，闭了这么多年。]
+        gives: { mood: 4 }
+      - id: tn_mgate_late
+        act: 从门缝挤进去
+        like: lane_stroll
+        sec: 4
+        when: [430, 560]
+        says: [书包先过去，人再过去，扣子留在这边了。, 门房抬头看了一眼，又低头看报。]
+        gives: { body: 0.05, mood: 5 }
+      - id: tn_mgate_wait
+        act: 放学等人
+        like: wait_sit
+        sec: 7
+        when: [990, 1260]
+        says: [车铃响成一片，要等的人走在最后头。, 数着出来的人，数到一百多，数乱了。]
+        gives: { mood: 5 }
+        two: { says: 两个人都说是路过，路过了四十分钟。, close: 2 }
+      - id: tn_mgate_guard
+        act: 陪门房听半导体
+        like: hm_radio
+        sec: 6
+        says: [信号不好，要有一个人把天线捏着。, 评书正讲到要紧的地方，上课铃响了。]
+        gives: { mind: 0.04, mood: 5 }
+      - id: tn_mgate_hinge
+        act: 修一修轮子
+        like: side_fix
+        sec: 7
+        need: { any: [{ skill: { craft: 3 } }, { skill: { factory: 2 } }, { stats: { mind: 6 } }] }
+        again: { rest: 3 }
+        says: [掏出来一团头发、两根冰棍杆，门轻了一半。, 上了油，这一推，门自己走到头了。]
+        gives: { mind: 0.08, charm: 0.05, mood: 7, xp: { craft: 8 } }
+
+  - id: tw_mhoop
+    name: 掉漆的篮球架
+    place: middle_field
+    at: [99.0, 36.0]
+    spots: [middle_yard]
+    does: [basketball, football, badminton]
+    work: [coach]
+    hires: [coach]
+    acts: [ball, club_sport]
+    ways: [sp_bk_class, sp_fb_school]
+    deeds:
+      - id: tn_mhoop_half
+        act: 站中线扔一个
+        like: ball
+        sec: 4
+        says: [差着两米，球自己滚回来了。, 砸在篮筐后沿，弹得比扔的时候还高。]
+        gives: { body: 0.05, mood: 4, energy: -2 }
+        best:
+          - { need: { skill: { basketball: 6 } }, says: [球在空中转了很久。进了，网子没响。], gives: { body: 0.1, charm: 0.1, mood: 12, energy: -2, xp: { basketball: 8 } } }
+          - { need: { skill: { basketball: 3 } }, says: [打板进的。场边有人喊了一声再来一个。], gives: { body: 0.08, charm: 0.05, mood: 8, energy: -2, xp: { basketball: 5 } } }
+      - id: tn_mhoop_touch
+        act: 跳起来够篮网
+        like: play_alley
+        sec: 4
+        need: { stats: { body: 4 } }
+        says: [指头尖碰着一根线头，落下来还举着手。, 够着了。网子晃了半天。]
+        gives: { body: 0.08, mood: 6, energy: -3 }
+        two: { says: 一个蹲下，一个骑上去，网子伸手就是。, close: 2 }
+      - id: tn_mhoop_coat
+        act: 给场上的看衣裳
+        like: wait_sit
+        sec: 7
+        says: [胳膊上搭了六件校服，分不清哪件是谁的。, 一个球飞过来，拿书包挡开了。]
+        gives: { charm: 0.05, mood: 4 }
+
+  - id: tw_mtrack
+    name: 煤渣跑道的起点
+    place: middle_field
+    at: [93.0, 41.0]
+    spots: [middle_yard]
+    does: [run, dance]
+    work: [coach]
+    acts: [laps, learn_run, learn_taiji]
+    ways: [sp_rn_meet, sp_rn_inter]
+    deeds:
+      - id: tn_mtrack_line
+        act: 补一补白线
+        like: ground_write
+        sec: 6
+        says: [石灰粉撒完了，第三道比第四道胖。, 倒着走着画，踩了自己一脚白。]
+        gives: { mind: 0.04, mood: 5 }
+      - id: tn_mtrack_dash
+        act: 冲一回直道
+        like: laps
+        sec: 5
+        says: [冲过了线，又跑出去十几步才站住。, 鞋里进了煤渣，单腿蹦着倒。]
+        gives: { body: 0.08, mood: 5, energy: -5 }
+        best:
+          - { need: { stats: { body: 7 } }, says: [掐表的人看了看表，甩了甩，又看了看。], gives: { body: 0.1, charm: 0.06, mood: 9, energy: -5 } }
+        two: { says: 说好一起到，最后三步谁都没忍住。, close: 1 }
+      - id: tn_mtrack_lie
+        act: 躺在跑道当中
+        like: grass_cloud
+        sec: 7
+        when: [1080, 1620]
+        says: [天一点一点黑下去，教学楼的灯一格一格亮起来。, 一架飞机从左边的楼飞到右边的楼，用了四十秒。]
+        gives: { energy: 6, mood: 6 }
+        two: { says: 一人一道，头挨着头，脚冲着两边。, close: 2 }
+
+  - id: tw_mhorn
+    name: 教学楼上的大喇叭
+    place: middle_field
+    at: [87.0, 43.2]
+    spots: [radio_mic]
+    does: [sing, study]
+    work: [teach]
+    acts: [broadcast, club_math, tutor, english_corner]
+    deeds:
+      - id: tn_mhorn_song
+        act: 点一首歌
+        like: letter
+        sec: 5
+        need: { any: [{ stats: { charm: 5 } }, { skill: { sing: 2 } }] }
+        again: { rest: 1 }
+        says: [纸条从广播站门底下塞进去。第三首就是。, 歌放了，名字念错了一个字。]
+        gives: { charm: 0.07, mood: 8 }
+        two: { says: 喇叭里说，有人点给操场上的一位。两个人都抬着头。, close: 2 }
+      - id: tn_mhorn_drill
+        act: 跟着喇叭做操
+        like: learn_taiji
+        sec: 7
+        says: [前一排伸左手，这边伸了右手，改过来已经是下一节了。, 做到跳跃运动，兜里的钥匙跳出来了。]
+        gives: { body: 0.06, mood: 4, energy: -2 }
+      - id: tn_mhorn_sky
+        act: 听下课铃
+        like: listen
+        sec: 4
+        says: [铃一响，整栋楼的椅子都响了。, 铃声拖着尾巴，有一间还没下课。]
+        gives: { mood: 4 }
+
+  - id: tw_shed
+    name: 车棚里一溜自行车
+    place: shed
+    at: [73.8, 37.0]
+    spots: [bike_shed]
+    does: [huqin, guitar, visit]
+    work: [craft]
+    acts: [old_bikes]
+    deeds:
+      - id: tn_shed_find
+        act: 找自己那辆
+        like: paper_read
+        sec: 5
+        says: [一排过去都是黑的，认铃铛上缺的那个角。, 找着了，夹在最里头，前后都挨着人家的脚蹬。]
+        gives: { mind: 0.03, mood: 3 }
+      - id: tn_shed_note
+        act: 往车筐里放东西
+        like: letter
+        sec: 4
+        need: { money: 1 }
+        again: { rest: 1 }
+        says: [一个苹果，拿报纸包着，没写名字。, 放下就走，走到门口又回来挪了挪位置。]
+        gives: { money: -1, charm: 0.05, mood: 6 }
+        two: { says: 两个车筐里各有一包，打开一看，买的是同一家。, close: 3 }
+      - id: tn_shed_domino
+        act: 扶起倒了的一排
+        like: work
+        sec: 8
+        says: [从头扶到尾，十四辆，扶完手上全是油。, 扶到第九辆，头一辆又开始歪。]
+        gives: { body: 0.07, charm: 0.05, mood: 3, energy: -4 }
+      - id: tn_shed_rain
+        act: 听雨打棚顶
+        like: listen
+        sec: 7
+        requires: { sky: [rain] }
+        says: [石棉瓦上噼里啪啦，说话要凑到耳朵边上。, 棚子当中漏一条线，大家都往两边让。]
+        gives: { energy: 5, mood: 7 }
+        two: { says: 就一件雨衣。等雨小一点，等了一个钟头。, close: 2 }
+
+  - id: tw_lane_mid
+    name: 校园夹道的红砖墙
+    place: yard
+    at: [64.9, 41.0]
+    does: [pingpong, badminton]
+    deeds:
+      - id: tn_lmid_echo
+        act: 两头喊话
+        like: valley_shout
+        sec: 4
+        says: [喊一声，那头回一声，慢半拍。, 喊完了，墙里头有人接了下一句。]
+        gives: { mood: 5 }
+        two: { says: 一人站一头，说的什么都听得见，装没听见。, close: 1 }
+      - id: tn_lmid_height
+        act: 数砖量个子
+        like: wall_climb
+        sec: 5
+        again: { age: true }
+        says: [头顶平着第二十六块砖，拿石子划了一道。, 去年那道还在，比了比，又高出一指。]
+        gives: { mood: 7 }
+        mark: "{me}，{age} 岁，到这儿"
+        two: { says: 两道线挨着划，差的那点，拿手指头量了。, close: 2 }
+      - id: tn_lmid_back
+        act: 背一篇课文
+        like: study
+        sec: 7
+        says: [来回走了四趟，背到第三段又从头来。, 墙根底下还有两个背书的，各背各的。]
+        gives: { mind: 0.08, mood: 2, energy: -2, xp: { study: 5 } }
+
+  - id: tw_arcade
+    name: 游戏厅的塑料门帘
+    place: arcade_door
+    at: [58.6, 21.2]
+    spots: [arcade_step, arcade_cab, arcade_claw, arcade_pad]
+    does: [dance]
+    work: [shop]
+    hires: [shop]
+    acts: [arcade_watch, arcade_play, claw_try, dance_pad]
+    deeds:
+      - id: tn_arcade_coin
+        act: 找掉在地上的币
+        like: bloom_look
+        sec: 5
+        again: { rest: 1 }
+        says: [门槛缝里抠出来一枚，凉的，上头沾着口香糖。, 蹲下来看了一圈，只有瓜子皮。]
+        gives: { mood: 4 }
+      - id: tn_arcade_beat
+        act: 跟擂主打一局
+        like: arcade_play
+        sec: 7
+        need: { any: [{ stats: { mind: 6 } }, { did: { tn_arcade_light: 3 } }, { talent: [koi] }] }
+        says: [最后一丝血，两边都没动，数了三下一起出的手。, 摇杆松的，赢了。擂主让开半个凳子。]
+        gives: { charm: 0.08, mood: 11 }
+        two: { says: TA 站在后头报招，报得比手快。, close: 1 }
+      - id: tn_arcade_hide
+        act: 听见脚步就躲
+        like: vl_hide
+        sec: 5
+        requires: { maxAge: 17 }
+        says: [蹲在机器后头，老板往前挪了挪凳子，挡住了。, 进来的是送汽水的。一屋子人又站起来。]
+        gives: { mood: 7 }
+      - id: tn_arcade_light
+        act: 在门口看招牌亮
+        like: poster_look
+        sec: 5
+        when: [1050, 1560]
+        says: [红的先亮，绿的后亮，当中那个字一直不亮。, 一明一灭，脸上一会儿红一会儿绿。]
+        gives: { mood: 5 }
+
+  - id: tw_netbar
+    name: 网吧贴满字的玻璃门
+    place: arcade_door
+    at: [70.3, 20.6]
+    spots: [arcade_pc]
+    acts: [net_surf]
+    deeds:
+      - id: tn_netbar_shut
+        act: 看看贴的什么
+        like: poster_look
+        sec: 4
+        requires: { eras: [80, 90] }
+        says: [铺面出租，底下一串电话，撕走了两条。, 玻璃上用肥皂画了个大叉，里头在刷墙。]
+        gives: { mood: 2 }
+      - id: tn_netbar_mail
+        act: 收一封信
+        like: net_surf
+        sec: 6
+        requires: { eras: [0, 10, 20, 30] }
+        need: { money: 1 }
+        again: { rest: 1 }
+        says: [转了很久，出来一行字：没有新邮件。, 一封是广告，一封是老同学，问借走的那本书还在不在。]
+        gives: { money: -1, mind: 0.05, mood: 5 }
+      - id: tn_netbar_look
+        act: 隔着玻璃看屏幕
+        like: window_train
+        sec: 5
+        requires: { eras: [0, 10, 20, 30] }
+        says: [一排后脑勺，耳机线垂到地上。, 屏幕里在下雪，屋里的人穿着背心。]
+        gives: { mood: 4 }
+
+  - id: tw_music
+    name: 琴行的橱窗
+    place: music_shop
+    at: [90.0, 20.9]
+    does: [guitar, piano, huqin, sing]
+    work: [stage, shop]
+    hires: [stage]
+    acts: [learn_music]
+    deeds:
+      - id: tn_music_press
+        act: 趴着看那把红的
+        like: window_train
+        sec: 5
+        says: [价签翻过去放着，看不见。, 玻璃上两只手印、一个鼻子印，擦了又有了。]
+        gives: { mood: 5, xp: { guitar: 2 } }
+      - id: tn_music_try
+        act: 进去试一下音
+        like: guitar
+        sec: 6
+        need: { any: [{ skill: { guitar: 2 } }, { skill: { huqin: 2 } }, { skill: { piano: 2 } }, { stats: { charm: 6 } }] }
+        says: [弹了半首，老板把门口的收音机关小了。, 弦是新的，手指头底下发涩，声音亮。]
+        gives: { charm: 0.07, mood: 8, xp: { guitar: 6 } }
+        best:
+          - { need: { any: [{ skill: { guitar: 6 } }, { skill: { huqin: 6 } }, { skill: { piano: 6 } }] }, says: [一支弹完，门口站了五个人。老板说，你礼拜天来不来。], gives: { charm: 0.12, mood: 13, xp: { guitar: 8 } } }
+        two: { says: 你弹，TA 拿指关节敲柜台，敲的是对的。, close: 2 }
+      - id: tn_music_tune
+        act: 帮着调音
+        like: lens_wipe
+        sec: 6
+        need: { any: [{ skill: { guitar: 4 } }, { skill: { piano: 3 } }, { skill: { huqin: 4 } }, { stats: { mind: 7 } }] }
+        again: { rest: 1 }
+        says: [六把挨个拧过去，第五把的二弦一直往下掉。, 闭着眼听，差一点点。再拧一点点。]
+        gives: { mind: 0.05, mood: 6, money: 1, xp: { guitar: 8 } }
+
+  - id: tw_diner
+    name: 小饭馆门口的鱼缸
+    place: diner
+    at: [76.9, 21.0]
+    does: [cook]
+    work: [chef]
+    hires: [chef]
+    acts: [dine, eat_out, staff_meal, treat]
+    deeds:
+      - id: tn_diner_fish
+        act: 敲敲鱼缸
+        like: candy_weigh
+        sec: 4
+        says: [鱼转过来看了一眼，又转回去了。, 最大那条一直贴着底，昨天也在那儿。]
+        gives: { mood: 4 }
+      - id: tn_diner_menu
+        act: 给菜单改错字
+        like: blackboard
+        sec: 5
+        need: { any: [{ stats: { mind: 5 } }, { skill: { ink: 2 } }, { skill: { read: 4 } }] }
+        again: { rest: 4 }
+        says: [「鱼香肉丝」少写一撇。添上了，老板端出来一碟花生。, 改了两个，第三个老板说就那么写，客人认那个。]
+        gives: { mind: 0.06, hunger: 8, mood: 6, xp: { ink: 4 } }
+      - id: tn_diner_fly
+        act: 占一张靠门的桌
+        like: step_sit
+        sec: 6
+        says: [桌子腿底下垫着半块瓦片，胳膊肘一压就晃。, 隔壁桌在划拳，输的那个一直在笑。]
+        gives: { energy: 4, mood: 5 }
+        two: { says: 要了一碗面，两双筷子。老板多给了一勺汤。, close: 2 }
+
+  - id: tw_junk
+    name: 旧货店门口那一堆
+    place: junk
+    at: [95.9, 19.9]
+    spots: [scrap_scale]
+    does: [read]
+    work: [shop, craft]
+    acts: [pr_scrap, scrap_sell]
+    deeds:
+      - id: tn_junk_dig
+        act: 翻翻最底下
+        like: pr_scrap
+        sec: 6
+        says: [翻出来一个铁皮青蛙，上了弦，还能跳三下。, 一沓旧相片，全是不认识的人在笑。]
+        gives: { mood: 6 }
+        nth:
+          7: { says: 最底下压着一块表，停在十一点四十。老板说，拿走吧。, gives: { mood: 12 } }
+      - id: tn_junk_radio
+        act: 鼓捣旧收音机
+        like: side_fix
+        sec: 7
+        need: { any: [{ skill: { craft: 3 } }, { skill: { factory: 3 } }, { stats: { mind: 6 } }] }
+        again: { rest: 2 }
+        says: [拍了一下，响了。再拍一下，换台了。, 换了一根线，里头先是沙沙的，后来是一个人在唱。]
+        gives: { mind: 0.09, mood: 8, money: 2, xp: { craft: 8 } }
+      - id: tn_junk_chair
+        act: 试坐一把破转椅
+        like: bus_disc
+        sec: 5
+        says: [转到第三圈，自己往下沉了一截。, 弹簧从当中顶出来，换了半边坐。]
+        gives: { mood: 6 }
+        two: { says: 一个坐，一个推，从店门口出去，又推回来了。, close: 1 }
+
+  - id: tw_rank
+    name: 墙上那张红榜
+    place: key_school
+    at: [91.3, 27.4]
+    spots: [key_gate]
+    does: [study]
+    acts: [tutor, kid_class, poster_look]
+    deeds:
+      - id: tn_rank_find
+        act: 从后往前找名字
+        like: paper_read
+        sec: 6
+        says: [找到一半，前头的人挪开了，又从头找。, 有个同名的，站着看了一会儿。]
+        gives: { mind: 0.03, mood: 3 }
+        best:
+          - { need: { skill: { study: 6 } }, says: [不用找，第二排头一个。旁边有人念出来了。], gives: { charm: 0.07, mood: 12 } }
+      - id: tn_rank_corner
+        act: 把翘起来的角按平
+        like: poster_look
+        sec: 4
+        says: [按下去，翘起来，吐口唾沫又按下去。, 浆子还没干，手指头上留了一点红。]
+        gives: { mood: 4 }
+      - id: tn_rank_teach
+        act: 给人讲一道题
+        like: side_tutor
+        sec: 7
+        need: { any: [{ skill: { study: 4 } }, { skill: { teach: 2 } }, { stats: { mind: 7 } }] }
+        says: [蹲在马路牙子上，拿石子在地上画了个图。, 讲完了，问懂没懂，点头点得太快。又讲了一遍。]
+        gives: { mind: 0.06, charm: 0.07, mood: 7, xp: { study: 6 } }
+
+  - id: tw_bus_sch
+    name: 学校街的公交站牌
+    place: school
+    at: [58.0, 54.9]
+    spots: [bus_hood]
+    does: [read]
+    work: [haul]
+    acts: [bus_look, chat]
+    deeds:
+      - id: tn_bsch_peer
+        act: 探头看车来没来
+        like: board_read
+        sec: 4
+        says: [来了一辆，不是这路。, 一站的人一起往外探，又一起缩回来。]
+        gives: { mood: 2 }
+      - id: tn_bsch_names
+        act: 背一遍站名
+        like: paper_read
+        sec: 6
+        says: [背到第七站卡住了，抬头偷看了一眼。, 倒着背也背下来了，终点站念得最响。]
+        gives: { mind: 0.06, mood: 4, xp: { haul: 3 } }
+      - id: tn_bsch_kerb
+        act: 在站台沿上蹦
+        like: hopscotch
+        sec: 5
+        says: [蹦到头，转身再蹦回来。车还没来。, 一只脚在上头，一只脚在下头，走成了一高一低。]
+        gives: { body: 0.05, mood: 5, energy: -2 }
+        two: { says: 比谁先让车来。猜拳，输的那个说的是对的。, close: 1 }
+
+  - id: tw_metro_sch
+    name: 东大街的地铁口
+    place: key_school
+    at: [96.5, 26.1]
+    does: [guitar, sing, huqin]
+    acts: [wait_sit]
+    deeds:
+      - id: tn_msch_wind
+        act: 站在口上吹风
+        like: fire_warm
+        sec: 5
+        requires: { eras: [80, 90, 10, 20, 30] }
+        says: [风先上来，声音后上来，车最后才到。, 冬天底下是暖的，夏天底下是凉的。]
+        gives: { mood: 5, energy: 3 }
+      - id: tn_msch_steps
+        act: 数台阶
+        like: star_count
+        sec: 6
+        requires: { eras: [80, 90, 10, 20, 30] }
+        says: [下去五十二，上来五十三。, 数到三十几，有人问路，忘了。]
+        gives: { body: 0.05, mind: 0.03, mood: 4, energy: -2 }
+        two: { says: 你从上头数，TA 从底下数，在当中碰上了。, close: 1 }
+      - id: tn_msch_fence
+        act: 扒铁皮缝往里看
+        like: photo_window
+        sec: 5
+        requires: { eras: [0] }
+        says: [台阶下头黑着，堆着水泥袋子。, 铁皮上写着两年以后见，有人在后头画了个问号。]
+        gives: { mood: 4 }
+      - id: tn_msch_busk
+        act: 帮卖唱的收钱
+        like: carry_bags
+        sec: 6
+        when: [1020, 1500]
+        says: [琴盒里多是硬币，倒出来哗啦一声。, 下来一趟车，人一多，歌也换了一首快的。]
+        gives: { charm: 0.05, mood: 6, xp: { guitar: 3 } }
+
+  # ======================== 小洋楼：再填满一点 ========================
+  - id: tw_ferry
+    name: 渡船的售票亭
+    place: jetty
+    at: [-59.9, -20.6]
+    does: [photo, read]
+    work: [haul]
+    acts: [ship_watch]
+    deeds:
+      - id: tn_ferry_bell
+        act: 敲一下开船的钟
+        like: knock
+        sec: 3
+        again: { rest: 1 }
+        says: [当的一声，对岸有人抬了头。, 卖票的说，早了十分钟，船上的人都坐下了。]
+        gives: { mood: 7 }
+      - id: tn_ferry_rope
+        act: 帮着接缆绳
+        like: haul_crate
+        sec: 6
+        need: { any: [{ stats: { body: 5 } }, { skill: { haul: 2 } }, { skill: { swim: 3 } }] }
+        says: [绳子湿的，比看着沉，绕了两圈才拴住。, 船靠过来，轻轻顶了一下，脚底下跟着一晃。]
+        gives: { body: 0.09, charm: 0.03, mood: 6, energy: -4 }
+      - id: tn_ferry_stub
+        act: 捡票根
+        like: bloom_look
+        sec: 4
+        says: [三张，粉的，号码连着。, 背面有人算过账，加错了。]
+        gives: { mood: 3 }
+        two: { says: 捡着两张连号的，一人收了一张。, close: 2 }
+
+  - id: tw_bank_bench
+    name: 河沿的长椅
+    place: bank_s
+    at: [-16.6, -21.0]
+    does: [read, guitar, visit, photo]
+    acts: [rail_talk, wait_sit]
+    deeds:
+      - id: tn_bbench_home
+        act: 找对岸自家的灯
+        like: rail_talk
+        sec: 6
+        when: [1110, 1620]
+        says: [从槐树那盏往右数，第三个窗户。, 找着了，亮着。看着它灭了。]
+        gives: { mood: 7 }
+        two: { says: 两个人指的不是同一扇窗户，都说自己那扇对。, close: 2 }
+      - id: tn_bbench_feed
+        act: 掰馒头喂水鸟
+        like: feed_chicken
+        sec: 6
+        says: [扔出去一块，水面上打起来了。, 有一只不抢，等在最边上，专给了它一块。]
+        gives: { mood: 6 }
+      - id: tn_bbench_back
+        act: 看椅背上的字
+        like: paper_read
+        sec: 4
+        says: [漆刷过三遍，字还凹在底下，摸得出来。, 两个姓，当中一个心，年份是十几年前。]
+        gives: { mood: 5 }
+        nth:
+          4: { says: 这回带了钥匙，在边上添了一横，没写完，有人来了。, gives: { mood: 8 } }
+
+  - id: tw_bookcart
+    name: 书店门口的旧书车
+    place: bookstore
+    at: [-25.3, -33.9]
+    does: [read]
+    work: [shop]
+    acts: [picture_book, read_store]
+    deeds:
+      - id: tn_bcart_blind
+        act: 闭着眼抽一本
+        like: borrow_book
+        sec: 5
+        says: [养猪的。翻了翻，还挺有意思。, 缺了最后三页，凶手是谁不知道。, 一本外文的，当中夹着一张电影票。]
+        gives: { mind: 0.05, mood: 6, xp: { read: 5 } }
+      - id: tn_bcart_sort
+        act: 按高矮排一排
+        like: class_help
+        sec: 7
+        says: [排齐了，来个人抽走当中一本，全歪了。, 老板说，你怎么把三国拆到两头去了。]
+        gives: { mind: 0.04, mood: 4, xp: { shop: 4 } }
+      - id: tn_bcart_sign
+        act: 在扉页上写句话
+        like: letter
+        sec: 6
+        need: { any: [{ skill: { ink: 2 } }, { skill: { read: 4 } }] }
+        again: { rest: 7 }
+        says: [写了一句，又放回车上。下个月再来看，没了。, 字写得比平时小，落款写的是今天的天气。]
+        gives: { mind: 0.06, mood: 8, xp: { ink: 4 } }
+
+  - id: tw_leafpile
+    name: 路边一堆梧桐叶
+    place: villa_road
+    at: [-51.0, -40.9]
+    does: [photo]
+    deeds:
+      - id: tn_leaf_jump
+        act: 跳进叶子堆
+        like: sand_slide
+        sec: 4
+        seasons: [autumn]
+        says: [底下是空的，一直陷到膝盖。, 出来的时候，领子里有三片。]
+        gives: { mood: 9, energy: -2 }
+        two: { says: 一起跳的，叶子飞起来，一时谁也看不见谁。, close: 2 }
+      - id: tn_leaf_big
+        act: 找最大的一片
+        like: bloom_look
+        sec: 5
+        seasons: [summer, autumn]
+        says: [比脸大，举着走了半条街。, 找着一片更大的，上一片舍不得扔。]
+        gives: { mood: 5 }
+      - id: tn_leaf_ball
+        act: 踩带毛的球
+        like: play_alley
+        sec: 4
+        says: [噗的一声，冒一股黄烟。, 一脚一个，踩出去十来米，打了三个喷嚏。]
+        gives: { mood: 5 }
+      - id: tn_leaf_trunk
+        act: 揭一块树皮比形状
+        like: toy_look
+        sec: 4
+        says: [这块像鞋底，那块像一只没耳朵的狗。, 揭下来的地方是嫩绿的，摸着发凉。]
+        gives: { mood: 4, mind: 0.02 }
+
+  - id: tw_yflamp
+    name: 梧桐路的铸铁路灯
+    place: villa_road
+    at: [-38.0, -34.6]
+    does: [read, guitar, chess]
+    deeds:
+      - id: tn_yflamp_wait
+        act: 等它亮
+        like: beacon_turn
+        sec: 7
+        when: [1050, 1170]
+        says: [先闪两下，再亮。这条街的灯从西往东，一盏追一盏。, 说好亮了就走，亮了又站了一会儿。]
+        gives: { mood: 7 }
+        two: { says: 影子一下出来了，两个，挨着。, close: 2 }
+      - id: tn_yflamp_shadow
+        act: 拿手做影子
+        like: puppet_try
+        sec: 5
+        when: [1110, 1680]
+        says: [做了一只狗，狗叫了。是真有一只狗。, 兔子耳朵长，往前走一步，长到对面墙上去了。]
+        gives: { mood: 6 }
+        best:
+          - { need: { stats: { charm: 6 } }, says: [一只鸟从地上飞到墙上，旁边坐着的小孩不哭了。], gives: { charm: 0.08, mood: 10 } }
+      - id: tn_yflamp_spin
+        act: 抓着杆子转一圈
+        like: bus_disc
+        sec: 3
+        says: [转回来，手心里一股铁味儿。, 越转越矮，坐地上了。]
+        gives: { mood: 5 }
+
+  - id: tw_bus_yf
+    name: 梧桐路的公交站牌
+    place: villa_road
+    at: [-54.0, -41.4]
+    work: [haul]
+    acts: [bus_look]
+    deeds:
+      - id: tn_byf_coin
+        act: 换零钱
+        like: candy_weigh
+        sec: 4
+        says: [问了三个人，第三个给换了，多给了一分。, 一张整的换了一把，兜往下坠着。]
+        gives: { mood: 3, charm: 0.03 }
+      - id: tn_byf_help
+        act: 帮人抬童车上车
+        like: carry_bags
+        sec: 5
+        need: { any: [{ stats: { body: 4 } }, { stats: { charm: 6 } }] }
+        says: [抬上去了，车里的小孩一直盯着看。, 轮子卡在车门上，司机也下来搭了把手。]
+        gives: { body: 0.05, charm: 0.06, mood: 6, energy: -2 }
+      - id: tn_byf_miss
+        act: 放过一辆不坐
+        like: wait_sit
+        sec: 6
+        says: [司机看了一眼，关门走了。树底下又静了。, 下一辆还得二十分钟，正好。]
+        gives: { energy: 4, mood: 5 }
+        two: { says: 走了三辆，话还没说完。, close: 2 }
+
+  - id: tw_swing
+    name: 花园里的秋千
+    place: villa_garden
+    at: [-50.6, -56.0]
+    spots: [villa_bench]
+    does: [sing, read]
+    acts: [swing_sit]
+    deeds:
+      - id: tn_swing_high
+        act: 荡到最高
+        like: swing_sit
+        sec: 6
+        says: [最高的那一下，看得见墙外头的钟楼。, 绳子一松一紧，肚子跟着往上提。]
+        gives: { mood: 8 }
+        two: { says: 你推 TA 二十下，TA 推你十九下，还欠一下。, close: 2 }
+      - id: tn_swing_leap
+        act: 荡着跳下来
+        like: hopscotch
+        sec: 5
+        need: { stats: { body: 4.5 } }
+        says: [落在草皮上，往前抢了两步，站住了。, 飞出去的时候喊了一声，落地的时候忘了喊的什么。]
+        gives: { body: 0.09, mood: 8, energy: -3 }
+      - id: tn_swing_twist
+        act: 拧紧了松开
+        like: bus_disc
+        sec: 5
+        says: [转得花园成了一圈绿，停下来还在转。, 下来走了两步，撞树上了。]
+        gives: { mood: 6 }
+
+  - id: tw_ivy
+    name: 背街墙上的爬山虎
+    place: back_lane
+    at: [-64.9, -49.5]
+    does: [grow, paint, photo]
+    deeds:
+      - id: tn_ivy_peek
+        act: 拨开找门牌
+        like: vl_hide
+        sec: 5
+        says: [底下是块蓝铁牌，白字掉得剩一半。, 拨开一层，还有一层，里头有个鸟窝。]
+        gives: { mood: 5, mind: 0.02 }
+      - id: tn_ivy_race
+        act: 记下它爬到哪儿
+        like: blackboard
+        sec: 5
+        seasons: [spring, summer]
+        again: { rest: 2 }
+        says: [用粉笔在叶子尖上头画了一道，下回来看。, 上回那道已经埋到叶子底下了。]
+        gives: { mind: 0.04, mood: 5, xp: { grow: 4 } }
+      - id: tn_ivy_red
+        act: 摘片红的夹书里
+        like: flowers
+        sec: 4
+        seasons: [autumn]
+        says: [挑了一片没虫眼的，夹在今天看的那一页。, 整面墙都是红的，摘一片看不出来。]
+        gives: { mood: 7 }
+        two: { says: 一根梗上两片叶子，掰开，一人一片。, close: 2 }
+      - id: tn_ivy_vine
+        act: 敲掉枯藤上的冰
+        like: knock
+        sec: 4
+        seasons: [winter]
+        says: [一敲掉一串，叮叮当当落了一地。, 藤子是枯的，掰开里头是绿的。]
+        gives: { mood: 5 }
+
+  - id: tw_catbowl
+    name: 墙洞边上的猫碗
+    place: hole
+    at: [-65.2, -55.2]
+    does: [visit]
+    acts: [beacon_cat]
+    deeds:
+      - id: tn_cbowl_fill
+        act: 添一碗水
+        like: wash
+        sec: 4
+        says: [放下就退开三步，墙头上露出两只耳朵。, 碗底还压着谁放的半条小鱼。]
+        gives: { mood: 5 }
+        nth:
+          6: { says: 这回没等人退开，先出来一只，后头跟着三只小的。, gives: { mood: 13 } }
+      - id: tn_cbowl_name
+        act: 给它们起名字
+        like: letter
+        sec: 5
+        again: { rest: 5 }
+        says: [黑的叫煤球，花的也叫煤球，都答应。, 拿粉笔写在墙上，写了四个，来了五只。]
+        gives: { mood: 7 }
+        two: { says: 名字起不到一块儿去，一只猫有两个名字。, close: 1 }
+      - id: tn_cbowl_sit
+        act: 蹲着不动
+        like: wait_sit
+        sec: 7
+        says: [腿麻了，猫从脚面上走过去了。, 它看着这边，这边看着它，谁也没眨眼。]
+        gives: { energy: 3, mood: 6 }
+
+  # ======================== 市中心：影院、百货、钟楼、图书馆、饭店 ========================
+  - id: tw_ticket
+    name: 电影院的售票窗口
+    place: cinema_door
+    at: [6.2, -47.5]
+    spots: [cinema_ticket, cinema_steps]
+    work: [shop]
+    hires: [shop]
+    acts: [film, vl_film]
+    deeds:
+      - id: tn_ticket_queue
+        act: 替人排一会儿队
+        like: wait_sit
+        sec: 7
+        says: [前头剩三个人，正主端着两根冰棍回来了。, 站了二十分钟，知道了五个人的家里事。]
+        gives: { charm: 0.05, mood: 4, money: 1 }
+      - id: tn_ticket_left
+        act: 问有没有退票
+        like: chat
+        sec: 5
+        when: [1020, 1380]
+        need: { any: [{ stats: { charm: 5 } }, { money: 3 }, { talent: [koi] }] }
+        says: [有两张，一张头排，一张最后一排。, 开演前三分钟，窗口里递出来一张，说快进去。]
+        gives: { charm: 0.05, mood: 9 }
+        two: { says: 两张不挨着。进去以后，有人换了座。, close: 3 }
+      - id: tn_ticket_hole
+        act: 看窗口里的人数钱
+        like: candy_weigh
+        sec: 4
+        says: [手指头蘸一下海绵，一沓钱哗地过去了。, 数错了，叹口气，从头来。]
+        gives: { mood: 4, mind: 0.02 }
+
+  - id: tw_poster
+    name: 手绘的大海报
+    place: cinema_door
+    at: [14.8, -47.5]
+    spots: [cinema_poster]
+    does: [paint, photo]
+    work: [art]
+    hires: [art]
+    acts: [poster_look]
+    deeds:
+      - id: tn_poster_nose
+        act: 退远了看鼻子
+        like: poster_look
+        sec: 5
+        says: [近了是一团颜料，退到马路当中才是一张脸。, 左边眼睛比右边大一点，越看越是。]
+        gives: { mind: 0.03, mood: 5, xp: { paint: 3 } }
+      - id: tn_poster_brush
+        act: 上架子补两笔
+        like: paint
+        sec: 7
+        need: { any: [{ skill: { paint: 4 } }, { skill: { art: 2 } }] }
+        again: { rest: 2 }
+        says: [补的是头发，没人看得出来，自己知道是哪一绺。, 离得太近，画的是什么看不见，只管把红的涂满。]
+        gives: { charm: 0.06, mood: 11, money: 2, xp: { paint: 10 } }
+        two: { says: TA 在马路对过指挥，左一点，再左一点。, close: 2 }
+      - id: tn_poster_pose
+        act: 学海报上的样子
+        like: photo_take
+        sec: 4
+        says: [下巴抬起来，眼睛看远处。远处来了一辆车。, 路过的人也停下来，学了一个，不像。]
+        gives: { charm: 0.04, mood: 6 }
+        two: { says: 一人学一个，学完了谁也不敢看谁。, close: 1 }
+
+  - id: tw_cinestep
+    name: 电影院的大台阶
+    place: cinema_door
+    at: [9.6, -46.6]
+    spots: [cinema_steps]
+    does: [guitar, sing, dance]
+    acts: [step_sit, chat]
+    ways: [mu_sg_stall]
+    deeds:
+      - id: tn_cstep_out
+        act: 听散场的说结局
+        like: listen
+        sec: 5
+        says: [一个说死了，一个说没死，吵到车站去了。, 出来的人都眯着眼，像刚睡醒。]
+        gives: { mood: 5 }
+      - id: tn_cstep_game
+        act: 猜拳上台阶
+        like: hopscotch
+        sec: 6
+        says: [赢了上一级，输了站着。上到顶，又下来重来。, 十五级，上了二十分钟。]
+        gives: { body: 0.05, mood: 6 }
+        two: { says: TA 在最上头，你在最底下，隔着十五级喊石头剪子布。, close: 2 }
+      - id: tn_cstep_line
+        act: 念一句台词
+        like: perform
+        sec: 5
+        need: { any: [{ stats: { charm: 6 } }, { skill: { sing: 4 } }] }
+        says: [念完了，台阶底下有人接了下一句。, 声音撞在对面楼上又回来了，比原来像。]
+        gives: { charm: 0.09, mood: 9 }
+
+  - id: tw_clock
+    name: 钟楼底下的小门
+    place: clock_sq
+    at: [-22.3, -56.6]
+    spots: [square_ground]
+    does: [photo]
+    work: [craft]
+    acts: [fence_watch]
+    deeds:
+      - id: tn_clock_set
+        act: 对一对表
+        like: board_read
+        sec: 4
+        says: [差两分钟。是钟慢，还是表快，没人知道。, 等到秒针走到顶上，按下去。]
+        gives: { mood: 4 }
+      - id: tn_clock_strike
+        act: 捂着耳朵等整点
+        like: listen
+        sec: 6
+        says: [当的一下，鸽子全飞起来了。, 数着敲了几下，跟自己想的差一下。]
+        gives: { mood: 6 }
+        two: { says: 你捂 TA 的耳朵，TA 捂你的，听见的都是手心里的声音。, close: 3 }
+      - id: tn_clock_up
+        act: 上去给钟上弦
+        like: wall_climb
+        sec: 8
+        need: { any: [{ skill: { craft: 5 } }, { skill: { factory: 5 } }, { stats: { body: 7 } }] }
+        again: { rest: 7 }
+        says: [一百一十二级。摇把比胳膊粗，摇了六十圈。, 从钟盘后头往外看，全城的字都是反的。]
+        gives: { body: 0.1, mind: 0.08, mood: 14, energy: -6, xp: { craft: 8 } }
+
+  - id: tw_doves
+    name: 空地上的一群鸽子
+    place: clock_sq
+    at: [-14.5, -54.0]
+    does: [photo, run]
+    acts: [grandkid_park]
+    deeds:
+      - id: tn_doves_run
+        act: 冲过去
+        like: laps
+        sec: 4
+        says: [哗一下全起来了，转了一圈，又落在刚才那儿。, 就一只没飞，歪着头看人。]
+        gives: { body: 0.04, mood: 7, energy: -2 }
+        two: { says: 两头往当中冲，鸽子上去了，人撞上了。, close: 2 }
+      - id: tn_doves_hand
+        act: 伸手等一只
+        like: feed_chicken
+        sec: 7
+        says: [手举酸了，落下来一只，爪子是凉的。, 来了一只，吃完了，又在手心里啄了两下。]
+        gives: { mood: 8 }
+      - id: tn_doves_count
+        act: 找带脚环的那只
+        like: star_count
+        sec: 6
+        says: [有一只脚上套着红圈，是谁家走丢的。, 刚找着，它们换了一回位置。]
+        gives: { mind: 0.04, mood: 4 }
+
+  - id: tw_square
+    name: 空地当中的方砖
+    place: clock_sq
+    at: [-12.0, -61.0]
+    spots: [square_ground]
+    does: [dance, ink, badminton, pingpong, visit]
+    acts: [square_dance, ground_write, learn_taiji, learn_brush]
+    deeds:
+      - id: tn_square_brush
+        act: 借大笔写一个字
+        like: ground_write
+        sec: 6
+        says: [写完最后一笔，头一笔已经干了。, 写了个永，旁边的老人说，下头再长一点。]
+        gives: { mind: 0.05, mood: 6, xp: { ink: 5 } }
+        best:
+          - { need: { skill: { ink: 6 } }, says: [一行写完，没有人踩过去，都绕着走。], gives: { charm: 0.1, mood: 12, xp: { ink: 8 } } }
+      - id: tn_square_follow
+        act: 站最后一排跟着跳
+        like: square_dance
+        sec: 7
+        when: [1110, 1320]
+        says: [一个转身，成了第一排。, 前头的阿姨胳膊一伸，正好比划给后头看。]
+        gives: { body: 0.06, mood: 7, energy: -3, xp: { dance: 5 } }
+        two: { says: 转错了方向，正好跟 TA 脸对脸。, close: 1 }
+      - id: tn_square_skate
+        act: 踩着滑轮转两圈
+        like: skate
+        sec: 6
+        need: { stats: { body: 5 } }
+        says: [一圈下来会拐弯了，不会停，抱住了路灯。, 轮子压过砖缝，哒哒哒哒，像一列小火车。]
+        gives: { body: 0.09, mood: 8, energy: -4 }
+
+  - id: tw_libstep
+    name: 图书馆的大木门
+    place: lib_steps
+    at: [-8.0, -69.9]
+    spots: [lib_step, lib_cards, lib_seat, lib_seat_b, lib_papers]
+    does: [read, study]
+    work: [news, teach, office]
+    hires: [teach]
+    acts: [borrow_book, lib_read, paper_read, learn_english, side_translate]
+    deeds:
+      - id: tn_lib_push
+        act: 轻轻推开看一眼
+        like: knock
+        sec: 4
+        says: [门轴吱的一声，一屋子人抬头，又低下去。, 里头的灯是绿的，一人一盏。]
+        gives: { mood: 4, mind: 0.03 }
+      - id: tn_lib_seat
+        act: 给人占个座
+        like: borrow_book
+        sec: 5
+        says: [放下一本书、一支笔。回来的时候，书挪了半尺。, 靠窗的没了，靠暖气的还有一个。]
+        gives: { mood: 5 }
+        two: { says: 两个座挨着，当中摆一本书，谁也没翻开。, close: 2 }
+      - id: tn_lib_card
+        act: 找柜子里的老卡片
+        like: lab_note
+        sec: 7
+        need: { any: [{ skill: { read: 5 } }, { skill: { study: 4 } }, { stats: { mind: 6.5 } }] }
+        says: [最里头那格，墨水是紫的，编号是手写的。, 一个书名，查无此书。卡片后头有人写：在我这儿。]
+        gives: { mind: 0.1, mood: 9, xp: { read: 8 } }
+
+  - id: tw_bookbox
+    name: 门口的还书箱
+    place: lib_steps
+    at: [-11.6, -69.9]
+    does: [read]
+    deeds:
+      - id: tn_bbox_drop
+        act: 听书掉下去
+        like: lamp_float
+        sec: 3
+        says: [咚。今天还的人不多。, 噗的一声，底下是满的。]
+        gives: { mood: 4 }
+      - id: tn_bbox_wet
+        act: 晾淋湿的书
+        like: wash
+        sec: 7
+        requires: { sky: [rain] }
+        says: [一页一页掀开，当中夹上报纸。, 晾干了，厚了一倍，合不上了。]
+        gives: { mind: 0.05, charm: 0.05, mood: 5, xp: { read: 5 } }
+      - id: tn_bbox_note
+        act: 在书里留个问题
+        like: letter
+        sec: 5
+        again: { rest: 4 }
+        says: [写在借书条背后：第九十页那个人后来呢。, 上回那条有人答了，答得比问的长。]
+        gives: { mind: 0.05, mood: 8 }
+
+  - id: tw_backdoor
+    name: 影院后门的铁梯子
+    place: back_st
+    at: [11.5, -64.6]
+    does: [sing, huqin, guitar]
+    acts: [pr_sneak]
+    deeds:
+      - id: tn_bdoor_ear
+        act: 贴着铁门听戏
+        like: listen
+        sec: 6
+        says: [先是雷声，再是哭声，再是一片笑。, 只听得见低音，咚，咚，咚，震得牙酸。]
+        gives: { mood: 6 }
+        two: { says: 一边一只耳朵，听完编了一个，比真的长。, close: 2 }
+      - id: tn_bdoor_frame
+        act: 捡剪下来的胶片
+        like: bloom_look
+        sec: 5
+        again: { rest: 1 }
+        says: [举起来对着太阳，是半张脸。, 一小格，里头的人正要回头。]
+        gives: { mood: 7, xp: { photo: 3 } }
+      - id: tn_bdoor_reel
+        act: 帮着抬片盒
+        like: haul_crate
+        sec: 6
+        need: { any: [{ stats: { body: 5 } }, { skill: { haul: 2 } }] }
+        says: [六大盒，铁的，楼梯窄，倒着往上走。, 放映员说，抬了这个，今天随便看。]
+        gives: { body: 0.09, mood: 8, energy: -5 }
+
+  - id: tw_wonton
+    name: 后街的馄饨挑子
+    place: back_st
+    at: [3.5, -67.6]
+    does: [cook, visit]
+    work: [chef, shop]
+    hires: [chef]
+    acts: [night_snack, dine, night_market]
+    deeds:
+      - id: tn_wonton_wrap
+        act: 帮着包几个
+        like: cook
+        sec: 6
+        says: [包了五个，下锅散了三个。, 手指头一捏一个，捏到后来，像样了。]
+        gives: { mind: 0.03, mood: 6, xp: { cook: 6 } }
+        best:
+          - { need: { skill: { cook: 5 } }, says: [一分钟十八个。摊主把自己那根竹片子递过来了。], gives: { charm: 0.06, mood: 9, money: 2, xp: { cook: 8 } } }
+      - id: tn_wonton_steam
+        act: 摘了眼镜站汽里
+        like: fire_warm
+        sec: 4
+        seasons: [autumn, winter]
+        says: [脸上是热的，后脑勺是凉的。, 什么都看不见，闻得见虾皮。]
+        gives: { mood: 5, energy: 3 }
+      - id: tn_wonton_late
+        act: 等最后一锅
+        like: night_snack
+        sec: 7
+        when: [1320, 1740]
+        need: { money: 2 }
+        says: [皮子剩得多，馅剩得少，给了满满一碗。, 散了场的人都走了，炉子还红着。]
+        gives: { money: -2, hunger: 22, mood: 7 }
+        two: { says: 一碗，两把勺。最后一个推来推去，凉了。, close: 3 }
+
+  - id: tw_rinkdoor
+    name: 旱冰场的侧门
+    place: back_st
+    at: [19.1, -55.0]
+    spots: [rink_counter, rink_rail]
+    does: [dance]
+    acts: [skate, rink_watch]
+    deeds:
+      - id: tn_rink_lace
+        act: 帮人系冰鞋带
+        like: side_fix
+        sec: 5
+        says: [勒得太紧，站起来哎哟了一声。, 左脚三十八，右脚三十九，都说合适。]
+        gives: { charm: 0.05, mood: 4 }
+      - id: tn_rink_bass
+        act: 听里头的鼓点
+        like: listen
+        sec: 5
+        when: [840, 1500]
+        says: [一首快的，一首慢的。慢的时候，轮子声少了一半。, 门一开，光转出来，在墙上跑了一圈。]
+        gives: { mood: 6, xp: { dance: 3 } }
+      - id: tn_rink_back
+        act: 倒着滑一圈
+        like: skate
+        sec: 7
+        need: { any: [{ stats: { body: 6 } }, { skill: { dance: 4 } }] }
+        says: [看不见后头，只看见别人往两边让。, 滑到第二圈，场边有人开始数圈。]
+        gives: { body: 0.1, charm: 0.08, mood: 12, energy: -5 }
+        two: { says: 你倒着，TA 正着，手拉着手，不用看路。, close: 3 }
+
+  - id: tw_bigwindow
+    name: 百货大楼的橱窗
+    place: store_front
+    at: [30.6, -46.7]
+    spots: [store_window, store_mannequin]
+    does: [photo, paint]
+    work: [art, shop]
+    hires: [art, shop]
+    acts: [window_shop, window_train]
+    deeds:
+      - id: tn_window_still
+        act: 跟假人比谁不动
+        like: photo_take
+        sec: 6
+        says: [输了。它一点没动。, 里头的人在换衣裳，假人光着胳膊，挺不好意思。]
+        gives: { mood: 7 }
+        two: { says: 两个人站在玻璃前头不动，路过的人真当是一对假人。, close: 2 }
+      - id: tn_window_fit
+        act: 对着玻璃试个身
+        like: cloth_look
+        sec: 4
+        says: [站准了地方，那件大衣正好穿在影子身上。, 往左半步，戴上了那顶帽子。]
+        gives: { charm: 0.03, mood: 6 }
+      - id: tn_window_dress
+        act: 帮着布置橱窗
+        like: paint
+        sec: 8
+        need: { any: [{ skill: { paint: 5 } }, { skill: { art: 3 } }, { stats: { charm: 7 } }] }
+        again: { rest: 5 }
+        says: [棉花铺成雪，当中放一盏小灯。天黑以后，有人停下来看。, 袜子脱了踩进去，别的都好，就是痒。]
+        gives: { charm: 0.1, mood: 13, money: 3, xp: { paint: 8 } }
+        mark: "这一回的橱窗是 {me} 摆的"
+
+  - id: tw_bigdoor
+    name: 百货大楼的正门
+    place: store_front
+    at: [37.0, -46.6]
+    spots: [store_cloth, store_toy, store_bench, store_candy, store_bar, store_table]
+    work: [shop, office]
+    hires: [shop, office]
+    acts: [cloth_look, toy_look, toy_buy, candy_weigh, ice_cream, soda_share]
+    deeds:
+      - id: tn_bdoor_warm
+        act: 站棉门帘里头
+        like: fire_warm
+        sec: 4
+        seasons: [winter]
+        says: [两层帘子当中是一小块热地方，谁进来都哆嗦一下。, 帘子一掀，进来一股雪味儿。]
+        gives: { energy: 4, mood: 5 }
+      - id: tn_bdoor_wire
+        act: 看头顶上跑的夹子
+        like: toy_look
+        sec: 5
+        requires: { eras: [80, 90] }
+        says: [钱夹上去，嗖一下到收款台，再嗖一下回来。, 两个夹子迎面过去，差一点就碰上。]
+        gives: { mood: 7 }
+      - id: tn_bdoor_lift
+        act: 坐电梯上去又下来
+        like: wheel_ride
+        sec: 6
+        says: [开电梯的问几楼，说顶楼。到了顶楼，说一楼。, 门关上那一下，耳朵里堵了。]
+        gives: { mood: 7 }
+        two: { says: 就两个人，谁也没按，灯一直停在一。, close: 2 }
+      - id: tn_bdoor_lost
+        act: 领走丢的小孩找人
+        like: gk_pickup
+        sec: 7
+        need: { any: [{ stats: { charm: 5 } }, { minAge: 18 }] }
+        again: { rest: 3 }
+        says: [一路走一路问，问到糖果柜台，不哭了。, 广播里念了三遍，那边跑过来一个人，鞋都掉了一只。]
+        gives: { charm: 0.09, mood: 9 }
+
+  - id: tw_metro_zx
+    name: 百货门口的地铁口
+    place: store_front
+    at: [46.0, -45.2]
+    does: [guitar, sing, huqin]
+    acts: [wait_sit]
+    deeds:
+      - id: tn_mzx_meet
+        act: 约在老地方等
+        like: wait_sit
+        sec: 7
+        says: [一趟车上来一拨人，一拨一拨地看。, 来早了一刻钟，绕着牌子走了四圈。]
+        gives: { mood: 5 }
+        two: { says: 一个在东口等，一个在西口等。等了半个钟头。, close: 2 }
+      - id: tn_mzx_stairs
+        act: 替人拎箱子下去
+        like: carry_bags
+        sec: 6
+        need: { stats: { body: 4.5 } }
+        requires: { eras: [80, 90, 10, 20, 30] }
+        says: [箱子里叮叮当当，说是给闺女带的碗。, 拎到底下，人家非塞过来一个橘子。]
+        gives: { body: 0.07, charm: 0.05, hunger: 3, mood: 6, energy: -3 }
+      - id: tn_mzx_map
+        act: 给外地人指路
+        like: chat
+        sec: 5
+        need: { any: [{ stats: { mind: 4.5 } }, { skill: { haul: 2 } }] }
+        says: [说了三遍，最后领着走过去了。, 在手心里画了个图，人家照着手心走的。]
+        gives: { charm: 0.06, mood: 6 }
+      - id: tn_mzx_shut
+        act: 看铁皮上的招贴
+        like: poster_look
+        sec: 4
+        requires: { eras: [0] }
+        says: [停运两个字贴得正，底下搬家的、修锁的贴得歪。, 有人在围挡上开了扇小窗，正对着台阶。]
+        gives: { mood: 3 }
+
+  - id: tw_mall
+    name: 商场那一块地
+    place: store_front
+    at: [48.0, -35.3]
+    spots: [mall_floor, mall_food, mall_room]
+    work: [shop]
+    acts: [window_shop, milk_tea, mall_clerk]
+    deeds:
+      - id: tn_mall_lot
+        act: 看围挡里的荒地
+        like: fence_watch
+        sec: 4
+        requires: { eras: [80, 90] }
+        says: [草比人高，当中有人种了一垄葱。, 木板上有个洞，洞里有一只眼睛。]
+        gives: { mood: 5 }
+      - id: tn_mall_kite
+        act: 在荒地放会儿炮
+        like: play_river
+        sec: 6
+        requires: { eras: [80, 90] }
+        seasons: [winter]
+        says: [扣个铁罐子，蹦起来两层楼高。, 捻子烧完了，没响。谁也不敢过去。]
+        gives: { mood: 9 }
+        two: { says: 你点，TA 捂着两个人的耳朵。, close: 2 }
+      - id: tn_mall_up
+        act: 反着走扶梯
+        like: laps
+        sec: 5
+        requires: { eras: [0, 10, 20, 30] }
+        need: { stats: { body: 4 } }
+        says: [走了半天，还在第三级。, 冲上去了，保安在上头等着。]
+        gives: { body: 0.06, mood: 7, energy: -3 }
+      - id: tn_mall_cool
+        act: 进去蹭会儿凉
+        like: wait_sit
+        sec: 6
+        requires: { eras: [0, 10, 20, 30] }
+        seasons: [summer]
+        says: [一进门，汗一下就干了。, 从一楼逛到五楼，什么也没买，凉快够了。]
+        gives: { energy: 7, mood: 5 }
+      - id: tn_mall_photo
+        act: 挤进大头贴机子
+        like: photo_take
+        sec: 6
+        requires: { eras: [0, 10, 20, 30] }
+        need: { money: 2 }
+        again: { rest: 2 }
+        says: [倒数三下，闭眼了。再来一张，又闭了。, 出来一长条，剪了半天，边上都是齿。]
+        gives: { money: -2, mood: 8 }
+        two: { says: 机子里头窄，脸挨着脸，帘子底下露着四只脚。, close: 3 }
+
+  - id: tw_hoteldoor
+    name: 河口饭店的台阶
+    place: hotel_door
+    at: [24.0, -23.5]
+    spots: [hotel_steps, hotel_table_a, hotel_table_b]
+    does: [piano, dance]
+    work: [chef, stage, office]
+    hires: [chef, stage]
+    acts: [feast, dine_west, banquet, wedding_watch, treat, side_feast]
+    deeds:
+      - id: tn_hotel_mat
+        act: 在地毯上走一趟
+        like: lane_stroll
+        sec: 4
+        says: [红的，软的，走到头，门童把门拉开了。只好进去。, 脚底下没声音，自己先不自在。]
+        gives: { charm: 0.03, mood: 6 }
+      - id: tn_hotel_candy
+        act: 接一把喜糖
+        like: candy_weigh
+        sec: 4
+        when: [600, 840]
+        again: { rest: 2 }
+        says: [不认识新郎，也说了一句恭喜。, 剥开一块，两个人都说自己那块甜。]
+        gives: { hunger: 2, mood: 8 }
+        two: { says: 新娘往外扔花，TA 往前走了一步，你也往前走了一步。, close: 2 }
+      - id: tn_hotel_serve
+        act: 端一道大菜上去
+        like: tea_runner
+        sec: 7
+        need: { any: [{ skill: { chef: 3 } }, { stats: { body: 5.5 } }, { stats: { charm: 6 } }] }
+        says: [一条鱼，头尾都出了盘子，走一步晃一下。, 报菜名报得响，一桌子人都停了筷子。]
+        gives: { body: 0.06, charm: 0.07, money: 3, mood: 7, energy: -4, xp: { chef: 6 } }
+
+  - id: tw_hotelback
+    name: 饭店后厨的小窗
+    place: hotel_door
+    at: [34.1, -29.0]
+    spots: [hotel_sink, hotel_corner]
+    does: [cook]
+    work: [chef]
+    acts: [dish_wash, staff_meal]
+    deeds:
+      - id: tn_hback_smell
+        act: 闻着猜菜名
+        like: listen
+        sec: 4
+        says: [糖醋的，肯定是糖醋的。出来一看，是炸酱。, 葱姜蒜先响，后头才是肉。]
+        gives: { mood: 5, xp: { cook: 3 } }
+        best:
+          - { need: { skill: { cook: 4 } }, says: [连放了几勺糖都说对了。窗户里伸出来一双筷子，让尝一口。], gives: { hunger: 6, mood: 9, xp: { cook: 6 } } }
+      - id: tn_hback_squeeze
+        act: 跟送菜的错身
+        like: lane_stroll
+        sec: 4
+        says: [贴着墙吸一口气，一筐螃蟹从鼻子底下过去了。, 两边都往左让，又都往右让。]
+        gives: { mood: 5 }
+      - id: tn_hback_ice
+        act: 坐冰块上凉快
+        like: wait_sit
+        sec: 6
+        seasons: [summer]
+        says: [垫着麻袋，坐一会儿还行，坐久了起不来。, 敲下来一小块，含着，说话都是漏风的。]
+        gives: { energy: 6, mood: 7 }
+
+  - id: tw_rail_e
+    name: 饭店外头的石墩子
+    place: bank_e
+    at: [32.0, -18.8]
+    spots: [river_rail]
+    does: [run, photo, guitar, sing, paint]
+    acts: [rail_talk, sketch]
+    deeds:
+      - id: tn_rail_e_jump
+        act: 一个一个跳过去
+        like: hopscotch
+        sec: 6
+        says: [跳到第六个，没站住，从旁边走过去了。, 十一个墩子，一个没落。]
+        gives: { body: 0.07, mood: 6, energy: -3 }
+        two: { says: 隔一个跳一个，你踩单的，TA 踩双的。, close: 1 }
+      - id: tn_rail_e_wave
+        act: 冲船上招手
+        like: ship_watch
+        sec: 4
+        says: [船上的人也招，招到看不见为止。, 拉了一声笛，不知道是不是给这边的。]
+        gives: { mood: 6 }
+      - id: tn_rail_e_neon
+        act: 看霓虹灯掉水里
+        like: lamp_watch
+        sec: 7
+        when: [1140, 1680]
+        says: [饭店两个字在水里是倒的，来一条船，碎了，又长好。, 红一阵绿一阵，鱼也跟着换颜色。]
+        gives: { mood: 8 }
+        two: { says: 水里也有两个人，肩膀挨着。, close: 3 }
+
+  - id: tw_bus_zx
+    name: 百货大楼的公交站
+    place: store_front
+    at: [30.0, -37.9]
+    spots: [bus_hood]
+    does: [visit]
+    work: [haul]
+    hires: [haul]
+    acts: [bus_look, chat, night_cab]
+    deeds:
+      - id: tn_bzx_push
+        act: 帮着把人推上车
+        like: haul_crate
+        sec: 4
+        when: [1020, 1170]
+        says: [最后一个，连包带人，门关上了，包带夹在外头。, 推上去三个，掉下来一只鞋。]
+        gives: { body: 0.05, mood: 6, energy: -3 }
+      - id: tn_bzx_top
+        act: 抢上层头一排
+        like: bus_look
+        sec: 7
+        requires: { eras: [0, 10, 20, 30] }
+        says: [树枝擦着玻璃过去，缩了一下脖子。, 满街的头顶，有一个戴着跟这儿一样的帽子。]
+        gives: { mood: 8 }
+        two: { says: 一人一边把着栏杆，假装是两个人在开。, close: 2 }
+      - id: tn_bzx_wheel
+        act: 跟司机聊两句
+        like: chat
+        sec: 5
+        need: { any: [{ skill: { haul: 1 } }, { stats: { charm: 4.5 } }] }
+        says: [说这条线跑了二十年，哪个坑在哪儿，屁股知道。, 说冬天头一班，车上一个人没有，也得报站。]
+        gives: { mind: 0.04, charm: 0.04, mood: 5, xp: { haul: 5 } }
 
 
 # ---------- 街坊这会儿在哪样东西跟前 ----------

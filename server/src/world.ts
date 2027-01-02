@@ -333,6 +333,7 @@ function worldStartDay(s: LifeState, c: Content) {
   var kidAges: number[] = [];
   for (var ki = 0; ki < ROLES.length; ki++) { var ka0 = kidAgeFor(s, ROLES[ki]); if (ka0 !== null) kidAges.push(ka0); }
   var together: EligibleCtx = { bond: s.bond, alone: false, kidAges: kidAges, works: s.works, past: workPast(s) };
+  var heldBoth: string | null = null;
   var suits: ((e: LifeEvent) => boolean) | null = null, meetBoth: ((e: LifeEvent) => boolean) | null = null;
   if (persons.qing.alive && persons.mei.alive) {
     var both = persons.qing.flags.concat(persons.mei.flags);
@@ -346,13 +347,16 @@ function worldStartDay(s: LifeState, c: Content) {
     var mirrors = c.events.filter(function (e) { return e.kind === "mirror" && !e.duo && !e.treat && tandemLoose(e) && (!e.talk || e.talk === "agree") && meetBoth!(e); });
     // 运气好的两个人，命运准备的事也多一点
     var luck = (persons.qing.stats.luck + persons.mei.stats.luck) / 2 - 5;
-    if (mirrors.length > 0 && lifeRand(s) < (t.stage === "childhood" ? 0.6 : 0.45) + luck * c.rules.daily.luckFate) {
+    heldBoth = dayResume(s, c, "both", meetBoth); // 前几天排不下、挪过来的（breath.ts）
+    if (heldBoth) fate.mirror = heldBoth;
+    else if (mirrors.length > 0 && lifeRand(s) < (t.stage === "childhood" ? 0.6 : 0.45) + luck * c.rules.daily.luckFate) {
       fate.mirror = lifePickWeighted(s, mirrors, function (e) { return e.weight * againWeight(did, e.id) * (e.talk ? TALK_BOOST : 1) * promiseBoost(s, c, e.id) * sealedBoost(s, c, e.id); })!.id; // 拉了钩的那几件更容易来（promise.ts），上一世有没拆的字也是（sealed.ts）；都没有乘的是 1
     }
   }
   // 一辈子只演一回的双人戏（duo.ts）：到了岁数、今天又没有关口，就是今天
   // 「一二三」一个年纪保底一件（talk.ts），排在双人戏后头
   if (!msDue && !kidGate) fate.mirror = duoToday(s, c, t, seen) || (meetBoth && tandemToday(s, c, t, seen, meetBoth)) || fate.mirror;
+  if (heldBoth && fate.mirror !== heldBoth) dayLater(s, "both", heldBoth); // 让给了一辈子一回的，再往后挪一天
   var side = suits && !msDue && !kidGate ? talkToday(s, c, t, seen, suits) : null; // 多出来的一件：一人半句、猜拳定（talk.ts）
   if (side) fate.side = side;
   for (var j = 0; j < ROLES.length; j++) {
@@ -376,13 +380,16 @@ function worldStartDay(s: LifeState, c: Content) {
     // 六十岁以后五年才一个日子：只剩一个人的日子也不空着，每天必有一件
     var lone = t.stage === "old" && ctx.alone;
     var chance = lone ? 1 : focusSolo(c, persons[role]);
-    if (solos.length > 0 && lifeRand(s) < chance) {
+    var kept = dayResume(s, c, role, mayMeet); // 前几天排不下、挪过来的
+    if (kept) fate[role] = kept;
+    else if (solos.length > 0 && lifeRand(s) < chance) {
       var pick = lifePickWeighted(s, solos, function (e) { return againWeight(did, e.id) * e.weight * (breathBacks(c, e) ? BREATH_BACK : 1); })!; // 收从前那一笔的先来（breath.ts）
       // 满的日子，抽到的不一定留（breath.ts）。六十岁以后不减：五年才一个日子，减了那几件就一辈子轮不到
       if (t.stage === "old" || breathKeep(s, c, msDue, fate, role, pick)) fate[role] = pick.id;
     }
     // 街坊朋友的事（folk.ts）：不多挤。谁都碰得上、也没下文的小事换成它；今天本来空着的，也来
     var held = fate[role] ? lifeFindEvent(c, fate[role]!) : null;
+    if (kept) continue;
     if (held ? !(held.requires.flags || []).length && !breathLeads(held) : breathCrowd(s, msDue, fate, role) <= FOLK_ROOM + (t.stage === "childhood" ? 1 : 0)) fate[role] = folkToday(s, c, role, mayMeet, !!held) || fate[role];
   }
 
@@ -1772,6 +1779,7 @@ function worldOpening(s: LifeState, c: Content, out: WorldTick): boolean {
 function worldFate(s: LifeState, c: Content, online: { [R in Role]: boolean }, out: WorldTick, cueOnly: boolean): boolean {
   var w = s.world!;
   var roles = worldAliveRoles(s);
+  dayShelve(s, c); // 一天有个头：放不下的挪到后几天（breath.ts）
   // 一世的头一天只有头一回见面这一件（worldOpening），随机的事从第二天起再来
   // 刚过完一件的，也先歇口气（breath.ts）：两个人的事歇得短，一个人的小事歇得长
   var calm = s.turn === 0 || breathHold(s, true);
@@ -1833,14 +1841,14 @@ function worldFate(s: LifeState, c: Content, online: { [R in Role]: boolean }, o
     return true;
   }
   // 家里安排的（treat.ts）：两个人都闲着，车就来
-  var treat = cueOnly || calm ? null : treatNow(s, c, online);
+  var treat = cueOnly || calm || !dayFits(s, c, roles, DAY_RANK.eve) ? null : treatNow(s, c, online);
   if (treat) {
     w.event = treat;
     out.started = w.event;
     return true;
   }
   // 一人半句、猜拳定（talk.ts）：两个人碰在一处、手上都没事
-  var side = cueOnly || calm ? null : talkNow(s, c, online);
+  var side = cueOnly || calm || !dayFits(s, c, roles, DAY_RANK.eve) ? null : talkNow(s, c, online);
   if (side) {
     w.event = side;
     out.started = w.event;
@@ -1850,7 +1858,7 @@ function worldFate(s: LifeState, c: Content, online: { [R in Role]: boolean }, o
   for (var ar = 0; ar < roles.length && w.fate.arc && !cueOnly && !calm; ar++) {
     var arole = roles[ar];
     var aid = w.fate.arc[arole];
-    if (!aid || w.done.indexOf(aid) >= 0 || !worldIdle(w.actors[arole])) continue;
+    if (!aid || w.done.indexOf(aid) >= 0 || !worldIdle(w.actors[arole]) || !dayFits(s, c, [arole], DAY_RANK.eve)) continue;
     var aev = lifeFindEvent(c, aid);
     if (!arcNow(aev, w.slot) || !arcStill(s, arole, aev)) continue;
     w.event = { eventId: aid, kind: "solo", roles: [arole], choices: {}, shadow: [] };

@@ -88,16 +88,22 @@ function cueToday(s: LifeState, c: Content, role: Role | null): number {
 }
 
 function cueRoom(s: LifeState, c: Content, role: Role | null): boolean {
-  if (s.turn === 0) return false;
+  if (s.turn === 0 || !dayFits(s, c, role ? [role] : worldAliveRoles(s), DAY_RANK.cue)) return false; // 今天满了，或者剩下的位子要留给排好的那几件（breath.ts）
   if (role) return cueToday(s, c, role) < 1;
   var st = lifeTimeAt(s.turn).stage;
   return cueToday(s, c, null) < (st === "middle" || st === "old" ? CUE_PAIR_LATE : CUE_PAIR);
 }
 
-/** 细的在前，一样细的照文件里的先后 */
+/** 有没有下文：选了会留下标记（埋了盒子、起了外号），往后几十年认它 */
+function cueLeads(ev: LifeEvent): boolean {
+  var same = ev.resonance || {};
+  return breathLeads(ev) || Object.keys(same).some(function (k) { return ((same[k] as { flags?: string[] }).flags || []).length > 0; });
+}
+
+/** 有下文的在前（玩一下就完的小事多了，不能把它们挤得一辈子轮不到），再是写得细的，一样细的照文件里的先后 */
 function cueSort(list: LifeEvent[]): LifeEvent[] {
-  return list.map(function (e, i) { return { e: e, i: i, n: cueFine(e.requires as CueNeed) + cueFine(e.cue!.need) }; })
-    .sort(function (a, b) { return b.n - a.n || a.i - b.i; }).map(function (x) { return x.e; });
+  return list.map(function (e, i) { return { e: e, i: i, n: cueFine(e.requires as CueNeed) + cueFine(e.cue!.need), up: cueLeads(e) ? 1 : 0 }; })
+    .sort(function (a, b) { return b.up - a.up || b.n - a.n || a.i - b.i; }).map(function (x) { return x.e; });
 }
 
 /** 在这个地点、这一段，这一位（两个人的传 null）碰得上哪一件 */
@@ -169,6 +175,12 @@ function cueHintsWork(s: LifeState, c: Content): CueHint[] {
     var list = cueSort(lifeIndex(c).cues.filter(function (e) {
       return e.kind === (r ? "solo" : "mirror") && w.done.indexOf(e.id) < 0 && (!e.when || e.when[1] > SLOTS[w.slot][0]) && cueOpen(s, c, e, r, seen);
     }));
+    // 露得出来的就那么几件：有下文的照旧在前，别的天天换着露，不然排在后头的一辈子不露面
+    var lead = list.filter(cueLeads), rest = list.filter(function (e) { return !cueLeads(e); }), turn: { [id: string]: number } = {};
+    rest.forEach(function (e) { turn[e.id] = treatHash(s, e.id + s.turn); });
+    var of: { [g: string]: string } = {}; // 同一件事的几种写法，还是写得细的那种
+    rest = rest.filter(function (e) { var g = e.cue!.group; if (!g) return true; if (of[g]) return false; of[g] = e.id; return true; });
+    list = lead.concat(rest.sort(function (x, y) { return turn[x.id] - turn[y.id]; }));
     for (var j = 0; j < list.length; j++) {
       var e = list[j], g = e.cue!.group;
       if (g && groups[g]) continue;

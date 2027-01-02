@@ -14,6 +14,7 @@ function life(seed = 23, sync = 0) {
   G("lifeConfirm")(s, C, "qing", { qing: "小满", mei: "阿宁" });
   G("lifeConfirm")(s, C, "mei", { qing: "小满", mei: "阿宁" });
   s.world.fate = { mirror: null, qing: null, mei: null };
+  s.world.done = C.events.filter((e) => e.cue).map((e) => e.id); // 走到哪儿都可能先碰上由头，这儿只看「一二三」
   s.bond.sync = sync;
   return s;
 }

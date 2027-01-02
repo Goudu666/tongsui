@@ -304,6 +304,7 @@ function pair(age = 8) {
   pal.auto = true;
   s.world.slot = 3; s.world.minute = 930;
   s.world.dutyDone = { qing: true, mei: true };
+  s.world.done = C.events.filter((e) => e.cue).map((e) => e.id); // 今天清闲会先往有由头的地方走，这儿只看岔口
   s.persons.qing.needs = { hunger: 90, energy: 90, mood: 80, clean: 90 };
   const play = G("palSpots")(s, C, "mei", (a) => a.together && !a.stats.mind && !a.duty && !a.quick && !a.puppet && !a.money).find((o) => !C.map.zones.find((z) => z.id === o.spot.zone).owner);
   assert.ok(play, "找得到一件能搭伴、不长心智的事");
@@ -382,6 +383,7 @@ function pair(age = 8) {
   life.turn = turnAtAge(8);
   G("worldStartDay")(life, C);
   life.world.fate = { mirror: null, qing: null, mei: null };
+  life.world.done = C.events.filter((e) => e.cue).map((e) => e.id); // 家门口也有由头（cu_stair_post）：牌摆着的时候谁也不定心思，这儿只看定不定
   for (let i = 0; i < 12 * TICK; i++) r.loop();
   assert.equal(r.life().persons[theirs].focus, undefined, "你没定，TA 也没有");
   r.loop([r.msg(me, OP.FOCUS, { id: "study" })]);

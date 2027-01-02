@@ -1,5 +1,5 @@
 {
- "version": "f0668235bc76",
+ "version": "597af1582fdc",
  "drama": {
   "recall": {
    "letter": {
@@ -17200,6 +17200,2156 @@
    "catches": []
   },
   {
+   "id": "cu_shop_change",
+   "kind": "solo",
+   "stage": "childhood",
+   "seasons": [],
+   "weight": 1,
+   "where": "shop",
+   "when": [
+    480,
+    1320
+   ],
+   "hint": null,
+   "requires": {
+    "minAge": 7,
+    "maxAge": 11
+   },
+   "title": "多了一毛",
+   "text": "买完酱油，找回来的钱多了一毛。老板正跟人下棋，头也没抬。",
+   "options": [
+    {
+     "id": "back",
+     "text": "还回去",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5,
+       "mind": 0.2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "「考你呢。」说完他那匹马就让人吃了。"
+    },
+    {
+     "id": "hush",
+     "text": "先不说",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5,
+       "charm": 0.1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "走到门口，他说：「下回买醋，扣一毛。」"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "cue": {
+    "at": [
+     "shop"
+    ],
+    "act": "数数找的钱",
+    "look": {
+     "see": "老板一边下棋一边收钱"
+    },
+    "need": {
+     "any": [
+      {
+       "stats": {
+        "mind": 2.8
+       }
+      },
+      {
+       "stats": {
+        "luck": 5.5
+       }
+      }
+     ]
+    },
+    "lack": "钱攥在手里，还没算明白该找几毛。"
+   },
+   "catches": []
+  },
+  {
+   "id": "cu_call_number",
+   "kind": "solo",
+   "stage": "childhood",
+   "seasons": [],
+   "weight": 1,
+   "where": "breakfast",
+   "when": [
+    390,
+    570
+   ],
+   "hint": null,
+   "requires": {
+    "minAge": 7,
+    "maxAge": 11
+   },
+   "title": "到你喊号",
+   "text": "早点铺挤满了，老板娘腾不出手，让你站凳子上喊号。一把竹牌，次序是乱的。",
+   "options": [
+    {
+     "id": "order",
+     "text": "按顺序喊",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6,
+       "mind": 0.2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "喊到十七，没人应。十七号在你自己兜里。"
+    },
+    {
+     "id": "loud",
+     "text": "谁嗓门大给谁",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6,
+       "charm": 0.2,
+       "hunger": 8
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "一屋子都喊起来了。老板娘给你一个鸡蛋，让你下来。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "cue": {
+    "at": [
+     "breakfast"
+    ],
+    "act": "帮着喊号",
+    "look": {
+     "hear": "有人问，到几号了"
+    },
+    "need": {
+     "any": [
+      {
+       "stats": {
+        "charm": 2.8
+       }
+      },
+      {
+       "with": "near"
+      }
+     ]
+    },
+    "lack": "人太多了，得嗓门大点，或者有人给你壮胆。"
+   },
+   "catches": []
+  },
+  {
+   "id": "cu_chalk_box",
+   "kind": "solo",
+   "stage": "childhood",
+   "seasons": [],
+   "weight": 1,
+   "where": "classroom",
+   "when": [
+    720,
+    1110
+   ],
+   "hint": null,
+   "requires": {
+    "minAge": 7,
+    "maxAge": 11
+   },
+   "title": "粉笔头",
+   "text": "轮到你值日。黑板擦完了，还剩半盒粉笔头，老师说归你处理。",
+   "options": [
+    {
+     "id": "dragon",
+     "text": "在讲台底下画龙",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "xp": {
+       "paint": 6
+      }
+     },
+     "after": "第二天老师蹲下捡东西，蹲了很久，没说话。"
+    },
+    {
+     "id": "sort",
+     "text": "按颜色排好",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5,
+       "mind": 0.2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "排完少一根红的，在你自己耳朵上。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "cue": {
+    "at": [
+     "classroom"
+    ],
+    "act": "收粉笔头",
+    "look": {
+     "see": "讲台上剩了一盒粉笔头"
+    },
+    "need": {
+     "any": [
+      {
+       "stats": {
+        "mind": 2.8
+       }
+      },
+      {
+       "skill": {
+        "paint": 1
+       }
+      }
+     ]
+    },
+    "lack": "老师说，今天的字写完了，才能动粉笔。"
+   },
+   "catches": []
+  },
+  {
+   "id": "cu_bike_pump",
+   "kind": "solo",
+   "stage": "childhood",
+   "seasons": [],
+   "weight": 1,
+   "where": "bikeshop",
+   "when": [
+    480,
+    1110
+   ],
+   "hint": null,
+   "requires": {
+    "minAge": 7,
+    "maxAge": 11
+   },
+   "title": "打满为止",
+   "text": "师傅说，谁能把这条胎打满，墙上那排铃铛随便按。",
+   "options": [
+    {
+     "id": "jump",
+     "text": "跳起来往下压",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6,
+       "body": 0.3,
+       "energy": -5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "压下去了，人也挂在上头了。铃铛按了个遍。"
+    },
+    {
+     "id": "count",
+     "text": "一下一下数着打",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5,
+       "body": 0.3,
+       "energy": -6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "数到四十，满了。一回头，又推来三辆。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "cue": {
+    "at": [
+     "bikeshop"
+    ],
+    "act": "打打气",
+    "look": {
+     "see": "打气筒立在门口，比你矮不了多少"
+    },
+    "need": {
+     "any": [
+      {
+       "stats": {
+        "body": 2.8
+       }
+      },
+      {
+       "with": "near"
+      }
+     ]
+    },
+    "lack": "压不动。再长点劲，或者再来一个人。"
+   },
+   "catches": []
+  },
+  {
+   "id": "cu_cat_toll",
+   "kind": "solo",
+   "stage": "childhood",
+   "seasons": [],
+   "weight": 1,
+   "where": "alley",
+   "when": [
+    480,
+    1110
+   ],
+   "hint": null,
+   "requires": {
+    "minAge": 6,
+    "maxAge": 11
+   },
+   "title": "此路不通",
+   "text": "路当中趴着只胖猫，骑车的都绕着它走。它抬头看你，没有让的意思。",
+   "options": [
+    {
+     "id": "lie",
+     "text": "趴下跟它平着看",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6,
+       "charm": 0.2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "它把尾巴挪开了，身子没动。这就算让了。"
+    },
+    {
+     "id": "round",
+     "text": "贴着墙根绕",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5,
+       "body": 0.1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "绕到一半，它伸了一下爪子，勾走你一根鞋带。"
+    },
+    {
+     "id": "fish",
+     "text": "给条小鱼干",
+     "need": {
+      "money": 1
+     },
+     "tags": [
+      "gentle"
+     ],
+     "cost": 1,
+     "effects": {
+      "self": {
+       "mood": 7
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "吃完它走了。第二天那儿趴着三只。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "cue": {
+    "at": [
+     "alley",
+     "yard_lane",
+     "compound_yard"
+    ],
+    "act": "跟猫借道",
+    "look": {
+     "see": "一只胖猫横在路当中"
+    },
+    "need": {
+     "any": [
+      {
+       "stats": {
+        "charm": 2.5
+       }
+      },
+      {
+       "money": 2
+      }
+     ]
+    },
+    "lack": "它看了看你的手，空的。会哄的，或者带点吃的来。"
+   },
+   "catches": []
+  },
+  {
+   "id": "cu_gym_lead",
+   "kind": "solo",
+   "stage": "childhood",
+   "seasons": [],
+   "weight": 1,
+   "where": "yard",
+   "when": [
+    480,
+    930
+   ],
+   "hint": null,
+   "requires": {
+    "minAge": 8,
+    "maxAge": 11
+   },
+   "title": "站到台上",
+   "text": "领操的崴了脚，体育老师一指，指到了你。底下站着八百多人。",
+   "options": [
+    {
+     "id": "proper",
+     "text": "照平常的做",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6,
+       "body": 0.2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "第四节做反了。底下八百多人，都反了。"
+    },
+    {
+     "id": "slow",
+     "text": "慢慢做",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mood": 7,
+       "charm": 0.2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "做到打了上课铃。头一节是算术，没人怪你。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "cue": {
+    "at": [
+     "yard"
+    ],
+    "act": "上台领操",
+    "look": {
+     "hear": "大喇叭里说，预备"
+    },
+    "need": {
+     "any": [
+      {
+       "stats": {
+        "body": 3
+       }
+      },
+      {
+       "stats": {
+        "charm": 3
+       }
+      }
+     ]
+    },
+    "lack": "体育老师说，先把第四节做对了再上台。"
+   },
+   "catches": []
+  },
+  {
+   "id": "cu_pigeon_tally",
+   "kind": "solo",
+   "stage": "childhood",
+   "seasons": [],
+   "weight": 1,
+   "where": "roof",
+   "when": [
+    930,
+    1110
+   ],
+   "hint": null,
+   "requires": {
+    "minAge": 7,
+    "maxAge": 11
+   },
+   "title": "数不对数",
+   "text": "养鸽子的让你帮着数一遍，数对了给根羽毛。鸽子不肯站着等你。",
+   "options": [
+    {
+     "id": "each",
+     "text": "一只一只数",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5,
+       "mind": 0.2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "数了三遍，三个数。他说他数了十年，也是。"
+    },
+    {
+     "id": "wing",
+     "text": "数翅膀再除以二",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6,
+       "mind": 0.3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "多出来半只。他一找，真有一只缩在后头。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "cue": {
+    "at": [
+     "roof"
+    ],
+    "act": "帮着数鸽子",
+    "look": {
+     "hear": "有人数到十九，又从头数"
+    },
+    "need": {
+     "any": [
+      {
+       "stats": {
+        "mind": 2.8
+       }
+      },
+      {
+       "stats": {
+        "luck": 5.5
+       }
+      }
+     ]
+    },
+    "lack": "它们老换地方。得数得快，或者蒙得准。"
+   },
+   "catches": []
+  },
+  {
+   "id": "cu_barber_back",
+   "kind": "solo",
+   "stage": "childhood",
+   "seasons": [],
+   "weight": 1,
+   "where": "lane_barber",
+   "when": [
+    480,
+    1110
+   ],
+   "hint": null,
+   "requires": {
+    "minAge": 7,
+    "maxAge": 12
+   },
+   "title": "后头齐不齐",
+   "text": "师傅出去倒水，围着布的大爷小声问你：「你给看看，后头齐不齐？」",
+   "options": [
+    {
+     "id": "no",
+     "text": "说不齐",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5,
+       "mind": 0.1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "「我就说吧！」师傅端着盆，又给剪了一遍。"
+    },
+    {
+     "id": "yes",
+     "text": "说可齐了",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6,
+       "charm": 0.2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "大爷高高兴兴走了。师傅看着你，没憋住。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "cue": {
+    "at": [
+     "lane_barber"
+    ],
+    "act": "看看后脑勺",
+    "look": {
+     "see": "一个大爷围着布，扭着脖子"
+    },
+    "need": {
+     "any": [
+      {
+       "stats": {
+        "charm": 2.8
+       }
+      },
+      {
+       "money": 3
+      }
+     ]
+    },
+    "lack": "大人说话，你插不上嘴。来剃头的才有凳子坐。"
+   },
+   "catches": []
+  },
+  {
+   "id": "cu_photo_dummy",
+   "kind": "solo",
+   "stage": "childhood",
+   "seasons": [],
+   "weight": 1,
+   "where": "lane_photo",
+   "when": [
+    480,
+    1110
+   ],
+   "hint": null,
+   "requires": {
+    "minAge": 7,
+    "maxAge": 12
+   },
+   "title": "样品",
+   "text": "照相馆换了新灯，缺个人坐着试。照相的说，不收钱，也不给相片。",
+   "options": [
+    {
+     "id": "still",
+     "text": "一动不动",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5,
+       "charm": 0.2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "相片进了橱窗，底下写着：样品，非卖。"
+    },
+    {
+     "id": "face",
+     "text": "灯一亮就做鬼脸",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 7
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "橱窗里十二张鬼脸，那个月生意特别好。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "cue": {
+    "at": [
+     "lane_photo"
+    ],
+    "act": "坐那儿试灯",
+    "look": {
+     "see": "照相馆的灯一明一灭"
+    },
+    "need": {
+     "any": [
+      {
+       "stats": {
+        "charm": 2.5
+       }
+      },
+      {
+       "stats": {
+        "body": 2.8
+       }
+      }
+     ]
+    },
+    "lack": "照相的说，坐得住的，或者会笑的，才行。"
+   },
+   "catches": []
+  },
+  {
+   "id": "cu_stair_post",
+   "kind": "solo",
+   "stage": "childhood",
+   "seasons": [],
+   "weight": 1,
+   "where": "hallway",
+   "when": [
+    930,
+    1200
+   ],
+   "hint": null,
+   "requires": {
+    "minAge": 7,
+    "maxAge": 11
+   },
+   "title": "捎句话",
+   "text": "有人让你给隔壁捎句话：「晚上别再炒辣子了。」",
+   "options": [
+    {
+     "id": "exact",
+     "text": "原样捎到",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5,
+       "body": 0.2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "隔壁也有话要捎回来。你来回跑了六趟。"
+    },
+    {
+     "id": "sweet",
+     "text": "改成「您家菜真香」",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 7,
+       "charm": 0.3
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     },
+     "after": "晚上两家端着碗，坐到一块儿去了。"
+    }
+   ],
+   "resonance": null,
+   "dissonance": null,
+   "cue": {
+    "at": [
+     "hallway",
+     "tongzi_hall",
+     "yard_court"
+    ],
+    "act": "帮着捎话",
+    "look": {
+     "hear": "有人喊，谁给带个话"
+    },
+    "need": {
+     "any": [
+      {
+       "stats": {
+        "charm": 2.8
+       }
+      },
+      {
+       "stats": {
+        "mind": 3
+       }
+      }
+     ]
+    },
+    "lack": "话太长了，你记到一半。嘴甜的，记性好的都行。"
+   },
+   "catches": []
+  },
+  {
+   "id": "cu_cup_phone",
+   "kind": "mirror",
+   "stage": "childhood",
+   "seasons": [],
+   "weight": 1,
+   "where": "alley",
+   "when": [
+    930,
+    1200
+   ],
+   "hint": null,
+   "requires": {
+    "minAge": 7,
+    "maxAge": 11
+   },
+   "title": "纸杯电话",
+   "text": "两个纸杯，一根棉线，拉直了就通。一人一头，中间隔着十来步。",
+   "options": [
+    {
+     "id": "secret",
+     "text": "说句悄悄话",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "teacher",
+     "text": "学老师说话",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6,
+       "charm": 0.2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "sing",
+     "text": "唱一句",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": [],
+      "xp": {
+       "sing": 6
+      }
+     }
+    }
+   ],
+   "resonance": {
+    "secret": {
+     "text": "悄悄话太小声，听不见，就大点声。最后一条街都听见了。",
+     "memory": "悄悄话",
+     "bond": {
+      "sync": 4,
+      "close": 1
+     },
+     "flags": []
+    },
+    "teacher": {
+     "text": "两头都是老师，都让对方站起来。就都站着了。",
+     "memory": "两个老师",
+     "bond": {
+      "sync": 4,
+      "close": 1
+     },
+     "flags": []
+    },
+    "sing": {
+     "text": "一头唱一句，另一头接一句。线早断了，没人发现。",
+     "memory": "线断了",
+     "bond": {
+      "sync": 5,
+      "close": 1
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "一个在说，一个也在说。两只杯子都当嘴使，没有当耳朵的。",
+    "bond": {
+     "sync": 1
+    },
+    "flags": []
+   },
+   "cue": {
+    "at": [
+     "alley",
+     "hallway",
+     "yard_lane",
+     "compound_yard",
+     "tongzi_hall"
+    ],
+    "act": "接个电话",
+    "look": {
+     "see": "两个纸杯，当中一根棉线"
+    },
+    "need": {
+     "any": [
+      {
+       "stats": {
+        "mind": 2.8
+       }
+      },
+      {
+       "with": "near"
+      }
+     ]
+    },
+    "lack": "线老是松的。得有个人在那头拽着。"
+   },
+   "catches": []
+  },
+  {
+   "id": "cu_three_legs",
+   "kind": "mirror",
+   "stage": "childhood",
+   "seasons": [],
+   "weight": 1,
+   "where": "yard",
+   "when": [
+    480,
+    1110
+   ],
+   "hint": null,
+   "requires": {
+    "minAge": 7,
+    "maxAge": 11
+   },
+   "title": "两人三足",
+   "text": "绳子绑好了，哨子也含上了。先迈哪条腿，你们俩还没商量。",
+   "options": [
+    {
+     "id": "inner",
+     "text": "先迈绑着的",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5,
+       "body": 0.2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "outer",
+     "text": "先迈外头的",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6,
+       "body": 0.2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "hop",
+     "text": "蹦着走",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6,
+       "body": 0.2,
+       "energy": -5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "inner": {
+     "text": "一步也没错，稳稳当当，倒数第一。",
+     "memory": "一步没错",
+     "bond": {
+      "sync": 5,
+      "close": 1
+     },
+     "flags": []
+    },
+    "outer": {
+     "text": "步子太大，绳子松了也不知道，得了第一。奖状下午又要回去了。",
+     "memory": "半天奖状",
+     "bond": {
+      "sync": 4,
+      "close": 1
+     },
+     "flags": []
+    },
+    "hop": {
+     "text": "蹦过了终点，还在蹦。老师追了半圈，才把绳子解开。",
+     "memory": "还在蹦",
+     "bond": {
+      "sync": 4,
+      "close": 1
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "一个迈里头，一个迈外头。原地转了一圈，裁判说，方向挺好。",
+    "bond": {
+     "sync": 1
+    },
+    "flags": []
+   },
+   "cue": {
+    "at": [
+     "yard"
+    ],
+    "act": "绑上绳子",
+    "look": {
+     "see": "跑道上有几对人摔成一团"
+    },
+    "need": {
+     "any": [
+      {
+       "stats": {
+        "body": 2.8
+       }
+      },
+      {
+       "stats": {
+        "luck": 5.5
+       }
+      }
+     ]
+    },
+    "lack": "老师说，先自己跑稳了，再跟别人绑一块儿。"
+   },
+   "catches": []
+  },
+  {
+   "id": "cu_bean_cup",
+   "kind": "mirror",
+   "stage": "childhood",
+   "seasons": [],
+   "weight": 1,
+   "where": "classroom",
+   "when": [
+    480,
+    930
+   ],
+   "hint": null,
+   "requires": {
+    "minAge": 7,
+    "maxAge": 10
+   },
+   "title": "一杯豆子",
+   "text": "自然课泡豆子，一人一颗。杯子不够，你们俩的泡在了一个里头。",
+   "options": [
+    {
+     "id": "mark",
+     "text": "给自己那颗做记号",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5,
+       "mind": 0.2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "water",
+     "text": "多浇点水",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "bet",
+     "text": "赌哪颗先冒头",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "mark": {
+     "text": "都拿红笔点了一下。这下两颗一模一样了。",
+     "memory": "两颗红点",
+     "bond": {
+      "sync": 4,
+      "close": 1
+     },
+     "flags": []
+    },
+    "water": {
+     "text": "你浇完我浇。两颗豆子漂起来了，在杯子里转圈。",
+     "memory": "漂起来了",
+     "bond": {
+      "sync": 3,
+      "close": 1
+     },
+     "flags": []
+    },
+    "bet": {
+     "text": "都押左边那颗。右边的先冒了头，输了的是两个人，赢了的是老师。",
+     "memory": "都押左边",
+     "bond": {
+      "sync": 4,
+      "close": 1
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "一个要浇水，一个说够了。杯子在两个人手里挪来挪去，豆子晕了。",
+    "bond": {
+     "sync": 1
+    },
+    "flags": []
+   },
+   "cue": {
+    "at": [
+     "classroom"
+    ],
+    "act": "泡豆子",
+    "look": {
+     "see": "窗台上一排泡着豆子的杯子"
+    },
+    "need": {
+     "any": [
+      {
+       "stats": {
+        "mind": 2.5
+       }
+      },
+      {
+       "stats": {
+        "luck": 5
+       }
+      }
+     ]
+    },
+    "lack": "老师说，先把「发芽」两个字写对。"
+   },
+   "catches": []
+  },
+  {
+   "id": "cu_bean_tall",
+   "kind": "mirror",
+   "stage": "childhood",
+   "seasons": [],
+   "weight": 1,
+   "where": "classroom",
+   "when": [
+    480,
+    1110
+   ],
+   "hint": null,
+   "requires": {
+    "minAge": 7,
+    "maxAge": 11,
+    "did": {
+     "cu_bean_cup": 1
+    },
+    "since": {
+     "cu_bean_cup": 1
+    }
+   },
+   "title": "豆子成精",
+   "text": "那杯豆子没人管，顺着窗帘绳爬到了顶，在上头打了个弯，往黑板那边去了。",
+   "options": [
+    {
+     "id": "lead",
+     "text": "给它牵根线",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5,
+       "mind": 0.2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "name",
+     "text": "给它起个名字",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6,
+       "charm": 0.1
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "eat",
+     "text": "问问能不能吃",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "lead": {
+     "text": "一人拽一头，把线拉到了门框上。往后进教室，都得低一低头。",
+     "memory": "低头进教室",
+     "bond": {
+      "sync": 4,
+      "close": 1
+     },
+     "flags": []
+    },
+    "name": {
+     "text": "起了个学名，写进了点名册。老师点到它，全班替它喊到。",
+     "memory": "全班喊到",
+     "bond": {
+      "sync": 5,
+      "close": 1
+     },
+     "flags": []
+    },
+    "eat": {
+     "text": "结了四个豆荚，一人两个。生的，都说好吃，都没咽。",
+     "memory": "都没咽",
+     "bond": {
+      "sync": 4,
+      "close": 1
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "一个刚给它起好名字，一个已经摘了一个下来。",
+    "bond": {
+     "sync": 1
+    },
+    "flags": []
+   },
+   "cue": {
+    "at": [
+     "classroom"
+    ],
+    "act": "看看那杯豆子",
+    "look": {
+     "see": "窗台上有根苗，顶着玻璃"
+    },
+    "need": {
+     "any": [
+      {
+       "stats": {
+        "mind": 2.8
+       }
+      },
+      {
+       "stats": {
+        "body": 2.8
+       }
+      }
+     ]
+    },
+    "lack": "它长得比你高。再长长个儿，或者想个办法。"
+   },
+   "catches": []
+  },
+  {
+   "id": "cu_bridge_echo",
+   "kind": "mirror",
+   "stage": "childhood",
+   "seasons": [],
+   "weight": 1,
+   "where": "river",
+   "when": [
+    720,
+    1110
+   ],
+   "hint": null,
+   "requires": {
+    "minAge": 7,
+    "maxAge": 12
+   },
+   "title": "桥洞说话",
+   "text": "桥洞底下喊一声，能回来一声。你们俩蹲在洞口，谁先喊，还没定。",
+   "options": [
+    {
+     "id": "name",
+     "text": "喊对方的名字",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "ask",
+     "text": "问它吃了吗",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6,
+       "charm": 0.2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "wait",
+     "text": "不喊，光听",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "name": {
+     "text": "两个名字一块儿喊出去，回来的时候掺成了一个，谁也不认识。",
+     "memory": "掺成一个",
+     "bond": {
+      "sync": 5,
+      "close": 1
+     },
+     "flags": []
+    },
+    "ask": {
+     "text": "等了半天没声。后来桥上有人说：「吃了。」",
+     "memory": "桥上说吃了",
+     "bond": {
+      "sync": 4,
+      "close": 1
+     },
+     "flags": []
+    },
+    "wait": {
+     "text": "谁也不喊。洞里先打了个喷嚏，是个钓鱼的。",
+     "memory": "钓鱼的喷嚏",
+     "bond": {
+      "sync": 3,
+      "close": 1
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "一个喊，一个喊「别喊」。回来的那句，听着像吵架。",
+    "bond": {
+     "sync": 1
+    },
+    "flags": []
+   },
+   "cue": {
+    "at": [
+     "river"
+    ],
+    "act": "喊一嗓子",
+    "look": {
+     "hear": "桥洞里有人学你咳嗽"
+    },
+    "need": {
+     "any": [
+      {
+       "stats": {
+        "charm": 2.5
+       }
+      },
+      {
+       "stats": {
+        "body": 2.8
+       }
+      }
+     ]
+    },
+    "lack": "喊了一声，没回来。得再大点声。"
+   },
+   "catches": []
+  },
+  {
+   "id": "cu_train_bet",
+   "kind": "mirror",
+   "stage": "childhood",
+   "seasons": [],
+   "weight": 1,
+   "where": "bridge",
+   "when": [
+    930,
+    1200
+   ],
+   "hint": null,
+   "requires": {
+    "minAge": 7,
+    "maxAge": 12
+   },
+   "title": "单节双节",
+   "text": "货车要过桥了。押单节还是双节，输了的替赢了的背一天书包。",
+   "options": [
+    {
+     "id": "odd",
+     "text": "押单",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "even",
+     "text": "押双",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5,
+       "mind": 0.2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "wave",
+     "text": "光顾着招手",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 7
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "odd": {
+     "text": "数完是双。又数了一遍，还是双。你们决定，车头不算。",
+     "memory": "车头不算",
+     "bond": {
+      "sync": 4,
+      "close": 1
+     },
+     "flags": []
+    },
+    "even": {
+     "text": "都押双，真是双，没有输家。书包换着背了一天，也算。",
+     "memory": "换着背",
+     "bond": {
+      "sync": 4,
+      "close": 1
+     },
+     "flags": []
+    },
+    "wave": {
+     "text": "招到最后一节，车尾有人举起茶缸子，也冲你们晃了晃。",
+     "memory": "举茶缸的",
+     "bond": {
+      "sync": 4,
+      "close": 1
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "一个喊单，一个喊双，喊着喊着，车过完了，谁也没数。",
+    "bond": {
+     "sync": 1
+    },
+    "flags": []
+   },
+   "cue": {
+    "at": [
+     "bridge",
+     "river"
+    ],
+    "act": "赌单双",
+    "look": {
+     "hear": "铁轨嗡嗡地响"
+    },
+    "need": {
+     "any": [
+      {
+       "stats": {
+        "mind": 2.8
+       }
+      },
+      {
+       "stats": {
+        "luck": 5.5
+       }
+      }
+     ]
+    },
+    "lack": "车过得太快，数到十二就乱了。"
+   },
+   "catches": []
+  },
+  {
+   "id": "cu_soda_two",
+   "kind": "mirror",
+   "stage": "childhood",
+   "seasons": [],
+   "weight": 1,
+   "where": "shop",
+   "when": [
+    720,
+    1200
+   ],
+   "hint": null,
+   "requires": {
+    "minAge": 7,
+    "maxAge": 12
+   },
+   "title": "一瓶两个人",
+   "text": "兜里的钱凑起来，够一瓶汽水。老板没问，插了两根吸管。",
+   "options": [
+    {
+     "id": "fast",
+     "text": "使劲吸",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "after",
+     "text": "让 TA 先喝",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "line",
+     "text": "在瓶上画道线",
+     "tags": [
+      "patient"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5,
+       "mind": 0.2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "fast": {
+     "text": "三秒见底。嗝是一块儿打的，老板说，挺齐。",
+     "memory": "挺齐的嗝",
+     "bond": {
+      "sync": 5,
+      "close": 1
+     },
+     "flags": []
+    },
+    "after": {
+     "text": "「你先。」「你先。」让到后来，气跑光了，成了糖水。",
+     "memory": "没气了",
+     "bond": {
+      "sync": 3,
+      "close": 1
+     },
+     "flags": []
+    },
+    "line": {
+     "text": "喝到线，又往下画了一道。画到瓶底，还是一人一半。",
+     "memory": "画到瓶底",
+     "bond": {
+      "sync": 4,
+      "close": 1
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "一个还在让，一个已经喝完了。老板看不下去，又给添了半瓶。",
+    "bond": {
+     "sync": 1
+    },
+    "flags": []
+   },
+   "cue": {
+    "at": [
+     "shop",
+     "store_ice"
+    ],
+    "act": "要一瓶汽水",
+    "look": {
+     "see": "汽水瓶上挂着水珠"
+    },
+    "need": {
+     "any": [
+      {
+       "money": 2
+      },
+      {
+       "stats": {
+        "charm": 3
+       }
+      }
+     ]
+    },
+    "lack": "钱凑不够一瓶。嘴甜的，老板兴许给垫上。"
+   },
+   "catches": []
+  },
+  {
+   "id": "cu_tree_role",
+   "kind": "mirror",
+   "stage": "childhood",
+   "seasons": [],
+   "weight": 1,
+   "where": "yard",
+   "when": [
+    480,
+    1110
+   ],
+   "hint": null,
+   "requires": {
+    "minAge": 7,
+    "maxAge": 10
+   },
+   "title": "缺两棵树",
+   "text": "学校排节目，主角都定了，还缺两棵树。老师说，站着就行，不用说话。",
+   "options": [
+    {
+     "id": "still",
+     "text": "站着不动",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 4,
+       "body": 0.2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "wind",
+     "text": "演刮风",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6,
+       "body": 0.2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "line",
+     "text": "给自己加句词",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6,
+       "charm": 0.2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "still": {
+     "text": "站得太像了。散了场，搬布景的把你们俩也搬下去了。",
+     "memory": "搬下去了",
+     "bond": {
+      "sync": 4,
+      "close": 1
+     },
+     "flags": []
+    },
+    "wind": {
+     "text": "两棵树往一边歪，台下的人也跟着往一边歪。",
+     "memory": "一边歪",
+     "bond": {
+      "sync": 5,
+      "close": 1
+     },
+     "flags": []
+    },
+    "line": {
+     "text": "「我是树。」「我也是。」整场戏，大家就记住这两句。",
+     "memory": "我也是树",
+     "bond": {
+      "sync": 5,
+      "close": 1
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "一棵纹丝不动，一棵刮着大风。老师说，风是绕着走的。",
+    "bond": {
+     "sync": 1
+    },
+    "flags": []
+   },
+   "cue": {
+    "at": [
+     "yard"
+    ],
+    "act": "去演树",
+    "look": {
+     "hear": "老师在喊，还缺两棵树"
+    },
+    "need": {
+     "any": [
+      {
+       "stats": {
+        "charm": 2.5
+       }
+      },
+      {
+       "stats": {
+        "body": 2.5
+       }
+      }
+     ]
+    },
+    "lack": "老师说，能站住十分钟不挠痒痒的才行。"
+   },
+   "catches": []
+  },
+  {
+   "id": "cu_horse_role",
+   "kind": "mirror",
+   "stage": "childhood",
+   "seasons": [],
+   "weight": 1,
+   "where": "yard",
+   "when": [
+    480,
+    1110
+   ],
+   "hint": null,
+   "requires": {
+    "minAge": 8,
+    "maxAge": 12,
+    "did": {
+     "cu_tree_role": 1
+    },
+    "since": {
+     "cu_tree_role": 1
+    }
+   },
+   "title": "一匹马",
+   "text": "老师还记得你们演的树。这回缺一匹马，前腿后腿，一人一半。",
+   "options": [
+    {
+     "id": "front",
+     "text": "抢前腿",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5,
+       "body": 0.2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "hind",
+     "text": "当后腿",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5,
+       "body": 0.3,
+       "energy": -4
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "neigh",
+     "text": "光管叫唤",
+     "tags": [
+      "adventure"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6,
+       "charm": 0.2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "front": {
+     "text": "两个人都是前腿。那匹马立着走完了全场。",
+     "memory": "立着的马",
+     "bond": {
+      "sync": 4,
+      "close": 1
+     },
+     "flags": []
+    },
+    "hind": {
+     "text": "都要当后腿。马是倒着上台的，倒着下去的。",
+     "memory": "倒着的马",
+     "bond": {
+      "sync": 4,
+      "close": 1
+     },
+     "flags": []
+    },
+    "neigh": {
+     "text": "前头叫一声，后头也叫一声。报幕的说，这匹马中气足。",
+     "memory": "中气足",
+     "bond": {
+      "sync": 5,
+      "close": 1
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "前腿往左，后腿往右。走到台中间，成了两匹。",
+    "bond": {
+     "sync": 1
+    },
+    "flags": []
+   },
+   "cue": {
+    "at": [
+     "yard"
+    ],
+    "act": "去演马",
+    "look": {
+     "see": "一张马皮，底下空着四条腿"
+    },
+    "need": {
+     "any": [
+      {
+       "stats": {
+        "body": 2.8
+       }
+      },
+      {
+       "stats": {
+        "charm": 2.8
+       }
+      }
+     ]
+    },
+    "lack": "老师说，马比树累。回去多跑两圈再来。"
+   },
+   "catches": []
+  },
+  {
+   "id": "cu_small_tail",
+   "kind": "mirror",
+   "stage": "childhood",
+   "seasons": [],
+   "weight": 1,
+   "where": "alley",
+   "when": [
+    480,
+    1110
+   ],
+   "hint": null,
+   "requires": {
+    "minAge": 7,
+    "maxAge": 11
+   },
+   "title": "小尾巴",
+   "text": "有个三岁的孩子跟着你们俩，走哪儿跟哪儿，管你们叫「大人」。",
+   "options": [
+    {
+     "id": "grown",
+     "text": "装大人",
+     "tags": [
+      "responsible"
+     ],
+     "effects": {
+      "self": {
+       "mood": 6,
+       "charm": 0.2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "lose",
+     "text": "甩掉他",
+     "tags": [
+      "competitive"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5,
+       "body": 0.2
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    },
+    {
+     "id": "home",
+     "text": "送他回家",
+     "tags": [
+      "gentle"
+     ],
+     "effects": {
+      "self": {
+       "mood": 5
+      },
+      "other": {},
+      "bond": {},
+      "flags": []
+     }
+    }
+   ],
+   "resonance": {
+    "grown": {
+     "text": "背着手走了一路。一个咳嗽，另一个也咳嗽，后头那个也咳嗽。",
+     "memory": "三声咳嗽",
+     "bond": {
+      "sync": 4,
+      "close": 1
+     },
+     "flags": []
+    },
+    "lose": {
+     "text": "绕了两个大圈，以为甩掉了。他在前头墙根坐着，等你们半天了。",
+     "memory": "他在前头",
+     "bond": {
+      "sync": 4,
+      "close": 1
+     },
+     "flags": []
+    },
+    "home": {
+     "text": "送到了，他不进去，要送你们俩回家。来回送了三趟。",
+     "memory": "送了三趟",
+     "bond": {
+      "sync": 3,
+      "close": 1
+     },
+     "flags": []
+    }
+   },
+   "dissonance": {
+    "text": "一个要甩掉他，一个牵着他的手。甩来甩去，是三个人一块儿跑。",
+    "bond": {
+     "sync": 1
+    },
+    "flags": []
+   },
+   "cue": {
+    "at": [
+     "alley",
+     "yard_lane",
+     "compound_yard",
+     "villa_road"
+    ],
+    "act": "看谁跟着",
+    "look": {
+     "see": "墙角露着半个小脑袋"
+    },
+    "need": {
+     "any": [
+      {
+       "stats": {
+        "charm": 2.5
+       }
+      },
+      {
+       "stats": {
+        "mind": 2.8
+       }
+      }
+     ]
+    },
+    "lack": "他躲到墙后头了。得会哄，或者猜得着他想干吗。"
+   },
+   "catches": []
+  },
+  {
    "id": "cu_radio_mic",
    "kind": "solo",
    "stage": "teen",
@@ -25954,7 +28104,7 @@
    "requires": {
     "minAge": 14,
     "maxAge": 17,
-    "maxClose": 15,
+    "maxClose": 30,
     "notFlags": [
      "p_apart"
     ]
@@ -26578,7 +28728,7 @@
    "requires": {
     "minAge": 17,
     "maxAge": 18,
-    "maxClose": 15,
+    "maxClose": 30,
     "notFlags": [
      "p_apart"
     ]

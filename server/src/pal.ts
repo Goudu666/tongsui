@@ -825,6 +825,16 @@ function palToFate(pal: PalState, s: LifeState, c: Content, f: { id: string | nu
   return { walkTo: [z.span[0] + (z.span[1] - z.span[0]) / 2, zsc.floors[z.floor]], why: "hint", linger: true, wait: f.pair && s.persons![lifeOther(role)].alive ? PAL_WAIT_AT_HINT : 3 };
 }
 
+/** 这会儿够条件的由头（cue_day.ts），过去看看 */
+function palToCue(pal: PalState, s: LifeState, c: Content): ReturnType<typeof palToFate> {
+  var cues = cueHints(s, c).filter(function (h) { return !h.lack && (!h.role || h.role === pal.role); });
+  for (var i = 0; i < cues.length; i++) {
+    var go = palToFate(pal, s, c, { id: cues[i].ev.id, pair: !cues[i].role, at: cues[i].zone.id });
+    if (go) return go;
+  }
+  return null;
+}
+
 /** 上班怎么上：照着心思过的人，多挣钱的多干一阵，顾家的、跟着 TA 的隔三差五请半天假（shift.ts）。别人照常 */
 function palWay(pal: PalState, s: LifeState, c: Content): string | undefined {
   var f = pal.auto ? focusOf(c, s.persons![pal.role]) : null;
@@ -862,6 +872,11 @@ function palDecide(pal: PalState, s: LifeState, c: Content): PalPlan {
   var o: { spot: Spot; act: Action } | null;
   if (p.needs.hunger < 45 && (o = quick("eat") || quick("eat_out"))) return { spot: o.spot, act: o.act, why: "eat", quick: true };
   if (p.needs.clean < 30 && (o = quick("wash"))) return { spot: o.spot, act: o.act, why: "wash", quick: true };
+  // 日子自己过着、今天又清闲：先往有动静的地方走走（cue_day.ts）。小时候三个月一个日子，不去碰就天天空逛
+  if (pal.auto && dayCards(s, role) + dayOwed(c, w, role, DAY_RANK.cue) < (lifeTimeAt(s.turn).stage === "childhood" ? 2 : 1)) {
+    var near = palToCue(pal, s, c);
+    if (near) return near;
+  }
   if (pal.auto) return palFocus(pal, s, c, far);
   if (w.slot === 4 || p.needs.energy < 15) {
     o = palNearest(palSpots(s, c, role, function (act) { return act.sleep; }), far);
@@ -917,11 +932,8 @@ function palDecide(pal: PalState, s: LifeState, c: Content): PalPlan {
     return { spot: m0.spot, act: m0.act, why: "wish" };
   }
   // 没人约、没人要陪、心里也没搁着事：这会儿够条件的由头（cue_day.ts），过去看看
-  var cues = cueHints(s, c).filter(function (h) { return !h.lack && (!h.role || h.role === role); });
-  for (var ci = 0; ci < cues.length; ci++) {
-    var toCue = palToFate(pal, s, c, { id: cues[ci].ev.id, pair: !cues[ci].role, at: cues[ci].zone.id });
-    if (toCue) return toCue;
-  }
+  var toCue = palToCue(pal, s, c);
+  if (toCue) return toCue;
   var want: string | null = null;
   try { want = worldShadowNeed(s, c, role); } catch (e) { want = null; }
   if (!want) want = ["mind", "body", "charm"][s.turn % 3];

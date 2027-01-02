@@ -20,6 +20,7 @@ function evening(seed = 5, age = 8) {
   const w = s.world;
   w.fate = { mirror: null, qing: null, mei: null };
   w.rest = true;
+  w.done = C.events.filter((e) => e.cue).map((e) => e.id); // 走到哪儿都可能先碰上由头，这儿只看一回一回地做
   w.slot = 3;
   w.minute = SLOTS[3][0];
   for (const r of ROLES) {

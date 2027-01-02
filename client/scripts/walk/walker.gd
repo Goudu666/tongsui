@@ -52,7 +52,7 @@ func setup(p_role: String, p_stage: String, at: Vector3, sun_skin := []) -> void
 	s.radius = 0.32
 	s.height = 1.4
 	c.shape = s
-	c.position.y = 0.72
+	c.position.y = 0.69      # 站稳了鞋底高出地面一公分：路面、斑马线铺在地上一公分上下，低了鞋底就埋进去
 	add_child(c)
 	position = at
 	grow(p_stage, sun_skin)

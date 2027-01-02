@@ -10,6 +10,7 @@ const Drama := preload("res://scripts/world3d/drama3d.gd")
 
 const IN := 0.2
 const BOX := Vector2(760, 940)
+const SPILL := Vector2(0.60, 0.20)  ## 框外头最多再画出去多宽、多高（按框算）。量过两个人五个岁数，叉腰的胳膊肘伸得最远
 const SHADE := Color(0.42, 0.41, 0.48)
 
 var _stages: Dictionary = {}  ## role -> Portrait
@@ -66,6 +67,7 @@ func play(people: Array, again := true) -> void:
 		var turn := deg_to_rad(13.0 if Drama.has(str(who.get("pose", ""))) else 26.0) * -side
 		st.rotate_by(turn - st._angle)
 		var home := _home(who)
+		_spread(st, home)
 		if not again or just and float(_was.get(role, 0.0)) == side:
 			st.position = home
 			continue
@@ -116,13 +118,20 @@ func _home(who: Dictionary) -> Vector2:
 	return Vector2(-out if float(who.get("side", -1)) < 0.0 else size.x - box.x + out, y)
 
 
+## 框外头多画一圈，到屏幕边为止（屏幕外头的不白画）：胳膊肘、辫子、发髻不让框切断
+func _spread(st: Control, home: Vector2) -> void:
+	st.spread(clampf(home.x, 0.0, st.size.x * SPILL.x), clampf(size.x - home.x - st.size.x, 0.0, st.size.x * SPILL.x), clampf(home.y, 0.0, st.size.y * SPILL.y))
+
+
 ## 屏幕大小变了：站回各自该站的地方
 func place() -> void:
 	if _tween != null and _tween.is_valid():
 		return
 	for who in _people:
 		if _stages.has(str(who.role)):
-			(_stages[str(who.role)] as Control).position = _home(who)
+			var st: Control = _stages[str(who.role)]
+			st.position = _home(who)
+			_spread(st, st.position)
 
 
 ## 正站着的人现在的样子，从左到右。合影（ui/day_snap.gd）拿去贴在当时那地方前头

@@ -7,6 +7,7 @@ const Spring := preload("res://scripts/world3d/hair3d.gd")
 const DOWN := Vector3(0.0, -1.0, 0.0)
 const COAT := 0.55                    ## 呢子重，胯歪了多少，下摆自己垂回来几成
 const CUFF := 0.30                    ## 裤脚贴着腿，只荡一点
+const PAST_KNEE := 1.40               ## 裙子有大腿的几倍长才算过膝。短的腿本来就露在外头；大衣底下的短裙不能往外让，会从大衣里顶出来
 const SKIRT := 3                      ## 裙子、裤子的颜色格
 
 var mat: ShaderMaterial
@@ -52,15 +53,18 @@ static func skirt_length(mesh: Mesh) -> float:
 	return long
 
 
-## 坐下、蹲下，裙子搭在大腿上：hip、knee 是左右两条大腿的两头，人自己的坐标；squat 是蹲着（底下没有凳子）的分量
-func drape(hip: PackedVector3Array, knee: PackedVector3Array, squat := 0.0) -> void:
+## 坐下、蹲下，裙子搭在大腿上；走着、跑着，腿把裙子往外顶：hip、knee、foot 是左右两条腿的胯、膝盖、脚脖子，人自己的坐标；squat 是蹲着（底下没有凳子）的分量
+func drape(hip: PackedVector3Array, knee: PackedVector3Array, foot: PackedVector3Array, squat := 0.0) -> void:
 	if thick <= 0.0:
 		return
 	var flat := Vector2.ZERO
 	for i in 2:
 		var side := "l" if i == 0 else "r"
 		_feed("lap_hip_" + side, Vector4(hip[i].x, hip[i].y, hip[i].z, thick * 1.35))
-		_feed("lap_knee_" + side, Vector4(knee[i].x, knee[i].y, knee[i].z, thick))
+		var past: bool = long > hip[i].distance_to(knee[i]) * PAST_KNEE
+		_feed("lap_knee_" + side, Vector4(knee[i].x, knee[i].y, knee[i].z, thick * (1.18 if past else 1.0)))     # 长裙格子大，绷过膝盖要多留一点
+		if past:
+			_feed("leg_foot_" + side, Vector4(foot[i].x, foot[i].y, foot[i].z, thick * 0.95))
 		flat[i] = smoothstep(0.45, 0.85, 1.0 - (hip[i] - knee[i]).normalized().y)
 	_feed("lap", flat)
 	_feed("lap_len", long)

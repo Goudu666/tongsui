@@ -25,6 +25,7 @@ void vertex() {
 	}
 	if (hem > 0.5) {
 		VERTEX += hem_off(int(COLOR.r * 16.0), COLOR.b, VERTEX, NORMAL);
+		leg_push(int(COLOR.r * 16.0), COLOR.b, VERTEX);
 		lap_drape(int(COLOR.r * 16.0), COLOR.b, VERTEX, NORMAL);
 		lap_ground(int(COLOR.r * 16.0), COLOR.b, VERTEX);
 		k *= COLOR.a; // 扣子细一半，贴在布上的袋盖、鞋带不描

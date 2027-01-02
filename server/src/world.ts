@@ -1710,7 +1710,10 @@ function worldAdvance(s: LifeState, c: Content, dtSec: number, online: { [R in R
   // 等（tandem.ts）：今天那件默契事，一个人先到了地方、对门还没来，记下他等了多久
   tandemEarly(s, c, dtSec, online);
   // 触发命运（先于影子定这一段：影子一定下来就不空闲了）
+  var came = w.come;
+  delete w.come;
   if (worldFate(s, c, online, out, false)) return out;
+  if (came) came.forEach(function (r) { if (worldIdle(w.actors[r])) w.ready[r] = true; }); // 带过去了没碰上：这一段照过（cue_day.ts 的 cueCome）
 
   // 影子：等在线的那个人定了再替不在的人定，这样才跟得上去搭伴；两个人都不在就直接定
   for (var i = 0; i < roles.length; i++) {

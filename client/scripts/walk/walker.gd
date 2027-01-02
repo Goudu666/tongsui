@@ -115,6 +115,8 @@ func rest() -> void:
 
 
 func jump(at: Vector3) -> void:
+	if not at.is_finite():      # 找不着落脚处的会给个无穷远：站上去就再也回不来，原地不动
+		return
 	rest()
 	position = at
 	velocity = Vector3.ZERO

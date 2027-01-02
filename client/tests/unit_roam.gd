@@ -115,6 +115,7 @@ func _blocks(was: Node3D) -> void:
 		for k: String in Map.points():
 			ok.call(Map.P[k], 2.0, k)
 			_no(Map.area_at(Map.P[k]) == id, "「%s」该在%s，算成了%s" % [k, id, Map.area_at(Map.P[k])])
+		_stands(city, id)
 		for q: Dictionary in Map.plan["地点"]:
 			if q["块"] == id and q["里外"] == "外":
 				ok.call(Vector2(q.x, q.y), float(q["圈"]), q["名"])
@@ -137,6 +138,36 @@ func _blocks(was: Node3D) -> void:
 		if not (id in Map.LAID):
 			_no(Map.toward(id).is_empty(), "没铺的块「%s」不该指路过去" % id)
 	_no(Map.toward("yangfang").get("to") == "yangfang", "铺好的块指不过去")
+
+
+## 城图上写着「地点」归哪一块，按路算出来的也得是那一块；我在这一块、TA 去随便哪一处，都站得住脚。
+## 广播室写在学校街、离老厂的路更近：从前我在老厂的时候 TA 一去广播室，落脚点是无穷远，人从此没了
+func _stands(city: Node3D, id: String) -> void:
+	var road := Road.new()
+	road.city = city
+	var view: Node = load("res://scripts/walk/city_view.gd").new()
+	view.city = road
+	for q: Dictionary in Map.plan["地点"]:
+		var p := Vector2(float(q.x), float(q.y))
+		view._zone_at[str(q.id)] = p
+		view._zone_in[str(q.id)] = str(q["块"])
+		if q["块"] == id:
+			_no(Map.area_at(p) == id, "「%s」写着在%s，算成了%s" % [q["名"], id, Map.area_at(p)])
+	if id in Map.LAID:
+		for z: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://data/content.json")).map.zones:
+			for r: String in ["qing", "mei"]:
+				var at: Vector2 = view._beside(view.zone_at(str(z.id), str(z.scene)), r)
+				_no(at.is_finite(), "我在%s，%s 去「%s」没处站：%s" % [id, r, z.id, at])
+	view.free()
+	road.free()
+
+
+## 替 walk.gd 应一声：这一块搭好了，离得最近能站的是哪儿
+class Road extends Node3D:
+	var on := true
+	var city: Node3D
+	func near_road(p: Vector2) -> Vector2:
+		return city.near(p)
 
 
 ## 地铁口占了地方以后，这一块照样走得通：开着的那几年（old、now）各算一遍。占地照 metro_mouth.gd 的宽，深照图上写的
@@ -180,6 +211,9 @@ func _work() -> void:
 	w.go(Vector2(0, 1), 0.0)
 	w.go(Vector2(0, 1), DT)
 	_no(w.position.is_finite() and w.velocity.is_finite(), "零秒的一帧把人弄没了：%s" % w.position)
+	var was := w.position
+	w.jump(Vector3.INF)
+	_no(w.position == was, "叫人站到无穷远，人就真去了：%s" % w.position)
 	w.free()
 
 

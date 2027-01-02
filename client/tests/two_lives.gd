@@ -413,10 +413,26 @@ func _modal_text() -> String:
 	return " | ".join(out)
 
 
+## 城里的人没了位置（算出来不是数）：站上去就再也回不来，画面上人就没了。当场停下，写明在哪、两个人正在做什么
+func _lost() -> bool:
+	var city: Node3D = m.world.get("city") if m.world != null else null
+	if city == null:
+		return false
+	for who: String in ["me", "ta"]:
+		var b: Node3D = city.get(who)
+		if b == null or b.position.is_finite() and (b.fig == null or b.fig.position.is_finite()):
+			continue
+		_finish(false, "人没了位置：%s，在 %s，%s" % [who, load("res://scripts/walk/map.gd").area, JSON.stringify(m.last_world.get("actors")).left(600)])
+		return true
+	return false
+
+
 func _process(delta: float) -> void:
 	if _done:
 		return
 	_hook()
+	if _lost():
+		return
 	if film > 0.0 and _now() - _film_at > film:
 		_film_at = _now()
 		_shot("film_" + _state)

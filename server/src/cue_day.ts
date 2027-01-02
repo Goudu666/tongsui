@@ -220,3 +220,54 @@ function cueGive(s: LifeState, c: Content, role: Role, e: OptionEffects): LogEnt
   if (e.mark) cityMark(s, e.mark.at, e.mark.what);
   return out;
 }
+
+// ---------- 按「接着过」，今天还什么都没碰上 ----------
+
+interface WorldState {
+  /** 刚按了「接着过」、让人带到一件事跟前的：下一跳碰上就碰上，没碰上这一段照过。可选：只在这一跳里有 */
+  come?: Role[];
+}
+
+/** 这件事这会儿带不带得过去：在哪个地点。null 是去不成 */
+function cueReach(s: LifeState, c: Content, who: Role[], zone: string | null | undefined, when: [number, number] | null | undefined): Zone | null {
+  var z = zone ? lifeMapIndex(c).zones[zone] : null, sc = z ? lifeAt(lifeMapIndex(c).scenes, z.scene) : null;
+  if (!z || !sc || !worldOverlaps(when, s.world!.slot) || !townWalks(s, c, z.id)) return null;
+  return who.every(function (r) { return !worldSceneLock(s, c, sc!, r) && !birthZoneShut(s, z!, r) && !!sc!.far === outsideFar(s, c, r); }) ? z : null;
+}
+
+/**
+ * 走着玩的人按「接着过」，今天还一件都没碰上：把今天排在某个地点的那件、或者纸签上的一件带到跟前，不让一天空着翻过去。
+ * 碰上过的日子、自己会来的不管。pal 是电脑陪着的那个座位，两个人的事叫得动 TA；
+ * 对面是真人，要等 TA 也按了「接着过」。带得成就把人搁到那儿、返回 true，下一跳 worldFate 照常开始
+ */
+function cueCome(s: LifeState, c: Content, role: Role, pal: Role | null): boolean {
+  var w = s.world!, a = w.actors[role], f = w.fate, mine = f[role];
+  if (s.turn === 0 || !a || !a.c || a.o || !worldIdle(a) || breathHold(s, false) || w.slot < Math.floor(treatHash(s, "come" + role + s.turn) * 3)) return false;
+  if (dayCards(s, role) > 0) return false;
+  // 自己会来的：关口、傍晚轮到的一辈子的线、没写地点的小事。猜拳、家里安排的（side、treat）不算，两个人不在一处就一直来不了
+  var owed = [f.milestone, f.arc && f.arc[role], mine && !lifeFindEvent(c, mine).where ? mine : null];
+  if (owed.some(function (id) { return !!id && w.done.indexOf(id) < 0; })) return false;
+  var you = lifeOther(role), b = w.actors[you];
+  // 手上刚替 TA 定下的事放得下；上学上班、睡着了的叫不动
+  var free = !!b && s.persons![you].alive && !b.asleep && (!b.action || (b.from === w.slot && !worldFindAction(c, b.action).duty));
+  var pair = pal === you ? free : free && !!b!.c && worldIdle(b!) && !!w.ready[you];
+  var to: Zone | null = null, who: Role[] = [];
+  var put = function (roles: Role[], zone: string | null | undefined, when: [number, number] | null | undefined) {
+    if (!to && zone) { to = cueReach(s, c, roles, zone, when); who = roles; }
+  };
+  if (pair && f.mirror && w.done.indexOf(f.mirror) < 0) put([role, you], lifeFindEvent(c, f.mirror).where, lifeFindEvent(c, f.mirror).when);
+  if (mine && w.done.indexOf(mine) < 0) put([role], lifeFindEvent(c, mine).where, lifeFindEvent(c, mine).when);
+  cueHints(s, c).forEach(function (h) {
+    if (!h.lack && (h.role ? h.role === role : pair)) put(h.role ? [role] : [role, you], h.zone.id, h.ev.when);
+  });
+  if (!to) return false;
+  var z: Zone = to, sc = lifeAt(lifeMapIndex(c).scenes, z.scene)!;
+  who.forEach(function (r) {
+    var x = w.actors[r]!;
+    if (x.action) { worldCancel(s, c, r); worldClearAction(x); }
+    x.x = (z.span[0] + z.span[1]) / 2;
+    x.y = sc.floors[z.floor];
+  });
+  w.come = [role];
+  return true;
+}

@@ -158,3 +158,40 @@ const hints = (s) => Array.from(G("cueHints")(s, C));
   assert.doesNotThrow(() => step(back));
 }
 console.log("✓ 由头：走到、钟点、条件 / 灰着的锁写明差什么 / 至少两条路 / 几种写法只来一种、一天有数 / 一件不碰也过得到头 / 拿掉的旧事留着名字、老存档往下过得动");
+
+// ---------- 走着玩的人按「接着过」，今天还空着：带到一件事跟前 ----------
+{
+  const at = [0, 0, 0, 0];
+  const press = (s, pal = "mei") => { assert.equal(G("worldPass")(s, C, "qing"), null); const ok = G("cueCome")(s, C, "qing", pal); if (ok) delete s.world.ready.qing; return ok; };
+  const fresh = () => { const s = dayAt(13, 3); stats(s, 5); s.world.actors.qing.c = at; return s; };
+  const s = fresh();
+  assert.equal(press(s), true, "纸签上有事，一件还没碰上：带过去");
+  const t = step(s, { qing: true, mei: false });
+  assert.ok(t.started && ev(t.started.eventId).cue, "下一跳就碰上了");
+  assert.equal(s.world.come, undefined, "不留东西");
+
+  const old = fresh(); delete old.world.actors.qing.c;
+  assert.equal(press(old), false, "横版的客户端照旧，按了就是过");
+  const met = fresh();
+  met.log.push({ turn: met.turn, age: 13, kind: "solo", events: { qing: "u_note", mei: null }, choices: { qing: null, mei: null }, shadow: [], text: "" });
+  assert.equal(press(met), false, "今天碰上过一件了：不打扰");
+  const own = fresh(); own.world.fate.qing = C.events.find((e) => e.kind === "solo" && e.stage === "teen" && !e.where && !e.cue).id;
+  assert.equal(press(own), false, "没写地点的小事自己会来，不抢");
+
+  // 今天排在某个地点的那件：电脑陪着的一块儿到；对面是真人，等 TA 也按了
+  const mev = C.events.find((e) => e.kind === "mirror" && e.stage === "teen" && e.where && !e.cue && !e.when && G("cueReach")(fresh(), C, ROLES, e.where, null));
+  const m = fresh(); m.world.fate.mirror = mev.id;
+  assert.equal(press(m), true);
+  assert.equal(started(m), mev.id, "排好的那件先来");
+  const two = fresh(); two.world.fate.mirror = mev.id; two.world.done = C.events.filter((e) => e.cue).map((e) => e.id); two.world.actors.mei.c = at;
+  assert.equal(press(two, null), false, "对面是真人、还没按：不拽人");
+  delete two.world.ready.qing; two.world.ready.mei = true;
+  assert.equal(press(two, null), true);
+  assert.equal(started(two), mev.id, "两个人都按了，一块儿到");
+
+  // 带过去了没碰上（比如刚好让别的事占了）：这一段照样过，不把人晾着
+  const miss = fresh(); miss.world.come = ["qing"]; miss.world.done = C.events.filter((e) => e.cue).map((e) => e.id);
+  step(miss);
+  assert.ok(miss.world.ready.qing && !miss.world.come, "没碰上就是过");
+  console.log("✓ 接着过：今天还空着就带到一件事跟前；碰上过的、自己会来的、横版的、对面真人没按的都不动");
+}

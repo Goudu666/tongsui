@@ -610,6 +610,7 @@ function roomHandle(nk: nkruntime.Nakama, logger: nkruntime.Logger, dispatcher: 
     }
   } else if (op === OP.PASS) {
     var pe1 = worldPass(life, CONTENT, role);
+    if (!pe1 && cueCome(life, CONTENT, role, state.record.solo || null)) delete life.world!.ready[role]; // 今天还空着：先去碰一件（cue_day.ts）
     if (pe1) sendError(dispatcher, sender, pe1);
   } else if (op === OP.CANCEL) {
     var ce = worldCancel(life, CONTENT, role);

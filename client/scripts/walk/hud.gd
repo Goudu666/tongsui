@@ -251,7 +251,7 @@ func _draw() -> void:
 	if black > 0.001:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(P.INK, black))
 		if ride != "" and black > 0.5:
-			_text(size * 0.5, {"公交": "公交车，开了", "地铁": "列车进站", "渡船": "船离了岸"}.get(ride, ""), P.FS_TITLE, Color(P.PAPER_HI, black))
+			_text(size * 0.5, {"公交": "公交车，开了", "地铁": "列车进站", "渡船": "船离了岸", "车": "司机把车门带上", "近路": "翻过墙头"}.get(ride, ""), P.FS_TITLE, Color(P.PAPER_HI, black))
 	if shut:
 		return
 	_text(Vector2(safe.x + 28, 36), top_line, P.FS_CAPTION, P.INK, false, 8)

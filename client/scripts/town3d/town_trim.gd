@@ -127,7 +127,7 @@ static func part(kit: Node3D, key: String, i: int, n: int, mid: Vector3, w: floa
 static func _card(kit: Node3D, r: Rect2, mid: Vector3, w: float, h: float, turn: float, col: Color, glow: float, flip: bool) -> void:
 	var x := Vector3(cos(turn), 0, -sin(turn)) * w * 0.5
 	var y := Vector3(0, h * 0.5, 0)
-	r = r.grow_individual(-0.75, 0, -0.75, 0)
+	r = r.grow_individual(-3.0, -2.0, -3.0, -2.0)      # 离格子边让三个点：走远了图一糊，隔壁那格的颜色会渗成一条细线
 	if flip:
 		r = Rect2(r.position.x + r.size.x, r.position.y, -r.size.x, r.size.y)
 	quad(kit, r, mid - x - y, mid + x - y, mid + x + y, mid - x + y, col, glow)

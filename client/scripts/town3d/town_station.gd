@@ -114,7 +114,7 @@ func _station_face(h: float) -> void:
 	bx("concrete", -5.2, 5.2, 3.42, 3.62, 0.0, 2.5)
 	bx("enamel", -5.25, 5.25, 3.36, 3.72, 2.5, 2.58, WORKS_RED)
 	if era == "now":
-		_led(Vector3(0, 3.54, 2.68), 9.6, 0.34, "团结　文明　平安到家　进站请提前准备好车票和身份证　", 0.0056, Color("#ff6a4a"))
+		_led(Vector3(0, 3.54, 2.68), 9.6, 0.34, "团结　文明　平安到家|进站请提前准备好车票和身份证", Color("#ff6a4a"))
 	else:
 		words("团 结 · 文 明 · 平 安 到 家", Vector3(0, 3.54, 2.60), 0.0052, Color("#ffe9b0"), 50.0)
 	for x: float in [-4.9, -1.9, 1.9, 4.9]:

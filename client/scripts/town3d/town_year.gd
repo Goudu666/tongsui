@@ -144,37 +144,39 @@ func _far_one(far: float, i: int, w: float, d: float, rng: RandomNumberGenerator
 	return false
 
 
-# ---------------------------------------------------------------- 会走的字
+# ---------------------------------------------------------------- 会换的字
 
-var _marquees: Array = []      ## [Label3D, 整句, 一次露几个字]
-var _marquee_t := 0.0
+const LED_HOLD := 3.6          ## 一句停几秒
+var _leds: Array = []          ## [Label3D, 几句话]
+var _led_t := 0.0
 
-## 电子屏：黑底橙字，一格一格往左走。p 是屏的正中，朝 +Z
-func _led(p: Vector3, w: float, h: float, text: String, px: float, col := Color("#ff9a3c")) -> void:
+## 电子屏：黑底橙字，一句一句整句地换。一格一格往左走的那种，什么时候抬头看都是半截话。
+## text 里用 | 隔开几句；p 是屏的正中，朝 +Z；字有多大按屏高算，长的一句装不下就一起小一点
+func _led(p: Vector3, w: float, h: float, text: String, col := Color("#ff9a3c")) -> void:
 	_lit_mats()
 	bx("c", p.x - w * 0.5 - 0.05, p.x + w * 0.5 + 0.05, p.y - h * 0.5 - 0.05, p.y + h * 0.5 + 0.05, p.z - 0.10, p.z, Color("#2f343a"))
 	bx("metro_lit", p.x - w * 0.5, p.x + w * 0.5, p.y - h * 0.5, p.y + h * 0.5, p.z, p.z + 0.01, Color("#1a0f12"))
-	var n := int(w / (px * 86.0))
-	var line := text + "　　　"
-	var l := words(line.left(n), p + Vector3(0, 0, 0.025), px, col, 60.0)
+	var said := text.split("|")
+	var l := words(said[0], p + Vector3(0, 0, 0.025), 0.01, col, 60.0)
+	var wide := 1.0
+	for line in said:
+		wide = maxf(wide, l.font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, l.font_size).x)
+	l.pixel_size = minf(h * 0.72 / l.font_size, w * 0.92 / wide)
 	l.shaded = false
-	_marquees.append([l, line, n])
+	_leds.append([l, said])
 
 
 func walk_to(delta: float, me: Vector3) -> void:
 	super.walk_to(delta, me)
-	if _marquees.is_empty():
+	if _leds.is_empty():
 		return
-	var was := int(_marquee_t / 0.32)
-	_marquee_t += delta
-	var k := int(_marquee_t / 0.32)
+	var was := int(_led_t / LED_HOLD)
+	_led_t += delta
+	var k := int(_led_t / LED_HOLD)
 	if k == was:
 		return
-	for q: Array in _marquees:
-		if (q[0] as Label3D).global_position.distance_to(me) < 45.0:
-			var line: String = q[1]
-			var from := k % line.length()
-			(q[0] as Label3D).text = (line.substr(from) + line).left(q[2])
+	for q: Array in _leds:
+		(q[0] as Label3D).text = q[1][k % q[1].size()]
 
 
 # ---------------------------------------------------------------- 店招、灯

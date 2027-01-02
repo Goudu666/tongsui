@@ -11,6 +11,19 @@ const LifeSummary := preload("res://scripts/ui/life_summary.gd")
 const Op := preload("res://scripts/net/protocol.gd")
 const P := preload("res://scripts/ui/palette.gd")
 
+
+class Net extends RefCounted:
+	var lifeline_id := "line"
+
+
+## 只有小签要问的那几样的主界面
+class Host extends Control:
+	var my_role := "qing"
+	var net := Net.new()
+	var life := {"life": 1}
+	var world: Node = null
+
+
 var fails := 0
 var picked: Array = []
 
@@ -112,5 +125,28 @@ func _initialize() -> void:
 	var ui := HabitUi.new(null)
 	check(not ui.tag.visible, "没过坎，小签不露面")
 	ui.free()
+	# 先不挑：这一档不再自己弹，重开也记得；别的线、别的档照旧；挑成了就擦掉
+	HabitUi.set_off("a.1", 1, true)
+	check(HabitUi.off("a.1", 1) and not HabitUi.off("a.1", 2) and not HabitUi.off("a.2", 1) and not HabitUi.off("b.1", 1), "先不挑只管这条线、这一世、这一档")
+	HabitUi.set_off("a.1", 1, false)
+	check(not HabitUi.off("a.1", 1), "挑成了就擦掉")
+	var host := Host.new()
+	root.add_child(host)
+	ui = HabitUi.new(host)
+	host.add_child(ui)
+	var offer := func(stat: String) -> void:
+		ui._offer = {"stat": stat, "tier": 1}
+		ui._offered()
+	offer.call("body")
+	check(ui._wait > 0.0, "头一回过坎：自己递一回")
+	HabitUi.set_off("line.1", 1, true)  # 递上来就记下了（open）
+	ui._wait = -1.0
+	offer.call("mind")
+	check(ui._wait < 0.0 and ui._key != "", "先不挑以后，换成另一项也不再弹")
+	ui.reset()
+	offer.call("body")
+	check(ui._wait < 0.0 and ui._key != "", "重开一回也不再弹")
+	HabitUi.set_off("line.1", 1, false)
+	host.free()
 	print("✓ unit_habit" if fails == 0 else "✗ unit_habit：%d 处不对" % fails)
 	quit(0 if fails == 0 else 1)

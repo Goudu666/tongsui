@@ -67,6 +67,7 @@ func _initialize() -> void:
 	_need(up.l > 0.015 and up.r > 0.015, "转身时脚在地上拖（左 %.0f、右 %.0f 毫米）" % [up.l * 1000.0, up.r * 1000.0])
 	await _peek()
 	_lap()
+	_long_skirt()
 	print("✓ 表演" if bad == 0 else "✗ 表演：%d 处" % bad)
 	quit(1 if bad else 0)
 
@@ -172,4 +173,19 @@ func _lap() -> void:
 		for i in 120:
 			m.animate(DT)
 		_need((m.hem.mat.get_shader_parameter("lap") as Vector2).length() < 0.05, "%s 阿蘅站起来了，裙子还当她坐着" % stage)
+		m.free()
+
+
+## 过膝的长裙知道小腿在哪，走起来布让着腿；大衣底下的短裙不让，一让就从大衣里顶出来
+func _long_skirt() -> void:
+	for season: String in ["summer", "rich", "rich_summer", "poor_summer", "rich_winter"]:
+		var m: Node3D = Figure.new()
+		root.add_child(m)
+		m.build("mei", "middle", {"season": season})
+		m.walking = true
+		for i in 10:
+			m.animate(DT)
+		var foot: Variant = m.hem.mat.get_shader_parameter("leg_foot_l")
+		var fed: bool = foot is Vector4 and (foot as Vector4).w > 0.0
+		_need(fed == (season != "rich_winter"), "中年阿蘅 %s：%s" % [season, "大衣底下的裙子也往外让了" if fed else "长裙没让着腿，膝盖要露出来"])
 		m.free()

@@ -81,6 +81,7 @@ void vertex() {
 	sewn = COLOR.g;
 	drop = COLOR.b;
 	VERTEX += hem_off(slot, COLOR.b, VERTEX, NORMAL);
+	leg_push(slot, COLOR.b, VERTEX);
 	laid = lap_drape(slot, COLOR.b, VERTEX, NORMAL);
 	lap_ground(slot, COLOR.b, VERTEX);
 	back_p = back_pull.w > 0.0 ? (back_at * MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz : vec3(1.0);

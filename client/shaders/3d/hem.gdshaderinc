@@ -109,3 +109,42 @@ void lap_ground(int slot, float hang, inout vec3 at) {
 	at.xz += out_dir * under * 0.7;
 	at.y = lap_floor + 0.012 + 0.010 * smoothstep(0.0, 0.10, under);
 }
+
+// 站着、走着、跑着，腿往前迈、往后蹬，顶到裙子：把挨着腿的布往外让，裙子绕着腿鼓出来，膝盖不从布里穿出来。
+// 一条腿两截，胯到膝盖、膝盖到脚脖子，和搭腿用的是同一副骨头；坐下、蹲下归 lap_drape 管。
+uniform vec4 leg_foot_l = vec4(0.0);    // 脚脖子在哪，w 是小腿多粗；过膝的长裙才喂，别的一直是零
+uniform vec4 leg_foot_r = vec4(0.0);
+
+const float FOLD = 0.014;               // 褶子里外一共多厚
+
+vec2 leg_out(vec3 at, vec2 out_dir, vec4 hip, vec4 knee, vec4 foot) {
+	vec4 a = at.y > knee.y ? hip : knee;
+	vec4 b = at.y > knee.y ? knee : foot;
+	vec4 leg = mix(a, b, clamp((a.y - at.y) / max(a.y - b.y, 0.02), 0.0, 1.0));
+	// 腿迈到前头去了，挨着它的布都顺着腿迈的方向让；各往各的外头让，布会从腿正面往两边豁开
+	vec2 stride = leg.xz - (lap_hip_l.xz + lap_hip_r.xz) * 0.5;
+	float gone = length(stride);
+	stride /= max(gone, 0.001);
+	out_dir = normalize(out_dir + stride * 1.5 * max(dot(stride, out_dir), 0.0) * smoothstep(0.08, 0.18, gone));
+	vec2 from = at.xz - leg.xz;
+	float ahead = dot(from, out_dir);
+	float aside = length(from - out_dir * ahead) / (leg.w * 1.7);     // 鼓得比腿宽：布是绷过去的，不是贴着腿裹一圈
+	float calf = at.y < knee.y + 0.03 ? max(-out_dir.y, 0.0) * 0.042 : 0.0;     // 小腿肚子往后鼓
+	float need = (leg.w + calf + 0.014) * sqrt(max(1.0 - aside * aside, 0.0));
+	// 往外让，褶子里外的先后不能乱：顶到的那几层压进 FOLD 这么厚里，不是都推到一个面上，不然里层从外层的缝里翻出来
+	float far = ahead - need - FOLD;
+	float push = far < 0.0 ? FOLD * exp(far / FOLD) - FOLD - far : 0.0;
+	return out_dir * push * (1.0 - smoothstep(0.55, 1.0, aside));
+}
+
+void leg_push(int slot, float hang, inout vec3 at) {
+	float k = smoothstep(0.03, 0.14, hang) * (1.0 - max(lap.x, lap.y));
+	if (slot != 3 || leg_foot_l.w <= 0.0 || k <= 0.001) {
+		return;
+	}
+	// 往外是从身子正中往外，不是这一点的朝向：百褶裙一褶朝左一褶朝右，照朝向推会推散
+	vec2 out_dir = normalize(at.xz - (lap_hip_l.xz + lap_hip_r.xz) * 0.5 + vec2(0.0001));
+	vec2 l = leg_out(at, out_dir, lap_hip_l, lap_knee_l, leg_foot_l);
+	vec2 r = leg_out(at, out_dir, lap_hip_r, lap_knee_r, leg_foot_r);
+	at.xz += (dot(l, l) > dot(r, r) ? l : r) * k;
+}

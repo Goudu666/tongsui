@@ -132,6 +132,8 @@ func head() -> Vector3:
 
 ## 自己走：want 是世界里的方向（x, z），长短 0 到 1；半程以内是走，推到头是跑
 func go(want: Vector2, delta: float) -> void:
+	if delta <= 0.0:      # 零秒的一帧：底下要拿它当除数，算出来人就没了位置，再也回不来
+		return
 	if not climbing.is_empty():
 		_climb(delta)
 		return

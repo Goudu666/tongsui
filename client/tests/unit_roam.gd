@@ -175,6 +175,11 @@ func _work() -> void:
 	_no(w.fig.loop == "" and w.working.is_empty() and said[0] == 1, "推了摇杆没停手")
 	w.rest()
 	_no(said[0] == 1, "没在做也报停手")
+	# 引擎偶尔给一帧零秒的：脚没沾地的时候赶上，人不能从此没了位置
+	w.jump(Map.to3(Map.P["院心"]) + Vector3.UP * 2.0)
+	w.go(Vector2(0, 1), 0.0)
+	w.go(Vector2(0, 1), DT)
+	_no(w.position.is_finite() and w.velocity.is_finite(), "零秒的一帧把人弄没了：%s" % w.position)
 	w.free()
 
 

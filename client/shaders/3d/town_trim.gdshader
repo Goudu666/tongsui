@@ -6,6 +6,8 @@ render_mode cull_disabled, specular_disabled;
 
 uniform sampler2D sheet : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 global uniform float g_night;
+uniform vec3 dye : source_color = vec3(1.0);      // 整片染一个颜色（地铁座椅跟着线路色）
+uniform float lamp = 0.0;      // 屋里（地铁站）的灯箱不管几点都亮：给 1
 
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -18,10 +20,11 @@ void fragment() {
 	if (t.a < mix(0.5, 0.22, smoothstep(1.0, 5.0, max(w.x, w.y)))) {
 		discard;
 	}
+	t.rgb *= dye;
 	vec3 c = t.rgb * COLOR.rgb;
 	c = mix(c, HAZE, haze_at(wpos));
-	ALBEDO = grouped(c, wpos);
-	EMISSION = t.rgb * COLOR.rgb * (1.0 - COLOR.a) * g_night;
+	ALBEDO = grouped(c, wpos) * (1.0 - (1.0 - COLOR.a) * lamp);
+	EMISSION = t.rgb * COLOR.rgb * (1.0 - COLOR.a) * max(g_night, lamp);
 	ROUGHNESS = 1.0;
 	if (!FRONT_FACING) {
 		NORMAL = -NORMAL;

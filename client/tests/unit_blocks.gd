@@ -11,7 +11,8 @@ const REACH := 2.2                      ## 能做事的东西，走得到这么�
 ## 哪一块：从哪个点走起、画好的地方里随便两处、一条要踩得过去的近路、一条点地面就该穿过去的窄道
 const BLOCKS := {
 	"yangfang": {"first": "小码头", "drawn": [Vector2(-41.5, -59.3), Vector2(-23.0, -21.0)], "short": [Vector2(-48.3, -24.9), Vector2(-48.2, -33.8)]},
-	"zaoshi": {"first": "菜摊", "drawn": [Vector2(-111.0, 60.0), Vector2(-50.0, 11.4), Vector2(-86.5, 52.0)], "short": [Vector2(-101.2, 41.0), Vector2(-109.1, 60.6)]},
+	"zaoshi": {"first": "菜摊", "drawn": [Vector2(-111.0, 60.0), Vector2(-50.0, 11.4), Vector2(-86.5, 52.0)], "short": [Vector2(-101.2, 41.0), Vector2(-109.1, 60.6)],
+		"eras": ["old", "now"]},      # 现在多了个二号线地铁口，路得重走一遍
 	"gongyuan": {"first": "公园门口", "drawn": [Vector2(-94.0, -58.0), Vector2(-106.6, -35.0), Vector2(-116.0, -18.5)], "short": [Vector2(-95.0, -26.5), Vector2(-95.0, -19.5)],
 		"pass": [Vector2(-86.6, -38.0), Vector2(-86.6, -47.5)]},
 }
@@ -30,11 +31,12 @@ func check(ok: bool, what: String) -> void:
 func _initialize() -> void:
 	await process_frame
 	for id: String in BLOCKS:
-		_block(id, BLOCKS[id])
+		for era: String in BLOCKS[id].get("eras", ["old"]):
+			_block(id, BLOCKS[id], era)
 	quit(1 if failed else 0)
 
 
-func _block(id: String, spec: Dictionary) -> void:
+func _block(id: String, spec: Dictionary, era: String) -> void:
 	var before := failed
 	Map.area = id
 	Map.whole = not (id in Map.LAID)      # 街先铺好、事还没写的块，口子没开，也照样过一遍
@@ -43,7 +45,7 @@ func _block(id: String, spec: Dictionary) -> void:
 	var city: Node3D = City.new()
 	root.add_child(city)
 	city.build()
-	var town: Node3D = Street.lay(city)
+	var town: Node3D = Street.lay(city, era)
 
 	var first: Vector2 = Map.P[spec["first"]]
 	var reach := func(p: Vector2, room: float, what: String) -> void:
@@ -82,7 +84,7 @@ func _block(id: String, spec: Dictionary) -> void:
 
 	var crowd := Folk.new()
 	root.add_child(crowd)
-	crowd.settle("winter", id)
+	crowd.settle("winter", id, era)
 	var who: Array = Folk.who(id)
 	check(who.size() >= 10 and crowd.people.size() == who.size(), "%s 的街坊没到齐" % id)
 	check(Folk.who("没有这一块").is_empty(), "没写名单的块该空着")
@@ -93,12 +95,13 @@ func _block(id: String, spec: Dictionary) -> void:
 			check(not _taken(town, Map.to3(Vector2(w[3][0], w[3][1]))), "%s（%s %s）站进东西里了" % [w[0], w[5], w[3]])
 	crowd.free()
 	city.free()
-	_eras(id)
+	if era == "old":
+		_eras(id)
 	if failed == before:
-		print("✓ %s：%d 样东西都走得到，近路通，街坊各就各位" % [id, n_things])
+		print("✓ %s%s：%d 样东西都走得到，近路通，街坊各就各位" % [id, "（现在）" if era == "now" else "", n_things])
 
 
-## 三套街景只换皮：挡人的盒子一个不多、一个不挪。两样除外：地铁口那块地（归 unit_metro.gd）、墙根摆着的零碎（现在收走了，只会更好走）
+## 三套街景只换皮：挡人的盒子一个不多、一个不挪。两样除外：地铁口那块地（公园的归 unit_metro.gd，戏台的上头按「现在」又走了一遍）、墙根摆着的零碎（现在收走了，只会更好走）
 func _eras(id: String) -> void:
 	var was := {}
 	for era: String in ["old", "mil", "now"]:
@@ -110,7 +113,7 @@ func _eras(id: String) -> void:
 		var mine := {}
 		for q: Array in town.solids:
 			var at_: Vector3 = q[0]
-			if id == "gongyuan" and at_.distance_to(town.pt(town.MOUTH_AT)) < 7.5:
+			if id == "gongyuan" and at_.distance_to(town.pt(town.MOUTH_AT)) < 7.5 or id == "zaoshi" and at_.distance_to(town.pt(town.STAGE_MOUTH)) < 4.5:
 				continue
 			mine["%.2f %.2f %.2f %.2f" % [at_.x, at_.z, q[1].x, q[1].y]] = true
 		if era == "old":

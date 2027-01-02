@@ -63,6 +63,7 @@ metro.arrived.connect(func(站): …)         # 坐到了；boarded 是关门开
 | `metro_mural.gd` | 站厅东墙的大画：河、年画、风筝；和站厅顶上吊着的一套：纸船、鲤鱼灯、沙燕，跟着画换 |
 | `metro_platform.gd`、`metro_hall.gd` | 站台、楼梯和站厅、通道 |
 | `metro_car.gd` | 车 |
+| `metro_print.gd` | 画片总图怎么贴（下头「画片总图」） |
 | `metro_folk.gd` | 站里七位、车上三位 |
 | `metro_ways.gd` | 地多高、哪儿能走 |
 | `town3d/metro_mouth.gd` | 街上的口子（在街那边的目录里：街上各块都要摆它，街不引用站） |
@@ -88,8 +89,11 @@ metro.arrived.connect(func(站): …)         # 坐到了；boarded 是关门开
 
 **坐车**的时候花纹得跟着站走，所以瓷砖墙、地、隧道都按自己的坐标画花纹，不按世界坐标。隧道四米半一盏灯，一站长 234 米，正好是它的整数倍，所以下一站推进来时看不出接缝。
 
+**画片总图**：站里印出来、拼出来的都在一张图上：海报、售票机和售货机的脸、安检的屏幕、市区图、马赛克、地上的圆花和花边、座椅布、牌子、小铺的货。图是 `client/art3d/metro/print.png`（2048 见方），`python3 tools/art/build_metro.py` 一笔一笔算的，没用别人的图，也没有真牌子；贴用 `metro_print.gd`（`Print.card`、`part`、`strip`、`wrap` 绕柱子一圈、`flat` 铺地）。材质和街上的花饰总图是同一个着色器，`lamp` 开着：站里的灯管着，不跟天黑。跟着线路换颜色的花边走 `"line"` 那一堆，颜色在 `recolor()` 里给。贴图一条两个面，站台一眼 18.8 万面，没比换之前多。
+
 坑：
 
+- 并进「书」里的料（`_book`）换颜色要改那一页，只改材质不管用：线路色原来就卡在二号线的绿上，01-02 才修好。
 - GL Compatibility 会把 `EMISSION` 当 sRGB 再解一遍，写多少不会亮多少，要先编回去（`ink.gdshaderinc` 的 `own_glow`）。
 - `bx` 搭的玻璃后头有描边的黑壳，透过去是黑的；玻璃用 `quad`。
 - 站厅在四米五高，落地的影只认四十厘米以下的脚，所以整层都在 `at(Vector3(0, HALL, 0), …)` 里搭。

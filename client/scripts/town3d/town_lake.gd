@@ -129,20 +129,12 @@ func _lake_edge() -> void:
 	_water_sheet()
 
 
-## 一丛菖蒲：剑一样的叶子
 func _reeds(p: Vector3, n: int, h: float) -> void:
 	season_only(["spring", "summer", "autumn"], func() -> void:
-		for i in n:
+		for i in maxi(2, n / 5):
 			var a := _deco.randf() * TAU
-			var o := p + Vector3(cos(a), 0, sin(a)) * _deco.randf() * 0.42
-			var hh := h * _deco.randf_range(0.6, 1.1)
-			var tip := o + Vector3(cos(a) * 0.22, hh, sin(a) * 0.22)
-			var w := Vector3(-sin(a + 0.6), 0, cos(a + 0.6)) * 0.030
-			var col: Color = [Color("#4f8054"), Color("#6c9a55"), Color("#8cae5e")][i % 3]
-			for s: float in [1.0, -1.0]:
-				tri("c", o - w, o + w, tip, w.cross(Vector3.UP).normalized() * s, col)
-			if i % 6 == 0:
-				ell(tip - Vector3(0, 0.02, 0), Vector3(0.045, 0.07, 0.045), Color("#8f7cc0"), 5, 3))
+			var hh := h * _deco.randf_range(1.0, 1.5)
+			Sheet.cross(self, "reed", p + Vector3(cos(a), 0, sin(a)) * _deco.randf() * 0.36 + Vector3(0, hh - 0.05, 0), hh * 0.62, hh, a))
 
 
 func on_deck(p: Vector2, grow := 0.0) -> bool:
@@ -682,59 +674,62 @@ func _lotus_bed() -> void:
 
 const LEAF_G: Array[Color] = [Color("#3f8060"), Color("#4f9168"), Color("#68a56a"), Color("#2f6f58")]
 
-## 立在水上的一张荷叶：碗似的，边上有起伏，正面一道一道的筋
+## 立在水上的一张荷叶：碗似的，边上有起伏，筋和边画在图上
 func _lotus_leaf(p: Vector3, rad: float, h: float, a0: float, i: int) -> void:
 	var c := p + Vector3(0, h, 0)
 	var tip := Vector3(sin(a0), 0, cos(a0)) * 0.16
-	rod([p - Vector3(tip.x, 0.1, tip.z) * 0.6, c - Vector3(0, 0.02, 0)], 0.014, Color("#6f8f52"), 3)
-	var seg := 10
-	var base := LEAF_G[i % 4]
-	var rim: Array = []
+	rod([p - Vector3(tip.x, 0.1, tip.z) * 0.6, c - Vector3(0, 0.02, 0)], 0.014, Color("#6f8f52"), 4)
+	Sheet._ready_mat(self)
+	var st := _tool("trim")
+	var u := Sheet.cut("lotus_leaf")
+	var mid := (u.position + u.size * 0.5) / Sheet.SIZE
+	var half := u.size * 0.5 / Sheet.SIZE
+	var tint: Color = [Color.WHITE, Color(1.08, 1.08, 0.92), Color(1.16, 1.12, 0.86), Color(0.86, 0.96, 1.0)][i % 4]
+	var seg := 9
+	var at_ := func(k: int, r_: float) -> Array:
+		var a := TAU * k / seg
+		var d := Vector3(cos(a), 0, sin(a))
+		var lift := r_ * r_ * (0.24 + 0.10 * sin(a * 3.0 + i)) + tip.dot(d) * 1.1 * r_ - 0.05 * (1.0 - r_)
+		return [c + d * rad * r_ + Vector3(0, rad * lift, 0), mid + Vector2(cos(a), sin(a)) * half * r_, (Vector3.UP - d * (0.45 * r_ + 0.05)).normalized()]
+	var hub: Array = [c - Vector3(0, rad * 0.05, 0), mid, Vector3.UP]
 	for k in seg:
-		var a := a0 + TAU * k / seg
-		var lift := 0.20 + 0.10 * sin(a * 3.0 + i) + tip.dot(Vector3(cos(a), 0, sin(a))) * 1.1
-		rim.append(c + Vector3(cos(a) * rad, rad * lift, sin(a) * rad))
-	for k in seg:
-		var q: Vector3 = rim[k]
-		var w: Vector3 = rim[(k + 1) % seg]
-		var n := (w - c).cross(q - c).normalized()
-		n = n if n.y > 0.0 else -n
-		tri("c", c, q, w, n, base.lightened(0.10) if k % 2 else base)
-		tri("c", c, q, w, -n, base.lerp(Color("#a9bf7a"), 0.45))
+		var a: Array = at_.call(k, 0.55)
+		var b2: Array = at_.call(k + 1, 0.55)
+		var e: Array = at_.call(k, 1.0)
+		var f: Array = at_.call(k + 1, 1.0)
+		for w: Array in [hub, a, b2, a, e, f, a, f, b2]:
+			st.set_color(tint)
+			st.set_normal(w[2])
+			st.set_uv(w[1])
+			st.add_vertex(w[0])
 
 
-## 贴着水的圆叶，缺一个口
+## 贴着水的圆叶
 func _pad(p: Vector3, rad: float, a0: float, i: int, cols: Array = []) -> void:
-	var col: Color = cols[i % cols.size()] if not cols.is_empty() else LEAF_G[(i + 1) % 4].lightened(0.06)
-	for k in 8:
-		var a := a0 + 0.25 + (TAU - 0.5) * k / 8.0
-		var e := a0 + 0.25 + (TAU - 0.5) * (k + 1) / 8.0
-		tri("c", p, p + Vector3(cos(a) * rad, 0, sin(a) * rad), p + Vector3(cos(e) * rad, 0, sin(e) * rad), Vector3.UP, col.lightened(0.07) if k % 2 else col)
+	var col: Color = (cols[i % cols.size()] as Color).lightened(0.25) if not cols.is_empty() else [Color(1.12, 1.12, 0.94), Color(1.0, 1.06, 0.98), Color(1.2, 1.14, 0.84)][i % 3]
+	var x := Vector3(cos(a0), 0, sin(a0)) * rad
+	var z := Vector3(-x.z, 0, x.x)
+	Sheet.quad(self, Sheet.cut("lotus_leaf"), p - x + z, p + x + z, p + x - z, p - x - z, col)
 
 
 func _lotus_flower(p: Vector3, h: float, s: float, i: int) -> void:
 	var c := p + Vector3(0, h, 0)
 	rod([p - Vector3(0, 0.1, 0), c], 0.012, Color("#6f8f52"), 3)
-	var pink: Color = [Color("#f0a3b4"), Color("#f7d3d9"), Color("#e77f98")][i % 3]
+	var pink: Color = [Color("#f0a3b4"), Color("#f7d3d9"), Color("#e77f98")][i % 3]      # 花苞的
 	if i % 12 == 1:      # 花苞
 		lathe(c - Vector3(0, 0.03, 0), [[0.03, 0.0], [0.085, 0.08], [0.07, 0.18], [0.0, 0.30]], pink.darkened(0.06), 7)
 		return
 	if i % 12 == 5:      # 莲蓬
 		lathe(c - Vector3(0, 0.02, 0), [[0.02, 0.0], [0.09, 0.09], [0.10, 0.11], [0.0, 0.112]], Color("#9ab05a"), 9)
 		return
-	for ring: Array in [[8, 1.0, 0.22, 0.0], [7, 0.78, 0.62, 0.4]]:
+	var tint: Color = [Color.WHITE, Color(1.10, 1.16, 1.14), Color(1.0, 0.90, 0.92)][i % 3]
+	for ring: Array in [[8, 1.0, 0.16, 0.0], [8, 0.92, 0.50, 0.4], [6, 0.74, 0.92, 0.1]]:      # 三圈瓣，越往里越立
 		for k in int(ring[0]):
 			var a := TAU * k / int(ring[0]) + float(ring[3]) + i
 			var d := Vector3(cos(a), 0, sin(a))
-			var t := Vector3(-d.z, 0, d.x)
 			var r0 := s * float(ring[1])
-			var tip := c + d * r0 * (1.0 - float(ring[2]) * 0.45) + Vector3(0, r0 * (0.35 + float(ring[2])), 0)
-			var mid := c + d * r0 * 0.56 + Vector3(0, r0 * (0.10 + float(ring[2]) * 0.45), 0)
-			var n := (d * float(ring[2]) * -1.0 + Vector3.UP).normalized()
-			for e: float in [1.0, -1.0]:
-				var col := pink.lightened(0.28) if e > 0.0 else pink
-				tri("c", c, mid + t * r0 * 0.27, mid - t * r0 * 0.27, n * e, col)
-				tri("c", mid + t * r0 * 0.27, tip, mid - t * r0 * 0.27, n * e, col.darkened(0.07) if e > 0.0 else pink)
+			var up: float = ring[2]
+			Sheet.petal(self, "petal", c + d * r0 * 0.06, c + d * r0 * (0.62 - up * 0.16) + Vector3(0, r0 * (0.06 + up * 0.48), 0), c + d * r0 * (1.02 - up * 0.66) + Vector3(0, r0 * (0.34 + up * 0.72), 0), Vector3(-d.z, 0, d.x), r0 * 0.50, tint)
 	ell(c + Vector3(0, s * 0.20, 0), Vector3(0.05, 0.05, 0.05), Color("#f0c850"), 6, 4)
 
 

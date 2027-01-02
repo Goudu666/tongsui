@@ -1,7 +1,7 @@
 extends "res://scripts/town3d/town_house.gd"
 ## 街上摆着的小件：花盆、花池子、长凳、路灯。哪块都用，做一遍要经得起走到跟前看，面又得省——
 ## 道具库里的一排花盆近五千面，连描边小一万，摆哪儿哪儿就超；这儿自己搭的一排不到一千。
-## prop("pots_row") / prop("planter_long") 照旧喊，落到这儿来。
+## prop("pots_row") / prop("planter_long") / prop("bench_park") 照旧喊，落到这儿来。
 
 const CLAY := Color("#b0623f")
 const LEAVES: Array[Color] = [Color("#5f8f43"), Color("#4a7a46"), Color("#7fa04a"), Color("#3f6f52")]
@@ -14,8 +14,38 @@ func prop(n: String, where: Vector3, yaw := 0.0, s := 1.0) -> void:
 			at(where, yaw, func() -> void: _pot_row(s))
 		"planter_long":
 			at(where, yaw, func() -> void: _planter(s))
+		"bench_park":
+			at(where, yaw, func() -> void: _park_bench(s / 1.4))
 		_:
 			super.prop(n, where, yaw, s)
+
+
+## 公园长椅：两头铸铁的腿带卷花扶手，坐面五条、靠背四条木板，朝 +Z。k 是 1 的时候坐面离地 0.60（人比真人大三成），街坊照这个高坐
+func _park_bench(k: float) -> void:
+	var iron := Color("#2c4a48")
+	var wood := Color("#b0693c")
+	for q: float in [-1.0, 1.0]:
+		var x := q * 0.70 * k
+		var line := func(pts: Array, w: float) -> void:
+			rod(pts.map(func(v: Vector2) -> Vector3: return Vector3(x, v.y * k, v.x * k)), w * k, iron, 5)
+		line.call([Vector2(0.30, 0.0), Vector2(0.25, 0.20), Vector2(0.28, 0.44), Vector2(0.25, 0.565)], 0.024)      # 前腿往外撇一点
+		line.call([Vector2(-0.30, 0.0), Vector2(-0.20, 0.30), Vector2(-0.19, 0.56), Vector2(-0.33, 1.14)], 0.024)      # 后腿一路上去就是靠背的骨头
+		line.call([Vector2(0.27, 0.555), Vector2(-0.20, 0.545)], 0.022)
+		line.call([Vector2(0.25, 0.16), Vector2(0.0, 0.30), Vector2(-0.235, 0.17)], 0.016)      # 两条腿当中一道弯
+		line.call([Vector2(0.26, 0.56), Vector2(0.32, 0.70), Vector2(0.27, 0.83), Vector2(0.10, 0.85), Vector2(-0.26, 0.86)], 0.024)      # 扶手
+		line.call([Vector2(0.27, 0.83), Vector2(0.35, 0.80), Vector2(0.35, 0.74), Vector2(0.30, 0.745)], 0.016)      # 扶手头上的卷
+		line.call(arc(0.03, 0.71, 0.095, 0.095, 9, 0.0, TAU), 0.012)      # 扶手底下一个圈
+		for z: float in [0.30, -0.30]:
+			bit("c", x - 0.045 * k, x + 0.045 * k, 0.0, 0.03 * k, (z - 0.06) * k, (z + 0.06) * k, FF | BB | RR | LL | UU, iron)
+	for i in 5:      # 坐面，前头那条低一点，不硌腿
+		r(Vector3(0, (0.582 - (0.012 if i == 0 else 0.0)) * k, (0.245 - i * 0.098) * k), Vector3(1.62, 0.034, 0.082) * k, 0.16 if i == 0 else -0.03, 0.0, 0.0, wood.lerp(Color("#8e5130"), 0.22 * ((i * 3) % 4)), "enamel")
+	for i in 4:
+		var y := 0.72 + i * 0.118
+		r(Vector3(0, y * k, (-0.19 - (y - 0.56) * 0.24) * k), Vector3(1.62, 0.088 if i < 3 else 0.105, 0.032) * k, -0.236, 0.0, 0.0, wood.lerp(Color("#8e5130"), 0.22 * ((i * 3 + 1) % 4)), "enamel")
+	for q: float in [-1.0, 1.0]:      # 螺丝帽
+		for i in 4:
+			var y := 0.72 + i * 0.118
+			bit("c", q * 0.70 * k - 0.014 * k, q * 0.70 * k + 0.014 * k, (y - 0.014) * k, (y + 0.014) * k, (-0.19 - (y - 0.56) * 0.24) * k, (-0.158 - (y - 0.56) * 0.24) * k, FF, Color("#d8c48a"))
 
 
 ## 一片叶：两头尖、当中宽的扁条，六个面，哪边看都有。a 根、b2 尖，wide 半宽，往 sag 那边垂

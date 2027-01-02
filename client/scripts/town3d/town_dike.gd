@@ -106,18 +106,17 @@ func flower_row(a: Vector2, c: Vector2, wide: float, h: float, per := 4.2, lift 
 	season_only(["summer"], func() -> void:
 		for i in spots.size():
 			for k in 6:
-				bloom(spots[i] + Vector3(_deco.randf_range(-0.20, 0.20), h * _deco.randf_range(0.70, 1.12), _deco.randf_range(-0.20, 0.20)), _deco.randf_range(0.058, 0.092), (col.call(spots[i], BOW) as Color).lightened(_deco.randf_range(0.0, 0.20)), Vector3(sin(k * 1.9), 2.6, cos(k * 1.9)).normalized()))
-	season_only(["spring"], func() -> void:
+				bloom(spots[i] + Vector3(_deco.randf_range(-0.20, 0.20), h * _deco.randf_range(0.70, 1.12), _deco.randf_range(-0.20, 0.20)), _deco.randf_range(0.052, 0.080), (col.call(spots[i], BOW) as Color).lightened(_deco.randf_range(0.0, 0.20)), Vector3(sin(k * 1.9), 1.5, cos(k * 1.9)).normalized()))
+	season_only(["spring"], func() -> void:      # 郁金香，里外两垄，当中隔几步插一片横的
+		for s: float in [-0.5, 0.5]:
+			Sheet.row(self, "bed_tulip", pt([a.x, a.y + s * wide * 0.8], lift - 0.03), pt([c.x, c.y + s * wide * 0.8], lift - 0.03), h * 1.5)
 		for i in spots.size():
-			for k in 3:
-				var p: Vector3 = (spots[i] as Vector3) + Vector3(_deco.randf_range(-0.16, 0.16), h * _deco.randf_range(0.75, 1.05), _deco.randf_range(-0.16, 0.16))
-				var t: Color = (col.call(spots[i], BOW) as Color).lightened(0.05 * k)
-				lathe(p, [[0.018, 0.0], [0.050, 0.035], [0.042, 0.10], [0.0, 0.11]], t, 5)
-				rod([p - Vector3(0, h * 0.5, 0), p], 0.008, Color("#6f9a58"), 3))
+			if i % 3 == 0:
+				Sheet.card(self, "bed_tulip", (spots[i] as Vector3) + Vector3(0, h * 0.62, 0), h * 1.9, h * 1.3, 1.2))
 	season_only(["autumn"], func() -> void:
 		for i in spots.size():
 			for k in 3:
-				bloom((spots[i] as Vector3) + Vector3(_deco.randf_range(-0.16, 0.16), h * _deco.randf_range(0.62, 0.98), _deco.randf_range(-0.16, 0.16)), 0.095, (col.call(spots[i], MUMS) as Color).lightened(0.06 * k), Vector3(sin(k * 2.1), 2.6, cos(k * 2.1)).normalized()))
+				bloom((spots[i] as Vector3) + Vector3(_deco.randf_range(-0.16, 0.16), h * _deco.randf_range(0.62, 0.98), _deco.randf_range(-0.16, 0.16)), 0.085, (col.call(spots[i], MUMS) as Color).lightened(0.06 * k), Vector3(sin(k * 2.1), 1.6, cos(k * 2.1)).normalized()))
 
 
 func _flower_rows() -> void:
@@ -167,16 +166,17 @@ func _flower_field() -> void:
 		for j in 3:
 			var z := -0.30 + (2 - j) * 0.46 - 0.24
 			var y := 0.16 + j * 0.30
+			var half := 3.35 - j * 0.25
 			var st := _leaf_tool()
-			var n := 24
-			for i in n:
-				var x := lerpf(-3.35 + j * 0.25, 3.35 - j * 0.25, (i + 0.5) / n)
-				for k in 2:
-					_card(st, Vector3(x, y + 0.13, z + 0.08 * (k * 2 - 1)), Vector3(0.3 * (k * 2 - 1), 0.8, 0.5).normalized(), 0.19, _deco.randf() * TAU)
-				for s: Array in [[["spring", "summer"], [Color("#e2475a"), Color("#f6ecd6"), Color("#f2b93e")]], [["autumn"], [Color("#c9542e"), Color("#f0c040"), Color("#8c4a8a")]]]:
-					season_only(s[0], func() -> void:
-						for k in 4:
-							bloom(Vector3(x + (k - 1.5) * 0.075, y + 0.25 + 0.04 * (k % 2), z + _deco.randf_range(-0.14, 0.14)), 0.092, (s[1][j] as Color).lightened(0.07 * k), Vector3(0.2 * (k - 1.5), 1.0, 0.45).normalized()))
+			for i in 24:
+				_card(st, Vector3(lerpf(-half, half, (i + 0.5) / 24.0), y + 0.13, z + 0.08 * ((i % 2) * 2 - 1)), Vector3(0.3, 0.8, 0.5).normalized(), 0.19, _deco.randf() * TAU)
+			for s: Array in [["spring", "bed_tulip"], ["summer", ["bed_mix", "bed_lavender", "bed_rose"][j]]]:
+				season_only([s[0]], func() -> void:
+					for q: Array in [[0.13, 0.40], [-0.02, 0.46], [-0.16, 0.50]]:
+						Sheet.row(self, s[1], Vector3(-half + 0.05, y, z + float(q[0])), Vector3(half - 0.05, y, z + float(q[0])), q[1]))
+			season_only(["autumn"], func() -> void:
+				for k in 96:
+					bloom(Vector3(lerpf(-half, half, (k + 0.5) / 96.0), y + 0.25 + 0.04 * (k % 2), z + _deco.randf_range(-0.14, 0.14)), 0.092, ([Color("#c9542e"), Color("#f0c040"), Color("#8c4a8a")][j] as Color).lightened(0.07 * (k % 4)), Vector3(0.2 * (k % 4 - 1.5), 1.0, 0.45).normalized()))
 		_leaf_kind = keep
 		# 蝴蝶：铁丝架子上扎的花
 		season_only(["spring", "summer", "autumn"], func() -> void:
@@ -353,14 +353,10 @@ func _wisteria_swing() -> void:
 				_card(st, Vector3(x + cos(a) * 0.12, _deco.randf_range(0.3, 2.9), -0.75 + sin(a) * 0.12), Vector3(cos(a), 0.4, sin(a)).normalized(), 0.14, _deco.randf() * TAU)
 		_leaf_kind = keep
 		season_only(["spring", "summer"], func() -> void:      # 一串一串垂下来的藤萝花
-			for i in 34:
-				var p := Vector3(_deco.randf_range(-2.2, 2.2), 3.02, _deco.randf_range(-1.1, 1.1))
-				if absf(p.x) < 0.9 and absf(p.z) < 0.5:
-					continue
-				var ln := _deco.randf_range(0.34, 0.66)
-				for k in 4:
-					var u := k / 3.0
-					ell(p - Vector3(0, ln * u, 0), Vector3(0.085, 0.10, 0.085) * (1.0 - 0.62 * u), Color("#a78ad6").lerp(Color("#dcc8f0"), 0.5 * (i % 3) * 0.5 + 0.3 * u), 6, 4)))
+			for i in 58:
+				var p := Vector3(_deco.randf_range(-2.3, 2.3), 3.06, _deco.randf_range(-1.15, 1.15))
+				var ln := _deco.randf_range(0.55, 0.95) * (0.55 if absf(p.x) < 0.9 and absf(p.z) < 0.5 else 1.0)      # 秋千上头的短一截，不打头
+				Sheet.cross(self, "wisteria", p, ln * 0.40, ln, _deco.randf() * PI, [Color.WHITE, Color(1.14, 1.10, 1.06), Color(1.1, 0.94, 1.04)][i % 3])))
 	# 西头那堵墙前头：一只石鼓、几盆花
 	stand(-119.6, -15.3, 1.0, 0.0, func() -> void:
 		for k in 3:
@@ -405,3 +401,71 @@ func _over_river() -> void:
 			cyl("c", Vector3(q, 0, -10.6), 0.06, 0.04, 4.4, 5, GATE_IRON)
 			ell(Vector3(q, 4.5, -10.6), Vector3.ONE * 0.2, Color("#fff1cf"), 7, 5, "glow")
 			halo(Vector3(q, 4.5, -10.6), 1.3, Color(1.0, 0.74, 0.42), 0.8))
+
+
+## 我们这三块里圆的东西一律多切几刀：灯罩、气球、滑梯、鸭子船，凑近了边上不见棱
+func _ours() -> bool:
+	return area in ["yangfang", "zaoshi", "gongyuan"]
+
+
+func ell(c: Vector3, rr: Vector3, col: Color, seg := 12, rings := 8, key := "c") -> void:
+	var big := maxf(rr.x, maxf(rr.y, rr.z))
+	if _ours() and big > 0.16:
+		seg = maxi(seg, 20 if big > 0.45 else 15)
+		rings = maxi(rings, 12 if big > 0.45 else 9)
+	super.ell(c, rr, col, seg, rings, key)
+
+
+func lathe(base: Vector3, prof: Array, col: Color, seg := 14, key := "c") -> void:
+	if _ours():
+		var wide := 0.0
+		for q: Array in prof:
+			wide = maxf(wide, float(q[0]))
+		if wide > 0.06:
+			seg = maxi(seg, 20 if wide > 0.40 else (15 if wide > 0.15 else 10))
+	super.lathe(base, prof, col, seg, key)
+
+
+const PACK := [Color("#8c2f24"), Color("#2f5c50"), Color("#5f8f5c"), Color("#d99a34"), Color("#c8503a"), Color("#e6a2ac"), Color("#e0b43e"), Color("#dcebf0"), Color("#a8392c"), Color("#5a92c0"), Color("#ece4d2"), Color("#4f9a84"), Color("#dfb850"), Color("#2b3f6c"), Color("#b0342e"), Color("#e07a34")]
+
+
+## 一架子货：一样货两三件挨着，脸上是总图画的包装（label），有纸盒、有铁听、有玻璃瓶
+func _shelf(x0: float, x1: float, y0: float, y1: float, z: float, step := 0.42, deep := 0.26) -> void:
+	if not _ours():
+		super._shelf(x0, x1, y0, y1, z, step, deep)
+		return
+	bx("wood", x0 - 0.03, x0, y0, y1, z, z + deep)
+	bx("wood", x1, x1 + 0.03, y0, y1, z, z + deep)
+	var y := y0
+	var front := z + deep - 0.03
+	while y < y1 - 0.1:
+		bx("wood", x0, x1, y, y + 0.025, z, z + deep)
+		bx("wood", x0, x1, y - 0.01, y + 0.03, z + deep, z + deep + 0.012)
+		var x := x0 + 0.03
+		while x < x1 - 0.14:
+			var kind := _rng.randi() % 16
+			var w := _rng.randf_range(0.12, 0.19)
+			var hh := minf(w * _rng.randf_range(1.2, 1.5), step - 0.08)
+			var round_ := kind in [0, 1, 8, 9, 11, 15]      # 酱油香醋辣酱是瓶，奶粉罐头是听
+			for k in 2 + _rng.randi() % 2:
+				if x + w < x1 - 0.02:
+					var c := x + w * 0.5
+					if round_:
+						cyl("c", Vector3(c, y + 0.025, front - w * 0.5), w * 0.47, w * 0.47, hh * 0.80, 9, PACK[kind])
+						cyl("c", Vector3(c, y + 0.025 + hh * 0.80, front - w * 0.5), w * 0.40, w * 0.20 if kind in [0, 1, 15] else w * 0.44, hh * 0.20, 8, Color("#d9b25a") if kind in [0, 1, 15] else Color("#c9cfd2"))
+						Sheet.part(self, "label", kind, 16, Vector3(c, y + 0.025 + hh * 0.42, front + 0.002), w * 0.62, hh * 0.64)
+					else:
+						bx("c", x + 0.003, x + w - 0.003, y + 0.025, y + 0.025 + hh, z + 0.05, front, PACK[kind])
+						Sheet.part(self, "label", kind, 16, Vector3(c, y + 0.025 + hh * 0.5, front + 0.003), w - 0.008, hh - 0.006)
+				x += w + 0.008
+			x += 0.02
+		y += step
+
+
+## 院门：门上倒过来是个福字，门边贴一张年画
+func _yard_door(no: String, col: Color, red := true, open_ := false) -> void:
+	super._yard_door(no, col, red, open_)
+	if _ours() and red:
+		Sheet.card(self, "fu", Vector3(-0.27, 1.62, 0.078), 0.36, 0.36)
+		if not open_:
+			Sheet.card(self, "fu", Vector3(0.27, 1.62, 0.078), 0.36, 0.36)

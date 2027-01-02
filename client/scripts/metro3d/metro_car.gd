@@ -45,6 +45,8 @@ func _slider(x: float, z: float, e: int) -> void:
 	bx("clear", x0, x1, 1.0, 2.3, z - 0.008, z + 0.008)
 	for x2: float in [x0 + 0.05, x1 - 0.05]:
 		bx("c", x2 - 0.05, x2 + 0.05, 1.0, 2.3, z - 0.03, z + 0.03, MILK)
+	for f_: float in [0.0, PI]:
+		Print.part(self, "signs", 1, 8, 1, Vector3(x + e * 0.33, 1.46, z + (0.012 if f_ == 0.0 else -0.012)), 0.15, 0.15, f_, 0.35)
 	bx("c", x - 0.012 * (1 if e > 0 else 0), x + 0.012 * (1 if e < 0 else 0), 0.02, DOOR_H, z - 0.035, z + 0.035, INK_P)
 
 
@@ -85,10 +87,8 @@ func _car(k: int) -> void:
 		at(Vector3(e * (half - 0.11), 2.66, 0), -PI * 0.5 * e, func() -> void:      # 每节两头一块走字屏
 			bx("c", -0.72, 0.72, -0.13, 0.13, 0.0, 0.03, INK_P)
 			for s: float in [-1.0, 1.0]:      # 门两边一条竖着的小画，底下一道线路色
-				var ad: Array = ADS[posmod(k * 2 + int(s) + int(e), ADS.size())]
-				var bg := Color(str(ad[0]))
-				bx("lit", s * 1.26 - 0.25, s * 1.26 + 0.25, -1.42, -0.52, 0.0, 0.012, bg)
-				sign_text("\n".join(str(ad[1]).split("")), Vector3(s * 1.26, -0.97, 0.02), 0.0020 if str(ad[1]).length() < 5 else 0.0015, Color("#f6efe0") if bg.get_luminance() < 0.55 else INK_P, 9.0)
+				bx("c", s * 1.26 - 0.28, s * 1.26 + 0.28, -1.45, -0.49, 0.0, 0.012, STEEL_D)
+				Print.part(self, "tall", k * 2 + int(s) + int(e) + 6, 6, 1, Vector3(s * 1.26, -0.97, 0.016), 0.50, 0.90, 0.0, 0.85)
 				bx("line", s * 0.93, s * 1.59, -2.04, -1.90, 0.0, 0.012)
 			boards.append([sign_text("", Vector3(0, 0, 0.036), 0.0024, Color("#ff9a4a"), 9.0), "led"]))
 
@@ -123,15 +123,17 @@ func _wall(half: float, s: int, k: int) -> void:
 		if c - a > 2.0:
 			for j in 2:
 				var x := lerpf(a, c, 0.30 + 0.40 * j)
-				var ad: Array = ADS[(i * 2 + j + k * 3 + s + 7) % ADS.size()]
-				bx("lit", x - 0.62, x + 0.62, 2.30, 2.64, z + 0.08, z + 0.086, Color(str(ad[0])))
-				sign_text(str(ad[1]), Vector3(x, 2.47, z + 0.092), 0.0028, Color("#f6efe0") if Color(str(ad[0])).get_luminance() < 0.55 else INK_P, 7.0)
+				bx("c", x - 0.66, x + 0.66, 2.27, 2.66, z + 0.08, z + 0.09, STEEL)
+				Print.part(self, "strip", i * 2 + j + k * 3 + s + 7, 6, 1, Vector3(x, 2.465, z + 0.094), 1.26, 0.34, 0.0, 0.9)
 	for i in 3:
 		var x := (i - 1) * Stop.DOOR
 		bx("c", x - g, x + g, DOOR_H, TALL, z, z + 0.10, MILK)
 		bx("lit", x - g + 0.08, x + g - 0.08, DOOR_H + 0.05, TALL - 0.05, z + 0.10, z + 0.106, Color("#f4eee1"))
 		bx("line_lit", x - g + 0.08, x + g - 0.08, DOOR_H + 0.05, DOOR_H + 0.075, z + 0.106, z + 0.110)
 		maps.append(sign_text("", Vector3(x, DOOR_H + 0.15, z + 0.114), 0.0013, INK_P, 5.0))
+		bx("c", x - g, x + g, 0.0, 0.012, z + 0.10, z + 0.34, WARN)      # 门口一条黄的防滑条
+		for q in 7:
+			bx("flat", x - g + 0.04, x + g - 0.04, 0.012, 0.014, z + 0.12 + q * 0.03, z + 0.13 + q * 0.03, Color("#a87f2a"))
 		for e: float in [-1.0, 1.0]:      # 门边的扶手、站着靠的板
 			rod([Vector3(x + e * (g + 0.14), 0.0, z + 0.66), Vector3(x + e * (g + 0.14), TALL, z + 0.66)], 0.022, WARN, 8)
 			bx("clear", x + e * (g + 0.14) - 0.01, x + e * (g + 0.14) + 0.01, 0.35, 1.5, z + 0.08, z + 0.64)
@@ -147,10 +149,13 @@ func _seat(x0: float, x1: float, z: float, k: int) -> void:
 	bx("line", x0, x1, 0.42, 0.50, z, z + 0.52)
 	bx("line", x0, x1, 0.50, 0.92, z, z + 0.07)
 	var n := maxi(2, roundi((x1 - x0) / 0.62))
-	for i in range(1, n):
-		var x := lerpf(x0, x1, float(i) / n)
-		bx("c", x - 0.012, x + 0.012, 0.50, 0.90, z + 0.07, z + 0.075, INK_P)
-		bx("c", x - 0.012, x + 0.012, 0.50, 0.506, z + 0.07, z + 0.50, INK_P)
+	var all := (x1 - x0) / n * 16.0      # 布上一道缝对一个座
+	Print.strip(self, "fabric", Vector3(x0, 0.53, z + 0.073), Vector3(x1, 0.53, z + 0.073), 0.37, 0.0, all, Vector3.UP, "print_line")
+	Print.strip(self, "fabric", Vector3(x0, 0.504, z + 0.50), Vector3(x1, 0.504, z + 0.50), 0.42, 0.0, all, Vector3.FORWARD, "print_line")
+	if k % 2 == 0:
+		Print.part(self, "signs", 3, 8, 1, Vector3(x0 + 0.02, 1.20, z + 0.086 - 0.08), 0.16, 0.16, 0.0, 0.3)
+	for e: float in [x0, x1]:      # 两头一块挡板
+		bx("c", e - 0.02, e + 0.02, 0.30, 0.98, z, z + 0.50, STEEL)
 	hit(x0, x1, 0.0, 0.9, z - 0.05, z + 0.52, true)
 	# 当中一根立杆，上头一根横杆挂着拉手
 	var mx := (x0 + x1) * 0.5

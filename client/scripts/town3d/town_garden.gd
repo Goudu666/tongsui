@@ -83,8 +83,8 @@ func villa_wall(w: Dictionary, k: int) -> void:
 			if run > 0.9:
 				railing(Vector3(-half, 0.5, 0), Vector3(half, 0.5, 0), h - 0.45, GATE_IRON, 0.17, true)
 			for s: float in ([-1.0, 1.0] if run > 1.6 else []):      # 拐角上的零碎短墙不再各立两个垛子
-				bx("liugang", s * half - 0.17, s * half + 0.17, 0.0, h + 0.14, -0.17, 0.17)
-				bx("c", s * half - 0.22, s * half + 0.22, h + 0.14, h + 0.24, -0.22, 0.22, CAP)
+				bx("liugang", s * half - 0.17, s * half + 0.17, 0.0, h + 0.20, -0.17, 0.17)
+				bx("c", s * half - 0.22, s * half + 0.22, h + 0.20, h + 0.30, -0.22, 0.22, CAP)      # 比栏杆尖高，尖不从帽子里戳出来
 			return
 		var inside := mid.x > -62.3 and mid.x < -31.0 and mid.z > 46.5 and mid.z < 73.2      # 花园那一圈
 		var key := "cream" if inside else ("liugang" if mid.x < -65.0 else ("redbrick" if k % 3 == 1 and mid.x > -50.0 else "chalkwall"))
@@ -137,7 +137,9 @@ func _garden_gate() -> void:
 			for y: float in [0.9, 1.7, 2.5]:
 				bx("c", x - 0.37, x + 0.37, y, y + 0.06, -0.37, 0.37, CAP)
 			bx("c", x - 0.44, x + 0.44, 3.0, 3.14, -0.44, 0.44, TRIM)
-			lathe(Vector3(x, 3.14, 0), [[0.16, 0.0], [0.10, 0.10], [0.22, 0.28], [0.24, 0.44], [0.12, 0.62], [0.0, 0.64]], Color("#fff1cf"), 10, "glow")
+			lathe(Vector3(x, 3.14, 0), [[0.17, 0.0], [0.17, 0.05], [0.09, 0.08], [0.09, 0.14], [0.13, 0.16]], GATE_IRON, 14)
+			lathe(Vector3(x, 3.14, 0), [[0.10, 0.16], [0.19, 0.21], [0.245, 0.31], [0.25, 0.41], [0.21, 0.52], [0.12, 0.59], [0.0, 0.61]], Color("#fff1cf"), 18, "glow")
+			at(Vector3(x, 0, 0), 0.0, func() -> void: Sheet.ring(self, "garland", 0.69, 0.69, 2.58, 0.36, Color("#efe6d2")))
 			_add_lamp(Vector3(x, 3.0, 0.9), Color(1.0, 0.80, 0.52), 6.5, 1.2)
 			solid(x - 0.4, x + 0.4, -0.4, 0.4, 3.0)
 			# 两扇铁门往里敞着，当中一个圆花
@@ -257,7 +259,7 @@ func _hydrangea(x0: float, x1: float, z: float) -> void:
 		heads.append(c + Vector3(0, 0.20, -0.06))
 	season_only(["spring", "summer", "autumn"], func() -> void:
 		for i in heads.size():
-			ell(heads[i], Vector3(0.16, 0.13, 0.16), [Color("#8fa6d8"), Color("#b79ad0"), Color("#e3aec4")][i % 3], 8, 5))
+			Sheet.ball(self, "bloom_hydrangea", heads[i], 0.17, [Color.WHITE, Color(1.25, 0.95, 1.0), Color(1.45, 0.95, 0.86)][i % 3], i * 0.7))
 
 
 ## 西边：大树上吊着的秋千
@@ -293,8 +295,15 @@ func _flower_corner() -> void:
 				for e: Array in [[-1.0, 1.0, -0.86, -0.78], [-1.0, 1.0, 0.78, 0.86], [-1.0, -0.92, -0.8, 0.8], [0.92, 1.0, -0.8, 0.8]]:
 					bx("c", e[0], e[1], 0.0, 0.20, e[2], e[3], CAP)
 				small(func() -> void:
-					for z: float in [-0.52, -0.05, 0.42]:
-						_bloom_patch(-0.85, 0.85, z - 0.14, z + 0.14, 0.12, 0.46 + 0.05 * i, cols[i], 6.5))
+					var st := _leaf_tool()
+					for k in 16:
+						_card(st, Vector3(_deco.randf_range(-0.85, 0.85), 0.26, _deco.randf_range(-0.7, 0.7)), Vector3(_deco.randf_range(-0.6, 0.6), 0.8, _deco.randf_range(-0.6, 0.6)).normalized(), 0.28, _deco.randf() * TAU)
+					season_only(["spring", "summer", "autumn"], func() -> void:      # 四格四样花，竖三垄横三垄，绕着看都是满的
+						var key: String = ["bed_rose", "bed_mix", "bed_lavender", "bed_tulip"][i]
+						for z: float in [-0.58, 0.0, 0.58]:
+							Sheet.row(self, key, Vector3(-0.90, 0.10, z), Vector3(0.90, 0.10, z), 0.50 + 0.03 * i)
+						for x: float in [-0.66, 0.0, 0.66]:
+							Sheet.row(self, key, Vector3(x, 0.10, 0.74), Vector3(x, 0.10, -0.74), 0.46 + 0.03 * i)))
 				solid(-1.0, 1.0, -0.86, 0.86, 0.5))
 		lathe(Vector3.ZERO, [[0.34, 0.0], [0.34, 0.14], [0.20, 0.22], [0.16, 0.62], [0.34, 0.90], [0.42, 1.16], [0.46, 1.20], [0.36, 1.18]], TRIM, 14)
 		small(func() -> void: _bloom_patch(-0.3, 0.3, -0.25, 0.25, 1.14, 0.40, [Color("#d9485f"), Color("#f2e6d8")], 14.0))
@@ -338,7 +347,9 @@ func _rose_arch(p: Vector3, yaw: float) -> void:
 				heads.append(c + Vector3(c.x * 0.10, 0.06, signf(c.z) * 0.08))
 		season_only(["spring", "summer", "autumn"], func() -> void:
 			for i in heads.size():
-				ell(heads[i], Vector3.ONE * _deco.randf_range(0.06, 0.09), [Color("#d9485f"), Color("#e7808f"), Color("#f6dfe0")][i % 3], 6, 4)))
+				var o := Vector3(heads[i].x * 0.5, 0.35, signf(heads[i].z)).normalized()
+				Sheet.bloom(self, heads[i], _deco.randf_range(0.085, 0.12), [Color("#d9485f"), Color("#e7808f"), Color("#f6dfe0")][i % 3], o)
+				Sheet.bloom(self, heads[i] + Vector3(0.03, 0.10, -0.03) * (1.0 if i % 2 else -1.0), 0.075, Color("#e7808f"), o)))
 
 
 ## 喝茶的桌子：白铁桌椅、阳伞、一只还冒着热气的壶

@@ -2,9 +2,10 @@ extends "res://scripts/town3d/town_hospital.gd"
 ## 「早市和戏台」那一块（plan.json 的 zaoshi）的戏台、空地、牌楼、庙会的摊子（docs/TOWN3D.md）。早市、河沿、批发棚在 town_market.gd。
 ## 进了牌楼，正对面就是戏台：全块最高、最红、最亮的一样，别的都让着它。一根灯杆十八米，河对岸也看得见。
 
+const STAGE_MOUTH := [-102.5, 50.0]      ## 平面图 m_zaoshi，二号线 2010 年通到戏台
 const FAIR_MATS := {
 	"fairstone": [2, "#b7a78c", "#857762", Vector2(0.7, 0.7), 0.9, 0.9, 0.45, 0.16, 0.0],        # 庙前的大方砖，磨旧了
-	"templewall": [6, "#a9604e", "#000000", Vector2.ONE, 0.93, 0.6, 0.45, 0.10, 0.0],             # 褪了色的红庙墙
+	"templewall": [6, "#a9604e", "#7d6f66", Vector2.ONE, 0.93, 0.6, 0.45, 0.10, 0.0],             # 褪了色的红庙墙，掉皮的地方露青砖
 	"glazed": [11, "#4f8570", "#000000", Vector2(0.27, 0.24), 0.6, 1.2, 0.2, 0.12, 0.0],          # 绿琉璃
 	"stageback": [0, "#c9a36a", "#000000", Vector2.ONE, 0.92, 0.2, 0.25, 0.0, 0.0],               # 台上的后墙：自己带一点亮，白天台里头才不黑
 }
@@ -37,6 +38,8 @@ func fair() -> void:
 	_balloon_seller()
 	_elm_seat()
 	stand(-98.6, 57.75, 0.47, -0.88, func() -> void: stop_pole("戏台"))
+	era_only(["now"], func() -> void:      # 二号线 2010 年通到这儿：空地东边一座玻璃的口，门脸朝着戏台这片空地（plan.json 的 m_zaoshi）
+		Mouth.build(self, pt(STAGE_MOUTH), -PI * 0.5, {"名": "戏台", "字": "A", "色": "#0FA594", "深": 5.0}))
 	_copper_kettle()
 	_peep_show()
 	at(Vector3.ZERO, 0.0, _sky_strings)
@@ -519,6 +522,10 @@ func _booth(w: float, cols: Array, skirt: Color, name_: String, h := 2.45) -> vo
 	b(-0.62, 0.62, h + 0.10, h + 0.50, 0.24, 0.28, Color("#8c2f2b"))
 	for y: float in [h + 0.12, h + 0.46]:
 		bx("flat", -0.60, 0.60, y, y + 0.015, 0.28, 0.285, FAIR_GOLD)
+	for s: float in [-1.0, 1.0]:      # 招牌两头各一朵描金的花，台面下头一道彩边，棚檐底下一道木格
+		Sheet.card(self, "rosette", Vector3(s * 0.50, h + 0.30, 0.287), 0.15, 0.19, 0.0, FAIR_GOLD)
+	Sheet.strip(self, "cloudband", Vector3(-w * 0.5 + 0.03, 0.66, 0.045), Vector3(w * 0.5 - 0.03, 0.66, 0.045), 0.10)
+	Sheet.strip(self, "hang", Vector3(-w * 0.5 + 0.05, h - 0.44, -0.04), Vector3(w * 0.5 - 0.05, h - 0.44, -0.04), 0.22)
 	words(name_, Vector3(0, h + 0.30, 0.295), 0.0078, Color("#f3cf7a"), 45.0)
 	red_lamp(Vector3(w * 0.5 - 0.1, h, 0.24), 0.8)
 	_add_lamp(Vector3(0, h - 0.35, -0.2), Color(1.0, 0.76, 0.46), 4.6, 1.25, 0.0)
@@ -836,11 +843,11 @@ func hang_wall(w: Dictionary, k: int) -> bool:
 				var u := (i + 0.5) / int(run / 5.0) * run - run * 0.5
 				for s: float in [1.0, -1.0]:
 					at(Vector3(u, 1.45, 0), 0.0 if s > 0.0 else PI, func() -> void:
-						prism(arc(0, 0, 0.56, 0.56, 20, 0.0, TAU - 0.3), 0.14, 0.17, CAP)
-						prism(arc(0, 0, 0.46, 0.46, 20, 0.0, TAU - 0.3), 0.17, 0.176, EAVE_G, Transform3D.IDENTITY, "flat")
-						for q in 4:
-							r(Vector3(0, 0, 0.185), Vector3(0.88, 0.035, 0.015), 0.0, 0.0, PI * q / 4.0, CAP)
-						prism(arc(0, 0, 0.14, 0.14, 12, 0.0, TAU - 0.5), 0.19, 0.20, FAIR_GOLD, Transform3D.IDENTITY, "flat")))
+						# 什锦花窗：白灰框子，里头木格，一段墙换一样
+						bx("c", -0.46, 0.46, -0.62, 0.62, 0.14, 0.165, CAP)
+						bx("c", -0.40, 0.40, -0.56, 0.56, 0.165, 0.178, EAVE_G)
+						bx("c", -0.56, 0.56, -0.70, -0.62, 0.14, 0.23, CAP)
+						Sheet.card(self, ["lattice_a", "lattice_c", "lattice_b"][posmod(i + roundi(a.x), 3)], Vector3(0, 0, 0.183), 0.72, 1.04)))
 	return true
 
 
@@ -855,13 +862,8 @@ func _peep_show() -> void:
 		upturned_lid(0.0, 2.50, -0.30)
 		for s: float in [1.0, -1.0]:
 			at(Vector3(0, 0, -0.30), 0.0 if s > 0.0 else PI, func() -> void:
-				bx("flat", -0.74, 0.74, 1.58, 2.34, 0.14, 0.146, Color("#efe0bc"))
-				# 画片：西湖、小桥、月亮
-				bx("flat", -0.70, 0.70, 1.62, 1.86, 0.146, 0.150, Color("#6fa6a8"))
-				prism(arc(-0.30, 1.86, 0.34, 0.24, 12, 0.0, PI), 0.146, 0.151, Color("#4f8a6c"), Transform3D.IDENTITY, "flat")
-				prism(arc(0.26, 1.84, 0.26, 0.17, 12, 0.0, PI), 0.151, 0.154, Color("#c9a06a"), Transform3D.IDENTITY, "flat")
-				prism(arc(0.26, 1.80, 0.15, 0.10, 10, 0.0, PI), 0.154, 0.157, Color("#6fa6a8"), Transform3D.IDENTITY, "flat")
-				prism(arc(0.42, 2.16, 0.10, 0.10, 14, 0.0, TAU - 0.4), 0.146, 0.151, Color("#d9583e"), Transform3D.IDENTITY, "flat"))
+				Sheet.card(self, "backdrop", Vector3(0, 1.96, 0.146), 1.52, 0.78))      # 画片：海上日出
+		Sheet.strip(self, "cloudband", Vector3(-0.98, 1.30, 0.006), Vector3(0.98, 1.30, 0.006), 0.10)
 		for i in 4:
 			var x := -0.72 + i * 0.48
 			cyl_out(Vector3(x, 1.08, 0.0), 0.13, 0.05, FAIR_GOLD)

@@ -119,11 +119,8 @@ func _tracery(i: int) -> void:
 	var turn := PI / seg if kind == 2 else 0.0
 	prism(arc(0, 0, rx + 0.07, ry + 0.07, seg, turn, turn + TAU * (1.0 - 1.0 / (seg + 1))), 0.12, 0.15, Color("#8b8f8c"))
 	prism(arc(0, 0, rx, ry, seg, turn, turn + TAU * (1.0 - 1.0 / (seg + 1))), 0.15, 0.156, Color("#3d5a4c"), Transform3D.IDENTITY, "flat")
-	for q in 3:
-		r(Vector3(0, 0, 0.165), Vector3(rx * 1.84, 0.032, 0.015), 0.0, 0.0, PI * q / 3.0 + 0.26, CAP)
-	for e: float in [-0.5, 0.5]:
-		bx("c", -rx * 0.84, rx * 0.84, e * ry - 0.014, e * ry + 0.014, 0.158, 0.172, CAP)
-		bx("c", e * rx - 0.014, e * rx + 0.014, -ry * 0.84, ry * 0.84, 0.158, 0.172, CAP)
+	Sheet.pane(self, ["grille_c", "grille_b", "grille_a", "grille_d"][kind], Vector3(0, 0, 0.158), rx, ry, seg, turn, CAP)
+	prism(arc(0, 0, rx + 0.075, ry + 0.075, seg, turn, turn + TAU * (1.0 - 1.0 / (seg + 1))), 0.118, 0.122, Color("#5f6462"))
 
 
 func _wall_rose(h: float, half: float) -> void:
@@ -200,18 +197,9 @@ func _park_gate() -> void:
 	mir_lamp(pt([-85.0, -37.5], 3.0), Color("#ff9a58"))
 
 
-## 一朵花：五片朝外翘的瓣，深浅隔开。花坛里成千朵，一朵就五个面；out 朝哪边开
-func bloom(p: Vector3, r: float, col: Color, out := Vector3.UP, key := "flat") -> void:
-	var side := out.cross(Vector3.FORWARD if absf(out.z) < 0.8 else Vector3.RIGHT).normalized() * r
-	var up := side.cross(out).normalized() * r
-	var tip := p + out * r * 0.50
-	var turn := p.x * 7.0 + p.z * 5.0
-	for k in 5:
-		var a := TAU * k / 5.0 + turn
-		var e := TAU * (k + 1) / 5.0 + turn
-		var b0 := p + side * cos(a) + up * sin(a) - out * r * 0.38
-		var b1 := p + side * cos(e) + up * sin(e) - out * r * 0.38
-		tri(key, tip, b0, b1, (out + ((b0 + b1) * 0.5 - p).normalized() * 0.7).normalized(), col.darkened(0.11 * (k % 2)))
+## 一朵花，从花饰总图上剪（town_trim.gd 的 bloom）。col 给大概的颜色，out 朝哪边开
+func bloom(p: Vector3, r: float, col: Color, out := Vector3.UP, _key := "flat") -> void:
+	Sheet.bloom(self, p, r, col, out)
 
 
 ## 一小团花：三片叶子垫着，几朵朝外（冬天没有花）
@@ -315,6 +303,12 @@ func _elephant() -> void:
 			ell(Vector3(s * 0.45, 2.02, 2.15), Vector3.ONE * 0.026, Color.WHITE, 5, 3, "flat")
 			rod([Vector3(s * 0.42, 1.52, 2.06), Vector3(s * 0.47, 1.36, 2.30), Vector3(s * 0.45, 1.36, 2.52)], 0.055, Color("#f6f2e6"), 6)
 			bc("flat", Vector3(s * 0.45, 2.14, 2.06), Vector3(0.20, 0.025, 0.02), s * 0.3, 0.0, gd.darkened(0.3))
+		for q: Array in [[-0.95, 0.62], [-1.28, 1.02], [0.86, 0.72]]:      # 肚子上孩子们拿彩瓷片嵌的花
+			for s: float in [-1.0, 1.0]:
+				var e := 1.0 - pow((float(q[0]) + 0.05) / 1.62, 2.0)
+				var y := 1.42 - float(q[1]) * 0.36
+				var x := 0.88 * sqrt(maxf(0.02, e - pow((y - 1.42) / 0.66, 2.0)))
+				Sheet.bloom(self, Vector3(s * (x + 0.03), y, q[0]), 0.13, [Color("#d9485f"), Color("#3f8fb0"), Color("#e9a13b")][int(absf(float(q[0])) * 10.0) % 3], Vector3(s, -0.1, float(q[0]) * 0.5))
 		# 鼻子：从头顶往下的滑道，两边有帮
 		var line := PackedVector3Array()
 		for k in 11:
@@ -343,17 +337,22 @@ func _elephant() -> void:
 				var z0 := -0.78 + k * 0.26
 				var a0 := 0.18
 				var pts: Array = []
+				var far: Array = []
 				for j in 5:
 					var e := a0 + j * 0.27
-					var bulge := sqrt(maxf(0.1, 1.0 - pow((z0 + 0.13 + 0.05) / 1.62, 2.0)))
-					pts.append(Vector3(s * sin(e) * 0.93 * bulge, 1.42 + cos(e) * 0.71 * bulge, z0))
+					for zz: float in [z0, z0 + 0.26]:
+						var bulge := sqrt(maxf(0.1, 1.0 - pow((zz + 0.05) / 1.62, 2.0))) + 0.02
+						(pts if zz == z0 else far).append(Vector3(s * sin(e) * 0.93 * bulge, 1.42 + cos(e) * 0.71 * bulge, zz))
 				for j in 4:
 					var n := Vector3(s * sin(a0 + j * 0.27 + 0.13), cos(a0 + j * 0.27 + 0.13), 0)
 					var col := Color("#3f78b0") if k > 0 and k < 5 and j < 3 else Color("#c9473c")
 					if k in [2, 3] and j == 1:
 						col = Color("#f2c84e")
-					quad("c", pts[j], pts[j + 1], (pts[j + 1] as Vector3) + Vector3(0, 0, 0.26), (pts[j] as Vector3) + Vector3(0, 0, 0.26), n, col)
+					quad("c", pts[j], pts[j + 1], far[j + 1], far[j], n, col)
 				rod([pts[4], (pts[4] as Vector3) + Vector3(0, -0.13, 0)], 0.02, FAIR_GOLD, 4)
+				if k in [1, 3, 5]:      # 毯子上绣的花
+					var at_: Vector3 = ((pts[2] as Vector3) + (pts[3] as Vector3)) * 0.5
+					Sheet.bloom(self, at_ + Vector3(s * 0.03, 0.01, 0), 0.11, [Color("#f4e6c4"), Color("#e7a0ae"), Color("#f2c84e")][k / 2], Vector3(s, 0.45, 0))
 		bx("c", -0.34, 0.34, 2.06, 2.14, -1.10, 1.30, gd)      # 背上走的一条平台
 		for s: float in [-1.0, 1.0]:
 			rod([Vector3(s * 0.40, 2.06, -1.15), Vector3(s * 0.42, 2.72, -1.10), Vector3(s * 0.42, 2.72, 0.55), Vector3(s * 0.40, 2.2, 1.1)], 0.028, Color("#d9485f"), 6)
@@ -418,6 +417,11 @@ func _giraffe() -> void:
 		for s: float in [-0.16, 0.0]:
 			rod([Vector3(s, 2.30, 0), Vector3(s, 2.46, 0)], 0.018, Color("#a5713f"), 5)
 			ell(Vector3(s, 2.49, 0), Vector3.ONE * 0.04, Color("#7c4a34"), 6, 4)
+		for k in 9:      # 脖子后头一排鬃毛
+			ell(Vector3(-0.255 - 0.012 * (k % 2), 1.02 + k * 0.125, -0.01), Vector3(0.05, 0.075, 0.03), Color("#8d5631"), 7, 4)
+		ell(Vector3(-0.20, 2.30, 0.0), Vector3(0.11, 0.045, 0.03), Color("#e0a93c"), 8, 4)
+		ell(Vector3(0.31, 2.13, 0.03), Vector3(0.05, 0.045, 0.02), Color("#f7dc92"), 8, 4)
+		Sheet.bloom(self, Vector3(0.40, 2.10, 0.05), 0.07, Color("#d9485f"), Vector3.BACK)
 		ell(Vector3(0.05, 2.20, 0.035), Vector3(0.035, 0.045, 0.01), Color("#2b2a33"), 7, 4, "flat")
 		r(Vector3(0.26, 2.08, 0.034), Vector3(0.12, 0.016, 0.006), 0.0, 0.0, 0.25, Color("#a63f4e"), "flat")
 		for q: Array in [[-0.28, 0.34, 0.09], [-0.04, 0.50, 0.10], [0.18, 0.28, 0.08], [-0.30, 0.64, 0.06], [-0.19, 1.14, 0.055], [-0.20, 1.46, 0.05], [-0.18, 1.76, 0.05]]:
@@ -428,7 +432,7 @@ func _giraffe() -> void:
 		bx("flat", -0.10, 0.02, 1.53, 1.56, 0.028, 0.031, Color("#d9485f"))
 		for f: Array in [["1.2", 1.55], ["1.0", 1.30], ["1.4", 1.80]]:
 			words(f[0], Vector3(0.10, f[1], 0.04), 0.0022, Color("#a63f4e"), 12.0)
-		board(pick({"old": "过了红线 要买票", "now": "看看又高了没"}), 0.62, 1.62, 0.66, 0.24, -0.03, Color("#f2ecdd"), Color("#a63f4e"), 0.0026, GREEN)
+		board(pick({"old": "过了红线 要买票", "now": "看看又高了没"}), 0.66, 1.62, 0.74, 0.24, -0.03, Color("#f2ecdd"), Color("#a63f4e"), 0.0019, GREEN)
 		pole(Vector3(0.62, 0, -0.03), 0.02, 1.6, GREEN, 0.02, 5)
 		# 磅秤
 		at(Vector3(-1.05, 0, 0.0), 0.0, func() -> void:
@@ -510,7 +514,18 @@ func _water_writing() -> void:
 func _boom_corner() -> void:
 	stand(-97.6, -60.5, 0.35, 1.0, func() -> void:
 		bx("stone", -0.42, 0.42, 0.0, 0.44, -0.20, 0.20)
-		prop("boombox", Vector3(0, 0.44, 0), 0.0, 1.15)
+		era_only(["old", "mil"], func() -> void: prop("boombox", Vector3(0, 0.44, 0), 0.0, 1.15))
+		era_only(["old", "mil"], func() -> void:      # 脱下来的外套和水壶搁在马扎上；现在那儿立着音箱，占的地方一样大
+			at(Vector3(-0.78, 0, 0.10), 0.12, func() -> void:
+				for s: float in [-1.0, 1.0]:
+					rod([Vector3(-0.20, 0.0, s * 0.14), Vector3(0.20, 0.40, s * 0.14)], 0.016, Color("#8a5f3e"), 5)
+					rod([Vector3(0.20, 0.0, s * 0.12), Vector3(-0.20, 0.40, s * 0.12)], 0.016, Color("#a5713f"), 5)
+				bc("c", Vector3(0, 0.41, 0), Vector3(0.46, 0.03, 0.34), 0.0, 0.0, Color("#3f6f8f"))
+				bc("c", Vector3(0.05, 0.455, 0), Vector3(0.34, 0.06, 0.28), 0.2, 0.0, Color("#d9485f"))
+				bc("c", Vector3(0.05, 0.505, 0.01), Vector3(0.28, 0.04, 0.24), -0.15, 0.0, Color("#f0e6d2"))
+				prop("thermos_old", Vector3(-0.17, 0.425, 0.02), 0.3, 0.8)))
+		era_only(["now"], _trolley_box)
+		at(Vector3(-0.78, 0, 0.10), 0.12, func() -> void: solid(-0.27, 0.27, -0.22, 0.22, 1.1))
 		solid(-0.45, 0.45, -0.24, 0.24, 0.9))
 	for q: Array in [[-102.9, -58.6, 1.0, 0.0], [-102.9, -61.6, 1.0, 0.0], [-99.4, -64.3, 0.0, 1.0], [-89.0, -64.3, 0.0, 1.0]]:
 		stand(q[0], q[1], q[2], q[3], func() -> void:
@@ -524,6 +539,32 @@ func _boom_corner() -> void:
 		at(pt([q[0], q[1]]), q[2], func() -> void:
 			prop("chess_table", Vector3.ZERO, 0.0, 1.2)
 			solid(-0.5, 0.5, -0.5, 0.5, 0.8))
+
+
+## 2010 年往后跳舞用的带拉杆的音箱：立在地上，两个喇叭套着彩灯圈，顶上搁着手机，搭着一只话筒
+func _trolley_box() -> void:
+	at(Vector3(-0.78, 0, 0.10), 0.12, func() -> void:
+		bx("enamel", -0.23, 0.23, 0.10, 0.98, -0.19, 0.17, Color("#2f2e38"))
+		for s: float in [-1.0, 1.0]:      # 四角包铁、边上两条亮边
+			bx("c", s * 0.235 - 0.018, s * 0.235 + 0.018, 0.08, 1.00, 0.13, 0.185, Color("#8f979c"))
+			bx("c", s * 0.235 - 0.018, s * 0.235 + 0.018, 0.08, 1.00, -0.205, -0.15, Color("#8f979c"))
+			_ring("rubber", Vector3(s * 0.20, 0.085, -0.16), 0.085, 0.035)
+			rod([Vector3(s * 0.13, 0.96, -0.16), Vector3(s * 0.13, 1.42, -0.20)], 0.011, Color("#c4cacc"), 6)
+		rod([Vector3(-0.14, 1.42, -0.20), Vector3(0.14, 1.42, -0.20)], 0.022, Color("#2b2a33"), 6)
+		for q: Array in [[0.36, 0.175, Color("#3fc4b0")], [0.72, 0.125, Color("#e8607a")]]:
+			var r0: float = q[1]
+			prism(arc(0, q[0], r0, r0, 20, 0.0, TAU - 0.3), 0.17, 0.186, q[2], Transform3D.IDENTITY, "glow")
+			prism(arc(0, q[0], r0 * 0.88, r0 * 0.88, 20, 0.0, TAU - 0.3), 0.18, 0.192, Color("#1d1c24"))
+			prism(arc(0, q[0], r0 * 0.62, r0 * 0.62, 16, 0.0, TAU - 0.35), 0.186, 0.196, Color("#45444f"))
+			ell(Vector3(0, q[0], 0.19), Vector3(r0 * 0.30, r0 * 0.30, 0.03), Color("#8d8f9a"), 10, 6)
+		bx("c", -0.15, 0.15, 0.87, 0.95, 0.17, 0.18, Color("#16151c"))
+		bx("glow", -0.13, -0.01, 0.885, 0.935, 0.18, 0.183, Color("#ffb25a"))
+		for k in 4:
+			cyl("c", Vector3(0.03 + k * 0.032, 0.985, 0.10), 0.011, 0.009, 0.018, 6, Color("#c4cacc"))
+		bc("c", Vector3(-0.08, 1.02, 0.02), Vector3(0.09, 0.012, 0.17), 0.3, 0.12, Color("#20202a"))      # 手机
+		bc("glow", Vector3(-0.08, 1.028, 0.02), Vector3(0.078, 0.004, 0.15), 0.3, 0.12, Color("#9fd4de"))
+		rod([Vector3(0.10, 1.01, -0.12), Vector3(0.14, 1.03, 0.06)], 0.016, Color("#2b2a33"), 6)      # 话筒
+		ell(Vector3(0.147, 1.035, 0.09), Vector3.ONE * 0.030, Color("#c4cacc"), 8, 6))
 
 
 ## 天上三只风筝：沙燕、老鹰、蜈蚣。线牵到放风筝的人手边

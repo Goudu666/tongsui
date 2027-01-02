@@ -45,6 +45,9 @@ func market() -> void:
 	_soy_stall()
 	_back_lane_life()
 	_scrap_stall()
+	for q: Array in [[0, 7.4, 0.9, "hatch_c"], [1, 9.4, 0.7, "hatch_a"]]:
+		var g := market_at(q[0], q[1], q[2])
+		manhole(g.x, g.y, q[3])
 
 
 ## 早市上的一个点：第 leg 段走了 s 米、离街心 off 米（东北为正）。+Z 朝街心
@@ -89,28 +92,32 @@ func _market_ground() -> void:
 
 # ---------------------------------------------------------------- 摊子的零件
 
-## 小圆疙瘩：十八个面，没有底。菜、果子、鸡蛋都是它
+## 小圆疙瘩：三十五个面，没有底，上头亮底下暗（颜色写在点上）。菜、果子、鸡蛋都是它
 func _nub(p: Vector3, rr: Vector3, col: Color, yaw := 0.0, key := "c") -> void:
 	var st := _tool(key)
 	var turn := Basis(Vector3.UP, yaw)
-	var ring := func(k: int, y: float, w: float) -> Array:
-		var u := Vector3(cos(TAU * k / 6.0) * w, y, sin(TAU * k / 6.0) * w)
-		return [p + turn * (u * rr), turn * (Vector3(u.x / rr.x, u.y / rr.y, u.z / rr.z).normalized())]
+	var tone := [col.lightened(0.20), col.lightened(0.08), col, col.darkened(0.26)]
+	var ring := func(k: int, j: int) -> Array:
+		var w: float = [0.0, 0.74, 1.0, 0.82][j]
+		var u := Vector3(cos(TAU * k / 7.0) * w, [1.0, 0.66, 0.05, -0.52][j], sin(TAU * k / 7.0) * w)
+		return [p + turn * (u * rr), turn * (Vector3(u.x / rr.x, u.y / rr.y, u.z / rr.z).normalized()), tone[j]]
 	var put := func(list: Array) -> void:
 		for v: Array in list:
-			st.set_color(col)
+			st.set_color(v[2])
 			st.set_normal(v[1])
 			st.set_uv(Vector2.ZERO)
 			st.add_vertex(v[0])
-	var top := [p + Vector3(0, rr.y, 0), Vector3.UP]
-	for k in 6:
-		var a: Array = ring.call(k, 0.5, 0.86)
-		var c: Array = ring.call(k + 1, 0.5, 0.86)
-		var d: Array = ring.call(k, -0.35, 0.92)
-		var e: Array = ring.call(k + 1, -0.35, 0.92)
+	var top := [p + Vector3(0, rr.y, 0), Vector3.UP, tone[0]]
+	for k in 7:
+		var a: Array = ring.call(k, 1)
+		var c: Array = ring.call(k + 1, 1)
 		put.call([top, a, c])
-		put.call([a, d, e])
-		put.call([a, e, c])
+		for j in [1, 2]:
+			var d: Array = ring.call(k, j + 1)
+			var e: Array = ring.call(k + 1, j + 1)
+			put.call([a, d, e, a, e, c])
+			a = d
+			c = e
 
 
 ## 一格菜：木头框，里头堆得冒尖
@@ -125,13 +132,55 @@ func bin(x: float, y: float, z: float, w: float, d: float, kind: String) -> void
 	small(func() -> void:
 		var nx := maxi(2, int((w - 0.04) / (rr.x * 2.0)))
 		var nz := maxi(1, int((d - 0.04) / (rr.z * 2.0)))
+		_crop_trim(x, y, z, w, d, kind, nx, nz)
 		for lay in 3:
 			if nx - lay < 1 or (nz - lay < 1 and nz > 1):
 				break
 			for i in nx - lay:
 				for j in maxi(1, nz - lay):
+					if lay < 2 and nz - lay > 2 and nx - lay > 2 and i > 0 and j > 0 and i < nx - lay - 1 and j < nz - lay - 1:      # 埋在当中的，不画
+						continue
 					var p := Vector3(x + (i - (nx - lay - 1) * 0.5) * rr.x * 2.0, y + 0.05 + rr.y * (0.7 + 1.45 * lay), z + (j - (maxi(1, nz - lay) - 1) * 0.5) * rr.z * 2.0)
 					_nub(p + Vector3(_deco.randf_range(-0.01, 0.01), 0, 0), rr * _deco.randf_range(0.92, 1.08), cols[(i + j * 2 + lay) % cols.size()], _deco.randf_range(-0.16, 0.16)))
+
+
+## 菜果上的零碎：西红柿、茄子、果子头上一颗绿把儿，青菜白菜支着叶子。一堆一堆没有这个就是一堆球
+func _crop_trim(x: float, y: float, z: float, w: float, d: float, kind: String, nx: int, nz: int) -> void:
+	var rr: Vector3 = CROP[kind][0]
+	match kind:
+		"tomato", "apple", "orange", "pear":
+			for lay in 3:
+				for i in nx - lay:
+					for j in maxi(1, nz - lay):
+						if lay < 2 and j < maxi(1, nz - lay) - 1:      # 压在底下看不见的不画
+							continue
+						var p := Vector3(x + (i - (nx - lay - 1) * 0.5) * rr.x * 2.0, y + 0.05 + rr.y * (1.62 + 1.45 * lay), z + (j - (maxi(1, nz - lay) - 1) * 0.5) * rr.z * 2.0)
+						if kind == "tomato":
+							for k in 4:
+								var a := k * PI * 0.5 + i
+								tri("flat", p + Vector3(cos(a + 0.5), 0, sin(a + 0.5)) * 0.008, p + Vector3(cos(a), -0.35, sin(a)) * rr.x * 0.62, p + Vector3(cos(a - 0.5), 0, sin(a - 0.5)) * 0.008, Vector3.UP, Color("#4f8a3a"))
+						else:
+							rod([p - Vector3(0, 0.006, 0), p + Vector3(0.008, 0.020, 0)], 0.0045, Color("#6a4a2c"), 3)
+							if (i + j + lay) % 3 == 0:
+								tri("flat", p, p + Vector3(0.034, 0.016, 0.012), p + Vector3(0.018, 0.010, -0.018), Vector3.UP, Color("#5f9a44"))
+		"eggplant", "pepper", "carrot", "radish", "cucumber":
+			for i in nx:
+				var q := Vector3(x + (i - (nx - 1) * 0.5) * rr.x * 2.0, y + 0.05 + rr.y * 0.9, z + (nz - 1) * rr.z + rr.z * 0.92)
+				if kind == "radish" or kind == "carrot":
+					for k in 2:
+						Sheet.petal(self, "sepal", q - Vector3(0, 0, 0.02), q + Vector3(0.012 * (k * 2 - 1), 0.03, 0.05), q + Vector3(0.03 * (k * 2 - 1), 0.02 + 0.02 * k, 0.11), Vector3.RIGHT, 0.035, Color(0.62, 0.92, 0.55))
+				else:
+					rod([q - Vector3(0, 0, 0.012), q + Vector3(0, 0.012, 0.022)], 0.008, Color("#3f6f38"), 4)
+		"greens", "cabbage":
+			var big := 0.15 if kind == "cabbage" else 0.19
+			for i in nx:
+				for j in nz:
+					var p := Vector3(x + (i - (nx - 1) * 0.5) * rr.x * 2.0, y + 0.10, z + (j - (nz - 1) * 0.5) * rr.z * 2.0)
+					for k in 4:
+						var a := k * PI * 0.5 + i * 0.9 + j
+						var o := Vector3(cos(a), 0, sin(a))
+						var tint := Color(0.50, 0.80, 0.42) if kind == "greens" else Color(0.92, 1.0, 0.78)
+						Sheet.petal(self, "sepal", p + o * 0.01, p + o * big * 0.42 + Vector3(0, big * 0.62, 0), p + o * big * 0.80 + Vector3(0, big * (0.98 if k % 2 else 0.80), 0), Vector3(-o.z, 0, o.x), big * 0.62, tint)
 
 
 ## 两层高低的货台，蒙着布；kinds 一格一样，先前排后后排
@@ -139,6 +188,10 @@ func _tiers(w: float, kinds: Array, cloth_: Color, z := 0.0) -> void:
 	var n := kinds.size() / 2
 	bx("c", -w * 0.5, w * 0.5, 0.0, 0.62, z - 0.52, z, cloth_)
 	bx("c", -w * 0.5, w * 0.5, 0.0, 0.84, z - 1.06, z - 0.52, cloth_.darkened(0.10))
+	drape(-w * 0.5 - 0.02, w * 0.5 + 0.02, 0.02, 0.60, z + 0.015, cloth_, int(w * 3.0), 0.8, 0.0, 0.03)
+	for s: float in [-1.0, 1.0]:
+		bx("c", s * w * 0.5 - 0.012, s * w * 0.5 + 0.012, 0.02, 0.60, z - 0.5, z, cloth_.darkened(0.06))
+	bx("c", -w * 0.5 - 0.03, w * 0.5 + 0.03, 0.50, 0.62, z + 0.02, z + 0.045, cloth_.lightened(0.28))
 	for i in kinds.size():
 		var row := 0 if i < n else 1
 		var ww := w / n
@@ -391,6 +444,13 @@ func _open_shop(nm: String, key: String, seed_: int, dado: Color, title: String,
 		else:
 			board(title, 0.0, 3.16, minf(o.long - 1.0, 0.72 * title.replace(" ", "").length() + 0.9), 0.58, F + 0.40, col, ink, 0.0096, col.darkened(0.35))
 		_brackets(0.0, F, 0.9)
+		if era != "now":      # 老铺面：门脸上头一道木格挂落，两根垛子贴福字
+			Sheet.strip(self, "hang", Vector3(-w, 2.22, F - 0.05), Vector3(w, 2.22, F - 0.05), 0.33)
+			for s: float in [-1.0, 1.0]:
+				Sheet.card(self, "fu", Vector3(s * (w + 0.22), 1.78, F + 0.012), 0.34, 0.34)
+		for s: float in [-1.0, 1.0]:
+			Sheet.card(self, "picture", Vector3(s * (w - 0.025), 1.62, F - 0.95), 0.50, 0.75, -s * PI * 0.5)
+		_bills(-o.long * 0.5 + 0.30, 1.35, F + 0.014, 1, seed_)
 		inner.call(F, w))
 
 
@@ -402,12 +462,14 @@ func _pickle_shop() -> void:
 			var x := -w + 0.35 + i * 0.47
 			cyl("shiny", Vector3(x, 0.88, F - 1.05), 0.12, 0.12, 0.26, 9, [Color("#8a4a2c"), Color("#c87a34"), Color("#7a8a3a"), Color("#a83a30")][i % 4])
 			cyl("c", Vector3(x, 1.14, F - 1.05), 0.085, 0.085, 0.05, 9, Color("#b5332c"))
+			Sheet.part(self, "label", [0, 8, 11, 12][i % 4], 16, Vector3(x, 1.005, F - 0.926), 0.12, 0.15)
 		for i in 6:      # 门口的大酱缸：一口口扣着斗笠盖，有两口敞着
 			var x := -w + 0.34 + (i % 3) * 0.80
 			var z := F + 0.34 + 0.62 * (i / 3)
 			if i == 5:
 				continue
 			lathe(Vector3(x, 0, z), [[0.20, 0.0], [0.33, 0.30], [0.34, 0.50], [0.27, 0.62], [0.30, 0.65], [0.26, 0.62]], [Color("#5f3f34"), Color("#6f4a38")][i % 2], 13, "enamel")
+			Sheet.part(self, "label", [0, 8][i % 2], 16, Vector3(x, 0.38, z + 0.352), 0.24, 0.30)
 			if i % 3 == 1:
 				cyl("flat", Vector3(x, 0.60, z), 0.26, 0.26, 0.005, 12, Color("#3a2420"))
 				ell(Vector3(x - 0.05, 0.64, z - 0.03), Vector3(0.15, 0.09, 0.12), Color("#9a958c"), 8, 5, "stone")      # 压菜的石头
@@ -603,9 +665,9 @@ func _wholesale_yard() -> void:
 			bx("c", -hx - 0.5, hx + 0.5, H - 0.24, H - 0.12, s * (hz + 0.68), s * (hz + 0.72), pick({"old": Color("#6f7f80"), "now": Color("#e9ebe6")}))
 		board("批 发", hx - 2.4, H - 0.72, 2.4, 0.80, hz - 0.12, Color("#2f6f7a"), Color("#f4f1e6"), 0.0130, Color("#1f4f58"))
 		at(Vector3(hx - 0.1, 0, 0.6), PI * 0.5, func() -> void: board("批 发", 0.0, H - 0.72, 2.4, 0.80, 0.0, Color("#2f6f7a"), Color("#f4f1e6"), 0.0130, Color("#1f4f58")))
-		mound(Vector3(3.2, 0.03, 1.9), 1.9, 1.5, 1.45, "cabbage", 120)
-		mound(Vector3(-0.9, 0.03, 2.3), 1.3, 1.1, 0.95, "potato", 90, 1.5)
-		mound(Vector3(3.6, 0.03, -2.0), 1.4, 1.2, 1.0, "carrot", 80, 1.4)
+		mound(Vector3(3.2, 0.03, 1.9), 1.9, 1.5, 1.45, "cabbage", 170, 1.45)
+		mound(Vector3(-0.9, 0.03, 2.3), 1.3, 1.1, 0.95, "potato", 130, 1.9)
+		mound(Vector3(3.6, 0.03, -2.0), 1.4, 1.2, 1.0, "carrot", 130, 1.9)
 		for q: Array in [[-3.3, 1.9, 4, "#c9a06a"], [-4.5, 1.8, 3, "#b88f56"], [-3.4, 0.6, 3, "#c9a06a"], [-4.6, 0.5, 5, "#d2ac78"], [0.6, -2.4, 4, "#b88f56"], [-0.7, -2.5, 3, "#c9a06a"]]:
 			for k in int(q[2]):
 				_box_of(Vector3(q[0] + 0.03 * (k % 2), 0.03 + k * 0.38, q[1]), Color(str(q[3])), k == int(q[2]) - 1, int(absf(float(q[0]) * 3.0)))
@@ -663,6 +725,7 @@ func _box_of(p: Vector3, col: Color, open_: bool, seed_: int) -> void:
 		for x: float in [-0.405, 0.405]:
 			for y: float in [0.02, 0.135, 0.25]:
 				bx("c", x - 0.015, x + 0.015, y, y + 0.085, -0.29, 0.29, col)
+		Sheet.part(self, "label", 10 + seed_ % 3, 16, Vector3(-0.10, 0.17, 0.302), 0.20, 0.25)
 		if open_:
 			var kind: String = ["tomato", "orange", "apple", "eggplant"][seed_ % 4]
 			small(func() -> void:
@@ -813,6 +876,12 @@ func _robe(x: float, y: float, col: Color, rim: Color) -> void:
 	for s: float in [-1.0, 1.0]:
 		cloth(Vector3(x + s * 0.52, y - 0.02, 0.0), 0.44, 0.50, col, 3)
 		cloth(Vector3(x + s * 0.80, y - 0.03, 0.0), 0.15, 0.86, Color("#f6f2e8"))
+	for s: float in [1.0, -1.0]:      # 下摆一圈海水江崖、胸口一团牡丹，两面都绣
+		at(Vector3(x, y, 0), 0.0 if s > 0.0 else PI, func() -> void:
+			Sheet.strip(self, "cloudband", Vector3(-0.30, -1.14, 0.075), Vector3(0.30, -1.14, 0.075), 0.11)
+			Sheet.card(self, "bloom_peony", Vector3(0, -0.34, 0.075), 0.30, 0.30)
+			for e: float in [-1.0, 1.0]:
+				Sheet.card(self, "bloom_plum", Vector3(e * 0.17, -0.74, 0.075), 0.15, 0.15))
 
 
 ## 戏台后身这一段是后台：戏箱、大鼓、靠旗搁在墙根，戏服横着晾过胡同，对面墙上贴着今晚的戏报
@@ -836,10 +905,14 @@ func _backstage() -> void:
 					bx("c", q[0] + s * (w - 0.05) - 0.055, q[0] + s * (w - 0.05) + 0.055, float(q[1]) + y, float(q[1]) + y + 0.08, 0.6, 0.63, BRASS)
 			bx("c", q[0] - 0.06, q[0] + 0.06, float(q[1]) + 0.34, float(q[1]) + 0.48, 0.62, 0.645, BRASS)
 			words(q[3], Vector3(float(q[0]) - w * 0.5, float(q[1]) + 0.24, 0.63), 0.0034, Color("#f0c860"), 30.0)
+			Sheet.card(self, "rosette", Vector3(float(q[0]) + w * 0.5, float(q[1]) + 0.24, 0.626), 0.20, 0.25, 0.0, Color("#f0c860"))
 		at(Vector3(0.45, 0.72, 0.34), 0.25, func() -> void:      # 立在架子上的大鼓
 			prism(arc(0, 0, 0.44, 0.44, 18, 0.0, TAU * 17.0 / 18.0), -0.20, 0.20, Color("#b8302a"))
 			prism(arc(0, 0, 0.40, 0.40, 18, 0.0, TAU * 17.0 / 18.0), 0.20, 0.215, Color("#f0e2c0"), Transform3D.IDENTITY, "flat")
-			prism(arc(0, 0, 0.13, 0.13, 12, 0.0, TAU * 11.0 / 12.0), 0.215, 0.22, Color("#c8503a"), Transform3D.IDENTITY, "flat")
+			Sheet.card(self, "bloom_peony", Vector3(0, 0, 0.222), 0.34, 0.34)
+			for k in 18:      # 鼓边一圈铜钉
+				for s: float in [-1.0, 1.0]:
+					ell(Vector3(cos(TAU * k / 18.0) * 0.44, sin(TAU * k / 18.0) * 0.44, s * 0.15), Vector3.ONE * 0.018, BRASS, 4, 3)
 			for s: float in [-1.0, 1.0]:
 				rod([Vector3(s * 0.40, -0.70, -0.22), Vector3(s * 0.28, -0.30, 0.0), Vector3(s * 0.40, -0.70, 0.22)], 0.028, OLDWOOD, 5))
 		for k in 4:      # 靠旗
@@ -871,6 +944,7 @@ func _backstage() -> void:
 func _market_mural() -> void:
 	by([-45.73, 13.68], [-67.14, 14.31], 12.3, [-50.0, 11.0], func() -> void:
 		_ivy_wall(0.0, 2.1, 1.5, 0.75, 120)
+		_bills(2.4, 1.5, 0.02, 3, 0)
 		_pots(-0.6, 1.2))
 	by([-45.73, 13.68], [-67.14, 14.31], 19.0, [-50.0, 11.0], func() -> void: _say(0.0, "门前三包"))
 	by([-45.73, 13.68], [-67.14, 14.31], 7.2, [-50.0, 11.0], func() -> void:
@@ -911,6 +985,7 @@ func _back_lane_life() -> void:
 	_market_mural()
 	by([-88.15, 54.5], [-88.15, 45.5], 2.0, [-86.5, 50.0], func() -> void:
 		_coal(0.0, 5)
+		_bills(2.9, 1.55, 0.02, 3, 4)
 		_pots(1.4, 0.9))
 	at(pt([-84.6, 53.0]), -PI * 0.5, func() -> void:      # 平房西墙，门口坐着摘菜的地方
 		_lamp_shade(Vector3(1.3, 2.6, 0.0), 0.0)
@@ -940,5 +1015,6 @@ func _scrap_stall() -> void:
 		_basin(Vector3(1.75, 0, 0.5), 0.26, Color("#a9b0b2"))
 		_kettle(Vector3(1.72, 0.10, 0.5), Color("#8f8a84"), 1.1)
 		steelyard(Vector3(-0.5, 0.60, 0.44), 0.2)
+		_bills(2.9, 1.5, 0.02, 2, 8)
 		_say(-0.2, "收旧书报 废铜烂铁", Color("#3f6f9a"), 3.4)
 		solid(-1.8, 2.0, 0.1, 0.85, 1.0))

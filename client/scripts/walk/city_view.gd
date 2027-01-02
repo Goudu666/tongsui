@@ -293,7 +293,8 @@ func _zone_of(p: Vector2) -> Vector2:
 ## 两个人去同一处，别站在一个点上
 func _beside(at: Vector2, r: String) -> Vector2:
 	var p := at + Vector2(0.7 if r == "qing" else -0.7, 0.4)
-	return city.near_road(p) if Map.area_at(at) == Map.area else at
+	var on: Vector2 = city.near_road(p) if Map.area_at(at) == Map.area else at
+	return on if on.is_finite() else at      # 跟前没处站：宁可挤在一个点上
 
 
 ## 我手上的事：规则说在忙，人就站定了做；做完、撤了，手就放下。睡着了站在门口歇着

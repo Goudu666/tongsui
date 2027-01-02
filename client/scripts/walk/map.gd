@@ -126,8 +126,12 @@ static func point_area(k: String) -> String:
 	return ""
 
 
-## 图上这一点归哪一块：离谁的路最近算谁的；挨着口子的看在线的哪一边
+## 图上这一点归哪一块：站在哪处「地点」跟前，就是它写着的那一块（学校的广播室离老厂的路更近，还是学校的）；
+## 别处离谁的路最近算谁的，挨着口子的看在线的哪一边
 static func area_at(p: Vector2) -> String:
+	for q: Dictionary in plan["地点"]:
+		if absf(float(q.x) - p.x) < 1.5 and absf(float(q.y) - p.y) < 1.5:
+			return q["块"]
 	var best := area
 	var d := INF
 	for r: Dictionary in plan["路"]:

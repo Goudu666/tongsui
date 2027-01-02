@@ -431,6 +431,8 @@ static func paint_soak(on: Control, at: Vector2, z: float, k: float, side: float
 		on.draw_colored_polygon(shape, col.lerp(P.PAPER_HI, 0.45))
 		if k > 0.02:
 			for part: PackedVector2Array in Geometry2D.intersect_polygons(shape, water):
+				if Geometry2D.triangulate_polygon(part).is_empty():      # 刚洇进来，细成一条线，画不成面
+					continue
 				on.draw_colored_polygon(part, Color("#4C6FB2"))
 		var line := shape.duplicate()
 		line.append(shape[0])

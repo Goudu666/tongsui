@@ -209,10 +209,15 @@ func _send() -> void:
 
 # ---------- 摸 ----------
 
-func _mine_hit(at: Vector2) -> bool:
+func _mine_hit(at: Vector2, seen := Vector2.INF) -> bool:
 	var a = m.world.me()
 	if a == null or a.asleep:
 		return false
+	if m.world.free_walk:      # 城里按屏上看见的那个人算
+		var head := _spot(a, 1.0)
+		var foot := _spot(a, 0.0)
+		var wide := absf(foot.y - head.y) * 0.22
+		return Rect2(head.x - wide, head.y - 10.0, wide * 2.0, foot.y - head.y + 16.0).has_point(seen)
 	var h: float = a._height() * (a.BODY_3D_K if a.body_3d else 1.0)
 	if not Rect2(a.position.x + a.fig_dx - 52.0, a.position.y - h - 10.0, 104.0, h + 16.0).has_point(at):
 		return false
@@ -227,7 +232,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not mb.pressed:
 		_press = -1.0
 		return
-	if _clear() and int(view.get("reach", 0)) > 0 and _mine_hit(m.world.get_global_mouse_position()):
+	if _clear() and int(view.get("reach", 0)) > 0 and _mine_hit(m.world.get_global_mouse_position(), (make_input_local(mb) as InputEventMouseButton).position):
 		_press = 0.0  # 不拦：照样是点了一下地面，人就在原地
 
 
@@ -264,7 +269,7 @@ func _process(delta: float) -> void:
 		var at := _spot(b, 0.60)
 		if absf(_spot(m.world.me(), 0.60).x - at.x) < 118.0 + TAB.x / 2.0 + 60.0:
 			side = -side  # 挨着坐、挨着站的时候当中没地方，再摆就盖住我自己：露到 TA 那一头
-		tab.position = Vector2(clampf(at.x + side * 118.0 - TAB.x / 2.0, 20.0, size.x - TAB.x - 20.0), at.y - TAB.y / 2.0)
+		tab.position = Vector2(clampf(at.x + side * 118.0 - TAB.x / 2.0, 20.0, size.x - TAB.x - 20.0), clampf(at.y - TAB.y / 2.0, 140.0, size.y - TAB.y - 200.0))  # 城里 TA 贴着镜头站，那一点能算到屏幕外头几千去
 		tab.queue_redraw()
 	queue_redraw()
 

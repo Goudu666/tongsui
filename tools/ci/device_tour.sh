@@ -35,7 +35,14 @@ while :; do
         adb shell input keyevent KEYCODE_HOME; sleep 20
         adb shell dumpsys meminfo "$pkg" >"$out/mem_background.txt"
         adb shell monkey -p "$pkg" -c android.intent.category.LAUNCHER 1 >/dev/null
-        sleep 4; adb exec-out screencap -p >"$out/street_back.png"
+        # 回来的头几秒屏上是空的：画面要等引擎在新的屏面上画出第一帧，机器慢的时候一帧不止四秒。
+        # 等到有画面再留图，三十秒还是空的就留那张空的，让 tour_check.py 判它不过（一色的图压完只有几 KB）
+        back=$(date +%s); sleep 4
+        while adb exec-out screencap -p >"$out/street_back.png"; do
+          (( $(wc -c <"$out/street_back.png") > 100000 || $(date +%s) - back >= 30 )) && break
+          sleep 2
+        done
+        echo "       回来 $(( $(date +%s) - back )) 秒后留的图"
       fi
       if [[ "$name" == market ]]; then
         echo "       换系统主题色、开粗体字、调大字号"

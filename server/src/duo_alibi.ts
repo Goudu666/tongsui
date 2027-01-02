@@ -265,7 +265,7 @@ var DUO_ALIBI: DuoScene = {
   keep: function (s, c, d) {
     var w = d.alibi!;
     var rows = w.asks.map(function (a, n) {
-      var say = function (r: Role) { return alibiSay(s, a.slips[w.ans[r][n]], r); };
+      var say = function (r: Role) { return alibiSay(s, a.slips[w.ans[r][n]], null); };      // 并排写着，都叫名字：两个「我说的」不是一回事
       var row: any = { id: a.id, q: a.q, a: { qing: say("qing"), mei: say("mei") }, same: alibiSame(w, n) };
       if (a.then) row.then = a.then;
       return row;
@@ -344,6 +344,7 @@ function alibiRow(s: LifeState, c: Content, d: DuoState, w: AlibiState, n: numbe
   for (var i = 0; i < ROLES.length; i++) if (w.flip[ROLES[i]] > n) row.a[ROLES[i]] = alibiSay(s, a.slips[w.ans[ROLES[i]][n]], ROLES[i]);
   if (w.flip.qing <= n || w.flip.mei <= n) return row;
   row.same = alibiSame(w, n);
+  if (typeof a.slips[0] !== "string") row.named = { qing: alibiSay(s, a.slips[w.ans.qing[n]], null), mei: alibiSay(s, a.slips[w.ans.mei[n]], null) };
   var hit = 0;
   for (var j = 0; j <= n; j++) if (alibiSame(w, j)) hit++;
   var self = function (r: Role) { var x = a.slips[w.ans[r][n]]; return typeof x === "string" ? null : x.of === r; };
@@ -370,7 +371,7 @@ function alibiAskStart(s: LifeState, d: DuoState, w: AlibiState) {
 /** 它趴门缝听见的那道，跟你说一声；说好了就照着说 */
 function alibiPalSays(s: LifeState, w: AlibiState, r: Role): any {
   var i = w.told[r];
-  return i === undefined ? null : { q: w.asks[w.heard[r]].q, slip: alibiSay(s, w.asks[w.heard[r]].slips[i], r) };
+  return i === undefined ? null : { q: w.asks[w.heard[r]].q, slip: alibiSay(s, w.asks[w.heard[r]].slips[i], lifeOther(r)) };
 }
 
 function alibiAuto(s: LifeState, c: Content, d: DuoState, w: AlibiState, r: Role, out: DuoMsg[]) {

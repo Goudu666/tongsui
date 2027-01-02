@@ -159,7 +159,10 @@ func _line(a: Vector2, b: Vector2, y: float, h: float, thick: float, col: Color,
 
 func _ground() -> void:
 	# 脚下一整块平的撞着就行：河边都有栏杆，下不去。看得见的两岸顺着河中线一段一段铺，线是着色器按米画的
-	wall(Vector3(0, -0.5, 0), Vector3(900.0, 1.0, 700.0))
+	# 用一张没边的平面，不用大盒子：盒子几百米长，算陷进去多少的时候差出几公分到两拃，鞋就埋在地里
+	var flat := CollisionShape3D.new()
+	flat.shape = WorldBoundaryShape3D.new()
+	_body.add_child(flat)
 	var mid: Array = (Map.plan["河"]["中线"] as Array).map(Map._v)
 	var half := float(Map.plan["河"]["半宽"])
 	mid.push_front((mid[0] as Vector2) - Vector2(140, 0))

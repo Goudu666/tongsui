@@ -611,7 +611,7 @@ func _draw_end() -> void:
 	draw_set_transform(r.position + Vector2(36, 20))
 	var list: Array = []
 	for i in rows.size():
-		list.append({"q": qs[i] if i < qs.size() else "", "a": _dict(rows[i]).get("a", {}), "same": _dict(rows[i]).get("same", false)})
+		list.append({"q": qs[i] if i < qs.size() else "", "a": _dict(rows[i]).get("named", _dict(rows[i]).get("a", {})), "same": _dict(rows[i]).get("same", false)})
 	_table(self, list, w - 72.0, 68.0)
 	draw_set_transform(Vector2.ZERO)
 
